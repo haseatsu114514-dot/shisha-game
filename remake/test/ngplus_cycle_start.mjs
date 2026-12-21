@@ -263,7 +263,7 @@ const rawStats = structuredClone(core.state.stats);
 const retainedBoard = structuredClone({ nodes: boardGrowth.nodes, learned: boardGrowth.learned, paid: boardGrowth.paid });
 const finishedCup = { pullDone: true, careHistory: [{ score: 60 }, { score: 70 }],
   heat: { score: 95 }, steam: { score: 80 }, holes: { score: 90 }, stats: { craftQuality: 85 } };
-const tournamentXp = [300, 375, 450, 525, 600], clearXp = [150, 188, 225, 263, 300];
+const tournamentXp = [300, 375, 450, 525, 600], clearXp = [600, 750, 900, 1050, 1200];
 const sceneXp = [20, 25, 30, 35, 40];
 const boardSnapshot = () => ({ nodes: core.state.growth.nodes, learned: core.state.growth.learned, paid: core.state.growth.paid });
 for (let cycle = 1; cycle <= 3; cycle++) {

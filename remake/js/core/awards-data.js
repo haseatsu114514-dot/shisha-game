@@ -12,7 +12,6 @@
 //   （2026-12-03 オーナー「好感度マックスになるに統一でもいいかも　好感度マックスじゃないと恋人にならないし」）。
 //   絵はその人の顔アイコンに枠を重ねる（icon は枠の絵、charId の顔は core/award-art.js が重ねる）。プラチナの対象には入れない
 import { CHARACTER_STAMPS } from "./purikura-character-stamps.js";
-import { SLOT_BIG_NEEDED } from "./reel-progress.js";
 
 export const AWARD_TIERS = Object.freeze({
   bronze: Object.freeze({ label: "ブロンズ", cup: "img/ui/awards/cup-bronze.webp" , frame: "img/ui/awards/tierframe-bronze.webp" }),
@@ -24,9 +23,9 @@ export const AWARD_TIER_ORDER = Object.freeze(["bronze", "silver", "gold", "plat
 /**
  * 等級の決め方（2026-12-03 オーナー「ランク分け再度やって難易度に相応しいのを」）。
  * - ゴールド: 腕前が要る挑戦だけ（SSS・博士戦の勝利）
- * - シルバー: 手間・やり込み・全クリア（第5章クリア・手札のままで・顔が広い・3店の店番・女の敵・熟練度★5、
+ * - シルバー: 手間・やり込み（手札のままで・顔が広い・3店の店番・女の敵・熟練度★5、
  *   人ごとは会える期間が短い第3章以降の人の♥5）
- * - ブロンズ: 本編を進めれば取れるもの（第1〜4章のクリアと、勝つまでやり直せる第1章・第4章の大会の1位）と、気軽なもの
+ * - ブロンズ: エントリー完了など、本編を進めながら取れるもの
  *   （初めての恋人・店番1回・チェキ・プリクラ・レシピの返礼・4つの遊びの初級、人ごとは第1〜2章からの人の♥5）
  * 等級の色の枠（豪華な外枠）は tier の frame（img/ui/awards/tierframe-<等級>.webp）。core/award-art.js が絵に重ねる。
  */
@@ -51,7 +50,6 @@ const tickets = draws500 => ({ kuji: draws500 });
 export const FLOOR_GUEST_AWARDS = Object.freeze([
   { id: "guest_book_10", count: 10, money: 5000, tier: "bronze", name: "顔を覚えた" },
   { id: "guest_book_30", count: 30, money: 10000, tier: "silver", name: "いつもの顔ぶれ" },
-  { id: "guest_book_60", count: 60, money: 20000, tier: "silver", name: "店番の顔なじみ" },
 ]);
 /**
  * 恋愛・人との絆のアワード（恋人・二股・絆の総まとめ）は、お金やくじではなく経験値と火種のセットにする
@@ -61,18 +59,15 @@ export const ROMANCE_AWARDS = Object.freeze(["first_lover", "lovers_2", "bonds_a
 const REWARDS = Object.freeze({
   first_entry: { exp: 100 },
   craft_s: { exp: 100 }, craft_ss: { any: 1 }, smoke_three_stars: { any: 2 },
-  // 大会の1位のアワードは経験値（賞金は大会の結果でそのまま渡す。2026-12-04 オーナー「やはり賞金は賞金にして　アワードは何か経験値とかでいいや　一度きりの」）
-  first_crown: { exp: 200 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
-  ch4_win: { exp: 400 }, ch4_clear: { exp: 300 }, ch5_win: { any: 2 }, ch5_clear: { any: 1, money: 75000 },
+  ch5_win: { any: 2 },
   first_lover: { exp: 200, any: 1 }, first_shift: { money: 5000 },
   minto_cheki: { exp: 100 }, platinum: { any: 3, money: 300000, ...tickets(30) },
   wide_circle: { exp: 300 }, three_shops: { money: 30000, ramune: "totemo_sugoi_ramune" }, no_shuffle: { wisdom: 1, ramune: "sugoi_ramune" },
-  shisha_spend_100k: { exp: 200 }, shisha_spend_200k: { exp: 350, any: 1 },
+  shisha_spend_100k: { exp: 200 },
   purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 150 }, holiday_short: tickets(3), one_flavor: { exp: 400 },
   lovers_2: { exp: 350, any: 1 }, bonds_all: { exp: 3500, any: 3 }, all_awards: { any: 5, money: 500000 },
-  cinema_all: { exp: 600 }, board_all: { money: 400000 },
   trpg_finale: { wisdom: 1 }, tetsuko_heart: { exp: 500 }, kuji_lastone: tickets(6),
-  slot_first: tickets(3), slot_big10: { money: 50000 },
+  slot_first: tickets(3),
 });
 /** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */
 export const FAVORITE_FLAVORS = Object.freeze({
@@ -123,22 +118,8 @@ export const AWARDS = Object.freeze([
   award("craft_s", "bronze", "game", "煙の一つ星", "本編で完成させた一台の最終制作ランクが S 以上になる。"),
   award("craft_ss", "silver", "game", "煙の二つ星", "本編で完成させた一台の最終制作ランクが SS 以上になる。"),
   award("smoke_three_stars", "gold", "game", "煙の三つ星", "本編で完成させた一台の最終制作ランクが SSS になる。"),
-  award("first_crown", "bronze", "game", "最初の王冠", "第1章の大会の最終順位で1位になる。",
-    { chapter: 1, revealPhase: "tournament", locked: "第1章の大会に挑む。" }),
-  award("ch1_clear", "bronze", "game", "優勝の、その翌朝", "第1章をクリアする。",
-    { chapter: 1, revealPhase: "aftermath", locked: "第1章の物語を進める。" }),
-  award("ch2_clear", "bronze", "game", "東京への招待状", "第2章の物語を最後まで読み、章をクリアする。",
-    { chapter: 2, revealPhase: "aftermath", locked: "第2章の物語を進める。" }),
-  award("ch3_clear", "bronze", "game", "東京からの帰り道", "第3章の物語を最後まで読み、章をクリアする。",
-    { chapter: 3, revealPhase: "aftermath", locked: "第3章の物語を進める。" }),
-  award("ch4_win", "bronze", "game", "砂漠の頂点", "第4章の大会の最終順位で1位になる。",
-    { chapter: 4, revealPhase: "tournament", locked: "第4章の物語を進める。" }),
-  award("ch4_clear", "bronze", "game", "海を越えた煙", "第4章の物語を最後まで読み、章をクリアする。",
-    { chapter: 4, revealPhase: "aftermath", locked: "第4章の物語を進める。" }),
   award("ch5_win", "gold", "game", "忘れられない一台", "第5章の終盤の勝負に勝つ。",
     { chapter: 5, revealPhase: "tournament", hidden: true, locked: "第5章の物語を進める。" }),
-  award("ch5_clear", "silver", "game", "最後のひと吸い", "第5章のフィナーレを最後まで読み、章をクリアする。",
-    { chapter: 5, revealPhase: "aftermath", locked: "第5章の物語を進める。" }),
   award("first_lover", "bronze", "game", "ふたりになった日", "告白が実り、初めて誰かと恋人になる。"),
   award("first_shift", "bronze", "game", "おつかれさま、店長代理", "tonari・mukai・ドバイのカフェのどこかで、本編の店番を1回最後まで終えて精算する。",
     { locked: "本編の店番を1回最後まで終えて精算する。" }),
@@ -146,18 +127,12 @@ export const AWARDS = Object.freeze([
   award("trpg_finale", "silver", "game", "霧の晴れた朝", "TRPG の最後の本を遊びきる。",
     { chapter: 2, revealPhase: "daily", locked: "第2章から始まる遊びを続ける。" }),
   award("tetsuko_heart", "silver", "game", "てつこの親友", "てつこといっしょの時間で、なかよしを肉球5つ（満タン）にする。"),
-  // パッキースロット（2026-12-03 オーナー「スロット系のアワードがいくつかあってもいい」）
   award("slot_first", "bronze", "game", "はじめてのプカ", "パッキースロットで、初めてボーナスを当てる。"),
-  // IDは過去に獲得した記録とアイコンで使うため残す。BIGの集計はスロットノートと同じ。
-  award("slot_big10", "silver", "game", "プカの常連", `パッキースロットで、ノートに載るBIGを通算${SLOT_BIG_NEEDED}回当てる。`),
   award("kuji_lastone", "silver", "game", "ラストワン", "シーシャくじの箱を最後の1枚まで引ききる（限定台くじは除く）。"),
-  award("cinema_all", "silver", "game", "B級映画の常連", "路地裏シネマの映画12本を、一つのセーブですべて見る。",
-    { locked: "一つのセーブで、映画12本をすべて見る。" }),
   award("minto_cheki", "bronze", "game", "余白にサイン", "みんとに頼める通常のソロチェキを1種類受け取る。",
     { chapter: 2, revealPhase: "daily", locked: "第2章の街で写真を撮る。" }),
-  // プラチナ。「心得を灯しきる」以外は対象がそろうと自動で獲得する（AUTO_AWARDS）
-  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系の29個を集める（常連図鑑・支出・プラチナを除く）。セーブや周回をまたいでもよい。"),
-  award("board_all", "platinum", "game", "心得を灯しきる", "心得の盤の、火種で灯すマスをすべて灯す。"),
+  // プラチナ。対象がそろうと自動で獲得する（AUTO_AWARDS）
+  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系の20個を集める（常連図鑑・支出・プラチナを除く）。セーブや周回をまたいでもよい。"),
   award("bonds_all", "platinum", "game", "十九人の絆", "人ごとのアワード19個をすべて獲得する（好感度のある全員を♥5にする）。別のセーブ・別の周回で集めてもよい。"),
   award("all_awards", "platinum", "game", "煙のすべて", "ほかのアワードを、プラチナも含めてひとつ残らず獲得する。"),
   // ユニーク系 — 遊び方に名前を付ける
@@ -175,8 +150,6 @@ export const AWARDS = Object.freeze([
   award("lovers_2", "silver", "unique", "女の敵", "同時に2人以上と恋人になる。"),
   award("shisha_spend_100k", "bronze", "unique", "煙を愛しすぎた者", "シーシャ店で使ったお金の累計が10万円を超える。",
     { forPlatinum: false }),
-  award("shisha_spend_200k", "silver", "unique", "煙に財を捧げし者", "シーシャ店で使ったお金の累計が20万円を超える。",
-    { forPlatinum: false }),
   // 人ごと — ♥5（19人）。並びは core/state.js の AFFINITY_CHARACTERS
   ...characterAwards(),
 ]);
@@ -192,7 +165,6 @@ export const awardIcon = id => AWARD_BY_ID[id]?.icon || `img/ui/awards/${id}.web
 export const PLATINUM_TARGETS = Object.freeze(AWARDS.filter(a => a.tier !== "platinum" && a.kind !== "character" && a.forPlatinum !== false).map(a => a.id));
 /**
  * 対象がそろうと自動で獲得するプラチナ（並びの順に確かめる。煙のすべては最後）。
- * 心得を灯しきる（board_all）は state から読む条件なので、ここには入れない。
  */
 export const AUTO_AWARDS = Object.freeze([
   Object.freeze({ id: PLATINUM_AWARD, requires: PLATINUM_TARGETS }),

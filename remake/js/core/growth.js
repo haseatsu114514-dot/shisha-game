@@ -118,7 +118,7 @@ export function levelForExp(xp) {
 
 export const HIDANE_KEYS = ["any", ...BOARD_KEYS];
 
-// 盤のマスID（データから。規則の growth-board.js とは循環させない。アワード「心得を灯しきる」も同じ表を読む）
+// 盤のマスID（データから。規則の growth-board.js とは循環させない）
 const BOARD_IDS = BOARD_NODE_IDS;
 const VALID_IDS = new Set([...Object.values(BOARD_IDS).flat(), ...LESSONS.map((l) => l.id)]);
 /** 盤の火種で灯すマスが全部灯っているか（受け取りの上限とは別。#1801 引継ぎ B4） */
@@ -624,7 +624,7 @@ export function awardChapterClearExp() {
   if (g.cleared.includes(chapter)) return 0;
   g.cleared.push(chapter);
   const log = g.chapterLog[chapter] || {}, people = strings(log.people).length, places = strings(log.places).length;
-  return gainExp(150, { key: "chapter_clear", tag: "章クリア" })
+  return gainExp(600, { key: "chapter_clear", tag: "章クリア" })
     + gainExp(people * 25 + places * 15, { key: "chapter_breadth", tag: `広さ ${people}人・${places}種類` });
 }
 

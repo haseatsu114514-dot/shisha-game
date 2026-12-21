@@ -510,18 +510,18 @@ assert.deepEqual({day:core.state.day,slot:core.state.slot,stamina:core.state.sta
 growth.awardActionExp({key:"naru",person:"naru"});
 growth.awardActionExp({key:"naru",person:"naru"});
 growth.awardActionExp({key:"cafe",place:"cafe"});
-assert.equal(growth.awardChapterClearExp(),190,"章クリア150＋1人25＋1種類15");
+assert.equal(growth.awardChapterClearExp(),640,"章クリア600＋1人25＋1種類15");
 core.save();core.load();assert.equal(growth.awardChapterClearExp(),0);
 core.state.chapter=2;
 assert.equal(growth.awardTournamentExp(1,finishedCraft),375,"別の章は再集計し章倍率1.25を適用");
-assert.equal(growth.awardChapterClearExp(),188,"前章の広さを次章へ数えない");
+assert.equal(growth.awardChapterClearExp(),750,"前章の広さを次章へ数えない");
 const carry=buildCarryPackage(core.state).growth;
 assert.deepEqual(carry.chapterLog,{});assert.deepEqual(carry.tournamentXp,{});assert.deepEqual(carry.cleared,[]);
 // 欠けた新台帳・壊れた章別レコードで旧セーブを落とさない。
 core.newGame();core.state.growth={...growth.newGrowth(),chapterLog:{1:42},tournamentXp:{1:"invalid"}};
 growth.awardActionExp({key:"cafe",place:"cafe"});
 assert.equal(growth.awardTournamentExp(4),140);
-assert.equal(growth.awardChapterClearExp(),165);
+assert.equal(growth.awardChapterClearExp(),615);
 // B賞初回の育成特典は通常くじの店ごとに1回。ラストワンの色の火とは独立している。
 {
   const { grades } = JSON.parse(readFileSync(new URL("../../data/kuji.json", import.meta.url), "utf8"));

@@ -2,8 +2,8 @@
 //
 // - 記録はセーブ枠と別（localStorage の suien_remake_awards_v1）。古い枠のLOAD・上書き・次の周回でも消えない。
 //   形: { version: 1, earned: { <id>: { at: "ISO日時" | null } } }。at が null は「過去の記録」（日時の分からない補完）。
-// - 判定は2通り。① セーブのたびに、保存する state から確かめられる条件（章クリア・恋人・店番の回数・ミニゲームの段など）を
-//   scanAwards で読む（state.js の writeSave）。② その場の成績でしか分からない条件（SSS・手札のままで・大会の1位の発表）は、
+// - 判定は2通り。① セーブのたびに、保存する state から確かめられる条件（恋人・店番の回数・ミニゲームの段など）を
+//   scanAwards で読む（state.js の writeSave）。② その場の成績でしか分からない条件（SSS・手札のままで）は、
 //   確定した所から grantAward を呼ぶ。どちらも初めての時だけ記録し、"award-earned" を送る（画面は award-notice.js）。
 // - 初めて記録を作る時（この機能が入った後の最初の保存）は、全セーブ枠とコレクションの記録から、すでに満たした条件を
 //   知らせずに補完する（日時は「過去の記録」）。
@@ -14,9 +14,6 @@ import { AWARDS, AWARD_BY_ID, AWARD_CHARACTERS, AUTO_AWARDS, FLOOR_GUEST_AWARDS 
 import { readGalleryProgress } from "./gallery-progress.js";
 import { MINTO_CHEKIS } from "./minto-cheki-data.js";
 import { tierRecord } from "./play-tiers.js";
-import { CINEMA_FILM_LIST } from "./cinema-discovery.js";
-import { BOARD_NODE_IDS } from "./growth-board-data.js";
-import { reelBigCount, SLOT_BIG_NEEDED } from "./reel-progress.js";
 
 export const AWARDS_KEY = "suien_remake_awards_v1";
 export const AWARDS_VERSION = 1;
@@ -37,8 +34,6 @@ const SOLO_CHEKIS = new Set(MINTO_CHEKIS.filter(c => c.kind === "solo").map(c =>
 
 const object = v => !!v && typeof v === "object" && !Array.isArray(v);
 const flagsOf = s => (object(s?.flags) ? s.flags : {});
-const on = v => v === true || v === 1;
-const chapterCleared = (s, n) => on(flagsOf(s)[`_ch${n}_cleared`]) || [1, 2].includes(n) && s?.chapter === n && s?.phase === "cleared";
 const floorNights = (s, key) => Number(flagsOf(s)[key]?.nights) || 0;
 const tierAny = (s, game) => tierRecord(s, game).cleared.length > 0;
 const isLover = (s, id) => Array.isArray(s?.lovers) && s.lovers.includes(id);
@@ -53,24 +48,14 @@ const purikuraModes = (s, progress) => new Set([
 
 /**
  * 保存された state だけで確かめられる条件。progress はセーブ枠の外のコレクションの記録（gallery-progress.js）。
- * SSS・手札のままで・第4章の1位は、ここでは「その後に必ず通る所」（章クリアなど）からだけ補う。
+ * 制作ランクと「手札のままで」は結果が確定した場でのみ授与する。
  */
 export const AWARD_CHECKS = Object.freeze({
-  // 第1章は優勝しないと先へ進めない。発表（victory.revealed）より前の保存では知らせない。
-  first_crown: s => chapterCleared(s, 1) || s?.chapter === 1 && (s?.tournament?.victory?.revealed === true || s?.phase === "aftermath"),
-  ch1_clear: s => chapterCleared(s, 1),
-  ch2_clear: s => chapterCleared(s, 2),
-  ch3_clear: s => chapterCleared(s, 3),
-  // 第4章は勝つまで大会をやり直す。発表の瞬間は ch4.js から授与し、ここでは勝ちの台本（ch4_final）の既読・章クリアから補う
-  ch4_win: s => chapterCleared(s, 4) || flagsOf(s)._ch4?.read?.ch4_final === true,
-  ch4_clear: s => chapterCleared(s, 4),
   // 勝ちの台本（ch5_second_cup_result）を読み終えた時点。負け・同数では立たない（chapters/ch5-progress.js）。
   ch5_win: s => flagsOf(s)._ch5?.won === true || flagsOf(s)._ch5?.read?.ch5_second_cup_result === true,
-  ch5_clear: s => chapterCleared(s, 5),
   first_lover: s => Array.isArray(s?.lovers) && s.lovers.length > 0,
   first_shift: s => FLOOR_FLAGS.some(key => floorNights(s, key) > 0),
   shisha_spend_100k: s => Number.isSafeInteger(s?.shishaShopSpend) && s.shishaShopSpend > 100_000,
-  shisha_spend_200k: s => Number.isSafeInteger(s?.shishaShopSpend) && s.shishaShopSpend > 200_000,
   ...Object.fromEntries(FLOOR_GUEST_AWARDS.map(({ id, count }) => [id, (_, progress) => Object.keys(progress?.floorGuests ?? {}).length >= count])),
   minto_cheki: s => Array.isArray(s?.keepsakes) && s.keepsakes.some(id => SOLO_CHEKIS.has(id)),
   // 交際歴や他の枠の記録は合算せず、いま同時に付き合っている相手だけを数える。
@@ -79,16 +64,11 @@ export const AWARD_CHECKS = Object.freeze({
   trpg_finale: s => object(s?.trpg?.cleared?.[TRPG_FINALE]) && s.trpg.cleared[TRPG_FINALE].ending !== "trial",
   // てつこのなかよし（flags._tetsuko_time.affection。満タンは100・core/growth.js の TETSUKO_AFFECTION_FULL）
   tetsuko_heart: s => (Number(flagsOf(s)._tetsuko_time?.affection) || 0) >= 100,
-  // パッキースロット（daily/reel.js の reel と、スロットノート reel.note）
+  // パッキースロット（daily/reel.js の reel）
   slot_first: s => (Number(s?.reel?.bonusCount) || 0) > 0,
-  slot_big10: s => reelBigCount(s?.reel?.note) >= SLOT_BIG_NEEDED,
   // シーシャくじの箱を引ききった（限定台くじは除く）。寝る前の精算でラストワン賞を受け取った記録（growth.rewards の kuji:）で読む。
   // 限定台くじは精算が記録しない（core/growth.js の claimPlayRewards・#2455）ので、限定台の区別はここで持たない
   kuji_lastone: s => Object.keys(object(s?.growth?.rewards) ? s.growth.rewards : {}).some(key => key.startsWith("kuji:")),
-  // 路地裏シネマの12本すべて（core/cinema-discovery.js の seenFlag）
-  cinema_all: s => CINEMA_FILM_LIST.every(film => flagsOf(s)[film.seenFlag] === true),
-  // 心得の盤の、火種で灯すマスがすべて灯った（core/growth-board-data.js の BOARD_NODE_IDS。core/growth.js の盤が埋まったかと同じ）
-  board_all: s => Array.isArray(s?.growth?.nodes) && Object.values(BOARD_NODE_IDS).every(ids => ids.every(id => s.growth.nodes.includes(id))),
   wide_circle: s => AWARD_HEROINES.filter(id => heartLevel3(s, id)).length >= 3,
   three_shops: s => FLOOR_FLAGS.every(key => floorNights(s, key) > 0),
   purikura_book: (s, progress) => ["solo", "pair", "guest"].every(mode => purikuraModes(s, progress).has(mode)),
@@ -99,15 +79,9 @@ export const AWARD_CHECKS = Object.freeze({
   ...Object.fromEntries(AWARD_CHARACTERS.map(({ id }) => [`bond_${id}`, s => heartAtLeast(s, id, HEART5_POINTS)])),
 });
 
-/** コレクションの記録（セーブ枠の外）だけで確かめられる条件。消えたセーブ枠の章クリア・写真を補う。 */
+/** コレクションの記録（セーブ枠の外）だけで確かめられる条件。消えたセーブ枠の恋人・写真などを補う。 */
 function progressAwards(progress) {
   const ids = [];
-  const cleared = new Set(progress?.clearedChapters || []);
-  if (cleared.has(1)) ids.push("first_crown", "ch1_clear");
-  if (cleared.has(2)) ids.push("ch2_clear");
-  if (cleared.has(3)) ids.push("ch3_clear");
-  if (cleared.has(4)) ids.push("ch4_win", "ch4_clear");
-  if (cleared.has(5)) ids.push("ch5_clear");
   if (Object.values(progress?.routeRecords || {}).some(r => r?.becameLover)) ids.push("first_lover");
   // 恋人になった記録（消えたセーブ枠の分も）。恋人は♥5扱いなので、その人の絆
   for (const { id, lover } of AWARD_CHARACTERS) {
@@ -245,7 +219,7 @@ export function unclaimedAwardCount(ledger = readAwards()) {
   return AWARDS.filter(a => ledger.earned[a.id] && !ledger.claimed[a.id] && Object.keys(a.reward || {}).length).length;
 }
 
-/** その場で確定した1つを授与する（SSS・大会の1位の発表など）。 */
+/** その場で確定した1つを授与する（SSSなど）。 */
 export const grantAward = (id, options) => grantAwards([id], options);
 
 /**
