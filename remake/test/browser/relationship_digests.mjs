@@ -151,6 +151,17 @@ await suite("relationship-digests", async check => {
       core.state.lovers = ["hiyori"];
       await vn.play("hiyori_bond_finale");
       out.hiyoriLover = last();
+      // 第3章の♥3の問いも、選んだ答えの件（第3章の台本は章の入口で読むので、同じ読み込みで足す）。
+      const { readDialogues } = await import("./js/core/chapter-data.js");
+      const { DB } = await import("./js/core/data.js");
+      Object.assign(DB.dialogues, await readDialogues("ch3_mashiro", ["ch3_mashiro_bond_question"]));
+      Object.assign(core.state, { chapter: 3, lovers: [] });
+      vn.vnTest.choose = () => 1;
+      await vn.play("ch3_mashiro_bond_question");
+      out.mashiroWork = last();
+      vn.vnTest.choose = () => 0;
+      await vn.play("ch3_mashiro_bond_question");
+      out.mashiroPersonal = last();
       return out;
     });
     assert.deepEqual(result, {
@@ -159,6 +170,7 @@ await suite("relationship-digests", async check => {
       tsumugi: "ch1_tsumugi_second_cat", rioLover: "ch1_rio_bond_finale_lover",
       samechanReturn: "samechan_shop_first_return", samechanNew: "samechan_shop_first",
       hiyoriFriend: "hiyori_bond_finale_friend", hiyoriLover: "hiyori_bond_finale_lover",
+      mashiroWork: "ch3_mashiro_bond_question_work", mashiroPersonal: "ch3_mashiro_bond_question_personal",
     });
   }, { ...TALL, ...options });
 
