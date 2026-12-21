@@ -1,13 +1,13 @@
-// 締めくくりの贈り物（bonds.playFinale・専用ハガルを受け取る前）。
+// 締めくくりの贈り物（bonds.playFinale・二本のマウスピースを受け取る前）。
 // 既定は c（贈り主の絵柄を舞台にする・TMG48）。作り直し前の a／b は見比べ用（?movar=a・?movar=b）。配色は紫1色／場面ごとの色（?mopal=free・core/mg-kit.js の pick）。動きを減らす設定では core/scene-motions.js で省く（SKIP中は省かず最後まで再生）。
-// どちらも生成したハガルの絵（making/bowl_empty_clay）を大きく見せる。シーシャの道具をベクターで描き足さない。
+import { BOND_MOUTHPIECES } from "../core/tool-skins.js";
 import { el, sleep } from "../core/util.js";
 import { SE } from "../core/audio.js";
 import { state } from "../core/state.js";
-import { DB, displayName, makingUrl } from "../core/data.js";
+import { DB, displayName } from "../core/data.js";
 import { W, svg, stageSvg, move } from "../core/transition-kit.js";
 import { MG_EASE as E, pick, burst, ring, confetti, twinkle, kinetic, playKinetic } from "../core/mg-kit.js";
-import { flavorColor, bowlArtFiles } from "../craft/art.js";
+import { flavorColor } from "../craft/art.js";
 import { stagePlay, backdrop } from "./stage.js";
 import { frameOf } from "../core/motion-frame.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
@@ -18,47 +18,35 @@ const IN_SOFT = "cubic-bezier(.32,0,.67,0)"; // 抜けていく・しぼむ動�
 const GRAVITY = "cubic-bezier(.55,.085,.68,.53)"; // 落下（quad-in）
 const BACK_SOFT = "cubic-bezier(.34,1.3,.64,1)"; // 大きな物の弾み（行き過ぎは約5%）
 
-// ---------------------------------------------------------------- 共通: ハガルの絵・光の帯・香りの煙・文字
-
-const BOWL = "bowl_empty_clay.png";
-const BOWL_BOX = [0.0757, 0.1166, 0.9243, 0.8927, 1.3685]; // 絵の中身の範囲（manifest が読めないとき）
-const BOWL_W = 546; // 中身の幅。元の絵のちょうど半分なので、ドットが均等に残る
+// ---------------------------------------------------------------- 共通: マウスピースの絵・光の帯・香りの煙・文字
 
 /** 場面ごとの色では、リボン・布を贈り主の色にする（登場カットインと同じ配色）。紫1色では null */
 function giverColor(from) {
   return pick({ ribbon: DB.manifest?.introArt?.[from]?.color || "" }).ribbon || null;
 }
 
-/** ハガルの絵を中身の幅 w px で置く。sheen は絵の形で切り抜いた光の帯 */
-const bowlFile = gear => gear?.art ? bowlArtFiles({ equip: { bowl: gear.id } })[0] : BOWL;
-function bowlArt(w = BOWL_W, gear = null, file = bowlFile(gear), tall = 1) {
-  const url = makingUrl(file);
-  const [l, t, r, b, aspect] = DB.manifest?.makingBox?.[file] || BOWL_BOX;
-  // 背の高い（脚のある）専用ハガルも、縦横比を保って文字より上へ収める。tall は縦の舞台で高さの上限を伸ばす倍率
-  const maxHeight = (String(gear?.id || "").startsWith("suyaki_") ? 380 : 440) * tall;
-  w = Math.min(w, maxHeight * (r - l) * aspect / (b - t));
-  const fullW = w / (r - l), fullH = fullW / aspect;
-  const h = Math.round(fullH * (b - t));
-  const size = `${fullW}px ${fullH}px`, pos = `${-l * fullW}px ${-t * fullH}px`;
-  const sheen = el("i.mo-gift-sheen");
-  const cut = { maskImage: `url("${url}")`, maskSize: size, maskPosition: pos, maskRepeat: "no-repeat", WebkitMaskImage: `url("${url}")`, WebkitMaskSize: size, WebkitMaskPosition: pos, WebkitMaskRepeat: "no-repeat" };
-  const node = el("div.mo-gift-bowl", { style: { width: `${w}px`, height: `${h}px`, marginLeft: `${-w / 2}px`, marginTop: `${-h / 2}px`, backgroundImage: url ? `url("${url}")` : "none", backgroundSize: size, backgroundPosition: pos } }, [
-    url ? el("div.mo-gift-glint", { style: cut }, [sheen]) : null,
-  ]);
-  return { node, sheen, w, h };
+const pairFor = gear => BOND_MOUTHPIECES[gear.gift.from];
+const pairName = gear => pairFor(gear).map(tip => tip.name).join("・");
+const loadPair = gear => Promise.all(pairFor(gear).map(tip => loadImage(tip.image)));
+
+// 通常の装着を変えずに、着せ替えと同じ二本を少し開いて並べる。
+function pairArt(gear, h = 380) {
+  const sheen = [];
+  const tips = pairFor(gear).map(tip => {
+    const light = el("i.mo-gift-sheen");
+    sheen.push(light);
+    const mask = `url("${tip.image}") center / contain no-repeat`;
+    return el("div.mo-gift-tip", [
+      el("img", { src: tip.image, alt: tip.name }),
+      el("div.mo-gift-glint", { style: { mask, WebkitMask: mask } }, [light]),
+    ]);
+  });
+  const node = el("div.mo-gift-pair", { style: { height: `${h}px` } }, tips);
+  return { node, sheen, h };
 }
 
-/** 絵を先に読んでおく（出てくる瞬間に欠けないように）。読めなくても長くは待たない */
-async function loadBowl(gear, file = bowlFile(gear)) {
-  const url = makingUrl(file);
-  if (!url) return;
-  const img = new Image();
-  img.src = url;
-  await Promise.race([img.decode().catch(() => {}), sleep(1500)]);
-}
-
-/** 光の帯がハガルの上を斜めに一度走る */
-const glint = (sheen, delay = 0) => move(sheen, [{ transform: "translateX(-160%) skewX(-20deg)" }, { transform: "translateX(420%) skewX(-20deg)" }], 820, { easing: "cubic-bezier(.45,0,.25,1)", delay });
+/** 光の帯がマウスピースの上を斜めに一度走る */
+const glint = (lights, delay) => lights.forEach((sheen, i) => move(sheen, [{ transform: "translateX(-160%) skewX(-20deg)" }, { transform: "translateX(420%) skewX(-20deg)" }], 820, { easing: "cubic-bezier(.45,0,.25,1)", delay: delay + i * 100 }));
 
 /** 香りの煙: 口から細い線が揺れながら上り、根元から消える（トリムパス） */
 function aroma(root, x, y, color, { n = 3, delay = 0, spread = 150, h = 1 } = {}) {
@@ -81,7 +69,7 @@ function caption(gear, cls, sub, main) {
   const from = gear.gift?.from;
   const lines = ["l", "r"].map((s) => el(`i.mo-gift-rule.${s}`, { style: { background: sub } }));
   const giver = el("small.mo-gift-from", { style: { color: sub } }, [lines[0], el("span", { text: `${displayName(from, state)}から` }), lines[1]]);
-  const title = kinetic(gear.name, "mo-gift-title");
+  const title = kinetic(pairName(gear), "mo-gift-title");
   title.style.color = main;
   const box = el(`div.mo-gift-name.${cls}`, [giver, title]);
   async function show(delay = 0) {
@@ -98,11 +86,11 @@ function caption(gear, cls, sub, main) {
   return { box, show, hide };
 }
 
-/** 最後: ハガルが一度ふくらんでから点に縮み（持ち物へ）、背景が真ん中から丸く開く */
+/** 最後: マウスピースが一度ふくらんでから点に縮み（持ち物へ）、背景が真ん中から丸く開く */
 async function finish(iris, hero, fx, cx, cy, P) {
   // ふくらみとしぼみを別の曲線に（全体に強い加速をかけると、ふくらみが長く居座って最後の一瞬で消える）
   move(hero, [{ transform: "translate(0,0) scale(1)", opacity: 1, easing: OUT_SOFT }, { transform: "translate(0,-8px) scale(1.05)", opacity: 1, offset: 0.3, easing: IN_SOFT }, { transform: "translate(0,0) scale(0)", opacity: 1 }], 420, { easing: "linear" });
-  await sleep(410); // ハガルが点になる瞬間に合わせる
+  await sleep(410); // マウスピースが点になる瞬間に合わせる
   SE.select();
   ring(fx, cx, cy, { r: 120, color: P.white, width: 6, dur: 420 });
   // 最後の遅延分も丸い幕の520msに収める。
@@ -110,7 +98,7 @@ async function finish(iris, hero, fx, cx, cy, P) {
   await move(iris, [{ "--mo-hole": "0%" }, { "--mo-hole": "100%" }], 520, { easing: IN_SOFT });
 }
 
-// ---------------------------------------------------------------- a: 箱: 落ちて弾み、リボンがほどけ、光の柱からハガルが上がる。箱は下へ抜ける
+// ---------------------------------------------------------------- a: 箱: 落ちて弾み、リボンがほどけ、光の柱からマウスピースが上がる。箱は下へ抜ける
 
 const GIFT = { bg: "#1b2440", deep: "#0e1428", main: "#f08a4b", mid: "#5a6fb8", light: "#ffd27a", white: "#fff8ec" };
 
@@ -119,18 +107,18 @@ export async function a(gear) {
   const P = pick(GIFT);
   const ribbon = giverColor(gear.gift?.from) || P.main;
   const smoke = pick({ c: flavorColor(gear.gift?.flavor) }, { c: P.light }).c;
-  const cx = W / 2, cy = 300; // ハガルの中心
-  await loadBowl(gear);
+  const cx = W / 2, cy = 300; // マウスピースの中心
+  await loadPair(gear);
   await stagePlay("gift", async (node) => {
-    // 背景・光・箱・ハガル・前面のはじけ・文字の順に重ねる
+    // 背景・光・箱・マウスピース・前面のはじけ・文字の順に重ねる
     const back = backdrop(P.bg);
     const glow = el("i.mo-gift-glow", { style: { background: `radial-gradient(circle, ${P.mid}, transparent 64%)` } });
     const rays = el("div.mo-gift-rays", { style: { "--c": `${P.light}40` } });
     const cone = el("i.mo-gift-cone", { style: { background: `linear-gradient(${P.white}38, ${P.white}00 92%)` } });
     const iris = el("div.mo-gift-iris", [back, glow, rays, cone]);
     const shadow = el("i.mo-gift-shadow");
-    const bowl = bowlArt(BOWL_W, gear);
-    const hero = el("div.mo-gift-hero", [shadow, bowl.node]);
+    const pair = pairArt(gear);
+    const hero = el("div.mo-gift-hero", [shadow, pair.node]);
     const column = el("i.mo-gift-column", { style: { background: `linear-gradient(${P.light}00, ${P.light}cc)` } });
     const band = (k) => el(`i.mo-gift-band.${k}`, { style: { background: ribbon } });
     const lid = el("div.mo-gift-lid", { style: { background: P.white } }, [band("v")]);
@@ -161,12 +149,12 @@ export async function a(gear) {
     pack.querySelectorAll(".mo-gift-band.v").forEach((b) => move(b, [{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }], 260, { easing: IN_SOFT, delay: 100 }));
     pack.querySelectorAll(".mo-gift-band.h").forEach((b) => move(b, [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], 260, { easing: IN_SOFT, delay: 140 }));
     await sleep(200);
-    // 3. ふたが跳ね、光の柱が立ち、ハガルが上がる。箱は下へ抜けて、ハガルに重ならない
+    // 3. ふたが跳ね、光の柱が立ち、マウスピースが上がる。箱は下へ抜けて、マウスピースに重ならない
     SE.puka();
     move(lid, [{ transform: "translate(0,0) rotate(0deg)" }, { transform: "translate(210px,-330px) rotate(38deg)" }], 560, { easing: OUT_SOFT });
     move(lid, [{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], 560, { easing: "linear" }); // 飛んでいる間は見えて、後半で消える
     // 柱は立ち上がりと消え方を別の曲線に（全体に強い減速をかけると、一瞬で立って長く薄れるだけになる）
-    move(column, [{ transform: "scaleY(0)", opacity: 1, easing: OUT_SOFT }, { transform: "scaleY(1)", opacity: 1, offset: 0.42, easing: "cubic-bezier(.2,.7,.4,1)" }, { transform: "scaleY(1.1)", opacity: 0 }], 620, { easing: "linear" }); // ハガルが大きくなる頃には薄れて、上に重ならない
+    move(column, [{ transform: "scaleY(0)", opacity: 1, easing: OUT_SOFT }, { transform: "scaleY(1)", opacity: 1, offset: 0.42, easing: "cubic-bezier(.2,.7,.4,1)" }, { transform: "scaleY(1.1)", opacity: 0 }], 620, { easing: "linear" }); // マウスピースが大きくなる頃には薄れて、上に重ならない
     confetti(fx, cx, 390, { n: 20, colors: [ribbon, P.light, P.white, P.main], spread: 340 });
     burst(fx, cx, cy, { n: 14, r0: 290, r1: 380, color: P.light, width: 6, delay: 120 });
     ring(fx, cx, cy, { r: 340, color: P.white, width: 8, delay: 100 });
@@ -178,13 +166,13 @@ export async function a(gear) {
     // 4. 見せ場: スポットライト・影・光の帯・香りの煙・きらめき・文字
     move(cone, [{ opacity: 0, transform: "translateX(-50%) scaleY(0.6)" }, { opacity: 1, transform: "translateX(-50%) scaleY(1)" }], 520, { easing: E.out });
     move(shadow, [{ opacity: 0, transform: "scale(0.4)" }, { opacity: 1, transform: "scale(1)" }], 360, { easing: E.out });
-    glint(bowl.sheen, 120);
+    glint(pair.sheen, 120);
     aroma(smokeArt, cx, cy - 90, smoke, { n: 3, delay: 80, spread: 170 });
     aroma(smokeArt, cx + 20, cy - 96, smoke, { n: 2, delay: 900, spread: 120 });
     [[-268, -70, 18], [262, -96, 14], [-170, -170, 12], [210, 30, 12]].forEach(([dx, dy, s], i) => twinkle(fx, cx + dx, cy + dy, { color: P.light, size: s, delay: 200 + i * 160 }));
     await cap.show(0);
     await sleep(720);
-    // 5. 退場: 文字が抜け、光がしぼみ、ハガルが点になって背景が開く
+    // 5. 退場: 文字が抜け、光がしぼみ、マウスピースが点になって背景が開く
     cap.hide();
     move(smokeArt, [{ opacity: 1 }, { opacity: 0 }], 300);
     move(cone, [{ opacity: 1 }, { opacity: 0 }], 240);
@@ -202,7 +190,7 @@ function raysAngle(node) {
   } catch { return 44; }
 }
 
-// ---------------------------------------------------------------- b: 風呂敷: 結び目がほどけ、四隅が手前へめくれて開き、布が床に寝てハガルが立ち上がる
+// ---------------------------------------------------------------- b: 風呂敷: 結び目がほどけ、四隅が手前へめくれて開き、布が床に寝てマウスピースが立ち上がる
 
 const FUROSHIKI = { bg: "#f4ead9", deep: "#2c2433", main: "#c9884f", mid: "#e8d8bf", light: "#f2b84b", white: "#ffffff", ink: "#2c2433", ray: "#e9d6b6" };
 const MONO_INK = "#150e30";
@@ -240,8 +228,8 @@ export async function b(gear) {
   const P = pick({ ...FUROSHIKI, cloth: cloth || "#b07acc" }, { ink: MONO_INK, ray: "#9a82d855", cloth: "#6b4fb0" });
   const smoke = pick({ c: flavorColor(gear.gift?.flavor) }, { c: P.light }).c;
   const dark = motionIsLight(P) ? P.ink : P.white;
-  const cx = W / 2, cy = 320; // ハガルの中心
-  await loadBowl(gear);
+  const cx = W / 2, cy = 320; // マウスピースの中心
+  await loadPair(gear);
   const inner = `radial-gradient(circle, ${shade(P.cloth, 0.62)} 22%, transparent 24%) 0 0 / 26px 26px, ${shade(P.cloth, 0.42)}`;
   const outer = `radial-gradient(circle, ${shade(P.cloth, 0.3)} 20%, transparent 22%) 0 0 / 26px 26px, radial-gradient(circle, ${shade(P.cloth, 0.3)} 20%, transparent 22%) 13px 13px / 26px 26px, ${P.cloth}`;
   await stagePlay("gift", async (node) => {
@@ -257,8 +245,8 @@ export async function b(gear) {
     const tilt = el("div.mo-fu-tilt", [mat, knot]);
     const scene = el("div.mo-fu-scene", [tilt]);
     const shadow = el("i.mo-gift-shadow.at-b");
-    const bowl = bowlArt(500, gear);
-    const hero = el("div.mo-gift-hero.at-b", [shadow, bowl.node]);
+    const pair = pairArt(gear, 350);
+    const hero = el("div.mo-gift-hero.at-b", [shadow, pair.node]);
     const fx = stageSvg();
     const smokeArt = stageSvg();
     const cap = caption(gear, "at-b", shade(P.cloth, motionIsLight(P) ? -0.25 : 0.45), dark);
@@ -278,7 +266,7 @@ export async function b(gear) {
     // 3. 四隅が一枚ずつ手前へめくれて開く（2.5D）
     SE.whoosh();
     await Promise.all(flaps.map((f, i) => move(f.node, [{ transform: f.shut }, { transform: f.half, offset: 0.45 }, { transform: f.open }], 460, { easing: "cubic-bezier(.3,.1,.3,1)", delay: i * 70 })));
-    // 4. 布が奥へ倒れて床になり、真ん中からハガルが立ち上がる
+    // 4. 布が奥へ倒れて床になり、真ん中からマウスピースが立ち上がる
     move(tilt, [{ transform: "translateY(0) rotateX(0deg) scale(1)" }, { transform: "translateY(178px) rotateX(64deg) scale(1.16)" }], 640, { easing: E.inOut });
     await sleep(300);
     SE.select();
@@ -287,16 +275,16 @@ export async function b(gear) {
     move(rays, [{ opacity: 0, transform: "translate(-50%,-50%) scale(0.3) rotate(0deg)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1) rotate(12deg)", offset: 0.25 }, { opacity: 1, transform: "translate(-50%,-50%) scale(1) rotate(40deg)" }], 3000, { easing: "cubic-bezier(.2,.6,.4,1)" });
     move(shadow, [{ opacity: 0, transform: "scale(0.2)" }, { opacity: 1, transform: "scale(1)" }], 500, { easing: E.out, delay: 120 });
     const rise = move(hero, [{ transform: "translate(0,200px) scale(0) rotate(-8deg)", opacity: 1 }, { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 }], 620, { easing: E.back });
-    const named = cap.show(320); // 文字はハガルが立ちきる前から出し始める
+    const named = cap.show(320); // 文字はマウスピースが立ちきる前から出し始める
     await rise;
-    // 5. 見せ場: 光の帯・香りの煙（上の文字に届かない低さ）・きらめき・文字（上に置いて、ハガルに重ねない）
-    glint(bowl.sheen, 60);
+    // 5. 見せ場: 光の帯・香りの煙（上の文字に届かない低さ）・きらめき・文字（上に置いて、マウスピースに重ねない）
+    glint(pair.sheen, 60);
     aroma(smokeArt, cx, cy - 86, smoke, { n: 3, delay: 0, spread: 150, h: 0.5 });
     aroma(smokeArt, cx - 16, cy - 92, smoke, { n: 2, delay: 820, spread: 110, h: 0.5 });
     [[-250, -60, 16], [236, -90, 13], [-150, -150, 11], [190, 40, 12]].forEach(([dx, dy, s], i) => twinkle(fx, cx + dx, cy + dy, { color: P.light, size: s, delay: 140 + i * 150 }));
     await named;
     await sleep(700);
-    // 6. 退場: 文字が抜け、布が奥へ倒れきり、ハガルが点になって背景が開く
+    // 6. 退場: 文字が抜け、布が奥へ倒れきり、マウスピースが点になって背景が開く
     cap.hide();
     move(smokeArt, [{ opacity: 1 }, { opacity: 0 }], 300);
     move(tilt, [{ transform: "translateY(178px) rotateX(64deg) scale(1.16)", opacity: 1 }, { transform: "translateY(240px) rotateX(90deg) scale(1.16)", opacity: 0 }], 420, { easing: E.in });
@@ -331,23 +319,6 @@ async function loadNameType(text) {
   const faces = ['700 58px "Suien Name"', '700 58px "Suien Gothic"'].map((font) => fonts.load(font, text).catch(() => {}));
   await Promise.race([Promise.all(faces), sleep(1500)]);
 }
-/**
- * 贈り物の専用ハガルの絵（assets/ui/making/bowl_empty_<贈り主>.png。suyaki_hiyori → bowl_empty_hiyori.png）。
- * 専用の絵がまだ無い贈り物は null で、品の絵を出さずに絵柄と名前の帯だけで見せる。
- * 素焼きの標準の器（bowl_empty_clay）は贈り物の品にしない（2026-11-11 オーナー。脚の無い皿だった。今は脚のある絵に差し替え済み）。
- * 専用ハガルの生成依頼は asset_sources/hagal-bond-gifts-20261111/prompts.md。
- */
-function giftBowlFile(gear) {
-  const own = `bowl_empty_${String(gear?.id || "").replace(/^suyaki_/, "")}.png`;
-  if (DB.manifest?.makingBox?.[own]) return own;
-  const file = bowlFile(gear);
-  return file && file !== BOWL ? file : null;
-}
-/** 「つむぎが育てたローズ専用ハガル」→ 前置き「つむぎが育てた」と品名「ローズ専用ハガル」。分けられない名前は1行 */
-function splitGiftName(name = "") {
-  const at = name.indexOf("が育てた");
-  return at > 0 ? [name.slice(0, at + 4), name.slice(at + 4)] : ["", name];
-}
 const SET_IN = [{ clipPath: "polygon(0 0, 0 0, -30% 100%, -30% 100%)" }, { clipPath: "polygon(0 0, 130% 0, 100% 100%, -30% 100%)" }];
 const SET_OUT = [{ clipPath: "polygon(0 0, 130% 0, 100% 100%, -30% 100%)" }, { clipPath: "polygon(130% 0, 130% 0, 100% 100%, 100% 100%)" }];
 const BAND_TOP = 450; // 帯（右下・-3度）の上の縁のおおよその高さ。品はこれより上に収める
@@ -356,9 +327,8 @@ const TAG_TEXT_W = 540; // 帯の品名に使える幅（帯の左の余白か�
 export async function c(gear) {
   const from = gear.gift?.from;
   const set = giverSet(from);
-  const file = giftBowlFile(gear);
-  const [pre, title] = splitGiftName(gear.name);
-  await Promise.all([file ? loadBowl(gear, file) : null, loadImage(set.url), loadNameType(`${pre}${title}`)]);
+  const title = pairName(gear);
+  await Promise.all([loadPair(gear), loadImage(set.url), loadNameType(`マウスピース${title}`)]);
   await stagePlay("gift", async (node) => {
     node.classList.add("at-c");
     // 縦画面の縦の舞台（720×H・VPO05）では、品を画面の真ん中より少し上に大きく置き、名前の帯はその下（画面の下 1/4）に
@@ -367,18 +337,18 @@ export async function c(gear) {
     const art = el("i.mo-gift-set-art", { style: { backgroundColor: set.color, backgroundImage: set.url ? `url("${set.url}")` : "none" } });
     const pool = el("i.mo-gift-set-pool");
     const stage = el("div.mo-gift-set", [art, el("i.mo-gift-set-shade"), pool]);
-    const bowl = file ? (portrait ? bowlArt(580, gear, file, 1.45) : bowlArt(478, gear, file)) : null;
+    const pair = pairArt(gear, portrait ? 552 : 380);
     const bandTop = portrait ? Math.round(FH * 0.66) : BAND_TOP;
     const centerY = portrait ? Math.round(FH * 0.42) : 300;
-    const cy = bowl ? Math.min(centerY, bandTop - (portrait ? 40 : 16) - bowl.h / 2) : centerY; // 背の高いハガルは上へ寄せて、帯に重ねない
-    const item = el("div.mo-gift-item", { style: { top: `${cy}px`, ...(portrait ? { left: `${FW / 2}px` } : {}) } }, bowl ? [bowl.node] : []);
+    const cy = Math.min(centerY, bandTop - (portrait ? 40 : 16) - pair.h / 2); // 背の高いマウスピースは上へ寄せて、帯に重ねない
+    const item = el("div.mo-gift-item", { style: { top: `${cy}px`, ...(portrait ? { left: `${FW / 2}px` } : {}) } }, [pair.node]);
     if (portrait) {
-      pool.style.background = `radial-gradient(330px 96px at 50% ${cy + (bowl ? bowl.h / 2 : 0) + 10}px, #05020ab3, transparent 70%), radial-gradient(440px 440px at 50% ${cy}px, #fff0d24d, transparent 70%)`;
+      pool.style.background = `radial-gradient(330px 96px at 50% ${cy + pair.h / 2 + 10}px, #05020ab3, transparent 70%), radial-gradient(440px 440px at 50% ${cy}px, #fff0d24d, transparent 70%)`;
     }
     const name = el("span.t", { text: title });
     const tag = el("div.mo-gift-tag", [
       el("small", { text: `${displayName(from, state)}から` }),
-      pre ? el("div.pre", { text: pre }) : null,
+      el("div.pre", { text: "マウスピース" }),
       name,
     ]);
     if (portrait) Object.assign(tag.style, { top: `${bandTop}px`, bottom: "auto", width: `${FW + 51 - 30}px` });
@@ -397,7 +367,7 @@ export async function c(gear) {
     move(art, [{ transform: "scale(1.1) translateX(1.5%)" }, { transform: "scale(1.05)" }], 4000, { easing: "linear" });
     await sleep(360);
     // 2. 品が下から上がり、少し行きすぎて落ち着く（専用の絵がまだ無い贈り物は、品を出さず帯だけ）
-    if (bowl) SE.puka();
+    SE.puka();
     move(item, [
       { opacity: 0, transform: "translateY(180px) rotate(-9deg) scale(.82)", easing: E.out },
       { opacity: 1, transform: "translateY(-15px) rotate(1.5deg) scale(1.03)", offset: 0.6, easing: E.inOut },
@@ -407,7 +377,7 @@ export async function c(gear) {
     // 3. 名前の帯が右から入り、光が品をなでる
     SE.select();
     move(tag, [{ translate: "110% 0" }, { translate: "0 0" }], 520, { easing: E.out });
-    if (bowl) glint(bowl.sheen, 420);
+    glint(pair.sheen, 420);
     await sleep(820);
     await move(item, [{ transform: "none" }, { transform: "translateY(-9px)" }, { transform: "none" }], 1750, { easing: "ease-in-out" });
     // 4. 帯と品が退いて、元の場面へ戻る

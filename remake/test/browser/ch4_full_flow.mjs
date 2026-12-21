@@ -318,7 +318,9 @@ await suite("ch4-full-flow", async check => {
     await page.waitForFunction(() => window.__remake.state.slot !== 1 || window.__remake.state.day !== 47);
     const s = await get(page);
     assert.equal(s.flags._hiyori_bond_finale_done, true, "約束の続きが送り出しの会話だけに化けない");
-    assert.equal(s.owned.filter(id => id === "suyaki_hiyori").length, 1);
+    assert(!s.owned.includes("suyaki_hiyori"));
+    assert.equal(s.flags._kuji_tool_skins.unlocked.bond_hiyori_a, true);
+    assert.equal(s.flags._kuji_tool_skins.unlocked.bond_hiyori_b, true);
     assert.equal(s.affinity.hiyori, 83, "約束の好感度を二重加算しない");
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
     pageEntry: `${baseURL}?look=vertical`, pageReadySelector: dt("vt-title-continue") });

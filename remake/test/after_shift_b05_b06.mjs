@@ -167,6 +167,7 @@ synthetic("chapter-data.js", { readDialogues: async (name, ids) => {
   if (bondAfterLoadFails) throw new Error("offline");
   return Object.fromEntries(ids.map((id) => [id, { dialogue_id: id, lines: [{ speaker: "sumi", face: "normal", text: id }] }]));
 } });
+await realModule("tool-skins.js", "remake/js/core/tool-skins.js");
 await realModule("bond-after.js", "remake/js/core/bond-after.js");
 await realModule("spot-encounters.js", "remake/js/daily/spot-encounters.js");
 await realModule("hiyori-route.js", "remake/js/core/hiyori-route.js");

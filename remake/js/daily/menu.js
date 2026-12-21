@@ -9,7 +9,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
 import { toolColors } from "../looks/vertical/tool-colors.js";
-import { equipSkin } from "../core/tool-skins.js";
+import { BOND_MOUTHPIECES, equipSkin, ownsBondPair } from "../core/tool-skins.js";
 import { shopGuideEl } from "./shop-guide.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
@@ -779,6 +779,7 @@ function peopleTab(choose, seen) {
       const memory = recentMemoryEcho(id);
       const hint = relation.hint;
       const gifts = owned.filter(e => e.gift?.from === id).map(e => e.name);
+      if (ownsBondPair(state, id)) gifts.push(...BOND_MOUTHPIECES[id].map(tip => tip.name));
       if (memory) detail.append(el("p.dm-memory", { text: memory }));
       if (hint) detail.append(el("p.dm-hint", { text: hint }));
       if (gifts.length) detail.append(el("p.dm-gift", { text: `贈り物：${gifts.join("・")}` }));

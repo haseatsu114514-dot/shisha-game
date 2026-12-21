@@ -13,7 +13,7 @@ docs/shisha_reference.md §4 and the approved #5858 references and models.
 HMD　 同じく選択したボウルとヒーマネ
 炭　　そのヒーマネの中
 ホース 画面下の銀の継ぎから黒いグリップへ
-吸い口 全20案とも銀の軸に黒いゴムをかぶせたマイチップ
+吸い口 全案とも銀の軸に黒いゴムをかぶせたマイチップ
 構図　標準の home_mouthpiece.py と同じ俯角。手前を向く吸い口からグリップの根元まで
 """
 from pathlib import Path
@@ -25,7 +25,7 @@ from mathutils import Vector
 out = Path.cwd() / "home-raw"
 out.mkdir(exist_ok=True)
 models = sorted((s for s in bpy.data.scenes if not s.name.startswith("00")), key=lambda s: s.name)
-assert len(models) == 20
+assert len(models) in (20, 38)
 camera = models[0].camera
 camera.data.type = "PERSP"
 camera.data.sensor_fit = "VERTICAL"

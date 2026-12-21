@@ -8,6 +8,12 @@ import { baseURL, checkMapActionLayout, pickMapPin, suite } from "./support.mjs"
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
+function checkBondGift(state, charId, oldId = charId) {
+  assert(!state.owned.includes(`suyaki_${oldId}`));
+  const { unlocked } = state.flags._kuji_tool_skins;
+  assert.equal(unlocked[`bond_${charId}_a`], true);
+  assert.equal(unlocked[`bond_${charId}_b`], true);
+}
 const arm = page => page.evaluate(async () => {
   const vn = await import("./js/vn/engine.js");
   vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
@@ -421,7 +427,7 @@ await suite("ch3-tokyo-daily", async check => {
   });
 
   // IR22: 洞吹の締めくくり（♥5・LIME交換の寄り道と「答えを返しに行く」の後）を、日常ループの煙幕の来店から読める。
-  // 閉店後に呼ばれるので代金は払わず、行動を一つ使う。専用ハガルは一度だけ。
+  // 閉店後に呼ばれるので代金は払わず、行動を一つ使う。マウスピース二本は一度だけ。
   await check("ayatori-heart5-finale-is-reached-from-enmaku-on-the-daily-loop", async page => {
     await seed(page);
     await page.evaluate(async () => {
@@ -446,17 +452,18 @@ await suite("ch3-tokyo-daily", async check => {
     await page.waitForFunction(() => !!window.__remake?.state?.finales?.ayatori, null, { timeout: 60000 });
     const state = await get(page);
     assert.equal(state.finales.ayatori.route, "friend");
-    assert.equal(state.owned.filter(id => id === "suyaki_saku").length, 1);
+    checkBondGift(state, "ayatori", "saku");
     assert.equal(state.money, 10000, "being called after closing costs nothing");
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text).join("\n"));
     assert.match(backlog, /勝負の話は、今日はなし/, "read before the tournament: the before-tournament branch");
     assert.doesNotMatch(backlog, /今日の議題は、勝ち負けとは別の話/);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
     assert.equal(saved.finales?.ayatori?.route, "friend", "the finale is saved");
+    checkBondGift(saved, "ayatori", "saku");
   });
 
   // #2028: スティーブの締めくくり（♥5・LIME交換の寄り道と予備のタイマーを借りる外出の後）も、日常ループの
-  // Smoke & Glory の来店から読める。洞吹と同じく代金は払わず、行動を一つ使う。専用ハガルは一度だけ。
+  // Smoke & Glory の来店から読める。洞吹と同じく代金は払わず、行動を一つ使う。マウスピース二本は一度だけ。
   await check("steve-heart5-finale-is-reached-from-smoke-and-glory-on-the-daily-loop", async page => {
     await seed(page);
     await page.evaluate(async () => {
@@ -490,14 +497,15 @@ await suite("ch3-tokyo-daily", async check => {
     await page.waitForFunction(() => !!window.__remake?.state?.finales?.steve, null, { timeout: 60000 });
     const state = await get(page);
     assert.equal(state.finales.steve.route, "friend");
-    assert.equal(state.owned.filter(id => id === "suyaki_steve").length, 1);
-    assert.equal(state.flavorStock?.mountain_mist || 0, 0, "the hagal only: the signature Mountain Mist stays at Smoke & Glory (2026-11-13)");
+    checkBondGift(state, "steve");
+    assert.equal(state.flavorStock?.mountain_mist || 0, 0, "the two mouthpieces only: the signature Mountain Mist stays at Smoke & Glory (2026-11-13)");
     assert.equal(state.money, 1000, "being called by Steve costs nothing, even short of the shop fee");
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text).join("\n"));
     assert.match(backlog, /今日は客でも偵察でもなくていい/, "read before the tournament: the before-tournament branch");
     assert.doesNotMatch(backlog, /大会の日から/);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
     assert.equal(saved.finales?.steve?.route, "friend", "the finale is saved");
+    checkBondGift(saved, "steve");
   });
 
   // #2028: ヴォルクの締めくくり（♥5・鉄の煙の再訪三つとLIME交換の後）も、日常ループの鉄の煙の来店から読める。
@@ -527,14 +535,15 @@ await suite("ch3-tokyo-daily", async check => {
     await page.waitForFunction(() => !!window.__remake?.state?.finales?.volk, null, { timeout: 60000 });
     const state = await get(page);
     assert.equal(state.finales.volk.route, "friend");
-    assert.equal(state.owned.filter(id => id === "suyaki_volk").length, 1);
-    assert.equal(state.flavorStock.nightside_blast_mint, before + 50, "a box of Blast Mint comes with the hagal");
+    checkBondGift(state, "volk");
+    assert.equal(state.flavorStock.nightside_blast_mint, before + 50, "a box of Blast Mint comes with the mouthpieces");
     assert.equal(state.money, 1000, "being called by Volk costs nothing, even short of the shop fee");
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text).join("\n"));
     assert.match(backlog, /この時間は、測らない/);
     assert.doesNotMatch(backlog, /客の息の間も聞くようにした/, "read before the tournament: the before-tournament branch");
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
     assert.equal(saved.finales?.volk?.route, "friend", "the finale is saved");
+    checkBondGift(saved, "volk");
   });
 
   await check("tournament-eve-then-the-national-morning-card", async page => {

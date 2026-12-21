@@ -1199,7 +1199,7 @@ async function meetInvitation(inv) {
     gainAffinity(inv.sender, 5);
     addStamina(-10);
   } else if (isFinaleEvent(inv.event)) {
-    // 私的な約束で会う締めくくり（みんと）。専用ハガルの贈呈・ルートの記録は bonds.js
+    // 私的な約束で会う締めくくり（みんと）。マウスピースの贈呈・ルートの記録は bonds.js
     if (!await playFinale(inv.sender) || state !== owner) return false;
     gainAffinity(inv.sender, 10);
     addStamina(-10);

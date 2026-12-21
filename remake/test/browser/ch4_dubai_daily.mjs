@@ -804,12 +804,16 @@ await suite("ch4-dubai-daily", async check => {
     let state = await get(page);
     assert.equal(state.money, money);
     assert(state.finales.master_hookah, "actual bonds runner recorded the completed finale");
-    assert(state.owned.includes("suyaki_master_hookah"));
+    assert(!state.owned.includes("suyaki_master_hookah"));
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_master_hookah_a, true);
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_master_hookah_b, true);
     assert.equal(state.flags._ch4_longlong.talks, 0, "a free finale is not an ordinary paid revisit");
     await loadSlot(page);
     await dubaiMap(page, { day: 50, slot: 1 });
     state = await get(page);
     assert.equal(state.money, money); assert(state.finales.master_hookah);
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_master_hookah_a, true);
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_master_hookah_b, true);
     await go(page, "ch4_dubai_creek");
     await dubaiMap(page, { day: 51, slot: 0 });
     await page.locator(dt("pin-ch4_dubai_longlong")).click();

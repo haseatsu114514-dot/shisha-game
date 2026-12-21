@@ -37,7 +37,7 @@
 
 /* ===== css/motions/gift.css ===== */
 /* 贈り物（remake/js/motions/gift.js）。a／b の2パターンの見た目。色は js の配色から変数で渡す */
-/* 共通: 背景を丸く開く器・回る光・ハガルの絵・光の帯・影・文字 */
+/* 共通: 背景を丸く開く器・回る光・マウスピースの絵・光の帯・影・文字 */
 .mo-gift-iris { position: absolute; inset: 0;
   -webkit-mask-image: radial-gradient(circle at 50% 42%, transparent var(--mo-hole), #000 calc(var(--mo-hole) + 0.4%));
   mask-image: radial-gradient(circle at 50% 42%, transparent var(--mo-hole), #000 calc(var(--mo-hole) + 0.4%)); }
@@ -52,7 +52,10 @@
   clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%); }
 .mo-gift-hero { position: absolute; left: 640px; top: 300px; width: 0; height: 0; opacity: 0; transform: translate(0, 190px) scale(0.34); }
 .mo-gift-hero.at-b { top: 320px; transform: translate(0, 200px) scale(0); }
-.mo-gift-bowl { position: absolute; left: 0; top: 0; background-repeat: no-repeat; image-rendering: pixelated; }
+.mo-gift-pair { position: absolute; inset: 0 auto auto 0; transform: translate(-50%, -50%); display: flex; }
+.mo-gift-tip { position: relative; height: 100%; aspect-ratio: 3 / 8; flex: none; rotate: -9deg; }
+.mo-gift-tip + .mo-gift-tip { rotate: 9deg; }
+.mo-gift-tip img { display: block; width: 100%; height: 100%; }
 .mo-gift-glint { position: absolute; inset: 0; overflow: hidden; }
 .mo-gift-sheen { position: absolute; top: -10%; bottom: -10%; left: 0; width: 26%; transform: translateX(-160%) skewX(-20deg);
   background: linear-gradient(90deg, #fff0, #ffffff70 40%, #ffffffc0 50%, #ffffff70 60%, #fff0); }

@@ -1,4 +1,4 @@
-// A賞の限定色とB賞のマウスピース。スキンの所持と道具ごとの選択だけを保存し、機材・所持品・性能には触れない。
+// くじの限定色とマウスピース、交流の贈り物。スキンの所持と道具ごとの選択だけを保存し、機材・所持品・性能には触れない。
 export const TOOL_SKINS = Object.freeze({
   lilac: { id: "lilac", name: "夜藤", light: "#ead9ff", base: "#a571ef", dark: "#502690" },
   peach: { id: "peach", name: "白桃", light: "#fff1ed", base: "#ff9db9", dark: "#b74675" },
@@ -35,25 +35,66 @@ const mouthpieceNames = {
   eclipse: "黒陽",
 };
 
+function mouthpiece(id, name, from = null) {
+  const path = "img/mouthpieces/";
+  return {
+    id, name, from, image: path + id + ".webp", home: path + "home/" + id + ".webp",
+    side: path + "side/" + id + ".webp", rest: path + "rest/" + id + ".webp",
+  };
+}
+
+// B賞の抽選順や残数には、交流で受け取るものを含めない。
 export const MOUTHPIECES = Object.freeze(Object.fromEntries(
-  Object.entries(mouthpieceNames).map(([id, name]) => {
-    const path = "img/mouthpieces/";
-    return [id, {
-      id, name, image: path + id + ".webp", home: path + "home/" + id + ".webp",
-      side: path + "side/" + id + ".webp", rest: path + "rest/" + id + ".webp",
-    }];
-  }),
+  Object.entries(mouthpieceNames).map(([id, name]) => [id, mouthpiece(id, name)]),
 ));
 
-const allSkins = { ...TOOL_SKINS, ...MOUTHPIECES };
+const bondNames = {
+  sumi: ["髭と丸帽", "店の灯り"],
+  naru: ["バニラタルト", "銀の泡立て器"],
+  adam: ["双子の林檎", "八角の銀河"],
+  tsumugi: ["棘の薔薇", "夜の絵具"],
+  minto: ["小悪魔の翼", "喫茶のパフェ"],
+  rio: ["魔女の小瓶", "深夜の眼鏡"],
+  kumicho: ["兄弟の盃", "竜の実"],
+  kuraudo: ["月下の十字", "曲間の余韻"],
+  samechan: ["コロちゃん", "海辺の上映会"],
+  ageha: ["くまグミペア", "デコカメラ"],
+  mashiro: ["星読みポット", "おやすみ羊"],
+  ayatori: ["煙幕手帖", "幻のケーキ"],
+  noor: ["砂丘の夕日", "林檎の花園"],
+  steve: ["十分の針", "父の火番"],
+  volk: ["極夜の温度", "祖母のジャム"],
+  master_hookah: ["紅の金龍", "旅の茶壺"],
+  da_silva: ["晴天フェスタ", "祭りのあと"],
+  sheikh: ["白金の宮", "葡萄の署名"],
+  hiyori: ["桃のまどろみ", "本日、休演"],
+};
+
+export const BOND_MOUTHPIECES = Object.freeze(Object.fromEntries(
+  Object.entries(bondNames).map(([from, [a, b]]) => [from, [
+    mouthpiece(`bond_${from}_a`, a, from), mouthpiece(`bond_${from}_b`, b, from),
+  ]]),
+));
+
+const allTips = { ...MOUTHPIECES };
+for (const pair of Object.values(BOND_MOUTHPIECES)) {
+  for (const tip of pair) allTips[tip.id] = tip;
+}
+const allSkins = { ...TOOL_SKINS, ...allTips };
 const knownSkin = id => typeof id === "string" && Object.hasOwn(allSkins, id);
 function skinsFor(tool) {
   if (tool === "hose" || tool === "tongs") return TOOL_SKINS;
-  return tool === "mouthpiece" ? MOUTHPIECES : null;
+  return tool === "mouthpiece" ? allTips : null;
 }
 
 export function ownsSkin(state, id) {
-  return knownSkin(id) && state?.flags?._kuji_tool_skins?.unlocked?.[id] === true;
+  if (!knownSkin(id)) return false;
+  if (state?.flags?._kuji_tool_skins?.unlocked?.[id] === true) return true;
+  // 以前の贈り物を受け取った人も二本を使える。所持中・装備中のハガルはそのまま。
+  const from = allSkins[id].from;
+  if (!from) return false;
+  const legacy = from === "kuraudo" ? "rei" : from === "ayatori" ? "saku" : from;
+  return !!state?.owned?.includes(`suyaki_${legacy}`);
 }
 
 // 所持記録から次の特典を決める。補充や周回をまたいでも再配布しない。
@@ -70,9 +111,17 @@ export function nextMouthpiece(state, grade) {
   return nextSkin(state, grade.bMouthpieces, MOUTHPIECES);
 }
 
+export function ownsBondPair(state, from) {
+  return !!BOND_MOUTHPIECES[from]?.every(tip => ownsSkin(state, tip.id));
+}
+
+function skinInventory(state) {
+  return state.flags._kuji_tool_skins ??= { unlocked: {}, hose: null, tongs: null };
+}
+
 export function claimSkin(state, id) {
   if (!knownSkin(id) || ownsSkin(state, id)) return null;
-  const skins = state.flags._kuji_tool_skins ??= { unlocked: {}, hose: null, tongs: null };
+  const skins = skinInventory(state);
   skins.unlocked[id] = true;
   return allSkins[id];
 }
@@ -86,7 +135,7 @@ export function equippedSkin(state, tool) {
 export function equipSkin(state, tool, id) {
   const catalog = skinsFor(tool);
   if (!catalog || (id !== null && (!ownsSkin(state, id) || !Object.hasOwn(catalog, id)))) return false;
-  const skins = state.flags?._kuji_tool_skins;
+  const skins = id ? skinInventory(state) : state.flags?._kuji_tool_skins;
   if (skins) skins[tool] = id;
   return true;
 }

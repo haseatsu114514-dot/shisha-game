@@ -39,7 +39,7 @@ export const STATE_KEY_RULES = {
   story: { verdict: "reset", note: "§2.4" },
   visits: { verdict: "reset", note: "§2.2" },
   visitedDay: { verdict: "reset", note: "§2.2" },
-  owned: { verdict: "conditional", note: "購入・報酬品は引き継ぐ。好感度の締めくくりでもらった専用ハガル（gift）も引き継ぐ（台帳 NGC01）。借りた卓上台とくじ限定の台（KJ05）はリセット（§2.1）" },
+  owned: { verdict: "conditional", note: "購入・報酬品は引き継ぐ。旧版の好感度の締めくくりでもらった専用ハガル（gift）も引き継ぐ（台帳 NGC01）。借りた卓上台とくじ限定の台（KJ05）はリセット（§2.1）" },
   equip: { verdict: "conditional", note: "引き継いだ所持にある装備の枠だけ残す（§2.1）" },
   flavors: { verdict: "carry", note: "図鑑記録（§2.1）" },
   flavorMastery: { verdict: "carry", note: "系統ごとのXP（§2.1）" },
@@ -576,7 +576,7 @@ export const FLAG_EXACT_RULES = [
   ["_intro_salaryman", "person"], // 鉄仮面さんの登場カットイン。第1章の講座の後の通り名の場面を流すか（chapters/ch1.js・#4716 OPF06）
   ["_kuji_seen", "ui"],
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
-  ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色とB賞のマウスピースの所持・選択。
+  ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色、B賞と交流のマウスピースの所持・選択。
   ["_kumicho_sento_introduced", "person"],
   ["_kumicho_zero_steam", "person"],
   ["_last_night", "progression"],
@@ -1007,7 +1007,7 @@ export function buildCarryPackage(s) {
   data.reel = clone(s?.reel ?? {});
   data.kujiTickets = Number.isInteger(s?.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_HARD_MAX, s.kujiTickets) : 0; // 旧券の換算分（#4775）も切り捨てない
   data.best = clone(s?.best ?? {});
-  // 装備: 借りた卓上台とくじ限定の台（KJ05）を除いた所持を引き継ぐ。好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
+  // 装備: 借りた卓上台とくじ限定の台（KJ05）を除いた所持を引き継ぐ。旧版の好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
   // 装備中の枠も、残った所持にあるものだけを残す（空いた枠を既定装備に戻すのは周回開始側の仕事で、ここでは枠ごと落とす）。
   const dropped = new Set([SUMI_RIG, ...KUJI_ONLY_EQUIPMENT]);
   data.owned = (Array.isArray(s?.owned) ? s.owned : []).filter((id) => !dropped.has(id));

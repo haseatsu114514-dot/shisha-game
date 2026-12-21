@@ -1,5 +1,5 @@
 // 好感度の伸び（HF01）・みんとの公私の呼び名（HF02）・なぎさの身長（HF03）・
-// 好感度MAXの締めくくりと途中の恋愛／友情の質問（HF04/HF05）・専用ハガル（HF06）を、
+// 好感度MAXの締めくくりと途中の恋愛／友情の質問（HF04/HF05）・マウスピースと旧専用ハガル（HF06）を、
 // 本番のモジュールと会話エンジンで確かめる。
 // リポジトリのルートで http.server 8123 を起動してから: node remake/test/bonds.mjs（BASE_URL で変更可）
 import assert from "node:assert/strict";
@@ -34,6 +34,7 @@ try {
     const T = {
       core: await import("./js/core/state.js"),
       stats: await import("./js/core/stats.js"),
+      skins: await import("./js/core/tool-skins.js"),
       data: await import("./js/core/data.js"),
       vn: await import("./js/vn/engine.js"),
       ch1: await import("./js/chapters/ch1.js"),
@@ -75,6 +76,10 @@ try {
       }
       throw Error(`Control did not appear: ${selector}`);
     };
+    T.gifts = (s) => ({
+      tips: { ...s.flags._kuji_tool_skins?.unlocked },
+      bowls: s.owned.filter(id => id.startsWith("suyaki_")),
+    });
     T.names = () => T.vn.backlog().filter((l) => l.name && l.name !== "▶");
     window.T = T;
   });
@@ -304,6 +309,7 @@ try {
 
   // ================================================================ HF04/HF05 途中の質問と締めくくり
   // つむぎ: 友情寄りの答え → 締めくくりは友情の着地、贈り物あり、告白なし。再読で恋愛値を稼げない
+  const pair = id => ({ tips: { [`bond_${id}_a`]: true, [`bond_${id}_b`]: true }, bowls: [] });
   const friend = await page.evaluate(async () => {
     const { fresh, spots, bonds, romance, vn, pick, core } = window.T;
     const state = fresh({ met: { tsumugi: true }, story: { tsumugi: 3 }, affinity: { tsumugi: 33 }, slot: 1 });
@@ -333,11 +339,12 @@ try {
     await spots.visitChar("tsumugi");
     const finaleText = vn.backlog().map((l) => l.text).join("|");
     const record = { ...state.finales.tsumugi };
-    const owned = state.owned.includes("suyaki_tsumugi");
+    const owned = window.T.gifts(state);
     const rose = state.flavorStock.rose;
     state.slot = 2;
     const confessed = await romance.maybeConfession(async () => {});
-    const again = (await spots.visitChar("tsumugi"), state.owned.filter((x) => x === "suyaki_tsumugi").length);
+    await spots.visitChar("tsumugi");
+    const again = window.T.gifts(state);
     const roseAfter = state.flavorStock.rose;
     core.save();
     return { afterFourth, reread, storiesFirst, beforeSubmission, noonBadge, noon, nightBadge, finaleText, record, owned, rose, confessed, again, roseAfter,
@@ -351,9 +358,9 @@ try {
   assert(friend.finaleText.includes("描き終わった絵、いちばん最初に見てほしくて"));
   assert(friend.finaleText.includes("この子の続きも、ここで描きます"), "friendship landing missing");
   assert(!friend.finaleText.includes("今度は二人で"), "romance question shown after a friendly answer");
-  assert.equal(friend.record.route, "friend"); assert(friend.owned); assert.equal(friend.rose, 50);
+  assert.equal(friend.record.route, "friend"); assert.deepEqual(friend.owned, pair("tsumugi")); assert.equal(friend.rose, 50);
   assert.equal(friend.confessed, false); assert.equal(friend.due, null);
-  assert.equal(friend.again, 1); assert.equal(friend.roseAfter, 50); assert.equal(friend.after, false);
+  assert.deepEqual(friend.again, pair("tsumugi")); assert.equal(friend.roseAfter, 50); assert.equal(friend.after, false);
   log("HF04/05 tsumugi friendship: question once, no re-read gain, stories before MAX finale, night only, gift once, no confession");
 
   // つむぎ: 恋愛寄りに答え続けた → 締めくくりの最後の質問 → 恋愛ルート → 夜の帰り道で告白 → 恋人
@@ -374,10 +381,10 @@ try {
     state.slot = 2;
     pick("今日、想いを伝えよう", "付き合ってください", "好き");
     const confessed = await romance.maybeConfession(async () => {});
-    return { q1, text, route, due, confessed, lovers: state.lovers.slice(), romance: bonds.romanceValue("tsumugi"), owned: state.owned.includes("suyaki_tsumugi") };
+    return { q1, text, route, due, confessed, lovers: state.lovers.slice(), romance: bonds.romanceValue("tsumugi"), owned: window.T.gifts(state) };
   });
   assert.equal(love.q1, 1); assert(love.text.includes("二人で、ですか")); assert.equal(love.route, "romance"); assert.equal(love.due, "tsumugi");
-  assert.equal(love.confessed, true); assert.deepEqual(love.lovers, ["tsumugi"]); assert.equal(love.romance, 2); assert(love.owned);
+  assert.equal(love.confessed, true); assert.deepEqual(love.lovers, ["tsumugi"]); assert.equal(love.romance, 2); assert.deepEqual(love.owned, pair("tsumugi"));
   log("HF04/05 tsumugi romance: two romantic answers -> romance route -> confession at night -> lovers, gift too");
 
   // 恋愛寄り→最後に友情寄り: 友情の着地・告白なし ／ 未回答の旧セーブ: 実際の質問・応募を経て締めくくる
@@ -432,11 +439,11 @@ try {
     vn.backlog().length = 0;
     await spots.visitChar("tsumugi");
     const text = vn.backlog().map((l) => l.text).join("|");
-    return { lovers: state.lovers, level: state.loveLevel.tsumugi, route: state.finales.tsumugi.route, owned: state.owned.includes("suyaki_tsumugi"),
+    return { lovers: state.lovers, level: state.loveLevel.tsumugi, route: state.finales.tsumugi.route, owned: window.T.gifts(state),
       due: state.flags._confession_due ?? null, text, asked: Object.keys(state.romanceChoices) };
   });
   assert.deepEqual(loverSave.lovers, ["tsumugi"]); assert.equal(loverSave.level, 3); assert.equal(loverSave.route, "lover");
-  assert(loverSave.owned); assert.equal(loverSave.due, null); assert(loverSave.text.includes("会えない日も、少し近い"));
+  assert.deepEqual(loverSave.owned, pair("tsumugi")); assert.equal(loverSave.due, null); assert(loverSave.text.includes("会えない日も、少し近い"));
   assert.deepEqual(loverSave.asked, []);
   log("HF04/05 existing-lover save: relationship kept, lover landing once, gift, no confession reservation");
 
@@ -463,7 +470,7 @@ try {
     vn.backlog().length = 0;
     await spots.visitChar("rio");
     const second = vn.backlog().map((l) => l.text).join("|");
-    return { badge, finaleBlocked, first, fourth, late, second, answer: state.romanceChoices.bond_q1_rio?.value, route: state.finales.rio?.route, owned: state.owned.includes("suyaki_rio") };
+    return { badge, finaleBlocked, first, fourth, late, second, answer: state.romanceChoices.bond_q1_rio?.value, route: state.finales.rio?.route, owned: window.T.gifts(state) };
   });
   assert.equal(rio.badge, true); assert.equal(rio.finaleBlocked, false);
   // 質問の場面と友情側の着地（d7a613c6 で台本を書き直し）
@@ -475,7 +482,7 @@ try {
   assert(rio.late[1].includes("袋しか見えないの")); assert(rio.late[1].includes("代わりなんて、もう探さないからね"));
   assert(rio.late.every((text) => !text.includes("ラベルも同意書もついてないやつ")));
   assert(rio.second.includes("ラベルも同意書もついてないやつ")); assert(rio.second.includes("仕事仲間からのプレゼント"));
-  assert.equal(rio.answer, 0); assert.equal(rio.route, "friend"); assert(rio.owned);
+  assert.equal(rio.answer, 0); assert.equal(rio.route, "friend"); assert.deepEqual(rio.owned, pair("rio"));
   log("HF04/05 rio: question visit, heart4/5 stages, then the MAX finale with a friendship landing and a personal gift");
 
   // スミ・なる・アダム（友情）: 締めくくりと贈り物。スミさんは閉店後だけ
@@ -486,17 +493,17 @@ try {
       const state = fresh({ met: { [id]: true }, story: { [id]: 6 }, affinity: { [id]: 80 }, slot });
       vn.backlog().length = 0;
       await spots.visitChar(id);
-      out[`${id}_${slot}`] = { route: state.finales[id]?.route || null, gift: state.owned.filter((x) => x.startsWith("suyaki_")),
+      out[`${id}_${slot}`] = { route: state.finales[id]?.route || null, gift: window.T.gifts(state),
         text: vn.backlog().map((l) => l.text).join("|"), cardamom: state.flavorStock.cardamom || 0 };
     }
     return out;
   });
-  assert.equal(friends.sumi_0.route, null); assert.deepEqual(friends.sumi_0.gift, []);
-  assert.equal(friends.sumi_1.route, "friend"); assert.deepEqual(friends.sumi_1.gift, ["suyaki_sumi"]); assert.equal(friends.sumi_1.cardamom, 50);
+  assert.equal(friends.sumi_0.route, null); assert.deepEqual(friends.sumi_0.gift, { tips: {}, bowls: [] });
+  assert.equal(friends.sumi_1.route, "friend"); assert.deepEqual(friends.sumi_1.gift, pair("sumi")); assert.equal(friends.sumi_1.cardamom, 50);
   assert(friends.sumi_1.text.includes("金を取るなら半額だな"));
-  assert.equal(friends.naru_0.route, "friend"); assert.deepEqual(friends.naru_0.gift, ["suyaki_naru"]); assert(friends.naru_0.text.includes("次はお前の煙を吸わせろ"));
-  assert.equal(friends.adam_0.route, "friend"); assert.deepEqual(friends.adam_0.gift, ["suyaki_adam"]); assert(friends.adam_0.text.includes("手入れ大全"));
-  log("HF04 sumi(night only)/naru/adam: friendship finales with their own hagal");
+  assert.equal(friends.naru_0.route, "friend"); assert.deepEqual(friends.naru_0.gift, pair("naru")); assert(friends.naru_0.text.includes("次はお前の煙を吸わせろ"));
+  assert.equal(friends.adam_0.route, "friend"); assert.deepEqual(friends.adam_0.gift, pair("adam")); assert(friends.adam_0.text.includes("手入れ大全"));
+  log("HF04 sumi(night only)/naru/adam: friendship finales with their own mouthpiece pairs");
 
   // みんと: 私的な約束（LIMEの誘い）で締めくくり。休日は午後・それ以外は仕事後、断っても二日後に改めて届く
   const minto = await page.evaluate(async () => {
@@ -525,6 +532,7 @@ try {
     pick("友達でいる");
     vn.backlog().length = 0;
     await bonds.playFinale("minto");
+    const gift = window.T.gifts(state);
     const scene = window.T.names().filter((l) => l.name !== "はじめ").map((l) => l.name);
     const afterSeen = phone.morningMessages({ fixedNight: () => false }).some((m) => m.accept_event === "ch1_minto_bond_finale");
     // 本名を聞く前は誘いも来ない
@@ -534,7 +542,7 @@ try {
       workday: workday && { slot: workday.time_slot, after: workday.after_close, text: JSON.stringify(workday.messages) },
       fixedNight, nextDay, retry: retry && { id: retry.id, origin: retry.origin_id, first: JSON.stringify(retry.messages[0]), messages: retry.messages },
       temporaryRetry,
-      scene: [...new Set(scene)], afterSeen, noName };
+      scene: [...new Set(scene)], afterSeen, noName, gift };
   });
   assert.equal(minto.atShop, false, "Minto's finale is a private meeting, not a store visit");
   assert.deepEqual([minto.holiday.slot, minto.holiday.closed], ["noon", 6]); assert(minto.holiday.text.includes("お店がお休み"));
@@ -548,10 +556,11 @@ try {
   assert.equal(minto.temporaryRetry.time_slot, "noon"); assert(minto.temporaryRetry.temporary_closed);
   assert.equal(minto.temporaryRetry.messages.length, 2); assert.match(minto.temporaryRetry.messages[0], /臨時のお休みだから、午後、少し会えない？/);
   assert.equal(minto.temporaryRetry.messages[1].text, minto.retry.messages[1].text);
+  assert.deepEqual(minto.gift, pair("minto"));
   assert.deepEqual(minto.scene, ["栞"]); assert.equal(minto.afterSeen, false); assert.equal(minto.noName, false);
   log("HF04/05 minto: private invitation (holiday noon / after close / temporary holiday on fixed nights), re-offered after decline, private 栞 scene");
 
-  // ================================================================ HF06 専用ハガル
+  // ================================================================ HF06 旧セーブの専用ハガル
   const gifts = await page.evaluate(async () => {
     const { fresh, shop, score, art, core, data: assets, DB = window.__remake.DB } = window.T;
     const ids = ["suyaki_sumi", "suyaki_naru", "suyaki_adam", "suyaki_tsumugi", "suyaki_minto", "suyaki_rio"];
@@ -622,7 +631,11 @@ try {
     state.equip.bowl = "suyaki_minto";
     core.save();
     const loaded = core.load();
-    return { data, refused, stillOwned, sold, moneyGain, listed, locked, sellButton, fx, aromaDiff, plainDiff,
+    const legacyTips = ["bond_minto_a", "bond_minto_b"].map(id => {
+      if (!window.T.skins.equipSkin(loaded, "mouthpiece", id)) return null;
+      return window.T.skins.equippedSkin(loaded, "mouthpiece")?.id;
+    });
+    return { data, refused, stillOwned, sold, moneyGain, listed, locked, sellButton, fx, aromaDiff, plainDiff, legacyTips,
       totalDiff: Math.round((withGift.total - clay.total) * 10) / 10, notes: withGift.bonusNotes, clayNotes: clay.bonusNotes, notOwned, drawn,
       saved: { owned: loaded.owned.includes("suyaki_minto"), equip: loaded.equip.bowl } };
   });
@@ -639,6 +652,7 @@ try {
   assert(gifts.totalDiff > 1 && gifts.totalDiff < 2, `total diff ${gifts.totalDiff}`);
   assert(gifts.notes.includes("みんとが育てたミント専用ハガルに染みた香り")); assert(!gifts.clayNotes.some((n) => n.includes("専用ハガル")));
   assert.deepEqual(gifts.drawn, { own: true, finish: true, infused: true });
+  assert.deepEqual(gifts.legacyTips, ["bond_minto_a", "bond_minto_b"]);
   assert.deepEqual(gifts.saved, { owned: true, equip: "suyaki_minto" });
   log("HF06 gifts: six unsellable/non-sale hagal, sell refused in code and UI, small mint-only effect, clay art, save/load");
 

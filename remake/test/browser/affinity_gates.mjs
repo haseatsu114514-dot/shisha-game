@@ -20,6 +20,10 @@ async function setup(page) {
       Object.assign(s.story, { tsumugi: 6, minto: 5, rio: 3 }); // みんとは最後の1本を残し、早すぎる締めくくりを確かめる
       return s;
     };
+    G.gift = (s, id) => ({
+      tips: s.flags._kuji_tool_skins?.unlocked,
+      bowl: s.owned.includes(G.bonds.BOND_FINALES[id].gift),
+    });
     G.readGate = async id => {
       if (id === "tsumugi") {
         G.core.state.story.tsumugi = 3;
@@ -164,9 +168,8 @@ await suite("affinity-gates", async check => {
           if (id === "tsumugi") s.flags._tsumugi_contest_submitted = true; // DAY11 fixed story is the chapter-1 relationship beat
           const ready = G.bonds.finaleDue(id);
           await G.bonds.playFinale(id);
-          const gift = G.bonds.BOND_FINALES[id].gift;
           const finale = { route: s.finales[id].route, due: s.flags._confession_due ?? null,
-            giftCount: s.owned.filter(x => x === gift).length, open: G.romance.romanceRouteOpen(id) };
+            gift: G.gift(s, id), open: G.romance.romanceRouteOpen(id) };
           const seen = JSON.stringify(s.finales[id]);
           const replay = await G.bonds.playFinale(id);
           out.push({ id, value, locked, opened, duplicate, saved, pts, romance, earlyFinale, ready, finale,
@@ -187,7 +190,8 @@ await suite("affinity-gates", async check => {
         // 質問の直後はどの相手も締めくくりにならない。凛想も #1752 で4つ目の固有会話が質問の後に入った。
         assert.equal(r.earlyFinale, false, JSON.stringify({ id: r.id, value: r.value, ...r.earlyWhy })); assert(r.ready); assert.equal(r.finale.route, r.value ? "romance" : "friend");
         assert.equal(r.finale.due, r.value ? r.id : null); assert.equal(r.finale.open, !!r.value);
-        assert.equal(r.finale.giftCount, 1); assert(!r.replay && r.stable); assert.equal(r.held,0);
+        assert.deepEqual(r.finale.gift, { tips: { [`bond_${r.id}_a`]: true, [`bond_${r.id}_b`]: true }, bowl: false });
+        assert(!r.replay && r.stable); assert.equal(r.held,0);
       }
     }, { ...options, reducedMotion: "reduce" });
 
@@ -368,14 +372,14 @@ await suite("affinity-gates", async check => {
           s.story[id] = (G.spots.VISIT_SEQ[id] || []).length;
           s.affinity[id] = 66;
           await G.spots.visitChar(id); // actual finale/gift path, not an injected route
-          const gift = G.bonds.BOND_FINALES[id].gift;
           const before = JSON.stringify(s);
           const replay = await G.bonds.playFinale(id);
           G.status.openStatus();
-          return { route: s.finales[id]?.route, gift, count: s.owned.filter(x => x === gift).length,
+          return { route: s.finales[id]?.route, gift: G.gift(s, id),
             replay, unchanged: JSON.stringify(s) === before };
         }, id);
-        assert.equal(event.route, "friend", id); assert.equal(event.count, 1, id);
+        assert.equal(event.route, "friend", id);
+        assert.deepEqual(event.gift, { tips: { [`bond_${id}_a`]: true, [`bond_${id}_b`]: true }, bowl: false }, id);
         assert(!event.replay && event.unchanged, id);
         await page.locator('[data-tab="people"]').click();
         const shown = await page.evaluate(id => {

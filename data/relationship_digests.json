@@ -81,7 +81,7 @@
       "dialogue_id": "ch1_sumi_bond_finale",
       "title": "お任せの一台",
       "talk": "閉店後、客になったスミさんに「お任せ」で一台。疲れを見て軽くした。",
-      "parting": "スミさんの素焼きのハガルを譲り受けて、二人分の煙を並べて吸った。",
+      "parting": "帽子とランプのマウスピースをもらい、二人分の煙を並べて吸った。",
       "impression": "（半歩甘くても、吸いたかった一台にはなってたらしい）"
     },
     {
@@ -226,9 +226,9 @@
       "branches": ["lover"],
       "covers": ["seat_before", "seat_after"],
       "title": "最初に見せる絵",
-      "talk": "描き終えた猫の絵を最初に見せてくれた。ローズの香る素焼きも託された。",
+      "talk": "猫の絵を最初に見せてくれた。薔薇と絵の具のマウスピースもくれた。",
       "parting": "家にこの匂いがあれば、会えない日も近いと。そっと肩を寄せてきた。",
-      "impression": "（絵は画面に、匂いは俺の手元に残る）"
+      "impression": "（猫の絵は画面に、つむぎちゃんの色は俺の手元に残る）"
     },
     {
       "id": "ch1_tsumugi_bond_finale_close",
@@ -237,9 +237,9 @@
       "branches": ["close"],
       "covers": ["seat_before", "seat_after"],
       "title": "最初に見せる絵",
-      "talk": "描き終えた猫の絵を最初に見せてくれた。ローズの香る素焼きも託された。",
+      "talk": "猫の絵を最初に見せてくれた。薔薇と絵の具のマウスピースもくれた。",
       "parting": "今度は二人でこの香りを吸う約束。絵がない日でも、と頷いてくれた。",
-      "impression": "（絵は画面に、匂いは俺の手元に残る）"
+      "impression": "（猫の絵は画面に、つむぎちゃんの色は俺の手元に残る）"
     },
     {
       "id": "ch1_tsumugi_bond_finale_ask_friend",
@@ -248,9 +248,9 @@
       "branches": ["ask_friend"],
       "covers": ["seat_before", "seat_after"],
       "title": "最初に見せる絵",
-      "talk": "描き終えた猫の絵を最初に見せてくれた。ローズの香る素焼きも託された。",
+      "talk": "猫の絵を最初に見せてくれた。薔薇と絵の具のマウスピースもくれた。",
       "parting": "tonariの思い出ごと受け取った。絵の隅に、今日の日付が足された。",
-      "impression": "（絵は画面に、匂いは俺の手元に残る）"
+      "impression": "（猫の絵は画面に、つむぎちゃんの色は俺の手元に残る）"
     },
     {
       "id": "ch1_tsumugi_bond_finale_friend",
@@ -259,9 +259,9 @@
       "branches": ["friend"],
       "covers": ["seat_before", "seat_after"],
       "title": "最初に見せる絵",
-      "talk": "描き終えた猫の絵を最初に見せてくれた。ローズの香る素焼きも託された。",
+      "talk": "猫の絵を最初に見せてくれた。薔薇と絵の具のマウスピースもくれた。",
       "parting": "この席の匂いごと大事に使うと返した。つむぎちゃんは猫の絵へ戻った。",
-      "impression": "（絵は画面に、匂いは俺の手元に残る）"
+      "impression": "（猫の絵は画面に、つむぎちゃんの色は俺の手元に残る）"
     },
     {
       "id": "ch1_naru_first_before",
@@ -355,19 +355,19 @@
       "char_id": "naru",
       "dialogue_id": "ch1_naru_bond_finale",
       "branches": ["before_local_match", "after_local_match", "keigo_again", "reconciled_again", "keigo_equal", "reconciled_equal", "keigo_promise", "reconciled_promise", "keigo_joke", "reconciled_joke"],
-      "title": "甘くなった土",
-      "talk": "店を始めた頃のバニラの素焼きを、なるは弟子にではなく俺に譲った。",
-      "parting": "次はこいつで作った一台を吸わせろ。対等の拳を合わせて約束した。",
+      "title": "タルトと泡立て器",
+      "talk": "親父さんの店のタルトと泡立て器。なるからマウスピースを二本もらった。",
+      "parting": "次はお前の煙を吸わせろ。対等の拳を合わせて約束した。",
       "impression": "（教わってきた手が、今日は対等な重さで返ってきた）"
     },
     {
       "id": "ch5_naru_bond_finale",
       "char_id": "naru",
       "dialogue_id": "ch5_naru_bond_finale",
-      "title": "甘さの染みた方",
-      "talk": "目を閉じて二つのハガルを嗅ぎ比べ、バニラの染みた古い方を当てた。",
-      "parting": "それを持って帰れと言われた。今度は俺が作ると、拳を合わせた。",
-      "impression": "（なるは新品から、もう一度やり直すんだ）"
+      "title": "右か左か",
+      "talk": "目を閉じて、手触りで泡立て器を当てた。反対の手にはタルト。",
+      "parting": "マウスピースは二本とも俺のもの。今度は俺が作ると、拳を合わせた。",
+      "impression": "（今度はなるに、目を閉じて待っててもらおう）"
     },
     {
       "id": "ch1_adam_first",
@@ -438,10 +438,10 @@
       "id": "ch1_adam_bond_finale",
       "char_id": "adam",
       "dialogue_id": "ch1_adam_bond_finale",
-      "title": "欠けた縁の聖杯",
-      "talk": "縁の欠けた素焼きで、最後の一台。奥にコーヒー豆の顔を見つけた。",
-      "parting": "素焼きと手入れ大全を抱えて店を出た。信号待ちで七頁目まで読んだ。",
-      "impression": "（捨てずに、明日も詰める。アダムさんらしい一行だった）"
+      "title": "手入れ大全",
+      "talk": "アダムさんの一台。ダブルアップルの奥に、コーヒー豆の顔を見つけた。",
+      "parting": "マウスピースと手入れ大全を抱え、信号待ちで七頁目まで読んだ。",
+      "impression": "（「明日も店を開ける」。アダムさんらしい一行だった）"
     },
     {
       "id": "ch1_minto_first",
@@ -525,8 +525,8 @@
       "dialogue_id": "ch1_minto_bond_finale",
       "branches": ["lover"],
       "title": "上書きだけじゃない",
-      "talk": "栞さんが、ひとりの時にミントを吸ってきた素焼きをくれた。お礼だと。",
-      "parting": "二人で吸う時もこれで作ると返すと、袖を一度だけ引かれた。",
+      "talk": "栞さんがお礼にくれたのは、小悪魔の翼とパフェのマウスピース。",
+      "parting": "二人で吸う時にも使うと返すと、袖を一度だけ引かれた。",
       "impression": "（ミントを吸う理由が、上書きだけじゃなくなってきたらしい）"
     },
     {
@@ -535,7 +535,7 @@
       "dialogue_id": "ch1_minto_bond_finale",
       "branches": ["close"],
       "title": "上書きだけじゃない",
-      "talk": "栞さんが、ひとりの時にミントを吸ってきた素焼きをくれた。お礼だと。",
+      "talk": "栞さんがお礼にくれたのは、小悪魔の翼とパフェのマウスピース。",
       "parting": "もっと知りたいと伝えた。店の灯りから離れても、並んで歩いた。",
       "impression": "（ミントを吸う理由が、上書きだけじゃなくなってきたらしい）"
     },
@@ -545,7 +545,7 @@
       "dialogue_id": "ch1_minto_bond_finale",
       "branches": ["ask_friend"],
       "title": "上書きだけじゃない",
-      "talk": "栞さんが、ひとりの時にミントを吸ってきた素焼きをくれた。お礼だと。",
+      "talk": "栞さんがお礼にくれたのは、小悪魔の翼とパフェのマウスピース。",
       "parting": "いつでも話せる友達でいると返した。私服の背中が少しまっすぐだった。",
       "impression": "（ミントを吸う理由が、上書きだけじゃなくなってきたらしい）"
     },
@@ -555,8 +555,8 @@
       "dialogue_id": "ch1_minto_bond_finale",
       "branches": ["friend"],
       "title": "上書きだけじゃない",
-      "talk": "栞さんが、ひとりの時にミントを吸ってきた素焼きをくれた。お礼だと。",
-      "parting": "次は店で、このハガルでみんとに作る約束。信号の前で振り返られた。",
+      "talk": "栞さんがお礼にくれたのは、小悪魔の翼とパフェのマウスピース。",
+      "parting": "次は店で、みんとに一台作る約束。信号の前で振り返られた。",
       "impression": "（ミントを吸う理由が、上書きだけじゃなくなってきたらしい）"
     },
     {
@@ -650,8 +650,8 @@
       "dialogue_id": "ch1_rio_bond_finale",
       "branches": ["lover"],
       "title": "ラベルのない包み",
-      "talk": "凛想さんが私物のブルーベリーの素焼きを、レポート抜きで渡してくれた。",
-      "parting": "恋人に私物を渡すのは照れると笑われた。匂いごと大事にすると返した。",
+      "talk": "凛想さんが小瓶と眼鏡のマウスピースを、レポート抜きでくれた。",
+      "parting": "恋人に渡すのは照れると笑われた。凛想さんの話ごと大事にする。",
       "impression": "（説明じゃない話を、凛想さんから初めて聞けた）"
     },
     {
@@ -660,7 +660,7 @@
       "dialogue_id": "ch1_rio_bond_finale",
       "branches": ["close"],
       "title": "ラベルのない包み",
-      "talk": "凛想さんが私物のブルーベリーの素焼きを、レポート抜きで渡してくれた。",
+      "talk": "凛想さんが小瓶と眼鏡のマウスピースを、レポート抜きでくれた。",
       "parting": "仕事じゃない日に、二人で吸う約束。日付はスマホの方に入った。",
       "impression": "（説明じゃない話を、凛想さんから初めて聞けた）"
     },
@@ -670,8 +670,8 @@
       "dialogue_id": "ch1_rio_bond_finale",
       "branches": ["ask_friend"],
       "title": "ラベルのない包み",
-      "talk": "凛想さんが私物のブルーベリーの素焼きを、レポート抜きで渡してくれた。",
-      "parting": "試香の日に、この素焼きで一台持ってくる約束。試香の欄に一行増えた。",
+      "talk": "凛想さんが小瓶と眼鏡のマウスピースを、レポート抜きでくれた。",
+      "parting": "次の試香は俺が一台作る約束。試香の欄に一行増えた。",
       "impression": "（説明じゃない話を、凛想さんから初めて聞けた）"
     },
     {
@@ -680,7 +680,7 @@
       "dialogue_id": "ch1_rio_bond_finale",
       "branches": ["friend"],
       "title": "ラベルのない包み",
-      "talk": "凛想さんが私物のブルーベリーの素焼きを、レポート抜きで渡してくれた。",
+      "talk": "凛想さんが小瓶と眼鏡のマウスピースを、レポート抜きでくれた。",
       "parting": "仕事仲間からの贈り物として受け取った。凛想さんは口の端で笑った。",
       "impression": "（説明じゃない話を、凛想さんから初めて聞けた）"
     },
@@ -818,8 +818,8 @@
       "char_id": "hiyori",
       "dialogue_id": "hiyori_bond_finale",
       "branches": ["lover"],
-      "title": "斧の彫られた器",
-      "talk": "斧と葉が彫られたハガルをもらった。約束の一台は、これで作ってと。",
+      "title": "桃と斧",
+      "talk": "桃と、的に刺さった斧。ひよりさんから、マウスピースを二本もらった。",
       "parting": "恋人への贈り物は、儚い女の台本になかったそうだ。開けるのに三秒。",
       "impression": "（最初の一台は休演の日。儚くする元気もない日だ）"
     },
@@ -828,8 +828,8 @@
       "char_id": "hiyori",
       "dialogue_id": "hiyori_bond_finale",
       "branches": ["romance"],
-      "title": "斧の彫られた器",
-      "talk": "斧と葉が彫られたハガルをもらった。約束の一台は、これで作ってと。",
+      "title": "桃と斧",
+      "talk": "桃と、的に刺さった斧。ひよりさんから、マウスピースを二本もらった。",
       "parting": "友達より近い気持ちを伝えた。続きは、帰り道で聞かせてと。",
       "impression": "（最初の一台は休演の日。儚くする元気もない日だ）"
     },
@@ -838,8 +838,8 @@
       "char_id": "hiyori",
       "dialogue_id": "hiyori_bond_finale",
       "branches": ["friend"],
-      "title": "斧の彫られた器",
-      "talk": "斧と葉が彫られたハガルをもらった。約束の一台は、これで作ってと。",
+      "title": "桃と斧",
+      "talk": "桃と、的に刺さった斧。ひよりさんから、マウスピースを二本もらった。",
       "parting": "気を遣わずに笑える友達だと。たまには好きな味も作ってね、と。",
       "impression": "（最初の一台は休演の日。儚くする元気もない日だ）"
     },
@@ -955,7 +955,7 @@
       "dialogue_id": "samechan_bond_finale",
       "branches": ["lover"],
       "title": "玉座の隣",
-      "talk": "開店の日のための真っ白なハガルを託された。俺の一台で育ててほしいと。",
+      "talk": "王冠のコロちゃんとカチンコのマウスピース。二本揃って、俺の手に。",
       "parting": "店の外でも一緒にいたいと言われた。また二人で一服する約束をした。",
       "impression": "（玉座の隣の席を、王に許されたらしい）"
     },
@@ -965,7 +965,7 @@
       "dialogue_id": "samechan_bond_finale",
       "branches": ["romance"],
       "title": "玉座の隣",
-      "talk": "開店の日のための真っ白なハガルを託された。俺の一台で育ててほしいと。",
+      "talk": "王冠のコロちゃんとカチンコのマウスピース。二本揃って、俺の手に。",
       "parting": "帰ってほしくない、と。今度は自分の口で言い、隣に並んでくれた。",
       "impression": "（玉座の隣の席を、王に許されたらしい）"
     },
@@ -975,7 +975,7 @@
       "dialogue_id": "samechan_bond_finale",
       "branches": ["friend"],
       "title": "玉座の隣",
-      "talk": "開店の日のための真っ白なハガルを託された。俺の一台で育ててほしいと。",
+      "talk": "王冠のコロちゃんとカチンコのマウスピース。二本揃って、俺の手に。",
       "parting": "よき友として頼む、と。次に来た時も、奥の席を空けておくそうだ。",
       "impression": "（玉座の隣の席を、王に許されたらしい）"
     },
@@ -1079,10 +1079,10 @@
       "dialogue_id": "ch2_ageha_bond_finale",
       "branches": ["lover"],
       "covers": ["before_tournament", "after_tournament"],
-      "title": "しろくまのハガル",
-      "talk": "しろくまグミ専用のハガルをもらった。俺の顔を、言葉で当てられた。",
-      "parting": "彼氏に支給品って変？と笑われた。これで作ってきた分も大事に使う。",
-      "impression": "（クマのシールを、あげはさんは一度だけなでていた）"
+      "title": "ハジメっち専用",
+      "talk": "白と赤のクマと、きらきらのカメラ。あげはさん手作りのマウスピースだ。",
+      "parting": "彼氏に支給品って変？と笑われた。どっちから使おうか迷う。",
+      "impression": "（二匹とも、ちゃんとこっちを向いてる）"
     },
     {
       "id": "ch2_ageha_bond_finale_romance",
@@ -1090,10 +1090,10 @@
       "dialogue_id": "ch2_ageha_bond_finale",
       "branches": ["romance"],
       "covers": ["before_tournament", "after_tournament"],
-      "title": "しろくまのハガル",
-      "talk": "しろくまグミ専用のハガルをもらった。俺の顔を、言葉で当てられた。",
+      "title": "ハジメっち専用",
+      "talk": "白と赤のクマと、きらきらのカメラ。あげはさん手作りのマウスピースだ。",
       "parting": "言いたいことは、ちゃんと言えるまで練習しとく、と。待つと答えた。",
-      "impression": "（クマのシールを、あげはさんは一度だけなでていた）"
+      "impression": "（二匹とも、ちゃんとこっちを向いてる）"
     },
     {
       "id": "ch2_ageha_bond_finale_friend",
@@ -1101,10 +1101,10 @@
       "dialogue_id": "ch2_ageha_bond_finale",
       "branches": ["friend"],
       "covers": ["before_tournament", "after_tournament"],
-      "title": "しろくまのハガル",
-      "talk": "しろくまグミ専用のハガルをもらった。俺の顔を、言葉で当てられた。",
+      "title": "ハジメっち専用",
+      "talk": "白と赤のクマと、きらきらのカメラ。あげはさん手作りのマウスピースだ。",
       "parting": "係はこれからもよろしく、と。また答え合わせに来ると約束した。",
-      "impression": "（クマのシールを、あげはさんは一度だけなでていた）"
+      "impression": "（二匹とも、ちゃんとこっちを向いてる）"
     },
     {
       "id": "remake_ch2_kumicho_followup",
@@ -1197,9 +1197,9 @@
       "dialogue_id": "ch2_kumicho_bond_finale",
       "covers": ["before_tournament", "after_tournament"],
       "title": "兄弟の盃",
-      "talk": "ドラゴンフルーツの染みたハガルで、仕舞いの一台を二人で吸った。",
-      "parting": "盃の代わりにと、そのハガルを両手で受け取った。五厘から格上げだと。",
-      "impression": "（このハガルで作った一台、必ず吸ってもらいに来よう）"
+      "talk": "ドラゴンフルーツの一台を二人で吸った。俺が客なのは、これで仕舞い。",
+      "parting": "盃とドラゴンフルーツのマウスピースを、兄弟として受け取った。",
+      "impression": "（次は俺の一台、必ず吸ってもらいに来よう）"
     },
     {
       "id": "ch5_kumicho_bond_finale",
@@ -1207,7 +1207,7 @@
       "dialogue_id": "ch5_kumicho_bond_finale",
       "title": "兄弟の盃",
       "talk": "神崎さんが店を閉めた後の楽しみの一台を、二人で分けて吸った。",
-      "parting": "土まで甘くなったハガルを譲られた。上も下もねえ、兄弟の盃だと。",
+      "parting": "盃とドラゴンフルーツのマウスピースをもらった。上も下もねえ兄弟だと。",
       "impression": "（次は俺が、神崎さんを待つ番だ）"
     },
     {
@@ -1308,8 +1308,8 @@
       "char_id": "kuraudo",
       "dialogue_id": "ch2_kuraudo_bond_finale",
       "covers": ["before_tournament", "after_tournament"],
-      "title": "カシスのハガル",
-      "talk": "カシスだけを詰めたハガルを渡された。同志は、友達のつもりだったと。",
+      "title": "十字架とレコード",
+      "talk": "十字架とレコードのマウスピース。同志は、友達のつもりだったと。",
       "parting": "一曲目が好きだと言ったら、クラウドは二曲目を頭からかけ直していた。",
       "impression": "（今の顔は練習じゃない、か）"
     },
@@ -1317,8 +1317,8 @@
       "id": "ch5_kuraudo_bond_finale",
       "char_id": "kuraudo",
       "dialogue_id": "ch5_kuraudo_bond_finale",
-      "title": "カシスのハガル",
-      "talk": "曲を途中で止めて、カシスだけを詰めてきたハガルを渡してくれた。",
+      "title": "十字架とレコード",
+      "talk": "曲を途中で止めて、十字架とレコードのマウスピースを渡してくれた。",
       "parting": "友達に渡したい、と。同じイントロを、今度は二人で最後まで聴いた。",
       "impression": "（今度は、俺の好きな曲も持ってこよう）"
     },
@@ -1393,7 +1393,7 @@
       "dialogue_id": "ch3_mashiro_bond_finale",
       "branches": ["lover"],
       "title": "四つ目の印",
-      "talk": "一割を探してきたハガルをもらった。底の印は三つ、四つ目は俺の手でと。",
+      "talk": "ポットと羊のマウスピースをもらった。ケースの四つ目の印は俺の手で。",
       "parting": "恋人にあげるのは照れる、と。使う時は思い出してと言われた。",
       "impression": "（急がなくていい。俺の手で、違う一割を見つけよう）"
     },
@@ -1403,7 +1403,7 @@
       "dialogue_id": "ch3_mashiro_bond_finale",
       "branches": ["close"],
       "title": "四つ目の印",
-      "talk": "一割を探してきたハガルをもらった。底の印は三つ、四つ目は俺の手でと。",
+      "talk": "ポットと羊のマウスピースをもらった。ケースの四つ目の印は俺の手で。",
       "parting": "次の休み、ましろちゃんの部屋で二人で吸う。手帳に小さな丸がついた。",
       "impression": "（急がなくていい。俺の手で、違う一割を見つけよう）"
     },
@@ -1413,7 +1413,7 @@
       "dialogue_id": "ch3_mashiro_bond_finale",
       "branches": ["ask_friend"],
       "title": "四つ目の印",
-      "talk": "一割を探してきたハガルをもらった。底の印は三つ、四つ目は俺の手でと。",
+      "talk": "ポットと羊のマウスピースをもらった。ケースの四つ目の印は俺の手で。",
       "parting": "mukaiでみんなに吸ってもらおうと答えた。常連の名前がメモに増えた。",
       "impression": "（急がなくていい。俺の手で、違う一割を見つけよう）"
     },
@@ -1423,7 +1423,7 @@
       "dialogue_id": "ch3_mashiro_bond_finale",
       "branches": ["friend"],
       "title": "四つ目の印",
-      "talk": "一割を探してきたハガルをもらった。底の印は三つ、四つ目は俺の手でと。",
+      "talk": "ポットと羊のマウスピースをもらった。ケースの四つ目の印は俺の手で。",
       "parting": "同僚から、ううん、友達からの贈りもの。眠たげに笑っていた。",
       "impression": "（急がなくていい。俺の手で、違う一割を見つけよう）"
     },
@@ -1514,16 +1514,16 @@
       "dialogue_id": "ch3_ayatori_bond_finale",
       "covers": ["before_tournament", "after_tournament"],
       "title": "返事の欄",
-      "talk": "アールグレイを詰めてきたハガルをもらった。返事の欄は、俺の分だと。",
+      "talk": "ノートとケーキのマウスピースをもらった。返事の欄は、俺の分だと。",
       "parting": "休みの日に遊ぶ約束をした。ノートの「友達」を、丸で二周囲んだ。",
-      "impression": "（俺が詰めたら、このハガルは別の順番を覚えるのかな）"
+      "impression": "（俺が詰めたら、柑橘と紅茶はどっちが先にくるだろう）"
     },
     {
       "id": "ch5_ayatori_bond_finale",
       "char_id": "ayatori",
       "dialogue_id": "ch5_ayatori_bond_finale",
       "title": "返事の欄",
-      "talk": "洞吹さんは俺の第一声を予想していた。外れて、ハガルを渡された。",
+      "talk": "洞吹さんは俺の第一声を予想していた。外れて、マウスピースをくれた。",
       "parting": "答え合わせの一台を作る約束。欄の隅の「友達」に、二重丸をつけた。",
       "impression": "（俺が詰めたら、どんな順番になるんだろう）"
     },
@@ -1578,18 +1578,18 @@
       "dialogue_id": "ch3_steve_bond_finale",
       "covers": ["before_tournament", "after_tournament"],
       "title": "新しい見張り役",
-      "talk": "何百回も待ってきた、縁の欠けたハガルを預かった。予備のタイマーも。",
-      "parting": "空いた棚では、顔の一行を並べたレシピカードが新しい見張り役に。",
-      "impression": "（このハガルに何を詰めるかは、俺が決めるんだ）"
+      "talk": "グリルとタイマーのマウスピース。どっちも待つ練習だと。",
+      "parting": "棚に、客の顔を書き留めたレシピカード。新しい見張り役だそうだ。",
+      "impression": "（最初にどんな一台を吸うかは、俺が決めるんだ）"
     },
     {
       "id": "ch5_steve_bond_finale",
       "char_id": "steve",
       "dialogue_id": "ch5_steve_bond_finale",
       "title": "新しい見張り役",
-      "talk": "何百回も待ってきた、縁の欠けたハガルをもらった。顔を見る俺に、と。",
+      "talk": "顔を見る俺にと、タイマーとグリルのマウスピースを渡された。",
       "parting": "たまに顔の知らせをくれ、と。気づいた日だけ送ると答えた。",
-      "impression": "（このハガルに何を詰めるかは、俺が決めるんだ）"
+      "impression": "（最初にどんな一台を吸うかは、俺が決めるんだ）"
     },
     {
       "id": "ch3_volk_first",
@@ -1660,7 +1660,7 @@
       "dialogue_id": "ch3_volk_bond_finale",
       "covers": ["before_tournament", "after_tournament"],
       "title": "測らない時間",
-      "talk": "ブラストミントの試作に使ったハガルをもらった。刻みは配合の回数だ。",
+      "talk": "温度計とジャムのマウスピース。木箱の刻みは配合を変えた回数だ。",
       "parting": "紅茶とジャムの時間は書かない。友人との時間は覚えているからと。",
       "impression": "（出しかけた手帳は、鞄へ戻した）"
     },
@@ -1669,9 +1669,9 @@
       "char_id": "volk",
       "dialogue_id": "ch5_volk_bond_finale",
       "title": "測らない時間",
-      "talk": "作り直すたびに刻んだハガルをもらった。次の一本は、俺の客で刻めと。",
+      "talk": "木箱ごとマウスピースをもらった。次の一本は、俺の客で刻めと。",
       "parting": "俺の一行の隣は、まだ空いている。測らないジャムを、二人で舐めた。",
-      "impression": "（最後の刻みの隣だけ、土がまだ滑らかだった）"
+      "impression": "（最後の刻みの隣だけ、木目がまっすぐに通ってた）"
     },
     {
       "id": "ch4_festa_bond_1",
@@ -1733,9 +1733,9 @@
       "char_id": "da_silva",
       "dialogue_id": "ch5_taiyo_bond_finale",
       "title": "祭りのあとの一台",
-      "talk": "祭りのあとに吸ってきた、パッションフルーツのハガルをもらった。",
+      "talk": "水の隣に、太陽とジュースのマウスピース。祭りと、そのあとの一台だ。",
       "parting": "tonariに来たら、入口で「カカッテコイ」と言う。大笑いされた。",
-      "impression": "（帰りそびれた客に、これで一台詰めてやろう）"
+      "impression": "（帰りそびれた客には、水を一杯。それから一台だ）"
     },
     {
       "id": "ch4_longlong_first",
@@ -1791,7 +1791,7 @@
       "covers": ["before_tournament", "after_tournament"],
       "title": "残るのは息",
       "talk": "俺の息で火種を立てた水煙袋を、王煙楼さんは目を閉じて吸った。",
-      "parting": "客の息に合わせてきた素焼きを預かった。残るのは、息だと。",
+      "parting": "龍と急須のマウスピースを受け取った。tonariでも使ってくれと。",
       "impression": "（器も、空。tonariの縁が寄れば、俺の器になる）"
     },
     {
@@ -1843,10 +1843,10 @@
       "id": "ch5_sheikh_bond_finale",
       "char_id": "sheikh",
       "dialogue_id": "ch5_sheikh_bond_finale",
-      "title": "旅人の器",
+      "title": "旅人の小箱",
       "talk": "外套で路地裏のカフェへ。旅人のシェイクさんが育てた器で、俺が一台。",
-      "parting": "器は今日から俺のものだと。冷めるのを待つ間に、友人だと言われた。",
-      "impression": "（返す理由がなくても、きっとまた来る）"
+      "parting": "宮殿と葡萄のマウスピースをもらった。シェイクさんが俺を友人だと。",
+      "impression": "（旅人のシェイクさんと、きっとまたここに来よう）"
     },
     {
       "id": "ch4_noor_meet",
@@ -1937,8 +1937,8 @@
       "char_id": "noor",
       "dialogue_id": "ch4_noor_bond_finale",
       "branches": ["lover"],
-      "title": "アニスの香り",
-      "talk": "十四歳から、ダブルアップルだけを詰めてきたハガルを譲ってくれた。",
+      "title": "砂丘と林檎",
+      "talk": "ヌールさんから砂丘と林檎の花のマウスピース。朝と夜の思い出だ。",
       "parting": "恋人に渡すのは照れる、でも渡すならハジメと決めてた、と。",
       "impression": "（思い出さなかったら怒る、だそうだ。毎回、思い出そう）"
     },
@@ -1947,8 +1947,8 @@
       "char_id": "noor",
       "dialogue_id": "ch4_noor_bond_finale",
       "branches": ["close"],
-      "title": "アニスの香り",
-      "talk": "十四歳から、ダブルアップルだけを詰めてきたハガルを譲ってくれた。",
+      "title": "砂丘と林檎",
+      "talk": "ヌールさんから砂丘と林檎の花のマウスピース。朝と夜の思い出だ。",
       "parting": "滑ったあと、二人で残る約束。今度のは、仕事の約束じゃないと。",
       "impression": "（思い出さなかったら怒る、だそうだ。毎回、思い出そう）"
     },
@@ -1957,8 +1957,8 @@
       "char_id": "noor",
       "dialogue_id": "ch4_noor_bond_finale",
       "branches": ["ask_friend"],
-      "title": "アニスの香り",
-      "talk": "十四歳から、ダブルアップルだけを詰めてきたハガルを譲ってくれた。",
+      "title": "砂丘と林檎",
+      "talk": "ヌールさんから砂丘と林檎の花のマウスピース。朝と夜の思い出だ。",
       "parting": "予約表に「ハジメ 特等席」。友だちとして、LIMEも交換した。",
       "impression": "（思い出さなかったら怒る、だそうだ。毎回、思い出そう）"
     },
@@ -1967,9 +1967,9 @@
       "char_id": "noor",
       "dialogue_id": "ch4_noor_bond_finale",
       "branches": ["friend"],
-      "title": "アニスの香り",
-      "talk": "十四歳から、ダブルアップルだけを詰めてきたハガルを譲ってくれた。",
-      "parting": "店ができたら、これで一台作ってと。友だちとしてLIMEを交換した。",
+      "title": "砂丘と林檎",
+      "talk": "ヌールさんから砂丘と林檎の花のマウスピース。朝と夜の思い出だ。",
+      "parting": "店を開いたらどっちを選んだか教えてと。友だちとしてLIMEを交換した。",
       "impression": "（思い出さなかったら怒る、だそうだ。毎回、思い出そう）"
     }
   ]

@@ -1671,7 +1671,9 @@ await suite("ch5-full-flow", async check => {
     let { ids } = await heard(page);
     assert(ids.includes("ch4_noor_bond_finale"), ids.join(","));
     assert.deepEqual([state.finales?.noor?.chapter, state.finales?.noor?.route, state.finales?.noor?.day], [5, "romance", 60]);
-    assert.equal(state.owned.filter(id => id === "suyaki_noor").length, 1, "Her hagal is given once");
+    assert(!state.owned.includes("suyaki_noor"));
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_noor_a, true);
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_noor_b, true);
     assert.equal(state.money, before.money - 3000);
     assert.equal(state.flags._confession_due, undefined, "Noor's confession is her own sunset scene, never the night walk");
     const after = await page.evaluate(async () => {

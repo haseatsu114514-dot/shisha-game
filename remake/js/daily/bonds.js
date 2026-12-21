@@ -1,10 +1,10 @@
 import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
-// 交友の締めくくり（好感度MAXイベント）・途中の恋愛／友情の質問・専用ハガルの贈呈（HF04〜HF06）。
-// 文面の正本: data/dialogue/ch1_bonds.json（質問・締めくくり）、贈り物の性能: data/equipment.json（gift）、
+// 交友の締めくくり（好感度MAXイベント）・途中の恋愛／友情の質問・マウスピースの贈呈（HF04〜HF06）。
+// 文面の正本: data/dialogue/ch1_bonds.json（質問・締めくくり）、贈り物: core/tool-skins.js、同封する葉: data/equipment.json（gift）、
 // 私的な約束の誘い: data/lime_messages.json（delivery: "bond_finale"・ここで日付つきに複製して届ける）。
 //
 // - 固有会話を全部読み、好感度MAX（恋人を含む）になった相手は、次に会うと締めくくりの場面になる。
-//   MAXだけを理由に前半の固有会話は飛ばさない。締めくくりは一度だけで、終わりに専用ハガルを受け取る。
+//   MAXだけを理由に前半の固有会話は飛ばさない。締めくくりは一度だけで、終わりにマウスピースを二本受け取る。
 // - 恋愛対象には途中で人物ごとの質問がある（choice.romance＝隠し恋愛値・選択肢 id ごとに一度だけ数える）。
 //   友情寄りに答えた相手は、締めくくりも友情の着地になり告白は起きない。答えた質問がすべて恋愛寄りで、
 //   締めくくりの最後の質問でも恋愛を選んだ相手だけが恋愛ルートに入り、告白を予約する（再生時も romance.js で確かめる）。
@@ -21,6 +21,7 @@ import { emit } from "../core/bus.js";
 import { friendFinaleReached } from "../core/bond-after.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { play } from "../vn/engine.js";
+import { BOND_MOUTHPIECES, claimSkin, ownsBondPair } from "../core/tool-skins.js";
 import { giftOpen } from "../core/scene-motions.js";
 import { isLover, romanceRouteOpen } from "./romance.js";
 import { invitationReminderMessages } from "./invitations.js";
@@ -34,7 +35,7 @@ const naruRiftActive = (save) => (save?.chapter || 1) >= 2 && !!(save?.flags?._c
   || save?.flags?._ch2_night_11_done || save?.flags?._ch2_naru_listened || save?.flags?._ch2_naru_hurt);
 
 /**
- * 締めくくり（好感度MAXイベント）。gift=受け取る専用ハガル（equipment.json）、question=最後の質問の選択肢 id。
+ * 締めくくり（好感度MAXイベント）。gift=贈り主・同封の葉と旧セーブの対応ID（equipment.json）、question=最後の質問の選択肢 id。
  * night=閉店後の場面（夜の訪問でだけ始まる）。invite=店ではなく私的な約束（LIMEの誘い）で会う
  */
 export const BOND_FINALES = {
@@ -376,7 +377,7 @@ export const isFinaleEvent = (dialogueId) => Object.keys(BOND_FINALES).some((id)
   return (def?.dialogue ?? "") === dialogueId || def?.tokyoDialogue === dialogueId || def?.homeDialogue === dialogueId;
 });
 
-/** 締めくくりを再生し、ルート（恋人／恋愛／友情）を記録して専用ハガルを渡す。一度だけ */
+/** 締めくくりを再生し、ルート（恋人／恋愛／友情）を記録してマウスピースを二本渡す。一度だけ */
 export async function playFinale(id, { bg = null, deferSave = false, signal = null } = {}) {
   if ((state.chapter === 5 && bondFinale(id)?.homeDialogue
     || ["hiyori", "samechan", "mashiro", "ayatori", "noor", "steve", "volk", "master_hookah", "da_silva", "sheikh"].includes(id)) && !finaleDue(id)) return false;
@@ -400,9 +401,8 @@ export async function playFinale(id, { bg = null, deferSave = false, signal = nu
   const result = await play(script, { ...(bg && !scene.metadata?.bg ? { bg } : {}), signal, growthScene: true });
   if (state !== owner || (!result || result.cancelled) || signal?.aborted) return false;
   const route = isLover(id) ? "lover" : romanceChosen(id) ? "romance" : "friend";
-  // 箱がほどけて専用ハガルが出てくる（受け取りの通知はこの後）。2周目以降は前の周回から持っていても、
-  // この周の締めくくりとして箱を開ける（専用ハガルは周回で引き継ぐ・NGC01。所持は二重にしない）
-  if (!state.owned.includes(def.gift) || (state.cycle || 1) > 1) await giftOpen(def.gift);
+  // 二周目以降もこの周の贈り物として演出を見せる。所持と同封の葉は重複させない。
+  if (!ownsBondPair(state, id) || (state.cycle || 1) > 1) await giftOpen(def.gift);
   if (state !== owner || signal?.aborted) return false;
   const reserve = route === "romance" && !def.laterConfession && !def.ownConfession && !state.flags._confession_due;
   if (reserve && !DB.dialogues[`confession_${id}`]) {
@@ -424,11 +424,12 @@ export async function playFinale(id, { bg = null, deferSave = false, signal = nu
   return true;
 }
 
-/** 専用ハガルを所持品へ（一度だけ）。対象のフレーバーが店に並んでいない相手は、葉も一箱ぶん添える */
+/** 着せ替えの二本を一度だけ解放。対象のフレーバーが店に並んでいない相手は、葉も一箱ぶん添える */
 export function grantGift(giftId) {
   const gear = DB.equipById[giftId];
-  if (!gear || state.owned.includes(giftId)) return false;
-  state.owned.push(giftId);
+  const pair = BOND_MOUTHPIECES[gear?.gift?.from];
+  if (!pair || ownsBondPair(state, gear.gift.from)) return false;
+  for (const tip of pair) claimSkin(state, tip.id);
   const leaf = gear.gift?.flavor;
   const grams = gear.gift?.leaf_grams || 0;
   if (leaf && grams > 0 && DB.flavorById[leaf]) {
@@ -436,7 +437,7 @@ export function grantGift(giftId) {
     state.flavorStock[leaf] = Math.max(0, state.flavorStock[leaf] || 0) + grams;
     if (!state.flavors.includes(leaf)) state.flavors.push(leaf);
   }
-  emit("notice", { text: `「${gear.name}」を受け取った（持ち物から機材として選べる）` });
+  emit("notice", { text: `マウスピース「${pair[0].name}」「${pair[1].name}」を受け取った（持ち物の着せ替えで選べる）` });
   return true;
 }
 
@@ -541,7 +542,7 @@ const lastDay = items => items.reduce((last, item) => Math.max(last, item.day ??
 function friendChat(id, sent, last) {
   const f = friendData(id);
   const previous = sent.at(-1);
-  const hasGift = state.owned.includes(BOND_FINALES[id].gift);
+  const hasGift = ownsBondPair(state, id);
   const intro = !sent.length && state.day - last <= 7;
   const base = { id: `${FRIEND_PREFIX}chat_${id}_d${state.day}`, sender: id, type: "chat", friend: true, friendIntro: intro };
   let note;
