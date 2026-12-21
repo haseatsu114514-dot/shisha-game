@@ -515,7 +515,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     const all = lines.map(line => line.text).join("\n");
     assert.match(all, /一枚も、描いてません/);
     assert.match(all, /消えたのに、なくなってない/);
-    checkStill(lines, "cg_ch4_tsumugi_congrats", "おめでとうございます");
+    checkStill(lines, "cg_ch4_tsumugi_congrats", "……はじめさん。あの……おめでとう、ございます");
     assert.match(all, /笑ったつむぎの瞳に、光が宿っていた。/);
     assert.doesNotMatch(all, /赤い光/);
     assert.doesNotMatch(all, /描けました|描かれていた/);
