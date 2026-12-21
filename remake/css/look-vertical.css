@@ -35,6 +35,13 @@
 /* 縦専用では舞台のレイアウト・描画・CSS アニメーションを起動しない。 */
 /* showModal() は縦側が次のフレームで切り替わる前に初期フォーカスを設定する。 */
 :root[data-vt-only="on"][data-vt-shell="on"] #viewport:not(:has(dialog[open])) { display: none !important; }
+/* STATUS の人間関係・レシピ詳細など、本文幅を DOM で測る小窓。描かず、1280×720 の実寸だけ残す。 */
+#vt-measure {
+  position: fixed; left: 0; top: 0; width: 1280px; height: 720px; z-index: 0;
+  overflow: hidden; pointer-events: none; clip-path: inset(100%);
+}
+#vt-measure > #modal { position: absolute; inset: 0; }
+#vt-measure, #vt-measure * { animation: none !important; transition: none !important; }
 /* ギャラリーとアワードは縦の背景で全面を覆う。横の余白用のぼかしを重ねない。 */
 :root[data-vt-only="on"] #backdrop:has(+ #stage[data-portrait-scene="gallery"]) { display: none; }
 :root[data-vt-loading] #viewport { opacity: 0; }
