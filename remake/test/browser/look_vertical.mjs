@@ -5667,14 +5667,14 @@ await suite(suiteName, async (runCheck) => {
     await waitScene(page, "craft");
     await assertCraftShell(page, "holes intro");
     // チュートリアルの初回の説明（配置の札の前）も、穴あけの画面のまま、スミさんの説明のスポットライトで見せる（VPN32）:
-    // 配置・押す位置・押す長さ・穴数・吸い感の6段。配置の札がまだ無い初回と穴あけ中は、配置の説明もアルミを指す。
+    // 穴数・配置・押す位置・押す長さ・吸い感の5段。配置の札がまだ無い初回と穴あけ中は、配置の説明もアルミを指す。
     await page.locator(t("vt-craft-tut")).waitFor();
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "holes");
     const holesLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const holesSpots = [
       { target: t("vt-holes-foil"), say: "穴が多いほど吸いは軽く、少ないほど重くなる", live: holesLive },
       { target: t("vt-holes-foil"), say: "狙う吸い感に合わせて、配置を選べ", live: holesLive },
-      { target: t("vt-holes-foil"), say: "針先の輪がひし形に重なったら押せ", live: holesLive },
+      { target: t("vt-holes-foil"), say: "針先の輪がひし形に重なったら押せ。見送ってもまた狙えるぞ", live: holesLive },
       { target: t("vt-holes-poke"), say: "金色で離せ。押す長さを揃えるんだ", live: holesLive },
       { target: ".vtc > .draw-feel-gauge", say: "白い点が今の吸い感、点線の輪が完成予想だ", live: holesLive, last: true },
     ];
@@ -5769,9 +5769,21 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator("#screen .bench-panel > *, #screen .draw-feel-gauge, #screen .draw-weight-preview").count(), 0, "no hidden punch board or gauge");
     await page.locator(`${t("vt-craft-count")}:not([hidden])`).waitFor();
     assert.equal(await page.locator(t("hole-warmup-start")).count(), 0);
-    // 最初の目印が過ぎる前に説明を開く。説明中は本編の時計が止まる。
+    // 縦のSVG（幅200）上で、ひし形から針先までの角度と距離を読む。時計回りが正。
+    const aim = () => page.evaluate(() => {
+      const marker = document.querySelector(".vtc-target").transform.baseVal.getItem(0).matrix;
+      const tip = document.querySelector(".vtc-needle");
+      const needle = tip.transform.baseVal.getItem(0).matrix;
+      const angle = Math.atan2(marker.e * needle.f - marker.f * needle.e, marker.e * needle.e + marker.f * needle.f);
+      return { target: [marker.e, marker.f], tip: [needle.e, needle.f], degrees: angle * 180 / Math.PI,
+        distance: Math.hypot(needle.e - marker.e, needle.f - marker.f), resting: tip.classList.contains("resting") };
+    });
+    const slow = await page.evaluate(async () => (await import("./js/craft/common.js")).skill.slow(window.vtCraft));
+    const halfSweep = Math.round(400 * 1.3 * slow); // チュートリアルは1.3倍
     await pause();
     await finishCountdown(page);
+    const start = await aim();
+    assert(Math.abs(start.degrees + 15) < 1, `12穴の目印の手前15度から始まる: ${start.degrees}`);
     await page.clock.runFor(32);
     await page.locator(t("vt-craft-count")).waitFor({ state: "hidden" });
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
@@ -5789,6 +5801,23 @@ await suite(suiteName, async (runCheck) => {
           && key.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(key).fontSize) >= 12;
       }), "the labels stay legible and clear of the count and punch");
     }
+    // 一度見送る。中心を過ぎても穴を消費せず、奥の端で0.2秒休んで同じひし形に戻る。
+    await page.clock.runFor(halfSweep - 32);
+    const center = await aim();
+    assert.deepEqual(center.target, start.target);
+    assert(center.distance <= 1 && !center.resting, JSON.stringify(center));
+    await page.clock.runFor(halfSweep + 48);
+    const edge = await aim();
+    assert(edge.resting && Math.abs(edge.degrees - 15) < .2, JSON.stringify(edge));
+    await page.clock.runFor(Math.round(halfSweep / 2) - 96);
+    assert.deepEqual(await aim(), edge, "ひし形の先で休む間は針も目印も動かない");
+    await page.clock.runFor(96);
+    const retry = await aim();
+    assert.deepEqual(retry.target, start.target);
+    assert(!retry.resting && retry.degrees < -12, JSON.stringify(retry));
+    assert.equal(await page.locator(".vtc-todo").count(), 23);
+    assert.equal(await page.locator(t("vt-holes-count")).getAttribute("aria-label"), "開けた穴 0/24");
+    assert.equal(await draw.getAttribute("data-forecast"), "0");
     // 穴あけの間の「？」も同じ段（本編は作業台を止めている。指す「刺す」は押せる形のまま）。「やってみる」で閉じると穴あけに戻る
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
@@ -5820,7 +5849,8 @@ await suite(suiteName, async (runCheck) => {
     }
     assert.equal(positions.size, 6);
     await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
-    let pressed = null, ring = null;
+    let pressed = null, ring = null, streak = 0;
+    const combo = page.locator(`${t("vt-holes-combo")} b`);
     for (let i = 0; i < 60; i++) {
       const view = await page.evaluate(() => {
         const pill = document.querySelector('[data-test="vt-holes-next"]');
@@ -5834,23 +5864,47 @@ await suite(suiteName, async (runCheck) => {
         if (view.pill === "結果へ") break;
         await page.clock.runFor(48);
         await page.waitForFunction(() => document.querySelector('[data-test="vt-holes-next"]').hidden);
+        streak = 0;
+        assert.equal(await combo.textContent(), "0");
         continue;
       }
-      // 針が次の目印に重なる手前まで待ってから「刺す」を長押しする（連続回転・時間窓判定・FB §3）。
+      // 1穴目は説明再開後、実際の針を追う。以降は離した時刻から3連続ごとに4%加速、次のリングで初速。
       await page.mouse.move(pokeBox.x + pokeBox.width / 2, pokeBox.y + pokeBox.height / 2);
-      // 縦の SVG（幅200）の針先とひし形の距離が箔の幅の0.5%以下になった所で押す。
-      for (let frame = 0; frame < 100; frame++) {
-        const aimed = await page.evaluate(() => {
-          const marker = document.querySelector(".vtc-target")?.transform.baseVal.getItem(0).matrix;
-          const needle = document.querySelector(".vtc-needle").transform.baseVal.getItem(0).matrix;
-          return marker && Math.hypot(needle.e - marker.e, needle.f - marker.f) <= 1;
-        });
-        if (aimed) break;
-        assert(frame < 99, "the visible needle crosses the target");
-        await page.clock.runFor(16);
+      if (view.live === 21) {
+        // 加速中に早すぎる位置で押す。空打ちは同じ目印の手前へ戻り、穴数と完成予想は変わらない。
+        const before = await aim();
+        await page.mouse.down();
+        await page.clock.runFor(120);
+        await page.mouse.up();
+        await page.clock.runFor(64);
+        streak = 0;
+        assert.deepEqual((await aim()).target, before.target);
+        assert.equal(await combo.textContent(), "0");
+        assert.equal(await page.locator(t("vt-holes-count")).getAttribute("aria-label"), "開けた穴 21/24");
+        assert.equal(await draw.getAttribute("data-forecast"), "0");
       }
+      if (!view.live) {
+        for (let frame = 0; frame < 100 && (await aim()).distance > 1; frame++) await page.clock.runFor(16);
+      } else {
+        const speed = 1 + Math.floor(streak / 3) * .04;
+        // 針は16msごとに描かれるので、中心時刻に一番近いフレームを読む。
+        await page.clock.runFor(Math.round(halfSweep / speed) + 8 - (view.live === 12 ? 48 : 64));
+        if (view.live === 18) {
+          // 6連続で8%加速した針を見送る。端で休んだ後、初速で同じ目印の中心へ戻る。
+          const skipped = await aim();
+          assert(skipped.distance <= 1);
+          await page.clock.runFor(Math.round(halfSweep / speed + halfSweep / 2 + halfSweep));
+          streak = 0;
+          assert.equal(await combo.textContent(), "0");
+          assert.deepEqual((await aim()).target, skipped.target);
+        }
+      }
+      const aligned = await aim();
+      if (!view.live) assert.deepEqual(aligned.target, start.target, "見送った最初のひし形を狙い直せる");
+      assert(aligned.distance <= 1, `穴${view.live + 1}の中心で針先がひし形に重なる: ${JSON.stringify(aligned)}`);
       await page.mouse.down();
       try {
+        const held = await aim();
         if (!pressed || !ring) {
           pressed ??= await page.evaluate(() => {
             const cursor = document.querySelector("#screen .bench-panel").craftStep.cursor;
@@ -5865,13 +5919,24 @@ await suite(suiteName, async (runCheck) => {
           });
         }
         await page.clock.runFor(120);
+        assert.deepEqual(await aim(), held, "押している間は針と目印が止まる");
+        assert.equal(await page.locator(".vtc-foil-marks .vtc-hole").count(), view.live, "離すまでは穴を開けない");
       } finally { await page.mouse.up(); }
+      if ((view.live + 1) % 12) {
+        const next = await aim();
+        assert.notDeepEqual(next.target, aligned.target);
+        assert(Math.abs(next.degrees + 15) < .2, `離すと次の目印の手前から始まる: ${next.degrees}`);
+      }
       await page.clock.runFor(64);
       // 穴が増えた時に左下の表示と一致することを確認する。
       await page.waitForFunction((before) => {
         const made = document.querySelector("#screen .bench-panel").craftStep.holes.length;
         return made > before && document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
       }, view.live);
+      streak++;
+      assert.equal(await combo.textContent(), String(streak));
+      assert.equal(await page.locator(".vtc-foil-marks .vtc-hole").count(), view.live + 1);
+      if (view.live < 23) assert.equal(await draw.getAttribute("data-forecast"), "0", "標準の穴では完成予想を維持する");
       if (!view.live) {
         const first = await page.evaluate(() => {
           const judges = document.querySelector('[data-test="vt-holes-judge"]');
