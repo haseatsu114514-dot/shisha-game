@@ -771,10 +771,10 @@ body.reduce-shake .vt-kj .kuji-card::after { animation: none; }
 .vt-kj .kuji-short .kuji-mouthpiece-reward { gap: .4em; font-size: 27px; line-height: 1.16; }
 .vt-kj .kuji-short .kuji-mouthpiece-label { color: var(--kj-letter); }
 .kuji-short .kuji-mouthpiece-reward img { width: .85em; height: 2.25em; }
-/* 短い画面で札が5段以上のときは品名と画像の一行で、初回特典やくじ券も同じ札に収める。 */
+/* 高さに余裕のない画面で札が9枚以上のときは、画像と品名を一行にして初回特典やくじ券も収める。 */
 @media (min-aspect-ratio: 1/2) {
-  .vt-kj .kuji-multi-cards:has(> :nth-child(9)) .kuji-mouthpiece-label { display: none; }
-  .vt-kj .kuji-multi-cards:has(> :nth-child(9)) .kuji-mouthpiece-reward img { height: 1.54em; }
+  .kuji-multi-cards:has(> :nth-child(9)) .kuji-mouthpiece-label { display: none; }
+  .kuji-multi-cards:has(> :nth-child(9)) .kuji-mouthpiece-reward img { height: 1.54em; }
 }
 .vt-kj .kuji-card.kuji-short.kuji-facedown {
   background: linear-gradient(108deg,#42379d, #1f1e56 80%) padding-box, var(--kj-trim) border-box;

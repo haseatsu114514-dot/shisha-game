@@ -320,6 +320,8 @@ await suite("kuji-gacha", async check => {
     assert.match(await bundle.innerText(), /ピスタチオ・ドバジ チョコレート・ドバジ ビスケット/);
     assert.equal(await item("3種セット").count(), 3);
     await tap(page, "sheet-kuji-catalog-C");
+    // 切替前のB賞セットの内訳にも「AH ライム」がある。C賞の明細に替わってから単品を確認する。
+    await page.locator(".vt-sheet-pane .s-kuji-catalog.s-rank-C").waitFor();
     const lime = item("AH ライム");
     assert.match(await lime.innerText(), /AH ライム（20g）/);
     await lime.locator(".s-kuji-lineup-art img").waitFor();
