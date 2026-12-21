@@ -212,7 +212,7 @@ export const EFFECTS = [
     lines: [
       { speaker: "", text: "最後の挙手が、ゆっくりと上がっていく。" },
       { speaker: "", duck: "hold", text: "数える声だけが、会場に残った。" },
-      { speaker: "pakki", face: "excited", text: "……決まりましたッ！" },
+      { speaker: "pakki", face: "excited", text: "……決まったぜッ！" },
       { speaker: "hajime", face: "normal", text: "（……息、してなかった）" },
     ],
   },

@@ -5,7 +5,7 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "smile",
           "text": "はじめ、なる、アダム、みんと！ 四人の手元にご注目ッ！"
         },
         {
@@ -30,8 +30,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "お題はストロベリー！ はじめ、あげは、神崎、クラウドの四選手ですッ！"
+          "face": "smile",
+          "text": "お題はストロベリー！ はじめ、あげは、神崎、クラウドの四選手だッ！"
         },
         {
           "speaker": "sensu",
@@ -55,7 +55,7 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "smile",
           "text": "はじめ選手、パッキング完了！ 審査員の皆さん、手元のどこに注目ですか？"
         },
         {
@@ -121,7 +121,7 @@
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "配合と詰め方がそろいました！ ここから火が入って、狙いが見えてきますッ！"
+          "text": "配合と詰め方がそろった！ ここから火が入って、狙いが見えてくるぜッ！"
         },
         {
           "speaker": "hajime",
@@ -135,8 +135,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "加熱が進む間、お隣も見てみましょう！ なる選手、トングを置きましたね？"
+          "face": "smile",
+          "text": "加熱の間に、お隣ものぞいてみようぜ！ なる選手、トングを置きましたね？"
         },
         {
           "speaker": "naru",
@@ -160,8 +160,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "神崎選手、ドラゴンフルーツに苺！ 炭を載せて即、吸い出した！ 蒸らし0分で煙が立ちます！"
+          "face": "surprise",
+          "text": "神崎選手、ドラゴンフルーツに苺！ 炭を載せて即、吸い出した！ 蒸らし0分で煙が立つぜッ！"
         },
         {
           "speaker": "kumicho",
@@ -175,7 +175,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "surprise",
           "text": "クラウド選手は目を閉じて、指で拍を取っています。あげは選手も、じっと台を見て……？"
         },
         {
@@ -215,8 +215,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "ぷぷぷっ！ トングを置いた手にも、客席の視線が集まっていますッ！"
+          "face": "evil",
+          "text": "ぷぷぷっ！ トングを置いた手にも、客席の視線が集まってるぜッ！"
         }
       ]
     },
@@ -235,7 +235,7 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "smile",
           "text": "まずは審査員の講評から！ 注目した配合と詰め方、提供後の調整を経て、煙ではどう届きましたか？"
         }
       ]
@@ -345,8 +345,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "詰めたところから最後のひと手間まで、審査員は見ていました！ さあ、判定へッ！"
+          "face": "excited",
+          "text": "詰めたところから最後のひと手間まで、審査員は見てたぜ！ さあ、判定へッ！"
         }
       ]
     },
@@ -365,8 +365,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "HAZE: NATIONAL TOKYO！ はじめ、洞吹、スティーブ、ヴォルクの四台が同時に始まる！"
+          "face": "blaze",
+          "text": "HAZE: NATIONAL TOKYO！ はじめ、洞吹、スティーブ、ヴォルクの四台が同時に始まるぜッ！"
         },
         {
           "speaker": "sensu",
@@ -390,7 +390,7 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "excited",
           "text": "加熱の時間！ 四人とも、隣の台より自分の煙を見ているか！？"
         },
         {
@@ -791,8 +791,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "蒸らし、全台完了ッ！ ここから吸い出し、そして審査員への提供ですッ！"
+          "face": "excited",
+          "text": "蒸らし、全台完了ッ！ ここから吸い出し、そして審査員への提供だッ！"
         },
         {
           "speaker": "",
@@ -932,13 +932,13 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "提供、全台完了ッ！ 審査席のペンが、止まりませんッ！"
+          "face": "excited",
+          "text": "提供、全台完了ッ！ 審査席のペンが止まらないぜッ！"
         },
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "ここからは客席の調整！ 熱がズレたら、一口目の貯金も消えちゃいますよ〜♪ ぷぷぷっ！"
+          "face": "evil",
+          "text": "ここからは客席の調整！ 熱がズレたら、一口目の貯金も消えちゃうぜ〜♪ ぷぷぷっ！"
         },
         {
           "speaker": "uezono",
@@ -957,8 +957,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "一度目の調整、完了ッ！ 残る調整は、あと一回ですッ！"
+          "face": "smile",
+          "text": "一度目の調整、完了ッ！ 残る調整は、あと一回だッ！"
         },
         {
           "speaker": "sensu",
@@ -967,8 +967,8 @@
         },
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "葉も炭も、もう新品じゃありません！ 最後の調整、同じ一台を守り切るのは誰だッ！"
+          "face": "excited",
+          "text": "葉も炭も、もう新品じゃないぜ！ 最後の調整、同じ一台を守り切るのは誰だッ！"
         }
       ]
     },
@@ -977,13 +977,13 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "smile",
           "text": "二度目の調整、そこまでッ！ 四人とも、台から手を離してくださいッ！"
         },
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "炭も葉も、もう触れません！ ここから先は、審査員の舌だけが頼りですッ！"
+          "text": "炭も葉も、もう触れない！ ここから先は、審査員の舌だけが頼りだぜッ！"
         },
         {
           "speaker": "uezono",
@@ -997,7 +997,7 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "smile",
+          "face": "excited",
           "text": "それでは、GRAND SMOKE……制作、開始ッ！"
         },
         {
@@ -1022,7 +1022,7 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "smile",
           "text": "はじめ選手、パッキング完了！ 審査員の皆さん、手元のどこに注目ですか？"
         },
         {
@@ -1102,8 +1102,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "提供後の票で、はじめ選手が先頭ッ！ でも、調整はまだ二回ありますよーッ！"
+          "face": "smile",
+          "text": "提供後の票で、はじめ選手が先頭ッ！ でも、調整はまだ二回あるぜーッ！"
         },
         {
           "speaker": "sheikh",
@@ -1118,7 +1118,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "提供後の票が出ましたッ！ はじめ選手、ここから追いかける展開ですッ！"
+          "text": "提供後の票が出たッ！ はじめ選手、ここから追いかける展開だぜッ！"
         }
       ]
     },
@@ -1138,7 +1138,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "提供後の票は、なる選手がトップッ！ 先頭に並びましたッ！"
+          "text": "提供後の票は、なる選手がトップッ！ 先頭に並んだぜッ！"
         }
       ]
     },
@@ -1168,8 +1168,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "提供、全台完了ッ！ 審査席の手帳は、最後の一口まで閉じたままですッ！"
+          "face": "normal",
+          "text": "提供、全台完了ッ！ 審査席の手帳は、最後の一口まで閉じたままだぜッ！"
         }
       ]
     },
@@ -1179,8 +1179,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "客席が振り返るのは、なる選手の卓ッ！ 甘い香りが、会場を回ってますッ！"
+          "face": "smile",
+          "text": "客席が振り返るのは、なる選手の卓ッ！ 甘い香りが会場を回ってるぜッ！"
         },
         {
           "speaker": "hajime",
@@ -1196,7 +1196,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "なる選手の卓、甘い香りがまだ止まりませんッ！ 勝負はここからですッ！"
+          "text": "なる選手の卓、甘い香りがまだ止まらないッ！ 勝負はここからだぜッ！"
         }
       ]
     },
@@ -1236,7 +1236,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "先頭は、なる選手ッ！ 最後の調整で、まだ動きますッ！"
+          "text": "先頭は、なる選手ッ！ 最後の調整で、まだ動くぜッ！"
         }
       ]
     },
@@ -1246,7 +1246,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "先頭に並ぶのは、なる選手ッ！ 最後の調整で、まだ動きますッ！"
+          "text": "先頭に並ぶのは、なる選手ッ！ 最後の調整で、まだ動くぜッ！"
         }
       ]
     },
@@ -1295,8 +1295,8 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "選手の皆さん、位置につきましたッ！ 開始の合図の前に、ひと言ずつどうぞッ！"
+          "face": "smile",
+          "text": "選手の皆さん、位置についたぜッ！ 開始の合図の前に、ひと言ずつどうぞッ！"
         },
         {
           "speaker": "minto",
@@ -1345,7 +1345,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "smile",
+          "face": "smoke",
           "text": "……し〜っ。審査員、一斉に一口目ですッ。会場の皆さん、ここは息をひそめて……！"
         },
         {
@@ -1396,7 +1396,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "講評、すべて終了ッ！ 審査員の票が、いま投じられていきますッ！"
+          "text": "講評、すべて終了ッ！ 審査員の票が、いま投じられていくぜッ！"
         },
         {
           "speaker": "",
@@ -1434,8 +1434,8 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "集計、まもなくッ！ 瞬きしちゃダメですよ〜ッ！"
+          "face": "smile",
+          "text": "集計、まもなくッ！ 瞬きしちゃダメだぜ〜ッ！"
         }
       ]
     },
@@ -1446,7 +1446,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "講評、ここまでッ！ 審査員の持ち点が入れば、いよいよ結果発表ですッ！"
+          "text": "講評、ここまでッ！ 審査員の持ち点が入れば、いよいよ結果発表だぜッ！"
         },
         {
           "speaker": "ageha",
@@ -1537,7 +1537,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "講評、全員分そろったッ！ 審査員の持ち点が入れば、日本の第一代表が決まるッ！"
+          "text": "講評、全員分そろったッ！ 審査員の持ち点が入れば、日本の第一代表が決まるぜッ！"
         },
         {
           "speaker": "steve",
@@ -1577,7 +1577,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "蒸らし完了ッ！ GRAND SMOKE、ここから吸い出し、そして審査席への提供ですッ！"
+          "text": "蒸らし完了ッ！ GRAND SMOKE、ここから吸い出し、そして審査席への提供だぜッ！"
         },
         {
           "speaker": "da_silva",
@@ -1618,7 +1618,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "全台、手を離してッ！ GRAND SMOKE、残るは審査席の最終投票だけですッ！"
+          "text": "全台、手を離してッ！ GRAND SMOKE、残るは審査席の最終投票だけだッ！"
         },
         {
           "speaker": "",
@@ -1652,8 +1652,8 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "運命の最終投票、スクリーンへッ！ ……今日ばかりは、パッキーも笑えませんッ！"
+          "face": "angry",
+          "text": "運命の最終投票、スクリーンへッ！ ……今日ばかりは、オレも笑えないぜッ！"
         }
       ]
     },
@@ -1668,7 +1668,7 @@
         {
           "speaker": "minto",
           "face": "normal",
-          "text": "……ねえ、さっきパッキーさん黙ったよね？ みんと、あんなの初めて見たかも"
+          "text": "……ねえ、さっきココタンさん黙ったよね？ みんと、あんなの初めて見たかも"
         },
         {
           "speaker": "adam",
@@ -1703,7 +1703,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "お待たせしましたッ！ 運命のカウント、いきますよ〜ッ！"
+          "text": "お待たせしましたッ！ 運命のカウント、いくぜ〜ッ！"
         }
       ]
     },
@@ -1713,7 +1713,7 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "smile",
           "text": "審査席、準備完了ッ！ 吸い出した台から、順に提供をお願いしますッ！"
         },
         {
@@ -1885,7 +1885,7 @@
     },
     {
       "dialogue_id": "tournament_craft_roundend_4_served",
-      "comment": "#3097 第2弾（2026-11-21 オーナー「大会中の途中の会話とかも厚くしたい」） 第4章・提供後の票と途中順位の後、合間の掛け合い（interlude1_4）の前に読む審査員の一言（第2章の roundend_2_served に当たる。tournament-story-data.js の tournamentStoryLeadIn）。順位・点数は言わない（パッキーの順位の実況は interlude1_4_* が受け持つ）。",
+      "comment": "#3097 第2弾（2026-11-21 オーナー「大会中の途中の会話とかも厚くしたい」） 第4章・提供後の票と途中順位の後、合間の掛け合い（interlude1_4）の前に読む審査員の一言（第2章の roundend_2_served に当たる。tournament-story-data.js の tournamentStoryLeadIn）。順位・点数は言わない（ココタンの順位の実況は interlude1_4_* が受け持つ）。",
       "lines": [
         {
           "speaker": "",
@@ -2195,8 +2195,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "お題はストロベリー！ はじめ、あげは、神崎、クラウドの四選手ですッ！"
+          "face": "smile",
+          "text": "お題はストロベリー！ はじめ、あげは、神崎、クラウドの四選手だッ！"
         },
         {
           "speaker": "sensu",
@@ -2240,8 +2240,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "神崎選手、ドラゴンフルーツに苺！ 炭を載せて即、吸い出した！ 蒸らし0分で煙が立ちます！"
+          "face": "surprise",
+          "text": "神崎選手、ドラゴンフルーツに苺！ 炭を載せて即、吸い出した！ 蒸らし0分で煙が立つぜッ！"
         },
         {
           "speaker": "kumicho",
@@ -2255,7 +2255,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "surprise",
           "text": "クラウド選手は目を閉じて、指で拍を取っています。あげは選手も、じっと台を見て……？"
         },
         {
@@ -2325,13 +2325,13 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "提供、全台完了ッ！ 審査席のペンが、止まりませんッ！"
+          "face": "excited",
+          "text": "提供、全台完了ッ！ 審査席のペンが止まらないぜッ！"
         },
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "ここからは客席の調整！ 熱がズレたら、一口目の貯金も消えちゃいますよ〜♪ ぷぷぷっ！"
+          "face": "evil",
+          "text": "ここからは客席の調整！ 熱がズレたら、一口目の貯金も消えちゃうぜ〜♪ ぷぷぷっ！"
         },
         {
           "speaker": "samechan",
@@ -2350,13 +2350,13 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "smile",
           "text": "二度目の調整、そこまでッ！ 四人とも、台から手を離してくださいッ！"
         },
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "炭も葉も、もう触れません！ ここから先は、審査員の舌だけが頼りですッ！"
+          "text": "炭も葉も、もう触れない！ ここから先は、審査員の舌だけが頼りだぜッ！"
         },
         {
           "speaker": "samechan",
@@ -2370,7 +2370,7 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "smile",
           "text": "審査席、準備完了ッ！ 吸い出した台から、順に提供をお願いしますッ！"
         },
         {

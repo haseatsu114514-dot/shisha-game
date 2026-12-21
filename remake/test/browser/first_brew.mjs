@@ -403,6 +403,8 @@ await suite("first-brew", async check => {
     assert.equal(await page.evaluate(() => T.core.state.tournament.losses), 1);
     await shot(page, "continue-assist-question");
     await page.locator('[data-test="retry-assist-yes"]').click();
+    await page.locator('[data-test="retry-entrance"]').waitFor();
+    await page.locator('[data-test="retry-craft"]').click();
     await page.locator('.bench[data-mode="tournament"]').waitFor({ timeout: 45000 });
     assert.match(await page.locator(".bench-mode").innerText(), /今回のみイージー/);
     assert.equal(await page.evaluate(() => T.core.state.tournament.retryAssist), true);

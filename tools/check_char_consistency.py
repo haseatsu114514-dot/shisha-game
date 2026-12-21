@@ -80,7 +80,7 @@ NAME_TO_ID = {
     "千翠 豪": "sensu",
     "千翠豪": "sensu",
     "上園 文太郎": "uezono",
-    "パッキー": "pakki",
+    "ココタン": "pakki",
     "エミル": "emil",
     "王 煙楼": "master_hookah",
     "王 煙楼（称号：マスターフーカー）": "master_hookah",

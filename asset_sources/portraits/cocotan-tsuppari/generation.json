@@ -1,0 +1,114 @@
+{
+  "transparent_background": true,
+  "notes": "共通部分は {base} と {equipment} を展開。機材の写真は角炭の形のみ参照。",
+  "base": "Redraw ONE transparent isolated full-body game character based closely on reference 1, the exact original Japanese game mascot Cocotan. CRITICAL CHARACTER DESIGN REVISION REQUESTED BY THE ART DIRECTOR: REMOVE ALL PITS, DOT TEXTURES AND HOLES from the original. A COMPLETELY SMOOTH, UNBROKEN, SOLID CUBE with slightly rounded bevels and pristine flat surfaces like a matte charcoal briquette. All surfaces flat clean graphic colors. ZERO pinholes, pores, craters, speckles, grains or halftone dot patterns anywhere, no dotted patches even in shadows or blush. It must look solid. Take only the cube shape from photo reference 2. The printed retro rock-and-roll sensibility comes from bold confident black outlines, stark angular cel-shaded shadows, highlights, white swooshes, stylish shapes and color blocking. Clear at phone-screen size, exact contour and proportions from reference 1. DO NOT include any background, ground, shadow on floor, writing, stars, motion marks, sticker borders, frame, title or additional objects. Keep white fills and black opaque inside the silhouette. Single figure in a square genuine transparent PNG full body from top to shoes, fit inside central 89 percent of canvas height, clear around all edges.\n",
+  "equipment": "シーシャ（水たばこ）の構造を守って描く。上から順に「小さな角炭 → 炭を収めるHMD（熱管理器具。ボウルの口に載る別部品） → フレーバーを詰めたハガル（器と細い脚） → 灰の受け皿 → 縦のステム → 水の入ったガラスのベース」。ステムはベースの口に真っ直ぐ差さり、ベースの水面は下の方で、ステムを水槽にしない。ホースは1本だけで、本体側面のホースポートから出て、重力でたわみ、手で持つ硬いハンドルの根元につながる。ホースを分岐・途切れ・浮遊させず、パージ弁・ボウル・受け皿・ベースの底から生やさない。人物を囲む大きな輪にしない。完成・喫煙状態ではアルミに炭を直接置かず、HMDの中に炭を置く。HMDは1つのモデルとして成立させ、別の型の蓋・煙突・取手を混ぜない。大きさを守る: 台全体の高さは60〜80cm（床に置くと座った人の胸〜肩の高さ）。ハガル（器）は高さ6〜8cmの小さな器で、口は大人の掌の幅より狭い。HMDはその口と同じ径で、高さは指2本分。ハガル＋HMD＋炭を重ねても高さ10〜12cmで、台全体の約1/6〜1/7、人物の顔の半分くらいしかない。受け皿はHMDの2.5倍前後、炭は指先ほど。ハガルとHMDを大きく描かない（機材は場面の小さな脇役で、主役は人物）。台は人物と同じ奥行きに置き、受け皿とステムの上部も画面に入れる。煙は人物の口元から出し、HMD・ホース根元からは出さない。首掛けのマイマウスピースを描く場合はチェーンだけでなく小さな吸い口本体を付ける。台・ボウル・HMDは今の日本のシーシャバーで使われている形（ステンレスの細いステムと幅の広いガラスベース、小さめの受け皿、シリコンボウルとロータス型HMDなど）を基本にし、中東風の彫金の台は指定があるときだけ。店内も日本のシーシャバー（ソファ席、カフェ風の明るい店や間接照明の店）にする。色・仕上げは自由にデザインし、実在製品・ロゴ・文字は描かない。",
+  "images": {
+    "intro": {
+      "references": [
+        "normal.png",
+        "機材の参考写真・角炭",
+        "変更前のツッパリ intro.png"
+      ],
+      "prompt": "{base}STYLE A. Same short cube incarnation with a bold sculpted pure white pompadour of smoke swept to the right, compact single spiral curl, soft cool gray swoosh shadow underneath. Sharp scarlet pointed cat-eye sunglasses with jet black lenses and white lightning reflections. Centered red bow tie, two thin rubber-hose arms and two thin legs, two white cartoon gloves, pointed glossy black rockabilly shoes, one short shiny GOLD handheld stage microphone. No additional torso. Keep stance and proportions of the original. \nAmbient temperature: jet black and graphite dark charcoal cube, very deep smooth dark grey front, solid charcoal-black side, thin red-orange seam of hot light along neatly beveled edges. Completely solid, clean. Black arms and legs.\nUnique first appearance splash art. Dynamic low angle foreshortening like a rock concert photo. Gloved index finger points directly OUT at the viewer, microphone up, gleaming highlights, a huge laugh of excitement. One leg kicked forward in a heroic wide stance, hot yellow rim light, brilliant four-point glint on the accessory, strong diagonals. Dramatic, stylish and very cool. Whole figure and shoes fully within canvas. Use the exact audience-pointing action pose of the dramatic special illustration reference THREE, same glint on the red glasses. But with a perfectly smooth clean charcoal face as reference 1. No holes or speckles or dot patterns from reference 3.\nNo holes or dots anywhere. No additional equipment in this sprite. Technical notes for the shape of the underlying charcoal only:\n{equipment}"
+    },
+    "smile": {
+      "references": [
+        "normal.png",
+        "機材の参考写真・角炭"
+      ],
+      "prompt": "POSE CHANGE IS THE MAIN TASK! Replace the self-pointing glove on the LEFT of the illustration with a LARGE UPRAISED OPEN GLOVE WAVING a cheerful hello high next to his sunglasses, fingers spread widely like a baseball mascot greeting fans. The white glove floats high and to the left of the character next to the raised shoulder on a clearly curved black arm. The entire left palm faces us and every finger aims upward. NO pointing, no fingers facing inward. Everything else including the figure's proportions stays like the source, with a huge, friendly, wildly delighted laughing smile.\n{base}STYLE A. Same short cube incarnation with a bold sculpted pure white pompadour of smoke swept to the right, compact single spiral curl, soft cool gray swoosh shadow underneath. Sharp scarlet pointed cat-eye sunglasses with jet black lenses and white lightning reflections. Centered red bow tie, two thin rubber-hose arms and two thin legs, two white cartoon gloves, pointed glossy black rockabilly shoes, one short shiny GOLD handheld stage microphone. No additional torso. Retain proportions but change the pose of the waving hand. \nAmbient temperature: jet black and graphite dark charcoal cube, very deep smooth dark grey front, solid charcoal-black side, thin red-orange seam of hot light along neatly beveled edges. Completely solid, clean. Black arms and legs.\nWelcoming smile with white-gloved open hand waving to the audience. Laughing joyfully with mouth wide open. Gold microphone near his face. Friendly bouncy standing pose with both feet planted. \nNo holes or dots anywhere. No additional equipment in this sprite. Technical notes for the shape of the underlying charcoal only:\n{equipment}"
+    },
+    "angry": {
+      "references": [
+        "excited.png",
+        "機材の参考写真・角炭"
+      ],
+      "prompt": "{base}STYLE A. Same short cube incarnation with a bold sculpted pure white pompadour of smoke swept to the right, compact single spiral curl, soft cool gray swoosh shadow underneath. Sharp scarlet pointed cat-eye sunglasses with jet black lenses and white lightning reflections. Centered red bow tie, two thin rubber-hose arms and two thin legs, two white cartoon gloves, pointed glossy black rockabilly shoes, one short shiny GOLD handheld stage microphone. No additional torso. Keep stance and proportions of the original. \nGLOWING HEAT TRANSFORMATION: he has gotten so excited his WHOLE CHARCOAL BODY AND THIN LIMBS ARE NOW INCANDESCENT. Replace ALL dark charcoal and black skin on all faces of the cube including its side, arms and legs with brilliant, saturated, luminous HOT ORANGE, lighter tangerine in the center, deeper vermilion-orange edges, a small yellow incandescent highlight. The entire body is as luminous as a fresh coal on the burner; bright orange everywhere, not only on the rim. Hands are still white gloves, shoes and accessories keep their original colors, black outlines and perfectly legible face. No fire flames, absolutely no holes or speckles, no floating sparks, no discolored background. \nFuriously serious and determined. White slanted brows, teeth clenched, left fist raised. Bright orange heated-up body. Mic up and firm power stance.  \nNo holes or dots anywhere. No additional equipment in this sprite. Technical notes for the shape of the underlying charcoal only:\n{equipment}",
+      "emberRevision": {
+        "plan": {
+          "人物": "pakki（ココタン、ツッパリ版）",
+          "場面": "大会の最終投票の実況",
+          "台の型": "台は描かない",
+          "HMD": "なし",
+          "炭": "角炭を模したマスコット1体。下面から赤熱し上部に薄く炭色が残る",
+          "ホース": "なし",
+          "吸い口": "なし",
+          "構図": "金のマイクを手に跳ぶ全身立ち絵、透過、正面やや斜め"
+        },
+        "references": [
+          "6b93a16aのangry.png",
+          "remake/img/ui/making/coal_glowing.webp",
+          "remake/img/ui/making/heat_cube_lit.webp",
+          "assets/sprites/character_variants/new/pakki/chr_pakki_normal.png",
+          "角炭の参考写真（形のみ）"
+        ],
+        "prompt": "Edit IMAGE 1, a finished transparent game sprite of our original Japanese comedic MC Cocotan. Meticulously preserve IDENTICAL pose, angle, framing, white smoke pompadour with spiral, white eyebrows, red cat-eye glasses, face, bowtie, microphone, black pointed shoes and two gloved hands, every line and its silhouette. A close local MATERIAL edit to just the flat orange-colored charcoal cube body and its orange arms and legs. The goal is to match the actual in-game glowing coconut coal in IMAGE 2. The art director wants a slightly more realistic, incandescent burning charcoal look while keeping the rest of the graphic character EXACTLY in his drawn cartoon style. The body must look unmistakeably hot from inside, radiating heat, with deep ember gradients and clouds of soot as in reference 2. Current material is plain yellow orange plastic with shiny stripes: replace ALL of those stripes, glossy highlights and plastic gradients on the cube and limbs entirely. Use this finish: very vivid orange lower edge and lower corner, some hot tangerine and pale orange toward bottom, burning vermilion red-orange through mid area, deeper scarlet upper third. Patchy, uneven, painterly soft charcoal gray-black and wine red veil of ash across the top, side plane and upper corners like reference 2, hot red showing through. The upper left side is a shade darker than the front. Subtly irregular soft-edged red and dusky maroon mottling across the front as in a real compressed coconut ember, mostly luminous through the center. Warm orange core of arms and legs and soft darkened edges. A strong striking light-to-dark material range with dark smoky carbon smudges on top and saturated orange down below; the ENTIRE cube including front and side and limbs glowing orange red. Keep the smooth intact edges of the charcoal and bold black cartoon outline. No pores, holes, dots, dotted texture, granular flecks, halftone, visible particles, lava cracks, flames, aura, sparks, extra smoke, or floating effects. No yellow outline around the cube. Do not cover facial features or costume with effects. The pure white smoke hairstyle and the facial expression, accessories and their colors stay crisp flat cartoons. Image 3 is how the same carbon heats from below in the game, use as secondary guide to material, do NOT make it that dark. Image 4 is the same character at room temperature (identity only). Image 5 is a photo solely for the shape of coconut charcoal, do not copy texture or arrangement. Make ONE character in image 1 alone, exactly the same composition, full body all visible on TRANSPARENT background (true alpha), square, no other cubes, no environment, lettering, outlines outside, shadow or hookah. Keep his serious expression, angular jagged white brows pointing down at center and clenched bared teeth in a frown.\n\nOnly the standalone mascot is depicted. No equipment, only the stylized glowing cube. Additional hardware specification for reference in Japanese:\n{equipment}",
+        "review": "原寸確認済み。輪郭・表情・小物を保ち、顔と手足に赤熱のむらがある。炭の穴・粒模様なし。"
+      }
+    },
+    "evil": {
+      "references": [
+        "normal.png",
+        "機材の参考写真・角炭"
+      ],
+      "prompt": "{base}STYLE A. Same short cube incarnation with a bold sculpted pure white pompadour of smoke swept to the right, compact single spiral curl, soft cool gray swoosh shadow underneath. Sharp scarlet pointed cat-eye sunglasses with jet black lenses and white lightning reflections. Centered red bow tie, two thin rubber-hose arms and two thin legs, two white cartoon gloves, pointed glossy black rockabilly shoes, one short shiny GOLD handheld stage microphone. No additional torso. Keep stance and proportions of the original. \nAmbient temperature: jet black and graphite dark charcoal cube, very deep smooth dark grey front, solid charcoal-black side, thin red-orange seam of hot light along neatly beveled edges. Completely solid, clean. Black arms and legs.\nMaking a snarky sly cheeky taunt, leans sideways with an exaggerated smug eyebrow and smirk. Playful provocation. Free hand nudges his glasses or cheek. Mic up. Sunglasses lowered below his sly eyes, teasingly peeks over their red frames. Touches the rim with index finger.\nNo holes or dots anywhere. No additional equipment in this sprite. Technical notes for the shape of the underlying charcoal only:\n{equipment}"
+    },
+    "surprise": {
+      "references": [
+        "normal.png",
+        "機材の参考写真・角炭"
+      ],
+      "prompt": "{base}STYLE A. Same short cube incarnation with a bold sculpted pure white pompadour of smoke swept to the right, compact single spiral curl, soft cool gray swoosh shadow underneath. Sharp scarlet pointed cat-eye sunglasses with jet black lenses and white lightning reflections. Centered red bow tie, two thin rubber-hose arms and two thin legs, two white cartoon gloves, pointed glossy black rockabilly shoes, one short shiny GOLD handheld stage microphone. No additional torso. Keep stance and proportions of the original. \nAmbient temperature: jet black and graphite dark charcoal cube, very deep smooth dark grey front, solid charcoal-black side, thin red-orange seam of hot light along neatly beveled edges. Completely solid, clean. Black arms and legs.\nRecoil in surprise with white-gloved palm raised, wide popped shocked round eyes and small round O mouth. One sweatdrop at temple. Mic lowered. Eyes wide above slipped shades.\nNo holes or dots anywhere. No additional equipment in this sprite. Technical notes for the shape of the underlying charcoal only:\n{equipment}"
+    },
+    "smoke": {
+      "references": [
+        "normal.png",
+        "機材の参考写真・角炭"
+      ],
+      "prompt": "{base}STYLE A. Same short cube incarnation with a bold sculpted pure white pompadour of smoke swept to the right, compact single spiral curl, soft cool gray swoosh shadow underneath. Sharp scarlet pointed cat-eye sunglasses with jet black lenses and white lightning reflections. Centered red bow tie, two thin rubber-hose arms and two thin legs, two white cartoon gloves, pointed glossy black rockabilly shoes, one short shiny GOLD handheld stage microphone. No additional torso. Keep stance and proportions of the original. \nAmbient temperature: jet black and graphite dark charcoal cube, very deep smooth dark grey front, solid charcoal-black side, thin red-orange seam of hot light along neatly beveled edges. Completely solid, clean. Black arms and legs.\nQuietly blowing a SMALL curl of white pale lavender smoke from tiny puckered lips to the left. Eyes calmly closed, both feet planted, mic down. \nNo holes or dots anywhere. No additional equipment in this sprite. Technical notes for the shape of the underlying charcoal only:\n{equipment}"
+    },
+    "rainbow": {
+      "references": [
+        "normal.png",
+        "機材の参考写真・角炭"
+      ],
+      "prompt": "{base}STYLE A. Same short cube incarnation with a bold sculpted pure white pompadour of smoke swept to the right, compact single spiral curl, soft cool gray swoosh shadow underneath. Sharp scarlet pointed cat-eye sunglasses with jet black lenses and white lightning reflections. Centered red bow tie, two thin rubber-hose arms and two thin legs, two white cartoon gloves, pointed glossy black rockabilly shoes, one short shiny GOLD handheld stage microphone. No additional torso. Keep stance and proportions of the original. \nAmbient temperature: jet black and graphite dark charcoal cube, very deep smooth dark grey front, solid charcoal-black side, thin red-orange seam of hot light along neatly beveled edges. Completely solid, clean. Black arms and legs.\nAmazed into total stillness, glassy white eyes with big black pupils and a tiny tear. Flat little closed mouth, both arms hang down, gold mic lowered. Feet together, silent. Magical vivid rainbow moment. Rainbow multi-colored bands on the whole smoke pompadour INSTEAD of its normal white. Sunglasses slipped down to show his eyes above them.\nNo holes or dots anywhere. No additional equipment in this sprite. Technical notes for the shape of the underlying charcoal only:\n{equipment}"
+    },
+    "normal": {
+      "references": [
+        "変更前のツッパリ normal.png",
+        "機材の参考写真・角炭"
+      ],
+      "prompt": "{base}STYLE A. Same short cube incarnation with a bold sculpted pure white pompadour of smoke swept to the right, compact single spiral curl, soft cool gray swoosh shadow underneath. Sharp scarlet pointed cat-eye sunglasses with jet black lenses and white lightning reflections. Centered red bow tie, two thin rubber-hose arms and two thin legs, two white cartoon gloves, pointed glossy black rockabilly shoes, one short shiny GOLD handheld stage microphone. No additional torso. Keep stance and proportions of the original. \nAmbient temperature: jet black and graphite dark charcoal cube, very deep smooth dark grey front, solid charcoal-black side, thin red-orange seam of hot light along neatly beveled edges. Completely solid, clean. Black arms and legs.\nIntroducing himself with a boastful, laughing open smile. White gloved index finger on the left points AT HIMSELF, toward his own chest. Other hand holds the mic at his mouth. Feet spread, confident.   \nNo holes, no speckled pattern. Only the one mascot with its microphone, no other equipment. Technical notes for the shape of the charcoal only:\n{equipment}"
+    },
+    "excited": {
+      "references": [
+        "変更前のツッパリ normal.png",
+        "機材の参考写真・角炭"
+      ],
+      "prompt": "{base}STYLE A. Same short cube incarnation with a bold sculpted pure white pompadour of smoke swept to the right, compact single spiral curl, soft cool gray swoosh shadow underneath. Sharp scarlet pointed cat-eye sunglasses with jet black lenses and white lightning reflections. Centered red bow tie, two thin rubber-hose arms and two thin legs, two white cartoon gloves, pointed glossy black rockabilly shoes, one short shiny GOLD handheld stage microphone. No additional torso. Keep stance and proportions of the original. \nGLOWING HEAT TRANSFORMATION: he has gotten so excited his WHOLE CHARCOAL BODY AND THIN LIMBS ARE NOW INCANDESCENT. Replace ALL dark charcoal and black skin on all faces of the cube including its side, arms and legs with brilliant, saturated, luminous HOT ORANGE, lighter tangerine in the center, deeper vermilion-orange edges, a small yellow incandescent highlight. The entire body is as luminous as a fresh coal on the burner; bright orange everywhere, not only on the rim. Hands are still white gloves, shoes and accessories keep their original colors, black outlines and perfectly legible face. No fire flames, absolutely no holes or speckles, no floating sparks, no discolored background. \nLeap and shout into the mic in overwhelming excitement, happy open grin, left hand pumped in a fist, legs kicking open showing sole of one shoe. This is the moment of announcing the tournament opening. Body is now luminous orange!  \nNo holes, no speckled pattern. Only the one mascot with its microphone, no other equipment. Technical notes for the shape of the charcoal only:\n{equipment}",
+      "emberRevision": {
+        "plan": {
+          "人物": "pakki（ココタン、ツッパリ版）",
+          "場面": "大会の開幕の実況",
+          "台の型": "台は描かない",
+          "HMD": "なし",
+          "炭": "角炭を模したマスコット1体。下面から赤熱し上部に薄く炭色が残る",
+          "ホース": "なし",
+          "吸い口": "なし",
+          "構図": "金のマイクを手に跳ぶ全身立ち絵、透過、正面やや斜め"
+        },
+        "references": [
+          "6b93a16aのexcited.png",
+          "remake/img/ui/making/coal_glowing.webp",
+          "remake/img/ui/making/heat_cube_lit.webp",
+          "assets/sprites/character_variants/new/pakki/chr_pakki_normal.png",
+          "角炭の参考写真（形のみ）"
+        ],
+        "prompt": "Edit IMAGE 1, a finished transparent game sprite of our original Japanese comedic MC Cocotan. Meticulously preserve IDENTICAL pose, angle, framing, white smoke pompadour with spiral, white eyebrows, red cat-eye glasses, face, bowtie, microphone, black pointed shoes and two gloved hands, every line and its silhouette. A close local MATERIAL edit to just the flat orange-colored charcoal cube body and its orange arms and legs. The goal is to match the actual in-game glowing coconut coal in IMAGE 2. The art director wants a slightly more realistic, incandescent burning charcoal look while keeping the rest of the graphic character EXACTLY in his drawn cartoon style. The body must look unmistakeably hot from inside, radiating heat, with deep ember gradients and clouds of soot as in reference 2. Current material is plain yellow orange plastic with shiny stripes: replace ALL of those stripes, glossy highlights and plastic gradients on the cube and limbs entirely. Use this finish: very vivid orange lower edge and lower corner, some hot tangerine and pale orange toward bottom, burning vermilion red-orange through mid area, deeper scarlet upper third. Patchy, uneven, painterly soft charcoal gray-black and wine red veil of ash across the top, side plane and upper corners like reference 2, hot red showing through. The upper left side is a shade darker than the front. Subtly irregular soft-edged red and dusky maroon mottling across the front as in a real compressed coconut ember, mostly luminous through the center. Warm orange core of arms and legs and soft darkened edges. A strong striking light-to-dark material range with dark smoky carbon smudges on top and saturated orange down below; the ENTIRE cube including front and side and limbs glowing orange red. Keep the smooth intact edges of the charcoal and bold black cartoon outline. No pores, holes, dots, dotted texture, granular flecks, halftone, visible particles, lava cracks, flames, aura, sparks, extra smoke, or floating effects. No yellow outline around the cube. Do not cover facial features or costume with effects. The pure white smoke hairstyle and the facial expression, accessories and their colors stay crisp flat cartoons. Image 3 is how the same carbon heats from below in the game, use as secondary guide to material, do NOT make it that dark. Image 4 is the same character at room temperature (identity only). Image 5 is a photo solely for the shape of coconut charcoal, do not copy texture or arrangement. Make ONE character in image 1 alone, exactly the same composition, full body all visible on TRANSPARENT background (true alpha), square, no other cubes, no environment, lettering, outlines outside, shadow or hookah. Keep his broad laughing mouth with teeth and orange tongue and curved upward smiling brows.\n\nOnly the standalone mascot is depicted. No equipment, only the stylized glowing cube. Additional hardware specification for reference in Japanese:\n{equipment}",
+        "review": "原寸確認済み。輪郭・表情・小物を保ち、顔と手足に赤熱のむらがある。炭の穴・粒模様なし。"
+      }
+    }
+  }
+}

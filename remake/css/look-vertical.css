@@ -112,6 +112,11 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 86%, transparent 100%); }
 .vt-pic::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(10 * var(--u)); background: linear-gradient(180deg, #0b0812b8, transparent); pointer-events: none; }
 .vt-veil { position: absolute; left: 0; right: 0; top: calc(var(--top-h) * 0.42); bottom: 0; background: linear-gradient(180deg, transparent 0%, #0b081280 32%, #0b0812b8 58%, #0b0812d9 100%); pointer-events: none; }
+/* ココタンは蝶タイの位置まで炭の焼け色を見せ、靴に重なる名前の後ろから暗くする。 */
+.vt-pic:has(.vt-actors:not([hidden]) > .vt-actor[data-id="pakki"]:not(.leave)) + .vt-veil {
+  top: calc(var(--top-h) * .63);
+  background: linear-gradient(180deg, transparent, #0b0812a6 24%, #0b0812d9 90%);
+}
 
 .vt-bg, .vt-bgimg { position: absolute; inset: 0; }
 .vt-bgimg { background-size: cover; background-repeat: no-repeat; }
@@ -1624,6 +1629,39 @@ body[data-screen="title"] .vt-autosave { display: none; }
 }
 .vt-cv-flavor small { font-size: calc(1.4 * var(--u)); color: var(--print); }
 .vt-cv-flavor b { font-size: calc(1.66 * var(--u)); }
+/* ココタンの登場はライブポスター風。角炭と同じ朱・金・墨の三色刷り。
+   人物と文字は別レイヤーのまま、足先の下に肩書き・名前・口上の場所を確保する。 */
+.vt-cv[data-char="pakki"] {
+  --ink: #100e13; --print: #ffcd38; --stage-red: #f32125;
+}
+.vt-cv[data-char="pakki"] .vt-cv-window {
+  background: repeating-conic-gradient(from -5deg at 51% 31%, transparent 0deg 12deg, #8a080c55 12deg 15deg), var(--stage-red);
+}
+.vt-cv[data-char="pakki"] .vt-cv-bg { opacity: .36; }
+.vt-cv[data-char="pakki"] .vt-cv-veil {
+  opacity: .8;
+  clip-path: polygon(0 0, 65% 0, 0 15%, 0 41%, 100% 17%, 100% 58%, 0 58%);
+}
+.vt-cv[data-char="pakki"] .vt-cv-figure::before {
+  content: ""; position: absolute; inset: 0; background: var(--print);
+  clip-path: polygon(0 24%, 20% 46%, 18% 35%, 42% 58%, 100% 25%, 77% 48%, 100% 39%, 60% 60%, 0 80%, 19% 64%, 0 67%, 33% 53%, 0 35%);
+}
+.vt-cv[data-char="pakki"] .vt-cv-art[src$="/graphic/pakki.webp"] {
+  --stage: calc(100cqh - var(--band-h) / 2 - 5.5 * var(--u));
+  --size: min(99cqw, var(--stage) - 3.6 * var(--u));
+  width: var(--size); left: 53%; translate: -50% 0; top: calc((var(--stage) - var(--size)) / 2);
+  filter: drop-shadow(-.34em .14em var(--paper)) drop-shadow(.18em .22em var(--ink));
+}
+.vt-cv[data-char="pakki"] .vt-cv-tag {
+  color: var(--ink); background: var(--print); letter-spacing: .1em;
+  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+}
+.vt-cv[data-char="pakki"] .vt-cv-name {
+  transform: skewX(-9deg); -webkit-text-stroke: .056em;
+  text-shadow: .035em .035em var(--ink), .078em .086em var(--stage-red);
+}
+.vt-cv[data-char="pakki"] .vt-cv-quote { font-family: var(--intro-name-font); }
+.vt-cv[data-char="pakki"] .vt-cv-phrase:first-child:not(:only-child) { color: var(--print); }
 /* 頭の高さに中心を置いて、ゆっくり寄る。 */
 body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-art {
   transform-origin: 50% 27%; animation: vt-cv-push var(--cv-hold) linear both;

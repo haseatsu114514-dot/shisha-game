@@ -64,7 +64,7 @@ export const AWARD_CHECKS = Object.freeze({
   trpg_finale: s => object(s?.trpg?.cleared?.[TRPG_FINALE]) && s.trpg.cleared[TRPG_FINALE].ending !== "trial",
   // てつこのなかよし（flags._tetsuko_time.affection。満タンは100・core/growth.js の TETSUKO_AFFECTION_FULL）
   tetsuko_heart: s => (Number(flagsOf(s)._tetsuko_time?.affection) || 0) >= 100,
-  // パッキースロット（daily/reel.js の reel）
+  // ココタンスロット（daily/reel.js の reel）
   slot_first: s => (Number(s?.reel?.bonusCount) || 0) > 0,
   // シーシャくじの箱を引ききった（限定台くじは除く）。寝る前の精算でラストワン賞を受け取った記録（growth.rewards の kuji:）で読む。
   // 限定台くじは精算が記録しない（core/growth.js の claimPlayRewards・#2455）ので、限定台の区別はここで持たない

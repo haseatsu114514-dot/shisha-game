@@ -259,7 +259,7 @@ async function sumiLecture(progress, owner) {
 
 export async function resumeGame() {
   setupHooks();
-  // タイトルの #screen を残したまま、会話より先に出るモーダル（今日の注文・初回パッキー・受け取り）が重なると
+  // タイトルの #screen を残したまま、会話より先に出るモーダル（今日の注文・初回ココタン・受け取り）が重なると
   // ぼかした背後にタイトルが透ける。新規開始（openingPart）と同じく、再開の入口で先に片付ける。
   clearScreen();
   if (state.chapter === 2) return resumeChapterModule(() => import("./ch2.js"), m => m.resumeChapterTwo(), "第2章の街へ戻っています…");
@@ -901,7 +901,7 @@ async function tournamentDay({ retry = false } = {}) {
     await playLive("ch1_tournament_opening", venue("開会"));
     const regulation = regulationFor({ mode: "tournament" });
     const challenge = regulation?.flavor === "mint" ? "ミント" : "レモン";
-    const source = regulation?.supply ? `${challenge}は主催者が支給！ 他の葉は持ち込みです！` : "葉は自分で持ち込むこと！";
+    const source = regulation?.supply ? `${challenge}は主催者が支給！ 他の葉は持ち込みだぜ！` : "葉は自分で持ち込むんだぜ！";
     await playLive({ dialogue_id: "ch1_tournament_rule_recap", lines: [
       { speaker: "pakki", face: "excited", text: `本日の規定は全員${format.grams}g！ そのうち${challenge}を2g以上！ ${source}` },
       { speaker: "pakki", face: "excited", text: `提供から${format.minutes}分後、調整のチャンスは一度だけッ！ 最後の一口まで香りを残せるか！？` },
@@ -922,8 +922,8 @@ async function tournamentDay({ retry = false } = {}) {
   await playTournamentEvent(cs, "opening", venue());
   openTournamentBench(cs);
   await waitBenchReady(cs);
-  tickerSay(`パッキー「規定は${format.grams}g、審査は${format.minutes}分！ さあ4人一斉にスタートッ！」`);
-  // 工程の頭でパッキーが前振り、出来に応じて観客のコメントが流れる（生放送レイヤー）。
+  tickerSay(`ココタン「規定は${format.grams}g、審査は${format.minutes}分！ 行くぜッ！ 4人一斉にスタートッ！」`);
+  // 工程の頭でココタンが前振り、出来に応じて観客のコメントが流れる（生放送レイヤー）。
   await stepSetup(cs);
   await stepWater(cs);
   bc.block(cs, "mix");
@@ -1038,8 +1038,8 @@ async function tournamentDay({ retry = false } = {}) {
 
 // 桜井式の審査（SKR04）の説明。審査員の見る所は craft/ch1-votes.js の SAKURAI.focus と同じ言葉にする。
 const SAKURAI_RULE_LINES = Object.freeze([
-  { speaker: "pakki", face: "excited", text: "今日の票は、毎回その工程だけで勝負ッ！ 出だしでつまずいても、取り返せますよ〜♪" },
-  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千翠会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるッ！" },
+  { speaker: "pakki", face: "excited", text: "今日の票は、毎回その工程だけで勝負ッ！ 出だしでつまずいても、取り返せるぜ〜♪" },
+  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千翠会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるぜッ！" },
   { speaker: "pakki", face: "excited", text: "温度計の桃色の帯は『攻めの帯』ッ！ そこで出せば審査がグッと伸びる！ ただし越えたら味が崩れるッ！" },
 ]);
 

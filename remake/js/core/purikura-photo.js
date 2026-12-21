@@ -81,7 +81,7 @@ const themes = {
   "nagoya-meieki-clock": "名駅の金時計",
   "nagoya-sakae-oasis": "栄・オアシス21",
   "nagoya-sakae-wheel": "栄の観覧車",
-  petal: "桜ミルク", pakki: "パッキーランド", mint: "ミントラウンジ", orbit: "宇宙たこ焼き",
+  petal: "桜ミルク", pakki: "ココタンランド", mint: "ミントラウンジ", orbit: "宇宙たこ焼き",
 };
 const stamps = {
   heart: ["ハート", "💗"], star: ["きらきら", "✨"], apple: ["ダブルアップル", "🍏🍎"],

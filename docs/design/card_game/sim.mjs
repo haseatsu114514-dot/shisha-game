@@ -15,7 +15,7 @@ const F = Object.fromEntries(C.FLAVORS.map((f) => [f.id, f]));
 const COST_V02 = { 熱を入れる吸い: 1, 熱を逃がす吸い: 1, ブロー: 1, 見せ煙: 2, 渾身の一口: 3, 勝負の一服: 2, 吸い方を読む: 0, 灰落とし: 1, 追い炭: 0,
   トングさばき: 0, 火おこし: 1, 内寄せ: 2, 外寄せ: 1, 葉をほぐす: 2, ひと息: 1, 仕切り直し: 'B2', 風防: 2, チャコスタ: 2, キッチンタイマー: 1, アイスホース: 2,
   ディフューザー: 2, 実況の煽り: 2, すきま風: 2, 会場の熱気: 1, 後の先: 1, 買い占め: 1, 詰め直し: 1, アンコール: 4,
-  スミさん: 3, なる: 2, アダム: 3, みんと: 2, ましろ: 2, つむぎ: 2, パッキー: 2 };
+  スミさん: 3, なる: 2, アダム: 3, みんと: 2, ましろ: 2, つむぎ: 2, ココタン: 2 };
 // 第0.2版の炭の熱（表向きでのせているあいだの熱）。このファイルは炭を heat 1＝フラット・2＝キューブで見分ける。cards.js の heat（第0.4版の新品の火）は読まない
 const HEAT_V02 = { フラット炭: 1, キューブ炭: 2, フラット炭PRO: 1 };
 const S = Object.fromEntries(C.SUPPORT.map((s) => [s.n, s.type === '炭' ? { ...s, cost: '—', heat: HEAT_V02[s.n] } : { ...s, cost: COST_V02[s.n] }]));
@@ -382,7 +382,7 @@ export function playGame(cfgA, cfgB, tour, seed, rules = {}) {
     const d = res[0].rank - res[1].rank; // 一票: 帯の良い方（ジャスト＞適温＞ズレ＞外れ＞焦げ）
     if (d !== 0) {
       const w = d > 0 ? 0 : 1; P[w].votes++; P[w].score += R.vote + (res[w].duel ? 3 : 0);
-      if (P[w].person === 'パッキー') draw(P[w], 1, rnd);
+      if (P[w].person === 'ココタン') draw(P[w], 1, rnd);
       decided++; if (w === order[0]) firstWins++;
     }
     lead = 1 - lead; // 先手は毎ラウンド交代
