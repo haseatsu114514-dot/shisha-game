@@ -215,9 +215,14 @@ export function setStoryAffinityCap(fn) { storyAffinityCap = typeof fn === "func
 export function releaseStoryAffinity(id) { return releaseAffinity(id); }
 
 export function affinityLevel(id) {
+  return affinityLevelIn(state, id);
+}
+
+/** 読み込んでいないセーブ（タイトルの交流の記録など）でも同じ段階を数える。 */
+export function affinityLevelIn(owner, id) {
   if (!hasAffinity(id)) return 0;
-  if ((state.lovers || []).includes(id)) return 5; // 恋人は好感度MAX扱い（段階は絆Lvで別に持つ）
-  const pts = state.affinity[id] || 0;
+  if ((owner?.lovers || []).includes(id)) return 5; // 恋人は好感度MAX扱い（段階は絆Lvで別に持つ）
+  const pts = Number(owner?.affinity?.[id]) || 0;
   let lv = 0;
   for (let i = 1; i < AFFINITY_RANK_PTS.length; i++) if (pts >= AFFINITY_RANK_PTS[i]) lv = i;
   return lv;
