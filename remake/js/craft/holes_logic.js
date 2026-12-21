@@ -42,9 +42,10 @@ export const minimumRingComplete = (rings) => {
   return !!outer && outer.targets > 0 && outer.taken.length === outer.targets && outer.taken.every(Boolean);
 };
 export const templateComplete = (rings) => rings.length > 0 && rings.every((ring) => ring.taken.every(Boolean));
-/** 時間窓による4段階判定（FB §3-2）。窓はミリ秒で固定し、速度ボーナスでは縮めない */
-export const TIMING_WINDOWS_MS = Object.freeze({ excellent: 55, good: 105, ok: 150 });
-export const TIMING_POINTS = Object.freeze({ EXCELLENT: 100, GOOD: 80, OK: 60, MISS: 0 });
+/** 時間窓による4段階判定（FB §3-2）。窓はミリ秒で固定し、速度ボーナスでは縮めない。
+ * 2026-12-21 オーナー指示で 55／105／150ms・OK60点 から締めた（易しすぎたため）。 */
+export const TIMING_WINDOWS_MS = Object.freeze({ excellent: 45, good: 85, ok: 120 });
+export const TIMING_POINTS = Object.freeze({ EXCELLENT: 100, GOOD: 80, OK: 40, MISS: 0 });
 export const JUDGE_KIND = Object.freeze({ EXCELLENT: "perfect", GOOD: "good", OK: "rough", MISS: "miss" });
 export function judgeTiming(errorMs, excellentScale = 1, wideScale = 1) {
   const error = Math.abs(errorMs);
@@ -231,7 +232,7 @@ function partialRingEvenness(ring) {
 
 /**
  * 穴スコア = タイミング精度70%＋サイズ安定性30%（FB §4-1）。
- * 精度は各目印の理想時刻に対する時間窓判定（EXCELLENT 100 / GOOD 80 / OK 60 / MISS 0）の平均で、
+ * 精度は各目印の理想時刻に対する時間窓判定（EXCELLENT 100 / GOOD 80 / OK 40 / MISS 0）の平均で、
  * 最初の穴を基準にする旧方式は廃止する。分母はテンプレートの全目印（固定24ではない）。
  * 熱の計算用に、実際の穴の間隔から見た均等度（evenness / outerEven）は従来どおり残す。
  * projected は進行中の見積もり用で、途中のリングの間隔を目印からのずれで見る（確定時は使わない）。

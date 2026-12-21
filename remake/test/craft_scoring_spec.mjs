@@ -236,12 +236,12 @@ assert.equal(afBeginner.burnRisk - dobajBeginner.burnRisk, 11, `AF beginner burn
 
 // 49/50/51% keeps the existing rounded pull allowance and proportionate overheating reduction.
 const { temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
-const { pullResult } = await import("../js/craft/conditions.js");
+const { pullResult, OVER_PULL_PENALTY } = await import("../js/craft/conditions.js");
 for (const ratio of [.49, .5, .51]) {
   const cs = { ...baseCraftState, mix: { double_apple: 12 * (1 - ratio), dobaj_double_apple: 12 * ratio } };
   const bands = temperatureBands(cs), profile = makerMixProfile(cs), safe = ratio < .5 ? 3 : 4;
   assert.equal(profile.safePullsBonus, safe - 3);
-  assert.equal(pullResult(bands.center, 4, 0, bands, safe).score, ratio < .5 ? 92 : 100);
+  assert.equal(pullResult(bands.center, 4, 0, bands, safe).score, ratio < .5 ? 100 - OVER_PULL_PENALTY : 100);
   const risk = (temp, pulls) => computeShisha({ ...cs, pull: { temp, pulls, score: 80, over: false } }).burnRisk;
   const low = risk(bands.center, 3);
   assert.equal(risk(bands.center, 4) - low, ratio < .5 ? 5 : 0);

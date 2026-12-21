@@ -38,8 +38,9 @@ export const REFRESH_RECHARGE_SECONDS = 8;
 /**
  * 雑念よけの手触りの調整値（CRN・P8）。試遊ページの ?tune=steam.hitPenalty:10 で差し替えて試せる。
  * hitPenalty: 1回当たるごとに下がる点／invulnerable: 当たった後に無敵になる秒／speed・preciseSpeed: 心の移動の速さ（px/秒）
+ * 2026-12-21 オーナー指示で hitPenalty 14→18・invulnerable 1.2→0.9 秒に締めた。
  */
-export const STEAM_TUNING = { hitPenalty: 14, invulnerable: 1.2, speed: 290, preciseSpeed: 120 };
+export const STEAM_TUNING = { hitPenalty: 18, invulnerable: 0.9, speed: 290, preciseSpeed: 120 };
 // 無傷の経過点は従来通り、被弾ごとに0.9秒だけ加算を休む。無敵の強化で評価を下げない。
 const RANK_HIT_PAUSE = .9;
 // dodge枠は784×414px。根性1段の半径90pxから10段の画面全体まで広がる。

@@ -24,10 +24,20 @@ export const autoSkill = () => craftTest.auto; // "good" | "bad" | null
 export const strainSlow = (cs) => 0.9 ** Math.min(3, cs?.strain || 0);
 export const strainWindow = (cs) => 0.88 ** Math.min(3, cs?.strain || 0);
 
+/**
+ * 吸い出しの針が遅くなる上限の倍率。腕前・段取りのマス・好調・蒸らしの集中・台を合わせてここまで（2026-12-21 オーナー指示）。
+ * 上限が無いと重なって約2.2倍まで遅くなり、終盤の吸い出しが簡単すぎた。疲れで速くなる分と再挑戦の救済は上限の外で掛ける。
+ */
+export const PULL_MAX_SLOW = 1.5;
+
+/** 腕前（★）・段取りのマス・体調で針が遅くなる分。疲れと再挑戦の救済は含まない（吸い出しはこの分に上限を掛ける）。 */
+const growthSlow = (cs) => (1 + 0.18 * tier01("technique") + (growthPerks(state)?.gauge || 0) / 100) * craftCondition(cs).slow;
+
 /** 腕前（★）に、その一台を作り始めたときの体力コンディションと、途中で溜まった疲れを重ねる。 */
 export const skill = {
-  slow: (cs) => (1 + 0.18 * tier01("technique") + (growthPerks(state)?.gauge || 0) / 100)
-    * craftCondition(cs).slow * strainSlow(cs) * assistEffect(cs).slow,
+  slow: (cs) => growthSlow(cs) * strainSlow(cs) * assistEffect(cs).slow,
+  /** 成長で遅くなる分（extra は集中など工程ごとの倍率）を cap 倍までに抑えてから、疲れと救済を掛ける。 */
+  cappedSlow: (cs, cap, extra = 1) => Math.min(cap, growthSlow(cs) * extra) * strainSlow(cs) * assistEffect(cs).slow,
   window: (cs, kind = "heat") => (1 + 0.45 * tier01("sense") + (growthPerks(state)?.[kind] || 0) / 100)
     * craftCondition(cs).window * strainWindow(cs) * assistEffect(cs).window,
   clarity: (cs) => clamp(tier01("insight") + craftCondition(cs).focus - 1, 0, 1),

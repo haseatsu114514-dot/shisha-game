@@ -116,11 +116,14 @@ export function careCoolingRate(cs) {
   return base / foilHeatProfile(cs.holes).retention;
 }
 
+/** 安全な回数を超えた一口ごとの吸い出しの減点（2026-12-21 オーナー指示で8→12。外した時に取り返しにくくする）。 */
+export const OVER_PULL_PENALTY = 12;
+
 /** 提供時の温度で評価。表情を作り分けられる葉は適温帯内の低め・高めも成功。 */
 export function pullResult(temp, pulls, _justs, bands = temperatureBands(), safePulls = 3) {
   const inZone = isIdealTemperature(temp, bands);
   const optimal = isOptimalTemperature(temp, bands);
-  const leafPenalty = Math.max(0, pulls - safePulls) * 8;
+  const leafPenalty = Math.max(0, pulls - safePulls) * OVER_PULL_PENALTY;
   const thermal = temperatureFitness(temp, bands);
   return { score: Math.round(clamp(thermal - leafPenalty, 0, 100)), thermal, inZone, optimal };
 }

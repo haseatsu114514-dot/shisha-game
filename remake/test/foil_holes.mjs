@@ -77,8 +77,8 @@ const tally = { perfect: 0, good: 0, miss: 0, tooClose: 0, blank: 12 };
 // 未入力の目印は MISS として分母に残る: 外周だけ開けた一枚は、タイミング・サイズとも半分になる。
 const sparse = holes.evaluate(rings(), tally, 1, 11), full = holes.evaluate(rings([12, 12]), { ...tally, blank: 0 }, 1, 11);
 assert.equal(sparse.score, 50); assert.equal(full.score, 100); assert(sparse.minimumComplete);
-assert.equal(holes.evaluate(rings([12, 0], 6), tally, 1, 11).precision, .3, "unpressed targets count as MISS in the timing average");
-assert.equal(holes.evaluate(rings([12, 12], 6), tally, 1, 11).precision, .6, "all OK is a timing score of 60");
+assert.equal(holes.evaluate(rings([12, 0], 6), tally, 1, 11).precision, .2, "unpressed targets count as MISS in the timing average");
+assert.equal(holes.evaluate(rings([12, 12], 6), tally, 1, 11).precision, .4, "all OK is a timing score of 40");
 assert.equal(holes.evaluate(rings([0, 0]), tally, 1, 11).score, 0); assert(!holes.evaluate(rings([11, 0]), tally, 1, 11).minimumComplete);
 // 同じ24目印・同じ残り時間でも、浅い穴が混じるほど得点が落ちる（浅い穴はサイズ0点固定）。
 const depthLayout = (shallow) => [{ ...logic.RINGS[0], targets: 24, taken: new Array(24).fill(true),
@@ -99,10 +99,10 @@ assert(Math.abs(holes.evaluate(wrapped, tally, 1, 11).evenness - 1) < 1e-12);
 assert(Math.abs(logic.circularAngleDistance(-0.01, Math.PI * 6 + 0.01) - 0.02) < 1e-12);
 // 時間窓・針の移動・リズムの基礎定数。
 assert.equal(logic.NEEDLE.sweep, .8); assert.equal(logic.NEEDLE.rest, .2);
-assert.equal(logic.judgeTiming(55), "EXCELLENT"); assert.equal(logic.judgeTiming(-55), "EXCELLENT");
-assert.equal(logic.judgeTiming(56), "GOOD"); assert.equal(logic.judgeTiming(105), "GOOD");
-assert.equal(logic.judgeTiming(106), "OK"); assert.equal(logic.judgeTiming(150), "OK");
-assert.equal(logic.judgeTiming(151), "MISS"); assert.equal(logic.judgeTiming(Number.NaN), "MISS");
+assert.equal(logic.judgeTiming(45), "EXCELLENT"); assert.equal(logic.judgeTiming(-45), "EXCELLENT");
+assert.equal(logic.judgeTiming(46), "GOOD"); assert.equal(logic.judgeTiming(85), "GOOD");
+assert.equal(logic.judgeTiming(86), "OK"); assert.equal(logic.judgeTiming(120), "OK");
+assert.equal(logic.judgeTiming(121), "MISS"); assert.equal(logic.judgeTiming(Number.NaN), "MISS");
 assert.equal(logic.rhythmBonusForCombo(0), 0); assert.equal(logic.rhythmBonusForCombo(3), .04);
 assert.equal(logic.rhythmBonusForCombo(6), .08); assert.equal(logic.rhythmBonusForCombo(12), .16);
 assert.equal(logic.rhythmBonusForCombo(30), .16);
@@ -201,7 +201,7 @@ async function punchRing(targets, { hold = 180, err = 0, slow = 1, combo = 0 } =
   const count = visualHoles.length;
   for (let j = 0; j < targets; j++) {
     await punchAt(idealAt(combo, slow) + err / 1000, hold);
-    combo = hold >= 70 && Math.abs(err) <= 105 ? combo + 1 : 0;
+    combo = hold >= 70 && Math.abs(err) <= logic.TIMING_WINDOWS_MS.good ? combo + 1 : 0;
     assert.equal(visualHoles.length, count + j + 1);
     assert.equal(visualHoles.at(-1).dots.length, count + j + 1);
   }
@@ -277,7 +277,7 @@ await frame(now + 60000); assert.equal(panel.querySelector("b").style.width, mix
 assert.equal(active.cs.holes, null); await advance(); await active.running;
 assert.equal(active.cs.holes.templateId, "outer12-middle12"); assert.equal(active.cs.holes.outer, 12);
 assert.equal(active.cs.holes.middle, 12); assert.equal(active.cs.holes.grade, "S");
-// 全目印を OK（+120ms）で開けてもリングは完成し、穴は実穴として残る。精度は理想時刻基準で60点。
+// 全目印を OK（+120ms）で開けてもリングは完成し、穴は実穴として残る。精度は理想時刻基準で40点。
 active = await start(null, "outer12-middle12", "rehearsal", {});
 await punchRing(12, { err: 120 });
 await advance();
@@ -292,8 +292,8 @@ assert.equal(roughResult.tally.rough, 24);
 assert.equal(roughResult.tally.miss, 0); assert.equal(roughResult.tally.tooClose, 0);
 assert.equal(roughResult.outer, 12); assert.equal(roughResult.middle, 12);
 assert.equal(roughResult.total, 24); assert.equal(roughResult.dots.length, 24);
-assert.equal(roughResult.judges.ok, 24); assert.equal(roughResult.precision, .6);
-assert.equal(roughResult.score, 72, "all OK with stable size: 60*.7 + 100*.3");
+assert.equal(roughResult.judges.ok, 24); assert.equal(roughResult.precision, .4);
+assert.equal(roughResult.score, 58, "all OK with stable size: 40*.7 + 100*.3");
 const detail = results.at(-1).lines.join("\n");
 assert.match(detail, /目印の達成：24\/24か所/);
 assert.match(detail, /判定：EXCELLENT 0・GOOD 0・OK 24・MISS 0/);
@@ -392,7 +392,7 @@ await advance(); await active.running;
 assert.equal(active.cs.holes.judges.excellent, 23);
 assert.equal(active.cs.holes.manualJusts, 23);
 assert.equal(active.cs.holes.judges.ok, 1);
-assert.equal(active.cs.holes.score, 99);
+assert.equal(active.cs.holes.score, 98, "23 EXCELLENT + 1 OK(40): (2300+40)/24*.7 + 30");
 
 // 配置を再利用しても今回のキルショットには数えない。
 const preciseFoil = active.cs.preparation.foil;
@@ -400,7 +400,7 @@ active = await start(null, "outer12-middle12", "rehearsal", { previous: { foil: 
 fire("hole-reuse"); fire("hole-start"); await active.running;
 assert.equal(active.cs.holes.judges.excellent, 23);
 assert.equal(active.cs.holes.manualJusts, 0);
-assert.equal(active.cs.holes.score, 99);
+assert.equal(active.cs.holes.score, 98);
 
 // 目安時間の後も、未入力なら外周先頭のまま。全穴を開けたときだけ進む。
 active = await start(null, "outer12-middle12");
@@ -477,7 +477,7 @@ growthSkills.add("K01");
 assert(await finishAfterBudget({}) > 0, "段取り八分 (K01) stretches the 32s budget");
 growthSkills.clear();
 // 時間窓の境界（外周24穴）。押した瞬間のスタンプで判定を見る。
-const timingCases = [[-55, "EXCELLENT"], [-56, "GOOD"], [0, "EXCELLENT"], [55, "EXCELLENT"], [56, "GOOD"], [105, "GOOD"], [106, "OK"], [150, "OK"]];
+const timingCases = [[-45, "EXCELLENT"], [-46, "GOOD"], [0, "EXCELLENT"], [45, "EXCELLENT"], [46, "GOOD"], [85, "GOOD"], [86, "OK"], [120, "OK"]];
 active = await start(null, "outer24");
 let timingCombo = 0;
 for (let j = 0; j < timingCases.length; j++) {
@@ -549,7 +549,7 @@ assert.equal(sizedResult.total, 24); assert.equal(sizedResult.tally.shallow, 1);
 assert.deepEqual({ ...sizedResult.holeSizes }, { small: 21, wide: 1, large: 1, shallow: 1 });
 assert.equal(sizedResult.sizeStab, .9);
 // OK の一刺しを離してから次の針が動くため、次も中心から狙える。
-assert.equal(sizedResult.score, 96);
+assert.equal(sizedResult.score, 95, "23 EXCELLENT + 1 OK(40) with size stability .9");
 assert.match(results.at(-1).lines.join("\n"), /穴の大きさ：浅い 1・小 21・少し大きい 1・大きい 1/);
 assert.match(results.at(-1).lines.join("\n"), /判定：EXCELLENT 23・GOOD 0・OK 1・MISS 0/);
 assert.match(results.at(-1).lines.join("\n"), /目印の達成：24\/24か所/);

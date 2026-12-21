@@ -167,7 +167,7 @@ for (const base of [70, 80, 90]) {
   assert(inAttackRange((range.low + range.high) / 2, range));
   assert(!inAttackRange(range.high + .01, range) && !inAttackRange(bands.center, range));
   assert.equal(attackScore(3, 3), 100);
-  assert.equal(attackScore(4, 3), 92);
+  assert.equal(attackScore(4, 3), 88);
   assert.equal(attackRange({ ideal: [.4, .5], optimal: [.45, .55] }), null);
   assert.equal(attackGuide({ mode: "tournament", voteStyle: "sakurai" }), true);
   assert.equal(attackGuide({ mode: "tournament" }), false, "いままでの審査では出さない");
