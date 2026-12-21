@@ -16,9 +16,7 @@ import { MINTO_CHEKIS } from "./minto-cheki-data.js";
 import { tierRecord } from "./play-tiers.js";
 import { CINEMA_FILM_LIST } from "./cinema-discovery.js";
 import { BOARD_NODE_IDS } from "./growth-board-data.js";
-import { reelBigCount, SLOT_BIG_NEEDED, SLOT_LINES_NEEDED } from "./reel-progress.js";
-
-export { SLOT_LINES_NEEDED } from "./reel-progress.js";
+import { reelBigCount, SLOT_BIG_NEEDED } from "./reel-progress.js";
 
 export const AWARDS_KEY = "suien_remake_awards_v1";
 export const AWARDS_VERSION = 1;
@@ -31,8 +29,6 @@ export const HEART3_POINTS = 33;
 export const HEART5_POINTS = 66;
 /** 店番の記録（daily/floor-venues.js の progressFlag）。 */
 export const FLOOR_FLAGS = Object.freeze(["_tonari_floor", "_mukai_floor", "_dubai_floor"]);
-/** パッキースロットの天井（daily/reel.js の CEILING.mainRun。test/awards.mjs が照合する）。 */
-export const SLOT_CEILING = 15;
 /** TRPG の最後の本（data/trpg_catalog.json の finale: true。test/awards.mjs が照合する）。 */
 export const TRPG_FINALE = "mist-kingdom";
 /** 「休日が足りない」の4つの遊び（core/play-tiers.js の TIER_GAMES）。 */
@@ -40,12 +36,6 @@ export const HOLIDAY_GAMES = Object.freeze(["axe", "dj", "camel", "desert"]);
 const SOLO_CHEKIS = new Set(MINTO_CHEKIS.filter(c => c.kind === "solo").map(c => c.id));
 
 const object = v => !!v && typeof v === "object" && !Array.isArray(v);
-/** 聞いたパッキーの設定の一言の種類の数（reel.js が残す note.heard。前からのセーブは示唆の記録 hints・lastHint からも数える） */
-const slotLinesHeard = s => {
-  const note = object(s?.reel?.note) ? s.reel.note : {};
-  const texts = [...(Array.isArray(note.heard) ? note.heard : []), ...(Array.isArray(note.hints) ? note.hints.map(h => h?.text) : []), note.lastHint];
-  return new Set(texts.filter(text => typeof text === "string" && text)).size;
-};
 const flagsOf = s => (object(s?.flags) ? s.flags : {});
 const on = v => v === true || v === 1;
 const chapterCleared = (s, n) => on(flagsOf(s)[`_ch${n}_cleared`]) || [1, 2].includes(n) && s?.chapter === n && s?.phase === "cleared";
@@ -53,11 +43,6 @@ const floorNights = (s, key) => Number(flagsOf(s)[key]?.nights) || 0;
 const tierAny = (s, game) => tierRecord(s, game).cleared.length > 0;
 const isLover = (s, id) => Array.isArray(s?.lovers) && s.lovers.includes(id);
 const loverCount = s => AWARD_HEROINES.filter(id => isLover(s, id)).length;
-// 第5章のフィナーレを読み終えた保存（章をクリアした時）。次の周回（第1章から）では立たない
-const endingReached = s => Number(s?.chapter) === 5 && chapterCleared(s, 5);
-// 一度でも恋人になったか（別れても loverSince・loveLevel は残る。core/lover-strain.js の endLoverRelation）
-const everLover = s => loverCount(s) > 0 || Object.keys(object(s?.loverSince) ? s.loverSince : {}).length > 0
-  || Object.keys(object(s?.loveLevel) ? s.loveLevel : {}).length > 0;
 // 恋人は♥5扱い（core/stats.js の affinityLevel）
 const heartAtLeast = (s, id, points) => isLover(s, id) || (Number(s?.affinity?.[id]) || 0) >= points;
 const heartLevel3 = (s, id) => heartAtLeast(s, id, HEART3_POINTS);
@@ -87,31 +72,16 @@ export const AWARD_CHECKS = Object.freeze({
   shisha_spend_100k: s => Number.isSafeInteger(s?.shishaShopSpend) && s.shishaShopSpend > 100_000,
   shisha_spend_200k: s => Number.isSafeInteger(s?.shishaShopSpend) && s.shishaShopSpend > 200_000,
   ...Object.fromEntries(FLOOR_GUEST_AWARDS.map(({ id, count }) => [id, (_, progress) => Object.keys(progress?.floorGuests ?? {}).length >= count])),
-  // 十投の腕前（上級の S）は daily/axe-bar.js の結果から授与する（段の記録には S が残らない）。
-  // 砂上の一番乗りは chapters/ch4-camel-race.js から授与し、ここでは上級大会の最高記録が1位の保存から補う
-  camel_win: s => [flagsOf(s)._camel_cups?.expert, flagsOf(s)._ch4_camel?.cups?.expert].some(cup => Number(cup?.best?.rank) === 1),
   minto_cheki: s => Array.isArray(s?.keepsakes) && s.keepsakes.some(id => SOLO_CHEKIS.has(id)),
-  two_timer: s => on(flagsOf(s)._petit_seen_date_call),
-  // 同時に何人と恋人か（攻略対象の8人のうち、いま恋人の人数）
+  // 交際歴や他の枠の記録は合算せず、いま同時に付き合っている相手だけを数える。
   lovers_2: s => loverCount(s) >= 2,
-  lovers_3: s => loverCount(s) >= 3,
-  lovers_8: s => loverCount(s) >= AWARD_HEROINES.length,
-  // 遊びとの連動
-  // DJ の上級（SET 3）の自己ベストが S（minigames/dj.js の s.dj.sets。S はいちばん上のランク）
-  dj_ace: s => object(s?.dj?.sets) && s.dj.sets[3]?.best?.rank === "S",
-  // サンドボードの裏の相手（なる）に勝った回数（chapters/ch4-desert-progress.js の desert.naruWins）
-  desert_rival: s => (Number(s?.desert?.naruWins) || 0) > 0,
   // TRPG の最後の本（data/trpg_catalog.json の finale）を本編の卓で遊びきった（試遊の記録 ending: "trial" は数えない）
   trpg_finale: s => object(s?.trpg?.cleared?.[TRPG_FINALE]) && s.trpg.cleared[TRPG_FINALE].ending !== "trial",
   // てつこのなかよし（flags._tetsuko_time.affection。満タンは100・core/growth.js の TETSUKO_AFFECTION_FULL）
   tetsuko_heart: s => (Number(flagsOf(s)._tetsuko_time?.affection) || 0) >= 100,
   // パッキースロット（daily/reel.js の reel と、スロットノート reel.note）
   slot_first: s => (Number(s?.reel?.bonusCount) || 0) > 0,
-  slot_ceiling: s => (Number(s?.reel?.note?.maxGap) || 0) >= SLOT_CEILING,
   slot_big10: s => reelBigCount(s?.reel?.note) >= SLOT_BIG_NEEDED,
-  slot_six: s => slotLinesHeard(s) >= SLOT_LINES_NEEDED,
-  // パッキースロットのフリーズ（reel.freezeCount）
-  slot_freeze: s => (Number(s?.reel?.freezeCount) || 0) > 0,
   // シーシャくじの箱を引ききった（限定台くじは除く）。寝る前の精算でラストワン賞を受け取った記録（growth.rewards の kuji:）で読む。
   // 限定台くじは精算が記録しない（core/growth.js の claimPlayRewards・#2455）ので、限定台の区別はここで持たない
   kuji_lastone: s => Object.keys(object(s?.growth?.rewards) ? s.growth.rewards : {}).some(key => key.startsWith("kuji:")),
@@ -119,10 +89,6 @@ export const AWARD_CHECKS = Object.freeze({
   cinema_all: s => CINEMA_FILM_LIST.every(film => flagsOf(s)[film.seenFlag] === true),
   // 心得の盤の、火種で灯すマスがすべて灯った（core/growth-board-data.js の BOARD_NODE_IDS。core/growth.js の盤が埋まったかと同じ）
   board_all: s => Array.isArray(s?.growth?.nodes) && Object.values(BOARD_NODE_IDS).every(ids => ids.every(id => s.growth.nodes.includes(id))),
-  // 恋人の人数で迎えるエンディング
-  solo_clear: s => endingReached(s) && !everLover(s),
-  womanizer_clear: s => endingReached(s) && loverCount(s) >= 3,
-  harem_clear: s => endingReached(s) && loverCount(s) >= AWARD_HEROINES.length,
   wide_circle: s => AWARD_HEROINES.filter(id => heartLevel3(s, id)).length >= 3,
   three_shops: s => FLOOR_FLAGS.every(key => floorNights(s, key) > 0),
   purikura_book: (s, progress) => ["solo", "pair", "guest"].every(mode => purikuraModes(s, progress).has(mode)),
@@ -164,7 +130,12 @@ export function awardsMetBy(value, progress = null) {
 
 // ---------------------------------------------------------------- 記録
 
-const validAt = at => at === null || typeof at === "string" && Number.isFinite(Date.parse(at));
+// 旧版の同時交際・修羅場・複数交際クリアは、どれも二股を達成した記録。報酬の受け取りも1件にまとめる。
+const OLD_MULTI_LOVER_AWARDS = new Set(["two_timer", "lovers_3", "lovers_8", "womanizer_clear", "harem_clear"]);
+function earlierDate(current, candidate) {
+  if (typeof candidate !== "string" || !Number.isFinite(Date.parse(candidate))) return current;
+  return !current || Date.parse(candidate) < Date.parse(current) ? candidate : current;
+}
 
 /**
  * 保存済みの記録をそろえる（知らないID・壊れた日時は落とす）。
@@ -173,14 +144,12 @@ const validAt = at => at === null || typeof at === "string" && Number.isFinite(D
 export function normalizeAwards(value) {
   const earned = {}, claimed = {};
   if (object(value?.earned)) {
-    for (const [id, rec] of Object.entries(value.earned)) {
+    for (const [key, rec] of Object.entries(value.earned)) {
+      const id = OLD_MULTI_LOVER_AWARDS.has(key) ? "lovers_2" : key;
       if (!Object.hasOwn(AWARD_BY_ID, id)) continue;
-      earned[id] = { at: object(rec) && validAt(rec.at) ? rec.at : null };
-    }
-  }
-  if (object(value?.claimed)) {
-    for (const [id, at] of Object.entries(value.claimed)) {
-      if (Object.hasOwn(earned, id) && typeof at === "string" && Number.isFinite(Date.parse(at))) claimed[id] = at;
+      earned[id] = { at: earlierDate(earned[id]?.at ?? null, rec?.at) };
+      const at = earlierDate(claimed[id], value.claimed?.[key]);
+      if (at) claimed[id] = at;
     }
   }
   return { version: AWARDS_VERSION, earned, claimed };
@@ -188,17 +157,13 @@ export function normalizeAwards(value) {
 
 /** 2つの記録を合わせる（セーブの引っ越し）。同じIDは、分かっている日時の早い方。 */
 export function mergeAwards(a, b) {
-  const earned = { ...normalizeAwards(a).earned };
+  const { earned, claimed } = normalizeAwards(a);
   const other = normalizeAwards(b);
   for (const [id, rec] of Object.entries(other.earned)) {
-    const old = earned[id];
-    if (!old) { earned[id] = rec; continue; }
-    const times = [old.at, rec.at].filter(Boolean).sort((x, y) => Date.parse(x) - Date.parse(y));
-    earned[id] = { at: times[0] || null };
+    earned[id] = { at: earlierDate(earned[id]?.at ?? null, rec.at) };
   }
-  // 受け取りは、どちらかで受け取っていれば受け取り済み（二重に受け取れないように）
-  const claimed = { ...normalizeAwards(a).claimed };
-  for (const [id, at] of Object.entries(other.claimed)) if (!claimed[id] || Date.parse(at) < Date.parse(claimed[id])) claimed[id] = at;
+  // どちらかで受け取っていれば受け取り済み。
+  for (const [id, at] of Object.entries(other.claimed)) claimed[id] = earlierDate(claimed[id], at);
   return { version: AWARDS_VERSION, earned, claimed };
 }
 

@@ -732,9 +732,6 @@ export function rememberHint(hint) {
   note.lastHint = hint;
   (note.hints ||= []).unshift({ text: hint, ...today(), period: reel.settingDraws });
   note.hints.length = Math.min(note.hints.length, HINT_KEEP);
-  // 聞いた一言の種類（アワード「パッキーの話し相手」）。示唆の記録は新しい8件だけなので、種類は別に残す
-  if (!Array.isArray(note.heard)) note.heard = [];
-  if (!note.heard.includes(hint)) note.heard.push(hint);
 }
 
 /** 示唆を今の設定と前の設定に分ける。period の無い旧セーブの記録は、今の設定の証拠として扱わない */
@@ -744,7 +741,7 @@ export function splitHints(reel) {
   const all = (n.hints || []).slice();
   if (!all.length && n.lastHint) all.push({ text: n.lastHint, chapter: "?", day: "?" });
   const isCurrent = (h) => Number.isInteger(h.period) && h.period === period;
-  // 旧版は偶奇が逆のヒントも出た。今の設定と矛盾する分だけ表示から除き、保存・アワードの記録は残す。
+  // 旧版は偶奇が逆のヒントも出た。今の設定と矛盾する分だけ表示から除き、保存した記録は残す。
   const current = all.filter(isCurrent).filter(h => !SETTING_HINTS.some(kind =>
     kind.lines.includes(h.text) && kind.w(reel.setting) === 0));
   return { current, past: all.filter((h) => !isCurrent(h)).slice(0, 3) };
