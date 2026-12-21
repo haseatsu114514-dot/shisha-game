@@ -112,6 +112,11 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 86%, transparent 100%); }
 .vt-pic::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(10 * var(--u)); background: linear-gradient(180deg, #0b0812b8, transparent); pointer-events: none; }
 .vt-veil { position: absolute; left: 0; right: 0; top: calc(var(--top-h) * 0.42); bottom: 0; background: linear-gradient(180deg, transparent 0%, #0b081280 32%, #0b0812b8 58%, #0b0812d9 100%); pointer-events: none; }
+/* ココタンは蝶タイの位置まで炭の焼け色を見せ、靴に重なる名前の後ろから暗くする。 */
+.vt-pic:has(.vt-actors:not([hidden]) > .vt-actor[data-id="pakki"]:not(.leave)) + .vt-veil {
+  top: calc(var(--top-h) * .63);
+  background: linear-gradient(180deg, transparent, #0b0812a6 24%, #0b0812d9 90%);
+}
 
 .vt-bg, .vt-bgimg { position: absolute; inset: 0; }
 .vt-bgimg { background-size: cover; background-repeat: no-repeat; }
@@ -1641,7 +1646,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   content: ""; position: absolute; inset: 0; background: var(--print);
   clip-path: polygon(0 24%, 20% 46%, 18% 35%, 42% 58%, 100% 25%, 77% 48%, 100% 39%, 60% 60%, 0 80%, 19% 64%, 0 67%, 33% 53%, 0 35%);
 }
-.vt-cv[data-char="pakki"] .vt-cv-art:is([src$="/graphic/pakki.webp"], [src$="/graphic/pakki-tongs.webp"]) {
+.vt-cv[data-char="pakki"] .vt-cv-art[src$="/graphic/pakki.webp"] {
   --stage: calc(100cqh - var(--band-h) / 2 - 5.5 * var(--u));
   --size: min(99cqw, var(--stage) - 3.6 * var(--u));
   width: var(--size); left: 53%; translate: -50% 0; top: calc((var(--stage) - var(--size)) / 2);

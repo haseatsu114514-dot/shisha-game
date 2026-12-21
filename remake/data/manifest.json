@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-21 01:17 UTC",
+ "generated": "2026-12-21 01:29 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -1731,7 +1731,7 @@
     },
     "angry": {
      "width": 580.741,
-     "left": -49.43,
+     "left": -44.47,
      "top": -91.852
     },
     "smile": {
@@ -1741,7 +1741,7 @@
     },
     "excited": {
      "width": 580.741,
-     "left": -51.796,
+     "left": -50.087,
      "top": -91.852
     },
     "rainbow": {

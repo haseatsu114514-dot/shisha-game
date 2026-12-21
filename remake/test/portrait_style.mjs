@@ -326,27 +326,6 @@ test('Cocotan keeps every expression when switching portrait styles', () => {
   }
  }
 });
-test('Cocotan comparison swaps only the artwork and never saves a preference', () => {
- const original = resolver.resolvePortrait(manifest,'pakki','normal');
- const other = resolver.resolvePortrait(manifest,'sumi','normal');
- const saved = [...storage];
- context.URLSearchParams = URLSearchParams;
- context.location = { search: '?look=vertical&cocotan=tongs' };
- try {
-  for (const face of manifest.portraits.pakki.faces) {
-   const p = resolver.resolvePortrait(manifest,'pakki',face);
-   assert.equal(p.rel,`sprites/character_variants/tongs/pakki/chr_pakki_${face}.webp`);
-   assert.equal(p.face,face);
-   assert.equal(p.h,original.h);
-  }
-  assert.deepEqual(resolver.resolvePortrait(manifest,'sumi','normal'),other);
-  assert.deepEqual([...storage],saved);
- } finally {
-  delete context.location;
-  delete context.URLSearchParams;
- }
- assert.deepEqual(resolver.resolvePortrait(manifest,'pakki','normal'),original);
-});
 data.DB.manifest.portraits=manifest.portraits;
 data.DB.manifest.portraitVariants=manifest.portraitVariants;
 data.DB.manifest.faceFrames=manifest.faceFrames;

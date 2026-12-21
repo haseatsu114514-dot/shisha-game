@@ -148,11 +148,13 @@ export function createTalkScene(frame, refresh) {
       const art = view ? img : source;
       const aspect = art.naturalWidth / art.naturalHeight || 896 / 1200;
       const scale = 1 + (c.scale - 1) * 0.6;
-      // ココタンは角炭全体が顔。全章でリーゼントから靴までをテロップの上に収める。
+      // ココタンは角炭全体が顔。靴先だけを本文枠の上端に重ね、手を広げても収まる幅で寄る。
       const pakki = id === "pakki";
-      const imgH = pakki ? Math.min(h * 0.64, w * 0.84) : body * scale / c.h;
+      const baseline = pakki ? h - glass.offsetHeight + w * 0.025 : feet;
+      const visibleH = pakki ? Math.min(w * 0.95, baseline - w * 0.16) : body * scale;
+      const imgH = visibleH / c.h;
       const imgW = imgH * aspect;
-      const head = pakki ? h * 0.16 : feet - body * scale;
+      const head = baseline - visibleH;
       const top = head - (1 - c.b - c.h) * imgH;
       const flipped = !view && (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform));
       const axis = bodyAxis(art, c.ax);
@@ -160,7 +162,7 @@ export function createTalkScene(frame, refresh) {
       img.dataset.face = face;
       img.classList.toggle("flip", flipped);
       if (art.naturalWidth) {
-        img.style.transformOrigin = `${ax * 100}% 32%`;
+        img.style.transformOrigin = `${ax * 100}% ${pakki ? (1 - c.b) * 100 : 32}%`;
         Object.assign(img.style, { height: `${imgH}px`, left: `${w * 0.5 - imgW * ax}px`, top: `${top}px` });
       }
       const live = !!speaker && id === speaker;
