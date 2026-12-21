@@ -1846,6 +1846,7 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .chip.gold { background: var(--gold); color: #1b1208; }
 .chip.dim { color: var(--text-dim); }
 .recipe-chip { border: 1px solid var(--gold); min-height: 36px; font: 700 14px var(--font); cursor: pointer; }
+.recipe-sample-tag { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--gold); border-radius: 8px; color: var(--gold); font-size: 12px; font-weight: 700; vertical-align: 2px; }
 .recipe-chip:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* レシピ詳細だけ本文をスクロールし、背の低い画面でも戻る操作を残す。 */
 .status-modal .modal-body:has(.recipe-detail) { display: flex; flex-direction: column; }

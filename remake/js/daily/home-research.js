@@ -4,14 +4,15 @@
 //
 // 今夜の配合を、レシピ（data/recipes.json）の flavors（系統の組）と ratio（割合の目安）に照らす:
 //   - found: 系統の組が同じで、どの系統も割合の差が許容範囲内 → レシピ帳に載る（{ day, home: true }）
-//   - near:  組が同じで ±RATIO_NEAR ポイント以内 → 「もう少し○○を足したら」（いちばん足りない系統）
-//   - pair:  組が同じで、それより遠い → 「この組み合わせには、まだ先がありそう」
+//   - near:  組が同じで ±RATIO_NEAR ポイント以内 → 「次は○○を多めにしたら」（いちばん足りない系統）
+//   - pair:  組が同じで、それより遠い → 「次は配分を変えてみても」
 // 店の練習・まかない等の制作では発見しない（UXC04）。家シーシャと、大会（found だけ・HSN10）で見つかる。
-// レシピを足すときは flavors と ratio を書けば見つかる。
+// 判定対象は tier の付いた採用レシピだけ（#5265）。見本（sample）は作っても発見として再登録せず、
+// tier の無い保管レシピは発見も気づきも出さない。レシピを採用するときは flavors と ratio に tier を足す。
 // 気づき（near・pair）は研究ノート（flags._home_research）に残し、見つけたら消す。周回では持ち越さない（core/carry.js）。
 import { DB } from "../core/data.js";
 import { growthLesson, LESSON_TUNING } from "../core/growth-effects.js";
-import { recipeUnlocked, sceneRecipeRead, recordRecipe, RESEARCH_FLAG } from "../core/recipe-book.js";
+import { recipeUnlocked, sceneRecipeRead, recordRecipe, RESEARCH_FLAG, isActiveRecipe, isSampleRecipe } from "../core/recipe-book.js";
 import { flavorFamilyGrams } from "../craft/score.js";
 
 /** 制作・家・大会とも、目安からの差を各系統の割合（ポイント）で判定する。 */
@@ -85,7 +86,8 @@ export function researchNotes(save) {
   if (!raw || typeof raw !== "object") return [];
   return Object.entries(raw)
     .map(([id, note]) => ({ id, recipe: (DB.recipes || []).find((r) => r.id === id), ...note }))
-    .filter((note) => note.recipe && !save.recipes?.[note.id] && (note.level === "near" || note.level === "pair"));
+    .filter((note) => note.recipe && isActiveRecipe(note.recipe) && !isSampleRecipe(note.recipe)
+      && !save.recipes?.[note.id] && (note.level === "near" || note.level === "pair"));
 }
 
 /**
@@ -96,6 +98,7 @@ export function researchNotes(save) {
 export function discoverRecipe(save, mix, { day = save?.day, via = "home", recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
+  if (!isActiveRecipe(recipe) || isSampleRecipe(recipe)) return null;
   if (!recipeUnlocked(save, recipe)) return null;
   const fit = ratioFit(recipe, mix, flavorById, discoveryTolerance(save));
   return fit?.level === "found" ? recordRecipe(save, recipe, { day, via, variation: fit.variation }) : null;
@@ -108,6 +111,7 @@ export function discoverRecipe(save, mix, { day = save?.day, via = "home", recip
 export function settleResearch(save, mix, { day = save?.day, recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
+  if (!isActiveRecipe(recipe) || isSampleRecipe(recipe)) return null;
   if (!recipeUnlocked(save, recipe) || save.recipes?.[recipe.id]) return null;
   const fit = ratioFit(recipe, mix, flavorById, discoveryTolerance(save));
   if (!fit) return null;

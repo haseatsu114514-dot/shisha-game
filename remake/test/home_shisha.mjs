@@ -462,6 +462,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     dayKey: s => `${s.chapter || 1}:${s.day}`, vnTest: { turbo: false },
     homeTrials: (await import("../js/core/growth-memory.js")).homeTrials, ownedFlavorIds: shop.ownedFlavorIds,
     recipeMix: home.recipeMix, homeShishaOffer: home.homeShishaOffer, applyHomeShisha: home.applyHomeShisha,
+    isSampleRecipe: (await import("../js/core/recipe-book.js")).isSampleRecipe,
     // 炭は消耗品（COAL01）: 家シーシャは3個。足りない夜の知らせと、確認に出す残りの個数は本物の在庫を読む
     homeShishaCoalShort: home.homeShishaCoalShort, HOME_SHISHA_COALS: coal.HOME_SHISHA_COALS,
     homeCharcoal: coal.homeCharcoal, coalStock: coal.coalStock,

@@ -77,7 +77,7 @@ function* portions([first, ...rest], total) {
 }
 let tried = 0, normal = 0, learned = 0;
 for (const recipe of DB.recipes) {
-  const recipes = [{ ...recipe, scene_unlock: null }];
+  const recipes = [{ ...recipe, scene_unlock: null, tier: "discovery" }];
   for (const grams of portions(recipe.flavors, 12)) {
     const fit = ratioFit(recipe, grams);
     const before = discoverRecipe(sample(false), grams, { recipes });

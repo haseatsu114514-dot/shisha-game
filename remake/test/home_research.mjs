@@ -64,9 +64,20 @@ for (const r of added) {
     assert.deepEqual(Object.keys(ratio), r.flavors);
     assert(Object.values(ratio).every(n => Number.isInteger(n) && n > 0));
     const s = { day: 8, recipes: {}, flags: {} };
-    assert.equal(research.settleResearch(s, ratio).recipe, r);
-    const entry = s.recipes[r.id];
-    assert.equal(entry.variation ?? 0, variation);
+    let entry;
+    // 製品版の採用分（tier あり）だけが家で見つかる。保管分は比率が合っても記帳も気づきもしない（#5265）。
+    // 場面解禁が先の story は、解禁前なのでここでは見つからない（解禁後の発見は個別の検査で見る）。
+    if (r.tier && r.tier !== "sample" && !(r.scene_unlock && !r.free_discovery)) {
+      assert.equal(research.settleResearch(s, ratio).recipe, r);
+      entry = s.recipes[r.id];
+      assert.equal(entry.variation ?? 0, variation);
+    } else if (!r.tier || r.tier === "sample") {
+      // 保管分と見本は、比率が合っても家では記帳も気づきもしない（見本は最初から本で見られる）。
+      assert.equal(research.settleResearch(s, ratio), null, `${r.id}: archived/sample recipes are not discovered`);
+      assert.deepEqual(s.recipes, {});
+      assert.equal(s.flags[research.RESEARCH_FLAG], undefined);
+      entry = { variation }; // 再現の検査は発見とは別に、その比率の版で見る
+    }
     const replay = home.recipeMix(r, { owned: onSale, stockOf: () => 99, entry });
     assert(replay, `${r.id}: 店で買える葉で再現できる`);
     if (r.id === "mix_008") assert(replay.strawberry > 0 && !replay.afsahr_strawberry, "いちごの酸っぱい顔は市販のAH苺で再現できる");
@@ -331,7 +342,7 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
   const near = home.applyHomeShisha({ peach: 7, mint: 5 }, rig.homeRig());
   assert.equal(near.research.level, "near");
   const nearText = home.homeShishaDialogue(near, rig.homeRig(), () => 0).lines.map((l) => l.text || "").join("\n");
-  assert.match(nearText, /ピーチをもう少し足したら/);
+  assert.match(nearText, /次はピーチを多めにしたら/);
   s.day = 8;
   const found = home.applyHomeShisha({ peach: 9, mint: 3 }, rig.homeRig());
   assert.equal(found.research.level, "found");

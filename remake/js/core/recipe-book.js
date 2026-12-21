@@ -1,6 +1,13 @@
 // 家・大会での発見と、交流で教わった一台は同じレシピ帳に一度だけ載せる。
 export const RESEARCH_FLAG = "_home_research";
 
+/** 製品版の3区分（#5265・2026-12-22）。data/recipes.json の tier が正本。
+ * sample=見本（最初から帳面で見られる。作っても発見として再登録しない）／
+ * discovery=通常の自力発見／story=交流・物語（解禁条件は従来どおり）。
+ * tier の無いレシピは研究資料として保管し、発見・気づきの判定対象にしない。 */
+export const isSampleRecipe = (recipe) => recipe?.tier === "sample";
+export const isActiveRecipe = (recipe) => !!recipe?.tier;
+
 /** 家や大会で別の比率を先に発見したら、手帳と再現の目安をその比率に合わせる。 */
 export function rememberedRatio(recipe, entry) {
   return recipe.variations?.[entry?.variation - 1] ?? recipe.ratio;

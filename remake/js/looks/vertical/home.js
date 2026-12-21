@@ -12,6 +12,7 @@ import { flavorColor, showMixAmount } from "../../craft/art.js";
 import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
 import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
+import { isSampleRecipe } from "../../core/recipe-book.js";
 import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
@@ -24,11 +25,11 @@ const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><p
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 const gramsText = (mix) => Object.entries(mix || {}).filter(([, g]) => g > 0).map(([id, g]) => `${leafName(id)} ${g}g`).join("・");
 
-/** 研究ノートの気づき（近い: 足す・控える、組み合わせだけ: まだ先がある）。レシピの名前は出さない。 */
+/** 研究ノートの気づき（近い: 次は多め・控えめ、組み合わせだけ: 配分を変える）。レシピの名前は出さない。 */
 function noteHint(note) {
-  if (note.level === "near" && note.short) return `${leafName(note.short)}をもう少し足したら、化けそう`;
-  if (note.level === "near" && note.long) return `${leafName(note.long)}を少し控えたら、化けそう`;
-  return "この組み合わせには、まだ先がありそう";
+  if (note.level === "near" && note.short) return `次の一台は${leafName(note.short)}多め`;
+  if (note.level === "near" && note.long) return `次の一台は${leafName(note.long)}控えめ`;
+  return "次は配分を変えてみても面白そう";
 }
 
 /** 研究ノートには次に試したい配合の気づきを新しい順に3件まで。 */
@@ -52,6 +53,7 @@ function mixMemo(mix) {
   const recipe = recipeForMix(mix);
   if (!recipe) return null;
   if (state?.recipes?.[recipe.id]) return { kind: "book", text: `「${recipe.name}」と同じ葉` };
+  if (isSampleRecipe(recipe)) return { kind: "book", text: `見本「${recipe.name}」と同じ葉` };
   const note = researchNotes(state).find((n) => n.id === recipe.id);
   return note ? { kind: "note", text: `前は ${gramsText(note.mix)}。${noteHint(note)}` } : null;
 }

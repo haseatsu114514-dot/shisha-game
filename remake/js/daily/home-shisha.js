@@ -20,7 +20,7 @@ import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
 import { markNotedMixTried } from "./cafe-ideas.js";
 import { evaluateMix, goldenLabel, MIX_BASE_SCORE } from "../craft/steps.js";
 import { homeTrials, rememberHomeTrial } from "../core/growth-memory.js";
-import { rememberedRatio } from "../core/recipe-book.js";
+import { rememberedRatio, isSampleRecipe } from "../core/recipe-book.js";
 import { HOME_GRAMS, mixPercents, recipeGrams } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
 import { tasteDistant } from "./taste-distant.js";
@@ -250,10 +250,10 @@ export function researchLines(research, mix = {}) {
     return [say(`（……これだ。${names}がひとつの味にまとまった）`, "surprise"), say(`（レシピ帳に「${research.recipe.name}」と書いておこう）`, "smile")];
   }
   if (research.level === "near") {
-    return [research.short ? say(`（${leafName(research.short)}をもう少し足したら、化けそうな気がする）`)
-      : say(`（${leafName(research.long)}を少し控えたら、化けそうな気がする）`)];
+    return [research.short ? say(`（次は${leafName(research.short)}を多めにしたら、どんな香りになるだろう）`)
+      : say(`（次は${leafName(research.long)}を控えめにして、ほかの葉の香りを引き立ててみるか）`)];
   }
-  return [say(`（${names}。この組み合わせには、まだ先がありそうだ）`)];
+  return [say(`（${names}。次は配分を変えてみても面白そうだ）`)];
 }
 
 /** 本編の舞台を使う検査用。縦だけの時はこの表を組まない。 */
@@ -317,7 +317,7 @@ function homeOptions() {
     .filter(({ mix }) => Object.entries(mix).every(([id, g]) => owned.includes(id) && flavorStock(id) >= g))
     .map(({ day, mix }, index) => ({ name: `家の試作 DAY ${day}`, id: `trial-${index}`, mix, trial: true }));
   for (const r of DB.recipes || []) {
-    if (!state.recipes?.[r.id]) continue;
+    if (!state.recipes?.[r.id] && !isSampleRecipe(r)) continue;
     const mix = recipeMix(r, { owned, entry: state.recipes[r.id] });
     if (mix) options.push({ name: r.name, id: r.id, golden: r.golden, mix });
   }

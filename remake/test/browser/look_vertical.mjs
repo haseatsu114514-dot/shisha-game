@@ -6494,7 +6494,7 @@ await suite(suiteName, async (runCheck) => {
     assert.match(research, /研究ノート/);
     assert.doesNotMatch(research, /見つけたレシピ|発見数|[0-9]+[／/][0-9]+/);
     assert.equal(await page.locator(t("vt-home-found")).count(), 0);
-    assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*ピーチをもう少し足したら/);
+    assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*次の一台はピーチ多め/);
     assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
     await notebook.tap();
     assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
