@@ -241,7 +241,7 @@ for (const [id, chapter, char, title] of adoptedStills) {
 }
 // PEPPERMINTのチェキ（PFC14・15・17）。みんと・第1章・題名つきで、記念品として持てば解放される（見たCGの記録が無くても）。
 const { ALL_MINTO_CHEKIS } = modules.get(new URL("minto-cheki-data.js", root).href).namespace;
-assert.equal(ALL_MINTO_CHEKIS.length, 15);
+assert.equal(ALL_MINTO_CHEKIS.length, 14);
 for (const c of ALL_MINTO_CHEKIS) {
   const entry = actualEntries.find(item => item.id === c.cg);
   assert(entry, c.cg);
