@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>水煙前線　今夜の一問</title>
+<title>水煙前線の一問一答</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--line:#40383c;--cream:#ffdbb2;--muted:#bcb0af}
@@ -32,7 +32,7 @@ output{display:block;margin:8px 0;min-height:22px;color:#ffc5a6}
 @media(max-width:880px){section{grid-template-columns:1fr;gap:8px}main{padding:16px 4vw}header{gap:12px}header img{width:108px}h1{font-size:19px}nav{gap:6px;margin:14px 0}nav button{font-size:14px;padding:5px 9px}canvas{position:sticky;top:0;z-index:1}section>div:first-child{display:contents}.help{margin:0 0 10px}}
 </style>
 <main>
-<header><img id="logo" alt="水煙前線" src="../../promo/img/logo.webp"><h1>今夜の一問</h1></header>
+<header><img id="logo" alt="水煙前線" src="../../promo/img/logo.webp"><h1>一問一答</h1></header>
 <nav aria-label="投稿案"></nav>
 <section>
 <div>
@@ -207,7 +207,7 @@ cases.forEach((item,i)=>{
   button.onclick=()=>select(i);
   document.querySelector("nav").append(button);
 });
-$("post").value="水煙前線です。\n今夜の一問にお答えします。\n\n#水煙前線";
+$("post").value="水煙前線です。\nご質問にお答えします。\n\n#水煙前線";
 $("question").oninput=$("answer").oninput=$("art").onchange=()=>{
   Object.assign(cases[selected],{q:$("question").value,a:$("answer").value,image:Number($("art").value)});
   render();

@@ -1,4 +1,4 @@
-# 今夜の一問　代替テキスト
+# 水煙前線の一問一答　代替テキスト
 
 ## [suien-01-award.png](cards/suien-01-award.png)
 
