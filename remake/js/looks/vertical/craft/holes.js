@@ -63,9 +63,8 @@ export const holesView = {
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
     { target: "foil", say: "穴が多いほど吸いは軽く、少ないほど重くなる" },
     { target: ["cards", "foil"], say: "狙う吸い感に合わせて、配置を選べ" },
-    { target: "foil", say: "針先の輪がひし形に重なったら押せ" },
+    { target: "foil", say: "針先の輪がひし形に重なったら押せ。見送ってもまた狙えるぞ" },
     { target: "poke", say: "金色で離せ。押す長さを揃えるんだ" },
-    // 「左下は開けた穴の数だ。外した目印には穴が開かないぞ」は、画面で分かるので省いた（TRIM12）
     { target: "draw", say: "白い点が今の吸い感、点線の輪が完成予想だ" },
   ] : [
     // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
@@ -316,7 +315,7 @@ export const holesView = {
         choose: "穴が多いほど軽く、少ないほど重くなるぞ。",
         next: "次はもう一つ内側の目印を狙え。",
         done: "タイミングと穴の揃いを見てみよう。",
-      })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "針は時計回りだ。輪をひし形に合わせろ。" : "目印で押せ。毎回同じ長さで離すんだ。"),
+      })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "輪をひし形に合わせろ。見送ってもまた狙えるぞ。" : "目印で押せ。毎回同じ長さで離すんだ。"),
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {
         panel = livePanel;

@@ -9,6 +9,13 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-21 穴あけの狙い直しと速さ（HLR01〜02）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| HLR01 | ✅ 本PR | 針が通り過ぎたら、同じ目印でもう一度狙えるように戻した。見送りや空打ちでは目印も吸い感の予想もそのまま。実際に穴が開いた時だけ次へ進む。 |
+| HLR02 | ✅ 本PR | 針は通常約1秒で同じ目印に戻る。GOOD以上で70ミリ秒以上押すと3連続ごとに4%ずつ加速し、最大16%。見送り、空打ち、浅い穴、OK判定、リングの切り替えで初速に戻る。 |
+
 ## 2026-12-21 再訪時の基本EXP（VXP01）
 
 | ID | 状態 | オーナー要望・対応 |
