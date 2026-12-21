@@ -38,8 +38,8 @@ for (const [index, xp] of MASTERY_THRESHOLDS.entries()) {
 assert.equal(masteryBonus(mastered, { lemon: 12 }), 8);
 assert(Math.abs(masteryBonus(mastered, { lemon: 1, orange: 11 }) - 8 / 12) < 1e-12,
   "a small mastered ingredient cannot confer the whole mix's bonus");
-assert.equal(mixMasteryProfile(mastered, { mint: 6, dobaj_mint: 6 }, DB.flavorById).progress, 1,
-  "manufacturer variants use the existing shared flavor-family experience");
+assert.equal(mixMasteryProfile(mastered, { mint: 6, cool_mint: 6 }, DB.flavorById).progress, 1,
+  "mint and cool mint use the existing shared flavor-family experience");
 assert.equal(mixMasteryProfile(mastered, { lemon: Number.MAX_VALUE, orange: Number.MAX_VALUE }).bonus, 4,
   "finite weights remain proportional even if their raw total would overflow");
 assert.deepEqual(mixMasteryProfile(mastered, { lemon: NaN, mint: Infinity, orange: -1 }), empty);

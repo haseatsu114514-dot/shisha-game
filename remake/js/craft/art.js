@@ -38,7 +38,7 @@ export function artImg(name, w, cls = "", { h = null, cropTop = 0 } = {}) {
 
 // フレーバーの色（煙・配合の内訳・ジャーのラベル）。カテゴリで大まかに、代表的なものは個別に
 export const FLAVOR_COLORS = {
-  mint: "#7fe0c2", double_apple: "#c9463a", blueberry: "#5a6fd8", strawberry: "#ef5a7a", vanilla: "#f0dca0",
+  mint: "#7fe0c2", double_apple: "#c9463a", blueberry: "#5a6fd8", strawberry: "#ef5a7a", afsahr_strawberry: "#ef5a7a", vanilla: "#f0dca0",
   pineapple: "#f2cf4a", coconut: "#efe8da", mango: "#f5a23a", lemon: "#f4ec5a", peach: "#f7a98c", orange: "#f28a2e",
   grape: "#8a4fc0", melon: "#9fe07a", watermelon: "#f25c64", banana: "#f3dc6a", cinnamon: "#b0602c", rose: "#e67aa4",
   lychee: "#f2c6d0", nightside_earlgrey: "#8c7aa8",

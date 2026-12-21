@@ -44,7 +44,8 @@ assert.equal(M.judgeRivalBattle(craft(100), { craftQuality: 100 }, "da_silva", a
   const baseline = (mix, extra) => M.rivalBaseline("master_hookah", s, { mix, ...extra });
   assert.equal(baseline({ lemon: 8, mint: 4 }), 92);
   assert.equal(baseline({ double_apple: 12 }), 92);
-  const expected = { peach: 87.82, sakura: 87.26, black_tea: 87.29, chocolate: 87.82, afsahr_strawberry: 86.99 };
+  // #5774 廃止4品を除いたメーカー内順位。紅茶8g＋ミント4gの幅は0.997407…、92 − (7 × 2/3) ÷ 幅。
+  const expected = { peach: 87.82, sakura: 87.26, black_tea: 87.32, chocolate: 87.82, afsahr_strawberry: 86.99 };
   for (const [id, target] of Object.entries(expected)) {
     const mix = { [id]: 8, mint: 4 };
     const points = baseline(mix);

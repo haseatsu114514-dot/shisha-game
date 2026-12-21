@@ -51,7 +51,7 @@ export const WEIGHTS = { water: .20, holes: .30, heat: .25, shisha: .15, care1: 
 /** 千翠が持ち点を動かす基準（これ未満なら千翠票は入らず、普通に負ける） */
 export const SENSU_BAR = 90.8; // MEASURE.md: 第1章・mid 初回突破率 74.2%（742/1000）。
 
-/** 同系統フレーバー（AF/ドバジ/アフサールのミント・ダブルアップル等）の合計グラム数 */
+/** 同系統フレーバー（ミントとクールミント等）の合計グラム数 */
 export function flavorFamilyGrams(mix, family, flavorById = DB.flavorById) {
   if (!mix || !family) return 0;
   return Object.entries(mix).reduce((sum, [id, g]) => {

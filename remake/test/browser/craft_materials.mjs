@@ -154,14 +154,14 @@ await suite("craft-materials", async check => {
     await check(`${device}-mix-family-confirmation`, async page => {
       for (const [mix, golden] of [
         [{ mint: 6, vanilla: 6 }, false],
-        [{ dobaj_mint: 6, vanilla: 6 }, false],
-        [{ mint: 2, dobaj_mint: 2, absal_mint: 2, vanilla: 6, coconut: 6 }, false],
-        [{ absal_double_apple: 6, coconut: 6 }, false],
+        [{ cool_mint: 6, vanilla: 6 }, false],
+        [{ mint: 2, cool_mint: 2, nightside_blast_mint: 2, vanilla: 6, coconut: 6 }, false],
+        [{ double_apple: 6, coconut: 6 }, false],
         [{ vanilla: 6, coconut: 6 }, false],
-        [{ absal_mint: 6, coconut: 6 }, false],
+        [{ nightside_blast_mint: 6, coconut: 6 }, false],
         [{ blueberry: 6, pineapple: 6 }, false],
         [{ pineapple: 6, double_apple: 6 }, false],
-        [{ dobaj_mint: 6, vanilla: 6 }, true],
+        [{ cool_mint: 6, vanilla: 6 }, true],
       ]) {
         await mixSetup(page, Object.keys(mix), golden);
         for (const [id, g] of Object.entries(mix)) await changeGrams(page, id, g);
@@ -182,17 +182,17 @@ await suite("craft-materials", async check => {
       }
     }, { ...options, reducedMotion: "reduce" });
     await check(`${device}-mix-withdraw-and-cancel`, async page => {
-      await mixSetup(page, ["dobaj_mint", "vanilla", "lemon"]);
-      await changeGrams(page, "dobaj_mint", 6); await changeGrams(page, "vanilla", 6);
+      await mixSetup(page, ["cool_mint", "vanilla", "lemon"]);
+      await changeGrams(page, "cool_mint", 6); await changeGrams(page, "vanilla", 6);
       await changeGrams(page, "vanilla", -6); await changeGrams(page, "lemon", 6);
       assert.deepEqual(await notices(page), []);
       await click(page, '[data-test="mix-ok"]', touch);
       assert.equal(await page.evaluate(() => MIX.run), "done");
-      assert.deepEqual(await page.evaluate(() => MIX.cs.mix), { dobaj_mint: 6, lemon: 6 }, "Only the final choice is confirmed");
+      assert.deepEqual(await page.evaluate(() => MIX.cs.mix), { cool_mint: 6, lemon: 6 }, "Only the final choice is confirmed");
       assert.deepEqual(await notices(page), []);
 
-      await mixSetup(page, ["dobaj_mint", "vanilla"]);
-      await changeGrams(page, "dobaj_mint", 6); await changeGrams(page, "vanilla", 6);
+      await mixSetup(page, ["cool_mint", "vanilla"]);
+      await changeGrams(page, "cool_mint", 6); await changeGrams(page, "vanilla", 6);
       const before = await storageSnapshot(page);
       await page.evaluate(() => { MIX.core.newGame(); MIX.afterLoad = JSON.stringify(MIX.core.state); });
       // Load/new game invalidates this pending step; a late confirmation cannot report its old mix.

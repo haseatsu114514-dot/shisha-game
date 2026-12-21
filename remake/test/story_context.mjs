@@ -118,6 +118,25 @@ for (const value of [state(2), state(2, 'aftermath'), state(5)]) {
   assert(quiet.some(row => row.voice === 'korochan' && row.text === '余は寝た。返事は要らぬ'));
   for (const rows of [movie, quiet]) assert.deepEqual(rows.filter(row => row.type === 'remember').map(row => row.memory_id), ['samechan_notes']);
 }
+// 神崎の旧授業IDは既読互換用。現行の交流・授業・県大会で0分蒸らしを案内しない。
+for (const value of [state(2), state(2, 'cleared'), state(3)]) {
+  for (const id of ['ch2_kumicho_second', 'ch2_kumicho_fifth', 'lesson_kumicho_zero']) {
+    for (const rows of paths(id, value)) {
+      const text = rows.map(row => row.text).join('\n');
+      assert.doesNotMatch(text, /0分立ち上げ|蒸らさず|蒸らさない|タイマーは00:00/, id);
+      if (id === 'lesson_kumicho_zero') assert.match(text, /リフレッシュ.*2回/);
+      if (id === 'ch2_kumicho_second') {
+        assert.equal(rows.filter(row => row.memory_id === 'kumicho_welcome').length, 1);
+        assert(!rows.some(row => row.flag === '_kumicho_zero_steam'));
+      }
+    }
+  }
+}
+for (const id of ['tournament_craft_waiting_2', 'tournament_craft_waiting_2_guest']) {
+  const text = DB.dialogues[id].lines.map(line => line.text).join('\n');
+  assert.match(text, /ドラゴンフルーツ/);
+  assert.doesNotMatch(text, /即、吸い出した|蒸らし0分/);
+}
 // #2056: 大会前・大会後・後続章でも、神崎の素性を公表済みとして扱わない。
 for (const value of [state(2), state(2,'cleared'), state(3)]) {
   for (const id of ['ch2_tournament_entrance','ch2_kumicho_third','ch2_kumicho_fourth','ch2_kumicho_after_ch2']) {

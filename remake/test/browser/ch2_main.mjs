@@ -407,6 +407,7 @@ await suite('ch2-main', async check => {
     assert.equal(await page.evaluate(async () => (await (await import('./js/daily/trpg.js')).openTrpgBar()).completed), false);
     await page.locator(test('pin-ch2_shop')).click(); await page.locator(test('go')).click();
     await page.locator('[data-test="buy-strawberry"]').waitFor();
+    assert.equal(await page.locator('[data-test="buy-afsahr_strawberry"]').count(), 0);
     assert.match(await page.locator('.shop-head').textContent(), /Dr.fookah 柚ヶ谷店/);
     assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0, 'Rio is not teleported to the branch');
     await page.locator('[data-test="buy-strawberry"]').click();

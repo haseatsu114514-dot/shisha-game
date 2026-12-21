@@ -1,0 +1,275 @@
+{
+  "double_apple": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20250606/",
+    "observation": "ゆっくり熱を入れると甘草の甘みが目立ち、焦げ際には香ばしさが立つ。",
+    "proposal": "高め",
+    "reason": "高温側まで狙える幅を残し、甘さと香ばしさを選び分ける。"
+  },
+  "mint": {
+    "source": "販売店 マルキヤシーシャ",
+    "url": "https://shisha-marukiya.com/blog/al-fakher-mint-cooling-difference-heat-zone/",
+    "observation": "低温で草の青さ、中温で清涼感、高温では鋭い刺激が出る。",
+    "proposal": "中間",
+    "reason": "清涼感を主役にするなら中央。甘みの山はゲーム内で別に決める。"
+  },
+  "grapefruit": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20250617/",
+    "observation": "単品は全体に熱を通した後、火力を上げると果汁感が出たという試飲記録。",
+    "proposal": "高め",
+    "reason": "苦みよりも甘酸っぱい果汁感を引き出せる側に寄せる。"
+  },
+  "grape": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20250625/",
+    "observation": "中温から高温で濃い香りが出る一方、強すぎる火では渋くなる。",
+    "proposal": "高め",
+    "reason": "濃さを狙う場面では上寄りにし、上端には渋みを残す。"
+  },
+  "pineapple": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20230222/",
+    "observation": "高温で味と煙が濃くなる。甘みや酸味は控えめで、やや渋い。",
+    "proposal": "高め",
+    "reason": "果汁感よりも煙の濃さを狙える個性にする。"
+  },
+  "guava": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20250610/",
+    "observation": "瓜の香りがあり、火力を高めると甘さとわずかな苦みを伴う濃い煙になる。",
+    "proposal": "高め",
+    "reason": "青い香りと濃い後味を使い分けられるようにする。"
+  },
+  "blueberry": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2023/06/16/alfakher-recomend/",
+    "observation": "華やかな香りと程よい酸味があり、低温からゆっくり立ち上げるとよいとの記録。",
+    "proposal": "低め",
+    "reason": "繊細な香りを残すため、低温寄りから狙えるようにする。"
+  },
+  "orange": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2023/06/16/alfakher-recomend/",
+    "observation": "甘さの後に酸味が残り、温度が上がりすぎても下がりすぎても雑味が出る。",
+    "proposal": "中間",
+    "reason": "中央で果汁のような甘酸っぱさを出す。"
+  },
+  "kiwi": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2023/06/16/alfakher-recomend/",
+    "observation": "青い香りと甘酸っぱさが特徴。立ち上げやすく、味がまとまりやすい。",
+    "proposal": "中間",
+    "reason": "初めてでも狙いやすい中央付近を候補にする。"
+  },
+  "watermelon": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20250825/",
+    "observation": "瓜の青さと軽い甘み。煙は多く、急に熱を入れると刺激が出やすい。味持ちは短め。",
+    "proposal": "保留",
+    "reason": "蒸らしの速さと葉持ちを区別する。適温の高さは決めない。"
+  },
+  "vanilla": {
+    "source": "販売店 マルキヤシーシャ",
+    "url": "https://shisha-marukiya.com/products/detail/18",
+    "observation": "単品よりもミックスで味をつなぐ用途を勧めている。",
+    "proposal": "保留",
+    "reason": "香りの主張を抑え、異なる味をまとめる役割にする。"
+  },
+  "cinnamon": {
+    "source": "メーカー Al Fakher",
+    "url": "https://www.alfakher.com/products-usa",
+    "observation": "辛みのある定番のシナモンに甘みを加えた味として紹介されている。",
+    "proposal": "保留",
+    "reason": "辛み一辺倒にせず、紅茶と組んだときに甘い香りを残す。"
+  },
+  "absal_earlgrey": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2024/02/20/afzal-earlgraey/",
+    "observation": "低温から中温で紅茶の香りが立ち、熱を上げすぎると酸味と刺激が増す。",
+    "proposal": "低め",
+    "reason": "香りを引き出しやすくし、高温寄りの別銘柄と狙いを分ける。"
+  },
+  "lychee": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2024/02/24/afzal-lychee/",
+    "observation": "中温でみずみずしい甘みが出る。高すぎても低すぎても渋みが目立つ。",
+    "proposal": "中間",
+    "reason": "中央を狙うと果汁感が出る個性を残す。"
+  },
+  "honey": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20260618/",
+    "observation": "黒糖を思わせるコクがあり、熱が足りないと刺激が強く、中温から高温で甘みが立つ。",
+    "proposal": "高め",
+    "reason": "甘味系の中でしっかり熱を入れる役割を持たせる。"
+  },
+  "cherry": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2025/09/15/afzal-redcherry/",
+    "observation": "低中温では酸味と果汁感、高温では少しアクを感じたとの試飲記録。",
+    "proposal": "低め",
+    "reason": "酸味を生かしたい配合で下側を狙う選択肢にする。"
+  },
+  "jasmine": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2024/07/11/afzal-jasmin/",
+    "observation": "花の香りが強く、蜜のような甘みと葉の青みがある。",
+    "proposal": "保留",
+    "reason": "花の香りだけでなく、甘さと青い後味を使い分ける。"
+  },
+  "spring_water": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20250628/",
+    "observation": "石けんを思わせる強い香りがあり、ごく少量でも味が出る。記事の温度は配合時のもの。",
+    "proposal": "保留",
+    "reason": "少量で香る個性を優先し、単品の適温判断は保留する。"
+  },
+  "peach": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2024/10/19/dozaj-peach/",
+    "observation": "弱めから熱を入れると甘さが出る。上げすぎると種の近くを思わせるアクが渋みに変わる。",
+    "proposal": "低め",
+    "reason": "桃の甘みが狙えるよう下側に寄せ、上端で渋みを感じさせる。"
+  },
+  "biscuit": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2024/03/09/dozaj-biscuit/",
+    "observation": "バターと小麦が香り、温度が高すぎても低すぎても臭みや酸味が出る。",
+    "proposal": "中間",
+    "reason": "中央でバターの香りを出し、甘さ控えめの焼き菓子の土台にする。"
+  },
+  "hazelnut": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20251021/",
+    "observation": "中温で煙に続いてナッツの香りが出る。火力を上げすぎると味が飛ぶ。",
+    "proposal": "中間",
+    "reason": "中央で香ばしさを狙い、甘さは相手の葉で補えるようにする。"
+  },
+  "mango": {
+    "source": "DOZAJ JAPAN",
+    "url": "https://dozaj.jp/blog/1571/",
+    "observation": "青みが少ないジュースのような甘さで、他の果物とも合わせやすい。",
+    "proposal": "保留",
+    "reason": "青さを抑え、酸味のある果物の甘みを補う役にする。"
+  },
+  "milk": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20231224/",
+    "observation": "牛乳より練乳に近く、甘く濃厚でミックス向け。",
+    "proposal": "保留",
+    "reason": "バニラのつなぎ役と分け、濃い甘さを足す役にする。"
+  },
+  "caramel": {
+    "source": "店舗 Grace",
+    "url": "https://grace-ul.tokyo/shisha-flavor/20211212/",
+    "observation": "菓子のキャラメルに近い甘い香り。ワッフルとの配合例がある。",
+    "proposal": "保留",
+    "reason": "焼き菓子を思わせる甘い香りを引き立てる。"
+  },
+  "chocolate": {
+    "source": "販売店 マルキヤシーシャ",
+    "url": "https://shisha-marukiya.com/products/detail/35",
+    "observation": "苦みとミルク感を併せ持つチョコレートとして紹介されている。",
+    "proposal": "保留",
+    "reason": "ダークチョコレートと比べ、まろやかさを強みにする。"
+  },
+  "cappuccino": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2024/01/16/dozaj-recomend/",
+    "observation": "最初はミルクがまろやかに感じられ、後から香ばしいコーヒーが香る。",
+    "proposal": "保留",
+    "reason": "コーヒーやエスプレッソと違う、ミルク感のある配合に向ける。"
+  },
+  "white_gummy_bear": {
+    "source": "メーカー Fumari",
+    "url": "https://www.fumari.com/wgb/",
+    "observation": "パイナップルと柑橘の組み合わせ。公式の香りの強さと煙の濃さはいずれも10。",
+    "proposal": "保留",
+    "reason": "柑橘とパインの香りを強みにし、赤のベリー感と役割を分ける。"
+  },
+  "red_gummy_bear": {
+    "source": "メーカー Fumari",
+    "url": "https://www.fumari.com/rgb/",
+    "observation": "チェリーとラズベリーの組み合わせ。公式の香りの強さは9、煙の濃さは10。",
+    "proposal": "保留",
+    "reason": "ベリーの甘酸っぱさを強みにする。公式の強度は適温には換算しない。"
+  },
+  "peppermint_shake": {
+    "source": "販売店 マルキヤシーシャ",
+    "url": "https://shisha-marukiya.com/products/detail/46",
+    "observation": "すっきりしたミントにクリーミーなシェイクの甘さが重なる。",
+    "proposal": "保留",
+    "reason": "冷たさと乳感を両立し、普通のミントとは配合での役割を分ける。"
+  },
+  "mountain_mist": {
+    "source": "販売店 マルキヤシーシャ",
+    "url": "https://shisha-marukiya.com/products/detail/48",
+    "observation": "参考品のマウンテンフォグは、ライムを含む甘い柑橘と炭酸を思わせる香り。",
+    "proposal": "保留",
+    "reason": "レモンやライム単品と分け、軽い炭酸のような爽快感を軸にする。"
+  },
+  "death_by_ice": {
+    "source": "販売店 マルキヤシーシャ",
+    "url": "https://shisha-marukiya.com/products/detail/45",
+    "observation": "同系統のトゥワイスザアイスXは少量でも強い清涼感を出せると紹介されている。",
+    "proposal": "保留",
+    "reason": "少量で冷たさを足す役にする。高温で冷たさが抜ける挙動はゲーム上の演出。"
+  },
+  "cool_mint": {
+    "source": "Chill Vibes Only",
+    "url": "https://chillvibesonly.jp/articles/ice-cooling-shisha-flavors-guide",
+    "observation": "冷涼系にはミントの香りを伴うものと、香りを抑えて冷たさを足すものがある。",
+    "proposal": "保留",
+    "reason": "香りを伴う鋭い刺激を残し、冷たさを足すだけの葉と役割を分ける。"
+  },
+  "lemon": {
+    "source": "メーカー Al Fakher",
+    "url": "https://www.alfakher.com/products-usa",
+    "observation": "はっきりしたレモンの香りと長く続く余韻が特徴。",
+    "proposal": "保留",
+    "reason": "香りと後味を軸にし、適温内で酸味の出方を選べる個性を残す。"
+  },
+  "gum_cinnamon": {
+    "source": "メーカー Al Fakher",
+    "url": "https://www.alfakher.com/products-usa",
+    "observation": "ガムの風味に香りの強いシナモンを合わせ、後味はなめらか。",
+    "proposal": "保留",
+    "reason": "刺激の強さよりも、ガムの甘さとスパイスの組み合わせを生かす。"
+  },
+  "blueberry_mint": {
+    "source": "メーカー Al Fakher",
+    "url": "https://www.alfakher.com/products-usa",
+    "observation": "ブルーベリーの風味にミントの爽快さを重ねた配合。",
+    "proposal": "保留",
+    "reason": "果実感と清涼感の両方が出る、扱いやすい配合にする。"
+  },
+  "ice_grape": {
+    "source": "メーカー Al Fakher",
+    "url": "https://www.alfakher.com/products-usa",
+    "observation": "参考品のパープルサンセットは濃いブドウの甘みに冷たいミントが重なる。",
+    "proposal": "保留",
+    "reason": "甘さを主役にして、後味に冷たさが残る設計にする。"
+  },
+  "ice_lemon": {
+    "source": "メーカー Al Fakher",
+    "url": "https://www.alfakher.com/products-usa",
+    "observation": "参考品のレモンアイシーは強い酸味の後、ミントの涼しさが残る。",
+    "proposal": "保留",
+    "reason": "レモン単品よりも冷たい後味が続く配合にする。"
+  },
+  "frozen_citrus": {
+    "source": "メーカー Al Fakher",
+    "url": "https://www.alfakher.com/products-usa",
+    "observation": "参考品のシトラスウィズミントは柑橘の鮮やかな風味に冷涼感を重ねている。",
+    "proposal": "保留",
+    "reason": "アイスレモンと差をつけ、複数の柑橘が香る爽快感を強みにする。"
+  },
+  "dragonfruit": {
+    "source": "販売店 ASLAJ",
+    "url": "https://www.aslaj.com/blog/2024/01/16/dozaj-recomend/",
+    "observation": "別メーカーのミックス「マジックスモーク」では、パインとクランベリーの甘みを支える役として紹介されている。",
+    "proposal": "保留",
+    "reason": "果実の甘さを引き出す配合を候補にする。単品の適温や蒸らし時間は推定しない。"
+  }
+}
