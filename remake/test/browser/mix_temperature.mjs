@@ -346,8 +346,8 @@ await suite("mix-temperature", async check => {
         return [a, b, c];
       });
       near(changed[0].center, .767);
-      near(changed[1].center, .6706);
-      near(changed[2].center, .6706);
+      near(changed[1].center, .54 * 1.09 + .055);
+      near(changed[2].center, .54 * 1.09 + .055);
       for (const row of changed) {
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }
