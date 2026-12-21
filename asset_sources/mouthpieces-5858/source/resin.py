@@ -63,68 +63,154 @@ def resin():
 resin()
 
 def pop():
+    # Peach float. A scoop with pointed ears peeks out of a tapered soda glass.
     start(2,'soda','桃色ソーダ')
-    pink=pigment('Fizz',['be174d','fb276d','ff5b97','ffb2ad','fff0d7'],.16,.16,trans=.24)
-    glaze=mat('Milk pearl','fff2db',.23,.15,.42)
-    body(smooth_profile([(0,.67),(.07,.729),(.45,.732),(.59,.7),(.68,.71),(.94,.947),(1.23,1.013),(1.5,.94),(1.83,.557),(1.98,.536),(2.13,.62),(2.38,.737),(2.61,.639),(2.84,.468),(3.05,.465),(3.33,.536),(3.42,.549),(3.44,.506)]),pink)
-    band(.21,.13,.746,ROSE)
-    band(.56,.06,.736,glaze)
-    for z,r,s in [(1.88,.539,.039),(1.984,.54,.034)]:tor(z,r,s,ROSE)
-    for i in range(16):
-        a=i*tau/16
-        for z,r,size in [(1.23,1.004,.067),(1.45,.955,.049),(1.02,.975,.038)]:
-            ball(xyz(a+z*.8,z+.047*sin(4*a),r+.015*sin(4*a)*(1.2-z)*4.0),size,glaze if i%3 else ROSE)
-    start(3,'citron','柚子しぼり')
-    citrus=pigment('Citrus',['608907','bdd80a','ffbf00','ff7400','ffcb16','fff881'],.24,.21,trans=.13)
-    rind=mat('Peel','94d337',.24,.24)
-    pith=mat('Citrus white','fff1b5',.09,.23)
-    body(smooth_profile([(0,.67),(.055,.736),(.54,.737),(.61,.688),(.72,.828),(.925,1.016),(1.16,1.019),(1.41,.949),(1.72,.582),(1.93,.462),(3.31,.458),(3.405,.456),(3.44,.437)]),citrus,144,mod=lambda a,z,r:r-.133*(.5+.5*cos(10*a))**2*max(0,sin(pi*max(0,min(1,(z-.68)/1.15))))**.75)
-    band(.285,.485,.75,rind,.042)
-    band(.555,.083,.743,pith)
-    tor(.631,.712,.036,pith)
-    tor(1.947,.464,.029,pith)
-    tor(2.038,.459,.018,rind)
+    pink=pigment('Fizz',['c01d59','ff3375','ff74a8','ffd0cb','ff9cbd'],.1,.16,trans=.17)
+    glaze=mat('Milk pearl','fff4e4',.05,.26,.25)
+    blush=mat('Peach sorbet','ff7598',.06,.18)
+    cherry=mat('Candied cherry','f20645',.07,.18,.52)
+    cocoa=mat('Cacao','38172b',.09,.23)
+    body(smooth_profile([(0,.663),(.05,.722),(.14,.723),(1.22,.923),(1.31,.913),
+                         (1.42,.872),(1.71,.929),(1.94,.872),(2.34,.541),(2.47,.463),
+                         (2.91,.45),(3.37,.46),(3.425,.447),(3.44,.426)]),pink)
+    tor(.085,.715,.055,ROSE)
+    tor(1.28,.91,.087,blush)
+    tor(1.22,.93,.022,ROSE)
+    # The scoop is hollow. Its ears are modelled in relief, separate from the lip.
+    lathe('Scoop',smooth_profile([(1.29,.86),(1.36,.92),(1.67,1.018),(1.94,.995),
+        (2.21,.847),(2.44,.456)])+[(2.44,.42),(1.29,.73)],glaze)
+    for sign in [-1,1]:
+        ear=ball((sign*.796,-.12,2.24),(.34,.33,.54),glaze)
+        ear.rotation_euler.y=sign*.41
+        for v in ear.data.vertices:
+            v.co.x*=1-.59*v.co.z
+            v.co.y*=1-.5*v.co.z
+        inner=ball((sign*.851,-.359,2.35),(.181,.073,.309),blush)
+        inner.rotation_euler.y=sign*.41
+        for v in inner.data.vertices:v.co.x*=1-.49*v.co.z
+        x=sign*.377
+        ball((x,-.935,1.91),(.09,.059,.113),cocoa)
+        ball((x-.022,-.989,1.946),.024,glaze)
+        ball((sign*.592,-.827,1.75),(.122,.047,.059),blush).rotation_euler.z=sign*.64
+        ball((sign*.6,-.719,1.35),(.176,.151,.159),glaze)
+        wire([(sign*.211*t,-1.028+.024*t,1.815-.071*sin(t*pi)) for t in [j/12 for j in range(13)]],.023,cocoa)
+    ball((0,-1.027,1.826),(.053,.039,.039),cherry)
+    for i in range(3):
+        tor(2.62+i*.245,.451,.027,glaze)
+    for i in range(15):
+        a=i*tau/15
+        for j in range(2):
+            z=.27+.237*j+.072*sin(3*a)
+            ball(xyz(a+.225*j,z,.697+.183*z),.108-.029*j,[glaze,cherry,blush][(i+j)%3])
     for i in range(12):
-        ball(xyz(tau*i/12,.29,.75),(.053,.053,.088),pith)
+        z=.708+.353*(.5+.5*cos(i*1.55))
+        ball(xyz(i*2.2,z,.699+.185*z),.04+.023*(i%3),glaze)
+
+    def leaf(name,origin,end,width,normal,m,vein):
+        # Slightly cupped leaf with a raised midrib.
+        start=Vector(origin)
+        axis=Vector(end)-start
+        side=Vector(normal).cross(axis).normalized()
+        front=axis.cross(side).normalized()
+        def point(t,j):
+            return start+axis*t+sin(pi*t)*(width*j*side+(.135-.078*abs(j))*front)
+        vs=[point(.001+i*.998/16,j/3) for i in range(17) for j in range(-3,4)]
+        fs=[(a,a+7,a+8,a+1) for a in range(len(vs)-7) if a%7!=6]
+        ob=mesh(name,vs,fs,m,True)
+        ob.modifiers.new('Thickness','SOLIDIFY').thickness=.045
+        wire([point(i/16,0) for i in range(16)],.018,vein)
+
+    # Face-on segment cut with a thick sculpted peel and two outstretched leaves.
+    start(3,'citron','柚子しぼり')
+    citrus=pigment('Citrus',['fa8300','ffd427','fff260','ffb408','ffe84a'],.15,.22,trans=.12)
+    rind=mat('Peel','ff9f00',.13,.25)
+    pith=mat('Citrus white','fff8c5',.06,.24)
+    leaf_green=mat('Lime leaf','3ba023',.12,.27)
+    lime=mat('Lime peel','b5e728',.13,.21)
+    flesh=mat('Yuzu pulp','ffbe00',.05,.21,.5,.06)
+    body(smooth_profile([(0,.668),(.06,.726),(.255,.72),(.45,.576),(2.23,.482),
+                         (2.55,.43),(3.17,.454),(3.39,.511),(3.44,.448)]),citrus)
+    band(.176,.195,.742,leaf_green)
+    tor(.25,.727,.035,lime)
+    def wheel(profile,material):
+        ob=lathe('Yuzu wheel',profile,material)
+        ob.rotation_euler.x=1.36
+        ob.location=(0,-.81,1.42)
+    wheel([(-.228,.01),(-.228,.972),(-.201,1.055),(-.139,1.11),(.107,1.11),
+           (.187,1.055),(.208,.976),(.208,.01)],rind)
+    wheel([(.187,.01),(.187,.944),(.222,.962),(.247,.93),(.247,.01)],pith)
+    def section(a,r,d):
+        return (r*cos(a),-.81+r*sin(a)*cos(1.36)-d*sin(1.36),1.42+r*sin(a)*sin(1.36)+d*cos(1.36))
+    for i in range(8):
+        a=i*pi/4+.12
+        profile=[(a+.39,.104),(a+.69,.198)]+[(a+.746-.709*j/9,.843+.034*sin(j*pi/9)) for j in range(10)]+[(a+.093,.198)]
+        vs=[section(angle,r,.253) for angle,r in profile]
+        vs+=[section(a+.393,.57,.304)]
+        ob=mesh('Juice vesicles',vs,[(len(profile), (j+1)%len(profile),j) for j in range(len(profile))],flesh if i%2 else citrus,True)
+        ob.modifiers.new('Enamel','SOLIDIFY').thickness=.047
+        bevel=ob.modifiers.new('Edge','BEVEL')
+        bevel.width=.015
+        bevel.segments=2
+        ball(section(a+.36,.68,.295),(.027,.02,.068),pith).rotation_euler.y=1.57-a-.36
+    leaf('Leaves',(.26,-.342,2.18),(1.291,-.23,2.86),.298,(0,-1,.35),leaf_green,lime)
+    leaf('Leaves',(-.17,-.336,2.23),(-1.133,-.406,2.59),.223,(0,-1,.2),lime,pith)
+    tor(3.055,.449,.028,lime)
+
+    # A whole geode growing out of the base, with staggered cuts and tips.
     start(4,'mirage','夢の鉱脈')
-    prism=pigment('Fluorite',['151337','6734df','ea80df','4f36d6','00dff9','6a69e7'],.53,.15,trans=.16)
+    prism=pigment('Fluorite',['1e125a','6b26d3','f599f9','435fea','00dff9','776ee7'],.4,.17,trans=.16)
     base=mat('Iolite','312251',.65,.19)
-    body(smooth_profile([(0,.689),(.07,.735),(.55,.731),(.74,.578),(2.26,.49),(2.38,.498),(2.94,.464),(3.31,.485),(3.412,.48),(3.44,.481)]),prism)
-    band(.31,.54,.75,base,.045)
-    for z in [.144,.475]:tor(z,.748,.02,SILVER)
-    rings=[(.55,.68,0),(.87,.747,.5),(1.91,1.041,0),(2.11,1.041,.0),(2.36,.552,.5)]
-    vs=[xyz((i+t)*tau/12,z,r) for z,r,t in rings for i in range(12)]
-    fs=[]
-    for j in range(4):
-        for i in range(12):
-            a=j*12+i
-            b=j*12+(i+1)%12
-            fs.extend([(a,b,a+12),(b,b+12,a+12)] if j%2==0 else [(a,b,b+12),(a,b+12,a+12)])
-    fs += [(i,48+i,48+(i+1)%12,(i+1)%12) for i in range(12)]
-    crystal=mesh('Twinned facets',vs,fs,prism)
-    bevel=crystal.modifiers.new('Polished edges','BEVEL')
-    bevel.width=.008
-    bevel.segments=2
-    band(2.398,.083,.552,SILVER)
+    blue=pigment('Blue tourmaline',['220757','7a48fe','00ccff','d0ffff'],.25,.16,trans=.20)
+    violet=pigment('Amethyst',['1d0845','8043d5','ca63fc','ffc1ff'],.32,.17,trans=.2)
+    body(smooth_profile([(0,.685),(.09,.717),(.48,.733),(.74,.523),(2.2,.46),(2.91,.474),
+                         (3.31,.492),(3.412,.492),(3.44,.461)]),prism)
+    band(.265,.444,.739,base,.047)
+    for z in [.12,.374]:tor(z,.728,.026,SILVER)
+    def shard(a,size,slant,r,m):
+        rings=[(0,.62),(.17,1),(.775,1),(.827,.949),(1,.035)]
+        vs=[]
+        for z,h in rings:
+            for j in range(6):
+                x,y=r*h*sin(j*tau/6+.14),r*h*cos(j*tau/6+.14)
+                d=.588+z*slant+y
+                vs.append((d*sin(a)+x*cos(a),-d*cos(a)+x*sin(a),.429+size*z))
+        fs=[(j*6+k,j*6+(k+1)%6,(j+1)*6+(k+1)%6,(j+1)*6+k) for k in range(6) for j in range(4)]
+        fs+=[tuple(range(5,-1,-1)),tuple(range(24,30))]
+        ob=mesh('Druzy',vs,fs,m)
+        bevel=ob.modifiers.new('Fine cut','BEVEL')
+        bevel.width=.012
+        bevel.segments=2
+    for i in range(10):
+        shard(i*tau/10+.06,[1.38,1.94,1.58,2.21,1.21,1.97,1.42,1.61,2.26,1.24][i],
+              [.79,.59,.627,.365,.62][i%5],.253,[violet,blue,prism][i%3])
+    for i in range(8):
+        shard(i*tau/8+.42,.64+.27*sin(i)**2,.526,.231,blue if i%2 else violet)
+    tor(2.883,.475,.026,SILVER)
+
+    # A strawberry with a low pointed base, raised seeds and a striped cream spout.
     start(5,'taffy','苺ミルク')
-    red=mat('Strawberry','de1043',.2,.18,.5)
-    milk=mat('Vanilla','fff3de',.04,.22,.4)
-    mint=mat('Mint','15dfc1',.18,.2,.5)
-    profile=smooth_profile([(0,.672),(.05,.734),(.32,.728),(.44,.688),(.64,.804),(1.25,.831),(1.85,.814),(2.44,.627),(2.63,.526),(2.83,.597),(3.32,.568),(3.4,.54),(3.44,.478)],10)
-    def twist(a,z,r):
-        t=max(0,min(1,(z-.44)/2.17))
-        return r+.177*sin(pi*t)**.75*cos(2*(a-2.57*z-.305))
-    body(profile,red,144,mod=twist)
-    band(.21,.195,.751,milk)
-    tor(.31,.735,.029,mint)
-    for i in range(4):
-        for left,w,m in [(0,.61,milk),(.775,.115,mint)]:
-            rows=[(z,r) for z,r in profile if .43<z<2.64]
-            vs=[xyz(a,z,twist(a,z,r)+.009) for z,r in rows for j in range(10) for a in [i*pi/2+left+w*j/9+z*2.57]]
-            fs=[(a,a+1,a+11,a+10) for a in range(len(vs)-10) if a%10!=9]
-            ob=mesh('Pull candy',vs,fs,m,True)
-            ob.modifiers.new('Inlay','SOLIDIFY').thickness=.022
-    tor(.44,.693,.048,milk)
-    tor(2.61,.533,.047,milk)
-    tor(2.7,.543,.024,mint)
+    red=pigment('Berry',['9e032e','ee0043','ff2f49','c30127','ff6087'],.06,.22,trans=.06)
+    milk=mat('Vanilla','fff5df',.03,.24,.26)
+    seed=mat('Seed','ffdc7e',.28,.2)
+    profile=smooth_profile([(0,.667),(.12,.727),(.28,.562),(.592,.454),(.89,.563),(1.67,.72),
+                            (2.05,.651),(2.35,.479),(2.78,.443),(3.34,.527),(3.421,.51),(3.44,.471)])
+    body(profile,milk)
+    tor(.122,.711,.048,ROSE)
+    strawberry=smooth_profile([(.383,.431),(.59,.637),(1.14,.994),(1.575,1.147),(1.82,1.154),
+                               (2.044,1.056),(2.176,.916),(2.253,.71),(2.287,.462)],12)
+    lathe('Heart berry',strawberry+[(2.23,.424),(.39,.428)],red,144)
+    for j,(z,count) in enumerate([(.699,10),(.969,13),(1.26,15),(1.562,16),(1.863,15),(2.099,12)]):
+        k=min(range(len(strawberry)),key=lambda k:abs(strawberry[k][0]-z))
+        r=strawberry[k][1]
+        for i in range(count):
+            a=tau*(i+.5*(j%2))/count
+            b=ball(xyz(a,z,r),(.048,.044,.082),seed)
+            b.rotation_euler.z=a
+    for i in range(7):
+        a=tau*(i+.19)/7
+        leaf('Calyx',xyz(a,2.332,.421),xyz(a,2.012+.193*cos(2*a),1.249),
+             .282,xyz(a,1,.3),leaf_green,lime)
+    for j in range(4):
+        wire([xyz(tau*j/4+(z-2.36)*2.56,z,r-.012) for z,r in profile if 2.36<=z<=3.35],.043,red)
+    tor(3.338,.502,.042,milk)
 pop()
