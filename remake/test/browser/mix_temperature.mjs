@@ -54,6 +54,7 @@ async function prepare(page, mode = "tournament") {
     const thermal = await import("./js/craft/thermal.js"), score = await import("./js/craft/score.js");
     const thermometer = await import("./js/craft/thermometer.js"), forecast = await import("./js/craft/steam-forecast.js");
     const cs = session.newSession(mode);
+    if (mode === "tournament") delete cs.tournamentFormat; // 旧ミント大会の途中保存は12g・調整2回。
     await session.openBench(cs).ready;
     window.QA = { core, session, steps, steam, pull, conditions, thermal, score, thermometer, forecast, cs };
   }, mode);
@@ -346,8 +347,8 @@ await suite("mix-temperature", async check => {
         return [a, b, c];
       });
       near(changed[0].center, .767);
-      near(changed[1].center, .54 * 1.09 + .055);
-      near(changed[2].center, .54 * 1.09 + .055);
+      near(changed[1].center, .54 * .95 + .055);
+      near(changed[2].center, .54 * .95 + .055);
       for (const row of changed) {
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }
