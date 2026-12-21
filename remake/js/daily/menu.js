@@ -34,7 +34,7 @@ import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, SUMI_RIG } from "../
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
-import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
+import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails, recipeRatioText } from "./status.js";
 import { unclaimedAwardCount } from "../core/awards.js";
 import { chapterPlanner } from "./planner.js";
 import { ownedRamune } from "../core/ramune.js";
@@ -273,7 +273,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
 
     // レシピの詳細から設定などへ寄っても、同じページに戻す。
     const recipePage = (recipe) => {
-      const back = el("button.dm-btn.dm-back", { type: "button", text: "‹ レシピ一覧に戻る", dataset: { test: "recipe-back" }, onclick: () => {
+      const back = el("button.dm-btn.dm-back", { type: "button", text: "‹ レシピ帳に戻る", dataset: { test: "recipe-back" }, onclick: () => {
         SE.cancel();
         delete seen.recipe;
         show("items");
@@ -925,6 +925,39 @@ function equipmentContents(openGear, seen) {
   ];
 }
 
+// 発見済みの一台だけを記帳の新しい順に並べる。検索語はこのメニューを閉じるまで。
+function recipeIndex(seen, openRecipe) {
+  const byId = new Map(DB.recipes.map(r => [r.id, r]));
+  const recipes = Object.keys(state.recipes || {}).reverse()
+    .filter(id => state.recipes[id] && byId.has(id)).map(id => byId.get(id));
+  if (!recipes.length) return [el("p.dm-empty", { text: "家で見つけた配合も、寄り道でひらめいた一台も、ここに書き留めよう。" })];
+
+  const rows = recipes.map(r => el("button.dm-recipe-row", {
+    type: "button", dataset: { recipe: r.id, test: `recipe-${r.id}` },
+    onclick: () => { SE.click(); openRecipe(r.id); },
+  }, [el("b", { text: r.name }), el("small", { text: recipeRatioText(r) })]));
+  const list = el("div.dm-recipe-list", rows);
+  if (rows.length === 1 || !portraitOnly()) return [list];
+
+  const search = dom("input.dm-recipe-search", {
+    type: "search", placeholder: "名前や葉で探す", "aria-label": "レシピ名や葉の名前で検索",
+    autocomplete: "off", value: seen.recipeQuery || "",
+  });
+  const empty = el("p.dm-empty", { text: "この言葉に合う配合は見つからなかった。" });
+  // ひらがなと半角カナも、葉の表記に合わせて全角カタカナで照合する。
+  const normalize = str => str.normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  const keys = rows.map(row => normalize(row.textContent));
+  const filter = () => {
+    seen.recipeQuery = search.value;
+    const words = normalize(search.value).trim().split(/\s+/);
+    const hits = rows.filter((_, i) => words.every(word => keys[i].includes(word)));
+    list.replaceChildren(...(hits.length ? hits : [empty]));
+  };
+  search.addEventListener("input", filter);
+  if (search.value) filter();
+  return [search, list];
+}
+
 // チェキ・プリは持ち物に出さず、ギャラリーで見る（#4871 オーナー決定 2026-12-06）。取得記録（state.keepsakes）はそのまま
 function itemsTab(openRecipe, openGear, seen, changeColor) {
   // 在庫のあるフレーバーを先に。0g（使い切った・熟練度だけ残っている）は下の「在庫なし」にまとめる（#4871）
@@ -932,24 +965,22 @@ function itemsTab(openRecipe, openGear, seen, changeColor) {
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
   const emptyFlavors = known.filter((f) => !(flavorStock(f.id) > 0));
   const gear = [...new Set(state.owned || [])].map((id) => HOBBY_GEAR[id]).filter(Boolean);
-  const recipes = DB.recipes.filter((r) => state.recipes?.[r.id]);
   const later = triedLater(state, DB.recipes);
   const ramune = ownedRamune(state);
   const toolsCount = gear.length + ramune.length;
   const trials = homeTrials(state, DB.flavorById);
-  const recipeCount = recipes.length + later.length + trials.length;
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
   const group = (id, title, count, cards) => menuDetails("details.dm-item-group",
     el("summary.dm-btn", { dataset: { test: `menu-group-${id}` } }, [
       el("img.dm-group-art", { src: imgFileUrl(`ui/menu-notebook/${id}.webp`), alt: "" }),
       el("span", { text: title }),
-      el("span.dm-group-count", { text: count }),
+      count ? el("span.dm-group-count", { text: count }) : null,
       // 分類を開く前にも、装備を替える場所が絵で分かるようにする。
       id === "shisha" && portraitOnly() ? el("span.dm-equip-strip",
         [state.equip?.bowl, state.equip?.hms, state.equip?.charcoal, equippedRigId(state)]
           .map(itemId => equipmentProductArt(itemId, 52))) : null,
-    ]), seen, id, cards, id === "shisha" && !toolsCount && !recipeCount);
+    ]), seen, id, cards);
   return [
     el("div.dm-col.dm-items", [
       group("shisha", "シーシャ用品", `葉 ${flavors.length}種`, () => [
@@ -969,20 +1000,16 @@ function itemsTab(openRecipe, openGear, seen, changeColor) {
           el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
         ]) : null,
       ]) : null,
-      recipeCount ? group("recipes", "レシピ", `${recipeCount}件`, () => [
-        trials.length ? card("家の試作（直近3件）", trials.map(({ day, mix }) => {
+      group("recipes", "レシピ帳", null, () => [
+        trials.length ? card("家の試作", trials.map(({ day, mix }) => {
           const leaves = Object.entries(mix).map(([id, g]) => `${DB.flavorById[id].short_name || DB.flavorById[id].name} ${g}g`);
           return el("p", { text: `DAY ${day}　${leaves.join(" ／ ")}` });
         }), "menu-home-trials") : null,
-        recipes.length ? card("レシピ帳", [
-          el("div.dm-chips", recipes.map((r) => el("button.dm-chip.recipe", {
-            type: "button", text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => { SE.click(); openRecipe(r.id); },
-          }))),
-        ], "menu-recipes") : null,
         later.length ? card("試したい配合", [
           el("div.dm-chips", later.map(r => el("span.dm-chip", { text: comboName(r, DB.flavors) }))),
         ]) : null,
-      ]) : null,
+        card("覚えたミックス", recipeIndex(seen, openRecipe), "menu-recipes"),
+      ]),
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "在庫・熟練度の見方" }), seen, "itemHelp", () => [
       el("p", { text: "在庫はグラム数、丸い目盛りは熟練度（Lv.5まで）。" }),

@@ -271,27 +271,32 @@ function craftMemoRows(id, create = el) {
     create("p", { text: `直近の一台：${memo.total.toFixed(1)}点${diff == null ? "" : `（前回比 ${diff >= 0 ? "+" : ""}${diff.toFixed(1)}）`}` })];
 }
 
+function recipeLeafName(id) {
+  const flavor = DB.flavorById[id] || DB.flavors.find(f => f.family === id);
+  return String(flavor?.short_name || flavor?.name || id).split(" ").pop();
+}
+
+// 一覧と詳細には、最初に見つけた比率を同じ材料順で書く。
+export function recipeRatioText(recipe, ratio = rememberedRatio(recipe, state.recipes?.[recipe.id])) {
+  return recipe.flavors.map(id => `${recipeLeafName(id)} ${ratio[id]}`).join("：");
+}
+
 function recipeDetails(recipe, create = el) {
-  const name = (id) => {
-    const flavor = DB.flavorById[id] || DB.flavors.find(f => f.family === id);
-    return String(flavor?.short_name || flavor?.name || id).split(" ").pop();
-  };
   const entry = state.recipes[recipe.id], day = entry?.day;
   const ratio = rememberedRatio(recipe, entry);
   const others = recipe.variations ? [recipe.ratio, ...recipe.variations].filter(v => v !== ratio) : [];
   const known = recipeMemoKnown(state, recipe);
   const origin = known && (recipe.inspiration || recipe.occasion);
   const firstPlace = entry?.home ? "家シーシャ" : entry?.tournament ? "大会" : "";
-  const ratioText = (table) => recipe.flavors.map((id) => `${name(id)} ${table[id]}`).join("：");
   const after = recipeMemoAfter(state, recipe);
   return create("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
     create("h4", { text: recipe.name }),
     create("div.recipe-detail-text", [
-      create("p", { text: `材料：${recipe.flavors.map(name).join(" ／ ")}` }),
+      create("p", { text: `材料：${recipe.flavors.map(recipeLeafName).join(" ／ ")}` }),
       // 割合の目安（HSN05）。黄金比（#627）はオーナーが確定したレシピだけにあり、無いレシピでは行を出さない（HSN07）
-      ratio ? create("p", { text: `割合の目安：${ratioText(ratio)}`, dataset: { test: "recipe-ratio" } }) : null,
+      ratio ? create("p", { text: `割合の目安：${recipeRatioText(recipe, ratio)}`, dataset: { test: "recipe-ratio" } }) : null,
       ...others.map(v => create("p", { text: `別の比率：${recipe.flavors.map(id => v[id]).join("：")}` })),
-      recipe.golden ? create("p", { text: `黄金比：${ratioText(recipe.golden)}（割合）` }) : null,
+      recipe.golden ? create("p", { text: `黄金比：${recipeRatioText(recipe, recipe.golden)}（割合）` }) : null,
       create("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。"
         : entry?.social ? "交流で覚えた一台。同じ系統の銘柄でも作れる。"
           : entry?.memory ? "あの場面を思い出しながら書いた配合。同じ系統の銘柄でも作れる。"
