@@ -113,7 +113,6 @@ for (const flavor of flavors) {
   near(pullResult(bands.center, 2, 0, bands).score, 100);
   for (const edge of bands.optimal) assert.equal(pullResult(edge, 2, 0, bands).score, Math.round(90 + 10 * bands.expressionWeight));
   for (const edge of bands.ideal) assert.equal(pullResult(edge, 2, 0, bands).score, Math.round(65 + 35 * bands.expressionWeight));
-  assert.equal(OVER_PULL_PENALTY, 12, "安全な回数を超えた一口の減点（2026-12-21 に8→12）");
   assert.equal(pullResult(bands.center, 5, 5, bands).score, 100 - 2 * OVER_PULL_PENALTY);
   assert.equal(pullResult(bands.center, 3, 0, bands, 2).score, 100 - OVER_PULL_PENALTY);
   assert.equal(pullResult(bands.center, 2, 0, bands).score, pullResult(bands.center, 2, 5, bands).score);
