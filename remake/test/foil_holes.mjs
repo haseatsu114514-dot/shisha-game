@@ -1,5 +1,5 @@
 // 本番の穴開けをVM/仮想時計で操作し、配置の選択・完成条件・熱への接続を検証。
-// 針は開けるまで同じ目印に戻り、判定は時間窓（EXCELLENT ±55ms／GOOD ±105ms／OK ±150ms）、
+// 針は開けるまで同じ目印に戻り、判定は時間窓（EXCELLENT ±45ms／GOOD ±85ms／OK ±120ms）、
 // 穴スコアはタイミング70%＋押下時間の中央値偏差によるサイズ安定30%、加速は連続成功中だけ。
 // node --experimental-vm-modules remake/test/foil_holes.mjs
 import assert from "node:assert/strict";

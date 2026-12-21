@@ -1,6 +1,6 @@
 // アルミ穴あけ BATTLE（master_spec 第2部 §1）
 // テンプレートの配置を選び、光る目印の近くを動く針が重なった瞬間に押して刺す。見送った目印は何度でも狙える。
-// タイミング判定は押した瞬間に時間窓（±55/±105/±150ms）で確定し、押している長さで穴の大きさが決まる。
+// タイミング判定は押した瞬間に時間窓（holes_logic.js の TIMING_WINDOWS_MS）で確定し、押している長さで穴の大きさが決まる。
 // 採点はタイミング精度70%＋押し時間の中央値偏差によるサイズ安定性30%。実際の穴数・リング配置を後工程の熱へ渡す。
 import { updateDrawGauge } from "./draw-gauge.js";
 import { drawFeel, drawLabel, drawResistance, lightDrawLesson } from "./draw-feel.js";
@@ -19,7 +19,7 @@ import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
 import { RINGS, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
   effectiveOpenings, foilHeatProfile, HOLE_SIZES, needleSweep, sweepDuration, judgeTiming,
-  JUDGE_KIND, RHYTHM, rhythmBonusForCombo, pressDepth, pressLimit } from "./holes_logic.js";
+  JUDGE_KIND, RHYTHM, rhythmBonusForCombo, pressDepth, pressLimit, TIMING_WINDOWS_MS } from "./holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, LIGHT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel, templateName } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
 import { craftStageEnabled } from "./stage-layout.js";
@@ -309,7 +309,7 @@ export async function runHoles(cs) {
     ["狙う", "針が光る目印に重なったら押す。通り過ぎても同じ目印に戻ってくる"],
     ["押し加減", "押し始めて70ms以上で標準の穴になる。同じ長さで押し続けると大きさが揃う。浅すぎると空気が通りにくい"],
     ["吸い感", "水と詰め方に穴の通りが加わる。穴が多い「軽くする」ほど軽く、少ない「重くする」ほど重くなる。大きい穴も軽くなる。穴が少ないと熱がこもる。白い点は現在、点線の輪は完成予想"],
-    ["採点", "各目印の理想タイミングとの差（EXCELLENT ±55ms／GOOD ±105ms／OK ±150ms）が70点、押し時間の揃いが30点。GOOD以上で3穴続けるごとに少し加速。見送ると元の速さに戻る"],
+    ["採点", `各目印の理想タイミングとの差（EXCELLENT ±${TIMING_WINDOWS_MS.excellent}ms／GOOD ±${TIMING_WINDOWS_MS.good}ms／OK ±${TIMING_WINDOWS_MS.ok}ms）が70点、押し時間の揃いが30点。GOOD以上で3穴続けるごとに少し加速。見送ると元の速さに戻る`],
     ...rings.map(ring => [ring.label, ring.role]),
     // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
     ...(effectVisible("technique") ? [["技", "技術で針がゆっくり", "bench-guide-phone"]] : []),
