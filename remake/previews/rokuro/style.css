@@ -221,6 +221,8 @@ html[data-safe-frame] #viewport {padding:0}
 #board.shake .scene {animation:shake .38s linear}
 @keyframes shake {20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
 #board[data-guide-open]::after {content:"";position:absolute;inset:0;z-index:8;background:#070a19ae}
+/* メグルの案内を読み返す間は、照らした操作部に手びきの幕を重ねない。 */
+#board[data-guide-open]:has(> .activity-tutorial)::after {content:none}
 .howto {align-self:center;max-height:100%;margin:0 var(--gutter);padding:1rem;color:var(--ink);border-radius:1rem;
   border:1px solid var(--rim);background:linear-gradient(145deg,#fff7e9,#f3e6ce);box-shadow:0 .8rem 1.6rem #160d0980;
   overflow:auto;touch-action:pan-y}
