@@ -200,6 +200,9 @@ export function shopParts(status, head, body, foot, identity = "entry", keys = [
 const rioUnavailable = () => rioVisitReason(state);
 const homeShopInFlight = new WeakSet();
 
+// 検査用: 店へ入るほかの検査の流れを変えないよう、browser の support.mjs が既定で "off" にする。
+// 案内そのものの検査（recipe_encounters.mjs）だけが外す。遊ぶ時は使わない。
+const sampleGuideOff = () => { try { return globalThis.localStorage?.getItem("suien_recipe_guide") === "off"; } catch { return false; } };
 /** 入店前に行き先を選ぶ。買い出し・大会準備の案内では、そのまま1Fへ進む。戻り値は従来どおり。 */
 export async function openShop(opts = {}) {
   if (opts.branch === "tokyo") {
@@ -229,7 +232,7 @@ export async function openShop(opts = {}) {
     if (state !== owner) return new Promise(() => {});
     if (!greeted) return null;
     // 初めて自分の買い物で店に来たら、レシピ帳の見本への案内を一度だけ・任意で出す（#5265）。
-    if (!opts.errand && !opts.direct && !state.flags._recipe_sample_guide) {
+    if (!opts.errand && !opts.direct && !state.flags._recipe_sample_guide && !sampleGuideOff()) {
       state.flags._recipe_sample_guide = true;
       save();
       const view = await modal({ title: "レシピ帳の見本", className: "shop-dialog",
