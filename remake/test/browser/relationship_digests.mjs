@@ -85,7 +85,7 @@ await suite("relationship-digests", async check => {
       // 枝の無い会話も残る。原稿の無い会話・途中で区切った再生・中断は残さない。
       await vn.play("ch1_rio_first");
       const before = ids().length;
-      await vn.play("ch1_naru_fourth");
+      await vn.play("ch1_tsumugi_research");
       await vn.play("ch1_adam_second", { toLine: 3 });
       const controller = new AbortController();
       const cancelled = vn.play("ch1_adam_first", { signal: controller.signal });
@@ -104,6 +104,45 @@ await suite("relationship-digests", async check => {
     assert(result.untouched, "原稿の無い会話・途中までの再生・中断では残さない");
     assert.deepEqual(result.loaded, ["ch1_sumi_secret_before", "ch1_sumi_secret_after", "ch1_tsumugi_first_after", "ch1_rio_first"]);
     assert.equal(result.latest, "モルモットの契約", "最後に読んだ件が先頭（前回）");
+  }, { ...TALL, ...options });
+
+  await check("choice-and-flag-endings-pick-their-own-digest", async page => {
+    // 選択や条件で終わり方が分かれる台本は、読んだ終わり方の1件だけが残る（読んでいない終わり方の文を出さない）。
+    await arm(page);
+    const result = await page.evaluate(async () => {
+      const { core, vn } = window.digestProbe;
+      const last = () => core.state.relationshipDigests.at(-1)?.id;
+      const out = {};
+      core.newGame();
+      Object.assign(core.state, { chapter: 1, phase: "daily", day: 4 });
+      vn.vnTest.choose = () => 0;
+      await vn.play("ch1_rio_bond_question");
+      out.personal = last();
+      vn.vnTest.choose = () => 1;
+      await vn.play("ch1_rio_bond_question");
+      out.work = last();
+      vn.vnTest.choose = () => 0;
+      // LIMEをまだ交換していなければ、交換した終わり方の件。交換済みなら既定の件。
+      delete core.state.flags._lime_contact_naru;
+      await vn.play("ch1_naru_second");
+      out.naruLime = last();
+      await vn.play("ch1_naru_second");
+      out.naruPlain = last();
+      // 第1章の大会後は、煙の絵に猫を描き足す終わり方。
+      Object.assign(core.state, { chapter: 2 });
+      await vn.play("ch1_tsumugi_second");
+      out.tsumugi = last();
+      // 恋人の締めくくりは恋人の件。
+      core.state.lovers = ["rio"];
+      await vn.play("ch1_rio_bond_finale");
+      out.rioLover = last();
+      return out;
+    });
+    assert.deepEqual(result, {
+      personal: "ch1_rio_bond_question_personal", work: "ch1_rio_bond_question_work",
+      naruLime: "ch1_naru_second_lime", naruPlain: "ch1_naru_second",
+      tsumugi: "ch1_tsumugi_second_cat", rioLover: "ch1_rio_bond_finale_lover",
+    });
   }, { ...TALL, ...options });
 
   await check("old-save-and-load-mid-dialogue", async page => {
@@ -173,6 +212,23 @@ await suite("relationship-digests", async check => {
       assert.match(await detail.innerText(), /常連のつむぎちゃんにローズを運んで/);
       assert.doesNotMatch(await detail.innerText(), /休憩中/, "読んでいない枝（大会後）の文を出さない");
       for (const lines of await partLines(page)) assert(lines <= 2, `詳細の文は2行まで: ${lines}`);
+      // 原稿の全件を、この画面幅の詳細に流し込んでも2行に収まる（英字の多い文は字数より幅を取る）。
+      const overflow = await page.evaluate(async () => {
+        const { DB } = await import("./js/core/data.js");
+        const parts = [...document.querySelectorAll(".gal-digest-part p")];
+        const keep = parts.map(p => p.textContent);
+        const bad = [];
+        for (const d of DB.relationshipDigests.digests) {
+          ["talk", "parting", "impression"].forEach((key, i) => {
+            parts[i].textContent = d[key];
+            const lines = Math.round(parts[i].offsetHeight / parseFloat(getComputedStyle(parts[i]).lineHeight));
+            if (lines > 2) bad.push(`${d.id}.${key}: ${lines}行`);
+          });
+        }
+        parts.forEach((p, i) => { p.textContent = keep[i]; });
+        return bad;
+      });
+      assert.deepEqual(overflow, [], "原稿の文は縦画面の詳細で2行まで");
       const back = page.locator(t("digest-back"));
       const box = await back.boundingBox();
       assert(box.y + box.height <= size.viewport.height + 1, "一覧へ戻るボタンが画面に収まる");
@@ -213,6 +269,23 @@ await suite("relationship-digests", async check => {
         Math.round(node.offsetHeight / parseFloat(getComputedStyle(node).lineHeight))));
       for (const n of lines) assert(n <= 2, `前回の各文は2行まで: ${n}`);
       assert.equal(await page.locator(t("title-bonds-save")).textContent(), "第1章　DAY 5・昼");
+      // 原稿の全件を、この画面幅の「前回の交流」に流し込んでも2行に収まる。
+      const overflow = await page.evaluate(async () => {
+        const { DB } = await import("./js/core/data.js");
+        const parts = [...document.querySelectorAll(".gal-bonds-parts dd")];
+        const keep = parts.map(p => p.textContent);
+        const bad = [];
+        for (const d of DB.relationshipDigests.digests) {
+          ["talk", "parting", "impression"].forEach((key, i) => {
+            parts[i].textContent = d[key];
+            const lines = Math.round(parts[i].offsetHeight / parseFloat(getComputedStyle(parts[i]).lineHeight));
+            if (lines > 2) bad.push(`${d.id}.${key}: ${lines}行`);
+          });
+        }
+        parts.forEach((p, i) => { p.textContent = keep[i]; });
+        return bad;
+      });
+      assert.deepEqual(overflow, [], "原稿の文はタイトルの前回の交流で2行まで");
       // 好感度は会った相手だけ。恋人は♥5。
       const people = page.locator(".gal-bonds-person");
       assert.equal(await people.count(), 6);
