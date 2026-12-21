@@ -130,7 +130,7 @@ function actionPreview(s) {
   if (!target) return null;
   const visit = nextFreshness(target.key);
   const first = firstVisitExp(target);
-  const label = target.person ? "初交流" : ["c_station", "ch2_c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
+  const label = target.person ? (state.met[target.person] ? "初の自由訪問" : "初交流") : ["c_station", "ch2_c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
   return { ...visit, first: first ? `${label} +${first}EXP` : "" };
 }
 
@@ -297,7 +297,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ allowBattle = false, notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null, workShift = null }, initialUrl, initialBackdrop) {
+function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null, workShift = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -306,7 +306,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     updateHud();
     // 行き先の判定・移動は共通。縦では看板と案内の値・操作だけを渡す。
     const destinations = portraitOnly() ? new Map() : null;
-    const panel = destinations ? { actions: [], guide: (guide?.text || visitReminder || "").replace(/\s+/g, " ").trim(), unlock: "" } : null;
+    const panel = destinations ? { actions: [], guide: (guide?.text || visitReminder || dailyTip).replace(/\s+/g, " ").trim(), unlock: "" } : null;
     const info = destinations ? null : el("div.map-info");
     const pins = destinations ? null : el("div.map-pins");
     let selected = null;
