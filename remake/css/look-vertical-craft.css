@@ -406,6 +406,8 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-glass, .vtc-bottle-svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .vtc-glass { transform-origin: 50% 42.5%; transform: rotate(0deg); filter: drop-shadow(0 calc(1.2 * var(--u)) calc(1.8 * var(--u)) #000b); pointer-events: none; }
 .vtc-bottle-svg { overflow: visible; pointer-events: none; }
+/* 水面の更新に流し台・ガラスの大きな影を巻き込まない。水入れの間だけレイヤーを分ける。 */
+.vtc-bottle-svg, .vtc-glass { will-change: transform; }
 /* 流し台と蛇口（1152×1010）。手前の縁から下をもう1枚ボトルの上に重ね、ボトルの足を流し台の中に隠す */
 .vtc-sink { position: absolute; z-index: 0; left: var(--sink-left); top: var(--sink-top); width: var(--sink-width); max-width: none; height: auto; pointer-events: none; filter: drop-shadow(0 var(--u) calc(1.6 * var(--u)) #0009); }
 .vtc-sink.front { z-index: 1; filter: none; -webkit-clip-path: inset(85.3% 0 0 0); clip-path: inset(85.3% 0 0 0); }
@@ -424,7 +426,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 @container vtshell (min-aspect-ratio: 39 / 80) {
   .vtc-water-loss { bottom: auto; top: calc(11.2 * var(--u)); }
 }
-.vtc-w-stream { opacity: 0.8; filter: drop-shadow(0 0 3px #c7d9dea6); } .vtc-w-stream.in { opacity: 1; }
+.vtc-w-stream { opacity: 0.8; stroke: #c7d9de66; stroke-width: 2; } .vtc-w-stream.in { opacity: 1; }
 .vtc-w-spill { fill: #d5e4e7; opacity: 0.74; filter: drop-shadow(0 0 3px #c7d9dea6); }
 .vtc-w-bubbles circle { fill: #ffffff26; stroke: #e8fbff; stroke-width: 1.6; }
 .vtc-w-drops circle { fill: #e2f7ff; }
