@@ -4,7 +4,7 @@
 // 離れた位置の独立したボタン（保存の確かめ方は従来どおり）。大会の規則・DAY2の案内は MENU から外した（スロットノートは人間関係タブの図鑑の並びへ移した・2026-12-09）
 // （規則は C.STATION で読める。スロット本体と記録は残す）。常連図鑑・猫図鑑は人間関係タブの中から開く。
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
-import { portraitOnly } from "../core/portrait-mode.js";
+import { portraitOnly, syncMeasurePark } from "../core/portrait-mode.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
@@ -229,6 +229,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (!vertical) ghostOut([...layers.modal.childNodes], origin ? [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.82)" }] : [{ opacity: 1 }, { opacity: 0 }], origin ? 200 : 160, { origin, box: ".dm-sheet" });
       layers.modal.classList.remove("show");
       layers.modal.replaceChildren();
+      syncMeasurePark();
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
       resolve(value);
     };
@@ -483,6 +484,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       root.verticalMenu = sheet;
       layers.modal.replaceChildren(root);
       layers.modal.classList.add("show");
+      syncMeasurePark();
       window.addEventListener("keydown", onKey, true);
       show(initial);
       restorePosition(seen.position);
@@ -534,6 +536,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     );
     layers.modal.replaceChildren(root);
     layers.modal.classList.add("show");
+    syncMeasurePark();
     // MENUボタンの位置から広がって開く（#2688 A13）。押し判定と見た目がずれないよう、切り抜きではなく拡大で見せる。
     // 動きを減らす設定・2画面表示では、紙のシートの短いフェード（css/daily-menu.css）だけ
     const origin = menuOrigin();
