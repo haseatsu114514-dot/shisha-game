@@ -69,8 +69,8 @@ export function feedbackLine(id, step, evaluation) {
 export function judgeComment(cs) {
   const temperatures = recordedTemperatureStates(cs);
   if (temperatures.every(value => value === true)) {
-    const care = careRounds(cs) === 1 ? "その後の調整" : `${careRounds(cs)}回の調整`;
-    return `提供も${care}も、いい温度だったねえ`;
+    if (careRounds(cs) === 1) return "最初の一口から最後まで、いい温度だったねえ";
+    return `提供も${careRounds(cs)}回の調整も、いい温度だったねえ`;
   }
   if (temperatures.includes(false) && temperatures.at(-1) === true && tastingAt(cs, temperatures.length)?.heat === "ideal") {
     return "熱を立て直して、最後はいい頃合いだったねえ";
