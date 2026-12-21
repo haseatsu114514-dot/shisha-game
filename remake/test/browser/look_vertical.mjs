@@ -163,9 +163,9 @@ async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial =
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
       growth.firsts = { people: ["naru"], places: ["c_station", "cafe"] };
       growth.fresh = {
-        chapter: 1, counts: { c_station: 2, cafe: 2, naru: 2 },
-        recent: ["naru", "naru", "cafe", "c_station", "cafe", "c_station"]
-          .map((key, i) => ({ key, day: [4, 5, 6, 7, 7, 8][i] })),
+        chapter: 1, counts: { c_station: 3, cafe: 3, naru: 2 },
+        recent: ["naru", "naru", "cafe", "c_station", "cafe", "c_station", "cafe", "c_station"]
+          .map((key, i) => ({ key, day: [3, 4, 5, 6, 6, 7, 7, 8][i] })),
       };
     }
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
@@ -3131,23 +3131,32 @@ await suite(suiteName, async (runCheck) => {
       localStorage.removeItem("suien_floor");
       const s = window.__remake.state;
       Object.assign(s.flags, { _intro_sumi: true, _tonari_floor_tutorial: true });
-      if (s.chapter === 1) {
-        const g = (await import("./js/core/growth.js")).ensureGrowth(s);
-        g.fresh = { chapter: 1, counts: { tonari_shift: 2 },
-          recent: [s.day - 2, s.day - 1].map(day => ({ key: "tonari_shift", day })) };
-      }
+      const g = (await import("./js/core/growth.js")).ensureGrowth(s);
+      const days = s.chapter === 1 ? [3, 2, 1] : [2, 1];
+      g.fresh = { chapter: s.chapter, counts: { tonari_shift: days.length },
+        recent: days.map(ago => ({ key: "tonari_shift", day: s.day - ago })) };
     });
     await page.locator(t("vt-work")).tap();
     const ticket = page.locator('.vt-work-ticket[data-venue="tonari"]');
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
     if (chapter === 1) assert.equal(await ticket.locator(".vt-work-exp").innerText(),
-      "注意 基本EXP −20%\n直近3日で3回目の勤務です。\n基本EXPは通常の80%に減ります。");
-    else assert.equal(await ticket.locator(".vt-work-exp").count(), 0);
+      "注意 基本EXP −20%\n直近4日で4回目の勤務です。\n基本EXPは通常の80%に減ります。");
+    else assert.equal(await ticket.locator(".vt-work-exp").count(), 0, "3回目の勤務は満額");
     assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
     assert(await page.locator(".vt-shell[data-card=work] .vt-telop").evaluate(panel =>
       panel.scrollHeight <= panel.clientHeight && panel.scrollWidth <= panel.clientWidth), "勤務票の明細と選択肢が一画面に収まる");
+    if (chapter === 1) {
+      await page.locator(t("vt-work-cancel")).tap();
+      await waitScene(page, "map");
+      assert.deepEqual(await page.evaluate(() => {
+        const s = window.__remake.state;
+        return [s.visitedDay.tonari_baito, s.growth.fresh.counts.tonari_shift, s.slot];
+      }), [undefined, 3, 0], "勤務票から戻っても勤務は始まらず、回数は増えない");
+      await page.locator(t("vt-work")).tap();
+      await ticket.locator(".vt-work-exp").waitFor();
+    }
     await page.locator(t("vt-work-start")).tap();
     await page.locator('[data-test="vt-floor"] [data-venue="tonari"]').waitFor({ timeout: 20000 });
     const s = await page.evaluate(() => window.__remake.state);
@@ -6649,8 +6658,8 @@ await suite(suiteName, async (runCheck) => {
       const s = window.__remake.state;
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
       growth.firsts = { people: ["rio"], places: ["tonari_seat"] };
-      growth.fresh = { chapter: 1, counts: { tonari_seat: 2, rio: 2 },
-        recent: [6, 7].flatMap(day => ["tonari_seat", "rio"].map(key => ({ key, day }))) };
+      growth.fresh = { chapter: 1, counts: { tonari_seat: 3, rio: 3 },
+        recent: [5, 6, 7].flatMap(day => ["tonari_seat", "rio"].map(key => ({ key, day }))) };
     });
     for (const [spot, choice] of [["tonari", "vt-tonari-customer"], ["shop", "sheet-shop-upstairs"]]) {
       await select(spot);
@@ -6661,13 +6670,38 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await cancel.count(), 0);
       await option.tap();
       await cancel.waitFor();
+      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。");
       await cancel.tap();
       await waitScene(page, "map");
       assert.deepEqual(await page.evaluate(() => {
         const s = window.__remake.state;
         return [s.day, s.slot, s.stamina, s.money, s.growth.fresh.counts];
-      }), [8, 1, 80, 42000, { tonari_seat: 2, rio: 2 }]);
+      }), [8, 1, 80, 42000, { tonari_seat: 3, rio: 3 }]);
     }
+    // 同じ客席でも、最初の1回が4日前なら今回は3回目。警告を挟まず一服が始まる。
+    await page.evaluate(() => { window.__remake.state.growth.fresh.recent.find(v => v.key === "tonari_seat").day = 4; });
+    await select("tonari");
+    await pressA(page);
+    await page.locator(t("vt-tonari-customer")).tap();
+    await page.waitForFunction(() => window.__remake.state.visitedDay.tonari_customer === 8);
+    assert.equal(await page.locator(t("vt-visit-exp-cancel")).count(), 0);
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
+  await check("map-visit-exp-third-at-full-rate", async page => {
+    // 5・6・7日目に寄った喫茶店。9日目には5日目が対象外になる。
+    await setupDaily(page, { day: 9, allMapSpots: true, registered: true, recentVisits: true });
+    await page.locator('.vt-pin[data-spot="cafe"] .vt-pin-hit').evaluate(node => node.click());
+    const preview = page.locator(t("vt-visit-exp"));
+    assert.match(await preview.innerText(), /3回目.*100%/);
+    assert.equal(await preview.getAttribute("data-reduced"), "false");
+    await pressA(page);
+    await page.waitForFunction(() => window.__remake.state.slot === 1, null, { timeout: 30000 });
+    assert.equal(await page.locator(t("vt-visit-exp-cancel")).count(), 0);
+    assert.deepEqual(await page.evaluate(() => {
+      const s = window.__remake.state;
+      return [s.day, s.stamina, s.money, s.growth.fresh.counts.cafe, s.growth.fresh.recent.filter(v => v.key === "cafe").map(v => v.day)];
+    }), [9, 100, 41200, 4, [6, 7, 9]], "3回目は警告なしで行動を精算し、期間外の訪問は章累計にだけ残す");
+    assert.equal(await page.evaluate(() => window.__remake.state.growth.today.learned.cafe), 30 + 10, "基本EXP満額と通いの発見");
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 
   await check("map-visit-exp-and-card-height", async (page) => {
@@ -6681,19 +6715,21 @@ await suite(suiteName, async (runCheck) => {
       assert((await card.innerText()).includes(text), id);
       if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問 +40EXP");
       else assert.equal(await card.locator(t("vt-visit-first")).count(), 0, id);
-      if (id === "naru") assert.equal(await card.locator(t("vt-visit-exp")).count(), 0, "3日前の訪問は数えない");
+      if (id === "naru") assert.equal(await card.locator(t("vt-visit-exp")).count(), 0, "4日前の訪問は数えない");
       const { height, y } = await card.boundingBox();
       heights.push([height, y]);
       assert(await card.locator(".vt-person-name").evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1), id);
     }
     assert(heights.every(([h, y]) => h === heights[0][0] && y === heights[0][1]), "行き先を替えても札の高さと位置が変わらない");
     const preview = card.locator(t("vt-visit-exp"));
-    assert.match(await preview.innerText(), /3回目.*80%/);
+    assert.match(await preview.innerText(), /4回目.*80%/);
+    assert.equal(await preview.getAttribute("data-reduced"), "true");
     await preview.tap();
     const help = page.locator(".vt-visit-help");
-    await help.getByText(/今日を含む3日間/).waitFor();
+    await help.getByText(/今日を含む4日間/).waitFor();
+    assert.deepEqual(await help.locator(".vt-visit-rates > span").allTextContents(), ["1〜3回100%", "4回80%", "5回60%", "6回〜40%"]);
     assert.equal(await help.locator('[aria-current="true"] b').innerText(), "80%");
-    assert.match(await help.innerText(), /別の場所に寄っても回数は残ります。3日前の分は数えません/);
+    assert.match(await help.innerText(), /別の場所に寄っても回数は残ります。4日前の分は数えません/);
     assert.match(await help.innerText(), /好感度や回復量、初めて読む話のボーナスは減りません/);
     await page.getByText("地図に戻る", { exact: true }).last().tap();
     await waitScene(page, "map");
@@ -6711,7 +6747,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await title.innerText(), "注意 基本EXP −20%");
     assert(await title.evaluate(el => el.offsetHeight === Math.round(parseFloat(getComputedStyle(el).lineHeight))
       && el.scrollWidth <= el.clientWidth), "減額の警告は見出し1行");
-    const message = "直近3日で3回目の訪問です。\n基本EXPは通常の80%に減ります。";
+    const message = "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。";
     assert.equal(await warning.innerText(), message);
     assert(await warning.evaluate(el => el.scrollHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は回数と倍率の2行");
     await cancel.tap();
@@ -6720,6 +6756,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator('.vt-pin[aria-current="true"]').getAttribute("data-spot"), "c_station");
     // 満額に戻る日が異なる場所でも、知らせるのは今回の減額だけ。
     await page.locator('.vt-pin[data-spot="cafe"] .vt-pin-hit').evaluate(node => node.click());
+    assert.match(await preview.innerText(), /4回目.*80%/);
     await pressA(page);
     const go = page.locator(t("vt-visit-exp-go"));
     await go.waitFor();
@@ -6729,6 +6766,7 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => window.__remake.state.slot === 1, null, { timeout: 30000 });
     const after = await progress();
     assert.deepEqual(after.slice(0, 4), [8, 1, 100, 41200]);
-    assert.deepEqual(after[5], { c_station: 2, cafe: 3, naru: 2 }, "実行を選んだ1回だけ記録");
+    assert.deepEqual(after[5], { c_station: 3, cafe: 4, naru: 2 }, "実行を選んだ1回だけ記録");
+    assert.equal(await page.evaluate(() => window.__remake.state.growth.today.learned.cafe), 24 + 10, "4回目は基本EXPのみ8割");
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

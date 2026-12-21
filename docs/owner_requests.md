@@ -9,6 +9,22 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-21 再訪時の基本EXP（VXP01）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| VXP01 | ✅ 本PR | 連続訪問は3回目まで基本EXPを減らさず、4回目から警告する。1日1回の店も含めて今日から3日前までの4日間を集計し、4回目80%、5回目60%、6回目以降40%。地図・勤務票・心得の盤・C.STATIONの噂も合わせた。 |
+
+## 2026-12-21 シーシャ作りの表示（CMIX01〜CMIX05）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| CMIX01 | ✅ #5905 | 穴あけ中の吸い感の予想を、水入れと同じ左上で判定後まで確認できるようにした。 |
+| CMIX02 | ✅ #5905 | 左上の吸い感の表示は高さを6px抑え、横の目盛りを伸ばした。 |
+| CMIX03 | ✅ #5905 | 大会の水入れ画面から審査員データを外した。店頭の情報と本戦の紹介は維持。 |
+| CMIX04 | ✅ #5905 | 配合と詰め方ではスミさんの助言を普段は畳み、空なら顔も隠す。銘柄と手持ちは棚の上、詳しい特徴はボタンから見る。 |
+| CMIX05 | ✅ #5905 | 右の温度計も少し長くした。縦390×844で約8px、320×568で約7px延長。 |
+
 ## 2026-12-21 はじめの姓の読み（NM12）
 
 | ID | 状態 | オーナー要望・対応 |
