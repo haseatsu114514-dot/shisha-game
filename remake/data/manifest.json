@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-16 11:57 UTC",
+ "generated": "2026-12-21 01:29 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -168,16 +168,18 @@
   "pakki": {
    "faces": [
     "angry",
+    "blaze",
     "evil",
     "excited",
     "normal",
+    "rainbow",
     "smile",
     "smoke",
     "surprise"
    ],
-   "h": 0.8067,
-   "b": 0.0217,
-   "ax": 0.5007,
+   "h": 0.72,
+   "b": 0.0333,
+   "ax": 0.4733,
    "aspect": 0.7467
   },
   "rio": {
@@ -510,6 +512,7 @@
   "bg_cafe_night.png",
   "bg_cafe_overcast_day.png",
   "bg_ch2_ageha_closed_night.png",
+  "bg_ch2_kumicho_landing.png",
   "bg_ch2_venue_bench_night.png",
   "bg_ch3_hotel_night.png",
   "bg_ch3_saku_video.png",
@@ -636,7 +639,8 @@
   "trpg_purikura-hero_room.png",
   "trpg_shark-island_room.png",
   "trpg_smoke-robot_room.png",
-  "trpg_stage-ghost_room.png"
+  "trpg_stage-ghost_room.png",
+  "trpg_thorn-princess_room.png"
  ],
  "cgs": [
   "cg_ageha_confession.png",
@@ -1706,30 +1710,50 @@
    "shadow": "#3a1905",
    "background": "ui/character_intros/pakki.png",
    "frames": {
+    "evil": {
+     "width": 580.741,
+     "left": -36.836,
+     "top": -91.852
+    },
     "smoke": {
-     "width": 527.613,
-     "left": 1.798,
-     "top": -31.314
-    },
-    "surprise": {
-     "width": 578.731,
-     "left": -46.885,
-     "top": -98.293
-    },
-    "angry": {
-     "width": 522.667,
-     "left": 3.955,
-     "top": -24.833
-    },
-    "smile": {
-     "width": 518.347,
-     "left": 5.198,
-     "top": -19.174
+     "width": 580.741,
+     "left": -38.7,
+     "top": -91.852
     },
     "normal": {
-     "width": 520.498,
-     "left": 6.25,
-     "top": -21.992
+     "width": 580.741,
+     "left": -39.018,
+     "top": -91.852
+    },
+    "surprise": {
+     "width": 580.741,
+     "left": -45.27,
+     "top": -91.852
+    },
+    "angry": {
+     "width": 580.741,
+     "left": -44.47,
+     "top": -91.852
+    },
+    "smile": {
+     "width": 580.741,
+     "left": -65.786,
+     "top": -91.852
+    },
+    "excited": {
+     "width": 580.741,
+     "left": -50.087,
+     "top": -91.852
+    },
+    "rainbow": {
+     "width": 580.741,
+     "left": -29.678,
+     "top": -91.852
+    },
+    "blaze": {
+     "width": 580.741,
+     "left": -31.072,
+     "top": -91.852
     }
    }
   },
@@ -3390,6 +3414,7 @@
   "backgrounds/bg_cafe_night.png",
   "backgrounds/bg_cafe_overcast_day.png",
   "backgrounds/bg_ch2_ageha_closed_night.png",
+  "backgrounds/bg_ch2_kumicho_landing.png",
   "backgrounds/bg_ch2_venue_bench_night.png",
   "backgrounds/bg_ch3_hotel_night.png",
   "backgrounds/bg_ch3_saku_video.png",
@@ -3513,6 +3538,7 @@
   "backgrounds/trpg_shark_room.png",
   "backgrounds/trpg_smoke-robot_room.png",
   "backgrounds/trpg_stage-ghost_room.png",
+  "backgrounds/trpg_thorn-princess_room.png",
   "cgs/cg_ageha_confession.png",
   "cgs/cg_ageha_first_purikura.png",
   "cgs/cg_ageha_sofa_epilogue.png",
@@ -3923,9 +3949,11 @@
   "sprites/character_variants/new/noor/chr_noor_swim_normal.png",
   "sprites/character_variants/new/noor/chr_noor_swim_smile.png",
   "sprites/character_variants/new/pakki/chr_pakki_angry.png",
+  "sprites/character_variants/new/pakki/chr_pakki_blaze.png",
   "sprites/character_variants/new/pakki/chr_pakki_evil.png",
   "sprites/character_variants/new/pakki/chr_pakki_excited.png",
   "sprites/character_variants/new/pakki/chr_pakki_normal.png",
+  "sprites/character_variants/new/pakki/chr_pakki_rainbow.png",
   "sprites/character_variants/new/pakki/chr_pakki_smile.png",
   "sprites/character_variants/new/pakki/chr_pakki_smoke.png",
   "sprites/character_variants/new/pakki/chr_pakki_surprise.png",
@@ -4006,14 +4034,19 @@
   "sprites/character_variants/new/tetsuko/chr_tetsuko_surprise.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_bow.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_evil.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_mouthsmile.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_normal.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_sad.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_serious.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_smile.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_surprise.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_baito_yandere.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_bottom.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_bow.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_dark.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_evil.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_fake_smile.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_mouthsmile.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_normal.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_sad.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_serious.png",
@@ -4021,6 +4054,8 @@
   "sprites/character_variants/new/tsumugi/chr_tsumugi_surprise.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_normal.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_smile.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_vacant.png",
+  "sprites/character_variants/new/tsumugi/chr_tsumugi_vacant_smile.png",
   "sprites/character_variants/new/tsumugi/chr_tsumugi_yandere.png",
   "sprites/character_variants/new/volk/chr_volk_normal.png",
   "sprites/character_variants/new/volk/chr_volk_sad.png",
@@ -4142,9 +4177,11 @@
   "sprites/characters/noor/chr_noor_smile.png",
   "sprites/characters/noor/chr_noor_surprise.png",
   "sprites/characters/pakki/chr_pakki_angry.png",
+  "sprites/characters/pakki/chr_pakki_blaze.png",
   "sprites/characters/pakki/chr_pakki_evil.png",
   "sprites/characters/pakki/chr_pakki_excited.png",
   "sprites/characters/pakki/chr_pakki_normal.png",
+  "sprites/characters/pakki/chr_pakki_rainbow.png",
   "sprites/characters/pakki/chr_pakki_smile.png",
   "sprites/characters/pakki/chr_pakki_smoke.png",
   "sprites/characters/pakki/chr_pakki_surprise.png",
@@ -4634,7 +4671,7 @@
    "height": 320,
    "alt": "葉の耳と煙の尾の猫。はい",
    "preview": "［スタンプ］はい",
-   "allowed_accounts": null
+   "allowed_accounts": []
   },
   "st_kumicho_ack": {
    "kind": "stamp",
@@ -4913,14 +4950,19 @@
     "faces": [
      "baito_bow",
      "baito_evil",
+     "baito_mouthsmile",
      "baito_normal",
      "baito_sad",
      "baito_serious",
      "baito_smile",
      "baito_surprise",
      "baito_yandere",
+     "bottom",
      "bow",
+     "dark",
      "evil",
+     "fake_smile",
+     "mouthsmile",
      "normal",
      "sad",
      "serious",
@@ -4928,6 +4970,8 @@
      "surprise",
      "swim_normal",
      "swim_smile",
+     "vacant",
+     "vacant_smile",
      "yandere"
     ],
     "h": 0.7242,
@@ -5123,16 +5167,18 @@
    "pakki": {
     "faces": [
      "angry",
+     "blaze",
      "evil",
      "excited",
      "normal",
+     "rainbow",
      "smile",
      "smoke",
      "surprise"
     ],
-    "h": 0.75,
-    "b": 0.05,
-    "ax": 0.4997,
+    "h": 0.72,
+    "b": 0.0333,
+    "ax": 0.4733,
     "aspect": 0.7467
    },
    "sai": {
@@ -6058,9 +6104,9 @@
    },
    "pakki": {
     "box": [
-     153,
-     190,
-     674
+     95,
+     267,
+     725
     ]
    },
    "regulara": {
@@ -6571,9 +6617,9 @@
    },
    "pakki": {
     "box": [
-     180,
-     222,
-     632
+     95,
+     267,
+     725
     ]
    },
    "regulara": {
@@ -7365,15 +7411,6 @@
    "swim_normal",
    "swim_smile"
   ],
-  "pakki": [
-   "angry",
-   "evil",
-   "excited",
-   "normal",
-   "smile",
-   "smoke",
-   "surprise"
-  ],
   "regulara": [
    "normal"
   ],
@@ -7465,24 +7502,6 @@
    "sleep",
    "smile",
    "surprise"
-  ],
-  "tsumugi": [
-   "baito_bow",
-   "baito_evil",
-   "baito_normal",
-   "baito_sad",
-   "baito_serious",
-   "baito_smile",
-   "baito_surprise",
-   "bow",
-   "evil",
-   "normal",
-   "sad",
-   "serious",
-   "smile",
-   "surprise",
-   "swim_normal",
-   "swim_smile"
   ],
   "volk": [
    "normal",

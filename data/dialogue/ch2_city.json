@@ -98,7 +98,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ピンクの入口。古い暖簾。黒い羽のポスター。駅ビルの青緑の看板。"
+          "text": "ピンクの入口。黒い羽のポスター。駅ビルの青緑の看板。"
         },
         {
           "speaker": "hajime",
@@ -428,6 +428,9 @@
     },
     {
       "dialogue_id": "ch2_city_kumicho",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_ch2_kumicho_landing.png"
+      },
       "lines": [
         {
           "type": "condition",
@@ -442,12 +445,17 @@
           {
             "speaker": "",
             "face": "",
-            "text": "駅前の大通りから、一本入った路地。「侠煙堂」の暖簾が揺れる。"
+            "text": "路地の雑居ビル。外階段を二階まで上がると、防犯カメラと目が合った。"
           },
           {
             "speaker": "",
             "face": "",
-            "text": "入口で、色付き眼鏡の男が鉢植えを少しずつ動かしていた。"
+            "text": "黒い鉄扉の脇に、小さな表札。金文字で「侠煙堂」とある。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "色付き眼鏡の男が、入口の鉢植えを少しずつ壁に寄せていた。"
           },
           {
             "speaker": "kumicho",
@@ -524,7 +532,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "風にめくれた暖簾を、神崎さんが直す。指先で端を揃える、静かな動き。"
+            "text": "神崎さんが、鉢植えの葉についた土を指の腹でそっと払った。"
           },
           {
             "speaker": "hajime",
@@ -548,7 +556,7 @@
           {
             "speaker": "kumicho",
             "face": "normal",
-            "text": "おう、あんちゃん。ケース持った客が増えてきやしたな"
+            "text": "おう、あんちゃん。階段を上がってくる足音でわかりやしたよ"
           },
           {
             "speaker": "hajime",
@@ -574,7 +582,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "深く頭を下げると、神崎さんも小さく頷いた。暖簾が、また風に揺れた。"
+          "text": "深く頭を下げると、神崎さんも鉄扉の前で小さく頷いた。"
         }
       ]
     },
@@ -1461,7 +1469,8 @@
         {
           "type": "set_flag",
           "flag": "_ch2_commute_window"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_064" }
       ],
       "branches": {
         "photo_sent": [

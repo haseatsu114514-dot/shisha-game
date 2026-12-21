@@ -2,7 +2,7 @@
   {
     "id": "hajime",
     "birthday": "04-08",
-    "name": "はじめ / 逢縁 はじめ（あえん はじめ）",
+    "name": "はじめ / 逢縁 はじめ（あぶち はじめ）",
     "role": "protagonist",
     "age": 22,
     "height_cm": 172,
@@ -24,7 +24,7 @@
     ],
     "intro_cutin": {
       "title": "tonariの見習い",
-      "display_name": "逢縁《あえん》 はじめ",
+      "display_name": "逢縁《あぶち》 はじめ",
       "line": "いつか、自分の店を／持ちたいな",
       "face": "normal",
       "color": "#eee0bd",
@@ -517,7 +517,7 @@
     "nationality": "Japan",
     "affiliation": "フレーバー卸『Dr.fookah』直営店（問屋街）2階／海外メーカーNIGHTSIDE日本代理店デスク",
     "play_style": "「商材は全部、自分の鼻と肺で確かめる」",
-    "description": "問屋街の卸直営店『Dr.fookah』（1階は機材・フレーバー物販＋一応吸える試飲席、2階がショールーム）で、海外メーカーNIGHTSIDEの日本代理店デスクを仕切る。業界の呼び名は「問屋街の魔女」。気だるげで、からかい上手で、はじめを未発売サンプルの「試香モルモット」として雇う。黒フィルムで塞がれた薄暗いショールーム、日本語表記のない袋、すぐサインさせたがる同意書——ちょっと危険な香りがするが、グレーの線引きは正確で、サンプルは必ず自分が先に吸う筋の通った大人。武見妙ポジションの年上ヒロイン（主人公の5〜6歳上）。みんとと違い、最初から大人であることを一切隠さない。 ナイトサイドの経営者ヴォルクが上司。日本の店で確かめた反応を返す窓口だが、サンプルを先に自分で試す判断は本人の責任で行う。",
+    "description": "問屋街の卸直営店『Dr.fookah』（1階は機材・フレーバー物販＋一応吸える試飲席、2階がショールーム）で、海外メーカーNIGHTSIDEの日本代理店デスクを仕切る。業界の呼び名は「商店街の魔女」。気だるげで、からかい上手で、はじめを未発売サンプルの「試香モルモット」として雇う。黒フィルムで塞がれた薄暗いショールーム、日本語表記のない袋、すぐサインさせたがる同意書——ちょっと危険な香りがするが、グレーの線引きは正確で、サンプルは必ず自分が先に吸う筋の通った大人。武見妙ポジションの年上ヒロイン（主人公の5〜6歳上）。みんとと違い、最初から大人であることを一切隠さない。 ナイトサイドの経営者ヴォルクが上司。日本の店で確かめた反応を返す窓口だが、サンプルを先に自分で試す判断は本人の責任で行う。",
     "background_secret": "業界の上流で商材（コード）を扱い続けてきたのに、自分の卸した香りが店で誰かに吸われる瞬間を見たことがない——客の顔を知らない側の人間。はじめが「あなたのフレーバー、tonariでこう吸われてますよ」と外の世界を持って帰ってくることが関係の軸になる（EN:CODEテーマの恋愛側の変奏）。ch2では香りの専門家として、はじめの味覚の異変に誰より早く気づく（「……君、今日は煙の褒め方が嘘だね」）。",
     "favorite_flavor": "ブルーベリー（仕事柄、世界中の限定品が吸えるのに結局これに帰ってくる）",
     "specialty_flavor": "未発売の試作ロット全般",
@@ -534,7 +534,7 @@
     "spriteScale": 0.97,
     "spriteAnchor": "head",
     "intro_cutin": {
-      "title": "問屋街の魔女",
+      "title": "商店街の魔女",
       "display_name": "円頓寺《えんどうじ》 凛想《りお》",
       "line": "ようこそ、夜の側へ",
       "face": "smile",
@@ -714,14 +714,14 @@
   {
     "id": "pakki",
     "birthday": "10-10",
-    "name": "パッキー",
+    "name": "ココタン",
     "role": "mc",
     "age": "年齢不詳",
     "nationality": "Japan",
     "affiliation": "大会MC（マスコット）",
     "play_style": "N/A",
-    "description": "シーシャ大会の名物MC兼マスコット。実況・進行を一手に担う。常にハイテンションで喋り倒すが、本当に美味いシーシャが出た時だけ沈黙し、煙が虹色になるという伝説を持つ。笑い声は「ぷぷぷっ！」。",
-    "background_secret": "出自・過去・正体は謎のままとし、設定しない。慇懃な口調と遠慮のない煽りで会場をかき回す大会MC兼マスコット。いつも上から目線でもっともらしく語るが、その根拠も正体も決して明かさない。",
+    "description": "シーシャ大会の名物MC兼マスコット。実況・進行を一手に担う。一人称は「オレ」。語尾に「〜ぜ」「〜だぜッ！」をよく付ける。常にハイテンションで喋り倒すが、本当に美味いシーシャが出た時だけ沈黙し、煙が虹色になるという伝説を持つ。笑い声は「ぷぷぷっ！」。",
+    "background_secret": "出自・過去・正体は謎のままとし、設定しない。丁寧な呼びかけから一転、遠慮のない煽りで会場をかき回す大会MC兼マスコット。いつも上から目線でもっともらしく語るが、その根拠も正体も決して明かさない。",
     "favorite_flavor": "ガムシナモン",
     "specialty_flavor": "N/A",
     "growth_stats": {
@@ -730,12 +730,12 @@
       "notes": "ただの盛り上げ役として振る舞っていたが、はじめの全てを肯定するようなプレイを見て、いつの間にか参加者へのイジリが減り、敗者の魅力を引き出すような温かい実況スタイルに変わっていた。"
     },
     "visual_concepts": [
-      "mysterious mascot character, wearing a cute but slightly weird fluffy colorful animal costume holding a microphone, very upbeat and energetic body language, festival stage lighting",
-      "eccentric tournament MC, wearing an oversized flashy plush head mascot suit (perhaps a surreal tapir or cloud creature), holding a golden mic, standing in front of a cheering crowd, comic pop-art style"
+      "Cocotan, a shisha tournament MC shaped like a square coconut charcoal briquette with glowing orange edges, a swept white smoke pompadour ending in one curl, red cat-eye sunglasses, a red bow tie, white gloves, pointed black shoes and a gold microphone",
+      "A mischievous rockabilly showman with a wide grin and short cartoon limbs, bold ink outlines and halftone shading. Only an exceptional shisha leaves him speechless, his glasses slipping and his smoke pompadour turning rainbow colors."
     ],
     "intro_cutin": {
       "title": "大会名物MC兼マスコット",
-      "line": "ぷぷぷっ！／会場は満席御礼ッ！",
+      "line": "ぷぷぷっ！／会場は満席御礼だぜッ！",
       "face": "smile",
       "color": "#ff3fa4",
       "motion": "bounce"

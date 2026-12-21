@@ -93,14 +93,14 @@ await suite("mix-temperature", async check => {
       window.berry = { owner, cs, done: steps.stepMix(cs) };
       return owner.flavorStock;
     });
-    assert.deepEqual(saved, { double_apple: 12, mint: 4, afsahr_strawberry: 8 });
+    assert.deepEqual(saved, { double_apple: 12, mint: 4, afsahr_strawberry: 2, strawberry: 6 });
     const button = id => page.locator(`[data-test="vt-mix-${id}"]`);
     const shelf = page.locator('[data-test^="vt-mix-select-"]');
     await button("select-afsahr_strawberry").waitFor();
     assert.deepEqual(await shelf.evaluateAll(nodes => nodes.map(n => n.dataset.test.slice("vt-mix-select-".length)).sort()),
-      ["afsahr_strawberry", "double_apple", "mint"]);
+      ["afsahr_strawberry", "double_apple", "mint", "strawberry"]);
     assert.equal(await button("ok").innerText(), "ストロベリーをあと4g");
-    for (const [id, grams] of [["afsahr_strawberry", 4], ["double_apple", 8]]) {
+    for (const [id, grams] of [["afsahr_strawberry", 4], ["double_apple", 11]]) {
       await button("select-" + id).tap();
       for (let i = 0; i < grams; i++) await button("plus-" + id).tap();
     }
@@ -109,8 +109,8 @@ await suite("mix-temperature", async check => {
       await berry.done;
       return { mix: berry.cs.mix, stock: berry.owner.flavorStock, legal: berry.cs.mixInfo.regOk };
     });
-    assert.deepEqual(result, { mix: { afsahr_strawberry: 4, double_apple: 8 },
-      stock: { afsahr_strawberry: 8, double_apple: 4, mint: 4 }, legal: true }, "支給品は私物を減らさない");
+    assert.deepEqual(result, { mix: { afsahr_strawberry: 4, double_apple: 11 },
+      stock: { afsahr_strawberry: 2, strawberry: 6, double_apple: 1, mint: 4 }, legal: true }, "支給品は私物を減らさない");
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
 
   await check("equipment-maker-portrait", async page => {
@@ -119,7 +119,7 @@ await suite("mix-temperature", async check => {
       const { addFlavorStock } = await import("./js/daily/shop.js");
       addFlavorStock("white_gummy_bear", 12);
       addFlavorStock("death_by_ice", 12);
-      addFlavorStock("peppermint_shake", 12);
+      addFlavorStock("mint", 12);
       QA.cs.staffPractice = true;
       QA.core.state.owned.push("hagal_80beat", "rokuro_wan", "rokuro_wan_phunnel");
       QA.cs.rokuroPieces = { wan: { grade: "S", warped: false }, wan_phunnel: { grade: "B", warped: false } };
@@ -161,15 +161,15 @@ await suite("mix-temperature", async check => {
     assert.equal(await tile("white_gummy_bear").isVisible(), false);
     await plus("death_by_ice").click();
     assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), 1);
-    await selector("mix-minus-death_by_ice").click();
-    await tile("peppermint_shake").click();
-    await plus("peppermint_shake").click();
+    await tile("mint").click();
+    await plus("mint").click();
+    await plus("mint").click();
     assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), .5);
     await flavorTab("sweet").tap();
     await tile("white_gummy_bear").click();
-    for (let i = 0; i < 10; i++) await plus("white_gummy_bear").click();
+    for (let i = 0; i < 8; i++) await plus("white_gummy_bear").click();
     await selector("mix-ok").click();
-    assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 11, peppermint_shake: 1 });
+    assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 9, death_by_ice: 1, mint: 2 });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
   for (const [name, options] of [["desktop", {}],
     ["mobile", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
@@ -346,8 +346,8 @@ await suite("mix-temperature", async check => {
         return [a, b, c];
       });
       near(changed[0].center, .767);
-      near(changed[1].center, .541);
-      near(changed[2].center, .541);
+      near(changed[1].center, .6706);
+      near(changed[2].center, .6706);
       for (const row of changed) {
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }

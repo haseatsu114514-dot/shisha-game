@@ -6,7 +6,7 @@ import { EQUIP_WIDTH_FACTORS } from '../js/craft/temperature-model.js';
 import assert from 'node:assert/strict';
 import {
   STEPS, SPEED_BANDS, MAX_RPM, wallProgress, CENTER, OPEN, PULL, SHAPES, SHAPE_IDS, WARP_LINE, TIERS, TIER_PARAMS, rokuroCleared,
-  createThrow, step, throwResult, hagalSpec, readRokuroResult, gradeFor, nearestShape, pilotInput, totalScore, pullAccuracy,
+  createThrow, step, throwResult, hagalSpec, readRokuroResult, gradeFor, nearestShape, shapeMovedEnough, pilotInput, totalScore, pullAccuracy,
 } from '../previews/rokuro/model.mjs';
 
 const DT = 1 / 60;
@@ -214,11 +214,13 @@ for (const [issue, pedal, offset] of [
   const s = advanceTo('shape');
   run(s, DT * 2, { pedal: mid('shape') });
   run(s, 0.2, { pedal: mid('shape'), press: true, handX: 0.1 });
+  assert.equal(shapeMovedEnough(s), false, '押しただけでは決定を促さない');
   const tap = run(s, DT, { pedal: mid('shape'), press: false, handX: 0.1 });
   assert(types(tap).includes('shapeHint'), '軽く触れただけでは決まらない');
   assert.equal(s.step, 'shape');
   run(s, 0.6, { pedal: mid('shape'), press: true, handX: 0 });
   run(s, 0.4, { pedal: mid('shape'), press: true, handX: -0.44 });
+  assert.equal(shapeMovedEnough(s), true, '離して決められる');
   run(s, DT, { pedal: mid('shape'), press: false });
   assert.equal(s.shape, 'tsutsu');
   assert.equal(s.step, 'cut');

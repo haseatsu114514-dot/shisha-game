@@ -4,7 +4,9 @@ import vm from 'node:vm';
 import { test } from 'node:test';
 
 const context = vm.createContext({});
+let grantedAwards;
 const values = {
+  grantAwards(ids) { grantedAwards = [...ids]; },
   state: { chapter: 2, flags: {}, owned: [] }, DB: { equipById: {}, flavorById: {} },
   clamp: (n, lo, hi) => Math.max(lo, Math.min(hi, n)),
 };
@@ -31,7 +33,8 @@ const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRank
   this.setExport('cumulativeRankFloors', cumulativeRankFloors);
   this.setExport('guardedRankValue', guardedRankValue);
 }, { context });
-const score = (await load(read('score'), { './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
+const format = await load(read('tournament-format'));
+const score = (await load(read('score'), { './tournament-format.js': format, './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
 // Independent reference of the redesigned final formula (FB §1): weights water .20 / holes .30 /
 // heat .25 / shisha .15 / care .05+.05, bonus excluded from the rank score, missing stages count as 0.
 function previousTotal(cs) {
@@ -371,8 +374,13 @@ test('every flavor can reach SSS after growth, with or without foil, and perfect
     assert.equal(grade(cs), 'S');
     cs.rankBoardNodes = 32;
     assert.equal(grade(cs), 'SS');
+    const finish = () => score.finalize({ ...structuredClone(cs), chapter: 2, mode: 'tournament', stats: { craftQuality: 100 } });
+    assert.equal(finish().rank, 'SS');
+    assert.deepEqual(grantedAwards, ['craft_s', 'craft_ss']);
     cs.masteryAtStart = { [flavor]: 36 };
     assert.equal(grade(cs), 'SSS');
+    assert.equal(finish().rank, 'SSS');
+    assert.deepEqual(grantedAwards, ['craft_s', 'craft_ss', 'smoke_three_stars']);
     cs.heat = { score: 50 }; cs.pull = { score: 45 };
     assert(!['SS','SSS'].includes(grade(cs)));
   }
@@ -512,4 +520,32 @@ test('final bonus and cap stay separate from the provisional average', () => {
   assert.equal(cs.bonusNotes.length, 2);
   delete values.state.rehearsal;
   delete values.state.flags._last_night;
+});
+
+
+test('regulation distributes the same care budget across one, two or three adjustments', () => {
+  const ranks = [];
+  for (const chapter of [1, 2, 3, 4]) {
+    const tournamentFormat = format.namespace.formatForChapter(chapter);
+    const keys = Array.from({ length: tournamentFormat.rounds }, (_, i) => 'care' + (i + 1));
+    const cs = { chapter, tournamentFormat, mode: 'tournament', pullDone: true,
+      rankSteps: ['water', 'holes', 'heat', 'steam', 'pull', ...keys],
+      waterResult: { score: 100 }, holes: { score: 100 }, heat: { score: 100 }, steam: { score: 100 },
+      pull: { score: 100 }, stats: { craftQuality: 100 },
+      careHistory: keys.map(() => ({ score: 70, extraPulls: 1 })) };
+    const weight = score.scoreWeights(cs);
+    assert.deepEqual(Object.keys(weight).filter(key => key.startsWith('care')), keys);
+    assert.equal(score.finalize(cs).gradeScore, 97);
+    assert.deepEqual(Object.keys(cs.parts).filter(key => key.startsWith('care')), keys);
+    ranks.push(cs.rankScore);
+    const lastKey = keys.at(-1);
+    assert(cumulativeRankWindow(cs, {}, lastKey));
+    const partial = structuredClone(cs);
+    partial.careHistory.pop();
+    assert.equal(cumulativeRankScore(partial, {}, { step: lastKey, score: 70, progress: 1 }),
+      cumulativeRankScore({ ...partial, careHistory: [...partial.careHistory, { score: 70 }] }, {}));
+    assert(score.finalize(partial).gradeScore < 97);
+    assert.match(score.craftGrade(97, { [lastKey]: 79 }).gradeNote, new RegExp('調整' + keys.length + '回目'));
+  }
+  assert.equal(new Set(ranks).size, 1, 'the same care quality and extra draws yield the same cumulative score');
 });

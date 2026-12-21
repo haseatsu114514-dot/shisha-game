@@ -57,6 +57,60 @@ async function enterWorkshop(page) {
   await page.locator('.vt-cv[data-char="meguru"]').waitFor();
 }
 
+// 同じ端末で工房を開き直す。初級の案内を見たかどうかは実際の操作で残し、段の解放だけを渡す。
+async function openWheel(page, tier, cleared) {
+  await page.evaluate(async ({ tier, cleared }) => {
+    const { runRokuro } = await import("./js/minigames/rokuro.js");
+    void runRokuro({ host: document.body, muted: true, tier, cleared });
+  }, { tier, cleared });
+  await page.locator(`${dt("rokuro-frame")}:not([inert])`).waitFor();
+  const frame = page.frameLocator(dt("rokuro-frame"));
+  assert.equal(await frame.locator("#board").getAttribute("data-tier"), tier);
+  return frame;
+}
+
+async function leaveWheel(page) {
+  await page.frameLocator(dt("rokuro-frame")).locator("#exit").tap();
+  await page.locator(dt("rokuro-frame")).waitFor({ state: "detached" });
+}
+
+async function checkFirstPedal(page, dismiss) {
+  const frame = await openWheel(page, "easy", ["easy"]);
+  const guide = frame.locator(dt("activity-tutorial"));
+  const snap = () => frame.locator("#board").evaluate(async () => (await import("./app.mjs")).snapshot());
+  await frame.locator("#tier-select").tap();
+  await frame.locator(dt("rokuro-tier-normal")).tap();
+  await frame.locator("#start").tap();
+  await guide.waitFor();
+  assert.equal(await guide.getAttribute("data-target"), ".pedal-track");
+  assert.equal(await guide.locator(dt("activity-tutorial-hole")).getAttribute("data-empty"), "false");
+  assert(await guide.locator(dt("activity-tutorial-go")).isVisible(), "初級の後はペダル1枚だけ");
+  assert.equal((await snap()).time, 0);
+  await guide.locator(dt(`activity-tutorial-${dismiss}`)).tap();
+  assert.equal((await snap()).phase, "play");
+  await leaveWheel(page);
+
+  const hard = await openWheel(page, "hard", ["easy", "normal"]);
+  await hard.locator("#start").tap();
+  const replay = hard.locator(dt("activity-tutorial"));
+  assert.equal(await replay.count(), 0, "手動の案内は上級で繰り返さない");
+  assert(await hard.locator("#pedal").isVisible());
+  const hasCurtain = () => hard.locator("#board").evaluate(board => getComputedStyle(board, "::after").content !== "none");
+  await hard.locator("#help").tap();
+  assert(await hasCurtain(), "手びきの背景を暗くする");
+  await hard.locator(dt("rokuro-tutorial-replay")).tap();
+  await replay.waitFor();
+  assert.equal(await replay.getAttribute("data-target"), "#lamps", "手びきからは全工程を最初から読める");
+  await replay.locator(dt("activity-tutorial-next")).tap();
+  assert.equal(await replay.getAttribute("data-target"), ".pedal-track");
+  assert(!await hasCurtain(), "再読中は手びきの幕でペダルの金の帯を暗くしない");
+  await replay.locator(dt("activity-tutorial-skip")).tap();
+  assert(await hasCurtain(), "手びきに戻ったら背景の幕も戻す");
+  await hard.locator("#howto-close").tap();
+  assert(!await hasCurtain(), "手びきを閉じれば幕も消える");
+  await leaveWheel(page);
+}
+
 await suite("rokuro-workshop", async check => {
   await check("縦持ちでメグルの案内が終わってからろくろを始める", async page => {
     const device = await page.context().newCDPSession(page);
@@ -98,7 +152,25 @@ await suite("rokuro-workshop", async check => {
     await frame.locator("#howto-close").tap();
     await frame.locator("#exit").tap();
     await page.locator(dt("rokuro-frame")).waitFor({ state: "detached" });
+    await checkFirstPedal(page, "go");
   }, phone);
+
+  await check("初級をスキップしても中級の手動ペダルを一度だけ案内する", async page => {
+    const frame = await openWheel(page, "easy", []);
+    await frame.locator("#start").tap();
+    await frame.locator(dt("activity-tutorial-skip")).tap();
+    await leaveWheel(page);
+    await checkFirstPedal(page, "skip");
+  }, shortPhone);
+
+  await check("旧版の既読があれば初級は繰り返さずペダルだけを案内する", async page => {
+    await page.evaluate(() => localStorage.setItem("suien_activity_tutorial_rokuro", "1"));
+    const frame = await openWheel(page, "easy", []);
+    await frame.locator("#start").tap();
+    assert.equal(await frame.locator(dt("activity-tutorial")).count(), 0);
+    await leaveWheel(page);
+    await checkFirstPedal(page, "go");
+  }, shortPhone);
 
   await check("縦持ちの中級ではメグルがペダルを照らす", async page => {
     await page.evaluate(async () => {
@@ -118,6 +190,7 @@ await suite("rokuro-workshop", async check => {
     assert.equal(await guide.locator(dt("activity-tutorial-hole")).getAttribute("data-empty"), "false", "中級のペダルが照らされていない");
     await guide.locator(dt("activity-tutorial-skip")).tap();
     await guide.waitFor({ state: "detached" });
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_activity_tutorial_rokuro_pedal")), "1");
   }, phone);
 
   await check("cold-rokuro-module-retry", async page => {

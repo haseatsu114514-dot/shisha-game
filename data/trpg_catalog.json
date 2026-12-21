@@ -148,10 +148,10 @@
           "theme": "thorn",
           "number": "R2",
           "genre": "おとぎ話ファンタジー",
-          "sceneAlt": "茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
-          "location": "茨の城 / 夕暮れの城下",
-          "tagline": "サイと常連が、茨の城で眠る姫に目覚めの香りを届ける。",
-          "backdrop": "radial-gradient(circle at 70% 18%, rgba(242, 214, 222, .5), transparent 34%), linear-gradient(170deg, #3a2b3f 0%, #5d3f55 46%, #2c3a33 100%)"
+          "image": "../../img/backgrounds/trpg_thorn-princess_room.webp",
+          "sceneAlt": "いばらに囲まれた夕暮れの城。いばらの門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
+          "location": "いばらの城 / 夕暮れの城下",
+          "tagline": "サイと常連が、いばらの城で眠る姫に目覚めの香りを届ける。"
         },
         "cast": [
           {
@@ -220,6 +220,34 @@
           "together": {
             "title": "目覚めを待つ夜"
           }
+        },
+        "pictureBook": {
+          "pages": [
+            {
+              "image": "../../img/ui/trpg/picturebook/regular-mail/fountain.webp",
+              "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/fountain-portrait.webp",
+              "alt": "夕暮れの広場。噴水の向こうに、丘の上の城が見える",
+              "text": "いばらの城に夕闇が降りる。広場には、噴水の音だけが響いていた。"
+            },
+            {
+              "image": "../../img/ui/trpg/picturebook/thorn-princess/02.webp",
+              "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/02-portrait.webp",
+              "alt": "香りの小瓶が並ぶ店先で、煙屋が鞄に草花をしまっている",
+              "text": "旅の煙屋が店先で荷物をまとめていると、石畳を打つ足音がした。"
+            },
+            {
+              "image": "../../img/ui/trpg/picturebook/regular-mail/attendant.webp",
+              "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/attendant-portrait.webp",
+              "alt": "黒い服にいばらの葉をつけた従者ローランが、城のほうから駆けてくる",
+              "text": "従者ローランが駆けてくる。黒い服に、いばらの葉を何枚もつけたまま。"
+            },
+            {
+              "image": "../../img/ui/trpg/picturebook/thorn-princess/04.webp",
+              "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/04-portrait.webp",
+              "alt": "天蓋の寝台で眠る姫。白い枕に薔薇の花びらが一枚",
+              "text": "姫の寝息に合わせて、枕もとの薔薇の花びらが一枚、かすかに揺れた。"
+            }
+          ]
         }
       }
     },
@@ -265,7 +293,7 @@
           {
             "id": "tsumugi",
             "part": "PLAYER",
-            "color": "#b8a3cc"
+            "color": "#d48391"
           }
         ],
         "campaign": {
@@ -388,7 +416,7 @@
           {
             "id": "tsumugi",
             "part": "PLAYER",
-            "color": "#b8a3cc"
+            "color": "#d48391"
           }
         ],
         "campaign": {
@@ -480,7 +508,7 @@
       "member": "tsumugi",
       "shelf": {
         "version": 2,
-        "title": "荊姫は、まだ起きたくない",
+        "title": "いばら姫は、まだ起きたくない",
         "author": "",
         "collection": "船灯文庫・小さな卓の冒険 03",
         "duration": "約10分",
@@ -488,16 +516,16 @@
           "theme": "thorn",
           "number": "03",
           "genre": "おとぎ話ファンタジー",
-          "sceneAlt": "茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
-          "location": "茨の城 / 夕暮れの城下",
-          "tagline": "茨の城で眠る姫に、目覚めの香りを届ける。",
-          "backdrop": "radial-gradient(circle at 70% 18%, rgba(242, 214, 222, .5), transparent 34%), linear-gradient(170deg, #3a2b3f 0%, #5d3f55 46%, #2c3a33 100%)"
+          "image": "../../img/backgrounds/trpg_thorn-princess_room.webp",
+          "sceneAlt": "いばらに囲まれた夕暮れの城。いばらの門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
+          "location": "いばらの城 / 夕暮れの城下",
+          "tagline": "いばらの城で眠る姫に、目覚めの香りを届ける。"
         },
         "cast": [
           {
             "id": "tsumugi",
             "part": "GM",
-            "color": "#b8a3cc"
+            "color": "#d48391"
           },
           {
             "id": "hajime",
@@ -562,6 +590,34 @@
           "together": {
             "title": "目覚めを待つ夜"
           }
+        },
+        "pictureBook": {
+          "pages": [
+            {
+              "image": "../../img/ui/trpg/picturebook/thorn-princess/01.webp",
+              "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/01-portrait.webp",
+              "alt": "いばらの向こうに広がる夕暮れの城下町と、丘の上の城",
+              "text": "いばらの城に夕日が差した。窓辺に立つ人は、ひとりもいない。"
+            },
+            {
+              "image": "../../img/ui/trpg/picturebook/thorn-princess/02.webp",
+              "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/02-portrait.webp",
+              "alt": "香りの小瓶が並ぶ店先で、煙屋が鞄に草花をしまっている",
+              "text": "旅の煙屋が店先で荷物をまとめていると、石畳を打つ足音がした。"
+            },
+            {
+              "image": "../../img/ui/trpg/picturebook/thorn-princess/03.webp",
+              "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/03-portrait.webp",
+              "alt": "黒い服にいばらの葉をつけた侍女ロゼが、城のほうから駆けてくる",
+              "text": "侍女ロゼが駆けてくる。黒い服に、いばらの葉を何枚もつけたまま。"
+            },
+            {
+              "image": "../../img/ui/trpg/picturebook/thorn-princess/04.webp",
+              "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/04-portrait.webp",
+              "alt": "天蓋の寝台で眠る姫。白い枕に薔薇の花びらが一枚",
+              "text": "姫の寝息に合わせて、枕もとの薔薇の花びらが一枚、かすかに揺れた。"
+            }
+          ]
         }
       }
     },
@@ -607,7 +663,7 @@
           {
             "id": "tsumugi",
             "part": "PLAYER",
-            "color": "#b8a3cc"
+            "color": "#d48391"
           }
         ],
         "campaign": {

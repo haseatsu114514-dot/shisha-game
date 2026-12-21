@@ -28,6 +28,7 @@ export const DB = {
   confessionDialogueLoaded: false,
   loverEventsLoaded: false, // 節目なしと、台本の取得前を区別する
   relationshipMemories: {}, // 実際に読んだ交流の記憶（id -> 記録）
+  relationshipDigests: { digests: [] }, // 好感度イベントのダイジェスト（data/relationship_digests.json の原稿。索引は core/relationship-digests.js）
   lime: [],
   limeTemplates: {}, // 配信条件と動的IDを持たない、実行時の文面雛形
 
@@ -139,6 +140,7 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["manifest", "data/manifest.json"], // タイトル絵の取得を、初回のデータ取得から並行して進める。
     ["characters", `${ROOT}data/characters.json`],
     ["relationshipMemories", `${ROOT}data/relationship_memories.json`],
+    ["relationshipDigests", `${ROOT}data/relationship_digests.json`],
     ["flavors", `${ROOT}data/flavors.json`],
     ["equipment", `${ROOT}data/equipment.json`],
     ["lime", `${ROOT}data/lime_messages.json`],
@@ -184,6 +186,7 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.samechan = raw["dlg:samechan"] || {};
   DB.hiyori = raw["dlg:hiyori"] || {};
   DB.relationshipMemories = Object.fromEntries(raw.relationshipMemories.memories.map((m) => [m.id, m]));
+  DB.relationshipDigests = { digests: Array.isArray(raw.relationshipDigests?.digests) ? raw.relationshipDigests.digests : [] };
   DB.flavors = raw.flavors.flavors.filter((f) => (f.leaf || "blond") === "blond"); // はじめはブロンドのみ（正史）
   DB.flavorById = Object.fromEntries(raw.flavors.flavors.map((f) => [f.id, f]));
   DB.equipment = raw.equipment.equipment;
@@ -324,7 +327,7 @@ const BG_DAY_VARIANT = new Set(["bg_mukai_shop", "bg_yohaku_shop", "bg_volk_shop
 const BG_NO_NIGHT_TINT = new Set([
   "bg_rojiura_cinema.png",
   "bg_rojiura_cinema_space.png", "bg_rojiura_cinema_monster.png", "bg_rojiura_cinema_detective.png",
-  "bg_eden_shop.png", "bg_ryuji_shop.png", "bg_shop.png", "bg_fookah_showroom.png",
+  "bg_eden_shop.png", "bg_shop.png", "bg_fookah_showroom.png",
   "bg_hideaway.png", "kemurikusa.png", "peppermint.png", "bg_tournament_stage.png", "bg_c_station_lobby.png",
 ]);
 
@@ -338,6 +341,9 @@ export function sceneBg(ref, time) {
   const timeOfDay = time === undefined ? "day" : time;
   if (!ref) return { url: null, tint: null };
   let name = String(ref).split("/").pop();
+  // 旧台本や友人の誘いが指す煙草屋の絵を、来店時と同じ侠煙堂の応接室に合わせる。
+  if (name === "bg_ryuji_shop.png" || name === "bg_ryuji_shop" || name === "bg_ch2_kumicho_entry.webp")
+    return { url: "../assets/backgrounds/bg_ch2_kumicho_entry.webp", tint: null };
   if (!name.endsWith(".png")) name += ".png";
   name = BG_ALIASES[name] || name;
   const list = DB.manifest.backgrounds || [];

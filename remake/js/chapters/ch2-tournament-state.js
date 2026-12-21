@@ -33,6 +33,7 @@ export const RIVAL_QUALITY = { ageha: 83, kumicho: 86, kuraudo: 84 };
 // 最終投票で相手全員の出来に足す点。水位・試喫を含む第2章の初戦は約5割を目安にする。
 // 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH2_FINAL_RIVAL_SHIFT = 1.8;
+const REGULATION_RIVAL_SHIFT = 5.65; // 15g・30分の新規戦。旧試合の試喫補正はそのまま残す。
 const TASTING_RIVAL_SHIFT = 6; // 2026-12-14 再調整（再設計後の採点配分で measure 実測: 通常 .48／イージー .74）
 
 // 審査員の品質比重・好み比重の正本定義（qualityWeight + prefWeight = 1.0）。
@@ -127,7 +128,8 @@ export function finishStep(value, craft) {
 export function castVotes(p, round, performance, prefByJudge = null, carryP = 0) {
   if (round !== p.voted || round < 0 || round >= SPEND.length) return false;
   if (passFinalOnlyRound(p, round, SPEND.length)) return true;
-  const shift = !p.finalOnly ? 0 : p.craft?.tastingVersion === 1 ? TASTING_RIVAL_SHIFT : CH2_FINAL_RIVAL_SHIFT;
+  const shift = !p.finalOnly ? 0 : p.craft?.tournamentFormat ? REGULATION_RIVAL_SHIFT
+    : p.craft?.tastingVersion === 1 ? TASTING_RIVAL_SHIFT : CH2_FINAL_RIVAL_SHIFT;
   const rivals = Object.fromEntries(Object.entries(rivalScores(RIVAL_QUALITY, p.rivalForm)).map(([id, base]) => {
     const lifted = liftRivalScore(base, carryP, 2);
     observeRivalScore(base, carryP, 2, lifted);

@@ -109,11 +109,11 @@ export const CH3_TOKYO_SPOTS = Object.freeze([
     face: "volk", teacher: "volk", freshnessKey: "volk", preview: "bg_volk_shop", fee: TOKYO_VISIT_COST, desc: "熱と部屋を測る店。", met: "volk" }),
   spot({ id: "ch3_tokyo_kumogama", place: "kumogama", ...ROKURO_PLACE,
     desc: "ろくろでハガルを挽く。体験は昼の行動1回・3,000円。受け取りは翌日から。" }),
-  spot({ id: "ch3_tokyo_park", place: "park", label: "公園", area: "池のある公園", x: 69, y: 62, theme: "park", glyph: "園",
+  spot({ id: "ch3_tokyo_park", walk: true, place: "park", label: "公園", area: "池のある公園", x: 69, y: 62, theme: "park", glyph: "園",
     preview: "bg_tokyo_park", stamina: 20, desc: "何も決めずに歩いて、少し体を休める。" }),
   spot({ id: "ch3_tokyo_shop", place: "shop", label: "Dr.fookah 東京店", area: "駅前の店", x: 15, y: 51, theme: "shop", glyph: "卸",
     preview: "bg_fookah_tokyo", noTime: true, desc: "東京の店。葉を買える（時間は使わない）。" }),
-  spot({ id: "ch3_tokyo_gym", place: "gym", label: "サクッとジム", area: "高架下のジム", x: 34.9, y: 75.9, theme: "gym", glyph: "体",
+  spot({ id: "ch3_tokyo_gym", place: "gym", freshnessKey: "tokyo:gym", label: "サクッとジム", area: "高架下のジム", x: 34.9, y: 75.9, theme: "gym", glyph: "体",
     preview: "bg_choizap", stamina: -8, stat: "charm", gym: true, desc: "全国の店で使える会員証で、体を動かす。" }),
   // 心得の盤の内省。公園の池に浮かぶお堂（IR26・SBD98）。id は仮置きの「路地裏の神社」の時のまま（互換）
   spot({ id: "ch3_tokyo_shrine", place: "shrine", label: "池の弁天堂", area: "公園の池", x: 91, y: 73, theme: "rest", glyph: "弁",
@@ -159,7 +159,7 @@ export function chapterThreeTokyoSpots() {
     if (entry.place === "shrine") return canReflect(state);
     if (entry.place === "club") return night;
     return true;
-  }).map(entry => entry.place === "mukai" && outingById("mukai_help") ? { ...entry, workShift: mukaiWorkShift() }
+  }).map(entry => entry.place === "mukai" && outingById("mukai_help") ? { ...entry, workShift: { ...mukaiWorkShift(), expKey: MUKAI_SHIFT_EXP.key } }
     : entry.place === "kumogama" && kilnPiece(state) ? { ...entry, kind: "shop", noTime: true } : entry);
 }
 
@@ -469,8 +469,9 @@ const personExp = id => id ? Object.freeze({ key: id, person: id }) : null;
 const MUKAI_SHIFT_EXP = Object.freeze({ key: "tokyo:mukai_help", place: "tokyo:mukai_help" });
 const GYM_EXP = Object.freeze({ key: "tokyo:gym", place: "tokyo:gym" });
 const OPTIONAL_HOST = Object.freeze({ mukai: "mashiro", enmaku: "ayatori", steve: "steve", volk: "volk" });
+const optionalHost = scene => scene.host || OPTIONAL_HOST[optionalPlace(scene)];
 
-async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEnds, work } = {}) {
+async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEnds, work, confirmVisitExp } = {}) {
   if (entry.region !== TOKYO) return null;
   if (work === true && (entry.place !== "mukai" || !outingById("mukai_help"))) return unused;
   const owner = state;
@@ -500,7 +501,7 @@ async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   }
   if (entry.place === "park") return goOuting(outingById("park_walk"), staminaGuard, owner);
   if (entry.place === "gym") return goGym(entry, staminaGuard, owner);
-  if (entry.place === "mukai") return withLesson(await visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds, work), entry.teacher, owner);
+  if (entry.place === "mukai") return withLesson(await visitMukai(io, owner, { staminaGuard, holdSaveUntilActionEnds, work, confirmVisitExp, key: entry.id }), entry.teacher, owner);
   return withLesson(await visitRivalShop(entry, io, staminaGuard, owner), entry.teacher, owner);
 }
 
@@ -565,7 +566,7 @@ async function readOptionalHere(io, scene, staminaGuard, owner, stamina = -10) {
   earnSceneCompletion(scene.id, owner);
   await refreshOptional();
   if (scene.file === "confession" && state === owner) await prepareLoverMilestones(["mashiro"]);
-  return { used: true, exerted: true, exp: personExp(scene.host || OPTIONAL_HOST[optionalPlace(scene)]) };
+  return { used: true, exerted: true, exp: personExp(optionalHost(scene)) };
 }
 
 /** 店で迎える♥5の締めくくり（daily/bonds.js の条件）。煙幕は洞吹（IR22）、Smoke & Glory はスティーブ、鉄の煙はヴォルク（#2028）。 */
@@ -647,7 +648,7 @@ async function chooseMukai(owner, customer) {
 }
 
 /** 行動を使った帰りに裏口のてつこに会える（行動は使わない・体力が少し戻る。VOL11）。 */
-async function visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds, work) {
+async function visitMukai(io, owner, { staminaGuard, holdSaveUntilActionEnds, work, confirmVisitExp, key }) {
   const pick = work === true ? "outing:mukai_help" : await chooseMukai(owner, work === false);
   if (!pick || state !== owner) return unused;
   if (pick === "tetsuko" && tetsukoDropIn(owner)) {
@@ -662,14 +663,21 @@ async function visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds, work
     await keepDailyHud(() => trial.runChapterThreeTrial(id, { isCurrent: () => state === owner }));
     return unused;
   }
+  // 同じ店でも、ましろとの交流・他の店主の寄り道・常連の相談では、通った回数を別々に数える。
+  const scene = kind === "scene" && optional.find(scene => scene.id === id);
+  const outing = kind === "outing" && outingById(id);
+  if (confirmVisitExp && pick !== "seat" && id !== "mukai_help") {
+    const person = kind === "bond" ? "mashiro" : scene ? optionalHost(scene) : outing?.affinityWith;
+    if (!await confirmVisitExp(person || key)) return unused;
+  }
   if (pick === "seat") result = await takeMukaiSeat(owner);
   else if (kind === "bond") result = await readMashiroBond(id, staminaGuard, owner);
-  else if (kind === "scene") result = await readOptionalHere(io, optional.find(scene => scene.id === id), staminaGuard, owner);
+  else if (kind === "scene") result = await readOptionalHere(io, scene, staminaGuard, owner);
   else if (kind === "chain") result = await readChainHere("mukai", staminaGuard, owner);
   else if (id === "mukai_help") {
     if (work === false || !await staminaGuard(MUKAI_SHIFT_STAMINA)) return unused;
     if (await mukaiShift(owner, { holdSaveUntilActionEnds })) result = { used: true, exerted: true, exp: MUKAI_SHIFT_EXP, roamLead: "work" };
-  } else result = await goOuting(outingById(id), staminaGuard, owner);
+  } else result = await goOuting(outing, staminaGuard, owner);
   if (result.used && state === owner) await offerTetsuko(owner);
   return result;
 }

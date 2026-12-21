@@ -166,6 +166,58 @@ await suite("recipe-finds", async check => {
     assert.deepEqual(result.recipes, { apple_pie: gift, peach_sorbet: gift, perfume: gift, melty_summer: { day: 23, social: true } });
   }, portrait);
 
+  await check("find-before-or-after-a-memory", async page => {
+    await prepareDirect(page);
+    const rows = await page.evaluate(async () => {
+      const { core, engine, data } = R;
+      const { settleResearch, recipeMemoKnown } = await import("./js/daily/home-research.js");
+      const { recipeDetails } = await import("./js/daily/status.js");
+      const rows = [];
+      for (const [file, scene, id, chapter] of [
+        ["ch1_events", "ch1_kuraudo_cameo", "moonlit_duet", 1],
+        ["ch1_spots", "ch1_cafe_visit", "mix_102", 1],
+        ["ch1_spots", "kannon_cat", "mix_049", 1],
+        ["ch1_events", "outing_adam_1", "mix_046", 1],
+        ["ch2_deliveries", "remake_ch2_aquarium_visit", "mix_010", 2],
+        ["ch3_tokyo_daily", "ch3_tokyo_room_rest_b", "mix_057", 3],
+        ["ch4_dubai_daily", "ch4_cafe_culture_coffee", "mix_284", 4],
+        ["hiyori", "hiyori_tonari_afterwork", "peach_afternoon", 2],
+        ["ch5_catering", "ch5_catering_beach_house_closing_best", "south_breeze", 5],
+      ]) {
+        const { dialogues } = await (await fetch(`../data/dialogue/${file}.json`)).json();
+        const dialogue = dialogues.find(d => d.dialogue_id === scene);
+        const recipe = data.DB.recipes.find(r => r.id === id);
+        const s = core.newGame();
+        Object.assign(s, { day: 7, chapter, phase: "daily" });
+        const found = settleResearch(s, recipe.ratio)?.recipe.id;
+        const hidden = !recipeMemoKnown(s, recipe);
+        if (recipe.inspiration && recipeDetails(recipe).textContent.includes(recipe.inspiration)) throw Error(id);
+        s.day++;
+        await engine.play(dialogue);
+        core.save();
+        const saved = core.load();
+        const first = saved.recipes[id], known = recipeMemoKnown(saved, recipe);
+        const detail = recipeDetails(recipe).textContent;
+        const other = core.newGame();
+        Object.assign(other, { day: 8, chapter, phase: "daily" });
+        await engine.play(dialogue);
+        rows.push({ id, found, hidden, first, known, second: other.recipes[id], detail,
+          origin: recipe.inspiration || recipe.occasion });
+      }
+      return rows;
+    });
+    for (const { id, found, hidden, first, known, second, detail, origin } of rows) {
+      if (origin) {
+        assert(detail.includes("家シーシャで発見"), id);
+        assert(detail.includes(`${origin}の思い出`), id);
+      }
+      assert.equal(found, id);
+      assert(hidden && known, id);
+      assert.deepEqual(first, { day: 7, home: true });
+      assert.deepEqual(second, { day: 8, memory: true });
+    }
+  }, portrait);
+
   await check("scene-recipes-follow-the-read-branches", async page => {
     await prepareDirect(page);
     const result = await page.evaluate(async () => {

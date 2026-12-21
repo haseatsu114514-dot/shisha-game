@@ -534,8 +534,10 @@
   }
 
   .play, .lineup, dialog:has(.choices, .results) {
-    --ceiling: calc(11.6 * var(--ax));
-    --target: calc(20 * var(--ax));
+    --wide-top: calc(11.6 * var(--ax));
+    --wide-size: calc(20 * var(--ax));
+    --ceiling: var(--wide-top);
+    --target: var(--wide-size);
     --foot: calc(15 * var(--ax));
     --shadow: 0 .12em .15em #0c0414, 0 0 .45em #100318;
     font-family: "Suien Gothic", sans-serif;
@@ -546,8 +548,15 @@
     isolation: isolate;
     --pink: #ffaacc;
     --cast: min(44cqh, 38 * var(--ax));
+    /* Keep the room and canvases at their wide-shot size. Only their transforms
+       animate, so zooming never needs a full layout and repaint per frame. */
+    --zoom: tan(atan2(var(--target), var(--wide-size)));
+    --pan: calc(var(--ceiling) - var(--wide-top) + (var(--target) - var(--wide-size)) / 2);
     display: grid;
-    grid-template-rows: var(--ceiling) var(--target) 1fr var(--foot);
+    grid-template-rows: var(--wide-top) var(--wide-size) 1fr var(--foot);
+  }
+  .play::before, .lane {
+    transform: translateY(var(--pan)) scale(var(--zoom));
   }
   .play::before {
     content: "";
@@ -555,8 +564,10 @@
     /* Anchor the two neighbouring bullseyes to the centre of the live board.
        Keep the room in proportion through the zoom, even on short screens. */
     left: 50%;
-    top: calc(var(--ceiling) + var(--target) / 2);
-    width: calc(2.22 * var(--target));
+    top: calc(var(--wide-top) + var(--wide-size) / 2);
+    width: calc(2.22 * var(--wide-size));
+    transform-origin: 50% 36.3%;
+    will-change: transform;
     aspect-ratio: 1 / 2;
     translate: -50% -36.3%;
     z-index: -1;
@@ -673,10 +684,9 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     place-items: center;
-    container-type: size;
   }
   .board {
-    height: 100cqh;
+    height: var(--wide-size);
     aspect-ratio: 1;
     position: relative;
     touch-action: none;
@@ -833,6 +843,7 @@
     --ceiling: calc(8 * var(--ax));
     --target: min(38cqh, 36 * var(--ax));
     &:has(.bubble[hidden]) { --target: min(42cqh, 40 * var(--ax)); }
+    .dialogue { margin-top: calc(var(--ceiling) + var(--target) - var(--wide-top) - var(--wide-size)); }
   }
   /* Foreground is independent of target scale; the canvas owns flight and impact. */
   .hand {
@@ -979,7 +990,9 @@
     left: 50%;
     top: 93%;
     translate: -50% -50%;
-    width: 82.46%;
+    /* Keep the needle at the same screen size for every camera distance. */
+    width: calc(82.46% * var(--zoom));
+    scale: calc(1 / var(--zoom));
     height: calc(.44 * var(--ax));
     background: repeating-linear-gradient(90deg, transparent 0 4.5%, #fff4c890 4.5% 5%), #492839;
     pointer-events: none;
@@ -1049,9 +1062,9 @@
   @media (prefers-reduced-motion: no-preference) {
     [data-reduced-motion="false"] {
       .hajime, .cut:not([data-view="back"]) { transition: opacity .15s, scale .24s, filter .24s, left .22s ease-out; }
+      .hajime, .cut { will-change: opacity; }
       .cut[data-id="coach"] { transition: none; }
-      .play { transition: grid-template-rows .2s ease-out; }
-      .play::before { transition: width .2s ease-out, top .2s ease-out; }
+      .play::before, .lane { transition: transform .2s ease-out; }
       .play[data-phase="result"] .bubble { animation: rush-enter .22s ease-out; }
     }
     [data-reduced-motion="false"][data-actor="opponent"] {
@@ -1309,7 +1322,7 @@
         width: 100%;
         font-family: "Suien Gothic", sans-serif;
         text-align: center;
-        font-size: min(2.25 * var(--ax), 8cqh);
+        font-size: min(2.25 * var(--ax), .08 * var(--wide-size));
         letter-spacing: .08em;
         color: #fff5bf;
         -webkit-text-stroke: .27em #0c172a;
@@ -1425,7 +1438,7 @@
   }
   .burst {
     position: absolute;
-    width: min(96%, 95cqh);
+    width: min(96% / var(--zoom), .95 * var(--wide-size));
     top: 3%;
     left: 50%;
     transform: translateX(-50%) rotate(-5deg);
@@ -1438,11 +1451,11 @@
   }
   /* Stamp the score below the hit when there is no dialogue. */
   [data-phase="result"] .play:has(.bubble[hidden]) .burst {
-    width: 84%;
+    width: calc(84% / var(--zoom));
     top: 114%;
     bottom: auto;
     &:is(.bull, .kill, .five) {
-      width: min(94%, 114cqh);
+      width: min(94% / var(--zoom), 1.14 * var(--wide-size));
       top: 108%;
     }
   }

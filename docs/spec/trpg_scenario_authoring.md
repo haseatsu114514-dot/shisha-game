@@ -109,7 +109,7 @@ python3 tools/lint_dialogue.py trpg_<名前>                             # 台�
 | 区分 | ID / ファイル | 持ち込み主・GM |
 |---|---|---|
 | 汎用 | regular-harbor / trpg_regular_harbor.json | サイ（GM） |
-| 汎用 | regular-mail / trpg_regular_mail.json | サイ（GM）。2026-12-19 から荊姫の本の汎用版「眠りの城の常連煙屋」（TSG38。IDは旧セーブのため据え置き。サイは従者ローランを演じ、姫の言葉は地の文で伝える） |
+| 汎用 | regular-mail / trpg_regular_mail.json | サイ（GM）。2026-12-19 からいばら姫の本の汎用版「眠りの城の常連煙屋」（TSG38。IDは旧セーブのため据え置き。サイは従者ローランを演じ、姫の言葉は地の文で伝える） |
 | 部員 | ordinary-cup / trpg_ordinary.json | ひより（GM） |
 | 部員 | shark-last-order / trpg_shark.json | サメちゃん（GM） |
 | 部員 | thorn-princess / trpg_thorn_princess.json | つむぎ（GM。作者名は出さない・TSG38） |

@@ -4,7 +4,7 @@
 //   3. 採点（帯・加点・焦げ）と、炭の動き（着火・冷める・火持ち）が規則どおり
 //   4. CPUどうしの対戦が、規則違反の入力なしで最後まで進む（カードは1ラウンドに1枚まで）
 //   5. 3人・4人の対戦（1:1:1:1）: 手番は席の順・一票はいちばん高い1人・相手を1人ねらうカードは相手を選ぶ
-//   6. 第0.6版の先行分: 一票の点は立場で変わる（負けている人3点）・上園の決め手は伸びしろ・パッキーは相手の一票で引く
+//   6. 第0.6版の先行分: 一票の点は立場で変わる（負けている人3点）・上園の決め手は伸びしろ・ココタンは相手の一票で引く
 //   7. 第0.7版: 基本の一式と入門の一局
 //   8. 第0.8版: 蒸らし（熱はターンの終わりに火力へ1近づく）・はじめの炭3枚・準備は詰めながら炭に触れる・葉は一口ごとに減る
 import assert from "node:assert/strict";
@@ -525,7 +525,7 @@ function autoplay(cfg) {
   console.log(`ichidai_rules PASS: 3〜4人 ${games} 対戦（1位が決まった局: ${Object.entries(firsts).map(([n, v]) => `${n}人 ${v}`).join("・")}）`);
 }
 
-// ── 6. 第0.6版の先行分（2026-11-13 オーナー。ICG59〜61）: 立場で変わる一票・上園の伸びしろ・パッキー ──
+// ── 6. 第0.6版の先行分（2026-11-13 オーナー。ICG59〜61）: 立場で変わる一票・上園の伸びしろ・ココタン ──
 {
   const two = (seed, tournament = "open_cloud") => createGame({ seed, tournament, first: seed % 2, players: [{ name: "A", kit: "a", ai: true, level: 2 }, { name: "B", kit: "b", ai: true, level: 2 }] });
   // 一票の点: 審査の前の合計点で、負けている人が取れば3点・勝っている人と並んでいる人は2点
@@ -546,7 +546,7 @@ function autoplay(cfg) {
     const sess = [[], []];
     let steps = 0;
     while (!G.over) {
-      if (G.phase === "serve" && !B.person) B.person = "packy"; // パッキーを出したことにする（相手の一票で引くかを見る）
+      if (G.phase === "serve" && !B.person) B.person = "packy"; // ココタンを出したことにする（相手の一票で引くかを見る）
       const prior = G.P.map((p) => p.score), packy = B.person === "packy", logs = G.log.length, evs = G.events.length;
       const r = act(G, aiAct(G, G.wait.player)); assert.ok(r.ok, r.reason);
       assert.ok(++steps < 8000, "終わらない");
@@ -558,8 +558,8 @@ function autoplay(cfg) {
         const v = ev.voter, behind = prior[v] < prior[1 - v];
         assert.equal(ev.res[v].vote, (behind ? 3 : 2) + 3 * (ev.res[v].duel || 0), `一票の点（${prior.join("対")}で${v}が取った）`);
         if (packy) {
-          const drew = G.log.slice(logs).some((l) => l.who === 1 && l.text.startsWith("パッキー："));
-          assert.equal(drew, ev.voter === 0, "パッキーは、相手が一票を取ったときだけ引く");
+          const drew = G.log.slice(logs).some((l) => l.who === 1 && l.text.startsWith("ココタン："));
+          assert.equal(drew, ev.voter === 0, "ココタンは、相手が一票を取ったときだけ引く");
           packyChecked++;
         }
       }
@@ -573,7 +573,7 @@ function autoplay(cfg) {
     kamizonoChecked++;
   }
   assert.ok(packyChecked >= 20 && kamizonoChecked >= 4, `確かめた数が少ない（一票 ${packyChecked}・上園 ${kamizonoChecked}）`);
-  console.log(`ichidai_rules PASS: 第0.6版の先行分（一票とパッキー ${packyChecked} 回・上園 ${kamizonoChecked} 局）`);
+  console.log(`ichidai_rules PASS: 第0.6版の先行分（一票とココタン ${packyChecked} 回・上園 ${kamizonoChecked} 局）`);
 }
 
 // ── 7. 第0.7版: 基本の一式と、入門の一局 ──

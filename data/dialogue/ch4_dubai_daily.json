@@ -597,7 +597,8 @@
         { "speaker": "", "face": "", "text": "渡し舟が、ゆっくり向こう岸へ離れていく。急いでいる人は、見当たらなかった。" },
         { "speaker": "", "face": "", "text": "木陰のベンチに座って、水を飲んだ。シャツの背中が、少しずつ乾いていく。" },
         { "speaker": "", "face": "", "text": "風はぬるいのに、日陰に入るだけでずいぶん楽だった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……背中、乾いた。もう少しだけ、座っていよう）" }
+        { "speaker": "hajime", "face": "normal", "text": "（……背中、乾いた。もう少しだけ、座っていよう）" },
+        { "type": "note", "note_id": "recipe_scene_mix_080" }
       ]
     },
     {
@@ -662,7 +663,7 @@
     },
     {
       "dialogue_id": "ch4_rehearsal_intro",
-      "comment": "ドバイDAY12の任意の前日リハーサル。本番と同じ一台と調整2回を操作する",
+      "comment": "ドバイDAY12の任意の前日リハーサル。本番と同じ一台と調整3回を操作する",
       "lines": [
         { "speaker": "", "face": "", "text": "宿のロビーの隅に、道具を並べた。なるが通りかかって、足を止める。" },
         { "speaker": "naru", "face": "normal", "text": "本番の分、通すのか？ 俺は見てるだけにしとく" },
@@ -674,9 +675,9 @@
     },
     {
       "dialogue_id": "ch4_rehearsal_great",
-      "comment": "前日リハーサル。五項目平均85以上",
+      "comment": "前日リハーサル。六項目平均85以上",
       "lines": [
-        { "speaker": "", "face": "", "text": "二度目の調整を終えても、香りの芯が残っている。なるは煙を目で追って、うなずいた。" },
+        { "speaker": "", "face": "", "text": "最後の調整を終えても、香りの芯が残っている。なるは煙を目で追って、うなずいた。" },
         { "speaker": "naru", "face": "smile", "text": "いいな。最初だけじゃなく、最後まで煙が揃ってる" },
         { "speaker": "", "face": "", "text": "吸い込むと、甘さの奥に温かい熱がゆっくり広がる。吐いた煙は、ロビーの空気の中でも形を崩さない。" },
         { "speaker": "hajime", "face": "smile", "text": "……本番も、この手でいく" },
@@ -686,7 +687,7 @@
     },
     {
       "dialogue_id": "ch4_rehearsal_good",
-      "comment": "前日リハーサル。五項目平均68以上85未満",
+      "comment": "前日リハーサル。六項目平均68以上85未満",
       "lines": [
         { "speaker": "", "face": "", "text": "調整のあと、香りがもう一度立ち上がった。ホースを置くと、なるが顔を上げた。" },
         { "speaker": "naru", "face": "normal", "text": "ちゃんと戻せてる。炭を動かす間だけ、もう少し落ち着け" },
@@ -698,13 +699,13 @@
     },
     {
       "dialogue_id": "ch4_rehearsal_rough",
-      "comment": "前日リハーサル。五項目平均68未満",
+      "comment": "前日リハーサル。六項目平均68未満",
       "lines": [
-        { "speaker": "", "face": "", "text": "二度調整しても、香りの輪郭がぼやけたままだ。なるが台の前にしゃがむ。" },
+        { "speaker": "", "face": "", "text": "最後まで調整しても、香りの輪郭がぼやけたままだ。なるが台の前にしゃがむ。" },
         { "speaker": "naru", "face": "normal", "text": "炭を追いかけすぎたな。本番は、最初の熱から見ろ" },
         { "speaker": "", "face": "", "text": "吸い込んでも、狙った香りが奥まで届かない。トングを持つ手に、焦りが残っていた。" },
         { "speaker": "hajime", "face": "normal", "text": "……うん。手順を戻す" },
-        { "speaker": "naru", "face": "normal", "text": "最初の熱が揃えば、調整は二回でも足りる。順番だけ、頭に置いとけ" },
+        { "speaker": "naru", "face": "normal", "text": "最初の熱が揃えば、後半も楽になる。順番だけ、頭に置いとけ" },
         { "speaker": "naru", "face": "smile", "text": "今日分かったなら、それでいい" }
       ]
     },
@@ -959,7 +960,8 @@
         { "speaker": "", "face": "", "text": "二杯目を空けて頭を下げると、三杯目が注がれた。" },
         { "speaker": "cafe_staff", "face": "", "text": "おかわりがご不要でしたら、器を小さく揺らしてください" },
         { "speaker": "", "face": "", "text": "三杯目を飲み終えて、言われたとおりに器を揺らす。店員は目だけで笑って、盆を引いた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……三杯。デーツは、まだ一つも食べてない）" }
+        { "speaker": "hajime", "face": "normal", "text": "（……三杯。デーツは、まだ一つも食べてない）" },
+        { "type": "note", "note_id": "recipe_scene_mix_284" }
       ]
     },
     {
@@ -1261,7 +1263,7 @@
     },
     {
       "dialogue_id": "ch4_sumi_call_c",
-      "comment": "スミさんからの夜の電話（#3097 PR-K・計画 4-1。前置きは ch4_sumi_call_b と同じ）。つむぎが入口の黒板に描いていった絵（耳に葉っぱの生えたラクダ。尻尾の煙が猫の尻尾と混ざる。characters.json の作風）を、スミさんがビデオで見せる。閉店の札を裏返し、グラスを重ねていった（恋愛を進めない）。つむぎが同じ便でドバイに来ている保存では読まない（ch4-dubai-daily.js が飛ばす）。",
+      "comment": "スミさんからの夜の電話（#3097 PR-K・計画 4-1。前置きは ch4_sumi_call_b と同じ）。つむぎが入口の黒板に描いていった絵（猫とラクダの足元を薔薇のつるが埋める）を、スミさんがビデオで見せる。閉店の札を裏返し、グラスを重ねていった（恋愛を進めない）。つむぎが同じ便でドバイに来ている保存では読まない（ch4-dubai-daily.js が飛ばす）。",
       "lines": [
         { "speaker": "", "face": "", "text": "冷房の音を聞きながら目を閉じかけたとき、スマホが震えた。tonariからだ。" },
         { "speaker": "", "face": "", "text": "出ると、画面いっぱいに、店の入口の黒板が映った。" },
@@ -1269,9 +1271,9 @@
         { "speaker": "sumi", "face": "normal", "text": "つむぎが描いてった。お前に見せろ、とさ" },
         { "speaker": "", "face": "", "text": "今日のおすすめの横に、いつもの猫がいる。その隣に、こぶのある生き物が増えていた。" },
         { "speaker": "hajime", "face": "normal", "text": "これ、ラクダですか" },
-        { "speaker": "sumi", "face": "normal", "text": "ラクダだと。……耳から、葉っぱが生えてる" },
-        { "speaker": "", "face": "", "text": "ラクダの尻尾は煙になって、黒板の上を伸びていた。途中で、猫の尻尾と一本に混ざっている。" },
-        { "speaker": "hajime", "face": "smile", "text": "（……つむぎちゃんの描く生き物だ）" },
+        { "speaker": "sumi", "face": "normal", "text": "ああ。そいつの足元、見てみろ" },
+        { "speaker": "", "face": "", "text": "猫とラクダの足元を、細い薔薇のつるが埋めている。花びらの間に、小さな目があった。" },
+        { "speaker": "hajime", "face": "smile", "text": "（……これ、目だ。こっちにも、もう一つ）" },
         { "speaker": "sumi", "face": "normal", "text": "閉める前に、札まで裏返していった。頼んでねえのに" },
         { "speaker": "sumi", "face": "thinking", "text": "グラスも、流しの横に重ねてあった。客にやらせることじゃねえ" },
         { "speaker": "hajime", "face": "normal", "text": "つむぎちゃん、何て言ってました？" },

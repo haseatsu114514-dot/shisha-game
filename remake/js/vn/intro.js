@@ -45,7 +45,7 @@ export function markIntroSeen(id, variant = "") {
 
 /**
  * カットインに出す名前。source はふりがな・空き入りの書き方、main は文字だけ。
- * データに名前の無い人（パッキー・SHISHA-9000 など）は会話の名前欄と同じ呼び名
+ * データに名前の無い人（ココタン・SHISHA-9000 など）は会話の名前欄と同じ呼び名
  */
 export function introName(id, variant = "", override = {}) {
   const intro = { ...introOf(id, variant), ...override };
@@ -63,7 +63,7 @@ function fitSize(text, width, max) {
 
 /** 立ち絵を胸から上で大きく切り取る（manifest の本体の高さ h・下余白 b・足元の横位置 ax を使う） */
 function framePortrait(img, p) {
-  const show = p.folder === "pakki" ? 0.95 : 1.55; // 画面に収める本体の割合（パッキーは全身）
+  const show = p.folder === "pakki" ? 0.95 : 1.55; // 画面に収める本体の割合（ココタンは全身）
   const hPct = (show / p.h) * 100;
   img.style.height = `${hPct}%`;
   img.style.top = `${-(1 - p.b - p.h) * hPct + 6}%`;

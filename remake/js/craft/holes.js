@@ -338,7 +338,7 @@ export async function runHoles(cs) {
     panel.directCraft ? {} : mountFoil(panel, { D, rings, template, basePerfWin, renewal });
   let firstHole = tutorial, manualJusts = 0;
   const report = (text, kind, options) => {
-    reactAudience(cs, kind);
+    if (kind) reactAudience(cs, kind);
     if (!feedback) return;
     feedback.replaceChildren();
     popStamp(feedback, text, kind, "50%", "50%", options);
@@ -374,7 +374,8 @@ export async function runHoles(cs) {
     else updateDrawGauge(gauge, current, forecast);
   };
   const showDraw = () => {
-    const remaining = planned - actualHoles.total;
+    // 通り過ぎた目印はもう刺せない。空打ちは目印が残るので引かない。
+    const remaining = planned - actualHoles.total - tally.miss;
     const projected = { total: effectiveOpenings(actualHoles) + remaining };
     drawGauge(drawResistance({ ...cs, holes: actualHoles }),
       remaining ? drawResistance({ ...cs, holes: projected }) : null);
@@ -614,15 +615,13 @@ export async function runHoles(cs) {
     else finish();
   };
 
-  // リングの全目印が解決したら完成演出を出す（穴の確定・MISS のどちらからでも呼ばれる）。
-  const maybeCompleteRing = (t) => {
-    const ring = state[ri];
-    if (!ring.taken.every(Boolean) || ring.announced) return;
-    ring.announced = true;
-    const clean = ring.holes.length === ring.targets && ring.extra === 0
+  const reportRing = (ring) => {
+    const full = ring.holes.length === ring.targets;
+    const clean = full && ring.extra === 0
       && ring.holes.every((hole) => hole.judge === "EXCELLENT" && hole.size === HOLE_SIZES.small);
-    // 周の完成演出は一刺しの精度判定ではない。EXCELLENT へ置き換えない。
-    report(clean ? "CLEAN" : "DONE", "just", { timing: false });
+    // DONE は周の終了を示す。見送りがあれば一刺しの判定は変えず、成功音や歓声は出さない。
+    report(clean ? "CLEAN" : "DONE", full ? "just" : "", { timing: false });
+    if (!full) return;
     // リング全体が鳴る: 中心から大きな輪と、リングの円周に沿った火の粉（盤は止めない）
     const size = Math.round(ring.r * D * 1.05), gold = clean ? "#ffc21a" : undefined;
     if (plane && renewal) {
@@ -633,7 +632,15 @@ export async function runHoles(cs) {
       }
     } else if (plane) sparks(plane, { color: gold, n: 8, spread: 90 });
     SE.perfect();
-    tickerSay(clean ? "パッキー「きれいに揃ったーッ！ 見てくださいこの輪！」" : "パッキー「リング完成！ 手が止まりませんね〜♪」");
+    tickerSay(clean ? "ココタン「見てくれ、この輪！ きれいに揃ったぜッ！」" : "ココタン「リング完成！ 手が止まらないね〜♪」");
+  };
+
+  // リングの全目印が解決したら完成演出を出す（穴の確定・MISS のどちらからでも呼ばれる）。
+  const maybeCompleteRing = (t) => {
+    const ring = state[ri];
+    if (!ring.taken.every(Boolean) || ring.announced) return;
+    ring.announced = true;
+    reportRing(ring);
     // 完成の演出を見せてから、次のリング（最後なら結果）へ自動で進む（CRN02）。完成したリングは入力を止める。
     // 自動操作（テスト）は simulate が自分で進める。
     const at = ri;
@@ -653,6 +660,7 @@ export async function runHoles(cs) {
     const ring = state[ri];
     ring.taken[entry.k] = true;
     tally.miss++;
+    showDraw();
     combo = 0;
     publishRank(false, t, true);
     showPunch("MISS");

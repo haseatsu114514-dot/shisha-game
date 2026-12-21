@@ -14,7 +14,7 @@ import { KEEPSAKES } from "../core/keepsakes.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { recipeMemoKnown } from "./home-research.js";
-import { recipeMemoAfter } from "../core/recipe-book.js";
+import { recipeMemoAfter, rememberedRatio } from "../core/recipe-book.js";
 import { growthEnabled, growthView } from "../core/growth.js";
 import { growthCraftMemo } from "../core/growth-memory.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, statRatio, perkTotals } from "../core/growth-board.js";
@@ -271,29 +271,43 @@ function craftMemoRows(id, create = el) {
     create("p", { text: `直近の一台：${memo.total.toFixed(1)}点${diff == null ? "" : `（前回比 ${diff >= 0 ? "+" : ""}${diff.toFixed(1)}）`}` })];
 }
 
+function recipeLeafName(id) {
+  const flavor = DB.flavorById[id] || DB.flavors.find(f => f.family === id);
+  return String(flavor?.short_name || flavor?.name || id).split(" ").pop();
+}
+
+// 一覧と詳細には、最初に見つけた比率を同じ材料順で書く。
+export function recipeRatioText(recipe, ratio = rememberedRatio(recipe, state.recipes?.[recipe.id])) {
+  return recipe.flavors.map(id => `${recipeLeafName(id)} ${ratio[id]}`).join("：");
+}
+
 function recipeDetails(recipe, create = el) {
-  const name = (id) => {
-    const flavor = DB.flavorById[id] || DB.flavors.find(f => f.family === id);
-    return String(flavor?.short_name || flavor?.name || id).split(" ").pop();
-  };
   const entry = state.recipes[recipe.id], day = entry?.day;
-  const ratioText = (table) => recipe.flavors.map((id) => `${name(id)} ${table[id]}`).join("：");
+  const ratio = rememberedRatio(recipe, entry);
+  const others = recipe.variations ? [recipe.ratio, ...recipe.variations].filter(v => v !== ratio) : [];
+  const known = recipeMemoKnown(state, recipe);
+  const origin = known && (recipe.inspiration || recipe.occasion);
+  const firstPlace = entry?.home ? "家シーシャ" : entry?.tournament ? "大会" : "";
   const after = recipeMemoAfter(state, recipe);
   return create("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
     create("h4", { text: recipe.name }),
     create("div.recipe-detail-text", [
-      create("p", { text: `材料：${recipe.flavors.map(name).join(" ／ ")}` }),
+      create("p", { text: `材料：${recipe.flavors.map(recipeLeafName).join(" ／ ")}` }),
       // 割合の目安（HSN05）。黄金比（#627）はオーナーが確定したレシピだけにあり、無いレシピでは行を出さない（HSN07）
-      recipe.ratio ? create("p", { text: `割合の目安：${ratioText(recipe.ratio)}`, dataset: { test: "recipe-ratio" } }) : null,
-      recipe.golden ? create("p", { text: `黄金比：${ratioText(recipe.golden)}（割合）` }) : null,
+      ratio ? create("p", { text: `割合の目安：${recipeRatioText(recipe, ratio)}`, dataset: { test: "recipe-ratio" } }) : null,
+      ...others.map(v => create("p", { text: `別の比率：${recipe.flavors.map(id => v[id]).join("：")}` })),
+      recipe.golden ? create("p", { text: `黄金比：${recipeRatioText(recipe, recipe.golden)}（割合）` }) : null,
       create("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。"
         : entry?.social ? "交流で覚えた一台。同じ系統の銘柄でも作れる。"
           : entry?.memory ? "あの場面を思い出しながら書いた配合。同じ系統の銘柄でも作れる。"
             : "同じ系統の銘柄でも作れる。発見時のグラム数は記録していない。" }),
+      recipe.impression ? create("p", { text: `こんな香りかも。${recipe.impression}。` }) : null,
       ...craftMemoRows(recipe.id, create),
       create("p", { text: `${entry?.social || entry?.memory ? "記帳日" : "発見日"}：${Number.isInteger(day) && day > 0 ? `DAY ${day}` : "記録なし"}` }),
       // 自分で見つけた一台（家シーシャ HSN05・大会 HSN10）は、まだ話を聞いていない人のメモ（「○○直伝」など）は出さない
-      recipe.memo && recipeMemoKnown(state, recipe) ? create("p", { text: recipe.memo })
+      origin && firstPlace ? create("p", { text: `${firstPlace}で発見` }) : null,
+      origin ? create("p", { text: recipe.inspiration && entry?.memory ? `${origin}でひらめいた配合` : `${origin}の思い出` }) : null,
+      recipe.memo && known ? create("p", { text: recipe.memo })
         : entry?.home ? create("p", { text: "寝る前の家シーシャで、組み合わせを試していて見つけた一台。" })
           : entry?.tournament ? create("p", { text: "大会で作った配合が、そのまま一台になった。" }) : null,
       after ? create("p", { text: after }) : null,

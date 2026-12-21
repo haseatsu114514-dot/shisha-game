@@ -34,6 +34,7 @@ import { SHOP_EQUIPMENT_ART } from "./shop-equipment-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
 import { isCoal, coalStock, coalBoxPieces, addCoalBoxes } from "../core/coal-stock.js";
 import { flavorThermalGuide } from "../craft/temperature-model.js";
+import { formatForChapter } from "../craft/tournament-format.js";
 import { flavorFeatureCard, flavorTags, equipmentUse, equipmentGuide } from "../craft/flavor-guide.js";
 import { masteryLabel } from "../core/flavor-mastery.js";
 import { greetHomeShop } from "./shop-greeting.js";
@@ -42,7 +43,7 @@ export { flavorPackageArt } from "./shop-product-art.js";
 
 // 店頭に並ぶフレーバー（ch1）。定番＋レシピ帳のヒントで出てくる組み合わせの材料
 export const SHOP_FLAVORS = [
-  "mint", "double_apple", "blueberry", "vanilla", "pineapple", "coconut", "mango",
+  "mint", "double_apple", "blueberry", "strawberry", "vanilla", "pineapple", "coconut", "mango",
   "lemon", "peach", "orange", "grape", "melon", "watermelon", "banana", "cinnamon", "rose", "lychee",
   "cardamom", "lavender", "cola", "raspberry", "gum_cinnamon", "bombshell", "white_musk",
   // みんとの新作「ミント×グレープフルーツ、仕上げに蜂蜜」を自分でも組める
@@ -125,7 +126,7 @@ const FLAVOR_ART = new URL("../../img/shop/flavors.webp", import.meta.url).href;
 // 原画1774×887の切り出し範囲。品揃えが変わっても代替画像がずれないように商品IDで引く。
 const FLAVOR_BOXES = {
   mint: [24, 76, 270, 241], double_apple: [322, 78, 277, 242], blueberry: [609, 89, 280, 229],
-  vanilla: [1180, 83, 304, 246], pineapple: [1487, 28, 270, 296],
+  strawberry: [891, 75, 286, 244], vanilla: [1180, 83, 304, 246], pineapple: [1487, 28, 270, 296],
   coconut: [10, 335, 285, 265], mango: [311, 335, 296, 271], lemon: [607, 334, 283, 272],
   peach: [893, 336, 291, 266], orange: [1185, 337, 301, 268], grape: [1490, 329, 275, 276],
   melon: [19, 608, 280, 252], watermelon: [310, 607, 288, 251], banana: [607, 600, 281, 259],
@@ -354,6 +355,9 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const boxed = (item) => isCoal(item?.id);
     const onSale = (item) => forSale(item, stockChapter, state.chapter);
     const maxOf = (item, flavor) => flavor || boxed(item) ? 99 : 1;
+    // 初回のおつかいでは指定品は1箱だけ（#5875）。経費は先頭の1箱だけで、2箱目からは自費になるのに
+    // 案内文が「所持金は減らない」のまま追従せず、気づかず支払う事故があったため、数量側で1箱に止める。
+    const cartCap = (item, flavor) => firstErrand && flavor && item.id === errand ? 1 : maxOf(item, flavor);
     const lookup = (id) => listed(id) ? { item: DB.flavorById[id], flavor: true } : { item: DB.equipById[id], flavor: false };
     const order = () => {
       const rows = [];
@@ -371,7 +375,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       if (firstErrand && delta > 0 && id !== errand) { refuseOtherPurchase(); return; }
       const { item, flavor } = lookup(id);
       if (!item || !flavor && (!onSale(item) || !boxed(item) && state.owned.includes(id))) return;
-      const n = Math.max(0, Math.min(maxOf(item, flavor), (cart.get(id) || 0) + delta));
+      const n = Math.max(0, Math.min(cartCap(item, flavor), (cart.get(id) || 0) + delta));
       if (n) cart.set(id, n); else cart.delete(id);
       SE.click(); render(`${delta < 0 && n ? "minus" : "buy"}-${id}`);
     };
@@ -380,13 +384,14 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       return el("div.shop-quantity", [
         el("button.shop-step", { text: "−", disabled: !n, "aria-label": `${name}を1つ減らす`, dataset: { test: `minus-${item.id}` }, onclick: () => change(item.id, -1) }),
         el("output", { text: n, "aria-label": `${name}の購入数`, dataset: { test: `quantity-${item.id}` } }),
-        pointTo(el("button.shop-step.plus", { text: "＋", disabled: n >= maxOf(item, flavor), "aria-label": `${name}を1つ追加`, dataset: { test: `buy-${item.id}` }, onclick: () => change(item.id, 1) }),
+        pointTo(el("button.shop-step.plus", { text: "＋", disabled: n >= cartCap(item, flavor), "aria-label": `${name}を1つ追加`, dataset: { test: `buy-${item.id}` }, onclick: () => change(item.id, 1) }),
           item.id === errand && !n && flavorStock(errand) < minStock),
       ]);
     };
     const detail = (item, flavor) => {
       if (!live()) return;
       const rig = item.type === "homeware";
+      const format = item.type === "bowl" && formatForChapter(state.chapter);
       const currentId = rig ? equippedRigId(state) : state.equip[item.type];
       const current = !flavor && (!rig || isOwnedRig(state, currentId)) && DB.equipById[currentId];
       const fGuide = flavor ? flavorThermalGuide(item) : null;
@@ -396,11 +401,12 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         el("span.shop-detail-category", { text: flavor ? CAT_LABEL[flavorFamily(item)] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
         el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
-          : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),
+          : `${yen(item.buy_price)}${item.capacity ? ` ／ 通常容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),
+        format ? el("p", { text: `大会規定　全ハガル共通 ${format.grams}g`, dataset: { test: "shop-bowl-regulation" } }) : null,
         boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会が同じ形の通常炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
-        current ? el("p.shop-current", { text: `${rig && !state.equip.rig ? "自動選択" : "装備中"}：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
+        current ? el("p.shop-current", { text: `${rig && !state.equip.rig ? "自動選択" : "装備中"}：${current.name}${current.capacity ? `（通常${current.capacity}g）` : ""}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || ""), el: guide })
           : equipmentGuide(item, current?.id, undefined, guide),
       ]), options: [{ label: "一覧に戻る", value: null, primary: true, test: "shop-detail-close" }] });
@@ -559,7 +565,12 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       confirming = true;
       // 選択した商品は縦では文と二択の画面。従来の本文と同じ順に名前・個数・金額を連ねる。
       const lines = rows.map(r => [`${shopListName(r.item)} × ${r.quantity}`, priceText(r.cost)]);
-      const orderBody = vertical ? lines.flat().join("").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      if (vertical && session.chapter === 1) {
+        const total = rows.reduce((sum, row) => sum + row.cost, 0);
+        const budget = purchaseBudget(cart.get(errand) || 0);
+        lines.push(total > budget ? ["不足", priceText(total - budget)] : ["購入後の残金", priceText(session.money - total)]);
+      }
+      const orderBody = vertical ? (session.chapter === 1 ? lines.map(pair => pair.join(" ")).join(" ／ ") : lines.flat().join("")).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
         : el("div.shop-order", lines.map(([name, price]) => el("p", [el("span", { text: name }), el("b", { text: price })])));
       const clear = await modal({ title: "選択した商品", className: "shop-dialog", body: orderBody, options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
       confirming = false;

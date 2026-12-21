@@ -1,4 +1,4 @@
-// 水入れ、詰め方、穴数選びで共用する横目盛り。針で刺す間は場所を空けて小さな計器に戻す。
+// 水入れ、詰め方、穴あけで共用する横目盛り。針で刺す間も現在と完成予想を同じ位置で比べる。
 import { el } from "../../../core/util.js";
 import { DRAW_LEVELS } from "../../../core/judge-preferences.js";
 

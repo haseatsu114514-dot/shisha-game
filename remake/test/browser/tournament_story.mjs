@@ -193,7 +193,7 @@ await suite('tournament-story',async check=>{
     });
     await page.locator('[data-test="vt-title-continue"]:enabled').tap();
     try {
-      await page.locator('.vn-loading', { hasText: '開会式を準備しています' }).waitFor({ state: 'attached' });
+      await page.locator('[data-test="vt-cover-text"] .vt-cover-line', { hasText: '開会式を準備しています' }).waitFor({ state: 'attached' });
     } finally { release(); }
     const retry = page.locator('[data-test="vt-tournament-retry"]');
     await retry.waitFor();

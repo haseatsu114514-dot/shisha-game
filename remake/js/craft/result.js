@@ -18,6 +18,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { craftRankProgress } from "./rank-hud.js";
 import { mixColor } from "./art.js";
 import { SENSU_BAR } from "./score.js";
+import { careRounds, lastBallot } from "./tournament-format.js";
 import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
 import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js";
 import { craftRecognition } from "./recognition.js";
@@ -164,7 +165,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
       ]),
       judgePanel(table, attempt?.rulesVersion >= 2 ? [] : ["sensu"], sakurai?.extra),
     ]),
-    el("div.sd-status.ts-vote-late", [el("span", { text: "ここまでの制作" }), el(`b.craft-evaluation.${review.tone}`, { text: review.mark }), el("span", { text: round === 3 ? "次は2回目の調整" : round === 2 ? "次は1回目の調整" : "準備工程の得票" })]),
+    el("div.sd-status.ts-vote-late", [el("span", { text: "ここまでの制作" }), el(`b.craft-evaluation.${review.tone}`, { text: review.mark }), el("span", { text: round === 3 ? "次は2回目の調整" : round === 2 ? (careRounds(cs) === 1 ? "次は最後の調整" : "次は1回目の調整") : "準備工程の得票" })]),
     recognition?.summary ? el("p.sd-recognition.ts-vote-late", { text: recognition.summary, dataset: { test: "standings-recognition" } }) : null,
     el("div.sd-feed", [el("b.sd-feed-tag", { text: "速報" }), el("div.sd-feed-lines.ts-vote-late", (sakurai ? sakurai.feed : feed).map((t) => el("div", { text: t }))), next]),
   ]);
@@ -263,7 +264,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
  */
 function sakuraiBoard(p, index) {
   const info = SAKURAI.rounds[index], next = SAKURAI.rounds[index + 1];
-  const points = ch1RoundPoints("uezono", index);
+  const points = ch1RoundPoints("uezono", index, p);
   const allocation = p.personalBallots ? "投入する点数は審査員次第" : p.comparisonBallot ? `本命に${points - 1}票・比較票1票`
     : points === 2 ? "1位も2位も1票" : "1位に2票・2位に1票";
   const views = p.views?.[index] || {}, picks = p.picks?.[index] || {};
@@ -271,7 +272,7 @@ function sakuraiBoard(p, index) {
   const short = (id) => JUDGE_LOOK[id]?.short || judgeName(id);
   const mine = JUDGES.map(({ id }) => `${short(id)} ${Number(views[id]?.hajime ?? 0).toFixed(1)}`).join(" ／ ");
   const nextNote = index === 0 ? `次は提供の一台。${Object.entries(SAKURAI.focus).map(([id, f]) => `${short(id)}は${f.label}`).join("・")}を見る`
-    : index === 1 ? "次は1回目の調整。温度計の攻めの帯で整え終えると、審査が伸びる"
+    : index === 1 ? `次は${careRounds(p) === 1 ? "最後" : "1回目"}の調整。温度計の攻めの帯で整え終えると、審査が伸びる`
       : p.rivalForm ? "次は2回目の調整。台の温度と攻めの帯が最後の審査に効く"
     : "次は2回目の調整。なるは崩れず、最後はみんとが攻めてくる";
   return {
@@ -429,7 +430,7 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
   const modern = attempt?.rulesVersion >= 2;
   const table = modern ? attempt.voteAttempt.votes : pointTable(rank);
   const base = modern ? attempt.voteAttempt.baseVotes : null;
-  // 新規試合は、最後の回（2回目の調整）の票がまだ画面に出ていない。3人の票 → 千翠の最後の1点、の順に見せる（TSH03）。
+  // 新規試合は、最後の調整の票がまだ画面に出ていない。3人の票 → 千翠の最後の1点、の順に見せる（TSH03）。
   const last = modern ? attempt.voteAttempt.finalVotes : null;
   const opening = last ? Object.fromEntries(JUDGE_IDS.map((j) => [j, Object.fromEntries(CONTESTANTS.map((id) => [id, (table[j]?.[id] || 0) - (last[j]?.[id] || 0)]))])) : null;
   const beforeTable = modern ? attempt.voteAttempt.beforeLast : table;
@@ -465,7 +466,7 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
     faceOf(judge, ".judge-face"), el("b", { text: JUDGE_LOOK[judge]?.short || judgeName(judge) }), el("i.judge-pips")])));
   if (opening && showMoves()) ov.append(callers);
   ceremony = opening ? voteCeremony({
-    ballot: { chapter: 1, round: 4, event: "SMOKE CROWN CUP", craft },
+    ballot: { chapter: 1, round: lastBallot(attempt?.voteAttempt ?? craft), event: "SMOKE CROWN CUP", craft },
     host: ov, judges: JUDGE_IDS, contestants: CONTESTANTS, before: opening, after: beforeTable, base: base || {},
     rankBefore: ranked(openingTotals), rankAfter: ranked(before),
     rowOf, pointsOf: (row) => row.querySelector(".nc-pt"), medalOf: (row) => row.querySelector(".nc-rank"),
@@ -549,10 +550,10 @@ export async function resultTable(cs, rank, attempt = null) {
     const t = totals(table, JUDGES.length, baseVotes);
     const progress = attempt?.rulesVersion >= 2 ? attempt.voteAttempt : null;
     const standings = progress?.result.rows || ordered(t).map(id => ({ id, rank: rankOf(id, t), points: t[id] }));
-    const reason = tournamentResultReason(standings, { rounds: progress?.picks, beforeLast: ch1BeforeLastStandings(progress, cs.total) });
+    const reason = tournamentResultReason(standings, { rounds: progress?.picks, careCount: careRounds(cs), beforeLast: ch1BeforeLastStandings(progress, cs.total) });
     const order = standings.map(row => row.id);
     const P = cs.parts || {};
-    // 最終投票（3回目）で入った分。順位表のゲージの先を光らせ、点の下に「+n」と出す。
+    // 最終投票で入った分。順位表のゲージの先を光らせ、点の下に「+n」と出す。
     const lastGain = id => progress?.finalVotes ? JUDGES.reduce((n, j) => n + (progress.finalVotes[j.id]?.[id] || 0), 0) : 0;
     const rows = order.map((id, i) => el(`div.rt-row${id === "hajime" ? ".me" : ""}`, { style: { "--i": String(3 - i) }, dataset: { id, rank: String(attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)) } }, [
       el("span.rt-rank.rank-medal", { text: `${attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)}位` }), faceOf(id, ".rt-face"),
@@ -573,7 +574,8 @@ export async function resultTable(cs, rank, attempt = null) {
       el("h4", { text: "あなたの一台" }),
       progress?.lastPoint && progress.beforeLast ? el("small", { text: `千翠の最後の1点は、${nameOf(progress.lastPoint)}へ。` }) : null,
       Number.isFinite(cs.pull?.temp) && !cs.pull.failed ? actualExpressionCard(cs, cs.pull.temp) : null,
-      ...[["水入れ", P.water], ["穴あけ", P.holes], ["炭焼き", P.heat], ["完成品", P.shisha], ["調整1回目", P.care1], ["調整2回目", P.care2]]
+      ...[["水入れ", P.water], ["穴あけ", P.holes], ["炭焼き", P.heat], ["完成品", P.shisha],
+        ...Array.from({ length: careRounds(cs) }, (_, i) => [`調整${i + 1}回目`, P[`care${i + 1}`]])]
         .filter(([k, v]) => !(k === "穴あけ" && cs.foilSkipped) && (k !== "水入れ" || Number.isFinite(v))).map(([k, v]) =>
         el("div.rt-part", [el("span", { text: k }), evaluation(v), el("small", { text: evaluationOf(v || 0).label })])),
       // 完成品の中身（P7）。攻めた構成（4点置き・詰め方など）の見返り（煙・味）と代償（焦げやすさ）が読めるように
@@ -616,8 +618,7 @@ export async function resultTable(cs, rank, attempt = null) {
         ["炭焼き", cs.heat?.score ?? P.heat],
         ["蒸らし", cs.steam?.score],
         ["吸い出し", cs.pull?.score],
-        ["調整 1", cs.careHistory?.[0]?.score ?? P.care1],
-        ["調整 2", cs.careHistory?.[1]?.score ?? P.care2],
+        ...Array.from({ length: careRounds(cs) }, (_, i) => [`調整 ${i + 1}`, cs.careHistory?.[i]?.score ?? P[`care${i + 1}`]]),
       ],
       taste: cs.stats ? [
         ["香り", cs.stats.aroma],

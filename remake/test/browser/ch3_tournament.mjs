@@ -274,7 +274,9 @@ await suite("ch3-tournament", async check => {
     const result = state.flags._ch3_tournament.result;
     assert.equal(state.flags._ch3_tournament.voted, 4);
     assert.equal(state.flags._ch3_tournament.history.length, 1);
-    assert.equal(result.careHistory.length, 2);
+    assert.deepEqual(result.careHistory.map(care => care.elapsedMinutes), [15, 30, 45]);
+    assert.equal(state.flags._ch3_tournament.step, 12);
+    assert.equal(state.flags._ch3_tournament.craft.mixInfo.total, 20);
     assert.equal(result.win, result.rank === 1);
     assert.equal(result.rank, 1, "A Chapter 2 level character should be able to win with a well-made craft");
     assert.equal(state.flags._ch3_tournament_won, undefined,

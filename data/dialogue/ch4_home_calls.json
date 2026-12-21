@@ -335,7 +335,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "抹茶よりは明るくて、メロンソーダよりは濃い、くらいです"
+          "text": "まっちゃよりは明るくて、メロンソーダよりは濃い、くらいです"
         },
         {
           "speaker": "minto",
@@ -627,7 +627,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……tonariの窓から見た空と、半分ずつにして描いてます"
+          "text": "……猫の後ろに、そっちの空と、tonariの窓から見た空を、半分ずつ"
         },
         {
           "speaker": "tsumugi",
@@ -665,7 +665,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……はい。猫の耳の葉っぱも、白っぽくしておきます"
+            "text": "……はい。猫の右耳だけ、昼のほうに、はみ出してます"
           }
         ],
         "sky_cat": [
@@ -682,7 +682,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "猫の耳の葉っぱも、白っぽくしておきます"
+            "text": "猫の右耳だけ、昼のほうに、はみ出してます"
           }
         ]
       }

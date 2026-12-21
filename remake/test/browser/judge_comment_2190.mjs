@@ -37,7 +37,8 @@ await suite("judge-comment-2190", async check => {
     await dialog.locator(".ballot-next").tap();
     await line.waitFor();
     assert.equal(await dialog.getAttribute("data-judge"), "dr_charcoal");
-    assert.match(await line.innerText(), /熱加減/);
+    // 第1章では調整1回目が最終。提供と調整の両方が適温だったときの講評。
+    assert.equal(await line.innerText(), "最後まで、熱の加減が私にはちょうどいいです");
     await dialog.locator(".ballot-skip").tap();
     await page.locator('[data-test="standings-next"]').tap();
     await page.evaluate(() => window.standingsDone);

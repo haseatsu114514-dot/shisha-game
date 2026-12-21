@@ -89,6 +89,23 @@ try {
     if (character === "tsumugi") assert(!result.first.some((t) => /約[5５]万/.test(t)), "SNS revealed too early");
   }
 
+  // EDENの初注文をロード後の4回目に思い出す。注文の記録がない旧セーブは従来の「甘い」。
+  const orders = ["甘いのが吸いたい", "さっぱりしたい", "変わり種", "銘柄を任せた"];
+  for (const choice of [0, 1, 2, 3, null]) {
+    const fourth = await page.evaluate(async (choice) => {
+      const { core, read } = window.relationshipProbe;
+      core.newGame();
+      core.state.phase = "daily";
+      if (choice !== null) await read("ch1_adam_first", [choice]);
+      core.state.story.adam = 3;
+      core.saveToSlot("suien_remake_slot1");
+      core.newGame();
+      core.loadFromSlot("suien_remake_slot1");
+      return read("ch1_adam_fourth");
+    }, choice);
+    assert.deepEqual(orders.filter((order) => fourth.some((t) => t.includes(order))), [orders[choice ?? 0]], `EDEN: ${choice ?? "legacy"}`);
+  }
+
   // 選ばなかった分岐・存在しないIDは残らず、同じ会話を再読しても増えない。
   const branch = await page.evaluate(async () => {
     const { core, read } = window.relationshipProbe;
@@ -125,6 +142,7 @@ try {
     await read("ch1_tsumugi_first");
     const third = await read("ch1_tsumugi_third");
     await read("ch1_tsumugi_fourth", [1, 1]);
+    const earlier = relationships.relationshipReflectionLines().map(l => l.text);
     await read("ch1_tsumugi_fifth");
     await read("ch1_minto_first");
     await read("ch1_naru_first");
@@ -135,13 +153,14 @@ try {
     const four = relationships.relationshipReflectionLines();
     const night = await read("ch1_day7_last_night", [1, 0]);
     core.saveToSlot("suien_remake_slot2");
-    return { third, three, four, night, noBonus, saved: core.state.relationshipMemories.slice() };
+    return { third, earlier, three, four, night, noBonus, saved: core.state.relationshipMemories.slice() };
   });
   assert(mixed.third.some((t) => /約[5５]万/.test(t)), "SNS count not interpolated");
   assert(!mixed.third.some((t) => t.includes("{tsumugiFollowers}")));
   assert.equal(mixed.three.length, 5);
-  assert(mixed.three.some((t) => t.includes("見てきたものが混ざって")));
-  assert(!mixed.three.some((t) => t.includes("葉っぱがない日の猫も")), "Older memory repeated");
+  assert(mixed.three.some((t) => t.includes("俺のいるtonariの窓辺で")));
+  assert(mixed.earlier.some(t => t.includes("俺の手が何度も出てきた")));
+  assert(!mixed.three.some(t => t.includes("俺の手が何度も出てきた")), "Older memory repeated");
   assert(mixed.noBonus, "Mixed reflection changed state");
   assert.equal(mixed.four.length, 5);
   assert(!mixed.four.some((l) => l.text.includes("つむぎ")), "Fourth person retained over the newest three");

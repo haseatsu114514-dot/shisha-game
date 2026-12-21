@@ -91,7 +91,7 @@ assert.equal(loaded.inbox[0].read, true);
   const { startNextCycle } = await import('../js/core/cycle-start.js');
   const { recoverTournamentResources } = await import('../js/chapters/tournament-resource-snapshot.js');
   const mix = { dobaj_double_apple: 4, absal_double_apple: 1, mint: 2, absal_mint: 1, strawberry: 4 };
-  const merged = { double_apple: 5, mint: 3, afsahr_strawberry: 4 };
+  const merged = { double_apple: 5, mint: 3, strawberry: 4 };
   const flavorStock = { ...mix, double_apple: 10, dobaj_mint: 7, afsahr_strawberry: 12, cool_mint: 0 };
   const flavorMastery = { mint: 36, dobaj_mint: 24, double_apple: 6, absal_double_apple: 18, strawberry: 48, afsahr_strawberry: 32 };
   const old = { ...core.newState(), flavorStock, flavors: Object.keys(flavorStock), flavorMastery,
@@ -99,7 +99,7 @@ assert.equal(loaded.inbox[0].read, true);
       { type: 'flavor', flavorId: 'strawberry', name: 'AF ストロベリー（5g）', grams: 5 },
       { type: 'flavor', flavors: [{ id: 'dobaj_mint', grams: 6 }, { id: 'mint', grams: 3 }] },
     ] } },
-    growth: { memory: { lastMix: mix, crafts: { _free: { mix, total: 92 } } } },
+    growth: { memory: { lastMix: mix, homeTrials: [{ day: 4, mix }], crafts: { _free: { mix, total: 92 } } } },
     staffPractice: { day: '1:1', used: { mint: 2, dobaj_mint: 3 } },
     tournament: { stockSnap: flavorStock, entryResources: { flavorStock }, victory: { voteMix: mix } },
     flags: { _prep_flavor: 'strawberry', _craft_practice_runs: [{ mix }], _craft_last_preparation: { trial: { mix } },
@@ -108,14 +108,15 @@ assert.equal(loaded.inbox[0].read, true);
         craft: { mix, masteryAtStart: flavorMastery, mixInfo: { recipe: { flavors: ['strawberry', 'mint'] } } } },
       _ch4: { match: { entry: { flavorStock } } }, _ch5: { secondCup: { mix } } } };
   const checkInventory = save => {
-    assert.deepEqual(save.flavorStock, { double_apple: 15, mint: 10, afsahr_strawberry: 16, cool_mint: 0 });
-    assert.deepEqual(save.flavors, ['double_apple', 'mint', 'afsahr_strawberry', 'cool_mint']);
+    assert.deepEqual(save.flavorStock, { double_apple: 15, mint: 10, strawberry: 4, afsahr_strawberry: 12, cool_mint: 0 });
+    assert.deepEqual(save.flavors, ['double_apple', 'mint', 'strawberry', 'afsahr_strawberry', 'cool_mint']);
     assert.deepEqual(save.flavorMastery, { double_apple: 18, mint: 36, strawberry: 48 });
     assert.deepEqual(save.kuji.g1000, { order: [1, 0], drawn: 1, prizes: [
-      { type: 'flavor', flavorId: 'afsahr_strawberry', name: 'アフサール ストロベリー（5g）', grams: 5 },
+      { type: 'flavor', flavorId: 'strawberry', name: 'AH ストロベリー（5g）', grams: 5 },
       { type: 'flavor', flavors: [{ id: 'mint', grams: 6 }, { id: 'mint', grams: 3 }] },
     ] });
     assert.deepEqual(save.growth.memory.lastMix, merged);
+    assert.deepEqual(save.growth.memory.homeTrials, [{ day: 4, mix: merged }]);
     assert.deepEqual(save.growth.memory.crafts._free, { mix: merged, total: 92 });
   };
   files.set(core.SAVE_KEY, JSON.stringify(old));
@@ -123,8 +124,8 @@ assert.equal(loaded.inbox[0].read, true);
   checkInventory(migrated);
   const { flags, tournament } = migrated;
   assert.deepEqual(migrated.staffPractice.used, { mint: 5 });
-  assert.equal(flags._prep_flavor, 'afsahr_strawberry');
-  assert.deepEqual(flags._home_research.berry, { short: 'afsahr_strawberry', long: 'mint', mix: merged });
+  assert.equal(flags._prep_flavor, 'strawberry');
+  assert.deepEqual(flags._home_research.berry, { short: 'strawberry', long: 'mint', mix: merged });
   const attempt = flags._ch2_tournament;
   for (const record of [attempt.craft, flags._craft_practice_runs[0], flags._craft_last_preparation.trial, flags._ch5.secondCup]) {
     assert.deepEqual(record.mix, merged);

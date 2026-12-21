@@ -50,19 +50,19 @@ const SQUARE_PINS = {
     tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
     minto: [26, 72], adam: [66, 80], axe_bar: [41, 77], c_station: [88, 80], ch5_to_tokyo: [12, 82],
   },
-  // 柚ヶ谷。駅前からデッキでホールへ。駅前の通りに面した店と、裏道側から見える建物を区別する。
+  // 柚ヶ谷。駅裏に銭湯とTRPGバー。県大会ホールとC.STATIONは同じビルの別階。侠煙堂は路地の雑居ビル2階。
   widehanga: {
-    station: [23, 20], ch2_c_station: [49, 26], ch2_tournament_hall: [80, 18],
-    ch2_aquarium: [16, 41], ch2_shop: [50, 46], ch2_ageha: [81.5, 41],
-    ch2_sento: [18, 65], ch2_kumicho: [83, 61], ch2_rei: [57, 74],
-    rojiura_cinema: [32.5, 80], trpg_bar: [86.5, 80], ch5_lab: [12, 78],
+    station: [31, 23.5], ch2_c_station: [68.5, 23.5], ch2_tournament_hall: [81.5, 19],
+    ch2_aquarium: [13.5, 42], ch2_shop: [50, 40.5], ch2_ageha: [83.5, 35],
+    ch2_sento: [35, 11.5], ch2_kumicho: [88, 50.5], ch2_rei: [54, 65.5],
+    rojiura_cinema: [28.5, 68.5], trpg_bar: [19.5, 13.5], ch5_lab: [12.5, 85],
   },
-  // 東京。mukai と奥の部屋・屋根裏は高架沿いの木造店。ジムは鉄橋の右の高架下、空港バスは橋の南の通り。
+  // 東京。配送車は東京店の裏、空港バスは駅前。mukaiと奥の部屋・屋根裏は同じ木造店。雲窯は池へ抜ける路地。
   tokyo: {
-    home: [10.5, 35], shop: [29, 30], enmaku: [31, 48], saku: [31, 48],
-    mukai: [9.5, 60], room: [20.5, 57], attic: [20.5, 57], volk: [62, 51], steve: [44, 54],
-    club: [31, 85], gym: [87.5, 35], park: [65, 78], shrine: [86, 81], kumogama: [75, 18],
-    ch5_to_dubai: [82, 54],
+    home: [21, 30.5], shop: [33, 28], enmaku: [36.5, 53], saku: [36.5, 53],
+    mukai: [7.5, 53.5], room: [17.5, 51], attic: [17.5, 51], volk: [47.5, 73], steve: [17.5, 67.5],
+    club: [36, 84.5], gym: [85.5, 32], park: [67.5, 73], shrine: [86, 72.5], kumogama: [71, 54.5],
+    ch5_to_dubai: [53, 22.5],
   },
   // ドバイ。屋敷の中庭と客間は左上、空港は東岸。砂漠へ向かう道は左下の橋を挟んだ両岸。
   dubai: {

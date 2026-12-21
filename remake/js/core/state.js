@@ -23,7 +23,7 @@ export const SAVE_KEY = "suien_remake_save";
 const INTERRUPTED_KEY = "suien_remake_interrupted";
 const PREVIOUS_KEY = "suien_remake_before_replace";
 export const CONFIG_KEY = "suien_remake_config";
-export const SCHEMA = 35; // 35: 葉っぱ耳の郵便猫を荊姫の本へ（TSG38）。棚の本・買った本を付け替え / 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
+export const SCHEMA = 35; // 35: 葉っぱ耳の郵便猫をいばら姫の本へ（TSG38）。棚の本・買った本を付け替え / 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
 // 実際の任意交流で好感度を育てられる人物。占い・STATUS・初対面報酬で共用する。
 // ひよりは交流機会が少なくても対象に残す（Issue #2750）。
@@ -63,6 +63,22 @@ export let state = null;
 /** 周回ごとの一意なID。真エンド記録の冪等化と誤ロード防止に使う（設計書 §1.1） */
 export function newCycleId() {
   return `c${Date.now().toString(36)}_${Math.floor(Math.random() * 0x100000000).toString(36)}`;
+}
+
+/** ダイジェストの記録（#5332・core/relationship-digests.js）を正す。壊れた件は捨て、同じダイジェストは後に読んだ方だけを残す。 */
+export function sanitizeRelationshipDigests(value) {
+  if (!Array.isArray(value)) return [];
+  const kept = [];
+  for (const item of value) {
+    if (!item || typeof item.id !== "string" || !item.id) continue;
+    const entry = { id: item.id };
+    if (Number.isInteger(item.chapter) && item.chapter > 0) entry.chapter = item.chapter;
+    if (typeof item.when === "string" && item.when) entry.when = item.when;
+    const old = kept.findIndex(e => e.id === entry.id);
+    if (old >= 0) kept.splice(old, 1);
+    kept.push(entry);
+  }
+  return kept;
 }
 
 export function newState() {
@@ -113,13 +129,14 @@ export function newState() {
     pendingInvite: null, // day/slot/originIdつきの予約
     inbox: [],                 // LIME の受信箱 [{id, day, msg, read, done, log}]（朝に届き、好きなときに読む）
     relationshipMemories: [],   // 読んだ交流だけを残す。人数・恋愛・大会の加点には使わない
+    relationshipDigests: [],    // 読み終えた好感度イベントのダイジェスト（読んだ順。{id, chapter, when}。#5332）
     trpg: { stock: [], owned: [], cleared: {}, shifts: [], club: { founded: null, members: {} } },
     recipes: {},               // 発見したレシピ
     keepsakes: [],             // 購入・入手した記念品のID（売却しない）
     best: {},                  // 練習ドリルの自己ベスト（0..2）
     rehearsal: null,           // 前日リハーサルの出来（great/good/rough）
     tournament: { attempts: 0, lastRank: null, losses: 0, lastLossAttempt: null, retryAssist: false },
-    // MOKUMOKUパッキー（日常スロット）。抽選は seed＋総回転数の決定論＝ロードしても結果は変わらない
+    // MOKUMOKUココタン（日常スロット）。抽選は seed＋総回転数の決定論＝ロードしても結果は変わらない
     reel: {
       seed: (Math.random() * 0x100000000) >>> 0,
       count: 0, missRun: 0, bonusGap: 0, zoneLeft: 0, bonusCount: 0, freezeCount: 0,
@@ -128,7 +145,7 @@ export function newState() {
       installed: false,        // C.STATIONの初回来場・参加登録で導入
       introDone: false,
       lastChapter: 0,
-      note: {},                // パッキースロットノート（役ごとの回数・ハマり・当たり履歴・フリーズ殿堂入り）
+      note: {},                // ココタンスロットノート（役ごとの回数・ハマり・当たり履歴・フリーズ殿堂入り）
       setting: 0,              // 設定1〜6（0=未決定。シードから決める）。観音堂で引き直す（#621）
       settingDraws: 0,         // 設定の引き直し回数
       settingSince: null,      // 今の設定になった日 {chapter, day}。7日で自動で変わる
@@ -278,7 +295,6 @@ export function legacyFreeTickets(free) {
 
 // くじの景品とLIMEの本文は、受け取った時点の商品名をセーブに持つ。
 const currentFlavorText = text => text.replace(/\bAF(?= )/g, "AH")
-  .replace(/(?:AH|アルファーヘブン) ストロベリー/g, "アフサール ストロベリー")
   .replace(/(?:ドバジ|アフサール) (ミント|ダブルアップル)/g, "AH $1");
 
 const currentLeaf = id => typeof id === "string" && Object.hasOwn(RETIRED_FLAVOR_IDS, id) ? RETIRED_FLAVOR_IDS[id] : id;
@@ -316,7 +332,7 @@ export function migrateFlavorIds(s) {
   const f = s.flags || {}, memory = s.growth?.memory, first = f._ch1_opening?.firstBrew;
   if (f._prep_flavor) f._prep_flavor = currentLeaf(f._prep_flavor);
   mergeLeafAmounts(memory?.lastMix);
-  for (const records of [memory?.crafts, f._craft_practice_runs, f._craft_last_preparation, f[RESEARCH_FLAG]]) {
+  for (const records of [memory?.crafts, memory?.homeTrials, f._craft_practice_runs, f._craft_last_preparation, f[RESEARCH_FLAG]]) {
     for (const row of Object.values(records || {})) mergeLeafAmounts(row?.mix);
   }
   for (const note of Object.values(f[RESEARCH_FLAG] || {})) {
@@ -518,6 +534,8 @@ function migrate(s) {
   s.relationshipMemories = Array.isArray(s.relationshipMemories)
     ? [...new Set(s.relationshipMemories.filter((id) => typeof id === "string"))]
     : [];
+  // ダイジェストの記録も、読んだものだけ。導入前の保存は空から始め、既読・好感度から補わない（#5332）。
+  s.relationshipDigests = sanitizeRelationshipDigests(s.relationshipDigests);
   // グラム在庫の導入前のセーブ: 持っていたフレーバーは1箱（50g）ぶんとして引き継ぐ
   if (!s.flavorStock) {
     s.flavorStock = Object.fromEntries((s.flavors || ["double_apple"]).map((id) => [id, 50]));
@@ -526,7 +544,7 @@ function migrate(s) {
   // スキーマ14。旧無料プレビューの試遊から購入・クリアを推測しない。
   const trpg = record(s.trpg);
   // スキーマ29。旧セーブの完了概要は維持し、保存されていない卓の台詞・選択・出目は補わない。
-  // スキーマ35: 葉っぱ耳の郵便猫（leaf-mail）は荊姫の本（thorn-princess）に替わった（TSG38）。棚の本と買った本だけ付け替える。
+  // スキーマ35: 葉っぱ耳の郵便猫（leaf-mail）はいばら姫の本（thorn-princess）に替わった（TSG38）。棚の本と買った本だけ付け替える。
   // 遊び終えた記録は旧い本のまま残す（引退した本として部の点に数え、最終シナリオの条件にも数える）。
   const renamedBook = id => oldSchema < 35 && id === "leaf-mail" ? "thorn-princess" : id;
   const ids = value => [...new Set((Array.isArray(value) ? value : []).filter(id => typeof id === "string" && id).map(renamedBook))];

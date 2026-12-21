@@ -1,8 +1,6 @@
 // ライバルとの1対1のシーシャバトルの本体（Issue #5239）。地図のVSの入口（daily/battle-trial.js）から呼ばれる。
 // 形は第1章DAY7のなる戦（chapters/naru-match.js）と同じ: VS演出 → 実制作 → 常連3人による投票。第1章の本編勝負の採点は変えない。
-// 勝敗の扱いはオーナー決定（#5239）:
-// - 勝つと経験値をそこそこもらい、state.flags._battle_wins に記録する（心得の盤のライバルマスの解放）。
-//   あわせて、その章ではその相手に再挑戦できない（_battle_chapter_wins。第5章だけは消費せず何度でも挑める）。
+// - 勝つと経験値をもらい、心得の盤のライバルマスを解放する。勝った相手との再戦は次の周回から。
 // - 同票は決選で決着。負けは記録も消費もなく、また挑める。
 // - 第5章では「練習」「リハーサル」の言い回しを使わない。
 // 日・体力・お金・素材は変えない（なる戦と同じく、制作は素材を消費しない形で回す）。
@@ -12,6 +10,7 @@ import { clamp } from "../core/util.js";
 import { gainExp } from "../core/growth.js";
 import { growthLesson, precisionBonuses } from "../core/growth-effects.js";
 import { castRivalBallots } from "./rival-ballot.js";
+import { battleBeatenThisCycle } from "./battle-trial.js";
 import { craftTest } from "../craft/test-controls.js";
 import { computeShisha } from "../craft/score.js";
 import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
@@ -57,9 +56,9 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
   return { ...vote, score, baseline, failed: false };
 }
 
-/** 勝利の記録。盤の解放（_battle_wins）と、その章の枠（_battle_chapter_wins）。どちらも周回でリセットされる個人フラグ。 */
+/** 相手ごとに初勝利とその章を記録する。次の周回では両方ともリセットする。 */
 export function recordBattleWin(s, who) {
-  if (!s || !Object.hasOwn(RIVAL_BATTLE_BASE, who)) return false;
+  if (!s || !Object.hasOwn(RIVAL_BATTLE_BASE, who) || battleBeatenThisCycle(s, who)) return false;
   s.flags ||= {};
   (s.flags._battle_wins ||= {})[who] = true;
   (s.flags._battle_chapter_wins ||= {})[who] = s.chapter || 1;
@@ -98,7 +97,7 @@ export function rivalBattleAside(who, step, cs, s = state) {
   if (step !== "pull" || !cs.pullDone || cs.pull?.failed || !Number.isFinite(cs.pull?.temp)) return "";
   // 習得しただけでは触れない。今回の制作で技が出たときは教えた本人が先に気付く。
   // なるの「配合の勘」は家と大会での発見専用。一台勝負では通常の金・虹に反応する。
-  if (who === "kuraudo" && precisionBonuses(s, cs).crimson > 0) return "……見事な紅蓮だ";
+  if (who === "kuraudo" && precisionBonuses(s, cs).crimson > 0) return "……見事な紅炎だ";
   if (who === "kumicho" && cs.steam?.zeroSteam) return "蒸らしなしも板についたねえ";
   if (who === "master_hookah" && cs.pull.dragonSmoke) return "おお、君の煙にも龍が出たね";
   // この後の調整で葉が傷むと帯が変わる。提供時の温度計と同じ境界で判定する。
@@ -122,7 +121,7 @@ const RESULT_LINES = {
   naru: {
     win: [["naru", "……やるじゃねえか。ノートの右側、今日からお前の場所だな"], ["hajime", "（なるさんに勝った。……この一台、覚えておこう）"]],
     lose: [["naru", "まだまだ。右側は空けとくから、また並べに来いよ"], ["hajime", "（次は、俺の一台が選ばれるように）"]],
-    draw: [["naru", "甲乙つけがてえな。……よし、次で決めようぜ"]],
+    draw: [["naru", "いい勝負だな。……よし、次で決めようぜ"]],
   },
   adam: {
     win: [["adam", "参ったな。……常連の顔が、目に浮かぶ一台だった"], ["hajime", "（アダムさんに勝てた。でも、気を抜くな）"]],
@@ -142,18 +141,18 @@ const RESULT_LINES = {
   kumicho: {
     win: [["kumicho", "やるじゃねえか、あんちゃん。客の肩の力が、すっと抜けてたよ"], ["hajime", "（神崎さんに勝てた。……稽古の成果かな）"]],
     lose: [["kumicho", "惜しいねえ。でも、悪い煙じゃなかったよ。また稽古といきやしょう"], ["hajime", "（次は、もっとくつろげる一台を）"]],
-    draw: [["kumicho", "こりゃあ、甲乙つけられねえや。次で決めやしょう"]],
+    draw: [["kumicho", "こりゃあ、どっちも譲らねえや。次で決めやしょう"]],
   },
   kuraudo: {
     win: [["kuraudo", "……いい音だった。俺のより、残る一台だった"], ["hajime", "（クラウドさんに勝てた。……この曲、また聴きたいな）"]],
     lose: [["kuraudo", "……まだ、最初の音だけだ。続きは、また今度"], ["hajime", "（次は最後の音まで、香りで追いかけよう）"]],
-    draw: [["kuraudo", "……甲乙、つけがたい。次で決めよう"]],
+    draw: [["kuraudo", "……互角だな。次で決めよう"]],
   },
 };
 const GENERIC_LINES = {
   win: [[null, "一台勝負は、はじめの勝ちだった。"]],
   lose: [[null, "一台勝負は、相手の勝ちだった。……また挑もう。"]],
-  draw: [[null, "甲乙つけがたい一台勝負だった。"]],
+  draw: [[null, "一台勝負は、引き分けだった。"]],
 };
 /** 勝敗のあとの場面の行（{ speaker, text } の配列）。 */
 export function rivalBattleResultLines(who, result, s = state) {
@@ -176,7 +175,7 @@ export function rivalBattleResultLines(who, result, s = state) {
  */
 export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) {
   const owner = state;
-  if (!owner || rivalBaseline(who, owner) == null) return null;
+  if (!owner || rivalBaseline(who, owner) == null || battleBeatenThisCycle(owner, who)) return null;
   const chapter = owner.chapter, day = owner.day, slot = owner.slot;
   const current = () => state === owner && owner.chapter === chapter && owner.day === day && owner.slot === slot && (!isCurrent || isCurrent());
   const { playDuel, playDuelResult } = await import("../chapters/battle-versus.js");
@@ -204,8 +203,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
       failed: match.failed, runoff: !!match.runoff, health: cs.condition.health });
   }
   let earned = 0;
-  if (match.result === "win") {
-    recordBattleWin(owner, who);
+  if (match.result === "win" && recordBattleWin(owner, who)) {
     earned = gainExp(RIVAL_BATTLE_EXP, { key: "rival_battle", tag: "バトル勝利" });
   }
   save();

@@ -1,4 +1,5 @@
 // 投票の講評。配合、各工程で記録した温度、完成した一台の制作ランクを読む。
+import { lastBallot, ballotTastingRound } from "./tournament-format.js";
 import { drawMatchBonus, finalDrawBonus } from "./draw-feel.js";
 import { DB } from "../core/data.js";
 import { pickFresh } from "../core/util.js";
@@ -55,14 +56,15 @@ export function ballotFlavorComment(judge, mix, requiredFlavor) {
 /** 投票の回は準備が1、試喫の回は準備が0。本人の重視回だけ、配合やランクに代えて感想を出す。 */
 export function ballotTastingComment(judge, round, craft, recipients, finalOnly = false) {
   // 最後にだけ投票する試合では、提供や調整1回目を重視する人もここでその一口を振り返る。
-  const note = finalOnly && round === 4 ? judgeTastingNote(craft, judge) : judgeTastingNote(craft, judge, round - 1);
+  const note = finalOnly && round === lastBallot(craft) ? judgeTastingNote(craft, judge) : judgeTastingNote(craft, judge, ballotTastingRound(craft, round));
   if (!note) return null;
   // 好みどおりの吸い感をほめるのは実際に票を入れた時だけ。画面に出る最初の一文で完結させる。
   return ballotDrawComment(judge, round, craft, recipients, finalOnly) || note.ballot;
 }
 
 export function ballotTemperatureComment(judge, round, craft) {
-  const result = [craft?.pull, craft?.careHistory?.[0], craft?.careHistory?.[1]][round - 2];
+  const index = ballotTastingRound(craft, round);
+  const result = index === 1 ? craft?.pull : craft?.careHistory?.[index - 2];
   const voice = DB.broadcast.judgeBallot?.[judge];
   if (!voice || result?.failed || result?.skipped || !Number.isFinite(result?.temp)) return null;
   const saved = recordedTemperatureState(result);
@@ -87,6 +89,6 @@ export function ballotRankComment(judge, grade) {
 export function ballotDrawComment(judge, round, craft, recipients, finalOnly = false) {
   const voted = recipients.some(gift => gift.id === "hajime" && gift.points > 0);
   // 最終評価だけの試合（FVO）は、最後の票で各審査員の好みをまとめて見る。
-  const matched = finalOnly && round === 4 ? finalDrawBonus(judge, craft) : drawMatchBonus(judge, round - 1, craft);
+  const matched = finalOnly && round === lastBallot(craft) ? finalDrawBonus(judge, craft) : drawMatchBonus(judge, ballotTastingRound(craft, round), craft);
   return voted && matched ? DB.broadcast.judgeBallot?.[judge]?.drawMatch : null;
 }

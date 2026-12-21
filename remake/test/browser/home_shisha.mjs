@@ -29,7 +29,10 @@ async function assertFits(page, selector) {
 
 async function openRecipes(page) {
   await page.locator(t("vt-chip-tab-items")).click();
-  await page.locator(t("sheet-menu-group-recipes")).click();
+  const book = page.locator(t("sheet-menu-group-recipes"));
+  assert.equal((await book.textContent()).trim(), "レシピ帳");
+  assert.equal(await book.locator(".s-dm-group-count").count(), 0);
+  await book.click();
   await page.locator(t("sheet-menu-recipes")).waitFor();
 }
 
@@ -93,8 +96,71 @@ async function offer(page) {
 }
 
 await suite("home-shisha", async check => {
+  await check("arrange-at-home-then-enter-tournament", async page => {
+    const hit = id => page.locator(t(id)).tap();
+    await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).newGame();
+      Object.assign(s, { day: 8, phase: "daily", slot: 2, stamina: 100, flavorStock: { lemon: 20, double_apple: 20, mint: 20 } });
+      s.owned.push("home_rig_set");
+      s.recipes.sumi_basic = { day: 6, home: true };
+      (await import("./js/core/ui.js")).clearScreen();
+    });
+    await offer(page);
+    await hit("vt-home-shisha-recipe");
+    await hit("vt-home-recipe-sumi_basic");
+    await hit("vt-home-recipe-edit");
+    await hit("vt-home-leaf-double_apple"); // 満量なので選択だけ
+    await hit("vt-home-minus");
+    await hit("vt-home-minus");
+    await hit("vt-home-leaf-lemon");
+    await hit("vt-home-leaf-lemon");
+    await page.evaluate(() => { __remake.vnTest.turbo = true; });
+    await hit("vt-home-mix-ok");
+    await page.waitForFunction(() => homeDone === true);
+    const trial = { double_apple: 6, mint: 4, lemon: 2 };
+    const saved = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), s = core.load();
+      const { ensureGrowth } = await import("./js/core/growth.js");
+      ensureGrowth(s).nodes = ["K02"];
+      s.flavorStock = {}; // 試作の閲覧には在庫不要
+      window.closedMenu = false;
+      void (await import("./js/daily/menu.js")).openMenu().then(() => { closedMenu = true; });
+      return { recipes: s.recipes, trials: s.growth.memory.homeTrials };
+    });
+    assert.deepEqual(saved.recipes, { sumi_basic: { day: 6, home: true } });
+    assert.deepEqual(saved.trials, [{ day: 8, mix: trial }]);
+    await openRecipes(page);
+    assert.match(await page.locator(t("sheet-menu-home-trials")).innerText(), /DAY 8.*ダブルアップル 6g.*ミント 4g.*レモン 2g/s);
+    await page.screenshot({ path: `${out}/home-trial-menu.png` });
+    await hit("vt-a");
+    await page.waitForFunction(() => closedMenu);
+    await page.evaluate(async () => {
+      const s = __remake.state;
+      Object.assign(s, { day: 14, phase: "tournament", flavorStock: { double_apple: 10, mint: 10 } });
+      (await import("./js/core/ui.js")).clearScreen();
+      const { newSession, openBench } = await import("./js/craft/session.js");
+      const cs = window.trialCraft = newSession("tournament");
+      await openBench(cs, { steps: [["mix", "配合"]], entryStep: "mix" }).ready;
+      window.mixDone = (await import("./js/craft/steps.js")).stepMix(cs);
+    });
+    await page.locator(".vtc-mix-recall summary").tap();
+    await hit("vt-mix-recall-home-0");
+    assert.deepEqual(await page.evaluate(() => trialCraft.mix), { double_apple: 5, mint: 3, lemon: 2 });
+    assert.deepEqual(await page.evaluate(() => __remake.state.growth.memory.homeTrials[0].mix), trial);
+    await page.locator(".vtc-mix-recall summary").tap();
+    await page.screenshot({ path: `${out}/home-trial-tournament.png` });
+    await hit("vt-mix-ok");
+    const result = await page.evaluate(async () => {
+      await mixDone;
+      const { mixInfo } = trialCraft;
+      return [mixInfo.regOk, mixInfo.score, mixInfo.recipe, __remake.state.flavorStock];
+    });
+    assert.deepEqual(result, [true, 90, null, { double_apple: 5, mint: 7 }]);
+  }, { ...touch, viewport: pc.viewport });
+
   await check("all-discovered-recipe-details", async page => {
-    assert.equal(recipes.length, 39, "21 existing recipes and 18 scene recipes");
+    assert.equal(recipes.filter(r => !r.id.startsWith("mix_")).length, 39, "既存の39件を維持");
+    assert.equal(recipes.length, 365, "寄り道と自宅で見つかる326組を追加");
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const { DB } = await import("./js/core/data.js");
@@ -103,11 +169,16 @@ await suite("home-shisha", async check => {
       void (await import("./js/daily/menu.js")).openMenu();
     });
     await openRecipes(page);
-    assert.equal(await page.locator('[data-recipe]').count(), recipes.length);
+    const rows = page.locator("[data-recipe]");
+    assert.equal(await rows.count(), recipes.length);
+    assert.equal(await rows.first().getAttribute("data-recipe"), recipes.at(-1).id, "最後に書き留めた一台が先頭");
     for (const recipe of recipes) {
-      await page.locator(t(`sheet-recipe-${recipe.id}`)).click();
+      const row = page.locator(t(`sheet-recipe-${recipe.id}`));
+      assert((await row.innerText()).includes(recipe.name), recipe.id);
+      await row.click();
       const detail = await page.locator(t("sheet-recipe-detail")).innerText();
       assert(detail.includes(recipe.name), `${recipe.id}: name`);
+      assert(detail.includes(recipe.impression), `${recipe.id}: impression`);
       assert(detail.includes(`材料：${recipe.flavors.map(leafName).join(" ／ ")}`), `${recipe.id}: ingredients`);
       // どのレシピにも割合の目安がある（HSN05・HSN08）。黄金比はオーナー確定分だけで、無いレシピには行を出さない（HSN07）
       const table = weights => recipe.flavors.map(id => `${leafName(id)} ${weights[id]}`).join("：");
@@ -138,6 +209,13 @@ await suite("home-shisha", async check => {
       assert.equal(await page.locator('[data-recipe]').count(), 2);
       assert.equal(await page.locator(t("sheet-recipe-peach_sorbet")).count(), 0, "未発見は名前も操作も出さない");
       assert.equal(await page.locator(t("sheet-recipe-secret_probe")).count(), 0, "未知・裏レシピの保存IDを露出しない");
+      const search = page.getByRole("searchbox", { name: "レシピ名や葉の名前で検索" });
+      await search.fill("白桃ソルベ");
+      assert.equal(await page.locator('[data-recipe]').count(), 0);
+      assert.doesNotMatch(await page.locator(t("sheet-menu-recipes")).innerText(), /白桃ソルベ/);
+      await search.fill("れもん ライム");
+      assert.equal(await page.locator('[data-recipe]').count(), 1);
+      assert.match(await page.locator('[data-recipe]').innerText(), /レモン 3：ライム 1/);
       await page.locator(t("sheet-recipe-lime_second_puff")).scrollIntoViewIfNeeded();
       if (options.hasTouch) await page.locator(t("sheet-recipe-lime_second_puff")).tap();
       else {
@@ -181,6 +259,9 @@ await suite("home-shisha", async check => {
       await page.locator(t("sheet-recipe-lime_second_puff")).waitFor();
       assert.equal(await page.locator(t("vt-chip-tab-items")).getAttribute("aria-pressed"), "true");
       assert(await page.locator(t("sheet-recipe-lime_second_puff")).evaluate(node => node === document.activeElement));
+      assert.equal(await search.inputValue(), "れもん ライム", "詳細から検索結果に戻る");
+      await search.fill("基本形");
+      assert.equal(await page.locator('[data-recipe]').count(), 1);
       await page.locator(t("sheet-recipe-sumi_basic")).click();
       assert.match(await page.locator(t("sheet-recipe-ratio")).innerText(), /^割合の目安：ダブルアップル 2：ミント 1$/);
       assert.doesNotMatch(await detail.innerText(), /黄金比/);
@@ -190,22 +271,24 @@ await suite("home-shisha", async check => {
       assert.deepEqual(await storageSnapshot(page), storage, "閲覧と戻る操作は保存も消費も行わない");
       await page.locator(t("vt-a")).click();
       await page.waitForFunction(() => recipeClosed);
-      // 旧セーブの未知IDだけでは、空の帳面に名前を作らない。
+      // 旧セーブの未知IDだけでも帳面を開ける。未発見の名前や収集枠は作らない。
       await page.evaluate(async () => {
         __remake.state.recipes = { secret_probe: { day: 1 } };
         void (await import("./js/daily/menu.js")).openMenu();
       });
-      await page.locator(t("vt-chip-tab-items")).click();
+      await openRecipes(page);
       await page.locator(t("sheet-menu-group-shisha")).waitFor();
       assert.equal(await page.locator('[data-recipe]').count(), 0);
-      assert.equal(await page.locator(t("sheet-menu-group-recipes")).count(), 0);
-      assert.doesNotMatch(await scroll.innerText(), /レシピ帳|まだ白紙/);
+      const blank = await page.locator(t("sheet-menu-recipes")).innerText();
+      assert.match(blank, /寄り道/);
+      assert.doesNotMatch(blank, /secret_probe|白桃ソルベ|[0-9０-９]|[?？]/);
+      await page.locator(t("sheet-menu-group-recipes")).click();
       // 持ち物・発見数が増えても、詳細先頭と元のスクロール位置へ戻れる。
       const lastId = await page.evaluate(async () => {
         const { DB } = await import("./js/core/data.js");
         __remake.state.flavorStock = Object.fromEntries(DB.flavors.map(f => [f.id, 50]));
         __remake.state.recipes = Object.fromEntries(DB.recipes.map(r => [r.id, { day: 8 }]));
-        return DB.recipes.at(-1).id;
+        return DB.recipes[0].id; // 先に記帳した一台が末尾
       });
       await page.locator(t("vt-chip-tab-agenda")).click();
       await page.locator(t("sheet-menu-agenda")).waitFor();
@@ -287,6 +370,25 @@ await suite("home-shisha", async check => {
       assert.equal(await page.evaluate(() => __remake.state.flags._home_research), undefined);
       await page.evaluate(() => {
         __remake.state.day++;
+      });
+      // 発見が一つもなくても、試作は別枠で再現できる。編集をやめたら前の一台も在庫もそのまま。
+      await offer(page); await hit("vt-home-shisha-recipe");
+      await hit("vt-home-recipe-trial-0");
+      await checkLeaf(page, "lemon", 9, 2);
+      await checkLeaf(page, "mint", 3, 14);
+      await assertFits(page, ".vth-action");
+      await page.screenshot({ path: `${out}/home-trial-${label}.png` });
+      await hit("vt-home-recipe-edit");
+      await hit("vt-home-minus");
+      assert(await page.locator(t("vt-home-mix-ok")).isDisabled());
+      await hit("vt-home-leaf-mint");
+      assert(await page.locator(t("vt-home-mix-ok")).isEnabled());
+      await hit("vt-home-mix-cancel"); await hit("vt-home-shisha-skip");
+      await page.waitForFunction(() => homeDone === false);
+      assert.deepEqual(await snapshot(page), after);
+      assert.deepEqual(await page.evaluate(() => __remake.state.growth.memory.homeTrials),
+        [{ day: 8, mix: { lemon: 9, mint: 3 } }]);
+      await page.evaluate(() => {
         __remake.state.flavorStock.lime = 10;
         __remake.state.recipes.lime_second_puff = { day: 1 }; // 旧セーブの記録からは再現できる
       });

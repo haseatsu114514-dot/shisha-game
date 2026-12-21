@@ -129,6 +129,11 @@ const contrast = mixExpression(csFor("contrast"), .54, { catalog: maskedCatalog 
 assert.equal(plain.values.naturalAroma, contrast.values.naturalAroma);
 assert.equal(plain.values.confection, contrast.values.confection);
 assert(plain.values.sweetness > contrast.values.sweetness, "other strong sensations can change the prominence of the same sweet aroma");
+const strawberryBands = temperatureBands(csFor("strawberry"));
+const strawberry = mixExpression(csFor("strawberry"), strawberryBands.center);
+assert(strawberry.values.naturalAroma >= 6 && strawberry.values.confection >= 5);
+assert(strawberry.values.sweetness < 3, "this strawberry's strong aroma signature must not imply a sweet finish contrary to its product description");
+assert.equal(strawberryBands.expressionWeight, 0, "a sweetness estimate does not grant a flat heat-quality band");
 // 甘みを直接設定した場合の検証には、香りの強いテスト用の葉を使う。
 const aromatic = { ...maskedCatalog.sweet, perceived_sweetness: 2 };
 const mild = mixExpression(csFor("mild"), .54, { catalog: { mild: aromatic } });

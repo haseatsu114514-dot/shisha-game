@@ -46,8 +46,8 @@ function realJSON(url) {
 }
 const fixtureFetch = async (url) => ({ ok: true, status: 200, json: async () => realJSON(url) });
 
-// 起動時は37ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
-const bootFiles = 37;
+// 起動時は38ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json・交流の記録の relationship_digests.json（#5332）を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
+const bootFiles = 38;
 const requests = [];
 let active = 0, maximum = 0;
 const all = await loader(async (url, options) => {
@@ -199,9 +199,9 @@ assert(all.DB.dialogues.ch1_tsumugi_bond_finale && all.DB.dialogues.ch1_rio_bond
 assert(all.DB.friends.friends.naru.chats.length > 0); // 友人のたまのLIME（remake/data/friends.json）
 assert(all.DB.manifest.backgrounds.includes("bg_tonari_inside_day.png"));
 assert(all.DB.flavors.every((f) => (f.leaf || "blond") === "blond"));
-// DB.flavors はローダがブロンドのみに絞るため、メーカー検証は演出用の2種を含む生データ全79種を対象にする。
+// DB.flavors はローダがブロンドのみに絞るため、メーカー検証は演出用の2種を含む生データ全80種を対象にする。
 const rawFlavors = realJSON("../data/flavors.json").flavors;
-assert.equal(rawFlavors.length, 79);
+assert.equal(rawFlavors.length, 80);
 const makerProblems = flavorMakerProblems(rawFlavors);
 assert.equal(makerProblems.length, 0, `Invalid flavor makers: ${JSON.stringify(makerProblems)}`);
 assert.deepEqual(flavorMakerProblems([
@@ -388,7 +388,7 @@ for (const phase of ["headers", "body"]) {
   assert.equal(started.length, startedAtFailure);
 }
 
-console.log("[remake data] 37 boot JSON files, deferred dialogues and retry, max 8 requests, gallery catalog, venue hosts, progress, HTTP/network/JSON errors, headers/body timeout: PASS");
+console.log(`[remake data] ${bootFiles} boot JSON files, deferred dialogues and retry, max 8 requests, gallery catalog, venue hosts, progress, HTTP/network/JSON errors, headers/body timeout: PASS`);
 
 assert.equal(all.DB.limeTemplates.sumi_baito.accept_reply.stamp, "st_sumi_ack");
 assert.equal(all.DB.limeTemplates.sumi_baito.reasons.length, 3);

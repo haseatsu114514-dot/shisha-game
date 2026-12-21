@@ -3,7 +3,7 @@ import { titleMusic } from './title-music.mjs';
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
 import { createLibrary } from './library.mjs';
-import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
+import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, floorPercent, MOODS, START_FLOOR, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
 import { TRACKS, SETS, SET_PARTIES, partyForSet, artUrl, OVERVIEWS, validOpening } from './tracks.mjs';
@@ -76,7 +76,7 @@ function create() {
   $('set-name').textContent = SETS[setIndex].name;
   const perfect = SETS[setIndex].perfect;
   const bonus = setIndex === 0 ? `${1 + PHONES_ALLOWANCE / perfect}倍` : `±${(perfect + PHONES_ALLOWANCE).toFixed(2)}拍`;
-  $('set-gear').textContent = phones ? `ヘッドホン：▶の判定が¼拍広い（PERFECT ${bonus}）` : '';
+  $('set-gear').textContent = phones ? `ヘッドホン：▶の判定が1/4拍広い（PERFECT ${bonus}）` : '';
   $('score-result').innerHTML = ''; $('judge').textContent = ''; $('judge-sub').textContent = ''; $('toast').innerHTML = '';
   $('voices').replaceChildren(); $('heat-delta').className = 'heat-delta'; $('crossfader').value = '0';
   view = { mode: 'idle' }; pickIndex = null; shownPlay = null; judgeUntil = 0; toastUntil = 0; moodShown = null; missStreak = 0; awaySince = 0; awaySaid = false; clashSince = 0; clashSaid = false; comboSaid = 0; particles = []; flash = 0;
@@ -921,12 +921,30 @@ function showTransition(t, last = false) {
   if (!last) say(t.rank, { big: t.rank === 'S' });
   bump(RANK_FLOOR[t.rank], RANK_LABEL[t.rank].replace(/[！…]/g, ''));
 }
+// Technique and crowd heat use different timing bands. Explain the biggest
+// source of lost heat before giving unrelated selection or rank advice.
+function floorAdvice(r, { beat, fader, quiet }) {
+  if (r.floor >= floorPercent(START_FLOOR)) return null;
+  if (quiet > Math.max(beat, fader)) return {
+    reason: '次の曲を待つ間に音が小さくなり、熱が下がった',
+    tip: '横フェーダーは再生中の曲の側に置こう',
+  };
+  if (beat >= fader && beat > 0) return {
+    reason: (r.transitions.every(t => t.grade === 'PERFECT') ? '入りは満点。' : '') + '2曲の拍がズレて熱が下がった',
+    tip: '「戻す」「進める」の光った方を長押し。<br>金の点を中央に合わせよう',
+  };
+  if (fader > 0) return {
+    reason: '横フェーダーが枠を外れて熱が下がった',
+    tip: '光る枠を追って、つまみを端まで動かそう',
+  };
+  return null;
+}
 /** One line on what to work on next: the weakest of the three parts across the set. */
 function advice(r) {
   if (!r.inKey) return `キーが合わないつなぎが${r.keyMisses}回で−${4*r.keyMisses}点。曲順を変えてみよう`;
   if (r.selection < 23) return `次は勢い ${party.arc[audio.mix.count].join('→')} の順に選んでみよう`;
   const avg = [0, 1, 2].map(i => r.transitions.reduce((s, t) => s + t.parts[i], 0) / r.transitions.length), weak = avg.indexOf(Math.min(...avg));
-  if (avg[weak] >= 85) return { S: 'フロアが沸いた。完璧なセット！', A: 'いいセット。フロアはずっと踊っていた', B: 'あと少し。入りとフェーダーをていねいに', C: '金色の矢印を追えば、次はもっとつながる' }[r.rank];
+  if (avg[weak] >= 85) return { S: '最高ランク！　つなぎの安定感が光った', A: 'いいセット。つなぎが安定していたね', B: 'あと少し。入りとフェーダーをていねいに', C: '金色の矢印を追えば、次はもっとつながる' }[r.rank];
   return ['入りがズレたら光るボタンを長押しして、金の点を中央に戻そう', '次はカウントが 0 になる瞬間に ▶ を押そう', '次は光る枠を追って横フェーダーをゆっくり動かそう'][weak];
 }
 const NEXT_RANK = { C: 'B', B: 'A', A: 'S' };
@@ -955,20 +973,22 @@ function showResult() {
     </div><b class="rank r-${t.rank}">${t.rank}</b></li>`;
   }).join('');
   const mood = MOODS[moodOf(r.floor / 100)];
+  const feedback = floorAdvice(r, audio.mix.cooling);
+  const heatPoints = r.bonus === 0 ? '±0' : r.bonus > 0 ? '+' + r.bonus : String(r.bonus);
   $('score-result').innerHTML = `<div class="result-card" id="result-card">
     <div class="result-head">
       <span class="medal wait r-${r.rank}" id="result-medal">${r.rank}</span>
       <div>
         <small>${r.set} RESULT</small>
         <div class="result-total"><b id="result-num">0</b>点</div>
-        <div class="result-mood">フロアの熱 ${r.floor}　${mood}${r.bonus ? `（${r.bonus > 0 ? '+' : ''}${r.bonus}点）` : ''}</div>
+        <div class="result-mood">フロアの熱 ${floorPercent(START_FLOOR)} → ${r.floor}　${mood}</div>
       </div>
     </div>
     <div class="result-goal" id="result-goal">${goalLine(r, state.previous)}</div>
-    <div class="result-breakdown">操作 ${r.tech}/${audio.mix.set.techMax}　選曲 ${r.selection}/30　FX +${r.fxBonus}</div>
+    <div class="result-breakdown">操作 ${r.tech}/${audio.mix.set.techMax}　選曲 ${r.selection}/30　FX +${r.fxBonus}　熱 ${heatPoints}点</div>
     <div class="result-extras">${r.scratchBonus ? `<span class="scratch-earned">スクラッチ +${r.scratchBonus}点</span>` : ''}${r.challengeBonus ? `<span class="challenge-earned">挑戦 +${r.challengeBonus}点</span>` : ''}</div>
     <ol class="result-mixes" aria-label="つなぎの評価">${rows}</ol>
-    <p class="advice">${advice(r)}</p>
+    <p class="advice">${feedback ? `<strong>${feedback.reason}</strong>${feedback.tip}` : advice(r)}</p>
     <div class="result-actions">
       <button id="result-title" type="button">タイトルへ</button>
       <button id="again" type="button">もう一度</button>
@@ -1034,7 +1054,8 @@ function navi(m, grid, away) {
     if (shown.correcting) {
       const ahead = view.sync.error > 0;
       return { ...out, step: 3, warn: true, main: `ズレを直せ！ 「${ahead ? '戻す' : '進める'}」で点を中央へ`,
-        sub: `${sideOf(to)}の皿を${ahead ? '左回り' : '右回り'}に回しても直せるよ`, points: [ahead ? 'nudge-back' : 'nudge-fwd', `jog-${to ? 'b' : 'a'}`] };
+        sub: view.sync.off && m.fader.checks - m.fader.inTime >= 4 ? '拍がズレたままだと、フロアの熱が下がるよ' :
+          `${sideOf(to)}の皿を${ahead ? '左回り' : '右回り'}に回しても直せるよ`, points: [ahead ? 'nudge-back' : 'nudge-fwd', `jog-${to ? 'b' : 'a'}`] };
     }
     // #2456 §4-2: the grace is over but the incoming track still cannot be heard. The outgoing one keeps playing until the fader is half way.
     if (view.stuck) return { ...out, step: 3, warn: true, main: `${deckOf(to)} に移れていない！ ${sideOf(to)}へ動かそう`, sub: '真ん中を越えれば乗り換わる。曲は止まらない', points: ['fader'] };
@@ -1169,7 +1190,7 @@ function render() {
       [...$('pick-cards').children].forEach((card, i) => {
         const playing = ear === m.select.options[i];
         card.classList.toggle('listening', playing);
-        card.querySelector('.pick-ear').textContent = playing ? '♫ 試聴中' : '▶';
+        card.querySelector('.pick-ear').textContent = playing ? '♪ 試聴中' : '▶';
       });
       if (!ear && pickIndex != null) put('pick-hint', '選択中　' + TRACKS[m.select.options[pickIndex]].title); }
   }
@@ -1191,7 +1212,7 @@ function render() {
   if (toastUntil && performance.now() > toastUntil) { $('toast').innerHTML = ''; toastUntil = 0; }
   // the guests react to the fader beat by beat: a voice at 8 / 16 / 24 / 32 in a row, a complaint after four misses in a row
   if (view.follow) {
-    if (view.follow.hit) { missStreak = 0; const c = view.follow.combo; if (c % 8 === 0 && c > comboSaid && c <= 32 && !fx.result) { comboSaid = c; say(`combo${c}`); } }
+    if (view.follow.hit) { missStreak = 0; const c = view.follow.combo; if (!view.sync.off && c % 8 === 0 && c > comboSaid && c <= 32 && !fx.result) { comboSaid = c; say(`combo${c}`); } }
     else {
       if (fx.combo >= 8) { sfx.play('broken'); buzz(FEEL.buzz.broken); } // a long run breaks: a dull thud (a short one just ends)
       if (++missStreak === 4) { say('clash'); bump(-.03, 'フェーダーが枠から外れている'); }
@@ -1233,7 +1254,8 @@ function render() {
     wave($('wave-' + key), id, grid, correcting);
   }
   put('mix-value', `A ${Math.round((1 - m.mix) * 100)} / B ${Math.round(m.mix * 100)}%`);
-  const heat = m.floor.toFixed(3); if (heat !== shown.heat) { shown.heat = heat; $('floor-fill').style.setProperty('--f', heat); put('floor-value', String(Math.round(m.floor * 100))); }
+  setVar($('floor-fill'), '--f', m.floor.toFixed(3));
+  put('floor-value', String(floorPercent(m.floor)));
   showMood(m);
   put('set-progress', `${m.phase === 'done' ? m.count : Math.min(m.count, m.transitions.length + 1 + (m.phase === 'mix' ? 1 : 0))} / ${m.count}`);
   put('set-next', cue ? `NEXT ▶ ${cue.to ? 'B' : 'A'}` : m.phase === 'select' ? '選曲' : m.phase === 'done' ? 'LAST TRACK' : '');

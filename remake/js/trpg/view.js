@@ -931,7 +931,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       el("strong.trpg-object-label", { text: option.label }),
       stakes ? el("span.trpg-object-detail.trpg-tactic-stakes", { dataset: { test: "trpg-tactic-stakes" } }, stakes.map(text => el("span", { text })))
         : el("span.trpg-object-detail", { text: option.description }),
-      hinted ? el("i.trpg-hint-mark", { "aria-hidden": "true", dataset: { test: "trpg-hint-" + field }, text: "✕ 合わなそう", title: "GMのヒント" }) : null].filter(Boolean));
+      hinted ? el("i.trpg-hint-mark", { "aria-hidden": "true", dataset: { test: "trpg-hint-" + field }, text: "× 合わなそう", title: "GMのヒント" }) : null].filter(Boolean));
   }
   function choiceTabs(fields, interactive = true) {
     const state = session.snapshot();
@@ -1082,7 +1082,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         }, [art ? el("span.trpg-object-art", { "aria-hidden": "true", style: art })
           : el("span.trpg-text-choice-mark", { "aria-hidden": "true", text: "ABC"[i] || "" }),
           el("strong.trpg-object-label", { text: h.label }), el("span.trpg-object-detail", { text: h.description }),
-          ruled ? el("i.trpg-hint-mark", { "aria-hidden": "true", dataset: { test: "trpg-ruled-" + h.id }, text: "✕ 違いそう", title: "じっくり調べた結果" }) : null].filter(Boolean));
+          ruled ? el("i.trpg-hint-mark", { "aria-hidden": "true", dataset: { test: "trpg-ruled-" + h.id }, text: "× 違いそう", title: "じっくり調べた結果" }) : null].filter(Boolean));
       }));
       slot.replaceChildren(searchControl(search, fresh, () => { fresh = true; draw(); pop?.box.focus({ preventScroll: true }); }));
     };
@@ -1129,7 +1129,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       el("span.trpg-search-die", { text: String(search.dice[0]), "aria-hidden": "true" }), el("span.trpg-search-die", { text: String(search.dice[1]), "aria-hidden": "true" }),
       el("span.trpg-search-sum", { text: "＋" + search.bonus + " ＝ " + search.total, "aria-hidden": "true" }),
       el("strong", { text: label, "aria-hidden": "true" }),
-      el("small", { text: search.ruled.length ? "✕ " + search.ruled.length + "つ" : "決め手なし", "aria-hidden": "true" }),
+      el("small", { text: search.ruled.length ? "× " + search.ruled.length + "つ" : "決め手なし", "aria-hidden": "true" }),
     ]);
   }
   /**
@@ -1388,7 +1388,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         ? "見立てが合っていれば、さらに＋" + predicted.potentialBonus + "。正誤は振ったあとに分かります。"
         : "20の目が出たら必ず成功（クリティカル）。どの出目でも物語は続きます。" }));
     }
-    const support = helper && !session.snapshot().used[helper] && session.snapshot().teamwork > 0
+    const state = session.snapshot();
+    const support = helper && !state.used[helper] && state.teamwork > 0
       ? el("input", { type: "checkbox", dataset: { test: "trpg-support-" + helper } }) : null;
     // 劇場の中で選ぶ時（VPG29）は、窓に助力の札を出さない（振ると、劇場の幕の上で「使う／使わずに振る」を選ぶ）
     const aidInShow = !!support && skillsInShow();
@@ -1401,7 +1402,11 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         ])]));
     }
     if (support) support.addEventListener("change", () => { if (support.checked) audio.play("card"); updateForecast(); });
-    if (helper && !support) body.append(el("p.trpg-aid-spent", { text: skillOwnerName(helper) + "のスキルは使えない" }));
+    if (helper && !support) {
+      const status = state.used[helper] ? "のスキルは使用済み" : "の助力は使えない";
+      const cards = state.teamwork === 0 ? "（連携札0枚）" : "";
+      body.append(el("strong.trpg-aid-spent", { text: skillOwnerName(helper) + status + cards }));
+    }
     body.append(el("details.trpg-roll-details", { dataset: { test: "trpg-roll-details" } }, [
       el("summary", { text: "判定の詳細", dataset: { test: "trpg-details-toggle" } }),
       el("p", { text: check.hint }), forecast,
@@ -1966,8 +1971,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         el("dt", { text: "見込みの帯" }), el("dd", { text: "行動のカードの帯。金＝成功、緑＝ひと手間、残り＝思わぬ出来事の見込み" }),
         el("dt", { text: "おすすめ" }), el("dd", { text: "いちばん成功しやすい行動" }),
         el("dt", { text: "見せ場 ＋1" }), el("dd", { text: "その役が初めて前に出る時。自分の役も仲間の役も、卓の盛り上がりが1上がる" }),
-        el("dt", { text: "✕ 合わなそう" }), el("dd", { text: "GMのヒント。今夜の事情に合わない選択肢。選ぶことはできる" }),
-        el("dt", { text: "じっくり調べる" }), el("dd", { text: "見立てを選ぶ前に一度だけ、自分の役の" + statLabel("eye") + "で判定。成功で2つ、ひと手間で1つ、違う見立てに「✕ 違いそう」が付く" }),
+        el("dt", { text: "× 合わなそう" }), el("dd", { text: "GMのヒント。今夜の事情に合わない選択肢。選ぶことはできる" }),
+        el("dt", { text: "じっくり調べる" }), el("dd", { text: "見立てを選ぶ前に一度だけ、自分の役の" + statLabel("eye") + "で判定。成功で2つ、ひと手間で1つ、違う見立てに「× 違いそう」が付く" }),
         el("dt", { text: "あと1……！" }), el("dd", { text: "成功に1〜2足りなかった出目" }),
         el("dt", { text: "会心の印" }), el("dd", { text: "最後の判定に成功した卓。結末に「会心のクライマックス」と出る" }),
       ]),

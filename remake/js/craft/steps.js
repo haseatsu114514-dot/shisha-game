@@ -32,7 +32,8 @@ import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { usesFoil } from "./holes_logic.js";
 import { mixPercents } from "./mix-ratio.js";
-import { mixBase, repeatGrams } from "./mix-base.js";
+import { mixBase, repeatGrams, resizeMix } from "./mix-base.js";
+import { bowlCapacity, tournamentFormat } from "./tournament-format.js";
 import { makerMixProfile, temperatureBands } from "./temperature-model.js";
 import { flavorFeatureCard, flavorTags, mixForecastCard, equipmentUse, equipmentGuide } from "./flavor-guide.js";
 import { equipmentPreview } from "./equipment-preview.js";
@@ -54,8 +55,9 @@ export const REGULATION = {
 // 「持ち込み申請した葉」として大会側が預かり、本番中は無制限に使える（他章の支給と同じ扱い・私物は減らさない）。
 // 方針の葉を何g使うかは自由（min 0）。実採点は ch4-tournament.js、実g・調整の講評は ch4-verdict.js。
 export const CH4_PLAN_LEAVES = Object.freeze({ sakura: "sakura", peach: "peach", tea: "black_tea" });
-function chapterFourRegulation() {
-  const id = CH4_PLAN_LEAVES[state.flags?._ch4_strategy];
+function chapterFourRegulation(cs) {
+  // 方針の記録が欠けている場合も、他の章と同じく支給だけで規定量を満たせるようにする。
+  const id = CH4_PLAN_LEAVES[state.flags?._ch4_strategy] || (tournamentFormat(cs) ? CH4_PLAN_LEAVES.tea : null);
   const name = DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id;
   return id ? { flavor: id, supply: id, min: 0, free: true, label: `自由課題（最高の一台）。持ち込み申請した「${name}」は使い放題` }
     : { flavor: null, supply: null, min: 0, free: true, label: "自由課題（最高の一台）" };
@@ -63,7 +65,7 @@ function chapterFourRegulation() {
 // DAY7の固定練習は仕入れた葉を試す。大会・前日リハーサルの課題は維持する。
 export const regulationFor = (cs) => cs.staffPractice || (cs.mode === "rehearsal" && cs.practiceKind === "midcheck") ? null : state.chapter === 1 && cs.mode === "tournament" && state.flags._legacy_mint_tournament
   ? { flavor: "mint", supply: "mint", min: 2, label: "再開中の旧大会：ミント2g以上" }
-  : state.chapter === 4 && (cs.mode === "tournament" || cs.mode === "rehearsal") ? chapterFourRegulation()
+  : state.chapter === 4 && (cs.mode === "tournament" || cs.mode === "rehearsal") ? chapterFourRegulation(cs)
   : (cs.mode === "tournament" || cs.mode === "rehearsal" ? REGULATION[state.chapter] : null);
 
 // スミさんの手本（チュートリアル中だけ、工程の頭に出す）
@@ -156,7 +158,7 @@ export function equipmentChoices(cs, type) {
     : type !== "hms" || compatiblePair(cs.equip.bowl, e.id);
   const options = owned.map((e) => {
     const disabled = !compatible(e);
-    const guide = equipmentUse(e);
+    const guide = equipmentUse(e, cs);
     const family = equipmentFamilyName(e);
     const pair = type === "hms" && !disabled && matchingEquipmentStyle(DB.equipById[cs.equip.bowl], e);
     return {
@@ -168,7 +170,7 @@ export function equipmentChoices(cs, type) {
   });
   const details = ({ create = el, guide = el, showArt = true } = {}) => {
     const list = create("div.equipment-compare-list", owned.map(item => create("section", [
-      create("b", { text: item.name }), equipmentGuide(item, currentId, cs.rokuroPieces, guide),
+      create("b", { text: item.name }), equipmentGuide(item, currentId, cs.rokuroPieces, guide, cs),
     ])));
     return create("div", [list, create("div.equipment-compare-set", [equipmentPreview(cs, { create, showArt })])]);
   };
@@ -214,10 +216,6 @@ export async function stepSetup(cs) {
 }
 
 // ---------------------------------------------------------------- ミックス
-
-function capacity(cs) {
-  return DB.equipById[cs.equip.bowl]?.capacity || 12;
-}
 
 const familyKeyOf = (id) => DB.flavorById?.[id]?.family || id;
 
@@ -275,7 +273,9 @@ export function evaluateMix(cs) {
   }
   const reg = regulationFor(cs);
   const competitionLegal = cs.mode !== "tournament" || ids.every(id => isTournamentFlavorLegal(id));
-  const regOk = competitionLegal && (!reg || (reg.exact != null
+  const format = tournamentFormat(cs);
+  const weightOk = !format || (total === format.grams && Object.values(cs.mix).every(g => Number.isInteger(g) && g >= 0));
+  const regOk = competitionLegal && weightOk && (!reg || (reg.exact != null
     ? ids.length === 1 && total === reg.exact && flavorFamilyGrams(mix, reg.flavor) === reg.exact
     : flavorFamilyGrams(mix, reg.flavor) >= reg.min));
   // 味の傾向（重さ平均）
@@ -350,22 +350,27 @@ export async function stepMix(cs) {
   await waitBenchReady(cs, "mix");
   if (state !== owner) throw new DOMException("Mix owner changed", "AbortError");
   const reg = regulationFor(cs);
-  const cap = capacity(cs);
-  const minimum = reg?.exact ?? 12;
-  const panel = stepPanel("mix", "フレーバーのミックス", lessonHint(cs, "mix", `${cap}gまで詰められるボウル。${reg ? reg.label + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`));
+  const format = tournamentFormat(cs);
+  const cap = bowlCapacity(cs, DB.equipById[cs.equip.bowl]?.capacity || 12);
+  const minimum = format?.grams ?? reg?.exact ?? 12;
+  const hint = format ? `合計${cap}gちょうど。1gずつ量ろう。${reg?.label || ""}`
+    : `${cap}gまで詰められるボウル。${reg ? reg.label + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`;
+  const panel = stepPanel("mix", "フレーバーのミックス", lessonHint(cs, "mix", hint));
   const consumes = cs.mode === "tournament";
   const supplyId = reg?.supply || null;
   const supplied = (id) => !!reg && id === supplyId;
   const ids = mixFlavorIds(cs);
-  const limit = (id) => cs.staffPractice ? staffStock(state, id) + flavorStock(id) : (consumes && !supplied(id) ? flavorStock(id) : Infinity);
-  const practiceFlavor = cs.mode === "rehearsal" && !cs.staffPractice ? state.flags._prep_flavor : null;
+  const limit = (id) => cs.staffPractice ? staffStock(state, id) + flavorStock(id) : (consumes && !supplied(id) ? Math.floor(flavorStock(id)) : Infinity);
+  // 第1章で買った葉を、次章以降の規定量まで自動で詰めない。
+  const practiceFlavor = cs.mode === "rehearsal" && !cs.staffPractice && (!format || cs.chapter === 1)
+    ? state.flags._prep_flavor : null;
   // DAY7は買い出しで案内したミントを合わせる。前日リハーサルでは課題の葉を確保する。
   const sideFlavor = cs.practiceKind === "midcheck" || practiceFlavor === "lemon" ? "mint" : "lemon";
-  cs.mix = practiceFlavor && ids.includes(practiceFlavor) ? { [practiceFlavor]: 10, [sideFlavor]: 2 } : {};
+  cs.mix = practiceFlavor && ids.includes(practiceFlavor) ? { [practiceFlavor]: minimum - 2, [sideFlavor]: 2 } : {};
   const base = !cs.orderFlavorIds && mixBase(reg, ids, cap, minimum, limit, familyKeyOf);
   let swapping = false;
   const totalOf = () => Object.values(cs.mix).reduce((s, g) => s + g, 0);
-  const rule = { cap, minimum };
+  const rule = { cap, minimum, fixed: !!format };
   if (reg?.min) Object.assign(rule, { flavor: leafName(supplyId || reg.flavor), required: reg.min, exact: reg.exact ?? "" });
   const control = (test, label, run, aria) => ({ test, label, run, aria });
   const baseButton = base ? control("mix-base", "", () => {
@@ -417,16 +422,17 @@ export async function stepMix(cs) {
       minus: control(`mix-minus-${id}`, "−", () => change(-1), `${name}を1g減らす`),
       plus: control(`mix-plus-${id}`, "＋", () => change(1), `${name}を1g足す`) };
   });
-  const recall = cs.mode !== "tutorial" ? growthRecallOptions(state, DB.recipes, DB.flavorById, ids) : [];
+  const recall = cs.mode !== "tutorial" ? growthRecallOptions(state, DB.recipes, DB.flavorById, ids, format?.grams) : [];
   const previous = cs.preparation?.previous;
-  const previousGrams = Object.entries(previous?.mix || {});
+  const reusableMix = format ? resizeMix(previous?.mix, cap) : previous?.mix;
+  const previousGrams = Object.entries(reusableMix || {});
   const validAmounts = previousGrams.every(([id, grams]) => ids.includes(id) && Number.isInteger(grams) && grams > 0 && grams <= limit(id));
   const previousTotal = validAmounts ? previousGrams.reduce((sum, [, grams]) => sum + grams, 0) : 0;
-  const canReuseMix = previousTotal >= 12 && previousTotal <= cap && evaluateMix({ ...cs, mix: previous.mix }).regOk;
+  const canReuseMix = previousTotal >= minimum && previousTotal <= cap && evaluateMix({ ...cs, mix: reusableMix }).regOk;
   const reuseFoil = usesFoil(cs) && cs.availableHoleTemplateIds?.includes(previous?.foil?.templateId);
   const reuse = canReuseMix ? control("mix-reuse", reuseFoil ? "前回の配合と穴を呼び出す" : "前回の配合を呼び出す", () => {
     swapping = false;
-    cs.mix = { ...previous.mix };
+    cs.mix = { ...reusableMix };
     if (previousGrams.length > 1 && cs.singleStyle) cs.singleStyle = false;
     cs.preparation.reuseFoil = reuseFoil;
     SE.select();
@@ -435,8 +441,13 @@ export async function stepMix(cs) {
   const model = panel.craftStep = { id: "mix", rows, rule, base: baseButton, reuse, single, disabled: true,
     confirmLabel: "このフレーバーで詰める",
     recall: recall.map(option => control(`mix-recall-${option.id}`, option.name, () => {
+      const mix = format ? resizeMix(option.mix, cap) : option.mix;
+      if (!mix) {
+        toast("この配合は葉の種類が多く、規定量に収まりません", { kind: "warn" });
+        return;
+      }
       swapping = false;
-      cs.mix = fitMixToStock(option.mix, ids, limit, cap);
+      cs.mix = fitMixToStock(mix, ids, limit, cap);
       redraw();
     })),
   };
@@ -475,7 +486,7 @@ export async function stepMix(cs) {
         cs.practiceSpent = spendPracticeMix(state, mix);
         if (!cs.practiceSpent) {
           const availableGrams = id => Math.floor(limit(id));
-          if (ids.reduce((grams, id) => grams + availableGrams(id), 0) < 12) {
+          if (ids.reduce((grams, id) => grams + availableGrams(id), 0) < minimum) {
             model.disabled = true;
             if (display) display.okBtn.disabled = true;
             await modal({ title: "練習用の葉が足りません", body: "一台分の葉がなくなったため、練習を中止します。",
@@ -499,18 +510,18 @@ export async function stepMix(cs) {
       if (autoSkill() === "good" || cs.mode === "tutorial") {
         const sideFlavor = regulationFor(cs)?.flavor || "mint";
         const mainFlavor = practiceFlavor && ids.includes(practiceFlavor) ? practiceFlavor : "double_apple";
-        cs.mix = mainFlavor === sideFlavor ? { [mainFlavor]: 12 } : { [mainFlavor]: 9, [sideFlavor]: 3 };
+        cs.mix = mainFlavor === sideFlavor ? { [mainFlavor]: minimum } : { [mainFlavor]: minimum - 3, [sideFlavor]: 3 };
       }
-      else { cs.mix = { double_apple: 5, mint: 7 }; }
+      else { cs.mix = { double_apple: 5, mint: minimum - 5 }; }
       if (reg?.flavor === "strawberry") {
-        const doubleAppleGrams = autoSkill() === "good" ? Math.min(12 - reg.min, flavorStock("double_apple")) : 0;
-        cs.mix = { [supplyId]: 12 - doubleAppleGrams, ...(doubleAppleGrams ? { double_apple: doubleAppleGrams } : {}) };
+        const doubleAppleGrams = autoSkill() === "good" ? Math.min(minimum - reg.min, Math.floor(flavorStock("double_apple"))) : 0;
+        cs.mix = { [supplyId]: minimum - doubleAppleGrams, ...(doubleAppleGrams ? { double_apple: doubleAppleGrams } : {}) };
       }
-      if (reg?.flavor === "lemon") cs.mix = { lemon: 3, double_apple: 9 };
-      if (reg?.flavor === "chocolate") cs.mix = { chocolate: 4, double_apple: 8 };
-      if (reg?.free && reg.flavor) cs.mix = { [reg.flavor]: 12 }; // 第4章: 方針の葉だけの一台（持ち込み申請分で足りる）
-      if (cs.staffPractice || consumes) cs.mix = fitMixToStock(cs.mix, ids, limit, cap, 12);
-      if (cs.orderFlavorIds) cs.mix = fitMixToStock({ lemon: 9, mint: 3 }, ids, limit, cap, 12);
+      if (reg?.flavor === "lemon") cs.mix = { lemon: 3, double_apple: minimum - 3 };
+      if (reg?.flavor === "chocolate") cs.mix = { chocolate: 4, double_apple: minimum - 4 };
+      if (reg?.free && reg.flavor) cs.mix = { [reg.flavor]: minimum }; // 第4章: 方針の葉だけの一台（持ち込み申請分で足りる）
+      if (cs.staffPractice || consumes || format) cs.mix = fitMixToStock(cs.mix, ids, limit, cap, minimum);
+      if (cs.orderFlavorIds) cs.mix = fitMixToStock({ lemon: minimum - 3, mint: 3 }, ids, limit, cap, minimum);
       redraw();
       setTimeout(model.confirm, 60);
     }
@@ -601,7 +612,7 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
       baseButton.textContent = model.base.label;
       baseButton.setAttribute("aria-pressed", String(model.base.pressed));
     }
-    lcd.textContent = `${total.toFixed(1)} g / ${cap} g`;
+    lcd.textContent = `${model.rule.fixed ? total : total.toFixed(1)} g / ${cap} g`;
     lcd.classList.toggle("ok", weightOk);
     lcd.style.setProperty("--mix-fill", String(clamp(total / cap, 0, 1))); // スマホの量のゲージ（css/craft-phone.css）。表示だけ
     vessel.replaceChildren(mixBowlPreview(cs, total));

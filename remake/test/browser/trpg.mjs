@@ -350,13 +350,13 @@ try {
       assert.equal(await look.count(), 0, "One look per table");
       const strip = page.locator('[data-test="trpg-search-result"]');
       assert.equal(await strip.getAttribute("data-grade"), "success");
-      assert.equal(await strip.textContent(), "1413＋3 ＝ 30成功！✕ 2つ");
+      assert.equal(await strip.textContent(), "1413＋3 ＝ 30成功！× 2つ");
       assert.match(await strip.getAttribute("aria-label"), /合計 30。成功！。違いそうな見立てが2つ分かった/);
       for (const id of found.ruled) {
         const card = page.locator('[data-test="trpg-hypothesis-' + id + '"]');
         assert.equal(await card.getAttribute("data-ruled"), "true");
         assert.match(await card.getAttribute("aria-label"), /じっくり調べた結果：違いそう/);
-        assert.equal(await card.locator(".trpg-hint-mark").textContent(), "✕ 違いそう");
+        assert.equal(await card.locator(".trpg-hint-mark").textContent(), "× 違いそう");
       }
       assert.equal(await page.locator('[data-test="trpg-hypothesis-quiet"]').getAttribute("data-ruled"), "false", "The truth is what is left");
       // 出目が止まり、付箋が出そろってから、卓に収まっていることを見る。
@@ -452,11 +452,10 @@ try {
     assert.match(gmCard.art, /costumes\/ordinary-cup\/hiyori_oru\.webp$/);
     assert.equal(incarnation.cards[0].front, "はじめ"); assert.equal(incarnation.cards[0].back, pc.name); assert.equal(incarnation.cards[0].title, pc.title);
     assert.match(incarnation.cards[0].art, /costumes\/ordinary-cup\/hajime_/, "The role side wears the costume art");
-    // この配役のつむぎはネル（2026-12-19 TSG39 でリーフ→ミモザ、TSG43 で傘の預かり番ネルに替えた）。衣装の絵はまだ無く（#5690）、切り抜きのない「衣装未収録」の札になる。
-    assert.deepEqual(incarnation.cards.map(card => card.clip?.startsWith("polygon(evenodd,")), [true, true, undefined, false],
-      "Clip the apprentice and Pippin; Nel has no costume art yet");
-    assert.deepEqual([incarnation.cards[2].front, incarnation.cards[2].back, incarnation.cards[2].art], ["つむぎ", "ネル", ""],
-      "Tsumugi's Nel card shows the missing-costume placeholder");
+    // ネルは透過原画なので、旧台紙の抜き跡を消すクリップは付けない。
+    assert.deepEqual(incarnation.cards.map(card => card.clip?.startsWith("polygon(evenodd,")), [true, true, false, false]);
+    assert.deepEqual([incarnation.cards[2].front, incarnation.cards[2].back], ["つむぎ", "ネル"]);
+    assert.match(incarnation.cards[2].art, /costumes\/ordinary-cup\/tsumugi_nel\.webp$/);
     assert.equal(incarnation.hidden, "true"); assert.equal(incarnation.pointer, "none", "The staging never blocks the table");
     assert.equal(incarnation.place, "ゲームマスター ひより", "The story is told by the game master");
     // 物語の中: 語りは立ち絵も印もなく「ゲームマスター」、座席の帯は隠れる。
@@ -855,9 +854,8 @@ try {
   await run("library-picture-book-reread", {}, {}, async page => {
     const overlay = page.locator('[data-test="trpg-picturebook"]');
     const number = page.locator('[data-test="trpg-picturebook-number"]');
-    // 荊姫の本（thorn-princess）とその汎用版（regular-mail）の絵本は、絵が届いてから足す（TSG38・#5690）
     const books = [
-      "regular-harbor", "ordinary-cup", "shark-last-order",
+      "regular-harbor", "regular-mail", "ordinary-cup", "shark-last-order", "thorn-princess",
       "apple-thief", "moonflower-encore", "purikura-hero", "mist-kingdom",
     ];
     const shelfUrl = page.url();
@@ -865,6 +863,11 @@ try {
       buttons.map(button => button.dataset.test)), books.map(id => "trpg-picturebook-" + id));
     assert.deepEqual(await page.evaluate(() => performance.getEntriesByType("resource")
       .filter(entry => new URL(entry.name).pathname.includes("/picturebook/")).map(entry => entry.name)), []);
+    // CSS の太さが同じでも、未収録の「茨」「荊」だけ端末の細字になった。実際に描いた書体を見る。
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument", { depth: 1 });
     for (const id of books) {
       const opener = "trpg-picturebook-" + id;
       await hit(page, `[data-test="${opener}"]`);
@@ -872,6 +875,12 @@ try {
       assert.equal(await number.textContent(), "1/4", id);
       assert(await overlay.locator(`.trpg-picturebook-image[src*="/picturebook/${id}/"]`).isVisible(), id);
       assert.equal((await page.evaluate(() => __trpg.snapshot())).phase, "picturebook", id);
+      await page.evaluate(() => document.fonts.ready);
+      for (const selector of [".trpg-picturebook-title", ".trpg-picturebook-text"]) {
+        const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+        const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+        assert(fonts.length && fonts.every(f => f.isCustomFont), id + " " + selector + " " + JSON.stringify(fonts));
+      }
       await hit(page, '[data-test="trpg-picturebook-next"]');
       await page.locator('[data-test="trpg-picturebook"][data-page="2"]').waitFor();
       assert.equal(await number.textContent(), "2/4", id);
@@ -887,6 +896,7 @@ try {
       assert.equal((await page.evaluate(() => __trpg.snapshot())).phase, "library", id);
       assert.equal(page.url(), shelfUrl, id);
     }
+    await cdp.detach();
   });
   const movies = [
     { label: "shark-scent-pc", profile: "scent", choices: { tool: "citrus", route: "pier", finale: "lure" }, ending: "海へ贈るラストオーダー", seed: 9, options: {} },

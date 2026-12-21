@@ -124,17 +124,21 @@ try {
     core.state.phase = "daily";
     core.state.reel.seed = 1;
     core.state.reel.installed = true; core.state.reel.introDone = true;
-    layers.screen.replaceChildren();
+    // 縦の地図には筐体を常設しない。単体の試遊と同じ縦の舞台で、保留を持つ筐体を再表示する。
+    const mountDay = () => {
+      const host = document.createElement("section");
+      host.dataset.portraitLive = "reel";
+      layers.screen.replaceChildren(host);
+      return reel.mountReel(host, { pendingOnly: true });
+    };
     reel.onAction({ spent: 10 });
-    window.reelProbe = { core, reel, growth, on, layers };
-    window.daySpin = reel.mountReel(layers.screen);
+    window.reelProbe = { core, reel, growth, on, layers, mountDay };
+    window.daySpin = mountDay();
   });
-  await page.waitForSelector('.rw-strip.spinning');
+  await page.waitForSelector('#stage[data-portrait-scene="reel"] .rw-strip.spinning');
   const remount = await page.evaluate(() => {
-    const { reel, layers } = window.reelProbe;
     const firstWidget = document.querySelector('.reel-widget');
-    layers.screen.replaceChildren();
-    const task = reel.mountReel(layers.screen);
+    const task = window.reelProbe.mountDay();
     return {
       sameWidget: firstWidget === document.querySelector('.reel-widget'),
       spinning: document.querySelectorAll('.rw-strip.spinning').length,
@@ -144,6 +148,7 @@ try {
   assert(remount.sameWidget, "回転中の筐体が、前回の停止出目の筐体に置き換わった");
   assert(remount.spinning > 0, "マップを戻したら回転済みの出目が表示された");
   assert(remount.sameTask, "再表示で回転の待機処理が分かれた");
+  await page.waitForSelector('#stage[data-portrait-scene="reel"] .rw-strip.spinning');
   await waitForSpin(page.evaluate(() => window.daySpin), "day spin");
   const final = await page.evaluate(() => {
     const { core, reel } = window.reelProbe;
@@ -152,6 +157,7 @@ try {
       expected: -26 * (core.state.reel.shown[i] + reel.core.STRIPS[i].length - 1),
     }));
   });
+  assert.equal(final.length, 3, "再表示したリールが3本揃っていない");
   for (const stop of final) assert(Math.abs(stop.y - stop.expected) < 0.1, "再表示したリールの最終出目が抽選結果と違う");
 
   // 夜の回転では表示開始時の経験値・レベルを保ち、停止後に一度だけ入れる。
@@ -422,11 +428,11 @@ try {
       }, preview);
       await page.waitForFunction(({ preview, capped }) => {
         const text = document.querySelector('.rw-bubble')?.textContent || "";
-        if (capped) return text.includes('もう成長のてっぺんだよ');
+        if (capped) return text.includes('もう成長のてっぺんだぜ');
         return preview ? text.includes('すこし') : /【.+】が/.test(text);
       }, { preview, capped });
       const bubble = await page.locator('.rw-bubble').innerText();
-      if (capped) assert.equal(bubble, "もう成長のてっぺんだよ！");
+      if (capped) assert.equal(bubble, "もう成長のてっぺんだぜ！");
       else if (preview) assert.equal(bubble, "ベル！　すこし！");
       else assert.match(bubble, /【.+】が.+上がった/);
       await waitForSpin(page.evaluate(() => window.savedSpin), "saved result");

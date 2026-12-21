@@ -1,23 +1,4 @@
-// 登場カットインの全員を、日常や大会のひとこまに振り分ける。
-// お姉さんとみんとは、それぞれの姿で登場したときの記録を使う。
-export const OPENING_SCENE = { id: "opening", cast: ["hajime", "sumi"] };
-export const TITLE_SCENES = [
-  OPENING_SCENE,
-  { id: "rain", cast: ["oneesan", "salaryman"] },
-  { id: "orchard", cast: ["naru", "adam", "rio"] },
-  { id: "booth", cast: ["ageha", "minto", "kumicho"] },
-  { id: "axe", cast: ["maki", "hiyori"] },
-  { id: "dice", cast: ["sai", "kuraudo", "samechan"] },
-  { id: "clay", cast: ["tsumugi", "meguru"] },
-  { id: "vinyl", cast: ["yoru", "mukai_master", "mashiro"] },
-  { id: "lab", cast: ["ayatori", "steve", "volk"] },
-  { id: "press", cast: ["pakki", "uezono", "sensu"] },
-  { id: "machine", cast: ["dr_charcoal", "emil", "shisha_9000"] },
-  { id: "masters", cast: ["master_hookah", "sheikh"] },
-  { id: "race", cast: ["noor", "da_silva"] },
-];
-
-// 個人絵は公式サイトとミニゲーム用に従来の対応表・manifest.titleArts を維持。
+// タイトルは出会った人物の個人絵を、1人1枚ずつ表示する。
 export const TITLE_ART_CHARACTERS = [
   "ageha", "hiyori", "samechan", "mashiro", "minto", "rio", "tsumugi",
   "sumi", "naru", "adam",
@@ -69,10 +50,20 @@ export function hasMetCharacter(save, id) {
   return !!save && (!!save.met?.[id] || !!EXTRA_MET_SIGNALS[id]?.(save));
 }
 
-// セーブがなければ全場面。あれば主人公以外の全員と出会った場面だけ（#1243）。
-export function titleArtScenes(save) {
-  if (!save) return TITLE_SCENES;
-  const scenes = TITLE_SCENES.filter(scene =>
-    scene.cast.every(id => id === "hajime" || hasMetCharacter(save, id) || save.flags?.[`_intro_${id}`]));
-  return scenes.length ? scenes : [OPENING_SCENE];
+// #5867 の採用絵は本編タイトル専用。公式サイトの対応表とミニゲーム用の目録は維持する。
+const TITLE_PORTRAITS = {
+  tsumugi: "title_art_solo_tsumugi_drawing.webp",
+  minto: "title_art_solo_minto_cheki.webp",
+  ageha: "title_art_solo_ageha_purikura.webp",
+  rio: "title_art_solo_rio_rainy_neon.webp",
+};
+
+export function titleArtFile(id) {
+  return TITLE_PORTRAITS[id] ?? TITLE_KEY_VISUALS[id]?.replace(/\.png$/, ".webp");
+}
+
+// セーブがなければ全員。登場記録は本人のものだけを使う（お姉さんとみんとは別）。
+export function titleArtDisplayCharacters(save) {
+  return TITLE_ART_CHARACTERS.filter(id => titleArtFile(id) &&
+    (!save || hasMetCharacter(save, id) || save.flags?.[`_intro_${id}`]));
 }

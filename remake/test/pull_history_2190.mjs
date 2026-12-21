@@ -98,6 +98,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
     "./heat_logic.js": { replacementCoals },
     "./conditions.js": conditions,
     "./score.js": await import("../js/craft/score.js"),
+    "./tournament-format.js": await import("../js/craft/tournament-format.js"),
     "./fx.js": { impact: noop, exhale: async () => false, smokeRing: () => false },
     "./art.js": art,
     "./thermometer.js": { buildThermometer: () => {

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { formatForChapter } from "../js/craft/tournament-format.js";
 import * as core from "../js/core/state.js";
 import { captureEntryResources, restoreEntryResources, applyAssistRecovery } from "../js/chapters/tournament-resources.js";
 import { drawRivalForm } from "../js/chapters/tournament-ballot.js";
@@ -87,8 +88,8 @@ for (const [chapter, phase] of [[1, "daily"], [1, "aftermath"], [2, "tournament"
 // Execute the actual tournamentDay prefix through its first newSession call.
 // UI/story/assets are stubs; resource functions and source ordering are real.
 const source = fs.readFileSync(new URL("../js/chapters/ch1.js", import.meta.url), "utf8");
-const boundaries = source.slice(source.indexOf("async function readTournamentInbox("), source.indexOf("async function tournamentDay()"));
-const start = source.indexOf("async function tournamentDay()");
+const boundaries = source.slice(source.indexOf("async function readTournamentInbox("), source.indexOf("async function tournamentDay("));
+const start = source.indexOf("async function tournamentDay(");
 const end = source.indexOf("  const cs = startTournamentCraft();", start);
 assert(boundaries.startsWith("async function readTournamentInbox(") && start >= 0 && end > start);
 const prefix = boundaries + source.slice(start, end) + '  return startTournamentCraft();\n}';
@@ -98,7 +99,7 @@ Object.assign(entrant, { phase: "daily", day: 14, stamina: 52, flavorStock: {} }
 const saves = [], sessions = [], notices = [], played = [], stub = () => {};
 let session;
 const context = vm.createContext({
-  state: entrant, TOURNAMENT_DAY: 14, NIGHT_EVENTS: [], SHOP_FLAVORS: ["lemon"], TONARI: "", TONARI_N: "", STAGE: "",
+  formatForChapter, state: entrant, TOURNAMENT_DAY: 14, NIGHT_EVENTS: [], SHOP_FLAVORS: ["lemon"], TONARI: "", TONARI_N: "", STAGE: "",
   syncNightQueue: stub, runNightPlan: stub, playTsumugiStory: stub, sketchScene: stub,
   prepareFlavorStock: stub, lastNight: stub, warmCraftAssets: () => Promise.resolve([]), warmBenchEntry: () => Promise.resolve([]), clearScreen: stub, initHud: stub,
   showHud: stub, playBgm: stub, dayCard: stub, morningMessages: () => [], deliverLimeMessage: assert.fail,
@@ -161,6 +162,27 @@ for (let i = 0; i < 4; i++) {
     { label: "開会式を準備しています…" }, { label: "大会の準備をしています…" },
   ], "every initial/retry run keeps the ordered loading gates");
 }
+// 同じ敗北保存から、入場を見直す経路と制作へ直行する経路のどちらでも資源・票を一度だけ復元する。
+recordTournamentLoss(entrant.tournament);
+const lost = copy(entrant);
+for (const direct of [true, false]) {
+  context.state = copy(lost);
+  played.length = 0;
+  let prompts = 0;
+  context.modal = ({ options }) => {
+    prompts++;
+    return options.find(o => o.test === (direct ? "retry-craft" : "retry-entrance")).value;
+  };
+  await vm.runInContext("tournamentDay({ retry: true })", context);
+  assert.equal(prompts, 1);
+  assert.equal(played.includes("arrival-sequence"), !direct);
+  assert.equal(played.includes("ch1_tournament_opening"), !direct);
+  assert.equal(context.state.tournament.attempts, lost.tournament.attempts + 1);
+  assert.equal(context.state.stamina, lost.tournament.entryResources.stamina);
+  assert(context.state.tournament.voteAttempt);
+}
+delete context.modal;
+
 // LOAD after reading one cheer must resume the other before capturing entry resources.
 const resumedEntry = core.newState();
 Object.assign(resumedEntry, { day: 14, phase: "tournament", stamina: 47 });

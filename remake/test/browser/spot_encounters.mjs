@@ -52,6 +52,7 @@ async function setup(page, { load = false } = {}) {
     };
     E.facility = id => {
       const spot = E.spots.spotById(id);
+      if (spot.boardOnly) return E.spots.visitSpot(spot);
       // 地図の行き先（daily/calendar.js）と同じく、施設の経験値の鍵も渡す
       return E.stats.paidAction(() => E.spots.visitSpot(spot), {
         ...E.spots.facilityGrowth(spot),
@@ -72,22 +73,29 @@ await suite("spot-encounters", async check => {
     await setup(page);
     const r = await page.evaluate(async () => {
       const before = E.relationship(), rows = [];
+      E.core.state.flags._cafe_idea_wait = 2; // 旧版なら次の静かな回で配合を思いつく保存
       for (let n = 1; n <= 8; n++) {
         E.clear(); const money = E.core.state.money, stats = { ...E.core.state.stats }, xp = E.core.state.growth?.xp || 0; await E.facility("cafe");
         const grown = Object.entries(E.core.state.stats).filter(([key, value]) => value > stats[key])
           .map(([key, value]) => [key, value - stats[key]]);
         rows.push({ trace: E.trace, lines: E.lines(), cost: money - E.core.state.money, grown, xp: (E.core.state.growth?.xp || 0) - xp,
+          memories: Object.keys(E.core.state.recipes).filter(id => E.core.state.recipes[id].memory),
           firstAffinity: E.core.state.affinity.uezono || 0 });
       }
-      return { rows, board: (await import("./js/core/growth-mode.js")).growthEnabled(), unchanged: before === E.relationship(), met: E.core.state.met.uezono,
+      return { rows, notes: Object.keys(E.core.state.flags).filter(key => /^_(note_idea|cafe_recall)_/.test(key)), board: (await import("./js/core/growth-mode.js")).growthEnabled(), unchanged: before === E.relationship(), met: E.core.state.met.uezono,
         seen: E.core.state.flags._spot_seen_cafe_uezono_break };
     });
     assert(r.unchanged && r.met && r.seen);
+    assert.deepEqual(r.notes, []);
+    assert(r.rows.every(row => !row.trace.some(id => id.startsWith("cafe_idea_"))));
     assert.deepEqual(r.rows.map(row => row.firstAffinity), [0, 0, 0, 0, 0, 0, 0, 0], '会長と同じく、上園との施設遭遇では好感度を付けない');
     assert.equal(r.rows[0].trace[0], "ch1_cafe_visit");
     assert.equal(r.rows[1].trace[0], "cafe_naru_break");
     assert.equal(r.rows[3].trace[0], "cafe_uezono_break");
     assert.equal(r.rows[5].trace[0], "cafe_master_quiz");
+    for (const [visit, id] of [[1, "mix_102"], [2, "mix_056"], [6, "mix_118"]]) {
+      assert.equal(r.rows.findIndex(row => row.memories.includes(id)) + 1, visit, id);
+    }
     assert(r.rows[3].lines.some(t => t.includes("シーシャ情報サイト『HOOKAH PRESS』の編集長")));
     for (const n of [2, 4, 6, 7]) assert(!/naru|uezono|master/.test(r.rows[n].trace[0]));
     assert(r.rows.every(row => row.cost === 800));
@@ -402,7 +410,7 @@ await suite("spot-encounters", async check => {
       assert.equal(result.error, undefined);
       assert.deepEqual(result.trace, [], "盤専用の入口から、以前の施設会話には入らない");
       assert.deepEqual(result.after, result.before);
-      // 同じ地図の入口から、通常訪問を選ぶと境内の既存会話に入る。
+      // 境内の小話もコマ・報酬なし。既存の会話と訪問記録は保つ。
       await page.evaluate(() => {
         delete E.core.state.visitedDay.kannon;
         E.vn.vnTest.choose = () => 0;
@@ -410,11 +418,16 @@ await suite("spot-encounters", async check => {
       await press(`${map} [data-spot="kannon"]`);
       await press('[data-test="map-go"]');
       await press('[data-test="kannon-visit"]');
-      await page.waitForFunction(() => E.core.state.slot === 1);
+      await page.waitForFunction(() => E.core.state.spotVisits.kannon === 2 && document.querySelector(".map:not(.done)"));
       const courtyard = await page.evaluate(() => ({ ...E.kannonState(), trace: E.trace }));
       assert(courtyard.trace.includes("kannon_adam"));
-      assert.equal(courtyard.visits, 2);
-      assert(courtyard.seen);
+      assert.deepEqual(courtyard, { ...result.before, visits: 2, seen: true, picked: true, trace: courtyard.trace });
+      await press(`${map} [data-spot="kannon"]`);
+      await press('[data-test="map-go"]');
+      await page.locator('[data-test="kannon-reflect"]').waitFor();
+      assert.equal(await page.locator('[data-test="kannon-visit"]').count(), 0, "小話は1日1回");
+      await press('[data-test="kannon-back"]');
+      await page.locator(map).waitFor();
 
     }, options);
   }
@@ -458,7 +471,7 @@ await suite("spot-encounters", async check => {
         visits: E.core.state.spotVisits[ex.spot], visitedToday: E.core.state.visitedDay[ex.spot] }), { ex });
       assert.equal(r.error, undefined); assert(r.unchanged && r.seen);
       assert.equal(r.cost, ex.spot === "cafe" ? 800 : 0);
-      assert.equal(r.stamina, ex.spot === "choizap" ? -8 : -4);
+      assert.equal(r.stamina, ex.spot === "choizap" ? -8 : 30);
       // #784: 旧しくみ（?growth=0）は喫茶こはく・ジムの主な能力に2P。心得の盤（通常プレイの既定・SBD97）は経験値
       if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled())) {
         assert.equal(r.gain, 0); assert(r.xp > 0, JSON.stringify(r));

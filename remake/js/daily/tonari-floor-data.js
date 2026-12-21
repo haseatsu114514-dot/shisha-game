@@ -47,7 +47,7 @@ export const WISH_IDS = Object.freeze(WISHES.map((w) => w.id));
 const FULL_NAMES = Object.freeze({
   cool_mint: "クール｜ミント", blueberry_mint: "ブルーベリー｜ミント", ice_grape: "アイス｜グレープ", ice_lemon: "アイス｜レモン",
   peppermint_shake: "ペパーミント｜シェーク", frozen_citrus: "フローズン｜シトラス",
-  grapefruit: "グレープ｜フルーツ", pineapple: "パイナップル", blueberry: "ブルーベリー",
+  grapefruit: "グレープ｜フルーツ", pineapple: "パイナップル", blueberry: "ブルーベリー", strawberry: "ストロベリー",
   lemon_tea: "レモン｜ティー", cherry: "レッド｜チェリー", passion_fruit: "パッション｜フルーツ", chocolate: "チョコレート",
   cotton_candy: "コットン｜キャンディ", hazelnut: "ヘーゼル｜ナッツ", white_gummy_bear: "しろくま｜グミ", double_apple: "ダブル｜アップル",
   dragonfruit: "ドラゴン｜フルーツ", red_gummy_bear: "あかくま｜グミ", spring_water: "スプリング｜ウォーター",
@@ -71,7 +71,7 @@ export const FLAVORS = Object.freeze(Object.fromEntries([
   flavor("lemon", "レモン", "fruit", ["fresh"]), flavor("orange", "オレンジ", "fruit", ["fresh"]), flavor("grapefruit", "グレープフルーツ", "fruit", ["fresh"]),
   flavor("watermelon", "スイカ", "fruit", ["fresh"]), flavor("kiwi", "キウイ", "fruit", ["fresh"]), flavor("pineapple", "パイン", "fruit"),
   flavor("mango", "マンゴー", "fruit"), flavor("peach", "ピーチ", "fruit"), flavor("grape", "グレープ", "fruit"), flavor("blueberry", "ベリー", "fruit"),
-  flavor("raspberry", "ラズベリー", "fruit"), flavor("cassis", "カシス", "fruit"), flavor("guava", "グアバ", "fruit"),
+  flavor("raspberry", "ラズベリー", "fruit"), flavor("cassis", "カシス", "fruit"), flavor("strawberry", "イチゴ", "fruit"), flavor("guava", "グアバ", "fruit"),
   flavor("melon", "メロン", "fruit"), flavor("banana", "バナナ", "fruit", ["sweet"]), flavor("coconut", "ココナッツ", "fruit", ["sweet"]),
   flavor("lychee", "ライチ", "fruit", ["deep"]), flavor("lemon_tea", "レモンティー", "fruit", ["deep"]),
   flavor("cherry", "チェリー", "fruit", [], 2), flavor("passion_fruit", "パッション", "fruit", [], 2),
@@ -126,11 +126,11 @@ export const MIXES = Object.freeze(Object.fromEntries([
   mix("lemonorange", ["lemon", "orange"]), mix("watermelonkiwi", ["watermelon", "kiwi"]),
   mix("grapefruit", ["grapefruit"]), mix("mangococonut", ["mango", "coconut"]),
   mix("bananavanilla", ["banana", "vanilla"]), mix("melonvanilla", ["melon", "vanilla"]),
-  mix("berryvanilla", ["blueberry", "vanilla"]), mix("raspberryvanilla", ["raspberry", "vanilla"]),
+  mix("berryvanilla", ["blueberry", "vanilla"]), mix("strawberryvanilla", ["strawberry", "vanilla"]),
   mix("peachlychee", ["peach", "lychee"]), mix("lycheerose", ["lychee", "rose"]), mix("peachtea", ["peach", "black_tea"]),
   mix("lemontea", ["lemon_tea"]),
   mix("pinepassion", ["pineapple", "passion_fruit"]), mix("cherryvanilla", ["cherry", "vanilla"]),
-  mix("mangomilk", ["mango", "milk"]), mix("raspberrymilk", ["raspberry", "milk"]),
+  mix("mangomilk", ["mango", "milk"]), mix("strawberrymilk", ["strawberry", "milk"]),
   mix("grapelychee", ["grape", "lychee"]), mix("cassislychee", ["cassis", "lychee"]),
   mix("guavalychee", ["guava", "lychee"]), mix("cassisgrapefruit", ["cassis", "grapefruit"], "カシス｜グレフル"),
   mix("kiwigrape", ["kiwi", "grape"]), mix("melonpeach", ["melon", "peach"]),
@@ -166,7 +166,7 @@ export const MIXES = Object.freeze(Object.fromEntries([
   mix("sakurajasmine", ["sakura", "jasmine"]), mix("springlychee", ["spring_water", "lychee"], "スプリング｜ライチ"),
   mix("sakuratea", ["sakura", "absal_earlgrey"], "サクラ｜ティー"), mix("chamomilemilk", ["chamomile", "milk"]),
   // 第2章の客が好む葉。本編で買えるフレーバーを使う。
-  mix("dragonfruit", ["dragonfruit"]), mix("berryredgummy", ["raspberry", "red_gummy_bear"], "ラズベリー｜赤グミ"), mix("springwater", ["spring_water"]),
+  mix("dragonfruit", ["dragonfruit"]), mix("berryredgummy", ["strawberry", "red_gummy_bear"], "イチゴ｜赤グミ"), mix("springwater", ["spring_water"]),
   // ---- 3種のミックス（2026-11-20 オーナー「ミックスは3種のも入れて欲しい」・TFL47）。仕込みが長いぶん、合った時の満足が少し高い。
   //      名前は、右の列の札に収まるよう5字までの切れ目で。材料は、（）が2行に収まる並び（まん中と後ろ、または前の二つが短い） ----
   mix("mojito", ["lemon", "mint", "honey"], "モヒート"), mix("suikacooler", ["watermelon", "mint", "lemon"], "スイカ｜クーラー"),

@@ -1,10 +1,16 @@
 // 家・大会での発見と、交流で教わった一台は同じレシピ帳に一度だけ載せる。
 export const RESEARCH_FLAG = "_home_research";
 
+/** 家や大会で別の比率を先に発見したら、手帳と再現の目安をその比率に合わせる。 */
+export function rememberedRatio(recipe, entry) {
+  return recipe.variations?.[entry?.variation - 1] ?? recipe.ratio;
+}
+
 /** 新しく載せたレシピを返す。すでにある記録の入手日・入手経路は変えない。 */
-export function recordRecipe(save, recipe, { day = save?.day, via = "home" } = {}) {
+export function recordRecipe(save, recipe, { day = save?.day, via = "home", variation = 0 } = {}) {
   if (!save || !recipe?.id || save.recipes?.[recipe.id]) return null;
   (save.recipes ||= {})[recipe.id] = { day, [via]: true };
+  if (variation) save.recipes[recipe.id].variation = variation;
   const notes = save.flags?.[RESEARCH_FLAG];
   if (notes && typeof notes === "object" && notes[recipe.id]) {
     delete notes[recipe.id];
@@ -19,9 +25,9 @@ export const returnFlag = recipe => `_recipe_return_${recipe.id}`;
 export const sceneRecipeNote = recipe => recipe.scene_unlock ? `recipe_scene_${recipe.id}` : null;
 export const sceneRecipeRead = (save, recipe) => !!save?.flags?.[`_note_${sceneRecipeNote(recipe)}`];
 
-/** 解禁前も配合は自由。会話の記録がある時だけ、紐づいたレシピを見つけられる。 */
+/** free_discovery は先に家や大会でも見つかる。人物のメモは場面を読んだ後だけ。 */
 export function recipeUnlocked(save, recipe) {
-  return !!recipe && (!recipe.scene_unlock || sceneRecipeRead(save, recipe) || !!save?.recipes?.[recipe.id]);
+  return !!recipe && (!recipe.scene_unlock || recipe.free_discovery === true || sceneRecipeRead(save, recipe) || !!save?.recipes?.[recipe.id]);
 }
 
 /** 会話が終わった時点でメモを確定。隠しレシピは、解禁後に試作して初めて記帳する。 */

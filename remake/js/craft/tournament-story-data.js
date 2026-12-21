@@ -1,4 +1,5 @@
 // 台本の選択だけを行う。工程の評価・在庫・票は変更しない。
+import { careRounds } from "./tournament-format.js";
 import { DB } from "../core/data.js";
 import { temperatureBands } from "./temperature-model.js";
 import { temperatureStateAtFinish } from "./temperature-records.js";
@@ -120,7 +121,7 @@ export function tournamentStoryDialogue(cs, event, random = Math.random, context
     const aroma = cs.tournamentStory?.servedAroma;
     ids.push("tasting_intro", !Number.isFinite(aroma) ? "aroma_unknown" : aroma >= 65 ? "aroma_good" : "aroma_work");
     if (Number.isFinite(pull?.temp)) ids.push(ideal(pull) ? "serve_good" : tooHot(pull, bands) ? "serve_hot" : "serve_cold");
-    ids.push(cares.length !== 2 || !Number.isFinite(last?.temp) ? "care_incomplete"
+    ids.push(cares.length !== careRounds(cs) || !Number.isFinite(last?.temp) ? "care_incomplete"
       : ideal(last) ? ideal(pull) && cares.every(ideal) ? "care_steady" : "care_recovered"
         : tooHot(last, bands) ? "care_hot" : "care_cold", "tasting_end");
   } else throw new Error(`不明な大会演出: ${event}`);

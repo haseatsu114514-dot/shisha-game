@@ -177,6 +177,7 @@ export const CAMERA = Object.freeze({
 // 土の網の大きさ（断面の行 × 周りの列）。行の数は穴の有る無しで変えない（無いときは内側の行を上の真ん中に畳む）
 const OUT_N = 46, RIM_N = 10, IN_N = 26, FLOOR_N = 6, ROWS = OUT_N + RIM_N + IN_N + FLOOR_N, SEG = 64;
 const STRIDE = SEG + 1;
+const hasOpening = p => p.rin > 0.02;
 const circle = Array.from({ length: STRIDE }, (_, j) => {
   const t = j / SEG * Math.PI * 2;
   return { c: Math.cos(t), s: Math.sin(t),
@@ -192,7 +193,7 @@ export function profile(p) {
     const y = h * (1 - Math.pow(1 - i / (OUT_N - 1), 1.6)); // 上ほど細かく（芯出しの山の頂や口の近く）
     rows.push({ r: Math.max(0.005, radiusAt(p, y)), y, kind: 0 });
   }
-  const rTop = rows[OUT_N - 1].r, hole = (p.rin || 0) > 0.02;
+  const rTop = rows[OUT_N - 1].r, hole = hasOpening(p);
   const rin = hole ? Math.max(0.02, Math.min(p.rin, rTop - 0.06)) : 0;
   // 成形が進むほど口縁の上を平らにならし、角だけ丸く残す。
   const lip = Math.max(0.005, (rTop - rin) / 2), c = (rTop + rin) / 2;
@@ -384,6 +385,7 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
   const wheel = mesh(lathe(wheelRows(), SEG)), pan = mesh(lathe(panRows(), SEG));
   // 土の形や傾きが動いた時だけ、同じ配列の中身を更新する
   const clayVerts = new Float32Array(ROWS * STRIDE * 9);
+  const closedVerts = clayVerts.subarray(0, (OUT_N + RIM_N) * STRIDE * 9);
   const points = new Float32Array(ROWS * STRIDE * 3);
   const clayIdx = (() => {
     const idx = new Uint16Array((ROWS - 1) * SEG * 6);
@@ -394,7 +396,7 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
     }
     return idx;
   })();
-  const clay = { vb: gl.createBuffer(), ib: gl.createBuffer(), count: clayIdx.length };
+  const clay = { vb: gl.createBuffer(), ib: gl.createBuffer() };
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, clay.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, clayIdx, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, clay.vb); gl.bufferData(gl.ARRAY_BUFFER, clayVerts.byteLength, gl.DYNAMIC_DRAW);
 
@@ -452,7 +454,7 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
   }
 
   /** 土の網を作る（芯のぶれ・でこぼこ・崩れの傾き・持ち上げを含む） */
-  function buildClay(p, s, fx) {
+  function buildClay(p, s, fx, rowCount) {
     const wob = (s.step === 'center' && !s.done ? s.wobble : 0) + (fx.collapse > 0 ? Math.sin(Math.min(1, fx.collapse) * Math.PI) * 0.5 : 0);
     const lean = fx.collapse > 0 ? Math.sin(Math.min(1, fx.collapse) * Math.PI) * 0.35 : 0;
     const lift = (fx.lift || 0) * 0.12;
@@ -465,7 +467,7 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
     state.ox = ox; state.oz = oz; state.lift = lift;
     const h = Math.max(0.2, p.h), P = points;
     const symmetric = wob <= 0.001 && lean === 0;
-    for (let i = 0; i < ROWS; i++) {
+    for (let i = 0; i < rowCount; i++) {
       const row = rows[i], f = row.y / h;
       const dx = ox * Math.min(1, f + 0.3) + lean * f * f, dz = oz * Math.min(1, f + 0.3);
       const y = row.y + lift, uneven = wob > 0.001 && row.kind === 0;
@@ -488,8 +490,8 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
       }
     }
     // 法線: ぶれ・傾きが無い時は回転体の解析法線を使い、外積・平方根を省く。
-    for (let i = 0; i < ROWS; i++) {
-      const i0 = Math.max(0, i - 1), i1 = Math.min(ROWS - 1, i + 1);
+    for (let i = 0; i < rowCount; i++) {
+      const i0 = Math.max(0, i - 1), i1 = Math.min(rowCount - 1, i + 1);
       const a = rows[i0], b = rows[i1];
       const upper = i1 * STRIDE, lower = i0 * STRIDE, current = i * STRIDE;
       let pr = b.y - a.y, py = -(b.r - a.r);
@@ -585,9 +587,12 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
-      gl.disable(gl.CULL_FACE);
+      // 盤・受け皿・土は外壁から縁を通って内壁まで表向きに張ってある。
+      gl.enable(gl.CULL_FACE);
       gl.useProgram(prog);
-      const clayChanged = buildClay(p, s, fx);
+      // くぼみを作る前は内壁と底が一点に畳まれる。外壁と縁だけ計算・転送する。
+      const rowCount = hasOpening(p) ? ROWS : OUT_N + RIM_N;
+      const clayChanged = buildClay(p, s, fx, rowCount);
       const h = Math.max(0.2, p.h), L = [-0.55, 0.92, 0.5];
       gl.uniformMatrix4fv(U.uVP, false, vpBuf);
       gl.uniform3fv(U.uEye, eye);
@@ -611,8 +616,8 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
       gl.uniform1i(U.uClayMaterial, 2); gl.uniform1f(U.uHasClayMaterial, bakedTexture.ready ? 1 : 0);
       // 手前の土から描き、隠れる盤と受け皿の色計算を深度テストで省く
       bind(clay);
-      if (clayChanged) gl.bufferSubData(gl.ARRAY_BUFFER, 0, clayVerts);
-      gl.drawElements(gl.TRIANGLES, clay.count, gl.UNSIGNED_SHORT, 0);
+      if (clayChanged) gl.bufferSubData(gl.ARRAY_BUFFER, 0, rowCount === ROWS ? clayVerts : closedVerts);
+      gl.drawElements(gl.TRIANGLES, (rowCount - 1) * SEG * 6, gl.UNSIGNED_SHORT, 0);
       bind(wheel); gl.drawElements(gl.TRIANGLES, wheel.count, gl.UNSIGNED_SHORT, 0);
       bind(pan); gl.drawElements(gl.TRIANGLES, pan.count, gl.UNSIGNED_SHORT, 0);
     },

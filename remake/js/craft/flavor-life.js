@@ -1,3 +1,4 @@
+import { elapsedMinutes, tournamentFormat } from "./tournament-format.js";
 // TH77〜82: 赤い葉。使用中の1枚だけが赤→茶→黒→消えると進む。
 // hp は次に使える赤い葉の残数。最後の赤が茶色になったら、その一台は失敗。
 // 耐久度（2026-12-20 オーナー仕様 / Astra 6.3 high 設計）: 開始時の葉の枚数は配合の耐久度
@@ -101,13 +102,15 @@ export function mixLeafCount(cs, flavorById = DB.flavorById) {
 
 /**
  * 未使用の葉に、配合の耐久度ぶんの枚数（容量）を適用する。
- * チュートリアルと、大会の葉量耐久（leaf.durability）が付いた一台は対象外（そちらが正）。
+ * 大会の葉量はダメージの進み方、銘柄の配合は枚数に反映。試遊専用の耐久設定は保持する。
  * 傷んだ葉の容量は変えない。配合が変わるたびに（未使用の間は）追随する。
  */
 export function applyLeafCapacity(cs, flavorById = DB.flavorById) {
   const leaf = cs?.leaf;
   if (!leaf || cs.mode === "tutorial") return leaf;
-  if (Number.isFinite(leaf.durability) && leaf.durability > 0) return leaf;
+  const format = tournamentFormat(cs);
+  if (format) leaf.durability = format.grams / 10;
+  else if (Number.isFinite(leaf.durability) && leaf.durability > 0) return leaf;
   if ((leaf.dmg ?? 0) > 0 || (leaf.steps ?? 0) > 0) return leaf;
   // 旧形式の葉（hp/burn だけで dmg と対応しない記録）は新品扱いに戻さず、そのまま触らない。
   const stages = leafStageIndexes(leaf);
@@ -135,6 +138,20 @@ export function ensureFlavorLife(cs, flavorById = DB.flavorById) {
   cs.leaf.startCount ??= cs.leaf.sizes.reduce((sum, s) => sum + s, 0);
   applyLeafCapacity(cs, flavorById);
   return cs.leaf;
+}
+
+/** 客席の15分につき標準の一吸いぶん。時間だけで最後の葉は失わない。
+ * 途中の再描画・再開で同じ区間のダメージを二重に加えない。
+ */
+export function advanceTastingTime(cs, round) {
+  if (!tournamentFormat(cs) || !round) return;
+  const leaf = ensureFlavorLife(cs);
+  const minutes = elapsedMinutes(cs, round);
+  const delta = minutes - (cs.tastedMinutes || 0);
+  if (delta <= 0) return;
+  cs.tastedMinutes = minutes;
+  const margin = Math.max(0, leafCapacityOf(leaf) - 1 - leaf.dmg);
+  applyLeafDamage(leaf, Math.min(delta / 15, margin * leaf.durability));
 }
 
 /** 使用中の葉を1段階進める（dmg を次の段階境界まで進めて同期する）。 */
@@ -212,15 +229,27 @@ export function leafDamageForSwap(cs, rise, flavorById = DB.flavorById) {
   return (1 + Math.floor(over / LEAF_DAMAGE.swapJumpPerStep)) * leafDamagePerPull(cs, flavorById);
 }
 
+// 読み上げと加点の両方で、半葉を0.5枚として数える。hp は残り枠数。
+function leafAmounts(leaf) {
+  const sizes = leafSizesOf(leaf);
+  const stages = leafStageIndexes(leaf);
+  const red = sizes.reduce((sum, size, i) => sum + (stages[i] === 0 ? size : 0), 0);
+  const startCount = Number.isFinite(leaf?.startCount) && leaf.startCount > 0
+    ? leaf.startCount : sizes.reduce((sum, s) => sum + s, 0);
+  return { red, startCount };
+}
+
+export function flavorLeafDescription(leaf) {
+  const { red, startCount } = leafAmounts(leaf);
+  const burn = leaf?.burn;
+  return `フレーバー：赤い葉が残り${red}/${startCount}枚${burn ? `、使用中の葉は${burn === 1 ? "茶色" : "黒い焦げ"}` : ""}`;
+}
+
 /** 残った赤い葉の数（半葉は0.5）と、葉を守った加点。開始枚数で割るので、5枚開始のとき従来値と一致する。
  * 吸い出しを終えていない・失敗した・チュートリアルの一台は 0。 */
 export function leafKeepBonus(cs) {
   if (!cs?.leaf || !cs.pullDone || cs.failed || cs.mode === "tutorial") return { red: 0, bonus: 0 };
-  const sizes = leafSizesOf(cs.leaf);
-  const stages = leafStageIndexes(cs.leaf);
-  const red = sizes.reduce((sum, size, i) => sum + (stages[i] === 0 ? size : 0), 0);
-  const startCount = Number.isFinite(cs.leaf.startCount) && cs.leaf.startCount > 0
-    ? cs.leaf.startCount : sizes.reduce((sum, s) => sum + s, 0);
+  const { red, startCount } = leafAmounts(cs.leaf);
   const bonus = startCount > 0 ? red * (LEAF_KEEP_BONUS.perRedLeaf * LEAF_MAX) / startCount : 0;
   return { red, bonus };
 }

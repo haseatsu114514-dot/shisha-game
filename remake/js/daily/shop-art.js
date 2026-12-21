@@ -4,6 +4,7 @@ export const SHOP_ART = {
   "mint": { url: new URL("../../img/shop/heaven10/mint.webp", import.meta.url).href, size: [512, 512], box: [124, 85, 264, 347] },
   "double_apple": { url: new URL("../../img/shop/heaven10/double_apple.webp", import.meta.url).href, size: [512, 512], box: [105, 53, 304, 405] },
   "blueberry": { url: new URL("../../img/shop/heaven10/blueberry.webp", import.meta.url).href, size: [512, 512], box: [104, 51, 305, 407] },
+  "strawberry": { url: new URL("../../img/shop/heaven10/strawberry.webp", import.meta.url).href, size: [512, 512], box: [104, 51, 305, 407] },
   "pineapple": { url: new URL("../../img/shop/heaven10/pineapple.webp", import.meta.url).href, size: [512, 512], box: [104, 51, 306, 408] },
   "lemon": { url: new URL("../../img/shop/heaven10/lemon.webp", import.meta.url).href, size: [512, 512], box: [104, 51, 306, 408] },
   "orange": { url: new URL("../../img/shop/heaven10/orange.webp", import.meta.url).href, size: [512, 512], box: [104, 51, 306, 408] },

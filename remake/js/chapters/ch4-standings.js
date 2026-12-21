@@ -1,3 +1,4 @@
+import { careRounds } from "../craft/tournament-format.js";
 // 世界大会の途中順位（#2031）。第2・3章の「いま、動いた持ち点。」と同じ部品で、投票が動いた工程の後に一度だけ見せる。
 // 保存には触れない（票と順位は ch4-tournament-state.js が確定済み）。
 import { faceIconUrl, portraitInfo } from "../core/data.js";
@@ -34,7 +35,7 @@ const judgeFace = id => { const face = avatar(id); face.classList.add("judge-fac
 export function chapterFourStandingsView(p, { rows = chapterFourStandings(p), notes = null, test = "ch4-standings", final = false } = {}) {
   const judges = chapterFourJudges(p);
   const lead = notes || [NOTES[Math.max(0, Math.min(NOTES.length - 1, p.voted - 1))]];
-  const reason = final && p.result && !p.result.failure ? tournamentResultReason(rows, { rounds: p.roundVotes, quality: p.quality }) : null;
+  const reason = final && p.result && !p.result.failure ? tournamentResultReason(rows, { rounds: p.roundVotes, quality: p.quality, careCount: careRounds(p.craft) }) : null;
   return el("div.ch4-standings", { dataset: { test } }, [
     reason ? el("div.tournament-result-reason", { text: reason, dataset: { test: "tournament-result-reason" } }) : null,
     ...lead.map(text => el("p.ch2-contest-note", { text })),

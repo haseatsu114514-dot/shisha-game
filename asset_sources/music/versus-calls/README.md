@@ -1,31 +1,41 @@
 # 対戦前と大会入場のコール
 
-`assets/audio/se/versus/calls/` に19音。48 kHz、ステレオ、192 kbps MP3。音量はSEに連動する。
+`assets/audio/se/versus/calls/` に25音。48 kHz、ステレオ、192 kbps MP3。音量はSEに連動する。
 
-[本編の昇格コールの中間声](../../ui/craft-rank/README.md)と同じ [Kokoro-82M v1.0](https://github.com/hexgrad/kokoro)（Apache-2.0、[thewh1teagle の ONNX 版と話者データ](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)）を使用。音素列の長さに対応する `bf_alice` と `bf_emma` の話者ベクトルを1対1で平均し、速度1.16でローカル合成した。録音の取り込みや声のクローンは行っていない。
+[本編の昇格コールの中間声](../../ui/craft-rank/README.md)と同じ [Kokoro-82M v1.0](https://github.com/hexgrad/kokoro)（Apache-2.0、[thewh1teagle の ONNX 版と話者データ](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)）を使用。本編の昇格時（C〜SSS、`ice-blend`）と同じく、音素列の長さに対応する `bf_alice` と `bf_emma` の話者ベクトルを全体で1対1に平均し、速度1.16でローカル合成した。録音の取り込みや声のクローンは行っていない。
 
-英語のコールに合わせ、名前の読みは音素で指定した。洞吹の読みは [#5689](https://github.com/haseatsu114514-dot/shisha-game/issues/5689) の追記に合わせた。
+画面の名前とは別に、対戦と入場で使う呼び名の読みを音素で指定した。洞吹の読みは [#5689](https://github.com/haseatsu114514-dot/shisha-game/issues/5689) の追記に合わせた。
 
-| ファイル名（拡張子を除く） | 読み | Kokoro の入力 |
+| ファイル名（拡張子を除く） | 呼び名 | Kokoro の入力 |
 |---|---|---|
 | hajime | はじめ | hˈɑːʤimɛ! |
 | naru | なる | nˈɑːɹu! |
 | adam | アダム | ˈʌdɑːmu! |
 | minto | みんと | mˈiːntO! |
 | ageha | あげは | ˌʌɡɛ hˈɑː! |
-| kumicho | かんざき りゅうじ | kɑːnzˌɑːki ɹjˈuːʤiː! |
-| kuraudo | クラウド | kʊɹˈWdO! |
-| ayatori | ほらぶき じん | hɔːɹɑːbˌuːki ʤˈɪn! |
+| kumicho | りゅうじ | ɹjˈuːʤiː! |
+| kuraudo | クラウド | kɹˈWdO! |
+| ayatori | ほらぶき | hɔːɹɑːbˈuːki! |
 | steve | スティーブ | stˈiːv! |
-| volk | ヴォルク | vˈɔːlk! |
-| master_hookah | ワン・イェンロウ | wˌɑːn iˈɛn lO! |
+| volk | ヴォルク | vˈɔːlku! |
+| master_hookah | マスター・フーカー | mˈɑːstə fˈuːkɑː! |
 | sheikh | シェイク | ʃˈAk! |
-| dr_charcoal | チャコールはかせ | ʧˌɑːkˈOɹu hˈʌkʌsɛ! |
-| shisha_9000 | シーシャ・キューセン | ʃˈiːʃʌ kjˈuːsɛn! |
+| dr_charcoal | Dr. Charcoal | dˌɒktə ʧˈɑːkˌOl! |
+| shisha_9000 | Nine Thousand | nˌIn θˈWzənd! |
 | versus | Versus | vˈɜːsəs! |
 | entry-1〜4 | Entry number one〜four | ˈɛntɹi nˌʌmbə の後に wˈʌn! / tˈuː! / θɹˈiː! / fˈɔː! |
+| cup-1 | SMOKE CROWN CUP | smˌOk kɹˈWn kˈʌp! |
+| cup-2 | HAZE: OPEN CLOUD | hˈAz, ˌOpən klˈWd! |
+| cup-3 | HAZE: NATIONAL TOKYO | hˈAz, nˌæʃənəl tˈOkiO! |
+| cup-4 | HAZE: GRAND SMOKE | hˈAz, ɡɹˌænd smˈOk! |
+| battle | Battle | bˈætəl! |
+| start | Start! | stˈɑːt! |
 
-語尾の余分な摩擦音を切り、長い発声だけ FFmpeg の atempo で縮めた。声の中域を少し強め、左右に短い反射を加えた。名前にはさらに214・229ミリ秒の反響と、ノイズ・低音・金属音を重ねた短い自作の打音を加えた。
+音節ごとのアクセントは音素列で指定し、音程、発声の長さ、声の強さはそのままモデルに任せた。ゲーム内でもすべて等速で再生する。
 
-- 一対一では専用曲の0.8秒・1.8秒・2.6秒に「はじめ」「Versus」「相手」を合わせる。端末の「動きを減らす」で短縮するVSは従来どおり無音。
-- 大会では2.8秒の入場カードごとに0.15秒で番号、1.44秒で名前。四人のVSでは繰り返さない。
+語尾の余分な音を整え、強調したい音節に小さな音量差を付けた。声は中央に置き、昇格コールに合わせて229ミリ秒間隔で左右に減衰する反響を加えた。入場番号と Versus は次の名前に重ならないように反響を短く抑えた。風切り音と打音はノイズと正弦波から合成し、強勢に合わせて重ねた。
+
+- 一対一では冒頭の白い幕が開き、顔と名札が出たところで「はじめ」「Versus」「相手の呼び名」と続ける。[VS開幕曲](../versus-score/README.md)の主旋律に合わせ、通常は1.0秒、1.8秒、2.6秒に再生する。
+- 大会は2.8秒の個別入場カードごとに0.15秒で番号、1.44秒で名前を呼ぶ。四人が並ぶVSでは選手の名前は繰り返さず、幕が開いたあとの1.0秒で[各章の大会名](../../../remake/js/core/judge-preferences.js)を読む。
+- どちらも「対戦開始」の表示で Battle、立ち絵の登場で Start! と続け、8秒で終了する。曲の開始から4.44秒と5.60秒に発声を予約し、強く発音する母音を4.6秒と5.8秒の拍に合わせる。専用曲の音量は二人の名前の間は68%、大会名と開始の掛け声の間は60%に絞る。
+- 端末の「動きを減らす」で短縮するVSでは従来どおりコールを省く。

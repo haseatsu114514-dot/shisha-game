@@ -84,7 +84,7 @@ await suite("growth-levelup", async (runCheck) => {
     await completed.waitFor();
     assert.equal(await page.locator(BLOCKING).count(),0);
     assert.deepEqual(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem(finalCore.SAVE_KEY));return{cleared:s.flags._ch5_cleared,level:s.growth.level,fire:s.growth.hidane.any,xp:s.growth.xp};}),
-      {cleared:true,level:3,fire:4,xp:460});
+      {cleared:true,level:7,fire:12,xp:1360});
     await assertFits(page,t("ch5-reflect"));await page.locator(t("ch5-reflect")).click();
     await page.locator(t("kannon-reflect")).waitFor();assert.equal(await page.locator(t("kannon-visit")).count(),0);
     await page.locator(t("kannon-reflect")).click();await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor({timeout:30000});
@@ -98,7 +98,7 @@ await suite("growth-levelup", async (runCheck) => {
         fire:finalCore.state.growth.hidane.any,node:finalCore.state.growth.nodes.includes("B1"),xp:finalCore.state.growth.xp,
         maximum:(await import("./js/core/stats.js")).maxStamina()-finalBefore.maximum,intro:finalCore.state.flags._kannon_growth_intro_done};
     });
-    assert(result.same&&result.node&&result.intro);assert.equal(result.fire,3);assert.equal(result.xp,460);assert.equal(result.maximum,12,"B1 の最大体力 +12（近くの帯×2・1マス＋6。SBD111・SBD162）");
+    assert(result.same&&result.node&&result.intro);assert.equal(result.fire,11);assert.equal(result.xp,1360);assert.equal(result.maximum,12,"B1 の最大体力 +12（近くの帯×2・1マス＋6。SBD111・SBD162）");
     await page.evaluate(async()=>{void (await import("./js/chapters/ch5.js")).resumeChapterFive();});
     await page.locator(t("ch5-complete")).waitFor();assert.equal(await page.locator(BLOCKING).count(),0);
   });
@@ -487,8 +487,8 @@ await suite("growth-levelup", async (runCheck) => {
     const result=await page.evaluate(()=>({score:phaseCs.heat.score,base:phaseCs.heat.growthBaseScore,criticals:phaseCs.heat.criticals,accuracy:phaseCs.heat.timingAccuracy,bonus:phaseCs.heat.growthPhaseBonus}));
     assert.deepEqual(result,{score:88.5,base:86.5,criticals:1,accuracy:85,bonus:2});
     assert.deepEqual(await page.evaluate(async()=>(await import("./js/craft/score.js")).bonusOf(phaseCs).notes),
-      ["キルショット +0.1","紅蓮 +0.4"],"手動の会心もEXCELLENT一個分。GOODには加点しない");
-    assert.match(await page.locator(t("step-summary")).innerText(),/総合　キルショット \+0\.1・紅蓮 \+0\.4/);
+      ["キルショット +0.1","紅炎 +0.4"],"手動の会心もEXCELLENT一個分。GOODには加点しない");
+    assert.match(await page.locator(t("step-summary")).innerText(),/総合　キルショット \+0\.1・紅炎 \+0\.4/);
     await assertFits(page,t("judge-reception"));await page.locator(t("judge-reception")).click();
     await page.locator("#modal.show").waitFor();assert.match(await page.locator(".modal-body").innerText(),/炭焼き.*博士|炭焼き.*ケムリ/);
     await page.locator(".modal-actions button").click();await page.locator(t("step-next")).click();await page.evaluate(async()=>await phaseRun);
@@ -873,7 +873,7 @@ await suite("growth-levelup", async (runCheck) => {
         core.config.textSpeed = 4;
         Object.assign(core.state, { day: 6, slot: 0 });
         window.entryMenu = 0;
-        // ステータスはMENUで確認し、盤は観音堂から開く。
+        // 観音堂の初回案内前は育成の確認だけ。案内後は手帳からも同じ盤を開ける。
         const { openMenu } = await import("./js/daily/menu.js");
         (await import("./js/daily/hud.js")).initHud({ menu: () => { window.entryMenu++; return openMenu(); } });
         (await import("./js/daily/hud.js")).showHud(true);
@@ -960,7 +960,11 @@ await suite("growth-levelup", async (runCheck) => {
       assert.equal(saved.reel, await page.evaluate(() => window.entryReel));
       assert.equal(await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina()), maximum);
       await tap(t("hud-menu"));
-      assert.equal(await page.locator(t("menu-board")).count(), 0);
+      await tap(t("menu-board"));
+      await page.locator(`${t("growth-board")}[data-mode="light"]`).waitFor();
+      assert.deepEqual(await page.evaluate(() => __remake.state.growth.nodes), JSON.parse(saved.after).nodes, "the menu shows the squares lit at Kannon");
+      await tap(t("board-decide"));
+      await page.locator(t("menu-board")).waitFor();
       await tap(t("menu-close"));
       await page.locator(".dmenu").waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => window.entryMenu), 2);

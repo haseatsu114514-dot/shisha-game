@@ -1,4 +1,4 @@
-// AF master cartons (2026-12-14): Al Fakher packages redrawn from ONE master
+// AF master cartons (2026-12-14): all 23 Al Fakher packages redrawn from ONE master
 // box (the AH lemon package, generated with Nano Banana 3 in Flow and approved by
 // the owner) so angle, size and position are identical across the whole maker.
 // Every entry shares the same measured window: box [104, 51, 306, 408] on 512x512.
@@ -9,6 +9,7 @@ export const AF_MASTER_ART = {
   "mint": art("mint"),
   "double_apple": art("double_apple"),
   "blueberry": art("blueberry"),
+  "strawberry": art("strawberry"),
   "vanilla": art("vanilla"),
   "pineapple": art("pineapple"),
   "grape": art("grape"),

@@ -10,6 +10,7 @@ const { leafDamagePerPull } = await import("../js/craft/flavor-life.js");
 const { skill } = await import("../js/craft/common.js");
 const {evaluateMix}=await import("../js/craft/steps.js");
 const { bonusOf } = await import("../js/craft/score.js");
+const { formatForChapter } = await import("../js/craft/tournament-format.js");
 const { steamHeartRadius } = await import("../js/craft/steam.js");
 core.newGame(); growth.setGrowthPreview(true);
 const g = growth.ensureGrowth(); g.hidane.any=3;
@@ -207,9 +208,9 @@ const untouched=resources();
 memory.rememberGrowthMix(core.state,{lemon:9,lime:3});
 core.state.recipes.lime_second_puff={day:1};
 const made=care=>{
- const cs=session.newSession("tournament");Object.assign(cs,{mix:{lemon:9,lime:3},pack:"normal",steamSeconds:360,
+ const cs=session.newSession("tournament");Object.assign(cs,{mix:{lemon:8,lime:2},pack:"normal",steamSeconds:360,
   holes:{score:90,total:24,minimumComplete:true,outerEven:1,innerExcess:0},heat:{score:90,heatPower:70,heatStability:90,burnRisk:5,aromaRetention:90},
-  steam:{score:90,hits:0,seconds:360,temp:.55},pull:{score:90,temp:.55,pulls:3},pullDone:true,careHistory:[{score:care},{score:care}]});
+  steam:{score:90,hits:0,seconds:360,temp:.55},pull:{score:90,temp:.55,pulls:3},pullDone:true,careHistory:[{score:care}]});
  cs.mixInfo=evaluateMix(cs);return cs;
 };
 const firstCraft=made(80);finalize(firstCraft);
@@ -384,7 +385,7 @@ growth.setGrowthPreview(true); core.newGame();
  assert.equal(scored.total,base.total+2);
  assert.equal(scored.gradeScore,base.gradeScore);
  assert.deepEqual(scored.parts,base.parts);
- assert.deepEqual(scored.bonusNotes,["キルショット +0.8","紅蓮 +1.2"]);
+ assert.deepEqual(scored.bonusNotes,["キルショット +0.8","紅炎 +1.2"]);
  assert.equal(finalize(JSON.parse(JSON.stringify(scored))).total,scored.total);
  gr.nodes = board.NODES.filter(n => n.board === "body").map(n => n.id);
  assert.equal(bonusOf({mode:"tournament"}).bonus,2.2,"手動成功なしの第一印象は据え置き");
@@ -405,6 +406,7 @@ assert.deepEqual(group.firsts.people,["ayatori","volk"]);assert.deepEqual(group.
 assert.equal(growth.awardActionExp({key:"group-test",place:"party",people:["volk","ayatori"]}),30);
 assert.equal(group.fresh.counts["group-test"],2);
 assert.deepEqual(group.firsts.places,["party"]);
+assert.equal(growth.awardActionExp({key:"group-test",place:"party",people:["volk","ayatori"]}),30);
 assert.equal(growth.awardActionExp({key:"group-test",place:"party",people:["volk","ayatori"]}),24);
 growth.setGrowthPreview(false);
 console.log("[growth effects] PASS: group action XP occurs once; first-person and breadth ledgers count unique real guests");
@@ -421,7 +423,7 @@ assert.equal(effects.callingSalesBonus(JSON.parse(callingBefore),{bonusRate:1}),
 growth.setGrowthPreview(false);assert.equal(effects.callingSalesBonus(core.state,{bonusRate:1.15}),0);
 console.log("[growth effects] PASS: learned calling grants 1150/1000/500 at normal condition rates; preview off, unlearned and repeated reads preserve old state");
 
-// M-W5「Точность」は大会の提供・調整2回の確定した適温だけを数える。
+// M-W5「Точность」は大会の提供・調整の確定した適温だけを数える。
 {
   core.newGame(); growth.setGrowthPreview(true);
   const gr = growth.ensureGrowth();
@@ -437,6 +439,13 @@ console.log("[growth effects] PASS: learned calling grants 1150/1000/500 at norm
   assert.deepEqual(scored.bonusNotes, ["Точность +1.2"]);
   assert.equal(scored.gradeScore, base.gradeScore);
   assert.deepEqual(scored.parts, base.parts);
+  for (const chapter of [1, 2, 3, 4]) {
+    const tournamentFormat = formatForChapter(chapter);
+    const cup = { ...craft, chapter, tournamentFormat, careHistory: Array(tournamentFormat.rounds).fill(ideal) };
+    assert.equal(bonusOf(cup).bonus, 1.2, "調整の回数が増えても全適温の点は同じ");
+    cup.careHistory.pop();
+    assert.equal(bonusOf(cup).bonus, [0, .6, .8, .9, .9][chapter], "最後の調整を数える");
+  }
   assert.equal(bonusOf({ ...craft, careHistory: [], care: ideal }).bonus, .4, "調整中の仮の温度は数えない");
   assert.equal(bonusOf({ ...craft, careHistory: [ideal, { ...ideal, inZone: false }, ideal] }).bonus, .8, "終了時の判定を使用し、3回目は数えない");
   for (const record of [{ ...ideal, skipped: true }, { ...ideal, failed: "cold" }, { score: 85, temp: .5 }, { inZone: true }]) {
@@ -457,7 +466,7 @@ console.log("[growth effects] PASS: learned calling grants 1150/1000/500 at norm
   assert.equal(bonusOf(craft).bonus, 0);
 }
 
-// M-W8: 「一段」の初期補正は総合+2。キルショットと紅蓮の併用上限、前夜調整と同じ。
+// M-W8: 「一段」の初期補正は総合+2。キルショットと紅炎の併用上限、前夜調整と同じ。
 const {createCh3TournamentEvaluate}=await import("../js/core/ngplus-measurement.js");
 core.newGame();growth.setGrowthPreview(true);
 const grapeGrowth=growth.ensureGrowth();grapeGrowth.nodes=["M-W8"];grapeGrowth.learned=["M-W8"];
@@ -483,9 +492,9 @@ assert.equal(finalize(core.state.tournament.craft).total,87,"JSON SAVE/LOAD後�
 assert.equal(finalize(grapeCup(99.5)).total,100,"上限は100のまま");
 const stacked=growth.ensureGrowth();stacked.nodes=["M-W8","M-B2"];stacked.learned=["M-W8","M-B2"];
 const grapeHeat = grapeCup(85,{grape:6,rose:4,jasmine:2});
-assert.equal(finalize(grapeHeat).total,87,"花2種では紅蓮が出ない");
+assert.equal(finalize(grapeHeat).total,87,"花2種では紅炎が出ない");
 Object.assign(grapeHeat.heat,{manualJusts:3,timings:Array(3).fill({phase:"just"})});
-assert.equal(finalize(grapeHeat).total,88.2,"紅蓮とグレープの王道は一度ずつ重なる");
+assert.equal(finalize(grapeHeat).total,88.2,"紅炎とグレープの王道は一度ずつ重なる");
 stacked.nodes=["M-W8"];stacked.learned=["M-W8"];
 growth.setGrowthPreview(false);assert.equal(finalize(grapeCup()).total,85);growth.setGrowthPreview(true);
 assert.equal(effects.LESSON_TUNING.grapeReception,2);assert.equal(effects.LESSON_TUNING.grapeReception,effects.LESSON_TUNING.precisionCap);

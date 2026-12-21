@@ -1,3 +1,12 @@
+import { recipeGrams } from "./mix-ratio.js";
+
+// 記録した配合の比率を今回の規定量へ。端数はレシピ帳と同じ順に1gずつ配り、元の記録には触らない。
+export function resizeMix(mix, grams) {
+  const ids = Object.keys(mix || {});
+  const amounts = recipeGrams(ids, mix, grams);
+  return amounts ? Object.fromEntries(ids.map((id, i) => [id, amounts[i]])) : null;
+}
+
 // 空の器から選べる「ひとつまみ交換」。支給分だけで一台成立する時に限る。
 export function mixBase(reg, ids, capacity, grams, limit, familyOf) {
   const id = reg?.supply;

@@ -46,7 +46,7 @@ async function boot({ fail = false, deferred = false, now = () => 0 } = {}) {
     setInterval: fn => { const id = ++serial; intervals.set(id, fn); return id; }, clearInterval: id => intervals.delete(id),
     fetch: async url => {
       requests.push(url); await gate;
-      if (fail) return { ok: false, status: 404 };
+      if (fail === true || (fail && url.endsWith(fail))) return { ok: false, status: 404 };
       const b = await fs.readFile(new URL(url, new URL("../", import.meta.url)));
       const data = b.buffer.slice(b.byteOffset, b.byteOffset+b.byteLength); bytes.set(data, url.split("/").at(-1));
       return { ok: true, arrayBuffer: async () => data };
@@ -210,19 +210,68 @@ async function boot({ fail = false, deferred = false, now = () => 0 } = {}) {
   console.log("PASS VS: recorded tournament cues, score volume, mute, skip and scene change");
 }
 
-{
-  const { audio, sources, requests } = await boot();
+for (const chapter of [1, 2, 3, 4]) {
+  const { audio, sources, requests, config, context } = await boot();
   audio.unlockAudio({ warm: false });
-  await audio.preloadVersusAudio(1, { rushOnly: true });
-  const vs = audio.createVersusAudio(1, { rushOnly: true });
+  const score = `score-${chapter}.mp3`, cup = `cup-${chapter}.mp3`;
+  await audio.preloadVersusAudio(chapter, { rushOnly: true });
+  assert.deepEqual(requests.map(r => r.split("versus/").at(-1)), [
+    score, "rush.mp3", "calls/" + cup, "calls/battle.mp3", "calls/start.mp3",
+  ]);
+  const vs = audio.createVersusAudio(chapter, { rushOnly: true });
   await vs.ready;
-  assert.deepEqual(requests.map(r => r.split("/").at(-1)), ["score-1.mp3", "rush.mp3"]);
+  assert.equal(requests.length, 5, "reuse the score, wind and all three tournament calls from the entrance");
+  const clock = context();
+  clock.currentTime = 12;
   vs.start();
-  assert.deepEqual(sources.map(s => s.buffer.file), ["score-1.mp3"], "the clock opens without a charge sound");
-  vs.entrance(1);
+  assert.deepEqual(sources.map(s => s.buffer.file), [score], "the clock opens without a charge sound or a call");
+  assert.equal(sources[0].startedAt, 12);
+  // 第4章だけ画面が遅れた想定。大会名が主旋律に遅れても、後の二声は曲の拍からずらさない。
+  clock.currentTime += chapter === 4 ? 1.07 : .86;
+  config.mute = true;
+  assert.equal(vs.announce(), false);
+  config.mute = false;
+  assert.equal(vs.announce(), true);
+  assert.equal(vs.announce(), false, "announce each cue only once");
+  const calls = sources.slice(1);
+  assert.deepEqual(calls.map(s => [s.buffer.file, Math.round((s.startedAt - sources[0].startedAt) * 1000)]), [
+    [cup, chapter === 4 ? 1070 : 1000], ["battle.mp3", 4440], ["start.mp3", 5600],
+  ]);
+  clock.currentTime = sources[0].startedAt + 3.7;
+  vs.entrance(1, 3.9);
   assert.equal(sources.at(-1).buffer.file, "rush.mp3");
+  assert.equal(sources.at(-1).startedAt, sources[0].startedAt + 3.9);
   vs.stop();
   assert(sources.every(s => s.stops.length));
+  assert(calls.slice(1).every(s => s.stops.at(-1) < s.startedAt), "skip cancels Battle and Start before playback");
+}
+
+for (const fail of ["calls/battle.mp3", "calls/start.mp3", false]) {
+  const { audio, sources, context } = await boot({ fail });
+  audio.unlockAudio({ warm: false });
+  const vs = audio.createVersusAudio(1, { rushOnly: true });
+  await vs.ready;
+  vs.start();
+  context().currentTime = fail ? .9 : 3.8;
+  assert.equal(vs.announce(), true);
+  assert.deepEqual(sources.map(s => s.buffer.file), ["score-1.mp3", "cup-1.mp3"],
+    "keep the title without an incomplete or overlapping Battle Start");
+  vs.stop();
+}
+
+{
+  const { audio, sources, requests, config } = await boot();
+  audio.unlockAudio({ warm: false });
+  config.seVolume = 0;
+  await audio.preloadVersusAudio(1, { rushOnly: true });
+  assert.deepEqual(requests.map(r => r.split("/").at(-1)), ["score-1.mp3"], "SE off skips the calls and wind");
+  config.seVolume = .6;
+  const vs = audio.createVersusAudio(1, { rushOnly: true });
+  await vs.ready;
+  vs.start();
+  vs.stop();
+  assert.equal(vs.announce(), false, "do not announce a skipped tournament");
+  assert.deepEqual(sources.map(s => s.buffer.file), ["score-1.mp3"]);
 }
 
 {
@@ -344,21 +393,51 @@ console.log("PASS craft rank: all calls, prefetch, replacement, stop, mute, visi
   calls.stop();
 }
 
-{
-  const { audio, sources, config } = await boot();
+for (const elapsed of [.86, 1.05]) {
+  const { audio, sources, config, context, requests } = await boot();
   audio.unlockAudio({ warm: false });
   config.bgmVolume = 0;
   const vs = audio.createVersusAudio(null, { rushOnly: true, duel: ["hajime", "shisha_9000"] });
   await vs.ready;
-  vs.start();
-  vs.announce();
-  assert.deepEqual(sources.map(s => [s.buffer.file, s.startedAt]), [
-    ["hajime.mp3", 0], ["versus.mp3", 1], ["shisha_9000.mp3", 1.8],
+  assert.deepEqual(requests.map(r => r.split("versus/").at(-1)), [
+    "rush.mp3", "calls/hajime.mp3", "calls/versus.mp3", "calls/shisha_9000.mp3", "calls/battle.mp3", "calls/start.mp3",
   ]);
+  const clock = context();
+  clock.currentTime = 20;
+  vs.start();
+  assert.equal(sources.length, 0, "wait for the shutter to open");
+  clock.currentTime += elapsed;
+  config.mute = true;
+  assert.equal(vs.announce(), false);
+  config.mute = false;
+  assert.equal(vs.announce(), true);
+  assert.equal(vs.announce(), false, "never schedule the same duel twice");
+  const first = elapsed > 1 ? 1050 : 1000;
+  assert.deepEqual(sources.map(s => [s.buffer.file, Math.round((s.startedAt - 20) * 1000)]), [
+    ["hajime.mp3", first], ["versus.mp3", first + 800], ["shisha_9000.mp3", first + 1600],
+    ["battle.mp3", 4440], ["start.mp3", 5600],
+  ]);
+  clock.currentTime += .4;
   vs.stop();
   assert(sources.every(s => s.stops.length), "skip stops both playing and scheduled calls");
+  assert(sources.slice(1).every(s => s.stops.at(-1) < s.startedAt));
   vs.announce();
-  assert.equal(sources.length, 3);
+  assert.equal(sources.length, 5);
+}
+
+// 幕が遅れて名前が最後の立ち絵にずれ込むときは、開始の合図だけを拍に合わせる。
+{
+  const { audio, sources, context } = await boot();
+  audio.unlockAudio({ warm: false });
+  const vs = audio.createVersusAudio(null, { rushOnly: true, duel: ["hajime", "naru"] });
+  await vs.ready;
+  vs.start();
+  context().currentTime = 3.2;
+  assert.equal(vs.announce(), true);
+  assert.deepEqual(sources.map(s => [s.buffer.file, Math.round(s.startedAt * 1000)]), [
+    ["score-duel.mp3", 0], ["battle.mp3", 4440], ["start.mp3", 5600],
+  ]);
+  vs.stop();
 }
 
 const loaded = await boot();

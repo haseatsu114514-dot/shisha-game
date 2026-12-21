@@ -2,7 +2,7 @@
 // 回想（A3）と混ざる煙（A8）は作り直した（TMG60）: 紫の図形をやめ、場面の絵と煙の絵（smoke/）で作る。
 // どれも見せるだけで、保存・進行・票には触れない。動きを減らす設定・テストの高速送りでは何もしない（mid() だけ行う）。
 import { el, sleep, nextFrame } from "../core/util.js";
-import { W, H, COLOR, EASE, svg, stageSvg, move, reducedMotion } from "../core/transition-kit.js";
+import { W, H, EASE, svg, stageSvg, move, reducedMotion } from "../core/transition-kit.js";
 import { holdCover, bgSnapshot, smokeArt, smokeOut } from "../core/transitions.js";
 import { duckBgm } from "../core/audio.js";
 import { mountMotion, frameOf } from "../core/motion-frame.js";
@@ -143,24 +143,22 @@ export async function scanGlitch({ from = "", to = "???" } = {}) {
 // ---------------------------------------------------------------- A8 混ざる煙（第5章のフィナーレ → スタッフロール。作り直し TMG60）
 
 /**
- * 出会った人の色をした煙（煙の絵を色で塗ったもの）が下から立ちのぼり、真ん中へ寄りながら重なって色が混ざり、
- * 混ざった白い煙が上へ抜ける（約3秒。細い線の図形はやめた）。暗い面のまま終わる（スタッフロールへ渡す）。
+ * 出会った人の数に合わせて白い煙が下から立ちのぼり、真ん中で一本にまとまって上へ抜ける（約3秒。細い線の図形はやめた）。暗い面のまま終わる（スタッフロールへ渡す）。
  */
-export async function mixedSmoke(colors = []) {
+export async function mixedSmoke(count = 4) {
   if (skip() || !fx()) return;
-  const list = (colors.length ? colors : [COLOR.lav, COLOR.pink, "#f6dcaf", "#9fb8ff"]).slice(0, 8);
+  const n = Math.min(count || 4, 8);
   const node = layer("mo-mixed", "finale");
   // 煙の絵は横長の帯で、左右の端が切れている。縦に立てるので、帯の両端を溶かすグラデーションを重ねる
   const haze = `url("${smokeArt().haze}"), linear-gradient(to right, transparent, #000 28%, #000 72%, transparent)`;
-  const n = list.length;
-  const plume = (color, cls = "") => el(`i.mo-mixed-plume${cls}`, { style: { backgroundColor: color, maskImage: haze, webkitMaskImage: haze, maskComposite: "intersect", webkitMaskComposite: "source-in" } });
-  const plumes = list.map((c, i) => ({ el: plume(c), x0: 200 + (880 / Math.max(1, n - 1)) * (n === 1 ? 0.5 : i), i }));
-  const one = plume("#f7f2ff", ".one");
+  const plume = (cls = "") => el(`i.mo-mixed-plume${cls}`, { style: { maskImage: haze, webkitMaskImage: haze, maskComposite: "intersect", webkitMaskComposite: "source-in" } });
+  const plumes = Array.from({ length: n }, (_, i) => ({ el: plume(), x0: 200 + (880 / Math.max(1, n - 1)) * (n === 1 ? 0.5 : i), i }));
+  const one = plume(".one");
   const dark = el("div.mo-mixed-dark");
   node.append(dark, ...plumes.map((p) => p.el), one);
   await covering(node, async () => {
     await move(dark, [{ opacity: 0 }, { opacity: 1 }], 500, { easing: "ease-in" });
-    // 1. それぞれの色の煙が下から昇り、真ん中へ寄って重なる（重なった所は色が足されて明るく混ざる）
+    // 1. 複数の煙が下から昇り、真ん中へ寄って明るく重なる
     const RISE = 1900;
     // 縦の舞台では、横に並ぶ煙の間を画面の幅に合わせて詰める（立ちのぼる高さは同じ・VPO13）
     const k = frameOf(node).portrait ? 720 / W : 1;

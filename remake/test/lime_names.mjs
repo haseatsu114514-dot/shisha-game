@@ -47,4 +47,10 @@ const known = { met: Object.fromEntries(Object.keys(names).map(id => [id, true])
 for (const [id, name] of Object.entries(names)) assert.equal(limeAccountName(id, known), name);
 assert.equal(limeAccountName("mashiro", known), displayName("mashiro", known, { context: "private" }), "No account name: the usual name");
 
+// トーク0件の空画面（#5878）: 交換済みの人数と確認先を出す。人数は連絡先＋交換フラグから数える
+const phoneText = fs.readFileSync(new URL("remake/js/daily/phone.js", root), "utf8");
+assert.match(phoneText, /友だち\$\{count\}人｜まだトークはありません/, "#5878: 空のトーク一覧に登録済み人数を出す");
+assert.match(phoneText, /友だちはMENU → 人間関係で確認できます/, "#5878: 空のトーク一覧に確認先を出す");
+assert.match(phoneText, /_lime_contact_\(\.\+\)\$/, "#5878: 人数は交換フラグからも数える");
+
 console.log(`lime names: PASS (${Object.keys(names).length} account names, emoji only for Adam and Samechan, hidden before introductions)`);

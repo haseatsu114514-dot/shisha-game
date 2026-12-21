@@ -387,7 +387,7 @@ assert.match(textLines(dialogueFor({ double_apple: 12 }))[1].text, /アニス/);
 assert.match(textLines(dialogueFor({ ice_lemon: 12 }))[1].text, /酸味.*冷涼感/);
 assert.match(textLines(dialogueFor({ cool_mint: 12 }))[1].text, /強い清涼感/);
 assert.match(textLines(dialogueFor({ nightside_blast_mint: 12 }))[1].text, /鋭い清涼感/);
-assert.deepEqual(flavors.filter(f => (f.family || f.id) === "strawberry").map(f => f.id), ["afsahr_strawberry"]);
+assert.match(textLines(dialogueFor({ strawberry: 12 }))[1].text, /ストロベリー.*繊細/);
 assert.match(textLines(dialogueFor({ afsahr_strawberry: 12 }))[1].text, /ストロベリー.*華やかな苺/);
 assert.doesNotThrow(() => dialogueFor({ unknown_legacy_leaf: 12 }));
 assert.match(textLines(dialogueFor({ unknown_legacy_leaf: 12 }))[1].text, /確かめたい/);
@@ -451,7 +451,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   const { goldenLabel } = await import("../js/craft/steps.js");
   const { notifyPracticeLemon } = await import("../js/core/mastery-notice.js");
   const { growthLesson, shishaStamina } = await import("../js/core/growth-effects.js");
-  const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("async function chooseRecipe("))
+  const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("function homeOptions("))
     .replace(/^export /gm, "");
   let pending = [], saves = 0, rainyNight = false;
   const flow = vm.runInNewContext(`${source}\n({ runHomeShisha });`, {
@@ -460,6 +460,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     // 雨の夜（RNY02）: 天気は外から決める。作りパートの上乗せの判定と倍率は本物を使う
     isRainy: () => rainyNight, homeRainBonus: home.homeRainBonus, HOME_RAIN_MASTERY: home.HOME_RAIN_MASTERY,
     dayKey: s => `${s.chapter || 1}:${s.day}`, vnTest: { turbo: false },
+    homeTrials: (await import("../js/core/growth-memory.js")).homeTrials, ownedFlavorIds: shop.ownedFlavorIds,
     recipeMix: home.recipeMix, homeShishaOffer: home.homeShishaOffer, applyHomeShisha: home.applyHomeShisha,
     // 炭は消耗品（COAL01）: 家シーシャは3個。足りない夜の知らせと、確認に出す残りの個数は本物の在庫を読む
     homeShishaCoalShort: home.homeShishaCoalShort, HOME_SHISHA_COALS: coal.HOME_SHISHA_COALS,

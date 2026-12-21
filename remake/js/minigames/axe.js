@@ -246,9 +246,9 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   const subtitle = tutorial ? "マキの無料1投レッスン" : versus ? rivalName + "と10投対戦 · " + DIFFICULTIES[difficulty].name + (bestOf > 1 ? " · " + bestOf + "本マッチ" : "") : mode === "league" ? "10投ゲーム · 5投で的を交代" : "3投の練習";
   const heading = el("header.axe-header", [el("div", [el("h1", { text: tutorial ? "AXE LESSON" : "AXE THROW" }),
     el("p", { text: subtitle + (tutorial ? "" : " · " + DIVISIONS[division].name) })]), round, rulesButton,
-    // #2834: 「やめる」も「？」と同じ丸い札（✕）。名前は読み上げ用の文字で付ける。
+    // #2834: 「やめる」も「？」と同じ丸い札（×）。名前は読み上げ用の文字で付ける。
     el("button.axe-button.axe-close.axe-help", { type: "button", title: "やめる", dataset: { test: "axe-cancel" }, onclick: askQuit },
-      [el("span", { "aria-hidden": "true", text: "✕" }), el("span.axe-quiet", { text: "やめる" })])]);
+      [el("span", { "aria-hidden": "true", text: "×" }), el("span.axe-quiet", { text: "やめる" })])]);
   // 一人称の得点はレーンの端にまとめる。？／×は左上に独立させ、投げる面を空ける。
   const scorePill = tapPull ? el("div.axe-score-pill", { dataset: { test: "axe-score-pill" } }) : null;
   const scoreLatest = el("strong"), scoreOpponent = el("strong");

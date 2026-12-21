@@ -144,6 +144,12 @@ assert.equal(smokeAllowed(), false);
     return { peak, count };
   }
   const normal = portraitBreath(.70, bands, opts);
+  const tired = portraitBreath(.70, bands, { ...opts, leafWear: .8 });
+  assert.deepEqual(tired.breaths[0].colors, normal.breaths[0].colors, "葉が傷んでも煙の色は変えない");
+  for (const key of ["rate", "size", "alpha"]) {
+    assert(tired.breaths[0][key] > 0 && tired.breaths[0][key] < normal.breaths[0][key],
+      `同じ温度でも、終盤まで葉を守ると煙の量と濃さが残る (${key})`);
+  }
   const full = portraitBreath(.70, bands, { ...opts, fullPlume: true });
   const last = portraitBreath(.70, bands, { ...opts, fullPlume: true, last: true });
   const oldLast = portraitBreath(.70, bands, { ...opts, last: true });

@@ -384,7 +384,9 @@ await suite("ch1-tournament", async check => {
   await check("coals-two-care-and-comments", async page => {
     await init(page);
     await page.evaluate(async () => {
-      window.cs = T.session.newSession("tournament"); await T.open(cs);
+      window.cs = T.session.newSession("tournament");
+      delete cs.tournamentFormat; // 旧規定の12g・調整2回。新規試合の1回調整は ch1_vote_style で確認。
+      await T.open(cs);
       await T.steps.stepPlace(cs);
     });
     assert.equal(await page.locator('[data-test="opt-triangle"]').count(), 0);

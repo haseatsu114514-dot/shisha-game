@@ -57,6 +57,7 @@ export const STATE_KEY_RULES = {
   pendingInvite: { verdict: "reset", note: "§2.2" },
   inbox: { verdict: "reset", note: "§2.2" },
   relationshipMemories: { verdict: "reset", note: "§2.2" },
+  relationshipDigests: { verdict: "reset", note: "§2.2。交流の思い出と同じく周回で消す（#5332）" },
   trpg: { verdict: "conditional", note: "在庫・所持・クリア・シフトは引き継ぐ。部活（club）は加入が人物イベント依存のためリセット（§2.1）" },
   recipes: { verdict: "carry", note: "発見レシピ（§2.1）" },
   keepsakes: { verdict: "conditional", note: "人物由来（撮影・贈答）はリセット。それ以外は引き継ぐ（§2.1）" },
@@ -117,6 +118,10 @@ export const FLAG_CATEGORY_VERDICT = {
 /** 正確名の flag 分類: [名前, カテゴリ] */
 export const FLAG_EXACT_RULES = [
   ["_adam_arcade_done", "person"],
+  // EDENで最初に頼んだ一台。甘い注文と旧セーブは記録なし。
+  ["_eden_first_light", "person"],
+  ["_eden_first_strange", "person"],
+  ["_eden_first_apple", "person"],
   ["_adam_fifth_light", "person"], // アダムの5回目の「今の軽い後味」。締めくくりで返す（RVE07）
   ["_adam_fifth_strong", "person"], // アダムの5回目の「さっきの濃い感じ」。締めくくりで返す（RVE07）
   ["_ageha_aquarium_introduced", "person"],
@@ -145,6 +150,7 @@ export const FLAG_EXACT_RULES = [
   ["_ramune_offer_seen", "progression"],
   ["_bond_after", "person"], // ♥5の締めくくりの後の会話の既読と、短い汎用の巡回（core/bond-after.js・#3693）
   ["_c_station_registered", "unlock"],
+  ["_c_station_rumors", "progression"], // 全国のC.STATIONで共有する、今の周回で聞いた噂
   ["_cafe_idea_wait", "pending"],
   ["_tried_mix_notes", "progression"],
   ["_cafe_introduced", "progression"],
@@ -496,7 +502,7 @@ export const FLAG_EXACT_RULES = [
   ["_ev_salaryman_change", "progression"],
   ["_ev_tsumugi_sketch", "person"],
   ["_eve_slept", "progression"], // #2088 前夜の早寝（その夜の告白を後回し）
-  ["_fit_since", "progression"],
+  ["_fit_since", "progression"], // 旧セーブのジムの風邪予防。現在は参照せず、周回時に除く
   ["_flavor_anise", "unlock"],
   ["_flavor_basil", "unlock"],
   ["_flavor_black_pepper", "unlock"],
@@ -569,6 +575,8 @@ export const FLAG_EXACT_RULES = [
   ["_intro_sai", "person"],
   ["_intro_salaryman", "person"], // 鉄仮面さんの登場カットイン。第1章の講座の後の通り名の場面を流すか（chapters/ch1.js・#4716 OPF06）
   ["_kuji_seen", "ui"],
+  ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
+  ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色とB賞のマウスピースの所持・選択。
   ["_kumicho_sento_introduced", "person"],
   ["_last_night", "progression"],
   ["_legacy_mint_tournament", "progression"],

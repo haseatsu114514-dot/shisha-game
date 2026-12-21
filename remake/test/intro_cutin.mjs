@@ -40,7 +40,7 @@ try {
   }), ids);
   assert.deepEqual(brandNames, [], "カットインの好きなフレーバーにメーカー名を付けない");
   assert.equal(await page.evaluate(() => T.introFlavor("__proto__")), null, "未登録の特殊IDを表示しない");
-  // 2026-11-02 オーナー指定: 人物絵の寄り・引きの違いを配置で吸収し、全員ほぼ同じ頭の大きさで出す（パッキーは全身）
+  // 2026-11-02 オーナー指定: 人物絵の寄り・引きの違いを配置で吸収し、全員ほぼ同じ頭の大きさで出す（ココタンは全身）
   const unscaled = await page.evaluate(async (ids) => {
     const g = await import("./js/vn/intro-graphic.js");
     return ids.filter((id) => id !== "pakki" && g.graphicIntro(id, "graphic") && !g.hasScaledFrame(id));
@@ -93,10 +93,12 @@ try {
   // 1a) 名前の書き方: 「漢字《よみ》」でふりがな、「｜」で範囲を明示、半角空白は苗字と名前のあいだの小さな空き
   const split = await page.evaluate(async () => {
     const { nameParts, plainName } = await import("./js/vn/intro-art.js");
-    const cases = [T.DB.characters.ayatori.intro_cutin.display_name, "神崎《かんざき》 竜二《りゅうじ》（組長《くみちょう》）", "｜†黒羅雨℃†《くらうど》", "茶《ちゃ》の店", "あげは"];
+    const cases = [T.intro.introName("hajime").source, T.DB.characters.ayatori.intro_cutin.display_name, "神崎《かんざき》 竜二《りゅうじ》（組長《くみちょう》）", "｜†黒羅雨℃†《くらうど》", "茶《ちゃ》の店", "あげは"];
     return cases.map((text) => ({ parts: nameParts(text), plain: plainName(text) }));
   });
+  assert.equal(await page.evaluate(() => T.DB.characters.hajime.name), "はじめ / 逢縁 はじめ（あぶち はじめ）");
   assert.deepEqual(split, [
+    { parts: [{ text: "逢縁", ruby: "あぶち" }, { gap: true }, { text: "はじめ" }], plain: "逢縁はじめ" },
     { parts: [{ text: "洞吹", ruby: "ほらぶき" }, { gap: true }, { text: "陣", ruby: "じん" }], plain: "洞吹陣" },
     { parts: [{ text: "神崎", ruby: "かんざき" }, { gap: true }, { text: "竜二", ruby: "りゅうじ" }, { text: "（" }, { text: "組長", ruby: "くみちょう" }, { text: "）" }], plain: "神崎竜二（組長）" },
     { parts: [{ text: "†黒羅雨℃†", ruby: "くらうど" }], plain: "†黒羅雨℃†" },
@@ -151,7 +153,7 @@ try {
   assert.deepEqual(rule, {
     hajime: "逢縁はじめ", sumi: "炭吉丈一郎", naru: "鳴切亮太（なる）", adam: "アダム", minto: "みんと", shisha_9000: "SHISHA-9000",
     ayatori: "洞吹陣", steve: "スティーブ・A・アッシュ", volk: "ヴォルク・イヴァノフ", kuraudo: "†黒羅雨℃†", master_hookah: "王煙楼",
-    tsumugi: "棘つむぎ", rio: "円頓寺凛想", ageha: "あげは", kumicho: "神崎竜二", dr_charcoal: "チャコール博士", pakki: "パッキー",
+    tsumugi: "棘つむぎ", rio: "円頓寺凛想", ageha: "あげは", kumicho: "神崎竜二", dr_charcoal: "チャコール博士", pakki: "ココタン",
     sensu: "千翠豪", emil: "エミル・ユルマズ", sheikh: "シェイク・ナジュム", da_silva: "ダ・シルヴァ・太陽", mashiro: "黒葉ましろ",
     mukai_master: "向井然", uezono: "上園文太郎", oneesan: "お姉さん", hiyori: "泡沫ひより",
     maki: "斧崎マキ", sai: "六角サイ", salaryman: "鉄仮面さん", yoru: "針間ヨル", meguru: "瀬戸メグル", noor: "ヌール・ザイン・ムハンマド", samechan: "サメちゃん",

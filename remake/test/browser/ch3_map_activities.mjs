@@ -52,7 +52,7 @@ async function readGym(page) {
 }
 const resources = value => ({ money: value.money, stamina: value.stamina, stats: value.stats,
   visitedDay: value.visitedDay, spotVisits: value.spotVisits,
-  fit: value.flags._fit_since, closed: value.tokyoVisits.closedSlots });
+  gymStamina: value.flags._gym_stamina, closed: value.tokyoVisits.closedSlots });
 
 await suite("ch3-map-activities", async check => {
   for (const touch of [false, true]) await check(touch ? "map-and-gym-touch" : "map-and-gym-pc", async page => {
@@ -95,7 +95,8 @@ await suite("ch3-map-activities", async check => {
       assert.deepEqual(after.stats, freeBefore.stats, "The board does not write the old stats");
     } else assert.equal(after.stats.charm, freeBefore.stats.charm + 2);
     assert.equal(after.flags._ch3_intro.stage, freeBefore.flags._ch3_intro.stage, "Gym skipped a story scene");
-    assert.deepEqual(after.flags._fit_since, { chapter: 3, day: freeBefore.day });
+    assert.equal(after.flags._fit_since, undefined);
+    assert.equal(after.flags._gym_stamina, (freeBefore.flags._gym_stamina || 0) + 1);
     assert.equal(after.visitedDay.choizap, freeBefore.day);
     assert.equal(after.tokyoVisits.closedSlots.length, freeBefore.tokyoVisits.closedSlots.length + 1);
     const settled = resources(after);

@@ -221,9 +221,10 @@ learnFlavorStory(s,lesson,DB.flavorById);assert.equal(s.flavorMastery.spring_wat
 for(let i=0;i<7;i++)gainFlavorExperience(s,{spring_water:12},6,DB.flavorById);
 assert.equal(masteryLevel(s,'spring_water'),5);assert.equal(masteryBonus(s,{spring_water:12},DB.flavorById),8);
 
-// Daily budgets at initial guts: light day +6, shisha day -18, light day with home -18.
+// こはくで+30、観音堂は時間・体力とも消費なし。2コマ目に個人店、夜は通常回復+14。
 const cafe=SPOTS.find(x=>x.id==='cafe'),temple=SPOTS.find(x=>x.id==='kannon'),shop=SPOTS.find(x=>x.id==='naru');
-for(const [costs,delta] of [[[cafe.stamina,temple.stamina],6],[[shop.stamina,shop.stamina],-18],[[cafe.stamina,temple.stamina,-24],-18]]){
+assert.deepEqual([cafe.stamina, temple.stamina], [30, 0]);
+for(const [costs,delta] of [[[cafe.stamina,temple.stamina,shop.stamina],28],[[shop.stamina,shop.stamina],-18],[[cafe.stamina,temple.stamina,shop.stamina,-24],4]]){
  s=core.newGame();s.stamina=70;for(const cost of costs)addStamina(cost);addStamina(14);assert.equal(s.stamina,70+delta);
 }
 s=core.newGame();s.flavorStock={lemon:50};s.stamina=80;
@@ -336,6 +337,11 @@ console.log('PASS #1279 tournament candidates and injected mixes reject trial an
  assert.deepEqual(minimum, {afsahr_strawberry:4,mint:8});
  assert.equal(berry.exchange(minimum, 'mint', 1), null);
  assert.equal(berry.exchange(minimum, 'strawberry', 1), null);
+ const stocked = base(2, ['afsahr_strawberry','strawberry','mint']);
+ const berries = stocked.exchange(minimum, 'strawberry', 1);
+ assert.deepEqual(berries, {afsahr_strawberry:3,strawberry:1,mint:8});
+ assert.equal(stocked.exchange(berries, 'mint', 1), null);
+ assert.equal(stocked.exchange(berries, 'strawberry', -1).afsahr_strawberry, 4);
 }
 // #1924: Chapter 5 promises one leaf and exactly 12g, regardless of bowl capacity.
 const equipment = JSON.parse(fs.readFileSync(new URL('../../data/equipment.json',import.meta.url))).equipment;
@@ -363,3 +369,33 @@ for (const [chapter,required,min] of [[1,'lemon',2],[2,'afsahr_strawberry',4],[3
 s.chapter=5;
 assert.equal(evaluateMix({mode:'practice',mix:{double_apple:20}}).regOk,true,'Free practice is not the fixed match');
 console.log('PASS #1924: every bowl, exact 12g boundary, single leaf, zero entries, chapters 1–3 minimums and free practice');
+
+// 新規大会とそのリハーサルは、器の通常容量を問わず同じ規定量。途中保存の旧規則は上で確認する。
+{
+ const { applyTournamentFormat } = await import('../js/craft/tournament-format.js');
+ const { resizeMix } = await import('../js/craft/mix-base.js');
+ for (const [chapter, grams, leaf, min] of [[1,10,'lemon',2],[2,15,'afsahr_strawberry',4],[3,20,'chocolate',4],[4,20,'black_tea',0]]) {
+  s=core.newGame(); s.chapter=chapter; s.flavorStock={};
+  for (const mode of ['tournament','rehearsal']) {
+   for (const {id:bowl} of equipment.filter(e=>e.type==='bowl')) {
+    const cs=applyTournamentFormat({mode,chapter,equip:{bowl}});
+    const valid=mix=>evaluateMix({...cs,mix}).regOk;
+    assert(mixFlavorIds(cs).includes(leaf), '支給だけでも確定できる');
+    assert.equal(valid({[leaf]:grams}),true);
+    for (const delta of [-1,1]) assert.equal(valid({[leaf]:grams+delta}),false);
+    assert.equal(valid({[leaf]:grams-0.5,mint:0.5}),false);
+    assert.equal(valid({[leaf]:min,mint:grams-min}),true);
+    if (min) assert.equal(valid({[leaf]:min-1,mint:grams-min+1}),false);
+   }
+  }
+ }
+ const previous={lemon:7,mint:3};
+ assert.deepEqual(resizeMix(previous,10),{lemon:7,mint:3});
+ assert.deepEqual(resizeMix(previous,15),{lemon:11,mint:4});
+ assert.deepEqual(resizeMix(previous,20),{lemon:14,mint:6});
+ assert.deepEqual(previous,{lemon:7,mint:3});
+ assert.deepEqual(resizeMix({lemon:9,mint:3},10),{lemon:8,mint:2});
+ assert.equal(resizeMix(undefined,10),null);
+ assert.equal(resizeMix(Object.fromEntries(Array.from({length:11},(_,i)=>[i,1])),10),null);
+}
+console.log('PASS tournament exact grams, integer weights, free supply, recipe resizing');

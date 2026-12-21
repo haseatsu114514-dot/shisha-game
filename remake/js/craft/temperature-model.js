@@ -230,17 +230,17 @@ function computeBands(cs, entries, damage, flavorById) {
   const makerBand = makerBandProfile(entries, flavorById);
   const makerWidth = makerBand.makerWidth;
   const equippedCraft = usesCraftEquipment(cs);
-  const bowl = cs?.equip?.bowl;
+  const bowl = thermalModel(cs?.equip?.bowl);
   const vessel = equippedCraft ? bowlSpec(bowl) : null;
   const bowlWidth = equippedCraft ? vessel?.widthFactor : EQUIP_WIDTH_FACTORS.bowl[bowl];
   // 教材は表示用の装備を切り替える。持ち込み制作でだけ、実際に置いた混合炭の幅を使う。
   const coalWidth = equippedCraft ? coalWarmth(cs).widthFactor : EQUIP_WIDTH_FACTORS.charcoal[cs?.equip?.charcoal];
-  const equipWidth = (bowlWidth ?? 1) * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1) * (coalWidth ?? 1.04);
+  const equipWidth = (bowlWidth ?? 1) * (EQUIP_WIDTH_FACTORS.hms[thermalModel(cs?.equip?.hms)] || 1) * (coalWidth ?? 1.04);
   const delicateShare = vessel?.aroma === "delicate"
     ? entries.reduce((sum, [id, w]) => sum + (isDelicateAmericanLeaf(id, flavorById) ? w : 0), 0) : 0;
   const totalWidthScale = makerWidth * equipWidth * (1 + .12 * delicateShare);
   // 中心は耐熱性の加重平均に、メーカーの寄り（AH の高温寄り等）を加えてガード範囲へ丸める。
-  const center = clampBand(BAND_REFERENCE_CENTER * t + SERVING_HEAT_SHIFT + makerBand.centerShift, .475, .769);
+  const center = clampBand(BAND_REFERENCE_CENTER * t + SERVING_HEAT_SHIFT + makerBand.centerShift, .40, .769);
   // #1106: 葉が傷むほど適温帯を段階的に細くする。中心は動かさず、幅だけを縮める（温度計・ダイヤルで見て分かる）。
   // 試作HMD装備中は、熱が蓋全体に回る分だけこの縮みが半分になる（M-W9）。
   const damageResist = cs?.equip?.hms === PROTO_HMD_ID ? PROTO_HMD_DAMAGE_RESIST : 1;
@@ -336,20 +336,20 @@ export function temperatureFitness(temp, bands = temperatureBands()) {
 // メーカー個性（オーナー仕様 2026-12-20 / Astra 6.3 high 設計）:
 //   centerShift … 帯中心の寄り（温度比）。AH はやや高温寄り、アフサールは少しだけ高温寄り。
 //   widthFactor … 適温帯の幅。ドバジは広め（使いやすい）、テクニカル系は狭め。
-//   rainbowFactor / platinumFactor … 虹・白金（金ゾーン）の幅。ドバジは狭め、テクニカル系は広め。
+//   rainbowFactor / platinumFactor … 虹と、その両側の金までを含む幅。ドバジは虹を絞って金を広く取る。
 //   varianceGain … フレーバー個別偏差 δ の効き。アフサールが個性として大きく、AH は控えめ。
 //   ミックス時は全て配合比（グラム）で加重平均し、ガード範囲へ丸める（makerBandProfile）。
 export const MAKER_SPECS = Object.freeze({
   af: Object.freeze({
-    id: "af", label: "アルファーヘブン", centerShift: .010, widthFactor: 1.00, rainbowFactor: 1.00, platinumFactor: 1.00, varianceGain: .02,
+    id: "af", label: "アルファーヘブン", centerShift: .010, widthFactor: 1.00, rainbowFactor: 1.03, platinumFactor: 1.03, varianceGain: .02,
     bonuses: Object.freeze({ aroma: 4, heatStability: 4, taste: 4, smoke: 3, duration: 2, draw: 2 }),
   }),
   dobaj: Object.freeze({
-    id: "dobaj", label: "ドバジ", centerShift: 0, widthFactor: 1.18, rainbowFactor: .72, platinumFactor: .88, varianceGain: 0, safePullsBonus: 1,
+    id: "dobaj", label: "ドバジ", centerShift: 0, widthFactor: 1.18, rainbowFactor: .72, platinumFactor: 1.14, varianceGain: 0, safePullsBonus: 1,
     bonuses: Object.freeze({ aroma: 2, heatStability: 1, taste: 1, smoke: 0, duration: 1, draw: 0 }),
   }),
   afsahr: Object.freeze({
-    id: "afsahr", label: "アフサール", centerShift: .006, widthFactor: 0.98, rainbowFactor: 1.00, platinumFactor: 1.00, varianceGain: .08,
+    id: "afsahr", label: "アフサール", centerShift: .006, widthFactor: 0.98, rainbowFactor: 1.10, platinumFactor: 1.10, varianceGain: .08,
     bonuses: Object.freeze({ aroma: 5, heatStability: 2, taste: 6, smoke: 2, duration: 3, draw: 0 }),
   }),
   forcefect: Object.freeze({
@@ -364,7 +364,7 @@ export const MAKER_SPECS = Object.freeze({
     bonuses: Object.freeze({ aroma: 8, heatStability: 0, taste: 3, smoke: 1, duration: 0, draw: 2 }),
   }),
   nightside: Object.freeze({
-    id: "nightside", label: "ナイトサイド", centerShift: 0, widthFactor: 0.75, rainbowFactor: 1.16, platinumFactor: 1.12, varianceGain: 0,
+    id: "nightside", label: "ナイトサイド", centerShift: 0, widthFactor: 0.75, rainbowFactor: 1.16, platinumFactor: 1.14, varianceGain: 0,
     bonuses: Object.freeze({ aroma: 4, heatStability: 0, taste: 7, smoke: 5, duration: 6, draw: 0 }),
   }),
 });
@@ -550,7 +550,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   }),
   tanukish_lid: Object.freeze({
     id: "tanukish_lid", type: "hms", widthFactor: 1.08, stabilityBonus: 5,
-    fitNote: "20gのストレートハガルを除くボウル",
+    fitNote: "通常容量20gのストレートハガルを除くボウル",
     summary: "ロートスより適温帯が8%広く、熱安定が3高い。",
   }),
   winkwink_hagal: Object.freeze({
@@ -610,6 +610,11 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   }),
 });
 
+// 限定色の所持・装備は固有IDのまま。熱特性と適温幅だけ元の機材から引く。
+function thermalModel(id) {
+  return DB.equipById?.[id]?.base ?? id;
+}
+
 function bowlSpec(id) {
   const spec = EQUIP_THERMAL_SPECS[id];
   return spec?.type === "bowl" ? spec : id?.startsWith?.("suyaki_") ? EQUIP_THERMAL_SPECS.suyaki_hagal : null;
@@ -620,7 +625,9 @@ export function handlingFactor(cs, key) {
   if (!usesCraftEquipment(cs)) return 1;
   const equip = cs.equip;
   const style = matchingEquipmentStyle(DB.equipById[equip?.bowl], DB.equipById[equip?.hms]);
-  return (bowlSpec(equip?.bowl)?.[key] ?? 1) * (EQUIP_THERMAL_SPECS[equip?.hms]?.[key] ?? 1) * (style?.heat[key] ?? 1);
+  const bowl = bowlSpec(thermalModel(equip?.bowl));
+  const hms = EQUIP_THERMAL_SPECS[thermalModel(equip?.hms)];
+  return (bowl?.[key] ?? 1) * (hms?.[key] ?? 1) * (style?.heat[key] ?? 1);
 }
 
 export function equipSpecOf(id, pieces) {
@@ -631,7 +638,8 @@ export function equipSpecOf(id, pieces) {
     const spec = piece && hagalSpec({ family, shape, grade: piece.grade, tier: piece.tier, warped: piece.warped });
     if (spec) return { ...EQUIP_THERMAL_SPECS[id], ...spec };
   }
-  if (EQUIP_THERMAL_SPECS[id]) return EQUIP_THERMAL_SPECS[id];
+  const spec = EQUIP_THERMAL_SPECS[thermalModel(id)];
+  if (spec) return spec.id === id ? spec : { ...spec, id };
   if (String(id || "").startsWith("suyaki_")) {
     return {
       ...EQUIP_THERMAL_SPECS.suyaki_hagal,
@@ -748,12 +756,12 @@ export function flavorThermalGuide(flavor) {
 
 /** 札に出す単品時の帯の特徴（メーカー個性の一言）。温度ラベルやドバジの耐久説明は flavorThermalGuide に任せる。 */
 const MAKER_TRAIT_LINES = Object.freeze({
-  af: "やや高温寄りで、扱いやすさと虹の広さのバランスが良い",
-  afsahr: "AHに近い万能型だが、葉によって扱いやすさや虹の広さが変わる",
-  dobaj: "虹は狭いが、適温が広く焦げにくい",
-  forcefect: "葉によって狙う熱が大きく違う。適温は狭いが、虹と白金は広い",
-  fuwari: "じっくり温まる低温向きの葉。適温は狭いが、虹と白金は広い",
-  nightside: "高温寄りのテクニカル型。適温は狭いが、虹と白金を狙いやすい",
+  af: "虹と金をバランスよく狙えて、扱いやすい",
+  afsahr: "AHに近い万能型で、葉によって虹や金の広さが変わる",
+  dobaj: "やや高温寄り。虹は細く、金と緑が広いので焦げにくい",
+  forcefect: "低温寄り。適温は狭いが、虹と金を狙いやすい",
+  fuwari: "じっくり温まる低温向きの葉で、虹と金が広い",
+  nightside: "高温寄りのテクニカル型。緑が狭く、虹と金を狙いやすい",
 });
 
 export function flavorBandHint(flavor) {

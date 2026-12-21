@@ -260,8 +260,10 @@ await suite('ch2-main', async check => {
     const scenes = await page.evaluate(() => window.__ch2SceneMusic);
     for (const [id, asset] of Object.entries({ ageha: 'ageha', kuraudo: 'rei', kumicho: 'kumicho' })) {
       const bg = `bg_ch2_${asset}_entry.png`;
-      assert.equal(scenes.find(row => row.id === `ch2_city_${id}`)?.bg, bg, 'The first greeting line starts at the store');
+      const entrance = id === 'kumicho' ? 'bg_ch2_kumicho_landing.png' : bg;
+      assert.equal(scenes.find(row => row.id === `ch2_city_${id}`)?.bg, entrance, 'The first greeting line starts at the store entrance');
       assert.equal(scenes.find(row => row.id === `remake_ch2_delivery_${id}`)?.bg, bg, 'The handoff continues at the same store');
+      assert.equal(scenes.find(row => row.id === `ch2_city_${id}_inside`)?.bg, bg, 'The talk after delivery stays inside');
       assert.equal(scenes.find(row => row.id === `ch2_city_${id}_inside`)?.key, 'bgm_yuzugaya');
     }
     // VOL13: 街の遊び場の紹介は初日に続けて読まず、DAY2以降にその店へ初めて通った時に読む（ch2_daily で確認）
@@ -404,15 +406,15 @@ await suite('ch2-main', async check => {
     assert.equal(await page.evaluate(async () => (await import('./js/daily/trpg.js')).trpgSpot()), null);
     assert.equal(await page.evaluate(async () => (await (await import('./js/daily/trpg.js')).openTrpgBar()).completed), false);
     await page.locator(test('pin-ch2_shop')).click(); await page.locator(test('go')).click();
-    await page.locator('[data-test="buy-kiwi"]').waitFor();
-    assert.equal(await page.locator('[data-test="buy-strawberry"], [data-test="buy-afsahr_strawberry"]').count(), 0);
+    await page.locator('[data-test="buy-strawberry"]').waitFor();
+    assert.equal(await page.locator('[data-test="buy-afsahr_strawberry"]').count(), 0);
     assert.match(await page.locator('.shop-head').textContent(), /Dr.fookah 柚ヶ谷店/);
     assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0, 'Rio is not teleported to the branch');
-    await page.locator('[data-test="buy-kiwi"]').click();
+    await page.locator('[data-test="buy-strawberry"]').click();
     assert.equal(await page.evaluate(() => __remake.state.money), initial.money, 'Selecting is not purchasing');
     await page.locator('[data-test="shop-checkout"]').click();
     const after = await page.evaluate(() => structuredClone(__remake.state));
-    assert.equal(after.money, initial.money - 1550); assert.equal(after.flavorStock.kiwi, 50);
+    assert.equal(after.money, initial.money - 1550); assert.equal(after.flavorStock.strawberry, 50);
     assert.equal(after.day, initial.day); assert.equal(after.slot, initial.slot);
     await page.locator('[data-test="shop-leave"]').click(); await page.locator(test('map')).waitFor();
     await page.locator(test('pin-ch2_c_station')).click(); await page.locator(test('go')).click();
@@ -427,7 +429,7 @@ await suite('ch2-main', async check => {
     await page.reload(); await page.locator('[data-test="title-continue"]').click();
     await page.locator(test('map')).waitFor();
     assert.equal(await page.locator(test('pin-trpg_bar')).count(), 0, 'Reload does not invent the discovery');
-    assert.equal(await page.evaluate(() => __remake.state.flavorStock.kiwi), 50);
+    assert.equal(await page.evaluate(() => __remake.state.flavorStock.strawberry), 50);
   });
 
   await check('purikura-actual-known-guest-solo-and-skip', async page => {

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 392 440" stroke-linejoin="round" stroke-linecap="round">
+  <title>ガラガラ抽選器</title>
+  <defs>
+    <path id="star" d="M0 -24Q4 -4 21 0Q4 4 0 24Q-4 4 -21 0Q-4 -4 0 -24Z"/>
+    <path id="body" d="M-68 -163H68L163 -68V68L68 163H-68L-163 68V-68Z"/>
+    <g id="marble">
+      <circle r="20" fill="currentColor" stroke="#171749" stroke-width="4"/>
+      <path d="M-18 0Q1 21 17 -7A18 18 0 0 1 -18 0" fill="#171749" opacity=".26"/>
+      <ellipse rx="7.5" ry="4" cx="-3" cy="-11" fill="#fff" transform="rotate(-29)"/>
+      <circle r="2.3" cx="4" cy="-12" fill="#fff"/>
+    </g>
+    <g id="bolt" stroke="none">
+      <rect x="-11" y="-161" width="22" height="25" rx="6" fill="#171749"/>
+      <circle r="6" cy="-149" fill="#4ef5fd"/>
+    </g>
+    <clipPath id="window"><use xlink:href="#body" transform="scale(.79)"/></clipPath>
+  </defs>
+  <g transform="translate(197 186)" stroke="#161544" stroke-width="8">
+    <!-- 抽選器の脚と受け皿 -->
+    <path d="M-113 82 -165 211H-112L-84 96M113 82 165 211H112L84 96" fill="#ffb317"/>
+    <path d="M-111 100 -151 203M111 100 151 203" stroke="#fff89e" stroke-width="11"/>
+    <path d="M-173 195Q0 178 173 195L181 217 173 234H-173L-181 216Z" fill="#514ad5"/>
+    <path d="M-163 205H163" stroke="#82f7ff" stroke-width="10"/>
+    <path d="M-91 189 91 189Q86 244 0 244Q-86 244 -91 189Z" fill="#ffb419"/>
+    <ellipse rx="95" ry="16" cy="189" fill="#2a1e6a"/>
+    <path d="M-81 198Q0 220 81 198" fill="none" stroke="#fff390" stroke-width="10"/>
+    <use xlink:href="#body" fill="#ff9d1a" stroke-width="11" transform="translate(0 10)"/>
+    <use xlink:href="#body" fill="#ffdc41"/>
+    <path d="M-155 59V-65L-65 -155H64L100 -120 48 -145H-59L-145 -58Z" fill="#fff9c0" stroke="none"/>
+    <path d="M154 -62 154 66 65 154H-63L-95 122 58 117 138 46Z" fill="#ff9e14" stroke="none"/>
+    <use xlink:href="#bolt"/><use xlink:href="#bolt" transform="rotate(45)"/><use xlink:href="#bolt" transform="rotate(90)"/>
+    <use xlink:href="#bolt" transform="rotate(135)"/><use xlink:href="#bolt" transform="rotate(-135)"/><use xlink:href="#bolt" transform="rotate(-90)"/><use xlink:href="#bolt" transform="rotate(-45)"/>
+    <use xlink:href="#body" fill="#55edfa" transform="scale(.84)"/>
+    <use xlink:href="#body" fill="#3835c5" transform="scale(.785)" stroke-width="6"/>
+    <g clip-path="url(#window)" stroke="none">
+      <path d="M-136 66V-16L18 -105 137 -65V135H-135Z" fill="#1a266e"/>
+      <path d="M-135 64 0 -25 136 -4V138H-135Z" fill="#0baeea"/>
+      <use xlink:href="#marble" x="-98" y="-11" color="#ff4938"/>
+      <use xlink:href="#marble" x="-52" y="-60" color="#40dfff"/>
+      <use xlink:href="#marble" x="12" y="-92" color="#fff"/>
+      <use xlink:href="#marble" x="93" y="-47" color="#ffdd22"/>
+      <use xlink:href="#marble" x="110" y="5" color="#ad66ff"/>
+      <use xlink:href="#marble" x="-105" y="43" color="#5154ff"/>
+      <use xlink:href="#marble" x="-67" y="6" color="#ffcd15"/>
+      <use xlink:href="#marble" x="-82" y="86" color="#23e5d3"/>
+      <use xlink:href="#marble" x="-56" y="50" color="#f6ffff"/>
+      <use xlink:href="#marble" x="-43" y="102" color="#ff3865"/>
+      <use xlink:href="#marble" y="107" color="#ad66ff"/>
+      <use xlink:href="#marble" x="44" y="108" color="#ffda12"/>
+      <use xlink:href="#marble" x="80" y="80" color="#ff4372"/>
+      <use xlink:href="#marble" x="105" y="47" color="#24e2e0"/>
+      <use xlink:href="#marble" x="64" y="32" color="#416dff"/>
+      <use xlink:href="#marble" x="27" y="63" color="#fff"/>
+      <use xlink:href="#marble" x="-21" y="64" color="#ffcc02"/>
+      <path d="M-163 26 -15 -138H39L-149 68ZM-122 83 47 -132H68L-114 98Z" fill="#99ffff" opacity=".33"/>
+      <path d="M-109 -56 -58 -110H-28" stroke="#d9ffff" stroke-width="9" fill="none"/>
+    </g>
+    <path d="M-32 128H32L27 161H-27Z" fill="#ffdc41"/>
+    <path d="M-13 140 13 140 0 152Z" fill="#23215e" stroke="none"/>
+    <path d="M-4 -19 113 -119 144 -88 19 10Z" fill="#ffb812" stroke-width="10"/>
+    <path d="M7 -20 107 -104" stroke="#fff893" stroke-width="9"/>
+    <circle r="44" fill="#36e3ee"/>
+    <circle r="30" fill="#272960"/>
+    <use xlink:href="#star" fill="#fff06a" stroke="none"/>
+    <circle cx="132" cy="-106" r="46" fill="#ff3e65" stroke-width="10"/>
+    <path d="M93 -105Q121 -63 171 -117A40 40 0 0 1 93 -105" fill="#c6265b" stroke="none"/>
+    <path d="M108 -116Q112 -131 130 -132" stroke="#fff4ea" stroke-width="11" fill="none"/>
+  </g>
+</svg>

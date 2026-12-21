@@ -46,7 +46,7 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   const tenText = ten.lines.map(line => line.text || "").join("\n");
   assert.match(tenText, /スミさんから継いだtonari/);
   assert.match(tenText, /なるは、パティスリーで腕を振るってるらしい。/);
-  assert.match(tenText, /マドレーヌが、なるの焼いたやつだった。[\s\S]*貝殻のふち/);
+  assert.match(tenText, /マドレーヌが、なるの焼いたやつだった。[\s\S]*かいがらのふち/);
   assert.match(tenText, /今も吸ってるのか、やってるのかは、分からない/);
   assert.match(tenText, /袋の裏に店までの道を描いてもらった/);
   assert.doesNotMatch(tenText, /フレーバー|吸わせ|KEMURIYAをやりながら/);
@@ -94,7 +94,9 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
     for (const id of ids) {
       const part = branches[id];
       assert.equal(part.length, 4);
-      assert(part[0].cue && part.every(line => line.text && !line.face));
+      assert.equal(part[0].cue, id, `${id}の十年後は本人の絵で始まる`);
+      assert(part.slice(1).every(line => !line.cue), `${id}の台詞の途中で絵を替えない`);
+      assert(part.every(line => line.text && !line.face));
       save.affinity[id] = max - 1;
       assert.equal(read(), lines);
       save.affinity[id] = max;

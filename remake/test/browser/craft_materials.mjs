@@ -128,7 +128,11 @@ await suite("craft-materials", async check => {
         const steps = await import("./js/craft/steps.js"), ui = await import("./js/core/ui.js");
         const { DB } = await import("./js/core/data.js");
         core.newGame();
-        if (golden) DB.recipes = [...DB.recipes, { id: "test_mix_golden", name: "黄金比fixture", flavors: ["mint", "vanilla"], ratio: { mint: 1, vanilla: 1 }, golden: { mint: 1, vanilla: 1 } }];
+        if (golden) {
+          // テスト内だけ「石段の白猫」に黄金比を設定。同じ材料の架空レシピを重ねない。
+          const ratio = { mint: 1, vanilla: 1 };
+          DB.recipes = DB.recipes.map(r => r.id === "mix_049" ? { ...r, ratio, golden: ratio } : r);
+        }
         const cs = session.newSession("drill");
         cs.equip.bowl = "suyaki_tsumugi"; cs.orderFlavorIds = ids;
         await session.openBench(cs).ready;

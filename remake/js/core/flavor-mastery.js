@@ -11,16 +11,15 @@ export const MASTERY_UNLOCKS = Object.freeze({
 });
 const MASTERY_MAX_XP = MASTERY_THRESHOLDS.at(-1);
 export const flavorFamily = (id, flavors = {}) => flavors[id]?.family || id;
-// 廃止した缶の在庫は同じ味の現行品へ。苺だけは現行の銘柄IDと系統キーが異なる。
-const mergedFlavors = {
+// 廃止した缶の在庫は同じ味の現行品へ。市販の苺と大会支給の苺は在庫を分ける。
+export const RETIRED_FLAVOR_IDS = Object.freeze({
   dobaj_double_apple: "double_apple", absal_double_apple: "double_apple",
   dobaj_mint: "mint", absal_mint: "mint",
-};
-export const RETIRED_FLAVOR_IDS = Object.freeze({ ...mergedFlavors, strawberry: "afsahr_strawberry" });
+});
 // あとから family を付けた味の旧キー → 今の系統のキー。旧セーブの経験値を読み込み時に移す（state.js）。
 // dark_earlgrey は #3509（2026-11-12）で他のアールグレイと同じ系統になった。
 export const RENAMED_MASTERY_KEYS = Object.freeze({
-  ...mergedFlavors, afsahr_strawberry: "strawberry",
+  ...RETIRED_FLAVOR_IDS, afsahr_strawberry: "strawberry",
   dark_earlgrey: "earlgrey",
   nightside_blast_mint: "mint", cool_mint: "mint",
   dark_chocolate: "chocolate", ice_lemon: "lemon",

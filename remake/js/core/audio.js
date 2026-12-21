@@ -10,9 +10,9 @@ let bgmBus = null;
 let audioUnlocked = false;
 let lastPhoneReceiveAt = -Infinity;
 let lastCoalEmberAt = -Infinity;
-let rainMode = null;
+let rainPlace = null;
 let rainLoop = null;
-let rainBuffer = null;
+let rainDuck = false;
 let noiseBuffer = null;
 let bgmDuck = 1;
 let bgmPaused = false;
@@ -226,7 +226,7 @@ function warmSe() {
   }).finally(() => { seWarm = null; });
 }
 
-export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0, destination = seBus } = {}) {
+export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0, at, destination = seBus } = {}) {
   if (!seEnabled() || (uiSilences && isUiSe(file)) || !seBuffers.has(file)) return null;
   const source = ctx.createBufferSource(), output = ctx.createGain();
   const level = RECORDED_SE_GAIN[file] ?? 1;
@@ -245,7 +245,7 @@ export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 
   } };
   seVoices.add(voice);
   source.onended = () => { seVoices.delete(voice); source.disconnect(); output.disconnect(); };
-  source.start(delay > 0 ? ctx.currentTime + delay : 0);
+  source.start(at ?? (delay > 0 ? ctx.currentTime + delay : 0));
   return voice;
 }
 
@@ -576,6 +576,7 @@ let rotateHeld = false;
 document.addEventListener?.("rotateguardchange", () => {
   rotateHeld = document.documentElement?.dataset?.rotateGuard === "true";
   if (master) master.gain.value = rotateHeld ? 0 : 1;
+  syncRain();
   if (rotateHeld) { stopActiveSe(); currentEl?.pause(); resetBgmTempo(); }
   else if (currentEl && !bgmPaused) currentEl.play().catch(() => {});
 });
@@ -586,6 +587,7 @@ function ensureCtx() {
   if (!AC) return null;
   ctx = new AC();
   ctx.addEventListener?.("statechange", syncPulls);
+  ctx.addEventListener?.("statechange", syncRain);
   master = ctx.createGain();
   master.gain.value = rotateHeld ? 0 : 1;
   master.connect(ctx.destination);
@@ -655,54 +657,187 @@ export function applyVolumes() {
 }
 
 // 雨はユーザー操作で解放された既存の AudioContext / 効果音バスだけを使う。
-export function setRainAmbience(mode = null) {
-  rainMode = mode === "outdoor" || mode === "indoor" ? mode : null;
+export function setRainAmbience(mode = null, place = null, duck = false) {
+  const fallback = mode === "outdoor" ? "street" : mode === "indoor" ? "indoor" : null;
+  rainPlace = fallback && (Object.hasOwn(RAIN_PLACES, place) ? place : fallback);
+  rainDuck = duck;
   syncRain();
 }
 
-function stopRain() {
-  if (!rainLoop) return;
-  const { source, filter, gain } = rainLoop;
-  rainLoop = null;
-  source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
-  // 早送りで雨のない場面へ移っても、波形の途中で音を切らない。
-  const now = ctx.currentTime;
-  gain.gain.setTargetAtTime(0, now, .02);
-  source.stop(now + .14);
+function rainEnabled() {
+  return rainPlace && audioUnlocked && ctx?.state === "running" && Number(config.seVolume) > 0
+    && !config.mute && !config.muted && !document.hidden && !rotateHeld;
+}
+
+// 観音堂で数える一滴だけは、画面の波紋と同じ合図で鳴らす。
+export function playRainDrip() {
+  if (rainEnabled()) rainLoop?.drip();
 }
 
 function syncRain() {
-  if (!rainMode || !audioUnlocked || !ctx || ctx.state !== "running"
-    || !(Number(config.seVolume) > 0) || config.mute || config.muted || document.hidden) {
-    stopRain();
+  if (!rainEnabled()) {
+    rainLoop?.stop();
+    rainLoop = null;
     return;
   }
-  if (!rainLoop) {
-    if (!rainBuffer) {
-      rainBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 3), ctx.sampleRate);
-      const samples = rainBuffer.getChannelData(0);
-      let low = 0;
-      for (let i = 0; i < samples.length; i++) {
-        const white = Math.random() * 2 - 1;
-        low = (low + white * 0.025) / 1.025;
-        samples[i] = white * 0.22 + low * 2.4;
+  rainLoop ??= createRainLoop();
+  rainLoop.update(rainPlace, rainDuck);
+}
+
+// 遠雨・路面・手前の一粒。音源は雨の日に初めて合成し、場面を移るたびに作り直さない。
+// ゲーム側の抽選に触れない音専用の系列。左右は低いざわめきだけ少し混ぜる。
+const RAIN_RATE = 16000;
+let rainSeed = 314159;
+function rainRandom() {
+  rainSeed ^= rainSeed << 13;
+  rainSeed ^= rainSeed >>> 17;
+  rainSeed ^= rainSeed << 5;
+  return (rainSeed >>> 0) / 4294967296;
+}
+
+const RAIN_PLACES = {
+  street: { far: .28, road: .26, cutoff: 5400, detail: .52, material: "stone", gap: .09 },
+  station: { far: .32, road: .21, cutoff: 4750, detail: .38, material: "stone", gap: .14 },
+  park:   { far: .31, road: .08, cutoff: 3850, detail: .46, material: "leaf", gap: .12 },
+  map:    { far: .23, road: .15, cutoff: 3700, detail: .26, material: "stone", gap: .20 },
+  temple: { far: .24, road: .16, cutoff: 4100, detail: .46, material: "stone", gap: .16 },
+  cafe:   { far: .16, road: .07, cutoff: 1520, detail: .35, material: "glass", gap: .18 },
+  window: { far: .14, road: .05, cutoff: 1310, detail: .27, material: "glass", gap: .27 },
+  train:  { far: .19, road: .02, cutoff: 1100, detail: .22, material: "glass", gap: .11 },
+  home:   { far: .13, road: .03, cutoff: 1050, detail: .25, material: "sill", gap: .36 },
+  indoor: { far: .12, road: .02, cutoff:  870, detail: .12, material: "sill", gap: .55 },
+};
+
+function rainBed(ctx, size, pavement) {
+  const buffer = ctx.createBuffer(2, size, RAIN_RATE);
+  for (let side = 0; side < 2; side++) {
+    const data = buffer.getChannelData(side);
+    let high = 0, mid = 0, low = 0, bass = 0, splash = 0;
+    for (let i = 0; i < size; i++) {
+      const w = rainRandom() * 2 - 1;
+      high += .64 * (w - high);
+      mid += .21 * (w - mid);
+      if (pavement) {
+        // 粒の密度にむらをつけ、細かい水跳ねだけを残す。
+        const hit = rainRandom();
+        splash = hit < .052 ? .52 - hit * 8 : splash * .957;
+        data[i] = (high - mid) * splash;
+      } else {
+        low += .061 * (w - low);
+        bass += .022 * (w - bass);
+        data[i] = .06*w + .13*high + .28*mid + .50*low - .97*bass;
       }
     }
-    const source = ctx.createBufferSource();
-    source.buffer = rainBuffer;
-    source.loop = true;
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.Q.value = 0.35;
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    source.connect(filter).connect(gain).connect(seBus);
-    source.start();
-    rainLoop = { source, filter, gain };
+    for (let i = 0; i < 48; i++) {
+      data[i] *= i / 48;
+      data[size - 1 - i] *= i / 48;
+    }
   }
-  const outside = rainMode === "outdoor";
-  rainLoop.filter.frequency.setTargetAtTime(outside ? 1800 : 650, ctx.currentTime, 0.18);
-  rainLoop.gain.gain.setTargetAtTime(outside ? 0.055 : 0.018, ctx.currentTime, 0.2);
+  if (!pavement) {
+    const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+    for (let i = 0; i < size; i++) {
+      const a = left[i], b = right[i];
+      left[i] = .975*a + .22*b;
+      right[i] = .975*b + .22*a;
+    }
+  }
+  return buffer;
+}
+
+// 石畳、木の葉、ガラス、庇の短い打音。観音堂の軒滴だけは着水後に音程が少し上がる。
+function rainImpact(ctx, material) {
+  const water = material === "water";
+  const noise = material === "leaf" ? .43 : .70;
+  const tone = { stone: .05, leaf: .09, glass: .20, sill: .24, water: .50 }[material];
+  const pitch = { stone: 2250, leaf: 760, glass: 1170, sill: 530, water: 850 }[material];
+  const frequency = pitch * (water ? 1 : .78 + rainRandom() * .44);
+  const length = water ? .018 : (material === "leaf" ? .009 : .005) + rainRandom() * .005;
+  const decay = Math.exp(-1 / (RAIN_RATE * length));
+  const size = Math.round(RAIN_RATE * length * 7);
+  const buffer = ctx.createBuffer(2, size, RAIN_RATE);
+  const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+  const pan = water ? .37 : .08 + .84 * rainRandom();
+  const level = water ? .68 : .12 + .28 * rainRandom() ** 2;
+  let ring = 1, phase = 0, last = 0, low = 0;
+  for (let i = 0; i < size; i++) {
+    phase += 2 * Math.PI * frequency / RAIN_RATE * (water ? 1 + .19 * (1 - ring) : 1);
+    last += noise * (rainRandom() * 2 - 1 - last);
+    low += .25 * (last - low);
+    const v = level * Math.min(i / 4, 1) * ring * ((last - low) * ring + tone * Math.sin(phase));
+    left[i] = v * Math.sqrt(1 - pan);
+    right[i] = v * Math.sqrt(pan);
+    ring *= decay;
+  }
+  return buffer;
+}
+
+let rainBeds;
+function createRainLoop() {
+  // 長さの異なる二つのループ（合計約1.1MB）。気配は空間移動中も途切れさせない。
+  rainBeds ??= [rainBed(ctx, 91367, false), rainBed(ctx, 57853, true)];
+  const output = ctx.createGain(), air = ctx.createBiquadFilter();
+  output.gain.value = 0;
+  output.connect(seBus);
+  air.type = "lowpass";
+  air.Q.value = -2;
+  air.connect(output);
+  function layer(destination) {
+    const node = ctx.createGain();
+    node.gain.value = 0;
+    node.connect(destination);
+    return node;
+  }
+  const far = layer(air), road = layer(air), detail = layer(output);
+  const active = new Set();
+  let scene, quiet, stopped = false;
+
+  function play(buffer, to, delay = 0, loop = false, done) {
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = loop;
+    source.connect(to);
+    active.add(source);
+    source.onended = () => {
+      active.delete(source);
+      source.disconnect();
+      if (!stopped) done?.();
+      else if (!active.size) output.disconnect();
+    };
+    source.start(ctx.currentTime + delay, loop ? rainRandom() * buffer.duration : 0);
+  }
+
+  // 近景の音はひとつずつ不規則に。早送りでも次の一粒しか予約しない。
+  function scatter() {
+    play(rainImpact(ctx, scene.material), detail, scene.gap * rainRandom(), false, scatter);
+  }
+  play(rainBeds[0], far, 0, true);
+  play(rainBeds[1], road, 0, true);
+
+  return {
+    update(place, duck) {
+      const next = RAIN_PLACES[place] || RAIN_PLACES.indoor;
+      if (next === scene && duck === quiet) return;
+      const start = !scene;
+      scene = next;
+      quiet = duck;
+      const now = ctx.currentTime;
+      far.gain.setTargetAtTime(scene.far, now, .21);
+      road.gain.setTargetAtTime(scene.road, now, .16);
+      air.frequency.setTargetAtTime(scene.cutoff, now, .15);
+      detail.gain.setTargetAtTime(scene.detail, now, .13);
+      output.gain.setTargetAtTime(duck ? .12 : .24, now, duck ? .064 : .17);
+      if (start) scatter();
+    },
+    drip() {
+      if (scene === RAIN_PLACES.temple) play(rainImpact(ctx, "water"), detail);
+    },
+    stop() {
+      stopped = true;
+      const now = ctx.currentTime;
+      output.gain.setTargetAtTime(0, now, .02);
+      for (const source of active) source.stop(now + .14);
+    },
+  };
 }
 
 // ---------------------------------------------------------------- SE（録音未読込時・演出用の合成）
@@ -1660,14 +1795,14 @@ function playVersusScore(file) {
   // メディア要素の volume を変えられない端末でも元の曲を重ねない。
   let release;
   const timer = setTimeout(() => { release = silenceBgm(); }, 85);
-  source.start();
+  const startedAt = ctx.currentTime;
+  source.start(startedAt);
   const score = {
-    output,
+    output, startedAt,
     // コール中だけ専用曲を絞る。設定音量やスキップのフェードとは別に扱う。
-    duck(seconds) {
-      const now = ctx.currentTime;
-      music.gain.setTargetAtTime(.46, now, .025);
-      music.gain.setTargetAtTime(1, now + seconds, .10);
+    duck(at, seconds, level) {
+      music.gain.setTargetAtTime(level, at, .025);
+      music.gain.setTargetAtTime(1, at + seconds, .09);
     },
     stop() {
       if (versusScore !== score) return;
@@ -1727,67 +1862,99 @@ export function createEntryCalls(ids) {
   };
 }
 
-// 選手の名乗りの間に、その試合で使う一曲と効果音だけを先読み。
-export function preloadVersusAudio(chapter, { rushOnly = false } = {}) {
-  const cues = rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
-  const files = seEnabled() && !rotateHeld ? cues.map(versusFile) : [];
+const BATTLE_START = ["battle", "start"].map(callFile);
+
+// 四人の名前は個別入場で呼び終えているので、冒頭では大会名を読む。
+function versusIntro(chapter, { duel, rushOnly }) {
+  if (duel) return [duel[0], "versus", duel[1]].map(callFile);
+  return rushOnly && chapter ? [callFile(`cup-${chapter}`)] : [];
+}
+
+// 選手の名乗りの間に、その試合で使う一曲と効果音・コールだけを先読み。
+export function preloadVersusAudio(chapter, options = {}) {
+  const cues = options.rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
+  const files = [];
+  if (seEnabled() && !rotateHeld) {
+    const intro = versusIntro(chapter, options);
+    files.push(...cues.map(versusFile));
+    if (intro.length) files.push(...intro, ...BATTLE_START);
+  }
   if (canScore()) files.unshift(versusMusic(chapter));
   return Promise.all(files.map(loadSeBuffer));
 }
 
 // 遅い回線では会場曲を続け、効果音はその場で合成する。
-export function createVersusAudio(chapter, { rushOnly = false, duel = null } = {}) {
+export function createVersusAudio(chapter, options = {}) {
   const voices = [], winds = [];
-  let closed = false, arcIndex = 0, score;
+  let closed = false, announced = false, arcIndex = 0, score, startedAt;
   const active = () => !closed && seEnabled() && !rotateHeld;
-  const calls = duel && [duel[0], "versus", duel[1]].map(callFile);
-  const ready = versusReady(Promise.all([
-    preloadVersusAudio(chapter, { rushOnly }),
-    ...(calls && active() ? calls.map(loadSeBuffer) : []),
-  ]), 600);
+  const intro = versusIntro(chapter, options);
+  const ready = versusReady(preloadVersusAudio(chapter, options), 600);
 
-  function pan(from, to, seconds) {
+  function pan(from, to, seconds, at = ctx.currentTime) {
     const panner = ctx.createStereoPanner?.();
     if (!panner) return seBus;
-    panner.pan.setValueAtTime(from, ctx.currentTime);
-    panner.pan.linearRampToValueAtTime(to, ctx.currentTime + seconds);
+    panner.pan.setValueAtTime(from, at);
+    panner.pan.linearRampToValueAtTime(to, at + seconds);
     panner.connect(seBus);
     return panner;
   }
-  function play(path, gain, rate = 1, destination = seBus, delay = 0) {
+  function play(path, gain, rate = 1, destination = seBus, at) {
     if (score && score === versusScore) gain *= versusHeadroom();
-    const voice = recordedVoice(path, { gain, rate, destination, delay });
+    const voice = recordedVoice(path, { gain, rate, destination, at });
     if (voice) voices.push(voice);
     return voice;
   }
   return {
     ready,
     start() {
-      if (closed || score) return;
+      if (closed || startedAt != null) return;
       score = playVersusScore(versusMusic(chapter));
-      if (!rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
+      startedAt = score?.startedAt ?? ctx?.currentTime ?? 0;
+      if (!options.rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
         winds.push(noise({ filter: 300, sweepTo: 4600, dur: .4, vol: .38 }));
       }
     },
-    announce() {
-      if (!active() || !calls?.every(file => seBuffers.has(file))) return;
-      // 顔の寄りから2拍半でVS、さらに2拍で相手。時計は専用曲と同じAudioContext。
-      score?.duck(1.8 + seBuffers.get(calls[2]).duration - .2);
-      play(calls[0], 1);
-      play(calls[1], .84, 1, seBus, 1);
-      play(calls[2], 1, 1, seBus, 1.8);
+    announce(impact = 5.8) {
+      if (announced || startedAt == null || !active() || !intro.length) return false;
+      if (!intro.every(file => seBuffers.has(file))) return false;
+      // 1秒の主旋律から、顔のアップで二人を2拍ごとに呼ぶ。
+      const first = Math.max(ctx.currentTime, startedAt + 1);
+      const interval = .8;
+      const tail = options.duel ? .2 : .42;
+      const seconds = (intro.length - 1) * interval + seBuffers.get(intro.at(-1)).duration - tail;
+      const battle = startedAt + impact - 1.36;
+      // 幕が大幅に遅れて両方が入らない場合、一対一は開始の合図、大会は大会名を優先する。
+      const fits = first + seconds <= battle;
+      if (fits || !options.duel) {
+        score?.duck(first, seconds, options.duel ? .68 : .6);
+        intro.forEach((file, i) => play(file, i === 1 ? .84 : 1, 1, seBus, first + interval * i));
+        announced = true;
+      }
+
+      // Battle の強勢を4.6秒、Start の母音を立ち絵が現れる最後の一打に合わせる。
+      if ((fits || options.duel) && BATTLE_START.every(file => seBuffers.has(file))) {
+        const times = [battle, startedAt + impact - .2];
+        BATTLE_START.forEach((file, i) => {
+          score?.duck(times[i], seBuffers.get(file).duration - .42, .6);
+          play(file, 1, 1, seBus, times[i]);
+        });
+        announced = true;
+      }
+      return announced;
     },
     crest() {
       if (!active() || !chapter) return;
       if (!play(versusFile("crest"), .56)) play(INTRO_DRUM, .68, 1.1);
     },
-    entrance(index) {
+    entrance(index, offset = 0) {
       if (!active()) return;
       const side = index % 2 ? 1 : -1, rate = .95 + index * .09;
-      const destination = pan(side * .78, 0, .2 / rate);
-      if (play(versusFile("rush"), .32, rate, destination)) return;
-      play(INTRO_AIR, .37, rate, destination);
-      winds.push(noise({ filter: 950 * rate, sweepTo: 240, dur: .26 / rate, vol: .30, destination }));
+      const at = Math.max(ctx.currentTime, (startedAt ?? 0) + offset);
+      const destination = pan(side * .78, 0, .2 / rate, at);
+      if (play(versusFile("rush"), .32, rate, destination, at)) return;
+      play(INTRO_AIR, .37, rate, destination, at);
+      winds.push(noise({ filter: 950 * rate, sweepTo: 240, dur: .26 / rate, vol: .30, destination, delay: at - ctx.currentTime }));
     },
     clash() {
       if (!active() || play(versusFile("impact"), .72)) return;

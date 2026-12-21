@@ -142,9 +142,6 @@ def main():
             raise ValueError(f"Unexpected delivery dimensions: {target}")
         report.append(dict(id=item["id"], source=before, delivery=after,
                            path=item["delivery"], bytes=target.stat().st_size))
-        # Keep the original adoption report reproducible. AH strawberry is retired from the live catalog.
-        if item["id"] == "strawberry":
-            continue
         relative = "../../img/shop/" + destination.relative_to(ROOT / "remake/img/shop").as_posix()
         mappings.append(f'  {json.dumps(item["id"])}: {{ url: new URL({json.dumps(relative)}, import.meta.url).href, '
                         f'size: [512, 512], box: {json.dumps(after["box"])} }},')

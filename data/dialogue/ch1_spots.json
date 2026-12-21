@@ -242,7 +242,8 @@
           "speaker": "",
           "face": "",
           "text": "……【センス】が少し上がった。"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_102" }
       ],
       "metadata": {
         "bg": "res://assets/backgrounds/bg_cafe_day.png"
@@ -480,7 +481,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "案内のコードを読み取ると、スマホに大会のマスコット『パッキー』の顔が現れた。"
+            "text": "案内のコードを読み取ると、スマホに大会のマスコット『ココタン』の顔が現れた。"
           },
           {
             "speaker": "",
@@ -881,7 +882,8 @@
         {
           "type": "motion",
           "id": "c_station_judges"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_174" }
       ],
       "branches": {
         "context_before": [
@@ -1293,7 +1295,8 @@
           "speaker": "",
           "face": "",
           "text": "……【根性】が少し上がった。"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_049" }
       ],
       "branches": {
         "context_before": [
@@ -1418,7 +1421,8 @@
           "speaker": "",
           "face": "",
           "text": "苦笑いして、自分も手を合わせた。"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_016" }
       ]
     },
     {
@@ -1532,7 +1536,8 @@
           "speaker": "",
           "face": "",
           "text": "……【センス】が少し上がった。"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_058" }
       ]
     },
     {
@@ -1638,7 +1643,8 @@
           "speaker": "",
           "face": "",
           "text": "皿に落ちたかけらまで、指で集めて食べた。"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_253" }
       ],
       "branches": {
         "honey_check": [
@@ -1708,7 +1714,8 @@
           "speaker": "",
           "face": "",
           "text": "飛びかけた紙ナプキンを、受け皿の下に挟んだ。"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_196" }
       ]
     },
     {
@@ -1741,7 +1748,8 @@
           "speaker": "",
           "face": "",
           "text": "次の曲が始まるまで、カップを置いて待った。"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_033" }
       ]
     },
     {
@@ -1885,7 +1893,8 @@
           "speaker": "",
           "face": "",
           "text": "海が見えなくなるまで走って、マシンを降りた。"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_031" }
       ],
       "branches": {
         "earphones_check": [
@@ -2177,12 +2186,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "境内のベンチで、アダムがスマホを見つめていた。画面の中でパッキーが跳ねている。"
+          "text": "境内のベンチで、アダムがスマホを見つめていた。画面の中でココタンが跳ねている。"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "アダムさんも、パッキーのアプリ入れてたんですね"
+          "text": "アダムさんも、ココタンのアプリ入れてたんですね"
         },
         {
           "speaker": "adam",
@@ -2433,7 +2442,8 @@
         {
           "type": "set_flag",
           "flag": "_spot_seen_cafe_naru_break"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_056" }
       ],
       "branches": {
         "choose": [
@@ -2549,7 +2559,8 @@
         {
           "type": "set_flag",
           "flag": "_spot_seen_cafe_master_quiz"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_118" }
       ]
     },
     {
@@ -2582,7 +2593,8 @@
           "speaker": "",
           "face": "",
           "text": "……【センス】が少し上がった。"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_290" }
       ]
     },
     {
@@ -2956,28 +2968,28 @@
           },
           {
             "speaker": "pakki",
-            "face": "normal",
+            "face": "excited",
             "text": "泣いても笑っても、勝者はたった1人ッ！ ……客席が埋まったつもりで、もう一声ッ！"
           },
           {
             "speaker": "",
             "face": "",
-            "text": "大会MCのパッキーだ。誰もいない客席に向かって、リハーサルをしている。"
+            "text": "大会MCのココタンだ。誰もいない客席に向かって、リハーサルをしている。"
           },
           {
             "speaker": "pakki",
             "face": "smile",
-            "text": "おっと、そこの君ィ！ その顔は出場者だねッ？"
+            "text": "おっと、そこのキミィ！ その顔、出場者だなッ？"
           },
           {
             "speaker": "pakki",
             "face": "normal",
-            "text": "MCはね、4台ぜんぶの見せ場を拾うのが仕事！ ぷぷぷっ！"
+            "text": "4台ぜんぶの見せ場を拾う。それがオレの仕事だぜッ！ ぷぷぷっ！"
           },
           {
             "speaker": "pakki",
-            "face": "smile",
-            "text": "つまり君の手元は、ぜーんぶ実況されると思ってねッ！"
+            "face": "evil",
+            "text": "つまりキミの手元も、ぜーんぶ実況しちゃうぜ〜♪"
           },
           {
             "speaker": "hajime",
@@ -2994,12 +3006,12 @@
           {
             "speaker": "",
             "face": "",
-            "text": "C.STATIONの客席で、パッキーがマイクを拭いていた。"
+            "text": "C.STATIONの客席で、ココタンがマイクを拭いていた。"
           },
           {
             "speaker": "pakki",
-            "face": "normal",
-            "text": "おっと、そこの君ィ！ 今日はゆっくりしてるねッ！"
+            "face": "smile",
+            "text": "おっと、そこのキミィ！ 今日はのんびりしてるなッ！"
           },
           {
             "speaker": "hajime",
@@ -3008,8 +3020,8 @@
           },
           {
             "speaker": "pakki",
-            "face": "smile",
-            "text": "商売道具だからねッ！ 君もトングは磨くでしょ？ ぷぷぷっ！"
+            "face": "normal",
+            "text": "オレの商売道具だぜッ！ キミもトングは磨くだろ？ ぷぷぷっ！"
           },
           {
             "speaker": "hajime",
@@ -3574,17 +3586,22 @@
         {
           "speaker": "naru",
           "face": "normal",
-          "text": "野菜から食えって。今日は残すなよ"
+          "text": "アダムさん、野菜から食えって"
         },
         {
           "speaker": "adam",
           "face": "serious",
-          "text": "……緑は、俺の髪の半分で足りている"
+          "text": "野菜？ 俺を見ろ。すでに半分、緑だ"
         },
         {
           "speaker": "naru",
           "face": "normal",
-          "text": "足りてねえよ。いいから食え"
+          "text": "赤いほうでトマトも断る気だろ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ミニトマトの上で、アダムの箸が止まった。"
         },
         {
           "speaker": "hajime",
@@ -3614,7 +3631,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "アダムは観念したように、ピーマンを口へ運んだ。"
+          "text": "アダムはミニトマトを食べた。続けて、ピーマンも。"
         },
         {
           "speaker": "adam",

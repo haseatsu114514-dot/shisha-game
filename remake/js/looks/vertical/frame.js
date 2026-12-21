@@ -3,10 +3,12 @@
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
 import { RESOURCE_ICONS } from "../../core/resource-icons.js";
+import { state } from "../../core/state.js";
+import { equippedSkin } from "../../core/tool-skins.js";
 import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { dotVerticalFocus } from "../../core/dot-art.js";
-import { frameHeldRig, lightHomeRig } from "./home-light.js";
+import { addHomeWindowRain, frameHeldRig, lightHomeRig } from "./home-light.js";
 import { installPressFeel } from "./press-feel.js";
 
 // 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
@@ -324,8 +326,17 @@ export function liveBackground() {
   return layers.at(-1) || null;
 }
 
+// 原画の中央を切ると外窓が画面の外になる店・部屋。雨の日だけ窓側を少し広く見せる。
+// 画面側が指定する構図（制作中の台など）は常に優先し、別の画風には適用しない。
+const RAIN_WINDOW_FOCUS = {
+  yuzugaya_aquarium: 34, yuzugaya_c_station: 65, yuzugaya_shop: 24, yuzugaya_sento: 18,
+  ageha_cafe: 14, axe_lounge: 13, ch3_saku_video: 73, doctor_lab: 35, kumogama_studio: 81,
+  longlong_shop: 62, ramen_counter: 18, shisha9000: 27, smoke_lab: 26, smoke_lab_duel: 26,
+  steve_shop: 84, volk_shop: 22,
+};
+
 /** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。
- * focusX を渡さない時は、背景ごとの切り抜き位置（core/dot-art.js の DOT_VERTICAL_FOCUS）、無ければ中央。 */
+ * focusX を渡さない時は、ドット絵・雨天の外窓・背景固有の位置の順に使い、無ければ中央。 */
 export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}, node = liveBackground()) {
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
@@ -354,19 +365,24 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const url = plain ? "" : cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
   // SVG で重ねた絵（台・映画館のスクリーン）は、いちばん下の背景の絵の URL で切り抜き位置を決める
   const baseUrl = url || art?.querySelector("image")?.getAttribute("href") || "";
-  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? 50;
   const black = !node || node.classList.contains("black");
-  // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const holdingHose = dialogueId === "home_shisha_night";
-  const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}` : "";
-  // 縦専用では #viewport ごと非表示なので、背景と一緒に雨も写す。暗転・旧背景・台の寄りには重ねない。
-  const weather = !black && !plain && !holdingHose && node?.matches("#bg > .bg-img:last-child")
+  const hose = holdingHose && equippedSkin(state, "hose");
+  // 縦専用では #viewport ごと非表示なので、背景と一緒に雨も写す。暗転・旧背景には重ねない。
+  const weather = !black && !plain && node?.matches("#bg > .bg-img:last-child")
     ? document.getElementById("weather") : null;
   const showRain = weather?.childElementCount && !weather.hidden
     && !(weather.dataset.mode === "indoor" && /\/(?:dot|photo2?)\//.test(baseUrl));
+  const windowFocus = showRain && weather.dataset.mode === "indoor"
+    ? RAIN_WINDOW_FOCUS[node.dataset.sceneBg?.replace(/^bg_/, "").replace(/(?:_day|_night)?\.png$/, "")] : null;
+  // 侠煙堂の踊り場は、表札と防犯カメラの右にある鉄扉まで縦画面に収める。
+  const sceneFocus = node?.dataset.sceneBg === "bg_ch2_kumicho_landing.png" ? 68 : 50;
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? windowFocus ?? sceneFocus;
+  // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
+  const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}:${hose?.id || ""}` : "";
   const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
+  const sig = `${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
@@ -388,8 +404,8 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     if (body) {
       body.setAttribute("href", body.dataset.held);
       const rig = body.ownerSVGElement;
-      lightHomeRig(rig, true);
-      if (host.clientHeight && host.clientWidth) frameHeldRig(rig, host);
+      lightHomeRig(rig, true, hose);
+      if (host.clientHeight && host.clientWidth) frameHeldRig(rig, host, hose);
     } else if (!wideStage && focusX !== 50) {
       // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う）
       const box = host.getBoundingClientRect();
@@ -404,15 +420,19 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
   host.replaceChildren(layer);
-  if (showRain) {
+  if (showRain && art && node.dataset.sceneBg === "bg_home_shisha_night.png") {
+    addHomeWindowRain(layer.querySelector("svg.scene-art"));
+  } else if (showRain) {
     const rain = weather.cloneNode(true);
     rain.removeAttribute("id");
     rain.classList.add("vt-weather");
     // 窓は原画の座標。背景と同じ切り抜き位置で、画面外にある窓も枠ごと隠す。
-    if (weather.dataset.mode === "indoor") {
+    if (weather.dataset.mode === "indoor" || rain.querySelector(".weather-ground")) {
       rain.style.setProperty("--glass-x", `${focusX}%`);
       rain.style.setProperty("--glass-y", `${art ? 50 : focusY}%`);
     }
+    // 路面の反射は読み込み済みの背景を使う。夜は看板、昼は空の色を拾う。
+    if (rain.querySelector('[data-surface="road"]')) rain.style.setProperty("--wet-art", layer.style.backgroundImage);
     host.append(rain);
   }
   return url;

@@ -277,7 +277,7 @@ function render() {
   const stage = document.getElementById("stage");
   stage.dataset.step = step; stage.dataset.mode = mode; stage.dataset.heat = scene.spine.kind;
   stage.style.setProperty("--heat", scene.spine.color);
-  const voice = scene.voice && (mode === "tournament" ? ["pakki", "パッキー", TOURNAMENT_VOICE[step]] : scene.voice);
+  const voice = scene.voice && (mode === "tournament" ? ["pakki", "ココタン", TOURNAMENT_VOICE[step]] : scene.voice);
   const bg = mode === "tournament" ? "bg_tournament_stage" : "bg_tonari_inside_day";
   stage.innerHTML = `
     <div class="bg" style="background-image:url(${IMG}backgrounds/${bg}.webp)"></div><div class="scrim"></div><div class="aura"></div>

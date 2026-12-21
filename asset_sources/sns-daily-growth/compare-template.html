@@ -1,0 +1,57 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>水煙前線｜日常・育成編　表紙を見比べる</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#130e18;color:#f8f1e8;font:16px/1.65 system-ui,sans-serif;--gold:#ffda97;--line:#493649}body{max-width:1400px;margin:auto;padding:0 clamp(12px,3vw,36px) 90px}h1,h2,strong{font-family:Georgia,"Yu Mincho","Hiragino Mincho ProN",serif}h1{font-size:clamp(22px,4vw,37px);font-weight:600;margin:0;letter-spacing:.04em}header{padding:28px 0 20px}header span{font-size:13px;color:var(--gold);letter-spacing:.09em}header p{font-size:14px;color:#d9cddd;margin:8px 0 0}h2{display:flex;align-items:center;gap:16px;margin:0 0 12px;color:var(--gold);font-size:19px;letter-spacing:.07em;font-weight:500}h2:after{content:'';height:1px;background:var(--line);flex:1}.list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:32px}figure{margin:0;min-width:0}button{font:inherit;color:inherit;font-size:14px;cursor:pointer;background:#2c2030;border:1px solid #655167;padding:5px 14px;border-radius:40px}button:focus-visible{outline:3px solid #ffe69d;outline-offset:1px}button:hover{border-color:#ffda97}.photo{display:block;cursor:zoom-in;padding:0;background:transparent;width:100%;border:0;border-radius:0}.photo:hover,.selected{box-shadow:0 0 0 2px var(--gold)}img{display:block;width:100%;height:auto}figcaption{display:flex;justify-content:space-between;align-items:center;padding:8px 2px}strong{font-size:24px;line-height:1;color:var(--gold)}[aria-pressed=true],.lit{background:var(--gold);color:#1b101e}aside{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:15px;background:#24192af7;border-top:1px solid #69475c;padding:12px 4px calc(12px + env(safe-area-inset-bottom));font-size:14px}aside[hidden],button[hidden]{display:none}
+dialog{padding:12px 0;margin:auto;border:0;background:none;width:98vw;max-width:98vw;max-height:100dvh;color:#fff4e2;overflow:auto}dialog::backdrop{background:#0a060ff7}#stage,nav{display:flex;justify-content:center;gap:12px;align-items:center}#stage figure{max-width:min(95vw,calc(80dvh - 95px),1080px);width:100%}#stage.two figure{max-width:min(47vw,calc(80dvh - 95px),1080px)}#stage figcaption{justify-content:center;font-size:22px}nav{gap:16px;padding:6px}body:has(dialog[open]){overflow:hidden}nav button{min-height:42px}
+@media(max-width:760px){.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}header{padding-top:18px}header p{font-size:13px}strong{font-size:22px}aside,aside button{font-size:13px}aside,#stage,nav{gap:8px}button{padding:6px 11px}}
+</style></head>
+<body>
+<header><span>水煙前線　／　日常・育成編</span><h1>表紙を見比べる</h1><p>画像を押すと拡大します。２枚の「＋ 比較」を押すと、横に並べて見られます。</p></header>
+<h2>新作　E – L</h2><main class="list"><!--NEW--></main>
+<h2>前回　A – D</h2><section class="list"><!--FOUR--></section>
+<aside hidden><span id="notice" aria-live="polite"></span><button id="compare" class="lit">並べる</button><button id="clear">選び直す</button></aside>
+<dialog aria-label="表紙の拡大表示"><div id="stage"></div><nav><button id="prev">← 前へ</button><button id="done" class="lit">閉じる</button><button id="next">次へ →</button></nav></dialog>
+<script>
+const find=s=>document.querySelector(s),cards=[...document.querySelectorAll('figure')],modal=find('dialog'),stage=find('#stage'),tray=find('aside'),pick=find('#compare'),prev=find('#prev'),next=find('#next')
+let chosen=[],current=0
+const letter=i=>cards[i].dataset.letter
+function show(indices){
+ current=indices[0]
+ const duo=indices.length===2
+ stage.className=duo?'two':''
+ stage.replaceChildren()
+ for(const i of indices){
+  const f=document.createElement('figure'),cap=document.createElement('figcaption')
+  cap.textContent=letter(i);f.append(cards[i].querySelector('img').cloneNode(),cap);stage.append(f)
+ }
+ prev.hidden=next.hidden=duo
+ if(!modal.open)modal.showModal()
+}
+function refresh(){
+ cards.forEach((card,i)=>{
+  const on=chosen.includes(i),b=card.querySelector('.pick')
+  b.setAttribute('aria-pressed',on)
+  b.textContent=on?'✓ 選択中':'＋ 比較'
+  card.querySelector('.photo').classList.toggle('selected',on)
+ })
+ tray.hidden=!chosen.length
+ pick.hidden=chosen.length<2
+ find('#notice').textContent=chosen.map(letter).join(' ＋ ')+(chosen.length===1?' と比べるもう１枚を選択':'')
+}
+cards.forEach((card,i)=>{
+ card.querySelector('.photo').onclick=()=>show([i])
+ card.querySelector('.pick').onclick=()=>{
+  if(chosen.includes(i))chosen=chosen.filter(a=>a!==i)
+  else if(chosen.length===2)chosen=[i]
+  else chosen.push(i)
+  refresh()
+  if(chosen.length===2)show(chosen)
+ }
+})
+find('#clear').onclick=()=>{chosen=[];refresh()}
+pick.onclick=()=>show(chosen)
+find('#done').onclick=()=>modal.close()
+prev.onclick=()=>show([(current+cards.length-1)%cards.length])
+next.onclick=()=>show([(current+1)%cards.length])
+modal.onkeydown=e=>{if(next.hidden)return;if(e.key==='ArrowLeft')prev.click();if(e.key==='ArrowRight')next.click()}
+modal.onclick=e=>{if(e.target===modal||e.target===stage)modal.close()}
+</script></body></html>

@@ -156,7 +156,7 @@ for (const count of [3, 3.5, 4, 4.5, 5]) {
   applyLeafDamage(l, LEAF_DAMAGE.perOverPull);
   assert.equal(l.hp, 0, `next standard over-pull exhausts the restored leaf for ${count} leaves`);
 }
-// 実データの分布: 全79件に mix_life が付き、枚数が目で分かるほど散らばる（最頻は4）。
+// 実データの分布: 全80件に mix_life が付き、枚数が目で分かるほど散らばる（最頻は4）。
 {
   const dist = {};
   for (const f of realFlavors) {
@@ -164,7 +164,7 @@ for (const count of [3, 3.5, 4, 4.5, 5]) {
     const n = mixLeafCount({ mix: { [f.id]: 12 } });
     dist[n] = (dist[n] || 0) + 1;
   }
-  assert.deepEqual(dist, { '3': 5, '3.5': 12, '4': 37, '4.5': 17, '5': 8 }, 'leaf-count distribution across all flavors');
+  assert.deepEqual(dist, { '3': 5, '3.5': 12, '4': 38, '4.5': 17, '5': 8 }, 'leaf-count distribution across all flavors');
 }
 // 配合への適用: 最弱級（0.80）は3枚・容量7で、過吸い9回で尽きる。最強級（1.20）は5枚・容量13で16回。
 {
@@ -231,3 +231,44 @@ for (const count of [3, 3.5, 4, 4.5, 5]) {
   assert.equal(LEAF_MAX, 5);
 }
 console.log('PASS: #5747 durability -> leaf counts (0.5 steps), capacities, half-leaf damage, distribution, and apply guards');
+
+// 大会ごとの規定と、ゲーム内の試喫時間による消耗。旧保存・特別戦は従来どおり。
+import {advanceTastingTime,leafCapacityOf} from "../js/craft/flavor-life.js";
+import {applyTournamentFormat,bowlCapacity,careRounds,elapsedMinutes,tournamentSteps} from "../js/craft/tournament-format.js";
+{
+  const steps = [["pull"], ["care1"], ["care2"]];
+  for (const [chapter, grams, times, damage] of [
+    [1, 10, [15], 1], [2, 15, [15, 30], 4/3], [3, 20, [15, 30, 45], 1.5], [4, 20, [20, 40, 60], 2],
+  ]) {
+    const session = () => applyTournamentFormat({chapter, mode: "tournament", mix: {lemon: grams}});
+    let cup = session();
+    assert.equal(bowlCapacity(cup, 12), grams);
+    assert.equal(bowlCapacity(cup, 22), grams);
+    assert.equal(careRounds(cup), times.length);
+    assert.deepEqual(tournamentSteps(cup, steps).map(([key]) => key), ["pull", ...times.map((_, i) => "care" + (i+1))]);
+    assert.equal(ensureFlavorLife(cup).durability, grams / 10);
+    for (const [i, minutes] of times.entries()) {
+      assert.equal(elapsedMinutes(cup, i+1), minutes);
+      advanceTastingTime(cup, i+1);
+      assert.equal(cup.tastedMinutes, minutes);
+      const before = cup.leaf.dmg;
+      cup = JSON.parse(JSON.stringify(cup));
+      advanceTastingTime(cup, i+1);
+      assert.equal(cup.leaf.dmg, before, "loading the same round cannot damage the leaf twice");
+    }
+    assert(Math.abs(cup.leaf.dmg - damage) < 1e-9);
+    applyLeafDamage(cup.leaf, 1);
+    assert(Math.abs(cup.leaf.dmg - damage - 10/grams) < 1e-9);
+    const fragile = session(), last = ensureFlavorLife(fragile);
+    applyLeafDamage(last, (leafCapacityOf(last) - 0.2) * last.durability);
+    advanceTastingTime(fragile, times.length);
+    assert.equal(last.hp, 1, "elapsed time alone never causes a loss");
+  }
+  for (const cup of [{chapter: 1, mode: "tournament"}, applyTournamentFormat({chapter: 5, mode: "tournament"})]) {
+    assert.equal(bowlCapacity(cup, 12), 12);
+    assert.deepEqual(tournamentSteps(cup, steps), steps);
+    advanceTastingTime(cup, 1);
+    assert.equal(cup.leaf, undefined);
+  }
+}
+console.log("PASS: tournament weights, judging minutes, durability and resuming each interval");

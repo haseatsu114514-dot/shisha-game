@@ -66,6 +66,10 @@ await suite("board-tutorial", async (runCheck) => {
     await help.locator(t("sheet-board-help-tab-flow")).click();
     await help.locator(t("sheet-board-help-next")).click();
     assert.match(await help.locator(".s-gh-title").textContent(), /2\/8　火種/);
+    await help.locator(t("sheet-board-help-tab-rules")).click();
+    const rules = await help.locator(t("sheet-board-help-pages")).textContent();
+    assert.match(rules, /再訪の基本EXP（直近4日）/);
+    assert.match(rules, /4回目から基本EXPが減る。毎日1回ずつ通うと、4日目からは通常の80%/);
     await help.locator(t("sheet-board-help-close")).click();
     await help.waitFor({ state: "hidden" });
     await page.locator(t("vt-board-close")).click();

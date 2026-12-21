@@ -19,7 +19,7 @@ const checkModel = (cs, expected, catalog, width = 1.04, shift = 0) => {
   // 幅はモードと熟練度で変わる。ここでは開始時の熟練度で比べる。
   const tight = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
   const scale = tight * width * .84;
-  const center = Math.min(.769, Math.max(.475, .54 * expected + .055 + shift));
+  const center = Math.min(.769, Math.max(.40, .54 * expected + .055 + shift));
   bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .1416 * scale, "ideal"));
   bands.optimal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .05 * scale, "optimal"));
   near(bands.center, center, "center");
@@ -47,7 +47,7 @@ assert(apple.center > mint.center && apple.ideal[1] > .85 && apple.ideal[1] < DA
 assert(temperatureBands({ mix: { cardamom: 12 } }).center > temperatureBands({ mix: { rose: 12 } }).center);
 assert(temperatureBands({ mix: { peach: 12 } }).center < mint.center);
 assert(temperatureBands({ mix: { death_by_ice: 12 } }).ideal[1] < mint.ideal[0]);
-for (const [id, t] of [["mango", .85], ["guava", .85], ["rose", 1], ["lychee", 1], ["afsahr_strawberry", .85]]) {
+for (const [id, t] of [["mango", 1.14], ["guava", .85], ["rose", 1], ["lychee", 1], ["afsahr_strawberry", .85]]) {
   near(temperatureBands({ mix: { [id]: 12 } }).t, t, id);
 }
 near(mint.optimal[0], mint.center - .05 * .7 * mint.totalWidthScale * .84);
@@ -152,7 +152,7 @@ assert.equal(thermalBand(mint.ideal[1] - .002, mint).id, "ready", "緑の上端�
 near(temperatureFitness(mint.ideal[1] - .002, mint), 100, "高めの緑でも適合度は最大");
 assert.notEqual(thermalBand(mint.ideal[1] + .004, mint).id, "optimal", "緑の上に出たら虹も終わる");
 assert(visualTemperature(.76, mint) > mint.ideal[1] && visualTemperature(.76, mint) < DANGER_TEMP);
-// 配合で適温の中心と虹の幅が変わる。白金は虹と同じ幅で、緑は上下で同じ幅になる。
+// 配合で適温の中心と虹の幅が変わる。金と緑はそれぞれ上下で同じ幅になる。
 let rainbowCases = 0, sawFull = false, sawFocused = false;
 for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 }, { lemon: 6, peach: 6 }, { mint: 9, vanilla: 3 }, { mint: 3, vanilla: 9 }]) {
   const bands = temperatureBands({ mix });
@@ -185,13 +185,27 @@ near(tuningOf({ mint: 12 }).centerShift, .010, "AH shifts the center slightly hi
 near(tuningOf({ rose: 12 }).centerShift, .006, "Afsahr shifts a little");
 near(tuningOf({ death_by_ice: 12 }).centerShift, 0, "technical makers do not shift");
 near(tuningOf({ chocolate: 12 }).rainbowFactor, .72, "Dobaj rainbow is narrow");
-near(tuningOf({ chocolate: 12 }).platinumFactor, .88, "Dobaj platinum is narrow");
+near(tuningOf({ chocolate: 12 }).platinumFactor, 1.14, "Dobaj has broad gold shoulders");
 near(tuningOf({ death_by_ice: 12 }).rainbowFactor, 1.20, "technical rainbow is wide");
 near(tuningOf({ death_by_ice: 12 }).platinumFactor, 1.14, "technical platinum is wide");
 near(tuningOf({ nightside_earlgrey: 12 }).rainbowFactor, 1.16, "nightside rainbow");
+// 表情による拡大のない単品同士で、上下を合算した実際の色幅を比べる。
+{
+  const colors = id => {
+    const { ideal, nearRainbow, rainbow } = temperatureBands({ mix: { [id]: 12 } });
+    const width = band => band[1] - band[0];
+    return { green: width(ideal) - width(nearRainbow), gold: width(nearRainbow) - width(rainbow), rainbow: width(rainbow) };
+  };
+  const dobaj = colors("banana");
+  for (const id of ["vanilla", "rose", "nightside_blast_mint"]) {
+    const band = colors(id);
+    assert(band.green < dobaj.green && band.gold < dobaj.gold && band.rainbow > dobaj.rainbow, id);
+    assert(Math.abs(band.gold / 2 / band.rainbow - 1) < .10, id);
+  }
+}
 // ミックスは配合比の加重合成（AF の葉の δ は flavorVarianceDelta で織り込む）。
 near(tuningOf({ mint: 6, chocolate: 6 }).rainbowFactor,
-  .5 * (1 - .02 * flavorVarianceDelta("mint", DB.flavorById)) + .5 * .72, "mix rainbow factor is the gram-weighted composite");
+  .5 * (1.03 - .02 * flavorVarianceDelta("mint", DB.flavorById)) + .5 * .72, "mix rainbow factor is the gram-weighted composite");
 near(tuningOf({ mint: 6, chocolate: 6 }).centerShift, .005, "mix center shift is the gram-weighted composite");
 near(tuningOf({ mint: 3, chocolate: 9 }).centerShift, .0025, "center shift follows the ratio");
 // アフサールの個別偏差: 同じメーカーでも葉によって実効幅・虹係数が散らばる（δ の両端で差が出る）。
@@ -369,7 +383,7 @@ assert.equal(thermalBand(mixedExpression.center, mixedExpression).id, "optimal")
     await import("../../tools/browser/flavor-heat/model.mjs");
   const { pairs, rows } = audit(flavors);
   assert.deepEqual(pairs.map(p => [p.weaker.id, p.better.id, p.advantages]), [], "同じ用途の下位候補");
-  assert.equal(rows.length, 75);
+  assert.equal(rows.length, 76);
   assert(rows.find(r => r.f.id === "cool_mint").leaves > rows.find(r => r.f.id === "mint").leaves);
   const sources = JSON.parse(fs.readFileSync(new URL("../../tools/browser/flavor-heat/sources.json", import.meta.url)));
   for (const [id, article] of Object.entries(sources)) {

@@ -269,6 +269,31 @@ export function roamerLeadText(text, lead) {
   return line ? LEAD_LINES[line] + text.slice(line.length) : text;
 }
 
+// いつもの来客会話の後でだけ、店主との短い掛け合いを一度読む。
+// 各店のIDで照合する。店主が客として他の店にいる場合や、同じ街の別の店には出さない。
+const GUEST_PAIRS = [
+  { guest: "rio", shop: "minto", host: "minto" },
+  { guest: "adam", shop: "naru", host: "naru" },
+  { guest: "samechan", shop: "ch2_rei", host: "kuraudo" },
+  { guest: "kuraudo", shop: "ch2_ageha", host: "ageha" },
+  { guest: "volk", shop: "ch3_tokyo_steve", host: "steve" },
+  { guest: "steve", shop: "ch3_tokyo_enmaku", host: "ayatori" },
+];
+async function guestPair(guest, shop, owner) {
+  const pair = GUEST_PAIRS.find(p => p.guest === guest && p.shop === shop);
+  if (!pair || !owner.met?.[guest] || !owner.met[pair.host]) return null;
+  const key = guest + "_" + pair.host;
+  const seen = roamSeenFlag("pair_" + key);
+  if (owner.flags[seen]) return null;
+  const id = "shop_guest_" + key;
+  if (!DB.dialogues[id]?.lines?.length) {
+    // 短い続きだけが読めないときも通常の会話は残し、次の来客時に再試行する。
+    try { Object.assign(DB.dialogues, await readDialogues("shop_guest_pairs", [id])); }
+    catch { return null; }
+  }
+  return { id, seen };
+}
+
 let loading = null, active = false;
 async function loadScenes() {
   if (ROAMER_SCENES.every(id => DB.dialogues[id]?.lines?.length)) return;
@@ -297,6 +322,8 @@ export async function meetRoamer(spot, scheduled, { bg, deferSave = false, lead 
       try { await loadScenes(); } catch { return false; } // 来店は済んでいるので、読めない会話は出さない
     }
     if (state !== owner || controller.signal.aborted || isPlaying()) return false;
+    const pair = chain ? null : await guestPair(entry.id, spot.id, owner);
+    if (state !== owner || controller.signal.aborted || isPlaying()) return false;
     const scene = roamerScene(entry.id, owner);
     // 台本の「なぜここにいるのか」（condition_type "roam_reason"）。早じまい／店の休みで出し分ける
     const previousCondition = hooks.evalCondition;
@@ -316,9 +343,11 @@ export async function meetRoamer(spot, scheduled, { bg, deferSave = false, lead 
       }
     };
     if (!await (chain ? playChainStage(chain, read) : read(scene))) return false;
+    if (pair && !await read(pair.id)) return false;
     await shareCatSouvenir(entry.id, { bg, signal: controller.signal });
     if (state !== owner || controller.signal.aborted) return false;
     if (!chain) {
+      if (pair) owner.flags[pair.seen] = true;
       owner.flags[roamSeenFlag(entry.series || entry.id)] = roamerCount(entry.id, owner) + 1;
       recordChapterFiveTalk(owner, scene);
     }
