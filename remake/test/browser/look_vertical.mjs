@@ -3807,7 +3807,7 @@ await suite(suiteName, async (runCheck) => {
       guard: document.documentElement.dataset.rotateGuard || "", hud: document.querySelector(".vt-hud").childElementCount,
     }));
     assert.deepEqual(shell, { layout: "full", hint: "none", guard: "", hud: 0 }, "the craft scene fills the shell, without the rotate hint or the date and money");
-    // 初回の「操作の説明」: 器の絵→吸い感→3枚の札を順に明るく抜く（決定を指す段は、閉じた後の一言と同じなので省いた・TRIM11）（本編は札を出す前なので、外枠は決める前の札を見せる）
+    // 初回の「操作の説明」: 器の絵→吸い感→3枚の札を順に明るく抜く（本編は札を出す前なので、外枠は決める前の札を見せる）
     await page.locator(t("vt-craft-tut")).waitFor();
     const live = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const packSpots = [
@@ -3846,6 +3846,17 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(view.pressed, "normal");
     assert.equal(view.pack, "normal");
     assert(view.bowl.endsWith("/img/ui/making/bowl_packed_normal.webp"), view.bowl);
+    // 初回の案内を読み終えたら一言は畳み、選んだ詰め方と効果を残す。助言は顔から読み直せる。
+    const packCoach = page.locator(t("vt-craft-coach"));
+    const packName = page.locator(`${t("vt-pack-info")} b`);
+    assert.equal(await packCoach.getAttribute("aria-expanded"), "false");
+    assert(await packName.isVisible());
+    await packCoach.locator("img").tap();
+    assert.equal(await packCoach.getAttribute("aria-expanded"), "true");
+    assert.match(await packCoach.innerText(), /迷えばノーマル/);
+    assert(await packName.isHidden());
+    await packCoach.locator("img").tap();
+    assert(await packName.isVisible());
     for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       const clearance = await page.locator(".vtc-pack .vtc-card").evaluateAll(cards => cards.map(card =>
@@ -3873,6 +3884,7 @@ await suite(suiteName, async (runCheck) => {
       && new URL(document.querySelector(".vtc-pack-vessel .art").style.backgroundImage.slice(5, -2), document.baseURI).pathname.endsWith("/img/ui/making/bowl_packed_airy.webp"));
     const info = await page.evaluate(() => ({ shell: document.querySelector('[data-test="vt-pack-info"] b').textContent, live: document.querySelector("#screen .bench-panel").craftStep.selected.label }));
     assert.deepEqual(info, { shell: "ふんわり", live: "ふんわり" });
+    assert.match(await page.locator(t("vt-pack-info")).innerText(), /温まりやすい/);
     const draw = page.locator(".vtc > .draw-feel-gauge");
     assert.equal(await draw.getAttribute("data-current"), "0");
     assert.equal(await draw.getAttribute("data-forecast"), "-1");
@@ -4416,8 +4428,23 @@ await suite(suiteName, async (runCheck) => {
       ids.map(id => String(id === selected)));
     await expectGenre(null);
     assert.deepEqual(await shelf(), sourceOrder, "the tournament shelf keeps the usual flavor order");
+    await genre("deep").tap();
+    await button("select-rose").tap();
+    const rose = page.locator(t("vt-flavor-info-rose"));
+    // 本編に一言がない場合も、選択した銘柄と在庫、特徴の入口を使える。交換時には助言が戻る。
+    const coach = page.locator(t("vt-craft-coach"));
+    await page.locator("#screen .bench").evaluate(bench => { bench.craftHint = ""; });
+    await coach.waitFor({ state: "hidden" });
+    assert.match(await rose.innerText(), /ローズ/);
+    assert.match(await rose.innerText(), /手持ち 1g/);
+    assert(await rose.getByText("特徴を見る").isVisible());
+    await rose.tap();
+    await page.getByRole("button", { name: "配合に戻る" }).tap();
+    await genre("deep").tap();
     await button("base").tap();
     assert.deepEqual(await mix(), { lemon: 12 });
+    await coach.waitFor();
+    assert.equal(await coach.getAttribute("aria-expanded"), "true", "exchange hints open immediately");
     assert.equal(await page.locator(".vtc-scale-vessel").getAttribute("data-leaf-tone"), "red");
     assert.equal(await page.locator(".vtc-scale .mix-tint").count(), 0, "the lemon swatch does not tint the cut leaves");
     for (const [id, flavors] of Object.entries(tastes)) {
@@ -4469,6 +4496,16 @@ await suite(suiteName, async (runCheck) => {
     const tile = page.locator(t("vt-mix-select-double_apple"));
     await tile.tap();
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple || 0), 0);
+    const mixCoach = page.locator(t("vt-craft-coach"));
+    assert.equal(await mixCoach.getAttribute("aria-expanded"), "false");
+    const caption = page.locator(`${t("vt-flavor-info-double_apple")} strong`);
+    const label = await caption.boundingBox(), face = await mixCoach.locator("img").boundingBox();
+    assert(label.x >= face.x + face.width && label.y < face.y + face.height && label.y + label.height > face.y,
+      "the selected flavor is beside the folded coach, above the shelf");
+    await mixCoach.locator("img").tap();
+    assert(await mixCoach.locator(".vtc-say").isVisible());
+    await mixCoach.locator("img").tap();
+    assert(await mixCoach.locator(".vtc-say").isHidden());
     // 入力で変わる本編の量と、次の描画で一緒に更新される縦画面の秤・ボタンを両方確認する。
     const shownWeight = text => page.waitForFunction(value => document.querySelector(".vtc-scale-digits").textContent === value, text);
     await plus("double_apple").tap();
@@ -5309,6 +5346,39 @@ await suite(suiteName, async (runCheck) => {
     assert(later.spread === rest.spread && later.angle === rest.angle && Math.abs(later.offset - rest.offset) < 1e-6, `and it stays put: ${JSON.stringify(later)}`);
   }, { ...TALL, pageEntry: entry });
 
+  // 水入れから刺し終えるまで、左上の工程とランクの間に同じ横目盛りを残す。
+  async function checkDrawScale(scale) {
+    const size = await scale.evaluate(node => {
+      const box = node.getBoundingClientRect(), steps = document.querySelector(".vtc-steps").getBoundingClientRect();
+      const rank = document.querySelector(".vtc-rank").getBoundingClientRect();
+      const width = document.querySelector(".vtc").getBoundingClientRect().width;
+      const track = node.querySelector(".vtc-suction-bands, .draw-gauge-track").getBoundingClientRect();
+      return { left: box.left, top: box.top, width: box.width, height: box.height,
+        underSteps: Math.abs(box.left - steps.left) < 1 && box.top >= steps.bottom && box.top - steps.bottom < 8,
+        clearOfRank: !rank.width || box.right < rank.left, length: track.width / width };
+    });
+    assert(size.underSteps && size.clearOfRank && size.length >= .58 && size.height <= 50, JSON.stringify(size));
+    assert.deepEqual(await scale.locator(".vtc-suction-name:visible").allTextContents(), ["軽い", "普通", "重い"]);
+    return size;
+  }
+
+  await check("craft-tournament-water-draw-scale", async page => {
+    await waitScene(page, "title");
+    await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater", mode: "tournament",
+      setup: { chapter: 1, water: .5 } });
+    await waitForWater(page);
+    await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".water-judges, .vtc-judge-guide").count(), 0);
+    assert.equal(await page.getByText(/審査員データ/).count(), 0);
+    for (const viewport of [{ width: 320, height: 568 }, TALL.viewport]) {
+      await page.setViewportSize(viewport);
+      await checkDrawScale(page.locator(t("vt-water-suction")));
+    }
+    await page.locator(t("vt-water-ok")).tap();
+    await page.waitForFunction(() => window.vtStepDone === true);
+    assert.equal(await page.evaluate(() => window.vtCraft.water), .5);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("craft-water-in-the-shell", async (page) => {
     // 水入れ（VPN31）: 縦の流し台とボトル。「注ぐ」「こぼす」の長押しで実水量と水面が動き、
     // 「決定」で本編の水入れが終わり、水量が cs.water に入る。
@@ -5607,7 +5677,7 @@ await suite(suiteName, async (runCheck) => {
     await page.locator('.vtc-ht-card[data-live="hole-template-outer12-middle12"]').tap();
     await page.locator('.vtc > .draw-feel-gauge[data-forecast="0"]').waitFor();
     await waitForRing();
-    // 同じ値でも、現在の白い点を完成予想の破線が囲む。配置選びと結果では工程～アルミの空きに収める。
+    // 同じ値でも、現在の白い点を完成予想の破線が囲む。刺す間も工程～アルミの空きに収める。
     const gaugeClearOfFoil = () => draw.evaluate(gauge => {
       const box = gauge.getBoundingClientRect();
       return box.height > 0 && box.top >= document.querySelector(".vtc-steps").getBoundingClientRect().bottom
@@ -5621,9 +5691,11 @@ await suite(suiteName, async (runCheck) => {
         && getComputedStyle(ring).borderStyle === "dashed";
     });
     assert(same, "the forecast ring surrounds the current dot when the two values match");
+    const drawSizes = new Map();
     for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 720 }, TALL.viewport]) {
       await page.setViewportSize(viewport);
       assert(await gaugeClearOfFoil(), `gauge clears the foil and steps at ${viewport.height}px`);
+      drawSizes.set(viewport, await checkDrawScale(draw));
     }
     // 配置の札が見える間の同じ説明は、アルミへのフォールバックではなく札そのものを照らす。
     await page.locator(t("vt-craft-help")).tap();
@@ -5651,15 +5723,19 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-craft-count")).waitFor({ state: "hidden" });
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
     await assertCraftShell(page, "holes");
-    assert.equal(await draw.locator(".vtc-draw-bands").count(), 0, "the punching gauge is compact again");
-    const clearOfPunch = await draw.evaluate(gauge => {
-      const box = gauge.getBoundingClientRect(), key = gauge.querySelector(".draw-gauge-key");
-      return box.top >= document.querySelector(".vtc-foil").getBoundingClientRect().bottom
-        && box.bottom <= document.querySelector(".vtc-hole-count").getBoundingClientRect().top
-        && box.right <= document.querySelector(".vtc-poke").getBoundingClientRect().left
-        && key.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(key).fontSize) >= 12;
-    });
-    assert(clearOfPunch, "the forecast stays above the count, clear of the foil and punch");
+    for (const [viewport, size] of drawSizes) {
+      await page.setViewportSize(viewport);
+      assert.deepEqual(await checkDrawScale(draw), size, "the gauge stays in place when punching starts");
+      assert(await gaugeClearOfFoil());
+      assert(await draw.locator(".draw-gauge-now").isVisible());
+      assert(await draw.locator(".draw-gauge-preview").isVisible());
+      assert(await draw.evaluate(gauge => {
+        const box = gauge.getBoundingClientRect(), key = gauge.querySelector(".draw-gauge-key");
+        return box.bottom <= document.querySelector(".vtc-hole-count").getBoundingClientRect().top
+          && box.bottom <= document.querySelector(".vtc-poke").getBoundingClientRect().top
+          && key.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(key).fontSize) >= 12;
+      }), "the labels stay legible and clear of the count and punch");
+    }
     // 穴あけの間の「？」も同じ段（本編は作業台を止めている。指す「刺す」は押せる形のまま）。「やってみる」で閉じると穴あけに戻る
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);

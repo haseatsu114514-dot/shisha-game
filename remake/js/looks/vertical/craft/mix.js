@@ -218,7 +218,8 @@ export const mixView = {
             const tile = el("button.vtc-leaf", { type: "button", "aria-label": [`${name}を選ぶ`, ...families.map(key => GENRES[key].name)].join("、"), "aria-pressed": "false",
               dataset: { test: "vt-mix-select-" + id } }, [pack, el("span.vtc-leaf-name", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const info = control(row.info);
-            info.replaceChildren(el("strong", { text: row.info.label.trim() }));
+            const caption = el("span.vtc-mix-caption", [el("strong", { text: row.info.label.trim() })]);
+            info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
             const stockText = row.stock.replace(/^残り/, "手持ち ");
             const leaf = DB.flavorById[id];
             // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）
@@ -226,7 +227,7 @@ export const mixView = {
             if (level === 5) tile.append(el("span.vt-master-mark", { text: "MASTER" }));
             const heatKnown = level >= 2;
             const help = [stockText, craft && heatKnown && heatPreference(leaf?.heat_tolerance) + "向き"].filter(Boolean).join(" · ");
-            if (help) info.append(el("small", { text: help }));
+            if (help) caption.append(el("small", { text: help }));
             const minus = control(row.minus, true), plus = control(row.plus, true);
             const color = flavorColor(id);
             const segment = el("i", { style: { background: color } });

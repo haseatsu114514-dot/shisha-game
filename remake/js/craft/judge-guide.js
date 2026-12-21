@@ -1,6 +1,6 @@
 import { el } from "../core/util.js";
 import { storeLogo } from "../core/store-logos.js";
-import { TOURNAMENT_PANELS, UNANNOUNCED_SEAT, drawPreferenceSummary, stationJudgeSeats } from "../core/judge-preferences.js";
+import { TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "../core/judge-preferences.js";
 import { tournamentFinished } from "../core/story-context.js";
 import { portraitStyle } from "../core/portrait-style.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
@@ -44,30 +44,30 @@ function bootScreen(frame, timing) {
   return screen;
 }
 
-function openJudgeGuide(chapter, seats, { rules, signal, boot, intro } = {}) {
+function openJudgeGuide(chapter, seats, { rules, signal, boot, focus }) {
   if (signal?.aborted) return Promise.resolve();
   const tablet = !!rules;
-  const title = tablet ? "C.STATION 店頭タブレット" : intro ? "審査員紹介" : "今大会の審査員データ";
+  const title = tablet ? "C.STATION 店頭タブレット" : "審査員紹介";
   const source = new URL("../../judge-introduction-preview.html", import.meta.url);
   source.search = new URLSearchParams({ chapter, seats: seats.join(","), portrait: cardPortraitStyle(),
-    ...(tablet ? { view: "tablet" } : intro ? { view: "screen", ...(intro.focus ? { focus: intro.focus } : {}) } : {}) });
+    view: tablet ? "tablet" : "screen", ...(focus ? { focus } : {}) });
   const frame = el("iframe", { title, src: source.href });
   const view = tablet ? el("div.station-tablet-device", [
     el("img", { src: TABLET_BODY, alt: "", draggable: "false" }), frame, boot ? bootScreen(frame, boot) : null,
   ]) : frame;
   const close = () => dialog.close();
-  const kind = tablet ? "station-judge-tablet" : intro ? "judge-intro-screen" : "water-judge-guide";
+  const kind = tablet ? "station-judge-tablet" : "judge-intro-screen";
   const dialog = el(`dialog.judge-guide.${kind}`, { "aria-label": title }, [
     view,
-    el("button.judge-guide-close", { type: "button", text: tablet ? "閉じる" : intro ? "続ける" : "水入れに戻る", onclick: close,
+    el("button.judge-guide-close", { type: "button", text: tablet ? "閉じる" : "続ける", onclick: close,
       dataset: { test: `close-${kind}` } }),
   ]);
   frame.addEventListener("load", () => {
     const frameDocument = frame.contentDocument;
     if (rules) frameDocument?.getElementById("tablet-rules")?.replaceChildren(rules);
-    // 大会当日（水入れ前・本戦の紹介）は枠を中身の高さに合わせ、一覧の下に空きを残さない。
+    // 本戦の紹介は枠を中身の高さに合わせ、一覧の下に空きを残さない。
     // 一覧から詳細へ進めば画面の高さまで伸び、続きは中でスクロールする。店頭は端末の大きさのまま。
-    // 中身が読めなかった時も、枠と「閉じる」は既定の高さで見せる。
+    // 中身が読めなかった時も、枠と「続ける」は既定の高さで見せる。
     const scene = !tablet && frameDocument?.getElementById("scene");
     const bar = scene && frameDocument.querySelector(".bar");
     if (bar) {
@@ -108,12 +108,5 @@ export function showJudgeIntroduction(state, id, signal) {
   const chapter = Number(state?.chapter);
   if (!TOURNAMENT_PANELS[chapter] || signal?.aborted) return Promise.resolve();
   const seats = tournamentSeats(chapter, state);
-  return openJudgeGuide(chapter, seats, { signal, intro: { focus: seats.includes(id) ? id : null } });
-}
-
-export function waterJudgeGuide(cs, state) {
-  const chapter = cs.chapter ?? state?.chapter;
-  if (cs.mode !== "tournament" || !TOURNAMENT_PANELS[chapter]) return null;
-  const seats = tournamentSeats(chapter, state);
-  return { text: `審査員データ　${drawPreferenceSummary(seats)}　›`, open: () => openJudgeGuide(chapter, seats) };
+  return openJudgeGuide(chapter, seats, { signal, focus: seats.includes(id) ? id : null });
 }
