@@ -60,7 +60,7 @@ output{display:block;margin:8px 0;min-height:22px;color:#ffc5a6}
 const $ = id => document.getElementById(id);
 const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
 const notice = document.querySelector("output");
-const description = "『水煙前線』。薄暗いラウンジのテーブルにシーシャが一台。紫の煙が立ちのぼる。";
+const description = "『水煙前線』。雨の窓辺にシーシャが一台。ガラスのボトルに店の灯りが映っている。";
 const cases = [
   ["01-award","二股","二股はできますか？","はい。\n記念に、表彰いたします。"],
   ["02-minto","指名","指名しないと誰が来ますか？","みんとです。\n指名しても、みんとです。"],
@@ -156,9 +156,9 @@ const extra = [
     ["G10", "経験者と一緒に遊ぶと？", "隣から「もう出していい」\n後ろから「まだ早い」"]
   ]]
 ];
-const lounge=new Image();
-lounge.src="../../promo/img/hero/lounge.webp";
-const ready=Promise.all([lounge.decode(),$("logo").decode()]);
+const rainWindow=new Image();
+rainWindow.src="../../remake/img/backgrounds/bg_title.webp";
+const ready=Promise.all([rainWindow.decode(),$("logo").decode()]);
 function fade(x1,y1,x2,y2,stops){
   const g=ctx.createLinearGradient(x1,y1,x2,y2);
   for(const [pos,color] of stops) g.addColorStop(pos,color);
@@ -166,10 +166,10 @@ function fade(x1,y1,x2,y2,stops){
   ctx.fillRect(0,0,1600,900);
 }
 function background(){
-  ctx.drawImage(lounge,0,-102,1792,1008);
-  fade(0,0,1600,0,[[0,"#090714b5"],[.38,"#090714a6"],[.65,"#0907144d"],[1,"#0907141a"]]);
+  ctx.drawImage(rainWindow,0,0,1600,900);
+  fade(0,0,1600,0,[[0,"#080f1b99"],[.37,"#080f1b4a"],[.55,"#080f1b99"],[.7,"#080f1b24"],[1,"#080f1b21"]]);
   const logo=$("logo");
-  ctx.globalAlpha=.63;
+  ctx.globalAlpha=.77;
   ctx.drawImage(logo,130,749,204,204*logo.height/logo.width);
   ctx.globalAlpha=1;
 }
@@ -194,14 +194,14 @@ function draw(q,lines){
   ctx.save();
   background();
   ctx.textBaseline="middle";
-  ctx.shadowBlur=14; ctx.shadowColor="#09030c";
-  ctx.fillStyle="#e1cdda";
+  ctx.shadowBlur=14; ctx.shadowColor="#030a15";
+  ctx.fillStyle="#f0cf9e";
   ctx.font="italic 100px Georgia,'Times New Roman',serif";
   if(q) ctx.fillText("Q",123,254);
-  ctx.fillStyle="#fff8fc";
+  ctx.fillStyle="#fffbf1";
   const qs=typeset([q],70,890);
   if(qs) write(q,228,262);
-  ctx.fillStyle="#eee6ed";
+  ctx.fillStyle="#f1f3f6";
   const size=typeset(lines,64,935);
   if(size) lines.forEach((line,i)=>write(line,137,518+(i-(lines.length-1)/2)*size*1.57));
   ctx.restore();
