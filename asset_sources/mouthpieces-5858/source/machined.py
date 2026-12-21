@@ -29,62 +29,42 @@ def machined():
                 vv.extend(v)
         mesh("Diamond mill", vv, ff, finish)
 
-    def window(a, x, z, radius, width, height, depth, finish):
-        # Racetrack profile tangent to the shell, with a thin bevel around the rim.
-        h = (height - width)*.5
-        rows = []
-        for rad, dx in [(radius-.012, 0), (radius+.002, 0), (radius+depth, .009)]:
-            row = []
-            for j in range(2):
-                for i in range(13):
-                    t = (j+i/12)*pi
-                    row.append(xyz(a, z+h*(1-2*j)+(width/2-dx)*sin(t), rad) +
-                               xyz(a+pi/2, 0, x+(width/2-dx)*cos(t)))
-            rows.append(row)
-        v, f = grid(rows)
-        n = len(rows[0])
-        # Stitch the front across its width to follow the cylindrical curvature.
-        f += [(2*n+i, 2*n+i+1, 3*n-2-i, 3*n-1-i) for i in range(12)]
-        f += [tuple(reversed(range(n)))]
-        mesh("Inset", v, f, finish)
+    def plate(name, outline, y, depth, m, bevel=.02):
+        # CCW outline in the XZ plane. Extrude and soften the milled edges.
+        area = sum(x*z2-z*x2 for (x,z),(x2,z2) in zip(outline,outline[1:]+outline[:1]))
+        if area < 0:
+            outline = outline[::-1]
+        n = len(outline)
+        rows = [[(x,y+depth*.5,z) for x,z in outline], [(x,y-depth*.5,z) for x,z in outline]]
+        v,f = grid(rows)
+        f.extend([tuple(reversed(range(n))),tuple(range(n,2*n))])
+        o = mesh(name,v,f,m)
+        b = o.modifiers.new('Edge radius','BEVEL')
+        b.width = bevel
+        b.segments = 4
+        b.harden_normals = True
+        o.modifiers.new('Face normals','WEIGHTED_NORMAL')
+        return o
 
-    def vane(a, finish):
-        # Twisted blade, partially buried in the black hub.
-        rows = []
-        for i in range(25):
-            u = i / 24
-            s = sin(pi*u)
-            z = .69 + u*1.32
-            t = a + 1.21*(u - .5) + .14*s
-            r = .75 + .327*s**.8
-            half = .149 + .077*s
-            points = [(-half, .648), (half, .648), (half, r-.065),
-                      (half-.025, r-.018)]
-            points += [(half-.048 - (2*half-.075)*k/6, r-.005+.005*k/6)
-                       for k in range(7)]
-            points += [(-half, r-.019)]
-            rows.append([xyz(t+da, z, rad) for da, rad in reversed(points)])
-        v, f = grid(rows)
-        w = len(rows[0])
-        f += [tuple(reversed(range(w))), tuple(range(len(v)-w, len(v)))]
-        mesh("Swept turbine", v, f, finish)
+    def panel(name, x, y, z, w, h, radius, depth, finish, tilt=0):
+        outline=[]
+        for i in range(4):
+            dx = (w/2-radius)*[1,-1,-1,1][i]
+            dz = (h/2-radius)*[1,1,-1,-1][i]
+            for j in range(9):
+                a = (i+j/8)*pi/2
+                u,v = dx+radius*cos(a),dz+radius*sin(a)
+                outline.append((x+u*cos(tilt)-v*sin(tilt), z+u*sin(tilt)+v*cos(tilt)))
+        return plate(name,outline,y,depth,finish,min(.035,depth*.35))
 
-    def fastener(a, z, r, finish):
-        # Recessed hex key socket on a flat face.
-        axis, tangent = xyz(a, 0, 1), xyz(a+pi/2, 0, 1)
-        def ring(count, outer, depth):
-            return [axis*(r+depth) + tangent*(outer*cos(tau*i/count)) +
-                    Vector((0, 0, z+outer*sin(tau*i/count))) for i in range(count)]
-        for name, data, m in (
-            ("Gasket", [(12, .155, -.015), (12, .155, .004),
-                        (12, .144, .017), (12, .001, .017), (12, .001, -.015)], BLACK),
-            ("Bolt", [(6, .129, .008), (6, .129, .047),
-                      (6, .112, .06), (6, .062, .06), (6, .057, .047),
-                      (6, .057, .008)], finish)
-        ):
-            rows = [ring(*spec) for spec in data]
-            v, f = grid(rows, close=True)
-            mesh(name, v, f, m)
+    def bezel(x,y,z,r,t,finish):
+        ring=tor(0,r,t,finish)
+        ring.location=(x,y,z)
+        ring.rotation_euler.x=pi/2
+
+    def arc(x,y,z,r,t,a,b,m):
+        wire([(x+r*cos(q),y,z+r*sin(q))
+              for q in [a+(b-a)*i/20 for i in range(21)]],t,m)
 
     steel = mat("Brushed alloy", "a9b6c6", .88, .245)
     carbon = mat("DLC", "252636", .72, .28)
@@ -116,76 +96,123 @@ def machined():
     white = mat("White ceramic", "f3f7ff", .09, .215, .36)
     cyan = mat("Coolant", "3eeaff", .22, .19, .25, 1.5)
     teal = mat("Polar blue", "117493", .76, .23)
-    # Four planar faces with three backlit slots per face.
-    body([(0,.68),(.05,.729),(.25,.729),(.34,.7),(.49,.7),(.56,.67),
-          (2.1,.67),(2.15,.64),(2.19,.558),(2.24,.525),(2.58,.523),
-          (2.67,.576),(2.75,.62),(2.82,.628),(3.32,.628),
-          (3.39,.602),(3.425,.541),(3.44,.482)],white)
-    band(.137,.216,.776,steel,.031)
-    band(.347,.182,.75,teal,.02)
-    band(.347,.055,.758,cyan,.01)
-    band(.47,.083,.764,carbon,.019)
-    rows=[]
-    for z,r in [(.49,.69),(.58,.876),(1.995,.876),(2.124,.682),
-                (2.124,.58),(.49,.58)]:
-        rows.append([(x*r,y*r,z) for x,y in
-                     [(-.61,-1),(.61,-1),(1,-.61),(1,.61),
-                      (.61,1),(-.61,1),(-1,.61),(-1,-.61)]])
-    v,f=grid(rows, close=True)
-    mesh("Ceramic shroud",v,f,white)
-    for i in range(4):
-        a = i*pi/2
-        for x in (-.315,0,.315):
-            window(a,x,1.28,.876,.237,1.17,.012,steel)
-            window(a,x,1.28,.888,.196,1.12,.012,carbon)
-            window(a,x,1.21,.900,.096,.802,.009,cyan)
-            window(a,x,1.73,.900,.092,.096,.009,teal)
-    band(2.172,.096,.66,teal,.016)
-    band(2.275,.083,.588,carbon,.012)
-    band(2.37,.068,.565,cyan,.008)
-    band(2.46,.102,.561,steel,.015)
+    visor = mat("Smoked visor", "092036", .34, .245, .14)
+    amber = mat("Amber signal", "ff9125", .18, .25, .25, .6)
+    # Wide ceramic robot helmet, transitioning to a circular drinking rim.
+    def helmet(a,z,r):
+        if .80 < z < 2.43:
+            return r*(sin(a)**6+(cos(a)/.8)**6)**(-1/6)
+        return r
+    body([(0,.68),(.060,.744),(.22,.744),(.31,.647),(.36,.58),
+          (.73,.58),(.8,.63),(.84,.804),(.895,.894),(.972,.95),
+          (1.1,.988),(1.25,.998),(1.965,.998),(2.11,.979),(2.23,.911),
+          (2.316,.812),(2.38,.705),(2.43,.538),(2.48,.491),
+          (2.55,.475),(2.96,.475),(3.09,.487),(3.23,.532),(3.34,.537),
+          (3.397,.518),(3.44,.471)],white,n=128,mod=helmet)
+    band(.151,.147,.783,teal,.031)
+    band(.305,.067,.696,cyan,.018)
+    for i in range(3):
+        band(.411+.148*i,.113,.671,carbon,.029)
+    band(.778,.062,.674,teal,.013)
+    band(2.536,.120,.535,teal,.017)
+    band(2.636,.058,.494,cyan,.012)
+    panel("Visor seal",0,-.742,1.650,1.753,1.085,.39,.221,teal)
+    panel("Display",0,-.826,1.650,1.661,.996,.355,.129,visor)
+    for side in (-1,1):
+        panel("LED eye",side*.349,-.885,1.735,.192,.437,.091,.062,cyan)
+        panel("Indicator",side*.529,-.890,1.442,.216,.083,.040,.042,amber)
+        ear = lathe("Receiver",[(0,.002),(0,.334),(.033,.406),(.096,.424),
+                               (.133,.413),(.169,.363),(.169,.002)],teal)
+        ear.location=(side*.941,0,1.575)
+        ear.rotation_euler.y=side*pi/2
+        ball((side*1.102,0,1.575),(.116,.34,.34),white)
+        ball((side*1.190,0,1.575),(.058,.185,.185),cyan)
+        panel("Antenna",side*.926,.022,2.463,.305,.996,.150,.245,white,-side*.33)
+        panel("Sensor",side*.960,-.111,2.557,.160,.615,.077,.041,teal,-side*.33)
+        panel("Sensor light",side*1.011,-.138,2.705,.112,.192,.053,.029,cyan,-side*.33)
+    arc(0,-.894,1.56,.181,.029,1.185*pi,1.815*pi,cyan)
 
     start(8, "turbine", "紅の旋風")
-    red = mat("Vermilion anodize", "e02924", .68, .21, .37)
-    body([(0,.68),(.039,.73),(.23,.73),(.27,.702),(.55,.702),
-          (.6,.699),(.74,.678),(2.02,.678),(2.1,.733),(2.19,.733),
-          (2.27,.705),(2.32,.665),(2.4,.578),(2.47,.556),(2.6,.53),
-          (2.91,.487),(3.04,.495),(3.25,.593),(3.37,.593),
-          (3.414,.556),(3.44,.49)], carbon)
-    band(.139,.141,.758,red,.024)
-    for z in (.269,.349,.429):
-        band(z,.053,.741,dark_steel,.009)
-    band(.56,.184,.779,red,.022)
-    band(.673,.064,.766,steel,.012)
-    for i in range(10):
-        vane(i*tau/10, red)
-    band(2.022,.08,.769,steel,.012)
-    band(2.148,.17,.76,red,.027)
-    band(2.51,.098,.566,steel,.013)
-    band(2.623,.101,.547,red,.013)
+    red = mat("Vermilion enamel", "f52024", .39, .213, .37)
+    ivory = mat("Porcelain trim","fff5dc",.21,.245,.32)
+    ocean = mat("Porthole","0266a8",.38,.12,.44)
+    # Retro rocket fairing, with a pair of swept, detached-tip outriggers.
+    body([(0,.68),(.084,.693),(.20,.625),(.302,.546),(.408,.503),
+          (.54,.533),(.76,.616),(1.119,.712),(1.39,.764),(1.64,.787),
+          (1.823,.782),(2.032,.75),(2.318,.696),(2.76,.574),
+          (3.105,.49),(3.228,.468),(3.357,.459),(3.418,.440),(3.44,.424)],red)
+    lathe("Nozzle",[(.028,.605),(.028,.711),(.067,.749),(.137,.745),
+                    (.344,.574),(.348,.509),(.293,.483)],carbon)
+    band(.099,.055,.757,copper,.014)
+    band(.405,.095,.573,GOLD,.018)
+    lathe("Fuselage stripe",[(.666,.521),(.666,.602),(.770,.641),(.927,.682),
+                             (.927,.612)],ivory)
+    tor(.646,.591,.018,GOLD)
+    tor(.94,.665,.017,GOLD)
+    for side in (-1,1):
+        # The outer edge forms a pronounced arc down to the landing skid.
+        fin=[(.511,.60),(.763,.595),(.931,.482),(1.014,.314),
+             (1.075,.129),(1.244,.129),(1.279,.36),(1.260,.609),
+             (1.213,.816),(1.122,1.032),(.967,1.223),(.64,1.526)]
+        plate("Swept fin",[(side*x,z) for x,z in fin],0,.243,red,.049)
+        plate("Fin inlay",[(side*x,z) for x,z in
+              [(.872,.861),(1.207,.527),(1.188,.690),(.866,1.00)]],
+              -.122,.026,ivory,.009)
+        ball((side*1.166,0,.132),(.121,.147,.07),GOLD)
+    ball((0,-.737,1.706),(.461,.134,.461),carbon)
+    bezel(0,-.815,1.706,.374,.063,GOLD)
+    ball((0,-.834,1.706),(.316,.163,.316),ocean)
+    arc(0,-.947,1.706,.228,.019,.59*pi,.91*pi,cyan)
+    for i in range(8):
+        a=tau*i/8
+        ball((.375*cos(a),-.875,1.706+.375*sin(a)),.023,SILVER)
+    lathe("Nose stripe",[(2.326,.585),(2.326,.707),(2.537,.650),(2.537,.547)],ivory)
+    tor(2.559,.636,.019,GOLD)
+    tor(2.304,.696,.019,GOLD)
 
     start(9, "torque", "黄蜂")
-    yellow = mat("Safety enamel", "ffbc17", .175, .23, .34)
-    # Reverse taper, dark bellows and a high hexagonal lock.
-    body([(0,.68),(.036,.731),(.24,.731),(.33,.68),(.41,.608),
-          (.51,.581),(1.32,.581),(1.475,.712),(2.34,.718),
-          (2.448,.663),(2.58,.583),(2.635,.555),(3.29,.555),
-          (3.37,.545),(3.42,.517),(3.44,.48)],rubber)
-    band(.17,.188,.757,yellow,.021)
-    band(.322,.123,.731,carbon,.019)
-    tor(.463,.605,.023,steel)
-    for i,rad in enumerate([.659,.651,.650,.651,.659]):
-        band(.593+i*.154,.097,rad,carbon,.024)
-    band(1.359,.105,.684,steel,.016)
-    nut=lathe("Hex drive",[(1.405,.627),(1.405,.828),(1.558,1.079),
-                           (2.265,1.079),(2.445,.831),(2.445,.63)],
-              yellow,n=6,flat=True)
-    nut.rotation_euler.z=pi/6
-    for i in range(6):
-        fastener(i*tau/6,1.909,1.079*cos(pi/6),steel)
-    band(2.482,.116,.695,carbon,.019)
-    band(2.624,.087,.594,steel,.012)
-    band(2.73,.062,.572,yellow,.011)
+    yellow = mat("Honey enamel", "ffc31f", .14, .245, .34)
+    wing = mat("Pearl wings","a2ebff",.41,.24,.36)
+    # Clockwork bumblebee. The dark stripes follow the curved abdomen.
+    profile=[(0,.68),(.037,.727),(.16,.731),(.235,.632),(.325,.533),
+             (.389,.512),(.497,.575),(.612,.665),(.734,.731),(.795,.751),
+             (.925,.777),(1.064,.783),(1.105,.780),(1.252,.748),(1.336,.713),
+             (1.429,.647),(1.57,.511),(1.625,.481),(1.708,.535),(1.824,.609),
+             (1.958,.644),(2.127,.648),(2.25,.62),(2.374,.556),
+             (2.436,.487),(2.51,.461),(2.93,.461),(3.074,.482),(3.292,.541),
+             (3.366,.531),(3.411,.503),(3.44,.462)]
+    shell=body(profile,yellow)
+    shell.data.materials.append(carbon)
+    for j in (8,9,13,14,15,16,17,18,19,20,21,22,23):
+        for poly in shell.data.polygons[j*96:(j+1)*96]:
+            poly.material_index=2
+    band(.136,.111,.759,carbon,.023)
+    tor(.32,.536,.023,GOLD)
+    tor(1.556,.533,.042,GOLD)
+    tor(2.501,.458,.029,carbon)
+    for side in (-1,1):
+        # Hinged, pearl-blue wings tilted both forward and outward.
+        def leaf(x,z,length,width,tilt):
+            def point(u,v,y):
+                return (side*x + u*cos(tilt)+v*sin(tilt), y,
+                        z-u*sin(tilt)+v*cos(tilt))
+            ball((side*x,.10,z),(width,.111,length),wing).rotation_euler.y=tilt
+            border=[point(width*cos(a),length*sin(a),.10) for a in [i*tau/48 for i in range(48)]]
+            wire(border,.031,GOLD,closed=True)
+            wire([point(0,v*length,.10-.111*sqrt(1-v*v))
+                  for v in (-.84,-.6,-.3,0,.3,.6,.73)],.019,ivory)
+            for branch in (-1,1):
+                wire([point(0,.045*length,-.011),point(branch*.78*width,.45*length,.04)],.018,ivory)
+        leaf(.909,1.240,.374,.220,side*1.28)
+        leaf(.875,1.838,.623,.263,side*.53)
+        ball((side*.696,-.12,1.407),(.133,.130,.133),GOLD)
+        ball((side*.696,-.192,1.407),(.089,.101,.089),carbon)
+        ball((side*.313,-.514,2.05),(.215,.132,.234),GOLD)
+        ball((side*.313,-.572,2.05),(.170,.114,.188),visor)
+        ball((side*.263,-.671,2.11),.047,ivory)
+        wire([(side*.43,0,2.234),(side*.712,0,2.613),(side*.936,0,2.727)],.043,carbon)
+        ball((side*.936,0,2.727),.111,yellow)
+    arc(0,-.612,1.930,.124,.024,1.174*pi,1.826*pi,yellow)
 
     start(10, "spectrum", "陽炎")
     titanium = mat("Heat tinted titanium", "6e73cc", .81, .204, .32)
@@ -199,8 +226,8 @@ def machined():
     tint.color_ramp.interpolation = "EASE"
     ramp = tint.color_ramp.elements
     ramp.remove(ramp[1])
-    for pos, rgb in [(0,(.095,.13,.21)),(.25,(.10,.32,.68)),
-                     (.43,(.021,.12,.64)),(.53,(.015,.64,.84)),
+    for pos, rgb in [(0,(.095,.13,.21)),(.19,(.28,.06,.84)),
+                     (.37,(.021,.12,.74)),(.5,(.015,.64,.84)),
                      (.66,(.04,.075,.48)),(.758,(.31,.045,.69)),
                      (.84,(.78,.10,.315)),(.925,(.92,.48,.17)),
                      (1,(.68,.63,.46))]:
@@ -210,24 +237,30 @@ def machined():
     tree.links.new(sep.outputs["Z"], tint.inputs[0])
     tree.links.new(tint.outputs[0], next(n for n in tree.nodes
                                         if n.type == "BSDF_PRINCIPLED").inputs["Base Color"])
-    body([(0,.68),(.044,.727),(.42,.727),(.49,.702),(.57,.643),
-          (1.59,.643),(1.66,.714),(1.73,.722),(1.80,.692),
-          (1.935,.605),(2.122,.528),(2.31,.486),(2.5,.472),
-          (2.73,.49),(2.84,.529),(3.16,.686),(3.253,.708),(3.32,.697),
-          (3.391,.598),(3.423,.563),(3.44,.49)], titanium)
-    band(.177,.213,.766,carbon,.023)
-    band(.177,.053,.777,SILVER,.011)
-    band(.471,.09,.729,steel,.013)
-    for i,(r,color) in enumerate(zip([1.076,.879,1.007,.811,.919,.745,.831],
-                                    ["9458d5","774ce1","4857eb","237eee",
-                                     "13b9ee","50dcfe","acebfc"])):
-        fin = mat("Heat sink",color,.736,.19,.38)
-        z = .612+i*.167
-        lathe("Radiator",[(z-.046,.619),(z-.046,r-.048),(z-.03,r-.009),
-                          (z-.015,r),(z+.015,r),(z+.03,r-.009),
-                          (z+.046,r-.048),(z+.046,.619)],fin)
-    tor(1.714,.718,.024,steel)
-    tor(1.802,.684,.02,carbon)
+    # A single continuous ribbon connecting two collars around a slim flue.
+    body([(0,.68),(.056,.722),(.241,.715),(.289,.682),(.344,.545),
+          (.413,.442),(.521,.415),(2.56,.415),(2.708,.454),(2.772,.537),
+          (2.855,.585),(2.966,.57),(3.103,.508),(3.267,.483),
+          (3.372,.481),(3.421,.467),(3.44,.437)],titanium)
+    band(.125,.111,.753,carbon,.023)
+    tor(.203,.706,.026,SILVER)
+    tor(2.878,.579,.029,SILVER)
+    rows=[]
+    for i in range(257):
+        u=i/256
+        z=.184+2.683*u
+        a=-0.23*pi+tau*2.32*u
+        # Compensate pitch near the front of an oval helix so both sides
+        # stay distinct in the portrait view as well as the side view.
+        z+=.138*cos(a)*sin(pi*u)**.55
+        r=.556-.121*u+.675*sin(pi*u)**.43
+        rows.append([((r+dr)*sin(a),-(.48+.21*(r-.48)+dr)*cos(a),z-dz) for dr,dz in
+                     [(-.085,-.082),(-.059,-.116),(.061,-.116),(.092,-.083),
+                      (.092,.083),(.061,.116),(-.059,.116),(-.085,.082)]])
+    v,f=grid(rows)
+    f.extend([tuple(reversed(range(8))),tuple(range(len(v)-8,len(v)))])
+    mesh("Helical ribbon",v,f,titanium,True)
+    wire([row[3] for row in rows],.016,SILVER)
 
 
 machined()

@@ -570,13 +570,16 @@ export function createCraftScene(frame) {
     }
     const say = speaker?.text ?? view.coach(bench);
     if (say === coachText) return;
-    // 同じ台詞の間は顔を押した時の開閉を維持。交換・不足、指定の吸い感、雨や相手の反応はその場で伝える。
-    const quiet = !speaker && cs?.mode !== "tutorial" && (
+    // 配合・詰めは初回説明の後も普段の一言を顔に畳み、交換・不足や実際の課題だけを開く。
+    // 同じ台詞の間は顔を押した時の開閉を維持する。
+    coach.hidden = (viewDef === mixView || viewDef === packView) && !say?.trim();
+    const quiet = !speaker && (
       (viewDef === mixView && !/交換|不足|足りな/.test(say)) ||
-      ((viewDef === packView || viewDef === holesView) && !cs?.orderDraw) ||
-      (viewDef === timerView && !cs?.environment?.rainy && !panel.craftStep?.steveHint)
+      (viewDef === packView && !panel.craftStep?.coach) ||
+      (viewDef === holesView && cs?.mode !== "tutorial" && !cs?.orderDraw) ||
+      (viewDef === timerView && cs?.mode !== "tutorial" && !cs?.environment?.rainy && !panel.craftStep?.steveHint)
     );
-    foldCoach(quiet);
+    foldCoach(coach.hidden || quiet);
     setAttr(coachFace, "src", speaker?.face || SUMI_FACE);
     setAttr(coach, "aria-label", speaker ? `${speaker.name}の一言　${say}` : "スミさんの一言");
     coachText = say;
@@ -613,7 +616,7 @@ export function createCraftScene(frame) {
     syncSteps();
     syncRank();
     view.sync(panel, bench);
-    const showBands = viewDef === packView || (viewDef === holesView && view.ctrl.dataset.phase === "choose");
+    const showBands = viewDef === packView || viewDef === holesView;
     syncDrawBands(drawGauge, showBands, sessionAtBench(bench)?.orderDraw);
     thermo.sync(view.thermo?.(bench) || null);
     const draw = panel.drawGauge;
