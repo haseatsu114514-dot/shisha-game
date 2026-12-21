@@ -1559,6 +1559,7 @@ await suite(suiteName, async (runCheck) => {
       const expected = skill === "good" ? [true, 1] : [undefined, undefined];
       assert.deepEqual(outcome, [expected, expected], "戦績と勝った章を画面とセーブの両方で確認");
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+      await badge.waitFor({ state: "visible" });
       assert.equal(await badge.isDisabled(), skill === "good");
       if (skill === "good") assert.match(await badge.innerText(), /勝利済み/);
     }
