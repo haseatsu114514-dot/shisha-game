@@ -1104,6 +1104,7 @@ async function runScene(browser, def, size, sizeTag) {
       localStorage.setItem("suien_board_tutorial", "off");
       localStorage.setItem("suien_roamers", "off");
       localStorage.setItem("suien_step_intro", "off");
+      localStorage.setItem("suien_recipe_guide", "off");
       if (!floorGame) localStorage.setItem("suien_floor", "instant");
     } catch {}
   }, !!def.floorGame);

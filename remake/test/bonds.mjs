@@ -19,7 +19,7 @@ const browser = await chromium.launch({
 });
 async function openGame(page) {
   await installLoadingComicReader(page);
-  await page.addInitScript(() => { try { localStorage.setItem("suien_step_intro", "off"); } catch {} });
+  await page.addInitScript(() => { try { localStorage.setItem("suien_step_intro", "off"); localStorage.setItem("suien_recipe_guide", "off"); } catch {} });
   await page.goto(process.env.BASE_URL || "http://127.0.0.1:8123/remake/", { waitUntil: "load" });
   await page.evaluate(() => import("./js/main.js").then(() => {}));
   await page.waitForSelector('[data-test="title-new"]', { timeout: 20000 });
