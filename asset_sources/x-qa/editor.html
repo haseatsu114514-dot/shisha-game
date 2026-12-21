@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水煙前線　今夜の一問</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#40383c;--cream:#ffdbb2;--muted:#bcb0af}
+body{margin:0;background:#151318;color:#f9f4ec;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1420px;margin:auto;padding:28px 4vw 52px}
+header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;gap:20px}
+h1{margin:0;font:500 23px "Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.14em}
+header img{width:134px}
+nav{margin:24px 0}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(335px,30%);gap:30px}
+canvas{width:100%;display:block;background:#080709;box-shadow:0 12px 32px #0005}
+button,select,input,textarea{border:1px solid #574a4d;border-radius:6px;color:inherit;font:inherit;background:#211d23;padding:9px 14px;min-width:0}
+button,select{cursor:pointer}
+button:hover{border-color:var(--cream)}
+button[aria-pressed=true]{color:var(--cream);background:#392c2b;border-color:#a4866b}
+button:disabled{opacity:.45;cursor:default}
+label{display:block;font-weight:600;margin:0 0 6px}
+select,input,textarea{width:100%;font-size:16px;margin:0 0 16px}
+textarea{resize:vertical;display:block}
+textarea[readonly]{color:#e7dedd;font-size:14px;margin:0}
+.row{justify-content:space-between;margin:14px 0 6px}
+.row button{font-size:14px;padding:5px 12px}
+button.primary{background:var(--cream);color:#271d1b;padding:12px 24px;font-size:16px;font-weight:bold;width:100%}
+small,.help,output{font-size:13px;color:var(--muted)}
+output{display:block;margin:8px 0;min-height:22px;color:#ffc5a6}
+@media(max-width:880px){section{grid-template-columns:1fr;gap:8px}main{padding:16px 4vw}header{gap:12px}header img{width:108px}h1{font-size:19px}nav{gap:6px;margin:14px 0}nav button{font-size:14px;padding:5px 9px}canvas{position:sticky;top:0;z-index:1}section>div:first-child{display:contents}.help{margin:0 0 10px}}
+</style>
+<main>
+<header><img id="logo" alt="水煙前線" src="../../promo/img/logo.webp"><h1>今夜の一問</h1></header>
+<nav aria-label="投稿案"></nav>
+<section>
+<div>
+<canvas width="1600" height="900" aria-label="画像のプレビュー" role="img"></canvas>
+<p class="help">1600 × 900 px　／　案ごとに編集中の内容を保持します。ページを閉じるとリセットされます。</p>
+</div>
+<div>
+<label for="question">質問</label>
+<input id="question">
+<label for="answer">回答 <small>　改行はそのまま反映・最大3行</small></label>
+<textarea id="answer" rows="3"></textarea>
+<label for="art">背景</label>
+<select id="art"></select>
+<button class="primary" id="save" disabled>PNGを保存</button>
+<output aria-live="polite"></output>
+<div class="row"><label for="post">投稿本文</label><button data-copy="post">本文をコピー</button></div>
+<textarea id="post" readonly rows="4"></textarea>
+<div class="row"><label for="alt">代替テキスト</label><button data-copy="alt">ALTをコピー</button></div>
+<textarea id="alt" readonly rows="5"></textarea>
+</div>
+</section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
+const notice = document.querySelector("output");
+const art = [
+  {label:"夜のカウンター", src:"../../promo/img/hero/kv-counter.webp", desc:"夜の店のカウンターに立つはじめとスミさん。"},
+  {label:"みんと", src:"../../remake/img/ui/title_arts/title_art_minto_02_instant_photo.webp", desc:"片目を閉じてポーズをとるみんと。", width:940, top:-64, left:758},
+  {label:"つむぎ", src:"../../promo/img/hero/kv-tsumugi.webp", desc:"絵を描きながら振り返るつむぎ。", width:1030, top:-38, left:858},
+  {label:"ココタンと大会会場", src:"../../remake/img/backgrounds/bg_tournament_stage.webp", overlay:"../../promo/img/chara/pakki-bust.webp", desc:"ステージの照明を背にした大会実況のココタン。"},
+  {label:"アダム", src:"../../promo/img/hero/kv-adam.webp", desc:"夕焼けを背に青りんごを掲げるアダム。", width:802, top:0, left:928, blend:165},
+  {label:"なる", src:"../../promo/img/hero/kv-naru.webp", desc:"パンの入った紙袋を抱えるなる。", width:1000, top:-18, left:873},
+  {label:"閉店後のみんと", src:"../../remake/img/ui/title_arts/title_art_minto_04_after_hours.webp", desc:"薄暗いカウンターで頬杖をつくみんと。", width:1090, top:-164, left:601},
+  {label:"橙須の夜", src:"../../promo/img/hero/kv-town.webp", desc:"明かりのともる夜の商店街。"}
+];
+const cases = [
+  ["01-award","二股","二股はできますか？","はい。\n記念に、表彰いたします。"],
+  ["02-minto","指名","指名しないと誰が来ますか？","みんとです。\n指名しても、みんとです。"],
+  ["03-tsumugi","スケッチ","つむぎは何を描いてるの？","同じカウンターを、五十三枚。\n隅には必ず、はじめの手。"],
+  ["04-mc","実況","大会で一番の褒め言葉は？","あれだけ喋っていた実況が、\n黙ります。"],
+  ["05-adam","品切れ","桃はありますか？","在庫切れだ。\nダブルアップルならある"],
+  ["06-naru","逆質問","苺味、作れますか？","ショートケーキの上の苺？\nそれとも、ジャムの中の苺？"]
+].map(([file,title,q,a],image)=>({file,title,q,a,image}));
+const images = new Map();
+function load(src){
+  if(!images.has(src)){
+    const img = new Image();
+    img.src = src;
+    images.set(src,img.decode().then(()=>img));
+  }
+  return images.get(src);
+}
+function fade(x1,y1,x2,y2,stops){
+  const g=ctx.createLinearGradient(x1,y1,x2,y2);
+  for(const [pos,color] of stops) g.addColorStop(pos,color);
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,1600,900);
+}
+function background(scene,img,overlay,room){
+  ctx.fillStyle="#100e15";
+  ctx.fillRect(0,0,1600,900);
+  if(scene.width){
+    ctx.clearRect(0,0,1600,900);
+    ctx.drawImage(img,scene.left,scene.top,scene.width,scene.width*img.height/img.width);
+    ctx.save();
+    ctx.globalCompositeOperation="destination-out";
+    fade(scene.left,0,scene.left+(scene.blend||370),0,[[0,"#000"],[.5,"#0007"],[1,"#0000"]]);
+    ctx.globalCompositeOperation="destination-over";
+    ctx.drawImage(room,0,0,1600,900);
+    ctx.restore();
+  }else{
+    const h=1600*img.height/img.width;
+    ctx.drawImage(img,0,(900-h)/2,1600,h);
+  }
+  if(overlay) ctx.drawImage(overlay,692,-100,1080,1080*overlay.height/overlay.width);
+  fade(0,0,1600,0,[[0,"#0e0a12e6"],[.37,"#100a14d9"],[.56,"#0e0914c8"],[.675,"#10071776"],[.79,"#0b091240"],[1,"#140c1833"]]);
+  fade(0,0,0,900,[[0,"#0f081348"],[.34,"#0d091000"],[.63,"#0f081422"],[1,"#0e0913d6"]]);
+}
+function border(){
+  ctx.save();
+  ctx.strokeStyle="#efdbc0b3";
+  ctx.lineWidth=2;
+  for(const [x,y,sx,sy] of [[39,39,1,1],[1561,39,-1,1],[39,861,1,-1],[1561,861,-1,-1]]){
+    ctx.save(); ctx.translate(x,y); ctx.scale(sx,sy);
+    ctx.stroke(new Path2D("M0 340V82 Q0 62 18 62 C45 62 62 45 62 18 Q62 0 82 0 H696 M0 48 C0 23 23 0 48 0 M9 75 V93 M75 9 H93"));
+    ctx.fillStyle="#f1d7bb";
+    ctx.fill(new Path2D("M17 17 Q39 32 50 20 Q34 38 20 50 Q32 39 17 17 M0 60 Q9 47 14 48 Q10 56 0 60 M60 0 Q47 9 48 14 Q56 10 60 0 M58 58 Q65 47 72 48 Q69 54 58 58 M58 58 Q47 65 48 72 Q54 69 58 58"));
+    ctx.restore();
+  }
+  for(const y of [39,861]){
+    ctx.beginPath();ctx.moveTo(735,y);ctx.lineTo(865,y);ctx.stroke();
+  }
+  for(const x of [39,1561]){
+    ctx.beginPath();ctx.moveTo(x,379);ctx.lineTo(x,521);ctx.stroke();
+  }
+  ctx.restore();
+}
+const serif='"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif';
+function typeset(lines,maxSize,width){
+  for(let s=maxSize;s>=48;s--){
+    ctx.font='600 '+s+'px '+serif;
+    if(lines.every(t=>ctx.measureText(t).width<=width)) return s;
+  }
+  return 0;
+}
+function draw(scene,img,overlay,logo,room,q,lines){
+  ctx.save();
+  background(scene,img,overlay,room);
+  border();
+  ctx.globalAlpha=.88;
+  ctx.drawImage(logo,118,725,246,246*logo.height/logo.width);
+  ctx.globalAlpha=1;
+  ctx.textBaseline="middle";
+  ctx.shadowBlur=18; ctx.shadowColor="#09030c";
+  ctx.fillStyle="#f3cc9b";
+  ctx.font="italic 128px Georgia,'Times New Roman',serif";
+  ctx.fillText("Q",112,235);
+  ctx.fillStyle="#fff8ee";
+  const qs=typeset([q],72,918);
+  if(qs) ctx.fillText(q,238,244);
+  ctx.shadowBlur=0;
+  fadeLine();
+  ctx.shadowBlur=18;
+  const size=typeset(lines,68,930);
+  if(size) lines.forEach((line,i)=>ctx.fillText(line,158,505+(i-(lines.length-1)/2)*size*1.58));
+  ctx.restore();
+  return qs && size;
+}
+function fadeLine(){
+  const line=ctx.createLinearGradient(130,0,1030,0);
+  line.addColorStop(0,"#edcea8");line.addColorStop(1,"#edcea800");
+  ctx.save();ctx.fillStyle=line;
+  ctx.fillRect(150,337,880,3);
+  ctx.fill(new Path2D("M116 339 Q130 337 132 327 Q134 337 148 339 Q134 341 132 351 Q130 341 116 339"));
+  ctx.restore();
+}
+let selected=0, version=0;
+async function render(){
+  const token=++version;
+  const item=cases[selected], scene=art[item.image];
+  const q=item.q.trim(), a=item.a.trim(), lines=a.split("\n");
+  $("save").disabled=true;
+  notice.textContent="";
+  $("alt").value=scene.desc+"\n質問「"+q+"」\n回答「"+a+"」";
+  canvas.setAttribute("aria-label",$("alt").value);
+  try{
+    const [img,overlay,logo,room]=await Promise.all([load(scene.src),scene.overlay && load(scene.overlay),load($("logo").src),scene.width && load("../../promo/img/story/tonari-night.webp")]);
+    if(token!==version) return;
+    const fits=draw(scene,img,overlay,logo,room,q,lines.slice(0,3));
+    if(!q||!a) notice.textContent="質問と回答を入力してください。";
+    else if(!fits||lines.length>3) notice.textContent="質問は1行、回答は3行以内で、1行を短くしてください。";
+    else $("save").disabled=false;
+  }catch(error){
+    if(token!==version) return;
+    ctx.clearRect(0,0,1600,900);
+    notice.textContent="背景を読み込めません。配布用のHTMLを使ってください。";
+    console.error(error);
+  }
+}
+function select(i){
+  selected=i;
+  document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+  $("question").value=cases[i].q; $("answer").value=cases[i].a; $("art").value=cases[i].image;
+  render();
+}
+art.forEach((scene,i)=>$("art").add(new Option(scene.label,i)));
+cases.forEach((item,i)=>{
+  const button=document.createElement("button");
+  button.textContent=item.file.slice(0,2)+"　"+item.title;
+  button.onclick=()=>select(i);
+  document.querySelector("nav").append(button);
+});
+$("post").value="水煙前線です。\n今夜の一問にお答えします。\n\n#水煙前線";
+$("question").oninput=$("answer").oninput=$("art").onchange=()=>{
+  Object.assign(cases[selected],{q:$("question").value,a:$("answer").value,image:Number($("art").value)});
+  render();
+};
+$("save").onclick=()=>{
+  const link=document.createElement("a");
+  link.download="suien-"+cases[selected].file+".png";
+  link.href=canvas.toDataURL("image/png");
+  link.click();
+};
+document.querySelectorAll("[data-copy]").forEach(button=>button.onclick=async()=>{
+  const field=$(button.dataset.copy);
+  try{
+    await navigator.clipboard.writeText(field.value);
+    const label=button.textContent;
+    button.disabled=true;
+    button.textContent="コピーしました";
+    setTimeout(()=>{button.textContent=label;button.disabled=false;},1300);
+  }catch{
+    field.focus(); field.select();
+    notice.textContent="選択したテキストをコピーしてください。";
+  }
+});
+select(0);
+</script>
+</html>
