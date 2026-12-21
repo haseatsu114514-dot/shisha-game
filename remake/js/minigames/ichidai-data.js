@@ -95,7 +95,7 @@ export const CARDS = Object.freeze([
   { id: "minto", name: "みんと", type: "person", need: 2, when: "any", tx: "【ひとりの時間】清涼の葉が2枚以上あれば、焦げても葉を失わない。" },
   { id: "mashiro", name: "ましろ", type: "person", need: 2, when: "any", tx: "【消さない量】脇役が2種類以上あれば、毎口+1。" },
   { id: "tsumugi", name: "つむぎ", type: "person", need: 2, when: "any", tx: "【預けた器】主役がフローラルなら、下側のズレを適温として扱う。" },
-  { id: "packy", name: "パッキー", type: "person", need: 2, when: "any", tx: "【実況】相手が一票を取るたび、カードを1枚引く。" },
+  { id: "packy", name: "ココタン", type: "person", need: 2, when: "any", tx: "【実況】相手が一票を取るたび、カードを1枚引く。" },
 ]);
 
 export const TYPE_LABEL = Object.freeze({ coal: "炭", tech: "技", tool: "器具", person: "人物", event: "イベント" });

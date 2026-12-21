@@ -1,6 +1,6 @@
 // アルミ穴あけ BATTLE（master_spec 第2部 §1）
-// テンプレートの配置を選び、リング上を時計回りに回り続ける針が目印に重なった瞬間に押して刺す（再設計 FB §3-3）。
-// タイミング判定は押した瞬間に時間窓（±55/±105/±150ms）で確定し、押している長さで穴の大きさが決まる。
+// テンプレートの配置を選び、光る目印の近くを動く針が重なった瞬間に押して刺す。見送った目印は何度でも狙える。
+// タイミング判定は押した瞬間に時間窓（holes_logic.js の TIMING_WINDOWS_MS）で確定し、押している長さで穴の大きさが決まる。
 // 採点はタイミング精度70%＋押し時間の中央値偏差によるサイズ安定性30%。実際の穴数・リング配置を後工程の熱へ渡す。
 import { updateDrawGauge } from "./draw-gauge.js";
 import { drawFeel, drawLabel, drawResistance, lightDrawLesson } from "./draw-feel.js";
@@ -18,8 +18,8 @@ import { artImg } from "./art.js";
 import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
 import { RINGS, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
-  effectiveOpenings, foilHeatProfile, HOLE_SIZES, NEEDLE_LEAD, needleAngleAt, ringSchedule, judgeTiming, TIMING_WINDOWS_MS,
-  JUDGE_KIND, RHYTHM, rhythmBonusForCombo, pressDepth, pressLimit } from "./holes_logic.js";
+  effectiveOpenings, foilHeatProfile, HOLE_SIZES, needleSweep, sweepDuration, judgeTiming,
+  JUDGE_KIND, RHYTHM, rhythmBonusForCombo, pressDepth, pressLimit, TIMING_WINDOWS_MS } from "./holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, LIGHT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel, templateName } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
 import { craftStageEnabled } from "./stage-layout.js";
@@ -36,7 +36,6 @@ export { RINGS } from "./holes_logic.js";
 export const HOLES_TUNING = { timeLimit: 32, lessonTimeLimit: 48, perfectDeg: 1.8, goodDeg: 11, lessonSlow: 1.3, lessonPerfect: 1.5, lessonGood: 1.3 };
 // リングが埋まってから次のリング（最後なら結果）へ自動で進むまで（CRN02）。完成の演出を見せる間。
 const RING_ADVANCE_MS = 600;
-const DEG = Math.PI / 180;
 const foilSurface = () => artImg("foil_interactive_top.png", 430, "foil-surface", { h: 430 });
 const depthOf = (size) => Object.keys(HOLE_SIZES).find(depth => HOLE_SIZES[depth] === size);
 const holePosition = (a, r) => ({
@@ -286,7 +285,7 @@ export async function runHoles(cs) {
   const root = benchRoot(cs);
   const isCurrent = () => gameState === owner && benchRoot(cs) === root;
   // 穴あけのお手本動画は廃止（#3815）。押し加減は「穴を開ける」の中の目盛りと「?」の説明で伝える。
-  const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ。開始すると、針がリング上を回り続ける", { brief: "穴の配置を選んでから、穴あけを始める", directDraw: true });
+  const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ。開始すると、光る目印の近くを針が動く", { brief: "穴の配置を選んでから、穴あけを始める", directDraw: true });
   if (tutorial && !await explainTutorialStep(cs, "holes")) return;
   // 開始直後のプレビューと本番で目印の配置がずれないよう、リングごとの開始位相はここで一度だけ決めて両方で共有する。
   const freshPhases = new Map(RINGS.map((ring) => [ring.id, rand(0, Math.PI * 2)]));
@@ -295,8 +294,8 @@ export async function runHoles(cs) {
   // リニューアル（CRN02・05・08）: リングが埋まると自動で次へ・判定は穴のそば・刺した点の閃光・結果でアルミを残す。
   // 桜井版（CRN16）: リニューアル前のとおり「次のリングへ」「穴あけを終えて結果へ」のボタン・判定は右の札・小さな火の粉だけ。
   const renewal = renewalCraft(cs);
-  stepPanel("holes", "アルミ穴あけ", renewal ? "針はリング上を回り続ける。目印に重なった瞬間に押し、少し押し込んでから離す。リングが埋まると次のリングへ進む"
-    : "針はリング上を回り続ける。目印に重なった瞬間に押し、少し押し込んでから離す。リングが完成したら「次のリングへ」", { directDraw: true });
+  stepPanel("holes", "アルミ穴あけ", renewal ? "針が目印に重なったら押し、少し押し込んでから離す。見送っても同じ目印を狙える。リングが埋まると次のリングへ進む"
+    : "針が目印に重なったら押し、少し押し込んでから離す。見送っても同じ目印を狙える。リングが完成したら「次のリングへ」", { directDraw: true });
   const rings = ringsForTemplate(template);
   SE.foilPunchWarm?.(); // 刺す音に重ねる既存の録音を先に読んでおく
   const slow = skill.slow(cs) * (tutorial ? HOLES_TUNING.lessonSlow : 1);
@@ -307,10 +306,10 @@ export async function runHoles(cs) {
     * assistEffect(cs).slow;
   // 操作の詳しい説明・凡例・採点は「?」へ。基本画面には置かない（ミニゲームUI共通の方針）。
   const guide = [
-    ["狙う", "針はリング上を時計回りに回り続ける。目印に重なった瞬間に押す（タイミング判定は押した瞬間に決まる）"],
+    ["狙う", "針が光る目印に重なったら押す。通り過ぎても同じ目印に戻ってくる"],
     ["押し加減", "押し始めて70ms以上で標準の穴になる。同じ長さで押し続けると大きさが揃う。浅すぎると空気が通りにくい"],
     ["吸い感", "水と詰め方に穴の通りが加わる。穴が多い「軽くする」ほど軽く、少ない「重くする」ほど重くなる。大きい穴も軽くなる。穴が少ないと熱がこもる。白い点は現在、点線の輪は完成予想"],
-    ["採点", "各目印の理想タイミングとの差（EXCELLENT ±55ms／GOOD ±105ms／OK ±150ms）が70点、押し時間の揃いが30点。GOOD以上を続けるほど次のリングが速くなる"],
+    ["採点", `各目印の理想タイミングとの差（EXCELLENT ±${TIMING_WINDOWS_MS.excellent}ms／GOOD ±${TIMING_WINDOWS_MS.good}ms／OK ±${TIMING_WINDOWS_MS.ok}ms）が70点、押し時間の揃いが30点。GOOD以上で3穴続けるごとに少し加速。見送ると元の速さに戻る`],
     ...rings.map(ring => [ring.label, ring.role]),
     // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
     ...(effectVisible("technique") ? [["技", "技術で針がゆっくり", "bench-guide-phone"]] : []),
@@ -365,7 +364,6 @@ export async function runHoles(cs) {
   const sizeNames = new Map(Object.entries(HOLE_SIZES).map(([key, value]) => [value, key]));
   const planned = rings.reduce((sum, ring) => sum + ring.targets, 0);
   // 縦画面は演出用の札と別に、実際の入力判定と連続成功数を読む。
-  // 残った目印から総数を逆算すると、MISS のたびに分母まで減ってしまう。
   step.planned = planned;
   if (feedback) putData(feedback, "planned", String(planned));
   const gauge = panel.drawGauge ? null : root?.querySelector(".draw-feel-gauge");
@@ -374,8 +372,7 @@ export async function runHoles(cs) {
     else updateDrawGauge(gauge, current, forecast);
   };
   const showDraw = () => {
-    // 通り過ぎた目印はもう刺せない。空打ちは目印が残るので引かない。
-    const remaining = planned - actualHoles.total - tally.miss;
+    const remaining = planned - actualHoles.total;
     const projected = { total: effectiveOpenings(actualHoles) + remaining };
     drawGauge(drawResistance({ ...cs, holes: actualHoles }),
       remaining ? drawResistance({ ...cs, holes: projected }) : null);
@@ -418,13 +415,12 @@ export async function runHoles(cs) {
     : 0;
   let finished = false;
   let raf = 0;
-  // 針: リング上を時計回りに等速回転する。press は押している間（針は止まらない）。
   let press = null;
-  // 回転の状態。activateRing でリングごとに作り直す。entries は未解決の目印とその理想時刻（リング開始からの秒数）。
-  let rot = null;
-  // リズムボーナス: combo は現在のリングの連続成功、ringBonus はこのリングで獲得した分、
-  // earnedBonus は次リングへ適用する累積（獲得済みはミスでも失わない）。
-  let combo = 0, earnedBonus = 0, ringBonus = 0, ringBaseBonus = 0, ringsActivated = 0;
+  let combo = 0, sweepStart = 0, firstSweep = sweepDuration(slow, 0);
+  const startSweep = (t) => {
+    sweepStart = t;
+    firstSweep = sweepDuration(slow, combo);
+  };
   const showPunch = (timing, depth = "") => {
     step.feedback = { timing, depth, combo: String(combo) };
     changed();
@@ -436,17 +432,20 @@ export async function runHoles(cs) {
   // 判定の時間窓を広げる補正（腕前・体調・救済）。速度ボーナスでは窓を縮めない。
   const excScale = skill.window(cs, "holes") * (tutorial ? HOLES_TUNING.lessonPerfect : 1);
   const wideScale = craftCondition(cs).window * (tutorial ? HOLES_TUNING.lessonGood : 1) * assistEffect(cs).holesGood;
-  const okWindowSec = TIMING_WINDOWS_MS.ok * wideScale / 1000;
-
   const targetAngle = (ring, k) => ring.phase + (k * 2 * Math.PI) / ring.targets;
   const clockNow = () => t0 === null ? 0 : (gameClock.now() - t0) / 1000;
-  const nextAim = (ring, from) => {
-    for (let i = 0; i < ring.targets; i++) { const k = (from + i) % ring.targets; if (!ring.taken[k]) return k; }
-    return 0;
+  // 70ms ちょうどの押下が浮動小数点の誤差で浅い穴にならないよう、μs単位に揃える。
+  const heldSeconds = (t, start) => Math.max(0, Math.round((t - start) * 1e6) / 1e6);
+  const aimAt = (t) => {
+    const ring = state[ri];
+    const sweep = needleSweep(t - sweepStart, ring.targets, slow, firstSweep);
+    // 入力が描画より先に届いても、見送った分の加速を引き継がない。
+    if (!ring.announced && combo && (sweep.retry || (sweep.errMs > 0 && judgeTiming(sweep.errMs, excScale, wideScale) === "MISS"))) {
+      combo = 0;
+      showPunch("");
+    }
+    return sweep;
   };
-  const needleAngle = (t) => rot
-    ? needleAngleAt(rot.startAngle, t - rot.start, rot.period)
-    : targetAngle(state[ri], state[ri].aim) - NEEDLE_LEAD;
   const posOf = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
   const point = (a, r) => ({ x: Math.cos(a) * r * 100, y: Math.sin(a) * r * 100 });
   const place = (node, a, r) => {
@@ -457,26 +456,10 @@ export async function runHoles(cs) {
   const complete = () => templateComplete(state);
   const ringComplete = () => state[ri].taken.every(Boolean);
   const nextRing = () => state.findIndex((ring, i) => i > ri && ring.taken.includes(false));
-  const syncAim = () => {
-    const ring = state[ri];
-    const entry = rot?.entries[rot.cursor];
-    ring.aim = entry ? entry.k : nextAim(ring, ring.aim);
-  };
-  /** リング開始: 最初の未解決目印の15°手前から回り始める。前リングで獲得した速度ボーナスをここで適用する */
   const activateRing = (t) => {
-    const ring = state[ri];
-    const startK = Math.max(0, ring.taken.indexOf(false));
-    const appliedBonus = earnedBonus;
-    const period = ring.period * slow / (1 + appliedBonus);
-    const sched = ringSchedule(ring, startK, period);
-    rot = { start: t, period, startAngle: sched.startAngle, entries: sched.entries, cursor: 0, appliedBonus };
     combo = 0;
+    startSweep(t);
     showPunch("");
-    ringBonus = 0;
-    ringBaseBonus = earnedBonus;
-    ringsActivated++;
-    syncAim();
-    if (appliedBonus > 0 && ringsActivated > 1) tickerSay(`SPEED UP +${Math.round(appliedBonus * 100)}%`);
   };
 
   let currentMarkers = [];
@@ -507,9 +490,9 @@ export async function runHoles(cs) {
   let lastNeedle = null;
   const drawNeedle = (t) => {
     const ring = state[ri];
-    const angle = needleAngle(t);
-    const resting = false;
-    const held = press ? Math.max(0, t - press.start) : 0;
+    const { offset, resting } = press || aimAt(t);
+    const angle = targetAngle(ring, ring.aim) + offset;
+    const held = press ? heldSeconds(t, press.start) : 0;
     const pressed = press ? clamp(held / pressLimit(slow), 0, 1).toFixed(3) : "0";
     const depth = press ? pressDepth(held, slow) : "";
     if (lastNeedle && lastNeedle.angle === angle && lastNeedle.radius === ring.r
@@ -596,17 +579,8 @@ export async function runHoles(cs) {
       : "光る目印に針が重なったら、押し込んで刺す");
   };
 
-  const closeRing = (ring) => {
-    if (ring.closed) return 0;
-    ring.closed = true;
-    // 未解決のまま残った目印は MISS として確定する（穴は作らない）。
-    let left = 0;
-    ring.taken.forEach((taken, k) => { if (!taken) { ring.taken[k] = true; tally.miss++; left++; } });
-    return left;
-  };
   const advanceRing = () => {
     if (finished || !ringComplete()) return;
-    closeRing(state[ri]);
     const next = nextRing();
     if (next >= 0) {
       ri = next; press = null; activateRing(clockNow());
@@ -616,12 +590,9 @@ export async function runHoles(cs) {
   };
 
   const reportRing = (ring) => {
-    const full = ring.holes.length === ring.targets;
-    const clean = full && ring.extra === 0
+    const clean = ring.extra === 0
       && ring.holes.every((hole) => hole.judge === "EXCELLENT" && hole.size === HOLE_SIZES.small);
-    // DONE は周の終了を示す。見送りがあれば一刺しの判定は変えず、成功音や歓声は出さない。
-    report(clean ? "CLEAN" : "DONE", full ? "just" : "", { timing: false });
-    if (!full) return;
+    report(clean ? "CLEAN" : "DONE", "just", { timing: false });
     // リング全体が鳴る: 中心から大きな輪と、リングの円周に沿った火の粉（盤は止めない）
     const size = Math.round(ring.r * D * 1.05), gold = clean ? "#ffc21a" : undefined;
     if (plane && renewal) {
@@ -632,10 +603,10 @@ export async function runHoles(cs) {
       }
     } else if (plane) sparks(plane, { color: gold, n: 8, spread: 90 });
     SE.perfect();
-    tickerSay(clean ? "パッキー「きれいに揃ったーッ！ 見てくださいこの輪！」" : "パッキー「リング完成！ 手が止まりませんね〜♪」");
+    tickerSay(clean ? "ココタン「見てくれ、この輪！ きれいに揃ったぜッ！」" : "ココタン「リング完成！ 手が止まらないね〜♪」");
   };
 
-  // リングの全目印が解決したら完成演出を出す（穴の確定・MISS のどちらからでも呼ばれる）。
+  // 最後の目印に実際に穴を開けたときだけ完成演出を出す。
   const maybeCompleteRing = (t) => {
     const ring = state[ri];
     if (!ring.taken.every(Boolean) || ring.announced) return;
@@ -656,68 +627,36 @@ export async function runHoles(cs) {
     hud();
   };
 
-  const markMiss = (entry, t) => {
-    const ring = state[ri];
-    ring.taken[entry.k] = true;
-    tally.miss++;
-    showDraw();
-    combo = 0;
-    publishRank(false, t, true);
-    showPunch("MISS");
-    judged("MISS", "miss", entry.angle, ring.r);
-    takeMarker(entry.k);
-    syncAim();
-    maybeCompleteRing(t);
-  };
-  // 理想時刻から OK 窓を過ぎた未入力の目印を MISS にする。判定済みの押し込み中は対象にしない。
-  const resolveMisses = (t) => {
-    if (!rot) return;
-    while (rot.cursor < rot.entries.length) {
-      const entry = rot.entries[rot.cursor];
-      if (t <= rot.start + entry.at + okWindowSec) break;
-      rot.cursor++;
-      markMiss(entry, t);
-      if (finished) break;
-    }
-  };
-
-  // 押した瞬間にタイミング判定と穴の位置が決まり、離した時点の押し加減で穴の大きさが決まる。
+  // 押している間は針を固定。目印を進めるのは離して穴が開いた時だけ。
   const pressStart = (source) => {
-    if (finished || t0 === null || gameClock.paused || press) return;
-    const ring = state[ri];
-    if (ring.closed || ring.taken.every(Boolean) || !rot) return;
-    const t = clockNow();
-    press = { start: t, source, judged: false };
-    const entry = rot.entries[rot.cursor];
-    if (entry) {
-      const errMs = (t - (rot.start + entry.at)) * 1000;
-      const judge = judgeTiming(errMs, excScale, wideScale);
-      if (judge !== "MISS") {
-        press.judged = true;
-        press.k = entry.k;
-        press.judge = judge;
-        press.errMs = errMs;
-        press.angle = entry.angle;
-        rot.cursor++;
-        publishRank(false, t);
-        showPunch(judge);
-        judged(judge, JUDGE_KIND[judge], entry.angle, ring.r);
-        syncAim();
-      } else {
-        // 判定範囲外の空打ち。穴は作らず、コンボだけリセットする。
-        tally.blank++;
-        combo = 0;
-        showPunch(errMs < 0 ? "EARLY" : "LATE");
-        report("空打ち", "rough", { timing: false });
-      }
+    if (finished || t0 === null || gameClock.paused || press || ringComplete()) return;
+    const ring = state[ri], t = clockNow();
+    const { offset, errMs } = aimAt(t);
+    const judge = judgeTiming(errMs, excScale, wideScale);
+    const k = ring.aim, angle = targetAngle(ring, k);
+    press = { start: t, source, k, angle, offset, resting: false, errMs, judged: judge !== "MISS" };
+    if (press.judged) {
+      press.judge = judge;
+      publishRank(false, t);
+      showPunch(judge);
+      judged(judge, JUDGE_KIND[judge], angle, ring.r);
+    } else {
+      tally.blank++;
+      combo = 0;
+      showPunch(errMs < 0 ? "EARLY" : "LATE");
+      report("空打ち", "rough", { timing: false });
     }
     drawNeedle(t);
   };
   const pressEnd = () => {
     if (!press) return;
-    const t = clockNow(), held = t - press.start, pending = press;
+    const t = clockNow(), pending = press;
     press = null;
-    if (pending.judged) confirmHole(pending, held, t);
+    if (pending.judged) confirmHole(pending, heldSeconds(t, pending.start), t);
+    else {
+      startSweep(t);
+      drawNeedle(t);
+    }
   };
 
   const confirmHole = (pending, held, t) => {
@@ -734,22 +673,17 @@ export async function runHoles(cs) {
     countHole(ring, hole);
     const clean = depth !== "shallow" && (pending.judge === "EXCELLENT" || pending.judge === "GOOD");
     publishRank(clean, t, !clean);
-    // リズム: GOOD以上かつ70ms以上押した穴が成功。3連続ごとに+4%を獲得し、コンボが切れても
-    // このリングで獲得した分は累積する（FB §5-2）。速度の適用は次のリングから。
-    if (clean && held >= RHYTHM.minHold) {
-      combo++;
-      if (combo % RHYTHM.comboStep === 0) {
-        ringBonus = Math.min(RHYTHM.bonusMax - ringBaseBonus, ringBonus + RHYTHM.bonusStep);
-        const totalBonus = Math.min(RHYTHM.bonusMax, ringBaseBonus + ringBonus);
-        if (totalBonus > earnedBonus) {
-          earnedBonus = totalBonus;
-          if (nextRing() >= 0) {
-            report(totalBonus >= RHYTHM.bonusMax ? `PERFECT RHYTHM / NEXT SPEED +${Math.round(totalBonus * 100)}%`
-              : `${combo} COMBO / NEXT SPEED +${Math.round(totalBonus * 100)}%`, "just", { timing: false });
-          }
-        }
+    // 開け直しでは、前の一台から残した穴を飛ばして次の空きだけを狙う。
+    const next = ring.taken.indexOf(false);
+    combo = clean && held >= RHYTHM.minHold ? combo + 1 : 0;
+    if (next >= 0) {
+      ring.aim = next;
+      startSweep(t);
+      const bonus = rhythmBonusForCombo(combo);
+      if (bonus > rhythmBonusForCombo(combo - 1)) {
+        report(`${combo} COMBO / SPEED +${Math.round(bonus * 100)}%`, "just", { timing: false });
       }
-    } else combo = 0;
+    }
     showPunch(pending.judge, depth);
     if (depth === "shallow") {
       judged(firstHole ? "浅い穴。次は少し長く" : "浅い穴。少し長く", "rough", a, ring.r);
@@ -757,7 +691,7 @@ export async function runHoles(cs) {
     firstHole = false;
     addHoleDot(a, ring.r, depth === "shallow" ? "rough" : kind, depth, ri === 0 && k === 0);
     if (depth !== "shallow" && (kind === "perfect" || kind === "good")) {
-      // 針も盤も止めない（#3499）。刺した点に、小さな閃光・輪・火の粉を重ねる（CRN05）
+      // 刺した点に、小さな閃光・輪・火の粉を重ねる（CRN05）
       const [hx, hy] = posOf(a, ring.r), at = { x: `${50 + hx * 50}%`, y: `${50 + hy * 50}%` };
       if (plane && !renewal) sparks(plane, { ...at, n: 5, spread: 55 }); // 桜井版: リニューアル前の小さな火の粉だけ
       else if (plane && kind === "perfect") {
@@ -797,12 +731,8 @@ export async function runHoles(cs) {
       return;
     }
     // 押しすぎは離さなくても刺し抜ける。押しっぱなしで止まらない。
-    if (press && elapsed - press.start >= pressLimit(slow)) pressEnd();
+    if (press && heldSeconds(elapsed, press.start) >= pressLimit(slow)) pressEnd();
     if (complete()) return;
-    // 理想時刻＋OK窓を過ぎた未入力の目印は MISS として解決する。
-    resolveMisses(elapsed);
-    if (complete()) return;
-    // 一刺しのあとも針を止めない。描画だけ停止すると処理落ちや判定の飛びに見える。
     drawNeedle(elapsed);
     highlightNext();
     drawTime();
@@ -819,7 +749,6 @@ export async function runHoles(cs) {
     if (finished || !complete()) return;
     finished = true;
     cleanup();
-    state.forEach(closeRing);
     done();
   };
   const cleanup = () => {
@@ -956,7 +885,7 @@ export async function runHoles(cs) {
   });
 
   // 自動操作（テスト）: 目印の理想時刻まで時計を進めて押し、押し加減の分だけ進めて離す
-  // （上手=誤差0・整った小穴／下手=±120msずらして OK 判定・浅い穴と少し大きい穴を交互に）
+  // （上手=誤差0・整った小穴／下手=通常は±120ms、不調でも判定内で浅い穴と少し大きい穴を交互に）
   function simulate(level) {
     (async () => {
       await sleep(80);
@@ -968,14 +897,12 @@ export async function runHoles(cs) {
           advanceRing();
           continue;
         }
-        const entry = rot?.entries[rot.cursor];
-        if (!entry) { await sleep(25); continue; }
-        const err = level === "good" ? 0 : (entry.k % 2 ? -0.12 : 0.12);
-        const want = rot.start + entry.at + err;
+        const err = level === "good" ? 0 : (ring.aim % 2 ? -0.12 : 0.12) * Math.min(1, wideScale);
+        const want = sweepStart + firstSweep / 2 + err;
         t0 -= (want - clockNow()) * 1000;
         elapsed = clockNow();
         pressStart("auto");
-        t0 -= (level === "good" ? 0.15 : (entry.k % 2 ? 0.05 : 0.28)) * 1000;
+        t0 -= (level === "good" ? 0.15 : (ring.aim % 2 ? 0.05 : 0.28)) * 1000;
         elapsed = clockNow();
         pressEnd();
         await sleep(25);

@@ -7,10 +7,10 @@ import path from "node:path";
 import { suite, baseURL, pickMapPin } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
-// 調整前の問い（2回）を送る。最終評価だけの試合（FVO03）は途中順位の板を出さないので、板が出たら失敗にする。
+// 調整前の問い（3回）を送る。最終評価だけの試合（FVO03）は途中順位の板を出さないので、板が出たら失敗にする。
 // （途中の票を持つ旧保存の板は ch4_tournament_sequence.mjs と look_vertical.mjs が見る）
 async function craftThroughStandings(page) {
-  for (let asked = 0; asked < 2; asked++) {
+  for (let asked = 0; asked < 3; asked++) {
     const next = page.locator(`${dt("ch4-standings-continue")}, ${dt("ch4-customer-ask")}`).first();
     await next.waitFor({ timeout: 180000 });
     assert.equal(await next.getAttribute("data-test"), "ch4-customer-ask", "No mid-round standings in a final-only world final");
@@ -483,18 +483,18 @@ await suite("ch4-full-flow", async check => {
     assert.equal(state.day, startDay + 4);
     assert.equal(state.flags._ch4_sheikh_revealed, false, "The sheikh stays hidden until the tournament starts");
 
-    // 6. 大会: 正体公開 → 共通の実制作・提供・二度調整 → 実審査 → final → 後日談
+    // 6. 大会: 正体公開 → 共通の実制作・提供・三度調整 → 実審査 → final → 後日談
     await observeTournament(page);
     await page.evaluate(async () => { (await import("./js/craft/session.js")).craftTest.auto = "good"; });
     await page.locator(dt("ch4-start")).click();
     await craftThroughStandings(page);
     await page.locator(dt("ch4-verdict-continue")).waitFor({ timeout: 180000 });
     state = await get(page);
-    assert.equal(state.flags._ch4.match.step, 11);
+    assert.equal(state.flags._ch4.match.step, 12);
     assert.equal(state.flags._ch4.match.result.win, true);
-    assert.equal(state.flags._ch4.match.craft.careHistory.length, 2);
-    assert.equal(state.flags._ch4.match.craft.mix.sakura, 12, "The saved plan supplies the Sakura leaf");
-    assert.deepEqual(state.flags._ch4.match.craft.customerChecks, [true, true]);
+    assert.deepEqual(state.flags._ch4.match.craft.careHistory.map(care => care.elapsedMinutes), [20, 40, 60]);
+    assert.equal(state.flags._ch4.match.craft.mix.sakura, 20, "The saved plan supplies the Sakura leaf");
+    assert.deepEqual(state.flags._ch4.match.craft.customerChecks, [true, true, true]);
     assert.equal(state.flags._ch4.read.ch4_final, undefined, "No victory scene before the verdict is acknowledged");
     const result = state.flags._ch4.match.result;
     assert.equal(result.rulesVersion, 5);
@@ -533,7 +533,7 @@ await suite("ch4-full-flow", async check => {
       await page.locator(dt("ch4-continue")).click();
     }
     await page.locator(dt("ch4-complete")).waitFor();
-    assert.match(await page.locator(dt("ch4-complete")).innerText(), /出発前に選んだ桜は12g、配合の100%/,
+    assert.match(await page.locator(dt("ch4-complete")).innerText(), /出発前に選んだ桜は20g、配合の100%/,
       "chapterFourRecap must show the chosen plan and actual blend");
 
     // 章開始時と現在の実能力を、第1章と同じ二面のレーダーで比較する。
@@ -699,7 +699,7 @@ await suite("ch4-full-flow", async check => {
     value = await get(page);
     assert.equal(value.flags._ch4.match.result.win, true);
     assert.equal(value.flags._ch4.match.history.length, 2);
-    assert.equal(value.flags._ch4.match.craft.mix.black_tea, 12);
+    assert.equal(value.flags._ch4.match.craft.mix.black_tea, 20);
     await page.locator(dt("ch4-verdict-continue")).click();
     await page.locator(scene("ch4_result")).waitFor();
     assert.equal((await get(page)).money, before.money + 300000, "First place pays the Chapter 4 prize once");

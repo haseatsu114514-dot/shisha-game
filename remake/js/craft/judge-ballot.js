@@ -1,3 +1,4 @@
+import { lastBallot } from "./tournament-format.js";
 // 縦画面の投票中継。票は確定済みの差分を読むだけで、集計と保存は大会側が所有する。
 // 見せ方（#4695）: 文字と数字で説明せず、絵で読ませる。
 // ・審査員の持ち点は、絵の右の10目盛りのゲージ。投じた分だけ目盛りが消え、光の粒が出場者のゲージへ飛ぶ。
@@ -46,9 +47,10 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   tieBreak = (a, b) => contestants.indexOf(a) - contestants.indexOf(b), regulars = null }) {
   const regulation = regulars ? null : regulationFor({ mode: "tournament" });
   const requiredFlavor = regulation?.min > 0 ? regulation.flavor : null;
+  const finalRound = lastBallot(craft);
   const processSeat = round % gifts.length;
-  const rankSeat = round === 4 ? (processSeat + 1) % gifts.length : -1;
-  const grade = round === 4 ? finalGrade(craft) : null;
+  const rankSeat = round === finalRound ? (processSeat + 1) % gifts.length : -1;
+  const grade = round === finalRound ? finalGrade(craft) : null;
   const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
   const motion = !still;
   const noun = regulars ? "常連" : "審査員";
@@ -73,8 +75,8 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       el("b.tournament-live", { text: "LIVE" }), el("span.ballot-event", { text: event }),
       // 最終評価だけの試合（FVO）は票が一度きりなので、回の目盛りを出さない。
       el("span.ballot-round", { dataset: { round: String(round) } }, [
-        finalOnly ? null : el("i.ballot-round-pips", { "aria-hidden": "true" }, ROUNDS.map((_, i) => el(i < round ? "b.on" : "b"))),
-        regulars ? "常連の投票" : ROUNDS[round - 1],
+        finalOnly ? null : el("i.ballot-round-pips", { "aria-hidden": "true" }, ROUNDS.slice(0, finalRound).map((_, i) => el(i < round ? "b.on" : "b"))),
+        regulars ? "常連の投票" : round === finalRound ? ROUNDS.at(-1) : ROUNDS[round - 1],
       ].filter(Boolean)),
     ]),
   ]);
@@ -244,7 +246,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   function nextLabel() {
     if (index < gifts.length - 1) return { text: `次の${noun}へ`, kind: "next" };
     if (regulars) return { text: "講評へ", kind: "last" };
-    return { text: chapter === 1 && round === 4 ? "最後の1点へ" : "集計へ", kind: "last" };
+    return { text: chapter === 1 && round === finalRound ? "最後の1点へ" : "集計へ", kind: "last" };
   }
   function showComment() {
     clearTimeout(commentTimer);
@@ -321,7 +323,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       const impression = mixImpressionComment(judge, round, craft);
       const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
       const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
-      const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === 4;
+      const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === finalRound;
       if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備だけでは、票は入れん。";
       else {
         const draw = ballotDrawComment(judge, round, craft, to, finalOnly);

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const [root='.',out=null,...opts]=process.argv.slice(2);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const dialogues=Object.fromEntries(JSON.parse(fs.readFileSync(`${root}/data/dialogue/remake_ch1.json`)).dialogues.map(d=>[d.dialogue_id,d]));
-const real=new Set(['core/recipe-book.js','chapters/ch1.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','craft/practice.js','craft/practice-history.js','daily/night-events.js','chapters/naru-match.js']);
+const real=new Set(['core/recipe-book.js','chapters/ch1.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','craft/practice.js','craft/tournament-format.js','craft/practice-history.js','daily/night-events.js','chapters/naru-match.js']);
 const ticks=async()=>{for(let i=0;i<8;i++)await Promise.resolve()};
 async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',craftMode='success',storageWritable=true,day=3}={}){
  const modules=new Map(),synth=new Map(),memory=new Map(),writes=[],entries=[],choiceScenes=[],steps=[],sessions=[],retired=[],ownerNumbers=new WeakMap();
@@ -19,7 +19,7 @@ async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',c
  const boundary=async name=>{if(name===holdAt&&!held){held=true;gateResolve();await waitGate}if(name===breakAt){if(broken==='throw')throw Error('controlled '+name+' error');if(broken==='abort')throw new DOMException('controlled '+name+' abort','AbortError');return broken==='missing'?undefined:broken==='false'?false:{cancelled:true}}return {id:name,visited:[name]}};
  const owners=new WeakMap();
  const ports={
-  temperatureBands:()=>({ideal:[.4,.7]}),isIdealTemperature:t=>t>=.4&&t<=.7,prepareFlavorStock:async()=>{},warmBenchEntry:()=>{},giveSumiRig:async()=>{await boundary('giveSumiRig');return false},toast:()=>{},masteryDay:()=>7,growthSkill:()=>false,gainFlavorExperience:()=>[],notifyMastery:()=>{},computeShisha:()=>({craftQuality:80}),
+  temperatureBands:()=>({ideal:[.4,.7]}),isIdealTemperature:t=>t>=.4&&t<=.7,prepareFlavorStock:async()=>{},warmBenchEntry:()=>{},giveSumiRig:async()=>{await boundary('giveSumiRig');return false},toast:()=>{},masteryDay:()=>7,growthSkill:()=>false,gainFlavorExperience:()=>[],gainBattleMastery:()=>[],notifyMastery:()=>{},computeShisha:()=>({craftQuality:80}),
   MAX_MONEY:100000000,TOURNAMENT_DAY:14,emit:()=>{},recordGalleryProgress:()=>{},
   DB:{dialogues,characters:{}},hooks:{},chapterDay:s=>s.day,atChapterFinalDay:s=>s.day>=14,recordRomanceChoice:()=>{},
   playTsumugiStory:async()=>{await boundary('tsumugi')},

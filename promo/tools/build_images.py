@@ -224,12 +224,15 @@ def build_tall_key_visuals() -> None:
             save(fit_width(art.convert("RGB"), 1024), rel, quality=78)
 
 
+def build_lounge() -> None:
+    # 描き下ろしのタイトル背景は原寸を上限にし、スマホ用だけ縮小する。
+    for suffix, width in (("", 1920), ("-s", 1280)):
+        lounge = load(GAME / "backgrounds" / "bg_title.webp").convert("RGB")
+        save(fit_width(lounge, width), f"hero/lounge{suffix}.webp", quality=84)
+
+
 def build_hero() -> None:
-    # タイトル画面の背景（1280x720のドット絵）。ぼかさず整数倍に拡大して、ドットの角を保つ。
-    lounge = load(GAME / "backgrounds" / "bg_title.webp").convert("RGB")
-    save(lounge.resize((2560, 1440), Image.NEAREST), "hero/lounge.webp", quality=76)
-    lounge = load(GAME / "backgrounds" / "bg_title.webp").convert("RGB")
-    save(lounge.resize((1280, 720), Image.NEAREST), "hero/lounge-s.webp", quality=74)
+    build_lounge()
     build_wide_key_visuals()
     build_tall_key_visuals()
     for cid, name in key_visuals().items():

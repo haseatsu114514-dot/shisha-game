@@ -43,6 +43,10 @@ assert.equal(fitOf({ lemon: 9, mint: 3 }, LESS_SWEET), "match");
 const COOL = { cooling: [5, null] };
 assert.equal(fitOf({ melon: 6, mint: 6 }, COOL, 1), "match");
 assert.notEqual(fitOf({ melon: 6, mint: 6 }, COOL, 0), "match");
+assert.equal(fitOf({ mint: 12 }, SWEET_AIM, .5), "off");
+assert.equal(fitOf({ mint: 12 }, SWEET_AIM, .75), "match");
+assert.equal(fitOf({ mint: 12 }, SWEET_AIM, 1), "off");
+assert.equal(fitOf({ mint: 12 }, SWEET_AIM, "hot"), "outside");
 const apple = [0, 1].map(at => preferenceFit(served({ double_apple: 12 }, at), SWEET_AIM).values.sweetness);
 assert(apple[0] > apple[1], "ダブルアップルは低めの方が甘い");
 

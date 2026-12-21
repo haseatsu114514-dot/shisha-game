@@ -4,7 +4,7 @@
 // 離れた位置の独立したボタン（保存の確かめ方は従来どおり）。大会の規則・DAY2の案内は MENU から外した（スロットノートは人間関係タブの図鑑の並びへ移した・2026-12-09）
 // （規則は C.STATION で読める。スロット本体と記録は残す）。常連図鑑・猫図鑑は人間関係タブの中から開く。
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
-import { portraitOnly } from "../core/portrait-mode.js";
+import { portraitOnly, syncMeasurePark } from "../core/portrait-mode.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
@@ -27,6 +27,7 @@ import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/gr
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
+import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { coalChipText } from "../core/coal-stock.js";
@@ -228,6 +229,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (!vertical) ghostOut([...layers.modal.childNodes], origin ? [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.82)" }] : [{ opacity: 1 }, { opacity: 0 }], origin ? 200 : 160, { origin, box: ".dm-sheet" });
       layers.modal.classList.remove("show");
       layers.modal.replaceChildren();
+      syncMeasurePark();
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
       resolve(value);
     };
@@ -356,7 +358,9 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         import("../craft/steps.js"), import("../looks/vertical/craft/equipment.js"),
       ]);
       if (state !== owner || (sheet ? !root.isConnected || sheet.body !== list : !host.isConnected)) return;
-      const cs = { mode: "practice", equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
+      // 持ち物だけの試算。今の大会と同量の葉で機材を比べる。
+      const cs = { mode: "practice", tournamentFormat: formatForChapter(owner.chapter),
+        equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
       const compare = (title, candidates, details) => {
         const estimates = equipmentComparisons(cs, candidates);
         const rows = estimates.map(estimate => comparisonRow(estimate, cs.equip[type]));
@@ -373,7 +377,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
             el("b", { text: title }),
             backButton("選択に戻る", showChoices, "setup-compare-close"),
           ]),
-          el("p.dm-compare-key", { text: "晴れ・葉12g・炭3個・8分　▲▼ 装備中比" }),
+          el("p.dm-compare-key", { text: `晴れ・葉${bowlCapacity(cs, 12)}g・炭3個・8分　▲▼ 装備中比` }),
           el("ul.dm-compare-rows", rows),
           menuDetails("details.dm-compare-details",
             el("summary.dm-btn", { text: "機材ごとの詳細", dataset: { test: "menu-compare-details" } }),
@@ -480,6 +484,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       root.verticalMenu = sheet;
       layers.modal.replaceChildren(root);
       layers.modal.classList.add("show");
+      syncMeasurePark();
       window.addEventListener("keydown", onKey, true);
       show(initial);
       restorePosition(seen.position);
@@ -531,6 +536,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     );
     layers.modal.replaceChildren(root);
     layers.modal.classList.add("show");
+    syncMeasurePark();
     // MENUボタンの位置から広がって開く（#2688 A13）。押し判定と見た目がずれないよう、切り抜きではなく拡大で見せる。
     // 動きを減らす設定・2画面表示では、紙のシートの短いフェード（css/daily-menu.css）だけ
     const origin = menuOrigin();
@@ -970,6 +976,7 @@ function itemsTab(openRecipe, openGear, seen, changeColor) {
   const ramune = ownedRamune(state);
   const toolsCount = gear.length + ramune.length;
   const trials = homeTrials(state, DB.flavorById);
+  const format = formatForChapter(state.chapter);
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
   const group = (id, title, count, cards) => menuDetails("details.dm-item-group",
@@ -985,7 +992,7 @@ function itemsTab(openRecipe, openGear, seen, changeColor) {
   return [
     el("div.dm-col.dm-items", [
       group("shisha", "シーシャ用品", `葉 ${flavors.length}種`, () => [
-        card("装備", equipmentContents(openGear, seen), "menu-equipment"),
+        card(format ? `装備　大会規定 ${format.grams}g` : "装備", equipmentContents(openGear, seen), "menu-equipment"),
         portraitOnly() ? toolColors(state, changeColor) : null,
         card("フレーバー", [
           el("div.dm-flavors", flavors.length ? flavors.map(flavorRow) : [el("p.dm-empty", { text: emptyFlavors.length ? "在庫がない" : "まだ持っていない" })]),

@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-20 17:43 UTC",
+ "generated": "2026-12-21 01:29 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -168,16 +168,18 @@
   "pakki": {
    "faces": [
     "angry",
+    "blaze",
     "evil",
     "excited",
     "normal",
+    "rainbow",
     "smile",
     "smoke",
     "surprise"
    ],
-   "h": 0.8067,
-   "b": 0.0217,
-   "ax": 0.5007,
+   "h": 0.72,
+   "b": 0.0333,
+   "ax": 0.4733,
    "aspect": 0.7467
   },
   "rio": {
@@ -695,7 +697,6 @@
   "cg_minto_cheki_devil_horns.png",
   "cg_minto_cheki_drink.png",
   "cg_minto_cheki_finger_heart.png",
-  "cg_minto_cheki_half_heart.png",
   "cg_minto_cheki_heart.png",
   "cg_minto_cheki_horns_prank.png",
   "cg_minto_cheki_mint_sprig.png",
@@ -1708,30 +1709,50 @@
    "shadow": "#3a1905",
    "background": "ui/character_intros/pakki.png",
    "frames": {
+    "evil": {
+     "width": 580.741,
+     "left": -36.836,
+     "top": -91.852
+    },
     "smoke": {
-     "width": 527.613,
-     "left": 1.798,
-     "top": -31.314
-    },
-    "surprise": {
-     "width": 578.731,
-     "left": -46.885,
-     "top": -98.293
-    },
-    "angry": {
-     "width": 522.667,
-     "left": 3.955,
-     "top": -24.833
-    },
-    "smile": {
-     "width": 518.347,
-     "left": 5.198,
-     "top": -19.174
+     "width": 580.741,
+     "left": -38.7,
+     "top": -91.852
     },
     "normal": {
-     "width": 520.498,
-     "left": 6.25,
-     "top": -21.992
+     "width": 580.741,
+     "left": -39.018,
+     "top": -91.852
+    },
+    "surprise": {
+     "width": 580.741,
+     "left": -45.27,
+     "top": -91.852
+    },
+    "angry": {
+     "width": 580.741,
+     "left": -44.47,
+     "top": -91.852
+    },
+    "smile": {
+     "width": 580.741,
+     "left": -65.786,
+     "top": -91.852
+    },
+    "excited": {
+     "width": 580.741,
+     "left": -50.087,
+     "top": -91.852
+    },
+    "rainbow": {
+     "width": 580.741,
+     "left": -29.678,
+     "top": -91.852
+    },
+    "blaze": {
+     "width": 580.741,
+     "left": -31.072,
+     "top": -91.852
     }
    }
   },
@@ -3571,7 +3592,6 @@
   "cgs/cg_minto_cheki_devil_horns.png",
   "cgs/cg_minto_cheki_drink.png",
   "cgs/cg_minto_cheki_finger_heart.png",
-  "cgs/cg_minto_cheki_half_heart.png",
   "cgs/cg_minto_cheki_heart.png",
   "cgs/cg_minto_cheki_horns_prank.png",
   "cgs/cg_minto_cheki_mint_sprig.png",
@@ -3927,9 +3947,11 @@
   "sprites/character_variants/new/noor/chr_noor_swim_normal.png",
   "sprites/character_variants/new/noor/chr_noor_swim_smile.png",
   "sprites/character_variants/new/pakki/chr_pakki_angry.png",
+  "sprites/character_variants/new/pakki/chr_pakki_blaze.png",
   "sprites/character_variants/new/pakki/chr_pakki_evil.png",
   "sprites/character_variants/new/pakki/chr_pakki_excited.png",
   "sprites/character_variants/new/pakki/chr_pakki_normal.png",
+  "sprites/character_variants/new/pakki/chr_pakki_rainbow.png",
   "sprites/character_variants/new/pakki/chr_pakki_smile.png",
   "sprites/character_variants/new/pakki/chr_pakki_smoke.png",
   "sprites/character_variants/new/pakki/chr_pakki_surprise.png",
@@ -4153,9 +4175,11 @@
   "sprites/characters/noor/chr_noor_smile.png",
   "sprites/characters/noor/chr_noor_surprise.png",
   "sprites/characters/pakki/chr_pakki_angry.png",
+  "sprites/characters/pakki/chr_pakki_blaze.png",
   "sprites/characters/pakki/chr_pakki_evil.png",
   "sprites/characters/pakki/chr_pakki_excited.png",
   "sprites/characters/pakki/chr_pakki_normal.png",
+  "sprites/characters/pakki/chr_pakki_rainbow.png",
   "sprites/characters/pakki/chr_pakki_smile.png",
   "sprites/characters/pakki/chr_pakki_smoke.png",
   "sprites/characters/pakki/chr_pakki_surprise.png",
@@ -5141,16 +5165,18 @@
    "pakki": {
     "faces": [
      "angry",
+     "blaze",
      "evil",
      "excited",
      "normal",
+     "rainbow",
      "smile",
      "smoke",
      "surprise"
     ],
-    "h": 0.75,
-    "b": 0.05,
-    "ax": 0.4997,
+    "h": 0.72,
+    "b": 0.0333,
+    "ax": 0.4733,
     "aspect": 0.7467
    },
    "sai": {
@@ -6076,9 +6102,9 @@
    },
    "pakki": {
     "box": [
-     153,
-     190,
-     674
+     95,
+     267,
+     725
     ]
    },
    "regulara": {
@@ -6589,9 +6615,9 @@
    },
    "pakki": {
     "box": [
-     180,
-     222,
-     632
+     95,
+     267,
+     725
     ]
    },
    "regulara": {
@@ -7382,15 +7408,6 @@
    "surprise",
    "swim_normal",
    "swim_smile"
-  ],
-  "pakki": [
-   "angry",
-   "evil",
-   "excited",
-   "normal",
-   "smile",
-   "smoke",
-   "surprise"
   ],
   "regulara": [
    "normal"

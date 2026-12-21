@@ -2,6 +2,7 @@
 import { generatedFlavorArt, flavorPackageArt } from "../../../daily/shop-product-art.js";
 import { mixBandLabel } from "../../../craft/thermometer.js";
 import { repeatGrams } from "../../../craft/mix-base.js";
+import { mixPercents } from "../../../craft/mix-ratio.js";
 import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
@@ -248,6 +249,7 @@ export const mixView = {
           });
           shelf.replaceChildren(...rows.map(r => r.tile));
           bar.replaceChildren(...rows.map(r => r.segment));
+          list.classList.toggle("with-ratios", !!live.rule.fixed);
           list.replaceChildren(baseButton || empty, ...rows.map(r => r.entry));
           selection = shelfState.get(live) || {};
           shelfState.set(live, selection);
@@ -265,8 +267,11 @@ export const mixView = {
           setText(baseButton, baseSource.label);
           setAttr(baseButton, "aria-pressed", String(swapping));
         }
+        const ratios = rule.fixed && total === cap ? mixPercents(cs.mix) : null;
         for (const item of rows) {
           const amount = `${item.row.grams}g`;
+          const ratio = ratios?.[item.id];
+          setText(item.count, ratio ? `${amount} ${ratio}%` : amount);
           if (item.shownAmount !== amount) {
             item.shownAmount = amount;
             const weight = parseFloat(amount);
@@ -274,7 +279,6 @@ export const mixView = {
             setText(item.badge, weight ? String(weight) : "");
             item.segment.style.width = (weight * 100 / cap) + "%";
             item.entry.hidden = !weight;
-            setText(item.count, amount);
             if (chosen === item && weight) reveal(item.entry);
             item.minus.disabled = !weight;
             if (!weight) holds.get(item.minus).end();
@@ -294,7 +298,7 @@ export const mixView = {
         // 現在量は秤に、規定量は帯の横に。単体指定では左の課題名に量を含む。
         setText(weightGoal, rule.exact ? "" : rule.minimum === rule.cap ? `規定 ${cap}g` : `${rule.minimum}〜${cap}g`);
         showMixAmount(vessel, cs, total, cap, 145);
-        setText(grams, `${total.toFixed(1)}g`);
+        setText(grams, `${rule.fixed ? total : total.toFixed(1)}g`);
         setFlag(ok, "disabled", live.disabled);
         setText(ok, mixAction(rule, !live.disabled));
         setAttr(ok, "title", live.confirmLabel);

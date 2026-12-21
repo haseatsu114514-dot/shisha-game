@@ -194,7 +194,7 @@
         ],
         "late_tsumugi": [
           {"speaker": "tsumugi", "face": "normal", "text": "……私が、はいって言う前に、聞きたかったです"},
-          {"speaker": "tsumugi", "face": "normal", "text": "明日、お店で会っても、返事は聞かないでください"}
+          {"speaker": "tsumugi", "face": "normal", "text": "……明日、お店で会っても……返事のこと、聞かないでください"}
         ],
         "late_minto": [
           {"speaker": "minto", "face": "ura_sad", "text": "……私、今、うっかり大丈夫って言いかけた"},
@@ -331,7 +331,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……明日の朝、消します。それで、また描きます"
+          "text": "……明日の朝、消します。……消して、また、描きます"
         },
         {
           "speaker": "hajime",
@@ -381,7 +381,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "今日は、描くほうを休みます"
+          "text": "……今日は、お休みです。描くほうだけ、ですけど"
         },
         {
           "speaker": "hajime",
@@ -391,7 +391,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさんと、散歩したいです。手は、このままで",
+          "text": "……散歩、しませんか。あの……手は、このままで",
           "id": "tsumugi_walk_hands"
         },
         {
@@ -1626,7 +1626,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "はじめさん。黒板、消しますね"
+          "text": "……はじめさん。黒板、もう、消しますね"
         },
         {
           "speaker": "hajime",

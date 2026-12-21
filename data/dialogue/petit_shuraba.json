@@ -44,7 +44,7 @@
         { "speaker": "", "face": "", "text": "帰り際、つむぎが、俺の顔をじっと見上げた。" },
         { "speaker": "tsumugi", "face": "normal", "text": "……はじめさん。今日は少し、色が混ざってます", "beat": 400 },
         { "speaker": "hajime", "face": "surprise", "text": "色？" },
-        { "speaker": "tsumugi", "face": "sad", "text": "いつもは、あたたかい色なのに。今日は、縁が濁ってて" },
+        { "speaker": "tsumugi", "face": "sad", "text": "……いつも、あったかい色で……今日は、ここ。縁、濁ってて" },
         { "speaker": "tsumugi", "face": "normal", "text": "……疲れて、ますか？ ちゃんと、寝てますか" },
         { "speaker": "hajime", "face": "normal", "text": "（心配してくれている。……疲れのほうなら、よかったのに）" },
         {
@@ -62,15 +62,15 @@
       "branches": {
         "sleep": [
           { "speaker": "hajime", "face": "normal", "text": "……最近、ちょっと寝不足で" },
-          { "speaker": "tsumugi", "face": "smile", "text": "……じゃあ、今日は早く帰ってください。約束です" }
+          { "speaker": "tsumugi", "face": "smile", "text": "……じゃあ、今日、早く帰って。……約束、してください" }
         ],
         "dodge": [
           { "speaker": "hajime", "face": "normal", "text": "つむぎちゃんの煙のほうが、気になるな" },
-          { "speaker": "tsumugi", "face": "surprise", "text": "……ごまかすの、下手です。……でも、ごまかされて、あげます" }
+          { "speaker": "tsumugi", "face": "surprise", "text": "……ごまかすの、下手です。……今の、聞かなかったことに、します" }
         ],
         "silent": [
           { "speaker": "", "face": "", "text": "うまい言葉が、出てこなかった。" },
-          { "speaker": "tsumugi", "face": "hollow_smile", "text": "……言いたくなったら、でいいです。待つのは、慣れてるので" }
+          { "speaker": "tsumugi", "face": "hollow_smile", "text": "……言いたくなったら、で。……私、待つのは、慣れてます" }
         ]
       }
     },
@@ -115,9 +115,9 @@
       "lines": [
         { "speaker": "", "face": "", "text": "帰り際、サメちゃんの右手で、コロちゃんが俺のほうを向いた。" },
         { "speaker": "samechan", "face": "ventriloquism", "text": "勇者はじめ。近ごろ、よその城の煙の匂いがする", "voice": "korochan", "beat": 400 },
-        { "speaker": "samechan", "face": "surprise", "text": "…コロちゃん！ 何を言うのじゃ！" },
+        { "speaker": "samechan", "face": "surprise", "text": "……コロちゃん！ 何を言うのじゃ！" },
         { "speaker": "samechan", "face": "ventriloquism", "text": "側近は、三日前から気にしている。余は、代わりに言っただけだ", "voice": "korochan" },
-        { "speaker": "samechan", "face": "surprise", "text": "…言わぬ約束じゃろう！ ……すまぬ、今のは、わしではないのじゃ" },
+        { "speaker": "samechan", "face": "surprise", "text": "……言わぬ約束じゃろう！ ……すまぬ、今のは、わしではないのじゃ" },
         {
           "type": "choice",
           "prompt": "よその煙の匂いについて聞かれている",
@@ -133,7 +133,7 @@
       "branches": {
         "study": [
           { "speaker": "hajime", "face": "normal", "text": "……よその店の、勉強です" },
-          { "speaker": "samechan", "face": "normal", "text": "…うむ。勉強は大事じゃ。……わしも、分かっておる" }
+          { "speaker": "samechan", "face": "normal", "text": "……うむ。勉強は大事じゃ。……わしも、分かっておる" }
         ],
         "dodge": [
           { "speaker": "hajime", "face": "normal", "text": "コロちゃん、鼻がいいんですね" },
@@ -323,7 +323,7 @@
       "dialogue_id": "petit_date_call_tsumugi",
       "lines": [
         { "speaker": "tsumugi", "face": "normal", "text": "……出なくて、いいんですか" },
-        { "speaker": "tsumugi", "face": "smile", "text": "……じゃあ、今は、こっちを見ててください" }
+        { "speaker": "tsumugi", "face": "smile", "text": "……じゃあ、今だけ。……こっち、見ててください" }
       ]
     },
     {
@@ -455,7 +455,7 @@
     {
       "dialogue_id": "petit_cross_guest_samechan",
       "lines": [
-        { "speaker": "samechan", "face": "surprise", "text": "む、お主！ …わしは休みの日の勉強じゃ。よその海も見ねばな" }
+        { "speaker": "samechan", "face": "surprise", "text": "む、お主！ ……わしは休みの日の勉強じゃ。よその海も見ねばな" }
       ]
     },
     {

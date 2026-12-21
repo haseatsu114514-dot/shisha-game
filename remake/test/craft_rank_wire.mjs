@@ -33,7 +33,8 @@ const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRank
   this.setExport('cumulativeRankFloors', cumulativeRankFloors);
   this.setExport('guardedRankValue', guardedRankValue);
 }, { context });
-const score = (await load(read('score'), { './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
+const format = await load(read('tournament-format'));
+const score = (await load(read('score'), { './tournament-format.js': format, './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
 // Independent reference of the redesigned final formula (FB §1): weights water .20 / holes .30 /
 // heat .25 / shisha .15 / care .05+.05, bonus excluded from the rank score, missing stages count as 0.
 function previousTotal(cs) {
@@ -158,7 +159,7 @@ test('pressing earns timing points before release adds the size score exactly on
   const pressing = foil.liveFoilProgress([ring], 1, 'EXCELLENT');
   assert.equal(pressing.score, 70);
   assert.equal(pressing.progress, 1 / ring.targets);
-  assert.equal(foil.liveFoilProgress([ring], 1, 'OK').score, 42);
+  assert.equal(foil.liveFoilProgress([ring], 1, 'OK').score, 28);
   assert.equal(ring.holes.length, 0);
   ring.holes.push({ a: 0, d: 0, k: 0, judge: 'EXCELLENT', size: foil.HOLE_SIZES.small });
   ring.taken[0] = true;
@@ -208,9 +209,9 @@ test('the live foil estimate lands on the confirmed foil score at the last punch
   punch(1, 1); const second = live();
   assert(second > first, 'an excellent punch raises the live rank score');
   punch(2, 1, foil.HOLE_SIZES.shallow);
-  // 新採点では浅い穴もタイミング点は得る（この3穴は全て OK 判定=60点）が、サイズ点は0。
-  // 見込みスコア = 60×0.7 + (200/3)×0.3 = 62。
-  assert(foil.liveFoilProgress([ring], goodWin, 1).score === 62, 'a shallow hole earns timing points but zero size points');
+  // 新採点では浅い穴もタイミング点は得る（この3穴は全て OK 判定=40点）が、サイズ点は0。
+  // 見込みスコア = 40×0.7 + (200/3)×0.3 = 48。
+  assert(foil.liveFoilProgress([ring], goodWin, 1).score === 48, 'a shallow hole earns timing points but zero size points');
   assert(live() > second, 'the shallow hole still adds its timing share to the rank score');
 });
 
@@ -519,4 +520,32 @@ test('final bonus and cap stay separate from the provisional average', () => {
   assert.equal(cs.bonusNotes.length, 2);
   delete values.state.rehearsal;
   delete values.state.flags._last_night;
+});
+
+
+test('regulation distributes the same care budget across one, two or three adjustments', () => {
+  const ranks = [];
+  for (const chapter of [1, 2, 3, 4]) {
+    const tournamentFormat = format.namespace.formatForChapter(chapter);
+    const keys = Array.from({ length: tournamentFormat.rounds }, (_, i) => 'care' + (i + 1));
+    const cs = { chapter, tournamentFormat, mode: 'tournament', pullDone: true,
+      rankSteps: ['water', 'holes', 'heat', 'steam', 'pull', ...keys],
+      waterResult: { score: 100 }, holes: { score: 100 }, heat: { score: 100 }, steam: { score: 100 },
+      pull: { score: 100 }, stats: { craftQuality: 100 },
+      careHistory: keys.map(() => ({ score: 70, extraPulls: 1 })) };
+    const weight = score.scoreWeights(cs);
+    assert.deepEqual(Object.keys(weight).filter(key => key.startsWith('care')), keys);
+    assert.equal(score.finalize(cs).gradeScore, 97);
+    assert.deepEqual(Object.keys(cs.parts).filter(key => key.startsWith('care')), keys);
+    ranks.push(cs.rankScore);
+    const lastKey = keys.at(-1);
+    assert(cumulativeRankWindow(cs, {}, lastKey));
+    const partial = structuredClone(cs);
+    partial.careHistory.pop();
+    assert.equal(cumulativeRankScore(partial, {}, { step: lastKey, score: 70, progress: 1 }),
+      cumulativeRankScore({ ...partial, careHistory: [...partial.careHistory, { score: 70 }] }, {}));
+    assert(score.finalize(partial).gradeScore < 97);
+    assert.match(score.craftGrade(97, { [lastKey]: 79 }).gradeNote, new RegExp('調整' + keys.length + '回目'));
+  }
+  assert.equal(new Set(ranks).size, 1, 'the same care quality and extra draws yield the same cumulative score');
 });

@@ -105,8 +105,8 @@ async function standingsHarness(auto = null) {
   async function link(spec) {
     if (modules.has(spec)) return modules.get(spec);
     let mod;
-    if (spec === "../core/util.js" || spec === "./tournament-graphics.js") {
-      const file = spec === "../core/util.js" ? "remake/js/core/util.js" : "remake/js/craft/tournament-graphics.js";
+    if (spec === "../core/util.js" || spec === "./tournament-graphics.js" || spec === "./tournament-format.js") {
+      const file = spec === "../core/util.js" ? "remake/js/core/util.js" : "remake/js/craft/" + spec.slice(2);
       mod = new vm.SourceTextModule(fs.readFileSync(new URL(file, root), "utf8"), { context: ctx });
     } else {
       const imports = [...source.matchAll(/import\s*\{([^}]+)\}\s*from\s*["']([^"']+)["']/g)].find(match => match[2] === spec);

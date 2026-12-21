@@ -160,13 +160,14 @@ def handdrawn_portraits():
     同じく handdrawn 経由の振り分けから外す（2026-12-20 オーナー決定）。
     つむぎも 2026-12-21 に新デザイン（character_variants/new/tsumugi、v7）へ差し替えたため、
     同じく handdrawn 経由の振り分けから外す（2026-12-21 オーナー決定）。
+    ココタン（内部ID pakki）は全画風でツッパリの姿に統一する。
     handdrawn 側のファイル自体は過去参照用に残す。
     """
     base = OUT.parent.parent / "img/sprites/character_variants/new/handdrawn"
     entries = {}
     for path in sorted(base.glob("*/chr_*.webp")):
         stem = path.parent.name
-        if stem in ("hajime", "rio", "tsumugi"):
+        if stem in ("hajime", "rio", "tsumugi", "pakki"):
             continue
         entries.setdefault(stem, []).append(path.stem.removeprefix(f"chr_{stem}_"))
     return actor_keys(entries)

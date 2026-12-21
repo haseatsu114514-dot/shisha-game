@@ -4,7 +4,7 @@
 //   色は白が基本で、赤文字はたまに出るだけ（多色着色はしない）。
 //   perfect・great では赤文字・大文字の特別コメント（nicoSpecial）が1本、中央に止まる。
 // ・ライバルバトル（一台勝負）には配信もコメントも付けない。
-// ・出来栄えは観客の反応とパッキーの実況で伝える
+// ・出来栄えは観客の反応とココタンの実況で伝える
 // ・MC の前振りは固定の人物欄へ。流れるコメントは工程の結果確認中だけ出す
 // 文面は remake/data/broadcast.json。
 import { el, pick, rand } from "../core/util.js";
@@ -126,12 +126,12 @@ export function burst(cs, kind, n = null) {
 /** 点数（0〜100）→ 観客の反応の段階 */
 export const judgeOf = (score) => (score >= 88 ? "perfect" : score >= 74 ? "great" : score >= 55 ? "good" : "miss");
 
-/** 工程の出来を、観客のコメント・パッキーの実況へまとめて反映 */
+/** 工程の出来を、観客のコメント・ココタンの実況へまとめて反映 */
 export function judge(cs, result) {
   if (!live(cs)) return;
   burst(cs, result === "great" ? "perfect" : result);
   const lines = DB.broadcast?.ticker?.[result === "great" ? "perfect" : result];
-  if (lines?.length) tickerSay(`パッキー「${pick(lines)}」`);
+  if (lines?.length) tickerSay(`ココタン「${pick(lines)}」`);
 }
 
 /** 工程の頭では固定のMC欄だけを更新。観客コメントは完了時に出す。 */
@@ -140,8 +140,8 @@ export function block(cs, step) {
   clearComments();
   const bc = DB.broadcast || {};
   const plan = cs.chapter === 4 && step === "mix" ? { sakura: "桜", peach: "桃", tea: "茶" }[state.flags?._ch4_strategy] : null;
-  if (plan) tickerSay(`パッキー「出発前に選んだ${plan}の方針で、配合に入ったァ！」`);
-  else if (bc.mc?.[step]) tickerSay(`パッキー「${bc.mc[step]}」`);
+  if (plan) tickerSay(`ココタン「出発前に選んだ${plan}の方針で、配合に入ったァ！」`);
+  else if (bc.mc?.[step]) tickerSay(`ココタン「${bc.mc[step]}」`);
 }
 
 /** 結果を確認している間だけ、その工程の出来への反応を流す。 */

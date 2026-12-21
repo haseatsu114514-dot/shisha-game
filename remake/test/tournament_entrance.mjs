@@ -9,7 +9,8 @@ import { CH4_CONTESTANTS as CH4 } from "../js/chapters/ch4-tournament-state.js";
 const read = rel => fs.readFileSync(new URL(rel, import.meta.url), "utf8");
 // 保存IDと原画のファイル名が違う人物も、初登場・対戦ともに同じ白紋を使う。
 const marks = new Set();
-for (const { id, intro_cutin } of JSON.parse(read("../../data/characters.json"))) {
+const characters = JSON.parse(read("../../data/characters.json"));
+for (const { id, intro_cutin } of characters) {
   if (!intro_cutin) continue;
   const path = characterCrest(id);
   assert.equal(path, `img/ui/character_intros/crests/${id}.svg`);
@@ -49,7 +50,13 @@ for (const note of Object.values(eveNotes)) {
 assert.equal(new Set(Object.values(eveNotes)).size, 4);
 assert.ok(src.includes('el("div.ent-note", [el("small.ent-speaker", { text: "はじめ" }), el("span", { text: `（${me && heroNote ? heroNote : c.note}）` })])'));
 assert.doesNotMatch(src, /スミ「|目の前の一人に届けてこい/);
-const reveal = JSON.parse(read("../../data/dialogue/ch1_tournament.json")).dialogues.find(d => d.dialogue_id === "ch1_tournament_reveal");
+const ch1 = JSON.parse(read("../../data/dialogue/ch1_tournament.json")).dialogues;
+const opening = ch1.find(d => d.dialogue_id === "ch1_tournament_opening");
+const mc = opening.lines.find(line => line.speaker === "pakki" && line.text.startsWith("MCは"));
+assert.equal(mc?.text, "MCはこのオレ、ココタンが務めるぜッ！ ぷぷぷっ！");
+assert.equal(mc.face, "normal", "名乗りでは自分を指さす");
+assert.equal(characters.find(c => c.id === "pakki").intro_cutin.line, "ぷぷぷっ！／会場は満席御礼だぜッ！");
+const reveal = ch1.find(d => d.dialogue_id === "ch1_tournament_reveal");
 assert.equal(reveal.lines.filter(line => line.text).at(-1).text, "でも今は、この拍手と、あの小さな笑みだけで、胸がいっぱいだった。");
 assert.match(read("../js/chapters/ch2-tournament.js"), /playEntrance\(2\)/);
 assert.match(read("../js/chapters/ch3-tournament.js"), /playEntrance\(3\)/);

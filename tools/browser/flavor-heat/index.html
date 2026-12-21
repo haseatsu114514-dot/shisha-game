@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>水煙前線｜フレーバー選別</title>
+<link rel="stylesheet" href="review.css">
+<header>
+  <div><span class="brand">水煙前線</span><h1>フレーバー選別</h1></div>
+  <button id="transfer">指示を共有</button>
+</header>
+<main>
+  <div class="summary"><button id="browse" aria-expanded="false">銘柄一覧 ▾</button>
+    <div class="progress"><span id="progress"></span><progress id="meter"></progress></div>
+    <button id="check">比較中</button>
+  </div>
+  <div class="layout">
+    <aside>
+      <input type="search" id="search" aria-label="銘柄を検索" placeholder="銘柄を検索">
+      <div class="filters">
+        <select id="maker" aria-label="メーカー"><option value="">全メーカー</option></select>
+        <select id="filter" aria-label="絞り込み"><option value="">すべて</option>
+          <option>現在は低温</option><option>現在は中温</option><option>現在は高温</option>
+          <option>未選別</option><option>指示あり</option><option>保留</option>
+          <option>出典あり</option><option>出典なし</option><option>要比較</option>
+          <option>低め</option><option>中間</option><option>高め</option><option>現状維持</option>
+        </select>
+      </div>
+      <div id="list" aria-label="銘柄一覧"></div>
+    </aside>
+    <article hidden>
+      <section class="hero">
+        <div id="art"></div>
+        <div><div id="meta"></div><h2 id="name"></h2><div id="desc"></div></div>
+      </section>
+      <div class="body">
+        <div class="readout"><strong>適温の中心</strong><span id="center" aria-live="polite"></span></div>
+        <div class="scale"><i id="band"></i><i id="rainbow"></i><i id="marker"></i></div>
+        <div class="ticks"><span>0</span><span>50</span><span>100%</span></div>
+        <div class="stats"><span id="ideal"></span><span id="peak"></span><span id="life"></span></div>
+        <div id="thermal"></div>
+        <div class="request"><strong>狙いたい温度帯</strong><button id="clear">選別を戻す</button></div>
+        <div id="choices" role="group" aria-label="狙いたい温度帯"></div>
+        <div id="conflict"></div>
+        <section id="source">
+          <div class="line"><strong>調査メモ</strong><a target="_blank" rel="noopener noreferrer" id="link"></a></div>
+          <p id="observation"></p>
+          <div id="proposal"></div>
+        </section>
+        <label>ひとこと <small>任意</small>
+          <textarea id="note" rows="2" maxlength="500" placeholder="例　甘さは控えめに。高温で香りが立つように"></textarea>
+        </label>
+      </div>
+      <footer><button id="prev">‹ 前へ</button><span id="save" role="status"></span><button id="next">次の銘柄 ›</button></footer>
+    </article>
+  </div>
+  <p id="error" role="alert">銘柄を読み込んでいます…</p>
+</main>
+<dialog id="share">
+  <form method="dialog"><button>閉じる</button></form>
+  <h2>指示の受け渡し</h2>
+  <p id="count"></p>
+  <p>指示とメモはこのブラウザに保存されます。調整を依頼するときは、JSONをチャットに添付するか、コピーした内容を貼り付けてください。</p>
+  <button id="download">指示JSONを保存</button>
+  <button id="copy">指示をコピー</button>
+  <textarea hidden id="plain" readonly rows="6" aria-label="コピー用テキスト"></textarea>
+  <p><label>保存した指示で置き換える<input type="file" id="import" accept=".json"></label></p>
+  <hr>
+  <p>本編用データには温度帯の指示だけを反映します。保留・未選別・すでに希望の帯にある銘柄はそのままです。自動送信やゲームの上書きは行いません。</p>
+  <button id="catalog">調整版 flavors.json を保存</button>
+  <p id="message" role="status"></p>
+</dialog>
+<dialog id="balance">
+  <form method="dialog"><button>閉じる</button></form>
+  <h2>下位互換の候補</h2>
+  <p>市販品を単品12g、シリコン＋ロートス＋平炭、傷みなしで比較。表示値は初期熟練のゲーム内ゲージです。</p>
+  <p>同系統、または同カテゴリで虹が重なる銘柄を、初期と最大熟練で調べます。適温・白金・虹の幅、満点範囲、葉数、安全な吸数、価格、解禁章、完成値の補正がすべて同等以上で、少なくとも1項目で勝る相手がいる場合に表示します。</p>
+  <p>好み、限定レシピ、他の機材や配合での優劣は含みません。</p>
+  <div id="pairs"></div>
+</dialog>
+<script type="module" src="review.mjs"></script>
+</html>

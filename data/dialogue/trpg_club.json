@@ -168,7 +168,7 @@
       {
         "speaker": "tsumugi",
         "face": "mouthsmile",
-        "text": "はじめさんがいるなら、行きます"
+        "text": "……行きます。……はじめさんがいるなら"
       },
       {
         "speaker": "hajime",
@@ -342,7 +342,7 @@
       {
         "speaker": "tsumugi",
         "face": "normal",
-        "text": "……TRPGの役も、つい絵に描いちゃうんです。終わったら、いなくなっちゃうので"
+        "text": "……TRPGの役も、描いちゃいます。……終わると、いなくなっちゃうので"
       }
     ],
     "topic_adam": [

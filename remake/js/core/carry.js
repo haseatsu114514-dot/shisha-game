@@ -578,7 +578,6 @@ export const FLAG_EXACT_RULES = [
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
   ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色、B賞と交流のマウスピースの所持・選択。
   ["_kumicho_sento_introduced", "person"],
-  ["_kumicho_zero_steam", "person"],
   ["_last_night", "progression"],
   ["_legacy_mint_tournament", "progression"],
   ["_lime_contact_adam", "person"],

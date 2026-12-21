@@ -1,5 +1,5 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
-import { portraitOnly, RICH_DIALOG_BODY } from "./portrait-mode.js";
+import { portraitOnly, RICH_DIALOG_BODY, syncMeasurePark } from "./portrait-mode.js";
 import { openPortraitCover } from "./portrait-cover.js";
 import { $, el, inlineText, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
@@ -214,7 +214,10 @@ imageReady.isReady = (url) => {
 // 画面に初めて出た瞬間に読み込みが始まり、枠や図柄が遅れて出ていた。顔アイコン（地図の看板・LIME・
 // スロットのランプ・通知）も同じ（GUI20・21）。起動時に並行して読み、手放さずに置いておく。
 const LOUNGE_ART = ["panel", "button", "map-pin", "heart", "reward-clean", "gauge-frame", "gauge-fill"].map((n) => `img/ui/lounge/${n}.webp`);
-const SLOT_ART = ["symbols", "symbols-premium", "bezel"].map((n) => `img/ui/pakki-slot/${n}.webp`);
+const SLOT_ART = [
+  ...["symbols", "symbols-premium", "bezel"].map((n) => `img/ui/pakki-slot/${n}.webp`),
+  "img/sprites/characters/pakki/chr_pakki_excited.webp",
+];
 // 紙とラベンダー（既定のUI・DUI08）の板と札、全画面MENUの紙（DUI03）。会話枠は uiThemeFrame で別に読む。
 const PAPER_ART = ["panel", "lavender", "menu-bg"].map((n) => `img/ui/paper/${n}.webp`);
 /** 設定・ギャラリーの窓と最初の会話の枠・ボタン（タイトルの絵と一緒に、幕を開ける前に待つ） */
@@ -996,9 +999,11 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
         box.remove();
         backdrop.remove();
         if (!layers.modal.firstElementChild) layers.modal.classList.remove("show");
+        syncMeasurePark();
       } else if (box.isConnected) {
         layers.modal.classList.remove("show");
         layers.modal.replaceChildren();
+        syncMeasurePark();
         if (previousFocus?.isConnected) previousFocus.focus();
       }
       resolve(value);
@@ -1037,9 +1042,13 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     };
     layers.modal.replaceChildren(backdrop, box);
     layers.modal.classList.add("show");
+    syncMeasurePark();
     window.addEventListener("keydown", onKeyDown);
     signal?.addEventListener("abort", abort, { once: true });
-    buttons[options.indexOf(primary)]?.focus();
+    const primaryButton = buttons[options.indexOf(primary)];
+    // 計測用の隠し置き場は画面外。フォーカスでそこへスクロールさせない。
+    if (primaryButton?.closest("#vt-measure")) primaryButton.focus({ preventScroll: true });
+    else primaryButton?.focus();
   });
 }
 

@@ -14,7 +14,7 @@ const { newGame, readSlotMigrated } = await import("../js/core/state.js");
 const research = await import("../js/daily/home-research.js");
 const home = await import("../js/daily/home-shisha.js");
 const rig = await import("../js/daily/home-rig.js");
-const { evaluateMix } = await import("../js/craft/steps.js");
+const { evaluateMix, isTournamentFlavorLegal } = await import("../js/craft/steps.js");
 const { captureImpression, mixFinish } = await import("../js/craft/mix-impression.js");
 const { temperatureBands } = await import("../js/craft/temperature-model.js");
 
@@ -69,6 +69,7 @@ for (const r of added) {
     assert.equal(entry.variation ?? 0, variation);
     const replay = home.recipeMix(r, { owned: onSale, stockOf: () => 99, entry });
     assert(replay, `${r.id}: 店で買える葉で再現できる`);
+    if (r.id === "mix_008") assert(replay.strawberry > 0 && !replay.afsahr_strawberry, "いちごの酸っぱい顔は市販のAH苺で再現できる");
     assert.equal(Object.keys(replay).length, r.flavors.length);
     assert.equal(Object.values(replay).reduce((n, g) => n + g), 12);
     assert.equal(research.ratioFit({ ratio }, replay).level, "found", r.id);
@@ -100,8 +101,8 @@ assert.equal(research.ratioFit(peach, { peach: 7, mint: 5 }).long, "mint");
 assert.equal(research.ratioFit(peach, { peach: 11, mint: 1 }).short, "mint");
 assert.equal(research.ratioFit(peach, { peach: 9, mint: 3 }).short, null);
 assert.equal(research.ratioFit(peach, { peach: 12 }), null, "a missing family is not on the ratio");
-// 同じ系統の銘柄は合算（ミント1g＋アフサール ミント2g）。別の葉が混ざると組み合わせが違う
-assert.equal(research.ratioFit(peach, { peach: 9, mint: 1, absal_mint: 2 }).level, "found");
+// 同じ系統の銘柄は合算（ミント1g＋クールミント2g）。別の葉が混ざると組み合わせが違う
+assert.equal(research.ratioFit(peach, { peach: 9, mint: 1, cool_mint: 2 }).level, "found");
 assert.equal(research.recipeForMix({ peach: 8, mint: 3, vanilla: 1 }), null);
 assert.equal(research.recipeForMix({ peach: 12 }), null);
 assert.equal(research.recipeForMix({}), null);
@@ -118,7 +119,7 @@ assert.equal(evaluateMix({ mode: "home", mix: { peach: 9, mint: 3 }, equip: { bo
 // 総量や銘柄ではなく、各系統の割合が目安から±10ポイント以内なら制作・家・大会で同時に成立。
 for (const [mix, found] of [
   [{ peach: 13, mint: 7 }, true], [{ peach: 17, mint: 3 }, true],
-  [{ peach: 7.8, mint: .1, dobaj_mint: 4.1 }, true], [{ peach: 10.2, mint: 1.8 }, true],
+  [{ peach: 7.8, mint: .1, nightside_blast_mint: 4.1 }, true], [{ peach: 10.2, mint: 1.8 }, true],
   [{ peach: .85, mint: .05, cool_mint: .1 }, true], [{ peach: .851, mint: .049, cool_mint: .1 }, false],
   [{ peach: 12.99, mint: 7.01 }, false], [{ peach: 17.01, mint: 2.99 }, false],
   [{ peach: 9, mint: 3, lemon: .1 }, false], [{ peach: 9, mint: 3, lemon: 0 }, true],
@@ -193,11 +194,17 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
   const s = newGame();
   growth.ensureGrowth(s).nodes = ["K02"];
   s.recipes = Object.fromEntries(DB.recipes.map(r => [r.id, { day: 1 }]));
-  const options = growthRecallOptions(s, DB.recipes, DB.flavorById, Object.keys(DB.flavorById));
-  assert.equal(options.length, DB.recipes.length);
-  for (const { id, mix } of options) {
-    assert.equal(Object.values(mix).reduce((a, b) => a + b, 0), 12);
-    assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).recipe?.id, id, id);
+  // 家用のほか、各大会までに発売された葉だけで作れる組の目安も整数gで再現する。
+  for (const [chapter, weight] of [[0, undefined], [1, 10], [2, 15], [3, 20], [4, 20]]) {
+    const allowed = Object.keys(DB.flavorById).filter(id => !chapter || isTournamentFlavorLegal(id, chapter));
+    const families = new Set(allowed.map(id => DB.flavorById[id].family || id));
+    const options = growthRecallOptions(s, DB.recipes, DB.flavorById, allowed, weight);
+    assert.equal(options.length, DB.recipes.filter(r => r.flavors.every(f => families.has(f))).length);
+    for (const { id, mix } of options) {
+      assert.equal(Object.values(mix).reduce((a, b) => a + b, 0), weight ?? 12);
+      assert(Object.values(mix).every(g => Number.isInteger(g) && g >= 1));
+      assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).recipe?.id, id, id);
+    }
   }
 }
 
@@ -227,7 +234,7 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
   const recall = allowed => growthRecallOptions(s, DB.recipes, flavors, allowed);
   assert.deepEqual(trials(), []);
   const original = { mint: 2, lemon: 10 };
-  for (const [i, mix] of [original, { peach: 9, mint: 3 }, { lemon: 10, absal_mint: 2 }, { lemon: 10, mint: 2 }, { lemon: 8, lime: 3, mint: 1 }].entries()) {
+  for (const [i, mix] of [original, { peach: 9, mint: 3 }, { lemon: 10, cool_mint: 2 }, { lemon: 10, mint: 2 }, { lemon: 8, lime: 3, mint: 1 }].entries()) {
     s.day = i + 1;
     rememberHomeTrial(s, mix, flavors);
   }
@@ -236,7 +243,7 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
   assert.deepEqual(recall(["mint", "lemon"]), []);
   ensureGrowth(s).nodes = ["K02"];
   assert.deepEqual(recall(["mint", "lemon"]).map(o => o.mix), [original]);
-  assert.deepEqual(recall(["absal_mint", "lemon"]).map(o => o.mix), [{ lemon: 10, absal_mint: 2 }]);
+  assert.deepEqual(recall(["cool_mint", "lemon"]).map(o => o.mix), [{ lemon: 10, cool_mint: 2 }]);
   s.growth.memory.lastMix = original;
   assert.deepEqual(recall(["mint", "lemon"]).map(o => o.id), ["last"]);
   assert.deepEqual(s.recipes, {});
@@ -249,15 +256,15 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
   const s = newGame(); s.day = 5;
   assert.equal(research.settleResearch(s, { peach: 12 }), null, "no recipe for a single leaf");
   assert.equal(s.flags[research.RESEARCH_FLAG], undefined);
-  const near = research.settleResearch(s, { peach: 7, absal_mint: 5 });
-  assert.deepEqual([near.level, near.recipe.id, near.short, near.long], ["near", "peach_sorbet", "peach", "absal_mint"]);
-  assert.deepEqual(s.flags[research.RESEARCH_FLAG].peach_sorbet, { level: "near", short: "peach", long: "absal_mint", mix: { peach: 7, absal_mint: 5 }, day: 5 });
+  const near = research.settleResearch(s, { peach: 7, cool_mint: 5 });
+  assert.deepEqual([near.level, near.recipe.id, near.short, near.long], ["near", "peach_sorbet", "peach", "cool_mint"]);
+  assert.deepEqual(s.flags[research.RESEARCH_FLAG].peach_sorbet, { level: "near", short: "peach", long: "cool_mint", mix: { peach: 7, cool_mint: 5 }, day: 5 });
   assert.deepEqual(s.recipes, {}, "near does not add the recipe");
   const pair = research.settleResearch(s, { double_apple: 3, mint: 9 });
   assert.equal(pair.level, "pair");
   assert.deepEqual(research.researchNotes(s).map((n) => [n.id, n.level]), [["peach_sorbet", "near"], ["sumi_basic", "pair"]]);
   s.day = 6;
-  const found = research.settleResearch(s, { peach: 9, absal_mint: 3 });
+  const found = research.settleResearch(s, { peach: 9, cool_mint: 3 });
   assert.deepEqual([found.level, found.recipe.id], ["found", "peach_sorbet"]);
   assert.deepEqual(s.recipes.peach_sorbet, { day: 6, home: true });
   assert.deepEqual(Object.keys(s.flags[research.RESEARCH_FLAG]), ["sumi_basic"]);
@@ -348,7 +355,7 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
   assert.equal(research.discoverRecipe(s, { peach: 7, mint: 5 }, { via: "tournament" }), null, "near is not a find");
   assert.equal(research.discoverRecipe(s, { peach: 12 }, { via: "tournament" }), null);
   assert.deepEqual(s.recipes, {});
-  assert.equal(research.discoverRecipe(s, { peach: 10, absal_mint: 2 }, { via: "tournament" })?.id, "peach_sorbet");
+  assert.equal(research.discoverRecipe(s, { peach: 10, cool_mint: 2 }, { via: "tournament" })?.id, "peach_sorbet");
   assert.deepEqual(s.recipes.peach_sorbet, { day: 11, tournament: true });
   assert.equal(s.flags[research.RESEARCH_FLAG], undefined, "the notebook entry for it is cleared");
   assert.equal(research.discoverRecipe(s, { peach: 9, mint: 3 }, { via: "tournament" }), null, "already in the book");

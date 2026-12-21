@@ -462,7 +462,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   const ch4 = readFileSync(new URL("../js/chapters/ch4.js", import.meta.url), "utf8");
   assert.match(ch4, /id === "ch4_result" \? chapterFourResultScript\(source, state, DB\.dialogues\)/);
 }
-// ---- 決勝後の声かけで目の光が一瞬だけ戻る（TSG57）: 決勝の一拍はつむぎがいる時だけ。結果の後は枠から外れても必ず降りてくる
+// ---- 決勝中と祝福の2枚で目に光が戻る（#5697）: 決勝の一拍はつむぎがいる時だけ。結果の後は枠から外れても必ず降りてくる
 {
   const dialogues = Object.fromEntries(readData("dialogue/ch4_morning").dialogues.map(row => [row.dialogue_id, row]));
   const final = readData("dialogue/ch4_main").dialogues.find(row => row.dialogue_id === "ch4_final");
@@ -470,6 +470,17 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   const glance = dialogues[CH4_TSUMUGI_GLANCE.id];
   assert(CH4_MORNING_FILES.ch4_morning.includes(CH4_TSUMUGI_GLANCE.id), "the glance is loaded with the morning scenes");
   assert(glance.lines.length && glance.lines.every(line => !line.speaker), "Hajime only sees it from the stage: narration");
+  const { PORTRAIT_STILLS } = await import("../js/looks/vertical/stills.js");
+  function checkStill(lines, id, text) {
+    assert(PORTRAIT_STILLS.has(id), id);
+    const start = lines.findIndex(line => line.type === "show_cg");
+    assert.deepEqual(lines[start], { type: "show_cg", cg_id: id, portrait_only: true });
+    assert.equal(lines[start + 1].text, text);
+    const end = lines.findIndex(line => line.type === "hide_cg");
+    assert(end > start + 1 && lines[end].portrait_only);
+    assert.deepEqual(lines.filter(line => line.type).map(line => line.type), ["show_cg", "hide_cg"]);
+  }
+  checkStill(glance.lines, "cg_ch4_tsumugi_watch", "白い紙を胸に抱いて、つむぎはこっちを見ている。");
   const at = final.lines.findIndex(line => line.text === CH4_TSUMUGI_GLANCE.after);
   assert(at > 0, "the place to insert is still in ch4_final");
   // 同行者でも別便でも、つむぎは会場にいる（いつも来る）
@@ -504,7 +515,9 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     const all = lines.map(line => line.text).join("\n");
     assert.match(all, /一枚も、描いてません/);
     assert.match(all, /消えたのに、なくなってない/);
-    assert.match(all, /光が一つ、灯っていた。\n炭の火みたいな赤い光は、まばたきひとつで消えた。/);
+    checkStill(lines, "cg_ch4_tsumugi_congrats", "……はじめさん。あの……おめでとう、ございます");
+    assert.match(all, /笑ったつむぎの瞳に、光が宿っていた。/);
+    assert.doesNotMatch(all, /赤い光/);
     assert.doesNotMatch(all, /描けました|描かれていた/);
   }
 }

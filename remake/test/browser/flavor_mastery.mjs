@@ -69,7 +69,7 @@ await suite('flavor-mastery',async check=>{
   });
   await page.locator('[data-test="mix-ok"]').waitFor();assert.equal(await page.locator('[data-flavor="mint"]').count(),0);
   assert.match(await page.locator('.flavor-row[data-flavor="lemon"]').textContent(),/課題（支給）/);
-  for(let i=0;i<12;i++)await page.locator('[data-test="mix-plus-lemon"]').click();
+  for(let i=0;i<10;i++)await page.locator('[data-test="mix-plus-lemon"]').click();
   await page.locator('[data-test="mix-ok"]').click();await page.waitForFunction(()=>done);
   assert.equal(await page.evaluate(()=>S.core.state.flavorStock.lemon),50);
  });

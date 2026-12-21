@@ -449,7 +449,7 @@ for (let attempt = 1; attempt <= s.tournament.attempts; attempt++) {
     if (bgmCues[`${attempt}:${id}`] !== expected) throw new Error(`Wrong BGM at attempt ${attempt} ${id}: ${bgmCues[`${attempt}:${id}`]}`);
   }
 }
-log("tournament BGM: opening → crafting ROUND 1–4 → judging, including retry: PASS");
+log("tournament BGM: opening → crafting ROUND 1–3 → judging, including retry: PASS");
 // スロット: 日常の行動ごとに1回転（リプレイの追加回転を含む）。結果は全部演出まで消化されている
 log(`slot: seed=${s.reel.seed} spins=${s.reel.count} note=${JSON.stringify(s.reel.note)} pending=${s.reel.pending.length}`);
 if (s.reel.count < 20) throw new Error(`slot should spin once per action (count=${s.reel.count})`);
@@ -485,11 +485,11 @@ log(`broadcast: feel=${feelSeen} nico=${nicoSeen} resultFeel=${rtFeelSeen}`);
 if (!feelSeen || !nicoSeen || !rtFeelSeen) throw new Error("tournament broadcast layer missing");
 // グラム在庫（再挑戦は会場入り前に戻す）。課題のレモンは大会支給で私物から減らない
 // （オーナー決定 2026-10-28・9e99f279, Refs #1052）。卓上台にダブルアップル50gは付かない（#1081 D02・3bfcac5a）ので、
-// 自動の「上手」配合 {lemon:3, double_apple:9} は持ち込みのダブルアップル在庫までに切り詰められ、残りは支給レモンで埋まる。
+// 自動の「上手」配合 {lemon:3, double_apple:7} は持ち込みのダブルアップル在庫までに切り詰められ、残りは支給レモンで埋まる。
 log(`stock: before=${JSON.stringify(stock0)} after=${JSON.stringify(s.flavorStock)}`);
 if (!stock0) throw new Error("flavor stock before the tournament was not recorded");
 const apple0 = stock0.double_apple || 0;
-if ((s.flavorStock.double_apple || 0) !== apple0 - Math.min(9, apple0)) throw new Error("flavor stock not consumed as expected");
+if ((s.flavorStock.double_apple || 0) !== apple0 - Math.min(7, apple0)) throw new Error("flavor stock not consumed as expected");
 if (s.flavorStock.lemon !== stock0.lemon) throw new Error("supplied lemon should not consume private stock");
 for (const id of new Set([...Object.keys(stock0), ...Object.keys(s.flavorStock)]))
   if (!["double_apple", "lemon"].includes(id) && (s.flavorStock[id] || 0) !== (stock0[id] || 0)) throw new Error(`unused ${id} should not be consumed`);

@@ -145,7 +145,8 @@ await suite("home-shisha", async check => {
     });
     await page.locator(".vtc-mix-recall summary").tap();
     await hit("vt-mix-recall-home-0");
-    assert.deepEqual(await page.evaluate(() => trialCraft.mix), trial);
+    assert.deepEqual(await page.evaluate(() => trialCraft.mix), { double_apple: 5, mint: 3, lemon: 2 });
+    assert.deepEqual(await page.evaluate(() => __remake.state.growth.memory.homeTrials[0].mix), trial);
     await page.locator(".vtc-mix-recall summary").tap();
     await page.screenshot({ path: `${out}/home-trial-tournament.png` });
     await hit("vt-mix-ok");
@@ -154,7 +155,7 @@ await suite("home-shisha", async check => {
       const { mixInfo } = trialCraft;
       return [mixInfo.regOk, mixInfo.score, mixInfo.recipe, __remake.state.flavorStock];
     });
-    assert.deepEqual(result, [true, 90, null, { double_apple: 4, mint: 6 }]);
+    assert.deepEqual(result, [true, 90, null, { double_apple: 5, mint: 7 }]);
   }, { ...touch, viewport: pc.viewport });
 
   await check("all-discovered-recipe-details", async page => {
@@ -412,7 +413,7 @@ await suite("home-shisha", async check => {
       const core = await import("./js/core/state.js"), s = core.newGame();
       Object.assign(s, { phase: "daily", day: 9, slot: 2, stamina: 63 });
       s.stats.guts = 0; s.owned.push("home_rig_set");
-      s.flavorStock = { double_apple: 20, mint: 10, absal_mint: 30 };
+      s.flavorStock = { double_apple: 20, mint: 10, cool_mint: 30 };
       s.recipes.sumi_basic = { day: 1 };
       Object.assign(core.config, { bgmVolume: 0, seVolume: 0, voiceBlip: false });
       (await import("./js/core/ui.js")).clearScreen();
@@ -424,7 +425,8 @@ await suite("home-shisha", async check => {
     };
     const before = await snapshot(page), storage = await storageSnapshot(page);
     await choose();
-    await checkLeaf(page, "absal_mint", 4, 26);
+    assert.equal(flavorById.cool_mint.short_name, "AH クールミント");
+    await checkLeaf(page, "cool_mint", 4, 26);
     await checkLeaf(page, "double_apple", 8, 12);
     assert.match(await page.locator(".vth-note").innerText(), /体調：好調 → 通常/);
     assert.doesNotMatch(await page.locator(".vth-note").innerText(), /\d/);
@@ -458,7 +460,7 @@ await suite("home-shisha", async check => {
     await choose();
     await page.evaluate(() => { __remake.vnTest.turbo = true; });
     await hit("vt-home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
-    assert.deepEqual(await snapshot(page), { ...before, flavorStock: { double_apple: 12, mint: 10, absal_mint: 26 }, stamina: 39 });
+    assert.deepEqual(await snapshot(page), { ...before, flavorStock: { double_apple: 12, mint: 10, cool_mint: 26 }, stamina: 39 });
   }, touch);
 
   // #1081 D04-D06: HUDの現在色・回復後・誘い中LOAD・単品の文言。

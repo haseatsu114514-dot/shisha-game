@@ -7,6 +7,7 @@ import { imgFileUrl } from "../../core/img-file.js";
 import { coalStock } from "../../core/coal-stock.js";
 import { SE } from "../../core/audio.js";
 import { calmFx, reducedMotion } from "../../daily/growth-fx.js";
+import { formatForChapter } from "../../craft/tournament-format.js";
 import { equipSpecOf, temperatureBands } from "../../craft/temperature-model.js";
 import { equippedRigId, homeRigXp, isOwnedRig, PRO_RIG } from "../../core/home-rig-pick.js";
 import { homeRigFile } from "../../core/scene-art.js";
@@ -48,7 +49,7 @@ function equipmentStats(type, gear, current, item) {
     const pieces = state.flags?._rokuro_pieces;
     const to = equipSpecOf(item.id, pieces), from = equipSpecOf(current?.id, pieces) || to;
     if (!to) return [];
-    if (type === "bowl") add(type, "容量", from.capacity, to.capacity, 20, value => `${value}g`);
+    if (type === "bowl") add(type, "通常容量", from.capacity, to.capacity, 20, value => `${value}g`);
     if (type === "hms") add(type, "熱の安定", from.stabilityBonus, to.stabilityBonus, 8);
     const ratio = value => `×${value.toFixed(2)}`;
     if (type === "charcoal") add(type, "火力", from.power, to.power, 1.2, ratio);
@@ -111,6 +112,7 @@ function loadoutView({ choices, back, auto, compare }) {
   const gear = state.equip;
   const choosingRig = choices[0]?.item.type === "homeware";
   const type = choosingRig ? "rig" : choices[0]?.item.type;
+  const format = type === "bowl" && formatForChapter(state.chapter);
   const rigId = equippedRigId(state);
   const rig = !choosingRig && isOwnedRig(state, rigId) && DB.equipById[rigId];
   const current = DB.equipById[choosingRig ? rigId : gear[type]];
@@ -250,7 +252,8 @@ function loadoutView({ choices, back, auto, compare }) {
     const hint = desc || "";
     if (disabled) note.textContent = badge;
     else if (choosingRig) note.replaceChildren(...hint.split("・").map(text => el("span", { text })));
-    else note.textContent = /[%＋+]/.test(hint) ? hint : "";
+    else if (/[%＋+]/.test(hint)) note.textContent = hint;
+    else note.textContent = format ? `大会は全ハガル共通 ${format.grams}g` : "";
     ok.textContent = choosingRig && !gear.rig ? "固定" : "装備";
     ok.setAttribute("aria-label", `${item.name}を${ok.textContent}`);
   }

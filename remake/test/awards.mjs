@@ -55,11 +55,11 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   assert.equal(D.FIRST_AWARD, "first_entry");
   assert.equal(D.AWARDS[0].id, D.FIRST_AWARD);
   assert.equal(D.AWARD_BY_ID.first_entry.tier, "bronze");
-  assert.doesNotMatch(D.AWARD_BY_ID.first_entry.name + D.AWARD_BY_ID.first_entry.condition, /スロット|パッキー/, "最初のアワードはスロットの話にしない");
+  assert.doesNotMatch(D.AWARD_BY_ID.first_entry.name + D.AWARD_BY_ID.first_entry.condition, /スロット|ココタン/, "最初のアワードはスロットの話にしない");
   {
     const calendar = fs.readFileSync(new URL("../js/daily/calendar.js", import.meta.url), "utf8");
     assert.match(calendar, /function chooseSpot\(options\) \{[^}]*grantFirstAward\(\);/, "地図を開く時（chooseSpot）に出す");
-    assert.match(calendar, /_c_station_registered[^\n]*_pakki_first_spin_pending/, "大会の登録と、パッキーの最初の一回の演出が終わってから");
+    assert.match(calendar, /_c_station_registered[^\n]*_pakki_first_spin_pending/, "大会の登録と、ココタンの最初の一回の演出が終わってから");
     const notice = fs.readFileSync(new URL("../js/core/award-notice.js", import.meta.url), "utf8");
     assert.match(notice, /held\.push\(payload\)/, "はじめてのアワードより前の知らせは後に回す");
   }
@@ -445,7 +445,7 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert(met(s).has("kuji_lastone"), "精算の記録（限定台くじは記録されない）で読む");
 }
 
-// ---- パッキースロット（daily/reel.js の記録）と、くじ券
+// ---- ココタンスロット（daily/reel.js の記録）と、くじ券
 {
   const s = core.newState();
   assert(!met(s).has("slot_first"));

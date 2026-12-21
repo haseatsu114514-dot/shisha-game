@@ -235,8 +235,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "HAZE: OPEN CLOUD！ 四人一斉、一発勝負でお送りします！"
+          "face": "blaze",
+          "text": "HAZE: OPEN CLOUD！ 四人一斉、一発勝負でお送りするぜッ！"
         },
         {
           "type": "condition",
@@ -247,7 +247,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "smile",
           "text": "神崎竜二選手！ その肩書きも、ご自身からどうぞ"
         },
         {
@@ -262,7 +262,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "smile",
           "text": "続いて「貴方ノ為ノ此ノ煙。」の、クラウド選手！"
         },
         {
@@ -274,13 +274,13 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "smile",
           "text": "そしてMELTY PUFFのあげは選手、tonariの逢縁はじめ選手！"
         },
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "柚ヶ谷の外から、ただ一人！ 地元大会の覇者が、県の舞台に乗り込んできましたッ！"
+          "text": "柚ヶ谷の外から、ただ一人！ 地元大会の覇者が、県の舞台に乗り込んできたぜッ！"
         },
         {
           "speaker": "hajime",
@@ -379,8 +379,8 @@
         "entrance_guest": [
           {
             "speaker": "pakki",
-            "face": "normal",
-            "text": "審査席には千翠会長、チャコール博士！ そしてゲスト審査員、SHISHARK店主のサメちゃんですッ！"
+            "face": "smile",
+            "text": "審査席には千翠会長、チャコール博士！ そしてゲスト審査員、SHISHARK店主のサメちゃんだッ！"
           },
           {
             "type": "motion",
@@ -449,7 +449,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "smile",
           "text": "規則の前に、選手の皆さんへ一言ずつッ！ まずは神崎選手から！"
         },
         {
@@ -459,7 +459,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "smile",
           "text": "お隣、MELTY PUFFのあげは選手！"
         },
         {
@@ -494,7 +494,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "smile",
           "text": "そして、tonariの逢縁選手！"
         },
         {
@@ -685,13 +685,13 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "シーシャ勝負・第壱条ッ！ 課題は県の苺にちなんでストロベリー！ 葉はアフサールの新作を支給します！"
+          "face": "normal",
+          "text": "シーシャ勝負・第壱条ッ！ 課題は県の苺にちなんでストロベリー！ 葉はアフサールの新作を支給するぜ！"
         },
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "第弐条ッ！ 一台を作って提供し、二度の調整まで同じ一台で勝負です！ ぷぷぷっ！"
+          "face": "normal",
+          "text": "第弐条ッ！ 一台を作って提供し、二度の調整まで同じ一台で勝負だぜ！ ぷぷぷっ！"
         },
         {
           "type": "condition",
@@ -797,7 +797,7 @@
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "審査員三人の十点、すべて投入されました！ ……それでは、結果を出します！"
+          "text": "審査員三人の十点、すべて投入されたッ！ ……それじゃ、結果を出すぜ！"
         },
         {
           "speaker": "",
@@ -821,7 +821,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "normal",
           "text": "県代表の座は──"
         },
         {
@@ -839,11 +839,11 @@
           "speaker": "pakki",
           "face": "excited",
           "beat": 800,
-          "text": "県代表は、tonariの逢縁はじめ選手です！"
+          "text": "県代表は、tonariの逢縁はじめ選手だッ！"
         },
         {
           "speaker": "pakki",
-          "face": "excited",
+          "face": "smile",
           "text": "新・県代表に一言ッ！ 勝因は、どこにありましたか！？"
         },
         {
@@ -854,7 +854,7 @@
         {
           "speaker": "pakki",
           "face": "smile",
-          "text": "堅いッ！ でも、それが今日の強さでしたッ！ ぷぷぷっ！"
+          "text": "堅いッ！ でも、それが今日の強さだったぜッ！ ぷぷぷっ！"
         },
         {
           "speaker": "",

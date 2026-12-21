@@ -7,6 +7,7 @@ import { CONTESTANTS, JUDGES, SPEND, judgesFor, tournamentProgress, resources, s
   beginStep, finishStep, recoverStep, buildTastingPlan, tastingEffect,
   castVotes, standings, recordResult, CH3_PRIZE, TOURNAMENT_RULES_VERSION,
   LEGACY_RIVAL_QUALITY, V2_RIVAL_QUALITY, RIVAL_QUALITY, CH3_FINAL_RIVAL_SHIFT } from "../js/chapters/ch3-tournament-state.js";
+import { formatForChapter } from "../js/craft/tournament-format.js";
 import { FINAL_ONLY_POINTS } from "../js/chapters/tournament-ballot.js";
 
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -20,6 +21,41 @@ const makeState = () => {
   return value;
 };
 const craft = { careHistory: [], total: 0 };
+// 全国大会では最後の一口まで投票を待ち、3回目の途中で保存しても2回目を繰り返さない。
+{
+  const current = makeState();
+  const match = startAttempt(current, { ...craft, chapter: 3, mode: "tournament", tournamentFormat: formatForChapter(3) });
+  for (let step = 1; step <= 11; step++) {
+    const cs = beginStep(current);
+    if (step >= 10) cs.careHistory.push({ score: 96 });
+    finishStep(current, cs);
+    if (step >= 8 && step <= 10) assert.equal(castVotes(match, step - 8, 96), true);
+  }
+  assert.equal(match.voted, 3);
+  assert.equal(castVotes(match, 3, 96), false);
+  assert.throws(() => recordResult(current, 96), /3回/);
+  const stamina = current.stamina;
+  beginStep(current);
+  current.stamina -= 4;
+  const restored = copy(current);
+  recoverStep(restored);
+  assert.equal(restored.stamina, stamina);
+  const last = beginStep(restored);
+  assert.equal(last.careHistory.length, 2);
+  last.careHistory.push({ score: 94 });
+  finishStep(restored, last);
+  const final = tournamentProgress(restored);
+  assert.equal(final.step, 12);
+  assert.equal(castVotes(final, 3, 96), true);
+  const money = restored.money;
+  const result = recordResult(restored, 96);
+  assert.equal(result.win, true);
+  assert.equal(result.careHistory.length, 3);
+  assert.equal(result.rows.reduce((sum, row) => sum + row.points, 0), 44);
+  assert.equal(recordResult(restored, 0), result);
+  assert.equal(final.history.length, 1);
+  assert.equal(restored.money, money + CH3_PRIZE);
+}
 function legacyRules(p, version) {
   if (version === undefined) delete p.rulesVersion;
   else p.rulesVersion = version;

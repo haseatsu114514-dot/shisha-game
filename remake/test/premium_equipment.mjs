@@ -35,10 +35,18 @@ const { evaluateMix, isSuyakiBowl, equipmentChoices } = await import("../js/craf
 const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await import("../js/craft/conditions.js");
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse, equipmentGuide } = await import("../js/craft/flavor-guide.js");
+const { applyTournamentFormat } = await import("../js/craft/tournament-format.js");
 const { equipmentBaseArt, equipmentStyle, equipmentFinish, equipmentFamilyName, matchingEquipmentStyle, mountedEquipmentArt } = await import("../js/craft/equipment-style.js");
 const { bowlArtFiles, mountedBowlArtFile, packingBowlPreview, showMixAmount } = await import("../js/craft/art.js");
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
+for (const bowl of craftGear.filter(item => item.type === "bowl")) {
+  assert(equipmentUse(bowl).use.startsWith(`通常最大${bowl.capacity}g。`), bowl.id);
+  for (const [chapter, grams] of [[1, 10], [2, 15], [3, 20], [4, 20]]) {
+    const cs = applyTournamentFormat({ chapter, mode: "tournament" });
+    assert(equipmentUse(bowl, cs).use.startsWith(`大会規定${grams}g。`), bowl.id);
+  }
+}
 const basicArt = new Set();
 for (const item of craftGear) {
   const base = DB.equipById[equipmentBaseArt(item)];
@@ -624,10 +632,13 @@ assert(heatDelta(silicone, .15) < heatDelta(standard, .15) * .8);
 assert(Math.abs(heatDelta(silicone, -.15)) < Math.abs(heatDelta(standard, -.15)));
 const width = cs => temperatureBands(cs).ideal[1] - temperatureBands(cs).ideal[0];
 assert(width(silicone) > width(standard), "得意な低温の葉ではシリコンが80beatより広い");
-assert(width(make("silicone_bowl", { death_by_ice: 12 })) < width(make("hagal_80beat", { death_by_ice: 12 })));
+assert(width(make("silicone_bowl", { vanilla: 12 })) < width(make("hagal_80beat", { vanilla: 12 })));
 for (const id of ["silicone_bowl", "frost_silicone"]) {
+  for (const leaf of ["white_gummy_bear", "red_gummy_bear", "mountain_mist", "peppermint_shake", "death_by_ice"]) {
+    assert.equal(temperatureBands(make(id, { [leaf]: 12 })).delicateShare, 1, leaf);
+  }
   for (const grams of [0, 1, 3, 6, 12]) {
-    const cup = make(id, { red_gummy_bear: grams, death_by_ice: 12 - grams });
+    const cup = make(id, { red_gummy_bear: grams, vanilla: 12 - grams });
     const bands = temperatureBands(cup);
     assert(Math.abs(bands.delicateShare - grams / 12) < 1e-9);
     assert.equal(bowlAromaBonus(cup), 0, "選ぶだけでは加点しない");

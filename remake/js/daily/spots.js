@@ -253,7 +253,6 @@ export const mintoCoolMintDue = () => !state.flags[MINTO_COOL_MINT_SEEN]
  * 2回目の固有会話の後、新しい話が無い来店で、この順に一本ずつ（写真は台本の buy_keepsake が0円で記念品へ入れる）。
  * あいだに一度は、いつもの来店（チェキを頼める回）を挟む。core/minto-cheki-data.js の MINTO_TWOSHOT_CHEKIS と同じ順。 */
 export const MINTO_TWOSHOT_EVENTS = Object.freeze([
-  "minto_twoshot_half_heart",
   "minto_twoshot_stiff_peace",
   "minto_twoshot_drink",
   "minto_twoshot_horns_prank",

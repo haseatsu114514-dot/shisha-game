@@ -335,7 +335,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさん、少し眠そうです"
+          "text": "……はじめさん、眠いですか。ちょっとだけ、そんな顔……"
         },
         {
           "speaker": "hajime",
@@ -355,7 +355,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "そういう日は、家で……花の葉を、吸います"
+          "text": "そういう日は、家で吸います。花の葉を、少しだけ"
         },
         {
           "speaker": "hajime",
@@ -375,12 +375,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "甘いのを混ぜすぎないで、少し入れるだけでいいんです"
+          "text": "……甘いの、混ぜすぎると……ほんの少し、でいいんです"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "吸ってると、考えてたことが、ゆっくり遠くなっていきます"
+          "text": "……さっきまで考えてたこと、吸ってるうちに、少しずつ……遠くに"
         },
         {
           "speaker": "",
@@ -883,73 +883,47 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "タイマーを待ってる間に、余計なことを考えて崩れる日があるんです"
-        },
-        {
-          "type": "condition",
-          "condition_type": "flag",
-          "flag": "_kumicho_zero_steam",
-          "next_true": "zero_seen",
-          "next_false": "zero_unseen"
-        },
-        {
-          "speaker": "kumicho",
-          "face": "serious",
-          "text": "……あるにはありやす。0分でさ。炭を載せたら、そのまま吸い始める"
+          "text": "蒸らしてる間に雑念が湧いてくるんです。一度は振り払えても、またすぐに……"
         },
         {
           "speaker": "kumicho",
           "face": "normal",
-          "text": "待つ代わりに、吸って火を呼ぶんですわ。低いところから、一口ずつな"
-        },
-        {
-          "type": "sfx",
-          "id": "bubbling"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "神崎さんは炭を載せると、間を置かずにホースへ口をつけ、ゆっくり深く吸った。"
-        },
-        {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "最初の何口かは煙が薄い。そこで焦って強く吸うと、葉が焦げやす"
-        },
-        {
-          "speaker": "kumicho",
-          "face": "serious",
-          "text": "吸う回数は増える。一口ごとの加減をしくじりゃ、葉が持たねえ"
-        },
-        {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "その代わり、蒸らしで崩れる心配がねえ。葉の声が、まっすぐ立つんでさ"
+          "text": "サウナから出て、水風呂に浸かって、椅子に座る。……そんで、どうしやす？"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "待つ時間を、自分の吸い方で作るんですね"
-        },
-        {
-          "speaker": "kumicho",
-          "face": "normal",
-          "text": "そういうこった。やると決めたら、腹ぁ決めて最後まで吸い切りな"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "神崎さんの台から、遅れて煙が立った。最初の何口かより、ずっと濃い。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "serious",
-          "text": "腹、決めます。タイマーは00:00。まずは、軽い葉から"
+          "text": "えっ？ ……もう一回、入りますけど"
         },
         {
           "speaker": "kumicho",
           "face": "smile",
-          "text": "いい返事だ。しくじったら、また顔ぁ見せな。一服つけてやりまさ"
+          "text": "でしょうよ。一回でととのわねえ日もありやすからね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "神崎さんがソファの背にもたれた。俺も真似して、ゆっくり息を吐く。"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "normal",
+          "text": "肩の力を抜きな。雑念が戻ってきたら、もう一度、こうやって息を吐きゃいい"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……二度目の方が楽だ。さっきまで、肩にぎゅっと力が入ってました"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "smile",
+          "text": "そいつが、ととのうってやつでさ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "蒸らし中のリフレッシュが、基本の1回から2回に増えた。"
         }
       ],
       "branches": {
@@ -965,20 +939,6 @@
             "speaker": "kumicho",
             "face": "normal",
             "text": "おう、兄弟。改まって、どうしやした"
-          }
-        ],
-        "zero_seen": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "前に見せてもらった、待たずに立ち上げるやり方。教えてもらえますか"
-          }
-        ],
-        "zero_unseen": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "待たずに立ち上げるやり方って、ありますか"
           }
         ]
       }

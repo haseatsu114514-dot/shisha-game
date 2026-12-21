@@ -29,7 +29,7 @@ export function temperatureAfterSteam(cs, seconds, variation = 0) {
   const chosen = steamSecondsOf(cs), elapsed = clamp(seconds ?? chosen, 0, chosen);
   const { warmup } = foilHeatProfile(cs.holes);
   const coal = coalWarmth(cs);
-  const power = coal.power * coal.steamFactor * handlingFactor(cs, "steamRate");
+  const power = coal.power * coal.steamFactor * handlingFactor(cs, "steamRate") * temperatureBands(cs).steamRate;
   const heatPower = cs.heat?.heatPower ?? heatPowerFromPicks(cs.heat?.picks);
   const burn = clamp(.7 + heatPower / 100 * .6, .65, 1.3);
   const pack = cs.pack === "firm" ? .85 : cs.pack === "fluffy" ? 1.08 : 1;
@@ -116,11 +116,14 @@ export function careCoolingRate(cs) {
   return base / foilHeatProfile(cs.holes).retention;
 }
 
+/** 安全な回数を超えた一口ごとの吸い出しの減点。桜井式の攻めの帯（attack-band.js）も同じ値を使う。 */
+export const OVER_PULL_PENALTY = 8;
+
 /** 提供時の温度で評価。表情を作り分けられる葉は適温帯内の低め・高めも成功。 */
 export function pullResult(temp, pulls, _justs, bands = temperatureBands(), safePulls = 3) {
   const inZone = isIdealTemperature(temp, bands);
   const optimal = isOptimalTemperature(temp, bands);
-  const leafPenalty = Math.max(0, pulls - safePulls) * 8;
+  const leafPenalty = Math.max(0, pulls - safePulls) * OVER_PULL_PENALTY;
   const thermal = temperatureFitness(temp, bands);
   return { score: Math.round(clamp(thermal - leafPenalty, 0, 100)), thermal, inZone, optimal };
 }

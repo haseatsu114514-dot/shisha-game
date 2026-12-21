@@ -3,7 +3,7 @@
   "dialogues": [
     {
       "dialogue_id": "ch5_tsumugi_interview",
-      "comment": "第5章の最初の場面（章題の前）。つむぎ目線（#4253・2026-11-27 オーナー）。地の文・心の声はつむぎ（私）。つむぎの台詞は portrait:false で本人の立ち絵を出さず、はじめは portrait 指定で立ち絵を出す。恋愛状態で分岐しない。第4章 ch4_sumi_return の募集掲示から一週間あまり後。在学中のバイト（TSG34）: 大学へは最低限通い、シフトは授業のない日。課題「光」は講評展示で出し直せるので、炭の番を自分でしたい（TSG36・2026-12-19 TSG58）。面接へ向かう道中から入り、はじめの「つむぎちゃん？」までは名前・一人称・外見・店名を出さない（tonariの背景も判明の行から）。電話を受けたスミさんが名前を伏せていた。水を寄せる所作は第2章 ch2_tsumugi_color の水への返し（STK48）。面接の問い「何を見て決めてるのか」は ch5_tsumugi_third で回収する。",
+      "comment": "第5章の最初の場面（章題の前）。つむぎ目線（#4253・2026-11-27 オーナー）。地の文・心の声はつむぎ（私）。つむぎの台詞は portrait:false で本人の立ち絵を出さず、はじめは portrait 指定で立ち絵を出す。恋愛状態で分岐しない。第4章 ch4_sumi_return の募集掲示から一週間あまり後。在学中のバイト（TSG34）: 大学へは最低限通い、シフトは授業のない日。時間ができたので、新しいタブレットと絵の機材を買うために働く（2026-12-21 TSG61）。課題「光」は講評展示で出し直せるので、炭の番を自分でしたい（TSG36・2026-12-19 TSG58）。ゲーム中はひびの入った今のタブレットを使い続ける。面接へ向かう道中から入り、はじめの「つむぎちゃん？」までは名前・一人称・外見・店名を出さない（tonariの背景も判明の行から）。電話を受けたスミさんが名前を伏せていた。水を寄せる所作は第2章 ch2_tsumugi_color の水への返し（STK48）。面接の問い「何を見て決めてるのか」は ch5_tsumugi_third で回収する。",
       "lines": [
         {
           "speaker": "",
@@ -158,19 +158,19 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "ボウルの洗い方は、スミさんに見せてもらいました",
+          "text": "……ボウル、洗うとこは、スミさんに。……見せてもらいました",
           "portrait": false
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "はじめさんは、私がホースを置くまで待ってくれる日と、その前に声をかけてくれる日が、あって",
+          "text": "はじめさん、私がホース置くまで待つ日と、まだ持ってるのに、もう声かけてくれる日と……",
           "portrait": false
         },
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "何を見て、決めてるのか、……知りたくて",
+          "text": "……何を見て、決めてるのかなって。私も、知りたくて",
           "portrait": false
         },
         {
@@ -196,6 +196,12 @@
           "speaker": "tsumugi",
           "face": "normal",
           "text": "……行ってます。最低限、ですけど。シフトは、授業のない日に",
+          "portrait": false
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……時間、できたので。……新しいタブレットと、機材、買いたくて",
           "portrait": false
         },
         {
@@ -455,7 +461,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "この人は、炭が早めの人。この人は、……話しかけない方がいい日が、ある人",
+          "text": "この人、炭、早めです。この人は、話しかけないほうが……あ、そういう日も、ある人",
           "portrait": false
         },
         {
@@ -475,7 +481,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "……鉄仮面さんは、いつ吸い終わるんでしょう",
+          "text": "……鉄仮面さん、いつ吸い終わるんでしょう。……いつも、分からなくて",
           "portrait": false
         },
         {
@@ -717,7 +723,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "……じゃあ、はじめさんの手は、どれですか",
+          "text": "……じゃあ、はじめさんの手は。どれが……はじめさんのですか",
           "portrait": false
         },
         {
@@ -775,7 +781,7 @@
           {
             "speaker": "tsumugi",
             "face": "baito_normal",
-            "text": "……タイマーの横の手です。急いでない、指なので",
+            "text": "……タイマーの横。……この指、急いでないので",
             "portrait": false
           },
           {
@@ -864,7 +870,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "お待たせしました",
+          "text": "お待たせ、しました",
           "portrait": false
         },
         {
@@ -1140,7 +1146,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……むせないんですね。ここの台",
+            "text": "……むせない。……ここの台、むせないんですね",
             "portrait": false
           },
           {
@@ -1227,7 +1233,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "いらっしゃいませ。お二人ですか",
+          "text": "いらっしゃいませ。あの、お二人ですか",
           "portrait": false
         },
         {
@@ -1259,7 +1265,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "じゃあ、軽めに作ります。最初は、ゆっくり吸ってください",
+          "text": "じゃあ、軽めに作ります。……最初は、ゆっくり吸ってください",
           "portrait": false
         },
         {
@@ -1290,7 +1296,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_bow",
-          "text": "よかったです。熱かったら、すぐ呼んでください",
+          "text": "……よかった。熱かったら、すぐ呼んでください",
           "portrait": false
         },
         {
@@ -1308,7 +1314,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "……初めての人は、緊張して強く吸うので。最初だけ、少し弱く",
+          "text": "……緊張すると、強く吸っちゃうので。初めての人。……最初だけ、少し弱く",
           "portrait": false
         },
         {
@@ -1350,7 +1356,7 @@
           {
             "speaker": "tsumugi",
             "face": "baito_normal",
-            "text": "大丈夫です。甘いのと、すっきりしたの、どっちが好きですか",
+            "text": "大丈夫です。……甘いのと、すっきりしたの。どっちが、お好きですか",
             "portrait": false
           },
           {
@@ -1363,7 +1369,7 @@
           {
             "speaker": "tsumugi",
             "face": "baito_normal",
-            "text": "大丈夫です。喫茶店だと、いつも何を飲みますか",
+            "text": "大丈夫です。……えっと、喫茶店だと、いつも何を飲みますか",
             "portrait": false
           },
           {
@@ -1417,7 +1423,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "鞄を、膝に置いたままなので",
+          "text": "……鞄、ずっとお膝に、置いたままで",
           "portrait": false
         },
         {
@@ -1543,7 +1549,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_serious",
-          "text": "店先の黒板……これから、毎朝、私が描いてもいいですか",
+          "text": "……あの、店先の黒板。これから毎朝……私が描いても、いいですか",
           "portrait": false
         },
         {
@@ -1554,19 +1560,19 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "初めての人が、あの前で、入るか迷ってるので",
+          "text": "初めての人、あそこで一回、止まるんです。入ろうか、どうしようかって",
           "portrait": false
         },
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "講評の日、自分の絵の前を通る人を、ずっと見てたんです",
+          "text": "講評の日、見てました。……私の絵の前、通る人を。ずっと",
           "portrait": false
         },
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "止まる人は、その前に一回、迷います。黒板の前と、同じ顔で",
+          "text": "立ち止まる人って、その前に一回、迷うんです。……黒板の前と、同じ顔で",
           "portrait": false
         },
         {
@@ -1592,7 +1598,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "残りの半分は、……外から、中が見えないので。だから、中を、描きたくて",
+          "text": "……あと半分は、外から、中、見えないから。……だから私、中を描きたくて",
           "portrait": false
         },
         {
@@ -1820,7 +1826,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "じゃあ、ローズにします。少しだけ、ミントを足して",
+          "text": "……ローズ、にします。……ミントも、ほんの少し",
           "portrait": false
         },
         {
@@ -1913,7 +1919,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "それで、その言葉は、[pause]私で三人目です"
+          "text": "それで、今の言葉、[pause]私で三人目です"
         },
         {
           "speaker": "",
@@ -1931,7 +1937,7 @@
           {
             "speaker": "tsumugi",
             "face": "baito_smile",
-            "text": "閉店前でもないのに、ノートの顔と、同じです",
+            "text": "……ノートの顔と、一緒です。……まだ、閉店前じゃないのに",
             "portrait": false
           }
         ],
@@ -2005,7 +2011,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "三番さん、もう真ん中に寄せました。少し待って、また見に行きます"
+          "text": "……三番さん、もう真ん中に。……少ししたら、また見てきます"
         },
         {
           "speaker": "sumi",
@@ -2512,7 +2518,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "……9000が勝ったら、私みたいな新人は、要らなくなりますか"
+          "text": "……9000が勝ったら、私みたいな……新人は、要らなくなりますか"
         },
         {
           "speaker": "hajime",
@@ -2610,7 +2616,7 @@
           {
             "speaker": "tsumugi",
             "face": "baito_sad",
-            "text": "はじめさんが取材の日に、動画のとおりに作って。二口目で、むせさせました"
+            "text": "……はじめさんが取材の日、動画のとおりに作って……二口目で、むせさせました"
           },
           {
             "speaker": "tsumugi",
@@ -2640,12 +2646,12 @@
           {
             "speaker": "tsumugi",
             "face": "baito_normal",
-            "text": "C.STATIONで、博士に会いました。君の手のせいじゃない、って言われて"
+            "text": "……博士に、会いました。C.STATIONで。……君の手のせいじゃない、って"
           },
           {
             "speaker": "tsumugi",
             "face": "baito_serious",
-            "text": "博士の言ってること、少し分かるんです"
+            "text": "私、少し……分かるんです。博士の言ってること"
           }
         ]
       }
@@ -3949,7 +3955,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "三番さん、見てきました。炭、足しますか"
+          "text": "……三番さん、見てきました。炭、もう、足しますか"
         },
         {
           "speaker": "hajime",
@@ -5469,12 +5475,12 @@
           {
             "speaker": "tsumugi",
             "face": "smile",
-            "text": "休みの札だけだと、寂しいので"
+            "text": "……お休みの札、だけだと。……ちょっと、寂しいので"
           },
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "私、あとから行きます。見学席の、いちばん端に"
+            "text": "私も、あとから。……見学席の、いちばん端にいます"
           },
           {
             "speaker": "tsumugi",
@@ -6256,7 +6262,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "いらっしゃいませ。お二人ですか"
+          "text": "いらっしゃいませ。あの、お二人ですか"
         },
         {
           "speaker": "customer",
@@ -6266,7 +6272,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "大丈夫です。甘いのと、すっきりしたの、どっちが好きですか"
+          "text": "大丈夫です。……甘いのと、すっきりしたの。どっちが、お好きですか"
         },
         {
           "speaker": "customer",
@@ -6279,7 +6285,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "じゃあ、軽めに作ります。最初は、ゆっくり吸ってください"
+          "text": "じゃあ、軽めに作ります。……最初は、ゆっくり吸ってください"
         },
         {
           "speaker": "",
@@ -6318,7 +6324,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_bow",
-          "text": "よかったです。熱かったら、すぐ呼んでください"
+          "text": "……よかった。熱かったら、すぐ呼んでください"
         },
         {
           "speaker": "",
@@ -6333,7 +6339,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "……初めての人は、緊張して強く吸うので。最初だけ、少し弱く"
+          "text": "……緊張すると、強く吸っちゃうので。初めての人。……最初だけ、少し弱く"
         },
         {
           "speaker": "tsumugi",
@@ -6431,7 +6437,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "じゃあ、ローズにします。少しだけ、ミントを足して"
+          "text": "……ローズ、にします。……ミントも、ほんの少し"
         },
         {
           "speaker": "",
@@ -6483,7 +6489,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "……じゃあ、スミさんから数えて、[pause]私で三人目ですね"
+          "text": "……じゃあ、スミさんから数えて、[pause]私で、三人目、ですね"
         },
         {
           "speaker": "",
@@ -6551,7 +6557,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "鞄を、膝に置いたままなので"
+          "text": "……鞄、ずっとお膝に、置いたままで"
         },
         {
           "speaker": "hajime",
@@ -6571,7 +6577,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_serious",
-          "text": "はじめさん。三番と五番、どっちが先ですか"
+          "text": "……はじめさん、三番と五番。どっちを先に……？"
         },
         {
           "speaker": "hajime",
@@ -6730,7 +6736,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "この人は、炭が早めの人。この人は、……話しかけない方がいい日が、ある人"
+          "text": "この人、炭、早めです。この人は、話しかけないほうが……あ、そういう日も、ある人"
         },
         {
           "speaker": "hajime",
@@ -6843,12 +6849,12 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "先に、見ておくんです。……その人が、何を待ってるか"
+          "text": "……先に、見ておくんです。その人、何、待ってるのかなって"
         },
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "水が欲しそうな人には、水。……それで、半分くらい、話さなくて済みます"
+          "text": "水が欲しそうなら、水を。……これで、半分くらい、話さなくて済みます"
         },
         {
           "speaker": "customer",
@@ -6858,7 +6864,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "はい。残りの半分は、……私も、練習中です"
+          "text": "……はい。あと半分は、その……私もまだ、練習中です"
         },
         {
           "speaker": "",
@@ -6937,7 +6943,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_serious",
-          "text": "店先の黒板……これから、毎朝、私が描いてもいいですか"
+          "text": "……あの、店先の黒板。これから毎朝……私が描いても、いいですか"
         },
         {
           "speaker": "",
@@ -6947,17 +6953,17 @@
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "初めての人が、あの前で、入るか迷ってるので"
+          "text": "初めての人、あそこで一回、止まるんです。入ろうか、どうしようかって"
         },
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "講評の日、自分の絵の前を通る人を、ずっと見てたんです"
+          "text": "講評の日、見てました。……私の絵の前、通る人を。ずっと"
         },
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
-          "text": "止まる人は、その前に一回、迷います。黒板の前と、同じ顔で"
+          "text": "立ち止まる人って、その前に一回、迷うんです。……黒板の前と、同じ顔で"
         },
         {
           "speaker": "hajime",
@@ -6977,7 +6983,7 @@
         {
           "speaker": "tsumugi",
           "face": "baito_smile",
-          "text": "残りの半分は、……外から、中が見えないので。だから、中を、描きたくて"
+          "text": "……あと半分は、外から、中、見えないから。……だから私、中を描きたくて"
         },
         {
           "speaker": "hajime",

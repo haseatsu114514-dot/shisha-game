@@ -529,8 +529,8 @@
         {"speaker": "hajime", "face": "smile", "text": "うん。家だと柑橘も少し足すんだ。今日は、それで作ってみるね"},
         {"speaker": "", "face": "", "text": "スミさんにカウンターを借りて、葉を詰める。"},
         {"speaker": "", "face": "", "text": "炭を置くと、ローズの奥から、柑橘が小さく顔を出した。"},
-        {"speaker": "tsumugi", "face": "normal", "text": "……同じローズなのに、知らない色がします"},
-        {"speaker": "tsumugi", "face": "smile", "text": "……はじめさんの家の色、ですね。少し、明るい"},
+        {"speaker": "tsumugi", "face": "normal", "text": "……同じローズなのに、知らない色が、します"},
+        {"speaker": "tsumugi", "face": "smile", "text": "……少し、明るい。はじめさんの、家の色、ですね"},
         {"speaker": "hajime", "face": "surprise", "text": "家の色、あるんだ"},
         {"speaker": "tsumugi", "face": "normal", "text": "……あります。描けたら、見せます"}
       ]
@@ -540,7 +540,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。tonari の客として。何枚も描いた同じ猫。はじめが寝方の違いに気づく。",
       "lines": [
         {"speaker": "", "face": "", "text": "つむぎのタブレットに、窓辺で眠る猫の絵がずらりと並んでいた。"},
-        {"speaker": "tsumugi", "face": "normal", "text": "……前足が両方出てる絵、探してみてください"},
+        {"speaker": "tsumugi", "face": "normal", "text": "……前足、両方出てるの。……探してみてください"},
         {"speaker": "hajime", "face": "normal", "text": "これかな。伸びをしてるやつ"},
         {"speaker": "tsumugi", "face": "surprise", "text": "……一回で、当たった"},
         {"speaker": "hajime", "face": "smile", "text": "いつも片方、顔の下にしまってるもんね"},
@@ -554,7 +554,7 @@
       "lines": [
         {"speaker": "", "face": "", "text": "つむぎが、カウンターの奥のスミさんを、鉛筆でそっと描いていた。"},
         {"speaker": "hajime", "face": "normal", "text": "スミさん、描いてるの？"},
-        {"speaker": "tsumugi", "face": "normal", "text": "……手だけです。顔を描くと、気づかれるので"},
+        {"speaker": "tsumugi", "face": "normal", "text": "……手だけ、です。顔まで描いたら、さすがに……"},
         {"speaker": "", "face": "", "text": "紙の上で、トングを持つ大きな手が、炭の上で止まっていた。"},
         {"speaker": "sumi", "face": "normal", "text": "……聞こえてるぞ"},
         {"speaker": "tsumugi", "face": "surprise", "text": "……っ"},
@@ -570,10 +570,10 @@
         {"speaker": "", "face": "", "text": "つむぎが、スマホの画面を伏せてカウンターに置いた。"},
         {"speaker": "tsumugi", "face": "sad", "text": "……昨日の絵、たくさん見られてしまって"},
         {"speaker": "hajime", "face": "surprise", "text": "いいことじゃないの？"},
-        {"speaker": "tsumugi", "face": "normal", "text": "……数が増えると、次の一枚が少し怖くなるんです"},
+        {"speaker": "tsumugi", "face": "normal", "text": "……また増えてる。……次の一枚、出すの、ちょっと怖いです"},
         {"speaker": "hajime", "face": "normal", "text": "じゃあ、次の一枚は数を見る前に、ここで見せてよ"},
         {"speaker": "tsumugi", "face": "normal", "text": "……いつもの席で、ですか"},
-        {"speaker": "tsumugi", "face": "smile", "text": "……はい。それなら、いつもどおり描けそうです"}
+        {"speaker": "tsumugi", "face": "smile", "text": "……はい。ここなら。……いつもみたいに、描けます"}
       ]
     },
     {
@@ -581,7 +581,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。tonari の客として。tonari を描いた絵を、スミさんの許しで店の壁に掛ける。",
       "lines": [
         {"speaker": "", "face": "", "text": "つむぎが、小さな額に入った絵を両手で抱えてきた。"},
-        {"speaker": "tsumugi", "face": "normal", "text": "……tonariの絵です。スミさんに、飾っていいか聞きたくて"},
+        {"speaker": "tsumugi", "face": "normal", "text": "……これ、tonariです。飾ってもいいか、スミさんに……聞きたくて"},
         {"speaker": "", "face": "", "text": "夜のカウンター。スミさんの背中と、炭を置く俺の手と、いつもの席で丸くなる猫。"},
         {"speaker": "sumi", "face": "thinking", "text": "……俺の背中、こんなに丸いか"},
         {"speaker": "tsumugi", "face": "normal", "text": "……丸いです"},
@@ -607,7 +607,7 @@
       "dialogue_id": "bond_after_tsumugi_short_c",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。5本の後の短い汎用。",
       "lines": [
-        {"speaker": "tsumugi", "face": "smile", "text": "……今日の煙、少し明るい色です"}
+        {"speaker": "tsumugi", "face": "smile", "text": "……今日の、少し明るいです。煙の色"}
       ]
     },
     {

@@ -40,6 +40,11 @@ await suite("tournament-rules", async check => {
     });
     for (const rulesText of [rules.first, rules.second, rules.third, rules.fourth]) assert.match(rulesText, /ライバルの調子/);
     for (const rulesText of [rules.legacyJudging, rules.legacyFourth]) assert.doesNotMatch(rulesText, /ライバルの調子/);
+    assert.match(rules.first, /全員10g。1g単位.*審査15分・調整1回/);
+    assert.match(rules.second, /全員15g。1g単位.*審査30分・調整2回/);
+    assert.match(rules.third, /全員20g。1g単位.*審査45分・調整3回/);
+    assert.match(rules.fourth, /全員20g。1g単位.*審査60分・調整3回/);
+    assert.doesNotMatch(rules.legacyThird, /調整3回/);
     assert.match(rules.first, /レモン.*2g以上.*大会支給/);
     // 課題フレーバーは全章で大会が支給（無制限）。事前の練習が有利なことも短く伝える。
     assert.match(rules.first, /課題の葉は大会が用意.*好きなだけ使える/);
@@ -75,9 +80,9 @@ await suite("tournament-rules", async check => {
     assert.match(rules.third, /上園は提供時の香りも見る.*審査員4人が各10点/);
     assert.match(rules.legacyThird, /審査員3人が各10点/);
     assert.doesNotMatch(rules.legacyThird, /上園/);
-    assert.match(rules.fourth, /はじめの台は.*穴あけを省いた台は、その項目を外す.*千翠が最終総合を25.*ダ・シルヴァが炭の温度を25.*エミルが調整2回目を25.*ほかの項目は各15/);
+    assert.match(rules.fourth, /はじめの台は.*穴あけを省いた台は、その項目を外す.*千翠が最終総合を25.*ダ・シルヴァが炭の温度を25.*エミルが調整2・3回目の平均を25.*ほかの項目は各15/);
     assert.match(rules.fourth, /博士は炭の温度を25.*審査員4人が各10点/);
-    assert.match(rules.fourth, /二度目の調整のあとに全項目で一度だけ評価する.*相手の台には、最後の出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
+    assert.match(rules.fourth, /三度目の調整のあとに全項目で一度だけ評価する.*相手の台には、最後の出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
     assert.match(rules.midFourth, /その回までに確定した項目.*相手の台には、各回ごとの出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
     assert.match(rules.legacyFourth, /その回までに仕上げた工程の平均.*最後の回は一台の総合点/);
     assert.match(rules.legacyFourth, /2位に1点/);

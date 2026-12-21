@@ -21,7 +21,7 @@ const textOf = scene => [...scene.lines, ...Object.values(scene.branches || {}).
 
 // ---------------------------------------------------------------- A. 台本・絵・記念品
 assert.equal(MINTO_CHEKIS.length, 8);
-assert.equal(MINTO_TWOSHOT_CHEKIS.length, 5);
+assert.equal(MINTO_TWOSHOT_CHEKIS.length, 4);
 assert.equal(MINTO_SECRET_CHEKIS.length, 2, "激レアは2種（チョコミントのパフェは外した）");
 assert(!ALL_MINTO_CHEKIS.some(c => /parfait/.test(c.id)) && !Object.keys(scenes).some(id => /parfait/.test(id)));
 assert(MINTO_CHEKIS.every(c => c.kind === "solo") && MINTO_TWOSHOT_CHEKIS.every(c => c.twoShot) && MINTO_SECRET_CHEKIS.every(c => c.secret));
@@ -30,8 +30,8 @@ assert.deepEqual(MINTO_TWOSHOT_CHEKIS.filter(c => c.picturedSolo).map(c => c.id)
   "minto_cheki_drink", "minto_cheki_horns_prank", "minto_cheki_side_by_side",
 ], "同じ来店イベントでソロの写真に変わるのは採用した3枚だけ");
 assert.deepEqual(MINTO_TWOSHOT_CHEKIS.filter(c => !c.picturedSolo).map(c => c.id), [
-  "minto_cheki_half_heart", "minto_cheki_stiff_peace",
-], "既存の2ショット2枚は維持する");
+  "minto_cheki_stiff_peace",
+], "既存の2ショットは維持する（half_heart は 2026-12-21 オーナー決定で削除）");
 const ask = scenes.minto_cheki_ask;
 const choice = ask.lines.find(line => line.type === "choice");
 // 頼む方は別の台本（minto_cheki_take）へ飛ぶ（next_id）。読んだ台本の記録で頼んだかを見分ける。
@@ -276,13 +276,13 @@ for (let n = 0; n < 20 && !(shots() === MINTO_TWOSHOT_CHEKIS.length && order.at(
 }
 assert.deepEqual(order.filter(id => id !== "ordinary"), MINTO_TWOSHOT_CHEKIS.map(c => c.scene));
 assert(order.every((id, i) => id === "ordinary" || order[i + 1] === "ordinary"), "2ショットの回は続けて出ない");
-assert.equal(spots.mintoTwoShotDue(), null, "5本読み終えたら出ない");
+assert.equal(spots.mintoTwoShotDue(), null, "4本読み終えたら出ない");
 // 中断では既読にせず、次の来店で読み直せる
 visitSave(); spotCancel = true;
 assert.equal(await spots.visitRival(peppermint), false);
-assert.equal(state.flags._spot_seen_minto_twoshot_half_heart, undefined);
+assert.equal(state.flags._spot_seen_minto_twoshot_stiff_peace, undefined);
 assert.equal(state.flags._minto_twoshot_at, undefined);
 spotCancel = false;
-assert.equal(spots.mintoTwoShotDue(), "minto_twoshot_half_heart");
+assert.equal(spots.mintoTwoShotDue(), "minto_twoshot_stiff_peace");
 
 console.log(`OK: minto cheki — ${MINTO_CHEKIS.length} no-repeat solo chekis on request, ${MINTO_TWOSHOT_CHEKIS.length} two-shot visit events handed after their talk, ${MINTO_SECRET_CHEKIS.length} secret ones after the reveal and her name`);

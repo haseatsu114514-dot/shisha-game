@@ -44,7 +44,7 @@ assert.equal(shopText('アルファーヘブン'), 'アルファーヘブン');
 assert.equal(shopProductName({name:'ドバジ バニラ'}), 'ドバジ バニラ');
 assert.equal(shopListName({name:'AF ミント'}), 'AH ミント');
 assert.equal(shopListName({name:'アルファーヘブン ミント'}), 'AH ミント');
-assert.equal(shopListName({name:'アフサール ミント'}), 'AS ミント');
+assert.equal(shopListName({name:'アフサール ライチ'}), 'AS ライチ');
 assert.equal(shopListName({name:'ドバジ バニラ'}), 'ドバジ バニラ');
 assert.equal(JSON.stringify(catalog), before, 'all ID/maker/price/performance fields unchanged');
 console.log(JSON.stringify({status:'PASS', checks:['all/fruit/sweet grouping','maker and product stability','original references','display labels','catalog unchanged','production syntax'], results}, null, 2));

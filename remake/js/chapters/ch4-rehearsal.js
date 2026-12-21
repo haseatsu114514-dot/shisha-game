@@ -14,11 +14,11 @@ export function rehearsalDue(value) {
   return Number.isInteger(startDay) && value.day - startDay + 1 === 12;
 }
 
-/** 第1章・第2章と同じ五項目の平均と境界を使う。 */
+/** 穴・炭・完成品と各回の調整を講評する。 */
 export function rehearsalResult(cs, computeShisha) {
   if (!cs || cs.failed) return "burnt";
   const scores = [cs.holes?.score, cs.heat?.score, computeShisha(cs).craftQuality,
-    cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score].filter(Number.isFinite);
+    ...(cs.careHistory || []).map(care => care?.score)].filter(Number.isFinite);
   const average = scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0;
   return average >= 85 ? "great" : average >= 68 ? "good" : "rough";
 }

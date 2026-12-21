@@ -37,7 +37,6 @@ export const MINTO_CHEKIS = Object.freeze([
 
 /** 会話の流れで撮って渡すチェキ（2ショットと一人。既存来店イベントと同じ順） */
 export const MINTO_TWOSHOT_CHEKIS = Object.freeze([
-  twoShot("half_heart", "半分このハート", "初めての2ショット。みんとが「2ショット記念日」にしてくれた。余白に『2ショット 記念日♡』。"),
   twoShot("stiff_peace", "かたいピース", "常連さんのおごりで、みんなの前で撮った2ショット。余白に『かたいよ〜？ 次は笑ってね』。"),
   twoShot("drink", "ピンクのソーダ", "水分をとっていなかった日に、飲んだ証拠にと、みんとが撮ってくれた一枚。余白に『ちゃんと 飲んでね♡』。", true),
   twoShot("horns_prank", "ツノのいたずら", "シャッターの直前に、みんとが両手で指のツノを立てた一枚。余白に『小悪魔の いたずら♡』。", true),

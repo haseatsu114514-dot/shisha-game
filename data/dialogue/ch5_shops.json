@@ -1228,7 +1228,7 @@
       "lines": [
         { "speaker": "", "face": "", "text": "博士が来る少し前。つむぎが注文を取るノートの端に、常連の似顔を描いていた。" },
         { "type": "sfx", "id": "doorbell" },
-        { "speaker": "tsumugi", "face": "baito_smile", "text": "いらっしゃいませ。こちら、どうぞ" },
+        { "speaker": "tsumugi", "face": "baito_smile", "text": "いらっしゃいませ。こちらへ……どうぞ" },
         { "speaker": "", "face": "", "text": "カウンターに座った客が、開いたままのノートに目を留めた。" },
         { "speaker": "customer", "face": "normal", "text": "お姉さん、絵描けるんですね" },
         { "speaker": "customer", "face": "normal", "text": "深夜アニメの『月食魔装ルナグレイヴ』。これ、ノエラ様です" },
@@ -1239,7 +1239,7 @@
         { "speaker": "customer", "face": "normal", "text": "ノエラ様が左の手袋を外して、焼きりんごを分けるんです" },
         { "speaker": "customer", "face": "normal", "text": "素手になるの、あの一カットだけで。そこだけ四十回は見ました" },
         { "speaker": "tsumugi", "face": "baito_smile", "text": "……その場面で、……推しシーシャ、作ります" },
-        { "speaker": "tsumugi", "face": "baito_normal", "text": "シナモン、平気ですか。……焼きりんごに、したくて" },
+        { "speaker": "tsumugi", "face": "baito_normal", "text": "あの、シナモンは、大丈夫ですか。……焼きりんごに、したくて" },
         { "speaker": "customer", "face": "normal", "text": "好きです。お願いします" },
         { "speaker": "", "face": "", "text": "つむぎはりんごとシナモンを合わせて、葉を蒸らし始めた。" },
         { "speaker": "", "face": "", "text": "フレーバーカードに味を書き、その下にノエラを描く。" },
@@ -1264,20 +1264,20 @@
       "dialogue_id": "ch5_tonari_tsumugi",
       "lines": [
         { "speaker": "", "face": "", "text": "つむぎは座席を眺めながら、首を傾げた。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……ここ、座った人の顔がいちばん暗くなります" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……ここ、いちばん暗くなるんです。座った人の、顔が" },
         { "speaker": "hajime", "face": "normal", "text": "ランプを寄せる？" },
-        { "speaker": "tsumugi", "face": "normal", "text": "いえ。暗い方が楽そうに座る方もいるので" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……いえ、ここだと、ほっとする人も。……暗いほうが、楽みたいで" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ、札だけ見えるようにしとこうか" },
-        { "speaker": "tsumugi", "face": "smile", "text": "はい。読む時だけ、明るい席ですね" }
+        { "speaker": "tsumugi", "face": "smile", "text": "はい。……読むときだけ、明るく" }
       ]
     },
     {
       "dialogue_id": "ch5_tonari_tsumugi_b",
       "lines": [
         { "speaker": "", "face": "", "text": "カウンター角の小皿に、色鉛筆が一本あった。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……葉の缶に色をつけておこうかなって" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……色、つけてもいいですか。葉の缶に" },
         { "speaker": "hajime", "face": "normal", "text": "札はもう付いてるよ" },
-        { "speaker": "tsumugi", "face": "normal", "text": "はい。私、急いでると字を飛ばすことがあって" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……私、急ぐと、字、飛ばすので" },
         { "speaker": "hajime", "face": "normal", "text": "じゃ、バニラだけ何色か決めよう" },
         { "speaker": "tsumugi", "face": "smile", "text": "……焼いたパンみたいな、薄い茶色がいいです" }
       ]
@@ -1286,18 +1286,18 @@
       "dialogue_id": "ch5_tonari_tsumugi_c",
       "lines": [
         { "speaker": "", "face": "", "text": "つむぎが二つの空のグラスを並べた。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "こっちは、注いだ量が少なく見えるんです" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……こっち、少なく見えます。……注いだ量、同じなのに" },
         { "speaker": "hajime", "face": "normal", "text": "飲み物の色は、よく見えるね" },
         { "speaker": "tsumugi", "face": "normal", "text": "……そうなんです。全部、同じにしなくていいかも" },
         { "speaker": "hajime", "face": "normal", "text": "何を入れるか決めてから取る？" },
-        { "speaker": "tsumugi", "face": "smile", "text": "はい。最初から、見せ方を選べます" }
+        { "speaker": "tsumugi", "face": "smile", "text": "……はい。どう見せたいか、先に決めて、それで……" }
       ]
     },
     {
       "dialogue_id": "ch5_tonari_tsumugi_d",
       "lines": [
         { "speaker": "", "face": "", "text": "小さなトレイが、手前に引き出してあった。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "はじめさん、ご注文を取る時、どこを見てますか" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……はじめさん。注文、聞くとき、どこ……見てますか" },
         { "speaker": "hajime", "face": "normal", "text": "最初は、メニューかな" },
         { "speaker": "tsumugi", "face": "normal", "text": "……私、トレイの揺れを見ちゃうんです" },
         { "speaker": "hajime", "face": "normal", "text": "先に置ける場所を決めたら、どうかな" },
@@ -1308,7 +1308,7 @@
       "dialogue_id": "ch5_tonari_tsumugi_e",
       "lines": [
         { "speaker": "", "face": "", "text": "灰皿に、使っていない紙が一枚敷かれていた。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……これ、片づけを待つ席の目印なんです" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……これ、目印です。……まだ、片づけてない席の" },
         { "speaker": "hajime", "face": "normal", "text": "通りすぎても見えるね" },
         { "speaker": "tsumugi", "face": "normal", "text": "はい。紙の端が見えるように、ちょっと折って" },
         { "speaker": "hajime", "face": "normal", "text": "つむぎちゃん、それ全部同じ折り方だ" },
@@ -1319,22 +1319,22 @@
       "dialogue_id": "ch5_tonari_tsumugi_f",
       "lines": [
         { "speaker": "", "face": "", "text": "つむぎは温かい布巾を、両手で絞った。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……これは、冷たくなるまでが思ったより短いです" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……これ、すぐ冷たくなります。……もっと、もつと思ってました" },
         { "speaker": "hajime", "face": "normal", "text": "配る分だけ、出しておこうか" },
-        { "speaker": "tsumugi", "face": "normal", "text": "はい。席に着く人を見てから、絞ります" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……はい。席に着く人、見てから、絞ります" },
         { "speaker": "hajime", "face": "normal", "text": "そろそろ来るかなって読むのも、仕事だね" },
-        { "speaker": "tsumugi", "face": "smile", "text": "……扉の音がしてからでも、間に合うようにします" }
+        { "speaker": "tsumugi", "face": "smile", "text": "……ドア、鳴ってからでも。……間に合うように、します" }
       ]
     },
     {
       "dialogue_id": "ch5_tonari_tsumugi_g",
       "lines": [
         { "speaker": "", "face": "", "text": "閉じたメニューの上に、一枚の紙が載っていた。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……字が小さいと、よく顔が近づくんですね" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……ここ、みんな顔を近づけるんです。字、ちっちゃくて" },
         { "speaker": "hajime", "face": "normal", "text": "近づいてるの見ると、聞いていいか迷うな" },
-        { "speaker": "tsumugi", "face": "normal", "text": "そこで、よく聞かれる三つだけ、大きく書きました" },
+        { "speaker": "tsumugi", "face": "normal", "text": "だから、よく聞かれるの三つだけ……大きくしました" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ、先に紙を渡してみよう" },
-        { "speaker": "tsumugi", "face": "smile", "text": "はい。残りは、ゆっくり開いてもらえますね" }
+        { "speaker": "tsumugi", "face": "smile", "text": "……はい。あとは、ゆっくり開いてもらえたら……" }
       ]
     },
     {
@@ -1343,9 +1343,9 @@
         { "speaker": "", "face": "", "text": "つむぎが皿の裏をこちらに向けた。" },
         { "speaker": "tsumugi", "face": "normal", "text": "……四角いのに、底は丸いんです" },
         { "speaker": "hajime", "face": "normal", "text": "真ん中の跡は、丸しか残らないね" },
-        { "speaker": "tsumugi", "face": "normal", "text": "その丸のところだけ、布が引っかからないです" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……布、引っかからないんです。ここだけ、丸いところ" },
         { "speaker": "hajime", "face": "normal", "text": "磨く時も、そこから回したら楽そう" },
-        { "speaker": "tsumugi", "face": "smile", "text": "……形を見てると、手が先に動くことがあるんですね" }
+        { "speaker": "tsumugi", "face": "smile", "text": "……あ。もう、手が動いてました。……形、見てただけなのに" }
       ]
     },
     {

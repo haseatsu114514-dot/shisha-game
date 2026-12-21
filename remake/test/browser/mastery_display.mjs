@@ -119,7 +119,10 @@ await suite('mastery-display', async check => {
     const steps=await import('./js/craft/steps.js'), m=await import('./js/core/flavor-mastery.js');
     const {DB}=await import('./js/core/data.js');
     const s=core.newGame();s.flavorStock=Object.fromEntries(Object.keys(xp).map(id=>[id,50]));s.flavorMastery=xp;
-    const cs=session.newSession('tournament');await session.openBench(cs).ready;
+    const cs=session.newSession('tournament');
+    // 9:2:1 の浮動小数点誤差を再現できる、規定量導入前の大会セーブ。
+    delete cs.tournamentFormat;
+    await session.openBench(cs).ready;
     window.masteryMix={core,cs,m,DB};void steps.stepMix(cs);
    },xp);
    for (const [id,grams] of Object.entries(mix)) for(let i=0;i<grams;i++) await page.locator(`[data-test="mix-plus-${id}"]`).click();

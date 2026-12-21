@@ -11,6 +11,7 @@ const flavors = {
   kumicho: "ドラゴンフルーツ", dr_charcoal: "コーラ", pakki: "ガムシナモン",
   emil: "ピスタチオ", da_silva: "パッションフルーツ", // 2026-11-11 オーナー決定でアサイーから差し替え（RVE05）
   mashiro: "ブラックティー",
+  hiyori: "ピーチ",
   samechan: "スプリングウォーター",
   // 2026-10-31 オーナー指示: 正本で決まっている好みを全員分そろえる
   ayatori: "アールグレイ", steve: "マウンテンミスト", volk: "ブラストミント",
@@ -18,11 +19,9 @@ const flavors = {
   master_hookah: "ライチ", sheikh: "グレープ", shisha_9000: "ランダム",
 };
 
-// 2026-10-28 のオーナー指定: 二品のミックスではなく、後半を小さく組む単品名。
 export function introFlavor(id, variant = "", knownName = false) {
   if (variant) return null;
   if (id === "oneesan" && knownName) return { main: flavors.minto };
-  if (id === "hiyori") return { main: "マンゴー", small: "ハバネロ" };
   const main = Object.hasOwn(flavors, id) ? flavors[id] : null;
   return main ? { main } : null;
 }

@@ -150,7 +150,7 @@ export const SQUARE_PERKS = {
       pull: { glyph: "吸", name: "吸い", value: 4, text: "吸い出しで、ちょうどいい強さに当てやすくなる", short: "ちょうどいい強さに当てやすい" },
       dodge: { glyph: "避", name: "かわし", value: 2, text: "蒸らしで、雑念に当たりにくくなる", short: "蒸らしで雑念に当たりにくい" },
       breath: { glyph: "息", name: "呼吸", value: 8, text: "リフレッシュで消せる範囲が広がる", short: "リフレッシュの範囲が広がる" },
-      luck: { glyph: "勘", name: "勘", value: 14, text: "パッキースロットで揃った時の経験値が増える。近くのマスの効果を超えた分は半分だけ加算", short: "スロットの経験値が増える" },
+      luck: { glyph: "勘", name: "勘", value: 14, text: "ココタンスロットで揃った時の経験値が増える。近くのマスの効果を超えた分は半分だけ加算", short: "スロットの経験値が増える" },
       floorTop: { glyph: "替", name: "替えどき", value: 2, text: "店番で、トップ替えを頼まれやすくなる", short: "店番でトップ替えを頼まれやすい" },
     },
   },
@@ -277,7 +277,7 @@ export const LESSONS = [
     short: "蒸らしで雑念を避ける時間が1割短くなる", text: "蒸らしで雑念を避ける時間が1割短くなる。設定した蒸らし時間や温度は変わらない", scene: "lesson_steve_pizza" },
   { id: "M-W5", cell: "-5,-6", board: "wisdom", who: "volk", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "Точность",
     hint: "ヴォルクと1対1で勝つと、どんな日も同じ熱にするやり方を教えてもらえそう",
-    short: "天気の影響を抑え、大会で適温に加点", text: "天気で熱が狂いにくくなる。大会で提供と調整2回を適温で終えるたびに総合＋0.4点。「グレープの王道」発動時は各＋0.2点", scene: "lesson_volk_precision" },
+    short: "天気の影響を抑え、大会で適温に加点", text: "天気で熱が狂いにくくなる。大会の提供と各調整を適温で終えるたびに加点。すべて適温なら総合＋1.2点。「グレープの王道」発動時は半分", scene: "lesson_volk_precision" },
   // 追加の6人（2026-10-30 オーナーが推しの案を全部採用。SBD57）。会って相談する場面は growth_lessons.json（SBD70）
   // ひよりの授業は斧投げを明かした後（_hiyori_real_self_known）だけ分かる（2026-10-31 オーナー「斧投げ明かした後で」SBD71）
   { id: "M-S6", cell: "3,-1", board: "sense", who: "rio", need: 5, ring: 1, sig: true, reward: "special", name: "ブルーベリーに帰る",
