@@ -10,7 +10,7 @@
         {"speaker": "hajime", "face": "normal", "text": "はい。今日は、俺に一台作らせてください"},
         {"speaker": "", "face": "", "text": "湯呑みの隣にマウスピースを立てた。竜が小さな盃をのぞき込んでいる。"},
         { "type": "sfx", "id": "coal_place" },
-        {"speaker": "", "face": "", "text": "葉を詰めて、炭を置く。俺が盃の方で吸い出してから、吸い口を新品に替えた。"},
+        {"speaker": "", "face": "", "text": "葉を詰めて、炭を置く。俺が盃のマウスピースで吸い出してから、吸い口を新品に替えた。"},
         {"speaker": "kumicho", "face": "serious", "text": "……吸わせてもらいやす"},
         {"speaker": "", "face": "", "text": "長い一口。煙が天井へほどけるまで、神崎さんは目を閉じていた。"},
         {"speaker": "kumicho", "face": "normal", "text": "前に言いやしたな。何分の兄弟かは、あんたの煙を吸ってから決めると"},
@@ -245,7 +245,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。はじめの台詞は、第3章の和解（tournament_finished 3）の前は敬語・後はタメ口に分ける（締めくくり ch1_naru_bond_finale と同じ）。一本目は締めくくりのお互いの一台を吸う約束の回収。贈られたマウスピースを持っている時だけ。",
       "lines": [
         {"speaker": "", "face": "", "text": "KEMURIYAに入ると、なるがカウンターを空けて、腕を組んで待っていた。"},
-        {"speaker": "naru", "face": "normal", "text": "おっ、タルトの方か。じゃ、約束通り、お前の一台を吸わせろよ"},
+        {"speaker": "naru", "face": "normal", "text": "おっ、泡立て器、持ってきたな。じゃ、約束通り、お前の一台を吸わせろよ"},
         {"type": "condition", "condition_type": "tournament_finished", "next_true": "reconciled_1", "next_false": "keigo_1", "tournament_chapter": 3},
         {"speaker": "", "face": "", "text": "マウスピースを脇に置いて、葉を詰める。バニラはほんの少し、下の方に忍ばせた。"},
         {"speaker": "", "face": "", "text": "なるは黙って一口吸い、もう一口吸って、天井を見た。"},
@@ -419,12 +419,12 @@
         {"speaker": "", "face": "", "text": "EDENに入ると、アダムが黒板の前で腕を組んでいた。黒板には大きく「口頭試問」。"},
         {"speaker": "adam", "face": "intense", "text": "来たか、同志よ。手入れ大全、七頁目までの試問を行う"},
         {"speaker": "hajime", "face": "surprise", "text": "本当にやるんですか！？"},
-        {"speaker": "adam", "face": "normal", "text": "第一問。マウスピースを洗ったあと、ケースにしまうのはいつだ"},
+        {"speaker": "adam", "face": "normal", "text": "第一問。道具を洗ったあと、棚に戻すのはいつだ"},
         {"speaker": "hajime", "face": "normal", "text": "中まで、しっかり乾いてからです"},
-        {"speaker": "adam", "face": "serious", "text": "……第二問。二本とも乾いていたら、どちらを使う"},
-        {"speaker": "hajime", "face": "normal", "text": "好きな方です。七頁目の最後に、そう書いてあります"},
-        {"speaker": "adam", "face": "smile", "text": "満点だ。褒美に、第十三頁を授ける"},
-        {"speaker": "", "face": "", "text": "渡された紙には、一行だけ。「同志と詰める日は、炭を一つ多めに起こすこと」。"},
+        {"speaker": "adam", "face": "serious", "text": "…第二問。手入れが済んだら、最後に何をする"},
+        {"speaker": "hajime", "face": "normal", "text": "次の一台を決めます。七頁目の最後に、そう書いてあります"},
+        {"speaker": "adam", "face": "smile", "text": "満点だ。では、第十三頁を読み上げよう"},
+        {"speaker": "", "face": "", "text": "アダムが黒板に一行だけ書いた。「同志と詰める日は、炭を一つ多めに起こすこと」。"},
         {"speaker": "hajime", "face": "smile", "text": "……今日、ですか"},
         {"speaker": "adam", "face": "normal", "text": "今日だ。炭は、もう起こしてある"}
       ]
@@ -524,7 +524,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。tonari の客として。一本目は締めくくりで受け取った薔薇のマウスピースをきっかけに、はじめの配合で彼女に一台出す。持っている時だけ。色は彼女の受け取り方（character_profiles）。",
       "lines": [
         {"speaker": "", "face": "", "text": "いつもの席で、つむぎがローズを頼んだ。"},
-        {"speaker": "hajime", "face": "normal", "text": "この前もらったマウスピース、家では薔薇の方を使ってるよ"},
+        {"speaker": "hajime", "face": "normal", "text": "家で一台作る時、つむぎちゃんの絵を思い出すんだ"},
         {"speaker": "tsumugi", "face": "surprise", "text": "……ローズを吸う時に、ですか"},
         {"speaker": "hajime", "face": "smile", "text": "うん。家だと柑橘も少し足すんだ。今日は、それで作ってみるね"},
         {"speaker": "", "face": "", "text": "スミさんにカウンターを借りて、葉を詰める。"},
@@ -621,8 +621,8 @@
       "dialogue_id": "bond_after_sumi_1",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。バイト上がりの会話（daily/tonari.js の afterShiftSumiTalk。昼にも夜にもあるので、閉店とは書かない）。一本目は締めくくりの「お任せ」「詰めが半歩甘い」「金を取るなら半額」の回収。贈られたマウスピースを持っている時だけ。",
       "lines": [
-        {"speaker": "", "face": "", "text": "シフト上がり。俺の鞄からのぞく小さな丸帽子を、スミさんが指さした。"},
-        {"speaker": "sumi", "face": "normal", "text": "そっちを使ってるのか"},
+        {"speaker": "", "face": "", "text": "シフト上がり。鞄を肩に掛けたところで、スミさんに呼び止められた。"},
+        {"speaker": "sumi", "face": "normal", "text": "家でも、詰めの練習してるか"},
         {"speaker": "hajime", "face": "normal", "text": "はい。家で一台作る時も、スミさんに見られてる気がします"},
         {"speaker": "sumi", "face": "normal", "text": "なら、今日は俺が見てる前で作れ。注文は「お任せ」"},
         {"speaker": "", "face": "", "text": "カルダモンを詰める。あの日より、半歩だけ深く。"},
@@ -720,13 +720,13 @@
       "dialogue_id": "bond_after_minto_1",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。PEPPERMINTの来店（営業中なので営業の姿の表情だけ。ura_* は私服の立ち絵なので使わない。小さな声の時も normal）。はじめは店では「みんと」とタメ口。一本目は締めくくりの店でみんとに一台作る約束の回収。贈られたマウスピースを持っている時だけ。チョコミントは実家の喫茶店の看板パフェ（character_profiles）。",
       "lines": [
-        {"speaker": "", "face": "", "text": "PEPPERMINTのカウンターに、パフェのマウスピースを置いた。"},
-        {"speaker": "minto", "face": "surprise", "text": "あっ、当たり！ 絶対パフェだと思ってたの♡"},
+        {"speaker": "", "face": "", "text": "PEPPERMINTのカウンターに、小悪魔の翼がついたマウスピースを置いた。"},
+        {"speaker": "minto", "face": "surprise", "text": "あっ、みんとの羽！ ちゃんと連れてきてくれたんだ♡"},
         {"speaker": "minto", "face": "smile", "text": "約束、覚えててくれたんだ♡ じゃあ今日は、みんとがお客さんね♪"},
-        {"speaker": "", "face": "", "text": "ミントを詰める。小さなパフェを横目に、最後にチョコレートをひとつまみ足した。"},
+        {"speaker": "", "face": "", "text": "ミントを詰める。小さな翼を横目に、最後にチョコレートをひとつまみ足した。"},
         {"speaker": "", "face": "", "text": "一口吸ったみんとの声が、すっと小さくなった。"},
         {"speaker": "minto", "face": "normal", "text": "……チョコミント。……昔のお店の、いちばん上の段のメニュー"},
-        {"speaker": "hajime", "face": "normal", "text": "パフェに気づいた時点で、もうバレたかなって思った"},
+        {"speaker": "hajime", "face": "normal", "text": "チョコを足した時点で、もうバレたかなって思った"},
         {"speaker": "minto", "face": "smile", "text": "……あのね。上書きしたくない匂い、久しぶりにした"},
         {"speaker": "", "face": "", "text": "奥の席から呼ばれて、みんとはぱっと顔を上げた。"},
         {"speaker": "minto", "face": "wink", "text": "はーいっ♡ ……はじめくん、これ、あとでもう一口ちょうだいね♪"}
@@ -821,7 +821,7 @@
         {"speaker": "", "face": "", "text": "2階のデスクで、凛想さんがクリップボードをめくっていた。"},
         {"speaker": "rio", "face": "normal", "text": "来たね、モルモットくん。今日の試香は、君が出す番"},
         {"speaker": "hajime", "face": "surprise", "text": "俺が、ですか"},
-        {"speaker": "rio", "face": "smug", "text": "鞄から眼鏡がのぞいてるよ。私があげた、小さい方のね"},
+        {"speaker": "rio", "face": "smug", "text": "鞄から小瓶がのぞいてるよ。魔女の帽子、ちゃんとかぶってるね"},
         {"speaker": "", "face": "", "text": "マウスピースをしまい直して、ブルーベリーを詰める。上に、ライチをひとつまみ足した。"},
         {"speaker": "", "face": "", "text": "凛想さんはいつもの癖でペンを構えて、一口吸ったところでペンを置いた。"},
         {"speaker": "rio", "face": "normal", "text": "……ライチ。前に話してくれた、二口目で笑った人の"},
@@ -920,16 +920,16 @@
     },
     {
       "dialogue_id": "bond_after_samechan_1",
-      "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。SHISHARKの来店（第2章から）。はじめは客として通う（店の作業は手伝わない）。本名・泳ぎの話は出さない。コロちゃんの代弁（voice korochan）は、ばらす→ツッコむの形だけにしない（character_profiles）。一本目は締めくくりのコロちゃんのマウスピースで最初に吸った一台の話。贈られたマウスピースを持っている時だけ。",
+      "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。SHISHARKの来店（第2章から）。はじめは客として通う（店の作業は手伝わない）。本名・泳ぎの話は出さない。コロちゃんの代弁（voice korochan）は、ばらす→ツッコむの形だけにしない（character_profiles）。一本目は、家で真似して作った一台の配合メモを見せる話。",
       "metadata": {"bg": "res://assets/backgrounds/bg_shishark.png", "min_chapter": 2, "bgm": "sweets_or_sweets", "bgm_on_speaker": "samechan"},
       "lines": [
-        {"speaker": "", "face": "", "text": "SHISHARKのいちばん奥の席で、コロちゃんのマウスピースと小さなメモを出した。"},
-        {"speaker": "hajime", "face": "normal", "text": "家で最初にこれを使った時の配合、書いてきました"},
+        {"speaker": "", "face": "", "text": "SHISHARKのいちばん奥の席で、鞄から小さなメモを出した。"},
+        {"speaker": "hajime", "face": "normal", "text": "この前、家で作ってみた一台の配合、書いてきました"},
         {"speaker": "samechan", "face": "excited", "text": "おお！ 見せるのじゃ、見せるのじゃ"},
-        {"speaker": "", "face": "", "text": "メモの上に、小さな王様を立ててみせた。サメちゃんが身を乗り出す。"},
+        {"speaker": "", "face": "", "text": "メモをテーブルに広げると、サメちゃんが身を乗り出した。"},
         {"speaker": "samechan", "face": "normal", "text": "……柑橘と、何かの花じゃな。それから、ほんの少しだけ、スプリングウォーター"},
         {"speaker": "hajime", "face": "smile", "text": "はい。一回だけ、真似してみたんです"},
-        {"speaker": "samechan", "face": "surprise", "text": "……わしの好きな葉を、コロちゃんと一緒に……。お主、ずるいのじゃ"},
+        {"speaker": "samechan", "face": "surprise", "text": "…わしの好きな葉を、家でも覚えておったのか…。お主、ずるいのじゃ"},
         {"speaker": "samechan", "face": "ventriloquism", "text": "側近、耳まで赤いのである", "voice": "korochan"},
         {"speaker": "samechan", "face": "serious", "text": "……それは、言わんでよいのじゃ"}
       ]
@@ -1350,14 +1350,14 @@
       "dialogue_id": "bond_after_ayatori_1",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。東京の煙幕（第3章の通い・第5章の延長営業）。延長の有無・間借りの終わりに触れない。はじめは「洞吹さん」と敬語、洞吹は「君」「僕」。軽い嘘と早い種明かし。「嘘つきのまま人を幸せにできる」という動機は♥4の一度だけなので言わせない。ましろとの昔の話には触れない。一本目は締めくくりの味の順番を当てる約束の回収。贈られたマウスピースを持っている時だけ。名前を伏せて吸う煙幕の遊び。",
       "lines": [
-        {"speaker": "", "face": "", "text": "煙幕のカウンターに、小さな手帳のついたマウスピースを置いた。洞吹の目が、少しだけ丸くなった。"},
+        {"speaker": "", "face": "", "text": "煙幕のカウンターで、持ってきた葉を袋のまま並べた。洞吹の目が、少しだけ丸くなった。"},
         {"speaker": "ayatori", "face": "smile", "text": "持ってきたんだ。……詰めるところ、見ててもいい？"},
         {"speaker": "hajime", "face": "normal", "text": "見ないで当ててください。名前を伏せたまま、ってやつです"},
         {"speaker": "ayatori", "face": "surprise", "text": "うわ、僕の店の遊びで来た"},
         {"speaker": "", "face": "", "text": "洞吹に背を向けて葉を詰める。茶を先に、柑橘を最後に。いつもと逆の順番だ。"},
         {"speaker": "ayatori", "face": "serious", "text": "……先に茶。柑橘が、最後に追いかけてくる"},
         {"speaker": "ayatori", "face": "normal", "text": "柑橘から来ると思ってた。外れ"},
-        {"speaker": "ayatori", "face": "smile", "text": "君の手帳には書けそうにないな。……僕のノートに書いとく。君の欄に"}
+        {"speaker": "ayatori", "face": "smile", "text": "今日は僕が、答えを外したね。…ノートに書いとく。君の欄に"}
       ]
     },
     {
@@ -1638,13 +1638,13 @@
       "dialogue_id": "bond_after_master_hookah_1",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第4章ドバイの龍々水煙館（ch4-dubai-daily.js の小会話の代わり）。はじめは「王煙楼さん」と敬語、王煙楼は「私」「君」で短く落ち着いて話す。シェイクとの師弟には触れない。一本目は締めくくりの日本で席を一つ空けておく約束の続き（日本まで待たずに）。贈られたマウスピースを持っている時だけ。相手の息を見て合わせる（character_profiles）。",
       "lines": [
-        {"speaker": "", "face": "", "text": "龍々水煙館のカウンターに、小さな龍をまとったマウスピースを置いた。"},
-        {"speaker": "master_hookah", "face": "surprise", "text": "……もう連れてきたのか。日本で、と言ったのに"},
+        {"speaker": "", "face": "", "text": "龍々水煙館のカウンターに、紅茶色の小さな急須をかたどったマウスピースを置いた。"},
+        {"speaker": "master_hookah", "face": "surprise", "text": "…もう持ってきたのか。日本で、と言ったのに"},
         {"speaker": "hajime", "face": "smile", "text": "日本まで、待てませんでした"},
         {"speaker": "", "face": "", "text": "ライチを詰めて、炭を置く前に、王煙楼の息を一度だけ見た。"},
         {"speaker": "", "face": "", "text": "急いでいない、ゆっくりした息だった。"},
         {"speaker": "master_hookah", "face": "normal", "text": "……私の息に、合わせたね"},
-        {"speaker": "master_hookah", "face": "smile", "text": "静かな一台だ。……龍も、よく眠っている"},
+        {"speaker": "master_hookah", "face": "smile", "text": "静かな一台だ。…ゆっくり、茶を淹れたくなる"},
         {"speaker": "hajime", "face": "normal", "text": "日本に寄った時も、また吸ってください"},
         {"speaker": "master_hookah", "face": "smile", "text": "ああ。その時は、私が火種を立てよう"}
       ]
@@ -1733,12 +1733,12 @@
       "dialogue_id": "bond_after_noor_1",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第4章ドバイのカフェ・オアシス（chapters/ch4-desert.js の雑談の代わり）。はじめは「ヌールさん」と敬語、ヌールは「ハジメ」「私」。友だちに教わった変わった日本語は、その部分だけ片仮名で、ときどき。はじめの大会・味覚・恋愛には踏み込まない（character_profiles）。お父さんは台詞を持たない。一本目は締めくくりで受け取ったマウスピースでダブルアップルを一台。持っている時だけ。店では三口しか吸えない彼女（character_profiles）と、父の席（締めくくり）。",
       "lines": [
-        {"speaker": "", "face": "", "text": "カフェ・オアシスのテーブルに、林檎の花のマウスピースを置いた。"},
+        {"speaker": "", "face": "", "text": "カフェ・オアシスのテーブルに、夕日の砂丘をかたどったマウスピースを置いた。"},
         {"speaker": "noor", "face": "surprise", "text": "あ、持ってきたの？ 日本に帰ってから使うんだと思ってた"},
         {"speaker": "hajime", "face": "normal", "text": "最初の一口は、ここで吸いたくて。お父さんの席で、いいですか"},
         {"speaker": "noor", "face": "surprise", "text": "父の席？"},
         {"speaker": "", "face": "", "text": "奥の席で、ダブルアップルを詰める。いつもより、ほんの少しだけ火を弱くした。"},
-        {"speaker": "", "face": "", "text": "ゆっくり蒸らす。林檎の花の方で吸い出してから、吸い口を新品に替えてホースを渡した。"},
+        {"speaker": "", "face": "", "text": "ゆっくり蒸らす。砂丘のマウスピースで吸い出してから、吸い口を新品に替えてホースを渡した。"},
         {"speaker": "", "face": "", "text": "ヌールさんは父の席に座って、三口だけ吸った。それから、四口目を吸った。"},
         {"speaker": "noor", "face": "smile", "text": "……四口目、吸っちゃった。三口までって決めてるのに"},
         {"speaker": "hajime", "face": "smile", "text": "火を弱くしたので、長く持ちます"},
@@ -1832,7 +1832,7 @@
       "dialogue_id": "bond_after_da_silva_1",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第5章のシェイクの屋敷の中庭（chapters/ch5-dubai.js の小会話の代わり。第5章なので5本だけ）。はじめは「太陽さん」と敬語。太陽の日本語は元からつたない（助詞の抜け・言い直し・短く区切る程度。character_profiles）。「カカッテコイ」は太陽が連発しない。一本目は締めくくりの「お前の店にも、帰りそびれるやつ、来る。そいつに詰めてやれ」と、椅子と水の順番の回収。贈られたマウスピースを持っている時だけ。",
       "lines": [
-        {"speaker": "", "face": "", "text": "中庭で、太陽にもらったマウスピースを出した。小さなグラスの横に、輪切りのパッションフルーツ。"},
+        {"speaker": "", "face": "", "text": "中庭で、太陽にもらったマウスピースを出した。小さな太陽が、サングラスをかけて笑っている。"},
         {"speaker": "da_silva", "face": "surprise", "text": "それ、持ってきたか！"},
         {"speaker": "hajime", "face": "normal", "text": "今日は、俺が詰めます。太陽さんが、帰りそびれた人の役で"},
         {"speaker": "da_silva", "face": "excited", "text": "ハハ！ 俺が客か。いいぞ、座る！"},
@@ -1924,11 +1924,11 @@
       "dialogue_id": "bond_after_sheikh_1",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第5章のシェイクの屋敷（chapters/ch5-dubai.js の小会話の代わり。第5章なので5本だけ）。はじめは「シェイクさん」と敬語、シェイクは「私」「君」「ハジメ」で短く、急がず話す。決勝・金の台には触れない。一本目は締めくくりで受け取った旅人の贈り物（葡萄のマウスピース）を、屋敷で使う。持っている時だけ。路地裏の店の手順（先に水・縁まで盛る・炭三つ）。",
       "lines": [
-        {"speaker": "", "face": "", "text": "屋敷の客間で、葡萄のマウスピースを取り出した。"},
+        {"speaker": "", "face": "", "text": "屋敷の客間で、白と金の宮殿をかたどったマウスピースを取り出した。"},
         {"speaker": "sheikh", "face": "surprise", "text": "……ここで、それを使うのか"},
         {"speaker": "hajime", "face": "normal", "text": "はい。旅人のシェイクさんと吸った一台を、屋敷でも吸ってほしくて"},
         {"speaker": "", "face": "", "text": "葉より先に、水を一杯。葡萄を縁まで盛って、炭を三つ。路地裏の店と同じ手順で作った。"},
-        {"speaker": "", "face": "", "text": "煙が立つまで、シェイクさんと黙って待った。葡萄の方でひと吸いして、吸い口を替えた。"},
+        {"speaker": "", "face": "", "text": "煙が立つまで、シェイクさんと黙って待った。宮殿のマウスピースでひと吸いして、吸い口を替えた。"},
         {"speaker": "sheikh", "face": "normal", "text": "……屋敷で、路地裏の煙がする"},
         {"speaker": "sheikh", "face": "smile", "text": "悪くない。二人の私が、同じ席に座っているようだ"},
         {"speaker": "hajime", "face": "smile", "text": "外套、着てきてもいいですよ"},

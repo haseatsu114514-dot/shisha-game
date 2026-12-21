@@ -68,7 +68,7 @@ for (const phase of ["aftermath", "cleared"]) { reset(1, phase); assert.doesNotM
 results.push("post-promise chapter1 phases use completed-match wording");
 assert(engine.includes('kind === "tournament_finished"'), "Tournament context must work natively, without chapter hooks");
 reset(2); assert.equal(await bonds.playFinale("naru"), true); assert.deepEqual(state.owned, []);
-assert.deepEqual(Object.keys(state.flags._kuji_tool_skins.unlocked), ["bond_naru_a", "bond_naru_b"]); assert.equal(gifts, 1); assert.equal(saves, 1);
+assert.deepEqual(Object.keys(state.flags._kuji_tool_skins.unlocked), ["bond_naru_b"]); assert.equal(gifts, 1); assert.equal(saves, 1);
 assert.equal(await bonds.playFinale("naru"), false); assert.equal(gifts, 1); assert.equal(saves, 1);
 results.push("actual playFinale retains one-time gift and save");
 for (const failure of ["cancel", "throw", "abort", "replace"]) {

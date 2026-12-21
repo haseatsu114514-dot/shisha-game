@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { suite, assertFits } from './support.mjs';
 
 const gift = 'suyaki_hiyori'; // Legacy save equipment ID and gift metadata.
-const pair = ['bond_hiyori_a', 'bond_hiyori_b'];
-const titles = '桃のまどろみ・本日、休演';
+const pair = ['bond_hiyori_a'];
+const titles = '桃のまどろみ';
 function assertGift(state) {
   assert(!state.owned.includes(gift), 'New finales must not issue a bowl');
   for (const id of pair) assert.equal(state.flags._kuji_tool_skins.unlocked[id], true, id);
@@ -18,7 +18,7 @@ async function assertPairImages(page, label) {
     return images.map(image => image.getAttribute('src'));
   });
   assert.deepEqual(sources, pair.map(id => `img/mouthpieces/${id}.webp`));
-  // Each tip rotates out of the flex box. Check the two painted bounds, including rotation.
+  // Each tip rotates out of the flex box. Check the painted bounds, including rotation.
   await assertFits(page, '.mo-gift-pair img');
   const apart = await pairArt.locator('img').evaluateAll((images, selector) => {
     const name = document.querySelector(selector).getBoundingClientRect();
@@ -27,7 +27,7 @@ async function assertPairImages(page, label) {
       return tip.bottom <= name.top || name.bottom <= tip.top || tip.right <= name.left;
     });
   }, label);
-  assert(apart, 'The name must not overlap either mouthpiece');
+  assert(apart, 'The name must not overlap the mouthpiece');
 }
 
 async function assertBowlImage(locator, file, filter = null) {
@@ -174,7 +174,7 @@ await suite('hiyori-hagal', async allCheck => {
       return { done, count: s.owned.filter(id => id === 'suyaki_hiyori').length, route: s.finales.hiyori.route,
         bowl: s.equip.bowl, selected: H.skins.equippedSkin(s, 'mouthpiece')?.id };
     });
-    assert.equal(r.bowl, gift); assert.equal(r.selected, pair[1]);
+    assert.equal(r.bowl, gift); assert.equal(r.selected, pair[0]);
     assert(r.done); assert.equal(r.count, 1); assert.equal(r.route, 'friend');
   });
   await check('effect-requires-ownership-equipment-and-three-grams', async page => {
@@ -270,7 +270,7 @@ await suite('hiyori-hagal', async allCheck => {
         route: H.core.state.finales.hiyori.route, flags: H.core.state.flags, owned: H.core.state.owned }));
       assert.equal(received.answer, answer); assert.equal(received.route, touch ? 'romance' : 'friend');
       assertGift(received);
-      const selected = pair[answer];
+      const selected = pair[0];
       assert(await page.evaluate(id => H.skins.equipSkin(H.core.state, 'mouthpiece', id), selected));
       await page.evaluate(async () => {
         // Keep the old bowl selection/packing checks using a legacy inventory fixture.
@@ -355,7 +355,7 @@ await suite('hiyori-hagal', async allCheck => {
       await page.evaluate(() => { Element.prototype.animate = H.nativeAnimate; H.releasePresentation(); });
       await page.evaluate(() => H.running);
     }, options);
-    // c（本編の既定・TMG48）: ひよりの絵柄を舞台に、ひよりのマウスピース二本を大きく、名前は右下の帯で
+    // c（本編の既定・TMG48）: ひよりの絵柄を舞台に、ひよりのマウスピースを大きく、名前は右下の帯で
     await check(`${device}-gift-c-art-and-bounds`, async page => {
       await setup(page); await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.evaluate(() => { H.running = H.motions.c(H.data.DB.equipById.suyaki_hiyori); });

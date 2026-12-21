@@ -286,11 +286,11 @@ await check('bond-after scenes replace the repeat talk after a friend finale (ad
  const ids=from=>f.plays.slice(from).map(args=>typeof args[0]==='string'?args[0]:args[0].dialogue_id);
  let mark=f.plays.length;
  assert.equal(await f.spots.visitChar('adam',{welcome:'venue_adam_day'}),true);
- assert.deepEqual(ids(mark),['bond_after_adam_2'],'without the gift the first scene waits; no shop greeting before a scene');
- assert.deepEqual([...s.flags._bond_after.adam],['bond_after_adam_2']);
+ assert.deepEqual(ids(mark),['bond_after_adam_1'],'no gift for now (redesign pending, #5922): the first scene plays; no shop greeting before a scene');
+ assert.deepEqual([...s.flags._bond_after.adam],['bond_after_adam_1']);
  s.owned.push('suyaki_adam');mark=f.plays.length;
  assert.equal(await f.spots.visitChar('adam',{welcome:'venue_adam_day'}),true);
- assert.deepEqual(ids(mark),['bond_after_adam_1'],'the gift scene once the bowl is owned');
+ assert.deepEqual(ids(mark),['bond_after_adam_2'],'then the second scene');
  s.flags._bond_after.adam=[1,2,3,4,5].map(n=>`bond_after_adam_${n}`);mark=f.plays.length;
  assert.equal(await f.spots.visitChar('adam',{welcome:'venue_adam_day'}),true);
  assert.deepEqual(ids(mark),['venue_adam_day','bond_after_adam_short_a'],'after the five: greeting and a short generic');

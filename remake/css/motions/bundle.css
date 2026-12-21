@@ -113,7 +113,7 @@
 .mo-gift-tag small { position: absolute; left: 54px; bottom: 100%; background: #2a1638; color: #f4ecda; font-size: 20px; line-height: 1.5; letter-spacing: 0.22em;
   font-weight: 700; padding: 4px 15px 4px; white-space: nowrap; }
 .mo-gift-tag .pre { font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #5b3f78; line-height: 1.3; }
-.mo-gift-tag .t { display: inline-block; color: #1a0f24; font-size: 58px; line-height: 1.38; letter-spacing: 0.02em; white-space: nowrap; font-family: "Suien Name", var(--font); font-weight: 700; }
+.mo-gift-tag .t { display: inline-block; color: #1a0f24; font-size: 58px; line-height: 1.45; letter-spacing: 0.02em; white-space: nowrap; font-family: "Suien Name", var(--font); font-weight: 700; }
 
 /* ===== css/motions/shift.css ===== */
 /* バイトの終わり（remake/js/motions/shift.js）。a／b の2パターンの見た目。色は js の配色から変数で渡す */

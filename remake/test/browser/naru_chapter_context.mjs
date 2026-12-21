@@ -85,7 +85,7 @@ await suite('naru-chapter-context', async check => {
           story:loaded.story.naru,replay,unchanged:JSON.stringify(loaded)===before,text};
       });
       assert.equal(finale.completed,true);assert.equal(finale.route,'friend');
-      assert.deepEqual(finale.gifts,{tips:{bond_naru_a:true,bond_naru_b:true},bowl:false});
+      assert.deepEqual(finale.gifts,{tips:{bond_naru_b:true},bowl:false});
       assert.equal(finale.story,targetIndex+1);assert.equal(finale.replay,false);assert.equal(finale.unchanged,true);
       assert.match(finale.text,/また一服したくなったか/);
       assert.doesNotMatch(finale.text,/大会前の最後|本番、よろしく/);

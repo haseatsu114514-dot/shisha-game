@@ -1,4 +1,4 @@
-// 締めくくりの贈り物（bonds.playFinale・二本のマウスピースを受け取る前）。
+// 締めくくりの贈り物（bonds.playFinale・採用されたマウスピース一本を受け取る前）。
 // 既定は c（贈り主の絵柄を舞台にする・TMG48）。作り直し前の a／b は見比べ用（?movar=a・?movar=b）。配色は紫1色／場面ごとの色（?mopal=free・core/mg-kit.js の pick）。動きを減らす設定では core/scene-motions.js で省く（SKIP中は省かず最後まで再生）。
 import { BOND_MOUTHPIECES } from "../core/tool-skins.js";
 import { el, sleep } from "../core/util.js";
@@ -29,7 +29,7 @@ const pairFor = gear => BOND_MOUTHPIECES[gear.gift.from];
 const pairName = gear => pairFor(gear).map(tip => tip.name).join("・");
 const loadPair = gear => Promise.all(pairFor(gear).map(tip => loadImage(tip.image)));
 
-// 通常の装着を変えずに、着せ替えと同じ二本を少し開いて並べる。
+// 通常の装着を変えずに、着せ替えと同じ一本を少し傾けて見せる。
 function pairArt(gear, h = 380) {
   const sheen = [];
   const tips = pairFor(gear).map(tip => {
@@ -353,7 +353,7 @@ export async function c(gear) {
     ]);
     if (portrait) Object.assign(tag.style, { top: `${bandTop}px`, bottom: "auto", width: `${FW + 51 - 30}px` });
     node.append(dim, stage, item, tag);
-    // 品名は帯の見えている幅（画面の右端まで）に収める。二本の名前が長い場合は字を小さく
+    // 品名は帯の見えている幅（画面の右端まで）に収める。名前が長い場合は字を小さく
     const fitName = () => {
       name.style.fontSize = "";
       if (name.scrollWidth > TAG_TEXT_W) name.style.fontSize = `${Math.floor(58 * TAG_TEXT_W / name.scrollWidth)}px`;
@@ -366,7 +366,7 @@ export async function c(gear) {
     move(stage, SET_IN, 500, { easing: E.inOut });
     move(art, [{ transform: "scale(1.1) translateX(1.5%)" }, { transform: "scale(1.05)" }], 4000, { easing: "linear" });
     await sleep(360);
-    // 2. 二本が下から上がり、少し行きすぎて落ち着く
+    // 2. 一本が下から上がり、少し行きすぎて落ち着く
     SE.puka();
     move(item, [
       { opacity: 0, transform: "translateY(180px) rotate(-9deg) scale(.82)", easing: E.out },

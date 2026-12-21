@@ -105,15 +105,15 @@ for (const id of ["tsumugi", "minto", "rio", "noor", "mashiro"]) {
   assert.deepEqual(value.flags._bond_after.kuraudo, order, "5本の記録は増えない");
 }
 
-// 前提の持ち物: 贈り物に触れる一本目は、同じ人のマウスピース二本か旧版の専用ハガルが必要。
-for (const id of ["kumicho", "naru", "adam", "tsumugi", "sumi", "minto", "rio", "samechan", "ageha", "mashiro", "ayatori", "steve", "volk", "master_hookah", "noor", "da_silva", "sheikh"]) {
+// 前提の持ち物: 贈り物に触れる一本目は、同じ人の採用スキンか旧版の専用ハガルが必要。
+const ADOPTED_SKIN = { samechan: "bond_samechan_a", sumi: "bond_sumi_b", adam: "bond_adam_a", tsumugi: "bond_tsumugi_a", ayatori: "bond_ayatori_a", kumicho: "bond_kumicho_a", naru: "bond_naru_b", minto: "bond_minto_a", rio: "bond_rio_a", ageha: "bond_ageha_a", mashiro: "bond_mashiro_a", steve: "bond_steve_a", volk: "bond_volk_a", master_hookah: "bond_master_hookah_b", noor: "bond_noor_a", da_silva: "bond_da_silva_a", sheikh: "bond_sheikh_a" };
+for (const [id, skin] of Object.entries(ADOPTED_SKIN)) {
   const first = BOND_AFTER[id].scenes[0];
   assert.equal(first.requiresGift, true);
   assert.notEqual(bondAfterNext(friendOf(id), id).scene, first.id);
   const legacy = friendOf(id, { owned: [id === "ayatori" ? "suyaki_saku" : `suyaki_${id}`] });
   assert.equal(bondAfterNext(legacy, id).scene, first.id);
-  const unlocked = { [`bond_${id}_a`]: true, [`bond_${id}_b`]: true };
-  const present = friendOf(id, { flags: { _kuji_tool_skins: { unlocked } } });
+  const present = friendOf(id, { flags: { _kuji_tool_skins: { unlocked: { [skin]: true } } } });
   assert.equal(bondAfterNext(present, id).scene, first.id);
 }
 // ひよりの贈り物の話は友人の一服（friends.json）が描くので、一本目に前提を置かない

@@ -66,7 +66,7 @@ let cancelNext = false;
 const stub = id => ({ dialogue_id: id, lines: [{ speaker: "", face: "", text: id }] });
 const readDialogues = async (name, ids) => Object.fromEntries(ids.map(id => [id, name === "visit_chains" ? realScenes[id] : stub(id)]));
 const { ns: skins } = await load("core/tool-skins.js");
-const { ns: bondAfter } = await load("core/bond-after.js", { readDialogues, ownsBondPair: skins.ownsBondPair });
+const { ns: bondAfter } = await load("core/bond-after.js", { readDialogues, ownsBondGift: skins.ownsBondGift });
 /** vn/engine.js の play と同じ順で、選択→分岐の差し込み、条件→分岐の差し込みを行う（台詞は shown に残す）。 */
 async function play(idOrDialogue) {
   const dialogue = typeof idOrDialogue === "string" ? DB.dialogues[idOrDialogue] : idOrDialogue;

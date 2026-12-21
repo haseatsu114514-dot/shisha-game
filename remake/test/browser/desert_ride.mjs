@@ -1427,7 +1427,7 @@ await suite("desert-ride", async check => {
     assert.equal(value.romanceChoices.bond_q2_noor.value, 1);
     assert(!value.owned.includes("suyaki_noor"));
     assert.equal(value.flags._kuji_tool_skins.unlocked.bond_noor_a, true);
-    assert.equal(value.flags._kuji_tool_skins.unlocked.bond_noor_b, true);
+    assert.equal(value.flags._kuji_tool_skins.unlocked.bond_noor_b, undefined);
     assert.equal(value.money, cafeBefore.money - 3000);
     assert.equal(value.flags._confession_due, undefined, "no night-walk reservation");
     // 翌日の昼、約束の砂丘（ツアー代なし）。滑らずに下りても、夕日の場面で告白され、付き合う（choose=0）

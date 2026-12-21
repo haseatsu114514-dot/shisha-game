@@ -215,12 +215,12 @@ assert(afterMenuTexts.some((text) => text.includes("1つだけ")));
   const friend = { finales: { sumi: { day: 9, chapter: 1, route: "friend" } } };
   reset(friend);
   await tonari.doBaito();
-  assert.deepEqual(plays.filter((id) => /sumi_after_shift|bond_after_sumi/.test(id)), ["bond_after_sumi_2"],
-    "素焼きを持っていなければ一本目（素焼きの回収）を飛ばし、定型の一言は出さない");
-  assert.deepEqual(state.flags._bond_after.sumi, ["bond_after_sumi_2"], "読み終えた場面を記録する");
-  reset({ ...friend, owned: ["suyaki_sumi"], flags: { _bond_after: { sumi: ["bond_after_sumi_2"] } } });
+  assert.deepEqual(plays.filter((id) => /sumi_after_shift|bond_after_sumi/.test(id)), ["bond_after_sumi_1"],
+    "贈り物がない人（作り直し待ち・#5922）の一本目は前提なしで読み、定型の一言は出さない");
+  assert.deepEqual(state.flags._bond_after.sumi, ["bond_after_sumi_1"], "読み終えた場面を記録する");
+  reset({ ...friend, owned: ["suyaki_sumi"], flags: { _bond_after: { sumi: ["bond_after_sumi_1"] } } });
   await tonari.doBaito();
-  assert(plays.includes("bond_after_sumi_1"), "素焼きを持っていれば一本目を読む");
+  assert(plays.includes("bond_after_sumi_2"), "一本目を読んだ後は二本目へ進む");
   reset({ ...friend, owned: ["suyaki_sumi"], flags: { _bond_after: { sumi: [1, 2, 3, 4, 5].map((n) => `bond_after_sumi_${n}`) } } });
   await tonari.doBaito();
   assert(plays.includes("bond_after_sumi_short_a") && !plays.includes("remake_sumi_after_shift"), "5本の後は短い汎用");

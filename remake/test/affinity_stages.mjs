@@ -16,12 +16,14 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const limeData = JSON.parse(fs.readFileSync(new URL('../../data/lime_messages.json', import.meta.url)));
 const friendData = JSON.parse(fs.readFileSync(new URL('../data/friends.json', import.meta.url)));
 const giftGear = JSON.parse(fs.readFileSync(new URL('../../data/equipment.json', import.meta.url))).equipment.filter(e => e.gift?.from);
+// 採用されたスキン（#5922）。載っていない5人は作り直し待ちで、贈り物はまだ無い。
+const ADOPTED_SKIN_SUFFIX = { samechan: 'a', sumi: 'b', adam: 'a', tsumugi: 'a', ayatori: 'a', naru: 'b', minto: 'a', rio: 'a', kumicho: 'a', kuraudo: 'a', ageha: 'a', mashiro: 'a', noor: 'a', steve: 'a', volk: 'a', master_hookah: 'b', da_silva: 'a', sheikh: 'a', hiyori: 'a' };
 function assertMouthpieces(state, from, received = true) {
   const legacy = giftGear.find(e => e.gift.from === from);
   assert(!state.owned.includes(legacy.id), `${from}: no extra bowl`);
   for (const suffix of ['a', 'b']) {
     const key = `bond_${from}_${suffix}`;
-    assert.equal(state.flags._kuji_tool_skins?.unlocked?.[key] === true, received, key);
+    assert.equal(state.flags._kuji_tool_skins?.unlocked?.[key] === true, received && ADOPTED_SKIN_SUFFIX[from] === suffix, key);
   }
 }
 async function fixture() {
@@ -88,39 +90,46 @@ async function check(name,run) {
 }
 const done = { id:'port-scene',visited:[] };
 
-await check('♥5: each finale unlocks its own two mouthpieces, once, preserving equipment and previous gifts', async f => {
+await check('♥5: each finale unlocks its adopted mouthpiece skin once (pending five: no gift yet), preserving equipment and previous gifts', async f => {
   const { BOND_FINALES, grantGift } = f.bonds;
   const { BOND_MOUTHPIECES, MOUTHPIECES, claimSkin, ownsSkin, equipSkin, equippedSkin } = f.skins;
-  assert.deepEqual(Object.keys(BOND_MOUTHPIECES).sort(), Object.keys(BOND_FINALES).sort());
+  assert.deepEqual(Object.keys(BOND_MOUTHPIECES).sort(), Object.keys(ADOPTED_SKIN_SUFFIX).sort());
   assert.equal(Object.keys(BOND_FINALES).length, 19);
   const { flavors } = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', import.meta.url)));
   f.db.flavorById = Object.fromEntries(flavors.map(leaf => [leaf.id, leaf]));
   for (const [id, { gift }] of Object.entries(BOND_FINALES)) {
     const { from, flavor, leaf_grams: grams = 0 } = f.db.equipById[gift].gift;
     assert.equal(from, id);
-    const pair = [`bond_${id}_a`, `bond_${id}_b`];
-    assert.deepEqual(Array.from(BOND_MOUTHPIECES[id], tip => tip.id), pair);
+    const skin = ADOPTED_SKIN_SUFFIX[id] ? `bond_${id}_${ADOPTED_SKIN_SUFFIX[id]}` : null;
+    if (skin) assert.deepEqual(Array.from(BOND_MOUTHPIECES[id], tip => tip.id), [skin]);
     let s = f.fresh();
     const gear = clone(s.owned);
     claimSkin(s, 'lagoon');
     assert(equipSkin(s, 'mouthpiece', 'lagoon'));
-    for (const key of pair) {
-      assert(!Object.hasOwn(MOUTHPIECES, key), 'bond skins stay out of the lottery');
-      assert(!equipSkin(s, 'mouthpiece', key), 'unearned skins remain locked');
+    if (skin) {
+      assert(!Object.hasOwn(MOUTHPIECES, skin), 'bond skins stay out of the lottery');
+      assert(!equipSkin(s, 'mouthpiece', skin), 'unearned skins remain locked');
+    }
+    if (!skin) {
+      // 作り直し待ちの人は贈り物なし（スキンは採用案と一緒に後で足す。オーナー決定 2026-12-22）
+      assert(!grantGift(gift));
+      assert.deepEqual(Object.keys(s.flags._kuji_tool_skins.unlocked), ['lagoon']);
+      assert.deepEqual(clone(s.flavorStock), {});
+      s.owned.push(gift);
+      assert(!grantGift(gift), 'no skin to deliver, with or without the legacy bowl');
+      continue;
     }
     assert(grantGift(gift));
     assertMouthpieces(s, id);
-    assert.deepEqual(Object.keys(s.flags._kuji_tool_skins.unlocked).sort(), [...pair, 'lagoon'].sort());
+    assert.deepEqual(Object.keys(s.flags._kuji_tool_skins.unlocked).sort(), [skin, 'lagoon'].sort());
     s = f.roundTrip();
     assert.equal(equippedSkin(s, 'mouthpiece').id, 'lagoon', 'the player chooses when to switch');
     assert(!grantGift(gift), 'reloading cannot deliver the gift again');
     assert.deepEqual(clone(s.owned), gear);
     assert.deepEqual(clone(s.flavorStock), grams ? { [flavor]: grams } : {});
     if (grams) assert.equal(s.flavors.filter(leaf => leaf === flavor).length, 1);
-    for (const key of pair) {
-      assert(equipSkin(s, 'mouthpiece', key));
-      assert.equal(equippedSkin(s, 'mouthpiece').id, key);
-    }
+    assert(equipSkin(s, 'mouthpiece', skin));
+    assert.equal(equippedSkin(s, 'mouthpiece').id, skin);
 
     // 旧版で受け取った専用ハガルは使用中でも残す。同封の葉は配り直さない。
     s = f.fresh();
@@ -129,12 +138,10 @@ await check('♥5: each finale unlocks its own two mouthpieces, once, preserving
     s = f.roundTrip();
     assert(!grantGift(gift));
     assert.deepEqual(clone(s.flavorStock), {});
-    for (const key of pair) {
-      assert(ownsSkin(s, key));
-      assert(equipSkin(s, 'mouthpiece', key));
-    }
+    assert(ownsSkin(s, skin));
+    assert(equipSkin(s, 'mouthpiece', skin));
     s = f.roundTrip();
-    assert.equal(equippedSkin(s, 'mouthpiece').id, pair[1]);
+    assert.equal(equippedSkin(s, 'mouthpiece').id, skin);
     assert.equal(s.equip.bowl, gift);
     assert.equal(s.owned.filter(gearId => gearId === gift).length, 1);
   }
@@ -1265,7 +1272,7 @@ await check('Mashiro (#2022): chapter 3 optional reads are the ladder, ♥3 ques
   assert.equal(after.flags._confession_due, undefined);
   assert.equal(beat, null);
 });
-await check('Ayatori (#2028): chapter 3 finale after the LIME detour and the answer outing, friendship only, mouthpiece pair once, then friend LIME', async f => {
+await check('Ayatori (#2028): chapter 3 finale after the LIME detour and the answer outing, friendship only, mouthpiece skin once, then friend LIME', async f => {
   const rivals = JSON.parse(fs.readFileSync(new URL('../../data/dialogue/ch3_rivals.json', import.meta.url))).dialogues;
   for (const d of rivals) f.db.dialogues[d.dialogue_id] = d;
   const gear = f.db.equipById.suyaki_saku;

@@ -309,7 +309,9 @@ try {
 
   // ================================================================ HF04/HF05 途中の質問と締めくくり
   // つむぎ: 友情寄りの答え → 締めくくりは友情の着地、贈り物あり、告白なし。再読で恋愛値を稼げない
-  const pair = id => ({ tips: { [`bond_${id}_a`]: true, [`bond_${id}_b`]: true }, bowls: [] });
+  // 採用スキン（#5922）。載っていない人は作り直し待ちで、贈り物はまだ無い
+  const ADOPTED = { sumi: "b", adam: "a", tsumugi: "a", naru: "b", minto: "a", rio: "a" };
+  const pair = id => ({ tips: ADOPTED[id] ? { [`bond_${id}_${ADOPTED[id]}`]: true } : {}, bowls: [] });
   const friend = await page.evaluate(async () => {
     const { fresh, spots, bonds, romance, vn, pick, core } = window.T;
     const state = fresh({ met: { tsumugi: true }, story: { tsumugi: 3 }, affinity: { tsumugi: 33 }, slot: 1 });
@@ -631,7 +633,7 @@ try {
     state.equip.bowl = "suyaki_minto";
     core.save();
     const loaded = core.load();
-    const legacyTips = ["bond_minto_a", "bond_minto_b"].map(id => {
+    const legacyTips = ["bond_minto_a"].map(id => {
       if (!window.T.skins.equipSkin(loaded, "mouthpiece", id)) return null;
       return window.T.skins.equippedSkin(loaded, "mouthpiece")?.id;
     });
@@ -652,7 +654,7 @@ try {
   assert(gifts.totalDiff > 1 && gifts.totalDiff < 2, `total diff ${gifts.totalDiff}`);
   assert(gifts.notes.includes("みんとが育てたミント専用ハガルに染みた香り")); assert(!gifts.clayNotes.some((n) => n.includes("専用ハガル")));
   assert.deepEqual(gifts.drawn, { own: true, finish: true, infused: true });
-  assert.deepEqual(gifts.legacyTips, ["bond_minto_a", "bond_minto_b"]);
+  assert.deepEqual(gifts.legacyTips, ["bond_minto_a"]);
   assert.deepEqual(gifts.saved, { owned: true, equip: "suyaki_minto" });
   log("HF06 gifts: six unsellable/non-sale hagal, sell refused in code and UI, small mint-only effect, clay art, save/load");
 

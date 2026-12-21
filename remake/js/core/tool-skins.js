@@ -48,32 +48,35 @@ export const MOUTHPIECES = Object.freeze(Object.fromEntries(
   Object.entries(mouthpieceNames).map(([id, name]) => [id, mouthpiece(id, name)]),
 ));
 
+// 交流の贈り物は、オーナー選定（2026-12-21・#5922）で採用された一本だけを登録する。
+// スミさん・アダム・つむぎ・洞吹・サメちゃんは作り直し候補から 2026-12-22 に採用が決まった（#5931）。
+// 全19人の採用が揃い、作り直し待ちはいない。
 const bondNames = {
-  sumi: ["髭と丸帽", "店の灯り"],
-  naru: ["バニラタルト", "銀の泡立て器"],
-  adam: ["双子の林檎", "八角の銀河"],
-  tsumugi: ["棘の薔薇", "夜の絵具"],
-  minto: ["小悪魔の翼", "喫茶のパフェ"],
-  rio: ["魔女の小瓶", "深夜の眼鏡"],
-  kumicho: ["兄弟の盃", "竜の実"],
-  kuraudo: ["月下の十字", "曲間の余韻"],
-  samechan: ["コロちゃん", "海辺の上映会"],
-  ageha: ["くまグミペア", "デコカメラ"],
-  mashiro: ["星読みポット", "おやすみ羊"],
-  ayatori: ["煙幕手帖", "幻のケーキ"],
-  noor: ["砂丘の夕日", "林檎の花園"],
-  steve: ["十分の針", "父の火番"],
-  volk: ["極夜の温度", "祖母のジャム"],
-  master_hookah: ["紅の金龍", "旅の茶壺"],
-  da_silva: ["晴天フェスタ", "祭りのあと"],
-  sheikh: ["白金の宮", "葡萄の署名"],
-  hiyori: ["桃のまどろみ", "本日、休演"],
+  sumi: [["b", "店の灯り"]],
+  adam: [["a", "双子の林檎"]],
+  tsumugi: [["a", "棘の薔薇"]],
+  ayatori: [["a", "法螺貝の笛"]],
+  samechan: [["a", "コロンブレ"]],
+  naru: [["b", "銀の泡立て器"]],
+  minto: [["a", "小悪魔の翼"]],
+  rio: [["a", "魔女の小瓶"]],
+  kumicho: [["a", "兄弟の盃"]],
+  kuraudo: [["a", "月下の十字"]],
+  ageha: [["a", "くまグミペア"]],
+  mashiro: [["a", "星読みポット"]],
+  noor: [["a", "砂丘の夕日"]],
+  steve: [["a", "十分の針"]],
+  volk: [["a", "極夜の温度"]],
+  master_hookah: [["b", "旅の茶壺"]],
+  da_silva: [["a", "晴天フェスタ"]],
+  sheikh: [["a", "白金の宮"]],
+  hiyori: [["a", "桃のまどろみ"]],
 };
 
 export const BOND_MOUTHPIECES = Object.freeze(Object.fromEntries(
-  Object.entries(bondNames).map(([from, [a, b]]) => [from, [
-    mouthpiece(`bond_${from}_a`, a, from), mouthpiece(`bond_${from}_b`, b, from),
-  ]]),
+  Object.entries(bondNames).map(([from, tips]) => [from,
+    tips.map(([suffix, name]) => mouthpiece(`bond_${from}_${suffix}`, name, from)),
+  ]),
 ));
 
 const allTips = { ...MOUTHPIECES };
@@ -87,14 +90,20 @@ function skinsFor(tool) {
   return tool === "mouthpiece" ? allTips : null;
 }
 
+const legacyId = from => from === "kuraudo" ? "rei" : from === "ayatori" ? "saku" : from;
+
 export function ownsSkin(state, id) {
   if (!knownSkin(id)) return false;
   if (state?.flags?._kuji_tool_skins?.unlocked?.[id] === true) return true;
-  // 以前の贈り物を受け取った人も二本を使える。所持中・装備中のハガルはそのまま。
+  // 以前の贈り物を受け取った人も使える。所持中・装備中のハガルはそのまま。
   const from = allSkins[id].from;
   if (!from) return false;
-  const legacy = from === "kuraudo" ? "rei" : from === "ayatori" ? "saku" : from;
-  return !!state?.owned?.includes(`suyaki_${legacy}`);
+  return !!state?.owned?.includes(`suyaki_${legacyId(from)}`);
+}
+
+/** 締めくくりの贈り物を受け取ったか（採用スキンの所持、または以前の専用ハガル所持）。 */
+export function ownsBondGift(state, from) {
+  return ownsBondPair(state, from) || !!state?.owned?.includes(`suyaki_${legacyId(from)}`);
 }
 
 // 所持記録から次の特典を決める。補充や周回をまたいでも再配布しない。

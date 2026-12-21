@@ -5,8 +5,8 @@ import { baseURL, suite, assertFits } from "./support.mjs";
 function checkGift(state, received = true) {
   assert(!state.owned.includes("suyaki_samechan"));
   const unlocked = state.flags._kuji_tool_skins?.unlocked;
-  assert.equal(unlocked?.bond_samechan_a, received ? true : undefined);
-  assert.equal(unlocked?.bond_samechan_b, received ? true : undefined);
+  assert.equal(unlocked?.bond_samechan_a, undefined);
+  assert.equal(unlocked?.bond_samechan_b, undefined);
 }
 
 async function setup(page, restore = false) {

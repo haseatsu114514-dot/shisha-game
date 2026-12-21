@@ -4,7 +4,7 @@ import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 // 私的な約束の誘い: data/lime_messages.json（delivery: "bond_finale"・ここで日付つきに複製して届ける）。
 //
 // - 固有会話を全部読み、好感度MAX（恋人を含む）になった相手は、次に会うと締めくくりの場面になる。
-//   MAXだけを理由に前半の固有会話は飛ばさない。締めくくりは一度だけで、終わりにマウスピースを二本受け取る。
+//   MAXだけを理由に前半の固有会話は飛ばさない。締めくくりは一度だけで、終わりにマウスピースのスキンを1本受け取る（以前の専用ハガルは新規には贈らない）。
 // - 恋愛対象には途中で人物ごとの質問がある（choice.romance＝隠し恋愛値・選択肢 id ごとに一度だけ数える）。
 //   友情寄りに答えた相手は、締めくくりも友情の着地になり告白は起きない。答えた質問がすべて恋愛寄りで、
 //   締めくくりの最後の質問でも恋愛を選んだ相手だけが恋愛ルートに入り、告白を予約する（再生時も romance.js で確かめる）。
@@ -21,7 +21,7 @@ import { emit } from "../core/bus.js";
 import { friendFinaleReached } from "../core/bond-after.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { play } from "../vn/engine.js";
-import { BOND_MOUTHPIECES, claimSkin, ownsBondPair } from "../core/tool-skins.js";
+import { BOND_MOUTHPIECES, claimSkin, ownsBondGift, ownsBondPair } from "../core/tool-skins.js";
 import { giftOpen } from "../core/scene-motions.js";
 import { isLover, romanceRouteOpen } from "./romance.js";
 import { invitationReminderMessages } from "./invitations.js";
@@ -377,7 +377,7 @@ export const isFinaleEvent = (dialogueId) => Object.keys(BOND_FINALES).some((id)
   return (def?.dialogue ?? "") === dialogueId || def?.tokyoDialogue === dialogueId || def?.homeDialogue === dialogueId;
 });
 
-/** 締めくくりを再生し、ルート（恋人／恋愛／友情）を記録してマウスピースを二本渡す。一度だけ */
+/** 締めくくりを再生し、ルート（恋人／恋愛／友情）を記録して贈り物を渡す。一度だけ */
 export async function playFinale(id, { bg = null, deferSave = false, signal = null } = {}) {
   if ((state.chapter === 5 && bondFinale(id)?.homeDialogue
     || ["hiyori", "samechan", "mashiro", "ayatori", "noor", "steve", "volk", "master_hookah", "da_silva", "sheikh"].includes(id)) && !finaleDue(id)) return false;
@@ -402,7 +402,8 @@ export async function playFinale(id, { bg = null, deferSave = false, signal = nu
   if (state !== owner || (!result || result.cancelled) || signal?.aborted) return false;
   const route = isLover(id) ? "lover" : romanceChosen(id) ? "romance" : "friend";
   // 二周目以降もこの周の贈り物として演出を見せる。所持と同封の葉は重複させない。
-  if (!ownsBondPair(state, id) || (state.cycle || 1) > 1) await giftOpen(def.gift);
+  // 全19人に採用スキンがあるので、贈呈演出は全員に出る。
+  if (BOND_MOUTHPIECES[id] && (!ownsBondPair(state, id) || (state.cycle || 1) > 1)) await giftOpen(def.gift);
   if (state !== owner || signal?.aborted) return false;
   const reserve = route === "romance" && !def.laterConfession && !def.ownConfession && !state.flags._confession_due;
   if (reserve && !DB.dialogues[`confession_${id}`]) {
@@ -424,12 +425,21 @@ export async function playFinale(id, { bg = null, deferSave = false, signal = nu
   return true;
 }
 
-/** 着せ替えの二本を一度だけ解放。対象のフレーバーが店に並んでいない相手は、葉も一箱ぶん添える */
+/** 着せ替えのスキンを一度だけ解放。対象のフレーバーが店に並んでいない相手は、葉も一箱ぶん添える */
 export function grantGift(giftId) {
   const gear = DB.equipById[giftId];
+  if (!gear) return false;
   const pair = BOND_MOUTHPIECES[gear?.gift?.from];
-  if (!pair || ownsBondPair(state, gear.gift.from)) return false;
+  // スキンが登録されていない相手には贈らない（現在は全19人分が登録済み・#5922／#5931）
+  if (!pair) return false;
+  if (ownsBondPair(state, gear.gift.from)) return false;
   for (const tip of pair) claimSkin(state, tip.id);
+  addGiftLeaf(gear);
+  emit("notice", { text: `マウスピース${pair.map(tip => `「${tip.name}」`).join("")}を受け取った（持ち物の着せ替えで選べる）` });
+  return true;
+}
+
+function addGiftLeaf(gear) {
   const leaf = gear.gift?.flavor;
   const grams = gear.gift?.leaf_grams || 0;
   if (leaf && grams > 0 && DB.flavorById[leaf]) {
@@ -437,8 +447,6 @@ export function grantGift(giftId) {
     state.flavorStock[leaf] = Math.max(0, state.flavorStock[leaf] || 0) + grams;
     if (!state.flavors.includes(leaf)) state.flavors.push(leaf);
   }
-  emit("notice", { text: `マウスピース「${pair[0].name}」「${pair[1].name}」を受け取った（持ち物の着せ替えで選べる）` });
-  return true;
 }
 
 // ---------------------------------------------------------------- 私的な約束で会う相手の誘い（LIME）
@@ -542,7 +550,7 @@ const lastDay = items => items.reduce((last, item) => Math.max(last, item.day ??
 function friendChat(id, sent, last) {
   const f = friendData(id);
   const previous = sent.at(-1);
-  const hasGift = ownsBondPair(state, id);
+  const hasGift = ownsBondGift(state, id);
   const intro = !sent.length && state.day - last <= 7;
   const base = { id: `${FRIEND_PREFIX}chat_${id}_d${state.day}`, sender: id, type: "chat", friend: true, friendIntro: intro };
   let note;

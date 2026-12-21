@@ -98,7 +98,7 @@ await suite('hiyori-work-relationship',async run=>{
   for(const r of results.out)assert(r.played&&r.done&&r.present===(r.id!=='sumi_message'),JSON.stringify(r));
   const p=results.peach;assert(p.present&&p.played&&p.done&&!p.finale,JSON.stringify(p));
   const f=results.finale;assert(!f.daytime&&f.present&&f.played&&f.promise&&f.done&&!f.remaining,JSON.stringify(f));
-  assert(!f.bowl);assert.equal(f.tips.bond_hiyori_a,true);assert.equal(f.tips.bond_hiyori_b,true);
+  assert(!f.bowl);assert.equal(f.tips.bond_hiyori_a,true);assert.equal(f.tips.bond_hiyori_b,undefined);
  });
  await check('only-real-self-read-unlocks-work-and-no-gift-unlocks-finale',async page=>{
   await setup(page);const r=await page.evaluate(async()=>{const s=W.core.state;s.affinity.hiyori=100;delete s.flags._hiyori_real_self_known;const before=JSON.stringify(s),early=await W.daily.playHiyoriEvent('work_talk');
