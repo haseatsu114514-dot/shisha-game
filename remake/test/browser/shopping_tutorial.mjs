@@ -17,6 +17,10 @@ await suite('shopping-tutorial',async check=>{
   await mint.click(); // 仕入れ前の注意と、直後の③は別の段なので待たずに出す。
   assert.match(await page.locator('#toasts').innerText(), /先に頼まれた.*レモン.*購入/);
   await lemon.click();
+  // #5875: 初回のおつかいは1箱まで。「＋」が無効になり、案内どおり所持金は減らないままになる。
+  assert.equal(await page.locator('[data-test="quantity-lemon"]').innerText(), "1");
+  assert.equal(await lemon.isDisabled(), true);
+  assert.match(await page.locator('.shop-errand').innerText(), /所持金は減らない/);
   const checkout=page.locator('[data-test="shop-checkout"]');
   assert.equal(await checkout.innerText(), "店の経費で受け取る");
   await checkout.click();

@@ -348,6 +348,9 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const boxed = (item) => isCoal(item?.id);
     const onSale = (item) => forSale(item, stockChapter, state.chapter);
     const maxOf = (item, flavor) => flavor || boxed(item) ? 99 : 1;
+    // 初回のおつかいでは指定品は1箱だけ（#5875）。経費は先頭の1箱だけで、2箱目からは自費になるのに
+    // 案内文が「所持金は減らない」のまま追従せず、気づかず支払う事故があったため、数量側で1箱に止める。
+    const cartCap = (item, flavor) => firstErrand && flavor && item.id === errand ? 1 : maxOf(item, flavor);
     const lookup = (id) => listed(id) ? { item: DB.flavorById[id], flavor: true } : { item: DB.equipById[id], flavor: false };
     const order = () => {
       const rows = [];
@@ -365,7 +368,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       if (firstErrand && delta > 0 && id !== errand) { refuseOtherPurchase(); return; }
       const { item, flavor } = lookup(id);
       if (!item || !flavor && (!onSale(item) || !boxed(item) && state.owned.includes(id))) return;
-      const n = Math.max(0, Math.min(maxOf(item, flavor), (cart.get(id) || 0) + delta));
+      const n = Math.max(0, Math.min(cartCap(item, flavor), (cart.get(id) || 0) + delta));
       if (n) cart.set(id, n); else cart.delete(id);
       SE.click(); render(`${delta < 0 && n ? "minus" : "buy"}-${id}`);
     };
@@ -374,7 +377,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       return el("div.shop-quantity", [
         el("button.shop-step", { text: "−", disabled: !n, "aria-label": `${name}を1つ減らす`, dataset: { test: `minus-${item.id}` }, onclick: () => change(item.id, -1) }),
         el("output", { text: n, "aria-label": `${name}の購入数`, dataset: { test: `quantity-${item.id}` } }),
-        pointTo(el("button.shop-step.plus", { text: "＋", disabled: n >= maxOf(item, flavor), "aria-label": `${name}を1つ追加`, dataset: { test: `buy-${item.id}` }, onclick: () => change(item.id, 1) }),
+        pointTo(el("button.shop-step.plus", { text: "＋", disabled: n >= cartCap(item, flavor), "aria-label": `${name}を1つ追加`, dataset: { test: `buy-${item.id}` }, onclick: () => change(item.id, 1) }),
           item.id === errand && !n && flavorStock(errand) < minStock),
       ]);
     };
