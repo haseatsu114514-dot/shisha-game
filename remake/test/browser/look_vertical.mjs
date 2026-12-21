@@ -1224,7 +1224,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator("#modal .modal-box.rule-sheet-modal").count(), 1, "the box keeps its class");
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape rule sheet");
     assert.equal(await pane.locator(".rs-h3").first().textContent(), "大会の規則");
-    assert.deepEqual(await pane.locator(".s-rule-course > .s-rule-stop").allTextContents(), ["制作", "提供", "調整", "再調整"]);
+    assert.deepEqual(await pane.locator(".s-rule-course > .s-rule-stop").allTextContents(), ["制作", "提供", "15分"]);
     const fine = pane.locator(".s-rule-fine-print");
     assert.equal(await fine.locator(".rs-h3").count(), 0, "the fine print starts folded");
     await fine.getByRole("button", { name: "投票の細則" }).tap();
@@ -1254,7 +1254,7 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await page.locator("#modal .modal-box *").count(), 0, `no hidden landscape guide (${round})`);
       assert.equal(await pane.locator(".rs-h3").first().textContent(), "DAY2の案内");
       assert.deepEqual(await guide.locator(".s-guide-topic > .rs-inl").allTextContents(), ["大会", "公式アプリ", "昼と夜", "配達"]);
-      assert.match(await guide.locator(".s-guide-topic").first().textContent(), /SMOKE CROWN CUP.*提供した一台を二度調整する/);
+      assert.match(await guide.locator(".s-guide-topic").first().textContent(), /SMOKE CROWN CUP.*全員10gで作り、提供から15分後に一度調整する/);
       if (round === "first") {
         await page.locator(t("sheet-day2-guide-rules")).tap();
         await page.locator(t("sheet-rule-sheet")).waitFor();
@@ -1561,7 +1561,12 @@ await suite(suiteName, async (runCheck) => {
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await badge.waitFor({ state: "visible" });
       assert.equal(await badge.isDisabled(), skill === "good");
-      if (skill === "good") assert.match(await badge.innerText(), /勝利済み/);
+      if (skill === "good") {
+        // 地図の再描画中、無効なボタンに「VS」だけが見えているフレームがある。
+        await page.waitForFunction(selector => document.querySelector(selector)?.innerText.includes("勝利済み"), t("vt-battle"));
+        assert.match(await badge.innerText(), /勝利済み/);
+        assert.match(await badge.getAttribute("aria-label"), /勝利済み/);
+      }
     }
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
@@ -2312,7 +2317,8 @@ await suite(suiteName, async (runCheck) => {
     await menu("slot-bowl").tap();
     const model = page.locator(".vt-loadout-name");
     assert.equal(await model.textContent(), "〈月白〉シリコンボウル");
-    assert.match(await page.locator(".vt-loadout-spec").innerText(), /容量.*12g/s, "交換前は今の性能が見える");
+    assert.match(await page.locator(".vt-loadout-note").innerText(), /大会は全ハガル共通 10g/);
+    assert.match(await page.locator(".vt-loadout-spec").innerText(), /通常容量.*12g/s, "交換前は今の性能が見える");
     assert(await page.locator(".vt-loadout-current").isHidden(), "装備中と同じ品名は下段に重ねない");
     const noFinishSamples = async () => {
       assert.equal(await page.getByRole("group", { name: "仕上げ見本" }).count(), 0);
@@ -2337,6 +2343,7 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("sheet-setup-compare")).tap();
     const resume = page.locator(t("sheet-setup-compare-close"));
     await resume.waitFor();
+    assert.match(await body.locator(".s-dm-compare-key").innerText(), /葉10g/);
     assert.equal(await body.locator(".s-dm-compare-stats").count(), 4);
     assert.equal(await body.locator(".s-equipment-guide").count(), 0, "最初は性能一覧だけを表示");
     await menu("compare-details").tap();
@@ -2352,7 +2359,7 @@ await suite(suiteName, async (runCheck) => {
     const card = await page.locator(t("sheet-opt-suyaki_minto")).boundingBox();
     assert(card.x >= 0 && card.x + card.width <= 320, "比較から戻った時に選んだ札全体が見える");
     const table = page.locator(".vt-loadout-delta");
-    assert.deepEqual(await table.locator("thead th").allTextContents(), ["容量", "適温幅"]);
+    assert.deepEqual(await table.locator("thead th").allTextContents(), ["通常容量", "適温幅"]);
     assert.deepEqual(await table.locator("tbody th").allTextContents(), ["装備中", "候補"]);
     assert.deepEqual(await table.locator("tbody td:first-of-type").allTextContents(), ["12g", "20g"]);
     const meters = await table.evaluate(async node => {
@@ -3710,6 +3717,43 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(() => window.titleRun);
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  for (const [chapter, grams, times, viewport] of [
+    [1, 10, [15], TALL.viewport], [4, 20, [20, 40, 60], { width: 320, height: 568 }],
+  ]) await check(`tournament-time-and-return-ch${chapter}`, async page => {
+    await waitScene(page, "title");
+    await page.evaluate(async ({ chapter, grams }) => {
+      const { newGame } = await import("./js/core/state.js");
+      Object.assign(newGame(), { phase: "tournament", chapter });
+      (await import("./js/core/ui.js")).clearScreen();
+      localStorage.setItem("suien_step_intro", "off");
+      const { newSession, openBench } = await import("./js/craft/session.js");
+      const cs = newSession("tournament");
+      Object.assign(cs, {
+        place: "triangle", pack: "normal", heat: { score: 93, heatPower: 50 },
+        steamSeconds: 480, holes: { score: 93, total: 24, outer: 24, middle: 0 },
+        mix: { lemon: grams }, pullDone: true, pull: { temp: .55, score: 95 },
+      });
+      await openBench(cs, {}).ready;
+      const { runCare } = await import("./js/craft/pull.js");
+      window.careRun = (async () => {
+        for (let round = 1; round <= cs.tournamentFormat.rounds; round++) await runCare(cs, { round });
+        return cs.careHistory.map(care => care.elapsedMinutes);
+      })();
+    }, { chapter, grams });
+    for (const [i, minutes] of times.entries()) {
+      const clock = page.locator(t("vt-care-time")).filter({ hasText: `提供から${minutes}分　調整 ${i + 1}/${times.length}` });
+      await clock.waitFor();
+      assert(await clock.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
+      assert.equal(await page.locator("#stage .care-coals, #stage .pull-care").count(), 0);
+      await page.locator(t("vt-care-coal-1")).tap();
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/judging-${minutes}.png` });
+      await page.locator(t("vt-care-confirm")).tap();
+      await page.locator(t("vt-care-return")).tap();
+      await page.locator(t("vt-craft-result-next")).tap();
+    }
+    assert.deepEqual(await page.evaluate(() => window.careRun), times);
+  }, { ...TALL, viewport, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("narus-adjustments-before-the-tournament", async (page) => {
     await waitScene(page, "title");
     await page.evaluate(async () => {
@@ -4418,7 +4462,8 @@ await suite(suiteName, async (runCheck) => {
     const stock = () => page.evaluate(async () => (await import("./js/core/state.js")).state.flavorStock);
     await button("base").waitFor();
     assert.deepEqual(await mix(), {});
-    assert.equal(await button("base").innerText(), "レモンで12g");
+    assert.equal(await button("base").innerText(), "レモンで10g");
+    assert.equal(await page.locator(".vtc-mix-target b").last().innerText(), "規定 10g");
     const shelf = () => page.locator(".vtc-leaf:visible").evaluateAll(rows => rows.map(row => row.dataset.test.slice("vt-mix-select-".length)));
     await assertStageParked(page);
     assert.equal(await page.locator("#screen .bench-panel > *").count(), 0, "no hidden shelf, controls or thermometer");
@@ -4452,7 +4497,7 @@ await suite(suiteName, async (runCheck) => {
     await page.getByRole("button", { name: "配合に戻る" }).tap();
     await genre("deep").tap();
     await button("base").tap();
-    assert.deepEqual(await mix(), { lemon: 12 });
+    assert.deepEqual(await mix(), { lemon: 10 });
     await coach.waitFor();
     assert.equal(await coach.getAttribute("aria-expanded"), "true", "exchange hints open immediately");
     assert.equal(await page.locator(".vtc-scale-vessel").getAttribute("data-leaf-tone"), "red");
@@ -4461,20 +4506,23 @@ await suite(suiteName, async (runCheck) => {
       await genre(id).tap();
       await expectGenre(id);
       assert.deepEqual(await shelf(), sourceOrder.filter(flavor => flavors.includes(flavor)));
-      assert.deepEqual(await mix(), { lemon: 12 }, `filtering by ${id} keeps the mix`);
+      assert.deepEqual(await mix(), { lemon: 10 }, `filtering by ${id} keeps the mix`);
     }
     await genre("deep").tap();
     await expectGenre(null);
     assert.deepEqual(await shelf(), sourceOrder, "tapping the same taste restores all leaves in order");
-    assert.deepEqual(await mix(), { lemon: 12 });
+    assert.deepEqual(await mix(), { lemon: 10 });
     await button("select-mint").tap();
     await button("plus-mint").tap();
     await button("plus-mint").tap();
-    assert.deepEqual(await mix(), { lemon: 10, mint: 2 });
+    assert.deepEqual(await mix(), { lemon: 8, mint: 2 });
+    await button("entry-mint").filter({ hasText: "2g 20%" }).waitFor();
+    assert.match(await button("entry-lemon").textContent(), /8g 80%/);
+    assert.equal(await page.locator(".vtc-scale-digits").innerText(), "10g");
     assert.deepEqual(await shelf(), sourceOrder, "the shelf stays put during an exchange");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-mix-plus-mint"]').disabled);
     await button("minus-mint").tap();
-    assert.deepEqual(await mix(), { lemon: 11, mint: 1 });
+    assert.deepEqual(await mix(), { lemon: 9, mint: 1 });
     await button("base").tap();
     assert.deepEqual(await mix(), {});
     assert.equal((await stock()).mint, 2);
@@ -4482,7 +4530,7 @@ await suite(suiteName, async (runCheck) => {
     await button("plus-mint").tap();
     await button("ok").tap();
     await page.evaluate(() => window.vtMixDone);
-    assert.deepEqual(await mix(), { lemon: 11, mint: 1 });
+    assert.deepEqual(await mix(), { lemon: 9, mint: 1 });
     assert.deepEqual(await stock(), { mint: 1, honey: 4, rose: 1, lemon: 5 });
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
   await check("craft-mix-and-pull-actions", async page => {

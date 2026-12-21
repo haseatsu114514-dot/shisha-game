@@ -1,3 +1,4 @@
+import { formatForChapter } from "../craft/tournament-format.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 // 第4章・ドバイ。プロローグ→自由行動→前夜→大会→勝ち側の本線までを、場面単位で保存する。
 // 状態遷移は ch4-progress.js、行き先の計算は ch4-map-model.js。ここは表示と再生だけを持つ。
@@ -641,7 +642,9 @@ async function renderTournament(owner) {
       if (current(owner)) return warmBenchEntry("tournament");
     }).catch(() => {}); // 先読みが失敗しても大会のボタンは使える。
   }
-  card(owner, "tournament", `DAY ${chapterFourTournamentDay(state)}・大会当日`, "会場へ向かう。",
+  const format = progress.match?.craft ? progress.match.craft.tournamentFormat : formatForChapter(4);
+  card(owner, "tournament", `DAY ${chapterFourTournamentDay(state)}・大会当日`,
+    format ? `規定${format.grams}g・審査${format.minutes}分・調整${format.rounds}回` : "会場へ向かう。",
     [button(owner, "大会へ", "start", () => runTournament(owner), true)],
     progress.attempts ? "同じ大会に、もう一度挑む。" : "", CH4_TOURNAMENT_SCENES.start);
 }
@@ -650,7 +653,7 @@ async function renderTournament(owner) {
 async function showChapterFourCommittedResult(result) {
   const ownerState = state;
   const parts = Object.entries(result.parts).map(([key, score]) =>
-    `${({ water: "水入れ", holes: "穴", heat: "炭", shisha: "完成品", care1: "調整1", care2: "調整2" })[key]} ${score.toFixed(1)}`).join(" ／ ");
+    `${({ water: "水入れ", holes: "穴", heat: "炭", shisha: "完成品", care1: "調整1", care2: "調整2", care3: "調整3" })[key]} ${score.toFixed(1)}`).join(" ／ ");
   const match = chapterFourProgress(state).match;
   const votes = result.votes || match?.votes;
   const judgeCount = Object.keys(votes || {}).length;

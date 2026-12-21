@@ -128,7 +128,9 @@ await suite("ch1-eve", async check => {
           assert.equal(s.flags._coal_cube_learned, undefined, "練習だけで心得を習得しない");
           assert(!result.steps.includes("rehearsal:place"), "未習得の配置工程は自動通過する");
           assert.equal(s.flags._craft_practice_runs.length, 1);
-          assert.equal(s.flags._craft_practice_runs[0].adjustments, 2);
+          assert.equal(s.flags._craft_practice_runs[0].adjustments, 1);
+          assert.equal(s.flags._craft_practice_runs[0].careScores.length, 1);
+          assert.equal(Object.values(s.flags._craft_practice_runs[0].mix).reduce((a, b) => a + b, 0), 10);
           assert.equal(s.flags._craft_practice_runs[0].success, true);
           assert(s.flags._ev_rehearsal && s.flags._ch1_eve.practiceDone);
           assert(["good", "great", "rough"].includes(s.rehearsal));

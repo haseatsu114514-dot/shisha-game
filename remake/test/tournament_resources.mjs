@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { formatForChapter } from "../js/craft/tournament-format.js";
 import * as core from "../js/core/state.js";
 import { captureEntryResources, restoreEntryResources, applyAssistRecovery } from "../js/chapters/tournament-resources.js";
 import { drawRivalForm } from "../js/chapters/tournament-ballot.js";
@@ -98,7 +99,7 @@ Object.assign(entrant, { phase: "daily", day: 14, stamina: 52, flavorStock: {} }
 const saves = [], sessions = [], notices = [], played = [], stub = () => {};
 let session;
 const context = vm.createContext({
-  state: entrant, TOURNAMENT_DAY: 14, NIGHT_EVENTS: [], SHOP_FLAVORS: ["lemon"], TONARI: "", TONARI_N: "", STAGE: "",
+  formatForChapter, state: entrant, TOURNAMENT_DAY: 14, NIGHT_EVENTS: [], SHOP_FLAVORS: ["lemon"], TONARI: "", TONARI_N: "", STAGE: "",
   syncNightQueue: stub, runNightPlan: stub, playTsumugiStory: stub, sketchScene: stub,
   prepareFlavorStock: stub, lastNight: stub, warmCraftAssets: () => Promise.resolve([]), warmBenchEntry: () => Promise.resolve([]), clearScreen: stub, initHud: stub,
   showHud: stub, playBgm: stub, dayCard: stub, morningMessages: () => [], deliverLimeMessage: assert.fail,

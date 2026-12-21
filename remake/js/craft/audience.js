@@ -128,7 +128,7 @@ function audienceView(cs, ids, recordReception) {
   const mark = el("b.audience-rating", { hidden: true, dataset: { test: "craft-rating" } });
   const caption = el("span.audience-caption", { text: ids[0] === "hajime" ? "心の声" : "" });
   const reception = recordReception ? el("button.btn.ghost.small", { text:"手応え", title:"ここまでの審査員の受け止め", style:{fontSize:"10px",padding:"1px 4px",minHeight:"0",minWidth:"0",flexShrink:"0"}, disabled:true, dataset:{test:"judge-reception"}, onclick: () => {
-    const names = {mix:"配合",holes:"穴あけ",heat:"炭焼き",steam:"蒸らし",pull:"吸い出し",care:"熱管理",care1:"調整1",care2:"調整2"};
+    const names = {mix:"配合",holes:"穴あけ",heat:"炭焼き",steam:"蒸らし",pull:"吸い出し",care:"熱管理",care1:"調整1",care2:"調整2",care3:"調整3"};
     const rows = Object.entries(cs.judgeReception || {}).map(([key,r]) => el("p", {text:`${names[key]||key}：${displayName(r.judge,state)} ${evaluationOf(r.score).mark}　${r.text}`}));
     modal({title:"ここまでの審査員の手応え",body:el("div",rows)});
   } }) : null;

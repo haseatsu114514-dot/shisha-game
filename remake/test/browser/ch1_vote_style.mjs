@@ -77,10 +77,12 @@ await suite("ch1-vote-style", async (check) => {
     await page.waitForFunction(() => window.__remake.state.tournament?.voteAttempt?.result, null, { timeout: LONG, polling: 200 });
     const p = await voteAttempt(page);
     assert.equal(p.style, "sakurai"); assert.equal(p.rulesVersion, 3);
-    assert.deepEqual(p.attacks, [false, true, true, true], "提供・調整2回とも攻めの帯で終えた");
-    assert.equal(p.lastPoint, "hajime", "攻めた2回目の調整が千翠の最後の1点を取る");
+    assert.deepEqual(p.tournamentFormat, { grams: 10, minutes: 15, rounds: 1 });
+    assert.equal(p.voted, 3);
+    assert.deepEqual(p.attacks, [false, true, true], "提供・調整とも攻めの帯で終えた");
+    assert.equal(p.lastPoint, "hajime", "千翠の最後の1点ははじめに入る");
     assert.equal(p.result.rank, 1);
-    for (const round of [1, 2, 3]) for (const judge of ["uezono", "dr_charcoal", "sensu"])
+    for (const round of [1, 2]) for (const judge of ["uezono", "dr_charcoal", "sensu"])
       assert(p.views[round][judge].hajime >= 4, "攻めた回の評価に上積みが入っている");
     assert.match(await ruleText(page), /第四条　審査/, "桜井式の試合中の規則に審査の条がある");
   }, { pageEntry: `${baseURL}?craft=sakurai` });

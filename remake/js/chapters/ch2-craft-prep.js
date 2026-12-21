@@ -3,7 +3,7 @@
 // 基礎の確認（DAY2〜4）は店の葉（まかない）で一台、調整なし。課題の苺は当日に主催が出すので、まだ使わない。
 // 中間の確認（DAY7〜9。第1章 DAY7 の中間準備にあたる）は店の葉で一台＋調整2回。苺はまだ使わない。
 // DAY6 の検査と「残る匂い」で自分で吸って確かめるのをやめた後なので、味はスミさんが見る。苺の試作（DAY9 夜以降）より前。
-// 最後の通し（DAY11〜12）は本番と同じ一台（苺4g以上・主催支給の苺・調整2回）。工程を選んだ練習も選べる。
+// 最後の通し（DAY11〜12）は本番と同じ一台（15gのうち苺4g以上・主催支給の苺あり・調整2回）。工程を選んだ練習も選べる。
 // どれも1行動・体力16。葉の在庫は減らさず、能力値・大会の加点は付けない（第1章の練習と同じ）。熟練度だけ育つ。
 // tonari で夜の本編がある日（DAY4・5・10・13）は calendar が tonari を塞ぐので、実際に選べるのはその前後の日。
 import { state } from "../core/state.js";
@@ -20,7 +20,7 @@ export const CH2_CRAFT_PREP = Object.freeze([
   Object.freeze({ id: "midcheck", from: 7, until: 9, label: "中間の確認", intro: "ch2_prep_midcheck_intro",
     body: "大会までの折り返し。店の葉で一台作り、吸われた後の調整を2回やる。<br>1行動・体力を使う。葉は減らず、能力値は増えない。" }),
   Object.freeze({ id: "rehearsal", from: 11, until: 12, label: "最後の通し", intro: "ch2_prep_rehearsal_intro",
-    body: "本番と同じ一台（苺4g以上・主催支給の苺・調整2回まで）を、最後に通しておける。<br>1行動・体力を使う。葉は減らず、能力値は増えない。" }),
+    body: "本番と同じ15gのうち、苺を4g以上使う。主催支給の苺も選べる。<br>審査はゲーム内で30分、調整は2回。<br>1行動・体力を使う。葉は減らず、能力値は増えない。" }),
 ]);
 const RESULTS = { basics: ["end", "failed"], midcheck: ["good", "rough", "failed"], rehearsal: ["great", "good", "rough", "burnt", "drill"] };
 export const CH2_CRAFT_PREP_IDS = Object.freeze(CH2_CRAFT_PREP.flatMap(prep =>
@@ -38,7 +38,7 @@ export function craftPrepDue(value = state) {
 }
 
 const average = (...values) => { const f = values.filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : 0; };
-/** 第1章の前日リハーサルと同じ物差し（穴・炭・完成品・調整2回の平均）。 */
+/** 穴・炭・完成品・調整2回の平均。 */
 export function rehearsalGrade(cs, computeShisha) {
   if (!cs || cs.failed) return "burnt";
   const score = average(cs.holes?.score, cs.heat?.score, computeShisha(cs).craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score);

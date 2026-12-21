@@ -550,7 +550,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   }),
   tanukish_lid: Object.freeze({
     id: "tanukish_lid", type: "hms", widthFactor: 1.08, stabilityBonus: 5,
-    fitNote: "20gのストレートハガルを除くボウル",
+    fitNote: "通常容量20gのストレートハガルを除くボウル",
     summary: "ロートスより適温帯が8%広く、熱安定が3高い。",
   }),
   winkwink_hagal: Object.freeze({

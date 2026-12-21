@@ -1,4 +1,5 @@
 // 選ぶ前に、一式の特徴を読む。採点や温度の計算は既存モデルに任せる。
+import { tournamentFormat } from "./tournament-format.js";
 import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { equipSpecOf, temperatureBands, handlingFactor, usesCraftEquipment } from "./temperature-model.js";
@@ -17,8 +18,9 @@ export function equipmentPreview(cs, { candidate = false, create = el, showArt =
   const style = usesCraftEquipment(cs) && matchingEquipmentStyle(bowlItem, DB.equipById[cs.equip.hms]);
   const warmup = heat.power * heat.steamFactor * handlingFactor(cs, "steamRate");
   const response = heat.pullResponse * handlingFactor(cs, "pullRate");
+  const format = tournamentFormat(cs);
   const rows = [
-    ["葉を詰める量", `最大${bowl?.capacity || DB.equipById[cs.equip.bowl]?.capacity || 12}g`],
+    ["葉を詰める量", format ? `大会規定 ${format.grams}g（全ハガル共通）` : `最大${bowl?.capacity || bowlItem?.capacity || 12}g`],
     ["適温の合わせやすさ", `適温幅 ×${width.toFixed(2)}（道具一式の補正）`],
     ["熱の安定", `仕上がり補正 +${hms?.stabilityBonus || 0}`],
     ["炭3個の加熱", `×${heat.power.toFixed(2)}。大きいほど熱が強く入る`],

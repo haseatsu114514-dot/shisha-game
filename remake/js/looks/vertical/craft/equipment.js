@@ -1,3 +1,5 @@
+import { bowlCapacity } from "../../../craft/tournament-format.js";
+import { equipmentUse } from "../../../craft/flavor-guide.js";
 import { el } from "../../../core/util.js";
 import { DB } from "../../../core/data.js";
 import { rokuroShape } from "../../../core/rokuro.js";
@@ -6,16 +8,16 @@ import { heatDelta, temperatureAfterSteam, careCoolingRate } from "../../../craf
 import { temperatureBands, usesCraftEquipment, heatPreference } from "../../../craft/temperature-model.js";
 
 const tips = {
-  silicone_bowl: "12g。一口が穏やか。低温の香りを狙うときに。高めの葉は長めに蒸らそう。",
-  hagal_80beat: "15g。上げ下げが素直な普段使いの器。強く吸うと一口で大きく動く。",
-  nightside_premier_hagal: "15g。合わせた温度がぶれにくい。大きく戻すときは早めに。",
-  suyaki_hagal: "20g。長めに蒸らすと芯まで温まり、調整まで熱が残る。過熱も戻しにくい。",
-  kumogama_phunnel: "16g。提供と最初の調整を近い適温で終えると香りが残る。",
-  rokuro_tsutsu: "18g。熱がこもって早く温まる。上がりすぎたら早めに戻そう。",
-  rokuro_wan: "15g。示温釉の色で、蒸らし温度がいちばん読みやすい。",
-  rokuro_hira: "13g。ひと口で熱が大きく動き、すぐ冷める。小さく吸って合わせよう。",
+  silicone_bowl: "一口が穏やか。低温の香りを狙うときに。高めの葉は長めに蒸らそう。",
+  hagal_80beat: "上げ下げが素直な普段使いの器。強く吸うと一口で大きく動く。",
+  nightside_premier_hagal: "合わせた温度がぶれにくい。大きく戻すときは早めに。",
+  suyaki_hagal: "長めに蒸らすと芯まで温まり、調整まで熱が残る。過熱も戻しにくい。",
+  kumogama_phunnel: "提供と最初の調整を近い適温で終えると香りが残る。",
+  rokuro_tsutsu: "熱がこもって早く温まる。上がりすぎたら早めに戻そう。",
+  rokuro_wan: "示温釉の色で、蒸らし温度がいちばん読みやすい。",
+  rokuro_hira: "ひと口で熱が大きく動き、すぐ冷める。小さく吸って合わせよう。",
   lotos_hagal: "炭を直接載せて通気を選べる。アルミを張ると穴あけが加わる。",
-  tanukish_lid: "適温の幅が広く、熱が安定しやすい。20gのストレートハガルには使えない。",
+  tanukish_lid: "適温の幅が広く、熱が安定しやすい。通常容量20gのストレートハガルには使えない。",
   winkwink_hagal: "交換した炭が遅れて効き、温かさが続く。少し早めに交換しよう。",
   amaburst_hms: "一口で熱が動く。高温へ早く届くので、狙いに届いたらキープしよう。",
   lotos_plus: "一口が穏やかで、調整中もぶれにくい。熱を一気に戻すのは苦手。",
@@ -26,7 +28,7 @@ const tips = {
   cube_charcoal: "早く温まり煙が太くなる。もう一口で熱が上がりすぎないか見よう。",
 };
 
-function tip(item) {
+function tip(item, cs) {
   const shape = rokuroShape(item.id);
   if (shape && item.family === "phunnel") return tips[`rokuro_${shape}`] + " 葉は中央の穴の周りに詰める。";
   if (tips[item.id]) return tips[item.id];
@@ -35,11 +37,12 @@ function tip(item) {
     const leaf = DB.flavorById[gift.flavor];
     return `素焼きはゆっくり温めよう。${leaf?.short_name || leaf?.name || "対応する葉"}を${gift.min_grams}g以上で香りが立つ。`;
   }
-  return item.id.startsWith("suyaki_") ? tips.suyaki_hagal : item.description;
+  if (item.id.startsWith("suyaki_")) return tips.suyaki_hagal;
+  return item.type === "bowl" ? equipmentUse(item, cs).use : item.description;
 }
 
 function sample(equip, session) {
-  const cs = { equip, mode: session.mode, rokuroPieces: session.rokuroPieces, mixInfo: { total: 12 }, steamSeconds: 480, place: "triangle" };
+  const cs = { equip, mode: session.mode, rokuroPieces: session.rokuroPieces, mixInfo: { total: bowlCapacity(session, 12) }, steamSeconds: 480, place: "triangle" };
   return [
     Math.round(temperatureAfterSteam(cs, 480) * 100),
     Math.round(heatDelta(cs, .15) * 100),
@@ -52,7 +55,7 @@ function sample(equip, session) {
 export function equipmentComparisons(cs, items) {
   const before = sample(cs.equip, cs);
   return items.map(item => ({
-    item, before, values: sample({ ...cs.equip, [item.type]: item.id }, cs), note: tip(item),
+    item, before, values: sample({ ...cs.equip, [item.type]: item.id }, cs), note: tip(item, cs),
   }));
 }
 
@@ -85,11 +88,11 @@ export function mountPortraitEquipment(stage) {
       ({ button, item: DB.equipById[button.dataset.test?.slice(4)] })).filter(choice => choice.item);
     if (!choices.length) return;
     const rows = equipmentComparisonRows(cs, choices.map(choice => choice.item));
-    for (const { button, item } of choices) if (!item.family) button.append(el("small.vt-gear-tip", { text: tip(item) }));
+    for (const { button, item } of choices) if (!item.family) button.append(el("small.vt-gear-tip", { text: tip(item, cs) }));
     const original = panel.querySelector('[data-test="setup-compare"]');
     const compare = el("details.vt-gear-compare", { dataset: { test: "vt-gear-compare" } }, [
       el("summary", { text: "同じ一口で見比べる" }),
-      el("p", { text: "晴れ・葉12g・炭3個で8分。矢印は今の装備 → 候補。蒸らし後と一口の変化は焦げる温度を100%とした目安。冷める速さは標準が100%。" }),
+      el("p", { text: `晴れ・葉${bowlCapacity(cs, 12)}g・炭3個で8分。矢印は今の装備 → 候補。蒸らし後と一口の変化は焦げる温度を100%とした目安。冷める速さは標準が100%。` }),
       el("ul", rows),
       original ? el("button.btn.small", { type: "button", text: "容量・熱安定・アルミの詳細", onclick: () => original.click() }) : null,
     ]);

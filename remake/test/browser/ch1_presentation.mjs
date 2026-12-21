@@ -179,14 +179,14 @@ await suite("ch1-presentation", async check => {
       assert(list.scroll && list.horizontalFits && list.overflow === "auto");
       await select(page, '[data-test="mix-plus-grape"]', touch);
       assert.match(await page.locator('[data-test="mix-taste"]').textContent(), /グレープ/);
-      for (let i = 0; i < 9; i++) await select(page, '[data-test="mix-plus-grape"]', touch);
+      for (let i = 0; i < 7; i++) await select(page, '[data-test="mix-plus-grape"]', touch);
       assert(await page.locator('[data-test="mix-ok"]').isDisabled());
       for (let i = 0; i < 2; i++) await select(page, '[data-test="mix-plus-lemon"]', touch);
       assert(!await page.locator('[data-test="mix-ok"]').isDisabled());
       await assertParkedThermometer(page, { selected: true });
       await assertFits(page, ".mix-temperature-preview, .mix-temperature, .mix-temperature-legend");
       await select(page, '[data-test="mix-ok"]', touch); await page.evaluate(() => V.running);
-      assert.equal(await page.evaluate(() => V.core.state.flavorStock.grape), 20);
+      assert.equal(await page.evaluate(() => V.core.state.flavorStock.grape), 22);
       assert.equal(await page.evaluate(() => V.core.state.flavorStock.lemon), 30); // 課題のレモンは大会支給（オーナー決定 2026-10-28）で私物在庫は減らない。
     }, options);
     await check(`${device}-gift-bowl-leaf-plane`, async page => {

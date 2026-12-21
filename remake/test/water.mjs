@@ -501,6 +501,19 @@ await check("real practice orchestration puts confirmed water between SETUP and 
   assert.equal(history.practiceRecords().at(-1).water, model.WATER.neutral);
   assert.deepEqual(tips, ["", "", "81,82"], "Only the final result card reviews the cup, including its current adjustment");
   assert.deepEqual(cs.careHistory.map(care => care.score).join(","), "81,82", "Review does not modify recorded adjustments");
+  for (const [chapter, grams, rounds] of [[1, 10, 1], [2, 15, 2], [3, 20, 3], [4, 20, 3]]) {
+    state.state.chapter = chapter;
+    tips.length = 0;
+    const rehearsal = await practice.runFullPractice({ kind: "rehearsal" });
+    assert.equal(rehearsal.tournamentFormat.grams, grams);
+    assert.equal(rehearsal.careHistory.length, rounds);
+    assert.equal(history.practiceRecords().at(-1).adjustments, rounds);
+    assert.deepEqual(tips, [...Array(rounds).fill(""), rehearsal.careHistory.map(c => c.score).join(",")],
+      "Only the final care turn shows the complete review");
+  }
+  const free = await practice.runFullPractice();
+  assert.equal(free.tournamentFormat, undefined, "Ordinary practice keeps its own format");
+  assert.equal(free.careHistory.length, 2);
   session.namespace.craftTest.auto = null;
 });
 console.log(`${checks} water checks passed; browser rendering/real pointer capture not covered by DOM adapter.`);

@@ -128,7 +128,7 @@ await suite("shop-practice-stock", async check => {
   await check("tournament-caps-and-consumes-only-carried-leaves", async page => {
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"), craft = await import("./js/craft/session.js"), steps = await import("./js/craft/steps.js");
-      core.newGame(); core.state.flavorStock = { double_apple: 10, lemon: 3 }; core.state.flavors = ["double_apple", "lemon"];
+      core.newGame(); core.state.flavorStock = { double_apple: 8, lemon: 3 }; core.state.flavors = ["double_apple", "lemon"];
       craft.craftTest.auto = null;
       window.__mix = craft.newSession("tournament"); craft.openBench(__mix);
       window.__mixDone = false; steps.stepMix(__mix).then(() => { window.__mixDone = true; });
@@ -136,7 +136,8 @@ await suite("shop-practice-stock", async check => {
     await page.locator('[data-test="mix-ok"]').waitFor();
     assert.equal(await page.locator('[data-test="mix-plus-blueberry"]').count(), 0);
     for (let n = 0; n < 12; n++) await page.locator('[data-test="mix-plus-double_apple"]').click();
-    assert.equal(await page.locator('.flavor-row[data-flavor="double_apple"] .fr-g').textContent(), "10g");
+    assert.equal(await page.locator('.flavor-row[data-flavor="double_apple"] .fr-g').textContent(), "8g");
+    assert.equal(await page.locator('[data-test="mix-ok"]').isEnabled(), false);
     for (let n = 0; n < 2; n++) await page.locator('[data-test="mix-plus-lemon"]').click();
     await page.locator('[data-test="mix-ok"]').click(); await page.waitForFunction(() => window.__mixDone);
     // 課題のレモンは大会支給で私物から減らない（オーナー決定 2026-10-28・9e99f279, Refs #1052）。持ち込みのダブルアップルだけ減る。

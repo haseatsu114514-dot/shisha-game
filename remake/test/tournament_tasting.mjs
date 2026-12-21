@@ -1,4 +1,9 @@
 import assert from "node:assert/strict";
+import { formatForChapter } from "../js/craft/tournament-format.js";
+import { judgeDeductionReason, judgeTastingNote } from "../js/craft/feedback.js";
+import { drawMatchBonus } from "../js/craft/draw-feel.js";
+import { ballotTastingComment } from "../js/craft/judge-ballot-comment.js";
+import { allRecordedTemperaturesIdeal } from "../js/craft/temperature-records.js";
 import { SPECIALTIES, tastingAt, tastingScore } from "../js/craft/tasting.js";
 import { JUDGE_TASTING } from "../js/core/judge-preferences.js";
 import { beginCh1Votes, castCh1Votes, sakuraiMine } from "../js/craft/ch1-votes.js";
@@ -21,6 +26,38 @@ const session = () => ({
     heatStability: 84, burnRisk: 16, craftQuality: 82 } },
   careHistory: [{ ...ideal }, { ...ideal }],
 });
+// 最終回は章で異なる。終了前の票では未来の温度・香りに触れない。
+const endings = [];
+for (const [chapter, count] of [[1, 1], [2, 2], [3, 3], [4, 3]]) {
+  const sample = { ...session(), chapter, tournamentFormat: formatForChapter(chapter),
+    waterResult: { drawFeel: "普通" }, careHistory: Array.from({ length: count }, () => ({ ...ideal })) };
+  const end = count + 1;
+  assert.equal(tastingAt(sample, end + 1), null);
+  assert.equal(judgeTastingNote(sample, "sensu", end - 1), null);
+  assert.equal(drawMatchBonus("sensu", end - 1, sample), 0);
+  assert.equal(drawMatchBonus("sensu", end, sample), 2);
+  assert.equal(allRecordedTemperaturesIdeal(sample), true);
+  endings.push(tastingAt(sample, end).aroma);
+  const durable = clone(sample);
+  durable.pull.tasting.duration = 70;
+  assert.equal(tastingAt(durable, end).aroma, 93, "持ちが十分なら規定量だけで優劣をつけない");
+  const before = tastingAt(sample, end - 1);
+  const complete = tastingScore(sample, end, "sensu", 90);
+  sample.careHistory[count - 1] = cold;
+  assert(tastingScore(sample, end, "sensu", 90) < complete);
+  assert.deepEqual(tastingAt(sample, end - 1), before);
+  assert.equal(allRecordedTemperaturesIdeal(sample), false);
+  const note = judgeTastingNote(sample, "sensu");
+  assert.equal(note.item, "care" + count);
+  const noTasting = { tournamentFormat: sample.tournamentFormat, parts: { [note.item]: 60 } };
+  assert.equal(judgeDeductionReason(noTasting).item, note.item);
+  assert(judgeDeductionReason(noTasting, "sensu").text.startsWith("調整" + count));
+  assert.equal(ballotTastingComment("sensu", chapter === 1 ? 3 : 4, sample, []), note.ballot);
+  sample.careHistory.pop();
+  assert.equal(tastingAt(sample, end), null);
+  assert.equal(allRecordedTemperaturesIdeal(sample), false);
+}
+assert(endings.every((aroma, i) => i === 0 || endings[i - 1] > aroma), "longer cups require stronger retention");
 const cs = session(), first = tastingAt(cs, 1);
 assert.deepEqual(Object.keys(SPECIALTIES).sort(), Object.keys(JUDGE_TASTING).sort());
 assert.equal(tastingAt(cs, 0), null);

@@ -88,18 +88,18 @@ await suite("craft-layout-2190", async check => {
       await page.locator('[data-test="mix-ok"]').click();
       return page.evaluate(async () => { await window.discoveryMix; return structuredClone(window.__remake.state.recipes); });
     });
-    // 第4章の大会（自由課題）: ピーチ9・ミント3は「白桃ソルベ」（ピーチ3：ミント1）どおり
-    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 9, mint: 3 } }),
+    // 第4章の大会（自由課題）: ピーチ15・ミント5は「白桃ソルベ」（ピーチ3：ミント1）どおり
+    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 15, mint: 5 } }),
       { peach_sorbet: { day: 6, tournament: true } });
     await page.locator(".toast").filter({ hasText: "レシピ帳に書き加えた「白桃ソルベ」" }).first().waitFor({ state: "attached" });
-    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 8, mint: 4 } }),
+    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 14, mint: 6 } }),
       { peach_sorbet: { day: 6, tournament: true } }, "1g off is still close enough");
-    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 6, mint: 6 } }), {}, "a distant ratio is not a find");
+    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 10, mint: 10 } }), {}, "a distant ratio is not a find");
     assert.deepEqual(await make({ mode: "rehearsal", chapter: 4, grams: { peach: 9, mint: 3 } }), {}, "store practice stays UXC04");
     // 第2章の課題を満たす「いちごの酸っぱい顔」（1：1）で味覚不調による制限を確かめる。
-    assert.deepEqual(await make({ mode: "tournament", chapter: 2, distant: true, grams: { strawberry: 6, lemon: 6 } }), {},
+    assert.deepEqual(await make({ mode: "tournament", chapter: 2, distant: true, grams: { strawberry: 8, lemon: 7 } }), {},
       "no find while the taste is distant");
-    assert.deepEqual(await make({ mode: "tournament", chapter: 2, grams: { strawberry: 6, lemon: 6 } }),
+    assert.deepEqual(await make({ mode: "tournament", chapter: 2, grams: { strawberry: 8, lemon: 7 } }),
       { mix_008: { day: 6, tournament: true } });
     // レシピ帳: 大会で見つけた一台は、まだ話を聞いていないので「PEPPERMINT仕込み」のメモを出さない（交流の時系列）
     await page.evaluate(async () => {

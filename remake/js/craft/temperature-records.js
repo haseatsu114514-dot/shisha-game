@@ -1,3 +1,4 @@
+import { careRecords } from "./tournament-format.js";
 import { equipSpecOf, isIdealTemperature, temperatureBands, usesCraftEquipment } from "./temperature-model.js";
 
 // 各工程の終了時に記録した温度の成否。最後の葉の傷みで過去の適温帯を狭めない。
@@ -31,7 +32,7 @@ export function bowlAromaBonus(cs, bands = temperatureBands(cs)) {
 }
 
 export function recordedTemperatureStates(cs) {
-  const rounds = [cs?.pull, cs?.careHistory?.[0], cs?.careHistory?.[1]];
+  const rounds = [cs?.pull, ...careRecords(cs)];
   return rounds.map(recordedTemperatureState);
 }
 

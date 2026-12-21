@@ -728,12 +728,12 @@ await suite('ch2-tournament',async check=>{
       return p?.attempts===2&&p.voted>=1&&!p.result&&structuredClone(s);},null,{timeout:90000})).jsonValue();
     assert.equal(retried.flags._ch2_tournament.history.length,1);
     assert(Object.values(retried.flags._ch2_tournament.votes).every(row=>Object.values(row).every(n=>n===0)),'No points before the final vote');
-    assert.equal(retried.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    assert.equal(retried.flavorStock.double_apple,before.flavorStock.double_apple-11);
     assert.equal(retried.money,before.money);assert.deepEqual(retried.tournament,before.tournament);
     // 結果まで作り切ると、記録は負けた一台と再挑戦の一台の2つ。葉は再挑戦の一台分のまま、所持金は優勝賞金の分だけ動く。
     await page.locator(t('result')).waitFor({timeout:90000});const finished=await get(page),p=finished.flags._ch2_tournament;
     assert.equal(p.history.length,2);assert.equal(p.history[0].rank,loss.flags._ch2_tournament.result.rank);
-    assert.equal(finished.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    assert.equal(finished.flavorStock.double_apple,before.flavorStock.double_apple-11);
     assert.equal(finished.money,before.money+(p.prizeReceived||0));
     await assertFits(page,'.ch2-contest .btn, .ch2-contest-rival');
   },{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
@@ -755,20 +755,26 @@ await suite('ch2-tournament',async check=>{
     await assertCraftProgress(page);
     await capture(page,touch?'touch-mix-header':'pc-mix-header');
     for(let n=0;n<4;n++)await press(dt('mix-plus-afsahr_strawberry'));
-    for(let n=0;n<8;n++)await press(dt('mix-plus-double_apple'));
+    for(let n=0;n<10;n++)await press(dt('mix-plus-double_apple'));
+    assert(await page.locator(dt('mix-ok')).isDisabled(), '14gでは県大会の規定量に届かない');
+    await press(dt('mix-plus-double_apple'));
+    assert(await page.locator(dt('mix-ok')).isEnabled(), '課題4gと持ち込み11gで規定量に達する');
     const before=await get(page);
     await page.clock.resume();
     await reload(page,touch);await page.locator(dt('mix-plus-afsahr_strawberry')).waitFor();
     let s=await get(page);assert.deepEqual(s.flavorStock,before.flavorStock);assert.equal(s.flags._ch2_tournament.step,1);
     for(let n=0;n<4;n++)await press(dt('mix-plus-afsahr_strawberry'));
-    for(let n=0;n<8;n++)await press(dt('mix-plus-double_apple'));
+    for(let n=0;n<10;n++)await press(dt('mix-plus-double_apple'));
+    assert(await page.locator(dt('mix-ok')).isDisabled(), '14gでは県大会の規定量に届かない');
+    await press(dt('mix-plus-double_apple'));
+    assert(await page.locator(dt('mix-ok')).isEnabled(), '課題4gと持ち込み11gで規定量に達する');
     await assertFits(page,dt('mix-ok'));await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto='good';});
     // 最終評価だけの試合（FVO01）は途中の板が無いので、結果の板で票と葉の消費を確かめる。
     await press(dt('mix-ok'));await page.locator(t('result')).waitFor({timeout:90000});
-    s=await get(page);assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    s=await get(page);assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-11);
     const snapshot=structuredClone(s.flags._ch2_tournament.votes);
     await reload(page,touch);await page.locator(t('result')).waitFor();s=await get(page);assert.deepEqual(s.flags._ch2_tournament.votes,snapshot);
-    assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-11);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
   for (const touch of [false,true]) await check(`continue-menu-${touch?'touch':'pc'}`,async page=>{
     const press=sel=>touch?page.locator(sel).tap():page.locator(sel).click();

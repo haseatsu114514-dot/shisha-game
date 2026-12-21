@@ -14,7 +14,7 @@ const { newGame, readSlotMigrated } = await import("../js/core/state.js");
 const research = await import("../js/daily/home-research.js");
 const home = await import("../js/daily/home-shisha.js");
 const rig = await import("../js/daily/home-rig.js");
-const { evaluateMix } = await import("../js/craft/steps.js");
+const { evaluateMix, isTournamentFlavorLegal } = await import("../js/craft/steps.js");
 const { captureImpression, mixFinish } = await import("../js/craft/mix-impression.js");
 const { temperatureBands } = await import("../js/craft/temperature-model.js");
 
@@ -193,11 +193,17 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
   const s = newGame();
   growth.ensureGrowth(s).nodes = ["K02"];
   s.recipes = Object.fromEntries(DB.recipes.map(r => [r.id, { day: 1 }]));
-  const options = growthRecallOptions(s, DB.recipes, DB.flavorById, Object.keys(DB.flavorById));
-  assert.equal(options.length, DB.recipes.length);
-  for (const { id, mix } of options) {
-    assert.equal(Object.values(mix).reduce((a, b) => a + b, 0), 12);
-    assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).recipe?.id, id, id);
+  // 家用のほか、各大会までに発売された葉だけで作れる組の目安も整数gで再現する。
+  for (const [chapter, weight] of [[0, undefined], [1, 10], [2, 15], [3, 20], [4, 20]]) {
+    const allowed = Object.keys(DB.flavorById).filter(id => !chapter || isTournamentFlavorLegal(id, chapter));
+    const families = new Set(allowed.map(id => DB.flavorById[id].family || id));
+    const options = growthRecallOptions(s, DB.recipes, DB.flavorById, allowed, weight);
+    assert.equal(options.length, DB.recipes.filter(r => r.flavors.every(f => families.has(f))).length);
+    for (const { id, mix } of options) {
+      assert.equal(Object.values(mix).reduce((a, b) => a + b, 0), weight ?? 12);
+      assert(Object.values(mix).every(g => Number.isInteger(g) && g >= 1));
+      assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).recipe?.id, id, id);
+    }
   }
 }
 
