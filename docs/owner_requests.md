@@ -9,6 +9,14 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-21 つむぎのタブレットと第5章のバイト動機（TSG61）
+
+オーナー「新しいタブレットや機材を買いたいし時間もできたからバイトするって感じで」。ゲーム中につむぎがタブレットを買い替える場面は置かない（ひびの入った今の端末の絵を差し替える手間を避ける）。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| TSG61 | ✅ 本PR | **タブレットは買い替えない／第5章のバイト動機** → 恋人の段階会話 `lover_tsumugi_lv5` から、新しいタブレットへの持ち替え・古い端末のしまい込みを外し、ひびの入った今のタブレットを使い続ける。第5章の面接 `ch5_tsumugi_interview` に「……時間、できたので。……新しいタブレットと、機材、買いたくて」を足す。人物資料・物語資料・`characters.json` も合わせる。CG画像は触らない。 |
+
 ## 2026-12-21 ミニゲームの手応えを締める（MGD01〜07）
 
 オーナー「これ適応して」（吸い出しが簡単に感じる原因と、穴あけ・炭焼き・雑念よけの締め方の調査結果に対して）。
