@@ -6,8 +6,8 @@ import { suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const PREFIX = { 2: "ch2-tournament", 3: "ch3-aftermath", 4: "ch4", 5: "ch5" };
-// 150 EXP times the chapter multiplier (growth.js CHAPTER_MULT: 1.25 / 1.5 / 1.75 / 2).
-const CLEAR_EXP = { 2: 188, 3: 225, 4: 263, 5: 300 };
+// 600 EXP times the chapter multiplier (growth.js CHAPTER_MULT: 1.25 / 1.5 / 1.75 / 2).
+const CLEAR_EXP = { 2: 750, 3: 900, 4: 1050, 5: 1200 };
 const PEOPLE = ["ageha", "kumicho", "kuraudo", "pakki", "uezono", "dr_charcoal", "sensu", "hajime", "sumi", "naru"];
 
 // A save just before the chapter's last scene (chapter 2: its completion card, see below), resumed in place.
@@ -106,17 +106,20 @@ const VIEWS = [
   ["740", { viewport: { width: 740, height: 320 }, hasTouch: true, isMobile: true }, 20, true],
   ["pc-reduce", { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" }, 20, false],
 ];
-// What the clear EXP gives from there: a plain level (chapter 5's 300 EXP crosses two, shown as one
-// "Lv.15 →" plate), or the Lv.20 milestone with its colored fire.
-const REWARD = (chapter, short) => short === 20 ? { to: 20, label: /Lv\.20　火種 ＋3　紅火 ＋1$/, fires: ["×3", "×1"], white: 3, red: 1 }
-  : chapter === 5 ? { to: 17, label: /Lv\.17　火種 ＋4$/, fires: ["×4"], white: 4, red: 0 }
-  : { to: 16, label: /Lv\.16　火種 ＋2$/, fires: ["×2"], white: 2, red: 0 };
+// The plate combines all levels gained, including the extra white and red fires at Lv.20.
+function expectedReward(chapter, short) {
+  const to = (short === 20 ? { 2: 22, 3: 22, 4: 23, 5: 23 } : { 2: 18, 3: 19, 4: 19, 5: 20 })[chapter];
+  const red = to >= 20 ? 1 : 0;
+  const white = (to - (short - 1)) * 2 + red;
+  const label = `LEVEL UP Lv.${to}　火種 ＋${white}${red ? "　紅火 ＋1" : ""}`;
+  return { to, white, red, label, fires: red ? [`×${white}`, "×1"] : [`×${white}`] };
+}
 
 await suite("chapter-clear-levelup-3938", async check => {
   for (const chapter of [2, 3, 4, 5]) for (const [label, options, short, later] of VIEWS) {
     await check(`ch${chapter}-${label}`, async page => {
       page.setDefaultTimeout(60000);
-      const before = await openLastStep(page, chapter, short), reward = REWARD(chapter, short);
+      const before = await openLastStep(page, chapter, short), reward = expectedReward(chapter, short);
       const card = page.locator(dt(`${PREFIX[chapter]}-complete`));
       if (chapter === 2) {
         // Chapter 2 awards the EXP at the night LIME, before the closed-shop scene. Read quickly (or on an old
@@ -131,13 +134,13 @@ await suite("chapter-clear-levelup-3938", async check => {
       assert.equal(await card.evaluate(n => n.matches(".ch2-contest.chapter-clear")), true);
       const level = page.locator(`.lvup.show[data-kind="level"][data-from="${short - 1}"][data-to="${reward.to}"]`);
       await level.waitFor();
-      assert.match(await level.getAttribute("aria-label"), reward.label);
+      assert.equal(await level.getAttribute("aria-label"), reward.label);
       assert.deepEqual(await level.locator(".lvup-fire b").allTextContents(), reward.fires);
       await unobscured(level);
       if (options.reducedMotion === "reduce") {
         assert.equal(await level.evaluate(n => n.classList.contains("still") && getComputedStyle(n).animationName === "none"), true);
       }
-      // The reward itself is unchanged: the chapter-clear 150 EXP (these saves log no breadth) and the level's hidane.
+      // Check the chapter-scaled 600 EXP (these saves log no breadth) and every level’s hidane.
       const after = await page.evaluate(async chapter => {
         const { state } = await import("./js/core/state.js");
         return { phase: state.phase, level: state.growth.level, cleared: state.growth.cleared.includes(chapter),
