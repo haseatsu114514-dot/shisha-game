@@ -281,7 +281,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
   to { opacity: 1; mask-position: 0% 0; }
 }
 
-/* 全工程で管の起点と長さを揃える。低温側の圧縮は内側の --th-span のみ。
+/* 全工程で管の起点と長さを揃える。低温側の延長は内側の --th-span に反映する。
    縦が短い時は半円盤と操作部（16.5u＋余白0.5u）が収まる空間を確保する。 */
 .vtc-thermo {
   position: absolute; z-index: 5; right: calc(1.1 * var(--u)); width: calc(5.8 * var(--u));

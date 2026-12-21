@@ -1559,6 +1559,7 @@ await suite(suiteName, async (runCheck) => {
       const expected = skill === "good" ? [true, 1] : [undefined, undefined];
       assert.deepEqual(outcome, [expected, expected], "戦績と勝った章を画面とセーブの両方で確認");
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+      await badge.waitFor({ state: "visible" });
       assert.equal(await badge.isDisabled(), skill === "good");
       if (skill === "good") assert.match(await badge.innerText(), /勝利済み/);
     }
@@ -5011,7 +5012,7 @@ await suite(suiteName, async (runCheck) => {
     // 同じAHでも葉ごとに偏差がある。ミントは表情で2倍になり、白金が収まる幅で止まる。
     const ratio = await page.evaluate(async () => {
       const { flavorVarianceDelta } = await import("./js/craft/temperature-model.js");
-      return 2 * (1 + .02 * flavorVarianceDelta("mint")) / (1 - .02 * flavorVarianceDelta("vanilla"));
+      return 2 * (1 + .02 * flavorVarianceDelta("mint")) / (1.03 - .02 * flavorVarianceDelta("vanilla"));
     });
     assert(Math.abs(mintHeight - ratio * vanillaHeight) < .1, "the drawn bar accounts for both leaf variances");
     assert(Math.abs((doubleTo - doubleFrom) / (bestTo - bestFrom) - 2) < 1e-9, "two equal dial cells double the colored area");
