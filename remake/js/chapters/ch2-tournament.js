@@ -20,6 +20,8 @@ import { difficultyEvidence } from "../core/cycle-start.js";
 import { layers, showScreen, setBg, enterScene, imageReady, withChapterLoading } from "../core/ui.js";
 import { maxStamina } from "../core/stats.js";
 import { awardTournamentExp, awardChapterClearExp } from "../core/growth.js";
+import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { recordTournamentLoss, retryAssistOffer, applyRetryAssistChoice } from "./retry-assist.js";
 import { chosenAssistLevel } from "../craft/retry-assist-level.js";
 import { applyAssistRecovery } from "./tournament-resources.js";
@@ -433,7 +435,7 @@ async function drive(owner) {
         p.craft = clone(cs);
         castVotes(p, round, quality, null, difficultyForRun(state, difficultyEvidence(state)));
         p.stage = p.step === STEPS.length ? "tasting" : round === 0 || p.finalOnly ? "craft" : "votes";
-        if (p.stage === "tasting") { const result = recordResult(state, cs.total); awardTournamentExp(result.rank, cs); }
+        if (p.stage === "tasting") { const result = recordResult(state, cs.total); if (result.rank === 1) notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix); awardTournamentExp(result.rank, cs); }
       } })) continue;
     } else if (p.stage === "tasting") {
       owner.cs ||= clone(p.craft);

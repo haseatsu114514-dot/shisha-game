@@ -1,7 +1,9 @@
 // 第4章runnerから共通の実制作へ。工程ごとに保存し、LOADでは未確定工程だけ巻き戻す。
 import { state, save } from "../core/state.js";
-import { loadTournamentCraftDialogue } from "../core/data.js";
+import { DB, loadTournamentCraftDialogue } from "../core/data.js";
 import { awardTournamentExp } from "../core/growth.js";
+import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { maxStamina } from "../core/stats.js";
 import { chooseRetryAssist, applyRetryAssistChoice } from "./retry-assist.js";
 import { chosenAssistLevel } from "../craft/retry-assist-level.js";
@@ -147,7 +149,7 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
     // 最終評価だけの試合（FVO03）は途中の板を出さない。
     const prepStandings = p.step === 8 && !cs.failed && !p.finalOnly ? { ...p, votes: votesBefore } : null;
     finishChapterFourStep(state, cs);
-    if (p.result) awardTournamentExp(p.result.rank, cs);
+    if (p.result) { if (p.result.rank === 1) notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix); awardTournamentExp(p.result.rank, cs); }
     save();
     // 投票が動いた工程の後は、第2・3章と同じく途中順位を見せる（最後の票は結果画面が見せる）。
     if (prepStandings) { await showChapterFourStandings(prepStandings, { before: {} }); requireCurrent(); }

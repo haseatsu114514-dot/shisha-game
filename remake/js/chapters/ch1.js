@@ -20,6 +20,8 @@ import { difficultyForRun } from "../core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../core/cycle-start.js";
 import { voteStyleFrom } from "../core/vote-style.js";
 import { addMoney, maxStamina, addStamina, gainStat } from "../core/stats.js";
+import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { awardTournamentExp, awardChapterClearExp } from "../core/growth.js";
 import { playBgm, preloadBgm, stopBgm, SE } from "../core/audio.js";
 import { play, hooks } from "../vn/engine.js";
@@ -670,6 +672,9 @@ async function naruMatch(progress) {
     // 提供前に崩れても勝負は講評まで進む（負け扱い）。結果は保存して、LOAD後も同じ講評を読む。
     progress.failed = cs.failed || null;
     progress.match = judgeNaruMatch(cs, cs.failed ? null : computeShisha(cs));
+    if (progress.match.result === "win") {
+      notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix);
+    }
     progress.practiceDone = true;
     save();
     await playDuelResult("naru", progress.match, current);
@@ -1005,6 +1010,7 @@ async function tournamentDay({ retry = false } = {}) {
 
   if (out.rank === 1) {
     state.tournament.victory = { step: 0, revealed: false, voteMix: { ...cs.mix } };
+    notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix);
     save();
     // 千翠の二口 →「もうだめだ」→ 10カウント → プチュン → 千翠の持ち点10が先頭のはじめへ入り、優勝を締める（逆転ではない・#1282）
     // 審査待ちのなるの一言は、実際の調整実績（安定／立て直し／終盤帯外／記録不足）に合わせて差し替える。

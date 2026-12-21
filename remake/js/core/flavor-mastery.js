@@ -47,6 +47,14 @@ export function gainFlavorExperience(s, mix, budget, flavors = {}, { growth = tr
     return { id, before, level: masteryLevel(s, id, flavors), delta };
   });
 }
+export const BATTLE_MASTERY_PER_GRAM = 0.2;
+export const BATTLE_MASTERY_MAX = 2.4;
+/** 一対一と大会で勝ったときだけ。使った配合の総量に応じて、勝利確定の保存と同時に加える（#5902）。 */
+export function gainBattleMastery(s, mix, flavors = {}) {
+  const total = Object.values(mix || {}).reduce((sum, g) => sum + (Number.isFinite(g) && g > 0 ? g : 0), 0);
+  if (!total) return [];
+  return gainFlavorExperience(s, mix, Math.min(total * BATTLE_MASTERY_PER_GRAM, BATTLE_MASTERY_MAX), flavors);
+}
 // 旧版では同じ人の味の話が複数回に分かれていた。第4回へ移した後も、
 // 旧セーブで受け取った分だけを差し引いて、残りだけを受け取れるようにする。
 export const FOURTH_FLAVOR_LESSONS = {

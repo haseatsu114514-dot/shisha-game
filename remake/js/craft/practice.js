@@ -89,9 +89,11 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
     (owner.flags._craft_last_preparation ||= {})[preparationKey] = { mix: { ...cs.mix }, foil: cs.preparation.foil };
   }
   if (cs.mode !== "tutorial" && growthSkill(state, "K24")) finalize(cs);
-  const key = !coached && `_mastery_practice_${masteryDay(state)}_${kind}`;
+  // 対象試合（ライバル戦・なる戦）は勝敗前の先行加算をせず、勝利確定時にだけ加える（#5902）。
+  const battleMatch = kind === "rival_battle" || orderId === "naru_match";
+  const key = !coached && !battleMatch && `_mastery_practice_${masteryDay(state)}_${kind}`;
   cs.masteryGained = false;
-  if (cs.pullDone && !state.flags[key] && !coached) {
+  if (cs.pullDone && !state.flags[key] && !coached && !battleMatch) {
     const own = Object.values(cs.practiceSpent?.own || {}).reduce((a, b) => a + b, 0);
     const total = Object.values(cs.mix).reduce((a, b) => a + b, 0);
     const before = { ...state.flavorMastery };

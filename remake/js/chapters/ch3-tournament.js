@@ -47,6 +47,8 @@ import { TOURNAMENT_STORY_STEPS } from "../craft/tournament-story-data.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { adjustmentLines, resultLines, defeatLines } from "./ch3-verdict.js";
 import { awardTournamentExp } from "../core/growth.js";
+import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { chapterThreeScenes, chapterThreeProgress } from "./ch3-progress.js";
 import { chapterThreeWorkDialogue } from "./ch3-work-progress.js";
 import { readTournamentCheers } from "./lover-entry.js";
@@ -520,7 +522,7 @@ async function drive(owner) {
           p.craft = clone(cs);
           if (!castVotes(p, round, quality, null, difficultyForRun(state, difficultyEvidence(state)))) throw new Error("全国大会の投票地点を確認できません");
           p.stage = round === 0 ? "craft" : "tasting";
-          if (p.stage === "tasting") { const result = recordResult(state, cs.total); awardTournamentExp(result.rank, cs); }
+          if (p.stage === "tasting") { const result = recordResult(state, cs.total); if (result.rank === 1) notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix); awardTournamentExp(result.rank, cs); }
         }
       } })) continue;
     } else if (p.stage === "national_craft") {
