@@ -1,6 +1,33 @@
 {
-  "_comment": "好感度イベントのダイジェスト（#5332）。読み終えた交流を、MENUの「交流の記録」で読んだ順に見返す。原稿はこの短縮版が正本で、台本から自動で要約しない（2026-12-19 オーナー決定）。1本の交流に1件。大会の前後など台本の分岐で中身が変わる交流は、branches に読んだ枝のキー（branches のキー名か、条件で飛ぶ先の台本ID）を書いて枝ごとに1件ずつ置く。tournament_finished の分岐がある台本は、両方の枝をどれかの branches に必ず入れる（同じ文でよい枝はまとめて書く）。title は一覧の見出し（全角12字まで）。talk=こんな話をしていた・parting=どう解散したか・impression=はじめの感想（心の声なので（）で閉じる）。各文は縦画面で2行に収まる全角34字まで。検査は remake/test/relationship_digests.mjs。",
+  "_comment": "好感度イベントのダイジェスト（#5332）。読み終えた交流を、MENUの「交流の記録」で読んだ順に見返す。原稿はこの短縮版が正本で、台本から自動で要約しない（2026-12-19 オーナー決定）。1本の交流に1件。大会の前後など台本の分岐で中身が変わる交流は、branches に読んだ枝のキー（branches のキー名か、条件で飛ぶ先の台本ID）を書いて枝ごとに1件ずつ置く。tournament_finished の分岐がある台本は、両方の枝をどれかの branches に必ず入れる（同じ文でよい枝はまとめて書く）。どちらの枝でも同じ文でよい件は、その枝を covers に書いて確かめた印にする（covers は選ぶ時には使わない。何件に書いてもよい）。選択で終わり方が分かれる台本（♥3の問い・締めくくりなど）は、終わり方の枝ごとに1件置く。title は一覧の見出し（全角12字まで）。talk=こんな話をしていた・parting=どう解散したか・impression=はじめの感想（心の声なので（）で閉じる）。各文は縦画面で2行に収まる全角34字まで。検査は remake/test/relationship_digests.mjs。",
   "digests": [
+    {
+      "id": "ch1_sumi_tutorial",
+      "char_id": "sumi",
+      "dialogue_id": "ch1_sumi_tutorial",
+      "title": "昼と夜の使い方",
+      "talk": "コーヒーを淹れるスミさんから、昼と夜の動き方と偵察の心得を聞いた。",
+      "parting": "「聞くより吸った方が早い」とだけ言って、スミさんは奥へ戻った。",
+      "impression": "（スミさんも昔は、こうやって色んな店を回ってたのかな）"
+    },
+    {
+      "id": "ch1_sumi_basics",
+      "char_id": "sumi",
+      "dialogue_id": "ch1_sumi_basics",
+      "title": "燃やさず蒸らす",
+      "talk": "つむぎちゃんの質問に、スミさんがシーシャの仕組みを一から答えた。",
+      "parting": "席に戻ったつむぎちゃんがホースを取ると、小さく水が鳴った。",
+      "impression": "（客の質問にも、スミさんはちゃんと理屈まで返してる）"
+    },
+    {
+      "id": "ch1_sumi_training",
+      "char_id": "sumi",
+      "dialogue_id": "ch1_sumi_training",
+      "title": "閉店後の教室",
+      "talk": "閉店後に居残り。炭の火の通し方と、熱は客の顔で決めると教わった。",
+      "parting": "スミさんは黙って、次の炭をコンロに置いた。もう一個、ということだ。",
+      "impression": "（スミさんのトング、指の当たる所だけ色が変わってた）"
+    },
     {
       "id": "ch1_sumi_secret_before",
       "char_id": "sumi",
@@ -8,7 +35,7 @@
       "branches": ["ask_before_tournament"],
       "title": "閉店後の一台",
       "talk": "閉店後、スミさんの隣で一台。煙を吐きながら笑う昔の誰かの話を聞いた。",
-      "parting": "相手がいる話だと、答えはもらえなかった。残りの一台は俺が吸った。",
+      "parting": "相手がいる話だからと、答えはなし。残りの一台は俺が吸った。",
       "impression": "（煙を吐きながら笑う人。その話なら、いつか聞ける気がする）"
     },
     {
@@ -18,26 +45,44 @@
       "branches": ["ask_after_tournament"],
       "title": "閉店後の一台",
       "talk": "閉店後にスミさんと一台。会長の「懐かしい店の味」の意味を尋ねた。",
-      "parting": "相手がいる話だと、答えはもらえなかった。残りの一台は俺が吸った。",
+      "parting": "相手がいる話だからと、答えはなし。残りの一台は俺が吸った。",
       "impression": "（煙を吐きながら笑う人。その話なら、いつか聞ける気がする）"
     },
     {
-      "id": "ch1_adam_first",
-      "char_id": "adam",
-      "dialogue_id": "ch1_adam_first",
-      "title": "EDENの真理",
-      "talk": "何を頼んでもダブルアップル。甘い一台の奥に、薬草の香りを見つけた。",
-      "parting": "アダムさんの「存分に味わうがいい」に送られて、一服を終えた。",
-      "impression": "（甘いだけじゃない。この店が続いてる理由が、少し分かった）"
+      "id": "ch1_sumi_closing",
+      "char_id": "sumi",
+      "dialogue_id": "ch1_sumi_closing",
+      "title": "預かった鍵束",
+      "talk": "閉店作業をひとりで任された。スミさんは座って、手元だけ見ていた。",
+      "parting": "「明日の朝、返せ」と鍵束を置いて、スミさんは裏口から帰った。",
+      "impression": "（炭の前で息を吐く癖、自分では気づいてなかった）"
     },
     {
-      "id": "ch1_adam_second",
-      "char_id": "adam",
-      "dialogue_id": "ch1_adam_second",
-      "title": "十の顔",
-      "talk": "同じダブルアップルにも十の顔がある。メーカー違いの葉を吸い比べた。",
-      "parting": "客には出さない、シナモンをひとつまみ足す一服を教わって帰った。",
-      "impression": "（答えは結局ダブルアップル。でも、前と違う一台だった）"
+      "id": "ch1_sumi_final",
+      "char_id": "sumi",
+      "dialogue_id": "ch1_sumi_final",
+      "title": "引き出しの写真",
+      "talk": "昔シーシャに救われたことがある。閉店後、スミさんが一言だけ話した。",
+      "parting": "続きは聞けなかった。スミさんは煙を吐き、引き出しを一度だけ見た。",
+      "impression": "（あの写真のことは、今日は聞かないでおこう）"
+    },
+    {
+      "id": "ch1_sumi_basics_followup",
+      "char_id": "sumi",
+      "dialogue_id": "ch1_sumi_basics_followup",
+      "title": "聞かれた分だけ",
+      "talk": "ボトルの水を替えながら、あれからのつむぎちゃんの吸い方を話した。",
+      "parting": "説明は聞かれた分だけ返せばいい。スミさんは次のボトルを取った。",
+      "impression": "（俺だったら、聞かれる前に全部しゃべってたかもしれない）"
+    },
+    {
+      "id": "ch1_sumi_bond_finale",
+      "char_id": "sumi",
+      "dialogue_id": "ch1_sumi_bond_finale",
+      "title": "お任せの一台",
+      "talk": "閉店後、客になったスミさんに「お任せ」で一台。疲れを見て軽くした。",
+      "parting": "スミさんの素焼きのハガルを譲り受けて、二人分の煙を並べて吸った。",
+      "impression": "（半歩甘くても、吸いたかった一台にはなってたらしい）"
     },
     {
       "id": "ch1_tsumugi_first_before",
@@ -60,6 +105,461 @@
       "impression": "（何枚描いても猫は一匹。片方の前足だけ、顔の下にある）"
     },
     {
+      "id": "ch1_tsumugi_second_cat",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_second",
+      "branches": ["sketch_after"],
+      "covers": ["sketch_before", "seat_before", "seat_after"],
+      "title": "形のないもの",
+      "talk": "つむぎちゃんが描いていたのは煙だった。形がないから、描きたくなると。",
+      "parting": "煙の丸くなった所に、つむぎちゃんが尻尾を巻いた猫を描き足した。",
+      "impression": "（さっきの煙の形は、もうどこにもいない）"
+    },
+    {
+      "id": "ch1_tsumugi_second_lime",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_second",
+      "branches": ["second_research_known"],
+      "covers": ["sketch_before", "seat_before", "seat_after"],
+      "title": "形のないもの",
+      "talk": "つむぎちゃんが描いていたのは煙だった。形がないから、描きたくなると。",
+      "parting": "こういう煙も課題の絵に入れたい、あとでLIMEに送ると言われた。",
+      "impression": "（さっきの煙の形は、もうどこにもいない）"
+    },
+    {
+      "id": "ch1_tsumugi_second_sketch",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_second",
+      "branches": ["second_research_new"],
+      "covers": ["sketch_before", "seat_before", "seat_after"],
+      "title": "形のないもの",
+      "talk": "つむぎちゃんが描いていたのは煙だった。形がないから、描きたくなると。",
+      "parting": "帰り際、つむぎちゃんがタブレットを開き直した。今度は店の下描きだ。",
+      "impression": "（さっきの煙の形は、もうどこにもいない）"
+    },
+    {
+      "id": "ch1_tsumugi_third",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_third",
+      "covers": ["seat_before", "seat_after"],
+      "title": "画面の亀裂",
+      "talk": "タブレットの亀裂の訳を聞いた。「心がない」と言われた日のことだった。",
+      "parting": "投稿した絵を見せてもらった。雨が嫌そうな鳥は、好きな顔らしい。",
+      "impression": "（好きだった絵の癖ごと、今のつむぎちゃんの絵になってるんだ）"
+    },
+    {
+      "id": "ch1_tsumugi_fourth",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_fourth",
+      "covers": ["seat_before", "seat_after", "wait_before", "wait_after"],
+      "title": "小指の浮く日",
+      "talk": "つむぎちゃんが描きためた絵に、炭を替える俺の手が何百枚もあった。",
+      "parting": "窓辺で眠る猫の横に、つむぎちゃんが今日の煙の線をそっと引いた。",
+      "impression": "（そっと置く時は小指が浮く。自分じゃ知らなかった）"
+    },
+    {
+      "id": "ch1_tsumugi_fifth_before",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_fifth",
+      "branches": ["gift_before", "reply_before"],
+      "title": "煙の通り道",
+      "talk": "閉店前、つむぎちゃんが俺のいるtonariの絵を、大会のお守りにくれた。",
+      "parting": "大会でも一台ずつ作ると返した。つむぎちゃんは「見てます」と言った。",
+      "impression": "（画面のひびは、絵の中で煙の通り道になっていた）"
+    },
+    {
+      "id": "ch1_tsumugi_fifth_after",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_fifth",
+      "branches": ["gift_after", "reply_after"],
+      "title": "煙の通り道",
+      "talk": "閉店前、俺のいるtonariの絵をもらった。そばに置いてほしいと。",
+      "parting": "これからも一台ずつ作ると返した。つむぎちゃんは「見てます」と言った。",
+      "impression": "（画面のひびは、絵の中で煙の通り道になっていた）"
+    },
+    {
+      "id": "ch1_tsumugi_smoke_color_before",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_smoke_color",
+      "branches": ["color_before", "promise_before"],
+      "covers": ["break_before", "break_after"],
+      "title": "藍色の煙",
+      "talk": "煙に色が見えると打ち明けられた。俺の煙は、夕焼けの少し後の藍色。",
+      "parting": "大会の日の煙の色を一番に見ると言われ、気づけば敬語で返していた。",
+      "impression": "（同じ煙が、つむぎちゃんには光って見えている）"
+    },
+    {
+      "id": "ch1_tsumugi_smoke_color_after",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_smoke_color",
+      "branches": ["color_after", "promise_after"],
+      "covers": ["break_before", "break_after"],
+      "title": "藍色の煙",
+      "talk": "煙に色が見えると打ち明けられた。俺の煙は、夕焼けの少し後の藍色。",
+      "parting": "これからも煙の色を見せてと言われ、気づけば敬語で返していた。",
+      "impression": "（同じ煙が、つむぎちゃんには光って見えている）"
+    },
+    {
+      "id": "ch1_tsumugi_bond_question_meet",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_bond_question",
+      "branches": ["meet"],
+      "title": "もう少しだけ",
+      "talk": "もう少しいたいと言うつむぎちゃんに、絵がなくても会いたいと伝えた。",
+      "parting": "困ると言いながら、つむぎちゃんはタブレットをそっと膝に下ろした。",
+      "impression": "（今日は、タブレットの向こうじゃなく俺を見ていた）"
+    },
+    {
+      "id": "ch1_tsumugi_bond_question_seat",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_bond_question",
+      "branches": ["seat"],
+      "title": "もう少しだけ",
+      "talk": "もう少しいたいと言うつむぎちゃんに、ゆっくりしていってと伝えた。",
+      "parting": "眠る猫の絵を閉じて、つむぎちゃんはもう一口だけゆっくり吸った。",
+      "impression": "（今日は、タブレットの向こうじゃなく俺を見ていた）"
+    },
+    {
+      "id": "ch1_tsumugi_bond_finale_lover",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_bond_finale",
+      "branches": ["lover"],
+      "covers": ["seat_before", "seat_after"],
+      "title": "最初に見せる絵",
+      "talk": "描き終えた猫の絵を最初に見せてくれた。ローズの香る素焼きも託された。",
+      "parting": "家にこの匂いがあれば、会えない日も近いと。そっと肩を寄せてきた。",
+      "impression": "（絵は画面に、匂いは俺の手元に残る）"
+    },
+    {
+      "id": "ch1_tsumugi_bond_finale_close",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_bond_finale",
+      "branches": ["close"],
+      "covers": ["seat_before", "seat_after"],
+      "title": "最初に見せる絵",
+      "talk": "描き終えた猫の絵を最初に見せてくれた。ローズの香る素焼きも託された。",
+      "parting": "今度は二人でこの香りを吸う約束。絵がない日でも、と頷いてくれた。",
+      "impression": "（絵は画面に、匂いは俺の手元に残る）"
+    },
+    {
+      "id": "ch1_tsumugi_bond_finale_ask_friend",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_bond_finale",
+      "branches": ["ask_friend"],
+      "covers": ["seat_before", "seat_after"],
+      "title": "最初に見せる絵",
+      "talk": "描き終えた猫の絵を最初に見せてくれた。ローズの香る素焼きも託された。",
+      "parting": "tonariの思い出ごと受け取った。絵の隅に、今日の日付が足された。",
+      "impression": "（絵は画面に、匂いは俺の手元に残る）"
+    },
+    {
+      "id": "ch1_tsumugi_bond_finale_friend",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_bond_finale",
+      "branches": ["friend"],
+      "covers": ["seat_before", "seat_after"],
+      "title": "最初に見せる絵",
+      "talk": "描き終えた猫の絵を最初に見せてくれた。ローズの香る素焼きも託された。",
+      "parting": "この席の匂いごと大事に使うと返した。つむぎちゃんは猫の絵へ戻った。",
+      "impression": "（絵は画面に、匂いは俺の手元に残る）"
+    },
+    {
+      "id": "ch1_naru_first_before",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_first",
+      "branches": ["greet_known_before", "name_before", "scout_honest_context_before", "scout_bluff_context_before", "early_lime_exchange_context_before", "venue_before"],
+      "title": "KEMURIYAの特等席",
+      "talk": "大会前にKEMURIYAへ偵察に。なるから、菓子を煙で組み立てる話を聞いた。",
+      "parting": "大会の参加登録を勧められた。C.STATIONの受付へ寄ってみよう。",
+      "impression": "（『tonariの』と名乗ると、相手の目の色が少し変わる）"
+    },
+    {
+      "id": "ch1_naru_first_after",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_first",
+      "branches": ["greet_known_after", "name_after", "scout_honest_context_after", "scout_bluff_context_after", "early_lime_exchange_context_after", "venue_after"],
+      "title": "KEMURIYAの特等席",
+      "talk": "KEMURIYAの特等席で、なるから菓子を煙で組み立てる話を聞いた。",
+      "parting": "会場とは別に、C.STATIONの店もゆっくり見てみろと勧められた。",
+      "impression": "（『tonariの』と名乗ると、相手の目の色が少し変わる）"
+    },
+    {
+      "id": "ch1_naru_second",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_second",
+      "title": "外からじわっと",
+      "talk": "甘い葉は外から熱を追い込む。炭の置き方だけ変えた二台を吸い比べた。",
+      "parting": "帰り道、「外からじわっと」と口の中で繰り返しながら歩いた。",
+      "impression": "（俺がなるさんの立場なら、ここまで教えられるだろうか）"
+    },
+    {
+      "id": "ch1_naru_second_lime",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_second",
+      "branches": ["exchange_before", "exchange_after"],
+      "title": "外からじわっと",
+      "talk": "甘い葉は外から熱を追い込む。炭の置き方だけ変えた二台を吸い比べた。",
+      "parting": "LIMEを交換して、「外からじわっと」と繰り返しながら帰った。",
+      "impression": "（俺がなるさんの立場なら、ここまで教えられるだろうか）"
+    },
+    {
+      "id": "ch1_naru_third",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_third",
+      "branches": ["trust_before", "trust_after"],
+      "title": "黄金比の新作",
+      "talk": "3年かけたチョコレートバニラの新作に、遠慮なしの感想を返した。",
+      "parting": "最後の炭の位置の話は、悔しそうななるのノートに書き込まれた。",
+      "impression": "（強い人は、負けを拾うのも速い）"
+    },
+    {
+      "id": "ch1_naru_group_regulars",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_group_regulars",
+      "title": "冷蔵庫のカード",
+      "talk": "家で同じ味が出せない客に、なるが蒸らしと炭の置き方を教えていた。",
+      "parting": "手順を書いた店のカードを渡して、なるは二人をドアの外まで見送った。",
+      "impression": "（しくじったまま来なくなる前に、来る理由を渡してるんだ）"
+    },
+    {
+      "id": "ch1_naru_fourth",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_fourth",
+      "title": "なんで店なの",
+      "talk": "店を持ちたい理由に詰まった。なるの実家だった洋菓子屋の話を聞いた。",
+      "parting": "帰り道、決めてあった店の名前を言ってみた。少しだけ言いにくかった。",
+      "impression": "（『かっこいい』じゃ、客の来ない月は越えられない、か）"
+    },
+    {
+      "id": "ch1_naru_fifth_before",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_fifth",
+      "branches": ["before_local_match"],
+      "title": "拳の約束",
+      "talk": "大会前の最後の一服。手の内を全部見せた上で、それでも勝つと言われた。",
+      "parting": "どっちが勝っても、終わったら一服。勝った方が作ると拳を合わせた。",
+      "impression": "（全部見せた上で、勝つと言い切れる人なんだ）"
+    },
+    {
+      "id": "ch1_naru_fifth_after",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_fifth",
+      "branches": ["after_local_match"],
+      "title": "俺の一台に",
+      "talk": "教わった手つきを、教わった通りじゃない俺の一台にしたいと話した。",
+      "parting": "次に吸う時、どこが変わったか楽しみにしてると送り出された。",
+      "impression": "（なるさんの許可は、いちいち要らないらしい）"
+    },
+    {
+      "id": "ch1_naru_bond_finale",
+      "char_id": "naru",
+      "dialogue_id": "ch1_naru_bond_finale",
+      "branches": ["before_local_match", "after_local_match", "keigo_again", "reconciled_again", "keigo_equal", "reconciled_equal", "keigo_promise", "reconciled_promise", "keigo_joke", "reconciled_joke"],
+      "title": "甘くなった土",
+      "talk": "店を始めた頃のバニラの素焼きを、なるは弟子にではなく俺に譲った。",
+      "parting": "次はこいつで作った一台を吸わせろ。対等の拳を合わせて約束した。",
+      "impression": "（教わってきた手が、今日は対等な重さで返ってきた）"
+    },
+    {
+      "id": "ch5_naru_bond_finale",
+      "char_id": "naru",
+      "dialogue_id": "ch5_naru_bond_finale",
+      "title": "甘さの染みた方",
+      "talk": "目を閉じて二つのハガルを嗅ぎ比べ、バニラの染みた古い方を当てた。",
+      "parting": "それを持って帰れと言われた。今度は俺が作ると、拳を合わせた。",
+      "impression": "（なるは新品から、もう一度やり直すんだ）"
+    },
+    {
+      "id": "ch1_adam_first",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_first",
+      "title": "EDENの真理",
+      "talk": "何を頼んでもダブルアップル。甘い一台の奥に、薬草の香りを見つけた。",
+      "parting": "アダムさんの「存分に味わうがいい」に送られて、一服を終えた。",
+      "impression": "（甘いだけじゃない。この店が続いてる理由が、少し分かった）"
+    },
+    {
+      "id": "ch1_adam_second",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_second",
+      "title": "十の顔",
+      "talk": "同じダブルアップルにも十の顔がある。メーカー違いの葉を吸い比べた。",
+      "parting": "客には出さない、シナモンをひとつまみ足す一服を教わって帰った。",
+      "impression": "（答えは結局ダブルアップル。でも、前と違う一台だった）"
+    },
+    {
+      "id": "ch1_adam_group_soutoku",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_group_soutoku",
+      "title": "総督の機密",
+      "talk": "EDENの常連さんたちと並んで、メニューに無い注文の仕方を見た。",
+      "parting": "俺の顔も、もう棚に一つあるらしい。どれかは総督の機密だった。",
+      "impression": "（常連さんたちは、毎回同じ一台じゃないと分かって頼んでる）"
+    },
+    {
+      "id": "ch1_adam_third",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_third",
+      "title": "リンゴの独り言",
+      "talk": "毎日ダブルアップルの訳を聞いた。一つを続けることしかできない、と。",
+      "parting": "アダムさんは「不安定だ」と言った一台を、黙って詰め直し始めた。",
+      "impression": "（一つに絞ったんじゃない。一つの中に、全部あったんだ）"
+    },
+    {
+      "id": "ch1_adam_fourth",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_fourth",
+      "title": "日なたと陰",
+      "talk": "焦げる手前まで熱を攻めて、アニスを立てるやり方を教わった。",
+      "parting": "日なたと陰の二切れを食べ比べた。残りの六切れは、アダムさんが食べた。",
+      "impression": "（次の一台の境目は、たぶんこの二切れの間にある）"
+    },
+    {
+      "id": "ch1_adam_fifth_before",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_fifth",
+      "branches": ["greeting_before", "farewell_before"],
+      "title": "決まらない一台",
+      "talk": "大会前、一台が決まらないアダムさんと、濃いか軽いかで一緒に悩んだ。",
+      "parting": "「同じ卓で会おう」と言われ、本番でのダブルアップル勝負を約束した。",
+      "impression": "（アダムさんでも、一台が決まらない日があるんだ）"
+    },
+    {
+      "id": "ch1_adam_fifth_after",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_fifth",
+      "branches": ["greeting_after", "farewell_after"],
+      "title": "決まらない一台",
+      "talk": "一台が決まらないアダムさんに意見を頼まれ、濃いか軽いかで悩んだ。",
+      "parting": "ダブルアップル一筋の宣言を聞いた。アダムさんはまだ器を見ていた。",
+      "impression": "（アダムさんでも、一台が決まらない日があるんだ）"
+    },
+    {
+      "id": "ch1_adam_bond_finale",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_bond_finale",
+      "title": "欠けた縁の聖杯",
+      "talk": "縁の欠けた素焼きで、最後の一台。奥にコーヒー豆の顔を見つけた。",
+      "parting": "素焼きと手入れ大全を抱えて店を出た。信号待ちで七頁目まで読んだ。",
+      "impression": "（捨てずに、明日も詰める。アダムさんらしい一行だった）"
+    },
+    {
+      "id": "ch1_minto_first",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_first",
+      "covers": ["known_door", "before_return", "welcome_before", "welcome_after", "mint_before", "mint_after", "cheki_before", "cheki_after", "cheki_note_before", "cheki_note_after"],
+      "title": "ご指名はみんと",
+      "talk": "店長のみんとに、甘いのにくどくないミントの一台を作ってもらった。",
+      "parting": "店の案内カードから、ただひとりのキャストのLIMEがつながった。",
+      "impression": "（甘い接客の裏で、作る腕はひどく真っ当だ）"
+    },
+    {
+      "id": "ch1_minto_second",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_second",
+      "covers": ["before_local_match", "after_local_match"],
+      "title": "作れる可愛い",
+      "talk": "可愛いは作れて、作ったら本物。みんとの接客の計算と、本音を聞いた。",
+      "parting": "推してくれたらと、ピーチにミントを少し足すひみつのレシピをもらった。",
+      "impression": "（目の下のクマの心配だけは、計算の外だったらしい）"
+    },
+    {
+      "id": "ch1_minto_third",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_third",
+      "title": "三口目のミント",
+      "talk": "チョコミントの試作を吸って、三口目からミントが先に来ると伝えた。",
+      "parting": "直った一台は、最後までチョコが前にいた。夜ご飯を食べてから帰った。",
+      "impression": "（店の飾りは新しいのに、あのトングだけ傷だらけだった）"
+    },
+    {
+      "id": "ch1_minto_group_regulars",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_group_regulars",
+      "title": "人気No.1の合言葉",
+      "talk": "常連さん三人の卓を回すみんとの隣で、店の合言葉の掛け合いを聞いた。",
+      "parting": "少し疲れてると言うと、ほっとする甘めのミントを作ってくれた。",
+      "impression": "（全員の顔を見てないと作れない、か）"
+    },
+    {
+      "id": "ch1_minto_fourth",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_fourth",
+      "title": "取り返した店",
+      "talk": "PEPPERMINTの建物は、昔のみんとの実家の喫茶店だった。その話を聞いた。",
+      "parting": "ほかの客にはナイショの話。帰りぎわ、看板が少し違って見えた。",
+      "impression": "（見掛け倒しと思われるのだけは嫌、か）"
+    },
+    {
+      "id": "ch1_minto_phantom_smell",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_phantom_smell",
+      "title": "幻の匂い",
+      "talk": "閉店後の在庫整理。ミントで埋めている、消えない匂いの話を聞いた。",
+      "parting": "この店のミントが好きだと言うと、「ばか」と言われて送り出された。",
+      "impression": "（いつもの小悪魔じゃない、大人びた目だった）"
+    },
+    {
+      "id": "ch1_minto_bond_question_close",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_bond_question",
+      "branches": ["close"],
+      "title": "店の外で",
+      "talk": "帰り道の分かれ道で、次に会うのも店の外がいいと言われた。",
+      "parting": "二人だと緊張すると答えた。私もと返されて、また二人で会う約束。",
+      "impression": "（何度も振り返りながら、駅の方へ歩いていった）"
+    },
+    {
+      "id": "ch1_minto_bond_question_friend",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_bond_question",
+      "branches": ["friend"],
+      "title": "店の外で",
+      "talk": "帰り道の分かれ道で、次に会うのも店の外がいいと言われた。",
+      "parting": "愚痴でも聞くと答えると、また気楽に歩こうと手を振られた。",
+      "impression": "（店で見る笑顔より、ずっと肩の力が抜けていた）"
+    },
+    {
+      "id": "ch1_minto_bond_finale_lover",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_bond_finale",
+      "branches": ["lover"],
+      "title": "上書きだけじゃない",
+      "talk": "栞さんが、ひとりの時にミントを吸ってきた素焼きをくれた。お礼だと。",
+      "parting": "二人で吸う時もこれで作ると返すと、袖を一度だけ引かれた。",
+      "impression": "（ミントを吸う理由が、上書きだけじゃなくなってきたらしい）"
+    },
+    {
+      "id": "ch1_minto_bond_finale_close",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_bond_finale",
+      "branches": ["close"],
+      "title": "上書きだけじゃない",
+      "talk": "栞さんが、ひとりの時にミントを吸ってきた素焼きをくれた。お礼だと。",
+      "parting": "もっと知りたいと伝えた。店の灯りから離れても、並んで歩いた。",
+      "impression": "（ミントを吸う理由が、上書きだけじゃなくなってきたらしい）"
+    },
+    {
+      "id": "ch1_minto_bond_finale_ask_friend",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_bond_finale",
+      "branches": ["ask_friend"],
+      "title": "上書きだけじゃない",
+      "talk": "栞さんが、ひとりの時にミントを吸ってきた素焼きをくれた。お礼だと。",
+      "parting": "いつでも話せる友達でいると返した。私服の背中が少しまっすぐだった。",
+      "impression": "（ミントを吸う理由が、上書きだけじゃなくなってきたらしい）"
+    },
+    {
+      "id": "ch1_minto_bond_finale_friend",
+      "char_id": "minto",
+      "dialogue_id": "ch1_minto_bond_finale",
+      "branches": ["friend"],
+      "title": "上書きだけじゃない",
+      "talk": "栞さんが、ひとりの時にミントを吸ってきた素焼きをくれた。お礼だと。",
+      "parting": "次は店で、このハガルでみんとに作る約束。信号の前で振り返られた。",
+      "impression": "（ミントを吸う理由が、上書きだけじゃなくなってきたらしい）"
+    },
+    {
       "id": "ch1_rio_first",
       "char_id": "rio",
       "dialogue_id": "ch1_rio_first",
@@ -76,6 +576,113 @@
       "talk": "届いたばかりのサンプルを吸い、甘さの後ろの冷たい香りを言い当てた。",
       "parting": "ローズ×ライチの組み合わせを教わり、LIMEを交換して階段を下りた。",
       "impression": "（盛らずに言った感想が、そのまま本国へ届くらしい）"
+    },
+    {
+      "id": "ch1_rio_third_before",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_third",
+      "branches": ["sample_before"],
+      "title": "夜の側のサンプル",
+      "talk": "大会は見に行けないからと、未発売のアールグレイを練習用に預かった。",
+      "parting": "tonariの匂いがすると言われた。黒い袋をポケットに沈めて帰った。",
+      "impression": "（未発売だから、大会や店では出せない。練習で確かめよう）"
+    },
+    {
+      "id": "ch1_rio_third_after",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_third",
+      "branches": ["sample_after"],
+      "title": "夜の側のサンプル",
+      "talk": "俺の手でどう化けるか知りたいと、未発売のアールグレイを預かった。",
+      "parting": "tonariの匂いがすると言われた。黒い袋をポケットに沈めて帰った。",
+      "impression": "（未発売だから、大会や店では出せない。練習で確かめよう）"
+    },
+    {
+      "id": "ch1_rio_fourth",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_fourth",
+      "title": "客の顔",
+      "talk": "ローズとライチを吸う常連さんの顔を話すと、凛想さんのペンが止まった。",
+      "parting": "次の課題はブルーベリー。今の話は、クリップボードの余白に書かれた。",
+      "impression": "（数字は全部知ってる人が、吸う人の顔だけ知らなかった）"
+    },
+    {
+      "id": "ch1_rio_fifth",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_fifth",
+      "title": "余白の手帳",
+      "talk": "本国に赤を入れられた余白の話は、凛想さんの私物の手帳に移っていた。",
+      "parting": "凛想さんは手帳を、引き出しではなく鞄の内ポケットにしまった。",
+      "impression": "（ここに並んでるの、全部俺が持ってきた話だ）"
+    },
+    {
+      "id": "ch1_rio_sixth",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_sixth",
+      "title": "窓の下",
+      "talk": "夜しか開けない窓から、問屋街を歩く常連のつむじを二人で見下ろした。",
+      "parting": "階段を下りて同じ通りを歩いた。見上げた窓は、もう黒く閉じていた。",
+      "impression": "（ロットを選ぶ時、tonariの顔を考えるらしい。俺のせいで）"
+    },
+    {
+      "id": "ch1_rio_bond_question_personal",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_bond_question",
+      "branches": ["personal"],
+      "title": "階段を上がる理由",
+      "talk": "用事がなくても会いに来ると答えた。今日の話はレポートにしないらしい。",
+      "parting": "向かいに座るなら違う夕飯を、と言われた。すぐ「業務外」と足された。",
+      "impression": "（誘われたのか、聞き返す前に先回りされた）"
+    },
+    {
+      "id": "ch1_rio_bond_question_work",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_bond_question",
+      "branches": ["work"],
+      "title": "階段を上がる理由",
+      "talk": "次の試香も手伝わせてほしい、と答えた。悪い結果もそのまま伝える約束。",
+      "parting": "次に確かめるものを二人で書き出した。遠慮のいらない仕事仲間の時間。",
+      "impression": "（向こうの机まで届かない感想を、俺が運べばいい）"
+    },
+    {
+      "id": "ch1_rio_bond_finale_lover",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_bond_finale",
+      "branches": ["lover"],
+      "title": "ラベルのない包み",
+      "talk": "凛想さんが私物のブルーベリーの素焼きを、レポート抜きで渡してくれた。",
+      "parting": "恋人に私物を渡すのは照れると笑われた。匂いごと大事にすると返した。",
+      "impression": "（説明じゃない話を、凛想さんから初めて聞けた）"
+    },
+    {
+      "id": "ch1_rio_bond_finale_close",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_bond_finale",
+      "branches": ["close"],
+      "title": "ラベルのない包み",
+      "talk": "凛想さんが私物のブルーベリーの素焼きを、レポート抜きで渡してくれた。",
+      "parting": "仕事じゃない日に、二人で吸う約束。日付はスマホの方に入った。",
+      "impression": "（説明じゃない話を、凛想さんから初めて聞けた）"
+    },
+    {
+      "id": "ch1_rio_bond_finale_ask_friend",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_bond_finale",
+      "branches": ["ask_friend"],
+      "title": "ラベルのない包み",
+      "talk": "凛想さんが私物のブルーベリーの素焼きを、レポート抜きで渡してくれた。",
+      "parting": "試香の日に、この素焼きで一台持ってくる約束。試香の欄に一行増えた。",
+      "impression": "（説明じゃない話を、凛想さんから初めて聞けた）"
+    },
+    {
+      "id": "ch1_rio_bond_finale_friend",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_bond_finale",
+      "branches": ["friend"],
+      "title": "ラベルのない包み",
+      "talk": "凛想さんが私物のブルーベリーの素焼きを、レポート抜きで渡してくれた。",
+      "parting": "仕事仲間からの贈り物として受け取った。凛想さんは口の端で笑った。",
+      "impression": "（説明じゃない話を、凛想さんから初めて聞けた）"
     }
   ]
 }
