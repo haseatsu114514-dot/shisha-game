@@ -299,7 +299,7 @@
   background-position: calc(-1 * var(--sprite-x) * var(--art-scale)) calc(-1 * var(--sprite-y) * var(--art-scale));
   background-repeat: no-repeat;
 }
-.sym-seven, .sym-bar, .sym-smoke, .sym-pakki {
+.sym-seven, .sym-bar, .sym-smoke {
   background-image: url("../img/ui/pakki-slot/symbols-premium.webp");
 }
 /* 横長の7とBARも、輪郭＋透過余白の縦横比を保ってコマ内へ置く。 */
@@ -310,7 +310,15 @@
 .sym-replay { --sprite-x: 484; --sprite-y: 469; --sprite-width: 283; --sprite-height: 361; --sprite-max: 361; }
 /* ブランクの炭は小さく薄く。小筐体・拡大盤とも当たり図柄を引き立てる。 */
 .sym-smoke { --symbol-size: 17px; --sprite-x: 95; --sprite-y: 787; --sprite-width: 454; --sprite-height: 346; --sprite-max: 454; opacity: 0.54; filter: grayscale(1); }
-.sym-pakki { --symbol-size: 23px; --sprite-x: 706; --sprite-y: 729; --sprite-width: 473; --sprite-height: 430; --sprite-max: 473; }
+/* 熱の入った実況の立ち絵（896×1200）から、白煙のリーゼントと赤熱した角炭を切り出す。
+   蝶タイの左右に足が入らないようにする。ランプは従来の通常顔。 */
+.sym-pakki {
+  --symbol-size: 24px;
+  --sprite-x: 48; --sprite-y: 288; --sprite-width: 768; --sprite-height: 680; --sprite-max: 768;
+  background-image: url("../img/sprites/characters/pakki/chr_pakki_excited.webp");
+  background-size: calc(896 * var(--art-scale)) calc(1200 * var(--art-scale));
+  clip-path: polygon(0 0, 100% 0, 100% 94%, 57% 94%, 57% 100%, 43% 100%, 43% 94%, 22% 94%, 22% 90%, 0 90%);
+}
 /* 小役とプレミアの停止目を短く強調する。ランプの告知とは独立。 */
 .rw-cell.is-winning:has(> .sym-cherry) { --hit-color: #f474a4; }
 .rw-cell.is-winning:has(> .sym-replay) { --hit-color: #20b6dc; }

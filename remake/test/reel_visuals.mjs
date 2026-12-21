@@ -26,6 +26,16 @@ async function waitFor(predicate, ms = 10000) {
 }
 const pos = (node, cell) => new DOMMatrixReadOnly(getComputedStyle(node).transform).m42 / cell;
 const smallReels = () => [...document.querySelectorAll(".rw-strip")];
+const hotFace = new Image();
+function checkCocotan(strips) {
+  check(strips.length === 3, "ココタン図柄を確認するリールが足りない");
+  for (const strip of strips) {
+    const symbol = strip.querySelector(".sym-pakki");
+    check(symbol && getComputedStyle(symbol).backgroundImage.includes(hotFace.src), "リールに熱の入ったココタンが出ていない");
+    const art = symbol.getBoundingClientRect(), cell = symbol.parentElement.getBoundingClientRect();
+    check(art.width > 0 && art.height > 0 && art.width <= cell.width && art.height <= cell.height, "ココタン図柄の寸法が不正");
+  }
+}
 const symbolAt = (strip, row = 0, cell = 26) =>
   strip.children[1 + row - Math.round(pos(strip, cell))]?.firstElementChild;
 
@@ -34,6 +44,7 @@ async function runCase(role, variant, remount = false) {
   const rewardBefore = JSON.stringify({ stats: state.stats, count: state.reel.count });
   force(role, variant);
   await waitFor(() => document.querySelector(".rc-board"));
+  checkCocotan(document.querySelectorAll(".rc-strip"));
   let frames = 0, rightOnly = 0, slowing = 0, remounted = false, diagonalLit = false;
   const slowPositions = new Set();
   const frameTimes = [];
@@ -164,9 +175,13 @@ try {
     const img = new Image(); img.src = `img/ui/pakki-slot/${file}`;
     await img.decode(); check(img.naturalWidth > 0, `生成画像が読めない: ${file}`);
   }
-  for (const id of ["seven", "bar", "smoke", "pakki"]) {
+  for (const id of ["seven", "bar", "smoke"]) {
     check(getComputedStyle(document.querySelector(`.sym-${id}`)).backgroundImage.includes("symbols-premium.webp"), `${id}の新しい図柄が反映されていない`);
   }
+  hotFace.src = "img/sprites/characters/pakki/chr_pakki_excited.webp";
+  await hotFace.decode();
+  check(hotFace.naturalWidth === 896 && hotFace.naturalHeight === 1200, "ココタン図柄の切り出し元の寸法が変わった");
+  checkCocotan(smallReels());
   for (const node of document.querySelectorAll(".sym")) {
     const art = node.getBoundingClientRect(), cell = node.parentElement.getBoundingClientRect();
     check(art.width <= cell.width && art.height <= cell.height, "新しい図柄がリールのコマからはみ出している");
