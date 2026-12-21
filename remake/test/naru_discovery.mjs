@@ -23,7 +23,7 @@ const mix = { double_apple: 6, mint: 6 };
 const base = DB.recipes.find(r => r.id === "sumi_basic");
 const noLesson = evaluateMix({ mode: "tournament", equip: {}, mix });
 assert.equal(noLesson.recipe, null);
-assert.equal(settleResearch(core.state, mix).level, "near");
+assert.equal(settleResearch(core.state, mix), null, "勘が無ければ見つからず、近いとも言わない（RCP03）");
 assert.equal(discoverRecipe(core.state, mix, { via: "tournament" }), null);
 growth.ensureGrowth().nodes = ["M-W3", "M-B5"];
 core.save(); core.load();

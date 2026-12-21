@@ -45,6 +45,8 @@ for (const result of ["win", "draw", "lose"]) for (const heat of ["hajime", "nar
   seen.add(text(match));
 }
 assert.equal(seen.size, 3 * 2 * 3 + 3 * 2, "勝敗・熱・提供の違いが講評に出る（unknown は提供の行なし）");
+// レシピどおりでも加点が無いことは、勝敗にかかわらずスミさんが大会の前に言う（RCP04）
+assert([...seen].every(lines => /レシピどおりでも、点は変わらん/.test(lines)));
 for (const reason of ["burnt", "cold", "leaf"]) {
   const match = judgeNaruMatch({ failed: reason });
   assert.equal(match.result, "lose");

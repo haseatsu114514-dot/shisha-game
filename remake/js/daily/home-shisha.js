@@ -239,7 +239,9 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
   return { dialogue_id: "home_shisha_night", metadata: { bg: HOME_BG, bgm }, lines };
 }
 
-/** 研究の手応え（HSN05・HSN06）。見つけた・近い・組み合わせは合っている、の一言。全角48字以内・手動改行なし */
+/** 研究の手応え（HSN05・HSN06）。見つけた・近い・組み合わせは合っている、の一言。全角48字以内・手動改行なし。
+ * 自力の発見は「正解に着いた」ではなく、好きに組んだ一杯が名前のある組み合わせと重なった、という言い方にする（RCP02）。
+ * 近い・組み合わせの気づきは、ヒントを聞いた一台だけに届く（home-research.js・RCP03）。 */
 export function researchLines(research, mix = {}) {
   if (!research?.recipe) return [];
   const leaves = Object.keys(mix).filter((id) => mix[id] > 0);
@@ -247,7 +249,9 @@ export function researchLines(research, mix = {}) {
   const names = leaves.length <= 3 && list.length <= 24 ? list : "重ねた香り";
   const say = (text, face = "normal") => ({ speaker: "hajime", face, text });
   if (research.level === "found") {
-    return [say(`（……これだ。${names}がひとつの味にまとまった）`, "surprise"), say(`（レシピ帳に「${research.recipe.name}」と書いておこう）`, "smile")];
+    return research.hinted
+      ? [say(`（${names}。試したかったのは、この感じだ）`, "surprise"), say(`（レシピ帳に「${research.recipe.name}」と書いておこう）`, "smile")]
+      : [say(`（${names}。これ、もう名前があるのか）`, "surprise"), say(`（「${research.recipe.name}」か。レシピ帳に書いておこう）`, "smile")];
   }
   if (research.level === "near") {
     return [research.short ? say(`（次は${leafName(research.short)}を多めにしたら、どんな香りになるだろう）`)

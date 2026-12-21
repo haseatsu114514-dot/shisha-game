@@ -262,32 +262,49 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
   assert.deepEqual(trials(), []);
 }
 
-// 研究ノート: 近い・組み合わせは研究ノートへ（実際に詰めた銘柄の名前で）。見つけたらレシピ帳に載り、ノートから消える。
+// 研究ノート: ヒントを聞いた一台だけ、近い・組み合わせを研究ノートへ（実際に詰めた銘柄の名前で）。見つけたらレシピ帳に載り、ノートから消える。
 {
   const s = newGame(); s.day = 5;
-  assert.equal(research.settleResearch(s, { peach: 12 }), null, "no recipe for a single leaf");
+  const hear = (id) => { s.flags[`_note_${recipe(id).hint_note}`] = true; };
+  assert.equal(research.settleResearch(s, { lemon: 12 }), null, "no recipe for a single leaf");
+  assert.equal(research.settleResearch(s, { lemon: 7, lime: 5 }), null, "nobody has hinted at it yet");
   assert.equal(s.flags[research.RESEARCH_FLAG], undefined);
-  const near = research.settleResearch(s, { peach: 7, cool_mint: 5 });
-  assert.deepEqual([near.level, near.recipe.id, near.short, near.long], ["near", "peach_sorbet", "peach", "cool_mint"]);
-  assert.deepEqual(s.flags[research.RESEARCH_FLAG].peach_sorbet, { level: "near", short: "peach", long: "cool_mint", mix: { peach: 7, cool_mint: 5 }, day: 5 });
+  hear("lime_second_puff"); hear("luqaimat");
+  const near = research.settleResearch(s, { ice_lemon: 7, lime: 5 });
+  assert.deepEqual([near.level, near.recipe.id, near.short, near.long], ["near", "lime_second_puff", "ice_lemon", "lime"]);
+  assert.deepEqual(s.flags[research.RESEARCH_FLAG].lime_second_puff, { level: "near", short: "ice_lemon", long: "lime", mix: { ice_lemon: 7, lime: 5 }, day: 5 });
   assert.deepEqual(s.recipes, {}, "near does not add the recipe");
-  const pair = research.settleResearch(s, { double_apple: 3, mint: 9 });
+  const pair = research.settleResearch(s, { honey: 2, cardamom: 10 });
   assert.equal(pair.level, "pair");
-  assert.deepEqual(research.researchNotes(s).map((n) => [n.id, n.level]), [["peach_sorbet", "near"], ["sumi_basic", "pair"]]);
+  assert.deepEqual(research.researchNotes(s).map((n) => [n.id, n.level]), [["lime_second_puff", "near"], ["luqaimat", "pair"]]);
   s.day = 6;
-  const found = research.settleResearch(s, { peach: 9, cool_mint: 3 });
-  assert.deepEqual([found.level, found.recipe.id], ["found", "peach_sorbet"]);
-  assert.deepEqual(s.recipes.peach_sorbet, { day: 6, home: true });
-  assert.deepEqual(Object.keys(s.flags[research.RESEARCH_FLAG]), ["sumi_basic"]);
-  assert.equal(research.settleResearch(s, { peach: 9, mint: 3 }), null, "a recipe already in the book is not researched again");
-  assert.deepEqual(s.recipes.peach_sorbet, { day: 6, home: true }, "the discovery day stays");
-  research.settleResearch(s, { double_apple: 8, mint: 4 });
+  const found = research.settleResearch(s, { lemon: 9, lime: 3 });
+  assert.deepEqual([found.level, found.recipe.id, found.hinted], ["found", "lime_second_puff", true]);
+  assert.deepEqual(s.recipes.lime_second_puff, { day: 6, home: true });
+  assert.deepEqual(Object.keys(s.flags[research.RESEARCH_FLAG]), ["luqaimat"]);
+  assert.equal(research.settleResearch(s, { lemon: 9, lime: 3 }), null, "a recipe already in the book is not researched again");
+  assert.deepEqual(s.recipes.lime_second_puff, { day: 6, home: true }, "the discovery day stays");
+  assert.equal(research.settleResearch(s, recipe("luqaimat").ratio).level, "found");
   assert.equal(s.flags[research.RESEARCH_FLAG], undefined, "an empty notebook leaves no flag");
-  // 壊れた保存・知らないID・載ったレシピは読まない（保存は直さない）
-  s.flags[research.RESEARCH_FLAG] = { secret_probe: { level: "near" }, peach_sorbet: { level: "near" }, berry_milk: { level: "odd" } };
+  // 壊れた保存・知らないID・載ったレシピ・旧セーブの通常発見の気づきは読まない（保存は直さない）
+  s.flags[research.RESEARCH_FLAG] = { secret_probe: { level: "near" }, lime_second_puff: { level: "near" }, sumi_basic: { level: "near" }, berry_milk: { level: "odd" } };
   assert.deepEqual(research.researchNotes(s), []);
   s.flags[research.RESEARCH_FLAG] = "broken";
   assert.deepEqual(research.researchNotes(s), []);
+}
+
+// 自分で組む人を誘導しない（RCP03）: ヒントの無いレシピは、どの配合でも「見つけた」以外の気づきを返さず、保存にも残さない。
+{
+  const s = newGame();
+  const hinted = DB.recipes.filter((r) => r.tier && (r.find || r.scene_unlock === "research"));
+  assert.deepEqual(hinted.map((r) => r.id).sort(), ["festa_punch", "lime_second_puff", "luqaimat", "lychee_jasmine_tea", "my_own_bowl", "russian_tea", "weekend_citron"]);
+  for (const r of DB.recipes.filter((x) => x.tier && x.flavors.length === 2)) {
+    for (let g = 1; g < 12; g++) {
+      const result = research.settleResearch(s, { [r.flavors[0]]: g, [r.flavors[1]]: 12 - g });
+      assert(!result || result.level === "found" && result.hinted === false, `${r.id} ${g}g`);
+    }
+  }
+  assert.equal(s.flags[research.RESEARCH_FLAG], undefined);
 }
 
 // メモの時系列: 家で先に見つけた一台は、まだ聞いていない人のメモ（「アダム直伝」など）を出さない。聞いた後・店の記録はそのまま。
@@ -338,16 +355,25 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
 // 一服の流れ: 見つけたら会話に一言、近い時は「もう少し○○を」。味が遠い章（第2章の味覚不調）は研究しない。
 {
   let s = newGame(); Object.assign(s, { day: 7, slot: 2, stamina: 80 }); s.owned.push(rig.SUMI_RIG);
-  s.flavorStock = { peach: 40, mint: 40 };
-  const near = home.applyHomeShisha({ peach: 7, mint: 5 }, rig.homeRig());
+  s.flavorStock = { peach: 40, mint: 40, lemon: 40, lime: 40 };
+  const text = (result) => home.homeShishaDialogue(result, rig.homeRig(), () => 0).lines.map((l) => l.text || "").join("\n");
+  const own = home.applyHomeShisha({ peach: 7, mint: 5 }, rig.homeRig());
+  assert.equal(own.research, null, "a mix of one's own is left alone");
+  assert.doesNotMatch(text(own), /次は|多め|控えめ|名前/);
+  s.day = 8; s.stamina = 80; s.coalStock = { flat_charcoal: 6 };
+  s.flags[`_note_${recipe("lime_second_puff").hint_note}`] = true;
+  const near = home.applyHomeShisha({ lemon: 7, lime: 5 }, rig.homeRig());
   assert.equal(near.research.level, "near");
-  const nearText = home.homeShishaDialogue(near, rig.homeRig(), () => 0).lines.map((l) => l.text || "").join("\n");
-  assert.match(nearText, /次はピーチを多めにしたら/);
-  s.day = 8;
+  assert.match(text(near), /次はレモンを多めにしたら/);
+  s.day = 9; s.stamina = 80; s.coalStock = { flat_charcoal: 6 };
+  assert.match(text(home.applyHomeShisha({ lemon: 9, lime: 3 }, rig.homeRig())), /試したかったのは、この感じだ/);
+  s.day = 10; s.stamina = 80; s.coalStock = { flat_charcoal: 6 };
   const found = home.applyHomeShisha({ peach: 9, mint: 3 }, rig.homeRig());
   assert.equal(found.research.level, "found");
   const lines = home.homeShishaDialogue(found, rig.homeRig(), () => 0).lines.filter((l) => typeof l.text === "string");
   assert(lines.some((l) => l.text.includes("「白桃ソルベ」")));
+  assert(lines.some((l) => l.text === "（ピーチとミント。これ、もう名前があるのか）"));
+  assert(!lines.some((l) => /これだ|まとまった|正解/.test(l.text)), "a find is a coincidence, not a right answer");
   assert.equal(lines.at(-1).text, "（この味の感触、覚えておこう。片付けたら今日は寝よう）", "the night still ends the same way");
   const distant = home.homeShishaDialogue(found, rig.homeRig(), () => 0, { distant: true }).lines.map((l) => l.text || "").join("\n");
   assert.doesNotMatch(distant, /白桃ソルベ|化けそう/);
@@ -362,7 +388,7 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
 // 大会での発見（HSN10）: found だけ載せる（{ day, tournament: true }）。近い・遠いは何もしない。研究ノートの同じ一台は消す。
 {
   const s = newGame(); s.day = 11;
-  research.settleResearch(s, { peach: 7, mint: 5 });
+  s.flags[research.RESEARCH_FLAG] = { peach_sorbet: { level: "near", short: "peach", long: "mint", mix: { peach: 7, mint: 5 }, day: 9 } };
   assert.equal(research.discoverRecipe(s, { peach: 7, mint: 5 }, { via: "tournament" }), null, "near is not a find");
   assert.equal(research.discoverRecipe(s, { peach: 12 }, { via: "tournament" }), null);
   assert.deepEqual(s.recipes, {});
@@ -383,7 +409,7 @@ for (const r of DB.recipes) {
   const mix = Object.fromEntries(r.flavors.map((f, i) => [i === 0 ? longest : f, 4]));
   for (const levelName of ["found", "near", "pair"]) {
     for (const extra of [{ short: longest }, { short: null, long: longest }]) {
-      for (const line of home.researchLines({ level: levelName, recipe: r, ...extra }, mix)) {
+      for (const line of [true, false].flatMap((hinted) => home.researchLines({ level: levelName, recipe: r, hinted, ...extra }, mix))) {
         assert(widthOf(line.text) <= 48, `${r.id}/${levelName}: ${line.text}`);
         assert(!line.text.includes("\n"));
         assert.equal(line.speaker, "hajime");
