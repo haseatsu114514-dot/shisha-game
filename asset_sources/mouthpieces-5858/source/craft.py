@@ -3,16 +3,6 @@ def craft():
     def turns(n):return [i*tau/n for i in range(n)]
     def stroke(a,z,r,points,t,m,closed=False):
         return wire([xyz(a+x/r,z+y,r) for x,y in points],t,m,closed)
-    def inlay(a,z,r,p,m,depth=.008):
-        v=[xyz(a+x/r,z+y,r+d) for d in [-.035,depth] for x,y in p]
-        n=len(p)
-        mid=xyz(a+sum(x for x,y in p)/(n*r),z+sum(y for x,y in p)/n,r+depth+.002)
-        v += [mid]
-        f=[tuple(range(n-1,-1,-1))]
-        for i in range(n):
-            j=(i+1)%n
-            f.extend([(i,j,j+n,i+n),(i+n,j+n,2*n)])
-        return mesh('Mosaic',v,f,m)
     start(11,'seigaiha','波千鳥')
     porcelain=mat('White glaze','fff9e6',.08,.23,.65)
     ink=mat('Indigo','133381',.32,.25,.5)
@@ -77,39 +67,125 @@ def craft():
             wire([xyz(a+s*.599*i/40,.145+.61*i/40,.73+s*.024*sin(2.67*tau*i/40)) for i in range(41)],.036,flax if s==1 else russet)
     tor(.124,.722,.049,russet)
     tor(.769,.726,.048,flax)
-    # Pair of dark leaves on a thin branch.
-    for a in turns(3):
-        stroke(a,1.58,.484,[(-.48,-.384),(-.32,-.12),(.1,.16),(.28,.443)],.017,moss)
-        for x,y,angle,w in [(-.23,-.069,-.5,.29),(.02,.105,.24,.29),(-.216,.169,2.16,.251),(.113,.339,1.29,.2)]:
-            p=[(x+w*cos(t)*cos(angle)-.068*sin(t)*sin(angle),y+w*cos(t)*sin(angle)+.068*sin(t)*cos(angle)) for t in turns(18)]
-            inlay(a,1.58,.484,p,moss)
+    # A glazed miniature riding the cane. The head leans over the nearer arm.
+    from mathutils import Euler
+    fur=mat('Panda • ivory','fff5de',.02,.35,.12)
+    black=mat('Panda • charcoal','171325',.01,.43,.09)
+    pupil=mat('Panda • jet','090815',.02,.25,.31)
+    rouge=mat('Panda • cheeks','ff9985',.03,.33,.15)
+    glint=mat('Panda • eye light','fffefe',.03,.19,.22,.65)
+    lime=mat('Fresh leaf','a6d42a',.17,.29,.16)
+    green=mat('Bamboo sprout','4e9b23',.15,.34,.23)
+    # Belly, haunch, tail and paws wrap around either side of the stem.
+    ball((.814,-.313,1.072),(.373,.35,.48),fur)
+    ball((1.09,-.058,.888),.142,fur)
+    ball((.797,-.292,.741),(.341,.332,.219),black)
+    ball((.511,.264,1.33),(.245,.213,.156),black)
+    ball((.511,-.674,1.217),(.458,.157,.146),black).rotation_euler.y=.19
+    ball((.577,-.588,.711),(.298,.164,.153),black).rotation_euler.z=.513
+    ball((.308,-.706,.718),(.27,.173,.172),black).rotation_euler.y=-.23
+    ball((.294,-.851,.72),(.103,.037,.089),rouge)
+    for i in [-1,0,1]:
+        ball((.294+.102*i,-.817,.83-.026*abs(i)),.031,fur)
+
+    origin=Vector((.652,-.635,1.87))
+    tilt=Euler((-.214,.174,-.06)).to_matrix()
+    def face(pt):
+        return origin+tilt@Vector(pt)
+    def ornament(pt,size,finish,angle=0):
+        item=ball(face(pt),size,finish)
+        item.rotation_euler=(tilt@Euler((0,angle,0)).to_matrix()).to_euler()
+    ornament((0,0,0),(.559,.432,.461),fur)
+    for sign in [-1,1]:
+        ornament((.407*sign,.009,.316),(.186,.129,.176),black)
+        ornament((.224*sign,-.377,-.002),(.126,.066,.167),black,-.5*sign)
+        ornament((.2*sign,-.428,.018),(.068,.036,.071),pupil)
+        ornament((.2*sign-.018,-.46,.042),.024,glint)
+        ornament((.346*sign,-.302,-.137),(.086,.048,.046),rouge)
+    ornament((0,-.399,-.095),(.155,.067,.101),fur)
+    ornament((0,-.468,-.053),(.058,.027,.037),black)
+    wire([face((u*.086,-.466+.019*u*u,-.144+.041*u*u))
+          for u in [i/12 for i in range(-12,13)]],.012,black)
+    # The rear paw peeks around the other side of the stalk.
+    ball((.246,-.526,1.223),(.161,.128,.15),black)
+    # Folded leaf blades turn outward from a fine bamboo branch.
+    wire([(-.456,-.217,2.224),(-.755,-.16,2.333),(-.969,-.127,2.4)],.031,moss)
+    def leaf(a,b,breadth,finish):
+        axis=Vector(b)-Vector(a)
+        normal=Vector((-axis.z,0,axis.x)).normalized()
+        vs=[]
+        fs=[]
+        for j in range(19):
+            t=j/18
+            w=(.008+sin(t*pi)**.9)*breadth
+            mid=Vector(a)+axis*t+Vector((0,-w*.32,w*.53))
+            vs.extend([mid-normal*w,mid-Vector((0,w*.55,0)),mid+normal*w])
+            for k in range(2):
+                q=3*j+k
+                if j: fs.append((q-3,q,q+1,q-2))
+        blade=mesh('Folded leaf',vs,fs,finish,True)
+        blade.modifiers.new('Leaf thickness','SOLIDIFY').thickness=.022
+        wire(vs[1:-1:3],.012,flax)
+    leaf((-.705,-.17,2.323),(-1.292,-.426,1.724),.151,lime)
+    leaf((-.735,-.156,2.327),(-1.271,-.108,2.677),.14,green)
+    leaf((-.617,-.199,2.29),(-.723,-.428,1.481),.133,green)
     start(13,'maple','紅葉狩り')
     cinnabar=pigment('Urushi',['2b080d','940413','ef3214','ab0c0d','48080a','180d18'],.18,.19,coat=.75)
     soot=mat('Ink lacquer','190e14',.17,.2,.7)
     vermilion=mat('Red gold','ff7511',.59,.23)
-    # Chochin lantern, wrapped ribs outside a broad lacquer panel.
-    lantern=smooth_profile([(0,.68),(.042,.72),(.21,.72),(.306,.632),(.42,.633),
-        (.53,.818),(.686,.929),(.817,.987),(.984,.998),(2.09,.998),
-        (2.286,.962),(2.459,.811),(2.601,.593),(2.727,.589),(2.836,.511),
-        (3.344,.498),(3.41,.489),(3.44,.446)],9)
+    # Lacquer lamp with convex pleats and two high, open arched handles.
+    lantern=smooth_profile([(0,.68),(.042,.721),(.21,.718),(.334,.591),
+        (.47,.583),(.737,.751),(1.002,.783),(2.059,.783),(2.357,.737),
+        (2.625,.559),(2.727,.559),(2.836,.492),(3.344,.498),
+        (3.41,.489),(3.44,.446)],9)
     body(lantern,cinnabar)
-    for z,r in [(.221,.751),(2.684,.674)]:
-        band(z,.278,r,soot)
-        for offset in [-.077,.077]: tor(z+offset,r,.017,GOLD)
+    for z,r in [(.212,.759),(2.688,.64)]:
+        band(z,.302,r,soot)
+        for offset in [-.105,.105]: tor(z+offset,r,.021,GOLD)
+        tor(z,r,.025,vermilion)
     for z in [.514,.616,.718,.82,.922,1.024,2.127,2.229,2.331,2.433,2.535]:
-        tor(z,at(lantern,z),.026,soot if z in [.514,2.535] else vermilion)
-    for j,a in enumerate(turns(8)):
-        size=.402 if j%2==0 else .313
-        rot=.3 if j%2==0 else -.4
-        z=1.695 if j%2==0 else 1.39
+        tor(z,at(lantern,z),.028,soot if z in [.514,2.535] else vermilion)
+    for side in [-1,1]:
+        # The open handles are attached to the two black caps.
+        arc=smooth_profile([(.232,.704),(.322,.946),(.682,1.139),
+                            (1.435,1.224),(2.131,1.19),(2.491,1.057),
+                            (2.65,.869),(2.702,.598)],12)
+        wire([(side*r,0,z) for z,r in arc],.079,soot)
+        wire([(side*r,-.069,z) for z,r in arc],.03,GOLD)
+        wire([(side*(r-.063),-.022,z) for z,r in arc],.025,vermilion)
+        for z,r in [(.224,.751),(2.697,.652)]:
+            ball((side*r,0,z),(.141,.172,.141),GOLD)
+            ball((side*r,-.142,z),(.089,.056,.09),cinnabar)
+    # The enamel follows the curved lantern even at the tips of the leaves.
+    def maple(a,z,points,finish):
+        verts=[xyz(a,z,.812)]
+        faces=[]
+        width=len(points)
+        for j in range(1,9):
+            verts.extend(xyz(a+x*j/(8*.785),z+y*j/8,.812) for x,y in points)
+            for i in range(width):
+                left=1+(j-1)*width+i
+                right=1+(j-1)*width+(i+1)%width
+                if j==1:
+                    faces.append((0,left,right))
+                else:
+                    faces.append((left-width,left,right,right-width))
+        leaf=mesh('Maple leaf',verts,faces,finish,True)
+        leaf.modifiers.new('Gilding','SOLIDIFY').thickness=.041
+        stroke(a,z,.811,points,.009,vermilion,True)
+    for j,a in enumerate(turns(6)):
+        size=.451 if j%3==0 else .268
+        rot=.23 if j%2==0 else -.4
+        z=1.662 if j%3==0 else 1.39
         coords=[(-.06,-.38),(-.82,-.505),(-.57,-.18),(-1,.095),(-.425,.135),(-.646,.704),(-.2,.382),(0,1),(.2,.382),(.646,.704),(.425,.135),(1,.095),(.57,-.18),(.82,-.505),(.06,-.38)]
         p=[(size*(x*cos(rot)-y*sin(rot)),size*(x*sin(rot)+y*cos(rot))) for x,y in coords[::-1]]
-        inlay(a,z,1.,p,GOLD if j%2==0 else vermilion,.018)
-        stroke(a,z,1.021,[(0,0),(.85*size*sin(rot),-.85*size*cos(rot))],.012,GOLD)
+        maple(a,z,p,GOLD if j%3==0 else vermilion)
+        stroke(a,z,.814,[(0,0),(.85*size*sin(rot),-.85*size*cos(rot))],.014,GOLD)
         for k in [3,5,7,9,11]:
-            stroke(a,z,1.02,[(0,0),(.78*p[k][0],.78*p[k][1])],.007,cinnabar)
+            stroke(a,z,.815,[(p[k][0]*i/20,p[k][1]*i/20)
+                             for i in range(17)],.009,soot)
         for _ in range(9):
-            ball(xyz(a+random.uniform(.21,.48),random.uniform(1.17,2.055),.997),random.uniform(.008,.025),GOLD)
+            ball(xyz(a+random.uniform(.29,.66),random.uniform(1.17,2.055),.784),random.uniform(.008,.025),GOLD)
     start(14,'kintsugi','翡翠の金継ぎ')
     jade=pigment('Celadon',['113a36','18504b','207665','46ac8c','7bd2ac','b7edd2','3cbe97'],.17,.21,3.1,.1,1.6)
     tea=mat('Dark jade','083f39',.47,.21)
@@ -144,26 +220,57 @@ def craft():
     start(15,'raden','螺鈿万華鏡')
     shell=mat('Violet lacquer','210e36',.45,.15,.65)
     tiles=[mat('Abalone '+str(i),h,.47,.16,.6,.1) for i,h in enumerate(['4c90ee','1aedc7','b490ff','ff95d8','e8ffd5'])]
-    # Three receding eaves, each with an independent rosette frieze.
-    body(smooth_profile([(0,.68),(.06,.731),(.76,.731),(.98,.644),
-        (1.44,.644),(1.65,.568),(2.117,.568),(2.36,.466),(2.88,.469),
-        (3.131,.542),(3.314,.536),(3.408,.502),(3.44,.458)]),shell)
+    # An open folding fan hugs the lacquer stem. Its mother-of-pearl panels
+    # sit on individual folds, with a flared golden guard on the outer edges.
+    body(smooth_profile([(0,.68),(.06,.731),(.229,.731),(.418,.613),
+        (.718,.587),(.882,.542),(1.877,.542),(2.172,.618),(2.32,.662),
+        (2.461,.579),(2.655,.463),(2.98,.464),(3.324,.512),
+        (3.398,.489),(3.44,.458)]),shell)
     band(.135,.157,.752,GOLD)
-    for j,(r,e,n) in enumerate([(.731,1.052,9),(.644,.94,8),(.568,.825,7)]):
-        z=.476+.676*j
-        roof=z+.269
-        # The upward turn of each eave is echoed by a fine gold lip.
-        lathe('Eaves',[(roof,r-.088),(roof+.012,e-.078),(roof+.046,e-.006),
-            (roof+.094,e),(roof+.111,e-.025),(roof+.121,e-.123),
-            (roof+.234,r-.045),(roof+.23,r-.112)],shell)
-        tor(roof+.065,e-.003,.022,GOLD)
-        tor(roof+.127,e-.134,.014,ROSE)
-        tor(z-.246,r,.019,ROSE)
-        for i,a in enumerate(turns(n)):
-            for k,t in enumerate(turns(6)):
-                p=[(x*cos(t)-y*sin(t),x*sin(t)+y*cos(t)) for x,y in [(.027,0),(.134,-.071),(.244,0),(.134,.071)]]
-                inlay(a,z,r+.003,p,tiles[(3*i+2*j+k)%5])
-            ball(xyz(a,z,r),.04,GOLD)
-    tor(2.572,.473,.026,GOLD)
-    tor(2.682,.467,.015,ROSE)
+    for z,r,t,m in [(.284,.715,.027,ROSE),(.87,.546,.025,ROSE),
+                    (2.328,.662,.032,GOLD),(2.421,.618,.019,ROSE),
+                    (2.576,.486,.019,GOLD),(2.688,.469,.021,tiles[1])]:
+        tor(z,r,t,m)
+    lacquer=pigment('Urushi violet',['120e31','53198c','291248','744294','140d2b'],.46,.191,coat=.68)
+    indigo=mat('Iris','321962',.43,.17,.71)
+    for t,m in enumerate(tiles):
+        shader=m.node_tree.nodes['Principled BSDF']
+        shader.inputs['Thin Film Thickness'].default_value=375+28*t
+        shader.inputs['Thin Film IOR'].default_value=1.56
+    pleats=10
+    def point(u,r,raise_by=0):
+        a=.841*(u/pleats-1)
+        x=r*sin(a)
+        z=.459+r*cos(a)
+        y=-.69+.235*x*x-.113*abs((u%2)-1)*(r/1.68)-raise_by
+        return Vector((x,y,z))
+    # Inlay coordinates interpolate the true crease, not an ideal circle.
+    def panel(k,t,r,d=0):
+        return (1-t)*point(k,r,d)+t*point(k+1,r,d)
+    for k in range(pleats*2):
+        corners=[point(k+u,r) for u,r in [(0,.766),(1,.766),(1,1.68),(0,1.68)]]
+        piece=mesh('Fan • pleat',corners,[(0,1,2,3)],lacquer if k%2 else indigo)
+        piece.modifiers.new('Fold','SOLIDIFY').thickness=.043
+        # A double jewel in each fold, with a violet gap between the lozenges.
+        for j,(low,high) in enumerate([(.868,1.193),(1.222,1.591)]):
+            corners=[panel(k,t,r,.016) for t,r in [(.5,low),(.93,(low+high)*.5),
+                                                   (.5,high),(.07,(low+high)*.5)]]
+            corners.append(panel(k,.5,(low+high)*.5,.047))
+            piece=mesh('Abalone lozenge',corners,
+                       [(q,(q+1)%4,4) for q in range(4)],tiles[(k//2+2*j)%5])
+            piece.data.materials.append(tiles[(k//2+2*j+1)%5])
+            piece.data.polygons[k%2].material_index=1
+            piece.modifiers.new('Nacre','SOLIDIFY').thickness=.016
+    for k in range(0,pleats*2+1,2):
+        wire([point(k,.081+i*.053,.018) for i in range(31)],
+             .043 if k in [0,pleats*2] else .019,GOLD)
+        ball(point(k,1.686,.019),.038,ROSE)
+    for r,t,m in [(.768,.032,GOLD),(.845,.014,ROSE),(1.199,.014,ROSE),
+                  (1.619,.017,GOLD),(1.684,.024,GOLD)]:
+        wire([point(k,r,.011) for k in range(2*pleats+1)],t,m)
+    # The hinge and hidden upper stay attach the metal frame to the stem.
+    ball((0,-.592,1.797),(.19,.15,.087),shell)
+    ball((0,-.639,.459),(.23,.135,.23),GOLD)
+    ball((0,-.743,.459),(.172,.086,.172),shell)
+    ball((0,-.799,.459),(.113,.082,.113),tiles[1],10)
 craft()
