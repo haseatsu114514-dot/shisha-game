@@ -1561,7 +1561,12 @@ await suite(suiteName, async (runCheck) => {
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await badge.waitFor({ state: "visible" });
       assert.equal(await badge.isDisabled(), skill === "good");
-      if (skill === "good") assert.match(await badge.innerText(), /勝利済み/);
+      if (skill === "good") {
+        // 地図の再描画中、無効なボタンに「VS」だけが見えているフレームがある。
+        await page.waitForFunction(selector => document.querySelector(selector)?.innerText.includes("勝利済み"), t("vt-battle"));
+        assert.match(await badge.innerText(), /勝利済み/);
+        assert.match(await badge.getAttribute("aria-label"), /勝利済み/);
+      }
     }
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 

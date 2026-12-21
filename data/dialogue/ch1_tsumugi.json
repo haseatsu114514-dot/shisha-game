@@ -295,7 +295,7 @@
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "……それ、はじめさんの煙ですね"
+          "text": "……それ。……はじめさんの煙、ですよね"
         },
         {
           "speaker": "hajime",
@@ -384,7 +384,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……同じ形は、二度と来ない。一瞬で消える。[pause]だから……描きたくなる"
+          "text": "……さっきの形、もう、なくて。[pause]次のも、違うから……描きたくなって"
         },
         {
           "speaker": "",
@@ -494,7 +494,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……さっき、ここが丸くなってたの、見えましたか"
+            "text": "……さっき、ここ。丸くなったの、……見えましたか"
           },
           {
             "speaker": "hajime",
@@ -563,12 +563,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "前に、絵のサークルで。……尊敬してた先輩がいて"
+          "text": "前に、絵のサークルで。……私、すごく尊敬してた先輩がいて"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "見せた絵に「心がない」って、言われたんです"
+          "text": "……見せたら、「心がない」って。……私の絵のこと、です"
         },
         {
           "speaker": "tsumugi",
@@ -598,7 +598,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "輪郭を二度なぞるのも、その絵の癖で。……もう、手が覚えてます"
+          "text": "ここ、輪郭、二回なぞるのも。その絵の……もう、手が覚えてて"
         },
         {
           "speaker": "hajime",
@@ -613,7 +613,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "混ざって、今の私の絵になる。それでいい、と思ってます"
+          "text": "……いろいろ、混ざってます。……これでいいです。私の絵、これで"
         },
         {
           "speaker": "hajime",
@@ -668,7 +668,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "この前みたいに、寝顔の話をしてほしいです"
+          "text": "……寝顔の話、とか。……この前みたいに、そっちが、いいです"
         },
         {
           "speaker": "hajime",
@@ -690,7 +690,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……最初にここで運んでくれた時、そっと置いてくれましたね"
+            "text": "……最初のときも。……ここ、そっと置いてくれましたよね"
           },
           {
             "speaker": "hajime",
@@ -823,7 +823,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……勝手に描いちゃって。驚きましたか"
+          "text": "……勝手に、こんなに。……びっくり、しましたか"
         },
         {
           "type": "choice",
@@ -848,7 +848,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "トングを離すとき、小指が浮く日と、浮かない日があって"
+          "text": "トング、離すとき。小指、浮く日と、浮かない日があって"
         },
         {
           "speaker": "tsumugi",
@@ -1009,7 +1009,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……はい。見せたくないところも、教えてください"
+            "text": "……見せたくないとこ、あったら……言ってください"
           },
           {
             "speaker": "hajime",
@@ -1104,7 +1104,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……窓のそばには、あの猫もいます"
+          "text": "……あの子もいます。ほら、窓のそば"
         },
         {
           "speaker": "",
@@ -1265,7 +1265,7 @@
           {
             "speaker": "tsumugi",
             "face": "sad",
-            "text": "……棚の線、二度なぞってます。前に、好きだった絵の癖です"
+            "text": "……棚の線、二回。……前に好きだった絵の、癖です"
           },
           {
             "speaker": "tsumugi",
@@ -1349,7 +1349,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……煙に色が見えるって言ったら、笑いますか"
+          "text": "……煙に、色が見えるって言ったら……笑いますか"
         },
         {
           "speaker": "hajime",
@@ -1359,7 +1359,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……よかった。私、子どもの頃から見えるんです"
+          "text": "……よかった。……私、小さいころから、ずっと"
         },
         {
           "speaker": "hajime",
@@ -1431,28 +1431,28 @@
           {
             "speaker": "tsumugi",
             "face": "smile",
-            "text": "……夕焼けの、少し後の藍色。あったかいのに、少しさみしい色。……大会が近いから、かな"
+            "text": "……藍色。夕焼けのすぐあと、あったかいのに、ちょっとさみしくて。……大会が近いから、かな"
           }
         ],
         "color_after": [
           {
             "speaker": "tsumugi",
             "face": "smile",
-            "text": "……夕焼けの、少し後の藍色。あったかいのに、少しさみしい色"
+            "text": "……藍色。夕焼けの、すぐあと。……あったかいのに、ちょっとさみしくて"
           }
         ],
         "promise_before": [
           {
             "speaker": "tsumugi",
             "face": "hollow_smile",
-            "text": "……はじめさん。大会の日の煙が何色になるか、私が一番に見ます"
+            "text": "……はじめさん。大会の日の煙、何色になるか……私が一番に見ます"
           }
         ],
         "promise_after": [
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……はじめさん。これからも、煙の色を私に見せてください"
+            "text": "……また、見せてください。……また、っていうか、これからも。煙の色"
           }
         ],
         "break_before": [
@@ -1485,7 +1485,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……明日、会場へ行きます。始まる時間、LIMEでもらったので"
+          "text": "……明日、行きます。会場。……時間、LIMEで、もらったので"
         },
         {
           "speaker": "hajime",
@@ -1530,7 +1530,7 @@
         {
           "speaker": "tsumugi",
           "face": "evil",
-          "text": "……ここに帰ってくるまでが、私のいつもの一日なので"
+          "text": "……ここ、寄らないと。……いつも、ここに帰ってきて、一日、終わるので"
         },
         {
           "speaker": "hajime",
@@ -1634,7 +1634,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はい。顔は、描きません。手元と、座ってるところだけ"
+          "text": "……はい。顔は描きません。手元と……座ってるとこだけ"
         },
         {
           "speaker": "tsumugi",
@@ -1664,7 +1664,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……煙になる前を、まだ、知らないので。作るところも、見たいです"
+          "text": "……作ってるとこも、いいですか。煙になる前、私、まだ……"
         },
         {
           "type": "condition",
@@ -1818,7 +1818,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "はじめさんは、どこが好きですか"
+          "text": "……はじめさんは、どこが……好きですか"
         },
         {
           "type": "choice",
@@ -1998,7 +1998,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "店の音まで全部入ると、線が太くなるので"
+          "text": "……お店の音、全部聞こえると、線、太くなっちゃって"
         },
         {
           "speaker": "tsumugi",
@@ -2068,7 +2068,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……はじめさん。少しだけ、屈んでください"
+            "text": "……はじめさん。あの、ちょっと屈んでもらっても……"
           },
           {
             "speaker": "",
@@ -2083,7 +2083,7 @@
           {
             "speaker": "tsumugi",
             "face": "smile",
-            "text": "……描くときの、私の静けさです。……はじめさんにだけ、半分"
+            "text": "……絵、描いてるときは、これくらい静かで。片方だけ……はじめさんにだけ、です"
           },
           {
             "speaker": "hajime",
@@ -2132,7 +2132,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はい。片方だけ、こっち向いてるの、分かりますか"
+          "text": "……はい。こっち向いてるの、……片方だけ。分かりますか"
         },
         {
           "speaker": "",
@@ -2232,7 +2232,7 @@
           {
             "speaker": "tsumugi",
             "face": "smile",
-            "text": "……今の一本は、ふたりで描いた線です。消しません"
+            "text": "……ここ、消しません。……今の一本、ふたりで、描いたので"
           }
         ],
         "friend": [
@@ -2291,7 +2291,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさん。今日、ちょっと疲れてますか"
+          "text": "……はじめさん。今日、もしかして……疲れて、ますか"
         },
         {
           "speaker": "hajime",
@@ -2311,7 +2311,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……細いのは、悪い煙じゃないです。静かな日の煙なので"
+          "text": "……細くて、いいんです。……静かな日、こうなるので"
         },
         {
           "speaker": "tsumugi",
@@ -2331,12 +2331,12 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……はじめさんの今日に、合わせました"
+          "text": "……こんな感じ、です。……今日のはじめさんに、合わせて"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "ひびの線は、このままでいいです。……直せって言わないでくださいね"
+          "text": "……ひび、ここの線は、このままで。……直してって、言わないでくださいね"
         },
         {
           "speaker": "hajime",
@@ -2361,7 +2361,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……疲れてる日は、少しだけ、ここに座ってください"
+            "text": "……疲れてたら、ここで少し……座っていってください"
           },
           {
             "speaker": "",
@@ -2388,7 +2388,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……疲れてる日は、軽めの一台にしてください。はじめさんの分も"
+            "text": "……疲れてる日は、軽めに。……あ、はじめさんの分も、です"
           },
           {
             "speaker": "hajime",
@@ -2465,7 +2465,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "耳のあたりは、昨日のままです"
+          "text": "……耳のとこ、昨日のまま"
         },
         {
           "speaker": "hajime",
@@ -2485,7 +2485,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさんは、作るとき、先に吸いますか"
+          "text": "……作るとき、はじめさんも、先に……吸いますか"
         },
         {
           "speaker": "hajime",
@@ -2525,7 +2525,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……はじめさん。この一台、一口、どうぞ"
+            "text": "……はじめさん。これ、一口、……どうぞ"
           },
           {
             "speaker": "",
@@ -2623,7 +2623,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……それ、お客さん全員に言ってますか"
+          "text": "……それ、ほかの人にも……お客さん全員に、言ってますか"
         },
         {
           "speaker": "hajime",
@@ -2658,7 +2658,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……終わりが分かってる煙も、最後まで、ちゃんと色があるんです"
+          "text": "……まだ、色、あります。……こんなに細いのに。最後まで"
         },
         {
           "type": "condition",
@@ -2683,12 +2683,12 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……煙は、終わりました。帰り道は、まだです"
+            "text": "……終わっちゃいました。……あの、帰り道、なんですけど"
           },
           {
             "speaker": "tsumugi",
             "face": "smile",
-            "text": "そっちも、最後まで、一緒がいいです"
+            "text": "……一緒に。……できたら、最後まで"
           },
           {
             "speaker": "hajime",
@@ -2734,7 +2734,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……湯気にも、色があるんです。煙より、ずっと薄いですけど"
+          "text": "……湯気も、見えます。……色。煙より、ずっと薄いですけど"
         },
         {
           "speaker": "hajime",
@@ -2754,7 +2754,7 @@
         {
           "speaker": "tsumugi",
           "face": "sad",
-          "text": "小学校の給食で、スープの湯気の色を言ったら、「嘘つき」って言われました"
+          "text": "……給食のとき。スープの湯気、何色か言ったら……「嘘つき」って。小学校で"
         },
         {
           "speaker": "tsumugi",
@@ -2769,12 +2769,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "でも、絵にすると、誰も嘘って言わないんです。「そういう絵だね」って"
+          "text": "……絵だと、言われないんです。嘘って。……「そういう絵だね」って"
         },
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……だから、描き続けてるのかもしれません"
+          "text": "……それで、ずっと描いてるの、かも"
         },
         {
           "speaker": "hajime",
@@ -2784,12 +2784,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "今は、言いたい人にだけ、言います"
+          "text": "今は、言います。……言いたい人に、だけ"
         },
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……湯気の色まで言ったのは、はじめさんが初めてです"
+          "text": "……湯気のことまで言ったの、初めてです。はじめさんにだけ"
         },
         {
           "type": "condition",

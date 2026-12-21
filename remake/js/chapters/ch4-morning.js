@@ -79,7 +79,7 @@ export function chapterFourMorningScript(value, dialogues) {
  */
 export function chapterFourResultScript(source, value, dialogues) {
   const { cheers: picked, present } = chapterFourMorningCheers(value);
-  // つむぎの目に一瞬だけ光が戻る本編の場面（TSG57）。一言の枠（恋人が先）から外れても最後に必ず降りてくる。
+  // 観戦中に続いてつむぎの目に光が戻る祝福の場面（#5697）。一言の枠（恋人が先）から外れても最後に必ず降りてくる。
   const cheers = present.includes("tsumugi") && !picked.includes("tsumugi") ? [...picked, "tsumugi"] : picked;
   const more = present.length > cheers.length;
   // 第4章の旧試合では実際に審査した人物だけが講評する。
