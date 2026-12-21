@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { suite } from './support.mjs';
 import { audit } from './craft_phone_audit.mjs';
+import { aimFoil, finishCountdown } from './foil_input.mjs';
 
 // iPhone 横（844×390）・Safari のバーで低くなった時（844×340）・小さい端末（740×320）。
 // 育成済み: 能力が育つと出る効果の印（技・感・察）と、心得で増える部品（単体で勝負・香りの記憶・ズボー）がある状態。
@@ -27,18 +28,16 @@ await suite('craft-phone-layout', async check => {
         runHoles(cs).catch(() => {});
       });
       assert.equal(await page.locator('.bench').getAttribute('data-craft-version'), 'sakurai');
+      // 描画待ちで針が目印を過ぎないよう、中央付近で時計を止めたままタップする。
+      await page.clock.install();
+      await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 500));
       await page.locator(t('hole-start')).tap();
       const punch = page.locator(`${t('hole-punch')}:not([disabled])`);
+      await finishCountdown(page);
       await punch.waitFor({ timeout: 15000 });
-      await page.waitForFunction(() => !document.querySelector('.countdown'), null, { timeout: 15000 });
-      await page.waitForFunction(() => {
-        const needle = document.querySelector('.foil-cursor');
-        const target = document.querySelector('.foil-marker.next');
-        if (!needle || !target) return false;
-        return Math.hypot(parseFloat(needle.style.left) - parseFloat(target.style.left),
-          parseFloat(needle.style.top) - parseFloat(target.style.top)) <= 4.5;
-      }, null, { timeout: 15000 });
+      await aimFoil(page);
       await punch.tap();
+      await page.clock.resume();
       const verdict = page.locator(`${t('hole-feedback')} > .stamp`);
       assert.equal(await verdict.textContent(), '浅い穴。少し長く');
       await page.waitForTimeout(200); // 判定が表示枠の中央に出そろうまで。

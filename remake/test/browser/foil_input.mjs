@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-// 目印は一度通り過ぎると MISS になる。CI の描画間隔に左右されず、実際の針を
+// 同じ目印を再び通る針を、CI の描画間隔に左右されずに
 // 1フレームずつ追う。ゲームの速度・判定窓・自動確定の処理はそのまま動かす。
 export async function startFoil(page) {
   await page.clock.install();

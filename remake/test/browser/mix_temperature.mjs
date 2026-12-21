@@ -82,6 +82,7 @@ await suite("mix-temperature", async check => {
       const { addFlavorStock } = await import("./js/daily/shop.js");
       addFlavorStock("white_gummy_bear", 12);
       addFlavorStock("death_by_ice", 12);
+      addFlavorStock("mint", 12);
       QA.cs.staffPractice = true;
       QA.core.state.owned.push("hagal_80beat", "rokuro_wan", "rokuro_wan_phunnel");
       QA.cs.rokuroPieces = { wan: { grade: "S", warped: false }, wan_phunnel: { grade: "B", warped: false } };
@@ -122,12 +123,16 @@ await suite("mix-temperature", async check => {
     await tile("death_by_ice").click();
     assert.equal(await tile("white_gummy_bear").isVisible(), false);
     await plus("death_by_ice").click();
+    assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), 1);
+    await tile("mint").click();
+    await plus("mint").click();
+    await plus("mint").click();
     assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), .5);
     await flavorTab("sweet").click();
     await tile("white_gummy_bear").click();
-    for (let i = 0; i < 10; i++) await plus("white_gummy_bear").click();
+    for (let i = 0; i < 8; i++) await plus("white_gummy_bear").click();
     await selector("mix-ok").click();
-    assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 11, death_by_ice: 1 });
+    assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 9, death_by_ice: 1, mint: 2 });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
   for (const [name, options] of [["desktop", {}],
     ["mobile", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
@@ -304,8 +309,8 @@ await suite("mix-temperature", async check => {
         return [a, b, c];
       });
       near(changed[0].center, .605);
-      near(changed[1].center, .595);
-      near(changed[2].center, .595);
+      near(changed[1].center, .6706);
+      near(changed[2].center, .6706);
       for (const row of changed) {
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }

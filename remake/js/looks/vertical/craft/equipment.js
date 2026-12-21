@@ -89,7 +89,7 @@ export function mountPortraitEquipment(stage) {
     const original = panel.querySelector('[data-test="setup-compare"]');
     const compare = el("details.vt-gear-compare", { dataset: { test: "vt-gear-compare" } }, [
       el("summary", { text: "同じ一口で見比べる" }),
-      el("p", { text: "晴れ・葉12g・炭3個で8分。矢印は今の装備 → 候補。蒸らし後と一口の変化は温度計全体に対する割合。冷める速さは標準が100%。" }),
+      el("p", { text: "晴れ・葉12g・炭3個で8分。矢印は今の装備 → 候補。蒸らし後と一口の変化は焦げる温度を100%とした目安。冷める速さは標準が100%。" }),
       el("ul", rows),
       original ? el("button.btn.small", { type: "button", text: "容量・熱安定・アルミの詳細", onclick: () => original.click() }) : null,
     ]);

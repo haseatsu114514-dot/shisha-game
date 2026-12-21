@@ -9,8 +9,9 @@ import { setFlag } from "../../../core/dom-write.js";
 import { THERMO_RAINBOW_FILL, thermoPlatinumMark, thermoGradient, buildGlaze, thermometerWord } from "../../../craft/thermometer.js";
 import { IDEAL, DANGER_TEMP, nearRainbowSide } from "../../../craft/temperature-model.js";
 
-// 管の長さを変えず、基準の低温域の6割を詰める。適温より上は葉が変わっても同じ縮尺。
-const COLD_CUT = IDEAL[0] * .6;
+// 低温側だけ目盛りを伸ばし、店頭のAH単品の平均中心（約0.595）を管の下から約65%に置く。
+// 適温以上の表示位置は (温度 + 0.16) / 1.16。判定と加熱量は変えない。
+const COLD_EXTENSION = .16;
 
 const FLAME = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
 
@@ -103,12 +104,11 @@ export function createThermo(icon) {
     });
     root.dataset.mode = spec.mode;
     root.dataset.selected = String(spec.mode === "forecast" ? forecast : selected);
-    // 低温向きの葉で適温が下がっても詰める量を揃える。極端に広い帯でも冷えた針の移動域を残す。
+    // 上端を固定した内側の目盛りから下にはみ出す分まで、冷えた針と予測帯を動かす。
     const cold = Math.min(IDEAL[0], Number(ideal[0]));
-    const cut = Math.min(COLD_CUT, cold * .8);
-    const coldScale = cold > 0 ? 1 - cut / cold : 1;
-    const position = t => t < cold ? cut + t * coldScale : t;
-    root.style.setProperty("--th-span", 1 - cut);
+    const coldScale = 1 + COLD_EXTENSION / cold;
+    const position = t => t < cold ? t * coldScale - COLD_EXTENSION : t;
+    root.style.setProperty("--th-span", 1 + COLD_EXTENSION);
     bar.style.setProperty("--th-cold", cold);
     bar.style.setProperty("--th-cold-scale", coldScale);
     bar.style.backgroundImage = gradient || "";

@@ -123,7 +123,7 @@ const CRAFT_SOUNDS = [
   "入店ベル：3bagbrew（Freesound）",
   "LIME：Joseph SARDIN（BigSoundBank）",
   "操作音：Kenney – UI Audio",
-  "パッキースロット：Fupi「Win Jingle」／ Kenney「Music Jingles」",
+  "ココタンスロット：Fupi「Win Jingle」／ Kenney「Music Jingles」",
 ];
 const VS_SAMPLES = [
   "VSCO 2 Community Edition",
