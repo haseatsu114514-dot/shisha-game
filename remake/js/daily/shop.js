@@ -553,7 +553,12 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       confirming = true;
       // 選択した商品は縦では文と二択の画面。従来の本文と同じ順に名前・個数・金額を連ねる。
       const lines = rows.map(r => [`${shopListName(r.item)} × ${r.quantity}`, priceText(r.cost)]);
-      const orderBody = vertical ? lines.flat().join("").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      if (vertical && session.chapter === 1) {
+        const total = rows.reduce((sum, row) => sum + row.cost, 0);
+        const budget = purchaseBudget(cart.get(errand) || 0);
+        lines.push(total > budget ? ["不足", priceText(total - budget)] : ["購入後の残金", priceText(session.money - total)]);
+      }
+      const orderBody = vertical ? (session.chapter === 1 ? lines.map(pair => pair.join(" ")).join(" ／ ") : lines.flat().join("")).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
         : el("div.shop-order", lines.map(([name, price]) => el("p", [el("span", { text: name }), el("b", { text: price })])));
       const clear = await modal({ title: "選択した商品", className: "shop-dialog", body: orderBody, options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
       confirming = false;

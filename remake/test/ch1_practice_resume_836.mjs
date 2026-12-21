@@ -57,6 +57,25 @@ const stable=s=>{const c=clone(s);delete c.savedAt;return c};
 const resources=s=>({money:s.money,flavorStock:s.flavorStock,stats:s.stats,best:s.best,rehearsal:s.rehearsal,owned:s.owned,inventory:s.equip});
 const noComplete=s=>{assert(!s.flags._ch1_early?.practiceDone);assert(!s.flags._ch1_early?.feedbackRead);assert(!s.flags._ev_first_practice)};
 const earlyRecords=s=>(s.flags._craft_practice_runs||[]).filter(r=>r.kind==='early');
+await check('first-order-served-no-repeat',async()=>{
+ const h=await harness({route:'review'}),s=h.current();
+ s.flags._tutorial_done=true;
+ const before=clone(s);
+ assert.equal(await h.run(),null);
+ assert(s.flags._ev_first_practice && !s.flags._ch1_early);
+ assert.equal(h.stats().sessions,0);
+ assert.deepEqual(s.flags._craft_practice_runs,before.flags._craft_practice_runs);
+ assert.equal(s.stamina,before.stamina);
+ h.saveSlot();h.loadSlot();assert.equal(await h.run(),null);
+ assert.equal(h.stats().sessions,0);
+});
+await check('legacy-started-even-after-first-order',async()=>{
+ const h=await harness({route:'review'}),s=h.current();
+ s.flags._tutorial_done=true;s.flags._ch1_early={choice:'full'};
+ assert.equal(await h.run(),null);
+ assert.equal(h.stats().sessions,1);
+ assert(s.flags._ev_first_practice && s.flags._ch1_early.feedbackRead);
+});
 for(const [route,scene]of [['first','remake_preparation_first'],['review','remake_preparation_review'],['retry','remake_preparation_retry']])await check('current-'+route+'-full-only-complete-and-reLOAD',async()=>{
  const h=await harness({route});const before=resources(clone(h.current()));assert.equal(await h.run(),null);let r=h.stats();assert(r.entries.includes(scene));assert.equal(r.choiceScenes.length,0);assert.equal(r.sessions,1);assert.equal(r.state.flags._ch1_early.choice,'full');assert.equal(r.state.stamina,76);assert.equal(earlyRecords(r.state).length,1);assert(earlyRecords(r.state)[0].served);assert.equal(earlyRecords(r.state)[0].adjustments,0);assert(r.state.flags._ch1_early.feedbackRead&&r.state.flags._ev_first_practice);assert.deepEqual(resources(r.state),before);
  h.saveSlot();const completed=stable(h.current());h.loadSlot();assert.equal(await h.run(),null);r=h.stats();assert.equal(r.sessions,1);assert.deepEqual(stable(r.state),completed);

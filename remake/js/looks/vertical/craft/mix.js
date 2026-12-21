@@ -289,7 +289,8 @@ export const mixView = {
           if ("pressed" in source) setAttr(button, "aria-pressed", String(source.pressed));
         }
         setFlag(empty, "hidden", total > 0);
-        setText(goal, mixTarget(rule));
+        setText(goal, total >= cap && !swapping && !rule.flavor && rows.length > 1
+          ? "入れ替えは先に－で減らす" : mixTarget(rule));
         // 現在量は秤に、規定量は帯の横に。単体指定では左の課題名に量を含む。
         setText(weightGoal, rule.exact ? "" : rule.minimum === rule.cap ? `規定 ${cap}g` : `${rule.minimum}〜${cap}g`);
         showMixAmount(vessel, cs, total, cap, 145);

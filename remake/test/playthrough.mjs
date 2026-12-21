@@ -408,6 +408,7 @@ const s = await page.evaluate(() => window.__remake.state);
 if (s.day !== 14) throw new Error(`Tournament/clear day must remain DAY14, got DAY${s.day}`);
 if (!s.flags._ev_first_practice || !s.flags._ev_midcheck || !s.flags._ev_rehearsal || !s.flags._ev_last_night) throw new Error("DAY13 rehearsal or last-night conversation was lost");
 const practiceRuns = s.flags._craft_practice_runs || [];
+if (!practiceRuns.some(run => run.kind === "tutorial") || practiceRuns.some(run => run.kind === "early")) throw new Error("Initial order must replace the DAY3 repeat");
 const prepared = s.flags._prep_flavor;
 // くじで先に材料を得た場合は、既存在庫で準備を済ませる契約。ブルーベリーの新規購入を強制しない。
 if (practiceRuns.length < 3 || !s.flavors.includes("lemon") || !s.flavors.includes(prepared)
