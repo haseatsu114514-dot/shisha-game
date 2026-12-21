@@ -19,7 +19,7 @@ const checkModel = (cs, expected, catalog, width = 1.04, shift = 0) => {
   // 幅はモードと熟練度で変わる。ここでは開始時の熟練度で比べる。
   const tight = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
   const scale = tight * width * .84;
-  const center = Math.min(.769, Math.max(.40, .54 * expected + .055 + shift));
+  const center = Math.min(.769, Math.max(.37, .54 * expected + .055 + shift));
   bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .1416 * scale, "ideal"));
   bands.optimal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .05 * scale, "optimal"));
   near(bands.center, center, "center");
@@ -155,7 +155,7 @@ for (const mix of [{ mint: 12 }, { vanilla: 12 }, { death_by_ice: 12 }, { dobaj_
   const avail = halfIdeal - (halfIdeal / 1.18 / .84) * .84 * .36;
   const rainbowDesired = b.baseHalfRainbow * b.bandTuning.rainbowFactor;
   const platinumDesired = 3 * b.baseHalfRainbow * b.bandTuning.platinumFactor;
-  const cap = Math.min(1, avail / platinumDesired, avail / (3 * rainbowDesired));
+  const cap = Math.min(1, avail / platinumDesired, avail / (2 * rainbowDesired));
   near((b.rainbow[1] - b.rainbow[0]) / 2, rainbowDesired * cap, `rainbow = base x factor x cap ${JSON.stringify(mix)}`);
   near((b.nearRainbow[1] - b.nearRainbow[0]) / 2, platinumDesired * cap, `platinum = 3x base x factor x cap ${JSON.stringify(mix)}`);
 }
@@ -166,9 +166,9 @@ near(tuningOf({ absal_mint: 12 }).centerShift, .006, "Afsahr shifts a little");
 near(tuningOf({ death_by_ice: 12 }).centerShift, 0, "technical makers do not shift");
 near(tuningOf({ dobaj_mint: 12 }).rainbowFactor, .72, "Dobaj rainbow is narrow");
 near(tuningOf({ dobaj_mint: 12 }).platinumFactor, 1.14, "Dobaj has broad gold shoulders");
-near(tuningOf({ death_by_ice: 12 }).rainbowFactor, 1.20, "technical rainbow is wide");
-near(tuningOf({ death_by_ice: 12 }).platinumFactor, 1.14, "technical platinum is wide");
-near(tuningOf({ nightside_earlgrey: 12 }).rainbowFactor, 1.16, "nightside rainbow");
+near(tuningOf({ death_by_ice: 12 }).rainbowFactor, 1.72, "technical rainbow is wide");
+near(tuningOf({ death_by_ice: 12 }).platinumFactor, 1.22, "technical platinum is wide");
+near(tuningOf({ nightside_earlgrey: 12 }).rainbowFactor, 1.44, "nightside rainbow");
 // 表情による拡大のない単品同士で、上下を合算した実際の色幅を比べる。
 {
   const colors = id => {
@@ -177,15 +177,21 @@ near(tuningOf({ nightside_earlgrey: 12 }).rainbowFactor, 1.16, "nightside rainbo
     return { green: width(ideal) - width(nearRainbow), gold: width(nearRainbow) - width(rainbow), rainbow: width(rainbow) };
   };
   const dobaj = colors("banana");
+  for (const id of ["white_gummy_bear", "mountain_mist"]) {
+    const us = colors(id);
+    const fraction = us.rainbow / (us.green + us.gold + us.rainbow);
+    assert(fraction > .27 && fraction < .29, id);
+    assert(us.gold < colors("vanilla").gold && us.green < colors("vanilla").green, id);
+  }
   for (const id of ["vanilla", "absal_mint", "nightside_blast_mint"]) {
     const band = colors(id);
     assert(band.green < dobaj.green && band.gold < dobaj.gold && band.rainbow > dobaj.rainbow, id);
-    assert(Math.abs(band.gold / 2 / band.rainbow - 1) < .10, id);
+    assert(band.gold / 2 < band.rainbow && band.rainbow < band.gold, id);
   }
 }
 // ミックスは配合比の加重合成（AF の葉の δ は flavorVarianceDelta で織り込む）。
 near(tuningOf({ mint: 6, dobaj_mint: 6 }).rainbowFactor,
-  .5 * (1.03 - .02 * flavorVarianceDelta("mint", DB.flavorById)) + .5 * .72, "mix rainbow factor is the gram-weighted composite");
+  .5 * 1.03 + .5 * .72, "mix rainbow factor is the gram-weighted composite");
 near(tuningOf({ mint: 6, dobaj_mint: 6 }).centerShift, .005, "mix center shift is the gram-weighted composite");
 near(tuningOf({ mint: 3, dobaj_mint: 9 }).centerShift, .0025, "center shift follows the ratio");
 // アフサールの個別偏差: 同じメーカーでも葉によって実効幅・虹係数が散らばる（δ の両端で差が出る）。

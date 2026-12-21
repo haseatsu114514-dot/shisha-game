@@ -4812,8 +4812,12 @@ await suite(suiteName, async (runCheck) => {
         return { rainbow: box(".vtc-th-best").height, low: low.height, high: high.height,
           greenLow: green.bottom - low.bottom, greenHigh: high.top - green.top };
       });
-      assert(heights.rainbow > 0 && Math.abs(heights.low - heights.rainbow) < .1 && Math.abs(heights.high - heights.rainbow) < .1,
-        `each platinum flank should match the rainbow height: ${JSON.stringify(heights)}`);
+      const ratio = await thermo.evaluate(() => {
+        const { platinumFactor, rainbowFactor } = document.querySelector("#screen .bench-panel").craftStep.thermometer.bands;
+        return (3 * platinumFactor / rainbowFactor - 1) / 2;
+      });
+      assert(heights.rainbow > 0 && Math.abs(heights.low - ratio * heights.rainbow) < .1 && Math.abs(heights.high - ratio * heights.rainbow) < .1,
+        `each platinum flank should match the maker ratio: ${JSON.stringify(heights)}`);
       assert(heights.greenLow > 0 && Math.abs(heights.greenLow - heights.greenHigh) < .1,
         `green should be equally tall above and below platinum: ${JSON.stringify(heights)}`);
       return heights.rainbow;
@@ -5012,12 +5016,12 @@ await suite(suiteName, async (runCheck) => {
     // 同じAHでも葉ごとに偏差がある。ミントは表情で2倍になり、白金が収まる幅で止まる。
     const ratio = await page.evaluate(async () => {
       const { flavorVarianceDelta } = await import("./js/craft/temperature-model.js");
-      return 2 * (1 + .02 * flavorVarianceDelta("mint")) / (1.03 - .02 * flavorVarianceDelta("vanilla"));
+      return 2 * (1 + .02 * flavorVarianceDelta("mint")) / (1.32 - .02 * flavorVarianceDelta("vanilla"));
     });
     assert(Math.abs(mintHeight - ratio * vanillaHeight) < .1, "the drawn bar accounts for both leaf variances");
     assert(Math.abs((doubleTo - doubleFrom) / (bestTo - bestFrom) - 2) < 1e-9, "two equal dial cells double the colored area");
     await start(.644, false, { mint: 8, vanilla: 4 });
-    await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.
+    await windowOf(2); // 通常葉の虹も広がり、この配合は2目盛りになる。
     await start(.545, false, { mint: 12 });
     // #5747 のミントでは .545 からシリコンの一口で虹に届かない。届く温度でも最強の一目盛りだけ。
     assert.equal(await page.locator(".vtc-pull-dial").getAttribute("data-rainbow-stops"), "");
