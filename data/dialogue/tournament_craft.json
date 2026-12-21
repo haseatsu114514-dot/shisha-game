@@ -1345,7 +1345,7 @@
         },
         {
           "speaker": "pakki",
-          "face": "smile",
+          "face": "smoke",
           "text": "……し〜っ。審査員、一斉に一口目ですッ。会場の皆さん、ここは息をひそめて……！"
         },
         {
@@ -1652,8 +1652,8 @@
         },
         {
           "speaker": "pakki",
-          "face": "excited",
-          "text": "運命の最終投票、スクリーンへッ！ ……今日ばかりは、パッキーも笑えませんッ！"
+          "face": "angry",
+          "text": "運命の最終投票、スクリーンへッ！ ……今日ばかりは、ココタンも笑えませんッ！"
         }
       ]
     },
@@ -1668,7 +1668,7 @@
         {
           "speaker": "minto",
           "face": "normal",
-          "text": "……ねえ、さっきパッキーさん黙ったよね？ みんと、あんなの初めて見たかも"
+          "text": "……ねえ、さっきココタンさん黙ったよね？ みんと、あんなの初めて見たかも"
         },
         {
           "speaker": "adam",
@@ -1885,7 +1885,7 @@
     },
     {
       "dialogue_id": "tournament_craft_roundend_4_served",
-      "comment": "#3097 第2弾（2026-11-21 オーナー「大会中の途中の会話とかも厚くしたい」） 第4章・提供後の票と途中順位の後、合間の掛け合い（interlude1_4）の前に読む審査員の一言（第2章の roundend_2_served に当たる。tournament-story-data.js の tournamentStoryLeadIn）。順位・点数は言わない（パッキーの順位の実況は interlude1_4_* が受け持つ）。",
+      "comment": "#3097 第2弾（2026-11-21 オーナー「大会中の途中の会話とかも厚くしたい」） 第4章・提供後の票と途中順位の後、合間の掛け合い（interlude1_4）の前に読む審査員の一言（第2章の roundend_2_served に当たる。tournament-story-data.js の tournamentStoryLeadIn）。順位・点数は言わない（ココタンの順位の実況は interlude1_4_* が受け持つ）。",
       "lines": [
         {
           "speaker": "",

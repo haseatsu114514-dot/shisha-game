@@ -1,4 +1,4 @@
-// パッキースロットの設定示唆・説明・示唆履歴（#634）。
+// ココタンスロットの設定示唆・説明・示唆履歴（#634）。
 // node --experimental-vm-modules remake/test/reel_hints.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -104,7 +104,7 @@ assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成
   const middleCherry = stopsFor("rare", () => 0.59);
   eq(symbols(middleCherry), ["cherry", "smoke", "replay"], "中段チェリーのプレミア");
   eq(STRIPS[0].slice(middleCherry[0] - 1, middleCherry[0] + 2), ["bar", "cherry", "smoke"]);
-  eq(symbols(stopsFor("rare", () => 0.6)), ["pakki", "pakki", "pakki"], "パッキーのプレミアは中段3つ揃い");
+  eq(symbols(stopsFor("rare", () => 0.6)), ["pakki", "pakki", "pakki"], "ココタンのプレミアは中段3つ揃い");
   eq(symbols(stopsFor("replay", () => 0.6)), ["replay", "replay", "replay"], "リプレイは中段3つ揃い");
 }
 

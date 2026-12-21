@@ -1,4 +1,4 @@
-// デバッグ用のパッキースロット試遊（remake/js/daily/reel.js の受け皿）。
+// デバッグ用のココタンスロット試遊（remake/js/daily/reel.js の受け皿）。
 // 本編と同じ mountReel / onAction(spinReel) / openNote / force を、使い捨ての state 上で動かす。
 // セーブ・実績・ギャラリー進捗には一切触れず、閉じると状態を破棄して元の state へ戻す。
 import { el } from "../core/util.js";
@@ -192,9 +192,9 @@ export async function openDebugReel(host, signal) {
   actionButtons.push(spinOneBtn, spinFiveBtn, noteBtn, applySettingBtn, resetBtn, ...previewButtons);
 
   // 縦画面では本編の夜のスロットと同じ場面（reel）として縦の舞台に載せる（looks/vertical/live-stage.js）。
-  const screen = el("section.dbg-reel-screen", { dataset: { test: "debug-reel-screen", portraitLive: "reel" }, "aria-label": "パッキースロット（デバッグ試遊）" }, [
+  const screen = el("section.dbg-reel-screen", { dataset: { test: "debug-reel-screen", portraitLive: "reel" }, "aria-label": "ココタンスロット（デバッグ試遊）" }, [
     el("header.dbg-reel-head", [
-      el("h2", { text: "MOKUMOKUパッキー（デバッグ試遊）" }),
+      el("h2", { text: "MOKUMOKUココタン（デバッグ試遊）" }),
       el("p.dbg-reel-sub", { text: "使い捨ての状態で動作します。本編の状態・セーブには触れず、閉じると破棄されます。" }),
       statsEl,
     ]),

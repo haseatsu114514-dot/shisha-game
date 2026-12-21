@@ -46,11 +46,11 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   assert.equal(D.FIRST_AWARD, "first_entry");
   assert.equal(D.AWARDS[0].id, D.FIRST_AWARD);
   assert.equal(D.AWARD_BY_ID.first_entry.tier, "bronze");
-  assert.doesNotMatch(D.AWARD_BY_ID.first_entry.name + D.AWARD_BY_ID.first_entry.condition, /スロット|パッキー/, "最初のアワードはスロットの話にしない");
+  assert.doesNotMatch(D.AWARD_BY_ID.first_entry.name + D.AWARD_BY_ID.first_entry.condition, /スロット|ココタン/, "最初のアワードはスロットの話にしない");
   {
     const calendar = fs.readFileSync(new URL("../js/daily/calendar.js", import.meta.url), "utf8");
     assert.match(calendar, /function chooseSpot\(options\) \{[^}]*grantFirstAward\(\);/, "地図を開く時（chooseSpot）に出す");
-    assert.match(calendar, /_c_station_registered[^\n]*_pakki_first_spin_pending/, "大会の登録と、パッキーの最初の一回の演出が終わってから");
+    assert.match(calendar, /_c_station_registered[^\n]*_pakki_first_spin_pending/, "大会の登録と、ココタンの最初の一回の演出が終わってから");
     const notice = fs.readFileSync(new URL("../js/core/award-notice.js", import.meta.url), "utf8");
     assert.match(notice, /held\.push\(payload\)/, "はじめてのアワードより前の知らせは後に回す");
   }
@@ -467,11 +467,11 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert(met(s).has("board_all"));
 }
 
-// ---- パッキースロット（daily/reel.js の記録）と、くじ券
+// ---- ココタンスロット（daily/reel.js の記録）と、くじ券
 {
   const reel = fs.readFileSync(new URL("../js/daily/reel.js", import.meta.url), "utf8");
   assert.match(reel, new RegExp(`const CEILING = \\{[^}]*mainRun: ${A.SLOT_CEILING}\\b`), "天井の回転数は reel.js と同じ");
-  // パッキーの話し相手（slot_six・AWD29）: 設定の一言の台詞は reel.js の SETTING_HINTS。数える数は台詞の数より少なく、reel.js が聞いた種類を残す
+  // ココタンの話し相手（slot_six・AWD29）: 設定の一言の台詞は reel.js の SETTING_HINTS。数える数は台詞の数より少なく、reel.js が聞いた種類を残す
   const hintBlock = reel.slice(reel.indexOf("export const SETTING_HINTS"), reel.indexOf("export function settingHint"));
   const slotLines = [...new Set([...hintBlock.matchAll(/lines: \[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/"([^"]+)"/g)].map(t => t[1])))];
   assert(slotLines.length === 17 && A.SLOT_LINES_NEEDED === 7 && A.SLOT_LINES_NEEDED < slotLines.length, `設定の一言 ${slotLines.length}種のうち ${A.SLOT_LINES_NEEDED}種`);

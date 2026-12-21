@@ -258,7 +258,7 @@ async function sumiLecture(progress, owner) {
 
 export async function resumeGame() {
   setupHooks();
-  // タイトルの #screen を残したまま、会話より先に出るモーダル（今日の注文・初回パッキー・受け取り）が重なると
+  // タイトルの #screen を残したまま、会話より先に出るモーダル（今日の注文・初回ココタン・受け取り）が重なると
   // ぼかした背後にタイトルが透ける。新規開始（openingPart）と同じく、再開の入口で先に片付ける。
   clearScreen();
   if (state.chapter === 2) return resumeChapterModule(() => import("./ch2.js"), m => m.resumeChapterTwo(), "第2章の街へ戻っています…");
@@ -881,8 +881,8 @@ async function tournamentDay() {
   await playTournamentEvent(cs, "opening", venue());
   openTournamentBench(cs);
   await waitBenchReady(cs);
-  tickerSay("パッキー「さあ4人一斉にスタート！ 制限時間は60分ッ！」");
-  // 工程の頭でパッキーが前振り、出来に応じて観客のコメントが流れる（生放送レイヤー）。
+  tickerSay("ココタン「さあ4人一斉にスタート！ 制限時間は60分ッ！」");
+  // 工程の頭でココタンが前振り、出来に応じて観客のコメントが流れる（生放送レイヤー）。
   await stepSetup(cs);
   await stepWater(cs);
   bc.block(cs, "mix");

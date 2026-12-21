@@ -112,9 +112,9 @@ function characterAwards() {
 export const AWARDS = Object.freeze([
   // ゲーム系 — 進行・腕前・収集
   // はじめてのアワード（2026-12-04 オーナー「初アワードは他のシーンを邪魔しないやつを入れたい」「スロットが解禁されてからがいい　パッキーのアプリを入れたから出てくる感じで」
-  // 「最初のアワードはスロット関連は嫌だ」AWD31）。第1章 DAY2 に C.STATION で大会に登録すると、同じ所でパッキーのアプリも入る。
-  // 登録とパッキーの最初の一回が済んだ後、はじめて地図に戻った時に出し（daily/calendar.js の chooseSpot）、
-  // それまでに取ったアワードの知らせはこの後に回す（core/award-notice.js）。パッキーのアワードの案内（looks/vertical/award-tutorial.js）はここから始まる
+  // 「最初のアワードはスロット関連は嫌だ」AWD31）。第1章 DAY2 に C.STATION で大会に登録すると、同じ所でココタンのアプリも入る。
+  // 登録とココタンの最初の一回が済んだ後、はじめて地図に戻った時に出し（daily/calendar.js の chooseSpot）、
+  // それまでに取ったアワードの知らせはこの後に回す（core/award-notice.js）。ココタンのアワードの案内（looks/vertical/award-tutorial.js）はここから始まる
   award("first_entry", "bronze", "game", "エントリー完了", "第1章、C.STATION の大会に参加登録する。",
     { chapter: 1, revealPhase: "daily", locked: "第1章の街を歩いてみる。" }),
   ...FLOOR_GUEST_AWARDS.map(({ id, count, money, tier, name }) => award(id, tier, "game", name,
@@ -156,13 +156,13 @@ export const AWARDS = Object.freeze([
   award("trpg_finale", "silver", "game", "霧の晴れた朝", "TRPG の最後の本を遊びきる。",
     { chapter: 2, revealPhase: "daily", locked: "第2章から始まる遊びを続ける。" }),
   award("tetsuko_heart", "silver", "game", "てつこの親友", "てつこといっしょの時間で、なかよしを肉球5つ（満タン）にする。"),
-  // パッキースロット（2026-12-03 オーナー「スロット系のアワードがいくつかあってもいい」）
-  award("slot_first", "bronze", "game", "はじめてのプカ", "パッキースロットで、初めてボーナスを当てる。"),
-  award("slot_ceiling", "bronze", "unique", "天井の向こう側", "パッキースロットで、ボーナスなしの回転が天井（15回転）に届く。"),
+  // ココタンスロット（2026-12-03 オーナー「スロット系のアワードがいくつかあってもいい」）
+  award("slot_first", "bronze", "game", "はじめてのプカ", "ココタンスロットで、初めてボーナスを当てる。"),
+  award("slot_ceiling", "bronze", "unique", "天井の向こう側", "ココタンスロットで、ボーナスなしの回転が天井（15回転）に届く。"),
   // IDは過去に獲得した記録とアイコンで使うため残す。BIGの集計はスロットノートと同じ。
-  award("slot_big10", "silver", "game", "プカの常連", `パッキースロットで、ノートに載るBIGを通算${SLOT_BIG_NEEDED}回当てる。`),
-  award("slot_six", "silver", "unique", "パッキーの話し相手", `パッキースロットで、パッキーの設定の一言（水色の吹き出し）を${SLOT_LINES_NEEDED}種類聞く。`),
-  award("slot_freeze", "silver", "game", "凍りつくリール", "パッキースロットで、いちばん珍しいフリーズを引く。"),
+  award("slot_big10", "silver", "game", "プカの常連", `ココタンスロットで、ノートに載るBIGを通算${SLOT_BIG_NEEDED}回当てる。`),
+  award("slot_six", "silver", "unique", "ココタンの話し相手", `ココタンスロットで、ココタンの設定の一言（水色の吹き出し）を${SLOT_LINES_NEEDED}種類聞く。`),
+  award("slot_freeze", "silver", "game", "凍りつくリール", "ココタンスロットで、いちばん珍しいフリーズを引く。"),
   award("kuji_lastone", "silver", "game", "ラストワン", "シーシャくじの箱を最後の1枚まで引ききる（限定台くじは除く）。"),
   award("cinema_all", "silver", "game", "B級映画の常連", "路地裏シネマの映画12本を、一つのセーブですべて見る。",
     { locked: "一つのセーブで、映画12本をすべて見る。" }),
@@ -207,7 +207,7 @@ export const AWARDS = Object.freeze([
 ]);
 
 export const PLATINUM_AWARD = "platinum";
-/** はじめてのアワード（大会のエントリー・AWD31）。地図に戻った時に出し、パッキーのアワードの案内を始める */
+/** はじめてのアワード（大会のエントリー・AWD31）。地図に戻った時に出し、ココタンのアワードの案内を始める */
 export const FIRST_AWARD = "first_entry";
 
 export const AWARD_BY_ID = Object.freeze(Object.fromEntries(AWARDS.map(a => [a.id, a])));

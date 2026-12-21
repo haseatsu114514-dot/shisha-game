@@ -100,7 +100,7 @@ async function receiptToIntro(page, touch) {
   assert.fail('Actual C.STATION receipt did not reach installation intro');
 }
 async function readIntro(page, touch, keyboard = false) {
-  const intro = page.getByRole('dialog', { name: 'MOKUMOKUパッキーの説明' });
+  const intro = page.getByRole('dialog', { name: 'MOKUMOKUココタンの説明' });
   await intro.waitFor();
   const next = intro.locator('[data-test="reel-intro-next"]');
   assert(await next.evaluate(b => b === document.activeElement));
@@ -113,7 +113,7 @@ async function readIntro(page, touch, keyboard = false) {
     assert(await next.evaluate(b => b === document.activeElement), 'Tab must not leave the explanation');
   }
   // A stale receipt input, a double click or a held key must leave the auto-spin line visible.
-  assert.match(await intro.locator('.ri-text').innerText(), /ボクはパッキー.*インストール完了/);
+  assert.match(await intro.locator('.ri-text').innerText(), /ボクはココタン.*インストール完了/);
   if (touch) await next.tap();
   else if (keyboard) {
     await page.keyboard.down('Enter');
@@ -252,7 +252,7 @@ await suite('reel-registration-load', async check => {
     assert.deepEqual(await guide.locator('b').allTextContents(), ['大会', '公式アプリ', '昼と夜', '配達']);
     const descriptions = await guide.locator('p').allTextContents();
     assert.equal(descriptions[0].split("（大会支給）").length - 1, 1);
-    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /MOKUMOKUパッキー.*自動で1回転/, /昼と夜で1回ずつ.*シフトに入ると昼も夜も店番/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
+    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /MOKUMOKUココタン.*自動で1回転/, /昼と夜で1回ずつ.*シフトに入ると昼も夜も店番/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
       assert.match(descriptions[i], pattern);
     }
     const beforeRules = await snapshot(page);

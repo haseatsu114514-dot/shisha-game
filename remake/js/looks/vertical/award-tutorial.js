@@ -1,14 +1,14 @@
 // 縦画面: はじめてアワードを取った後の案内（スポットライト式。方式は craft/tutorial.js の createSpotlight・地図の案内 map-tutorial.js と同じ）。
 // 2026-12-04 オーナー「初アワード獲得したときにいつものチュートリアルでアワードについて説明したい　ご褒美が受け取れるとか確認方法やヒントの話とか」
-// 案内役はパッキー（同日「アワード説明のチュートリアルはパッキーにやらせたい」）。口調は地図のスロットの MOKUMOKUパッキー（daily/reel.js）と同じ「ぷぷぷっ！」。
+// 案内役はココタン（同日「アワード説明のチュートリアルはココタンにやらせたい」）。口調は地図のスロットの MOKUMOKUココタン（daily/reel.js）と同じ「ぷぷぷっ！」。
 // 本物の画面で押す場所を指しながら、3つの画面で順に出す:
 //   ① 地図: MENU の赤丸（まだ受け取っていないご褒美の数）。「やってみる」で MENU を開く
 //   ② MENU: アワードの札。「やってみる」でアワードの一覧を開く
 //   ③ アワードの一覧: 「受け取る」・まだのアワードのヒント・集めた数（周回しても消えない）
 // きっかけは、はじめてのアワード「エントリー完了」（core/awards-data.js の FIRST_AWARD）を知らせを出して取った時。
-// C.STATION で大会に登録し、パッキーのアプリが入った後、はじめて地図に戻った時に出る（daily/calendar.js の chooseSpot）ので、
+// C.STATION で大会に登録し、ココタンのアプリが入った後、はじめて地図に戻った時に出る（daily/calendar.js の chooseSpot）ので、
 // シーシャ作りなどの場面の途中では始まらない（同日「初アワードは他のシーンを邪魔しないやつを入れたい」「スロットが解禁されてからがいい
-// パッキーのアプリを入れたから出てくる感じで」「最初のアワードはスロット関連は嫌だ」AWD31）。
+// ココタンのアプリを入れたから出てくる感じで」「最初のアワードはスロット関連は嫌だ」AWD31）。
 // 進み具合は state.flags._award_tutorial（1: 獲得した・①待ち 2: ①済み 3: ②済み 4: 全部済み・スキップ）。
 // core/carry.js で次の周回へ引き継ぐ（ui）。①は地図の案内（_vertical_map_tutorial_done）の後で、獲得の知らせが消えてから出す。
 // 途中で閉じた時（MENU を閉じた・一覧を閉じた）は、次にその画面を開いた時に続きを出す。横画面では出さない（地図の案内と同じ）。
@@ -25,7 +25,7 @@ export const AWARD_TUTORIAL_DONE = 4;
 const MAP_TUTORIAL_FLAG = "_vertical_map_tutorial_done";
 const FACE = "ui/face_icons/new/face_pakki.webp";
 
-/** 段（target は下の pick の名前）。パッキーの台詞は2行まで・文末に「。」を付けない。ボタンの表記（MENU・アワード・受け取る）と合わせる */
+/** 段（target は下の pick の名前）。ココタンの台詞は2行まで・文末に「。」を付けない。ボタンの表記（MENU・アワード・受け取る）と合わせる */
 export const AWARD_TUTORIAL_STEPS = Object.freeze({
   map: Object.freeze([
     { target: "menu", label: "アワード", say: "ぷぷぷっ！ 大会にエントリーしたキミに、はじめてのアワードッ！" },
@@ -48,7 +48,7 @@ function advance(to) {
   state.flags[AWARD_TUTORIAL_FLAG] = Math.max(stage(), to);
 }
 
-// はじめてのアワード（パッキーのアプリ）を知らせを出して取ったら、案内を待ちにする（地図で知らせが消えてから①を出す）
+// はじめてのアワード（ココタンのアプリ）を知らせを出して取ったら、案内を待ちにする（地図で知らせが消えてから①を出す）
 on("award-earned", (event) => { if (event?.id === FIRST_AWARD && state?.flags && stage() === 0) advance(1); });
 
 /** 案内の一枚（スポットライト・つぎへ・スキップ）。go: 最後の「やってみる」、skip: 「スキップ」 */
@@ -57,7 +57,7 @@ function createCoach({ test, pick, go, skip }) {
   const { root } = spotlight;
   root.classList.add("vt-award-tutorial");
   root.dataset.test = test;
-  root.setAttribute("aria-label", "パッキーのアワードの説明");
+  root.setAttribute("aria-label", "ココタンのアワードの説明");
   const next = root.querySelector(".vtc-tut-next");
   const goButton = root.querySelector(".vtc-tut-go");
   next.textContent = "つぎへ";

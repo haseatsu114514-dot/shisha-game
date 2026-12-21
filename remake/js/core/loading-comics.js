@@ -620,10 +620,10 @@ export const LOADING_COMICS = [
     contexts: ["craft"],
     minChapter: 1,
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-pakki-gum-bubble）",
-    caption: "パッキーにガムを一枚。",
+    caption: "ココタンにガムを一枚。",
     panels: [
-      { src: imgFileUrl("loading/pakki-gum-bubble-1.webp"), alt: "公園のベンチで、はじめがガムを差し出して「ガム、いる？」。マイクを持った白い雲のようなパッキーが「大好物ですッ！」。" },
-      { src: imgFileUrl("loading/pakki-gum-bubble-2.webp"), alt: "パッキーがふくらませた大きなガムの風船で、空に浮かんでいる。はじめ「浮いてる！」。" },
+      { src: imgFileUrl("loading/pakki-gum-bubble-1.webp"), alt: "公園のベンチで、はじめがガムを差し出して「ガム、いる？」。マイクを持ったココタンが「大好物ですッ！」。" },
+      { src: imgFileUrl("loading/pakki-gum-bubble-2.webp"), alt: "ココタンがふくらませた大きなガムの風船で、空に浮かんでいる。はじめ「浮いてる！」。" },
     ],
   },
   {
@@ -633,10 +633,10 @@ export const LOADING_COMICS = [
     contexts: ["craft"],
     minChapter: 1,
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-pakki-kendama）",
-    caption: "パッキーの「名人」は、自己申告。",
+    caption: "ココタンの「名人」は、自己申告。",
     panels: [
-      { src: imgFileUrl("loading/pakki-kendama-1.webp"), alt: "控え室で、けん玉を持ったはじめが「けん玉、できる？」。マイクを持ったパッキーが「名人ですッ！」。" },
-      { src: imgFileUrl("loading/pakki-kendama-2.webp"), alt: "パッキーはけん玉の糸で全身ぐるぐる巻きになり、逆さまで玉の上に乗っている。はじめ「絡まってる。」。" },
+      { src: imgFileUrl("loading/pakki-kendama-1.webp"), alt: "控え室で、けん玉を持ったはじめが「けん玉、できる？」。マイクを持ったココタンが「名人ですッ！」。" },
+      { src: imgFileUrl("loading/pakki-kendama-2.webp"), alt: "ココタンはけん玉の糸で全身ぐるぐる巻きになり、逆さまで玉の上に乗っている。はじめ「絡まってる。」。" },
     ],
   },
   {
@@ -1065,8 +1065,8 @@ export const LOADING_COMICS = [
     note: "番外編の2コマ漫画。左から右へ。",
     caption: "休憩中、グラスに水滴が二つ。",
     panels: [
-      { src: imgFileUrl("loading/pakki-droplet-finals-1.webp"), alt: "グラスを手にしたはじめが「ちょっと休憩です」。パッキーはグラスの水滴を見つめる。" },
-      { src: imgFileUrl("loading/pakki-droplet-finals-2.webp"), alt: "パッキーがマイク片手に、水滴の競走を「左が抜いたァッ！」と実況する。" },
+      { src: imgFileUrl("loading/pakki-droplet-finals-1.webp"), alt: "グラスを手にしたはじめが「ちょっと休憩です」。ココタンはグラスの水滴を見つめる。" },
+      { src: imgFileUrl("loading/pakki-droplet-finals-2.webp"), alt: "ココタンがマイク片手に、水滴の競走を「左が抜いたァッ！」と実況する。" },
     ],
   },
   {

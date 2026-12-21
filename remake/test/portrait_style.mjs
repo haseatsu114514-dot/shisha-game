@@ -316,6 +316,16 @@ const headEnd=transitionSource.indexOf('\nfunction animate(',headStart);
 const headCtx=vm.createContext({});
 vm.runInContext(transitionSource.slice(metricStart,metricEnd)+'\n'+transitionSource.slice(headStart,headEnd)+';this.head=headOf;',headCtx);
 const manifest=JSON.parse(await read('data/manifest.json'));
+test('Cocotan keeps every expression when switching portrait styles', () => {
+ for (const choice of ['classic','new','latest']) {
+  for (const face of ['normal','smile','excited','evil','angry','surprise','smoke','rainbow']) {
+   const p = resolver.resolvePortrait(manifest,'pakki',face,choice);
+   assert.equal(p.face,face,choice);
+   assert.ok(manifest.webp.includes(p.rel),p.rel);
+   if (choice === 'latest') assert.equal(p.rel,resolver.resolvePortrait(manifest,'pakki',face,'new').rel);
+  }
+ }
+});
 data.DB.manifest.portraits=manifest.portraits;
 data.DB.manifest.portraitVariants=manifest.portraitVariants;
 data.DB.manifest.faceFrames=manifest.faceFrames;
@@ -360,7 +370,7 @@ const audienceSource=await read('js/craft/audience.js');
   audience.react("good", { score: 78, force: true, final: true });
   assert.deepEqual({ ...cs.judgeReception.care2 }, { score: 78, judge: "dr_charcoal", text: "dr_charcoal/care/78" });
   audience.setStep("", "mix");
-  audience.say("パッキー「一言」");
+  audience.say("ココタン「一言」");
   audience.react("bad", { score: 19, force: true, final: true, text: "指定" });
   assert.deepEqual({ ...cs.judgeReception.mix }, { score: 19, judge: "emil", text: "指定" });
 }

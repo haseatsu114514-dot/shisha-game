@@ -160,7 +160,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
       c.node.disabled = true;
       Object.assign(c.node.dataset, c.result);
     }
-    if (g === "just") { SE.coalJust(streak, streak === count); tickerSay("パッキー「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」"); }
+    if (g === "just") { SE.coalJust(streak, streak === count); tickerSay("ココタン「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」"); }
     else if (g === "pre" || g === "hot") SE.good();
     else SE.miss();
     if (g === "just" || g === "pre" || g === "hot") {

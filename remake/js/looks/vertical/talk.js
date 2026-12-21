@@ -16,7 +16,6 @@ import { phraseChunks } from "../../vn/text.js";
 import { SE } from "../../core/audio.js";
 
 const DEFAULT_ACC = "#c3b0ff";
-const CH1_PAKKI_DIALOGUES = new Set(["ch1_tournament_opening", "ch1_tournament_r1_end"]);
 const CH1_TOURNAMENT_WIDE_OPENERS = new Set([
   "ch1_tournament_served",
   "tournament_craft_1_serve",
@@ -149,8 +148,8 @@ export function createTalkScene(frame, refresh) {
       const art = view ? img : source;
       const aspect = art.naturalWidth / art.naturalHeight || 896 / 1200;
       const scale = 1 + (c.scale - 1) * 0.6;
-      // 煙の頭が人より広く、顔が低い。開会と準備のアナウンスでは高さを抑え、目と口をテロップの上へ。
-      const pakki = id === "pakki" && CH1_PAKKI_DIALOGUES.has(dialogue);
+      // ココタンは角炭全体が顔。全章でリーゼントから靴までをテロップの上に収める。
+      const pakki = id === "pakki";
       const imgH = pakki ? Math.min(h * 0.64, w * 0.84) : body * scale / c.h;
       const imgW = imgH * aspect;
       const head = pakki ? h * 0.16 : feet - body * scale;

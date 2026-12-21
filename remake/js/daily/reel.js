@@ -1,9 +1,9 @@
-// MOKUMOKUパッキー — 謎のマスコット「パッキー」のスロット（日常リール）。
+// MOKUMOKUココタン — 謎のマスコット「ココタン」のスロット（日常リール）。
 // 仕様の正典は docs/spec/pakki_slot_spec.md。
 // 旧成長の報酬は通常1Pの育成に合わせ、REG16/BIG24/フリーズ36P（2026-10-08 PF24）。
 // 新成長が有効なら、能力Pの代わりに当たり役の経験値（core/growth.js）を入れる。
 //
-// Aタイプ＋天井。「1行動=1回転」でマップ隅のミニ筐体が回り、パッキーの顔が光ったら大当たり（完全告知）。
+// Aタイプ＋天井。「1行動=1回転」でマップ隅のミニ筐体が回り、ココタンの顔が光ったら大当たり（完全告知）。
 // ・抽選は決定論RNG（シード＋総回転数）— ロードしても結果が変わらない＝リセマラ不可
 // ・旧成長では「直前の行動で伸びたステがさらに伸びる」。ハズレでも対象ステ+1（サイレント）
 // ・新成長ではハズレ・リプレイに経験値なし。天井（ゾーン/本天井・持ち越し）は両モード共通
@@ -267,7 +267,7 @@ function announcesBeforeStop(result, seed, portrait) {
   return result.variant === "before" || (portrait && PRE_ANNOUNCE_LAMP_PATTERNS.has(premium));
 }
 
-// リール図柄: seven=赤7 / bar=BAR / bell=ベル / cherry=チェリー / replay=リプレイ(水の青) / smoke=煙（ジャグラーのぶどうの位置）/ pakki=パッキー柄（ピエロの位置）
+// リール図柄: seven=赤7 / bar=BAR / bell=ベル / cherry=チェリー / replay=リプレイ(水の青) / smoke=煙（ジャグラーのぶどうの位置）/ pakki=ココタン柄（ピエロの位置）
 // 配列はジャグラー準拠（オーナー指定・2026-09-28）。上から下へ並べた順＝窓に上から見える順（リールは下向きに回る）
 //   左: リプレイ・煙・BAR・チェリーの順。狙うBARはハズレで下段、角チェリー時は中段に止まる。
 //   右: 7 の真下に BAR（ボーナスの最後の1リールで「7か、BARか」がギリギリまで分からない）
@@ -555,7 +555,7 @@ export function applyReward(r) {
 // 筐体と独立した「はじめの成長」の顔付きリングで、普段の成長への還元を見せる。
 // 数値は出さない（伸びは帯の長さで伝える）。レベルをまたいだら、満タン→次の Lv で
 // 残りを伸ばすところまでその場で見せる（レベルの精算自体は growth.js が済ませている）。
-/** パッキーのセリフ用の経験値の言い方。数字では言わず、量の感じだけ伝える（オーナー指示 2026-12-05）。 */
+/** ココタンのセリフ用の経験値の言い方。数字では言わず、量の感じだけ伝える（オーナー指示 2026-12-05）。 */
 function expAmountWord(xp) {
   if (xp >= 100) return "いっぱい！";
   if (xp >= 30) return "たっぷり！";
@@ -685,7 +685,7 @@ function recordPeriod(reel, r, kind) {
   if (kind) addHistory(stats, kind, games, stats.history.length > 0 && r.ren);
 }
 
-/** パッキースロットノートの記録（役ごとの回数・ハマり・当たり履歴・フリーズ殿堂入り） */
+/** ココタンスロットノートの記録（役ごとの回数・ハマり・当たり履歴・フリーズ殿堂入り） */
 function recordNote(reel, r) {
   const note = reel.note || (reel.note = {});
   note[r.role] = (note[r.role] || 0) + 1;
@@ -701,7 +701,7 @@ function recordNote(reel, r) {
   if (r.role === "freeze") (note.freezeLog ||= []).push({ ...today(), spin: r.n + 1 });
 }
 
-// 設定示唆（パッキーの一言）。実機のように「示唆の種類」ごとに台詞を分ける。
+// 設定示唆（ココタンの一言）。実機のように「示唆の種類」ごとに台詞を分ける。
 // 偶奇は数字を口ずさんだ時も確定。高低の気分だけは出やすさの違い。
 // 出るのは設定変更のときと、ボーナスのあとにときどき。ノートには設定ごと（period）に分けて残す。
 // 偶奇の台詞（#634）をまとめた重み22はそのまま、実際の設定に合う側だけに振る（#5379）。
@@ -732,7 +732,7 @@ export function rememberHint(hint) {
   note.lastHint = hint;
   (note.hints ||= []).unshift({ text: hint, ...today(), period: reel.settingDraws });
   note.hints.length = Math.min(note.hints.length, HINT_KEEP);
-  // 聞いた一言の種類（アワード「パッキーの話し相手」）。示唆の記録は新しい8件だけなので、種類は別に残す
+  // 聞いた一言の種類（アワード「ココタンの話し相手」）。示唆の記録は新しい8件だけなので、種類は別に残す
   if (!Array.isArray(note.heard)) note.heard = [];
   if (!note.heard.includes(hint)) note.heard.push(hint);
 }
@@ -779,7 +779,7 @@ function cabinetParts(lamp, machine) {
 }
 
 function buildWidget() {
-  const lamp = el("button.rw-lamp", { title: "MOKUMOKUパッキー（タップでスロットノート）", dataset: { test: "reel-lamp" } }, [pakkiFace()]);
+  const lamp = el("button.rw-lamp", { title: "MOKUMOKUココタン（タップでスロットノート）", dataset: { test: "reel-lamp" } }, [pakkiFace()]);
   const machine = el("div.rw-machine");
   machine.innerHTML = STRIPS.map((strip) =>
     `<div class="rw-reel"><div class="rw-strip" style="--loop:${-CELL * strip.length}px">${strip.concat(strip, strip).map((s) => `<div class="rw-cell">${SYM[s]()}</div>`).join("")}</div></div>`).join("");
@@ -904,7 +904,7 @@ export function mountReel(host, { delay = 500, pendingOnly = false } = {}) {
   if (state.reel.introDone && !state.reel.settingGuideDone) {
     state.reel.settingGuideDone = true;
     save({ quiet: true });
-    toast("パッキースロットに『設定』の説明が増えたよ。メニューのスロットノートで読めるよ");
+    toast("ココタンスロットに『設定』の説明が増えたよ。メニューのスロットノートで読めるよ");
   }
   const queue = state.reel.pending;
   const notice = !!state.reel.settingNotice;
@@ -1074,12 +1074,12 @@ async function presentSpin(r, fast) {
   state.reel.shown = shownStops;
   if (!willPeka || (fast && r.role === "freeze")) applyReward(r);
   if (result && !fast && !willPeka) {
-    // パッキーの冗談だけでは分かりにくい、止まった役とリプレイを短く明示。
+    // ココタンの冗談だけでは分かりにくい、止まった役とリプレイを短く明示。
     result.dataset.role = r.role;
     result.textContent = { miss: "ハズレ", replay: "リプレイ", cherry: "チェリー", bell: "ベル" }[r.role] || "";
   }
   await afterStop(r, fast, pres, owner);
-  // 文字色予告（次ゲーム）: 止まったあとにパッキーが色付きの文字でつぶやく
+  // 文字色予告（次ゲーム）: 止まったあとにココタンが色付きの文字でつぶやく
   if (state === owner && r.nextCue && !fast && alive()) {
     if (r.role !== "miss") await sleep(900);
     if (state !== owner || !alive()) return;
@@ -1099,7 +1099,7 @@ const CUE_SE = { red: () => SE.puka() };
 // 緑以上の予告が外れたとき
 const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナシで！", "おかしいな〜", "期待させちゃった？", "ぐぬぬ、次こそ！"];
 
-// 役の恩恵をパッキー口調で（数値は出さず体感語で）
+// 役の恩恵をココタン口調で（数値は出さず体感語で）
 function benefitLine(r) {
   // 経験値の結果は保存済みの実増加を使う。
   if (typeof r.xp === "number") {
@@ -1115,7 +1115,7 @@ const CEILING_HINTS = {
   near: ["もうすぐ……！？", "近い……！", "ピクッ……！", "あと少し……？", "うずうず……！", "そろそろかなっ？"],
   soon: ["次っ……！？", "来るかもっ！", "いつ光っても……！", "ビンビンくる……！", "うおっ、もう！", "ためてためて……！"],
 };
-// パッキーの人格＝かわいい見た目で他人事、たまに毒、基本ごきげん
+// ココタンの人格＝かわいい見た目で他人事、たまに毒、基本ごきげん
 const FUN_MISS = [
   "はずれ〜♪", "ぷぷっ、ノーカン！", "むむ、惜しい", "今、力ためてる！たぶん", "ボクはウソつくよ♪",
   "やる気は満タン！", "次に期待してね♪", "知ってた（嘘）", "ボクのせいじゃないよ？",
@@ -1198,7 +1198,7 @@ async function afterStop(r, fast, pres, owner) {
       if (!fast) {
         const pakki = isPakkiLine(r.stops);
         flashStoppedSymbols(r, pakki);
-        bubble(pakki ? "パッキーが揃った！" : "中段チェリーッ！", 650);
+        bubble(pakki ? "ココタンが揃った！" : "中段チェリーッ！", 650);
         SE.pugo();
         await sleep(650);
       }
@@ -1299,7 +1299,7 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
           }, 1000);
           if (b.zone && !reel.learned?.zone && !await waitForReel(owner, 3000)) return;
         }
-        if (b.zone) await learnOnce("zone", "パッキータイムは当たりやすいよ！", reel, host);
+        if (b.zone) await learnOnce("zone", "ココタンタイムは当たりやすいよ！", reel, host);
       }
     } catch (e) {
       console.warn("[reel] bonus finish", e);
@@ -1500,7 +1500,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       if (bonus === "freeze") {
         board.append(el("div.rc-zone.rc-freeze-sub", { text: "ロングフリーズ！" }));
       } else if (result.zone) {
-        const text = "パッキータイム！";
+        const text = "ココタンタイム！";
         if (portraitReel) board.append(el("div.rc-zone", { text }));
         else bubble(text, 2600);
       }
@@ -1619,13 +1619,13 @@ async function freezeFilm(host, owner, reels) {
     if (!await waitForReel(owner, 740)) return;
     const boot = el("div.rc-freeze-text", [
       el("div.rc-boot-icon", { html: SYM.pakki() }),
-      el("b", { text: "EN:CODE" }), el("span", { text: "パッキースロット 起動中" }),
+      el("b", { text: "EN:CODE" }), el("span", { text: "ココタンスロット 起動中" }),
       el("div.rc-boot-bar"),
     ]);
     cut.append(boot);
     SE.slotBoot();
     if (!await waitForReel(owner, 1500)) return;
-    const movie = el("canvas.rc-flight", { role: "img", "aria-label": "夜の街から星空へ飛び出すパッキーと赤7揃い" });
+    const movie = el("canvas.rc-flight", { role: "img", "aria-label": "夜の街から星空へ飛び出すココタンと赤7揃い" });
     cut.replaceChildren(movie);
     SE.slotFlight();
     stopFlight = startFlight(movie);
@@ -1650,7 +1650,7 @@ function announce(r) {
   });
 }
 
-// ================================================================ パッキースロットノート
+// ================================================================ ココタンスロットノート
 
 const rateText = (spins, hits) => hits > 0 && spins > 0 ? `1/${(spins / hits).toFixed(1)}` : "—";
 
@@ -1694,11 +1694,11 @@ export function noteSummary(reel) {
 
 // 遊び方カード（#639 オーナー「店にあるスロットのラミネートくらい文字を減らして」）。
 // 短い見出し＋ひとこと＋絵。確率の数字は出さない（#634）。
-// art: "lamp"=光ったパッキー／図柄の配列=リールの図柄／"cue"=青緑赤の色見本
+// art: "lamp"=光ったココタン／図柄の配列=リールの図柄／"cue"=青緑赤の色見本
 const LEGACY_REWARD_GUIDE = { head: "ハズレでも", body: "能力は少し伸びる。天井で必ず当たる" };
 const EXP_REWARD_GUIDE = { head: "その行動の報酬", body: "チェリー・ベル・ボーナスで経験値アップ。ハズレ・リプレイはなし" };
 export const GUIDE = [
-  { head: "光ったら当たり", body: "パッキーが光ればボーナス！", art: "lamp" },
+  { head: "光ったら当たり", body: "ココタンが光ればボーナス！", art: "lamp" },
   { head: "BIG", body: "7・7・7", art: ["seven", "seven", "seven"] },
   { head: "REG", body: "7・7・BAR", art: ["seven", "seven", "bar"] },
   { head: "次ゲーム予告", body: "色文字が出たら、次のゲームの当たりに期待！", art: "cue" },
@@ -1715,7 +1715,7 @@ export function guideTiles() {
 const DETAIL_GUIDE = [
   { head: "先プカと後プカ", body: "レバーと同時に光る先プカ、止まってから光る後プカがあるよ" },
   { head: "揃え直し", body: "光ったあとのもうひと回転は精算用。新しい抽選ではないよ" },
-  { head: "天井の気配", body: "長く光らなくても、必ず当たる天井があるよ。近づくとパッキーがそわそわ" },
+  { head: "天井の気配", body: "長く光らなくても、必ず当たる天井があるよ。近づくとココタンがそわそわ" },
   { head: "ヒントの読み方", body: "「いち、さん、ご」は奇数、「に、よん、ろく」は偶数。元気なだけでは高設定とは限らないよ" },
 ];
 const CUE_JA = { blue: "青", green: "緑", red: "赤" };
@@ -1889,7 +1889,7 @@ export function openNote() {
       SE.cancel?.();
       close();
     };
-    const review = el("button.rn-review", { type: "button", text: "パッキーの説明をもう一度", dataset: { test: "reel-note-review" },
+    const review = el("button.rn-review", { type: "button", text: "ココタンの説明をもう一度", dataset: { test: "reel-note-review" },
       onclick: async () => {
         SE.click?.();
         const read = await showIntro({ review: true });
@@ -1904,7 +1904,7 @@ export function openNote() {
     const content = el("div.rn-content");
     const panel = el("div.rn-panel", [
       el("header.rn-head", [
-        el("div.rn-title", [el("span", { text: "PAKKI SLOT" }), el("b", { text: "スロノート" })]),
+        el("div.rn-title", [el("span", { text: "COCOTAN SLOT" }), el("b", { text: "スロノート" })]),
         el("button.rn-close", { type: "button", text: "閉じる", "aria-label": "スロットノートを閉じる", dataset: { test: "reel-note-close" },
           onclick: () => { SE.cancel?.(); close(); } }),
         nav,
@@ -1912,7 +1912,7 @@ export function openNote() {
       content, next,
     ]);
     const box = el("div.reel-intro.reel-note", {
-      role: "dialog", "aria-modal": "true", "aria-label": "パッキースロットノート", dataset: { test: "reel-note" },
+      role: "dialog", "aria-modal": "true", "aria-label": "ココタンスロットノート", dataset: { test: "reel-note" },
     }, [panel]);
     const unsubscribe = on("hud", () => { if (state !== owner) close(); });
     let page = 0;
@@ -2005,9 +2005,9 @@ function showIntro({ review = false } = {}) {
       type: "button", dataset: { test: "reel-intro-next" },
     });
     const panel = el("div.ri-panel", [
-      el("div.ri-top", [el("b", "MOKUMOKU PAKKI"), steps]),
+      el("div.ri-top", [el("b", "MOKUMOKU COCOTAN"), steps]),
       el("div.ri-hero", [
-        el("div.ri-logo", [el("span", "パッキー"), el("span", "スロット")]),
+        el("div.ri-logo", [el("span", "ココタン"), el("span", "スロット")]),
         el("div.ri-mascot", { "aria-hidden": "true" }),
         el("div.ri-lamp", { "aria-hidden": "true" }, [el("span.rw-wings"), el("span.rw-halo"), pakkiFace()]),
       ]),
@@ -2015,7 +2015,7 @@ function showIntro({ review = false } = {}) {
       next,
     ]);
     const box = el("div.reel-intro", {
-      role: "dialog", "aria-modal": "true", "aria-label": "MOKUMOKUパッキーの説明", dataset: { test: "reel-intro" },
+      role: "dialog", "aria-modal": "true", "aria-label": "MOKUMOKUココタンの説明", dataset: { test: "reel-intro" },
     }, [panel]);
     const close = (read) => {
       if (closed) return;
@@ -2044,8 +2044,8 @@ function showIntro({ review = false } = {}) {
       title.textContent = bonus ? "ボクが光ったらボーナス！" : "自由行動のあとに自動で回転！";
       text.textContent = bonus
         ? "体力を使う自由行動で、スロットが勝手に1回転。記録はメニューの「スロノート」で見られるよ！"
-        : review ? "ボクはパッキー！ 体力を使って行動したら、あとはボクにまかせてね！"
-          : "ボクはパッキー！ C.STATION公式アプリ『MOKUMOKUパッキー』、インストール完了〜！";
+        : review ? "ボクはココタン！ 体力を使って行動したら、あとはボクにまかせてね！"
+          : "ボクはココタン！ C.STATION公式アプリ『MOKUMOKUココタン』、インストール完了〜！";
       diagram.replaceChildren(introIllustration(bonus, expMode));
       tip.textContent = bonus
         ? expMode ? "ベルやチェリーでも経験値がもらえるよ！" : "ハズレでも能力は少し伸びるよ！"

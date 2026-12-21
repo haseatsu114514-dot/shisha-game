@@ -150,7 +150,7 @@ export const SQUARE_PERKS = {
       pull: { glyph: "吸", name: "吸い", value: 4, text: "吸い出しで、ちょうどいい強さに当てやすくなる", short: "ちょうどいい強さに当てやすい" },
       dodge: { glyph: "避", name: "かわし", value: 2, text: "蒸らしで、雑念に当たりにくくなる", short: "蒸らしで雑念に当たりにくい" },
       breath: { glyph: "息", name: "呼吸", value: 8, text: "リフレッシュで消せる範囲が広がる", short: "リフレッシュの範囲が広がる" },
-      luck: { glyph: "勘", name: "勘", value: 14, text: "パッキースロットで揃った時の経験値が増える。近くのマスの効果を超えた分は半分だけ加算", short: "スロットの経験値が増える" },
+      luck: { glyph: "勘", name: "勘", value: 14, text: "ココタンスロットで揃った時の経験値が増える。近くのマスの効果を超えた分は半分だけ加算", short: "スロットの経験値が増える" },
       floorTop: { glyph: "替", name: "替えどき", value: 2, text: "店番で、トップ替えを頼まれやすくなる", short: "店番でトップ替えを頼まれやすい" },
     },
   },

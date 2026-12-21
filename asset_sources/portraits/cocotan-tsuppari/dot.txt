@@ -1,0 +1,5 @@
+References
+1. normal.png
+2. siryou/shisha-hardware-reference/web-refs/images/coal-cubes-01.jpg
+
+Produce a single sprite of the exact rockabilly charcoal block MC in reference 1 in the style of a beautifully crafted Japanese 16-bit pixel-art video game mascot sprite. Preserve its EXACT overall pose and bounding rectangle, red pointy sunglasses with black lenses, black cube with red-orange ember edge, red bowtie, orange tongue and white teeth, two little white gloves, one gold microphone and shiny pointed black shoes. Its long white smoke pompadour sweeps to viewer's right ending in a black spiral. Pixel resolution should feel like an actual 96px high game sprite scaled up by nearest neighbor. Bold stair-stepped black pixel outlines, low color count hand-clustered hard stepped shading, no blurry or antialiased edges. Reference 2 only the shape of the charcoal. Full body from quiff through shoes, large but completely within the square canvas, clear margin, isolated on true transparent background, no rectangle, no outline sticker, no shadow or floor, no text.

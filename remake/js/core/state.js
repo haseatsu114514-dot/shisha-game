@@ -136,7 +136,7 @@ export function newState() {
     best: {},                  // 練習ドリルの自己ベスト（0..2）
     rehearsal: null,           // 前日リハーサルの出来（great/good/rough）
     tournament: { attempts: 0, lastRank: null, losses: 0, lastLossAttempt: null, retryAssist: false },
-    // MOKUMOKUパッキー（日常スロット）。抽選は seed＋総回転数の決定論＝ロードしても結果は変わらない
+    // MOKUMOKUココタン（日常スロット）。抽選は seed＋総回転数の決定論＝ロードしても結果は変わらない
     reel: {
       seed: (Math.random() * 0x100000000) >>> 0,
       count: 0, missRun: 0, bonusGap: 0, zoneLeft: 0, bonusCount: 0, freezeCount: 0,
@@ -145,7 +145,7 @@ export function newState() {
       installed: false,        // C.STATIONの初回来場・参加登録で導入
       introDone: false,
       lastChapter: 0,
-      note: {},                // パッキースロットノート（役ごとの回数・ハマり・当たり履歴・フリーズ殿堂入り）
+      note: {},                // ココタンスロットノート（役ごとの回数・ハマり・当たり履歴・フリーズ殿堂入り）
       setting: 0,              // 設定1〜6（0=未決定。シードから決める）。観音堂で引き直す（#621）
       settingDraws: 0,         // 設定の引き直し回数
       settingSince: null,      // 今の設定になった日 {chapter, day}。7日で自動で変わる

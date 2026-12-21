@@ -118,8 +118,8 @@ const GAMES = [
     playBgm("bgm_trpg");
     return mountTrpgTrial(host, { preset: "ready", signal, resources, exitLabel: "試遊を閉じる" }).finished;
   } },
-  // パッキースロット（daily/reel.js）。使い捨ての state で host に mount し、#fx・#modal を前面に出すため underFx 指定。
-  { id: "slot", label: "パッキースロット", underFx: true, usesEphemeralState: true, start: async (host, signal) => {
+  // ココタンスロット（daily/reel.js）。使い捨ての state で host に mount し、#fx・#modal を前面に出すため underFx 指定。
+  { id: "slot", label: "ココタンスロット", underFx: true, usesEphemeralState: true, start: async (host, signal) => {
     const { openDebugReel } = await import("./debug-reel.js");
     if (signal.aborted) return;
     return openDebugReel(host, signal);

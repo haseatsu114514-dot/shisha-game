@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-20 17:43 UTC",
+ "generated": "2026-12-21 00:00 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -171,13 +171,14 @@
     "evil",
     "excited",
     "normal",
+    "rainbow",
     "smile",
     "smoke",
     "surprise"
    ],
-   "h": 0.8067,
-   "b": 0.0217,
-   "ax": 0.5007,
+   "h": 0.7367,
+   "b": 0.0333,
+   "ax": 0.4998,
    "aspect": 0.7467
   },
   "rio": {
@@ -1708,30 +1709,45 @@
    "shadow": "#3a1905",
    "background": "ui/character_intros/pakki.png",
    "frames": {
+    "evil": {
+     "width": 580.741,
+     "left": -64.052,
+     "top": -91.852
+    },
     "smoke": {
-     "width": 527.613,
-     "left": 1.798,
-     "top": -31.314
-    },
-    "surprise": {
-     "width": 578.731,
-     "left": -46.885,
-     "top": -98.293
-    },
-    "angry": {
-     "width": 522.667,
-     "left": 3.955,
-     "top": -24.833
-    },
-    "smile": {
-     "width": 518.347,
-     "left": 5.198,
-     "top": -19.174
+     "width": 602.353,
+     "left": -111.452,
+     "top": -119.832
     },
     "normal": {
-     "width": 520.498,
-     "left": 6.25,
-     "top": -21.992
+     "width": 597.333,
+     "left": -62.088,
+     "top": -114.0
+    },
+    "surprise": {
+     "width": 566.96,
+     "left": -60.743,
+     "top": -74.644
+    },
+    "angry": {
+     "width": 577.399,
+     "left": -69.08,
+     "top": -87.526
+    },
+    "smile": {
+     "width": 598.759,
+     "left": -63.135,
+     "top": -115.179
+    },
+    "excited": {
+     "width": 581.414,
+     "left": -87.939,
+     "top": -92.723
+    },
+    "rainbow": {
+     "width": 572.132,
+     "left": -38.203,
+     "top": -80.707
     }
    }
   },
@@ -3930,6 +3946,7 @@
   "sprites/character_variants/new/pakki/chr_pakki_evil.png",
   "sprites/character_variants/new/pakki/chr_pakki_excited.png",
   "sprites/character_variants/new/pakki/chr_pakki_normal.png",
+  "sprites/character_variants/new/pakki/chr_pakki_rainbow.png",
   "sprites/character_variants/new/pakki/chr_pakki_smile.png",
   "sprites/character_variants/new/pakki/chr_pakki_smoke.png",
   "sprites/character_variants/new/pakki/chr_pakki_surprise.png",
@@ -4156,6 +4173,7 @@
   "sprites/characters/pakki/chr_pakki_evil.png",
   "sprites/characters/pakki/chr_pakki_excited.png",
   "sprites/characters/pakki/chr_pakki_normal.png",
+  "sprites/characters/pakki/chr_pakki_rainbow.png",
   "sprites/characters/pakki/chr_pakki_smile.png",
   "sprites/characters/pakki/chr_pakki_smoke.png",
   "sprites/characters/pakki/chr_pakki_surprise.png",
@@ -5144,14 +5162,16 @@
      "evil",
      "excited",
      "normal",
+     "rainbow",
      "smile",
      "smoke",
      "surprise"
     ],
-    "h": 0.75,
-    "b": 0.05,
-    "ax": 0.4997,
-    "aspect": 0.7467
+    "h": 0.6992,
+    "b": 0.0333,
+    "ax": 0.4998,
+    "aspect": 0.7467,
+    "topOverhang": 0.0375
    },
    "sai": {
     "faces": [
@@ -6076,9 +6096,9 @@
    },
    "pakki": {
     "box": [
-     153,
-     190,
-     674
+     117,
+     284,
+     726
     ]
    },
    "regulara": {
@@ -6589,9 +6609,9 @@
    },
    "pakki": {
     "box": [
-     180,
-     222,
-     632
+     117,
+     284,
+     726
     ]
    },
    "regulara": {
@@ -7382,15 +7402,6 @@
    "surprise",
    "swim_normal",
    "swim_smile"
-  ],
-  "pakki": [
-   "angry",
-   "evil",
-   "excited",
-   "normal",
-   "smile",
-   "smoke",
-   "surprise"
   ],
   "regulara": [
    "normal"
