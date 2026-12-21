@@ -21,6 +21,7 @@ import { difficultyEvidence } from "../core/cycle-start.js";
 import { voteStyleFrom } from "../core/vote-style.js";
 import { addMoney, maxStamina, addStamina, gainStat } from "../core/stats.js";
 import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { hasRivalWin, recordRivalWin } from "../core/growth-lessons.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { awardTournamentExp, awardChapterClearExp } from "../core/growth.js";
 import { playBgm, preloadBgm, stopBgm, SE } from "../core/audio.js";
@@ -67,7 +68,7 @@ import { craftRecognition } from "../craft/recognition.js";
 import { flavorCardButton } from "../craft/flavor-card-share.js";
 import { playCh1Title } from "./ch1-title-motion.js";
 import { giveSumiRig, giveEarlyHomeRig } from "../daily/home-rig.js";
-import { judgeNaruMatch, naruMatchReviewLines } from "./naru-match.js";
+import { judgeNaruMatch, legacyMidPreparation, naruDuelOpen, naruDuelResultLines, naruDuelReviewLines, naruMatchReviewLines } from "./naru-match.js";
 import { configureFirstBrew, firstBrewOrder, rememberFirstBrew, serveFirstBrew } from "./first-brew.js";
 import { recordTournamentLoss, retryAssistOffer, applyRetryAssistChoice } from "./retry-assist.js";
 import { chosenAssistLevel } from "../craft/retry-assist-level.js";
@@ -75,6 +76,8 @@ import { chosenAssistLevel } from "../craft/retry-assist-level.js";
 const BG = (name) => `res://assets/backgrounds/${name}.png`;
 const TONARI = BG("bg_tonari_inside");
 const TONARI_N = BG("bg_tonari_inside_night");
+const KEMURIYA = BG("kemurikusa");
+const TOWN_BGM = "kansetsu_shomei_to_black_coffee";
 const STAGE = BG("bg_tournament_stage");
 const PRIZE = 50000;
 
@@ -335,7 +338,7 @@ function preparationTip() {
   if (state.day === 4) return "大会の配合候補を探すなら、Dr.fookahへ";
   if (state.day === 5) return "気になる店で一服して、店主のこだわりを聞こう";
   if (state.day !== 6) return "";
-  if (state.stamina < maxStamina() / 2) return "明日は中間準備。今日は体力を回復しておこう";
+  if (state.stamina < maxStamina() / 2) return "明日は力試し。今日は体力を回復しておこう";
   return {
     holes: "穴あけはボタンが金色になったら離そう",
     heat: "炭焼きは、炭が光る瞬間を狙おう",
@@ -351,7 +354,10 @@ async function dailyPart() {
   await playTsumugiStory(Math.max(1, state.day - 1), { sketch: sketchScene("ch1_tsumugi_sketch", TONARI_N), deferFlags });
   if (state !== owner) return;
   await runDaily({ nightEvents: NIGHT_EVENTS, beforeHomecoming: giveEarlyHomeRig,
-    mapOptions: () => ({ dailyTip: preparationTip() }) });
+    morningDeparture: naruDuelMorning,
+    storyBattle: who => who === "naru" && naruDuelOpen(state) && playNaruDuel(),
+    mapOptions: () => ({ dailyTip: preparationTip(),
+      objectives: naruDuelOpen(state) ? { naru: { label: "なるに挑む", order: 0 } } : null }) });
   if (state !== owner) return;
   await tournamentDay();
 }
@@ -436,8 +442,12 @@ export const NIGHT_EVENTS = {
     done: () => flag("_tsumugi_contest_progress") && flag("_ev_first_practice"),
     run: earlyPractice },
   5: { label: "スミさんの話", schedule: "regular", pin: "tonari", teaser: "tonari", beat: "夜。スミさんの話を聞きに、閉店間際のtonariへ──", ...once("_ev_day5", nightScene("ch1_day5_sumi_story", TONARI_N)) },
-  7: { schedule: "preparation", deadline: 12, prerequisites: ["_ev_first_practice", "_tsumugi_contest_progress"],
-    label: "中間準備", pin: "tonari", teaser: "tonari", beat: "大会への準備を確かめに、夜のtonariへ──", ...once("_ev_midcheck", midPreparation) },
+  // #5938: 朝にスミさんが背中を押し、地図の「VS」から自分で挑みに行く（naruDuelMorning）。挑まないままDAY12の夜になった時だけ、ここから出向く。
+  // 旧版の中間準備を読み始めた保存は、これまでどおり夜のtonariで最後まで進める。
+  7: { get schedule() { return midLegacy() ? "preparation" : "visit"; }, get pin() { return midLegacy() ? "tonari" : "naru"; },
+    get label() { return midLegacy() ? "中間準備" : "なるとの一台勝負"; }, teaser: "KEMURIYA",
+    get beat() { return midLegacy() ? "大会への準備を確かめに、夜のtonariへ──" : "夜。なるに挑むなら、今夜のうちに。KEMURIYAへ──"; },
+    deadline: 12, prerequisites: ["_ev_first_practice", "_tsumugi_contest_progress"], ...once("_ev_midcheck", midPreparation) },
   9: { label: "出場者説明会", pin: "c_station", teaser: "イベントホール", beat: "夜。C.STATIONと同じビルのイベントホールへ──", ...once("_ev_meet_rivals", nightScene("ch1_meet_rivals", BG("bg_c_station_night"))) },
   10: { label: "常連さんの変化", schedule: "regular", prerequisites: ["_ev_salaryman"], pin: "tonari", teaser: "tonari", beat: "夜。常連さんの様子が気になって、tonariへ──", ...once("_ev_salaryman_change", nightScene("ch1_salaryman_change", TONARI_N)) },
   11: { id: "_ev_tsumugi_sketch", doneKeys: ["_ev_tsumugi_sketch", "_tsumugi_contest_submitted"], label: "つむぎの提出", pin: "tonari", teaser: "tonari", beat: "夜。つむぎが描き終えた絵を見に、閉店間際のtonariへ──",
@@ -587,11 +597,13 @@ function earlyPractice() {
   return task;
 }
 
-// #1089: 新しく始めたDAY7は、なるとの一台勝負（スミ審査）。仕入れだけの選択肢は出さない。
-// 旧版で導入を読み終えていた保存（introRead）は、従来の中間準備（仕入れだけ／通し）をそのまま続ける。
+const midLegacy = () => legacyMidPreparation(state.flags._ch1_mid);
+
+// 旧版の途中保存は読み始めた流れを最後まで: スミさんがなるをtonariへ呼ぶ一台勝負（#1089・naruMatch）か、
+// さらに前の中間準備（introRead。仕入れだけ／通し）。それ以外はKEMURIYAへ挑みに行く（#5938）。
 async function midPreparation() {
-  const progress = state.flags._ch1_mid ||= {};
-  if (!progress.introRead && !progress.naruMatch) { progress.naruMatch = true; save(); }
+  if (!midLegacy()) return naruDuel(beginNaruDuel());
+  const progress = state.flags._ch1_mid;
   if (progress.naruMatch) return naruMatch(progress);
   if (!progress.practiceDone && progress.choice === "full") void warmBenchEntry("rehearsal");
   if (!progress.introRead) {
@@ -632,7 +644,111 @@ async function midPreparation() {
   await giveSumiRig({ bg: TONARI_N });
 }
 
-// なるの一台は操作させず、工程の節目に短い一言だけ並べる（二台目の作業台は作らない）。
+// 本編のDAY7だけの見張り。LOADや日付の変化で、古い場面の続きを新しい保存へ書き込まない。
+function midScene(progress) {
+  const owner = state, chapter = owner.chapter, day = owner.day, slot = owner.slot;
+  const current = () => state === owner && owner.chapter === chapter && owner.day === day && owner.slot === slot && owner.flags._ch1_mid === progress;
+  const requireCurrent = () => {
+    if (!current()) throw new DOMException("DAY7 naru match interrupted", "AbortError");
+  };
+  const read = async (scene, bg = TONARI_N) => {
+    requireCurrent();
+    const result = await play(scene, { bg });
+    requireCurrent();
+    if (!result || result.cancelled) throw new DOMException("DAY7 naru match dialogue interrupted", "AbortError");
+  };
+  const stock = async () => {
+    if (progress.stockDone) return;
+    await prepareFlavorStock();
+    requireCurrent();
+    progress.stockDone = true;
+    save();
+  };
+  return { current, requireCurrent, read, stock };
+}
+
+function beginNaruDuel() {
+  const progress = state.flags._ch1_mid ||= {};
+  if (!progress.duel) { Object.assign(progress, { naruMatch: true, duel: true }); save(); }
+  return progress;
+}
+
+/** 朝の出がけ（DAY7〜12）。スミさんに背中を押されてから、行き先は自分で選ぶ。勝負の後で閉じた保存は、講評から続ける。 */
+async function naruDuelMorning() {
+  const queued = state.deferredNightEvents.some(entry => entry.chapter === 1 && entry.id === "_ev_midcheck");
+  if (!queued || midLegacy()) return;
+  if (state.flags._ch1_mid?.practiceDone) { await playNaruDuel(); return; }
+  if (state.slot >= 2 || !NIGHT_EVENTS[7].prerequisites.every(key => flag(key))) return;
+  const progress = beginNaruDuel();
+  const { read, stock } = midScene(progress);
+  await stopIfLoaded(async () => {
+    if (!progress.sendoffRead) {
+      playBgm("tonari");
+      await read("remake_naru_duel_sendoff", state.slot === 0 ? TONARI : TONARI_N);
+      progress.sendoffRead = true;
+      save();
+      playBgm(TOWN_BGM);
+    }
+    await stock();
+  });
+}
+
+// 場面の途中で別の保存を読み込んだ時は、日常の進行（daily/calendar.js）が新しい保存から続ける。
+async function stopIfLoaded(run) {
+  try { await run(); return true; } catch (error) {
+    if (error?.name !== "AbortError") throw error;
+    return false;
+  }
+}
+
+/** 地図の「VS」から挑む。終わればDAY7の予定も済む。行動・体力・お金・葉は使わない。 */
+async function playNaruDuel() {
+  const owner = state;
+  if (await stopIfLoaded(() => naruDuel(owner.flags._ch1_mid))) {
+    setFlag("_ev_midcheck");
+    syncNightQueue(NIGHT_EVENTS);
+    save();
+  }
+  if (state === owner) playBgm(TOWN_BGM);
+  return true;
+}
+
+async function naruDuel(progress) {
+  const { current, requireCurrent, read, stock } = midScene(progress);
+  await stock();
+  if (!progress.practiceDone) {
+    void warmBenchEntry("rehearsal");
+    playBgm("bgm_rival_shop");
+    if (!progress.inviteRead) {
+      await read("remake_naru_duel_open", KEMURIYA);
+      progress.inviteRead = true;
+      save();
+    }
+    const { runRivalBattle } = await import("../daily/rival-battle.js");
+    requireCurrent();
+    await runRivalBattle("naru", { isCurrent: current, bg: KEMURIYA,
+      resultLines: match => naruDuelResultLines(DB.dialogues.remake_naru_duel_result, match),
+      // 勝敗・経験値と同じ保存に残す。読み直しても勝負はやり直さず、同じ講評を読む。
+      onDecided: (match, cs) => {
+        progress.match = { ...judgeNaruMatch(cs, cs.failed ? null : computeShisha(cs)), result: match.result };
+        progress.practiceDone = true;
+      } });
+    requireCurrent();
+    if (!progress.practiceDone) throw new DOMException("DAY7 naru duel interrupted", "AbortError");
+  }
+  const tonari = state.slot === 0 ? TONARI : TONARI_N;
+  if (!progress.feedbackRead) {
+    playBgm("tonari");
+    const review = DB.dialogues.remake_naru_duel_review;
+    await read({ ...review, lines: naruDuelReviewLines(review, progress.match), branches: {} }, tonari);
+    progress.feedbackRead = true;
+    save();
+  }
+  await giveSumiRig({ bg: tonari });
+  requireCurrent();
+}
+
+// 旧版の途中保存だけ: なるの一台は操作させず、工程の節目に短い一言だけ並べる（二台目の作業台は作らない）。
 const NARU_MATCH_ASIDES = {
   mix: "なる「俺はいつもの線でいく。崩れねえのが取り柄だ」",
   heat: "なる「立ち上がりの三分は我慢だ。そこ越えたら化ける」",
@@ -640,26 +756,9 @@ const NARU_MATCH_ASIDES = {
 };
 
 async function naruMatch(progress) {
-  const owner = state, chapter = owner.chapter, day = owner.day, slot = owner.slot;
-  const current = () => state === owner && owner.chapter === chapter && owner.day === day && owner.slot === slot && owner.flags._ch1_mid === progress;
-  const requireCurrent = () => {
-    if (!current()) {
-      throw new DOMException("DAY7 naru match interrupted", "AbortError");
-    }
-  };
-  const read = async (scene) => {
-    requireCurrent();
-    const result = await play(scene, { bg: TONARI_N });
-    requireCurrent();
-    if (!result || result.cancelled) throw new DOMException("DAY7 naru match dialogue interrupted", "AbortError");
-  };
+  const { current, requireCurrent, read, stock } = midScene(progress);
   if (!progress.practiceDone) void warmBenchEntry("rehearsal");
-  if (!progress.inviteRead) {
-    await read("remake_naru_match_invite");
-    progress.inviteRead = true;
-    save();
-  }
-  if (!progress.stockDone) { await prepareFlavorStock(); requireCurrent(); progress.stockDone = true; save(); }
+  await stock();
   if (!progress.practiceDone) {
     await playDuel("naru");
     requireCurrent();
@@ -673,6 +772,7 @@ async function naruMatch(progress) {
     progress.failed = cs.failed || null;
     progress.match = judgeNaruMatch(cs, cs.failed ? null : computeShisha(cs));
     if (progress.match.result === "win") {
+      if (!hasRivalWin(state, "naru")) recordRivalWin(state, "naru"); // 1対1の勝利として残す（#5938）
       notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix);
     }
     progress.practiceDone = true;

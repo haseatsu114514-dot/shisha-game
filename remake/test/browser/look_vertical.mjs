@@ -1576,6 +1576,83 @@ await suite(suiteName, async (runCheck) => {
     }
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  // #5938: DAY7はスミさんに背中を押され、地図の「VS」を自分で押してなるに挑む。料金が足りない日でも挑める。
+  for (const [skill, size] of [["good", TALL.viewport], ["burn", { width: 320, height: 568 }]]) await check(`ch1-naru-duel-from-map-${skill}`, async (page) => {
+    await arm(page);
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 7, slot: 0, money: 1000, stamina: 80, weatherSeed: 4 });
+      Object.assign(s.flags, { _morning_7: true, _errand_scout_done: true, _day1_shift_ended: true, _delivery_adam_done: true, _delivery_minto_done: true,
+        _delivery_report_done: true, _c_station_registered: true, _ch1_day3_kannon_done: true, _lime_tut: 1, _lime_opened: true, _met_naru: true,
+        _tutorial_done: true, _ev_first_practice: true, _ev_salaryman: true, _ev_day5: true, _hiyori_meeting_done: true,
+        _tsumugi_contest_research: true, _tsumugi_contest_progress: true, _vertical_map_tutorial_done: true, _award_tutorial: 4 });
+      for (const id of ["sumi", "naru", "adam", "minto", "tsumugi"]) s.met[id] = true;
+      s.owned.push("home_rig_set");
+      s.flavors.push("blueberry", "mint", "double_apple");
+      Object.assign(s.flavorStock, { blueberry: 50, mint: 50, double_apple: 50 });
+      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
+      core.save(); core.load();
+      const vn = await import("./js/vn/engine.js");
+      vn.vnTest.turbo = true;
+      const ch1 = await import("./js/chapters/ch1.js");
+      window.duelScenes = [];
+      ch1.setupHooks();
+      const enter = vn.hooks.onEnter;
+      ch1.resumeGame().catch(error => { window.dailyError = String(error.stack || error); });
+      const resumed = vn.hooks.onEnter || enter;
+      vn.hooks.onEnter = (id, scene) => { window.duelScenes.push(id); resumed?.(id, scene); };
+    });
+    const progress = () => page.evaluate(async () => {
+      const { day, slot, stamina, money, flavorStock } = (await import("./js/core/state.js")).state;
+      return { day, slot, stamina, money, flavorStock: { ...flavorStock } };
+    });
+    const before = await progress();
+    const guide = page.locator(t("vt-map-tutorial"));
+    const card = guide.locator(".vtc-tut-card");
+    // 案内は画面に収まり、説明する札を隠さない。最後の段まで進めて閉じる。
+    const readGuide = async (expected) => {
+      await guide.waitFor({ timeout: 60000 });
+      for (const [i, text] of expected.entries()) {
+        await page.waitForFunction(index => document.querySelector('[data-test="vt-map-tutorial"]')?.dataset.index === String(index), i + 1);
+        assert.match((await card.innerText()).replace(/\s+/g, ""), text);
+        const box = await card.boundingBox();
+        assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= size.width && box.y + box.height <= size.height, JSON.stringify(box));
+        if (i < expected.length - 1) await guide.locator(".vtc-tut-next").tap();
+      }
+      await guide.locator(".vtc-tut-go").tap();
+      await guide.waitFor({ state: "detached" });
+    };
+    await readGuide([/「VS」を押すと.*勝負を挑める/, /常連3人に選んでもらう/, /お金も葉も減らない.*また挑める/, /まずはなるだ/]);
+    const badge = page.locator(t("vt-battle"));
+    assert.equal(await page.locator('.vt-pin[data-spot="naru"]').getAttribute("aria-current"), "true");
+    assert.match(await page.locator(".vt-map-objective").innerText(), /なるに挑む/);
+    assert.equal(await badge.isEnabled(), true, "一台勝負に客席の料金は要らない");
+    await badge.tap();
+    await page.locator('.vt-duel[data-rival="naru"]').waitFor();
+    assert.doesNotMatch(await page.locator('.vt-duel[data-rival="naru"]').innerText(), /ノート/);
+    await page.evaluate(async skill => { (await import("./js/craft/session.js")).craftTest.auto = skill; }, skill);
+    await page.locator(t("vt-battle-go")).tap();
+    const last = skill === "good" ? /勝利済み/ : /「VS」からまた挑める/;
+    await readGuide([last, /ほかの店主とも.*勝負の約束/, /その店の札にも「VS」/, /教えてもらえる技/]);
+    const after = await page.evaluate(async () => {
+      const { state, peekInterruptedSaveEntry, peekSave } = await import("./js/core/state.js");
+      const saved = peekInterruptedSaveEntry()?.data ?? peekSave();
+      return { error: window.dailyError, scenes: window.duelScenes, records: [state, saved].map(s => ({ win: s.flags._battle_wins?.naru, chapter: s.flags._battle_chapter_wins?.naru,
+        result: s.flags._ch1_mid.match.result, done: s.flags._ev_midcheck, queued: s.deferredNightEvents.length })) };
+    });
+    const win = skill === "good";
+    const record = { win: win || undefined, chapter: win ? 1 : undefined, result: win ? "win" : "lose", done: true, queued: 0 };
+    assert.deepEqual(after.records, [record, record]);
+    assert.equal(after.error, undefined);
+    for (const id of ["remake_naru_duel_open", "remake_naru_duel_review"]) assert.equal(after.scenes.filter(scene => scene === id).length, 1, id);
+    assert.deepEqual(await progress(), before, "行動・体力・お金・葉は使わない");
+    await page.locator('.vt-pin[data-spot="naru"] .vt-pin-hit').evaluate(node => node.click());
+    await badge.waitFor();
+    assert.equal(await badge.isEnabled(), !win, "勝てば「勝利済み」、負ければ約束を待たずに挑み直せる");
+    assert.equal(await guide.count(), 0, "案内は一度だけ");
+  }, { ...TALL, viewport: size, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   // #5515 採用案01: 同じ進行・天気の判定を使い、地図の画像と看板位置だけを変更する。
   for (const [weather, weatherSeed, sky] of [["sun", 0, ""], ["cloud", 1, "overcast_"], ["rain", 2, "rain_"]]) {
     for (const slot of [0, 1]) {

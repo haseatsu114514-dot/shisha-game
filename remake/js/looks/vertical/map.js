@@ -168,7 +168,7 @@ function readPins(source, square, region, stationLayout) {
     return {
       art: readArt(pin),
       lesson: textOf(pin.querySelector(".lesson-badge")),
-      id: pin.dataset.spot || "", challenge: pin.challenge,
+      id: pin.dataset.spot || "", challenge: pin.challenge, duelOff: pin.duelOff,
       name,
       status: textOf(pin.querySelector(".pin-status")),
       badge: badge ? textOf(badge) : "",
@@ -262,7 +262,8 @@ export function createMapScene(frame) {
   battleNew.textContent = "NEW";
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
-  const tutorial = createMapTutorial(frame, { name, card });
+  const tutorial = createMapTutorial(frame, { name, card, battle: battleButton, select: (id) => select(id),
+    visitable: (id, vs) => { const pin = list.find((item) => item.id === id); return !!pin && (!vs || !!pin.challenge && !!battleEntry(state, pin)?.enabled); } });
 
   let lastMap = null, sourcePins = [], list = [], ordered = [];
   let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
@@ -961,9 +962,9 @@ export function createMapScene(frame) {
       hasStamina: !!hud?.hasStamina, stamina: hud?.stamina ?? 0, track: hud?.track ?? 1, health: hud?.health || "",
       money: hud?.money ? hud.money : "",
     });
-    tutorial.sync(!revealSpot && !!current());
+    const guiding = tutorial.sync(!revealSpot && !!current());
     // はじめてアワードを取った後の案内（地図の案内の後・award-tutorial.js）
-    awardTutorial(frame).syncMap(!revealSpot && !!current());
+    awardTutorial(frame).syncMap(!guiding && !revealSpot && !!current());
   }
 
   // 解放演出中にプレイヤーが触ったら、演出後の自動選択はしない（#5247。本人の操作を上書きしない）。

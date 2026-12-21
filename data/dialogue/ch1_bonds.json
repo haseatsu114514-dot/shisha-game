@@ -1781,11 +1781,15 @@
           { "speaker": "hajime", "face": "smile", "text": "はい。俺のほうも、遠慮なしでお願いします" }
         ],
         "rematch": [
-          { "speaker": "naru", "face": "smile", "text": "決まり。今度はうちで再戦な。俺の新作と、お前の一台、並べてみようぜ" },
+          { "speaker": "naru", "face": "smile", "text": "決まり。今度、再戦しようぜ。俺の新作と、お前の一台、並べてさ" },
           { "speaker": "hajime", "face": "smile", "text": "じゃあ、そのページ、何枚か空けといてください。何回も来るんで" }
         ],
+        "won": [
+          { "speaker": "naru", "face": "smile", "text": "よし。次の新作からは、お前の一台も並べて味見な" },
+          { "speaker": "hajime", "face": "smile", "text": "はい。俺のほうも、遠慮なしでお願いします" }
+        ],
         "after_recovery": [
-          { "speaker": "naru", "face": "smile", "text": "じゃ、今度はうちで再戦な。俺の新作の隣、空けとくぞ" },
+          { "speaker": "naru", "face": "smile", "text": "じゃ、そのうち再戦な。俺の新作の隣、空けとくぞ" },
           { "speaker": "hajime", "face": "normal", "text": "……はい。俺から声かけます" },
           { "speaker": "hajime", "face": "normal", "text": "（味が戻ったら、あの右側に、俺の一台を並べたい）" }
         ]
