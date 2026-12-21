@@ -1,4 +1,4 @@
-import { characterArtStem } from "../core/portrait-resolver.js";
+import { characterArtStem, previewTongs } from "../core/portrait-resolver.js";
 // 登場カットインのグラフィック絵柄（2026-10-31 オーナー試作）。
 // 目を髪で隠した平面ポスター調の人物絵と、それに合わせて描き直した背景。
 // 設定「登場カットインの絵柄」で旧（立ち絵）へいつでも戻せる。素材と指示文: asset_sources/character-intros/graphic-20261031/
@@ -72,7 +72,8 @@ export function graphicIntro(id, style) {
   id = characterArtStem(id); // Graphic frames and filenames are indexed by the art, not the save ID.
   if (style === "classic" || !PORTRAITS.has(id)) return null;
   // 縦用のみんとは髪先を補った絵。同じ URL を会話中に先読みしてからカットインで使う。
-  const portrait = style === "vertical-poster" && id === "minto" ? "minto-vertical" : id;
+  const portrait = previewTongs(id) ? "pakki-tongs"
+    : style === "vertical-poster" && id === "minto" ? "minto-vertical" : id;
   return {
     portrait: `${ROOT}${portrait}.webp`,
     background: BACKGROUNDS.has(id) ? `${ROOT}bg_${id}.webp` : null,

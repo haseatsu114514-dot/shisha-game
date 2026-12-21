@@ -2,6 +2,10 @@
 const ART_STEMS = Object.freeze({ kuraudo: "rei", uezono: "maezono", ayatori: "saku", sensu: "sui", dr_charcoal: "dr_kemuri" });
 export const characterArtStem = id => Object.hasOwn(ART_STEMS, id) ? ART_STEMS[id] : id;
 
+// ココタンの比較用。URL を外せば元に戻り、画風設定やセーブには残さない。
+export const previewTongs = id => id === "pakki" && !!globalThis.location?.search
+  && new URLSearchParams(globalThis.location.search).get("cocotan") === "tongs";
+
 // 縦レイアウトでは先読みと表示の両方で全員を新版にそろえる。
 export const verticalPortraits = () => globalThis.document?.documentElement?.dataset?.look === "vertical"
   && !globalThis.matchMedia?.("(orientation: landscape) and (pointer: coarse)").matches;
@@ -47,7 +51,9 @@ export function resolvePortrait(manifest, speaker, face = "normal", style = "new
   const useVariant = variantFace !== null;
   const metrics = useVariant ? candidate : p;
   const actualFace = rage && handdrawn?.includes(face) && variantFace === "office_mukii" ? face : (variantFace ?? f);
-  const rel = useVariant && handdrawn?.includes(actualFace)
+  const rel = previewTongs(folder)
+    ? `sprites/character_variants/tongs/pakki/chr_pakki_${actualFace}.webp`
+    : useVariant && handdrawn?.includes(actualFace)
     ? `sprites/character_variants/new/handdrawn/${art}/chr_${art}_${actualFace}.webp`
     : `sprites/${useVariant ? `character_variants/${style}` : "characters"}/${art}/chr_${art}_${actualFace}.png`;
   return { folder, face: actualFace, style: useVariant ? style : "classic", rel,

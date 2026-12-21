@@ -1641,7 +1641,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   content: ""; position: absolute; inset: 0; background: var(--print);
   clip-path: polygon(0 24%, 20% 46%, 18% 35%, 42% 58%, 100% 25%, 77% 48%, 100% 39%, 60% 60%, 0 80%, 19% 64%, 0 67%, 33% 53%, 0 35%);
 }
-.vt-cv[data-char="pakki"] .vt-cv-art[src$="/graphic/pakki.webp"] {
+.vt-cv[data-char="pakki"] .vt-cv-art:is([src$="/graphic/pakki.webp"], [src$="/graphic/pakki-tongs.webp"]) {
   --stage: calc(100cqh - var(--band-h) / 2 - 5.5 * var(--u));
   --size: min(99cqw, var(--stage) - 3.6 * var(--u));
   width: var(--size); left: 53%; translate: -50% 0; top: calc((var(--stage) - var(--size)) / 2);

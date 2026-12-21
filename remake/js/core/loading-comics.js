@@ -622,7 +622,7 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-pakki-gum-bubble）",
     caption: "ココタンにガムを一枚。",
     panels: [
-      { src: imgFileUrl("loading/pakki-gum-bubble-1.webp"), alt: "公園のベンチで、はじめがガムを差し出して「ガム、いる？」。マイクを持ったココタンが「大好物ですッ！」。" },
+      { src: imgFileUrl("loading/pakki-gum-bubble-1.webp"), alt: "公園のベンチで、はじめがガムを差し出して「ガム、いる？」。マイクを持ったココタンが「大好物だぜッ！」。" },
       { src: imgFileUrl("loading/pakki-gum-bubble-2.webp"), alt: "ココタンがふくらませた大きなガムの風船で、空に浮かんでいる。はじめ「浮いてる！」。" },
     ],
   },
@@ -635,7 +635,7 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-pakki-kendama）",
     caption: "ココタンの「名人」は、自己申告。",
     panels: [
-      { src: imgFileUrl("loading/pakki-kendama-1.webp"), alt: "控え室で、けん玉を持ったはじめが「けん玉、できる？」。マイクを持ったココタンが「名人ですッ！」。" },
+      { src: imgFileUrl("loading/pakki-kendama-1.webp"), alt: "控え室で、けん玉を持ったはじめが「けん玉、できる？」。マイクを持ったココタンが「名人だぜッ！」。" },
       { src: imgFileUrl("loading/pakki-kendama-2.webp"), alt: "ココタンはけん玉の糸で全身ぐるぐる巻きになり、逆さまで玉の上に乗っている。はじめ「絡まってる。」。" },
     ],
   },

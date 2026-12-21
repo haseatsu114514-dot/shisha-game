@@ -101,8 +101,8 @@
  },
  "face_pakki.png": {
   "sprite": "assets/sprites/characters/pakki/chr_pakki_normal.png",
-  "blob": "5aef79db2417b3269385d109d22f4a156fd17b02",
-  "webp": "890cf6b3bca0901887d11d9f7159e1fcd8c08de1"
+  "blob": "ac8dbce63b45afbefa520a4baf3d2cbf5c68d69c",
+  "webp": "b9f9ba00341dbd5c813a2a97eda0b20601d9f829"
  },
  "face_regulara.png": {
   "sprite": "assets/sprites/characters/regulara/chr_regulara_normal.png",
@@ -286,8 +286,8 @@
  },
  "new/face_pakki.png": {
   "sprite": "assets/sprites/character_variants/new/pakki/chr_pakki_normal.png",
-  "blob": "1d0de99a7512dd5520b8fa82972c4935f1e856f7",
-  "webp": "890cf6b3bca0901887d11d9f7159e1fcd8c08de1"
+  "blob": "b0dd6d68047549725313943f3a8ce24186b7b491",
+  "webp": "b9f9ba00341dbd5c813a2a97eda0b20601d9f829"
  },
  "new/face_regulara.png": {
   "sprite": "assets/sprites/character_variants/new/regulara/chr_regulara_normal.png",
