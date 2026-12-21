@@ -2968,7 +2968,7 @@
           },
           {
             "speaker": "pakki",
-            "face": "normal",
+            "face": "excited",
             "text": "泣いても笑っても、勝者はたった1人ッ！ ……客席が埋まったつもりで、もう一声ッ！"
           },
           {
@@ -2979,17 +2979,17 @@
           {
             "speaker": "pakki",
             "face": "smile",
-            "text": "おっと、そこの君ィ！ その顔は出場者だねッ？"
+            "text": "おっと、そこのキミィ！ その顔、出場者だなッ？"
           },
           {
             "speaker": "pakki",
             "face": "normal",
-            "text": "MCはね、4台ぜんぶの見せ場を拾うのが仕事！ ぷぷぷっ！"
+            "text": "4台ぜんぶの見せ場を拾う。それがオレの仕事だぜッ！ ぷぷぷっ！"
           },
           {
             "speaker": "pakki",
-            "face": "smile",
-            "text": "つまり君の手元は、ぜーんぶ実況されると思ってねッ！"
+            "face": "evil",
+            "text": "つまりキミの手元も、ぜーんぶ実況しちゃうぜ〜♪"
           },
           {
             "speaker": "hajime",
@@ -3010,8 +3010,8 @@
           },
           {
             "speaker": "pakki",
-            "face": "normal",
-            "text": "おっと、そこの君ィ！ 今日はゆっくりしてるねッ！"
+            "face": "smile",
+            "text": "おっと、そこのキミィ！ 今日はのんびりしてるなッ！"
           },
           {
             "speaker": "hajime",
@@ -3020,8 +3020,8 @@
           },
           {
             "speaker": "pakki",
-            "face": "smile",
-            "text": "商売道具だからねッ！ 君もトングは磨くでしょ？ ぷぷぷっ！"
+            "face": "normal",
+            "text": "オレの商売道具だぜッ！ キミもトングは磨くだろ？ ぷぷぷっ！"
           },
           {
             "speaker": "hajime",

@@ -862,7 +862,7 @@ async function tournamentDay() {
   await playLive("ch1_tournament_opening", venue("開会"));
   const regulation = regulationFor({ mode: "tournament" });
   const challenge = regulation?.flavor === "mint" ? "ミント" : "レモン";
-  const source = regulation?.supply ? `${challenge}は主催者が支給！ 他の葉は持ち込みです！` : "葉は自分で持ち込むこと！";
+  const source = regulation?.supply ? `${challenge}は主催者が支給！ 他の葉は持ち込みだぜ！` : "葉は自分で持ち込むんだぜ！";
   await playLive({ dialogue_id: "ch1_tournament_rule_recap", lines: [
     { speaker: "pakki", face: "excited", text: `本日の課題はッ！ ${challenge}を2g以上！ ${source}` },
     // 桜井式の試合だけ、票の取り方を先に伝える（SKR04・#171 How to Play）。
@@ -881,7 +881,7 @@ async function tournamentDay() {
   await playTournamentEvent(cs, "opening", venue());
   openTournamentBench(cs);
   await waitBenchReady(cs);
-  tickerSay("ココタン「さあ4人一斉にスタート！ 制限時間は60分ッ！」");
+  tickerSay("ココタン「行くぜッ！ 4人一斉にスタート！ 制限時間は60分ッ！」");
   // 工程の頭でココタンが前振り、出来に応じて観客のコメントが流れる（生放送レイヤー）。
   await stepSetup(cs);
   await stepWater(cs);
@@ -1003,8 +1003,8 @@ async function tournamentDay() {
 
 // 桜井式の審査（SKR04）の説明。審査員の見る所は craft/ch1-votes.js の SAKURAI.focus と同じ言葉にする。
 const SAKURAI_RULE_LINES = Object.freeze([
-  { speaker: "pakki", face: "excited", text: "今日の票は、毎回その工程だけで勝負ッ！ 出だしでつまずいても、取り返せますよ〜♪" },
-  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千翠会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるッ！" },
+  { speaker: "pakki", face: "excited", text: "今日の票は、毎回その工程だけで勝負ッ！ 出だしでつまずいても、取り返せるぜ〜♪" },
+  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千翠会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるぜッ！" },
   { speaker: "pakki", face: "excited", text: "温度計の桃色の帯は『攻めの帯』ッ！ そこで出せば審査がグッと伸びる！ ただし越えたら味が崩れるッ！" },
 ]);
 

@@ -113,14 +113,15 @@ async function readIntro(page, touch, keyboard = false) {
     assert(await next.evaluate(b => b === document.activeElement), 'Tab must not leave the explanation');
   }
   // A stale receipt input, a double click or a held key must leave the auto-spin line visible.
-  assert.match(await intro.locator('.ri-text').innerText(), /ボクはココタン.*インストール完了/);
+  assert.match(await intro.locator('.ri-text').innerText(), /オレはココタン！.*インストール完了だぜッ！/);
   if (touch) await next.tap();
   else if (keyboard) {
     await page.keyboard.down('Enter');
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
   } else await next.dblclick();
-  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*勝手に1回転.*メニューの「スロノート」/);
+  assert.equal(await intro.locator('.ri-title').innerText(), 'オレが光ったらボーナス！');
+  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*勝手に1回転.*メニューの「スロノート」で見られるぜ！/);
   assert.equal(await page.evaluate(async () =>
     (await import('./js/core/state.js')).state.reel.count), countBefore,
   'Drew before the explanation finished');

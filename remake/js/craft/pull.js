@@ -109,7 +109,7 @@ export const MAX_PULLS = 5;
 const FAIL_TEXT = {
   burnt: { title: "シーシャが焦げてしまった", line: "熱が上がりきって葉が焦げた", ticker: "ココタン「…爆発ーッ！？ シーシャが焦げてしまったーッ！」" },
   cold: { title: "シーシャが冷え切ってしまった", line: "炭の熱が尽きて、煙が立たなくなった", ticker: "ココタン「…あれ〜？ 煙が……止まってしまったーッ！」" },
-  leaf: { title: "フレーバーがダメになってしまった", line: "吸いすぎて、葉の香りが抜け切った", ticker: "ココタン「吸いすぎだーッ！ フレーバーが限界を迎えたーッ！」" },
+  leaf: { title: "フレーバーがダメになってしまった", line: "吸いすぎて、葉の香りが抜け切った", ticker: "ココタン「吸いすぎだーッ！ フレーバーがもう限界だぜッ！」" },
 };
 
 /** 炭・熱・蒸らし・穴・詰めから、吸い出し開始時の温度を決める */
@@ -1459,7 +1459,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     cs.pullDone = true;
     if (cs.tastingVersion === 1) cs.pull.tasting = computeShisha(cs);
     refreshBench();
-    tickerSay(attack ? "ココタン「攻めたーッ！ 帯のギリギリで出してきたーッ！」" : inZone ? "ココタン「きた〜！ 煙の立ち方が変わりましたよ〜♪」" : "ココタン「おっと、ちょっと温度が怪しいか〜！？」");
+    tickerSay(attack ? "ココタン「攻めたーッ！ 帯のギリギリで出してきたぜッ！」" : inZone ? "ココタン「きた〜！ 煙の立ち方が変わったぜ〜♪」" : "ココタン「おっと、ちょっと温度が怪しいか〜！？」");
     // 山場（CFX03・KMR11）: 作業風景のはじめが、口元から煙を吐く。煙の姿が出来を語る:
     // 適温はまとまった煙、最適温・会心はたっぷり長く残って煙の輪もひとつ。ぬるいと薄く小さく、熱すぎるとむせてちぎれる。
     // 煙は作業風景の窓の中だけで、計器や結果の札には掛けない。待たない（結果の確認を遅らせない）
@@ -1481,7 +1481,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     });
     return true;
   }
-  tickerSay(attack ? "ココタン「攻めの帯で止めたーッ！ 審査員が身を乗り出すーッ！」" : inZone ? "ココタン「最後の一口まで崩れない！ 守り切ったーッ！」" : "ココタン「おっと、熱がぶれているか〜！？」");
+  tickerSay(attack ? "ココタン「攻めの帯で止めたーッ！ 審査員が身を乗り出すーッ！」" : inZone ? "ココタン「最後の一口まで崩れない！ 守り切ったぜッ！」" : "ココタン「おっと、熱がぶれているか〜！？」");
   const [keptWord] = temperatureWord(T);
   const outcome = inZone ? `適温に整えて、${context.returned}`
     : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い。次は焼き足す炭を減らそう"

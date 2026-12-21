@@ -16,7 +16,7 @@ import { MINTO_CHEKIS } from "./minto-cheki-data.js";
 import { tierRecord } from "./play-tiers.js";
 import { CINEMA_FILM_LIST } from "./cinema-discovery.js";
 import { BOARD_NODE_IDS } from "./growth-board-data.js";
-import { reelBigCount, SLOT_BIG_NEEDED, SLOT_LINES_NEEDED } from "./reel-progress.js";
+import { reelBigCount, reelHintText, SLOT_BIG_NEEDED, SLOT_LINES_NEEDED } from "./reel-progress.js";
 
 export { SLOT_LINES_NEEDED } from "./reel-progress.js";
 
@@ -40,11 +40,11 @@ export const HOLIDAY_GAMES = Object.freeze(["axe", "dj", "camel", "desert"]);
 const SOLO_CHEKIS = new Set(MINTO_CHEKIS.filter(c => c.kind === "solo").map(c => c.id));
 
 const object = v => !!v && typeof v === "object" && !Array.isArray(v);
-/** 聞いたパッキーの設定の一言の種類の数（reel.js が残す note.heard。前からのセーブは示唆の記録 hints・lastHint からも数える） */
+/** 聞いたココタンの設定の一言の種類の数（reel.js が残す note.heard。前からのセーブは示唆の記録 hints・lastHint からも数える） */
 const slotLinesHeard = s => {
   const note = object(s?.reel?.note) ? s.reel.note : {};
   const texts = [...(Array.isArray(note.heard) ? note.heard : []), ...(Array.isArray(note.hints) ? note.hints.map(h => h?.text) : []), note.lastHint];
-  return new Set(texts.filter(text => typeof text === "string" && text)).size;
+  return new Set(texts.filter(text => typeof text === "string" && text).map(reelHintText)).size;
 };
 const flagsOf = s => (object(s?.flags) ? s.flags : {});
 const on = v => v === true || v === 1;

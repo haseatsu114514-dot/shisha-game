@@ -482,10 +482,16 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   const s = core.newState();
   assert(!["slot_first", "slot_ceiling", "slot_big10", "slot_six"].some(id => met(s).has(id)));
   // 設定6確定の一言を含めても、6種では届かない。同じ台詞を何度聞いても1種
+  const six = "……今日は、オレにまかせな。";
+  assert(slotLines.includes(six));
   s.reel = { ...s.reel, bonusCount: 1, note: { maxGap: A.SLOT_CEILING - 1, big: 2, rare: 1, overlapBig: 1, heard: slotLines.slice(0, 5),
-    hints: [{ text: slotLines[0] }, { text: slotLines[0] }, { text: "……今日は、ボクにまかせて。" }] } };
-  assert(slotLines.includes("……今日は、ボクにまかせて。"));
+    hints: [{ text: slotLines[0] }, { text: slotLines[0] }, { text: six }] } };
   assert(met(s).has("slot_first") && !met(s).has("slot_ceiling") && !met(s).has("slot_big10") && !met(s).has("slot_six"));
+  // 口調変更前に聞いた設定6の一言は、新しい言い回しを聞いても同じ1種。
+  s.reel.note.heard.push("……今日は、ボクにまかせて。");
+  assert(!met(s).has("slot_six"), "旧台詞と新台詞を二重に数えない");
+  s.reel.note.heard.push(slotLines[5]);
+  assert(met(s).has("slot_six"), "別の一言を聞いて7種になったら達成");
   // 前からのセーブ（heard が無い）は、示唆の記録と最後の一言から数える
   s.reel.note = { maxGap: A.SLOT_CEILING, big: 2, rare: 1, overlapBig: 2, hints: slotLines.slice(0, 6).map(text => ({ text })), lastHint: slotLines[6] };
   assert(met(s).has("slot_ceiling") && met(s).has("slot_big10") && met(s).has("slot_six"));

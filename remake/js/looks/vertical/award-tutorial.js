@@ -29,16 +29,16 @@ const FACE = "ui/face_icons/new/face_pakki.webp";
 export const AWARD_TUTORIAL_STEPS = Object.freeze({
   map: Object.freeze([
     { target: "menu", label: "アワード", say: "ぷぷぷっ！ 大会にエントリーしたキミに、はじめてのアワードッ！" },
-    { target: "menu", say: "これからはキミのがんばりを、ボクがアワードにして記録するよ♪" },
+    { target: "menu", say: "これからはキミのがんばりを、オレがアワードにして記録するぜ♪" },
     { target: "menu", say: "MENUの赤い数字は、まだ受け取ってないご褒美の数ッ" },
-    { target: "menu", say: "さあキミ、MENUを開いてご褒美を受け取っちゃおう！" },
+    { target: "menu", say: "さあ、MENUを開いてご褒美をもらいに行くぜッ！" },
   ]),
   menu: Object.freeze([
-    { target: "awards", label: "アワード", say: "ここで、アワードの一覧とご褒美が見られるよッ" },
+    { target: "awards", label: "アワード", say: "ここでアワードの一覧とご褒美が見られるぜッ" },
   ]),
   list: Object.freeze([
-    { target: "claim", label: "ご褒美", say: "「受け取る」を押せば、ご褒美は君のものッ！" },
-    { target: "summary", label: "集めた数", say: "アワードは周回しても消えないよ。ぜんぶ集めてねッ" },
+    { target: "claim", label: "ご褒美", say: "「受け取る」を押せば、ご褒美はキミのものッ！" },
+    { target: "summary", label: "集めた数", say: "アワードは周回しても消えないぜ。ぜんぶ集められるかな〜？" },
   ]),
 });
 
