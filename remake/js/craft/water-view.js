@@ -2,7 +2,6 @@ import { el } from "../core/util.js";
 import { buildVersioned } from "../core/asset-version.js";
 import { lightDrawLesson } from "./draw-feel.js";
 import { portraitOnly } from "../core/portrait-mode.js";
-import { waterJudgeGuide } from "./judge-guide.js";
 import { state } from "../core/state.js";
 import { SE, startFaucet } from "../core/audio.js";
 import { stepPanel, benchRoot, craftTest, setBenchWater, explainTutorialStep, refreshBench } from "./session.js";
@@ -31,7 +30,7 @@ function lessonPourTime(quantity, seconds) {
 const FIRST_COACH = "「注ぐ」を長押しだ。好みの吸い感で離してみろ";
 
 // 旧経路・横画面の操作盤。
-function waterPanel(coached, lightLesson, guide) {
+function waterPanel(coached, lightLesson) {
   const fill = el("div.craft-water-fill");
   const level = el("div.craft-water-level", { "aria-hidden": "true" });
   const tip = el("div.craft-water-tip", { text: "ステムの先", dataset: { test: "water-tip" } });
@@ -60,7 +59,6 @@ function waterPanel(coached, lightLesson, guide) {
     text: FIRST_COACH }) : null;
   const root = el("section.craft-water", { dataset: { test: "water-step", lightLesson: lightLesson ? "true" : null } }, [
     el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, spill, coach || el("p", { text: "黄色い点線の間で、下から軽い・普通・重い" })])]),
-    guide && el("button.btn.water-judges", { type: "button", dataset: { test: "water-judges" }, text: guide.text, onclick: guide.open }),
     el("p.craft-water-help", { text: WATER_HELP }),
     el("div.craft-water-actions", [pour, drain, confirm]),
   ]);
@@ -69,7 +67,7 @@ function waterPanel(coached, lightLesson, guide) {
 
 // 入力と波はこの画面だけの寿命。確定時に返すのは実qだけ。
 // 開始時は空（0）。途中再開はcs.waterの実量をそのまま渡すので保たれる。
-export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false, lightLesson = false, guide = null, direct = portraitOnly() } = {}) {
+export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false, lightLesson = false, direct = portraitOnly() } = {}) {
   let q = waterQuantity(quantity), direction = null, input = null, last = null;
   let held = 0, spilled = 0;
   let elapsed = 0, clockStart = null;
@@ -84,13 +82,13 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     listeners.push(() => target.removeEventListener(type, fn, settings));
   };
   // 空の目印で工程の交代・中断を検出する。縦画面は水量と操作を直接受け取る（#5702）。
-  const controls = direct ? null : waterPanel(coached, lightLesson, guide);
+  const controls = direct ? null : waterPanel(coached, lightLesson);
   const root = controls?.root ?? el("section", { dataset: { test: "water-step" } });
   let coachLine = coached ? FIRST_COACH : "";
   let reading = null;
   if (direct) {
     root.verticalWater = {
-      guide, confirm: finish,
+      confirm: finish,
       get reading() { return reading; },
       hold(flow) {
         const token = {};
@@ -101,7 +99,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   }
   panel.append(root);
   const available = () => !done && root.isConnected && isCurrent() && !document.hidden
-    && !panel.closest('[inert], .done') && !document.querySelector('#modal.show, .bench-guide[open], .bench-condition[open], .water-judge-guide[open]');
+    && !panel.closest('[inert], .done') && !document.querySelector('#modal.show, .bench-guide[open], .bench-condition[open]');
   function syncClock() {
     const now = performance.now();
     if (available()) {
@@ -347,7 +345,7 @@ export async function stepWater(cs) {
     cs.waterRankPreview = { ...reading, progress };
     refreshBench();
   };
-  view = mountWater(panel, { quantity, coached, lightLesson, direct, guide: waterJudgeGuide(cs, state), isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
+  view = mountWater(panel, { quantity, coached, lightLesson, direct, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
     level = q;
     preview();
   } });

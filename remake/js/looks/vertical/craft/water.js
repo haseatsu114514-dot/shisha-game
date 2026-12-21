@@ -120,12 +120,7 @@ export const waterView = {
         el("i.vtc-suction-now"),
       ]),
     ]);
-    const guide = el("button.vtc-judge-guide", { type: "button", hidden: true, dataset: { test: "vt-water-judges" },
-      onclick: () => {
-        if (direct) direct.guide?.open();
-        else relay(panel?.querySelector(".water-judges"));
-      } });
-    const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "low" }, role: "group", "aria-label": "ボトルの水量" }, [bottle, scale, spillStatus, guide]);
+    const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "low" }, role: "group", "aria-label": "ボトルの水量" }, [bottle, scale, spillStatus]);
     const round = (cls, key, label, inner, lab) => el(`button.vtc-ok.${cls}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-water-${key}` } }, [
       el("span.vtc-ok-t.vtc-tool-t", { html: inner }), el("small.vtc-lab", { text: lab }), el("small.vtc-long", { text: "長押し" }),
     ]);
@@ -373,9 +368,6 @@ export const waterView = {
           if (liveStep) notifyFlow();
         }
         panel = livePanel;
-        const judges = direct ? direct.guide?.text : panel?.querySelector(".water-judges")?.textContent;
-        guide.hidden = !judges;
-        if (judges && guide.textContent !== judges) guide.textContent = judges;
         syncDrawBands(scale, true, sessionAtBench(bench)?.orderDraw);
         if (sourceChanged || lastFlow === null) wake();
         // 説明の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
