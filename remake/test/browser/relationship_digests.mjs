@@ -136,12 +136,29 @@ await suite("relationship-digests", async check => {
       core.state.lovers = ["rio"];
       await vn.play("ch1_rio_bond_finale");
       out.rioLover = last();
+      // 第2章: 開店前に会っていれば入り直す件、初めて来た店なら出会いの件。
+      Object.assign(core.state, { chapter: 2, lovers: [] });
+      core.state.flags._samechan_first_encounter = true;
+      await vn.play("samechan_shop_first");
+      out.samechanReturn = last();
+      delete core.state.flags._samechan_first_encounter;
+      delete core.state.flags._samechan_nickname_known;
+      await vn.play("samechan_shop_first");
+      out.samechanNew = last();
+      // 恋愛の問いが開いていない締めくくりは友達の件、恋人なら恋人の件。
+      await vn.play("hiyori_bond_finale");
+      out.hiyoriFriend = last();
+      core.state.lovers = ["hiyori"];
+      await vn.play("hiyori_bond_finale");
+      out.hiyoriLover = last();
       return out;
     });
     assert.deepEqual(result, {
       personal: "ch1_rio_bond_question_personal", work: "ch1_rio_bond_question_work",
       naruLime: "ch1_naru_second_lime", naruPlain: "ch1_naru_second",
       tsumugi: "ch1_tsumugi_second_cat", rioLover: "ch1_rio_bond_finale_lover",
+      samechanReturn: "samechan_shop_first_return", samechanNew: "samechan_shop_first",
+      hiyoriFriend: "hiyori_bond_finale_friend", hiyoriLover: "hiyori_bond_finale_lover",
     });
   }, { ...TALL, ...options });
 
