@@ -433,3 +433,10 @@ The original is asset_sources/backgrounds/yuzugaya-super-sento-20261205/bath.png
 A wider wood-framed main bath hall for the same facility. Keep the Fuji tile mural and the cobalt cold plunge by the sauna. Show a spacious dark-stone main bath, another bubbling pool, washing stations and a passage to an outdoor rock bath with chairs. Afternoon light from the high windows, matte floors and light steam close to the water.
 
 Use the background style standard in docs/background_standard.md. Keep the bath free of people, signage, logos and shisha equipment.
+
+==========
+タイトル背景　雨の窓辺（2026-12-21・#5923）
+==========
+--- assets/backgrounds/bg_title.png ---
+An unattended Japanese shisha lounge by a rain-streaked window. A single finished modern shisha with a lidded heat management device, black bowl, slim steel stem, transparent glass base and one hose on the walnut counter at the right. The handle rests on the counter. Amber light catches the glass against a blue city at night. Keep the shadowed booth and dark wood on the left quiet for type. No people, smoke plumes, letters or logos.
+構造・構図・画風の指定を含む全文、機材の8項目、参照順は asset_sources/backgrounds/title-rain-20261221/GENERATION.md。
