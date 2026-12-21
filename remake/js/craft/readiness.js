@@ -27,7 +27,7 @@ const STEPS = {
 };
 
 // 縦画面は本編の操作を写すが、小道具は縦専用の絵に差し替える。
-const VERTICAL_STEPS = new Set(["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull", "care", "care1", "care2"]);
+const VERTICAL_STEPS = new Set(["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull", "care", "care1", "care2", "care3"]);
 const VERTICAL_SHARED_FILES = {
   holes: ["foil_interactive_top.png"],
   heat: ["heat_carrier.png"],
@@ -47,7 +47,7 @@ const VERTICAL_PREVIEW_ART = {
 function verticalCraftAssetUrls(step) {
   const doc = globalThis.document;
   if (doc?.documentElement?.dataset?.vt !== "on") return [];
-  const artStep = ["care", "care1", "care2"].includes(step) ? "pull" : step;
+  const artStep = ["care", "care1", "care2", "care3"].includes(step) ? "pull" : step;
   return [
     ...(VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
     ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
@@ -55,7 +55,7 @@ function verticalCraftAssetUrls(step) {
 }
 
 export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null, count = null } = {}) {
-  const care = ["care", "care1", "care2"].includes(step);
+  const care = ["care", "care1", "care2", "care3"].includes(step);
   const kind = care ? "pull" : step;
   const backdrop = bgUrl(cs ? benchBgRef(cs) : mode === "tournament" ? "bg_tournament_stage" : "bg_tonari_inside", cs ? timeOfDay() : undefined);
   // 縦画面の作り工程では、隠れている横作業台・手元・観客立ち絵の大量読み込みを待たず、実際に描く素材だけ読む。

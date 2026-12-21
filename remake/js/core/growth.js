@@ -1,3 +1,4 @@
+import { careRounds } from "../craft/tournament-format.js";
 import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 経験値・レベル・火種（心得の盤 第二弾の芯。docs/stat-design/SPEC.md 1章・6.1a・6.3）。
 // 盤の画面ができるまでは GROWTH_BOARD=false の裏に置く。恋人EXPの保存・獲得表示だけは先行公開。
@@ -593,9 +594,9 @@ export function awardTournamentExp(rank, craft) {
     entry.rankBase = base;
     got += gainExp(base - previous, { key: "tournament", tag: `${rank}位` });
   }
-  if (entry.gifted !== true && !craft?.failed && craft?.pullDone && craft?.careHistory?.length === 2) {
+  if (entry.gifted !== true && !craft?.failed && craft?.pullDone && craft?.careHistory?.length === careRounds(craft)) {
     const stages = [
-      ["body", craft.careHistory[0]?.score], ["body", craft.careHistory[1]?.score],
+      ...craft.careHistory.map(care => ["body", care?.score]),
       ["sense", craft.heat?.score], ["sense", craft.steam?.score],
       ["wisdom", craft.holes?.skipped ? null : craft.holes?.score], ["wisdom", craft.stats?.craftQuality],
     ].filter(([, score]) => Number.isFinite(score));

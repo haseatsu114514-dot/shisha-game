@@ -177,7 +177,7 @@ function renderEntry(owner) {
 }
 function renderReady(owner) {
   void warmBenchEntry("tournament");
-  card(owner, "ready", "一台で、最後まで。", "予選・準決勝はありません。提供後も、客席で吸われた一台を2回調整します。", [
+  card(owner, "ready", "一台で、最後まで。", "全員15gで制作。提供後の30分間に、同じ一台を2回調整します。", [
     button(owner, "制作を始める", "craft-start", async () => {
       const p = progress();
       void warmGameOver();

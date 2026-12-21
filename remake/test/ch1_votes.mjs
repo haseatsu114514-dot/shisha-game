@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { beginCh1Votes, castCh1Votes, ch1Standings, CH1_JUDGES, CH1_CONTESTANTS } from "../js/craft/ch1-votes.js";
 
+import { formatForChapter } from "../js/craft/tournament-format.js";
+import { tournamentResultReason } from "../js/craft/tournament-result-reason.js";
 import { tournamentBallot } from "../js/chapters/tournament-ballot.js";
 
 // 三人が別々の台に注目する。次点との差がちょうど12なら比較票、12を超えると次点へ戻す。
@@ -42,6 +44,36 @@ for (const score of [60, 70, 80, 82, 84, 85, 86, 88, 90, 100]) {
   const oldRows = ch1Standings(old, score).rows;
   assert.deepEqual(p.result.rows.map(row => [row.id, row.rank]), oldRows.map(row => [row.id, row.rank]), "基礎票は順位を変えない");
   assert(p.result.rows.every(row => row.points === oldRows.find(previous => previous.id === row.id).points + 1));
+}
+// 現行の第1章は準備・提供・調整の3回投票。セーブを挟んでも各審査員の10点を使い切る。
+for (const style of [null, "sakurai"]) for (const personalBallots of [true, false]) {
+  let attempt = {};
+  const format = formatForChapter(1);
+  beginCh1Votes(attempt, { style, personalBallots, format });
+  const cs = { tournamentFormat: format, total: 100, holes: { score: 100 }, heat: { score: 100 },
+    stats: { craftQuality: 100, aroma: 100, taste: 100, heatStability: 100, burnRisk: 0, draw: 100, smoke: 100 },
+    pull: { score: 100 }, careHistory: [] };
+  for (const round of [0, 1]) assert(castCh1Votes(attempt, round, cs));
+  attempt = JSON.parse(JSON.stringify(attempt));
+  assert.equal(attempt.voteAttempt.result, null);
+  assert.throws(() => castCh1Votes(attempt, 2, cs), /工程成績/);
+  cs.careHistory.push({ score: 100 });
+  assert(castCh1Votes(attempt, 2, cs));
+  const p = attempt.voteAttempt;
+  assert.equal(p.voted, 3);
+  assert.equal(p.result.rank, 1);
+  assert.equal(p.beforeLast.sensu.hajime + 1, p.votes.sensu.hajime);
+  assert.equal(p.result.rows.reduce((sum, row) => sum + row.points, 0), 34);
+  for (const judge of CH1_JUDGES) assert.equal(Object.values(p.votes[judge]).reduce((a, b) => a + b, 0), 10);
+  assert.equal(castCh1Votes(attempt, 3, cs), false);
+}
+// 3回投票と、旧試合の途中までの3回分は区別する。
+{
+  const rows = [{ id: "hajime", rank: 1, points: 11 }, { id: "naru", rank: 2, points: 9 }];
+  const rounds = [{}, {}, { sensu: { points: { hajime: 2 } } }];
+  assert.match(tournamentResultReason(rows, { rounds, careCount: 1 }), /^調整後の投票で/);
+  assert.match(tournamentResultReason(rows, { rounds }), /^持ち点で/);
+  assert.match(tournamentResultReason(rows, { rounds: [{}, ...rounds], careCount: 3 }), /^最後の調整後の投票で/);
 }
 const fresh = match([90, 90, 90, 90, 90]);
 // 接戦の配り方（VBD04）: 審査の票は今までどおり 18・8・5・3。見せる票は同じ順位のまま差を詰める（審査で10点差 → 2点差）。

@@ -663,7 +663,7 @@
     },
     {
       "dialogue_id": "ch4_rehearsal_intro",
-      "comment": "ドバイDAY12の任意の前日リハーサル。本番と同じ一台と調整2回を操作する",
+      "comment": "ドバイDAY12の任意の前日リハーサル。本番と同じ一台と調整3回を操作する",
       "lines": [
         { "speaker": "", "face": "", "text": "宿のロビーの隅に、道具を並べた。なるが通りかかって、足を止める。" },
         { "speaker": "naru", "face": "normal", "text": "本番の分、通すのか？ 俺は見てるだけにしとく" },
@@ -675,9 +675,9 @@
     },
     {
       "dialogue_id": "ch4_rehearsal_great",
-      "comment": "前日リハーサル。五項目平均85以上",
+      "comment": "前日リハーサル。六項目平均85以上",
       "lines": [
-        { "speaker": "", "face": "", "text": "二度目の調整を終えても、香りの芯が残っている。なるは煙を目で追って、うなずいた。" },
+        { "speaker": "", "face": "", "text": "最後の調整を終えても、香りの芯が残っている。なるは煙を目で追って、うなずいた。" },
         { "speaker": "naru", "face": "smile", "text": "いいな。最初だけじゃなく、最後まで煙が揃ってる" },
         { "speaker": "", "face": "", "text": "吸い込むと、甘さの奥に温かい熱がゆっくり広がる。吐いた煙は、ロビーの空気の中でも形を崩さない。" },
         { "speaker": "hajime", "face": "smile", "text": "……本番も、この手でいく" },
@@ -687,7 +687,7 @@
     },
     {
       "dialogue_id": "ch4_rehearsal_good",
-      "comment": "前日リハーサル。五項目平均68以上85未満",
+      "comment": "前日リハーサル。六項目平均68以上85未満",
       "lines": [
         { "speaker": "", "face": "", "text": "調整のあと、香りがもう一度立ち上がった。ホースを置くと、なるが顔を上げた。" },
         { "speaker": "naru", "face": "normal", "text": "ちゃんと戻せてる。炭を動かす間だけ、もう少し落ち着け" },
@@ -699,13 +699,13 @@
     },
     {
       "dialogue_id": "ch4_rehearsal_rough",
-      "comment": "前日リハーサル。五項目平均68未満",
+      "comment": "前日リハーサル。六項目平均68未満",
       "lines": [
-        { "speaker": "", "face": "", "text": "二度調整しても、香りの輪郭がぼやけたままだ。なるが台の前にしゃがむ。" },
+        { "speaker": "", "face": "", "text": "最後まで調整しても、香りの輪郭がぼやけたままだ。なるが台の前にしゃがむ。" },
         { "speaker": "naru", "face": "normal", "text": "炭を追いかけすぎたな。本番は、最初の熱から見ろ" },
         { "speaker": "", "face": "", "text": "吸い込んでも、狙った香りが奥まで届かない。トングを持つ手に、焦りが残っていた。" },
         { "speaker": "hajime", "face": "normal", "text": "……うん。手順を戻す" },
-        { "speaker": "naru", "face": "normal", "text": "最初の熱が揃えば、調整は二回でも足りる。順番だけ、頭に置いとけ" },
+        { "speaker": "naru", "face": "normal", "text": "最初の熱が揃えば、後半も楽になる。順番だけ、頭に置いとけ" },
         { "speaker": "naru", "face": "smile", "text": "今日分かったなら、それでいい" }
       ]
     },

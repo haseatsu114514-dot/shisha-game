@@ -1,11 +1,12 @@
 import { temperatureBands, isIdealTemperature, makerMixProfile } from "./temperature-model.js";
 import { recordedTemperatureState, temperatureStateAtFinish } from "./temperature-records.js";
 import { evaluationOf } from "./feedback.js";
+import { careRecords } from "./tournament-format.js";
 import { tastingAt } from "./tasting.js";
 import { coalCount } from "./coals.js";
 
 // 完了した有限の工程だけを比較する。未実施の0点や未知のキーを助言に使わない。
-export const ADVICE_PARTS = ["holes", "heat", "shisha", "care1", "care2"];
+export const ADVICE_PARTS = ["holes", "heat", "shisha", "care1", "care2", "care3"];
 export function weakestPart(parts = {}, completed = ADVICE_PARTS) {
   let weakest = null;
   for (const key of ADVICE_PARTS) {
@@ -50,7 +51,7 @@ function temperaturePractice(cs, label, result, hot, cold) {
 export function improvementOf(cs) {
   const bands = temperatureBands(cs);
   const safeBonus = makerMixProfile(cs).safePullsBonus || 0;
-  const rounds = [["提供", cs.pull, 3], ["調整1回目", cs.careHistory?.[0], 2], ["調整2回目", cs.careHistory?.[1], 2]];
+  const rounds = [["提供", cs.pull, 3], ...careRecords(cs).map((care, i) => [`調整${i + 1}回目`, care, 2])];
   const excessLine = label => `次に変える一つ：${label}は吸う回数を減らし、後半の葉を残そう。`;
   const excessive = (result, safe) => Number.isFinite(result?.pulls) && !result.skipped && result.pulls > safe + safeBonus;
   // 完成できなかったときは終端の原因を直す。葉切れは前の工程での吸いすぎも見る。
@@ -100,7 +101,7 @@ export function improvementOf(cs) {
     }
   }
   const canRepeat = recorded && !rounds.some(([, result]) => result?.failed);
-  const last = tastingAt(cs, 3);
+  const last = tastingAt(cs, rounds.length);
   if (!weakest && last?.heat === "ideal" && last.faded && cs.pack === "fluffy") {
     return "次に変える一つ：後半も香りを残すなら、次は均等に詰めてみよう。";
   }
@@ -147,18 +148,18 @@ export function goodPointOf(cs) {
   const recorded = result => Number.isFinite(result?.score) && result.score > 0 && !result.failed && !result.skipped;
   const good = result => temperatureStateAtFinish(result, bands) === true;
   const missed = result => !!result?.failed || temperatureStateAtFinish(result, bands) === false;
-  const care = cs.careHistory || [];
+  const care = careRecords(cs);
   const tier = goodPointTier(cs);
   const line = (kind, label = "") => `今回よかったこと：${GOOD_POINT_LINES[kind][tier].replace("{label}", label)}`;
-  if (good(cs.pull) && good(care[0]) && good(care[1])) return line("steady");
+  if (good(cs.pull) && care.every(good)) return line("steady");
   // 全工程の安定（準備の工程も数える）。4工程以上を記録し、どれも75点以上で差が12点以内。
-  const scores = [cs.holes, cs.heat, cs.steam, cs.pull, care[0], care[1]].filter(recorded).map(result => result.score);
+  const scores = [cs.holes, cs.heat, cs.steam, cs.pull, ...care].filter(recorded).map(result => result.score);
   if (scores.length >= 4 && Math.min(...scores) >= 75 && Math.max(...scores) - Math.min(...scores) <= 12) return line("stable");
-  if (care.length >= 2 && good(care[1])) return line(missed(cs.pull) || missed(care[0]) ? "recovery" : "finish");
+  if (good(care.at(-1))) return line(missed(cs.pull) || care.slice(0, -1).some(missed) ? "recovery" : "finish");
   if (good(cs.pull)) return line("serve");
   // 同点なら工程順の先頭を選ぶ。低い点を「成功」「適温」と言い換えない。
   let best = null;
-  for (const entry of [["提供", cs.pull], ["1回目の調整", care[0]], ["2回目の調整", care[1]]]) {
+  for (const entry of [["提供", cs.pull], ...care.map((result, i) => [`${i + 1}回目の調整`, result])]) {
     if (recorded(entry[1]) && (!best || entry[1].score > best[1].score)) best = entry;
   }
   return best ? line("best", best[0]) : "";

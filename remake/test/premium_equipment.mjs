@@ -35,10 +35,18 @@ const { evaluateMix, isSuyakiBowl, equipmentChoices } = await import("../js/craf
 const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await import("../js/craft/conditions.js");
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse, equipmentGuide } = await import("../js/craft/flavor-guide.js");
+const { applyTournamentFormat } = await import("../js/craft/tournament-format.js");
 const { equipmentBaseArt, equipmentStyle, equipmentFinish, equipmentFamilyName, matchingEquipmentStyle, mountedEquipmentArt } = await import("../js/craft/equipment-style.js");
 const { bowlArtFiles, mountedBowlArtFile, packingBowlPreview, showMixAmount } = await import("../js/craft/art.js");
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
+for (const bowl of craftGear.filter(item => item.type === "bowl")) {
+  assert(equipmentUse(bowl).use.startsWith(`通常最大${bowl.capacity}g。`), bowl.id);
+  for (const [chapter, grams] of [[1, 10], [2, 15], [3, 20], [4, 20]]) {
+    const cs = applyTournamentFormat({ chapter, mode: "tournament" });
+    assert(equipmentUse(bowl, cs).use.startsWith(`大会規定${grams}g。`), bowl.id);
+  }
+}
 const basicArt = new Set();
 for (const item of craftGear) {
   const base = DB.equipById[equipmentBaseArt(item)];

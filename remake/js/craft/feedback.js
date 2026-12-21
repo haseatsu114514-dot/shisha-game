@@ -1,9 +1,9 @@
 // 工程の成績を、記号と見守る人物の短い一言で伝える。
 import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
-import { JUDGE_TASTING } from "../core/judge-preferences.js";
+import { careRounds, tournamentFormat } from "./tournament-format.js";
 import { recordedTemperatureStates } from "./temperature-records.js";
-import { tastingAt } from "./tasting.js";
+import { tastingAt, tastingFocus } from "./tasting.js";
 
 /** 自主練の内心も、他の台詞と同じ正本JSONから読む。 */
 export function innerVoiceLine(step, kind) {
@@ -68,8 +68,11 @@ export function feedbackLine(id, step, evaluation) {
 /** 第1章結果表の上園。完成品の品質点を、温度の成否に読み替えない。 */
 export function judgeComment(cs) {
   const temperatures = recordedTemperatureStates(cs);
-  if (temperatures.every(value => value === true)) return "提供も2回の調整も、いい温度だったねえ";
-  if (temperatures.includes(false) && temperatures[2] === true && tastingAt(cs, 3)?.heat === "ideal") {
+  if (temperatures.every(value => value === true)) {
+    const care = careRounds(cs) === 1 ? "その後の調整" : `${careRounds(cs)}回の調整`;
+    return `提供も${care}も、いい温度だったねえ`;
+  }
+  if (temperatures.includes(false) && temperatures.at(-1) === true && tastingAt(cs, temperatures.length)?.heat === "ideal") {
     return "熱を立て直して、最後はいい頃合いだったねえ";
   }
   if (temperatures.some(value => value === false)) return "温度が合わなかったところがあるねえ。次は一口ずついこう";
@@ -78,11 +81,12 @@ export function judgeComment(cs) {
 
 // 試喫した時点での感想と、結果表で振り返る一言。勝敗・得票や、記録のない操作の原因は断定しない。
 // 技術の評価と吸い感の好みは別。ここでは軽い・重い、濃い・薄いを良し悪しに読み替えない。
-export function judgeTastingNote(cs, judge, round = JUDGE_TASTING[judge]?.round) {
-  if (!cs?.tastingVersion || !round || round !== JUDGE_TASTING[judge]?.round) return null;
+export function judgeTastingNote(cs, judge, round = tastingFocus(cs, judge)) {
+  if (!cs?.tastingVersion || !round || round !== tastingFocus(cs, judge)) return null;
   const cup = tastingAt(cs, round);
   if (!cup) return null;
   const note = (item, ballot, text) => ({ item, ballot, text });
+  const finalCare = `care${careRounds(cs)}`;
   const weak = key => evaluationOf(cup[key]).kind === "bad";
   const hot = cup.heat === "hot", cool = cup.heat === "cool";
   switch (judge) {
@@ -99,23 +103,25 @@ export function judgeTastingNote(cs, judge, round = JUDGE_TASTING[judge]?.round)
       if (weak("heatStability")) return note("heatStability", "適温を保てるよう、熱の揺れを抑えましょう", "熱の安定：炭の熱を均等にしましょう");
       return note(null, "調整を挟んでも、熱が安定していますね", "熱の安定：落ち着いた火加減でしたね");
     case "sensu":
-      if (hot) return note("care2", "……この熱では、客は途中で手を止める", "調整2：喉に残る熱を抑えなさい");
-      if (cool) return note("care2", "……最後の一口まで、熱を届かせなさい", "調整2：もう少し温かさを保ちなさい");
+      if (hot) return note(finalCare, "……この熱では、客は途中で手を止める", `調整${careRounds(cs)}：喉に残る熱を抑えなさい`);
+      if (cool) return note(finalCare, "……最後の一口まで、熱を届かせなさい", `調整${careRounds(cs)}：もう少し温かさを保ちなさい`);
       if (weak("draw")) return note("draw", "……客が力まずに吸い続けられるか考えなさい", "吸い心地：煙の通りを整えなさい");
       if (cup.faded || weak("duration")) return note("duration", "……最初の狙いを、最後の一口まで通しなさい", "持ち：席で過ごす時間も考えなさい");
       return note(null, "……最後まで、自然にホースに手が伸びた", "吸い心地：客のペースで楽しめる一台だ");
     case "samechan":
-      if (hot) return note("care2", "吐いたあと、喉に熱が残るのう", "余韻：最後の熱を少し引いてほしいぞ");
-      if (cool) return note("care2", "冷めると余韻まで寂しくなるのう", "余韻：最後も温かいと嬉しいのう");
+      if (hot) return note(finalCare, "吐いたあと、喉に熱が残るのう", "余韻：最後の熱を少し引いてほしいぞ");
+      if (cool) return note(finalCare, "冷めると余韻まで寂しくなるのう", "余韻：最後も温かいと嬉しいのう");
       if (cup.faded || weak("aroma")) return note("aroma", "ホースを置く頃にも香ってほしいのう", "香り：吸い終わりにも残しておくれ");
       if (weak("duration")) return note("duration", "もう少し余韻に浸っていたいのう", "余韻：席でゆっくり楽しみたいのじゃ");
       return note(null, "ホースを置いたあとも、ふわっと香るのう", "余韻：もう一口ほしくなるのじゃ");
-    case "emil":
-      if (hot) return note("care2", "熱が強くて、奥の香りを追いにくいな", "調整2：葉の香りを熱で隠さないでくれ");
-      if (cool) return note("care2", "熱が足りず、葉の香りが遠いな", "調整2：香りが開くまで熱を戻そう");
-      if (cup.faded || weak("aroma")) return note("aroma", "二度整えたあとにも、葉の香りを残してくれ", "香り：二度目の調整で葉をいたわろう");
+    case "emil": {
+      const time = tournamentFormat(cs)?.minutes;
+      if (hot) return note(finalCare, "熱が強くて、奥の香りを追いにくいな", `調整${careRounds(cs)}：葉の香りを熱で隠さないでくれ`);
+      if (cool) return note(finalCare, "熱が足りず、葉の香りが遠いな", `調整${careRounds(cs)}：香りが開くまで熱を戻そう`);
+      if (cup.faded || weak("aroma")) return note("aroma", "最後の一口にも、葉の香りを残してくれ", "香り：最後の調整で葉をいたわろう");
       if (weak("duration")) return note("duration", "もう少し長く、この香りと付き合いたい", "持ち：次の一口まで味をつなげよう");
-      return note(null, "二度整えても、葉の香りが生きている", "持ち：終わりまで葉の個性がよく出た");
+      return note(null, time ? `${time}分経っても、葉の香りが生きている` : "二度整えても、葉の香りが生きている", "持ち：終わりまで葉の個性がよく出た");
+    }
     case "da_silva":
       if (hot) return note("heatStability", "一口目、熱が前に出すぎたぞ！", "火：最初の熱、少し抑えようぜ");
       if (cool) return note("heatStability", "一口目、もうちょっと熱ほしいな", "火：煙が温まるまで待とうぜ");
@@ -215,7 +221,9 @@ const NEUTRAL_ITEMS = [
   ["shisha", "完成品に減点、配合と仕上がりを見直そう"],
   ["care1", "調整1に減点、炭の交換と熱の変化を見よう"],
   ["care2", "調整2に減点、後半の葉と熱の変化を見よう"],
+  ["care3", "調整3に減点、最後まで葉と熱の変化を見よう"],
 ];
+const deductionItems = count => NEUTRAL_ITEMS.slice(0, 3 + count);
 const NO_RECORD = "工程の記録がなく、減点項目は確認できない";
 
 /** 完成品の中身（0〜100、高いほど良い）。焦げやすさは焦げにくさへ読み替える。 */
@@ -227,7 +235,7 @@ function cupFacet(stats, key) {
 /**
  * 審査員ごとの見る所で、いちばん点を落とした所を一つ挙げる（表示専用。採点・票・保存は変えない）。
  * 工程は（100−点）×その審査員の重み、完成品は見る所の2つの中身ごとに（100−値）×完成品の重みの半分で比べる。
- * 同じ大きさなら 穴・炭・完成品の中身（見る所の順）・調整1・調整2 の順。完成品の中身の記録が無い古い台は完成品の点で比べる。
+ * 同じ大きさなら穴・炭・完成品の中身（見る所の順）・調整（実施順）の順。完成品の中身の記録が無い古い台は完成品の点で比べる。
  * 審査員を指定しない時（未知の審査員を含む）は、今までどおり採点の重みで全員共通の一つを挙げる。
  */
 export function judgeDeductionReason(cs, judgeId) {
@@ -243,8 +251,13 @@ function judgeViewReason(cs, judgeId, view) {
   const facets = view.cup.map(key => [key, cupFacet(cs?.stats, key)]);
   const cupRecorded = facets.every(([, value]) => Number.isFinite(value));
   const candidates = [];
-  for (const [item] of NEUTRAL_ITEMS) {
-    const weight = view.steps[item];
+  // 1回だけの時は前後半をまとめ、3回の時は第4章と同じく後半の枠を2回に分ける。
+  const count = careRounds(cs);
+  const weights = { ...view.steps };
+  if (count === 1) weights.care1 += weights.care2;
+  if (count === 3) weights.care2 = weights.care3 = view.steps.care2 / 2;
+  for (const [item] of deductionItems(count)) {
+    const weight = weights[item];
     if (item === "holes" && skipped) continue;
     if (item === "shisha" && cupRecorded) {
       for (const [key, value] of facets) candidates.push([key, Math.max(0, 100 - value) * weight / facets.length]);
@@ -256,20 +269,22 @@ function judgeViewReason(cs, judgeId, view) {
   if (!candidates.length) return { item: null, text: NO_RECORD };
   let worst = null, maxLoss = 0;
   for (const [item, loss] of candidates) if (loss > maxLoss) { maxLoss = loss; worst = item; }
-  return worst ? { item: worst, text: lines[worst] } : { item: null, text: lines.clear };
+  return worst ? { item: worst, text: worst === "care3" ? lines.care2.replace("調整2", "調整3") : lines[worst] } : { item: null, text: lines.clear };
 }
 
-// 審査員を指定しない時の一つ。finalize と同じ重みで満点との差を比較。同点は穴・炭・完成品・調整1・調整2の順。
+// 審査員を指定しない時の一つ。同点は穴・炭・完成品・調整（実施順）の順。
 function neutralDeductionReason(cs) {
   const skipped = cs?.foilSkipped || cs?.holes?.skipped;
+  const count = careRounds(cs);
   let worst = null, maxLoss = 0, recorded = 0;
-  for (const [item, text] of NEUTRAL_ITEMS) {
+  for (const [item, text] of deductionItems(count)) {
     if (item === "holes" && skipped) continue;
     const score = cs?.parts?.[item];
     if (!Number.isFinite(score)) continue;
     recorded++;
-    // 通常は各20%。穴あけ省略の第1章大会だけ完成品40%（共通の分母は比較に不要）。
-    const weight = skipped && (cs.chapter ?? state?.chapter) === 1 && cs.mode === "tournament" && item === "shisha" ? 2 : 1;
+    // 共通の助言は調整2回分の重みを分配。穴あけ省略の第1章大会だけ完成品を倍にする。
+    const weight = item.startsWith("care") ? 2 / count
+      : skipped && (cs.chapter ?? state?.chapter) === 1 && cs.mode === "tournament" && item === "shisha" ? 2 : 1;
     const loss = Math.max(0, 100 - score) * weight;
     if (loss > maxLoss) { maxLoss = loss; worst = { item, text }; }
   }

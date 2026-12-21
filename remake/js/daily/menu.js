@@ -27,6 +27,7 @@ import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/gr
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
+import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { coalChipText } from "../core/coal-stock.js";
@@ -356,7 +357,9 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         import("../craft/steps.js"), import("../looks/vertical/craft/equipment.js"),
       ]);
       if (state !== owner || (sheet ? !root.isConnected || sheet.body !== list : !host.isConnected)) return;
-      const cs = { mode: "practice", equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
+      // 持ち物だけの試算。今の大会と同量の葉で機材を比べる。
+      const cs = { mode: "practice", tournamentFormat: formatForChapter(owner.chapter),
+        equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
       const compare = (title, candidates, details) => {
         const estimates = equipmentComparisons(cs, candidates);
         const rows = estimates.map(estimate => comparisonRow(estimate, cs.equip[type]));
@@ -373,7 +376,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
             el("b", { text: title }),
             backButton("選択に戻る", showChoices, "setup-compare-close"),
           ]),
-          el("p.dm-compare-key", { text: "晴れ・葉12g・炭3個・8分　▲▼ 装備中比" }),
+          el("p.dm-compare-key", { text: `晴れ・葉${bowlCapacity(cs, 12)}g・炭3個・8分　▲▼ 装備中比` }),
           el("ul.dm-compare-rows", rows),
           menuDetails("details.dm-compare-details",
             el("summary.dm-btn", { text: "機材ごとの詳細", dataset: { test: "menu-compare-details" } }),
@@ -937,6 +940,7 @@ function itemsTab(openRecipe, openGear, seen, changeColor) {
   const ramune = ownedRamune(state);
   const toolsCount = gear.length + ramune.length;
   const trials = homeTrials(state, DB.flavorById);
+  const format = formatForChapter(state.chapter);
   const recipeCount = recipes.length + later.length + trials.length;
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
@@ -953,7 +957,7 @@ function itemsTab(openRecipe, openGear, seen, changeColor) {
   return [
     el("div.dm-col.dm-items", [
       group("shisha", "シーシャ用品", `葉 ${flavors.length}種`, () => [
-        card("装備", equipmentContents(openGear, seen), "menu-equipment"),
+        card(format ? `装備　大会規定 ${format.grams}g` : "装備", equipmentContents(openGear, seen), "menu-equipment"),
         portraitOnly() ? toolColors(state, changeColor) : null,
         card("フレーバー", [
           el("div.dm-flavors", flavors.length ? flavors.map(flavorRow) : [el("p.dm-empty", { text: emptyFlavors.length ? "在庫がない" : "まだ持っていない" })]),
