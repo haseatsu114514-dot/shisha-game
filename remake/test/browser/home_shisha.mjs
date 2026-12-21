@@ -29,7 +29,10 @@ async function assertFits(page, selector) {
 
 async function openRecipes(page) {
   await page.locator(t("vt-chip-tab-items")).click();
-  await page.locator(t("sheet-menu-group-recipes")).click();
+  const book = page.locator(t("sheet-menu-group-recipes"));
+  assert.equal((await book.textContent()).trim(), "レシピ帳");
+  assert.equal(await book.locator(".s-dm-group-count").count(), 0);
+  await book.click();
   await page.locator(t("sheet-menu-recipes")).waitFor();
 }
 
@@ -166,9 +169,13 @@ await suite("home-shisha", async check => {
       void (await import("./js/daily/menu.js")).openMenu();
     });
     await openRecipes(page);
-    assert.equal(await page.locator('[data-recipe]').count(), recipes.length);
+    const rows = page.locator("[data-recipe]");
+    assert.equal(await rows.count(), recipes.length);
+    assert.equal(await rows.first().getAttribute("data-recipe"), recipes.at(-1).id, "最後に書き留めた一台が先頭");
     for (const recipe of recipes) {
-      await page.locator(t(`sheet-recipe-${recipe.id}`)).click();
+      const row = page.locator(t(`sheet-recipe-${recipe.id}`));
+      assert((await row.innerText()).includes(recipe.name), recipe.id);
+      await row.click();
       const detail = await page.locator(t("sheet-recipe-detail")).innerText();
       assert(detail.includes(recipe.name), `${recipe.id}: name`);
       assert(detail.includes(recipe.impression), `${recipe.id}: impression`);
@@ -202,6 +209,13 @@ await suite("home-shisha", async check => {
       assert.equal(await page.locator('[data-recipe]').count(), 2);
       assert.equal(await page.locator(t("sheet-recipe-peach_sorbet")).count(), 0, "未発見は名前も操作も出さない");
       assert.equal(await page.locator(t("sheet-recipe-secret_probe")).count(), 0, "未知・裏レシピの保存IDを露出しない");
+      const search = page.getByRole("searchbox", { name: "レシピ名や葉の名前で検索" });
+      await search.fill("白桃ソルベ");
+      assert.equal(await page.locator('[data-recipe]').count(), 0);
+      assert.doesNotMatch(await page.locator(t("sheet-menu-recipes")).innerText(), /白桃ソルベ/);
+      await search.fill("れもん ライム");
+      assert.equal(await page.locator('[data-recipe]').count(), 1);
+      assert.match(await page.locator('[data-recipe]').innerText(), /レモン 3：ライム 1/);
       await page.locator(t("sheet-recipe-lime_second_puff")).scrollIntoViewIfNeeded();
       if (options.hasTouch) await page.locator(t("sheet-recipe-lime_second_puff")).tap();
       else {
@@ -245,6 +259,9 @@ await suite("home-shisha", async check => {
       await page.locator(t("sheet-recipe-lime_second_puff")).waitFor();
       assert.equal(await page.locator(t("vt-chip-tab-items")).getAttribute("aria-pressed"), "true");
       assert(await page.locator(t("sheet-recipe-lime_second_puff")).evaluate(node => node === document.activeElement));
+      assert.equal(await search.inputValue(), "れもん ライム", "詳細から検索結果に戻る");
+      await search.fill("基本形");
+      assert.equal(await page.locator('[data-recipe]').count(), 1);
       await page.locator(t("sheet-recipe-sumi_basic")).click();
       assert.match(await page.locator(t("sheet-recipe-ratio")).innerText(), /^割合の目安：ダブルアップル 2：ミント 1$/);
       assert.doesNotMatch(await detail.innerText(), /黄金比/);
@@ -254,22 +271,24 @@ await suite("home-shisha", async check => {
       assert.deepEqual(await storageSnapshot(page), storage, "閲覧と戻る操作は保存も消費も行わない");
       await page.locator(t("vt-a")).click();
       await page.waitForFunction(() => recipeClosed);
-      // 旧セーブの未知IDだけでは、空の帳面に名前を作らない。
+      // 旧セーブの未知IDだけでも帳面を開ける。未発見の名前や収集枠は作らない。
       await page.evaluate(async () => {
         __remake.state.recipes = { secret_probe: { day: 1 } };
         void (await import("./js/daily/menu.js")).openMenu();
       });
-      await page.locator(t("vt-chip-tab-items")).click();
+      await openRecipes(page);
       await page.locator(t("sheet-menu-group-shisha")).waitFor();
       assert.equal(await page.locator('[data-recipe]').count(), 0);
-      assert.equal(await page.locator(t("sheet-menu-group-recipes")).count(), 0);
-      assert.doesNotMatch(await scroll.innerText(), /レシピ帳|まだ白紙/);
+      const blank = await page.locator(t("sheet-menu-recipes")).innerText();
+      assert.match(blank, /寄り道/);
+      assert.doesNotMatch(blank, /secret_probe|白桃ソルベ|[0-9０-９]|[?？]/);
+      await page.locator(t("sheet-menu-group-recipes")).click();
       // 持ち物・発見数が増えても、詳細先頭と元のスクロール位置へ戻れる。
       const lastId = await page.evaluate(async () => {
         const { DB } = await import("./js/core/data.js");
         __remake.state.flavorStock = Object.fromEntries(DB.flavors.map(f => [f.id, 50]));
         __remake.state.recipes = Object.fromEntries(DB.recipes.map(r => [r.id, { day: 8 }]));
-        return DB.recipes.at(-1).id;
+        return DB.recipes[0].id; // 先に記帳した一台が末尾
       });
       await page.locator(t("vt-chip-tab-agenda")).click();
       await page.locator(t("sheet-menu-agenda")).waitFor();

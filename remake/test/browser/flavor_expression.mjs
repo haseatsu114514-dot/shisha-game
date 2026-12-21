@@ -146,8 +146,9 @@ await suite("flavor-expression", async check => {
         const result = await import("./js/craft/result.js"), score = await import("./js/craft/score.js");
         const model = await import("./js/craft/temperature-model.js");
         core.newGame();
+        core.state.chapter = 2; // 2回目の調整で適温を外す試合。
         const cs = session.newSession("tournament");
-        cs.mix = { mint: 12 }; cs.mixInfo = { total: 12, score: 80, intensity: 5 }; cs.pack = "normal"; cs.water = 0.5;
+        cs.mix = { mint: 15 }; cs.mixInfo = { total: 15, score: 80, intensity: 5 }; cs.pack = "normal"; cs.water = 0.5;
         const bands = model.temperatureBands(cs), low = bands.ideal[0] + .02;
         cs.holes = { total: 24, outerEven: .9, innerExcess: 0, score: 90 };
         cs.heat = { heatPower: 50, heatStability: 75, aromaRetention: 75, burnRisk: 15, score: 85 };

@@ -4,7 +4,9 @@ import vm from 'node:vm';
 import { test } from 'node:test';
 
 const context = vm.createContext({});
+let grantedAwards;
 const values = {
+  grantAwards(ids) { grantedAwards = [...ids]; },
   state: { chapter: 2, flags: {}, owned: [] }, DB: { equipById: {}, flavorById: {} },
   clamp: (n, lo, hi) => Math.max(lo, Math.min(hi, n)),
 };
@@ -372,8 +374,13 @@ test('every flavor can reach SSS after growth, with or without foil, and perfect
     assert.equal(grade(cs), 'S');
     cs.rankBoardNodes = 32;
     assert.equal(grade(cs), 'SS');
+    const finish = () => score.finalize({ ...structuredClone(cs), chapter: 2, mode: 'tournament', stats: { craftQuality: 100 } });
+    assert.equal(finish().rank, 'SS');
+    assert.deepEqual(grantedAwards, ['craft_s', 'craft_ss']);
     cs.masteryAtStart = { [flavor]: 36 };
     assert.equal(grade(cs), 'SSS');
+    assert.equal(finish().rank, 'SSS');
+    assert.deepEqual(grantedAwards, ['craft_s', 'craft_ss', 'smoke_three_stars']);
     cs.heat = { score: 50 }; cs.pull = { score: 45 };
     assert(!['SS','SSS'].includes(grade(cs)));
   }

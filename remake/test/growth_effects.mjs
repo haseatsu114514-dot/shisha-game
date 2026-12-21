@@ -406,6 +406,7 @@ assert.deepEqual(group.firsts.people,["ayatori","volk"]);assert.deepEqual(group.
 assert.equal(growth.awardActionExp({key:"group-test",place:"party",people:["volk","ayatori"]}),30);
 assert.equal(group.fresh.counts["group-test"],2);
 assert.deepEqual(group.firsts.places,["party"]);
+assert.equal(growth.awardActionExp({key:"group-test",place:"party",people:["volk","ayatori"]}),30);
 assert.equal(growth.awardActionExp({key:"group-test",place:"party",people:["volk","ayatori"]}),24);
 growth.setGrowthPreview(false);
 console.log("[growth effects] PASS: group action XP occurs once; first-person and breadth ledgers count unique real guests");

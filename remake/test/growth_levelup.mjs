@@ -43,7 +43,11 @@ assert.equal(growth.expToNext(79), 595);
 assert.equal(growth.levelForExp(204), 1);
 assert.equal(growth.levelForExp(205), 2);
 assert.equal(growth.levelForExp(1e9), 99);
-assert.deepEqual([1, 2, 3, 4, 5, 9].map(growth.freshness), [1, 1, 0.8, 0.6, 0.4, 0.4]);
+assert.deepEqual([1, 2, 3, 4, 5, 6, 9].map(growth.freshness), [1, 1, 1, 0.8, 0.6, 0.4, 0.4]);
+assert.deepEqual(growth.FRESHNESS_HELP.steps, [
+  { label: "1〜3回", percent: 100 }, { label: "4回", percent: 80 },
+  { label: "5回", percent: 60 }, { label: "6回〜", percent: 40 },
+]);
 
 // ?growth=0 で旧しくみに戻した端末は、状態も通知も増やさない（開発・検査用の切り替え）
 growth.setGrowthPreview(false);
@@ -85,19 +89,23 @@ assert.deepEqual(core.state.stats, statsBefore, "経験値と旧能力の二重�
 await visit({ key: "naru", person: "naru" });
 assert.equal(g.xp, 100, "2回目は満額・はじめて無し");
 await visit({ key: "naru", person: "naru" });
-assert.equal(g.xp, 124, "3回目 ×0.8");
+assert.equal(g.xp, 130, "3回目まで満額");
+await tick(10);
+assert.deepEqual(chips.at(-1), { total: 30, tags: [] });
+await visit({ key: "naru", person: "naru" });
+assert.equal(g.xp, 154, "4回目 ×0.8");
 await tick(10);
 assert.deepEqual(chips.at(-1), { total: 24, tags: ["なじみ"] });
 await visit({ key: "naru", person: "naru" });
 await visit({ key: "naru", person: "naru" });
-assert.equal(g.xp, 124 + 18 + 12, "4回目 ×0.6、5回目 ×0.4");
+assert.equal(g.xp, 154 + 18 + 12, "5回目 ×0.6、6回目 ×0.4");
 // 体力を使わない行動・中断は数えない
 await visit({ key: "kannon", place: "kannon" }, async () => false);
-assert.equal(g.xp, 154);
+assert.equal(g.xp, 184);
 assert.equal(g.fresh.counts.kannon, undefined);
 // 関数で結果から鍵を決める（tonari のサブメニュー）
 await stats.paidAction(async () => { stats.addStamina(-24); return { sub: "baito" }; }, { exp: (r) => ({ key: `tonari_${r.sub}`, place: `tonari_${r.sub}` }) });
-assert.equal(g.xp, 224);
+assert.equal(g.xp, 254);
 assert.equal(g.today.learned.tonari_baito, 70);
 
 // 好感度の段（X4）は自由行動の中だけ。行動中の分は行動のチップへ合算する
@@ -380,32 +388,36 @@ assert.equal(await readAtShop(["first"]), 90, "初来店は基本30＋初対面4
 assert.equal(await readAtShop(["second", "third"], true), 0);
 assert.equal(await readAtShop(["second", "third"]), 80, "再訪で初読2本でも、通いの発見は10を1回");
 core.save(); core.load();
-assert.equal(await readAtShop(["second", "lover_minto_lv2", "ch5_noor_lover_night"]), 24, "再読と恋人専用場面には上乗せしない");
-assert.equal(await readAtShop(["fourth"]), 48, "4回目は基本18＋初読20＋通い10");
+assert.equal(await readAtShop(["second", "lover_minto_lv2", "ch5_noor_lover_night"]), 30, "再読と恋人専用場面には上乗せしない");
+assert.equal(await readAtShop(["fourth"]), 54, "4回目は基本24＋初読20＋通い10");
 core.state.chapter = 2;
 assert.equal(growth.daysUntilFullExp("minto"), 0, "章替わりで新鮮さは満額");
 assert.equal(growth.firstVisitExp(regular), 0, "章替わりでも初対面には戻らない");
 assert.equal(await readAtShop(["fifth"]), 63, "章が変われば通いの回数はリセット");
 
-// 新鮮さは当日を含む3日間。章累計は「通いの発見」だけに使い、期間外の再訪でも初対面には戻さない。
+// 新鮮さは当日を含む4日間。章累計は「通いの発見」だけに使い、期間外の再訪でも初対面には戻さない。
 core.newGame(); core.state.phase = "daily";
-for (const [day, xp] of [[1, 70], [2, 30], [3, 24], [4, 24], [5, 24]]) {
+for (const [day, xp] of [[1, 70], [2, 30], [3, 30], [4, 24], [5, 24]]) {
   core.state.day = day;
+  const preview = growth.nextFreshness("minto");
+  assert.equal(preview.rate, day < 4 ? 1 : .8, `DAY${day} の予告`);
+  assert.equal(preview.base * preview.rate + growth.firstVisitExp(regular), xp);
   assert.equal(await readAtShop([]), xp, `DAY${day} の訪問`);
-  if (day === 2) {
+  if (day === 3) {
     assert.equal(growth.awardActionExp({ key: "cafe", place: "cafe" }), 70);
     assert.equal(growth.nextFreshness("minto").rate, .8, "別の場所に寄っても同じ相手への訪問は残る");
+    core.save(); core.load();
   }
-  if (day === 4) {
-    assert.deepEqual(core.state.growth.fresh.recent.filter(v => v.key === "minto").map(v => v.day), [2, 3, 4],
-      "3日前の訪問のみ集計から外し、2日前の訪問は残す");
+  if (day === 5) {
+    assert.deepEqual(core.state.growth.fresh.recent.filter(v => v.key === "minto").map(v => v.day), [2, 3, 4, 5],
+      "4日前の訪問のみ集計から外し、3日前の訪問は残す");
   }
 }
 core.save(); core.load();
 const recentBefore = structuredClone(core.state.growth.fresh);
-assert.equal(growth.daysUntilFullExp("minto"), 2, "1日1回の訪問が続いたときは、直近の1回だけ残る2日後に満額");
+assert.equal(growth.daysUntilFullExp("minto"), 2, "1日1回の訪問が続いたときは、1日空けた翌日に満額");
 assert.equal(growth.daysUntilFullExp("naru"), 0, "別の相手は満額");
-for (const [day, count, rate] of [[5, 3, .6], [6, 2, .8], [7, 1, 1], [8, 0, 1]]) {
+for (const [day, count, rate] of [[5, 4, .6], [6, 3, .8], [7, 2, 1], [8, 1, 1], [9, 0, 1]]) {
   core.state.day = day;
   assert.deepEqual(growth.nextFreshness("minto"), { count, rate, chapterCount: 5, base: 30 });
   assert.equal(growth.daysUntilFullExp("minto"), Math.max(0, 7 - day));
@@ -413,19 +425,19 @@ for (const [day, count, rate] of [[5, 3, .6], [6, 2, .8], [7, 1, 1], [8, 0, 1]])
 }
 assert.deepEqual(core.state.growth.fresh, recentBefore, "地図の予告では履歴を変更しない");
 assert.equal(await readAtShop(["new_after_break"]), 60, "久々の再訪は基本30＋初読20＋通い10");
-assert.deepEqual(core.state.growth.fresh.recent, [{ key: "minto", day: 8 }], "確定時に古い訪問を捨てる");
+assert.deepEqual(core.state.growth.fresh.recent, [{ key: "minto", day: 9 }], "確定時に古い訪問を捨てる");
 assert.deepEqual(buildCarryPackage(core.state).growth.fresh, { chapter: 1, counts: {} }, "周回では日付付きの訪問も引き継がない");
 assert.equal(growth.awardActionExp({ ...regular, bond: true }, null, ["invited"]), 45, "絆の誘いは通いの回数にも報酬にも影響しない");
 assert.deepEqual(growth.nextFreshness("minto"), { count: 1, rate: 1, chapterCount: 6, base: 30 });
 await stats.paidAction(async () => { stats.addStamina(-1); core.state.day++; }, { exp: regular });
-core.state.day = 11;
+core.state.day = 13;
 assert.equal(growth.nextFreshness("minto").count, 0, "日をまたぐ行動は開始日で数える");
 
-// 以前の5日分の履歴を持つセーブでも、今日から2日前までの分だけを数える。
+// 以前の5日分の履歴を持つセーブでも、今日から3日前までの分だけを数える。
 core.state.day = 15;
 core.state.growth.fresh.recent = [11, 12, 13, 14, 15].map(day => ({ key: "minto", day }));
 core.save(); core.load();
-assert.equal(growth.nextFreshness("minto").count, 3);
+assert.equal(growth.nextFreshness("minto").count, 4);
 assert.equal(growth.daysUntilFullExp("minto"), 2);
 
 // 日付のなかった版を読み込む。古い累計で全期間の減衰を続けず、初対面・通いの記録は維持する。
@@ -439,16 +451,18 @@ core.state.growth.fresh.recent.push(null, { key: "minto", day: 16 }, { key: "min
 assert.equal(growth.daysUntilFullExp("minto"), 0, "壊れた日付と未来の日付は予告に含めない");
 assert.equal(await readAtShop([]), 30, "壊れた日付・未来の訪問は数えない");
 assert.equal(core.state.growth.fresh.recent.length, 2);
-assert.equal(growth.daysUntilFullExp("minto"), 3, "当日に2回なら、当日の分が抜けるまで3日");
-assert.equal(growth.nextFreshness("minto", core.state, 2).rate, .8);
-assert.equal(growth.nextFreshness("minto", core.state, 3).rate, 1);
+assert.equal(growth.daysUntilFullExp("minto"), 0, "2回訪問後も次は満額");
+assert.equal(await readAtShop([]), 30);
+assert.equal(growth.daysUntilFullExp("minto"), 4, "当日に3回なら、当日の分が抜けるまで4日");
+assert.equal(growth.nextFreshness("minto", core.state, 3).rate, .8);
+assert.equal(growth.nextFreshness("minto", core.state, 4).rate, 1);
 
 // 映画館と水族館だけ基本35。章倍率と新鮮さを基本分に掛け、初回ボーナスは従来の40のまま。
 core.newGame(); Object.assign(core.state, { chapter: 2, phase: "daily", day: 17 });
 for (const key of ["rojiura_cinema", "ch2_aquarium"]) {
   assert.equal(growth.nextFreshness(key).base, 35);
   assert.equal(growth.firstVisitExp({ place: key }), 50, "第2章の初訪問分は基本35と別に40×1.25");
-  for (const xp of [94, 44, 35, 26, 18]) {
+  for (const xp of [94, 44, 44, 35, 26, 18]) {
     assert.equal(growth.awardActionExp({ key, place: key }), xp);
     assert.equal(growth.firstVisitExp({ place: key }), 0);
   }
@@ -510,18 +524,18 @@ assert.deepEqual({day:core.state.day,slot:core.state.slot,stamina:core.state.sta
 growth.awardActionExp({key:"naru",person:"naru"});
 growth.awardActionExp({key:"naru",person:"naru"});
 growth.awardActionExp({key:"cafe",place:"cafe"});
-assert.equal(growth.awardChapterClearExp(),190,"章クリア150＋1人25＋1種類15");
+assert.equal(growth.awardChapterClearExp(),640,"章クリア600＋1人25＋1種類15");
 core.save();core.load();assert.equal(growth.awardChapterClearExp(),0);
 core.state.chapter=2;
 assert.equal(growth.awardTournamentExp(1,finishedCraft),375,"別の章は再集計し章倍率1.25を適用");
-assert.equal(growth.awardChapterClearExp(),188,"前章の広さを次章へ数えない");
+assert.equal(growth.awardChapterClearExp(),750,"前章の広さを次章へ数えない");
 const carry=buildCarryPackage(core.state).growth;
 assert.deepEqual(carry.chapterLog,{});assert.deepEqual(carry.tournamentXp,{});assert.deepEqual(carry.cleared,[]);
 // 欠けた新台帳・壊れた章別レコードで旧セーブを落とさない。
 core.newGame();core.state.growth={...growth.newGrowth(),chapterLog:{1:42},tournamentXp:{1:"invalid"}};
 growth.awardActionExp({key:"cafe",place:"cafe"});
 assert.equal(growth.awardTournamentExp(4),140);
-assert.equal(growth.awardChapterClearExp(),165);
+assert.equal(growth.awardChapterClearExp(),615);
 // B賞初回の育成特典は通常くじの店ごとに1回。ラストワンの色の火とは独立している。
 {
   const { grades } = JSON.parse(readFileSync(new URL("../../data/kuji.json", import.meta.url), "utf8"));

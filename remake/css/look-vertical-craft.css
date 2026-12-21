@@ -193,6 +193,13 @@
 /* 制作ランク（試作の案D の置き場所: 右上。絵は本編の D〜SSS） */
 .vt-shell[data-scene="craft"] { --vtc-rank-width: calc(11.2 * var(--u)); --vtc-rank-inset: max(calc(0.6 * var(--u)), env(safe-area-inset-right, 0px)); }
 .vt-shell[data-scene="craft"]:has(.vtc-rank:not([hidden])) .vt-notices { right: calc(var(--vtc-rank-width) + var(--vtc-rank-inset) + var(--u)); }
+/* なるの一言が詰めに残る間は、左上の吸い感と下の操作欄を空ける。 */
+body:has(#toasts > .toast.naru-match) .vt-shell[data-scene="craft"]:has(.vtc[data-step="pack"]) .vt-notices {
+  top: 44%; right: calc(2 * var(--u));
+}
+body:has(#toasts > .toast.naru-match) .vt-shell:has(.vtc[data-step="pack"]) .vt-notice {
+  font-size: max(12px, calc(1.4 * var(--u))); padding: .5em .9em;
+}
 /* ヌールの発動は工程名のすぐ下へ。炭焼きの人物の目元や蒸らしの残り時間を隠さない。 */
 body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notices:has(> .vt-notice:only-child) {
   top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 3.9 * var(--u));

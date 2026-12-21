@@ -327,13 +327,29 @@ function showResumeError() {
   });
 }
 
+// 自由行動の最初だけ。強制ガイドは使わず、行き先も消費もプレイヤーが決める。
+function preparationTip() {
+  if (state.slot !== 0 || !flag("_ev_first_practice") || flag("_ev_midcheck")) return "";
+  if (state.day === 4) return "大会の配合候補を探すなら、Dr.fookahへ";
+  if (state.day === 5) return "気になる店で一服して、店主のこだわりを聞こう";
+  if (state.day !== 6) return "";
+  if (state.stamina < maxStamina() / 2) return "明日は中間準備。今日は体力を回復しておこう";
+  return {
+    holes: "穴あけはボタンが金色になったら離そう",
+    heat: "炭焼きは、炭が光る瞬間を狙おう",
+    steam: "蒸らしは、雑念を避けて集中を保とう",
+    pull: "吸い出しは、適温の帯を意識しよう",
+  }[recommendedDrill()];
+}
+
 async function dailyPart() {
   const owner = state;
   syncNightQueue(NIGHT_EVENTS);
   const deferFlags = state.deferredNightEvents.filter((entry) => entry.chapter === state.chapter).flatMap((entry) => entry.doneKeys || []);
   await playTsumugiStory(Math.max(1, state.day - 1), { sketch: sketchScene("ch1_tsumugi_sketch", TONARI_N), deferFlags });
   if (state !== owner) return;
-  await runDaily({ nightEvents: NIGHT_EVENTS, beforeHomecoming: giveEarlyHomeRig });
+  await runDaily({ nightEvents: NIGHT_EVENTS, beforeHomecoming: giveEarlyHomeRig,
+    mapOptions: () => ({ dailyTip: preparationTip() }) });
   if (state !== owner) return;
   await tournamentDay();
 }
@@ -414,7 +430,7 @@ export const NIGHT_EVENTS = {
   // DAY7までシフトに入らなかった時だけ、DAY8以降の夜に読む（DAY10の「常連さんの変化」より前）。
   2: { label: "常連さんの話", schedule: "regular", freeNights: [2, 3, 4, 5, 6, 7], pin: "tonari", teaser: "tonari", beat: "夜。常連さんの話を聞きに、tonariへ──", ...once("_ev_salaryman", nightScene("ch1_salaryman_regular", TONARI_N)) },
   3: { id: "_ev_first_practice", doneKeys: ["_tsumugi_contest_progress", "_ev_first_practice"], schedule: "preparation", deadline: 6,
-    label: "基礎の確認", pin: "tonari", teaser: "tonari", beat: "夜。つむぎの途中の絵を見にtonariへ。閉店後はスミさんと練習を相談する──",
+    label: "つむぎの下描き", pin: "tonari", teaser: "tonari", beat: "夜。つむぎの絵がどこまで進んだか、tonariへ見に行く──",
     done: () => flag("_tsumugi_contest_progress") && flag("_ev_first_practice"),
     run: earlyPractice },
   5: { label: "スミさんの話", schedule: "regular", pin: "tonari", teaser: "tonari", beat: "夜。スミさんの話を聞きに、閉店間際のtonariへ──", ...once("_ev_day5", nightScene("ch1_day5_sumi_story", TONARI_N)) },
@@ -528,6 +544,12 @@ function earlyPractice() {
     await playTsumugiStory(3);
     requireCurrent();
     if (flag("_ev_first_practice")) return;
+    // 初日に一台を提供済みなら、今夜は絵だけ。旧保存で開始済みの制作・講評は最後まで進める。
+    // _ev_first_practice は夜の進行用。作っていない練習を履歴や経験値に加えない。
+    if (flag("_tutorial_done") && !owner.flags._ch1_early) {
+      setFlag("_ev_first_practice");
+      return;
+    }
     progress = owner.flags._ch1_early ||= {};
     // 現在の通し制作を提供・講評まで終えた保存なら、同じ一台を作り直さない。
     if (!progress.feedbackRead) {
@@ -641,7 +663,7 @@ async function naruMatch(progress) {
     requireCurrent();
     beginEvePractice(progress);
     const cs = await runFullPractice({ kind: "midcheck", orderId: "naru_match", note: "なるとの一台勝負（スミさん審査）",
-      onStep: (step) => { if (NARU_MATCH_ASIDES[step]) toast(NARU_MATCH_ASIDES[step], { ms: 3200 }); },
+      onStep: (step) => { if (NARU_MATCH_ASIDES[step]) toast(NARU_MATCH_ASIDES[step], { ms: 3200, kind: "naru-match" }); },
       isCurrent: () => { requireCurrent(); return true; } });
     requireCurrent();
     if (!cs || cs.cancelled) throw new DOMException("DAY7 naru match interrupted", "AbortError");
@@ -1087,7 +1109,11 @@ async function victory(cs) {
         "本日のあなたの試合データは、すべて記録させていただきました。",
       ], close_label: "……誰？",
     }, { time: "PM 11:47", title: "優勝の夜" }, () => sceneMoment("scanGlitch", { from: "LIME", to: "???" }))),
-    inScene(BG("bg_home_day"), () => play("interval_day1_morning_win")),
+    // 優勝の夜までの保存を区切りにする。旧保存の段番号や日付は進めない。
+    inScene(BG("bg_home_day"), async () => {
+      await dayCard("翌朝", "はじめの部屋", { ms: 1600 });
+      if (state === owner) await play("interval_day1_morning_win");
+    }),
     inScene(BG("kemurikusa"), () => play("ch1_naru_promise")),
     inScene(BG("kemurikusa"), () => play("interval_day2_adam_lime")),
     inScene(BG("kemurikusa"), () => gainStat("insight", 1)),

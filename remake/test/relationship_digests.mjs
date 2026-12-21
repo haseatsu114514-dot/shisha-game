@@ -45,9 +45,10 @@ for (const d of raw.digests) {
   }
   assert(/^（[^（）]+）$/.test(d.impression), `${d.id}: はじめの感想は心の声（（）で閉じる）`);
   assert(!/。）$/.test(d.impression), `${d.id}: 心の声の末尾に「。」を付けない`);
-  if (d.branches !== undefined) {
-    assert(Array.isArray(d.branches) && d.branches.length, `${d.id}: branches は空でない配列`);
-    for (const key of d.branches) {
+  for (const field of ["branches", "covers"]) {
+    if (d[field] === undefined) continue;
+    assert(Array.isArray(d[field]) && d[field].length, `${d.id}: ${field} は空でない配列`);
+    for (const key of d[field]) {
       assert(Object.hasOwn(scene.branches || {}, key) || scenes.has(key), `${d.id}: ${d.dialogue_id} に枝 ${key} が無い`);
     }
   }
@@ -61,10 +62,16 @@ for (const [dialogueId, list] of byDialogue) {
   const claimed = list.flatMap(d => d.branches || []);
   assert.equal(new Set(claimed).size, claimed.length, `${dialogueId}: 同じ枝を2件が受け持っている`);
   // 交流の時系列ルール: 大会の前後で分かれる台本は、両方の枝をどれかの件に書く（読んでいない枝の中身を出さない）。
+  // どちらの枝でも同じ文でよい件は covers に書いて、確かめた印にする（covers は選ぶ時には使わない）。
+  const checked = new Set([...claimed, ...list.flatMap(d => d.covers || [])]);
   for (const cond of rows(scene.lines).concat(rows(scene.branches || {})).filter(r => r.type === "condition" && r.condition_type === "tournament_finished")) {
     for (const key of [cond.next_true, cond.next_false].filter(Boolean)) {
-      assert(claimed.includes(key), `${dialogueId}: 大会の${key === cond.next_true ? "後" : "前"}の枝 ${key} を受け持つダイジェストが無い`);
+      assert(checked.has(key), `${dialogueId}: 大会の${key === cond.next_true ? "後" : "前"}の枝 ${key} を受け持つダイジェストが無い`);
     }
+  }
+  // 選択や分岐で終わり方が分かれる台本は、どの枝を読んでも1件が選ばれる（branches の件だけなら、どれかに当たる）。
+  for (const d of list) for (const key of d.covers || []) {
+    assert(!claimed.includes(key), `${d.id}: ${key} は branches と covers の両方にある`);
   }
 }
 
