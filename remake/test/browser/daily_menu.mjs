@@ -143,6 +143,12 @@ await suite("daily-menu", async (check) => {
     await page.keyboard.press("4");
     await checkPage("status", "perks");
     await page.keyboard.press("q");
+    // 未発見でも持ち物にレシピ帳の入口があり、用品と並べて最初から見える。
+    await checkPage("items", "group-recipes");
+    assert.equal((await menu("group-recipes").textContent()).trim(), "レシピ帳");
+    assert.equal(await menu("group-shisha").getAttribute("aria-expanded"), "false");
+    assert(await menu("group-recipes").evaluate(node => node.getBoundingClientRect().bottom <= node.closest(".rs-body").getBoundingClientRect().bottom));
+    await menu("group-shisha").tap();
     await checkPage("items", "slot-bowl");
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();

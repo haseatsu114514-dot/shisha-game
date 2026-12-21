@@ -193,6 +193,13 @@
 /* 制作ランク（試作の案D の置き場所: 右上。絵は本編の D〜SSS） */
 .vt-shell[data-scene="craft"] { --vtc-rank-width: calc(11.2 * var(--u)); --vtc-rank-inset: max(calc(0.6 * var(--u)), env(safe-area-inset-right, 0px)); }
 .vt-shell[data-scene="craft"]:has(.vtc-rank:not([hidden])) .vt-notices { right: calc(var(--vtc-rank-width) + var(--vtc-rank-inset) + var(--u)); }
+/* なるの一言が詰めに残る間は、左上の吸い感と下の操作欄を空ける。 */
+body:has(#toasts > .toast.naru-match) .vt-shell[data-scene="craft"]:has(.vtc[data-step="pack"]) .vt-notices {
+  top: 44%; right: calc(2 * var(--u));
+}
+body:has(#toasts > .toast.naru-match) .vt-shell:has(.vtc[data-step="pack"]) .vt-notice {
+  font-size: max(12px, calc(1.4 * var(--u))); padding: .5em .9em;
+}
 /* ヌールの発動は工程名のすぐ下へ。炭焼きの人物の目元や蒸らしの残り時間を隠さない。 */
 body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notices:has(> .vt-notice:only-child) {
   top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 3.9 * var(--u));
@@ -278,12 +285,13 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
    縦が短い時は半円盤と操作部（16.5u＋余白0.5u）が収まる空間を確保する。 */
 .vtc-thermo {
   position: absolute; z-index: 5; right: calc(1.1 * var(--u)); width: calc(5.8 * var(--u));
-  --th-note: calc(3.4 * var(--u));
+  /* 注釈を一行分に収め、短い画面でも操作盤の上で管を少し長く取る。 */
+  --th-note: calc(2.6 * var(--u));
   --gauge-top: calc(max(1.3 * var(--u), env(safe-area-inset-top, 0px)) + 9.6 * var(--u));
   --dial-room: min(20.7 * var(--u), 27cqh);
   top: var(--gauge-top);
-  height: min(32cqh + var(--th-note), 100cqh - var(--safe-b) - var(--gauge-top) - 17 * var(--u) - var(--dial-room));
-  display: grid; grid-template-rows: minmax(0, 1fr) calc(2.8 * var(--u)); justify-items: center; gap: calc(0.6 * var(--u)); pointer-events: none; }
+  height: min(33cqh + var(--th-note), 100cqh - var(--safe-b) - var(--gauge-top) - 17 * var(--u) - var(--dial-room));
+  display: grid; grid-template-rows: minmax(0, 1fr) calc(var(--th-note) - .6 * var(--u)); justify-items: center; gap: calc(0.6 * var(--u)); pointer-events: none; }
 .vtc-th-tube { position: relative; display: flex; justify-content: center; min-height: 0; }
 /* 管の上端を揃え、色・帯と管の外の針を同じ目盛りに重ねる。 */
 .vtc-th-scale { position: absolute; inset: 0 0 auto; height: calc(100% / var(--th-span)); }
@@ -317,7 +325,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-th-range { position: absolute; left: calc(-0.3 * var(--u)); right: calc(-0.3 * var(--u)); z-index: 6; border: calc(0.2 * var(--u)) solid #fff; border-radius: calc(0.6 * var(--u)); background: #ffffff33; box-shadow: 0 0 calc(0.8 * var(--u)) #fff; transition: bottom 0.4s var(--ease-out), height 0.4s var(--ease-out); }
 .vtc-th-pointer { position: absolute; z-index: 7; left: calc(-1.5 * var(--u)); bottom: calc(var(--t) * 100%); width: 0; height: 0; border: calc(1.05 * var(--u)) solid transparent; border-left: calc(1.6 * var(--u)) solid #fff; border-right: 0;
   filter: drop-shadow(0 0 calc(0.1 * var(--u)) #120a10) drop-shadow(0 calc(0.2 * var(--u)) calc(0.4 * var(--u)) #000a); transition: bottom 0.6s var(--ease-out); }
-.vtc-th-note { align-self: start; margin: calc(0.2 * var(--u)) calc(-2 * var(--u)) 0; font-size: calc(1.2 * var(--u)); font-weight: 700; color: #ffe2a6; white-space: nowrap; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; }
+.vtc-th-note { align-self: start; margin: calc(0.2 * var(--u)) calc(-2 * var(--u)) 0; font-size: calc(1.2 * var(--u)); line-height: 1.3; font-weight: 700; color: #ffe2a6; white-space: nowrap; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; }
 .vtc-thermo[data-state="platinum"] .vtc-th-note { color: #f5e6c9; }
 .vtc-thermo[data-mode="bands"][data-selected="false"] .vtc-th-bar { filter: grayscale(1) brightness(0.55); }
 /* 出方（#4841）: 温度計は右から静かに現れ、配合では葉を入れると灰色の管にゆっくり色がつき、帯と印もふわっと出て、量に合わせて滑らかに動く。
@@ -1207,6 +1215,21 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-mix-selected button.pressing { border-color:var(--acc); box-shadow:inset 0 .12em .3em #10091a; }
 .vtc-mix-selected button:disabled { opacity:.45; }
 .vtc-mix-selected button:first-child { min-height:calc(4.5 * var(--u)); }
+.vtc-mix-feature { display:none; }
+/* 一言を畳んでいる間は、顔と「？」の間に選択中の銘柄と手持ちをまとめる。
+   下の量りボタンはスミさんを開いても同じ位置。銘柄と「特徴を見る」は同じボタン。 */
+.vtc[data-step="mix"]:has(.vtc-coach.quiet) .vtc-mix-caption {
+  position:absolute; left:calc(6.5 * var(--u)); right:calc(5.4 * var(--u)); bottom:calc(100% + var(--coach-gap));
+  display:flex; align-items:center; justify-content:center; gap:.6em;
+  height:calc(5 * var(--u)); color:#fff4e3; font-size:max(13px,calc(1.46 * var(--u))); text-align:center;
+}
+.vtc[data-step="mix"]:has(.vtc-coach.quiet) .vtc-mix-caption small {
+  flex-shrink:0; max-width:50%; margin:0; font-size:max(11px,calc(1.24 * var(--u))); line-height:1.25;
+}
+.vtc[data-step="mix"]:has(.vtc-coach.quiet) .vtc-mix-feature {
+  display:block; width:fit-content; padding:.5em .75em; border:1px solid #ffdf9666;
+  border-radius:2em; color:#ffeab8; font-size:max(12px,calc(1.3 * var(--u))); font-weight:700;
+}
 .vtc-mix-selected > b { min-width:2em; text-align:center; font-size:calc(1.8 * var(--u)); }
 .vtc-mix-ok { position:relative; min-height:calc(5.1 * var(--u)); border:1px solid #ffe7af; border-radius:calc(1.2 * var(--u)); background:linear-gradient(#ffde9b,#eeae5b); color:#2d1622; font-size:calc(1.3 * var(--u)); line-height:1.26; text-wrap:balance; font-weight:700; }
 .vtc-mix-ok::before { display:none; }
@@ -2096,20 +2119,6 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-dodge-arrows i:nth-child(1) { left: 50%; top: 15%; } .vtc-dodge-arrows i:nth-child(2) { left: 85%; top: 50%; }
 .vtc-dodge-arrows i:nth-child(3) { left: 50%; top: 85%; } .vtc-dodge-arrows i:nth-child(4) { left: 15%; top: 50%; }
 
-.vtc-judge-guide { position: absolute; z-index: 5; inset-inline-start: 3%; padding: .35em .7em; color: #fff; background: #20182bef; border: 1px solid #9a899e; border-radius: 5px; font-size: clamp(12px, 3.5vw, 16px); }
-.vtc-judge-guide { inset-block-end: calc(9 * var(--u)); max-width: 50%; font-size: 12px; line-height: 1.3; text-wrap: balance; min-height: 44px; cursor: pointer; pointer-events: auto; }
-.vtc-judge-guide[hidden] { display: none; }
-/* 短い画面ではボトルの裾に重なる札をランクと吸い感の間に移す。 */
-@container vtshell (min-aspect-ratio: 39 / 80) {
-  .vtc-water-pic > .vtc-judge-guide {
-    inset: calc(11.2 * var(--u)) 3% auto auto;
-    max-width: 44%;
-  }
-  .vtc-water-pic:has(.vtc-judge-guide:not([hidden])) > .vtc-water-loss {
-    top: calc(11.2 * var(--u) + 50px);
-  }
-}
-
 /* 工程の下の吸い感。詰め・配置選びは左に名称、右に現在と予想。水入れも同じ色で三段を示す。 */
 .vtc {
   --draw-light: #88d5ed; --draw-normal: #f3e5c8; --draw-heavy: #ffa571;
@@ -2155,17 +2164,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .draw-gauge-key-next { color: var(--draw-gold); }
 .draw-gauge-key-next::before { width: 10px; height: 10px; border: 1.5px dashed currentColor; }
 
-/* 刺している間は穴数の上に。針が外周を通る時も判定札が出る時も、予想が消えるまでは動かさない。 */
-.vtc:has(.vtc-holes-ctrl[data-phase="punch"]) > .draw-feel-gauge:not([data-forecast=""]) {
-  top: auto; bottom: calc(var(--safe-b) + 6.6 * var(--u)); left: calc(.65 * var(--u));
-  width: min(86px, calc(50% - var(--hold) / 2 - 1.4 * var(--u)));
-  grid-template-areas: "title" "value" "track" "key"; grid-template-columns: 1fr;
-  padding: 6px 3px; border-radius: 8px; box-shadow: inset 0 1px #ffe4ac66;
-}
 .vtc-holes-ctrl[data-phase="punch"] .vtc-hole-count { left: calc(.65 * var(--u)); }
-.vtc:has(.vtc-holes-ctrl[data-phase="punch"]) > .draw-feel-gauge:not([data-forecast=""]) .draw-gauge-track { margin-block: 7px; }
-.vtc:has(.vtc-holes-ctrl[data-phase="punch"]) > .draw-feel-gauge .draw-gauge-key > span { gap: 1px; }
-
 /* 縦が短い時やセーフエリアが広い時だけ箔を収める。刺し始めても盤の寸法は変えない。 */
 .vtc:has(> .draw-feel-gauge:not([hidden])) .vtc-foil {
   max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - 5 * var(--u) - var(--draw-top) - 62px);
@@ -2178,16 +2177,17 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   }
 }
 
-/* 水入れから穴の配置までは同じ場所・同じ向きの目盛り。現在＝白い点、予想＝金の輪。 */
+/* 水入れから穴あけの結果まで同じ場所・同じ向きの目盛り。現在＝白い点、予想＝金の輪。 */
 .vtc .vtc-draw-wide {
   --draw-normal: #e4d7f1;
   position: absolute;
   inset: var(--draw-top) auto auto var(--draw-gauge-left);
   box-sizing: border-box;
-  width: calc(24.5 * var(--u));
-  padding: 3px calc(1.2 * var(--u)) 4px;
+  /* 工程の下でランクまでの幅を活かし、両端にも予想の輪が収まる余白を残す。 */
+  width: min(calc(25.6 * var(--u)), 100% - var(--draw-gauge-left) - var(--vtc-rank-width) - var(--vtc-rank-inset) - .6 * var(--u));
+  padding: 2px max(9px, .9 * var(--u)) 3px;
   display: grid;
-  grid-template: "title key" auto "track track" 21px "names names" auto / auto 1fr;
+  grid-template: "title key" auto "track track" 17px "names names" auto / auto 1fr;
   gap: 0;
   align-items: center;
   border: none;
@@ -2299,8 +2299,18 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   border: none;
   background: none;
   padding: 0 calc(.75 * var(--u));
+  overflow: visible;
 }
 .vtc .vtc-packinfo b { display: none; }
+.vtc[data-step="pack"]:has(.vtc-coach.quiet) .vtc-packinfo b {
+  position:absolute; left:calc(6.5 * var(--u) - var(--edge)); bottom:calc(var(--cp) - var(--low) + var(--coach-gap));
+  width:calc(100cqw - 11.9 * var(--u)); height:calc(4.4 * var(--u));
+  display:flex; align-items:center; justify-content:center; gap:.7em;
+  font-size:max(14px,calc(1.65 * var(--u))); color:#fff4e3;
+}
+.vtc[data-step="pack"]:has(.vtc-coach.quiet) .vtc-packinfo b::before {
+  content:"選択中"; color:#e7cba3; font-size:.84em; font-weight:500;
+}
 .vtc .vtc-packinfo span {
   color: #fff0da;
   font-size: max(13px, calc(1.5 * var(--u)));

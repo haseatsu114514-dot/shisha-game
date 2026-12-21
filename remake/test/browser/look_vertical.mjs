@@ -163,9 +163,9 @@ async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial =
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
       growth.firsts = { people: ["naru"], places: ["c_station", "cafe"] };
       growth.fresh = {
-        chapter: 1, counts: { c_station: 2, cafe: 2, naru: 2 },
-        recent: ["naru", "naru", "cafe", "c_station", "cafe", "c_station"]
-          .map((key, i) => ({ key, day: [4, 5, 6, 7, 7, 8][i] })),
+        chapter: 1, counts: { c_station: 3, cafe: 3, naru: 2 },
+        recent: ["naru", "naru", "cafe", "c_station", "cafe", "c_station", "cafe", "c_station"]
+          .map((key, i) => ({ key, day: [3, 4, 5, 6, 6, 7, 7, 8][i] })),
       };
     }
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
@@ -1559,6 +1559,7 @@ await suite(suiteName, async (runCheck) => {
       const expected = skill === "good" ? [true, 1] : [undefined, undefined];
       assert.deepEqual(outcome, [expected, expected], "戦績と勝った章を画面とセーブの両方で確認");
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+      await badge.waitFor({ state: "visible" });
       assert.equal(await badge.isDisabled(), skill === "good");
       if (skill === "good") assert.match(await badge.innerText(), /勝利済み/);
     }
@@ -3131,23 +3132,32 @@ await suite(suiteName, async (runCheck) => {
       localStorage.removeItem("suien_floor");
       const s = window.__remake.state;
       Object.assign(s.flags, { _intro_sumi: true, _tonari_floor_tutorial: true });
-      if (s.chapter === 1) {
-        const g = (await import("./js/core/growth.js")).ensureGrowth(s);
-        g.fresh = { chapter: 1, counts: { tonari_shift: 2 },
-          recent: [s.day - 2, s.day - 1].map(day => ({ key: "tonari_shift", day })) };
-      }
+      const g = (await import("./js/core/growth.js")).ensureGrowth(s);
+      const days = s.chapter === 1 ? [3, 2, 1] : [2, 1];
+      g.fresh = { chapter: s.chapter, counts: { tonari_shift: days.length },
+        recent: days.map(ago => ({ key: "tonari_shift", day: s.day - ago })) };
     });
     await page.locator(t("vt-work")).tap();
     const ticket = page.locator('.vt-work-ticket[data-venue="tonari"]');
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
     if (chapter === 1) assert.equal(await ticket.locator(".vt-work-exp").innerText(),
-      "注意 基本EXP −20%\n直近3日で3回目の勤務です。\n基本EXPは通常の80%に減ります。");
-    else assert.equal(await ticket.locator(".vt-work-exp").count(), 0);
+      "注意 基本EXP −20%\n直近4日で4回目の勤務です。\n基本EXPは通常の80%に減ります。");
+    else assert.equal(await ticket.locator(".vt-work-exp").count(), 0, "3回目の勤務は満額");
     assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
     assert(await page.locator(".vt-shell[data-card=work] .vt-telop").evaluate(panel =>
       panel.scrollHeight <= panel.clientHeight && panel.scrollWidth <= panel.clientWidth), "勤務票の明細と選択肢が一画面に収まる");
+    if (chapter === 1) {
+      await page.locator(t("vt-work-cancel")).tap();
+      await waitScene(page, "map");
+      assert.deepEqual(await page.evaluate(() => {
+        const s = window.__remake.state;
+        return [s.visitedDay.tonari_baito, s.growth.fresh.counts.tonari_shift, s.slot];
+      }), [undefined, 3, 0], "勤務票から戻っても勤務は始まらず、回数は増えない");
+      await page.locator(t("vt-work")).tap();
+      await ticket.locator(".vt-work-exp").waitFor();
+    }
     await page.locator(t("vt-work-start")).tap();
     await page.locator('[data-test="vt-floor"] [data-venue="tonari"]').waitFor({ timeout: 20000 });
     const s = await page.evaluate(() => window.__remake.state);
@@ -3807,7 +3817,7 @@ await suite(suiteName, async (runCheck) => {
       guard: document.documentElement.dataset.rotateGuard || "", hud: document.querySelector(".vt-hud").childElementCount,
     }));
     assert.deepEqual(shell, { layout: "full", hint: "none", guard: "", hud: 0 }, "the craft scene fills the shell, without the rotate hint or the date and money");
-    // 初回の「操作の説明」: 器の絵→吸い感→3枚の札を順に明るく抜く（決定を指す段は、閉じた後の一言と同じなので省いた・TRIM11）（本編は札を出す前なので、外枠は決める前の札を見せる）
+    // 初回の「操作の説明」: 器の絵→吸い感→3枚の札を順に明るく抜く（本編は札を出す前なので、外枠は決める前の札を見せる）
     await page.locator(t("vt-craft-tut")).waitFor();
     const live = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const packSpots = [
@@ -3846,6 +3856,17 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(view.pressed, "normal");
     assert.equal(view.pack, "normal");
     assert(view.bowl.endsWith("/img/ui/making/bowl_packed_normal.webp"), view.bowl);
+    // 初回の案内を読み終えたら一言は畳み、選んだ詰め方と効果を残す。助言は顔から読み直せる。
+    const packCoach = page.locator(t("vt-craft-coach"));
+    const packName = page.locator(`${t("vt-pack-info")} b`);
+    assert.equal(await packCoach.getAttribute("aria-expanded"), "false");
+    assert(await packName.isVisible());
+    await packCoach.locator("img").tap();
+    assert.equal(await packCoach.getAttribute("aria-expanded"), "true");
+    assert.match(await packCoach.innerText(), /迷えばノーマル/);
+    assert(await packName.isHidden());
+    await packCoach.locator("img").tap();
+    assert(await packName.isVisible());
     for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       const clearance = await page.locator(".vtc-pack .vtc-card").evaluateAll(cards => cards.map(card =>
@@ -3873,6 +3894,7 @@ await suite(suiteName, async (runCheck) => {
       && new URL(document.querySelector(".vtc-pack-vessel .art").style.backgroundImage.slice(5, -2), document.baseURI).pathname.endsWith("/img/ui/making/bowl_packed_airy.webp"));
     const info = await page.evaluate(() => ({ shell: document.querySelector('[data-test="vt-pack-info"] b').textContent, live: document.querySelector("#screen .bench-panel").craftStep.selected.label }));
     assert.deepEqual(info, { shell: "ふんわり", live: "ふんわり" });
+    assert.match(await page.locator(t("vt-pack-info")).innerText(), /温まりやすい/);
     const draw = page.locator(".vtc > .draw-feel-gauge");
     assert.equal(await draw.getAttribute("data-current"), "0");
     assert.equal(await draw.getAttribute("data-forecast"), "-1");
@@ -4416,8 +4438,23 @@ await suite(suiteName, async (runCheck) => {
       ids.map(id => String(id === selected)));
     await expectGenre(null);
     assert.deepEqual(await shelf(), sourceOrder, "the tournament shelf keeps the usual flavor order");
+    await genre("deep").tap();
+    await button("select-rose").tap();
+    const rose = page.locator(t("vt-flavor-info-rose"));
+    // 本編に一言がない場合も、選択した銘柄と在庫、特徴の入口を使える。交換時には助言が戻る。
+    const coach = page.locator(t("vt-craft-coach"));
+    await page.locator("#screen .bench").evaluate(bench => { bench.craftHint = ""; });
+    await coach.waitFor({ state: "hidden" });
+    assert.match(await rose.innerText(), /ローズ/);
+    assert.match(await rose.innerText(), /手持ち 1g/);
+    assert(await rose.getByText("特徴を見る").isVisible());
+    await rose.tap();
+    await page.getByRole("button", { name: "配合に戻る" }).tap();
+    await genre("deep").tap();
     await button("base").tap();
     assert.deepEqual(await mix(), { lemon: 12 });
+    await coach.waitFor();
+    assert.equal(await coach.getAttribute("aria-expanded"), "true", "exchange hints open immediately");
     assert.equal(await page.locator(".vtc-scale-vessel").getAttribute("data-leaf-tone"), "red");
     assert.equal(await page.locator(".vtc-scale .mix-tint").count(), 0, "the lemon swatch does not tint the cut leaves");
     for (const [id, flavors] of Object.entries(tastes)) {
@@ -4469,6 +4506,16 @@ await suite(suiteName, async (runCheck) => {
     const tile = page.locator(t("vt-mix-select-double_apple"));
     await tile.tap();
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple || 0), 0);
+    const mixCoach = page.locator(t("vt-craft-coach"));
+    assert.equal(await mixCoach.getAttribute("aria-expanded"), "false");
+    const caption = page.locator(`${t("vt-flavor-info-double_apple")} strong`);
+    const label = await caption.boundingBox(), face = await mixCoach.locator("img").boundingBox();
+    assert(label.x >= face.x + face.width && label.y < face.y + face.height && label.y + label.height > face.y,
+      "the selected flavor is beside the folded coach, above the shelf");
+    await mixCoach.locator("img").tap();
+    assert(await mixCoach.locator(".vtc-say").isVisible());
+    await mixCoach.locator("img").tap();
+    assert(await mixCoach.locator(".vtc-say").isHidden());
     // 入力で変わる本編の量と、次の描画で一緒に更新される縦画面の秤・ボタンを両方確認する。
     const shownWeight = text => page.waitForFunction(value => document.querySelector(".vtc-scale-digits").textContent === value, text);
     await plus("double_apple").tap();
@@ -5309,6 +5356,39 @@ await suite(suiteName, async (runCheck) => {
     assert(later.spread === rest.spread && later.angle === rest.angle && Math.abs(later.offset - rest.offset) < 1e-6, `and it stays put: ${JSON.stringify(later)}`);
   }, { ...TALL, pageEntry: entry });
 
+  // 水入れから刺し終えるまで、左上の工程とランクの間に同じ横目盛りを残す。
+  async function checkDrawScale(scale) {
+    const size = await scale.evaluate(node => {
+      const box = node.getBoundingClientRect(), steps = document.querySelector(".vtc-steps").getBoundingClientRect();
+      const rank = document.querySelector(".vtc-rank").getBoundingClientRect();
+      const width = document.querySelector(".vtc").getBoundingClientRect().width;
+      const track = node.querySelector(".vtc-suction-bands, .draw-gauge-track").getBoundingClientRect();
+      return { left: box.left, top: box.top, width: box.width, height: box.height,
+        underSteps: Math.abs(box.left - steps.left) < 1 && box.top >= steps.bottom && box.top - steps.bottom < 8,
+        clearOfRank: !rank.width || box.right < rank.left, length: track.width / width };
+    });
+    assert(size.underSteps && size.clearOfRank && size.length >= .58 && size.height <= 50, JSON.stringify(size));
+    assert.deepEqual(await scale.locator(".vtc-suction-name:visible").allTextContents(), ["軽い", "普通", "重い"]);
+    return size;
+  }
+
+  await check("craft-tournament-water-draw-scale", async page => {
+    await waitScene(page, "title");
+    await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater", mode: "tournament",
+      setup: { chapter: 1, water: .5 } });
+    await waitForWater(page);
+    await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".water-judges, .vtc-judge-guide").count(), 0);
+    assert.equal(await page.getByText(/審査員データ/).count(), 0);
+    for (const viewport of [{ width: 320, height: 568 }, TALL.viewport]) {
+      await page.setViewportSize(viewport);
+      await checkDrawScale(page.locator(t("vt-water-suction")));
+    }
+    await page.locator(t("vt-water-ok")).tap();
+    await page.waitForFunction(() => window.vtStepDone === true);
+    assert.equal(await page.evaluate(() => window.vtCraft.water), .5);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("craft-water-in-the-shell", async (page) => {
     // 水入れ（VPN31）: 縦の流し台とボトル。「注ぐ」「こぼす」の長押しで実水量と水面が動き、
     // 「決定」で本編の水入れが終わり、水量が cs.water に入る。
@@ -5607,7 +5687,7 @@ await suite(suiteName, async (runCheck) => {
     await page.locator('.vtc-ht-card[data-live="hole-template-outer12-middle12"]').tap();
     await page.locator('.vtc > .draw-feel-gauge[data-forecast="0"]').waitFor();
     await waitForRing();
-    // 同じ値でも、現在の白い点を完成予想の破線が囲む。配置選びと結果では工程～アルミの空きに収める。
+    // 同じ値でも、現在の白い点を完成予想の破線が囲む。刺す間も工程～アルミの空きに収める。
     const gaugeClearOfFoil = () => draw.evaluate(gauge => {
       const box = gauge.getBoundingClientRect();
       return box.height > 0 && box.top >= document.querySelector(".vtc-steps").getBoundingClientRect().bottom
@@ -5621,9 +5701,11 @@ await suite(suiteName, async (runCheck) => {
         && getComputedStyle(ring).borderStyle === "dashed";
     });
     assert(same, "the forecast ring surrounds the current dot when the two values match");
+    const drawSizes = new Map();
     for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 720 }, TALL.viewport]) {
       await page.setViewportSize(viewport);
       assert(await gaugeClearOfFoil(), `gauge clears the foil and steps at ${viewport.height}px`);
+      drawSizes.set(viewport, await checkDrawScale(draw));
     }
     // 配置の札が見える間の同じ説明は、アルミへのフォールバックではなく札そのものを照らす。
     await page.locator(t("vt-craft-help")).tap();
@@ -5651,15 +5733,19 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-craft-count")).waitFor({ state: "hidden" });
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
     await assertCraftShell(page, "holes");
-    assert.equal(await draw.locator(".vtc-draw-bands").count(), 0, "the punching gauge is compact again");
-    const clearOfPunch = await draw.evaluate(gauge => {
-      const box = gauge.getBoundingClientRect(), key = gauge.querySelector(".draw-gauge-key");
-      return box.top >= document.querySelector(".vtc-foil").getBoundingClientRect().bottom
-        && box.bottom <= document.querySelector(".vtc-hole-count").getBoundingClientRect().top
-        && box.right <= document.querySelector(".vtc-poke").getBoundingClientRect().left
-        && key.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(key).fontSize) >= 12;
-    });
-    assert(clearOfPunch, "the forecast stays above the count, clear of the foil and punch");
+    for (const [viewport, size] of drawSizes) {
+      await page.setViewportSize(viewport);
+      assert.deepEqual(await checkDrawScale(draw), size, "the gauge stays in place when punching starts");
+      assert(await gaugeClearOfFoil());
+      assert(await draw.locator(".draw-gauge-now").isVisible());
+      assert(await draw.locator(".draw-gauge-preview").isVisible());
+      assert(await draw.evaluate(gauge => {
+        const box = gauge.getBoundingClientRect(), key = gauge.querySelector(".draw-gauge-key");
+        return box.bottom <= document.querySelector(".vtc-hole-count").getBoundingClientRect().top
+          && box.bottom <= document.querySelector(".vtc-poke").getBoundingClientRect().top
+          && key.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(key).fontSize) >= 12;
+      }), "the labels stay legible and clear of the count and punch");
+    }
     // 穴あけの間の「？」も同じ段（本編は作業台を止めている。指す「刺す」は押せる形のまま）。「やってみる」で閉じると穴あけに戻る
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
@@ -6276,13 +6362,15 @@ await suite(suiteName, async (runCheck) => {
     const parts = await inspectHomeRig(page, "tabletop");
     assert.equal(await tableRain.locator(".weather-drop").count(), 20);
     await page.setViewportSize(TALL.viewport);
-    // 必要なときだけノートを開く。気づきと発見数を見せ、未発見の名前は伏せる。
+    // 必要なときだけノートを開く。気づきを見せ、発見数や未発見の名前は伏せる。
     const notebook = page.locator(t("vt-home-notebook"));
     assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
     await notebook.tap();
     await page.locator(t("vt-home-research")).waitFor();
     const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
-    assert.match(research, /見つけたレシピ2/);
+    assert.match(research, /研究ノート/);
+    assert.doesNotMatch(research, /見つけたレシピ|発見数|[0-9]+[／/][0-9]+/);
+    assert.equal(await page.locator(t("vt-home-found")).count(), 0);
     assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*ピーチをもう少し足したら/);
     assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
     await notebook.tap();
@@ -6664,8 +6752,8 @@ await suite(suiteName, async (runCheck) => {
       const s = window.__remake.state;
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
       growth.firsts = { people: ["rio"], places: ["tonari_seat"] };
-      growth.fresh = { chapter: 1, counts: { tonari_seat: 2, rio: 2 },
-        recent: [6, 7].flatMap(day => ["tonari_seat", "rio"].map(key => ({ key, day }))) };
+      growth.fresh = { chapter: 1, counts: { tonari_seat: 3, rio: 3 },
+        recent: [5, 6, 7].flatMap(day => ["tonari_seat", "rio"].map(key => ({ key, day }))) };
     });
     for (const [spot, choice] of [["tonari", "vt-tonari-customer"], ["shop", "sheet-shop-upstairs"]]) {
       await select(spot);
@@ -6676,13 +6764,38 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await cancel.count(), 0);
       await option.tap();
       await cancel.waitFor();
+      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。");
       await cancel.tap();
       await waitScene(page, "map");
       assert.deepEqual(await page.evaluate(() => {
         const s = window.__remake.state;
         return [s.day, s.slot, s.stamina, s.money, s.growth.fresh.counts];
-      }), [8, 1, 80, 42000, { tonari_seat: 2, rio: 2 }]);
+      }), [8, 1, 80, 42000, { tonari_seat: 3, rio: 3 }]);
     }
+    // 同じ客席でも、最初の1回が4日前なら今回は3回目。警告を挟まず一服が始まる。
+    await page.evaluate(() => { window.__remake.state.growth.fresh.recent.find(v => v.key === "tonari_seat").day = 4; });
+    await select("tonari");
+    await pressA(page);
+    await page.locator(t("vt-tonari-customer")).tap();
+    await page.waitForFunction(() => window.__remake.state.visitedDay.tonari_customer === 8);
+    assert.equal(await page.locator(t("vt-visit-exp-cancel")).count(), 0);
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
+  await check("map-visit-exp-third-at-full-rate", async page => {
+    // 5・6・7日目に寄った喫茶店。9日目には5日目が対象外になる。
+    await setupDaily(page, { day: 9, allMapSpots: true, registered: true, recentVisits: true });
+    await page.locator('.vt-pin[data-spot="cafe"] .vt-pin-hit').evaluate(node => node.click());
+    const preview = page.locator(t("vt-visit-exp"));
+    assert.match(await preview.innerText(), /3回目.*100%/);
+    assert.equal(await preview.getAttribute("data-reduced"), "false");
+    await pressA(page);
+    await page.waitForFunction(() => window.__remake.state.slot === 1, null, { timeout: 30000 });
+    assert.equal(await page.locator(t("vt-visit-exp-cancel")).count(), 0);
+    assert.deepEqual(await page.evaluate(() => {
+      const s = window.__remake.state;
+      return [s.day, s.stamina, s.money, s.growth.fresh.counts.cafe, s.growth.fresh.recent.filter(v => v.key === "cafe").map(v => v.day)];
+    }), [9, 100, 41200, 4, [6, 7, 9]], "3回目は警告なしで行動を精算し、期間外の訪問は章累計にだけ残す");
+    assert.equal(await page.evaluate(() => window.__remake.state.growth.today.learned.cafe), 30 + 10, "基本EXP満額と通いの発見");
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 
   await check("map-visit-exp-and-card-height", async (page) => {
@@ -6696,19 +6809,21 @@ await suite(suiteName, async (runCheck) => {
       assert((await card.innerText()).includes(text), id);
       if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問 +40EXP");
       else assert.equal(await card.locator(t("vt-visit-first")).count(), 0, id);
-      if (id === "naru") assert.equal(await card.locator(t("vt-visit-exp")).count(), 0, "3日前の訪問は数えない");
+      if (id === "naru") assert.equal(await card.locator(t("vt-visit-exp")).count(), 0, "4日前の訪問は数えない");
       const { height, y } = await card.boundingBox();
       heights.push([height, y]);
       assert(await card.locator(".vt-person-name").evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1), id);
     }
     assert(heights.every(([h, y]) => h === heights[0][0] && y === heights[0][1]), "行き先を替えても札の高さと位置が変わらない");
     const preview = card.locator(t("vt-visit-exp"));
-    assert.match(await preview.innerText(), /3回目.*80%/);
+    assert.match(await preview.innerText(), /4回目.*80%/);
+    assert.equal(await preview.getAttribute("data-reduced"), "true");
     await preview.tap();
     const help = page.locator(".vt-visit-help");
-    await help.getByText(/今日を含む3日間/).waitFor();
+    await help.getByText(/今日を含む4日間/).waitFor();
+    assert.deepEqual(await help.locator(".vt-visit-rates > span").allTextContents(), ["1〜3回100%", "4回80%", "5回60%", "6回〜40%"]);
     assert.equal(await help.locator('[aria-current="true"] b').innerText(), "80%");
-    assert.match(await help.innerText(), /別の場所に寄っても回数は残ります。3日前の分は数えません/);
+    assert.match(await help.innerText(), /別の場所に寄っても回数は残ります。4日前の分は数えません/);
     assert.match(await help.innerText(), /好感度や回復量、初めて読む話のボーナスは減りません/);
     await page.getByText("地図に戻る", { exact: true }).last().tap();
     await waitScene(page, "map");
@@ -6726,7 +6841,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await title.innerText(), "注意 基本EXP −20%");
     assert(await title.evaluate(el => el.offsetHeight === Math.round(parseFloat(getComputedStyle(el).lineHeight))
       && el.scrollWidth <= el.clientWidth), "減額の警告は見出し1行");
-    const message = "直近3日で3回目の訪問です。\n基本EXPは通常の80%に減ります。";
+    const message = "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。";
     assert.equal(await warning.innerText(), message);
     assert(await warning.evaluate(el => el.scrollHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は回数と倍率の2行");
     await cancel.tap();
@@ -6735,6 +6850,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator('.vt-pin[aria-current="true"]').getAttribute("data-spot"), "c_station");
     // 満額に戻る日が異なる場所でも、知らせるのは今回の減額だけ。
     await page.locator('.vt-pin[data-spot="cafe"] .vt-pin-hit').evaluate(node => node.click());
+    assert.match(await preview.innerText(), /4回目.*80%/);
     await pressA(page);
     const go = page.locator(t("vt-visit-exp-go"));
     await go.waitFor();
@@ -6744,6 +6860,7 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => window.__remake.state.slot === 1, null, { timeout: 30000 });
     const after = await progress();
     assert.deepEqual(after.slice(0, 4), [8, 1, 100, 41200]);
-    assert.deepEqual(after[5], { c_station: 2, cafe: 3, naru: 2 }, "実行を選んだ1回だけ記録");
+    assert.deepEqual(after[5], { c_station: 3, cafe: 4, naru: 2 }, "実行を選んだ1回だけ記録");
+    assert.equal(await page.evaluate(() => window.__remake.state.growth.today.learned.cafe), 24 + 10, "4回目は基本EXPのみ8割");
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

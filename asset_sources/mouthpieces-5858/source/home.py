@@ -46,7 +46,9 @@ for scene in models:
     for part in root.children:
         if "Flexible hose" in part.name:
             part.hide_render = True
-    scene.render.resolution_x = 180
+    # The vertical film fit keeps the grip centered at the same scale.
+    # Leave room on both sides for the lantern handles, leaves and wings.
+    scene.render.resolution_x = 216
     scene.render.resolution_y = 1000
     scene.cycles.samples = 18
     scene.render.filepath = str(out / (slug + ".png"))

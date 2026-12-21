@@ -9,6 +9,7 @@ import { textOf, cssUrl } from "./frame.js";
 const ICONS = {
   "title-new": "M12 2c1 6-6 7-3 12 2-1 3-3 3-5 2 2 6 4 4 9 3-1 4-5 3-8 7 9 1 16-6 16C5 26 2 17 6 12c0 2 .4 3 1 3C5 9 12 7 12 2Z M12 25c-3-2-2-6 1-8 0 3 5 4 2 8",
   "title-continue": "M4 10a10.5 10.5 0 1 1 .3 9M3 4v7h7 M12 9.5l7 4.5-7 4.5Z",
+  "title-bonds": "M14 24C7 19 3.5 15 3.5 10.5a5.2 5.2 0 0 1 10.5-1.6 5.2 5.2 0 0 1 10.5 1.6C24.5 15 21 19 14 24Z M9.5 11.5h9 M10.5 15h7",
   "title-extra": "M8 7h12c3 0 4 4 5 12s-5 2-7-1h-8c-2 3-8 9-7 1S5 7 8 7Z M7 13h6 M10 10v6 M17 14h1 M20 11h1",
   "title-gallery": "M4 5h20v18H4Z M4 18l6-6 6 6 3-3 5 5 M20 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z",
   "title-save-transfer": "M3 11h22v13H3Z M3 11l4-7h14l4 7 M10 15h8 M9 8h10",

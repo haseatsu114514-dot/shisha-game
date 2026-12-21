@@ -2160,6 +2160,23 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-item-group > .rs-btn.s-dm-btn[aria-expanded="true"] { background: var(--index-ink); box-shadow: 0 4px var(--highlight); }
 .vt-shell[data-sheet="menu"] .s-dm-item-group { gap: 8px; }
+/* レシピ帳は罫線一段ごとに、名前と手元で覚えた比率を組にしておく。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-recipe-list { gap: 0; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .dm-recipe-search {
+  width: 100%; min-height: 44px; padding: 6px 12px; border: 1px solid var(--hairline);
+  background: var(--paper); color: var(--plum); border-radius: 4px; font: 500 16px/1.4 var(--gothic);
+  user-select: text; -webkit-user-select: text;
+}
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-recipe-row {
+  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: 3px 10px; padding: 10px 8px 10px 4px;
+  color: var(--index-ink); background: none; border: none; border-bottom: 1px solid var(--hairline);
+  border-radius: 0; box-shadow: none; text-align: left;
+  & > :first-child { color: var(--violet); font: 900 max(15px, calc(1.7 * var(--u)))/1.45 var(--gothic); }
+  & > :last-child { grid-column: 1; color: var(--plum); font: 500 max(13px, calc(1.45 * var(--u)))/1.5 var(--gothic); }
+  &::after { content: ""; grid-area: 1 / 2 / 3; width: 7px; height: 7px; rotate: 45deg; border: solid var(--violet); border-width: 2px 2px 0 0; }
+  &:is(:active, :focus-visible) { background: var(--wash); }
+}
 .vt-shell[data-sheet="menu"] .s-dm-flavors { gap: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-flavor {
   display: grid; grid-template-columns: minmax(0,1fr) 3.4em auto 2.8em; gap: .5em; align-items: center;

@@ -94,7 +94,9 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
     for (const id of ids) {
       const part = branches[id];
       assert.equal(part.length, 4);
-      assert(part[0].cue && part.every(line => line.text && !line.face));
+      assert.equal(part[0].cue, id, `${id}の十年後は本人の絵で始まる`);
+      assert(part.slice(1).every(line => !line.cue), `${id}の台詞の途中で絵を替えない`);
+      assert(part.every(line => line.text && !line.face));
       save.affinity[id] = max - 1;
       assert.equal(read(), lines);
       save.affinity[id] = max;

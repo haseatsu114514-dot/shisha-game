@@ -91,11 +91,19 @@ async function act(page,id,{touch=false, confirmReducedExp=false}={}) {
     assert(await page.locator(t('visit-exp-cancel')).isVisible());
     const notice = await page.locator('#modal').innerText();
     assert.match(notice, /注意\s*基本EXP\s*−20%/);
-    assert.match(notice, /直近3日で3回目の訪問です。\s*基本EXPは通常の80%に減ります。/);
+    assert.match(notice, /直近4日で4回目の訪問です。\s*基本EXPは通常の80%に減ります。/);
     assert.doesNotMatch(notice, /明日|日後|待てば|100%に戻/);
+    const pending = await value(page);
+    assert.equal(pending.money, before.money);
+    assert.equal(pending.slot, before.slot);
+    assert.deepEqual(pending.growth.fresh, before.growth.fresh, '確認中はまだ訪問に数えない');
     await proceed.click();
   }
   if (id === 'ch2_ageha' && before.flags._ageha_first_purikura) {
+    if (!confirmReducedExp) {
+      await page.locator(`${t('visit-exp-go')}, ${t('purikura-skip')}`).first().waitFor();
+      assert.equal(await page.locator(t('visit-exp-go')).count(), 0, '満額の訪問に減額確認は出ない');
+    }
     await page.locator(t('purikura-skip')).click();
   }
   await page.waitForFunction(old => window.__remake.state.day > old.day || window.__remake.state.slot > old.slot,
@@ -289,11 +297,30 @@ await suite('ch2-daily',async check=>{
       };
     });
     await travelToCity(page,'home');await act(page,'rest');
-    await wide(page);await act(page,'ch2_ageha',{confirmReducedExp:board});v=await value(page);
+    await wide(page);await act(page,'ch2_ageha');v=await value(page);
     assert.equal(v.money,27000-stationFares(page));assert.equal(v.flags._ch2_talks.ageha,3);
-    // 続編のあとは、あげはの店に通う回を順に読む（#626）。初対面+16・続編+8で♥2に届くので、3回目は最初の回（台帳 AFB01）。
+    // 続編のあとは、あげはの店に通う回を順に読む（#626）。続編で♥2に届くので、3回目は最初の回（台帳 AFB01）。
     // いつもの会話の巡回とあいさつ（VOL13）は、店に通う回を読み終えた後に出る
     assert((await page.evaluate(()=>window.__dailyTrace)).includes('remake_ch2_ageha_gyaru'));assert(v.flags._ch2_read_remake_ch2_ageha_gyaru);
+    assert.equal(v.day,18);assert.equal(v.slot,1);
+    // あげはの欄には、両日とも「通いの発見」13と好感度の段階上昇38が入る。完読分は別欄。
+    if (board) {
+      assert.equal(v.growth.today.learned.ageha, 38 + 13 + 38, '3回目は基本EXP満額（30×1.25）');
+      assert.equal(v.growth.today.learned['scene:remake_ch2_ageha_gyaru'], 25);
+    }
+    await travelToCity(page,'home');await act(page,'rest');
+    await wide(page);await act(page,'ch2_ageha',{confirmReducedExp:board});v=await value(page);
+    assert.equal(v.day,19);assert.equal(v.slot,1);
+    assert.equal(v.money,24000-stationFares(page));assert.equal(v.flags._ch2_talks.ageha,4);
+    assert.equal(v.visits.ageha,4);
+    const scenes = ['remake_ch2_ageha_gyaru', 'remake_ch2_ageha_newcomer', 'ch2_ageha_bond_question'];
+    assert.deepEqual((await page.evaluate(()=>window.__dailyTrace)).filter(id => scenes.includes(id)), scenes);
+    if (board) {
+      assert.deepEqual(v.growth.fresh.recent.filter(visit => visit.key === 'ageha').map(visit => visit.day), [16, 17, 18, 19]);
+      assert.equal(v.growth.today.learned.ageha, 30 + 13 + 38, '4回目は基本EXPだけ80%（30×0.8×1.25）');
+      assert.equal(v.growth.today.learned['scene:remake_ch2_ageha_newcomer'], 25);
+      assert.equal(v.growth.today.learned['scene:ch2_ageha_bond_question'], 25);
+    }
   });
   await check('installed-reel-preserves-draw-on-reload',async page=>{
     await setup(page,{reel:true});await begin(page);await wide(page);await act(page,'ch2_rei');
