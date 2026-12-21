@@ -20,9 +20,9 @@ const BAND_SHIFT_LIMIT = .012;      // 帯中心の寄りの絶対上限（温�
 const BAND_WIDTH_MIN = .72;         // 適温半幅の倍率の下限
 const BAND_WIDTH_MAX = 1.18;        // 適温半幅の倍率の上限
 const RAINBOW_FACTOR_MIN = .72;     // 虹幅の倍率の下限
-const RAINBOW_FACTOR_MAX = 1.20;    // 虹幅の倍率の上限
+const RAINBOW_FACTOR_MAX = 1.72;    // 虹幅の倍率の上限
 const PLATINUM_FACTOR_MIN = .88;    // 白金（金ゾーン）幅の倍率の下限
-const PLATINUM_FACTOR_MAX = 1.14;   // 白金（金ゾーン）幅の倍率の上限
+const PLATINUM_FACTOR_MAX = 1.22;   // 白金（金ゾーン）幅の倍率の上限
 
 const clampBand = (value, min, max) => Math.min(max, Math.max(min, value));
 export const IDEAL = Object.freeze([0.42, 0.66]);
@@ -180,8 +180,10 @@ export function makerBandProfile(entries, flavorById) {
     const spec = leaf.spec;
     const a = spec.varianceGain * flavorVarianceDelta(leaf.id, flavorById);
     makerWidth += leaf.w * (spec.widthFactor + a);
-    rainbowFactor += leaf.w * (spec.rainbowFactor - a);
-    platinumFactor += leaf.w * (spec.platinumFactor - .5 * a);
+    // 表情対応のAHは下の spread で既に虹が広がる。通常葉の拡大を重ねない。
+    const expression = spec.expressionFactor && flavorById?.[leaf.id]?.thermal_expression?.quality === "range";
+    rainbowFactor += leaf.w * (expression ? spec.expressionFactor : spec.rainbowFactor - a);
+    platinumFactor += leaf.w * (expression ? spec.expressionFactor : spec.platinumFactor - .5 * a);
     centerShift += leaf.w * spec.centerShift;
   }
   return {
@@ -209,7 +211,8 @@ export function rainbowBandProfile({ halfIdeal, baseHalfIdeal, halfIdealNoMaker,
   const avail = Math.max(0, halfIdeal - baseHalfIdeal * masteryWidth * GREEN_RESERVE);
   let capScale = 1;
   if (platinumDesired > 0) capScale = Math.min(capScale, avail / platinumDesired);
-  if (rainbowDesired > 0) capScale = Math.min(capScale, avail / (3 * rainbowDesired));
+  // 緑を残した内側の最大半分まで虹に使える。
+  if (rainbowDesired > 0) capScale = Math.min(capScale, avail / (2 * rainbowDesired));
   capScale = Math.max(0, capScale);
   const halfRainbow = rainbowDesired * capScale;
   const halfNearRainbow = platinumDesired * capScale;
@@ -239,7 +242,7 @@ function computeBands(cs, entries, damage, flavorById) {
     ? entries.reduce((sum, [id, w]) => sum + (isDelicateAmericanLeaf(id, flavorById) ? w : 0), 0) : 0;
   const totalWidthScale = makerWidth * equipWidth * (1 + .12 * delicateShare);
   // 中心は耐熱性の加重平均に、メーカーの寄り（AH の高温寄り等）を加えてガード範囲へ丸める。
-  const center = clampBand(BAND_REFERENCE_CENTER * t + SERVING_HEAT_SHIFT + makerBand.centerShift, .40, .769);
+  const center = clampBand(BAND_REFERENCE_CENTER * t + SERVING_HEAT_SHIFT + makerBand.centerShift, .37, .769);
   // #1106: 葉が傷むほど適温帯を段階的に細くする。中心は動かさず、幅だけを縮める（温度計・ダイヤルで見て分かる）。
   // 試作HMD装備中は、熱が蓋全体に回る分だけこの縮みが半分になる（M-W9）。
   const damageResist = cs?.equip?.hms === PROTO_HMD_ID ? PROTO_HMD_DAMAGE_RESIST : 1;
@@ -340,7 +343,7 @@ export function temperatureFitness(temp, bands = temperatureBands()) {
 //   ミックス時は全て配合比（グラム）で加重平均し、ガード範囲へ丸める（makerBandProfile）。
 export const MAKER_SPECS = Object.freeze({
   af: Object.freeze({
-    id: "af", label: "アルファーヘブン", centerShift: .010, widthFactor: 1.00, rainbowFactor: 1.03, platinumFactor: 1.03, varianceGain: .02,
+    id: "af", label: "アルファーヘブン", centerShift: .010, widthFactor: 1.00, rainbowFactor: 1.32, platinumFactor: 1.09, expressionFactor: 1.03, varianceGain: .02,
     bonuses: Object.freeze({ aroma: 4, heatStability: 4, taste: 4, smoke: 3, duration: 2, draw: 2 }),
   }),
   dobaj: Object.freeze({
@@ -348,20 +351,20 @@ export const MAKER_SPECS = Object.freeze({
     bonuses: Object.freeze({ aroma: 2, heatStability: 1, taste: 1, smoke: 0, duration: 1, draw: 0 }),
   }),
   afsahr: Object.freeze({
-    id: "afsahr", label: "アフサール", centerShift: .006, widthFactor: 0.98, rainbowFactor: 1.10, platinumFactor: 1.10, varianceGain: .08,
+    id: "afsahr", label: "アフサール", centerShift: .006, widthFactor: 0.98, rainbowFactor: 1.36, platinumFactor: 1.15, varianceGain: .08,
     bonuses: Object.freeze({ aroma: 5, heatStability: 2, taste: 6, smoke: 2, duration: 3, draw: 0 }),
   }),
   forcefect: Object.freeze({
-    id: "forcefect", label: "フォースフェクタ", centerShift: 0, widthFactor: 0.72, rainbowFactor: 1.20, platinumFactor: 1.14, varianceGain: 0,
+    id: "forcefect", label: "フォースフェクタ", centerShift: 0, widthFactor: 0.72, rainbowFactor: 1.72, platinumFactor: 1.22, varianceGain: 0,
     bonuses: Object.freeze({ aroma: 8, heatStability: 0, taste: 3, smoke: 1, duration: 0, draw: 2 }),
   }),
   // フワリ（実在 Fumari のパロディ）。性質は同じアメリカ系のフォースフェクタに準じる（オーナー決定 2026-10-28）。
   fuwari: Object.freeze({
-    id: "fuwari", label: "フワリ", centerShift: 0, widthFactor: 0.72, rainbowFactor: 1.20, platinumFactor: 1.14, varianceGain: 0,
+    id: "fuwari", label: "フワリ", centerShift: 0, widthFactor: 0.72, rainbowFactor: 1.72, platinumFactor: 1.22, varianceGain: 0,
     bonuses: Object.freeze({ aroma: 8, heatStability: 0, taste: 3, smoke: 1, duration: 0, draw: 2 }),
   }),
   nightside: Object.freeze({
-    id: "nightside", label: "ナイトサイド", centerShift: 0, widthFactor: 0.75, rainbowFactor: 1.16, platinumFactor: 1.14, varianceGain: 0,
+    id: "nightside", label: "ナイトサイド", centerShift: 0, widthFactor: 0.75, rainbowFactor: 1.44, platinumFactor: 1.20, varianceGain: 0,
     bonuses: Object.freeze({ aroma: 4, heatStability: 0, taste: 7, smoke: 5, duration: 6, draw: 0 }),
   }),
 });
@@ -752,12 +755,12 @@ export function flavorThermalGuide(flavor) {
 
 /** 札に出す単品時の帯の特徴（メーカー個性の一言）。温度ラベルやドバジの耐久説明は flavorThermalGuide に任せる。 */
 const MAKER_TRAIT_LINES = Object.freeze({
-  af: "虹と金をバランスよく狙えて、扱いやすい",
-  afsahr: "AHに近い万能型で、葉によって虹や金の広さが変わる",
-  dobaj: "やや高温寄り。虹は細く、金と緑が広いので焦げにくい",
-  forcefect: "低温寄り。適温は狭いが、虹と金を狙いやすい",
-  fuwari: "低温寄りで繊細な熱管理が必要だが、虹と金が広い",
-  nightside: "高温寄りのテクニカル型。緑が狭く、虹と金を狙いやすい",
+  af: "虹が広めで、金と緑はやや狭い",
+  afsahr: "虹が広めで、葉によって帯の幅が変わる",
+  dobaj: "AHよりやや低温寄り。虹は細く、金と緑が広い",
+  forcefect: "低温寄り。虹が特に広く、金と緑は狭い",
+  fuwari: "低温寄り。金と緑が狭く、虹を狙いやすい",
+  nightside: "高温寄りのテクニカル型。虹が広めで、金と緑が狭い",
 });
 
 export function flavorBandHint(flavor) {

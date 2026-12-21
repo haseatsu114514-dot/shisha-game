@@ -33,10 +33,11 @@ await suite("thermometer-alignment", async check => {
     const ah = mean(centers.af);
     assert(Math.abs(ah - .65) < .01, `店頭AHの平均が縦ゲージの約65%に来ること: ${ah}`);
     const american = [...centers.forcefect, ...centers.fuwari];
-    assert(american.every(center => Math.abs(center - .50) < .025), JSON.stringify(american));
+    assert(american.every(center => Math.abs(center - .475) < .025), JSON.stringify(american));
     assert(Math.max(...american) < Math.min(...centers.af, ...centers.afsahr, ...centers.dobaj, ...centers.nightside));
     assert(Math.abs(mean(centers.afsahr) - ah) < .02);
-    assert(ah < mean(centers.dobaj) && mean(centers.dobaj) < mean(centers.nightside));
+    assert(ah - mean(centers.dobaj) > .02 && ah - mean(centers.dobaj) < .04);
+    assert(ah < mean(centers.nightside));
     assert(forecast.every(gap => Math.abs(gap) < .1), JSON.stringify(forecast));
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical`, pageReadySelector: '[data-test="vt-title-new"]' });
