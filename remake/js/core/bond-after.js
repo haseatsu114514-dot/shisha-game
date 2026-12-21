@@ -52,7 +52,7 @@ export const BOND_AFTER = Object.freeze({
   }),
   // ヒロインの友人ルート: みんと（visitChar・第5章のPEPPERMINT）・凛想（visitRio→visitChar・第5章の2階）・
   // サメちゃん（daily/samechan.js の visitSamechan・第5章のSHISHARK）・ひより（daily/hiyori.js の他店の相席と約束した店。
-  // 素焼きの一台は友人の一服 friends.json が描くので、一本目に前提を置かない）
+  // 贈り物の話は友人の一服 friends.json が描くので、一本目に前提を置かない）
   minto: entry("minto", {
     scenes: [{ id: "bond_after_minto_1", requiresGift: true }, "bond_after_minto_2", "bond_after_minto_3",
       "bond_after_minto_4", "bond_after_minto_5"],

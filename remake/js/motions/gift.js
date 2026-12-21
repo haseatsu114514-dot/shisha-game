@@ -353,7 +353,7 @@ export async function c(gear) {
     ]);
     if (portrait) Object.assign(tag.style, { top: `${bandTop}px`, bottom: "auto", width: `${FW + 51 - 30}px` });
     node.append(dim, stage, item, tag);
-    // 品名は帯の見えている幅（画面の右端まで）に収める。長い名前（しろくまグミ…など）は字を小さく
+    // 品名は帯の見えている幅（画面の右端まで）に収める。二本の名前が長い場合は字を小さく
     const fitName = () => {
       name.style.fontSize = "";
       if (name.scrollWidth > TAG_TEXT_W) name.style.fontSize = `${Math.floor(58 * TAG_TEXT_W / name.scrollWidth)}px`;
@@ -366,7 +366,7 @@ export async function c(gear) {
     move(stage, SET_IN, 500, { easing: E.inOut });
     move(art, [{ transform: "scale(1.1) translateX(1.5%)" }, { transform: "scale(1.05)" }], 4000, { easing: "linear" });
     await sleep(360);
-    // 2. 品が下から上がり、少し行きすぎて落ち着く（専用の絵がまだ無い贈り物は、品を出さず帯だけ）
+    // 2. 二本が下から上がり、少し行きすぎて落ち着く
     SE.puka();
     move(item, [
       { opacity: 0, transform: "translateY(180px) rotate(-9deg) scale(.82)", easing: E.out },
