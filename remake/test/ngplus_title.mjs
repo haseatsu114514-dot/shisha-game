@@ -149,6 +149,7 @@ function makeFixture(opts = {}) {
       loadWithRecovery: async ({ initialSlot }) => { calls.resume.push(initialSlot); return false; },
       saveHeadline: (data) => data ? `DAY ${data.day}` : "",
     },
+    "./title-bonds.js": { openTitleBonds: async () => {}, titleBondsNote: () => "" },
     "./title-art.js": {
       pickTitleArt: () => ({ character: "sumi", file: "sumi.webp", url: "blob:sumi", ready: true }),
       prepareTitleArt: async (art) => art,

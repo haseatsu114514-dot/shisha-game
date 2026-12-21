@@ -1,6 +1,7 @@
 // #5332: 好感度イベントのダイジェスト（交流の記録）。実際の会話エンジンで台本を最後まで読んだ時だけ、読んだ枝
 // （大会の前・後）に合う1件が残ること、中断・途中までの再生・LOAD後の古い会話では残らないこと、保存して読み直しても
-// 残ること、縦画面の MENU（人間関係 →「交流の記録」）で新しい順の一覧と3項目の詳細が読めることを確かめる。
+// 残ること、縦画面の MENU（人間関係 →「交流の記録」）で新しい順の一覧と3項目の詳細が読めること、
+// タイトルの BONDS（再開するセーブに記録があるときだけ）で前回の1件と好感度が、セーブを読み込まずに見られることを確かめる。
 // 縦画面 390×844 と 320×568。原稿の決まりは remake/test/relationship_digests.mjs。
 import assert from "node:assert/strict";
 import { baseURL, suite } from "./support.mjs";
@@ -37,6 +38,21 @@ async function openPeople(page, log) {
     void (await import("./js/daily/menu.js")).openMenu({ tab: "people", canSave: () => true });
   }, log);
   await page.locator(t("sheet-menu-people")).waitFor();
+}
+
+/** 再開するセーブ（オートセーブ）だけを書いてタイトルを開き直す。log が null なら記録の無い旧保存。 */
+async function titleWithSave(page, log, { lovers = [] } = {}) {
+  await page.evaluate(async ({ log, lovers }) => {
+    const core = await import("./js/core/state.js");
+    const s = core.newState();
+    Object.assign(s, { chapter: 1, phase: "daily", day: 5, slot: 0, savedAt: Date.now(), lovers });
+    for (const id of ["tsumugi", "rio", "adam", "naru", "minto"]) s.met[id] = true;
+    Object.assign(s.affinity, { tsumugi: 22, rio: 40 });
+    if (log) s.relationshipDigests = log; else delete s.relationshipDigests;
+    localStorage.setItem(core.SAVE_KEY, JSON.stringify(s));
+  }, { log, lovers });
+  await page.reload({ waitUntil: "load" });
+  await page.locator(`.vt-tt-ready ${t("vt-title-continue")}:enabled`).waitFor();
 }
 
 /** 詳細の各文が、縦の画面で2行に収まる（VPL29: 画面に一度に出す文は2行まで）。 */
@@ -169,6 +185,70 @@ await suite("relationship-digests", async check => {
       await page.locator(t("sheet-menu-people")).waitFor();
     }, { ...size, ...options });
   }
+
+  for (const [label, size] of [["title-bonds-390", TALL], ["title-bonds-320", SMALL]]) {
+    await check(label, async page => {
+      await titleWithSave(page, [
+        { id: "ch1_rio_first", chapter: 1, when: "DAY 2" },
+        { id: "ch1_tsumugi_first_before", chapter: 1, when: "DAY 4" },
+        { id: "retired_digest", chapter: 1, when: "DAY 5" },
+      ], { lovers: ["rio"] });
+      // CONTINUE のすぐ下に出て、行の注記は前回の1件。決定の初期位置は CONTINUE のまま。
+      const rows = await page.locator(".vt-tt-item").evaluateAll(ns => ns.map(n => n.dataset.test));
+      assert.deepEqual(rows.slice(0, 3), ["vt-title-new", "vt-title-continue", "vt-title-bonds"]);
+      assert.equal(await page.locator('.vt-tt-item[aria-current="true"]').getAttribute("data-test"), "vt-title-continue");
+      const bonds = page.locator(t("vt-title-bonds"));
+      assert.equal(await bonds.locator(".vt-tt-note").textContent(), "前回 つむぎ「窓辺の猫」");
+      const menuBox = await page.locator(t("vt-title-menu")).boundingBox();
+      assert(menuBox.y + menuBox.height <= size.viewport.height + 1, `タイトルの行が画面に収まる: ${JSON.stringify(menuBox)}`);
+      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-title.png` }).catch(() => {});
+      const bootDay = await page.evaluate(async () => (await import("./js/core/state.js")).state?.day ?? null);
+      await bonds.tap();
+      const card = page.locator(t("title-bonds-last"));
+      await card.waitFor();
+      assert.match(await card.innerText(), /窓辺の猫[\s\S]*つむぎ・第1章 DAY 4/);
+      assert.deepEqual(await card.locator("dt").allTextContents(), ["こんな話をしていた", "どう解散したか", "はじめの感想"]);
+      assert.doesNotMatch(await card.innerText(), /休憩中/, "読んでいない枝（大会後）の文を出さない");
+      const lines = await card.locator("dd").evaluateAll(nodes => nodes.map(node =>
+        Math.round(node.offsetHeight / parseFloat(getComputedStyle(node).lineHeight))));
+      for (const n of lines) assert(n <= 2, `前回の各文は2行まで: ${n}`);
+      assert.equal(await page.locator(t("title-bonds-save")).textContent(), "第1章　DAY 5・昼");
+      // 好感度は会った相手だけ。恋人は♥5。
+      const people = page.locator(".gal-bonds-person");
+      assert.equal(await people.count(), 6);
+      assert.equal(await page.locator(`${t("title-bonds-person-tsumugi")} .gal-bonds-hearts`).getAttribute("aria-label"), "好感度 ♥2");
+      assert.equal(await page.locator(`${t("title-bonds-person-rio")} .gal-bonds-hearts`).getAttribute("aria-label"), "恋人（♥5）");
+      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-title-bonds.png` }).catch(() => {});
+      // 全件は MENU と同じ一覧。閉じると前回の画面へ、もう一度閉じるとタイトルへ戻る。
+      const all = page.locator(t("title-bonds-all"));
+      await all.scrollIntoViewIfNeeded();
+      const allBox = await all.boundingBox();
+      assert(allBox.y + allBox.height <= size.viewport.height + 1, "全件を見るボタンが画面に収まる");
+      assert.equal(await all.textContent(), "記録をすべて見る（2件）");
+      await all.tap();
+      await page.locator(t("digest-row-ch1_rio_first")).waitFor();
+      assert.equal(await page.locator(".gal-digest-row").count(), 2);
+      await page.locator(t("digest-close")).tap();
+      await page.locator(t("title-bonds-last")).waitFor();
+      await page.locator(t("title-bonds-close")).tap();
+      await page.locator(t("title-bonds")).waitFor({ state: "detached" });
+      await page.locator(`.vt-tt-ready ${t("vt-title-bonds")}`).waitFor();
+      // タイトルで見ただけでは、セーブを読み込まない。
+      assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state?.day ?? null), bootDay);
+      assert.equal(await page.locator(t("vt-title")).count(), 1);
+    }, { ...size, ...options });
+  }
+
+  await check("title-without-record", async page => {
+    // 記録の導入前の保存・まだ1件も読んでいない保存では、タイトルに行を出さない。
+    await titleWithSave(page, null);
+    assert.equal(await page.locator(t("vt-title-bonds")).count(), 0);
+    await titleWithSave(page, [{ id: "retired_digest", chapter: 1, when: "DAY 5" }]);
+    assert.equal(await page.locator(t("vt-title-bonds")).count(), 0);
+    // 記録だけ書き換えた別タブの壊れた値も、行を出さず落ちない。
+    await titleWithSave(page, "broken");
+    assert.equal(await page.locator(t("vt-title-bonds")).count(), 0);
+  }, { ...SMALL, ...options });
 
   await check("menu-empty", async page => {
     await openPeople(page, []);

@@ -4587,7 +4587,7 @@
     },
     {
       "id": "relationship-digests",
-      "title": "交流の記録（好感度イベントのダイジェスト・#5332）: 読んだ枝の記録・中断とLOADの境界・縦のMENUの一覧と詳細",
+      "title": "交流の記録（好感度イベントのダイジェスト・#5332）: 読んだ枝の記録・中断とLOADの境界・縦のMENUの一覧と詳細・タイトルのBONDS",
       "kind": "browser",
       "weight": 0.5,
       "timeout": 4,
@@ -4595,6 +4595,9 @@
         "data/relationship_digests.json",
         "remake/js/core/relationship-digests.js",
         "remake/js/scenes/relationship-digests.js",
+        "remake/js/scenes/title-bonds.js",
+        "remake/js/scenes/title.js",
+        "remake/js/looks/vertical/title.js",
         "remake/js/vn/engine.js",
         "remake/js/daily/menu.js",
         "remake/css/extras.css",
