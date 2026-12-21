@@ -31,10 +31,9 @@ function noteHint(note) {
   return "この組み合わせには、まだ先がありそう";
 }
 
-/** 研究ノート（新しい順に3件まで）と、見つけたレシピの数。 */
+/** 研究ノートには次に試したい配合の気づきを新しい順に3件まで。 */
 function notebookSection() {
   const notes = researchNotes(state).sort((a, b) => (Number(b.day) || 0) - (Number(a.day) || 0));
-  const found = (DB.recipes || []).filter((r) => state?.recipes?.[r.id]).length;
   const list = notes.length
     ? el("ul.vth-notes", notes.slice(0, 3).map((note) => el("li", { dataset: { test: `vt-home-note-${note.id}`, level: note.level } }, [
       el("span.vth-note-mix", (Object.keys(note.mix || {})).map((id) => el("i", { style: { "--leaf": flavorColor(id) } }))),
@@ -42,7 +41,7 @@ function notebookSection() {
     ])))
     : el("p.vth-notes-empty", { text: "まだ書き込みはない。" });
   return el("section.vth-research", { dataset: { test: "vt-home-research" } }, [
-    el("div.vth-research-head", [el("b", { text: "研究ノート" }), el("small", { text: `見つけたレシピ ${found}`, dataset: { test: "vt-home-found" } })]),
+    el("div.vth-research-head", [el("b", { text: "研究ノート" })]),
     list,
   ]);
 }

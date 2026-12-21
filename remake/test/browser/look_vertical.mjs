@@ -6361,13 +6361,15 @@ await suite(suiteName, async (runCheck) => {
     const parts = await inspectHomeRig(page, "tabletop");
     assert.equal(await tableRain.locator(".weather-drop").count(), 20);
     await page.setViewportSize(TALL.viewport);
-    // 必要なときだけノートを開く。気づきと発見数を見せ、未発見の名前は伏せる。
+    // 必要なときだけノートを開く。気づきを見せ、発見数や未発見の名前は伏せる。
     const notebook = page.locator(t("vt-home-notebook"));
     assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
     await notebook.tap();
     await page.locator(t("vt-home-research")).waitFor();
     const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
-    assert.match(research, /見つけたレシピ2/);
+    assert.match(research, /研究ノート/);
+    assert.doesNotMatch(research, /見つけたレシピ|発見数|[0-9]+[／/][0-9]+/);
+    assert.equal(await page.locator(t("vt-home-found")).count(), 0);
     assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*ピーチをもう少し足したら/);
     assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
     await notebook.tap();
