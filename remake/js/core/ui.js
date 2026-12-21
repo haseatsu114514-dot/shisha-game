@@ -1,5 +1,5 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
-import { portraitOnly, RICH_DIALOG_BODY } from "./portrait-mode.js";
+import { portraitOnly, RICH_DIALOG_BODY, syncMeasurePark } from "./portrait-mode.js";
 import { openPortraitCover } from "./portrait-cover.js";
 import { $, el, inlineText, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
@@ -999,9 +999,11 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
         box.remove();
         backdrop.remove();
         if (!layers.modal.firstElementChild) layers.modal.classList.remove("show");
+        syncMeasurePark();
       } else if (box.isConnected) {
         layers.modal.classList.remove("show");
         layers.modal.replaceChildren();
+        syncMeasurePark();
         if (previousFocus?.isConnected) previousFocus.focus();
       }
       resolve(value);
@@ -1040,9 +1042,13 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     };
     layers.modal.replaceChildren(backdrop, box);
     layers.modal.classList.add("show");
+    syncMeasurePark();
     window.addEventListener("keydown", onKeyDown);
     signal?.addEventListener("abort", abort, { once: true });
-    buttons[options.indexOf(primary)]?.focus();
+    const primaryButton = buttons[options.indexOf(primary)];
+    // 計測用の隠し置き場は画面外。フォーカスでそこへスクロールさせない。
+    if (primaryButton?.closest("#vt-measure")) primaryButton.focus({ preventScroll: true });
+    else primaryButton?.focus();
   });
 }
 

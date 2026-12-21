@@ -28,10 +28,38 @@ export function sourceVisible(node) {
 }
 
 // 地図の看板や商品画像は CSS で指定した原寸で切り抜く。
+// 計測用の隠し置き場（#vt-measure）は描画しないが、本文幅は実寸で読む。
 export function sourceSize(node) {
-  if (!stageParked()) return { w: node.offsetWidth, h: node.offsetHeight };
+  if (!stageParked() || node.closest?.("#vt-measure")) return { w: node.offsetWidth, h: node.offsetHeight };
   const style = getComputedStyle(node);
   return { w: Math.round(parseFloat(style.width)) || 0, h: Math.round(parseFloat(style.height)) || 0 };
+}
+
+// 本文幅を DOM の実寸で読む小窓。横の舞台（display:none）の中では clientWidth が 0 になる。
+const MEASURE_ROOT = ".status-modal, .st-people, .pp-row, .recipe-detail, .recipe-detail-text";
+
+// 縦の外枠が描画を担当する間、#viewport は display:none で横の舞台を止める。
+// STATUS の人間関係やレシピ詳細だけを舞台の外へ出し、見えないまま幅を持たせる。
+export function syncMeasurePark() {
+  const modal = document.getElementById("modal");
+  const stage = document.getElementById("stage");
+  if (!modal || !stage) return;
+  const park = portraitOnly() && stageParked() && document.documentElement.dataset.vtShell === "on"
+    && modal.classList.contains("show") && !!modal.querySelector(MEASURE_ROOT);
+  if (park) {
+    let host = document.getElementById("vt-measure");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "vt-measure";
+      host.setAttribute("aria-hidden", "true");
+      host.inert = true;
+      document.body.append(host);
+    }
+    if (modal.parentElement !== host) host.append(modal);
+    return;
+  }
+  if (modal.parentElement !== stage) stage.append(modal);
+  document.getElementById("vt-measure")?.remove();
 }
 
 // 地図のピンと案内（駅の選択肢・配達メモ・解禁の一言）は、画面の所有者と一緒に破棄する。
