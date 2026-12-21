@@ -428,11 +428,11 @@ try {
       }, preview);
       await page.waitForFunction(({ preview, capped }) => {
         const text = document.querySelector('.rw-bubble')?.textContent || "";
-        if (capped) return text.includes('もう成長のてっぺんだよ');
+        if (capped) return text.includes('もう成長のてっぺんだぜ');
         return preview ? text.includes('すこし') : /【.+】が/.test(text);
       }, { preview, capped });
       const bubble = await page.locator('.rw-bubble').innerText();
-      if (capped) assert.equal(bubble, "もう成長のてっぺんだよ！");
+      if (capped) assert.equal(bubble, "もう成長のてっぺんだぜ！");
       else if (preview) assert.equal(bubble, "ベル！　すこし！");
       else assert.match(bubble, /【.+】が.+上がった/);
       await waitForSpin(page.evaluate(() => window.savedSpin), "saved result");

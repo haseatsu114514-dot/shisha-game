@@ -100,13 +100,9 @@ const MOODS = { watch: "手元を見守る", nod: "小さくうなずく", conce
 // 2026-11-02 立ち絵の規格（docs/portrait_standard.md）で顔の大きさを測った枠にそろえ、エミルも加えた。
 // 2026-11-06 設定で新バージョンの立ち絵を選んでいる時は、新バージョンの絵で測った枠を使う（現行の枠のままだと顔が枠からずれた）。
 // 太陽は通常だけ腕を上げていて表情ごとに頭の位置が違うので、ここには入れず本体から枠を決める。
-// パッキーだけは実況の顔として巻き毛・目・口・蝶ネクタイに寄せた手調整（画風ごと。新バージョンは本体の外枠の比で写した値）。
 const BODY_FRAMED = new Set(["da_silva"]);
-const MASCOT_CROPS = { classic: { pakki: [.23549, .40848, .62388] }, new: { pakki: [.24679, .4304, .58246] } };
 function faceCrop(portrait) {
   const style = portrait.style || "classic";
-  const mascot = MASCOT_CROPS[style]?.[portrait.folder];
-  if (mascot) return mascot;
   const box = !BODY_FRAMED.has(portrait.folder) && faceFrame(portrait.folder, style)?.box;
   return box ? box.map((v) => v / 896) : null;
 }
@@ -212,7 +208,7 @@ export function buildAudience(cs, { direct = false } = {}) {
       if (!view) return;
       const { root, mark, caption, setNote } = view;
       mark.hidden = true; caption.textContent = "実況"; delete root.dataset.tone;
-      setNote(text.replace(/^パッキー「([\s\S]*)」$/, "$1"));
+      setNote(text.replace(/^ココタン「([\s\S]*)」$/, "$1"));
     },
     react(kind, { judge = null, force = false, score = null, text = "", title = "", final = false } = {}) {
       const id = ids.includes(judge) ? judge : ids.includes(active) ? active : primary;

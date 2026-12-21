@@ -1,4 +1,4 @@
-// パッキーが勝者を発表する演出だけ。得票・順位・乱数の種・試合の進行には触れない。
+// ココタンが勝者を発表する演出だけ。得票・順位・乱数の種・試合の進行には触れない。
 import { el } from "../core/util.js";
 import { faceIconUrl } from "../core/data.js";
 import { imgFileUrl } from "../core/img-file.js";
@@ -7,7 +7,7 @@ import { showScreen } from "../core/ui.js";
 import { showMode, showConfetti, crestSvg } from "./tournament-show.js";
 
 const INKS = ["#8026b4", "#136690", "#ad3658", "#226447"];
-// ルーレット専用の絵は出場者IDで引く。パッキーは従来の顔のまま。
+// ルーレット専用の絵は出場者IDで引く。ココタンは従来の顔のまま。
 const PIXEL_FACES = new Set([
   "hajime", "naru", "adam", "minto", "ageha", "kumicho", "kuraudo",
   "ayatori", "steve", "volk", "sheikh", "master_hookah", "dr_charcoal",
@@ -44,7 +44,7 @@ export async function showWinnerRoulette({ finalists, winner, runoff, duel }, ev
     return el("div.rf-seat", { dataset: { id }, style: { "--a": i * step + "deg" } }, [el("div.rf-socket", [icon])]);
   });
   const disc = el("div.rf-disc", { style: { background: "conic-gradient(from " + (-step / 2 + .5) + "deg," + sectors.join(",") + ")" } }, cells);
-  const hub = el("div.rf-hub", [face("pakki", "パッキー"), el("i.rf-button")]);
+  const hub = el("div.rf-hub", [face("pakki", "ココタン"), el("i.rf-button")]);
   const banner = el("div.rf-banner", { role: "status" }, [
     el("span", { text: duel ? "一台勝負" : runoff ? "決選進出" : "出場選手" }),
     el("strong", { text: finalists.map(id => nameOf(id)).join(" / ") }),

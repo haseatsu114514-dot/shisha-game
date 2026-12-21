@@ -95,12 +95,12 @@ try {
   assert.deepEqual(await page.locator('.audience-person figcaption').allTextContents(), ['？？？']);
   const mc = await page.evaluate(() => {
     const text = __remake.DB.broadcast.mc.coalfire;
-    T.session.tickerSay(`パッキー「${text}」`);
+    T.session.tickerSay(`ココタン「${text}」`);
     return text;
   });
   assert.equal(await page.locator('.bench-ticker').count(), 0);
   assert.equal(await page.locator('.bench-audience').getAttribute('data-speaker'), 'pakki');
-  assert.equal(await page.locator('.audience-person figcaption').textContent(), 'パッキー');
+  assert.equal(await page.locator('.audience-person figcaption').textContent(), 'ココタン');
   assert.equal(await page.locator('[data-test="craft-feedback"]').getAttribute('data-raw'), mc);
   assert.equal((await page.locator('[data-test="craft-feedback"]').textContent()).replace(/\s/g, ''), mc.replace(/\s/g, ''));
   assert(!(await page.locator('[data-test="craft-rating"]').isVisible()));
@@ -170,7 +170,7 @@ try {
         cs[step]={score}; T.session.presentBenchResult(document.querySelector('.bench-panel'),'結果');
         results.push({text:note(),mark:document.querySelector('[data-test="craft-rating"]').textContent});
       }
-      T.session.tickerSay('パッキー「自主練には出ない」');
+      T.session.tickerSay('ココタン「自主練には出ない」');
       return {initial,live,results,speaker:document.querySelector('.bench-audience').dataset.speaker,voice:document.querySelector('.bench-audience').dataset.voice};
     }, step);
     assert.equal(voice.speaker,'hajime'); assert.equal(voice.voice,'inner');
@@ -180,7 +180,7 @@ try {
     assert(!/スミ|針|ゲージ|ボタン|ミニゲーム|スコア/.test([voice.initial,...voice.live,...voice.results.map(r=>r.text)].join('')));
     await loaded(page); await capture(page,`inner-${step}-desktop`);
   }
-  console.log('[craft focus] PASS: Pakki shares the left comment card, real MC text and avatar, next judge attribution, no name unlock, no footer, and Hajime inner voice across four practice stages and all result grades');
+  console.log('[craft focus] PASS: Cocotan shares the left comment card, real MC text and avatar, next judge attribution, no name unlock, no footer, and Hajime inner voice across four practice stages and all result grades');
 
   for (const [stamina, health] of [[80,'green'],[40,'yellow'],[20,'red']]) {
     await page.evaluate(async stamina => {

@@ -120,6 +120,11 @@ function useLegacyRules(p, version) {
   const value = entry();
   const p = chapterFourMatch(value);
   const current = chapterFourResultScript(source, value, {});
+  const rainbow = current.lines.filter(line => line.portrait_face === "rainbow");
+  assert.equal(rainbow.length, 1);
+  assert.equal(rainbow[0].portrait, "pakki");
+  assert.equal(rainbow[0].speaker, "");
+  assert.match(rainbow[0].text, /虹色にほどけていった/);
   assert(current.lines.some(line => line.speaker === "dr_charcoal"));
   useLegacyRules(p, 4);
   const legacy = chapterFourResultScript(source, value, {});

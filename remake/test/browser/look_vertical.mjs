@@ -6762,6 +6762,21 @@ await suite(suiteName, async (runCheck) => {
     assert.ok(kept.hush && !kept.active, `kept minto should be hushed while hajime speaks ${JSON.stringify(kept)}`);
     assert.ok(Math.abs(kept.height - minto.height) <= 0.5 && Math.abs(kept.top - minto.top) <= 0.5, `kept minto should not change size ${JSON.stringify({ minto, kept })}`);
     assert.ok(Math.abs(kept.offCenter) <= 8, `kept minto: body axis is off center by ${kept.offCenter}px ${JSON.stringify(kept)}`);
+
+    // 角炭のココタンは全身を大きく見せ、靴先だけを本文枠の上端に重ねる。
+    await play([{ speaker: "pakki", face: "normal", text: "cocotan-turn" }], "cocotan");
+    await waitCast("cocotan-turn", 1, "pakki");
+    const mascot = await page.evaluate(async () => {
+      const { portraitInfo } = await import("./js/core/data.js");
+      const { b, h } = portraitInfo("pakki", "normal");
+      const rect = document.querySelector('.vt-actor[data-id="pakki"]:not(.leave)').getBoundingClientRect();
+      const feet = rect.bottom - rect.height * b;
+      const glass = document.querySelector(".vt-glass").getBoundingClientRect();
+      return { height: rect.height * h, width: glass.width, head: feet - rect.height * h,
+        feet, rim: glass.top, text: document.querySelector(".vt-text").getBoundingClientRect().top };
+    });
+    assert.ok(mascot.height >= mascot.width * .9 && mascot.head >= 0, JSON.stringify(mascot));
+    assert.ok(mascot.rim < mascot.feet && mascot.feet < mascot.text, JSON.stringify(mascot));
   }, { ...TALL, pageEntry: entry });
 
   await check("duel-poster-backgrounds", async page => {

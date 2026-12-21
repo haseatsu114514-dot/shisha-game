@@ -603,7 +603,7 @@ export async function runHoles(cs) {
       }
     } else if (plane) sparks(plane, { color: gold, n: 8, spread: 90 });
     SE.perfect();
-    tickerSay(clean ? "パッキー「きれいに揃ったーッ！ 見てくださいこの輪！」" : "パッキー「リング完成！ 手が止まりませんね〜♪」");
+    tickerSay(clean ? "ココタン「見てくれ、この輪！ きれいに揃ったぜッ！」" : "ココタン「リング完成！ 手が止まらないね〜♪」");
   };
 
   // 最後の目印に実際に穴を開けたときだけ完成演出を出す。
