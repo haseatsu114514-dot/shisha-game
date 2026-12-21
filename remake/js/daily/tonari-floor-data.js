@@ -427,7 +427,7 @@ export const EXTRA_GUESTS = Object.freeze({
   },
   shuri: {
     catalogId: "extra-shuri", weight: 8,
-    name: "鵜籠朱里",
+    name: "鵜飼朱里",
     profile: { gender: "女性", age: "20代後半", voice: "一人称「ボク」。頼れるお姉さん", look: "黒髪ボブ。チャイナコンセプトの要素が少しあると嬉しい" },
     favText: "ホワイトムスク", favFlavors: Object.freeze(["white_musk"]),
     wants: {
@@ -489,6 +489,58 @@ export const EXTRA_GUESTS = Object.freeze({
       deep: "落ち着く香りで。静かに吸いたい",
     },
     lines: { best: "文句なし。……自分は、こういうの好き", bye: "また来る。……多分、じゃなくて絶対" },
+  },
+  shinonome: {
+    catalogId: "extra-shinonome", weight: 8,
+    name: "東雲ゆい",
+    profile: { gender: "女性", age: "20代前半", voice: "一人称「わたし」。楽しいことが大好きな享楽家", look: "水色のポニーテールに黄色の目。少し釣り目。テック系のファッション" },
+    favText: "柑橘系・フルーツ系", favFlavors: Object.freeze([]),
+    wants: {
+      fruit: "果物系がいいな。楽しいやつ、ちょうだい",
+      sweet: "甘いの！ わたし、甘いので幸せになりたい",
+      fresh: "スーッとするやつ。キラキラする感じの",
+      deep: "落ち着く香りで。今日はゆっくり楽しむの",
+    },
+    lines: { best: "わー、これ好き！ わたし大当たり引いたかも", bye: "また来るね。次も楽しいの頼むよ" },
+  },
+  kyouka: {
+    catalogId: "extra-kyouka", weight: 8,
+    name: "侠華",
+    profile: { gender: "男性", age: "20代後半", voice: "一人称「自分」。キャラクターのキーホルダーをジャラジャラ付けたマウスピースを首からかけている", look: "" },
+    favText: "パンラズナ、ミント", favFlavors: Object.freeze(["mint"]),
+    wants: {
+      fruit: "果物系でお願い。今日は客の側を楽しむよ",
+      sweet: "甘いのを。甘いのも悪くないよね",
+      fresh: "スーッとするやつ。自分の好みは鉄板だけど、今日は冒険する",
+      deep: "落ち着く香りで。とりま、ゆっくりさせて",
+    },
+    lines: { best: "うまいね、これ。……えっ毎日？ そりゃ自分の好みだからね", bye: "また来るよ。とりま、飲み物決まったら呼んでね、なんてね" },
+  },
+  hilo: {
+    catalogId: "extra-hilo", weight: 8,
+    name: "HILO",
+    profile: { gender: "男性", age: "41歳", voice: "一人称「ワイ」。のんびり屋のおせっかい焼き", look: "ハットとパーカー" },
+    favText: "ケインミント", favFlavors: Object.freeze([]),
+    wants: {
+      fruit: "果物系で頼むわ。のんびり吸いたいんや",
+      sweet: "甘いのを。ワイ、甘いのも好きやで",
+      fresh: "スーッとするやつ。沁みる感じのがええなぁ",
+      deep: "落ち着く香りで。急がんから、ゆっくりでええよ",
+    },
+    lines: { best: "おお、ええなぁ。ケインが沁みるわぁ……いや、これも沁みる", bye: "また来るわ。世話焼かせてな" },
+  },
+  akuma: {
+    catalogId: "extra-akuma", weight: 8,
+    name: "シーシャの悪魔",
+    profile: { gender: "男性", age: "28歳", voice: "一人称「俺」。くだけていて親しみやすい。イランと日本のハーフで、イランでシーシャを学んだ職人気質", look: "" },
+    favText: "ダブルアップル（特にナハラ）", favFlavors: Object.freeze(["double_apple"]),
+    wants: {
+      fruit: "果物系で頼む。せっかくやるなら面白いやつを",
+      sweet: "甘いのを。……台だけじゃ完成しないからな、頼むよ",
+      fresh: "スーッとするやつ。キレのあるのを研究したい",
+      deep: "落ち着く香りで。シーシャしかないけど、時間はあるよ",
+    },
+    lines: { best: "お、いいじゃないか。シーシャは『体験』だって、改めて思ったよ", bye: "また来る。吸っただけで涙が出るような極上の一台を、探してる途中だからな" },
   },
 });
 
