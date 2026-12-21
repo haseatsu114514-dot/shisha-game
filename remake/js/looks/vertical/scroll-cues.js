@@ -120,6 +120,8 @@ export function createScrollCues(shell, motionLayer) {
       const selectors = scope === shell ? SHELL_PORTS : NATIVE_PORTS;
       ports = scope && !covered ? [...scope.querySelectorAll(selectors)] : [];
       if (scope && !covered && scope.matches(selectors)) ports.unshift(scope);
+      // 隠した欄には印を出さない。寸法を読む前に外し、出す印が無い画面で定期の計算を起こさない
+      ports = ports.filter(port => !port.closest("[hidden]"));
       schedule();
     },
     stop() {

@@ -1597,10 +1597,15 @@ function layoutPortraits() {
   const imgs = [...dom.portraits.querySelectorAll("img")];
   dom.portraits.dataset.count = String(imgs.length);
   shareCeilingSink(dom.portraits);
+  let tsumugi = "";
   for (const img of imgs) {
     const pos = imgs.length <= 1 ? "center" : img.dataset.slot === "0" ? "left" : "right";
     img.dataset.pos = pos;
+    if (img.dataset.speaker === "tsumugi") tsumugi = pos;
   }
+  // つむぎの後ろの演出の位置（css/vn.css の --aura-x）
+  if (tsumugi) dom.portraits.dataset.tsumugi = tsumugi;
+  else delete dom.portraits.dataset.tsumugi;
 }
 
 // ---------------------------------------------------------------- 選択肢
