@@ -39,6 +39,18 @@ const NUMERIC_FIELDS = ["heat_tolerance", "chapter_min", "mix_life"];
 
 check(Array.isArray(flavors) && flavors.length > 0, "flavors.json: flavors が空または配列でない");
 
+// 商品名が同じミント・ダブルアップルは、現行の1銘柄だけを出す。
+// クールミントやブラストミントは同じ系統に属する別の味。
+for (const [name, id, maker] of [
+  ["ミント", "mint", "af"], ["ダブルアップル", "double_apple", "af"],
+]) {
+  const matching = flavors.filter(f => f?.name?.split(" ").slice(1).join(" ") === name);
+  check(matching.length === 1 && matching[0].id === id && matching[0].maker === maker, name + " の現行銘柄は " + id + " のみ");
+}
+const berries = flavors.filter(f => f?.family === "strawberry");
+check(berries.length === 2 && berries.some(f => f.id === "strawberry" && f.maker === "af" && !f.not_for_sale)
+  && berries.some(f => f.id === "afsahr_strawberry" && f.maker === "afsahr" && f.not_for_sale === true),
+  "ストロベリーは市販のAHと試煙会・大会支給のアフサールの2銘柄");
 const ids = new Set();
 for (const f of flavors) {
   const label = isString(f?.id) && f.id ? `flavor ${f.id}` : `flavor (id不明: ${JSON.stringify(f?.id)})`;
@@ -77,10 +89,14 @@ for (const f of flavors) {
     const te = f.thermal_expression;
     check(te && typeof te === "object" && !Array.isArray(te), `${label}: thermal_expression がオブジェクトでない`);
     if (te && typeof te === "object") {
-      for (const anchor of ["low", "middle", "high"]) {
+      check(["range", "focused"].includes(te.quality), `${label}: thermal_expression.quality が未知`);
+      const anchors = ["low", "middle", "high"];
+      if (te.warm !== undefined || te.warm_label !== undefined) anchors.push("warm");
+      for (const anchor of anchors) {
+        const title = te[anchor + "_label"];
+        check(isString(title) && title.trim(), `${label}: thermal_expression.${anchor}_label が空`);
         const values = te[anchor];
-        if (values === undefined) continue;
-        check(values && typeof values === "object", `${label}: thermal_expression.${anchor} がオブジェクトでない`);
+        check(values && typeof values === "object" && !Array.isArray(values), `${label}: thermal_expression.${anchor} がオブジェクトでない`);
         if (!values || typeof values !== "object") continue;
         for (const [key, v] of Object.entries(values)) {
           check(isFiniteNumber(v) && v >= 0 && v <= 10,

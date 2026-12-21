@@ -34,7 +34,7 @@ for (const flavor of flavors) {
   checkModel({ mix: { [flavor.id]: 12 } }, flavor.heat_tolerance, undefined, 1.04 * effWidth, spec.centerShift);
 }
 const vanilla = checkModel({ mix: { vanilla: 12 } }, .8, undefined, 1.04 * (1 + .02 * flavorVarianceDelta("vanilla", DB.flavorById)), .010);
-const apple = checkModel({ mix: { double_apple: 12 } }, 1, undefined, 1.04 * (1 + .02 * flavorVarianceDelta("double_apple", DB.flavorById)), .010);
+const apple = checkModel({ mix: { double_apple: 12 } }, 1.3, undefined, 1.04 * (1 + .02 * flavorVarianceDelta("double_apple", DB.flavorById)), .010);
 const mint = checkModel({ mix: { mint: 12 } }, 1.2, undefined, 1.04 * (1 + .02 * flavorVarianceDelta("mint", DB.flavorById)), .010);
 assert.equal(BAND_TIGHTNESS, .7, "本番の適温帯の基準幅は0.7倍");
 // バニラ（t=0.8・AF）: 中心は .54×.8+.055+.010（AF の高温寄り）。幅は δ 込みの totalWidthScale から導く。
@@ -42,6 +42,14 @@ near(vanilla.center, .497);
 near(vanilla.optimal[0], vanilla.center - .05 * .7 * vanilla.totalWidthScale * .84);
 near(vanilla.optimal[1], vanilla.center + .05 * .7 * vanilla.totalWidthScale * .84);
 near(mint.center, .713);
+near(apple.center, .767);
+assert(apple.center > mint.center && apple.ideal[1] > .85 && apple.ideal[1] < DANGER_TEMP);
+assert(temperatureBands({ mix: { cardamom: 12 } }).center > temperatureBands({ mix: { rose: 12 } }).center);
+assert(temperatureBands({ mix: { peach: 12 } }).center < mint.center);
+assert(temperatureBands({ mix: { death_by_ice: 12 } }).ideal[1] < mint.ideal[0]);
+for (const [id, t] of [["mango", 1], ["guava", .85], ["rose", 1], ["lychee", 1], ["afsahr_strawberry", .85]]) {
+  near(temperatureBands({ mix: { [id]: 12 } }).t, t, id);
+}
 near(mint.optimal[0], mint.center - .05 * .7 * mint.totalWidthScale * .84);
 near(mint.optimal[1], mint.center + .05 * .7 * mint.totalWidthScale * .84);
 // レッスンは本番の幅補正を外し、道具と熟練度の補正を掛ける。
@@ -53,7 +61,19 @@ console.log("[mix temperature] PASS: every real flavor, including vanilla / AF a
 
 checkModel({ mix: { vanilla: 9, mint: 3 } }, .9, undefined, 1.04 * (1 + .02 * (.75 * flavorVarianceDelta("vanilla", DB.flavorById) + .25 * flavorVarianceDelta("mint", DB.flavorById))), .010);
 checkModel({ mix: { vanilla: 3, mint: 9 } }, 1.1, undefined, 1.04 * (1 + .02 * (.25 * flavorVarianceDelta("vanilla", DB.flavorById) + .75 * flavorVarianceDelta("mint", DB.flavorById))), .010);
-checkModel({ mix: { double_apple: 10, mint: 2 } }, 1 + .2 / 6, undefined, 1.04 * (1 + .02 * ((10 * flavorVarianceDelta("double_apple", DB.flavorById) + 2 * flavorVarianceDelta("mint", DB.flavorById)) / 12)), .010); // supplied mint regulation
+checkModel({ mix: { double_apple: 10, mint: 2 } }, (10 * 1.3 + 2 * 1.2) / 12, undefined, 1.04 * (1 + .02 * ((10 * flavorVarianceDelta("double_apple", DB.flavorById) + 2 * flavorVarianceDelta("mint", DB.flavorById)) / 12)), .010); // supplied mint regulation
+// 同じ総量・炭・時間でフワリの割合だけを変える。白と赤を混ぜても同じメーカーの係数。
+const steamCup = mix => ({ mix, steamSeconds: 480, pack: "normal" });
+const plain = steamCup({ death_by_ice: 12 });
+const half = steamCup({ white_gummy_bear: 6, death_by_ice: 6 });
+const syrup = steamCup({ white_gummy_bear: 6, red_gummy_bear: 6 });
+near(temperatureBands(plain).steamRate, 1);
+near(temperatureBands(half).steamRate, .97);
+near(temperatureBands(syrup).steamRate, .94);
+for (const seconds of [180, 300, 480]) {
+  assert(temperatureAfterSteam(plain, seconds) > temperatureAfterSteam(half, seconds));
+  assert(temperatureAfterSteam(half, seconds) > temperatureAfterSteam(syrup, seconds));
+}
 const small = { mix: { vanilla: 9, mint: 3 }, steamSeconds: 480, pack: "normal" };
 const large = { ...small, mix: { vanilla: 18, mint: 6 } };
 assert.deepEqual(temperatureBands(small), temperatureBands(large));
@@ -149,7 +169,7 @@ const halfWidth = mix => { const b = temperatureBands({ mix }); return b.rainbow
 assert(halfWidth({ mint: 12 }) > halfWidth({ mint: 6, vanilla: 6 }) && halfWidth({ mint: 6, vanilla: 6 }) > halfWidth({ vanilla: 12 }) - 1e-12);
 // 虹の実幅 = メーカー無しの基準虹 × メーカー係数 × 安全弁（緑の最低幅を守る共通の縮み）。
 // 安全弁: avail = 適温半幅 − 基準半幅×熟練幅×緑リザーブ(.36)。基準半幅は extraIdeal 込みの半幅 / 1.18。
-for (const mix of [{ mint: 12 }, { vanilla: 12 }, { death_by_ice: 12 }, { dobaj_mint: 12 }, { mint: 6, vanilla: 6 }]) {
+for (const mix of [{ mint: 12 }, { vanilla: 12 }, { death_by_ice: 12 }, { chocolate: 12 }, { mint: 6, vanilla: 6 }]) {
   const b = temperatureBands({ mix });
   const halfIdeal = (b.ideal[1] - b.ideal[0]) / 2;
   const avail = halfIdeal - (halfIdeal / 1.18 / .84) * .84 * .36;
@@ -162,10 +182,10 @@ for (const mix of [{ mint: 12 }, { vanilla: 12 }, { death_by_ice: 12 }, { dobaj_
 // メーカー個性の内訳（オーナー仕様 2026-12-20）。単品では MAKER_SPECS の値がそのまま合成値になる。
 const tuningOf = mix => temperatureBands({ mix }).bandTuning;
 near(tuningOf({ mint: 12 }).centerShift, .010, "AH shifts the center slightly high");
-near(tuningOf({ absal_mint: 12 }).centerShift, .006, "Afsahr shifts a little");
+near(tuningOf({ rose: 12 }).centerShift, .006, "Afsahr shifts a little");
 near(tuningOf({ death_by_ice: 12 }).centerShift, 0, "technical makers do not shift");
-near(tuningOf({ dobaj_mint: 12 }).rainbowFactor, .72, "Dobaj rainbow is narrow");
-near(tuningOf({ dobaj_mint: 12 }).platinumFactor, 1.14, "Dobaj has broad gold shoulders");
+near(tuningOf({ chocolate: 12 }).rainbowFactor, .72, "Dobaj rainbow is narrow");
+near(tuningOf({ chocolate: 12 }).platinumFactor, 1.14, "Dobaj has broad gold shoulders");
 near(tuningOf({ death_by_ice: 12 }).rainbowFactor, 1.72, "technical rainbow is wide");
 near(tuningOf({ death_by_ice: 12 }).platinumFactor, 1.22, "technical platinum is wide");
 near(tuningOf({ nightside_earlgrey: 12 }).rainbowFactor, 1.44, "nightside rainbow");
@@ -183,17 +203,17 @@ near(tuningOf({ nightside_earlgrey: 12 }).rainbowFactor, 1.44, "nightside rainbo
     assert(fraction > .27 && fraction < .29, id);
     assert(us.gold < colors("vanilla").gold && us.green < colors("vanilla").green, id);
   }
-  for (const id of ["vanilla", "absal_mint", "nightside_blast_mint"]) {
+  for (const id of ["vanilla", "rose", "nightside_blast_mint"]) {
     const band = colors(id);
     assert(band.green < dobaj.green && band.gold < dobaj.gold && band.rainbow > dobaj.rainbow, id);
     assert(band.gold / 2 < band.rainbow && band.rainbow < band.gold, id);
   }
 }
 // ミックスは配合比の加重合成（AF の葉の δ は flavorVarianceDelta で織り込む）。
-near(tuningOf({ mint: 6, dobaj_mint: 6 }).rainbowFactor,
+near(tuningOf({ mint: 6, chocolate: 6 }).rainbowFactor,
   .5 * 1.03 + .5 * .72, "mix rainbow factor is the gram-weighted composite");
-near(tuningOf({ mint: 6, dobaj_mint: 6 }).centerShift, .005, "mix center shift is the gram-weighted composite");
-near(tuningOf({ mint: 3, dobaj_mint: 9 }).centerShift, .0025, "center shift follows the ratio");
+near(tuningOf({ mint: 6, chocolate: 6 }).centerShift, .005, "mix center shift is the gram-weighted composite");
+near(tuningOf({ mint: 3, chocolate: 9 }).centerShift, .0025, "center shift follows the ratio");
 // アフサールの個別偏差: 同じメーカーでも葉によって実効幅・虹係数が散らばる（δ の両端で差が出る）。
 {
   const afsahr = flavors.filter(f => f.maker === "afsahr");
@@ -210,7 +230,7 @@ assertCenteredBands(temperatureBands({ mix: { mint: 10, vanilla: 2 }, leaf: { dm
 console.log(`[mix temperature] PASS: ${boundaryCases} inclusive green/rainbow edges; ${rainbowCases} mixes all show a rainbow that widens with expressive leaves`);
 
 assert.deepEqual([DANGER_TEMP, BURST_TEMP, COLD_OUT], [.90, 1, .06]);
-const hotLesson = { mode: "tutorial", mix: { absal_mint: 12 },
+const hotLesson = { mode: "tutorial", mix: { cool_mint: 12 },
   equip: { bowl: "nightside_premier_hagal", hms: "tanukish_lid", charcoal: "dense_flat_charcoal" } };
 const hottestLesson = temperatureBands({ ...hotLesson, masteryAtStart: { mint: 60 } });
 near(hottestLesson.ideal[1], .899999);
@@ -225,10 +245,10 @@ const assertWidthScale = (bands, baseline, scale) => {
   widthsOf(bands).forEach((width, i) => near(width, widthsOf(baseline)[i] * scale, "mastery scales every band"));
   assertCenteredBands(bands);
 };
-for (const session of [{ mode: "tournament", mix: { dobaj_mint: 12 } }, hotLesson]) {
-  const mastered = temperatureBands({ ...session, masteryAtStart: { mint: 60 } });
+for (const [session, family] of [[{ mode: "tournament", mix: { chocolate: 12 } }, "chocolate"], [hotLesson, "mint"]]) {
+  const mastered = temperatureBands({ ...session, masteryAtStart: { [family]: 60 } });
   for (const [experience, scale] of [[0, .84], [6, .88], [18, .92], [36, .96], [60, 1]]) {
-    assertWidthScale(temperatureBands({ ...session, masteryAtStart: { mint: experience } }), mastered, scale);
+    assertWidthScale(temperatureBands({ ...session, masteryAtStart: { [family]: experience } }), mastered, scale);
   }
 }
 const mixedSession = { mode: "rehearsal", mix: { mint: 3, vanilla: 9 } };
@@ -261,9 +281,9 @@ console.log("[mix temperature] PASS: immutable per-shisha models, no cross-sessi
 // #636 / #637: fixed mass and equipment, preserving the proportions of the non-Dobaj leaves.
 // Includes the two-/three-company -> pure Dobaj endpoint, not just whole-gram samples.
 const recipes = [
-  { double_apple: 1 }, { nightside_earlgrey: 1 }, { forcefect_mikan: 1 },
+  { double_apple: 1 }, { nightside_earlgrey: 1 }, { peppermint_shake: 1 },
   { double_apple: .5, nightside_earlgrey: .5 },
-  { double_apple: .25, nightside_earlgrey: .25, forcefect_mikan: .5 },
+  { double_apple: .25, nightside_earlgrey: .25, peppermint_shake: .5 },
 ];
 const equipment = [{}, { bowl: "suyaki_hagal", hms: "amaburst_hms", charcoal: "cube_charcoal" },
   { bowl: "nightside_premier_hagal", hms: "tanukish_lid", charcoal: "flat_charcoal" }];
@@ -273,10 +293,10 @@ let widthCases = 0;
 for (const recipe of recipes) for (const equip of equipment) {
   let previous = 0;
   const base = temperatureBands({ mix: recipe, equip });
-  const end = temperatureBands({ mix: { dobaj_double_apple: 12 }, equip });
+  const end = temperatureBands({ mix: { peach: 12 }, equip });
   for (const fraction of fractions) {
     const mix = Object.fromEntries(Object.entries(recipe).map(([id, w]) => [id, 12 * (1 - fraction) * w]));
-    mix.dobaj_double_apple = 12 * fraction;
+    mix.peach = 12 * fraction;
     const cs = { mix, equip }, bands = temperatureBands(cs), profile = makerMixProfile(cs);
     const width = bands.ideal[1] - bands.ideal[0];
     assert(width >= previous - 1e-12, `Dobaj width shrank at ${fraction}`);
@@ -362,4 +382,37 @@ const mixedExpression = temperatureBands({ mix: { mint: 3, vanilla: 9 } });
 near(mixedExpression.expressionWeight, .25);
 near(temperatureFitness(mixedExpression.ideal[0], mixedExpression), 73.75);
 assert.equal(thermalBand(mixedExpression.center, mixedExpression).id, "optimal");
+
+// #5774 フレーバー選別。市販品の同用途で、全項目が同等以上かつ一項目で勝る相手を検出する。
+{
+  const { audit, applyDecisions, exportDecisions, readDecisions, market } =
+    await import("../../tools/browser/flavor-heat/model.mjs");
+  const { pairs, rows } = audit(flavors);
+  assert.deepEqual(pairs.map(p => [p.weaker.id, p.better.id, p.advantages]), [], "同じ用途の下位候補");
+  assert.equal(rows.length, 76);
+  assert(rows.find(r => r.f.id === "cool_mint").leaves > rows.find(r => r.f.id === "mint").leaves);
+  const sources = JSON.parse(fs.readFileSync(new URL("../../tools/browser/flavor-heat/sources.json", import.meta.url)));
+  for (const [id, article] of Object.entries(sources)) {
+    assert(market(DB.flavorById[id]), id);
+    assert.equal(new URL(article.url).protocol, "https:");
+    assert(article.observation && article.reason && article.source);
+    assert(["低め", "中間", "高め", "保留"].includes(article.proposal));
+  }
+  const decisions = {
+    double_apple: { choice: "高め", note: "焦げ際を残す" },
+    grapefruit: { choice: "中間", note: "" },
+    mint: { choice: "保留", note: "" },
+    vanilla: { choice: "現状維持", note: "" },
+    honey: { choice: "低め", note: "" },
+  };
+  const saved = exportDecisions(flavors, decisions);
+  assert.deepEqual(readDecisions(saved, flavors), decisions);
+  const adjusted = applyDecisions(flavors, decisions);
+  assert.deepEqual(adjusted, flavors.map(f => f.id === "grapefruit" ? { ...f, heat_tolerance: 1.05 } : f));
+  assert(audit(adjusted).pairs.some(p => p.weaker.id === "grapefruit" && p.better.id === "lemon"));
+  assert.throws(() => readDecisions(saved, adjusted), /合わない/);
+  for (const invalid of [{ id: "absal_mint" }, { choice: "任意" }, { note: 123 }]) {
+    assert.throws(() => readDecisions({ version: 1, decisions: [{ ...saved.decisions[0], ...invalid }] }, flavors));
+  }
+}
 console.log("[mix temperature] PASS: position/width independence, continuous classic/expressive curves, fixed outside slope 360 and shared visual anchors");

@@ -47,8 +47,8 @@ for (const [l, m] of [[10, 2], [6, 6], [2, 10]]) assert.equal(judge({ lemon: l, 
 assert.equal(goldenRatioOf(lemonade, { lemon: 7, mint: 5 }).short, "lemon");
 assert.equal(goldenRatioOf(lemonade, { lemon: 12, mint: 3 }).short, "mint");
 assert.equal(goldenRatioOf(lemonade, { lemon: 9, mint: 3 }).short, null);
-// 同じ系統の銘柄は合算する（mint 1g＋ドバジ ミント 2g＝ミント3g）
-assert.equal(judge({ lemon: 9, mint: 1, dobaj_mint: 2 }), "hit");
+// 同じ系統の銘柄は合算する（mint 1g＋クールミント 2g＝ミント3g）
+assert.equal(judge({ lemon: 9, mint: 1, cool_mint: 2 }), "hit");
 // golden の無いレシピは判定しない
 assert.equal(goldenRatioOf(recipes.find((r) => r.id === "sumi_basic"), { double_apple: 9, mint: 3 }), null);
 
@@ -91,7 +91,7 @@ DB.recipes = recipes;
 for (const mix of [
   { mint: 6, vanilla: 6 }, { double_apple: 6, coconut: 6 }, { vanilla: 6, coconut: 6 },
   { mint: 6, coconut: 6 }, { blueberry: 6, pineapple: 6 }, { pineapple: 6, double_apple: 6 },
-  { dobaj_mint: 6, vanilla: 6 }, { mint: 2, dobaj_mint: 2, absal_mint: 2, vanilla: 6 },
+  { cool_mint: 6, vanilla: 6 }, { mint: 2, cool_mint: 2, nightside_blast_mint: 2, vanilla: 6 },
   { mint: 6, vanilla: 6, coconut: 6 }, { mint: 3, coconut: 3, vanilla: 3, pineapple: 2, blueberry: 1 },
   { double_apple: 12 }, { double_apple: 8, mint: 4 }, { double_apple: 11.9, mint: .1 },
 ]) {

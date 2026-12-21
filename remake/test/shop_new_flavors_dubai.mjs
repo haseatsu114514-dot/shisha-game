@@ -38,6 +38,16 @@ for (const [list, chapter] of [[SHOP_FLAVORS.filter(id => !(id in RELEASE)), 1],
 // ドバイ店: 日本の各店で扱ってきた葉を全部、重複なしで。第4章では全品が発売済み。
 assert.equal(DUBAI_SHOP_NAME, 'Dr.fookah ドバイ店');
 const everyShop = new Set([...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS]);
+assert(SHOP_FLAVORS.includes('strawberry') && WIDEHANGA_FLAVORS.includes('strawberry'), '市販のAH苺は地元と柚ヶ谷で買える');
+for (const id of ['afsahr_strawberry', 'dobaj_double_apple', 'absal_double_apple', 'dobaj_mint', 'absal_mint']) {
+  assert(!everyShop.has(id) && !DUBAI_FLAVORS.includes(id), `${id} はどの店にも並ばない`);
+  assert.equal(releasedFlavor(id, 5), false, `${id} は終盤も店頭に出せない`);
+}
+const { generatedFlavorArt } = await import('../js/daily/shop-product-art.js');
+assert(generatedFlavorArt('strawberry').url.endsWith('/strawberry.webp'), '市販のAH苺の箱は残す');
+assert(generatedFlavorArt('afsahr_strawberry').url.endsWith('/afsahr_strawberry.webp'), '大会支給の苺の箱は残す');
+assert.equal(DB.flavorById.afsahr_strawberry.not_for_sale, true);
+assert.equal(isTournamentFlavorLegal('afsahr_strawberry', 2), true, '県大会では支給された苺を使える');
 assert.equal(DUBAI_FLAVORS.length, everyShop.size, 'ドバイ店は重複なし');
 for (const id of everyShop) assert(DUBAI_FLAVORS.includes(id), `ドバイ店に ${id}`);
 for (const id of Object.keys(RELEASE)) assert(DUBAI_FLAVORS.includes(id), `ドバイ店に新フレーバー ${id}`);

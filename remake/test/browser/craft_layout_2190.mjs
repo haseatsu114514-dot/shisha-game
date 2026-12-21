@@ -84,6 +84,7 @@ await suite("craft-layout-2190", async check => {
       await session.waitBenchReady(cs);
       window.discoveryMix = steps.stepMix(cs);
     }, setup).then(async () => {
+      if (setup.chapter === 2) assert.equal(await page.locator(".reg-line").getAttribute("data-flavor"), "ストロベリー");
       for (const [id, g] of Object.entries(setup.grams)) for (let n = 0; n < g; n++) await page.locator(`[data-test="mix-plus-${id}"]`).click();
       await page.locator('[data-test="mix-ok"]').click();
       return page.evaluate(async () => { await window.discoveryMix; return structuredClone(window.__remake.state.recipes); });
@@ -96,11 +97,12 @@ await suite("craft-layout-2190", async check => {
       { peach_sorbet: { day: 6, tournament: true } }, "1g off is still close enough");
     assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 10, mint: 10 } }), {}, "a distant ratio is not a find");
     assert.deepEqual(await make({ mode: "rehearsal", chapter: 4, grams: { peach: 9, mint: 3 } }), {}, "store practice stays UXC04");
-    // 第2章の課題を満たす「いちごの酸っぱい顔」（1：1）で味覚不調による制限を確かめる。
-    assert.deepEqual(await make({ mode: "tournament", chapter: 2, distant: true, grams: { strawberry: 8, lemon: 7 } }), {},
-      "no find while the taste is distant");
-    assert.deepEqual(await make({ mode: "tournament", chapter: 2, grams: { strawberry: 8, lemon: 7 } }),
-      { mix_008: { day: 6, tournament: true } });
+    // 第2章は市販のAHでも支給のアフサールでも「いちごの酸っぱい顔」（1：1）を発見できる。
+    for (const id of ["strawberry", "afsahr_strawberry"]) {
+      const setup = { mode: "tournament", chapter: 2, grams: { [id]: 8, lemon: 7 } };
+      assert.deepEqual(await make({ ...setup, distant: true }), {}, "no find while the taste is distant");
+      assert.deepEqual(await make(setup), { mix_008: { day: 6, tournament: true } });
+    }
     // レシピ帳: 大会で見つけた一台は、まだ話を聞いていないので「PEPPERMINT仕込み」のメモを出さない（交流の時系列）
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"), s = core.newGame();

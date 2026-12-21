@@ -17,7 +17,7 @@ export function mixBase(reg, ids, capacity, grams, limit, familyOf) {
     if (leaf === id || !available.has(leaf) || Math.abs(delta) !== 1) return false;
     const rest = (mix[id] || 0) - delta, next = (mix[leaf] || 0) + delta;
     if (rest < 0 || next < 0 || next > limit(leaf)) return false;
-    // 同系統の別銘柄と交換すると課題量は変わらない。例：第2章の苺。
+    // レモンとアイスレモンなど、同系統の別銘柄と交換すると課題量は変わらない。
     if (delta < 0 || rest >= reg.min || familyOf(leaf) === reg.flavor) return true;
     const matching = Object.keys(mix).reduce((sum, key) => sum + (familyOf(key) === reg.flavor ? mix[key] : 0), 0);
     return matching - delta >= reg.min;

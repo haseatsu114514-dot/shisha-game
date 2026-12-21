@@ -474,7 +474,7 @@ await suite(suiteName, async (runCheck) => {
       s.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "complete" }, _ch2_eve_done: true, _ch2_preview_seen: true };
       for (const who of ["ageha", "kumicho", "kuraudo", "pakki", "samechan", "dr_charcoal", "sensu", "hajime", "sumi"]) { s.flags[`_intro_${who}`] = true; s.met[who] = true; }
       const model = await import("./js/chapters/ch2-tournament-state.js");
-      const p = model.startAttempt(s, { holes: { score: 88 }, heat: { score: 90 }, pack: "normal", mix: { strawberry: 8, mint: 4 },
+      const p = model.startAttempt(s, { holes: { score: 88 }, heat: { score: 90 }, pack: "normal", mix: { afsahr_strawberry: 8, mint: 4 },
         careHistory: [{ score: 90 }, { score: 92 }], total: 90, parts: { holes: 88, heat: 90, shisha: 86, care1: 90, care2: 92 } });
       // 途中の板は、最終評価だけにする前（FVO01）に始めた試合の保存だけに残る。
       delete p.finalOnly; p.comparisonBallot = true;
@@ -1527,11 +1527,17 @@ await suite(suiteName, async (runCheck) => {
         (await import("./js/craft/session.js")).craftTest.auto = skill;
         (await import("./js/vn/engine.js")).vnTest.turbo = true;
         // 制作の自動入力はそのまま、勝者発表と投票は実際の画面を操作する。
-        if (skill === "good") Object.assign(window.__remake, { craftTest: {}, vnTest: {} });
+        if (skill === "good") {
+          Object.assign(window.__remake, { craftTest: {}, vnTest: {} });
+          // 1対0でも勝つため、2票以上の再戦は台を作る時だけ蒸らしの条件を固定（offset +.025、transfer 1.04）。
+          window.battleRandom = Math.random;
+          Math.random = () => .75;
+        }
       }, skill);
       await duel.tap();
       await waitScene(page, "craft");
       if (skill === "good") {
+        await page.evaluate(() => { Math.random = window.battleRandom; delete window.battleRandom; });
         const wheel = page.locator('.rf[data-kind="duel"][data-reveal="winner"]');
         await wheel.waitFor({ timeout: 90000 });
         assert.equal(await wheel.getAttribute("data-winner"), "hajime");
@@ -1541,7 +1547,7 @@ await suite(suiteName, async (runCheck) => {
         assert.equal(await votes.locator(".ballot-progress li").count(), 3);
         for (let i = 0; i < 3; i++) {
           const next = votes.locator(".ballot-next");
-          await page.waitForFunction(() => document.querySelector('[data-test="rival-ballots"] .ballot-next')?.dataset.kind !== "vote");
+          await votes.locator(`.ballot-next[data-kind="${i === 2 ? "last" : "next"}"]`).waitFor();
           await votes.locator(".ballot-hero img").evaluate(img => img.decode());
           assert.equal(await votes.getAttribute("data-judge"), await votes.locator(".ballot-progress li").nth(i).getAttribute("data-judge"));
           if (i === 2) assert(Number(await votes.locator(".ballot-lane.me .ballot-score").textContent()) >= 2);

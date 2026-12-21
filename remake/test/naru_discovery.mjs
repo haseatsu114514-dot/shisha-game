@@ -43,7 +43,7 @@ const sample = learned => ({ flags: {}, day: 5, growth: { nodes: learned ? ["M-W
 const options = { via: "tournament" };
 assert.equal(discoverRecipe(sample(true), { double_apple: 5, mint: 7 }, options), null, "3g差は範囲外");
 assert.equal(discoverRecipe(sample(true), { double_apple: 6, mint: 4, lemon: 2 }, options), null);
-assert.equal(discoverRecipe(sample(true), { double_apple: 6, mint: 2, absal_mint: 4 }, options), base);
+assert.equal(discoverRecipe(sample(true), { double_apple: 6, mint: 2, cool_mint: 4 }, options), base);
 assert.equal(discoverRecipe(sample(true), mix, { ...options, recipes: [{ ...base, scene_unlock: "research" }] }), null);
 for (const [grams, found] of [[58, true], [57.99, false], [92, true], [92.01, false]]) {
   const s = sample(true);

@@ -29,7 +29,7 @@ assert.deepEqual(s.flavorMastery,{lemon:3,mint:3},'6g + 6g splits experience equ
 s.flavorMastery={};
 gainFlavorExperience(s,{lemon:9,mint:3},6,DB.flavorById);
 assert.deepEqual(s.flavorMastery,{lemon:4.5,mint:1.5});
-gainFlavorExperience(s,{dobaj_mint:12},6,DB.flavorById);assert.equal(masteryLevel(s,'mint'),2);
+gainFlavorExperience(s,{cool_mint:12},6,DB.flavorById);assert.equal(masteryLevel(s,'mint'),2);
 for(let i=0;i<30;i++)gainFlavorExperience(s,{lemon:12},6,DB.flavorById);
 assert.equal(s.flavorMastery.lemon,60);assert.equal(masteryBonus(s,{lemon:12}),8);
 assert(Math.abs(masteryBonus(s,{lemon:1,orange:11})-8/12)<1e-12,'tiny amount cannot confer full bonus');
@@ -327,11 +327,21 @@ console.log('PASS #1279 tournament candidates and injected mixes reject trial an
  for (let i = 0; i < 10; i++) mix = exchange(mix, 'mint', 1);
  assert.deepEqual(mix, {lemon:2,rose:0,mint:10});
  assert.equal(exchange(mix, 'honey', 1), null);
- const berry = base(2, ['afsahr_strawberry','strawberry','mint']);
- const both = berry.exchange({afsahr_strawberry:4,mint:8}, 'strawberry', 1);
- assert.deepEqual(both, {afsahr_strawberry:3,strawberry:1,mint:8});
- assert.equal(berry.exchange(both, 'mint', 1), null);
- assert.equal(berry.exchange(both, 'strawberry', -1).afsahr_strawberry, 4);
+ const citrus = base(1, ['lemon','ice_lemon','mint']);
+ const both = citrus.exchange({lemon:2,mint:10}, 'ice_lemon', 1);
+ assert.deepEqual(both, {lemon:1,ice_lemon:1,mint:10});
+ assert.equal(citrus.exchange(both, 'mint', 1), null);
+ assert.equal(citrus.exchange(both, 'ice_lemon', -1).lemon, 2);
+ const berry = base(2, ['afsahr_strawberry','mint']);
+ const minimum = berry.exchange({afsahr_strawberry:5,mint:7}, 'mint', 1);
+ assert.deepEqual(minimum, {afsahr_strawberry:4,mint:8});
+ assert.equal(berry.exchange(minimum, 'mint', 1), null);
+ assert.equal(berry.exchange(minimum, 'strawberry', 1), null);
+ const stocked = base(2, ['afsahr_strawberry','strawberry','mint']);
+ const berries = stocked.exchange(minimum, 'strawberry', 1);
+ assert.deepEqual(berries, {afsahr_strawberry:3,strawberry:1,mint:8});
+ assert.equal(stocked.exchange(berries, 'mint', 1), null);
+ assert.equal(stocked.exchange(berries, 'strawberry', -1).afsahr_strawberry, 4);
 }
 // #1924: Chapter 5 promises one leaf and exactly 12g, regardless of bowl capacity.
 const equipment = JSON.parse(fs.readFileSync(new URL('../../data/equipment.json',import.meta.url))).equipment;
@@ -343,9 +353,12 @@ for (const bowl of equipment.filter(e=>e.type==='bowl')) {
   assert.equal(evaluateMix(cup).regOk,grams===12,`${bowl.id}: ${grams}g`);
  }
 }
-for (const mix of [{double_apple:11,mint:1},{double_apple:12,mint:1},{mint:12},{double_apple:6,absal_double_apple:6}]) {
+// 同系統でも2銘柄なら単品とは扱わない。実在しない葉での失格と区別して検証。
+DB.flavorById.apple_spice = { ...DB.flavorById.double_apple, id: 'apple_spice' };
+for (const mix of [{double_apple:11,mint:1},{double_apple:12,mint:1},{mint:12},{double_apple:6,apple_spice:6}]) {
  assert.equal(evaluateMix({mode:'tournament',equip:{bowl:'suyaki_hagal'},mix}).regOk,false,'12g must be a single leaf');
 }
+delete DB.flavorById.apple_spice;
 assert.equal(evaluateMix({mode:'tournament',mix:{double_apple:12,mint:0}}).regOk,true);
 for (const [chapter,required,min] of [[1,'lemon',2],[2,'afsahr_strawberry',4],[3,'chocolate',4]]) {
  s.chapter=chapter;

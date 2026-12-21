@@ -61,6 +61,8 @@ await suite("shop-ui", async check => {
     await page.locator('[data-test="sheet-shop-enter"]').waitFor();
     await noCopy(shop);
     await press("shop-enter");
+    await page.locator('[data-test="sheet-buy-strawberry"]').waitFor();
+    assert.equal(await page.locator('[data-test="sheet-buy-afsahr_strawberry"]').count(), 0);
     await page.locator(".s-shop-filter").filter({ hasText: "刺激" }).tap();
     await press("detail-mint");
     await page.locator(".s-flavor-guide-more button").tap();

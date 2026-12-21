@@ -84,7 +84,7 @@ assert.deepEqual(flavorKnowledge(byId.mint, 5).effect, { aroma: MASTERY_EFFECT_M
 assert.equal(flavorKnowledge(byId.mint, 0).level, 1);
 assert.equal(flavorKnowledge(byId.mint, 9).level, 5);
 
-// 熟練度は系統ごと。同じ味のメーカー違いを使い込んでいれば、新しい缶でもよく分かる
+// 熟練度は系統ごと。ミントを使い込んでいれば、初めてのクールミントでもよく分かる
 const family = flavors.find(f => f.family && flavors.some(g => g.id !== f.id && g.family === f.family));
 if (family) {
   const sibling = flavors.find(g => g.id !== family.id && g.family === family.family);
