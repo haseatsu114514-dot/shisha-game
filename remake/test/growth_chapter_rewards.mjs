@@ -54,6 +54,7 @@ async function runner(name,progress,exposed){
     stepSteamTime:noop,runSteamDodge:noop,runPull:async()=>true,
     runCare:async cs=>{cs.careHistory.push({score:100});},finalize:noop,
     naruTastingCategory:()=>"steady",craftReviewLines:()=>[],servedEvaluationLines:()=>[],
+    gainBattleMastery:()=>[],notifyMastery:()=>{},
   };
   const context=vm.createContext({AbortController,console});
   let source=fs.readFileSync(new URL(`../js/chapters/${name}.js`,import.meta.url),"utf8");
