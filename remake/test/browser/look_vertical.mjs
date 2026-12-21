@@ -4510,10 +4510,13 @@ await suite(suiteName, async (runCheck) => {
     await confirm.tap();
     await page.waitForFunction(() => window.vtStepDone);
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 9);
-    await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", skins: { hose: "mint" }, setup: { mix: { mint: 3, double_apple: 9 } } });
+    await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", skins: { hose: "mint", mouthpiece: "lagoon" }, setup: { mix: { mint: 3, double_apple: 9 } } });
     await page.setViewportSize(SHORT.viewport);
     const hose = page.locator('.vtc-pull-pose [data-hose-skin="mint"]:visible');
     await page.locator('.vtc-pull-pose.hold [data-hose-skin="mint"]').waitFor();
+    const mouthpiece = page.locator('.vtc-pull-pose canvas[data-mouthpiece="lagoon"]:visible');
+    await page.locator('.vtc-pull-pose.hold canvas[data-mouthpiece="lagoon"]').waitFor();
+    assert.equal(await mouthpiece.count(), 1);
     assert.equal(await hose.count(), 1);
     const pullGuide = [
       "「吸う」で針を止め、左の下げ吸いで冷まし、右の上げ吸いで温めろ",
@@ -4584,6 +4587,8 @@ await suite(suiteName, async (runCheck) => {
       await page.locator(".vtc-pull-art.exhaling canvas.pull-smoke").waitFor();
       assert.equal(await hose.count(), 1);
       assert.match(await hose.locator("image").getAttribute("href"), /craft-pull-hajime-exhale\.webp$/);
+      assert.equal(await mouthpiece.count(), 1);
+      assert(await mouthpiece.evaluate(tip => tip.parentNode.classList.contains("rest") && tip.width > tip.clientWidth));
     }
     await page.waitForFunction(() => document.querySelector(".vtc-coach .vtc-say")?.textContent.includes("「提供する」"));
     assert.match(await serve.innerText(), /提供/);

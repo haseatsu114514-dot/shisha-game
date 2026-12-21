@@ -12,7 +12,7 @@ import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { RAMUNE, giveRamune } from "../core/ramune.js";
-import { TOOL_SKINS, claimSkin, nextToolSkin, ownsSkin } from "../core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
 import { SE } from "../core/audio.js";
@@ -245,18 +245,20 @@ function showLineup(g, box, initial) {
         ]),
       ]));
     }
-    if (rank === "A" && g.aSkins?.length) {
-      const next = nextToolSkin(state, g);
-      items.unshift(el("div.kuji-skins", [
-        el("b", { text: "A賞限定　ホースとトングのスキン" }),
-        ...g.aSkins.map((id, i) => {
-          const skin = TOOL_SKINS[id];
+    const skins = rank === "A" ? g.aSkins : rank === "B" ? g.bMouthpieces : null;
+    if (skins?.length) {
+      const tips = rank === "B";
+      const next = tips ? nextMouthpiece(state, g) : nextToolSkin(state, g);
+      items.unshift(el(tips ? "div.kuji-mouthpieces" : "div.kuji-skins", [
+        el("b", { text: tips ? "B賞限定　マウスピースの着せ替え" : "A賞限定　ホースとトングのスキン" }),
+        ...skins.map((id, i) => {
+          const skin = tips ? MOUTHPIECES[id] : TOOL_SKINS[id];
           const received = ownsSkin(state, id);
           return el(`div.kuji-skin${received ? ".is-claimed" : skin === next ? ".is-next" : ""}`, [
-            el("span.kuji-skin-art", { html: hosePreview(skin) }),
+            tips ? el("img.kuji-mouthpiece-art", { src: skin.image, alt: "" }) : el("span.kuji-skin-art", { html: hosePreview(skin) }),
             el("div.kuji-skin-copy", [
               el("b", { text: skin.name }),
-              el("small", { text: received ? "受取済み" : skin === next ? "次のA賞" : `A賞${i + 1}回目` }),
+              el("small", { text: received ? "受取済み" : skin === next ? `次の${rank}賞` : `${rank}賞${i + 1}回目` }),
             ]),
           ]);
         }),
@@ -300,12 +302,19 @@ function lineupCard(g, box, rank, list, rest, names, header) {
     : samples[0].p.type === "stand" ? "シーシャ台・機材"
     : `${first.replace(/（.*$/, "")} ほか`;
   const skin = rank === "A" && available.length && nextToolSkin(state, g);
+  const tip = rank === "B" && available.length && nextMouthpiece(state, g);
+  const art = p => prizeArt(p, 72, portraitMotion() && portraitOnly());
   return el("button.kuji-lineup", {
     dataset: { test: `kuji-${g.id}-lineup-${rank}` },
     onclick: () => showLineup(g, box, rank),
   }, [
     ...header,
-    el("span.kuji-lineup-art", samples.map(({ p }) => prizeArt(p, 72, portraitMotion() && portraitOnly()))),
+    el("span.kuji-lineup-art", tip ? [
+      art(samples[0].p),
+      el("span.kuji-mouthpiece-offer", { "aria-label": `マウスピース「${tip.name}」付き` }, [
+        "＋", el("img.kuji-mouthpiece-art", { src: tip.image, alt: "" }),
+      ]),
+    ] : samples.map(({ p }) => art(p))),
     skin ? el("span.kuji-prize-names", [
       "機材ほか",
       el("span.kuji-skin-offer", { text: "スキン付き", style: { "--tone": skin.base } }),
@@ -462,6 +471,9 @@ function openKujiGuide({ g, box }) {
   if (g.aSkins?.length) {
     const names = g.aSkins.map(id => `「${TOOL_SKINS[id].name}」`).join("、");
     lines.push(paragraph(`このくじでA賞を引くと、${names}の順に限定色が1色ずつもらえる。各色一度だけ。持ち物の「シーシャ用品」でホースとトングを別々に着せ替えられる。性能は変わらない。`));
+  }
+  if (g.bMouthpieces?.length) {
+    lines.push(paragraph(`このくじでB賞を引くたびに、景品と一緒にマウスピースが1つもらえる。全${g.bMouthpieces.length}種類、各1回まで。持ち物の「シーシャ用品」で見た目だけを変えられる。`));
   }
   if (firstBOffer(g)) lines.push(paragraph("この店で初めてB賞を引くと、火種1つと基本経験値20がもらえる。補充や周回をまたいでも、各店で一度だけ。"));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
@@ -630,6 +642,8 @@ function takeTicket(g, box, pay = "money") {
   }
   const skin = prize.rank === "A" && nextToolSkin(state, g);
   if (skin && claimSkin(state, skin.id)) shown = { ...shown, aSkin: skin.id };
+  const tip = prize.rank === "B" && nextMouthpiece(state, g);
+  if (tip && claimSkin(state, tip.id)) shown = { ...shown, bMouthpiece: tip.id };
   const extras = (last && box.lastOne ? [box.lastOne] : []).map((ex) => withDupe(ex, grant(ex, price)));
   if (last) {
     const gift = settleGrowth()?.claimed.find(({ grade }) => grade === g.id);

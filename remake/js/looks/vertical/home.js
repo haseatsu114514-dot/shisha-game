@@ -16,6 +16,7 @@ import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
 import { rigModelName } from "./craft/rig-model.js";
+import { mountDeskMouthpiece } from "./craft/hose.js";
 import { addHomeWindowRain, lightHomeRig } from "./home-light.js";
 import { icon } from "./frame.js";
 
@@ -161,7 +162,8 @@ export function createHomeScene(frame) {
   function paintRoom() {
     const url = sceneBg(HOME_SHISHA_BG, "night").url || "";
     const hose = equippedSkin(state, "hose");
-    const sig = [url, hose?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
+    const tip = equippedSkin(state, "mouthpiece");
+    const sig = [url, hose?.id, tip?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
@@ -170,6 +172,7 @@ export function createHomeScene(frame) {
       lightHomeRig(rig, false, hose);
       addHomeWindowRain(rig.ownerSVGElement);
       const name = rigModelName({ mode: "home", equip: { rig: rig.dataset.homeRig } });
+      mountDeskMouthpiece(rig.querySelector("image[data-held]"), name, tip);
       gear = servingGear(name, { equip: state.equip });
       gearName.textContent = gear.label;
       // 切替前の画像が遅れて届いても今の装備に重ねない。

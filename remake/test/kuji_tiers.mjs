@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { equipmentFinish, mountedEquipmentArt } from "../js/craft/equipment-style.js";
-import { TOOL_SKINS, ownsSkin, nextToolSkin, claimSkin, equipSkin, equippedSkin } from "../js/core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES, ownsSkin, nextToolSkin, claimSkin, equipSkin, equippedSkin } from "../js/core/tool-skins.js";
 
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const kuji = read("../../data/kuji.json");
@@ -84,6 +84,30 @@ for (const [id, [price, chapter, shop]] of Object.entries(TIERS)) {
   assert.equal(claimSkin(save, "missing"), null);
   assert.equal(equipSkin(save, "hose", "missing"), false);
   assert.equal(equipSkin(save, "bowl", colors[0]), false);
+}
+
+// B賞は全20案。A賞の色を持っているセーブでも、道具を混同しない。
+{
+  const tips = Object.values(kuji.grades).flatMap(g => {
+    assert.equal(g.bMouthpieces.length, g.prizes.reduce((n, p) => n + (p.rank === "B" ? p.count : 0), 0));
+    return g.bMouthpieces;
+  });
+  assert.equal(new Set(tips).size, 20);
+  assert.deepEqual([...tips].sort(), Object.keys(MOUTHPIECES).sort());
+  const old = { flags: { _kuji_tool_skins: { unlocked: { mint: true }, hose: "mint", tongs: null } } };
+  assert.equal(equippedSkin(old, "mouthpiece"), null);
+  assert.equal(equipSkin(old, "mouthpiece", "mint"), false);
+  for (const id of tips) {
+    assert.equal(equipSkin(old, "mouthpiece", id), false);
+    assert.equal(claimSkin(old, id), MOUTHPIECES[id]);
+    assert.equal(equipSkin(old, "hose", id), false);
+    assert.equal(equipSkin(old, "tongs", id), false);
+    assert.equal(equipSkin(old, "mouthpiece", id), true);
+    assert.equal(equippedSkin(old, "mouthpiece"), MOUTHPIECES[id]);
+    assert.equal(equipSkin(old, "mouthpiece", null), true);
+    assert.equal(equippedSkin(old, "mouthpiece"), null);
+    assert.equal(equippedSkin(old, "hose").id, "mint");
+  }
 }
 
 // 2. 景品の参照先が実在し、種類が合い、その章より先の品を出さない。

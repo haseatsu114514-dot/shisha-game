@@ -455,6 +455,18 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 }
 .vt-kj :is(.kuji-first-s, .kuji-skin-reward, .kuji-first-b) b { color: #fff3d9; }
 .kuji-card .kuji-skin-reward svg { display: block; width: 6.5em; }
+.kuji-card .kuji-mouthpiece-reward {
+  display: flex; align-items: center; gap: .9em; font-weight: 700;
+}
+.kuji-card .kuji-mouthpiece-reward img {
+  width: 1.5em; height: 4em; object-fit: contain; transform: rotate(19deg);
+  filter: drop-shadow(0 0 .15em #b9fcff90);
+}
+.vt-kj .kuji-card:not(.kuji-short) .kuji-mouthpiece-reward {
+  padding: .12em .8em; border: 2px solid var(--kj-letter); border-radius: .5em;
+  background: linear-gradient(110deg, #21598a, #1b214d); line-height: 1.5;
+}
+.vt-kj .kuji-mouthpiece-reward b { color: #fff3c4; }
 .kuji-card .kuji-first-s img { width: 2.2em; height: 1.8em; object-fit: contain; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-first-s { column-gap: .4em; }
 .vt-kj .kuji-short .kuji-first-s { text-wrap: balance; line-height: 1.15; }
@@ -520,9 +532,9 @@ body.reduce-shake .vt-kj .kuji-card::after { animation: none; }
 .vt-kj .kuji-multi-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
 .vt-kj .kuji-multi-cards > .kuji-card.kuji-short:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* ラストワン込みの6段目は横長の1枚。品名の長い景品と重複が並んでも、下の操作を押せるようにする。 */
-.kuji-overlay.vt-kj.kuji-multi:has(.kuji-multi-cards[data-n="11"]) { padding-block: 14px; }
-.vt-kj .kuji-multi-cards[data-n="11"] { row-gap: 8px; margin-bottom: 12px; }
-.vt-kj .kuji-multi-cards[data-n="11"] .kuji-short .kj-body { gap: 2px; padding-block: 4px; }
+.kuji-overlay.vt-kj.kuji-multi:has(.kuji-multi-cards[data-n="11"], .kuji-mouthpiece-reward) { padding-block: 14px; }
+.vt-kj .kuji-multi-cards:is([data-n="11"], :has(.kuji-mouthpiece-reward)) { row-gap: 8px; margin-bottom: 12px; }
+.vt-kj .kuji-multi-cards:is([data-n="11"], :has(.kuji-mouthpiece-reward)) .kuji-short .kj-body { gap: 2px; padding-block: 4px; }
 .vt-kj .kuji-multi-cards[data-n="11"] > .kuji-short:last-child { min-height: 124px; }
 .vt-kj .kuji-card.kuji-short {
   min-height: 152px; display: grid; grid-template-columns: 98px minmax(0, 1fr); align-items: center; text-align: left;
@@ -542,6 +554,14 @@ body.reduce-shake .vt-kj .kuji-card::after { animation: none; }
 .vt-kj .kuji-short.rank-LAST .kuji-rank { font-size: 27px; }
 .vt-kj .kuji-short .kuji-name { width: 100%; overflow-wrap: anywhere; color: #fff; font-size: 27px; line-height: 1.2; text-wrap: balance; }
 .vt-kj .kuji-short :is(.kuji-hidane, .kuji-dupe) { font-size: 25px; color: #ffe19d; padding: 0; border: none; background: none; }
+.vt-kj .kuji-short .kuji-mouthpiece-reward { gap: .4em; font-size: 27px; line-height: 1.16; }
+.vt-kj .kuji-short .kuji-mouthpiece-label { color: var(--kj-letter); }
+.kuji-short .kuji-mouthpiece-reward img { width: .85em; height: 2.25em; }
+/* 高さに余裕のない画面で札が9枚以上のときは、画像と品名を一行にして初回特典やくじ券も収める。 */
+@media (min-aspect-ratio: 1/2) {
+  .kuji-multi-cards:has(> :nth-child(9)) .kuji-mouthpiece-label { display: none; }
+  .kuji-multi-cards:has(> :nth-child(9)) .kuji-mouthpiece-reward img { height: 1.54em; }
+}
 .vt-kj .kuji-card.kuji-short.kuji-facedown {
   background: linear-gradient(108deg,#42379d, #1f1e56 80%) padding-box, var(--kj-trim) border-box;
 }

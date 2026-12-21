@@ -2,6 +2,8 @@
 // 時間を進めるのは絵が見えている間だけ。葉や熟練度は動かさない。
 import { playSe, preloadBubbling, startBubbling } from "../../core/audio.js";
 import { smokeAllowed } from "../../core/smoke.js";
+import { state } from "../../core/state.js";
+import { equippedSkin } from "../../core/tool-skins.js";
 import { el } from "../../core/util.js";
 import { servedArt } from "../../craft/served-art.js";
 import { forwardBreath, loadBreath } from "./home-smoke.js";
@@ -17,8 +19,17 @@ export function createHomeBreath(picture) {
 
   function preload() {
     preloadBubbling();
-    if (!tip.src) {
-      tip.src = servedArt("home_mouthpiece");
+    const skin = equippedSkin(state, "mouthpiece");
+    const src = skin?.home || servedArt("home_mouthpiece");
+    if (tip.getAttribute("src") !== src) {
+      if (skin) tip.dataset.mouthpieceSkin = skin.id;
+      else delete tip.dataset.mouthpieceSkin;
+      tip.onerror = skin ? () => {
+        tip.onerror = null;
+        delete tip.dataset.mouthpieceSkin;
+        tip.src = servedArt("home_mouthpiece");
+      } : null;
+      tip.src = src;
       void tip.decode().catch(() => {});
     }
     if (smokeAllowed() && !document.body.classList.contains("reduce-shake")) ready ??= loadBreath();
