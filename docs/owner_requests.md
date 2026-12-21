@@ -9,6 +9,17 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-22 日常でレシピを知る（RCE01〜04）
+
+オーナー（レシピの三層化 #5940 を見て）「これ程よく日常やスポットでレシピを閃いたり人伝いで知ったりみたいなイベントを入れたい　あとは他の店に行った時にこれ何が入ってるんですかってやりとりから知ったり」「うまいことバランスをとって実装して」。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| RCE01 | ✅ 本PR | **日常やスポットでひらめく** → 家や宿で休んだ後・サクッとジム・喫茶こはく・東京の公園・クラブSEAMで6件。食べ物や匂いから、はじめが自分で配合を思いつく。 |
+| RCE02 | ✅ 本PR | **人づてに知る** → tonariの常連の注文、神崎の店、湯処の受付、スークのスパイス屋、ドバイの宿のなるから5件。 |
+| RCE03 | ✅ 本PR | **他の店で「これ、何が入ってるんですか」** → 地元・柚ヶ谷・東京・ドバイの12の店で1件ずつ。KEMURIYAだけは中身を当てる二択（どちらでも同じ配合を教わる）。 |
+| RCE04 | ✅ 本PR | **バランス** → 一度読んだら3日は出ない。長い話の後や、誰かが居合わせる来店には重ねない。通常発見30件のうち7件は自力の発見だけに残す。能力・好感度・採点は動かさず、収集数も出さない。間隔は `recipe-encounters-model.js` の `MEET_GAP_DAYS`。 |
+
 ## 2026-12-21 つむぎのタブレットと第5章のバイト動機（TSG61）
 
 オーナー「新しいタブレットや機材を買いたいし時間もできたからバイトするって感じで」。ゲーム中につむぎがタブレットを買い替える場面は置かない（ひびの入った今の端末の絵を差し替える手間を避ける）。
