@@ -510,6 +510,53 @@ await suite("ch5-full-flow", async check => {
     }, { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   }
 
+  // 89日目の宿から期限の朝へ。電話の前後で「つづきから」を選んでも二度は呼び出されない。
+  for (const [region, room, route] of [
+    ["tokyo", "ch5_tokyo_attic", /東京から戻り/],
+    ["dubai", "ch5_dubai_guest", /ドバイから東京を経て/],
+  ]) {
+    await check(`chapter-five-deadline-${region}`, async page => {
+      await seedChapterFive(page);
+      await page.evaluate(async region => {
+        const { state, save } = await import("./js/core/state.js");
+        state.day = state.flags._ch5.startDay + 88;
+        state.slot = 1;
+        Object.assign(state.flags, { _ch2_region: region, _ch5_tokyo_attic: true, _intro_ch5_catering_business: true });
+        if (region === "dubai") Object.assign(state.flags, {
+          _ch5_dubai_guest: true, _ch5_dubai_letter: true, _ch5_dubai_ticket: false, _ch5_dubai_flights: 1,
+        });
+        save();
+      }, region);
+      await loadSlot(page);
+      await page.locator(dt("vt-chip-wide")).tap();
+      await page.locator(".vt-map.overview").waitFor();
+      await page.locator(dt("vt-pin-" + room)).tap();
+      await page.locator(`.vt-pin[data-spot="${room}"][aria-current="true"]`).waitFor({ state: "attached" });
+      await page.locator(dt("vt-a")).tap();
+      const screen = page.locator(".vt-shell");
+      const deadline = screen.getByText(route);
+      await deadline.waitFor({ timeout: 60000 });
+      await loadSlot(page);
+      await deadline.waitFor();
+      assert.match(await deadline.innerText(), /90日目の朝/);
+      assert.equal(await page.locator("#bg .bg-img.show").last().getAttribute("data-scene-bg"), "bg_tonari_inside_day.png");
+      const before = await get(page);
+      assert.deepEqual([before.day, before.slot, before.flags._ch2_region, before.flags._ch5.read.ch5_deadline], [140, 0, "home", undefined]);
+      await screen.getByText("続きを読む", { exact: true }).tap();
+      const sendoff = screen.getByText("tonariの店長　はじめ", { exact: true });
+      await sendoff.waitFor();
+      const calls = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog()
+        .filter(line => line.text.includes("休業の札を掛けた")).length);
+      assert.equal(calls, 1);
+      await loadSlot(page);
+      await sendoff.waitFor();
+      const { day, money, stamina, flags } = await get(page);
+      assert.deepEqual([day, money, stamina, flags._ch2_region], [before.day, before.money, before.stamina, "home"]);
+      assert.deepEqual([flags._ch5.matchDay, flags._ch5.read.ch5_deadline, flags._ch5.part], [day, true, "match"]);
+    }, { pageEntry: baseURL + "?look=vertical", pageReadySelector: dt("vt-title-new"),
+      viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  }
+
   await check("chapter-five-prep-blocks-low-stamina-and-allows-rest", async page => {
     await seed(page);
     await page.evaluate(async () => {

@@ -119,8 +119,11 @@ assert.equal(def.untilDay, early.day + 1);
 const oldBooking = structuredClone(early);
 oldBooking.day = 150;
 oldBooking.flags._ch5.matchDay = 151;
+oldBooking.flags._ch2_region = "tokyo";
 core.setState(oldBooking);
 assert.equal(def.untilDay, 151);
+assert.equal(progress.returnForChapterFiveDeadline(oldBooking), null);
+assert.equal(oldBooking.flags._ch2_region, "tokyo");
 assert.equal(progress.chapterFiveDeadlineDue(oldBooking), false);
 assert.equal(progress.completeChapterFiveScene(oldBooking, "ch5_deadline"), false);
 assert.equal(oldBooking.flags._ch5.matchDay, 151);
@@ -158,6 +161,41 @@ assert.equal(progress.chapterFiveDeadlineDue(scheduled), false);
 assert.equal(progress.completeChapterFiveScene(scheduled, "ch5_deadline"), false);
 assert.equal(progress.completeChapterFiveScene(scheduled, "ch5_timeout"), false);
 assert.equal(progress.beginChapterFiveMatch(scheduled), true);
+
+// 宿泊中の89日目には帰らない。期限の朝の帰路で行動・所持品・成長を精算し直さない。
+assert.equal(progress.CH5_SCENE_BG.ch5_deadline, "bg_tonari_inside_day");
+for (const [region, lodging] of [["home", null], ["tokyo", "bg_mukai_attic"], ["dubai", "bg_dubai_sheikh_residence"]]) {
+  const trip = structuredClone(fresh);
+  trip.flags._ch2_region = region;
+  if (region === "dubai") Object.assign(trip.flags, { _ch5_dubai_ticket: false, _ch5_dubai_flights: 1 });
+  core.setState(trip);
+  const beforeReturn = structuredClone(trip);
+  assert.equal(progress.returnForChapterFiveDeadline(trip), null);
+  assert.equal(def.wakeBackground(), lodging);
+  assert.deepEqual(trip, beforeReturn);
+  trip.day++; trip.slot = 0;
+  const expected = structuredClone(trip);
+  expected.flags._ch2_region = "home";
+  if (region === "dubai") expected.flags._ch5_dubai_back_day = trip.day;
+  assert.equal(def.wakeBackground(), region === "home" ? null : "bg_tokyo_station");
+  assert.equal(progress.returnForChapterFiveDeadline(trip), region === "home" ? null : region);
+  assert.equal(progress.returnForChapterFiveDeadline(trip), null);
+  assert.deepEqual(trip, expected);
+  assert(progress.completeChapterFiveScene(trip, "ch5_deadline"));
+  // 旧版で電話を読んだ直後に中断した場合。進行と日付を変えず、現在地だけ補う。
+  trip.flags._ch2_region = region;
+  const resumed = JSON.parse(JSON.stringify(trip));
+  progress.returnForChapterFiveDeadline(resumed);
+  assert.equal(resumed.flags._ch2_region, "home");
+  assert.equal(resumed.flags._ch5.matchDay, 150);
+  assert.equal(progress.completeChapterFiveScene(resumed, "ch5_deadline"), false);
+  assert(progress.beginChapterFiveMatch(resumed));
+  resumed.flags._ch2_region = region;
+  progress.returnForChapterFiveDeadline(resumed);
+  assert.equal(resumed.flags._ch2_region, "home");
+  assert.equal(resumed.flags._ch5.part, "match");
+}
+core.setState(fresh);
 
 // 期限前の選択が残っていても、当日に電話・研究所のどちらからも翌日を予約できない。
 const pending = structuredClone(fresh);

@@ -48,7 +48,7 @@ import {
   chapterFivePreparation, chapterFivePrepPending, recordChapterFivePrepTrial, recordChapterFivePrepAdjustment,
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA_NOTE,
   chapterFivePrepScene, CH5_PREP_TRIALS, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
-  chapterFiveDeadlineDay, chapterFiveDeadlineReached, recordChapterFiveScheduleDecision,
+  chapterFiveDeadlineDay, chapterFiveDeadlineReached, chapterFiveDeadlineDue, recordChapterFiveScheduleDecision,
 } from "./ch5-progress.js";
 import { SUMI_TRIAL_FLAG, SUMI_TRIAL_INTRO, SUMI_TRIAL_STAMINA, sumiTrialOffered, sumiTrialFeedbackPending,
   sumiTrialResult, recordSumiTrial, finishSumiTrialFeedback, declineSumiTrialTonight, sumiTrialScene } from "./ch5-sumi-trial.js";
@@ -193,7 +193,11 @@ export function chapterFiveDailyDefinition(io) {
     // 東京にいる時も、地元へ瞬間移動させない（false はループを止めるので返さない）。
     beforeInvitation: destination => inTokyo() || inDubai() || travelToLocalInvitation(destination),
     // 東京の屋根裏でも寝る前の家シーシャを選べる（台を持って行く・VOL12。FIN10 の「出さない」を更新）。
-    wakeBackground: () => inTokyo() ? tokyoWakeBackground() : inDubai() ? dubaiWakeBackground() : null,
+    wakeBackground: () => {
+      // 期限の朝は宿から地図に出ず、東京を通って店へ戻る。帰郷の確定は当日の保存から再開する場合と共通。
+      if ((inTokyo() || inDubai()) && chapterFiveDeadlineDue(state)) return "bg_tokyo_station";
+      return inTokyo() ? tokyoWakeBackground() : inDubai() ? dubaiWakeBackground() : null;
+    },
     spotById: id => [CH5_CALL_SPOT, CH5_CITY_SHOP, TO_TOKYO_SPOT, ...TOKYO_SPOTS, TO_DUBAI_SPOT, ...DUBAI_SPOTS, ...cityRegularSpots()].find(spot => spot.id === id) || chapterFiveShopById(id)
       || chapterFiveDubaiLeisureById(id) || (id === CATERING_SPOT_ID ? chapterFiveCateringSpot() : null)
       || (id === CH5_LAB_SPOT.id ? CH5_LAB_SPOT : null),
