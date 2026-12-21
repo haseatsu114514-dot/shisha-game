@@ -318,7 +318,7 @@ vm.runInContext(transitionSource.slice(metricStart,metricEnd)+'\n'+transitionSou
 const manifest=JSON.parse(await read('data/manifest.json'));
 test('Cocotan keeps every expression when switching portrait styles', () => {
  for (const choice of ['classic','new','latest']) {
-  for (const face of ['normal','smile','excited','evil','angry','surprise','smoke','rainbow']) {
+  for (const face of ['normal','smile','excited','blaze','evil','angry','surprise','smoke','rainbow']) {
    const p = resolver.resolvePortrait(manifest,'pakki',face,choice);
    assert.equal(p.face,face,choice);
    assert.ok(manifest.webp.includes(p.rel),p.rel);

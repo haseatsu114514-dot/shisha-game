@@ -168,6 +168,7 @@
   "pakki": {
    "faces": [
     "angry",
+    "blaze",
     "evil",
     "excited",
     "normal",
@@ -1747,6 +1748,11 @@
     "rainbow": {
      "width": 580.741,
      "left": -29.678,
+     "top": -91.852
+    },
+    "blaze": {
+     "width": 580.741,
+     "left": -31.072,
      "top": -91.852
     }
    }
@@ -3943,6 +3949,7 @@
   "sprites/character_variants/new/noor/chr_noor_swim_normal.png",
   "sprites/character_variants/new/noor/chr_noor_swim_smile.png",
   "sprites/character_variants/new/pakki/chr_pakki_angry.png",
+  "sprites/character_variants/new/pakki/chr_pakki_blaze.png",
   "sprites/character_variants/new/pakki/chr_pakki_evil.png",
   "sprites/character_variants/new/pakki/chr_pakki_excited.png",
   "sprites/character_variants/new/pakki/chr_pakki_normal.png",
@@ -4170,6 +4177,7 @@
   "sprites/characters/noor/chr_noor_smile.png",
   "sprites/characters/noor/chr_noor_surprise.png",
   "sprites/characters/pakki/chr_pakki_angry.png",
+  "sprites/characters/pakki/chr_pakki_blaze.png",
   "sprites/characters/pakki/chr_pakki_evil.png",
   "sprites/characters/pakki/chr_pakki_excited.png",
   "sprites/characters/pakki/chr_pakki_normal.png",
@@ -5159,6 +5167,7 @@
    "pakki": {
     "faces": [
      "angry",
+     "blaze",
      "evil",
      "excited",
      "normal",
