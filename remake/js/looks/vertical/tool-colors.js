@@ -1,43 +1,53 @@
-// 持ち物のシーシャ用品。所持色だけを並べ、片方の道具を替えてももう片方はそのままにする。
+// 持ち物のシーシャ用品。所持した見た目を道具ごとに選び、標準にも戻せる。
 import { el } from "../../core/util.js";
-import { TOOL_SKINS, ownsSkin, equippedSkin } from "../../core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES, ownsSkin, equippedSkin } from "../../core/tool-skins.js";
 import { hosePreview } from "./hose-preview.js";
 import { tongPreview } from "./craft/heat-tongs.js";
 
 export function toolColors(owner, apply) {
   const palette = Object.values(TOOL_SKINS);
   const colors = palette.filter(skin => ownsSkin(owner, skin.id));
-  if (!colors.length) return null;
+  const pieces = Object.values(MOUTHPIECES);
+  const tips = pieces.filter(skin => ownsSkin(owner, skin.id));
+  if (!colors.length && !tips.length) return null;
 
   function row(tool, label, preview) {
+    const mouthpiece = tool === "mouthpiece";
     const art = el("div.vt-skin-art");
     const name = el("span", { "aria-live": "polite" });
-    const options = [null, ...colors];
+    const options = [null, ...(mouthpiece ? tips : colors)];
     const buttons = options.map(skin => {
       const id = skin?.id ?? null;
       const title = skin?.name ?? "標準";
-      const paint = skin || (tool === "hose"
-        ? { light: "#888093", base: "#443c50", dark: "#181425" }
-        : { light: "#ffffff", base: "#cfc5d8", dark: "#655e77" });
       return el("button.vt-skin-option", {
         type: "button", "aria-label": label + "・" + title,
         dataset: { test: `skin-${tool}-${id ?? "default"}` },
         onclick: () => {
           if (skin !== equippedSkin(owner, tool) && apply(tool, id)) refresh();
         },
-      }, [
-        el("i", { style: { "--light": paint.light, "--base": paint.base, "--dark": paint.dark } }),
-        title,
-      ]);
+      }, [swatch(tool, skin), title]);
     });
     function refresh() {
       const current = equippedSkin(owner, tool);
-      name.textContent = current?.name ?? "標準";
-      art.innerHTML = preview(current);
+      name.textContent = current?.name ?? (mouthpiece ? "見た目だけ変更" : "標準");
+      if (mouthpiece) {
+        art.replaceChildren();
+        if (current) art.append(swatch(tool, current));
+      } else {
+        art.innerHTML = preview(current);
+      }
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === current)));
     }
     refresh();
-    return el("div.vt-skin-row", { role: "group", "aria-label": label }, [
+    const group = { role: "group", "aria-label": label };
+    if (mouthpiece) {
+      return el("div.vt-skin-row.vt-mouthpieces", group, [
+        el("div.vt-skins-head", [label, el("span", { text: `B賞　${tips.length} / ${pieces.length}` })]),
+        el("div.vt-skin-sample", [buttons[0], art, name]),
+        el("div.vt-mouthpiece-options", buttons.slice(1)),
+      ]);
+    }
+    return el("div.vt-skin-row", group, [
       el("div.vt-skin-sample", [el("b", { text: label }), name, art]),
       el("div.vt-skin-options", buttons),
     ]);
@@ -46,9 +56,20 @@ export function toolColors(owner, apply) {
   return el("section.vt-skins", { dataset: { test: "menu-skins" } }, [
     el("div.vt-skins-head", [
       el("b", { text: "着せ替え" }),
-      el("span", { text: `A賞限定色　${colors.length} / ${palette.length}` }),
+      colors.length ? el("span", { text: `A賞限定色　${colors.length} / ${palette.length}` }) : null,
     ]),
-    row("hose", "ホース", hosePreview),
-    row("tongs", "トング", tongPreview),
+    colors.length ? row("hose", "ホース", hosePreview) : null,
+    colors.length ? row("tongs", "トング", tongPreview) : null,
+    tips.length ? row("mouthpiece", "マウスピース") : null,
   ]);
+}
+
+function swatch(tool, skin) {
+  if (tool === "mouthpiece") {
+    return skin ? el("img", { src: skin.image, alt: "", draggable: "false" }) : null;
+  }
+  const paint = skin || (tool === "hose"
+    ? { light: "#888093", base: "#443c50", dark: "#181425" }
+    : { light: "#ffffff", base: "#cfc5d8", dark: "#655e77" });
+  return el("i", { style: { "--light": paint.light, "--base": paint.base, "--dark": paint.dark } });
 }

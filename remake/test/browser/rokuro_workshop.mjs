@@ -95,14 +95,19 @@ async function checkFirstPedal(page, dismiss) {
   const replay = hard.locator(dt("activity-tutorial"));
   assert.equal(await replay.count(), 0, "手動の案内は上級で繰り返さない");
   assert(await hard.locator("#pedal").isVisible());
+  const hasCurtain = () => hard.locator("#board").evaluate(board => getComputedStyle(board, "::after").content !== "none");
   await hard.locator("#help").tap();
+  assert(await hasCurtain(), "手びきの背景を暗くする");
   await hard.locator(dt("rokuro-tutorial-replay")).tap();
   await replay.waitFor();
   assert.equal(await replay.getAttribute("data-target"), "#lamps", "手びきからは全工程を最初から読める");
   await replay.locator(dt("activity-tutorial-next")).tap();
   assert.equal(await replay.getAttribute("data-target"), ".pedal-track");
+  assert(!await hasCurtain(), "再読中は手びきの幕でペダルの金の帯を暗くしない");
   await replay.locator(dt("activity-tutorial-skip")).tap();
+  assert(await hasCurtain(), "手びきに戻ったら背景の幕も戻す");
   await hard.locator("#howto-close").tap();
+  assert(!await hasCurtain(), "手びきを閉じれば幕も消える");
   await leaveWheel(page);
 }
 

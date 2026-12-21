@@ -303,7 +303,7 @@
 .vth-pov, .vth-breath { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .vth-mouthpiece {
   /* 手前で大きくなるほど下への移動も増やし、吸い口を弧に沿って視点の下へ運ぶ。 */
-  --rest: translateX(calc(-50% - 14 * var(--u))) scale(.85) translateY(0%) rotate(36deg) scaleY(1);
+  --rest: translateX(calc(-50% - var(--vth-offset, 14) * var(--u))) scale(.85) translateY(0%) rotate(36deg) scaleY(1);
   --grip: translateX(-50%) scale(1.65) translateY(28%) rotate(54deg) scaleY(.9);
   --shadow: drop-shadow(-3px 5px 8px #0a0d2385);
   --near: var(--shadow) blur(calc(.14 * var(--u)));
@@ -311,6 +311,8 @@
   transform-origin: top center;
   transform: var(--rest); filter: var(--shadow);
 }
+/* 長いマイチップは下ろした時もゴムと金具の継ぎ目まで見せる。 */
+.vth-mouthpiece[data-mouthpiece-skin] { --vth-offset: 9; }
 /* 視点に近い煙は会話欄の奥までつなげる。 */
 .vth-breath { height: 83%; mask-image: linear-gradient(transparent, black 5% 93%, transparent); }
 .vth-pov:not(.still) .vth-mouthpiece {

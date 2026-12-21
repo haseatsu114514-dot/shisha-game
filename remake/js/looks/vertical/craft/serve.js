@@ -8,7 +8,7 @@ import { servedArt, rigProjection } from "../../../craft/served-art.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
-import { colorHose } from "./hose.js";
+import { colorHose, mountDeskMouthpiece } from "./hose.js";
 
 export function prepareServing(cs) {
   if (!cs || cs.mode === "drill") return null;
@@ -24,6 +24,7 @@ export function prepareServing(cs) {
     "--zoom": height / 23,
   } }, [body, bowl, hms]);
   if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
+  mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"));
   const photo = el("span.vtc-serve-photo", [model]);
   const gear = equipment.label;
   const details = el("span.vtc-serve-equipment", gear);
@@ -41,6 +42,7 @@ export function prepareServing(cs) {
 
   // 通信エラー時に部品が浮かないよう完成済みの代替絵を一枚だけ使う。
   const fallback = () => {
+    body.style.clipPath = "";
     body.src = imgFileUrl("ui/scene_props/shisha_c_station.webp");
     model.replaceChildren(body);
     inspect.disabled = true;

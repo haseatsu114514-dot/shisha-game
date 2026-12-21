@@ -214,6 +214,8 @@ for (;;) {
   if (await click('[data-test="board-close"]')) continue;
   // 体力の警告は素直に引き返す
   if (snap.modal) {
+    // 入場からの再挑戦でも各場面のBGMを検査する。制作直行は burnt_gameover で確認。
+    if (await click('[data-test="retry-entrance"]')) continue;
     // スロットの初回説明（タップ送り）・くじの開封（タップで閉じる）
     if (await click('[data-test="reel-intro"]')) continue;
     if (await click('[data-test="kannon-visit"]')) continue;

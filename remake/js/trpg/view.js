@@ -1388,7 +1388,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         ? "見立てが合っていれば、さらに＋" + predicted.potentialBonus + "。正誤は振ったあとに分かります。"
         : "20の目が出たら必ず成功（クリティカル）。どの出目でも物語は続きます。" }));
     }
-    const support = helper && !session.snapshot().used[helper] && session.snapshot().teamwork > 0
+    const state = session.snapshot();
+    const support = helper && !state.used[helper] && state.teamwork > 0
       ? el("input", { type: "checkbox", dataset: { test: "trpg-support-" + helper } }) : null;
     // 劇場の中で選ぶ時（VPG29）は、窓に助力の札を出さない（振ると、劇場の幕の上で「使う／使わずに振る」を選ぶ）
     const aidInShow = !!support && skillsInShow();
@@ -1401,7 +1402,11 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         ])]));
     }
     if (support) support.addEventListener("change", () => { if (support.checked) audio.play("card"); updateForecast(); });
-    if (helper && !support) body.append(el("p.trpg-aid-spent", { text: skillOwnerName(helper) + "のスキルは使えない" }));
+    if (helper && !support) {
+      const status = state.used[helper] ? "のスキルは使用済み" : "の助力は使えない";
+      const cards = state.teamwork === 0 ? "（連携札0枚）" : "";
+      body.append(el("strong.trpg-aid-spent", { text: skillOwnerName(helper) + status + cards }));
+    }
     body.append(el("details.trpg-roll-details", { dataset: { test: "trpg-roll-details" } }, [
       el("summary", { text: "判定の詳細", dataset: { test: "trpg-details-toggle" } }),
       el("p", { text: check.hint }), forecast,

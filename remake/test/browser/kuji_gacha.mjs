@@ -3,6 +3,7 @@
 // 抽選・お金・保存の中身は kuji_purchase.mjs と shop_ui.mjs が見る。ここでは見せ方と、当たった機材を装備するまでの操作を確かめる。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
+import { MOUTHPIECES } from "../../js/core/tool-skins.js";
 
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
@@ -219,8 +220,13 @@ await suite("kuji-gacha", async check => {
       const draw = `sheet-kuji-${grade}`, limited = grade === "g20000", multi = grade === "g5000";
       const [xp, hidane, ramune] = await status();
       const catalog = page.locator(".vt-sheet-pane .s-kuji-first-b");
+      const tips = page.locator(".vt-sheet-pane .s-kuji-mouthpieces");
+      const ids = await page.evaluate(async grade => (await import("./js/core/data.js")).DB.kuji.grades[grade].bMouthpieces, grade);
       await tap(page, draw + "-lineup-B");
       await page.locator(".s-kuji-catalog.s-rank-B").waitFor();
+      assert.equal(await tips.locator("img").count(), ids.length);
+      await tips.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+      assert((await tips.locator(".s-is-next").innerText()).includes(MOUTHPIECES[ids[0]].name));
       if (limited) assert.equal(await catalog.count(), 0);
       else {
         const note = await catalog.innerText();
@@ -243,6 +249,9 @@ await suite("kuji-gacha", async check => {
         await page.locator(multi ? ".kuji-multi-panel.kj-complete" : ".kuji-card.reveal.rank-B").waitFor();
         const cards = page.locator(".kuji-card.rank-B");
         assert.equal(await cards.count(), multi ? 2 : 1);
+        const rewards = await cards.locator(".kuji-mouthpiece-reward").allTextContents();
+        assert.equal(rewards.length, multi ? 2 : 1);
+        rewards.forEach((text, n) => assert(text.includes(MOUTHPIECES[ids[i + n]].name), text));
         const first = !limited && i === 0;
         assert.equal(await page.locator(".kuji-card .kuji-first-b").count(), first ? 1 : 0, grade);
         if (first) {
@@ -260,13 +269,29 @@ await suite("kuji-gacha", async check => {
         if (first) {
           await tap(page, draw + "-lineup-B");
           assert.match(await catalog.innerText(), /受け取り済み/);
+          assert.equal(await tips.locator(".s-is-claimed").count(), multi ? 2 : 1);
           await tap(page, "sheet-kuji-lineup-close");
         }
       }
       await tap(page, "sheet-shop-leave");
       await page.evaluate(() => G.done);
     }
-  }, portrait);
+    // A賞を引く前から、入手したB賞だけで着せ替えられる。
+    await page.evaluate(async () => {
+      void (await import("./js/daily/menu.js")).openMenu({ tab: "items", canSave: () => true });
+    });
+    const group = page.locator('[data-test="sheet-menu-group-shisha"]');
+    if (await group.getAttribute("aria-expanded") !== "true") await group.tap();
+    const selected = () => page.locator(".vt-mouthpieces [aria-pressed=true]").getAttribute("data-test");
+    assert.equal(await selected(), "skin-mouthpiece-default");
+    assert.equal(await page.locator(".vt-mouthpiece-options button").count(), 9);
+    await tap(page, "skin-mouthpiece-lagoon");
+    assert.equal(await selected(), "skin-mouthpiece-lagoon");
+    await page.evaluate(() => G.core.flushPendingSave());
+    assert.equal((await saved(page)).flags._kuji_tool_skins.mouthpiece, "lagoon");
+    await tap(page, "skin-mouthpiece-default");
+    assert.equal(await selected(), "skin-mouthpiece-default");
+  }, { ...portrait, pageEntry: portrait.pageEntry + "&verticalOnly=1" });
 
   await check("kuji-craft-equipment", async page => {
     await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
@@ -295,6 +320,8 @@ await suite("kuji-gacha", async check => {
     assert.match(await bundle.innerText(), /ピスタチオ・ドバジ チョコレート・ドバジ ビスケット/);
     assert.equal(await item("3種セット").count(), 3);
     await tap(page, "sheet-kuji-catalog-C");
+    // 切替前のB賞セットの内訳にも「AH ライム」がある。C賞の明細に替わってから単品を確認する。
+    await page.locator(".vt-sheet-pane .s-kuji-catalog.s-rank-C").waitFor();
     const lime = item("AH ライム");
     assert.match(await lime.innerText(), /AH ライム（20g）/);
     await lime.locator(".s-kuji-lineup-art img").waitFor();

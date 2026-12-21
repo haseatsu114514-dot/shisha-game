@@ -2205,7 +2205,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   grid-template-rows: repeat(2, auto); grid-auto-flow: column;
   & > :first-child { grid-row: span 2; align-self: center; }
 }
-.vt-skin-options .vt-skin-option {
+.vt-skins .vt-skin-option {
   position: relative; display: grid; justify-items: center; align-content: center; gap: 3px;
   min-width: 0; min-height: 51px; padding: 2px 0;
   color: inherit; background: transparent; border: 2px solid transparent; border-radius: 5px;
@@ -2216,11 +2216,29 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   background: radial-gradient(ellipse at 33% 25%, white 5%, var(--light) 8%, var(--base) 34%, var(--dark) 73%, var(--light) 92%);
   box-shadow: inset 0 0 0 1px #21184044, 0 2px 2px #29105025;
 }
-.vt-skin-options .vt-skin-option:focus-visible { outline: 2px solid var(--violet); }
-.vt-skin-options .vt-skin-option[aria-pressed="true"] { border-color: currentColor; background: var(--highlight); }
-.vt-skin-options .vt-skin-option[aria-pressed="true"]::after {
+.vt-skins .vt-skin-option:focus-visible { outline: 2px solid var(--violet); }
+.vt-skins .vt-skin-option[aria-pressed="true"] { border-color: currentColor; background: var(--highlight); }
+.vt-skins .vt-skin-option[aria-pressed="true"]::after {
   content: ""; position: absolute; top: 2px; right: 2px; width: 8px; height: 5px;
   box-sizing: border-box; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg);
+}
+/* マウスピースは色だけでなく形が分かるよう、所持品の全体を並べる。 */
+.vt-mouthpieces .vt-skin-sample { margin-top: 5px; padding-inline: 2px 4%; }
+.vt-mouthpieces .vt-skin-art {
+  width: 32%; height: 48px; display: grid; place-content: center;
+}
+.vt-mouthpieces img {
+  width: auto; height: 52px; rotate: 25deg;
+  filter: drop-shadow(1px 2px 1px #29105044);
+}
+.vt-mouthpieces .vt-skin-art img { height: 78px; rotate: 65deg; }
+.vt-skin-sample .vt-skin-option {
+  min-width: 56px; min-height: 42px; border-color: var(--r-line); background: var(--paper);
+}
+.vt-mouthpiece-options .vt-skin-option { align-content: start; }
+.vt-mouthpiece-options {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 3px; margin-top: 5px;
 }
 /* 本文でも見出しの斜めの紙と、操作の目印の黄を繰り返す。 */
 .vt-shell[data-sheet="menu"] .vt-sheet-host {

@@ -824,7 +824,7 @@ async function waitTournamentResource(owner, load, label, title) {
   return false;
 }
 
-async function tournamentDay() {
+async function tournamentDay({ retry = false } = {}) {
   const owner = state;
   if (!await waitTournamentResource(owner, loadTournamentCraftDialogue,
     "大会の会話を読み込んでいます…", "大会の会話を読み込めませんでした")) return;
@@ -849,33 +849,48 @@ async function tournamentDay() {
   prepareTournamentAttempt(newTournament);
   const carryP = difficultyForRun(state, difficultyEvidence(state));
   for (const id of ["naru", "adam", "minto", "sensu", "uezono", "dr_charcoal"]) markMet(id);
-  const openingBgmReady = preloadBgm("bgm_tournament_edm");
   const craftBgmReady = preloadBgm("bgm_tournament_craft");
-  void preloadBgm("bgm_tournament_wait"); // 会場に切り替わる煙の幕の間に待機曲を読む。
   void warmGameOver();
-  await smokeWipe(() => playBgm("bgm_tournament_wait"), { color: "dark" });
-  await playTournamentArrival();
-  const openingReady = () => Promise.all([openingBgmReady, withMinigameStyles("tournament", null, undefined, 15000)]);
-  if (!await waitTournamentResource(owner, openingReady,
-    "開会式を準備しています…", "開会式の画面を読み込めませんでした")) return;
-  playBgm("bgm_tournament_edm");
-  await playLive("ch1_tournament_opening", venue("開会"));
-  const regulation = regulationFor({ mode: "tournament" });
-  const challenge = regulation?.flavor === "mint" ? "ミント" : "レモン";
-  const source = regulation?.supply ? `${challenge}は主催者が支給！ 他の葉は持ち込みだぜ！` : "葉は自分で持ち込むんだぜ！";
-  await playLive({ dialogue_id: "ch1_tournament_rule_recap", lines: [
-    { speaker: "pakki", face: "excited", text: `本日の課題はッ！ ${challenge}を2g以上！ ${source}` },
-    // 桜井式の試合だけ、票の取り方を先に伝える（SKR04・#171 How to Play）。
-    ...(isSakuraiVotes(state.tournament.voteAttempt) ? SAKURAI_RULE_LINES : []),
-  ] }, venue());
+  // 再挑戦の操作から来たときだけ選ぶ。セーブ復帰・初戦は従来の入場から。
+  const direct = retry && await modal({
+    title: "大会に再挑戦",
+    body: "どこから始める？",
+    options: [
+      { label: "制作から", value: true, primary: true, test: "retry-craft" },
+      { label: "入場から", value: false, test: "retry-entrance" },
+    ],
+  });
+  if (state !== owner) return;
+  if (direct) {
+    if (!await waitTournamentResource(owner, () => withMinigameStyles("tournament", null, undefined, 15000),
+      "大会の準備をしています…", "大会の画面を読み込めませんでした")) return;
+  } else {
+    const openingBgmReady = preloadBgm("bgm_tournament_edm");
+    void preloadBgm("bgm_tournament_wait"); // 会場に切り替わる煙の幕の間に待機曲を読む。
+    await smokeWipe(() => playBgm("bgm_tournament_wait"), { color: "dark" });
+    await playTournamentArrival();
+    const openingReady = () => Promise.all([openingBgmReady, withMinigameStyles("tournament", null, undefined, 15000)]);
+    if (!await waitTournamentResource(owner, openingReady,
+      "開会式を準備しています…", "開会式の画面を読み込めませんでした")) return;
+    playBgm("bgm_tournament_edm");
+    await playLive("ch1_tournament_opening", venue("開会"));
+    const regulation = regulationFor({ mode: "tournament" });
+    const challenge = regulation?.flavor === "mint" ? "ミント" : "レモン";
+    const source = regulation?.supply ? `${challenge}は主催者が支給！ 他の葉は持ち込みだぜ！` : "葉は自分で持ち込むんだぜ！";
+    await playLive({ dialogue_id: "ch1_tournament_rule_recap", lines: [
+      { speaker: "pakki", face: "excited", text: `本日の課題はッ！ ${challenge}を2g以上！ ${source}` },
+      // 桜井式の試合だけ、票の取り方を先に伝える（SKR04・#171 How to Play）。
+      ...(isSakuraiVotes(state.tournament.voteAttempt) ? SAKURAI_RULE_LINES : []),
+    ] }, venue());
+  }
   await withSceneLoading(Promise.all([assetsReady, craftBgmReady]), "大会の準備をしています…");
-  await entrance();
+  if (!direct) await entrance();
 
   // ROUND 1 ── 準備
   playBgm("bgm_tournament_craft");
   const cs = startTournamentCraft();
   // 開始前の掛け合い（#3060）。入場のあと、4台の前で合図を待つ。
-  await playTournamentEvent(cs, "prestart", venue("ROUND 1 ／ 準備"));
+  if (!direct) await playTournamentEvent(cs, "prestart", venue("ROUND 1 ／ 準備"));
   await roundCut("ROUND 1", "準備");
   await playLive("remake_round1_intro", venue());
   await playTournamentEvent(cs, "opening", venue());
@@ -1213,7 +1228,7 @@ async function showGameOver({ rank = 0, reason = "rank", variant = null, cs = nu
       save();
       retire(root);
       // 再挑戦は、一筆を逆向きに流して色を戻す（#2688 A19・F4。暗い煙ワイプはタイトル→開始と会場入りだけ）
-      retryStroke(() => { if (state === owner) tournamentDay(); });
+      retryStroke(() => { if (state === owner) tournamentDay({ retry: true }); });
     },
     onTitle: () => location.reload(),
   });

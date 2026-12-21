@@ -104,6 +104,30 @@ function mount(scenario, extra = {}) {
   return { api, root, q, drain, roll, declare, interview, twist, get completions() { return completions; }, get result() { return result; } };
 }
 
+test('a repeat helper is marked used even when the last teamwork card is gone', () => {
+  // 現行の本は助力役が重ならない。この卓だけ、同じ人を二つの判定の助力役にする。
+  const scenario = structuredClone(scenarios[0]);
+  const helper = scenario.checks.prepare.helper;
+  scenario.checks.listen.helper = scenario.checks.twist.helper = helper;
+  for (const reroll of [false, true]) {
+    const { api, root, q, drain, roll, declare, interview } = mount(scenario);
+    q('trpg-start').click(); drain(); declare('listen');
+    q('trpg-support-' + helper).checked = true; roll();
+    if (reroll) q('trpg-reroll-0').click();
+    q('trpg-settle').click(); drain(); interview();
+    for (const spot of scenario.spots.slice(0, 3)) { q('trpg-spot-' + spot.id).click(); drain(); }
+    q('trpg-interpret').click(); q('trpg-hypothesis-quiet').click(); drain();
+    q('trpg-plan-tactic-back').click(); q('trpg-twist-open').click(); declare('twist');
+    assert.equal(api.snapshot().teamwork, reroll ? 0 : 1);
+    assert.equal(api.snapshot().used[helper], true);
+    assert.equal(root.querySelector('.trpg-aid'), null);
+    const reason = root.querySelector('.trpg-aid-spent').textContent;
+    assert.match(reason, /のスキルは使用済み/);
+    assert.equal(reason.includes('連携札0枚'), reroll);
+    api.destroy();
+  }
+});
+
 test('ordinary-cup compares the two stakes before declaring and shows each actual setback', () => {
   const [scenario] = scenarios;
   for (const [tactic, summary] of [['back', '椅子がつかえ、戸口で待たせた'], ['mix', '話がはずみ、好みを聞けなかった']]) {
@@ -240,6 +264,7 @@ for (const scenario of scenarios) {
     const helperRole = api.snapshot().companions[helper];
     const helperName = scenario.companionBuilds[helper][helper].find(role => role.id === helperRole).name;
     const aid = root.querySelector('.trpg-aid');
+    assert.equal(root.querySelector('.trpg-aid-spent'), null);
     assert(aid.querySelector('strong').textContent.startsWith(helperName + 'の「'));
     assert(aid.querySelector('.trpg-aid-art').querySelector('img').getAttribute('src').endsWith('/costumes/' + scenario.id + '/' + helper + '_' + helperRole + '.webp'));
     const before = JSON.stringify(api.snapshot()); q('trpg-support-' + helper).checked = true; q('trpg-support-' + helper).change(); q('trpg-check-back').click();
@@ -252,7 +277,12 @@ for (const scenario of scenarios) {
     q('trpg-settle').click(); drain();
     const fields = scenario.flow?.serve || ['approach'];
     for (const field of fields) q('trpg-plan-' + field + '-' + scenario.options[field][0].id).click();
-    q('trpg-serve-open').click(); declare('serve'); roll(); assert(!root.querySelector('[data-test="trpg-helper-receipt"]'));
+    q('trpg-serve-open').click(); declare('serve');
+    assert.equal(root.querySelector('.trpg-aid'), null);
+    const reason = root.querySelector('.trpg-aid-spent').textContent;
+    assert.match(reason, /の助力.*連携札0枚/);
+    assert.doesNotMatch(reason, /使用済み/);
+    roll(); assert(!root.querySelector('[data-test="trpg-helper-receipt"]'));
     q('trpg-settle').click(); drain(); assert.equal(api.snapshot().phase, 'ending');
     assert.equal(root.querySelectorAll('.trpg-table-clue').length, 3); assert(!q('trpg-finish').disabled);
     assert.equal(api.snapshot().teamwork, 0); assert.equal(mounted.completions, 1); drain(); assert.equal(mounted.completions, 1, 'Fast advance cannot deliver completion twice'); api.destroy(); assert.equal(mounted.completions,1);

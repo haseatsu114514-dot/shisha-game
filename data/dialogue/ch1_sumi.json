@@ -81,24 +81,9 @@
           "text": "洗い物の手を止めたスミさんの前で、つむぎがカウンターのボトルを見つめていた。"
         },
         {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "どうした。何か気になるのか"
-        },
-        {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……お店を描くなら、もっと知りたくて"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "なんとなく吸ってるけど、どういう仕組みなんですか"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（俺も最初、水の量ばかり気にしていた）"
+          "text": "……お店を描くなら、もっと知りたくて。どういう仕組みなんですか"
         },
         {
           "speaker": "sumi",
@@ -114,34 +99,14 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "ボウルに詰めた葉っぱは、直接火に当てない"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "上に置いた炭の『熱』でじわじわと温める",
+          "text": "葉っぱに直接火は当てない。上に置いた炭の『熱』でじわじわと温める",
           "diagram": "heat"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……炭は、そのためなんですね"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "焦がすと味が落ちるんですよね"
         },
         {
           "speaker": "sumi",
           "face": "serious",
-          "text": "そうだ。出た煙はステムを通って、下のボトルで水をくぐる",
+          "text": "出た煙はステムを通って、下のボトルで水をくぐる",
           "diagram": "smoke"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "スミさんがボトルを指で弾いた。水面が、小さく揺れる。"
         },
         {
           "speaker": "sumi",
@@ -197,19 +162,9 @@
           "text": "吸ってておかしいと思ったら、すぐホースを置いてくれ。俺かはじめを呼んでいいからな"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（客の質問にも、ちゃんと理屈まで返してる）"
-        },
-        {
           "speaker": "sumi",
           "face": "normal",
           "text": "まず、今ここにある一台を見ろ"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "葉っぱだけじゃ煙にならねえ。炭も、水も、吸うやつも要る"
         },
         {
           "speaker": "tsumugi",
@@ -220,11 +175,6 @@
           "speaker": "sumi",
           "face": "smile",
           "text": "そういうことだ。次の一口で聞いてみな"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……ずっと、知らずに吸ってました"
         },
         {
           "speaker": "",
