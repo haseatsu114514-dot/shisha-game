@@ -1126,7 +1126,8 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-tt-art:is([src*="solo_minto_cheki"], [src*="solo_tsumugi_drawing"]) { object-position: 50% 74%; }
 .vt-tt-art[src*="hiyori_06_riverside_hoodie"] { object-position: 50% 30%; }
 .vt-tt-bg, .vt-tt-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.vt-tt-bg { object-position: 46% 50%; }
+/* 雨の窓辺の台（横位置76%）を縦枠の中央へ。アート未取得時も同じ構図にする。 */
+.vt-tt-bg, .vt-tt-art[src*="bg_title."] { object-position: 96% 50%; }
 .vt-tt-veil {
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(#0b06193b, transparent 12%, transparent 100%),
