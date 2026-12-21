@@ -76,7 +76,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
     await fs.readFile(new URL("../js/core/ui.js", import.meta.url), "utf8"), { context });
   const stubs = {
     "portrait-cover.js": { openPortraitCover: () => {} },
-    "portrait-mode.js": { portraitOnly: () => false, RICH_DIALOG_BODY: "" },
+    "portrait-mode.js": { portraitOnly: () => false, RICH_DIALOG_BODY: "", syncMeasurePark: () => {} },
     "util.js": { $: () => null, el: () => ({}), inlineText, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), nextFrame: () => Promise.resolve() },
     "bus.js": { on: () => {}, emit: () => {} },
     "audio.js": { SE: {}, setRainAmbience: () => {}, stopBgm: () => {} },

@@ -166,6 +166,66 @@ await suite("daily-menu", async (check) => {
   }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
     pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  // 横の舞台は描かない。STATUS の人間関係とレシピ詳細は、本文幅を測れるよう隠し置き場に接続したまま残す。
+  await check("portrait-status-text-stays-measurable", async page => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame();
+      Object.assign(s, { phase: "daily", day: 5, slot: 0 });
+      s.met.sumi = true;
+      s.recipes = { sumi_basic: { day: 3, home: true } };
+      core.save(); core.load();
+      void (await import("./js/daily/status.js")).openStatus();
+    });
+    const status = page.locator(".status-modal");
+    await status.waitFor({ state: "attached" });
+    await page.locator('.status-modal [data-tab="people"]').evaluate(node => node.click());
+    const people = await page.evaluate(() => {
+      const row = document.querySelector('.status-modal .pp-row[data-person="sumi"]');
+      const stage = document.getElementById("stage");
+      const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      return {
+        parked: document.getElementById("vt-measure")?.contains(row) === true,
+        connected: !!row?.isConnected,
+        width: row?.clientWidth || 0,
+        text: row?.innerText || "",
+        stageRects: stage.getClientRects().length,
+        stageAnims: stage.getAnimations({ subtree: true }).length,
+        covered: !hit?.closest("#vt-measure"),
+      };
+    });
+    assert.equal(people.parked, true, JSON.stringify(people));
+    assert.equal(people.connected, true);
+    assert(people.width > 200, `relationship row has no measurable width ${JSON.stringify(people)}`);
+    assert.match(people.text, /スミ|好感度|♥/);
+    assert.equal(people.stageRects, 0);
+    assert.equal(people.stageAnims, 0);
+    assert.equal(people.covered, true, "the measure park must not paint over the vertical screen");
+    await page.locator('.status-modal [data-tab="items"]').evaluate(node => node.click());
+    await page.locator(t("recipe-sumi_basic")).evaluate(node => node.click());
+    const recipe = await page.evaluate(() => {
+      const text = document.querySelector(".status-modal .recipe-detail-text");
+      const sample = text?.querySelector("p");
+      return {
+        parked: document.getElementById("vt-measure")?.contains(text) === true,
+        width: text?.clientWidth || 0,
+        height: text?.clientHeight || 0,
+        scroll: text?.scrollHeight || 0,
+        line: sample?.clientWidth || 0,
+        copy: text?.innerText || "",
+      };
+    });
+    assert.equal(recipe.parked, true, JSON.stringify(recipe));
+    assert(recipe.width > 200, `recipe detail has no measurable width ${JSON.stringify(recipe)}`);
+    assert(recipe.scroll >= recipe.height && recipe.height > 0, JSON.stringify(recipe));
+    assert(recipe.line > 40 && recipe.line <= recipe.width, JSON.stringify(recipe));
+    assert.match(recipe.copy, /材料/);
+    await page.locator('[data-test="status-close"]').evaluate(node => node.click());
+    await page.waitForFunction(() => !document.querySelector("#modal.show") && !document.getElementById("vt-measure"));
+    assert.equal(await page.locator("#modal").evaluate(node => node.parentElement?.id), "stage");
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("pc-tabs-keys-readonly", async (page) => {
     await setup(page);
     assert.equal(await page.locator(t("hud-status")).count(), 0, "the pentagon status button is retired (DUI05)");
