@@ -23,7 +23,7 @@ import { setText, setAttr, setData, setFlag } from "../core/dom-write.js";
 import { countdown, shake } from "../core/ui.js";
 import { SE, startBubbling } from "../core/audio.js";
 import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, setBenchTemperature, setBenchDraw, failBench, setBenchLeaf, dockBenchLeaf, strainBench, scoreStep, waitBenchReady, explainTutorialStep, craftTest } from "./session.js";
-import { gradeOf, autoSkill, skill, resultCard, keys } from "./common.js";
+import { gradeOf, autoSkill, skill, resultCard, keys, PULL_MAX_SLOW } from "./common.js";
 import { HEAT_GRADES } from "./heat.js";
 import { replacementCoals } from "./heat_logic.js";
 
@@ -273,7 +273,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const rigBonus = mode.store === "pull" ? rigPerformance(cs.equip?.rig).pullPeriodPct : 0;
   const rigFactor = 1 + rigBonus / 100;
   // 疲れが付くと途中から針が速く、成功帯が狭くなるので、毎回計算し直す。
-  const slowNow = () => skill.slow(cs) * concentration.slow;
+  // 腕前・段取り・好調・集中・台で遅くなる分は、合わせて PULL_MAX_SLOW 倍まで（台の分は針の移動で割るので先に除く）。
+  const slowNow = () => skill.cappedSlow(cs, PULL_MAX_SLOW / rigFactor, concentration.slow);
   const basePeriod = tutorial ? PULL_TUNING.lessonPeriod : PULL_TUNING.period; // レッスンは今までの速さ（1.5秒×1.3）
   const widenNow = () => skill.window(cs, "pull") * (tutorial ? 1.4 : 1) * concentration.window;
   let widen = widenNow();

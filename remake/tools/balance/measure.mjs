@@ -10,7 +10,7 @@
  * `--chapter 5` makes the exhibition's second cup with the supplied double apple 12g (leaf mastery Lv.2, neutral water,
  * the same foil-free rig) and scores the match using the production first- and second-cup votes.
  * `--assist 1|2` plays every run with that retry-assist level (WIN13: 1 = イージー after the first loss, 2 = ベリーイージー after six), through the
- * same skill.slow / skill.window the bench uses; the steam dodge easing is not modelled (hits use the same input).
+ * same skill.cappedSlow / skill.window the bench uses; the steam dodge easing is not modelled (hits use the same input).
  * Chapters 1–4 use their regulation weight and tasting time, water level and draw preference. `--craft-ranks` also models post-hit recovery and extra draws.
  * `--board --specialists` adds three legal 14 white + 2 colored builds focused on stage, heat or gauge.
  * It also brackets K21 with an identical mixed build, never triggering it (ringOff) or always triggering it (ringOn).
@@ -218,7 +218,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
   const scenario={id, operation, playStats:{...stateModule.state.stats}, skills:config.skills ?? []};
   const cfg=config.operations[operation];
   const rng=mulberry32((fnv('u5-process-v1')^seed)>>>0);
-  const slow=common.skill.slow(cs), window=common.skill.window(cs);
+  const window=common.skill.window(cs);
   cs.mixInfo=steps.evaluateMix(cs);
   assert(cs.mixInfo.regOk && cs.mixInfo.total===bowlCapacity(cs,12) && !holes.usesFoil(cs));
   leaf.ensureFlavorLife(cs);
@@ -239,7 +239,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     const distance=clamp(cfg.nearMissMean+cfg.nearMissSigma*normal(rng),0,12);
     if(present && heart.heartTouchesBullet({x:distance,y:-1,w:1,h:2},0,0,radius)) hits++;
   }
-  cs.steam={seconds:360,min:6,hits,score:clamp(100-hits*14,0,100),temp:conditions.temperatureAfterSteam(cs,360,cs.steamVariation)};
+  cs.steam={seconds:360,min:6,hits,score:clamp(100-hits*steam.STEAM_TUNING.hitPenalty,0,100),temp:conditions.temperatureAfterSteam(cs,360,cs.steamVariation)};
   if (rankBalance) cs.steam.unhitFraction = clamp(1 - hits * steam.STEAM_TUNING.invulnerable / steamDodgeSeconds(cs, 360), 0, 1);
   const finishThermal=round=>{
     const residual=cfg.temperatureSigma*normal(rng);
@@ -252,7 +252,8 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     const bands=thermal.temperatureBands(cs);
     const range=voteStyle==='sakurai'?attackBand.attackRange(bands):null;
     const target=aim==='attack'?(range.low+range.high)/2:bands.center;
-    const temp=target+residual/(slow*focus);
+    // pull.js と同じ: 成長で遅くなる分は PULL_MAX_SLOW 倍まで（この計測の台は標準なので台の分は無い）。
+    const temp=target+residual/common.skill.cappedSlow(cs,common.PULL_MAX_SLOW,focus);
     const result={round,temp,pulls,over:temp>bands.ideal[1],under:temp<bands.ideal[0],
       ...(rankBalance ? {extraPulls:Math.max(0,pulls-safe)} : {}),...conditions.pullResult(temp,pulls,0,bands,safe)};
     // pull.js と同じ: 桜井式の大会では、攻めの帯の中で終えた一口は温度を満点として扱い、審査に上積みする。

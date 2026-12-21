@@ -7,7 +7,7 @@ const board = await import("../js/core/growth-board.js"), stats = await import("
 const effects = await import("../js/core/growth-effects.js");
 const { gainFlavorExperience } = await import("../js/core/flavor-mastery.js");
 const { leafDamagePerPull } = await import("../js/craft/flavor-life.js");
-const { skill } = await import("../js/craft/common.js");
+const { skill, PULL_MAX_SLOW } = await import("../js/craft/common.js");
 const {evaluateMix}=await import("../js/craft/steps.js");
 const { bonusOf } = await import("../js/craft/score.js");
 const { formatForChapter } = await import("../js/craft/tournament-format.js");
@@ -88,6 +88,19 @@ const nodeFor = perk => board.NODES.find(n=>n.kind==="stat"&&n.perk===perk);
 // 旧強化が最大でも、新しいマスの恩恵が止まらない。
 Object.assign(core.state.stats,{technique:100,sense:100,guts:100,charm:100});
 core.state.growth.nodes=[nodeFor("gauge").id]; assert(skill.slow({})>1.18);
+// MGD01: 段取りのマスを全部灯しても、吸い出しの針の遅さは腕前・集中と合わせて PULL_MAX_SLOW 倍まで。疲れと救済は上限の外。
+{
+  const saved = core.state.growth.nodes;
+  core.state.growth.nodes = board.NODES.filter(n => n.kind !== "spot" && n.perk === "gauge").map(n => n.id);
+  const focus = 1.1, all = skill.slow({}) * focus;
+  assert(all > PULL_MAX_SLOW, `段取りを重ねると上限を越える（${all}）`);
+  assert.equal(skill.cappedSlow({}, PULL_MAX_SLOW, focus), PULL_MAX_SLOW);
+  assert.equal(skill.cappedSlow({}, PULL_MAX_SLOW / 1.12, focus), PULL_MAX_SLOW / 1.12, "台の分は上限から先に除く");
+  assert(Math.abs(skill.cappedSlow({ strain: 1 }, PULL_MAX_SLOW, focus) - PULL_MAX_SLOW * .9) < 1e-12, "疲れは上限の後で掛ける");
+  assert(skill.cappedSlow({ retryAssist: true, retryAssistLevel: 2 }, PULL_MAX_SLOW, focus) > PULL_MAX_SLOW * 3, "ベリーイージーの救済は上限の外");
+  assert.equal(skill.cappedSlow({}, 9, 1), skill.slow({}), "上限に届かなければ今までと同じ");
+  core.state.growth.nodes = saved;
+}
 core.state.growth.nodes=[nodeFor("heat").id]; assert(skill.window({})>1.45);
 core.state.growth.nodes=[nodeFor("dodge").id]; assert(steamHeartRadius()<3.2);
 core.state.growth.nodes=["B4"];

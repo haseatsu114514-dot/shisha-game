@@ -159,7 +159,7 @@ test('pressing earns timing points before release adds the size score exactly on
   const pressing = foil.liveFoilProgress([ring], 1, 'EXCELLENT');
   assert.equal(pressing.score, 70);
   assert.equal(pressing.progress, 1 / ring.targets);
-  assert.equal(foil.liveFoilProgress([ring], 1, 'OK').score, 42);
+  assert.equal(foil.liveFoilProgress([ring], 1, 'OK').score, 28);
   assert.equal(ring.holes.length, 0);
   ring.holes.push({ a: 0, d: 0, k: 0, judge: 'EXCELLENT', size: foil.HOLE_SIZES.small });
   ring.taken[0] = true;
@@ -209,9 +209,9 @@ test('the live foil estimate lands on the confirmed foil score at the last punch
   punch(1, 1); const second = live();
   assert(second > first, 'an excellent punch raises the live rank score');
   punch(2, 1, foil.HOLE_SIZES.shallow);
-  // 新採点では浅い穴もタイミング点は得る（この3穴は全て OK 判定=60点）が、サイズ点は0。
-  // 見込みスコア = 60×0.7 + (200/3)×0.3 = 62。
-  assert(foil.liveFoilProgress([ring], goodWin, 1).score === 62, 'a shallow hole earns timing points but zero size points');
+  // 新採点では浅い穴もタイミング点は得る（この3穴は全て OK 判定=40点）が、サイズ点は0。
+  // 見込みスコア = 40×0.7 + (200/3)×0.3 = 48。
+  assert(foil.liveFoilProgress([ring], goodWin, 1).score === 48, 'a shallow hole earns timing points but zero size points');
   assert(live() > second, 'the shallow hole still adds its timing share to the rank score');
 });
 
