@@ -456,7 +456,7 @@ async function renderStage(owner) {
         const mod = await loadTournament();
         if (current(owner)) await mod.runChapterThreeTournament();
       }, true),
-    ], "四人一斉に制作し、客席への提供と二度の調整まで競います。");
+    ], "全員20gで制作し、提供後の45分間に3回調整します。");
     return;
   }
   if (scene.id === "ch3_opening" && state.flags._ch3_opening_read) {

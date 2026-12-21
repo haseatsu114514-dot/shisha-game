@@ -145,7 +145,8 @@ await suite("home-shisha", async check => {
     });
     await page.locator(".vtc-mix-recall summary").tap();
     await hit("vt-mix-recall-home-0");
-    assert.deepEqual(await page.evaluate(() => trialCraft.mix), trial);
+    assert.deepEqual(await page.evaluate(() => trialCraft.mix), { double_apple: 5, mint: 3, lemon: 2 });
+    assert.deepEqual(await page.evaluate(() => __remake.state.growth.memory.homeTrials[0].mix), trial);
     await page.locator(".vtc-mix-recall summary").tap();
     await page.screenshot({ path: `${out}/home-trial-tournament.png` });
     await hit("vt-mix-ok");
@@ -154,7 +155,7 @@ await suite("home-shisha", async check => {
       const { mixInfo } = trialCraft;
       return [mixInfo.regOk, mixInfo.score, mixInfo.recipe, __remake.state.flavorStock];
     });
-    assert.deepEqual(result, [true, 90, null, { double_apple: 4, mint: 6 }]);
+    assert.deepEqual(result, [true, 90, null, { double_apple: 5, mint: 7 }]);
   }, { ...touch, viewport: pc.viewport });
 
   await check("all-discovered-recipe-details", async page => {

@@ -1,4 +1,5 @@
 // 提供と各調整が終わった時点のゲーム内の印象。重さや実物の香りの持続を推定しない。
+import { ballotTastingRound, careRecords } from "./tournament-format.js";
 import { DB } from "../core/data.js";
 import { mixExpression } from "./flavor-profile.js";
 import { recordedTemperatureState } from "./temperature-records.js";
@@ -41,7 +42,7 @@ function compare(now, earlier) {
     : { label: "安定感" };
 }
 
-const stages = cs => [cs?.pull, cs?.careHistory?.[0], cs?.careHistory?.[1]];
+const stages = cs => [cs?.pull, ...careRecords(cs)];
 
 /** 配合の仕上げ。適温で終えた回のうち上位2つまでを配合点に加える（各最大5）。
  * 量や強さ、銘柄、レシピ一致は加点条件にしない。未記録・失敗・練習の貸出台は対象外。 */
@@ -81,18 +82,19 @@ export function mixFinishLine(cs) {
 /** 投票は1=準備、2=提供、3/4=調整。個人の感想として、画面に収まる一文だけ話す。 */
 export function mixImpressionComment(judge, round, cs) {
   if (!cs?.pullDone || cs.failed || round < 2 || round > 4) return null;
-  const records = stages(cs), index = round - 2;
+  const records = stages(cs), index = ballotTastingRound(cs, round) - 1;
+  const last = index === records.length - 1;
   const now = reading(records[index]);
   if (!now || now.outside) return null;
   const change = compare(now, reading(records[index - 1]));
-  if (judge === "sensu" && index === 2) {
+  if (judge === "sensu" && last) {
     const draw = cs.stats?.drawFeel;
     if (draw === "軽い") return "……私には少し軽いが、気楽に吸えるな";
     if (draw === "重い") return "……私にはやや重いが、ゆっくり吸いたくなる";
   }
   if (judge === "dr_charcoal") {
     if (change?.label === "立て直し") return "先ほどより、今の熱加減が私には合います";
-    if (index === 2 && records.every(r => recordedTemperatureState(r) === true)) return "三度とも、熱の加減が私にはちょうどいいです";
+    if (last && records.every(r => recordedTemperatureState(r) === true)) return "最後まで、熱の加減が私にはちょうどいいです";
     if (index === 1 && change) return "調整の前も後も、私には心地よい熱加減です";
     if (!index) return "一口目の熱加減、私にはちょうどいいですね";
     return null;
@@ -114,7 +116,7 @@ export function mixImpressionComment(judge, round, cs) {
       emil: `私にはさっきより${change.note}が${change.up ? "際立って" : "穏やかに"}感じられたよ`,
     }[judge];
   }
-  if (change && index === 2 && note && note === prominentNote(reading(records[index - 1]))) return {
+  if (change && last && note && note === prominentNote(reading(records[index - 1]))) return {
     uezono: `さっきの${note}、今も感じるねえ`,
     samechan: `わしには今も${note}が印象に残るのう`,
     emil: `もう一度吸っても、${note}が印象に残るよ`,

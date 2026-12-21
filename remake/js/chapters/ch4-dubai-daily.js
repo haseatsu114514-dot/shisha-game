@@ -782,7 +782,7 @@ async function visitRehearsal(owner, staminaGuard) {
   const bg = "bg_dubai_inn_night";
   if (!owner.flags[REHEARSAL_FLAG]?.result) {
     const choice = await modal({ title: "前日リハーサル",
-      body: "本番と同じ手順で一台作り、調整を2回まで通す（1行動）。葉は減らず、能力値は増えない。" + (innDayCallHint()?.full || ""),
+      body: "本番と同じ20gで一台作る。審査はゲーム内で60分、調整は3回。<br>1行動を使う。葉は減らず、能力値は増えない。" + (innDayCallHint()?.full || ""),
       options: [
         { label: "リハーサルをする", value: "rehearsal", test: "ch4-rehearsal", primary: true },
         { label: "いつもの宿", value: "rest", test: "ch4-rehearsal-rest" },

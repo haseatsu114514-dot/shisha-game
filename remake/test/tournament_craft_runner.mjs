@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { chapterThreeStepCount } from "../js/chapters/ch3-tournament-state.js";
+import { formatForChapter } from "../js/craft/tournament-format.js";
 
 const source = fs.readFileSync(new URL("../js/chapters/tournament-craft-runner.js", import.meta.url), "utf8");
 const calls = [];
@@ -51,13 +53,14 @@ for (const [chapter, expected] of [
   const chapterSource = fs.readFileSync(new URL(`../js/chapters/ch${chapter}-tournament.js`, import.meta.url), "utf8");
   const votes = [];
   const chapterContext = vm.createContext({});
-  const module = new vm.SourceTextModule(chapterSource + "\nexport { VOTE_BOUNDARIES };" + (chapter === 3 ? "export { voteAfterDialogue };" : ""), { context: chapterContext });
+  const module = new vm.SourceTextModule(chapterSource + (chapter === 3
+    ? "\nexport { voteBoundaries, voteAfterDialogue };" : "\nexport { VOTE_BOUNDARIES };"), { context: chapterContext });
   await module.link(spec => {
     const names = spec === "../craft/broadcast.js" ? ["block", "clearComments"]
       : [...chapterSource.matchAll(/import\s*\{([^}]+)\}\s*from\s*"([^"]+)"/g)]
         .filter(match => match[2] === spec).flatMap(match => match[1].split(",").map(name => name.trim()));
     const values = {
-      state: {}, createChapterActions: () => ({ button() {}, perform() {} }),
+      state: {}, chapterThreeStepCount, createChapterActions: () => ({ button() {}, perform() {} }),
       castVotes: (_progress, round, quality) => { votes.push([round, quality]); return true; },
       computeShisha: () => ({ craftQuality: 80 }), difficultyForRun: () => 0, difficultyEvidence: () => ({}),
     };
@@ -66,11 +69,15 @@ for (const [chapter, expected] of [
     }, { context: chapterContext });
   });
   await module.evaluate();
-  const boundaries = [...module.namespace.VOTE_BOUNDARIES].map(([step, value]) => chapter === 2
+  const legacy = chapter === 3 ? module.namespace.voteBoundaries(null) : module.namespace.VOTE_BOUNDARIES;
+  const boundaries = [...legacy].map(([step, value]) => chapter === 2
     ? [step, value] : [step, value.round, value.after]);
   assert.deepEqual(JSON.parse(JSON.stringify(boundaries)), expected);
   assert.deepEqual(votes, [], `chapter ${chapter}: declaring milestones must not cast votes`);
   if (chapter === 3) {
+    const current = module.namespace.voteBoundaries({ tournamentFormat: formatForChapter(3) });
+    assert.deepEqual([...current.keys()], [8, 9, 10, 12]);
+    assert.equal(current.get(12).round, 3);
     const progress = { craft: { holes: { score: 80 }, heat: { score: 80 }, careHistory: [{ score: 80 }] } };
     module.namespace.voteAfterDialogue(progress, "national_craft");
     module.namespace.voteAfterDialogue(progress, "national_adjustment");

@@ -34,6 +34,7 @@ import { SHOP_EQUIPMENT_ART } from "./shop-equipment-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
 import { isCoal, coalStock, coalBoxPieces, addCoalBoxes } from "../core/coal-stock.js";
 import { flavorThermalGuide } from "../craft/temperature-model.js";
+import { formatForChapter } from "../craft/tournament-format.js";
 import { flavorFeatureCard, flavorTags, equipmentUse, equipmentGuide } from "../craft/flavor-guide.js";
 import { masteryLabel } from "../core/flavor-mastery.js";
 import { greetHomeShop } from "./shop-greeting.js";
@@ -384,6 +385,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const detail = (item, flavor) => {
       if (!live()) return;
       const rig = item.type === "homeware";
+      const format = item.type === "bowl" && formatForChapter(state.chapter);
       const currentId = rig ? equippedRigId(state) : state.equip[item.type];
       const current = !flavor && (!rig || isOwnedRig(state, currentId)) && DB.equipById[currentId];
       const fGuide = flavor ? flavorThermalGuide(item) : null;
@@ -393,11 +395,12 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         el("span.shop-detail-category", { text: flavor ? CAT_LABEL[flavorFamily(item)] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
         el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
-          : `${yen(item.buy_price)}${item.capacity ? ` ／ 容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),
+          : `${yen(item.buy_price)}${item.capacity ? ` ／ 通常容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),
+        format ? el("p", { text: `大会規定　全ハガル共通 ${format.grams}g`, dataset: { test: "shop-bowl-regulation" } }) : null,
         boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会が同じ形の通常炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
-        current ? el("p.shop-current", { text: `${rig && !state.equip.rig ? "自動選択" : "装備中"}：${current.name}${current.capacity ? `（${current.capacity}g）` : ""}` }) : null,
+        current ? el("p.shop-current", { text: `${rig && !state.equip.rig ? "自動選択" : "装備中"}：${current.name}${current.capacity ? `（通常${current.capacity}g）` : ""}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || ""), el: guide })
           : equipmentGuide(item, current?.id, undefined, guide),
       ]), options: [{ label: "一覧に戻る", value: null, primary: true, test: "shop-detail-close" }] });

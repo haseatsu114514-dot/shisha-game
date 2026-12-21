@@ -162,9 +162,15 @@ await suite("first-brew-care", async check => {
     await page.locator(t("vt-craft-result-next")).tap();
   }, portrait);
 
-  for (const chapter of [1, 2, 3, 4, 5]) await check(`chapter-${chapter}-two-rounds`, async page => {
+  // 第5章だけ従来の12g・調整2回で、経過分の記録はない。
+  const tournaments = [
+    [1, 10, [15]], [2, 15, [15, 30]], [3, 20, [15, 30, 45]], [4, 20, [20, 40, 60]],
+    [5, 12, [undefined, undefined]],
+  ];
+  for (const [chapter, grams, minutes] of tournaments) await check(`chapter-${chapter}-care`, async page => {
     await init(page);
-    await page.evaluate(async chapter => {
+    const rounds = await page.evaluate(async ({ chapter, grams }) => {
+      const { careRounds } = await import("./js/craft/tournament-format.js");
       T.core.state.chapter = chapter;
       if (chapter === 1) {
         const { claimSkin, equipSkin } = await import("./js/core/tool-skins.js");
@@ -174,16 +180,22 @@ await suite("first-brew-care", async check => {
         equipSkin(T.core.state, "tongs", "peach");
       }
       window.cs = make("tournament");
+      cs.mix = { lemon: grams - 3, mint: 3 };
       T.session.openBench(cs, { steps: [["care1", "調整 1回目"], ["care2", "調整 2回目"]] });
-      window.running = (async () => { for (const round of [1, 2]) await T.pull.runCare(cs, { round }); })();
-    }, chapter);
-    for (const [round, count] of [[1, 1], [2, 0]]) {
+      const rounds = careRounds(cs);
+      window.running = (async () => { for (let round = 1; round <= rounds; round++) await T.pull.runCare(cs, { round }); })();
+      return rounds;
+    }, { chapter, grams });
+    assert.equal(rounds, minutes.length);
+    for (let round = 1; round <= rounds; round++) {
+      const count = round === 1 ? 1 : 0;
       // 交換の前に、審査員（第5章はお客さん）から声がかかる。
       await page.locator(t(`vt-care-coal-${count}`)).waitFor();
       const say = (await page.locator(".vtc-care-pic p").allInnerTexts())[0];
       const speaker = page.locator(".vtc-care-dialogue .care-speaker-icon");
       assert.equal(await speaker.getAttribute(chapter === 5 ? "aria-label" : "alt"), chapter === 5 ? "お客さん" : "審査員");
-      assert.equal(say, round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。");
+      assert.equal(say, chapter !== 5 && round === rounds ? "まだ香りが残っています。"
+        : round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。");
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-coals.png` });
       await exchange(page, count);
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-choice.png` });
@@ -197,8 +209,9 @@ await suite("first-brew-care", async check => {
       await page.locator(t("vt-craft-result-next")).tap();
     }
     const result = await page.evaluate(async () => { await running; return { history: cs.careHistory, used: cs.careCoalsUsed }; });
-    assert.deepEqual(result.history.map(c => c.pulls), [0, 0]);
-    assert.deepEqual(result.history.map(c => c.coalsDetail.count), [1, 0]);
+    assert.deepEqual(result.history.map(c => c.elapsedMinutes), minutes);
+    assert.deepEqual(result.history.map(c => c.pulls), minutes.map(() => 0));
+    assert.deepEqual(result.history.map(c => c.coalsDetail.count), minutes.map((_, i) => i === 0 ? 1 : 0));
     assert.equal(result.used, 1);
     assert(result.history.every(c => Number.isFinite(c.score) && !c.failed));
   }, portrait);

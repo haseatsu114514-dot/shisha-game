@@ -13,6 +13,7 @@ import { state } from "../core/state.js";
 import { retireScreen } from "../core/ui.js";
 import { temperatureAfterSteam } from "./conditions.js";
 import { ensureFlavorLife } from "./flavor-life.js";
+import { applyTournamentFormat, careRounds } from "./tournament-format.js";
 import { recordPractice } from "./practice-history.js";
 import { finalize } from "./score.js";
 import { growthSkill } from "../core/growth-effects.js";
@@ -22,7 +23,7 @@ export { practiceRecords, recordPractice } from "./practice-history.js";
 export const CRAFT_STEPS = [["setup", "SETUP"], ["mix", "MIX"], ["pack", "PACK"], ["holes", "FOIL"], ["place", "SET"], ["heat", "HEAT"], ["steam", "STEAM"], ["pull", "PULL"], ["care1", "調整1回目"], ["care2", "調整2回目"]];
 
 function practiceCareReview(cs, round) {
-  if (round < 2 && !cs.failed) return "";
+  if (round < careRounds(cs) && !cs.failed) return "";
   // カードを閉じるまでは、いま終えた調整が careHistory に入っていない。
   const careHistory = cs.careHistory.slice();
   careHistory[round - 1] = { ...cs.care, coalsDetail: cs.careCoals };
@@ -41,6 +42,8 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
   cs.practiceKind = kind;
   cs.practiceOrder = orderId;
   cs.staffPractice = staffPractice;
+  // 通しのリハーサルだけ、その章の本番と同じ葉量・経過時間・調整回数で行う。
+  if (kind === "rehearsal" && !coached && !staffPractice) applyTournamentFormat(cs, owner.chapter);
   const preparationKey = JSON.stringify([owner.chapter, staffPractice, orderId]);
   if (!coached) cs.preparation = { previous: owner.flags._craft_last_preparation?.[preparationKey] };
   if (staffPractice) { cs.eventTitle = "PRACTICE"; cs.eventNote = "まかないで練習"; }
@@ -76,7 +79,7 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
   await runPull(cs, { review: () => !adjustments || cs.failed ? improvementOf(cs) : "" });
   checkCurrent();
   onStep?.("pull", cs);
-  if (adjustments) for (const round of [1, 2]) {
+  if (adjustments) for (let round = 1; round <= careRounds(cs); round++) {
     if (cs.failed) break;
     await runCare(cs, { round, review: () => practiceCareReview(cs, round) });
     checkCurrent();

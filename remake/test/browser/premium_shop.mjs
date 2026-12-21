@@ -85,7 +85,8 @@ await suite("premium-shop", async check => {
     await tap(page, "shop-detail-close");
     await tap(page, "detail-celestial_phunnel");
     assert.equal(await page.locator(".shop-detail-category").innerText(), "ファンネル");
-    assert.match(await page.locator(".shop-detail-price").innerText(), /35,000円.*容量 19g.*買取 7,000円/);
+    assert.match(await page.locator(".shop-detail-price").innerText(), /35,000円.*通常容量 19g.*買取 7,000円/);
+    assert.match(await page.locator('[data-test="shop-bowl-regulation"]').innerText(), /全ハガル共通 20g/);
     assert.match(await guide.innerText(), /適温幅が18%広/);
     await tap(page, "shop-detail-close");
     const gear = ["aurora_lotos", "celestial_phunnel", "obsidian_straight"];

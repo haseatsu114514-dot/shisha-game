@@ -1,3 +1,4 @@
+import { careRounds } from "../craft/tournament-format.js";
 // 配合と完成した一台の記録。答えの黄金比は参照せず、プレイヤーが作った配合を保存する。
 import { rememberedRatio } from "./recipe-book.js";
 import { HOME_GRAMS, recipeGrams } from "../craft/mix-ratio.js";
@@ -29,7 +30,7 @@ export function rememberGrowthMix(s, mix) {
 /** 全工程を終えた一台だけ。再finalizeで前回との差を0へ書き換えない。 */
 export function rememberGrowthCraft(s, cs) {
   if (!growthSkill(s, "K24") || !cs?.pullDone || cs.failed || cs.mode === "tutorial"
-    || owners.has(cs) && owners.get(cs) !== s || cs.careHistory?.length !== 2 || !Number.isFinite(cs.total) || cs.growthMemoRecorded) return false;
+    || owners.has(cs) && owners.get(cs) !== s || cs.careHistory?.length !== careRounds(cs) || !Number.isFinite(cs.total) || cs.growthMemoRecorded) return false;
   const mix = cleanRememberedMix(cs.mix);
   if (!Object.keys(mix).length) return false;
   const m = memory(s), recipeId = cs.mixInfo?.recipe?.id;
@@ -69,7 +70,7 @@ export function rememberHomeTrial(s, mix, flavors) {
 }
 
 /** 自分の試作と既知のレシピ。記録が無ければレシピ帳の目安（未設定時は2:1:1…）。goldenの値は読まない。 */
-export function growthRecallOptions(s, recipes, flavors, allowed) {
+export function growthRecallOptions(s, recipes, flavors, allowed, recipeWeight = HOME_GRAMS) {
   if (!growthSkill(s, "K02")) return [];
   const available = mix => Object.keys(mix).length && Object.keys(mix).every(id => allowed.includes(id));
   const last = cleanRememberedMix(s.growth?.memory?.lastMix), options = [];
@@ -85,7 +86,8 @@ export function growthRecallOptions(s, recipes, flavors, allowed) {
     if (!available(mix)) {
       const ids = recipe.flavors.map(family => allowed.find(id => id === family || flavors[id]?.family === family));
       if (ids.some(id => !id) || !ids.length) continue;
-      const grams = recipeGrams(recipe.flavors, rememberedRatio(recipe, s.recipes[recipe.id]), HOME_GRAMS);
+      // 目安の比率からそのまま規定量へ。12gを経由すると二度の丸めで配合がずれる。
+      const grams = recipeGrams(recipe.flavors, rememberedRatio(recipe, s.recipes[recipe.id]), recipeWeight);
       if (!grams) continue;
       mix = Object.fromEntries(ids.map((id,i) => [id,grams[i]]));
     }

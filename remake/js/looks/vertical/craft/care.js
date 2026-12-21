@@ -1,3 +1,4 @@
+import { tournamentFormat } from "../../../craft/tournament-format.js";
 // 炭交換は本編から温度予測と操作を受け取る。焼く数を決定するまで在庫も温度も変えない。
 import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
@@ -21,6 +22,7 @@ export const careView = {
     .map(line => ({ target: THERMO_LINE.test(line.say) ? "thermo" : "ctrl", ...line })),
   create() {
     const info = el("p"), question = el("p");
+    const time = el("b.vtc-care-time", { hidden: true, dataset: { test: "vt-care-time" } });
     let lastSpeaker;
     const hero = el("img.vtc-care-worker", { alt: "", draggable: false });
     const utensil = el("img", { alt: "", draggable: false });
@@ -31,7 +33,7 @@ export const careView = {
     const pic = el("div.vtc-care-pic", [
       el("div.vtc-care-art", { "aria-hidden": "true" }, [hero, subject]),
       life,
-      el("div.vtc-care-dialogue", [info, question]),
+      el("div.vtc-care-dialogue", [time, info, question]),
     ]);
     const ctrl = el("div.vtc-care-controls");
     let care, phase, buttons, confirm, artKey = "";
@@ -97,6 +99,9 @@ export const careView = {
           coals.replaceChildren(...Array.from({ length: 4 }, () => el("img", { src: charcoal, alt: "", draggable: false, hidden: true })));
         }
         renderPullLeaves(life, session?.leaf);
+        const format = tournamentFormat(session);
+        setFlag(time, "hidden", !format);
+        if (format) setText(time, `提供から${session.tastedMinutes}分　調整 ${session.careRound}/${format.rounds}`);
         const { who, face, message, ask, selected } = care;
         if (info.textContent !== message || who !== lastSpeaker) {
           lastSpeaker = who;

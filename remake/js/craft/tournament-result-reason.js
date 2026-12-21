@@ -1,7 +1,13 @@
-const ROUNDS = ["準備の投票", "提供後の投票", "一度目の調整後の投票", "二度目の調整後の投票"];
+const FIRST_ROUNDS = ["準備の投票", "提供後の投票"];
+const VOTE_LABELS = {
+  1: [...FIRST_ROUNDS, "調整後の投票"],
+  2: [...FIRST_ROUNDS, "一度目の調整後の投票", "二度目の調整後の投票"],
+  3: [...FIRST_ROUNDS, "一度目の調整後の投票", "最後の調整後の投票"],
+};
 
 /** 確定順位と、各回に実際に入った持ち点から結果の一言を組み立てる。 */
-export function tournamentResultReason(rows, { rounds, quality, beforeLast } = {}) {
+export function tournamentResultReason(rows, { rounds, quality, beforeLast, careCount = 2 } = {}) {
+  const labels = VOTE_LABELS[careCount] ?? VOTE_LABELS[2];
   const mine = rows.find(row => row.id === "hajime");
   const won = mine?.rank === 1;
   const rival = won ? rows[1] : rows[0];
@@ -24,12 +30,12 @@ export function tournamentResultReason(rows, { rounds, quality, beforeLast } = {
   }
 
   // 最終評価だけの試合（FVO）: 途中の回は票なし（null）で、最後の一回だけ。
-  if (Array.isArray(rounds) && rounds.length === ROUNDS.length && rounds.slice(0, -1).every(round => round === null) && rounds.at(-1))
+  if (Array.isArray(rounds) && rounds.length === labels.length && rounds.slice(0, -1).every(round => round === null) && rounds.at(-1))
     return won ? `最後の投票で、2位に${margin}点差をつけた。` : `最後の投票で、首位に${margin}点及ばなかった。`;
   // 途中から記録を始めた旧セーブでは、全工程を比較できる時だけ決め手を挙げる。
   let swing = 0, decidingRound;
-  if (ROUNDS.every((_, i) => rounds?.[i])) {
-    for (const [i, label] of ROUNDS.entries()) {
+  if (labels.every((_, i) => rounds?.[i])) {
+    for (const [i, label] of labels.entries()) {
       const diff = Object.values(rounds[i]).reduce((sum, { points }) =>
         sum + (points[winner.id] || 0) - (points[other.id] || 0), 0);
       if (diff > swing) { swing = diff; decidingRound = label; }

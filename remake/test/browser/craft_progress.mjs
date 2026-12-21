@@ -12,6 +12,7 @@ async function init(page, steps = null, craftVersion = null) {
       pull: await import("./js/craft/pull.js"), practice: await import("./js/craft/practice.js"),
       score: await import("./js/craft/score.js") };
     window.cs = T.session.newSession("tournament");
+    delete cs.tournamentFormat; // 従来の12g・調整2回の途中保存から進行するケース。
     if (craftVersion) cs.craftVersion = craftVersion;
     Object.assign(cs, { water: 0.5, place: "triangle", heat: { score: 100, heatPower: 70, heatStability: 80, burnRisk: 10, aromaRetention: 80 },
       steam: { temp: .54, score: 100, seconds: 480 }, steamSeconds: 480,
@@ -57,7 +58,7 @@ await suite("craft-progress", async check => {
       const inside = (r, bounds) => r.left >= bounds.left - 1 && r.right <= bounds.right + 1;
       const cards = [...node.querySelectorAll(".opt-grid > .opt")].map(card => {
         const id = card.dataset.test.slice(4);
-        const equipment = DB.equipById[id], reference = equipmentUse(equipment);
+        const equipment = DB.equipById[id], reference = equipmentUse(equipment, gearCS);
         const rect = card.getBoundingClientRect();
         const title = card.querySelector("b"), desc = card.querySelector("small");
         const copy = [title, desc, card.querySelector(".opt-badge")].filter(Boolean).every(line => {
@@ -97,7 +98,7 @@ await suite("craft-progress", async check => {
     const selected = panel.locator('[data-test="opt-silicone_bowl"]');
     assert.match(await selected.textContent(), /装備中/);
     await panel.locator('[data-test="opt-hagal_80beat"]').focus();
-    assert.match(await panel.locator('[data-test="setup-preview"]').textContent(), /この候補で組む一式.*最大15g/);
+    assert.match(await panel.locator('[data-test="setup-preview"]').textContent(), /この候補で組む一式.*大会規定 10g（全ハガル共通）/);
     await choose(compare);
     const close = page.locator('[data-test="setup-compare-close"]');
     await close.waitFor();

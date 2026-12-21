@@ -12,7 +12,7 @@ const document = JSON.parse(fs.readFileSync(path.join(root, catalogPath)));
 const equipment = JSON.parse(fs.readFileSync(path.join(root, "data/equipment.json"))).equipment;
 const files = ["core/recipe-book.js", "appearance/model.js", "appearance/select.js", "core/chapter-save.js", "core/state.js", "core/home-rig-pick.js", "core/growth-lessons.js", "core/legacy-cast-save.js","core/portrait-style.js", "core/util.js", "core/rules.js", "core/bus.js", "core/gallery-progress.js", "core/minto-cheki-data.js",
   "core/rokuro.js", "core/play-tiers.js", "core/flavor-mastery.js",
-  "craft/steps.js", "craft/mix-base.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/equipment-style.js", "craft/holes_logic.js", "craft/flavor-life.js",
+  "craft/steps.js", "craft/mix-base.js", "craft/coals.js", "craft/temperature-model.js", "craft/equipment-preview.js", "craft/tournament-format.js", "craft/equipment-style.js", "craft/holes_logic.js", "craft/flavor-life.js",
   "core/coal-stock.js"]; // 炭選びは残りのある炭から（COAL01）。在庫は本物の state を読む
 const texts = new Map(files.map(file => ["/remake/js/" + file, fs.readFileSync(path.join(root, "remake/js", file), "utf8")]));
 
@@ -82,7 +82,8 @@ async function fixture() {
   };
   const entry = new vm.SourceTextModule(`import * as model from '/remake/js/appearance/model.js';
     import * as select from '/remake/js/appearance/select.js';import * as core from '/remake/js/core/state.js';
-    import * as steps from '/remake/js/craft/steps.js';export {model,select,core,steps};`, { context });
+    import * as steps from '/remake/js/craft/steps.js';import { applyTournamentFormat } from '/remake/js/craft/tournament-format.js';
+    export {model,select,core,steps,applyTournamentFormat};`, { context });
   await entry.link((specifier, parent) => moduleFor(path.posix.resolve(path.posix.dirname(parent.identifier), specifier)));
   await entry.evaluate();
   return { ...entry.namespace, requests, notices, storage, modals,
@@ -237,6 +238,31 @@ const previewRows = f => {
   const nodes = descendants(preview).filter(node => ["dt", "dd"].includes(node.tag));
   return Object.fromEntries(nodes.filter((_, i) => i % 2 === 0).map((node, i) => [node.textContent, nodes[i * 2 + 1].textContent]));
 };
+
+await check("大会ごとの規定量は器に依存せず、通常容量とリッドの装着可否は変わらない", async () => {
+  const f = await fixture(); f.core.newGame();
+  const bowls = ["silicone_bowl", "hagal_80beat", "suyaki_hagal", "moon_phunnel", "rokuro_hira"];
+  f.core.state.owned = [...bowls, "lotos_hagal", "tanukish_lid"];
+  for (const [chapter, grams] of [[1, 10], [2, 15], [3, 20], [4, 20]]) {
+    const cs = f.applyTournamentFormat({ mode: "tournament", chapter, equip: { ...f.core.state.equip } });
+    const pending = f.steps.pickEquipment(f.newPanel(), cs, "bowl");
+    for (const id of bowls) {
+      f.control("opt-" + id).handlers.focus();
+      assert.equal(previewRows(f)["葉を詰める量"], `大会規定 ${grams}g（全ハガル共通）`);
+    }
+    f.control("opt-hagal_80beat").click(); await pending;
+    for (const [bowl, blocked] of [["hagal_80beat", false], ["suyaki_hagal", true]]) {
+      cs.equip.bowl = bowl;
+      const { options } = f.steps.equipmentChoices(cs, "hms");
+      assert.equal(options.find(row => row.value === "tanukish_lid").disabled, blocked);
+    }
+  }
+  const old = { mode: "tournament", chapter: 1, equip: { ...f.core.state.equip } };
+  const pending = f.steps.pickEquipment(f.newPanel(), old, "bowl");
+  f.control("opt-hagal_80beat").handlers.focus();
+  assert.equal(previewRows(f)["葉を詰める量"], "最大15g");
+  f.control("opt-hagal_80beat").click(); await pending;
+});
 
 await check("#2500 one-set preview follows bowl, HMD, foil and coal without committing hovered candidates", async () => {
   const f = await fixture(); f.core.newGame();

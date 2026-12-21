@@ -1,3 +1,4 @@
+import { tournamentFormat } from "./tournament-format.js";
 import { rigPerformance } from "./rig-performance.js";
 import { equipmentFamilyName } from "./equipment-style.js";
 // 葉の情報は熟練度で分かっていく（買ったばかりはざっくり。craft/flavor-knowledge.js・2026-12-04 FMI01〜03）。強さと品質、素材と仕上がりを分ける。
@@ -125,54 +126,64 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
 
 // 文言は現行の計算に効く性能に限る。HMDの未接続の温まり方・蓄熱は説明しない。
 const ROKURO_USE = {
-  tsutsu: ["最大18g。深い筒に熱がこもり、適温の幅は狭め", "蒸らしで早く温まり、冷めにくい"],
-  wan: ["最大15g。適温の幅はやや狭め", "示温釉の色がいちばん読みやすい"],
-  hira: ["最大13g。浅く口が開き、適温の幅はふつう", "ひと口で熱が大きく動き、すぐ冷める"],
+  tsutsu: ["深い筒に熱がこもり、適温の幅は狭め", "蒸らしで早く温まり、冷めにくい"],
+  wan: ["適温の幅はやや狭め", "示温釉の色がいちばん読みやすい"],
+  hira: ["浅く口が開き、適温の幅はふつう", "ひと口で熱が大きく動き、すぐ冷める"],
 };
 const EQUIPMENT_USE = {
-  silicone_bowl: ["12gの葉を使う基本の器", "容量を増やしたい時は別の器へ"],
-  hagal_80beat: ["最大15g。葉を増やして厚みを出す", "多く詰めるほど蒸らしは長め"],
-  nightside_premier_hagal: ["最大15g。温度を合わせやすい器", "多く詰めるほど蒸らしは長め"],
-  suyaki_hagal: ["最大20g。量を使って厚い味へ", "適温幅は狭め。温度合わせが要る"],
+  silicone_bowl: ["熱が穏やかに入る基本の器", "高温向きの葉は長めに蒸らそう"],
+  hagal_80beat: ["適温の幅が広く、熱が入りやすい", "多く詰めるほど蒸らしは長め"],
+  nightside_premier_hagal: ["温度を合わせやすい器", "多く詰めるほど蒸らしは長め"],
+  suyaki_hagal: ["じっくり温めると熱が長持ち", "適温幅は狭め。温度合わせが要る"],
   lotos_hagal: ["全サイズ対応の基本HMD", "熱の合わせ方を覚える基準に"],
-  tanukish_lid: ["適温幅が広く、温度を合わせやすい", "20gのストレートハガルには装着できない"],
+  tanukish_lid: ["適温幅が広く、温度を合わせやすい", "通常容量20gのストレートハガルには装着できない"],
   winkwink_hagal: ["大きい器にも対応。適温幅が広め", "容量はハガル側で決まる"],
   amaburst_hms: ["全サイズ対応。繊細な温度合わせに", "適温幅が狭いので温度を見よう"],
   flat_charcoal: ["低めの熱へ細かく合わせやすい", "大容量・デンスは立ち上げ長め"],
   cube_charcoal: ["大容量・デンスにも熱を入れやすい", "温度の上がりすぎに注意"],
-  kumogama_phunnel: ["最大16g。適温幅がやや広い器", "多く詰めるほど蒸らしは長め"],
+  kumogama_phunnel: ["適温幅がやや広い器", "多く詰めるほど蒸らしは長め"],
   lotos_plus: ["アルミ不要の全サイズ対応。熱が安定しやすい", "適温幅はタヌキッシュリッドより狭い"],
-  frost_silicone: ["最大14g。調整中の温度のぶれを30%抑える", "フォースフェクタとフワリの低温向きの葉は適温の低めを狙おう"],
+  frost_silicone: ["調整中の温度のぶれを30%抑える", "フォースフェクタとフワリの低温向きの葉は適温の低めを狙おう"],
   amber_amaburst: ["高火力で適温幅は標準。熱安定+2", "一口で熱が入りやすいので吸いすぎに注意"],
   flare_amaburst: ["高火力で炭交換が25%短い。熱安定+3", "一口の温度上昇が大きいので過熱に注意"],
-  moon_phunnel: ["最大18g。適温幅が15%広く冷めにくい", "最初の調整で提供時の適温に寄せると香りが残る"],
-  celestial_phunnel: ["最大19g。適温幅が18%広く月白より冷めにくい", "最初の調整で提供時の適温に寄せると香りが残る"],
+  moon_phunnel: ["適温幅が15%広く冷めにくい", "最初の調整で提供時の適温に寄せると香りが残る"],
+  celestial_phunnel: ["適温幅が18%広く月白より冷めにくい", "最初の調整で提供時の適温に寄せると香りが残る"],
   crown_lid: ["全サイズ対応。適温幅+12%・熱安定+6", "熱が長持ちするので炭の足しすぎに注意"],
-  obsidian_straight: ["最大20g。冷めにくく調整中のぶれを25%抑える", "小型のタヌキッシュリッドは使えない"],
+  obsidian_straight: ["冷めにくく調整中のぶれを25%抑える", "小型のタヌキッシュリッドは使えない"],
   aurora_lotos: ["一口が穏やかでぶれが少ない。熱安定+8", "温度を大きく上げる時は早めに動こう"],
   dr_kemuri_proto_hmd: ["全サイズ対応。適温幅がやや広く、葉が傷んでも帯が狭まりにくい", "店では売っていない博士の試作品"],
   dense_flat_charcoal: ["フラット炭より熱が長持ちし、短い蒸らしでも温まる", "炭を選べるのはキューブ炭を覚えてから"],
   dense_cube_charcoal: ["キューブ炭より熱が長持ちし、短い蒸らしでも温まる", "温度の上がりすぎに注意"],
 };
 
-export function equipmentUse(item) {
+export function equipmentUse(item, cs) {
   if (item?.type === "homeware" && Number.isFinite(item.home_xp)) {
     return { use: `家シーシャ1回で熟練度の経験値${item.home_xp}`, caution: rigPerformance(item.id).hint };
   }
   const [use, caution] = ROKURO_USE[rokuroShape(item?.id)] || EQUIPMENT_USE[item?.base || item?.id] || (String(item?.id || "").startsWith("suyaki_")
-    ? ["大容量。使い込んだ香りを活かす", "葉の系統を合わせ、温度は丁寧に"]
+    ? ["使い込んだ香りを活かす", "葉の系統を合わせ、温度は丁寧に"]
     : [item?.description || "", ""]);
+  if (item?.type === "bowl") {
+    const format = tournamentFormat(cs);
+    const grams = format ? `大会規定${format.grams}g` : `通常最大${item.capacity}g`;
+    return { use: `${grams}。${use}`, caution };
+  }
   return { use, caution };
 }
 
-export function equipmentGuide(item, currentId, pieces, el = defaultElement) {
-  const guide = equipmentUse(item), comparison = compareEquipment(item.id, currentId, pieces);
+export function equipmentGuide(item, currentId, pieces, el = defaultElement, cs) {
+  const guide = equipmentUse(item, cs), comparison = compareEquipment(item.id, currentId, pieces);
   const target = equipSpecOf(item.id, pieces), current = equipSpecOf(currentId, pieces) || target;
   const rows = comparison ? [comparison.rows[0]] : [];
   const family = equipmentFamilyName(item);
   if (target?.type === "bowl") {
-    rows.push({ label: "容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
-    if (!rokuroShape(item.id) && target.capacity > 12) rows.push({ label: "満量時の補正", value: `${target.hold}（12g比）` });
+    const format = tournamentFormat(cs);
+    if (format) {
+      rows.push({ label: "大会規定", value: `どの器でも${format.grams}g。審査は${format.minutes}分` });
+    } else {
+      rows.push({ label: "通常容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
+      if (!rokuroShape(item.id) && target.capacity > 12) rows.push({ label: "満量時の補正", value: `${target.hold}（12g比）` });
+    }
   }
   if (target?.type === "hms") rows.push(
     { label: "熱の安定", value: `仕上がり補正 +${current.stabilityBonus} → +${target.stabilityBonus}` },

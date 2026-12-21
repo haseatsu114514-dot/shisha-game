@@ -1,3 +1,4 @@
+import { tournamentFormat, careRounds, ballotTastingRound } from "../craft/tournament-format.js";
 import { drawMatchBonus, finalDrawBonus } from "../craft/draw-feel.js";
 import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
@@ -20,6 +21,8 @@ const tieOrder = (a, b) => CONTESTANTS.indexOf(a) - CONTESTANTS.indexOf(b);
 const LEGACY_JUDGES = Object.freeze(["emil", "dr_charcoal", "sensu"]);
 export const JUDGES = Object.freeze([...LEGACY_JUDGES, "uezono"]);
 export const SPEND = STANDARD_SPEND;
+// 旧保存は提供までの9工程と調整2回。新たな一台では規定の調整を終えてから最終票を入れる。
+export const chapterThreeStepCount = craft => 9 + careRounds(craft);
 // 試合途中の旧保存は旧基準で最後まで進め、新しい挑戦だけ最新の版を使う。
 // 版2（2026-11-03「3・4章を難しく調整」）は ふつうの腕前で約36%と厳しすぎたため、
 // 版3（2026-11-20 #3916・WIN11「大会自体、7.6.5.3割」）で3人とも−1.5にして約5割にした
@@ -31,7 +34,8 @@ export const RIVAL_QUALITY = Object.freeze({ ayatori: 84.5, steve: 83.5, volk: 8
 // 最終投票で相手全員の出来に足す点。水位・試喫を含む第3章の初戦は約4割を目安にする。
 // 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH3_FINAL_RIVAL_SHIFT = 3.65;
-const TASTING_RIVAL_SHIFT = 7.4; // #5747 フレーバー調整後の measure 実測（各1,000回） 通常 .410／イージー .664
+// 20g・45分の初戦は measure 各1,000回で通常 .403／イージー .679。旧保存は試合開始時の補正を保つ。
+const tastingRivalShift = craft => tournamentFormat(craft) ? 7.2 : 7.4;
 
 const rulesVersion = p => p.rulesVersion === undefined ? 1 : p.rulesVersion;
 export const judgesFor = p => !p || rulesVersion(p) >= 4 ? JUDGES : LEGACY_JUDGES;
@@ -97,7 +101,7 @@ export function tournamentProgress(value) {
   };
   const invalid = field => { throw new ChapterSaveError(3, "全国大会の保存地点を確認できません", "_ch3_tournament." + field); };
   if (p.version !== 1) invalid("version");
-  if (!Number.isInteger(p.step) || p.step < 0 || p.step > 11) invalid("step");
+  if (!Number.isInteger(p.step) || p.step < 0 || p.step > chapterThreeStepCount(p.craft)) invalid("step");
   if (!Number.isInteger(p.voted) || p.voted < 0 || p.voted > SPEND.length) invalid("voted");
   if (!Array.isArray(p.history)) invalid("history");
   rivalQuality(p);
@@ -142,7 +146,7 @@ export function recoverStep(value) {
 
 export function beginStep(value) {
   const p = tournamentProgress(value);
-  if (p.stage !== "craft" || p.step >= 11)
+  if (p.stage !== "craft" || p.step >= chapterThreeStepCount(p.craft))
     throw new ChapterSaveError(3, "制作工程の保存地点を確認できません", "_ch3_tournament.stage / step");
   p.rollback ||= resources(value);
   return copy(p.craft);
@@ -150,7 +154,7 @@ export function beginStep(value) {
 
 export function finishStep(value, craft) {
   const p = tournamentProgress(value);
-  if (p.stage !== "craft" || p.step >= 11)
+  if (p.stage !== "craft" || p.step >= chapterThreeStepCount(p.craft))
     throw new ChapterSaveError(3, "制作工程の保存地点を確認できません", "_ch3_tournament.stage / step");
   return finishTournamentStep(p, craft);
 }
@@ -175,8 +179,12 @@ export function tastingEffect(plan, judge) {
  */
 export function castVotes(p, round, performance, prefByJudge = null, carryP = 0) {
   if (!p || p.result || round !== p.voted || round < 0 || round >= SPEND.length) return false;
+  const last = round === SPEND.length - 1;
+  if (last && tournamentFormat(p.craft)
+    && (p.step !== chapterThreeStepCount(p.craft) || p.craft.careHistory?.length !== careRounds(p.craft))) return false;
+  const tastingRound = ballotTastingRound(p.craft, round + 1);
   const judges = judgesFor(p), useRivalForm = rulesVersion(p) >= 3;
-  const shift = !p.finalOnly ? 0 : p.craft?.tastingVersion === 1 ? TASTING_RIVAL_SHIFT : CH3_FINAL_RIVAL_SHIFT;
+  const shift = !p.finalOnly ? 0 : p.craft?.tastingVersion === 1 ? tastingRivalShift(p.craft) : CH3_FINAL_RIVAL_SHIFT;
   const rivals = rivalScores(rivalQuality(p), useRivalForm && p.rivalForm);
   if (!Number.isFinite(performance) || performance < 0 || performance > 100)
     throw new ChapterSaveError(3, "全国大会の工程成績を確認できません", "_ch3_tournament.craft / performance");
@@ -201,12 +209,12 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     }
     // 新しい台では上園の一口目の評価を専門点に含め、香り補正を二重に掛けない。
     const player = p.craft?.tastingVersion === 1
-      ? tastingScore(p.craft, round, judge, quality.hajime)
+      ? tastingScore(p.craft, tastingRound, judge, quality.hajime)
       : judge === "uezono" && Number.isFinite(servedAroma)
         ? quality.hajime + (servedAroma - quality.hajime) * .15 : quality.hajime;
     // 最初の票は吸い出し・提供前の手元評価。残り香は一口目以降だけ効く。
     const tactic = round === 0 ? null : tastingEffect(plan[judge], judge);
-    const drawBonus = p.finalOnly ? finalDrawBonus(judge, p.craft) : drawMatchBonus(judge, round, p.craft);
+    const drawBonus = p.finalOnly ? finalDrawBonus(judge, p.craft) : drawMatchBonus(judge, tastingRound, p.craft);
     const scoreOf = id => {
       const pref = id === "hajime" ? boundedPref(prefByJudge?.[judge]) : 0;
       const citrus = id === "ayatori" ? profile.citrus : 0;
@@ -225,7 +233,7 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
   p.quality = quality;
   // 接戦の試合（VBD04）は、審査の票で順位を決め、見せる票は差を詰めて配る。試喫の作戦は見せる票にも付ける。
   const picked = closeRaceVotes(p, { judges, contestants: CONTESTANTS, picks: additions, prefer, amounts,
-    final: round === SPEND.length - 1, rank: judged => standings({ ...p, votes: judged }).map(row => row.id) });
+    final: last, rank: judged => standings({ ...p, votes: judged }).map(row => row.id) });
   const shown = Object.fromEntries(judges.map(judge => [judge, { ...picked[judge], tactic: additions[judge].tactic }]));
   for (const judge of judges) {
     const { points } = shown[judge];
@@ -241,13 +249,14 @@ export function standings(p) {
   return tournamentStandings(p, CONTESTANTS, judgesFor(p), tieOrder);
 }
 
-/** 実際の制作・二度の調整と全投票が揃うまで結果を確定しない。 */
+/** 実際の制作・規定回数の調整と全投票が揃うまで結果を確定しない。 */
 export function recordResult(value, total) {
   const p = tournamentProgress(value);
   if (p.result) return p.result;
-  if (p.voted !== SPEND.length || p.step !== 11 || p.craft?.careHistory?.length !== 2
+  const rounds = careRounds(p.craft);
+  if (p.voted !== SPEND.length || p.step !== chapterThreeStepCount(p.craft) || p.craft?.careHistory?.length !== rounds
     || p.craft.failed)
-    throw new ChapterSaveError(3, "提供と2回の調整が未完了です", "_ch3_tournament.voted / step / craft");
+    throw new ChapterSaveError(3, `提供と${rounds}回の調整が未完了です`, "_ch3_tournament.voted / step / craft");
   if (!Number.isFinite(total) || total < 0 || total > 100)
     throw new ChapterSaveError(3, "全国大会の総合成績を確認できません", "_ch3_tournament.craft.total");
   const rows = standings(p), rank = rows.find(row => row.id === "hajime").rank;

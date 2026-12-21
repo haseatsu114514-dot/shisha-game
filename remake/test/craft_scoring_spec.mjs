@@ -6,6 +6,7 @@ import fs from "node:fs";
 globalThis.document ||= { addEventListener() {} };
 globalThis.window ||= {};
 
+const { formatForChapter } = await import("../js/craft/tournament-format.js");
 const { DB } = await import("../js/core/data.js");
 const { state, newGame, setState } = await import("../js/core/state.js");
 const { MAKER_SPECS, makerOfFlavor, makerMixProfile, flavorVarianceDelta, compareEquipment, flavorThermalGuide } = await import("../js/craft/temperature-model.js");
@@ -190,6 +191,15 @@ const baseCraftState = {
   care: { score: 60 },
   pack: "normal",
 };
+// 規定量による難しさは蒸らしと試喫の時間側にある。量だけで工程点は上下させない。
+const standardCup = computeShisha({ ...baseCraftState, tastingVersion: 1, mix: { lemon: 12 } });
+for (const chapter of [1, 2, 3, 4]) {
+  const tournamentFormat = formatForChapter(chapter);
+  const { grams } = tournamentFormat;
+  const regulated = computeShisha({ ...baseCraftState, mode: "tournament", chapter, tournamentFormat,
+    tastingVersion: 1, mix: { lemon: grams }, mixInfo: { ...baseCraftState.mixInfo, total: grams } });
+  for (const stat of ["taste", "duration", "craftQualityRaw"]) assert.equal(regulated[stat], standardCup[stat]);
+}
 const outerOnlyCup = { ...baseCraftState, holes: { ...baseCraftState.holes, outer: 12, middle: 0, total: 12 } };
 const phunnelCup = computeShisha({ ...outerOnlyCup, equip: { ...outerOnlyCup.equip, bowl: "hagal_80beat" } });
 const straightCup = computeShisha({ ...outerOnlyCup, equip: { ...outerOnlyCup.equip, bowl: "suyaki_hagal" } });

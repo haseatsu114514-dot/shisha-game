@@ -1,6 +1,7 @@
 // 第1章の新規試合。票は各工程の確定時に一度だけ記録し、結果表にも同じ記録を使う。
 // 方式は2つ（core/vote-style.js）: いままで（rulesVersion 2・各回はそこまでの全工程の平均）と、
 // 桜井式（rulesVersion 3・試作。各回はその回に仕上げた工程・提供時の制作ボーナス・攻めの帯の上積み）。
+import { lastBallot, tournamentFormat } from "./tournament-format.js";
 import { tastingScore, blendTasting } from "./tasting.js";
 import { drawMatchBonus } from "./draw-feel.js";
 import { rivalScores, tournamentBallot, judgeSpendPlan, roundPick, closeRaceVotes } from "../chapters/tournament-ballot.js";
@@ -25,6 +26,8 @@ export const CH1_WEIGHTS = Object.freeze({
 const COMMON_WEIGHTS = [15, 18, 27, 20, 20];
 // 両方式とも第1章の初戦は約6割が目安。桜井式は各回の評価の尺度が違う。
 const RIVAL_SHIFT = { classic: 1.15, sakurai: 1.9 };
+// 10g・1回調整では調整票が一度に入る。従来の2回調整とは別に、両方式の難度を合わせる。
+const SINGLE_CARE_SHIFT = { classic: 1.26, sakurai: 1.85 };
 const emptyVotes = () => Object.fromEntries(CH1_JUDGES.map(j => [j,
   Object.fromEntries(CH1_CONTESTANTS.map(id => [id, 0]))]));
 const byId = (a, b) => CH1_CONTESTANTS.indexOf(a) - CH1_CONTESTANTS.indexOf(b);
@@ -39,10 +42,11 @@ function liftCh1Rival(base, carryP) {
 }
 
 /** style: "sakurai" で桜井式の試合を始める。それ以外（省略を含む）はいままでの審査。始めた後は方式を変えない。 */
-export function beginCh1Votes(attempt, { style = null, rivalForm, comparisonBallot = true, personalBallots = true, closeRace = true } = {}) {
+export function beginCh1Votes(attempt, { format = null, style = null, rivalForm, comparisonBallot = true, personalBallots = true, closeRace = true } = {}) {
   if (attempt.voteAttempt) return attempt.voteAttempt;
   const sakurai = style === "sakurai";
   return attempt.voteAttempt = { rulesVersion: sakurai ? CH1_SAKURAI_VERSION : CH1_VOTE_VERSION,
+    ...(format ? { tournamentFormat: { ...format } } : {}),
     ...(rivalForm ? { rivalForm } : {}), ...(personalBallots ? { personalBallots: true } : {}),
     ...(closeRace ? { closeRace: true, judged: emptyVotes() } : {}), comparisonBallot, picks: [], ...(sakurai ? { style: "sakurai", views: [], attacks: [] } : {}),
     voted: 0, votes: emptyVotes(), baseVotes: initialBaseVotes(CH1_CONTESTANTS), finalVotes: null, result: null };
@@ -77,18 +81,27 @@ function checkBudget(p, round) {
   }
 }
 /**
- * 千翠の最後の1点の入れ先。2回目の調整の出来ではなく、会長がもう一口吸った台へ入れる。
+ * 千翠の最後の1点の入れ先。最後の調整の出来ではなく、会長がもう一口吸った台へ入れる。
  * 物語では、はじめの一台が昔のスミさんの煙と同じ香り方をしていた（第4章で明かす）。配合・調整の出来によらず、
  * この1点を含めた総得票で1位ならクリア（2026-11-20 オーナー指示・#3916）。
  */
 export const CH1_LAST_POINT = "hajime";
 /** その回に審査員が入れる点。千翠だけ最後の回は1点を残し、最後の1点に回す。 */
-export const ch1RoundPoints = (judge, round, progress) => judgeSpendPlan(progress, judge)[round] - (judge === "sensu" && round === 3 ? 1 : 0);
+export function ch1RoundPoints(judge, round, progress) {
+  const plan = judgeSpendPlan(progress, judge);
+  if (round !== lastBallot(progress) - 1) return plan[round];
+  // 1回調整では、調整に残した全点をその回に使う。旧試合は従来の4回に分ける。
+  return plan.slice(round).reduce((sum, n) => sum + n, 0) - (judge === "sensu" ? 1 : 0);
+}
 export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } = {}) {
   const p = beginCh1Votes(attempt);
-  if (p.result || p.voted !== round || round < 0 || round > 3) return false;
+  if (p.result || p.voted !== round || round < 0 || round >= lastBallot(p)) return false;
+  if (round === 0 && !p.tournamentFormat && tournamentFormat(cs)) p.tournamentFormat = { ...cs.tournamentFormat };
   // 新しい一台で一度だけ決める。旧試合や再開時に補正を追加しない。
-  if (round === 0 && cs.tastingVersion === 1) p.rivalShift = isSakuraiVotes(p) ? RIVAL_SHIFT.sakurai : RIVAL_SHIFT.classic;
+  if (round === 0 && cs.tastingVersion === 1) {
+    const shift = lastBallot(p) === 3 ? SINGLE_CARE_SHIFT : RIVAL_SHIFT;
+    p.rivalShift = isSakuraiVotes(p) ? shift.sakurai : shift.classic;
+  }
   if (isSakuraiVotes(p)) return castSakurai(p, round, cs, carryP, serveBonus);
   const mine = ch1Parts(cs, round), limit = [2, 3, 4, 5][round];
   const bonus = round === 1 ? serveBonus : 0;
@@ -107,7 +120,7 @@ export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } 
   }
   (p.picks ||= [])[round] = commitCh1Round(p, round, cs, picks, views);
   p.voted++;
-  if (round === 3) finishCh1Votes(p, cs);
+  if (round === lastBallot(p) - 1) finishCh1Votes(p, cs);
   return true;
 }
 
@@ -116,7 +129,7 @@ export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } 
  * 千翠の最後の1点（CH1_LAST_POINT）は、審査の票・見せる票の両方で最後の回の後に入る。
  */
 function commitCh1Round(p, round, cs, picks, views) {
-  const final = round === 3, last = CH1_LAST_POINT;
+  const final = round === lastBallot(p) - 1, last = CH1_LAST_POINT;
   const withLast = votes => final ? { ...votes, sensu: { ...votes.sensu, [last]: votes.sensu[last] + 1 } } : votes;
   const judgedFinal = final ? Object.fromEntries(CH1_JUDGES.map(judge => [judge,
     Object.fromEntries(CH1_CONTESTANTS.map(id => [id, picks[judge].points[id] || 0]))])) : null;
@@ -148,7 +161,10 @@ function finishCh1Votes(p, cs) {
   p.result = ch1Standings(p, cs.total);
 }
 export function ch1Standings(p, mineTotal) {
-  const base = Object.fromEntries(Object.entries(CH1_RIVALS).map(([id, parts]) => [id, parts.reduce((a, b) => a + b, 0) / parts.length + (p.rivalShift ?? 0)]));
+  const base = Object.fromEntries(Object.entries(CH1_RIVALS).map(([id, parts]) => {
+    const played = parts.slice(0, lastBallot(p) + 1); // 準備だけは穴あけ・炭焼きの2工程。
+    return [id, played.reduce((a, b) => a + b, 0) / played.length + (p.rivalShift ?? 0)];
+  }));
   const quality = { ...rivalScores(base, p.rivalForm), hajime: mineTotal };
   const points = id => baseVoteOf(p, id) + CH1_JUDGES.reduce((n, j) => n + p.votes[j][id], 0);
   const last = id => CH1_JUDGES.reduce((n, j) => n + (p.finalVotes?.[j]?.[id] || 0), 0);
@@ -274,6 +290,6 @@ function castSakurai(p, round, cs, carryP, serveBonus) {
   p.attacks[round] = sakuraiAttack(cs, round);
   p.voted++;
   // 千翠の最後の1点は、いままでの審査と同じく、もう一口吸った台（はじめ）へ（CH1_LAST_POINT）。
-  if (round === 3) finishCh1Votes(p, cs);
+  if (round === lastBallot(p) - 1) finishCh1Votes(p, cs);
   return true;
 }

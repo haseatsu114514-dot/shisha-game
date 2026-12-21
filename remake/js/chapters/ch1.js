@@ -59,6 +59,7 @@ import { meetHiyoriAtTonari } from "../daily/hiyori.js";
 import { computeShisha, finalize } from "../craft/score.js";
 import { outcomeOf, showStandings, resultCountdown, sensuCutin, resultTable, ch1LiveStandings } from "../craft/result.js";
 import { drawRivalForm } from "./tournament-ballot.js";
+import { formatForChapter, lastBallot } from "../craft/tournament-format.js";
 import { CH1_RIVALS, beginCh1Votes, castCh1Votes, isSakuraiVotes } from "../craft/ch1-votes.js";
 import { craftRecognition } from "../craft/recognition.js";
 import { flavorCardButton } from "../craft/flavor-card-share.js";
@@ -608,7 +609,7 @@ async function midPreparation() {
     if (cs.failed) progress.midBranch = null;
     else {
       const shisha = computeShisha(cs);
-      const score = avgScore(cs.holes.score, cs.heat.score, shisha.craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score);
+      const score = avgScore(cs.holes.score, cs.heat.score, shisha.craftQuality, ...(cs.careHistory || []).map(care => care?.score));
       // リハーサルの good / rough 境界で中間講評を二択に分ける。
       progress.midBranch = score >= 68 ? "mid_good" : "mid_rough";
     }
@@ -685,7 +686,7 @@ async function naruMatch(progress) {
   requireCurrent();
 }
 
-// 前日リハーサルは本番と同じ一台＋2回の調整。旧セーブにも仕入れの機会を用意する。
+// 前日リハーサルは本番と同じ規定。旧セーブにも仕入れの機会を用意する。
 async function rehearsal(progress = null) {
   // 旧 _ev_rehearsal は実制作・結果会話まで完了済み。二台目を強制しない。
   if (progress && flag("_ev_rehearsal") && !progress.practiceDone) return;
@@ -701,7 +702,7 @@ async function rehearsal(progress = null) {
       result = "burnt";
     } else {
       const shisha = computeShisha(cs);
-      const score = avgScore(cs.holes.score, cs.heat.score, shisha.craftQuality, cs.careHistory[0].score, cs.careHistory[1].score);
+      const score = avgScore(cs.holes.score, cs.heat.score, shisha.craftQuality, ...(cs.careHistory || []).map(care => care?.score));
       result = state.rehearsal = score >= 85 ? "great" : score >= 68 ? "good" : "rough";
     }
     if (progress) {
@@ -780,6 +781,7 @@ function prepareTournamentAttempt(newTournament) {
   t.voteAttempt = t.rulesVersion >= 2 ? null : undefined;
   // 審査の方式（いままで／桜井式・SKR04）は、この試合を始める時の設定で決め、試合の途中では変えない。
   if (t.rulesVersion >= 2) beginCh1Votes(t, {
+    format: formatForChapter(1),
     style: savedVote ? savedVote.style : voteStyleFrom(config),
     personalBallots: savedVote ? !!savedVote.personalBallots : true,
     comparisonBallot: savedVote ? !!savedVote.comparisonBallot : true,
@@ -883,6 +885,7 @@ async function tournamentDay({ retry = false } = {}) {
     ],
   });
   if (state !== owner) return;
+  const format = formatForChapter(1);
   if (direct) {
     if (!await waitTournamentResource(owner, () => withMinigameStyles("tournament", null, undefined, 15000),
       "大会の準備をしています…", "大会の画面を読み込めませんでした")) return;
@@ -900,7 +903,8 @@ async function tournamentDay({ retry = false } = {}) {
     const challenge = regulation?.flavor === "mint" ? "ミント" : "レモン";
     const source = regulation?.supply ? `${challenge}は主催者が支給！ 他の葉は持ち込みだぜ！` : "葉は自分で持ち込むんだぜ！";
     await playLive({ dialogue_id: "ch1_tournament_rule_recap", lines: [
-      { speaker: "pakki", face: "excited", text: `本日の課題はッ！ ${challenge}を2g以上！ ${source}` },
+      { speaker: "pakki", face: "excited", text: `本日の規定は全員${format.grams}g！ そのうち${challenge}を2g以上！ ${source}` },
+      { speaker: "pakki", face: "excited", text: `提供から${format.minutes}分後、調整のチャンスは一度だけッ！ 最後の一口まで香りを残せるか！？` },
       // 桜井式の試合だけ、票の取り方を先に伝える（SKR04・#171 How to Play）。
       ...(isSakuraiVotes(state.tournament.voteAttempt) ? SAKURAI_RULE_LINES : []),
     ] }, venue());
@@ -918,7 +922,7 @@ async function tournamentDay({ retry = false } = {}) {
   await playTournamentEvent(cs, "opening", venue());
   openTournamentBench(cs);
   await waitBenchReady(cs);
-  tickerSay("ココタン「行くぜッ！ 4人一斉にスタート！ 制限時間は60分ッ！」");
+  tickerSay(`ココタン「規定は${format.grams}g、審査は${format.minutes}分！ 行くぜッ！ 4人一斉にスタートッ！」`);
   // 工程の頭でココタンが前振り、出来に応じて観客のコメントが流れる（生放送レイヤー）。
   await stepSetup(cs);
   await stepWater(cs);
@@ -970,35 +974,29 @@ async function tournamentDay({ retry = false } = {}) {
   save();
   await playTournamentEvent(cs, "interlude2", venue("ROUND 2 終了", { card: interval("ROUND 2 → ROUND 3") }));
 
-  // ROUND 3・4 ── 同じ一台を2回調整する。温度・炭交換・葉の持ちは連続する。
-  for (const round of [1, 2]) {
-    await roundCut(`ROUND ${round + 2}`, `調整 ${round}回目`);
-    openTournamentBench(cs);
-    await waitBenchReady(cs);
-    bc.block(cs, "adjust");
-    await runCare(cs, { round, holdFailedResult: true });
-    if (cs.failed) return failedOut(cs.failed, cs);
-    await sleep(900);
-    bc.clearComments();
-    cs.stats = null;
-    await playLive(round === 1 ? "ch1_tournament_r3_end" : "remake_round4_end", venue(`ROUND ${round + 2} ／ 調整 ${round}回目`));
-    if (round === 1) {
-      cs.stats = computeShisha(cs);
-      await showStandings(3, avgScore(cs.holes.score, cs.heat.score, cs.stats.craftQuality, cs.care.score), cs, state.tournament, carryP);
-      save();
-    }
-  }
+  // ROUND 3 ── 第1章は提供後に一度だけ調整し、この台で最終審査に進む。
+  await roundCut("ROUND 3", `提供から${format.minutes}分 ／ 最後の調整`);
+  openTournamentBench(cs);
+  await waitBenchReady(cs);
+  bc.block(cs, "adjust");
+  await runCare(cs, { round: 1, holdFailedResult: true });
+  if (cs.failed) return failedOut(cs.failed, cs);
+  await sleep(900);
+  bc.clearComments();
+  cs.stats = null;
+  await playLive("ch1_tournament_r3_end", venue("ROUND 3 ／ 調整"));
+  await playLive("remake_round4_end", venue("全工程 終了")); // 審査前の掛け合いは従来の台本IDを維持。
 
   await playTournamentEvent(cs, "interlude3", venue("全工程 終了", { card: interval("全工程 終了", "FINAL JUDGING") }));
 
-  // 審査は完成品と2回の調整の実績で決まる。
+  // 審査は完成品と調整の実績で決まる。
   playBgm("bgm_judging");
   await playLive("remake_judging_intro", venue("最終審査"));
   finalize(cs);
   await playTournamentEvent(cs, "tasting", venue());
-  // 最終工程と試飲の表示後に4回目を確定。最後の1点・同点規則はVOTE01に委ねる。
+  // 最終工程と試飲の表示後に最終票を確定。最後の1点・同点規則はVOTE01に委ねる。
   const usesVotes = state.tournament.rulesVersion >= 2;
-  if (usesVotes) castCh1Votes(state.tournament, 3, cs, { carryP });
+  if (usesVotes) castCh1Votes(state.tournament, lastBallot(cs) - 1, cs, { carryP });
   const out = outcomeOf(cs.total, usesVotes ? state.tournament.voteAttempt.result.rank : undefined);
   state.tournament.lastRank = out.rank;
   state.tournament.lastTotal = cs.total;
@@ -1144,7 +1142,7 @@ async function resumeVictory() {
   playBgm("bgm_aftermath");
   const v = owner.tournament.victory;
   if (!v.revealed) {
-    await sensuCutin(1, state.tournament, { mix: v.voteMix });
+    await sensuCutin(1, state.tournament, { mix: v.voteMix, tournamentFormat: owner.tournament.voteAttempt?.tournamentFormat });
     if (state !== owner) return;
     await play("ch1_tournament_reveal", { bg: STAGE });
     if (state !== owner) return;

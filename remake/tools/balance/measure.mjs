@@ -1,17 +1,17 @@
 /** SPEC 8.2: offline Chapter 1 tournament sampler. Run with `node remake/tools/balance/measure.mjs --board --n 200 --seed 1`.
  * `--votes sakurai` scores the same plays with the trial Sakurai-style votes (SKR04); `--aim attack` makes the player aim
- * the serve and both adjustments at the attack band (same input error), so overshooting costs points as in the game.
- * `--chapter 2` plays the same operation model in the Chapter 2 prefectural final (supplied strawberry 8g + mint 4g)
+ * the serve and each adjustment at the attack band (same input error), so overshooting costs points as in the game.
+ * `--chapter 2` plays the same operation model in the Chapter 2 prefectural final (supplied strawberry and mint)
  * and casts the real Chapter 2 votes after the same steps as ch2-tournament.js (VOTE_BOUNDARIES / partialQuality).
- * `--chapter 3` does the same for the national final (supplied chocolate 8g + mint 4g, ch3-tournament.js: seeded
+ * `--chapter 3` does the same for the national final (supplied chocolate and mint, ch3-tournament.js: seeded
  * tasting order, first cycle so the NG+ lift is 0).
- * `--chapter 4` plays the world final with a plan leaf (peach 8g + mint 4g) through the real ch4-tournament-state.js
- * step functions (start → begin/finish ×11), so judge weights, the rival curve and the result are the game's own.
+ * `--chapter 4` plays the world final with a plan leaf (peach and mint) through the real ch4-tournament-state.js
+ * step functions (start → begin/finish for every step), so judge weights, the rival curve and the result are the game's own.
  * `--chapter 5` makes the exhibition's second cup with the supplied double apple 12g (leaf mastery Lv.2, neutral water,
  * the same foil-free rig) and scores the match using the production first- and second-cup votes.
  * `--assist 1|2` plays every run with that retry-assist level (WIN13: 1 = イージー after the first loss, 2 = ベリーイージー after six), through the
  * same skill.slow / skill.window the bench uses; the steam dodge easing is not modelled (hits use the same input).
- * Chapters 1–4 include water level and draw preference. `--craft-ranks` also models post-hit recovery and extra draws.
+ * Chapters 1–4 use their regulation weight and tasting time, water level and draw preference. `--craft-ranks` also models post-hit recovery and extra draws.
  * `--board --specialists` adds three legal 14 white + 2 colored builds focused on stage, heat or gauge.
  * It also brackets K21 with an identical mixed build, never triggering it (ringOff) or always triggering it (ringOn).
  * `--profile C2` selects a single development profile for repeated comparisons.
@@ -95,6 +95,9 @@ const ch2Votes = await import('../../js/chapters/ch2-tournament-state.js');
 const ch3Votes = await import('../../js/chapters/ch3-tournament-state.js');
 const ch4State = await import('../../js/chapters/ch4-tournament-state.js');
 const ch5Votes = chapter===5 ? await import('../../js/chapters/ch5-progress.js') : null;
+const { formatForChapter, careRounds, bowlCapacity, lastBallot } = await import('../../js/craft/tournament-format.js');
+// 途中投票を使う旧保存は従来の12g・調整2回。第5章の単体12gは独自の規定。
+const format = finalOnly || chapter === 1 ? formatForChapter(chapter) : null;
 const rankBalance = process.argv.includes("--craft-ranks");
 const { WATER, evaluateWater } = await import('../../js/craft/water.js');
 // Central Chapter 1 model before tournament/clear/breadth rewards: about Lv.9, 16 fire.
@@ -170,13 +173,18 @@ function setup(profile, build = null) {
   if(build) state.growth=structuredClone(build);
   // 第2章も第1章と同じ練習量（課題の葉 Lv.2・ミント Lv.1）とし、章の差は相手と課題の葉だけにする。
   const task={ 1:'lemon', 2:'afsahr_strawberry', 3:'chocolate', 4:'peach', 5:'double_apple' }[chapter];
-  const mix=chapter===5?{double_apple:12}:{ [task]:chapter===1?10:8, mint:chapter===1?2:4 };
+  if (chapter===4) state.flags._ch4_strategy='peach';
+  // ミントの割合を従来の配合（1章は1/6、2〜4章は1/3）に最も近い整数gにする。
+  const grams=format?.grams ?? 12;
+  const mint=Math.round(grams/(chapter===1?6:3));
+  const mix=chapter===5?{double_apple:12}:{ [task]:grams-mint, mint };
   mastery.gainFlavorExperience(state,{[task]:1},12,DB.flavorById);
   mastery.gainFlavorExperience(state,mix,2,DB.flavorById);
   assert.equal(mastery.masteryLevel(state,task,DB.flavorById),2);
   if(chapter!==5) assert.equal(mastery.masteryLevel(state,'mint',DB.flavorById),1);
   return {mode:'tournament',chapter,condition:condition.STAMINA_CONDITIONS.green,
     ...(chapter<=4?{tastingVersion:1}:{}),
+    ...(format?{tournamentFormat:{...format}}:{}),
     ...(chapter===5?{craftVersion:'sakurai',orderFlavorIds:['double_apple'],water:WATER.neutral}:{}),
     equip:{bowl:'silicone_bowl',hms:'lotos_hagal',charcoal:'flat_charcoal'},
     mix:{...mix},pack:'normal',place:'triangle',foilOptIn:false,
@@ -194,8 +202,9 @@ function heatResult(timings) {
 }
 export function runOne(id, operation, seed, config = plan, skillLookup = hasSkill) {
   const cs=setup(profiles[id],boardBuilds[id]);
+  const rounds=careRounds(cs);
   if (rankBalance) {
-    cs.rankSteps = ['setup','mix','holes','heat','steam','pull','care1','care2'];
+    cs.rankSteps = ['setup','mix','holes','heat','steam','pull',...Array.from({length:rounds},(_,i)=>'care'+(i+1))];
     cs.rankBoardNodes = boardBuilds[id]?.nodes.length || 0;
   }
   // 本編で水入れがある第1〜4章は、通常の勝率計測でも水位と吸い心地を採点する。
@@ -211,7 +220,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
   const rng=mulberry32((fnv('u5-process-v1')^seed)>>>0);
   const slow=common.skill.slow(cs), window=common.skill.window(cs);
   cs.mixInfo=steps.evaluateMix(cs);
-  assert(cs.mixInfo.regOk && cs.mixInfo.total===12 && !holes.usesFoil(cs));
+  assert(cs.mixInfo.regOk && cs.mixInfo.total===bowlCapacity(cs,12) && !holes.usesFoil(cs));
   leaf.ensureFlavorLife(cs);
   cs.holes=holes.skippedFoilResult();
   const justSeconds=heat.coalJustSeconds(window,false,[]);
@@ -232,16 +241,18 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
   }
   cs.steam={seconds:360,min:6,hits,score:clamp(100-hits*14,0,100),temp:conditions.temperatureAfterSteam(cs,360,cs.steamVariation)};
   if (rankBalance) cs.steam.unhitFraction = clamp(1 - hits * steam.STEAM_TUNING.invulnerable / steamDodgeSeconds(cs, 360), 0, 1);
-  const bands=thermal.temperatureBands(cs);
-  const range=voteStyle==='sakurai'?attackBand.attackRange(bands):null;
   const finishThermal=round=>{
     const residual=cfg.temperatureSigma*normal(rng);
     const focus=round===0?conditions.pullFocusFromSteam(cs).slow:1;
-    const target=aim==='attack'?(range.low+range.high)/2:bands.center;
-    const temp=target+residual/(slow*focus);
     const extraTry = rankBalance && Math.abs(residual) > .105 ? 1 : 0;
     const pulls = (round === 0 ? 3 : 1) + extraTry;
     const safe=(round===0?3:2)+thermal.makerMixProfile(cs).safePullsBonus;
+    // 客席の経過分・安全回数を超えた吸い出しで傷んだ葉を、そのまま次の調整にも使う。
+    if(format && pulls>safe) leaf.applyLeafDamage(cs.leaf,(pulls-safe)*leaf.leafDamagePerPull(cs));
+    const bands=thermal.temperatureBands(cs);
+    const range=voteStyle==='sakurai'?attackBand.attackRange(bands):null;
+    const target=aim==='attack'?(range.low+range.high)/2:bands.center;
+    const temp=target+residual/(slow*focus);
     const result={round,temp,pulls,over:temp>bands.ideal[1],under:temp<bands.ideal[0],
       ...(rankBalance ? {extraPulls:Math.max(0,pulls-safe)} : {}),...conditions.pullResult(temp,pulls,0,bands,safe)};
     // pull.js と同じ: 桜井式の大会では、攻めの帯の中で終えた一口は温度を満点として扱い、審査に上積みする。
@@ -259,6 +270,13 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     cs.pull.tasting=score.computeShisha(cs);
     cs.tournamentStory={seen:[],servedAroma:cs.pull.tasting.aroma};
   };
+  const adjust=round=>{
+    cs.careRound=round;
+    leaf.advanceTastingTime(cs,round);
+    cs.care=finishThermal(round);
+    if(format) cs.care.elapsedMinutes=cs.tastedMinutes;
+    cs.careHistory.push(cs.care);
+  };
   let tied=false;
   if(chapter===5) {
     cs.pull=finishThermal(0);
@@ -273,22 +291,26 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     tied=hajime.points===machine.points;
     attempt.voteAttempt={result:{rank:won?1:2,rows:won?[hajime,machine]:[machine,hajime]}};
   } else if(chapter===4) {
-    // 本編と同じ11工程を通し、投票の時点は試合の方式に従う。
+    // 本編と同じ工程を通し、投票の時点は試合の方式に従う。
     const value={chapter:4,cycle:1,weatherSeed:seed,flags:{_ch4:{part:'tournament',read:{ch4_tournament_start:true}}}};
     assert(ch4State.startChapterFourCraft(value,cs));
     if(!finalOnly){const m=value.flags._ch4.match;delete m.finalOnly;m.comparisonBallot=true;}
     const finish=()=>{ch4State.beginChapterFourStep(value);ch4State.finishChapterFourStep(value,cs);};
     for(let step=0;step<8;step++) finish();
     serve();cs.servedQuality=cs.pull.tasting.craftQuality;finish();
-    cs.careHistory=[finishThermal(1)];finish();
-    cs.careHistory.push(finishThermal(2));cs.stats=score.computeShisha(cs);score.finalize(cs);finish();
+    for(let round=1;round<=rounds;round++) {
+      adjust(round);
+      if(round===rounds) score.finalize(cs);
+      finish();
+    }
     const result=value.flags._ch4.match.result;
     assert.equal(value.flags._ch4.match.voted,4);
     attempt.voteAttempt={result:{rank:result.rank,rows:result.rows}};
   } else if(chapter===2||chapter===3) {
     // 試喫順・ライバルの調子は本編と同じ初戦の値を使い、操作の乱数列とは分ける。
     const tv=chapter===2?ch2Votes:ch3Votes;
-    const p=tv.startAttempt({chapter,day:stateModule.state.day,weatherSeed:seed,flags:{}},cs);
+    const value={chapter,day:stateModule.state.day,weatherSeed:seed,flags:{}};
+    const p=tv.startAttempt(value,cs);
     if(!finalOnly){delete p.finalOnly;p.comparisonBallot=true;}
     p.craft=cs;
     const cast=(round,quality)=>chapter===2?tv.castVotes(p,round,quality):tv.castVotes(p,round,quality,null,0);
@@ -299,29 +321,31 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
       if(round>=2) parts.push(cs.careHistory[0].score);
       return parts.reduce((sum,value)=>sum+value,0)/(parts.length||1);
     };
+    p.step=8;
     assert.equal(cast(0,partial(0)),true);
-    serve();
+    serve();p.step++;
     assert.equal(cast(1,partial(1)),true);
-    cs.careHistory=[finishThermal(1)];
-    assert.equal(cast(2,partial(2)),true);
-    cs.careHistory.push(finishThermal(2));
+    for(let round=1;round<=rounds;round++) {
+      adjust(round);p.step++;
+      if(round===1) assert.equal(cast(2,partial(2)),true);
+    }
     assert.equal(cast(3,partial(3)),true);
-    const rows=tv.standings(p);
-    attempt.voteAttempt={result:{rank:rows.find(row=>row.id==='hajime').rank,rows}};
+    attempt.voteAttempt={result:tv.recordResult(value,cs.total)};
   } else {
     // ch1.js と同じく、品質はその回までの調整だけで計算する。
-    ch1Votes.beginCh1Votes(attempt,{style:voteStyle,rivalForm:drawRivalForm(Object.keys(ch1Votes.CH1_RIVALS),seed,1,1)});
+    ch1Votes.beginCh1Votes(attempt,{format,style:voteStyle,rivalForm:drawRivalForm(Object.keys(ch1Votes.CH1_RIVALS),seed,1,1)});
     serve();
     assert.equal(ch1Votes.castCh1Votes(attempt,0,cs),true);
     cs.stats=cs.pull.tasting;
     assert.equal(ch1Votes.castCh1Votes(attempt,1,cs),true);
-    cs.careHistory=[finishThermal(1)];
-    cs.stats=score.computeShisha(cs);
-    assert.equal(ch1Votes.castCh1Votes(attempt,2,cs),true);
-    cs.careHistory.push(finishThermal(2));
+    adjust(1);
     cs.stats=null;
     score.finalize(cs);
-    assert.equal(ch1Votes.castCh1Votes(attempt,3,cs),true);
+    assert.equal(ch1Votes.castCh1Votes(attempt,lastBallot(cs)-1,cs),true);
+  }
+  if(format) {
+    assert.equal(cs.careHistory.length,format.rounds);
+    assert.equal(cs.tastedMinutes,format.minutes);
   }
   const outcome=attempt.voteAttempt.result;
   assert.equal(cs.foilSkipped,true);
