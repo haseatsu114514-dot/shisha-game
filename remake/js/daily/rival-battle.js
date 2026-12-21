@@ -8,6 +8,8 @@ import { state, save } from "../core/state.js";
 import { DB, faceIconUrl, realName } from "../core/data.js";
 import { clamp } from "../core/util.js";
 import { gainExp } from "../core/growth.js";
+import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { growthLesson, precisionBonuses } from "../core/growth-effects.js";
 import { castRivalBallots } from "./rival-ballot.js";
 import { battleBeatenThisCycle } from "./battle-trial.js";
@@ -205,6 +207,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   let earned = 0;
   if (match.result === "win" && recordBattleWin(owner, who)) {
     earned = gainExp(RIVAL_BATTLE_EXP, { key: "rival_battle", tag: "バトル勝利" });
+    notifyMastery(gainBattleMastery(owner, cs.mix, DB.flavorById), cs.mix);
   }
   save();
   await playDuelResult(who, match, current);

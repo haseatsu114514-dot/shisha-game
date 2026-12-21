@@ -10,6 +10,8 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
 import { awardChapterClearExp, awardTournamentExp, awardSceneExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
+import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { canReflect } from "../daily/reflection.js";
 import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "./lover-entry.js";
 import { state, save } from "../core/state.js";
@@ -650,7 +652,9 @@ async function craftSecondCup(owner) {
   // 完成した実績から観客票を一度だけ確定。再表示・再読込では保存済みの secondCup を読む。
   if (!recordChapterFiveSecondCup(state, { total: cs.total, category, failed, review: craftReviewLines(cs), mix: cs.mix })) throw new Error("二本目の記録を確定できません");
   // 報酬表への対応（仮）: 一対一の勝利側は1位、既存の敗北側（同数を含む）は2位相当。挙手・勝敗は変えない。
-  awardTournamentExp(chapterFiveMatchOutcome(state) === "win" ? 1 : 2, cs);
+  const won = chapterFiveMatchOutcome(state) === "win";
+  if (won) notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix);
+  awardTournamentExp(won ? 1 : 2, cs);
   save();
   const held = DB.dialogues[CH5_MATCH_SCENES.beforeSecond]?.lines || [];
   const text = failed ? FAILED_LINES[served ? "afterServe" : "beforeServe"]

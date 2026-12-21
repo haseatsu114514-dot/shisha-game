@@ -11,6 +11,7 @@ globalThis.document = { addEventListener() {} };
 const score = await import("../js/craft/score.js");
 const verdict = await import("../js/chapters/ch4-verdict.js");
 const growth = await import("../js/core/growth.js");
+const { gainBattleMastery } = await import("../js/core/flavor-mastery.js");
 const { maxStamina } = await import("../js/core/stats.js");
 const { applyAssistRecovery } = await import("../js/chapters/tournament-resources.js");
 const { TOURNAMENT_STORY_STEPS } = await import("../js/craft/tournament-story-data.js");
@@ -37,6 +38,8 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
     ...(currentFormat ? { tournamentFormat: format.formatForChapter(4) } : {}),
     pack: "normal", place: "triangle", steamSeconds: 480, pullDone: false, total: 0 }; };
   const values = { ...format, ...match, ...score, ...verdict, ...growth, state: value, CRAFT_STEPS: [],
+    // #5902: 優勝時の熟練度は本物で加える（通知だけは見た目なので受け口だけ）。
+    DB, gainBattleMastery, notifyMastery: () => {},
     maxStamina, applyAssistRecovery, chosenAssistLevel: assistLevel.chosenAssistLevel,
     CH4_STAFF_IDS: { echo: "ch4_staff_match_echo" },
     readChapterFourStaffCheckpoint: async () => {
@@ -147,6 +150,8 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
   assert.deepEqual(p.craft.customerChecks, [true, true, true]);
   assert.deepEqual(full.trace.filter(event => /^care/.test(event)), ["care1", "care2", "care3"]);
   assert.equal(full.result.win, true);
+  // #5902: 優勝した一台（サクラ12g）だけに、使った量ぶんの熟練度が入る。
+  assert.equal(full.value.flavorMastery.sakura, 2.4);
   assert.equal(full.result.careHistory.length, 3);
   assert.equal(full.result.parts.care3, 96);
   assert.equal(full.result.rows.reduce((sum, row) => sum + row.points, 0), 44);
@@ -161,6 +166,7 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
   const failed = await run({ currentFormat: true, failure: "care3" });
   assert.equal(failed.error, undefined);
   assert.equal(failed.result.win, false);
+  assert.equal(failed.value.flavorMastery?.sakura ?? 0, 0);
   assert.equal(failed.result.failure, "cold");
   assert.equal(failed.value.flags._ch4.match.voted, 3);
   assert.equal(failed.value.flags._ch4.match.history.length, 1);

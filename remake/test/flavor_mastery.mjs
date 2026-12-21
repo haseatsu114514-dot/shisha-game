@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { mixBase } from '../js/craft/mix-base.js';
-import { masteryLabel, MASTERY_THRESHOLDS, gainFlavorExperience, learnFlavorStory, masteryLevel, masteryBonus, staffFlavors, staffStock, spendPracticeMix } from '../js/core/flavor-mastery.js';
+import { masteryLabel, MASTERY_THRESHOLDS, gainFlavorExperience, gainBattleMastery, learnFlavorStory, masteryLevel, masteryBonus, staffFlavors, staffStock, spendPracticeMix } from '../js/core/flavor-mastery.js';
 globalThis.document = { addEventListener() {}, querySelector() { return null; } };
 globalThis.window = {};
 const storage = new Map();
@@ -33,6 +33,18 @@ gainFlavorExperience(s,{cool_mint:12},6,DB.flavorById);assert.equal(masteryLevel
 for(let i=0;i<30;i++)gainFlavorExperience(s,{lemon:12},6,DB.flavorById);
 assert.equal(s.flavorMastery.lemon,60);assert.equal(masteryBonus(s,{lemon:12}),8);
 assert(Math.abs(masteryBonus(s,{lemon:1,orange:11})-8/12)<1e-12,'tiny amount cannot confer full bonus');
+// #5902: 戦いの勝利は使った量に応じて 0.2/g（合計の上限2.4）を配合比で配る。敗北・中断では決着点が呼ばない。
+s.flavorMastery={};
+gainBattleMastery(s,{lemon:8,mint:2},DB.flavorById);
+assert.deepEqual(s.flavorMastery,{lemon:1.6,mint:0.4},'10g win: 0.2/g split by grams');
+s.flavorMastery={};
+gainBattleMastery(s,{lemon:9,mint:3},DB.flavorById);
+assert.deepEqual(s.flavorMastery,{lemon:1.8,mint:0.6},'12g win: total reaches the 2.4 cap');
+s.flavorMastery={};
+gainBattleMastery(s,{lemon:20},DB.flavorById);
+assert.deepEqual(s.flavorMastery,{lemon:2.4},'oversized mix stays capped at 2.4');
+assert.deepEqual(gainBattleMastery(s,{},DB.flavorById),[]);
+assert.deepEqual(gainBattleMastery(s,null,DB.flavorById),[]);
 const d={dialogue_id:'lesson',metadata:{flavor_lesson:{orange:1}}};
 learnFlavorStory(s,d);learnFlavorStory(s,d);assert.equal(s.flavorMastery.orange,12);
 learnFlavorStory(s,{dialogue_id:'ordinary'});assert.equal(s.flavorMastery.orange,12);
