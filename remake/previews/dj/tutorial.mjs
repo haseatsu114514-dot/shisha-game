@@ -105,13 +105,17 @@ function showRhythm(stage, player) {
 
 export function createDjTutorial(stage, { player, onClose }) {
   let removeExample, pitchExample;
+  // 説明を開くたびに、今の曲から反対側へつなぐ向きで見本を出す。
+  const inSet = () => !['idle', 'done'].includes(player().mix.phase);
+  const fromRight = () => inSet() && player().mix.master === 1;
+  const nextSide = () => fromRight() ? '左' : '右';
   function showPitch() {
-    pitchExample = { deck: 1, error: .18 };
+    pitchExample = { deck: fromRight() ? 0 : 1, error: .18 };
     removeExample = () => { pitchExample = null; };
   }
   const clear = () => { removeExample?.(); removeExample = null; };
   function showScratch() {
-    const platter = stage.querySelector('.deck:is([data-role="scratch"],[data-role="empty"]) .platter') || stage.querySelector('#platter-a');
+    const platter = stage.querySelector('.deck:is([data-role="scratch"],[data-role="empty"]) .platter') || stage.querySelector(fromRight() ? '#platter-b' : '#platter-a');
     platter.classList.add('scratch-example');
     removeExample = () => platter.classList.remove('scratch-example');
   }
@@ -121,9 +125,18 @@ export function createDjTutorial(stage, { player, onClose }) {
     steps: [
       { target: '#dj-rhythm', onShow: () => { removeExample = showRhythm(stage, player()); },
         text: '手拍子１回が１拍。４拍で１小節。「１」を強くたたいてみよう' },
-      { target: '#play-a', onShow: clear, text: '左の▶で１曲目。下で光る１・２・３・４に合わせてリズムをとろう' },
-      { target: '#play-b', text: '４、３、２、１、０で右の▶！　波形の金の旗と線が重なる瞬間が１拍目。押した瞬間に曲が始まるよ' },
-      { target: '.xtrack', text: '光る枠を追いかけて、横のつまみをゆっくり右へ。２曲目に切り替わるよ' },
+      { get target() { return fromRight() ? '#play-b' : '#play-a'; }, onShow: clear,
+        get text() {
+          const start = inSet() ? `今は${fromRight() ? '右' : '左'}の曲からつなぐよ` : '左の▶で１曲目';
+          return `${start}。下で光る１・２・３・４に合わせてリズムをとろう`;
+        } },
+      { get target() { return fromRight() ? '#play-a' : '#play-b'; },
+        get text() { return `４、３、２、１、０で${nextSide()}の▶！　波形の金の旗と線が重なる瞬間が１拍目。押した瞬間に曲が始まるよ`; } },
+      { target: '.xtrack',
+        get text() {
+          const next = inSet() ? '次の曲' : '２曲目';
+          return `光る枠を追いかけて、横のつまみをゆっくり${nextSide()}へ。${next}に切り替わるよ`;
+        } },
       { target: '.channels', onShow: showPitch, text: '音程を保ってBPMは自動でそろうよ。入りがズレたら「戻す」か「進める」を長押しして、金の点が中央に来たら離そう' },
       { target: '.pads', onShow: clear, text: 'FXはタップでON、もう一度でOFF。半拍以上かけて１拍目に切ると＋１点！　かけっぱなしに気をつけてね' },
       { target: '.scratch-example', onShow: showScratch,

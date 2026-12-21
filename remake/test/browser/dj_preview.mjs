@@ -189,6 +189,32 @@ async function dismissTutorial(page, touch = false) {
  assert(await page.locator('#play-a').evaluate(el=>!el.closest('[inert]')), 'leaving the tutorial enables the decks');
 }
 
+async function checkReverseTutorial(page, errors) {
+ const guide=page.locator(tutorial), next=()=>guide.locator('.vtc-tut-next').tap();
+ await page.locator('#help').tap();
+ const paused=await until(page,'tutorial pause',s=>!s.running,errors);
+ for(const [id,side] of [['play-b','右'],['play-a','左']]){
+  await next();
+  assert((await guide.locator('.vtc-tut-say').innerText()).includes(side));
+  await page.waitForFunction(id=>{
+   const button=document.getElementById(id).getBoundingClientRect();
+   const hole=document.querySelector('.vtc-tut-hole').getBoundingClientRect();
+   return hole.left<=button.left+1&&hole.right>=button.right-1&&hole.top<=button.top+1&&hole.bottom>=button.bottom-1;
+  },id);
+ }
+ await next();
+ assert.match(await guide.innerText(),/ゆっくり左へ/);
+ await next();
+ await page.locator('#jog-arrows-a').waitFor();
+ await next();await next();
+ assert(await page.locator('#platter-b.scratch-example').isVisible());
+ assert.deepEqual((await snap(page)).beats,paused.beats);
+ await dismissTutorial(page,true);
+ const resumed=await until(page,'tutorial resume',s=>s.running,errors);
+ assert.deepEqual(resumed.cue,paused.cue);
+ assert.deepEqual(resumed.playing,[false,true]);
+}
+
 async function checkBooth(page) {
  const boxes=await page.evaluate(async()=>{
   await document.fonts.ready;
@@ -565,6 +591,7 @@ async function checkLayouts(){
   assert.doesNotMatch(await page.locator('#toast').textContent(),/[◎○△]/);
   near(picked.floor,Math.min(1,replay.floor+(route==='floor'?.08:0)));
   assert.equal(await page.locator('#score-result').evaluate(e=>e.children.length),0,'set result only after the last transition');
+  if(kind!=='pc')await checkReverseTutorial(page,errors);
   // Back to the title stops the music and clears the old performance. The tutorial is available again.
   await press('restart');const fresh=await until(page,'restart',s=>!s.running&&s.transitions.length===0,errors);assert.deepEqual(fresh.playing,[false,false]);assert.equal(fresh.voices,0);near(fresh.floor,.5);
   assert.equal(fresh.effect,null);
