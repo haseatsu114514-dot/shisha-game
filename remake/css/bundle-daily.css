@@ -302,7 +302,7 @@
   background-position: calc(-1 * var(--sprite-x) * var(--art-scale)) calc(-1 * var(--sprite-y) * var(--art-scale));
   background-repeat: no-repeat;
 }
-.sym-seven, .sym-bar, .sym-smoke {
+.sym-seven, .sym-bar {
   background-image: url("../img/ui/pakki-slot/symbols-premium.webp");
 }
 /* 横長の7とBARも、輪郭＋透過余白の縦横比を保ってコマ内へ置く。 */
@@ -311,8 +311,8 @@
 .sym-bell { --sprite-x: 856; --sprite-y: 51; --sprite-width: 349; --sprite-height: 368; --sprite-max: 368; }
 .sym-cherry { --symbol-size: 21px; --sprite-x: 46; --sprite-y: 478; --sprite-width: 375; --sprite-height: 349; --sprite-max: 375; }
 .sym-replay { --sprite-x: 484; --sprite-y: 469; --sprite-width: 283; --sprite-height: 361; --sprite-max: 361; }
-/* ブランクの炭は小さく薄く。小筐体・拡大盤とも当たり図柄を引き立てる。 */
-.sym-smoke { --symbol-size: 17px; --sprite-x: 95; --sprite-y: 787; --sprite-width: 454; --sprite-height: 346; --sprite-max: 454; opacity: 0.44; filter: grayscale(1); }
+/* ブランクは symbols.webp の中段右にある薄紫の煙。 */
+.sym-smoke { --symbol-size: 17px; --sprite-x: 856; --sprite-y: 456; --sprite-width: 364; --sprite-height: 378; --sprite-max: 378; opacity: 0.62; filter: grayscale(.35); }
 /* 熱の入った実況の立ち絵（896×1200）から、白煙のリーゼントと赤熱した角炭を切り出す。
    蝶タイの左右に足が入らないようにする。ランプは従来の通常顔。 */
 .sym-pakki {
