@@ -319,8 +319,6 @@ async function phoneButton({ sender = null } = {}) {
 
 async function readLime(sender) {
   const session = state;
-  const first = !state.flags._lime_opened;
-  state.flags._lime_opened = true;
   state.flags._lime_tut = 1; // 自分で開けたなら案内はいらない
   const before = state.pendingInvite;
   const wasWaiting = !!before?.awaitingLimeClose;
@@ -331,7 +329,7 @@ async function readLime(sender) {
   // 章が足す入口の行（第3章の東京の「地元との連絡」など）。使ったら地図を描き直す。
   const shortcuts = (chapterDef?.limeShortcuts?.() || []).map(shortcut => ({ ...shortcut,
     run: async () => { shortcutUsed = true; await shortcut.run(); } }));
-  await openLime({ tutorial: first, sender, fixedNight, shortcuts, beforeClose: async () => {
+  await openLime({ tutorial: true, sender, fixedNight, shortcuts, beforeClose: async () => {
     const invite = state.pendingInvite;
     if (!invite || invite === before && !wasWaiting || !immediateInvitation(invite, state)) return;
     const owner = state;

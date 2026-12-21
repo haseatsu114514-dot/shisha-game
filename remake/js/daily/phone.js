@@ -965,12 +965,8 @@ const isPastDay = (item) => {
   return Number.isFinite(item.day) && Number.isFinite(state.day) && item.day < state.day;
 };
 // 個別の進行管理（返信アクションによる独自期限・日程相談）を持たない通常チャットの前日以前未返信を締切る
-const isMissedReply = (item) => {
-  const m = item?.msg;
-  if (!m || m.type === "invitation" || !m.replies?.length) return false;
-  if (m.replies.some((r) => Boolean(r?.action))) return false;
-  return isPastDay(item);
-};
+const hasDailyReply = (m) => m?.type !== "invitation" && !!m?.replies?.length && !m.replies.some(r => r?.action);
+const isMissedReply = (item) => hasDailyReply(item?.msg) && isPastDay(item);
 const MISSED_REPLY_NOTE = "返しそびれた";
 const needsMissedReplyFallback = (item) => !(item.log || []).length && item.replyState === "expired" && isMissedReply(item);
 const clockNow = () => (state.phase === "tournament" ? "大会の朝" : state.slot >= 1 ? "夜" : "昼");
@@ -1326,7 +1322,7 @@ function declineConflictingInvites(acceptedItem, opts = {}) {
  * 1件ぶんのやりとり（未読なら吹き出しを流す→返信・誘いの返事）。
  * 返信を選ぶ前に戻る/閉じるで抜けたら、次に開いたときに選択から再開
  */
-async function runItem(item, ui, accepted, { forced = false, onRead = null, instant = false } = {}) {
+async function runItem(item, ui, accepted, { forced = false, onRead = null, instant = false, tutorial = false } = {}) {
   const session = state;
   const m = item.msg;
   const g = ui.gen;
@@ -1474,6 +1470,11 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       expireMissedReply();
       return;
     }
+    // 一覧を閉じたり、先に誘いを読んだりしても、初めて雑談に返せる時まで案内を残す。
+    if (tutorial && !forced && !state.flags._lime_opened && m.type === "chat" && hasDailyReply(m)) {
+      ui.tip("雑談の返事は、届いた日のうちに。", "lime-tutorial-thread");
+      state.flags._lime_opened = true;
+    }
     const r = await ui.choose(m.replies);
     if (!r || !alive() || state !== session || item.done) return;
     const action = LIME_REPLY_ACTIONS.get(r.action);
@@ -1558,7 +1559,7 @@ function drawHistory(items, ui) {
 /**
  * LIME アプリを開く（トーク一覧 → 相手を選んで読む）。閉じるまで待つ。
  * 戻り値: この間に乗った誘い [{event, sender, slot}]（state.pendingInvite にも入る）
- * @param opts.tutorial 初回は、トークを開いた所に返事の期限の一言を出す
+ * @param opts.tutorial 地図から初めて雑談に返せる時に返信期限を案内する
  * @param opts.sender   最初に開くトーク（アカウント。みんとの私用は "minto_private"）
  * @param shortcuts 章が足す入口の行（トーク一覧の一番上）。[{ id, label, sub?, tag?, attention?, icon?, run }]。
  *   押すとスマホを閉じてから run() を呼ぶ（例: 第3章の東京の「地元との連絡」）。
@@ -1593,8 +1594,6 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   let chosenShortcut = null;
 
   let guide = contactView?.guide;
-  // 初めて開いた時だけ、一覧とトークの上に一言ずつ（地の解説。案内役の顔は出さない）
-  let threadTutorial = tutorial && !story;
   const active = () => ui.open && state === owner && !signal?.aborted;
 
   const showInboxRows = () => {
@@ -1689,10 +1688,6 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     }
     const status = !item && storyThreadStatus(sender, state);
     if (status) ui.tip(status, "lime-story-contact");
-    if (threadTutorial && !item && items.some((i) => !i.done)) {
-      ui.tip("雑談の返事は、届いた日のうちに。", "lime-tutorial-thread");
-      threadTutorial = false;
-    }
     // 既読ぶんは履歴としてすぐ出す。未読も、開いた時点で届いていた過去分は一括表示し、
     // 開いた後に届いた分だけを順に流す（返事待ちの操作はどちらも従来どおり）
     if (!item) drawHistory(items.filter((i) => i.read), ui);
@@ -1701,7 +1696,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       if (it.read && it.done) continue;
       const previous = items[items.indexOf(it) - 1];
       if (!item && !it.read && (!previous || it.day !== previous.day || it.chapter !== previous.chapter)) ui.note(dayLabel(it), ".day");
-      const result = await runItem(it, ui, accepted, { forced: !!story, onRead: story?.onRead, instant: !!backlog?.has(it) });
+      const result = await runItem(it, ui, accepted, { tutorial, forced: !!story, onRead: story?.onRead, instant: !!backlog?.has(it) });
       if (active() && it.done) story?.onRead?.();
       if (result === "deferred" && ui.live(g)) { showList(); return; }
     }
