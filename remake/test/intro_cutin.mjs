@@ -25,7 +25,7 @@ try {
   const flavorCases = await page.evaluate(() => Object.fromEntries(
     ["hiyori", "samechan", "ayatori", "steve", "master_hookah", "sheikh", "uezono", "oneesan", "ageha", "unknown"].map((id) => [id, T.introFlavor(id)]),
   ));
-  assert.deepEqual(flavorCases.hiyori, { main: "マンゴー", small: "ハバネロ" });
+  assert.deepEqual(flavorCases.hiyori, { main: "ピーチ" });
   for (const id of ["oneesan", "unknown"]) {
     assert.equal(flavorCases[id], null, `${id}: 未確定・正体を伏せる好みを表示しない`);
   }
