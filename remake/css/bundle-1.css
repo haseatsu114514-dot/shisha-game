@@ -509,8 +509,8 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 
 /* ===== css/intro.css ===== */
 /* PR226で採用したイラスト背景・組版。未制作の人物は従来の紹介を使う。 */
-@font-face { font-family:"Intro Gothic"; src:url("../fonts/NotoSansJP-Intro.woff2?v=20261213") format("woff2"); font-weight:100 900; font-display:block; }
-@font-face { font-family:"Intro Name"; src:url("../fonts/ZenKakuGothicNew-Intro.woff2?v=20261213") format("woff2"); font-weight:700; font-display:block; }
+@font-face { font-family:"Intro Gothic"; src:url("../fonts/NotoSansJP-Intro.woff2?v=20261222") format("woff2"); font-weight:100 900; font-display:block; }
+@font-face { font-family:"Intro Name"; src:url("../fonts/ZenKakuGothicNew-Intro.woff2?v=20261222") format("woff2"); font-weight:700; font-display:block; }
 /* 名前・二つ名専用。Zen にない「†」は同梱の Noto で補う。 */
 :root { --intro-name-font:"Intro Name","Intro Gothic",var(--font); }
 .cutin :is(.ci-art-meta,.ci-meta) { font-family:var(--intro-name-font); }
