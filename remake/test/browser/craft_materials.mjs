@@ -287,36 +287,35 @@ await suite("craft-materials", async check => {
       // #2937: 凡例・集計・採点の説明は「?」へ。基本画面には置かない。
       assert.equal(await page.locator(".foil-legend, .hr-score, .hr-combo, .hr-role").count(), 0, "Foil base screen must stay uncluttered");
       assert.equal(await page.locator('.bench-guide-extra[data-test="hole-guide"] li').count(), 6);
-      // 針はリング開始時に15度手前。等速回転の理想時刻まで仮想時計を進めて押す。
+      // リング開始時も一刺しの後も、目印の手前から中央まで通常400ms。3連続ごとに同じリングで加速する。
       const slow = await page.evaluate(() => F.common.skill.slow(F.cs) * 1.3);
+      const centerMs = combo => 400 * slow / (1 + Math.min(4, Math.floor(combo / 3)) * 0.04);
       const advance = ms => page.evaluate(async ms => {
         F.clock += ms;
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       }, ms);
+      const position = selector => page.locator(selector).evaluate(n => [n.style.left, n.style.top]);
+      const holdStill = async ms => {
+        const needle = '[data-test="hole-needle"]';
+        const start = await position(needle);
+        await advance(ms);
+        assert.deepEqual(await position(needle), start, "押している間は針がその位置で止まる");
+      };
       const pressHold = async (selector, ms, key = false) => {
         if (touch) {
           await page.locator(selector).dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
-          await advance(ms);
+          await holdStill(ms);
           await page.locator(selector).dispatchEvent("pointerup", { pointerType: "touch", isPrimary: true });
         } else if (key) {
-          await page.keyboard.down("Space"); await advance(ms); await page.keyboard.up("Space");
+          await page.keyboard.down("Space"); await holdStill(ms); await page.keyboard.up("Space");
         } else {
           const box = await page.locator(selector).boundingBox();
           await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-          await page.mouse.down(); await advance(ms); await page.mouse.up();
+          await page.mouse.down(); await holdStill(ms); await page.mouse.up();
         }
       };
-      const hold = 180;
-      const playRing = async (period, first, target, keyboard) => {
-        let elapsed = 0;
-        for (let k = first; k < 12; k++) {
-          const at = period / 24 + k * period / 12;
-          await advance(at - elapsed);
-          await pressAtMarker(target, keyboard);
-          elapsed = at + hold;
-        }
-      };
-      const pressAtMarker = async (target, keyboard) => {
+      const pressAtMarker = async (target, keyboard, combo, hold = 180) => {
+        await advance(centerMs(combo));
         assert.equal(await page.locator(".foil-markers .foil-marker.next").count(), 1);
         const gap = await page.evaluate(() => {
           const a = document.querySelector(".foil-markers .next").getBoundingClientRect(), b = document.querySelector("[data-test=foil] .foil-cursor").getBoundingClientRect();
@@ -325,7 +324,7 @@ await suite("craft-materials", async check => {
         assert(gap < 1, `Next marker disagrees with the scoring target: ${gap}px`);
         await pressHold(target, hold, keyboard);
       };
-      await playRing(5760 * slow, 0, '[data-test="hole-punch"]', true);
+      for (let k = 0; k < 12; k++) await pressAtMarker('[data-test="hole-punch"]', true, k);
       assert.equal(await page.locator(".foil-holes .foil-hole.perfect").count(), 12);
       assert.equal(await page.locator(".foil-holes .foil-hole.small").count(), 12, "A moderate press must leave the standard small hole");
       assert.equal(await page.locator('[data-test="hole-feedback"] .stamp').innerText(), "CLEAN", "A ring of aligned small holes has its own completion verdict");
@@ -339,13 +338,32 @@ await suite("craft-materials", async check => {
       await click(page, '[data-test="hole-next"]', touch);
       await page.waitForFunction(() => !document.querySelector('[data-test="hole-punch"]').disabled);
       assert.deepEqual(await page.locator(".foil-holes .foil-hole").evaluateAll(ns => ns.map(n => [n.style.left, n.style.top])), locations);
-      // 外周の12連続成功で中周は16%加速。中周の最初の目印は入力せず、MISSでも穴が開かないことを確認する。
-      await playRing(5040 * slow / 1.16, 1, '[data-test="foil"]', false);
+      // 中周は初速に戻る。最初の目印を見送り、端で休む間も同じ目印のまま。次の通過で刺し直す。
+      const first = await position(".foil-markers .next");
+      await advance(900 * slow);
+      assert.equal(await page.locator('[data-test="hole-needle"].resting').count(), 1);
+      assert.deepEqual(await position(".foil-markers .next"), first);
+      assert.equal(await page.locator(".foil-holes .foil-hole").count(), 12);
+      assert.equal(await page.locator(".worker-punch-dots ellipse").count(), 12);
+      assert(await page.locator('[data-test="hole-done"]').isDisabled());
+      await advance(100 * slow);
+      for (let k = 0; k < 11; k++) await pressAtMarker('[data-test="foil"]', false, k);
+      assert.deepEqual(await position(".foil-holes .foil-hole:nth-child(13)"), first, "見送った目印の位置に中周の最初の穴が開く");
       await capture(page, `${device}-foil-punches`);
       assert.equal(await page.locator(".foil-holes .foil-hole").count(), 23);
-      assert.equal(await page.locator('[data-test="hole-feedback"] .stamp').innerText(), "DONE", "A ring with a missed marker is not CLEAN");
-      assert.equal(await page.locator(".foil-markers .next").count(), 0);
       assert.equal(await page.locator(".worker-punch-dots ellipse").count(), 23, "Hand illustration lost the real holes");
+      assert.equal(await page.locator(".foil-markers .next").count(), 1);
+      assert(await page.locator('[data-test="hole-done"]').isDisabled());
+      // 最後だけ少し大きく開け、外周の CLEAN と通常の DONE をどちらも確認する。
+      await pressAtMarker('[data-test="foil"]', false, 11, 270 * slow);
+      assert.equal(await page.locator(".foil-holes .foil-hole").count(), 24);
+      assert.equal(await page.locator(".foil-holes .foil-hole.perfect").count(), 24);
+      assert.equal(await page.locator(".foil-holes .foil-hole.small").count(), 23);
+      assert.equal(await page.locator(".foil-holes .foil-hole.wide").count(), 1);
+      assert.equal(await page.locator(".worker-punch-dots ellipse").count(), 24);
+      assert.equal(await page.locator('[data-test="hole-feedback"] .stamp').innerText(), "DONE");
+      assert.equal(await page.locator(".foil-markers .next").count(), 0);
+      assert(await page.locator('[data-test="hole-done"]').isEnabled());
       // 完成した時点で時間の帯は止まる。結果へ進むのも桜井版の完了ボタン。
       const bars = await page.evaluate(async () => {
         const before = document.querySelector('.hr-time-bar b').style.width;
@@ -356,12 +374,12 @@ await suite("craft-materials", async check => {
       assert.equal(bars[1], bars[0]);
       await click(page, '[data-test="hole-done"]', touch);
       await page.waitForFunction(() => F.cs.holes !== null);
-      // 桜井版は穴あけ操作を片付けてから結果を見せる。開けた穴と未入力の記録は下で確認する。
+      // 桜井版は穴あけ操作を片付けてから結果を見せる。見送った目印も刺せば未入力に数えない。
       await page.locator(".result-card.show").waitFor();
       assert.equal(await page.locator('[data-test="foil"]').count(), 0);
       // 選んだ24穴は外周・中周の2リング。選ばなかった中心入り36穴の内周は混ざらない。
       const result = await page.evaluate(() => ({ template: F.cs.holes.templateId, outer: F.cs.holes.outer, middle: F.cs.holes.middle, inner: F.cs.holes.inner, miss: F.cs.holes.judges.miss }));
-      assert.deepEqual(result, { template: "outer12-middle12", outer: 12, middle: 11, inner: 0, miss: 1 });
+      assert.deepEqual(result, { template: "outer12-middle12", outer: 12, middle: 12, inner: 0, miss: 0 });
       await click(page, '[data-test="step-next"]', touch);
       await page.evaluate(()=>F.running);
     }, options);
