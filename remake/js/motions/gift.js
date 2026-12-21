@@ -1,5 +1,5 @@
 // 締めくくりの贈り物（bonds.playFinale・採用されたマウスピース一本を受け取る前）。
-// 既定は c（贈り主の絵柄を舞台にする・TMG48）。作り直し前の a／b は見比べ用（?movar=a・?movar=b）。配色は紫1色／場面ごとの色（?mopal=free・core/mg-kit.js の pick）。動きを減らす設定では core/scene-motions.js で省く（SKIP中は省かず最後まで再生）。
+// 既定は c（「手渡しの距離」・2026-12-22 作り直し）。a／b は作り直し前の見比べ用（?movar=a・?movar=b）。配色は紫1色／場面ごとの色（?mopal=free・core/mg-kit.js の pick）。動きを減らす設定では core/scene-motions.js で省く（SKIP中は省かず最後まで再生）。
 import { BOND_MOUTHPIECES } from "../core/tool-skins.js";
 import { el, sleep } from "../core/util.js";
 import { SE } from "../core/audio.js";
@@ -293,11 +293,7 @@ export async function b(gear) {
   });
 }
 
-// ---------------------------------------------------------------- c: 贈り主の絵柄を舞台に、品を大きく、名前は帯で（2026-11-11・TMG48）
-// 見本は remake/previews/motion-direction/ の5。白い箱・紙吹雪・紫の面をやめ、登場カットインの背景（贈り主の絵柄）を斜めに差し込んで舞台にする。
-// 品は左寄りに大きく、名前は登場カットインと同じ生成りの帯（右下）で。誰からの贈り物かを、色と模様で伝える。約4秒。
-
-/** 贈り主の絵柄（登場カットインの背景）。無い人は贈り主の色の面 */
+/** 贈り主の絵柄（登場カットインの背景）とテーマカラー。新しい c では色だけを使う */
 function giverSet(from) {
   const url = graphicIntro(from, "graphic")?.background || null;
   const color = DB.manifest?.introArt?.[from]?.color || "#3a2a52";
@@ -319,71 +315,95 @@ async function loadNameType(text) {
   const faces = ['700 58px "Suien Name"', '700 58px "Suien Gothic"'].map((font) => fonts.load(font, text).catch(() => {}));
   await Promise.race([Promise.all(faces), sleep(1500)]);
 }
-const SET_IN = [{ clipPath: "polygon(0 0, 0 0, -30% 100%, -30% 100%)" }, { clipPath: "polygon(0 0, 130% 0, 100% 100%, -30% 100%)" }];
-const SET_OUT = [{ clipPath: "polygon(0 0, 130% 0, 100% 100%, -30% 100%)" }, { clipPath: "polygon(130% 0, 130% 0, 100% 100%, 100% 100%)" }];
-const BAND_TOP = 450; // 帯（右下・-3度）の上の縁のおおよその高さ。品はこれより上に収める
-const TAG_TEXT_W = 540; // 帯の品名に使える幅（帯の左の余白から、画面の右端の少し手前まで）
+
+// ---------------------------------------------------------------- c: 「手渡しの距離」（2026-12-22・#5922／#5931 で作り直し）
+// Astra 6.3 ウルトラの演出設計に基づく新しい受け取り演出。暗い舞台に贈り主の色の明かりだけを残し、
+// 先に贈り主の名前、次に品物、最後に贈り物名を静かに出す。品物は飾り付近（上から20%）を基点に
+// ゆっくり近づき、傾きが解けて手元で静止する（手渡し）。紙吹雪・光の帯・煙・箱は使わない。
+// 設計との差分: 最終構図で無期限に待たず、余韻を長めに置いてから自動で会話へ戻る（タップで即座に閉じられる）。
+// 演出が再生し終えたら呼び出し元へ戻る既存の契約（bonds.playFinale・motion_endings）に合わせたため。
+// a／b は作り直し前の見比べ用として残す（本編の既定は c のまま）。
 
 export async function c(gear) {
   const from = gear.gift?.from;
-  const set = giverSet(from);
-  const title = pairName(gear);
-  await Promise.all([loadPair(gear), loadImage(set.url), loadNameType(`マウスピース${title}`)]);
+  const tip = pairFor(gear)?.[0];
+  if (!tip) return;
+  const color = giverColor(from) || giverSet(from).color;
+  await Promise.all([loadImage(tip.image), loadNameType(tip.name)]);
   await stagePlay("gift", async (node) => {
-    node.classList.add("at-c");
-    // 縦画面の縦の舞台（720×H・VPO05）では、品を画面の真ん中より少し上に大きく置き、名前の帯はその下（画面の下 1/4）に
-    const { W: FW, H: FH, portrait } = frameOf(node);
-    const dim = el("i.mo-gift-dim");
-    const art = el("i.mo-gift-set-art", { style: { backgroundColor: set.color, backgroundImage: set.url ? `url("${set.url}")` : "none" } });
-    const pool = el("i.mo-gift-set-pool");
-    const stage = el("div.mo-gift-set", [art, el("i.mo-gift-set-shade"), pool]);
-    const pair = pairArt(gear, portrait ? 552 : 380);
-    const bandTop = portrait ? Math.round(FH * 0.66) : BAND_TOP;
-    const centerY = portrait ? Math.round(FH * 0.42) : 300;
-    const cy = Math.min(centerY, bandTop - (portrait ? 40 : 16) - pair.h / 2); // 背の高いマウスピースは上へ寄せて、帯に重ねない
-    const item = el("div.mo-gift-item", { style: { top: `${cy}px`, ...(portrait ? { left: `${FW / 2}px` } : {}) } }, [pair.node]);
-    if (portrait) {
-      pool.style.background = `radial-gradient(330px 96px at 50% ${cy + pair.h / 2 + 10}px, #05020ab3, transparent 70%), radial-gradient(440px 440px at 50% ${cy}px, #fff0d24d, transparent 70%)`;
-    }
-    const name = el("span.t", { text: title });
-    const tag = el("div.mo-gift-tag", [
-      el("small", { text: `${displayName(from, state)}から` }),
-      el("div.pre", { text: "マウスピース" }),
-      name,
-    ]);
-    if (portrait) Object.assign(tag.style, { top: `${bandTop}px`, bottom: "auto", width: `${FW + 51 - 30}px` });
-    node.append(dim, stage, item, tag);
-    // 品名は帯の見えている幅（画面の右端まで）に収める。名前が長い場合は字を小さく
-    const fitName = () => {
-      name.style.fontSize = "";
-      if (name.scrollWidth > TAG_TEXT_W) name.style.fontSize = `${Math.floor(58 * TAG_TEXT_W / name.scrollWidth)}px`;
+    node.classList.add("at-hand");
+    const { W: FW, H: FH } = frameOf(node);
+    const turbo = !!globalThis.window?.__remake?.vnTest?.turbo;
+    // 配置は設計の比率（390×844 基準）で決める。品物の高さは画面の約46%。
+    const itemH = Math.min(FH * 0.46, FW * (384 / 390));
+    const itemW = itemH * (216 / 576);
+    const itemX = FW / 2 - itemW / 2, itemY = FH * 0.44 - itemH / 2;
+    const back = el("div.mo-gift-h-back");
+    const lightTop = el("i.mo-gift-h-light.top", { style: { background: `radial-gradient(ellipse 68% 38% at 50% 27%, ${color} 0%, transparent 100%)` } });
+    const lightHand = el("i.mo-gift-h-light.hand", { style: { background: `radial-gradient(ellipse 48% 17% at 50% 65%, ${color} 0%, transparent 100%)` } });
+    const giver = el("div.mo-gift-h-giver", { style: { top: `${FH * 0.12}px`, fontSize: `${Math.round(FW * 0.041)}px` } },
+      [`${displayName(from, state)}から、あなたへ`]);
+    const item = el("div.mo-gift-h-item", { style: { left: `${itemX}px`, top: `${itemY}px`, width: `${itemW}px`, height: `${itemH}px` } },
+      [el("img", { src: tip.image, alt: tip.name })]);
+    const name = el("div.mo-gift-h-name", { style: { top: `${FH * 0.74}px`, fontSize: `${Math.round(FW * 0.0667)}px` } }, [`「${tip.name}」`]);
+    const msg = el("div.mo-gift-h-msg", { style: { top: `${FH * 0.82}px`, fontSize: `${Math.round(FW * 0.0385)}px` } },
+      ["マウスピースを両手で受け取った。"]);
+    let closed = false, closeNow = null;
+    const closedP = new Promise((resolve) => { closeNow = resolve; });
+    const closeBtn = el("button.mo-gift-h-close", {
+      style: { top: `${FH * 0.92}px`, fontSize: `${Math.round(FW * 0.036)}px` },
+      onclick: (e) => { e.stopPropagation(); if (!closed) { closed = true; closeNow(); } },
+    }, ["閉じる"]);
+    closeBtn.disabled = true;
+    node.append(back, lightTop, lightHand, giver, item, name, msg, closeBtn);
+    // タップで最終構図へ進める（閉じるボタンが出た後はボタンのみ反応）。
+    let ff = false;
+    node.addEventListener("pointerup", () => { if (!closeBtn.disabled) return; ff = true; node.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch { /* 終了済み */ } }); });
+    const nap = async (ms) => {
+      if (turbo) return;
+      const end = Date.now() + ms;
+      while (!ff && !closed && Date.now() < end) await sleep(Math.min(50, end - Date.now()));
     };
-    fitName();
-    // 待つ上限を過ぎてから書体が届くと字の幅が変わるので、届いたら測り直す
-    globalThis.document?.fonts?.ready?.then(() => { if (name.isConnected) fitName(); });
-    // 1. 元の場面が少し沈み、贈り主の絵柄が斜めに差し込む
-    move(dim, [{ opacity: 0 }, { opacity: 0.45 }], 380, { easing: "ease" });
-    move(stage, SET_IN, 500, { easing: E.inOut });
-    move(art, [{ transform: "scale(1.1) translateX(1.5%)" }, { transform: "scale(1.05)" }], 4000, { easing: "linear" });
-    await sleep(360);
-    // 2. 一本が下から上がり、少し行きすぎて落ち着く
-    SE.puka();
+    const fade = (elm, dur, delay = 0) => move(elm, [{ opacity: 0 }, { opacity: 1 }], dur, { easing: "ease-in-out", delay, fill: "forwards" });
+    // 1. 暗転し、上部に贈り主色の明かりが残る
+    fade(back, 500);
+    move(lightTop, [{ opacity: 0.12 }, { opacity: 0.2 }], 1200, { easing: "ease", fill: "forwards" });
+    await nap(500);
+    // 2. 先に贈り主の名前
+    fade(giver, 450);
+    await nap(800);
+    // 3. 品物が静かに現れ、少しだけ近づく（飾り付近が基点・反動なし）
     move(item, [
-      { opacity: 0, transform: "translateY(180px) rotate(-9deg) scale(.82)", easing: E.out },
-      { opacity: 1, transform: "translateY(-15px) rotate(1.5deg) scale(1.03)", offset: 0.6, easing: E.inOut },
-      { opacity: 1, transform: "none" },
-    ], 820, { easing: "linear" });
-    await sleep(520);
-    // 3. 名前の帯が右から入り、光が品をなでる
-    SE.select();
-    move(tag, [{ translate: "110% 0" }, { translate: "0 0" }], 520, { easing: E.out });
-    glint(pair.sheen, 420);
-    await sleep(820);
-    await move(item, [{ transform: "none" }, { transform: "translateY(-9px)" }, { transform: "none" }], 1750, { easing: "ease-in-out" });
-    // 4. 帯と品が退いて、元の場面へ戻る
-    move(tag, [{ translate: "0 0" }, { translate: "110% 0" }], 360, { easing: E.in });
-    move(item, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(38px) scale(.94)" }], 320, { easing: E.in });
-    move(dim, [{ opacity: 0.45 }, { opacity: 0 }], 520, { delay: 200, easing: "ease" });
-    await move(stage, SET_OUT, 500, { delay: 200, easing: E.inOut });
+      { opacity: 0, transform: "translateY(-6%) rotate(-5deg) scale(.76)", easing: "cubic-bezier(.22,.61,.36,1)" },
+      { opacity: 1, transform: "translateY(-2.4%) rotate(-3.6deg) scale(.83)", offset: 0.37, easing: "cubic-bezier(.22,.61,.36,1)" },
+      { opacity: 1, transform: "translateY(-2%) rotate(-3deg) scale(.86)" },
+    ], 1500, { easing: "linear", fill: "forwards" });
+    await nap(1500);
+    await nap(500); // 4. 見つめる間
+    // 5. 贈り物名が静かに判明する
+    fade(name, 500);
+    await nap(500);
+    await nap(1200); // 6. 名前と造形を結びつける間
+    // 7. 手渡し: 傾きが解け、手元へ届く。明かりは上から手元へ移る
+    move(item, [
+      { transform: "translateY(-2%) rotate(-3deg) scale(.86)" },
+      { transform: "translateY(0) rotate(0deg) scale(1)" },
+    ], 900, { easing: "cubic-bezier(.25,0,.20,1)", fill: "forwards" });
+    move(lightTop, [{ opacity: 0.2 }, { opacity: 0.08 }], 900, { easing: "ease", fill: "forwards" });
+    move(lightHand, [{ opacity: 0 }, { opacity: 0.16 }], 900, { easing: "ease", fill: "forwards" });
+    await nap(900);
+    if (!turbo) SE.select(); // 受け取りの合図は一回だけ
+    await nap(300); // 8. 静止
+    // 9. 受け取ったことを伝える
+    fade(msg, 500);
+    await nap(500);
+    await nap(1000); // 10. 余韻
+    // 11. 閉じるボタンを出し、タップされるか余韻が過ぎたら戻る
+    closeBtn.disabled = false;
+    fade(closeBtn, 300);
+    if (!turbo && !closed) await Promise.race([closedP, nap(4000)]);
+    // 12. 終幕（短いフェード）
+    move(node, [{ opacity: 1 }, { opacity: 0 }], 250, { easing: "ease-in", fill: "forwards" });
+    await sleep(turbo ? 0 : 240);
   }, { portrait: true });
 }

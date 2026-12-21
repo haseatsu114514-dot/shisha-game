@@ -355,27 +355,34 @@ await suite('hiyori-hagal', async allCheck => {
       await page.evaluate(() => { Element.prototype.animate = H.nativeAnimate; H.releasePresentation(); });
       await page.evaluate(() => H.running);
     }, options);
-    // c（本編の既定・TMG48）: ひよりの絵柄を舞台に、ひよりのマウスピースを大きく、名前は右下の帯で
+    // c（本編の既定・2026-12-22「手渡しの距離」）: 暗い舞台に贈り主の名前→品物→贈り物名の順で静かに出し、閉じるボタンで戻る
     await check(`${device}-gift-c-art-and-bounds`, async page => {
       await setup(page); await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await page.evaluate(() => { H.running = H.motions.c(H.data.DB.equipById.suyaki_hiyori); });
-      // 帯が入りきってから品が退くまで（約2.5秒）の間に測る
+      await page.evaluate(() => { H.vn.vnTest.turbo = false; H.running = H.motions.c(H.data.DB.equipById.suyaki_hiyori); });
+      await page.locator('.mo-gift-h-item img').waitFor();
+      // 全ビート（約8秒＋余韻）を見届けてから、閉じるボタンが出るのを待つ
       await page.waitForFunction(() => {
-        const tag = document.querySelector('.mo-gift-tag');
-        return tag && tag.getAnimations().every(a => a.playState === 'finished') && getComputedStyle(tag).translate.startsWith('0');
-      });
-      await assertPairImages(page, '.mo-gift-tag');
-      const shown = await page.evaluate(() => {
-        const name = document.querySelector('.mo-gift-tag .t').getBoundingClientRect();
-        return { setArt: document.querySelector('.mo-gift-set-art').style.backgroundImage,
-          name: document.querySelector('.mo-gift-tag .t').textContent,
+        const btn = document.querySelector('.mo-gift-h-close');
+        return btn && !btn.disabled && Number(getComputedStyle(btn).opacity) > 0.9;
+      }, null, { timeout: 45000 });
+      const shown = await page.evaluate(async () => {
+        const img = document.querySelector('.mo-gift-h-item img');
+        await img.decode();
+        const name = document.querySelector('.mo-gift-h-name').getBoundingClientRect();
+        return { src: img.getAttribute('src'),
+          giver: document.querySelector('.mo-gift-h-giver').textContent,
+          name: document.querySelector('.mo-gift-h-name').textContent,
+          msg: document.querySelector('.mo-gift-h-msg').textContent,
           nameOnScreen: name.right <= innerWidth + 1 && name.left >= 0 };
       });
-      assert.match(shown.setArt, /character_intros\/graphic\/bg_hiyori\.webp/, 'The stage is the giver\'s intro art');
-      assert.equal(shown.name, titles);
+      assert.equal(shown.src, `img/mouthpieces/${pair[0]}.webp`);
+      assert.match(shown.giver, /ひよりから、あなたへ/);
+      assert.equal(shown.name, `「${titles}」`);
+      assert.equal(shown.msg, 'マウスピースを両手で受け取った。');
       assert(shown.nameOnScreen, 'The gift name must fit on screen');
-      await assertFits(page, '.mo-gift-tag .t');
+      await assertFits(page, '.mo-gift-h-name');
       await page.screenshot({ path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-c-visible.png` });
+      await page.locator('.mo-gift-h-close').click();
       await page.evaluate(() => H.running);
       assert.equal(await page.locator('.mo').count(), 0, 'The gift motion cleaned up');
     }, options);
