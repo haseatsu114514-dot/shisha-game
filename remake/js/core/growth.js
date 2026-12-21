@@ -62,16 +62,22 @@ export const EXP = { action: 30, firstPerson: 40, firstPlace: 40, affinityStep: 
  */
 export const BOND_INVITE_MULT = 1.5;
 export const CH5_PRACTICE_MULT = 1.25;
-/** 今日を含む直近3日で同じ鍵の 1・2回目 ×1.0、3回目 ×0.8、4回目 ×0.6、5回目以降 ×0.4。 */
-const FRESHNESS_DAYS = 3;
-export const FRESHNESS = [1, 1, 0.8, 0.6, 0.4];
+/** 1日1回の店でも4日連続で通った時に初めて減る。1日空ければ毎日1回の訪問は満額に戻る。 */
+const FRESHNESS_DAYS = 4;
+export const FRESHNESS = [1, 1, 1, 0.8, 0.6, 0.4];
 export const freshness = (count) => FRESHNESS[Math.min(FRESHNESS.length, Math.max(1, count)) - 1];
 
-// 地図の倍率ボタンと心得の盤のヘルプを、同じ説明にする。
+// 地図と心得の盤では、満額の回を一つにまとめて同じ倍率表を使う。
+const fullVisits = FRESHNESS.findIndex(rate => rate < 1);
 export const FRESHNESS_HELP = {
   period: `直近${FRESHNESS_DAYS}日`,
-  intro: `今日を含む${FRESHNESS_DAYS}日間で、同じ人や場所を訪れると3回目から基本EXPが減ります。`,
-  steps: ["1〜2回", "3回", "4回", "5回〜"].map((label, i) => ({ label, percent: Math.round(FRESHNESS[i + 1] * 100) })),
+  firstReduced: fullVisits + 1,
+  intro: `今日を含む${FRESHNESS_DAYS}日間で、同じ人や場所を訪れると${fullVisits + 1}回目から基本EXPが減ります。`,
+  steps: FRESHNESS.slice(fullVisits - 1).map((rate, i) => {
+    const count = fullVisits + i;
+    const label = i === 0 ? `1〜${count}回` : `${count}回${count === FRESHNESS.length ? "〜" : ""}`;
+    return { label, percent: Math.round(rate * 100) };
+  }),
   reset: `別の場所に寄っても回数は残ります。${FRESHNESS_DAYS}日前の分は数えません。`,
   other: "好感度や回復量、初めて読む話のボーナスは減りません。",
   slot: "体力を使うと、スロットでEXPが増えることもあります。",
@@ -134,7 +140,7 @@ export function newGrowth() {
     earned: 0,             // これまでに受け取った火種の総数
     starterAccounted: false, // 初回の火種を earned に計上済みか（旧SAVEの一度だけの補正）
     milestones: [],        // 2つ目を渡した節目のレベル（重複防止）
-    fresh: { chapter: 1, counts: {} }, // counts＝章累計。行動確定後に recent＝直近3日分の { key, day } を残す
+    fresh: { chapter: 1, counts: {} }, // counts＝章累計。行動確定後に recent＝集計期間内の { key, day } を残す
     firsts: { people: [], places: [] }, // 周回内の「はじめて」
     discoveries: { recipes: [], golden: [] }, // 自由行動で精算した配合の発見（周回ごと）
     read: [],              // 自分で選んだ固有場面の完読報酬（開始台本ID、周回ごと）
