@@ -2540,6 +2540,13 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   }
 }
 .vt-shell[data-layout="full"][data-sheet="modal"] .vt-sheet-host:is(:has(.s-cfg), [data-tone="transfer"]) { inset: 0; }
+/* 売り場と商品の説明も画面の端まで（くじの売り場は専用の額縁のまま） */
+.vt-shell[data-layout="full"] .vt-sheet-host:is([data-kind="shop"], [data-tone="shop"]):not(:has(.s-kuji-row)) {
+  inset: 0;
+  .vt-sheet-pane > .rs-head { padding-top: env(safe-area-inset-top, 0px); background: var(--vt-plum); }
+  &[data-tone="shop"] .vt-sheet-pane > .rs-head { padding-block: calc(1.6 * var(--u) + env(safe-area-inset-top, 0px)) calc(1.4 * var(--u)); }
+  .vt-sheet-pane > .rs-foot { padding-bottom: max(calc(.35 * var(--u)), env(safe-area-inset-bottom, 0px)); }
+}
 
 /* 設定（#4696 オーナー「細かったり見づらい」）: 見出しは紫の太字、項目名は 1.5→1.7u の太字、
    押す所（段・ON/OFF・ミュート・セーブの引っ越し）は高さ 4.4→5.2u・字 1.7u、スライダーは高さ 5.2u・つまみは紫の縦長の札（標準の小さなつまみをやめる） */
