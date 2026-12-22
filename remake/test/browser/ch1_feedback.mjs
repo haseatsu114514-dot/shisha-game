@@ -126,7 +126,8 @@ await suite('ch1-feedback', async check => {
         const s = immediate[kind]; assert.equal(s.selected, 'true'); assert.equal(s.zoneHidden, false);
         assert.match(s.text, /適温|おいしい/); assert(!/未選択/.test(s.text));
       }
-      assert(immediate.mint.center > immediate.blend.center && immediate.blend.center > immediate.apple.center);
+      // ダブルアップルは高温側（耐熱 1.3・#5747）、ミントは 1.2。混ぜた帯は2つの間に入る。
+      assert(immediate.mint.center < immediate.blend.center && immediate.blend.center < immediate.apple.center);
       assert.equal(immediate.empty.selected, 'false'); assert(immediate.empty.zoneHidden); assert.match(immediate.empty.text, /未選択/);
       await tap(page, '[data-test="mix-plus-mint"]', touch);
       await assertFits(page, '[data-test="mix-ok"]');
