@@ -144,7 +144,7 @@ dialog.judge-ballot {
 .judge-ballot [hidden] { display: none !important; }
 .judge-ballot .ballot-scene {
   position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); min-height: 0; overflow: hidden;
-  background: linear-gradient(180deg, transparent 40%, #120c1d 68%, var(--deep)), var(--venue) center top / auto 74% no-repeat, #150d22;
+  background: linear-gradient(180deg, transparent 40%, #120c1d 68%, var(--deep)), var(--venue) center top / var(--venue-size, auto 74%) no-repeat, #150d22;
 }
 
 /* ---- 上の帯: 会場会話の LIVE の札と同じ金の細線。右に審査員の顔の並び（いま話す人に縁の色）。 */
