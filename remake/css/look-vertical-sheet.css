@@ -306,28 +306,11 @@
 .vt-shell .vt-sheet-host[data-tone="transfer"] {
   --xfer-pad: clamp(12px, 4.5vw, 24px);
   --xfer-gap: clamp(8px, 5vh - 21px, 24px);
-  --xfer-muted: #d7cadd;
-  --r-line: #d7b47d52;
-  --r-gold: #ffdfa3;
-  border-color: var(--r-line);
-  background:
-    linear-gradient(#2315259e, #1b1026ed 36%, #140f21fc 80%),
-    var(--common-pattern) 50% 40% / auto no-repeat, var(--ink);
+  --xfer-muted: var(--vt-dim);
 }
 .vt-sheet-host[data-tone="transfer"] .vt-sheet-pane {
   font-size: clamp(13px, 1.54 * var(--u), 17px);
   line-height: 1.65;
-}
-.vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-head {
-  justify-content: center;
-  min-height: clamp(48px, 9vh, 86px);
-  background: linear-gradient(90deg, #170d2188, #241325aa, #170d2188);
-  border-bottom: 1px solid var(--r-line);
-}
-.vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-head .rs-h {
-  font: 700 clamp(20px, 2.4 * var(--u), 28px)/1.4 var(--mincho);
-  letter-spacing: .06em;
-  text-shadow: 0 2px 6px #120a18;
 }
 .vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-body {
   padding: var(--xfer-gap) var(--xfer-pad);
@@ -338,8 +321,7 @@
 .vt-sheet-host[data-tone="transfer"] .s-xfer-summary {
   align-items: center;
   padding: clamp(6px, 2.5vh - 8px, 16px) 4px;
-  background: linear-gradient(90deg, #36233644, #61434a9c, #36233644);
-  border-block: 1px solid var(--r-line);
+  background: var(--vt-wash);
   font-weight: 700;
   text-align: center;
 }
@@ -378,7 +360,6 @@
 .vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-foot {
   padding: clamp(6px, 1.6vh, 15px) var(--xfer-pad);
   gap: 8px;
-  background: #160f21b3;
 }
 .vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-foot > .rs-btn.s-xfer-action {
   flex: 1 1 100%;
@@ -390,28 +371,17 @@
   gap: 8px;
   min-height: clamp(44px, 6.6vh, 60px);
   padding: 5px 8px;
-  border: 1px solid var(--r-line);
-  border-radius: 10px;
-  background: linear-gradient(160deg, #422c34, #251b29);
   font-size: clamp(14px, 1.6 * var(--u), 18px);
   font-weight: 700;
   text-align: center;
 }
-.vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-btn:is(.s-xfer-action.s-primary, [data-test="sheet-transfer-code-issue"], .rs-btn:disabled + [data-test="sheet-transfer-code-import"], .s-xfer-pick):enabled {
-  color: #341e18;
-  background: linear-gradient(#ffe5b3, #eabd79);
-  border-color: var(--r-gold);
-  box-shadow: inset 0 1px #fff5db, 0 3px 10px #10081a66;
-}
-.vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-btn:is([data-test="sheet-transfer-code-close"], [data-test="sheet-save-transfer-help"]) {
-  color: var(--xfer-muted);
-  background: transparent;
-  border-color: #baa0c35c;
-  box-shadow: none;
+.vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-btn:is(.s-xfer-action.s-primary:not(:only-child), [data-test="sheet-transfer-code-issue"], .rs-btn:disabled + [data-test="sheet-transfer-code-import"], .s-xfer-pick):enabled {
+  color: var(--vt-plum); border-color: var(--vt-amber); background: var(--vt-amber);
 }
 .vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .s-xfer-hub .rs-btn[data-test="sheet-save-transfer-help"] {
   min-height: 44px;
-  color: var(--r-gold);
+  color: var(--vt-violet);
+  background: none;
   border-color: transparent;
 }
 /* 高さが限られる端末でも、手順とオンラインの入口を同時に出す。 */
@@ -428,10 +398,9 @@
 }
 .vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-btn.s-xfer-action:disabled,
 .vt-sheet-host[data-tone="transfer"] .vt-sheet-pane .rs-btn.s-xfer-btn:disabled {
-  color: #ad9fb6;
-  background: #1c1524ad;
-  border-color: #92859c5c;
-  box-shadow: none;
+  color: #8d80a0;
+  background: var(--vt-wash);
+  border-color: transparent;
 }
 /* アイコンは線色を文字に合わせ、無効な操作も同じ色で示す。 */
 .vt-sheet-host[data-tone="transfer"] :is(.s-xfer-btn, [data-test="sheet-cloud-save"], [data-test="sheet-export-copy"], [data-test="sheet-export-file"])::before {
@@ -464,21 +433,21 @@
   height: clamp(96px, 16vh, 180px);
   min-height: 96px;
   padding: 12px;
-  border: 1px solid #ab8eaf;
-  border-radius: 10px;
-  background: #140e20e6;
+  border: 1px solid var(--vt-hairline);
+  border-radius: var(--vt-corner);
+  background: white;
   color: var(--r-text);
   font: 400 16px/1.55 monospace;
   overflow-wrap: anywhere;
   resize: none;
 }
 .vt-sheet-host[data-tone="transfer"] .rs-area.s-xfer-code { height: clamp(100px, 23vh, 235px); }
-.vt-sheet-host[data-tone="transfer"] .s-xfer-text::placeholder { color: #c2b3cb; }
+.vt-sheet-host[data-tone="transfer"] .s-xfer-text::placeholder { color: #7c6d92; }
 .vt-sheet-host[data-tone="transfer"] .s-xfer-text:focus { outline: 2px solid var(--r-gold); }
 .vt-sheet-host[data-tone="transfer"] .s-xfer-status:empty { display: none; }
 .vt-sheet-host[data-tone="transfer"] :is(.s-xfer-status, .s-xfer-slots) {
   padding: 8px 12px;
-  background: #593f407a;
+  background: var(--vt-wash);
   border-left: 3px solid var(--r-gold);
   color: var(--r-gold);
 }
@@ -1125,7 +1094,7 @@
 }
 .vt-loadout-type {
   position: absolute; z-index: -1; left: -2%; top: 2%; color: transparent;
-  font: italic 900 calc(10.5 * var(--u))/1 var(--display); letter-spacing: -.08em;
+  font: italic 900 calc(13 * var(--u))/1 var(--display); letter-spacing: 0;
   transform: rotate(-7deg); -webkit-text-stroke: 1.5px #fffef9bd;
 }
 .vt-loadout-art, .vt-loadout-icon { container-type: size; display: grid; place-items: center; }
