@@ -1073,6 +1073,36 @@ test('the image bank keeps the shown picture until its replacement has arrived, 
   assert.equal(sources().includes('z'), false);
 });
 
+test('a failed picture keeps the shown one and is asked for again, and leaving a table frees the loading lanes', async t => {
+  const images = [], previousImage = context.Image;
+  context.Image = class {
+    constructor() { images.push(this); this.settled = new Promise((resolve, reject) => { this.arrive = () => { this.onload(); resolve(); }; this.fail = () => { this.onload(); reject(Error('decode')); }; }); this.settled.catch(() => {}); }
+    decode() { return this.settled; }
+    removeAttribute() { this.cancelled = true; }
+  };
+  t.after(() => { context.Image = previousImage; });
+  const { createImageBank } = (await load(new URL('../js/trpg/image-bank.js', import.meta.url))).namespace;
+  const bank = createImageBank({ lanes: 2, saveData: () => false });
+  const shown = documentPort.createElement('img'); shown.setAttribute('src', 'a');
+  let dressed = 0;
+  const ask = () => bank.swap(shown, 'b', () => { dressed++; });
+  ask(); images[0].fail(); await flush();
+  assert.equal(shown.getAttribute('src'), 'a', 'a picture that cannot be decoded never replaces the shown one');
+  assert.equal(dressed, 0); assert(!bank.ready('b'));
+  ask(); assert.equal(images.length, 2, 'the same picture is requested again');
+  images[1].arrive(); await flush();
+  assert.equal(shown.getAttribute('src'), 'b'); assert.equal(dressed, 1);
+  // 卓を片付けると、読みかけの絵には load も error も来ない。それでも本棚で先読みを続けられる。
+  bank.warm(['c', 'd', 'e']);
+  assert.deepEqual(images.slice(2).map(img => img.src), ['c', 'd']);
+  bank.rest(); await flush();
+  bank.warm(['f', 'c', 'g']);
+  assert.deepEqual(images.slice(4).map(img => img.src), ['f', 'c'], 'both lanes are free again');
+  images[4].arrive(); await flush();
+  assert.equal(images.at(-1).src, 'g');
+  bank.close();
+});
+
 test('scene changes reuse the painted room and the seats instead of drawing them again', () => {
   const { api, root, q, drain, declare, roll } = mount(scenarios[0]);
   q('trpg-start').click(); drain();

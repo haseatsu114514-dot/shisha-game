@@ -9,7 +9,7 @@ export const TABLE_ART = ["ui/trpg/deep-teal-felt", "ui/home-lab/desk", "ui/trpg
  * 届いた絵は切り替えた瞬間に描き（decoding: sync）、まだの絵は枠だけを先に見せずに、届いてから出す。
  */
 export function createImageBank({ lanes = 3, saveData = () => globalThis.navigator?.connection?.saveData === true } = {}) {
-  const held = new Map(); // url -> { image, done, loaded, decoded }
+  const held = new Map(); // url -> { image, done, loaded, decoded, drop }
   const wanted = new WeakMap(); // img 要素 -> 次に出したい絵
   let waiting = [], active = 0, closed = false;
 
@@ -23,7 +23,9 @@ export function createImageBank({ lanes = 3, saveData = () => globalThis.navigat
     held.set(url, entry);
     entry.loaded = new Promise(resolve => {
       image.onload = () => { entry.done = true; resolve(true); };
-      image.onerror = () => { if (held.get(url) === entry) held.delete(url); resolve(false); };
+      // 途中でやめた絵は load も error も来ない。順番待ち（pump）が止まらないよう、やめる時もここを通す。
+      entry.drop = () => { entry.done = false; if (held.get(url) === entry) held.delete(url); resolve(false); };
+      image.onerror = entry.drop;
     });
     image.decoding = "async";
     image.fetchPriority = "low";
@@ -35,7 +37,7 @@ export function createImageBank({ lanes = 3, saveData = () => globalThis.navigat
     if (!url || closed || typeof Image !== "function") return Promise.resolve(false);
     const entry = hold(url);
     return entry.decoded ||= Promise.resolve(entry.image.decode?.()).then(() => { entry.done = true; return true; }, () => {
-      if (!entry.done && held.get(url) === entry) held.delete(url);
+      entry.drop();
       return false;
     });
   }
@@ -68,7 +70,7 @@ export function createImageBank({ lanes = 3, saveData = () => globalThis.navigat
     }
     return image;
   }
-  /** 表示中の要素の絵を替える。届くまでは今の絵のままにして、空白を挟まない。 */
+  /** 表示中の要素の絵を替える。届くまでは今の絵のままにして、空白を挟まない。読めなければ今の絵を残し、次に頼まれた時に読み直す。 */
   function swap(image, url, apply = () => {}) {
     const change = () => {
       wanted.delete(image);
@@ -78,14 +80,17 @@ export function createImageBank({ lanes = 3, saveData = () => globalThis.navigat
     };
     if (wanted.get(image) === url) return;
     if (!wanted.has(image) && image.getAttribute("src") === url) { apply(); return; }
-    if (ready(url)) { change(); return; }
+    if (ready(url) || typeof Image !== "function") { change(); return; }
     wanted.set(image, url);
-    load(url).then(() => { if (wanted.get(image) === url) change(); });
+    load(url).then(arrived => {
+      if (wanted.get(image) !== url) return;
+      if (arrived) change(); else wanted.delete(image);
+    });
   }
   /** 卓を片付けた時: 読みかけと順番待ちだけをやめる。届いた絵は残す。 */
   function rest() {
     waiting = [];
-    for (const [url, entry] of held) if (!entry.done) { held.delete(url); entry.image.removeAttribute?.("src"); }
+    for (const entry of [...held.values()]) if (!entry.done) { entry.image.removeAttribute?.("src"); entry.drop(); }
   }
   function close() {
     closed = true; waiting = [];
