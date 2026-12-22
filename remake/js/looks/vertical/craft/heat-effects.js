@@ -34,7 +34,7 @@ export function risingSparks() {
 // 取り頃の間だけ炭の周りに光をにじませる。
 export function fireLayers(i) {
   return el("span.vtc-fire", { "aria-hidden": "true", style: { "--offset": -i * .37 + "s" } }, [
-    el("i.vtc-shimmer"), el("i.vtc-cue"),
+    el("i.vtc-fire-glow"), el("i.vtc-shimmer"), el("i.vtc-cue"),
     ...[0, 1, 2, 3].map(n => el("i.vtc-ember", { style: { "--n": n } })),
   ]);
 }

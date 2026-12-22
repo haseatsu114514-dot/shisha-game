@@ -4678,6 +4678,16 @@ await suite(suiteName, async (runCheck) => {
       return Math.abs(Math.atan2(rot.b, rot.a) * 180 / Math.PI - (pos * 1.8 - 90)) < .1;
     });
     assert.equal(await pullSpokes(page).getAttribute("d"), tutorialSpokes, "rotation keeps the same tutorial spokes");
+    // 針は毎コマ data-pos を書く。どこかの CSS が :has() でこの属性を見ると、針が動くたびにページ全体の見た目を計算し直して重くなる。
+    assert.deepEqual(await page.evaluate(() => {
+      const found = [];
+      const walk = rules => { for (const rule of rules) {
+        if (/:has\(.*\[data-pos/.test(rule.selectorText || "")) found.push(rule.selectorText);
+        if (rule.cssRules) walk(rule.cssRules);
+      } };
+      for (const sheet of document.styleSheets) walk(sheet.cssRules);
+      return found;
+    }), [], "the moving needle must not invalidate :has() rules");
     for (let i = 0; i < 2; i++) {
       await page.waitForFunction(() => {
         const pos = Number(document.querySelector(".vtc-pull-pointer")?.dataset.pos);
@@ -6134,10 +6144,10 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(time => { window.heatNow = time; }, 1000 + (ready - .05) * 1000);
     await page.waitForFunction(() => {
       const coal = document.querySelector('[data-test="vt-heat-coal-0"]');
-      return coal?.dataset.phase === "pre" && Number(coal.style.getPropertyValue("--red")) > 0;
+      return coal?.dataset.phase === "pre" && Number(coal.querySelector(".vtc-c-lit").style.getPropertyValue("--red")) > 0;
     });
     const burn = await page.evaluate(() => document.querySelector("#screen .bench-panel").craftStep.coals.map((live, i) => [
-      Number(live.colors["--red"]), Number(document.querySelector(`[data-test="vt-heat-coal-${i}"]`).style.getPropertyValue("--red"))]));
+      Number(live.colors["--red"]), Number(document.querySelector(`[data-test="vt-heat-coal-${i}"] .vtc-c-lit`).style.getPropertyValue("--red"))]));
     for (const [live, shell] of burn) assert(live > 0 && Math.abs(live - shell) < 0.08, `the shell's coal burns like the game's ${JSON.stringify(burn)}`);
     assert.equal(await page.locator(".vtc-coal.pikan").count(), 0);
     assert.equal(await page.locator(".vtc-coal .vtc-cue:visible").count(), 0);

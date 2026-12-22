@@ -37,7 +37,8 @@
 .fl-sales b[data-bump="true"] { animation: fl-bump 0.4s var(--ease-out); }
 @keyframes fl-bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); color: #fff; } 100% { transform: scale(1); } }
 .fl-timebar, .fl-outlook { position: absolute; left: 0; right: 0; bottom: 0.45rem; height: 0.3rem; border-radius: 1rem; background: #ffffff2e; overflow: hidden; }
-.fl-timebar > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: #fff; transition: width 0.5s linear; }
+/* 営業中ずっと動くバーは幅ではなく transform で動かす（毎コマの配置の計算を避ける） */
+.fl-timebar > i { position: absolute; inset: 0; border-radius: inherit; background: #fff; transition: transform 0.5s linear; }
 .fl-outlook { overflow: visible; }
 .fl-outlook > i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: #b9b0c7; transition: width 0.5s linear, background 0.3s; }
 .fl-outlook > u { position: absolute; z-index: 1; top: -0.15rem; width: 0.12rem; height: 0.6rem; background: #0b0812; }
@@ -96,9 +97,12 @@
 .fl-table[data-tone="act"] .fl-box { border-color: var(--gold); } .fl-table[data-phase="order"] .fl-box { border-color: var(--c); }
 .fl-table[data-tone="wait"] .fl-box { border-color: #7fd8e8b3; } .fl-table[data-tone="queue"] .fl-box { border-color: #c3b6eeb3; } .fl-table[data-tone="fine"] .fl-box { border-color: #9fe08a99; }
 .fl-table[data-tone="tend"] .fl-box { border-color: #ffb45a; }
-.fl-table[data-need]:not([data-need=""]) .fl-box { --glow: var(--gold); animation: fl-need 1.2s ease-in-out infinite; }
-.fl-table[data-need="order"] .fl-box { --glow: var(--c); } .fl-table[data-need="tend"] .fl-box { --glow: #ffb45a; }
-@keyframes fl-need { 50% { box-shadow: 0 0.6rem 1.4rem #000b, 0 0 0 0.25rem color-mix(in srgb, var(--glow) 45%, transparent), 0 0 1.6rem var(--glow); } }
+/* 脈は、カードの下に敷いた光の濃さだけで打つ（カードの影を動かすと、席が埋まるほど毎コマの描き直しが増える） */
+.fl-table[data-need]:not([data-need=""])::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--frame); opacity: 0; pointer-events: none;
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--glow, var(--gold)) 45%, transparent), 0 0 1.6rem var(--glow, var(--gold)); animation: fl-need 1.2s ease-in-out infinite; }
+.fl-table[data-need="order"] { --glow: var(--c); } .fl-table[data-need="tend"] { --glow: #ffb45a; }
+.fl-table:is([data-guide="true"], [data-coach="true"])::after { animation: none; }
+@keyframes fl-need { 50% { opacity: 1; } }
 /* 空いた席は、番号の小さな札だけ（片付け中は、薄く脈を打つ） */
 .fl-table:is([data-phase="empty"],[data-phase="cool"]) .fl-box { display: contents; }
 .fl-table:is([data-phase="empty"],[data-phase="cool"]) .fl-box > :not(.fl-no), .fl-table[data-phase="empty"] .fl-head, .fl-table[data-phase="cool"] .fl-head, .fl-table[data-phase="empty"]::before, .fl-table[data-phase="cool"]::before { display: none; }
@@ -299,7 +303,7 @@
 .fl-busy { position: absolute; inset: 2.4rem 0 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; font-size: 1.9rem; border-radius: var(--frame); background: var(--night); }
 .fl-busy .ic { font-size: 3.6rem; color: var(--gold); animation: fl-spin 1s linear infinite; }
 @keyframes fl-spin { to { transform: rotate(360deg); } }
-.fl-busy-bar { position: relative; width: 16rem; height: 0.8rem; border-radius: 1rem; background: #ffffff2e; overflow: hidden; } .fl-busy-bar i { position: absolute; inset: 0 auto 0 0; background: var(--gold); transition: width 0.5s linear; }
+.fl-busy-bar { position: relative; width: 16rem; height: 0.8rem; border-radius: 1rem; background: #ffffff2e; overflow: hidden; } .fl-busy-bar i { position: absolute; inset: 0; background: var(--gold); transform-origin: 0 50%; transition: transform 0.5s linear; }
 .fl-busy small { font-size: 1.6rem; font-weight: 700; color: var(--gold); }
 .fl-deck[data-busy="true"] .fl-busy { display: flex; } .fl-deck[data-busy="true"] .fl-rows { opacity: 0.18; pointer-events: none; }
 /* いちばん下の段: シャッフル（金）・フィーバー（灯りと残量）・休止。接客・開店前・精算では、その場面の押す所に替わる */
@@ -321,7 +325,7 @@
 .fl-fever-name { display: flex; align-items: baseline; justify-content: space-between; gap: 0.35rem; font-size: 1.3rem; letter-spacing: 0; line-height: 1; }
 .fl-fever-name small { font-size: 1.1rem; color: #ffffffb3; font-variant-numeric: tabular-nums; }
 .fl-fever-gauge { position: relative; display: block; height: 0.8rem; border-radius: 1rem; background: #0b0812cc; box-shadow: inset 0 0 0 0.1rem #ffffff33; overflow: hidden; }
-.fl-fever-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ef5521, #ffae35, #ffd84d); transition: width 0.4s linear; }
+.fl-fever-fill { position: absolute; inset: 0; transform: scaleX(0); transform-origin: 0 50%; border-radius: inherit; background: linear-gradient(90deg, #ef5521, #ffae35, #ffd84d); transition: transform 0.4s linear; }
 .fl-fever-gauge u { position: absolute; top: 0; bottom: 0; width: 0.14rem; background: #0b0812; }
 .fl-chip-fever[disabled] { opacity: 0.72; } .phone[data-fever="on"] .fl-chip-fever[disabled] { opacity: 1; }
 .phone[data-fever="on"] .fl-fever-name { font-size: 1.22rem; letter-spacing: 0; gap: 0.3rem; } /* 使っている間は「フィーバー 10秒」。幅に収まる大きさに */
@@ -458,7 +462,7 @@
   .fl-counts dd { font-size: 1.5rem; } .fl-boss .say { font-size: 1.46rem; } .fl-pay { padding: .7rem 1.6rem; } .fl-pay strong b { font-size: 2.35rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fl-table, .fl-table .fl-box, .fl-table .fl-box::before, .fl-table .fl-box::after, .fl-cue .ic, .fl-no, .fl-need, .fl-opt, .fl-act, .fl-go, .fl-service, .fl-anger, .fl-confetti i, .fl-busy .ic { animation: none !important; }
+  .fl-table, .fl-table::after, .fl-table .fl-box, .fl-table .fl-box::before, .fl-table .fl-box::after, .fl-cue .ic, .fl-no, .fl-need, .fl-opt, .fl-act, .fl-go, .fl-service, .fl-anger, .fl-confetti i, .fl-busy .ic { animation: none !important; }
 }
 
 .fl-hud .fl-status.pill { border: none; box-shadow: none; border-radius: 0; background: none; height: 3.1rem; padding: 0 1rem; gap: .45rem; }
@@ -600,7 +604,7 @@
   box-shadow: inset 0 -.18rem #0003, 0 .24rem .55rem #0008; }
 .fl-box { background: linear-gradient(115deg, var(--wood),var(--night)); border-radius: var(--frame); }
 .phone[data-venue="mukai"] .fl-box { outline: .1rem solid #caae665e; outline-offset: -.38rem; }
-.phone[data-venue="dubai"] .fl-box { border-radius: 1.65rem .7rem .7rem 1.65rem; }
+.phone[data-venue="dubai"] .fl-box, .phone[data-venue="dubai"] .fl-table::after { border-radius: 1.65rem .7rem .7rem 1.65rem; }
 .fl-table[data-phase="empty"] .fl-no, .fl-table[data-phase="cool"] .fl-no { background: color-mix(in srgb, var(--night) 82%, transparent); }
 .phone[data-kind="floor"]:is([data-fl-mode="live"],[data-fl-mode="panel"]) .veil { top: calc(var(--stage) - 8rem);
   background: linear-gradient(transparent,var(--night) 10rem); }
