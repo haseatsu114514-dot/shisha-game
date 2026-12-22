@@ -71,7 +71,7 @@ export function playIncarnation(root, { cards = [], kicker = "物語の中へ", 
     dataset: { test: "trpg-incarnate-skip" }, onclick: () => fx.cancel() });
   const fx = overlay(root, node, () => {
     if (document.activeElement === skip) root.querySelector('[data-test="trpg-next"]')?.focus({ preventScroll: true });
-    skip.remove();
+    skip.remove(); delete root.dataset.veiling;
     document.removeEventListener("visibilitychange", hide);
   });
   function hide() { if (document.hidden) fx.cancel(); }
@@ -90,18 +90,20 @@ export function playIncarnation(root, { cards = [], kicker = "物語の中へ", 
       if (!still) onFlip(i);
     });
     if (still) return;
-    // Each narrow beam leads its own card. The midpoint lands on the existing card sound.
+    // 光は札の後ろ（奥行きのマイナス側）で、めくれる瞬間に一度だけ広がる。
     const options = { duration: turnMs, delay: at, easing: "ease-in-out" };
     fx.animate(card.querySelector(".front"), [{ transform: "rotateY(0)" }, { transform: "rotateY(180deg)" }], options);
     fx.animate(card.querySelector(".back"), [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0)" }], options);
     fx.animate(card.querySelector(".trpg-incarnate-streak"), [
-      { opacity: 0, transform: "scaleY(.08)" }, { opacity: .86, transform: "scaleY(1)", offset: .45 },
-      { opacity: 0, transform: "scaleY(.85)" }], { duration: 420, delay: at - 120 });
+      { opacity: 0, transform: "translateZ(-150px) scale(.7)" }, { opacity: .9, transform: "translateZ(-150px) scale(1.2)", offset: .6 },
+      { opacity: 0, transform: "translateZ(-150px) scale(1.35)" }], { duration: turnMs + 260, delay: at + turnMs / 4 });
     fx.animate(card, [{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-19px) scale(.96)", offset: .38 },
       { transform: "translateY(4px) scale(1.045)", offset: .72 }, { transform: "translateY(0) scale(1)" }], options);
   });
   fx.at(arrived, () => { node.dataset.arrived = "true"; onArrive(); });
   if (!still) {
+    root.dataset.veiling = "true";
+    fx.at(200, () => { delete root.dataset.veiling; });
     fx.animate(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: "none" });
     fx.animate(lights, [{ opacity: .55 }, { opacity: .08, offset: .34 }, { opacity: .78 }],
       { duration: arrived + 200, easing: "ease-in-out" });

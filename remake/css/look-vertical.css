@@ -3078,6 +3078,7 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 body[data-screen="title"] .vt-scroll-cues {
   --cue-ink: var(--vt-violet); --cue-halo: var(--vt-paper);
 }
+body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8cb; }
 body[data-screen="title"] .vt-scroll-rail { background: var(--vt-lilac); box-shadow: none; }
 /* プリクラの道具など、縦の演出の舞台に置かれた操作欄に重ねる。 */
 .vt-scroll-cues.over-motion { z-index: 1001; }

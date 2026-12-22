@@ -2,7 +2,7 @@
 // for every character (and the same numbers used to write costumes/frames.json).
 import { resolvePortrait } from "../core/portrait-resolver.js";
 import { portraitStyle } from "../core/portrait-style.js";
-import { COSTUME_PORTRAIT_BOUNDS, FACE_FRAC, EYE_Y, PORTRAIT_FRAMES, NPC_FRAMES, EXTRA_PORTRAIT_FRAMES, PORTRAIT_FACE_SHIFTS } from "./face-crops-data.js";
+import { COSTUME_PORTRAIT_BOUNDS, FACE_FRAC, EYE_Y, PORTRAIT_FRAMES, NPC_FRAMES, EXTRA_PORTRAIT_FRAMES, PORTRAIT_FACE_SHIFTS, PORTRAIT_HEADS } from "./face-crops-data.js";
 
 export { FACE_FRAC, EYE_Y, PORTRAIT_FRAMES, NPC_FRAMES, EXTRA_PORTRAIT_FRAMES, PORTRAIT_FACE_SHIFTS };
 
@@ -30,6 +30,12 @@ export function portraitFaceFrame(id, style = portraitStyle(), manifest = null) 
   const folder = ALIASES[id] || id;
   const key = style === "classic" ? "classic" : "new";
   return measuredPortraitFrame(folder, key, manifest) || measuredPortraitFrame(folder, "classic", manifest);
+}
+
+/** 本人の立ち絵を枠に収める基準。頭を測ってある新版は、役衣装と同じ頭の大きさ・位置に合わせる。 */
+export function portraitAnchor(id, style, frame) {
+  const head = style === "classic" ? null : PORTRAIT_HEADS[ALIASES[id] || id];
+  return bustAnchor(head ? { ...frame.face, head } : frame.face);
 }
 
 /** Per-expression [dx, dy] head-center shift in source 896x1200 pixels relative to normal. */
@@ -144,33 +150,19 @@ export function faceIconStyle(id, style = portraitStyle(), manifest = null, face
 }
 
 /**
- * 役衣装の上半身の札（行動宣言・表紙・キャラ作成・転生・カットイン）の切り出し。全員の顔が同じ大きさ・同じ目の高さに並ぶ。
- * face = 頬の幅が札の幅に占める割合、eye = 目の高さ（札の上から）。
- * damp: 絵ごとに測った頬の幅は、頬にかかる髪や顔の向きで ±20% ぶれる（実際の頭の大きさの違いは ±7% ほど）。測った値をそのまま使うと、
- *       同じキャラでも札ごとに顔が大きくなったり小さくなったりする（オーナー 2026-11-13「拡大率に統一感がない」）。
- *       そのキャラの中央値へ寄せ、測定値の違いは damp 乗の分だけ効かせる。
- * fix:  キャラごとの補正。頬へかかる髪まで幅に入る2人（サメちゃん・クラウド）と、面長で頭が小さく写る2人（アダム・スミさん）。
+ * 役衣装の上半身（行動宣言・表紙・キャラ作成・変身・カットイン・話者の絵）の切り出し。
+ * 全員の頭が同じ大きさで、頭のてっぺん・あご・左右の中心が同じ位置に並ぶ（オーナー 2026-12-22「キャラごとに拡大率違うのも気になる　頭の位置とかサイズ」）。
+ * 頭は costumes/frames.json の face.head = [左右の中心, てっぺん, あご]（原画の画素）。帽子・跳ね毛・結んだ髪は頭の高さに入れない。
+ * 前は頬の幅で拡大を決めていたので、髪の量や頭身の違うキャラどうしで頭の大きさが2割ほど違った。
+ * face / eye = 「頭の高さの cheek 倍」が枠の幅に占める割合と、「てっぺんから頭の高さの line 倍」の線の高さ（枠の上から）。
  */
-export const BUST = Object.freeze({ face: 0.26, eye: 0.4, damp: 0.4, fix: Object.freeze({ samechan: 0.86, kuraudo: 0.78, adam: 0.9, sumi: 0.92 }) });
+export const BUST = Object.freeze({ face: 0.26, eye: 0.4, cheek: 0.6, line: 0.66 });
 
-/** キャラごとの頬の幅の中央値。frames は { "シナリオ/キャラ/役": { face } }（costumes/frames.json から作る）。 */
-export function bustTypicalWidths(frames) {
-  const lists = {};
-  for (const [key, record] of Object.entries(frames || {})) {
-    const id = key.split("/")[1], width = record?.face?.w;
-    if (id && width > 0) (lists[id] ||= []).push(width);
-  }
-  return Object.fromEntries(Object.entries(lists).map(([id, list]) => {
-    list.sort((a, b) => a - b);
-    const middle = list.length >> 1;
-    return [id, list.length % 2 ? list[middle] : (list[middle - 1] + list[middle]) / 2];
-  }));
-}
-
-/** 札の拡大に使う頬の幅（原画の画素）。typical はそのキャラの中央値（無ければ測った値のまま）。 */
-export function bustCheekWidth(face, id, typical = null) {
-  const base = typical > 0 ? typical * (face.w / typical) ** BUST.damp : face.w;
-  return base * (BUST.fix[id] || 1);
+/** 切り出しの基準（原画の画素）。頭の測定が無い絵は、頬の幅と目の高さを使う。 */
+export function bustAnchor(face) {
+  if (!face.head) return { cx: face.cx, eyeY: face.eye_y, widthPx: face.w };
+  const [cx, crown, chin] = face.head, height = chin - crown;
+  return { cx, eyeY: crown + height * BUST.line, widthPx: height * BUST.cheek };
 }
 
 /** 物語の人物（NPC）の話者欄（232×318）の規格。PC立ち絵と同じ枠の中で、頬の幅（26%）と目の高さ（上から 33%）を揃える。 */
@@ -217,14 +209,12 @@ function anchoredFrameStyle({ cx, eyeY, widthPx, srcW = 896, srcH = 1200, faceFr
   return style;
 }
 
-/** Frame any role costume bust (card or speaker img) at uniform cheek scale and eye line.
+/** Frame any role costume bust (card or speaker img) with every head at one size and one place.
  * The speaker portrait in trpg-session.css is at most 0.86 times as wide as it is tall. */
-export function bustFrameStyle(face, id, typical = null,
+export function bustFrameStyle(face,
   { faceFrac = BUST.face, eyeFrac = BUST.eye, forImg = false, costumeKey, boxAspect = forImg ? 0.86 : 0 } = {}) {
   return clipHairGaps(anchoredFrameStyle({
-    cx: face.cx,
-    eyeY: face.eye_y,
-    widthPx: bustCheekWidth(face, id, typical),
+    ...bustAnchor(face),
     faceFrac,
     eyeFrac,
     forImg,
