@@ -1171,21 +1171,30 @@ body.reduce-shake .mo-pk-flash, body.reduce-shake .mo-ck-flash,
 body.reduce-shake .ci-flash, body.reduce-shake .win-flash, body.reduce-shake .camel-flash, body.reduce-shake .dr-flash,
 body.reduce-shake .axe-declare-flash { display: none !important; }
 
-/* 離脱確認を開いている間は、ゲーム面を操作できない。 */
+/* 離脱確認を開いている間は、ゲーム面を操作できない。どのミニゲームでも手帳と同じ紫と生成り（#5529）。 */
 .minigame-pause {
   box-sizing: border-box;
+  width: min(330px, calc(var(--game-width) - 32px));
   max-width: calc(var(--game-width) - 32px);
   margin: auto;
-  padding: 20px 26px;
-  border: 1px solid #b2966c;
-  border-radius: 12px;
-  background: #fff8ed;
-  color: #392820;
+  padding: 0 0 18px;
+  border: 0;
+  border-radius: 2px;
+  background: #fffef9;
+  color: #211236;
   text-align: center;
 }
-.minigame-pause::backdrop { background: rgba(21, 15, 12, .6); }
-.minigame-pause h2 { margin: 0 0 16px; font-size: 20px; }
-.minigame-pause-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.minigame-pause::backdrop { background: rgba(15, 7, 25, .76); }
+.minigame-pause h2 { margin: 0 0 16px; padding: 12px 16px; background: #211236; color: #fffef9; font-size: 20px; }
+.minigame-pause > :not(h2) { margin-inline: 18px; }
+.minigame-pause-actions { display: grid; gap: 10px; }
+html:root dialog.minigame-pause .minigame-pause-actions .btn.btn {
+  min-height: 52px; border: 0; border-radius: 2px; background: #efe7ff; box-shadow: none;
+  color: #211236; font-size: 18px; font-weight: 700; text-shadow: none;
+}
+html:root dialog.minigame-pause .minigame-pause-actions .btn.btn.primary { background: #ffb032; }
+html:root dialog.minigame-pause .minigame-pause-actions .btn.btn:active { transform: translateY(2px); }
+html:root dialog.minigame-pause .minigame-pause-actions .btn.btn:focus-visible { outline: 3px solid #6032b5; outline-offset: 2px; }
 
 /* 店の判を添えた参加票。縦の確認窓でも料金・行動・体力が一度に読める。 */
 .participation-ticket {
