@@ -530,7 +530,7 @@ export function createBoardScene(frame) {
     if (!preserveGuide) guide = [];
     cursor = id;
     if (peek.selected !== id) ctl.tap(id);
-    pull();
+    if (!pull()) return; // 盤を閉じた直後（外枠が切り替わる前の一瞬）に押された時は、もう描く盤が無い
     sig = "";
     render();
     lastBoard = board;
