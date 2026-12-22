@@ -17,14 +17,16 @@ body{background:#111}
 .left:before{translate:7px 8px;background:var(--plum)}
 h1{position:absolute;font-weight:400;line-height:1.08;transform:rotate(-4deg) skewX(-7deg);white-space:nowrap;filter:drop-shadow(8px 9px 0 #290852)}
 h1 span{display:block}.y{color:var(--yellow)}
-/* 1 */
-#s1 .sun{left:196px;top:300px;width:720px;height:720px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 10px #6d3bd0,0 0 0 22px #ffffffcc}
+/* 1 表紙。7枚目もDAY 1なので、黄色の地・上の大見出しで見た目を分ける */
+#s1{background:radial-gradient(#e0902a2e 20%,transparent 26%) 0 0/12px 12px,repeating-conic-gradient(from 12deg at 50% 66%,#ffe477 0 8deg,#ffd042 8.1deg 15deg)}
 .pic{position:absolute;overflow:hidden;border:9px solid #fff;box-shadow:8px 10px 0 #2a104966;background:#fff}
-#s1 .hero{width:1180px;left:-40px;top:215px;filter:drop-shadow(-7px -3px 0 #fff) drop-shadow(7px 0 0 #fff) drop-shadow(-8px 8px 0 #2e105d)}
-#s1 .slab{left:-60px;right:-60px;top:955px;height:520px;background:radial-gradient(#ffffff14 20%,transparent 26%) 0 0/12px 12px,linear-gradient(100deg,var(--ink),var(--violet) 70%,#6128bd);transform:rotate(-4deg);border-top:12px solid var(--yellow)}
-#s1 h1{left:44px;top:968px;font-size:146px}
-#s1 h1 .y{margin-left:60px;font-size:172px}
-#s1 .logo{width:300px;right:44px;top:966px;filter:drop-shadow(0 4px 10px #1b0838)}
+#s1 .hero{width:1080px;left:10px;top:566px;filter:drop-shadow(-7px -3px 0 #fff) drop-shadow(7px 0 0 #fff) drop-shadow(-8px 8px 0 #2e105d)}
+#s1 h1{left:40px;top:64px;font-size:148px;line-height:1;color:var(--plum);filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff)}
+#s1 h1 .m{font-size:140px;margin-top:14px}
+#s1 h1 .b{font-size:300px;margin-top:6px;letter-spacing:-.02em;color:#e8341c}
+#s1 .slab{left:-60px;right:-60px;top:1240px;height:260px;background:radial-gradient(#ffffff14 20%,transparent 26%) 0 0/12px 12px,var(--plum);transform:rotate(-4deg)}
+#s1 .left{left:34px;top:1240px}
+#s1 .logo{width:290px;right:36px;top:1232px;filter:drop-shadow(0 4px 10px #1b0838)}
 /* 2 */
 #s2 .wide{position:absolute;left:0;top:0;width:1080px;height:640px;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 84%,0 100%)}
 #s2 .wide .room{width:1100px;left:-10px;top:-230px;filter:blur(1.5px)}
