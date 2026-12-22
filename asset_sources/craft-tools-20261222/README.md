@@ -5,7 +5,7 @@
 | 絵 | 作り方 | 見た目 |
 |---|---|---|
 | `assets/ui/making/foil_interactive_top.png` → `remake/img/ui/making/foil_interactive_top.webp` | Blender（`foil.py`）で描き、`post.py` で面の明暗を足す | 平らな面と、縁の不ぞろいな折りじわ。穴は描かない |
-| `ui-stove-zoom.webp` | Blender（`stove.py`）で描き、`post.py` で電熱線の周りだけにじませる | 黒い鉄の天板、ステンレスの輪、1本の渦巻きの電熱線、6本の腕。光るのは電熱線だけ。背景は透過 |
+| `ui-stove-zoom.webp` | Blender（`stove.py`）で描き、`post.py` で電熱線の周りだけにじませる | 黒い鉄の天板、ステンレスの輪、1本の渦巻きの電熱線、6本の腕。光るのは電熱線だけ。背景は透過。短い画面で切り口が見えないよう、左右と手前のふちはぼかす |
 | `ui-sink-faucet.webp` | 前の絵の色だけを直す（`post.py`） | 銅色 → ステンレス |
 | `ui-scale.webp` | 前の絵の色だけを直す（`post.py`） | 金色 → ステンレス。黒い天板と表示窓はそのまま |
 

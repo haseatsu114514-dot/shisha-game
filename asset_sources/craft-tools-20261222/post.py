@@ -57,6 +57,11 @@ rgb = np.clip(stove[..., :3], 0, 1)
 hot = np.clip((rgb[..., 0] - rgb[..., 2] - .45) / .4, 0, 1) * (rgb[..., 0] > .8)
 glow = cv2.GaussianBlur(hot, (0, 0), 13)[..., None] * np.array([.34, .09, .01])
 stove[..., :3] = 1 - (1 - rgb) * (1 - np.clip(glow, 0, 1) * stove[..., 3:])
+# 短い画面では絵が画面の幅より狭い。板の切り口が見えないよう、左右と手前をぼかして消す
+h, w = stove.shape[:2]
+yy, xx = np.mgrid[:h, :w].astype(np.float32)
+edge = np.minimum(np.minimum(xx, w - 1 - xx) / (w * .075), (h - 1 - yy) / (h * .10)).clip(0, 1)
+stove[..., 3] *= edge * edge * (3 - 2 * edge)
 save(stove, CRAFT + "ui-stove-zoom.webp", STAGE + "ui-stove-zoom.webp")
 
 # 流し: 銅色をステンレスへ。形と明暗はそのまま
