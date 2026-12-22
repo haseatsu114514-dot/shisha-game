@@ -1,7 +1,6 @@
 // 大会の提供と家シーシャの拡大。正面と俯瞰で同じ台・炭・装備を使う。
 import { el } from "../../../core/util.js";
-import { coalShape, coalTypes } from "../../../craft/coals.js";
-import { servedArt, servedPart } from "../../../craft/served-art.js";
+import { servedArt, servedLayout, servedPart, swapArt } from "../../../craft/served-art.js";
 
 export const ZOOM_LENS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path d="M10 7v6"/></svg>';
 
@@ -12,16 +11,10 @@ const coalWindow = {
   flare_amaburst: "ellipse(3.7% 1.5% at 48% 32.6%)",
 };
 
-// 上が開いているリッドは、仕上げた時の炭の形と個数も見える。
 function component(type, cs) {
   const part = servedPart(type, cs.equip);
   const { filter, scale, rise } = part;
-  let art = part.art;
-  if (type === "hms" && part.shape === "tanukish_lid") {
-    const coals = coalTypes(cs);
-    const layout = coalShape(coals[0]) + coals.length;
-    if (layout !== "flat3") art += "-" + layout;
-  }
+  const art = type === "hms" ? servedLayout(part, cs) : part.art;
   const make = detail => el("img.vtc-serve-" + type, {
     src: servedArt((detail ? "detail_" : "") + art), alt: detail ? "" : part.name, draggable: "false",
     dataset: detail ? {} : { equipment: part.id },
@@ -60,5 +53,48 @@ export function servingGear(name, cs) {
   return {
     bowl, hms, label: `${bowl.name} × ${hms.name}`,
     inspect(photo) { detail ||= loadDetail(name, bowl, hms, photo); },
+  };
+}
+
+// 調整の炭替え。蓋を外した器の、炭を置く所。単位cmは asset_sources/blender-rigs/heat.py の charcoal() と同じ。
+// リッド系は筒ごと外すので、炭はハガルに張ったアルミの上に見える（rim なし）。
+const BEDS = {
+  lotos_hagal: { floor: 9.49, radius: 1.75, depth: 2.28, rim: { z: 11.14, r: 3.16 } },
+  amaburst_hms: { floor: 9.49, radius: 1.61, depth: 1.82, rim: { z: 9.98, r: 3.71 } },
+  tanukish_lid: { floor: 9.17, radius: 2.05, depth: 1.88 },
+};
+const TILT = 32 * Math.PI / 180;
+/** 20cm四方の俯瞰の絵（皿の7cm上が中心）での位置。左上からの割合%。 */
+const project = (x, y, z) => [50 + 5 * x, 50 - 5 * ((z - 7) * Math.cos(TILT) + y * Math.sin(TILT))];
+
+/** 炭替えの台の頭。受け皿・ハガル・蓋を別の層で渡し、炭は呼び出し側が spots に置く。 */
+export function swapGear(name, cs) {
+  const { bowl, hms, sleeve, tray, base, open, closed } = swapArt(name, cs);
+  const bed = BEDS[hms.shape] || BEDS.lotos_hagal;
+  const image = (cls, art, filter = "") => el("img." + cls, { src: servedArt(art), alt: "", draggable: "false", style: { filter } });
+  const { rim } = bed;
+  // 手前の縁より下に隠れる炭を切る。縁の楕円の下半分と、その上全部を残す。
+  const clip = rim && Array.from({ length: 17 }, (_, i) => {
+    const a = Math.PI * i / 16;
+    return project(-rim.r * Math.cos(a), -rim.r * Math.sin(a), rim.z);
+  });
+  return {
+    label: `${bowl.name} × ${hms.name}`, shape: hms.shape, sleeve,
+    tray: image("vtc-care-tray", tray),
+    bowl: image("vtc-care-bowl", base, bowl.filter),
+    pan: sleeve ? null : image("vtc-care-pan", open, hms.filter),
+    // リッドは空の筒を下ろし、置いた後に炭の入った絵へ替える（内側の壁が炭を隠すため）。
+    cover: (sleeve ? [open, closed] : [closed]).map(art => image("vtc-care-cover", art, hms.filter)),
+    fit: `translateY(${-5 * hms.rise * Math.cos(TILT)}%) scale(${hms.scale})`,
+    clip: clip ? `polygon(${[[clip[0][0], -20], ...clip, [clip.at(-1)[0], -20]].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})` : "",
+    /** count 個置きの位置と、炭の絵の幅（%）。絵の中の炭は幅の82%。 */
+    spots(count) {
+      const size = Math.min(bed.radius * 1.14, count === 4 ? 2.14 : 2.36);
+      return Array.from({ length: count }, (_, i) => {
+        const a = 2 * Math.PI * i / count + .27;
+        const [x, y] = project(bed.radius * Math.cos(a), bed.radius * Math.sin(a), bed.floor + bed.depth / 2);
+        return { x, y, width: 8.4 * size };
+      });
+    },
   };
 }

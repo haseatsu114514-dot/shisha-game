@@ -3856,7 +3856,7 @@ await suite(suiteName, async (runCheck) => {
       await clock.waitFor();
       assert(await clock.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
       assert.equal(await page.locator("#stage .care-coals, #stage .pull-care").count(), 0);
-      await page.locator(t("vt-care-coal-1")).tap();
+      await page.locator(t("vt-care-fresh-0")).tap();
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/judging-${minutes}.png` });
       await page.locator(t("vt-care-confirm")).tap();
       await page.locator(t("vt-care-return")).tap();
@@ -3887,7 +3887,7 @@ await suite(suiteName, async (runCheck) => {
       })();
     });
     for (const round of [1, 2]) {
-      await page.locator(t("vt-care-coal-1")).tap();
+      await page.locator(t("vt-care-fresh-0")).tap();
       assert(await page.locator(t("vt-craft-intro")).isHidden());
       assert.equal(await page.locator("#stage .care-coals, #stage .pull-play, #stage .pull-care").count(), 0);
       await page.locator(t("vt-care-confirm")).tap();

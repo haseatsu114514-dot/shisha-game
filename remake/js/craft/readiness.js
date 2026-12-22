@@ -11,6 +11,8 @@ import { WORKER_SCENES, workerSceneKey, workerSceneUrl } from "./worker-scenes.j
 import { benchBgRef } from "./worker.js";
 import { audienceAssetUrls } from "./audience.js";
 import { craftStepSkinUrls } from "./skin.js";
+import { servedArt, swapArt } from "./served-art.js";
+import { rigModelName } from "../looks/vertical/craft/rig-model.js";
 
 const BASE = ["ui_temperature_frame.png", "bench_base.png", "ui_craft_panel.png", "ui_craft_button.png",
   "tournament_stand.png", "bowl_empty_silicone.png"];
@@ -42,7 +44,7 @@ const VERTICAL_PROPS = {
 const VERTICAL_PREVIEW_ART = {
   mix: ["ui-scale"],
   heat: ["craft-coal-hajime"],
-  pull: ["craft-pull-hajime", "craft-pull-hajime-exhale", "craft-coal-hajime"], // 調整を吸わずに戻した結果は炭焼きの立ち姿
+  pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
 };
 function verticalCraftAssetUrls(step) {
   const doc = globalThis.document;
@@ -62,10 +64,10 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
   if (globalThis.document?.documentElement?.dataset?.vt === "on" && VERTICAL_STEPS.has(step)) {
     const files = [...(VERTICAL_SHARED_FILES[kind] || [])];
     if (kind === "mix" || kind === "pack") files.push(...bowlArtFiles(cs, kind));
+    const swap = care ? swapArt(rigModelName(cs) || "c_station", cs) : null;
     if (care) {
-      const tool = cs?.carePreviewLook || "stove";
-      files.push(coalSpriteFiles(cs?.equip?.charcoal).ash);
-      if (tool !== "stove") files.push(tool === "basket" ? "heat_carrier.png" : "heat_stove.png");
+      const { dust, white } = coalSpriteFiles(coalTypes(cs || {}, 1)[0]);
+      files.push(dust, white);
     }
     if (kind === "heat") {
       const n = count ?? (cs ? coalCount(cs) : 3);
@@ -75,8 +77,8 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     return [...new Set([
       ...files.map(makingArtUrl),
       ...verticalCraftAssetUrls(step),
-      care && cs?.carePreviewLook !== "basket" && imgFileUrl(cs?.carePreviewLook === "counter"
-        ? "ui/vertical-craft/craft-coal-hajime.webp" : "ui/vertical-craft/ui-stove-zoom.webp"),
+      ...(swap ? [swap.tray, swap.base, swap.open, swap.closed].map(servedArt) : []),
+      care && imgFileUrl("ui/vertical-craft/ui-stove-zoom.webp"),
       backdrop,
       imgFileUrl("ui/face_icons/new/face_sumi.webp"),
     ].filter(Boolean))];

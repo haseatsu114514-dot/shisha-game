@@ -793,5 +793,20 @@ for (const [id, xp] of [[rig.SUMI_RIG, 6], [rig.PRO_RIG, 7.5]]) {
     assert.equal(player.money, money + sell);
   }
 }
+// 調整の炭替えは蓋を外した台を重ねて見せる。どのハガル・ヒーマネ・台・炭の組み合わせでも絵が欠けない。
+{
+  const { swapArt } = await import("../js/craft/served-art.js");
+  const art = key => new URL(`../img/ui/served/${key}.webp`, import.meta.url);
+  const ids = type => DB.equipment.filter(item => item.type === type).map(item => item.id);
+  const seen = new Set();
+  for (const bowl of ids("bowl")) for (const hms of ids("hms")) for (const charcoal of ids("charcoal")) for (const coalCount of [3, 4]) {
+    const { base, open, closed } = swapArt("c_station", { equip: { bowl, hms, charcoal }, coalCount });
+    for (const key of [base, open, closed]) if (!seen.has(key)) {
+      seen.add(key);
+      assert(fs.existsSync(art(key)), `調整の絵が無い: ${key}（${bowl}＋${hms}＋${charcoal}）`);
+    }
+  }
+  assert(seen.size > 20);
+}
 console.log(JSON.stringify({ sameOperationTotals: report }, null, 2));
 console.log("PASS premium equipment: shop tiers, honest specs, small craft differences, home stands' mastery XP, save/load");
