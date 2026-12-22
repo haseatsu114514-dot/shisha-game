@@ -414,10 +414,10 @@ export function createTalkScene(frame, refresh) {
     const control = (test) => view ? commands?.[test] : document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${test}"]`);
     const pressed = (test) => commands ? commands[test].on : control(test)?.getAttribute("aria-pressed") === "true";
     frame.setChips([
-      { id: "vn-log", icon: "log", label: "LOG" },
-      { id: "vn-auto", icon: "auto", label: "AUTO", on: pressed("vn-auto") },
-      { id: "vn-skip", icon: "skip", label: "SKIP", on: pressed("vn-skip") },
-      { id: "vn-config", icon: "gear", label: "設定" },
+      { id: "vn-log", label: "LOG" },
+      { id: "vn-auto", label: "AUTO", on: pressed("vn-auto") },
+      { id: "vn-skip", label: "SKIP", on: pressed("vn-skip") },
+      { id: "vn-config", label: "設定" },
     ].filter((item) => control(item.id)));
     frame.setPad(choosing
       ? { dirs: posters ? ["left", "right"] : list.length > 1 ? ["up", "down"] : [], a: { face: "ok", disabled: !usable(list[pick]) } }

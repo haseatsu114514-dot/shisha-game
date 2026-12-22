@@ -33,7 +33,7 @@
 #stage[data-portrait-scene] :is(.gal-tab,.gal-close,.gal-caption,.gal-viewer-tools .btn) { font-size: 22px; }
 #stage[data-portrait-scene] .gal-characters { max-height: 15%; overflow: auto; }
 
-/* タイトルから開くアルバム。日常メニューのアワードと来店帳には適用しない。
+/* タイトルのアルバムと、日常メニューから開く記録（アワード・常連図鑑・交流の記録）。
    手帳と同じ濃紫の見出しと紙の面。枠は罫線だけにし、選んでいる札は紫で塗る（#5948）。 */
 #stage[data-portrait-scene] .gal-album {
   --album-ink: var(--vt-plum);
@@ -101,7 +101,7 @@
     color: var(--album-ink); background: none;
   }
   .gal-tab small { display: block; color: var(--album-dim); }
-  .gal-tab[aria-selected="true"] { background: var(--album-accent); color: white; }
+  .gal-tab:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--album-accent); color: white; }
   .gal-tab[aria-selected="true"] small { color: inherit; }
   .gal-grid, .gal-awards {
     /* 縦画面共通のスクロール位置表示は、札と重ならないよう右端の余白に出す。 */
@@ -117,8 +117,20 @@
   .gal-award-detail[open] > .gal-award-toggle { background: var(--vt-wash); }
   .gal-award-detail-body { border-color: var(--album-line); }
   .gal-award :is(.gal-award-cond, .gal-award-claimed, .gal-award-claim-note) { color: var(--album-dim); }
-  .gal-award { color: var(--album-ink); background: white; border-color: var(--album-line); border-radius: var(--vt-corner); }
-  .gal-award.locked { background: none; border-color: var(--album-line); }
+  /* アワードは手帳に貼るシール。取った物は白いふち付きで少し傾けて貼り、まだの物は点線の貼る場所だけを空けておく。 */
+  .gal-award-list { gap: 0; border-top: 1px solid var(--album-line); }
+  .gal-award, .gal-award.locked { color: var(--album-ink); background: none; border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; }
+  .gal-award-icon { filter: none; }
+  .gal-award:not(.locked) .gal-award-icon { border-radius: 6px; background: white; box-shadow: 0 0 0 6px white, 0 0 0 7px #21123626, 0 5px 12px 5px #2112363d; transform: scale(.92) rotate(-3deg); }
+  .gal-award:not(.locked):nth-child(even) .gal-award-icon { transform: scale(.92) rotate(2.5deg); }
+  .gal-award.locked .gal-award-icon { border: 3px dashed var(--album-line); border-radius: 12px; background: none; }
+  .gal-award.locked .gal-award-icon > * { opacity: .5; filter: grayscale(1); }
+  .gal-award.locked .gal-award-icon .award-tierframe { display: none; }
+  /* 琥珀は「まとめて受け取る」だけ。1件ずつの受け取りは紫の札。 */
+  .gal-award-claim { min-height: 76px; border: 0; border-radius: var(--vt-corner); background: var(--album-accent); box-shadow: none; font-size: 24px; }
+  .gal-award-claim-all { background: var(--vt-amber); color: var(--album-ink); }
+  .gal-award-claim:disabled { background: var(--vt-wash); color: var(--album-dim); }
+  .gal-award.locked .award-art-secret { background: none; color: var(--album-dim); }
   .gal-award.locked :is(.gal-award-name, .gal-award-tier, .gal-award-cond) { color: var(--album-dim); }
   .gal-award-tiers span, .gal-award-tier, .gal-award-cond, .gal-award-reward, .gal-award-claim-note { font-size: 24px; }
   .gal-grid { align-items: start; }
@@ -181,6 +193,52 @@
   .gal-route-records summary { min-height: 80px; justify-content: space-between; }
   .gal-route-record { flex-wrap: wrap; margin-inline: 22px; }
   .gal-route-record p { margin: 0; color: var(--album-dim); }
+  /* 常連図鑑: tonari の来店帳。見開き2列の罫線に、番号・似顔絵・名前。まだの人の行は空けておく。 */
+  .gal-guest-count { margin-inline-start: auto; color: #e7dafa; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .gal-guest-count + .gal-close { margin-inline-start: 0; }
+  .gal:is(.gal-guest-book, .gal-digest-book) .gal-tabs { display: flex; margin: 0 -24px; padding: 0 24px; overflow-x: auto; scrollbar-width: none; border-block: 0; border-bottom: 1px solid var(--album-line); background: var(--vt-wash); }
+  .gal:is(.gal-guest-book, .gal-digest-book) .gal-tab { flex: 1 0 auto; min-height: 88px; padding: 8px 14px; color: var(--album-ink); background: none; font-size: 24px; white-space: nowrap; }
+  .gal:is(.gal-guest-book, .gal-digest-book) .gal-tab[aria-pressed="true"] { color: white; background: var(--album-accent); }
+  .gal-guest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; align-content: start; margin-inline: 0 -23px; padding: 0 23px max(24px, env(safe-area-inset-bottom)) 0; }
+  .gal-guest-card {
+    display: flex; align-items: center; justify-items: normal; gap: 10px; min-height: 92px; padding: 8px 0;
+    border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; text-align: left;
+  }
+  .gal-guest-card:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--album-line); }
+  .gal-guest-no { flex: none; width: 32px; color: var(--album-accent); font: 900 italic 26px/1 var(--vt-poster); text-align: center; }
+  .gal-guest-card img { flex: none; width: 68px; background: var(--vt-wash); }
+  .gal-guest-card b { font-size: 22px; line-height: 1.35; font-weight: 700; text-wrap: balance; }
+  .gal-guest-card[data-seen="false"] :is(b, .gal-guest-no) { color: var(--album-dim); opacity: .62; }
+  .gal-guest-card[data-seen="false"] b { font-size: 21px; font-weight: 500; }
+
+  /* 交流の記録: 手帳の1行ずつ。前回だけに琥珀の印を付ける。 */
+  .gal-digest-body { margin-right: -23px; padding: 0 23px max(24px, env(safe-area-inset-bottom)) 0; scrollbar-width: none; }
+  .gal-digest-list { gap: 0; }
+  .gal-digest-row { min-height: 112px; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; }
+  .gal-digest-row:is(:hover, :focus-visible) { border-color: var(--album-line); background: var(--vt-wash); }
+  .gal-digest-row.is-head, .gal-digest-row.is-head:hover { min-height: 0; padding: 20px 4px; background: none; }
+  .gal-digest-face, .gal-digest-face.ph { background: var(--vt-wash); color: var(--album-ink); }
+  .gal-digest-title { color: var(--album-ink); }
+  .gal-digest-meta small { color: var(--album-dim); font-size: 22px; }
+  .gal-digest-latest { border-radius: var(--vt-corner); background: var(--vt-amber); color: var(--album-ink); }
+  .gal-digest-detail { gap: 0; }
+  .gal-digest-part { padding: 20px 4px 22px; border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; }
+  .gal-digest-part h3, .gal-bonds-label, .gal-bonds-parts dt { color: var(--album-accent); font-size: 22px; font-weight: 700; }
+  .gal-digest-part p, .gal-bonds-parts dd { color: var(--album-ink); }
+  .gal-digest-back { min-height: 88px; border: 1px solid var(--album-line); border-radius: var(--vt-corner); background: white; color: var(--album-ink); font-size: 26px; }
+  .gal-digest-back:is(:hover, :focus-visible) { background: var(--vt-wash); color: var(--album-ink); }
+  .gal-digest-detail .gal-digest-back { margin-top: 24px; }
+
+  /* タイトルの「交流の記録」: 前回の1件と、好感度の一覧。 */
+  .gal-bonds-last { padding: 18px 0 8px; border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; }
+  .gal-bonds-last .gal-digest-row.is-head { border: 0; padding: 4px 0 14px; }
+  .gal-bonds-list { gap: 0 24px; border-top: 1px solid var(--album-line); }
+  .gal-bonds-person { padding: 10px 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; }
+  .gal-bonds-name { color: var(--album-ink); }
+  .gal-bonds-hearts { color: #a893c9; }
+  .gal-bonds-hearts i.on { color: #d62f68; }
+  .gal-bonds-hearts.is-lover i.on { color: #b36b00; }
+
   /* 作品を見る面だけは、絵が主役になるよう濃紫のまま。 */
   .gal-viewer { color: white; background: var(--vt-plum); }
   .gal-viewer-tools, .gal-viewer-nav {

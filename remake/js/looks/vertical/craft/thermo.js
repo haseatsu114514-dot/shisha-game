@@ -8,12 +8,13 @@ import { el } from "../../../core/util.js";
 import { setFlag } from "../../../core/dom-write.js";
 import { THERMO_RAINBOW_FILL, thermoPlatinumMark, thermoGradient, buildGlaze, thermometerWord } from "../../../craft/thermometer.js";
 import { IDEAL, DANGER_TEMP, nearRainbowSide } from "../../../craft/temperature-model.js";
+import { TOOL_SHAPES } from "../pictograms.js";
 
 // 低温側だけ目盛りを伸ばし、店頭のAH単品の平均中心（約0.595）を管の下から約65%に置く。
 // 適温以上の表示位置は (温度 + 0.16) / 1.16。判定と加熱量は変えない。
 const COLD_EXTENSION = .16;
 
-const FLAME = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
+const FLAME = TOOL_SHAPES.flame;
 
 /** icon: 絵記号の SVG を返す関数（craft.js の craftIcon）。 */
 export function createThermo(icon) {
@@ -29,7 +30,9 @@ export function createThermo(icon) {
   const projected = el("span.vtc-th-projected", { hidden: true, dataset: { test: "vt-thermo-projected" } }, [el("small", [el("b", { text: "替えたらここ" }), word])]);
   const rise = el("i.vtc-th-rise", { hidden: true }), stem = el("i.vtc-th-stem", { hidden: true }), ghost = el("i.vtc-th-ghost", { hidden: true });
   scale.insertBefore(rise, danger);
-  const indicators = el("span.vtc-th-scale", [stem, pointer, ghost, projected]);
+  // 調整の炭替え: 1〜4個それぞれの行き先を管の右に数字で並べる
+  const marks = el("span.vtc-th-marks", { hidden: true, "aria-hidden": "true" });
+  const indicators = el("span.vtc-th-scale", [stem, pointer, ghost, projected, marks]);
   const root = el("div.vtc-thermo", { hidden: true, role: "img", dataset: { test: "vt-craft-thermo" } }, [
     el("span.vtc-th-tube", [bar, indicators]), note,
   ]);
@@ -93,7 +96,7 @@ export function createThermo(icon) {
     const label = spec.label || (live ? "煙の温度" : "温度計");
     const value = live ? thermometerWord(temp, bands) : "";
     const next = JSON.stringify([spec.mode, selected, target, goal, gradient, zoneBox, bestBox, dangerBottom,
-      platinumBoxes, modeState, showRange ? [bounds.low, bounds.high] : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
+      platinumBoxes, modeState, showRange ? [bounds.low, bounds.high] : null, spec.marks, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
     setFlag(root, "hidden", false);
     if (next === sig) return;
     sig = next;
@@ -140,6 +143,11 @@ export function createThermo(icon) {
       if (tall < 2.4 * ghost.offsetHeight) stem.dataset.short = "";
       else delete stem.dataset.short;
     }
+    marks.hidden = !spec.marks;
+    marks.replaceChildren(...(spec.marks || []).map(({ count, temp: to, hurts }) => el("i", {
+      text: String(count), style: { bottom: position(Math.min(1, to)) * 100 + "%" },
+      dataset: { count, on: String(target !== null && Math.abs(to - target) < .0026), ...(hurts ? { risk: "" } : {}) },
+    })));
     root.dataset.goal = target === null ? "" : target >= DANGER_TEMP ? "burn" : "rise";
     pointer.hidden = !shown;
     now.hidden = dim.hidden = spec.mode !== "live" || !shown;

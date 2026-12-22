@@ -590,7 +590,7 @@ export async function resultSplash(rank, { event = "SMOKE CROWN CUP", face = nul
     el("i.ts-splash-floor", { "aria-hidden": "true" }),
     bustOf("hajime", { cls: ".ts-splash-bust", face: face || (win ? "smile" : "serious"), zoom: 1.5, headTop: 0.06, name: "はじめ" }),
     el("div.ts-splash-copy", [
-      el("small.ts-splash-eyebrow", { text: `${event} ／ FINAL RESULT` }),
+      el("small.ts-splash-eyebrow", { text: event }),
       el("div.winner-lockup", [crest, el("h2", { text: win ? "CHAMPION" : `${rank}位` }),
         el("p", { text: win ? "逢縁 はじめ" : "この一台の記録を、次の挑戦へ。" })]),
     ]),

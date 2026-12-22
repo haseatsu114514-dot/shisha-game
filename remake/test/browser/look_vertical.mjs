@@ -2050,7 +2050,7 @@ await suite(suiteName, async (runCheck) => {
       await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
-      assert.equal(await category.locator("svg").count(), 1);
+      assert.equal(await category.locator("svg").count(), 0, "the written category needs no icon (#5948)");
       await assertFits(page, "map");
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
     }
@@ -2811,6 +2811,12 @@ await suite(suiteName, async (runCheck) => {
     const cue = dir => page.locator(`.vt-scroll-cue[data-${dir}]`);
     await page.locator(t("sheet-buy-mint")).waitFor({ timeout: 60000 });
     await cue("down").waitFor();
+    // 今の種類（すべて＋4属性）は横に送らずに全部見える（#5948）。
+    assert(await kinds.evaluate(node => node.scrollWidth <= node.clientWidth + 1), "every flavor kind is visible without scrolling sideways");
+    assert.equal(await cue("right").count(), 0);
+    // 種類の札が画面より長く並ぶ時の横の印は、札を広げて確かめる。
+    await page.addStyleTag({ content: ".vt-sheet-host .vt-sheet-pane .rs-btn.s-shop-filter { min-width: 34vw; }" });
+    await page.setViewportSize({ ...SHORT.viewport, height: SHORT.viewport.height - 1 });
     await cue("right").waitFor();
     assert.equal(await cue("up").count(), 0);
     assert.equal(await cue("left").count(), 0);
@@ -3856,7 +3862,7 @@ await suite(suiteName, async (runCheck) => {
       await clock.waitFor();
       assert(await clock.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
       assert.equal(await page.locator("#stage .care-coals, #stage .pull-care").count(), 0);
-      await page.locator(t("vt-care-coal-1")).tap();
+      await page.locator(t("vt-care-fresh-0")).tap();
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/judging-${minutes}.png` });
       await page.locator(t("vt-care-confirm")).tap();
       await page.locator(t("vt-care-return")).tap();
@@ -3887,7 +3893,7 @@ await suite(suiteName, async (runCheck) => {
       })();
     });
     for (const round of [1, 2]) {
-      await page.locator(t("vt-care-coal-1")).tap();
+      await page.locator(t("vt-care-fresh-0")).tap();
       assert(await page.locator(t("vt-craft-intro")).isHidden());
       assert.equal(await page.locator("#stage .care-coals, #stage .pull-play, #stage .pull-care").count(), 0);
       await page.locator(t("vt-care-confirm")).tap();
@@ -6333,6 +6339,15 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(".vtc-coal-judges .vtc-jtag:last-child small").textContent(), ` ×${first.live}`);
     assert.equal(result.title, result.live);
     assert(result.lines >= 1, "the result's summary is shown");
+    // コンロは結果の間も残り、一つずつの成績は炭があった所に出て、「次へ」や互いに重ならない。
+    const over = await page.evaluate(() => {
+      const box = node => node.getBoundingClientRect(), hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const stove = document.querySelector(".vtc-stove"), next = box(document.querySelector('[data-test="vt-craft-result-next"]'));
+      const marks = [...document.querySelectorAll(".vtc-result-stats > div")].map(box), s = box(stove);
+      return { stove: stove.checkVisibility({ visibilityProperty: true }), inside: marks.every(m => m.top >= s.top && m.bottom <= s.bottom && m.left >= 0 && m.right <= innerWidth),
+        next: marks.some(m => hits(m, next)), each: marks.some((m, i) => marks.some((n, j) => i < j && hits(m, n))) };
+    });
+    assert.deepEqual(over, { stove: true, inside: true, next: false, each: false });
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);
     const heat = await page.evaluate(() => window.vtCraftError || { picks: window.vtCraft.heat.picks, score: typeof window.vtCraft.heat.score });
@@ -6445,6 +6460,13 @@ await suite(suiteName, async (runCheck) => {
       const position = id => page.locator(`.vt-pin[data-spot="${id}"]`).evaluate(pin => [pin.style.left, pin.style.top]);
       assert.deepEqual(await position("station"), ["23%", "39%"], "ホームの屋根");
       assert.deepEqual(await position("shishark"), ["48.5%", "62.5%"], "アーケード脇の店");
+      // 開いている店の前に灯りがあり、離れた家並みは陰に沈む（#5948 指摘15）
+      const lights = await page.locator(".vt-map-lights").evaluate(canvas => {
+        const at = (x, y) => [...canvas.getContext("2d").getImageData(Math.round(x / 100 * canvas.width), Math.round(y / 100 * canvas.height), 1, 1).data];
+        return { shop: at(16, 67), far: at(3, 97) };
+      });
+      assert(lights.shop[3] > 30 && lights.shop[0] > lights.shop[2], `tonari の店先に灯り: ${lights.shop}`);
+      assert(lights.far[3] > 50 && lights.far[2] > lights.far[0], `離れた家並みは陰: ${lights.far}`);
     };
     const ride = async (to, label) => {
       await openMapList(page);

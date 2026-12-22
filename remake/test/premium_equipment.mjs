@@ -1,6 +1,7 @@
 // 店頭に並ぶ分類済みの機材と、家シーシャの台を含む所持機材の性能・SAVE/LOADを確かめる。
 // node remake/test/premium_equipment.mjs
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 
 globalThis.document ||= { addEventListener() {}, querySelector() { return null; } };
@@ -792,6 +793,23 @@ for (const [id, xp] of [[rig.SUMI_RIG, 6], [rig.PRO_RIG, 7.5]]) {
     assert.equal(sellEquipment(id), true);
     assert.equal(player.money, money + sell);
   }
+}
+// 調整の炭替えは蓋を外した台を重ねて見せる。どのハガル・ヒーマネ・台・炭の組み合わせでも絵が欠けない。
+{
+  const { swapArt } = await import("../js/craft/served-art.js");
+  // 画像を取り出さない checkout（CI の quick）でも確かめられるよう、Git に登録された名前で見る
+  const dir = "remake/img/ui/served/";
+  const tracked = new Set(execFileSync("git", ["ls-files", "--", dir], { cwd: new URL("../../", import.meta.url), encoding: "utf8" }).split("\n"));
+  const ids = type => DB.equipment.filter(item => item.type === type).map(item => item.id);
+  const seen = new Set();
+  for (const bowl of ids("bowl")) for (const hms of ids("hms")) for (const charcoal of ids("charcoal")) for (const coalCount of [3, 4]) {
+    const { base, open, closed } = swapArt("c_station", { equip: { bowl, hms, charcoal }, coalCount });
+    for (const key of [base, open, closed]) if (!seen.has(key)) {
+      seen.add(key);
+      assert(tracked.has(`${dir}${key}.webp`), `調整の絵が無い: ${key}（${bowl}＋${hms}＋${charcoal}）`);
+    }
+  }
+  assert(seen.size > 20);
 }
 console.log(JSON.stringify({ sameOperationTotals: report }, null, 2));
 console.log("PASS premium equipment: shop tiers, honest specs, small craft differences, home stands' mastery XP, save/load");

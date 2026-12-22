@@ -1,6 +1,7 @@
 // ベンチの提供と自室で同じ完成品を合成する。原寸は asset_sources/blender-rigs/render.py を参照。
 import { DB } from "../core/data.js";
 import { imgFileUrl } from "../core/img-file.js";
+import { coalShape, coalTypes } from "./coals.js";
 import { equipmentBaseArt, mountedEquipmentArt, mountedHmsFit } from "./equipment-style.js";
 
 export const servedArt = key => imgFileUrl(`ui/served/${key}.webp`);
@@ -25,5 +26,27 @@ export function servedPart(type, equip) {
     id: part.id, name: part.name, shape: equipmentBaseArt(part),
     ...mountedEquipmentArt(part, DB.equipById?.[equip?.hms]),
     ...mountedHmsFit(type === "hms" ? equip?.bowl : null),
+  };
+}
+
+/** 上が開いているリッドは、仕上げた時の炭の形と個数も見える。 */
+export function servedLayout({ art, shape }, cs) {
+  if (shape !== "tanukish_lid") return art;
+  const coals = coalTypes(cs);
+  const layout = coalShape(coals[0]) + coals.length;
+  return layout === "flat3" ? art : `${art}-${layout}`;
+}
+
+/** 調整の炭替えで重ねる俯瞰の絵。open＝蓋を外した受け皿（リッド系は炭の無い筒）、closed＝戻した時の絵。 */
+export function swapArt(name, cs) {
+  const bowl = servedPart("bowl", cs?.equip), hms = servedPart("hms", cs?.equip);
+  const sleeve = hms.shape === "tanukish_lid";
+  return {
+    bowl, hms, sleeve,
+    tray: "tray_" + name,
+    // シリコンはふだんアルミを見せないが、リッドを外している間は張ってある面が見える。
+    base: `detail_${bowl.art}${sleeve && !bowl.art.endsWith("-deep") ? "-deep" : ""}`,
+    open: `detail_${hms.art}-open`,
+    closed: "detail_" + (sleeve ? servedLayout(hms, cs || {}) : hms.art + "-lid"),
   };
 }

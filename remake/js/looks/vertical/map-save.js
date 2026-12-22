@@ -44,9 +44,9 @@ export async function openMapSave() {
         body: summary, verticalLead: summary,
         className: "map-save",
         options: [
-          { label: "セーブする", value: "save", primary: true, verticalIcon: "save", test: "map-save-now" },
-          { label: "ロードする", value: "load", disabled: !last, verticalIcon: "log", test: "map-save-load" },
-          { label: "閉じる", value: null, verticalIcon: "back", test: "map-save-close" },
+          { label: "セーブする", value: "save", primary: true, test: "map-save-now" },
+          { label: "ロードする", value: "load", disabled: !last, test: "map-save-load" },
+          { label: "閉じる", value: null, test: "map-save-close" },
         ],
       });
       if (choice === "save") {
@@ -64,8 +64,8 @@ export async function openMapSave() {
           title: "ロードしますか？",
           body: resume, verticalLead: resume,
           options: [
-            { label: "ロードする", value: true, primary: true, verticalIcon: "log", test: "map-load-confirm" },
-            { label: "やめる", value: false, verticalIcon: "back", test: "map-load-cancel" },
+            { label: "ロードする", value: true, primary: true, test: "map-load-confirm" },
+            { label: "やめる", value: false, test: "map-load-cancel" },
           ],
         });
         if (!ok) continue;

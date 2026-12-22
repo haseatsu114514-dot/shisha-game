@@ -89,6 +89,8 @@ canvas,section,.pit:before,#play:before{position:absolute;inset:0;width:100%;hei
 .panel h2{position:relative;isolation:isolate;font:bold italic 4.8rem/1 Arial,Suien;color:var(--yellow);letter-spacing:-.15rem;text-shadow:.25rem .35rem #c43613;transform:rotate(-3deg);margin-bottom:1rem}
 .panel h2:before{inset:54% 0 -.8rem;--paint:#8f2718}
 .panel>.slab,.panel>.pair{height:max(44px,5.3rem)}
+/* 結果の「砂丘を下りる」は文字が長いので、左の「メニュー」を細くして帯の内側に収める */
+.screen-results .pair .slab:first-child{flex:.62}
 .panel>.primary{height:6rem;font-size:2.15rem;margin-bottom:.5rem}
 .screen-guide .panel{max-height:calc(100% - 1rem);grid-template-rows:auto auto minmax(0,1fr) auto}
 .guide{overflow-y:auto;touch-action:pan-y;text-align:left;line-height:1.5;font-size:1.48rem;color:#f6f1fa}
