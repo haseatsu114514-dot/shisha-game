@@ -400,47 +400,28 @@ body.reduce-shake .vt-ink-card.special .vt-ink-stars { animation: none; }
   to { translate: 0; rotate: 0deg; scale: 1; }
 }
 
-/* 案内・成功・警告。文字の下は無地にし、印と縁に同じ色を使う。 */
+/* 案内・成功・警告。濃紫の無地の札で、左の線と印だけに種類の色を使う（#5948）。 */
 .vt-notice:not(.vt-receipt) {
-  position: relative; isolation: isolate; font-weight: 700;
-}
-.vt-notice:not(.vt-receipt)::before, .vt-notice:not(.vt-receipt)::after {
-  content: ""; position: absolute; inset: 0; z-index: -2;
-  clip-path: polygon(.65em 0, 100% 1%, calc(100% - .65em) 98%, 0 100%);
-  background: var(--notice-accent, #a373e8);
-}
-.vt-notice:not(.vt-receipt)::after {
-  inset: 2px; z-index: -1;
-  background:
-    linear-gradient(107deg, #6d35c3 .85em, #1b0c30 .9em calc(100% - 1.4em), #35186a calc(100% - 1.4em) calc(100% - .95em), transparent calc(100% - .95em)),
-    var(--vt-halftone), var(--notice-accent, #a373e8);
+  border-left: .3em solid var(--notice-accent, var(--vt-lilac)); border-radius: var(--vt-corner); background: var(--vt-plum); font-weight: 700; filter: none;
 }
 
 /* 仕入れ・記念品・依頼。常設のボタンを覆う間もタップを透過する。 */
 .vt-shell .vt-receipt {
   position: relative; isolation: isolate; display: flex; align-items: center; gap: .65em;
-  padding: .65em 1.25em; border: 0; background: none; box-shadow: none;
-  animation: none; text-align: left; filter: drop-shadow(0 3px 0 #140a25) drop-shadow(0 5px 5px #13082066);
-}
-.vt-receipt::before, .vt-receipt::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--vt-gold);
-  clip-path: polygon(0 8%, 74% 0, 72% 6%, 100% 2%, 97% 69%, 100% 96%, 31% 100%, 32% 94%, 1% 100%, 4% 43%);
-}
-.vt-receipt::after {
-  inset: 3px 2px; background: radial-gradient(#ffffff18 .8px, transparent 1px) 0 0 / 5px 5px,
-    linear-gradient(117deg, var(--vt-violet) 18%, var(--vt-plum) 18.5% 86%, #462176 86.5%);
+  padding: .65em 1.25em; border: 0; border-left: .3em solid var(--vt-gold); border-radius: var(--vt-corner); background: var(--vt-plum); box-shadow: none;
+  animation: none; text-align: left; filter: none;
 }
 .vt-receipt > div { min-width: 0; overflow-wrap: anywhere; font-size: max(12px, 1.3 * var(--u)); }
 .vt-receipt > div b { display: block; font-size: 1.24em; color: var(--vt-gold); }
 .vt-receipt-art {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; rotate: -8deg;
-  background: var(--vt-paper); color: var(--vt-plum); box-shadow: 3px 3px var(--vt-amber);
+  background: var(--vt-paper); color: var(--vt-plum);
 }
 .vt-receipt-art .shop-product-art { display: grid; place-items: center; width: 100%; height: 100%; }
 .vt-receipt-art .vt-ic { width: 32px; height: 32px; }
 .vt-done {
   flex: none; rotate: -12deg; border: 3px double currentColor; padding: .23em .32em;
-  color: var(--vt-plum); background: var(--vt-gold); box-shadow: 2px 2px var(--vt-amber);
+  color: var(--vt-plum); background: var(--vt-gold);
   font: 900 max(16px, 1.94 * var(--u))/1 var(--font); letter-spacing: .06em;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -457,25 +438,15 @@ body.reduce-shake .vt-ink-card.special .vt-ink-stars { animation: none; }
   72% { scale: 1.08; }
 }
 
-/* 保存。小さな切り抜きの帯が滑り込み、金の印にチェックを引く。 */
+/* 保存。濃紫の札が滑り込み、金の印にチェックを引く。 */
 body .vt-autosave:not(:empty) {
-  isolation: isolate; padding: 0 20px 0 0; gap: 4px; height: 36px;
-  background: none; border: 0; border-radius: 0; color: #fffdf2;
-  rotate: -3deg; font-weight: 900; font-size: clamp(14px, var(--vt-width) / 26, 18px);
-  filter: drop-shadow(0 2px #180c30) drop-shadow(0 2px 3px #11091c77);
-}
-body .vt-autosave:not(:empty)::before, body .vt-autosave:not(:empty)::after {
-  content: ""; position: absolute; inset: 0; width: auto; height: auto; z-index: -2; border: 0;
-  transform: none; background: #fffaf1;
-  clip-path: polygon(5% 3%,100% 10%,96% 45%,100% 40%,95% 94%,46% 100%,49% 94%,0 98%);
-}
-body .vt-autosave:not(:empty)::after {
-  inset: 2px; z-index: -1; background:
-    linear-gradient(113deg, #6227cb 21%, #1d0e31 21% 80%, #2b1449 89%, #6529d471 89% 96%, #debcff 96%), var(--vt-halftone), #9960fd;
+  padding: 0 14px 0 0; gap: 4px; height: 36px;
+  background: var(--vt-plum); border: 0; border-radius: var(--vt-corner); color: var(--vt-paper);
+  font: 900 clamp(14px, var(--vt-width) / 26, 18px)/1.35 var(--font);
 }
 .vt-save-mark {
   position: relative; width: 40px; height: 40px; margin-left: -5px;
-  background: linear-gradient(135deg, #fff8bd, #ffdc54 53%, #ffab29 54%);
+  background: var(--vt-gold);
   clip-path: polygon(8% 17%,36% 21%,48% 0,62% 16%,89% 3%,85% 35%,100% 48%,80% 66%,83% 90%,59% 83%,39% 100%,32% 80%,3% 87%,13% 59%,0 39%,19% 37%);
 }
 .vt-save-mark::before {
@@ -486,7 +457,7 @@ body .vt-autosave:not(:empty)::after {
   content: ""; position: absolute; inset: 0; background: linear-gradient(117deg, transparent 34%, #fff9da 46% 52%, transparent 64%) 120% 50% / 300% 100% no-repeat;
 }
 @media (max-width: 340px) {
-  body .vt-autosave:not(:empty) { height: 32px; rotate: -2deg; font-size: 13px; }
+  body .vt-autosave:not(:empty) { height: 32px; font-size: 13px; }
   .vt-save-mark { width: 34px; height: 34px; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -582,6 +553,12 @@ body .vt-autosave:not(:empty)::after {
   clip-path: polygon(0 60%, 37% 32%, 30% 49%, 100% 0, 92% 72%, 0 96%);
 }
 .mo-portrait .tr-dawn-rule::before { content: none; }
+/* 朝だけの日付の札: 夜明けと同じ数字の書体と、飾りのない罫線 */
+.mo-portrait.day-card .dc-title:has(small) { font: italic 900 1em/1 var(--vt-poster); align-items: baseline; }
+.mo-portrait.day-card .dc-title small { padding: 0; color: var(--vt-paper); font-size: 76px; letter-spacing: .02em; }
+.mo-portrait.day-card .dc-title small + b { font-size: 208px; font-weight: 900; line-height: .86; color: var(--date-accent); }
+.mo-portrait.day-card .dc-rule { height: 3px; background: var(--vt-lilac); }
+.mo-portrait.day-card .dc-rule::before { content: none; }
 .mo-portrait .tr-dawn-sub:not(:empty) {
   color: var(--night); padding: 12px 36px; background: #fff9e9; rotate: -3deg; letter-spacing: .012em;
   max-width: 94%; justify-content: center; align-items: center; font-size: 29px; min-height: 76px;
