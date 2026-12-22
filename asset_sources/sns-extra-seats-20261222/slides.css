@@ -1,0 +1,90 @@
+:root{--plum:#2a1049;--ink:#32135d;--violet:#4c1f9e;--lilac:#8552ef;--yellow:#ffe477;--paper:#faf6ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111}
+.slide{position:relative;width:1080px;height:1350px;overflow:hidden;margin-bottom:40px;color:#fff;font-family:"Dela Gothic One";isolation:isolate}
+.slide img{position:absolute;display:block}
+.slide i{position:absolute;display:block}
+.rays{background:radial-gradient(#29134930 20%,transparent 26%) 0 0/12px 12px,repeating-conic-gradient(from 21deg at 52% 52%,#8456e9 0 9deg,#6d3bd0 9.1deg 14deg)}
+.paper{background:radial-gradient(#8456e926 18%,transparent 24%) 0 0/14px 14px,var(--paper)}
+h1{position:absolute;font-weight:400;line-height:1.08;transform:rotate(-4deg) skewX(-7deg);white-space:nowrap;filter:drop-shadow(8px 9px 0 #290852)}
+h1 span{display:block}.y{color:var(--yellow)}
+.v{color:var(--violet);filter:none}
+.tag{position:absolute;font-weight:400;line-height:1;padding:14px 30px 20px;color:var(--plum);white-space:nowrap;z-index:3;isolation:isolate}
+.tag:before,.tag:after{content:"";position:absolute;inset:0;z-index:-1;background:var(--yellow);clip-path:polygon(2% 6%,100% 0,98% 95%,0 100%)}
+.tag:before{translate:7px 8px;background:var(--plum)}
+.slab{left:-60px;right:-60px;background:radial-gradient(#ffffff14 20%,transparent 26%) 0 0/12px 12px,linear-gradient(100deg,var(--ink),var(--violet) 70%,#6128bd);transform:rotate(-3deg);border-top:12px solid var(--yellow)}
+.foot{left:-40px;right:-40px;top:1200px;height:240px;transform:rotate(-2deg);background:linear-gradient(100deg,var(--ink),var(--violet) 70%,#6128bd);border-top:10px solid var(--yellow)}
+.line{position:absolute;left:0;right:0;text-align:center;transform:rotate(-2deg) skewX(-6deg)}
+.note{position:absolute;right:30px;bottom:16px;font:700 24px/1.2 "Noto Sans JP";color:#fffc}
+/* 20→30 の矢印 */
+u{display:inline-block;width:.62em;height:.5em;margin:0 .22em;background:currentColor;clip-path:polygon(0 32%,52% 32%,52% 0,100% 50%,52% 100%,52% 68%,0 68%)}
+/* 1 */
+#s1 h1{left:42px;top:52px;font-size:108px}#s1 h1 .y{font-size:130px;margin-top:4px}
+#s1 .cast{position:absolute;left:0;top:330px;width:1080px;height:960px}
+#s1 .cast img{filter:drop-shadow(-4px 0 0 #fff) drop-shadow(4px 0 0 #fff) drop-shadow(0 -4px 0 #fff)}
+#s1 .you{width:330px;left:372px;top:470px;filter:drop-shadow(-9px 0 0 #fff) drop-shadow(9px 0 0 #fff) drop-shadow(0 -9px 0 #fff) drop-shadow(0 0 34px #2a1049)}
+#s1 .here{left:292px;top:826px;font-size:58px;rotate:-4deg}
+#s1 .slab{top:1130px;height:400px}
+#s1 .more{position:absolute;left:40px;top:1174px;font-size:40px;line-height:1;transform:rotate(-3deg) skewX(-6deg);white-space:nowrap}
+.more em,.num em{font:400 92px/1 "Archivo Black";letter-spacing:-.05em;margin:0 8px 0 4px;vertical-align:-10px}
+#s1 .logo{width:250px;right:36px;top:1240px}
+.more u,.num u{width:.95em;height:.8em;vertical-align:-.04em}
+/* 2 */
+#s2 h1{left:42px;top:52px;font-size:96px}
+#s2 .sub{position:absolute;left:52px;top:200px;font:700 40px/1.3 "Noto Sans JP"}
+.phone{position:absolute;overflow:hidden;border:10px solid #fff;border-radius:34px;box-shadow:0 0 0 4px var(--plum),16px 18px 0 #2a104977}
+#s2 .phone{left:150px;top:276px;width:780px;height:988px}#s2 .phone img{width:760px;left:0;top:-98px}
+.ring{border:9px solid var(--yellow);border-radius:34px;box-shadow:0 0 0 4px var(--plum),inset 0 0 0 4px var(--plum)}
+#s2 .r1{left:632px;top:664px;width:256px;height:192px}
+#s2 .r2{left:166px;top:1034px;width:748px;height:216px}
+#s2 .t1{left:806px;top:842px;font-size:60px;rotate:-4deg}
+#s2 .t2{left:32px;top:946px;font-size:50px;rotate:-3deg}
+/* 3 */
+#s3 h1{left:44px;top:56px;font-size:112px;color:var(--plum);filter:none}#s3 h1 .v{font-size:132px}
+#s3 .row{position:absolute;left:40px;width:1000px;height:236px}
+#s3 .a{top:392px}#s3 .b{top:660px}#s3 .c{top:928px}
+.tags{position:absolute;left:0;top:22px;width:300px;display:flex;flex-direction:column;gap:18px}
+.tags b{font-weight:400;font-size:44px;line-height:1;background:var(--yellow);color:var(--plum);padding:18px 18px 22px;box-shadow:6px 7px 0 var(--plum);transform:skewX(-6deg);white-space:nowrap}
+.tags small{font:700 25px/1 "Noto Sans JP";margin-right:14px;opacity:.75;vertical-align:6px}
+.slip{position:absolute;left:350px;right:0;top:0;height:220px;background:#e6dcd4;border:7px solid #fff;outline:4px solid var(--plum);border-radius:20px;box-shadow:12px 14px 0 #4c1f9e55}
+.slip:before{content:"";position:absolute;left:-46px;top:76px;border:24px solid transparent;border-left:30px solid var(--plum);border-right:0;margin-left:-8px}
+.face{position:absolute;left:18px;top:14px;width:176px;height:176px;border-radius:50%;overflow:hidden;background:#f8efe0;border:6px solid var(--plum)}.face img{width:176px;left:-6px;top:0}
+.slip p{position:absolute;left:214px;right:18px;top:20px;bottom:20px;background:#f8f4ec;border-radius:12px;color:#251a2c;font:700 46px/1.42 "Noto Sans JP";padding:18px 0 0 46px;text-indent:-.5em;white-space:nowrap}
+#s3 .line{top:1240px;font-size:44px}
+/* 4 左＝あなた（人影）、右＝ゲームの絵。同じ立ち絵を中央で切り替える */
+#s4{background:radial-gradient(#ffffff14 20%,transparent 26%) 0 0/12px 12px,#5a2bb4}
+#s4 .half{left:540px;top:366px;width:540px;height:984px;border-left:10px solid #fff;border-top:10px solid #fff;background:url(../../remake/img/ui/tonari-floor/vertical-room-tonari-night.webp) 50% 6%/auto 1240px}
+#s4 .half:before{content:"";position:absolute;left:-550px;top:-10px;width:550px;height:10px;background:#fff}
+.split img{filter:none}
+.split span{position:absolute;top:376px;width:540px;height:700px;overflow:hidden}
+.split .l{left:0}.split .r{left:550px;width:530px}
+.split .l img{width:445px;left:316px;top:32px;filter:drop-shadow(-8px 0 0 #fff) drop-shadow(0 -8px 0 #fff)}
+.split .r img{width:1344px;left:-682px;top:-58px}
+#s4 h1{left:44px;top:50px;font-size:124px}#s4 h1 .y{font-size:138px}
+#s4 .t1{left:84px;top:560px;font-size:64px;rotate:-4deg}
+#s4 .t2{right:18px;top:700px;font-size:42px;rotate:-4deg}
+.card{position:absolute;left:28px;width:1016px;height:112px;color:var(--plum);display:flex;align-items:center;gap:34px;padding:0 0 4px 30px;box-shadow:9px 10px 0 var(--plum);white-space:nowrap}
+.card b{flex:none;font-weight:400;font-size:46px;line-height:1;width:240px}
+.card p{font:700 37px/1 "Noto Sans JP"}
+.no{top:1000px;background:var(--yellow)}.yes{top:1138px;background:#fff}
+#s4 .note{right:36px;bottom:30px;font-size:31px;color:#fff;text-shadow:0 0 8px #2a1049,0 0 4px #2a1049}
+/* 5 */
+#s5{background:radial-gradient(ellipse 60% 70% at 50% 60%,#241440,#0b0815)}
+#s5 h1{left:44px;top:64px;font-size:112px}
+.roll{position:absolute;left:0;right:0;top:448px;text-align:center;font-family:"Noto Sans JP";font-weight:700}
+.roll .t{font-size:58px;color:#ffe3a0;opacity:.55}.roll .r{font-size:54px;color:#d8cfe6;margin-top:96px}.roll .n{font-size:250px;line-height:1.25;color:var(--yellow);text-shadow:0 0 60px #ffe47766}.roll .e{opacity:.4;margin-top:100px}
+/* 6 */
+#s6 h1{left:44px;top:54px;font-size:112px}
+.num{position:absolute;left:60px;top:196px;font-size:70px;line-height:1;white-space:nowrap;filter:drop-shadow(6px 7px 0 #290852)}.num em{font-size:190px}
+.seats{position:absolute;left:40px;top:424px;width:1000px;display:grid;grid-template-columns:repeat(10,1fr);gap:14px 10px}
+.seats span{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#e9e0f2;border:4px solid #fff}
+.seats img{width:100%;left:0;top:2px}
+.seats .you{border:5px solid var(--yellow)}
+#s6 .new{left:34px;top:744px;font-size:42px;rotate:-3deg}
+#s6 .slab{top:800px;height:760px}
+#s6>.you{width:380px;left:690px;top:858px;filter:drop-shadow(-8px 0 0 #fff) drop-shadow(8px 0 0 #fff) drop-shadow(0 -8px 0 #fff)}
+#s6 ol{position:absolute;left:56px;top:900px;list-style:none;font-size:56px;line-height:1}
+#s6 li{display:flex;align-items:center;gap:24px;margin-bottom:22px}
+#s6 li em{width:72px;height:72px;border-radius:50%;background:var(--yellow);color:var(--plum);font:400 46px/72px "Archivo Black";text-align:center}
+#s6 .cta{position:absolute;left:0;right:0;top:1212px;height:138px;padding:28px 0 0 60px;font-size:64px;line-height:1;color:var(--plum);background:var(--yellow)}
+#s6 .logo{width:214px;right:30px;top:276px}
