@@ -14,3 +14,16 @@
 | ⑤ | `cg_minto_lover_wall` | 画面右の左肩から出る白い袖の先の手が、手の甲と親指の向きで右手か別人の腕に見える | `candidates/cg_minto_lover_wall_grok_v1.webp`, `..._v2.webp`（推奨） | 左肩→肘→手首→ドアに添えた左手の甲までつながる形にし、親指を頭側にして左手と分かるようにした。下側のはじめの手・顔・玄関は維持 |
 
 参考: #5081 には 12/17 納品の `grok_5580.zip` の記録（①B・②A 選定、③⑤は A/B 未選択）がある。
+
+## ③ `cg_hiyori_after_work` 追加候補（2026-12-23、オーナー指摘への対応）
+
+オーナー指摘（PR #5986）: 「ひよりの仕事帰りは店内を書かずにドアから見えるぐらいにしたい　入り口の」
+
+場面: 第5章 通いの続き `ch5_chain_hiyori_bag_2`。「戸を押したひよりは、首から社員証を外した。鞄へ落とす音と一緒に、笑い声がこぼれた。」ひよりは自分の店を持たず、仕事帰りによそのシーシャ店に居合わせる巡回客。元絵の店内（緑のソファ・トルコランプ・木の床）は tonari なので、入り口も tonari の入り口ドア（参考: `asset_sources/stills-1213/originals/cg_ending_future_tonari_door.jpg` の木枠ガラス戸と「tonari SHISHA CAFE OPEN」の立て看板）にした。
+
+| 候補 | 内容 |
+|---|---|
+| `candidates/cg_hiyori_after_work_v2.webp` | 夜、店の外から入り口を見る。開いた木枠ガラス戸の前に立ち、片手で社員証のストラップを首から外しかけ、もう片方の手で黒い鞄の持ち手を持つ。笑って目を閉じた安堵の表情。ドアの奥にランプと緑のソファが少しだけ見える。左に立て看板 |
+| `candidates/cg_hiyori_after_work_v3.webp` | 夜、入り口の段の上、立て看板の横。開いたドアの奥にランプが1つ見える程度。外した社員証を片手に持ち、もう片方の手は鞄の持ち手。笑って目を閉じた表情 |
+
+どちらも Grok GenerateImage で生成した 720×1280 を WebP にしたもの。描き足し・合成はしていない。生成そのままは `sources/aw_v2_grok_raw.jpg` / `sources/aw_v3_grok_raw.jpg`。比較は `compare/hiyori_after_work_compare.jpg`（main / v1 / v2 / v3）。
