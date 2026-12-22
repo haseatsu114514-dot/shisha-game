@@ -371,6 +371,32 @@ assert.equal(active.cs.holes.total, 24);
 assert.equal(active.cs.holes.tally.blank, 1);
 assert.equal(active.cs.holes.score, 99);
 
+// #5957: 穴あけ開始直後の吸い感は、水＋詰め方の引き継ぎ値から始まる（刺した分だけで数えると0穴=最重になる）。
+// 浅い穴1つ（通り0.2）＋残り23目印を標準の小穴で数えると、現在値は (24-23.2)/8=0.1。
+active = await start(null, "outer24");
+panel.drawGauge = {};
+await punchAt(idealAt(), 50);
+assert(Math.abs(panel.drawGauge.current - 0.1) < 1e-9, `draw gauge must inherit water+pack at punch start, got ${panel.drawGauge.current}`);
+assert(Math.abs(panel.drawGauge.forecast - 0.1) < 1e-9);
+await punchRing(23);
+await advance(); await active.running;
+assert.equal(active.cs.holes.total, 24);
+
+// #5957: 描画が止まっている間（0.25秒以内）の押下は、最後に表示した針の位置で判定する。
+// 目印に重なる瞬間までフレームを回し、そのまま200msフレームを止めて押すと、従来は現在時刻の再計算で空打ちになった。
+active = await start(null, "outer24");
+await frame(1000 + idealAt() * 1000);
+now += 200;
+const seenIndex = stamps.length;
+fire("hole-punch", "pointerdown");
+assert.notEqual(stamps[seenIndex]?.text, "空打ち", "a press within 0.25s of the last drawn frame is judged by the displayed needle");
+await releaseAfter(180);
+assert.equal(visualHoles.length, 1);
+await punchRing(23);
+await advance(); await active.running;
+assert.equal(active.cs.holes.total, 24);
+assert.equal(active.cs.holes.tally.blank, 0);
+
 // 3連続から次の1穴に加速を反映。OKで元に戻り、また3連続で加速。中周には持ち越さない。
 active = await start(null, "outer12-middle12", "rehearsal", {});
 await punchRing(3);

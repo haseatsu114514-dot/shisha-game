@@ -62,7 +62,7 @@ function lipLayer(g) {
 
 // Ink the silhouette once, then lay down a single color pass. This keeps bright
 // facets separate from the outline, including the open space in the orbital design.
-function coloredTip(img, geometry, hold) {
+function coloredTip(img, geometry, hold, handleSkin) {
   const {width, length, height, end} = geometry;
   const layer = makeCanvas(288,720);
   const g = layer.getContext("2d");
@@ -84,6 +84,16 @@ function coloredTip(img, geometry, hold) {
   g.globalAlpha = 1;
   g.fillStyle = ramp(g,[0,length,0,length+4.2],[[0,"#100b14d0"],[1,"#180f1a00"]]);
   g.fillRect(-21,length,42,4.2);
+  if (handleSkin) {
+    // ハンドルスキン装着時だけ、グリップ部をその見た目（宵環: 艶黒＋真鍮リング）で描き直す。
+    g.globalAlpha = 1;
+    g.fillStyle = ramp(g,[-16,0,16,0],[
+      [0,"#101014"],[.3,"#2e2e34"],[.5,"#4a4a52"],[.7,"#26262c"],[1,"#0b0b0e"]
+    ]);
+    g.fillRect(-22,length,44,55);
+    g.fillStyle = ramp(g,[0,length+13,0,length+18],[[0,"#6d5626"],[.35,"#c4a46e"],[.6,"#997747"],[1,"#57431f"]]);
+    g.fillRect(-22,length+13,44,5);
+  }
   g.fillStyle = ramp(g,[-16,0,15,0],[
     [0,"#24121d80"],[.26,"#36203140"],[.57,"#f5d1b417"],[.83,"#fff2e715"],[1,"#33182848"]]);
   g.fillRect(-21,-7,42,length+7);
@@ -122,7 +132,7 @@ function drawAccessory(g, color, geometry, hold) {
 
 // Mount one illustration and its tip together at device resolution. The pose itself
 // switches visibility, including the hose above the canvas. No drawing in the timing loop.
-function preparePose(pic, name, tip, skin) {
+function preparePose(pic, name, tip, skin, handleSkin) {
   const hold = name === "hold";
   const geom = mountGeometry(poses[name]);
   const { point, length } = geom;
@@ -146,7 +156,7 @@ function preparePose(pic, name, tip, skin) {
   ink.scale(6, 6);
   ink.translate(-cx, -cy);
   ink.imageSmoothingQuality = "high";
-  drawAccessory(ink, coloredTip(tip, geom, hold), geom, hold);
+  drawAccessory(ink, coloredTip(tip, geom, hold, handleSkin), geom, hold);
   return (width, height) => {
     if (plate.width === width && plate.height === height) return;
     plate.width = width;
@@ -166,7 +176,7 @@ function preparePose(pic, name, tip, skin) {
   };
 }
 
-export function mountMouthpiece(pic, skin) {
+export function mountMouthpiece(pic, skin, handleSkin = null) {
   if (!skin) return;
   let disposed = false, observer;
   const ready = Object.keys(poses).map(async name => {
@@ -174,7 +184,7 @@ export function mountMouthpiece(pic, skin) {
     tip.src = name === "hold" ? skin.side : skin.rest;
     const img = pic.querySelector("." + name + " > img");
     await Promise.all([img.decode(), tip.decode()]);
-    if (!disposed) return preparePose(pic, name, tip, skin);
+    if (!disposed) return preparePose(pic, name, tip, skin, handleSkin);
   });
   Promise.all(ready).then(paintPoses => {
     if (disposed) return;

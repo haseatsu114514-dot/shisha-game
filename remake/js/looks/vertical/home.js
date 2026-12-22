@@ -1,6 +1,6 @@
 // 家シーシャの縦画面。夜の窓と金の灯りを、計量台と葉の棚に引き継ぐ。
 // 配合の変更、選択の確定、消費と保存は本編の home-shisha.js が担当。縦の画面にはその夜の情報と操作を直接渡す。
-import { sourceVisible } from "../../core/portrait-mode.js";
+import { portraitOnly, sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
@@ -11,7 +11,8 @@ import { masteryLevel } from "../../core/flavor-mastery.js";
 import { flavorColor, showMixAmount } from "../../craft/art.js";
 import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
-import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
+import { recipeKindTag } from "../../core/recipe-book.js";
+import { ownRecipeWithLeaves } from "../../core/own-recipes.js";
 import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
@@ -22,38 +23,14 @@ import { icon } from "./frame.js";
 
 const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M24 22A12 12 0 0 1 11 3a12.5 12.5 0 1 0 13 19Z"/><path d="m20 3 1.4 5.5L26 10l-4.6 1.5L20 17l-1.4-5.5L14 10l4.6-1.5ZM27 14l.9 3 2.6 1-2.6 1-.9 3-.9-3-2.6-1 2.6-1Z"/></svg>';
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
-const gramsText = (mix) => Object.entries(mix || {}).filter(([, g]) => g > 0).map(([id, g]) => `${leafName(id)} ${g}g`).join("・");
 
-/** 研究ノートの気づき（近い: 足す・控える、組み合わせだけ: まだ先がある）。レシピの名前は出さない。 */
-function noteHint(note) {
-  if (note.level === "near" && note.short) return `${leafName(note.short)}をもう少し足したら、化けそう`;
-  if (note.level === "near" && note.long) return `${leafName(note.long)}を少し控えたら、化けそう`;
-  return "この組み合わせには、まだ先がありそう";
-}
-
-/** 研究ノートには次に試したい配合の気づきを新しい順に3件まで。 */
-function notebookSection() {
-  const notes = researchNotes(state).sort((a, b) => (Number(b.day) || 0) - (Number(a.day) || 0));
-  const list = notes.length
-    ? el("ul.vth-notes", notes.slice(0, 3).map((note) => el("li", { dataset: { test: `vt-home-note-${note.id}`, level: note.level } }, [
-      el("span.vth-note-mix", (Object.keys(note.mix || {})).map((id) => el("i", { style: { "--leaf": flavorColor(id) } }))),
-      el("span.vth-note-text", [el("b", { text: gramsText(note.mix) }), el("small", { text: noteHint(note) })]),
-    ])))
-    : el("p.vth-notes-empty", { text: "まだ書き込みはない。" });
-  return el("section.vth-research", { dataset: { test: "vt-home-research" } }, [
-    el("div.vth-research-head", [el("b", { text: "研究ノート" })]),
-    list,
-  ]);
-}
-
-/** 葉を詰める段の頁の切れ端: 今の組み合わせがレシピ帳かノートにあれば、それを書く（無ければ null）。 */
+/**
+ * 葉を詰める段の頁の切れ端: 今の葉が、名前をつけた一杯（オリジナルレシピ）と同じなら書く（無ければ ""）。
+ * サンプルレシピとの一致は知らせない。自分で組んでいる途中に、従う見本があるように見せないため（RCE08）。
+ */
 function mixMemo(mix) {
-  if (mixFamilies(mix).length < 2) return null;
-  const recipe = recipeForMix(mix);
-  if (!recipe) return null;
-  if (state?.recipes?.[recipe.id]) return { kind: "book", text: `「${recipe.name}」と同じ葉` };
-  const note = researchNotes(state).find((n) => n.id === recipe.id);
-  return note ? { kind: "note", text: `前は ${gramsText(note.mix)}。${noteHint(note)}` } : null;
+  const own = Object.keys(mix).length > 1 && ownRecipeWithLeaves(state, mix, DB.flavorById);
+  return own ? `オリジナル「${own.name}」と同じ葉` : "";
 }
 
 /** 葉の箱の絵（店で採用済みの商品の絵）。絵の無い葉は、文字の札の代わりに葉の色の缶を描く。 */
@@ -64,7 +41,8 @@ function packageArt(id, size = 6.8) {
 /** 本編の小窓が出ている間だけ、その夜の情報と操作を受け取る。 */
 function liveHome() {
   const box = document.querySelector("#modal.show > .modal-box.home-shisha-dialog");
-  return sourceVisible(box) ? box.verticalSheet : null;
+  // 縦だけの時は横の部品を描かないので、見えているかでなく中身があるかで決める
+  return box && (portraitOnly() || sourceVisible(box)) ? box.verticalSheet : null;
 }
 
 export const homeShishaOpen = () => !!liveHome()?.home;
@@ -184,13 +162,7 @@ export function createHomeScene(frame) {
   function setupView() {
     const { home } = model;
     const name = el("b.vth-rig", { text: home.name, dataset: { test: "vt-home-rig" } });
-    const book = el("details.vth-book", [
-      el("summary", { html: icon("book") + "研究ノート", dataset: { test: "vt-home-notebook" } }),
-      notebookSection(),
-    ]);
-    book.onclick = event => { if (event.target === book) book.open = false; };
-    book.onkeydown = event => { if (event.key === "Escape") book.open = false; };
-    caption.replaceChildren(name, book);
+    caption.replaceChildren(name);
 
     const coal = homeCharcoal();
     const cost = el("div.vth-cost", { "aria-label": home.cost }, [
@@ -296,8 +268,7 @@ export function createHomeScene(frame) {
         ok.button.disabled = remaining !== 0;
         ok.button.textContent = remaining ? `あと${remaining}g` : "この配合で決定";
         const found = mixMemo(Object.fromEntries(entries));
-        if (memo.textContent !== (found?.text || "")) memo.textContent = found?.text || "";
-        if (found) memo.dataset.kind = found.kind; else delete memo.dataset.kind;
+        if (memo.textContent !== found) memo.textContent = found;
       },
     };
   }
@@ -310,8 +281,8 @@ export function createHomeScene(frame) {
       const recipe = model.home.entries.find(r => `home-recipe-${r.id}` === test);
       button.classList.add("vth-recipe");
       const mix = recipe.mix;
-      button.replaceChildren(...[el("b", { text: label }), el("span.vth-recipe-leaves", Object.entries(mix || {}).map(([id, grams]) =>
-        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: recipe.trial ? DB.flavorById[id].short_name || DB.flavorById[id].name : leafName(id) }), el("b", `${grams}g`)]))),
+      button.replaceChildren(...[el("b", [label, recipe.trial ? null : el(`small.vth-recipe-kind${recipe.own ? ".own" : ""}`, { text: recipeKindTag(recipe.own) })]), el("span.vth-recipe-leaves", Object.entries(mix || {}).map(([id, grams]) =>
+        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: recipe.trial || recipe.own ? DB.flavorById[id].short_name || DB.flavorById[id].name : leafName(id) }), el("b", `${grams}g`)]))),
       recipe?.golden ? el("small.vth-golden", { text: "黄金比" }) : null].filter(Boolean));
       return button;
     });

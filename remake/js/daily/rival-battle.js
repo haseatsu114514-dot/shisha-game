@@ -103,7 +103,7 @@ export function rivalBattleAside(who, step, cs, s = state) {
   }
   if (step !== "pull" || !cs.pullDone || cs.pull?.failed || !Number.isFinite(cs.pull?.temp)) return "";
   // 習得しただけでは触れない。今回の制作で技が出たときは教えた本人が先に気付く。
-  // なるの「配合の勘」は家と大会での発見専用。一台勝負では通常の金・虹に反応する。
+  // なるの「配合の勘」は家で組む夜だけに効く。一台勝負では通常の金・虹に反応する。
   if (who === "kuraudo" && precisionBonuses(s, cs).crimson > 0) return "……見事な紅炎だ";
   if (who === "kumicho" && cs.steam?.zeroSteam) return "蒸らしなしも板についたねえ";
   if (who === "master_hookah" && cs.pull.dragonSmoke) return "おお、君の煙にも龍が出たね";

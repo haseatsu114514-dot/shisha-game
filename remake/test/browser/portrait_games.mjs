@@ -188,7 +188,7 @@ await suite("portrait-games", async check => {
       await page.locator(t("pet")).tap();
       await page.locator(t("cat")).tap();
       await page.waitForFunction(text => document.querySelector('[data-test="tetsuko-caption"]')?.innerText !== text, before, { timeout: 15000 });
-      assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => /^suien/.test(key) && !/board_tutorial|roamers|floor|step_intro|activity_tutorial/.test(key)).length), 0, "the portrait frame writes no game save");
+      assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => /^suien/.test(key) && !/board_tutorial|roamers|recipe_guide|floor|step_intro|activity_tutorial/.test(key)).length), 0, "the portrait frame writes no game save");
     }, { ...options, pageEntry: frame("tetsuko.html"), pageReadySelector: '[data-test="tetsuko-time-screen"]' });
   }
 

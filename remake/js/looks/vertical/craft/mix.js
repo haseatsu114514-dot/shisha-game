@@ -13,6 +13,9 @@ import { heatPreference, usesCraftEquipment } from "../../../craft/temperature-m
 import { sessionAtBench } from "../../../craft/session.js";
 import { state } from "../../../core/state.js";
 import { masteryLevel } from "../../../core/flavor-mastery.js";
+import { step } from "../../../core/stats.js";
+import { canSeeLeafHeat } from "../../../core/stat-step-tables.js";
+import { growthFeature } from "../../../core/growth-effects.js";
 import { mixHeatPlan } from "./equipment.js";
 
 const shelfState = new WeakMap();
@@ -209,6 +212,7 @@ export const mixView = {
             ]));
           }
           tools.hidden = !tools.childElementCount;
+          const heatInsight = canSeeLeafHeat(step("insight")) || growthFeature(state, "pairing");
           rows = live.rows.map(row => {
             const { id } = row, f = FLAVORS[id];
             const family = categoryFamily[DB.flavorById[id]?.category];
@@ -223,10 +227,10 @@ export const mixView = {
             info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
             const stockText = row.stock.replace(/^残り/, "手持ち ");
             const leaf = DB.flavorById[id];
-            // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）
+            // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）。洞察3段か、盤の「葉の熱の向き」があれば★1から
             const level = masteryLevel(state, id, DB.flavorById);
             if (level === 5) tile.append(el("span.vt-master-mark", { text: "MASTER" }));
-            const heatKnown = level >= 2;
+            const heatKnown = level >= 2 || heatInsight;
             const help = [stockText, craft && heatKnown && heatPreference(leaf?.heat_tolerance) + "向き"].filter(Boolean).join(" · ");
             if (help) caption.append(el("small", { text: help }));
             const minus = control(row.minus, true), plus = control(row.plus, true);

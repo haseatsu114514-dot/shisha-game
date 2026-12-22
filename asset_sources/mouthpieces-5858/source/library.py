@@ -21,11 +21,13 @@ def params(sc):
     sc.world=scene.world
     sc.render.image_settings.file_format='PNG'
     sc.render.image_settings.color_mode='RGBA'
-overview=collection('Display  •  01 – 20')
+columns = 8 if bond else 5
+rows = ceil(len(models) / columns)
+overview=collection(f'Display  •  01 – {len(models)}')
 for i,(c,slug,jp) in sorted(models.items()):
     col=c
     c.hide_render=c.hide_viewport=False
-    c.color_tag='COLOR_%02d'%[5,2,4,8][(i-1)//5]
+    c.color_tag='COLOR_%02d'%[5,2,4,8][(i-1)//10 if bond else (i-1)//5]
     root=link(bpy.data.objects.new(f'{i:02d} • {jp}',None))
     root.empty_display_size=.35
     root['skin_id']=f'mouthpiece-{i:02d}-{slug}'
@@ -53,7 +55,7 @@ for i,(c,slug,jp) in sorted(models.items()):
     inst.instance_type='COLLECTION'
     inst.instance_collection=c
     inst.empty_display_size=.18
-    inst.location=(((i-1)%5-2)*3.46,0,(1.5-(i-1)//5)*7.66-.12)
+    inst.location=(((i-1)%columns-(columns-1)/2)*3.46,0,((rows-1)/2-(i-1)//columns)*7.66-.12)
     def anchors(w,h,tilt):
         rate=h/7.6/sqrt(1+tilt**2)
         return {key:[w//2,round(h/2+(.12-z)*rate,2)]
@@ -81,7 +83,7 @@ for o in studio.objects:
 overview_cam=camera()
 overview_cam.location=(0,-44,17.6)
 aim(overview_cam,(0,0,0))
-overview_cam.data.ortho_scale=30.7
+overview_cam.data.ortho_scale=rows*7.675
 overview_cam.name='Lineup'
 # Frame the work in a clean, colored viewport; individual scenes are centered on their own camera via numpad 0.
 for area in bpy.context.screen.areas:
@@ -100,9 +102,9 @@ for area in bpy.context.screen.areas:
     if area.type=='OUTLINER':
         area.spaces.active.show_restrict_column_render=True
 guide=bpy.data.texts.new('README • 使い方')
-guide.write("""シーシャゲーム    /    #5858    /    MOUTHPIECE COLLECTION
+guide.write(f"""シーシャゲーム    /    #5858    /    MOUTHPIECE COLLECTION
 
-00 は全20案のコレクションインスタンスです。上段左から 01〜05、次の段が 06〜10 です。
+00 は全{len(models)}案のコレクションインスタンスです。左上から各段{columns}本ずつ、番号順に並びます。
 画面上部のシーン選択から各番号を開くと本体と装飾を編集できます。
 テンキー 0 でカメラに合わせ、F12 でレンダリング。ソリッド表示は簡易色です。
 全体を動かすには各シーンの番号付きの親 Empty を操作してください。

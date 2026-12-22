@@ -208,7 +208,6 @@
 | `browser/purikura_studio.mjs` | 既定・要確認 | プリクラの自分でらくがき（VPO22〜VPO24）: 背景をえらんでね♪からコマごとに柄を敷き、らくがきタイムの残り時間・プリント中♪。縦持ちは縦の舞台・横持ちはステージに収まり、文字（キーボード・書体・色・ふち）・スタンプ（ずらす・大きさ・消す）・ペン・1つ戻すが効く。2回目からの撮影の受け取りで描き直し・おまかせに戻すがで… | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/pwa_network_regression.mjs` | 既定・要確認 | Service Worker freshness and routes on a standalone server: registration, no-store freshness, versioned build caching, content-hashed fonts keep the HTTP cache, dia… | 縦の同等ケースは要照合 |
 | `browser/recent_intros.mjs` | 844×390・1280×720 | New cast introduction artwork and first-encounter state | 縦サイズ指定あり。ケース単位の重複は要照合 |
-| `browser/recipe_finds.mjs` | 既定・要確認 | Late-chapter recipe chain on the real daily loop: Steve's hint, return after the recipe book, all scenes, LOAD (#2020 G) | 縦の同等ケースは要照合 |
 | `browser/recorded_se.mjs` | 844×390・1280×720 | Recorded sound effects in the browser | 縦の同等ケースは要照合 |
 | `browser/reel_registration_load.mjs` | 844×390 | Chapter 1 presentation, first brew and deliveries | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/reel_visuals.mjs` | 1280×720 | Pakki reel visuals: BIG/REG announce, right-reel spin/slowdown, remount | 縦の同等ケースは要照合 |

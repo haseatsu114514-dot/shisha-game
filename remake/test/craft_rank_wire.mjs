@@ -26,12 +26,14 @@ async function load(source, deps = {}) {
 const read = file => readFileSync(new URL(`../js/craft/${file}.js`, import.meta.url), 'utf8');
 const common = await load(read('common'));
 const rank = await load(read('rank-hud'));
-const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors, cumulativeRankWindow, guardRankDrop, guardedRankValue } = await import('../js/craft/cumulative-rank.js');
+const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors, cumulativeRankWindow, guardRankDrop, guardedRankValue, guardCareStart, careOperated, expireCareStartGuard } = await import('../js/craft/cumulative-rank.js');
 const foil = await import('../js/craft/holes_logic.js');
-const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors','guardedRankValue'], function () {
+const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors','guardedRankValue','careOperated','expireCareStartGuard'], function () {
   this.setExport('cumulativeRankScore', cumulativeRankScore);
   this.setExport('cumulativeRankFloors', cumulativeRankFloors);
   this.setExport('guardedRankValue', guardedRankValue);
+  this.setExport('careOperated', careOperated);
+  this.setExport('expireCareStartGuard', expireCareStartGuard);
 }, { context });
 const format = await load(read('tournament-format'));
 const score = (await load(read('score'), { './tournament-format.js': format, './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
@@ -288,6 +290,38 @@ test('ヌール protects a real grade loss once per part without refunding point
   assert.equal(guardedRankValue(next, 67.9), 68);
   next.failed = 'burnt';
   assert.equal(guardedRankValue(next, 0), 0, 'the skill cannot save a failed bowl');
+});
+
+test('care entering the scored steps after the draw does not drop the grade before any care action (#5958)', () => {
+  const perfect = { score: 100 };
+  const cs = { chapter: 2, mode: 'tournament', rankSteps: ['setup','mix','holes','heat','steam','pull'],
+    waterResult: { zone: 'ideal', score: 100 }, holes: perfect, heat: { ...perfect, count: 3, timings: [{ phase: 'just', score: 100 }, { phase: 'just', score: 100 }, { phase: 'just', score: 100 }] },
+    steam: { score: 100, unhitFraction: 1, hits: 0 }, pullDone: true, pull: { score: 100, pulls: 2 }, careHistory: [], care: null };
+  const before = cumulativeRankScore(cs, {});
+  assert.equal(rank.namespace.craftRankProgress(before, cumulativeRankFloors(cs)).grade, 'S');
+  // 吸い出しまでの作業台と調整の作業台が分かれ、調整が後から採点対象に加わる進み方。
+  assert.equal(guardCareStart(cs, before, 'care1'), true);
+  cs.rankSteps = [...cs.rankSteps, 'care1', 'care2'];
+  const atCareStart = cumulativeRankScore(cs, {});
+  assert(atCareStart < before, 'the unoperated care steps diluting the score is the bug itself');
+  assert.equal(guardedRankValue(cs, atCareStart), 88.5, 'the grade floor from before care is held while care is untouched');
+  assert.equal(rank.namespace.craftRankProgress(guardedRankValue(cs, atCareStart), cumulativeRankFloors(cs)).grade, 'S');
+  // 調整を実際に操作したら保護は終わり、その後は実点どおりに下がり得る。
+  assert.equal(careOperated(cs, 'care1'), false);
+  assert.equal(expireCareStartGuard(cs, false), false);
+  assert.equal(guardedRankValue(cs, atCareStart), 88.5);
+  cs.careHistory.push({ score: 40 });
+  assert.equal(careOperated(cs, 'care2'), false, 'a later round is not operated by the first round');
+  assert.equal(careOperated(cs, 'care1'), true);
+  assert.equal(expireCareStartGuard(cs, careOperated(cs, 'care1')), true);
+  assert.equal(guardedRankValue(cs, cumulativeRankScore(cs, {})), cumulativeRankScore(cs, {}));
+  // 失敗した一台と、段の下限が無い点では保護を作らない。
+  const failed = { chapter: 2, failed: 'burnt' };
+  assert.equal(guardCareStart(failed, 93.8), false);
+  assert.equal(failed.rankGuard, undefined);
+  const low = { chapter: 2 };
+  assert.equal(guardCareStart(low, 5), false);
+  assert.equal(low.rankGuard, undefined);
 });
 
 test('misses can demote a cup mid-step and recovery is earned once', () => {

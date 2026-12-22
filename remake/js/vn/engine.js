@@ -1,5 +1,4 @@
 import { portraitOnly, stageParked } from "../core/portrait-mode.js";
-import { completeRecipeNote, recipeGiftNote, sceneRecipeNote, sceneRecipeRead } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -505,6 +504,7 @@ export function play(idOrDlg, opts = {}) {
     }
     setNext(false);
     hideShishaDiagram(); // 前の場面やLOAD前の図解を残さない（#1128）
+    layers.vn.classList.remove("sumi-lesson"); // 講座の鍵も残さない（#5954）
     setCinemaScreen(null); // 映画館のスクリーンは、screen 行が来るまで作品の代表の場面を流す（#4484・BGU18）
     const meta = dlg.metadata || {};
     const bg = opts.bg || meta.bg;
@@ -703,20 +703,6 @@ function finish(cancelled = false) {
   if (!cancelled) completeDialogueAffinity(r);
   if (!cancelled && r.dlg.growth_stats) applyStats(r.dlg.growth_stats);
   if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById));
-  if (!cancelled && r.owner === state) for (const { recipe, note } of r.recipeNotes || []) {
-    const addMemory = recipe.free_discovery && !sceneRecipeRead(state, recipe);
-    if (completeRecipeNote(state, recipe, note)) {
-      const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
-      if (recipe.inspiration || recipe.occasion) {
-        const where = recipe.inspiration ? `${recipe.inspiration}でひらめいた` : recipe.occasion;
-        toast(`「${recipe.name}」をレシピ帳に追加`, {
-          kind: "good", se: "page", ms: 3800, detail: `${where}　／　${recipe.impression}`,
-        });
-      } else toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
-    } else if (addMemory) {
-      toast(`📖 「${recipe.name}」に思い出を書き添えた`, { kind: "good", se: "page" });
-    }
-  }
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);
   // 好感度イベントを最後まで読んだら、読んだ枝のダイジェストを残す（#5332）。中断・LOAD後の古い会話では残さない。
   if (!cancelled && r.toEnd && r.owner === state) recordRelationshipDigests(state, r.visited, r.taken);
@@ -734,6 +720,7 @@ function finish(cancelled = false) {
   clearPortraits();
   cutin?.clear();
   hideShishaDiagram(); // 会話終了（SKIP/キャンセル含む）で図解を片付ける（#1128）
+  layers.vn.classList.remove("sumi-lesson"); // 講座の鍵も外す（#5954）
   dropPosterShelf(); // 縦画面の上の絵へ移したポスター棚も残さない
   setCinemaScreen(null, { redraw: false }); // 紙芝居の場面は会話の中だけ。次に映画館を描く時は代表の場面から
   if (!dom.direct) dom.effect.dataset.effect = "";
@@ -992,13 +979,6 @@ function applyLine(line) {
 }
 
 function onNote(line) {
-  // レシピのメモは通った行だけを読了まで預かる。中断・LOADでは何も付けない。
-  const note = line.note_id;
-  const recipe = note && DB.recipes.find(r => recipeGiftNote(r) === note || sceneRecipeNote(r) === note || r.memo_after?.note === note);
-  if (recipe) {
-    (running.recipeNotes ||= []).push({ recipe, note });
-    return;
-  }
   state.flags[`_note_${line.note_id}`] = true;
   toast(`📝 メモした ──「${line.label || "話の要点"}」`, { kind: "good", se: "page" });
 }
@@ -1156,6 +1136,22 @@ function introThenShow(line, show = showLine) {
   })();
 }
 
+/** 図解の表示・段階・片付け（#1128）と、講座中の立ち絵の鍵（#5954）を一緒に切り替える。
+ * "show" の回はボード自体の滑りも省く（still）。鍵 .sumi-lesson は #vn と、縦画面の写しが
+ * 自分の絵の場所へ付け直すための元として使う。 */
+function applyDiagram(step) {
+  const still = reducedMotion() || skipMode || vnTest.turbo || step === "show";
+  if (step === "hide") {
+    layers.vn.classList.remove("sumi-lesson");
+    if (dom.direct) dom.view.diagram = null;
+    else hideShishaDiagram();
+    return;
+  }
+  layers.vn.classList.add("sumi-lesson");
+  if (dom.direct) dom.view.diagram = { step, still };
+  else showShishaDiagram(step, { still });
+}
+
 async function showLine(line) {
   const r = running;
   if (!r) return;
@@ -1195,6 +1191,7 @@ async function showLine(line) {
   if (!vnTest.turbo && !skipMode && nextLine && !nextLine.type) {
     for (const url of linePortraits(nextLine)) void imageReady(url, 15000);
   }
+  linesRead++;
   if (!line._romanceTransient && hooks.onLine) hooks.onLine(r.currentId || r.id, line);
   const speaker = String(line.speaker || "");
   const face = String(line.face || "");
@@ -1202,6 +1199,10 @@ async function showLine(line) {
   const scene = r.currentId && r.currentId !== r.id ? DB.dialogues[r.currentId] : r.dlg;
   if (speaker && speaker !== "hajime" && scene?.metadata?.contact_channel !== "lime") r.encountered.add(speaker);
   const name = lineDisplayName(line, r);
+  // スミさんの講座（#5954）: 図解の "show" は立ち絵の入場より先に出す（ボード先行）。
+  // diagram を使う台本は講座（ch1_sumi_basics・remake_tutorial_intro）だけなので、表示状態に鍵を掛ける。
+  const lessonShow = line.diagram === "show";
+  if (lessonShow) applyDiagram(line.diagram);
   // A line can retain its speaker/voice while using a dedicated cut instead of a portrait.
   const entrances = [updatePortraits(line.portrait === false ? "" : speaker, face)];
   // 無言の常連も会釈だけで場面に参加できる。名乗り・好感度の処理は発話と独立。
@@ -1220,11 +1221,8 @@ async function showLine(line) {
   else releaseDuck(r);
   r.beat = beatMs(line.beat);
   // シーシャの仕組み解説の図解（#1128）。段階は絶対指定なのでSKIP・連打・LOADでも重ならない。
-  if (line.diagram) {
-    const still = reducedMotion() || skipMode || vnTest.turbo;
-    if (dom.direct) dom.view.diagram = line.diagram === "hide" ? null : { step: line.diagram, still };
-    else showShishaDiagram(line.diagram, { still });
-  }
+  // "show" は入場前に先行表示済み（#5954）なので、ここでは二重に出さない。
+  if (line.diagram && !lessonShow) applyDiagram(line.diagram);
   let text = String(line.text || "");
   if (hooks.interpolate) text = hooks.interpolate(text);
   const cue = parseCue(text);
@@ -1957,6 +1955,9 @@ export function refreshSceneBg() {
   if (url) setBg(url, { tint, instant: true });
 }
 export const backlog = () => log;
+/** 起動してから表示した台詞の数。前後の差で「この来店で読んだ長さ」を見る（daily/mix-ideas.js）。保存しない。 */
+let linesRead = 0;
+export const readLineCount = () => linesRead;
 export function clearLog() { log.length = 0; }
 
 /** ページをまたぐ再開でも、同じセーブにだけ会話LOGを引き継ぐ（#1912）。 */

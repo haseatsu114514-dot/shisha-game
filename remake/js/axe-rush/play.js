@@ -97,7 +97,9 @@ export class Play {
           const height = this.root.getBoundingClientRect().height;
           this.minSwipe = Math.max(16, height * 0.04) / (height * 0.3);
         }
-        this.root.dataset.pulling = this.pull.pulling;
+        // 指が動くたびに呼ばれる。同じ値を書き直すだけでも画面全体の見た目が計算し直されるので、変わった時だけ書く。
+        const pulling = String(this.pull.pulling);
+        if (this.root.dataset.pulling !== pulling) this.root.dataset.pulling = pulling;
         if (this.pull.pulling) {
           this.board.hold(this.pending, progress);
           this.advice.textContent = "";

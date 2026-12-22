@@ -1369,7 +1369,7 @@ await suite("desert-ride", async check => {
     assert.deepEqual(got.unlocked, ["noor", "naru"]);
   });
 
-  // DSR20: 段階の会話と♥3の問いを読んだ♥5の来店で、締めくくり（専用ハガル・最後の問い）。恋愛を選ぶと次の砂丘はツアー代なしで、
+  // DSR20: 段階の会話と♥3の問いを読んだ♥5の来店で、締めくくり（マウスピース二本・最後の問い）。恋愛を選ぶと次の砂丘はツアー代なしで、
   // 滑ったあと夕日の砂丘でヌールから告白され、付き合う。
   await check("chapter-four-daily-noor-finale-then-sunset-confession", async page => {
     const { action, level } = await chapterDunes(page);
@@ -1416,7 +1416,7 @@ await suite("desert-ride", async check => {
       await page.locator(t("map-go")).click();
     };
     await dubaiMap(0);
-    // ♥5の来店: 締めくくり。最後の問いで「二人で」（choose=0）→ 専用ハガル、恋愛ルート。一台の代金と行動を1つ使う
+    // ♥5の来店: 締めくくり。最後の問いで「二人で」（choose=0）→ マウスピース二本、恋愛ルート。一台の代金と行動を1つ使う
     const cafeBefore = await get(page);
     await go("ch4_dubai_tour_desk");
     await page.waitForFunction(() => window.__remake.state.finales?.noor);
@@ -1425,7 +1425,9 @@ await suite("desert-ride", async check => {
     let value = await get(page);
     assert.equal(value.finales.noor.route, "romance");
     assert.equal(value.romanceChoices.bond_q2_noor.value, 1);
-    assert(value.owned.includes("suyaki_noor"), "Noor's double apple hagal");
+    assert(!value.owned.includes("suyaki_noor"));
+    assert.equal(value.flags._kuji_tool_skins.unlocked.bond_noor_a, true);
+    assert.equal(value.flags._kuji_tool_skins.unlocked.bond_noor_b, undefined);
     assert.equal(value.money, cafeBefore.money - 3000);
     assert.equal(value.flags._confession_due, undefined, "no night-walk reservation");
     // 翌日の昼、約束の砂丘（ツアー代なし）。滑らずに下りても、夕日の場面で告白され、付き合う（choose=0）

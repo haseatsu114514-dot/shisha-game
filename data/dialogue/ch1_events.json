@@ -217,8 +217,7 @@
           "speaker": "",
           "face": "",
           "text": "……【洞察】が少し上がった。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_046" }
+        }
       ]
     },
     {
@@ -584,10 +583,6 @@
         },
         {
           "type": "hide_cg"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_summer_noon"
         }
       ],
       "branches": {
@@ -701,8 +696,7 @@
           "speaker": "",
           "face": "",
           "text": "……【センス】が少し上がった。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_059" }
+        }
       ],
       "branches": {
         "context_before": [
@@ -860,8 +854,7 @@
           "speaker": "",
           "face": "",
           "text": "……【センス】が少し上がった。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_109" }
+        }
       ],
       "branches": {
         "watched": [
@@ -1081,8 +1074,7 @@
           "speaker": "",
           "face": "",
           "text": "……【魅力】が少し上がった。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_032" }
+        }
       ],
       "branches": {
         "try": [
@@ -1239,10 +1231,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（あの人、味を曲みたいに覚えるんだろうか）"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_moonlit_duet"
         },
         {
           "speaker": "",

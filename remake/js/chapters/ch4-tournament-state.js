@@ -73,8 +73,9 @@ const clone = value => structuredClone(value);
 // 同点時の並びは改名前（wang）の文字列順を保つ。
 const tieKey = id => id === "master_hookah" ? "wang" : id;
 const byTie = (a, b) => tieKey(a).localeCompare(tieKey(b));
-const resources = value => clone(Object.fromEntries(["flavorStock", "stamina", "equip", "recipes", "stats"].map(key => [key, value[key]])));
-const restore = (value, snapshot) => Object.assign(value, clone(snapshot));
+const resources = value => clone(Object.fromEntries(["flavorStock", "stamina", "equip", "stats"].map(key => [key, value[key]])));
+// recipes: 前の版の控えに残るレシピの記録。今は使わない（core/recipe-book.js）
+const restore = (value, snapshot) => { const { recipes, ...rest } = clone(snapshot); return Object.assign(value, rest); };
 const emptyVotes = () => Object.fromEntries(CH4_JUDGES.map(judge => [judge,
   Object.fromEntries(CH4_CONTESTANTS.map(id => [id, 0]))]));
 

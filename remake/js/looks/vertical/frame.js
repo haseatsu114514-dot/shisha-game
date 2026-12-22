@@ -195,7 +195,7 @@ export function createFrame(handlers) {
     hudSig = sig;
     root.dataset.hud = kind;
     if (kind === "none" || (!model.place && kind === "place")) { hud.replaceChildren(); return; }
-    const where = el("div.vt-where", [el("b", { text: model.place || "" }), model.sub ? el("small", { text: model.sub }) : null]);
+    const where = el("div.vt-where", [el("b", { text: model.place || "" }), model.sub ? el("small", { text: model.sub, dataset: model.sub.length > 8 ? { long: "" } : {} }) : null]);
     if (kind !== "map") { hud.replaceChildren(where); return; }
     const stats = el("span.vt-pill", { dataset: { test: "vt-stats" } }, [
       model.level ? el("span.vt-lv", { "aria-label": `レベル${model.level}` }, [el("small", { text: "Lv" }), el("b", { text: String(model.level) })]) : null,

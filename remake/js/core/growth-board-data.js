@@ -75,7 +75,7 @@ export const FEATURES = {
   steamRecovery: { board: "sense", name: "立て直し", short: "被弾した後、立て直しやすくなる", bonus: 0.3, text: "蒸らしで被弾した後、立て直すまでの猶予が延びる" },
   mental: { board: "sense", name: "弾消しで回復", short: "弾を消すとメンタルも回復", text: "蒸らしで弾を消すと、メンタルも少し回復する" },
   insurance: { board: "sense", name: "一度だけの保険", short: "大会で一度だけ大失敗を防ぐ", text: "大会の一台で一度だけ、大失敗を防ぐ" },
-  pairing: { board: "wisdom", name: "配合の相性", short: "配合の相性ヒントが出る", text: "配合の相性ヒントが出る" },
+  pairing: { board: "wisdom", name: "葉の熱の向き", short: "慣れない葉でも熱の向きが分かる", text: "使い慣れていない葉でも、配合の画面で高温向きか低温向きかが分かる" },
   golden: { board: "wisdom", name: "黄金比のヒント", short: "黄金比のヒントが出る", text: "黄金比まで何を足せばいいか分かる" },
 };
 /**
@@ -199,7 +199,7 @@ export const SKILLS = [
   { id: "K14", cell: "5,-7", board: "sense", ring: 4, cost: 6, glyph: "炭", name: "炭の声", scene: "蒸らし", short: "蒸らし予測で読める揺らぎが増える", text: "蒸らし予測で読める揺らぎが増える" },
   // 理論（知識・熟練度・作りの選択肢）
   { id: "K01", cell: "3,1", board: "wisdom", ring: 1, cost: 4, glyph: "段", name: "段取り八分", scene: "穴あけ", short: "穴あけの制限時間が少し延びる", text: "穴あけの制限時間が少し延びる" },
-  { id: "K02", cell: "-4,1", board: "wisdom", ring: 2, cost: 5, glyph: "香", name: "香りの記憶", scene: "配合", short: "家の試作やレシピを呼び出せる", text: "前回の配合、家の試作、覚えたレシピを呼び出せる（黄金比の答えは出ない）" },
+  { id: "K02", cell: "-4,1", board: "wisdom", ring: 2, cost: 5, glyph: "香", name: "香りの記憶", scene: "配合", short: "自分で組んだ配合を呼び出せる", text: "前回の配合、家の試作、オリジナルレシピを呼び出せる（黄金比の答えは出ない）" },
   { id: "K05", cell: "3,-1", board: "wisdom", ring: 3, cost: 5, glyph: "空", name: "空模様", scene: "日常", short: "明日の天気が分かる", text: "地図と朝の画面で明日の天気が分かる" },
   { id: "K17", cell: "-3,-4", board: "wisdom", ring: 3, cost: 6, glyph: "葉", name: "葉の持ち", scene: "吸い出し・調整", short: "吸いすぎで葉が傷みにくい", text: "吸いすぎでの葉の傷みが減る（葉の体力が伸びる）" },
   { id: "K09", cell: "2,-7", board: "wisdom", ring: 4, cost: 6, glyph: "舌", name: "熟練の舌", scene: "制作全般", short: "フレーバーの熟練度が早く育つ", text: "フレーバーの熟練度が早く育つ" },
@@ -258,8 +258,8 @@ export const LESSONS = [
     hint: "つむぎと仲良くなると、落ち着ける色を教えてもらえそう",
     short: "夜の花の葉で翌朝の体力回復UP", text: "夜の家シーシャで花の葉（ローズなど）を混ぜると、翌朝の体力回復が少し増える。", scene: "lesson_tsumugi_lavender" }, // 場面IDは旧セーブのため維持（TSG40）
   { id: "M-W3", cell: "4,1", board: "wisdom", who: "naru", need: 5, sig: true, reward: "skill", name: "配合の勘",
-    hint: "なると仲良くなると、ミックスを見つけるコツを教えてもらえそう",
-    short: "比率が少し違ってもミックスを発見", text: "ミックス発見時だけ、レシピとの比率のずれを少し広く認める。配合の点や黄金比は変わらない", scene: "lesson_naru_watch" },
+    hint: "なると仲良くなると、新しい配合を試すコツを教えてもらえそう",
+    short: "家で新しい配合を試すと熟練度UP", text: "寝る前の家シーシャで、最近試していない組み合わせを自分で作った夜は、熟練度が多めに育つ。配合の点は変わらない", scene: "lesson_naru_watch" },
   { id: "M-B2", cell: "-6,-1", board: "body", who: "kuraudo", need: 0, rival: true, ring: 2, sig: true, reward: "special", name: "紅炎",
     hint: "クラウドと1対1で勝つと、炭の取り頃を教えてもらえそう",
     short: "炭焼きのEXCELLENTで加点", text: "炭を取るときのEXCELLENTに加点。キルショットと合わせて最大2点。大会では第一印象の上乗せが控えめになる", scene: "lesson_kuraudo_layers" },

@@ -1,5 +1,5 @@
 {
-  "_comment": "キャラ設定はdata/characters.json。正式斧投げの読了後に仕事相談と実回答の質問へ。反応を読み終えた後だけ、専用ハガルを受け取る締めくくりへ進める。preview_onlyは表示確認用。innerはプレイヤーだけに見える。",
+  "_comment": "キャラ設定はdata/characters.json。正式斧投げの読了後に仕事相談と実回答の質問へ。反応を読み終えた後だけ、マウスピースを受け取る締めくくりへ進める。preview_onlyは表示確認用。innerはプレイヤーだけに見える。",
   "route": {
     "enabled": true,
     "storyEvents": [
@@ -1951,10 +1951,6 @@
           "speaker": "hiyori",
           "face": "smile",
           "text": "今日はピーチティーの気分。……ちゃんと、お客さんでいさせて"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_peach_afternoon"
         }
       ]
     },
@@ -2331,7 +2327,7 @@
     },
     {
       "dialogue_id": "hiyori_peach_talk",
-      "comment": "♥4の段階会話（#2025）兼ひよりの味の会話。好み＝ドバジ ピーチ（characters.json favorite_flavor、専用ハガル suyaki_hiyori の香り）。♥3の質問の後、tonariで一度だけ。大会・章に触れず、どの時期に読んでも成立する文面。はじめ自身の味覚には触れない（第2章の味覚の不調と矛盾させない）。",
+      "comment": "♥4の段階会話（#2025）兼ひよりの味の会話。好み＝ドバジ ピーチ（characters.json favorite_flavor、贈り物の桃のモチーフ）。♥3の質問の後、tonariで一度だけ。大会・章に触れず、どの時期に読んでも成立する文面。はじめ自身の味覚には触れない（第2章の味覚の不調と矛盾させない）。",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_tonari_inside.png",
         "private_scene": true,
@@ -2632,18 +2628,18 @@
         },
         {
           "speaker": "",
-          "text": "箱の中は、素焼きのハガル。外側に、小さな斧と葉が彫られている。",
+          "text": "箱の中に、泡に包まれて眠る桃をかたどったマウスピース。",
           "face": ""
         },
         {
           "speaker": "hiyori",
-          "text": "儚い私に似合う、静かで控えめな器を選んだの",
+          "text": "儚い私に似合う、静かで控えめなものを選んだの",
           "face": "smile",
-          "inner": "斧の彫りを見た瞬間に即決した。儚さは完全に後付け"
+          "inner": "桃の寝顔を見た瞬間に即決した。儚さは完全に後付け"
         },
         {
           "speaker": "hajime",
-          "text": "斧が、彫ってありますけど"
+          "text": "桃、ずいぶん気持ちよさそうに寝てますけど"
         },
         {
           "speaker": "hiyori",
@@ -2652,7 +2648,7 @@
         },
         {
           "speaker": "hiyori",
-          "text": "これでね、約束の一台を作って。その日の私に、合わせたやつ",
+          "text": "これ、はじめくんの。約束の一台、これで味見してね。その日の私に、合わせたやつ",
           "face": "serious"
         },
         {
@@ -2684,7 +2680,7 @@
         },
         {
           "speaker": "",
-          "text": "ひよりさんは箱の蓋を開けたまま、こちらへ押した。斧の彫りが、灯りの下で小さく光った。",
+          "text": "ひよりさんは箱の蓋を開けたまま、こちらへ押した。眠る桃を包む泡が、灯りを拾って光った。",
           "face": ""
         }
       ],

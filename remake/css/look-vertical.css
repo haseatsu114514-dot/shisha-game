@@ -199,7 +199,14 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-where { display: grid; flex: none; max-width: 52%; white-space: nowrap; padding-left: calc(1 * var(--u)); border-left: calc(0.3 * var(--u)) solid var(--acc); line-height: 1.25; text-shadow: 0 calc(0.2 * var(--u)) calc(0.8 * var(--u)) #000, 0 0 calc(0.3 * var(--u)) #000; }
 .vt-where b { overflow: hidden; text-overflow: ellipsis; font-family: var(--mincho); font-size: calc(2.15 * var(--u)); letter-spacing: 0.08em; }
 .vt-where small { font-size: calc(1.2 * var(--u)); font-weight: 700; letter-spacing: 0.14em; color: #ffffffcc; font-variant-numeric: tabular-nums; }
-.vt-stats { display: grid; justify-items: end; min-width: 0; }
+.vt-where small[data-long] { letter-spacing: 0.03em; }
+.vt-stats { display: grid; grid-template-columns: minmax(0, auto); justify-items: end; min-width: 0; }
+/* 「出発前 N日目・夜」のように日付が長く、所持金の桁も多い時は、経験値と体力の棒を縮めて入れる（縮めないと所持金の右端が画面の外へ出る） */
+.vt-pill { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.vt-pill > * { flex: none; }
+.vt-pill > .vt-bar { flex: 0 1 auto; }
+.vt-pill > .vt-bar.xp { min-width: 0; }
+.vt-pill > .vt-bar.st { min-width: calc(1.8 * var(--u)); }
 .vt-pill { display: flex; align-items: center; gap: calc(0.6 * var(--u)); height: calc(3.3 * var(--u)); padding: 0 calc(1.3 * var(--u)) 0 calc(0.6 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff33; border-radius: calc(2 * var(--u)); background: #120c1d8c; -webkit-backdrop-filter: blur(calc(var(--u))) saturate(1.3); backdrop-filter: blur(calc(var(--u))) saturate(1.3); box-shadow: 0 calc(0.4 * var(--u)) calc(var(--u)) #0006, inset 0 calc(0.1 * var(--u)) 0 #ffffff33; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vt-lv { display: flex; align-items: baseline; gap: calc(0.2 * var(--u)); padding: calc(0.3 * var(--u)) calc(0.7 * var(--u)); border-radius: calc(1.4 * var(--u)); background: color-mix(in srgb, var(--acc) 26%, transparent); }
 .vt-lv small { font-size: calc(1 * var(--u)); font-weight: 700; letter-spacing: 0.08em; color: var(--acc); }
@@ -326,7 +333,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-name.narration::after { opacity: 0; }
 .vt-name.place b { font-size: calc(2.4 * var(--u)); }
 .vt-map-objective { color: var(--acc); font: 700 max(11px, calc(1.3 * var(--u))) var(--gothic); white-space: nowrap; }
-.vt-shell[data-menu="card"] .vt-name.place b { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+/* 問いの見出しは、入らなければ2行にする。1行のままだと「中断したところから続けますか？」のような14字以上の問いが画面の右で切れる（全章の小窓・カードで共通） */
+.vt-shell[data-menu] .vt-name.place b { min-width: 0; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+.vt-shell[data-menu]:not([data-prompt]) .vt-name.place[data-long] b { font-size: calc(2.1 * var(--u)); letter-spacing: 0.04em; }
+.vt-shell[data-menu][data-prompt] .vt-name.place[data-long] { font-size: calc(2.05 * var(--u)); }
 .vt-glass { position: relative; min-height: calc(11.6 * var(--u)); padding: calc(1.5 * var(--u)) calc(1.8 * var(--u)) calc(1.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)); background: linear-gradient(180deg, #1e163299 0%, #0e0a18cc 100%); -webkit-backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5); backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5); box-shadow: 0 calc(1.6 * var(--u)) calc(3.2 * var(--u)) #000a, inset 0 calc(0.1 * var(--u)) 0 #ffffff3d, inset 0 calc(-0.1 * var(--u)) 0 #0006; }
 .vt-glass[hidden] { display: none; }
 .vt-glass[data-kind="narration"] { border-color: #ffffff1f; background: linear-gradient(180deg, #0e0a18b3, #0b0812d9); }
@@ -1605,8 +1615,9 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv-band > :is(.vt-cv-name, .vt-cv-name-stack) { translate: 0 var(--title-drop); }
 .vt-cv-name {
   --nsz: calc(var(--name-size) * var(--u));
-  font: 700 min(var(--nsz), .68 * var(--band-h))/1.03 var(--intro-name-font); letter-spacing: -.04em; white-space: nowrap;
-  color: var(--paper); -webkit-text-stroke: .034em; paint-order: stroke fill;
+  font: 700 min(var(--nsz), .68 * var(--band-h))/1.03 var(--intro-name-font); letter-spacing: -.02em; white-space: nowrap;
+  /* #5960: 縁取りが太いと凛想など多画数漢字の抜きが潰れるため、縁は細く・字間は半分だけ詰める */
+  color: var(--paper); -webkit-text-stroke: .016em; paint-order: stroke fill;
 }
 /* ふりがなは漢字の箱の中央に重ねる。帯と一緒に傾ける（#4716）。 */
 .vt-cv-name.has-ruby { font-size: min(var(--nsz), .55 * var(--band-h)); padding-top: .37em; }
@@ -1671,7 +1682,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
 }
 .vt-cv[data-char="pakki"] .vt-cv-name {
-  transform: skewX(-9deg); -webkit-text-stroke: .056em;
+  transform: skewX(-9deg); -webkit-text-stroke: .056em; letter-spacing: -.04em;
   text-shadow: .035em .035em var(--ink), .078em .086em var(--stage-red);
 }
 .vt-cv[data-char="pakki"] .vt-cv-quote { font-family: var(--intro-name-font); }
@@ -2191,6 +2202,17 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   &::after { content: ""; grid-area: 1 / 2 / 3; width: 7px; height: 7px; rotate: 45deg; border: solid var(--violet); border-width: 2px 2px 0 0; }
   &:is(:active, :focus-visible) { background: var(--wash); }
 }
+/* ゲームに元からある配合か、自分で組んで名前をつけた一杯か（RCE07）。優劣に見えないよう、どちらも同じ形の小さな札にする。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-recipe-kind-tag {
+  display: inline-block; margin-right: 7px; padding: 0 5px; border: 1px solid currentcolor; border-radius: 3px;
+  color: var(--plum); font: 700 max(11px, calc(1.2 * var(--u)))/1.5 var(--gothic); vertical-align: 1px; white-space: nowrap;
+  &.s-own { color: var(--violet); }
+}
+.vt-shell[data-sheet="menu"] .vt-sheet-host .rs-h4 > .s-recipe-kind-tag { margin: 0 0 0 9px; vertical-align: 3px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-own-actions { gap: 10px; margin-top: 12px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-own-actions > .rs-btn { flex: 1; min-height: 44px; justify-content: center; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-trial { align-items: flex-start; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-trial > .rs-btn { min-height: 44px; }
 .vt-shell[data-sheet="menu"] .s-dm-flavors { gap: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-flavor {
   display: grid; grid-template-columns: minmax(0,1fr) 3.4em auto 2.8em; gap: .5em; align-items: center;
@@ -2271,6 +2293,13 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-skin-sample .vt-skin-option {
   min-width: 56px; min-height: 42px; border-color: var(--r-line); background: var(--paper);
 }
+.vt-gift-heading { margin-top: 12px; font-weight: 700; }
+.vt-gift-pair {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center; gap: 4px; padding: 5px 0; border-top: 1px solid var(--r-line);
+  font-size: 13px; font-weight: 700; overflow-wrap: anywhere;
+}
+.vt-gift-pair .vt-skin-option { height: 100%; min-width: 0; }
 .vt-mouthpiece-options .vt-skin-option { align-content: start; }
 .vt-mouthpiece-options {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
