@@ -26,4 +26,5 @@ Issue #5951「スチル48枚の描き直し」の候補置き場。採否は末�
 
 - 採用（`remake/img/cgs/portrait/` へ反映）: cg_ch4_beach_lover_minto・cg_ch4_beach_lover_samechan・cg_noor_lover_hose・cg_minto_lover_balcony・cg_ch5_shuraba_samechan
 - 不採用: cg_noor_lover_lv5b。フードの開いた側から後頭部が見えて向きがおかしく、ヌールも小さくなった。描き直す
-- ホースのヌールとベランダのみんとは 720x1280 のまま使う（縦画面 390×844・320×568 で顔と手元が会話枠に隠れないことを確認）
+- ホースのヌールは retry/ の作り直し版、ベランダのみんとは candidates/cg_minto_lover_balcony_1024x1536.webp を使う（どちらも元と同じ 1024x1536）
+- 星空のヌールの作り直し案は retry/ と lv5b-patterns/（A〜D）。未選定
