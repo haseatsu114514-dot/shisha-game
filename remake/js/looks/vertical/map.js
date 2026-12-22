@@ -44,8 +44,9 @@ const FOCUSED_HEIGHT = 0.68;
 const TALL_BAND = { top: 21.875, span: 56.25 };
 // 正方形の全体表示は画面の箱いっぱいに広げ、はみ出す左右は片側この割合まで切る（ピンの看板は横10〜90%に収まる）
 const TALL_CROP = 0.065;
-// 橙須の高架駅の絵で、行き先の看板（頭の上の顔まで）が収まる縦の割合
-const STATION_SPAN = 0.72;
+// 行き先を内側へ集めて描き直した街（#5959）で、看板（頭の上の顔まで）が収まる縦の割合。橙須は高架駅の絵の時だけ
+const INNER_SPAN = 0.72;
+const INNER_REGIONS = new Set(["widehanga", "tokyo", "dubai"]);
 // 看板の中心からこの距離（px）までに置いた指は、その看板を押したことにする
 const NEAR_TAP = 40;
 // 正方形の絵の名前の対応表は daily/map-art.js（本編の地図の先読みと共通）
@@ -368,8 +369,8 @@ export function createMapScene(frame) {
     let x, y, scale = 1;
     if (overview) {
       const availableHeight = h * 0.61;
-      // 橙須の行き先は絵の内側（縦72%ぶん）に収まるので、そこが下の札に掛からない高さまで広げて看板どうしを離す（#5959）
-      const needed = mh * (stationLayout ? STATION_SPAN : 1);
+      // 描き直した街の行き先は絵の内側（縦72%ぶん）に収まるので、そこが下の札に掛からない高さまで広げて看板どうしを離す（#5959）
+      const needed = mh * (stationLayout || band && INNER_REGIONS.has(view.dataset.region) ? INNER_SPAN : 1);
       scale = band ? Math.min(Math.max(w / mw, availableHeight / needed), w / (mw * (1 - 2 * TALL_CROP)))
         : Math.min(w / mw, availableHeight / mh);
       x = (w - mw * scale) / 2;

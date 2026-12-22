@@ -1721,7 +1721,7 @@ await suite(suiteName, async (runCheck) => {
     }
   }
 
-  // #5959「マップの端にあると押しづらい」: 橙須の行き先は全章ぶん地図の内側にあり、全体表示でも指1本ぶん（44px）の大きさで、
+  // #5959「マップの端にあると押しづらい」: 行き先は全章ぶん地図の内側にあり、全体表示でも指1本ぶん（44px）の大きさで、
   // 隣の看板に隠れず、少し外した指はいちばん近い看板へ届く。
   await check("map-spots-easy-to-tap", async (page) => {
     await setupDaily(page, { weatherSeed: 0, allMapSpots: true });
@@ -1730,7 +1730,23 @@ await suite(suiteName, async (runCheck) => {
       return ["station", "minto", "choizap", "cafe", "axe_bar", "shishark", "tonari", "kannon", "shop", "naru", "adam", "ch5_to_tokyo", "rest", "c_station", "ch5_call"]
         .map(id => [id, ...osuStationPinPosition(id)]).concat([["work", ...osuStationPinPosition("", "work")]]);
     });
-    for (const [id, x, y] of places) assert(x >= 20 && x <= 80 && y >= 20 && y <= 80, `${id} は地図の端に置かない: ${x}, ${y}`);
+    // 同じ作り方で描き直した街も、端に置かず、どの2か所も全体表示で指1本ぶん離れる（横幅の11.3%で44px）
+    const redrawn = await page.evaluate(async (cities) => {
+      const { squarePinPosition } = await import("./js/looks/vertical/map-places.js");
+      return cities.map(([region, ...ids]) => ids.map(id => [`${region}/${id}`, ...squarePinPosition(region, id)]));
+    }, [
+      ["widehanga", "station", "ch2_c_station", "ch2_tournament_hall", "ch2_aquarium", "ch2_shop", "ch2_ageha", "ch2_sento", "ch2_kumicho", "ch2_rei", "rojiura_cinema", "trpg_bar", "ch5_lab"],
+      ["tokyo", "home", "shop", "saku", "mukai", "attic", "volk", "steve", "club", "gym", "park", "shrine", "kumogama", "ch5_to_dubai"],
+      ["dubai", "ch4_dubai_inn", "ch4_dubai_naru", "ch4_dubai_tour_desk", "ch4_dubai_souq", "ch4_dubai_mosque", "ch4_dubai_creek", "ch4_dubai_longlong", "ch4_dubai_alley", "ch4_dubai_festa",
+        "ch4_dubai_shop", "ch4_dubai_cafe", "ch4_dubai_practice", "ch4_dubai_dunes"],
+      ["dubai", "ch5_dubai_sheikh", "ch5_dubai_taiyo", "ch5_dubai_guest", "ch5_dubai_souq", "ch5_dubai_mosque", "ch5_dubai_creek", "ch5_dubai_alley", "ch5_dubai_shop", "ch5_dubai_noor_desk", "ch5_dubai_home"],
+    ]);
+    for (const city of [places, ...redrawn]) {
+      for (const [id, x, y] of city) assert(x >= 20 && x <= 80 && y >= 20 && y <= 80, `${id} は地図の端に置かない: ${x}, ${y}`);
+      for (const [i, [a, ax, ay]] of city.entries()) for (const [b, bx, by] of city.slice(i + 1)) {
+        assert(Math.hypot(ax - bx, ay - by) >= 11.3, `${a} と ${b} の看板が近すぎる: ${Math.hypot(ax - bx, ay - by).toFixed(1)}%`);
+      }
+    }
     const selected = () => page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot");
     const wide = async () => {
       await page.locator(t("vt-chip-wide")).tap();

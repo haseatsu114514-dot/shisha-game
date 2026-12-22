@@ -578,11 +578,11 @@
    "time": "day",
    "weather": "",
    "size": [
-    1254,
-    1254
+    2048,
+    2048
    ],
-   "luma": 151,
-   "blob": "644f3e1b869425d7342c2eb268786895a3482fdb",
+   "luma": 155,
+   "blob": "15b207ee15ba3d110f4f075687353523a5cdf06f",
    "accepted": "#5319 第4章と第5章のドバイ。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
    "prompt": "画像生成（#5319）。橙須の高架駅案01と従来のドバイの地図を参照し、建物を道路や中庭に向けた昼景。原寸でWebP品質96に変換。",
    "note": "クリークに沿った旧市街と高層街。屋敷は中庭向き。川を渡るとFESTAの裏手が見える。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
@@ -592,11 +592,11 @@
    "time": "dusk",
    "weather": "",
    "size": [
-    1254,
-    1254
+    2048,
+    2048
    ],
-   "luma": 122,
-   "blob": "9ec477e4acec8ff00a3b8209d7e42ab4500dbc3b",
+   "luma": 120,
+   "blob": "841f5ebffefb4bc880213869507270701a3719a5",
    "accepted": "#5319 第4章と第5章のドバイ。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
    "prompt": "画像生成（#5319）。同じ街の昼景を基にした、夜の行動枠に使う夕景。原寸でWebP品質96に変換。",
    "note": "クリークに沿った旧市街と高層街。屋敷は中庭向き。川を渡るとFESTAの裏手が見える。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
@@ -1312,11 +1312,11 @@
    "time": "day",
    "weather": "",
    "size": [
-    1800,
-    1800
+    2048,
+    2048
    ],
-   "luma": 139,
-   "blob": "d36ad4fe7d8e0be02cfa3ec6d8edf80f7f6ed3b1",
+   "luma": 155,
+   "blob": "0a634628cfaa3a750725ede3e4301ce4de5a12de",
    "accepted": "#5319 第3章と第5章の東京。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した昼景。3200×3200から縮小し、ゲーム用はWebP品質89。",
    "note": "東京駅前に空港バス、東京店の裏に配送車。高架沿いの木造店にmukaiと屋根裏。公園に抜ける路地に雲窯、池の中島に弁天堂。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
@@ -1326,11 +1326,11 @@
    "time": "night",
    "weather": "",
    "size": [
-    1800,
-    1800
+    2048,
+    2048
    ],
-   "luma": 62,
-   "blob": "0515b779903701bcf697fc4d96b0462b5bd7026e",
+   "luma": 97,
+   "blob": "f5bf23a9b39adcf0f75aa5d09455c3f2a9be1e3d",
    "accepted": "#5319 第3章と第5章の東京。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した夜景。3200×3200から縮小し、ゲーム用はWebP品質95。",
    "note": "東京駅前に空港バス、東京店の裏に配送車。高架沿いの木造店にmukaiと屋根裏。公園に抜ける路地に雲窯、池の中島に弁天堂。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
@@ -1606,11 +1606,11 @@
    "time": "day",
    "weather": "",
    "size": [
-    1800,
-    1800
+    2048,
+    2048
    ],
-   "luma": 143,
-   "blob": "fc2147bea88c651fc766cfd480928371e5f3e356",
+   "luma": 161,
+   "blob": "fa56b7437d9a4f21a378ea16f1cac0108d6dbb9c",
    "accepted": "#5319 第2章と第5章の柚ヶ谷。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した昼景。3200×3200から縮小し、ゲーム用はWebP品質89。",
    "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は路地の雑居ビル2階。1階の別店舗脇の外階段から、外廊下へ上がる。黒い鉄扉の脇に小さな表札とインターホン。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
@@ -1620,11 +1620,11 @@
    "time": "night",
    "weather": "",
    "size": [
-    1800,
-    1800
+    2048,
+    2048
    ],
-   "luma": 65,
-   "blob": "fcfe041876b32768cc19b646e88372696ccc687b",
+   "luma": 107,
+   "blob": "2d8b4db7b2aff91e5a0a57dddc08f6031f9fa4e2",
    "accepted": "#5319 第2章と第5章の柚ヶ谷。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した夜景。3200×3200から縮小し、ゲーム用はWebP品質95。",
    "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は路地の雑居ビル2階。1階の別店舗脇の外階段から、外廊下へ上がる。黒い鉄扉の脇に小さな表札とインターホン。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
