@@ -670,9 +670,12 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
     const ratio = el("small.fr-ratio", { dataset: { test: `mix-ratio-${id}` } });
     // パッケージのタップでも＋ボタンと同じく1g入れる（#5956）。処理は source.plus.run をそのまま共有し、
     // 容量・在庫・課題・交換の制限も＋と完全に同じにする。click のみで受け、長押しリピートは付けない（二重加算防止）。
-    const packageBtn = el("button.fr-package", { type: "button", dataset: { test: `mix-package-${id}` },
-      "aria-label": `${f?.short_name || f?.name || id}を1g足す（パッケージ）`, onclick: source.plus.run,
-    }, [flavorPackageArt(id, 54)]);
+    // スマホ横持ちの旧配置は、行の左側（パッケージの上まで）が特徴を開くボタンなので、絵のまま置く（css/craft-phone.css）。
+    const packageArt = flavorPackageArt(id, 54);
+    const packageBtn = document.documentElement?.dataset?.density === "phone" ? el("span.fr-package", [packageArt])
+      : el("button.fr-package", { type: "button", dataset: { test: `mix-package-${id}` },
+        "aria-label": `${f?.short_name || f?.name || id}を1g足す（パッケージ）`, onclick: source.plus.run,
+      }, [packageArt]);
     const row = el("div.flavor-row", { dataset: { flavor: id, limit: source.limit } }, [
       packageBtn,
       el("div.fr-name", [
