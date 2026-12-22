@@ -114,3 +114,88 @@ slide("s6", "night",
   shot("heat-azure", [62, 338, 250, 164], [622, 918, 424], { cls: "frame", css: "transform:rotate(1.5deg)" }),
   at(44, 1256, "変わるのは見た目だけ。性能はそのまま。", "lead", "font-size:36px"),
   logo(826, 1238, 220));
+
+// ================================================================ 「制作中」版（s7〜s10）
+// making/ は立体モデルの途中段階（線・かたち・色）と、作り直す前の案。ゲームの絵と同じ角度なので重なる
+const hand = (left, top, size, text, cls = "", css = "") => at(left, top, text, "hand " + cls, `font-size:${size}px;${css}`);
+const tape = (left, top, deg = -4, cls = "", css = "") => at(left, top, "", "tape " + cls, `transform:rotate(${deg}deg);${css}`);
+const making = (file, left, top, W, css = "") => `<img class="abs" src="making/${file}.webp" style="left:${left}px;top:${top}px;width:${W}px;${css}">`;
+/** 紙に印刷した画面写真。白い余白つき */
+const print = (name, crop, [left, top, W], deg = 0) => {
+  const h = crop[3] * W / crop[2];
+  return at(left, top, shot(name, crop, [14, 14, W]), "sheet", `width:${W + 28}px;height:${h + 28}px;transform:rotate(${deg}deg)`);
+};
+const pen = (left, top, w, h, d, css = "") => `<svg class="abs" style="left:${left}px;top:${top}px;overflow:visible;${css}" width="${w}" height="${h}" fill="none" stroke="#d8263f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+
+// ---------------------------------------------------------------- 7 表紙: 1本を線・かたち・色に割る
+const big = [150, -66, 780];
+slide("s7", "mat",
+  print("pull-ageha", [128, 130, 170, 150], [22, 40, 316], -5), tape(80, 14, -9),
+  print("menu", [18, 168, 358, 192], [712, 66, 316], 4), tape(780, 40, 6, "l"),
+  making("ageha-wire", ...big, "clip-path:polygon(0 0,45% 0,33% 100%,0 100%)"),
+  making("ageha-clay", ...big, "clip-path:polygon(45% 0,63% 0,51% 100%,33% 100%)"),
+  making("ageha-color", ...big, "clip-path:polygon(63% 0,100% 0,100% 100%,51% 100%)"),
+  at(150, -66, "", "", "width:780px;height:1235px;background:var(--yellow);clip-path:polygon(44.7% 0,45.3% 0,33.3% 100%,32.7% 100%)"),
+  at(150, -66, "", "", "width:780px;height:1235px;background:var(--yellow);clip-path:polygon(62.7% 0,63.3% 0,51.3% 100%,50.7% 100%)"),
+  hand(34, 850, 50, "線で<br>組んで、", "", "color:#fff;transform:rotate(-5deg)"), hand(806, 836, 50, "色を<br>のせる。", "", "color:#fff;transform:rotate(4deg)"),
+  at(-40, 1010, "", "", "width:1160px;height:212px;background:var(--yellow);transform:rotate(-2.4deg);box-shadow:0 -8px 0 #fff"),
+  at(50, 1032, `<h1 style="font-size:136px;color:var(--ink);transform:rotate(-2.4deg)">スキン、制作中。</h1>`),
+  hand(50, 1256, 44, "吸い口も、ホースも、トングも。", "", "color:#fff"),
+  logo(806, 1238, 236));
+
+// ---------------------------------------------------------------- 8 1本ができるまで
+const stage = (who, row, tipId) => ["wire", "clay", "color"].map((m, i) => {
+  const left = 34 + i * 348, top = 214 + row * 386, bg = ["#241038", "#8f86a3", "#fffdf6"][i];
+  return at(left, top, m === "color" ? tip(tipId, [38, 10, 240], { keep: .56 }) : `<div class="art abs" style="left:38px;top:10px;width:240px;height:354px"><img src="making/${who}-${m}.webp" style="width:240px"></div>`,
+    "", `width:316px;height:364px;overflow:hidden;background:${bg};border:10px solid #fffdf6;box-shadow:0 10px 22px #12042a99;transform:rotate(${[-1.2, .8, -.6][(i + row) % 3]}deg)`);
+});
+slide("s8", "mat",
+  at(44, 26, `<h1 style="font-size:92px">1本が<em>できるまで。</em></h1>`),
+  ["① 線で組む", "② かたちを見る", "③ 色をのせる"].map((t, i) => hand(50 + i * 348, 148, 42, t, "", "color:#fff")),
+  stage("ageha", 0, "bond_ageha_a"), stage("minto", 1, "bond_minto_a"),
+  hand(50, 1014, 46, "④ ゲームで、くわえてみる", "", "color:var(--yellow)"),
+  print("pull-ageha", [156, 210, 140, 58], [34, 1092, 470], -1.2), print("pull-minto", [156, 210, 140, 58], [548, 1092, 470], 1));
+
+// ---------------------------------------------------------------- 9 作り直し
+const redo = (row, [who, before, note, after, name, color]) => {
+  const top = 214 + row * 366;
+  return at(28, top, `
+    <div class="abs" style="left:18px;top:16px;width:270px;height:310px;background:#ddd6e6"></div>
+    ${making(before, 48, 14, 208, "filter:saturate(.75)")}
+    ${pen(26, 84, 256, 212, "M128 6C54 -2 4 48 8 112C12 180 74 208 136 204C206 200 252 156 246 92C240 36 188 4 112 12")}
+    ${hand(312, 58, 48, note, "red", "transform:rotate(-3deg)")}
+    ${pen(330, 224, 250, 60, "M4 34C70 12 150 12 232 34M196 6L236 35L192 58")}
+    <div class="abs" style="right:18px;top:16px;width:372px;height:310px;background:${color}"></div>
+    ${tip(after, [708, 8, 210], { keep: .56 })}
+    <div class="abs" style="right:18px;bottom:16px;width:372px;height:54px;background:var(--ink);color:#fff;font-size:27px;line-height:52px;padding:0 16px;white-space:nowrap">${who}<span style="position:absolute;right:16px;color:var(--yellow)">${name}</span></div>`,
+    "sheet", `width:1024px;height:342px;transform:rotate(${[-.6, .5, -.4][row]}deg)`);
+};
+slide("s9", "mat",
+  at(44, 24, `<h1 style="font-size:92px">1回じゃ、<em>決まらない。</em></h1>`),
+  hand(50, 142, 42, "直しメモと、できあがり。", "", "color:#fff"),
+  [["サメちゃん", "before-samechan", "もっとサメを<br>可愛く！", "bond_samechan_a", "コロンブレ", "#8fc6f2"],
+    ["アダム", "before-adam", "りんごの<br>形が変", "bond_adam_a", "双子の林檎", "#f3b2a8"],
+    ["つむぎ", "before-tsumugi", "花じゃなくて、<br>棘をメインに", "bond_tsumugi_a", "棘の薔薇", "#d9b6d3"]].map((r, i) => redo(i, r)),
+  tape(420, 190, -3), tape(700, 556, 4, "l"), tape(300, 922, -2));
+
+// ---------------------------------------------------------------- 10 制作メモ: 対応パーツと入手経路を1枚で
+const note = (left, top, w, h, deg, html) => at(left, top, html, "sheet", `width:${w}px;height:${h}px;transform:rotate(${deg}deg)`);
+slide("s10", "mat",
+  at(44, 26, `<h1 style="font-size:96px">スキン<em>制作メモ</em></h1>`), logo(820, 34, 226),
+  note(28, 170, 1024, 636, -.6, `
+    ${hand(30, 16, 50, "どこが変わる？")}
+    ${shot("home-samechan", [30, 252, 330, 190], [30, 92, 730])}
+    ${shot("heat-azure", [84, 398, 124, 100], [784, 92, 212])}
+    ${pen(474, 420, 90, 90, "M46 4C16 2 2 24 4 46C8 76 40 84 62 72C88 56 86 14 40 6")}
+    ${hand(500, 522, 44, "吸い口　40種", "red")}${pen(526, 500, 20, 30, "M2 2L12 22")}
+    ${hand(784, 270, 44, "トング", "red")}${hand(784, 322, 38, "10色＋？", "red")}
+    ${hand(784, 404, 44, "ホース", "red")}${hand(784, 456, 38, "10色＋？", "red")}${pen(664, 316, 114, 112, "M110 108C60 104 20 72 6 10M-8 30L5 8L26 20")}
+    ${hand(74, 522, 44, "ハンドル　ひみつ", "red")}${pen(300, 478, 20, 44, "M10 42L6 4")}`),
+  tape(420, 146, -3),
+  note(28, 832, 1024, 486, .5, `
+    ${hand(30, 16, 50, "どうやって手に入る？")}
+    ${shot("kuji-b", [14, 172, 362, 263], [30, 94, 370])}
+    ${shot("gift-minto", [68, 176, 254, 263 * 254 / 362], [424, 94, 370])}
+    <div class="abs" style="left:818px;top:94px;width:176px;height:269px;background:#241038;color:var(--yellow);font:400 110px/255px Dela;text-align:center">？</div>
+    ${hand(30, 382, 42, "くじを引く", "red")}${hand(424, 382, 42, "仲良くなる", "red")}${hand(818, 382, 42, "最後の1玉", "red")}`),
+  tape(660, 808, 3, "l"));
