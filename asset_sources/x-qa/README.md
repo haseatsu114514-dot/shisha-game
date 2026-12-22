@@ -12,6 +12,16 @@ Xで1回につき1枚ずつ使う一問一答。初回の6案と[追加の70案]
 
 [初回の6枚](cards)と[追加のおすすめ12枚](picks)は出力済み。[代替テキスト](ALT.md)も用意。二股の回でアワード名は伏せたままにする。つむぎの回は第1章のエピソードに触れる。
 
+## A01 とろくろミニゲームの組み合わせ（2026-12-22）
+
+オーナー「ろくろを回すところからです　の画像欲しい　あとろくろミニゲームの画像も込みで」用。どれも1600×900。
+
+- [問答だけ](picks/suien-A01.png)
+- [問答＋ゲーム画面](rokuro/suien-A01-rokuro.png)
+- [土から焼き上がりまでの8工程](rokuro/rokuro-steps.png)
+
+ゲーム画面は `remake/previews/rokuro/` を縦390×844で撮ったもの（[元の画面](rokuro/shots)）。文字や切り出しを変えるときは [build.cjs](rokuro/build.cjs) を直し、リポジトリのルートで `node asset_sources/x-qa/rokuro/build.cjs`。
+
 ## 投稿本文案
 
 ```text
