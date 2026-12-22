@@ -463,6 +463,8 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     homeTrials: (await import("../js/core/growth-memory.js")).homeTrials, ownedFlavorIds: shop.ownedFlavorIds,
     // 自分の一杯に名前をつける（RCP01）。レシピ帳から作る夜は聞かないので、小窓が出たら落とす
     ownRecipes: (await import("../js/core/own-recipes.js")).ownRecipes, sameMix: (await import("../js/core/own-recipes.js")).sameMix,
+    // 途中のひらめき（RCE06）は recipe_encounters.mjs で確かめる
+    homeRecipeIdea: async () => null, learnHomeIdea: () => assert.fail("no idea on these nights"),
     asksOwnName: home.asksOwnName, keepOwnRecipe: () => assert.fail("a night from the recipe book asks for no name"),
     recipeMix: home.recipeMix, homeShishaOffer: home.homeShishaOffer, applyHomeShisha: home.applyHomeShisha,
     isSampleRecipe: (await import("../js/core/recipe-book.js")).isSampleRecipe,

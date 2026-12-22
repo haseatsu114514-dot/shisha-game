@@ -1,8 +1,9 @@
 // 日常・スポットで通常発見のレシピを知る会話（RCE01・daily/recipe-encounters.js）を、縦画面の本編で確かめる。
 // 1) 地図から EDEN に通う → いつもの小会話の後に「何が入ってるんですか」と訊く → レシピ帳に載る。代金・好感度は来店のぶんだけ。
 //    その後の休みの日は、間が空くまで出ない。
-// 2) 23本すべてが本物の会話の画面で読め、レシピ帳の頁に「どこで知ったか」が残る。資源は増えない。
+// 2) 37本すべてが本物の会話の画面で読め、レシピ帳の頁に「どこで知ったか」が残る。資源は増えない。
 // 3) 会話の途中でLOADしたら、何も残さない。長い話の後・味の不調の間は出ない。
+// 4) 寝る前の家シーシャの途中で、今夜とは別の一台が浮かぶ（RCE06）。画面を通した一晩は home_shisha.mjs。
 // 店を訪ねるほかの検査では support.mjs が居合わせる人と一緒に止めているので、この検査だけ "suien_recipe_encounters" を "on" にする。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
@@ -104,10 +105,13 @@ await suite("recipe-encounters", async check => {
     const rows = await page.evaluate(async () => {
       const { core, encounters, model, engine, data } = R;
       const { recipeDetails } = await import("./js/daily/status.js");
+      const { isRainy } = await import("./js/daily/weather.js");
       const rows = [];
       for (const recipe of model.meetRecipes(data.DB.recipes)) for (const pick of recipe.id === "mix_050" ? [0, 1] : [0]) {
         const { meet } = recipe;
         const s = R.fresh(meet.chapters[0], 30, { slot: meet.slot || 0 });
+        // 雨の日の会話は雨の日に、ほかは晴れた日に読む
+        while (isRainy() !== !!meet.rain) s.weatherSeed = (s.weatherSeed || 0) + 1;
         for (const other of model.meetRecipes(data.DB.recipes)) if (other !== recipe) s.recipes[other.id] = { day: 1, home: true };
         engine.vnTest.choose = () => pick;
         const resources = () => JSON.stringify([s.money, s.stamina, s.slot, s.stats, s.affinity, s.growth?.xp]);
@@ -121,7 +125,7 @@ await suite("recipe-encounters", async check => {
       }
       return rows;
     });
-    assert.equal(rows.length, 24);
+    assert.equal(rows.length, 38);
     for (const row of rows) {
       assert.equal(row.read, true, row.id);
       assert.equal(row.again, false, `${row.id}: only once`);
@@ -130,6 +134,35 @@ await suite("recipe-encounters", async check => {
       assert.ok(row.detail.includes(row.origin) && row.detail.includes("DAY 30"), `${row.id}: ${row.detail}`);
       for (const n of row.ratio) assert.ok(row.detail.includes(` ${n}`), row.id);
     }
+  }, PHONE);
+
+  await check("a-different-bowl-comes-to-mind-during-the-home-shisha", async page => {
+    // すべての台本: 今夜の葉の名前が入り、別の一台として記帳される
+    await prepareDirect(page);
+    const rows = await page.evaluate(async () => {
+      const { core, encounters, model, engine, data } = R;
+      const rows = [];
+      const night = async (chapter, recipe, mix, random) => {
+        const s = R.fresh(chapter, 30);
+        for (const other of data.DB.recipes) if (other.meet && other !== recipe) s.recipes[other.id] = { day: 1, home: true };
+        const idea = await encounters.homeRecipeIdea(mix, { random });
+        if (idea) await engine.play({ dialogue_id: "home_shisha_night", metadata: {}, lines: idea.lines });
+        if (idea) encounters.learnHomeIdea(s, idea)();
+        rows.push({ id: recipe.id, found: idea?.recipe.id, text: idea?.lines.map(line => line.text || "").join("／"), entry: s.recipes[recipe.id],
+          day: s.flags._recipe_home_day, again: await encounters.homeRecipeIdea(mix) });
+      };
+      for (const recipe of model.homeIdeaRecipes(data.DB.recipes)) await night(recipe.meet.chapters.at(-1), recipe, { [recipe.flavors[0]]: 12 }, () => 0);
+      const missed = data.DB.recipes.find(recipe => recipe.id === "mix_237");
+      for (const at of [0, .4, .9]) await night(5, missed, { hazelnut: 8, mint: 4 }, () => at);
+      return rows;
+    });
+    assert.equal(rows.length, 15);
+    for (const row of rows) {
+      assert.equal(row.found, row.id);
+      assert.doesNotMatch(row.text, /[{}]|undefined/, row.text);
+      assert.deepEqual([row.entry, row.day, row.again], [{ day: 30, memory: true }, 30, null], row.id);
+    }
+    assert.ok(rows.at(-1).text.includes("ヘーゼルナッツ") && rows.at(-1).text.includes("三時のかくれんぼ"), rows.at(-1).text);
   }, PHONE);
 
   await check("nothing-is-left-after-a-load-and-heavy-visits-stay-quiet", async page => {
@@ -166,7 +199,7 @@ await suite("recipe-encounters", async check => {
     assert.equal(result.retry, true, "the scene is still there next time");
   }, PHONE);
 
-  // 初めての買い物で一度だけ出る、レシピ帳の見本への案内（#5265。ほかの検査では support.mjs が止めている）
+  // 初めての買い物で一度だけ出る、サンプルレシピへの案内（#5265。ほかの検査では support.mjs が止めている）
   await check("sample-guide-once-at-the-first-own-shopping", async page => {
     await arm(page);
     await seedDaily(page);
@@ -174,7 +207,7 @@ await suite("recipe-encounters", async check => {
     const guide = page.locator(t("recipe-sample-guide-view"));
     await go(page, "shop");
     await guide.waitFor({ state: "attached", timeout: 30000 });
-    assert.match(await page.locator("#modal.show").textContent(), /評価に関係ない/);
+    assert.match(await page.locator("#modal.show").textContent(), /サンプルレシピ[\s\S]*評価に関係ない[\s\S]*オリジナルレシピ/);
     await guide.evaluate(node => node.click());
     await page.locator(t("recipe-sample-guide-go")).waitFor({ state: "attached" });
     const list = await page.locator(".shop-sample-guide").textContent();

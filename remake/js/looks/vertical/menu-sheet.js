@@ -9,7 +9,7 @@ const ROWS = new Set([
 ]);
 const INLINE = new Set([
   "dm-cover", "dm-vitals", "dm-limit", "dm-days-left", "dm-time", "dm-compare-arrow", "dm-current",
-  "dm-model-end", "equipment-set-name",
+  "dm-model-end", "equipment-set-name", "dm-recipe-ratio", "recipe-kind-tag",
 ]);
 const part = (tag, kind, classes, attrs, children) =>
   el(tag, { ...attrs, class: classes, dataset: { ...attrs.dataset, kind } }, children);

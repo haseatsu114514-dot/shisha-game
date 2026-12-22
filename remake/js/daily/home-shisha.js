@@ -22,6 +22,7 @@ import { evaluateMix, goldenLabel, MIX_BASE_SCORE } from "../craft/steps.js";
 import { homeTrials, rememberHomeTrial } from "../core/growth-memory.js";
 import { ownRecipes, ownRecipeOf, sameMix } from "../core/own-recipes.js";
 import { keepOwnRecipe } from "./own-recipe.js";
+import { homeRecipeIdea, learnHomeIdea } from "./recipe-encounters.js";
 import { rememberedRatio, isSampleRecipe } from "../core/recipe-book.js";
 import { HOME_GRAMS, mixPercents, recipeGrams } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
@@ -227,7 +228,7 @@ const FLAVOR_IMPRESSIONS = {
 export { tasteDistant };
 
 /** 場面の台本（地の文＋はじめの心の声）。全角48字以内・手動改行なし */
-export function homeShishaDialogue(result, rig, random = Math.random, { distant = false, rainy = false } = {}) {
+export function homeShishaDialogue(result, rig, random = Math.random, { distant = false, rainy = false, idea = null } = {}) {
   // くじ限定の台（KJ05）は元の台（base）の地の文を使う
   const intros = INTROS[rig.id] || INTROS[DB.equipById?.[rig.id]?.base] || INTROS.home_rig_set;
   const impressions = distant ? ["（……香りが遠い。今は味の輪郭をうまく受け取れない）"]
@@ -241,8 +242,10 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
   const image = result.info?.recipe?.impression;
   if (!distant && image) lines.push({ speaker: "hajime", face: "normal", text: `（……なんだろう。今、${image}を思い出した）` });
   if (!distant) lines.push(...researchLines(result.research, result.mix));
+  // 今夜とは別の一台が浮かぶ夜（RCE06・daily/recipe-encounters.js）。独り言が長くならないよう、雨の一言は次の夜に回す
+  if (idea && !distant) lines.push(...idea.lines);
   // 雨の夜は、味が違う気がする（RNY03。本当かどうかは言い切らない）
-  if (rainy && !distant) lines.push({ speaker: "hajime", face: "normal", text: "（雨の夜は、なんだかうまい気がする。……気のせいかな）" });
+  else if (rainy && !distant) lines.push({ speaker: "hajime", face: "normal", text: "（雨の夜は、なんだかうまい気がする。……気のせいかな）" });
   lines.push({ type: "sfx", id: "crackle" });
   lines.push({ speaker: "hajime", face: "normal", text: distant
     ? "（また香りを感じられる日に。片付けたら今日は寝よう）"
@@ -485,13 +488,19 @@ export async function runHomeShisha({ eve = false } = {}) {
   if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
   if (result.research?.level === "found") toast(`📖 ${result.info.recipe ? "レシピ帳に書き加えた" : "配合の勘で発見"}「${result.research.recipe.name}」`, { kind: "good", se: "page" });
   if (result.rainBonus) toast("☔ 雨の夜に適温で仕上げた。熟練度が多めに育つ", { kind: "good" });
-  await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant(), rainy }));
+  // 今夜の配合でレシピを見つけた・ヒントの一台に近づいた夜は、別の一台を重ねない
+  const idea = result.research ? null : await homeRecipeIdea(result.mix, { rain: rainy });
   if (state !== owner) return true;
+  const read = await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant(), rainy, idea }));
+  if (state !== owner) return true;
+  const notifyIdea = idea && read && !read.cancelled ? learnHomeIdea(owner, idea) : null;
+  if (notifyIdea) save();
   // 自動で進める検査（ターボ）では聞かない
   if (!vnTest.turbo && asksOwnName(result, owner, { fromBook })) {
     await keepOwnRecipe(result.mix);
     if (state !== owner) return true;
   }
+  notifyIdea?.();
   notifyMastery(result.masteryGains, result.mix);
   save();
   return true;

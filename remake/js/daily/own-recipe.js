@@ -25,7 +25,7 @@ async function askName({ title, mix, value = "", confirm, cancel, test }) {
   // 変換を決める Enter では閉じない。書き終えたらキーボードをしまうだけにする
   input.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing) input.blur(); });
   const parts = [el("p.own-name-mix", { text: ownMixText(mix) }), input,
-    el("p.own-name-note", { text: "名前は、レシピ帳でいつでも変えられる。" })];
+    el("p.own-name-note", { text: "オリジナルレシピとして残る。名前は、レシピ帳でいつでも変えられる。" })];
   const ok = await modal({ title, className: "own-name-dialog", body: () => el("div.own-name-body", parts),
     verticalSheet: { tree: { tag: "div", cls: "own-name-body", children: parts } },
     options: [{ label: confirm, value: true, primary: true, test: `${test}-ok` }, { label: cancel, value: false, test: `${test}-cancel` }] });
@@ -38,8 +38,8 @@ export async function keepOwnRecipe(mix, { day } = {}) {
   const name = await askName({ title: "名前をつける", mix, confirm: "レシピ帳に残す", cancel: "残さない", test: "own-recipe" });
   if (name === null || state !== owner) return null;
   const entry = addOwnRecipe(owner, { name, mix, ...(day ? { day } : {}) });
-  if (entry) toast(`📖 レシピ帳に残した「${entry.name}」`, { kind: "good", se: "page" });
-  else toast("レシピ帳の自分の一杯がいっぱい。使わない一杯を外すと残せる", { kind: "warn" });
+  if (entry) toast(`📖 オリジナルレシピ「${entry.name}」をレシピ帳に残した`, { kind: "good", se: "page" });
+  else toast("オリジナルレシピがいっぱい。使わない一杯を外すと残せる", { kind: "warn" });
   return entry;
 }
 

@@ -1,8 +1,13 @@
 // 家・大会での発見と、交流で教わった一台は同じレシピ帳に一度だけ載せる。
 export const RESEARCH_FLAG = "_home_research";
 
+/** 画面での呼び名（2026-12-22 オーナー「名称はサンプルレシピとかにする　自分で決めるのはオリジナルレシピ」・RCE07）。
+ * ゲームに元からある配合（data/recipes.json。最初から載る3件も、見つけた・教わった一台も）は「サンプルレシピ」、
+ * 自分で組んで名前をつけた一杯（state.ownRecipes）は「オリジナルレシピ」。一覧や札では「サンプル」「オリジナル」と短く書く。 */
+export const recipeKindTag = own => own ? "オリジナル" : "サンプル";
+
 /** 製品版の3区分（#5265・2026-12-22）。data/recipes.json の tier が正本。
- * sample=見本（最初から帳面で見られる。作っても発見として再登録しない）／
+ * sample=入門用（最初から帳面で見られる。作っても発見として再登録しない）／
  * discovery=通常の自力発見／story=交流・物語（解禁条件は従来どおり）。
  * tier の無いレシピは研究資料として保管し、発見・気づきの判定対象にしない。 */
 export const isSampleRecipe = (recipe) => recipe?.tier === "sample";
@@ -37,6 +42,14 @@ export const sceneRecipeNote = recipe => recipe.scene_unlock ? `recipe_scene_${r
 /** 日常・スポットでのひらめき、人づて、他の店で訊いた会話（recipe.meet・daily/recipe-encounters.js）のメモ。 */
 export const recipeMeetNote = recipe => recipe?.meet ? `recipe_meet_${recipe.id}` : null;
 export const recipeMeetRead = (save, recipe) => !!recipe?.meet && !!save?.flags?.[`_note_${recipeMeetNote(recipe)}`];
+/** 寝る前の家シーシャの途中でひらめいた時のメモ（RCE06）。場所の会話（recipe_meet_*）とは別の印にして、出どころを書き分ける。 */
+export const recipeHomeNote = recipe => recipe?.meet ? `recipe_home_${recipe.id}` : null;
+/** 読んだメモの出どころの一行。通知の詳細に使う。 */
+export const recipeNoteOrigin = (recipe, note) => !note || !recipe?.meet ? ""
+  : note === recipeHomeNote(recipe) ? "家シーシャの途中でひらめいた配合" : note === recipeMeetNote(recipe) ? recipe.meet.origin || "" : "";
+/** レシピ帳に残す出どころの一行。まだ読んでいなければ ""。 */
+export const recipeMetOrigin = (save, recipe) => [recipeHomeNote(recipe), recipeMeetNote(recipe)]
+  .filter(note => note && save?.flags?.[`_note_${note}`]).map(note => recipeNoteOrigin(recipe, note))[0] || "";
 export const sceneRecipeRead = (save, recipe) => !!save?.flags?.[`_note_${sceneRecipeNote(recipe)}`];
 
 /** free_discovery は先に家や大会でも見つかる。人物のメモは場面を読んだ後だけ。 */
@@ -49,7 +62,8 @@ export function completeRecipeNote(save, recipe, note, day = save.day) {
   save.flags[`_note_${note}`] = true;
   if (recipe.memo_after?.note === note || recipe.scene_unlock === "research") return null;
   // 自分のひらめきは思い出、教わった・訊いた一台は交流として記帳する
-  const own = recipe.scene_unlock === "memory" || (recipe.meet?.kind === "idea" && note === recipeMeetNote(recipe));
+  const own = recipe.scene_unlock === "memory" || (recipe.meet?.kind === "idea" && note === recipeMeetNote(recipe))
+    || !!recipe.meet && note === recipeHomeNote(recipe);
   return recordRecipe(save, recipe, { day, via: own ? "memory" : "social" });
 }
 

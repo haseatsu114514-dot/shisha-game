@@ -2191,6 +2191,13 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   &::after { content: ""; grid-area: 1 / 2 / 3; width: 7px; height: 7px; rotate: 45deg; border: solid var(--violet); border-width: 2px 2px 0 0; }
   &:is(:active, :focus-visible) { background: var(--wash); }
 }
+/* ゲームに元からある配合か、自分で組んで名前をつけた一杯か（RCE07）。優劣に見えないよう、どちらも同じ形の小さな札にする。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-recipe-kind-tag {
+  display: inline-block; margin-right: 7px; padding: 0 5px; border: 1px solid currentcolor; border-radius: 3px;
+  color: var(--plum); font: 700 max(11px, calc(1.2 * var(--u)))/1.5 var(--gothic); vertical-align: 1px; white-space: nowrap;
+  &.s-own { color: var(--violet); }
+}
+.vt-shell[data-sheet="menu"] .vt-sheet-host .rs-h4 > .s-recipe-kind-tag { margin: 0 0 0 9px; vertical-align: 3px; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-own-actions { gap: 10px; margin-top: 12px; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-own-actions > .rs-btn { flex: 1; min-height: 44px; justify-content: center; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-trial { align-items: flex-start; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--hairline); }

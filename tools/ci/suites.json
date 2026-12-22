@@ -1545,13 +1545,14 @@
     },
     {
       "id": "recipe-encounters-browser",
-      "title": "Everyday recipe scenes on the real daily loop: ask at EDEN, three-day gap, recipe book page, all scenes, LOAD",
+      "title": "Everyday recipe scenes on the real daily loop: ask at EDEN, three-day gap, recipe book page, all scenes, home ideas, LOAD",
       "kind": "browser",
       "weight": 0.4,
       "timeout": 5,
       "paths": [
         "remake/js/daily/recipe-encounters.js",
         "remake/js/daily/recipe-encounters-model.js",
+        "remake/js/daily/home-shisha.js",
         "remake/js/daily/calendar.js",
         "remake/js/core/recipe-book.js",
         "data/recipes.json",

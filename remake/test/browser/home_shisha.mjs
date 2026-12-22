@@ -225,6 +225,7 @@ await suite("home-shisha", async check => {
     assert.equal(await page.locator(t("sheet-menu-home-trials")).count(), 0);
     const rows = await page.locator(".s-dm-recipe-row").allInnerTexts();
     assert.deepEqual(rows.slice(-3).map(text => text.split("\n")[0]), ["レモンとミント", "<b>宿題</b>の夜", "スミさんの基本形"], "one book, newest first");
+    assert.deepEqual(await page.locator('.s-dm-recipe-row [data-test$="recipe-kind"]').allInnerTexts().then(tags => tags.slice(-3)), ["オリジナル", "オリジナル", "サンプル"], "RCE07");
     await hit("sheet-recipe-own_1");
     assert.match(await page.locator(t("sheet-recipe-detail")).innerText(), /AH レモン 7g ／ AH バニラ 5g[\s\S]*レモン 7：バニラ 5[\s\S]*DAY 6/);
     await hit("sheet-own-recipe-rename");
@@ -238,6 +239,35 @@ await suite("home-shisha", async check => {
     await page.locator(t("sheet-recipe-own_2")).waitFor();
     assert.deepEqual((await own()).map(entry => entry.name), ["レモンとミント"]);
     assert.deepEqual(await page.evaluate(() => __remake.state.recipes), { sumi_basic: { day: 2, home: true } }, "discoveries stay as they were");
+  }, touch);
+
+  // 吸っている途中で、今夜とは別の一台が浮かぶ（RCE06）。今夜の一杯は、そのままオリジナルレシピに残せる
+  await check("another-bowl-comes-to-mind", async page => {
+    const hit = id => page.locator(t(id)).tap();
+    await page.evaluate(async () => {
+      localStorage.setItem("suien_recipe_encounters", "on"); // ほかの検査では support.mjs が止めている
+      const core = await import("./js/core/state.js"), s = core.newGame(), vn = await import("./js/vn/engine.js");
+      Object.assign(s, { day: 6, phase: "daily", slot: 2, stamina: 100, flavorStock: { orange: 20, vanilla: 20 } });
+      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
+      s.owned.push("home_rig_set");
+      window.said = []; vn.hooks.onLine = (scene, line) => said.push(line.text);
+      (await import("./js/core/ui.js")).clearScreen();
+    });
+    await offer(page); await hit("vt-home-shisha-mix");
+    for (const [id, grams] of [["orange", 7], ["vanilla", 5]]) for (let i = 0; i < grams; i++) await hit(`vt-home-leaf-${id}`);
+    await hit("vt-home-mix-ok");
+    for (let i = 0; i < 80 && !await page.locator(t("sheet-own-recipe-ok")).count(); i++) {
+      const { width, height } = page.viewportSize(); await page.touchscreen.tap(width / 2, height * .62); await page.waitForTimeout(250);
+    }
+    const night = await page.evaluate(() => ({ said, recipes: __remake.state.recipes, day: __remake.state.flags._recipe_home_day }));
+    const [idea] = Object.keys(night.recipes);
+    assert(["mix_041", "mix_045", "mix_054"].includes(idea), `バニラから浮かぶ一台: ${idea}`);
+    assert.deepEqual([night.recipes, night.day], [{ [idea]: { day: 6, memory: true } }, 6], "one idea in one night");
+    assert(night.said.some(text => text.includes("バニラ")) && !night.said.some(text => /[{}]/.test(text)), JSON.stringify(night.said));
+    assert.match(night.said.at(-1), /今日は寝よう/, "the night still ends the same way");
+    await hit("sheet-own-recipe-ok");
+    await page.waitForFunction(() => homeDone === true);
+    assert.deepEqual(await page.evaluate(() => __remake.state.ownRecipes.map(entry => entry.name)), ["オレンジとバニラ"]);
   }, touch);
 
   await check("all-discovered-recipe-details", async page => {
@@ -288,9 +318,9 @@ await suite("home-shisha", async check => {
       await page.locator(t("sheet-menu-agenda")).waitFor();
       if (label === "portrait") await guardRecipeBook(page, options.viewport);
       await openRecipes(page);
-      // 見本3件（#5265）は記帳前から先頭に並ぶ。見つけた2件はその後
-      const shown = await page.locator('[data-recipe]').evaluateAll(rows => rows.map(row => [row.dataset.recipe, /見本/.test(row.textContent)]));
-      assert.deepEqual(shown, [...samples.map(id => [id, true]), ["sumi_basic", false], ["lime_second_puff", false]]);
+      // 入門用の3件（#5265）は記帳前から先頭に並ぶ。見つけた2件はその後。どれもサンプルレシピ（RCE07）
+      const shown = await page.locator('[data-recipe]').evaluateAll(rows => rows.map(row => [row.dataset.recipe, row.querySelector('[data-test$="recipe-kind"]').textContent]));
+      assert.deepEqual(shown, [...samples, "sumi_basic", "lime_second_puff"].map(id => [id, "サンプル"]));
       assert.equal(await page.locator(t("sheet-recipe-peach_sorbet")).count(), 0, "未発見は名前も操作も出さない");
       assert.equal(await page.locator(t("sheet-recipe-secret_probe")).count(), 0, "未知・裏レシピの保存IDを露出しない");
       const search = page.getByRole("searchbox", { name: "レシピ名や葉の名前で検索" });

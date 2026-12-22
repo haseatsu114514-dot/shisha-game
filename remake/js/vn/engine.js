@@ -1,5 +1,5 @@
 import { portraitOnly, stageParked } from "../core/portrait-mode.js";
-import { completeRecipeNote, recipeGiftNote, recipeMeetNote, sceneRecipeNote, sceneRecipeRead } from "../core/recipe-book.js";
+import { completeRecipeNote, recipeGiftNote, recipeMeetNote, recipeNoteOrigin, sceneRecipeNote, sceneRecipeRead } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -707,7 +707,7 @@ function finish(cancelled = false) {
     const addMemory = recipe.free_discovery && !sceneRecipeRead(state, recipe);
     if (completeRecipeNote(state, recipe, note)) {
       const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
-      const met = note === recipeMeetNote(recipe) && recipe.meet.origin;
+      const met = recipeNoteOrigin(recipe, note);
       if (met || recipe.inspiration || recipe.occasion) {
         const where = recipe.inspiration ? `${recipe.inspiration}でひらめいた` : recipe.occasion;
         toast(`「${recipe.name}」をレシピ帳に追加`, {

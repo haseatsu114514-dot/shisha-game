@@ -93,7 +93,7 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   assert.equal(asksOwnName(result(mine, { again: true }), s), false);
   assert.equal(asksOwnName(result({ lemon: 12 }), s), false);
   assert.equal(asksOwnName(null, s), false);
-  assert.equal(asksOwnName(result({ blueberry: 8, vanilla: 4 }), s), false, "見本と同じ配合には、もう名前がある");
+  assert.equal(asksOwnName(result({ blueberry: 8, vanilla: 4 }), s), false, "サンプルと同じ配合には、もう名前がある");
   const named = { orange: 9, mint: 3 };
   assert.equal(asksOwnName(result(named), s), true);
   s.recipes.mix_003 = { day: 6, home: true };
