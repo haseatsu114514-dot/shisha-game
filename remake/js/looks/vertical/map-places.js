@@ -67,15 +67,16 @@ const SQUARE_PINS = {
     club: [37.4, 71.9], gym: [65.9, 33.2], park: [59.8, 43.2], shrine: [72.5, 45.3], kumogama: [62.9, 56.9],
     ch5_to_dubai: [36.2, 39.5],
   },
-  // ドバイ。屋敷の中庭と客間は左上、空港は東岸。砂漠へ向かう道は左下の橋を挟んだ両岸。
+  // ドバイ（#5959 で描き直し）。まっすぐなクリークの左の岸が旧市街、右の岸が街の中心・大会会場・空港、左下の角が砂漠。
+  // 屋敷の客間・中庭・主屋は同じ塀の中。宿とロビーは橋のたもと。FESTA は大会会場の前庭の出張ブース。
   dubai: {
-    ch4_dubai_inn: [21, 22], ch4_dubai_naru: [32, 31], ch4_dubai_tour_desk: [17.5, 46],
-    ch4_dubai_souq: [27, 56], ch5_dubai_souq: [27, 56], ch4_dubai_mosque: [39, 42], ch5_dubai_mosque: [39, 42],
-    ch4_dubai_creek: [55, 38], ch5_dubai_creek: [55, 38], ch4_dubai_longlong: [50, 75],
-    ch4_dubai_alley: [36, 81], ch5_dubai_alley: [36, 81], ch4_dubai_festa: [21, 75],
-    ch4_dubai_shop: [64, 81], ch5_dubai_shop: [64, 81], ch4_dubai_cafe: [79, 74], ch4_dubai_practice: [82.5, 52],
-    ch4_dubai_dunes: [13, 64.5], ch5_dubai_home: [84, 41.5], ch5_dubai_noor_desk: [17.5, 46],
-    ch5_dubai_sheikh: [21, 22], ch5_dubai_taiyo: [32, 31], ch5_dubai_guest: [15, 33],
+    ch4_dubai_inn: [46.9, 30.6], ch4_dubai_naru: [58.6, 30], ch4_dubai_tour_desk: [33.6, 68.2],
+    ch4_dubai_souq: [24.8, 49.3], ch5_dubai_souq: [24.8, 49.3], ch4_dubai_mosque: [38.5, 40.1], ch5_dubai_mosque: [38.5, 40.1],
+    ch4_dubai_creek: [47.7, 46.9], ch5_dubai_creek: [47.7, 46.9], ch4_dubai_longlong: [50, 64.4],
+    ch4_dubai_alley: [47.5, 75.9], ch5_dubai_alley: [47.5, 75.9], ch4_dubai_festa: [75, 75.4],
+    ch4_dubai_shop: [62.6, 56.2], ch5_dubai_shop: [62.6, 56.2], ch4_dubai_cafe: [75.2, 47.9], ch4_dubai_practice: [75.5, 62.9],
+    ch4_dubai_dunes: [22.8, 75.6], ch5_dubai_home: [78, 42], ch5_dubai_noor_desk: [33.6, 68.2],
+    ch5_dubai_sheikh: [41.4, 20.4], ch5_dubai_taiyo: [33.6, 29.4], ch5_dubai_guest: [21.8, 31],
   },
 };
 // 橙須の高架駅の絵（#5515。#5959 でまっすぐな格子の街の斜め見下ろしに描き直した。asset_sources/map-osu-oblique-5959/）。
@@ -95,7 +96,7 @@ export const osuStationPinPosition = (id, destinationType) =>
   destinationType === "work" ? [60.9, 65.3] : OSU_STATION_PINS[id];
 
 // ラクダの行き先は、レース（ミニゲーム）の時は砂漠へ出る道、Dr.fookah の店先で会う時はその店の前
-const SQUARE_CAMEL = { game: [16, 85.5], meeting: [64, 63] };
+const SQUARE_CAMEL = { game: [35.3, 79.6], meeting: [62, 70.6] };
 
 // 東京の再訪でも、同じ店や公園は同じ位置に置く。
 const TOKYO_PINS = {
