@@ -815,6 +815,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 縮めた分だけ指の当たる所まで小さくしない（#5959）。0.62倍になっても一辺44pxを残す */
 .vt-map.overview .vt-pin.has-art .vt-pin-hit { left: 0; top: calc(-2.6 * var(--u)); transform: translate(-50%, -50%); width: max(100%, 7.2 * var(--u), 71px); height: max(100%, 6.4 * var(--u), 71px); }
 .vt-map.overview .vt-pin.has-art .vt-pin-body > .vt-pin-hit { left: 50%; top: 50%; width: max(100%, 71px); height: max(100%, 71px); }
+.vt-map.overview .vt-pin:not(.has-art) .vt-pin-hit { left: 0; top: 0; transform: translate(-50%, -50%); width: max(5.2 * var(--u), 71px); height: max(5.2 * var(--u), 71px); }
 .vt-map.overview .vt-pin[aria-current="true"] .vt-pin-body:has(> .vt-pin-sign.facility) { transform: translate(-50%, -92%) scale(1.1); }
 .vt-pin[aria-current="true"] { z-index: 3; transition: none; }
 .vt-map.revealing .vt-map-pins { pointer-events: none; }

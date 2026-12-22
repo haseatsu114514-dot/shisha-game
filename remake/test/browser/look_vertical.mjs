@@ -1785,6 +1785,13 @@ await suite(suiteName, async (runCheck) => {
     }
     // 街の左下（行き先の無い所）を押しても、何も選び直さない
     await wide();
+    // まだ正体を知らない場所の丸い「？」（ロゴの無い看板。夜の東京のクラブなど）も、指1本ぶんを残す
+    const plain = await page.locator(t("vt-pin-c_station")).evaluate(async hit => {
+      const pin = hit.closest(".vt-pin"); pin.classList.remove("has-art");
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); // 大きさが切り替わり終わってから測る
+      const { width, height } = hit.getBoundingClientRect(); pin.classList.add("has-art"); return Math.min(width, height);
+    });
+    assert(plain >= 43.5, `「？」の看板も44px: ${plain}`);
     await page.locator(t("vt-pin-tonari")).tap();
     await wide();
     const view = await page.locator(".vt-map").boundingBox();
