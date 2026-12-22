@@ -1,0 +1,15 @@
+Paint a tall portrait background (1:2) for a visual-novel game: the sandy beach behind a small guest house in Dubai, in December, a few minutes before sunset.
+Image 1 is the STYLE and COLOR reference (sunset desert background of the same game): copy its painterly brushwork, warm light and level of detail, not its dunes. Image 2 is a second STYLE reference (paint handling and texture only). Image 3 is a crop from an illustration set on this same beach: match its sea, sand and sky colors so both read as one place, and the sail-shaped hotel far across the water.
+
+SCENE, from far to near:
+- Sky: orange near the horizon rising through peach and rose to soft violet at the top, a few thin clouds. The sun is low, just above the sea, small and soft, LEFT of center (about 22% across).
+- Horizon line of the calm Gulf sea at 36% from the top of the picture, perfectly level.
+- Far across the water, tiny and hazy in the distance, all within the picture width: at the LEFT a low shoreline with one mosque (a dome and one slim minaret); at the RIGHT, at about 78% across, the sail-shaped hotel; behind it, a few faint slim towers of the marina.
+- Calm sea with a warm path of light under the sun, two or three low gentle waves breaking into thin foam. The waterline runs across the picture at about 50% from the top.
+- On the RIGHT edge, standing on the sand at middle distance, a simple whitewashed wooden lifeguard tower with a ladder, partly cut by the picture edge. On the LEFT edge, one closed-top beach parasol in plain cream-and-coral cloth with two empty wooden beach chairs under it, at middle distance, partly cut by the picture edge. A few palm fronds enter from the top RIGHT corner only.
+- Everything below 58% from the top: plain, quiet, empty beach sand with soft ripples and a few footprints, darker and simpler toward the bottom. Nothing stands there.
+
+COMPOSITION: camera at the eye level of a standing adult (about 1.5 m), held level, vertical lines vertical, moderate wide angle, no fisheye, no bird's-eye view, no low angle. Characters are drawn over the middle, so the center (25%-75% across, 15%-60% down) stays calm: only sky, sea and sand there. One main light source, the low sun on the left; long soft violet shadows on the sand falling to the right and toward the viewer.
+
+STYLE STANDARD (shisha-game backgrounds): anime visual novel background, detailed digital painting with painterly brushwork, in the same hand as the attached references. Realistic perspective and material textures, one clear light source, forms built from painted planes rather than outlines. Crisp and readable: no blur, no depth-of-field haze over the whole picture. Do not paint glow, bloom, lens flare or light shafts. No pixel art, no dithering, no outlines or hatching, no photographic or 3D-render surfaces.
+No people, no animals, no text, no logos, no flags, no bottles, no glasses, no umbrellas with lettering, no watermark, no UI.

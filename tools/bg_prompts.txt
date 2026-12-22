@@ -440,3 +440,10 @@ Use the background style standard in docs/background_standard.md. Keep the bath 
 --- assets/backgrounds/bg_title.png ---
 An unattended Japanese shisha lounge by a rain-streaked window. A single finished modern shisha with a lidded heat management device, black bowl, slim steel stem, transparent glass base and one hose on the walnut counter at the right. The handle rests on the counter. Amber light catches the glass against a blue city at night. Keep the shadowed booth and dark wood on the left quiet for type. No people, smoke plumes, letters or logos.
 構造・構図・画風の指定を含む全文、機材の8項目、参照順は asset_sources/backgrounds/title-rain-20261221/GENERATION.md。
+
+==========
+第4章・宿の裏の砂浜（夕方・縦長 1024×2048・2026-12-22・ART69）
+==========
+--- assets/backgrounds/bg_dubai_beach_dusk.png ---
+Tall portrait beach a few minutes before sunset. Low sun left of center, mosque shoreline far left, sail-shaped hotel far right, open parasol and two empty chairs on the left edge, lifeguard tower on the right edge, palm fronds top right. The middle stays sky, sea and sand for the characters; the lower 40% is plain sand under the dialogue band.
+全文と、パラソルを開かせた修正の指示文は asset_sources/backgrounds/dubai-beach-20261222/originals/*.prompt.txt。
