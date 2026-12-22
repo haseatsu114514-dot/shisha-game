@@ -1683,7 +1683,11 @@ await suite(suiteName, async (runCheck) => {
             await page.locator(".vt-map.overview").waitFor();
             await page.locator(t("vt-pin-shop")).tap();
             await pad(page, "down");
-            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "tonari");
+            // #5959 で Dr.fookah は商店街の中へ移った。その真下は C.STATION。
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "c_station");
+            await page.locator(t("vt-chip-wide")).tap();
+            await page.locator(".vt-map.overview").waitFor();
+            await page.locator(t("vt-pin-tonari")).tap();
             // tonariのすぐ北東は観音堂。距離を優先し、押した経路を逆順にはたどらない。
             await pad(page, "up");
             assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "kannon");
