@@ -42,6 +42,7 @@ const HOME_PINS = {
 // 縦画面の正方形の地図（#4888。章ごとに 1:1 で描き直した絵）。街が画面全体に広がる構図で、16:9 の絵を真ん中の帯に置く形ではない。
 // ピンは正方形の絵に対する百分率（看板の足を、その店の建物の屋根の上へ）。昼と夜（ドバイは夕景）は同じ構図なので同じ座標を使う。
 // 店は周りと同じ大きさの建物の一つとして描いてあり、看板で見分ける。位置を動かす時は絵の建物も確かめる。
+// 端の看板は指が届きにくいので、同じ建物の中で内側へ寄せる（#5959）。看板どうしは全体表示で指1本ぶん離す。
 // ここに無い行き先が地図に出る時（第5章だけの行き先など）は、その地域は 16:9 の絵と上の座標のまま出す（map.js の squareCovers）。
 const SQUARE_PINS = {
   // 橙須の従来版。高架駅の絵を使わない画面用。
@@ -53,15 +54,15 @@ const SQUARE_PINS = {
   // 柚ヶ谷。駅裏に銭湯とTRPGバー。県大会ホールとC.STATIONは同じビルの別階。侠煙堂は路地の雑居ビル2階。
   widehanga: {
     station: [31, 23.5], ch2_c_station: [68.5, 23.5], ch2_tournament_hall: [81.5, 19],
-    ch2_aquarium: [13.5, 42], ch2_shop: [50, 40.5], ch2_ageha: [83.5, 35],
-    ch2_sento: [35, 11.5], ch2_kumicho: [88, 50.5], ch2_rei: [54, 65.5],
-    rojiura_cinema: [28.5, 68.5], trpg_bar: [19.5, 13.5], ch5_lab: [12.5, 85],
+    ch2_aquarium: [16.5, 43], ch2_shop: [50, 40.5], ch2_ageha: [83, 35],
+    ch2_sento: [35.5, 13], ch2_kumicho: [85.5, 50.5], ch2_rei: [54, 65.5],
+    rojiura_cinema: [28.5, 68.5], trpg_bar: [20.5, 14.5], ch5_lab: [15.5, 85],
   },
   // 東京。配送車は東京店の裏、空港バスは駅前。mukaiと奥の部屋・屋根裏は同じ木造店。雲窯は池へ抜ける路地。
   tokyo: {
     home: [21, 30.5], shop: [33, 28], enmaku: [36.5, 53], saku: [36.5, 53],
-    mukai: [7.5, 53.5], room: [17.5, 51], attic: [17.5, 51], volk: [47.5, 73], steve: [17.5, 67.5],
-    club: [36, 84.5], gym: [85.5, 32], park: [67.5, 73], shrine: [86, 72.5], kumogama: [71, 54.5],
+    mukai: [9, 54], room: [20.5, 49.5], attic: [20.5, 49.5], volk: [47.5, 73], steve: [18.5, 68],
+    club: [36, 84.5], gym: [83.5, 33], park: [67.5, 73], shrine: [84, 73], kumogama: [71, 54.5],
     ch5_to_dubai: [53, 22.5],
   },
   // ドバイ。屋敷の中庭と客間は左上、空港は東岸。砂漠へ向かう道は左下の橋を挟んだ両岸。
@@ -70,27 +71,28 @@ const SQUARE_PINS = {
     ch4_dubai_souq: [27, 56], ch5_dubai_souq: [27, 56], ch4_dubai_mosque: [39, 42], ch5_dubai_mosque: [39, 42],
     ch4_dubai_creek: [55, 38], ch5_dubai_creek: [55, 38], ch4_dubai_longlong: [50, 75],
     ch4_dubai_alley: [36, 81], ch5_dubai_alley: [36, 81], ch4_dubai_festa: [21, 75],
-    ch4_dubai_shop: [64, 81], ch5_dubai_shop: [64, 81], ch4_dubai_cafe: [79, 74], ch4_dubai_practice: [85, 52],
-    ch4_dubai_dunes: [7, 67], ch5_dubai_home: [90, 35], ch5_dubai_noor_desk: [17.5, 46],
-    ch5_dubai_sheikh: [21, 22], ch5_dubai_taiyo: [32, 31], ch5_dubai_guest: [10.5, 32],
+    ch4_dubai_shop: [64, 81], ch5_dubai_shop: [64, 81], ch4_dubai_cafe: [79, 74], ch4_dubai_practice: [82.5, 52],
+    ch4_dubai_dunes: [13, 64.5], ch5_dubai_home: [84, 41.5], ch5_dubai_noor_desk: [17.5, 46],
+    ch5_dubai_sheikh: [21, 22], ch5_dubai_taiyo: [32, 31], ch5_dubai_guest: [15, 33],
   },
 };
-// 橙須の高架駅案01（#5515）。SHISHARKはアーケード東脇の青いひさしの店。配送車は問屋の裏手。
-// #5959: 端のスポットを内側へ寄せた。Dr.fookahは左上端から商店街（アーケード北側の店舗列）の中へ移し、
-// PEPPERMINTは絵に描かれた自店の建物の店先まで少し下げた（建物自体は元からその場所にある）。
-// ジム・休憩所・C.STATION・第5章の2点も端から内側へ寄せた。観音堂は本堂の屋根のまま（東の木立は屋根ではない）。
+// 橙須の高架駅の絵（#5515。#5959 でまっすぐな格子の街の斜め見下ろしに描き直した。asset_sources/map-osu-oblique-5959/）。
+// 押す店はすべて横20〜80%・縦20〜80%の内側に集め、端には線路・ドーム・タワー・観覧車と家並みだけを置く。
+// Dr.fookah は商店街（アーケード）の交差点のすぐ右、tonari は観音堂のすぐ左、配送車は倉庫の前、博士への連絡は家の手前。
+// 看板の足は、その店の屋根の上。どの2か所も全体表示で指1本ぶん（44px）以上離す（look_vertical.mjs の map-spots-easy-to-tap）。
 const OSU_STATION_PINS = {
-  shop: [59, 58], minto: [46, 20], cafe: [36, 32], choizap: [83.5, 34], axe_bar: [61.5, 40],
-  tonari: [16, 63], kannon: [29.5, 62], naru: [76, 62.5], adam: [34, 80], c_station: [57, 83.5], rest: [76, 83.5],
-  station: [23, 39], shishark: [48.5, 62.5],
-  ch5_to_tokyo: [27.5, 23.5], ch5_call: [84.5, 74.5],
+  station: [24, 21.8], minto: [50, 25], choizap: [74.2, 25.2],
+  cafe: [38.5, 33], axe_bar: [50.1, 40], shishark: [61.8, 33.5],
+  tonari: [25.6, 40.4], kannon: [38.4, 46], shop: [62.7, 47.5], naru: [74.2, 40.6],
+  adam: [38.1, 65], ch5_to_tokyo: [62.2, 64.6], rest: [75, 55.6],
+  c_station: [50, 69.6], ch5_call: [78.5, 71],
 };
-// 出張先は依頼の内容によらず、商店街の南東に置く。
+// 出張先は依頼の内容によらず、C.STATION の右下のビルに置く。
 export const osuStationPinPosition = (id, destinationType) =>
-  destinationType === "work" ? [66, 73] : OSU_STATION_PINS[id];
+  destinationType === "work" ? [66.7, 76.5] : OSU_STATION_PINS[id];
 
 // ラクダの行き先は、レース（ミニゲーム）の時は砂漠へ出る道、Dr.fookah の店先で会う時はその店の前
-const SQUARE_CAMEL = { game: [9, 83], meeting: [64, 63] };
+const SQUARE_CAMEL = { game: [16, 85.5], meeting: [64, 63] };
 
 // 東京の再訪でも、同じ店や公園は同じ位置に置く。
 const TOKYO_PINS = {
