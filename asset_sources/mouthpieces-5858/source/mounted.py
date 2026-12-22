@@ -18,7 +18,8 @@ overview = next(s for s in bpy.data.scenes if s.name.startswith("00"))
 bpy.context.window.scene = overview
 models = sorted((o for o in overview.objects if o.instance_collection),
                 key=lambda o: o.instance_collection.name)
-assert len(models) == 20, "Expected a collection instance per mouthpiece"
+rows = 4 if len(models) == 38 else 2
+assert len(models) in (20, 38), "Expected a collection instance per mouthpiece"
 
 
 def finish(name, hexcolor, rough, metal):
@@ -102,9 +103,9 @@ sections += [(.25,.53),(0,.53)]
 tube("Flexible hose • cutaway", [hose_ring(t, r) for t, r in reversed(sections)], rubber)
 
 tilt = atan(.285)
-frame = 56.0
-row_pitch = frame / (2*cos(tilt))
-column_pitch = frame * .78 / 10
+frame = 28.0 * rows
+row_pitch = frame / (rows*cos(tilt))
+column_pitch = 56.0 * .78 / 10
 center_z = -9.65
 for i, instance in enumerate(models):
     model = instance.instance_collection
@@ -116,7 +117,7 @@ for i, instance in enumerate(models):
         base.objects.link(local)
         local.parent = root
     instance.location = ((i%10-4.5)*column_pitch+.35, 0,
-                         (.5-i//10)*row_pitch-center_z)
+                         ((rows-1)/2-i//10)*row_pitch-center_z)
     if model.asset_data:
         model.asset_data.description = f'{model.name} • mounted • 1 BU = 1 cm'
 
@@ -143,7 +144,7 @@ originals = [(o.location.copy()-Vector((0,0,.12)),
               o.data.energy, o.data.size, o.data.size_y) for o in keylights]
 all_lights = [o for o in overview.objects if o.type == 'LIGHT']
 assert len(all_lights) == len(keylights)
-rig(overview.camera, all_lights, 0, 19.5)
+rig(overview.camera, all_lights, 0, 19.5 * rows / 2)
 rig(portrait, keylights, center_z, 7.5)
 portrait.data.ortho_scale = 28.0
 overview.camera.data.ortho_scale = frame
@@ -161,7 +162,7 @@ for i, scene in enumerate(sorted(bpy.data.scenes, key=lambda s: s.name)):
     scene.cycles.sample_clamp_indirect = 2.5
     scene.render.filepath = f'//mounted/{i:02d}.png'
 overview.render.resolution_x = 1600
-overview.render.resolution_y = 2000
+overview.render.resolution_y = 1000 * rows
 overview.render.resolution_percentage = 100
 overview.render.filepath = '//handles-raw.png'
 
@@ -170,13 +171,13 @@ for area in bpy.context.screen.areas:
         region = area.spaces.active.region_3d
         region.view_rotation = overview.camera.rotation_euler.to_quaternion()
         region.view_location = (0, 0, 0)
-        region.view_distance = 78
+        region.view_distance = 39 * rows
 
 guide = bpy.data.texts.get('README • 使い方') or bpy.data.texts.new('README • 使い方')
 guide.clear()
-guide.write("""マウスピース装着見本  /  #5858
+guide.write(f"""マウスピース装着見本  /  #5858
 
-00 は上段左から 01～10、下段は 11～20 です。
+00 は左上から各段10本ずつ、全{len(models)}本です。
 各番号のシーンでハンドル、ホースとスキンを確認できます。
 Handle + hose 内のメッシュは全案で共有しています。
 ホースは接続部から短く切り出した見本です。

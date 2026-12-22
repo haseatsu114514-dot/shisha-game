@@ -289,7 +289,7 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
     if (state !== owner || !greeted || greeted.cancelled) return { used: false, exerted: false };
   }
   if (finale) {
-    // 締めくくりの記録と専用ハガルの受け取りは playFinale が完読時に一度だけ行う。保存は calendar の精算と同時。
+    // 締めくくりの記録とマウスピースの受け取りは playFinale が完読時に一度だけ行う。保存は calendar の精算と同時。
     if (!await playFinale(id, { bg: ROOMS[id], deferSave: true }) || state !== owner) return { used: false, exerted: false };
   } else {
     // 長い段階会話の旧背景指定（metadata.bg）より、いま居る店の室内を優先する。

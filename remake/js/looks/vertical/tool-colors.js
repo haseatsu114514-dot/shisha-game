@@ -1,6 +1,7 @@
 // 持ち物のシーシャ用品。所持した見た目を道具ごとに選び、標準にも戻せる。
 import { el } from "../../core/util.js";
-import { TOOL_SKINS, MOUTHPIECES, ownsSkin, equippedSkin } from "../../core/tool-skins.js";
+import { displayName } from "../../core/data.js";
+import { BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, ownsSkin, equippedSkin } from "../../core/tool-skins.js";
 import { hosePreview } from "./hose-preview.js";
 import { tongPreview } from "./craft/heat-tongs.js";
 
@@ -8,7 +9,9 @@ export function toolColors(owner, apply) {
   const palette = Object.values(TOOL_SKINS);
   const colors = palette.filter(skin => ownsSkin(owner, skin.id));
   const pieces = Object.values(MOUTHPIECES);
-  const tips = pieces.filter(skin => ownsSkin(owner, skin.id));
+  const prizes = pieces.filter(skin => ownsSkin(owner, skin.id));
+  const gifts = Object.values(BOND_MOUTHPIECES).flat().filter(skin => ownsSkin(owner, skin.id));
+  const tips = [...prizes, ...gifts];
   if (!colors.length && !tips.length) return null;
 
   function row(tool, label, preview) {
@@ -42,9 +45,16 @@ export function toolColors(owner, apply) {
     const group = { role: "group", "aria-label": label };
     if (mouthpiece) {
       return el("div.vt-skin-row.vt-mouthpieces", group, [
-        el("div.vt-skins-head", [label, el("span", { text: `B賞　${tips.length} / ${pieces.length}` })]),
+        el("div.vt-skins-head", [label, prizes.length ? el("span", { text: `B賞　${prizes.length} / ${pieces.length}` }) : null]),
         el("div.vt-skin-sample", [buttons[0], art, name]),
-        el("div.vt-mouthpiece-options", buttons.slice(1)),
+        prizes.length ? el("div.vt-mouthpiece-options", buttons.slice(1, 1 + prizes.length)) : null,
+        gifts.length ? el("div.vt-skins-head.vt-gift-heading", ["交流の贈り物", el("span", { text: `${gifts.length}本` })]) : null,
+        ...Object.keys(BOND_MOUTHPIECES).flatMap(id => {
+          const pair = options.flatMap((skin, i) => skin?.from === id ? [buttons[i]] : []);
+          return pair.length ? [el("div.vt-gift-pair", [
+            el("span", { text: displayName(id, owner) }), ...pair,
+          ])] : [];
+        }),
       ]);
     }
     return el("div.vt-skin-row", group, [
