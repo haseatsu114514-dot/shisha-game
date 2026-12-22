@@ -812,6 +812,8 @@ export const FLAG_EXACT_RULES = [
   ["_tutorial_requested", "progression"],
   ["_tutorial_skipped", "progression"],
   ["_vertical_map_tutorial_done", "ui"],
+  ["_vs_guide_done", "ui"], // DAY7: 地図の「VS」の押し方・勝負の決まり（looks/vertical/map-tutorial.js）
+  ["_vs_guide_others_done", "ui"], // 最初の勝負の後: ほかの店主とも勝負の約束ができること
   ["_venue_lime_reminders", "progression"],
   ["ch1_adam_after_ch1_done", "person"],
   ["ch1_flavor_police_event", "progression"],

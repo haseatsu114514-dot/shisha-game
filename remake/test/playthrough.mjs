@@ -413,7 +413,8 @@ const prepared = s.flags._prep_flavor;
 // くじで先に材料を得た場合は、既存在庫で準備を済ませる契約。ブルーベリーの新規購入を強制しない。
 if (practiceRuns.length < 3 || !s.flavors.includes("lemon") || !s.flavors.includes(prepared)
   || ["mint", "double_apple"].includes(prepared)
-  || !(practiceRuns.find(run => run.kind === "midcheck")?.mix?.[prepared] > 0)) {
+  // 地図の「VS」は縦画面だけ。ここでは挑まずに進め、DAY12の夜の救済でなるとの一台勝負（第1章の課題＝レモン入り）を作る（#5938）。
+  || !s.flags._ch1_mid?.sendoffRead || !(practiceRuns.find(run => run.kind === "rival_battle" && run.day === 12)?.mix?.lemon >= 2)) {
   throw new Error(`Missing practice/shopping: prepared=${prepared} runs=${JSON.stringify(practiceRuns)} flavors=${JSON.stringify(s.flavors)}`);
 }
 if (!lemonPurchased) throw new Error("Required lemon purchase was never confirmed");

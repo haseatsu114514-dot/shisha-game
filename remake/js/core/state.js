@@ -2,7 +2,7 @@
 // 旧版と localStorage を共有しないよう、キーはリメイク専用。
 // 状態の形を変えたら SCHEMA を上げ、migrate() に1段足す（互換コードはここだけに置く）。
 
-import { migratePersonLessons } from "./growth-lessons.js";
+import { hasRivalWin, migratePersonLessons, recordRivalWin } from "./growth-lessons.js";
 import { parseCastSave } from "./legacy-cast-save.js";
 import { setPortraitStyleSource } from "./portrait-style.js";
 import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX, COAL_BOX_PIECES, COAL_STOCK_MAX } from "./rules.js";
@@ -616,6 +616,8 @@ function migrate(s) {
     const midDone = s.flags._ev_midcheck || s.flags._ch1_mid?.feedbackRead || Number(s.chapter) >= 2;
     if (midDone && !s.flags._sumi_rig_returned && !s.owned.includes(SUMI_RIG)) s.owned.push(SUMI_RIG);
   }
+  // DAY7でなるに勝った保存は、1対1の勝利として扱う（#5938）。経験値は後から足さない。
+  if (s.flags._ch1_mid?.match?.result === "win" && !hasRivalWin(s, "naru")) recordRivalWin(s, "naru", 1);
   migratePersonLessons(s);
   // equip.rig は自分で選んだときだけ保存。未指定と、所持しなくなった台は自動選択。
   if (s.equip?.rig !== undefined && !isOwnedRig(s, s.equip.rig)) delete s.equip.rig;
