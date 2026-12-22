@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-21 01:29 UTC",
+ "generated": "2026-12-22 10:50 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -3062,10 +3062,10 @@
    1.7768
   ],
   "foil_interactive_top.png": [
-   0.0159,
-   0.012,
-   0.9848,
-   0.9721,
+   0.0287,
+   0.0335,
+   0.9801,
+   0.949,
    1.0
   ],
   "foil_surface.png": [

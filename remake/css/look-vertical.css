@@ -432,7 +432,7 @@ body[data-screen="bench"] .vt-shell:where(:not([data-scene="vn"], [data-prompt],
 .vt-ctrl { position: relative; height: var(--bottom-h); pointer-events: auto; }
 /* チップは帯より低く。上の余白（--chip-pad-top）は維持し、低くしたぶんは下（十字キー・決定との間）へ回す。パッド位置は --chips-h / --pad-top のまま。 */
 .vt-chips { display: flex; justify-content: center; align-items: center; gap: calc(0.7 * var(--u)); height: var(--chips-h); padding: var(--chip-pad-top) calc(1.2 * var(--u)) calc(var(--chips-h) - var(--chip-h) - var(--chip-pad-top)); }
-.vt-chip { position: relative; flex: 1 1 0; min-width: 0; max-width: calc(9 * var(--u)); height: var(--chip-h); display: grid; place-items: center; align-content: center; gap: calc(0.2 * var(--u)); padding: 0 calc(0.4 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff2b; border-radius: calc(1.4 * var(--u)); font-size: calc(1.1 * var(--u)); font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; color: #e7e0f2; background: #ffffff14; -webkit-backdrop-filter: blur(calc(0.8 * var(--u))); backdrop-filter: blur(calc(0.8 * var(--u))); }
+.vt-chip { position: relative; flex: 1 1 0; min-width: 0; max-width: calc(9 * var(--u)); height: var(--chip-h); display: grid; place-items: center; align-content: center; padding: 0 calc(0.4 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff2b; border-radius: calc(1.4 * var(--u)); font-size: calc(1.45 * var(--u)); font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; color: #e7e0f2; background: #ffffff14; -webkit-backdrop-filter: blur(calc(0.8 * var(--u))); backdrop-filter: blur(calc(0.8 * var(--u))); }
 .vt-chip > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .vt-shell[data-chips="4"] .vt-chip, .vt-shell[data-chips="5"] .vt-chip { letter-spacing: 0; }
 .vt-shell[data-chips="4"] .vt-chip { max-width: calc(11 * var(--u)); }
@@ -1063,7 +1063,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-map-place b { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
 .vt-map-place[data-category="sandboard"] b { font-size: max(15px, calc(2.05 * var(--u))); letter-spacing: normal; }
 .vt-dest-type { flex: none; display: inline-flex; align-items: center; gap: calc(0.35 * var(--u)); padding: calc(0.2 * var(--u)) calc(0.65 * var(--u)); border: 1px solid #d6c3ec60; border-radius: var(--u); color: #f1e8ff; background: #251b35e6; font: 700 max(11px, calc(1.2 * var(--u))) / 1.35 var(--gothic); text-shadow: none; }
-.vt-dest-type .vt-ic { width: max(13px, calc(1.45 * var(--u))); height: max(13px, calc(1.45 * var(--u))); }
 .vt-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--u); min-width: 0; font-size: max(15px, calc(2 * var(--u))); font-weight: 700; line-height: 1.3; color: #f6f1fb; }
 .vt-person-name { container-type: inline-size; min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; }
 .vt-visit-first {
@@ -1356,7 +1355,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-prompt] .vt-choice > i {
   display: grid; place-items: center; width: 1.2em; height: 1.2em; box-shadow: none; background: none; color: #ceb6ff;
 }
-.vt-shell[data-prompt] .vt-choice .vt-ic { width: 100%; height: 100%; stroke-width: 2.25; }
 .vt-shell[data-prompt] .vt-choice > span { position: relative; flex: 1; }
 .vt-shell[data-prompt] .vt-choice small { font-size: max(12px, .76em); letter-spacing: 0; }
 .vt-shell[data-prompt] .vt-choice[aria-current="true"]::before { background: white; }
@@ -1802,9 +1800,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   grid-row: 1; width: 100%; max-width: none; height: 100%; pointer-events: auto;
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
   color: white; background: transparent; box-shadow: none; border: 0; border-radius: 0;
-  font-size: max(12px, calc(1.34 * var(--u))); letter-spacing: 0; backdrop-filter: none;
+  font-size: max(14px, calc(1.65 * var(--u))); letter-spacing: 0; backdrop-filter: none;
 }
-.vt-shell[data-sheet="menu"] .vt-chip svg { width: 1.48em; height: 1.48em; }
 .vt-shell[data-sheet="menu"] .vt-chip.on {
   color: var(--plum); isolation: isolate;
   filter: drop-shadow(-2px 0 white) drop-shadow(2px 0 white) drop-shadow(1px 3px var(--plum));
@@ -1818,7 +1815,6 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   grid-row: 3; grid-column: span 2; height: max(44px, calc(100% - .9 * var(--u)));
   flex-direction: row; gap: 8px; font-size: max(15px, calc(1.6 * var(--u)));
 }
-.vt-shell[data-sheet="menu"] .vt-chip:is([data-id="tab-awards"], [data-id="tab-reel"], [data-id="tab-config"]) svg { color: var(--highlight); width: 1.3em; height: 1.3em; }
 /* スロット導入後は上の4タブをそのままに、下の段だけ3つの札に分ける。 */
 .vt-shell[data-sheet="menu"] .vt-chips:has([data-id="tab-reel"]) {
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -3147,7 +3143,6 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--vt-lilac); box-sha
 @container (max-width: 315px) {
   .vt-map-action-row { --map-cta-gap: 4px; --map-type-width: 66px; }
   .vt-map-action-row .vt-dest-type { padding-inline: 2px; font-size: 12px; font-weight: 750; letter-spacing: 0; }
-  .vt-map-action-row .vt-dest-type .vt-ic { display: none; }
   .vt-map-place .vt-map-action-row > b { font-size: clamp(12px, min(4.8cqi, var(--map-name-fit)), 14px); letter-spacing: 0; }
 }
 

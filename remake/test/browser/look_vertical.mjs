@@ -2050,7 +2050,7 @@ await suite(suiteName, async (runCheck) => {
       await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
-      assert.equal(await category.locator("svg").count(), 1);
+      assert.equal(await category.locator("svg").count(), 0, "the written category needs no icon (#5948)");
       await assertFits(page, "map");
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
     }

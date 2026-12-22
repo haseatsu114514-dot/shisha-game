@@ -3,6 +3,7 @@
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
 import { RESOURCE_ICONS } from "../../core/resource-icons.js";
+import { PLACE_SHAPES, TOOL_SHAPES } from "./pictograms.js";
 import { state } from "../../core/state.js";
 import { equippedSkin } from "../../core/tool-skins.js";
 import { sourceVisible } from "../../core/portrait-mode.js";
@@ -11,55 +12,14 @@ import { dotVerticalFocus } from "../../core/dot-art.js";
 import { addHomeWindowRain, frameHeldRig, lightHomeRig } from "./home-light.js";
 import { installPressFeel } from "./press-feel.js";
 
-// 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
+// 文字を添えられない所だけに使う絵記号（24×24・塗りの図形）。名前が書いてある札や補助ボタンには絵を付けない（#5948 指摘7）
 export const ICONS = {
-  ...RESOURCE_ICONS,
-  photo: '<path d="M3 4h18v17H3zM3 17l6-6 4 4 3-3 5 5"/><circle cx="15" cy="8.5" r="1.4"/>',
-  calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" class="f"/>',
-  chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
-  list: '<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r="1.3" class="f"/><circle cx="4.5" cy="12" r="1.3" class="f"/><circle cx="4.5" cy="17" r="1.3" class="f"/>',
-  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3"/>',
-  bag: '<path d="M5 10a7 7 0 0 1 14 0v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><rect x="8" y="12" width="8" height="6" rx="1.5"/>',
-  growth: '<path d="M12 14V9M5 15v-4h14v4"/><circle cx="12" cy="5.5" r="2.5"/><rect x="2.5" y="15" width="5" height="5" rx="1"/><rect x="9.5" y="15" width="5" height="5" rx="1"/><rect x="16.5" y="15" width="5" height="5" rx="1"/>',
-  wide: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
-  near: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
-  bang: '<path d="M12 4.5v9.5"/><circle cx="12" cy="18.7" r="1.4" class="f"/>',
-  log: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.5l3 2"/>',
-  auto: '<path d="M8 5.5v13l11-6.5z" class="f"/>',
-  skip: '<path d="M4 6v12l8-6zM13 6v12l8-6z" class="f"/>',
-  book: '<path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5v13"/>',
-  gear: '<circle cx="12" cy="12" r="3.3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
-  help: '<path d="M8.5 9a3.5 3.5 0 1 1 5.6 2.8c-1.2.9-2.1 1.6-2.1 3.2"/><circle cx="12" cy="19" r="1.3" class="f"/>',
-  back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
-  close: '<path d="M6 6l12 12M18 6L6 18"/>',
-  think: '<path d="M7 15a4 4 0 0 1-.5-7.9 5 5 0 0 1 9.6-.9A4.2 4.2 0 0 1 17 15z"/><circle cx="8.5" cy="18.5" r="1.2"/><circle cx="5.5" cy="21" r=".8"/>',
-  board: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
-  pin: '<path d="M12 21s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.3"/>',
-  shisha: '<path d="M8 3h8l-1.5 4h-5L8 3zM12 7v6M9.5 13h5l2 5v1a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-1l2-5zM15 14h2.5a3.5 3.5 0 0 0 0-7h-1"/>',
-  shop: '<path d="M5 8h14l1 13H4L5 8zM9 9V6a3 3 0 0 1 6 0v3"/>',
-  flask: '<path d="M10 3h4M11 3v5.2L5.6 18a2 2 0 0 0 1.8 3h9.2a2 2 0 0 0 1.8-3L13 8.2V3"/><path d="M8.2 15h7.6"/>',
-  home: '<path d="M3 11l9-8 9 8M5.5 9v12H18.5V9M10 21v-7h4v7"/>',
-  bed: '<path d="M3 6v14m18-3v3M3 17h18v-3a2 2 0 0 0-2-2h-8v5M3 14h8"/><rect x="4.5" y="10" width="5" height="4" rx="1.5"/>',
-  game: '<path d="M8 7h8a4 4 0 0 1 4 3.2l1 5a2.4 2.4 0 0 1-4 2.2L14.7 15H9.3L7 17.4a2.4 2.4 0 0 1-4-2.2l1-5A4 4 0 0 1 8 7zM8 9.5V14M5.8 11.8h4.4"/><circle cx="16" cy="10.3" r="1" class="f"/><circle cx="18" cy="12.8" r="1" class="f"/>',
-  record: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 11a5.6 5.6 0 0 1 4.5-4.5M17.5 13a5.6 5.6 0 0 1-4.5 4.5"/>',
-  train: '<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M9 18l-3 3M15 18l3 3"/><circle cx="9" cy="14.5" r="1" class="f"/><circle cx="15" cy="14.5" r="1" class="f"/>',
-  truck: '<path d="M4 16H2V5h12v11H8m6-8h4l4 4v4h-2m-4 0h-2m0-4h8"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>',
-  plane: '<path d="M10 5a2 2 0 0 1 4 0v4l7 5v3l-7-2v3l2 2v1l-4-1-4 1v-1l2-2v-3l-7 2v-3l7-5z"/>',
-  cup: '<path d="M4 8h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8zM16 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h16M8 3v2M12 3v2"/>',
-  sandboard: '<path d="M2 17c3-4 6-4 9-1s6 4 11 3M4 5l13 7c2 1 3 1 5 0M8 7l1-2m4 5 1-2"/>',
-  fish: '<path d="M2.5 12c3.6-6.4 9.4-6.4 13 0-3.6 6.4-9.4 6.4-13 0ZM15.5 12l5.5-4v8z"/><circle cx="7.5" cy="11" r="1" class="f"/>',
-  hotBath: '<path d="M3 13h18v1a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 19l-1 2m13-2 1 2M7 10c-3-2 3-4 0-6m5 6c-3-2 3-4 0-6m5 6c-3-2 3-4 0-6"/>',
-  trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v4m-4 3h8l-1-3H9z"/>',
-  pottery: '<path d="M6 3h12M8 3v3c0 2-4 4-4 8a7 7 0 0 0 3 6h10a7 7 0 0 0 3-6c0-4-4-6-4-8V3M5 12h14"/>',
-  dumbbell: '<path d="M7 12h10M3 9H1v6h2m18-6h2v6h-2"/><rect x="3" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1"/>',
-  film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/>',
-  slot: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M9 6v12M15 6v12"/>',
-  flame: '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>',
-  dots: '<circle cx="5.5" cy="12" r="1.7" class="f"/><circle cx="12" cy="12" r="1.7" class="f"/><circle cx="18.5" cy="12" r="1.7" class="f"/>',
+  ...RESOURCE_ICONS, ...PLACE_SHAPES, shisha: TOOL_SHAPES.shisha,
+  list: '<path class="f" d="M3 4.5h3v3H3zM8.5 4.5H21v3H8.5zM3 10.5h3v3H3zM8.5 10.5H21v3H8.5zM3 16.5h3v3H3zM8.5 16.5H21v3H8.5z"/>',
+  photo: '<path class="f" fill-rule="evenodd" d="M2.5 3.5h19v17h-19zM5 6v9.5l4.7-4.7 4 4 2.3-2.3 3 3V6zM14.2 8.7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"/>',
+  help: '<path d="M8.5 9a3.5 3.5 0 1 1 5.6 2.8c-1.2.9-2.1 1.6-2.1 3.2" stroke-width="2.6"/><circle cx="12" cy="19.2" r="1.7" class="f"/>',
 };
-export const icon = (name) => `<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.dots}</svg>`;
+export const icon = (name) => `<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.pin}</svg>`;
 const TRI = '<svg viewBox="0 0 24 24" aria-hidden="true" class="vt-tri"><path d="M12 5l8 13H4z" fill="currentColor"/></svg>';
 // 丸ボタンの顔（試作の BTN と同じ。決める時は漢字の「決定」、送る時は下向きの山）
 const FACES = {
@@ -123,15 +83,15 @@ export function createFrame(handlers) {
     amb.hidden = !ambSrc;
   }
 
-  /** 補助ボタンの段（案1「名前つきの段」）。items: [{ id, icon, label, name, badge, fire, on, disabled }]
+  /** 補助ボタンの段（案1「名前つきの段」）。items: [{ id, label, name, badge, fire, on, disabled }]
    *  badge は右上の赤丸（LIME の未読・受け取れるアワードの数など）、fire は左上の火の印（MENU の未使用の火種の数）。 */
   function setChips(items, keepId) {
-    const sigs = items.map((item) => JSON.stringify([item.id, item.icon, item.label, item.name || "", item.badge || "", item.fire || "", item.on ?? null, !!item.disabled]));
+    const sigs = items.map((item) => JSON.stringify([item.id, item.label, item.name || "", item.badge || "", item.fire || "", item.on ?? null, !!item.disabled]));
     const sameLength = sigs.length === chipSigs?.length;
     if (sameLength && sigs.every((sig, i) => sig === chipSigs[i])) return;
     const keepIndex = keepId == null ? -1 : items.findIndex((item) => item.id === keepId);
     const kept = chips.children[keepIndex];
-    const chipHtml = (item) => `${icon(item.icon)}<span>${escapeHtml(item.label)}</span>${item.badge ? `<em>${escapeHtml(String(item.badge))}</em>` : ""}${item.fire ? `<em class="fire">${escapeHtml(String(item.fire))}</em>` : ""}`;
+    const chipHtml = (item) => `<span>${escapeHtml(item.label)}</span>${item.badge ? `<em>${escapeHtml(String(item.badge))}</em>` : ""}${item.fire ? `<em class="fire">${escapeHtml(String(item.fire))}</em>` : ""}`;
     // 地図の切替はラベルと絵だけが替わる。ボタン本体を残して軽いタップの沈みとキーボードのフォーカスを保つ。
     if (sameLength && keepIndex >= 0 && kept?.dataset.id === keepId && sigs.every((sig, i) => i === keepIndex || sig === chipSigs[i])) {
       const item = items[keepIndex];
