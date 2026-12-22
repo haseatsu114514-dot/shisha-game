@@ -10,10 +10,10 @@
 | 1 | DAY 1 | 表紙「14日間、なにする？」 |
 | 2 | DAY 3 | 店番・買い物・心得の盤 |
 | 3 | DAY 7 | 街のシーシャ屋との対戦 |
-| 4 | DAY 9 | ミニゲームと寄り道の10画面 |
-| 5 | DAY 13 | デートと選択肢 |
+| 4 | DAY 9 | ミニゲームと寄り道の11画面（TRPGはダイスの場面、りゅうじの店「侠煙堂」の前を含む） |
+| 5 | DAY 13 | デート（サメちゃん・あげは・ひより）と選択肢 |
 | 6 | DAY 14 | 大会当日。シーシャ作り（水・葉・炭・煙）と、なる・みんと・アダムとの掛け合い |
-| 7 | DAY 1（次の大会） | 「勝ちは、始まりだった。次の舞台へ！」 |
+| 7 | DAY 1（第3章・全国大会） | 電車・新幹線・飛行機と「勝ちは、始まりだった。次の舞台へ！」 |
 
 ## 直すとき
 
@@ -27,8 +27,11 @@
 
 - `shots/`：`/remake/?look=vertical` を390×844で撮影したゲーム画面。店番・斧投げ・ラクダレース・サンドボード・DJ・プリ・映画・選択肢は12月21日撮影の `../sns-daily-growth/` の素材、ほかは12月22日に撮影。
 - `shots/craft-*.webp`：`/remake/craft-preview.html?look=vertical&mode=tournament` で撮影（水入れ・配合は `step=full`、炭は `step=heat`、吸い出しは `step=pull`）。
-- `shots/talk-*.webp`：大会の会話を舞台背景つきで撮影。台詞は `data/dialogue/ch1_tournament.json` の `ch1_tournament_arrival`（なる・はじめ・みんと）と `ch1_tournament_r1_end`（アダム）から、口に出している台詞だけを抜き出した。
-- 7枚目の絵は第2章の扉（`remake/img/ui/chapters/ch2-title-square.webp`）。「勝ちは、始まりだった。」は第1章クリア画面の言葉。
+- `shots/talk-*.webp`：大会の会話を舞台背景つきで撮影。なる・みんとの台詞は `data/dialogue/ch1_tournament.json` の `ch1_tournament_arrival` から。アダムの「俺はもちろん単品だ」はこの投稿用のオーナー指定（2026-12-22）で、ゲーム内の台本にはない。
+- `shots/trpg-dice.webp`：TRPGの判定演出（`remake/js/trpg/roll-show.js`）。`shots/kyoendo.webp`：第2章の会話 `ch2_city_kumicho`。
+- `shots/ride-*.webp`：移動の演出 `trainRide`・`planeRide`。新幹線は到着場面の背景 `bg_ch3_train_arrival`。飛行機の行き先の文字は入れない。
+- 7枚目の絵は第3章の扉（`ch3-title-square.webp`、オーナー指定）。「勝ちは、始まりだった。」は第1章クリア画面の言葉。
+- **私服姿のみんと（「お姉さん」）は使わない。** みんととの同一人物はネタバレ（2026-12-22 オーナー指摘）。`cg_minto_casual`・`cg_minto_confession` などが当たる。
 - 大会スチル `cg_ch1_tournament_battle` は使わない。縦版は顔とシーシャ機材の描写が理由で没（2026-12-22 オーナー指摘）、横版は黒い服の旧アダムが写っている。
 - スチル・立ち絵・ロゴは `remake/img/` と `promo/img/` を直接参照する。
 - フォント：Dela Gothic One、Archivo Black（どちらも SIL OFL 1.1。`fonts/OFL-*.txt`）。
