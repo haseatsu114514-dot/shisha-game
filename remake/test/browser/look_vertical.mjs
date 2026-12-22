@@ -7084,4 +7084,33 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(after[5], { c_station: 3, cafe: 4, naru: 2 }, "実行を選んだ1回だけ記録");
     assert.equal(await page.evaluate(() => window.__remake.state.growth.today.learned.cafe), 24 + 10, "4回目は基本EXPのみ8割");
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
+  // 問いの見出しは1行固定で、14字以上だと画面の右で切れていた（PFM08）。タイトルの小窓・帯のない小窓・斜めの帯の3つで見る。
+  for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
+    await check(`dialog-title-fits-${viewport.width}`, async (page) => {
+      const fits = async (title, body) => {
+        await page.evaluate(async ([title, body]) => {
+          const { modal } = await import("./js/core/ui.js");
+          void modal({ title, body, options: [{ label: "もう一度試す", value: true, primary: true }, { label: "戻る", value: null, test: "long-title-back" }] });
+        }, [title, body]);
+        const back = page.locator(t("vt-long-title-back"));
+        await back.waitFor();
+        const rows = await page.locator(".vt-shell .vt-name b").evaluate((el, title) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return { text: el.textContent === title, rows: [...range.getClientRects()].map(r => [r.left, r.right]), width: innerWidth };
+        }, title);
+        assert(rows.text, title);
+        assert(rows.rows.length <= 2, `${title}: 見出しは2行まで`);
+        assert(rows.rows.every(([left, right]) => left >= 0 && right <= rows.width - 8), `${title}: 画面の中に収まる ${JSON.stringify(rows)}`);
+        await back.tap();
+        await back.waitFor({ state: "detached" });
+      };
+      await fits("中断したところから続けますか？", "第1章 DAY 5・夜");
+      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
+      await setupDaily(page, { day: 5 });
+      await fits("オートセーブできませんでした", "");
+      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
+    }, { ...TALL, viewport, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+  }
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

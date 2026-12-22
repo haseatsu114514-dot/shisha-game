@@ -243,7 +243,7 @@
     animation: vt-smoke-open .55s cubic-bezier(.3,.06,.24,1) both;
   }
   /* 背景の一番上にある網点だけを送る。文字や写真の位置は変えない。 */
-  body:not(.reduce-shake) .vt-shell[data-notebook] .vt-hud { animation: vt-paper-grain 9s linear infinite; }
+  body:not(.reduce-shake) .vt-shell[data-notebook] .vt-hud { animation: vt-paper-grain 9s steps(60) infinite; }
   body:not(.reduce-shake) .vt-ink-card:not([data-rank="false"]) .vt-ink-band::after {
     animation: vt-paper-grain 7s linear infinite;
   }
