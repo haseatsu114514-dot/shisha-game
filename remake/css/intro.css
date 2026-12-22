@@ -24,7 +24,7 @@
 .art-intro .ci-art-meta { position:absolute; left:744px; top:0; width:606px; height:190px; }
 .cutin.art-intro .ci-title { all:unset; position:absolute; left:-9px; top:-62px; white-space:nowrap; font-size:28px; font-weight:700; letter-spacing:.02em; color:#f8f6ee; background:#101820ed; padding:3px 12px 5px; border-left:3px solid var(--accent); }
 .art-intro .ci-name-line { position:absolute; top:18px; left:0; width:606px; height:148px; display:flex; align-items:center; }
-.cutin.art-intro .ci-name { all:unset; display:inline-block; flex-shrink:0; white-space:nowrap; font-weight:700; line-height:1.03; letter-spacing:-.015em; color:#090e15; transform:skewX(-10deg) scaleX(.86); transform-origin:left center; }
+.cutin.art-intro .ci-name { all:unset; display:inline-block; flex-shrink:0; white-space:nowrap; font-weight:700; line-height:1.03; letter-spacing:0; color:#090e15; transform:skewX(-8deg) scaleX(.90); transform-origin:left center; }
 .cutin.art-intro .ci-portrait { height:auto; translate:none; transform:none; opacity:1; transition:none; z-index:4; pointer-events:none; }
 /* 一言とフレーバーは下端を基準に積む。1行／2行・フレーバー有無で上へ伸びる（2026-10-31） */
 /* 苗字と名前のあいだの小さな空き（洞吹 陣・神崎 竜二など） */
@@ -68,7 +68,7 @@
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-line { color:#553e50; text-shadow:0 1px 8px #fffaf6; }
 .art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-ember-glow { position:absolute; left:77.35%; top:25.15%; width:32px; height:32px; translate:-50% -50%; background:radial-gradient(circle,#fff3cd90 0%,#ffcf6940 35%,transparent 70%); pointer-events:none; }
 @media(prefers-reduced-motion:reduce) {
- .cutin.art-intro .ci-name { transform:skewX(-10deg) scaleX(.86)!important; }
+ .cutin.art-intro .ci-name { transform:skewX(-8deg) scaleX(.90)!important; }
 }
 
 /* Cutin only: contain the entire authored composition; never crop faces or type. */

@@ -1605,8 +1605,9 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv-band > :is(.vt-cv-name, .vt-cv-name-stack) { translate: 0 var(--title-drop); }
 .vt-cv-name {
   --nsz: calc(var(--name-size) * var(--u));
-  font: 700 min(var(--nsz), .68 * var(--band-h))/1.03 var(--intro-name-font); letter-spacing: -.04em; white-space: nowrap;
-  color: var(--paper); -webkit-text-stroke: .034em; paint-order: stroke fill;
+  font: 700 min(var(--nsz), .68 * var(--band-h))/1.03 var(--intro-name-font); letter-spacing: -.02em; white-space: nowrap;
+  /* #5960: 縁取りが太いと凛など多画数漢字の抜きが潰れるため、縁は細く・字間は半分だけ詰める */
+  color: var(--paper); -webkit-text-stroke: .016em; paint-order: stroke fill;
 }
 /* ふりがなは漢字の箱の中央に重ねる。帯と一緒に傾ける（#4716）。 */
 .vt-cv-name.has-ruby { font-size: min(var(--nsz), .55 * var(--band-h)); padding-top: .37em; }
@@ -1671,7 +1672,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
 }
 .vt-cv[data-char="pakki"] .vt-cv-name {
-  transform: skewX(-9deg); -webkit-text-stroke: .056em;
+  transform: skewX(-9deg); -webkit-text-stroke: .056em; letter-spacing: -.04em;
   text-shadow: .035em .035em var(--ink), .078em .086em var(--stage-red);
 }
 .vt-cv[data-char="pakki"] .vt-cv-quote { font-family: var(--intro-name-font); }
