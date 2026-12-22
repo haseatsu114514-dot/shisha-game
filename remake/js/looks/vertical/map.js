@@ -46,7 +46,7 @@ const TALL_BAND = { top: 21.875, span: 56.25 };
 const TALL_CROP = 0.065;
 // 行き先を内側へ集めて描き直した街（#5959）で、看板（頭の上の顔まで）が収まる縦の割合。橙須は高架駅の絵の時だけ
 const INNER_SPAN = 0.72;
-const INNER_REGIONS = new Set(["widehanga"]);
+const INNER_REGIONS = new Set(["widehanga", "tokyo"]);
 // 看板の中心からこの距離（px）までに置いた指は、その看板を押したことにする
 const NEAR_TAP = 40;
 // 正方形の絵の名前の対応表は daily/map-art.js（本編の地図の先読みと共通）

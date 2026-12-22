@@ -1736,6 +1736,7 @@ await suite(suiteName, async (runCheck) => {
       return cities.map(([region, ...ids]) => ids.map(id => [`${region}/${id}`, ...squarePinPosition(region, id)]));
     }, [
       ["widehanga", "station", "ch2_c_station", "ch2_tournament_hall", "ch2_aquarium", "ch2_shop", "ch2_ageha", "ch2_sento", "ch2_kumicho", "ch2_rei", "rojiura_cinema", "trpg_bar", "ch5_lab"],
+      ["tokyo", "home", "shop", "saku", "mukai", "attic", "volk", "steve", "club", "gym", "park", "shrine", "kumogama", "ch5_to_dubai"],
     ]);
     for (const city of [places, ...redrawn]) {
       for (const [id, x, y] of city) assert(x >= 20 && x <= 80 && y >= 20 && y <= 80, `${id} は地図の端に置かない: ${x}, ${y}`);

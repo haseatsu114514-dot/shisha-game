@@ -1298,11 +1298,11 @@
    "time": "day",
    "weather": "",
    "size": [
-    1800,
-    1800
+    2048,
+    2048
    ],
-   "luma": 139,
-   "blob": "d36ad4fe7d8e0be02cfa3ec6d8edf80f7f6ed3b1",
+   "luma": 155,
+   "blob": "0a634628cfaa3a750725ede3e4301ce4de5a12de",
    "accepted": "#5319 第3章と第5章の東京。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した昼景。3200×3200から縮小し、ゲーム用はWebP品質89。",
    "note": "東京駅前に空港バス、東京店の裏に配送車。高架沿いの木造店にmukaiと屋根裏。公園に抜ける路地に雲窯、池の中島に弁天堂。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
@@ -1312,11 +1312,11 @@
    "time": "night",
    "weather": "",
    "size": [
-    1800,
-    1800
+    2048,
+    2048
    ],
-   "luma": 62,
-   "blob": "0515b779903701bcf697fc4d96b0462b5bd7026e",
+   "luma": 97,
+   "blob": "f5bf23a9b39adcf0f75aa5d09455c3f2a9be1e3d",
    "accepted": "#5319 第3章と第5章の東京。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した夜景。3200×3200から縮小し、ゲーム用はWebP品質95。",
    "note": "東京駅前に空港バス、東京店の裏に配送車。高架沿いの木造店にmukaiと屋根裏。公園に抜ける路地に雲窯、池の中島に弁天堂。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"

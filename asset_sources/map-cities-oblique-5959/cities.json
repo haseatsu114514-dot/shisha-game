@@ -39,5 +39,48 @@
     "assets/backgrounds/bg_widehanga_map_tall_night.webp"
    ]
   ]
+ },
+ "tokyo": {
+  "city": "The city is a fictional part of central Tokyo in autumn: an old red-brick main station with its square, a business district of stone and glass office towers in the upper right behind the railway, a park with a pond beside the railway arches, and lively streets of small shop buildings and old tiled-roof houses in the lower left. It is more urban than the town of Image 2, but an equally lived-in illustration. Ginkgo trees are golden yellow and maples are red.",
+  "exteriors": [
+   "remake/img/backgrounds/bg_tokyo_station_day.webp",
+   "remake/img/backgrounds/bg_tokyo_park_day.webp",
+   "remake/img/backgrounds/bg_tokyo_benten_day.webp",
+   "remake/img/backgrounds/bg_club_seam_entrance.webp",
+   "remake/img/backgrounds/bg_mukai_backdoor_day.webp"
+  ],
+  "places": {
+   "shop": "the pale cream box: a bright elegant shop with tall windows and a dark green awning",
+   "home": "an open delivery yard between buildings, with one white box truck with a teal cab parked in it",
+   "ch5_to_dubai": "an airport coach (long, white with a blue stripe) waiting at the bus bay on the station square",
+   "saku": "the slate-grey box: a quiet modern bar building of dark grey plaster with slim vertical wooden slats and warm light behind smoked glass",
+   "mukai": "the long two-storey wooden building with the dark tiled gable roof: an old timber house turned into a cafe, pale rough plaster walls with a blue-grey painted base, warm windows, a small wooden bench by the door (walls as in Image 7)",
+   "attic": "the far end of that same long building, one storey higher, with a small lit attic window under its own tiled gable roof",
+   "steve": "the mustard-yellow box: an American diner of yellow plaster and red-brown brick with a red awning, white tile bands and big square-paned windows",
+   "volk": "the near-black box: an austere dark steel and concrete building with tall black-framed windows",
+   "club": "the dark purple-grey box: an old concrete building with ivy, and at its foot a narrow stairway going down to a basement door in purple light, as in Image 6",
+   "kumogama": "the light clay-coloured box: a small pottery studio with an earthen plaster wall, wooden window frames, a dark blue cloth over the door and a few plain pots outside",
+   "gym": "the one lit arch of the railway viaduct: a small gym inside a brick arch, bright windows, an open front",
+   "park": "the promenade of the park, with benches and black street lamps under yellow and red trees (Image 4)",
+   "shrine": "the pond pavilion of Image 5: a small red-brown wooden hall with a dark hipped tiled roof on a deck in the pond, reached by a short arched wooden bridge with stone lanterns"
+  },
+  "landmarks": [
+   "the station, exactly the building of Image 3: one long two-storey building of red brick and white stone with grey roofs, in its middle a tall white stone front with one huge arched window under a rounded grey roof, and a dark flat canopy along the whole front; it stands in front of the railway, its long front faces lower-left",
+   "the station square in front of it, pale paving with a few golden ginkgo trees and the coach bay",
+   "the elevated railway: one straight viaduct of red-brown brick arches running down-right all across the picture, with small shops in some arches and a light-green commuter train on top at the right",
+   "the park between the streets and the viaduct: lawns, a crossing of gravel paths, benches, autumn trees, and at its right half the rectangular pond with a low chain fence",
+   "the wide avenue that passes under the viaduct, lined with golden ginkgo trees"
+  ],
+  "life": "Crosswalks, small cars, taxis, bicycles, tiny pedestrians, utility poles in the narrow streets.",
+  "greenery": "Street trees are golden ginkgo and red maple as in Image 1, only where Image 1 has them.",
+  "night": "A clear autumn night: deep blue-violet night shading, warm glowing windows, lit shop fronts, street lamps in the park and on the station square, the glowing station front, lamps on the pavilion mirrored in the pond, lit shops in the railway arches, purple light at the stairway of the ivy-covered building; the special shops stay clearly readable.",
+  "out": [
+   [
+    "assets/backgrounds/bg_tokyo_map_tall_day.png"
+   ],
+   [
+    "assets/backgrounds/bg_tokyo_map_tall_night.png"
+   ]
+  ]
  }
 }
