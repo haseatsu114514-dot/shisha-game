@@ -27,8 +27,8 @@ h1 span{display:block}.y{color:var(--yellow)}
 #s1 .logo{width:300px;right:44px;top:966px;filter:drop-shadow(0 4px 10px #1b0838)}
 /* 2 */
 #s2 .wide{position:absolute;left:0;top:0;width:1080px;height:640px;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 84%,0 100%)}
-#s2 .wide .room{width:1140px;left:-30px;top:-40px;filter:brightness(.86)}
-#s2 .wide .sumi{width:640px;left:444px;top:-46px;mask-image:linear-gradient(90deg,#0000,#000 44px)}
+#s2 .wide .room{width:1100px;left:-10px;top:-230px;filter:blur(1.5px)}
+#s2 .wide .rio{width:1380px;left:110px;top:-40px}
 .phone{position:absolute;width:336px;height:728px;overflow:hidden;border:8px solid #fff;border-radius:30px;box-shadow:0 0 0 3px var(--plum),12px 14px 0 #4c1f9e55}
 .phone img{width:320px;left:0;top:0}
 .verb{position:absolute;font-weight:400;font-size:74px;line-height:1;padding:12px 26px 18px;color:var(--plum);z-index:3;isolation:isolate}
