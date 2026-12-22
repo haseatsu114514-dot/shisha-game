@@ -334,7 +334,7 @@ export function showMixAmount(vessel, cs, grams, capacity, width) {
   ];
   amounts.forEach((opacity, index) => {
     const layer = vessel.children[index + 1];
-    layer.hidden = opacity === 0;
+    if (layer.hidden !== (opacity === 0)) layer.hidden = opacity === 0;
     layer.style.opacity = String(opacity);
   });
 }

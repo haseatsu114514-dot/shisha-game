@@ -616,7 +616,8 @@ export async function playFriendHangout(id) {
   const name = id === "naru" && state.chapter === 5 ? "なる" : f.call || callName(id, state, { context: "private" });
   const memory = friendMemory(id, v);
   const result = await play({
-    dialogue_id: `remake_friend_${id}`,
+    // 一服は回ごとに台本IDを分ける（交流の記録 #5332 が回ごとの原稿を引けるように）。
+    dialogue_id: `remake_friend_${id}_${(n % f.hangouts.length) + 1}`,
     metadata: { bg: `res://assets/backgrounds/${f.bg}`, private_scene: true },
     lines: [
       { speaker: "", text: `${state.slot === 0 ? "定休日の午後。" : "仕事を終えてから。"}${f.place}で、${name}と一服した。` },

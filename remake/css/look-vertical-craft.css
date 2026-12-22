@@ -772,7 +772,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-c-seat::after { content: ""; position: absolute; inset: -18% -8%; border-radius: 50%; background: radial-gradient(closest-side, #ff5a2a8c, transparent 72%); mix-blend-mode: screen; opacity: calc(0.35 + var(--red, 0) * 0.65); }
 /* 焼けている橙と取り頃の白熱を分ける。光る時間は本編の .pikan と一致。 */
 .vtc-fire, .vtc-fire > i { position: absolute; inset: 0; pointer-events: none; }
-.vtc-fire::before { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, #ffbd5899, transparent); mix-blend-mode: screen; opacity: calc(var(--hot, 0) - var(--dust, 0)); }
+.vtc-fire-glow { background: radial-gradient(closest-side, #ffbd5899, transparent); mix-blend-mode: screen; opacity: calc(var(--hot, 0) - var(--dust, 0)); }
 .vtc-coal:is([data-phase="over"],[data-phase="hot"]) > img { scale: calc(1 - var(--ash) * .07 - var(--white) * .08); transform-origin: 0 0; }
 .vtc-fire .vtc-ember, .vtc-shimmer, .vtc-cue { display: none; }
 .vtc-stove:has(.pikan) > img { filter: brightness(.56) saturate(.84); transition: none; }

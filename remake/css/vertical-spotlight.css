@@ -5,8 +5,10 @@
 .vtc-tut-hole { position: absolute; left: 50%; top: 50%; width: 0; height: 0; border-radius: calc(1.6 * var(--u)); pointer-events: none;
   box-shadow: 0 0 0 calc(0.2 * var(--u)) var(--acc), 0 0 calc(2.4 * var(--u)) calc(0.3 * var(--u)) color-mix(in srgb, var(--acc) 50%, transparent), 0 0 0 300vmax #0b0812d6;
   transition: left 0.45s var(--ease-out), top 0.45s var(--ease-out), width 0.45s var(--ease-out), height 0.45s var(--ease-out), border-radius 0.45s var(--ease-out); }
-.vtc-tut-hole::after { content: ""; position: absolute; inset: 0; border-radius: inherit; animation: vtc-tut-glow 1.2s ease-in-out infinite; }
-@keyframes vtc-tut-glow { 50% { box-shadow: 0 0 0 calc(0.5 * var(--u)) #fff8, 0 0 calc(2.6 * var(--u)) #fff; } }
+/* 光は描いたまま濃さだけを変える（影の大きさを動かすと、案内の間ずっと毎コマ描き直しになり、後ろの雨や火の粉まで計算し直す） */
+.vtc-tut-hole::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
+  box-shadow: 0 0 0 calc(0.5 * var(--u)) #fff8, 0 0 calc(2.6 * var(--u)) #fff; animation: vtc-tut-glow 1.2s ease-in-out infinite; }
+@keyframes vtc-tut-glow { 50% { opacity: 1; } }
 .vtc-tut-hole[data-empty="true"] { box-shadow: 0 0 0 300vmax #0b0812d6; }
 .vtc-tut-hole[data-empty="true"]::after { display: none; }
 .vtc-tut[data-snap] .vtc-tut-hole { transition: none; }

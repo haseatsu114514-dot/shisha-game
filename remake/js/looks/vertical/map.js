@@ -6,6 +6,7 @@ import { rainScene, renderWeatherLayer, weatherSkyTone } from "../../daily/weath
 import { useHudAction } from "../../daily/hud.js";
 import { mapDestinations, mapPanel, sourceSize } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
+import { setFlag } from "../../core/dom-write.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { gymStaminaBonus, GYM_STAMINA_MAX } from "../../core/stats.js";
 import { kilnPiece } from "../../core/rokuro.js";
@@ -348,9 +349,8 @@ export function createMapScene(frame) {
   const mapAspect = () => band ? MAP_ASPECT * band.span / 100 : mapImg.naturalWidth / mapImg.naturalHeight || MAP_ASPECT;
 
   /** 全体表示は画像とピンを同じ寸法の面に置き、縦横比を保って収める（正方形の地図は箱いっぱいに広げる）。 */
-  function camera(animate = true, focus = revealPosition, tracking = false) {
-    const w = tracking && viewBox ? viewBox.w : view.clientWidth;
-    const h = tracking && viewBox ? viewBox.h : view.clientHeight;
+  function camera(animate = true, focus = revealPosition, tracking = false, size = tracking && viewBox || { w: view.clientWidth, h: view.clientHeight }) {
+    const { w, h } = size;
     if (!w || !h) return;
     // 寄った表示の建物の大きさは、16:9 の地図を縦68%に収めた時の大きさ（正方形の絵はその上下に続く）。
     // 2026-12-11 オーナー「デフォルトのマップの寄りを若干引いて」で 78% → 68%（看板も地図と同じ割合で小さくなる・VMC02）
@@ -385,6 +385,10 @@ export function createMapScene(frame) {
     view.classList.toggle("overview", overview);
     markUnder();
   }
+  // 箱の寸法は変わった時だけ測り直す。定期の写し直し（sync）のたびに clientWidth を読むと、雨粒や目印の動き全部の計算をその場で待つことになる
+  new ResizeObserver(() => {
+    if (viewBox && view.clientWidth && (viewBox.w !== view.clientWidth || viewBox.h !== view.clientHeight)) camera(false);
+  }).observe(view);
   mapImg.addEventListener("load", () => {
     view.classList.remove("map-loading");
     if (overview && view.isConnected) camera(false);
@@ -708,7 +712,7 @@ export function createMapScene(frame) {
     if (workButton.inert !== listOpen) workButton.inert = listOpen;
     if (card.inert !== listOpen) card.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
-    sheet.hidden = !listOpen;
+    setFlag(sheet, "hidden", !listOpen);
     if (!listOpen) return;
     const rows = [...ordered].sort(byObjective);
     const sig = JSON.stringify([rows.map((pin) => [pin.id, pin.name, pin.badge, pin.cost, pin.status, pin.off, pin.people, pin.objective]), sel]);
@@ -914,7 +918,7 @@ export function createMapScene(frame) {
     view.classList.toggle("revealing", !!revealSpot);
     frame.telop.classList.toggle("map-revealing", !!revealSpot);
     const unlockText = panel ? panel.unlock : textOf(map.querySelector(".map-unlock-notice"));
-    unlock.hidden = !unlockText;
+    setFlag(unlock, "hidden", !unlockText);
     if (unlock.textContent !== unlockText) unlock.textContent = unlockText;
     // 本編で選ばれているピン（本編側で選び直された時も追いかける）
     const liveSel = (destinations ? map.dataset.selectedSpot : map.querySelector(".map-pins > .spot-pin.sel")?.dataset.spot) || null;
@@ -939,12 +943,11 @@ export function createMapScene(frame) {
     }
     // 案内（チュートリアルの一言）
     const guideText = panel ? panel.guide : textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
-    guide.hidden = !guideText;
+    setFlag(guide, "hidden", !guideText);
     if (guide.textContent !== guideText) guide.textContent = guideText;
     hud = panel?.hud ?? readHud();
     if (!viewBox) camera(false, null);
-    else if (viewBox.w !== view.clientWidth || viewBox.h !== view.clientHeight) camera(false);
-    else camera(true);
+    else camera(true, revealPosition, false, viewBox);
     renderPins();
     renderSelection();
     const popping = destinations ? liveReveal && !liveReveal.hidden && !!unlockText : liveReveal?.classList?.contains("newly-revealed");
