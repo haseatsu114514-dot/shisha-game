@@ -3196,9 +3196,62 @@
       }
     },
     {
-      "dialogue_id": "remake_naru_match_invite",
+      "dialogue_id": "remake_naru_duel_sendoff",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_tonari_inside_night.png"
+        "bg": "res://assets/backgrounds/bg_tonari_inside.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "出かける前に、tonariへ顔を出した。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "大会まであと{daysLeft}日だ。そろそろ、誰かの一台と並べてみろ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "並べるって……勝負、ですか？"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "ああ。一人で作ってると、自分の癖に気づけねえ。力試しだ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "なるのところへ行ってこい。あいつは基礎が堅い。いい物差しになる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "（なるさんに、俺から勝負を挑む……）"
+        },
+        {
+          "speaker": "sumi",
+          "face": "smile",
+          "text": "負けたって、減るもんはねえ。胸を借りてこい"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "持っていく香りを選んだら、出発だ。作る手順は、いつもどおりでいい"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "はい。挑んできます"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "remake_naru_duel_open",
+      "metadata": {
+        "bg": "res://assets/backgrounds/kemurikusa.png"
       },
       "lines": [
         {
@@ -3208,7 +3261,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "夜のtonari。閉店の札を出したところで、ドアが開いた。"
+          "text": "KEMURIYA。甘い匂いの奥で、なるが台を磨いている。"
         },
         {
           "type": "condition",
@@ -3218,24 +3271,24 @@
           "next_false": "new"
         },
         {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "俺が呼んだ。大会まであと{daysLeft}日だ。今夜は、二人で一台ずつ作れ"
-        },
-        {
-          "speaker": "naru",
-          "face": "smile",
-          "text": "スミさんに吸い比べてもらおうぜ。同じ日に同じ人が吸えば、違いがはっきりする"
-        },
-        {
           "speaker": "hajime",
+          "face": "serious",
+          "text": "なるさん。俺と、一台勝負してください"
+        },
+        {
+          "speaker": "naru",
           "face": "surprise",
-          "text": "勝負、ってことですか？"
+          "text": "へえ。そっちから来るとはな"
         },
         {
           "speaker": "naru",
           "face": "smile",
-          "text": "おう。困ったら俺に聞けよ。俺に勝つ方法でも"
+          "text": "いいぜ。うちの常連3人に吸い比べてもらおう。違いがはっきりする"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "困ったら俺に聞けよ。俺に勝つ方法でも"
         },
         {
           "speaker": "hajime",
@@ -3246,34 +3299,24 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "よろしくお願いします。本気で作ります"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "おう。持っていく香りを選んだら、あとは手だけ動かせ"
         }
       ],
       "branches": {
         "new": [
           {
             "speaker": "naru",
-            "face": "smile",
-            "text": "おー、スミさん、来たよ。……あれ、前に店に寄ったとき見た顔だ"
+            "face": "normal",
+            "text": "いらっしゃい。……あれ、前に店に寄ったとき見た顔だ"
           },
           {
             "speaker": "hajime",
-            "face": "surprise",
-            "text": "（スミさんの知り合い……？）"
+            "face": "normal",
+            "text": "tonariでバイトしてる、逢縁はじめです"
           },
           {
             "speaker": "naru",
-            "face": "normal",
-            "text": "俺はなる。KEMURIYAってとこでやってる。SMOKE CROWN CUP、俺も出るんだ"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "tonariでバイトしてる逢縁はじめです。大会、俺も出ます"
+            "face": "smile",
+            "text": "ああ、スミさんとこの。俺はなる。ここの店主だ"
           },
           {
             "type": "set_flag",
@@ -3284,9 +3327,252 @@
           {
             "speaker": "naru",
             "face": "smile",
-            "text": "よう、はじめ。スミさんに呼ばれてさ"
+            "text": "よう、はじめ。……今日は、吸いに来た顔じゃねえな"
           }
         ]
+      }
+    },
+    {
+      "dialogue_id": "remake_naru_duel_result",
+      "metadata": {
+        "bg": "res://assets/backgrounds/kemurikusa.png"
+      },
+      "lines": [],
+      "branches": {
+        "win": [
+          {
+            "speaker": "naru",
+            "face": "surprise",
+            "text": "……マジか"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "へえ、やるじゃねえか。悔しいけど、今日のお前の一台はもう一口吸いたくなる"
+          },
+          {
+            "speaker": "naru",
+            "face": "serious",
+            "text": "次は負けねえ。本番まで覚えとけよ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……はい。本番でも、負けません"
+          }
+        ],
+        "lose": [
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "まあ、まだ俺の方が堅いな。でも、伸びてるのは分かった"
+          },
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "また挑みに来いよ。張り合いがねえと困る"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……はい。次は、もっといい煙を出します"
+          }
+        ],
+        "failed": [
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "最後まで持たなかったか。……そこも込みで、一台の勝負だ"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "片付けはやっとく。仕上げて、また挑みに来いよ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "serious",
+            "text": "……はい。次は、最後まで仕上げます"
+          }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "remake_naru_duel_review",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_tonari_inside.png"
+      },
+      "lines": [
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "……あいつと並べると、自分の煙がよく見えるだろ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……はい。どこを詰めればいいか、分かった気がします"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "ほかの店の連中とも、通って親しくなれば勝負の約束ができる。場数を踏んどけ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "serious",
+          "text": "大会まであと{daysLeft}日だ。どこを磨くかは、お前が決めろ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "ただし、寝ること。それも仕込みのうちだ"
+        },
+        {
+          "type": "apply",
+          "stats": {
+            "insight": 2
+          }
+        }
+      ],
+      "branches": {
+        "result_win": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "tonariへ戻ると、スミさんがカウンターで待っていた。"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "おう。どうだった"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "勝ちました。……まだ、信じられないです"
+          },
+          {
+            "speaker": "sumi",
+            "face": "smile",
+            "text": "……そうか。あいつに勝ったか"
+          }
+        ],
+        "result_lose": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "tonariへ戻ると、スミさんがカウンターで待っていた。"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "おう。どうだった"
+          },
+          {
+            "speaker": "hajime",
+            "face": "serious",
+            "text": "負けました。……基礎の堅さが、違いました"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "だろうな。あいつは芯が据わってる。崩れねえんだ"
+          }
+        ],
+        "result_failed": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "tonariへ戻ると、スミさんがカウンターで待っていた。"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "おう。どうだった"
+          },
+          {
+            "speaker": "hajime",
+            "face": "serious",
+            "text": "一台を、最後まで持たせられませんでした"
+          },
+          {
+            "speaker": "sumi",
+            "face": "serious",
+            "text": "最後まで仕上げて、初めて客に出せる一台だ。まずは、そこからだな"
+          }
+        ],
+        "heat_hajime": [
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "熱はどうだった"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "最後まで、揺らさずに運べたと思います"
+          },
+          {
+            "speaker": "sumi",
+            "face": "smile",
+            "text": "なら、詰まってきてる。芯で負けてない"
+          }
+        ],
+        "heat_naru": [
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "熱はどうだった"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "途中で、少し揺れました"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "そこだな。熱が揺れると、味の芯も揺れる"
+          }
+        ],
+        "served_ideal": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "出した時の温度は、ちょうどよかったです"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "客を待たせねえ温度だ。そこは崩すな"
+          }
+        ],
+        "served_hot": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "出した時に、熱が前へ出すぎました"
+          },
+          {
+            "speaker": "sumi",
+            "face": "serious",
+            "text": "最初の一口が痛くなる。一呼吸、待ってやれ"
+          }
+        ],
+        "served_cold": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "出した時は、香りがまだ遠かったです"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "もう一段、立たせてから出してやれ"
+          }
+        ],
+        "served_unknown": []
       }
     },
     {

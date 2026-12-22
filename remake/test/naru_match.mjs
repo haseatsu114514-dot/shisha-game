@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DB } from "../js/core/data.js";
 import { temperatureBands } from "../js/craft/temperature-model.js";
-import { judgeNaruMatch, naruMatchReviewLines, NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../js/chapters/naru-match.js";
+import { judgeNaruMatch, legacyMidPreparation, naruDuelDone, naruDuelOpen, naruDuelResultLines, naruDuelReviewLines,
+  naruMatchReviewLines, NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../js/chapters/naru-match.js";
 
 // #1089 DAY7 なる戦: 実制作の値となるの基準点で勝ち／負け／引き分けが決まり、講評の内容が変わること。
 DB.flavorById = { lemon: { short_name: "AH レモン", heat_tolerance: 1 } };
 const dialogues = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/remake_ch1.json", import.meta.url))).dialogues;
 const review = dialogues.find(d => d.dialogue_id === "remake_naru_match_review");
-const invite = dialogues.find(d => d.dialogue_id === "remake_naru_match_invite");
-assert(review && invite);
+const scene = id => dialogues.find(d => d.dialogue_id === id);
+assert(review);
 
 const base = { chapter: 1, mix: { lemon: 10 }, pack: "normal" };
 const b = temperatureBands(base);
@@ -69,8 +70,53 @@ for (const result of ["win", "draw", "lose"]) {
   assert(lines.slice(left + 1).some(l => l.speaker === "sumi"));
   assert.deepEqual(lines.filter(l => l.type === "apply").map(l => l.stats), [{ insight: 2 }]);
 }
-// 誘いは面識の有無で分かれ、初対面なら面識を記録する。
-assert(invite.branches.new.some(l => l.type === "set_flag" && l.flag === "_met_naru"));
-assert(invite.lines.some(l => l.type === "condition" && l.flag === "_met_naru"));
+
+// #5938: はじめがKEMURIYAへ挑みに行く流れ。ここから上の講評は、旧版を読み始めた保存だけが読む。
+{
+  const sendoff = scene("remake_naru_duel_sendoff"), open = scene("remake_naru_duel_open");
+  assert(sendoff.lines.every(l => l.speaker !== "naru"), "なるを店へ呼ばない");
+  assert(sendoff.lines.some(l => l.speaker === "sumi" && /力試し/.test(l.text)));
+  // 掛け合いは面識の有無で分かれ、初対面なら面識を記録する。どちらでも、はじめから申し込む。
+  assert(open.branches.new.some(l => l.type === "set_flag" && l.flag === "_met_naru"));
+  assert(open.lines.some(l => l.type === "condition" && l.flag === "_met_naru"));
+  assert(open.lines.some(l => l.speaker === "hajime" && /勝負してください/.test(l.text)));
+
+  const result = scene("remake_naru_duel_result"), after = scene("remake_naru_duel_review");
+  for (const [match, key] of [[{ result: "win" }, "win"], [{ result: "lose" }, "lose"], [{ result: "lose", failed: true }, "failed"]]) {
+    const lines = naruDuelResultLines(result, match);
+    assert(lines.length && lines === result.branches[key]);
+  }
+  const report = match => naruDuelReviewLines(after, match);
+  const said = new Set();
+  for (const outcome of ["win", "lose"]) for (const heat of ["hajime", "naru"]) for (const served of ["ideal", "hot", "cold", "unknown"]) {
+    for (const key of [`result_${outcome}`, `heat_${heat}`, `served_${served}`]) assert(Array.isArray(after.branches[key]), key);
+    const lines = report({ result: outcome, heat, served });
+    assert(lines.every(l => l.speaker !== "naru"), "講評はtonariでスミさんと二人");
+    assert(lines.some(l => /ほかの店の連中とも.*勝負の約束/.test(l.text || "")), "ほかの店主とも約束できると伝える");
+    assert.deepEqual(lines.filter(l => l.type === "apply").map(l => l.stats), [{ insight: 2 }]);
+    said.add(lines.map(l => l.text).join());
+  }
+  assert.equal(said.size, 2 * 2 * 4);
+  const failed = report(judgeNaruMatch({ failed: "burnt" })).map(l => l.text).join("\n");
+  assert.match(failed, /最後まで仕上げて/);
+  assert.doesNotMatch(failed, /熱はどうだった|出した時/);
+}
+
+// 「VS」を出す間・終えた印・旧版の途中保存の見分け。
+{
+  const save = (mid, chapter = 1) => ({ chapter, flags: { _ch1_mid: mid } });
+  assert.equal(naruDuelOpen(save(undefined)), false);
+  assert.equal(naruDuelOpen(save({ duel: true })), false, "スミさんに背中を押される前");
+  assert.equal(naruDuelOpen(save({ duel: true, sendoffRead: true })), true);
+  assert.equal(naruDuelOpen(save({ duel: true, sendoffRead: true, inviteRead: true })), true, "制作の途中で閉じた保存");
+  assert.equal(naruDuelOpen(save({ duel: true, sendoffRead: true, practiceDone: true })), false);
+  assert.equal(naruDuelOpen(save({ duel: true, sendoffRead: true }, 2)), false);
+  assert.equal(naruDuelDone(save({ duel: true, practiceDone: true })), false);
+  assert.equal(naruDuelDone(save({ duel: true, practiceDone: true, feedbackRead: true }, 5)), true);
+  for (const mid of [{ introRead: true }, { naruMatch: true, inviteRead: true }, { naruMatch: true, practiceDone: true }, { feedbackRead: true }])
+    assert.equal(legacyMidPreparation(mid), true);
+  for (const mid of [undefined, {}, { naruMatch: true }, { naruMatch: true, duel: true, inviteRead: true, practiceDone: true }])
+    assert.equal(legacyMidPreparation(mid), false);
+}
 console.log("naru_match: ok");
 

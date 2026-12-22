@@ -1,5 +1,5 @@
 // ライバルとの1対1のバトルの、地図の入口の試作（Issue #5161・daily/battle-trial.js）を、ブラウザ無しで確かめる。
-// ?battle=1 の時だけ出ること・解禁の条件（店での約束と中間準備の講評）・押せない日の理由・NEW の印。
+// ?battle=1 の時だけ出ること・解禁の条件（店での約束と、DAY7のなるとの勝負の講評）・押せない日の理由・NEW の印。
 // 実際の札のボタンは縦画面の地図（looks/vertical/map.js）。
 // node remake/test/battle_trial.mjs
 import assert from "node:assert/strict";
@@ -83,6 +83,40 @@ for (const schema of [11, 12, core.SCHEMA]) {
   assert.equal(entry(loaded, pin("naru")), null);
   core.save();
   assert.equal(M.battleIntroduced(core.load()), schema === 11);
+}
+
+// DAY7（#5938）: スミさんに背中を押されたら、約束が無くてもKEMURIYAだけに出る。講評の後は、負けていればそのまま挑み直せる。
+{
+  const duel = (mid, flags = {}) => save({ day: 7, promised: [], flags: { _ch1_mid: { naruMatch: true, duel: true, ...mid }, ...flags } });
+  assert.equal(entry(duel({}), pin("naru")), null, "背中を押される前");
+  const open = duel({ sendoffRead: true });
+  assert.equal(entry(open, pin("naru")).enabled, true);
+  assert.equal(entry(open, pin("naru")).charId, "naru");
+  assert.doesNotMatch(entry(open, pin("naru")).invitation, /ノート/);
+  open.flags._battle_promises.adam = true;
+  assert.equal(entry(open, pin("adam")), null, "ほかの店は、最初の勝負の後");
+  assert.equal(entry(duel({ sendoffRead: true, practiceDone: true }), pin("naru")), null, "講評の前に二戦目を始めない");
+  const lost = duel({ sendoffRead: true, practiceDone: true, feedbackRead: true });
+  assert.equal(entry(lost, pin("naru")).enabled, true, "負けた後は約束を待たない");
+  lost.flags._battle_promises.adam = true;
+  assert.equal(entry(lost, pin("adam")).enabled, true);
+  const won = duel({ sendoffRead: true, practiceDone: true, feedbackRead: true }, { _battle_wins: { naru: true } });
+  assert.equal(entry(won, pin("naru")).reason, "勝利済み");
+  // 料金は要らない。所持金だけが足りない日は挑め、休みや訪問済みの日は挑めない。
+  assert.equal(entry(open, pin("naru", { off: true, duelOff: false, status: "お金が足りない" })).enabled, true);
+  assert.equal(entry(open, pin("naru", { off: true, duelOff: true, status: "今日はもう行った" })).enabled, false);
+}
+// 旧版のDAY7で勝っていた保存は、読み込んだ時に1対1の勝利として残る。経験値は足さない。
+for (const [result, chapter] of [["win", 1], ["win", 5], ["lose", 1], ["draw", 1]]) {
+  const old = core.newState();
+  Object.assign(old, { chapter, day: 8, flags: { _ev_midcheck: true,
+    _ch1_mid: { naruMatch: true, inviteRead: true, practiceDone: true, feedbackRead: true, match: { result } } } });
+  const exp = JSON.stringify(old.growth);
+  localStorage.setItem(core.SAVE_KEY, JSON.stringify(old));
+  const loaded = core.load();
+  assert.equal(M.battleBeatenThisCycle(loaded, "naru"), result === "win");
+  assert.deepEqual(loaded.flags._battle_chapter_wins, result === "win" ? { naru: 1 } : undefined);
+  assert.equal(JSON.stringify(loaded.growth), exp);
 }
 
 assert.equal(entry(save(), pin("naru", { people: [{ role: "guest", name: "みんと" }] })).name, "", "居合わせた人を対戦相手として表示しない");

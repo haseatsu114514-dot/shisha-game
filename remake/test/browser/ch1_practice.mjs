@@ -80,8 +80,8 @@ function resourcesUnchanged(s, rigOwned = false) {
   assert.equal(s.slot, 2); assert.equal(s.reel.count, 0); assert.equal(s.rehearsal, null);
 }
 
-function assertMidFull(r) {
-  const records = r.state.flags._craft_practice_runs.filter(run => run.kind === "midcheck");
+function assertMidFull(r, kind = "rival_battle") {
+  const records = r.state.flags._craft_practice_runs.filter(run => run.kind === kind);
   assert.equal(records.length, 1);
   const record = records[0];
   assert.equal(record.day, 7); assert.equal(record.scope, "full");
@@ -89,7 +89,9 @@ function assertMidFull(r) {
   assert.equal(record.careScores.length, 2, "careHistoryの2回分を記録する");
   assert(record.careScores.every(Number.isFinite));
   for (const step of ["heat", "steam", "pull"]) assert(Number.isFinite(record.scores[step]), step);
-  assert.deepEqual(record.mix, { blueberry: 9, mint: 3 }, "通常制作で仕入れた葉を配合する");
+  // 挑みに行く勝負の配合は、地図の「VS」と同じく第1章の課題（レモン2g以上）を入れる。
+  if (kind === "rival_battle") assert(record.mix.lemon >= 2);
+  else assert.deepEqual(record.mix, { blueberry: 9, mint: 3 }, "通常制作で仕入れた葉を配合する");
   assert.deepEqual(r.steps.filter(step => step !== "holes"), ["setup", "mix", "pack", "place", "heat", "steam", "pull", "care"]);
   assert.equal(r.benches, 1);
   assert.equal(r.practiceTips.length, 1);
@@ -190,11 +192,14 @@ await suite("ch1-practice", async run => {
       }, experienced);
       await finish(page); const r = await snapshot(page);
       assertMidFull(r);
-      // #1089: 新しく始めたDAY7は、経験の有無にかかわらず仕入れだけを選ばせず、なる戦の一台へ。
-      assert.equal(r.state.flags._ch1_mid.naruMatch, true); assert.equal(r.state.flags._ch1_mid.choice, undefined);
+      // #5938: 新しく始めたDAY7は、経験の有無にかかわらずKEMURIYAへ挑みに行く。勝てば1対1の勝利と経験値が残る。
+      assert.equal(r.state.flags._ch1_mid.duel, true); assert.equal(r.state.flags._ch1_mid.choice, undefined);
       assert(!r.entries.includes("remake_midcheck_review")); assert(!r.entries.includes("remake_midcheck_intro"));
-      assert(r.entries.includes("remake_naru_match_invite")); assert(r.entries.includes("remake_naru_match_review"));
-      assert(["win", "draw", "lose"].includes(r.state.flags._ch1_mid.match.result));
+      assert(r.entries.includes("remake_naru_duel_open")); assert(r.entries.includes("remake_naru_duel_review"));
+      assert(!r.entries.includes("remake_naru_match_review"));
+      const { result } = r.state.flags._ch1_mid.match;
+      assert(["win", "lose"].includes(result));
+      assert.equal(r.state.flags._battle_wins?.naru, result === "win" ? true : undefined);
       assert.equal(r.state.flags._met_naru, true); assert.equal(r.state.met.naru, true);
       resourcesUnchanged(r.state, true); await assertFits(page, ".vn-box");
     }, options);
@@ -212,7 +217,7 @@ await suite("ch1-practice", async run => {
       await select(page, '[data-test="choice-0"]', touch); await finish(page, touch);
       const r = await snapshot(page); assert.equal(r.benches, 0); assert.equal(r.state.flags._craft_practice_runs.length, 1);
       assert.equal(r.state.flags._ch1_mid.choice, "stock"); assert.equal(r.state.flags._ch1_mid.naruMatch, undefined);
-      assert(!r.entries.includes("remake_naru_match_invite")); resourcesUnchanged(r.state, true);
+      assert(!r.entries.includes("remake_naru_duel_open")); resourcesUnchanged(r.state, true);
     }, options);
     await check(`${device}-supplied-care-controls`, async page => {
       await setup(page, { day: 7, auto: null });
@@ -271,9 +276,10 @@ await suite("ch1-practice", async run => {
     const r = await snapshot(page), record = r.state.flags._craft_practice_runs.at(-1);
     assert.equal(record.scope, "full"); assert.equal(record.success, false); assert.equal(record.served, false);
     assert.equal(record.adjustments, 0); assert.deepEqual(record.careScores, []); assert.equal(record.scores.pull, 0);
-    assert(r.state.flags._ev_midcheck); assert(r.entries.includes("remake_preparation_failed"));
+    assert(r.state.flags._ev_midcheck);
     // 失敗しても講評へ進み、負けとして記録する（追加の罰はない）。
-    assert(r.entries.includes("remake_naru_match_review")); assert.equal(r.state.flags._ch1_mid.match.result, "lose");
+    assert(r.entries.includes("remake_naru_duel_review")); assert.equal(r.state.flags._ch1_mid.match.result, "lose");
+    assert.equal(r.state.flags._battle_wins, undefined);
     resourcesUnchanged(r.state, true);
   });
   for (const choice of ["full", "care"]) await check(`mid-interrupted-save-${choice}-restarts-full`, async page => {
@@ -284,29 +290,29 @@ await suite("ch1-practice", async run => {
       if (choice === "care") P.core.state.flags._ch1_mid = { introRead: true, stockDone: true, choice };
       P.run();
     }, choice);
-    await page.waitForFunction(() => P.benches === 1 && (P.core.state.flags._ch1_mid?.choice || P.core.state.flags._ch1_mid?.naruMatch));
+    await page.waitForFunction(() => P.benches === 1 && (P.core.state.flags._ch1_mid?.choice || P.core.state.flags._ch1_mid?.duel));
     await page.evaluate(() => P.core.save());
     const before = await snapshot(page); assert.equal(before.state.flags._ev_midcheck, undefined);
     if (choice === "care") assert.equal(before.state.flags._ch1_mid.choice, choice);
-    else assert(before.state.flags._ch1_mid.naruMatch && before.state.flags._ch1_mid.inviteRead);
+    else assert(before.state.flags._ch1_mid.duel && before.state.flags._ch1_mid.inviteRead);
     assert(!before.state.flags._ch1_mid.practiceDone);
     assert.equal(before.state.flags._craft_practice_runs, undefined);
     assert.deepEqual(before.state.flavorStock, { double_apple: 50, blueberry: 50, mint: 50, lemon: 50 }, "制作中の保存でも私物の葉は減らない");
     await page.reload(); await page.locator('[data-test="title-new"]').waitFor(); await setup(page, { day: 7, fresh: false });
     await page.evaluate(() => P.run()); await finish(page);
-    const r = await snapshot(page); assertMidFull(r); assert.equal(r.state.flags._craft_practice_runs.length, 1);
+    const r = await snapshot(page); assertMidFull(r, choice === "care" ? "midcheck" : "rival_battle"); assert.equal(r.state.flags._craft_practice_runs.length, 1);
     assert(!r.entries.includes("remake_midcheck_intro")); assert(!r.entries.includes("remake_midcheck_review"));
-    // 再開で誘いを読み直さない。旧版の途中保存はなる戦へ切り替えない。
-    assert(!r.entries.includes("remake_naru_match_invite"));
+    // 再開で申し込みを読み直さない。旧版の途中保存は、なるへの挑戦へ切り替えない。
+    assert(!r.entries.includes("remake_naru_duel_open"));
     if (choice === "care") { assert.equal(r.state.flags._ch1_mid.choice, choice); assert.equal(r.state.flags._ch1_mid.naruMatch, undefined); }
-    else assert(r.entries.includes("remake_naru_match_review"));
+    else assert(r.entries.includes("remake_naru_duel_review"));
     resourcesUnchanged(r.state, true);
   });
   await check("completed-practice-unread-feedback-does-not-repeat", async page => {
     await setup(page, { day: 7 });
     await page.evaluate(() => {
       const onEnter = P.vn.hooks.onEnter;
-      P.vn.hooks.onEnter = (id, d) => { if (id === "remake_naru_match_review") P.vn.vnTest.turbo = false; onEnter(id, d); };
+      P.vn.hooks.onEnter = (id, d) => { if (id === "remake_naru_duel_review") P.vn.vnTest.turbo = false; onEnter(id, d); };
       P.run();
     });
     await page.waitForFunction(() => P.core.state.flags._ch1_mid?.practiceDone && document.querySelector('#vn.active'));

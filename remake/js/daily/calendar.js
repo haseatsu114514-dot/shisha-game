@@ -766,6 +766,8 @@ async function takeAction() {
   });
   if (spotId?.battle) {
     const owner = state;
+    // 本編として挑む一戦（第1章のなる）は、掛け合いから講評まで章側で進める。
+    if (await chapterDef.storyBattle?.(spotId.battle)) return;
     const { runRivalBattle } = await import("./rival-battle.js");
     if (state === owner) await runRivalBattle(spotId.battle, { bg: spotId.background ? bgRef(spotId.background) : null });
     return;
