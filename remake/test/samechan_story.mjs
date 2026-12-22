@@ -79,7 +79,7 @@ const deps={
  '../core/travel-budget.js':{spendableMoney:s=>s.money||0},
  '../core/scene-motions.js':{sharkSwim:async swap=>{await swap();}},
  '../core/transitions.js':{refreshPlaceCue:()=>{}},
- '../core/stats.js':{gainAffinity:(...args)=>rewards.push(args),visitAffinity:kind=>({story:16,talk:8})[kind],affinityLevel:()=>heart,releaseAffinity:()=>0,ensureAffinityLevel:()=>{},earnStat:()=>{},addMoney:()=>{},addStamina:()=>{},STAMINA_LOW:25},
+ '../core/stats.js':{gainAffinity:(...args)=>rewards.push(args),visitAffinity:kind=>({story:16,talk:8})[kind],affinityLevel:()=>heart,releaseAffinity:()=>0,ensureAffinityLevel:()=>{},earnStat:()=>{},earnSceneCompletion:()=>{},addMoney:()=>{},addStamina:()=>{},STAMINA_LOW:25},
  '../vn/engine.js':{play:async id=>{played.push(id);return {id,visited:[]};},isPlaying:()=>false},
  './bonds.js':{finaleAtVisit:()=>false,playFinale:async()=>false,BOND_FINALES:{samechan:{dialogue:"samechan_bond_finale"}}},
  './trpg.js':{maybeRecruitTrpgMember:async()=>false},
@@ -89,7 +89,8 @@ const modulePorts = new Map();
 await samechanModule.link(async spec=>{
  if(modulePorts.has(spec))return modulePorts.get(spec);
  let mod;
- if(spec==='../core/cinema-discovery.js'||spec==='./cinema.js'||spec==='../core/affinity-stages.js'||spec==='../core/bond-after.js')mod=new vm.SourceTextModule(await read(spec==='./cinema.js'?'js/daily/cinema.js':spec.replace('../','js/')),{context});
+ if(spec==='./tool-skins.js')mod=new vm.SourceTextModule(await read('js/core/tool-skins.js'),{context});
+ else if(spec==='../core/cinema-discovery.js'||spec==='./cinema.js'||spec==='../core/affinity-stages.js'||spec==='../core/bond-after.js')mod=new vm.SourceTextModule(await read(spec==='./cinema.js'?'js/daily/cinema.js':spec.replace('../','js/')),{context});
  // ♥5後の会話（#3693）は実 bond-after.js。台本の読み込みだけ、手元の bond_after.json を返す
  else if(spec==='./chapter-data.js')mod=new vm.SyntheticModule(['readDialogues'],function(){this.setExport('readDialogues',async()=>Object.fromEntries(JSON.parse(await fs.readFile(new URL('../../data/dialogue/bond_after.json',import.meta.url),'utf8')).dialogues.map(d=>[d.dialogue_id,d])));},{context});
  else {const d=deps[spec];assert(d,spec);mod=new vm.SyntheticModule(Object.keys(d),function(){for(const[k,v]of Object.entries(d))this.setExport(k,v);},{context});}

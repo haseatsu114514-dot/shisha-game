@@ -51,7 +51,14 @@ function ensurePlayResources() {
   preparePovArt(scheduleFrame);
   if (params.get('gl') !== '0') {
     gl3d = createGL($('clay3d'), {
-      texture: ART.clay, full: fullQuality, onMaterialReady: scheduleFrame,
+      texture: ART.clay, full: fullQuality, onMaterialReady() {
+        // 初めて素材を描くときにシェーダーを準備する端末でも、長押しの開始と重ならないようにする。
+        // ゲームの時計は進めず、見本を選んでいる間に非表示の盤で小さく一度だけ試し描きする。
+        if (phase === 'intro' && !document.hidden) {
+          gl3d?.render({ w: 32, h: 32 }, s, targetParams(s), fx, { phase, snap: true, night });
+        }
+        scheduleFrame();
+      },
     });
   }
 }
@@ -166,7 +173,7 @@ const LINES = {
   ready: '手、見せて。……うん。／火の世話で忙しそうな手だ',
   center: 'ほら、土が暴れてる。／両側からおさえよう',
   centerHalf: 'ずいぶん素直だねえ。／……土に言ったんだよ',
-  tooHard: '土に恨みでもある？／ちょっと力を抜こう',
+  tooHard: '土とケンカでもした？／ちょっと力を抜こう',
   collapse: 'あ、逃げた。足もないのに。／大丈夫、まだ戻せるよ',
   centerSlow: '芯出しは、ペダルを深めに踏んで',
   open: 'あんまり深いと、底が抜けるよ',
@@ -1157,6 +1164,7 @@ function frame(now) {
   const touch = playing && input.press && !s.needRelease ? contact * Math.min(1, s.speed * 6) : 0;
   sfx.update(playing && !s.done ? s.speed : 0, touch, s.step);
   if (playing && s.done) {
+    if (!pilot || lastResult.family === 'phunnel') punch.prepare(lastResult.shape, lastResult.family);
     fx.afterCut = (fx.afterCut ?? 0) + real;
     if (fx.afterCut >= (reduced ? 0.6 : 2)) return startFinishing();
   }

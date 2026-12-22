@@ -7,7 +7,7 @@
 //   シーシャ作りのうち縦の画面がある工程（作る場面。いまは水入れ・詰め方・穴あけ・炭焼き・蒸らし時間・VPN30・VPN31。vertical/craft.js の登録表）。
 // 大会の会場会話・投票・幕間・表彰は本編の演出で進める。
 // 専用の外枠がない場面では本編の操作部品を縦長の舞台に表示する。
-import { usePortraitRenderer } from "../core/portrait-mode.js";
+import { syncMeasurePark, usePortraitRenderer } from "../core/portrait-mode.js";
 import { state } from "../core/state.js";
 import { el } from "../core/util.js";
 import { on } from "../core/bus.js";
@@ -196,10 +196,12 @@ function start() {
     root.toggleAttribute("data-vt-clear", next === "chapterClear");
     if (scene && !scene.native) {
       root.dataset.vtShell = "on";
+      syncMeasurePark();
       scene.enter();
       dirty = true;
     } else {
       delete root.dataset.vtShell;
+      syncMeasurePark();
       frame.setNotices([]);
     }
     window.dispatchEvent(new Event("resize")); // 回転案内の出し入れを rotate-guard に測り直させる
@@ -321,16 +323,25 @@ function start() {
     if (stopped || document.hidden || timer) return;
     timer = setTimeout(poll, scene ? Math.min(SYNC_MS, DETECT_MS) : DETECT_MS);
   }
+  // 1回の描画でエラーが出ても、確認の繰り返しは止めない。止めると次の場面へ切り替わらず、何も押せない画面で固まる（PFM13）。
+  // エラーはそのまま外へ出し、次の回は場面の判定からやり直す。
+  function step(now, fromTimer) {
+    let done = false;
+    try { runStep(now, fromTimer); done = true; }
+    finally {
+      if (!done) detectSoon = true;
+      schedule();
+    }
+  }
   function poll() {
     timer = 0;
     if (stopped || document.hidden) return;
-    runStep(performance.now(), true);
-    schedule();
+    step(performance.now(), true);
   }
   function wake() {
     if (stopped || document.hidden) return;
     if (frameId) return;
-    frameId = requestAnimationFrame((now) => { frameId = 0; if (!stopped) { runStep(now, false); schedule(); } });
+    frameId = requestAnimationFrame((now) => { frameId = 0; if (!stopped) step(now, false); });
   }
 
   // 本編の DOM の変化を見張る。自分の外枠の中の変化は数えない。会話の文字送りだけの変化は、同じフレームのうちに写す
@@ -409,6 +420,7 @@ function start() {
       delete root.dataset.vtLoading;
       refreshPortraits();
       delete root.dataset.vtShell;
+      syncMeasurePark();
       window.dispatchEvent(new Event("resize")); // 回転案内と会話の箱を現行どおりに戻す
     },
   };

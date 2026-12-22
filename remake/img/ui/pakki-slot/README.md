@@ -1,4 +1,10 @@
-# パッキースロットの生成画像
+# ココタンスロットの図柄
+
+小筐体と拡大盤のココタン（内部ID `pakki`）は、`remake/img/sprites/characters/pakki/chr_pakki_excited.webp` の熱が入った顔。`remake/css/reel.css` の `.sym-pakki` で白煙のリーゼントから赤い蝶タイまでを表示する。上のランプは通常の顔アイコンを使う。
+
+赤7・BARは `symbols-premium.webp`、ベル・チェリー・水滴・煙は `symbols.webp` を参照する。ブランクは中段右の薄紫の煙を使い、17px、不透明度62%で表示する。画像に残る炭3個と旧マスコットの図柄は使わない。
+
+## 旧パッキースロットの生成記録
 
 2026-10-03、Codexの組み込みimage_genで生成。`symbols.png`と`bezel.png`はアルファ付きPNGの出力をそのまま保存。両表示で同じ画像を使用し、図柄はCSSで3×3のアトラスを参照する。図柄の順番・抽選・報酬は変更していない。
 

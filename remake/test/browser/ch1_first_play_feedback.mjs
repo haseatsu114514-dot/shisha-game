@@ -134,12 +134,39 @@ await suite("ch1-first-play-feedback", async check => {
     assert.equal(await page.evaluate(() => __remake.state.inbox.length), 1, "最初のLIMEは一通だけ");
   }, verticalOptions);
 
+  await check("first-lime-reply-hint-after-closing-list", async page => {
+    await startDaily(page, { day: 2, slot: 1 });
+    await sheet(page, "coach-lime-bubble").waitFor({ timeout: MAP_LOAD_MS });
+    const before = await ledgers(page);
+    await sheet(page, "coach-lime-bubble").tap();
+    await sheet(page, "phone-close").tap();
+    await page.locator('[data-test="vt-shell"][data-scene="map"]').waitFor();
+    await id(page, "vt-chip-lime").tap();
+    await sheet(page, "lime-chat-tsumugi").tap();
+    await sheet(page, "reply-0").waitFor();
+    const hint = sheet(page, "lime-tutorial-thread");
+    assert.deepEqual(await hint.allTextContents(), ["雑談の返事は、届いた日のうちに。"]);
+    await fitsScreen(page, "lime-tutorial-thread");
+    await sheet(page, "lime-back").tap();
+    await sheet(page, "lime-chat-tsumugi").tap();
+    await sheet(page, "reply-0").waitFor();
+    assert.equal(await hint.count(), 0, "返信前でも同じ案内は繰り返さない");
+    await sheet(page, "reply-0").tap();
+    await sheet(page, "phone-next").tap();
+    await sheet(page, "phone-close").tap();
+    await page.locator('[data-test="vt-shell"][data-scene="map"]').waitFor();
+    assert.equal(await firstLime(page), "replied");
+    assert.deepEqual(await ledgers(page), before);
+  }, { ...verticalOptions, viewport: { width: 320, height: 568 },
+    pageEntry: verticalOptions.pageEntry + "&verticalOnly=1", pageReadySelector: '.vt-tt-ready [data-test="vt-title-new"]' });
+
   await check("first-lime-reply-expires-next-day", async page => {
     await startDaily(page, { day: 3, firstLimeFromDay: 2 });
     await page.locator("#fx > .lime-coach").waitFor({ state: "attached", timeout: MAP_LOAD_MS });
     await sheet(page, "coach-lime-bubble").tap();
     await sheet(page, "lime-chat-tsumugi").tap();
     await page.locator(".vt-sheet-host").getByText("返しそびれた", { exact: true }).waitFor();
+    assert.equal(await sheet(page, "lime-tutorial-thread").count(), 0, "期限切れのトークには返信案内を出さない");
     assert.equal(await sheet(page, "reply-0").count(), 0);
     assert.equal(await firstLime(page), "expired");
   }, verticalOptions);

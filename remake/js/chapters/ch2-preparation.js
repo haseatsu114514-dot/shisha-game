@@ -24,7 +24,7 @@ import { craftPrepDue, offerCraftPrep } from "./ch2-craft-prep.js";
 import { agehaStoryScene, agehaLaterScene, AGEHA_BADDAY, AGEHA_LATER_SCENES, chapterTwoDaySceneDue, strawberryTrialReady, syncAgehaVibes } from "./ch2-story-data.js";
 import { CH2_VISIT_STORIES, ch2VisitDone, ch2VisitReady } from "../core/affinity-stages.js";
 import { BOND_QUESTIONS, BOND_FINALES, playQuestionVisit, questionVisitDue, finaleAtVisit, playFinale } from "../daily/bonds.js";
-import { consultLessons, gainExp } from "../core/growth.js";
+import { consultLessons } from "../core/growth.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { kuraudoStickerDue, ryujiShopClosedForMelty, RYUJI_CLOSED_WEEKDAY } from "../core/ryuji-visit.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
@@ -97,7 +97,7 @@ const descriptions = {
 };
 const unknownDescriptions = {
   ageha: "クマとギャル小物が並ぶシーシャ店。",
-  kumicho: "雑居ビルの2階。外階段の先に紺の暖簾が揺れる。",
+  kumicho: "雑居ビルの2階。黒い鉄扉の上に防犯カメラ。",
   kuraudo: "V系好きが集う、CDとギターのシーシャ屋。",
 };
 export const PREPARATION_SPOTS = STOPS.filter(stop => ROOMS[stop.id]).map(stop => ({
@@ -225,7 +225,7 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
   const outing = knownCityOutings(state).find(item => item.id === spot.id && item.kind === "outing");
   if (outing) {
     if (spendableMoney(state) < outing.cost) return { used: false, exerted: false };
-    const playOuting = id => play(id, { bg: DB.dialogues[id]?.metadata?.bg || outing.previewUrl || MAP[timeOfDay()], growthScene: !outing.exp });
+    const playOuting = id => play(id, { bg: DB.dialogues[id]?.metadata?.bg || outing.previewUrl || MAP[timeOfDay()], growthScene: true });
     // 通いの続き（chapters/visit-chains.js・#3097）の段があれば、再訪の会話の代わりに読む（巡回は進めない）。代金・体力・能力はいつもの来店と同じ
     const chain = await chainVisitDue(outing.id);
     if (state !== owner) return { used: false, exerted: false };
@@ -239,7 +239,6 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
     }
     addMoney(-outing.cost, { shishaShop: outing.id === "ch2_c_station" }); addStamina(outing.stamina);
     if (outing.stat) earnStat(outing.stat, 2);
-    if (outing.exp) gainExp(outing.exp, { key: outing.id, tag: "入浴" });
     if (!chain) recordOutingVisit(state.flags, outing);
     return { used: true, exerted: outing.stamina < 0 };
   }
@@ -290,7 +289,7 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
     if (state !== owner || !greeted || greeted.cancelled) return { used: false, exerted: false };
   }
   if (finale) {
-    // 締めくくりの記録と専用ハガルの受け取りは playFinale が完読時に一度だけ行う。保存は calendar の精算と同時。
+    // 締めくくりの記録とマウスピースの受け取りは playFinale が完読時に一度だけ行う。保存は calendar の精算と同時。
     if (!await playFinale(id, { bg: ROOMS[id], deferSave: true }) || state !== owner) return { used: false, exerted: false };
   } else {
     // 長い段階会話の旧背景指定（metadata.bg）より、いま居る店の室内を優先する。

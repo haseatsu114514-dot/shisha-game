@@ -1,5 +1,5 @@
 // ライバルとの1対1のバトルの、地図の入口の試作（Issue #5161・daily/battle-trial.js）を、ブラウザ無しで確かめる。
-// ?battle=1 の時だけ出ること・解禁の条件（店での約束と中間準備の講評）・押せない日の理由・NEW の印。
+// ?battle=1 の時だけ出ること・解禁の条件（店での約束と、DAY7のなるとの勝負の講評）・押せない日の理由・NEW の印。
 // 実際の札のボタンは縦画面の地図（looks/vertical/map.js）。
 // node remake/test/battle_trial.mjs
 import assert from "node:assert/strict";
@@ -66,7 +66,7 @@ for (const [chapter, spot] of [[4, "ch4_dubai_festa"], [5, "ch5_dubai_taiyo"]]) 
   s.flags._battle_chapter_wins = { da_silva: 4 };
   assert.equal(entry(s, pin(spot, { people: [taiyo] })), null);
   assert.equal(M.battleUnlocked(s, "da_silva"), false);
-  assert.equal(M.battleBeatenThisChapter(s, "da_silva"), false);
+  assert.equal(M.battleBeatenThisCycle(s, "da_silva"), false);
   assert.equal(entry(s, pin(spot, { people: [taiyo, { id: "sheikh" }] })).charId, "sheikh");
 }
 const adam = entry(save({ promised: ["adam"] }), pin("adam"));
@@ -83,6 +83,40 @@ for (const schema of [11, 12, core.SCHEMA]) {
   assert.equal(entry(loaded, pin("naru")), null);
   core.save();
   assert.equal(M.battleIntroduced(core.load()), schema === 11);
+}
+
+// DAY7（#5938）: スミさんに背中を押されたら、約束が無くてもKEMURIYAだけに出る。講評の後は、負けていればそのまま挑み直せる。
+{
+  const duel = (mid, flags = {}) => save({ day: 7, promised: [], flags: { _ch1_mid: { naruMatch: true, duel: true, ...mid }, ...flags } });
+  assert.equal(entry(duel({}), pin("naru")), null, "背中を押される前");
+  const open = duel({ sendoffRead: true });
+  assert.equal(entry(open, pin("naru")).enabled, true);
+  assert.equal(entry(open, pin("naru")).charId, "naru");
+  assert.doesNotMatch(entry(open, pin("naru")).invitation, /ノート/);
+  open.flags._battle_promises.adam = true;
+  assert.equal(entry(open, pin("adam")), null, "ほかの店は、最初の勝負の後");
+  assert.equal(entry(duel({ sendoffRead: true, practiceDone: true }), pin("naru")), null, "講評の前に二戦目を始めない");
+  const lost = duel({ sendoffRead: true, practiceDone: true, feedbackRead: true });
+  assert.equal(entry(lost, pin("naru")).enabled, true, "負けた後は約束を待たない");
+  lost.flags._battle_promises.adam = true;
+  assert.equal(entry(lost, pin("adam")).enabled, true);
+  const won = duel({ sendoffRead: true, practiceDone: true, feedbackRead: true }, { _battle_wins: { naru: true } });
+  assert.equal(entry(won, pin("naru")).reason, "勝利済み");
+  // 料金は要らない。所持金だけが足りない日は挑め、休みや訪問済みの日は挑めない。
+  assert.equal(entry(open, pin("naru", { off: true, duelOff: false, status: "お金が足りない" })).enabled, true);
+  assert.equal(entry(open, pin("naru", { off: true, duelOff: true, status: "今日はもう行った" })).enabled, false);
+}
+// 旧版のDAY7で勝っていた保存は、読み込んだ時に1対1の勝利として残る。経験値は足さない。
+for (const [result, chapter] of [["win", 1], ["win", 5], ["lose", 1], ["draw", 1]]) {
+  const old = core.newState();
+  Object.assign(old, { chapter, day: 8, flags: { _ev_midcheck: true,
+    _ch1_mid: { naruMatch: true, inviteRead: true, practiceDone: true, feedbackRead: true, match: { result } } } });
+  const exp = JSON.stringify(old.growth);
+  localStorage.setItem(core.SAVE_KEY, JSON.stringify(old));
+  const loaded = core.load();
+  assert.equal(M.battleBeatenThisCycle(loaded, "naru"), result === "win");
+  assert.deepEqual(loaded.flags._battle_chapter_wins, result === "win" ? { naru: 1 } : undefined);
+  assert.equal(JSON.stringify(loaded.growth), exp);
 }
 
 assert.equal(entry(save(), pin("naru", { people: [{ role: "guest", name: "みんと" }] })).name, "", "居合わせた人を対戦相手として表示しない");
@@ -110,17 +144,53 @@ for (const routeVersion of [1, 3]) {
   assert.equal(shut.reason, "本日臨時休業");
 }
 
-// 勝つと、その章ではその相手に再挑戦できない（第5章は消費しない）
+// 勝利の印と勝った章のどちらだけが残っていても、同じ周回では再戦できない。
 {
-  const beaten = save({ flags: { ...introduced, _battle_chapter_wins: { naru: 1 } } });
-  const locked = entry(beaten, pin("naru"));
-  assert.deepEqual({ enabled: locked.enabled, reason: locked.reason }, { enabled: false, reason: "この章では勝負済み" });
-  assert.equal(M.battleBeatenThisChapter(beaten, "naru"), true);
-  assert.equal(M.battleBeatenThisChapter({ ...beaten, chapter: 2 }, "naru"), false, "次の章ではまた挑める");
+  const { battleWon } = await import("../js/core/growth-board.js");
+  for (const wins of [{ _battle_chapter_wins: { naru: 1 } }, { _battle_wins: { naru: true } }]) {
+    for (const chapter of [1, 2, 3, 4, 5]) {
+      const beaten = save({ chapter, flags: { ...introduced, ...wins } });
+      const locked = entry(beaten, pin("naru"));
+      assert.deepEqual({ enabled: locked.enabled, reason: locked.reason }, { enabled: false, reason: "勝利済み" });
+      assert.equal(M.battleBeatenThisCycle(beaten, "naru"), true);
+      assert.equal(battleWon("naru", beaten), true, "再戦できない相手の盤の錠も開いている");
+    }
+  }
+  for (const bad of [false, true, 0, -1, 2.5, 6, "1"]) {
+    assert.equal(M.battleBeatenThisCycle(save({ flags: { _battle_chapter_wins: { naru: bad } } }), "naru"), false);
+  }
   const ch5 = save({ chapter: 5, flags: { ...introduced, _battle_chapter_wins: { naru: 5 } } });
-  assert.equal(M.battleBeatenThisChapter(ch5, "naru"), false, "第5章は勝っても消費しない");
-  assert.equal(entry(ch5, pin("naru")).enabled, true);
+  assert.equal(M.battleBeatenThisCycle(ch5, "naru"), true, "第5章で初めて勝った相手も同じ");
+  assert.equal(entry(ch5, pin("naru")).enabled, false);
   assert.equal(entry(save({ flags: { ...introduced, _battle_chapter_wins: { adam: 1 } }, promised: ["naru", "adam"] }), pin("naru")).enabled, true, "ほかの相手の勝利は響かない");
+}
+
+// 居合わせた人に勝っていても、同じ場所の別の相手には申し込める。
+{
+  const s = save({ chapter: 5, flags: { _battle_wins: { steve: true } } });
+  s.met = { steve: true, volk: true };
+  const steve = { role: "guest", id: "steve" }, volk = { role: "guest", id: "volk" };
+  assert.equal(entry(s, pin("encounter", { people: [steve] })).enabled, false);
+  assert.equal(entry(s, pin("encounter", { people: [steve, volk] })).charId, "volk");
+  assert.equal(entry(s, pin("naru", { people: [steve, ...pin("naru").people] })).charId, "naru");
+}
+
+// 保存・再開でも勝利は残り、面識や約束を結び直す次の周回でのみリセット。
+{
+  const { buildCarryPackage } = await import("../js/core/carry.js");
+  const { startNextCycle } = await import("../js/core/cycle-start.js");
+  const previous = core.newGame();
+  previous.chapter = 5;
+  Object.assign(previous.flags, { _battle_wins: { naru: true }, _battle_chapter_wins: { naru: 1 }, _battle_promises: { naru: true } });
+  core.save();
+  const loaded = core.load();
+  assert.equal(entry(loaded, pin("naru")).enabled, false);
+  const next = startNextCycle(buildCarryPackage(loaded));
+  assert.equal(next.flags._battle_wins, undefined);
+  assert.equal(next.flags._battle_chapter_wins, undefined);
+  assert.equal(entry(next, pin("naru")), null);
+  Object.assign(next.flags, introduced, { _battle_promises: { naru: true } });
+  assert.equal(entry(next, pin("naru")).enabled, true);
 }
 
 // NEW の印は、一度押したら消える（保存は変えない）

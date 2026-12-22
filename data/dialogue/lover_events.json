@@ -26,7 +26,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……この前は、はじめさんからだったので。今日は、私の番です"
+          "text": "……今日、私から。……この前、はじめさんからだったので"
         },
         {
           "speaker": "hajime",
@@ -76,7 +76,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……この道、次も通れるように、角の数、数えてます"
+          "text": "……角、数えてます。……次も、こっち通れるように"
         },
         {
           "speaker": "hajime",
@@ -205,7 +205,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……家で、ずっと使ってたマグ、です。新しいのだと、私のだって、分からないので"
+          "text": "……家の、マグです。ずっと使ってたの。……新しいと、私のって、分からないので"
         },
         {
           "speaker": "hajime",
@@ -295,12 +295,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……明日も、同じ場所で、ここが待っててくれるか、確かめてました"
+          "text": "……明日、来ても……まだここ、同じかなって。確かめてました"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……奥の席からだと、はじめさんの頬は、片方だけ暗いんです"
+          "text": "……奥の席からだと、片方だけ暗いんです。はじめさんの、頬"
         },
         {
           "speaker": "",
@@ -330,7 +330,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……私が帰ってからも、はじめさんは、ここにいるんですよね"
+          "text": "……私、帰っても……まだ、いますよね。はじめさん、ここに"
         },
         {
           "speaker": "hajime",
@@ -399,7 +399,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "お水を持っていきます。点数は、つけません"
+          "text": "お水、持っていきます。……点数は、つけません"
         },
         {
           "speaker": "hajime",
@@ -414,12 +414,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "この一台の色は、描かずに、目で持って帰ります"
+          "text": "……今日の色、描きません。……もう少し、見てから帰ります"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……この炭の置き方は、他の人にも、するんですか"
+          "text": "……その置き方、ほかの人にも、しますか。あの、炭の"
         },
         {
           "speaker": "hajime",
@@ -464,7 +464,7 @@
         {
           "speaker": "tsumugi",
           "face": "surprise",
-          "text": "あ、……すみません。私が、二本持ってくればよかったのに"
+          "text": "あ、……傘、私が二本持ってくればよかったのに。すみません"
         },
         {
           "speaker": "hajime",
@@ -558,7 +558,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……これがあれば、今夜は、眠れそうです。ローズの缶、開けなくても"
+          "text": "……今夜、眠れそうです。これ、あれば。……ローズの缶、開けなくても"
         }
       ]
     },
@@ -617,7 +617,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……近くで見たら、分かることが、あるかもしれません"
+          "text": "……もう少し、近くだと……何か、分かるかも"
         },
         {
           "speaker": "hajime",
@@ -637,7 +637,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……描いてたときは、気づきませんでした。線は、右も左も、同じにしてたので"
+          "text": "……知らなかった。……私、ずっと、左右おんなじに描いてました"
         },
         {
           "speaker": "hajime",
@@ -671,17 +671,17 @@
         {
           "speaker": "",
           "face": "",
-          "text": "夜。つむぎが、新しいタブレットを抱えていた。"
+          "text": "夜。つむぎが、ひびの入ったタブレットを抱えていた。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "ひびのない画面は、少し他人の顔をしている。"
+          "text": "画面のひびは、いつものまま残っている。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……古いほう、とうとう画面がつかなくなって"
+          "text": "……このタブレット、まだ使えます"
         },
         {
           "speaker": "hajime",
@@ -691,27 +691,27 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……移しました。全部"
+          "text": "……全部、残ってます"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "古いタブレットは、鞄のいちばん奥に、布で包んでしまってあった。"
+          "text": "つむぎはタブレットを胸に抱え直して、画面のひびを指でなぞった。"
         },
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……捨てません。焦げてても、割れてても、私のなので"
+          "text": "……このまま、使います。焦げてても、割れてても、私のなので"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "俺のも、移したんだ"
+          "text": "俺のも、まだ入ってるんだ"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……移しました。……でも、新しいほうには、まだ一枚も、描いてません"
+          "text": "……入ってます。……でも、今日は、まだ一枚も、描いてません"
         },
         {
           "speaker": "hajime",
@@ -741,12 +741,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "彼女が真っ白な画面を指でなぞって、そのまま顔を上げた。思ったより、近かった。"
+          "text": "彼女がひびの入った画面を指でなぞって、そのまま顔を上げた。思ったより、近かった。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさん。お願いが、一つだけあります"
+          "text": "……はじめさん。ひとつだけ、お願い、しても……"
         },
         {
           "speaker": "hajime",
@@ -756,7 +756,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……キス、しても、いいですか。……こういうのは、描いたことがなくて、下描きがないんですけど"
+          "text": "……キス、しても、いいですか。……こういうの、描いたことなくて。下描き、ないんですけど"
         },
         {
           "speaker": "hajime",
@@ -771,7 +771,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "テーブルの上で、新しい画面は、白いまま光っていた。"
+          "text": "テーブルの上で、ひびの入った画面は、閉じたままだった。"
         },
         {
           "speaker": "tsumugi",
@@ -1900,7 +1900,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "缶を並べた棚の前で、凛想さんがカーテンを開けた。頭にタオルを巻いて、白いバスローブ姿だ。"
+          "text": "玄関のカーテンを、凛想さんが開けた。頭にタオルを巻いて、白いバスローブ姿だ。"
         },
         {
           "speaker": "rio",
@@ -2340,10 +2340,6 @@
           "speaker": "",
           "face": "",
           "text": "凛想さんはもう一枚にも同じ名前を書いた。一枚ずつ、俺と彼女の財布にしまった。"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_before_the_gate"
         }
       ]
     },
@@ -2595,7 +2591,7 @@
     {
       "dialogue_id": "lover_ageha_lv3_b",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_street_night.png",
+        "bg": "res://assets/backgrounds/bg_ch2_ageha_closed_night.png",
         "private_scene": true
       },
       "lines": [
@@ -4455,7 +4451,7 @@
     {
       "dialogue_id": "lover_hiyori_lv4_b",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_street_night.png",
+        "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png",
         "private_scene": true,
         "hometown": true
       },
@@ -5036,7 +5032,7 @@
     {
       "dialogue_id": "lover_samechan_lv3_b",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_street_night.png",
+        "bg": "res://assets/backgrounds/bg_shishark.png",
         "private_scene": true,
         "min_chapter": 2,
         "bgm": "sweets_or_sweets",
@@ -6304,7 +6300,7 @@
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "……タオルが、緩くて。今、巻き直してます。見ないでください"
+          "text": "……タオル、緩んで……今、直してます。見ないでください"
         },
         {
           "speaker": "hajime",
@@ -6318,7 +6314,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……着たら、出ます。少しだけ、待っていてください"
+          "text": "……着たら、出ます。……もうちょっとだけ、待ってて"
         }
       ]
     },

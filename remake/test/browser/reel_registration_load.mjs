@@ -21,7 +21,7 @@ async function loadTitle(page, touch) {
   await tap(page, '[data-test="title-continue"]:not([disabled])', touch);
 
 }
-async function advanceDialogue(page, touch) {
+async function advanceDialogue(page, touch, delivery = null) {
   // The receipt includes first-meeting cut-ins and portrait entrances. Wait for
   // the real dialogue's next marker instead of spending the polling budget on
   // inputs ignored during those transitions or the typewriter animation.
@@ -40,9 +40,10 @@ async function advanceDialogue(page, touch) {
   }
   const choices = page.locator('.vn-choice:visible');
   if (await choices.count()) {
-    const register = choices.filter({ hasText: /登録|参加|お願い/ });
-    assert.equal(await register.count(), 1, 'Unexpected receipt choice; do not silently choose a branch');
-    await (touch ? register.tap() : register.click());
+    // EDENへの配達では、参加登録に進む前にアダムへ最初の一台を注文する。
+    const reply = choices.filter({ hasText: delivery === 'adam' ? 'じゃあ、ダブルアップルで' : /登録|参加|お願い/ });
+    assert.equal(await reply.count(), 1, 'Unexpected receipt choice; do not silently choose a branch');
+    await (touch ? reply.tap() : reply.click());
   } else if (await page.locator('#vn.active .vn-box').isVisible()) {
     if (touch) await page.locator('.vn-box').tap();
     else await page.keyboard.press('Enter');
@@ -75,7 +76,7 @@ async function receiptToIntro(page, touch) {
     await tap(page, '[data-test="map-go"]', touch);
     const next = id === 'minto' ? guidedPin('adam') : guidedPin('c_station');
     for (let n = 0; n < 400 && !(await page.locator(next).isVisible()); n++) {
-      await advanceDialogue(page, touch);
+      await advanceDialogue(page, touch, id);
       await page.waitForTimeout(80);
     }
     await page.locator(next).waitFor();
@@ -99,7 +100,7 @@ async function receiptToIntro(page, touch) {
   assert.fail('Actual C.STATION receipt did not reach installation intro');
 }
 async function readIntro(page, touch, keyboard = false) {
-  const intro = page.getByRole('dialog', { name: 'MOKUMOKUパッキーの説明' });
+  const intro = page.getByRole('dialog', { name: 'MOKUMOKUココタンの説明' });
   await intro.waitFor();
   const next = intro.locator('[data-test="reel-intro-next"]');
   assert(await next.evaluate(b => b === document.activeElement));
@@ -112,14 +113,15 @@ async function readIntro(page, touch, keyboard = false) {
     assert(await next.evaluate(b => b === document.activeElement), 'Tab must not leave the explanation');
   }
   // A stale receipt input, a double click or a held key must leave the auto-spin line visible.
-  assert.match(await intro.locator('.ri-text').innerText(), /ボクはパッキー.*インストール完了/);
+  assert.match(await intro.locator('.ri-text').innerText(), /オレはココタン！.*インストール完了だぜッ！/);
   if (touch) await next.tap();
   else if (keyboard) {
     await page.keyboard.down('Enter');
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
   } else await next.dblclick();
-  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*勝手に1回転.*メニューの「スロノート」/);
+  assert.equal(await intro.locator('.ri-title').innerText(), 'オレが光ったらボーナス！');
+  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*勝手に1回転.*メニューの「スロノート」で見られるぜ！/);
   assert.equal(await page.evaluate(async () =>
     (await import('./js/core/state.js')).state.reel.count), countBefore,
   'Drew before the explanation finished');
@@ -251,7 +253,7 @@ await suite('reel-registration-load', async check => {
     assert.deepEqual(await guide.locator('b').allTextContents(), ['大会', '公式アプリ', '昼と夜', '配達']);
     const descriptions = await guide.locator('p').allTextContents();
     assert.equal(descriptions[0].split("（大会支給）").length - 1, 1);
-    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /MOKUMOKUパッキー.*自動で1回転/, /昼夜各1回行動.*シフト日は終日店番/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
+    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /MOKUMOKUココタン.*自動で1回転/, /昼夜各1回行動.*シフト日は終日店番/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
       assert.match(descriptions[i], pattern);
     }
     const beforeRules = await snapshot(page);

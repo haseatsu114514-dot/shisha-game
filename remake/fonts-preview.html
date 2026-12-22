@@ -8,15 +8,15 @@
      登録名・ファイル・太さは remake/css/base.css・craft.css・intro.css・vn-composition.css・vn-lounge.css の @font-face と同じ。
      同梱の書体はゲームで使う字だけに絞ってあるので、見本の文は収録済みの字で書く。保存データは触らない。 -->
 <style>
-  @font-face { font-family: "Suien Gothic"; src: url("fonts/NotoSansJP-Medium.woff2?v=20261122") format("woff2"); font-weight: 100 599; font-display: block; }
-  @font-face { font-family: "Suien Gothic"; src: url("fonts/NotoSansJP-Bold.woff2?v=20261122") format("woff2"); font-weight: 600 900; font-display: block; }
-  @font-face { font-family: "Suien Title"; src: url("fonts/Title-Medium.woff2?v=20261122") format("woff2"); font-weight: 100 599; font-display: block; }
-  @font-face { font-family: "Suien Title"; src: url("fonts/Title-Bold.woff2?v=20261122") format("woff2"); font-weight: 600 900; font-display: block; }
-  @font-face { font-family: "Suien Name"; src: url("fonts/ZenOldMincho-Name-Bold.woff2?v=20261122") format("woff2"); font-weight: 700; font-display: block; }
-  @font-face { font-family: "Suien Blue Mincho"; src: url("fonts/ZenOldMincho-Blue-Regular.woff2?v=20261122") format("woff2"); font-weight: 400; font-display: block; }
-  @font-face { font-family: "Craft Mincho"; src: url("fonts/ZenOldMincho-Craft.woff2?v=20261122") format("woff2"); font-weight: 700; font-display: block; }
-  @font-face { font-family: "Intro Name"; src: url("fonts/ZenKakuGothicNew-Intro.woff2?v=20261213") format("woff2"); font-weight: 700; font-display: block; }
-  @font-face { font-family: "Intro Gothic"; src: url("fonts/NotoSansJP-Intro.woff2?v=20261213") format("woff2"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "Suien Gothic"; src: url("fonts/NotoSansJP-Medium.woff2?v=20261222") format("woff2"); font-weight: 100 599; font-display: block; }
+  @font-face { font-family: "Suien Gothic"; src: url("fonts/NotoSansJP-Bold.woff2?v=20261222") format("woff2"); font-weight: 600 900; font-display: block; }
+  @font-face { font-family: "Suien Title"; src: url("fonts/Title-Medium.woff2?v=20261222") format("woff2"); font-weight: 100 599; font-display: block; }
+  @font-face { font-family: "Suien Title"; src: url("fonts/Title-Bold.woff2?v=20261222") format("woff2"); font-weight: 600 900; font-display: block; }
+  @font-face { font-family: "Suien Name"; src: url("fonts/ZenOldMincho-Name-Bold.woff2?v=20261222") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Suien Blue Mincho"; src: url("fonts/ZenOldMincho-Blue-Regular.woff2?v=20261222") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Craft Mincho"; src: url("fonts/ZenOldMincho-Craft.woff2?v=20261222") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Intro Name"; src: url("fonts/ZenKakuGothicNew-Intro.woff2?v=20261222") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Intro Gothic"; src: url("fonts/NotoSansJP-Intro.woff2?v=20261222") format("woff2"); font-weight: 100 900; font-display: block; }
   @font-face { font-family: "Suien Dot"; src: url("../assets/fonts/DotGothic16-Regular.woff2?v=20261122") format("woff2"); font-weight: 400; font-display: block; }
   @font-face { font-family: "Suien Hand"; src: url("fonts/Yomogi.woff2?v=20261207") format("woff2"); font-weight: 100 900; font-display: block; }
 
@@ -79,8 +79,8 @@
     </div>
     <dl>
       <dt>元のフォント</dt><dd>Noto Sans JP（Medium／Bold）</dd>
-      <dt>ファイル</dt><dd>remake/fonts/NotoSansJP-Medium.woff2・NotoSansJP-Bold.woff2（≒ だけ補完ファイル NotoSansJP-Supp-*）</dd>
-      <dt>太さ</dt><dd>500（中字）と 700（太字）の2段。800〜900の指定も700で出る</dd>
+      <dt>ファイル</dt><dd>remake/fonts/NotoSansJP-Medium.woff2・NotoSansJP-Bold.woff2（ı と ≒ は補完ファイル NotoSansJP-Supp-*）</dd>
+      <dt>太さ</dt><dd>599以下の指定は600に固定。600〜900の指定はその太さで表示</dd>
       <dt>使う場所</dt><dd>会話・LIME・ボタン・札・数字・金額など、ほぼ全部（CSSの var(--font)）</dd>
     </dl>
     <p class="note"><span class="ng">中字（500）</span>は会話・LIMEなど白く大きな読み物の本文だけ。ボタン・札・注記は<span class="ok">太字（700）</span>（2026-12-09「細字はNG」）。</p>

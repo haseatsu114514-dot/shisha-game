@@ -29,7 +29,6 @@ async function setup(page, { growth = false } = {}) {
     s.lovers = ["tsumugi"];
     s.flavorStock = { mint: 44, lemon: 50, double_apple: 12 };
     s.flavorMastery = { mint: 20, lemon: 7 };
-    s.recipes = { sumi_basic: { day: 3 } };
     s.keepsakes = ["minto_first_cheki"];
     s.owned.push("suyaki_minto");
     s.relationshipMemories = ["sumi_heat"];
@@ -143,6 +142,12 @@ await suite("daily-menu", async (check) => {
     await page.keyboard.press("4");
     await checkPage("status", "perks");
     await page.keyboard.press("q");
+    // 未発見でも持ち物にレシピ帳の入口があり、用品と並べて最初から見える。
+    await checkPage("items", "group-recipes");
+    assert.equal((await menu("group-recipes").textContent()).trim(), "レシピ帳");
+    assert.equal(await menu("group-shisha").getAttribute("aria-expanded"), "false");
+    assert(await menu("group-recipes").evaluate(node => node.getBoundingClientRect().bottom <= node.closest(".rs-body").getBoundingClientRect().bottom));
+    await menu("group-shisha").tap();
     await checkPage("items", "slot-bowl");
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
@@ -158,6 +163,65 @@ await suite("daily-menu", async (check) => {
     await page.keyboard.press("Escape");
     await marker.waitFor({ state: "detached" });
   }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
+  // 横の舞台は描かない。STATUS の人間関係とレシピ詳細は、本文幅を測れるよう隠し置き場に接続したまま残す。
+  await check("portrait-status-text-stays-measurable", async page => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame();
+      Object.assign(s, { phase: "daily", day: 5, slot: 0, flavors: ["double_apple"] });
+      s.met.sumi = true;
+      core.save(); core.load();
+      void (await import("./js/daily/status.js")).openStatus();
+    });
+    const status = page.locator(".status-modal");
+    await status.waitFor({ state: "attached" });
+    await page.locator('.status-modal [data-tab="people"]').evaluate(node => node.click());
+    const people = await page.evaluate(() => {
+      const row = document.querySelector('.status-modal .pp-row[data-person="sumi"]');
+      const stage = document.getElementById("stage");
+      const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      return {
+        parked: document.getElementById("vt-measure")?.contains(row) === true,
+        connected: !!row?.isConnected,
+        width: row?.clientWidth || 0,
+        text: row?.innerText || "",
+        stageRects: stage.getClientRects().length,
+        stageAnims: stage.getAnimations({ subtree: true }).length,
+        covered: !hit?.closest("#vt-measure"),
+      };
+    });
+    assert.equal(people.parked, true, JSON.stringify(people));
+    assert.equal(people.connected, true);
+    assert(people.width > 200, `relationship row has no measurable width ${JSON.stringify(people)}`);
+    assert.match(people.text, /スミ|好感度|♥/);
+    assert.equal(people.stageRects, 0);
+    assert.equal(people.stageAnims, 0);
+    assert.equal(people.covered, true, "the measure park must not paint over the vertical screen");
+    await page.locator('.status-modal [data-tab="items"]').evaluate(node => node.click());
+    await page.locator(t("recipe-sumi_basic")).evaluate(node => node.click());
+    const recipe = await page.evaluate(() => {
+      const text = document.querySelector(".status-modal .recipe-detail-text");
+      const sample = text?.querySelector("p");
+      return {
+        parked: document.getElementById("vt-measure")?.contains(text) === true,
+        width: text?.clientWidth || 0,
+        height: text?.clientHeight || 0,
+        scroll: text?.scrollHeight || 0,
+        line: sample?.clientWidth || 0,
+        copy: text?.innerText || "",
+      };
+    });
+    assert.equal(recipe.parked, true, JSON.stringify(recipe));
+    assert(recipe.width > 200, `recipe detail has no measurable width ${JSON.stringify(recipe)}`);
+    assert(recipe.scroll >= recipe.height && recipe.height > 0, JSON.stringify(recipe));
+    assert(recipe.line > 40 && recipe.line <= recipe.width, JSON.stringify(recipe));
+    assert.match(recipe.copy, /材料/);
+    await page.locator('[data-test="status-close"]').evaluate(node => node.click());
+    await page.waitForFunction(() => !document.querySelector("#modal.show") && !document.getElementById("vt-measure"));
+    assert.equal(await page.locator("#modal").evaluate(node => node.parentElement?.id), "stage");
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
     pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("pc-tabs-keys-readonly", async (page) => {
@@ -211,6 +275,7 @@ await suite("daily-menu", async (check) => {
     assert.equal(await page.locator(".dmenu .dm-flavor").count(), 3);
     assert.match(await page.locator(t("menu-flavor-mint")).innerText(), /44g[\s\S]*Lv\.3/);
     await page.locator(t("menu-group-recipes")).click();
+    await page.locator(t("sample-leaf-double_apple")).click();
     await page.locator(t("recipe-sumi_basic")).click();
     await page.locator(t("recipe-detail")).waitFor();
     await page.locator(t("menu-config")).click();

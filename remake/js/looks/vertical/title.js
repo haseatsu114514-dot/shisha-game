@@ -1,4 +1,4 @@
-// 縦タイトル。絵の中のやり取りを見せ、下端にロゴとメニューを置く。
+// 縦タイトル。個人絵を見せ、下端にロゴとメニューを置く。
 import { getVerticalTitle } from "../../scenes/title.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
@@ -9,6 +9,7 @@ import { textOf, cssUrl } from "./frame.js";
 const ICONS = {
   "title-new": "M12 2c1 6-6 7-3 12 2-1 3-3 3-5 2 2 6 4 4 9 3-1 4-5 3-8 7 9 1 16-6 16C5 26 2 17 6 12c0 2 .4 3 1 3C5 9 12 7 12 2Z M12 25c-3-2-2-6 1-8 0 3 5 4 2 8",
   "title-continue": "M4 10a10.5 10.5 0 1 1 .3 9M3 4v7h7 M12 9.5l7 4.5-7 4.5Z",
+  "title-bonds": "M14 24C7 19 3.5 15 3.5 10.5a5.2 5.2 0 0 1 10.5-1.6 5.2 5.2 0 0 1 10.5 1.6C24.5 15 21 19 14 24Z M9.5 11.5h9 M10.5 15h7",
   "title-extra": "M8 7h12c3 0 4 4 5 12s-5 2-7-1h-8c-2 3-8 9-7 1S5 7 8 7Z M7 13h6 M10 10v6 M17 14h1 M20 11h1",
   "title-gallery": "M4 5h20v18H4Z M4 18l6-6 6 6 3-3 5 5 M20 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z",
   "title-save-transfer": "M3 11h22v13H3Z M3 11l4-7h14l4 7 M10 15h8 M9 8h10",
@@ -207,22 +208,10 @@ export function createTitleScene(frame) {
     dir(dir) {
       if (skipEntry()) return;
       const list = liveItems();
-      if (!list.length || pick < 0) return;
-      // 短い端末の2列メニューも、表示中の段と列に沿って移動する。
-      const columns = rows[1] && rows[0].item.offsetTop === rows[1].item.offsetTop ? 2 : 1;
-      if (dir === "left" || dir === "right") {
-        const next = pick + (dir === "right" ? 1 : -1);
-        if (Math.floor(next / columns) !== Math.floor(pick / columns) || !usable(list[next])) return;
-        pick = next;
-      } else if (dir === "up" || dir === "down") {
-        const count = Math.ceil(list.length / columns);
-        let row = Math.floor(pick / columns);
-        for (let i = 0; i < count; i++) {
-          row = (row + (dir === "down" ? 1 : count - 1)) % count;
-          // 5項目のときだけ最後の「設定」が2列にまたがる。
-          const next = Math.min(row * columns + pick % columns, list.length - 1);
-          if (usable(list[next])) { pick = next; break; }
-        }
+      if (!list.length || pick < 0 || (dir !== "up" && dir !== "down")) return;
+      for (let i = 0; i < list.length; i++) {
+        pick = (pick + (dir === "down" ? 1 : list.length - 1)) % list.length;
+        if (usable(list[pick])) break;
       }
       renderPick();
       if (root.contains(document.activeElement)) rows[pick].item.focus({ preventScroll: true });

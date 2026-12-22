@@ -6,6 +6,9 @@
 import { el, sleep } from "../core/util.js";
 import { layers, toast } from "../core/ui.js";
 import { SE, createKujiAudio } from "../core/audio.js";
+import { RAMUNE } from "../core/ramune.js";
+import { TOOL_SKINS, MOUTHPIECES } from "../core/tool-skins.js";
+import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { HIDANE_NAME } from "../core/growth-board-data.js";
 import { vnTest } from "../vn/engine.js";
 import { prizeArt } from "./kuji-prize-art.js";
@@ -64,28 +67,6 @@ const loadMotion = () => Promise.all([import("../motions/garagara.js"), import("
   .then(([g, f, s, night]) => ({ garagara: g.garagara, createFx: f.createFx, light: s.RANK_LIGHT,
     shopBackdrop: s.shopBackdrop, paintNight: night.paintNight }));
 
-/** 縦の賞札の窓。重ねた花弁と宝石を一度だけ描き、景品の後ろで紋様だけを回す。 */
-function rosette(rank) {
-  const node = el("canvas.kj-rosette", { width: 500, height: 500 });
-  const ctx = node.getContext("2d");
-  if (!ctx) return node;
-  ctx.translate(250, 250);
-  ctx.strokeStyle = rank === "LAST" ? "#d4eaff" : "#ffe098";
-  ctx.fillStyle = rank === "LAST" ? "#aa8bff" : "#fff8ca";
-  const petal = new Path2D("M-59 -138Q-44 -198 0 -235Q44 -198 59 -138M-36 -155L0 -224L36 -155");
-  const jewel = new Path2D("M0 -222L7 -204L0 -186L-7 -204Z");
-  for (const r of [147, 154, 180, 236]) {
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
-  }
-  for (let i = 0; i < 16; i++) {
-    ctx.lineWidth = i % 2 ? 1 : 2;
-    ctx.stroke(petal);
-    ctx.fill(jewel);
-    ctx.rotate(Math.PI / 8);
-  }
-  return node;
-}
-
 /** 売り場と結果の小さい札でも、分量・英語のブランド名・台名の末尾はひとまとまりで折り返す。 */
 export function nameParts(name, make = el) {
   return name.split(/(（[^）]*）|[A-Z]+(?: [A-Z]+)+|モデルの台|削り出しの台)/)
@@ -96,17 +77,45 @@ export function nameParts(name, make = el) {
 function prizeCard(prize, short = false) {
   const bonus = prize.bonusReceived;
   const tickets = bonus == null ? "" : bonus > 0 ? `くじ券 +${bonus}枚` : "くじ券は上限";
+  const first = prize.firstB;
+  const ramune = RAMUNE[prize.firstSRamune];
+  const skin = TOOL_SKINS[prize.aSkin];
+  const tip = MOUTHPIECES[prize.bMouthpiece];
   const dupe = isDupe(prize);
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
     el("div.kj-art", { "aria-hidden": "true" }, [
-      !short && portraitMotion() ? rosette(prize.rank) : null, prizeArt(prize, short ? 112 : 232),
+      prizeArt(prize, short ? 112 : 232),
     ]),
     el("div.kj-body", [
       el("div.kuji-rank", { text: rankWord(prize) }),
       el("div.kuji-name", nameParts(prizeName(prize))),
       ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
       prize.hidane ? el("div.kuji-hidane", { text: hidaneText(prize) }) : null,
+      ramune ? el("div.kuji-hidane.kuji-first-s", [
+        short ? null : el("img", { src: ramune.image, alt: "" }),
+        short ? null : el("b", { text: "初回特典" }),
+        `${ramune.name} ×1`,
+      ]) : null,
+      skin ? el("div.kuji-hidane.kuji-skin-reward", [
+        short ? null : el("span", { html: hosePreview(skin) }),
+        short ? `限定色「${skin.name}」` : el("div", [
+          el("b", { text: `限定色「${skin.name}」獲得` }),
+          el("div", { text: "持ち物で着せ替え" }),
+        ]),
+      ]) : null,
+      tip ? el("div.kuji-hidane.kuji-mouthpiece-reward", { "aria-label": `マウスピース「${tip.name}」` }, [
+        el("img", { src: tip.image, alt: "" }),
+        short ? el("div", [el("div.kuji-mouthpiece-label", { text: "マウスピース" }), tip.name]) : el("div", [
+          el("b", { text: `マウスピース「${tip.name}」` }),
+          el("div", { text: "持ち物で着せ替え" }),
+        ]),
+      ]) : null,
+      first ? el("div.kuji-hidane.kuji-first-b", [
+        short ? null : el("b", { text: "初回特典" }),
+        first.fire ? el("span", { text: `火種 +${first.fire}` }) : null,
+        first.xp ? el("span", { text: `経験値 +${first.xp}` }) : null,
+      ]) : null,
       tickets ? el("div.kuji-hidane.kuji-bonus", { text: tickets }) : null,
       // 小さい札の重複は「同」バッジと買い取り額（限定の台はくじ券）だけにして、文字を詰めない（#2835）
       ...(!dupe ? [] : short ? [el("div.kuji-dupe", { title: `持っている → ${prize.dupShort}`, "aria-label": `持っている → ${prize.dupShort}` }, [
@@ -114,8 +123,8 @@ function prizeCard(prize, short = false) {
         el("span", { text: prize.dupShort }),
       ])] : [el("div.kuji-dupe", { text: prize.dupText })]),
     ]),
-    // 札全体のタップで閉じる。文の案内は置かず、右上の ✕ だけ見せる（#2835）
-    ...(short ? [] : [el("button.kuji-close", { type: "button", text: "✕", "aria-label": "閉じる", dataset: { test: "kuji-close" } })]),
+    // 札全体のタップで閉じる。文の案内は置かず、右上の × だけ見せる（#2835）
+    ...(short ? [] : [el("button.kuji-close", { type: "button", text: "×", "aria-label": "閉じる", dataset: { test: "kuji-close" } })]),
   ]);
   card.title = short ? prizeName(prize) : prize.desc || ""; // スマホでは説明を札に出さず、長押し・ポインタの title で読む（#2729）
   return card;

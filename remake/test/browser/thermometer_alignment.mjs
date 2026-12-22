@@ -1,8 +1,47 @@
 // #324 / #637: the current-temperature arrow and shared effective band must agree.
 import assert from "node:assert/strict";
-import { suite, storageSnapshot } from "./support.mjs";
+import { suite, storageSnapshot, baseURL } from "./support.mjs";
 
 await suite("thermometer-alignment", async check => {
+  await check("portrait-flavor-heights", async page => {
+    const { centers, forecast } = await page.evaluate(async () => {
+      const { createThermo } = await import("./js/looks/vertical/craft/thermo.js");
+      const { temperatureBands } = await import("./js/craft/temperature-model.js");
+      const { DUBAI_FLAVORS } = await import("./js/daily/shop.js");
+      const { DB } = await import("./js/core/data.js");
+      await (await import("./js/craft/loading.js")).craftStylesReady("tournament");
+      const meter = createThermo(() => "");
+      document.querySelector(".vt-shell").append(meter.root);
+      const box = selector => meter.root.querySelector(selector).getBoundingClientRect();
+      const centers = {};
+      for (const id of DUBAI_FLAVORS) {
+        const bands = temperatureBands({ mode: "tournament", mix: { [id]: 12 },
+          equip: { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" } });
+        meter.sync({ mode: "live", bands, temp: bands.center });
+        const tube = box(".vtc-th-bar"), best = box(".vtc-th-best");
+        (centers[DB.flavorById[id].maker] ??= []).push((tube.bottom - best.top - best.height / 2) / tube.height);
+      }
+      // 冷えた予測帯も下端から始まり、緑の境界を通って虹の上端まで届く。
+      const bands = temperatureBands({ mix: { vanilla: 12 } });
+      meter.sync({ mode: "forecast", bands, bounds: { low: 0, high: bands.rainbow[1] } });
+      const range = box(".vtc-th-range");
+      const forecast = [range.bottom - box(".vtc-th-bar").bottom, range.top - box(".vtc-th-best").top];
+      meter.root.remove();
+      return { centers, forecast };
+    });
+    const mean = values => values.reduce((a, b) => a + b, 0) / values.length;
+    const ah = mean(centers.af);
+    assert(Math.abs(ah - .65) < .01, `店頭AHの平均が縦ゲージの約65%に来ること: ${ah}`);
+    const american = [...centers.forcefect, ...centers.fuwari];
+    assert(american.every(center => Math.abs(center - .475) < .025), JSON.stringify(american));
+    assert(Math.max(...american) < Math.min(...centers.af, ...centers.afsahr, ...centers.dobaj, ...centers.nightside));
+    assert(Math.abs(mean(centers.afsahr) - ah) < .02);
+    assert(ah - mean(centers.dobaj) > .02 && ah - mean(centers.dobaj) < .04);
+    assert(ah < mean(centers.nightside));
+    assert(forecast.every(gap => Math.abs(gap) < .1), JSON.stringify(forecast));
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical`, pageReadySelector: '[data-test="vt-title-new"]' });
+
   for (const [name, options] of [
     ["desktop", {}],
     ["mobile-rotation", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],

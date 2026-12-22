@@ -1,3 +1,4 @@
+import { careRounds, elapsedMinutes, tournamentFormat } from "./tournament-format.js";
 import { computeShisha } from "./score.js";
 import { faceIconUrl } from "../core/data.js";
 import { audienceFor } from "./audience.js";
@@ -22,7 +23,7 @@ import { setText, setAttr, setData, setFlag } from "../core/dom-write.js";
 import { countdown, shake } from "../core/ui.js";
 import { SE, startBubbling } from "../core/audio.js";
 import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, setBenchTemperature, setBenchDraw, failBench, setBenchLeaf, dockBenchLeaf, strainBench, scoreStep, waitBenchReady, explainTutorialStep, craftTest } from "./session.js";
-import { gradeOf, autoSkill, skill, resultCard, keys } from "./common.js";
+import { gradeOf, autoSkill, skill, resultCard, keys, PULL_MAX_SLOW } from "./common.js";
 import { HEAT_GRADES } from "./heat.js";
 import { replacementCoals } from "./heat_logic.js";
 
@@ -33,7 +34,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
-import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
+import { ensureFlavorLife, advanceTastingTime, leafDamageRatio, applyLeafDamage, leafDamagePerPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
 import { makerMixProfile, nearRainbowSide, handlingFactor } from "./temperature-model.js";
 import { captureImpression, mixFinishLine } from "./mix-impression.js";
@@ -107,9 +108,9 @@ export const RAINBOW_FINISH_SAY = "「提供」で終えろ。一番だ";
 export const MAX_PULLS = 5;
 
 const FAIL_TEXT = {
-  burnt: { title: "シーシャが焦げてしまった", line: "熱が上がりきって葉が焦げた", ticker: "パッキー「…爆発ーッ！？ シーシャが焦げてしまったーッ！」" },
-  cold: { title: "シーシャが冷え切ってしまった", line: "炭の熱が尽きて、煙が立たなくなった", ticker: "パッキー「…あれ〜？ 煙が……止まってしまったーッ！」" },
-  leaf: { title: "フレーバーがダメになってしまった", line: "吸いすぎて、葉の香りが抜け切った", ticker: "パッキー「吸いすぎだーッ！ フレーバーが限界を迎えたーッ！」" },
+  burnt: { title: "シーシャが焦げてしまった", line: "熱が上がりきって葉が焦げた", ticker: "ココタン「…爆発ーッ！？ シーシャが焦げてしまったーッ！」" },
+  cold: { title: "シーシャが冷え切ってしまった", line: "炭の熱が尽きて、煙が立たなくなった", ticker: "ココタン「…あれ〜？ 煙が……止まってしまったーッ！」" },
+  leaf: { title: "フレーバーがダメになってしまった", line: "吸いすぎて、葉の香りが抜け切った", ticker: "ココタン「吸いすぎだーッ！ フレーバーがもう限界だぜッ！」" },
 };
 
 /** 炭・熱・蒸らし・穴・詰めから、吸い出し開始時の温度を決める */
@@ -122,7 +123,8 @@ export function careStartTemp(cs) {
   const center = temperatureBands(cs).center;
   const previous = Number.isFinite(cs.care?.temp) ? cs.care.temp : Number.isFinite(cs.pull?.temp) ? cs.pull.temp
     : Number.isFinite(cs.practiceSource?.temperature) ? cs.practiceSource.temperature : center;
-  return cs.careRound ? Math.max(.14, previous - .075 * careCoolingRate(cs)) : Number.isFinite(cs.pull?.temp) ? cs.pull.temp : center;
+  const interval = cs.careRound ? elapsedMinutes(cs, cs.careRound) - elapsedMinutes(cs, cs.careRound - 1) : 0;
+  return cs.careRound ? Math.max(.14, previous - .075 * (interval / 15) * careCoolingRate(cs)) : Number.isFinite(cs.pull?.temp) ? cs.pull.temp : center;
 }
 
 const MODES = {
@@ -150,11 +152,14 @@ export function runPull(cs, options) { return pullGame(cs, MODES.pull, options);
 export async function runCare(cs, { round = 0, holdFailedResult = false, review = null,
   title = round ? `調整 ${round}回目` : "熱管理" } = {}) {
   cs.careRound = round;
+  advanceTastingTime(cs, round);
+  if (round && tournamentFormat(cs)) title = `調整 ${round}/${careRounds(cs)}　${cs.tastedMinutes}分経過`;
   const completed = await pullGame(cs, { ...MODES.care, title },
     { holdFailedResult, review });
   if (completed === false) throw new Error("Care interrupted before finishing");
   if (round && cs.care) {
     cs.careHistory ??= [];
+    if (tournamentFormat(cs)) cs.care.elapsedMinutes = cs.tastedMinutes;
     cs.careHistory[round - 1] = { ...cs.care, coalsDetail: cs.careCoals ? { ...cs.careCoals } : null };
     setBenchRankProgress(cs, null);
     refreshBench();
@@ -268,7 +273,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const rigBonus = mode.store === "pull" ? rigPerformance(cs.equip?.rig).pullPeriodPct : 0;
   const rigFactor = 1 + rigBonus / 100;
   // 疲れが付くと途中から針が速く、成功帯が狭くなるので、毎回計算し直す。
-  const slowNow = () => skill.slow(cs) * concentration.slow;
+  // 腕前・段取り・好調・集中・台で遅くなる分は、合わせて PULL_MAX_SLOW 倍まで（台の分は針の移動で割るので先に除く）。
+  const slowNow = () => skill.cappedSlow(cs, PULL_MAX_SLOW / rigFactor, concentration.slow);
   const basePeriod = tutorial ? PULL_TUNING.lessonPeriod : PULL_TUNING.period; // レッスンは今までの速さ（1.5秒×1.3）
   const widenNow = () => skill.window(cs, "pull") * (tutorial ? 1.4 : 1) * concentration.window;
   let widen = widenNow();
@@ -1087,6 +1093,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const tone = runawayLanding ? "" : temperatureWord(T)[1];
       emit("pull-exhale", {
         temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS, tone,
+        leafWear: tournamentFormat(cs) && mode.drift ? leafDamageRatio(cs.leaf) : 0,
         dragonSmoke: dragonReady(),
       });
       if (!mode.drift && !deep && !runawayLanding) {
@@ -1131,7 +1138,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const judge = cs.chapter < 3 ? "dr_charcoal" : "sensu";
     const speaker = tournament && who === "審査員" ? (seats.includes(judge) ? judge : seats[0]) : sumi ? "sumi" : null;
     const face = speaker && faceIconUrl(speaker);
-    const words = tournament ? (cs.careRound > 1 ? "また煙が軽くなりました。" : "少し煙が軽くなりました。")
+    const lastCare = tournament && tournamentFormat(cs) && cs.careRound === careRounds(cs);
+    const words = lastCare ? (leafDamageRatio(cs.leaf) < .4 ? "まだ香りが残っています。" : "香りが弱くなってきました。")
+      : tournament ? (cs.careRound > 1 ? "また煙が軽くなりました。" : "少し煙が軽くなりました。")
       : sumi ? "温度を見て、炭を足せ。" : "温度が下がった。炭を調整しよう。";
     if (direct) panel.addGuideExtra?.([calm]);
     else {
@@ -1459,7 +1468,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     cs.pullDone = true;
     if (cs.tastingVersion === 1) cs.pull.tasting = computeShisha(cs);
     refreshBench();
-    tickerSay(attack ? "パッキー「攻めたーッ！ 帯のギリギリで出してきたーッ！」" : inZone ? "パッキー「きた〜！ 煙の立ち方が変わりましたよ〜♪」" : "パッキー「おっと、ちょっと温度が怪しいか〜！？」");
+    tickerSay(attack ? "ココタン「攻めたーッ！ 帯のギリギリで出してきたぜッ！」" : inZone ? "ココタン「きた〜！ 煙の立ち方が変わったぜ〜♪」" : "ココタン「おっと、ちょっと温度が怪しいか〜！？」");
     // 山場（CFX03・KMR11）: 作業風景のはじめが、口元から煙を吐く。煙の姿が出来を語る:
     // 適温はまとまった煙、最適温・会心はたっぷり長く残って煙の輪もひとつ。ぬるいと薄く小さく、熱すぎるとむせてちぎれる。
     // 煙は作業風景の窓の中だけで、計器や結果の札には掛けない。待たない（結果の確認を遅らせない）
@@ -1481,7 +1490,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     });
     return true;
   }
-  tickerSay(attack ? "パッキー「攻めの帯で止めたーッ！ 審査員が身を乗り出すーッ！」" : inZone ? "パッキー「最後の一口まで崩れない！ 守り切ったーッ！」" : "パッキー「おっと、熱がぶれているか〜！？」");
+  tickerSay(attack ? "ココタン「攻めの帯で止めたーッ！ 審査員が身を乗り出すーッ！」" : inZone ? "ココタン「最後の一口まで崩れない！ 守り切ったぜッ！」" : "ココタン「おっと、熱がぶれているか〜！？」");
   const [keptWord] = temperatureWord(T);
   const outcome = inZone ? `適温に整えて、${context.returned}`
     : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い。次は焼き足す炭を減らそう"

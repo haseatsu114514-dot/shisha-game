@@ -1,3 +1,4 @@
+import { careRounds } from "../craft/tournament-format.js";
 import { ADVICE_PARTS } from "../craft/advice.js";
 
 // 敗因・順位・工程の得点は、時間制限・短縮・連敗の記録（data-reason 等）にだけ使う。
@@ -23,7 +24,7 @@ export function craftContinueContext(cs, extra = {}) {
   if (Number.isFinite(cs?.holes?.score)) parts.holes = cs.holes.score;
   if (Number.isFinite(cs?.heat?.score)) parts.heat = cs.heat.score;
   if (cs?.pull && Number.isFinite(cs?.parts?.shisha)) parts.shisha = cs.parts.shisha;
-  for (let i = 0; i < 2; i++) if (Number.isFinite(cs?.careHistory?.[i]?.score)) parts[`care${i + 1}`] = cs.careHistory[i].score;
+  for (let i = 0; i < careRounds(cs); i++) if (Number.isFinite(cs?.careHistory?.[i]?.score)) parts[`care${i + 1}`] = cs.careHistory[i].score;
   return normalizeContinueContext({ ...extra, parts, completedParts: Object.keys(parts) });
 }
 

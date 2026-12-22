@@ -1,4 +1,4 @@
-// 世界大会の実配合・提供温度・二度の調整から表示を組み立てる。物語の台本は書き換えない。
+// 世界大会の実配合・提供温度・調整から表示を組み立てる。物語の台本は書き換えない。
 import { DB } from "../core/data.js";
 import { flavorFamilyGrams } from "../craft/score.js";
 import { servedEvaluationLines, servedMixWords, servedStateLine } from "../craft/served-eval.js";
@@ -23,8 +23,9 @@ const HALL_HINTS = Object.freeze({
   moved: "冷房が止まった練習会場では、重くなりかけた所で炭を一つ離すと、重さが止まった。",
   waited: "冷房が止まった練習会場では、五分で一口目が重くなった。照明の下は、もっと早い。",
 });
-// 二度の調整の前に「吸い心地を聞く」を選んだ回数で、作業着の客の最後の一言を足す（#5225・customerChecks）。
+// 調整の前に「吸い心地を聞く」を選んだ回数で、作業着の客の最後の一言を足す（#5225・customerChecks）。
 const CUSTOMER_LAST_WORDS = Object.freeze({
+  thrice: "三度とも、俺の返事を待ってから炭を見たな。……気が楽だったよ",
   twice: "途中で二度、聞いてくれたな。答えるのも、悪くなかった",
   once: "途中で一度、聞いてくれたな。あれで、一息つけた",
   none: "途中、何も聞かれなかった。なのに、重くなる前に直ってた",
@@ -50,9 +51,10 @@ export function chapterFourCraftAdvice(value, step) {
 }
 
 export function chapterFourCustomerLines(cs, round) {
-  const sample = round === 1 ? cs.pull : cs.careHistory?.[0];
+  const care = round === 1 ? null : cs.careHistory?.[round - 2] ?? cs.care;
+  const temp = careStartTemp({ ...cs, care, careRound: round });
   return [line(`調整${round}回目の前に、吸い心地を確かめた。`),
-    line(servedStateLine({ ...cs, pull: { ...sample, temp: careStartTemp({ ...cs, careRound: round }) } }))];
+    line(servedStateLine({ ...cs, pull: { ...cs.pull, temp } }))];
 }
 
 export function chapterFourPlanReview(value, cs) {
@@ -85,7 +87,7 @@ export function chapterFourReviewLines(value, cs) {
   }
   if (value.flags?._ch4?.read?.ch4_stranger_second && cs.careHistory?.length) {
     const marks = cs.careHistory.map(care => evaluationOf(care.score).mark).join(" → ");
-    lines.push(line(`路地裏で確かめた、熱が変わった後の一口。本番の二度の調整は ${marks}。`));
+    lines.push(line(`路地裏で確かめた、熱が変わった後の一口。本番の調整は ${marks}。`));
   }
   if (cs.failed) lines.push(line(`${{ burnt: "葉が焦げた", cold: "炭の熱が尽きた", leaf: "葉の香りが抜け切った" }[cs.failed] || "煙が止まった"}。道具を置いて、一台を確かめる。`));
   return lines;
@@ -115,7 +117,7 @@ export function chapterFourCustomerLastWords(cs) {
   const checks = (cs?.customerChecks || []).filter(value => typeof value === "boolean");
   if (!checks.length) return "";
   const asked = checks.filter(Boolean).length;
-  return !asked ? CUSTOMER_LAST_WORDS.none : asked >= 2 ? CUSTOMER_LAST_WORDS.twice : CUSTOMER_LAST_WORDS.once;
+  return [CUSTOMER_LAST_WORDS.none, CUSTOMER_LAST_WORDS.once, CUSTOMER_LAST_WORDS.twice, CUSTOMER_LAST_WORDS.thrice][Math.min(asked, 3)];
 }
 
 /** 敗北でも、未完了の提供や「最後まで吸いたくなる」という固定の成功評価を捏造しない。 */

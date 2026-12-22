@@ -1,3 +1,4 @@
+import * as format from "../js/craft/tournament-format.js";
 // Real world-tournament runner/state/scoring; controlled UI and individual mini-game input ports.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -10,6 +11,7 @@ globalThis.document = { addEventListener() {} };
 const score = await import("../js/craft/score.js");
 const verdict = await import("../js/chapters/ch4-verdict.js");
 const growth = await import("../js/core/growth.js");
+const { gainBattleMastery } = await import("../js/core/flavor-mastery.js");
 const { maxStamina } = await import("../js/core/stats.js");
 const { applyAssistRecovery } = await import("../js/chapters/tournament-resources.js");
 const { TOURNAMENT_STORY_STEPS } = await import("../js/craft/tournament-story-data.js");
@@ -22,7 +24,7 @@ const retrySource = fs.readFileSync(new URL("../js/chapters/retry-assist.js", im
 
 async function run({ failure = null, abandon = false, invalidate = false, resume = null, ask = true, loadFails = false,
   storyCancel = null, quality = 96, rulesVersion, assistChoice = false, assistInvalidate = false, staffCancel = false,
-  cheers = [], midVotes = false } = {}) {
+  cheers = [], midVotes = false, currentFormat = false } = {}) {
   const value = resume || newState();
   if (!resume) {
     value.chapter = 4; value.phase = "tournament"; value.weatherSeed = 0;
@@ -33,8 +35,11 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
   const trace = [], snapshots = [], contexts = [], shown = [], supporters = [];
   let current = true;
   const initial = () => { trace.push(`session-stamina:${value.stamina}`); return { mode: "tournament", chapter: 4, equip: {}, mix: {}, careHistory: [],
+    ...(currentFormat ? { tournamentFormat: format.formatForChapter(4) } : {}),
     pack: "normal", place: "triangle", steamSeconds: 480, pullDone: false, total: 0 }; };
-  const values = { ...match, ...score, ...verdict, ...growth, state: value, CRAFT_STEPS: [],
+  const values = { ...format, ...match, ...score, ...verdict, ...growth, state: value, CRAFT_STEPS: [],
+    // #5902: 優勝時の熟練度は本物で加える（通知だけは見た目なので受け口だけ）。
+    DB, gainBattleMastery, notifyMastery: () => {},
     maxStamina, applyAssistRecovery, chosenAssistLevel: assistLevel.chosenAssistLevel,
     CH4_STAFF_IDS: { echo: "ch4_staff_match_echo" },
     readChapterFourStaffCheckpoint: async () => {
@@ -86,7 +91,11 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
       return true;
     },
     stepSetup: async () => trace.push("setup"), stepWater: async () => trace.push("water"),
-    stepMix: async cs => { trace.push("mix"); cs.mix = { sakura: 12 }; cs.mixInfo = { total: 12, score: 96, intensity: 5 }; },
+    stepMix: async cs => {
+      trace.push("mix");
+      const total = format.bowlCapacity(cs, 12);
+      cs.mix = { sakura: total }; cs.mixInfo = { total, score: 96, intensity: 5 };
+    },
     stepPack: async cs => { trace.push("pack"); cs.pack = "normal"; },
     runHoles: async cs => { trace.push("holes"); cs.holes = { score: quality, outerEven: 1, total: 24, minimumComplete: true, innerExcess: 0 }; },
     stepPlace: async cs => { trace.push("place"); cs.place = "triangle"; },
@@ -130,6 +139,37 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
   try { result = await module.namespace.runChapterFourCraft({ isCurrent: () => current, menuButton: () => ({}) }); }
   catch (e) { error = e; }
   return { trace, snapshots, value, result, error, contexts, shown, supporters };
+}
+// 世界大会の現行規定。3回目にも客に聞ける。途中で保存しても最後の調整だけをやり直す。
+{
+  const full = await run({ currentFormat: true });
+  assert.equal(full.error, undefined);
+  const p = full.value.flags._ch4.match;
+  assert.equal(p.step, 12);
+  assert.equal(p.voted, 4);
+  assert.deepEqual(p.craft.customerChecks, [true, true, true]);
+  assert.deepEqual(full.trace.filter(event => /^care/.test(event)), ["care1", "care2", "care3"]);
+  assert.equal(full.result.win, true);
+  // #5902: 優勝した一台（サクラ12g）だけに、使った量ぶんの熟練度が入る。
+  assert.equal(full.value.flavorMastery.sakura, 2.4);
+  assert.equal(full.result.careHistory.length, 3);
+  assert.equal(full.result.parts.care3, 96);
+  assert.equal(full.result.rows.reduce((sum, row) => sum + row.points, 0), 44);
+  const pending = full.snapshots.find(snapshot => snapshot.flags._ch4.match.step === 11 && snapshot.flags._ch4.match.rollback);
+  assert.equal(pending.flags._ch4.match.voted, 3);
+  assert.equal(pending.flags._ch4.match.result, null);
+  const resumed = await run({ resume: pending });
+  assert.equal(resumed.error, undefined);
+  assert.deepEqual(resumed.trace.filter(event => /^care|^ch4_customer/.test(event)), ["care3"]);
+  assert.deepEqual(resumed.result, full.result);
+  assert.equal(resumed.value.flags._ch4.match.history.length, 1);
+  const failed = await run({ currentFormat: true, failure: "care3" });
+  assert.equal(failed.error, undefined);
+  assert.equal(failed.result.win, false);
+  assert.equal(failed.value.flavorMastery?.sakura ?? 0, 0);
+  assert.equal(failed.result.failure, "cold");
+  assert.equal(failed.value.flags._ch4.match.voted, 3);
+  assert.equal(failed.value.flags._ch4.match.history.length, 1);
 }
 const success = await run();
 assert.equal(success.error, undefined);

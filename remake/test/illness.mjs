@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import vm from "node:vm";
 import { hasAffinity } from "../js/core/state.js";
 import { giveRamune, RAMUNE } from "../js/core/ramune.js";
-import { coldRisk, catchesCold, fitActive, FIT_DAYS, FIT_RISK } from "../js/core/illness.js";
+import { coldRisk, catchesCold } from "../js/core/illness.js";
 const risks = [0.25, 0.2, 0.1, 0.01, 0].map(coldRisk);
 assert(risks.every((value, i) => !i || value > risks[i - 1]));
 assert.equal(risks[0], .04); assert(Math.abs(risks.at(-1) - .85) < 1e-9);
@@ -16,12 +16,6 @@ for (const ratio of [.250001, .5, 1]) {
 for (const ratio of [.25, .1, 0]) {
   assert(catchesCold(ratio, () => 0)); assert(!catchesCold(ratio, () => .99));
 }
-// サクッとジムの数日は同じ無理でも風邪をひきにくい。健康なときは抽選しない
-for (const ratio of [.25, .1, 0]) assert(Math.abs(coldRisk(ratio, { fit: true }) - coldRisk(ratio) * FIT_RISK) < 1e-12);
-assert.equal(coldRisk(.5, { fit: true }), 0);
-const fitSave = (day, chapter = 1) => ({ chapter, day, flags: { _fit_since: { chapter: 1, day: 3 } } });
-assert(fitActive(fitSave(3)) && fitActive(fitSave(3 + FIT_DAYS - 1)));
-assert(!fitActive(fitSave(3 + FIT_DAYS)) && !fitActive(fitSave(2)) && !fitActive(fitSave(4, 2)) && !fitActive({ chapter: 1, day: 3, flags: {} }));
 
 const state = {}, played = [], saves = [], guards = [], guardBodies = [], dawns = [];
 let rng = .99, route = [], decisions = [], shifts = 0;
@@ -40,7 +34,7 @@ const values = {
   "flavor-mastery.js": { masteryHooks: { multiplier: () => 1 } },
   "city-guests.js": { cityGuestAtShop: () => null, visitCityGuestAtShop: async () => false },
   "roamers.js": { roamerAt: () => null, meetRoamer: async () => false }, // よその店に居合わせる人。この検査では居合わせない
-  "recipe-finds.js": { recipeFindAfterVisit: async () => false }, // 第3章以降のレシピの連鎖（#2020 G）。この検査では話さない
+  "mix-ideas.js": { beforeMixIdea: () => null, mixIdeaAfter: async () => false }, // 日常の配合の話（RCE01）。この検査では話さない
   "petit-shuraba.js": { petitAfterVisit: async () => false, petitAfterDate: async () => false }, // プチ修羅場（恋人が2人以上の時の寄り道）。この検査では起きない
   "lover-strain.js": { strainMorning: () => 0, maybeStrainTalk: async () => false, maybeStrainReunion: async () => false, strainAfterVisit() {}, strainOf: () => 0, STRAIN_SIGN2: 7 }, // すれ違い（恋人の裏の数値）は remake/test/lover_strain.mjs。この検査では動かない
   "hiyori.js": { hiyoriShopEncounterDue: () => false, hiyoriAtTonari: () => false, hiyoriMintoRestSeatDue: () => false, visitHiyoriAtShop: async () => false, hiyoriShopLocation: () => null, playHiyoriEvent: async () => false, meetHiyoriAtTonari: async () => false, playHiyoriHangout: async () => false },
@@ -80,9 +74,10 @@ const values = {
     questionVisitDue: () => false, playQuestionVisit: async () => {}, finaleAtVisit: () => false },
   // サメちゃんとの初対面は帰り道ではなく、第2章の地図の店先で読む（#5293）。帰り道の遭遇の入口は無い
   "samechan.js": { syncSamechanKnowledge: noop, visitSamechan: async () => false, samechanSpot: () => null, samechanVisitDialogue: () => null },
+  "naru-match.js": { naruDuelOpen: () => false, naruDuelDone: () => false }, // DAY7のなるへの挑戦（#5938）もこの検査の対象外
   "tetsuko-souvenirs.js": { shareCatSouvenir: async () => false, pendingCatSouvenir: () => null }, // 猫の土産話（#4935）はこの検査の対象外
 };
-const files = { "portrait-mode.js": "core", "portrait-cover.js": "core", "module-loading.js": "core", "asset-version.js": "core", "portrait-resolver.js": "core", "chapter-features.js": "core", "stat-step-tables.js": "core", "cinema.js": "daily", "cinema-discovery.js": "core", "affinity-stages.js": "core", "travel-budget.js": "core", "city-locations.js": "core", "trpg-discovery.js": "core", "ryuji-visit.js": "core", "tsumugi-schedule.js": "daily", "axe-bar-discovery.js": "core", "cafe-ideas.js": "daily", "spot-hours.js": "daily", "axe-bar-data.js": "daily", "chapter-clock.js": "core", "stats.js": "core", "growth.js": "core", "growth-lessons.js": "core", "growth-board-data.js": "core", "growth-color.js": "core", "play-mastery.js": "core", "play-tiers.js": "core", "rules.js": "core", "condition.js": "core", "illness.js": "core", "bus.js": "core", "story-knowledge.js": "core", "trpg.js": "daily", "spots.js": "daily", "spot-encounters.js": "daily", "calendar.js": "daily", "battle-trial.js": "daily", "taste-distant.js": "daily", "ch3-scenes.js": "chapters", "invitations.js": "daily", "lime-pacing.js": "daily", "night-events.js": "daily", "minigame-styles.js": "minigames" };
+const files = { "tournament-format.js": "craft", "portrait-mode.js": "core", "portrait-cover.js": "core", "module-loading.js": "core", "asset-version.js": "core", "portrait-resolver.js": "core", "chapter-features.js": "core", "stat-step-tables.js": "core", "cinema.js": "daily", "cinema-discovery.js": "core", "affinity-stages.js": "core", "travel-budget.js": "core", "city-locations.js": "core", "trpg-discovery.js": "core", "ryuji-visit.js": "core", "tsumugi-schedule.js": "daily", "axe-bar-discovery.js": "core", "cafe-ideas.js": "daily", "spot-hours.js": "daily", "axe-bar-data.js": "daily", "chapter-clock.js": "core", "stats.js": "core", "growth.js": "core", "growth-lessons.js": "core", "growth-board-data.js": "core", "growth-color.js": "core", "play-mastery.js": "core", "play-tiers.js": "core", "rules.js": "core", "condition.js": "core", "illness.js": "core", "bus.js": "core", "story-knowledge.js": "core", "trpg.js": "daily", "spots.js": "daily", "spot-encounters.js": "daily", "calendar.js": "daily", "battle-trial.js": "daily", "taste-distant.js": "daily", "ch3-scenes.js": "chapters", "invitations.js": "daily", "lime-pacing.js": "daily", "night-events.js": "daily", "minigame-styles.js": "minigames" };
 
 const modules = new Map(), pending = new Map();
 function load(name) {
@@ -114,6 +109,9 @@ async function run({ fast = false, stamina = 0, guts = 10, day = 13, slot = 1, r
 let result = await run(); assert.equal(result.shifts, 1); assert(!result.played.some((id) => id.includes("sick")), "0体力でも運が良ければ進める");
 result = await run({ roll: 0 }); assert(result.played.includes("remake_sick_tournament")); assert.equal(result.day, 14); assert.equal(result.stamina, 0);
 assert(result.saves.some((s) => s.cold), "抽選結果を行動直後に保存する");
+// 旧セーブに当日のジムの記録が残っていても、体力0の風邪確率は85%のまま。
+result = await run({ roll: .5, flags: { _gym_member: true, _fit_since: { chapter: 1, day: 13 } } });
+assert(result.played.includes("remake_sick_tournament"), "ジムの旧記録で風邪の確率が下がらない");
 result = await run({ stamina: 40, roll: 0, paths: ["tonari", "rest"], answers: [false] });
 assert.equal(result.shifts, 0); assert.equal(result.stamina, 100); assert(!result.played.some((id) => id.includes("sick")), "警告を断っただけで発病しない");
 result = await run({ stamina: 24, day: 12, roll: 0 }); assert(result.played.includes("remake_sick_half"));

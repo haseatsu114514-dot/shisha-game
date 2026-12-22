@@ -133,7 +133,7 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
         ? ""
         : record != null
           ? "自己ベスト  " + record + " 点"
-          : ["操作を練習する", "目標は３位以内", "目標は３位以内", "１位・Ｓ評価・連打なしで称号"][i];
+          : ["操作を練習する", "目標は３位以内", "目標は３位以内", "１位・S評価・連打なしで称号"][i];
       button.querySelector("span").textContent = details;
     });
     change("cups");

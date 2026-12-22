@@ -7,7 +7,8 @@ import { advanceToChapterFour, CH4_PROLOGUE, completeChapterFourScene, chapterFo
 import { chapterFourResultScript } from "../js/chapters/ch4-morning.js";
 import { chapterFourMatch, startChapterFourCraft as startCurrentChapterFourCraft, beginChapterFourStep, finishChapterFourStep,
   recoverChapterFourStep, resetChapterFourCraft, CH4_JUDGES, CH4_CONTESTANTS, CH4_RIVAL_CURVE, chapterFourJudges, chapterFourStandings,
-  CH4_RULES_VERSION, CH4_SPEND, CH4_LEGACY_SPEND, CH4_LEGACY_RIVAL_CURVE, CH4_V3_RIVAL_CURVE, CH4_VOTE_AFTER_STEPS, chapterFourRetryContext } from "../js/chapters/ch4-tournament-state.js";
+  CH4_RULES_VERSION, CH4_SPEND, CH4_LEGACY_SPEND, CH4_LEGACY_RIVAL_CURVE, CH4_V3_RIVAL_CURVE, chapterFourVoteSteps, chapterFourJudgeQuality, chapterFourRetryContext } from "../js/chapters/ch4-tournament-state.js";
+import { formatForChapter } from "../js/craft/tournament-format.js";
 import { liftRivalScore, setRivalScoreObserver } from "../js/core/ngplus-difficulty.js";
 // Shared score/served-eval imports browser audio; only its visibility observer runs at module load.
 globalThis.document = { addEventListener() {} };
@@ -55,16 +56,34 @@ const craft = (score = 96) => ({ chapter: 4, mode: "tournament", mix: { sakura: 
   assert.equal(startChapterFourCraft(value, craft()), false);
   assert.equal(chapterFourMatch(value).craft, null);
   assert.equal(completeChapterFourScene(value, "ch4_tournament_start"), true);
-  assert.deepEqual(CH4_VOTE_AFTER_STEPS, [8, 9, 10, 11]);
+  assert.deepEqual(chapterFourVoteSteps(craft()), [8, 9, 10, 11]);
+  assert.deepEqual(chapterFourVoteSteps({ tournamentFormat: formatForChapter(4) }), [8, 9, 10, 12]);
   startChapterFourCraft(value, craft());
   for (let step = 1; step <= 11; step++) {
     beginChapterFourStep(value);
     const cs = craft();
     if (step === 11) finalize(cs);
     const p = finishChapterFourStep(value, cs);
-    assert.equal(p.voted, CH4_VOTE_AFTER_STEPS.filter(boundary => boundary <= step).length);
+    assert.equal(p.voted, chapterFourVoteSteps(p.craft).filter(boundary => boundary <= step).length);
     assert.equal(!!p.result, step === 11);
   }
+}
+// 3回目の失速を見落とさず、調整の配点を増やしすぎない。旧規定の後半の点は2・3回目で分ける。
+{
+  const cs = { ...craft(), tournamentFormat: formatForChapter(4) };
+  cs.careHistory.push({ score: 96, temp: .54 });
+  const quality = bowl => chapterFourJudgeQuality(bowl, 3, "emil");
+  assert.equal(quality(cs), quality(craft()));
+  cs.careHistory[2].score = 16;
+  assert(quality(cs) < quality(craft()));
+  const sameAverage = craft();
+  sameAverage.careHistory[1].score = 56;
+  assert.equal(quality(cs), quality(sameAverage));
+  cs.careHistory.pop();
+  assert.throws(() => quality(cs), /調整成績/);
+  const before = chapterFourCustomerLines(cs, 3);
+  cs.careHistory[1].temp = .1;
+  assert.notDeepEqual(chapterFourCustomerLines(cs, 3), before);
 }
 function drive(value, cs, { failAt = -1, failureKind = "burnt" } = {}) {
   startChapterFourCraft(value, cs);
@@ -120,6 +139,11 @@ function useLegacyRules(p, version) {
   const value = entry();
   const p = chapterFourMatch(value);
   const current = chapterFourResultScript(source, value, {});
+  const rainbow = current.lines.filter(line => line.portrait_face === "rainbow");
+  assert.equal(rainbow.length, 1);
+  assert.equal(rainbow[0].portrait, "pakki");
+  assert.equal(rainbow[0].speaker, "");
+  assert.match(rainbow[0].text, /虹色にほどけていった/);
   assert(current.lines.some(line => line.speaker === "dr_charcoal"));
   useLegacyRules(p, 4);
   const legacy = chapterFourResultScript(source, value, {});
@@ -154,13 +178,13 @@ function useLegacyRules(p, version) {
 // Poor complete craft loses; burnt/cold/leaf failure cannot be promoted to a completed victory.
 for (const [failAt, failureKind] of [[-1, null], [8, "burnt"], [9, "cold"], [10, "leaf"]]) {
   const value = entry(), money = value.money, stock = structuredClone(value.flavorStock);
-  const initial = structuredClone({ stamina: value.stamina, equip: value.equip, stats: value.stats, recipes: value.recipes });
+  const initial = structuredClone({ stamina: value.stamina, equip: value.equip, stats: value.stats });
   const p = drive(value, craft(failAt < 0 ? 45 : 96), { failAt, failureKind });
   assert.equal(p.result.win, false);
   assert.equal(chapterFourTournamentOutcome(value), "loss");
   assert.equal(completeChapterFourScene(value, "ch4_final"), false);
   assert.equal(completeChapterFourScene(value, "ch4_defeat"), true);
-  Object.assign(value, { stamina: 1, flavorStock: {}, equip: {}, stats: {}, recipes: {} });
+  Object.assign(value, { stamina: 1, flavorStock: {}, equip: {}, stats: {} });
   assert.equal(chapterFourAfterDefeat(value), true);
   assert.deepEqual(value.flavorStock, stock);
   for (const [key, data] of Object.entries(initial)) assert.deepEqual(value[key], data);
@@ -332,6 +356,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
     return rows[at + 1].speaker === "customer" ? rows[at + 1].text : null;
   };
   assert.equal(lastWords(undefined), null, "An old save without the record reads the script as written");
+  assert.match(lastWords([true, true, true]), /三度とも/);
   assert.match(lastWords([true, true]), /二度、聞いてくれた/);
   assert.match(lastWords([true, false]), /一度、聞いてくれた/);
   assert.match(lastWords([false, true]), /一度、聞いてくれた/);
@@ -666,7 +691,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
     const c = structuredClone(cs);
     if (step === 11) finalize(c);
     finishChapterFourStep(value, c);
-    assert.equal(p.voted, CH4_VOTE_AFTER_STEPS.filter(boundary => boundary <= step).length, `step ${step} advances the round`);
+    assert.equal(p.voted, chapterFourVoteSteps(p.craft).filter(boundary => boundary <= step).length, `step ${step} advances the round`);
     if (step < 11) for (const judge of CH4_JUDGES)
       assert(CH4_CONTESTANTS.every(id => p.votes[judge][id] === 0 && p.judged[judge][id] === 0), `step ${step}: no points before the final`);
   }

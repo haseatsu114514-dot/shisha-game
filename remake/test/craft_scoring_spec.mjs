@@ -1,4 +1,4 @@
-// Issue #620: メーカー5社・天井統一採点式・炭差別化・廃止パイプ返金移行・審査員最終得点式の回帰テスト
+// Issue #620: メーカー6社・天井統一採点式・炭差別化・廃止パイプ返金移行・審査員最終得点式の回帰テスト
 // node remake/test/craft_scoring_spec.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -6,6 +6,7 @@ import fs from "node:fs";
 globalThis.document ||= { addEventListener() {} };
 globalThis.window ||= {};
 
+const { formatForChapter } = await import("../js/craft/tournament-format.js");
 const { DB } = await import("../js/core/data.js");
 const { state, newGame, setState } = await import("../js/core/state.js");
 const { MAKER_SPECS, makerOfFlavor, makerMixProfile, flavorVarianceDelta, compareEquipment, flavorThermalGuide } = await import("../js/craft/temperature-model.js");
@@ -35,7 +36,7 @@ DB.recipes = recipes;
 DB.characters = Object.fromEntries(characters.map((c) => [c.id, c]));
 
 // 1. データ整合性: メーカー6社・表記統一・禁止語チェック
-assert.equal(flavors.length, 84); // 人物に結びつく12種（カシス追加）・マウンテンミスト・サメちゃんのスプリングウォーター・新フレーバー7種（NF01）・フローズンベリー廃止（2026-11-26）
+assert.equal(flavors.length, 80); // 廃止したミント・ダブルアップルのメーカー違い4件を除く。
 const expectedPrefixToMaker = {
   "アルファーヘブン": "af",
   "ドバジ": "dobaj",
@@ -94,7 +95,7 @@ for (const [fid, expected] of Object.entries(candidateMakers)) {
 }
 
 for (const r of recipes) {
-  assert(!(r.hint_text || "").includes("キレ") && !(r.memo || "").includes("キレ"), `Forbidden word キレ in recipe ${r.id}`);
+  assert(!/キレ/.test(`${r.name}${r.impression}`), `Forbidden word キレ in recipe ${r.id}`);
 }
 assert.equal(DB.equipById.lotos_hagal.name, "ロートスHMD");
 assert.equal(DB.equipById.winkwink_hagal.name, "ビッグタヌキッシュリッド");
@@ -137,15 +138,17 @@ for (const pid of ["pipe_middle", "pipe_high", "pipe_highest"]) {
 }
 assert(!revivesWithdrawnPipeCopy(DB.equipById.hagal_80beat));
 
-// 2. メーカー6社・加算天井（単社時は主要4社が +2.50、初心者安定枠のドバジが +0.80）
+// 2. メーカー6社・加算天井（単社時は主要5社が +2.50、初心者安定枠のドバジが +0.80）
 const sampleByMaker = {
   af: ["double_apple", 2.5],
-  dobaj: ["dobaj_double_apple", 0.8],
-  afsahr: ["absal_double_apple", 2.5],
-  forcefect: ["forcefect_mikan", 2.5],
+  dobaj: ["chocolate", 0.8],
+  afsahr: ["rose", 2.5],
+  forcefect: ["peppermint_shake", 2.5],
   nightside: ["nightside_earlgrey", 2.5],
+  fuwari: ["white_gummy_bear", 2.5],
 };
 for (const [maker, [fid, expectedDelta]] of Object.entries(sampleByMaker)) {
+  assert.equal(DB.flavorById[fid].maker, maker, `real flavor required for ${maker}`);
   const prof = makerMixProfile({ mix: { [fid]: 12 }, equip: { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" } });
   assert.equal(prof.makerCount, 1);
   assert.equal(prof.widthPenalty, 1.0);
@@ -157,7 +160,7 @@ for (const [maker, [fid, expectedDelta]] of Object.entries(sampleByMaker)) {
 // ケースA: AF 6g (+2.50) + ドバジ 6g (+0.80) -> 2社（synergyScale: 0.90）
 // qualityCeilingDelta = (0.5 * 2.50 + 0.5 * 0.80) * 0.90 = 1.485
 const afDobaj = makerMixProfile({
-  mix: { double_apple: 6, dobaj_double_apple: 6 },
+  mix: { double_apple: 6, chocolate: 6 },
   equip: { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" },
 });
 assert.equal(afDobaj.makerCount, 2);
@@ -167,7 +170,7 @@ assert.equal(afDobaj.qualityCeilingDelta, 1.485);
 
 // ケースB: AF 6g + Forcefect 4g + Nightside 2g -> 3社（synergyScale: 0.78）
 const multi = makerMixProfile({
-  mix: { double_apple: 6, forcefect_mikan: 4, nightside_earlgrey: 2 },
+  mix: { double_apple: 6, peppermint_shake: 4, nightside_earlgrey: 2 },
   equip: { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" },
 });
 assert.equal(multi.makerCount, 3);
@@ -177,8 +180,8 @@ assert.equal(multi.qualityCeilingDelta, 1.95); // 2.5 * 0.78 = 1.95
 
 // 2-B. 実際の採点処理 computeShisha による加算天井・波及排除・丸めの回帰テスト
 // 波及（安定性→持続力、吸いやすさ→煙量）の二重加算を排除したことで、
-// 実際の得点式でも主要4社 = +2.500、ドバジ = +0.800 が正確に成立し、
-// 丸め後の craftQuality も主要4社で同点、ドバジで適正な差分となることを検証する。
+// 実際の得点式でも主要5社 = +2.500、ドバジ = +0.800 が正確に成立し、
+// 丸め後の craftQuality も主要5社で同点、ドバジで適正な差分となることを検証する。
 const baseCraftState = {
   water: 0.5,
   equip: { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" },
@@ -190,6 +193,15 @@ const baseCraftState = {
   care: { score: 60 },
   pack: "normal",
 };
+// 規定量による難しさは蒸らしと試喫の時間側にある。量だけで工程点は上下させない。
+const standardCup = computeShisha({ ...baseCraftState, tastingVersion: 1, mix: { lemon: 12 } });
+for (const chapter of [1, 2, 3, 4]) {
+  const tournamentFormat = formatForChapter(chapter);
+  const { grams } = tournamentFormat;
+  const regulated = computeShisha({ ...baseCraftState, mode: "tournament", chapter, tournamentFormat,
+    tastingVersion: 1, mix: { lemon: grams }, mixInfo: { ...baseCraftState.mixInfo, total: grams } });
+  for (const stat of ["taste", "duration", "craftQualityRaw"]) assert.equal(regulated[stat], standardCup[stat]);
+}
 const outerOnlyCup = { ...baseCraftState, holes: { ...baseCraftState.holes, outer: 12, middle: 0, total: 12 } };
 const phunnelCup = computeShisha({ ...outerOnlyCup, equip: { ...outerOnlyCup.equip, bowl: "hagal_80beat" } });
 const straightCup = computeShisha({ ...outerOnlyCup, equip: { ...outerOnlyCup.equip, bowl: "suyaki_hagal" } });
@@ -200,22 +212,22 @@ for (const [maker, [fid]] of Object.entries(sampleByMaker)) {
   const cs = { ...baseCraftState, mix: { [fid]: 12 } };
   shishaResults[maker] = computeShisha(cs);
 }
-// 主要4社（af, afsahr, forcefect, nightside）は craftQualityRaw が完全に一致し、丸め後の craftQuality も同点
-const majorMakers = ["af", "afsahr", "forcefect", "nightside"];
+// 主要5社（af, afsahr, forcefect, nightside, fuwari）は craftQualityRaw が完全に一致し、丸め後の craftQuality も同点
+const majorMakers = ["af", "afsahr", "forcefect", "nightside", "fuwari"];
 for (const m of majorMakers) {
   assert.equal(shishaResults[m].craftQualityRaw, shishaResults.nightside.craftQualityRaw,
     `Maker ${m} craftQualityRaw (${shishaResults[m].craftQualityRaw}) != nightside (${shishaResults.nightside.craftQualityRaw})`);
   assert.equal(shishaResults[m].craftQuality, shishaResults.nightside.craftQuality,
     `Maker ${m} rounded craftQuality (${shishaResults[m].craftQuality}) != nightside (${shishaResults.nightside.craftQuality})`);
 }
-// ドバジと主要4社の craftQualityRaw の差は仕様どおり +2.50 - +0.80 = 1.70
+// ドバジと主要5社の craftQualityRaw の差は仕様どおり +2.50 - +0.80 = 1.70
 const rawDiff = shishaResults.af.craftQualityRaw - shishaResults.dobaj.craftQualityRaw;
 assert(Math.abs(rawDiff - 1.70) < 0.005, `Raw craftQuality difference between AF and Dobaj (${rawDiff}) != 1.70`);
 assert.equal(Math.round(rawDiff * 10) / 10, 1.7);
 
 // 混合時（AF 6g + ドバジ 6g）の computeShisha 実測値検証
-// 加重平均天井 delta = 1.485 なので、主要4社単独(+2.500)との差は 2.500 - 1.485 = 1.015
-const shishaAfDobaj = computeShisha({ ...baseCraftState, mix: { double_apple: 6, dobaj_double_apple: 6 } });
+// 加重平均天井 delta = 1.485 なので、主要5社単独(+2.500)との差は 2.500 - 1.485 = 1.015
+const shishaAfDobaj = computeShisha({ ...baseCraftState, mix: { double_apple: 6, chocolate: 6 } });
 const mixDiff = Math.round((shishaResults.af.craftQualityRaw - shishaAfDobaj.craftQualityRaw) * 1000) / 1000;
 assert.equal(mixDiff, 1.015, `Mix diff between AF and AF+Dobaj (${mixDiff}) != 1.015`);
 
@@ -223,25 +235,25 @@ assert.equal(mixDiff, 1.015, `Mix diff between AF and AF+Dobaj (${mixDiff}) != 1
 // ① MAKER_SPECS と ガイド表示（幅1.18倍、safePullsBonus: 1）
 assert.equal(MAKER_SPECS.dobaj.widthFactor, 1.18);
 assert.equal(MAKER_SPECS.dobaj.safePullsBonus, 1);
-const dobajGuide = flavorThermalGuide(DB.flavorById.dobaj_double_apple);
+const dobajGuide = flavorThermalGuide(DB.flavorById.chocolate);
 assert.match(dobajGuide.widthLabel, /^広め（×1\.18・初心者でも適温に収めやすい）$/);
 assert.match(dobajGuide.traitLabel, /高耐久（吸引許容4回・焦げリスク半減）/);
 
 // ② 初心者プレイ（4回吸引 + 過熱発生時）の焦げ耐性・吸いすぎ耐性の比較
-// 主要4社（AF等）: safePulls=3 なので4回目で +5、過熱で +12 の計 +17 burnRisk加算
+// 主要5社（AF等）: safePulls=3 なので4回目で +5、過熱で +12 の計 +17 burnRisk加算
 // ドバジ: safePulls=4 なので4回目でも +0、過熱加算も半減(12 * 0.5 = 6)の計 +6 burnRisk加算（差分 11pt）
 const afBeginner = computeShisha({ ...baseCraftState, mix: { double_apple: 12 }, pull: { score: 50, pulls: 4, over: true } });
-const dobajBeginner = computeShisha({ ...baseCraftState, mix: { dobaj_double_apple: 12 }, pull: { score: 50, pulls: 4, over: true } });
+const dobajBeginner = computeShisha({ ...baseCraftState, mix: { chocolate: 12 }, pull: { score: 50, pulls: 4, over: true } });
 assert.equal(afBeginner.burnRisk - dobajBeginner.burnRisk, 11, `AF beginner burnRisk (${afBeginner.burnRisk}) - Dobaj (${dobajBeginner.burnRisk}) != 11`);
 
 // 49/50/51% keeps the existing rounded pull allowance and proportionate overheating reduction.
 const { temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
-const { pullResult } = await import("../js/craft/conditions.js");
+const { pullResult, OVER_PULL_PENALTY } = await import("../js/craft/conditions.js");
 for (const ratio of [.49, .5, .51]) {
-  const cs = { ...baseCraftState, mix: { double_apple: 12 * (1 - ratio), dobaj_double_apple: 12 * ratio } };
+  const cs = { ...baseCraftState, mix: { double_apple: 12 * (1 - ratio), chocolate: 12 * ratio } };
   const bands = temperatureBands(cs), profile = makerMixProfile(cs), safe = ratio < .5 ? 3 : 4;
   assert.equal(profile.safePullsBonus, safe - 3);
-  assert.equal(pullResult(bands.center, 4, 0, bands, safe).score, ratio < .5 ? 92 : 100);
+  assert.equal(pullResult(bands.center, 4, 0, bands, safe).score, ratio < .5 ? 100 - OVER_PULL_PENALTY : 100);
   const risk = (temp, pulls) => computeShisha({ ...cs, pull: { temp, pulls, score: 80, over: false } }).burnRisk;
   const low = risk(bands.center, 3);
   assert.equal(risk(bands.center, 4) - low, ratio < .5 ? 5 : 0);
@@ -250,7 +262,7 @@ for (const ratio of [.49, .5, .51]) {
   assert.equal(profile.qualityCeilingDelta, Math.round(((1 - ratio) * 2.5 + ratio * .8) * .9 * 1000) / 1000);
 }
 // Saturated attributes and final integer rounding retain their original semantics; no Dobaj 85 cap.
-const strong = { ...baseCraftState, mix: { dobaj_double_apple: 12 }, mixInfo: { score: 100, intensity: 10, total: 30 },
+const strong = { ...baseCraftState, mix: { chocolate: 12 }, mixInfo: { score: 100, intensity: 10, total: 30 },
   holes: { total: 24, outerEven: 1, innerExcess: 0, inner: 0, minimumComplete: true },
   heat: { heatPower: 100, heatStability: 100, burnRisk: 0, aromaRetention: 100 },
   steam: { seconds: 540, hits: 0, score: 100 }, care: { score: 100 }, pack: "firm",
@@ -271,8 +283,8 @@ assert.equal(cube.burnRisk, 7.5, "Cube charcoal carries 2.5 extra burnRisk per c
 assert(flat.response < cube.response, "Flat charcoal should have gentler pull temperature jump");
 assert(cube.power > flat.power && cube.smokeBonus > flat.smokeBonus);
 
-const flatShisha = computeShisha({ equip: { charcoal: "flat_charcoal" }, mix: { forcefect_mikan: 12 }, pull: { score: 92, temp: 0.351, pulls: 2 } });
-const cubeShisha = computeShisha({ equip: { charcoal: "cube_charcoal" }, mix: { forcefect_mikan: 12 }, pull: { score: 92, temp: 0.351, pulls: 2 } });
+const flatShisha = computeShisha({ equip: { charcoal: "flat_charcoal" }, mix: { peppermint_shake: 12 }, pull: { score: 92, temp: 0.351, pulls: 2 } });
+const cubeShisha = computeShisha({ equip: { charcoal: "cube_charcoal" }, mix: { peppermint_shake: 12 }, pull: { score: 92, temp: 0.351, pulls: 2 } });
 assert(flatShisha.burnRisk < cubeShisha.burnRisk);
 assert(flatShisha.aroma >= cubeShisha.aroma);
 assert(cubeShisha.smoke > flatShisha.smoke);
@@ -283,17 +295,18 @@ s.equip.bowl = "hagal_80beat";
 assert.equal(bonusOf({ equip: { bowl: "hagal_80beat" }, mix: { double_apple: 9, mint: 3 } }).bonus, 0);
 
 s.owned.push("suyaki_minto", "suyaki_adam");
-assert.equal(flavorFamilyGrams({ dobaj_mint: 3, absal_double_apple: 9 }, "mint"), 3);
-assert.equal(flavorFamilyGrams({ dobaj_mint: 3, absal_double_apple: 9 }, "double_apple"), 9);
-assert.equal(giftBowlEffect({ equip: { bowl: "suyaki_minto" }, mix: { dobaj_mint: 3, double_apple: 9 } })?.bonus, 1);
-assert.equal(giftBowlEffect({ equip: { bowl: "suyaki_adam" }, mix: { mint: 3, absal_double_apple: 9 } })?.bonus, 1);
+const mintFamilyMix = { cool_mint: 1, nightside_blast_mint: 2, double_apple: 9 };
+assert.equal(flavorFamilyGrams(mintFamilyMix, "mint"), 3);
+assert.equal(flavorFamilyGrams(mintFamilyMix, "double_apple"), 9);
+assert.equal(giftBowlEffect({ equip: { bowl: "suyaki_minto" }, mix: mintFamilyMix })?.bonus, 1);
+assert.equal(giftBowlEffect({ equip: { bowl: "suyaki_adam" }, mix: mintFamilyMix })?.bonus, 1);
 
 // ミント課題は再開中の旧大会だけ。新規のレモン課題とは区別する。
-assert.equal(evaluateMix({ mode: "tournament", mix: { absal_double_apple: 9, dobaj_mint: 3 }, equip: { bowl: "silicone_bowl" } }).regOk, false);
+assert.equal(evaluateMix({ mode: "tournament", mix: { double_apple: 9, cool_mint: 3 }, equip: { bowl: "silicone_bowl" } }).regOk, false);
 s.flags._legacy_mint_tournament = true;
-const crossMix = evaluateMix({ mode: "tournament", mix: { absal_double_apple: 9, dobaj_mint: 3 }, equip: { bowl: "silicone_bowl" } });
-assert.equal(crossMix.regOk, true, "dobaj_mint should satisfy mint regulation");
-assert.equal(crossMix.recipe?.id, "sumi_basic", "Cross-brand double_apple + mint should match sumi_basic");
+const crossMix = evaluateMix({ mode: "tournament", mix: { double_apple: 9, cool_mint: 3 }, equip: { bowl: "silicone_bowl" } });
+assert.equal(crossMix.regOk, true, "cool_mint should satisfy mint regulation");
+assert.equal(crossMix.recipe, null, "サンプルレシピと同じ葉の組でも、採点では扱わない（RCE08）");
 delete s.flags._legacy_mint_tournament;
 assert.equal(isSuyakiBowl("suyaki_hagal"), true);
 assert.equal(isSuyakiBowl("silicone_bowl"), false);
@@ -361,7 +374,7 @@ assert.match(vanillaGuide.tempBandLabel, /低温・繊細/);
 // 通常の上げ吸いで届く台と、雨・20g・デンスの立ち上がり不足を分ける。
 const coldSetup = {
   mode: "tournament", equip: { bowl: "suyaki_hagal", hms: "lotos_hagal", charcoal: "flat_charcoal" },
-  pack: "firm", mix: { absal_mint: 20 }, mixInfo: { total: 20 },
+  pack: "firm", mix: { cool_mint: 20 }, mixInfo: { total: 20 },
   environment: { rainy: true, ambientC: 21 }, heat: { heatPower: 30 },
   holes: { total: 24, outer: 24, middle: 0 },
 };

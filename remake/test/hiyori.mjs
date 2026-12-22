@@ -233,7 +233,7 @@ try {
         s.affinity.hiyori = 66;
         data.DB.hiyori.route.finale.gift = null; // 未登録時の拒否を明示するfixture。正式登録はhiyori_hagal.mjsで検証。
         const withoutGift = bonds.finaleDue("hiyori");
-        data.DB.hiyori.route.finale.gift = "silicone_bowl"; // 既に所持する実機材を使うテストfixture
+        data.DB.hiyori.route.finale.gift = original.route.finale.gift; // 登録済みの贈り主とマウスピースを使う
         add("hiyori_bond_finale", [{ type: "condition", condition_type: "romance_open", char_id: "hiyori", next_true: "question", next_false: "friend" }], {
           question: [{ type: "choice", id: "bond_q2_hiyori", romance_char: "hiyori", choices: [
             { text: "恋愛として伝える", romance: 1 }, { text: "友人のまま", romance: 0 },
@@ -388,7 +388,8 @@ try {
           s.day += 1; s.slot = 1;
         }
       } finally { vn.hooks.onEnter = enter; vn.vnTest.choose = null; }
-      const summary = { finale: s.finales.hiyori, eligible: romance.romanceRouteEligible("hiyori"),
+      const summary = { finale: s.finales.hiyori, tips: s.flags._kuji_tool_skins?.unlocked, bowl: s.owned.includes("suyaki_hiyori"),
+        eligible: romance.romanceRouteEligible("hiyori"),
         open: romance.romanceRouteOpen("hiyori"), left: daily.hiyoriChapterFiveStep(), seatAfter: !!seat() };
       // 次の確認（別ページへの移動）に会話LOGの引き継ぎを残さない
       vn.clearLog(); QA.fresh();
@@ -407,6 +408,9 @@ try {
     assert.deepEqual(scenes[3], ["hiyori_peach_talk", "hiyori_promise", "hiyori_bond_finale"]);
     assert.equal(result.finale?.chapter, 5);
     assert.equal(result.finale?.route, "romance");
+    assert(!result.bowl);
+    assert.equal(result.tips.bond_hiyori_a, true);
+    assert.equal(result.tips.bond_hiyori_b, undefined); // #5922: ひよりの贈り物は採用A「桃のまどろみ」1本だけ
     assert(result.eligible && result.open, "the walk-home confession is open after the chapter 5 finale");
     assert.equal(result.left, null);
     assert.equal(result.seatAfter, false, "no friend-only after-scenes for the romance route before the confession");

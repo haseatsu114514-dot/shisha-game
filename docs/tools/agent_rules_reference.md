@@ -24,7 +24,7 @@
 
 ## CIの内部仕様
 
-- quick（ブラウザ不要の検査）は毎回すべて動く。PRのbrowser（Chromium）は変更ファイルに関係する短いスイート（目安5分以内）を最大8グループで動かし、ブラウザテスト本体を変更した場合は長いスイートも動かす。全件は毎晩mainで動かす。
+- quick（ブラウザ不要の検査）は毎回すべて動く。PRのbrowser（Chromium）は変更ファイルに関係するスイート（`weight` が5以下）を実行時間の見積もり（`estimatedMinutes`、未設定時は `weight`）で最大16グループに分けて動かし、ブラウザテスト本体を変更した場合は長いスイートも動かす。全件は毎晩mainで動かす。
 - Draft PRではbrowserを動かさない。結果が必要になったら Ready for review にする（その時点のheadで動く）。mainへのpushはquickだけ。browserの全テストは毎晩（03:17 JST）mainで動く（夜間の失敗の扱いは `AGENTS.md` の最優先ルール）。
 - テストの追加は `tools/ci/suites.json` に1件足す。手元では、プレビューサーバーを先に起動して `node tools/ci/run.mjs --kind quick` / `--kind browser --suites <id>` で同じものを動かせる。起動とテスト入口の詳細は `remake/README.md`。
 - CIのcheckoutは必要なフォルダだけ（約0.7GB）にし、ファイル一式を取らない。新規画像（Git LFS）はキャッシュ経由で取得する。

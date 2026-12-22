@@ -58,7 +58,10 @@ const sequence = [
   'inScene(TONARI_N, () => play({ ...after, lines: withMix(after.lines.slice(tonariAt)) })),',
   'inScene(TONARI_N, () => play("interval_day1_naru_lime")),', 'inScene(TONARI_N, () => gainStat("guts", 1)),',
   'id: "_sys_unknown_recorded"', 'title: "優勝の夜"',
-  'inScene(BG("bg_home_day"), () => play("interval_day1_morning_win")),', 'inScene(BG("kemurikusa"), () => play("ch1_naru_promise")),',
+  'inScene(BG("bg_home_day"), async () => {',
+  'await dayCard("翌朝", "はじめの部屋", { ms: 1600 });',
+  'if (state === owner) await play("interval_day1_morning_win");',
+  'inScene(BG("kemurikusa"), () => play("ch1_naru_promise")),',
   'inScene(BG("kemurikusa"), () => play("interval_day2_adam_lime")),', 'inScene(BG("kemurikusa"), () => gainStat("insight", 1)),',
   'inScene(TONARI_N, () => play("interval_day5_eve")),', 'owner.phase = "aftermath";',
 ];

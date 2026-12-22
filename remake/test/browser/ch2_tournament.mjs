@@ -548,7 +548,7 @@ await suite('ch2-tournament',async check=>{
     const model=await import('./js/chapters/ch2-tournament-state.js');
     (await import('./js/vn/engine.js')).vnTest.turbo=false; // 早送りの検査設定を外し、演出を出す
     core.state.weatherSeed=0; // 当日の卓の調子を固定し、結果の票差を毎回同じにする。
-    const p=model.startAttempt(core.state,{holes:{score:88},heat:{score:90},pack:'normal',mix:{strawberry:8,mint:4},careHistory:[{score:90},{score:92}],
+    const p=model.startAttempt(core.state,{holes:{score:88},heat:{score:90},pack:'normal',mix:{afsahr_strawberry:8,mint:4},careHistory:[{score:90},{score:92}],
       total:90,parts:{holes:88,heat:90,shisha:86,care1:90,care2:92}});
     // 途中の板は、途中の票を持つ旧保存（FVO01より前に始めた試合）だけに出る。結果の板は最終評価だけの試合で見る。
     if(!final){delete p.finalOnly;p.comparisonBallot=true;}
@@ -606,7 +606,7 @@ await suite('ch2-tournament',async check=>{
       const model=await import('./js/chapters/ch2-tournament-state.js');
       (await import('./js/vn/engine.js')).vnTest.turbo=false;
       // 結果発表前の掛け合いは読み終えた扱い。負けの側（決着の間を挟まない）で流れだけを見る。
-      const p=model.startAttempt(core.state,{holes:{score:40},heat:{score:40},pack:'normal',mix:{strawberry:8,mint:4},careHistory:[{score:40},{score:40}],
+      const p=model.startAttempt(core.state,{holes:{score:40},heat:{score:40},pack:'normal',mix:{afsahr_strawberry:8,mint:4},careHistory:[{score:40},{score:40}],
         total:40,parts:{holes:40,heat:40,shisha:40,care1:40,care2:40},tournamentStory:{seen:['interlude3','tasting','preresult']}});
       for(let round=0;round<4;round++)model.castVotes(p,round,40);
       p.step=11;const result=model.recordResult(core.state,40);p.stage='tasting';core.save();
@@ -728,12 +728,12 @@ await suite('ch2-tournament',async check=>{
       return p?.attempts===2&&p.voted>=1&&!p.result&&structuredClone(s);},null,{timeout:90000})).jsonValue();
     assert.equal(retried.flags._ch2_tournament.history.length,1);
     assert(Object.values(retried.flags._ch2_tournament.votes).every(row=>Object.values(row).every(n=>n===0)),'No points before the final vote');
-    assert.equal(retried.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    assert.equal(retried.flavorStock.double_apple,before.flavorStock.double_apple-11);
     assert.equal(retried.money,before.money);assert.deepEqual(retried.tournament,before.tournament);
     // 結果まで作り切ると、記録は負けた一台と再挑戦の一台の2つ。葉は再挑戦の一台分のまま、所持金は優勝賞金の分だけ動く。
     await page.locator(t('result')).waitFor({timeout:90000});const finished=await get(page),p=finished.flags._ch2_tournament;
     assert.equal(p.history.length,2);assert.equal(p.history[0].rank,loss.flags._ch2_tournament.result.rank);
-    assert.equal(finished.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    assert.equal(finished.flavorStock.double_apple,before.flavorStock.double_apple-11);
     assert.equal(finished.money,before.money+(p.prizeReceived||0));
     await assertFits(page,'.ch2-contest .btn, .ch2-contest-rival');
   },{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
@@ -745,9 +745,10 @@ await suite('ch2-tournament',async check=>{
     await page.locator(dt('mix-plus-afsahr_strawberry')).waitFor();
     assert.match(await page.locator('.bench-mode').textContent(),/HAZE: OPEN CLOUD/);
     assert.match(await page.locator(dt('mix-taste')).textContent(),/つかめない/);
-    // #929: 課題の支給葉は試煙会で吸ったアフサールの新作。旧AFストロベリーの行は持ち込みが無ければ出さない
+    // #929: 課題の支給葉は試煙会で吸ったアフサールの新作。AHストロベリーの行は持ち込みが無ければ出さない
     assert.match(await page.locator('.flavor-row[data-flavor="afsahr_strawberry"]').textContent(),/アフサール ストロベリー[\s\S]*課題（支給）/);
     assert.equal(await page.locator('.flavor-row[data-flavor="strawberry"]').count(),0);
+    assert.equal(await page.locator('.reg-line').getAttribute('data-flavor'), 'ストロベリー');
     assert.match(await page.locator('.worker-scene-tag').textContent(),/HAZE: OPEN CLOUD/);
     assert.deepEqual(await page.locator('.bench-phase-copy b').allTextContents(),['パッキング','炭焼き','蒸らし','吸い出し','提供','調整']);
     // 新しい配置（既定）では「外観を選ぶ」は機材を選ぶ工程だけ出るので、見えている部品で確かめる。
@@ -755,20 +756,26 @@ await suite('ch2-tournament',async check=>{
     await assertCraftProgress(page);
     await capture(page,touch?'touch-mix-header':'pc-mix-header');
     for(let n=0;n<4;n++)await press(dt('mix-plus-afsahr_strawberry'));
-    for(let n=0;n<8;n++)await press(dt('mix-plus-double_apple'));
+    for(let n=0;n<10;n++)await press(dt('mix-plus-double_apple'));
+    assert(await page.locator(dt('mix-ok')).isDisabled(), '14gでは県大会の規定量に届かない');
+    await press(dt('mix-plus-double_apple'));
+    assert(await page.locator(dt('mix-ok')).isEnabled(), '課題4gと持ち込み11gで規定量に達する');
     const before=await get(page);
     await page.clock.resume();
     await reload(page,touch);await page.locator(dt('mix-plus-afsahr_strawberry')).waitFor();
     let s=await get(page);assert.deepEqual(s.flavorStock,before.flavorStock);assert.equal(s.flags._ch2_tournament.step,1);
     for(let n=0;n<4;n++)await press(dt('mix-plus-afsahr_strawberry'));
-    for(let n=0;n<8;n++)await press(dt('mix-plus-double_apple'));
+    for(let n=0;n<10;n++)await press(dt('mix-plus-double_apple'));
+    assert(await page.locator(dt('mix-ok')).isDisabled(), '14gでは県大会の規定量に届かない');
+    await press(dt('mix-plus-double_apple'));
+    assert(await page.locator(dt('mix-ok')).isEnabled(), '課題4gと持ち込み11gで規定量に達する');
     await assertFits(page,dt('mix-ok'));await page.evaluate(async()=>{(await import('./js/craft/session.js')).craftTest.auto='good';});
     // 最終評価だけの試合（FVO01）は途中の板が無いので、結果の板で票と葉の消費を確かめる。
     await press(dt('mix-ok'));await page.locator(t('result')).waitFor({timeout:90000});
-    s=await get(page);assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    s=await get(page);assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-11);
     const snapshot=structuredClone(s.flags._ch2_tournament.votes);
     await reload(page,touch);await page.locator(t('result')).waitFor();s=await get(page);assert.deepEqual(s.flags._ch2_tournament.votes,snapshot);
-    assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-8);
+    assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-11);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
   for (const touch of [false,true]) await check(`continue-menu-${touch?'touch':'pc'}`,async page=>{
     const press=sel=>touch?page.locator(sel).tap():page.locator(sel).click();
@@ -805,7 +812,7 @@ await suite('ch2-tournament',async check=>{
     try {
       await seed(page,{stage:'craft',auto:'burn',lovers:[],progress:{attempts:1,step:step==='pull'?8:9,craft:{
         mode:'tournament',chapter:2,eventTitle:'HAZE: OPEN CLOUD',equip:{bowl:'egyptian',charcoal:'cube_charcoal'},
-        mix:{strawberry:8},steam:{temp:.84,score:73,hits:1},tournamentStory:{seen:['interlude_pull','serve','interlude1']},
+        mix:{afsahr_strawberry:8},steam:{temp:.84,score:73,hits:1},tournamentStory:{seen:['interlude_pull','serve','interlude1']},
         ...(step==='care'?{pull:{temp:.87,score:65,pulls:2},pullDone:true}:{}),
       }}});
       await page.waitForFunction(()=>window.__remake.state.flags._ch2_tournament?.stage==='defeat');

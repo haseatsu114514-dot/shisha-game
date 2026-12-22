@@ -1,6 +1,7 @@
 // Actual chapter public devTournament, controlled game/UI ports; no browser or real SAVE.
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {formatForChapter,lastBallot} from '../js/craft/tournament-format.js';
 import assert from 'node:assert/strict';
 const source=fs.readFileSync(new URL('../js/chapters/ch1.js',import.meta.url),'utf8');
 const story=JSON.parse(fs.readFileSync(new URL('../../data/dialogue/ch1_tournament.json',import.meta.url),'utf8')).dialogues;
@@ -9,16 +10,18 @@ async function run(failure=null,{pullMode="success",insight=30}={}){
  const trace=[],texts=[];let ended=false,resolvePull,enterPull,error=null;
  const atPull=new Promise(r=>enterPull=r),rejected=new Error("controlled pull rejection");
  const state={phase:'tournament',day:14,slot:0,flags:{},stats:{technique:30,insight,sense:30},met:{},inbox:[],tournament:{attempts:0}};
- const cs={holes:{score:70},heat:{score:70},steam:{score:70},pull:{score:70},mixInfo:{score:70},tournamentStory:{seen:[]}};
+ const cs={tournamentFormat:formatForChapter(1),holes:{score:70},heat:{score:70},steam:{score:70},pull:{score:70},mixInfo:{score:70},tournamentStory:{seen:[]}};
  function el(){return {classList:{add(){}},append(){},replaceChildren(){},remove(){}};}
  const end=new Error('review boundary completed');
- const values={state,hooks:{},DB:{dialogues},TOURNAMENT_DAY:14,CRAFT_STEPS:[],SHOP_FLAVORS:[],el,
+ const values={formatForChapter,lastBallot,state,hooks:{},DB:{dialogues},TOURNAMENT_DAY:14,CRAFT_STEPS:[],SHOP_FLAVORS:[],el,
   layers:{fx:el()},SE:new Proxy({},{get:()=>()=>{}}),
   sleep:async()=>{},smokeWipe:async mid=>mid(),newSession:()=>cs,servedEvaluationLines:()=>[],
   runSteamDodge:async()=>trace.push('steam'),runPull:async()=>{trace.push('pull');enterPull();if(pullMode==='false')return false;if(pullMode==='reject')throw rejected;
    if(pullMode==='deferred')await new Promise(r=>resolvePull=r);if(failure)cs.failed=failure;trace.push('pull:completed');return true;},
   play:async(id)=>{const dlg=typeof id==='string'?dialogues[id]:id;trace.push(typeof id==='string'?id:id.dialogue_id);for(const l of dlg?.lines||[])if(l.text)texts.push({at:trace.length,text:l.text});return {id};},
-  computeShisha:()=>({aroma:50,craftQuality:70}),showStandings:async n=>{trace.push('standings:'+n);if(n===2){ended=true;throw end;}},
+  computeShisha:()=>({aroma:50,craftQuality:70}),showStandings:async n=>trace.push('standings:'+n),
+  runCare:async (craft,{round})=>{craft.care={score:70};trace.push('care:'+round);},
+  finalize:()=>{trace.push('finalize');ended=true;throw end;},
   buildGameOver:()=>el(),showScreen:()=>{ended=true;},block(){},judge(){},judgeOf:x=>x,burst(){},clearComments(){}};
  // 会場の会話は中継の枠つきの playLive で読む（TSH04）。読んだ順の記録は play と同じ。
  values.playLive=values.play;values.ch1LiveStandings=()=>[];
@@ -46,6 +49,9 @@ console.log(JSON.stringify(result,null,2));
 if(!process.argv.includes('--baseline')){
  assert(success.trace.indexOf('standings:1') > success.trace.indexOf('ch1_tournament_served'));
  assert(!failure.trace.includes('standings:1'));
+ assert.deepEqual(success.trace.filter(id=>/^(standings:|care:|finalize$)/.test(id)),['standings:1','standings:2','care:1','finalize']);
+ assert(success.texts.some(line=>line.text.includes('10g')));
+ assert(success.texts.some(line=>line.text.includes('15分後')));
  assert.equal(early.length,0,'completion must not precede actual runPull');assert.equal(failedCompletion.length,0,'failure must not claim completion');
  assert.equal(success.trace.filter(x=>x==='ch1_tournament_served').length,1);assert(success.trace.indexOf('pull')<success.trace.indexOf('ch1_tournament_served'));
  assert(success.trace.indexOf('ch1_tournament_served')<success.trace.indexOf('ch1_tournament_r2_end'));

@@ -246,7 +246,7 @@ async function visit(stop) {
   const delivering = deliveryPending(state, stop.id);
   const deliveryRoom = delivering ? ROOMS[stop.id] : undefined;
   const greeting = `ch2_city_${stop.id}`;
-  // 侠煙堂は雑居ビルの踊り場で挨拶を交わし、暖簾をくぐってから応接室に入る。
+  // 侠煙堂は雑居ビルの踊り場で挨拶を交わし、鉄扉を開けてから応接室に入る。
   const entrance = bgUrl(DB.dialogues[greeting]?.metadata?.bg);
   if (delivering) {
     const images = entrance ? [entrance, deliveryRoom] : [deliveryRoom];

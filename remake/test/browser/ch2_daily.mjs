@@ -82,10 +82,28 @@ async function go(page, id, touch = false) {
   }
   if(touch) await button.tap(); else await button.click();
 }
-async function act(page,id,{touch=false}={}) {
+async function act(page,id,{touch=false, confirmReducedExp=false}={}) {
   const before = await value(page);
   await go(page,id,touch);
+  if (confirmReducedExp) {
+    const proceed = page.locator(t('visit-exp-go'));
+    await proceed.waitFor();
+    assert(await page.locator(t('visit-exp-cancel')).isVisible());
+    const notice = await page.locator('#modal').innerText();
+    assert.match(notice, /注意\s*基本EXP\s*−20%/);
+    assert.match(notice, /直近4日で4回目の訪問です。\s*基本EXPは通常の80%に減ります。/);
+    assert.doesNotMatch(notice, /明日|日後|待てば|100%に戻/);
+    const pending = await value(page);
+    assert.equal(pending.money, before.money);
+    assert.equal(pending.slot, before.slot);
+    assert.deepEqual(pending.growth.fresh, before.growth.fresh, '確認中はまだ訪問に数えない');
+    await proceed.click();
+  }
   if (id === 'ch2_ageha' && before.flags._ageha_first_purikura) {
+    if (!confirmReducedExp) {
+      await page.locator(`${t('visit-exp-go')}, ${t('purikura-skip')}`).first().waitFor();
+      assert.equal(await page.locator(t('visit-exp-go')).count(), 0, '満額の訪問に減額確認は出ない');
+    }
     await page.locator(t('purikura-skip')).click();
   }
   await page.waitForFunction(old => window.__remake.state.day > old.day || window.__remake.state.slot > old.slot,
@@ -281,9 +299,28 @@ await suite('ch2-daily',async check=>{
     await travelToCity(page,'home');await act(page,'rest');
     await wide(page);await act(page,'ch2_ageha');v=await value(page);
     assert.equal(v.money,27000-stationFares(page));assert.equal(v.flags._ch2_talks.ageha,3);
-    // 続編のあとは、あげはの店に通う回を順に読む（#626）。初対面+16・続編+8で♥2に届くので、3回目は最初の回（台帳 AFB01）。
+    // 続編のあとは、あげはの店に通う回を順に読む（#626）。続編で♥2に届くので、3回目は最初の回（台帳 AFB01）。
     // いつもの会話の巡回とあいさつ（VOL13）は、店に通う回を読み終えた後に出る
     assert((await page.evaluate(()=>window.__dailyTrace)).includes('remake_ch2_ageha_gyaru'));assert(v.flags._ch2_read_remake_ch2_ageha_gyaru);
+    assert.equal(v.day,18);assert.equal(v.slot,1);
+    // あげはの欄には、両日とも「通いの発見」13と好感度の段階上昇38が入る。完読分は別欄。
+    if (board) {
+      assert.equal(v.growth.today.learned.ageha, 38 + 13 + 38, '3回目は基本EXP満額（30×1.25）');
+      assert.equal(v.growth.today.learned['scene:remake_ch2_ageha_gyaru'], 25);
+    }
+    await travelToCity(page,'home');await act(page,'rest');
+    await wide(page);await act(page,'ch2_ageha',{confirmReducedExp:board});v=await value(page);
+    assert.equal(v.day,19);assert.equal(v.slot,1);
+    assert.equal(v.money,24000-stationFares(page));assert.equal(v.flags._ch2_talks.ageha,4);
+    assert.equal(v.visits.ageha,4);
+    const scenes = ['remake_ch2_ageha_gyaru', 'remake_ch2_ageha_newcomer', 'ch2_ageha_bond_question'];
+    assert.deepEqual((await page.evaluate(()=>window.__dailyTrace)).filter(id => scenes.includes(id)), scenes);
+    if (board) {
+      assert.deepEqual(v.growth.fresh.recent.filter(visit => visit.key === 'ageha').map(visit => visit.day), [16, 17, 18, 19]);
+      assert.equal(v.growth.today.learned.ageha, 30 + 13 + 38, '4回目は基本EXPだけ80%（30×0.8×1.25）');
+      assert.equal(v.growth.today.learned['scene:remake_ch2_ageha_newcomer'], 25);
+      assert.equal(v.growth.today.learned['scene:ch2_ageha_bond_question'], 25);
+    }
   });
   await check('installed-reel-preserves-draw-on-reload',async page=>{
     await setup(page,{reel:true});await begin(page);await wide(page);await act(page,'ch2_rei');
@@ -338,19 +375,26 @@ await suite('ch2-daily',async check=>{
     bad=false;await act(page,'ch2_rei');v=await value(page);assert.equal(v.money,33000-stationFares(page));assert.equal(v.slot,1);
   });
   for (const [id, flag, cost, recovery] of [
-    ['ch2_aquarium', '_ageha_aquarium_introduced', 1800, 0],
-    ['ch2_sento', '_kumicho_sento_introduced', 800, 25],
+    ['ch2_aquarium', '_ageha_aquarium_introduced', 1000, -8],
+    ['ch2_sento', '_kumicho_sento_introduced', 800, 40],
   ]) await check(`${id}-completion-cost-and-no-stat-reward`, async page => {
-    await setup(page);
+    await setup(page, { stamina: 40 });
     await page.evaluate(flag => { __remake.state.flags[flag] = true; }, flag);
     await begin(page); await wide(page);
     const before = await value(page);
+    const expectedStamina = await page.evaluate(async delta => (await import('./js/core/stats.js')).staminaAfter(delta), recovery);
     await act(page, id);
     const after = await value(page);
     assert.equal(after.money, before.money - cost);
     assert.equal(after.slot, 1); assert.equal(after.day, before.day);
     assert.deepEqual(after.stats, before.stats);
-    assert.equal(after.stamina, Math.min(await page.evaluate(async () => (await import('./js/core/stats.js')).maxStamina()), before.stamina + recovery));
+    assert.equal(after.stamina, expectedStamina);
+    if (await page.evaluate(async () => (await import('./js/core/growth-mode.js')).growthEnabled())) {
+      assert(after.growth.firsts.places.includes(id));
+      assert(after.growth.read.includes(`remake_${id}_visit`));
+      assert.equal(after.growth.xp - (before.growth?.xp || 0), id === 'ch2_aquarium' ? 119 : 113,
+        '第2章の行動EXP、初訪問と完読。入浴EXPの重複なし');
+    }
     assert(after.flags[`_ch2_visited_${id}`]);
     await reloadSave(page);
     assert((await value(page)).flags[`_ch2_visited_${id}`]);
@@ -457,11 +501,11 @@ await suite('ch2-daily',async check=>{
     await page.locator(t('ch2-morning-home')).waitFor();
     const v = await value(page);
     assert.equal(v.day, 17); assert.equal(v.slot, 0); assert.equal(v.flags._ch2_region, 'home');
-    assert.equal(v.money, 2000, '5000 - outbound 200 - aquarium 1800 - sento 800 - return 200');
+    assert.equal(v.money, 2800, '5000 - outbound 200 - aquarium 1000 - sento 800 - return 200');
     assert.equal((await page.evaluate(() => window.__dailyTrace)).filter(id => id === '__ch2_return_train').length, 1);
     assert(await page.evaluate(() => [...document.querySelectorAll('#bg > div.show')].some(n => n.style.backgroundImage.includes('bg_home'))));
     await page.locator(t('ch2-morning-home')).click(); await page.locator('.map[data-region="home"]').waitFor();
-    await reloadSave(page); assert.equal((await value(page)).money, 2000, 'Reload does not buy a second return ticket');
+    await reloadSave(page); assert.equal((await value(page)).money, 2800, 'Reload does not buy a second return ticket');
   });
   // #5293: 第2章の SHISHARK は試煙会（DAY9）まで開店準備中の店先。昼は工事中で入れず、料金もかからない。
   await check('chapter-two-home-city-shishark-is-a-preparing-front-by-day', async page => {

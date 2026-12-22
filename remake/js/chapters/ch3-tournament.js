@@ -33,6 +33,7 @@ import { runSteamDodge } from "../craft/steam.js";
 import { runPull, runCare } from "../craft/pull.js";
 import { computeShisha, finalize } from "../craft/score.js";
 import { evaluationOf, feedbackLine } from "../craft/feedback.js";
+import { formatForChapter, careRounds, careRecords } from "../craft/tournament-format.js";
 import { CRAFT_STEPS } from "../craft/practice.js";
 import * as broadcast from "../craft/broadcast.js";
 import { contestStack, contestScale, judgePanel, judgeLegend, craftReviewBlock, voteReasonBlock } from "../craft/tournament-graphics.js";
@@ -46,6 +47,8 @@ import { TOURNAMENT_STORY_STEPS } from "../craft/tournament-story-data.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { adjustmentLines, resultLines, defeatLines } from "./ch3-verdict.js";
 import { awardTournamentExp } from "../core/growth.js";
+import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { chapterThreeScenes, chapterThreeProgress } from "./ch3-progress.js";
 import { chapterThreeWorkDialogue } from "./ch3-work-progress.js";
 import { readTournamentCheers } from "./lover-entry.js";
@@ -53,7 +56,7 @@ import { chapterThreeCheers, chapterThreeCongratulations } from "./ch3-tournamen
 import { deliverLimeMessage, openLime } from "../daily/phone.js";
 import { TOKYO_RESIDENT_IDS } from "./ch3-story-wiring.js";
 import { syncTokyoVisits, visitingTokyo } from "../core/tokyo-visits.js";
-import { JUDGES, CONTESTANTS, judgesFor, tournamentProgress, restoreResources,
+import { JUDGES, CONTESTANTS, judgesFor, tournamentProgress, chapterThreeStepCount, restoreResources,
   startAttempt, recoverStep, beginStep, finishStep, castVotes, standings, recordResult } from "./ch3-tournament-state.js";
 
 const REQUIRED = ["tournament_day", "national_craft", "national_adjustment", "national_result", "national_defeat"]
@@ -65,22 +68,22 @@ const setupWithWater = async cs => {
 };
 const STEPS = [setupWithWater, stepMix, stepPack, runHoles, stepPlace, runHeat,
   stepSteamTime, runSteamDodge, cs => runPull(cs, { holdFailedResult: true }),
-  cs => runCare(cs, { round: 1, holdFailedResult: true }), cs => runCare(cs, { round: 2, holdFailedResult: true })];
-const STEP_IDS = ["setup", "mix", "pack", "foil", "place", "coalfire", "steam", "steam", "pull", "adjust", "adjust"];
+  ...[1, 2, 3].map(round => cs => runCare(cs, { round, holdFailedResult: true }))];
+const STEP_IDS = ["setup", "mix", "pack", "foil", "place", "coalfire", "steam", "steam", "pull", "adjust", "adjust", "adjust"];
 // 1・4票は工程確定直後、2・3票は対応する台詞の読了後に確定する。
 // 台詞待ちの stage は既存 SAVE の再開地点でもあるため、そのまま保持する。
-const VOTE_BOUNDARIES = new Map([
+const voteBoundaries = craft => new Map([
   [8, { round: 0, after: "milestone" }],
   [9, { round: 1, after: "national_craft" }],
   [10, { round: 2, after: "national_adjustment" }],
-  [11, { round: 3, after: "milestone" }],
+  [chapterThreeStepCount(craft), { round: 3, after: "milestone" }],
 ]);
 function voteAfterDialogue(p, stage) {
-  const { round } = [...VOTE_BOUNDARIES.values()].find(boundary => boundary.after === stage);
+  const { round } = [...voteBoundaries(p.craft).values()].find(boundary => boundary.after === stage);
   const error = stage === "national_craft" ? "全国大会の提供後の投票地点を確認できません" : "全国大会の調整後の投票地点を確認できません";
   if (!castVotes(p, round, partialQuality(p.craft, round), null, difficultyForRun(state, difficultyEvidence(state)))) throw new Error(error);
 }
-const PART_LABELS = ["アルミ穴あけ", "炭の温度", "蒸らしと吸い出し", "一度目の調整", "二度目の調整"];
+const PART_LABELS = ["アルミ穴あけ", "炭の温度", "蒸らしと吸い出し", "一度目の調整", "二度目の調整", "三度目の調整"];
 const clone = value => JSON.parse(JSON.stringify(value));
 const id = name => `ch3-tournament-${name}`;
 let session;
@@ -234,13 +237,14 @@ async function victoryLime(owner) {
 function renderEntry(owner) {
   card(owner, "entry", "全国大会の朝。", "はじめ・洞吹・スティーブ・ヴォルク。四人が同時に一台を仕上げる。", [
     button(owner, "会場へ向かう", "start", async () => { checkpoint("opening"); await drive(owner); }, true),
-  ], "審査員は千翠・チャコール博士・エミル・上園。各10点を四回に分けて投じる。");
+  ], "審査員は千翠・チャコール博士・エミル・上園。最後に一人10点を投じる。");
 }
 
 function renderReady(owner) {
   void warmBenchEntry("tournament");
   void warmBenchEntry("tournament", "water");
-  card(owner, "ready", "一台で、最後まで。", "四人一斉の一発勝負。提供後も同じ一台を二度調整し、審査員の持ち点で順位を決める。", [
+  const { grams, minutes, rounds } = formatForChapter(3);
+  card(owner, "ready", "一台で、最後まで。", `四人とも葉は${grams}g。提供後の${minutes}分間に${rounds}回調整して、最後の一口まで香りを保とう。`, [
     button(owner, "制作を始める", "craft-start", async () => {
       const p = progress();
       void warmGameOver();
@@ -274,7 +278,7 @@ function partScores(cs, round) {
   const parts = [cs.holes?.score, cs.heat?.score];
   if (round >= 1) parts.push(computeShisha(cs).craftQuality);
   if (round >= 2) parts.push(cs.careHistory?.[0]?.score);
-  if (round >= 3) parts.push(cs.careHistory?.[1]?.score);
+  if (round >= 3) parts.push(...careRecords(cs).slice(1).map(care => care?.score));
   return parts.map((score, index) => ({ label: PART_LABELS[index], score }))
     .filter(part => Number.isFinite(part.score));
 }
@@ -338,7 +342,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
   const p = progress(), judges = judgesFor(p), rows = final ? p.result.rows : standings(p);
   const craft = owner.cs || (p.craft ? clone(p.craft) : null);
   const reason = voteReasonBlock(voteReason(p, craft, judges), id("vote-reason"), final);
-  const verdict = final ? tournamentResultReason(rows, { rounds: p.roundVotes, quality: p.quality }) : null;
+  const verdict = final ? tournamentResultReason(rows, { rounds: p.roundVotes, quality: p.quality, careCount: careRounds(craft) }) : null;
   // 最終結果だけに、実際の記録から2行を添える（第1章の結果表と同じ判定）。
   const review = final ? craftReviewBlock(craftReviewLines(craft), id("craft-review")) : null;
   const row = value => el(`li.ch2-contest-rival${value.id === "hajime" ? ".me" : ""}`, {
@@ -506,7 +510,7 @@ async function drive(owner) {
         renderError(owner);
         return;
       }
-      if (!advanceTournamentCraft({ state, progress: p, craft: cs, finishStep, milestones: VOTE_BOUNDARIES, onMilestone: boundary => {
+      if (!advanceTournamentCraft({ state, progress: p, craft: cs, finishStep, milestones: voteBoundaries(cs), onMilestone: boundary => {
         p.craft = clone(cs);
         if (boundary.after !== "milestone") {
           // 最終評価だけの試合（FVO02）は途中の板を出さず、提供後の場面へそのまま進む。
@@ -518,7 +522,7 @@ async function drive(owner) {
           p.craft = clone(cs);
           if (!castVotes(p, round, quality, null, difficultyForRun(state, difficultyEvidence(state)))) throw new Error("全国大会の投票地点を確認できません");
           p.stage = round === 0 ? "craft" : "tasting";
-          if (p.stage === "tasting") { const result = recordResult(state, cs.total); awardTournamentExp(result.rank, cs); }
+          if (p.stage === "tasting") { const result = recordResult(state, cs.total); if (result.rank === 1) notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix); awardTournamentExp(result.rank, cs); }
         }
       } })) continue;
     } else if (p.stage === "national_craft") {

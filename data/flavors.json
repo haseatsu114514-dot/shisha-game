@@ -7,7 +7,7 @@
       "category": "sweet",
       "price": 1650,
       "description": "あげはが好きな白いくまグミ。パイナップルを思わせるやわらかな甘さ。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 0.58,
       "chapter_min": 2,
       "leaf": "blond",
       "stats": {
@@ -35,7 +35,7 @@
       "category": "sweet",
       "price": 1650,
       "description": "赤いくまグミのベリー系の甘酸っぱさ。",
-      "heat_tolerance": 0.95,
+      "heat_tolerance": 0.67,
       "chapter_min": 2,
       "leaf": "blond",
       "stats": {
@@ -347,18 +347,19 @@
       "short_name": "AH ミント",
       "category": "cooling",
       "price": 1550,
-      "description": "アルファーヘブンのミント。冴えのある清涼感で、熱を上げる戦略とも噛み合う。",
+      "description": "アルファーヘブンのミント。青い葉の香りから、熱を入れると甘みがふくらむ。そこを越えると鼻にツンとくる。",
       "heat_tolerance": 1.2,
       "thermal_expression": {
         "quality": "range",
-        "low_label": "やわらかな甘い香り",
+        "low_label": "青い葉の香り",
         "middle_label": "甘い香りと清涼感",
-        "high_label": "清涼感くっきり",
+        "warm_label": "澄んだ甘み",
+        "high_label": "鋭い刺激",
         "low": {
-          "sweetness": 4.2,
-          "cooling": 6,
+          "sweetness": 3.4,
+          "cooling": 5,
           "body": 2.8,
-          "spiciness": 2.4
+          "spiciness": 2
         },
         "middle": {
           "sweetness": 4,
@@ -366,11 +367,17 @@
           "body": 3.4,
           "spiciness": 3
         },
+        "warm": {
+          "sweetness": 5.8,
+          "cooling": 8,
+          "body": 3.7,
+          "spiciness": 3.4
+        },
         "high": {
-          "sweetness": 3.5,
+          "sweetness": 3,
           "cooling": 9,
           "body": 4,
-          "spiciness": 3.6
+          "spiciness": 5
         }
       },
       "leaf": "blond",
@@ -399,13 +406,13 @@
       "short_name": "AH ダブルアップル",
       "category": "spice",
       "price": 1550,
-      "description": "アルファーヘブンのダブルアップル。アニスとリコリスでリンゴ風味に仕立てたスパイス系。シーシャの王道にして奥が深い定番で、アニスの香りは好みが分かれる。作り手が二つの香りのバランスを操ることで、甘くも、さっぱりにも化ける。",
-      "heat_tolerance": 1.0,
+      "description": "アルファーヘブンのダブルアップル。アニスとリコリスでリンゴ風味に仕立てたスパイス系。じっくり熱を通すと甘い余韻が残り、焦げる手前まで攻めるとアニスが香ばしく立つ。",
+      "heat_tolerance": 1.3,
       "thermal_expression": {
         "quality": "range",
-        "low_label": "甘い余韻が丸い",
+        "low_label": "甘草の丸い甘み",
         "middle_label": "甘い余韻とアニス",
-        "high_label": "アニスの輪郭",
+        "high_label": "香ばしく立つアニス",
         "low": {
           "sweetness": 7,
           "body": 6,
@@ -559,7 +566,7 @@
       "category": "fruit",
       "price": 1750,
       "description": "ドバジのココナッツ。甘い余韻が長く、重心を下げたいミックスで強い。",
-      "heat_tolerance": 0.85,
+      "heat_tolerance": 0.905,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -577,7 +584,7 @@
       },
       "ng_flavors": [],
       "maker": "dobaj",
-      "mix_life": 1.1
+      "mix_life": 1.15
     },
     {
       "id": "mango",
@@ -586,7 +593,7 @@
       "category": "fruit",
       "price": 1750,
       "description": "ドバジのマンゴー。トロピカルな甘みが一口目から広がり、果実系ミックスの華になる。",
-      "heat_tolerance": 0.95,
+      "heat_tolerance": 1.0,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -704,7 +711,7 @@
       "category": "floral",
       "price": 1750,
       "description": "Dr.fookah入荷の限定フローラル。華やかな薔薇の含み香で、余韻を伸ばす一台に化ける。扱いは少し気難しい。",
-      "heat_tolerance": 0.8,
+      "heat_tolerance": 1.0,
       "requires_flag": "_flavor_rose",
       "unlockable": true,
       "chapter_min": 1,
@@ -734,7 +741,7 @@
       "category": "fruit",
       "price": 1750,
       "description": "ドバジのピーチ。やわらかな桃の甘みが広がり、ミックスに丸みを足してくれる。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 0.95,
       "mix_life": 1.0,
       "leaf": "blond",
       "stats": {
@@ -752,7 +759,25 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "thermal_expression": {
+        "quality": "focused",
+        "low_label": "桃のやわらかな甘み",
+        "middle_label": "熟した桃の香り",
+        "high_label": "種のまわりの渋み",
+        "low": {
+          "sweetness": 7.6,
+          "floral": 3
+        },
+        "middle": {
+          "sweetness": 7,
+          "floral": 4
+        },
+        "high": {
+          "sweetness": 4.2,
+          "floral": 2
+        }
+      }
     },
     {
       "id": "orange",
@@ -866,7 +891,7 @@
       "category": "fruit",
       "price": 1550,
       "description": "Dr.fookah入荷のトロピカル枠。独特の甘酸っぱさがミックスに奥行きを加える。",
-      "heat_tolerance": 0.95,
+      "heat_tolerance": 0.85,
       "requires_flag": "_flavor_guava",
       "unlockable": true,
       "chapter_min": 1,
@@ -953,8 +978,8 @@
       "category": "fruit",
       "price": 1750,
       "description": "ドバジのメロン。濃厚な甘みが煙にしっかり乗り、甘系ミックスの芯になれる。",
-      "heat_tolerance": 0.85,
-      "mix_life": 1.0,
+      "heat_tolerance": 0.86,
+      "mix_life": 1.1,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -980,7 +1005,7 @@
       "category": "fruit",
       "price": 1750,
       "description": "ドバジのバナナ。クリーミーな甘さと重めの煙で、甘系の土台として優秀。",
-      "heat_tolerance": 0.8,
+      "heat_tolerance": 0.86,
       "mix_life": 1.0,
       "leaf": "blond",
       "stats": {
@@ -1007,7 +1032,7 @@
       "category": "fruit",
       "price": 1750,
       "description": "Dr.fookah入荷の華やか枠。上品な甘みとほのかな花香が、ミックスに繊細さを加える。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 1.0,
       "requires_flag": "_flavor_lychee",
       "unlockable": true,
       "chapter_min": 1,
@@ -1028,7 +1053,25 @@
       },
       "ng_flavors": [],
       "maker": "afsahr",
-      "mix_life": 0.9
+      "mix_life": 0.9,
+      "thermal_expression": {
+        "quality": "focused",
+        "low_label": "みずみずしい果汁",
+        "middle_label": "花のような甘い香り",
+        "high_label": "皮のほのかな渋み",
+        "low": {
+          "sweetness": 6.5,
+          "floral": 5
+        },
+        "middle": {
+          "sweetness": 5.9,
+          "floral": 7
+        },
+        "high": {
+          "sweetness": 4.1,
+          "floral": 5
+        }
+      }
     },
     {
       "id": "cool_mint",
@@ -1036,7 +1079,7 @@
       "short_name": "AH クールミント",
       "category": "cooling",
       "price": 1550,
-      "description": "通常ミントよりさらに冷涼感を追求した上位ロット。清涼の刃でミックスを一気に引き締める。",
+      "description": "甘みの出るミントに対し、こちらは鋭い清涼感が持ち味。葉が長持ちし、高めの熱でミックスを引き締める。",
       "heat_tolerance": 1.25,
       "leaf": "blond",
       "stats": {
@@ -1056,7 +1099,28 @@
       "ng_flavors": [],
       "maker": "af",
       "family": "mint",
-      "mix_life": 1.06
+      "mix_life": 1.15,
+      "thermal_expression": {
+        "quality": "focused",
+        "low_label": "穏やかな清涼感",
+        "middle_label": "冴えたミント",
+        "high_label": "鋭い冷たさ",
+        "low": {
+          "sweetness": 2.6,
+          "cooling": 7,
+          "spiciness": 2
+        },
+        "middle": {
+          "sweetness": 3.6,
+          "cooling": 9,
+          "spiciness": 3
+        },
+        "high": {
+          "sweetness": 2.1,
+          "cooling": 10,
+          "spiciness": 5
+        }
+      }
     },
     {
       "id": "peppermint_shake",
@@ -1065,7 +1129,7 @@
       "category": "cooling",
       "price": 1750,
       "description": "Dr.fookah入荷のデザート冷涼枠。ミントの冷たさにミルクのような甘さが重なる変わり種。",
-      "heat_tolerance": 1.15,
+      "heat_tolerance": 0.65,
       "requires_flag": "_flavor_peppermint_shake",
       "unlockable": true,
       "chapter_min": 1,
@@ -1095,7 +1159,7 @@
       "category": "cooling",
       "price": 1550,
       "description": "Dr.fookah入荷の果実冷涼枠。グレープの甘酸っぱさに冷涼感を重ね、飲み物のような吸い心地。",
-      "heat_tolerance": 1.0,
+      "heat_tolerance": 0.9,
       "requires_flag": "_flavor_ice_grape",
       "unlockable": true,
       "chapter_min": 1,
@@ -1125,7 +1189,7 @@
       "category": "cooling",
       "price": 1550,
       "description": "Dr.fookah入荷の柑橘冷涼枠。レモンの酸味をアイスで包み、鋭い輪郭と爽快感を両立させた一品。",
-      "heat_tolerance": 1.1,
+      "heat_tolerance": 0.95,
       "requires_flag": "_flavor_ice_lemon",
       "unlockable": true,
       "chapter_min": 1,
@@ -1155,8 +1219,8 @@
       "short_name": "フォースフェクタ デスバイフロスト",
       "category": "cooling",
       "price": 1550,
-      "description": "Dr.fookah入荷の最強冷涼枠。限界を超えた冷涼感で口腔を凍てつかせる——扱いを誤るとミックスごと壊す劇薬。",
-      "heat_tolerance": 1.3,
+      "description": "Dr.fookah入荷の冷涼枠。少量で冷たさが際立つ。熱を上げすぎると冷たさが抜け、苦みが残る。",
+      "heat_tolerance": 0.67,
       "mix_life": 1.09,
       "requires_flag": "_flavor_death_by_ice",
       "unlockable": true,
@@ -1177,7 +1241,25 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "forcefect"
+      "maker": "forcefect",
+      "thermal_expression": {
+        "quality": "focused",
+        "low_label": "澄んだ冷たさ",
+        "middle_label": "強い冷涼感",
+        "high_label": "冷たさが抜けて苦い",
+        "low": {
+          "cooling": 9,
+          "spiciness": 1
+        },
+        "middle": {
+          "cooling": 9.5,
+          "spiciness": 2
+        },
+        "high": {
+          "cooling": 5,
+          "spiciness": 4
+        }
+      }
     },
     {
       "id": "blueberry_mint",
@@ -1213,7 +1295,7 @@
       "category": "cooling",
       "price": 1550,
       "description": "複数の柑橘を氷点下で閉じ込めたような味わい。酸味と冷涼感の掛け算が鮮烈。",
-      "heat_tolerance": 1.1,
+      "heat_tolerance": 0.95,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 5,
@@ -1531,7 +1613,7 @@
       "category": "floral",
       "price": 1750,
       "description": "Dr.fookah入荷のフローラル枠。上品なジャスミンの花香が煙に華を添え、ミックスの品格を上げる。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 1.0,
       "requires_flag": "_flavor_jasmine",
       "unlockable": true,
       "chapter_min": 1,
@@ -1675,7 +1757,7 @@
       "category": "floral",
       "price": 1750,
       "description": "Dr.fookah入荷のプレミアムローズ。紫薔薇の妖艶な香りが煙に奥深さを足し、記憶に残る一台を作る。",
-      "heat_tolerance": 0.8,
+      "heat_tolerance": 0.89,
       "requires_flag": "_flavor_violet_rose",
       "unlockable": true,
       "chapter_min": 2,
@@ -1705,7 +1787,7 @@
       "category": "floral",
       "price": 1750,
       "description": "Dr.fookah入荷のフローラル枠。クチナシの甘く濃密な香りが、一台の完成度を一段引き上げる。",
-      "heat_tolerance": 0.85,
+      "heat_tolerance": 0.94,
       "requires_flag": "_flavor_gardenia",
       "unlockable": true,
       "chapter_min": 2,
@@ -1735,7 +1817,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "ドバジのチョコレート。甘くビターな香りが煙を重厚に仕上げ、デザートミックスの王道。",
-      "heat_tolerance": 0.85,
+      "heat_tolerance": 0.91,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -1762,7 +1844,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "Dr.fookah入荷の大人甘枠。苦みの奥に潜む甘さが煙に深みを与え、重厚な一台を求める人向け。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 1.01,
       "requires_flag": "_flavor_dark_chocolate",
       "unlockable": true,
       "chapter_min": 2,
@@ -1793,7 +1875,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "ドバジのキャラメル。焦がし砂糖の濃厚な甘みが煙にべっとり乗り、甘党を唸らせる。",
-      "heat_tolerance": 0.8,
+      "heat_tolerance": 0.81,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -1847,7 +1929,7 @@
       "category": "fruit",
       "price": 1650,
       "description": "レモンとライムの軽い酸味が重なる、爽やかなブロンドリーフ。熱を急がず、二口目まで柑橘の輪郭を残したい。",
-      "heat_tolerance": 1.1,
+      "heat_tolerance": 0.61,
       "chapter_min": 3,
       "leaf": "blond",
       "stats": {
@@ -1905,7 +1987,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "ドバジのヘーゼルナッツ。ナッツの香ばしさとほのかな甘みが、ミックスに落ち着きを足す。",
-      "heat_tolerance": 0.85,
+      "heat_tolerance": 1.11,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -1932,7 +2014,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "Dr.fookah入荷のカフェ枠。ミルクフォームの甘さとコーヒーの苦みが煙の中で溶け合う。",
-      "heat_tolerance": 0.95,
+      "heat_tolerance": 1.01,
       "requires_flag": "_flavor_cappuccino",
       "unlockable": true,
       "chapter_min": 1,
@@ -1962,7 +2044,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "Dr.fookah入荷のカフェ枠。焙煎豆の深い苦みが煙に芯を通し、重厚な大人の一台になる。",
-      "heat_tolerance": 1.0,
+      "heat_tolerance": 1.06,
       "requires_flag": "_flavor_coffee",
       "unlockable": true,
       "chapter_min": 1,
@@ -1992,7 +2074,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "Dr.fookah入荷の濃厚カフェ枠。凝縮された苦みと香りが煙に強烈な個性を与える上級素材。",
-      "heat_tolerance": 1.05,
+      "heat_tolerance": 1.06,
       "mix_life": 1.2,
       "requires_flag": "_flavor_espresso",
       "unlockable": true,
@@ -2049,7 +2131,7 @@
       "category": "floral",
       "price": 1750,
       "description": "アフサールのアールグレイ。ベルガモットの柑橘香と紅茶の渋みが調和した、落ち着きのある一台。ナイトサイドの試作品とは別のアプローチで、伝統的な茶葉感を前面に出している。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 0.95,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -2096,142 +2178,6 @@
       "ng_flavors": [],
       "maker": "af",
       "mix_life": 0.97
-    },
-    {
-      "id": "dobaj_double_apple",
-      "name": "ドバジ ダブルアップル",
-      "short_name": "ドバジ ダブルアップル",
-      "category": "spice",
-      "price": 1750,
-      "description": "ドバジのダブルアップル。AHより甘みが強くクリーミーな仕上がり。アニス感は控えめで、万人受けする柔らかさがある。",
-      "heat_tolerance": 1.0,
-      "leaf": "blond",
-      "stats": {
-        "heat_resistance": 5,
-        "refreshing": 3,
-        "sweet_natural": 6,
-        "sweet_confection": 6,
-        "cooling": 1,
-        "assertiveness": 4,
-        "acquired_taste": 3,
-        "smoke_body": 7,
-        "sourness": 2,
-        "spiciness": 4,
-        "floral": 4,
-        "nicotine": 4
-      },
-      "ng_flavors": [],
-      "maker": "dobaj",
-      "family": "double_apple",
-      "mix_life": 1.15
-    },
-    {
-      "id": "absal_double_apple",
-      "name": "アフサール ダブルアップル",
-      "short_name": "アフサール ダブルアップル",
-      "category": "spice",
-      "price": 1750,
-      "description": "アフサールのダブルアップル。アニスとリコリスの主張が強く、伝統的な中東スタイル。癖が強い分、ハマる人にはたまらない。",
-      "heat_tolerance": 1.1,
-      "leaf": "blond",
-      "stats": {
-        "heat_resistance": 6,
-        "refreshing": 2,
-        "sweet_natural": 4,
-        "sweet_confection": 3,
-        "cooling": 1,
-        "assertiveness": 7,
-        "acquired_taste": 7,
-        "smoke_body": 7,
-        "sourness": 2,
-        "spiciness": 7,
-        "floral": 3,
-        "nicotine": 6
-      },
-      "ng_flavors": [],
-      "maker": "afsahr",
-      "family": "double_apple",
-      "mix_life": 1.1
-    },
-    {
-      "id": "dobaj_mint",
-      "name": "ドバジ ミント",
-      "short_name": "ドバジ ミント",
-      "category": "cooling",
-      "price": 1750,
-      "description": "ドバジのミント。ペパーミントキャンディのような甘い清涼感。AHの鋭さとは違う、まろやかでリッチなミント。",
-      "heat_tolerance": 1.1,
-      "thermal_expression": {
-        "quality": "range",
-        "low_label": "軽いミントの香り",
-        "middle_label": "丸い甘さと清涼感",
-        "high_label": "甘い余韻がふくらむ",
-        "low": {
-          "sweetness": 3.8,
-          "cooling": 5,
-          "body": 3.2,
-          "spiciness": 1.6
-        },
-        "middle": {
-          "sweetness": 5.2,
-          "cooling": 6.5,
-          "body": 4.2,
-          "spiciness": 2
-        },
-        "high": {
-          "sweetness": 5.8,
-          "cooling": 8,
-          "body": 5,
-          "spiciness": 2.4
-        }
-      },
-      "leaf": "blond",
-      "stats": {
-        "heat_resistance": 5,
-        "refreshing": 6,
-        "sweet_natural": 3,
-        "sweet_confection": 5,
-        "cooling": 7,
-        "assertiveness": 5,
-        "acquired_taste": 2,
-        "smoke_body": 4,
-        "sourness": 1,
-        "spiciness": 2,
-        "floral": 2,
-        "nicotine": 3
-      },
-      "ng_flavors": [],
-      "maker": "dobaj",
-      "family": "mint",
-      "mix_life": 1.2
-    },
-    {
-      "id": "absal_mint",
-      "name": "アフサール ミント",
-      "short_name": "アフサール ミント",
-      "category": "cooling",
-      "price": 1750,
-      "description": "アフサールのミント。スペアミントベースで、スパイシーなキックが残る。清涼感の奥にハーブの苦味が立つ、上級者好みの一品。",
-      "heat_tolerance": 1.3,
-      "mix_life": 1.2,
-      "leaf": "blond",
-      "stats": {
-        "heat_resistance": 6,
-        "refreshing": 4,
-        "sweet_natural": 2,
-        "sweet_confection": 1,
-        "cooling": 6,
-        "assertiveness": 6,
-        "acquired_taste": 5,
-        "smoke_body": 5,
-        "sourness": 2,
-        "spiciness": 4,
-        "floral": 3,
-        "nicotine": 5
-      },
-      "ng_flavors": [],
-      "maker": "afsahr",
-      "family": "mint"
     },
     {
       "id": "afsahr_strawberry",
@@ -2299,7 +2245,7 @@
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのグレープフルーツ。皮のほろ苦さと酸味で、甘い葉の後味を軽くする。",
-      "heat_tolerance": 1.05,
+      "heat_tolerance": 1.2,
       "chapter_min": 1,
       "leaf": "blond",
       "stats": {
@@ -2355,7 +2301,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "ドバジのミルク。まろやかな乳の甘さが果実や紅茶を包み、デザートのような一台になる。",
-      "heat_tolerance": 0.8,
+      "heat_tolerance": 0.89,
       "chapter_min": 2,
       "leaf": "blond",
       "stats": {
@@ -2374,7 +2320,7 @@
       },
       "ng_flavors": [],
       "maker": "dobaj",
-      "mix_life": 1.05
+      "mix_life": 1.15
     },
     {
       "id": "cherry",
@@ -2467,7 +2413,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "ドバジのビスケット。焼いた小麦の香ばしさとバターの甘さで、チョコや紅茶の土台になる。",
-      "heat_tolerance": 0.85,
+      "heat_tolerance": 0.96,
       "chapter_min": 3,
       "leaf": "blond",
       "stats": {

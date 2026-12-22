@@ -108,7 +108,7 @@ for (const [axe, percent] of PERSONAL_AXES.map((axe, i) => [axe, (i + 1) * 10]))
 // 2026-11-20（#2456 §4・DJK01・DJK07）: 判定の幅は拍（120 BPM で PERFECT 250・GOOD 1000・OK 2000ms）。ヘッドホンは以前の +10ms から ¼拍（120 BPM で 125ms）へ。
 assert.equal(gear.DJ_ALLOWANCE_BEATS, 0.25);
 assert.equal(gear.DJ_ALLOWANCE_BEATS, dj.PHONES_ALLOWANCE, "本編とDJの画面で同じ値");
-assert.match(gear.HOBBY_GEAR.gear_headphones.effect, /¼拍/);
+assert.match(gear.HOBBY_GEAR.gear_headphones.effect, /1\/4拍/);
 assert.equal(dj.gradeOf(300), "GOOD");
 assert.equal(dj.gradeOf(300, dj.PHONES_ALLOWANCE), "PERFECT");
 assert.equal(dj.gradeOf(375, dj.PHONES_ALLOWANCE), "PERFECT", "¾拍まで");

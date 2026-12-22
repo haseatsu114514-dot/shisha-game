@@ -80,9 +80,10 @@ const gifts=[];const off=on('hidane-gift',x=>gifts.push(x));recordPlayMastery(ca
 assert(masteryRecord(capped,'axe').done);assert(cg.rewards['axe-master']);assert.equal(cg.earned,growth.BOARD_TOTAL);assert.equal(gifts.length,0);
 // Daily paid actions: failed/free actions cannot get the chapter-five practice bonus.
 core.setState(core.newState());Object.assign(core.state,{chapter:5,phase:'daily',day:80,slot:0});core.state.flags._ch5={};
-const daily=growth.ensureGrowth();daily.firsts={people:['sumi'],places:['tonari']};daily.fresh={chapter:5,counts:{work:10}};
+const daily=growth.ensureGrowth();daily.firsts={people:['sumi'],places:['tonari']};
+daily.fresh={chapter:5,counts:{work:10},recent:[78,78,79,79].map(day=>({key:'work',day}))};
 const xp=daily.xp;await stats.paidAction(async()=>false,{exp:{key:'work'}});assert.equal(daily.xp,xp);
-await stats.paidAction(async()=>true,{consumed:()=>true,exp:{key:'work'}});assert.equal(daily.xp-xp,30);
+await stats.paidAction(async()=>true,{consumed:()=>true,exp:{key:'work'}});assert.equal(daily.xp-xp,45,'fifth action gets 60% plus the practice bonus');
 assert.equal(growth.awardActionExp({key:'work'}),24,'second notification in same slot gets no practice bonus');
 core.state.slot=1;assert.equal(growth.awardActionExp({key:'work'}),30);
 core.state.flags._ch5.matchDay=81;core.state.day++;assert.equal(growth.awardActionExp({key:'work'}),24,'scheduled match ends the supplement');
@@ -92,9 +93,13 @@ await stats.paidAction(async()=>{core.state.slot=2;return true;},{consumed:()=>t
 assert.equal(daily.xp-beforeNight,30,'a self-consuming night action uses its starting slot');
 assert.deepEqual(daily.practiceDay.slots,[1]);
 // A fresh choice in chapter five advances the board faster than repeating a familiar action, even with the daily bonus.
+assert.equal(growth.nextFreshness('work').rate,.4);
 core.state.day++;
 core.state.slot=0;
-assert.equal(growth.nextFreshness('work').rate,.4);
+assert.equal(growth.nextFreshness('work').rate,.4,'day 80 is still inside the four-day window');
+assert.equal(growth.awardActionExp({key:'work'}),30);
+core.state.day++;
+assert.equal(growth.nextFreshness('work').rate,.8,'day 80 has expired, only days 81 through 83 still count');
 assert.equal(growth.nextFreshness('other').rate,1);
 assert.equal(growth.awardActionExp({key:'other'}),75);
 console.log('play mastery PASS: thresholds, cumulative failures, old saves, cap, SAVE/LOAD, NG+, paid daily growth');

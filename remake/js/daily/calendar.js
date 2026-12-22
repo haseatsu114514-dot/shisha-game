@@ -9,7 +9,7 @@ import { openMenu as openFullMenu } from "./menu.js";
 import { addMoney, addStamina, gainAffinity, affinityLevel, prepareLoveAffinity, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition, trainAtGym, gymLiftText } from "../core/stats.js";
 import { battlePromiseAtVisit } from "./battle-trial.js";
 import { conditionForRatio } from "../core/condition.js";
-import { coldRisk, catchesCold, fitActive, FIT_DAYS } from "../core/illness.js";
+import { coldRisk, catchesCold } from "../core/illness.js";
 import { DB, bgUrl, displayName, loadDeferredDialogues } from "../core/data.js";
 import { SE, playBgm } from "../core/audio.js";
 import { play } from "../vn/engine.js";
@@ -40,13 +40,13 @@ import { bondInvitation } from "./lime-pacing.js";
 import { visitHiyoriAtShop, playHiyoriEvent, playHiyoriHangout, hiyoriShopLocation } from "./hiyori.js";
 import { cityGuestAtShop, visitCityGuestAtShop } from "./city-guests.js";
 import { roamerAt, meetRoamer } from "./roamers.js";
-import { recipeFindAfterVisit } from "./recipe-finds.js";
+import { beforeMixIdea, mixIdeaAfter } from "./mix-ideas.js";
 import { petitAfterVisit } from "./petit-shuraba.js";
 import { strainMorning, maybeStrainTalk, maybeStrainReunion, strainAfterVisit } from "./lover-strain.js";
 import { restingToday, syncNightQueue, nightPlan, nightOccupied, runNightPlan, fixedNightVisitBlock } from "./night-events.js";
 import { openTrpgBar } from "./trpg.js";
 import { shishaStamina } from "../core/growth-effects.js";
-import { EXP, gainExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
+import { EXP, FRESHNESS_HELP, gainExp, growthEnabled, nextFreshness, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
 import { takeChapterBoardNotice, chapterBoardCards, respecMapNotice, takeRespecCloseWarning } from "../core/growth-chapter-notice.js";
 
 const SLEEP_RECOVERY = 14;
@@ -319,8 +319,6 @@ async function phoneButton({ sender = null } = {}) {
 
 async function readLime(sender) {
   const session = state;
-  const first = !state.flags._lime_opened;
-  state.flags._lime_opened = true;
   state.flags._lime_tut = 1; // 自分で開けたなら案内はいらない
   const before = state.pendingInvite;
   const wasWaiting = !!before?.awaitingLimeClose;
@@ -331,7 +329,7 @@ async function readLime(sender) {
   // 章が足す入口の行（第3章の東京の「地元との連絡」など）。使ったら地図を描き直す。
   const shortcuts = (chapterDef?.limeShortcuts?.() || []).map(shortcut => ({ ...shortcut,
     run: async () => { shortcutUsed = true; await shortcut.run(); } }));
-  await openLime({ tutorial: first, sender, fixedNight, shortcuts, beforeClose: async () => {
+  await openLime({ tutorial: true, sender, fixedNight, shortcuts, beforeClose: async () => {
     const invite = state.pendingInvite;
     if (!invite || invite === before && !wasWaiting || !immediateInvitation(invite, state)) return;
     const owner = state;
@@ -375,8 +373,8 @@ async function confirmLimeReminder(destination, { spendsAction = true, slotsUsed
   const choice = await modal({
     title: "LIMEのお誘い",
     body: kind === "venue"
-      ? `そういえば、${senderName}からLIMEが来てたな……`
-      : `このまま行くと、${senderName}からの今日のお誘いに返事しそびれそうだ……`,
+      ? `${senderName}からLIMEが来てたな……`
+      : `${senderName}からの今日のお誘い、返事は今のうちだ。`,
     options: [
       { label: "LIMEを確認する", value: "lime", primary: true, test: "venue-invite-check" },
       { label: "そのまま向かう", value: "go", test: "venue-invite-go" },
@@ -453,7 +451,7 @@ async function day1Errands() {
     save();
   }
   if (!f._errand_naru_visited) {
-    while (await chooseSpot({ guide: { pin: "naru", text: "KEMURIYAへ偵察に。", free: "偵察（一服の代金は店持ち）" } }) !== "naru") {
+    while (await chooseSpot({ guide: { pin: "naru", text: "KEMURIYAへ偵察に（一服は店持ち）", free: "偵察（一服の代金は店持ち）" } }) !== "naru") {
       if (state !== owner) return;
     }
     if (state !== owner) return;
@@ -470,11 +468,18 @@ async function day1Errands() {
   await afterAction({ exerted: true });
 }
 
+function registrationOpen() {
+  const venue = spotById("c_station");
+  return venue && isUnlocked(venue) && !isClosed(venue) && !state.flags._c_station_registered;
+}
+
 async function registerTournament() {
   const venue = spotById("c_station");
   // 偵察を見送った旧保存などでは、未解放/休業の受付へ案内して進行を止めない。
-  if (!venue || !isUnlocked(venue) || isClosed(venue) || state.flags._c_station_registered) return;
-  await chooseSpot({ guide: { pin: "c_station", text: "C.STATIONで大会に登録する。", free: "参加登録（代金なし）" } });
+  if (!registrationOpen()) return;
+  const ready = state.flags._delivery_batch_started && DELIVERIES.every(d => state.flags[`_delivery_${d.charId}_done`]);
+  const text = ready ? "C.STATIONで参加登録 → 報告後に自由行動" : "C.STATIONで大会に登録する。";
+  await chooseSpot({ guide: { pin: "c_station", text, free: "参加登録（代金なし）" } });
   const owner = state;
   await visitSpot({ ...venue, cost: 0, stamina: 0 });
   if (state !== owner) return;
@@ -603,6 +608,10 @@ async function deliver({ charId, scene, text }, { guide = true, errand = false }
     save();
   }
   if (guide) {
+    if (errand && f._delivery_schedule_v2 && registrationOpen()) {
+      const next = 1 + DELIVERIES.filter(d => f[`_delivery_${d.charId}_done`]).length;
+      text = `配達 ${next}/${DELIVERIES.length}　${text}次は${next === 1 ? "EDEN" : "参加登録"}へ。`;
+    }
     const destination = await chooseSpot({ guide: { pin: charId, text, free: errand ? "配達（朝の届け物・代金なし）" : "配達（帰り道・代金なし）" } });
     if (state !== owner || destination !== charId) return false;
   }
@@ -620,7 +629,7 @@ async function staminaGuard(cost, { mandatory = false } = {}) {
   if (!(cost < 0) || !coldRisk(staminaAfter(cost) / maxStamina({ forCondition: true }))) return true;
   const go = await modal({
     title: tournamentEve() ? "大会前夜の体力に注意" : "行動後の体力に注意",
-    body: (tournamentEve() ? "この行動で体力が赤くなる。風邪をひくと、休めずに大会本番だ。" : "この行動で体力が赤くなる。明日の朝、風邪で寝込むかも。")
+    body: (tournamentEve() ? "この行動で体力が赤くなる。風邪をひくと休めずに大会本番だ。" : "この行動で体力が赤くなる。明日は風邪で寝込むかも。")
       + (mandatory ? "<br>今日はシフトの日。" : ""),
     options: mandatory ? [{ label: "わかった", value: true, test: "stamina-go" }]
       : [{ label: "やめておく", value: false }, { label: "それでも行く", value: true, test: "stamina-go" }],
@@ -631,11 +640,50 @@ async function staminaGuard(cost, { mandatory = false } = {}) {
 async function confirmRespecClose() {
   // 組み直しが開いている間の最初の行動は、確定する前に閉じることを一度だけ知らせる（SPEC 5.2）
   const closing = takeRespecCloseWarning(state);
-  if (!closing || await modal({ title: "心得の盤の組み直し", body: `${closing}。<br>このまま向かいますか？`,
+  if (!closing || await modal({ title: "心得の盤の組み直し", body: `${closing}。`,
     options: [{ label: "このまま向かう", value: "go", primary: true, test: "respec-close-go" },
       { label: "戻る", value: null, test: "respec-close-back" }] }) === "go") return true;
   save();
   return false;
+}
+
+// 縦画面の通常の本文は改行が空白になる。短い案内は意味の切れ目で改行する。
+function noticeLines(...messages) {
+  const lines = messages.filter(Boolean);
+  return {
+    body: lines.join("<br>"),
+    verticalLead: () => el("span", { text: lines.join("\n"), style: { whiteSpace: "pre-line" } }),
+  };
+}
+
+function visitWarning(key, action = "訪問") {
+  if (!growthEnabled()) return null;
+  const visit = nextFreshness(key);
+  if (visit.rate >= 1) return null;
+  const percent = Math.round(visit.rate * 100);
+  return {
+    title: `注意 基本EXP −${100 - percent}%`,
+    reason: `${FRESHNESS_HELP.period}で${visit.count + 1}回目の${action}です。`,
+    effect: `基本EXPは通常の${percent}%に減ります。`,
+  };
+}
+
+// 同じ行き先に通った時だけ、行動を確定する前に一度確認する。
+// 買い物などもできる店は、店内で交流を選んだ時点で判定する。
+async function confirmVisitExp(key) {
+  const warning = visitWarning(key);
+  if (!warning) return true;
+  const owner = state;
+  const go = await modal({
+    title: warning.title,
+    body: `${warning.reason}<br>${warning.effect}`,
+    verticalLead: () => el("span.vt-visit-warning", [warning.reason, el("br"), el("strong", warning.effect)]),
+    options: [
+      { label: "このまま行く", value: true, primary: true, test: "visit-exp-go" },
+      { label: "行き先を変える", value: false, test: "visit-exp-cancel" },
+    ],
+  });
+  return go && state === owner;
 }
 
 async function takeAction() {
@@ -680,21 +728,11 @@ async function takeAction() {
     const reminder = mapOptions.reminder || respecMapNotice(state);
     mapOptions.reminder = [tonight, reminder].filter(Boolean).join(" ／ ");
   }
-  const confirmDestination = async destination => {
-    const spendsAction = destination.kind !== "shop"
-      && !(typeof pendingDelivery === "function" && pendingDelivery(destination.charId));
-    // 組み直しが開いている間の最初の行動は、確定する前に閉じることを一度だけ知らせる（SPEC 5.2）
-    const closing = spendsAction ? takeRespecCloseWarning(state) : "";
-    if (closing && await modal({ title: "心得の盤の組み直し", body: `${closing}。<br>このまま向かいますか？`,
-      options: [{ label: "このまま向かう", value: "go", primary: true, test: "respec-close-go" },
-        { label: "戻る", value: null, test: "respec-close-back" }] }) !== "go") { save(); return false; }
-    return confirmLimeReminder(destination, { spendsAction });
-  };
   const spotId = await chooseSpot({
     ...mapOptions,
     allowBattle: true,
     reminder: [mapOptions.reminder || respecMapNotice(state),
-      tournamentEve() ? "大会前夜。今夜発病すると、明朝は休養できず不調で本番に入る。" : ""].filter(Boolean).join(" ／ "),
+      tournamentEve() ? "大会前夜。今夜風邪をひくと、不調のまま本番を迎える。" : ""].filter(Boolean).join(" ／ "),
     visitBlock,
     eventPin: ev && !ev.done?.() ? ev.pin : null,
     onShown: () => {
@@ -703,12 +741,14 @@ async function takeAction() {
       else limeCoach(phoneButton);
     }, // 通知を先にタップした場合は、マップが開いたところで目的のトークへ
     workShift: spot => spot.kind === "tonari" ? tonariWorkShift() : spot.workShift,
-    onBeforeGo: async (destination, shift) => {
+    onBeforeGo: async (destination, shift, visitKey) => {
       const owner = state;
       if (shift) {
         const [{ workTicket }, forecast] = await Promise.all([import("./work-ticket.js"), shift.forecast?.()]);
         if (state !== owner || !isChoosingDestination()) return false;
-        const start = await modal({ ...workTicket(shift, forecast),
+        // 店番はすでに確認画面があるので、勤務票にまとめて表示する。
+        const key = destination.kind === "tonari" ? TONARI_EXP.baito.key : shift.expKey || destination.id;
+        const start = await modal({ ...workTicket(shift, forecast, visitWarning(key, "勤務")),
           options: [{ label: "シフトに入る", value: true, primary: true, test: "work-start" },
             { label: "戻る", value: false, test: "work-cancel" }] });
         if (!start || state !== owner) return false;
@@ -716,6 +756,8 @@ async function takeAction() {
       if (destination.boardOnly) return true; // 行動枠も約束も進めない
       const spendsAction = !["shop", "rest"].includes(destination.kind)
         && !(typeof pendingDelivery === "function" && pendingDelivery(destination.charId));
+      // 地図を閉じる前に尋ねる。「戻る」では移動・支払い・組み直し期限の確定も行わない。
+      if (spendsAction && visitKey && (!await confirmVisitExp(visitKey) || !isChoosingDestination())) return false;
       // カフェの入店・買い物は枠を使わない。LIME の確認はこれまでどおり行う。
       if (destination.kind !== "trpg" && spendsAction && !await confirmRespecClose()) return false;
       return confirmLimeReminder(destination, { spendsAction, slotsUsed: shift?.slots });
@@ -723,6 +765,8 @@ async function takeAction() {
   });
   if (spotId?.battle) {
     const owner = state;
+    // 本編として挑む一戦（第1章のなる）は、掛け合いから講評まで章側で進める。
+    if (await chapterDef.storyBattle?.(spotId.battle)) return;
     const { runRivalBattle } = await import("./rival-battle.js");
     if (state === owner) await runRivalBattle(spotId.battle, { bg: spotId.background ? bgRef(spotId.background) : null });
     return;
@@ -732,7 +776,7 @@ async function takeAction() {
   const [baseId, mode] = String(spotId).split(":");
   // 縦の通常入店は客席へ。仕事ボタンのない旧舞台は従来の店内選択を残す。
   const work = mode === "work" ? true : mode === "customer" ? false : undefined;
-  let spot = chapterDef.spotById?.(baseId) || spotById(baseId);
+  const spot = chapterDef.spotById?.(baseId) || spotById(baseId);
   if (!spot) throw new Error(`行き先が見つかりません: ${spotId}`);
   const blocked = visitBlock(spot);
   if (blocked) { toast(blocked.why); return; }
@@ -740,9 +784,12 @@ async function takeAction() {
     const owner = state;
     const visited = state.visitedDay[spot.id] === state.day;
     const choice = await reflectAtSpot(spot.id, { courtyard: { why: visited ? "今日はもう境内で過ごした" : "" } });
-    if (choice !== "courtyard" || state !== owner) return;
-    spot = { ...spot, boardOnly: false };
-    if (!await confirmDestination(spot) || state !== owner) return;
+    // 境内の小話も盤と同じく、無料で行動を進めない。小話だけは一日一回。
+    if (choice === "courtyard" && !visited && state === owner && await visitSpot(spot) !== false && state === owner) {
+      state.visitedDay[spot.id] = state.day;
+      save();
+    }
+    return;
   }
   if (spot.kind === "rival" && typeof pendingDelivery === "function" && pendingDelivery(spot.charId)) {
     if (!openingStatus(spot, state).ok || isClosed(spot)) return;
@@ -755,14 +802,26 @@ async function takeAction() {
     ? battlePromiseAtVisit(spotOwner, spot.id, affinityLevel(spot.charId || spot.talkWith), DB.dialogues) : null;
   let outcome;
   try {
-    outcome = await paidAction(() => performSpotAction(spot, saveGate, work), {
+    outcome = await paidAction(() => performSpotAction(spot, saveGate, work, { promise: !!battleInvite }), {
       ...facilityGrowth(spot),
-      consumed: (result) => result.used && spot.kind === "spot",
+      // 喫茶・銭湯・公園などは体力が減らなくても1行動。自宅・宿の休養や無料の操作は含めない。
+      consumed: (result) => result.used && (result.slotsUsed ?? 1) > 0 &&
+        (spot.kind === "spot" || spot.kind === "outing" || spot.walk),
       exp: (result) => result.exp || spotExpTarget(spot),
     });
   } finally { saveGate.release?.(); }
   const { value: { used, exerted, slotsUsed = 1, storyVisit = false }, spent, xp } = outcome;
   if (!used || state !== spotOwner) return;
+  // 登録や下見は対象外。両支店で共有し、精算済みの一回の来店で一つだけ聞く。
+  if (spot.cost && (spot.id === "c_station" || spot.id === "ch2_c_station")) {
+    const { takeStationRumor } = await import("./station-rumors.js");
+    if (state !== spotOwner) return;
+    const rumor = takeStationRumor(state, spot.id);
+    if (rumor) {
+      await play({ dialogue_id: "station_rumor", lines: [{ speaker: "", text: "隣の席から話が聞こえてきた。" }, { speaker: "", text: rumor }] });
+      if (state !== spotOwner) return;
+    }
+  }
   // 一度の来店の結び。別の行動・報酬にはせず、約束を読み終えた時だけ来店と一緒に保存する。
   // 本編の来店（storyVisit）では重ねない: 帰り道まで読んだ後に店内の約束が差し込まれて巻き戻るため、
   // 未読のまま残し、次の通常来店で改めて誘う（#5655）。
@@ -776,13 +835,9 @@ async function takeAction() {
   state.visitedDay[spot.id] = state.day;
   // 章が足す、行き先の行動を終えた後の記録（第5章の店めぐり帳の判子など）。保存は下の afterAction が行う
   chapterDef.afterSpot?.(spot);
-  // サクッとジム（地元の店と、spot.gym の付いた東京の店＝第3章・第5章）: その日から数日、風邪をひきにくい。
-  // 体力の上限も1上がる（ジムで上がるのは合わせて5まで・core/stats.js の trainAtGym・#5577）
+  // 会員の運動は一周につき合計+5まで。地元・東京で上限を共有する。
   if ((spot.id === "choizap" || spot.gym) && state.flags._gym_member) {
-    state.flags._fit_since = { chapter: state.chapter, day: state.day };
     const gained = trainAtGym(state);
-    toast(`体が整った。${FIT_DAYS}日間は風邪をひきにくい`, { kind: "good" });
-    // 体力の上限は別の知らせにする（一つにまとめると、縦画面で括弧の途中から折れる）
     if (gained) { toast(gymLiftText(gained, state), { kind: "good" }); updateHud(); }
   }
   // slotsUsed は日常側が追加で進める枠数。行き先で精算済みなら 0。
@@ -790,7 +845,7 @@ async function takeAction() {
   await afterAction({ exerted, spent, xp });
 }
 
-async function performSpotAction(spot, saveGate, work) {
+async function performSpotAction(spot, saveGate, work, { promise = false } = {}) {
   const actionOwner = state;
   const scheduledGuestSpot = hiyoriShopLocation();
   const scheduledCityVisit = cityGuestAtShop(spot);
@@ -799,6 +854,10 @@ async function performSpotAction(spot, saveGate, work) {
   // 背景は店の絵（東京の店は preview、柚ヶ谷の店は previewUrl）
   const roamerBg = () => spot.previewUrl || spot.bgUrl || bgRef(spot.bg || spot.preview || VISIT_BG[spot.charId] || "bg_tonari_inside");
   if (!openingStatus(spot, state).ok) return { used: false, exerted: false };
+  // 日常・スポットの配合の話（RCE01・daily/mix-ideas.js）。居合わせる人・相席・勝負の約束がある来店と、働いた時には重ねない
+  const ideaBefore = beforeMixIdea(spot);
+  let ideaPlace = work || promise || scheduledRoamer || scheduledGuestSpot === spot.id || scheduledCityVisit ? null : spot.id;
+  const hearIdea = () => mixIdeaAfter(ideaPlace, ideaBefore, { bg: spot.id === "rest" ? bgRef("bg_home") : roamerBg() });
   if (spot.kind === "axe") {
     // 直接呼び出された入口にも、地図と同じ発見条件を適用する。
     if (!axeBarDiscovered(state)) return { used: false, exerted: false };
@@ -807,7 +866,7 @@ async function performSpotAction(spot, saveGate, work) {
     return { used: completed, exerted: completed };
   }
   if (chapterDef.performSpot) {
-    const result = await chapterDef.performSpot(spot, { staminaGuard, work,
+    const result = await chapterDef.performSpot(spot, { staminaGuard, work, confirmVisitExp,
       // 居合わせた人と、来店の途中で先に話す（あげはの店ではプリクラの前。その人とも撮れる）。読んだら true。保存は来店の精算に任せる
       roamer: scheduledRoamer,
       meetRoamerNow: () => meetRoamer(spot, scheduledRoamer, { bg: roamerBg(), deferSave: true }),
@@ -820,10 +879,9 @@ async function performSpotAction(spot, saveGate, work) {
         const guestBg = bgRef(spot.bg || VISIT_BG[spot.charId] || "bg_tonari_inside");
         if (await visitHiyoriAtShop(spot, { scheduledSpot: scheduledGuestSpot, bg: guestBg })) await consultLessons("hiyori", { bg: guestBg });
       }
-      // 第3章以降の店の人が、配合を教える／名前を付けた一台を受け取る（#2020 G・daily/recipe-finds.js）
-      if (result.used && state === actionOwner) await recipeFindAfterVisit(spot, { bg: roamerBg() });
       // プチ修羅場（恋人が2人以上・一度きり）: 居合わせ・予約表・映画館・なるの釘。訪問は済んでいて、行動も料金も使わない
       if (result.used && state === actionOwner) { strainAfterVisit(spot); await petitAfterVisit(spot, { bg: roamerBg() }); }
+      if (result.used && state === actionOwner && !result.storyVisit) await hearIdea();
       // 話だけ・店番の行動の後は、居合わせた人の書き出しを合わせる（result.roamLead。#5659）
       if (result.used && state === actionOwner) await meetRoamer(spot, scheduledRoamer, { bg: roamerBg(), lead: result.roamLead });
       return result;
@@ -847,6 +905,7 @@ async function performSpotAction(spot, saveGate, work) {
       if (state !== actionOwner) return { used: false, exerted };
     }
     exp = TONARI_EXP[sub] || null;
+    if (ideaPlace) ideaPlace = sub === "customer" ? "tonari_seat" : null; // tonari は客席で一服した時だけ
     if (sub === "hiyori_axe") {
       if (!(await staminaGuard(-10))) return { used: false, exerted };
       const completed = await playHiyoriEvent("axe_reveal");
@@ -861,6 +920,7 @@ async function performSpotAction(spot, saveGate, work) {
       toast(makanai ? "今日はもうまかないで練習した" : sub === "baito" ? "今日のシフトはもう終わった" : "今日はもう客席で一服した");
       return { used: false, exerted };
     }
+    if (sub === "customer" && !await confirmVisitExp(exp.key)) return { used: false, exerted };
     // シフト（店番）は昼から夜まで、2コマ使う（TFL62）。夜からは入れない。今夜のお誘いの返事しそびれも先に確かめる
     if (sub === "baito" && !shiftOpen()) { toast("シフトは昼から入る。夜からは入れない"); return { used: false, exerted }; }
     if (sub === "baito" && !work && !(await confirmLimeReminder(spot, { slotsUsed: SHIFT_SLOTS }))) return { used: false, exerted };
@@ -905,7 +965,7 @@ async function performSpotAction(spot, saveGate, work) {
     exerted = used;
   } else if (spot.kind === "shop") {
     const r = await openShop();
-    if (r !== "rio") used = false;
+    if (r !== "rio" || state !== actionOwner || !await confirmVisitExp(spotExpTarget(spot).key)) used = false;
     else if (!(await confirmLimeReminder(spot))) used = false;
     else if (await staminaGuard(-14) && await confirmRespecClose()) { used = await visitRio(); exerted = used; if (used) await consultLessons("rio"); }
     else used = false;
@@ -917,10 +977,17 @@ async function performSpotAction(spot, saveGate, work) {
     const unwell = currentCondition().health === "red" || !!state.flags._cold_pending
       || state.restDay?.chapter === state.chapter && state.restDay.day === state.day && !!state.restDay.illnessHealth;
     if (unwell) {
+      ideaPlace = null; // 体調の悪い日は、そのまま休ませる
       const plan = nightPlan(chapterDef.nightEvents, { resting: true });
       const booked = state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day && state.pendingInvite.slot === 1;
       const choice = await modal({ title: "家で休む", className: "rest-modal",
-        body: `今は${state.slot === 0 ? "昼" : "夜"}。残り${2 - state.slot}枠${booked ? "のうち夜は約束へ、それ以外" : ""}を休養に使えます。通常の夜の予定は後日へ。<br>${plan.length ? `今日の予定：${plan.map(ev => ev.label || "大切な予定").join("・")}には参加します。<br>` : ""}${booked ? `${displayName(state.pendingInvite.sender, state)}との今夜のLIMEの約束には参加します。<br>` : ""}しっかり休めば体力が大きく戻ります。`,
+        ...noticeLines(
+          `今は${state.slot === 0 ? "昼" : "夜"}。残り${2 - state.slot}枠です。`,
+          "家で休むと体力が大きく回復します。",
+          "全部休むと、通常の夜の予定は後日に移ります。",
+          plan.length && `${plan.map(ev => ev.label || "大切な予定").join("・")}には参加します。`,
+          booked && `夜は${displayName(state.pendingInvite.sender, state)}との約束を優先します。`,
+        ),
         options: [{ label: "半日休む（1行動）", value: "half", test: "rest-half" },
           { label: "今日は残りを全部休む", value: "full", test: "rest-full", primary: true },
           { label: "戻る", value: null, test: "rest-cancel" }] });
@@ -935,7 +1002,7 @@ async function performSpotAction(spot, saveGate, work) {
         await restAtHome({ ...spot, stamina: spot.stamina * restSlots }, { fullDay: true });
         state.flags._home_tonight = true;
         syncNightQueue(chapterDef.nightEvents);
-        toast(`${restSlots}枠を休養へ${booked ? "。夜の約束には参加" : ""}。体力が回復した。通常の夜の予定は後日へ`, { ms: 4000 });
+        toast(`${restSlots}枠休んで体力が回復した。${booked ? "夜の約束は予定どおり。" : ""}通常の夜の予定は後日に移った。`, { ms: 4000 });
         // 1行動の休養（半日・体調が普通の日）も、休む前に今日のお誘いの返事の締め切りを確認する。
         // 地図の onBeforeGo は休養を行動に数えないので、ここで確定する（全日休養は上で slotsUsed つき）
       } else if (!(await confirmLimeReminder(spot))) return { used: false, exerted };
@@ -945,6 +1012,7 @@ async function performSpotAction(spot, saveGate, work) {
       // 体調の悪くない休みだけ、章の電話（第5章のヌールのテレビ電話・#4640）が休む場面の代わりに届くことがある
       const call = await restCall();
       if (state !== actionOwner) return { used: false, exerted: false };
+      if (call) ideaPlace = null;
       await restAtHome(spot, { call });
     }
   }
@@ -954,6 +1022,7 @@ async function performSpotAction(spot, saveGate, work) {
   }
   if (used) await visitCityGuestAtShop(spot, { scheduledVisit: scheduledCityVisit });
   if (used && state === actionOwner) { strainAfterVisit(spot); await petitAfterVisit(spot, { bg: roamerBg() }); } // すれ違いの埋め合わせ・プチ修羅場（上の章の分岐と同じ）
+  if (used && state === actionOwner) await hearIdea();
   if (used && state === actionOwner) await meetRoamer(spot, scheduledRoamer, { bg: roamerBg() });
   return { used, exerted, slotsUsed, exp };
 }
@@ -978,8 +1047,10 @@ export function evePlaceFor(s) {
 }
 
 function spotExpTarget(spot) {
+  if (spot.gym && spot.freshnessKey) return { key: spot.freshnessKey, place: spot.freshnessKey };
+  if (spot.ch5Shop && spot.talkWith) return { key: spot.talkWith, person: spot.talkWith };
   if (spot.kind === "shop") return { key: "rio", person: "rio" };
-  if (spot.charId && ["rival", "samechan"].includes(spot.kind)) return { key: spot.charId, person: spot.charId };
+  if (spot.charId && ["rival", "samechan", "ch5_tokyo", "ch5_dubai"].includes(spot.kind)) return { key: spot.charId, person: spot.charId };
   if (spot.kind === "samechan") return { key: "samechan", person: "samechan" };
   if (spot.kind === "rest") return null; // 休養は学びにしない
   return { key: spot.id, place: spot.id };
@@ -1137,7 +1208,7 @@ async function meetInvitation(inv) {
     gainAffinity(inv.sender, 5);
     addStamina(-10);
   } else if (isFinaleEvent(inv.event)) {
-    // 私的な約束で会う締めくくり（みんと）。専用ハガルの贈呈・ルートの記録は bonds.js
+    // 私的な約束で会う締めくくり（みんと）。マウスピースの贈呈・ルートの記録は bonds.js
     if (!await playFinale(inv.sender) || state !== owner) return false;
     gainAffinity(inv.sender, 10);
     addStamina(-10);
@@ -1181,7 +1252,7 @@ function cancelSamechanAppointment(inv) {
 /** 行動を1回使ったあと: そのイベントの終わりにスロットが1回転。告白は営業後に endDay で扱う */
 async function afterAction({ exerted = false, spent = 0, xp = 0 } = {}) {
   // 警告の承諾回数ではなく、実際に消耗した行動の終了時に一度だけ抽選する。
-  if (exerted && !state.flags._cold_pending && catchesCold(staminaRatio({ forCondition: true }), Math.random, { fit: fitActive(state) })) state.flags._cold_pending = true;
+  if (exerted && !state.flags._cold_pending && catchesCold(staminaRatio({ forCondition: true }))) state.flags._cold_pending = true;
   spinReel({ spent, xp });
   // 結果を見せる直前にスロット側で確定保存する。行動後の通知は日常ループで一度だけ出す。
   if (!state.reel?.pending?.length) save({ quiet: true });

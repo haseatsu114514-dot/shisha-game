@@ -84,7 +84,7 @@ await suite("growth-levelup", async (runCheck) => {
     await completed.waitFor();
     assert.equal(await page.locator(BLOCKING).count(),0);
     assert.deepEqual(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem(finalCore.SAVE_KEY));return{cleared:s.flags._ch5_cleared,level:s.growth.level,fire:s.growth.hidane.any,xp:s.growth.xp};}),
-      {cleared:true,level:3,fire:4,xp:460});
+      {cleared:true,level:7,fire:12,xp:1360});
     await assertFits(page,t("ch5-reflect"));await page.locator(t("ch5-reflect")).click();
     await page.locator(t("kannon-reflect")).waitFor();assert.equal(await page.locator(t("kannon-visit")).count(),0);
     await page.locator(t("kannon-reflect")).click();await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor({timeout:30000});
@@ -98,7 +98,7 @@ await suite("growth-levelup", async (runCheck) => {
         fire:finalCore.state.growth.hidane.any,node:finalCore.state.growth.nodes.includes("B1"),xp:finalCore.state.growth.xp,
         maximum:(await import("./js/core/stats.js")).maxStamina()-finalBefore.maximum,intro:finalCore.state.flags._kannon_growth_intro_done};
     });
-    assert(result.same&&result.node&&result.intro);assert.equal(result.fire,3);assert.equal(result.xp,460);assert.equal(result.maximum,12,"B1 の最大体力 +12（近くの帯×2・1マス＋6。SBD111・SBD162）");
+    assert(result.same&&result.node&&result.intro);assert.equal(result.fire,11);assert.equal(result.xp,1360);assert.equal(result.maximum,12,"B1 の最大体力 +12（近くの帯×2・1マス＋6。SBD111・SBD162）");
     await page.evaluate(async()=>{void (await import("./js/chapters/ch5.js")).resumeChapterFive();});
     await page.locator(t("ch5-complete")).waitFor();assert.equal(await page.locator(BLOCKING).count(),0);
   });
@@ -332,7 +332,7 @@ await suite("growth-levelup", async (runCheck) => {
     await setupDaily(page);
     await page.evaluate(async()=>{
       window.homeCore=await import("./js/core/state.js");window.homeVn=await import("./js/vn/engine.js");window.homeModule=await import("./js/daily/home-shisha.js");
-      window.startHome=()=>{homeCore.newGame();const s=homeCore.state;Object.assign(s,{phase:"daily",day:3,slot:1,stamina:100});s.stats.guts=100;s.owned.push("home_rig_set");s.flavorStock={lemon:100,lime:100};s.flavors=["lemon","lime"];s.recipes.lime_second_puff={day:1};homeVn.vnTest.turbo=false;window.homeUiRun=homeModule.runHomeShisha();};startHome();
+      window.startHome=()=>{homeCore.newGame();const s=homeCore.state;Object.assign(s,{phase:"daily",day:3,slot:1,stamina:100});s.stats.guts=100;s.owned.push("home_rig_set");s.flavorStock={lemon:100,lime:100};s.flavors=["lemon","lime"];homeVn.vnTest.turbo=false;window.homeUiRun=homeModule.runHomeShisha();};startHome();
     });
     // 体力の数値は画面に出さない（FML07）。レシピを選んだ後に、使う葉と体調の変化を確かめてから吸う（main の P18）
     assert.doesNotMatch(await page.locator(".modal-body").innerText(),/\d+→\d+|消費/);
@@ -487,8 +487,8 @@ await suite("growth-levelup", async (runCheck) => {
     const result=await page.evaluate(()=>({score:phaseCs.heat.score,base:phaseCs.heat.growthBaseScore,criticals:phaseCs.heat.criticals,accuracy:phaseCs.heat.timingAccuracy,bonus:phaseCs.heat.growthPhaseBonus}));
     assert.deepEqual(result,{score:88.5,base:86.5,criticals:1,accuracy:85,bonus:2});
     assert.deepEqual(await page.evaluate(async()=>(await import("./js/craft/score.js")).bonusOf(phaseCs).notes),
-      ["キルショット +0.1","紅蓮 +0.4"],"手動の会心もEXCELLENT一個分。GOODには加点しない");
-    assert.match(await page.locator(t("step-summary")).innerText(),/総合　キルショット \+0\.1・紅蓮 \+0\.4/);
+      ["キルショット +0.1","紅炎 +0.4"],"手動の会心もEXCELLENT一個分。GOODには加点しない");
+    assert.match(await page.locator(t("step-summary")).innerText(),/総合　キルショット \+0\.1・紅炎 \+0\.4/);
     await assertFits(page,t("judge-reception"));await page.locator(t("judge-reception")).click();
     await page.locator("#modal.show").waitFor();assert.match(await page.locator(".modal-body").innerText(),/炭焼き.*博士|炭焼き.*ケムリ/);
     await page.locator(".modal-actions button").click();await page.locator(t("step-next")).click();await page.evaluate(async()=>await phaseRun);
@@ -680,7 +680,7 @@ await suite("growth-levelup", async (runCheck) => {
     await page.evaluate(async()=>{
       window.memoCore=await import("./js/core/state.js");const growth=await import("./js/core/growth.js");
       const memory=await import("./js/core/growth-memory.js");growth.setGrowthPreview(true);growth.ensureGrowth().nodes=["K02","K24"];
-      memory.rememberGrowthMix(memoCore.state,{lemon:9,lime:3});memoCore.state.recipes.lime_second_puff={day:1};
+      memory.rememberGrowthMix(memoCore.state,{lemon:9,lime:3});
       memoCore.state.flavors=["lemon","lime"];memoCore.state.flavorStock={lemon:100,lime:100};
       window.memoSession=await import("./js/craft/session.js");memoSession.craftTest.auto=null;
       window.memoCs=memoSession.newSession("rehearsal");memoCs.staffPractice=true;memoSession.openBench(memoCs);
@@ -700,11 +700,11 @@ await suite("growth-levelup", async (runCheck) => {
       finalize(memoCs);const score=memoCs.total;memoCore.save();memoCore.load();
       void(await import("./js/daily/status.js")).openStatus();return score;
     });
-    await page.locator('.st-tab[data-tab="items"]').click();await page.locator(t("recipe-lime_second_puff")).click();
-    await page.locator(t("recipe-detail")).waitFor();
-    assert.match(await page.locator(t("recipe-detail")).innerText(),new RegExp(`直近の一台：${score.toFixed(1)}点`));
-    assert.match(await page.locator(t("recipe-detail")).innerText(),/9g.*3g/s);
-    await assertFits(page,t("recipe-detail"));await page.locator(t("status-close")).click();
+    await page.locator('.st-tab[data-tab="items"]').click();
+    // 名前をつけた一杯の葉でない一台は「名前のない一台」のメモに残る（名前のある方は own_recipes.mjs）
+    await page.locator(t("craft-memo-free")).waitFor();
+    assert.match(await page.locator(t("craft-memo-free")).innerText(),new RegExp(`直近の一台：${score.toFixed(1)}点`));
+    assert.match(await page.locator(t("craft-memo-free")).innerText(),/9g.*3g/s);await page.locator(t("status-close")).click();
   },{viewport:{width:591,height:1280}});
 
   for(const festa of [false,true]) await check(festa ? "festa-refresh-once" : "two-refresh-charges", async (page) => {
@@ -796,14 +796,14 @@ await suite("growth-levelup", async (runCheck) => {
     assert.deepEqual(report,{first:20,repeat:20,after:{xp:20,read:["__growth_scene"],sameRaw:true},loadedXp:0});
   });
 
-  await check("mix-keeps-discovery-and-experience-unchanged", async (page) => {
+  await check("sample-mix-keeps-experience-unchanged", async (page) => {
     await setupDaily(page);
     const report=await page.evaluate(async()=>{
       const core=await import("./js/core/state.js"),stats=await import("./js/core/stats.js"),growth=await import("./js/core/growth.js");
       const craft=await import("./js/craft/session.js"),steps=await import("./js/craft/steps.js");
       growth.setGrowthPreview(true);craft.craftTest.auto="good";
       core.state.flavors=["double_apple","mint"];core.state.flavorStock={double_apple:100,mint:100};
-      core.state.recipes={};const raw=JSON.stringify(core.state.stats);
+      const raw=JSON.stringify(core.state.stats);
       const mix=()=>stats.paidAction(async()=>{
         stats.addStamina(-4);const cs=craft.newSession("rehearsal");cs.staffPractice=true;
         craft.openBench(cs);await steps.stepMix(cs);return cs.mixInfo.recipe?.id;
@@ -811,12 +811,12 @@ await suite("growth-levelup", async (runCheck) => {
       const first=await mix(),xp=core.state.growth.xp;
       core.save();core.load();await mix();
       return {
-        matched: first.value, registered: Object.keys(core.state.recipes),
+        matched: first.value ?? null, own: core.state.ownRecipes.length,
         xp, repeated: core.state.growth.xp, discoveries: core.state.growth.discoveries.recipes,
         raw: raw === JSON.stringify(core.state.stats),
       };
     });
-    assert.deepEqual(report, { matched: "sumi_basic", registered: [], xp: 0, repeated: 0, discoveries: [], raw: true });
+    assert.deepEqual(report, { matched: null, own: 0, xp: 0, repeated: 0, discoveries: [], raw: true });
   });
 
   await check("flag-off-hides-everything", async (page) => {

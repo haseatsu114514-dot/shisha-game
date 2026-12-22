@@ -2,12 +2,12 @@
 // 選んだ店が画面の真ん中へ来るように動かす（試作 VPL06・VPL10）。左右キー・札を払う＝地図の左から右の順に隣の店へ、
 // 上下＝その方向にある店（横ずれが小さい店を優先）、下に店が無いときは一覧を開く。
 // （本編は1回目で選び、選んでいるピンをもう一度押すと行く）。行けるかどうか・料金・体力の判定は本編のまま。
-import { renderWeatherLayer, weatherSkyTone } from "../../daily/weather.js";
+import { rainScene, renderWeatherLayer, weatherSkyTone } from "../../daily/weather.js";
 import { useHudAction } from "../../daily/hud.js";
 import { mapDestinations, mapPanel, sourceSize } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
+import { setFlag } from "../../core/dom-write.js";
 import { state, timeOfDay } from "../../core/state.js";
-import { FIT_DAYS } from "../../core/illness.js";
 import { gymStaminaBonus, GYM_STAMINA_MAX } from "../../core/stats.js";
 import { kilnPiece } from "../../core/rokuro.js";
 import { bgUrl } from "../../core/data.js";
@@ -16,7 +16,7 @@ import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
 import { storeLogo } from "../../core/store-logos.js";
 import { chapterDayTitle } from "../../core/chapter-clock.js";
 import { SE } from "../../core/audio.js";
-import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
+import { FRESHNESS_HELP, gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
@@ -24,6 +24,7 @@ import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { playPreview } from "./map-play-preview.js";
 import { awardTutorial } from "./award-tutorial.js";
+import { stationRumorLabel } from "../../daily/station-rumors.js";
 import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
 import { modal, toast } from "../../core/ui.js";
 
@@ -66,17 +67,21 @@ function livePin(id, map = liveMap()) {
   return pins ? pins.get(id) : map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
 }
 
-function facilitySummary(category) {
-  switch (category) {
+function facilitySummary(pin) {
+  if (pin.locked || pin.guide) return "";
+  if (pin.id === "kannon" && pin.category === "board") return "心得の盤を開く。時間消費なし";
+  if (pin.stamina > 0 && (pin.id === "cafe" || pin.id === "ch2_sento" || pin.walk || ["home", "rest"].includes(pin.category))) {
+    return `体力+${pin.stamina}`;
+  }
+  const rumor = stationRumorLabel(state, pin.id);
+  if (rumor) return rumor;
+  switch (pin.category) {
     case "gym":
-      // 入会から半年無料。会員の運動で体力の上限が上がる（合わせて+5まで・core/stats.js・#5577）
-      return state?.flags?._gym_member
-        ? `${gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で経験値と体力がつく。" : "運動で経験値を獲得。"}\n${FIT_DAYS}日間、風邪をひきにくくなる。`
-        : "入会から半年無料。\n運動で経験値と体力がつく。";
-    case "aquarium": return "水槽を見て回る。\n体力は減らない。";
-    case "bath": return "体力を少し回復。\n経験値も少し獲得。刺青OK。";
+      return !state?.flags?._gym_member ? "入会から半年無料。\n運動で最大体力+1" :
+        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で最大体力+1" : "最大体力は上限到達";
+    case "aquarium":
+    case "cinema": return pin.growth ? `EXP多め（基本${pin.growth.base}）` : "";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
-    case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
     case "workshop": {
       const piece = kilnPiece(state);
       if (!piece) return "ろくろでシーシャの器を作る。";
@@ -164,7 +169,7 @@ function readPins(source, square, region, stationLayout) {
     return {
       art: readArt(pin),
       lesson: textOf(pin.querySelector(".lesson-badge")),
-      id: pin.dataset.spot || "", challenge: pin.challenge,
+      id: pin.dataset.spot || "", challenge: pin.challenge, duelOff: pin.duelOff,
       name,
       status: textOf(pin.querySelector(".pin-status")),
       badge: badge ? textOf(badge) : "",
@@ -175,7 +180,7 @@ function readPins(source, square, region, stationLayout) {
       activity: pin.dataset.activity, newActivity: pin.dataset.newActivity === "true",
       guide: pin.classList.contains("guide"),
       people,
-      area: def?.area || "",
+      area: def?.area || "", ...pin.effects,
       cost: Number(pin.dataset.cost) || 0,
       category: pin.dataset.destinationType || (pin.classList.contains("pin-station") ? "travel" : "place"),
       summary: pin.dataset.summary || "",
@@ -258,7 +263,8 @@ export function createMapScene(frame) {
   battleNew.textContent = "NEW";
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
-  const tutorial = createMapTutorial(frame, { name, card });
+  const tutorial = createMapTutorial(frame, { name, card, battle: battleButton, select: (id) => select(id),
+    visitable: (id, vs) => { const pin = list.find((item) => item.id === id); return !!pin && (!vs || !!pin.challenge && !!battleEntry(state, pin)?.enabled); } });
 
   let lastMap = null, sourcePins = [], list = [], ordered = [];
   let sel = null, overview = false, listOpen = false, cam = null, viewBox = null;
@@ -343,9 +349,8 @@ export function createMapScene(frame) {
   const mapAspect = () => band ? MAP_ASPECT * band.span / 100 : mapImg.naturalWidth / mapImg.naturalHeight || MAP_ASPECT;
 
   /** 全体表示は画像とピンを同じ寸法の面に置き、縦横比を保って収める（正方形の地図は箱いっぱいに広げる）。 */
-  function camera(animate = true, focus = revealPosition, tracking = false) {
-    const w = tracking && viewBox ? viewBox.w : view.clientWidth;
-    const h = tracking && viewBox ? viewBox.h : view.clientHeight;
+  function camera(animate = true, focus = revealPosition, tracking = false, size = tracking && viewBox || { w: view.clientWidth, h: view.clientHeight }) {
+    const { w, h } = size;
     if (!w || !h) return;
     // 寄った表示の建物の大きさは、16:9 の地図を縦68%に収めた時の大きさ（正方形の絵はその上下に続く）。
     // 2026-12-11 オーナー「デフォルトのマップの寄りを若干引いて」で 78% → 68%（看板も地図と同じ割合で小さくなる・VMC02）
@@ -380,6 +385,10 @@ export function createMapScene(frame) {
     view.classList.toggle("overview", overview);
     markUnder();
   }
+  // 箱の寸法は変わった時だけ測り直す。定期の写し直し（sync）のたびに clientWidth を読むと、雨粒や目印の動き全部の計算をその場で待つことになる
+  new ResizeObserver(() => {
+    if (viewBox && view.clientWidth && (viewBox.w !== view.clientWidth || viewBox.h !== view.clientHeight)) camera(false);
+  }).observe(view);
   mapImg.addEventListener("load", () => {
     view.classList.remove("map-loading");
     if (overview && view.isConnected) camera(false);
@@ -553,6 +562,36 @@ export function createMapScene(frame) {
     markUnder();
   }
 
+  // 初回加算の有無は周回単位。直近の回数がゼロに戻っても再表示しない。
+  function expPreview(pin) {
+    const visit = pin.growth;
+    if (!visit || pin.guide || pin.activity) return null;
+    if (!visit.count) return visit.first && !pin.off && !pin.closed
+      ? el("span.vt-visit-first", { text: visit.first, dataset: { test: "vt-visit-first" } }) : null;
+    const count = visit.count + 1;
+    const percent = Math.round(visit.rate * 100);
+    return el("button.vt-visit-exp", {
+      type: "button", dataset: { test: "vt-visit-exp", reduced: visit.rate < 1 },
+      "aria-label": `${FRESHNESS_HELP.period}で${count}回目、基本EXPは${percent}%。数え方を見る`,
+      onclick: (event) => {
+        event.stopPropagation();
+        if (listOpen || revealSpot || current() !== pin) return;
+        void modal({
+          title: `基本EXP ${percent}%`,
+          verticalLead: () => el("span.vt-visit-help", [
+            el("span", FRESHNESS_HELP.intro),
+            el("span.vt-visit-rates", FRESHNESS_HELP.steps.map(({ label, percent: rate }) =>
+              el("span", { "aria-current": String(percent === rate) }, [label, el("b", `${rate}%`)]))),
+            el("span", FRESHNESS_HELP.reset),
+            el("span", FRESHNESS_HELP.other),
+            el("span", FRESHNESS_HELP.slot),
+          ]),
+          options: [{ label: "地図に戻る", value: true, test: "visit-exp-back" }],
+        });
+      },
+    }, [`${count}回目　EXP ${percent}%`, el("span", { text: "?", "aria-hidden": "true" })]);
+  }
+
   function renderCard() {
     const pin = current();
     const fresh = !!pin && pin.id === freshSpotId;
@@ -563,8 +602,8 @@ export function createMapScene(frame) {
     if (!pin) { name.replaceChildren(); card.replaceChildren(); card.classList.remove("vt-dest-fresh"); return; }
     const [primary, ...guests] = pin.people;
     const who = primary?.name || pin.area || pin.name;
-    // 解放直後はカテゴリ汎用の要約でなく、その場所の一文（desc）で「行ってみたい」を作る（#5247）。
-    const summary = (fresh && spotDef(pin.id)?.desc) || pin.summary || pin.shopAction?.sub || facilitySummary(pin.category);
+    // 解放直後の紹介（#5247）を読み終えたら、普段は施設の効果を短く見せる。
+    const summary = (fresh && spotDef(pin.id)?.desc) || facilitySummary(pin) || pin.summary || pin.shopAction?.sub;
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
@@ -590,6 +629,7 @@ export function createMapScene(frame) {
         el("span.vt-person-name", [
           !summary || primary ? el("b", { text: who, style: { "--name-length": String(Math.max(1, [...who].length)) } }) : null,
           summary ? el("span.vt-dest-summary", { text: summary }) : null,
+          expPreview(pin),
         ]),
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
         pin.activity ? playPreview(pin.activity) : null,
@@ -670,9 +710,9 @@ export function createMapScene(frame) {
 
   function renderSheet() {
     if (workButton.inert !== listOpen) workButton.inert = listOpen;
-    if (inviteButton.inert !== listOpen) inviteButton.inert = listOpen;
+    if (card.inert !== listOpen) card.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
-    sheet.hidden = !listOpen;
+    setFlag(sheet, "hidden", !listOpen);
     if (!listOpen) return;
     const rows = [...ordered].sort(byObjective);
     const sig = JSON.stringify([rows.map((pin) => [pin.id, pin.name, pin.badge, pin.cost, pin.status, pin.off, pin.people, pin.objective]), sel]);
@@ -878,7 +918,7 @@ export function createMapScene(frame) {
     view.classList.toggle("revealing", !!revealSpot);
     frame.telop.classList.toggle("map-revealing", !!revealSpot);
     const unlockText = panel ? panel.unlock : textOf(map.querySelector(".map-unlock-notice"));
-    unlock.hidden = !unlockText;
+    setFlag(unlock, "hidden", !unlockText);
     if (unlock.textContent !== unlockText) unlock.textContent = unlockText;
     // 本編で選ばれているピン（本編側で選び直された時も追いかける）
     const liveSel = (destinations ? map.dataset.selectedSpot : map.querySelector(".map-pins > .spot-pin.sel")?.dataset.spot) || null;
@@ -894,20 +934,20 @@ export function createMapScene(frame) {
       cam = null;
     }
     // 天気は地図側で確定済み。看板と操作の下に置き、行き先を選び直しても雨を再始動しない。
-    const rainy = map.dataset.rain === "true" && region !== "dubai";
+    const scene = map.dataset.rain === "true" && region !== "dubai" ? rainScene(tall || art, "map") : null;
+    const rainy = scene?.mode === "outdoor";
     const sky = rainy ? weatherSkyTone(art, map.dataset.night === "true" ? "night" : "") : "none";
     if (rain.dataset.sky !== sky) {
       view.classList.toggle("rain", rainy);
-      renderWeatherLayer(rain, rainy ? { mode: "outdoor" } : null, { sky, view: "map", el });
+      renderWeatherLayer(rain, rainy ? scene : null, { sky, view: "map", night: map.dataset.night === "true", el });
     }
     // 案内（チュートリアルの一言）
     const guideText = panel ? panel.guide : textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
-    guide.hidden = !guideText;
+    setFlag(guide, "hidden", !guideText);
     if (guide.textContent !== guideText) guide.textContent = guideText;
     hud = panel?.hud ?? readHud();
     if (!viewBox) camera(false, null);
-    else if (viewBox.w !== view.clientWidth || viewBox.h !== view.clientHeight) camera(false);
-    else camera(true);
+    else camera(true, revealPosition, false, viewBox);
     renderPins();
     renderSelection();
     const popping = destinations ? liveReveal && !liveReveal.hidden && !!unlockText : liveReveal?.classList?.contains("newly-revealed");
@@ -925,9 +965,9 @@ export function createMapScene(frame) {
       hasStamina: !!hud?.hasStamina, stamina: hud?.stamina ?? 0, track: hud?.track ?? 1, health: hud?.health || "",
       money: hud?.money ? hud.money : "",
     });
-    tutorial.sync(!revealSpot && !!current());
+    const guiding = tutorial.sync(!revealSpot && !!current());
     // はじめてアワードを取った後の案内（地図の案内の後・award-tutorial.js）
-    awardTutorial(frame).syncMap(!revealSpot && !!current());
+    awardTutorial(frame).syncMap(!guiding && !revealSpot && !!current());
   }
 
   // 解放演出中にプレイヤーが触ったら、演出後の自動選択はしない（#5247。本人の操作を上書きしない）。
@@ -952,7 +992,7 @@ export function createMapScene(frame) {
   view.addEventListener("pointercancel", endDrag);
   // 札を左右に払って前後の店へ
   let swipe = null;
-  card.addEventListener("pointerdown", (event) => { swipe = { x: event.clientX, y: event.clientY }; });
+  card.addEventListener("pointerdown", (event) => { swipe = event.target.closest("button") ? null : { x: event.clientX, y: event.clientY }; });
   card.addEventListener("pointerup", (event) => {
     if (!swipe) return;
     const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;

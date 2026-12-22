@@ -881,32 +881,35 @@ const SCENES = [
     }
   } })),
   { id: "24-craft-holes-punch", title: "シーシャ作り：穴あけの針と判定", short: true, run: async (page, shoot) => {
+    // 通常撮影でも、画像の保存にかかった時間が長押しに加わらないようにする。
+    if (!FIXED) await page.clock.install();
     await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "rehearsal", setup: { foilOptIn: true } });
     const start = page.locator(t("vt-holes-start"));
     await start.waitFor();
-    if (FIXED) {
-      await pauseClock(page);
-      // 針は毎フレーム動くため、開始を16ms境界に、撮影をフレームの中間にそろえる。
-      await page.clock.runFor(await page.evaluate(() => 16 - performance.now() % 16));
-    }
+    await pauseClock(page);
+    await page.clock.runFor(await page.evaluate(() => 16 - performance.now() % 16));
     await start.evaluate(button => button.click());
-    if (FIXED) {
-      await runUntil(page, () => !!(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
-      await runUntil(page, () => !(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
-      await page.clock.runFor(184);
-    } else {
-      await page.locator(t("vt-craft-count")).waitFor();
-      await page.locator(t("vt-craft-count")).waitFor({ state: "hidden" });
-      await page.waitForTimeout(184);
+    await runUntil(page, () => !!(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
+    await runUntil(page, () => !(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
+    // 体調や技術で速さが変わる。針先とひし形が箔の幅の0.5%以内に重なるコマを探す。
+    const aimed = () => {
+      const target = document.querySelector(".vtc-target")?.transform.baseVal.getItem(0).matrix;
+      const needle = document.querySelector(".vtc-needle")?.transform.baseVal.getItem(0).matrix;
+      return target && needle && Math.hypot(needle.e - target.e, needle.f - target.f) <= 1;
+    };
+    for (let frame = 0; !await page.evaluate(aimed); frame++) {
+      if (frame >= 100) throw new Error("針先が最初の目印に重なりませんでした");
+      await page.clock.runFor(16);
     }
     const poke = page.locator(t("vt-holes-poke"));
     await poke.dispatchEvent("pointerdown", { pointerId: 1, button: 0 });
-    if (FIXED) await page.clock.runFor(128);
-    else await page.waitForTimeout(128);
+    await page.clock.runFor(128);
+    if (await poke.getAttribute("data-zone") !== "good") throw new Error("刺すボタンが金色になりませんでした");
     await shoot("press", "最初の目印で刺している間の針と押し加減");
     await poke.dispatchEvent("pointerup", { pointerId: 1, button: 0 });
-    if (FIXED) await page.clock.runFor(128);
-    else await page.waitForTimeout(128);
+    await page.clock.runFor(128);
+    const [timing, depth] = await page.locator(t("vt-holes-judge") + " b").allTextContents();
+    if (timing !== "EXCELLENT" || depth !== "ぴったり") throw new Error(`1穴目の判定が想定外です（${timing}・${depth}）`);
     await shoot("judge", "1穴目を開けた直後の判定と次の目印");
   } },
   { id: "24-craft-holes-reuse", title: "シーシャ作り：前回の穴を開け直す", short: true, run: async (page, shoot) => {
@@ -1101,6 +1104,7 @@ async function runScene(browser, def, size, sizeTag) {
       localStorage.setItem("suien_board_tutorial", "off");
       localStorage.setItem("suien_roamers", "off");
       localStorage.setItem("suien_step_intro", "off");
+      localStorage.setItem("suien_recipe_guide", "off");
       if (!floorGame) localStorage.setItem("suien_floor", "instant");
     } catch {}
   }, !!def.floorGame);

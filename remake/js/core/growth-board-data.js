@@ -75,7 +75,7 @@ export const FEATURES = {
   steamRecovery: { board: "sense", name: "立て直し", short: "被弾した後、立て直しやすくなる", bonus: 0.3, text: "蒸らしで被弾した後、立て直すまでの猶予が延びる" },
   mental: { board: "sense", name: "弾消しで回復", short: "弾を消すとメンタルも回復", text: "蒸らしで弾を消すと、メンタルも少し回復する" },
   insurance: { board: "sense", name: "一度だけの保険", short: "大会で一度だけ大失敗を防ぐ", text: "大会の一台で一度だけ、大失敗を防ぐ" },
-  pairing: { board: "wisdom", name: "配合の相性", short: "配合の相性ヒントが出る", text: "配合の相性ヒントが出る" },
+  pairing: { board: "wisdom", name: "葉の熱の向き", short: "慣れない葉でも熱の向きが分かる", text: "使い慣れていない葉でも、配合の画面で高温向きか低温向きかが分かる" },
   golden: { board: "wisdom", name: "黄金比のヒント", short: "黄金比のヒントが出る", text: "黄金比まで何を足せばいいか分かる" },
 };
 /**
@@ -150,7 +150,7 @@ export const SQUARE_PERKS = {
       pull: { glyph: "吸", name: "吸い", value: 4, text: "吸い出しで、ちょうどいい強さに当てやすくなる", short: "ちょうどいい強さに当てやすい" },
       dodge: { glyph: "避", name: "かわし", value: 2, text: "蒸らしで、雑念に当たりにくくなる", short: "蒸らしで雑念に当たりにくい" },
       breath: { glyph: "息", name: "呼吸", value: 8, text: "リフレッシュで消せる範囲が広がる", short: "リフレッシュの範囲が広がる" },
-      luck: { glyph: "勘", name: "勘", value: 14, text: "パッキースロットで揃った時の経験値が増える。近くのマスの効果を超えた分は半分だけ加算", short: "スロットの経験値が増える" },
+      luck: { glyph: "勘", name: "勘", value: 14, text: "ココタンスロットで揃った時の経験値が増える。近くのマスの効果を超えた分は半分だけ加算", short: "スロットの経験値が増える" },
       floorTop: { glyph: "替", name: "替えどき", value: 2, text: "店番で、トップ替えを頼まれやすくなる", short: "店番でトップ替えを頼まれやすい" },
     },
   },
@@ -199,7 +199,7 @@ export const SKILLS = [
   { id: "K14", cell: "5,-7", board: "sense", ring: 4, cost: 6, glyph: "炭", name: "炭の声", scene: "蒸らし", short: "蒸らし予測で読める揺らぎが増える", text: "蒸らし予測で読める揺らぎが増える" },
   // 理論（知識・熟練度・作りの選択肢）
   { id: "K01", cell: "3,1", board: "wisdom", ring: 1, cost: 4, glyph: "段", name: "段取り八分", scene: "穴あけ", short: "穴あけの制限時間が少し延びる", text: "穴あけの制限時間が少し延びる" },
-  { id: "K02", cell: "-4,1", board: "wisdom", ring: 2, cost: 5, glyph: "香", name: "香りの記憶", scene: "配合", short: "前回やレシピ帳の配合を呼び出せる", text: "前回の配合やレシピ帳の配合を1回で呼び出せる（黄金比の答えは出ない）" },
+  { id: "K02", cell: "-4,1", board: "wisdom", ring: 2, cost: 5, glyph: "香", name: "香りの記憶", scene: "配合", short: "自分で組んだ配合を呼び出せる", text: "前回の配合、家の試作、オリジナルレシピを呼び出せる（黄金比の答えは出ない）" },
   { id: "K05", cell: "3,-1", board: "wisdom", ring: 3, cost: 5, glyph: "空", name: "空模様", scene: "日常", short: "明日の天気が分かる", text: "地図と朝の画面で明日の天気が分かる" },
   { id: "K17", cell: "-3,-4", board: "wisdom", ring: 3, cost: 6, glyph: "葉", name: "葉の持ち", scene: "吸い出し・調整", short: "吸いすぎで葉が傷みにくい", text: "吸いすぎでの葉の傷みが減る（葉の体力が伸びる）" },
   { id: "K09", cell: "2,-7", board: "wisdom", ring: 4, cost: 6, glyph: "舌", name: "熟練の舌", scene: "制作全般", short: "フレーバーの熟練度が早く育つ", text: "フレーバーの熟練度が早く育つ" },
@@ -234,8 +234,7 @@ export const STAT_UPGRADES = [
   { id:"K20", cell:"-3,-1", board:"body", ring:2, cost:2, perk:"charm", worth:2 },
 ];
 
-/** 盤ごとの、火種で灯すマスのID（能力のマス・関門・スキル・能力の強化。授業は含まない）。core/growth.js の盤が埋まったかの判定と、
- *  アワード「心得を灯しきる」（core/awards.js）が読む。 */
+/** 盤ごとの、火種で灯すマスのID（能力のマス・関門・スキル・能力の強化。授業は含まない）。core/growth.js で盤が埋まったかの判定に使う。 */
 export const BOARD_NODE_IDS = Object.freeze(Object.fromEntries(BOARD_KEYS.map((b) => [b, Object.freeze([
   ...Array.from({ length: STAT_SQUARES[b] }, (_, i) => `${BOARD_PREFIX[b]}${i + 1}`),
   ...Array.from({ length: BOARD_SHAPES[b].cells.filter(([, kind]) => kind === "gate").length }, (_, i) => `${BOARD_PREFIX[b]}G${i + 1}`),
@@ -259,9 +258,9 @@ export const LESSONS = [
     hint: "つむぎと仲良くなると、落ち着ける色を教えてもらえそう",
     short: "夜の花の葉で翌朝の体力回復UP", text: "夜の家シーシャで花の葉（ローズなど）を混ぜると、翌朝の体力回復が少し増える。", scene: "lesson_tsumugi_lavender" }, // 場面IDは旧セーブのため維持（TSG40）
   { id: "M-W3", cell: "4,1", board: "wisdom", who: "naru", need: 5, sig: true, reward: "skill", name: "配合の勘",
-    hint: "なると仲良くなると、ミックスを見つけるコツを教えてもらえそう",
-    short: "比率が少し違ってもミックスを発見", text: "ミックス発見時だけ、レシピとの比率のずれを少し広く認める。配合の点や黄金比は変わらない", scene: "lesson_naru_watch" },
-  { id: "M-B2", cell: "-6,-1", board: "body", who: "kuraudo", need: 0, rival: true, ring: 2, sig: true, reward: "special", name: "紅蓮",
+    hint: "なると仲良くなると、新しい配合を試すコツを教えてもらえそう",
+    short: "家で新しい配合を試すと熟練度UP", text: "寝る前の家シーシャで、最近試していない組み合わせを自分で作った夜は、熟練度が多めに育つ。配合の点は変わらない", scene: "lesson_naru_watch" },
+  { id: "M-B2", cell: "-6,-1", board: "body", who: "kuraudo", need: 0, rival: true, ring: 2, sig: true, reward: "special", name: "紅炎",
     hint: "クラウドと1対1で勝つと、炭の取り頃を教えてもらえそう",
     short: "炭焼きのEXCELLENTで加点", text: "炭を取るときのEXCELLENTに加点。キルショットと合わせて最大2点。大会では第一印象の上乗せが控えめになる", scene: "lesson_kuraudo_layers" },
   { id: "M-S4", cell: "6,-1", board: "sense", who: "ageha", need: 0, rival: true, ring: 2, sig: true, reward: "skill", name: "ズボーって",
@@ -278,7 +277,7 @@ export const LESSONS = [
     short: "蒸らしで雑念を避ける時間が1割短くなる", text: "蒸らしで雑念を避ける時間が1割短くなる。設定した蒸らし時間や温度は変わらない", scene: "lesson_steve_pizza" },
   { id: "M-W5", cell: "-5,-6", board: "wisdom", who: "volk", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "Точность",
     hint: "ヴォルクと1対1で勝つと、どんな日も同じ熱にするやり方を教えてもらえそう",
-    short: "天気の影響を抑え、大会で適温に加点", text: "天気で熱が狂いにくくなる。大会で提供と調整2回を適温で終えるたびに総合＋0.4点。「グレープの王道」発動時は各＋0.2点", scene: "lesson_volk_precision" },
+    short: "天気の影響を抑え、大会で適温に加点", text: "天気で熱が狂いにくくなる。大会の提供と各調整を適温で終えるたびに加点。すべて適温なら総合＋1.2点。「グレープの王道」発動時は半分", scene: "lesson_volk_precision" },
   // 追加の6人（2026-10-30 オーナーが推しの案を全部採用。SBD57）。会って相談する場面は growth_lessons.json（SBD70）
   // ひよりの授業は斧投げを明かした後（_hiyori_real_self_known）だけ分かる（2026-10-31 オーナー「斧投げ明かした後で」SBD71）
   { id: "M-S6", cell: "3,-1", board: "sense", who: "rio", need: 5, ring: 1, sig: true, reward: "special", name: "ブルーベリーに帰る",
@@ -286,7 +285,7 @@ export const LESSONS = [
     short: "ブルーベリー2割以上で配合に加点", text: "配合にブルーベリーを2割以上入れると、配合の点が上がる", scene: "lesson_rio_blueberry" },
   { id: "M-B4", cell: "1,-1", board: "body", who: "hiyori", need: 5, ring: 1, sig: true, revealFlag: "_hiyori_real_self_known", reward: "special", name: "キルショット",
     hint: "ひよりと仲良くなると、狙いを定めるコツを教えてもらえそう",
-    short: "手動のジャストやEXCELLENTで加点", text: "手動のジャストやEXCELLENTに加点。紅蓮と合わせて最大2点。大会では第一印象の上乗せが控えめになる", scene: "lesson_hiyori_genki" },
+    short: "手動のジャストやEXCELLENTで加点", text: "手動のジャストやEXCELLENTに加点。紅炎と合わせて最大2点。大会では第一印象の上乗せが控えめになる", scene: "lesson_hiyori_genki" },
   { id: "M-W7", cell: "5,-1", board: "wisdom", who: "samechan", need: 5, ring: 2, sig: true, reward: "skill", name: "シャークアタック",
     hint: "サメちゃんと仲良くなると、アタックの強い使い方を教えてもらえそう",
     short: "アタックがサメの噛みつきになる", text: "蒸らしのアタックがサメの噛みつきになる。左右にも広がり、コンボ3ごとに大きく噛みついて周りの雑念をまとめて消す（蒸らしアタックが要る）", scene: "lesson_samechan_shark" },

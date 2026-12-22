@@ -191,8 +191,6 @@ html .bench[data-mode] .lcd, html .bench[data-mode][data-art-skin] .lcd { color:
 html .bench[data-mode] .lcd.ok, html .bench[data-mode][data-art-skin] .lcd.ok { color: var(--lavender); border-color: var(--lavender-line); }
 html .bench[data-mode] .reg-line { color: var(--bad-ink); }
 html .bench[data-mode] .reg-line.ok { color: var(--good-ink); }
-html .bench[data-mode] .recipe-line { color: var(--lavender); }
-html .bench[data-mode] .mix-hint { color: var(--cool-ink); border-left-color: var(--cool-ink); background: #2f6f990f; }
 html .bench[data-mode] .effect-badge { background: var(--paper-card); }
 html .bench[data-mode] .craft-sense-base { background: var(--paper-line); }
 html .bench[data-mode] .mix-life-preview { border-top-color: var(--paper-line); }

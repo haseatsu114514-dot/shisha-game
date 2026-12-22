@@ -2,20 +2,20 @@
 
 オーナー「あとミモザとかコスプレキャラも新しいつむぎに合わせて練り直して」（2026-12-19）。つむぎがPLの4冊の役（各2案・計8枚）を、新しいつむぎ（赤い服・目にハイライトなし・好きな香りはローズ・猫の役なし・紫やラベンダーなし）に合わせて練り直した。役の中身は台帳 TSG52、絵の一覧は #5690。
 
-今の8枚のうち6枚は旧い見た目（目にキャッチライトがある・ベレー帽とパレット・猫耳フード・肩に猫）で、2枚（ネル・アイビー）は新しい役なので絵がない。絵が無い役は、遊ぶと役の枠に「衣装未収録」が出る（遊ぶことはできる）。
+**収録済み**。PLの旧衣装6枚を差し替え、ネルとアイビーを追加した。『星の駅の煙職人ロボ』は本棚に戻さず、原画とゲーム用画像を保管する。『荊姫は、まだ起きたくない』ではGMのつむぎが、侍女ロゼ（`maid`）、庭師のおばあさん（`gardener`）、料理番のおかみ（`cook`）、荊姫（`princess`）に扮する。
 
 ## 前提
 
-- **顔はオーナーが作る新しい立ち絵（TSG07）に合わせる**。新しい立ち絵が決まるまで生成しない。生成のときは、新しい立ち絵を本人の参照として必ず添付する。
+- **顔は新しい立ち絵（TSG07・v7）に合わせる**。本人の参照は `remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_normal.webp`。
 - 画風・頭身は `docs/portrait_standard.md` §3 の STYLE STANDARD（小柄組なので約5.8頭身）。ただし**つむぎの目にはハイライト（キャッチライト）を入れない**（目の光が戻るのは第4章の決勝の後。TRPGの衣装はそれより前にも出る）。
 - 縮尺と画風の参照に、同じ本の既存の衣装を1枚添付する（例: 普通の一台なら `remake/img/ui/trpg/costumes/ordinary-cup/hajime_apprentice.webp`）。足元の高さと人物の大きさをそろえる。
 - 紫・藤・ラベンダー・ライラックを使わない（TSG40）。差し色はくすんだ薔薇の赤（ワインレッド寄り）。薔薇は棘のある蔓・小さな蕾・鉢植えで小さく入れ、一輪の真っ赤な薔薇を気取って持たせない（TSG21）。猫・猫耳・尻尾・肉球の意匠を入れない（TSG06）。
 - 文字・数字・ロゴ・記号を描かない（番号札・名札・画面・本の表紙も無地）。
 
-## 受け取った後
+## 組み込み
 
 1. 台紙つきの原画を `asset_sources/trpg-costumes/backing/<シナリオ>/tsumugi_<役>.webp` に置き、`README.md` の「新しい役衣装を足す時」の手順で背景を抜く。
-2. ゲーム用を `remake/img/ui/trpg/costumes/<シナリオ>/tsumugi_<役>.webp` に置く。新しい2枚（`ordinary-cup/tsumugi/nel`・`smoke-robot/tsumugi/ivy`）は `remake/js/trpg/costumes.js` の `COSTUME_KEYS` と `frames.json` に足す（`node remake/test/trpg_face_scale.mjs` が両方の一致を確かめる）。
+2. ゲーム用を `remake/img/ui/trpg/costumes/<シナリオ>/tsumugi_<役>.webp` に置く。ネル・アイビーと荊姫の4役は `remake/js/trpg/costumes.js` の `COSTUME_KEYS` と `frames.json` に足す（`node remake/test/trpg_face_scale.mjs` が両方の一致を確かめる）。
 3. 使わなくなった `ordinary-cup/tsumugi_leaf.webp`（猫耳フード）と `smoke-robot/tsumugi_konoha.webp`（肩に猫）は、常連Bの代役 `regularb_leaf` が残るので、つむぎの分だけ外す。
 4. ブラウザの `remake/test/browser/trpg.mjs` の `staging-incarnation-layers-and-cutin`（seed 54 でネルが出る）の期待値を「衣装未収録」から衣装ありに戻す。
 
@@ -32,9 +32,9 @@
 | 星の駅の煙職人ロボ（`smoke-robot`） | ルナ「展望デッキの記録係」 | 毎晩同じ時刻に星を記録する。好きなのはばら星雲 | 濃紺に近い黒のつなぎ、くすんだ薔薇色の細い縁取り、腕に赤い花のような星雲の丸いワッペン（文字なし）。無地の記録板を両手で持つ |
 | 〃 | アイビー「温室の薔薇番」 | 駅の温室で薔薇を一鉢だけ育てている。まだ一度も枯らしていない | 生成りのつなぎ、膝と肘にくすんだ薔薇色の当て布、園芸手袋、ベルトに小さなじょうろ。素焼きの小さな鉢を両手で抱える（低い薔薇の株に小さな蕾がいくつかと、半分開いた花が一つ。茎に棘が見える。長い茎の一輪にしない） |
 
-## Codex用の依頼文
+## Codex用の依頼文（個別の再生成用）
 
-新しい立ち絵（TSG07）が決まってから、1回の生成で1枚ずつ使う。添付は「新しい立ち絵（本人）」「同じ本の既存の衣装1枚（縮尺・画風）」の2枚。
+1回の生成で1枚ずつ使う。添付は「新しい立ち絵（本人）」「同じ本の既存の衣装1枚（縮尺・画風）」の2枚。
 
 ```
 Reference images: [1] Tsumugi's new standing sprite = identity (face, hair, body proportions; keep them exactly). [2] An existing TRPG costume sprite from the same scenario = scale, framing, line and color style only (do not copy its clothes or character).

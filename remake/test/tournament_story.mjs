@@ -6,8 +6,8 @@ import { tournamentStoryDialogue } from '../js/craft/tournament-story-data.js';
 import { feedbackLine, evaluationOf } from '../js/craft/feedback.js';
 const dialogues = JSON.parse(fs.readFileSync(new URL('../../data/dialogue/tournament_craft.json',import.meta.url))).dialogues;
 Object.assign(DB.dialogues,Object.fromEntries(dialogues.map(d=>[d.dialogue_id,d])));
-DB.flavorById = { mint:{short_name:'ミント',heat_tolerance:1}, strawberry:{short_name:'ストロベリー',heat_tolerance:1.2} };
-const cs={chapter:1,mix:{mint:8,strawberry:4},pack:'normal',tournamentStory:{servedAroma:85,seen:[]}};
+DB.flavorById = { mint:{short_name:'ミント',heat_tolerance:1}, afsahr_strawberry:{short_name:'ストロベリー',heat_tolerance:1.2} };
+const cs={chapter:1,mix:{mint:8,afsahr_strawberry:4},pack:'normal',tournamentStory:{servedAroma:85,seen:[]}};
 const text=(event,c=cs,r=()=>0)=>tournamentStoryDialogue(c,event,r).lines.map(l=>l.text).join('\n');
 for (const chapter of [1,2,3]) {
  const c={...cs,chapter}; assert.match(text('opening',c),chapter===1?/なる、アダム、みんと/:chapter===2?/ストロベリー/:/洞吹、スティーブ、ヴォルク/);
@@ -34,8 +34,8 @@ for (const [pack,expected] of [['fluffy',/ふわっと/],['normal',/均等/],['f
  const lines=text('packed',{...cs,pack});assert.match(lines,expected);assert.match(lines,/ミント 8g、ストロベリー 4g/);
  assert(!/成功|失敗|完璧/.test(lines));
 }
-assert.match(text('packed',{...cs,mix:{mint:12,strawberry:0}}),/一本で/);
-assert(!text('packed',{...cs,mix:{mint:12,strawberry:NaN}}).includes('NaN'));
+assert.match(text('packed',{...cs,mix:{mint:12,afsahr_strawberry:0}}),/一本で/);
+assert(!text('packed',{...cs,mix:{mint:12,afsahr_strawberry:NaN}}).includes('NaN'));
 for (const r of [0,.34,.99]) assert.equal(tournamentStoryDialogue(cs,'waiting',()=>r).lines.length,5);
 const b=temperatureBands(cs),good={temp:b.center},hot={temp:b.ideal[1]+.01},cold={temp:b.ideal[0]-.01};
 const base={...cs,pull:good,careHistory:[good,good]};
@@ -220,7 +220,7 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
   assert(d.lines.some(l=>l.speaker==='da_silva')&&d.lines.some(l=>l.speaker==='emil'),'chapter4 packed uses its judges');
   assert.match(d.lines.map(l=>l.text).join('\n'),expected);assert.match(d.lines.map(l=>l.text).join('\n'),/ミント 8g、ストロベリー 4g/);
  }
- assert(!lines('packed',undefined,{...c4,mix:{mint:12,strawberry:NaN}}).includes('NaN'));
+ assert(!lines('packed',undefined,{...c4,mix:{mint:12,afsahr_strawberry:NaN}}).includes('NaN'));
  // 蒸らしの間は、なる・王煙楼・シェイクの三人それぞれの待ち方を見せる。
  for (const r of [0,.34,.99]) {
   const d=tournamentStoryDialogue(c4,'waiting',()=>r),text=d.lines.map(l=>l.text).join('\n');

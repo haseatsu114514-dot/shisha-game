@@ -71,6 +71,8 @@ for (const [shop, id] of Object.entries(BATTLE_SHOPS)) {
   assert.equal(entry(s, shop), null);
 
   const text = (value, hearts) => battlePromiseAtVisit(value, shop, hearts, dialogues).dialogue.lines.map(l => l.text).join("");
+  const won = { ...s, flags: { ...s.flags, _battle_wins: { [id]: true } } };
+  assert.equal(battlePromiseAtVisit(won, shop, 2, dialogues), null, "約束だけ欠けた旧セーブでも勝利済みなら誘わない");
   const normal = text(s, 2);
   assert.match(normal, motifs[id]);
   assert.equal(text(s, 5), normal);
@@ -78,7 +80,15 @@ for (const [shop, id] of Object.entries(BATTLE_SHOPS)) {
   assert.match(recovering, /味が戻ったら|分かるようになったら/);
   if (id === "naru") {
     assert.doesNotMatch(normal, /再戦/);
-    assert.match(text({ ...s, flags: { _ch1_mid: { naruMatch: true, feedbackRead: true } } }, 2), /再戦/);
+    const fought = { _ch1_mid: { naruMatch: true, feedbackRead: true } };
+    assert.match(text({ ...s, flags: fought }, 2), /再戦/);
+    // DAY7で勝った後も、ノートの話は普段の会話として一度だけ読める。再戦の約束はしない（#5938）。
+    const beaten = { ...fought, _battle_wins: { naru: true } };
+    const calm = text({ ...s, flags: beaten }, 2);
+    assert.match(calm, /ノートの真ん中/);
+    assert.doesNotMatch(calm, /再戦|練習しよう/);
+    assert.equal(battlePromiseAtVisit({ ...s, flags: { ...beaten, _battle_promises: { naru: true } } }, shop, 2, dialogues), null);
+    assert.equal(battlePromiseAtVisit({ ...s, chapter: 2, flags: { ...beaten, _ch2_taste_distant: true } }, shop, 2, dialogues), null, "味が戻るまで待つ");
   }
   if (id === "minto") assert.doesNotMatch(normal + recovering, /栞|しおり|お姉さん/);
 

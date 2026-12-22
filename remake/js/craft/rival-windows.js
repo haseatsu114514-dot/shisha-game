@@ -24,11 +24,11 @@ const flat = (q) => () => q;
  */
 export const RIVAL_LINEUPS = Object.freeze({
   1: Object.entries(CH1_RIVALS).map(([id, r]) => ({ id, score: (step) =>
-    ({ holes: r[0], heat: r[1], steam: r[2], pull: r[2], care: r[4], care1: r[3], care2: r[4] })[step] })),
+    ({ holes: r[0], heat: r[1], steam: r[2], pull: r[2], care: r[4], care1: r[3], care2: r[4], care3: r[4] })[step] })),
   2: Object.entries(CH2_RIVALS).map(([id, q]) => ({ id, score: flat(q) })),
   3: Object.entries(CH3_RIVALS).map(([id, q]) => ({ id, score: flat(q) })),
   4: Object.entries(CH4_RIVAL_CURVE).map(([id, c]) => ({ id, score: (step) =>
-    ({ holes: c[0], heat: c[0], steam: c[1], pull: c[2], care: c[3], care1: c[3], care2: c[3] })[step] })),
+    ({ holes: c[0], heat: c[0], steam: c[1], pull: c[2], care: c[3], care1: c[3], care2: c[3], care3: c[3] })[step] })),
 });
 
 export const rivalLineup = (cs) => (cs?.mode === "tournament" ? RIVAL_LINEUPS[cs.chapter] || null : null);

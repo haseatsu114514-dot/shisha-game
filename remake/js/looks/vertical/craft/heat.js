@@ -31,6 +31,16 @@ export function coalLayers(type, live) {
   return layers;
 }
 
+/**
+ * 焼け色の変数を書く相手。ボタンに書くと、火の粉や揺らぎなど色を使わない部品まで毎コマ計算し直しになるので、使う部品にだけ書く
+ * （どの部品がどの変数を使うかは css/look-vertical-craft.css の .vtc-c-*・.vtc-fire-glow。灰の間の縮みは全部の絵が使う）。
+ */
+function inkTargets(button) {
+  const pick = (...names) => names.flatMap(name => [...button.querySelectorAll(name)]);
+  return [["--red", pick(".vtc-c-lit", ".vtc-c-seat")], ["--hot", pick(".vtc-c-hot", ".vtc-fire-glow")],
+    ["--dust", pick(".vtc-c-dust", ".vtc-fire-glow")], ["--ash", pick("img")], ["--white", pick("img")]];
+}
+
 /** 炭選びから取り出す瞬間まで、同じ作業台を使う。 */
 export function heatScene() {
   const glow = el("i.vtc-heat-glow");
@@ -76,7 +86,7 @@ export const heatView = {
         // 本編と同じく、押した瞬間に取る（離すまで待たない）。キーボードの決定でも取れる
         button.addEventListener("pointerdown", (event) => { if (event.button === 0) { event.preventDefault(); pick(i); } });
         button.addEventListener("click", (event) => { if (event.detail === 0) pick(i); });
-        return { button, live, taken: false, phase: null, pikan: null };
+        return { button, live, taken: false, phase: null, pikan: null, inks: inkTargets(button), shown: {} };
       });
       stove.replaceChildren(stove.firstElementChild, ...coals.map((coal) => coal.button));
     }
@@ -100,9 +110,11 @@ export const heatView = {
       coals.forEach(coal => {
         const { live, button } = coal;
         if (coal.taken) return;
-        for (const name of ["--red", "--hot", "--dust", "--ash", "--white"]) {
+        for (const [name, nodes] of coal.inks) {
           const opacity = live.colors[name] || "";
-          if (button.style.getPropertyValue(name) !== opacity) button.style.setProperty(name, opacity);
+          if (coal.shown[name] === opacity) continue;
+          coal.shown[name] = opacity;
+          for (const node of nodes) node.style.setProperty(name, opacity);
         }
         if (coal.phase !== live.phase) { coal.phase = live.phase; button.dataset.phase = coal.phase; }
         const pikan = live.pikan;

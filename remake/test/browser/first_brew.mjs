@@ -176,7 +176,11 @@ await suite("first-brew", async check => {
     const before = await sample(); await page.keyboard.down("ArrowRight"); await page.waitForTimeout(1500);
     assert.deepEqual(await sample(), before);
     await page.keyboard.up("ArrowRight");
-    await guide(page).click(); await page.keyboard.down("ArrowRight"); await page.waitForTimeout(600);
+    await guide(page).click();
+    // details の toggle で入力の停止が解ける。click 直後はまだ矢印キーを受け取れないことがある。
+    await page.waitForFunction(() => document.querySelector('.bench')?.dataset.helpPaused === 'false'
+      && document.querySelector('.bench-panel')?.inert === false);
+    await page.keyboard.down("ArrowRight"); await page.waitForTimeout(600);
     assert.notDeepEqual(await sample(), before);
     await page.waitForFunction(heart => document.querySelector('.dodge-heart').style.transform !== heart, before.heart);
     await page.keyboard.up("ArrowRight");
@@ -399,6 +403,8 @@ await suite("first-brew", async check => {
     assert.equal(await page.evaluate(() => T.core.state.tournament.losses), 1);
     await shot(page, "continue-assist-question");
     await page.locator('[data-test="retry-assist-yes"]').click();
+    await page.locator('[data-test="retry-entrance"]').waitFor();
+    await page.locator('[data-test="retry-craft"]').click();
     await page.locator('.bench[data-mode="tournament"]').waitFor({ timeout: 45000 });
     assert.match(await page.locator(".bench-mode").innerText(), /今回のみイージー/);
     assert.equal(await page.evaluate(() => T.core.state.tournament.retryAssist), true);

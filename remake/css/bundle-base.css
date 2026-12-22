@@ -9,17 +9,17 @@
 /* 本文・通常UIは1書体に統一（オーナー指定・2026-09-28）。書体は 2026-11-20 にオーナー指定で
    Noto Sans JP（SIL OFL・remake/fonts/ に同梱）へ変更（しっぽり明朝 B1 は見づらいとの再選定）。
    内部名 "Suien Gothic" は JS 側の参照名として据え置く。
-   端末やネットワークで見た目が変わらないよう、外部フォントは読まない。太さは 500 / 700 の2段で、
-   800〜900 の指定は 700 のフェイスで受ける（重さ対策で Black 相当の3段目は持たない）。
-   サブセットは従来と同じ字種（ゲーム内使用文字＋安全集合）に絞ってある。
-   Noto Sans JP に無い ≒（U+2252）だけは Zen Kaku Gothic New の補完フェイスで受ける
+   端末やネットワークで見た目が変わらないよう、外部フォントは読まない。
+   599以下の指定には600に固定したMedium、600〜900には太さを指定できるBoldを使う。
+   ゲームの使用文字と収録済みの字種を引き継ぐ。Noto Sans JP にない ı と ≒ は
+   Zen Kaku Gothic New の補完フェイスで受ける。
    （範囲の正本は remake/fonts/supplement-ranges.txt、生成は remake/tools/build_font.py） */
-@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Medium.woff2?v=20261122") format("woff2"); font-weight: 100 599; font-display: block; }
-@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Bold.woff2?v=20261122") format("woff2"); font-weight: 600 900; font-display: block; }
-@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Supp-Medium.woff2?v=20261122") format("woff2"); font-weight: 100 599; font-display: block; unicode-range: U+2252; }
-@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Supp-Bold.woff2?v=20261122") format("woff2"); font-weight: 600 900; font-display: block; unicode-range: U+2252; }
-@font-face { font-family: "Suien Title"; src: url("../fonts/Title-Medium.woff2?v=20261122") format("woff2"); font-weight: 100 599; font-display: block; }
-@font-face { font-family: "Suien Title"; src: url("../fonts/Title-Bold.woff2?v=20261122") format("woff2"); font-weight: 600 900; font-display: block; }
+@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Medium.woff2?v=20261222") format("woff2"); font-weight: 100 599; font-display: block; }
+@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Bold.woff2?v=20261222") format("woff2"); font-weight: 600 900; font-display: block; }
+@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Supp-Medium.woff2?v=20261222") format("woff2"); font-weight: 100 599; font-display: block; unicode-range: U+0131,U+2252; }
+@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Supp-Bold.woff2?v=20261222") format("woff2"); font-weight: 600 900; font-display: block; unicode-range: U+0131,U+2252; }
+@font-face { font-family: "Suien Title"; src: url("../fonts/Title-Medium.woff2?v=20261222") format("woff2"); font-weight: 100 599; font-display: block; }
+@font-face { font-family: "Suien Title"; src: url("../fonts/Title-Bold.woff2?v=20261222") format("woff2"); font-weight: 600 900; font-display: block; }
 /* HUDの日付・時間帯などのドット書体（DotGothic16・SIL OFL）。廃止した予告のCSSから移した。 */
 @font-face { font-family: "Suien Dot"; src: url("../../assets/fonts/DotGothic16-Regular.woff2?v=20261122") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
 /* フレーバーカードのペン字手書き書体（Klee One SemiBold・SIL OFL 1.1・remake/fonts/ に同梱）。カード表示時のみ読み込む。 */
@@ -262,6 +262,16 @@ body[data-weather="outdoor"][data-weather-sky="day"] #bg .bg-img.show:not([data-
   width: 2px;
   background: linear-gradient(transparent, #cfeaff87 63%, #f6fcfff7 92%, #c6e2f5ac);
 }
+/* 近くを横切る数粒だけ、同じ風で角度をゆっくり変える。 */
+.weather-sheet:not([data-view="map"]) .weather-drop[data-depth="near"] {
+  animation-name: scene-rainfall, rain-wind;
+  animation-timing-function: linear, ease-in-out;
+}
+@keyframes rain-wind {
+  0%, 100% { rotate: -1deg; }
+  36% { rotate: 3deg; }
+  73% { rotate: -2.5deg; }
+}
 /* 細かい随伴粒は同じ雨筋の一部。アニメーションの数は増やさずに凹凸の多い街並みでも読めるように。 */
 .weather-drop[data-depth="mid"]::after,
 .weather-sheet[data-view="map"] .weather-drop[data-depth="near"]::after {
@@ -322,9 +332,96 @@ body[data-weather="outdoor"][data-weather-sky="day"] #bg .bg-img.show:not([data-
   20%, 100% { opacity: 0; transform: translate(-5px, 0); }
 }
 
-/* 室内には通り雨を流さず、ガラスについた小粒だけが時折ゆっくり伝う。 */
-.weather-sheet.window {
-  background: linear-gradient(155deg, #b9e3ff13, #4d70931f);
+/* 雨天専用の原画は灯りと濡れた石の明るさを残す。 */
+[data-place="temple"] .weather-sheet.outdoor { background: linear-gradient(#1d385027, transparent 70%); }
+[data-time="night"] .weather-mist { opacity: .35; }
+[data-time="night"] .outdoor .weather-drop:nth-child(4n) {
+  background: linear-gradient(transparent, #ffe1ab9c 88%, transparent);
+}
+
+/* 背景と同じ cover の面。反射は動かさず、上の波紋と短い光だけを動かす。 */
+/* 雨で明るくなる路面は空の色、夜は周りの街灯の色を拾う。木立の下は弱くする。 */
+.weather-ground { position: absolute; inset: 0; --puddle: #b8defb94; }
+[data-time="night"] .weather-ground { --puddle: #ffca82ad; }
+[data-place="park"] .weather-ground { --puddle: #c8e2f472; }
+.weather-ground:not([data-surface="road"]):not([data-surface="steps"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--pools);
+  mask-image: repeating-linear-gradient(#000b, #000 1px, #0004 2px, #0007 4px, #000c 6px);
+}
+.weather-ground[data-surface="road"] {
+  clip-path: polygon(65% 58%, 68.6% 58%, 76.5% 100%, 14% 100%, 47.5% 74%, 56% 67%);
+  background: #12233c70;
+}
+.weather-ground[data-surface="road"]::before,
+.weather-ground[data-surface="road"]::after {
+  content: "";
+  position: absolute;
+  inset: 58% 0 0;
+}
+.weather-ground[data-surface="road"]::before {
+  background: var(--wet-art, none) center 31% / 100% 238%;
+  transform: scaleY(-1);
+  filter: blur(1.5px) saturate(1.18);
+  opacity: .55;
+  mask-image: repeating-linear-gradient(#000b, #000 1px, #0008 2px, #000c 4px, #0006 5px);
+}
+.weather-ground[data-surface="road"]::after {
+  background: radial-gradient(ellipse 9% 95% at 64% 44%, #d6efff87, transparent),
+    radial-gradient(ellipse 2% 48% at 44% 90%, #ffcca54d, transparent);
+}
+[data-time="night"] .weather-ground[data-surface="road"]::after {
+  background:
+    radial-gradient(ellipse 3% 59% at 43% 97%, #ffac42aa, transparent),
+    radial-gradient(ellipse 2% 45% at 51% 60%, #ffb960a8, transparent),
+    radial-gradient(ellipse 1.5% 30% at 57% 43%, #ffb869be, transparent),
+    radial-gradient(ellipse 2% 26% at 63% 24%, #ffcf96a1, transparent);
+  mask-image: repeating-linear-gradient(#0003, #000b 1px, #0004 3px, #0003 6px, #000 7px);
+  animation: road-glint 2.7s ease-in-out infinite alternate;
+}
+@keyframes road-glint {
+  0%, 67% { opacity: .66; }
+  41%, 100% { opacity: 1; }
+}
+
+/* 観音堂の軒から石段まで。着水の時刻は会話の雨だれの音と共通。 */
+.weather-eave {
+  position: absolute; left: 45.8%; top: 36%; height: 36%; width: 2px;
+}
+.weather-eave::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 5%;
+  border-radius: 50%; background: linear-gradient(transparent, #fff2cd);
+  animation: eave-fall .33s ease-in both;
+}
+@keyframes eave-fall {
+  from { transform: scaleY(.32); }
+  96% { opacity: 1; }
+  to { transform: translateY(1900%); opacity: 0; }
+}
+.weather-eave::after {
+  content: ""; position: absolute; left: -12px; bottom: -3px; width: 24px; height: 5px;
+  border-radius: 50%; border: 1px solid #ffefc5; box-shadow: 0 0 3px #ffe0ab87;
+  animation: scene-rain-ring .92s .25s linear both;
+}
+
+/* 窓から差す昼の日光だけを抑える。曇天差分・夜景・窓のない部屋はそのまま。 */
+[data-mode="indoor"][data-sky="day"]:not(:empty) {
+  background: linear-gradient(168deg, #243a5859, #42597a30 60%, #1a27411c);
+}
+[data-mode="indoor"][data-sky="day"] .weather-sheet.window {
+  background: radial-gradient(ellipse 50% 50%, #354f7348, transparent);
+}
+
+/* ガラスに留まった細かい粒。位置は窓ごとに異なり、小さな光とその下の影をまとめて描く。 */
+.weather-sheet.window::before {
+  content: "";
+  position: absolute;
+  width: 1.8px;
+  height: 2.4px;
+  border-radius: 50%;
+  box-shadow: var(--beads);
 }
 .weather-sheet.window .weather-drop {
   width: 1px;
@@ -342,15 +439,34 @@ body[data-weather="outdoor"][data-weather-sky="day"] #bg .bg-img.show:not([data-
   border-radius: 60% 60% 50% 50%;
   box-shadow: inset 1px 1px #e6f9ffba, inset -1px -1px #17365685, 0 1px 1px #21385663;
 }
+/* 車窓の下辺に沿って切る。走る列車のガラスでは風を受けて雫が斜めに伸びる。 */
+[data-mode="indoor"][data-place="train"] .weather-sheet.window {
+  clip-path: polygon(0 0, 100% 0, 100% 99%, 3% 56%, 0 51%);
+  background: linear-gradient(95deg, transparent, #354f7359 9%, #354f733d);
+}
+[data-place="train"] .window .weather-drop {
+  animation-name: train-window-bead;
+  width: 1.5px;
+  height: calc(var(--length) * 2);
+}
+@keyframes train-window-bead {
+  from { transform: translate(24cqh, calc(-50cqh - 42px)) rotate(23deg); }
+  43% { transform: translate(3cqh, -9cqh) rotate(28deg); }
+  52% { transform: translate(2cqh, -8cqh) rotate(25deg); }
+  to { transform: translate(-23cqh, 52cqh) rotate(21deg); }
+}
 @keyframes scene-window-bead {
   from { transform: translateY(calc(-50cqh - 24px)); }
-  37% { transform: translateY(-12cqh); }
-  55% { transform: translateY(-9cqh); }
+  22% { transform: translate(-1px, -28cqh); }
+  44% { transform: translate(-1px, -26cqh); }
+  56% { transform: translate(1px, -5cqh); }
+  72% { transform: translate(1px, -3cqh); }
   to { transform: translateY(51cqh); }
 }
 @media (prefers-reduced-motion: reduce) {
   .weather-drop, .weather-ripple { animation: none; display: none; }
-  .weather-mist { animation: none; }
+  .weather-mist, [data-time="night"] .weather-ground[data-surface="road"]::after { animation: none; }
+  .weather-eave { display: none; }
 }
 
 /* ---------------------------------------------------------------- 背景 */
@@ -685,11 +801,11 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
 @media (prefers-reduced-motion: reduce) {
   .station-tablet-boot, .station-tablet-boot::before, .station-tablet-boot :is(.boot-plate, .boot-line) { transition: none; }
 }
-/* 審査員データは店頭も大会当日も、同じ青緑と真鍮の枠と「閉じる」で包む。 */
-.judge-guide:is(.water-judge-guide, .judge-intro-screen)[open] { border-color: #a49165; background: #12282c; }
-/* 大会当日（水入れ前・本戦の紹介）は中身の高さ（--fit）に合わせる。測り終えるまでは見せず、合わせた大きさで浮かび上がる。 */
-.judge-guide:is(.water-judge-guide, .judge-intro-screen)[open] { height: min(94dvh, 920px, calc(var(--fit, 920px) + 64px)); transition: opacity .25s ease-out; }
-.judge-guide:is(.water-judge-guide, .judge-intro-screen):not([data-fitted]) { opacity: 0; }
+/* 大会当日の審査員紹介も店頭と同じ青緑と真鍮の枠で包む。 */
+.judge-guide.judge-intro-screen[open] { border-color: #a49165; background: #12282c; }
+/* 本戦の紹介は中身の高さ（--fit）に合わせる。測り終えるまでは見せず、合わせた大きさで浮かび上がる。 */
+.judge-guide.judge-intro-screen[open] { height: min(94dvh, 920px, calc(var(--fit, 920px) + 64px)); transition: opacity .25s ease-out; }
+.judge-guide.judge-intro-screen:not([data-fitted]) { opacity: 0; }
 .judge-guide-close {
   justify-self: center; min-width: 132px; padding: 0 22px; border: 1px solid #a49165; border-radius: 22px;
   color: #fff5df; background: #1b3435; font-size: 15px; font-weight: 700;

@@ -1,5 +1,4 @@
 import { portraitOnly, stageParked } from "../core/portrait-mode.js";
-import { completeRecipeNote, recipeGiftNote, sceneRecipeNote } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -20,13 +19,14 @@ import { loadVnFonts } from "../core/vn-fonts.js";
 import { state, markMet, STAT_EN, timeOfDay, config, currentAutoSaveSource } from "../core/state.js";
 import { on } from "../core/bus.js";
 import { applyStats, gainAffinity, addMoney, affinityLevel, earnSceneCompletion } from "../core/stats.js";
-import { setBg, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
-import { SE, playSe, playBgm, preloadBgm, requestedBgm, duckBgm } from "../core/audio.js";
+import { setBg, syncRainSound, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
+import { SE, playRainDrip, playSe, playBgm, preloadBgm, requestedBgm, duckBgm } from "../core/audio.js";
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
 import { createTypedHtml } from "./typed-html.js";
 import { rememberRelationship, relationshipReflectionLines } from "../core/relationships.js";
+import { recordRelationshipDigests } from "../core/relationship-digests.js";
 import { needsIntro, playIntro, prefetchIntro, markIntroSeen, introSeenKey } from "./intro.js";
 import { buyKeepsake } from "../core/keepsakes.js";
 import { chekiShot, limeExchange, purikuraShot, sceneMoment, gazeCutin } from "../core/scene-motions.js";
@@ -168,6 +168,7 @@ function queuedLines(id, lines, branch = "main") {
   });
 }
 function insertBranch(r, key) {
+  r.noteTaken?.(key);
   r.queue.unshift(...queuedLines(r.currentId, r.branches[key], key));
 }
 
@@ -466,6 +467,15 @@ export function play(idOrDlg, opts = {}) {
       speaker: "",
       openLockUntil: performance.now() + 320,
       visited: [dlg.dialogue_id || ""],
+      // その台本で通った枝（branches のキー・条件や選択で飛んだ先の台本ID）。読んだ枝に合うダイジェストを選ぶ（#5332）。
+      // 関数を切り出して試す検査の仮の running には無いので、呼ぶ側は noteTaken?.() で呼ぶ。
+      taken: new Map(),
+      noteTaken(key) {
+        if (!this.currentId || !key) return;
+        if (!this.taken.has(this.currentId)) this.taken.set(this.currentId, new Set());
+        this.taken.get(this.currentId).add(key);
+      },
+      toEnd: opts.toLine == null, // 台本の最後まで読む再生か（途中で区切る再生はダイジェストを残さない）
       ready: false, // 背景・立ち絵の読み込み待ちの間は送らない
       context: sceneContext(dlg), // 公私の文脈（名前欄・ログの呼び名）。jump 先の metadata で切り替わる
       bgmBefore: requestedBgm(), // metadata.bgm で曲を替えた会話は、終わったらこの曲へ戻す
@@ -494,6 +504,7 @@ export function play(idOrDlg, opts = {}) {
     }
     setNext(false);
     hideShishaDiagram(); // 前の場面やLOAD前の図解を残さない（#1128）
+    layers.vn.classList.remove("sumi-lesson"); // 講座の鍵も残さない（#5954）
     setCinemaScreen(null); // 映画館のスクリーンは、screen 行が来るまで作品の代表の場面を流す（#4484・BGU18）
     const meta = dlg.metadata || {};
     const bg = opts.bg || meta.bg;
@@ -536,6 +547,7 @@ export function play(idOrDlg, opts = {}) {
       me.ready = true;
       layers.vn.classList.add("active");
       document.body.classList.add("in-vn");
+      syncRainSound();
       next();
     });
   });
@@ -661,6 +673,22 @@ function completeDialogueAffinity(r) {
   }
 }
 
+// 軒下に入る行から、次の「一、二、三」まで。読んでいる人の操作を待たせない。
+async function templeDrips(r) {
+  const active = () => running === r && !skipMode && !vnTest.turbo && !document.hidden
+    && r.currentId === "kannon_rain_drops" && (isActiveDialogueLine(1) || isActiveDialogueLine(2))
+    && layers.weather?.dataset.place === "temple";
+  for (let i = 0; i < 3 && active(); i++) {
+    const ground = document.querySelector('.vt-shell[data-scene="vn"] .vt-bg .weather-ground[data-surface="steps"]');
+    const drop = ground && !reducedMotion() ? el("i.weather-eave") : null;
+    if (drop) ground.append(drop);
+    await sleep(330);
+    if (active()) playRainDrip();
+    await sleep(590);
+    drop?.remove();
+  }
+}
+
 function finish(cancelled = false) {
   const r = running;
   running = null;
@@ -675,17 +703,14 @@ function finish(cancelled = false) {
   if (!cancelled) completeDialogueAffinity(r);
   if (!cancelled && r.dlg.growth_stats) applyStats(r.dlg.growth_stats);
   if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById));
-  if (!cancelled && r.owner === state) for (const { recipe, note } of r.recipeNotes || []) {
-    if (completeRecipeNote(state, recipe, note)) {
-      const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
-      toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
-    }
-  }
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);
+  // 好感度イベントを最後まで読んだら、読んだ枝のダイジェストを残す（#5332）。中断・LOAD後の古い会話では残さない。
+  if (!cancelled && r.toEnd && r.owner === state) recordRelationshipDigests(state, r.visited, r.taken);
   if (!cancelled && r.growthScene) earnSceneCompletion(r.growthKey || r.id, r.owner);
   layers.vn.classList.remove("active");
   hideLog();
   document.body.classList.remove("in-vn", "vn-open", "vn-lift-props");
+  syncRainSound();
   hidePortraitCg();
   if (dom.direct) Object.assign(dom.view, { cg: null, diagram: null, scent: null });
   else {
@@ -695,6 +720,7 @@ function finish(cancelled = false) {
   clearPortraits();
   cutin?.clear();
   hideShishaDiagram(); // 会話終了（SKIP/キャンセル含む）で図解を片付ける（#1128）
+  layers.vn.classList.remove("sumi-lesson"); // 講座の鍵も外す（#5954）
   dropPosterShelf(); // 縦画面の上の絵へ移したポスター棚も残さない
   setCinemaScreen(null, { redraw: false }); // 紙芝居の場面は会話の中だけ。次に映画館を描く時は代表の場面から
   if (!dom.direct) dom.effect.dataset.effect = "";
@@ -785,7 +811,7 @@ function next() {
         c_station_judges: () => import("../craft/judge-guide.js")
           .then(({ showStationJudges }) => showStationJudges(r.owner, r.assetWait.signal))
           .catch(error => warnVn("c-station-judges", error.message)),
-        // judge_card: 本戦の審査員紹介で、店頭・水入れ前と同じ審査員カードを会場の背景で映す。char_id なしは審査席の一覧
+        // judge_card: 本戦の審査員紹介で、店頭と同じ審査員カードを会場の背景で映す。char_id なしは審査席の一覧
         judge_card: () => import("../craft/judge-guide.js")
           .then(({ showJudgeIntroduction }) => showJudgeIntroduction(r.owner, line.char_id, r.assetWait.signal))
           .catch(error => warnVn("judge-card", error.message)),
@@ -797,7 +823,7 @@ function next() {
         // "brief": true はプチ修羅場の短い版
         gaze: () => gazeCutin(r.cast || (state.lovers || []).filter((id) => state.met?.[id]), { brief: line.brief === true }) }[line.id];
       if (!run) continue;
-      // 審査員紹介のカードは SKIP 中と、カード以外を見る自動テストでは出さない（同じデータは水入れ前の「審査員データ」で開ける）
+      // 審査員紹介のカードは SKIP 中と、カード以外を見る自動テストでは出さない。
       if (line.id === "judge_card" && (skipMode || vnTest.skipJudgeCard)) continue;
       if (line.id === "lime") {
         const key = `_lime_exchange_shown_${line.char_id}_${line.context || "work"}`;
@@ -939,8 +965,10 @@ function handleCondition(line) {
   }
   const key = String((ok ? line.next_true : line.next_false) || "");
   // 単独で条件関数を使うデータ検証では currentId が無い。実再生時だけ既読キーを付ける。
-  if (key && running.branches[key]) running.queue.unshift(...(running.currentId ? queuedLines(running.currentId, running.branches[key], key) : running.branches[key]));
-  else if (key && DB.dialogues[key]) return jumpTo(key);
+  if (key && running.branches[key]) {
+    running.noteTaken?.(key);
+    running.queue.unshift(...(running.currentId ? queuedLines(running.currentId, running.branches[key], key) : running.branches[key]));
+  } else if (key && DB.dialogues[key]) { running.noteTaken?.(key); return jumpTo(key); }
   else if (key) warnVn("branch-unresolved", key);
 }
 
@@ -951,13 +979,6 @@ function applyLine(line) {
 }
 
 function onNote(line) {
-  // レシピのメモは通った行だけを読了まで預かる。中断・LOADでは何も付けない。
-  const note = line.note_id;
-  const recipe = note && DB.recipes.find(r => recipeGiftNote(r) === note || sceneRecipeNote(r) === note || r.memo_after?.note === note);
-  if (recipe) {
-    (running.recipeNotes ||= []).push({ recipe, note });
-    return;
-  }
   state.flags[`_note_${line.note_id}`] = true;
   toast(`📝 メモした ──「${line.label || "話の要点"}」`, { kind: "good", se: "page" });
 }
@@ -1115,6 +1136,22 @@ function introThenShow(line, show = showLine) {
   })();
 }
 
+/** 図解の表示・段階・片付け（#1128）と、講座中の立ち絵の鍵（#5954）を一緒に切り替える。
+ * "show" の回はボード自体の滑りも省く（still）。鍵 .sumi-lesson は #vn と、縦画面の写しが
+ * 自分の絵の場所へ付け直すための元として使う。 */
+function applyDiagram(step) {
+  const still = reducedMotion() || skipMode || vnTest.turbo || step === "show";
+  if (step === "hide") {
+    layers.vn.classList.remove("sumi-lesson");
+    if (dom.direct) dom.view.diagram = null;
+    else hideShishaDiagram();
+    return;
+  }
+  layers.vn.classList.add("sumi-lesson");
+  if (dom.direct) dom.view.diagram = { step, still };
+  else showShishaDiagram(step, { still });
+}
+
 async function showLine(line) {
   const r = running;
   if (!r) return;
@@ -1154,6 +1191,7 @@ async function showLine(line) {
   if (!vnTest.turbo && !skipMode && nextLine && !nextLine.type) {
     for (const url of linePortraits(nextLine)) void imageReady(url, 15000);
   }
+  linesRead++;
   if (!line._romanceTransient && hooks.onLine) hooks.onLine(r.currentId || r.id, line);
   const speaker = String(line.speaker || "");
   const face = String(line.face || "");
@@ -1161,6 +1199,10 @@ async function showLine(line) {
   const scene = r.currentId && r.currentId !== r.id ? DB.dialogues[r.currentId] : r.dlg;
   if (speaker && speaker !== "hajime" && scene?.metadata?.contact_channel !== "lime") r.encountered.add(speaker);
   const name = lineDisplayName(line, r);
+  // スミさんの講座（#5954）: 図解の "show" は立ち絵の入場より先に出す（ボード先行）。
+  // diagram を使う台本は講座（ch1_sumi_basics・remake_tutorial_intro）だけなので、表示状態に鍵を掛ける。
+  const lessonShow = line.diagram === "show";
+  if (lessonShow) applyDiagram(line.diagram);
   // A line can retain its speaker/voice while using a dedicated cut instead of a portrait.
   const entrances = [updatePortraits(line.portrait === false ? "" : speaker, face)];
   // 無言の常連も会釈だけで場面に参加できる。名乗り・好感度の処理は発話と独立。
@@ -1179,11 +1221,8 @@ async function showLine(line) {
   else releaseDuck(r);
   r.beat = beatMs(line.beat);
   // シーシャの仕組み解説の図解（#1128）。段階は絶対指定なのでSKIP・連打・LOADでも重ならない。
-  if (line.diagram) {
-    const still = reducedMotion() || skipMode || vnTest.turbo;
-    if (dom.direct) dom.view.diagram = line.diagram === "hide" ? null : { step: line.diagram, still };
-    else showShishaDiagram(line.diagram, { still });
-  }
+  // "show" は入場前に先行表示済み（#5954）なので、ここでは二重に出さない。
+  if (line.diagram && !lessonShow) applyDiagram(line.diagram);
   let text = String(line.text || "");
   if (hooks.interpolate) text = hooks.interpolate(text);
   const cue = parseCue(text);
@@ -1203,6 +1242,7 @@ async function showLine(line) {
   }
   // 未読に到達した時点でSKIPを止める。最後まで送った行だけを既読にする。
   r.activeSeenKey = line._seenKey;
+  if (r.currentId === "kannon_rain_drops" && isActiveDialogueLine(1)) void templeDrips(r);
   if (skipMode && config.skipSeenOnly && !readSeenLines().has(r.activeSeenKey)) setSkip(false);
   let inner = playerInner(line);
   if (inner && hooks.interpolate) inner = hooks.interpolate(inner);
@@ -1555,10 +1595,15 @@ function layoutPortraits() {
   const imgs = [...dom.portraits.querySelectorAll("img")];
   dom.portraits.dataset.count = String(imgs.length);
   shareCeilingSink(dom.portraits);
+  let tsumugi = "";
   for (const img of imgs) {
     const pos = imgs.length <= 1 ? "center" : img.dataset.slot === "0" ? "left" : "right";
     img.dataset.pos = pos;
+    if (img.dataset.speaker === "tsumugi") tsumugi = pos;
   }
+  // つむぎの後ろの演出の位置（css/vn.css の --aura-x）
+  if (tsumugi) dom.portraits.dataset.tsumugi = tsumugi;
+  else delete dom.portraits.dataset.tsumugi;
 }
 
 // ---------------------------------------------------------------- 選択肢
@@ -1814,7 +1859,7 @@ function applyChoice(line, c) {
   const key = String(c.next || "");
   let waitForScene = false;
   if (key && r.branches[key]) insertBranch(r, key);
-  else if (c.next_id) waitForScene = jumpTo(String(c.next_id));
+  else if (c.next_id) { r.noteTaken?.(String(c.next_id)); waitForScene = jumpTo(String(c.next_id)); }
   else if (key) warnVn("branch-unresolved", key);
   log.push({ name: "▶", text: stripTags(c.text || "") });
   if (hooks.onChoice) hooks.onChoice(r.currentId || r.id, String(line.id || ""), key, String(c.next_id || ""), c, line);
@@ -1910,6 +1955,9 @@ export function refreshSceneBg() {
   if (url) setBg(url, { tint, instant: true });
 }
 export const backlog = () => log;
+/** 起動してから表示した台詞の数。前後の差で「この来店で読んだ長さ」を見る（daily/mix-ideas.js）。保存しない。 */
+let linesRead = 0;
+export const readLineCount = () => linesRead;
 export function clearLog() { log.length = 0; }
 
 /** ページをまたぐ再開でも、同じセーブにだけ会話LOGを引き継ぐ（#1912）。 */

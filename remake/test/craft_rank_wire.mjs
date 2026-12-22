@@ -4,7 +4,9 @@ import vm from 'node:vm';
 import { test } from 'node:test';
 
 const context = vm.createContext({});
+let grantedAwards;
 const values = {
+  grantAwards(ids) { grantedAwards = [...ids]; },
   state: { chapter: 2, flags: {}, owned: [] }, DB: { equipById: {}, flavorById: {} },
   clamp: (n, lo, hi) => Math.max(lo, Math.min(hi, n)),
 };
@@ -24,14 +26,17 @@ async function load(source, deps = {}) {
 const read = file => readFileSync(new URL(`../js/craft/${file}.js`, import.meta.url), 'utf8');
 const common = await load(read('common'));
 const rank = await load(read('rank-hud'));
-const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors, cumulativeRankWindow, guardRankDrop, guardedRankValue } = await import('../js/craft/cumulative-rank.js');
+const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors, cumulativeRankWindow, guardRankDrop, guardedRankValue, guardCareStart, careOperated, expireCareStartGuard } = await import('../js/craft/cumulative-rank.js');
 const foil = await import('../js/craft/holes_logic.js');
-const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors','guardedRankValue'], function () {
+const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors','guardedRankValue','careOperated','expireCareStartGuard'], function () {
   this.setExport('cumulativeRankScore', cumulativeRankScore);
   this.setExport('cumulativeRankFloors', cumulativeRankFloors);
   this.setExport('guardedRankValue', guardedRankValue);
+  this.setExport('careOperated', careOperated);
+  this.setExport('expireCareStartGuard', expireCareStartGuard);
 }, { context });
-const score = (await load(read('score'), { './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
+const format = await load(read('tournament-format'));
+const score = (await load(read('score'), { './tournament-format.js': format, './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
 // Independent reference of the redesigned final formula (FB §1): weights water .20 / holes .30 /
 // heat .25 / shisha .15 / care .05+.05, bonus excluded from the rank score, missing stages count as 0.
 function previousTotal(cs) {
@@ -156,7 +161,7 @@ test('pressing earns timing points before release adds the size score exactly on
   const pressing = foil.liveFoilProgress([ring], 1, 'EXCELLENT');
   assert.equal(pressing.score, 70);
   assert.equal(pressing.progress, 1 / ring.targets);
-  assert.equal(foil.liveFoilProgress([ring], 1, 'OK').score, 42);
+  assert.equal(foil.liveFoilProgress([ring], 1, 'OK').score, 28);
   assert.equal(ring.holes.length, 0);
   ring.holes.push({ a: 0, d: 0, k: 0, judge: 'EXCELLENT', size: foil.HOLE_SIZES.small });
   ring.taken[0] = true;
@@ -206,9 +211,9 @@ test('the live foil estimate lands on the confirmed foil score at the last punch
   punch(1, 1); const second = live();
   assert(second > first, 'an excellent punch raises the live rank score');
   punch(2, 1, foil.HOLE_SIZES.shallow);
-  // 新採点では浅い穴もタイミング点は得る（この3穴は全て OK 判定=60点）が、サイズ点は0。
-  // 見込みスコア = 60×0.7 + (200/3)×0.3 = 62。
-  assert(foil.liveFoilProgress([ring], goodWin, 1).score === 62, 'a shallow hole earns timing points but zero size points');
+  // 新採点では浅い穴もタイミング点は得る（この3穴は全て OK 判定=40点）が、サイズ点は0。
+  // 見込みスコア = 40×0.7 + (200/3)×0.3 = 48。
+  assert(foil.liveFoilProgress([ring], goodWin, 1).score === 48, 'a shallow hole earns timing points but zero size points');
   assert(live() > second, 'the shallow hole still adds its timing share to the rank score');
 });
 
@@ -285,6 +290,38 @@ test('ヌール protects a real grade loss once per part without refunding point
   assert.equal(guardedRankValue(next, 67.9), 68);
   next.failed = 'burnt';
   assert.equal(guardedRankValue(next, 0), 0, 'the skill cannot save a failed bowl');
+});
+
+test('care entering the scored steps after the draw does not drop the grade before any care action (#5958)', () => {
+  const perfect = { score: 100 };
+  const cs = { chapter: 2, mode: 'tournament', rankSteps: ['setup','mix','holes','heat','steam','pull'],
+    waterResult: { zone: 'ideal', score: 100 }, holes: perfect, heat: { ...perfect, count: 3, timings: [{ phase: 'just', score: 100 }, { phase: 'just', score: 100 }, { phase: 'just', score: 100 }] },
+    steam: { score: 100, unhitFraction: 1, hits: 0 }, pullDone: true, pull: { score: 100, pulls: 2 }, careHistory: [], care: null };
+  const before = cumulativeRankScore(cs, {});
+  assert.equal(rank.namespace.craftRankProgress(before, cumulativeRankFloors(cs)).grade, 'S');
+  // 吸い出しまでの作業台と調整の作業台が分かれ、調整が後から採点対象に加わる進み方。
+  assert.equal(guardCareStart(cs, before, 'care1'), true);
+  cs.rankSteps = [...cs.rankSteps, 'care1', 'care2'];
+  const atCareStart = cumulativeRankScore(cs, {});
+  assert(atCareStart < before, 'the unoperated care steps diluting the score is the bug itself');
+  assert.equal(guardedRankValue(cs, atCareStart), 88.5, 'the grade floor from before care is held while care is untouched');
+  assert.equal(rank.namespace.craftRankProgress(guardedRankValue(cs, atCareStart), cumulativeRankFloors(cs)).grade, 'S');
+  // 調整を実際に操作したら保護は終わり、その後は実点どおりに下がり得る。
+  assert.equal(careOperated(cs, 'care1'), false);
+  assert.equal(expireCareStartGuard(cs, false), false);
+  assert.equal(guardedRankValue(cs, atCareStart), 88.5);
+  cs.careHistory.push({ score: 40 });
+  assert.equal(careOperated(cs, 'care2'), false, 'a later round is not operated by the first round');
+  assert.equal(careOperated(cs, 'care1'), true);
+  assert.equal(expireCareStartGuard(cs, careOperated(cs, 'care1')), true);
+  assert.equal(guardedRankValue(cs, cumulativeRankScore(cs, {})), cumulativeRankScore(cs, {}));
+  // 失敗した一台と、段の下限が無い点では保護を作らない。
+  const failed = { chapter: 2, failed: 'burnt' };
+  assert.equal(guardCareStart(failed, 93.8), false);
+  assert.equal(failed.rankGuard, undefined);
+  const low = { chapter: 2 };
+  assert.equal(guardCareStart(low, 5), false);
+  assert.equal(low.rankGuard, undefined);
 });
 
 test('misses can demote a cup mid-step and recovery is earned once', () => {
@@ -371,8 +408,13 @@ test('every flavor can reach SSS after growth, with or without foil, and perfect
     assert.equal(grade(cs), 'S');
     cs.rankBoardNodes = 32;
     assert.equal(grade(cs), 'SS');
+    const finish = () => score.finalize({ ...structuredClone(cs), chapter: 2, mode: 'tournament', stats: { craftQuality: 100 } });
+    assert.equal(finish().rank, 'SS');
+    assert.deepEqual(grantedAwards, ['craft_s', 'craft_ss']);
     cs.masteryAtStart = { [flavor]: 36 };
     assert.equal(grade(cs), 'SSS');
+    assert.equal(finish().rank, 'SSS');
+    assert.deepEqual(grantedAwards, ['craft_s', 'craft_ss', 'smoke_three_stars']);
     cs.heat = { score: 50 }; cs.pull = { score: 45 };
     assert(!['SS','SSS'].includes(grade(cs)));
   }
@@ -512,4 +554,32 @@ test('final bonus and cap stay separate from the provisional average', () => {
   assert.equal(cs.bonusNotes.length, 2);
   delete values.state.rehearsal;
   delete values.state.flags._last_night;
+});
+
+
+test('regulation distributes the same care budget across one, two or three adjustments', () => {
+  const ranks = [];
+  for (const chapter of [1, 2, 3, 4]) {
+    const tournamentFormat = format.namespace.formatForChapter(chapter);
+    const keys = Array.from({ length: tournamentFormat.rounds }, (_, i) => 'care' + (i + 1));
+    const cs = { chapter, tournamentFormat, mode: 'tournament', pullDone: true,
+      rankSteps: ['water', 'holes', 'heat', 'steam', 'pull', ...keys],
+      waterResult: { score: 100 }, holes: { score: 100 }, heat: { score: 100 }, steam: { score: 100 },
+      pull: { score: 100 }, stats: { craftQuality: 100 },
+      careHistory: keys.map(() => ({ score: 70, extraPulls: 1 })) };
+    const weight = score.scoreWeights(cs);
+    assert.deepEqual(Object.keys(weight).filter(key => key.startsWith('care')), keys);
+    assert.equal(score.finalize(cs).gradeScore, 97);
+    assert.deepEqual(Object.keys(cs.parts).filter(key => key.startsWith('care')), keys);
+    ranks.push(cs.rankScore);
+    const lastKey = keys.at(-1);
+    assert(cumulativeRankWindow(cs, {}, lastKey));
+    const partial = structuredClone(cs);
+    partial.careHistory.pop();
+    assert.equal(cumulativeRankScore(partial, {}, { step: lastKey, score: 70, progress: 1 }),
+      cumulativeRankScore({ ...partial, careHistory: [...partial.careHistory, { score: 70 }] }, {}));
+    assert(score.finalize(partial).gradeScore < 97);
+    assert.match(score.craftGrade(97, { [lastKey]: 79 }).gradeNote, new RegExp('調整' + keys.length + '回目'));
+  }
+  assert.equal(new Set(ranks).size, 1, 'the same care quality and extra draws yield the same cumulative score');
 });

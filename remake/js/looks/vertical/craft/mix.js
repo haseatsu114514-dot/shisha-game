@@ -2,6 +2,7 @@
 import { generatedFlavorArt, flavorPackageArt } from "../../../daily/shop-product-art.js";
 import { mixBandLabel } from "../../../craft/thermometer.js";
 import { repeatGrams } from "../../../craft/mix-base.js";
+import { mixPercents } from "../../../craft/mix-ratio.js";
 import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
@@ -12,6 +13,9 @@ import { heatPreference, usesCraftEquipment } from "../../../craft/temperature-m
 import { sessionAtBench } from "../../../craft/session.js";
 import { state } from "../../../core/state.js";
 import { masteryLevel } from "../../../core/flavor-mastery.js";
+import { step } from "../../../core/stats.js";
+import { canSeeLeafHeat } from "../../../core/stat-step-tables.js";
+import { growthFeature } from "../../../core/growth-effects.js";
 import { mixHeatPlan } from "./equipment.js";
 
 const shelfState = new WeakMap();
@@ -208,6 +212,7 @@ export const mixView = {
             ]));
           }
           tools.hidden = !tools.childElementCount;
+          const heatInsight = canSeeLeafHeat(step("insight")) || growthFeature(state, "pairing");
           rows = live.rows.map(row => {
             const { id } = row, f = FLAVORS[id];
             const family = categoryFamily[DB.flavorById[id]?.category];
@@ -218,15 +223,16 @@ export const mixView = {
             const tile = el("button.vtc-leaf", { type: "button", "aria-label": [`${name}を選ぶ`, ...families.map(key => GENRES[key].name)].join("、"), "aria-pressed": "false",
               dataset: { test: "vt-mix-select-" + id } }, [pack, el("span.vtc-leaf-name", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const info = control(row.info);
-            info.replaceChildren(el("strong", { text: row.info.label.trim() }));
+            const caption = el("span.vtc-mix-caption", [el("strong", { text: row.info.label.trim() })]);
+            info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
             const stockText = row.stock.replace(/^残り/, "手持ち ");
             const leaf = DB.flavorById[id];
-            // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）
+            // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）。洞察3段か、盤の「葉の熱の向き」があれば★1から
             const level = masteryLevel(state, id, DB.flavorById);
             if (level === 5) tile.append(el("span.vt-master-mark", { text: "MASTER" }));
-            const heatKnown = level >= 2;
+            const heatKnown = level >= 2 || heatInsight;
             const help = [stockText, craft && heatKnown && heatPreference(leaf?.heat_tolerance) + "向き"].filter(Boolean).join(" · ");
-            if (help) info.append(el("small", { text: help }));
+            if (help) caption.append(el("small", { text: help }));
             const minus = control(row.minus, true), plus = control(row.plus, true);
             const color = flavorColor(id);
             const segment = el("i", { style: { background: color } });
@@ -247,6 +253,7 @@ export const mixView = {
           });
           shelf.replaceChildren(...rows.map(r => r.tile));
           bar.replaceChildren(...rows.map(r => r.segment));
+          list.classList.toggle("with-ratios", !!live.rule.fixed);
           list.replaceChildren(baseButton || empty, ...rows.map(r => r.entry));
           selection = shelfState.get(live) || {};
           shelfState.set(live, selection);
@@ -264,8 +271,11 @@ export const mixView = {
           setText(baseButton, baseSource.label);
           setAttr(baseButton, "aria-pressed", String(swapping));
         }
+        const ratios = rule.fixed && total === cap ? mixPercents(cs.mix) : null;
         for (const item of rows) {
           const amount = `${item.row.grams}g`;
+          const ratio = ratios?.[item.id];
+          setText(item.count, ratio ? `${amount} ${ratio}%` : amount);
           if (item.shownAmount !== amount) {
             item.shownAmount = amount;
             const weight = parseFloat(amount);
@@ -273,7 +283,6 @@ export const mixView = {
             setText(item.badge, weight ? String(weight) : "");
             item.segment.style.width = (weight * 100 / cap) + "%";
             item.entry.hidden = !weight;
-            setText(item.count, amount);
             if (chosen === item && weight) reveal(item.entry);
             item.minus.disabled = !weight;
             if (!weight) holds.get(item.minus).end();
@@ -288,11 +297,12 @@ export const mixView = {
           if ("pressed" in source) setAttr(button, "aria-pressed", String(source.pressed));
         }
         setFlag(empty, "hidden", total > 0);
-        setText(goal, mixTarget(rule));
+        setText(goal, total >= cap && !swapping && !rule.flavor && rows.length > 1
+          ? "入れ替えは先に－で減らす" : mixTarget(rule));
         // 現在量は秤に、規定量は帯の横に。単体指定では左の課題名に量を含む。
         setText(weightGoal, rule.exact ? "" : rule.minimum === rule.cap ? `規定 ${cap}g` : `${rule.minimum}〜${cap}g`);
         showMixAmount(vessel, cs, total, cap, 145);
-        setText(grams, `${total.toFixed(1)}g`);
+        setText(grams, `${rule.fixed ? total : total.toFixed(1)}g`);
         setFlag(ok, "disabled", live.disabled);
         setText(ok, mixAction(rule, !live.disabled));
         setAttr(ok, "title", live.confirmLabel);

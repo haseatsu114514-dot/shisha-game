@@ -1,7 +1,6 @@
 // 第4章ドバイ編・任意イベント「ラクダレース」（CAMEL RACE）の訪問の流れ（会話→レース→結果の会話・保存・報酬）。
 // 進み具合・行き先・記録の純粋関数は ch4-camel-progress.js（地図の計算が DOM 無しで読めるように分けた）。遊びの本体は minigames/camel-chase.js。
 import { state, save } from "../core/state.js";
-import { grantAward } from "../core/awards.js";
 import { paidAction } from "../core/stats.js";
 import { toast } from "../core/ui.js";
 import { runCamelRace, loadCamelArt } from "../minigames/camel-chase.js";
@@ -65,8 +64,6 @@ export async function visitCamelRace({ read, signal = null, isCurrent = () => tr
     if (!recorded) return { completed: false };
     consumeCamelRaceDaytime(value);
     save();
-    // アワード「砂上の一番乗り」（#4619）: 上級大会で1位（最高点の記録が別の回でも、1位の完走があれば）
-    if (result.runs.some(run => run.cup === "expert" && Number(run.rank) === 1)) grantAward("camel_win");
     return { completed: true, ...recorded, result };
   }, { consumed: outcome => outcome.firstClear === true, exp: { key: "camel_race", place: "camel_track", person: "faris" } });
   if (!outcome.completed) return { used: false, exerted: false };

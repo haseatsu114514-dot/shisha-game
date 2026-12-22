@@ -3,7 +3,33 @@
 import assert from 'node:assert/strict';
 import { suite, assertFits } from './support.mjs';
 
-const gift = 'suyaki_hiyori';
+const gift = 'suyaki_hiyori'; // Legacy save equipment ID and gift metadata.
+const pair = ['bond_hiyori_a'];
+const titles = '桃のまどろみ';
+function assertGift(state) {
+  assert(!state.owned.includes(gift), 'New finales must not issue a bowl');
+  for (const id of pair) assert.equal(state.flags._kuji_tool_skins.unlocked[id], true, id);
+}
+async function assertPairImages(page, label) {
+  const pairArt = page.locator('.mo-gift-pair');
+  await pairArt.waitFor();
+  const sources = await pairArt.locator('img').evaluateAll(async images => {
+    await Promise.all(images.map(image => image.decode()));
+    return images.map(image => image.getAttribute('src'));
+  });
+  assert.deepEqual(sources, pair.map(id => `img/mouthpieces/${id}.webp`));
+  // Each tip rotates out of the flex box. Check the painted bounds, including rotation.
+  await assertFits(page, '.mo-gift-pair img');
+  const apart = await pairArt.locator('img').evaluateAll((images, selector) => {
+    const name = document.querySelector(selector).getBoundingClientRect();
+    return images.every(image => {
+      const tip = image.getBoundingClientRect();
+      return tip.bottom <= name.top || name.bottom <= tip.top || tip.right <= name.left;
+    });
+  }, label);
+  assert(apart, 'The name must not overlap the mouthpiece');
+}
+
 async function assertBowlImage(locator, file, filter = null) {
   const shown = await locator.evaluate(async n => {
     const source = n.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
@@ -28,6 +54,7 @@ async function setup(page, answer = 0) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(async answer => {
     window.H = {
+      skins: await import('./js/core/tool-skins.js'),
       core: await import('./js/core/state.js'), data: await import('./js/core/data.js'),
       vn: await import('./js/vn/engine.js'), daily: await import('./js/daily/hiyori.js'),
       route: await import('./js/core/hiyori-route.js'), bonds: await import('./js/daily/bonds.js'),
@@ -117,7 +144,8 @@ await suite('hiyori-hagal', async allCheck => {
       }, { q2 });
       assert(r.done && !r.replay && !r.duplicate && r.stable && r.limeStable, JSON.stringify(r));
       assert.equal(r.before.finales.hiyori.route, route); assert(r.before.flags._hiyori_bond_finale_done);
-      assert.equal(r.before.owned.filter(id => id === gift).length, 1);
+      assertGift(r.before);
+      assert.equal(await page.evaluate(() => H.skins.equippedSkin(H.core.state, 'mouthpiece')), null);
       assert.equal(r.before.choices.bond_q1_hiyori.value, q1);
       if (q1 === 0) assert.equal(r.before.choices.bond_q2_hiyori, undefined);
       else assert.equal(r.before.choices.bond_q2_hiyori.value, q2);
@@ -128,24 +156,41 @@ await suite('hiyori-hagal', async allCheck => {
   await check('old-owned-gift-does-not-infer-unread-or-duplicate', async page => {
     await setup(page, 0);
     assert(!await page.evaluate(async () => {
-      H.core.state.owned.push('suyaki_hiyori'); return H.bonds.playFinale('hiyori');
+      H.core.state.owned.push('suyaki_hiyori');
+      H.core.state.equip.bowl = 'suyaki_hiyori';
+      H.core.saveToSlot('suien_remake_slot1'); H.core.newGame(); H.core.loadFromSlot('suien_remake_slot1');
+      return H.bonds.playFinale('hiyori');
     }));
+    for (const id of pair) {
+      assert.equal(await page.evaluate(id => {
+        const s = H.core.state;
+        return H.skins.equipSkin(s, 'mouthpiece', id) && H.skins.equippedSkin(s, 'mouthpiece')?.id;
+      }, id), id);
+    }
     assert(await work(page));
     const r = await page.evaluate(async () => {
       const done = await H.bonds.playFinale('hiyori');
-      return { done, count: H.core.state.owned.filter(id => id === 'suyaki_hiyori').length, route: H.core.state.finales.hiyori.route };
+      const s = H.core.state;
+      return { done, count: s.owned.filter(id => id === 'suyaki_hiyori').length, route: s.finales.hiyori.route,
+        bowl: s.equip.bowl, selected: H.skins.equippedSkin(s, 'mouthpiece')?.id };
     });
+    assert.equal(r.bowl, gift); assert.equal(r.selected, pair[0]);
     assert(r.done); assert.equal(r.count, 1); assert.equal(r.route, 'friend');
   });
   await check('effect-requires-ownership-equipment-and-three-grams', async page => {
     await setup(page);
     const r = await page.evaluate(() => {
       const s = H.core.state, effect = mix => H.score.giftBowlEffect({ equip: { bowl: 'suyaki_hiyori' }, mix });
-      const unowned = effect({ peach: 20 }); s.owned.push('suyaki_hiyori');
-      return { unowned, low: effect({ peach: 2.99 }), other: effect({ mint: 20 }), positive: effect({ peach: 3 }),
+      const unowned = effect({ peach: 20 });
+      const claimed = H.bonds.grantGift('suyaki_hiyori');
+      const worn = H.skins.equipSkin(s, 'mouthpiece', 'bond_hiyori_a');
+      const cosmetic = effect({ peach: 20 });
+      s.owned.push('suyaki_hiyori');
+      return { unowned, claimed, worn, cosmetic, low: effect({ peach: 2.99 }), other: effect({ mint: 20 }), positive: effect({ peach: 3 }),
         normal: H.score.giftBowlEffect({ equip: { bowl: 'silicone_bowl' }, mix: { peach: 20 } }),
         samechan: H.data.DB.equipById.suyaki_samechan.gift };
     });
+    assert(r.claimed && r.worn); assert.equal(r.cosmetic, null);
     assert.equal(r.unowned, null); assert.equal(r.low, null); assert.equal(r.other, null); assert.equal(r.normal, null);
     assert.equal(r.positive.aroma, 4); assert.equal(r.positive.bonus, 1);
     assert.equal(r.samechan.flavor, undefined, 'Do not alter another character’s uninfused gift');
@@ -163,17 +208,18 @@ await suite('hiyori-hagal', async allCheck => {
     const before = await page.evaluate(() => {
       const s = H.core.state, count = s.owned.filter(id => id === 'suyaki_hiyori').length;
       H.core.saveToSlot('suien_remake_slot1'); H.core.newGame(); H.core.loadFromSlot('suien_remake_slot1');
-      return { count, seen: !!s.finales.hiyori };
+      return { count, seen: !!s.finales.hiyori, unlocked: s.flags._kuji_tool_skins?.unlocked };
     });
+    for (const id of pair) assert(!before.unlocked?.[id]);
     assert.equal(before.count, 0); assert(!before.seen); assert(!await page.evaluate(() => H.running));
     const after = await page.evaluate(async () => {
       H.vn.hooks.onLine = null; H.vn.vnTest.turbo = true;
       H.vn.vnTest.choose = () => { throw Error('A saved answer must not be asked again'); };
       const done = await H.daily.meetHiyoriAtTonari();
-      return { done, count: H.core.state.owned.filter(id => id === 'suyaki_hiyori').length,
+      return { done, ...H.snapshot(),
         answer: H.core.state.romanceChoices.bond_q2_hiyori.value, route: H.core.state.finales.hiyori.route };
     });
-    assert(after.done); assert.equal(after.count, 1); assert.equal(after.answer, 0); assert.equal(after.route, 'friend');
+    assert(after.done); assertGift(after); assert.equal(after.answer, 0); assert.equal(after.route, 'friend');
   });
   // #2294: ♥4は昼にも読め、♥5の約束の夜にそのまま締めくくりへ進む（第1章の大会前に届くように）。
   await check('promise-night-continues-into-finale-and-saves', async page => {
@@ -188,12 +234,12 @@ await suite('hiyori-hagal', async allCheck => {
       H.core.saveToSlot('suien_remake_slot1'); H.core.newGame(); H.core.loadFromSlot('suien_remake_slot1');
       const t = H.core.state;
       return { day, afterDay, night, promise: !!t.flags._hiyori_promise_done, flag: !!t.flags._hiyori_bond_finale_done,
-        route: t.finales.hiyori?.route, gifts: t.owned.filter(id => id === 'suyaki_hiyori').length,
+        route: t.finales.hiyori?.route, flags: t.flags, owned: t.owned,
         again: await H.daily.meetHiyoriAtTonari() };
     });
     assert(r.day && r.afterDay.peach && !r.afterDay.promise && !r.afterDay.finale && !r.afterDay.present, JSON.stringify(r));
     assert(r.night && r.promise && r.flag && !r.again, JSON.stringify(r));
-    assert.equal(r.route, 'friend'); assert.equal(r.gifts, 1);
+    assert.equal(r.route, 'friend'); assertGift(r);
   });
   // #2294: ♥5に届いている夜は、♥4→♥5の約束→締めくくりを一度の来店で続けて読む。
   await check('heart5-night-reads-peach-promise-and-finale-together', async page => {
@@ -204,10 +250,10 @@ await suite('hiyori-hagal', async allCheck => {
       const present = H.daily.hiyoriAtTonari(), played = await H.daily.meetHiyoriAtTonari();
       return { present, played, peach: !!s.flags._hiyori_peach_talk_done, promise: !!s.flags._hiyori_promise_done,
         flag: !!s.flags._hiyori_bond_finale_done, route: s.finales.hiyori?.route,
-        gifts: s.owned.filter(id => id === 'suyaki_hiyori').length, remaining: H.daily.hiyoriAtTonari() };
+        flags: s.flags, owned: s.owned, remaining: H.daily.hiyoriAtTonari() };
     });
     assert(r.present && r.played && r.peach && r.promise && r.flag && !r.remaining, JSON.stringify(r));
-    assert.equal(r.route, 'friend'); assert.equal(r.gifts, 1);
+    assert.equal(r.route, 'friend'); assertGift(r);
   });
   for (const [device, touch, options] of [['pc', false, {}], ['touch', true,
     { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
@@ -221,10 +267,14 @@ await suite('hiyori-hagal', async allCheck => {
       await assertFits(page, '.vn-choices,.vn-choice'); await press(`[data-test="choice-${answer}"]`);
       assert(await page.evaluate(() => H.running));
       const received = await page.evaluate(() => ({ answer: H.core.state.romanceChoices.bond_q2_hiyori.value,
-        route: H.core.state.finales.hiyori.route, count: H.core.state.owned.filter(id => id === 'suyaki_hiyori').length }));
-      assert.deepEqual(received, { answer, route: touch ? 'romance' : 'friend', count: 1 });
+        route: H.core.state.finales.hiyori.route, flags: H.core.state.flags, owned: H.core.state.owned }));
+      assert.equal(received.answer, answer); assert.equal(received.route, touch ? 'romance' : 'friend');
+      assertGift(received);
+      const selected = pair[0];
+      assert(await page.evaluate(id => H.skins.equipSkin(H.core.state, 'mouthpiece', id), selected));
       await page.evaluate(async () => {
-        // This is an explicit equipment UI fixture, not natural inventory acquisition.
+        // Keep the old bowl selection/packing checks using a legacy inventory fixture.
+        H.core.state.owned.push('suyaki_hiyori');
         H.shop.addFlavorStock('peach', 50); H.shop.addFlavorStock('mint', 50);
         H.cs = H.session.newSession('drill'); H.cs.staffPractice = true; await H.session.openBench(H.cs).ready;
         H.running = H.steps.pickEquipment(H.session.stepPanel("setup", "機材 ハガル"), H.cs, "bowl").then(id => {
@@ -274,15 +324,17 @@ await suite('hiyori-hagal', async allCheck => {
       await page.evaluate(() => H.running);
       const saved = await page.evaluate(() => {
         H.core.saveToSlot('suien_remake_slot1'); H.core.newGame(); H.core.loadFromSlot('suien_remake_slot1');
-        return { bowl: H.core.state.equip.bowl, count: H.core.state.owned.filter(id => id === 'suyaki_hiyori').length };
+        return { bowl: H.core.state.equip.bowl, count: H.core.state.owned.filter(id => id === 'suyaki_hiyori').length,
+          mouthpiece: H.skins.equippedSkin(H.core.state, 'mouthpiece')?.id };
       });
+      assert.equal(saved.mouthpiece, selected);
       assert.equal(saved.bowl, gift); assert.equal(saved.count, 1);
     }, { ...options, recordVideo: { dir: process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser' } });
     for (const variant of ['a', 'b']) await check(`${device}-gift-${variant}-art-and-bounds`, async page => {
       await setup(page); await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.evaluate(variant => {
         // Hold the completed title entrance for visual QA. A fixed wall-clock delay
-        // can otherwise capture the exit on a busy runner, hiding the bowl.
+        // can otherwise capture the exit on a busy runner, hiding the pair.
         H.nativeAnimate = Element.prototype.animate;
         Element.prototype.animate = function(frames, options) {
           const animation = H.nativeAnimate.call(this, frames, options);
@@ -295,45 +347,42 @@ await suite('hiyori-hagal', async allCheck => {
         H.running = H.motions[variant](H.data.DB.equipById.suyaki_hiyori);
       }, variant);
       await page.waitForFunction(() => H.releasePresentation);
-      const bowl = page.locator('.mo-gift-bowl'); await bowl.waitFor();
-      await assertBowlImage(bowl, 'bowl_empty_clay.webp');
+      await assertPairImages(page, '.mo-gift-name');
+      assert.equal(await page.locator('.mo-gift-title').textContent(), titles);
       assert.equal(await page.locator('.mo-gift-hero').evaluate(n => Number(getComputedStyle(n).opacity)), 1);
-      await assertFits(page, '.mo-gift-bowl,.mo-gift-name');
-      const separation = await page.evaluate(() => {
-        const bowl = document.querySelector('.mo-gift-bowl').getBoundingClientRect();
-        const name = document.querySelector('.mo-gift-name').getBoundingClientRect();
-        return bowl.bottom <= name.top || name.bottom <= bowl.top;
-      });
-      assert(separation, 'The gift name must not overlap the bowl');
+      await assertFits(page, '.mo-gift-name');
       await page.screenshot({ path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-${variant}-visible.png` });
       await page.evaluate(() => { Element.prototype.animate = H.nativeAnimate; H.releasePresentation(); });
       await page.evaluate(() => H.running);
     }, options);
-    // c（本編の既定・TMG48）: ひよりの絵柄を舞台に、ひよりのハガルを大きく、名前は右下の帯で
+    // c（本編の既定・2026-12-22「手渡しの距離」）: 暗い舞台に贈り主の名前→品物→贈り物名の順で静かに出し、閉じるボタンで戻る
     await check(`${device}-gift-c-art-and-bounds`, async page => {
       await setup(page); await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await page.evaluate(() => { H.running = H.motions.c(H.data.DB.equipById.suyaki_hiyori); });
-      // 帯が入りきってから品が退くまで（約2.5秒）の間に測る
+      await page.evaluate(() => { H.vn.vnTest.turbo = false; H.running = H.motions.c(H.data.DB.equipById.suyaki_hiyori); });
+      await page.locator('.mo-gift-h-item img').waitFor();
+      // 全ビート（約8秒＋余韻）を見届けてから、閉じるボタンが出るのを待つ
       await page.waitForFunction(() => {
-        const tag = document.querySelector('.mo-gift-tag');
-        return tag && tag.getAnimations().every(a => a.playState === 'finished') && getComputedStyle(tag).translate.startsWith('0');
-      });
-      const shown = await page.evaluate(() => {
-        const box = s => document.querySelector(s).getBoundingClientRect();
-        const bowl = box('.mo-gift-bowl'), tag = box('.mo-gift-tag'), name = box('.mo-gift-tag .t');
-        return { bowlArt: document.querySelector('.mo-gift-bowl').style.backgroundImage,
-          setArt: document.querySelector('.mo-gift-set-art').style.backgroundImage,
-          name: document.querySelector('.mo-gift-tag .t').textContent,
-          apart: bowl.bottom <= tag.top || bowl.right <= tag.left,
+        const btn = document.querySelector('.mo-gift-h-close');
+        return btn && !btn.disabled && Number(getComputedStyle(btn).opacity) > 0.9;
+      }, null, { timeout: 45000 });
+      const shown = await page.evaluate(async () => {
+        const img = document.querySelector('.mo-gift-h-item img');
+        await img.decode();
+        const name = document.querySelector('.mo-gift-h-name').getBoundingClientRect();
+        return { src: img.getAttribute('src'),
+          giver: document.querySelector('.mo-gift-h-giver').textContent,
+          name: document.querySelector('.mo-gift-h-name').textContent,
+          msg: document.querySelector('.mo-gift-h-msg').textContent,
           nameOnScreen: name.right <= innerWidth + 1 && name.left >= 0 };
       });
-      assert.match(shown.bowlArt, /bowl_empty_hiyori\.webp/);
-      assert.match(shown.setArt, /character_intros\/graphic\/bg_hiyori\.webp/, 'The stage is the giver\'s intro art');
-      assert.equal(shown.name, 'ひよりのハガル「本日、休演」');
-      assert(shown.apart, 'The gift name band must not overlap the bowl');
+      assert.equal(shown.src, `img/mouthpieces/${pair[0]}.webp`);
+      assert.match(shown.giver, /ひよりから、あなたへ/);
+      assert.equal(shown.name, `「${titles}」`);
+      assert.equal(shown.msg, 'マウスピースを両手で受け取った。');
       assert(shown.nameOnScreen, 'The gift name must fit on screen');
-      await assertFits(page, '.mo-gift-bowl,.mo-gift-tag .t');
+      await assertFits(page, '.mo-gift-h-name');
       await page.screenshot({ path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-c-visible.png` });
+      await page.locator('.mo-gift-h-close').click();
       await page.evaluate(() => H.running);
       assert.equal(await page.locator('.mo').count(), 0, 'The gift motion cleaned up');
     }, options);

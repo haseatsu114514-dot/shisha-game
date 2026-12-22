@@ -234,11 +234,11 @@
     1672,
     941
    ],
-   "luma": 108,
-   "blob": "3eda90dcb8cf082e912aa002d6146f5beb5073c9",
-   "accepted": "侠煙堂の店先。生成原寸1672×941で採用。",
-   "prompt": "画像生成。柚ヶ谷の路地に面した雑居ビル2階の共用廊下。左に手すりと外階段、向かいのビルの窓。右に金の縁取りの紺の暖簾、木の扉、鉢植えと隣室のドア。午後の外光。人物・文字なし。",
-   "note": "ch2_city_kumicho の挨拶で表示。暖簾の内側の配達と店内の会話には bg_ch2_kumicho_entry.webp を使う。"
+   "luma": 110,
+   "blob": "47d86187f6ec6a278af4418c561a519e613532dc",
+   "accepted": "侠煙堂の事務所風の入口。生成原寸1672×941で採用。",
+   "prompt": "画像生成。柚ヶ谷の路地に面した雑居ビル2階の共用廊下。左に手すりと外階段、向かいのビルの窓。右はヤクザ事務所風の閉じた黒い鉄扉。脇に黒地に金文字の「侠煙堂」の縦長の表札とインターホン。頭上に防犯カメラ。鉢植えと隣室のドア。昼の外光。人物なし。",
+   "note": "ch2_city_kumicho の挨拶で表示。鉄扉を開けた後の配達と店内の会話には bg_ch2_kumicho_entry.webp を使う。"
   },
   "bg_ch2_rei_entry.webp": {
    "place": "ch2_rei_entry",
@@ -1230,12 +1230,14 @@
    "time": "",
    "weather": "",
    "size": [
-    1280,
-    720
+    1672,
+    941
    ],
-   "luma": 37,
-   "blob": "a423cebfa5e33d50707af95b09cdcfd2978731e7",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 44,
+   "blob": "73fdd5385d038a5d1ab2f9bd8c300e2d7be390e5",
+   "accepted": "2026-12-21 #5923。背景の規格 §1 に従い、内蔵生成の原寸1672×941を拡大せず使用。",
+   "prompt": "tools/bg_prompts.txt タイトル背景　雨の窓辺（2026-12-21）",
+   "note": "雨の街に面した無人の窓際。縦画面では横位置76%のシーシャ台を中央に置く。"
   },
   "bg_tokyo_benten_day.png": {
    "place": "tokyo_benten",
@@ -1588,10 +1590,10 @@
     1800
    ],
    "luma": 143,
-   "blob": "95005dd335b45d149450a07c2d2756ad7cd1f82b",
+   "blob": "fc2147bea88c651fc766cfd480928371e5f3e356",
    "accepted": "#5319 第2章と第5章の柚ヶ谷。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した昼景。3200×3200から縮小し、ゲーム用はWebP品質89。",
-   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は路地の雑居ビル2階。1階の別店舗脇の外階段から、紺の暖簾が掛かる外廊下へ上がる。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は路地の雑居ビル2階。1階の別店舗脇の外階段から、外廊下へ上がる。黒い鉄扉の脇に小さな表札とインターホン。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_map_tall_night.webp": {
    "place": "widehanga_map_tall",
@@ -1602,10 +1604,10 @@
     1800
    ],
    "luma": 65,
-   "blob": "db64a96fb5ec0e3963047c99742c0c97d400b26c",
+   "blob": "fcfe041876b32768cc19b646e88372696ccc687b",
    "accepted": "#5319 第2章と第5章の柚ヶ谷。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した夜景。3200×3200から縮小し、ゲーム用はWebP品質95。",
-   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は路地の雑居ビル2階。1階の別店舗脇の外階段から、紺の暖簾が掛かる外廊下へ上がる。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は路地の雑居ビル2階。1階の別店舗脇の外階段から、外廊下へ上がる。黒い鉄扉の脇に小さな表札とインターホン。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_station_day.webp": {
    "place": "widehanga_station",
@@ -1919,6 +1921,17 @@
    "luma": 40,
    "blob": "e0eea992024a559b3494f1e497f9ec0ff9ddb5a5",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+  },
+  "trpg_thorn-princess_room.png": {
+   "place": "trpg_thorn-princess_room",
+   "time": "",
+   "weather": "",
+   "size": [
+    1280,
+    720
+   ],
+   "luma": 98,
+   "blob": "4194ab4eb1d1988e80360db3522e284695ada4fc"
   }
  }
 }

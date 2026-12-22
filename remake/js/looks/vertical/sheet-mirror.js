@@ -42,6 +42,8 @@ function liveSheet() {
     // 設定の上に重ねたセーブの引っ越しは、一番上の小窓
     const box = [...modal.querySelectorAll(":scope > .xfer-layer > .modal-box")].pop() || modal.querySelector(":scope > .modal-box");
     // 縦だけの時の設定などは、元の部品が無いので中身（model）から描く（#5702）
+    // 家シーシャの小窓の中身は、専用の画面（vertical/home.js）だけが描ける。場面が切り替わるまで何も写さない
+    if (box?.verticalSheet?.home) return null;
     if (box) return box.verticalSheet ? { kind: "modal", root: box, model: box.verticalSheet } : { kind: "modal", root: box };
   }
   // 縦だけの時の初回案内も、元の部品が無いので中身（model）から描く（#5702）
@@ -147,8 +149,9 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
   }
 
   function textNode(src) {
-    // 名前欄（.lime-name）は、絵文字だけの名前（サメちゃんの「🦈」）が正式な表示名なので飾り除去の対象にしない（#5662）
-    const data = src.parentElement?.classList?.contains("lime-name") ? String(src.data || "") : clean(src.data);
+    // LIME の名前・プレビュー・本文は、絵文字だけでも意味を持つ（#5662）。本文の強調タグの中も含む。
+    const inLime = src.parentElement?.closest(".lime-name, .lcr-name, .lcr-preview, .lime-bubble");
+    const data = inLime ? src.data : clean(src.data);
     let node = cache.get(src);
     if (!node || node.nodeType !== Node.TEXT_NODE) { node = document.createTextNode(data); cache.set(src, node); }
     else if (node.data !== data) node.data = data;

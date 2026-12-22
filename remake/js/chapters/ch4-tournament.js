@@ -1,7 +1,9 @@
 // 第4章runnerから共通の実制作へ。工程ごとに保存し、LOADでは未確定工程だけ巻き戻す。
 import { state, save } from "../core/state.js";
-import { loadTournamentCraftDialogue } from "../core/data.js";
+import { DB, loadTournamentCraftDialogue } from "../core/data.js";
 import { awardTournamentExp } from "../core/growth.js";
+import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { maxStamina } from "../core/stats.js";
 import { chooseRetryAssist, applyRetryAssistChoice } from "./retry-assist.js";
 import { chosenAssistLevel } from "../craft/retry-assist-level.js";
@@ -10,6 +12,7 @@ import { play } from "../vn/engine.js";
 import { modal, retireScreen } from "../core/ui.js";
 import { playBgm } from "../core/audio.js";
 import { newSession, openBench, waitBenchReady, benchRoot } from "../craft/session.js";
+import { tournamentFormat } from "../craft/tournament-format.js";
 import { CRAFT_STEPS } from "../craft/practice.js";
 import { stepSetup, stepMix, stepPack, stepPlace, stepSteamTime } from "../craft/steps.js";
 import { stepWater } from "../craft/water-view.js";
@@ -24,7 +27,7 @@ import { TOURNAMENT_STORY_STEPS } from "../craft/tournament-story-data.js";
 import { chapterFourMorningCheers } from "./ch4-morning.js";
 import { showChapterFourStandings, chapterFourNameOf } from "./ch4-standings.js";
 import { liveOf, intervalCard } from "../craft/tournament-show.js";
-import { CH4_JUDGES, chapterFourMatch, startChapterFourCraft, recoverChapterFourStep, chapterFourRetryContext,
+import { CH4_JUDGES, chapterFourMatch, chapterFourStepCount, startChapterFourCraft, recoverChapterFourStep, chapterFourRetryContext,
   beginChapterFourStep, finishChapterFourStep, chapterFourStandings, takeChapterFourRetryChoice } from "./ch4-tournament-state.js";
 import { chapterFourCraftAdvice, chapterFourCustomerLines } from "./ch4-verdict.js";
 import { readChapterFourStaffCheckpoint } from "./ch4-staff-work.js";
@@ -32,8 +35,8 @@ import { CH4_STAFF_IDS } from "./ch4-staff-work-progress.js";
 
 const setup = async cs => { await stepSetup(cs); await stepWater(cs); };
 const STEPS = [setup, stepMix, stepPack, runHoles, stepPlace, runHeat, stepSteamTime, runSteamDodge,
-  runPull, cs => runCare(cs, { round: 1 }), cs => runCare(cs, { round: 2 })];
-const STEP_IDS = ["setup", "mix", "pack", "foil", "place", "coalfire", "steam", "steam", "pull", "adjust", "adjust"];
+  runPull, ...[1, 2, 3].map(round => cs => runCare(cs, { round }))];
+const STEP_IDS = ["setup", "mix", "pack", "foil", "place", "coalfire", "steam", "steam", "pull", "adjust", "adjust", "adjust"];
 
 export async function runChapterFourCraft({ isCurrent, menuButton }) {
   const owner = state;
@@ -59,7 +62,8 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
     cs.retryAssist = assisted === true;
     cs.retryAssistLevel = chosenAssistLevel(retry); // 選んだ段を今回の一台だけに適用する（WIN13）
     cs.eventTitle = "HAZE: GRAND SMOKE";
-    cs.eventNote = "世界大会・一台を二度調整";
+    const format = tournamentFormat(cs);
+    cs.eventNote = format ? `世界大会・${format.grams}g・${format.minutes}分・調整${format.rounds}回` : "世界大会・一台を二度調整";
     if (!startChapterFourCraft(state, cs)) throw new Error("世界大会の開始地点を確認できません");
     save();
   }
@@ -109,7 +113,7 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
         requireCurrent();
         if (!read || read.cancelled) return false;
       }
-      if ([9, 10].includes(p.step)) {
+      if (p.step >= 9) {
         const round = p.step - 8;
         const ask = await modal({ title: `調整${round}回目の前に`, body: "吸っていた時間で熱は変わる。今の一口を確かめよう。", options: [
           { label: "吸い心地を聞く", value: true, primary: true, test: "ch4-customer-ask" },
@@ -139,13 +143,13 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
     requireCurrent();
     if (completed === false) { recoverChapterFourStep(state); save(); return false; }
     if (p.step === 8 && !cs.failed) cs.servedQuality = computeShisha(cs).craftQuality;
-    if (p.step === 10 && !cs.failed) { cs.stats = computeShisha(cs); finalize(cs); }
+    if (p.step + 1 === chapterFourStepCount(cs) && !cs.failed) { cs.stats = computeShisha(cs); finalize(cs); }
     const votedBefore = p.voted, votesBefore = structuredClone(p.votes);
     // 提供票が入る直前の準備順位を控え、工程確定後に二つの発表を順に見せる。
     // 最終評価だけの試合（FVO03）は途中の板を出さない。
     const prepStandings = p.step === 8 && !cs.failed && !p.finalOnly ? { ...p, votes: votesBefore } : null;
     finishChapterFourStep(state, cs);
-    if (p.result) awardTournamentExp(p.result.rank, cs);
+    if (p.result) { if (p.result.rank === 1) notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix); awardTournamentExp(p.result.rank, cs); }
     save();
     // 投票が動いた工程の後は、第2・3章と同じく途中順位を見せる（最後の票は結果画面が見せる）。
     if (prepStandings) { await showChapterFourStandings(prepStandings, { before: {} }); requireCurrent(); }

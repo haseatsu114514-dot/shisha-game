@@ -96,7 +96,7 @@
       "id": "tsumugi",
       "part": "PLAYER",
       "role": "{pc:tsumugi}／展望デッキの記録係",
-      "color": "#b8a3cc",
+      "color": "#d48391",
       "ability": "見せ場の構図",
       "abilityType": "serve",
       "abilityText": "ピコの一台を届けるとき、判定に一度だけ＋7",
@@ -940,7 +940,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ピコの絵、一枚だけ、描いてもいいですか。サメちゃんに、あげたいので"
+          "text": "……ピコ、一枚だけ……描いても、いいですか。サメちゃんに、あげたくて"
         },
         {
           "speaker": "samechan",
@@ -991,7 +991,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "evil",
-          "text": "……朝のチャイム、ちょっと聞いてみたかったです"
+          "text": "……朝のチャイム。……ちょっとだけ、聞きたかったです"
         }
       ]
     },
@@ -1758,7 +1758,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……声を聞かせたら、ピコ、落ち着くかもしれません"
+          "text": "……声、聞かせてみたら。……ピコ、落ち着くかも"
         },
         {
           "speaker": "hajime",
@@ -1899,7 +1899,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……封筒の宛名、私が書きます。字、小さくなりますけど"
+          "text": "……宛名、私、書きます。……字、ちっちゃいですけど"
         }
       ]
     },
@@ -2029,7 +2029,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……名札、作ります。ピコと、コロちゃんの分も。コロちゃんのは、ひれの形で"
+          "text": "……名札、作ります。ピコと、コロちゃんの。コロちゃんの、ひれの形に"
         }
       ]
     },
@@ -2075,7 +2075,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……地球が昇る時間、調べておきます。何時、何分まで"
+          "text": "……地球が昇る時間、調べます。何時何分まで、ちゃんと"
         },
         {
           "speaker": "samechan",

@@ -76,7 +76,7 @@
       "id": "tsumugi_creature",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_first",
-      "echo": "（つむぎちゃんの葉の耳と煙の尾の猫は、あの姿で一匹だった）"
+      "echo": "（つむぎちゃんの描く猫は、何枚めくっても、同じ一匹だ）"
     },
     {
       "id": "tsumugi_smoke",
@@ -94,13 +94,13 @@
       "id": "tsumugi_unbloomed",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_fourth",
-      "echo": "（葉っぱがない日の猫も、つむぎちゃんはそのまま描いていた）"
+      "echo": "（つむぎちゃんの絵の隅に、俺の手が何度も出てきた）"
     },
     {
       "id": "tsumugi_change",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_fifth",
-      "echo": "（つむぎちゃんは、見てきたものが混ざって、今の自分の絵になると言った）"
+      "echo": "（つむぎちゃんがくれた絵。俺のいるtonariの窓辺で、あの猫が眠っていた）"
     },
     {
       "id": "rio_feedback",
@@ -274,7 +274,7 @@
       "id": "samechan_hagal",
       "char_id": "samechan",
       "dialogue_id": "samechan_bond_finale",
-      "echo": "（サメちゃんにもらった素焼きのハガルを、俺の一台で育てている）"
+      "echo": "（サメちゃんの隣の席。俺が来ると、空けて待っててくれるらしい）"
     },
     {
       "id": "hiyori_boundary",

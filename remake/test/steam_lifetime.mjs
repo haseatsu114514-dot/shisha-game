@@ -106,7 +106,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   await mod.link(link);
   await mod.evaluate();
   const run = mod.namespace.runSteamDodge(cs);
-  return { cs, panel, root, guide, metrics, nodes, sleeps, frames, ready, help, countdown, run,
+  return { cs, panel, root, guide, metrics, nodes, sleeps, frames, ready, help, countdown, run, tuning: mod.namespace.STEAM_TUNING,
     setPaused: value => { paused = value; },
     hitNextBullet: () => { nextBulletHits = true; },
     grazeNextBullet: () => { nextBulletGrazes = true; },
@@ -261,7 +261,7 @@ test('collision publishes the settled score at the last displayed progress in bo
       h.advanceFrame(50);
     }
     assert.equal(h.metrics.rank.at(-1).progress, before.progress);
-    assert.equal(h.metrics.rank.at(-1).score, 86);
+    assert.equal(h.metrics.rank.at(-1).score, 100 - h.tuning.hitPenalty);
     assert.equal(h.cs.steam, null);
     for (let i = 0; h.frames.size && i < 650; i++) h.advanceFrame(50);
     await flush();
@@ -283,7 +283,7 @@ test('damage protection lasts for active play time and the board extension costs
     assert.equal(h.cs.steamLive.hits, 1);
     assert(heart.classList.contains('shield'), 'visible on the hit frame');
     h.setPaused(true); h.advanceFrame(5000); h.setPaused(false);
-    for (let i = 0; i < (1.2 + recoveryBonus) * 100 - 1; i++) h.advanceFrame(10);
+    for (let i = 0; i < Math.round((h.tuning.invulnerable + recoveryBonus) * 100) - 1; i++) h.advanceFrame(10);
     assert(heart.classList.contains('shield'), 'protected through the penultimate frame');
     h.hitNextBullet(); h.advanceFrame(5);
     assert.equal(h.cs.steamLive.hits, 1, 'a touching bullet cannot hit early');

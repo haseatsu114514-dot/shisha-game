@@ -54,6 +54,7 @@ async function runner(name,progress,exposed){
     stepSteamTime:noop,runSteamDodge:noop,runPull:async()=>true,
     runCare:async cs=>{cs.careHistory.push({score:100});},finalize:noop,
     naruTastingCategory:()=>"steady",craftReviewLines:()=>[],servedEvaluationLines:()=>[],
+    gainBattleMastery:()=>[],notifyMastery:()=>{},
   };
   const context=vm.createContext({AbortController,console});
   let source=fs.readFileSync(new URL(`../js/chapters/${name}.js`,import.meta.url),"utf8");
@@ -152,9 +153,9 @@ for(const [chapter,r,seed,id] of [[3,r3,beforeThreeClear,"ch3_ageha_reunion"],
     assert.equal(core.state.growth.cleared.includes(chapter),enabled);
     if(enabled){
       const learned = (chapter===5?r.nightBefore:core.state).growth.today.learned;
-      assert.equal(learned.chapter_clear,Math.round(150*growth.CHAPTER_MULT[chapter]));
+      assert.equal(learned.chapter_clear,Math.round(600*growth.CHAPTER_MULT[chapter]));
       assert.equal(learned.chapter_breadth,Math.round(80*growth.CHAPTER_MULT[chapter]));
-      if(chapter===5){assert.equal(core.state.growth.level,3);assert.equal(core.state.growth.hidane.any,4);}
+      if(chapter===5){assert.equal(core.state.growth.level,7);assert.equal(core.state.growth.hidane.any,12);}
       assert.equal(r.saves[0].growth.xp,core.state.growth.xp,"XP must be in the same checkpoint save");
       const checkpoint=JSON.stringify(core.state.growth);assert.equal(growth.awardChapterClearExp(),0);
       assert.equal(JSON.stringify(core.state.growth),checkpoint,"reload/redraw cannot stack a clear reward");

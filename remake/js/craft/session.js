@@ -1,3 +1,4 @@
+import { applyTournamentFormat, careRounds, tournamentFormat, tournamentSteps } from "./tournament-format.js";
 import { portraitOnly } from "../core/portrait-mode.js";
 import { craftTest } from "./test-controls.js";
 export { craftTest };
@@ -49,7 +50,7 @@ import { attachBenchAppearance } from "../appearance/bench.js";
 import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
 import { climbingCraftScore, volkStepBonus } from "./score.js";
-import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured, cumulativeRankWindow, guardRankDrop, guardedRankValue } from "./cumulative-rank.js";
+import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured, cumulativeRankWindow, guardRankDrop, guardedRankValue, guardCareStart, careOperated, expireCareStartGuard } from "./cumulative-rank.js";
 import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
@@ -119,6 +120,7 @@ export function newSession(mode) {
     arcade: { total: 0, parts: {} },
     retryUsed: false,
   };
+  if (mode === "tournament") applyTournamentFormat(cs);
   applyCoalTraining(cs, state.flags);
   // E07(#1081): 葉の持ち/消耗は一台の全工程で共有する状態として、ここで一度だけ生む。
   // 蒸らし・提供で傷んだ葉を、調整（熱管理）や場面切替・SAVE/LOAD で新品へ戻さない。
@@ -131,8 +133,8 @@ let bench = null;
 const BENCH_LOADING_LABEL = "作業台を準備しています…";
 
 const benchBackdrop = cs => bgUrl(benchBgRef(cs), timeOfDay());
-const usesSmokeArt = step => ["timer", "steam", "pull", "care", "care1", "care2"].includes(step);
-const PORTRAIT_CRAFT_STEPS = new Set(["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull", "care", "care1", "care2"]);
+const usesSmokeArt = step => ["timer", "steam", "pull", "care", "care1", "care2", "care3"].includes(step);
+const PORTRAIT_CRAFT_STEPS = new Set(["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull", "care", "care1", "care2", "care3"]);
 const isPortraitMode = () => globalThis.document?.documentElement?.dataset?.vt === "on";
 const isPortraitCraftStep = step => isPortraitMode() && PORTRAIT_CRAFT_STEPS.has(step);
 const needsPanelSmoke = () => !craftStageEnabled() && !isPortraitMode();
@@ -199,6 +201,7 @@ function setHeading(b, title, hint) {
  */
 export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup", entryAssets = null } = {}) {
   // 第2〜4章は保存済みの一台を直接復元する。完了済みの採点は保持し、再開する作業台も統一する。
+  steps = tournamentSteps(cs, steps);
   if (!cs.preview) cs.craftVersion = GAME_CRAFT_VERSION;
   applyCoalTraining(cs, state.flags);
   // 会話のあとに作業台へ戻るときも、作業台の背景（暗めの会場／店）に戻す
@@ -278,11 +281,19 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   observer.observe(root, { attributes: true, attributeFilter: ["class"] });
   // 再開時には工程表を省略する呼び出しもある。その場合は保存済みの配点と盤を引き継ぐ。
   if (bench.sequence.length) {
-    cs.rankSteps = bench.sequence;
+    // 同じ一台の続きで作業台を開き直す時は、済んだ工程の配点を捨てない（#5958）。
+    // 調整だけの作業台が吸い出しまでの工程を rankSteps から落とすと、累積ランクが崩れる。
+    const addedCare = cs.rankSteps?.length && cs.pullDone && !cs.failed
+      ? bench.sequence.find(key => key.startsWith("care") && !cs.rankSteps.includes(key)) : null;
+    if (addedCare) {
+      // 調整が採点対象に加わる前の実点を覚え、未操作の開始時点で段が落ちないよう守る。
+      guardCareStart(cs, cumulativeRankScore(cs, DB.flavorById), addedCare);
+    }
+    cs.rankSteps = [...new Set([...(cs.rankSteps || []), ...bench.sequence])];
     cs.rankBoardNodes ??= growthEnabled() ? new Set(state.growth?.nodes || []).size : 0;
   }
   // レッスンも大会と同じ暫定ランクを表示。配合だけの接客と、前工程を補う単工程ドリルは総合を捏造しない。
-  const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2"].includes(id));
+  const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2", "care3"].includes(id));
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true, direct });
     root.craftRank = bench.rankHud.state;
@@ -372,7 +383,7 @@ function prefetchAfter(b, step) {
     setTimeout(() => {
       if (bench === b && b.root.isConnected && !b.root.classList.contains("done")) {
         warmCraftAssets(b.cs.mode, { cs: b.cs, step: next });
-        if (!isPortraitCraftStep(next)) b.worker?.prepare(["care1", "care2"].includes(next) ? "care" : next);
+        if (!isPortraitCraftStep(next)) b.worker?.prepare(["care1", "care2", "care3"].includes(next) ? "care" : next);
       }
     }, 0);
   }
@@ -758,7 +769,7 @@ export function strainBench(cs, stamina = 4) {
 // 完成品の20%は配合・蒸らし・吸い出しで分ける。満点は100,000点。
 const SCORE_WEIGHT = { mix: 50, holes: 200, heat: 200, steam: 50, pull: 100, care1: 200, care2: 200, care: 200 };
 /**
- * 工程の点をスコアへ入れる。key は工程名（mix/holes/heat/steam/pull/care1/care2）。"heat:1" のような部分点は、
+ * 工程の点をスコアへ入れる。key は工程名（mix/holes/heat/steam/pull/care1/care2/care3）。"heat:1" のような部分点は、
  * 同じ工程の最終点が入ると置き換わる。やり直した工程は前の点と入れ替える。
  */
 export function scoreStep(cs, key, score) {
@@ -768,15 +779,20 @@ export function scoreStep(cs, key, score) {
   // 旧保存由来の異常値（上限超・Infinity / NaN）が記録用スコアへ流れ込まないよう入口で丸める（#1364）
   const numericScore = Number(score);
   const cleanScore = Number.isFinite(numericScore) ? Math.min(100, Math.max(0, numericScore)) : 0;
-  cs.arcade.parts[key] = Math.round(cleanScore * (SCORE_WEIGHT[step] ?? 0));
+  // 調整を何回行っても配点の合計は400。3分割の端数は中央の回で受ける。
+  const turn = /^care([123])$/.exec(step);
+  const weight = turn && tournamentFormat(cs)
+    ? Math.round(400 * turn[1] / careRounds(cs)) - Math.round(400 * (turn[1] - 1) / careRounds(cs))
+    : SCORE_WEIGHT[step] ?? 0;
+  cs.arcade.parts[key] = Math.round(cleanScore * weight);
   cs.arcade.total = Object.values(cs.arcade.parts).reduce((a, b) => a + b, 0);
   if (!key.includes(":") && bench?.cs === cs) {
     if (bench.rankLive?.step === step) bench.rankLive = null;
     if (step === "pull" && bench.rankLive?.step === "shisha") bench.rankLive = null;
     // 調整の履歴は結果札の確認後に入る。確定した工程点は札を開く時点で出す。
-    if (step === "care1" || step === "care2") bench.rankLive = { step, score: cleanScore, progress: 1 };
+    if (turn) bench.rankLive = { step, score: cleanScore, progress: 1 };
     if (step !== "pull" || cs.pullDone) updateBenchRank({ settled: true });
-    bench.record?.mark(step, cleanScore); // care1/care2 は「整」の灯にまとまる
+    bench.record?.mark(step, cleanScore); // care1/care2/care3 は「整」の灯にまとまる
     bench.rivals?.mark(step);
   }
   // 旧保存と記録の互換用。制作中や結果画面には表示しない。
@@ -899,6 +915,12 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false
   else if (cumulative && !cumulativeRankMeasured(cs, bench.rankLive)) score = null;
   else if (cumulative) score = cumulativeRankScore(cs, DB.flavorById, bench.rankLive);
   else score = climbingCraftScore(cs, bench.sequence, thresholds, bench.rankLive);
+  // 調整を実際に操作し始めたら、開始時点の段の保護（#5958）は畳んで実点に戻す。
+  if (cumulative && cs.rankGuard?.careStart) {
+    const key = cs.rankGuard.careStartKey;
+    const liveCare = bench.rankLive?.step === key && bench.rankLive.progress > 0;
+    expireCareStartGuard(cs, liveCare || careOperated(cs, key));
+  }
   // 未確定の押し込み・吸い出し中の補間・再描画では回数を使わない。
   let guarded = false;
   if (cumulative && !legacyFinal && score !== null && !cs.failed && growthLesson(state, "M-W10")) {
@@ -970,15 +992,15 @@ export function refreshBench() {
 
 // 札には総合のうち、今回の操作で増えた分だけを出す。調整の履歴は札を閉じてから入る。
 function precisionNote(cs, step) {
-  if (step === "care" && ![1, 2].includes(cs.careRound)) return "";
+  if (step === "care" && !(cs.careRound >= 1 && cs.careRound <= careRounds(cs))) return "";
   const volk = step === "pull" || step === "care" ? volkStepBonus(cs, cs[step]) : 0;
   if (!cs?.[step]?.manualJusts && !volk) return "";
   const previous = precisionBonuses(state, step === "care" ? cs : { ...cs, [step]: null });
   const current = precisionBonuses(state, step === "care" ? { ...cs, careHistory: [...(cs.careHistory || []), cs.care] } : cs);
   const notes = [];
   if (current.precision > previous.precision) notes.push(`キルショット +${(current.precision - previous.precision).toFixed(1)}`);
-  if (current.crimson > previous.crimson) notes.push(`紅蓮 +${(current.crimson - previous.crimson).toFixed(1)}`);
-  if (volk) notes.push(`Точность +${volk.toFixed(1)}`);
+  if (current.crimson > previous.crimson) notes.push(`紅炎 +${(current.crimson - previous.crimson).toFixed(1)}`);
+  if (volk) notes.push(`Точность +${Number(volk.toFixed(2))}`);
   return notes.length ? `総合　${notes.join("・")}` : "";
 }
 

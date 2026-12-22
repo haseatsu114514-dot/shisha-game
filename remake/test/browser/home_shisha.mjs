@@ -29,8 +29,16 @@ async function assertFits(page, selector) {
 
 async function openRecipes(page) {
   await page.locator(t("vt-chip-tab-items")).click();
-  await page.locator(t("sheet-menu-group-recipes")).click();
-  await page.locator(t("sheet-menu-recipes")).waitFor();
+  const book = page.locator(t("sheet-menu-group-recipes"));
+  assert.equal((await book.textContent()).trim(), "レシピ帳");
+  assert.equal(await book.locator(".s-dm-group-count").count(), 0);
+  await book.click();
+  await page.locator(t("sheet-menu-samples")).waitFor();
+}
+/** 葉の見出しを開いて、その葉のサンプルを出す。もう開いていればそのまま。 */
+async function openLeaf(page, leaf) {
+  const head = page.locator(t(`sheet-sample-leaf-${leaf}`));
+  if (await head.getAttribute("aria-expanded") !== "true") await head.click();
 }
 
 // 横に回した時の案内越しに、タブや閉じるボタンを押しても届かない。
@@ -62,6 +70,8 @@ async function guardRecipeBook(page, viewport) {
 }
 
 const recipes = JSON.parse(fs.readFileSync(new URL("../../../data/recipes.json", import.meta.url), "utf8")).recipes;
+const samples = recipes.filter(recipe => recipe.leaf);
+const samplesOf = leaf => samples.filter(recipe => recipe.leaf === leaf);
 const flavors = JSON.parse(fs.readFileSync(new URL("../../../data/flavors.json", import.meta.url), "utf8")).flavors;
 const flavorById = Object.fromEntries(flavors.map(flavor => [flavor.id, flavor]));
 const leafName = id => {
@@ -93,39 +103,241 @@ async function offer(page) {
 }
 
 await suite("home-shisha", async check => {
-  await check("all-discovered-recipe-details", async page => {
-    assert.equal(recipes.length, 39, "21 existing recipes and 18 scene recipes");
+  // 共通のシートが家シーシャの中身を描こうとしてエラーになり、画面の更新ごと止まって何も押せなくなっていた（PFM13）。
+  await check("one-broken-frame-does-not-freeze-the-screen", async page => {
     await page.evaluate(async () => {
-      const core = await import("./js/core/state.js");
-      const { DB } = await import("./js/core/data.js");
-      const state = core.newGame();
-      state.recipes = Object.fromEntries(DB.recipes.map(recipe => [recipe.id, { day: 8 }]));
+      const core = await import("./js/core/state.js"), ui = await import("./js/core/ui.js");
+      Object.assign(core.newGame(), { day: 8, phase: "daily", slot: 2 });
+      ui.clearScreen();
+      const home = { mode: "setup", name: "卓上台", cost: "葉12g", rain: "" };
+      void ui.modal({ title: "家の小窓", verticalSheet: { home }, options: [{ label: "閉じる", value: null, test: "broken-close" }] });
+    });
+    // 家の専用画面へ切り替わる前に共通のシートが先に見ても、エラーにしない（エラーはこの検査の失敗になる）。
+    await page.waitForFunction(() => __verticalLook.scene() === "sheet");
+    await page.waitForTimeout(400);
+    // ほかの原因で1回エラーが出ても、次の確認で描き直す。中身だけを後から直し、画面の部品は触らない。
+    await page.evaluate(async () => {
+      window.brokenFrames = 0;
+      addEventListener("error", event => { brokenFrames++; event.preventDefault(); });
+      const ui = await import("./js/core/ui.js");
+      void ui.modal({ title: "中身の無い小窓", verticalSheet: {}, options: [{ label: "閉じる", value: null, test: "broken-close" }] });
+    });
+    await page.waitForFunction(() => brokenFrames > 1);
+    await page.evaluate(() => { document.querySelector("#modal.show > .modal-box").verticalSheet.tree = "もう一度描けた"; });
+    await page.getByText("もう一度描けた").waitFor();
+    await page.locator(t("sheet-broken-close")).tap();
+    await page.waitForFunction(() => !document.querySelector("#modal.show"));
+  }, touch);
+
+  await check("arrange-at-home-then-enter-tournament", async page => {
+    const hit = id => page.locator(t(id)).tap();
+    await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).newGame();
+      Object.assign(s, { day: 8, phase: "daily", slot: 2, stamina: 100, flavorStock: { lemon: 20, double_apple: 20, mint: 20 } });
+      s.owned.push("home_rig_set");
+      (await import("./js/core/ui.js")).clearScreen();
+    });
+    await offer(page);
+    await hit("vt-home-shisha-recipe");
+    await hit("vt-home-recipe-sumi_basic");
+    await hit("vt-home-recipe-edit");
+    await hit("vt-home-leaf-double_apple"); // 満量なので選択だけ
+    await hit("vt-home-minus");
+    await hit("vt-home-minus");
+    await hit("vt-home-leaf-lemon");
+    await hit("vt-home-leaf-lemon");
+    await page.evaluate(() => { __remake.vnTest.turbo = true; });
+    await hit("vt-home-mix-ok");
+    await page.waitForFunction(() => homeDone === true);
+    const trial = { double_apple: 6, mint: 4, lemon: 2 };
+    const saved = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), s = core.load();
+      const { ensureGrowth } = await import("./js/core/growth.js");
+      ensureGrowth(s).nodes = ["K02"];
+      s.flavorStock = {}; // 試作の閲覧には在庫不要
+      window.closedMenu = false;
+      void (await import("./js/daily/menu.js")).openMenu().then(() => { closedMenu = true; });
+      return { trials: s.growth.memory.homeTrials };
+    });
+    assert.deepEqual(saved.trials, [{ day: 8, mix: trial }]);
+    await openRecipes(page);
+    assert.match(await page.locator(t("sheet-menu-home-trials")).innerText(), /DAY 8.*ダブルアップル 6g.*ミント 4g.*レモン 2g/s);
+    await page.screenshot({ path: `${out}/home-trial-menu.png` });
+    await hit("vt-a");
+    await page.waitForFunction(() => closedMenu);
+    await page.evaluate(async () => {
+      const s = __remake.state;
+      Object.assign(s, { day: 14, phase: "tournament", flavorStock: { double_apple: 10, mint: 10 } });
+      (await import("./js/core/ui.js")).clearScreen();
+      const { newSession, openBench } = await import("./js/craft/session.js");
+      const cs = window.trialCraft = newSession("tournament");
+      await openBench(cs, { steps: [["mix", "配合"]], entryStep: "mix" }).ready;
+      window.mixDone = (await import("./js/craft/steps.js")).stepMix(cs);
+    });
+    await page.locator(".vtc-mix-recall summary").tap();
+    await hit("vt-mix-recall-home-0");
+    assert.deepEqual(await page.evaluate(() => trialCraft.mix), { double_apple: 5, mint: 3, lemon: 2 });
+    assert.deepEqual(await page.evaluate(() => __remake.state.growth.memory.homeTrials[0].mix), trial);
+    await page.locator(".vtc-mix-recall summary").tap();
+    await page.screenshot({ path: `${out}/home-trial-tournament.png` });
+    await hit("vt-mix-ok");
+    const result = await page.evaluate(async () => {
+      await mixDone;
+      const { mixInfo } = trialCraft;
+      return [mixInfo.regOk, mixInfo.score, mixInfo.recipe, __remake.state.flavorStock];
+    });
+    assert.deepEqual(result, [true, 90, null, { double_apple: 5, mint: 7 }]);
+  }, { ...touch, viewport: pc.viewport });
+
+  // RCP01: 自分で組んだ一杯に名前をつけて、レシピ帳のオリジナルレシピに残す。残すのは任意で、同じ配合を聞き直さない
+  await check("name-my-own-mix", async page => {
+    const hit = id => page.locator(t(id)).tap();
+    const own = () => page.evaluate(() => __remake.state.ownRecipes);
+    const night = async leaves => {
+      await offer(page); await hit("vt-home-shisha-mix");
+      for (const [id, grams] of leaves) for (let i = 0; i < grams; i++) await hit(`vt-home-leaf-${id}`);
+      await hit("vt-home-mix-ok");
+      // 会話は実際に送る（ターボの検査では名前を聞かない）
+      for (let i = 0; i < 80; i++) {
+        if (await page.locator(t("sheet-own-recipe-ok")).count() || await page.evaluate(() => homeDone !== null)) break;
+        const { width, height } = page.viewportSize(); await page.touchscreen.tap(width / 2, height * .62); await page.waitForTimeout(250);
+      }
+    };
+    const nextDay = () => page.evaluate(() => { const s = __remake.state; s.day++; s.stamina = 100; s.coalStock = { flat_charcoal: 6 }; });
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), s = core.newGame();
+      Object.assign(s, { day: 6, phase: "daily", slot: 2, stamina: 100, flavorStock: { lemon: 40, vanilla: 30, mint: 30 } });
+      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
+      s.owned.push("home_rig_set");
+      (await import("./js/core/ui.js")).clearScreen();
+    });
+    const mine = { lemon: 7, vanilla: 5 };
+    await night(Object.entries(mine));
+    const input = page.locator(`input${t("own-recipe-name")}`);
+    assert.equal(await input.getAttribute("placeholder"), "レモンとバニラ");
+    assert(parseFloat(await input.evaluate(node => getComputedStyle(node).fontSize)) >= 16, "iPhone does not zoom into the field");
+    // 文字の入力中は、メニューや会話のキー操作に取られない
+    await input.tap(); await page.keyboard.type("Memo 1 qe"); await page.keyboard.press("Enter");
+    assert.equal(await input.inputValue(), "Memo 1 qe");
+    await input.fill("<b>宿題</b>の夜");
+    for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      const box = await page.locator(t("sheet-own-recipe-ok")).boundingBox();
+      // キーボードが下半分を覆っても、入力欄と決定が見える
+      assert(box.y + box.height < viewport.height * .52, `${viewport.width}px: ${JSON.stringify(box)}`);
+    }
+    await hit("sheet-own-recipe-ok");
+    await page.waitForFunction(() => homeDone === true);
+    assert.deepEqual(await own(), [{ id: "own_1", name: "<b>宿題</b>の夜", mix: mine, day: 6 }]);
+    await page.evaluate(async () => { (await import("./js/core/state.js")).load(); });
+    assert.equal((await own()).length, 1, "kept across LOAD");
+
+    // 家のレシピ帳から同じ葉で作り直せる。その夜は名前を聞かない
+    await nextDay(); await offer(page); await hit("vt-home-shisha-recipe");
+    assert.equal(await page.locator(t("vt-home-recipe-trial-0")).count(), 0, "the named mix is not listed twice");
+    await hit("vt-home-recipe-own_1");
+    await checkLeaf(page, "lemon", 7, 26); await checkLeaf(page, "vanilla", 5, 20);
+    await hit("vt-home-recipe-confirm-back"); await hit("vt-home-shisha-skip");
+    await page.waitForFunction(() => homeDone === false);
+
+    // 残さないを選んだ配合は、もう一度作っても聞かない。あとから MENU で名前をつけられる
+    const other = [["lemon", 6], ["mint", 6]];
+    await night(other); await hit("sheet-own-recipe-cancel"); await page.waitForFunction(() => homeDone === true);
+    await nextDay(); await night(other);
+    assert.equal(await page.locator(t("sheet-own-recipe-ok")).count(), 0);
+    assert.equal((await own()).length, 1);
+
+    await page.evaluate(async () => { void (await import("./js/daily/menu.js")).openMenu({ tab: "items" }); });
+    await hit("sheet-menu-group-recipes");
+    await hit("sheet-trial-keep-0"); await hit("sheet-own-recipe-ok");
+    await page.locator(t("sheet-recipe-own_2")).waitFor();
+    assert.equal(await page.locator(t("sheet-menu-home-trials")).count(), 0);
+    // オリジナルとサンプルは別の欄。オリジナルは新しい順
+    const mineRows = page.locator(`${t("sheet-menu-own-recipes")} .s-dm-recipe-row`);
+    assert.deepEqual((await mineRows.allInnerTexts()).map(text => text.split("\n")[0]), ["レモンとミント", "<b>宿題</b>の夜"], "newest first");
+    assert.deepEqual(await mineRows.locator('[data-test$="recipe-kind"]').allInnerTexts(), ["オリジナル", "オリジナル"], "RCE07");
+    // サンプルは、手に入れた葉の見出しだけが並ぶ（後から手に入れた葉が上）。開くとその葉の5件
+    assert.deepEqual(await page.locator(`${t("sheet-menu-samples")} button`).allInnerTexts(), ["ミント", "バニラ", "レモン"]);
+    await openLeaf(page, "mint");
+    assert.deepEqual(await page.locator(`${t("sheet-menu-samples")} [data-recipe]`).evaluateAll(rows => rows.map(row => row.dataset.recipe)), samplesOf("mint").map(r => r.id));
+    await hit("sheet-recipe-own_1");
+    assert.match(await page.locator(t("sheet-recipe-detail")).innerText(), /AH レモン 7g ／ AH バニラ 5g[\s\S]*レモン 7：バニラ 5[\s\S]*DAY 6/);
+    await hit("sheet-own-recipe-rename");
+    await page.locator(`input${t("own-rename-name")}`).fill("冬休み"); await hit("sheet-own-rename-ok");
+    await page.locator(t("sheet-recipe-detail")).filter({ hasText: "冬休み" }).waitFor();
+    // 外す前に確かめる。やめたら残る
+    await hit("sheet-own-recipe-remove"); await page.locator(`[data-test$="own-remove-cancel"]`).tap();
+    await page.locator(t("sheet-recipe-detail")).waitFor();
+    assert.equal((await own()).length, 2);
+    await hit("sheet-own-recipe-remove"); await page.locator(`[data-test$="own-remove-ok"]`).tap();
+    await page.locator(t("sheet-recipe-own_2")).waitFor();
+    assert.deepEqual((await own()).map(entry => entry.name), ["レモンとミント"]);
+  }, touch);
+
+  // 吸っている途中で、続きを組みたくなる夜（RCE06）。レシピは渡されず、今夜の一杯はそのままオリジナルレシピに残せる
+  await check("something-comes-to-mind", async page => {
+    const hit = id => page.locator(t(id)).tap();
+    await page.evaluate(async () => {
+      localStorage.setItem("suien_mix_ideas", "on"); // ほかの検査では support.mjs が止めている
+      const core = await import("./js/core/state.js"), s = core.newGame(), vn = await import("./js/vn/engine.js");
+      Object.assign(s, { day: 6, phase: "daily", slot: 2, stamina: 100, flavorStock: { orange: 20, vanilla: 20 } });
+      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
+      s.owned.push("home_rig_set");
+      window.said = []; vn.hooks.onLine = (scene, line) => said.push(line.text);
+      (await import("./js/core/ui.js")).clearScreen();
+    });
+    await offer(page); await hit("vt-home-shisha-mix");
+    for (const [id, grams] of [["orange", 7], ["vanilla", 5]]) for (let i = 0; i < grams; i++) await hit(`vt-home-leaf-${id}`);
+    await hit("vt-home-mix-ok");
+    for (let i = 0; i < 80 && !await page.locator(t("sheet-own-recipe-ok")).count(); i++) {
+      const { width, height } = page.viewportSize(); await page.touchscreen.tap(width / 2, height * .62); await page.waitForTimeout(250);
+    }
+    const night = await page.evaluate(() => ({ said, flags: Object.keys(__remake.state.flags).filter(key => key.startsWith("_mix_idea")), day: __remake.state.flags._mix_idea_home_day }));
+    assert.equal(night.flags.length, 2, `読んだ印は一つと日だけ: ${night.flags}`);
+    assert.deepEqual([night.day, night.flags.some(key => key.startsWith("_mix_idea_read_home_"))], [6, true]);
+    assert(night.said.filter(text => text.includes("オレンジ")).length >= 2 && !night.said.some(text => /[{}]/.test(text)), JSON.stringify(night.said));
+    assert.match(night.said.at(-1), /今日は寝よう/, "the night still ends the same way");
+    await hit("sheet-own-recipe-ok");
+    await page.waitForFunction(() => homeDone === true);
+    assert.deepEqual(await page.evaluate(() => __remake.state.ownRecipes.map(entry => entry.name)), ["オレンジとバニラ"]);
+  }, touch);
+
+  await check("every-leaf-has-the-same-five-samples", async page => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), { DB } = await import("./js/core/data.js");
+      core.newGame().flavors = DB.flavors.map(flavor => flavor.id);
       void (await import("./js/daily/menu.js")).openMenu();
     });
     await openRecipes(page);
-    assert.equal(await page.locator('[data-recipe]').count(), recipes.length);
-    for (const recipe of recipes) {
+    const heads = await page.locator('[data-test^="sheet-sample-leaf-"]').evaluateAll(nodes => nodes.map(node => node.dataset.test.slice("sheet-sample-leaf-".length)));
+    const leaves = [...new Set(samples.map(recipe => recipe.leaf))];
+    assert.deepEqual([...heads].sort(), leaves.sort(), "店に並ぶ葉は、どれもサンプルの見出しがある");
+    for (const leaf of heads) {
+      await openLeaf(page, leaf);
+      const rows = page.locator("[data-recipe]");
+      assert.deepEqual(await rows.evaluateAll(list => list.map(row => row.dataset.recipe)), samplesOf(leaf).map(recipe => recipe.id), leaf);
+      const texts = await rows.allInnerTexts();
+      for (const [i, recipe] of samplesOf(leaf).entries()) {
+        const ratio = recipe.flavors.map(id => `${leafName(id)} ${recipe.ratio[id]}`).join("：");
+        assert(texts[i].includes(recipe.name) && texts[i].includes(ratio) && texts[i].includes("サンプル"), `${recipe.id}: ${texts[i]}`);
+      }
+      // 葉ごとに一件、詳細を開く
+      const recipe = samplesOf(leaf).at(-1);
       await page.locator(t(`sheet-recipe-${recipe.id}`)).click();
       const detail = await page.locator(t("sheet-recipe-detail")).innerText();
-      assert(detail.includes(recipe.name), `${recipe.id}: name`);
-      assert(detail.includes(`材料：${recipe.flavors.map(leafName).join(" ／ ")}`), `${recipe.id}: ingredients`);
-      // どのレシピにも割合の目安がある（HSN05・HSN08）。黄金比はオーナー確定分だけで、無いレシピには行を出さない（HSN07）
-      const table = weights => recipe.flavors.map(id => `${leafName(id)} ${weights[id]}`).join("：");
-      assert(detail.includes(`割合の目安：${table(recipe.ratio)}`), `${recipe.id}: ratio`);
-      if (recipe.golden) assert(detail.includes(`黄金比：${table(recipe.golden)}（割合）`), `${recipe.id}: golden ratio`);
-      else assert(!detail.includes("黄金比"), `${recipe.id}: no golden line`);
-      assert(detail.includes("発見日：DAY 8"), `${recipe.id}: discovery day`);
+      for (const text of [recipe.name, recipe.impression, `材料：${recipe.flavors.map(leafName).join(" ／ ")}`, "評価は変わらない"]) assert(detail.includes(text), `${recipe.id}: ${text}`);
+      assert.doesNotMatch(detail, /黄金比|発見|記帳日|DAY|undefined/, recipe.id);
       await page.locator(t("sheet-recipe-back")).click();
+      await page.locator(t(`sheet-sample-leaf-${leaf}`)).click(); // 閉じる
     }
     await page.locator(t("vt-a")).click();
   }, pc);
-  // #1906: 家で発見した配合を、在庫や保存内容を変えずにレシピ帳で読み返す。
+  // #1906: サンプルレシピを、在庫や保存内容を変えずにレシピ帳で読み返す。
   for (const [label, options] of [...devices, ["portrait", { ...touch, viewport: pc.viewport }]]) {
-    await check(`${label}-discovered-recipe-details`, async page => {
+    await check(`${label}-sample-recipe-details`, async page => {
       const before = await page.evaluate(async () => {
         const core = await import("./js/core/state.js"), s = core.newGame();
-        s.recipes = { lime_second_puff: { day: 3, home: true }, sumi_basic: true, secret_probe: { day: 1 } };
-        s.flavorStock = {}; // 閲覧には材料の在庫を要求しない。
+        s.flavors = ["double_apple", "lime"]; s.flavorStock = {}; // 閲覧には材料の在庫を要求しない。
         core.save(); core.load();
         window.recipeClosed = false;
         void (await import("./js/daily/menu.js")).openMenu().then(() => { recipeClosed = true; });
@@ -135,9 +347,21 @@ await suite("home-shisha", async check => {
       await page.locator(t("sheet-menu-agenda")).waitFor();
       if (label === "portrait") await guardRecipeBook(page, options.viewport);
       await openRecipes(page);
-      assert.equal(await page.locator('[data-recipe]').count(), 2);
-      assert.equal(await page.locator(t("sheet-recipe-peach_sorbet")).count(), 0, "未発見は名前も操作も出さない");
-      assert.equal(await page.locator(t("sheet-recipe-secret_probe")).count(), 0, "未知・裏レシピの保存IDを露出しない");
+      // 手に入れた葉の見出しだけが、閉じて並ぶ。後から手に入れた葉が上。件数や未入手の葉は出さない
+      const card = page.locator(t("sheet-menu-samples"));
+      assert.deepEqual(await card.locator("button").allInnerTexts(), ["ライム", "ダブルアップル"]);
+      assert.equal(await page.locator("[data-recipe]").count(), 0);
+      assert.match(await page.locator(t("sheet-menu-own-recipes")).innerText(), /名前をつけると、ここに載る/);
+      assert.doesNotMatch(await card.innerText(), /[0-9]+[／/][0-9]+|[?？]/);
+      const search = page.getByRole("searchbox", { name: "レシピ名や葉の名前で検索" });
+      const known = [...samplesOf("lime"), ...samplesOf("double_apple")];
+      const unknown = samplesOf("peach")[0];
+      await search.fill(unknown.name);
+      assert.equal(await page.locator('[data-recipe]').count(), 0, "手に入れていない葉のサンプルは、名前で探しても出ない");
+      const both = known.filter(recipe => ["lemon", "lime"].every(id => recipe.flavors.includes(id)));
+      assert(both.some(recipe => recipe.id === "lime_second_puff"));
+      await search.fill("れもん ライム");
+      assert.deepEqual((await page.locator('[data-recipe]').evaluateAll(rows => rows.map(row => row.dataset.recipe))).sort(), both.map(recipe => recipe.id).sort());
       await page.locator(t("sheet-recipe-lime_second_puff")).scrollIntoViewIfNeeded();
       if (options.hasTouch) await page.locator(t("sheet-recipe-lime_second_puff")).tap();
       else {
@@ -145,16 +369,10 @@ await suite("home-shisha", async check => {
         await page.keyboard.press("Enter");
       }
       const detail = page.locator(t("sheet-recipe-detail"));
-      assert.match(await detail.innerText(), /材料：.*レモン.*ライム/);
-      // 家で見つけた一台（HSN05）: 割合の目安を書く。黄金比の無いレシピに「黄金比」の行は出さない（HSN07）
-      assert.match(await page.locator(t("sheet-recipe-ratio")).innerText(), /^割合の目安：レモン 3：ライム 1$/);
-      assert.doesNotMatch(await detail.innerText(), /黄金比/);
-      assert.match(await detail.innerText(), /発見日：DAY 3/);
-      assert.match(await detail.innerText(), /発見時のグラム数は記録していない/);
-      // まだスティーブから話を聞いていないので「スティーブ直伝」のメモは出さず、家で見つけたことだけ書く（交流の時系列）
-      assert.match(await detail.innerText(), /寝る前の家シーシャで、組み合わせを試していて見つけた一台。/);
-      assert.doesNotMatch(await detail.innerText(), /スティーブ/);
-      assert.doesNotMatch(await detail.innerText(), /白桃ソルベ|secret_probe/);
+      assert.match(await detail.innerText(), /材料：.*ライム.*レモン/);
+      assert.match(await page.locator(t("sheet-recipe-ratio")).innerText(), /^割合の目安：ライム 1：レモン 3$/);
+      assert.match(await detail.innerText(), /使っても使わなくても、評価は変わらない/);
+      assert.doesNotMatch(await detail.innerText(), /黄金比|発見|記帳日|DAY/, "どこで知ったかは持たない（RCE08）");
       const text = detail.locator(".s-recipe-detail-text");
       const scroll = page.locator(menuBody);
       // 詳細全体を手帳の中でスクロール。各段落が横にはみ出さず、読める高さを確保する。
@@ -163,14 +381,14 @@ await suite("home-shisha", async check => {
       assert(textBox.client >= Math.min(96, textBox.scroll), `詳細本文に読める高さを確保する（${label}: ${textBox.client}px / 内容${textBox.scroll}px）`);
       await assertFits(page, '[data-test="sheet-recipe-back"]');
       const paragraphs = await text.locator(":scope > div").all();
-      assert(paragraphs.length >= 5);
+      assert(paragraphs.length >= 4);
       for (const paragraph of paragraphs) {
         await paragraph.scrollIntoViewIfNeeded();
         assert(await paragraph.evaluate(node => {
           const bounds = node.getBoundingClientRect(), frame = node.closest(".rs-body").getBoundingClientRect();
           return bounds.top >= frame.top - 1 && bounds.bottom <= frame.bottom + 1 &&
             bounds.left >= frame.left - 1 && bounds.right <= frame.right + 1 && node.scrollWidth <= node.clientWidth + 1;
-        }), "材料・割合の目安・発見日・メモをスクロールして最後まで読める");
+        }), "材料・割合の目安・香りの連想・注記をスクロールして最後まで読める");
       }
       await scroll.evaluate(node => { node.scrollTop = 0; });
       await page.locator(t("sheet-recipe-back")).scrollIntoViewIfNeeded();
@@ -181,36 +399,37 @@ await suite("home-shisha", async check => {
       await page.locator(t("sheet-recipe-lime_second_puff")).waitFor();
       assert.equal(await page.locator(t("vt-chip-tab-items")).getAttribute("aria-pressed"), "true");
       assert(await page.locator(t("sheet-recipe-lime_second_puff")).evaluate(node => node === document.activeElement));
+      assert.equal(await search.inputValue(), "れもん ライム", "詳細から検索結果に戻る");
+      // 検索を消すと、葉ごとの見出しに戻る。開いた葉は、詳細から戻っても開いたまま
+      await search.fill("");
+      await openLeaf(page, "double_apple");
       await page.locator(t("sheet-recipe-sumi_basic")).click();
       assert.match(await page.locator(t("sheet-recipe-ratio")).innerText(), /^割合の目安：ダブルアップル 2：ミント 1$/);
-      assert.doesNotMatch(await detail.innerText(), /黄金比/);
-      assert.match(await detail.innerText(), /最初の稽古でスミさんが見せた型/, "店で載せた旧セーブの記録はメモをそのまま出す");
-      assert.match(await detail.innerText(), /発見日：記録なし/);
+      await page.locator(t("sheet-recipe-back")).click();
+      await page.locator(t("sheet-recipe-sumi_basic")).waitFor();
+      assert.equal(await page.locator("[data-recipe]").count(), 5);
       assert.equal(await page.evaluate(() => JSON.stringify(__remake.state)), before);
       assert.deepEqual(await storageSnapshot(page), storage, "閲覧と戻る操作は保存も消費も行わない");
       await page.locator(t("vt-a")).click();
       await page.waitForFunction(() => recipeClosed);
-      // 旧セーブの未知IDだけでは、空の帳面に名前を作らない。
+      // 手に入れた葉が無くても帳面は開ける。葉が増えても、詳細先頭と元のスクロール位置へ戻れる。
       await page.evaluate(async () => {
-        __remake.state.recipes = { secret_probe: { day: 1 } };
+        __remake.state.flavors = [];
         void (await import("./js/daily/menu.js")).openMenu();
       });
-      await page.locator(t("vt-chip-tab-items")).click();
-      await page.locator(t("sheet-menu-group-shisha")).waitFor();
-      assert.equal(await page.locator('[data-recipe]').count(), 0);
-      assert.equal(await page.locator(t("sheet-menu-group-recipes")).count(), 0);
-      assert.doesNotMatch(await scroll.innerText(), /レシピ帳|まだ白紙/);
-      // 持ち物・発見数が増えても、詳細先頭と元のスクロール位置へ戻れる。
-      const lastId = await page.evaluate(async () => {
+      await openRecipes(page);
+      assert.equal(await page.locator('[data-test^="sheet-sample-leaf-"]').count(), 0);
+      await page.locator(t("sheet-menu-group-recipes")).click();
+      await page.evaluate(async () => {
         const { DB } = await import("./js/core/data.js");
-        __remake.state.flavorStock = Object.fromEntries(DB.flavors.map(f => [f.id, 50]));
-        __remake.state.recipes = Object.fromEntries(DB.recipes.map(r => [r.id, { day: 8 }]));
-        return DB.recipes.at(-1).id;
+        __remake.state.flavors = DB.flavors.map(f => f.id); // 先に手に入れた葉が末尾
       });
       await page.locator(t("vt-chip-tab-agenda")).click();
       await page.locator(t("sheet-menu-agenda")).waitFor();
       await openRecipes(page);
-      const last = page.locator(t(`sheet-recipe-${lastId}`));
+      const lastLeaf = page.locator('[data-test^="sheet-sample-leaf-"]').last();
+      await lastLeaf.click();
+      const last = page.locator("[data-recipe]").last();
       await last.scrollIntoViewIfNeeded();
       const scrollTop = await scroll.evaluate(node => node.scrollTop);
       assert(scrollTop > 0);
@@ -282,13 +501,28 @@ await suite("home-shisha", async check => {
       assert.deepEqual(await snapshot(page), after, "Reload must preserve the half point and consumption");
       assert.equal(await page.evaluate(() => repeatOffer), null, "Same night cannot be smoked twice after LOAD");
 
-      // レモン＋ミントはどのレシピの組み合わせでもない（氷レモネードは没・HSN07）。レシピ帳にも研究ノートにも載らない
-      assert.deepEqual(await page.evaluate(() => __remake.state.recipes), {}, "レシピに無い組み合わせはレシピ帳に載らない");
-      assert.equal(await page.evaluate(() => __remake.state.flags._home_research), undefined);
       await page.evaluate(() => {
         __remake.state.day++;
-        __remake.state.flavorStock.lime = 10;
-        __remake.state.recipes.lime_second_puff = { day: 1 }; // 旧セーブの記録からは再現できる
+      });
+      // 試作はそのまま再現できる。編集をやめたら前の一台も在庫もそのまま。
+      await offer(page); await hit("vt-home-shisha-recipe");
+      await hit("vt-home-recipe-trial-0");
+      await checkLeaf(page, "lemon", 9, 2);
+      await checkLeaf(page, "mint", 3, 14);
+      await assertFits(page, ".vth-action");
+      await page.screenshot({ path: `${out}/home-trial-${label}.png` });
+      await hit("vt-home-recipe-edit");
+      await hit("vt-home-minus");
+      assert(await page.locator(t("vt-home-mix-ok")).isDisabled());
+      await hit("vt-home-leaf-mint");
+      assert(await page.locator(t("vt-home-mix-ok")).isEnabled());
+      await hit("vt-home-mix-cancel"); await hit("vt-home-shisha-skip");
+      await page.waitForFunction(() => homeDone === false);
+      assert.deepEqual(await snapshot(page), after);
+      assert.deepEqual(await page.evaluate(() => __remake.state.growth.memory.homeTrials),
+        [{ day: 8, mix: { lemon: 9, mint: 3 } }]);
+      await page.evaluate(() => {
+        __remake.state.flavorStock.lime = 10; // 葉を手に入れると、その葉のサンプルから作れる
       });
       await offer(page); await hit("vt-home-shisha-recipe");
       await page.locator(t("vt-home-recipe-lime_second_puff")).waitFor();
@@ -311,8 +545,7 @@ await suite("home-shisha", async check => {
       const core = await import("./js/core/state.js"), s = core.newGame();
       Object.assign(s, { phase: "daily", day: 9, slot: 2, stamina: 63 });
       s.stats.guts = 0; s.owned.push("home_rig_set");
-      s.flavorStock = { double_apple: 20, mint: 10, absal_mint: 30 };
-      s.recipes.sumi_basic = { day: 1 };
+      s.flavorStock = { double_apple: 20, mint: 10, cool_mint: 30 };
       Object.assign(core.config, { bgmVolume: 0, seVolume: 0, voiceBlip: false });
       (await import("./js/core/ui.js")).clearScreen();
       core.save();
@@ -323,7 +556,8 @@ await suite("home-shisha", async check => {
     };
     const before = await snapshot(page), storage = await storageSnapshot(page);
     await choose();
-    await checkLeaf(page, "absal_mint", 4, 26);
+    assert.equal(flavorById.cool_mint.short_name, "AH クールミント");
+    await checkLeaf(page, "cool_mint", 4, 26);
     await checkLeaf(page, "double_apple", 8, 12);
     assert.match(await page.locator(".vth-note").innerText(), /体調：好調 → 通常/);
     assert.doesNotMatch(await page.locator(".vth-note").innerText(), /\d/);
@@ -357,7 +591,7 @@ await suite("home-shisha", async check => {
     await choose();
     await page.evaluate(() => { __remake.vnTest.turbo = true; });
     await hit("vt-home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
-    assert.deepEqual(await snapshot(page), { ...before, flavorStock: { double_apple: 12, mint: 10, absal_mint: 26 }, stamina: 39 });
+    assert.deepEqual(await snapshot(page), { ...before, flavorStock: { double_apple: 12, mint: 10, cool_mint: 26 }, stamina: 39 });
   }, touch);
 
   // #1081 D04-D06: HUDの現在色・回復後・誘い中LOAD・単品の文言。
@@ -423,7 +657,6 @@ await suite("home-shisha", async check => {
         s.stats = { technique: 20, sense: 12, guts: 30, charm: 14, insight: 25 };
         s.statXp = { sense: .75 }; s.flavorStock = { lemon: 20, lime: 20 };
         s.owned.push("home_rig_set", ...(rig === "home_rig_pro" ? [rig] : []));
-        s.recipes.lime_second_puff = { day: 3 };
         Object.assign(s.flags, { _ev_salaryman: true, _ev_first_practice: true, _ev_day5: true,
           _ev_midcheck: true, _sumi_double_apple_received: true, _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
           _hiyori_meeting_done: true, _hiyori_message_delivered: true, _lime_tut: true,

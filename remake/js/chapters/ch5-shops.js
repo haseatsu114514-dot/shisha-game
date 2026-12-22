@@ -238,7 +238,8 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
     const welcome = `venue_${entry.talkWith}_${timeOfDay()}`;
     if (DB.dialogues[welcome]?.lines?.length && !await readShopScene(owner, welcome)) return unused;
   }
-  if (!await readShopScene(owner, scene, chain)) return unused;
+  // 1コマと体力を使う来店の本編だけを完読報酬の対象にする。挨拶や同じ来店の追話では重ねない。
+  if (!await readShopScene(owner, scene, chain, { growthScene: true })) return unused;
   // 初回来店の続きと、あげはの練習（小会話の最初の一巡だけ）。最後まで読んでから、まとめて一回の来店にする。
   if (!chain) {
     const followup = scene === "ch5_kuraudo_shop" && owner.flags._talk_seen_ch3_prep_kuraudo_live ? "ch5_kuraudo_next_live"
@@ -296,7 +297,7 @@ async function agehaRomanceVisit(entry, owner) {
       return unused;
     }
     if (state !== owner || agehaChapterFiveRomanceScene(state) !== scene || !DB.dialogues[scene]?.lines?.length) return unused;
-    const result = await play(scene, { bg: sceneBg("bg_street_night", "night").url, romanceWarningGuilt: true });
+    const result = await play(scene, { bg: sceneBg("bg_street_night", "night").url, romanceWarningGuilt: true, growthScene: true });
     if (state !== owner || !result || result.cancelled) return unused;
   }
   if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
@@ -308,9 +309,9 @@ async function agehaRomanceVisit(entry, owner) {
   return { used: true, exerted: true };
 }
 
-async function readShopScene(owner, scene, chain) {
+async function readShopScene(owner, scene, chain, options) {
   const read = async id => {
-    const result = await play(id);
+    const result = await play(id, options);
     return state === owner && !!result && !result.cancelled;
   };
   return chain ? playChainStage(chain, read) : read(scene);

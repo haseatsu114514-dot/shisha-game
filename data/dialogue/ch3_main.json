@@ -527,10 +527,6 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（俺の癖、ひとつずつ先生がいるんだ）"
-          },
-          {
-            "type": "note",
-            "note_id": "recipe_scene_my_own_bowl"
           }
         ]
       }
@@ -1326,10 +1322,6 @@
         {
           "type": "hide_portrait",
           "char_id": "hajime"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_night_of_liars"
         }
       ],
       "comment": "章題「嘘つきたちの夜」の三人場面。閉店後の煙幕でましろが初対面を提案。名札だけ伏せ、ダブルアップル事件と公園の記憶を同じ席で語る。はじめの味覚回復は別の生活場面でましろと積み重ねる。恋人との前夜はtournament_dates。",
@@ -1418,31 +1410,31 @@
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "シーシャ勝負・第壱条ッ！ 課題はチョコレート！ 前夜に決めた一台で勝負だッ！"
+          "text": "シーシャ勝負・第壱条ッ！ 課題はチョコレート！ 前夜に決めた一台で勝負だぜッ！"
+        },
+        {
+          "speaker": "pakki",
+          "face": "smile",
+          "text": "第弐条ッ！ 葉は20g！ 提供後の45分間に三度、同じ一台を調整してもらうぜ！ ぷぷぷっ！"
         },
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "第弐条ッ！ 提供してから二度の調整まで、同じ一台を仕上げてください！ ぷぷぷっ！"
+          "text": "第参条ッ！ 各台には客席から試喫の方が一人ずつ！ 吸い心地の声も審査の材料だぜッ！"
         },
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "第参条ッ！ 各台には客席から試喫の方が一人ずつ！ 吸い心地の声も審査の材料だッ！"
-        },
-        {
-          "speaker": "pakki",
-          "face": "normal",
+          "face": "excited",
           "text": "福岡から帰郷した洞吹陣、スティーブ、東京のヴォルク！ そして、tonariの逢縁はじめ！"
         },
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "smile",
           "text": "審査席は千翠会長、チャコール博士、トプハーネの元職人エミル！"
         },
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "smile",
           "text": "そして、取材協力のHOOKAH PRESSから、上園文太郎編集長！ 今回も審査席にッ！"
         },
         {
@@ -1725,8 +1717,8 @@
       "lines": [
         {
           "speaker": "pakki",
-          "face": "normal",
-          "text": "ここで中間の投票だッ！ 審査員は、ここまでの一口に点を置いてくださいッ！"
+          "face": "smile",
+          "text": "ここで中間の投票だぜッ！ 審査員は、ここまでの一口に点を置いてくださいッ！"
         },
         {
           "speaker": "",
@@ -1961,15 +1953,15 @@
         {
           "speaker": "",
           "face": "",
-          "text": "二度目の調整へ。残りの葉と温度を確かめ、最後の炭を置いた。"
+          "text": "二度目の調整へ。残りの葉と温度を確かめ、炭を置いた。"
         }
       ],
       "branches": {
         "final_votes": [
           {
             "speaker": "pakki",
-            "face": "normal",
-            "text": "ここで審査席の試喫だッ！ 審査員は、ここまでの一口を確かめてくださいッ！"
+            "face": "smile",
+            "text": "ここで審査席の試喫だぜッ！ 審査員は、ここまでの一口を確かめてくださいッ！"
           },
           {
             "speaker": "",
@@ -2014,9 +2006,9 @@
         },
         {
           "speaker": "pakki",
-          "face": "normal",
+          "face": "excited",
           "beat": 800,
-          "text": "優勝、逢縁はじめ！ 東京から、世界への第一代表だ！"
+          "text": "優勝、逢縁はじめ！ 東京から、世界への第一代表だぜッ！"
         },
         {
           "speaker": "hajime",
@@ -3212,10 +3204,6 @@
           "speaker": "",
           "face": "",
           "text": "洞吹とましろは、駅の改札の前まで来て、同じように手を振った。"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_half_each_on_monday"
         }
       ],
       "branches": {
@@ -3454,7 +3442,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "猫の絵、全部これに入ってて。抱えて、外に出ました"
+          "text": "……猫の絵、全部これに入ってて。これ抱えて、外に"
         },
         {
           "speaker": "tsumugi",
@@ -3464,7 +3452,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "走って、夜のほうに。……それから、帰ってきません"
+          "text": "……走って、行っちゃって。……それから、帰ってきません"
         },
         {
           "speaker": "",
@@ -3479,7 +3467,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "それから、描いておかないと、落ち着かないんです"
+          "text": "……それからです。描いとかないと、落ち着かなくて"
         },
         {
           "speaker": "tsumugi",
@@ -3489,7 +3477,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "火は、見られるんです。でも、描こうとすると、あの夜の"
+          "text": "火は、見られるんです。……描こうとすると、あの夜の……"
         },
         {
           "speaker": "",

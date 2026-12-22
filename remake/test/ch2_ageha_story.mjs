@@ -177,11 +177,9 @@ for (const id of ["remake_ch2_ageha_tasting", "remake_ch2_ageha_slump"]) {
 const lobby = read("data/dialogue/ch2_tournament.json").dialogues.find((d) => d.dialogue_id === "ch2_tournament_lobby");
 assert(lobby.lines.some((l) => l.flag === "_ch2_ageha_secret") && lobby.branches.secret.length);
 
-// 試煙会の配合: こはくのひらめきと同じ印で「試したい配合」に入る
+// 試煙会の配合は、会話の中の話として読むだけ。レシピは渡さない（RCE08）
 const tasting = story.remake_ch2_ageha_tasting;
-const note = tasting.lines.find((l) => l.type === "note");
-const recipe = read("data/recipes.json").recipes.find((r) => `idea_${r.id}` === note.note_id);
-assert.deepEqual(recipe?.flavors, ["mango", "peach", "mint"]);
+assert(!tasting.lines.some((l) => l.type === "note"));
 
 // 試煙会（#929）: 第1章・第2章のライバル6人とはじめが全員話す。会場・メーカー・課題の葉を本文で示し、旧会場を残さない
 const allLines = [...tasting.lines, ...Object.values(tasting.branches).flat()];
@@ -209,7 +207,9 @@ assert.equal(flavors.afsahr_strawberry.maker, "afsahr");
 assert.equal(flavors.afsahr_strawberry.family, "strawberry");
 assert.equal(flavors.afsahr_strawberry.name, "アフサール ストロベリー");
 assert(flavors.afsahr_strawberry.heat_tolerance < 1, "熱に弱い（試煙会の神崎の助言と一致）");
-assert.equal(flavors.strawberry.maker, "af", "既存のAFストロベリーは上書きしない");
+assert.equal(flavors.strawberry.maker, "af", "市販のAHストロベリーは上書きしない");
+assert(!flavors.strawberry.not_for_sale);
+assert.equal(flavors.afsahr_strawberry.not_for_sale, true, "試煙会と大会で支給する非売品");
 
 // 朝のLIME: 第2章の章内日で届く（4日目は感覚ある日、7日目はダメな日）。返信は19字まで
 const lime = read("data/lime_messages.json").messages;

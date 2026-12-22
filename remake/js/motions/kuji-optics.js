@@ -50,12 +50,12 @@ export function warmKujiOptics() {
   );
 }
 
-// 玉が受け皿で止まってから、同じ色の実物大の艶と金属線にピントを移し、賞札へ渡す。
-export function showPrizePearl(host, rank, position, view, calm) {
+// 玉が受け皿で止まってから、大写しにして賞札へ渡す。縦の金玉は胴の中と同じ絵。
+export function showPrizePearl(host, rank, position, view, calm, illustration) {
   const name = rank === "LAST" ? "pearl-noir" : "pearl-gold";
-  if (!opticalImage(name) || !host.isConnected || calm) return;
+  if (!host.isConnected || calm || (!illustration && !opticalImage(name))) return;
   const bg = el("img.kj-pearl-caustic", { src: opticalUrl("optical-caustic"), alt: "" });
-  const pearl = el("img.kj-pearl-product", { src: opticalUrl(name), alt: "" });
+  const pearl = illustration || el("img.kj-pearl-product", { src: opticalUrl(name), alt: "" });
   const glint = el("img.kj-pearl-glint", { src: opticalUrl("optical-glint"), alt: "" });
   const shot = el("div.kj-pearl-shot", { "aria-hidden": "true", dataset: { rank } }, [bg, pearl, glint]);
   host.append(shot);

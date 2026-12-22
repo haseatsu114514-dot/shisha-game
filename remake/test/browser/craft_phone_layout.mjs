@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { suite } from './support.mjs';
 import { audit } from './craft_phone_audit.mjs';
+import { aimFoil, finishCountdown } from './foil_input.mjs';
 
 // iPhone 横（844×390）・Safari のバーで低くなった時（844×340）・小さい端末（740×320）。
 // 育成済み: 能力が育つと出る効果の印（技・感・察）と、心得で増える部品（単体で勝負・香りの記憶・ズボー）がある状態。
@@ -27,18 +28,16 @@ await suite('craft-phone-layout', async check => {
         runHoles(cs).catch(() => {});
       });
       assert.equal(await page.locator('.bench').getAttribute('data-craft-version'), 'sakurai');
+      // 描画待ちで針が目印を過ぎないよう、中央付近で時計を止めたままタップする。
+      await page.clock.install();
+      await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 500));
       await page.locator(t('hole-start')).tap();
       const punch = page.locator(`${t('hole-punch')}:not([disabled])`);
+      await finishCountdown(page);
       await punch.waitFor({ timeout: 15000 });
-      await page.waitForFunction(() => !document.querySelector('.countdown'), null, { timeout: 15000 });
-      await page.waitForFunction(() => {
-        const needle = document.querySelector('.foil-cursor');
-        const target = document.querySelector('.foil-marker.next');
-        if (!needle || !target) return false;
-        return Math.hypot(parseFloat(needle.style.left) - parseFloat(target.style.left),
-          parseFloat(needle.style.top) - parseFloat(target.style.top)) <= 4.5;
-      }, null, { timeout: 15000 });
+      await aimFoil(page);
       await punch.tap();
+      await page.clock.resume();
       const verdict = page.locator(`${t('hole-feedback')} > .stamp`);
       assert.equal(await verdict.textContent(), '浅い穴。少し長く');
       await page.waitForTimeout(200); // 判定が表示枠の中央に出そろうまで。
@@ -68,7 +67,6 @@ await suite('craft-phone-layout', async check => {
         for (const key of Object.keys(state.stats)) state.stats[key] = 92;
         const nodes = Object.keys(NODE_BY_ID);
         Object.assign(state.growth ||= {}, { nodes, learned: nodes.filter(id => id.startsWith('M-')), memory: { ...(state.growth.memory || {}), lastMix: { lemon: 7, mint: 5 } } });
-        state.recipes = { ...(state.recipes || {}), lime_second_puff: { day: 1 }, sumi_basic: { day: 1 } };
       }
       Object.assign(state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true,
         seenStepIntro: { setup: true, water: true, mix: true, pack: true, place: true, timer: true, steam: true } });
@@ -135,11 +133,6 @@ await suite('craft-phone-layout', async check => {
       await page.locator('.mix-recall > summary').tap();
     }
     for (const [id, grams] of [['lemon', 4], ['lime', 1]]) for (let i = 0; i < grams; i++) await page.locator(t(`mix-plus-${id}`)).tap();
-    // 未登録の配合は無記名。旧セーブで名前が出ても下の「フレーバーの持ち」の炎を押し出さない。
-    const recipeText = await page.locator('.recipe-line').textContent();
-    if (grown) assert.match(recipeText, /二口目のライム/);
-    else assert.equal(recipeText, '');
-    await clean('配合: レシピ名');
     for (let i = 0; i < 7; i++) await page.locator(t('mix-plus-double_apple')).tap();
     await clean('配合: 12g');
     const side = await page.evaluate(() => {

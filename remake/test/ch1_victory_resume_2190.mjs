@@ -94,6 +94,10 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
     // 心得の盤の章クリアの経験値（#2166）。この検査は背景と報酬の順番だけを見るので、経験値は記録だけ。
     awardChapterClearExp: () => observe("chapter-clear-exp"),
     play, setBg: setBackground,
+    dayCard: async title => {
+      assert.equal(title, "翌朝");
+      assert(current().tournament.victory.paid);
+    },
     clearScreen: () => { titlePresent = false; observe("clear-screen"); },
     showScreen: (name, root) => { screen = root; titlePresent = false; observe("screen", { name }); },
     saveFlow: async () => core.saveToSlot(OTHER_SLOT),

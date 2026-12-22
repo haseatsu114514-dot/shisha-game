@@ -4,6 +4,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { equipmentFinish, mountedEquipmentArt } from "../js/craft/equipment-style.js";
+import { TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, nextToolSkin, claimSkin, equipSkin, equippedSkin, ownsHandleSkin, claimHandleSkin, equipHandleSkin, equippedHandleSkin, ownsAnySkin, claimAnySkin } from "../js/core/tool-skins.js";
 
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const kuji = read("../../data/kuji.json");
@@ -37,16 +39,130 @@ for (const [id, [price, chapter, shop]] of Object.entries(TIERS)) {
   for (const g of Object.values(kuji.legacyGrades)) assert.equal(g.machine, undefined, "旧箱には見た目を持たせない（引き途中の旧箱は本店の抽選器で引く）");
 }
 
+// 1c. A賞の限定色はくじごとに2色。従来の色を先に解放し、どちらの道具にも使える。
+{
+  const previous = { g1000: "lilac", g3000: "mint", g5000: "azure", g10000: "gold", g20000: "ruby" };
+  for (const [id, first] of Object.entries(previous)) {
+    const g = kuji.grades[id];
+    assert.equal(g.firstASkin, undefined);
+    assert.equal(g.aSkins.length, 2, `${id}: A賞で2色を解放`);
+    assert.equal(g.aSkins[0], first, `${id}: 最初の1色を維持`);
+    const old = { flags: { _kuji_tool_skins: { unlocked: { [first]: true }, hose: first, tongs: null } } };
+    assert.deepEqual(nextToolSkin(old, g), TOOL_SKINS[g.aSkins[1]], "旧セーブは2色目から");
+    assert.equal(ownsSkin(old, g.aSkins[1]), false, "次の色を見ても入手はしない");
+  }
+  const colors = Object.values(kuji.grades).flatMap(g => g.aSkins);
+  assert.equal(new Set(colors).size, 10, "くじ5種で異なる10色");
+  assert.deepEqual([...colors].sort(), Object.keys(TOOL_SKINS).filter(id => !TOOL_SKINS[id].tool).sort(), "共通色は全色がA賞で手に入る（道具専用色はラストワンで入手）");
+  assert.equal(new Set(colors.map(id => TOOL_SKINS[id].base)).size, 10, "10種の地色が異なる");
+  const save = { flags: {} };
+  for (const id of colors) {
+    const skin = TOOL_SKINS[id];
+    assert.equal(skin.id, id);
+    assert(skin.name.trim());
+    const palette = [skin.light, skin.base, skin.dark];
+    assert(palette.every(value => typeof value === "string" && value.trim()));
+    assert.equal(new Set(palette).size, 3, `${id}: 明部・地色・影の3色`);
+    assert.equal(ownsSkin(save, id), false);
+    for (const tool of ["hose", "tongs"]) {
+      assert.equal(equipSkin(save, tool, id), false, "未入手の色は選べない");
+      assert.equal(equippedSkin(save, tool), null);
+    }
+    assert.deepEqual(claimSkin(save, id), skin);
+    assert.equal(claimSkin(save, id), null, "再入手しない");
+    assert.equal(ownsSkin(save, id), true);
+    for (const tool of ["hose", "tongs"]) {
+      assert.equal(equippedSkin(save, tool), null, "入手時は標準色のまま");
+      assert.equal(equipSkin(save, tool, id), true);
+      assert.deepEqual(equippedSkin(save, tool), skin);
+    }
+    assert.equal(equipSkin(save, "hose", null), true);
+    assert.equal(equippedSkin(save, "hose"), null);
+    assert.deepEqual(equippedSkin(save, "tongs"), skin, "ホースを戻してもトングは変わらない");
+    assert.equal(equipSkin(save, "tongs", null), true);
+  }
+  assert.equal(claimSkin(save, "missing"), null);
+  assert.equal(equipSkin(save, "hose", "missing"), false);
+  assert.equal(equipSkin(save, "bowl", colors[0]), false);
+}
+
+// B賞は全20案。A賞の色を持っているセーブでも、道具を混同しない。
+{
+  const tips = Object.values(kuji.grades).flatMap(g => {
+    assert.equal(g.bMouthpieces.length, g.prizes.reduce((n, p) => n + (p.rank === "B" ? p.count : 0), 0));
+    return g.bMouthpieces;
+  });
+  assert.equal(new Set(tips).size, 20);
+  // 玄晶（gensho）はラストワン限定なので、B賞の20種には入らない。
+  assert.deepEqual([...tips].sort(), Object.keys(MOUTHPIECES).filter(id => id !== "gensho").sort());
+  const old = { flags: { _kuji_tool_skins: { unlocked: { mint: true }, hose: "mint", tongs: null } } };
+  assert.equal(equippedSkin(old, "mouthpiece"), null);
+  assert.equal(equipSkin(old, "mouthpiece", "mint"), false);
+  for (const id of tips) {
+    assert.equal(equipSkin(old, "mouthpiece", id), false);
+    assert.equal(claimSkin(old, id), MOUTHPIECES[id]);
+    assert.equal(equipSkin(old, "hose", id), false);
+    assert.equal(equipSkin(old, "tongs", id), false);
+    assert.equal(equipSkin(old, "mouthpiece", id), true);
+    assert.equal(equippedSkin(old, "mouthpiece"), MOUTHPIECES[id]);
+    assert.equal(equipSkin(old, "mouthpiece", null), true);
+    assert.equal(equippedSkin(old, "mouthpiece"), null);
+    assert.equal(equippedSkin(old, "hose").id, "mint");
+  }
+}
+
+// 1d. ラストワン賞はスキン（NIGHTSIDE「黒宵」）。g20000（台）だけは従来の装備のまま。
+{
+  const LAST_SKINS = { g1000: "kokugen", g3000: "koei", g5000: "yoikan", g10000: "gensho" };
+  for (const [id, skinId] of Object.entries(LAST_SKINS)) {
+    const lo = kuji.grades[id].lastOne;
+    assert.equal(lo.type, "skin", `${id}: ラストワンはスキン`);
+    assert.equal(lo.skinId, skinId, `${id}: ラストワンのスキン`);
+    assert.equal(lo.sell, { g1000: 3000, g3000: 3000, g5000: 5200, g10000: 7000 }[id], `${id}: 代替金は旧ラストワンの売値と同額`);
+  }
+  assert.equal(kuji.grades.g20000.lastOne.equipId, "ruby_straight", "g20000 は台なので従来どおり");
+  // 道具専用色は、その道具にしか着けられない。通常のA賞・B賞からは出ない。
+  const save = { flags: {} };
+  assert.equal(claimAnySkin(save, "kokugen"), TOOL_SKINS.kokugen);
+  assert.equal(equipSkin(save, "tongs", "kokugen"), true);
+  assert.equal(equipSkin(save, "hose", "kokugen"), false, "黒弦はホースに着けられない");
+  assert.equal(claimAnySkin(save, "koei"), TOOL_SKINS.koei);
+  assert.equal(equipSkin(save, "hose", "koei"), true);
+  assert.equal(equipSkin(save, "tongs", "koei"), false, "鋼影はトングに着けられない");
+  assert(!Object.values(kuji.grades).some(g => g.aSkins.includes("kokugen") || g.aSkins.includes("koei")), "専用色はA賞に出ない");
+  assert(!Object.values(kuji.grades).some(g => g.bMouthpieces.includes("gensho")), "玄晶はB賞に出ない");
+  assert.equal(claimAnySkin(save, "gensho"), MOUTHPIECES.gensho);
+  assert.equal(equipSkin(save, "mouthpiece", "gensho"), true);
+  // ハンドルは独立した保存領域。標準（null）にはいつでも戻せる。
+  const hand = { flags: {} };
+  assert.equal(ownsHandleSkin(hand, "yoikan"), false);
+  assert.equal(equipHandleSkin(hand, "yoikan"), false, "未入手のハンドルは選べない");
+  assert.equal(claimAnySkin(hand, "yoikan"), HANDLE_SKINS.yoikan);
+  assert.equal(claimAnySkin(hand, "yoikan"), null, "再入手しない");
+  assert.equal(ownsAnySkin(hand, "yoikan"), true);
+  assert.equal(hand.flags._kuji_tool_skins, undefined, "ハンドルは道具スキンの領域に触らない");
+  assert.equal(equipHandleSkin(hand, "yoikan"), true);
+  assert.deepEqual(equippedHandleSkin(hand), HANDLE_SKINS.yoikan);
+  assert.equal(equipHandleSkin(hand, null), true);
+  assert.equal(equippedHandleSkin(hand), null);
+}
+
 // 2. 景品の参照先が実在し、種類が合い、その章より先の品を出さない。
 for (const section of ["grades", "legacyGrades"]) {
   for (const [id, g] of Object.entries(kuji[section])) {
     const chapter = g.chapterMin || 1;
-    const all = [...g.prizes, ...(g.lastOne ? [g.lastOne] : [])];
+    const all = [...g.prizes, ...(g.extraB || []), ...(g.lastOne ? [g.lastOne] : [])];
     const gearIds = [];
     for (const p of all) {
       const where = `${section}.${id}「${p.name}」`;
+      assert.equal(p.firstASkin, undefined, `${where}: 旧特典の指定がない`);
+      assert.equal(p.aSkin, undefined, `${where}: 色は景品に固定しない`);
       // consumable（演出だけの品）は旧箱の引き切りにだけ残る。
-      assert(["goods", "flavor", "stand", "equip", ...(section === "legacyGrades" ? ["consumable"] : [])].includes(p.type), `${where}: 種類 ${p.type}`);
+      assert(["goods", "flavor", "stand", "equip", "skin", ...(section === "legacyGrades" ? ["consumable"] : [])].includes(p.type), `${where}: 種類 ${p.type}`);
+      if (p.type === "skin") {
+        assert(TOOL_SKINS[p.skinId] || MOUTHPIECES[p.skinId] || HANDLE_SKINS[p.skinId], `${where}: スキン ${p.skinId} がカタログにある`);
+        assert(p.sell > 0, `${where}: スキンの代替金（sell）がある`);
+      }
       assert(Number.isInteger(p.count) && p.count > 0, `${where}: 枚数`);
       if (p.equipId) {
         const e = equipment[p.equipId];
@@ -107,7 +223,9 @@ for (const [id, g] of upper) {
     lastXp = xp;
   }
   for (const p of g.prizes.filter(p => p.rank === "S" || p.rank === "A")) assert(p.equipId, `${id}「${p.name}」: S・A賞は台か機材`);
-  assert(g.lastOne.equipId, `${id}: ラストワン賞も台か機材`);
+  // ラストワンは黒宵スキン化（g20000 の台だけ従来の機材のまま）。
+  if (g.lastOne.type === "skin") assert(g.lastOne.skinId, `${id}: ラストワン賞はスキン`);
+  else assert(g.lastOne.equipId, `${id}: ラストワン賞も台か機材`);
   assert(g.prizes.filter(p => p.equipId).length >= 4, `${id}: 台・機材が4種以上`);
 }
 assert.equal(lastXp, topShopXp, "店の台を出すくじのいちばん上のS賞は、店で一番伸びる台");
@@ -156,10 +274,11 @@ function setup(owned = []) {
 }
 // 各店のA賞のハガルとHMDは、制作に使える機材として受け取れる。重複時は店の買い取り額だけ戻る。
 const tools = {
-  g1000: ["hagal_80beat", "amber_amaburst", "tanukish_lid"],
-  g3000: ["frost_silicone", "flare_amaburst", "kumogama_phunnel", "winkwink_hagal", "amber_amaburst"],
-  g5000: ["moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst"],
-  g10000: ["obsidian_straight", "aurora_lotos", "moon_phunnel", "flare_amaburst"],
+  g1000: ["hagal_80beat", "amber_amaburst", "tanukish_lid", "amaburst_hms"],
+  // g3000 は旧ラストワンのプレミアハガルが紅炎アマバーストと入れ替えで降格。g10000 は砂金ファンネルが黒曜ストレートと入れ替えで降格。
+  g3000: ["nightside_premier_hagal", "frost_silicone", "kumogama_phunnel", "winkwink_hagal", "amber_amaburst", "tanukish_lid"],
+  g5000: ["moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst", "frost_silicone", "amber_amaburst"],
+  g10000: ["desert_phunnel", "aurora_lotos", "moon_phunnel", "flare_amaburst"],
   g20000: ["celestial_phunnel", "aurora_lotos", "obsidian_straight", "moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst"],
 };
 for (const [grade, ids] of Object.entries(tools)) {
@@ -173,7 +292,9 @@ for (const [grade, ids] of Object.entries(tools)) {
     assert.equal(ctx.grant(p), e.sell_price, `${e.id}: 重複時は店の買い取り額`);
     assert.deepEqual(ctx.state.owned, [e.id]);
     assert.equal(ctx.state.money, e.sell_price);
-    assert(e.sell_price < e.buy_price, `${e.id}: 売買でお金を増やせない`);
+    if (e.id === "celestial_phunnel") assert.equal(ctx.state.money, 7000, "天空ファンネルの重複補償は従来どおり");
+    // 非売品（旧ラストワンの降格品など）は店で買えないので、売買の逆転検査は店頭価格のある品だけ。
+    if (e.buy_price > 0) assert(e.sell_price < e.buy_price, `${e.id}: 売買でお金を増やせない`);
   }
 }
 const custom = kuji.grades.g10000.prizes.find(p => p.rank === "S");
@@ -186,22 +307,93 @@ assert.deepEqual(t.state.owned, ["stand_custom"], "同じ台を二つ持たな�
 assert.equal(t.state.money, 150000);
 assert.deepEqual(t.withDupe(custom, 150000).dupCash, 150000, "結果のカードに額を渡す");
 assert.equal(t.withDupe(custom, null), custom, "替えていない景品はそのまま");
+const pro = kuji.grades.g1000.prizes.find(p => p.rank === "S");
+assert.equal(pro.equipId, "home_rig_pro");
 t = setup(["home_rig_pro", "nightside_premier_hagal"]);
-assert.equal(t.grant(kuji.grades.g5000.lastOne), 1500, "売れない大会公式モデルの台は景品評価の半額（従来の補償）");
-assert.equal(t.grant(kuji.grades.g3000.lastOne), 3000, "ナイトサイドは中古買い取り額");
-assert.equal(t.state.money, 4500);
+assert.equal(t.grant(pro), 1500, "売れない大会公式モデルの台は景品評価の半額（従来の補償）");
+assert.equal(t.grant(kuji.grades.g1000.lastOne), null, "スキンのラストワンは grant の対象外（grantLastOne が渡す）");
+assert.equal(t.state.money, 1500);
+// ラストワンが装備のままなのは g20000（台）だけ。重複時は買い取り額を渡す。
+// 他の箱の旧ラストワン装備は、通常賞への降格（プレミアハガル・砂金ファンネル）か新規入手終了（柚葉・宵藍）。
+const lastPrizes = {
+  g20000: ["ruby_straight", 15000, "obsidian_straight"],
+};
+for (const [grade, [id, cash, base]] of Object.entries(lastPrizes)) {
+  const prize = kuji.grades[grade].lastOne, e = equipment[id];
+  assert.deepEqual([prize.rank, prize.type, prize.equipId, prize.secret, prize.sell], ["LAST", "equip", id, true, cash], grade);
+  assert(e.not_for_sale && !e.unsellable, `${id}: 非売品だが買い取り可`);
+  assert(!Object.values(kuji.grades).some(g => g.prizes.some(p => p.equipId === id)), `${id}: ラストワン賞限定`);
+  if (base) {
+    assert.equal(e.base, base);
+    for (const k of ["type", "family", "capacity"]) assert.equal(e[k], equipment[base][k], `${id}: 元の機材と同じ${k}`);
+    assert(equipmentFinish(e) && equipmentFinish(e) !== equipmentFinish(equipment[base]), `${id}: 元の機材と違う色`);
+    assert.deepEqual(mountedEquipmentArt(e), { art: base, filter: equipmentFinish(e) }, `${id}: 提供時にも色を反映`);
+  }
+  const owned = base ? [base] : [], ctx = setup(owned);
+  assert.equal(ctx.grant(prize), null);
+  assert.deepEqual(ctx.state.owned, [...owned, id]);
+  assert.equal(ctx.grant(prize), cash);
+  assert.equal(ctx.state.money, cash);
+  assert.deepEqual(ctx.state.owned, [...owned, id]);
+}
+// B賞は初回分も補充候補もすべて異なる。単品とセットのどちらも表示どおりの量を渡す。
+const bPrizes = {
+  // 初回の口数・補充候補数・1口の種類数・1種類あたりの量
+  g1000: [5, 3, 1, 20], g3000: [3, 2, 3, 15], g5000: [3, 2, 3, 40],
+  g10000: [6, 3, 4, 40], g20000: [3, 2, 5, 60],
+};
+for (const [id, [initial, extra, kinds, grams]] of Object.entries(bPrizes)) {
+  const g = kuji.grades[id], first = g.prizes.filter(p => p.rank === "B");
+  assert.deepEqual([first.length, g.extraB.length], [initial, extra], `${id}: B賞の種類数`);
+  const seen = new Set();
+  for (const p of [...first, ...g.extraB]) {
+    assert.deepEqual([p.rank, p.type, p.count], ["B", "flavor", 1], p.name);
+    const ids = kinds === 1 ? [p.flavorId] : p.flavors.map(f => f.id).sort();
+    const key = ids.join("+");
+    assert.equal(new Set(ids).size, kinds, p.name);
+    assert.equal(ids.length, kinds, p.name);
+    assert(!seen.has(key), `${id}: B賞の組み合わせが重複 ${key}`);
+    seen.add(key);
+    const ctx = setup();
+    assert.equal(ctx.grant(p), null);
+    const expected = Object.fromEntries(ids.map(leaf => [leaf, grams]));
+    assert.deepEqual(ctx.state.flavorStock, expected, p.name);
+    assert.deepEqual(ctx.state.goods, [], "葉を小物にしない");
+  }
+}
 t = setup();
-const dubaiLast = kuji.grades.g10000.lastOne;
-assert.equal(dubaiLast.equipId, "celestial_phunnel");
-assert.equal(t.grant(dubaiLast), null);
-assert.deepEqual(t.state.owned, ["celestial_phunnel"]);
-assert.equal(t.grant(dubaiLast), 7000);
-t = setup();
-const set = kuji.grades.g10000.prizes.find(p => p.flavors);
-assert.equal(t.grant(set), null);
-assert.deepEqual({ ...t.state.flavorStock }, { lychee: 45, cardamom: 45, honey: 45, rose: 45 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各45g。KJC01 でドバイ店の棚の葉に）");
-assert.deepEqual(t.state.goods, [], "葉を小物にしない");
+assert.equal(t.grant(kuji.grades.g10000.prizes.find(p => p.flavors)), null);
+assert.deepEqual(t.state.flavorStock, { lychee: 40, cardamom: 40, honey: 40, rose: 40 }, "ドバイのバザールセットは4種各40g");
+
+// ラムネは対象のくじごとに初めてS賞を引いたときの特典。補充される景品自体には付けない。
+const firstSRamune = { g5000: "sugoi_ramune", g10000: "sugoi_ramune", g20000: "totemo_sugoi_ramune" };
+for (const [id, g] of Object.entries(kuji.grades)) {
+  assert.equal(g.firstSRamune, firstSRamune[id], `${id}: 初回S賞のラムネ`);
+  for (const p of [...g.prizes, ...g.extraB, g.lastOne]) {
+    assert.equal(p.ramuneId, undefined, `${id}: ${p.name} にラムネを固定しない`);
+    assert.equal(p.firstSRamune, undefined, `${id}: ${p.name} の定義に初回特典を入れない`);
+    if (p.rank !== "C") continue;
+    const ctx = setup();
+    for (let n = 1; n <= p.count; n++) {
+      assert.equal(ctx.grant(p), null);
+      assert.deepEqual(ctx.state.flavorStock, { [p.flavorId]: p.grams * n });
+      assert.deepEqual(ctx.state.ramuneStock || {}, {});
+    }
+    assert.deepEqual(ctx.state.goods, []);
+    assert.equal(ctx.state.money, 0);
+  }
+}
 // 炭の箱（COAL06）: 持っていても何度でも在庫に加わり、お金にはならない
+const coalBoxes = {
+  g1000: { flat_charcoal: 1 }, g3000: { cube_charcoal: 2 }, g5000: { dense_flat_charcoal: 2 },
+  g10000: { dense_flat_charcoal: 3, dense_cube_charcoal: 3 }, g20000: { dense_flat_charcoal: 3, dense_cube_charcoal: 3 },
+};
+for (const [id, boxes] of Object.entries(coalBoxes)) {
+  const coal = kuji.grades[id].prizes.filter(p => equipment[p.equipId]?.type === "charcoal");
+  assert.equal(coal.length, Object.keys(boxes).length, `${id}: 炭の口数`);
+  assert(coal.every(p => p.rank === "A" && p.count === 1), `${id}: 炭は各種A賞1口`);
+  assert.deepEqual(Object.fromEntries(coal.map(p => [p.equipId, p.boxes])), boxes, `${id}: 炭の箱数`);
+}
 t = setup(["dense_flat_charcoal"]);
 const proCoal = kuji.grades.g10000.prizes.find(p => p.equipId === "dense_flat_charcoal");
 assert.equal(t.grant(proCoal), null);
@@ -214,7 +406,7 @@ assert.equal(t.grant({ type: "stand", name: "旧景品の台", sell: 3000 }), nu
 assert.deepEqual(JSON.parse(JSON.stringify(t.state.goods)), [{ name: "旧景品の台", sell: 3000 }]);
 
 // ドバイの葉（アフサール／ドバジのダブルアップル・ミント）は取りやめた（DBS03）ので、くじにも入れない。
-for (const [gradeId, g] of Object.entries(kuji.grades)) for (const prize of [...g.prizes, g.lastOne].filter(Boolean)) {
+for (const [gradeId, g] of Object.entries(kuji.grades)) for (const prize of [...g.prizes, ...(g.extraB || []), g.lastOne].filter(Boolean)) {
   for (const id of [prize.flavorId, ...(prize.flavors || []).map(f => f.id)].filter(Boolean))
     assert(!['absal_double_apple', 'absal_mint', 'dobaj_double_apple', 'dobaj_mint'].includes(id), `${gradeId} の ${prize.name} にドバイの葉を入れない`);
 }

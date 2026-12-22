@@ -1,3 +1,12 @@
+import { recipeGrams } from "./mix-ratio.js";
+
+// 記録した配合の比率を今回の規定量へ。端数はレシピ帳と同じ順に1gずつ配り、元の記録には触らない。
+export function resizeMix(mix, grams) {
+  const ids = Object.keys(mix || {});
+  const amounts = recipeGrams(ids, mix, grams);
+  return amounts ? Object.fromEntries(ids.map((id, i) => [id, amounts[i]])) : null;
+}
+
 // 空の器から選べる「ひとつまみ交換」。支給分だけで一台成立する時に限る。
 export function mixBase(reg, ids, capacity, grams, limit, familyOf) {
   const id = reg?.supply;
@@ -8,7 +17,7 @@ export function mixBase(reg, ids, capacity, grams, limit, familyOf) {
     if (leaf === id || !available.has(leaf) || Math.abs(delta) !== 1) return false;
     const rest = (mix[id] || 0) - delta, next = (mix[leaf] || 0) + delta;
     if (rest < 0 || next < 0 || next > limit(leaf)) return false;
-    // 同系統の別銘柄と交換すると課題量は変わらない。例：第2章の苺。
+    // レモンとアイスレモンなど、同系統の別銘柄と交換すると課題量は変わらない。
     if (delta < 0 || rest >= reg.min || familyOf(leaf) === reg.flavor) return true;
     const matching = Object.keys(mix).reduce((sum, key) => sum + (familyOf(key) === reg.flavor ? mix[key] : 0), 0);
     return matching - delta >= reg.min;

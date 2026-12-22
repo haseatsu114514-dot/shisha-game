@@ -5,6 +5,7 @@ import { judgeComment, judgeDeductionReason, evaluationOf, feedbackLine } from "
 import { JUDGE_TASTING } from "../js/core/judge-preferences.js";
 import { temperatureBands, isIdealTemperature } from "../js/craft/temperature-model.js";
 import { allRecordedTemperaturesIdeal } from "../js/craft/temperature-records.js";
+import { formatForChapter } from "../js/craft/tournament-format.js";
 import { improvementOf } from "../js/craft/advice.js";
 
 const round = (inZone = true) => ({ temp: .54, score: inZone ? 95 : 40, inZone });
@@ -46,6 +47,15 @@ newGame();
   assert.equal(evaluationOf(stronger.parts.shisha).mark, "○");
   assert.match(improvementOf(stronger), /蒸らしでは雑念が近づく前に、心を空いている方へ動か/,
     "Recorded steam results can explain what to practice despite three recorded temperature successes");
+}
+
+// 調整回数が異なる新規戦は、最後の一口の記録が揃ってから全工程の温度を褒める。
+for (const [chapter, praise] of [[1, /最初の一口から最後まで、いい温度/], [4, /提供も3回の調整も、いい温度/]]) {
+  const tournamentFormat = formatForChapter(chapter);
+  const cs = { ...cup(), tournamentFormat, careHistory: Array.from({ length: tournamentFormat.rounds }, () => round()) };
+  assert.match(judgeComment(saved(cs)), praise);
+  cs.careHistory.pop();
+  assert.doesNotMatch(judgeComment(saved(cs)), praise);
 }
 
 // The complete cup can be ○/△ while all three recorded temperature results succeeded.
@@ -170,8 +180,10 @@ for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_s
 }
 
 for (const [challenge, mix, expected] of [
+  ["strawberry", { afsahr_strawberry: 8, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
   ["strawberry", { afsahr_strawberry: 4, strawberry: 4, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
   ["strawberry", { afsahr_strawberry: 8, strawberry: 4 }, "課題と同系統の葉どうしで67対33"],
+  ["mint", { mint: 8, cool_mint: 4 }, "課題と同系統の葉どうしで67対33"],
   ["chocolate", { chocolate: 4, mint: 8 }, "課題の葉が33％、残りは清涼系"],
   ["mint", { mint: 12 }, /課題の葉(?:一本|だけ)/],
   [null, { peach: 12 }, /果実系(?:一本|だけ)/],
@@ -254,9 +266,11 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
   assert.equal(mixFinish(make({ mint: 12 }, [.5, .5])).mixScore, 100);
   assert.equal(mixFinish(make({ mint: 6, coconut: 6 }, [.5, .5])).mixScore, 100);
   const sorbet = make({ peach: 8, mint: 4 }, [.5]);
-  assert.match(taste(sorbet, 2), /桃のシャーベット/);
+  // サンプルレシピと同じ配合でも、審査員はその連想を言わない。印象に残った味だけを話す（RCE08）
+  assert(DB.recipes.some(r => r.impression === "桃のシャーベット" && r.flavors.length === 2 && r.ratio.peach === 3));
+  assert.match(taste(sorbet, 2), /甘さが印象に残った/);
   // 白紙の味カード（伏せて提供）は煙幕に替えた（AYS01）。旧保存に残る印では配合の印象を伏せない。
-  assert.match(taste({ ...sorbet, blindService: true }, 2), /桃のシャーベット/);
+  assert.equal(taste({ ...sorbet, blindService: true }, 2), taste(sorbet, 2));
   assert.doesNotMatch(taste(make({ peach: 6, mint: 6 }, [.5]), 2) || "", /シャーベット/);
   assert.equal(mixFinish({ ...sorbet, failed: true }), null);
   const legacy = saved(sorbet);
@@ -276,7 +290,7 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
     assert.equal(taste(cs, 2), null);
     assert.equal(mixFinish(cs), null);
   }
-  console.log("PASS: saved mix impressions, change and continuity, personal associations, best two, old saves");
+  console.log("PASS: saved mix impressions, change and continuity, no sample associations, best two, old saves");
 }
 
 // 投票は準備が1、重視回は準備が0。提供時の記録を読み、現在の完成品の数値で書き換えない。

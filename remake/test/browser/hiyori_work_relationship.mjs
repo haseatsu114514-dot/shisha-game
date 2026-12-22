@@ -4,13 +4,14 @@ async function setup(page){await page.evaluate(async()=>{
  window.W={core:await import('./js/core/state.js'),data:await import('./js/core/data.js'),vn:await import('./js/vn/engine.js'),daily:await import('./js/daily/hiyori.js'),route:await import('./js/core/hiyori-route.js'),bonds:await import('./js/daily/bonds.js'),romance:await import('./js/daily/romance.js')};
  await W.data.loadDeferredDialogues();
  (await import('./js/chapters/ch1.js')).setupHooks();
- // 未登録機材を前提とする既存の拒否ケース。正式機材の接続はhiyori_hagal.mjsで別に検証する。
+ // 贈り物が未登録の場合を検査し、締めくくりのケースでは正式な登録に戻す。
+ const gift=W.data.DB.hiyori.route.finale.gift;
  W.data.DB.hiyori.route.finale.gift=null;
  W.fresh=()=>{const s=W.core.newGame();Object.assign(s,{phase:'daily',day:10,slot:1,money:90000,stamina:80});s.met.hiyori=true;s.contacts.push('hiyori');s.affinity.hiyori=59;
   for(const f of ['_intro_hiyori','_hiyori_meeting_done','_hiyori_sumi_message_done','_hiyori_message_delivered','_hiyori_cracks_done','_hiyori_tonari_return_done','_hiyori_tonari_followup_done','_hiyori_tonari_afterwork_done','_hiyori_real_self_known'])s.flags[f]=true;
   W.core.config.textSpeed=4;W.vn.vnTest.turbo=true;W.vn.vnTest.choose=()=>0;return s;};W.fresh();
  W.snapshot=()=>{const s=W.core.state;return {money:s.money,stamina:s.stamina,affinity:s.affinity.hiyori,story:s.story.hiyori||0,work:!!s.flags._hiyori_work_talk_done,q1:!!s.flags._hiyori_bond_question_done,q2:!!s.flags._hiyori_bond_finale_done,lovers:s.lovers,finales:s.finales,choices:s.romanceChoices};};
- W.syntheticGift=()=>{W.data.DB.hiyori.route.finale.gift='silicone_bowl';};
+ W.restoreGift=()=>{W.data.DB.hiyori.route.finale.gift=gift;};
  // ♥4・♥5（#2025）を読了済みにする。段階の順序は tonari-presence と affinity_stages.mjs で検証する。
  W.readHearts=(s=W.core.state)=>Object.assign(s.flags,{_hiyori_peach_talk_done:true,_hiyori_promise_done:true});
 });}
@@ -87,16 +88,17 @@ await suite('hiyori-work-relationship',async run=>{
    const report=W.fresh();report.flags={_hiyori_meeting_done:true};
    out.push({id:'sumi_message',present:W.daily.hiyoriAtTonari(),played:await W.daily.meetHiyoriAtTonari(),done:!!report.flags._hiyori_sumi_message_done});
    const s=W.fresh();s.chapter=3;s.affinity.hiyori=66;s.flags._hiyori_work_talk_done=s.flags._hiyori_bond_question_done=true;
-   s.romanceChoices.bond_q1_hiyori={char:'hiyori',value:0,day:s.day};W.data.DB.hiyori.route.finale.gift='suyaki_hiyori';
+   s.romanceChoices.bond_q1_hiyori={char:'hiyori',value:0,day:s.day};W.restoreGift();
    // 第3章で♥5に届いた場合も、♥4（昼でも可）→♥5の約束の夜にそのまま締めくくり（#2025・#2294）。
    s.slot=0;const peach={present:W.daily.hiyoriAtTonari(),played:await W.daily.meetHiyoriAtTonari(),done:!!s.flags._hiyori_peach_talk_done,finale:!!s.flags._hiyori_bond_finale_done};
    const daytime=W.daily.hiyoriAtTonari();s.slot=1;
    const present=W.daily.hiyoriAtTonari(),played=await W.daily.meetHiyoriAtTonari();
-   return {out,peach,finale:{daytime,present,played,promise:!!s.flags._hiyori_promise_done,done:!!s.flags._hiyori_bond_finale_done,remaining:W.daily.hiyoriAtTonari(),gifts:s.owned.filter(id=>id==='suyaki_hiyori').length}};
+   return {out,peach,finale:{daytime,present,played,promise:!!s.flags._hiyori_promise_done,done:!!s.flags._hiyori_bond_finale_done,remaining:W.daily.hiyoriAtTonari(),bowl:s.owned.includes('suyaki_hiyori'),tips:s.flags._kuji_tool_skins?.unlocked}};
   });
   for(const r of results.out)assert(r.played&&r.done&&r.present===(r.id!=='sumi_message'),JSON.stringify(r));
   const p=results.peach;assert(p.present&&p.played&&p.done&&!p.finale,JSON.stringify(p));
-  const f=results.finale;assert(!f.daytime&&f.present&&f.played&&f.promise&&f.done&&!f.remaining,JSON.stringify(f));assert.equal(f.gifts,1);
+  const f=results.finale;assert(!f.daytime&&f.present&&f.played&&f.promise&&f.done&&!f.remaining,JSON.stringify(f));
+  assert(!f.bowl);assert.equal(f.tips.bond_hiyori_a,true);assert.equal(f.tips.bond_hiyori_b,undefined);
  });
  await check('only-real-self-read-unlocks-work-and-no-gift-unlocks-finale',async page=>{
   await setup(page);const r=await page.evaluate(async()=>{const s=W.core.state;s.affinity.hiyori=100;delete s.flags._hiyori_real_self_known;const before=JSON.stringify(s),early=await W.daily.playHiyoriEvent('work_talk');
@@ -125,19 +127,19 @@ await suite('hiyori-work-relationship',async run=>{
   await page.evaluate(()=>{W.core.newGame();W.freshState=JSON.stringify(W.core.state);});assert(!await page.evaluate(()=>W.run));assert(!await page.evaluate(()=>W.vn.isPlaying()));assert(await page.evaluate(()=>JSON.stringify(W.core.state)===W.freshState));
  });
  for(const [r1,r2,route] of [[0,0,'friend'],[1,0,'friend'],[1,1,'romance']])await check('formal-finale-with-explicit-gift-fixture-'+r1+'-'+r2,async page=>{
-  await setup(page);assert(await work(page,r1));const r=await page.evaluate(async({r2})=>{W.syntheticGift();W.core.state.affinity.hiyori=66;W.vn.vnTest.choose=()=>r2;const done=await W.bonds.playFinale('hiyori');return {done,route:W.core.state.finales.hiyori?.route,flag:W.core.state.flags._hiyori_bond_finale_done,q2:W.core.state.romanceChoices.bond_q2_hiyori?.value,open:W.romance.romanceRouteOpen('hiyori')};},{r2});
+  await setup(page);assert(await work(page,r1));const r=await page.evaluate(async({r2})=>{W.restoreGift();W.core.state.affinity.hiyori=66;W.vn.vnTest.choose=()=>r2;const done=await W.bonds.playFinale('hiyori');return {done,route:W.core.state.finales.hiyori?.route,flag:W.core.state.flags._hiyori_bond_finale_done,q2:W.core.state.romanceChoices.bond_q2_hiyori?.value,open:W.romance.romanceRouteOpen('hiyori')};},{r2});
   assert(r.done&&r.flag);assert.equal(r.route,route);if(r1===0)assert.equal(r.q2,undefined);else assert.equal(r.q2,r2);assert.equal(r.open,route==='romance');
  });
  await check('actual-two-answers-and-confession-accept-reject',async page=>{
   await setup(page);for(const accept of [true,false]){
    await page.evaluate(()=>W.fresh());assert(await work(page,1));
-   const r=await page.evaluate(async accept=>{W.syntheticGift();W.core.state.affinity.hiyori=66;W.vn.vnTest.choose=()=>1;await W.bonds.playFinale('hiyori');W.vn.vnTest.choose=()=>accept?0:1;await W.vn.play('confession_hiyori');return {lovers:W.core.state.lovers,friend:W.route.hiyoriIsFriend(),q1:W.core.state.romanceChoices.bond_q1_hiyori.value,q2:W.core.state.romanceChoices.bond_q2_hiyori.value};},accept);
+   const r=await page.evaluate(async accept=>{W.restoreGift();W.core.state.affinity.hiyori=66;W.vn.vnTest.choose=()=>1;await W.bonds.playFinale('hiyori');W.vn.vnTest.choose=()=>accept?0:1;await W.vn.play('confession_hiyori');return {lovers:W.core.state.lovers,friend:W.route.hiyoriIsFriend(),q1:W.core.state.romanceChoices.bond_q1_hiyori.value,q2:W.core.state.romanceChoices.bond_q2_hiyori.value};},accept);
    assert.equal(r.lovers.includes('hiyori'),accept);assert.equal(r.friend,!accept);assert.equal(r.q1,1);assert.equal(r.q2,1);
   }
  });
  await check('q2-saved-zero-resumes-reaction-without-a-second-answer',async page=>{
   await setup(page);assert(await work(page,1));
-  await page.evaluate(()=>{W.syntheticGift();W.core.state.affinity.hiyori=66;W.vn.vnTest.choose=()=>0;const previous=W.vn.hooks.onLine;W.vn.hooks.onLine=(id,line)=>{previous?.(id,line);if(id==='hiyori_bond_finale'&&line.speaker==='hiyori'&&W.core.state.romanceChoices.bond_q2_hiyori)W.vn.vnTest.turbo=false;};W.run=W.daily.meetHiyoriAtTonari();});
+  await page.evaluate(()=>{W.restoreGift();W.core.state.affinity.hiyori=66;W.vn.vnTest.choose=()=>0;const previous=W.vn.hooks.onLine;W.vn.hooks.onLine=(id,line)=>{previous?.(id,line);if(id==='hiyori_bond_finale'&&line.speaker==='hiyori'&&W.core.state.romanceChoices.bond_q2_hiyori)W.vn.vnTest.turbo=false;};W.run=W.daily.meetHiyoriAtTonari();});
   await page.waitForFunction(()=>W.core.state.romanceChoices.bond_q2_hiyori&&document.querySelector('#vn.active .vn-next.show'));
   const before=await page.evaluate(()=>{const s=W.core.state;const done=!!s.flags._hiyori_bond_finale_done,route=s.finales.hiyori;W.core.saveToSlot('suien_remake_slot1');W.core.newGame();W.core.loadFromSlot('suien_remake_slot1');return {done,route};});
   assert(!before.done&&!before.route);assert(!await page.evaluate(()=>W.run));
@@ -146,7 +148,7 @@ await suite('hiyori-work-relationship',async run=>{
  });
  await check('malformed-or-other-character-answer-cannot-settle-hiyori',async page=>{
   await setup(page);assert(await work(page,1));
-  const r=await page.evaluate(async()=>{W.syntheticGift();W.core.state.affinity.hiyori=66;
+  const r=await page.evaluate(async()=>{W.restoreGift();W.core.state.affinity.hiyori=66;
    W.core.state.romanceChoices.bond_q1_hiyori={char:'hiyori'};const missing=W.bonds.finaleDue('hiyori');
    W.core.state.romanceChoices.bond_q1_hiyori={char:'hiyori',value:1,day:10};W.core.state.romanceChoices.bond_q2_hiyori={char:'rio',value:1,day:10};
    const before=JSON.stringify(W.core.state);const done=await W.bonds.playFinale('hiyori');return {missing,done,same:JSON.stringify(W.core.state)===before};});

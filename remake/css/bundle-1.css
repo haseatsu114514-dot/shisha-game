@@ -129,10 +129,17 @@ body[data-scene-mood="dread"] #bg::after { content: ""; position: absolute; inse
 .portrait[data-pos="right"] { left: 70%; }
 .portrait.enter { opacity: 0; translate: 0 24px; }
 .vn-skip .portrait { transition: none; }
+/* スミさんの講座（#5954）: 図解が出ている間は立ち絵を滑らせず、完成位置でフェードだけにする。
+   left の付け替え（中央→左など）も滑らせない。鍵は engine.js が図解の表示中だけ付ける .sumi-lesson。 */
+#vn.sumi-lesson .portrait { transition: filter 0.25s ease, opacity 0.22s ease; }
+#vn.sumi-lesson .portrait.enter { translate: 0 0; }
+#vn.sumi-lesson .portrait.active.enter { translate: 0 -3px; }
 
 /* つむぎの二つのヤンデレ顔に、立ち絵の輪郭に沿って赤紫の力が立ち上る。 */
-.vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="left"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 30%; }
-.vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="right"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 70%; }
+/* 立ち位置は engine.js の layoutPortraits が親へ書く。:has() の中で [data-pos] を見ると、吸い出しの針（毎コマ data-pos を書く）が動くたびに
+   ページ全体の見た目が計算し直しになる。毎コマ変わる属性は :has() の条件に使わない。 */
+.vn-portraits[data-tsumugi="left"] { --aura-x: 30%; }
+.vn-portraits[data-tsumugi="right"] { --aura-x: 70%; }
 .vn-portraits:has(> .portrait[data-speaker="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter))::before,
 .vt-actors:has(> .vt-actor[data-id="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter, .leave))::before {
   content: "";
@@ -509,8 +516,8 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 
 /* ===== css/intro.css ===== */
 /* PR226で採用したイラスト背景・組版。未制作の人物は従来の紹介を使う。 */
-@font-face { font-family:"Intro Gothic"; src:url("../fonts/NotoSansJP-Intro.woff2?v=20261213") format("woff2"); font-weight:100 900; font-display:block; }
-@font-face { font-family:"Intro Name"; src:url("../fonts/ZenKakuGothicNew-Intro.woff2?v=20261213") format("woff2"); font-weight:700; font-display:block; }
+@font-face { font-family:"Intro Gothic"; src:url("../fonts/NotoSansJP-Intro.woff2?v=20261222") format("woff2"); font-weight:100 900; font-display:block; }
+@font-face { font-family:"Intro Name"; src:url("../fonts/ZenKakuGothicNew-Intro.woff2?v=20261222") format("woff2"); font-weight:700; font-display:block; }
 /* 名前・二つ名専用。Zen にない「†」は同梱の Noto で補う。 */
 :root { --intro-name-font:"Intro Name","Intro Gothic",var(--font); }
 .cutin :is(.ci-art-meta,.ci-meta) { font-family:var(--intro-name-font); }
@@ -534,7 +541,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .art-intro .ci-art-meta { position:absolute; left:744px; top:0; width:606px; height:190px; }
 .cutin.art-intro .ci-title { all:unset; position:absolute; left:-9px; top:-62px; white-space:nowrap; font-size:28px; font-weight:700; letter-spacing:.02em; color:#f8f6ee; background:#101820ed; padding:3px 12px 5px; border-left:3px solid var(--accent); }
 .art-intro .ci-name-line { position:absolute; top:18px; left:0; width:606px; height:148px; display:flex; align-items:center; }
-.cutin.art-intro .ci-name { all:unset; display:inline-block; flex-shrink:0; white-space:nowrap; font-weight:700; line-height:1.03; letter-spacing:-.015em; color:#090e15; transform:skewX(-10deg) scaleX(.86); transform-origin:left center; }
+.cutin.art-intro .ci-name { all:unset; display:inline-block; flex-shrink:0; white-space:nowrap; font-weight:700; line-height:1.03; letter-spacing:0; color:#090e15; transform:skewX(-8deg) scaleX(.90); transform-origin:left center; }
 .cutin.art-intro .ci-portrait { height:auto; translate:none; transform:none; opacity:1; transition:none; z-index:4; pointer-events:none; }
 /* 一言とフレーバーは下端を基準に積む。1行／2行・フレーバー有無で上へ伸びる（2026-10-31） */
 /* 苗字と名前のあいだの小さな空き（洞吹 陣・神崎 竜二など） */
@@ -578,7 +585,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-line { color:#553e50; text-shadow:0 1px 8px #fffaf6; }
 .art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-ember-glow { position:absolute; left:77.35%; top:25.15%; width:32px; height:32px; translate:-50% -50%; background:radial-gradient(circle,#fff3cd90 0%,#ffcf6940 35%,transparent 70%); pointer-events:none; }
 @media(prefers-reduced-motion:reduce) {
- .cutin.art-intro .ci-name { transform:skewX(-10deg) scaleX(.86)!important; }
+ .cutin.art-intro .ci-name { transform:skewX(-8deg) scaleX(.90)!important; }
 }
 
 /* Cutin only: contain the entire authored composition; never crop faces or type. */
@@ -1846,6 +1853,7 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .chip.gold { background: var(--gold); color: #1b1208; }
 .chip.dim { color: var(--text-dim); }
 .recipe-chip { border: 1px solid var(--gold); min-height: 36px; font: 700 14px var(--font); cursor: pointer; }
+.recipe-kind-tag { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--gold); border-radius: 8px; color: var(--gold); font-size: 12px; font-weight: 700; vertical-align: 2px; }
 .recipe-chip:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* レシピ詳細だけ本文をスクロールし、背の低い画面でも戻る操作を残す。 */
 .status-modal .modal-body:has(.recipe-detail) { display: flex; flex-direction: column; }
@@ -1907,14 +1915,12 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .co-hand-close { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; mask-image: radial-gradient(ellipse 78% 74% at 54% 56%, #000 46%, transparent 92%); }
 .co-hand-close img { position: absolute; max-width: none; width: 1325px; left: -580px; top: -455px; filter: saturate(.7) brightness(.72); }
 .co-ember { position: absolute; left: 540px; top: 260px; width: 200px; height: 130px; background: radial-gradient(ellipse, #e0985033, transparent 70%); opacity: 0; transition: opacity .9s ease; }
-/* 虹色: 第1章の大会の噂（本当に美味い一台の時だけ実況が黙り、煙が虹色に見える）。言葉では言わず、煙にうっすら乗せるだけ */
-.co-iris { position: absolute; inset: 0; opacity: 0; mix-blend-mode: soft-light; transition: opacity 2.4s ease;
-  background: linear-gradient(115deg, #ff8a8a, #ffd27a, #9df0a6, #8fc7ff, #c9a2ff, #ff8a8a) 0 0 / 300% 100%;
-  mask-image: radial-gradient(ellipse 60% 70% at 52% 30%, #000 20%, transparent 75%); animation: co-iris 9s linear infinite; }
 /* 覚えさせている間、画面を上から下へなぞる細い光 */
-.co-learn { position: absolute; left: 0; right: 0; top: 0; height: 2px; opacity: 0; background: linear-gradient(90deg, transparent, #a9d8ff99 30%, #a9d8ff99 70%, transparent);
-  box-shadow: 0 0 14px 2px #a9d8ff44; animation: co-learn 2.8s linear infinite; transition: opacity .5s ease; }
-.co-track { position: absolute; inset: 0; opacity: 0; background: repeating-linear-gradient(0deg, transparent 0 34px, #ffffff1f 34px 37px, transparent 37px 61px); animation: co-track .32s steps(4) infinite; }
+/* 光と縞は、見えている間だけ動かす。光は top ではなく transform で下ろす（配置の計算を毎コマ走らせない） */
+.co-learn { position: absolute; inset: 0; opacity: 0; pointer-events: none; animation: co-learn 2.8s linear infinite paused; transition: opacity .5s ease; }
+.co-learn::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #a9d8ff99 30%, #a9d8ff99 70%, transparent);
+  box-shadow: 0 0 14px 2px #a9d8ff44; }
+.co-track { position: absolute; inset: 0; opacity: 0; background: repeating-linear-gradient(0deg, transparent 0 34px, #ffffff1f 34px 37px, transparent 37px 61px); animation: co-track .32s steps(4) infinite paused; }
 .co-scan { position: absolute; inset: 0; pointer-events: none; opacity: .5; background: repeating-linear-gradient(0deg, #00000038 0 1px, transparent 1px 3px); }
 .co-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 72% 70% at 52% 46%, transparent 42%, #040507e6); }
 .co-hud { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; font-family: var(--font); color: #e9eef6c4; letter-spacing: .12em; text-shadow: 0 1px 4px #000; }
@@ -1961,7 +1967,7 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 /* カット3: 後ろ姿と爆煙。代わりの絵では煙を大きくする */
 .cold-open:is([data-shot="plume"], [data-shot="silent"]) .co-cut-back { opacity: 1; }
 .cold-open[data-shot="plume"] .co-cut-back img { animation: co-plume 3.2s ease-out both; }
-.cold-open:is([data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="replay"], [data-shot="loud"], [data-shot="silent"]) .co-learn { opacity: 1; }
+.cold-open:is([data-shot="learn"], [data-shot="cheer"], [data-shot="reach"], [data-shot="stop"], [data-shot="replay"], [data-shot="loud"], [data-shot="silent"]) .co-learn { opacity: 1; animation-play-state: running; }
 /* 客席がどよめく: 煙が画面を横切り、照明が明るむ */
 .cold-open[data-shot="cheer"] .co-light { filter: brightness(1.8); }
 /* 手が炭へ伸びて、止まる。止めた後も、手は止まった所に残す（同じアニメーションを一時停止のまま保つ） */
@@ -1979,11 +1985,9 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .cold-open:is([data-shot="replay"], [data-shot="loud"]) .co-cut-tongs img { animation-name: co-reach-again-t; }
 /* 止めた録画: 色が抜け、煙も止まる */
 .cold-open[data-shot="pause"] .co-feed { filter: contrast(1.02) saturate(.2) brightness(.82); }
-.cold-open[data-shot="rewind"] .co-track { opacity: 1; background: repeating-linear-gradient(0deg, transparent 0 30px, #ffffff38 30px 34px, transparent 34px 55px), linear-gradient(180deg, transparent 62%, #ffffff30 64%, #ffffff10 70%, transparent 72%) 0 0 / 100% 200%; }
+.cold-open[data-shot="rewind"] .co-track { opacity: 1; animation-play-state: running; background: repeating-linear-gradient(0deg, transparent 0 30px, #ffffff38 30px 34px, transparent 34px 55px), linear-gradient(180deg, transparent 62%, #ffffff30 64%, #ffffff10 70%, transparent 72%) 0 0 / 100% 200%; }
 .cold-open[data-shot="rewind"] .co-state { color: #ffd48a; }
 .cold-open[data-shot="rewind"] .co-feed { filter: contrast(1.1) saturate(.4) brightness(.9); }
-/* 実況が黙った後: 煙だけが昇り、うっすら色づく */
-.cold-open[data-shot="silent"] .co-iris { opacity: .28; }
 @keyframes co-reach { to { translate: 34px 18px; } }
 @keyframes co-reach-again { to { translate: 34px 18px; } }
 @keyframes co-rewind { from { translate: 34px 18px; } to { translate: 0 0; } }
@@ -1994,14 +1998,13 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 @property --co-sec { syntax: "<integer>"; inherits: false; initial-value: 2; }
 @keyframes co-rew-time { from { --co-sec: 34; } to { --co-sec: 2; } }
 @keyframes co-plume { from { transform: scale(1.08); filter: brightness(.8); } to { transform: none; filter: none; } }
-@keyframes co-learn { to { top: 100%; } }
+@keyframes co-learn { to { transform: translateY(100%); } }
 @keyframes co-track { to { background-position: 0 61px; } }
-@keyframes co-iris { to { background-position: 300% 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .co-learn, .co-track, .co-iris, .co-cut-back img { animation: none !important; }
+  .co-learn, .co-track, .co-cut-back img { animation: none !important; }
   .cold-open .co-hand-close img, .cold-open .co-cut-tongs img, .cold-open .co-time::after { animation-duration: .01s !important; animation-delay: 0s !important; }
   .cold-open .co-cut-tongs { animation: none !important; }
-  .co-hand-close, .co-ember, .co-feed, .co-room, .co-hud, .co-iris, .co-cut, .co-still, .co-monitor { transition: none; }
+  .co-hand-close, .co-ember, .co-feed, .co-room, .co-hud, .co-cut, .co-still, .co-monitor { transition: none; }
 }
 
 .end-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(6, 4, 10, 0.72); }

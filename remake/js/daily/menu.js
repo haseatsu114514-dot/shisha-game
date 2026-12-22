@@ -4,10 +4,12 @@
 // 離れた位置の独立したボタン（保存の確かめ方は従来どおり）。大会の規則・DAY2の案内は MENU から外した（スロットノートは人間関係タブの図鑑の並びへ移した・2026-12-09）
 // （規則は C.STATION で読める。スロット本体と記録は残す）。常連図鑑・猫図鑑は人間関係タブの中から開く。
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
-import { portraitOnly } from "../core/portrait-mode.js";
+import { portraitOnly, syncMeasurePark } from "../core/portrait-mode.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
+import { toolColors } from "../looks/vertical/tool-colors.js";
+import { BOND_MOUTHPIECES, equipSkin, equipHandleSkin, ownsBondPair } from "../core/tool-skins.js";
 import { shopGuideEl } from "./shop-guide.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
@@ -20,18 +22,22 @@ import { chapterDay, chapterFinalDay, chapterDaysLeft, chapterGoalLabel } from "
 import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
+import { homeTrials } from "../core/growth-memory.js";
 import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
+import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { coalChipText } from "../core/coal-stock.js";
 import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
-import { triedLater, comboName } from "./cafe-ideas.js";
-import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails } from "./status.js";
+import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails, recipeRatioText, recipeLeafName, ownRecipeDetails, ownRatioText, craftMemoRows, recipeTag } from "./status.js";
+import { knownSamples, sampleBook } from "../core/recipe-book.js";
+import { ownRecipes, sameMix } from "../core/own-recipes.js";
+import { keepOwnRecipe, renameOwn, removeOwn } from "./own-recipe.js";
 import { unclaimedAwardCount } from "../core/awards.js";
 import { chapterPlanner } from "./planner.js";
 import { ownedRamune } from "../core/ramune.js";
@@ -137,6 +143,12 @@ export async function openMenu({ tab = "agenda", canSave = () => true, current =
         if (!stillCurrent()) return action;
         continue;
       }
+      // 交流の記録（#5332）。読み終えた好感度イベントの振り返り。閉じたら人間関係へ戻る
+      if (action === "relationship-digests") {
+        await (await import("../scenes/relationship-digests.js")).openRelationshipDigests(owner);
+        if (!stillCurrent()) return action;
+        continue;
+      }
       if (action === "cat-visitor-book") {
         await (await import("../scenes/cat-visitor-book.js")).openCatVisitorBook(owner, stillCurrent);
         if (!stillCurrent()) return action;
@@ -146,6 +158,16 @@ export async function openMenu({ tab = "agenda", canSave = () => true, current =
       if (action === "reel") {
         await (await import("./reel.js")).openNote();
         if (!stillCurrent()) return action;
+        continue;
+      }
+      // 自分の一杯（RCP01）: 名前をつける・変える・外す。閉じたらレシピ帳へ戻る
+      if (action.own) {
+        const done = action.own === "keep" ? await keepOwnRecipe(action.mix, { day: action.day })
+          : action.own === "rename" ? await renameOwn(action.id) : await removeOwn(action.id);
+        if (!stillCurrent()) return action;
+        if (done && action.own === "remove") delete seen.recipe;
+        // 保存できない場面では、反映だけして次の保存を待つ（装備の付け替えと同じ）
+        if (done && canSave()) save();
         continue;
       }
       // 設定も MENU の中の一画面: 閉じたら元のタブへ戻る
@@ -219,6 +241,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (!vertical) ghostOut([...layers.modal.childNodes], origin ? [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.82)" }] : [{ opacity: 1 }, { opacity: 0 }], origin ? 200 : 160, { origin, box: ".dm-sheet" });
       layers.modal.classList.remove("show");
       layers.modal.replaceChildren();
+      syncMeasurePark();
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
       resolve(value);
     };
@@ -264,14 +287,18 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
 
     // レシピの詳細から設定などへ寄っても、同じページに戻す。
     const recipePage = (recipe) => {
-      const back = el("button.dm-btn.dm-back", { type: "button", text: "‹ レシピ一覧に戻る", dataset: { test: "recipe-back" }, onclick: () => {
+      const back = el("button.dm-btn.dm-back", { type: "button", text: "‹ レシピ帳に戻る", dataset: { test: "recipe-back" }, onclick: () => {
         SE.cancel();
         delete seen.recipe;
         show("items");
         focusItem(`recipe-${recipe.id}`);
         restorePosition(seen.recipeListPosition);
       } });
-      return el("div.dm-recipe", [back, recipeDetails(recipe, el)]);
+      if (!recipe.mix) return el("div.dm-recipe", [back, recipeDetails(recipe, el)]);
+      const act = (own, text) => el("button.dm-btn", { type: "button", text, dataset: { test: `own-recipe-${own}` },
+        onclick: () => choose({ own, id: recipe.id }) });
+      return el("div.dm-recipe", [back, ownRecipeDetails(recipe, el),
+        el("div.dm-own-actions", [act("rename", "名前を変える"), act("remove", "レシピ帳から外す")])]);
     };
     const openRecipe = (id) => {
       seen.recipeListPosition = rememberPosition();
@@ -347,7 +374,9 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         import("../craft/steps.js"), import("../looks/vertical/craft/equipment.js"),
       ]);
       if (state !== owner || (sheet ? !root.isConnected || sheet.body !== list : !host.isConnected)) return;
-      const cs = { mode: "practice", equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
+      // 持ち物だけの試算。今の大会と同量の葉で機材を比べる。
+      const cs = { mode: "practice", tournamentFormat: formatForChapter(owner.chapter),
+        equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
       const compare = (title, candidates, details) => {
         const estimates = equipmentComparisons(cs, candidates);
         const rows = estimates.map(estimate => comparisonRow(estimate, cs.equip[type]));
@@ -364,7 +393,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
             el("b", { text: title }),
             backButton("選択に戻る", showChoices, "setup-compare-close"),
           ]),
-          el("p.dm-compare-key", { text: "晴れ・葉12g・炭3個・8分　▲▼ 装備中比" }),
+          el("p.dm-compare-key", { text: `晴れ・葉${bowlCapacity(cs, 12)}g・炭3個・8分　▲▼ 装備中比` }),
           el("ul.dm-compare-rows", rows),
           menuDetails("details.dm-compare-details",
             el("summary.dm-btn", { text: "機材ごとの詳細", dataset: { test: "menu-compare-details" } }),
@@ -399,13 +428,22 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       }));
     };
 
+    const changeColor = (tool, id) => {
+      const applied = tool === "handle" ? equipHandleSkin(owner, id) : equipSkin(owner, tool, id);
+      if (state !== owner || !root.isConnected || !applied) return false;
+      SE.select();
+      if (saveOk) save();
+      return true;
+    };
     const openBoard = saveOk && menuBoardAvailable() ? choose : null;
     const render = (id) => {
       if (id === "people") return peopleTab(choose, seen);
       if (id === "status") return statusTab(openBoard, seen);
       if (id === "items") {
-        const recipe = seen.recipe && state.recipes?.[seen.recipe] && DB.recipes.find(r => r.id === seen.recipe);
-        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen);
+        const recipe = seen.recipe && (ownRecipes(state, DB.flavorById).find(r => r.id === seen.recipe)
+          || knownSamples(state, DB.recipes, DB.flavorById).find(r => r.id === seen.recipe));
+        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen, changeColor,
+          (mix, day) => choose({ own: "keep", mix, day }));
       }
       return [openBoard ? boardShortcut(openBoard) : null, agenda(seen), loadout(seen, () => {
         SE.uiDecide?.();
@@ -465,6 +503,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       root.verticalMenu = sheet;
       layers.modal.replaceChildren(root);
       layers.modal.classList.add("show");
+      syncMeasurePark();
       window.addEventListener("keydown", onKey, true);
       show(initial);
       restorePosition(seen.position);
@@ -516,6 +555,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     );
     layers.modal.replaceChildren(root);
     layers.modal.classList.add("show");
+    syncMeasurePark();
     // MENUボタンの位置から広がって開く（#2688 A13）。押し判定と見た目がずれないよう、切り抜きではなく拡大で見せる。
     // 動きを減らす設定・2画面表示では、紙のシートの短いフェード（css/daily-menu.css）だけ
     const origin = menuOrigin();
@@ -764,6 +804,7 @@ function peopleTab(choose, seen) {
       const memory = recentMemoryEcho(id);
       const hint = relation.hint;
       const gifts = owned.filter(e => e.gift?.from === id).map(e => e.name);
+      if (ownsBondPair(state, id)) gifts.push(...BOND_MOUTHPIECES[id].map(tip => tip.name));
       if (memory) detail.append(el("p.dm-memory", { text: memory }));
       if (hint) detail.append(el("p.dm-hint", { text: hint }));
       if (gifts.length) detail.append(el("p.dm-gift", { text: `贈り物：${gifts.join("・")}` }));
@@ -801,6 +842,7 @@ function peopleTab(choose, seen) {
     el("section.dm-card.dm-books", { dataset: { test: "menu-books" } }, [
       el("div.dm-card-head", [el("span.dm-strong", { text: "図鑑・記録" })]),
       el("div.dm-system", [
+        el("button.dm-btn.dm-sys", { type: "button", text: "交流の記録", dataset: { test: "menu-relationship-digests" }, onclick: () => choose("relationship-digests") }),
         el("button.dm-btn.dm-sys", { type: "button", text: "常連図鑑", dataset: { test: "menu-floor-guest-book" }, onclick: () => choose("floor-guest-book") }),
         visitorBookEntry(state) ? el("button.dm-btn.dm-sys", { type: "button", text: "猫図鑑", dataset: { test: "menu-cat-visitor-book" }, onclick: () => choose("cat-visitor-book") }) : null,
         // スロットを導入してから表示する（前はシステムタブにあった）
@@ -909,34 +951,81 @@ function equipmentContents(openGear, seen) {
   ];
 }
 
+// レシピ帳は、自分で名前をつけた「オリジナルレシピ」（新しい順）と、葉ごとに5件の「サンプルレシピ」（RCE08）。
+// サンプルは、葉を手に入れると静かに載る。後から手に入れた葉を上に、葉ごとに折りたたむ。件数・達成率・新着の印は出さない。
+// 言葉で探すと、両方からひとつの一覧で出す。検索語と開いた葉は、このメニューを閉じるまで。
+function recipeBook(seen, openRecipe, card) {
+  const row = r => el("button.dm-recipe-row", {
+    type: "button", dataset: { recipe: r.id, test: `recipe-${r.id}` },
+    onclick: () => { SE.click(); openRecipe(r.id); },
+  }, [el("b", { text: r.name }), el("small.dm-recipe-ratio", [recipeTag(r, el), r.mix ? ownRatioText(r) : recipeRatioText(r)])]);
+  const own = ownRecipes(state, DB.flavorById).reverse();
+  const groups = sampleBook(state, DB.recipes, DB.flavorById).reverse();
+  const cards = () => [
+    card("オリジナルレシピ", [own.length ? el("div.dm-recipe-list", own.map(row))
+      : el("p.dm-empty", { text: "家で組んだ一杯に名前をつけると、ここに載る。" })], "menu-own-recipes"),
+    card("サンプルレシピ", [
+      el("p.dm-note", { text: "葉を手に入れると、その葉の5つが載る。使わなくても、評価は変わらない。" }),
+      ...groups.map(({ leaf, recipes }) => menuDetails("details.dm-leaf-samples",
+        el("summary.dm-btn", { text: recipeLeafName(leaf), dataset: { test: `sample-leaf-${leaf}` } }),
+        seen, `samples-${leaf}`, () => [el("div.dm-recipe-list", recipes.map(row))])),
+    ], "menu-samples"),
+  ];
+  const all = [...own, ...groups.flatMap(group => group.recipes)];
+  const list = el("div.dm-recipe-book", cards());
+  if (all.length < 2 || !portraitOnly()) return [list];
+
+  const search = dom("input.dm-recipe-search", {
+    type: "search", placeholder: "名前や葉で探す", "aria-label": "レシピ名や葉の名前で検索",
+    autocomplete: "off", value: seen.recipeQuery || "",
+  });
+  // ひらがなと半角カナも、葉の表記に合わせて全角カタカナで照合する。
+  const normalize = str => str.normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  let keys = null;
+  const filter = () => {
+    seen.recipeQuery = search.value;
+    const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return list.replaceChildren(...cards());
+    keys ||= all.map(r => { const node = row(r); return { node, text: normalize(node.textContent) }; });
+    const hits = keys.filter(({ text }) => words.every(word => text.includes(word))).map(({ node }) => node);
+    list.replaceChildren(card("見つかったレシピ", [hits.length ? el("div.dm-recipe-list", hits)
+      : el("p.dm-empty", { text: "この言葉に合う配合は見つからなかった。" })], "menu-recipe-hits"));
+  };
+  search.addEventListener("input", filter);
+  if (search.value) filter();
+  return [search, list];
+}
+
 // チェキ・プリは持ち物に出さず、ギャラリーで見る（#4871 オーナー決定 2026-12-06）。取得記録（state.keepsakes）はそのまま
-function itemsTab(openRecipe, openGear, seen) {
+function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
   // 在庫のあるフレーバーを先に。0g（使い切った・熟練度だけ残っている）は下の「在庫なし」にまとめる（#4871）
   const known = [...new Set([...ownedFlavorIds(), ...Object.keys(state.flavorMastery || {})])].map((id) => DB.flavorById[id]).filter(Boolean);
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
   const emptyFlavors = known.filter((f) => !(flavorStock(f.id) > 0));
   const gear = [...new Set(state.owned || [])].map((id) => HOBBY_GEAR[id]).filter(Boolean);
-  const recipes = DB.recipes.filter((r) => state.recipes?.[r.id]);
-  const later = triedLater(state, DB.recipes);
   const ramune = ownedRamune(state);
   const toolsCount = gear.length + ramune.length;
-  const recipeCount = recipes.length + later.length;
+  // 名前をつけた一杯は「オリジナルレシピ」に並ぶので、試作の方には出さない
+  const own = ownRecipes(state, DB.flavorById);
+  const trials = homeTrials(state, DB.flavorById).filter(({ mix }) => !own.some(entry => sameMix(entry.mix, mix)));
+  const format = formatForChapter(state.chapter);
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
   const group = (id, title, count, cards) => menuDetails("details.dm-item-group",
     el("summary.dm-btn", { dataset: { test: `menu-group-${id}` } }, [
       el("img.dm-group-art", { src: imgFileUrl(`ui/menu-notebook/${id}.webp`), alt: "" }),
       el("span", { text: title }),
-      el("span.dm-group-count", { text: count }),
+      count ? el("span.dm-group-count", { text: count }) : null,
       // 分類を開く前にも、装備を替える場所が絵で分かるようにする。
       id === "shisha" && portraitOnly() ? el("span.dm-equip-strip",
         [state.equip?.bowl, state.equip?.hms, state.equip?.charcoal, equippedRigId(state)]
           .map(itemId => equipmentProductArt(itemId, 52))) : null,
-    ]), seen, id, cards, id === "shisha" && !toolsCount && !recipeCount);
+    ]), seen, id, cards);
   return [
     el("div.dm-col.dm-items", [
       group("shisha", "シーシャ用品", `葉 ${flavors.length}種`, () => [
-        card("装備", equipmentContents(openGear, seen), "menu-equipment"),
+        card(format ? `装備　大会規定 ${format.grams}g` : "装備", equipmentContents(openGear, seen), "menu-equipment"),
+        portraitOnly() ? toolColors(state, changeColor) : null,
         card("フレーバー", [
           el("div.dm-flavors", flavors.length ? flavors.map(flavorRow) : [el("p.dm-empty", { text: emptyFlavors.length ? "在庫がない" : "まだ持っていない" })]),
           emptyFlavors.length ? menuDetails("details", el("summary.dm-btn", { text: "在庫なしの熟練度" }),
@@ -951,16 +1040,15 @@ function itemsTab(openRecipe, openGear, seen) {
           el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
         ]) : null,
       ]) : null,
-      recipeCount ? group("recipes", "レシピ", `${recipeCount}件`, () => [
-        recipes.length ? card("レシピ帳", [
-          el("div.dm-chips", recipes.map((r) => el("button.dm-chip.recipe", {
-            type: "button", text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => { SE.click(); openRecipe(r.id); },
-          }))),
-        ], "menu-recipes") : null,
-        later.length ? card("試したい配合", [
-          el("div.dm-chips", later.map(r => el("span.dm-chip", { text: comboName(r, DB.flavors) }))),
-        ]) : null,
-      ]) : null,
+      group("recipes", "レシピ帳", null, () => [
+        trials.length ? card("家の試作", trials.map(({ day, mix }, index) => {
+          const leaves = Object.entries(mix).map(([id, g]) => `${DB.flavorById[id].short_name || DB.flavorById[id].name} ${g}g`);
+          return el("div.dm-trial", [el("p", { text: `DAY ${day}　${leaves.join(" ／ ")}` }),
+            el("button.dm-btn", { type: "button", text: "オリジナルレシピに残す", dataset: { test: `trial-keep-${index}` }, onclick: () => keepTrial(mix, day) })]);
+        }), "menu-home-trials") : null,
+        ...recipeBook(seen, openRecipe, card),
+        (memo => memo.length ? card("名前のない一台のメモ", memo, "menu-craft-memo") : null)(craftMemoRows("_free", el)),
+      ]),
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "在庫・熟練度の見方" }), seen, "itemHelp", () => [
       el("p", { text: "在庫はグラム数、丸い目盛りは熟練度（Lv.5まで）。" }),

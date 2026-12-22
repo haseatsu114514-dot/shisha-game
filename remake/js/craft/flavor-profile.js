@@ -1,7 +1,7 @@
 // 香りの系統と、加熱後に感じる強さを分けるゲーム用モデル。
 // 数値は調整値。実物の温度・糖度や、メーカー共通の性質を表すものではない。
 import { DB } from "../core/data.js";
-import { temperatureBands } from "./temperature-model.js";
+import { heatPreference, temperatureBands } from "./temperature-model.js";
 
 const KEYS = ["sweetness", "cooling", "body", "naturalAroma", "confection", "sourness", "spiciness", "floral", "assertiveness"];
 const AXES = [
@@ -11,7 +11,8 @@ const AXES = [
 ];
 const clamp = (n, min = 0, max = 10) => Math.max(min, Math.min(max, Number.isFinite(n) ? n : min));
 const stat = (f, key) => clamp(f?.stats?.[key]);
-const expressionOf = f => f?.thermal_expression?.quality === "range" ? f.thermal_expression : null;
+// 味が変わることと、適温の端まで満点になることは別。後者は temperatureBands の range だけ。
+const expressionOf = f => ["range", "focused"].includes(f?.thermal_expression?.quality) ? f.thermal_expression : null;
 
 // temperatureBands と同じく最大gで割り、極端な旧データでも有限値を保つ。
 function entriesOf(cs, catalog) {
@@ -37,9 +38,12 @@ function baseValues(flavor) {
 function atPosition(flavor, position) {
   const base = baseValues(flavor), expression = expressionOf(flavor);
   if (!expression) return base;
-  const from = position <= .5 ? expression.low : expression.middle;
-  const to = position <= .5 ? expression.middle : expression.high;
-  const fraction = position <= .5 ? position * 2 : (position - .5) * 2;
+  // 上半分で甘みの山を越えてから刺激が出る葉は、予測でも採る 3/4 点を通す。
+  const { low, middle, warm, high } = expression;
+  const [from, to, fraction] = position <= .5 ? [low, middle, position * 2]
+    : !warm ? [middle, high, (position - .5) * 2]
+    : position <= .75 ? [middle, warm, (position - .5) * 4]
+    : [warm, high, (position - .75) * 4];
   return Object.fromEntries(KEYS.map(key => {
     const a = Number.isFinite(from?.[key]) ? clamp(from[key]) : base[key];
     const b = Number.isFinite(to?.[key]) ? clamp(to[key]) : base[key];
@@ -56,14 +60,17 @@ function strengthLabel(values) {
   return candidates[0][0] >= 4 ? candidates[0][1] : "穏やかな香り";
 }
 
+// 半々のときは先に入れた銘柄で決めず、配合全体の印象を返す。
+function dominantExpression(entries) {
+  return expressionOf(entries.find(entry => entry.weight > .5)?.flavor);
+}
+
 function profileLabel(entries, position, values) {
-  const dominant = entries.filter(entry => expressionOf(entry.flavor))
-    .sort((a, b) => b.weight - a.weight)[0];
-  // 少量の表情対応葉の説明を、配合全体の味だと言い切らない。
-  if (dominant?.weight >= .5) {
-    const expression = expressionOf(dominant.flavor);
+  const expression = dominantExpression(entries);
+  if (expression) {
     const label = position < .35 ? expression.low_label
-      : position > .65 ? expression.high_label : expression.middle_label;
+      : position <= .65 ? expression.middle_label
+      : expression.warm && position < .875 ? expression.warm_label : expression.high_label;
     if (typeof label === "string" && label.trim()) return label;
   }
   return strengthLabel(values);
@@ -79,9 +86,12 @@ export function flavorFeatures(flavor) {
     [stat(flavor, "sourness") >= 6, "酸味"],
     [stat(flavor, "floral") >= 5, "花の香り"],
   ].filter(([show]) => show).map(([, label]) => label).slice(0, 2);
-  const tolerance = Number.isFinite(flavor?.heat_tolerance) && flavor.heat_tolerance > 0 ? flavor.heat_tolerance : 1;
+  const heat = heatPreference(flavor?.heat_tolerance);
   const expression = expressionOf(flavor);
   const low = expression?.low_label, high = expression?.high_label;
+  const thermalNote = expression?.warm_label
+    ? `低め：${low}／やや高め：${expression.warm_label}／上端：${high}`
+    : typeof low === "string" && typeof high === "string" ? `帯の低め：${low}／高め：${high}` : "";
   return {
     tags,
     axes: [
@@ -89,14 +99,14 @@ export function flavorFeatures(flavor) {
       { key: "cooling", label: "清涼感", value: stat(flavor, "cooling") },
       { key: "sourness", label: "酸味", value: stat(flavor, "sourness") },
     ],
-    heatNote: tolerance >= 1.15 ? "熱はしっかりめが目安" : tolerance <= .88 ? "控えめな熱から合わせる" : "標準の熱から合わせる",
-    thermalNote: typeof low === "string" && typeof high === "string" ? `帯の低め：${low}／高め：${high}` : "",
+    heatNote: heat === "高温" ? "熱はしっかりめが目安" : heat === "低温" ? "控えめな熱から合わせる" : "標準の熱から合わせる",
+    thermalNote,
   };
 }
 
 /**
  * 現在の配合と温度から感じる仕上がりを返す。葉ごとの表情データに熟練度の補正は加えない。
- * 表情データは配合の良好帯内を低め→中央→高めに補間。未定義の葉は素材推定を維持する。
+ * 表情データは配合の良好帯内を低め→中央→（やや高め）→上端に補間。未定義の葉は素材推定を維持する。
  * 熱が帯外へ外れたときは表情を外挿せず、香りの出不足・損失として扱う。
  */
 export function mixExpression(cs, temp, { catalog = DB.flavorById } = {}) {
@@ -127,10 +137,14 @@ export function mixExpression(cs, temp, { catalog = DB.flavorById } = {}) {
 
 /** 予測精度は見積もりの誤差を狭める。適温帯の低め〜高めで生まれる味の幅は残す。 */
 export function forecastExpression(cs, { precision = 0, catalog = DB.flavorById } = {}) {
-  const selected = entriesOf(cs, catalog).length > 0;
+  const entries = entriesOf(cs, catalog);
+  const selected = entries.length > 0;
   const bands = temperatureBands(cs, catalog);
   const samples = [0, .25, .5, .75, 1].map(position => mixExpression(cs,
     position === 1 ? bands.ideal[1] : bands.ideal[0] + (bands.ideal[1] - bands.ideal[0]) * position, { catalog }));
+  // 「高め」の予告には、上端までに味が切り替わる葉の両方の表情を載せる。
+  const highLabel = dominantExpression(entries)?.warm
+    ? `${samples.at(-2).label}→${samples.at(-1).label}` : samples.at(-1).label;
   const margin = .25 + 1.25 * (1 - clamp(precision, 0, 1));
   return {
     selected,
@@ -140,7 +154,7 @@ export function forecastExpression(cs, { precision = 0, catalog = DB.flavorById 
       high: selected ? Math.ceil(clamp(Math.max(...samples.map(s => s.values[axis.key])) + margin) * 10) / 10 : 0,
     })),
     lowLabel: selected ? samples[0].label : "",
-    highLabel: selected ? samples.at(-1).label : "",
+    highLabel: selected ? highLabel : "",
     note: selected ? "適温に仕上げた場合の目安" : "葉を選ぶと仕上がりの目安を表示",
     expressive: samples[0].expressive,
   };

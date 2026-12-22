@@ -583,10 +583,6 @@
         },
         {
           "type": "hide_cg"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_summer_noon"
         }
       ],
       "branches": {
@@ -632,12 +628,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……今日は、ありがとうございます。その、お仕事じゃない日に"
+          "text": "あ、……ありがとうございます。今日、お休みなのに"
         },
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "先に、言っておきます。これは取材です。……お店の人を、困らせたいわけじゃ、ないので"
+          "text": "……取材です。……先に、言っとかないと。お店の人、困らせたく、ないので"
         },
         {
           "speaker": "hajime",
@@ -657,7 +653,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……ここのは、橙。あったかいけど、ちょっと騒がしい色。……tonariのは、もっと静かです"
+          "text": "……橙。あったかい、けど……ちょっと、騒がしいです。tonariだと、もっと静かで"
         },
         {
           "speaker": "hajime",
@@ -674,7 +670,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はい。はじめさんの煙が、いちばんいい色になる日を、描きたいので"
+          "text": "……いちばんいい色の日に、描きたいんです。はじめさんの煙"
         },
         {
           "speaker": "",

@@ -10,6 +10,8 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
 import { awardChapterClearExp, awardTournamentExp, awardSceneExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
+import { gainBattleMastery } from "../core/flavor-mastery.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { canReflect } from "../daily/reflection.js";
 import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "./lover-entry.js";
 import { state, save } from "../core/state.js";
@@ -47,7 +49,7 @@ import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCE
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA_NOTE,
   recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
-  chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue, chapterFiveDeadlineReached,
+  chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue, chapterFiveDeadlineReached, returnForChapterFiveDeadline,
   beginChapterFiveMatch, chapterFiveMatchOutcome, chapterFiveVoteTally, CH5_FIRST_CUP_VOTES, recordChapterFiveSecondCup,
   chapterFiveEndingContext, beginChapterFiveFinale, completeChapterFiveScene, CH5_LIME_MILESTONES, chapterFiveLimeDue,
   chapterFiveCreditsPending, recordChapterFiveCredits, chapterFiveTrueEndReached, chapterFiveFreeRemaining,
@@ -353,13 +355,14 @@ async function renderStage(owner) {
   if (!current(owner)) return;
   if (!await chapterGrowthNight(owner, () => current(owner))) return;
   const progress = chapterFiveProgress(state);
+  const returnedFrom = returnForChapterFiveDeadline(state);
   if (progress.part === "prologue") {
     const [scene, ...following] = chapterFivePrologueBatch(progress);
     return renderScene(owner, scene, "", following);
   }
   if (progress.part === "free") {
     if (chapterFiveDeadlineDue(state)) {
-      if (!progress.read.ch5_deadline) return renderDeadlineCard(owner);
+      if (!progress.read.ch5_deadline) return renderDeadlineCard(owner, returnedFrom);
       // 旧版で期限の電話を読んだ後に日程を取り消した保存。電話を繰り返さず、当日の勝負へ進む。
       completeChapterFiveScene(state, "ch5_deadline");
       save();
@@ -411,18 +414,21 @@ async function renderScene(owner, scene, dayLabel, following = []) {
 // 走査の見出し（#2688 A6）
 const SCAN_SCENES = Object.freeze({ ch5_opening: { from: "???", to: "挑戦状" }, [CH5_MATCH_SCENES.arrival]: { from: "???", to: "SHISHA-9000" } });
 
-/** これまでに会った人の登場カットインの色（スタッフロール前の煙・#2688 A8）。主な人から最大8色 */
-function metColors() {
+/** スタッフロール前の煙の本数（#2688 A8）。登場カットインのある人のうち出会った人数を使う */
+function metPlumeCount() {
   const art = DB.manifest?.introArt || {};
   const order = ["sumi", "naru", "tsumugi", "minto", "adam", "ageha", "mashiro", "ayatori", "hiyori", "samechan", "noor", "sheikh", "dr_charcoal"];
-  return order.filter(id => state.met?.[id] && art[id]?.color).map(id => art[id].color).slice(0, 8);
+  return order.filter(id => state.met?.[id] && art[id]?.color).length;
 }
 
 /** 章内日90日目の朝（#5525）。博士の期限が来たので、勝負の日を確定するまで自由行動には戻さない。 */
-async function renderDeadlineCard(owner) {
+async function renderDeadlineCard(owner, returnedFrom) {
   await enterScene(bgUrl(CH5_SCENE_BG.ch5_deadline));
   if (!current(owner)) return;
-  card(owner, "scene", "勝負の日が来た", `${chapterDay(state)}日目の朝。博士の研究所から店に電話がかかってきた。`, [
+  const lead = returnedFrom === "dubai" ? "ドバイから東京を経て、店に戻った。"
+    : returnedFrom === "tokyo" ? "東京から戻り、荷物を抱えたまま店の鍵を開けた。"
+    : "博士の研究所から店に電話がかかってきた。";
+  card(owner, "scene", "勝負の日が来た", `${chapterDay(state)}日目の朝。${lead}`, [
     button(owner, "続きを読む", "continue", async () => {
       if (!await readAndCommit(owner, "ch5_deadline")) return;
       await renderStage(owner);
@@ -646,7 +652,9 @@ async function craftSecondCup(owner) {
   // 完成した実績から観客票を一度だけ確定。再表示・再読込では保存済みの secondCup を読む。
   if (!recordChapterFiveSecondCup(state, { total: cs.total, category, failed, review: craftReviewLines(cs), mix: cs.mix })) throw new Error("二本目の記録を確定できません");
   // 報酬表への対応（仮）: 一対一の勝利側は1位、既存の敗北側（同数を含む）は2位相当。挙手・勝敗は変えない。
-  awardTournamentExp(chapterFiveMatchOutcome(state) === "win" ? 1 : 2, cs);
+  const won = chapterFiveMatchOutcome(state) === "win";
+  if (won) notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix);
+  awardTournamentExp(won ? 1 : 2, cs);
   save();
   const held = DB.dialogues[CH5_MATCH_SCENES.beforeSecond]?.lines || [];
   const text = failed ? FAILED_LINES[served ? "afterServe" : "beforeServe"]
@@ -776,8 +784,8 @@ async function showResult(owner, { toTitle = true } = {}) {
 async function renderStaffRoll(owner) {
   const first = chapterFiveCreditsPending(state);
   hud();
-  // 出会った人の色の煙が絡んで一本になり、スタッフロールへ（#2688 A8）。初めて流すときだけ
-  if (first) { await sceneMoment("mixedSmoke", metColors()); if (!current(owner)) return; }
+  // 出会った人数に応じて白い煙が一本にまとまり、スタッフロールへ（#2688 A8）。初めて流すときだけ
+  if (first) { await sceneMoment("mixedSmoke", metPlumeCount()); if (!current(owner)) return; }
   await playStaffRoll({ ...(first ? {} : { skippable: true }), ...(vnTest.turbo ? { durationMs: 1500 } : {}) });
   if (!current(owner)) return;
   if (!first) return showResult(owner, { toTitle: false });

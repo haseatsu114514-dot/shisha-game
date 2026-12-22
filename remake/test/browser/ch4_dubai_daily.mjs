@@ -702,7 +702,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.deepEqual(after.affinity, before.affinity);
   });
 
-  // DAY12 の宿の前日リハーサルを受ける側: 本番と同じ一台（調整2回）を作って講評まで読むと記録が残り、
+  // DAY12 の宿の前日リハーサルを受ける側: 本番と同じ一台（20g・調整3回）を作って講評まで読むと記録が残り、
   // 1行動・体力16を使う。お金は減らない。宿は一日一度きりなので、夜は別の行き先で一日を終えて前夜祭へ進む。
   await check("day-twelve-inn-rehearsal-runs-a-full-practice-into-the-eve", async page => {
     await seed(page, (value, progress) => {
@@ -725,7 +725,12 @@ await suite("ch4-dubai-daily", async check => {
     const state = await get(page);
     assert.equal(state.flags._ch4_rehearsal?.feedbackRead, true, "The rehearsal feedback was read");
     assert(["great", "good", "rough", "burnt"].includes(state.flags._ch4_rehearsal?.result), "The rehearsal result is recorded");
-    assert.equal(state.flags._craft_practice_runs.at(-1).kind, "rehearsal");
+    const rehearsal = state.flags._craft_practice_runs.at(-1);
+    assert.equal(rehearsal.kind, "rehearsal");
+    assert.equal(Object.values(rehearsal.mix).reduce((a, b) => a + b, 0), 20);
+    assert.equal(rehearsal.adjustments, 3);
+    assert.equal(rehearsal.careScores.length, 3);
+    assert.deepEqual(state.flavorStock, before.flavorStock);
     assert.equal(state.stamina, before.stamina - 16, "The rehearsal costs 16 stamina");
     assert.equal(state.money, before.money, "The rehearsal is free");
     // 宿は一日一度きり（リハーサルで使ったので夜は「今日はもう行った」）。別の行き先で一日を終えると前夜祭の流れへ。
@@ -804,12 +809,16 @@ await suite("ch4-dubai-daily", async check => {
     let state = await get(page);
     assert.equal(state.money, money);
     assert(state.finales.master_hookah, "actual bonds runner recorded the completed finale");
-    assert(state.owned.includes("suyaki_master_hookah"));
+    assert(!state.owned.includes("suyaki_master_hookah"));
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_master_hookah_a, undefined);
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_master_hookah_b, true);
     assert.equal(state.flags._ch4_longlong.talks, 0, "a free finale is not an ordinary paid revisit");
     await loadSlot(page);
     await dubaiMap(page, { day: 50, slot: 1 });
     state = await get(page);
     assert.equal(state.money, money); assert(state.finales.master_hookah);
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_master_hookah_a, undefined);
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_master_hookah_b, true);
     await go(page, "ch4_dubai_creek");
     await dubaiMap(page, { day: 51, slot: 0 });
     await page.locator(dt("pin-ch4_dubai_longlong")).click();
@@ -1054,7 +1063,7 @@ await suite("ch4-dubai-daily", async check => {
       [before.money, before.affinity, before.stats, before.day, "eve"], "The beach pays nothing and keeps the day");
     assert.equal(await page.locator(dt("ch4-go-beach")).count(), 0, "The beach is once");
     const lines = await backlog(page);
-    for (const text of ["十二月なのに", "使用感のテスト", "葉っぱの耳の", "雲ごしの夕日も、悪くない", "ひとまず解散だ", "さっきのデータの続き", "前夜祭の時間だ"])
+    for (const text of ["十二月なのに", "使用感のテスト", "猫です。丸くなって、寝てるところ", "雲ごしの夕日も、悪くない", "ひとまず解散だ", "さっきのデータの続き", "前夜祭の時間だ"])
       assert(lines.some(line => line.includes(text)), text);
     for (const text of ["……誘うの、遅い", "ヌールさんが", "温度計を", "首まで砂に"]) assert(!lines.some(line => line.includes(text)), `absent: ${text}`);
   });

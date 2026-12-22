@@ -49,7 +49,6 @@ export function mountColdOpen() {
         el("div.co-hand-close", hand ? [img(hand)] : []),
         el("div.co-ember"),
         cut("tongs"), cut("face"), cut("back"),
-        el("div.co-iris"),
         el("div.co-learn"),
         el("div.co-track"),
         el("div.co-scan"),

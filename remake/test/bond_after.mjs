@@ -105,10 +105,19 @@ for (const id of ["tsumugi", "minto", "rio", "noor", "mashiro"]) {
   assert.deepEqual(value.flags._bond_after.kuraudo, order, "5本の記録は増えない");
 }
 
-// 前提の持ち物: 一本目が締めくくりの素焼きの回収になっている人は、素焼きを持っている時だけ
-for (const id of ["kumicho", "naru", "adam", "tsumugi", "sumi", "minto", "rio", "samechan", "ageha", "mashiro", "ayatori", "steve", "volk", "master_hookah", "noor", "da_silva", "sheikh"]) assert.equal(BOND_AFTER[id].scenes[0].requires, id === "ayatori" ? "suyaki_saku" : `suyaki_${id}`, `${id}: 一本目は素焼きが前提`);
-// ひよりの素焼きの一台は友人の一服（friends.json）が描くので、一本目に前提を置かない
-assert.equal(BOND_AFTER.hiyori.scenes.some(scene => scene.requires), false);
+// 前提の持ち物: 贈り物に触れる一本目は、同じ人の採用スキンか旧版の専用ハガルが必要。
+const ADOPTED_SKIN = { samechan: "bond_samechan_a", sumi: "bond_sumi_b", adam: "bond_adam_a", tsumugi: "bond_tsumugi_a", ayatori: "bond_ayatori_a", kumicho: "bond_kumicho_a", naru: "bond_naru_b", minto: "bond_minto_a", rio: "bond_rio_a", ageha: "bond_ageha_a", mashiro: "bond_mashiro_a", steve: "bond_steve_a", volk: "bond_volk_a", master_hookah: "bond_master_hookah_b", noor: "bond_noor_a", da_silva: "bond_da_silva_a", sheikh: "bond_sheikh_a" };
+for (const [id, skin] of Object.entries(ADOPTED_SKIN)) {
+  const first = BOND_AFTER[id].scenes[0];
+  assert.equal(first.requiresGift, true);
+  assert.notEqual(bondAfterNext(friendOf(id), id).scene, first.id);
+  const legacy = friendOf(id, { owned: [id === "ayatori" ? "suyaki_saku" : `suyaki_${id}`] });
+  assert.equal(bondAfterNext(legacy, id).scene, first.id);
+  const present = friendOf(id, { flags: { _kuji_tool_skins: { unlocked: { [skin]: true } } } });
+  assert.equal(bondAfterNext(present, id).scene, first.id);
+}
+// ひよりの贈り物の話は友人の一服（friends.json）が描くので、一本目に前提を置かない
+assert.equal(BOND_AFTER.hiyori.scenes.some(scene => scene.requiresGift), false);
 // サメちゃんの来店（daily/samechan.js）は背景を渡さないので、台本の metadata に店の背景を持つ。ひよりは私的な場面
 for (const id of [...BOND_AFTER.samechan.scenes.map(scene => scene.id), ...BOND_AFTER.samechan.shorts]) assert.match(scenes[id].metadata?.bg || "", /bg_shishark/, id);
 for (const id of [...BOND_AFTER.hiyori.scenes.map(scene => scene.id), ...BOND_AFTER.hiyori.shorts]) assert.equal(scenes[id].metadata?.private_scene, true, id);
@@ -118,7 +127,7 @@ for (const id of [...BOND_AFTER.minto.scenes.map(scene => scene.id), ...BOND_AFT
 // 神崎の一本目は締めくくりの素焼きを持っている時だけ。無い保存では飛ばし、持てば読む
 {
   const without = friendOf("kumicho");
-  assert.equal(bondAfterNext(without, "kumicho").scene, "bond_after_kumicho_2", "素焼きが無ければ一本目を飛ばす");
+  assert.equal(bondAfterNext(without, "kumicho").scene, "bond_after_kumicho_2", "贈り物が無ければ一本目を飛ばす");
   for (let i = 0; i < 4; i++) markBondAfterRead(without, "kumicho", bondAfterNext(without, "kumicho"));
   assert.equal(bondAfterNext(without, "kumicho").kind, "short", "前提を満たす4本の後は汎用へ");
   without.owned.push("suyaki_kumicho");

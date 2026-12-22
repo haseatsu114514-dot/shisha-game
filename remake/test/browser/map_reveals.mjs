@@ -148,7 +148,12 @@ try {
         requestAnimationFrame(() => resolve(matchMedia('(prefers-reduced-motion: reduce)').matches));
       })), 'the browser applied reduced motion');
       assert.equal(await demo.locator('.map-axe').evaluate(el => getComputedStyle(el).animationName), 'none');
-      assert.equal(await demo.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+      // 待っている間の地図は毎コマの描画をしないので、取り消しは次の1〜2コマで反映される。実演の長さ（最長2.5秒）よりずっと短い5コマまで待つ。
+      assert.equal(await demo.evaluate(async el => {
+        const left = () => el.getAnimations({ subtree: true }).length;
+        for (let i = 0; i < 5 && left(); i++) await new Promise(requestAnimationFrame);
+        return left();
+      }), 0);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       // #5645: 強制目的地（案内のピン）がある時は、通常の解放演出が終わったら選択を案内先へ戻す。
       await page.evaluate(async () => {

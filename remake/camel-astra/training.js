@@ -49,13 +49,13 @@ export function createTraining() {
     }
     if (phase === "whip") {
       if (race.held) return "そのまま押し続けよう";
-      return keyboard ? "Ｘキーを長押しして加速しよう" : "右の「ムチ」を長押しして加速しよう";
+      return keyboard ? "Xキーを長押しして加速しよう" : "右の「ムチ」を長押しして加速しよう";
     }
-    if (phase === "release") return keyboard ? "Ｘキーを離そう" : "「ムチ」を離してスタミナを温存しよう";
+    if (phase === "release") return keyboard ? "Xキーを離そう" : "「ムチ」を離してスタミナを温存しよう";
     if (phase === "burst") return "超加速、成功！";
-    if (canCall()) return keyboard ? "Ｘキーを押したまま Space で声掛け！" : "押したまま、左の「声掛け」を押そう！";
+    if (canCall()) return keyboard ? "Xキーを押したまま Space で声掛け！" : "押したまま、左の「声掛け」を押そう！";
     if (race.held) return "そのまま輪が重なるのを待とう";
-    return keyboard ? "もう一度Ｘキーを長押ししよう" : "もう一度「ムチ」を長押ししよう";
+    return keyboard ? "もう一度Xキーを長押ししよう" : "もう一度「ムチ」を長押ししよう";
   }
   return {
     instruction,

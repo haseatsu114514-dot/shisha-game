@@ -3,9 +3,9 @@ const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const RINGS = [
-  { id: "outer", label: "外周", r: 0.8, targets: 12, period: 5.76, weight: 0.5, role: "熱の広がり・安定感" },
-  { id: "middle", label: "中周", r: 0.54, targets: 12, period: 5.04, weight: 0.3, role: "中ほどへ熱を届ける" },
-  { id: "inner", label: "内周", r: 0.27, targets: 0, period: 4.56, weight: 0.2, role: "中心寄りにも空気を通す" },
+  { id: "outer", label: "外周", r: 0.8, targets: 12, weight: 0.5, role: "熱の広がり・安定感" },
+  { id: "middle", label: "中周", r: 0.54, targets: 12, weight: 0.3, role: "中ほどへ熱を届ける" },
+  { id: "inner", label: "内周", r: 0.27, targets: 0, weight: 0.2, role: "中心寄りにも空気を通す" },
 ];
 // アルミを使わないHMD（ロートス型）。ボウルに直接のせるので、アルミ張り＋穴あけをしない。
 export const FOIL_FREE_HMS = ["lotos_hagal", "lotos_plus", "aurora_lotos"];
@@ -42,36 +42,10 @@ export const minimumRingComplete = (rings) => {
   return !!outer && outer.targets > 0 && outer.taken.length === outer.targets && outer.taken.every(Boolean);
 };
 export const templateComplete = (rings) => rings.length > 0 && rings.every((ring) => ring.taken.every(Boolean));
-/**
- * 針はリング上を時計回りに等速で回り続ける（再設計 FB §3-3）。停止・折り返しはしない。
- * リング開始位置は最初の目印の15°手前。判定は角度ではなく時間窓で行う。
- */
-export const NEEDLE_LEAD = 15 * DEG;
-/** 時刻 t（秒）における針の角度。開始角 startAngle から period 秒で1周する */
-export const needleAngleAt = (startAngle, elapsed, period) =>
-  normalizeAngle(startAngle + TAU * (period > 0 ? elapsed / period : 0));
-/**
- * リングの入力予定を作る。startK の目印から時計回りの順に、理想時刻を割り当てる。
- * entries の at はリング開始からの秒数（リード分を含む）。
- */
-export function ringSchedule(ring, startK, period) {
-  const targets = Math.max(1, ring.targets || 0);
-  const step = period / targets;
-  const startAngle = normalizeAngle(ring.phase + TAU * startK / targets - NEEDLE_LEAD);
-  const entries = [];
-  const seen = new Set();
-  for (let i = 0; i < targets; i++) {
-    const k = (startK + i) % targets;
-    if (ring.taken?.[k] || seen.has(k)) continue;
-    seen.add(k);
-    entries.push({ k, angle: normalizeAngle(ring.phase + TAU * k / targets), at: NEEDLE_LEAD / TAU * period + i * step });
-  }
-  return { startAngle, step, entries };
-}
-
-/** 時間窓による4段階判定（FB §3-2）。窓はミリ秒で固定し、速度ボーナスでは縮めない */
-export const TIMING_WINDOWS_MS = Object.freeze({ excellent: 55, good: 105, ok: 150 });
-export const TIMING_POINTS = Object.freeze({ EXCELLENT: 100, GOOD: 80, OK: 60, MISS: 0 });
+/** 時間窓による4段階判定（FB §3-2）。窓はミリ秒で固定し、速度ボーナスでは縮めない。
+ * 2026-12-21 オーナー指示で 55／105／150ms・OK60点 から締めた（易しすぎたため）。 */
+export const TIMING_WINDOWS_MS = Object.freeze({ excellent: 45, good: 85, ok: 120 });
+export const TIMING_POINTS = Object.freeze({ EXCELLENT: 100, GOOD: 80, OK: 40, MISS: 0 });
 export const JUDGE_KIND = Object.freeze({ EXCELLENT: "perfect", GOOD: "good", OK: "rough", MISS: "miss" });
 export function judgeTiming(errorMs, excellentScale = 1, wideScale = 1) {
   const error = Math.abs(errorMs);
@@ -81,10 +55,32 @@ export function judgeTiming(errorMs, excellentScale = 1, wideScale = 1) {
   if (error <= TIMING_WINDOWS_MS.ok * wideScale) return "OK";
   return "MISS";
 }
-/** リズムボーナス（FB §5-2）: GOOD以上かつ70ms以上押した穴が成功。3連続ごとに+4%、最大+16% */
+/** 針の加速: GOOD以上かつ70ms以上押した穴が成功。3連続ごとに+4%、最大+16% */
 export const RHYTHM = Object.freeze({ comboStep: 3, bonusStep: 0.04, bonusMax: 0.16, minHold: 0.07 });
 export const rhythmBonusForCombo = (combo) =>
   Math.min(RHYTHM.bonusMax, Math.floor(Math.max(0, combo) / RHYTHM.comboStep) * RHYTHM.bonusStep);
+
+// 一つの目印の前後だけを動く。密な配置でも隣の目印との中間を越えない。
+export const NEEDLE = Object.freeze({ maxHalfArc: 15 * DEG, sweep: 0.8, rest: 0.2 });
+export const sweepDuration = (slow, combo) => NEEDLE.sweep * slow / (1 + rhythmBonusForCombo(combo));
+
+/** 現在の目印での経過秒から、描画位置と中心通過時刻との差を一緒に求める。
+ * 加速するのは最初の通過だけ。フレームが飛んでも次の周回からは同じ目印を初速で狙える。 */
+export function needleSweep(seconds, targets, slow, firstSweep) {
+  const rest = NEEDLE.rest * slow;
+  const cycle = firstSweep + rest;
+  const retry = seconds >= cycle;
+  const duration = retry ? NEEDLE.sweep * slow : firstSweep;
+  const t = retry ? (seconds - cycle) % (duration + rest) : seconds;
+  const halfArc = Math.min(NEEDLE.maxHalfArc, Math.PI / targets);
+  return {
+    offset: halfArc * (2 * clamp(t / duration, 0, 1) - 1),
+    resting: t >= duration,
+    retry,
+    // 秒からの変換誤差でちょうど55・105・150msの判定がずれないよう、μs単位に丸める。
+    errMs: Math.round((t - duration / 2) * 1e6) / 1000 || 0,
+  };
+}
 
 /**
  * 押し加減（再設計 P1 §5-2）。押していた秒数で刺し加減が決まる。浅い穴も低評価で成立する。
@@ -196,7 +192,7 @@ export function foilHeatProfile(holes) {
 }
 
 /**
- * 進行中の穴あけ。score は確定時と同じ式（evaluateFoil）で、解決済み（開けた穴＋MISS）の
+ * 進行中の穴あけ。score は確定時と同じ式（evaluateFoil）で、開けた穴の
  * 割合で割り戻した見積もりにする（#4567）。全目印が解決した時点で確定時の点と一致するので、
  * 確定の瞬間にランクが下がって見えない。timeRatio は確定時と同じ「残り時間／制限時間」。
  */
@@ -236,7 +232,7 @@ function partialRingEvenness(ring) {
 
 /**
  * 穴スコア = タイミング精度70%＋サイズ安定性30%（FB §4-1）。
- * 精度は各目印の理想時刻に対する時間窓判定（EXCELLENT 100 / GOOD 80 / OK 60 / MISS 0）の平均で、
+ * 精度は各目印の理想時刻に対する時間窓判定（EXCELLENT 100 / GOOD 80 / OK 40 / MISS 0）の平均で、
  * 最初の穴を基準にする旧方式は廃止する。分母はテンプレートの全目印（固定24ではない）。
  * 熱の計算用に、実際の穴の間隔から見た均等度（evenness / outerEven）は従来どおり残す。
  * projected は進行中の見積もり用で、途中のリングの間隔を目印からのずれで見る（確定時は使わない）。

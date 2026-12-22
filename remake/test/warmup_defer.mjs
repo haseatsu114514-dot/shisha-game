@@ -76,7 +76,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
     await fs.readFile(new URL("../js/core/ui.js", import.meta.url), "utf8"), { context });
   const stubs = {
     "portrait-cover.js": { openPortraitCover: () => {} },
-    "portrait-mode.js": { portraitOnly: () => false, RICH_DIALOG_BODY: "" },
+    "portrait-mode.js": { portraitOnly: () => false, RICH_DIALOG_BODY: "", syncMeasurePark: () => {} },
     "util.js": { $: () => null, el: () => ({}), inlineText, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), nextFrame: () => Promise.resolve() },
     "bus.js": { on: () => {}, emit: () => {} },
     "audio.js": { SE: {}, setRainAmbience: () => {}, stopBgm: () => {} },
@@ -88,7 +88,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
     "gain-notice.js": { gainSeenKey: () => null, bannerHold: () => 2200 },
     "stat-progress.js": { nextStepProgress: () => ({}), stepOfValue: () => 1 },
     "scene-art.js": { renderSceneArt: () => {}, sceneArtUrls: () => [] },
-    "weather.js": { rainScene: () => {}, weatherOf: () => null, weatherSkyTone: () => "", weatherViewKind: () => "", renderWeatherLayer: () => {} },
+    "weather.js": { rainScene: () => {}, weatherOf: () => null, weatherSkyTone: () => "", rainProfile: () => ({ view: "none", place: "none" }), renderWeatherLayer: () => {} },
     "shop-haze.js": { syncShopHaze: () => {} },
     "transitions.js": { createSceneCurtain: () => {}, nightToMorning: () => {}, isCovering: () => false, takeSceneArrival: () => null, takeParkedCover: () => null, smokeArt: () => ({}), smokeIn: async () => {}, smokeOut: async () => {}, dateTypeReady: async () => true, plainDateType: () => {} },
     // 演出の置き先（VPO02・VPO18）。この検査は横の本編なので #fx に置くだけ

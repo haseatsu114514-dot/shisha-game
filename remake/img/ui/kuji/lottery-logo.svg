@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 410 336" fill-rule="evenodd" stroke-linejoin="round">
+  <title>シーシャくじ</title>
+  <defs>
+    <path id="shi" d="M16 0 59 14 46 37 4 22ZM4 36 43 48 32 69 -5 57ZM7 82C46 79 66 61 82 27L102 45Q77 98 13 110Z"/>
+    <g id="top">
+      <use xlink:href="#shi"/>
+      <path d="M110 43H185L180 73H104Z"/>
+      <use xlink:href="#shi" x="190"/>
+      <path d="M316 60 293 65 292 43 313 39 311 22 337 19 339 34 373 28 384 38Q376 65 357 81L343 68 349 101 323 105ZM343 65 353 53 342 55Z"/>
+    </g>
+    <g id="bottom" transform="translate(0 18)">
+      <path d="M148 98 182 124Q160 143 104 172Q141 195 168 222L121 252Q101 221 58 188Q36 171 65 151Q122 119 148 98Z"/>
+      <path d="M214 106 261 110C253 132 241 177 242 190C243 216 287 207 321 157L342 197C308 248 240 262 209 236Q193 222 199 184Z"/>
+      <path d="M274 117 290 106 309 130 293 142ZM298 100 314 91 333 113 317 125Z"/>
+    </g>
+    <g id="letters"><use xlink:href="#top"/><use xlink:href="#bottom"/></g>
+    <linearGradient id="cream" x2="0" y2="1">
+      <stop stop-color="white" offset=".62"/><stop stop-color="#b2fffa" offset=".63"/><stop stop-color="#63dbff" offset="1"/>
+    </linearGradient>
+    <linearGradient id="lemon" x2=".18" y2="1">
+      <stop stop-color="#fff895"/><stop stop-color="#ffe433" offset=".63"/><stop stop-color="#ffbf19" offset=".64"/><stop stop-color="#ff9c31" offset="1"/>
+    </linearGradient>
+    <path id="star" d="M0 -24Q4 -4 20 0Q4 4 0 24Q-4 4 -20 0Q-4 -4 0 -24Z"/>
+  </defs>
+  <g transform="translate(22 37) skewX(-4)">
+    <use xlink:href="#letters" y="10" fill="#161544" stroke="white" stroke-width="31"/>
+    <use xlink:href="#letters" stroke="white" stroke-width="30"/>
+    <use xlink:href="#letters" y="11" fill="#161544" stroke="#161544" stroke-width="23"/>
+    <use xlink:href="#letters" y="6" fill="#ff3974" stroke="#ff3974" stroke-width="8"/>
+    <use xlink:href="#letters" stroke="#161544" stroke-width="14"/>
+    <use xlink:href="#top" fill="url(#cream)"/>
+    <use xlink:href="#bottom" fill="url(#lemon)"/>
+    <path transform="translate(0 18)" d="M70 157 145 111 140 121Z M220 116 248 117 226 122 211 162Z" fill="white"/>
+    <use xlink:href="#star" x="42" y="224" fill="#4efaff" stroke="#151641" stroke-width="5"/>
+    <use xlink:href="#star" x="345" y="12" fill="#ffe250" stroke="#151641" stroke-width="4"/>
+    <use xlink:href="#star" x="317" y="245" fill="white"/>
+  </g>
+</svg>

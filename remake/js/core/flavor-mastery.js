@@ -1,4 +1,4 @@
-// 味の系統ごとの熟練度。同じ味のメーカー違いは経験を共有する。
+// 味の系統ごとの熟練度。ミントとクールミントなどは経験を共有する。
 // growth.jsが有効な時の倍率を登録する。状態のロードから盤やUIへ依存を逆流させない。
 export const masteryHooks = { multiplier: () => 1 };
 export const MASTERY_THRESHOLDS = [0, 6, 18, 36, 60];
@@ -11,9 +11,15 @@ export const MASTERY_UNLOCKS = Object.freeze({
 });
 const MASTERY_MAX_XP = MASTERY_THRESHOLDS.at(-1);
 export const flavorFamily = (id, flavors = {}) => flavors[id]?.family || id;
+// 廃止した缶の在庫は同じ味の現行品へ。市販の苺と大会支給の苺は在庫を分ける。
+export const RETIRED_FLAVOR_IDS = Object.freeze({
+  dobaj_double_apple: "double_apple", absal_double_apple: "double_apple",
+  dobaj_mint: "mint", absal_mint: "mint",
+});
 // あとから family を付けた味の旧キー → 今の系統のキー。旧セーブの経験値を読み込み時に移す（state.js）。
 // dark_earlgrey は #3509（2026-11-12）で他のアールグレイと同じ系統になった。
 export const RENAMED_MASTERY_KEYS = Object.freeze({
+  ...RETIRED_FLAVOR_IDS, afsahr_strawberry: "strawberry",
   dark_earlgrey: "earlgrey",
   nightside_blast_mint: "mint", cool_mint: "mint",
   dark_chocolate: "chocolate", ice_lemon: "lemon",
@@ -40,6 +46,14 @@ export function gainFlavorExperience(s, mix, budget, flavors = {}, { growth = tr
     const delta = Math.round((s.flavorMastery[id] - xp) * 1000) / 1000;
     return { id, before, level: masteryLevel(s, id, flavors), delta };
   });
+}
+export const BATTLE_MASTERY_PER_GRAM = 0.2;
+export const BATTLE_MASTERY_MAX = 2.4;
+/** 一対一と大会で勝ったときだけ。使った配合の総量に応じて、勝利確定の保存と同時に加える（#5902）。 */
+export function gainBattleMastery(s, mix, flavors = {}) {
+  const total = Object.values(mix || {}).reduce((sum, g) => sum + (Number.isFinite(g) && g > 0 ? g : 0), 0);
+  if (!total) return [];
+  return gainFlavorExperience(s, mix, Math.min(total * BATTLE_MASTERY_PER_GRAM, BATTLE_MASTERY_MAX), flavors);
 }
 // 旧版では同じ人の味の話が複数回に分かれていた。第4回へ移した後も、
 // 旧セーブで受け取った分だけを差し引いて、残りだけを受け取れるようにする。

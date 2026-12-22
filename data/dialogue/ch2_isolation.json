@@ -158,10 +158,6 @@
           "speaker": "",
           "face": "",
           "text": "二台の間に、水を二つ並べた。片づけの時間まで、なるの店の話を聞いていた。"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_last_draw"
         }
       ],
       "comment": "DAY3の祝い。味か客の話を一つ選んでから、なるへ実際に一台を返す。質問の記録と本編の読了は別。途中保存からは同じ質問を再生し、DAY11の決裂の選択は変更しない。",
@@ -933,20 +929,20 @@
         {
           "speaker": "",
           "face": "",
-          "text": "tonariの奥で、つむぎが煙のスケッチをしていた。画面の猫には、今日は耳の葉がない。"
+          "text": "tonariの奥で、つむぎが紙の束を揃えていた。どの紙にも、誰もいないカウンターが描いてある。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "今日は、葉っぱなしなんだ"
+          "text": "つむぎちゃん、また絵が増えた？"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "はい。出てこない日は、出てこないまま描きます。そのぶん、尻尾の煙が長いです"
+          "text": "……増えます、はじめさんが柚ヶ谷に行く日は。……四十一枚です。今日だけで"
         },
-        {"speaker": "", "face": "", "text": "猫の下に、小さな灰色の四角が並んでいる。一つずつ、端に日付が入っていた。"},
-        {"speaker": "tsumugi", "face": "smile", "text": "昨日の灰色、今日作ったら紫になっちゃって。消す前に並べてみました"},
+        {"speaker": "", "face": "", "text": "紙の端に、小さな四角が並んでいた。灰色の列に、赤が一つ。"},
+        {"speaker": "tsumugi", "face": "smile", "text": "……昨日と同じ灰色にしたくて。赤、入れすぎました"},
         {
           "speaker": "hajime",
           "face": "normal",
@@ -972,12 +968,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさん、いつも言ってますよね。客の顔を見るって"
+          "text": "……お客さんの顔、見るって。……いつも、はじめさんが"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "今日は、私が、はじめさんの顔を見てました"
+          "text": "今日は、私が。……はじめさんの顔、見てました"
         },
         {
           "speaker": "hajime",
@@ -1003,10 +999,6 @@
               "next": "water_decline"
             }
           ]
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_a_glass_of_water"
         }
       ],
       "branches": {
@@ -1019,12 +1011,12 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "違うのは、よくあることです。私も、日によって違うので"
+            "text": "……違うのは、よく、あります。私も、日によって……"
           },
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "でも今日は……ずっと息を止めてるみたいで"
+            "text": "でも、今日のは……ずっと、息、止めてるみたいで"
           },
           {
             "speaker": "hajime",
@@ -1056,12 +1048,12 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "違うのは、よくあることです。私も、日によって違うので"
+            "text": "……違うのは、よく、あります。私も、日によって……"
           },
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "でも今日は……ずっと息を止めてるみたいで"
+            "text": "でも、今日のは……ずっと、息、止めてるみたいで"
           },
           {
             "speaker": "hajime",

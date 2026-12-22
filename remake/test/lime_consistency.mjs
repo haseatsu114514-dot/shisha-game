@@ -1270,7 +1270,7 @@ console.log("[1897] PASS tournament-day cheers follow data senders, contacts, ch
   const owner = { state, active: true, controller: null };
   const reading = deliver(owner, milestone);
   await click("reply-0");
-  assert.equal((await click("phone-next")).text, "次のトーク ▸");
+  assert.equal((await click("phone-next")).text, "次のトーク ▶");
   await settle();
   assert(find(layers.modal, "reply-0"));
   assert(state.limeRead.includes(second.id), "The body was read, but no reply was sent");

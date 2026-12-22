@@ -17,6 +17,7 @@ import { openExtra, extraPlayedNow } from "./extra.js";
 import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
+import { openTitleBonds, titleBondsNote } from "./title-bonds.js";
 import { fullscreenAction, fullscreenButton, openSaveTransfer } from "./save-transfer.js";
 
 async function loadFirstChapter() {
@@ -409,6 +410,10 @@ export function showTitle(preparedArt = null) {
     smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true });
   }
   updateContinue();
+  // 交流の記録（#5332）。再開するセーブに読み終えた好感度イベントがあるときだけ、CONTINUE の下に出す。
+  const bondsNote = titleBondsNote(continueSource.latest?.data);
+  const bondsItems = bondsNote ? [item("BONDS", "交流の記録",
+    () => openTitleBonds(continueSource.latest?.data, { headline: continueSource.headline }).then(refresh), "title-bonds", false, bondsNote)] : [];
   const galleryItem = item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery");
   let dataButton;
   const onlineAction = () => import("./cloud-save.js").then(cloud => cloud.titleCloudSaveAction()).catch(() => undefined);
@@ -444,7 +449,7 @@ export function showTitle(preparedArt = null) {
   const extraItems = extraUnlocked(extraPlayedNow())
     ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
     : [];
-  const items = [newItem, continueItem, ...extraItems,
+  const items = [newItem, continueItem, ...bondsItems, ...extraItems,
     galleryItem,
     dataItem,
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),

@@ -1,1 +1,2 @@
-Medium: U+2252
+Medium: U+0131,U+2252
+Bold: U+0131,U+2252

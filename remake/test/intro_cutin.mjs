@@ -25,7 +25,7 @@ try {
   const flavorCases = await page.evaluate(() => Object.fromEntries(
     ["hiyori", "samechan", "ayatori", "steve", "master_hookah", "sheikh", "uezono", "oneesan", "ageha", "unknown"].map((id) => [id, T.introFlavor(id)]),
   ));
-  assert.deepEqual(flavorCases.hiyori, { main: "マンゴー", small: "ハバネロ" });
+  assert.deepEqual(flavorCases.hiyori, { main: "ピーチ" });
   for (const id of ["oneesan", "unknown"]) {
     assert.equal(flavorCases[id], null, `${id}: 未確定・正体を伏せる好みを表示しない`);
   }
@@ -40,7 +40,7 @@ try {
   }), ids);
   assert.deepEqual(brandNames, [], "カットインの好きなフレーバーにメーカー名を付けない");
   assert.equal(await page.evaluate(() => T.introFlavor("__proto__")), null, "未登録の特殊IDを表示しない");
-  // 2026-11-02 オーナー指定: 人物絵の寄り・引きの違いを配置で吸収し、全員ほぼ同じ頭の大きさで出す（パッキーは全身）
+  // 2026-11-02 オーナー指定: 人物絵の寄り・引きの違いを配置で吸収し、全員ほぼ同じ頭の大きさで出す（ココタンは全身）
   const unscaled = await page.evaluate(async (ids) => {
     const g = await import("./js/vn/intro-graphic.js");
     return ids.filter((id) => id !== "pakki" && g.graphicIntro(id, "graphic") && !g.hasScaledFrame(id));
@@ -153,7 +153,7 @@ try {
   assert.deepEqual(rule, {
     hajime: "逢縁はじめ", sumi: "炭吉丈一郎", naru: "鳴切亮太（なる）", adam: "アダム", minto: "みんと", shisha_9000: "SHISHA-9000",
     ayatori: "洞吹陣", steve: "スティーブ・A・アッシュ", volk: "ヴォルク・イヴァノフ", kuraudo: "†黒羅雨℃†", master_hookah: "王煙楼",
-    tsumugi: "棘つむぎ", rio: "円頓寺凛想", ageha: "あげは", kumicho: "神崎竜二", dr_charcoal: "チャコール博士", pakki: "パッキー",
+    tsumugi: "棘つむぎ", rio: "円頓寺凛想", ageha: "あげは", kumicho: "神崎竜二", dr_charcoal: "チャコール博士", pakki: "ココタン",
     sensu: "千翠豪", emil: "エミル・ユルマズ", sheikh: "シェイク・ナジュム", da_silva: "ダ・シルヴァ・太陽", mashiro: "黒葉ましろ",
     mukai_master: "向井然", uezono: "上園文太郎", oneesan: "お姉さん", hiyori: "泡沫ひより",
     maki: "斧崎マキ", sai: "六角サイ", salaryman: "鉄仮面さん", yoru: "針間ヨル", meguru: "瀬戸メグル", noor: "ヌール・ザイン・ムハンマド", samechan: "サメちゃん",

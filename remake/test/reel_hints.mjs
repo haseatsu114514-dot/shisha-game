@@ -1,4 +1,4 @@
-// パッキースロットの設定示唆・説明・示唆履歴（#634）。
+// ココタンスロットの設定示唆・説明・示唆履歴（#634）。
 // node --experimental-vm-modules remake/test/reel_hints.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -104,7 +104,7 @@ assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成
   const middleCherry = stopsFor("rare", () => 0.59);
   eq(symbols(middleCherry), ["cherry", "smoke", "replay"], "中段チェリーのプレミア");
   eq(STRIPS[0].slice(middleCherry[0] - 1, middleCherry[0] + 2), ["bar", "cherry", "smoke"]);
-  eq(symbols(stopsFor("rare", () => 0.6)), ["pakki", "pakki", "pakki"], "パッキーのプレミアは中段3つ揃い");
+  eq(symbols(stopsFor("rare", () => 0.6)), ["pakki", "pakki", "pakki"], "ココタンのプレミアは中段3つ揃い");
   eq(symbols(stopsFor("replay", () => 0.6)), ["replay", "replay", "replay"], "リプレイは中段3つ揃い");
 }
 
@@ -430,6 +430,23 @@ assert.equal(reel.changeSetting, undefined);
   core.save(); core.load();
   eq(core.state.reel, snapshot, "既存の設定と確定結果を変更・再抽選しない");
   assert.equal(core.state.flags._spot_seen_kannon_adam_pakki, true);
+}
+// ココタンの旧台詞は現在の口調で表示し、同じ示唆をもう一度聞いても種類を増やさない。
+{
+  const machine = core.newGame().reel;
+  const old = ["ボク、今日はねぼすけじゃないよ！", "今日のボク、ちょっと本気かも？", "……今日は、ボクにまかせて。"];
+  const updated = ["ge2", "ge4", "six"].map(id => kind(id).lines[0]);
+  Object.assign(machine, { setting: 6, settingDraws: 2, note: {
+    hints: old.map((text, i) => ({ text, period: i ? 1 : 2 })), lastHint: old[0], heard: [...old],
+  } });
+  const snapshot = plain(machine);
+  const summary = reel.noteSummary(machine);
+  eq(summary.currentHints.map(h => h.text), updated.slice(0, 1));
+  eq(summary.pastHints.map(h => h.text), updated.slice(1));
+  assert.equal(summary.lastHint, updated[0]);
+  eq(machine, snapshot, "旧台詞を表示しても保存データは変えない");
+  for (const hint of updated) reel.rememberHint(hint);
+  eq(machine.note.heard, old, "言い換えた台詞を二重登録しない");
 }
 const s = core.newGame();
 Object.assign(s, { phase: "daily", chapter: 1, day: 3 });

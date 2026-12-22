@@ -1,0 +1,261 @@
+{
+  "comment": "よその店で居合わせた客と店主の、短い会話。通常の来客会話を終えた後、面識のある二人で一度だけ。",
+  "dialogues": [
+    {
+      "dialogue_id": "shop_guest_rio_minto",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、またどこかの席から「みんとちゃーん」と声が飛んだ。"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "いいなあ。名前で呼ばれて"
+        },
+        {
+          "speaker": "minto",
+          "face": "surprise",
+          "text": "凛想さんは、なんて呼ばれるの？"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "私？ だいたい「葉っぱ来たよー」"
+        },
+        {
+          "speaker": "minto",
+          "face": "smile",
+          "text": "りおちゃーん♡"
+        },
+        {
+          "speaker": "rio",
+          "face": "surprise",
+          "text": "……なに？"
+        },
+        {
+          "speaker": "minto",
+          "face": "wink",
+          "text": "呼んだだけっ♡"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんは一度ドアに手をかけて、振り向いた。"
+        },
+        {
+          "speaker": "rio",
+          "face": "smug",
+          "text": "もう一回。今の、返事が仕事用だった"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "shop_guest_adam_naru",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "なるが網の上に、焼きたてのクッキーを並べている。"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "……今日は、割れたやつはないのか"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "おう。珍しく一枚も割れなかったんだよ"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "……そうか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ぱきっ、と音がした。"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "今、二つ出たぞ"
+        },
+        {
+          "speaker": "adam",
+          "face": "smile",
+          "text": "……そうか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "片方はなるの口に、もう片方はアダムさんの手に渡った。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "shop_guest_samechan_kuraudo",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "曲が変わった。コロちゃんの頭が、ドラムに合わせて小さく揺れた。"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……さっきの曲、もう一回かけようか"
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "よいのか？ 誰も頼んでおらぬのに"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "smile",
+          "text": "その子、二番から振り付けが完璧だった"
+        },
+        {
+          "speaker": "samechan",
+          "face": "ventriloquism",
+          "text": "余は、初めて聴いたぞ",
+          "voice": "korochan"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "フードの下で、サメちゃんの口がきゅっと閉じた。"
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "……わしは、家でちょっと練習した"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "shop_guest_kuraudo_ageha",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "レジ横の黒いカードは、クラウドの店のものだ。"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……減ってる"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "クラウドくんの？ けっこうみんな持ってくよ〜"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "serious",
+          "text": "別に、数えてないから"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "何枚くらい減ったっけ？"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "七枚"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あげはが笑う前に、クラウドはコートの襟を立てた。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "shop_guest_volk_steve",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スティーブの一言に、隣の客が二人とも吹き出した。"
+        },
+        {
+          "speaker": "volk",
+          "face": "serious",
+          "text": "……今の、もう一度頼む"
+        },
+        {
+          "speaker": "steve",
+          "face": "surprise",
+          "text": "ヘイ、もう一台か？"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "いや。今、二人を笑わせた一言だ"
+        },
+        {
+          "speaker": "steve",
+          "face": "smile",
+          "text": "俺の親父が肉を焦がした話だよ。レシピより気になるか？"
+        },
+        {
+          "speaker": "volk",
+          "face": "serious",
+          "text": "火なら追いつける。あれは、少し羨ましい"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スティーブが席を寄せた。ヴォルクはノートを閉じた。"
+        },
+        {
+          "speaker": "steve",
+          "face": "normal",
+          "text": "じゃあ、まず親父の声からな"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "shop_guest_steve_ayatori",
+      "lines": [
+        {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "ねえ。東京の煙を裏から動かす男の噂、聞いた？"
+        },
+        {
+          "speaker": "steve",
+          "face": "smile",
+          "text": "ああ。店の裏で、うちわ振ってるんだろ？"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "surprise",
+          "text": "……そのオチ、僕、つけてないよ"
+        },
+        {
+          "speaker": "steve",
+          "face": "normal",
+          "text": "俺がつけた。昨日の客にはウケたぞ"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "nervous",
+          "text": "……僕の噂で、僕よりウケないでよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "洞吹はノートの隅に、小さく「うちわ」と書いた。"
+        }
+      ]
+    }
+  ]
+}

@@ -139,11 +139,15 @@ try {
       await T.bonds.playFinale("tsumugi");
       const finale = s.finales.tsumugi.route;
       const confessed = await T.romance.maybeConfession(async () => {});
-      return { visits, finale, confessed, lovers: s.lovers, gift: s.owned.includes("suyaki_tsumugi"),
+      return { visits, finale, confessed, lovers: s.lovers,
+        tips: s.flags._kuji_tool_skins?.unlocked, legacy: s.owned.includes("suyaki_tsumugi"),
         q1: s.romanceChoices.bond_q1_tsumugi.value, stories: s.story.tsumugi, lines: T.lines() };
     }, friend);
-    assert.equal(route.stories, 6); assert(route.gift);
+    assert.equal(route.stories, 6); assert.deepEqual(route.tips, { bond_tsumugi_a: true }); assert(!route.legacy);
     assert(!route.visits.some(t => t.includes("ああ、つむぎか") || t.includes("QRコード")));
+    // DAY11提出後、まだ大会前のDAY12に♥1を読んでも、課題の絵を描き始めない。
+    assert(!route.visits.some(t => t.includes("課題の絵に、入れたい")));
+    assert(route.visits.some(t => t.includes("尻尾を巻いた猫を描き足した")));
     assert(route.visits.some(t => /約[5５]万/.test(t)), "Optional SNS scene became inaccessible");
     // TSG36: DAY11 に出す絵は♥5で渡す絵とは別の一枚なので、♥5は初めて見る絵として読む。
     assert(route.visits.some(t => t.includes("傷のところは、煙の通り道にしました")));
@@ -189,6 +193,33 @@ try {
     assert(!visit.lines.some(t => /シフト中|バイト中|閉店作業|別のお客さんの一台|あなた、最初の日/.test(t)));
     assert.equal(visit.lines.includes("……どうも"), !researched, "Known regular returned to a first meeting");
     assert.equal(visit.lines.includes("……ありがとうございます"), researched);
+    const text = visit.lines.join("\n");
+    assert.match(text, /ローズ[\s\S]*猫は一匹[\s\S]*前足/);
+    assert.doesNotMatch(text, /ラベンダー|葉(?:っぱ)?の耳|耳の葉|煙の(?:尻尾|尾)/);
+    if (researched) assert.match(text, /課題の絵に、入れたい/);
+  }
+  // ♥3の絵はいつ見ても同じ。猫の過去は第3章の帰郷の夜まで知らない。
+  for (const choice of [0, 1]) {
+    const readings = await seat.evaluate(async choice => {
+      const results = [];
+      for (const chapter of [1, 2, 3, 4, 5]) {
+        const s = T.fresh();
+        s.chapter = chapter;
+        s.flags._ch3_cleared = chapter >= 4;
+        const before = T.resources();
+        T.vn.vnTest.choose = () => choice;
+        await T.vn.play("ch1_tsumugi_fourth");
+        results.push({ chapter, text: T.lines().join("\n"), memories: s.relationshipMemories, sameResources: before === T.resources() });
+      }
+      return results;
+    }, choice);
+    for (const { chapter, text, memories, sameResources } of readings) {
+      assert.match(text, /小指[\s\S]*何百枚/);
+      assert.doesNotMatch(text, /火事|飛び出し|帰ってこなかった/);
+      assert.equal(text.includes("帰ってきた夜、つむぎちゃんが話してくれた"), chapter >= 4);
+      assert.deepEqual(memories, ["tsumugi_unbloomed"]);
+      assert(sameResources, `♥3 changed resources in chapter ${chapter}`);
+    }
   }
   await seat.close();
   console.log("[tsumugi story] PASS: customer-seat scenes, known after the interview, first meeting kept before it");

@@ -1,5 +1,5 @@
 // 周回開始（Issue #1228、NGPLUS-DESIGN.md §2・§3.3〜§3.5・§8）。
-import { state, newState, newCycleId, setState, save, STAT_KEYS, legacyFreeTickets } from "./state.js";
+import { state, newState, newCycleId, setState, save, STAT_KEYS, legacyFreeTickets, migrateFlavorIds } from "./state.js";
 import { migratePersonLessons } from "./growth-lessons.js";
 import { readCycleMeta } from "./cycle-meta.js";
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
@@ -14,7 +14,7 @@ const GROUP_KEYS = {
   stats: ["stats", "statXp", "growth"],
   money: ["money"],
   items: ["owned", "equip", "goods", "kuji", "kujiTickets", "reel", "trpg", "flavorStock", "coalStock", "keepsakes", "ramuneStock"],
-  knowledge: ["flavors", "flavorMastery", "flavorLessons", "recipes", "best"],
+  knowledge: ["flavors", "flavorMastery", "flavorLessons", "ownRecipes", "best"],
 };
 
 /** §4: 難易度へ渡す周回開始の根拠。1周目は能力の持ち込みなし。 */
@@ -74,6 +74,7 @@ export function startNextCycle(pkg, options = {}) {
   if (next.kuji && typeof next.kuji === "object") for (const grade of KUJI_LIMITED_GRADES) delete next.kuji[grade];
 
   migratePersonLessons(next);
+  migrateFlavorIds(next);
 
   // §3.4-3: 抽出時に落ちた枠も復旧する。既定装備も所持していなければ枠を落とす。
   for (const slot of new Set([...Object.keys(defaultEquip), ...Object.keys(next.equip)])) {

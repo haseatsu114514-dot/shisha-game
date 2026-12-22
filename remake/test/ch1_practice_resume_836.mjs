@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 const [root='.',out=null,...opts]=process.argv.slice(2);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const dialogues=Object.fromEntries(JSON.parse(fs.readFileSync(`${root}/data/dialogue/remake_ch1.json`)).dialogues.map(d=>[d.dialogue_id,d]));
-const real=new Set(['core/recipe-book.js','chapters/ch1.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','craft/practice.js','craft/practice-history.js','daily/night-events.js','chapters/naru-match.js']);
+const real=new Set(['core/recipe-book.js','chapters/ch1.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','craft/practice.js','craft/tournament-format.js','craft/practice-history.js','daily/night-events.js','chapters/naru-match.js','daily/rival-battle.js','daily/battle-trial.js']);
 const ticks=async()=>{for(let i=0;i<8;i++)await Promise.resolve()};
 async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',craftMode='success',storageWritable=true,day=3}={}){
- const modules=new Map(),synth=new Map(),memory=new Map(),writes=[],entries=[],choiceScenes=[],steps=[],sessions=[],retired=[],ownerNumbers=new WeakMap();
+ const modules=new Map(),synth=new Map(),memory=new Map(),writes=[],entries=[],choiceScenes=[],steps=[],exp=[],sessions=[],retired=[],ownerNumbers=new WeakMap();
  let stateModule,ownerSeq=0,generation=0,gateResolve,gate=new Promise(r=>gateResolve=r),releaseGate,waitGate=new Promise(r=>releaseGate=r),held=false;
  const current=()=>stateModule?.namespace.state;
  const ownerNumber=owner=>{if(!ownerNumbers.has(owner))ownerNumbers.set(owner,++ownerSeq);return ownerNumbers.get(owner)};
@@ -19,11 +19,16 @@ async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',c
  const boundary=async name=>{if(name===holdAt&&!held){held=true;gateResolve();await waitGate}if(name===breakAt){if(broken==='throw')throw Error('controlled '+name+' error');if(broken==='abort')throw new DOMException('controlled '+name+' abort','AbortError');return broken==='missing'?undefined:broken==='false'?false:{cancelled:true}}return {id:name,visited:[name]}};
  const owners=new WeakMap();
  const ports={
-  temperatureBands:()=>({ideal:[.4,.7]}),isIdealTemperature:t=>t>=.4&&t<=.7,prepareFlavorStock:async()=>{},warmBenchEntry:()=>{},giveSumiRig:async()=>{await boundary('giveSumiRig');return false},toast:()=>{},masteryDay:()=>7,growthSkill:()=>false,gainFlavorExperience:()=>[],notifyMastery:()=>{},computeShisha:()=>({craftQuality:80}),
+  temperatureBands:()=>({ideal:[.4,.7]}),isIdealTemperature:t=>t>=.4&&t<=.7,prepareFlavorStock:async()=>{},warmBenchEntry:()=>{},giveSumiRig:async()=>{await boundary('giveSumiRig');return false},toast:()=>{},masteryDay:()=>7,growthSkill:()=>false,gainFlavorExperience:()=>[],gainBattleMastery:()=>[],notifyMastery:()=>{},computeShisha:()=>({craftQuality:80}),
+  // なるとの一台勝負（daily/rival-battle.js）は実物。常連の票と経験値だけを受け取る。
+  castRivalBallots:({score,baseline})=>({result:score>=baseline+4?'win':'lose',ballots:[],counts:{hajime:3,rival:0,abstain:0},runoff:false}),
+  showRivalBallots:async()=>true,gainExp:n=>{exp.push(n);return n},realName:id=>id,faceIconUrl:()=>'',tasteDistant:()=>false,craftTest:{auto:true},
+  isRainbowTemperature:()=>false,nearRainbowSide:()=>false,growthLesson:()=>false,precisionBonuses:()=>({crimson:0}),
+  playBgm:()=>{},clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),
   MAX_MONEY:100000000,TOURNAMENT_DAY:14,emit:()=>{},recordGalleryProgress:()=>{},
-  DB:{dialogues,characters:{}},hooks:{},chapterDay:s=>s.day,atChapterFinalDay:s=>s.day>=14,recordRomanceChoice:()=>{},
+  DB:{dialogues,characters:{},flavorById:{}},hooks:{},chapterDay:s=>s.day,atChapterFinalDay:s=>s.day>=14,recordRomanceChoice:()=>{},
   playTsumugiStory:async()=>{await boundary('tsumugi')},
-  playDuelResult:async (rival,match,active)=>{assert(active());assert(current().flags._ch1_mid.practiceDone);assert.equal(match,current().flags._ch1_mid.match);steps.push('announce:'+rival);await boundary('playDuelResult')},
+  playDuelResult:async (rival,match,active)=>{assert(active());assert(current().flags._ch1_mid.practiceDone);assert.equal(match.result,current().flags._ch1_mid.match.result);steps.push('announce:'+rival);await boundary('playDuelResult')},
   playDuel:async rival=>{steps.push('duel:'+rival);await boundary('playDuel')},
   play:async input=>{const d=typeof input==='string'?dialogues[input]:input;assert(d,'actual dialogue must exist');entries.push(d.dialogue_id);
    const question=d.lines.find(x=>x.type==='choice');if(question){choiceScenes.push(d.dialogue_id);const choice=question.choices.find(x=>x.next==='full');assert(choice);ports.hooks.onChoice?.(d.dialogue_id,'',choice.next,'',choice,question)}
@@ -36,10 +41,11 @@ async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',c
  ports.runPull=async cs=>{steps.push('pull');await boundary('pull');if(craftMode==='throw')throw Error('controlled pull error');if(craftMode==='abort')throw new DOMException('controlled pull abort','AbortError');if(craftMode==='unserved')return false;cs.pullDone=true;cs.failed=craftMode==='failed'?'burnt':null;cs.pull={failed:!!cs.failed};return true};
  ports.runCare=async (cs,{round})=>{steps.push('care'+round);await boundary('care'+round);cs.careHistory.push({score:80})};
  const code=id=>fs.readFileSync(`${root}/remake/js/${id}`,'utf8');
- function module(id){if(modules.has(id))return modules.get(id);const m=new vm.SourceTextModule(code(id),{identifier:id,context});modules.set(id,m);return m}
+ function module(id){if(modules.has(id))return modules.get(id);const m=new vm.SourceTextModule(code(id),{identifier:id,context,
+  importModuleDynamically:async(spec,ref)=>{const loaded=await link(spec,ref);if(loaded.status==='unlinked')await loaded.link(link);if(loaded.status==='linked')await loaded.evaluate();return loaded}});modules.set(id,m);return m}
  async function link(spec,ref){const id=path.posix.normalize(path.posix.join(path.posix.dirname(ref.identifier),spec));if(real.has(id))return module(id);
   const key=ref.identifier+'->'+id;if(synth.has(key))return synth.get(key);
-  const names=[...code(ref.identifier).matchAll(/import\s*\{([^}]+)\}\s*from\s*["']([^"']+)["']/g)].filter(m=>m[2]===spec).flatMap(m=>m[1].split(',').map(x=>x.trim().split(/\s+as\s+/)[0]));
+  const names=[...code(ref.identifier).matchAll(/(?:import|const)\s*\{([^}]+)\}\s*(?:from|=\s*await\s+import\()\s*["']([^"']+)["']/g)].filter(m=>m[2]===spec).flatMap(m=>m[1].split(',').map(x=>x.trim().split(/\s+as\s+/)[0]));
   const m=new vm.SyntheticModule([...new Set(names)],function(){for(const n of new Set(names))this.setExport(n,ports[n]??(()=>{throw Error('Unexpected controlled port '+n)}))},{identifier:key,context});synth.set(key,m);return m}
  const chapter=module('chapters/ch1.js');await chapter.link(link);await chapter.evaluate();stateModule=modules.get('core/state.js');const core=stateModule.namespace;
  core.newGame();Object.assign(current(),{phase:'daily',day,slot:2,stamina:80,money:18000,flavorStock:{double_apple:50},best:{heat:1},met:{sumi:true}});current().flags._tsumugi_contest_progress=true;
@@ -49,14 +55,34 @@ async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',c
  const deferred=()=>{current().deferredNightEvents=[{id:'_ev_first_practice',chapter:1,originalDay:3,deferredOn:2,doneKeys:['_ev_first_practice']}];};
  const saveSlot=()=>{assert(core.saveToSlot('suien_remake_slot1'));return JSON.parse(memory.get('suien_remake_slot1'))};
  const loadSlot=()=>{generation++;const loaded=core.loadFromSlot('suien_remake_slot1');assert(loaded);return loaded};
- const stats=()=>({state:clone(current()),initial:clone(initial),entries:[...entries],choiceScenes:[...choiceScenes],steps:[...steps],sessions:sessions.length,retired:[...retired],writes:clone(writes),owner:ownerNumber(current()),generation});
- return {run,deferred,saveSlot,loadSlot,core,current,initial,stats,gate,release:()=>releaseGate(),setHold:value=>{holdAt=value},setBreak:value=>{breakAt=value},setMode:value=>{craftMode=value},setWritable:value=>{storageWritable=value},memory,ownerNumber};
+ const stats=()=>({state:clone(current()),initial:clone(initial),entries:[...entries],choiceScenes:[...choiceScenes],steps:[...steps],sessions:sessions.length,exp:[...exp],retired:[...retired],writes:clone(writes),owner:ownerNumber(current()),generation});
+ const event=day=>chapter.namespace.NIGHT_EVENTS[day];
+ return {run,event,deferred,saveSlot,loadSlot,core,current,initial,stats,gate,release:()=>releaseGate(),setHold:value=>{holdAt=value},setBreak:value=>{breakAt=value},setMode:value=>{craftMode=value},setWritable:value=>{storageWritable=value},memory,ownerNumber};
 }
 const results=[];async function check(name,fn){try{await fn();results.push({name,passed:true})}catch(e){results.push({name,passed:false,error:e.stack})}}
 const stable=s=>{const c=clone(s);delete c.savedAt;return c};
 const resources=s=>({money:s.money,flavorStock:s.flavorStock,stats:s.stats,best:s.best,rehearsal:s.rehearsal,owned:s.owned,inventory:s.equip});
 const noComplete=s=>{assert(!s.flags._ch1_early?.practiceDone);assert(!s.flags._ch1_early?.feedbackRead);assert(!s.flags._ev_first_practice)};
 const earlyRecords=s=>(s.flags._craft_practice_runs||[]).filter(r=>r.kind==='early');
+await check('first-order-served-no-repeat',async()=>{
+ const h=await harness({route:'review'}),s=h.current();
+ s.flags._tutorial_done=true;
+ const before=clone(s);
+ assert.equal(await h.run(),null);
+ assert(s.flags._ev_first_practice && !s.flags._ch1_early);
+ assert.equal(h.stats().sessions,0);
+ assert.deepEqual(s.flags._craft_practice_runs,before.flags._craft_practice_runs);
+ assert.equal(s.stamina,before.stamina);
+ h.saveSlot();h.loadSlot();assert.equal(await h.run(),null);
+ assert.equal(h.stats().sessions,0);
+});
+await check('legacy-started-even-after-first-order',async()=>{
+ const h=await harness({route:'review'}),s=h.current();
+ s.flags._tutorial_done=true;s.flags._ch1_early={choice:'full'};
+ assert.equal(await h.run(),null);
+ assert.equal(h.stats().sessions,1);
+ assert(s.flags._ev_first_practice && s.flags._ch1_early.feedbackRead);
+});
 for(const [route,scene]of [['first','remake_preparation_first'],['review','remake_preparation_review'],['retry','remake_preparation_retry']])await check('current-'+route+'-full-only-complete-and-reLOAD',async()=>{
  const h=await harness({route});const before=resources(clone(h.current()));assert.equal(await h.run(),null);let r=h.stats();assert(r.entries.includes(scene));assert.equal(r.choiceScenes.length,0);assert.equal(r.sessions,1);assert.equal(r.state.flags._ch1_early.choice,'full');assert.equal(r.state.stamina,76);assert.equal(earlyRecords(r.state).length,1);assert(earlyRecords(r.state)[0].served);assert.equal(earlyRecords(r.state)[0].adjustments,0);assert(r.state.flags._ch1_early.feedbackRead&&r.state.flags._ev_first_practice);assert.deepEqual(resources(r.state),before);
  h.saveSlot();const completed=stable(h.current());h.loadSlot();assert.equal(await h.run(),null);r=h.stats();assert.equal(r.sessions,1);assert.deepEqual(stable(r.state),completed);
@@ -123,6 +149,38 @@ await check('DAY7-current-rig-completes-and-reLOAD-does-not-repeat',async()=>{
  assert.deepEqual(h.stats().steps.slice(0,2),['duel:naru','bench']);
  assert.equal(h.stats().steps.filter(step=>step==='duel:naru').length,1);
  assert.equal(h.stats().steps.filter(step=>step==='announce:naru').length,1);
+});
+// #5938: 挑まないままDAY12の夜になった時も、同じKEMURIYAの勝負と講評を読む。勝利と経験値は一度だけ残す。
+await check('DAY7-duel-records-win-and-exp-once',async()=>{
+ const h=await harness({day:7});assert.equal(await h.run(),null);let r=h.stats();
+ assert.deepEqual(r.entries,['remake_naru_duel_open','rival_battle_result_naru','remake_naru_duel_review']);
+ assert.equal(r.state.flags._battle_wins.naru,true);assert.equal(r.state.flags._battle_chapter_wins.naru,1);assert.deepEqual(r.exp,[50]);
+ assert.equal(r.state.flags._ch1_mid.match.result,'win');assert.equal(r.state.flags._ch1_mid.duel,true);
+ assert.equal(r.state.slot,2);assert.equal(r.state.money,r.initial.money);assert.deepEqual(r.state.flavorStock,r.initial.flavorStock);
+ h.saveSlot();h.loadSlot();assert.equal(await h.run(),null);assert.deepEqual(h.stats().exp,[50]);
+});
+await check('DAY7-duel-LOAD-after-result-reads-review-only',async()=>{
+ const h=await harness({day:7,holdAt:'playDuelResult'});const old=h.run();await h.gate;
+ h.saveSlot();h.loadSlot();h.setHold(null);h.release();assert.equal((await old).name,'AbortError');
+ assert(h.current().flags._ch1_mid.practiceDone);assert(!h.current().flags._ch1_mid.feedbackRead);
+ assert.equal(await h.run(),null);const r=h.stats();
+ assert.equal(r.sessions,1);assert.deepEqual(r.exp,[50]);assert.deepEqual(r.entries,['remake_naru_duel_open','remake_naru_duel_review']);
+ assert(r.state.flags._ev_midcheck);
+});
+await check('DAY7-duel-failed-is-a-loss',async()=>{
+ const h=await harness({day:7,craftMode:'failed'});assert.equal(await h.run(),null);const r=h.stats();
+ assert.equal(r.state.flags._battle_wins,undefined);assert.deepEqual(r.exp,[]);
+ assert.equal(r.state.flags._ch1_mid.match.result,'lose');assert(r.state.flags._ev_midcheck);
+});
+await check('DAY7-schedule-new-visits-kemuriya-legacy-stays-at-tonari',async()=>{
+ const h=await harness({day:7}),ev=h.event(7);
+ assert.equal(ev.schedule,'visit');assert.equal(ev.pin,'naru');assert.equal(ev.deadline,12);
+ // スミさんがなるを呼んだところまで読んでいた保存は、tonariの審査のまま最後まで進める。勝てば1対1の勝利として残す。
+ h.current().flags._ch1_mid={naruMatch:true,inviteRead:true,stockDone:true};
+ assert.equal(ev.schedule,'preparation');assert.equal(ev.pin,'tonari');
+ assert.equal(await h.run(),null);const r=h.stats();
+ assert.deepEqual(r.entries,['remake_naru_match_review']);assert.equal(r.state.flags._ch1_mid.duel,undefined);
+ assert.equal(r.state.flags._battle_wins.naru,true);assert.deepEqual(r.exp,[]);assert(r.state.flags._ev_midcheck);
 });
 const summary={root,total:results.length,passed:results.filter(x=>x.passed).length,failed:results.filter(x=>!x.passed).length,scope:'current-schema newGame checkpoint -> real saveToSlot/loadFromSlot in isolated memory storage -> public DAY3/DAY7 + real full runner/history + optional real night plan; UI/VN/individual craft steps/bus/gallery are controlled ports. No old-save fixtures, browser, user storage, natural New Game walk-through, AUTO/SKIP or actual craft resource acceptance.',results};
 if(out)fs.writeFileSync(out,JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));if(!opts.includes('--baseline'))assert.equal(summary.failed,0);

@@ -1228,10 +1228,10 @@
       "lines": [
         { "speaker": "", "face": "", "text": "博士が来る少し前。つむぎが注文を取るノートの端に、常連の似顔を描いていた。" },
         { "type": "sfx", "id": "doorbell" },
-        { "speaker": "tsumugi", "face": "baito_smile", "text": "いらっしゃいませ。こちら、どうぞ" },
+        { "speaker": "tsumugi", "face": "baito_smile", "text": "いらっしゃいませ。こちらへ……どうぞ" },
         { "speaker": "", "face": "", "text": "カウンターに座った客が、開いたままのノートに目を留めた。" },
         { "speaker": "customer", "face": "normal", "text": "お姉さん、絵描けるんですね" },
-        { "speaker": "customer", "face": "normal", "text": "深夜アニメの『月蝕魔装ルナグレイヴ』。これ、ノエラ様です" },
+        { "speaker": "customer", "face": "normal", "text": "深夜アニメの『月食魔装ルナグレイヴ』。これ、ノエラ様です" },
         { "speaker": "customer", "face": "normal", "text": "敵幹部で、私の推しなんです。描いてもらえませんか？" },
         { "speaker": "", "face": "", "text": "スマホには、黒いフリルを重ねた銀髪の魔法少女が映っていた。" },
         { "speaker": "tsumugi", "face": "baito_normal", "text": "……この子の、どの場面が好きですか" },
@@ -1239,7 +1239,7 @@
         { "speaker": "customer", "face": "normal", "text": "ノエラ様が左の手袋を外して、焼きりんごを分けるんです" },
         { "speaker": "customer", "face": "normal", "text": "素手になるの、あの一カットだけで。そこだけ四十回は見ました" },
         { "speaker": "tsumugi", "face": "baito_smile", "text": "……その場面で、……推しシーシャ、作ります" },
-        { "speaker": "tsumugi", "face": "baito_normal", "text": "シナモン、平気ですか。……焼きりんごに、したくて" },
+        { "speaker": "tsumugi", "face": "baito_normal", "text": "あの、シナモンは、大丈夫ですか。……焼きりんごに、したくて" },
         { "speaker": "customer", "face": "normal", "text": "好きです。お願いします" },
         { "speaker": "", "face": "", "text": "つむぎはりんごとシナモンを合わせて、葉を蒸らし始めた。" },
         { "speaker": "", "face": "", "text": "フレーバーカードに味を書き、その下にノエラを描く。" },
@@ -1264,20 +1264,20 @@
       "dialogue_id": "ch5_tonari_tsumugi",
       "lines": [
         { "speaker": "", "face": "", "text": "つむぎは座席を眺めながら、首を傾げた。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……ここ、座った人の顔がいちばん暗くなります" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……ここ、いちばん暗くなるんです。座った人の、顔が" },
         { "speaker": "hajime", "face": "normal", "text": "ランプを寄せる？" },
-        { "speaker": "tsumugi", "face": "normal", "text": "いえ。暗い方が楽そうに座る方もいるので" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……いえ、ここだと、ほっとする人も。……暗いほうが、楽みたいで" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ、札だけ見えるようにしとこうか" },
-        { "speaker": "tsumugi", "face": "smile", "text": "はい。読む時だけ、明るい席ですね" }
+        { "speaker": "tsumugi", "face": "smile", "text": "はい。……読むときだけ、明るく" }
       ]
     },
     {
       "dialogue_id": "ch5_tonari_tsumugi_b",
       "lines": [
         { "speaker": "", "face": "", "text": "カウンター角の小皿に、色鉛筆が一本あった。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……葉の缶に色をつけておこうかなって" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……色、つけてもいいですか。葉の缶に" },
         { "speaker": "hajime", "face": "normal", "text": "札はもう付いてるよ" },
-        { "speaker": "tsumugi", "face": "normal", "text": "はい。私、急いでると字を飛ばすことがあって" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……私、急ぐと、字、飛ばすので" },
         { "speaker": "hajime", "face": "normal", "text": "じゃ、バニラだけ何色か決めよう" },
         { "speaker": "tsumugi", "face": "smile", "text": "……焼いたパンみたいな、薄い茶色がいいです" }
       ]
@@ -1286,18 +1286,18 @@
       "dialogue_id": "ch5_tonari_tsumugi_c",
       "lines": [
         { "speaker": "", "face": "", "text": "つむぎが二つの空のグラスを並べた。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "こっちは、注いだ量が少なく見えるんです" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……こっち、少なく見えます。……注いだ量、同じなのに" },
         { "speaker": "hajime", "face": "normal", "text": "飲み物の色は、よく見えるね" },
         { "speaker": "tsumugi", "face": "normal", "text": "……そうなんです。全部、同じにしなくていいかも" },
         { "speaker": "hajime", "face": "normal", "text": "何を入れるか決めてから取る？" },
-        { "speaker": "tsumugi", "face": "smile", "text": "はい。最初から、見せ方を選べます" }
+        { "speaker": "tsumugi", "face": "smile", "text": "……はい。どう見せたいか、先に決めて、それで……" }
       ]
     },
     {
       "dialogue_id": "ch5_tonari_tsumugi_d",
       "lines": [
         { "speaker": "", "face": "", "text": "小さなトレイが、手前に引き出してあった。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "はじめさん、ご注文を取る時、どこを見てますか" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……はじめさん。注文、聞くとき、どこ……見てますか" },
         { "speaker": "hajime", "face": "normal", "text": "最初は、メニューかな" },
         { "speaker": "tsumugi", "face": "normal", "text": "……私、トレイの揺れを見ちゃうんです" },
         { "speaker": "hajime", "face": "normal", "text": "先に置ける場所を決めたら、どうかな" },
@@ -1308,7 +1308,7 @@
       "dialogue_id": "ch5_tonari_tsumugi_e",
       "lines": [
         { "speaker": "", "face": "", "text": "灰皿に、使っていない紙が一枚敷かれていた。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……これ、片づけを待つ席の目印なんです" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……これ、目印です。……まだ、片づけてない席の" },
         { "speaker": "hajime", "face": "normal", "text": "通りすぎても見えるね" },
         { "speaker": "tsumugi", "face": "normal", "text": "はい。紙の端が見えるように、ちょっと折って" },
         { "speaker": "hajime", "face": "normal", "text": "つむぎちゃん、それ全部同じ折り方だ" },
@@ -1319,22 +1319,22 @@
       "dialogue_id": "ch5_tonari_tsumugi_f",
       "lines": [
         { "speaker": "", "face": "", "text": "つむぎは温かい布巾を、両手で絞った。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……これは、冷たくなるまでが思ったより短いです" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……これ、すぐ冷たくなります。……もっと、もつと思ってました" },
         { "speaker": "hajime", "face": "normal", "text": "配る分だけ、出しておこうか" },
-        { "speaker": "tsumugi", "face": "normal", "text": "はい。席に着く人を見てから、絞ります" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……はい。席に着く人、見てから、絞ります" },
         { "speaker": "hajime", "face": "normal", "text": "そろそろ来るかなって読むのも、仕事だね" },
-        { "speaker": "tsumugi", "face": "smile", "text": "……扉の音がしてからでも、間に合うようにします" }
+        { "speaker": "tsumugi", "face": "smile", "text": "……ドア、鳴ってからでも。……間に合うように、します" }
       ]
     },
     {
       "dialogue_id": "ch5_tonari_tsumugi_g",
       "lines": [
         { "speaker": "", "face": "", "text": "閉じたメニューの上に、一枚の紙が載っていた。" },
-        { "speaker": "tsumugi", "face": "normal", "text": "……字が小さいと、よく顔が近づくんですね" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……ここ、みんな顔を近づけるんです。字、ちっちゃくて" },
         { "speaker": "hajime", "face": "normal", "text": "近づいてるの見ると、聞いていいか迷うな" },
-        { "speaker": "tsumugi", "face": "normal", "text": "そこで、よく聞かれる三つだけ、大きく書きました" },
+        { "speaker": "tsumugi", "face": "normal", "text": "だから、よく聞かれるの三つだけ……大きくしました" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ、先に紙を渡してみよう" },
-        { "speaker": "tsumugi", "face": "smile", "text": "はい。残りは、ゆっくり開いてもらえますね" }
+        { "speaker": "tsumugi", "face": "smile", "text": "……はい。あとは、ゆっくり開いてもらえたら……" }
       ]
     },
     {
@@ -1343,9 +1343,9 @@
         { "speaker": "", "face": "", "text": "つむぎが皿の裏をこちらに向けた。" },
         { "speaker": "tsumugi", "face": "normal", "text": "……四角いのに、底は丸いんです" },
         { "speaker": "hajime", "face": "normal", "text": "真ん中の跡は、丸しか残らないね" },
-        { "speaker": "tsumugi", "face": "normal", "text": "その丸のところだけ、布が引っかからないです" },
+        { "speaker": "tsumugi", "face": "normal", "text": "……布、引っかからないんです。ここだけ、丸いところ" },
         { "speaker": "hajime", "face": "normal", "text": "磨く時も、そこから回したら楽そう" },
-        { "speaker": "tsumugi", "face": "smile", "text": "……形を見てると、手が先に動くことがあるんですね" }
+        { "speaker": "tsumugi", "face": "smile", "text": "……あ。もう、手が動いてました。……形、見てただけなのに" }
       ]
     },
     {
@@ -1528,24 +1528,24 @@
       "dialogue_id": "ch5_naru_bond_finale",
       "metadata": { "bond_finale": "naru" },
       "lines": [
-        { "speaker": "", "face": "", "text": "KEMURIYAのカウンターで、なるが素焼きのハガルを二つ並べた。" },
-        { "speaker": "naru", "face": "normal", "text": "片方は新品。もう片方は、この店を開けた頃から使ってる" },
-        { "speaker": "hajime", "face": "normal", "text": "目、閉じて当てようか" },
+        { "speaker": "", "face": "", "text": "KEMURIYAのカウンターで、なるが何かを握った手を差し出した。" },
+        { "speaker": "naru", "face": "normal", "text": "当ててみろ。俺がクリーム作る時に使うやつだ" },
+        { "speaker": "hajime", "face": "normal", "text": "その手に？ 目、閉じて当てようか" },
         { "speaker": "naru", "face": "smile", "text": "やってみろ" },
-        { "speaker": "", "face": "", "text": "手のひらに載った方から、焼き菓子みたいな甘い匂いがした。" },
-        { "speaker": "hajime", "face": "normal", "text": "……これだ。バニラが染みてる" },
+        { "speaker": "", "face": "", "text": "指先に細い輪がいくつも当たった。根元をたどると、ひとつにまとまっている。" },
+        { "speaker": "hajime", "face": "normal", "text": "…泡立て器だ。ずいぶん小さいけど" },
         { "speaker": "naru", "face": "normal", "text": "当たり。じゃ、持って帰れ" },
         { "speaker": "hajime", "face": "surprise", "text": "え？" },
-        { "speaker": "", "face": "", "text": "目を開けると、なるはもう一つのハガルに葉を詰めていた。" },
-        { "speaker": "naru", "face": "normal", "text": "俺が使ったら、また同じとこに甘さを置くだろ" },
-        { "speaker": "naru", "face": "normal", "text": "お前の一台にしたら、どこに残るのか知りたい" },
-        { "speaker": "hajime", "face": "normal", "text": "それで、自分は新品からやり直すんだ" },
-        { "speaker": "naru", "face": "smile", "text": "おう。そっちも確かめに来いよ" },
+        { "speaker": "", "face": "", "text": "目を開けると、なるが笑っていた。俺の手に、銀色の泡立て器をかたどったマウスピース。" },
+        { "speaker": "naru", "face": "normal", "text": "お前のだよ。まず、それで俺の一台、味見してけよ" },
+        { "speaker": "naru", "face": "normal", "text": "バニラの甘さ、今度はどこに残るか、目ぇ閉じてさ" },
+        { "speaker": "hajime", "face": "normal", "text": "……それ、もう仕込んであるんだろ" },
+        { "speaker": "naru", "face": "smile", "text": "おう。ちょうど今、いいとこだ" },
         { "type": "condition", "condition_type": "contact", "char_id": "naru", "threshold": 2, "next_false": "lime_exchange" },
         { "type": "show_cg", "cg_id": "cg_bond_naru", "portrait_only": true },
-        { "speaker": "hajime", "face": "smile", "text": "今度は俺が作る。ここで、これで。目、閉じて待ってて" },
+        { "speaker": "hajime", "face": "smile", "text": "今度は俺が作る。ここで。目、閉じて待ってて" },
         { "speaker": "naru", "face": "normal", "text": "ああ。……片目くらいは開けとくけどな" },
-        { "speaker": "", "face": "", "text": "ハガルを包んでから、差し出された拳に、俺の拳を合わせた。" },
+        { "speaker": "", "face": "", "text": "銀の泡立て器をホースにはめてから、差し出された拳に、俺の拳を合わせた。" },
         { "type": "hide_cg", "portrait_only": true },
         { "type": "apply", "stats": {"insight": 2} }
       ],
@@ -1572,15 +1572,15 @@
         { "speaker": "kumicho", "face": "normal", "text": "この一台は、俺が店を閉めた後の楽しみでね" },
         { "speaker": "kumicho", "face": "normal", "text": "たまにゃあ、誰かと分けたくなる" },
         { "type": "hide_cg", "portrait_only": true },
-        { "speaker": "", "face": "", "text": "二人で茶を飲む間に、炭を下ろしたハガルが冷めた。" },
-        { "speaker": "", "face": "", "text": "神崎さんは素焼きを水で洗い、乾いた布でそっと包んだ。" },
-        { "speaker": "kumicho", "face": "normal", "text": "ドラゴンフルーツばかりで、土まで甘くなった。受け取ってくんな" },
-        { "speaker": "hajime", "face": "surprise", "text": "いいんですか。神崎さんの楽しみが……" },
-        { "speaker": "kumicho", "face": "smile", "text": "これで兄弟の作った煙が吸える。楽しみが一つ増えやした" },
+        { "speaker": "", "face": "", "text": "番茶の湯呑みの隣に、小さな包みが置かれた。" },
+        { "speaker": "", "face": "", "text": "神崎さんが包みを開く。重ねた盃をかたどったマウスピースだ。" },
+        { "speaker": "kumicho", "face": "normal", "text": "あんちゃんのぶんだ。受け取ってくんな" },
+        { "speaker": "hajime", "face": "surprise", "text": "いいんですか。俺、今日もごちそうになったばっかりで……" },
+        { "speaker": "kumicho", "face": "smile", "text": "今度は俺が、兄弟の作った煙を吸う番でさ" },
         { "speaker": "hajime", "face": "normal", "text": "……兄弟？" },
         { "speaker": "kumicho", "face": "normal", "text": "へい。上も下もねえ、兄弟の盃でさ。まずは五厘" },
         { "speaker": "hajime", "face": "normal", "text": "五厘から、何分までいけますかね" },
-        { "speaker": "kumicho", "face": "normal", "text": "そいつは、こいつで作った煙を吸ってから決めやす" },
+        { "speaker": "kumicho", "face": "normal", "text": "そいつは、兄弟の一台を吸ってから決めやす" },
         { "type": "condition", "condition_type": "contact", "char_id": "kumicho", "next_false": "lime_exchange" },
         { "speaker": "hajime", "face": "smile", "text": "じゃあ次は、俺が神崎さんを待ちます。ここで一台、作らせてください" },
         { "speaker": "kumicho", "face": "smile", "text": "おう、兄弟。湯呑みはここに出しときやす" },
@@ -1605,9 +1605,9 @@
         { "speaker": "kuraudo", "face": "normal", "text": "俺、話しかけるのが下手だから。……曲が終わると、次をかけちゃう" },
         { "speaker": "", "face": "", "text": "イントロが終わる前に、クラウドの指が停止ボタンに触れた。" },
         { "speaker": "hajime", "face": "smile", "text": "止めてほしいです。今、何か言おうとしましたよね" },
-        { "speaker": "", "face": "", "text": "音が止んだ。クラウドがCDの隣に、素焼きのハガルを置いた。" },
-        { "speaker": "kuraudo", "face": "normal", "text": "店を始めた頃から、カシスだけ詰めてきた、……キミに" },
-        { "speaker": "hajime", "face": "surprise", "text": "こんなに大事なもの、俺がもらっていいんですか" },
+        { "speaker": "", "face": "", "text": "音が止んだ。CDの隣に、黒い翼の十字架をかたどったマウスピースが置かれた。" },
+        { "speaker": "kuraudo", "face": "normal", "text": "…十字架の真ん中、カシスの色にした。キミが来ると、いつも作りたくなるから" },
+        { "speaker": "hajime", "face": "surprise", "text": "これ、俺がもらっていいんですか" },
         { "speaker": "kuraudo", "face": "normal", "text": "うん。キミは、曲の途中でも、俺の方を見てる" },
         { "speaker": "kuraudo", "face": "normal", "text": "……同志、って言うとかっこいいんだけど" },
         { "speaker": "hajime", "face": "normal", "text": "俺、サビしか知らない曲ばっかりですよ" },
@@ -1633,7 +1633,7 @@
     {
       "dialogue_id": "ch5_phone_master_hookah_1",
       "lines": [
-        { "speaker": "", "face": "", "text": "電話の画面に、王煙楼から預かった素焼きを映した。" },
+        { "speaker": "", "face": "", "text": "電話の画面に、王煙楼からもらった、急須のマウスピースを映した。" },
         { "speaker": "hajime", "face": "normal", "text": "これを使うと、どうしても手がゆっくりになるんです" },
         { "speaker": "master_hookah", "face": "normal", "text": "君の手を見せてくれるかい" },
         { "speaker": "", "face": "", "text": "台に触れようとして、ひと呼吸置いた。画面の向こうで、王煙楼が笑った。" },

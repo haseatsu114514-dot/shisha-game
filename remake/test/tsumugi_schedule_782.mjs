@@ -99,7 +99,7 @@ console.log("[782] 昼夜/固定日/延期/旧セーブ/一度きり: PASS");
     hiyoriAxeReady: () => false, questionVisitDue: () => false, finaleAtVisit: () => false,
     setStoryAffinityCap: noop, AFFINITY_RANK_PTS: [0, 17, 34, 51, 68, 85],
   };
-  const real = ["core/shift-pay.js", "core/bond-after.js", "daily/tonari.js", "daily/spots.js", "daily/tsumugi-schedule.js", "core/affinity-stages.js"];
+  const real = ["core/shift-pay.js", "core/tool-skins.js", "core/bond-after.js", "daily/tonari.js", "daily/spots.js", "daily/tsumugi-schedule.js", "core/affinity-stages.js"];
   const modules = new Map(), imports = new Map();
   for (const id of real) {
     const source = await fs.readFile(new URL(`../js/${id}`, import.meta.url), "utf8");

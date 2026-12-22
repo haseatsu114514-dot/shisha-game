@@ -46,7 +46,7 @@ await suite("issue439", async (check) => {
       await setup(page);
       await page.evaluate(async () => { I.install = (await import("./js/daily/reel.js")).installReel(); });
       await page.locator('[data-test="reel-intro"]').waitFor();
-      assert.match(await page.locator(".ri-text").innerText(), /パッキー.*C.STATION公式アプリ/); // 名乗りの文は 33d54d21（#3947 項8）で更新
+      assert.match(await page.locator(".ri-text").innerText(), /ココタン.*C.STATION公式アプリ/); // 名乗りの文は 33d54d21（#3947 項8）で更新
       const layout = await page.evaluate(() => {
         const s = document.querySelector("#stage").getBoundingClientRect(), b = document.querySelector(".ri-panel").getBoundingClientRect();
         return { centered: Math.abs((b.top + b.bottom) / 2 - (s.top + s.bottom) / 2) < 2,
@@ -54,7 +54,7 @@ await suite("issue439", async (check) => {
           font: parseFloat(getComputedStyle(document.querySelector(".ri-text")).fontSize) };
       });
       assert(layout.centered && layout.inside && layout.font >= 26, JSON.stringify(layout));
-      // パッキーの説明5ページのあとに、設定のシステム説明（#634）。どのページも画面内に収まる
+      // ココタンの説明5ページのあとに、設定のシステム説明（#634）。どのページも画面内に収まる
       for (let i = 0; i < 12 && await page.locator(".reel-intro").count(); i++) {
         const fits = await page.evaluate(() => {
           const s = document.querySelector("#stage").getBoundingClientRect(), b = document.querySelector(".ri-panel").getBoundingClientRect();
@@ -89,7 +89,7 @@ await suite("issue439", async (check) => {
       const board = await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled());
       if (board) {
         await page.locator('[data-test="kannon-reflect"]').waitFor();
-        assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(), ["盤を開く", "境内で過ごす（1行動）", "戻る"]);
+        assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(), ["盤を開く", "境内の小話を読む", "戻る"]);
         await press('[data-test="kannon-reflect"]');
         await page.locator('[data-test="growth-board"][data-mode="light"]').waitFor();
         await press('[data-test="board-close"]');

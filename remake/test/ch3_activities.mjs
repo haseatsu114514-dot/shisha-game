@@ -69,7 +69,7 @@ for (const legacy of [false, true]) {
   assert.deepEqual(value.tokyoVisits.closedSlots, [window.id]);
   assert.equal(value.visitedDay.choizap, 33);
   assert.equal(value.spotVisits.choizap, 1);
-  assert.deepEqual(value.flags._fit_since, { chapter: 3, day: 33 });
+  assert.equal(value.flags._fit_since, undefined);
   const once = copy(value);
   assert.equal(activity.claimChapterThreeGym(value, window.id), null);
   assert.deepEqual(value, once, "An old gym button consumed another window");
@@ -244,7 +244,7 @@ const ready = async () => { for (let i = 0; i < 10 && !finishPlay; i++) await ne
   assert.equal(selected.stats.charm, before.stats.charm + 2);
   assert.equal(selected.money, before.money, "Tokyo charged an existing member again");
   assert.equal(selected.flags._gym_member, true);
-  assert.deepEqual(selected.flags._fit_since, { chapter: 3, day: window.day });
+  assert.equal(selected.flags._fit_since, undefined);
   assert.equal(selected.flags._gym_stamina, (before.flags._gym_stamina || 0) + 1, "会員の運動で体力の上限が1上がる（#5577）");
   assert.equal(saves, 1);
   // SPV03: 一本目は今までの昼の場面。読み終えた回だけ、昼の束を次へ送る
@@ -326,4 +326,4 @@ for (const cancellation of ["abort", "cancelled", "load"]) {
   const once=copy(selected);assert.equal(await visit(window.id),false);assert.deepEqual(selected,once);
   storage.delete("suien_growth_preview");
 }
-console.log("PASS: Tokyo membership, one finite action, reservations, day-bound fit, once-only real stamina/growth, rest, interruption and LOAD boundaries");
+console.log("PASS: Tokyo membership, one finite action, reservations, shared gym stamina cap, once-only real stamina/growth, rest, interruption and LOAD boundaries");

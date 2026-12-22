@@ -709,7 +709,7 @@
         {
           "speaker": "minto",
           "face": "wink",
-          "text": "指名してくれた子には、ひみつのレシピ教えちゃう♡"
+          "text": "指名してくれた子には、みんとの好みも教えちゃう♡"
         },
         {
           "speaker": "minto",
@@ -724,12 +724,7 @@
         {
           "speaker": "minto",
           "face": "smile",
-          "text": "ピーチにミントをちょっとだけ。甘いのに、すーって抜けるの"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_hint_peach_sorbet",
-          "label": "みんと仕込み ピーチ×ミント"
+          "text": "最近のお気に入りは、ピーチとミント。甘いのに、すーって抜けるの"
         },
         {
           "type": "condition",
@@ -3490,77 +3485,6 @@
           "speaker": "",
           "face": "",
           "text": "受け取った一枚は、ほかのチェキとは別のポケットにしまった。"
-        }
-      ],
-      "branches": {},
-      "metadata": {
-        "bg": "res://assets/backgrounds/peppermint.png"
-      }
-    },
-    {
-      "dialogue_id": "minto_twoshot_half_heart",
-      "lines": [
-        {
-          "speaker": "minto",
-          "face": "smile",
-          "text": "ねえ、はじめくん。うちで2ショット、まだ撮ったことないよね？"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "並んで撮るやつ？ ……そういえば、ないかも"
-        },
-        {
-          "speaker": "minto",
-          "face": "wink",
-          "text": "じゃあ今日を、はじめくんの2ショット記念日にしよ♡"
-        },
-        {
-          "speaker": "minto",
-          "face": "smile",
-          "text": "記念日だから、今日のはみんとのおごりでーすっ♡"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "みんとはカメラをカウンターに置いて、セルフタイマーを押した。"
-        },
-        {
-          "speaker": "minto",
-          "face": "smile",
-          "text": "はじめくん、手かして！ 半分ずつでハートね♡"
-        },
-        {
-          "type": "show_cg",
-          "cg_id": "cg_minto_cheki_half_heart",
-          "effect": "cheki"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "撮れた写真の余白に、みんとが『2ショット 記念日♡』と書いた。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（半分ずつのハートって、思ったより照れるな）"
-        },
-        {
-          "speaker": "minto",
-          "face": "smile",
-          "text": "はい、どうぞ♡ 今日のこと、ちゃんと覚えといてね？"
-        },
-        {
-          "type": "buy_keepsake",
-          "item_id": "minto_cheki_half_heart"
-        },
-        {
-          "type": "hide_cg"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "受け取ったチェキを、財布の奥にそっとしまった。"
         }
       ],
       "branches": {},

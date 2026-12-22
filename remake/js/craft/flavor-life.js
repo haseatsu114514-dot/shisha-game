@@ -1,3 +1,4 @@
+import { elapsedMinutes, tournamentFormat } from "./tournament-format.js";
 // TH77〜82: 赤い葉。使用中の1枚だけが赤→茶→黒→消えると進む。
 // hp は次に使える赤い葉の残数。最後の赤が茶色になったら、その一台は失敗。
 // 耐久度（2026-12-20 オーナー仕様 / Astra 6.3 high 設計）: 開始時の葉の枚数は配合の耐久度
@@ -101,13 +102,15 @@ export function mixLeafCount(cs, flavorById = DB.flavorById) {
 
 /**
  * 未使用の葉に、配合の耐久度ぶんの枚数（容量）を適用する。
- * チュートリアルと、大会の葉量耐久（leaf.durability）が付いた一台は対象外（そちらが正）。
+ * 大会の葉量はダメージの進み方、銘柄の配合は枚数に反映。試遊専用の耐久設定は保持する。
  * 傷んだ葉の容量は変えない。配合が変わるたびに（未使用の間は）追随する。
  */
 export function applyLeafCapacity(cs, flavorById = DB.flavorById) {
   const leaf = cs?.leaf;
   if (!leaf || cs.mode === "tutorial") return leaf;
-  if (Number.isFinite(leaf.durability) && leaf.durability > 0) return leaf;
+  const format = tournamentFormat(cs);
+  if (format) leaf.durability = format.grams / 10;
+  else if (Number.isFinite(leaf.durability) && leaf.durability > 0) return leaf;
   if ((leaf.dmg ?? 0) > 0 || (leaf.steps ?? 0) > 0) return leaf;
   // 旧形式の葉（hp/burn だけで dmg と対応しない記録）は新品扱いに戻さず、そのまま触らない。
   const stages = leafStageIndexes(leaf);
@@ -135,6 +138,20 @@ export function ensureFlavorLife(cs, flavorById = DB.flavorById) {
   cs.leaf.startCount ??= cs.leaf.sizes.reduce((sum, s) => sum + s, 0);
   applyLeafCapacity(cs, flavorById);
   return cs.leaf;
+}
+
+/** 客席の15分につき標準の一吸いぶん。時間だけで最後の葉は失わない。
+ * 途中の再描画・再開で同じ区間のダメージを二重に加えない。
+ */
+export function advanceTastingTime(cs, round) {
+  if (!tournamentFormat(cs) || !round) return;
+  const leaf = ensureFlavorLife(cs);
+  const minutes = elapsedMinutes(cs, round);
+  const delta = minutes - (cs.tastedMinutes || 0);
+  if (delta <= 0) return;
+  cs.tastedMinutes = minutes;
+  const margin = Math.max(0, leafCapacityOf(leaf) - 1 - leaf.dmg);
+  applyLeafDamage(leaf, Math.min(delta / 15, margin * leaf.durability));
 }
 
 /** 使用中の葉を1段階進める（dmg を次の段階境界まで進めて同期する）。 */

@@ -4,6 +4,7 @@
 // 立ち位置: 今話している人だけを、体の中心で画面の中央に出す（2026-11-29 オーナー「縦画面は話者だけ出して」「センタリングを」）。
 // 大きさははじめ172cmを基準に固定（本体 1.18 倍・足元 1.38 倍）。身長差は spriteScale のずれの約6割。話す人が替わると短い出入りで入れ替える。
 import { el } from "../../core/util.js";
+import { setData, setFlag } from "../../core/dom-write.js";
 import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
@@ -16,7 +17,6 @@ import { phraseChunks } from "../../vn/text.js";
 import { SE } from "../../core/audio.js";
 
 const DEFAULT_ACC = "#c3b0ff";
-const CH1_PAKKI_DIALOGUES = new Set(["ch1_tournament_opening", "ch1_tournament_r1_end"]);
 const CH1_TOURNAMENT_WIDE_OPENERS = new Set([
   "ch1_tournament_served",
   "tournament_craft_1_serve",
@@ -149,11 +149,13 @@ export function createTalkScene(frame, refresh) {
       const art = view ? img : source;
       const aspect = art.naturalWidth / art.naturalHeight || 896 / 1200;
       const scale = 1 + (c.scale - 1) * 0.6;
-      // 煙の頭が人より広く、顔が低い。開会と準備のアナウンスでは高さを抑え、目と口をテロップの上へ。
-      const pakki = id === "pakki" && CH1_PAKKI_DIALOGUES.has(dialogue);
-      const imgH = pakki ? Math.min(h * 0.64, w * 0.84) : body * scale / c.h;
+      // ココタンは角炭全体が顔。靴先だけを本文枠の上端に重ね、手を広げても収まる幅で寄る。
+      const pakki = id === "pakki";
+      const baseline = pakki ? h - glass.offsetHeight + w * 0.025 : feet;
+      const visibleH = pakki ? Math.min(w * 0.95, baseline - w * 0.16) : body * scale;
+      const imgH = visibleH / c.h;
       const imgW = imgH * aspect;
-      const head = pakki ? h * 0.16 : feet - body * scale;
+      const head = baseline - visibleH;
       const top = head - (1 - c.b - c.h) * imgH;
       const flipped = !view && (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform));
       const axis = bodyAxis(art, c.ax);
@@ -161,7 +163,7 @@ export function createTalkScene(frame, refresh) {
       img.dataset.face = face;
       img.classList.toggle("flip", flipped);
       if (art.naturalWidth) {
-        img.style.transformOrigin = `${ax * 100}% 32%`;
+        img.style.transformOrigin = `${ax * 100}% ${pakki ? (1 - c.b) * 100 : 32}%`;
         Object.assign(img.style, { height: `${imgH}px`, left: `${w * 0.5 - imgW * ax}px`, top: `${top}px` });
       }
       const live = !!speaker && id === speaker;
@@ -210,9 +212,9 @@ export function createTalkScene(frame, refresh) {
     const shot = view ? view.portraitCg || view.cg : legacyCg();
     const on = !!shot;
     const { id, url, tall, opacity = 1 } = shot || {};
-    cg.hidden = !on;
+    setFlag(cg, "hidden", !on);
     // 提供・調整の引き絵では、実況の名前と声を残し、台に重なる立ち絵を外す。
-    actors.hidden = on || wideTournamentStage;
+    setFlag(actors, "hidden", on || wideTournamentStage);
     if (on && (cg.dataset.url !== url || cg.dataset.cg !== id)) {
       cg.dataset.url = url;
       cg.dataset.cg = id;
@@ -231,7 +233,9 @@ export function createTalkScene(frame, refresh) {
     const view = dialogueView();
     const src = view ? view.diagram : document.querySelector("#vn > .sd-diagram");
     const on = !!src;
-    diagram.hidden = !on;
+    // 講座中は立ち絵を滑らせない鍵（#5954。css/vn/shisha-diagram.css）。図解の表示と一緒に付け外しする。
+    frame.picture.classList.toggle("sumi-lesson", on);
+    setFlag(diagram, "hidden", !on);
     if (!on) {
       if (diagramSig) { diagram.replaceChildren(); diagramSig = ""; }
       return on;
@@ -316,7 +320,7 @@ export function createTalkScene(frame, refresh) {
     if (!box) return;
     const source = box.querySelector(".vn-text"), voice = box.querySelector(".vn-inner");
     const visible = !!voice && !voice.hidden && !!voice.textContent;
-    inner.hidden = !visible;
+    setFlag(inner, "hidden", !visible);
     for (const [from, to] of [[source, text], [visible ? voice : null, inner]]) {
       if (from?.childNodes.length === 1 && from.firstChild.nodeType === Node.TEXT_NODE
         && to.childNodes.length === 1 && to.firstChild.nodeType === Node.TEXT_NODE) {
@@ -357,14 +361,14 @@ export function createTalkScene(frame, refresh) {
     }
 
     syncText(box);
-    glass.dataset.kind = kind;
-    next.hidden = view ? !view.next : !box.querySelector(".vn-next")?.classList.contains("show");
+    setData(glass, "kind", kind);
+    setFlag(next, "hidden", view ? !view.next : !box.querySelector(".vn-next")?.classList.contains("show"));
 
     // ポスター棚は上の絵へ。決めた後は本編が外す（engine.js dropPosterShelf）。
     const shelf = view ? view.shelf : document.querySelector("#vn .vn-choices.posters.show > .vn-poster-swipe");
     if (shelf && shelf.parentNode !== frame.picture) frame.picture.append(shelf);
     const posters = !!frame.picture.querySelector(":scope > .vn-poster-swipe");
-    frame.root.dataset.posters = String(posters); // 選ぶ間はテロップと返事の札を隠す（css/vn/poster-swipe.css）
+    setData(frame.root, "posters", posters); // 選ぶ間はテロップと返事の札を隠す（css/vn/poster-swipe.css）
 
     // 返事
     const list = liveChoices();
@@ -398,11 +402,11 @@ export function createTalkScene(frame, refresh) {
       renderPick();
     }
     const choosing = list.length > 0;
-    choices.hidden = !choosing;
-    prompt.hidden = !(choosing && ask);
+    setFlag(choices, "hidden", !choosing);
+    setFlag(prompt, "hidden", !(choosing && ask));
     glass.classList.toggle("ask", choosing);
     glass.classList.toggle("prompting", choosing && !!ask);
-    frame.root.dataset.choosing = String(choosing);
+    setData(frame.root, "choosing", choosing);
 
     // 補助ボタン: 本編の操作（LOG・AUTO・SKIP・設定）。
     const commands = dialogueControls();
@@ -452,7 +456,7 @@ export function createTalkScene(frame, refresh) {
       frame.picture.append(bg, actors, scent, cg, diagram);
       scent.replaceChildren(); scent.hidden = true; scentSource = null;
       cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;
-      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = ""; frame.picture.classList.remove("sumi-lesson");
       frame.telop.append(name, glass, choices);
       nameSig = castSig = choiceSig = "^@";
       actors.replaceChildren();
@@ -475,7 +479,7 @@ export function createTalkScene(frame, refresh) {
       actors.replaceChildren();
       scent.replaceChildren(); scent.hidden = true; scentSource = null;
       cg.hidden = true; cg.replaceChildren(); delete cg.dataset.url;
-      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = ""; frame.picture.classList.remove("sumi-lesson");
       cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;
       frame.root.dataset.choosing = "false";
       delete frame.root.dataset.posters;

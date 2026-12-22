@@ -25,7 +25,7 @@ export const PORTRAIT_STILLS = new Set([
   "cg_minto_confession", "cg_tsumugi_confession", "cg_ageha_confession", "cg_mashiro_confession", "cg_rio_confession",
   "cg_hiyori_confession", "cg_samechan_confession", "cg_ending_tonari_night",
   // 正本照合済みの回想・絆の締めくくり（横の元絵が無いもの）。
-  "cg_ch4_master_keys",
+  "cg_ch4_master_keys", "cg_ch4_tsumugi_watch", "cg_ch4_tsumugi_congrats",
   "cg_ch3_volk_jam",
   "cg_ch4_longlong_pipe",
   "cg_bond_sumi",

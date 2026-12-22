@@ -76,6 +76,11 @@ try {
   // 読み上げ領域は台詞の live だけを見る（残り時間・戻り先の説明も .go-a11y）。読み上げるのは retry 反応の text。
   assert.match(await page.locator('.go-a11y[aria-live]:not(.go-time-announcement)').textContent(), /一緒に戻るぞ|絶滅回避|俺たちの大会へ/);
   await page.waitForFunction(() => window.__remake.state.tournament.attempts === 2, null, { timeout: 30000 });
+  await page.locator('[data-test="retry-craft"]').click();
+  await page.waitForFunction(() => window.__seen.includes('remake_round1_intro'));
+  const retryLines = await page.evaluate(() => window.__seen);
+  for (const scene of ['ch1_tournament_arrival', 'ch1_tournament_opening', 'tournament_craft_1_prestart'])
+    assert.equal(retryLines.filter(id => id === scene).length, seen.filter(id => id === scene).length, scene);
   console.log('PASS: tournament burn → immediate GAME OVER (no judging) → retry from the tournament start');
   await page.close();
 

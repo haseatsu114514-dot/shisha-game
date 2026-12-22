@@ -2,6 +2,11 @@
 import { clamp, el } from "../../../core/util.js";
 import { SE } from "../../../core/audio.js";
 import { DB } from "../../../core/data.js";
+import { state } from "../../../core/state.js";
+import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
+import { portraitHose } from "./hose.js";
+import { mountMouthpiece } from "./mouthpiece.js";
+import { heldTongFinish } from "./heat-tongs.js";
 import { renderPullLeaves } from "./pull-leaves.js";
 import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
@@ -95,12 +100,20 @@ export const pullView = {
   ],
   create({ cs } = {}) {
     const art = new URL("previews/portrait-stage/img/", document.baseURI);
+    const skin = equippedSkin(state, "hose");
+    function portrait(pose, file) {
+      const image = el("img", { src: new URL(`${file}.webp`, art).href, alt: "" });
+      const finish = pose === "stand" ? heldTongFinish() : portraitHose(image, pose, skin);
+      return el("div.vtc-pull-pose." + pose, [image, finish]);
+    }
     // 調整を吸わずに戻した結果では、ホースをくわえた絵ではなく、炭焼きと同じトングを持つ立ち姿（stand）にする
     const pic = el("div.vtc-pull-art", [
       el("div.vtc-pull-sky", { "aria-hidden": "true" }),
-      ...[["hold", "craft-pull-hajime"], ["rest", "craft-pull-hajime-exhale"], ["stand", "craft-coal-hajime"]].map(([pose, file]) =>
-        el("img." + pose, { src: new URL(`${file}.webp`, art).href, alt: "" })),
+      portrait("hold", "craft-pull-hajime"),
+      portrait("rest", "craft-pull-hajime-exhale"),
+      portrait("stand", "craft-coal-hajime"),
     ]);
+    const unmountMouthpiece = mountMouthpiece(pic, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
@@ -160,7 +173,6 @@ export const pullView = {
       layer?.destroy();
       layer = null;
       delete smoke.dataset.fullPlume;
-      delete smoke.dataset.rainbow;
       smoke.style.removeProperty("--plume-strength");
     }
     let lights;
@@ -207,19 +219,6 @@ export const pullView = {
         if (strength) {
           smoke.dataset.fullPlume = "";
           smoke.style.setProperty("--plume-strength", strength);
-        }
-        // 煙の量と寿命を変えず、虹は吐き始めから順に色を送る。
-        if (detail.tone === "optimal") {
-          smoke.dataset.rainbow = "";
-          const colors = [[[1,.34,.51], [1,.69,.25]], [[1,.9,.42], [.3,1,.78]], [[.29,.86,1], [.7,.48,1]]];
-          if (dragon) {
-            // 曲線を分割すると吐き始めに戻るので、尾・胴・頭の順に色を渡す。
-            for (const b of breaths) b.colors = colors[b.delay < .4 ? 0 : b.delay < .9 ? 1 : 2];
-          } else {
-            const plume = breaths.shift();
-            breaths.unshift(...colors.map((pair, i) => ({ ...plume, vivid: true, colors: pair,
-              dur: plume.dur / 3, delay: i * plume.dur / 3 })));
-          }
         }
         layer = smokeLayer(smoke, {
           zIndex: 1, className: dragon ? "pull-smoke dragon" : "pull-smoke", gridScale: .5,
@@ -294,6 +293,7 @@ export const pullView = {
       pic, ctrl, spots: { gauge: [legend, gauge] },
       leave() {
         lights?.dispose();
+        unmountMouthpiece?.();
         clearAlertTimers();
         clearPlume();
         document.removeEventListener("visibilitychange", leaveHiddenPull);

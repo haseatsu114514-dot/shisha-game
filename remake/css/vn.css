@@ -126,10 +126,17 @@ body[data-scene-mood="dread"] #bg::after { content: ""; position: absolute; inse
 .portrait[data-pos="right"] { left: 70%; }
 .portrait.enter { opacity: 0; translate: 0 24px; }
 .vn-skip .portrait { transition: none; }
+/* スミさんの講座（#5954）: 図解が出ている間は立ち絵を滑らせず、完成位置でフェードだけにする。
+   left の付け替え（中央→左など）も滑らせない。鍵は engine.js が図解の表示中だけ付ける .sumi-lesson。 */
+#vn.sumi-lesson .portrait { transition: filter 0.25s ease, opacity 0.22s ease; }
+#vn.sumi-lesson .portrait.enter { translate: 0 0; }
+#vn.sumi-lesson .portrait.active.enter { translate: 0 -3px; }
 
 /* つむぎの二つのヤンデレ顔に、立ち絵の輪郭に沿って赤紫の力が立ち上る。 */
-.vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="left"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 30%; }
-.vn-portraits:has(> .portrait[data-speaker="tsumugi"][data-pos="right"]:is([data-face="yandere"], [data-face="baito_yandere"])) { --aura-x: 70%; }
+/* 立ち位置は engine.js の layoutPortraits が親へ書く。:has() の中で [data-pos] を見ると、吸い出しの針（毎コマ data-pos を書く）が動くたびに
+   ページ全体の見た目が計算し直しになる。毎コマ変わる属性は :has() の条件に使わない。 */
+.vn-portraits[data-tsumugi="left"] { --aura-x: 30%; }
+.vn-portraits[data-tsumugi="right"] { --aura-x: 70%; }
 .vn-portraits:has(> .portrait[data-speaker="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter))::before,
 .vt-actors:has(> .vt-actor[data-id="tsumugi"]:is([data-face="yandere"], [data-face="baito_yandere"]):not(.enter, .leave))::before {
   content: "";

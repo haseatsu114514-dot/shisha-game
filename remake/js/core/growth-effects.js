@@ -1,4 +1,5 @@
 // 通常のマス・色の台座の実効値。仮置きは含めず、確定した有効なIDを一度だけ数える。
+import { careRecords, careRounds } from "../craft/tournament-format.js";
 import { growthEnabled } from "./growth-mode.js";
 import { NODE_BY_ID, isCoreStat } from "./growth-board-layout.js";
 import { STAT_SQUARES, SQUARE_PERKS, PERK_TIERS, GATE_TIER, NOTABLES, SKILLS, LESSONS, FEATURES } from "./growth-board-data.js";
@@ -17,7 +18,7 @@ export const LESSON_TUNING = Object.freeze({
   mix: 4, lavenderSleep: .2, single: 4, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5,
   callingSales: 1000, callingChance: 5, grapeReception: 2, volkIdeal: .4, dragonFinish: .6,
   precision: 1.2, crimson: 1.2, precisionCap: 2, stageOverlap: .36,
-  mashiroDiscount: .15, discoveryTolerance: 17,
+  mashiroDiscount: .15, freshMix: 1.5,
 });
 /** 人のマス（旧 授業）は灯したその場で身につく（SBD163。前は対面で相談を終えた記録も要った） */
 export const growthLesson = (s, id) => growthEnabled() && lessonIds.has(id)
@@ -158,7 +159,7 @@ export function growthCritical(s, error, width, { tutorial = false, automatic = 
 /** 一つ前の確定工程の手応えだけを読む。基礎点を一台へ保存し、再評価・LOADで積み増さない。 */
 export function settleGrowthPhase(s, cs, key, result, precise = false) {
   if (!growthSkill(s,"K16") || cs.mode !== "tournament" || !result || !Number.isFinite(result.score)) return result?.score;
-  const sequence = ["mix", ...(cs.holes?.skipped ? [] : ["holes"]), "heat", "steam", "pull", "care1", "care2"];
+  const sequence = ["mix", ...(cs.holes?.skipped ? [] : ["holes"]), "heat", "steam", "pull", ...Array.from({ length: careRounds(cs) }, (_, i) => `care${i + 1}`)];
   const index = sequence.indexOf(key);
   if (index < 0) return result.score;
   const base = Number.isFinite(result.growthBaseScore) ? result.growthBaseScore : result.score;
@@ -183,7 +184,7 @@ export function useGrowthInsurance(s, cs, kind) {
 /**
  * 手動のジャストだけを総合へ。穴数・炭数の多い配置でも満点を同じにする。
  * キルショットを穴・炭・吸い方に等分し、吸い方は初回2口分、調整は各1口分まで。
- * 紅蓮との合計は一台の上限を設け、工程点やジャスト帯には触れない。
+ * 紅炎との合計は一台の上限を設け、工程点やジャスト帯には触れない。
  */
 export function precisionBonuses(s, cs) {
   const none = { precision: 0, crimson: 0 };
@@ -194,7 +195,8 @@ export function precisionBonuses(s, cs) {
   const fraction = (result, count) => count > 0 ? Math.min(1, hits(result) / count) : 0;
   const heat = fraction(cs.heat, cs.heat?.timings?.length);
   const holes = cs.holes?.skipped ? 0 : fraction(cs.holes, cs.holes?.targets);
-  const draw = (Math.min(2, hits(cs.pull)) + Math.min(1, hits(cs.careHistory?.[0])) + Math.min(1, hits(cs.careHistory?.[1]))) / 4;
+  const care = careRecords(cs);
+  const draw = (Math.min(2, hits(cs.pull)) + care.reduce((sum, record) => sum + Math.min(1, hits(record)), 0)) / (2 + care.length);
   // 総合の表示単位（0.1点）で計算。最初の1回も結果に出す。
   const unit = LESSON_TUNING.precision * 10 / 3;
   const crimson = red ? Math.round(LESSON_TUNING.crimson * 10 * heat) : 0;

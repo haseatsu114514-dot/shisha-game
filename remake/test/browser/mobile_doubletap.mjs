@@ -2,6 +2,7 @@
 // These are Chromium checks, not evidence of iOS Safari gesture recognition.
 import assert from "node:assert/strict";
 import http from "node:http";
+import { aimFoil, startFoil } from "./foil_input.mjs";
 import { readFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -122,11 +123,12 @@ try {
     await page.evaluate(async () => { void window.__remake.dev.drill("holes"); });
     await page.locator('[data-test="hole-start"]').waitFor({ state: "visible", timeout: 20000 });
     await recordStable("mini-game template repeated taps", () => repeat(page.locator(".ht-option").first()));
-    await page.locator('[data-test="hole-start"]').click();
-    await page.locator('[data-test="hole-punch"]').waitFor({ state: "visible" });
-    await page.waitForTimeout(4000); // countdown
+    // 見送り後も同じ目印を往復するので、秒数で決め打ちせず針と目印を合わせてから連打する。
+    await startFoil(page);
+    await aimFoil(page);
     await recordStable("mini-game pointer input", () => repeat(page.locator('[data-test="hole-punch"]'), 2));
-    // #2937: 素早い連打は浅すぎて穴にならず、へこみだけが残る。どちらも実際の入力として記録される。
+    await page.clock.resume();
+    // 最初のタップで浅い穴も記録される。空打ちだけでは成功にしない。
     assert(await page.locator(".foil-holes .foil-hole, .foil-dents .foil-dent").count() > 0, "real mini-game records punches");
     assert.equal(await page.locator(".foil:not(.ht-preview)").evaluate(el => getComputedStyle(el).touchAction), "none", "mini-game drag policy preserved");
     await boot(); // fresh document stops the mini-game timers, same isolated save

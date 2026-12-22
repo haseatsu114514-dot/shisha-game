@@ -27,6 +27,7 @@ import { captureChapterStart, ChapterSaveError } from "../core/chapter-save.js";
 import { STORY_BGM } from "../core/story-audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { CH5_PROLOGUE, CH5_LEGACY_PROLOGUE, CH5_TSUMUGI_ROUTE, chapterFivePrologue } from "./ch5-prologue.js";
+import { recordDubaiReturn } from "./ch5-travel.js";
 import { SUMI_TRIAL_IDS, sumiTrialRecall } from "./ch5-sumi-trial.js";
 
 export { CH5_PROLOGUE, CH5_LEGACY_PROLOGUE, CH5_TSUMUGI_ROUTE, chapterFivePrologue };
@@ -74,7 +75,7 @@ export const CH5_SCENE_BG = Object.freeze({
   ch5_timeout: "bg_tonari_inside_night",             // 仮置き bg
   ch5_lab_intro: "bg_doctor_lab",                    // #5525 博士の研究所（柚ヶ谷のはずれ）
   ch5_lab_challenge: "bg_shisha9000",                // #5525 研究所から挑む（9000と向き合う）
-  ch5_deadline: "bg_shisha9000",                     // #5525 90日目の強制の勝負
+  ch5_deadline: "bg_tonari_inside_day",               // #5525 休業の札を掛け、店で博士の電話を取る
   ch5_match_day_arrival: "bg_tonari_inside_day",      // 台本の会場到着まで休業日の tonari・昼
   ch5_copy_first_cup: TOURNAMENT_VENUE_BG[5],
   ch5_relationship_before_second_cup: TOURNAMENT_VENUE_BG[5],
@@ -506,6 +507,19 @@ export function chapterFiveDeadlineDue(value) {
   let progress;
   try { progress = chapterFiveProgress(value); } catch { return false; } // 画面を出すだけの判定なので、読めない保存では止めない
   return progress.part === "free";
+}
+
+/** 期限の朝は日常の行動枠を使わずに帰郷する。電話の読了後や会場入り直後の旧保存も店にそろえる。 */
+export function returnForChapterFiveDeadline(value) {
+  if (!chapterFiveDeadlineReached(value)) return null;
+  const from = value.flags._ch2_region;
+  if (from !== "tokyo" && from !== "dubai") return null;
+  const { part, matchDay } = chapterFiveProgress(value);
+  const due = part === "free" || part === "match" || (part === "scheduled" && value.day >= matchDay);
+  if (!due) return null;
+  if (from === "dubai") recordDubaiReturn(value); // 既に往復分の切符を使っている
+  value.flags._ch2_region = "home";
+  return from;
 }
 
 /** 博士に連絡できるようになった時の知らせ（試作を終えた時に一度）。 */

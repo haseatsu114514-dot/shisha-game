@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DB } from "../js/core/data.js";
+import { formatForChapter } from "../js/craft/tournament-format.js";
 import { temperatureBands } from "../js/craft/temperature-model.js";
 import { naruTastingCategory, naruTastingLine } from "../js/craft/naru-tasting.js";
 import { recognitionId } from "../js/craft/recognition.js";
 import { hajimeServedState, tournamentStoryDialogue } from "../js/craft/tournament-story-data.js";
 import { goodPointOf, GOOD_POINT_LINES } from "../js/craft/advice.js";
 
-// 審査待ちのなるの一言が、提供＋2回調整の実績区分と一致すること。直前の試飲演出とも食い違わないこと。
+// 審査待ちのなるの一言が、提供＋規定回数の調整の実績区分と一致すること。直前の試飲演出とも食い違わないこと。
 DB.flavorById = { lemon: { short_name: "AH レモン", heat_tolerance: 1 }, mint: { short_name: "AH ミント", heat_tolerance: 1 } };
 Object.assign(DB.dialogues, Object.fromEntries(
   JSON.parse(fs.readFileSync(new URL("../../data/dialogue/tournament_craft.json", import.meta.url))).dialogues.map(d => [d.dialogue_id, d])));
@@ -23,6 +24,22 @@ const recovered = { ...base, pull: cold, careHistory: [cold, good] };
 const offbandHot = { ...base, pull: good, careHistory: [good, hot] };
 const offbandCold = { ...base, pull: good, careHistory: [good, cold] };
 const legacy = { ...base, pull: good, careHistory: [good] }; // 旧セーブ・記録不足
+
+// 規定の回数を終えたときだけ、試飲・なるの一言・結果画面を「安定」で揃える。
+for (const chapter of [1, 2, 3, 4]) {
+  const tournamentFormat = formatForChapter(chapter);
+  const cs = { ...base, chapter, tournamentFormat, pull: good, careHistory: Array(tournamentFormat.rounds).fill(good) };
+  assert.equal(naruTastingCategory(cs), "steady");
+  assert.equal(recognitionId(cs), "steady");
+  if (chapter !== 4) assert.match(tastingText(cs), /最後まで届けた/);
+  cs.pull = cold;
+  assert.equal(naruTastingCategory(cs), "recovered");
+  assert.equal(recognitionId(cs), "recovered");
+  if (chapter !== 4) assert.match(tastingText(cs), /最後の調整で戻した/);
+  cs.careHistory.pop();
+  assert.equal(naruTastingCategory(cs), "unknown");
+  if (chapter !== 4) assert.match(tastingText(cs), /提供後の変化/);
+}
 
 assert.equal(naruTastingCategory(steady), "steady");
 assert.equal(naruTastingCategory(recovered), "recovered");
