@@ -12,6 +12,12 @@ const raw = readJson("data/relationship_digests.json");
 const scenes = new Map(fs.readdirSync(new URL("data/dialogue/", root)).filter(f => f.endsWith(".json"))
   .flatMap(f => readJson(`data/dialogue/${f}`).dialogues || []).map(s => [s.dialogue_id, s]));
 const characters = new Set(readJson("data/characters.json").map(c => c.id));
+// 友人の一服は台本ファイルではなく remake/data/friends.json の hangouts を合成再生する（daily/bonds.js）。
+// 台本IDは remake_friend_<相手>_<回番号>。実在（相手と回番号の範囲）は friends.json で確かめる。
+const friendHangouts = new Map();
+for (const [char, f] of Object.entries(readJson("remake/data/friends.json").friends || {})) {
+  (f.hangouts || []).forEach((_, i) => friendHangouts.set(`remake_friend_${char}_${i + 1}`, char));
+}
 
 // 場面内のすべての行（分岐・入れ子を含む）。
 const rows = node => {
@@ -34,8 +40,12 @@ for (const d of raw.digests) {
   assert(characters.has(d.char_id), `${d.id}: unknown char ${d.char_id}`);
   assert(AFFINITY_CHARACTERS.includes(d.char_id) || d.char_id === "sumi", `${d.id}: ${d.char_id} は好感度の相手ではない`);
   const scene = scenes.get(d.dialogue_id);
-  assert(scene, `${d.id}: missing scene ${d.dialogue_id}`);
-  assert(!scene.metadata?.preview_only, `${d.id}: ${d.dialogue_id} は未接続のプレビュー`);
+  if (friendHangouts.has(d.dialogue_id)) {
+    assert.equal(friendHangouts.get(d.dialogue_id), d.char_id, `${d.id}: 一服の相手が台本IDと違う`);
+  } else {
+    assert(scene, `${d.id}: missing scene ${d.dialogue_id}`);
+    assert(!scene.metadata?.preview_only, `${d.id}: ${d.dialogue_id} は未接続のプレビュー`);
+  }
   assert(typeof d.title === "string" && d.title && width(d.title) <= TITLE_MAX, `${d.id}: title は全角${TITLE_MAX}字まで`);
   for (const key of ["talk", "parting", "impression"]) {
     const text = d[key];
@@ -49,7 +59,7 @@ for (const d of raw.digests) {
     if (d[field] === undefined) continue;
     assert(Array.isArray(d[field]) && d[field].length, `${d.id}: ${field} は空でない配列`);
     for (const key of d[field]) {
-      assert(Object.hasOwn(scene.branches || {}, key) || scenes.has(key), `${d.id}: ${d.dialogue_id} に枝 ${key} が無い`);
+      assert(scene && (Object.hasOwn(scene.branches || {}, key) || scenes.has(key)), `${d.id}: ${d.dialogue_id} に枝 ${key} が無い`);
     }
   }
   if (!byDialogue.has(d.dialogue_id)) byDialogue.set(d.dialogue_id, []);
@@ -57,6 +67,7 @@ for (const d of raw.digests) {
 }
 for (const [dialogueId, list] of byDialogue) {
   const scene = scenes.get(dialogueId);
+  if (!scene) continue; // 一服（friends.json の合成再生）は枝も大会前後も無い。実在は上の検査で確かめた。
   // 枝の無い既定の件は1つまで。同じ枝を2件で取り合わない。
   assert(list.filter(d => !d.branches).length <= 1, `${dialogueId}: 既定の件が2つ以上`);
   const claimed = list.flatMap(d => d.branches || []);
