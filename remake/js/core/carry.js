@@ -575,6 +575,8 @@ export const FLAG_EXACT_RULES = [
   ["_kuji_seen", "ui"],
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
   ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色、B賞と交流のマウスピースの所持・選択。
+  ["_kuji_handle_skin", "unlock"], // ラストワンのハンドルスキンの所持・選択。
+  ["_kuji_last_one_retro_v1", "unlock"], // 黒宵スキンの遡及付与を一度だけにする印。周回で消えると降格賞品が別入手経路になる。
   ["_kumicho_sento_introduced", "person"],
   ["_last_night", "progression"],
   ["_legacy_mint_tournament", "progression"],
