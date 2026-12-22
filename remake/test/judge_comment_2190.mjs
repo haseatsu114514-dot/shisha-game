@@ -266,9 +266,11 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
   assert.equal(mixFinish(make({ mint: 12 }, [.5, .5])).mixScore, 100);
   assert.equal(mixFinish(make({ mint: 6, coconut: 6 }, [.5, .5])).mixScore, 100);
   const sorbet = make({ peach: 8, mint: 4 }, [.5]);
-  assert.match(taste(sorbet, 2), /桃のシャーベット/);
+  // サンプルレシピと同じ配合でも、審査員はその連想を言わない。印象に残った味だけを話す（RCE08）
+  assert(DB.recipes.some(r => r.impression === "桃のシャーベット" && r.flavors.length === 2 && r.ratio.peach === 3));
+  assert.match(taste(sorbet, 2), /甘さが印象に残った/);
   // 白紙の味カード（伏せて提供）は煙幕に替えた（AYS01）。旧保存に残る印では配合の印象を伏せない。
-  assert.match(taste({ ...sorbet, blindService: true }, 2), /桃のシャーベット/);
+  assert.equal(taste({ ...sorbet, blindService: true }, 2), taste(sorbet, 2));
   assert.doesNotMatch(taste(make({ peach: 6, mint: 6 }, [.5]), 2) || "", /シャーベット/);
   assert.equal(mixFinish({ ...sorbet, failed: true }), null);
   const legacy = saved(sorbet);
@@ -288,7 +290,7 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
     assert.equal(taste(cs, 2), null);
     assert.equal(mixFinish(cs), null);
   }
-  console.log("PASS: saved mix impressions, change and continuity, personal associations, best two, old saves");
+  console.log("PASS: saved mix impressions, change and continuity, no sample associations, best two, old saves");
 }
 
 // 投票は準備が1、重視回は準備が0。提供時の記録を読み、現在の完成品の数値で書き換えない。

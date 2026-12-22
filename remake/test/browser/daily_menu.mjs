@@ -29,7 +29,6 @@ async function setup(page, { growth = false } = {}) {
     s.lovers = ["tsumugi"];
     s.flavorStock = { mint: 44, lemon: 50, double_apple: 12 };
     s.flavorMastery = { mint: 20, lemon: 7 };
-    s.recipes = { sumi_basic: { day: 3 } };
     s.keepsakes = ["minto_first_cheki"];
     s.owned.push("suyaki_minto");
     s.relationshipMemories = ["sumi_heat"];
@@ -171,9 +170,8 @@ await suite("daily-menu", async (check) => {
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const s = core.newGame();
-      Object.assign(s, { phase: "daily", day: 5, slot: 0 });
+      Object.assign(s, { phase: "daily", day: 5, slot: 0, flavors: ["double_apple"] });
       s.met.sumi = true;
-      s.recipes = { sumi_basic: { day: 3, home: true } };
       core.save(); core.load();
       void (await import("./js/daily/status.js")).openStatus();
     });
@@ -277,6 +275,7 @@ await suite("daily-menu", async (check) => {
     assert.equal(await page.locator(".dmenu .dm-flavor").count(), 3);
     assert.match(await page.locator(t("menu-flavor-mint")).innerText(), /44g[\s\S]*Lv\.3/);
     await page.locator(t("menu-group-recipes")).click();
+    await page.locator(t("sample-leaf-double_apple")).click();
     await page.locator(t("recipe-sumi_basic")).click();
     await page.locator(t("recipe-detail")).waitFor();
     await page.locator(t("menu-config")).click();

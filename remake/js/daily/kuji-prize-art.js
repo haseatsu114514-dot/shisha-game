@@ -7,6 +7,9 @@ import { equipmentArtwork, flavorPackageArt } from "./shop.js";
 import { shopEl, shopCrop } from "./shop-elements.js";
 import { generatedFlavorArt } from "./shop-product-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
+import { TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS } from "../core/tool-skins.js";
+import { hosePreview } from "../looks/vertical/hose-preview.js";
+import { tongPreview } from "../looks/vertical/craft/heat-tongs.js";
 
 /** 原画の box の範囲だけを、size の正方形に収めて見せる */
 function windowImg(url, [x, y, w, h], [fullW, fullH], size) {
@@ -45,6 +48,24 @@ function leaf(id, size, sheet) {
 /** 景品の絵。size は絵を収める正方形の一辺（px） */
 export function prizeArt(prize, size = 220, sheet = false) {
   const make = sheet ? shopEl : el;
+  if (prize.type === "skin" && prize.skinId) {
+    // ラストワンのスキン札は、装備画面と同じ見せ方（マウスピース・ハンドルは絵、色はプレビュー）で出す。
+    const skin = MOUTHPIECES[prize.skinId] || HANDLE_SKINS[prize.skinId];
+    if (skin) {
+      const frame = make("span.kj-art-img", { style: { width: `${size}px`, height: `${size}px` } });
+      const image = make("img", { alt: "", decoding: "async", draggable: "false", src: skin.image,
+        onerror: () => frame.replaceWith(giftBox(make)) });
+      frame.append(image);
+      return frame;
+    }
+    const paint = TOOL_SKINS[prize.skinId];
+    if (paint) {
+      const holder = make("span.kj-art-img", { style: { width: `${size}px`, height: `${size}px` } });
+      holder.innerHTML = paint.tool === "tongs" ? tongPreview(paint) : hosePreview(paint);
+      return holder;
+    }
+    return giftBox(make);
+  }
   if (prize.equipId) {
     // 炭は箱で、それ以外は店と同じ基本形・仕上げで見せる。
     const item = DB.equipById?.[prize.equipId];

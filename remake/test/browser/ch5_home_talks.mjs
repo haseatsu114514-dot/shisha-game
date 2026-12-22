@@ -160,7 +160,10 @@ await suite("ch5-home-talks", async check => {
     assert.match(await logText(page), /兄弟の盃でさ/);
     assert.equal(state.money, before.money - 3000);
     assert.equal(state.finales.kumicho.route, "friend");
-    assert.equal(state.owned.filter(x => x === "suyaki_kumicho").length, 1);
+    assert(!state.owned.includes("suyaki_kumicho"));
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_kumicho_a, true);
+    assert.equal(state.flags._kuji_tool_skins.unlocked.bond_kumicho_b, undefined);
+    assert.equal(state.flavorStock.dragonfruit, (before.flavorStock?.dragonfruit || 0) + 50);
     assert(state.flags._lime_contact_kumicho);
     assert.equal(state.flags._ch2_read_ch2_kumicho_fifth, undefined, "過去の会話を既読にしない");
   });

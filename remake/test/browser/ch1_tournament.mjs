@@ -888,11 +888,17 @@ await suite("ch1-tournament", async check => {
     const tied = await page.evaluate(async small => {
       const { judgeRivalBattle, rivalBaseline } = await import("./js/daily/rival-battle.js");
       const { playDuelResult } = await import("./js/chapters/battle-versus.js");
-      const state = { chapter: 1, day: 8, growth: { level: 5 }, weatherSeed: 1240 };
-      const score = rivalBaseline("naru", state);
-      const cs = { holes: { score }, heat: { score }, careHistory: [{ score }, { score }],
-        pull: { score: 82, impression: { sweetness: small ? 1 : 4.5 } } };
-      const m = judgeRivalBattle(cs, { craftQuality: score, drawFeel: small ? "軽い" : "普通" }, "naru", state);
+      const match = chapter => {
+        const state = { chapter, day: 8, growth: { level: 5 }, weatherSeed: 1240 };
+        const score = rivalBaseline("naru", state);
+        const cs = { holes: { score }, heat: { score }, careHistory: [{ score }, { score }],
+          pull: { score: 82, impression: { sweetness: small ? 1 : 4.5 } } };
+        return judgeRivalBattle(cs, { craftQuality: score, drawFeel: small ? "軽い" : "普通" }, "naru", state);
+      };
+      // 第1章のなるは出来の差だけで決まる（#5938）。出来が並べば、好みで票は割れず3人とも見送る
+      const first = match(1).counts;
+      if (first.hajime || first.rival || first.abstain !== 3) throw Error(`第1章のなるの同点で票が割れた: ${JSON.stringify(first)}`);
+      const m = match(3);
       window.duelResult = playDuelResult("naru", m, () => true).then(() => m);
       return m;
     }, small);

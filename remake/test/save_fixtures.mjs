@@ -94,7 +94,7 @@ assert.equal(loaded.inbox[0].read, true);
   const merged = { double_apple: 5, mint: 3, strawberry: 4 };
   const flavorStock = { ...mix, double_apple: 10, dobaj_mint: 7, afsahr_strawberry: 12, cool_mint: 0 };
   const flavorMastery = { mint: 36, dobaj_mint: 24, double_apple: 6, absal_double_apple: 18, strawberry: 48, afsahr_strawberry: 32 };
-  const old = { ...core.newState(), flavorStock, flavors: Object.keys(flavorStock), flavorMastery,
+  const old = { ...core.newState(), schema: 35, flavorStock, flavors: Object.keys(flavorStock), flavorMastery,
     kuji: { g1000: { order: [1, 0], drawn: 1, prizes: [
       { type: 'flavor', flavorId: 'strawberry', name: 'AF ストロベリー（5g）', grams: 5 },
       { type: 'flavor', flavors: [{ id: 'dobaj_mint', grams: 6 }, { id: 'mint', grams: 3 }] },
@@ -125,7 +125,7 @@ assert.equal(loaded.inbox[0].read, true);
   const { flags, tournament } = migrated;
   assert.deepEqual(migrated.staffPractice.used, { mint: 5 });
   assert.equal(flags._prep_flavor, 'strawberry');
-  assert.deepEqual(flags._home_research.berry, { short: 'strawberry', long: 'mint', mix: merged });
+  assert.equal(flags._home_research, undefined, '廃止した研究ノートは片付ける（RCE08）');
   const attempt = flags._ch2_tournament;
   for (const record of [attempt.craft, flags._craft_practice_runs[0], flags._craft_last_preparation.trial, flags._ch5.secondCup]) {
     assert.deepEqual(record.mix, merged);

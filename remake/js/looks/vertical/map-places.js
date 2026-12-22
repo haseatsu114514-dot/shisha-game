@@ -76,11 +76,14 @@ const SQUARE_PINS = {
   },
 };
 // 橙須の高架駅案01（#5515）。SHISHARKはアーケード東脇の青いひさしの店。配送車は問屋の裏手。
+// #5959: 端のスポットを内側へ寄せた。Dr.fookahは左上端から商店街（アーケード北側の店舗列）の中へ移し、
+// PEPPERMINTは絵に描かれた自店の建物の店先まで少し下げた（建物自体は元からその場所にある）。
+// ジム・休憩所・C.STATION・第5章の2点も端から内側へ寄せた。観音堂は本堂の屋根のまま（東の木立は屋根ではない）。
 const OSU_STATION_PINS = {
-  shop: [14, 15], minto: [46, 15], cafe: [36, 32], choizap: [87, 33], axe_bar: [61.5, 40],
-  tonari: [14.5, 64], kannon: [29.5, 62], naru: [79, 66], adam: [34, 80], c_station: [57, 87], rest: [84, 86],
+  shop: [59, 58], minto: [46, 20], cafe: [36, 32], choizap: [83.5, 34], axe_bar: [61.5, 40],
+  tonari: [16, 63], kannon: [29.5, 62], naru: [76, 62.5], adam: [34, 80], c_station: [57, 83.5], rest: [76, 83.5],
   station: [23, 39], shishark: [48.5, 62.5],
-  ch5_to_tokyo: [27, 16], ch5_call: [92, 76],
+  ch5_to_tokyo: [27.5, 23.5], ch5_call: [84.5, 74.5],
 };
 // 出張先は依頼の内容によらず、商店街の南東に置く。
 export const osuStationPinPosition = (id, destinationType) =>

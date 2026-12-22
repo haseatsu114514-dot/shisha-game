@@ -27,7 +27,7 @@ export async function suite(name, run, {
   roamers = false,
   // 店番（tonari のフロア営業・TFL62）。シフトを通り過ぎるだけの検査では回さない（すぐ早じまい・チュートリアルは飛ばした扱い）。店番の検査だけ true
   floorGame = false,
-  // 初めての買い物で出る、レシピ帳の見本への案内（daily/shop.js・#5265）。案内そのものの検査だけ true
+  // 初めての買い物で出る、サンプルレシピへの案内（daily/shop.js・#5265）。案内そのものの検査だけ true
   recipeGuide = false,
   // 選ぶ工程の初回説明（#3028 説明→ボタンの段階表示）。専用スイートだけ出す
   stepIntro = false,

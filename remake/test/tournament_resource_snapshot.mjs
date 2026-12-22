@@ -11,7 +11,7 @@ const legacy = {
 }`,
   resources: `export function resources(value) {
   return JSON.parse(JSON.stringify({ flavorStock: value.flavorStock, stamina: value.stamina,
-    equip: value.equip, recipes: value.recipes, stats: value.stats }));
+    equip: value.equip, stats: value.stats }));
 }`,
   restoreResources: `export function restoreResources(value, snapshot) {
   for (const [key, data] of Object.entries(JSON.parse(JSON.stringify(snapshot)))) value[key] = data;
@@ -31,7 +31,7 @@ const outcome = action => {
 };
 const resourceState = chapter => ({ chapter, day: 42, weatherSeed: 7317, flags: {},
   flavorStock: { citrus: 20, mint: 10 }, stamina: 78, equip: { bowl: { id: "suyaki" } },
-  recipes: [{ mix: ["citrus", "mint"] }], stats: { sense: 15 }, money: 5000,
+  stats: { sense: 15 }, money: 5000,
   contacts: ["sumi"], inbox: [{ id: "existing" }] });
 let comparisons = 0;
 const same = (a, b, label) => { assert.deepEqual(a, b, label); comparisons++; };
@@ -53,7 +53,7 @@ for (const chapter of [2, 3]) {
     NaN, Infinity, new Date("2026-01-01T00:00:00Z"), () => 1, Symbol("missing"), 1n, circular];
   const inputs = [{}, undefined, null, 0, false];
   for (const atom of atoms) {
-    for (const key of ["flavorStock", "stamina", "equip", "recipes", "stats"]) inputs.push({ [key]: atom });
+    for (const key of ["flavorStock", "stamina", "equip", "stats"]) inputs.push({ [key]: atom });
   }
   for (const input of inputs) {
     freeze(input);
@@ -61,11 +61,10 @@ for (const chapter of [2, 3]) {
   }
   const original = freeze(resourceState(chapter));
   const captured = actual.resources(original);
-  same(captured, oracle.resources(original), "five resource fields only");
-  assert.deepEqual(Object.keys(captured), ["flavorStock", "stamina", "equip", "recipes", "stats"]);
-  captured.equip.bowl.id = "changed"; captured.recipes[0].mix.push("tea");
+  same(captured, oracle.resources(original), "four resource fields only");
+  assert.deepEqual(Object.keys(captured), ["flavorStock", "stamina", "equip", "stats"]);
+  captured.equip.bowl.id = "changed";
   assert.equal(original.equip.bowl.id, "suyaki");
-  assert.deepEqual(original.recipes[0].mix, ["citrus", "mint"]);
 
   for (const snapshot of [...atoms, {}, { stamina: undefined, equip: null, stats: false },
     { arbitrary: { nested: [1, 2] }, money: 0 }]) {
@@ -81,12 +80,15 @@ for (const chapter of [2, 3]) {
     same(outcome(() => actual.restoreResources(target, { stamina: 0 })),
       outcome(() => oracle.restoreResources(target, { stamina: 0 })), "invalid restore target");
   }
-  const snapshot = freeze({ arbitrary: { nested: [1] }, recipes: [{ mix: ["tea"] }] });
+  const snapshot = freeze({ arbitrary: { nested: [1] }, stats: [{ mix: ["tea"] }] });
   const restored = {};
   actual.restoreResources(restored, snapshot);
-  restored.arbitrary.nested.push(2); restored.recipes[0].mix.push("mint");
+  restored.arbitrary.nested.push(2); restored.stats[0].mix.push("mint");
   assert.deepEqual(snapshot.arbitrary.nested, [1]);
-  assert.deepEqual(snapshot.recipes[0].mix, ["tea"]);
+  assert.deepEqual(snapshot.stats[0].mix, ["tea"]);
+  // 前の版のスナップショットに残るレシピの記録は、保存へ戻さない（RCE08）
+  const older = {}; actual.restoreResources(older, { stamina: 5, recipes: { mix_001: { day: 3 } } });
+  same(older, { stamina: 5 }, "retired recipe records stay out");
   actual.restoreResources(restored, snapshot);
   same(restored, snapshot, "restore does not share nested references and can repeat");
 
@@ -117,7 +119,7 @@ for (const chapter of [2, 3]) {
   // JSON経由の旧SAVEを含む中断/再開・工程確定・失敗後再戦を両章で比較。
   const run = (api, missingKeys = false) => {
     let state = resourceState(chapter);
-    if (missingKeys) { delete state.equip; delete state.recipes; state.stats = null; state.stamina = 0; }
+    if (missingKeys) { delete state.equip; state.stats = null; state.stamina = 0; }
     const trace = [];
     const step = action => {
       const result = outcome(action);

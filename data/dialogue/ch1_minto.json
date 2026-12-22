@@ -709,7 +709,7 @@
         {
           "speaker": "minto",
           "face": "wink",
-          "text": "指名してくれた子には、ひみつのレシピ教えちゃう♡"
+          "text": "指名してくれた子には、みんとの好みも教えちゃう♡"
         },
         {
           "speaker": "minto",
@@ -724,12 +724,7 @@
         {
           "speaker": "minto",
           "face": "smile",
-          "text": "ピーチにミントをちょっとだけ。甘いのに、すーって抜けるの"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_hint_peach_sorbet",
-          "label": "みんと仕込み ピーチ×ミント"
+          "text": "最近のお気に入りは、ピーチとミント。甘いのに、すーって抜けるの"
         },
         {
           "type": "condition",

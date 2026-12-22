@@ -46,6 +46,8 @@ const resaleOf = p => p.type === 'goods' ? p.sell
 // 戻るお金の多い方: 売る、または持っている物が当たったときの補償（売れない台は景品評価の半額。くじ限定の台はくじ券でお金は0）。
 // kuji.js の grant() と同じ数え方。
 const cashBackOf = p => {
+  // ラストワンのスキンは、取得済みなら代替金（sell と同額）が戻る（kuji.js の grantLastOne と同じ数え方）。
+  if (p.type === 'skin') return p.sell || 0;
   if (!p.equipId) return resaleOf(p);
   const e = equipment[p.equipId];
   // 炭は何度当たっても箱が在庫に加わり、お金にはならない（売れない）
@@ -57,12 +59,14 @@ const cashBackOf = p => {
 const EXPECTED = {
   g1000: { cKinds: 12, box: 40, a: 5, b: 5, v7: 31190, oldGrams: 490, grams: 245, bundle: 0,
     totals: [24095, 24255, 24215, 24135, 24255, 24175, 24175, 24255], cash: 9250, price: 500, was: 1000 },
+  // g3000 は紅炎アマバーストと入れ替えでプレミアハガル（旧ラストワン）がA賞へ降格。換金上限は不変。
   g3000: { cKinds: 9, box: 40, a: 7, b: 3, v7: 111600, oldGrams: 880, grams: 425, bundle: 135,
-    totals: [93495, 93435, 93495, 93555, 93495], cash: 31800, price: 1000, was: 3000 },
+    totals: [81495, 81435, 81495, 81555, 81495], cash: 31800, price: 1000, was: 3000 },
   g5000: { cKinds: 12, box: 40, a: 8, b: 3, v7: 279650, oldGrams: 1950, grams: 920, bundle: 360,
     totals: [258160, 258320, 258320, 258000, 258560], cash: 93200, price: 3000, was: 5000 },
+  // g10000 は黒曜ストレートと入れ替えで砂金ファンネル（旧ラストワン）がA賞へ降格。
   g10000: { cKinds: 12, box: 45, a: 6, b: 6, v7: 568800, oldGrams: 4020, grams: 1920, bundle: 960,
-    totals: [489010, 488490, 488690], cash: 179200, price: 5000, was: 10000 },
+    totals: [462010, 461490, 461690], cash: 179400, price: 5000, was: 10000 },
   // 限定台は非売品なので、元の特注台の中古評価150,000円で数える。
   g20000: { cKinds: 10, box: 30, s: 3, a: 10, b: 3, v7: 896000, oldGrams: 3200, grams: 1600, bundle: 900,
     totals: [883160, 882920, 883160, 882800, 883280], cash: 106400, price: 20000, was: 20000 },

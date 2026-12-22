@@ -10,7 +10,7 @@ import { state } from "../core/state.js";
 import { growthPerks, growthSkill, growthLesson, precisionBonuses, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
-import { cumulativeRankScore, cumulativeRankFloors, guardedRankValue } from "./cumulative-rank.js";
+import { cumulativeRankScore, cumulativeRankFloors, guardedRankValue, careOperated, expireCareStartGuard } from "./cumulative-rank.js";
 import { craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { gradeOf, craftRankThresholds } from "./common.js";
 import { grantAwards } from "../core/awards.js";
@@ -337,6 +337,8 @@ export function finalize(cs) {
   cs.total = Math.round(total * 10) / 10;
   if (cs.rankSteps?.length) {
     cs.rankScore = cumulativeRankScore(cs, DB.flavorById);
+    // 調整開始時点の保護（#5958）は最終判定には残さない。調整を済ませた一台は実点で判定する。
+    expireCareStartGuard(cs, careOperated(cs, cs.rankGuard?.careStartKey));
     cs.rank = craftRankProgress(guardedRankValue(cs, cs.rankScore), cumulativeRankFloors(cs)).grade;
     cs.gradeNote = "";
   } else {
@@ -347,7 +349,7 @@ export function finalize(cs) {
   cs.parts = parts;
   cs.foilSkipped = foilSkipped;
   cs.bonusNotes = notes;
-  rememberGrowthCraft(state, cs);
+  rememberGrowthCraft(state, cs, DB.flavorById);
   // アワード「煙の一つ星・二つ星・三つ星」（#4619）: 完成した一台の最終制作ランク（結果表の「総合」と同じ求め方）が S・SS・SSS 以上。
   // 試遊・確認用のページ（craft-preview.html など）は core/awards.js が記録しない。
   const grade = Number.isFinite(cs.rankScore) ? cs.rank : craftRankProgress(cs.total, craftRankThresholds(cs)).grade;

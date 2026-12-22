@@ -762,6 +762,21 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => document.querySelector(".vt-hud .vt-money")?.textContent === "12,345");
     assert.equal(await page.locator(".vt-bar.st").getAttribute("aria-label"), "体力 0%");
     assert.equal(await page.locator(t("vt-chip-lime")).getAttribute("aria-label"), "LIME（未読99件）");
+    // 長い日付（第4章の出発前の夜）と6桁の所持金が重なっても、画面の外へ出たり重なったりしない（PFM14）。
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const { updateHud } = await import("./js/daily/hud.js");
+      state.money = 200150;
+      updateHud();
+    });
+    await page.waitForFunction(() => document.querySelector(".vt-hud .vt-money")?.textContent === "200,150");
+    const row = await page.evaluate(() => {
+      const small = document.querySelector(".vt-where small");
+      small.textContent = "出発前 1日目・夜";
+      const box = selector => document.querySelector(`.vt-hud ${selector}`).getBoundingClientRect();
+      return { width: innerWidth, where: box(".vt-where").right, pill: [box(".vt-pill").left, box(".vt-pill").right], money: box(".vt-money").right, stamina: box(".vt-bar.st").width };
+    });
+    assert(row.where <= row.pill[0] && row.pill[1] <= row.width && row.money < row.pill[1] && row.stamina >= 14, JSON.stringify(row));
     await page.keyboard.press("m");
     await waitScene(page, "sheet");
     await page.keyboard.press("Escape");
@@ -1683,7 +1698,11 @@ await suite(suiteName, async (runCheck) => {
             await page.locator(".vt-map.overview").waitFor();
             await page.locator(t("vt-pin-shop")).tap();
             await pad(page, "down");
-            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "tonari");
+            // #5959 で Dr.fookah は商店街の中へ移った。その真下は C.STATION。
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "c_station");
+            await page.locator(t("vt-chip-wide")).tap();
+            await page.locator(".vt-map.overview").waitFor();
+            await page.locator(t("vt-pin-tonari")).tap();
             // tonariのすぐ北東は観音堂。距離を優先し、押した経路を逆順にはたどらない。
             await pad(page, "up");
             assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "kannon");
@@ -2350,7 +2369,7 @@ await suite(suiteName, async (runCheck) => {
     const saved = await page.evaluate(async () => {
       const { newGame, save, SAVE_KEY } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", day: 5, stamina: 60, recipes: { sumi_basic: { day: 3 } } });
+      Object.assign(s, { phase: "daily", day: 5, stamina: 60 });
       s.pendingInvite = { day: 6, slot: 0, sender: "sumi", event: "__sumi_baito__" };
       s.owned.push("suyaki_hagal", "kumogama_phunnel", "suyaki_minto");
       save({ force: true, quiet: true });
@@ -2481,7 +2500,7 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", chapter: 3, day: 5, recipes: { sumi_basic: { day: 3 } } });
+      Object.assign(s, { phase: "daily", chapter: 3, day: 5 });
       s.owned.push("home_rig_set", "stand_stainless", "stand_custom");
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu({ canSave: () => true });
@@ -2529,7 +2548,7 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, recipes: { sumi_basic: { day: 3 } } });
+      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, flavors: ["double_apple"] });
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu();
     });
@@ -2552,6 +2571,7 @@ await suite(suiteName, async (runCheck) => {
     await control("menu-group-shisha").tap();
     await control("menu-equipment-types").tap();
     await control("menu-group-recipes").tap();
+    await control("sample-leaf-double_apple").tap();
     const recipe = control("recipe-sumi_basic");
     await recipe.scrollIntoViewIfNeeded();
     const body = page.locator('.vt-sheet-pane[data-kind="menu"] .rs-body');
@@ -3420,7 +3440,15 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await shortcut.textContent(), /火種合計\s*0/, "手帳に戻ると残数が更新される");
     await shortcut.tap();
     await page.locator('.vb-node[data-id="B1"][data-status="unlocked"]').waitFor();
-    await back.tap();
+    // 閉じた直後（外枠が切り替わる前）に別のマスを押しても、無くなった盤を描こうとして例外にならない（PFM12）。
+    await page.evaluate(async close => {
+      const { boardControl } = await import("./js/daily/growth-board-session.js");
+      const nodes = document.querySelector(".vb-node").parentElement;
+      document.querySelector(close).click();
+      const turn = () => new Promise(resolve => { const { port1, port2 } = new MessageChannel(); port1.onmessage = resolve; port2.postMessage(0); });
+      while (boardControl()) await turn();
+      nodes.querySelector('.vb-node:not([aria-pressed="true"])').click();
+    }, t("vt-board-close"));
     await shortcut.waitFor();
     await pressA(page);
     await waitScene(page, "map");
@@ -6545,14 +6573,7 @@ await suite(suiteName, async (runCheck) => {
       s.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
       s.equip.charcoal = "cube_charcoal";
       s.flags._coal_cube_learned = true;
-      s.recipes = { sumi_basic: { day: 2 }, lime_second_puff: { day: 3, home: true } };
-      // 研究ノート（HSN05・HSN06・RCP03）: ヒントを聞いたフェスタ・パンチは近かった（パイナップルが足りない）。名前はまだ出さない。
-      // 旧セーブに残る、ヒントの無い白桃ソルベの気づきは出さない
-      s.flags._note_recipe_hint_festa_punch = true;
-      s.flags._home_research = {
-        festa_punch: { level: "near", short: "pineapple", long: "passion_fruit", mix: { pineapple: 6, passion_fruit: 6 }, day: 19 },
-        peach_sorbet: { level: "near", short: "peach", long: "mint", mix: { peach: 7, mint: 5 }, day: 19 },
-      };
+      s.ownRecipes = [{ id: "own_1", name: "週末の夜", mix: { double_apple: 7, mint: 5 }, day: 12 }];
       core.save();
       (await import("./js/core/ui.js")).clearScreen();
       window.homeDone = null;
@@ -6577,20 +6598,8 @@ await suite(suiteName, async (runCheck) => {
     const parts = await inspectHomeRig(page, "tabletop");
     assert.equal(await tableRain.locator(".weather-drop").count(), 20);
     await page.setViewportSize(TALL.viewport);
-    // 必要なときだけノートを開く。気づきを見せ、発見数や未発見の名前は伏せる。
-    const notebook = page.locator(t("vt-home-notebook"));
-    assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
-    await notebook.tap();
-    await page.locator(t("vt-home-research")).waitFor();
-    const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
-    assert.match(research, /研究ノート/);
-    assert.doesNotMatch(research, /見つけたレシピ|発見数|[0-9]+[／/][0-9]+/);
-    assert.equal(await page.locator(t("vt-home-found")).count(), 0);
-    assert.match(await page.locator(t("vt-home-note-festa_punch")).textContent(), /パイナップル 6g・パッションフルーツ 6g.*次の一台はパイナップル多め/);
-    assert.equal(await page.locator(t("vt-home-note-peach_sorbet")).count(), 0, "a mix of one's own gets no nudge");
-    assert.doesNotMatch(research, /フェスタ|白桃ソルベ/, "an undiscovered recipe stays unnamed");
-    await notebook.tap();
-    assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
+    // 研究ノートは廃止（RCE08）。台の名前だけを出す
+    assert.equal(await page.locator(".vth-caption > *").count(), 1);
     assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /linear-gradient/);
     assert.equal(await page.locator(t("vt-home-shisha-craft")).count(), 1, "the visual refresh retains the craft route");
     assert.match(await page.locator(t("vt-home-page")).textContent(), /キューブ炭3個/);
@@ -6599,8 +6608,10 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-home-shisha-recipe")).tap();
     await page.locator(t("vt-home-recipes")).waitFor();
     await checkHome("recipes");
-    assert.equal(await page.locator(`${t("vt-home-recipes")} button`).count(), 2);
-    await page.locator(`${t("vt-home-recipes")} button`).first().tap();
+    // 手元の4種の葉だけで作れるサンプルが並ぶ
+    for (const id of ["sumi_basic", "lime_second_puff"]) assert.equal(await page.locator(t(`vt-home-recipe-${id}`)).count(), 1, id);
+    assert.equal(await page.locator(t("vt-home-recipe-peach_sorbet")).count(), 0);
+    await page.locator(t("vt-home-recipe-sumi_basic")).tap();
     await page.locator(t("vt-home-recipe-confirm-back")).waitFor();
     await checkHome("confirm");
     assert.equal(await page.locator(".vth-uses li").count(), 2);
@@ -6623,9 +6634,8 @@ await suite(suiteName, async (runCheck) => {
     for (const [id, grams] of [["mint", 6], ["double_apple", 4], ["lemon", 2]]) {
       for (let i = 0; i < grams; i++) await page.locator(t(`vt-home-leaf-${id}`)).tap();
       assert.equal(await page.locator(`${t(`vt-home-leaf-${id}`)} .vth-leaf-g`).textContent(), `${grams}g`, `${id}: each tap adds one gram`);
-      // ダブルアップル＋ミントはレシピ帳の組み合わせ。レモンを足すと、どのレシピでもない組み合わせに戻る
-      if (id === "double_apple") await page.waitForFunction(() => document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind === "book");
-      if (id === "lemon") await page.waitForFunction(() => !document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind);
+      // 名前をつけた一杯と同じ葉になった時だけ一言。レモンを足すと消える。サンプルレシピとの一致は知らせない（RCE08）
+      assert.equal(await page.locator(t("vt-home-memo")).textContent(), id === "double_apple" ? "オリジナル「週末の夜」と同じ葉" : "");
     }
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
     assert.match((await page.locator(t("vt-home-total")).textContent()).replace(/\s+/g, ""), /^12／12g$/);
@@ -6681,7 +6691,6 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(`#bg > :last-child ${rig}`).waitFor({ state: "attached" });
     await page.locator(t("vt-home-shisha-mix")).waitFor();
     assert.equal(await page.locator(t("vt-home-rig")).textContent(), name);
-    assert.equal(await page.locator(t("vt-home-notebook")).count(), 0, "an empty notebook is not offered");
     const room = page.locator(t("vt-home-room"));
     assert.match(await room.locator("image").first().getAttribute("href"), /bg_home_night\.webp/, "floor rather than tabletop backdrop");
     assert.equal(await room.locator("[data-hose-skin]").count(), 0);
@@ -7080,4 +7089,33 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(after[5], { c_station: 3, cafe: 4, naru: 2 }, "実行を選んだ1回だけ記録");
     assert.equal(await page.evaluate(() => window.__remake.state.growth.today.learned.cafe), 24 + 10, "4回目は基本EXPのみ8割");
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
+  // 問いの見出しは1行固定で、14字以上だと画面の右で切れていた（PFM08）。タイトルの小窓・帯のない小窓・斜めの帯の3つで見る。
+  for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
+    await check(`dialog-title-fits-${viewport.width}`, async (page) => {
+      const fits = async (title, body) => {
+        await page.evaluate(async ([title, body]) => {
+          const { modal } = await import("./js/core/ui.js");
+          void modal({ title, body, options: [{ label: "もう一度試す", value: true, primary: true }, { label: "戻る", value: null, test: "long-title-back" }] });
+        }, [title, body]);
+        const back = page.locator(t("vt-long-title-back"));
+        await back.waitFor();
+        const rows = await page.locator(".vt-shell .vt-name b").evaluate((el, title) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return { text: el.textContent === title, rows: [...range.getClientRects()].map(r => [r.left, r.right]), width: innerWidth };
+        }, title);
+        assert(rows.text, title);
+        assert(rows.rows.length <= 2, `${title}: 見出しは2行まで`);
+        assert(rows.rows.every(([left, right]) => left >= 0 && right <= rows.width - 8), `${title}: 画面の中に収まる ${JSON.stringify(rows)}`);
+        await back.tap();
+        await back.waitFor({ state: "detached" });
+      };
+      await fits("中断したところから続けますか？", "第1章 DAY 5・夜");
+      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
+      await setupDaily(page, { day: 5 });
+      await fits("オートセーブできませんでした", "");
+      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
+    }, { ...TALL, viewport, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+  }
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

@@ -167,6 +167,7 @@ synthetic("chapter-data.js", { readDialogues: async (name, ids) => {
   if (bondAfterLoadFails) throw new Error("offline");
   return Object.fromEntries(ids.map((id) => [id, { dialogue_id: id, lines: [{ speaker: "sumi", face: "normal", text: id }] }]));
 } });
+await realModule("tool-skins.js", "remake/js/core/tool-skins.js");
 await realModule("bond-after.js", "remake/js/core/bond-after.js");
 await realModule("spot-encounters.js", "remake/js/daily/spot-encounters.js");
 await realModule("hiyori-route.js", "remake/js/core/hiyori-route.js");
@@ -212,14 +213,14 @@ assert(afterMenuTexts.some((text) => text.includes("1つだけ")));
 // --- #3693: スミさんの締めくくりを友人として迎えた後は、定型の一言の代わりに♥5後の場面を一度ずつ。読み終えたら短い汎用 ---
 {
   const friend = { finales: { sumi: { day: 9, chapter: 1, route: "friend" } } };
-  reset(friend);
+  reset({ ...friend, owned: ["suyaki_sumi"] });
   await tonari.doBaito();
-  assert.deepEqual(plays.filter((id) => /sumi_after_shift|bond_after_sumi/.test(id)), ["bond_after_sumi_2"],
-    "素焼きを持っていなければ一本目（素焼きの回収）を飛ばし、定型の一言は出さない");
-  assert.deepEqual(state.flags._bond_after.sumi, ["bond_after_sumi_2"], "読み終えた場面を記録する");
-  reset({ ...friend, owned: ["suyaki_sumi"], flags: { _bond_after: { sumi: ["bond_after_sumi_2"] } } });
+  assert.deepEqual(plays.filter((id) => /sumi_after_shift|bond_after_sumi/.test(id)), ["bond_after_sumi_1"],
+    "贈り物（店の灯り・#5922で採用）を受け取った後の一本目は所持前提を満たして読み、定型の一言は出さない");
+  assert.deepEqual(state.flags._bond_after.sumi, ["bond_after_sumi_1"], "読み終えた場面を記録する");
+  reset({ ...friend, owned: ["suyaki_sumi"], flags: { _bond_after: { sumi: ["bond_after_sumi_1"] } } });
   await tonari.doBaito();
-  assert(plays.includes("bond_after_sumi_1"), "素焼きを持っていれば一本目を読む");
+  assert(plays.includes("bond_after_sumi_2"), "一本目を読んだ後は二本目へ進む");
   reset({ ...friend, owned: ["suyaki_sumi"], flags: { _bond_after: { sumi: [1, 2, 3, 4, 5].map((n) => `bond_after_sumi_${n}`) } } });
   await tonari.doBaito();
   assert(plays.includes("bond_after_sumi_short_a") && !plays.includes("remake_sumi_after_shift"), "5本の後は短い汎用");

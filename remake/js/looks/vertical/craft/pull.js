@@ -3,7 +3,7 @@ import { clamp, el } from "../../../core/util.js";
 import { SE } from "../../../core/audio.js";
 import { DB } from "../../../core/data.js";
 import { state } from "../../../core/state.js";
-import { equippedSkin } from "../../../core/tool-skins.js";
+import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
 import { portraitHose } from "./hose.js";
 import { mountMouthpiece } from "./mouthpiece.js";
 import { heldTongFinish } from "./heat-tongs.js";
@@ -113,7 +113,7 @@ export const pullView = {
       portrait("rest", "craft-pull-hajime-exhale"),
       portrait("stand", "craft-coal-hajime"),
     ]);
-    const unmountMouthpiece = mountMouthpiece(pic, equippedSkin(state, "mouthpiece"));
+    const unmountMouthpiece = mountMouthpiece(pic, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });

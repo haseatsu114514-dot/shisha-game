@@ -12,7 +12,7 @@ const errors = [];
 let checks = 0;
 try {
   const page = await browser.newPage({ viewport: { width: 1331, height: 760 } });
-  await page.addInitScript(() => { try { localStorage.setItem("suien_recipe_guide", "off"); } catch {} }); // 見本への案内は recipe_encounters.mjs で確かめる
+  await page.addInitScript(() => { try { localStorage.setItem("suien_recipe_guide", "off"); } catch {} }); // レシピ帳の案内は browser/mix_ideas.mjs で確かめる
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
   await page.waitForSelector('[data-test="title-new"]');

@@ -32,6 +32,12 @@
 .vt-pic:has(> .vt-diagram:not([hidden])) > .vt-actors {
   translate: -21% 0;
 }
+/* 講座中（#5954）は縦画面でも立ち絵を滑らせず、左寄せの完成位置でフェードだけにする。
+   鍵は looks/vertical/talk.js が図解の表示中だけ付ける .sumi-lesson。退場も上下に動かさない。 */
+.vt-pic.sumi-lesson .vt-actors { transition: none; }
+.vt-pic.sumi-lesson .vt-actor { transition: opacity 0.22s ease, filter 0.3s ease; }
+.vt-pic.sumi-lesson .vt-actor.enter { transform: scale(1.03); }
+.vt-pic.sumi-lesson .vt-actor.leave { transform: none; }
 .vt-diagram:not([hidden]) {
   left: 30%;
   top: 17%;
