@@ -101,6 +101,19 @@ await suite("portrait_live_scenes", async check => {
     assert(await charging.locator("svg").isHidden(), "秒数と絵を重ねない");
     const result = button(page, "vt-craft-result-next");
     await result.waitFor({ timeout: 30000 });
+    // 結果の言葉は星盤の真ん中に出し、いちばん長い「雑念まみれ」でも輪の外へ出さない（#5948）。
+    for (const word of await page.locator(".vtc-dodge-outcome").evaluate(node => {
+      const ring = document.querySelector(".vtc-dodge-dial svg").getBoundingClientRect(), shown = node.textContent;
+      const range = document.createRange();
+      const measured = [shown, "雑念まみれ"].map(text => {
+        node.textContent = text; range.selectNodeContents(node);
+        const r = range.getBoundingClientRect();
+        return { text, dx: r.x + r.width / 2 - ring.x - ring.width / 2, dy: r.y + r.height / 2 - ring.y - ring.height / 2, width: r.width, ring: ring.width };
+      });
+      node.textContent = shown;
+      return measured;
+    })) assert(Math.abs(word.dx) < 4 && Math.abs(word.dy) < 4 && word.width < word.ring * .8, JSON.stringify(word));
+    assert(await page.locator(".dodge-heart").isHidden(), "結果の言葉に心の印を重ねない");
     await result.tap();
     assert.equal(await page.evaluate(async () => (await window.dodgeDone).refreshesUsed), 1);
   }, { ...options, pageReadySelector: '[data-test="vt-title-new"]', pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href });
@@ -132,7 +145,10 @@ await suite("portrait_live_scenes", async check => {
     assert.match(await refresh.getAttribute("aria-label"), /残り2回/);
     for (const action of [attack, button(page, "dodge-precision"), refresh]) {
       const box = await action.boundingBox(), label = await action.locator(".refresh-copy").boundingBox();
-      assert(label && label.x >= box.x && label.x + label.width <= box.x + box.width, "短い画面でもボタン名が枠内に収まる");
+      // 丸いボタンなので、字のある高さでの円の幅と比べる。
+      const reach = Math.max(...[label.y + label.height * .15, label.y + label.height * .85].map(y => Math.abs(y - box.y - box.height / 2)));
+      const half = Math.sqrt((box.width / 2) ** 2 - reach ** 2), middle = box.x + box.width / 2;
+      assert(label.x >= middle - half && label.x + label.width <= middle + half, `短い画面でもボタン名が丸の内側に収まる ${JSON.stringify({ box, label })}`);
     }
     assert(await attack.isVisible());
   }, { ...options, pageReadySelector: '[data-test="vt-title-new"]', pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, viewport: { width: 320, height: 568 } });

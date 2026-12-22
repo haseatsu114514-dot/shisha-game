@@ -238,8 +238,8 @@
   position: relative; flex: 1 1 auto; display: flex; flex-wrap: nowrap; align-items: center; margin: 0; width: auto; gap: 1cqw;
 }
 #stage .vtr-switch button {
-  flex: 1; display: grid; place-items: center; min-width: 0; height: max(44px, 5.6cqh);
-  padding: 0 1.5cqw; border: 0; border-radius: 2cqw; background: none; box-shadow: none;
+  flex: 1 1 auto; display: grid; place-items: center; min-width: 0; height: max(44px, 5.6cqh); white-space: nowrap;
+  padding: 0 1cqw; border: 0; border-radius: 2cqw; background: none; box-shadow: none;
   font: 700 min(3.5cqw, 1.9cqh)/1.2 var(--font); color: var(--gold); cursor: pointer; touch-action: manipulation;
 }
 #stage .vtr-switch .review-more { color: var(--dim); }
