@@ -505,6 +505,7 @@ export function play(idOrDlg, opts = {}) {
     }
     setNext(false);
     hideShishaDiagram(); // 前の場面やLOAD前の図解を残さない（#1128）
+    layers.vn.classList.remove("sumi-lesson"); // 講座の鍵も残さない（#5954）
     setCinemaScreen(null); // 映画館のスクリーンは、screen 行が来るまで作品の代表の場面を流す（#4484・BGU18）
     const meta = dlg.metadata || {};
     const bg = opts.bg || meta.bg;
@@ -734,6 +735,7 @@ function finish(cancelled = false) {
   clearPortraits();
   cutin?.clear();
   hideShishaDiagram(); // 会話終了（SKIP/キャンセル含む）で図解を片付ける（#1128）
+  layers.vn.classList.remove("sumi-lesson"); // 講座の鍵も外す（#5954）
   dropPosterShelf(); // 縦画面の上の絵へ移したポスター棚も残さない
   setCinemaScreen(null, { redraw: false }); // 紙芝居の場面は会話の中だけ。次に映画館を描く時は代表の場面から
   if (!dom.direct) dom.effect.dataset.effect = "";
@@ -1156,6 +1158,22 @@ function introThenShow(line, show = showLine) {
   })();
 }
 
+/** 図解の表示・段階・片付け（#1128）と、講座中の立ち絵の鍵（#5954）を一緒に切り替える。
+ * "show" の回はボード自体の滑りも省く（still）。鍵 .sumi-lesson は #vn と、縦画面の写しが
+ * 自分の絵の場所へ付け直すための元として使う。 */
+function applyDiagram(step) {
+  const still = reducedMotion() || skipMode || vnTest.turbo || step === "show";
+  if (step === "hide") {
+    layers.vn.classList.remove("sumi-lesson");
+    if (dom.direct) dom.view.diagram = null;
+    else hideShishaDiagram();
+    return;
+  }
+  layers.vn.classList.add("sumi-lesson");
+  if (dom.direct) dom.view.diagram = { step, still };
+  else showShishaDiagram(step, { still });
+}
+
 async function showLine(line) {
   const r = running;
   if (!r) return;
@@ -1202,6 +1220,10 @@ async function showLine(line) {
   const scene = r.currentId && r.currentId !== r.id ? DB.dialogues[r.currentId] : r.dlg;
   if (speaker && speaker !== "hajime" && scene?.metadata?.contact_channel !== "lime") r.encountered.add(speaker);
   const name = lineDisplayName(line, r);
+  // スミさんの講座（#5954）: 図解の "show" は立ち絵の入場より先に出す（ボード先行）。
+  // diagram を使う台本は講座（ch1_sumi_basics・remake_tutorial_intro）だけなので、表示状態に鍵を掛ける。
+  const lessonShow = line.diagram === "show";
+  if (lessonShow) applyDiagram(line.diagram);
   // A line can retain its speaker/voice while using a dedicated cut instead of a portrait.
   const entrances = [updatePortraits(line.portrait === false ? "" : speaker, face)];
   // 無言の常連も会釈だけで場面に参加できる。名乗り・好感度の処理は発話と独立。
@@ -1220,11 +1242,8 @@ async function showLine(line) {
   else releaseDuck(r);
   r.beat = beatMs(line.beat);
   // シーシャの仕組み解説の図解（#1128）。段階は絶対指定なのでSKIP・連打・LOADでも重ならない。
-  if (line.diagram) {
-    const still = reducedMotion() || skipMode || vnTest.turbo;
-    if (dom.direct) dom.view.diagram = line.diagram === "hide" ? null : { step: line.diagram, still };
-    else showShishaDiagram(line.diagram, { still });
-  }
+  // "show" は入場前に先行表示済み（#5954）なので、ここでは二重に出さない。
+  if (line.diagram && !lessonShow) applyDiagram(line.diagram);
   let text = String(line.text || "");
   if (hooks.interpolate) text = hooks.interpolate(text);
   const cue = parseCue(text);
