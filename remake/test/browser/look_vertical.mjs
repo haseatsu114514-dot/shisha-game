@@ -6459,8 +6459,13 @@ await suite(suiteName, async (runCheck) => {
       s.equip.charcoal = "cube_charcoal";
       s.flags._coal_cube_learned = true;
       s.recipes = { sumi_basic: { day: 2 }, lime_second_puff: { day: 3, home: true } };
-      // 研究ノート（HSN05・HSN06）: 白桃ソルベは近かった（ピーチが足りない）。名前はまだ出さない
-      s.flags._home_research = { peach_sorbet: { level: "near", short: "peach", long: "mint", mix: { peach: 7, mint: 5 }, day: 19 } };
+      // 研究ノート（HSN05・HSN06・RCP03）: ヒントを聞いたフェスタ・パンチは近かった（パイナップルが足りない）。名前はまだ出さない。
+      // 旧セーブに残る、ヒントの無い白桃ソルベの気づきは出さない
+      s.flags._note_recipe_hint_festa_punch = true;
+      s.flags._home_research = {
+        festa_punch: { level: "near", short: "pineapple", long: "passion_fruit", mix: { pineapple: 6, passion_fruit: 6 }, day: 19 },
+        peach_sorbet: { level: "near", short: "peach", long: "mint", mix: { peach: 7, mint: 5 }, day: 19 },
+      };
       core.save();
       (await import("./js/core/ui.js")).clearScreen();
       window.homeDone = null;
@@ -6494,8 +6499,9 @@ await suite(suiteName, async (runCheck) => {
     assert.match(research, /研究ノート/);
     assert.doesNotMatch(research, /見つけたレシピ|発見数|[0-9]+[／/][0-9]+/);
     assert.equal(await page.locator(t("vt-home-found")).count(), 0);
-    assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*次の一台はピーチ多め/);
-    assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
+    assert.match(await page.locator(t("vt-home-note-festa_punch")).textContent(), /パイナップル 6g・パッションフルーツ 6g.*次の一台はパイナップル多め/);
+    assert.equal(await page.locator(t("vt-home-note-peach_sorbet")).count(), 0, "a mix of one's own gets no nudge");
+    assert.doesNotMatch(research, /フェスタ|白桃ソルベ/, "an undiscovered recipe stays unnamed");
     await notebook.tap();
     assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
     assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /linear-gradient/);
@@ -6588,6 +6594,7 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(`#bg > :last-child ${rig}`).waitFor({ state: "attached" });
     await page.locator(t("vt-home-shisha-mix")).waitFor();
     assert.equal(await page.locator(t("vt-home-rig")).textContent(), name);
+    assert.equal(await page.locator(t("vt-home-notebook")).count(), 0, "an empty notebook is not offered");
     const room = page.locator(t("vt-home-room"));
     assert.match(await room.locator("image").first().getAttribute("href"), /bg_home_night\.webp/, "floor rather than tabletop backdrop");
     assert.equal(await room.locator("[data-hose-skin]").count(), 0);

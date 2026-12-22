@@ -7,6 +7,10 @@ export const RESEARCH_FLAG = "_home_research";
  * tier の無いレシピは研究資料として保管し、発見・気づきの判定対象にしない。 */
 export const isSampleRecipe = (recipe) => recipe?.tier === "sample";
 export const isActiveRecipe = (recipe) => !!recipe?.tier;
+/** 組み方を先に知っているレシピか（RCP03）。人からヒントを聞いた一台（find）と、物語で組み合わせを知る一台（scene_unlock: "research"）だけ。
+ * 配合の気づき（もう少し多め・控えめ）はここだけに出す。通常発見で出すと、好きに組んだ一杯が「まだ正解ではない」ように見えるため。 */
+export const isHintedRecipe = (save, recipe) => !!recipe && (recipe.find ? !!save?.flags?.[`_note_${recipe.hint_note}`]
+  : recipe.scene_unlock === "research" && sceneRecipeRead(save, recipe));
 
 /** 家や大会で別の比率を先に発見したら、手帳と再現の目安をその比率に合わせる。 */
 export function rememberedRatio(recipe, entry) {
