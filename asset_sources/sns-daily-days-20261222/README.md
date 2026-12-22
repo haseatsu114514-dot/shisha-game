@@ -11,7 +11,7 @@
 | 2 | DAY 3 | 店番・買い物・心得の盤 |
 | 3 | DAY 7 | 街のシーシャ屋との対戦 |
 | 4 | DAY 9 | ミニゲームと寄り道の11画面（TRPGはダイスの場面、りゅうじの店「侠煙堂」の前を含む） |
-| 5 | DAY 13 | デート（サメちゃん・つむぎ・ましろ・湯上がりのひより）と選択肢。モザイク越しの修羅場「※デートは計画的に。」 |
+| 5 | DAY 13 | デート（サメちゃん・つむぎ・凛想・ましろ・湯上がりのひより）と選択肢。モザイク越しの修羅場「※デートは計画的に。」 |
 | 6 | DAY 14 | 大会当日。シーシャ作り（水・葉・炭・煙）と、なる・みんと・アダムとの掛け合い |
 | 7 | DAY 1（第3章・全国大会） | 電車・新幹線・飛行機と「勝ちは、始まりだった。次の舞台へ！」 |
 
@@ -29,6 +29,7 @@
 - `shots/craft-*.webp`：`/remake/craft-preview.html?look=vertical&mode=tournament` で撮影（水入れ・配合は `step=full`、炭は `step=heat`、吸い出しは `step=pull`）。
 - `shots/talk-*.webp`：大会の会話を舞台背景つきで撮影。なる・みんとの台詞は `data/dialogue/ch1_tournament.json` の `ch1_tournament_arrival` から。アダムの「俺はもちろん単品だ」はこの投稿用のオーナー指定（2026-12-22）で、ゲーム内の台本にはない。
 - `shots/tsumugi-rain.webp`・`shots/tsumugi-art.webp`：新デザイン（瞳のハイライトなし）のつむぎのスチル。PR #5953 の `cg_tsumugi_lover_rain`・`cg_ch1_tsumugi_heart_art` の写し。mainの同名の絵は、同PRのマージまで旧デザイン（茶髪・紫パーカー）なので使わない。
+- `shots/rio-desk.webp`：新デザインの凛想のスチル。PR #5953 の `cg_rio_lover_desk` の写し（mainの同名の絵は、同PRのマージまで旧デザイン）。
 - `shots/trpg-dice.webp`：TRPGの判定演出（`remake/js/trpg/roll-show.js`）。合計の数字が出る前の場面を使う（補正込みの合計は、ぱっと見で足し算に見えないため）。`shots/kyoendo.webp`：第2章の会話 `ch2_city_kumicho`。
 - `shots/ride-*.webp`：移動の演出 `trainRide`・`planeRide`。新幹線は到着場面の背景 `bg_ch3_train_arrival`。飛行機の行き先の文字は入れない。
 - 7枚目の絵は第3章の扉（`ch3-title-square.webp`、オーナー指定）。「勝ちは、始まりだった。」は第1章クリア画面の言葉。
