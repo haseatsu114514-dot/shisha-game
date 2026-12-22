@@ -421,6 +421,20 @@
    "blob": "ef02a38478eb012fef1fa4b0ae8853e4c0df4292",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
   },
+  "bg_dubai_beach_dusk.png": {
+   "place": "dubai_beach",
+   "time": "dusk",
+   "weather": "",
+   "size": [
+    1024,
+    2048
+   ],
+   "luma": 135,
+   "blob": "22f89c88a87cc610f9e0f30f048361990b3349e1",
+   "accepted": "2026-12-22 オーナー指示（ビーチの背景を作りたい）。縦画面だけで見せる絵なので、大会の会場と同じ縦長 1024x2048 の原寸で使う",
+   "prompt": "asset_sources/backgrounds/dubai-beach-20261222/originals/bg_dubai_beach_dusk.prompt.txt",
+   "note": "第4章の水着回（宿の裏の砂浜）。左にパラソルと椅子・海の向こうのモスク、右に監視台と帆の形のホテル。それまでは bg_dubai_map_dusk を仮に使っていた"
+  },
   "bg_dubai_cafe_day.png": {
    "place": "dubai_cafe",
    "time": "day",
@@ -1489,8 +1503,8 @@
    "luma": 50,
    "blob": "8571978ef2f6890da8d25f4e9434d419dc242f64",
    "accepted": "2026-12-22 オーナー指示（4卓を縦画面で見せる）で縦長に描き直し。1024x2048 の原寸で使う",
-   "note": "第4章の会場。4卓と台（ボウル未装着）を背景へ描き込み済みで、scene-art.js の重ね表示は使わない。横長の旧版は git の履歴と asset_sources/backgrounds/tournament-venues-20261120",
-   "prompt": "asset_sources/backgrounds/tournament-portrait-20261222/originals/bg_tournament_dubai_dusk.prompt.txt"
+   "prompt": "asset_sources/backgrounds/tournament-portrait-20261222/originals/bg_tournament_dubai_dusk.prompt.txt",
+   "note": "第4章の会場。4卓と台（ボウル未装着）を背景へ描き込み済みで、scene-art.js の重ね表示は使わない。横長の旧版は git の履歴と asset_sources/backgrounds/tournament-venues-20261120"
   },
   "bg_tournament_stage.png": {
    "place": "tournament_stage",
@@ -1517,8 +1531,8 @@
    "luma": 162,
    "blob": "aa4aab1f2f5c28555a8370ae784bbc526ebf647c",
    "accepted": "2026-12-22 オーナー指示（4卓を縦画面で見せる）で縦長に描き直し。1024x2048 の原寸で使う",
-   "note": "第3章の会場。4卓と台（ボウル未装着）を背景へ描き込み済みで、scene-art.js の重ね表示は使わない。横長の旧版は git の履歴と asset_sources/backgrounds/tournament-venues-20261120",
-   "prompt": "asset_sources/backgrounds/tournament-portrait-20261222/originals/bg_tournament_tokyo_day.prompt.txt"
+   "prompt": "asset_sources/backgrounds/tournament-portrait-20261222/originals/bg_tournament_tokyo_day.prompt.txt",
+   "note": "第3章の会場。4卓と台（ボウル未装着）を背景へ描き込み済みで、scene-art.js の重ね表示は使わない。横長の旧版は git の履歴と asset_sources/backgrounds/tournament-venues-20261120"
   },
   "bg_tournament_yuzugaya_dusk.png": {
    "place": "tournament_yuzugaya",
