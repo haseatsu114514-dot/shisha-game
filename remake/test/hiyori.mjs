@@ -410,7 +410,7 @@ try {
     assert.equal(result.finale?.route, "romance");
     assert(!result.bowl);
     assert.equal(result.tips.bond_hiyori_a, true);
-    assert.equal(result.tips.bond_hiyori_b, true);
+    assert.equal(result.tips.bond_hiyori_b, undefined); // #5922: ひよりの贈り物は採用A「桃のまどろみ」1本だけ
     assert(result.eligible && result.open, "the walk-home confession is open after the chapter 5 finale");
     assert.equal(result.left, null);
     assert.equal(result.seatAfter, false, "no friend-only after-scenes for the romance route before the confession");
