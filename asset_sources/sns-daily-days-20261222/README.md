@@ -35,6 +35,7 @@
 - 7枚目の絵は第3章の扉（`ch3-title-square.webp`、オーナー指定）。「勝ちは、始まりだった。」は第1章クリア画面の言葉。
 - `shots/shuraba-*.webp`：第5章の修羅場スチル（ましろ・ひより）を `make_mosaic.py` でモザイクにしたもの。第5章の中身は伏せるため、元の絵は使わない。
 - **私服姿のみんと（「お姉さん」）は使わない。** みんととの同一人物はネタバレ（2026-12-22 オーナー指摘）。`cg_minto_casual`・`cg_minto_confession` などが当たる。
+- 2枚目の背景は、タイトル絵 `title_art_sumi_02_coal_tending` を店内背景 `bg_tonari_inside_night` に重ねたもの。スチル `cg_ch1_sumi_training` の横版は、棚に並ぶ台の見た目が不自然なので使わない（2026-12-22 オーナー指摘）。
 - 大会スチル `cg_ch1_tournament_battle` は使わない。縦版は顔とシーシャ機材の描写が理由で没（2026-12-22 オーナー指摘）、横版は黒い服の旧アダムが写っている。
 - スチル・立ち絵・ロゴは `remake/img/` と `promo/img/` を直接参照する。
 - フォント：Dela Gothic One、Archivo Black（どちらも SIL OFL 1.1。`fonts/OFL-*.txt`）。
