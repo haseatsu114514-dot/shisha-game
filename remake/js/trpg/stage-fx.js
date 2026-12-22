@@ -90,13 +90,13 @@ export function playIncarnation(root, { cards = [], kicker = "物語の中へ", 
       if (!still) onFlip(i);
     });
     if (still) return;
-    // Each narrow beam leads its own card. The midpoint lands on the existing card sound.
+    // 光は札の後ろ（奥行きのマイナス側）で、めくれる瞬間に一度だけ広がる。
     const options = { duration: turnMs, delay: at, easing: "ease-in-out" };
     fx.animate(card.querySelector(".front"), [{ transform: "rotateY(0)" }, { transform: "rotateY(180deg)" }], options);
     fx.animate(card.querySelector(".back"), [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0)" }], options);
     fx.animate(card.querySelector(".trpg-incarnate-streak"), [
-      { opacity: 0, transform: "scaleY(.08)" }, { opacity: .86, transform: "scaleY(1)", offset: .45 },
-      { opacity: 0, transform: "scaleY(.85)" }], { duration: 420, delay: at - 120 });
+      { opacity: 0, transform: "translateZ(-150px) scale(.7)" }, { opacity: .9, transform: "translateZ(-150px) scale(1.2)", offset: .6 },
+      { opacity: 0, transform: "translateZ(-150px) scale(1.35)" }], { duration: turnMs + 260, delay: at + turnMs / 4 });
     fx.animate(card, [{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-19px) scale(.96)", offset: .38 },
       { transform: "translateY(4px) scale(1.045)", offset: .72 }, { transform: "translateY(0) scale(1)" }], options);
   });

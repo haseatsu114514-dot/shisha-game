@@ -30,6 +30,22 @@ export const COSTUME_PORTRAIT_BOUNDS = {
   "thorn-princess/hiyori/dahlia": [335, 648],
 };
 
+/** 本人の立ち絵（新版・通常の表情）の頭 [左右の中心, てっぺん, あご]。896×1200 の画素。役衣装の frames.json の face.head と同じ測り方（帽子・結んだ髪は入れない）。 */
+export const PORTRAIT_HEADS = {
+  hajime: [478, 74.5, 245.5],
+  hiyori: [499, 173.5, 323.5],
+  samechan: [461.5, 106, 274],
+  tsumugi: [433, 306, 489],
+  ageha: [478.5, 225, 392],
+  adam: [432.5, 62.5, 230.5],
+  kuraudo: [459, 64.5, 222.5],
+  sumi: [421, 64.5, 230.5],
+  salaryman: [439.5, 50.5, 204.5],
+  sai: [478.5, 60.5, 220.5],
+  regulara: [433, 61.5, 218.5],
+  regularb: [454.5, 61, 206],
+};
+
 /** Per-style standing-portrait crops used by TRPG seat / companion / cover circles. */
 export const PORTRAIT_FRAMES = {
   "classic": {

@@ -1,5 +1,9 @@
 import { el } from "../core/util.js";
 
+/** 卓の素材の絵（trpg-theme.css の --tt-*）。CSS の背景は画面が出てから読み始めるので、本棚と卓が先に読んでおく。 */
+export const TABLE_ART = ["ui/trpg/deep-teal-felt", "ui/home-lab/desk", "ui/trpg/slip-cream", "ui/home-lab/plate-kraft", "ui/dj/flame"]
+  .map(name => new URL(`../../img/${name}.webp`, import.meta.url).href);
+
 /**
  * 卓と本棚の絵の置き場。出番より先に裏で読み込み、届いた絵を閉じるまで手元に残す。
  * 届いた絵は切り替えた瞬間に描き（decoding: sync）、まだの絵は枠だけを先に見せずに、届いてから出す。

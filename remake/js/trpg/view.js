@@ -6,7 +6,7 @@ import { displayName, gmCostumeRole, GMPC_TITLE, isTrpgReading, npcIdFor, npcPor
   portraitAx, portraitHeadTop, sceneUrl, trpgLineKind, trpgRoleName } from "./presentation.js";
 import { incarnationPortrait } from "./incarnation-portrait.js";
 import { costumeUrl, resolvedCostumeKey } from "./costumes.js";
-import { BUST, bustCheekWidth, bustFrameStyle, bustTypicalWidths, clipHairGaps, costumeIconStyle, faceIconStyle, npcBustStyle, portraitFaceFrame, standingFrameStyle } from "./face-crops.js";
+import { BUST, bustFrameStyle, clipHairGaps, costumeIconStyle, faceIconStyle, npcBustStyle, portraitFaceFrame, standingFrameStyle } from "./face-crops.js";
 import { createTrpgAudio } from "./audio.js";
 import { checkForecast, declarationChanceLabels, rerollOdds, rollOdds } from "./feedback.js";
 import { playTrpgEntrance } from "./entrance.js";
@@ -15,7 +15,7 @@ import { playRollShow, rollShowArt, rollShowReady, showRollChoice, SKILL_LOGO } 
 import { createD20, restPose } from "./dice3d.js";
 import { autoWrap } from "../vn/text.js";
 import { hasPictureBook, playPictureBook } from "./picture-book.js";
-import { createImageBank } from "./image-bank.js";
+import { createImageBank, TABLE_ART } from "./image-bank.js";
 
 const LABELS = { success: "うまくいった", mixed: "ひと手間かかる", trouble: "思わぬ出来事" };
 // じっくり調べる（TRF14）の結果は短い札に出すので、評価の言葉も短く。
@@ -106,9 +106,6 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   }
   // The role costume (same person, dressed as the PC) where we have one: sheets, cover, origins and declaration cards (TMX04).
   // "bust" zooms on the upper body for small cards; "full" shows the whole figure. Falls back to the round face.
-  // Bust framing shared by every costume card (face-crops.js の BUST): cheek width as a share of the box width, eye line as a share of its height.
-  // 頬の幅は、そのキャラの中央値へ寄せて使う（絵ごとの測定のぶれで、顔の大きさが札ごとに変わらないように）。
-  const bustTypical = bustTypicalWidths(costumeFrames);
   function pcFigure(seat, playerId, { role = sheets[seat]?.archetype || sheets[seat]?.option || null, shape = "bust", cutIn = false } = {}) {
     const url = costumeUrl(scenario.id, playerId, role);
     if (!url) return playerId !== gm && pcOf(playerId) ? missingCostume() : realFace(playerId);
@@ -119,11 +116,10 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         src: url, alt: "", style: clipHairGaps({}, face),
       }));
     }
-    // Every bust shows the same face size at the same eye line (オーナー 2026-11-11「みんな同じぐらいのバストアップに」):
-    // the measured cheek width and eye line of each costume picture (img/ui/trpg/costumes/frames.json) set the zoom and the offset.
+    // 全員の頭を同じ大きさ・同じ位置に（face-crops.js の BUST。測った頭は img/ui/trpg/costumes/frames.json）。
     if (face?.w > 0) {
       return el("span.trpg-costume", { dataset: { shape, framed: "face" } }, el("i", {
-        style: { backgroundImage: `url("${url}")`, ...bustFrameStyle(face, playerId, bustTypical[playerId],
+        style: { backgroundImage: `url("${url}")`, ...bustFrameStyle(face,
           cutIn ? { costumeKey: key, boxAspect: 1 } : undefined) } }));
     }
     // Without measurements: align using standing-portrait eye/cheek frame when available, else head top.
@@ -285,7 +281,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   function pcSpeakerStyle(id, face = "normal", roleId = roleIdOf(id)) {
     const key = resolvedCostumeKey(scenario.id, id, roleId);
     const cFace = costumeFrames?.[key]?.face;
-    if (cFace?.w > 0) return bustFrameStyle(cFace, id, bustTypical[id], { faceFrac: 0.24, forImg: true, costumeKey: key });
+    if (cFace?.w > 0) return bustFrameStyle(cFace, { faceFrac: 0.24, forImg: true, costumeKey: key });
     return portraitBoxStyle(manifest, id, { face, faceFrac: 0.24, eyeFrac: 0.4, fallbackWidth: 520, fitStandingPortrait: true });
   }
   // The seat's chosen origin wears the role costume when we have one. The crop
@@ -384,8 +380,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     heatMeter.dataset.tier = String(tier);
     heatMeter.setAttribute("aria-valuenow", String(state.heat));
     heatMeter.setAttribute("aria-label", "卓の盛り上がり " + state.heat + "/" + HEAT.max + " · " + HEAT.names[tier]);
-    // 盛り上がりは🔥のメーターだけ（文字なし・#2839）。段の名前は読み上げのラベルに残す。
-    heatMeter.replaceChildren(...[el("span.trpg-heat-label", { text: "\u{1F525}", "aria-hidden": "true" }),
+    // 盛り上がりは炎のメーターだけ（文字なし・#2839）。炎は絵文字ではなく絵（CSS）。段の名前は読み上げのラベルに残す。
+    heatMeter.replaceChildren(...[el("span.trpg-heat-label", { "aria-hidden": "true" }),
       el("span.trpg-heat-pips", { "aria-hidden": "true" }, Array.from({ length: HEAT.max }, (_, i) =>
         el("i", { class: [i < state.heat ? "lit" : "", HEAT.tiers.includes(i + 1) ? "tier" : ""].filter(Boolean).join(" ") }))),
       state.momentum && state.phase !== "ending" ? el("b.trpg-heat-momentum", { text: "勢い＋" + state.momentum, dataset: { test: "trpg-momentum" } }) : null].filter(Boolean));
@@ -463,9 +459,9 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     }
   }
   const costumeArt = () => scenario.cast.map(c => costumeUrl(scenario.id, c.id, c.id === gm ? gmActor.costumeRole : roleIdOf(c.id)));
-  /** この卓で出る人物を、出番の順に裏で読む: 選んだ役の衣装 → 台本に出る人物と表情 → 劇場の札。 */
+  /** この卓で出る絵を、出番の順に裏で読む: 卓の素材 → 選んだ役の衣装 → 台本に出る人物と表情 → 劇場の札。 */
   function warmTable() {
-    images.warm([...new Set([...costumeArt(),
+    images.warm([...new Set([...TABLE_ART, ...costumeArt(),
       ...scenario.dialogues.flatMap(d => d.lines.map(line => lineArt(line, trpgLineKind(line, gm) !== "table"))),
       ...rollShowArt()])]);
   }
@@ -584,7 +580,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     function card(id, role, roleName, title) {
       const frame = costumeFrames?.[resolvedCostumeKey(scenario.id, id, role)];
       const figure = frame?.face?.w > 0
-        ? incarnationPortrait(costumeUrl(scenario.id, id, role), frame, bustCheekWidth(frame.face, id, bustTypical[id]),
+        ? incarnationPortrait(costumeUrl(scenario.id, id, role), frame,
           attrs => images.picture({ decoding: "async", ...attrs })) // 札の裏で待つ間に展開する
         : pcFigure(seatOf(id), id, { role });
       return { real: { name: id === gm ? "GM " + name(id) : name(id), face: realFace(id) },
@@ -916,7 +912,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         el("div.trpg-cover-party", scenario.cast.map(c => {
           const isGm = c.part === "GM", who = name(c.id);
           const roleName = isGm ? GM_TITLE : pcOf(c.id)?.name ?? pcText(c.role).split("／")[0];
-          const pose = portraitBoxStyle(manifest, c.id, { faceFrac: .43, eyeFrac: .36 });
+          const pose = portraitBoxStyle(manifest, c.id, { faceFrac: .47, eyeFrac: .32 });
           return el("div.trpg-cover-person", { style: { "--player": c.color } }, [
             el("span.trpg-cover-person-art", isGm ? gmFace("normal", pose) : iconImage(portrait(c.id), "", pose)),
             el("strong", { text: who, title: who }),

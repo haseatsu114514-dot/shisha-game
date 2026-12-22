@@ -153,7 +153,7 @@
 html:root[data-density="phone"] .trpg-picturebook-header { inset: 18px 24px auto; }
 html:root[data-density="phone"] .trpg-picturebook-caption { inset: auto 24px 20px; gap: 16px; padding: 16px 20px; }
 html:root[data-density="phone"] .trpg-picturebook :is(.trpg-picturebook-title, .trpg-picturebook-text) { font-size: var(--phone-text, 30px); }
-html:root[data-density="phone"] .trpg-picturebook-number { font-size: var(--phone-sub, 25px); }
+html:root[data-density="phone"] .trpg-picturebook-number { font-size: max(var(--phone-sub, 25px), calc(11.5px / var(--k, 1))); }
 html:root[data-density="phone"] .trpg-picturebook .trpg-button {
   min-width: calc(44px / var(--k, 1));
   min-height: max(var(--phone-tap, 72px), calc(44px / var(--k, 1)));
@@ -171,6 +171,7 @@ html:root[data-density="phone"] .trpg-picturebook .trpg-picturebook-close {
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 18px;
   padding: 18px 24px 24px;
+  background: var(--tt-wood);
 }
 .trpg-picturebook[data-layout="portrait"]::after { content: none; }
 .trpg-picturebook[data-layout="portrait"] .trpg-picturebook-header {
@@ -193,8 +194,15 @@ html:root[data-density="phone"] .trpg-picturebook .trpg-picturebook-close {
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   min-height: 0;
-  padding: 18px 20px;
+  padding: 24px 26px;
+  border: 0;
+  outline: none;
+  background: var(--tt-slip);
+  box-shadow: none;
+  color: var(--tt-print);
 }
+#stage .trpg-picturebook[data-layout="portrait"] .trpg-button { border: 0; border-radius: 4px; background: var(--tt-plank); color: #f7e8c9; box-shadow: none; text-shadow: none; }
+#stage .trpg-picturebook[data-layout="portrait"] .trpg-button.primary { border-radius: 16px; background: var(--tt-kraft); color: var(--tt-print); }
 .trpg-picturebook[data-layout="portrait"] .trpg-picturebook-text { line-height: 1.5; }
 .trpg-picturebook[data-layout="portrait"] .trpg-picturebook-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html .trpg-picturebook[data-layout="portrait"] :is(.trpg-picturebook-tools, .trpg-picturebook-nav) .trpg-button {
@@ -338,7 +346,7 @@ html .trpg-picturebook[data-layout="portrait"] :is(.trpg-picturebook-tools, .trp
 .trpg-ending h2 { font-size: 36px; }
 .trpg-ending p { font-size: 21px; }
 .trpg-ending-plan { font-size: 17px; color: #e1d8bf; gap: 10px; }
-.trpg-overlay { background: #07181bbb; backdrop-filter: blur(7px); }
+.trpg-overlay { background: #140a05d6; }
 .trpg-modal { background: linear-gradient(145deg,#ece5d4,#dbe0d0); border-radius: 10px; border-color: #dce2cb; }
 .trpg-modal-body { scrollbar-width: thin; scrollbar-color: #8f9d8c transparent; }
 .trpg-modal .trpg-button { border-radius: 5px; }

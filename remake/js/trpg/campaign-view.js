@@ -8,7 +8,7 @@ import { diceTier } from "../core/hobby-gear.js";
 import { diceShop } from "./dice-shop.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { prepareImage } from "../core/loading-prefetch.js";
-import { createImageBank } from "./image-bank.js";
+import { createImageBank, TABLE_ART } from "./image-bank.js";
 import { EXPERIENCE_STEPS } from "./session.js";
 import { newDayTrial, rollDayTrial, stopDayTrial } from "./day-trial.js";
 import { loadTrpgShelf, loadTrpgResources, runTrpg } from "./index.js";
@@ -237,7 +237,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       const card = el("article.trpg-campaign-book", { title: locked ? null : scenario.presentation.tagline,
         dataset: { theme: scenario.presentation.theme, test: "trpg-book-" + book.id, locked: String(locked), state: memory ? "cleared" : locked ? "locked" : owned ? "owned" : "stock" } });
       const art = el("div.trpg-campaign-book-art", [
-        el("span.trpg-campaign-book-badge", { text: memory ? "遊んだ記録" : owned ? "購入済み" : stocked ? "入荷しました" : "🔒 未解放" })]);
+        el("span.trpg-campaign-book-badge", { text: memory ? "遊んだ記録" : owned ? "購入済み" : stocked ? "入荷しました" : "未解放" })]);
       const faces = el("span.trpg-cast-faces", { "aria-hidden": "true" });
       // 未解放の本は、鎖と錠の掛かった本の絵（CSS）。場面の絵は読み込まない
       fills.set(card, () => {
@@ -276,7 +276,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         // もう一度遊ぶ（TMX14）: 夜の行動を1つ使う。記録は良い方（星、同じなら盛り上がり）を残す。
         if (owned) copy.append(castLine(), ...playButtons(book, scenario, cast, "もう一度遊ぶ"));
       } else if (locked) {
-        copy.append(el("p.trpg-campaign-book-locked", { text: book.finale ? progress.reason : "🔒 まだ選べません" }));
+        copy.append(el("p.trpg-campaign-book-locked", { text: book.finale ? progress.reason : "まだ選べません" }));
       } else if (!owned) {
         copy.append(button("本を買う · " + yen(book.price), "trpg-buy-" + book.id, () => {
             if (buyTrpgBook(getState(), catalog, book.id)) { save(); render("シナリオ本を購入しました。"); }
@@ -354,8 +354,8 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       }
       spread.dataset.page = String(at + 1);
     };
-    // 裏で読む順: 次にめくる両隣の本 → 店長の表情 → 閉じている名簿の顔。
-    const warmNear = () => images.warm([...[arts[at + 1], arts[at - 1]].flat(),
+    // 裏で読む順: 次にめくる両隣の本 → 卓の素材 → 店長の表情 → 閉じている名簿の顔。
+    const warmNear = () => images.warm([...[arts[at + 1], arts[at - 1]].flat(), ...TABLE_ART,
       ...(guide ? ["resume", "locked", "stock", "owned", "cleared", "company", greeting] : [])
         .map(key => portraitUrl(manifest, "sai", club.branches["host_" + key]?.[0]?.face)),
       ...[...party.querySelectorAll("img")].map(img => img.getAttribute("src"))]);
