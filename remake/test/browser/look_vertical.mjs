@@ -3856,7 +3856,7 @@ await suite(suiteName, async (runCheck) => {
       await clock.waitFor();
       assert(await clock.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
       assert.equal(await page.locator("#stage .care-coals, #stage .pull-care").count(), 0);
-      await page.locator(t("vt-care-coal-1")).tap();
+      await page.locator(t("vt-care-fresh-0")).tap();
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/judging-${minutes}.png` });
       await page.locator(t("vt-care-confirm")).tap();
       await page.locator(t("vt-care-return")).tap();
@@ -3887,7 +3887,7 @@ await suite(suiteName, async (runCheck) => {
       })();
     });
     for (const round of [1, 2]) {
-      await page.locator(t("vt-care-coal-1")).tap();
+      await page.locator(t("vt-care-fresh-0")).tap();
       assert(await page.locator(t("vt-craft-intro")).isHidden());
       assert.equal(await page.locator("#stage .care-coals, #stage .pull-play, #stage .pull-care").count(), 0);
       await page.locator(t("vt-care-confirm")).tap();
@@ -6333,6 +6333,15 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(".vtc-coal-judges .vtc-jtag:last-child small").textContent(), ` ×${first.live}`);
     assert.equal(result.title, result.live);
     assert(result.lines >= 1, "the result's summary is shown");
+    // コンロは結果の間も残り、一つずつの成績は炭があった所に出て、「次へ」や互いに重ならない。
+    const over = await page.evaluate(() => {
+      const box = node => node.getBoundingClientRect(), hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const stove = document.querySelector(".vtc-stove"), next = box(document.querySelector('[data-test="vt-craft-result-next"]'));
+      const marks = [...document.querySelectorAll(".vtc-result-stats > div")].map(box), s = box(stove);
+      return { stove: stove.checkVisibility({ visibilityProperty: true }), inside: marks.every(m => m.top >= s.top && m.bottom <= s.bottom && m.left >= 0 && m.right <= innerWidth),
+        next: marks.some(m => hits(m, next)), each: marks.some((m, i) => marks.some((n, j) => i < j && hits(m, n))) };
+    });
+    assert.deepEqual(over, { stove: true, inside: true, next: false, each: false });
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);
     const heat = await page.evaluate(() => window.vtCraftError || { picks: window.vtCraft.heat.picks, score: typeof window.vtCraft.heat.score });

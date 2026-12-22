@@ -870,8 +870,8 @@ const SCENES = [
     if (err) throw new Error(err);
     await shoot(`${c.step}-play`, `${c.label}：操作する画面（説明を閉じた直後）`);
     if (c.step === "care") {
-      await page.locator(t("vt-care-coal-4")).tap();
-      await page.locator('.vtc-care-rail button[aria-pressed="true"][data-key="care-coal-4"]').waitFor();
+      for (let i = 0; i < 4; i++) await page.locator(t(`vt-care-fresh-${i}`)).tap();
+      await page.waitForFunction(() => document.querySelectorAll('.vtc-care-slot[data-state="fresh"]:not([data-moving])').length === 4);
       await settle(page);
       await shoot("care-preview", "4個に替える前の温度予測");
       await page.locator(t("vt-care-confirm")).tap();

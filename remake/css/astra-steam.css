@@ -72,7 +72,6 @@
 }
 .astra-status .clock-art { display: none; }
 .astra-status .clock-value { position: static; width: auto; height: auto; clip-path: none; }
-.vtc[data-step="dodge"][data-result="on"] .astra-status { visibility: hidden; }
 .vtc[data-step="dodge"] .vtc-dodge-time {
   top: 0;
   left: 0;

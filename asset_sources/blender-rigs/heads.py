@@ -1,7 +1,11 @@
 """交換式のハガルとヒーマネ。皿の7cm上を中心に正射影の2方向を描く。
 RIG_BLEND=1 blender -b -P asset_sources/blender-rigs/heads.py -- /tmp/heads [model ...]
 完成品用の器は通常の折り返しと、深いリッド用（-deep）の2種。シリコンには巻かない。
-denoise.py で仕上げて remake/img/ui/served/ に保存 (WebP 94, method 6)。
+denoise.py で仕上げて remake/img/ui/served/ に保存 (WebP 94、method 6。-open / -lid / シリコンの -deep は 92)。
+調整の炭替えで使う部品は拡大の俯瞰だけを描く。ロートスとアマバーストは -open（蓋を外した受け皿）と
+-lid（蓋だけ）、リッドは -open（炭の無い筒）、シリコンは -deep（リッドを外すと見えるアルミ）。
+炭はゲーム側で1個ずつ載せる。
+RIG_DENOISE=1 で Blender 内蔵の OIDN を使う（pip の bpy でも描ける。denoise.py は通さない）。
 """
 import os
 import sys
@@ -11,7 +15,8 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from heat import HMS, SLEEVES, shield
+import heat
+from heat import HMS, LOTUS, SLEEVES, shield
 from render import mesh, rgb, studio
 
 
@@ -60,11 +65,34 @@ def view(scene, zoom):
     scene.render.resolution_x = scene.render.resolution_y = int(size)
 
 
+def part(name, layer):
+    """受け皿と蓋に分ける。境目は受け皿の口（heat.py の部品の高さ）。"""
+    charcoal, heat.charcoal = heat.charcoal, lambda *args, **options: None
+    shield(name)
+    heat.charcoal = charcoal
+    if name in SLEEVES:
+        return
+    seam = 9.145 + (2.2 * 1.03 if name in LOTUS else .9 * 1.24)
+    objects = list(bpy.context.scene.objects)
+    drop = []
+    for ob in objects:
+        # 持ち手の色差しは持ち手の子。親と同じ側へ入れる。
+        body = ob.parent or ob
+        heights = [(body.matrix_world @ vertex.co).z for vertex in body.data.vertices]
+        if (sum(heights) / len(heights) > seam) != (layer == "lid"):
+            drop.append(ob)
+    for ob in drop:
+        bpy.data.objects.remove(ob, do_unlink=True)
+
+
 def render(name, folder):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    key = name.split("-")[0]
-    if key in HMS:
+    key, _, layer = name.partition("-")
+    parts = layer in ("open", "lid")
+    if parts:
+        part(key, layer)
+    elif key in HMS:
         shield(key, 4 if name.endswith("4") else 3, "-cube" in name)
     else:
         from bowls import bowl
@@ -80,7 +108,8 @@ def render(name, folder):
     reflections()
     if key in HMS:
         scene.world.color = (.045, .039, .039)
-    for zoom in (True, False):
+    scene.cycles.use_denoising = bool(os.getenv("RIG_DENOISE"))
+    for zoom in (True,) if parts else (True, False):
         view(scene, zoom)
         prefix = "detail_" if zoom else ""
         scene.render.filepath = str(folder / f"{prefix}{name}.png")
@@ -99,5 +128,8 @@ if __name__ == "__main__":
         models = [*BOWLS, *HMS]
         models.extend(f"{key}-deep" for key in BOWLS if needs_foil(key))
         models.extend(f"{key}-{layout}" for key in SLEEVES for layout in ("flat4", "cube3", "cube4"))
+        models.extend(f"{key}-open" for key in HMS)
+        models.extend(f"{key}-lid" for key in HMS if key not in SLEEVES)
+        models.extend(f"{key}-deep" for key in BOWLS if not needs_foil(key))
     for model in models:
         render(model, target)

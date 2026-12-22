@@ -38,8 +38,9 @@ def needs_foil(name):
 
 
 def wrap(name, deep=False):
-    """Cover the mouth only on assembled non-silicone bowls. Units in cm."""
-    if not needs_foil(name):
+    """Cover the mouth only on assembled non-silicone bowls. Units in cm.
+    The silicone bowls get it (deep) only for the coal swap, when the sleeve is lifted off."""
+    if not needs_foil(name) and not deep:
         return
     slim = name == "hagal_80beat"
     # Leave 0.006 cm clearance inside the rolled lip of the Turkish sleeve.

@@ -131,7 +131,7 @@ await suite("craft-layout-2190", async check => {
       const panel = session.stepPanel("pull", "提供", "提供の温度を見よう");
       window.layoutResultDone = false;
       void common.resultCard(panel, {
-        title: "提供", summary: ["お客さんへシーシャを提供した。しばらく吸ってもらおう"],
+        title: "提供", summary: ["お客さんへシーシャを提供した"],
         lines: ["適温で、味の表情を整えて提供できた", actualExpressionCard(cs, .54), "水量は標準、吸いやすい重さ", "5回吸った"],
       }).then(() => { window.layoutResultDone = true; });
     });
