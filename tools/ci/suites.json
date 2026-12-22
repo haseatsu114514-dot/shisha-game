@@ -1512,6 +1512,7 @@
         "node remake/test/golden_ratio.mjs",
         "node remake/test/home_shisha.mjs",
         "node remake/test/home_research.mjs",
+        "node remake/test/own_recipes.mjs",
         "node remake/test/practice_shop_only_783.mjs",
         "node --experimental-vm-modules remake/test/reel_hints.mjs",
         "node remake/test/cafe_ideas.mjs",

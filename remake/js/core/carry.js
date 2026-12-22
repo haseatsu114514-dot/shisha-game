@@ -60,6 +60,7 @@ export const STATE_KEY_RULES = {
   relationshipDigests: { verdict: "reset", note: "§2.2。交流の思い出と同じく周回で消す（#5332）" },
   trpg: { verdict: "conditional", note: "在庫・所持・クリア・シフトは引き継ぐ。部活（club）は加入が人物イベント依存のためリセット（§2.1）" },
   recipes: { verdict: "carry", note: "発見レシピ（§2.1）" },
+  ownRecipes: { verdict: "carry", note: "自分で組んで名前をつけた一杯（RCP01）。発見レシピと同じ帳面なので一緒に引き継ぐ" },
   keepsakes: { verdict: "conditional", note: "人物由来（撮影・贈答）はリセット。それ以外は引き継ぐ（§2.1）" },
   best: { verdict: "carry", note: "練習ドリルの自己ベスト（§2.1）" },
   rehearsal: { verdict: "reset", note: "§2.1" },
@@ -1000,6 +1001,7 @@ export function buildCarryPackage(s) {
   data.flavorMastery = clone(s?.flavorMastery ?? {});
   data.flavorLessons = clone(s?.flavorLessons ?? []);
   data.recipes = clone(s?.recipes ?? {});
+  data.ownRecipes = clone(s?.ownRecipes ?? []);
   data.goods = clone(s?.goods ?? []);
   // くじ: 第5章の限定台くじ（KJ05）の箱は持ち越さない。くじ券（kujiTickets・GCH25）は持ち越す
   data.kuji = clone(s?.kuji && typeof s.kuji === "object" && !Array.isArray(s.kuji) ? s.kuji : {});

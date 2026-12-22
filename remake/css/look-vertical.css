@@ -2178,6 +2178,10 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   &::after { content: ""; grid-area: 1 / 2 / 3; width: 7px; height: 7px; rotate: 45deg; border: solid var(--violet); border-width: 2px 2px 0 0; }
   &:is(:active, :focus-visible) { background: var(--wash); }
 }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-own-actions { gap: 10px; margin-top: 12px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-own-actions > .rs-btn { flex: 1; min-height: 44px; justify-content: center; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-trial { align-items: flex-start; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-trial > .rs-btn { min-height: 44px; }
 .vt-shell[data-sheet="menu"] .s-dm-flavors { gap: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-flavor {
   display: grid; grid-template-columns: minmax(0,1fr) 3.4em auto 2.8em; gap: .5em; align-items: center;
