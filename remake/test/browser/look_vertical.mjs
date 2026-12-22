@@ -762,6 +762,21 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => document.querySelector(".vt-hud .vt-money")?.textContent === "12,345");
     assert.equal(await page.locator(".vt-bar.st").getAttribute("aria-label"), "体力 0%");
     assert.equal(await page.locator(t("vt-chip-lime")).getAttribute("aria-label"), "LIME（未読99件）");
+    // 長い日付（第4章の出発前の夜）と6桁の所持金が重なっても、画面の外へ出たり重なったりしない（PFM14）。
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const { updateHud } = await import("./js/daily/hud.js");
+      state.money = 200150;
+      updateHud();
+    });
+    await page.waitForFunction(() => document.querySelector(".vt-hud .vt-money")?.textContent === "200,150");
+    const row = await page.evaluate(() => {
+      const small = document.querySelector(".vt-where small");
+      small.textContent = "出発前 1日目・夜";
+      const box = selector => document.querySelector(`.vt-hud ${selector}`).getBoundingClientRect();
+      return { width: innerWidth, where: box(".vt-where").right, pill: [box(".vt-pill").left, box(".vt-pill").right], money: box(".vt-money").right, stamina: box(".vt-bar.st").width };
+    });
+    assert(row.where <= row.pill[0] && row.pill[1] <= row.width && row.money < row.pill[1] && row.stamina >= 14, JSON.stringify(row));
     await page.keyboard.press("m");
     await waitScene(page, "sheet");
     await page.keyboard.press("Escape");
