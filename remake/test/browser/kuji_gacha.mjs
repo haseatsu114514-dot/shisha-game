@@ -421,7 +421,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await pressed("skin-tongs-lime"), "true");
     await page.evaluate(() => G.core.flushPendingSave());
     const state = await saved(page);
-    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true, lime: true }, hose: null, tongs: "lime" });
+    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true, lime: true }, hose: null, tongs: "lime", mouthpiece: null });
     assert.deepEqual([state.money, state.kuji.g5000.drawn], [44000, 2]);
   }, { ...portrait, pageEntry: portrait.pageEntry + "&verticalOnly=1", viewport: { width: 320, height: 568 } });
 
@@ -487,7 +487,7 @@ await suite("kuji-gacha", async check => {
     await page.locator('[data-test="sheet-kuji-g5000"]').waitFor();
     await checkFirstS(page, "g5000", half);
     await stack(page, "g5000", [S, C]);
-    const { size, lastId } = await page.evaluate(async () => {
+    const { size, lastId, lastSkin } = await page.evaluate(async () => {
       // 残り2玉を金→白にし、必ず月食予告とS・ラストワンの両方の大札を通る。
       const box = G.core.state.kuji.g5000;
       box.order.push(...box.order.splice(0, 2));
@@ -507,7 +507,7 @@ await suite("kuji-gacha", async check => {
         if (this.classList.contains("kj-fx-card")) { G.noFx = true; return null; }
         return get.apply(this, args);
       };
-      return { size: box.order.length, lastId: box.lastOne.equipId };
+      return { size: box.order.length, lastId: box.lastOne.equipId, lastSkin: box.lastOne.skinId };
     });
     await tap(page, "sheet-kuji-g5000-more");
     await page.locator('[data-test="sheet-kuji-g5000-count"]').filter({ hasText: "2連" }).waitFor();
@@ -526,7 +526,8 @@ await suite("kuji-gacha", async check => {
     const state = await saved(page);
     assert.deepEqual([state.kuji.g5000.drawn, state.money], [size, 44000]);
     assert.deepEqual(state.ramuneStock, { sugoi_ramune: 1 }, "S賞とC賞の2連で初回特典は1個");
-    for (const id of [S, lastId]) assert.equal(state.owned.filter(item => item === id).length, 1);
+    for (const id of [S, lastId].filter(Boolean)) assert.equal(state.owned.filter(item => item === id).length, 1);
+    if (lastSkin) assert.equal(state.flags._kuji_handle_skin?.unlocked?.[lastSkin], true, "ラストワンのハンドルスキンが解放されている");
     await tap(page, "sheet-shop-leave");
     await page.evaluate(() => G.done);
   }, portrait);
@@ -715,11 +716,11 @@ await suite("kuji-gacha", async check => {
     await page.locator('.mo-garagara[data-mode="single"]').waitFor();
     await tap(page, "kuji-skip");
     await page.locator(".kuji-card.reveal.rank-LAST").waitFor();
-    assert.match(await page.locator(".kuji-card.reveal.rank-LAST").innerText(), /ラストワン賞[\s\S]*宵藍リッド/);
+    assert.match(await page.locator(".kuji-card.reveal.rank-LAST").innerText(), /ラストワン賞[\s\S]*宵環/);
     assert.equal(await page.locator(".kuji-card").count(), 1, "前の札は片付いている");
     await tap(page, "kuji-reveal");
     await gone(page, "kuji-reveal");
-    assert((await saved(page)).owned.includes("indigo_lid"));
+    assert.equal((await saved(page)).flags._kuji_handle_skin?.unlocked?.yoikan, true, "ラストワンで宵環が解放される");
   });
   // GCH16: 抽選器は店のくじごとに素材が変わる（上の店ほど豪華）。開発用のプレビュー（景品は渡さない）で5種類を順に見る
   await check("machine-look-per-kuji", async page => {

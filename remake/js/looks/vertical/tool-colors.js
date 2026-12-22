@@ -1,21 +1,30 @@
 // 持ち物のシーシャ用品。所持した見た目を道具ごとに選び、標準にも戻せる。
 import { el } from "../../core/util.js";
-import { TOOL_SKINS, MOUTHPIECES, ownsSkin, equippedSkin } from "../../core/tool-skins.js";
+import {
+  TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor,
+  ownsHandleSkin, equippedHandleSkin,
+} from "../../core/tool-skins.js";
 import { hosePreview } from "./hose-preview.js";
 import { tongPreview } from "./craft/heat-tongs.js";
 
 export function toolColors(owner, apply) {
   const palette = Object.values(TOOL_SKINS);
   const colors = palette.filter(skin => ownsSkin(owner, skin.id));
+  const hoseColors = paletteSkinsFor("hose").filter(skin => ownsSkin(owner, skin.id));
+  const tongColors = paletteSkinsFor("tongs").filter(skin => ownsSkin(owner, skin.id));
   const pieces = Object.values(MOUTHPIECES);
   const tips = pieces.filter(skin => ownsSkin(owner, skin.id));
-  if (!colors.length && !tips.length) return null;
+  const handles = Object.values(HANDLE_SKINS).filter(skin => ownsHandleSkin(owner, skin.id));
+  if (!colors.length && !tips.length && !handles.length) return null;
 
   function row(tool, label, preview) {
     const mouthpiece = tool === "mouthpiece";
+    const handle = tool === "handle";
     const art = el("div.vt-skin-art");
     const name = el("span", { "aria-live": "polite" });
-    const options = [null, ...(mouthpiece ? tips : colors)];
+    const list = mouthpiece ? tips : handle ? handles : tool === "hose" ? hoseColors : tongColors;
+    const options = [null, ...list];
+    const currentOf = () => handle ? equippedHandleSkin(owner) : equippedSkin(owner, tool);
     const buttons = options.map(skin => {
       const id = skin?.id ?? null;
       const title = skin?.name ?? "標準";
@@ -23,14 +32,14 @@ export function toolColors(owner, apply) {
         type: "button", "aria-label": label + "・" + title,
         dataset: { test: `skin-${tool}-${id ?? "default"}` },
         onclick: () => {
-          if (skin !== equippedSkin(owner, tool) && apply(tool, id)) refresh();
+          if (skin !== currentOf() && apply(tool, id)) refresh();
         },
       }, [swatch(tool, skin), title]);
     });
     function refresh() {
-      const current = equippedSkin(owner, tool);
+      const current = currentOf();
       name.textContent = current?.name ?? (mouthpiece ? "見た目だけ変更" : "標準");
-      if (mouthpiece) {
+      if (mouthpiece || handle) {
         art.replaceChildren();
         if (current) art.append(swatch(tool, current));
       } else {
@@ -47,6 +56,13 @@ export function toolColors(owner, apply) {
         el("div.vt-mouthpiece-options", buttons.slice(1)),
       ]);
     }
+    if (handle) {
+      return el("div.vt-skin-row.vt-mouthpieces", group, [
+        el("div.vt-skins-head", [label, el("span", { text: `ラストワン　${handles.length} / ${Object.keys(HANDLE_SKINS).length}` })]),
+        el("div.vt-skin-sample", [buttons[0], art, name]),
+        el("div.vt-mouthpiece-options", buttons.slice(1)),
+      ]);
+    }
     return el("div.vt-skin-row", group, [
       el("div.vt-skin-sample", [el("b", { text: label }), name, art]),
       el("div.vt-skin-options", buttons),
@@ -58,14 +74,15 @@ export function toolColors(owner, apply) {
       el("b", { text: "着せ替え" }),
       colors.length ? el("span", { text: `A賞限定色　${colors.length} / ${palette.length}` }) : null,
     ]),
-    colors.length ? row("hose", "ホース", hosePreview) : null,
-    colors.length ? row("tongs", "トング", tongPreview) : null,
+    hoseColors.length ? row("hose", "ホース", hosePreview) : null,
+    tongColors.length ? row("tongs", "トング", tongPreview) : null,
     tips.length ? row("mouthpiece", "マウスピース") : null,
+    handles.length ? row("handle", "ハンドル") : null,
   ]);
 }
 
 function swatch(tool, skin) {
-  if (tool === "mouthpiece") {
+  if (tool === "mouthpiece" || tool === "handle") {
     return skin ? el("img", { src: skin.image, alt: "", draggable: "false" }) : null;
   }
   const paint = skin || (tool === "hose"

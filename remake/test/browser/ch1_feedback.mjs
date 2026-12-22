@@ -49,14 +49,18 @@ await suite('ch1-feedback', async check => {
           for (const f of p.flavors || []) expected[f.id] = (expected[f.id] || 0) + f.grams * p.count;
         }
         return { stock: s.flavorStock, expected, money: s.money, expectedMoney: initial.money - g.price * 40,
-          owned: s.owned, last: g.lastOne.equipId, saved: JSON.parse(localStorage.getItem(F.core.SAVE_KEY)) };
+          owned: s.owned, last: g.lastOne.equipId, skin: g.lastOne.skinId, skins: s.flags._kuji_tool_skins,
+          saved: JSON.parse(localStorage.getItem(F.core.SAVE_KEY)) };
       }, { id: grade, initial });
       assert.deepEqual(result.stock, result.expected);
       assert.equal(result.money, result.expectedMoney);
-      assert(result.owned.includes(result.last));
+      // ラストワンがスキンの箱は装備ではなくスキンの解放を確認する。
+      if (result.skin) assert.equal(result.skins?.unlocked?.[result.skin], true, "ラストワンのスキンが解放される");
+      else assert(result.owned.includes(result.last));
       if (grade === 'g1000') assert(result.owned.includes('home_rig_pro'));
       assert.equal(result.saved.kuji[grade].drawn, 40);
-      assert.equal(result.saved.owned.filter(id => id === result.last).length, 1);
+      if (result.skin) assert.equal(result.saved.flags._kuji_tool_skins?.unlocked?.[result.skin], true);
+      else assert.equal(result.saved.owned.filter(id => id === result.last).length, 1);
       const refill = await page.evaluate(id => {
         const before = JSON.stringify(F.core.state.kuji[id]); F.core.state.day += 2; F.showKuji();
         const waiting = JSON.stringify(F.core.state.kuji[id]) === before;

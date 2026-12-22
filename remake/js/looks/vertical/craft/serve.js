@@ -2,7 +2,7 @@
 import { el } from "../../../core/util.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { state } from "../../../core/state.js";
-import { equippedSkin } from "../../../core/tool-skins.js";
+import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
 import { servingGear, ZOOM_LENS } from "./serve-gear.js";
 import { servedArt, rigProjection } from "../../../craft/served-art.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
@@ -24,7 +24,7 @@ export function prepareServing(cs) {
     "--zoom": height / 23,
   } }, [body, bowl, hms]);
   if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
-  mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"));
+  mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
   const photo = el("span.vtc-serve-photo", [model]);
   const gear = equipment.label;
   const details = el("span.vtc-serve-equipment", gear);
