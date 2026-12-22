@@ -49,9 +49,9 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   }
 }
 
-// ---------------------------------------------------------------- A. SCHEMA 35 と後方互換
+// ---------------------------------------------------------------- A. SCHEMA 36 と後方互換
 {
-  assert.equal(SCHEMA, 35);
+  assert.equal(SCHEMA, 36);
   const newlyMigratedSource = newState();
   newlyMigratedSource.schema = 28;
   newlyMigratedSource.trpg.cleared = { "ordinary-cup": { ending: "test", plays: 1, chapter: 2, day: 4, gm: "sai", participants: ["hajime"] } };
@@ -306,7 +306,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 
   const pkg = buildCarryPackage(s);
   const allowed = ["stats", "statXp", "money", "flavors", "flavorStock", "flavorMastery", "flavorLessons",
-    "recipes", "goods", "kuji", "kujiTickets", "coalStock", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags", "ramuneStock", "shishaShopSpend"];
+    "ownRecipes", "goods", "kuji", "kujiTickets", "coalStock", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags", "ramuneStock", "shishaShopSpend"];
   assert.deepEqual(Object.keys(pkg).sort(), [...allowed].sort());
   assert.ok(!("_brand_new_unclassified" in pkg), "未知のトップレベルキーは引き継がない");
 

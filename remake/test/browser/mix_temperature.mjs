@@ -515,7 +515,7 @@ await suite("mix-temperature", async check => {
     assert.equal(results.vanillaRisk - results.vanillaCenterRisk, 12);
   });
 
-  await check("naru-discovery-real-provide", async page => {
+  await check("naru-lesson-leaves-the-provide-alone", async page => {
     await prepare(page, "practice");
     for (const flavor of ["orange", "mint"]) {
       await page.evaluate(async flavor => {
@@ -537,29 +537,6 @@ await suite("mix-temperature", async check => {
       await finishResult(page);
     }
   });
-
-  await check("naru-discovery-and-persistence", async page => {
-    await prepare(page, "tournament");
-    const result = await page.evaluate(async () => {
-      const { core, steps, cs } = QA;
-      const { ensureGrowth } = await import("./js/core/growth.js");
-      const { discoverRecipe } = await import("./js/daily/home-research.js");
-      cs.mix = { double_apple: 6, mint: 6 };
-      const discover = () => discoverRecipe(core.state, cs.mix, { via: "tournament" });
-      const baseline = steps.evaluateMix(cs);
-      const before = discover();
-      ensureGrowth().nodes = ["M-W3"];
-      const found = discover();
-      const after = steps.evaluateMix(cs);
-      core.save(); core.load();
-      return { baseline, before, found, after, recipe: core.state.recipes.sumi_basic, duplicate: discover() };
-    });
-    assert.equal(result.before, null);
-    assert.equal(result.found.id, "sumi_basic");
-    assert.deepEqual(result.after, result.baseline);
-    assert.equal(result.recipe.tournament, true);
-    assert.equal(result.duplicate, null);
-  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
 
   await check("legacy-save-care-start-and-auto-targets", async page => {
     await prepare(page, "drill");

@@ -9,7 +9,7 @@ const root = process.env.A1044_SOURCE_ROOT ? pathToFileURL(path.resolve(process.
 const read = p => fs.readFileSync(new URL(p, root), "utf8");
 const { tournamentFinished } = await import(new URL("remake/js/core/story-context.js", root));
 const source = read("remake/js/daily/bonds.js"), engine = read("remake/js/vn/engine.js");
-const DB = { dialogues: {}, equipById: { suyaki_naru: { id: "suyaki_naru", name: "なるの素焼き" } }, flavorById: {} };
+const DB = { dialogues: {}, equipById: { suyaki_naru: { id: "suyaki_naru", gift: { from: "naru" } } }, flavorById: {} };
 for (const file of ["ch1_naru", "ch1_bonds"]) for (const d of JSON.parse(read(`data/dialogue/${file}.json`)).dialogues) DB.dialogues[d.dialogue_id] = d;
 let state, mode = "normal", saves = 0, gifts = 0, signalToAbort;
 const fresh = (chapter = 2, phase = "daily") => { state = { chapter, phase, day: 18, flags: {}, met: {}, stats: {}, owned: [], finales: {}, flavors: [] }; saves = gifts = 0; };
@@ -43,6 +43,7 @@ const ports = {
 };
 const mod = new vm.SourceTextModule(source, { context });
 await mod.link(spec => {
+  if (spec.endsWith("/tool-skins.js")) return new vm.SourceTextModule(read("remake/js/core/tool-skins.js"), { context });
   if (spec.endsWith("/state.js")) return stateModule;
   const names = [...source.matchAll(/import\s*\{([^}]+)\}\s*from\s*["']([^"']+)["']/g)].filter(m => m[2] === spec).flatMap(m => m[1].split(",").map(n => n.trim()));
   assert(names.length, `Unexpected import ${spec}`);
@@ -66,13 +67,15 @@ results.push("later chapters with no new flags preserve memory/effects and avoid
 for (const phase of ["aftermath", "cleared"]) { reset(1, phase); assert.doesNotMatch(text("ch1_naru_fifth"), beforeText); }
 results.push("post-promise chapter1 phases use completed-match wording");
 assert(engine.includes('kind === "tournament_finished"'), "Tournament context must work natively, without chapter hooks");
-reset(2); assert.equal(await bonds.playFinale("naru"), true); assert.deepEqual(state.owned, ["suyaki_naru"]); assert.equal(gifts, 1); assert.equal(saves, 1);
+reset(2); assert.equal(await bonds.playFinale("naru"), true); assert.deepEqual(state.owned, []);
+assert.deepEqual(Object.keys(state.flags._kuji_tool_skins.unlocked), ["bond_naru_b"]); assert.equal(gifts, 1); assert.equal(saves, 1);
 assert.equal(await bonds.playFinale("naru"), false); assert.equal(gifts, 1); assert.equal(saves, 1);
 results.push("actual playFinale retains one-time gift and save");
 for (const failure of ["cancel", "throw", "abort", "replace"]) {
   reset(2); mode = failure; signalToAbort = new AbortController();
   if (failure === "throw") await assert.rejects(bonds.playFinale("naru"), /controlled VN exception/);
   else assert.equal(await bonds.playFinale("naru", { signal: signalToAbort.signal }), false);
+  assert.equal(state.flags._kuji_tool_skins, undefined);
   assert.equal(state.owned.length, 0); assert.equal(Object.keys(state.finales).length, 0); assert.equal(gifts, 0); assert.equal(saves, 0);
 }
 results.push("cancel/throw/abort/replaced LOAD owner cannot grant gift or save");

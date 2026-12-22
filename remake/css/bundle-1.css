@@ -129,6 +129,11 @@ body[data-scene-mood="dread"] #bg::after { content: ""; position: absolute; inse
 .portrait[data-pos="right"] { left: 70%; }
 .portrait.enter { opacity: 0; translate: 0 24px; }
 .vn-skip .portrait { transition: none; }
+/* スミさんの講座（#5954）: 図解が出ている間は立ち絵を滑らせず、完成位置でフェードだけにする。
+   left の付け替え（中央→左など）も滑らせない。鍵は engine.js が図解の表示中だけ付ける .sumi-lesson。 */
+#vn.sumi-lesson .portrait { transition: filter 0.25s ease, opacity 0.22s ease; }
+#vn.sumi-lesson .portrait.enter { translate: 0 0; }
+#vn.sumi-lesson .portrait.active.enter { translate: 0 -3px; }
 
 /* つむぎの二つのヤンデレ顔に、立ち絵の輪郭に沿って赤紫の力が立ち上る。 */
 /* 立ち位置は engine.js の layoutPortraits が親へ書く。:has() の中で [data-pos] を見ると、吸い出しの針（毎コマ data-pos を書く）が動くたびに
@@ -536,7 +541,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .art-intro .ci-art-meta { position:absolute; left:744px; top:0; width:606px; height:190px; }
 .cutin.art-intro .ci-title { all:unset; position:absolute; left:-9px; top:-62px; white-space:nowrap; font-size:28px; font-weight:700; letter-spacing:.02em; color:#f8f6ee; background:#101820ed; padding:3px 12px 5px; border-left:3px solid var(--accent); }
 .art-intro .ci-name-line { position:absolute; top:18px; left:0; width:606px; height:148px; display:flex; align-items:center; }
-.cutin.art-intro .ci-name { all:unset; display:inline-block; flex-shrink:0; white-space:nowrap; font-weight:700; line-height:1.03; letter-spacing:-.015em; color:#090e15; transform:skewX(-10deg) scaleX(.86); transform-origin:left center; }
+.cutin.art-intro .ci-name { all:unset; display:inline-block; flex-shrink:0; white-space:nowrap; font-weight:700; line-height:1.03; letter-spacing:0; color:#090e15; transform:skewX(-8deg) scaleX(.90); transform-origin:left center; }
 .cutin.art-intro .ci-portrait { height:auto; translate:none; transform:none; opacity:1; transition:none; z-index:4; pointer-events:none; }
 /* 一言とフレーバーは下端を基準に積む。1行／2行・フレーバー有無で上へ伸びる（2026-10-31） */
 /* 苗字と名前のあいだの小さな空き（洞吹 陣・神崎 竜二など） */
@@ -580,7 +585,7 @@ body:not(:root) .vn-choices:has(> .vn-choice:nth-child(6)) > .vn-choice {
 .cutin.art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-line { color:#553e50; text-shadow:0 1px 8px #fffaf6; }
 .art-intro[data-char="hiyori"]:not([data-art="graphic"]) .ci-ember-glow { position:absolute; left:77.35%; top:25.15%; width:32px; height:32px; translate:-50% -50%; background:radial-gradient(circle,#fff3cd90 0%,#ffcf6940 35%,transparent 70%); pointer-events:none; }
 @media(prefers-reduced-motion:reduce) {
- .cutin.art-intro .ci-name { transform:skewX(-10deg) scaleX(.86)!important; }
+ .cutin.art-intro .ci-name { transform:skewX(-8deg) scaleX(.90)!important; }
 }
 
 /* Cutin only: contain the entire authored composition; never crop faces or type. */
@@ -1848,7 +1853,7 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .chip.gold { background: var(--gold); color: #1b1208; }
 .chip.dim { color: var(--text-dim); }
 .recipe-chip { border: 1px solid var(--gold); min-height: 36px; font: 700 14px var(--font); cursor: pointer; }
-.recipe-sample-tag { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--gold); border-radius: 8px; color: var(--gold); font-size: 12px; font-weight: 700; vertical-align: 2px; }
+.recipe-kind-tag { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--gold); border-radius: 8px; color: var(--gold); font-size: 12px; font-weight: 700; vertical-align: 2px; }
 .recipe-chip:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* レシピ詳細だけ本文をスクロールし、背の低い画面でも戻る操作を残す。 */
 .status-modal .modal-body:has(.recipe-detail) { display: flex; flex-direction: column; }

@@ -242,8 +242,7 @@
           "speaker": "",
           "face": "",
           "text": "……【センス】が少し上がった。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_102" }
+        }
       ],
       "metadata": {
         "bg": "res://assets/backgrounds/bg_cafe_day.png"
@@ -882,8 +881,7 @@
         {
           "type": "motion",
           "id": "c_station_judges"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_174" }
+        }
       ],
       "branches": {
         "context_before": [
@@ -1295,8 +1293,7 @@
           "speaker": "",
           "face": "",
           "text": "……【根性】が少し上がった。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_049" }
+        }
       ],
       "branches": {
         "context_before": [
@@ -1421,8 +1418,7 @@
           "speaker": "",
           "face": "",
           "text": "苦笑いして、自分も手を合わせた。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_016" }
+        }
       ]
     },
     {
@@ -1536,8 +1532,7 @@
           "speaker": "",
           "face": "",
           "text": "……【センス】が少し上がった。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_058" }
+        }
       ]
     },
     {
@@ -1643,8 +1638,7 @@
           "speaker": "",
           "face": "",
           "text": "皿に落ちたかけらまで、指で集めて食べた。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_253" }
+        }
       ],
       "branches": {
         "honey_check": [
@@ -1714,8 +1708,7 @@
           "speaker": "",
           "face": "",
           "text": "飛びかけた紙ナプキンを、受け皿の下に挟んだ。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_196" }
+        }
       ]
     },
     {
@@ -1748,8 +1741,7 @@
           "speaker": "",
           "face": "",
           "text": "次の曲が始まるまで、カップを置いて待った。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_033" }
+        }
       ]
     },
     {
@@ -1893,8 +1885,7 @@
           "speaker": "",
           "face": "",
           "text": "海が見えなくなるまで走って、マシンを降りた。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_031" }
+        }
       ],
       "branches": {
         "earphones_check": [
@@ -2442,8 +2433,7 @@
         {
           "type": "set_flag",
           "flag": "_spot_seen_cafe_naru_break"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_056" }
+        }
       ],
       "branches": {
         "choose": [
@@ -2559,8 +2549,7 @@
         {
           "type": "set_flag",
           "flag": "_spot_seen_cafe_master_quiz"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_118" }
+        }
       ]
     },
     {
@@ -2593,8 +2582,7 @@
           "speaker": "",
           "face": "",
           "text": "……【センス】が少し上がった。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_290" }
+        }
       ]
     },
     {

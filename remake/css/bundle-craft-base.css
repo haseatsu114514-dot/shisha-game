@@ -319,9 +319,6 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .mix { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 18px 24px; height: 100%; }
 .mix-side { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; min-height: 0; overflow-y: auto; }
 .mix-side > * { flex: none; max-width: 100%; }
-/* 検出した名前は予測の先頭へ。長い予測を開いても、初期位置で見つけられる。 */
-.mix-side > .recipe-line { order: -1; }
-.mix-side > .recipe-line:empty { display: none; }
 .mix-vessel { position: relative; flex: none; width: 300px; height: 332px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #d5a26012, transparent 70%); }
 .mix-vessel-art { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
 .mix-vessel-art > .art { flex: none; }
@@ -363,8 +360,6 @@ button.fr-package:disabled { cursor: default; opacity: .5; }
 .lcd:not(.ok) { color: #d2bea0; }
 .reg-line { font-size: 12px; color: #ff9b9b; line-height: 1.5; }
 .reg-line.ok { color: var(--good); }
-.recipe-line { font-size: 13px; color: var(--gold-hi); }
-.mix-hint { font-size: 14px; color: #afc7d2; line-height: 1.5; padding: 6px 10px; border-left: 2px solid #afc7d266; background: #afc7d20d; }
 .effect-badge { display: inline-grid; place-items: center; flex: none; min-width: 18px; height: 18px; padding: 0 2px; border: 1px solid currentColor; border-radius: 3px; font-size: 12px; font-weight: 800; line-height: 1; color: var(--effect-color); background: #101018dd; }
 .effect-sense { --effect-color: var(--stat-sense); }
 .effect-technique { --effect-color: var(--stat-technique); }
@@ -372,7 +367,6 @@ button.fr-package:disabled { cursor: default; opacity: .5; }
 .effect-guts { --effect-color: var(--stat-guts); }
 .effect-charm { --effect-color: var(--stat-charm); }
 .effect-line { display: inline-flex; align-items: center; gap: 5px; color: var(--effect-color); font-size: 12px; }
-.mix-hint:has(.effect-insight) { display: flex; align-items: center; gap: 5px; border-color: var(--stat-insight); color: var(--stat-insight); }
 .craft-sense-band { display: flex; align-items: center; gap: 0; max-width: 100%; padding: 4px; }
 .craft-sense-band .effect-badge { margin-right: 5px; }
 .craft-sense-band i { display: block; height: 7px; flex: none; }

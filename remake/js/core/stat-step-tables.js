@@ -7,5 +7,6 @@ export const REFRESH_LABELS = Object.freeze([
 ]);
 export const CHARM_BONUS = Object.freeze([0, 250, 500, 850, 1200, 1600, 2000, 2400, 2700, 3000]);
 export const refreshRestoresMental = (level) => level >= 5;
-export const canSeeMixHint = (level) => level >= 3;
+/** 使い慣れていない葉（熟練度★1）でも、熱の向きが分かる。 */
+export const canSeeLeafHeat = (level) => level >= 3;
 export const canSeeGoldenShort = (level) => level >= 5;

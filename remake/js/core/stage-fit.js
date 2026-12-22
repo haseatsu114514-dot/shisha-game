@@ -68,6 +68,11 @@ let backdropRaster;
 
 function paintBackdrop(bd, raster, image = null) {
   const { canvas, ctx, source, sourceCtx } = raster;
+  // 縦の外枠が描く間は #viewport ごと表示されていない。見えないぼかしのために絵を展開すると、場面が替わるたびに
+  // 画面が一瞬止まる。絵だけ預かり、表示された時に ResizeObserver から描く。
+  if (!bd.clientWidth) { if (image) raster.waiting = image; return; }
+  image ??= raster.waiting;
+  raster.waiting = null;
   if (image) {
     // リサイズや色調変更には、元画像の代わりに小さな写しを再利用する。
     const shrink = Math.min(1, 640 / Math.max(image.naturalWidth, image.naturalHeight));
@@ -77,7 +82,7 @@ function paintBackdrop(bd, raster, image = null) {
     canvas.dataset.source = image.src;
   } else if (!canvas.dataset.source) return;
 
-  const width = Math.max(1, bd.clientWidth), height = Math.max(1, bd.clientHeight);
+  const width = bd.clientWidth, height = Math.max(1, bd.clientHeight);
   const filter = getComputedStyle(bd).getPropertyValue("--backdrop-filter").trim();
   if (!image && canvas.width === width && canvas.height === height && raster.filter === filter) return;
   canvas.width = width;
@@ -114,7 +119,7 @@ function createBackdropRaster(bd) {
   const source = document.createElement("canvas");
   const sourceCtx = source.getContext("2d");
   if (!sourceCtx) return null;
-  const raster = { canvas, ctx, source, sourceCtx, filter: "" };
+  const raster = { canvas, ctx, source, sourceCtx, filter: "", waiting: null };
   new ResizeObserver(() => paintBackdrop(bd, raster)).observe(bd);
   return raster;
 }
@@ -139,6 +144,7 @@ export function syncBackdrop(url, tint, instant) {
       bd.style.backgroundImage = "none";
       queueBackdropPaint(bd, raster, image);
     } else {
+      if (raster) raster.waiting = null;
       if (raster?.canvas.isConnected) {
         delete raster.canvas.dataset.source;
         raster.source.width = 0;

@@ -11,7 +11,7 @@ import { step, earnRecipeDiscovery } from "../core/stats.js";
 import { growthFeature, growthLesson, growthSkill, settleGrowthPhase, LESSON_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthMix, growthRecallOptions } from "../core/growth-memory.js";
 import { effectVisible, effectBadge } from "./effect-visual.js";
-import { canSeeMixHint, canSeeGoldenShort } from "../core/stat-step-tables.js";
+import { canSeeGoldenShort } from "../core/stat-step-tables.js";
 import { craftStageEnabled } from "./stage-layout.js";
 import { packingMark, coalStoveMark } from "./choice-marks.js";
 import { SE } from "../core/audio.js";
@@ -22,10 +22,6 @@ import { artImg, mixBowlPreview, packingBowlPreview } from "./art.js";
 import { mixTaste } from "./mix-taste.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds, flavorPackageArt, equipmentProductArt, SHOP_FLAVORS } from "../daily/shop.js";
 import { runSteamTimer } from "./timer.js";
-import { cafeNoted, triedNotedMix, markNotedMixTried } from "../daily/cafe-ideas.js";
-import { discoverRecipe, recipeForMix, ratioFit } from "../daily/home-research.js";
-import { recipeUnlocked } from "../core/recipe-book.js";
-import { tasteDistant } from "../daily/taste-distant.js";
 import { availableCoalLayouts, coalCount, coalTypes, hasCoalTraining, applyCoalTraining } from "./coals.js";
 import { coalStock, coalChoices, isCoal, useTournamentCoals } from "../core/coal-stock.js";
 import { flavorFamilyGrams, configEffectLabel } from "./score.js";
@@ -244,21 +240,25 @@ export function goldenRatioOf(recipe, mix, flavorById = DB.flavorById) {
   return { level, short: level === "near" ? short : null };
 }
 
+/** 今の配合と系統の組が同じ、golden のあるレシピ。サンプルレシピとの一致は、点にも講評にも使わない（RCE08）。 */
+function goldenRecipeFor(ids) {
+  const families = new Set(ids.map(familyKeyOf));
+  return (DB.recipes || []).find(r => r.golden && r.flavors.length === families.size && r.flavors.every(id => families.has(id))) || null;
+}
+
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 /** 「レモン7：ミント3」 */
 export const goldenLabel = (recipe) => Object.entries(recipe?.golden || {}).map(([id, w]) => `${leafName(id)}${w}`).join("：");
 
 export const MIX_BASE_SCORE = 90;
 
-/** 配合の基礎点は一律。レシピの成立と大会の課題は、品質とは別に判定する。 */
+/** 配合の基礎点は一律。大会の課題と黄金比は、品質とは別に判定する。recipe は黄金比に届いた一台だけ。 */
 export function evaluateMix(cs) {
   const mix = Object.fromEntries(Object.entries(cs.mix).filter(([, g]) => Number.isFinite(g) && g > 0));
   const ids = Object.keys(mix);
   const total = ids.reduce((s, id) => s + mix[id], 0);
   const notes = [];
   let score = total > 0 ? MIX_BASE_SCORE : 0;
-  const candidate = recipeForMix(mix);
-  const recipe = recipeUnlocked(state, candidate) && ratioFit(candidate, mix)?.level === "found" ? candidate : null;
   const cardamom = flavorFamilyGrams(mix, "cardamom");
   if (state.flags?._sumi_cardamom_learned === true && cardamom > 0 && cardamom / total <= .2) {
     score += LESSON_TUNING.mix; notes.push("カルダモンの一つまみ。全体の2割以内に収めた");
@@ -286,9 +286,9 @@ export function evaluateMix(cs) {
   }
   cs.leafProperties?.accent(mix, DB.flavorById, prof);
   const maker = makerMixProfile(cs);
-  // 黄金比の「惜しい」はレシピ成立の範囲より広いので、同じ組の候補から調べる。
-  const trial = candidate && cs.mode !== "tutorial" ? goldenRatioOf(candidate, mix) : null;
-  const golden = (recipe || trial?.level === "near") ? trial : null;
+  const candidate = cs.mode !== "tutorial" ? goldenRecipeFor(ids) : null;
+  const golden = candidate ? goldenRatioOf(candidate, mix) : null;
+  const recipe = golden?.level === "hit" ? candidate : null;
   if (golden?.level === "hit") notes.push(`黄金比（${goldenLabel(recipe)}）`);
   return {
     golden: golden?.level || null, goldenShort: golden?.short || null,
@@ -422,7 +422,7 @@ export async function stepMix(cs) {
       minus: control(`mix-minus-${id}`, "−", () => change(-1), `${name}を1g減らす`),
       plus: control(`mix-plus-${id}`, "＋", () => change(1), `${name}を1g足す`) };
   });
-  const recall = cs.mode !== "tutorial" ? growthRecallOptions(state, DB.recipes, DB.flavorById, ids, format?.grams) : [];
+  const recall = cs.mode !== "tutorial" ? growthRecallOptions(state, DB.flavorById, ids) : [];
   const previous = cs.preparation?.previous;
   const reusableMix = format ? resizeMix(previous?.mix, cap) : previous?.mix;
   const previousGrams = Object.entries(reusableMix || {});
@@ -536,11 +536,6 @@ export async function stepMix(cs) {
   if (cs.mode !== "tutorial") rememberGrowthMix(state, cs.mix);
   reactAudience(cs, cs.mixInfo.score >= 65 ? "good" : "bad", { force: true });
   const r = cs.mixInfo.recipe;
-  markNotedMixTried(state, r);
-  // 大会で割合の目安に近い配合を作ったら、その一台をレシピ帳に載せる（HSN10・2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」）。
-  // 練習・まかない等の店の制作は UXC04 のまま載せない。能力は付けない（大会の制作は能力報酬の対象外）。味覚不調の間は見つけない。
-  const tournamentFind = cs.mode === "tournament" && !tasteDistant(state) ? discoverRecipe(state, cs.mix, { via: "tournament" }) : null;
-  if (tournamentFind) toast(`📖 ${r ? "レシピ帳に書き加えた" : "配合の勘で発見"}「${tournamentFind.name}」`, { kind: "good", se: "page" });
   if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
     earnRecipeDiscovery(r.id, { golden: true });
   }
@@ -571,7 +566,6 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
   const vessel = el("div.mix-vessel", { dataset: { test: "mix-vessel" } });
   const taste = el("div.mix-taste", { "aria-live": "polite", dataset: { test: "mix-taste" } });
   const regLine = el("div.reg-line");
-  const recipeLine = el("div.recipe-line");
   const thermometer = preparationGauge(cs);
   const idealLine = el("span.mix-ideal"), optimalLine = el("span.mix-optimal");
   const temperatureHint = el("small", { text: "上が高温" });
@@ -645,7 +639,6 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
     regLine.textContent = reg ? `${info.regOk ? "✓" : "✗"} ${reg.label}` : "";
     regLine.classList.toggle("ok", info.regOk);
     Object.assign(regLine.dataset, model.rule);
-    recipeLine.textContent = info.recipe && state.recipes?.[info.recipe.id] ? `📖 ${info.recipe.name}` : "";
     okBtn.disabled = model.disabled;
     if(singleStyle)singleStyle.setAttribute("aria-pressed",String(!!cs.singleStyle));
     // フレーバーの持ち（#1081 E02）: 配合で決まる開始時の葉の枚数を一言で（詰める画面の葉プレビューと同じ物差し）。
@@ -701,14 +694,6 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
     return { id, g, ratio, row, source, packageBtn, plus: row.lastElementChild };
   });
 
-  // 洞察の段: 相性のいい組み合わせのヒント（レシピ帳・聞いた話から）。喫茶こはくで思いついた配合は洞察に関係なく出す
-  const insightful = canSeeMixHint(step("insight")) || growthFeature(state, "pairing");
-  const availableFamilies = new Set(ids.map(familyKeyOf));
-  const canMake = (r) => r.flavors.every(f => availableFamilies.has(f));
-  const hint = cs.mode !== "tutorial"
-    ? DB.recipes.find((r) => canMake(r) && !triedNotedMix(state, r) && cafeNoted(state, r))
-      || (insightful ? DB.recipes.find((r) => canMake(r) && (state.flags[`_note_${r.hint_note}`] || r.id === "sumi_basic")) : null)
-    : null;
   const waterBand = !cs.waterResult?.drawFeel && Number.isFinite(cs.water) ? waterComfort(cs.water).band : null;
   const waterNote = waterBand ? el("p.mix-water-level", {
     text: "水位 " + { none: "先端に届かず", shallow: "浅め", ideal: "目安内", deep: "深め" }[waterBand],
@@ -716,9 +701,8 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
   }) : null;
 
   panel.append(el("div.mix", [
-    el("div.mix-side", [vessel, taste, lifePreview, recipeLine, waterNote]),
-    // ひらめきは葉の組み合わせの助言なので葉の一覧の頭に置き、決定欄に隠れないようにする（#907）。
-    // 見出しとまとめて1要素にし、一覧の子の数（行数に応じた配置の切り替え）を変えない。
+    el("div.mix-side", [vessel, taste, lifePreview, waterNote]),
+    // 見出しをまとめて1要素にし、一覧の子の数（行数に応じた配置の切り替え）を変えない。
     el(cs.orderFlavorIds ? "div.mix-list.mix-list-supplied" : "div.mix-list", [el("div.mix-list-head", [reuse, singleStyle,
       recall.length ? el("details.mix-recall", [el("summary", { text: "香りの記憶" }),
         el("div.chips", recall.map(option => el("button.btn.ghost.small", {
@@ -726,10 +710,6 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
         }))),
       ]) : null,
       el("p.mix-list-caption", { text: cs.orderFlavorIds ? "店の支給葉。サッパリ系から、1gずつ器へ。" : "葉を1gずつ、器へ。" }),
-      hint ? el("div.mix-hint", { dataset: { test: "mix-hint" } }, [
-        insightful && effectVisible("insight") ? effectBadge("insight", "察") : null,
-        el("span", { text: `ひらめき: ${hint.hint_text || hint.idea_hint || hint.memo}` }),
-      ]) : null,
     ]), ...rows.map((r) => r.row)]),
     temperaturePreview,
     el("div.mix-footer", [el("div.mix-amount", [lcd, regLine, baseButton]), okBtn]),

@@ -48,7 +48,7 @@ const growthFn = name => {
   assert(fn, name);
   return fn;
 };
-assert.equal(meta.version, 11);
+assert.equal(meta.version, 12);
 // くじ限定の台のくじ券と、機材が重複した時の中古買い取り額を実データで判定する。
 const equipById = Object.fromEntries(JSON.parse(equipment).equipment.map(e => [e.id, e]));
 // 本番の save（引数は版で変わる。#4716 で force が増えた）を persistState に改名し、回数を数える save で包む。頭が見つからなければ止める
@@ -380,7 +380,8 @@ try {
   assert.equal(last.state.kuji.g1000.drawn,last.state.kuji.g1000.order.length);
   assert.equal(last.state.kuji.g1000.emptyDay,last.state.day);
   assert.equal(last.state.kuji.g1000.emptyCycle,last.state.cycle);
-  assert.equal(last.state.owned.filter(id=>id==='nightside_premier_hagal').length,1);
+  assert.equal(last.state.flags._kuji_tool_skins.unlocked.kokugen, true, "ラストワンで黒弦が解放される");
+  assert.equal(last.state.owned.filter(id=>id==='nightside_premier_hagal').length,0, "旧ラストワン装備は新箱では出ない");
   assert.equal(last.flavorGrants,1); assert.equal(last.saves,1); assert.equal(last.settlements,1);
   await run("K.finish()");
   assert.match((await run("K.snapshot()")).notices.join(" "), /(?<!火種 )紅火 \+1/);
@@ -554,13 +555,13 @@ try {
     console.log("PASS v10 home box: unopened → current, partial → two original charcoal prizes");
   }
   {
-    // 柚ヶ谷の先頭3枚はステンレスの台、所持済みの氷晶シリコンボウル、未所持の紅炎アマバースト。
+    // 柚ヶ谷の先頭3枚はステンレスの台、未所持のプレミアハガル（ラストワンからA賞へ降格）、所持済みの氷晶シリコンボウル。
     await run("K.prepare({grade:'g3000',money:5000,owned:['frost_silicone']}); K.batch('g3000', 3)");
     await run("K.finishBatch()");
     const { state } = await run("K.load()");
     assert.equal(state.kuji.g3000.drawn, 3);
     assert.equal(state.money, 5000 - 3 * 1000 + 2400, "重複した氷晶シリコンボウルの買い取り額だけ戻る");
-    for (const id of ["stand_stainless", "frost_silicone", "flare_amaburst"]) {
+    for (const id of ["stand_stainless", "nightside_premier_hagal", "frost_silicone"]) {
       assert.equal(state.owned.filter(gear => gear === id).length, 1, `${id}: 読み込み後も1つ所持`);
     }
     console.log("PASS v7 equipment: new HMD and duplicate bowl after save/load");
@@ -604,7 +605,7 @@ try {
   const lastBatch = await run("K.snapshot()");
   assert.equal(lastBatch.state.kuji.g1000.drawn, beforeLastBatch.state.kuji.g1000.drawn + 3);
   assert.equal(lastBatch.state.money, beforeLastBatch.state.money - 1500);
-  assert.equal(lastBatch.state.owned.filter(id=>id==='nightside_premier_hagal').length, 1);
+  assert.equal(lastBatch.state.flags._kuji_tool_skins.unlocked.kokugen, true, "まとめ引きでもラストワンの黒弦が解放される");
   assert.equal(lastBatch.saves, 1);
   const batchCards = await run("K.batchResults()");
   assert.equal(batchCards.length, 4, "last-one appears beside three tickets");
@@ -783,7 +784,7 @@ try {
   console.log("PASS Tokyo and Dubai C: flavor granted once without ramune or growth bonuses");
   // 1色だった時のセーブ。柚葉をホースに装備したまま、次のA賞で2色目だけを受け取る。
   {
-    const old = await run(`K.prepare({grade:'g3000',money:5000,nextEquip:'flare_amaburst'});
+    const old = await run(`K.prepare({grade:'g3000',money:5000,nextEquip:'frost_silicone'});
       state.flags._kuji_tool_skins = {unlocked:{mint:true},hose:'mint',tongs:null};
       K.saveLoad()`);
     assert.equal(old.state.kuji.g3000.drawn, 2);

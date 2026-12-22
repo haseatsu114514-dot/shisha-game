@@ -100,7 +100,8 @@ try {
       invite: invite && { slot: invite.time_slot, after: invite.after_close }, outing, q1,
       secondOuting, answerCount, finaleInvite: workdayFinale,
       holidayFinale: holidayFinale && { slot: holidayFinale.time_slot, after: holidayFinale.after_close },
-      before, postponed, confessed, lovers: state.lovers, gift: state.owned.includes("suyaki_minto"), beats };
+      before, postponed, confessed, lovers: state.lovers, beats,
+      tips: state.flags._kuji_tool_skins?.unlocked, legacy: state.owned.includes("suyaki_minto") };
   }, friend);
   const romance = await run(false);
   assert(!romance.first.some(t => t.includes("出勤前") || t.includes("tonariに来てた")));
@@ -122,12 +123,12 @@ try {
   assert.equal(romance.before, "romance");
   assert.equal(romance.postponed, false, "Confession interrupted an evening with somebody else");
   assert.equal(romance.confessed, true, "Same-person finale on DAY13 postponed confession past the tournament");
-  assert(romance.lovers.includes("minto")); assert(romance.gift);
+  assert(romance.lovers.includes("minto")); assert.deepEqual(romance.tips, { bond_minto_a: true }); assert(!romance.legacy);
   assert(romance.beats[0].includes("別れ際"));
   console.log("[minto progression] PASS: ♥3 store recognition, workday invitation, remembered identity/name, one question, DAY13 same-night dating");
   const friend = await run(true);
   assert.equal(friend.q1.value, 0); assert.equal(friend.before, "friend");
-  assert.equal(friend.confessed, false); assert.deepEqual(friend.lovers, []); assert(friend.gift);
+  assert.equal(friend.confessed, false); assert.deepEqual(friend.lovers, []); assert.deepEqual(friend.tips, romance.tips); assert(!friend.legacy);
   console.log("[minto progression] PASS: friendship answer preserves friendship and the same gift");
   const legacy = await page.evaluate(async () => {
     const state = T.fresh();

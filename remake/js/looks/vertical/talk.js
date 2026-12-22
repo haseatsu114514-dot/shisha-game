@@ -233,6 +233,8 @@ export function createTalkScene(frame, refresh) {
     const view = dialogueView();
     const src = view ? view.diagram : document.querySelector("#vn > .sd-diagram");
     const on = !!src;
+    // 講座中は立ち絵を滑らせない鍵（#5954。css/vn/shisha-diagram.css）。図解の表示と一緒に付け外しする。
+    frame.picture.classList.toggle("sumi-lesson", on);
     setFlag(diagram, "hidden", !on);
     if (!on) {
       if (diagramSig) { diagram.replaceChildren(); diagramSig = ""; }
@@ -454,7 +456,7 @@ export function createTalkScene(frame, refresh) {
       frame.picture.append(bg, actors, scent, cg, diagram);
       scent.replaceChildren(); scent.hidden = true; scentSource = null;
       cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;
-      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = ""; frame.picture.classList.remove("sumi-lesson");
       frame.telop.append(name, glass, choices);
       nameSig = castSig = choiceSig = "^@";
       actors.replaceChildren();
@@ -477,7 +479,7 @@ export function createTalkScene(frame, refresh) {
       actors.replaceChildren();
       scent.replaceChildren(); scent.hidden = true; scentSource = null;
       cg.hidden = true; cg.replaceChildren(); delete cg.dataset.url;
-      diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
+      diagram.replaceChildren(); diagram.hidden = true; diagramSig = ""; frame.picture.classList.remove("sumi-lesson");
       cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;
       frame.root.dataset.choosing = "false";
       delete frame.root.dataset.posters;
