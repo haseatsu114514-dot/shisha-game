@@ -69,6 +69,7 @@ h1 span{display:block}.y{color:var(--yellow)}
 /* 4 */
 .row{position:absolute;left:0;width:1080px}
 .g{position:absolute;top:0;bottom:0;overflow:hidden;clip-path:polygon(9% 0,100% 0,91% 97.6%,0 97.6%)}
+.tile{position:absolute;overflow:hidden}
 #s4 .top{left:-40px;right:-40px;top:-60px;height:310px;background:radial-gradient(#ffffff14 20%,transparent 26%) 0 0/12px 12px,linear-gradient(100deg,var(--ink),var(--violet) 70%,#6128bd);transform:rotate(-3deg);border-bottom:12px solid var(--yellow)}
 #s4 h1{left:384px;top:58px;font-size:112px}
 /* 5 */
