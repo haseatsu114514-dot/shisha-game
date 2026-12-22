@@ -42,6 +42,8 @@ function liveSheet() {
     // 設定の上に重ねたセーブの引っ越しは、一番上の小窓
     const box = [...modal.querySelectorAll(":scope > .xfer-layer > .modal-box")].pop() || modal.querySelector(":scope > .modal-box");
     // 縦だけの時の設定などは、元の部品が無いので中身（model）から描く（#5702）
+    // 家シーシャの小窓の中身は、専用の画面（vertical/home.js）だけが描ける。場面が切り替わるまで何も写さない
+    if (box?.verticalSheet?.home) return null;
     if (box) return box.verticalSheet ? { kind: "modal", root: box, model: box.verticalSheet } : { kind: "modal", root: box };
   }
   // 縦だけの時の初回案内も、元の部品が無いので中身（model）から描く（#5702）
