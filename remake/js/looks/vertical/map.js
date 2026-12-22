@@ -22,6 +22,7 @@ import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
+import { createMapLights } from "./map-lights.js";
 import { playPreview } from "./map-play-preview.js";
 import { awardTutorial } from "./award-tutorial.js";
 import { stationRumorLabel } from "../../daily/station-rumors.js";
@@ -223,7 +224,9 @@ export function createMapScene(frame) {
   const mapImg = el("img.vt-map-img", { alt: "", draggable: "false" });
   const pins = el("div.vt-map-pins");
   const rain = el("div.vt-weather", { "aria-hidden": "true", hidden: true });
-  pan.append(mapImg, rain, pins);
+  // 行ける店と街の目印の周りを明るく残す（#5948 指摘15）。雨と看板の下に置く
+  const lights = createMapLights();
+  pan.append(mapImg, lights.canvas, rain, pins);
   const view = el("div.vt-map", { dataset: { test: "vt-map" } }, [pan]);
   const guide = el("div.vt-guide", { hidden: true, dataset: { test: "vt-map-guide" } });
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
@@ -887,6 +890,7 @@ export function createMapScene(frame) {
       ordered = [...list].sort((a, b) => a.x - b.x || a.y - b.y);
       if (getRegionSpots) regionDefinitions = getRegionSpots();
     }
+    lights.render({ pins: list, region, station: stationLayout, square: !!band, night: map.dataset.night === "true", rain: map.dataset.rain === "true" });
     const nextReveal = map.dataset.revealSpot || null;
     const liveReveal = nextReveal && livePin(nextReveal, map);
     if (revealSpot !== nextReveal) {

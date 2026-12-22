@@ -6460,6 +6460,13 @@ await suite(suiteName, async (runCheck) => {
       const position = id => page.locator(`.vt-pin[data-spot="${id}"]`).evaluate(pin => [pin.style.left, pin.style.top]);
       assert.deepEqual(await position("station"), ["23%", "39%"], "ホームの屋根");
       assert.deepEqual(await position("shishark"), ["48.5%", "62.5%"], "アーケード脇の店");
+      // 開いている店の前に灯りがあり、離れた家並みは陰に沈む（#5948 指摘15）
+      const lights = await page.locator(".vt-map-lights").evaluate(canvas => {
+        const at = (x, y) => [...canvas.getContext("2d").getImageData(Math.round(x / 100 * canvas.width), Math.round(y / 100 * canvas.height), 1, 1).data];
+        return { shop: at(16, 67), far: at(3, 97) };
+      });
+      assert(lights.shop[3] > 30 && lights.shop[0] > lights.shop[2], `tonari の店先に灯り: ${lights.shop}`);
+      assert(lights.far[3] > 50 && lights.far[2] > lights.far[0], `離れた家並みは陰: ${lights.far}`);
     };
     const ride = async (to, label) => {
       await openMapList(page);
