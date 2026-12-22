@@ -74,6 +74,11 @@ async function checkFlavor(root) {
     assert(await root.getByRole("button", { name: "タップで進む", exact: true }).isEnabled());
     assert(await prompt.evaluate(el => Number(getComputedStyle(el).opacity) > 0 && el.getBoundingClientRect().height >= 44),
       "The prompt is visible and keeps a full touch target");
+    const spare = await prompt.evaluate(el => {
+      const range = document.createRange(); range.selectNodeContents(el);
+      return (parseFloat(getComputedStyle(el, "::before").width) - range.getBoundingClientRect().width) / 2 / parseFloat(getComputedStyle(el).fontSize);
+    });
+    assert(spare >= .5, `The prompt text keeps clear of the band edges (${spare}em)`);
   }
   return item.id;
 }

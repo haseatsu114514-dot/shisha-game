@@ -161,6 +161,8 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .pks-toolbar:has(.pks-zoom:not([hidden])) .pks-history > button,
 .pks-zoom :is(.pks-tool,.pks-choice) { width: var(--hit); min-width: var(--hit); padding: 0; font-size: 24px; }
 .pks-toolbar:has(.pks-zoom:not([hidden])) .pks-history .pks-eraser { font-size: 22px; letter-spacing: -.08em; }
+/* 4文字の「やり直す」だけ、ボタンの外へ出ない幅にする。 */
+.pks-toolbar:has(.pks-zoom:not([hidden])) .pks-history > [data-test="pks-redo"] { width: max(var(--hit), 100px); letter-spacing: -.05em; }
 .pks-ink:empty, .pks-zoom:not([hidden]) + .pks-guide { display: none; }
 @container (height >= 1420px) {
   .pks-zoom:not([hidden]) + .pks-guide:has(.pks-ink:not(:empty)) { order: 1; display: flex; flex: 0; }

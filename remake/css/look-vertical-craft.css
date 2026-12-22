@@ -603,7 +603,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-ht-art { display: grid; place-items: center; width: 100%; height: calc(var(--card-h) - 8.4 * var(--u)); }
 .vtc-ht-mark { height: 100%; max-width: 100%; aspect-ratio: 1; fill: #fff8e8; }
 .vtc-ht-disc { fill: #c9c4bd33; stroke: #fff8e8aa; stroke-width: 1.2; }
-.vtc-ht-card b { font-size: max(14px, calc(1.7 * var(--u))); line-height: 1.25; white-space: normal; text-align: center; word-break: auto-phrase; overflow-wrap: anywhere; }
+.vtc-ht-card b { font-size: max(14px, calc(1.7 * var(--u))); line-height: 1.25; white-space: normal; text-align: center; text-wrap: balance; word-break: auto-phrase; overflow-wrap: anywhere; }
 /* 札の下の小さな穴の数（「中心入り36穴」など）。名前は大きく「軽くする／普通／重くする」（2026-12-09 オーナー指示） */
 .vtc-ht-card .vtc-ht-holes { margin-top: calc(-0.2 * var(--u)); font-size: max(11px, calc(1.18 * var(--u))); font-weight: 700; line-height: 1.25; color: #ffffffb8; text-align: center; word-break: auto-phrase; overflow-wrap: anywhere; }
 .vtc-ht-card[aria-pressed="true"] .vtc-ht-holes { color: #ffe2a6; }
@@ -1995,7 +1995,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-dodge-input .dodge-pad.held .dodge-knob { border-color: #ffe1a3; box-shadow: 0 0 var(--u) #ffb251bb; }
 .vtc-dodge-input .dodge-action {
   --offset: var(--side);
-  --diameter: calc(8.6 * var(--u));
+  --diameter: calc(9.2 * var(--u));
   --ink: #9cdeff;
   --enamel: #294669;
   --rise: calc(5 * var(--u));
@@ -2080,7 +2080,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   text-shadow: 0 1px 2px #0c0819, 0 0 4px #0c0819;
 }
 .vtc-dodge-input .dodge-refresh .refresh-copy {
-  top: 65%;
+  top: 63%;
   font-size: calc(1.24 * var(--u));
   letter-spacing: -.075em;
 }
@@ -2367,19 +2367,14 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-result[data-report] .vtc-precision { font-weight: 700; letter-spacing: .01em; color: var(--result-accent); }
 
 .vtc-dodge-outcome {
-  --outcome: #dfbadd; position: absolute; z-index: 3; left: 50%; top: 52%; width: min(56%, 22 * var(--u));
+  /* 星盤（.vtc-dodge-dial）と同じ中心・同じ大きさに置く。輪は星盤のものだけを見せ、言葉はその内側に収める。 */
+  --outcome: #dfbadd; position: absolute; z-index: 3; left: 50%; top: 36%; height: 59%; max-width: 74%;
   aspect-ratio: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border-radius: 50%;
-  color: var(--outcome); text-align: center; font: 800 clamp(17px, calc(3.3 * var(--u)), 38px)/1.15 var(--mincho);
-  letter-spacing: .08em; background: radial-gradient(circle, #1c182bc9 35%, #19162b33 72%, transparent 74%);
-  text-shadow: 0 0 16px currentColor; animation: vtc-fade .35s var(--ease-out); pointer-events: none;
+  color: var(--outcome); text-align: center; white-space: nowrap; font: 800 clamp(16px, calc(2.8 * var(--u)), 34px)/1.15 var(--mincho);
+  letter-spacing: .08em; text-indent: .08em; background: radial-gradient(circle, #161226e6 40%, #16122600 70%);
+  animation: vtc-fade .35s var(--ease-out); pointer-events: none;
 }
 .vtc-dodge-outcome[data-calm="true"] { --outcome: #bcf6ee; }
-.vtc-dodge-outcome::before, .vtc-dodge-outcome::after {
-  content: ""; position: absolute; inset: 5%; border-radius: inherit;
-  border: 1px solid color-mix(in srgb, var(--outcome) 48%, transparent);
-  box-shadow: 0 0 25px color-mix(in srgb, var(--outcome) 16%, transparent);
-}
-.vtc-dodge-outcome::after { inset: 1%; border-style: dashed; opacity: .4; box-shadow: none; }
 .vtc-dodge-outcome[hidden] { display: none; }
 
 /* 穴あけ・調整（吸わずに戻した時）: 絵の道具はそのまま、押し終えた操作だけを結果に入れ替える。調整は火を落としたコンロも残す。 */
@@ -2410,8 +2405,10 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc[data-verdict][data-step="dodge"] .vtc-body { opacity: .45; }
 .vtc[data-verdict] .vtc-dodge-time { visibility: hidden; }
 .vtc[data-verdict] .vtc-dodge-arena .dodge { opacity: .38; }
-.vtc[data-verdict] .vtc-dodge-outcome { top: 46%; width: auto; min-width: 0; height: 38%; white-space: nowrap; }
+.vtc:has(.vtc-dodge-outcome:not([hidden])) :is(.dodge-heart, .dodge-object, .dodge-line) { visibility: hidden; }
 .vtc-result[data-report="steam"] .vtc-result-score-value { font-size: clamp(44px, calc(8 * var(--u)), 88px); }
+/* 短い画面は点を小さくして、盤の中心の言葉との間を空ける。 */
+@media (max-height: 620px) { .vtc-result[data-report="steam"] .vtc-result-score-value { font-size: 34px; } }
 .vtc-result[data-report="steam"] { inset: var(--dodge-top) calc(1.2 * var(--u)) var(--dodge-end); }
 .vtc-result[data-report="steam"] .vtc-result-card { height: 100%; box-sizing: border-box; grid-template-rows: auto 1fr auto auto; padding: calc(1.4 * var(--u)); }
 .vtc-result[data-report="steam"] .vtc-result-stats { grid-row: 2; align-self: end; grid-auto-flow: column; grid-auto-columns: 1fr; border: 0; }

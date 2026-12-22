@@ -1073,6 +1073,7 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await page.locator("#fx .lime-coach").count(), 0, "no hidden landscape coach in portrait-only mode");
       assert.equal((await page.locator(t("sheet-coach-lime-bubble")).innerText()).replace(/\s+/g, ""),
         "LIMEにメッセージが届いた！この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。");
+      assert(await page.locator(`${t("vt-chip-lime")} > span`).evaluate(node => node.scrollWidth <= node.clientWidth), "「LIMEを開く」を途中で切らない");
       if (via === "bubble") await page.locator(t("sheet-coach-lime-bubble")).tap();
       else await page.locator(t("vt-chip-lime")).tap();
       await waitScene(page, "map");

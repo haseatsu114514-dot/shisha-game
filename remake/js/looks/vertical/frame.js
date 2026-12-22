@@ -141,7 +141,7 @@ export function createFrame(handlers) {
     const label = a?.text || face.text;
     buttonA.innerHTML = !a ? ""
       : face.text
-      ? `<span class="vt-a-t${[...label].length > 2 ? " small" : ""}">${escapeHtml(label)}</span>`
+      ? `<span class="vt-a-t${[...label].length > 2 ? " small" : ""}" style="--letters: ${[...label].length}">${escapeHtml(label)}</span>`
       : `<span class="vt-a-t"><svg class="vt-glyph" viewBox="0 0 32 32" aria-hidden="true">${face.svg}</svg></span>`;
   }
 
