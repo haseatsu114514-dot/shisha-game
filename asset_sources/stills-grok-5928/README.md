@@ -6,6 +6,7 @@
 - `originals/<id>.webp` … 受け取ったままの絵
 - ゲームが読む絵 … `remake/img/cgs/portrait/<id>.webp`（十年後の2枚は `remake/img/ending/`）
 - ギャラリーに出る6枚（heart_art・smoke_color・serves_hajime・ch5_tsumugi_water・confession・ch2_rio_water）は、横長の絵（`assets/cgs/`・`remake/img/cgs/`）とサムネイルも縦の絵から作り直し、旧デザインを残していない。横長は縦の絵を真ん中に置き、左右をぼかして埋めた
+- 凛想のLIMEアイコン（`assets/ui/lime/rio-a.png`）… 旧デザインだったので、`cg_ch2_rio_water` の顔まわり（165,85〜645,565）を切り出して 256×256 にした
 
 | スチル | zip/案 | 選んだ理由・手直し |
 |---|---|---|
