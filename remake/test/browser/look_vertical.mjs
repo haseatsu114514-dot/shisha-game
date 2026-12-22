@@ -1691,7 +1691,7 @@ await suite(suiteName, async (runCheck) => {
           await img.decode();
           return { file: new URL(img.currentSrc).pathname.split("/").at(-1), width: img.naturalWidth, height: img.naturalHeight };
         });
-        assert.deepEqual(picture, { file: `bg_osu_map_tall_station_${sky}${time}.webp`, width: 1254, height: 1254 });
+        assert.deepEqual(picture, { file: `bg_osu_map_tall_station_${sky}${time}.webp`, width: 2048, height: 2048 });
         for (const viewport of [{ width: 320, height: 568 }, TALL.viewport]) {
           await page.setViewportSize(viewport);
           if (weather === "sun" && !slot) {
@@ -1699,13 +1699,13 @@ await suite(suiteName, async (runCheck) => {
             await page.locator(".vt-map.overview").waitFor();
             await page.locator(t("vt-pin-shop")).tap();
             await pad(page, "down");
-            // #5959 で Dr.fookah は商店街の中へ移った。その真下は C.STATION。
-            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "c_station");
+            // Dr.fookah は商店街の交差点の右（#5959）。いちばん近い下の行き先は、すぐ右下の家。
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "rest");
             await page.locator(t("vt-chip-wide")).tap();
             await page.locator(".vt-map.overview").waitFor();
             await page.locator(t("vt-pin-tonari")).tap();
-            // tonariのすぐ北東は観音堂。距離を優先し、押した経路を逆順にはたどらない。
-            await pad(page, "up");
+            // tonari のすぐ右下が観音堂。左右でも上下でも隣へ移れる。
+            await pad(page, "down");
             assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "kannon");
           }
           for (const id of placeIds) {
@@ -1720,6 +1720,62 @@ await suite(suiteName, async (runCheck) => {
       }, { ...TALL, reducedMotion: "reduce", pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
     }
   }
+
+  // #5959「マップの端にあると押しづらい」: 橙須の行き先は全章ぶん地図の内側にあり、全体表示でも指1本ぶん（44px）の大きさで、
+  // 隣の看板に隠れず、少し外した指はいちばん近い看板へ届く。
+  await check("map-spots-easy-to-tap", async (page) => {
+    await setupDaily(page, { weatherSeed: 0, allMapSpots: true });
+    const places = await page.evaluate(async () => {
+      const { osuStationPinPosition } = await import("./js/looks/vertical/map-places.js");
+      return ["station", "minto", "choizap", "cafe", "axe_bar", "shishark", "tonari", "kannon", "shop", "naru", "adam", "ch5_to_tokyo", "rest", "c_station", "ch5_call"]
+        .map(id => [id, ...osuStationPinPosition(id)]).concat([["work", ...osuStationPinPosition("", "work")]]);
+    });
+    for (const [id, x, y] of places) assert(x >= 20 && x <= 80 && y >= 20 && y <= 80, `${id} は地図の端に置かない: ${x}, ${y}`);
+    const selected = () => page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot");
+    const wide = async () => {
+      await page.locator(t("vt-chip-wide")).tap();
+      await page.locator(".vt-map.overview").waitFor();
+      await page.waitForFunction(() => [...document.querySelectorAll(".vt-map-pan, .vt-pin, .vt-pin-hit")].every(node => !node.getAnimations().length));
+    };
+    for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      await wide();
+      const hits = await page.evaluate(() => {
+        const view = document.querySelector(".vt-map").getBoundingClientRect(), hud = document.querySelector('[data-test="vt-hud"]').getBoundingClientRect();
+        return [...document.querySelectorAll(".vt-pin-hit")].map(node => {
+          const box = node.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+          return { id: node.closest(".vt-pin").dataset.spot, x, y, w: box.width, h: box.height, mine: document.elementFromPoint(x, y) === node,
+            side: Math.min(box.left - view.left, view.right - box.right), top: box.top - hud.bottom };
+        });
+      });
+      for (const hit of hits) {
+        assert(hit.w >= 43.5 && hit.h >= 43.5, `${viewport.width}px: 指1本ぶんの大きさ ${JSON.stringify(hit)}`);
+        assert(hit.mine && hit.side >= 16 && hit.top >= 0, `${viewport.width}px: 端・上の表示・隣の看板にかからない ${JSON.stringify(hit)}`);
+      }
+      // 看板の外（左へ32px）でも、いちばん近い看板が選ばれる。tonari の左にはほかの看板が無い
+      const { x, y } = hits.find(hit => hit.id === "tonari");
+      await page.touchscreen.tap(x - 32, y);
+      await page.waitForFunction(() => !document.querySelector(".vt-map.overview"));
+      assert.equal(await selected(), "tonari");
+      // 寄った表示で、選んである看板のすぐ下を押しても店には入らない
+      const sign = await page.locator(t("vt-pin-tonari")).boundingBox();
+      await page.touchscreen.tap(sign.x + sign.width / 2, sign.y + sign.height + 14);
+      await page.waitForTimeout(150);
+      assert.equal(await selected(), "tonari");
+      assert.equal(await page.locator(".vt-leaving").count(), 0);
+      // 次の画面の大きさでも選び直しから確かめる
+      await wide();
+      await page.locator(t("vt-pin-c_station")).tap();
+    }
+    // 街の左下（行き先の無い所）を押しても、何も選び直さない
+    await wide();
+    await page.locator(t("vt-pin-tonari")).tap();
+    await wide();
+    const view = await page.locator(".vt-map").boundingBox();
+    await page.touchscreen.tap(view.x + 20, view.y + view.height * 0.6);
+    assert.equal(await page.locator(".vt-map.overview").count(), 1);
+    assert.equal(await selected(), "tonari");
+  }, { ...TALL, reducedMotion: "reduce", pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
@@ -6459,12 +6515,12 @@ await suite(suiteName, async (runCheck) => {
     const checkHome = async () => {
       await checkMap("bg_osu_map_tall_station_rain_day.webp");
       const position = id => page.locator(`.vt-pin[data-spot="${id}"]`).evaluate(pin => [pin.style.left, pin.style.top]);
-      assert.deepEqual(await position("station"), ["23%", "39%"], "ホームの屋根");
-      assert.deepEqual(await position("shishark"), ["48.5%", "62.5%"], "アーケード脇の店");
+      assert.deepEqual(await position("station"), ["24%", "21.8%"], "駅舎の屋根");
+      assert.deepEqual(await position("shishark"), ["61.8%", "33.5%"], "アーケード脇の店");
       // 開いている店の前に灯りがあり、離れた家並みは陰に沈む（#5948 指摘15）
       const lights = await page.locator(".vt-map-lights").evaluate(canvas => {
         const at = (x, y) => [...canvas.getContext("2d").getImageData(Math.round(x / 100 * canvas.width), Math.round(y / 100 * canvas.height), 1, 1).data];
-        return { shop: at(16, 67), far: at(3, 97) };
+        return { shop: at(25.6, 44), far: at(3, 97) };
       });
       assert(lights.shop[3] > 30 && lights.shop[0] > lights.shop[2], `tonari の店先に灯り: ${lights.shop}`);
       assert(lights.far[3] > 50 && lights.far[2] > lights.far[0], `離れた家並みは陰: ${lights.far}`);
