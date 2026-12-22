@@ -756,6 +756,8 @@ html:root .trpg-root.trpg-cinematic > .trpg-fx-layer { position: absolute; inset
 /* ---- 転生（TRF08）: 卓の顔ぶれの札が裏返って、役の姿になる ---- */
 html:root .trpg-root.trpg-cinematic .trpg-incarnate { position: absolute; inset: 0; z-index: 70; overflow: hidden; pointer-events: none; perspective: 1500px; }
 html:root .trpg-root.trpg-cinematic .trpg-incarnate-veil { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, #1b4744 0%, #0a2224 52%, #040d0e 100%), var(--tt-felt-deep, #0a2224); }
+/* 幕が掛かりきるまでは、下に出る役の姿と最初の一行を隠す（変身の前に衣装や台詞が見えていた）。 */
+html:root .trpg-root.trpg-cinematic[data-veiling] .trpg-dock :is(.trpg-speaker-art, .trpg-speech) { visibility: hidden; }
 html:root .trpg-root.trpg-cinematic .trpg-incarnate-kicker { position: absolute; left: 0; right: 0; top: 92px; margin: 0; text-align: center; color: #f4dda4; font-size: 26px; font-weight: 700; letter-spacing: .34em; text-shadow: 0 2px 10px #000; }
 html:root .trpg-root.trpg-cinematic .trpg-incarnate-cards { position: absolute; left: 0; right: 0; top: 168px; display: flex; justify-content: center; gap: 40px; }
 html:root .trpg-root.trpg-cinematic .trpg-incarnate-card { position: relative; flex: 0 0 250px; height: 380px; transform-style: preserve-3d; }

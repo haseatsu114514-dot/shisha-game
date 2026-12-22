@@ -11,10 +11,11 @@ import { createTrpgAudio } from "./audio.js";
 import { checkForecast, declarationChanceLabels, rerollOdds, rollOdds } from "./feedback.js";
 import { playTrpgEntrance } from "./entrance.js";
 import { playIncarnation, playSceneCard, playResultCut, playClueCard, impact } from "./stage-fx.js";
-import { playRollShow, preloadSkillLogo, rollShowReady, showRollChoice } from "./roll-show.js";
+import { playRollShow, rollShowArt, rollShowReady, showRollChoice, SKILL_LOGO } from "./roll-show.js";
 import { createD20, restPose } from "./dice3d.js";
 import { autoWrap } from "../vn/text.js";
 import { hasPictureBook, playPictureBook } from "./picture-book.js";
+import { createImageBank } from "./image-bank.js";
 
 const LABELS = { success: "うまくいった", mixed: "ひと手間かかる", trouble: "思わぬ出来事" };
 // じっくり調べる（TRF14）の結果は短い札に出すので、評価の言葉も短く。
@@ -39,7 +40,7 @@ const ICONS = {
 
 /** Mounts one isolated session; finished resolves only after the player leaves the table. */
 export function mountTrpg(host, { scenario, characters, manifest, tableTalk = null, tutorialLines = null, tutorial = false, practice = null, onTutorialDone = () => {},
-  seed, profileId = null, pc = null, companions = {}, closeLabel = "卓を片付ける", audio: providedAudio = null, sampleCache, allowReplay = true, onComplete = () => {},
+  seed, profileId = null, pc = null, companions = {}, closeLabel = "卓を片付ける", audio: providedAudio = null, sampleCache, images: sharedImages = null, allowReplay = true, onComplete = () => {},
   warmStart = false, resume = null, onBookmark = null, costumeFrames = null, growth = 0, experience = 0 }) {
   // しおり（TMX13）: the table is the seed plus the order of what was pressed. Every action is recorded, the caller keeps
   // the list at each resting point, and a later visit replays it to land on the same scene (dice included).
@@ -77,10 +78,12 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   const statLabel = key => presentation.stats?.[key] || key;
   // Seats nobody filled tonight: the GM voices those PCs.
   const npcSeats = Object.keys(sheets).filter(seat => !scenario.cast.some(c => seatOf(c.id) === seat));
+  // 本棚から来た時は本棚の置き場を使い回し、読み終えた絵を二度読まない。
+  const images = sharedImages || createImageBank();
   function iconImage(src, alt, style) {
-    if (style) return el("img", { src, alt, style });
+    if (style) return images.picture({ src, alt, style });
     // A missing calibration should still show this exact illustration without cropping to an unrelated face.
-    return el("img", { src, alt, title: "顔枠が未計測のため全身表示", style: {
+    return images.picture({ src, alt, title: "顔枠が未計測のため全身表示", style: {
       position: "static", width: "100%", height: "100%", objectFit: "contain", transform: "none",
     } });
   }
@@ -112,7 +115,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     const key = resolvedCostumeKey(scenario.id, playerId, role);
     const face = costumeFrames?.[key]?.face;
     if (shape !== "bust") {
-      return el("span.trpg-costume", { dataset: { shape } }, el("img", {
+      return el("span.trpg-costume", { dataset: { shape } }, images.picture({
         src: url, alt: "", style: clipHairGaps({}, face),
       }));
     }
@@ -170,7 +173,6 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   dock.append(lineCount);
   const log = [];
   let frames = [], cursor = 0, afterTalk = null, afterFocus = null, busy = false, disposed = false, choiceField = null;
-  const warmPortraits = new Map();
   let overlay = null, modalCloser = null, timer = null, rollTicker = null, settleGuard = false, searchTimer = null;
   let activeRollShow = null, activeRollChoice = null;
   let pictureBook = null;
@@ -304,7 +306,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       node.querySelector(".trpg-seat-speaking").textContent = active ? "話者" : "";
     });
   }
-  let chromePhase = null;
+  let chromePhase = null, seated = "";
   function syncChrome() {
     const state = session.snapshot();
     // 場面が進んだらページをめくる音（開幕は "open"、結末はジングルが鳴るので除く）。
@@ -326,7 +328,9 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       ...[1, 2].map(n => el("i", { "aria-hidden": "true", text: "\u{1F0A0}", class: [n > state.teamwork ? "spent" : "",
         n > state.teamwork && n <= before ? "just-spent" : "", n <= state.teamwork && n > before ? "just-gained" : ""].filter(Boolean).join(" ") })));
     shownTeamwork = state.teamwork;
-    table.replaceChildren(...scenario.cast.map(c => {
+    // 席の顔ぶれは、役が決まった時と役の姿になった時にだけ作り直す。札の残りは syncResources が書き替える。
+    const seats = JSON.stringify([incarnated, scenario.cast.map(c => [pcOf(c.id)?.name, roleIdOf(c.id)]), npcSeats.map(seat => sheets[seat].name)]);
+    if (seats !== seated) table.replaceChildren(...scenario.cast.map(c => {
       const pc = c.part === "GM" ? null : pcOf(c.id);
       return el(pc ? "button.trpg-table-person" : "span.trpg-table-person", {
         ...(pc ? { type: "button", "aria-label": name(c.id) + "のキャラクターシートを開く",
@@ -344,6 +348,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           dataset: { spent: String(!!state.used[c.id]) } })]),
       ].filter(Boolean));
     }));
+    seated = seats;
     syncSpeaker(busy ? frames[cursor]?.speaker : gm);
     const covering = state.phase === "cover";
     dock.hidden = covering && !busy;
@@ -425,41 +430,44 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       el("span.trpg-scene-fallback-title", { text: presentation.location || "" }));
   }
   function sequence(...ids) { return ids.flatMap(id => typeof id === "string" ? scripts[id] || [] : id).filter(Boolean); }
-  function showSpeakerImage(src, alt, style) {
-    const current = art.firstChild;
-    if (src && current?.tagName === "IMG" && current.getAttribute("src") === src) {
-      // 台詞が替わっても絵が同じなら、表示中の画像を使い続ける。
-      current.setAttribute("alt", alt);
-      current.removeAttribute?.("style");
-      Object.assign(current.style, style);
-    } else {
-      art.replaceChildren(el("img", { src, alt, style }));
+  /**
+   * 台詞の人物の絵。同じ人が続く間は枠も画像も使い回し、表情だけを替える（作り直すと、そのたびに出直して見える）。
+   * wrap は GM の枠（バッジ付き）のように、絵を包む時だけ渡す。
+   */
+  let shownPerson = null;
+  function showSpeakerImage(who, src, alt, style, wrap = null) {
+    const dress = image => { image.removeAttribute?.("style"); Object.assign(image.style, style); };
+    if (shownPerson?.who === who && art.firstChild === shownPerson.node) {
+      const { image } = shownPerson;
+      image.setAttribute("alt", alt);
+      images.swap(image, src, () => dress(image));
+      return;
     }
+    const image = images.picture({ src, alt, style });
+    shownPerson = { who, image, node: wrap ? wrap(image) : image };
+    art.replaceChildren(shownPerson.node);
   }
-  function warmPortrait(url) {
-    if (!url || typeof Image !== "function" || warmPortraits.has(url) || art.firstChild?.getAttribute("src") === url) return;
-    const image = new Image();
-    warmPortraits.set(url, image);
-    if (warmPortraits.size > 8) warmPortraits.delete(warmPortraits.keys().next().value);
-    const forget = () => { if (warmPortraits.get(url) === image) warmPortraits.delete(url); };
-    image.onerror = forget;
-    image.decoding = "async";
-    image.fetchPriority = "low";
-    image.src = url;
-    image.decode?.().catch(forget);
+  /** その台詞で出る人物の絵。絵の無い行（語り・貼り紙など）は空。 */
+  function lineArt(frame, inRole) {
+    const kind = trpgLineKind(frame, gm);
+    if (kind === "narration") return "";
+    if (kind === "npc") return npcSpeakerArt(frame, trpgRoleName(roleLabel(frame))).src;
+    return inRole && frame.speaker !== gm && pcOf(frame.speaker)
+      ? costumeUrl(scenario.id, frame.speaker, roleIdOf(frame.speaker)) : portrait(frame.speaker, frame.face);
   }
   function warmDialogue(lines, start, inRole = incarnated) {
-    // 先の分岐は読まず、読んでいる台詞の次の2行だけを裏で用意する。
+    // 読んでいる台詞の次の2行は、順番待ちより先に読む。
     for (const frame of lines.slice(start, start + 2)) {
-      const kind = trpgLineKind(frame, gm);
-      inRole ||= kind !== "table" && root.dataset.phase !== "cover";
-      if (kind === "narration") continue;
-      if (kind === "npc") {
-        warmPortrait(npcSpeakerArt(frame, trpgRoleName(roleLabel(frame))).src);
-      } else if (inRole && frame.speaker !== gm && pcOf(frame.speaker)) {
-        warmPortrait(costumeUrl(scenario.id, frame.speaker, roleIdOf(frame.speaker)));
-      } else warmPortrait(portrait(frame.speaker, frame.face));
+      inRole ||= trpgLineKind(frame, gm) !== "table" && root.dataset.phase !== "cover";
+      images.load(lineArt(frame, inRole));
     }
+  }
+  const costumeArt = () => scenario.cast.map(c => costumeUrl(scenario.id, c.id, c.id === gm ? gmActor.costumeRole : roleIdOf(c.id)));
+  /** この卓で出る人物を、出番の順に裏で読む: 選んだ役の衣装 → 台本に出る人物と表情 → 劇場の札。 */
+  function warmTable() {
+    images.warm([...new Set([...costumeArt(),
+      ...scenario.dialogues.flatMap(d => d.lines.map(line => lineArt(line, trpgLineKind(line, gm) !== "table"))),
+      ...rollShowArt()])]);
   }
   function talk(lines, callback, focusTest = null) {
     sceneFx?.cancel();
@@ -480,11 +488,13 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   }
   // 席と案内は本人の顔にGMバッジ。表紙と会話では立ち絵の目線に合わせる。
   const GM_TITLE = "ゲームマスター";
-  function gmFace(face = "normal", style = null) {
+  function gmFrame(image) {
     return el("span.trpg-gm-avatar", [
-      el("span.trpg-gm-crop", style ? iconImage(portrait(gm, face), name(gm), style) : realFace(gm, face, name(gm))),
-      el("b.trpg-gm-badge", { text: "GM", "aria-label": GM_TITLE }),
+      el("span.trpg-gm-crop", image), el("b.trpg-gm-badge", { text: "GM", "aria-label": GM_TITLE }),
     ]);
+  }
+  function gmFace(face = "normal", style = null) {
+    return gmFrame(style ? iconImage(portrait(gm, face), name(gm), style) : realFace(gm, face, name(gm)));
   }
   /** GMの担当行。店長のチュートリアルは店長本人として話すので含めない。 */
   const gmVoice = frame => frame.speaker === gm && !/はじめての人へ/.test(String(frame.role ?? ""));
@@ -523,7 +533,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       const { src, style } = npcSpeakerArt(frame, who);
       if (src) {
         art.dataset.portrait = "npc";
-        showSpeakerImage(src, who, style);
+        showSpeakerImage("npc:" + who, src, who, style);
       } else {
         art.replaceChildren(el("span.trpg-npc-figure", { html: paper ? NPC_PAPER : NPC_FIGURE, dataset: { shape: paper ? "paper" : "person" } }));
       }
@@ -531,7 +541,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       role.textContent = (paper ? GM_TITLE : GMPC_TITLE) + " " + name(gm);
     } else if (asGm) {
       // GM自身の声は本人の立ち絵。場面の語りだけ背景を見せる。
-      art.replaceChildren(...(kind === "narration" ? [] : [gmFace(frame.face, standingSpeakerStyle(gm, frame.face, "solo"))]));
+      if (kind === "narration") art.replaceChildren();
+      else showSpeakerImage("gm", portrait(gm, frame.face), name(gm), standingSpeakerStyle(gm, frame.face, "solo"), gmFrame);
       speaker.textContent = GM_TITLE; role.textContent = name(gm);
       // サメちゃんがGMの卓でも、腹話術の一言はコロちゃんの名札で話す（演じているゲームマスターを添える。物語の人物と同じ形）。
       if (isPuppet(frame)) { speaker.textContent = "コロちゃん"; role.textContent = GM_TITLE + " " + name(gm); }
@@ -542,10 +553,10 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       const id = frame.speaker;
       if (incarnated && pcOf(id) && id !== gm) {
         const url = costumeUrl(scenario.id, id, roleIdOf(id));
-        if (url) showSpeakerImage(url, name(id), pcSpeakerStyle(id, frame.face));
+        if (url) showSpeakerImage("pc:" + id, url, name(id), pcSpeakerStyle(id, frame.face));
         else art.replaceChildren(missingCostume());
       } else {
-        showSpeakerImage(portrait(id, frame.face), name(id), standingSpeakerStyle(id, frame.face, "solo"));
+        showSpeakerImage(id, portrait(id, frame.face), name(id), standingSpeakerStyle(id, frame.face, "solo"));
       }
       if (kind === "pc") {
         speaker.textContent = pcOf(id)?.name || name(id);
@@ -573,7 +584,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     function card(id, role, roleName, title) {
       const frame = costumeFrames?.[resolvedCostumeKey(scenario.id, id, role)];
       const figure = frame?.face?.w > 0
-        ? incarnationPortrait(costumeUrl(scenario.id, id, role), frame, bustCheekWidth(frame.face, id, bustTypical[id]))
+        ? incarnationPortrait(costumeUrl(scenario.id, id, role), frame, bustCheekWidth(frame.face, id, bustTypical[id]),
+          attrs => images.picture({ decoding: "async", ...attrs })) // 札の裏で待つ間に展開する
         : pcFigure(seatOf(id), id, { role });
       return { real: { name: id === gm ? "GM " + name(id) : name(id), face: realFace(id) },
         role: { name: roleName, title, figure } };
@@ -696,9 +708,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       const reading = playPictureBook(root, { scenario, signal: pictureBook.signal });
       warmDialogue(opening, 0);
       // 転生では選択済みの役だけを使う。絵本を読む時間に衣装を用意する。
-      for (const c of scenario.cast) {
-        warmPortrait(costumeUrl(scenario.id, c.id, c.id === gm ? gmActor.costumeRole : roleIdOf(c.id)));
-      }
+      costumeArt().forEach(images.load);
       const read = await reading;
       pictureBook = null;
       if (disposed || !read) return;
@@ -707,21 +717,31 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     audio.play("open");
     talk(opening, () => { renderBody(); openDeclaration("listen"); });
   }
+  // 部屋の絵は卓の間ずっと同じ1枚。場面の札を作り直しても、絵の要素は使い回す（作り直すと一瞬抜けて見える）。
+  let roomArt = null, roomArtMissing = false;
+  function syncRoomArt() {
+    const node = roomArt?.closest(".trpg-room");
+    if (!node) return;
+    roomArt.hidden = roomArtMissing;
+    if (roomArtMissing) node.classList.add("art-unavailable"); else node.classList.remove("art-unavailable");
+    node.querySelector(".trpg-scene-retry").hidden = !roomArtMissing;
+  }
+  function roomImage() {
+    roomArt ||= images.picture({ src: background, alt: presentation.sceneAlt,
+      onload: () => { roomArtMissing = false; roomArt.setAttribute("decoding", "sync"); syncRoomArt(); },
+      onerror: () => { roomArtMissing = true; syncRoomArt(); } });
+    return roomArt;
+  }
   function room(interactive = false) {
     const node = el("div.trpg-room", { class: interactive ? "interactive" : "" }, [
-      background ? el("img", { src: background, alt: presentation.sceneAlt, decoding: "async", onerror: event => {
-        event.currentTarget.hidden = true; node.classList.add("art-unavailable");
-        node.querySelector(".trpg-scene-retry").hidden = false;
-      } }) : sceneFallback("trpg-scene-fallback"),
+      background ? roomImage() : sceneFallback("trpg-scene-fallback"),
       el("div.trpg-scene-weather", { "aria-hidden": "true" }),
       el("div.trpg-room-title", { text: "物語の中 · " + presentation.location }),
       el("div.trpg-room-sub", { text: presentation.atmosphere }),
-      button("背景をもう一度表示", "trpg-scene-retry", () => {
-        const image = node.querySelector("img");
-        image.onload = () => { image.hidden = false; node.classList.remove("art-unavailable"); node.querySelector(".trpg-scene-retry").hidden = true; };
-        image.src = background + "?retry=" + Date.now();
-      }, { class: "small trpg-scene-retry", hidden: true }),
+      button("背景をもう一度表示", "trpg-scene-retry", () => { roomArt.src = background + "?retry=" + Date.now(); },
+        { class: "small trpg-scene-retry", hidden: true }),
     ]);
+    if (roomArtMissing) syncRoomArt();
     if (interactive) {
       const state = session.snapshot();
       scenario.spots.forEach((spot, i) => {
@@ -793,6 +813,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     content.hidden = state.phase === "cover";
     root.querySelector(".trpg-cover")?.remove();
     if (state.phase === "cover") { cover(); return; }
+    // 選択肢の絵（1枚0.3〜0.5MB）が要るのは最初の判定のあと。聞き込みと調査の間に読んでおく。
+    if (atlas && state.phase !== "listen") images.warm([new URL(atlas.src, import.meta.url).href]);
     content.replaceChildren();
     const scene = room(state.phase === "explore");
     const copy = presentation.phases[state.phase];
@@ -1393,7 +1415,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       ? el("input", { type: "checkbox", dataset: { test: "trpg-support-" + helper } }) : null;
     // 劇場の中で選ぶ時（VPG29）は、窓に助力の札を出さない（振ると、劇場の幕の上で「使う／使わずに振る」を選ぶ）
     const aidInShow = !!support && skillsInShow();
-    if (support) preloadSkillLogo();
+    if (support) images.load(SKILL_LOGO);
     if (support && !aidInShow) {
       body.append(el("label.trpg-aid", [support, seatMark(helper),
         el("span.trpg-aid-art", { "aria-hidden": "true" }, roleFace(seatOf(helper), helper)), el("span", [
@@ -1545,7 +1567,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     // 使えない時も何も出さない（決まりは「？」に）。劇場の中で選んだ時は、窓には出さない。
     const targets = session.rerollTargets();
     if (targets.length && !(shown && skillsInShow())) {
-      preloadSkillLogo();
+      images.load(SKILL_LOGO);
       body.append(el("p.trpg-roll-trump", { text: skillLabel(session.rerollActor) + " · 連携札1枚" }));
       body.append(el("div.trpg-rerolls", targets.map(i => {
         const node = button("", "trpg-reroll-" + i, () => {
@@ -2017,8 +2039,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     disposed = true;
     entrance.cancel();
     pictureBook?.abort();
-    for (const image of warmPortraits.values()) image.removeAttribute?.("src");
-    warmPortraits.clear();
+    if (sharedImages) images.rest(); else images.close();
     activeRollShow?.cancel();
     activeRollShow = null;
     activeRollChoice?.cancel();
@@ -2067,6 +2088,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   if (typeof window !== "undefined") window.addEventListener?.("resize", wrapSpeech);
   visibility();
   renderBody(); root.focus({ preventScroll: true });
+  // 表紙の絵を先に出し、幕が開くころに残りを裏で読み始める。
+  if (typeof window !== "undefined") setTimeout(() => { if (!disposed) warmTable(); }, 500);
   if (resumed) log.push({ speaker: gm, text: "（しおりから、前回の続き）" });
   else if (tutorial && tutorialLines?.length) {
     if (typeof window !== "undefined" && typeof window.matchMedia === "function") {

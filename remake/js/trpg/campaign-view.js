@@ -8,6 +8,7 @@ import { diceTier } from "../core/hobby-gear.js";
 import { diceShop } from "./dice-shop.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { prepareImage } from "../core/loading-prefetch.js";
+import { createImageBank } from "./image-bank.js";
 import { EXPERIENCE_STEPS } from "./session.js";
 import { newDayTrial, rollDayTrial, stopDayTrial } from "./day-trial.js";
 import { loadTrpgShelf, loadTrpgResources, runTrpg } from "./index.js";
@@ -17,7 +18,7 @@ import { hasPictureBook, playPictureBook } from "./picture-book.js";
 import { shelfHelpButton } from "./shelf-help.js";
 import { openTrpgBookshelf } from "./play-record-view.js";
 import { saveTrpgReplay } from "./play-record.js";
-import { displayName, portraitUrl, sceneArt } from "./presentation.js";
+import { displayName, portraitUrl, sceneArt, sceneUrl } from "./presentation.js";
 import { participantStatus, recruitmentStatus, foundTrpgClub, tableStatus, syncTrpgStock, buyTrpgBook, castTrpgTable, materializeTrpgCast, completeTrpgTable, keepTrpgBookmark, trpgBookmarkFor, clubRecord, clubGain, trpgBookProgress, trpgCampaignEnding } from "./campaign.js";
 
 // 店の決まりは画面に常に出さず、右上の「？」で読む（#2719・ミニゲーム共通のUI方針）。
@@ -37,6 +38,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     "見立てを当てる、相手の望みに合う提案をする、判定に2回成功する。この三つで星が一つずつ付きます。星3つならトゥルー、1〜2つならノーマル、0ならバッド。どれでもクリアです。本棚に各エンドを初めて見た回が残ります。"]] : SHOP_HELP;
   const abort = new AbortController();
   const sampleCache = new Map(); // 録音だけを本棚を閉じるまで共有。AudioContext は卓ごとに閉じる。
+  const images = createImageBank(); // 本棚と卓で同じ絵（部屋・顔）を使うので、閉じるまで共有する。
   const owner = getState();
   const visitStamp = owner && `${owner.chapter}:${owner.day}:${owner.slot}`;
   let trial = null;
@@ -67,7 +69,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
   };
   function close() {
     if (disposed) return;
-    disposed = true; abort.abort(); lastBook = null; sampleCache.clear(); root?.remove(); entrance?.cancel();
+    disposed = true; abort.abort(); lastBook = null; sampleCache.clear(); images.close(); root?.remove(); entrance?.cancel();
     signal?.removeEventListener("abort", close);
     resolveFinished({ completed });
   }
@@ -87,7 +89,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     const castFace = id => {
       const src = portraitUrl(manifest, id);
       // 顔の切り出しは部員の札と同じ（.trpg-campaign-face の寸法で計算しているので、同じ箱を縮めて使う）
-      return src ? el("span.trpg-campaign-face.trpg-cast-face", { title: name(id) }, el("img", { src, alt: "", style: faceIconStyle(id, undefined, manifest) }))
+      return src ? el("span.trpg-campaign-face.trpg-cast-face", { title: name(id) }, images.picture({ src, alt: "", style: faceIconStyle(id, undefined, manifest) }))
         : el("span.trpg-cast-face.trpg-cast-initial", { title: name(id), text: [...name(id)][0] || "?" });
     };
     const record = clubRecord(state, catalog);
@@ -179,7 +181,8 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       const canMeet = visitMember && !readOnly && recruitmentStatus(state, person, catalog, { allowUnheard: true }).ok;
       const reason = member ? status.reason : canMeet ? person.interestHint : recruitmentStatus(state, person, catalog).reason;
       const row = el("div.trpg-campaign-person", { title: member ? status.reason : person.interestHint, dataset: { test: "trpg-person-" + person.id, available: status.ok, member: String(member) } }, [
-        el("span.trpg-campaign-face", el("img", { src: portraitUrl(manifest, person.id), alt: "",
+        // 名簿は閉じて始まる。開いた本の絵より先に読まない（lazy）。
+        el("span.trpg-campaign-face", images.picture({ src: portraitUrl(manifest, person.id), alt: "", loading: "lazy",
           style: faceIconStyle(person.id, undefined, manifest) })),
         el("div", [el("strong", [name(person.id), member ? el("i", { text: " · 部員" }) : null].filter(Boolean)),
           el("small", { text: reason }), member && el("small", { text: person.interestHint })]),
@@ -222,7 +225,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     // （以前は9冊ぶんの絵と、全員ぶんの顔を一度に読み込んで描いていた）。
     const spread = el("div.trpg-flipbook", { dataset: { test: "trpg-book-spread" } });
     const books = el("div.trpg-campaign-books", [spread]);
-    const fills = new Map();
+    const fills = new Map(), arts = [];
     for (const scenario of scenarios) {
       const book = catalog.scenarios.find(b => b.id === scenario.id);
       const memory = state?.trpg?.cleared?.[book.id];
@@ -238,9 +241,10 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       const faces = el("span.trpg-cast-faces", { "aria-hidden": "true" });
       // 未解放の本は、鎖と錠の掛かった本の絵（CSS）。場面の絵は読み込まない
       fills.set(card, () => {
-        if (!locked) art.prepend(sceneArt(el, scenario));
+        if (!locked) art.prepend(sceneArt((spec, attrs, children) => spec === "img" ? images.picture({ ...attrs, fetchpriority: "high" }) : el(spec, attrs, children), scenario));
         if (cast.ok && faces.parentNode) faces.replaceChildren(...cast.participants.map(castFace));
       });
+      arts.push([locked ? null : sceneUrl(scenario), ...(cast.ok ? cast.participants.map(id => portraitUrl(manifest, id)) : [])]);
       // 作者と、かかる時間
       card.append(art, el("small.trpg-campaign-book-by", { text: locked ? "？？？ / 作 · ？？？" : scenario.collection + (scenario.author ? " / 作 · " + scenario.author : "") }));
       if (!locked) card.append(el("small.trpg-campaign-book-time", { text: scenario.duration }));
@@ -325,7 +329,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       guide.querySelector(".venue-host-copy p").textContent = text;
       const image = guide.querySelector(".venue-host-portrait img");
       const src = portraitUrl(manifest, "sai", face);
-      if (image && src && image.src !== src) image.src = src;
+      if (image && src) images.swap(image, src);
     };
     const hint = () => pages[at].querySelector(".trpg-campaign-bookmark") ? "resume" : pages[at].dataset.state;
     const greeting = seated(daytime ? "day" : "night");
@@ -350,6 +354,11 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       }
       spread.dataset.page = String(at + 1);
     };
+    // 裏で読む順: 次にめくる両隣の本 → 店長の表情 → 閉じている名簿の顔。
+    const warmNear = () => images.warm([...[arts[at + 1], arts[at - 1]].flat(),
+      ...(guide ? ["resume", "locked", "stock", "owned", "cleared", "company", greeting] : [])
+        .map(key => portraitUrl(manifest, "sai", club.branches["host_" + key]?.[0]?.face)),
+      ...[...party.querySelectorAll("img")].map(img => img.getAttribute("src"))]);
     const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     // 頁をめくる: 紙が1枚、背を軸に反対の頁へ倒れる。倒れきるまで、着地する側は前の本のまま（紙の下で入れ替える）
     function turn(to) {
@@ -359,7 +368,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       const from = at, dir = to > from ? "next" : "prev";
       at = to; shelfBook = scenarios[to].id;
       fills.get(pages[to])?.(); fills.delete(pages[to]);
-      mark();
+      mark(); warmNear();
       if (calm()) { settle(); return; }
       pages[to].hidden = false; pages[from].dataset.flip = "out"; pages[to].dataset.flip = "in";
       spread.dataset.turn = dir;
@@ -369,7 +378,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     }
     fills.get(pages[at])?.(); fills.delete(pages[at]);
     shelfBook = scenarios[at]?.id ?? null;
-    settle(); mark();
+    settle(); mark(); warmNear();
     // 指で横に払ってもめくれる（縦の動きや、ボタンを押しただけの時はめくらない）
     let swipe = null, swiped = false;
     spread.addEventListener("pointerdown", event => { swipe = event.isPrimary ? { x: event.clientX, y: event.clientY } : null; swiped = false; });
@@ -488,7 +497,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
           && Object.keys(costumeFrames).length) lastBook = sessionResources;
       }
       const table = materializeTrpgCast(scenario, cast.assignments);
-      await runTrpg(host, { resources: { ...sessionResources, scenario: table }, signal: abort.signal, seed, sampleCache,
+      await runTrpg(host, { resources: { ...sessionResources, scenario: table }, signal: abort.signal, seed, sampleCache, images,
         allowReplay: false, closeLabel: "カフェへ戻る", warmStart,
         pc: mark?.pc || null, resume: mark ? { actions: mark.actions } : null, growth, experience,
         // しおりは場面の区切りごとに保存する。夜の行動もお金も使わない。
@@ -544,10 +553,9 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     if (!suppliedResources) host.replaceChildren(el("div.trpg-loading", [el("p", { text: "物語と仲間の予定を読み込んでいます…" }),
       button(closeLabel, "trpg-campaign-close", close)]));
     try {
-      const book = imgFileUrl("ui/trpg/book-open.webp");
       [resources] = await Promise.all([
         suppliedResources || loadTrpgShelf({ signal: abort.signal }),
-        prepareImage(book, { signal: abort.signal, timeoutMs: 1000 }).catch(() => null),
+        ...["book-open", "logo"].map(name => prepareImage(imgFileUrl(`ui/trpg/${name}.webp`), { signal: abort.signal, timeoutMs: 1000 }).catch(() => null)),
       ]);
       render();
     }

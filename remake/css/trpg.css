@@ -275,11 +275,13 @@ html .trpg-picturebook[data-layout="portrait"] :is(.trpg-picturebook-tools, .trp
 .trpg-kicker { color: var(--accent); }
 .trpg-room { border: 1px solid #a9baa35e; border-radius: 9px; box-shadow: 0 14px 30px #0004; background: radial-gradient(ellipse at 30% 15%, #988360, transparent 45%), linear-gradient(135deg,#253c46,#14262d); }
 .trpg-room > img { display: block; }
+/* 読み込み途中の絵は、届いてから出す（image-bank.js）。途中まで描いた絵や、入場の動きだけが先に終わるのを見せない。 */
+.trpg-root img[data-arriving] { opacity: 0 !important; animation: none !important; }
+.trpg-campaign-book-art > img { transition: opacity .16s ease-out; }
 .trpg-room-title { font-size: 15px; left: 15px; top: 12px; background: #112326e6; border-left-color: var(--accent); border-radius: 0 3px 3px 0; }
 .trpg-room-sub { left: 15px; bottom: 12px; font-size: 15px; background: #102629df; border-radius: 4px; pointer-events: none; }
 .trpg-scene-retry { position: absolute; top: 49px; right: 15px; }
 .trpg-scene-weather { position: absolute; inset: 0; pointer-events: none; }
-[data-theme="harbor"] .trpg-scene-weather { left: 62%; opacity: .1; background: repeating-linear-gradient(95deg, transparent 0 45px, #bfd9eb88 46px 47px, transparent 48px 80px); animation: trpg-rain 4s linear infinite; }
 [data-theme="shark"] .trpg-scene-weather { top: auto; height: calc(10% + var(--risk-level) * 15%); background: linear-gradient(transparent, #609eb93a); transition: height .5s; }
 .art-unavailable .trpg-scene-weather { display: none; }
 .trpg-spot { border-radius: 30px; min-height: 52px; padding: 8px 14px 8px 9px; background: #102b32df; border-color: #ead6ac9c; box-shadow: 0 3px 15px #0005; font-size: 18px; backdrop-filter: blur(4px); transition: background .16s, box-shadow .16s; }
@@ -382,7 +384,6 @@ html .trpg-picturebook[data-layout="portrait"] :is(.trpg-picturebook-tools, .trp
 .trpg-library-actions > button { min-width: 0; padding-inline: 8px; }
 .trpg-library-actions > .trpg-picturebook-open { justify-content: center; }
 .trpg-library-footer { position: absolute; left: 43px; right: 43px; bottom: 23px; display: flex; justify-content: space-between; gap: 20px; color: #9fbbb1; font-size: 12px; }
-@keyframes trpg-rain { to { background-position: 40px 80px; } }
 @keyframes trpg-breathe { to { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) {
   .trpg-root *, .trpg-root *::before, .trpg-root *::after { animation: none !important; transition: none !important; }

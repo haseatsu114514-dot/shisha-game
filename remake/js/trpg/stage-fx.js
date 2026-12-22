@@ -71,7 +71,7 @@ export function playIncarnation(root, { cards = [], kicker = "物語の中へ", 
     dataset: { test: "trpg-incarnate-skip" }, onclick: () => fx.cancel() });
   const fx = overlay(root, node, () => {
     if (document.activeElement === skip) root.querySelector('[data-test="trpg-next"]')?.focus({ preventScroll: true });
-    skip.remove();
+    skip.remove(); delete root.dataset.veiling;
     document.removeEventListener("visibilitychange", hide);
   });
   function hide() { if (document.hidden) fx.cancel(); }
@@ -102,6 +102,8 @@ export function playIncarnation(root, { cards = [], kicker = "物語の中へ", 
   });
   fx.at(arrived, () => { node.dataset.arrived = "true"; onArrive(); });
   if (!still) {
+    root.dataset.veiling = "true";
+    fx.at(200, () => { delete root.dataset.veiling; });
     fx.animate(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: "none" });
     fx.animate(lights, [{ opacity: .55 }, { opacity: .08, offset: .34 }, { opacity: .78 }],
       { duration: arrived + 200, easing: "ease-in-out" });

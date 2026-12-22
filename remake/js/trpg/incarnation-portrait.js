@@ -50,7 +50,7 @@ function anchorFor(img, frame) {
   return anchors.get(img.src);
 }
 
-export function incarnationPortrait(url, frame, cheekWidth) {
+export function incarnationPortrait(url, frame, cheekWidth, picture = attrs => el("img", attrs)) {
   const [sw, sh] = frame.src;
   const { cx, eye_y: eyes, figtop } = frame.face;
   const above = Math.max(1, eyes - (figtop ?? 0));
@@ -67,7 +67,7 @@ export function incarnationPortrait(url, frame, cheekWidth) {
     return { width: renderWidth, height: "auto", transform: translate(x),
       top: `max(35cqh, calc(4cqh + ${renderWidth} * ${above / sw}))` };
   };
-  const img = el("img", { alt: "", onload: event => {
+  const img = picture({ alt: "", onload: event => {
     const image = event.currentTarget;
     Object.assign(image.style, style(anchorFor(image, frame)));
   }, src: url, style: clipHairGaps(style({ center: cx, left: cx, right: cx }), frame.face) });

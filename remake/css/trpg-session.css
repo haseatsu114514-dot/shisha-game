@@ -235,7 +235,7 @@
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next:hover:not(:disabled) { background: var(--tt-brass-plate-hover); }
 @media (prefers-reduced-motion: no-preference) {
   #stage .trpg-root.trpg-cinematic.trpg-talking .trpg-speaker-art > img { animation: trpg-take-seat .22s ease-out; }
-  @keyframes trpg-take-seat { from { opacity: .65; translate: 0 10px; } }
+  @keyframes trpg-take-seat { from { translate: 0 10px; } }
 }
 
 /* 行動宣言と見立ては、札の数や助力の有無で余った高さを進行役に渡す。 */
