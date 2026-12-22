@@ -398,7 +398,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     lover_ageha_lv3_b: "cg_ageha_lover_lv3b", lover_hiyori_lv2_b: "cg_hiyori_lover_lv2b", lover_samechan_lv3_b: "cg_samechan_lover_lv3b",
     lover_mashiro_lv3_b: "cg_mashiro_lover_lv3b", lover_mashiro_lv4_b: "cg_mashiro_lover_lv4b", lover_noor_lv5_b: "cg_noor_lover_lv5b" };
   for (const [scene, cg] of Object.entries(wired)) assert.deepEqual(cgOf(scene), [cg], scene);
-  // #4601: ましろの夏（cg_mashiro_lover_summer）はストーリーに合わないため対象外のまま、本編では出さない。
+  // #4601: ましろの夏（cg_mashiro_lover_summer）はストーリーに合わないため本編では出さない。画像も2026-12-22 に外した（SCT02）。
   // lover_mashiro_lv3_b には、屋根裏でほうじ茶を焙じる場面そのままの新スチル（cg_mashiro_lover_lv3b）が
   // 2026-12-08 にオーナー採用され（#4468）、上の wired で配線した。summer とは別の絵。
   assert.ok(![...dialogues].some(entry => (entry.lines || []).some(line => line.cg_id === "cg_mashiro_lover_summer")), "cg_mashiro_lover_summer: 本編では出さない");
@@ -408,7 +408,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   // #4782: lover_events で show_cg される縦スチルは全て PORTRAIT_STILLS に登録されていること（登録漏れで縦画面に出なかった再発防止）
   for (const cg of [...Object.values(wired), "cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_hiyori_lover_shoulder"])
     assert.ok(PORTRAIT_STILLS.has(cg), `${cg}: shown in the vertical look`);
-  const allCgs = Object.keys(wired).map(k => wired[k]).concat(["cg_mashiro_lover_summer", "cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_hiyori_lover_shoulder", "cg_ageha_shaky_hand"]);
+  const allCgs = Object.keys(wired).map(k => wired[k]).concat(["cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_hiyori_lover_shoulder", "cg_ageha_shaky_hand"]);
   assert.equal(new Set(allCgs).size, allCgs.length, "each still is its own picture");
   const dates = JSON.parse(readFileSync(new URL("../../data/dialogue/tournament_dates.json", import.meta.url), "utf8")).dialogues;
   const ageha = dates.find(entry => entry.dialogue_id === "tournament_date_ageha");

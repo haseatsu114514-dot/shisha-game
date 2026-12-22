@@ -238,6 +238,14 @@
 |---|---|---|
 | TSG60 | ✅ 本PR | [A2の人物と縦画面](../asset_sources/character-intros/graphic-20261031/replacements/2026-12-20-tsumugi/)を採用。前髪で目を覆い、ほんの少し開いた口元は笑わせない。タブレットの傷を立ち絵 v7 に寄せ、暗い髪と赤い服が埋もれないよう背景を青灰色に。薔薇、茨、煙、線画を重ね、足跡は描かない。TSG47 のうちグラフィック版の登場背景を更新。残件は #5697 を参照。 |
 
+## 2026-12-22 出番の短いスチル10枚と、どこにも出ていない11枚を外す（SCT02）
+
+オーナー「そもそものスチル枚数を減らしたく頻度的にこれは減らしてもいいかなってのがあれば提案を」→ おすすめ10枚（A）・迷う8枚（B）・未使用11枚を見せて「推奨でお願い」（2026-12-22）。A と未使用を外し、B は残す。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| SCT02 | ✅ 本PR | **スチル21枚を外した** → A（出る時間が1〜4行と短く、立ち絵と背景で足りる10枚）: 煙の色（cg_tsumugi_smoke_color）・焙煎機の窓（cg_ch1_shiori_roaster）・閉じたノート（cg_ch2_rest_notebook）・凛想の水（cg_ch2_rio_water）・カップのいて座（cg_ch3_mashiro_star_cups）・なるのもう一つの予選（cg_naru_next_entry）・膝のホース（cg_ch5_regular_hose_lap）・アダムの二つのボウル（cg_ch5_adam_two_bowls）・つむぎの水（cg_ch5_tsumugi_water）・ひよりの仕事帰り（cg_hiyori_after_work）。どこにも出ていない11枚: cg_ch3_emil_seal・cg_ch3_kuraudo_live・cg_ch3_steve_timer・cg_ch3_yoru_playlist・cg_ch4_camel_watch・cg_ch5_tsumugi_sendoff・cg_ending_shutter・cg_hiyori_axe・cg_mashiro_lover_summer・cg_outing_rio_beans・cg_samechan_theater。台本の絵を出す・閉じる行、縦の登録、ギャラリーの一覧、ゲームの画像を消し、台詞はそのまま。なるの予選は絵が会場の背景の代わりだったので、会場の背景への切り替えを場面の頭へ移した。原画は `asset_sources/` に残す |
+
 ## 2026-12-19 すぐ近くに別のスチルがある絵と、台本に未接続の百合スチルを外す（SCT01）
 
 オーナー「一旦見た目はのぞいて削っても良いやつ、すぐ近くに他スチルがあるとか　を教えて」→「はっきり削れるやつは消して」。画風の統一（Grok調にそろえる・つむぎ／凛想は新しい立ち絵が決まってから）は別の話として残す。

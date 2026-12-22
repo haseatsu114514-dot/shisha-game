@@ -2203,10 +2203,8 @@
           "face": "normal",
           "text": "……僕、出不精だから、ぜんぜん当たってないけどねぇ"
         },
-        {"type": "show_cg", "cg_id": "cg_ch3_mashiro_star_cups"},
         {"speaker": "", "face": "", "text": "カウンターに、小さなカップが弧を描いて並ぶ。ましろが端の一つを、指で少しだけ前へずらす。"},
         {"speaker": "mashiro", "face": "smile", "text": "ここが矢の先。……洗う前に、ちょっと遊んでたの"},
-        {"type": "hide_cg"},
         {
           "speaker": "",
           "face": "",

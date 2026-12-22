@@ -11,7 +11,6 @@ const cases = [
   ["cg_ch1_sui_smile", "ch1_tournament_reveal"],
   ["cg_oneesan_first_smoke", "ch1_tutorial_oneesan"],
   ["cg_minto_casual", "outing_minto_1"],
-  ["cg_tsumugi_smoke_color", "ch1_tsumugi_smoke_color"],
   ["cg_minto_cheki", "interaction_minto_noon_01"],
 ];
 const artifacts = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/ch1-cg-art");
