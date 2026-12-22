@@ -14,7 +14,7 @@ const strip = source => source
   .replace(/^import .*;\s*$/gm, "")
   .replace(/^export\s*\{[^}]*\};\s*$/gm, "")
   .replace(/^export /gm, "");
-const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, growthLessons, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules, rigPick, coalStock, growth, ramune] = await Promise.all([
+const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, growthLessons, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules, rigPick, coalStock, growth, ramune, recipeBook] = await Promise.all([
   read("../js/daily/kuji.js"), read("../js/core/state.js"), read("../js/core/util.js"),
   read("../js/core/stats.js"), read("../../data/kuji.json"), read("../js/core/travel-budget.js"),
   read("../js/core/gallery-progress.js"), read("../js/daily/kuji-tickets.js"), read("../../data/equipment.json"),
@@ -29,6 +29,7 @@ const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets
   read("../js/core/home-rig-pick.js"),
   read("../js/core/coal-stock.js"), // 炭の在庫（COAL01）: くじの炭の箱は在庫に加わる。始めの在庫は state.js が作る
   read("../js/core/growth.js"), read("../js/core/ramune.js"),
+  read("../js/core/recipe-book.js"), // state.js の読込時の移行が、交流で教わったレシピの補完を通る（MXT03）
 ]);
 const { meta, grades } = JSON.parse(data);
 // 入手した色ごとに、どの札に色名が出たかを見る。以前から持つ色の位置は null。
@@ -71,6 +72,7 @@ const setPortraitStyleSource = () => {}; // state.js registers a config reader a
 ${strip(mintoCheki)}
 ${strip(galleryProgress)}
 ${strip(flavorMastery)}
+${strip(recipeBook)}
 ${strip(growthStarter)}
 ${strip(growthLessons)}
 ${strip(legacyCastSave)}

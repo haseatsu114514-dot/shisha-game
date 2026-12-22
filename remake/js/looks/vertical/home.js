@@ -12,6 +12,7 @@ import { flavorColor, showMixAmount } from "../../craft/art.js";
 import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
 import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
+import { isSampleRecipe } from "../../core/recipe-book.js";
 import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
@@ -24,22 +25,21 @@ const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><p
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 const gramsText = (mix) => Object.entries(mix || {}).filter(([, g]) => g > 0).map(([id, g]) => `${leafName(id)} ${g}g`).join("・");
 
-/** 研究ノートの気づき（近い: 足す・控える、組み合わせだけ: まだ先がある）。レシピの名前は出さない。 */
+/** 研究ノートの気づき（近い: 次は多め・控えめ、組み合わせだけ: 配分を変える）。ヒントを聞いた一台だけ（RCP03）。レシピの名前は出さない。 */
 function noteHint(note) {
-  if (note.level === "near" && note.short) return `${leafName(note.short)}をもう少し足したら、化けそう`;
-  if (note.level === "near" && note.long) return `${leafName(note.long)}を少し控えたら、化けそう`;
-  return "この組み合わせには、まだ先がありそう";
+  if (note.level === "near" && note.short) return `次の一台は${leafName(note.short)}多め`;
+  if (note.level === "near" && note.long) return `次の一台は${leafName(note.long)}控えめ`;
+  return "次は配分を変えてみても面白そう";
 }
 
-/** 研究ノートには次に試したい配合の気づきを新しい順に3件まで。 */
+/** 研究ノートには次に試したい配合の気づきを新しい順に3件まで。書き込みが無ければ null（空のノートは出さない）。 */
 function notebookSection() {
   const notes = researchNotes(state).sort((a, b) => (Number(b.day) || 0) - (Number(a.day) || 0));
-  const list = notes.length
-    ? el("ul.vth-notes", notes.slice(0, 3).map((note) => el("li", { dataset: { test: `vt-home-note-${note.id}`, level: note.level } }, [
-      el("span.vth-note-mix", (Object.keys(note.mix || {})).map((id) => el("i", { style: { "--leaf": flavorColor(id) } }))),
-      el("span.vth-note-text", [el("b", { text: gramsText(note.mix) }), el("small", { text: noteHint(note) })]),
-    ])))
-    : el("p.vth-notes-empty", { text: "まだ書き込みはない。" });
+  if (!notes.length) return null;
+  const list = el("ul.vth-notes", notes.slice(0, 3).map((note) => el("li", { dataset: { test: `vt-home-note-${note.id}`, level: note.level } }, [
+    el("span.vth-note-mix", (Object.keys(note.mix || {})).map((id) => el("i", { style: { "--leaf": flavorColor(id) } }))),
+    el("span.vth-note-text", [el("b", { text: gramsText(note.mix) }), el("small", { text: noteHint(note) })]),
+  ])));
   return el("section.vth-research", { dataset: { test: "vt-home-research" } }, [
     el("div.vth-research-head", [el("b", { text: "研究ノート" })]),
     list,
@@ -52,6 +52,7 @@ function mixMemo(mix) {
   const recipe = recipeForMix(mix);
   if (!recipe) return null;
   if (state?.recipes?.[recipe.id]) return { kind: "book", text: `「${recipe.name}」と同じ葉` };
+  if (isSampleRecipe(recipe)) return { kind: "book", text: `見本「${recipe.name}」と同じ葉` };
   const note = researchNotes(state).find((n) => n.id === recipe.id);
   return note ? { kind: "note", text: `前は ${gramsText(note.mix)}。${noteHint(note)}` } : null;
 }
@@ -184,13 +185,15 @@ export function createHomeScene(frame) {
   function setupView() {
     const { home } = model;
     const name = el("b.vth-rig", { text: home.name, dataset: { test: "vt-home-rig" } });
-    const book = el("details.vth-book", [
-      el("summary", { html: icon("book") + "研究ノート", dataset: { test: "vt-home-notebook" } }),
-      notebookSection(),
+    const notes = notebookSection();
+    const book = notes && el("details.vth-book", [
+      el("summary", { html: icon("book") + "研究ノート", dataset: { test: "vt-home-notebook" } }), notes,
     ]);
-    book.onclick = event => { if (event.target === book) book.open = false; };
-    book.onkeydown = event => { if (event.key === "Escape") book.open = false; };
-    caption.replaceChildren(name, book);
+    if (book) {
+      book.onclick = event => { if (event.target === book) book.open = false; };
+      book.onkeydown = event => { if (event.key === "Escape") book.open = false; };
+    }
+    caption.replaceChildren(...[name, book].filter(Boolean));
 
     const coal = homeCharcoal();
     const cost = el("div.vth-cost", { "aria-label": home.cost }, [

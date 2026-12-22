@@ -350,7 +350,8 @@ await suite("kuji-gacha", async check => {
     await tap(page, "sheet-menu-slot-bowl");
     await tap(page, "sheet-opt-moon_phunnel");
     await page.locator(".vt-loadout-name").filter({ hasText: "月白ファンネル" }).waitFor();
-    assert.match(await page.locator(".vt-loadout-note").innerText(), /18g.*15%/s);
+    // 大会規定のある章では、器の最大量ではなく規定の量を出す（craft/flavor-guide.js の equipmentUse）
+    assert.match(await page.locator(".vt-loadout-note").innerText(), /大会規定20g.*15%/s);
     await tap(page, "vt-loadout-ok");
     await page.locator('[data-test="sheet-menu-slot-bowl"]').filter({ hasText: "月白ファンネル" }).waitFor();
     await page.evaluate(() => G.core.flushPendingSave());

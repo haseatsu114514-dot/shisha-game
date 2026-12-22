@@ -36,6 +36,7 @@ import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails, recipeRatioText } from "./status.js";
+import { isSampleRecipe } from "../core/recipe-book.js";
 import { unclaimedAwardCount } from "../core/awards.js";
 import { chapterPlanner } from "./planner.js";
 import { ownedRamune } from "../core/ramune.js";
@@ -423,7 +424,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (id === "people") return peopleTab(choose, seen);
       if (id === "status") return statusTab(openBoard, seen);
       if (id === "items") {
-        const recipe = seen.recipe && state.recipes?.[seen.recipe] && DB.recipes.find(r => r.id === seen.recipe);
+        const recipe = seen.recipe && DB.recipes.find(r => r.id === seen.recipe && (state.recipes?.[r.id] || isSampleRecipe(r)));
         return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen, changeColor);
       }
       return [openBoard ? boardShortcut(openBoard) : null, agenda(seen), loadout(seen, () => {
@@ -931,17 +932,19 @@ function equipmentContents(openGear, seen) {
   ];
 }
 
-// 発見済みの一台だけを記帳の新しい順に並べる。検索語はこのメニューを閉じるまで。
+// 記帳済みの一台を新しい順に並べる。見本（#5265）は記帳前でも先頭に載せる。検索語はこのメニューを閉じるまで。
 function recipeIndex(seen, openRecipe) {
   const byId = new Map(DB.recipes.map(r => [r.id, r]));
-  const recipes = Object.keys(state.recipes || {}).reverse()
+  const recorded = Object.keys(state.recipes || {}).reverse()
     .filter(id => state.recipes[id] && byId.has(id)).map(id => byId.get(id));
+  const samples = DB.recipes.filter(r => isSampleRecipe(r) && !state.recipes?.[r.id]);
+  const recipes = [...samples, ...recorded];
   if (!recipes.length) return [el("p.dm-empty", { text: "家で見つけた配合も、寄り道でひらめいた一台も、ここに書き留めよう。" })];
 
   const rows = recipes.map(r => el("button.dm-recipe-row", {
     type: "button", dataset: { recipe: r.id, test: `recipe-${r.id}` },
     onclick: () => { SE.click(); openRecipe(r.id); },
-  }, [el("b", { text: r.name }), el("small", { text: recipeRatioText(r) })]));
+  }, [el("b", { text: r.name }), el("small", { text: isSampleRecipe(r) && !state.recipes?.[r.id] ? `見本　${recipeRatioText(r)}` : recipeRatioText(r) })]));
   const list = el("div.dm-recipe-list", rows);
   if (rows.length === 1 || !portraitOnly()) return [list];
 

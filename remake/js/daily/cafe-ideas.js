@@ -25,7 +25,8 @@ export function comboName(recipe, flavors = []) {
   }).join("＋");
 }
 
-/** ステータス画面の「試したい配合」: こはくでメモした・ライバルから聞いた配合のうち、まだ作っていないもの */
+/** ステータス画面の「試したい配合」: こはくでメモした・ライバルから聞いた配合のうち、まだ作っていないもの。
+ * 旧セーブのメモは保管レシピ（tier 無し・#5265）でも読み返せるままにする（作っても記帳はされない）。 */
 export function triedLater(save, recipes) {
   return recipes.filter((r) => !triedNotedMix(save, r)
     && (cafeNoted(save, r) || (r.hint_note && save.flags?.[`_note_${r.hint_note}`])));

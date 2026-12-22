@@ -4,14 +4,17 @@
 //
 // 今夜の配合を、レシピ（data/recipes.json）の flavors（系統の組）と ratio（割合の目安）に照らす:
 //   - found: 系統の組が同じで、どの系統も割合の差が許容範囲内 → レシピ帳に載る（{ day, home: true }）
-//   - near:  組が同じで ±RATIO_NEAR ポイント以内 → 「もう少し○○を足したら」（いちばん足りない系統）
-//   - pair:  組が同じで、それより遠い → 「この組み合わせには、まだ先がありそう」
+//   - near:  組が同じで ±RATIO_NEAR ポイント以内 → 「次は○○を多めにしたら」（いちばん足りない系統）
+//   - pair:  組が同じで、それより遠い → 「次は配分を変えてみても」
+// near・pair の気づきは、組み方を先に知っている一台（人のヒント・物語。isHintedRecipe）だけ（RCP03・2026-12-22 オーナー
+// 「自分で組みたい人の邪魔をしないか心配」）。通常発見は found だけで、近くても何も言わない。
 // 店の練習・まかない等の制作では発見しない（UXC04）。家シーシャと、大会（found だけ・HSN10）で見つかる。
-// レシピを足すときは flavors と ratio を書けば見つかる。
+// 判定対象は tier の付いた採用レシピだけ（#5265）。見本（sample）は作っても発見として再登録せず、
+// tier の無い保管レシピは発見も気づきも出さない。レシピを採用するときは flavors と ratio に tier を足す。
 // 気づき（near・pair）は研究ノート（flags._home_research）に残し、見つけたら消す。周回では持ち越さない（core/carry.js）。
 import { DB } from "../core/data.js";
 import { growthLesson, LESSON_TUNING } from "../core/growth-effects.js";
-import { recipeUnlocked, sceneRecipeRead, recordRecipe, RESEARCH_FLAG } from "../core/recipe-book.js";
+import { recipeUnlocked, sceneRecipeRead, recordRecipe, RESEARCH_FLAG, isActiveRecipe, isSampleRecipe, isHintedRecipe } from "../core/recipe-book.js";
 import { flavorFamilyGrams } from "../craft/score.js";
 
 /** 制作・家・大会とも、目安からの差を各系統の割合（ポイント）で判定する。 */
@@ -79,13 +82,14 @@ export function leafOfFamily(mix, family, flavorById = DB.flavorById) {
     .sort((a, b) => b[1] - a[1])[0]?.[0] || family;
 }
 
-/** 研究ノート（まだ見つけていないレシピへの気づき）。保存の値は直さず、読める形だけを返す。 */
+/** 研究ノート（ヒントを聞いた一台への気づき）。保存の値は直さず、読める形だけを返す。旧セーブに残る通常発見の気づきは出さない。 */
 export function researchNotes(save) {
   const raw = save?.flags?.[RESEARCH_FLAG];
   if (!raw || typeof raw !== "object") return [];
   return Object.entries(raw)
     .map(([id, note]) => ({ id, recipe: (DB.recipes || []).find((r) => r.id === id), ...note }))
-    .filter((note) => note.recipe && !save.recipes?.[note.id] && (note.level === "near" || note.level === "pair"));
+    .filter((note) => isActiveRecipe(note.recipe) && isHintedRecipe(save, note.recipe)
+      && !save.recipes?.[note.id] && (note.level === "near" || note.level === "pair"));
 }
 
 /**
@@ -96,6 +100,7 @@ export function researchNotes(save) {
 export function discoverRecipe(save, mix, { day = save?.day, via = "home", recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
+  if (!isActiveRecipe(recipe) || isSampleRecipe(recipe)) return null;
   if (!recipeUnlocked(save, recipe)) return null;
   const fit = ratioFit(recipe, mix, flavorById, discoveryTolerance(save));
   return fit?.level === "found" ? recordRecipe(save, recipe, { day, via, variation: fit.variation }) : null;
@@ -103,18 +108,20 @@ export function discoverRecipe(save, mix, { day = save?.day, via = "home", recip
 
 /**
  * 今夜の配合で研究を進める（保存を変える）。{ level, recipe, short, long } か null。
- * found はレシピ帳に載せる（すでに載っていれば何もしない＝null）。near・pair は研究ノートに残す。
+ * found はレシピ帳に載せる（すでに載っていれば何もしない＝null）。near・pair はヒントを聞いた一台だけ研究ノートに残す（ほかは null）。
  */
 export function settleResearch(save, mix, { day = save?.day, recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
+  if (!isActiveRecipe(recipe) || isSampleRecipe(recipe)) return null;
   if (!recipeUnlocked(save, recipe) || save.recipes?.[recipe.id]) return null;
   const fit = ratioFit(recipe, mix, flavorById, discoveryTolerance(save));
   if (!fit) return null;
   if (fit.level === "found") {
     recordRecipe(save, recipe, { day, variation: fit.variation });
-    return { level: fit.level, recipe, short: null, long: null };
+    return { level: fit.level, recipe, short: null, long: null, hinted: isHintedRecipe(save, recipe) };
   }
+  if (!isHintedRecipe(save, recipe)) return null;
   save.flags ||= {};
   const notes = save.flags[RESEARCH_FLAG] && typeof save.flags[RESEARCH_FLAG] === "object" ? save.flags[RESEARCH_FLAG] : {};
   const short = fit.short && leafOfFamily(mix, fit.short, flavorById);

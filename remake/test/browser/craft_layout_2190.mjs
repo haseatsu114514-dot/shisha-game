@@ -97,12 +97,14 @@ await suite("craft-layout-2190", async check => {
       { peach_sorbet: { day: 6, tournament: true } }, "1g off is still close enough");
     assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 10, mint: 10 } }), {}, "a distant ratio is not a find");
     assert.deepEqual(await make({ mode: "rehearsal", chapter: 4, grams: { peach: 9, mint: 3 } }), {}, "store practice stays UXC04");
-    // 第2章は市販のAHでも支給のアフサールでも「いちごの酸っぱい顔」（1：1）を発見できる。
+    // 第2章は市販のAHでも支給のアフサールでも「屋台のいちご飴」（5：1：3）を発見できる。
     for (const id of ["strawberry", "afsahr_strawberry"]) {
-      const setup = { mode: "tournament", chapter: 2, grams: { [id]: 8, lemon: 7 } };
+      const setup = { mode: "tournament", chapter: 2, grams: { [id]: 8, cotton_candy: 2, lemon: 5 } };
       assert.deepEqual(await make({ ...setup, distant: true }), {}, "no find while the taste is distant");
-      assert.deepEqual(await make(setup), { mix_008: { day: 6, tournament: true } });
+      assert.deepEqual(await make(setup), { mix_175: { day: 6, tournament: true } });
     }
+    // 保管に回したレシピ（いちごの酸っぱい顔 1：1）は、比率が合っても載らない（#5265 の三層化）
+    assert.deepEqual(await make({ mode: "tournament", chapter: 2, grams: { strawberry: 8, lemon: 7 } }), {}, "archived recipes stay out of the book");
     // レシピ帳: 大会で見つけた一台は、まだ話を聞いていないので「PEPPERMINT仕込み」のメモを出さない（交流の時系列）
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"), s = core.newGame();

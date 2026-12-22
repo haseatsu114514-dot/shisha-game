@@ -522,6 +522,14 @@ await suite("look-neo-more", async (check) => {
     await page.locator(t("title-config")).click();
     await page.locator("#modal.show .modal-box").waitFor();
     await page.waitForTimeout(400);
+    // 小窓が開く動きの途中で測ると、絵と関係なく箱がずれて見える。動きが終わるまで待つ
+    await page.locator("#modal .modal-box").evaluate(async node => {
+      const box = () => { const r = node.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].join(); };
+      for (let still = 0, last = box(); still < 10;) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        still = box() === last ? still + 1 : 0; last = box();
+      }
+    });
     for (const [selector, file] of [["#modal .modal-box", "board.webp"], ["#modal .modal-actions .btn.primary", "button-gold.webp"]]) {
       const now = await art(selector), plain = await withoutArt(selector);
       assert(now.frame.includes(`img/ui/craft-night/${file}`) && now.slice.includes("fill"), `${selector}: 夜紫の絵の部品が九分割で重なる ${JSON.stringify(now)}`);

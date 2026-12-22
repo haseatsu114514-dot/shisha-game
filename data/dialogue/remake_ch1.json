@@ -3593,6 +3593,16 @@
         },
         {
           "speaker": "sumi",
+          "face": "normal",
+          "text": "課題の葉を入れたら、あとは好きに組め。レシピどおりでも、点は変わらん"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "差がつくのは、熱の面倒をどれだけ見たかだ"
+        },
+        {
+          "speaker": "sumi",
           "face": "serious",
           "text": "大会まであと{daysLeft}日だ。どこを磨くかは、お前が決めろ"
         },
