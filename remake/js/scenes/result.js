@@ -64,7 +64,7 @@ export function playResult(value, { match = null, next = "タイトルへ", next
     const back = el(`button.btn.result-next${nextCycle ? "" : ".primary"}`, { type: "button", dataset: { test: "result-next" }, text: next, onclick: done });
     const host = el("main.result-screen", { dataset: { test: "result" }, "aria-label": "リザルト" }, [
       el("div.panel.result-panel", [
-        el("h1.result-title", { text: "RESULT" }),
+        el("h1.result-title", { text: "リザルト" }),
         summary.cycle > 1 ? el("p.result-cycle", { text: `${summary.cycle}周目` }) : null,
         el("div.result-hero", { dataset: { test: "result-playtime" } }, [
           el("p.result-label", { text: "プレイ時間" }),

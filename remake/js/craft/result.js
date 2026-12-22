@@ -451,7 +451,7 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
       el("div.nc-cut-pt", [el("strong", { text: modern ? "1" : "10" }), el("span", { text: modern ? "もう一口に、残る1点" : "持ち点10、一括投入" })])]),
   ]);
   const ov = el("div.sui-cut.ts-final", { dataset: { test: "final-vote" } }, [el("i.nc-rays", { "aria-hidden": "true" }),
-    header("SMOKE CROWN CUP ／ FINAL VOTE", modern ? "千翠の最後の1点" : "千翠の10点", "もう一口、吸いたい一台へ。", true), bars, cut]);
+    header("SMOKE CROWN CUP", modern ? "千翠の最後の1点" : "千翠の10点", "もう一口、吸いたい一台へ。", true), bars, cut]);
   stageLights(ov, { beams: 3, dust: 20 });
   layers.fx.append(ov);
   // 押すと、残りの間を詰めて先へ進む（自動で進む画面だが、待たされないように）。
@@ -600,7 +600,7 @@ export async function resultTable(cs, rank, attempt = null) {
       el("i.rt-rays", { "aria-hidden": "true" }),
       el("div.rt-hero", [
         el("span.rt-emblem", { "aria-hidden": "true", dataset: { rank } }, [el("b", { text: String(rank) }), el("small", { text: ["ST", "ND", "RD", "TH"][rank - 1] || "TH" })]),
-        header("SMOKE CROWN CUP ／ FINAL RESULT", rank === 1 ? "CHAMPION" : `${rank}位`, reason
+        header("SMOKE CROWN CUP", rank === 1 ? "CHAMPION" : `${rank}位`, reason
           ? el("div.tournament-result-reason", { text: reason, dataset: { test: "tournament-result-reason" } })
           : rank === 1 ? "逢縁 はじめ · 次の舞台へ" : "この一台の記録を、次の挑戦へ。"),
       ]),

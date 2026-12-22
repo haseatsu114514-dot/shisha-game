@@ -19,7 +19,6 @@ import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
 import { rigModelName } from "./craft/rig-model.js";
 import { mountDeskMouthpiece } from "./craft/hose.js";
 import { addHomeWindowRain, lightHomeRig } from "./home-light.js";
-import { icon } from "./frame.js";
 
 const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M24 22A12 12 0 0 1 11 3a12.5 12.5 0 1 0 13 19Z"/><path d="m20 3 1.4 5.5L26 10l-4.6 1.5L20 17l-1.4-5.5L14 10l4.6-1.5ZM27 14l.9 3 2.6 1-2.6 1-.9 3-.9-3-2.6-1 2.6-1Z"/></svg>';
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
@@ -173,17 +172,15 @@ export function createHomeScene(frame) {
     const rain = home.rain && el("p.vth-rain", { dataset: { test: "vt-home-rain" },
       text: "雨で熱が入りにくい。適温に仕上げると熟練度アップ", title: home.rain });
     const labels = {
-      "home-shisha-mix": ["葉を選んで吸う"],
-      "home-shisha-craft": ["一から作る", "shisha"],
-      "home-shisha-recipe": ["レシピ帳", "book"],
-      "home-shisha-skip": ["今日は寝る", "bed"],
+      "home-shisha-mix": "葉を選んで吸う",
+      "home-shisha-craft": "一から作る",
+      "home-shisha-recipe": "レシピ帳",
+      "home-shisha-skip": "今日は寝る",
     };
     const actions = actionButtons(model);
     for (const { test, label, button } of actions) {
       if (test === "home-shisha-skip") button.classList.add("vth-quiet");
-      const [text, mark] = labels[test] || [label];
-      button.textContent = text;
-      if (mark) button.insertAdjacentHTML("afterbegin", icon(mark));
+      button.textContent = labels[test] || label;
     }
     panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [cost, rain]),
       el("div.vth-actions", actions.map((a) => a.button)));

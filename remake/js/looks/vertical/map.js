@@ -607,8 +607,7 @@ export function createMapScene(frame) {
     const who = primary?.name || pin.area || pin.name;
     // 解放直後の紹介（#5247）を読み終えたら、普段は施設の効果を短く見せる。
     const summary = (fresh && spotDef(pin.id)?.desc) || facilitySummary(pin) || pin.summary || pin.shopAction?.sub;
-    const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
-    const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
+    const type = el("span.vt-dest-type", { text: DESTINATION_LABELS[pin.category][1] });
     name.dataset.category = pin.category;
     const buttons = [];
     if (!battleButton.hidden) buttons.push(battleButton);
@@ -722,7 +721,7 @@ export function createMapScene(frame) {
     if (sig === sheetSig) return;
     sheetSig = sig;
     sheet.replaceChildren(
-      el("header", { html: `${icon("list")}<span>行き先</span>` }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; renderSelection(); } })]),
+      el("header", { html: "<span>行き先</span>" }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; renderSelection(); } })]),
       el("div.vt-rows", rows.map((pin) => el(`button.vt-row${pin.off || pin.closed ? ".closed" : ""}`, {
         type: "button", "aria-current": String(pin.id === sel), dataset: { test: `vt-row-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); listOpen = false; select(pin.id); },
@@ -804,11 +803,11 @@ export function createMapScene(frame) {
     const lime = hud?.lime || shown(document.querySelector("#hud .hud-lime"));
     const menu = hud?.menu || shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
-      lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
+      lime ? { id: "lime", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
       menu ? menuChip(hud) : null,
       // 「一覧」の札はやめ、その場所にセーブ（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。行き先の一覧は十字キーの下で開く
-      { id: "save", icon: "save", label: "セーブ", name: "セーブ・ロード" },
-      { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", name: overview ? "寄る" : "全体を見る" },
+      { id: "save", label: "セーブ", name: "セーブ・ロード" },
+      { id: "wide", label: overview ? "寄る" : "全体", name: overview ? "寄る" : "全体を見る" },
     ].filter(Boolean).map(item => ({ ...item, disabled: !!revealSpot })), "wide");
   }
 

@@ -8,10 +8,11 @@ import { packingBowlPreview } from "../../../craft/art.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { speech } from "./tutorial.js";
+import { TOOL_SHAPES } from "../pictograms.js";
 
 // 札の印（試作の PACKS の dens・speed）: 詰まり具合の点と、熱の入りの速さの矢印。本編の詰め方の注記（熱が早い／標準／遅い）を絵にしたもの
 const MARKS = { fluffy: [1, 3], normal: [2, 2], firm: [3, 1] };
-const COAL = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
+const FLAME = TOOL_SHAPES.flame;
 // 本編が札を出す前（初回の説明の間）に見せる札（本編 stepPack の選択肢の値と名前）
 const PREVIEW = [["fluffy", "ふんわり"], ["normal", "ノーマル"], ["firm", "デンスパック"]];
 // 本編の説明（チュートリアル・練習の初回。TUTORIAL_STEP_HELP.pack）。この文の時は段を分けて、指す所を決める
@@ -89,7 +90,7 @@ export const packView = {
               el("span.vtc-card-vessel", [packingBowlPreview(cs, item.value, { maxWidth: 96 })]),
               el("b", { text: item.name }),
               el("span.vtc-dens", { "aria-hidden": "true" }, [1, 2, 3].map((n) => el(`i${n <= dens ? ".on" : ""}`))),
-              el("span.vtc-heat", { "aria-hidden": "true", html: `${icon(COAL)}${[1, 2, 3].map((n) => `<i${n <= speed ? ' class="on"' : ""}></i>`).join("")}` }),
+              el("span.vtc-heat", { "aria-hidden": "true", html: `${icon(FLAME)}${[1, 2, 3].map((n) => `<i${n <= speed ? ' class="on"' : ""}></i>`).join("")}` }),
             ]);
           }));
         }
