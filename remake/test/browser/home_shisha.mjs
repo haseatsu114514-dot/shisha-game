@@ -65,6 +65,7 @@ async function guardRecipeBook(page, viewport) {
 }
 
 const recipes = JSON.parse(fs.readFileSync(new URL("../../../data/recipes.json", import.meta.url), "utf8")).recipes;
+const samples = recipes.filter(recipe => recipe.tier === "sample").map(recipe => recipe.id);
 const flavors = JSON.parse(fs.readFileSync(new URL("../../../data/flavors.json", import.meta.url), "utf8")).flavors;
 const flavorById = Object.fromEntries(flavors.map(flavor => [flavor.id, flavor]));
 const leafName = id => {
@@ -206,7 +207,9 @@ await suite("home-shisha", async check => {
       await page.locator(t("sheet-menu-agenda")).waitFor();
       if (label === "portrait") await guardRecipeBook(page, options.viewport);
       await openRecipes(page);
-      assert.equal(await page.locator('[data-recipe]').count(), 2);
+      // 見本3件（#5265）は記帳前から先頭に並ぶ。見つけた2件はその後
+      const shown = await page.locator('[data-recipe]').evaluateAll(rows => rows.map(row => [row.dataset.recipe, /見本/.test(row.textContent)]));
+      assert.deepEqual(shown, [...samples.map(id => [id, true]), ["sumi_basic", false], ["lime_second_puff", false]]);
       assert.equal(await page.locator(t("sheet-recipe-peach_sorbet")).count(), 0, "未発見は名前も操作も出さない");
       assert.equal(await page.locator(t("sheet-recipe-secret_probe")).count(), 0, "未知・裏レシピの保存IDを露出しない");
       const search = page.getByRole("searchbox", { name: "レシピ名や葉の名前で検索" });
@@ -278,10 +281,9 @@ await suite("home-shisha", async check => {
       });
       await openRecipes(page);
       await page.locator(t("sheet-menu-group-shisha")).waitFor();
-      assert.equal(await page.locator('[data-recipe]').count(), 0);
+      assert.deepEqual(await page.locator('[data-recipe]').evaluateAll(rows => rows.map(row => row.dataset.recipe)), samples);
       const blank = await page.locator(t("sheet-menu-recipes")).innerText();
-      assert.match(blank, /寄り道/);
-      assert.doesNotMatch(blank, /secret_probe|白桃ソルベ|[0-9０-９]|[?？]/);
+      assert.doesNotMatch(blank, /secret_probe|白桃ソルベ|[0-9]+[／/][0-9]+|[?？]/);
       await page.locator(t("sheet-menu-group-recipes")).click();
       // 持ち物・発見数が増えても、詳細先頭と元のスクロール位置へ戻れる。
       const lastId = await page.evaluate(async () => {
