@@ -5,7 +5,7 @@ import { el } from "../../core/util.js";
 const ROWS = new Set([
   "dm-sum", "dm-appointment", "dm-gear-line", "dm-heading", "dm-grid", "dm-level-line", "dm-hidane-line",
   "dm-stat-line", "dm-person-status", "dm-card-head", "dm-chip", "dm-chips", "dm-system", "dm-equip-pair",
-  "dm-equip-catalog", "dm-equip-type", "dm-flavor", "gift-note", "ramune-item", "equipment-guide-rows",
+  "dm-equip-catalog", "dm-equip-type", "dm-flavor", "dm-own-actions", "gift-note", "ramune-item", "equipment-guide-rows",
 ]);
 const INLINE = new Set([
   "dm-cover", "dm-vitals", "dm-limit", "dm-days-left", "dm-time", "dm-compare-arrow", "dm-current",

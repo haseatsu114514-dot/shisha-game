@@ -20,6 +20,8 @@ import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
 import { markNotedMixTried } from "./cafe-ideas.js";
 import { evaluateMix, goldenLabel, MIX_BASE_SCORE } from "../craft/steps.js";
 import { homeTrials, rememberHomeTrial } from "../core/growth-memory.js";
+import { ownRecipes, ownRecipeOf, sameMix } from "../core/own-recipes.js";
+import { keepOwnRecipe } from "./own-recipe.js";
 import { rememberedRatio, isSampleRecipe } from "../core/recipe-book.js";
 import { HOME_GRAMS, mixPercents, recipeGrams } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
@@ -103,6 +105,7 @@ export function applyHomeShisha(mix, rig, s = state, { grantMastery = true, from
   // 台ごとの経験値（卓上台6・大会公式モデル7.5・店の台7〜9）。能力・センスは増やさない。
   const masteryGains = grantMastery ? gainFlavorExperience(s, mix, rig.xp || homeRigXp(rig.id) || 6, DB.flavorById) : [];
   s.flags._home_shisha_day = dayKey(s);
+  const again = homeTrials(s, DB.flavorById).some(trial => sameMix(trial.mix, mix));
   if (!fromBook) rememberHomeTrial(s, mix, DB.flavorById);
   // つむぎの「安心できる色」: 花の葉（floral 系統。ローズなど）を混ぜた夜。旧セーブのため保存名（_home_lavender_sleep）は維持する。
   if (s.slot >= 1 && growthLesson(s, "M-S3") && entries.some(([id]) => DB.flavorById[id]?.category === "floral")) {
@@ -113,7 +116,18 @@ export function applyHomeShisha(mix, rig, s = state, { grantMastery = true, from
   markNotedMixTried(s, info.recipe);
   // 研究（HSN05・HSN06）: 味が遠い間（第2章の味覚不調）は、割合の手応えも分からないので進めない
   const research = tasteDistant(s) ? null : settleResearch(s, mix);
-  return { info, taste, masteryGains, research, coals, mix: { ...mix } };
+  return { info, taste, masteryGains, research, coals, mix: { ...mix }, again };
+}
+
+/**
+ * 吸い終わった後に、名前をつけて残すか聞く一杯か（RCP01）。自分で2種類以上を組んだ、まだ名前の無い一杯だけ。
+ * レシピ帳から作った夜・もう名前のあるレシピと同じ配合・少し前にも試した同じ配合（一度聞いている）・味が遠い間は聞かない。
+ * 聞かない時も、MENU のレシピ帳の「家の試作」からいつでも名前をつけられる。
+ */
+export function asksOwnName(result, s = state, { fromBook = false } = {}) {
+  if (!result || fromBook || result.again || Object.keys(result.mix).length < 2 || tasteDistant(s)) return false;
+  const named = result.info.recipe;
+  return !(named && (s.recipes?.[named.id] || isSampleRecipe(named))) && !ownRecipeOf(s, result.mix, DB.flavorById);
 }
 
 // ---------------------------------------------------------------- 画面
@@ -314,12 +328,16 @@ async function chooseMix(initial = {}) {
   return (await picked) && total() === HOME_GRAMS ? { ...mix } : null;
 }
 
-/** 家で使える試作とレシピ。試作は銘柄も含めてそのまま戻せるものだけ。 */
+/** 家で使える試作とレシピ。試作と自分の一杯は、銘柄も含めてそのまま戻せるものだけ。 */
 function homeOptions() {
   const owned = ownedFlavorIds();
-  const options = homeTrials(state, DB.flavorById)
-    .filter(({ mix }) => Object.entries(mix).every(([id, g]) => owned.includes(id) && flavorStock(id) >= g))
-    .map(({ day, mix }, index) => ({ name: `家の試作 DAY ${day}`, id: `trial-${index}`, mix, trial: true }));
+  const inStock = ({ mix }) => Object.entries(mix).every(([id, g]) => owned.includes(id) && flavorStock(id) >= g);
+  const own = ownRecipes(state, DB.flavorById).reverse();
+  const options = homeTrials(state, DB.flavorById).filter(inStock)
+    .map(({ day, mix }, index) => ({ name: `家の試作 DAY ${day}`, id: `trial-${index}`, mix, trial: true }))
+    .filter(({ mix }) => !own.some(entry => sameMix(entry.mix, mix)));
+  // 自分で名前をつけた一杯。銘柄もそのまま戻す
+  options.push(...own.filter(inStock).map(({ id, name, mix }) => ({ id, name, mix, own: true })));
   for (const r of DB.recipes || []) {
     if (!state.recipes?.[r.id] && !isSampleRecipe(r)) continue;
     const mix = recipeMix(r, { owned, entry: state.recipes[r.id] });
@@ -469,6 +487,11 @@ export async function runHomeShisha({ eve = false } = {}) {
   if (result.rainBonus) toast("☔ 雨の夜に適温で仕上げた。熟練度が多めに育つ", { kind: "good" });
   await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant(), rainy }));
   if (state !== owner) return true;
+  // 自動で進める検査（ターボ）では聞かない
+  if (!vnTest.turbo && asksOwnName(result, owner, { fromBook })) {
+    await keepOwnRecipe(result.mix);
+    if (state !== owner) return true;
+  }
   notifyMastery(result.masteryGains, result.mix);
   save();
   return true;

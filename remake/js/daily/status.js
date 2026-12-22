@@ -18,6 +18,7 @@ import { recipeMemoAfter, recipeMeetRead, rememberedRatio, isSampleRecipe } from
 import { growthEnabled, growthView } from "../core/growth.js";
 import { growthCraftMemo } from "../core/growth-memory.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, statRatio, perkTotals } from "../core/growth-board.js";
+import { ownRatio } from "../core/own-recipes.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const svgEl = (tag, attrs = {}) => {
@@ -280,6 +281,24 @@ function recipeLeafName(id) {
 export function recipeRatioText(recipe, ratio = rememberedRatio(recipe, state.recipes?.[recipe.id])) {
   return recipe.flavors.map(id => `${recipeLeafName(id)} ${ratio[id]}`).join("：");
 }
+
+/** 自分で組んで名前をつけた一杯の詳しい所（RCP01）。銘柄と量をそのまま書く。 */
+export function ownRecipeDetails(entry, create = el) {
+  const leaves = Object.entries(entry.mix).map(([id, g]) => `${DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id} ${g}g`);
+  return create("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
+    create("h4", { text: entry.name }),
+    create("div.recipe-detail-text", [
+      create("p", { text: `材料：${leaves.join(" ／ ")}` }),
+      create("p", { text: `割合の目安：${ownRatioText(entry)}`, dataset: { test: "recipe-ratio" } }),
+      create("p.st-note", { text: "自分で組んで名前をつけた一杯。家で同じ葉から作り直せる。" }),
+      entry.day ? create("p", { text: `記帳日：DAY ${entry.day}` }) : null,
+    ]),
+  ]);
+}
+export const ownRatioText = (entry) => {
+  const ratio = ownRatio(entry.mix);
+  return recipeRatioText({ flavors: Object.keys(ratio) }, ratio);
+};
 
 function recipeDetails(recipe, create = el) {
   const entry = state.recipes[recipe.id], day = entry?.day;

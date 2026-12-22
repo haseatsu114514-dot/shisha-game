@@ -13,6 +13,7 @@ import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
 import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
 import { isSampleRecipe } from "../../core/recipe-book.js";
+import { ownRecipeWithLeaves } from "../../core/own-recipes.js";
 import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
@@ -49,6 +50,8 @@ function notebookSection() {
 /** 葉を詰める段の頁の切れ端: 今の組み合わせがレシピ帳かノートにあれば、それを書く（無ければ null）。 */
 function mixMemo(mix) {
   if (mixFamilies(mix).length < 2) return null;
+  const own = ownRecipeWithLeaves(state, mix, DB.flavorById);
+  if (own) return { kind: "book", text: `「${own.name}」と同じ葉` };
   const recipe = recipeForMix(mix);
   if (!recipe) return null;
   if (state?.recipes?.[recipe.id]) return { kind: "book", text: `「${recipe.name}」と同じ葉` };
@@ -314,7 +317,7 @@ export function createHomeScene(frame) {
       button.classList.add("vth-recipe");
       const mix = recipe.mix;
       button.replaceChildren(...[el("b", { text: label }), el("span.vth-recipe-leaves", Object.entries(mix || {}).map(([id, grams]) =>
-        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: recipe.trial ? DB.flavorById[id].short_name || DB.flavorById[id].name : leafName(id) }), el("b", `${grams}g`)]))),
+        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: recipe.trial || recipe.own ? DB.flavorById[id].short_name || DB.flavorById[id].name : leafName(id) }), el("b", `${grams}g`)]))),
       recipe?.golden ? el("small.vth-golden", { text: "黄金比" }) : null].filter(Boolean));
       return button;
     });

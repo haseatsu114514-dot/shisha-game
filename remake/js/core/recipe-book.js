@@ -80,3 +80,34 @@ export function restoreSocialRecipes(save, recipes) {
     }
   }
 }
+
+// 自分で組んで名前をつけた一杯（RCP01）の保存の形。足す・並べる・名前を変えるは core/own-recipes.js。
+// 読込（core/state.js）が通るので、ほかの部品を読まないここに置く。
+export const OWN_NAME_MAX = 16;
+const OWN_MIX_GRAMS = 12; // craft/mix-ratio.js の HOME_GRAMS と同じ（own_recipes.mjs が照合する）
+/** 保存が際限なく増えないための上限（1晩に1杯なので、ふつうは届かない）。 */
+export const OWN_RECIPE_MAX = 99;
+
+/** 名前を1行に整える。制御文字・文字の向きを変える印・片割れの文字は空白にし、長い分は切る。空なら ""。 */
+export const cleanOwnName = text => Array.from(String(text ?? "").normalize("NFC")
+  .replace(/[\p{Cc}\p{Cs}\u2028\u2029\u202A-\u202E\u2066-\u2069]/gu, " ").replace(/\s+/g, " ").trim())
+  .slice(0, OWN_NAME_MAX).join("").trim();
+
+/** 家の一服ぶん（12g・整数）の配合か。 */
+export const isOwnMix = mix => !!mix && typeof mix === "object" && !Array.isArray(mix) && Object.keys(mix).length > 0
+  && Object.entries(mix).every(([id, g]) => id && Number.isInteger(g) && g > 0)
+  && Object.values(mix).reduce((sum, g) => sum + g, 0) === OWN_MIX_GRAMS;
+
+/** ロード時の整理。壊れた件だけ落とし、残りの順と中身は変えない。 */
+export function sanitizeOwnRecipes(raw) {
+  const seen = new Set(), out = [];
+  for (const entry of Array.isArray(raw) ? raw : []) {
+    const name = cleanOwnName(entry?.name);
+    if (!name || typeof entry.id !== "string" || !/^own_\d+$/.test(entry.id) || seen.has(entry.id) || !isOwnMix(entry.mix)) continue;
+    seen.add(entry.id);
+    out.push({ id: entry.id, name, mix: { ...entry.mix },
+      day: Number.isInteger(entry.day) && entry.day > 0 ? entry.day : null,
+      after: Number.isInteger(entry.after) && entry.after >= 0 ? entry.after : 0 });
+  }
+  return out.slice(0, OWN_RECIPE_MAX);
+}

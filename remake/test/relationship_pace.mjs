@@ -19,6 +19,8 @@ const page = await context.newPage(); page.setDefaultTimeout(20000);
 await installLoadingComicReader(page);
 // 店番（フロア営業・TFL62）は回さない（シフトを通り過ぎるだけ。support.mjs の floorGame と同じ）
 await page.addInitScript(() => { try { localStorage.setItem("suien_floor", "instant"); } catch {} });
+// 初めての買い物の「レシピ帳の見本」の案内（daily/shop.js・#5265）は、案内そのものの検査だけで出す
+await page.addInitScript(() => { try { localStorage.setItem("suien_recipe_guide", "off"); } catch {} });
 const errors = []; page.on("pageerror", e => errors.push(e.message));
 const actions = [], snapshots = []; let currentThread = null, lastKey = "", lastProgress = Date.now();
 async function press(selector) {
