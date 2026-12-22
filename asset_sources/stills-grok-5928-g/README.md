@@ -27,3 +27,17 @@
 | `candidates/cg_hiyori_after_work_v3.webp` | 夜、入り口の段の上、立て看板の横。開いたドアの奥にランプが1つ見える程度。外した社員証を片手に持ち、もう片方の手は鞄の持ち手。笑って目を閉じた表情 |
 
 どちらも Grok GenerateImage で生成した 720×1280 を WebP にしたもの。描き足し・合成はしていない。生成そのままは `sources/aw_v2_grok_raw.jpg` / `sources/aw_v3_grok_raw.jpg`。比較は `compare/hiyori_after_work_compare.jpg`（main / v1 / v2 / v3）。
+
+## ③ `cg_hiyori_after_work` 追加候補 v4〜v6（2026-12-23、カメラの向きの補足）
+
+オーナー補足（PR #5986）: 「ひよりは逆向きです　店に入ってくるドアにひよりが顔見えるみたいな」
+
+前回の v2/v3 は店の外から入り口を見た構図だったため、**店の中から入り口ドアの方を見て、戸を押して入ってくるひよりの顔が正面に見える**構図で作り直した。店内は描かず、木枠のガラス戸とその枠・敷居だけを画面の端に入れ、ひよりの後ろは夜の通り。店名の看板は入れていない。
+
+| 候補 | 内容 |
+|---|---|
+| `candidates/cg_hiyori_after_work_v4.webp` | 腰から上。ドア枠が画面を囲む。左手で外した社員証のストラップを持ち上げ、右手はドア枠に添える。口を開けて笑う表情。太腿あたりで自然に切れる |
+| `candidates/cg_hiyori_after_work_v5.webp` | 膝上まで。左右に開いた両開き戸の間から入ってくる。右手で社員証を持ち上げ、左手は開いた戸の方へ。片目をつぶって笑う表情。足元に玄関マット |
+| `candidates/cg_hiyori_after_work_v6.webp` | 全身（ローファーまで）。左手は開いたドアの取っ手に、右手は黒い鞄の持ち手と外した社員証を一緒に持ち、鞄へ入れるところ。笑って目を閉じた表情。敷居をまたいで入ってくる |
+
+どれも Grok GenerateImage で生成した 720×1280 を WebP にしたもの。描き足し・合成はしていない。生成そのままは `sources/aw_v4_grok_raw.jpg` 〜 `sources/aw_v6_grok_raw.jpg`。比較は `compare/hiyori_after_work_v4v5.jpg`（main / v3 / v4 / v5 / v6）。
