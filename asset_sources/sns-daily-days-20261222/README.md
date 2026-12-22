@@ -29,6 +29,7 @@
 - `shots/craft-*.webp`：`/remake/craft-preview.html?look=vertical&mode=tournament` で撮影（水入れ・配合は `step=full`、炭は `step=heat`、吸い出しは `step=pull`）。
 - `shots/talk-*.webp`：大会の会話を舞台背景つきで撮影。なる・みんとの台詞は `data/dialogue/ch1_tournament.json` の `ch1_tournament_arrival` から。アダムの「俺はもちろん単品だ」はこの投稿用のオーナー指定（2026-12-22）で、ゲーム内の台本にはない。
 - `shots/tsumugi-rain.webp`・`shots/tsumugi-art.webp`：新デザイン（瞳のハイライトなし）のつむぎのスチル。PR #5953 の `cg_tsumugi_lover_rain`・`cg_ch1_tsumugi_heart_art` の写し。mainの同名の絵は、同PRのマージまで旧デザイン（茶髪・紫パーカー）なので使わない。
+- `shots/tsumugi-bath.webp`・`shots/rio-desk.webp`・`shots/noor-sand.webp`：5枚目の組み合わせ違い（`date-patterns.cjs` → `out/date-a.png`〜`date-d.png`）用。PR #5953 の `cg_tsumugi_lover_bathpeek`・`cg_rio_lover_desk`・`cg_noor_lover_tumble` の写し。どれを使うかはオーナーの選択待ちで、`s5.png` はまだ替えていない。
 - `shots/trpg-dice.webp`：TRPGの判定演出（`remake/js/trpg/roll-show.js`）。合計の数字が出る前の場面を使う（補正込みの合計は、ぱっと見で足し算に見えないため）。`shots/kyoendo.webp`：第2章の会話 `ch2_city_kumicho`。
 - `shots/ride-*.webp`：移動の演出 `trainRide`・`planeRide`。新幹線は到着場面の背景 `bg_ch3_train_arrival`。飛行機の行き先の文字は入れない。
 - 7枚目の絵は第3章の扉（`ch3-title-square.webp`、オーナー指定）。「勝ちは、始まりだった。」は第1章クリア画面の言葉。
