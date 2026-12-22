@@ -374,7 +374,10 @@ export async function runHoles(cs) {
   const showDraw = () => {
     const remaining = planned - actualHoles.total;
     const projected = { total: effectiveOpenings(actualHoles) + remaining };
-    drawGauge(drawResistance({ ...cs, holes: actualHoles }),
+    // 「現在」も、未刺しの目印は標準の小穴として数える。刺した分だけで数えると開始直後（0穴）が
+    // 通気0＝最重（+3）になり、水＋詰め方で決めた吸い感が引き継がれない（#5957）。
+    // 開始時点は引き継ぎ値（標準配置なら水＋詰め方そのもの）から始まり、刺した穴が標準と違う分だけ動く。
+    drawGauge(drawResistance({ ...cs, holes: projected }),
       remaining ? drawResistance({ ...cs, holes: projected }) : null);
   };
   showDraw();
@@ -458,6 +461,7 @@ export async function runHoles(cs) {
   const nextRing = () => state.findIndex((ring, i) => i > ri && ring.taken.includes(false));
   const activateRing = (t) => {
     combo = 0;
+    seenNeedle = null;
     startSweep(t);
     showPunch("");
   };
@@ -488,9 +492,14 @@ export async function runHoles(cs) {
     if (cursor.hidden !== done) cursor.hidden = done;
   };
   let lastNeedle = null;
+  // 直近に画面へ描いた針の判定値。描画が止まっている間の入力は、表示と食い違う再計算ではなく
+  // プレイヤーが見ていた針の位置で判定する（#5957。古さの上限は pressStart 側）。
+  let seenNeedle = null;
   const drawNeedle = (t) => {
     const ring = state[ri];
-    const { offset, resting } = press || aimAt(t);
+    const sweep = press || aimAt(t);
+    const { offset, resting } = sweep;
+    if (!press) seenNeedle = { at: t, ring: ri, aim: ring.aim, errMs: sweep.errMs, offset };
     const angle = targetAngle(ring, ring.aim) + offset;
     const held = press ? heldSeconds(t, press.start) : 0;
     const pressed = press ? clamp(held / pressLimit(slow), 0, 1).toFixed(3) : "0";
@@ -631,7 +640,11 @@ export async function runHoles(cs) {
   const pressStart = (source) => {
     if (finished || t0 === null || gameClock.paused || press || ringComplete()) return;
     const ring = state[ri], t = clockNow();
-    const { offset, errMs } = aimAt(t);
+    // 描画が止まってから 0.25 秒以内の入力は、最後に表示した針の位置で判定する。
+    // それより古い表示は使わない（フレームを回さず時間が過ぎた押下は従来どおり現在時刻で判定）。
+    const shown = seenNeedle && seenNeedle.ring === ri && seenNeedle.aim === ring.aim
+      && t - seenNeedle.at >= 0 && t - seenNeedle.at <= 0.25 ? seenNeedle : null;
+    const { offset, errMs } = shown ?? aimAt(t);
     const judge = judgeTiming(errMs, excScale, wideScale);
     const k = ring.aim, angle = targetAngle(ring, k);
     press = { start: t, source, k, angle, offset, resting: false, errMs, judged: judge !== "MISS" };
@@ -652,6 +665,7 @@ export async function runHoles(cs) {
     if (!press) return;
     const t = clockNow(), pending = press;
     press = null;
+    seenNeedle = null;
     if (pending.judged) confirmHole(pending, heldSeconds(t, pending.start), t);
     else {
       startSweep(t);
