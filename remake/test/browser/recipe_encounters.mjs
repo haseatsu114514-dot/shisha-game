@@ -207,11 +207,12 @@ await suite("recipe-encounters", async check => {
     const guide = page.locator(t("recipe-sample-guide-view"));
     await go(page, "shop");
     await guide.waitFor({ state: "attached", timeout: 30000 });
-    assert.match(await page.locator("#modal.show").textContent(), /サンプルレシピ[\s\S]*評価に関係ない[\s\S]*オリジナルレシピ/);
+    assert.match(await page.locator("#modal.show").textContent(), /サンプルレシピ[\s\S]*評価には関係ない[\s\S]*オリジナルレシピ/);
     await guide.evaluate(node => node.click());
     await page.locator(t("recipe-sample-guide-go")).waitFor({ state: "attached" });
-    const list = await page.locator(".shop-sample-guide").textContent();
+    const list = await page.locator(".shop-sample-guide").last().textContent();
     for (const name of ["ベリーミルク", "夕立ちスイカ", "夏の赤い糸"]) assert.ok(list.includes(name), list);
+    assert.match(list, /スイカ 3：ミント 1/, "銘柄ではなく、葉の名前で書く");
     await page.locator(t("recipe-sample-guide-go")).evaluate(node => node.click());
     await page.locator(t("recipe-sample-guide-go")).waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => window.__remake.state.flags._recipe_sample_guide), true);
