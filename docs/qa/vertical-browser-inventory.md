@@ -29,7 +29,6 @@
 | `browser/bgm_tempo_continuity.mjs` | 既定・要確認 | Real media clock + production audio module; tiny generated WAV, no game assets. | 縦の同等ケースは要照合 |
 | `browser/board_focus.mjs` | 844×390 | Growth board keyboard focus (aria-modal, Tab/Shift+Tab stay inside, redraws keep focus, close returns to MENU) and the same-effect note (#1801 U4/U2) | 縦の同等ケースは要照合 |
 | `browser/board_notification_visibility.mjs` | 844×390 | Paper mastery/purchase notices and stable board selection, undo and saved lit markers | 縦の同等ケースは要照合 |
-| `browser/board_phone_text.mjs` | 844×340・844×390・932×430 | Growth board on landscape phones: text/tap minimums and the payment line kept beside the pinned actions | 縦の同等ケースは要照合 |
 | `browser/board_tutorial.mjs` | 既定・要確認 | Growth board first-time tutorial and starter fire (board_tutorial) | 縦の同等ケースは要照合 |
 | `browser/camel_duel_zoom.mjs` | 844×390 | Camel race duel camera: zooms on a sustained close leading pair, keeps the controls usable on touch, ends at the finish and is skipped with reduced motion (#4613) | 縦の同等ケースは要照合 |
 | `browser/camel_judge_feedback.mjs` | 844×390 | ラクダレースの判定表示・スタミナ予告・加速（観客ティッカーなし） | 縦サイズ指定あり。ケース単位の重複は要照合 |
@@ -52,7 +51,6 @@
 | `browser/ch2_daily.mjs` | 844×390 | Chapter 2 browser suite ch2_daily | 縦の同等ケースは要照合 |
 | `browser/ch2_followups.mjs` | 844×390 | Chapter 2 browser suite ch2_followups | 縦の同等ケースは要照合 |
 | `browser/ch2_main.mjs` | 568×320・844×390 | Chapter 2 browser suite ch2_main | 縦サイズ指定あり。ケース単位の重複は要照合 |
-| `browser/ch2_preview.mjs` | 844×390 | Chapter 2 browser suite ch2_preview | 縦の同等ケースは要照合 |
 | `browser/ch2_rain_j08.mjs` | 既定・要確認 | Chapter 2 rain weather effects and window masks | 縦の同等ケースは要照合 |
 | `browser/ch2_story.mjs` | 844×390・1280×720 | Chapter 2 browser suite ch2_story | 縦の同等ケースは要照合 |
 | `browser/ch2_tournament.mjs` | 844×390 | Chapter 2 browser suite ch2_tournament | 縦の同等ケースは要照合 |
@@ -94,9 +92,6 @@
 | `browser/craft_layout_2190.mjs` | 1180×740・1280×720 | Horizontal mix recipe, status explanation and full result details (#2190) | 縦の同等ケースは要照合 |
 | `browser/craft_layout_703.mjs` | 844×390 | Packing and craft layout on PC, landscape touch and the portrait rotate guard (#703) | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/craft_materials.mjs` | 844×390・1280×720 | Craft materials | 縦サイズ指定あり。ケース単位の重複は要照合 |
-| `browser/craft_phone_detail_links.mjs` | 844×340・844×390 | Landscape phone detail links tap target | 縦の同等ケースは要照合 |
-| `browser/craft_phone_layout.mjs` | 既定・要確認 | スマホ横持ちの桜井版の作業台（PHN）: 全工程で文字・押す所・絵が、ステージの外へ出ない／入れ物に切られない／実寸11.4px・44pxを割らない／別の部品に覆われない。はじめの状態（844×390）と、育成済み（効果の印・単体で勝負・香りの記憶・ズボー・味の名前を伏せる）の3サイズ | 縦の同等ケースは要照合 |
-| `browser/craft_phone_text.mjs` | 844×340・844×390 | Landscape phone craft stage text size | 縦の同等ケースは要照合 |
 | `browser/craft_progress.mjs` | 740×320・844×390・1280×720 | Heat feedback and craft progress | 縦の同等ケースは要照合 |
 | `browser/craft_rank_hud.mjs` | 568×320・844×390・1280×720 | Isolated craft rank header on PC and landscape touch | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/craft_rank_wire.mjs` | 844×340・844×390・1180×740 | Craft rank during real sessions and cleanup | 縦サイズ指定あり。ケース単位の重複は要照合 |
@@ -132,7 +127,7 @@
 | `browser/growth_levelup.mjs` | 844×390・1280×720・1331×760 | Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 1/2 / Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 2/2 | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/heat_advice.mjs` | 既定・要確認 | Heat feedback and craft progress | 縦の同等ケースは要照合 |
 | `browser/hiyori_axe_assets.mjs` | 844×390・1280×720 | Hiyori axe art | 縦の同等ケースは要照合 |
-| `browser/hiyori_axe_natural.mjs` | 844×390・1280×720 | Natural New Game to the axe story / Natural New Game to Hiyori work / Natural New Game to Hiyori gift (pc) / Natural New Game to Hiyori gift (mobile) | 縦の同等ケースは要照合 |
+| `browser/hiyori_axe_natural.mjs` | 844×390・1280×720 | Natural New Game to Hiyori's axe story, work talk and bond gift | 縦の同等ケースは要照合 |
 | `browser/hiyori_axe_story.mjs` | 844×390 | Hiyori formal axe story | 縦の同等ケースは要照合 |
 | `browser/hiyori_gate.mjs` | 844×390 | LIME invitation reminders and Hiyori gate | 縦の同等ケースは要照合 |
 | `browser/hiyori_hagal.mjs` | 844×390 | Hiyori work and relationship story | 縦の同等ケースは要照合 |
@@ -147,7 +142,6 @@
 | `browser/ichidai_modes.mjs` | 既定・要確認 | Card game Ichidai Shobu: the guide (turn flow, goal, next-step hints, automatic cooling, burn-out marks, prep tray captions) and the four-player table (rival faces,… | 縦の同等ケースは要照合 |
 | `browser/ichidai_phone_text.mjs` | 844×390・846×393 | Card game Ichidai Shobu on a landscape phone (844x390 / 846x393): text size, tap size, no clipped names after the table settles, leaf names clear of the pile count,… | 縦の同等ケースは要照合 |
 | `browser/intro_wait_2444.mjs` | 844×390 | First-appearance cut-in waits like other VN asset waits: no stale next mark, loading notice, input held, art fetched once the speaker talks (#2444 obs. 4) | 縦の同等ケースは要照合 |
-| `browser/intro_wide_3012.mjs` | 844×390 | Wide character introduction band coverage | 縦の同等ケースは要照合 |
 | `browser/issue439.mjs` | 844×390 | Chapter 1 loading, playtest fixes and early contacts | 縦の同等ケースは要照合 |
 | `browser/issue508_theme.mjs` | 844×390・1280×720 | Approved chapter 1 scenes and salaryman portraits | 縦の同等ケースは要照合 |
 | `browser/judge_comment_2190.mjs` | 1180×740・1280×720 | Saved craft temperature comments in the final result table | 縦サイズ指定あり。ケース単位の重複は要照合 |
@@ -167,8 +161,6 @@
 | `browser/loading_gate.mjs` | 844×390・1280×720・1280×900 | Loading gate, two-panel comic lifecycle, fixed points and scene waits in the game | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/logo_j06.mjs` | 844×390・1280×720 | Chapter 2 store logo map surfaces | 縦の同等ケースは要照合 |
 | `browser/look_default.mjs` | 既定・要確認 | 見た目の様式の既定: プレイヤーの端末は新版・自動操作のブラウザは旧版・選び直しの保存と起動時の移行 | 一部あり。旧設定移行と全章の既定を390×844へ移行。PCの縦列と共通舞台の入口は維持 |
-| `browser/look_neo.mjs` | 844×390 | 新版: 第1〜5章の会話の帯と操作の札・地図とHUD・MENU・場面カード・モーダル・タイトル・ショップ・LIME・レベルアップ・ギャラリーの収まりと、旧版へ戻した時に痕跡が残らないこと | 一部候補。会話・地図・設定などは look_vertical.mjs。購入・返信・進行等の条件一致は要照合 |
-| `browser/look_neo_more.mjs` | 844×390 | 新版: 心得の盤（夜紫の面・旧版と同じ並び・灯す→決定・案内）と、店の人の一言・章のクリア・リザルト・古い STATUS のタブ・大会の MENU が読める見た目で、テーマ7種で同じ・旧版へ戻せること | 一部候補。盤の操作は look_vertical.mjs。灯す前後の火種・進行等の条件一致は要照合 |
 | `browser/look_vertical.mjs` | 844×390 | 縦画面（煙の舞台・C案）: 会話を2行ずつ・返事・地図と店へ・tonari の行動選び・LIME と MENU のシート・心得の盤を十字キーで灯す・登場カットインの縦のポスター・シーシャ作りの水入れ・詰め・穴あけ・炭焼き・蒸らし時間（縦の作る場面で長押し・札・炭・タイマー・結果の札を本編へ中継）・ほかの工程は回転案内・横持ちは… | 一部は環境固有。回転時の進行維持、縦に戻るまでの操作遮断 |
 | `browser/look_vertical_motion.mjs` | 844×390 | 縦持ちが基本（VPO01）: 縦画面を縦持ちで開くと起動からタイトルまで回転案内が出ない・旧版の縦持ちは回転案内・ホーム画面版の向きを固定しない。演出の縦の舞台（VPO02〜）: LIME・タロットは縦の構図で画面に収まり、縦の構図の無い演出は横長のまま真ん中、シーシャくじは縦で引けて札が画面に収まり、夜明けの日付の札は画面の… | あり。縦演出の配置・完走を維持。旧版の回転案内と横の演出配置を削除 |
 | `browser/lover_date_route.mjs` | 844×390 | Saved-lover date routes | 縦の同等ケースは要照合 |
@@ -182,27 +174,20 @@
 | `browser/minto_delivery.mjs` | 844×390 | Chapter 1 presentation, first brew and deliveries | 縦の同等ケースは要照合 |
 | `browser/minto_invite_reminder.mjs` | 844×390 | LIME invitation reminders and Hiyori gate | 縦の同等ケースは要照合 |
 | `browser/mix_temperature.mjs` | 844×390 | Mix temperature and thermal regressions | 縦サイズ指定あり。ケース単位の重複は要照合 |
-| `browser/mobile_craft_layout.mjs` | 852×393・1280×591・1280×720 | Mobile packing regions and foil/stove impact scale regression | 縦の同等ケースは要照合 |
-| `browser/mobile_dialogue.mjs` | 既定・要確認 | In-game paper dialogue frame and nameplate on phone | 縦の同等ケースは要照合 |
 | `browser/mobile_doubletap.mjs` | 844×390 | Landscape-only game display on PC and touch, legacy DS preference migration | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/naru_chapter_context.mjs` | 844×390 | Hiyori, Samechan and relationship UI | 縦の同等ケースは要照合 |
-| `browser/neo_light_swap.mjs` | 既定・要確認 | 新版: 表情が替わる間も立ち絵の光の層が消えない（型は新しい表情の絵をデコードしてから替える・LD08） | 旧neoの光マスク。縦で同じ効果を使うか要確認 |
 | `browser/newgame_font_wait.mjs` | 1280×720 | New game opens while conversation font is stalled | 縦の同等ケースは要照合 |
 | `browser/no_zoom.mjs` | 844×390 | 縦持ちはタイトルから回転案内のみ・ダブルタップ拡大の抑止 | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/packing_layout.mjs` | 568×320・844×390・1280×720 | Packing and craft layout on PC, landscape touch and the portrait rotate guard (#703) | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/packing_temperature.mjs` | 1280×720 | Mix temperature and thermal regressions | 縦の同等ケースは要照合 |
 | `browser/page_boot.mjs` | 既定・要確認 | Trial pages (minigames, TRPG) reopen at the latest published build and read modules from its folder | 縦の同等ケースは要照合 |
 | `browser/petit_shuraba.mjs` | 既定・要確認 | Petit shuraba: one scene after a date or a visit while two lovers are hidden, the LIME misfire, the short stare cut-in, and the recall at the final shuraba | 縦の同等ケースは要照合 |
-| `browser/phone_density.mjs` | 844×340・844×390・932×430・1280×720 | Phone density standard on landscape touch: common parts keep real text >= 11px and taps >= 38px; edge parts stay outside a simulated notch; desktop unchanged (#2851… | 縦の同等ケースは要照合 |
-| `browser/phone_layout_1110.mjs` | 852×340・852×393・932×377・932×430・1280×720 | 横持ち Safari のマップと制作共通殻の重なり・文字・操作域 | 縦の同等ケースは要照合 |
 | `browser/play_feedback.mjs` | 844×390 | Opening checkpoints and lover milestones | 縦の同等ケースは要照合 |
 | `browser/play_spots.mjs` | 844×390 | Chapter play spots | 縦の同等ケースは要照合 |
 | `browser/portrait_bond_still.mjs` | 1280×720 | 縦スチル: 絆締めくくりの縦専用スチルが縦でのみ出入りし、横では取得せず、既読とギャラリーへ影響しないこと | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/portrait_framing.mjs` | 844×390・1280×720 | All adopted portrait rasters and companions on desktop / All adopted portrait rasters and companions on landscape touch | 縦の同等ケースは要照合 |
 | `browser/portrait_games.mjs` | 844×390・1280×720 | Portrait prototype frames for DESERT RIDE, the camel race, the DJ, Tetsuko and the TRPG: layout fits, touch works, landscape default untouched (DJ: the nudge button… | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/portrait_live_scenes.mjs` | 844×390・1280×720 | 縦画面の本編で機材・卓・店番・遊びを操作し、端末の回転後も続行する | 縦サイズ指定あり。ケース単位の重複は要照合 |
-| `browser/portrait_outline.mjs` | 1180×740 | 会話の立ち絵は絵のまま（POL01）: 輪郭と足元の影（#5095 の drop-shadow）を付けず、聞き手だけ少し暗い（横画面の会話。縦画面は別の層 .vt-actor） | 縦の同等ケースは要照合 |
-| `browser/portrait_shop_fallback.mjs` | 844×390 | 縦持ちスマホのショップ・ショップ入口・地図の回転ガード（横画面一本） | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/portrait_style.mjs` | 844×390・1280×720 | Portrait setting on desktop/touch, partial artwork, companions and save isolation | 縦の同等ケースは要照合 |
 | `browser/premium_shop.mjs` | 既定・要確認 | Premium equipment and home stands in the branch shops (VOL08) | 縦の同等ケースは要照合 |
 | `browser/purikura_studio.mjs` | 既定・要確認 | プリクラの自分でらくがき（VPO22〜VPO24）: 背景をえらんでね♪からコマごとに柄を敷き、らくがきタイムの残り時間・プリント中♪。縦持ちは縦の舞台・横持ちはステージに収まり、文字（キーボード・書体・色・ふち）・スタンプ（ずらす・大きさ・消す）・ペン・1つ戻すが効く。2回目からの撮影の受け取りで描き直し・おまかせに戻すがで… | 縦サイズ指定あり。ケース単位の重複は要照合 |
@@ -233,21 +218,18 @@
 | `browser/shop_ui.mjs` | 800×600・844×390・1232×672 | Store logos, map facilities and shop UI | 縦の同等ケースは要照合 |
 | `browser/shopping_tutorial.mjs` | 844×390 | Tutorial shopping order and return dialogue | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/short_seen.mjs` | 844×390・1280×720 | UI theme switching and preference persistence | 縦の同等ケースは要照合 |
-| `browser/side_area.mjs` | 740×320・786×393・852×393・1024×768・2560×1080 | 左右の余白（YHK）: 煙と縁・縦書きの帯・親指ボタン（会話の AUTO／SKIP／LOG／次へ、地図の LIME／MENU、シーシャ作りの「?」・外観とランク＝PHN19）。主流のスマホの置き場所、モーダルの下では効かないこと、狭い画面・PC・DS風・設定「ぼかしだけ」・自動操作の既定は今までどおり。試遊ページ7つは煙と縁だけ | 縦の同等ケースは要照合 |
 | `browser/sketch_lines_3653.mjs` | 既定・要確認 | #3653 スケッチの線画をワーカーで作っても SVG フィルタと同じ見た目（演出の直前の固まりをなくす） | 縦の同等ケースは要照合 |
 | `browser/slot_growth.mjs` | 既定・要確認 | Pakki reel visuals: BIG/REG announce, right-reel spin/slowdown, remount | 縦の同等ケースは要照合 |
 | `browser/smoke_breath.mjs` | 既定・要確認 | Breath smoke and shop haze in the game (KMR11・KMR21・KMR23): VN exhale that keeps the face clear, craft exhale and rings from the worker's mouth, faint haze in shish… | 縦の同等ケースは要照合 |
 | `browser/smoke_dissolve.mjs` | 既定・要確認 | Standard scene switch: smoke dissolve (TMG44) | 縦の同等ケースは要照合 |
 | `browser/spot_encounters.mjs` | 844×390 | Facility encounters and Eden service | 縦の同等ケースは要照合 |
 | `browser/staff_roll.mjs` | 844×390・1280×720 | Chapter 5 end card radar, staff roll, first-time no skip, post-roll shuraba and talks, result screen, then title and NEXT CYCLE unlock | 縦の同等ケースは要照合 |
-| `browser/stage_fit.mjs` | 844×390・1280×960・2560×1080 | Fixed 1280x720 stage fit with blurred backdrop margins | 縦の同等ケースは要照合 |
 | `browser/stamina_guide.mjs` | 既定・要確認 | 初めての赤い体力の案内、ラムネの選択・保存・中断と夜の進行 | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/stamina_recovery.mjs` | 844×390 | Unified HUD and stamina | 縦の同等ケースは要照合 |
 | `browser/station_j01.mjs` | 844×390 | Station availability, layout and save/load | 縦の同等ケースは要照合 |
 | `browser/steam_attack_growth.mjs` | 844×390・1280×720 | Steam slash, recharge and thermometer | 縦の同等ケースは要照合 |
 | `browser/steam_attack_lesson.mjs` | 844×390 | Steam slash, recharge and thermometer | 縦の同等ケースは要照合 |
 | `browser/step_intro.mjs` | 844×390 | Step intro (choice steps explain first, #3028) | 縦の同等ケースは要照合 |
-| `browser/store_logo_comparison.mjs` | 844×390・1280×720 | Store logo map pin layout metrics and screenshots (#574) | 縦の同等ケースは要照合 |
 | `browser/store_logo_layout.mjs` | 68×42・844×390・1280×720 | Store logos, map facilities and shop UI | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/store_logo_portrait.mjs` | 既定・要確認 | Store logos, map facilities and shop UI | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/story_canon.mjs` | 既定・要確認 | Chapter 2 browser suite ch2_story | 縦の同等ケースは要照合 |
@@ -267,7 +249,6 @@
 | `browser/tournament_rules.mjs` | 844×390 | Tournament rule sheets | 縦の同等ケースは要照合 |
 | `browser/tournament_story.mjs` | 844×390 | Chapter 2 browser suite ch2_tournament | 縦の同等ケースは要照合 |
 | `browser/town_ties.mjs` | 既定・要確認 | Facility encounters and Eden service | 縦の同等ケースは要照合 |
-| `browser/trial_stage_fit.mjs` | 932×430 | Trial pages (camel race, axe throw, desert ride, craft preview) use the fixed 1280x720 stage fit with blurred backdrop | 縦の同等ケースは要照合 |
 | `browser/trpg.mjs` | 667×375・844×340・844×390・1280×720 | TRPG story collection | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/trpg_experience.mjs` | 844×390・1280×720 | TRPG story collection | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `browser/trpg_main.mjs` | 844×340・844×390・1280×720 | TRPG story collection | 縦サイズ指定あり。ケース単位の重複は要照合 |
@@ -296,13 +277,11 @@
 | `choice_oneline.mjs` | 1280×720 | Natural wrapping with the real font | 縦の同等ケースは要照合 |
 | `compact_gains_map.mjs` | 844×390・1331×760 | Store logos, map facilities and shop UI | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `continue_classic_count.mjs` | 844×390・1280×720 | Continue captions, readiness and typing | 縦の同等ケースは要照合 |
-| `continue_looks.mjs` | 844×390・1280×764 | Continue look candidates (#2524 CV58): A ember / C manga, touch sizes, retry, timeout, ?continueLook switch | 縦の同等ケースは要照合 |
 | `continue_neon.mjs` | 667×375・844×390・1180×740・1280×720・1920×1080 | Continue captions, readiness and typing | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `continue_output.mjs` | 既定・要確認 | Continue captions, readiness and typing | 縦の同等ケースは要照合 |
 | `continue_readiness.mjs` | 844×390・1280×720 | Continue captions, readiness and typing | 縦の同等ケースは要照合 |
 | `continue_screen.mjs` | 844×390・1280×720 | Continue captions, readiness and typing | 縦の同等ケースは要照合 |
 | `continue_typing.mjs` | 844×390・1280×720 | Continue captions, readiness and typing | 縦の同等ケースは要照合 |
-| `conversation_effects_demo.mjs` | 1280×804 | Conversation effects demo (#2732): 12 candidates and 6 new faces (#3417), ON/OFF, one at a time | 縦の同等ケースは要照合 |
 | `craft_focus.mjs` | 844×390・1280×720 | Mix temperature and thermal regressions | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `craft_templates_timing.mjs` | 844×390・1280×720 | Heat feedback and craft progress | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `gameplay_polish.mjs` | 844×390・1280×720 | Visual readiness, opening and tutorial transition | 縦の同等ケースは要照合 |
@@ -325,7 +304,6 @@
 | `pull_draw.mjs` | 844×390・1280×720 | Mix temperature and thermal regressions | 縦の同等ケースは要照合 |
 | `reel_lifecycle.mjs` | 844×390・1280×720 | Pakki reel lifecycle | 縦の同等ケースは要照合 |
 | `relationship_memories.mjs` | 1280×720 | Opening checkpoints and lover milestones | 縦の同等ケースは要照合 |
-| `relationship_pace.mjs` | 844×390・1280×720 | Natural New Game relationship pace measurement (#1430) | 縦の同等ケースは要照合 |
 | `rio_portraits.mjs` | 1280×720 | Approved chapter 1 scenes and salaryman portraits | 縦サイズ指定あり。ケース単位の重複は要照合 |
 | `samechan_portrait.mjs` | 844×390・1280×720 | Hiyori, Samechan and relationship UI | 縦の同等ケースは要照合 |
 | `stat_rewards.mjs` | 844×390・1280×720 | Text editor, wrapping, notifications and rewards | 縦の同等ケースは要照合 |
@@ -341,3 +319,15 @@
 | `ui_skin.mjs` | 740×320・844×390・1280×720 | Unified HUD and stamina | 縦の同等ケースは要照合 |
 | `vn_accessibility_1914.mjs` | 既定・要確認 | VN seen-only skip, AUTO speed, and reduced motion settings | 縦の同等ケースは要照合 |
 | `vn_visual_readiness.mjs` | 844×390・1280×720 | Visual readiness, opening and tutorial transition | 縦サイズ指定あり。ケース単位の重複は要照合 |
+
+## 削除したテスト（2026-12-23・#5195）
+
+オーナー決定「横画面だけのテスト、見本ページのテスト、内容が重なるテストを消す」に沿って外したもの。必要になれば git の履歴から戻せる。
+
+| 理由 | 外したスイート |
+| --- | --- |
+| 旧版・新版の見た目。プレイヤーは選べず、テスト用サーバーでだけ出る（`core/look.js` の `defaultLook`） | `look-neo` `look-neo-more` `neo-light-swap` |
+| 廃止した横画面の文字・ボタンの寸法、1280×720 の舞台の当て方、縦持ちを止める回転案内 | `craft-phone-text-browser` `craft-phone-detail-links-browser` `craft-phone-layout` `phone-layout-1110` `phone-density` `board-phone-text-browser` `mobile-craft-layout` `mobile-dialogue` `side-area` `stage-fit-3035` `trial-stage-fit-3076` `portrait-shop-rotate-guard` `intro-wide-3012` `portrait-outline` |
+| 本編から開けない見本・比較用のページ | `title-candidates-375` `conversation-effects-demo` `continue-looks` `store-logo-comparison` `ch2-preview` |
+| 残したテストが同じ道のりを通る | `ch1-cg-playthrough`（`playthrough-direct` が絵の記録も確かめる）、`hiyori-natural-work` `hiyori-natural-gift-pc` `hiyori-natural-gift-mobile`（`hiyori-natural` が斧投げから贈り物まで1回で通る）、`portrait-framing-touch`（同じ固定舞台を縮めて測るだけ） |
+| 進み方の計測用で、合否は「会えたか」しか見ない | `relationship-pace` |

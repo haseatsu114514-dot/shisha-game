@@ -76,7 +76,6 @@ python3 remake/tools/serve_preview.py --port 8123
 本編の保存枠・関係値・所持品へは引き継がない。本編の準備期間はDAY13まで接続済み。第14日の県大会は次の制作範囲。
 街の要件と制作順は [第2章ロードマップ（2026-10-13の計画・履歴）](../docs/archive/plans_post_chapter1_roadmap.md)、
 原画・素材の見直しは [街マップ](../asset_sources/ch2-city/README.md)・[人物](../asset_sources/ch2-characters/README.md)・[内装](../asset_sources/ch2-interiors/README.md) の制作記録。
-検証は `CHROME_EXECUTABLE_PATH=/usr/bin/chromium node remake/test/browser/ch2_preview.mjs`。
 
 詰め方と穴あけだけを試す場合は `http://127.0.0.1:8123/remake/craft-preview.html`。
 中央のボウルで3種類の詰め方を見比べ、「この詰め方で決める」で穴配置へ進む。

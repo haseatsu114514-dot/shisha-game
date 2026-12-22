@@ -92,7 +92,7 @@
 
 後段の仕事相談/恋愛友情/告白/専用ハガル・AI対戦・海外は別Issue。第2章のAPI条件があっても、今の新規ゲームが第2章へ進める証明にはしない。
 
-検証: `remake/test/browser/hiyori_axe_story.mjs` は本番前後台本/3投/読了保存/取消/ロード/旧関係/LIMEと本番calendar入口、`hiyori_axe_natural.mjs` は新規ゲームから出会い・報告・伝言・♥3のLIME・再会・三人・退勤後を自然に経て斧投げまでPC/タッチで通す。後者は乱数seedだけ固定し、日・好感度・読了を注入しない。既存 `hiyori.mjs` の共通関係APIケースは専用fixtureイベントであり、実斧投げの読了証拠とは区別する。
+検証: `remake/test/browser/hiyori_axe_story.mjs` は本番前後台本/3投/読了保存/取消/ロード/旧関係/LIMEと本番calendar入口、`hiyori_axe_natural.mjs` は新規ゲームから出会い・報告・伝言・♥3のLIME・再会・三人・退勤後を自然に経て斧投げ・仕事相談・贈り物まで1回で通す。後者は乱数seedだけ固定し、日・好感度・読了を注入しない。既存 `hiyori.mjs` の共通関係APIケースは専用fixtureイベントであり、実斧投げの読了証拠とは区別する。
 
 ## 深い仕事相談と関係の問い（#496 / 旧 #344）
 
@@ -106,4 +106,4 @@ MAX時の正式台本 `hiyori_bond_finale` と `confession_hiyori`/accept/reject
 
 **専用ハガル #497 / 旧 #345 はDraftで接続・検証中。** `route.finale.gift` に `suyaki_hiyori` を登録し、採用済みBを単体素材化した（品名は「本日、休演」。旧名「素顔でひと休み」）。容量20g、非売品・売却不可。オーナー承認に基づき、ピーチ3g以上で既存の香り+4・総合ボーナス+1を使う。正式な素顔・仕事・実回答・反応読了を経た後だけ締めくくりへ進む。過去の読了や回答を好感度・所有機材から補完しない。機材未登録を明示する共通APIのfixtureと、専用機材を使う本番設定の検証を区別する。**保存/LIMEの新規テスト3件の失敗と中断待ちが残り、自然到達・表示・既存回帰・最終CIは未完。マージ・公開可の状態ではない。** [停止時の保存・失敗・再開手順](../../asset_sources/hiyori-hagal-issue497/README.md)。
 
-検証は `remake/test/browser/hiyori_work_relationship.mjs`。自然New Gameの仕事到達は `GOAL_HIYORI_WORK=1 node remake/test/browser/hiyori_axe_natural.mjs` で、seedだけ固定して実斧投げ→仕事相談→最初の友人回答まで通す。後続素材未登録のため本番ではfinales/恋人を増やさない。
+検証は `remake/test/browser/hiyori_work_relationship.mjs`。自然New Gameの仕事到達は `node remake/test/browser/hiyori_axe_natural.mjs` で、seedだけ固定して実斧投げ→仕事相談→最初の友人回答→贈り物まで通す。後続素材未登録のため本番ではfinales/恋人を増やさない。

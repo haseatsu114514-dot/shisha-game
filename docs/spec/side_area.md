@@ -2,7 +2,7 @@
 
 2026-11-11 オーナー決定。提案6案（台帳 YHK01〜06）から「ボタンがあるやつ・日にちとかの」を採用。条件は「スマホによって見えづらくても困るので、主流なスマホに合わせる」。
 
-実装: `remake/js/core/side-area.js`・`remake/css/side-area.css`。検査: `remake/test/side_area.mjs`・`remake/test/browser/side_area.mjs`。
+実装: `remake/js/core/side-area.js`・`remake/css/side-area.css`。検査: `remake/test/side_area.mjs`。
 
 ## 変えないこと
 
