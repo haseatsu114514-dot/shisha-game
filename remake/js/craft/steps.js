@@ -662,6 +662,7 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
     const pct = mixPercents(cs.mix);
     rows.forEach((r) => {
       r.plus.disabled = r.source.plus.disabled;
+      r.packageBtn.disabled = r.source.plus.disabled;
       r.g.textContent = `${cs.mix[r.id] || 0}g`;
       // 「比率」の2字は分けておく（スマホはグラムの下に％だけを出す・css/craft-phone.css）。読み上げ・textContent は今までどおり「比率 25%」
       r.ratio.replaceChildren(...(cs.mix[r.id] ? [el("span.fr-ratio-label", { text: "比率 " }), `${pct[r.id]}%`] : []));
@@ -674,8 +675,13 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
     const stockTag = shortTag ? ` · ${shortTag}` : "";
     const g = el("span.fr-g", { text: "0g" });
     const ratio = el("small.fr-ratio", { dataset: { test: `mix-ratio-${id}` } });
+    // パッケージのタップでも＋ボタンと同じく1g入れる（#5956）。処理は source.plus.run をそのまま共有し、
+    // 容量・在庫・課題・交換の制限も＋と完全に同じにする。click のみで受け、長押しリピートは付けない（二重加算防止）。
+    const packageBtn = el("button.fr-package", { type: "button", dataset: { test: `mix-package-${id}` },
+      "aria-label": `${f?.short_name || f?.name || id}を1g足す（パッケージ）`, onclick: source.plus.run,
+    }, [flavorPackageArt(id, 54)]);
     const row = el("div.flavor-row", { dataset: { flavor: id, limit: source.limit } }, [
-      el("span.fr-package", [flavorPackageArt(id, 54)]),
+      packageBtn,
       el("div.fr-name", [
         el("button.fr-feature", { type: "button", dataset: { test: `flavor-info-${id}` }, "aria-label": `${f?.short_name || f?.name || id}の特徴を見る`,
           onclick: source.info.run,
@@ -692,7 +698,7 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
       g,
       holdRepeat(el("button.fr-btn", { text: "＋", "aria-label": `${f?.short_name || f?.name || id}を1g足す`, dataset: { test: `mix-plus-${id}` }, onclick: source.plus.run }), source.plus.run),
     ]);
-    return { id, g, ratio, row, source, plus: row.lastElementChild };
+    return { id, g, ratio, row, source, packageBtn, plus: row.lastElementChild };
   });
 
   // 洞察の段: 相性のいい組み合わせのヒント（レシピ帳・聞いた話から）。喫茶こはくで思いついた配合は洞察に関係なく出す
