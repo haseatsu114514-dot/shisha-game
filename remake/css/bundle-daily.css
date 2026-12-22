@@ -1210,6 +1210,18 @@ html:root[data-density="phone"] .reel-widget { scale: 1.2; transform-origin: lef
   max-width: calc(var(--vt-width) - 40 * var(--s));
   transform: translate(-50%, calc(-12 * var(--s))) scale(.97);
 }
+/* 縦画面の札は濃紫の単色。等級は左の線と杯の色だけで伝える（#5948） */
+:root[data-vt="on"] .award-notice {
+  border: 0;
+  border-left: calc(4 * var(--s)) solid var(--award-c);
+  border-radius: var(--vt-corner);
+  background: var(--vt-plum);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+:root[data-vt="on"] .award-notice::after { content: none; }
+:root[data-vt="on"] .award-notice-icon { filter: none; }
 :root[data-vt="on"] .award-notice.show { transform: translate(-50%, 0); }
 :root[data-vt="on"] .award-notice.out { transform: translate(-50%, calc(-8 * var(--s))); }
 /* 知らせを出している間は、ほかの知らせ（報酬の札・トースト）をカードの下へずらす */
