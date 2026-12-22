@@ -526,7 +526,7 @@ function openKujiGuide({ g, box }) {
   }
   if (g.limited) lines.push(paragraph(`持っている限定の台が当たったら、お金ではなく、このくじ1回分のくじ券（${tickets}枚）に替わる。`));
   lines.push(paragraph(`くじ券は、どのくじにも1枚500円分として使える（このくじは1回${tickets}枚）。何枚かあれば、まとめて引ける。`
-    + `Dr.fookahで${SHOP_TICKET_YEN.toLocaleString("ja-JP")}円買うごとに1枚もらえる。アワードの報酬にも付く。`));
+    + `Dr.fookahで買い物をすると、${SHOP_TICKET_YEN.toLocaleString("ja-JP")}円ごとにサービスで1枚もらえる。アワードの報酬にも付く。`));
   const tree = { tag: "div", cls: "kuji-detail", children: lines };
   return modal({
     title: "くじの案内", className: "shop-dialog",
