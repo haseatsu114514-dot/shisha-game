@@ -243,6 +243,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
    帽子のつばが上の端にかかる栞は、途中まで。ひよりも下へ寄せきって、顔を上に残したまま太ももまでできるだけ見せる。絵そのもの（画素）は切らない。 */
 .vt-cg.tall[data-cg^="cg_ch4_beach_lover_"] .vt-cg-art { background-position: 50% 100%; }
 .vt-cg.tall[data-cg="cg_ch4_beach_lover_minto"] .vt-cg-art { background-position: 50% 60%; }
+/* 絵の場所が低い端末（320×568）では、下へ寄せきるとサメちゃんの目が上に切れるので、顔と手元の両方が入る所まで戻す。 */
+@container vtshell (max-height: 640px) {
+  .vt-cg.tall[data-cg="cg_ch4_beach_lover_samechan"] .vt-cg-art { background-position: 50% 45%; }
+}
 /* ヒロイン同士の百合スチル・ペア2 ひより×みんと（9:16・Issue #4691）。
    画素は切らない。通常の縦（390×844）は顔・肩の手・カップが会話帯の上。
    絵の場所が低い端末（320×568）は下のカップが帯に入るので、上のランプをさらに捨てる。 */
