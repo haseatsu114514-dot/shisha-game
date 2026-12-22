@@ -28,36 +28,52 @@ LOOKS = base.SHOP_LOOKS
 
 # 店の位置は blockout.py が書き出した pins.json（下絵の屋根の中央）。色は下絵の箱の色の呼び名。
 BOXES = {
-    "minto": "mint-green", "choizap": "off-white", "cafe": "terracotta", "shishark": "cobalt-blue", "axe_bar": "brick-red", "tonari": "ochre",
+    "minto": "mint-green", "choizap": "off-white", "cafe": "terracotta", "shishark": "blue", "axe_bar": "brick-red", "tonari": "ochre",
     "shop": "black", "naru": "warm grey", "rest": "tall beige", "adam": "green", "ch5_to_tokyo": "blue-grey", "c_station": "pale aqua",
 }
-EXTRA = {"rest": "the player's home: an ordinary beige apartment building with balconies"}
+# 外観の絵がゲームにある物は、その絵を手本に渡して同じ見た目にする（オーナー 2026-12-22「外観出してるようなのは見た目合わせたい」）
+EXTERIORS = ("bg_kannon_day", "bg_shishark", "bg_kemurikusa_outside_night", "bg_street_day")
+SIGHTS = ("osu-cat", "sakae-oasis", "sakae-wheel")
+EXTRA = {
+    "rest": "the player's home: an ordinary beige apartment building with balconies",
+    "shishark": "SHISHARK, exactly the shop of Image 4: a small old two-storey building whose ground-floor front is painted bright blue with white wave patterns, "
+                "a round porthole window, a big grey shark figure with blue waves over the front, and a flat rooftop; old wooden izakaya houses beside it",
+    "naru": "KEMURIYA, exactly the shop of Image 5: a grey concrete building with a long dark-green awning over a wide dark-wood-framed window and a wooden door, "
+            "warm light inside, a closed grey rolling shutter right next to it",
+}
 DAY = (
-    "Image 1 is an exact 3D block model of a Japanese downtown, seen in isometric projection. Paint it as the finished daytime city map of a "
-    "Japanese visual novel game. Image 2 shows the wanted camera angle, building scale, density, daylight and painted finish; copy its look, but "
-    "never its layout.\n\n"
+    "Image 1 is an exact 3D block model of a Japanese city, seen in isometric projection. Paint it as the finished daytime city map of a Japanese visual "
+    "novel game. The city is a fictional town that joins two districts of Nagoya: SAKAE in the upper right (a modern downtown with a green park boulevard, "
+    "department stores and glass office buildings) and OSU in the lower left (an old temple town with covered shopping arcades and low tiled-roof shops). "
+    "Image 2 shows the wanted camera angle, density and painted finish; copy its look, but never its layout.\n\n"
     "GEOMETRY, the most important rule: follow Image 1 exactly. It is one regular street grid. Every street is perfectly straight and runs in one of "
-    "only two directions, down-right or up-right, and the streets of each direction are all parallel, from one edge of the picture to the other. No "
-    "street bends, curves, forks or ends in a dead end. Every building stands square on its plot, its walls parallel to the two street directions, "
-    "showing one left wall, one right wall and its roof, exactly like its neighbours. No building is rotated, tilted or turned toward the viewer, "
-    "and there is no perspective: buildings at the top and bottom of the picture have the same size and angle.\n\n"
+    "only two directions, down-right or up-right, all parallel. No street bends or curves. Every building stands square on its plot, its walls parallel to "
+    "the two street directions, showing one left wall, one right wall and its roof, exactly like its neighbours. No building is rotated, tilted or turned "
+    "toward the viewer, and there is no perspective: buildings at the top and bottom of the picture have the same scale and angle.\n\n"
     "SHOPS (the coloured boxes with yellow windows in Image 1; percent from the left / from the top). They are ordinary buildings of this town: same "
     "grid, same size, same level of detail as the buildings beside them, not showpieces. Each stands on a street corner, and its entrance, windows "
     "and awning lie flat on its two street walls, seen at the same slant as every other wall:\n{places}\n\n"
-    "LANDMARKS, placed as in Image 1:\n"
-    "- the elevated railway in the upper left: one straight double-track viaduct parallel to the up-right streets, with a red-brown commuter train and "
-    "a long blue platform roof; the station house with a blue roof stands beside it, parallel to the tracks, with a small paved square\n"
-    "- the temple (red walls, grey roof in Image 1; it is a temple, not a shop): one vermilion main hall with a grey tiled hip-and-gable roof, its walls parallel to the streets like "
-    "every other building, and in the next block to its lower left the paved temple court with a vermilion gate and a few trees along the edge\n"
-    "- the shopping arcade (light blue in Image 1): two ordinary straight streets of the grid covered with an arched glass roof, crossing in the "
-    "middle; small shops line both sides; a white maneki-neko statue on a small round base stands at the corner just below the crossing\n"
-    "- at the right: a grey steel lattice TV tower in a green park, below it a green park with a glass oval canopy, below that a commercial building with "
-    "a blue ferris wheel on its roof, the wheel standing parallel to the building's wall\n"
-    "- in the top-left corner beyond the railway: a green park with a silver planetarium dome\n\n"
-    "Everything else is ordinary town, as varied as in Image 1: keep the different building sizes and heights, the small old houses with dark tiled gable "
-    "roofs, the long apartment blocks and the little car parks; varied walls and roof clutter. Narrow streets with crosswalks, "
-    "a few small cars and tiny pedestrians. {greenery}\n\n"
-    "No icons, map pins, labels, readable text, letters, numbers or logos anywhere (sign panels stay plain). "
+    "SAKAE landmarks, placed as in Image 1:\n"
+    "- the green boulevard: one long straight park strip running down-right across the upper right corner, with lawns, a paved promenade, long shallow "
+    "pools and two rows of leafy trees, wide roads on both sides; the grey steel lattice TV tower (as in Image 8) stands in the middle of it\n"
+    "- beside it the glass canopy of Image 8: a huge oval glass roof with a sheet of water on top, raised high on slanted white columns above a green plaza\n"
+    "- the white commercial building of Image 9 with the blue-and-white ferris wheel mounted flat on its lower-right wall, seen at the slant of that wall\n"
+    "- the wide avenue with a row of street trees that separates Sakae from Osu\n"
+    "- around them large department stores and office buildings of light stone and glass, clearly bigger and taller than the houses of Osu\n"
+    "OSU landmarks, placed as in Image 1:\n"
+    "- the temple, exactly the temple of Image 3: one wide vermilion main hall on a stone base with TWO tiers of sweeping dark grey tiled roofs and a wide stone "
+    "stairway; its front with the stairway faces lower-left, its walls parallel to the streets. Below the stairway lies its paved court with two rows of tall "
+    "plain white banners, stone lanterns, a few trees and a small roofed vermilion temple gate. No torii\n"
+    "- the shopping arcade (light blue in Image 1): two straight streets of the grid covered with an arched glass roof on red steel frames, crossing in the middle, "
+    "lined with small shops; at the corner just below the crossing the big beckoning cat of Image 7 sits on a round stone base\n"
+    "- around them the old shopping streets of Image 6 seen from above: narrow two-storey wooden and stucco shops with dark tiled gable roofs, burgundy, green and "
+    "orange awnings, blank sign boards, utility poles, small old low-rise buildings between them\n"
+    "At the left: the elevated railway, one straight double-track viaduct parallel to the up-right streets, with a red-brown commuter train and a pale platform roof; "
+    "beside it the two-storey station house with cream walls, dark timber frames and a grey tiled gable roof, and a paved station square. In the top-left corner a "
+    "green park with a giant silver planetarium sphere.\n\n"
+    "Keep the different building sizes and heights, the tiled gable roofs and the little car parks of Image 1; varied walls and roof clutter. Crosswalks, "
+    "a few small cars and tiny pedestrians. Fresh, bright, sunny daytime colours. {greenery}\n\n"
+    "No icons, map pins, labels, readable text, letters, numbers or logos anywhere (all signs, banners and boards stay plain). "
     "No shisha, hookah or water-pipe equipment. No UI, no frame, no border.")
 FIX = ("Image 1 is the finished daytime city map of a Japanese visual novel game. Repaint it as the same finished illustration with the same "
        "camera, framing, colours and painted style, keeping every street, building and landmark exactly where it is. Change only this:\n{note}\n\n"
@@ -79,7 +95,7 @@ SKIES = {  # ゲームのファイル名の続き: (光の説明, 光の手本�
 
 
 # 書き出す時の色の調整（鮮やかさ, 明るさ）。建物の灰色が多く、ゲームの薄い陰（map-lights.js）を重ねると昼が夕方に見えるため
-GRADE = {"day": (1.45, 1.1), "overcast_day": (1.2, 1.03), "rain_day": (1.15, 1.1)}
+GRADE = {"day": (1.15, 1.06), "overcast_day": (1.1, 1.03), "rain_day": (1.1, 1.1)}
 
 
 def png(im: Image.Image) -> bytes:
@@ -133,6 +149,8 @@ def main():
         places = "\n".join(f"- the {color} box at {pins[k][0]:.0f}% / {pins[k][1]:.0f}%: {EXTRA.get(k) or LOOKS[k]}" for k, color in BOXES.items())
         prompt = DAY.format(places=places, greenery=base.GREENERY)
         files = [("blockout.png", png(Image.open(ROOT / "blockout.png"))), ("owner_reference.png", png(load("owner_reference.png")))]
+        files += [(f"{n}.png", png(Image.open(GAME / f"{n}.webp"))) for n in EXTERIORS]
+        files += [(f"{n}.png", png(Image.open(GAME.parent / f"purikura/backgrounds/{n}.webp"))) for n in SIGHTS]
         run([(files, prompt, "day")] * args.n, args)
     elif args.cmd == "fix":
         run([([(n, png(load(n))) for n in args.names], FIX.format(note=args.note), "day")] * args.n, args)

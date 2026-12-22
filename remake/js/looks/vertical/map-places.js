@@ -77,19 +77,20 @@ const SQUARE_PINS = {
   },
 };
 // 橙須の高架駅の絵（#5515。#5959 でまっすぐな格子の街の斜め見下ろしに描き直した。asset_sources/map-osu-oblique-5959/）。
-// 押す店はすべて横20〜80%・縦20〜80%の内側に集め、端には線路・ドーム・タワー・観覧車と家並みだけを置く。
-// Dr.fookah は商店街（アーケード）の交差点のすぐ右、tonari は観音堂のすぐ左、配送車は倉庫の前、博士への連絡は家の手前。
+// 右上は栄（テレビ塔の立つ緑の大通り・高いビル）、左下は大須（観音堂・アーケード・瓦屋根の店）。
+// 押す店はすべて横20〜80%・縦20〜80%の内側に置き、端には線路・ドーム・タワー・観覧車と家並みだけを置く。
+// Dr.fookah は商店街（アーケード）の交差点のすぐ右、tonari は観音堂のすぐ左、配送車は右下の倉庫、博士への連絡は家の奥の通り。
 // 看板の足は、その店の屋根の上。どの2か所も全体表示で指1本ぶん（44px）以上離す（look_vertical.mjs の map-spots-easy-to-tap）。
 const OSU_STATION_PINS = {
-  station: [24, 21.8], minto: [50, 25], choizap: [74.2, 25.2],
-  cafe: [38.5, 33], axe_bar: [50.1, 40], shishark: [61.8, 33.5],
-  tonari: [25.6, 40.4], kannon: [38.4, 46], shop: [62.7, 47.5], naru: [74.2, 40.6],
-  adam: [38.1, 65], ch5_to_tokyo: [62.2, 64.6], rest: [75, 55.6],
-  c_station: [50, 69.6], ch5_call: [78.5, 71],
+  station: [22.5, 20.6], minto: [49.1, 24.3], choizap: [75.8, 23.6],
+  cafe: [36.9, 33], shishark: [61.4, 34], tonari: [23.6, 41],
+  kannon: [38.3, 45.4], shop: [63, 48.8], naru: [75.4, 41.4],
+  axe_bar: [37.7, 66], adam: [24.4, 74.6], c_station: [49.1, 70.8],
+  rest: [74.7, 69.4], ch5_to_tokyo: [63.2, 78], ch5_call: [75.8, 57],
 };
-// 出張先は依頼の内容によらず、C.STATION の右下のビルに置く。
+// 出張先は依頼の内容によらず、商店街の右下の口にあるビルに置く。
 export const osuStationPinPosition = (id, destinationType) =>
-  destinationType === "work" ? [66.7, 76.5] : OSU_STATION_PINS[id];
+  destinationType === "work" ? [60.9, 65.3] : OSU_STATION_PINS[id];
 
 // ラクダの行き先は、レース（ミニゲーム）の時は砂漠へ出る道、Dr.fookah の店先で会う時はその店の前
 const SQUARE_CAMEL = { game: [16, 85.5], meeting: [64, 63] };
