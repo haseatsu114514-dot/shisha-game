@@ -5,10 +5,10 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 CGS = HERE.parents[1] / "remake/img/cgs/portrait"
-CELLS = 25  # 横のマス数。大きくすると見えすぎる
+CELLS = 35  # 横のマス数。大きくすると見えすぎる
 CROPS = {"mashiro": (90, 140, 610, 662), "hiyori": (20, 36, 560, 578)}  # 720×1280 の中の切り抜き
 # 平均すると消えてしまう光（ましろの目）は、この範囲の黄色いマスだけ明るい黄色にする
-GLOW = {"mashiro": [(262, 455, 338, 512), (402, 455, 446, 512)]}
+GLOW = {"mashiro": [(262, 455, 338, 512), (392, 455, 460, 512)]}
 
 for who, box in CROPS.items():
     full = Image.open(CGS / f"cg_ch5_shuraba_{who}.webp").convert("RGB")
