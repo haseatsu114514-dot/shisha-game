@@ -206,7 +206,7 @@ const guideLines = (lines) => {
 const homeShopInFlight = new WeakSet();
 
 // 検査用: 店へ入るほかの検査の流れを変えないよう、browser の support.mjs が既定で "off" にする。
-// 案内そのものの検査（recipe_encounters.mjs）だけが外す。遊ぶ時は使わない。
+// 案内そのものの検査（browser/mix_ideas.mjs）だけが外す。遊ぶ時は使わない。
 const sampleGuideOff = () => { try { return globalThis.localStorage?.getItem("suien_recipe_guide") === "off"; } catch { return false; } };
 /** 入店前に行き先を選ぶ。買い出し・大会準備の案内では、そのまま1Fへ進む。戻り値は従来どおり。 */
 export async function openShop(opts = {}) {
@@ -236,26 +236,16 @@ export async function openShop(opts = {}) {
     // LOAD・タイトルで捨てた買い出しの呼出し元を再開しない。旧counter/入口と同じ境界。
     if (state !== owner) return new Promise(() => {});
     if (!greeted) return null;
-    // 初めて自分の買い物で店に来たら、レシピ帳のサンプルレシピへの案内を一度だけ・任意で出す（#5265）。
+    // 初めて自分の買い物で店に来たら、葉とレシピ帳の関係を一度だけ案内する（#5265・RCE08）。
     if (!opts.errand && !opts.direct && !state.flags._recipe_sample_guide && !sampleGuideOff()) {
       state.flags._recipe_sample_guide = true;
       save();
-      const view = await modal({ title: "サンプルレシピ", className: "shop-dialog", ...guideLines([
-        "組み合わせに迷ったら、レシピ帳のサンプルレシピをどうぞ。",
-        "葉や配分は変えていい。評価には関係ない。",
+      await modal({ title: "レシピ帳", className: "shop-dialog", ...guideLines([
+        "葉を手に入れるたび、サンプルレシピが5つ載る。",
+        "使っても使わなくても、評価には関係ない。",
         "自分で組んだ一杯は、オリジナルレシピとして残せる。",
-      ]), options: [{ label: "サンプルを見る", value: "view", test: "recipe-sample-guide-view" },
-        { label: "自分で選ぶ", value: "self", primary: true, test: "recipe-sample-guide-self" }] });
+      ]), options: [{ label: "買い物へ", value: true, primary: true, test: "recipe-sample-guide-go" }] });
       if (state !== owner) return new Promise(() => {});
-      if (view === "view") {
-        const leafOf = (fam) => { const f = DB.flavorById[fam] || DB.flavors.find((x) => x.family === fam);
-          return String(f?.short_name || f?.name || fam).split(" ").pop(); };
-        // 味の説明とアレンジは、レシピ帳の一台ごとの頁にある
-        await modal({ title: "サンプルレシピ", className: "shop-dialog",
-          ...guideLines(DB.recipes.filter((r) => r.tier === "sample").map((r) => `${r.name}\n${r.flavors.map((f) => `${leafOf(f)} ${r.ratio[f]}`).join("：")}`)),
-          options: [{ label: "買い物へ", value: true, primary: true, test: "recipe-sample-guide-go" }] });
-        if (state !== owner) return new Promise(() => {});
-      }
     }
     if (!opts.errand && !opts.direct) {
       const destination = await chooseShopFloor();

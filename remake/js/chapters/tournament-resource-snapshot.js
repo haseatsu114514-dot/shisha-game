@@ -4,11 +4,12 @@ const copy = value => JSON.parse(JSON.stringify(value));
 
 export function tournamentResources(value) {
   return copy({ flavorStock: value.flavorStock, stamina: value.stamina,
-    equip: value.equip, recipes: value.recipes, stats: value.stats });
+    equip: value.equip, stats: value.stats });
 }
 
 export function restoreTournamentResources(value, snapshot) {
-  for (const [key, data] of Object.entries(copy(snapshot))) value[key] = data;
+  // recipes: 前の版のスナップショットに残るレシピの記録。今は使わない（core/recipe-book.js）
+  for (const [key, data] of Object.entries(copy(snapshot))) if (key !== "recipes") value[key] = data;
 }
 
 /** 未確定工程の消費だけ戻す。復元が完了するまで保存したrollbackを残す。 */

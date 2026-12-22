@@ -349,7 +349,7 @@ export function finalize(cs) {
   cs.parts = parts;
   cs.foilSkipped = foilSkipped;
   cs.bonusNotes = notes;
-  rememberGrowthCraft(state, cs);
+  rememberGrowthCraft(state, cs, DB.flavorById);
   // アワード「煙の一つ星・二つ星・三つ星」（#4619）: 完成した一台の最終制作ランク（結果表の「総合」と同じ求め方）が S・SS・SSS 以上。
   // 試遊・確認用のページ（craft-preview.html など）は core/awards.js が記録しない。
   const grade = Number.isFinite(cs.rankScore) ? cs.rank : craftRankProgress(cs.total, craftRankThresholds(cs)).grade;

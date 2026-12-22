@@ -2354,7 +2354,7 @@ await suite(suiteName, async (runCheck) => {
     const saved = await page.evaluate(async () => {
       const { newGame, save, SAVE_KEY } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", day: 5, stamina: 60, recipes: { sumi_basic: { day: 3 } } });
+      Object.assign(s, { phase: "daily", day: 5, stamina: 60 });
       s.pendingInvite = { day: 6, slot: 0, sender: "sumi", event: "__sumi_baito__" };
       s.owned.push("suyaki_hagal", "kumogama_phunnel", "suyaki_minto");
       save({ force: true, quiet: true });
@@ -2485,7 +2485,7 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", chapter: 3, day: 5, recipes: { sumi_basic: { day: 3 } } });
+      Object.assign(s, { phase: "daily", chapter: 3, day: 5 });
       s.owned.push("home_rig_set", "stand_stainless", "stand_custom");
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu({ canSave: () => true });
@@ -2533,7 +2533,7 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, recipes: { sumi_basic: { day: 3 } } });
+      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, flavors: ["double_apple"] });
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu();
     });
@@ -2556,6 +2556,7 @@ await suite(suiteName, async (runCheck) => {
     await control("menu-group-shisha").tap();
     await control("menu-equipment-types").tap();
     await control("menu-group-recipes").tap();
+    await control("sample-leaf-double_apple").tap();
     const recipe = control("recipe-sumi_basic");
     await recipe.scrollIntoViewIfNeeded();
     const body = page.locator('.vt-sheet-pane[data-kind="menu"] .rs-body');
@@ -6557,14 +6558,7 @@ await suite(suiteName, async (runCheck) => {
       s.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
       s.equip.charcoal = "cube_charcoal";
       s.flags._coal_cube_learned = true;
-      s.recipes = { sumi_basic: { day: 2 }, lime_second_puff: { day: 3, home: true } };
-      // 研究ノート（HSN05・HSN06・RCP03）: ヒントを聞いたフェスタ・パンチは近かった（パイナップルが足りない）。名前はまだ出さない。
-      // 旧セーブに残る、ヒントの無い白桃ソルベの気づきは出さない
-      s.flags._note_recipe_hint_festa_punch = true;
-      s.flags._home_research = {
-        festa_punch: { level: "near", short: "pineapple", long: "passion_fruit", mix: { pineapple: 6, passion_fruit: 6 }, day: 19 },
-        peach_sorbet: { level: "near", short: "peach", long: "mint", mix: { peach: 7, mint: 5 }, day: 19 },
-      };
+      s.ownRecipes = [{ id: "own_1", name: "週末の夜", mix: { double_apple: 7, mint: 5 }, day: 12 }];
       core.save();
       (await import("./js/core/ui.js")).clearScreen();
       window.homeDone = null;
@@ -6589,20 +6583,8 @@ await suite(suiteName, async (runCheck) => {
     const parts = await inspectHomeRig(page, "tabletop");
     assert.equal(await tableRain.locator(".weather-drop").count(), 20);
     await page.setViewportSize(TALL.viewport);
-    // 必要なときだけノートを開く。気づきを見せ、発見数や未発見の名前は伏せる。
-    const notebook = page.locator(t("vt-home-notebook"));
-    assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
-    await notebook.tap();
-    await page.locator(t("vt-home-research")).waitFor();
-    const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
-    assert.match(research, /研究ノート/);
-    assert.doesNotMatch(research, /見つけたレシピ|発見数|[0-9]+[／/][0-9]+/);
-    assert.equal(await page.locator(t("vt-home-found")).count(), 0);
-    assert.match(await page.locator(t("vt-home-note-festa_punch")).textContent(), /パイナップル 6g・パッションフルーツ 6g.*次の一台はパイナップル多め/);
-    assert.equal(await page.locator(t("vt-home-note-peach_sorbet")).count(), 0, "a mix of one's own gets no nudge");
-    assert.doesNotMatch(research, /フェスタ|白桃ソルベ/, "an undiscovered recipe stays unnamed");
-    await notebook.tap();
-    assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
+    // 研究ノートは廃止（RCE08）。台の名前だけを出す
+    assert.equal(await page.locator(".vth-caption > *").count(), 1);
     assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /linear-gradient/);
     assert.equal(await page.locator(t("vt-home-shisha-craft")).count(), 1, "the visual refresh retains the craft route");
     assert.match(await page.locator(t("vt-home-page")).textContent(), /キューブ炭3個/);
@@ -6611,8 +6593,10 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-home-shisha-recipe")).tap();
     await page.locator(t("vt-home-recipes")).waitFor();
     await checkHome("recipes");
-    assert.equal(await page.locator(`${t("vt-home-recipes")} button`).count(), 2);
-    await page.locator(`${t("vt-home-recipes")} button`).first().tap();
+    // 手元の4種の葉だけで作れるサンプルが並ぶ
+    for (const id of ["sumi_basic", "lime_second_puff"]) assert.equal(await page.locator(t(`vt-home-recipe-${id}`)).count(), 1, id);
+    assert.equal(await page.locator(t("vt-home-recipe-peach_sorbet")).count(), 0);
+    await page.locator(t("vt-home-recipe-sumi_basic")).tap();
     await page.locator(t("vt-home-recipe-confirm-back")).waitFor();
     await checkHome("confirm");
     assert.equal(await page.locator(".vth-uses li").count(), 2);
@@ -6635,9 +6619,8 @@ await suite(suiteName, async (runCheck) => {
     for (const [id, grams] of [["mint", 6], ["double_apple", 4], ["lemon", 2]]) {
       for (let i = 0; i < grams; i++) await page.locator(t(`vt-home-leaf-${id}`)).tap();
       assert.equal(await page.locator(`${t(`vt-home-leaf-${id}`)} .vth-leaf-g`).textContent(), `${grams}g`, `${id}: each tap adds one gram`);
-      // ダブルアップル＋ミントはレシピ帳の組み合わせ。レモンを足すと、どのレシピでもない組み合わせに戻る
-      if (id === "double_apple") await page.waitForFunction(() => document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind === "book");
-      if (id === "lemon") await page.waitForFunction(() => !document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind);
+      // 名前をつけた一杯と同じ葉になった時だけ一言。レモンを足すと消える。サンプルレシピとの一致は知らせない（RCE08）
+      assert.equal(await page.locator(t("vt-home-memo")).textContent(), id === "double_apple" ? "オリジナル「週末の夜」と同じ葉" : "");
     }
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
     assert.match((await page.locator(t("vt-home-total")).textContent()).replace(/\s+/g, ""), /^12／12g$/);
@@ -6693,7 +6676,6 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(`#bg > :last-child ${rig}`).waitFor({ state: "attached" });
     await page.locator(t("vt-home-shisha-mix")).waitFor();
     assert.equal(await page.locator(t("vt-home-rig")).textContent(), name);
-    assert.equal(await page.locator(t("vt-home-notebook")).count(), 0, "an empty notebook is not offered");
     const room = page.locator(t("vt-home-room"));
     assert.match(await room.locator("image").first().getAttribute("href"), /bg_home_night\.webp/, "floor rather than tabletop backdrop");
     assert.equal(await room.locator("[data-hose-skin]").count(), 0);
