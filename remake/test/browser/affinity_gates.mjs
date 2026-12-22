@@ -381,7 +381,7 @@ await suite("affinity-gates", async check => {
             replay, unchanged: JSON.stringify(s) === before };
         }, id);
         assert.equal(event.route, "friend", id);
-        // 採用スキンだけが届く（#5922）。スミさんとアダムは作り直し待ちで、まだ何も届かない
+        // 採用スキンだけが届く（#5922・全19人確定）
         const adoptedTips = { sumi: { bond_sumi_b: true }, naru: { bond_naru_b: true }, adam: { bond_adam_a: true } };
         assert.deepEqual(event.gift, { tips: adoptedTips[id], bowl: false }, id);
         assert(!event.replay && event.unchanged, id);

@@ -279,16 +279,16 @@ await check('naru after-return visit opens the closed shop once during the chapt
 // #3693: ♥5の締めくくりを友人として迎えた後の来店は、いつもの小会話の代わりに♥5後の場面を一度ずつ（場面は自前の導入なので店のあいさつを挟まない）。
 // 5本を読んだら、あいさつ＋短い汎用。物語の場面が残る来店はそちらが先。
 await check('bond-after scenes replace the repeat talk after a friend finale (adam via visitChar)',async f=>{
- const s=f.fresh();s.met.adam=true;s.story.adam=f.stages.VISIT_SEQ.adam.length;s.affinity.adam=66;s.finales.adam={day:6,chapter:1,route:'friend'};
+ const s=f.fresh();s.met.adam=true;s.story.adam=f.stages.VISIT_SEQ.adam.length;s.affinity.adam=66;s.finales.adam={day:6,chapter:1,route:'friend'};s.owned.push('suyaki_adam');
  for(const d of JSON.parse(fs.readFileSync(new URL('../../data/dialogue/bond_after.json',import.meta.url))).dialogues)f.db.dialogues[d.dialogue_id]=d;
  f.db.dialogues.venue_adam_day={dialogue_id:'venue_adam_day',lines:[{speaker:'',text:'いらっしゃい'}]};
  assert.equal(f.spots.hasNewStory('adam'),false,'no story, question or finale left');
  const ids=from=>f.plays.slice(from).map(args=>typeof args[0]==='string'?args[0]:args[0].dialogue_id);
  let mark=f.plays.length;
  assert.equal(await f.spots.visitChar('adam',{welcome:'venue_adam_day'}),true);
- assert.deepEqual(ids(mark),['bond_after_adam_1'],'no gift for now (redesign pending, #5922): the first scene plays; no shop greeting before a scene');
+ assert.deepEqual(ids(mark),['bond_after_adam_1'],'gift received at the finale (#5922: Adam adopted A): the first scene plays; no shop greeting before a scene');
  assert.deepEqual([...s.flags._bond_after.adam],['bond_after_adam_1']);
- s.owned.push('suyaki_adam');mark=f.plays.length;
+ mark=f.plays.length;
  assert.equal(await f.spots.visitChar('adam',{welcome:'venue_adam_day'}),true);
  assert.deepEqual(ids(mark),['bond_after_adam_2'],'then the second scene');
  s.flags._bond_after.adam=[1,2,3,4,5].map(n=>`bond_after_adam_${n}`);mark=f.plays.length;

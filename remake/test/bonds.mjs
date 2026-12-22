@@ -309,7 +309,7 @@ try {
 
   // ================================================================ HF04/HF05 途中の質問と締めくくり
   // つむぎ: 友情寄りの答え → 締めくくりは友情の着地、贈り物あり、告白なし。再読で恋愛値を稼げない
-  // 採用スキン（#5922）。載っていない人は作り直し待ちで、贈り物はまだ無い
+  // 採用スキン（#5922・全19人確定）。このスイートで扱う人の採用分
   const ADOPTED = { sumi: "b", adam: "a", tsumugi: "a", naru: "b", minto: "a", rio: "a" };
   const pair = id => ({ tips: ADOPTED[id] ? { [`bond_${id}_${ADOPTED[id]}`]: true } : {}, bowls: [] });
   const friend = await page.evaluate(async () => {

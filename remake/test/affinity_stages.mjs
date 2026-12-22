@@ -16,7 +16,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const limeData = JSON.parse(fs.readFileSync(new URL('../../data/lime_messages.json', import.meta.url)));
 const friendData = JSON.parse(fs.readFileSync(new URL('../data/friends.json', import.meta.url)));
 const giftGear = JSON.parse(fs.readFileSync(new URL('../../data/equipment.json', import.meta.url))).equipment.filter(e => e.gift?.from);
-// 採用されたスキン（#5922）。載っていない5人は作り直し待ちで、贈り物はまだ無い。
+// 採用されたスキン（#5922・全19人確定）。
 const ADOPTED_SKIN_SUFFIX = { samechan: 'a', sumi: 'b', adam: 'a', tsumugi: 'a', ayatori: 'a', naru: 'b', minto: 'a', rio: 'a', kumicho: 'a', kuraudo: 'a', ageha: 'a', mashiro: 'a', noor: 'a', steve: 'a', volk: 'a', master_hookah: 'b', da_silva: 'a', sheikh: 'a', hiyori: 'a' };
 function assertMouthpieces(state, from, received = true) {
   const legacy = giftGear.find(e => e.gift.from === from);
@@ -90,7 +90,7 @@ async function check(name,run) {
 }
 const done = { id:'port-scene',visited:[] };
 
-await check('♥5: each finale unlocks its adopted mouthpiece skin once (pending five: no gift yet), preserving equipment and previous gifts', async f => {
+await check('♥5: each finale unlocks its adopted mouthpiece skin once (all 19 adopted, #5922), preserving equipment and previous gifts', async f => {
   const { BOND_FINALES, grantGift } = f.bonds;
   const { BOND_MOUTHPIECES, MOUTHPIECES, claimSkin, ownsSkin, equipSkin, equippedSkin } = f.skins;
   assert.deepEqual(Object.keys(BOND_MOUTHPIECES).sort(), Object.keys(ADOPTED_SKIN_SUFFIX).sort());
