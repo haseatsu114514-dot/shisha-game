@@ -780,7 +780,10 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-map.map-loading .vt-map-pan::before { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 42%, #3a2d55 0, #1d1529 55%, #110c18 100%); animation: vt-map-wait 1.2s ease-in-out infinite alternate; }
 @keyframes vt-map-wait { from { opacity: 0.55; } to { opacity: 1; } }
-.vt-map:not(.overview) .vt-map-img { mask-image: linear-gradient(#000 86%, transparent); }
+.vt-map:not(.overview) :is(.vt-map-img, .vt-map-lights) { mask-image: linear-gradient(#000 86%, transparent); }
+/* 店と目印の周りを残して、離れた家並みを暗くまとめる（map-lights.js） */
+.vt-map-lights { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.25s ease-out; }
+.vt-map.map-loading .vt-map-lights { opacity: 0; transition: none; }
 .vt-map.rain .vt-map-img:not([src*="_rain_"]) { filter: saturate(.65) brightness(.87); }
 .vt-map:not(.overview) .vt-weather { mask-image: linear-gradient(#000 74%, transparent); }
 .vt-map-pins { position: absolute; inset: 0; }
@@ -2540,6 +2543,13 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   }
 }
 .vt-shell[data-layout="full"][data-sheet="modal"] .vt-sheet-host:is(:has(.s-cfg), [data-tone="transfer"]) { inset: 0; }
+/* 売り場と商品の説明も画面の端まで（くじの売り場は専用の額縁のまま） */
+.vt-shell[data-layout="full"] .vt-sheet-host:is([data-kind="shop"], [data-tone="shop"]):not(:has(.s-kuji-row)) {
+  inset: 0;
+  .vt-sheet-pane > .rs-head { padding-top: env(safe-area-inset-top, 0px); background: var(--vt-plum); }
+  &[data-tone="shop"] .vt-sheet-pane > .rs-head { padding-block: calc(1.6 * var(--u) + env(safe-area-inset-top, 0px)) calc(1.4 * var(--u)); }
+  .vt-sheet-pane > .rs-foot { padding-bottom: max(calc(.35 * var(--u)), env(safe-area-inset-bottom, 0px)); }
+}
 
 /* 設定（#4696 オーナー「細かったり見づらい」）: 見出しは紫の太字、項目名は 1.5→1.7u の太字、
    押す所（段・ON/OFF・ミュート・セーブの引っ越し）は高さ 4.4→5.2u・字 1.7u、スライダーは高さ 5.2u・つまみは紫の縦長の札（標準の小さなつまみをやめる） */

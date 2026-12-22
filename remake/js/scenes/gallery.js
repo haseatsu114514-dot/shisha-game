@@ -182,8 +182,8 @@ export function openAwards() {
   return new Promise(resolve => {
     let closed = false, busy = false;
     const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "awards-close" }, onclick: () => close() });
-    const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", { text: "アワード" }), closeButton])]);
-    const overlay = el("div.gal-overlay", { dataset: { test: "awards-menu" } }, [box]);
+    const box = el("div.gal", [el("div.gal-head", [el("h2", { text: "アワード" }), closeButton])]);
+    const overlay = el("div.gal-overlay.gal-album", { dataset: { test: "awards-menu" } }, [box]);
     let panel = null;
     const draw = (focusAwardId = null) => {
       const keep = panel?.scrollTop || 0;

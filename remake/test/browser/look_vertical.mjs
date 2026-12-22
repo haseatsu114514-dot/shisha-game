@@ -2811,6 +2811,12 @@ await suite(suiteName, async (runCheck) => {
     const cue = dir => page.locator(`.vt-scroll-cue[data-${dir}]`);
     await page.locator(t("sheet-buy-mint")).waitFor({ timeout: 60000 });
     await cue("down").waitFor();
+    // 今の種類（すべて＋4属性）は横に送らずに全部見える（#5948）。
+    assert(await kinds.evaluate(node => node.scrollWidth <= node.clientWidth + 1), "every flavor kind is visible without scrolling sideways");
+    assert.equal(await cue("right").count(), 0);
+    // 種類の札が画面より長く並ぶ時の横の印は、札を広げて確かめる。
+    await page.addStyleTag({ content: ".vt-sheet-host .vt-sheet-pane .rs-btn.s-shop-filter { min-width: 34vw; }" });
+    await page.setViewportSize({ ...SHORT.viewport, height: SHORT.viewport.height - 1 });
     await cue("right").waitFor();
     assert.equal(await cue("up").count(), 0);
     assert.equal(await cue("left").count(), 0);
@@ -6454,6 +6460,13 @@ await suite(suiteName, async (runCheck) => {
       const position = id => page.locator(`.vt-pin[data-spot="${id}"]`).evaluate(pin => [pin.style.left, pin.style.top]);
       assert.deepEqual(await position("station"), ["23%", "39%"], "ホームの屋根");
       assert.deepEqual(await position("shishark"), ["48.5%", "62.5%"], "アーケード脇の店");
+      // 開いている店の前に灯りがあり、離れた家並みは陰に沈む（#5948 指摘15）
+      const lights = await page.locator(".vt-map-lights").evaluate(canvas => {
+        const at = (x, y) => [...canvas.getContext("2d").getImageData(Math.round(x / 100 * canvas.width), Math.round(y / 100 * canvas.height), 1, 1).data];
+        return { shop: at(16, 67), far: at(3, 97) };
+      });
+      assert(lights.shop[3] > 30 && lights.shop[0] > lights.shop[2], `tonari の店先に灯り: ${lights.shop}`);
+      assert(lights.far[3] > 50 && lights.far[2] > lights.far[0], `離れた家並みは陰: ${lights.far}`);
     };
     const ride = async (to, label) => {
       await openMapList(page);
