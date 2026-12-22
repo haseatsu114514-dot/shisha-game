@@ -326,7 +326,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-name.narration::after { opacity: 0; }
 .vt-name.place b { font-size: calc(2.4 * var(--u)); }
 .vt-map-objective { color: var(--acc); font: 700 max(11px, calc(1.3 * var(--u))) var(--gothic); white-space: nowrap; }
-.vt-shell[data-menu="card"] .vt-name.place b { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+/* 問いの見出しは、入らなければ2行にする。1行のままだと「中断したところから続けますか？」のような14字以上の問いが画面の右で切れる（全章の小窓・カードで共通） */
+.vt-shell[data-menu] .vt-name.place b { min-width: 0; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+.vt-shell[data-menu]:not([data-prompt]) .vt-name.place[data-long] b { font-size: calc(2.1 * var(--u)); letter-spacing: 0.04em; }
+.vt-shell[data-menu][data-prompt] .vt-name.place[data-long] { font-size: calc(2.05 * var(--u)); }
 .vt-glass { position: relative; min-height: calc(11.6 * var(--u)); padding: calc(1.5 * var(--u)) calc(1.8 * var(--u)) calc(1.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)); background: linear-gradient(180deg, #1e163299 0%, #0e0a18cc 100%); -webkit-backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5); backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5); box-shadow: 0 calc(1.6 * var(--u)) calc(3.2 * var(--u)) #000a, inset 0 calc(0.1 * var(--u)) 0 #ffffff3d, inset 0 calc(-0.1 * var(--u)) 0 #0006; }
 .vt-glass[hidden] { display: none; }
 .vt-glass[data-kind="narration"] { border-color: #ffffff1f; background: linear-gradient(180deg, #0e0a18b3, #0b0812d9); }
