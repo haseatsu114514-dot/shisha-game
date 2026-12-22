@@ -19,6 +19,13 @@ export function hasRivalWin(s, who) {
   return Number.isInteger(wonIn) && wonIn >= 1 && wonIn <= 5;
 }
 
+/** 初勝利とその章を残す。地図の一台勝負と、DAY7のなるへの勝利で同じ記録を使う。 */
+export function recordRivalWin(s, who, chapter = s.chapter || 1) {
+  s.flags ||= {};
+  (s.flags._battle_wins ||= {})[who] = true;
+  (s.flags._battle_chapter_wins ||= {})[who] = chapter;
+}
+
 // セーブ読込、旧周回パッケージ、盤の初期化で同じ処理を通す。v16の通常マスは位置も支払いも変えない。
 export function migratePersonLessons(s) {
   const g = s.growth;
