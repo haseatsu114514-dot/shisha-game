@@ -33,108 +33,98 @@
 #stage[data-portrait-scene] :is(.gal-tab,.gal-close,.gal-caption,.gal-viewer-tools .btn) { font-size: 22px; }
 #stage[data-portrait-scene] .gal-characters { max-height: 15%; overflow: auto; }
 
-/* タイトルから開くアルバム。日常メニューのアワードと来店帳には適用しない。 */
+/* タイトルから開くアルバム。日常メニューのアワードと来店帳には適用しない。
+   手帳と同じ濃紫の見出しと紙の面。枠は罫線だけにし、選んでいる札は紫で塗る（#5948）。 */
 #stage[data-portrait-scene] .gal-album {
-  --album-ink: #fff6ed;
-  --album-dim: #c9bdd5;
-  --album-gold: var(--title-gold);
-  --album-line: var(--title-line);
-  --album-night: var(--title-night);
-  --album-light: linear-gradient(110deg, #ffedbf, #f3bd7b);
+  --album-ink: var(--vt-plum);
+  --album-dim: var(--vt-dim);
+  --album-accent: var(--vt-violet);
+  --album-line: var(--vt-hairline);
   color: var(--album-ink);
-  background: var(--album-night);
+  background: var(--vt-paper);
   font-family: var(--font);
   font-variant-numeric: tabular-nums;
 
   .gal {
-    border: none; border-radius: 0; padding: max(12px, env(safe-area-inset-top)) 24px 0;
-    background:
-      radial-gradient(ellipse 92% 300px at 12% 0, #a457343b, transparent),
-      linear-gradient(180deg, #100b1b1a 0, #100b1b59 100px, #160f21 290px, transparent 100%),
-      var(--common-pattern) center -42px / auto no-repeat,
-      radial-gradient(ellipse at 85% 88%, #38213899, transparent 55%), var(--album-night);
-    color: inherit;
+    border: none; border-radius: 0; padding: 0 24px; background: var(--vt-paper); color: inherit;
   }
   .gal-icon { flex: none; width: 34px; height: 34px; }
-  .gal-head { align-items: center; min-height: clamp(116px, 11%, 158px); margin: 0; }
-  .gal-head h2 {
-    color: var(--album-ink); font: 700 52px/1.14 "Suien Title Mincho", Georgia, serif;
-    letter-spacing: .095em; text-shadow: 0 2px 12px #140a18;
+  .gal-head {
+    align-items: center; margin: 0 -24px; padding: max(12px, env(safe-area-inset-top)) 24px 12px; min-height: 104px;
+    background: var(--vt-plum);
   }
-  .gal-head h2 small {
-    display: flex; align-items: center; gap: 14px; margin-top: 6px;
-    font: 700 22px/1.35 var(--font); letter-spacing: .22em; color: var(--album-gold);
-  }
-  .gal-head h2 small::after { content: ""; flex: 1; height: 18px; background: var(--title-filigree); }
+  .gal-head h2 { color: white; font: 700 42px/1.3 var(--font); letter-spacing: .04em; }
   .gal-close, .gal-characters, .gal-reset, .gal-viewer :is(.btn, button) {
     display: inline-flex; gap: 8px; align-items: center; justify-content: center;
-    min-height: 88px; padding: 10px 20px; border-radius: 8px;
-    border: 1px solid var(--album-line); background: #191426cf;
+    min-height: 88px; padding: 10px 20px; border-radius: var(--vt-corner);
+    border: 1px solid var(--album-line); background: white;
     color: var(--album-ink); font: 700 24px/1.4 var(--font); cursor: pointer;
   }
-  .gal-close { padding-inline: 13px 19px; }
-  .gal-close .gal-icon, .gal-characters .gal-icon, .gal-viewer-nav .gal-icon { color: var(--album-gold); }
+  .gal-close { padding-inline: 13px 19px; border-color: transparent; min-height: 80px; }
+  .gal-viewer-nav .gal-icon { color: var(--album-accent); }
+  /* 見出しの下の段。選んでいる側だけ紙の色にして、下の面とつなぐ。 */
   .gal-switch {
     flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
-    margin: 0;
+    margin: 0 -24px; padding: 0 24px; background: var(--vt-plum);
   }
   .gal-switch button {
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-    min-height: 88px; padding: 0; border: none; border-radius: 0; color: var(--album-dim);
-    background: none; font-size: 25px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 88px; padding: 0; border: none; border-radius: 0; color: #e7dafa;
+    background: none; font-size: 26px; font-weight: 700;
   }
-  .gal-switch button[aria-pressed="true"] {
-    color: #ffe7ae; background: var(--title-selection); text-shadow: 0 1px 4px #060312;
-  }
+  .gal-switch button[aria-pressed="true"] { color: var(--vt-plum); background: var(--vt-paper); box-shadow: inset 0 8px var(--vt-violet); }
   .gal-collection {
     flex: none; align-items: center; justify-content: space-between;
     gap: 8px 18px; padding: 18px 0; font-size: 22px; color: var(--album-dim);
   }
   .gal-progress { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 10px; flex: 1 1 340px; }
-  .gal-rate, .gal-complete { color: var(--album-gold); font-size: 26px; }
-  .gal-progress span { text-align: right; }
-  .gal-meter {
-    grid-column: 1 / -1; height: 8px; border-radius: 8px;
-    background: var(--album-light) 0 0 / var(--rate) 100% no-repeat, #554456;
+  .gal-rate, .gal-complete { color: var(--album-ink); font-size: 28px; }
+  /* 分母は下の札と同じ数なので、画面では率だけを出し、件数は読み上げに残す。 */
+  .gal-progress span, .gal-lock-count {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
   }
-  .gal-characters { position: relative; margin: 0; max-height: none; padding-inline: 13px 18px; min-width: 192px; }
+  .gal-meter {
+    grid-column: 1 / -1; height: 10px;
+    background: linear-gradient(var(--album-accent) 0 0) 0 0 / var(--rate) 100% no-repeat, var(--vt-wash);
+  }
+  .gal-characters { position: relative; margin: 0; max-height: none; padding-inline: 18px; min-width: 192px; }
   .gal-characters::after, .gal-grid summary::after {
     content: ""; width: 12px; height: 12px; margin: 0 2px 6px 5px;
-    border: solid var(--album-gold); border-width: 0 3px 3px 0; transform: rotate(45deg);
+    border: solid var(--album-accent); border-width: 0 3px 3px 0; transform: rotate(45deg);
   }
   .gal-characters select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .gal-characters.filtered { border-color: var(--album-gold); color: var(--album-gold); }
-  .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 0 0 18px; overflow: visible; }
+  .gal-characters.filtered { border-color: var(--album-accent); color: var(--album-accent); }
+  .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0 0 18px; padding: 0; overflow: visible; border-block: 1px solid var(--album-line); }
   .gal-tab {
-    border-radius: 8px; border-color: var(--album-line); padding: 8px 0;
+    border: 0; border-radius: 0; padding: 8px 0;
     min-height: 96px; font-size: 24px; font-weight: 700; line-height: 1.4;
-    color: var(--album-ink); background: #211829;
+    color: var(--album-ink); background: none;
   }
   .gal-tab small { display: block; color: var(--album-dim); }
-  .gal-tab[aria-selected="true"] {
-    border-color: var(--album-gold); background: var(--title-bronze); color: #fff0c6;
-    box-shadow: inset 0 0 15px #eaa25633;
-  }
+  .gal-tab[aria-selected="true"] { background: var(--album-accent); color: white; }
   .gal-tab[aria-selected="true"] small { color: inherit; }
   .gal-grid, .gal-awards {
     /* 縦画面共通のスクロール位置表示は、札と重ならないよう右端の余白に出す。 */
     gap: 16px; margin-right: -23px; padding: 4px 23px max(24px, env(safe-area-inset-bottom)) 0;
     overscroll-behavior: contain; scrollbar-width: none;
   }
-  .gal-awards { padding-top: 20px; }
-  .gal-award-summary, .gal-award-section {
-    background: linear-gradient(105deg, #45302c, #211829 70%); border: 1px solid var(--album-line);
-  }
-  .gal-award-summary strong, .gal-award-section { color: var(--album-gold); }
-  .gal-award { background: linear-gradient(110deg, #362130, #191323); }
-  .gal-award.locked { background: #17111fee; border-color: #f6ce8c38; }
-  .gal-award.locked :is(.gal-award-tier, .gal-award-cond) { color: var(--album-dim); }
+  /* 紙の上で読める濃さの、銅・銀・金・白金。 */
+  .gal-awards { padding-top: 20px; --award-bronze: #9a4a16; --award-silver: #56627a; --award-gold: #8a5a00; --award-platinum: #6b3fc0; }
+  .gal-award-summary, .gal-award-section { background: var(--vt-wash); border: 0; }
+  .gal-award-summary, .gal-award-section { border-radius: var(--vt-corner); }
+  .gal-award-summary strong, .gal-award-section, .gal-award-name { color: var(--album-ink); }
+  .gal-award-toggle::after { border-color: var(--album-accent); }
+  .gal-award-detail[open] > .gal-award-toggle { background: var(--vt-wash); }
+  .gal-award-detail-body { border-color: var(--album-line); }
+  .gal-award :is(.gal-award-cond, .gal-award-claimed, .gal-award-claim-note) { color: var(--album-dim); }
+  .gal-award { color: var(--album-ink); background: white; border-color: var(--album-line); border-radius: var(--vt-corner); }
+  .gal-award.locked { background: none; border-color: var(--album-line); }
+  .gal-award.locked :is(.gal-award-name, .gal-award-tier, .gal-award-cond) { color: var(--album-dim); }
   .gal-award-tiers span, .gal-award-tier, .gal-award-cond, .gal-award-reward, .gal-award-claim-note { font-size: 24px; }
   .gal-grid { align-items: start; }
   .gal-cell {
     display: flex; flex-direction: column; height: auto; aspect-ratio: auto;
-    border: 1px solid var(--album-line); border-radius: 12px;
-    background: linear-gradient(#100e1b 70%, #271e34); box-shadow: 0 6px 14px #06030b77;
+    border: 1px solid var(--album-line); border-radius: var(--vt-corner); background: white; box-shadow: none;
   }
   .gal-cell:only-of-type { grid-column: 1 / -1; justify-self: center; }
   .gal-cell:only-of-type:not([data-kind="still"]) { width: 60%; }
@@ -143,7 +133,7 @@
   .gal-cell .gal-doodle-thumb { max-width: 79%; aspect-ratio: 640 / 1080; }
   .gal-caption {
     position: relative; width: 100%; padding: 12px 8px; font-size: 23px; line-height: 1.4;
-    background: #241a30; color: var(--album-ink); overflow-wrap: anywhere;
+    background: white; color: var(--album-ink); overflow-wrap: anywhere;
   }
   .gal-note, .gal-empty {
     grid-column: 1 / -1; margin: 10px 0 0; padding: 15px;
@@ -155,71 +145,60 @@
     position: relative; display: grid; align-content: center;
     min-height: clamp(182px, calc(var(--stage-h) - 952px), 294px); padding: 8px 0 8px 245px;
     margin: 0; text-align: left; font-size: 24px; color: var(--album-ink);
-    background: radial-gradient(ellipse at 20% 50%, #b85b652c, transparent 62%);
   }
   :is(.gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note)::before,
   :is(.gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note)::after {
     content: ""; position: absolute; top: 50%; left: 24px; width: 143px; height: 110px;
-    border: solid #f3e7d2; border-width: 6px 6px 20px;
+    border: solid white; border-width: 6px 6px 20px;
     background: center / cover url("../img/backgrounds/bg_street_night.webp");
-    box-shadow: 0 8px 17px #03010899; transform: translateY(-59%) rotate(-13deg);
+    box-shadow: 0 3px 9px #21123666; transform: translateY(-59%) rotate(-13deg);
   }
   :is(.gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note)::after {
     left: 65px; transform: translateY(-41%) rotate(9deg); background-image: url("../img/backgrounds/bg_cafe_night.webp");
   }
   .gal-reset { grid-column: 1 / -1; justify-self: center; }
   .gal-lock-group, .gal-route-records {
-    grid-column: 1 / -1; color: var(--album-ink);
-    background: linear-gradient(105deg, #31222c, #1b1424 68%);
-    border-block: 1px solid var(--album-line);
+    grid-column: 1 / -1; color: var(--album-ink); background: none; border-block: 0 solid var(--album-line); border-bottom-width: 1px;
   }
-  .gal-lock-group[open], .gal-route-records[open] {
-    background: linear-gradient(110deg, #402831, #1b1424 68%);
-    border-color: var(--album-gold);
-  }
+  .gal-lock-group:not(.gal-lock-group + .gal-lock-group) { border-top-width: 1px; }
+  .gal-lock-group + .gal-lock-group { margin-top: -16px; }
   :is(.gal-route-records, .gal-lock-group) summary {
-    display: flex; align-items: center; gap: 20px; min-height: clamp(128px, calc(var(--stage-h) * .119), 164px);
-    padding: 14px 24px; cursor: pointer; list-style: none; font-size: 26px;
+    display: flex; align-items: center; gap: 20px; min-height: 96px;
+    padding: 10px 14px; cursor: pointer; list-style: none; font-size: 26px;
   }
   summary::-webkit-details-marker { display: none; }
   .gal-grid details[open] > summary::after { transform: translateY(6px) rotate(225deg); }
-  .gal-lock-art {
-    display: grid; place-items: center; width: 84px; height: 84px; color: var(--album-gold);
-    background: radial-gradient(closest-side, color-mix(in srgb, currentColor 15%, transparent), transparent);
-  }
-  .gal-lock-art .gal-icon { width: 66px; height: 66px; stroke-width: 1.4; filter: drop-shadow(0 2px 3px #0c0418); }
-  .gal-lock-group:is([data-kind="cheki"], [data-kind="purikura"]) .gal-lock-art { transform: rotate(-9deg); }
-  .gal-lock-label { display: grid; gap: 5px; }
+  .gal-lock-label { display: flex; align-items: baseline; gap: 16px; flex: 1; }
   .gal-lock-label strong { font-size: 28px; letter-spacing: .055em; }
-  .gal-lock-label small, .gal-lock-count { font-size: 23px; color: var(--album-dim); }
-  .gal-lock-count { color: var(--album-gold); margin-left: auto; }
-  .gal-lock-group ul { list-style: none; margin: 0 24px 14px; padding: 0; border-top: 1px solid #ffffff24; }
+  .gal-lock-label small { font-size: 23px; color: var(--album-dim); }
+  .gal-lock-group ul { list-style: none; margin: 0 24px 14px; padding: 0; border-top: 1px solid var(--album-line); }
   .gal-lock-group li, .gal-route-record {
     display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
     padding: 14px 8px; font-size: 23px;
   }
-  .gal-lock-group li + li, .gal-route-record { border-top: 1px solid #ffffff17; }
-  .gal-lock-group li b { color: var(--album-gold); }
+  .gal-lock-group li + li, .gal-route-record { border-top: 1px solid var(--album-line); }
+  .gal-lock-group li b { color: var(--album-accent); }
   .gal-route-records summary { min-height: 80px; justify-content: space-between; }
   .gal-route-record { flex-wrap: wrap; margin-inline: 22px; }
   .gal-route-record p { margin: 0; color: var(--album-dim); }
-  .gal-viewer { color: var(--album-ink); background: radial-gradient(ellipse at top right, #2e1b36, #0c0913 65%); }
+  /* 作品を見る面だけは、絵が主役になるよう濃紫のまま。 */
+  .gal-viewer { color: white; background: var(--vt-plum); }
   .gal-viewer-tools, .gal-viewer-nav {
-    display: flex; align-items: center; gap: 14px; padding: 20px; background: #191224c9;
-    border-bottom: 1px solid var(--album-line); color: inherit; font-size: 24px;
+    display: flex; align-items: center; gap: 14px; padding: 20px; background: none;
+    border-bottom: 1px solid var(--vt-night-line); color: inherit; font-size: 24px;
   }
   .gal-viewer-tools { padding-top: max(24px, env(safe-area-inset-top)); }
-  .gal-viewer-tools strong { flex: 1 1 250px; font-size: 27px; color: var(--album-ink); }
+  .gal-viewer-tools strong { flex: 1 1 250px; font-size: 27px; color: inherit; }
   .gal-viewer-tools:has(> :nth-child(3)) strong { flex-basis: 100%; }
   .gal-viewer-nav {
-    padding-bottom: max(24px, env(safe-area-inset-bottom)); border: solid var(--album-line);
-    border-width: 1px 0 0; justify-content: space-between; color: var(--album-gold);
+    padding-bottom: max(24px, env(safe-area-inset-bottom)); border: solid var(--vt-night-line);
+    border-width: 1px 0 0; justify-content: space-between;
   }
   .gal-viewer-nav[hidden] { display: none; }
   .gal-viewer-nav button { min-height: 88px; }
   .gal-viewer-content:not(:has(.gal-comic-scroll)) { touch-action: pan-y pinch-zoom; }
-  :is(button, summary):focus-visible, .gal-characters:focus-within { outline: 4px solid #ffdfa2; outline-offset: -4px; }
-  :is(button:not(:disabled), summary):active { filter: brightness(1.2); }
+  :is(button, summary):focus-visible, .gal-characters:focus-within { outline: 4px solid var(--vt-amber); outline-offset: -4px; }
+  :is(button:not(:disabled), summary):active { opacity: .75; }
 }
 
 #stage[data-portrait-scene] :is(.ri-panel,.rn-panel) { width: calc(100% - 32px); max-height: calc(100% - 48px); overflow: auto; }

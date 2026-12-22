@@ -1,9 +1,22 @@
-/* 水煙前線 / 縦画面の共通色。紫のインク、生成りの紙、炭火の琥珀。 */
-.vt-shell, .vt-affinity-layer {
+/* 水煙前線 / 縦画面の共通色。紫のインク、生成りの紙、炭火の琥珀（#5948。使い分けは docs/spec/ui_paper_lavender.md の「縦画面の基準」）。
+   琥珀はその画面でいちばん押してほしい1か所だけ。光とぼかしは火・炭・当たりの演出だけに使う。 */
+/* 手帳・日付・レベルの英数字の見出し。端末の標準書体に任せると機種ごとに形が変わるので同梱する。
+   作り方: remake/fonts/ で @fontsource/barlow-condensed の latin-900-italic を pyftsubset --unicodes=U+0020-007E,U+00A5,U+00D7,U+203A --layout-features=kern,tnum,liga */
+@font-face { font-family: "Suien Poster"; src: url("../fonts/BarlowCondensed-Poster.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+:root[data-vt="on"], .vt-shell, .vt-affinity-layer {
   --vt-plum: #211236;
   --vt-violet: #6032b5;
   --vt-paper: #fffef9;
   --vt-amber: #ffb032;
+  --vt-lilac: #c3b0ff;
+  --vt-wash: #efe7ff;       /* 紙の上の、選んでいない札 */
+  --vt-hairline: #d4c3ea;   /* 紙の上の罫線 */
+  --vt-dim: #584379;        /* 紙の上の補足の字 */
+  --vt-night-line: #c3b0ff33; /* 濃紫の上の罫線 */
+  --vt-corner: 2px;
+  /* 選択中の印: 生成りの帯の左に紫の帯 */
+  --vt-pick: linear-gradient(90deg, var(--vt-violet) 0 .42em, var(--vt-paper) .42em);
+  --vt-poster: "Suien Poster", "Suien Gothic", sans-serif;
   --vt-gold: #ffe477;
   --vt-heart: #ff578a;
   --vt-arrive: cubic-bezier(.22,.62,.25,1);
@@ -14,7 +27,7 @@
   --ink: var(--vt-plum);
   --ember: var(--vt-amber);
   --dots: radial-gradient(#ffffff2b .8px, transparent 1.1px) 0 0 / 4px 4px;
-  --poster: "DejaVu Sans", "Arial Black", Arial, sans-serif;
+  --poster: var(--vt-poster);
 }
 
 /* 札の時計を読み込み中に止める。会話中は下端を台詞のすぐ上に合わせる。 */
@@ -67,8 +80,8 @@
 }
 .vt-ink-title {
   display: block; width: fit-content; padding: .13em .65em .16em .42em;
-  color: var(--ink); font: italic 1000 calc(1.72 * var(--u))/1 var(--poster);
-  letter-spacing: -.055em; background: var(--vt-paper); transform: rotate(-2deg);
+  color: var(--ink); font: italic 900 calc(2.1 * var(--u))/1 var(--poster);
+  letter-spacing: .02em; background: var(--vt-paper); transform: rotate(-2deg);
   clip-path: polygon(0 5%, 100% 0, 94% 100%, 3% 95%);
 }
 .vt-ink-title i { display: inline-block; animation: vt-ink-press .36s ease-out calc(170ms + 34ms * var(--i)) backwards; }
@@ -91,9 +104,9 @@
 }
 .vt-reward[data-kind="level"].special .vt-ink-title { background: #d9abff; transform: rotate(-4deg); }
 .vt-level-copy { position: relative; margin-left: 4%; padding-top: .15em; }
-.vt-level-count { display: flex; align-items: center; gap: .35em; padding-left: .45em; font: italic 900 calc(1.78 * var(--u))/1 var(--poster); }
+.vt-level-count { display: flex; align-items: center; gap: .35em; padding-left: .45em; font: italic 900 calc(2.2 * var(--u))/1 var(--poster); }
 .vt-level-count span { color: var(--ember); }
-.vt-new-level { font-size: 1.68em; letter-spacing: -.04em; color: var(--gold); text-shadow: 2px 2px #a72b12; animation: vt-ink-land .5s ease-out .42s backwards; }
+.vt-new-level { font-size: 1.68em; letter-spacing: 0; color: var(--gold); text-shadow: 2px 2px #a72b12; animation: vt-ink-land .5s ease-out .42s backwards; }
 .vt-eye-cut {
   position: absolute; inset: -7% 72% 6% -1%; z-index: 0; transform: rotate(-6deg);
   background: url("../img/ui/conversation_cutin/hajime_resolve.webp") center 47% / 159% auto no-repeat,
@@ -112,14 +125,14 @@
 }
 .vt-fire-reward strong {
   flex: none; grid-column: 1 / -1; min-width: 100%; margin-right: .5em; text-align: center; white-space: nowrap;
-  font: italic 900 max(12px, 1.2 * var(--u))/1.2 var(--poster); letter-spacing: -.04em;
+  font: italic 900 max(13px, 1.45 * var(--u))/1.2 var(--poster); letter-spacing: .02em;
 }
 .vt-fire-reward small { font-size: max(12px, 1.3 * var(--u)); text-align: center; text-wrap: balance; }
 @media (max-width: 360px), (max-height: 610px) {
   .vt-fire-reward strong { font: italic 700 12px/1.15 var(--font); letter-spacing: -.03em; }
 }
 .vt-fire-count {
-  display: flex; align-items: center; gap: .24em; font: italic 900 calc(2.1 * var(--u))/1 var(--poster);
+  display: flex; align-items: center; gap: .24em; font: italic 900 calc(2.5 * var(--u))/1 var(--poster);
   animation: vt-ink-press .4s ease-out calc(.57s + var(--i) * 100ms) backwards;
 }
 .vt-fire-count .hidane-icon { width: 1.1em; height: 1.1em; filter: drop-shadow(0 0 4px var(--hc)); }
@@ -202,7 +215,8 @@
 .vt-shell[data-notebook] .vt-hud {
   background: var(--vt-halftone), linear-gradient(113deg, #47227d, #1a092f 34% 55%, #9657fe 55.2% 56%, #4b1e91 56.2% 66%, #180932 66.2%);
 }
-.vt-shell[data-notebook] .vt-hud:has(.vt-index-art) .vt-where b {
+/* 画面名は「MENU」1つ。今のページは下の見出し札が示す（#5948）。周回数がある時だけ横に出す。 */
+.vt-shell[data-notebook]:not([data-notebook-cycle]) .vt-where b {
   position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
 }
 .vt-index-art {
@@ -497,7 +511,7 @@ body .vt-autosave:not(:empty)::after {
 /* 夜明け。幅720の縦の舞台で、部屋の窓から街と日付へ一枚につなぐ。 */
 .mo-portrait.tr-dawn .tr-dawn-card {
   --night: #170f2d; --morning: #ffb354; --sky: #ff7270; --light: #ffefac;
-  --date-accent: #ffe477; --display: "DejaVu Sans", "Arial Black", Arial, sans-serif;
+  --date-accent: #ffe477; --display: var(--vt-poster);
   inset: 52% 0 .1%; align-content: start; gap: 0; color: #fff9e9; text-shadow: none;
 }
 .mo-portrait.tr-dawn .tr-dawn-card::before {
@@ -547,8 +561,8 @@ body .vt-autosave:not(:empty)::after {
 }
 .mo-portrait .tr-dawn-day small {
   padding: 0 14px 5px 6px; position: relative; color: #fffbed;
-  font: 900 112px/1 var(--display); letter-spacing: -.085em;
-  transform: skew(-12deg); -webkit-text-stroke: 3px; text-shadow: 0 9px #6335b9;
+  font: italic 900 132px/1 var(--display); letter-spacing: .01em;
+  -webkit-text-stroke: 3px; text-shadow: 0 9px #6335b9;
 }
 .mo-portrait .tr-dawn-day.chapter-label small { font: 900 66px/1 var(--font); letter-spacing: -.05em; }
 .mo-portrait .tr-dawn-day small::before {
@@ -557,13 +571,13 @@ body .vt-autosave:not(:empty)::after {
   clip-path: polygon(0 16%, 100% 74%, 0 100%);
 }
 .mo-portrait .tr-dawn-day > .tr-flip {
-  overflow: visible; font: 900 310px/.96 var(--display); letter-spacing: -.09em; color: var(--date-accent);
-  transform: skewX(-10deg) scaleY(1.16); margin-right: .1em; margin-top: -.14em;
+  overflow: visible; font: italic 900 350px/.85 var(--display); letter-spacing: -.01em; color: var(--date-accent);
+  margin-right: .1em; margin-top: -.14em;
   -webkit-text-stroke: 12px var(--night); paint-order: stroke fill;
   filter: drop-shadow(-6px 8px #ff8d36) drop-shadow(-9px 9px var(--night));
 }
-.mo-portrait .tr-dawn-day > .tr-flip[data-digits="2"] { font-size: 270px; }
-.mo-portrait .tr-dawn-day > .tr-flip:not([data-digits="1"], [data-digits="2"]) { font-size: 194px; }
+.mo-portrait .tr-dawn-day > .tr-flip[data-digits="2"] { font-size: 330px; }
+.mo-portrait .tr-dawn-day > .tr-flip:not([data-digits="1"], [data-digits="2"]) { font-size: 250px; }
 .mo-portrait .tr-dawn-day > .tr-flip > i:not(:only-child):first-child { color: #e7dafa; }
 .mo-portrait .tr-dawn-rule {
   width: 600px; height: 19px; background: #ffbd46; rotate: -6deg; margin: -3px 0 17px;
@@ -575,6 +589,6 @@ body .vt-autosave:not(:empty)::after {
   max-width: 94%; justify-content: center; align-items: center; font-size: 29px; min-height: 76px;
   clip-path: polygon(2% 0, 100% 6%, 98% 94%, 0 100%);
 }
-.mo-portrait .tr-dawn-sub > .tr-flip { color: #53219b; font: italic 900 1.48em/1.1 var(--display); letter-spacing: -.07em; }
+.mo-portrait .tr-dawn-sub > .tr-flip { color: #53219b; font: italic 900 1.7em/1 var(--display); letter-spacing: 0; padding-inline: .08em; }
 .mo-portrait.tr-dawn .date-sky { margin-top: 32px; font-size: 33px; rotate: -3deg; }
 .mo-portrait.tr-dawn .tr-dawn-icon { width: 52px; height: 52px; }

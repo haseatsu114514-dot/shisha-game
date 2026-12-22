@@ -487,7 +487,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     const awardCount = unclaimedAwardCount();
     const cycle = cycleBadgeText(state);
     if (sheet) {
-      sheet.status = [["メニュー", cycle].filter(Boolean).join("\n"), ""];
+      sheet.status = [cycle || "メニュー", ""];
       sheet.keys = [
         ...MENU_TABS.map(({ id, label }) => ({
           id: `tab-${id}`, label, pressed: false,
