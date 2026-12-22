@@ -59,8 +59,7 @@ export const STATE_KEY_RULES = {
   relationshipMemories: { verdict: "reset", note: "§2.2" },
   relationshipDigests: { verdict: "reset", note: "§2.2。交流の思い出と同じく周回で消す（#5332）" },
   trpg: { verdict: "conditional", note: "在庫・所持・クリア・シフトは引き継ぐ。部活（club）は加入が人物イベント依存のためリセット（§2.1）" },
-  recipes: { verdict: "carry", note: "発見レシピ（§2.1）" },
-  ownRecipes: { verdict: "carry", note: "自分で組んで名前をつけた一杯（RCP01）。発見レシピと同じ帳面なので一緒に引き継ぐ" },
+  ownRecipes: { verdict: "carry", note: "オリジナルレシピ（自分で組んで名前をつけた一杯・RCP01）。サンプルレシピは、引き継いだ葉（flavors）で決まる" },
   keepsakes: { verdict: "conditional", note: "人物由来（撮影・贈答）はリセット。それ以外は引き継ぐ（§2.1）" },
   best: { verdict: "carry", note: "練習ドリルの自己ベスト（§2.1）" },
   rehearsal: { verdict: "reset", note: "§2.1" },
@@ -153,7 +152,6 @@ export const FLAG_EXACT_RULES = [
   ["_c_station_registered", "unlock"],
   ["_c_station_rumors", "progression"], // 全国のC.STATIONで共有する、今の周回で聞いた噂
   ["_cafe_idea_wait", "pending"],
-  ["_tried_mix_notes", "progression"],
   ["_cafe_introduced", "progression"],
   ["_ch1_cleared", "progression"],
   ["_ch1_day2_shift_done", "progression"],
@@ -560,7 +558,6 @@ export const FLAG_EXACT_RULES = [
   ["_hole_outer24_unlocked", "unlock"],
   ["_home_shisha_day", "progression"],
   ["_home_lavender_sleep", "progression"],
-  ["_home_research", "progression"], // 家シーシャの研究ノート（まだ見つけていないレシピへの気づき・daily/home-research.js・HSN06）。見つけたレシピ（recipes）は持ち越す
   ["_dense_pack_legacy", "unlock"],
   ["_dubai_bonds", "progression"], // 太陽・シェイクの段階・手紙の既読（chapters/dubai-bonds.js）
   ["_home_tonight", "progression"],
@@ -680,8 +677,8 @@ export const FLAG_EXACT_RULES = [
   ["_kuraudo_purikura_after", "person"],
   ["_kuraudo_trpg_introduced", "person"],
   ["_rest_after_tournament", "progression"],
-  ["_recipe_home_day", "progression"], // 家シーシャの途中でひらめいた日（daily/recipe-encounters-model.js・RCE06）
-  ["_recipe_meet_day", "progression"], // 日常・他の店でレシピを知った最後の日（daily/recipe-encounters-model.js・RCE01）
+  ["_mix_idea_day", "progression"], // 日常で配合の話を読んだ最後の日（daily/mix-ideas-model.js・RCE01）
+  ["_mix_idea_home_day", "progression"], // 家シーシャの途中で思いついた最後の日（同・RCE06）
   ["_recipe_sample_guide", "progression"], // サンプルレシピへの案内を出した（daily/shop.js・#5265）
   ["_rio_sample", "person"],
   ["_rio_sample_received", "person"],
@@ -914,7 +911,6 @@ export const FLAG_FAMILY_RULES = [
   ["_ch3_read_*", "progression"],
   ["_eve_reflect_*", "progression"], // 大会前夜の内省（心得の盤 SPEC 2.8）。章ごとに1回
   ["_ch3_trial_*", "progression"],
-  ["_cafe_recall_*", "progression"],
   ["_city_guest_count_*", "progression"], // 繰り返しの来店の巡回の位置（daily/city-guests.js・RVE07）
   ["_city_guest_seen_*", "progression"],
   ["_cinema_seen_*", "progression"], // 路地裏シネマで観た作品（core/cinema-discovery.js）。周回では最初から観直す
@@ -934,11 +930,11 @@ export const FLAG_FAMILY_RULES = [
   ["_lime_reply_nudged_*", "progression"],
   ["_lover_*", "person"],
   ["_mastery_practice_*", "progression"],
+  ["_mix_idea_read_*", "progression"], // 読んだ配合の話（daily/mix-ideas-model.js）。次の周回ではまた読める
   ["_met_*", "person"],
   ["_noor_story_*", "person"], // #3081 カフェ・オアシスの物語。未読を周回へ持ち越さない
   ["_morning_*", "progression"],
   ["_note_*", "progression"],
-  ["_recipe_return_*", "person"], // 名前を付けた一台を、配合を教えてくれた人に返した（daily/recipe-finds-model.js・#2020 G）。ヒントのメモ（_note_*）と同じく周回では持ち越さない
   ["_outing_done_*", "person"],
   ["_rescheduled_*", "pending"],
   ["_samechan_date_*", "person"],
@@ -1004,7 +1000,6 @@ export function buildCarryPackage(s) {
   data.ramuneStock = cleanRamuneStock(s?.ramuneStock);
   data.flavorMastery = clone(s?.flavorMastery ?? {});
   data.flavorLessons = clone(s?.flavorLessons ?? []);
-  data.recipes = clone(s?.recipes ?? {});
   data.ownRecipes = clone(s?.ownRecipes ?? []);
   data.goods = clone(s?.goods ?? []);
   // くじ: 第5章の限定台くじ（KJ05）の箱は持ち越さない。くじ券（kujiTickets・GCH25）は持ち越す

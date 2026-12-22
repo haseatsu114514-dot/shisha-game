@@ -16,11 +16,10 @@ await suite("craft-layout-2190", async check => {
       window.layoutSteps = steps;
     });
     for (const mode of ["tutorial", "rehearsal"]) {
-      // The observed first mix is lemon + mint. The rehearsal uses a recipe already in the book
-      // (lemon + lime, 二口目のライム; 氷レモネード was dropped on 2026-12-04, HSN07).
+      // The rehearsal follows a sample recipe (lime + lemon); nothing on this screen says so (RCE08).
       const leaves = mode === "rehearsal" ? ["lemon", "lime"] : ["lemon", "mint"];
       await page.evaluate(async ({ mode, leaves }) => {
-        if (mode === "rehearsal") window.__remake.state.recipes.lime_second_puff = { day: 1 }; // 旧セーブの記録
+        if (mode === "rehearsal") window.__remake.state.flavors.push("lime"); // その葉のサンプルはレシピ帳に載っている
         window.layoutCS = layoutSession.newSession(mode);
         // Use real controls for its quantities.
         layoutCS.orderFlavorIds = leaves;
@@ -33,26 +32,20 @@ await suite("craft-layout-2190", async check => {
         for (let n = 0; n < 6; n++) await page.locator(`[data-test="mix-plus-${id}"]`).click();
       }
       if (mode === "rehearsal") {
-        assert.equal(await page.locator(".recipe-line").textContent(), "", "6:6 is too far from the 3:1 recipe");
         for (let n = 0; n < 2; n++) {
           await page.locator('[data-test="mix-minus-lime"]').click();
           await page.locator('[data-test="mix-plus-lemon"]').click();
         }
       }
-      const name = await page.locator(".recipe-line").textContent();
-      if (mode === "tutorial") assert.equal(name, "");
-      else assert.match(name, /二口目のライム/);
+      assert.doesNotMatch(await page.locator(".mix").innerText(), /📖|追いかけるライム/, `${mode}: a matching sample is not announced`);
       // Reserve the scrollbar width even on hosts using overlay scrollbars.
       await page.locator(".mix-side").evaluate(node => { node.style.scrollbarGutter = "stable"; });
       const layout = await page.locator(".mix-side").evaluate(side => {
-        const recipe = side.querySelector(".recipe-line");
-        const s = side.getBoundingClientRect(), r = recipe.getBoundingClientRect();
-        return { side: s.toJSON(), recipe: r.toJSON(), scrollWidth: side.scrollWidth, clientWidth: side.clientWidth, scrollTop: side.scrollTop };
+        return { scrollWidth: side.scrollWidth, clientWidth: side.clientWidth, scrollTop: side.scrollTop };
       });
       assert.equal(layout.scrollTop, 0);
       assert(layout.scrollWidth <= layout.clientWidth + 1, `${mode}: sideways overflow ${JSON.stringify(layout)}`);
-      if (mode === "rehearsal") assert(inside(layout.recipe, layout.side), `${mode}: detected recipe hidden ${JSON.stringify(layout)}`);
-      // Longer explanation remains reachable; fixing the recipe must not disable its scroll.
+      // Longer explanation remains reachable.
       await page.locator('.mix-taste [data-test="mix-mastery-summary"]').click();
       await page.locator(".mix-side").evaluate(node => { node.scrollTop = node.scrollHeight; });
       const explanation = await page.locator(".mix-taste .flavor-guide-more p").last().evaluate(node => {
@@ -63,13 +56,11 @@ await suite("craft-layout-2190", async check => {
       assert(inside(explanation.rect, explanation.scroller), `${mode}: last explanation unreachable`);
       await page.locator('[data-test="mix-ok"]').click();
       await page.evaluate(() => window.layoutMixDone);
-      if (mode === "tutorial") assert.deepEqual(await page.evaluate(() => window.__remake.state.recipes), {});
     }
   }, { viewport });
 
-  // HSN10（2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」）: 大会で割合の目安に近い配合を作ったら、その一台が
-  // レシピ帳に載る（家シーシャと同じ ±10ポイントの幅）。練習（UXC04）・遠い割合・味覚不調の間は載らない。
-  await check("tournament-ratio-discovery", async page => {
+  // RCE08（2026-12-22）: 大会でサンプルレシピどおりに作っても、発見の通知は出ず、点も変わらない。
+  await check("tournament-sample-mix-is-not-announced", async page => {
     const make = (setup) => page.evaluate(async ({ mode, grams, chapter, distant }) => {
       const core = await import("./js/core/state.js");
       const session = await import("./js/craft/session.js"), steps = await import("./js/craft/steps.js");
@@ -78,45 +69,25 @@ await suite("craft-layout-2190", async check => {
       s.flavorStock = Object.fromEntries(Object.keys(grams).map((id) => [id, 50]));
       s.flavors = Object.keys(grams);
       session.craftTest.auto = null;
-      const cs = session.newSession(mode);
+      const cs = window.sampleCs = session.newSession(mode);
       cs.orderFlavorIds = Object.keys(grams);
       session.openBench(cs);
       await session.waitBenchReady(cs);
-      window.discoveryMix = steps.stepMix(cs);
+      window.sampleMix = steps.stepMix(cs);
     }, setup).then(async () => {
       if (setup.chapter === 2) assert.equal(await page.locator(".reg-line").getAttribute("data-flavor"), "ストロベリー");
       for (const [id, g] of Object.entries(setup.grams)) for (let n = 0; n < g; n++) await page.locator(`[data-test="mix-plus-${id}"]`).click();
       await page.locator('[data-test="mix-ok"]').click();
-      return page.evaluate(async () => { await window.discoveryMix; return structuredClone(window.__remake.state.recipes); });
+      return page.evaluate(async () => { await window.sampleMix; return { score: window.sampleCs.mixInfo.score, recipe: window.sampleCs.mixInfo.recipe, toasts: [...document.querySelectorAll(".toast")].map(node => node.textContent).filter(text => /レシピ|発見/.test(text)) }; });
     });
-    // 第4章の大会（自由課題）: ピーチ15・ミント5は「白桃ソルベ」（ピーチ3：ミント1）どおり
-    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 15, mint: 5 } }),
-      { peach_sorbet: { day: 6, tournament: true } });
-    await page.locator(".toast").filter({ hasText: "レシピ帳に書き加えた「白桃ソルベ」" }).first().waitFor({ state: "attached" });
-    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 14, mint: 6 } }),
-      { peach_sorbet: { day: 6, tournament: true } }, "1g off is still close enough");
-    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 10, mint: 10 } }), {}, "a distant ratio is not a find");
-    assert.deepEqual(await make({ mode: "rehearsal", chapter: 4, grams: { peach: 9, mint: 3 } }), {}, "store practice stays UXC04");
-    // 第2章は市販のAHでも支給のアフサールでも「屋台のいちご飴」（5：1：3）を発見できる。
+    const quiet = { score: 90, recipe: null, toasts: [] };
+    const { recipes } = await page.evaluate(async () => ({ recipes: (await import("./js/core/data.js")).DB.recipes.filter(r => r.leaf) }));
+    assert(recipes.some(r => r.id === "peach_sorbet"), "ピーチ3：ミント1 のサンプルがある");
+    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 15, mint: 5 } }), quiet, "on the sample ratio");
+    assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 10, mint: 10 } }), quiet, "far from it");
     for (const id of ["strawberry", "afsahr_strawberry"]) {
-      const setup = { mode: "tournament", chapter: 2, grams: { [id]: 8, cotton_candy: 2, lemon: 5 } };
-      assert.deepEqual(await make({ ...setup, distant: true }), {}, "no find while the taste is distant");
-      assert.deepEqual(await make(setup), { mix_175: { day: 6, tournament: true } });
+      assert.deepEqual(await make({ mode: "tournament", chapter: 2, grams: { [id]: 8, cotton_candy: 2, lemon: 5 } }), quiet);
     }
-    // 保管に回したレシピ（いちごの酸っぱい顔 1：1）は、比率が合っても載らない（#5265 の三層化）
-    assert.deepEqual(await make({ mode: "tournament", chapter: 2, grams: { strawberry: 8, lemon: 7 } }), {}, "archived recipes stay out of the book");
-    // レシピ帳: 大会で見つけた一台は、まだ話を聞いていないので「PEPPERMINT仕込み」のメモを出さない（交流の時系列）
-    await page.evaluate(async () => {
-      const core = await import("./js/core/state.js"), s = core.newGame();
-      s.recipes = { peach_sorbet: { day: 6, tournament: true } };
-      void (await import("./js/daily/status.js")).openStatus();
-    });
-    await page.locator('.st-tab[data-tab="items"]').click();
-    await page.locator('[data-test="recipe-peach_sorbet"]').click();
-    const detail = await page.locator('[data-test="recipe-detail"]').innerText();
-    assert.match(detail, /大会で作った配合が、そのまま一台になった。/);
-    assert.match(detail, /割合の目安：ピーチ 3：ミント 1/);
-    assert.doesNotMatch(detail, /PEPPERMINT/);
   }, { viewport });
 
   // #3521: 吸い出しを提供した後、下端に出る結果カードが「針の現在位置」の札に重ならない。
@@ -189,7 +160,7 @@ await suite("craft-layout-2190", async check => {
   await check("status-selected-explanation", async page => {
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
-      const state = core.newGame(); state.recipes.lime_second_puff = { day: 1 };
+      const state = core.newGame(); state.flavors.push("lime");
       const status = await import("./js/daily/status.js"); void status.openStatus();
     });
     // 心得の盤（通常プレイの既定・SBD97）のステータスは才能・感覚・理論の3行、旧しくみ（?growth=0）は5能力の行

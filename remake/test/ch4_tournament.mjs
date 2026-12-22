@@ -178,13 +178,13 @@ function useLegacyRules(p, version) {
 // Poor complete craft loses; burnt/cold/leaf failure cannot be promoted to a completed victory.
 for (const [failAt, failureKind] of [[-1, null], [8, "burnt"], [9, "cold"], [10, "leaf"]]) {
   const value = entry(), money = value.money, stock = structuredClone(value.flavorStock);
-  const initial = structuredClone({ stamina: value.stamina, equip: value.equip, stats: value.stats, recipes: value.recipes });
+  const initial = structuredClone({ stamina: value.stamina, equip: value.equip, stats: value.stats });
   const p = drive(value, craft(failAt < 0 ? 45 : 96), { failAt, failureKind });
   assert.equal(p.result.win, false);
   assert.equal(chapterFourTournamentOutcome(value), "loss");
   assert.equal(completeChapterFourScene(value, "ch4_final"), false);
   assert.equal(completeChapterFourScene(value, "ch4_defeat"), true);
-  Object.assign(value, { stamina: 1, flavorStock: {}, equip: {}, stats: {}, recipes: {} });
+  Object.assign(value, { stamina: 1, flavorStock: {}, equip: {}, stats: {} });
   assert.equal(chapterFourAfterDefeat(value), true);
   assert.deepEqual(value.flavorStock, stock);
   for (const [key, data] of Object.entries(initial)) assert.deepEqual(value[key], data);

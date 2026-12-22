@@ -1,5 +1,5 @@
 // 自分で組んで、名前をつけた一杯（RCP01・2026-12-22 オーナー「自分で組みたい人の邪魔をしないか心配」→ #5265）。
-// レシピ帳は「名前のついた一杯を書き留める帳面」。data/recipes.json のレシピと同じ並びに、自分の名前で残す。
+// 画面では「オリジナルレシピ」。サンプルレシピ（data/recipes.json）とは別に、書いた順で残す。
 // 銘柄と量（12g）をそのまま持つ。採点・発見・経験値には関わらない。件数は画面に出さない。DOM も state も読まない。
 import { cleanOwnName, isOwnMix, OWN_RECIPE_MAX, sanitizeOwnRecipes } from "./recipe-book.js";
 
@@ -25,9 +25,7 @@ export function addOwnRecipe(s, { name, mix, day = s?.day } = {}) {
   const list = sanitizeOwnRecipes(s.ownRecipes);
   if (list.length >= OWN_RECIPE_MAX || list.some(entry => sameMix(entry.mix, mix))) return null;
   const next = 1 + Math.max(0, ...list.map(entry => Number(entry.id.slice(4))));
-  // after: その時までに載っていたレシピの数。発見・交流のレシピと、書いた順に並べるため（日付は周回で戻るので使わない）
-  const entry = { id: `own_${next}`, name: label, mix: { ...mix }, day: Number.isInteger(day) && day > 0 ? day : null,
-    after: Object.keys(s.recipes || {}).length };
+  const entry = { id: `own_${next}`, name: label, mix: { ...mix }, day: Number.isInteger(day) && day > 0 ? day : null };
   s.ownRecipes = [...list, entry];
   return entry;
 }
@@ -50,14 +48,4 @@ const gcd = (a, b) => b ? gcd(b, a % b) : a;
 export function ownRatio(mix) {
   const by = Object.values(mix).reduce(gcd, 0) || 1;
   return Object.fromEntries(Object.entries(mix).map(([id, g]) => [id, g / by]));
-}
-
-/** 発見・交流で載ったレシピ（載った順のID）と自分の一杯を、書いた順に並べて新しい方から返す。 */
-export function recipeBookOrder(recordedIds, own) {
-  const rest = [...own], out = [];
-  recordedIds.forEach((id, at) => {
-    while (rest.length && rest[0].after <= at) out.push(rest.shift());
-    out.push(id);
-  });
-  return [...out, ...rest].reverse();
 }

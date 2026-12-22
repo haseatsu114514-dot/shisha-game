@@ -213,13 +213,13 @@ const tea = {black_tea:2,lemon:10}, teaBase=mixScore(tea);
 core.state.growth.nodes=["M-B5"];
 assert.deepEqual(mixScore(tea),teaBase,"ましろは紅茶の配合点に影響しない");
 // 香りの記憶・メモ魔: 実際の配合と完成品スコアを保存し、再計算・LOAD・旧ownerで重ねない。
-// 配合はレシピ帳の「二口目のライム」（レモン＋ライム。2026-12-04 に没にした氷レモネード（レモン＋ミント）の代わり・HSN07）。
+// 名前をつけた一杯（オリジナルレシピ）と同じ葉の一台は、その一杯のメモに残る（RCE08）。
 const memory=await import("../js/core/growth-memory.js"),{finalize}=await import("../js/craft/score.js");
 core.newGame();growth.ensureGrowth().nodes=["K02","K24"];
 const resources=()=>JSON.stringify({day:core.state.day,slot:core.state.slot,stamina:core.state.stamina,stats:core.state.stats,reel:core.state.reel});
 const untouched=resources();
 memory.rememberGrowthMix(core.state,{lemon:9,lime:3});
-core.state.recipes.lime_second_puff={day:1};
+core.state.ownRecipes=[{id:"own_1",name:"二口目",mix:{lemon:9,lime:3},day:1}];
 const made=care=>{
  const cs=session.newSession("tournament");Object.assign(cs,{mix:{lemon:8,lime:2},pack:"normal",steamSeconds:360,
   holes:{score:90,total:24,minimumComplete:true,outerEven:1,innerExcess:0},heat:{score:90,heatPower:70,heatStability:90,burnRisk:5,aromaRetention:90},
@@ -227,28 +227,26 @@ const made=care=>{
  cs.mixInfo=evaluateMix(cs);return cs;
 };
 const firstCraft=made(80);finalize(firstCraft);
-const firstMemo=memory.growthCraftMemo(core.state,"lime_second_puff");
+const firstMemo=memory.growthCraftMemo(core.state,"own_1");
 assert(firstMemo,JSON.stringify({score:firstCraft.total,recipe:firstCraft.mixInfo.recipe?.id,memory:core.state.growth.memory}));
 assert.equal(firstMemo.total,firstCraft.total);assert.equal(firstMemo.previousTotal,null);
-finalize(firstCraft);assert.deepEqual(memory.growthCraftMemo(core.state,"lime_second_puff"),firstMemo);
-core.save();core.load();assert.deepEqual(memory.growthCraftMemo(core.state,"lime_second_puff"),firstMemo);
+finalize(firstCraft);assert.deepEqual(memory.growthCraftMemo(core.state,"own_1"),firstMemo);
+core.save();core.load();assert.deepEqual(memory.growthCraftMemo(core.state,"own_1"),firstMemo);
 const nextCraft=made(95);finalize(nextCraft);
-const nextMemo=memory.growthCraftMemo(core.state,"lime_second_puff");
+const nextMemo=memory.growthCraftMemo(core.state,"own_1");
 assert(nextMemo.total>firstMemo.total);assert.equal(nextMemo.previousTotal,firstMemo.total);
-finalize(firstCraft);assert.deepEqual(memory.growthCraftMemo(core.state,"lime_second_puff"),nextMemo,"古いownerの再計算は新しいセーブへ書かない");
+finalize(firstCraft);assert.deepEqual(memory.growthCraftMemo(core.state,"own_1"),nextMemo,"古いownerの再計算は新しいセーブへ書かない");
 assert.equal(resources(),untouched);assert.equal(core.state.growth.xp,0);
-let options=memory.growthRecallOptions(core.state,DB.recipes,DB.flavorById,["lemon","lime"]);
+let options=memory.growthRecallOptions(core.state,DB.flavorById,["lemon","lime"]);
 assert.deepEqual(options.find(x=>x.id==="last").mix,{lemon:9,lime:3});
-assert.deepEqual(options.find(x=>x.id==="lime_second_puff").mix,nextMemo.mix);
-core.state.recipes.test_recall={day:1};
-const secretRecipe={id:"test_recall",name:"記録のない配合",flavors:["lemon","mint"],get golden(){throw Error("黄金比を呼び出しへ使わない");}};
-options=memory.growthRecallOptions(core.state,[secretRecipe],DB.flavorById,["lemon","mint"]);
-assert.deepEqual(options.find(x=>x.id==="test_recall").mix,{lemon:8,mint:4});
-assert(!memory.growthRecallOptions(core.state,[secretRecipe],DB.flavorById,["lemon"]).some(x=>x.id==="test_recall"));
+assert.deepEqual(options.find(x=>x.id==="own_1").mix,{lemon:9,lime:3},"呼び出すのは名前をつけた時の配合");
+core.state.flavors.push("lemon","mint");
+options=memory.growthRecallOptions(core.state,DB.flavorById,["lemon","mint"]);
+assert.deepEqual(options,[],"サンプルレシピは制作の画面へ持ち込まない");
 const {buildCarryPackage}=await import("../js/core/carry.js");
 assert.deepEqual(buildCarryPackage(core.state).growth.memory,core.state.growth.memory);
-growth.setGrowthPreview(false);assert.deepEqual(memory.growthRecallOptions(core.state,DB.recipes,DB.flavorById,["lemon","lime"]),[]);
-assert.equal(memory.growthCraftMemo(core.state,"lime_second_puff"),null);
+growth.setGrowthPreview(false);assert.deepEqual(memory.growthRecallOptions(core.state,DB.flavorById,["lemon","lime"]),[]);
+assert.equal(memory.growthCraftMemo(core.state,"own_1"),null);
 // 空模様は翌日の同じ抽選結果を読むだけ。取得・表示・無効化で種や日付を動かさない。
 const weather=await import("../js/daily/weather.js");growth.setGrowthPreview(true);core.newGame();core.state.phase="daily";
 growth.ensureGrowth().nodes=["K05"];

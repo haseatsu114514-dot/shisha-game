@@ -95,7 +95,7 @@ for (const [fid, expected] of Object.entries(candidateMakers)) {
 }
 
 for (const r of recipes) {
-  assert(!(r.hint_text || "").includes("キレ") && !(r.memo || "").includes("キレ"), `Forbidden word キレ in recipe ${r.id}`);
+  assert(!/キレ/.test(`${r.name}${r.impression}`), `Forbidden word キレ in recipe ${r.id}`);
 }
 assert.equal(DB.equipById.lotos_hagal.name, "ロートスHMD");
 assert.equal(DB.equipById.winkwink_hagal.name, "ビッグタヌキッシュリッド");
@@ -306,7 +306,7 @@ assert.equal(evaluateMix({ mode: "tournament", mix: { double_apple: 9, cool_mint
 s.flags._legacy_mint_tournament = true;
 const crossMix = evaluateMix({ mode: "tournament", mix: { double_apple: 9, cool_mint: 3 }, equip: { bowl: "silicone_bowl" } });
 assert.equal(crossMix.regOk, true, "cool_mint should satisfy mint regulation");
-assert.equal(crossMix.recipe?.id, "sumi_basic", "double_apple + cool_mint should match sumi_basic");
+assert.equal(crossMix.recipe, null, "サンプルレシピと同じ葉の組でも、採点では扱わない（RCE08）");
 delete s.flags._legacy_mint_tournament;
 assert.equal(isSuyakiBowl("suyaki_hagal"), true);
 assert.equal(isSuyakiBowl("silicone_bowl"), false);

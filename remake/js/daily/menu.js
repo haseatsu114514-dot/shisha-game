@@ -34,10 +34,9 @@ import { coalChipText } from "../core/coal-stock.js";
 import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
-import { triedLater, comboName } from "./cafe-ideas.js";
-import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails, recipeRatioText, ownRecipeDetails, ownRatioText, recipeTag } from "./status.js";
-import { isSampleRecipe } from "../core/recipe-book.js";
-import { ownRecipes, recipeBookOrder, sameMix } from "../core/own-recipes.js";
+import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails, recipeRatioText, recipeLeafName, ownRecipeDetails, ownRatioText, craftMemoRows, recipeTag } from "./status.js";
+import { knownSamples, sampleBook } from "../core/recipe-book.js";
+import { ownRecipes, sameMix } from "../core/own-recipes.js";
 import { keepOwnRecipe, renameOwn, removeOwn } from "./own-recipe.js";
 import { unclaimedAwardCount } from "../core/awards.js";
 import { chapterPlanner } from "./planner.js";
@@ -441,7 +440,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (id === "status") return statusTab(openBoard, seen);
       if (id === "items") {
         const recipe = seen.recipe && (ownRecipes(state, DB.flavorById).find(r => r.id === seen.recipe)
-          || DB.recipes.find(r => r.id === seen.recipe && (state.recipes?.[r.id] || isSampleRecipe(r))));
+          || knownSamples(state, DB.recipes, DB.flavorById).find(r => r.id === seen.recipe));
         return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen, changeColor,
           (mix, day) => choose({ own: "keep", mix, day }));
       }
@@ -950,36 +949,45 @@ function equipmentContents(openGear, seen) {
   ];
 }
 
-// 記帳済みの一台を新しい順に並べる。オリジナルレシピ（RCP01）も、書いた順で混ぜる。違いは「サンプル」「オリジナル」の小さな札だけ（RCE07）。
-// 入門用の3件（#5265）は記帳前でも先頭に載せる。検索語はこのメニューを閉じるまで。
-function recipeIndex(seen, openRecipe) {
-  const byId = new Map(DB.recipes.map(r => [r.id, r]));
-  const recorded = recipeBookOrder(Object.keys(state.recipes || {}), ownRecipes(state, DB.flavorById))
-    .map(item => typeof item !== "string" ? item : state.recipes[item] && byId.get(item)).filter(Boolean);
-  const samples = DB.recipes.filter(r => isSampleRecipe(r) && !state.recipes?.[r.id]);
-  const recipes = [...samples, ...recorded];
-  if (!recipes.length) return [el("p.dm-empty", { text: "家で見つけた配合も、寄り道でひらめいた一台も、ここに書き留めよう。" })];
-
-  const rows = recipes.map(r => el("button.dm-recipe-row", {
+// レシピ帳は、自分で名前をつけた「オリジナルレシピ」（新しい順）と、葉ごとに5件の「サンプルレシピ」（RCE08）。
+// サンプルは、葉を手に入れると静かに載る。後から手に入れた葉を上に、葉ごとに折りたたむ。件数・達成率・新着の印は出さない。
+// 言葉で探すと、両方からひとつの一覧で出す。検索語と開いた葉は、このメニューを閉じるまで。
+function recipeBook(seen, openRecipe, card) {
+  const row = r => el("button.dm-recipe-row", {
     type: "button", dataset: { recipe: r.id, test: `recipe-${r.id}` },
     onclick: () => { SE.click(); openRecipe(r.id); },
-  }, [el("b", { text: r.name }), el("small.dm-recipe-ratio", [recipeTag(r, el), r.mix ? ownRatioText(r) : recipeRatioText(r)])]));
-  const list = el("div.dm-recipe-list", rows);
-  if (rows.length === 1 || !portraitOnly()) return [list];
+  }, [el("b", { text: r.name }), el("small.dm-recipe-ratio", [recipeTag(r, el), r.mix ? ownRatioText(r) : recipeRatioText(r)])]);
+  const own = ownRecipes(state, DB.flavorById).reverse();
+  const groups = sampleBook(state, DB.recipes, DB.flavorById).reverse();
+  const cards = () => [
+    card("オリジナルレシピ", [own.length ? el("div.dm-recipe-list", own.map(row))
+      : el("p.dm-empty", { text: "家で組んだ一杯に名前をつけると、ここに載る。" })], "menu-own-recipes"),
+    card("サンプルレシピ", [
+      el("p.dm-note", { text: "葉を手に入れると、その葉の5つが載る。使わなくても、評価は変わらない。" }),
+      ...groups.map(({ leaf, recipes }) => menuDetails("details.dm-leaf-samples",
+        el("summary.dm-btn", { text: recipeLeafName(leaf), dataset: { test: `sample-leaf-${leaf}` } }),
+        seen, `samples-${leaf}`, () => [el("div.dm-recipe-list", recipes.map(row))])),
+    ], "menu-samples"),
+  ];
+  const all = [...own, ...groups.flatMap(group => group.recipes)];
+  const list = el("div.dm-recipe-book", cards());
+  if (all.length < 2 || !portraitOnly()) return [list];
 
   const search = dom("input.dm-recipe-search", {
     type: "search", placeholder: "名前や葉で探す", "aria-label": "レシピ名や葉の名前で検索",
     autocomplete: "off", value: seen.recipeQuery || "",
   });
-  const empty = el("p.dm-empty", { text: "この言葉に合う配合は見つからなかった。" });
   // ひらがなと半角カナも、葉の表記に合わせて全角カタカナで照合する。
   const normalize = str => str.normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
-  const keys = rows.map(row => normalize(row.textContent));
+  let keys = null;
   const filter = () => {
     seen.recipeQuery = search.value;
-    const words = normalize(search.value).trim().split(/\s+/);
-    const hits = rows.filter((_, i) => words.every(word => keys[i].includes(word)));
-    list.replaceChildren(...(hits.length ? hits : [empty]));
+    const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return list.replaceChildren(...cards());
+    keys ||= all.map(r => { const node = row(r); return { node, text: normalize(node.textContent) }; });
+    const hits = keys.filter(({ text }) => words.every(word => text.includes(word))).map(({ node }) => node);
+    list.replaceChildren(card("見つかったレシピ", [hits.length ? el("div.dm-recipe-list", hits)
+      : el("p.dm-empty", { text: "この言葉に合う配合は見つからなかった。" })], "menu-recipe-hits"));
   };
   search.addEventListener("input", filter);
   if (search.value) filter();
@@ -993,10 +1001,9 @@ function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
   const emptyFlavors = known.filter((f) => !(flavorStock(f.id) > 0));
   const gear = [...new Set(state.owned || [])].map((id) => HOBBY_GEAR[id]).filter(Boolean);
-  const later = triedLater(state, DB.recipes);
   const ramune = ownedRamune(state);
   const toolsCount = gear.length + ramune.length;
-  // 名前をつけた一杯は「覚えたミックス」に並ぶので、試作の方には出さない
+  // 名前をつけた一杯は「オリジナルレシピ」に並ぶので、試作の方には出さない
   const own = ownRecipes(state, DB.flavorById);
   const trials = homeTrials(state, DB.flavorById).filter(({ mix }) => !own.some(entry => sameMix(entry.mix, mix)));
   const format = formatForChapter(state.chapter);
@@ -1037,10 +1044,8 @@ function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
           return el("div.dm-trial", [el("p", { text: `DAY ${day}　${leaves.join(" ／ ")}` }),
             el("button.dm-btn", { type: "button", text: "オリジナルレシピに残す", dataset: { test: `trial-keep-${index}` }, onclick: () => keepTrial(mix, day) })]);
         }), "menu-home-trials") : null,
-        later.length ? card("試したい配合", [
-          el("div.dm-chips", later.map(r => el("span.dm-chip", { text: comboName(r, DB.flavors) }))),
-        ]) : null,
-        card("覚えたミックス", recipeIndex(seen, openRecipe), "menu-recipes"),
+        ...recipeBook(seen, openRecipe, card),
+        (memo => memo.length ? card("名前のない一台のメモ", memo, "menu-craft-memo") : null)(craftMemoRows("_free", el)),
       ]),
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "在庫・熟練度の見方" }), seen, "itemHelp", () => [

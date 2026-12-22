@@ -39,7 +39,7 @@ Object.assign(previous, {
   keepsakes: ["ryuji_purikura", "minto_first_cheki", "unclassified_souvenir"],
   flags: { _ch5_cleared: true, _gym_member: true, _gym_stamina: 5, _motion_seen_intro: true, _confession_go: true },
   flavors: ["mint"], flavorStock: { mint: 120 }, flavorMastery: { mint: 36 },
-  flavorLessons: ["mint_lesson"], recipes: { mint_mix: true }, ownRecipes: [{ id: "own_1", name: "夜更かし", mix: { mint: 12 }, day: 3, after: 1 }], best: { drill: 2 },
+  flavorLessons: ["mint_lesson"], ownRecipes: [{ id: "own_1", name: "夜更かし", mix: { mint: 12 }, day: 3 }], best: { drill: 2 },
   goods: [{ name: "小物", sell: 100 }], kuji: { bronze: { drawn: 2, order: [1, 0] } },
 });
 previous.reel.count = 42;
@@ -110,7 +110,7 @@ assert.deepEqual(disabled.carryOptions.groups, { ...allGroups, stats: false, mon
 assert.deepEqual(difficultyEvidence(disabled), { cycle: 2, carryStats: false });
 const allOff = startNextCycle(pkg, { fromCycle: 1, groups: { stats: false, money: false, items: false, knowledge: false } });
 for (const key of ["owned", "equip", "goods", "kuji", "trpg", "flavorStock", "keepsakes",
-  "flavors", "flavorMastery", "flavorLessons", "recipes", "ownRecipes", "best"]) assert.deepEqual(allOff[key], initial[key]);
+  "flavors", "flavorMastery", "flavorLessons", "ownRecipes", "best"]) assert.deepEqual(allOff[key], initial[key]);
 assert.equal(allOff.reel.count, 0);
 assert.deepEqual(allOff.flags, pkg.flags, "全グループオフでも carry flags は残る");
 const noDefault = startNextCycle({ ...pkg, owned: ["hagal_80beat"], equip: { bowl: "missing", extra: "missing" } }, { fromCycle: 1 });

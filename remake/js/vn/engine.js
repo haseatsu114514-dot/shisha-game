@@ -1,5 +1,4 @@
 import { portraitOnly, stageParked } from "../core/portrait-mode.js";
-import { completeRecipeNote, recipeGiftNote, recipeMeetNote, recipeNoteOrigin, sceneRecipeNote, sceneRecipeRead } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -703,21 +702,6 @@ function finish(cancelled = false) {
   if (!cancelled) completeDialogueAffinity(r);
   if (!cancelled && r.dlg.growth_stats) applyStats(r.dlg.growth_stats);
   if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById));
-  if (!cancelled && r.owner === state) for (const { recipe, note } of r.recipeNotes || []) {
-    const addMemory = recipe.free_discovery && !sceneRecipeRead(state, recipe);
-    if (completeRecipeNote(state, recipe, note)) {
-      const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
-      const met = recipeNoteOrigin(recipe, note);
-      if (met || recipe.inspiration || recipe.occasion) {
-        const where = recipe.inspiration ? `${recipe.inspiration}でひらめいた` : recipe.occasion;
-        toast(`「${recipe.name}」をレシピ帳に追加`, {
-          kind: "good", se: "page", ms: 3800, detail: met || `${where}　／　${recipe.impression}`,
-        });
-      } else toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
-    } else if (addMemory) {
-      toast(`📖 「${recipe.name}」に思い出を書き添えた`, { kind: "good", se: "page" });
-    }
-  }
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);
   // 好感度イベントを最後まで読んだら、読んだ枝のダイジェストを残す（#5332）。中断・LOAD後の古い会話では残さない。
   if (!cancelled && r.toEnd && r.owner === state) recordRelationshipDigests(state, r.visited, r.taken);
@@ -993,13 +977,6 @@ function applyLine(line) {
 }
 
 function onNote(line) {
-  // レシピのメモは通った行だけを読了まで預かる。中断・LOADでは何も付けない。
-  const note = line.note_id;
-  const recipe = note && DB.recipes.find(r => recipeGiftNote(r) === note || sceneRecipeNote(r) === note || recipeMeetNote(r) === note || r.memo_after?.note === note);
-  if (recipe) {
-    (running.recipeNotes ||= []).push({ recipe, note });
-    return;
-  }
   state.flags[`_note_${line.note_id}`] = true;
   toast(`📝 メモした ──「${line.label || "話の要点"}」`, { kind: "good", se: "page" });
 }
@@ -1959,7 +1936,7 @@ export function refreshSceneBg() {
   if (url) setBg(url, { tint, instant: true });
 }
 export const backlog = () => log;
-/** 起動してから表示した台詞の数。前後の差で「この来店で読んだ長さ」を見る（daily/recipe-encounters.js）。保存しない。 */
+/** 起動してから表示した台詞の数。前後の差で「この来店で読んだ長さ」を見る（daily/mix-ideas.js）。保存しない。 */
 let linesRead = 0;
 export const readLineCount = () => linesRead;
 export function clearLog() { log.length = 0; }
