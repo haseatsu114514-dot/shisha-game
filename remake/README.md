@@ -485,6 +485,8 @@ node --experimental-vm-modules remake/test/data_loading.mjs # 接続数・通信
 
 名前付きレシピは家と大会で、同じ系統の組で各割合の差が±10ポイント以内なら発見する。なるの「配合の勘」は発見だけ±17ポイント。家で近い組み合わせを試すと研究ノートにヒントが残る。練習やまかないでは発見しない。レシピ帳には材料、割合の目安、香りの連想、記帳日（不明なら「記録なし」）を載せる。場面限定の一台は該当の会話を読んで解禁する。`free_discovery` の3件は先に自力でも発見でき、後で会話を読むと思い出を追記する。[公開資料と39件の対応表](../docs/reports/mix_discovery_5265.md)・判定は `js/daily/home-research.js`、検証は `node remake/test/home_research.mjs`。
 
+通常発見のレシピのうち37件は日常の会話で、12件は寝る前の家シーシャの途中のひらめきで知ることができる（RCE01〜06。画面ではゲームに元からある配合を「サンプルレシピ」、自分で組んで名前をつけた一杯を「オリジナルレシピ」と呼ぶ・RCE07）。来店・外出・休養の後に、自分のひらめき・人づて・他の店で「これ、何が入ってるんですか」と訊く短い会話を一本読むと、レシピ帳に載る。一度読むと3日は出ない。定義は `data/recipes.json` の `meet`、台詞は `data/dialogue/recipe_encounters.json`、条件は `js/daily/recipe-encounters-model.js`、再生は `js/daily/recipe-encounters.js`（`daily/calendar.js` の行動の後、居合わせる人の前）。ほかのブラウザ検査では止めてあり、`localStorage` の `suien_recipe_encounters` を `on` にすると出る。確認は `node remake/test/recipe_encounters.mjs` と `node remake/test/browser/recipe_encounters.mjs`。
+
 第3章以降は「ヒントを聞く→自分で試す→相手に返す」連鎖がある（#2020 G）。章の行き先（Smoke & Glory・煙幕・龍々水煙所・FESTA・第5章の鉄の煙・KEMURIYA・屋敷の中庭）で一服を終えた後、好感度♥2以上の店の人が配合を短く教える（第1章のヒントと同じ `type:"note"` のメモで、STATUS の「試したい配合」に出る）。葉はその土地の店でそろう。聞いた配合を試した後、同じ人の店で一服を終えると、名前を付けた一台を返す会話を一度だけ読む。好感度・能力の報酬は来店のぶんだけ。定義は `data/recipes.json` の `find`、台詞は `data/dialogue/recipe_finds.json`、判定は `js/daily/recipe-finds-model.js`、再生は `js/daily/recipe-finds.js`（日常ループ `daily/calendar.js` の章の行き先の後、居合わせる人の前）。メモと返した印は周回で持ち越さず、レシピ帳は持ち越す。確認は `node remake/test/recipe_finds.mjs` と `node remake/test/browser/recipe_finds.mjs`（後者はプレビューサーバーが必要）。
 
 ## まだ無いもの（次の作業候補）

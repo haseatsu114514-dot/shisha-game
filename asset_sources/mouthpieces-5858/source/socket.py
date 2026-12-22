@@ -1,4 +1,4 @@
-"""A single smooth silicone sleeve, plain on all twenty designs.
+"""A single smooth silicone sleeve, plain across both collections.
 The interior matches the handle's taper with a rounded entry bevel.
 """
 silicone = mat("Matte black silicone", "191a20", 0, .64, 0)

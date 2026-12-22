@@ -326,7 +326,10 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-name.narration::after { opacity: 0; }
 .vt-name.place b { font-size: calc(2.4 * var(--u)); }
 .vt-map-objective { color: var(--acc); font: 700 max(11px, calc(1.3 * var(--u))) var(--gothic); white-space: nowrap; }
-.vt-shell[data-menu="card"] .vt-name.place b { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+/* 問いの見出しは、入らなければ2行にする。1行のままだと「中断したところから続けますか？」のような14字以上の問いが画面の右で切れる（全章の小窓・カードで共通） */
+.vt-shell[data-menu] .vt-name.place b { min-width: 0; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+.vt-shell[data-menu]:not([data-prompt]) .vt-name.place[data-long] b { font-size: calc(2.1 * var(--u)); letter-spacing: 0.04em; }
+.vt-shell[data-menu][data-prompt] .vt-name.place[data-long] { font-size: calc(2.05 * var(--u)); }
 .vt-glass { position: relative; min-height: calc(11.6 * var(--u)); padding: calc(1.5 * var(--u)) calc(1.8 * var(--u)) calc(1.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)); background: linear-gradient(180deg, #1e163299 0%, #0e0a18cc 100%); -webkit-backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5); backdrop-filter: blur(calc(1.8 * var(--u))) saturate(1.5); box-shadow: 0 calc(1.6 * var(--u)) calc(3.2 * var(--u)) #000a, inset 0 calc(0.1 * var(--u)) 0 #ffffff3d, inset 0 calc(-0.1 * var(--u)) 0 #0006; }
 .vt-glass[hidden] { display: none; }
 .vt-glass[data-kind="narration"] { border-color: #ffffff1f; background: linear-gradient(180deg, #0e0a18b3, #0b0812d9); }
@@ -2191,6 +2194,17 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   &::after { content: ""; grid-area: 1 / 2 / 3; width: 7px; height: 7px; rotate: 45deg; border: solid var(--violet); border-width: 2px 2px 0 0; }
   &:is(:active, :focus-visible) { background: var(--wash); }
 }
+/* ゲームに元からある配合か、自分で組んで名前をつけた一杯か（RCE07）。優劣に見えないよう、どちらも同じ形の小さな札にする。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-recipe-kind-tag {
+  display: inline-block; margin-right: 7px; padding: 0 5px; border: 1px solid currentcolor; border-radius: 3px;
+  color: var(--plum); font: 700 max(11px, calc(1.2 * var(--u)))/1.5 var(--gothic); vertical-align: 1px; white-space: nowrap;
+  &.s-own { color: var(--violet); }
+}
+.vt-shell[data-sheet="menu"] .vt-sheet-host .rs-h4 > .s-recipe-kind-tag { margin: 0 0 0 9px; vertical-align: 3px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-own-actions { gap: 10px; margin-top: 12px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-own-actions > .rs-btn { flex: 1; min-height: 44px; justify-content: center; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-trial { align-items: flex-start; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-trial > .rs-btn { min-height: 44px; }
 .vt-shell[data-sheet="menu"] .s-dm-flavors { gap: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-flavor {
   display: grid; grid-template-columns: minmax(0,1fr) 3.4em auto 2.8em; gap: .5em; align-items: center;
@@ -2271,6 +2285,13 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-skin-sample .vt-skin-option {
   min-width: 56px; min-height: 42px; border-color: var(--r-line); background: var(--paper);
 }
+.vt-gift-heading { margin-top: 12px; font-weight: 700; }
+.vt-gift-pair {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center; gap: 4px; padding: 5px 0; border-top: 1px solid var(--r-line);
+  font-size: 13px; font-weight: 700; overflow-wrap: anywhere;
+}
+.vt-gift-pair .vt-skin-option { height: 100%; min-width: 0; }
 .vt-mouthpiece-options .vt-skin-option { align-content: start; }
 .vt-mouthpiece-options {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));

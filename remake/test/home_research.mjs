@@ -72,7 +72,7 @@ for (const r of added) {
       entry = s.recipes[r.id];
       assert.equal(entry.variation ?? 0, variation);
     } else if (!r.tier || r.tier === "sample") {
-      // 保管分と見本は、比率が合っても家では記帳も気づきもしない（見本は最初から本で見られる）。
+      // 保管分と入門用の3件は、比率が合っても家では記帳も気づきもしない（入門用は最初から本で見られる）。
       assert.equal(research.settleResearch(s, ratio), null, `${r.id}: archived/sample recipes are not discovered`);
       assert.deepEqual(s.recipes, {});
       assert.equal(s.flags[research.RESEARCH_FLAG], undefined);

@@ -1,7 +1,8 @@
 // 持ち物のシーシャ用品。所持した見た目を道具ごとに選び、標準にも戻せる。
 import { el } from "../../core/util.js";
+import { displayName } from "../../core/data.js";
 import {
-  TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor,
+  BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor,
   ownsHandleSkin, equippedHandleSkin,
 } from "../../core/tool-skins.js";
 import { hosePreview } from "./hose-preview.js";
@@ -13,7 +14,9 @@ export function toolColors(owner, apply) {
   const hoseColors = paletteSkinsFor("hose").filter(skin => ownsSkin(owner, skin.id));
   const tongColors = paletteSkinsFor("tongs").filter(skin => ownsSkin(owner, skin.id));
   const pieces = Object.values(MOUTHPIECES);
-  const tips = pieces.filter(skin => ownsSkin(owner, skin.id));
+  const prizes = pieces.filter(skin => ownsSkin(owner, skin.id));
+  const gifts = Object.values(BOND_MOUTHPIECES).flat().filter(skin => ownsSkin(owner, skin.id));
+  const tips = [...prizes, ...gifts];
   const handles = Object.values(HANDLE_SKINS).filter(skin => ownsHandleSkin(owner, skin.id));
   if (!colors.length && !tips.length && !handles.length) return null;
 
@@ -51,9 +54,16 @@ export function toolColors(owner, apply) {
     const group = { role: "group", "aria-label": label };
     if (mouthpiece) {
       return el("div.vt-skin-row.vt-mouthpieces", group, [
-        el("div.vt-skins-head", [label, el("span", { text: `B賞　${tips.length} / ${pieces.length}` })]),
+        el("div.vt-skins-head", [label, prizes.length ? el("span", { text: `B賞　${prizes.length} / ${pieces.length}` }) : null]),
         el("div.vt-skin-sample", [buttons[0], art, name]),
-        el("div.vt-mouthpiece-options", buttons.slice(1)),
+        prizes.length ? el("div.vt-mouthpiece-options", buttons.slice(1, 1 + prizes.length)) : null,
+        gifts.length ? el("div.vt-skins-head.vt-gift-heading", ["交流の贈り物", el("span", { text: `${gifts.length}本` })]) : null,
+        ...Object.keys(BOND_MOUTHPIECES).flatMap(id => {
+          const pair = options.flatMap((skin, i) => skin?.from === id ? [buttons[i]] : []);
+          return pair.length ? [el("div.vt-gift-pair", [
+            el("span", { text: displayName(id, owner) }), ...pair,
+          ])] : [];
+        }),
       ]);
     }
     if (handle) {

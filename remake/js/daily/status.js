@@ -14,10 +14,11 @@ import { KEEPSAKES } from "../core/keepsakes.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { recipeMemoKnown } from "./home-research.js";
-import { recipeMemoAfter, rememberedRatio, isSampleRecipe } from "../core/recipe-book.js";
+import { recipeKindTag, recipeMemoAfter, recipeMetOrigin, rememberedRatio, isSampleRecipe } from "../core/recipe-book.js";
 import { growthEnabled, growthView } from "../core/growth.js";
 import { growthCraftMemo } from "../core/growth-memory.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, statRatio, perkTotals } from "../core/growth-board.js";
+import { ownRatio } from "../core/own-recipes.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const svgEl = (tag, attrs = {}) => {
@@ -143,7 +144,7 @@ export function openStatus() {
     }
   };
   const showRecipe = (id) => {
-    // ヒントだけの配合や、旧セーブに残った未知のIDから詳細を開かない。見本は記帳前でも開ける。
+    // ヒントだけの配合や、旧セーブに残った未知のIDから詳細を開かない。入門用の3件は記帳前でも開ける。
     const recipe = DB.recipes.find((r) => r.id === id && (state.recipes?.[r.id] || isSampleRecipe(r)));
     if (!recipe) return;
     const scroller = body.closest(".modal-body");
@@ -281,6 +282,27 @@ export function recipeRatioText(recipe, ratio = rememberedRatio(recipe, state.re
   return recipe.flavors.map(id => `${recipeLeafName(id)} ${ratio[id]}`).join("：");
 }
 
+/** 名前の横の小さな札。「サンプル」か「オリジナル」（RCE07）。 */
+export const recipeTag = (recipe, create = el) => create(`small.recipe-kind-tag${recipe.mix ? ".own" : ""}`, { text: recipeKindTag(!!recipe.mix), dataset: { test: "recipe-kind" } });
+
+/** 自分で組んで名前をつけた一杯の詳しい所（RCP01）。銘柄と量をそのまま書く。 */
+export function ownRecipeDetails(entry, create = el) {
+  const leaves = Object.entries(entry.mix).map(([id, g]) => `${DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id} ${g}g`);
+  return create("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
+    create("h4", [entry.name, recipeTag(entry, create)]),
+    create("div.recipe-detail-text", [
+      create("p", { text: `材料：${leaves.join(" ／ ")}` }),
+      create("p", { text: `割合の目安：${ownRatioText(entry)}`, dataset: { test: "recipe-ratio" } }),
+      create("p.st-note", { text: "自分で組んで名前をつけたオリジナルレシピ。家で同じ葉から作り直せる。" }),
+      entry.day ? create("p", { text: `記帳日：DAY ${entry.day}` }) : null,
+    ]),
+  ]);
+}
+export const ownRatioText = (entry) => {
+  const ratio = ownRatio(entry.mix);
+  return recipeRatioText({ flavors: Object.keys(ratio) }, ratio);
+};
+
 function recipeDetails(recipe, create = el) {
   const entry = state.recipes[recipe.id], day = entry?.day;
   const ratio = rememberedRatio(recipe, entry);
@@ -291,7 +313,7 @@ function recipeDetails(recipe, create = el) {
   const after = recipeMemoAfter(state, recipe);
   const sample = isSampleRecipe(recipe);
   return create("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
-    create("h4", [recipe.name, ...(sample ? [create("small.recipe-sample-tag", { text: "見本", dataset: { test: "recipe-sample" } })] : [])]),
+    create("h4", [recipe.name, recipeTag(recipe, create)]),
     create("div.recipe-detail-text", [
       create("p", { text: `材料：${recipe.flavors.map(recipeLeafName).join(" ／ ")}` }),
       // 割合の目安（HSN05）。黄金比（#627）はオーナーが確定したレシピだけにあり、無いレシピでは行を出さない（HSN07）
@@ -303,7 +325,7 @@ function recipeDetails(recipe, create = el) {
       create("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。"
         : entry?.social ? "交流で覚えた一台。同じ系統の銘柄でも作れる。"
           : entry?.memory ? "あの場面を思い出しながら書いた配合。同じ系統の銘柄でも作れる。"
-            : sample && !entry ? "見本として載っている一台。同じ系統の銘柄でも作れる。レシピどおりに作らなくても、評価は変わらない。"
+            : sample && !entry ? "最初から載っているサンプルレシピ。同じ系統の銘柄でも作れる。レシピどおりに作らなくても、評価は変わらない。"
               : "同じ系統の銘柄でも作れる。発見時のグラム数は記録していない。" }),
       recipe.impression ? create("p", { text: `こんな香りかも。${recipe.impression}。` }) : null,
       ...craftMemoRows(recipe.id, create),
@@ -312,6 +334,8 @@ function recipeDetails(recipe, create = el) {
       // 自分で見つけた一台（家シーシャ HSN05・大会 HSN10）は、まだ話を聞いていない人のメモ（「○○直伝」など）は出さない
       origin && firstPlace ? create("p", { text: `${firstPlace}で発見` }) : null,
       origin ? create("p", { text: recipe.inspiration && entry?.memory ? `${origin}でひらめいた配合` : `${origin}の思い出` }) : null,
+      // 日常でひらめいた・人づてに聞いた・他の店で訊いた一台（RCE01）
+      recipeMetOrigin(state, recipe) ? create("p", { text: recipeMetOrigin(state, recipe), dataset: { test: "recipe-met" } }) : null,
       recipe.memo && known ? create("p", { text: recipe.memo })
         : entry?.home ? create("p", { text: "寝る前の家シーシャで、組み合わせを試していて見つけた一台。" })
           : entry?.tournament ? create("p", { text: "大会で作った配合が、そのまま一台になった。" }) : null,
@@ -326,7 +350,7 @@ function itemsTab(showRecipe) {
   const grams = (id) => `${flavorStock(id)}g · ${masteryLabel(state, id, DB.flavorById)}`;
   const inUse = new Set(Object.values(state.equip));
   const gifts = eq.filter((e) => e.gift);
-  // 見本は記帳前でも帳面に載せる（#5265）。記帳済みの見本は通常の記帳分として並ぶ。
+  // 入門用の3件は記帳前でも帳面に載せる（#5265）。記帳済みなら通常の記帳分として並ぶ。
   const recipes = [...DB.recipes.filter(recipe => isSampleRecipe(recipe) && !state.recipes?.[recipe.id]),
     ...DB.recipes.filter(recipe => state.recipes?.[recipe.id])];
   return el("div.st-items", [
@@ -357,8 +381,7 @@ function itemsTab(showRecipe) {
     ...(recipes.length ? [el("h4", { text: "レシピ帳" }),
       el("div.chips", recipes.map(r => el("button.chip.gold.recipe-chip", {
         dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => showRecipe(r.id),
-      }, isSampleRecipe(r) && !state.recipes?.[r.id]
-        ? [r.name, el("small.recipe-sample-tag", { text: "見本" })] : [r.name]))),
+      }, [r.name, recipeTag(r)]))),
     ] : []),
     // 喫茶こはくで思いついた・ライバルから聞いた、まだ作っていない配合
     ...(() => {

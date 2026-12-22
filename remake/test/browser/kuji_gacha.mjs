@@ -421,7 +421,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await pressed("skin-tongs-lime"), "true");
     await page.evaluate(() => G.core.flushPendingSave());
     const state = await saved(page);
-    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true, lime: true }, hose: null, tongs: "lime", mouthpiece: null });
+    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true, lime: true }, hose: null, tongs: "lime" });
     assert.deepEqual([state.money, state.kuji.g5000.drawn], [44000, 2]);
   }, { ...portrait, pageEntry: portrait.pageEntry + "&verticalOnly=1", viewport: { width: 320, height: 568 } });
 

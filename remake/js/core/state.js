@@ -16,7 +16,7 @@ import { SUMI_RIG, closeSumiRigLoan, isOwnedRig } from "./home-rig-pick.js";
 // data.js は home-rig-pick 経由で先に読み込まれる前提で、import の並びはこの順を保つ
 // （VM 検査のモジュールリンクが data.js の二重解決で失敗するため、先頭へ戻さない）。
 import { DB } from "./data.js";
-import { RESEARCH_FLAG, restoreSocialRecipes } from "./recipe-book.js";
+import { RESEARCH_FLAG, restoreSocialRecipes, sanitizeOwnRecipes } from "./recipe-book.js";
 
 export const SAVE_KEY = "suien_remake_save";
 // 復旧用の控えは通常のセーブ枠に混ぜない。自動送信・書き出しはこれまでどおり確定した進行だけ。
@@ -132,6 +132,7 @@ export function newState() {
     relationshipDigests: [],    // 読み終えた好感度イベントのダイジェスト（読んだ順。{id, chapter, when}。#5332）
     trpg: { stock: [], owned: [], cleared: {}, shifts: [], club: { founded: null, members: {} } },
     recipes: {},               // 発見したレシピ
+    ownRecipes: [],            // 自分で組んで名前をつけた一杯（書いた順。{id, name, mix, day, after}。core/own-recipes.js・RCP01）
     keepsakes: [],             // 購入・入手した記念品のID（売却しない）
     best: {},                  // 練習ドリルの自己ベスト（0..2）
     rehearsal: null,           // 前日リハーサルの出来（great/good/rough）
@@ -332,7 +333,7 @@ export function migrateFlavorIds(s) {
   const f = s.flags || {}, memory = s.growth?.memory, first = f._ch1_opening?.firstBrew;
   if (f._prep_flavor) f._prep_flavor = currentLeaf(f._prep_flavor);
   mergeLeafAmounts(memory?.lastMix);
-  for (const records of [memory?.crafts, memory?.homeTrials, f._craft_practice_runs, f._craft_last_preparation, f[RESEARCH_FLAG]]) {
+  for (const records of [memory?.crafts, memory?.homeTrials, s.ownRecipes, f._craft_practice_runs, f._craft_last_preparation, f[RESEARCH_FLAG]]) {
     for (const row of Object.values(records || {})) mergeLeafAmounts(row?.mix);
   }
   for (const note of Object.values(f[RESEARCH_FLAG] || {})) {
@@ -536,6 +537,8 @@ function migrate(s) {
     : [];
   // ダイジェストの記録も、読んだものだけ。導入前の保存は空から始め、既読・好感度から補わない（#5332）。
   s.relationshipDigests = sanitizeRelationshipDigests(s.relationshipDigests);
+  // 自分の一杯（RCP01）。導入前の保存は空から始め、家の試作から補わない。
+  s.ownRecipes = sanitizeOwnRecipes(s.ownRecipes);
   // グラム在庫の導入前のセーブ: 持っていたフレーバーは1箱（50g）ぶんとして引き継ぐ
   if (!s.flavorStock) {
     s.flavorStock = Object.fromEntries((s.flavors || ["double_apple"]).map((id) => [id, 50]));

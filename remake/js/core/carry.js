@@ -39,7 +39,7 @@ export const STATE_KEY_RULES = {
   story: { verdict: "reset", note: "§2.4" },
   visits: { verdict: "reset", note: "§2.2" },
   visitedDay: { verdict: "reset", note: "§2.2" },
-  owned: { verdict: "conditional", note: "購入・報酬品は引き継ぐ。好感度の締めくくりでもらった専用ハガル（gift）も引き継ぐ（台帳 NGC01）。借りた卓上台とくじ限定の台（KJ05）はリセット（§2.1）" },
+  owned: { verdict: "conditional", note: "購入・報酬品は引き継ぐ。旧版の好感度の締めくくりでもらった専用ハガル（gift）も引き継ぐ（台帳 NGC01）。借りた卓上台とくじ限定の台（KJ05）はリセット（§2.1）" },
   equip: { verdict: "conditional", note: "引き継いだ所持にある装備の枠だけ残す（§2.1）" },
   flavors: { verdict: "carry", note: "図鑑記録（§2.1）" },
   flavorMastery: { verdict: "carry", note: "系統ごとのXP（§2.1）" },
@@ -60,6 +60,7 @@ export const STATE_KEY_RULES = {
   relationshipDigests: { verdict: "reset", note: "§2.2。交流の思い出と同じく周回で消す（#5332）" },
   trpg: { verdict: "conditional", note: "在庫・所持・クリア・シフトは引き継ぐ。部活（club）は加入が人物イベント依存のためリセット（§2.1）" },
   recipes: { verdict: "carry", note: "発見レシピ（§2.1）" },
+  ownRecipes: { verdict: "carry", note: "自分で組んで名前をつけた一杯（RCP01）。発見レシピと同じ帳面なので一緒に引き継ぐ" },
   keepsakes: { verdict: "conditional", note: "人物由来（撮影・贈答）はリセット。それ以外は引き継ぐ（§2.1）" },
   best: { verdict: "carry", note: "練習ドリルの自己ベスト（§2.1）" },
   rehearsal: { verdict: "reset", note: "§2.1" },
@@ -576,7 +577,7 @@ export const FLAG_EXACT_RULES = [
   ["_intro_salaryman", "person"], // 鉄仮面さんの登場カットイン。第1章の講座の後の通り名の場面を流すか（chapters/ch1.js・#4716 OPF06）
   ["_kuji_seen", "ui"],
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
-  ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色とB賞のマウスピースの所持・選択。
+  ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色、B賞と交流のマウスピースの所持・選択。
   ["_kuji_handle_skin", "unlock"], // ラストワンのハンドルスキンの所持・選択。
   ["_kuji_last_one_retro_v1", "unlock"], // 黒宵スキンの遡及付与を一度だけにする印。周回で消えると降格賞品が別入手経路になる。
   ["_kumicho_sento_introduced", "person"],
@@ -681,7 +682,9 @@ export const FLAG_EXACT_RULES = [
   ["_kuraudo_purikura_after", "person"],
   ["_kuraudo_trpg_introduced", "person"],
   ["_rest_after_tournament", "progression"],
-  ["_recipe_sample_guide", "progression"], // レシピ帳の見本への案内を出した（daily/shop.js・#5265）
+  ["_recipe_home_day", "progression"], // 家シーシャの途中でひらめいた日（daily/recipe-encounters-model.js・RCE06）
+  ["_recipe_meet_day", "progression"], // 日常・他の店でレシピを知った最後の日（daily/recipe-encounters-model.js・RCE01）
+  ["_recipe_sample_guide", "progression"], // サンプルレシピへの案内を出した（daily/shop.js・#5265）
   ["_rio_sample", "person"],
   ["_rio_sample_received", "person"],
   ["_roam_day", "progression"],
@@ -1004,6 +1007,7 @@ export function buildCarryPackage(s) {
   data.flavorMastery = clone(s?.flavorMastery ?? {});
   data.flavorLessons = clone(s?.flavorLessons ?? []);
   data.recipes = clone(s?.recipes ?? {});
+  data.ownRecipes = clone(s?.ownRecipes ?? []);
   data.goods = clone(s?.goods ?? []);
   // くじ: 第5章の限定台くじ（KJ05）の箱は持ち越さない。くじ券（kujiTickets・GCH25）は持ち越す
   data.kuji = clone(s?.kuji && typeof s.kuji === "object" && !Array.isArray(s.kuji) ? s.kuji : {});
@@ -1011,7 +1015,7 @@ export function buildCarryPackage(s) {
   data.reel = clone(s?.reel ?? {});
   data.kujiTickets = Number.isInteger(s?.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_HARD_MAX, s.kujiTickets) : 0; // 旧券の換算分（#4775）も切り捨てない
   data.best = clone(s?.best ?? {});
-  // 装備: 借りた卓上台とくじ限定の台（KJ05）を除いた所持を引き継ぐ。好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
+  // 装備: 借りた卓上台とくじ限定の台（KJ05）を除いた所持を引き継ぐ。旧版の好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
   // 装備中の枠も、残った所持にあるものだけを残す（空いた枠を既定装備に戻すのは周回開始側の仕事で、ここでは枠ごと落とす）。
   const dropped = new Set([SUMI_RIG, ...KUJI_ONLY_EQUIPMENT]);
   data.owned = (Array.isArray(s?.owned) ? s.owned : []).filter((id) => !dropped.has(id));

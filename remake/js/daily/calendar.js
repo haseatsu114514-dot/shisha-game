@@ -41,6 +41,7 @@ import { visitHiyoriAtShop, playHiyoriEvent, playHiyoriHangout, hiyoriShopLocati
 import { cityGuestAtShop, visitCityGuestAtShop } from "./city-guests.js";
 import { roamerAt, meetRoamer } from "./roamers.js";
 import { recipeFindAfterVisit } from "./recipe-finds.js";
+import { beforeRecipeEncounter, recipeEncounterAfter } from "./recipe-encounters.js";
 import { petitAfterVisit } from "./petit-shuraba.js";
 import { strainMorning, maybeStrainTalk, maybeStrainReunion, strainAfterVisit } from "./lover-strain.js";
 import { restingToday, syncNightQueue, nightPlan, nightOccupied, runNightPlan, fixedNightVisitBlock } from "./night-events.js";
@@ -802,7 +803,7 @@ async function takeAction() {
     ? battlePromiseAtVisit(spotOwner, spot.id, affinityLevel(spot.charId || spot.talkWith), DB.dialogues) : null;
   let outcome;
   try {
-    outcome = await paidAction(() => performSpotAction(spot, saveGate, work), {
+    outcome = await paidAction(() => performSpotAction(spot, saveGate, work, { promise: !!battleInvite }), {
       ...facilityGrowth(spot),
       // 喫茶・銭湯・公園などは体力が減らなくても1行動。自宅・宿の休養や無料の操作は含めない。
       consumed: (result) => result.used && (result.slotsUsed ?? 1) > 0 &&
@@ -845,7 +846,7 @@ async function takeAction() {
   await afterAction({ exerted, spent, xp });
 }
 
-async function performSpotAction(spot, saveGate, work) {
+async function performSpotAction(spot, saveGate, work, { promise = false } = {}) {
   const actionOwner = state;
   const scheduledGuestSpot = hiyoriShopLocation();
   const scheduledCityVisit = cityGuestAtShop(spot);
@@ -854,6 +855,10 @@ async function performSpotAction(spot, saveGate, work) {
   // 背景は店の絵（東京の店は preview、柚ヶ谷の店は previewUrl）
   const roamerBg = () => spot.previewUrl || spot.bgUrl || bgRef(spot.bg || spot.preview || VISIT_BG[spot.charId] || "bg_tonari_inside");
   if (!openingStatus(spot, state).ok) return { used: false, exerted: false };
+  // 日常・スポットでレシピを知る会話（RCE01・daily/recipe-encounters.js）。居合わせる人・相席・勝負の約束がある来店と、働いた時には重ねない
+  const recipeBefore = beforeRecipeEncounter(spot);
+  let recipePlace = work || promise || scheduledRoamer || scheduledGuestSpot === spot.id || scheduledCityVisit ? null : spot.id;
+  const learnRecipe = () => recipeEncounterAfter(recipePlace, recipeBefore, { bg: spot.id === "rest" ? bgRef("bg_home") : roamerBg() });
   if (spot.kind === "axe") {
     // 直接呼び出された入口にも、地図と同じ発見条件を適用する。
     if (!axeBarDiscovered(state)) return { used: false, exerted: false };
@@ -879,6 +884,7 @@ async function performSpotAction(spot, saveGate, work) {
       if (result.used && state === actionOwner) await recipeFindAfterVisit(spot, { bg: roamerBg() });
       // プチ修羅場（恋人が2人以上・一度きり）: 居合わせ・予約表・映画館・なるの釘。訪問は済んでいて、行動も料金も使わない
       if (result.used && state === actionOwner) { strainAfterVisit(spot); await petitAfterVisit(spot, { bg: roamerBg() }); }
+      if (result.used && state === actionOwner && !result.storyVisit) await learnRecipe();
       // 話だけ・店番の行動の後は、居合わせた人の書き出しを合わせる（result.roamLead。#5659）
       if (result.used && state === actionOwner) await meetRoamer(spot, scheduledRoamer, { bg: roamerBg(), lead: result.roamLead });
       return result;
@@ -902,6 +908,7 @@ async function performSpotAction(spot, saveGate, work) {
       if (state !== actionOwner) return { used: false, exerted };
     }
     exp = TONARI_EXP[sub] || null;
+    if (recipePlace) recipePlace = sub === "customer" ? "tonari_seat" : null; // tonari は客席で一服した時だけ
     if (sub === "hiyori_axe") {
       if (!(await staminaGuard(-10))) return { used: false, exerted };
       const completed = await playHiyoriEvent("axe_reveal");
@@ -973,6 +980,7 @@ async function performSpotAction(spot, saveGate, work) {
     const unwell = currentCondition().health === "red" || !!state.flags._cold_pending
       || state.restDay?.chapter === state.chapter && state.restDay.day === state.day && !!state.restDay.illnessHealth;
     if (unwell) {
+      recipePlace = null; // 体調の悪い日は、そのまま休ませる
       const plan = nightPlan(chapterDef.nightEvents, { resting: true });
       const booked = state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day && state.pendingInvite.slot === 1;
       const choice = await modal({ title: "家で休む", className: "rest-modal",
@@ -1007,6 +1015,7 @@ async function performSpotAction(spot, saveGate, work) {
       // 体調の悪くない休みだけ、章の電話（第5章のヌールのテレビ電話・#4640）が休む場面の代わりに届くことがある
       const call = await restCall();
       if (state !== actionOwner) return { used: false, exerted: false };
+      if (call) recipePlace = null;
       await restAtHome(spot, { call });
     }
   }
@@ -1016,6 +1025,7 @@ async function performSpotAction(spot, saveGate, work) {
   }
   if (used) await visitCityGuestAtShop(spot, { scheduledVisit: scheduledCityVisit });
   if (used && state === actionOwner) { strainAfterVisit(spot); await petitAfterVisit(spot, { bg: roamerBg() }); } // すれ違いの埋め合わせ・プチ修羅場（上の章の分岐と同じ）
+  if (used && state === actionOwner) await learnRecipe();
   if (used && state === actionOwner) await meetRoamer(spot, scheduledRoamer, { bg: roamerBg() });
   return { used, exerted, slotsUsed, exp };
 }
@@ -1201,7 +1211,7 @@ async function meetInvitation(inv) {
     gainAffinity(inv.sender, 5);
     addStamina(-10);
   } else if (isFinaleEvent(inv.event)) {
-    // 私的な約束で会う締めくくり（みんと）。専用ハガルの贈呈・ルートの記録は bonds.js
+    // 私的な約束で会う締めくくり（みんと）。マウスピースの贈呈・ルートの記録は bonds.js
     if (!await playFinale(inv.sender) || state !== owner) return false;
     gainAffinity(inv.sender, 10);
     addStamina(-10);
