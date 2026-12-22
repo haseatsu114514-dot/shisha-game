@@ -12,8 +12,8 @@
 .library-slots { display:grid; grid-template-columns:1fr 1fr; gap:2.7cqw }
 .library-slots button {
   display:flex; gap:1.7cqw; align-items:center;
-  border:1px solid #9278b8; padding:1.8cqw; min-width:0; min-height:44px;
-  background:var(--slate); border-radius:2px; font-size:3.2cqw; text-align:left; color:var(--accent);
+  padding:1.8cqw; min-width:0; min-height:44px;
+  background:var(--plate); border-radius:2px; font-size:3.2cqw; text-align:left; color:var(--accent);
 }
 .library-slots b { font:italic 900 6.2cqw Arial }
 .library-slots span { min-width:0 }
@@ -22,8 +22,7 @@
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .library-slots [aria-pressed=true] {
-  border-color:var(--accent); background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 20%,var(--slate)),var(--slate));
-  box-shadow:inset 0 -.6cqw var(--accent);
+  box-shadow:inset 0 0 0 2px var(--accent),inset 0 -.8cqw var(--accent);
 }
 .library-tools,.library-actions { display:flex; align-items:center; justify-content:space-between; gap:2cqw }
 .library-hint { font-size:max(12px,3.5cqw); text-align:left; color:var(--stock); margin-block:1.7cqw }
@@ -39,9 +38,8 @@
 }
 .library-cover {
   position:relative; display:flex; flex-direction:column; overflow:hidden;
-  border-radius:2px; background:#29203e; border:1px solid #504268;
+  border-radius:2px; background:var(--plate);
   font:700 max(11px,3.15cqw)/1.12 Arial,sans-serif;
-  box-shadow:0 .8cqw 2.6cqw #000b;
 }
 .library-cover img { display:block; width:100%; aspect-ratio:1; object-fit:cover; flex:none }
 .library-cover span {
@@ -62,10 +60,10 @@
 .library-actions { padding-top:1.45cqh; border-top:1px solid #9278b8 }
 .library-actions button { height:max(44px,13.5cqw); border-radius:2px }
 #library-reset {
-  border:1px solid #ccc8be; display:flex; align-items:center; justify-content:center; gap:1.4cqw; width:35%;
+  background:var(--plate); display:flex; align-items:center; justify-content:center; gap:1.4cqw; width:35%;
   color:var(--stock); font-size:max(12px,3.6cqw);
 }
-#library-apply { flex:1; font-size:4.6cqw; color:var(--slate); background:var(--marker) }
+#library-apply { flex:1; font-size:4.6cqw; color:var(--slate); background:var(--main) }
 .library-party { display:flex; justify-content:space-between; color:var(--marker); margin-bottom:2.5cqw; font-size:3.5cqw }
 .library-cover small { display:block; padding-bottom:.55em; width:100%; font-size:max(10px,2.9cqw); color:#d0ccc4 }
 .library-slots em { font:700 2.95cqw Arial; white-space:nowrap }

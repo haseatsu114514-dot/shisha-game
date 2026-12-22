@@ -1,13 +1,13 @@
 /* てつこといっしょの専用テーマ「茶トラと段ボール」（#2717・docs/spec/tetsuko_time.md §7）。
    tetsuko-time.css の後に読み、色・面・縁・飾りだけを上書きする（猫・小物・当たり判定の座標は変えない）。
-   日常の紙×ラベンダーは使わない。色はてつこ本人（茶トラの橙・胸の白・輪郭の焦げ茶・鼻の桃色）と段ボール、
-   差し色に mukai の裏口の戸の青灰。部品は太い焦げ茶の線と下に落ちる影の「押せる札」にそろえる。
+   字・線・札の地は本編と同じ濃紫と生成り（2026-12-22 オーナー「ミニゲームは紫や白系に統一、世界観は多少反映」#5529）。
+   差し色はてつこ本人（茶トラの橙・鼻の桃色）と段ボール、mukai の裏口の戸の青灰。部品は太い焦げ茶の線と下に落ちる影の「押せる札」にそろえる。
    この画面では日常の HUD を隠し、全画面を段ボールの窓（.tt-frame）で囲み、左上に題の札（.tt-logo）を置く。
    入った時は閉じた箱が開く（.tt-intro。tetsuko-theme.js）。演出は pointer-events を持たず、操作を止めない。
    ミニゲーム共通の方針（オーナー・2026-11-06）: 文字を密集させない／操作や遊び方は「？」を開いて見る（.tt-help。常時表示しない）／
    基本画面は必要なUIだけ。常に見える文字は、題の札・道具の名前だけにする（反応の一行は少しで消える。今日の様子は「？」で読める）。 */
 .tetsuko-time {
-  --tk-cream: #fff5e4; --tk-cream-2: #fbe7c8; --tk-ink: #3b2416; --tk-ink-2: #6e4325;
+  --tk-cream: #fffef9; --tk-cream-2: #efe7ff; --tk-ink: #211236; --tk-ink-2: #4b3579;
   --tk-tabby: #f08a2e; --tk-tabby-deep: #c25e1c; --tk-tabby-text: #a24a12; --tk-pink: #f39aa6;
   --tk-kraft: #c9965c; --tk-kraft-hi: #e3bb84; --tk-door: #4e6b78;
   --tk-drop: 0 4px 0 var(--tk-ink); --tk-drop-low: 0 1px 0 var(--tk-ink); --tk-lift: 0 10px 18px rgba(32, 16, 6, .3);
@@ -55,7 +55,7 @@ body[data-screen="tetsuko-time"]:has(.tetsuko-time[data-art-bg="false"]) #bg { f
 .tetsuko-time .tt-tools { top: 34px; right: 30px; gap: 10px; }
 .tetsuko-time .tt-tool { border: 3px solid var(--tk-ink); border-radius: 16px; background: var(--tk-cream); color: var(--tk-ink-2); box-shadow: var(--tk-drop), var(--tk-lift); }
 .tetsuko-time .tt-tool:active:not(:disabled) { transform: translateY(3px); box-shadow: var(--tk-drop-low), 0 4px 8px rgba(32, 16, 6, .25); }
-.tetsuko-time .tt-tool:disabled { opacity: .55; box-shadow: 0 2px 0 rgba(59, 36, 22, .5); }
+.tetsuko-time .tt-tool:disabled { opacity: .55; box-shadow: 0 2px 0 rgba(33, 18, 54, .5); }
 .tetsuko-time .tt-tool-label { color: var(--tk-ink); font-weight: 800; }
 /* 帰る＝裏口の戸の色 */
 .tetsuko-time .tt-tool[data-test="tetsuko-time-back"] { background: var(--tk-door); color: var(--tk-cream); }
@@ -74,7 +74,7 @@ body[data-screen="tetsuko-time"]:has(.tetsuko-time[data-art-bg="false"]) #bg { f
   border: 3px solid var(--tk-ink); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--tk-tabby); }
 .tetsuko-time .tt-act.active .tt-act-token::before { left: 6px; transform: rotate(-32deg); }
 .tetsuko-time .tt-act.active .tt-act-token::after { right: 6px; transform: rotate(32deg); }
-.tetsuko-time .tt-act:disabled .tt-act-token { opacity: .5; box-shadow: 0 2px 0 rgba(59, 36, 22, .5); }
+.tetsuko-time .tt-act:disabled .tt-act-token { opacity: .5; box-shadow: 0 2px 0 rgba(33, 18, 54, .5); }
 .tetsuko-time .tt-act-label { border: 2px solid var(--tk-ink); border-radius: 10px; background: var(--tk-cream); color: var(--tk-ink); font-weight: 800; }
 
 /* パネルのボタン（おわる・閉じる）。日常のテーマの .btn（html:root[data-ui-theme] …）より強く当てる */
@@ -95,7 +95,7 @@ body[data-screen="tetsuko-time"]:has(.tetsuko-time[data-art-bg="false"]) #bg { f
 .tetsuko-time .tt-toast { border: 2px solid var(--tk-ink); background: var(--tk-cream-2); }
 .tetsuko-time .tt-toast small { color: var(--tk-tabby-text); }
 .tetsuko-time .tt-toast .tt-thumb { border: 2px solid var(--tk-ink); }
-.tetsuko-time .tt-thumb.unknown { border: 2px dashed rgba(110, 67, 37, .35); color: rgba(110, 67, 37, .5); }
+.tetsuko-time .tt-thumb.unknown { border: 2px dashed rgba(75, 53, 121, .35); color: rgba(75, 53, 121, .5); }
 
 /* ---- もようがえ: 段ボールのトレー */
 .tetsuko-time .tt-drawer { left: 30px; right: 30px; bottom: 26px; border: 3px solid var(--tk-ink); border-radius: 18px;
@@ -119,10 +119,10 @@ body[data-screen="tetsuko-time"]:has(.tetsuko-time[data-art-bg="false"]) #bg { f
   box-shadow: 0 6px 0 var(--tk-ink), 0 16px 30px rgba(20, 10, 4, .45); }
 .tetsuko-time .tt-book-spread::after { content: ""; position: absolute; left: 50%; top: 12px; bottom: 12px; width: 12px; margin-left: -6px; border: 2px solid var(--tk-ink); border-radius: 6px;
   background: repeating-linear-gradient(180deg, var(--tk-tabby) 0 12px, var(--tk-tabby-deep) 12px 19px); }
-.tetsuko-time .tt-page { border: 2px solid rgba(59, 36, 22, .55); background-color: var(--tk-cream);
+.tetsuko-time .tt-page { border: 2px solid rgba(33, 18, 54, .55); background-color: var(--tk-cream);
   background-image: repeating-linear-gradient(180deg, transparent 0 33px, rgba(194, 94, 28, .13) 33px 34px); }
 .tetsuko-time .tt-page h3 { display: inline-block; padding-bottom: 2px; border-bottom: 3px dotted var(--tk-tabby); color: var(--tk-ink); }
-.tetsuko-time .tt-card { border: 2px solid rgba(59, 36, 22, .2); border-radius: 10px; background: rgba(255, 255, 255, .6); }
+.tetsuko-time .tt-card { border: 2px solid rgba(33, 18, 54, .2); border-radius: 10px; background: rgba(255, 255, 255, .6); }
 .tetsuko-time .tt-card[aria-pressed="true"] { border-color: var(--tk-ink); background: #fff; box-shadow: 0 0 0 3px var(--tk-tabby); }
 .tetsuko-time .tt-card[data-photo="true"] { background: #fff; }
 .tetsuko-time .tt-card-no { color: var(--tk-tabby-text); }
@@ -149,7 +149,7 @@ body[data-screen="tetsuko-time"]:has(.tetsuko-time[data-art-bg="false"]) #bg { f
 .tt-help-ico .tt-ico { width: 24px; height: 24px; }
 .tt-help-name { font-size: 16px; font-weight: 800; color: var(--tk-ink); white-space: nowrap; }
 .tt-help-text { font-size: 16px; line-height: 1.45; color: var(--tk-ink); word-break: auto-phrase; }
-.tt-help-note { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding-top: 10px; border-top: 2px dashed rgba(110, 67, 37, .3); font-size: 16px; color: var(--tk-ink-2); }
+.tt-help-note { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding-top: 10px; border-top: 2px dashed rgba(75, 53, 121, .3); font-size: 16px; color: var(--tk-ink-2); }
 .tt-help-note .tt-stamp { width: 24px; height: 24px; flex: none; }
 .tt-help-close { position: absolute; right: 22px; bottom: 16px; min-width: 110px; min-height: 48px; }
 /* 撮った写真が飛ぶ先＝右上の「てつこ手帳」（道具を上へ詰めた分） */
@@ -352,7 +352,7 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
 .tetsuko-time[data-art-ui~="tk_title"] .tt-logo-card.tt-logo { position: relative; }
 /* 題字はひらがなと毛糸玉。てつこはタイトルの路地にだけ出す。 */
 .tetsuko-time[data-art-ui~="tk_logo"] .tt-logo { display: block; left: 22px; top: 16px; width: 290px; height: 138px; padding: 0; border: 0; border-radius: 0; box-shadow: none;
-  background: url("../img/ui/tetsuko/ui_tk_wordmark.svg") center / contain no-repeat; filter: drop-shadow(0 4px 0 rgba(59, 36, 22, .3)); }
+  background: url("../img/ui/tetsuko/ui_tk_wordmark.svg") center / contain no-repeat; filter: drop-shadow(0 4px 0 rgba(33, 18, 54, .3)); }
 .tetsuko-time[data-art-ui~="tk_logo"] .tt-logo > * { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tetsuko-time[data-art-ui~="tk_logo"] .tt-logo-card.tt-logo { position: relative; left: auto; top: auto; }
 .tetsuko-time[data-art-ui~="tk_logo"] .tt-status { top: 156px; }
@@ -509,11 +509,11 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
 /* ごはんの買い置き。ネイティブの dialog は舞台の拡縮を受けない。 */
 .tt-pantry {
   width: min(368px, 94vw); max-width: 96vw; max-height: 94dvh; margin: auto;
-  padding: 12px clamp(10px, 4vw, 20px) 18px; border: 3px solid var(--tk-ink); border-radius: 22px;
-  color: var(--tk-ink); background: var(--tk-cream); box-shadow: var(--tk-drop), var(--tk-lift);
+  padding: 12px clamp(10px, 4vw, 20px) 18px; border: 0; border-radius: 2px;
+  color: var(--tk-ink); background: var(--tk-cream);
   font: 700 clamp(14px, 4vw, 16px)/1.5 var(--font); text-align: center; overscroll-behavior: contain;
 }
-.tt-pantry::backdrop { background: rgba(36, 18, 6, .48); }
+.tt-pantry::backdrop { background: rgba(15, 7, 25, .76); }
 .tt-pantry-head, .tt-pantry-actions { display: flex; align-items: center; gap: 8px; }
 .tt-pantry-head { padding-left: 52px; min-height: 52px; margin-bottom: 8px; justify-content: space-between;
   background: var(--tt-food) left center / 48px auto no-repeat; }
@@ -521,25 +521,25 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
 .tt-pantry-head span, .tt-pantry small { font-size: .88em; color: var(--tk-ink-2); }
 .tt-pantry-menu label {
   display: grid; grid-template-columns: auto 1fr auto minmax(4.4em, auto); gap: 5px; align-items: center;
-  min-height: clamp(50px, 7dvh, 64px); padding: 2px 6px; border-bottom: 1px dashed var(--tk-kraft);
+  min-height: clamp(50px, 7dvh, 64px); padding: 2px 6px; border-bottom: 1px solid #d9cdf5;
   cursor: pointer; text-align: left;
 }
-.tt-pantry-menu label:has(:checked) { border-radius: 12px; background: var(--tk-cream-2); box-shadow: inset 0 0 0 2px var(--tk-tabby); border-color: transparent; }
-.tt-pantry-menu input { width: 18px; height: 18px; margin: 0; accent-color: var(--tk-tabby-text); }
-.tt-pantry-menu b { text-align: right; color: var(--tk-tabby-text); }
+.tt-pantry-menu label:has(:checked) { background: #c3b0ff; border-color: transparent; }
+.tt-pantry-menu label:has(:checked) :is(b, small) { color: var(--tk-ink); }
+.tt-pantry-menu input { width: 18px; height: 18px; margin: 0; accent-color: #6032b5; }
+.tt-pantry-menu b { text-align: right; color: #6032b5; }
 .tt-pantry-menu b small { display: block; }
 .tt-pantry-menu label:has(:disabled) { cursor: default; color: var(--tk-ink-2); }
 .tt-pantry-stock { display: block; padding: 100px 0 0; background: url("../img/ui/tetsuko/cat_mew.webp") center bottom 22px / auto 180px no-repeat; }
 .tt-pantry p { margin: 14px 0; font-size: .94em; text-wrap: balance; color: var(--tk-ink-2); }
 .tt-pantry-actions button {
-  flex: 1; min-height: 46px; border: 2px solid var(--tk-ink); border-radius: 14px; background: var(--tk-cream-2);
-  box-shadow: var(--tk-drop); cursor: pointer;
+  flex: 1; min-height: 46px; border: 0; border-radius: 2px; background: var(--tk-cream-2); cursor: pointer;
 }
-.tt-pantry-actions button + button { flex: 1.5; background: var(--tk-tabby); }
-.tt-pantry-actions button:active { transform: translateY(3px); box-shadow: var(--tk-drop-low); }
+.tt-pantry-actions button + button { flex: 1.5; background: #ffb032; }
+.tt-pantry-actions button:active { transform: translateY(2px); }
 .tt-treat-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 18px; }
-.tt-treat-choice { display: grid; justify-items: center; gap: 6px; padding: 10px 0; border: 2px solid var(--tk-ink);
-  border-radius: 16px; background: var(--tk-cream-2); box-shadow: var(--tk-drop); cursor: pointer; }
-.tt-treat-choice:active { transform: translateY(3px); box-shadow: var(--tk-drop-low); }
+.tt-treat-choice { display: grid; justify-items: center; gap: 6px; padding: 10px 0; border: 0;
+  border-radius: 2px; background: var(--tk-cream-2); cursor: pointer; }
+.tt-treat-choice:active { transform: translateY(2px); }
 .tt-treat-picture { width: 95px; height: 60px; }
-.tt-pantry :focus-visible { outline: 3px solid var(--tk-door); outline-offset: 2px; }
+.tt-pantry :focus-visible { outline: 3px solid #6032b5; outline-offset: 2px; }
