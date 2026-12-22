@@ -1,0 +1,24 @@
+@font-face{font-family:Dela;src:url(../sns-extra-recruitment-20261221/fonts/Dela.ttf)}
+@font-face{font-family:Noto;font-weight:700;src:url(../../remake/fonts/NotoSansJP-Bold.woff2)}
+:root{--ink:#241038;--deep:#2b1147;--violet:#5a2bb8;--yellow:#ffe066;--paper:#fffdf6;--pink:#ff7fb0}
+*{box-sizing:border-box;margin:0}
+body{background:#777;font-family:Noto,sans-serif;font-weight:700;color:var(--paper)}
+.slide{position:relative;width:1080px;height:1350px;overflow:hidden;margin:0 0 30px;background:var(--deep)}
+.slide>*,.abs{position:absolute}
+.night{background:radial-gradient(circle,#ffffff14 2.4px,transparent 2.8px) 0 0/20px 20px,linear-gradient(160deg,#43208f,#2b1147 55%,#1b0a30)}
+.paper{color:var(--ink);background:radial-gradient(circle,#c9b6ee66 2.6px,transparent 3px) 0 0/20px 20px,var(--paper)}
+h1{font:400 100px/1.14 Dela;letter-spacing:-.02em;white-space:nowrap}
+h1 em{font-style:normal;color:var(--yellow)}
+.paper h1 em{color:var(--violet)}
+.lead{font-size:34px;line-height:1.5;white-space:nowrap}
+.shot{overflow:hidden}
+.shot>img{position:absolute;display:block;max-width:none}
+.logo{height:auto}
+.art{overflow:hidden}
+.art>img{position:absolute;display:block;max-width:none}
+.tag{font:400 32px/1 Dela;padding:13px 24px 15px;background:var(--yellow);color:var(--ink);transform:skewX(-10deg);white-space:nowrap}
+.tag>span{display:inline-block;transform:skewX(10deg)}
+.tag.v{background:var(--violet);color:#fff}
+.num{width:64px;height:64px;border-radius:50%;background:var(--yellow);color:var(--ink);font:400 36px/60px Dela;text-align:center;box-shadow:0 0 0 5px var(--ink)}
+.loupe{border-radius:50%;overflow:hidden;border:8px solid var(--yellow);box-shadow:0 10px 30px #0009}
+.frame{border:7px solid #fff;box-shadow:0 14px 34px #1a063888}
