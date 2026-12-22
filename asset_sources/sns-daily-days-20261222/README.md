@@ -28,10 +28,10 @@
 - `shots/`：`/remake/?look=vertical` を390×844で撮影したゲーム画面。店番・斧投げ・ラクダレース・サンドボード・DJ・プリ・映画・選択肢は12月21日撮影の `../sns-daily-growth/` の素材、ほかは12月22日に撮影。
 - `shots/craft-*.webp`：`/remake/craft-preview.html?look=vertical&mode=tournament` で撮影（水入れ・配合は `step=full`、炭は `step=heat`、吸い出しは `step=pull`）。
 - `shots/talk-*.webp`：大会の会話を舞台背景つきで撮影。なる・みんとの台詞は `data/dialogue/ch1_tournament.json` の `ch1_tournament_arrival` から。アダムの「俺はもちろん単品だ」はこの投稿用のオーナー指定（2026-12-22）で、ゲーム内の台本にはない。
-- `shots/trpg-dice.webp`：TRPGの判定演出（`remake/js/trpg/roll-show.js`）。`shots/kyoendo.webp`：第2章の会話 `ch2_city_kumicho`。
+- `shots/trpg-dice.webp`：TRPGの判定演出（`remake/js/trpg/roll-show.js`）。合計の数字が出る前の場面を使う（補正込みの合計は、ぱっと見で足し算に見えないため）。`shots/kyoendo.webp`：第2章の会話 `ch2_city_kumicho`。
 - `shots/ride-*.webp`：移動の演出 `trainRide`・`planeRide`。新幹線は到着場面の背景 `bg_ch3_train_arrival`。飛行機の行き先の文字は入れない。
 - 7枚目の絵は第3章の扉（`ch3-title-square.webp`、オーナー指定）。「勝ちは、始まりだった。」は第1章クリア画面の言葉。
-- `shots/shuraba-*.webp`：第5章の修羅場スチルを `make_mosaic.py` でモザイクにしたもの。第5章の中身は伏せるため、元の絵は使わない。
+- `shots/shuraba-*.webp`：第5章の修羅場スチル（ましろ・ひより）を `make_mosaic.py` でモザイクにしたもの。第5章の中身は伏せるため、元の絵は使わない。
 - **私服姿のみんと（「お姉さん」）は使わない。** みんととの同一人物はネタバレ（2026-12-22 オーナー指摘）。`cg_minto_casual`・`cg_minto_confession` などが当たる。
 - 大会スチル `cg_ch1_tournament_battle` は使わない。縦版は顔とシーシャ機材の描写が理由で没（2026-12-22 オーナー指摘）、横版は黒い服の旧アダムが写っている。
 - スチル・立ち絵・ロゴは `remake/img/` と `promo/img/` を直接参照する。
