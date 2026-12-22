@@ -1512,6 +1512,7 @@
         "node remake/test/golden_ratio.mjs",
         "node remake/test/home_shisha.mjs",
         "node remake/test/home_research.mjs",
+        "node remake/test/own_recipes.mjs",
         "node remake/test/practice_shop_only_783.mjs",
         "node --experimental-vm-modules remake/test/reel_hints.mjs",
         "node remake/test/cafe_ideas.mjs",
@@ -1535,6 +1536,31 @@
       "title": "Late-chapter recipe chain: hint → own craft → named recipe → return to the person (#2020 G)",
       "kind": "quick",
       "run": ["node remake/test/recipe_finds.mjs"]
+    },
+    {
+      "id": "recipe-encounters",
+      "title": "Everyday recipe scenes: flash of inspiration, hearsay, asking at another shop (places, pacing, recipe book, NG+)",
+      "kind": "quick",
+      "run": ["node remake/test/recipe_encounters.mjs"]
+    },
+    {
+      "id": "recipe-encounters-browser",
+      "title": "Everyday recipe scenes on the real daily loop: ask at EDEN, three-day gap, recipe book page, all scenes, home ideas, LOAD",
+      "kind": "browser",
+      "weight": 0.4,
+      "timeout": 5,
+      "paths": [
+        "remake/js/daily/recipe-encounters.js",
+        "remake/js/daily/recipe-encounters-model.js",
+        "remake/js/daily/home-shisha.js",
+        "remake/js/daily/calendar.js",
+        "remake/js/core/recipe-book.js",
+        "data/recipes.json",
+        "data/dialogue/recipe_encounters.json",
+        "remake/test/browser/recipe_encounters.mjs",
+        "remake/test/browser/support.mjs"
+      ],
+      "run": ["node remake/test/browser/recipe_encounters.mjs"]
     },
     {
       "id": "recipe-finds-browser",

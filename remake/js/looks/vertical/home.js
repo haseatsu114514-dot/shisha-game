@@ -12,7 +12,8 @@ import { flavorColor, showMixAmount } from "../../craft/art.js";
 import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
 import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
-import { isSampleRecipe } from "../../core/recipe-book.js";
+import { isSampleRecipe, recipeKindTag } from "../../core/recipe-book.js";
+import { ownRecipeWithLeaves } from "../../core/own-recipes.js";
 import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
@@ -49,10 +50,11 @@ function notebookSection() {
 /** 葉を詰める段の頁の切れ端: 今の組み合わせがレシピ帳かノートにあれば、それを書く（無ければ null）。 */
 function mixMemo(mix) {
   if (mixFamilies(mix).length < 2) return null;
+  const own = ownRecipeWithLeaves(state, mix, DB.flavorById);
+  if (own) return { kind: "book", text: `オリジナル「${own.name}」と同じ葉` };
   const recipe = recipeForMix(mix);
   if (!recipe) return null;
-  if (state?.recipes?.[recipe.id]) return { kind: "book", text: `「${recipe.name}」と同じ葉` };
-  if (isSampleRecipe(recipe)) return { kind: "book", text: `見本「${recipe.name}」と同じ葉` };
+  if (state?.recipes?.[recipe.id] || isSampleRecipe(recipe)) return { kind: "book", text: `サンプル「${recipe.name}」と同じ葉` };
   const note = researchNotes(state).find((n) => n.id === recipe.id);
   return note ? { kind: "note", text: `前は ${gramsText(note.mix)}。${noteHint(note)}` } : null;
 }
@@ -313,8 +315,8 @@ export function createHomeScene(frame) {
       const recipe = model.home.entries.find(r => `home-recipe-${r.id}` === test);
       button.classList.add("vth-recipe");
       const mix = recipe.mix;
-      button.replaceChildren(...[el("b", { text: label }), el("span.vth-recipe-leaves", Object.entries(mix || {}).map(([id, grams]) =>
-        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: recipe.trial ? DB.flavorById[id].short_name || DB.flavorById[id].name : leafName(id) }), el("b", `${grams}g`)]))),
+      button.replaceChildren(...[el("b", [label, recipe.trial ? null : el(`small.vth-recipe-kind${recipe.own ? ".own" : ""}`, { text: recipeKindTag(recipe.own) })]), el("span.vth-recipe-leaves", Object.entries(mix || {}).map(([id, grams]) =>
+        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: recipe.trial || recipe.own ? DB.flavorById[id].short_name || DB.flavorById[id].name : leafName(id) }), el("b", `${grams}g`)]))),
       recipe?.golden ? el("small.vth-golden", { text: "黄金比" }) : null].filter(Boolean));
       return button;
     });

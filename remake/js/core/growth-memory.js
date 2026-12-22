@@ -1,6 +1,7 @@
 import { careRounds } from "../craft/tournament-format.js";
 // 配合と完成した一台の記録。答えの黄金比は参照せず、プレイヤーが作った配合を保存する。
 import { rememberedRatio } from "./recipe-book.js";
+import { ownRecipes, sameMix } from "./own-recipes.js";
 import { HOME_GRAMS, recipeGrams } from "../craft/mix-ratio.js";
 import { growthEnabled, ensureGrowth } from "./growth.js";
 import { growthSkill } from "./growth-effects.js";
@@ -53,8 +54,6 @@ export function growthCraftMemo(s, id) {
 }
 
 // 自分で量った家の試作。レシピの有無と独立に、銘柄・量が違う直近3件を残す。
-const sameMix = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(id => a[id] === b[id]);
-
 export function homeTrials(s, flavors) {
   const trials = s?.growth?.memory?.homeTrials;
   if (!Array.isArray(trials)) return [];
@@ -69,15 +68,18 @@ export function rememberHomeTrial(s, mix, flavors) {
   memory(s).homeTrials = [{ day: s.day, mix: { ...mix } }, ...previous].slice(0, 3);
 }
 
-/** 自分の試作と既知のレシピ。記録が無ければレシピ帳の目安（未設定時は2:1:1…）。goldenの値は読まない。 */
+/** 自分の試作と、名前をつけた一杯と、既知のレシピ。記録が無ければレシピ帳の目安（未設定時は2:1:1…）。goldenの値は読まない。 */
 export function growthRecallOptions(s, recipes, flavors, allowed, recipeWeight = HOME_GRAMS) {
   if (!growthSkill(s, "K02")) return [];
   const available = mix => Object.keys(mix).length && Object.keys(mix).every(id => allowed.includes(id));
   const last = cleanRememberedMix(s.growth?.memory?.lastMix), options = [];
   if (available(last)) options.push({ id: "last", name: "前回の配合", mix: last });
+  // 名前をつけた一杯は、名前の方だけを出す
+  const own = ownRecipes(s, flavors).reverse();
   for (const [index, { day, mix }] of homeTrials(s, flavors).entries()) {
-    if (available(mix) && !sameMix(mix, last)) options.push({ id: `home-${index}`, name: `家の試作 DAY ${day}`, mix });
+    if (available(mix) && !sameMix(mix, last) && !own.some(entry => sameMix(entry.mix, mix))) options.push({ id: `home-${index}`, name: `家の試作 DAY ${day}`, mix });
   }
+  for (const { id, name, mix } of own) if (available(mix)) options.push({ id, name, mix });
   for (const recipe of recipes) {
     if (!s.recipes?.[recipe.id]) continue;
     const saved = object(s.growth?.memory?.crafts) && Object.hasOwn(s.growth.memory.crafts, recipe.id)
