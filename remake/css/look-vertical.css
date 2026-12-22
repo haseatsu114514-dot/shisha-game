@@ -1606,7 +1606,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv-name {
   --nsz: calc(var(--name-size) * var(--u));
   font: 700 min(var(--nsz), .68 * var(--band-h))/1.03 var(--intro-name-font); letter-spacing: -.02em; white-space: nowrap;
-  /* #5960: 縁取りが太いと凛など多画数漢字の抜きが潰れるため、縁は細く・字間は半分だけ詰める */
+  /* #5960: 縁取りが太いと凛想など多画数漢字の抜きが潰れるため、縁は細く・字間は半分だけ詰める */
   color: var(--paper); -webkit-text-stroke: .016em; paint-order: stroke fill;
 }
 /* ふりがなは漢字の箱の中央に重ねる。帯と一緒に傾ける（#4716）。 */

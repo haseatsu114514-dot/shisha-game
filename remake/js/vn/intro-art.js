@@ -134,7 +134,7 @@ export function layoutIntro(host, id, variant, intro) {
   const sub = host.querySelector(".ci-name-sub");
   // ふりがなの分だけ上に空けるので、帯（高さ148px）に収まるよう最大の字を小さくする
   // 2行目の小さい名前（sub_name）がある時は主の名前を少し抑え、2行分を帯の中へ収める
-  // 横の圧縮率は intro.css の .ci-name の scaleX とそろえる（#5960: .86→.90 に緩め、凛など多画数漢字の抜きを守る）
+  // 横の圧縮率は intro.css の .ci-name の scaleX とそろえる（#5960: .86→.90 に緩め、凛想など多画数漢字の抜きを守る）
   fitWidth(name, .90, sub ? 92 : (name.classList.contains("has-ruby") ? 116 : 150), 40, 596 - shift);
   if (sub) {
     fitWidth(sub, 1, 26, 16, 596 - shift);
