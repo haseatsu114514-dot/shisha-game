@@ -50,7 +50,7 @@ import { attachBenchAppearance } from "../appearance/bench.js";
 import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
 import { climbingCraftScore, volkStepBonus } from "./score.js";
-import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured, cumulativeRankWindow, guardRankDrop, guardedRankValue } from "./cumulative-rank.js";
+import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured, cumulativeRankWindow, guardRankDrop, guardedRankValue, guardCareStart, careOperated, expireCareStartGuard } from "./cumulative-rank.js";
 import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
@@ -281,7 +281,15 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   observer.observe(root, { attributes: true, attributeFilter: ["class"] });
   // 再開時には工程表を省略する呼び出しもある。その場合は保存済みの配点と盤を引き継ぐ。
   if (bench.sequence.length) {
-    cs.rankSteps = bench.sequence;
+    // 同じ一台の続きで作業台を開き直す時は、済んだ工程の配点を捨てない（#5958）。
+    // 調整だけの作業台が吸い出しまでの工程を rankSteps から落とすと、累積ランクが崩れる。
+    const addedCare = cs.rankSteps?.length && cs.pullDone && !cs.failed
+      ? bench.sequence.find(key => key.startsWith("care") && !cs.rankSteps.includes(key)) : null;
+    if (addedCare) {
+      // 調整が採点対象に加わる前の実点を覚え、未操作の開始時点で段が落ちないよう守る。
+      guardCareStart(cs, cumulativeRankScore(cs, DB.flavorById), addedCare);
+    }
+    cs.rankSteps = [...new Set([...(cs.rankSteps || []), ...bench.sequence])];
     cs.rankBoardNodes ??= growthEnabled() ? new Set(state.growth?.nodes || []).size : 0;
   }
   // レッスンも大会と同じ暫定ランクを表示。配合だけの接客と、前工程を補う単工程ドリルは総合を捏造しない。
@@ -907,6 +915,12 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false
   else if (cumulative && !cumulativeRankMeasured(cs, bench.rankLive)) score = null;
   else if (cumulative) score = cumulativeRankScore(cs, DB.flavorById, bench.rankLive);
   else score = climbingCraftScore(cs, bench.sequence, thresholds, bench.rankLive);
+  // 調整を実際に操作し始めたら、開始時点の段の保護（#5958）は畳んで実点に戻す。
+  if (cumulative && cs.rankGuard?.careStart) {
+    const key = cs.rankGuard.careStartKey;
+    const liveCare = bench.rankLive?.step === key && bench.rankLive.progress > 0;
+    expireCareStartGuard(cs, liveCare || careOperated(cs, key));
+  }
   // 未確定の押し込み・吸い出し中の補間・再描画では回数を使わない。
   let guarded = false;
   if (cumulative && !legacyFinal && score !== null && !cs.failed && growthLesson(state, "M-W10")) {

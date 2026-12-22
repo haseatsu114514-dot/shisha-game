@@ -31,6 +31,42 @@ export function guardRankDrop(cs, step, previous, score, miss) {
 /** 制作ランクの段だけに適用。ゲージの伸び・各工程の点・総合点は実点のまま。 */
 export const guardedRankValue = (cs, score) => Math.max(score, cs.failed ? 0 : cs.rankGuard?.floor || 0);
 
+/**
+ * 調整が後から採点対象に加わった時の段の保護（#5958）。
+ * 吸い出しまでの作業台と調整の作業台が分かれている進み方では、調整の工程が
+ * rankSteps に加わるだけで未確定の調整が0点として分母に入り、未操作でも段が落ちる。
+ * 加わる前の実点の段の下限だけを、調整を実際に操作するまで守る。実点は戻さない。
+ */
+export function guardCareStart(cs, previousScore, key = null) {
+  if (cs.failed || !Number.isFinite(previousScore)) return false;
+  const floor = cumulativeRankFloors(cs).findLast(value => value <= previousScore);
+  if (!floor || (cs.rankGuard?.floor || 0) >= floor) return false;
+  cs.rankGuard ??= { used: [] };
+  cs.rankGuard.floor = floor;
+  cs.rankGuard.careStart = true;
+  cs.rankGuard.careStartKey = key;
+  return true;
+}
+
+/** 開始保護の対象の調整に、確定した点があるか（開始保護を畳む条件）。key 省略時は調整全体を見る。 */
+export const careOperated = (cs, key = null) => {
+  if (key) {
+    const index = Number(key.slice(4)) - 1;
+    return Number.isFinite(cs.careHistory?.[index]?.score) || cs.arcade?.parts?.[key] !== undefined;
+  }
+  return (cs.careHistory || []).some(entry => Number.isFinite(entry?.score))
+    || Object.keys(cs.arcade?.parts || {}).some(part => part.startsWith("care"));
+};
+
+/** 調整を操作し始めたら開始保護は終わり、その後の段の動きは実点どおりにする。 */
+export function expireCareStartGuard(cs, operated) {
+  if (!operated || !cs.rankGuard?.careStart) return false;
+  cs.rankGuard.careStart = false;
+  cs.rankGuard.careStartKey = null;
+  cs.rankGuard.floor = 0;
+  return true;
+}
+
 // 3個焼きでの減点。炭の数に応じて換算し、既存の工程点に含まれるその炭の加点を相殺する。
 const COAL_MISS = { raw: 2.5, early: 1.75, over: 1 };
 function coalRankLoss(heat) {

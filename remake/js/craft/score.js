@@ -10,7 +10,7 @@ import { state } from "../core/state.js";
 import { growthPerks, growthSkill, growthLesson, precisionBonuses, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
-import { cumulativeRankScore, cumulativeRankFloors, guardedRankValue } from "./cumulative-rank.js";
+import { cumulativeRankScore, cumulativeRankFloors, guardedRankValue, careOperated, expireCareStartGuard } from "./cumulative-rank.js";
 import { craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { gradeOf, craftRankThresholds } from "./common.js";
 import { grantAwards } from "../core/awards.js";
@@ -337,6 +337,8 @@ export function finalize(cs) {
   cs.total = Math.round(total * 10) / 10;
   if (cs.rankSteps?.length) {
     cs.rankScore = cumulativeRankScore(cs, DB.flavorById);
+    // 調整開始時点の保護（#5958）は最終判定には残さない。調整を済ませた一台は実点で判定する。
+    expireCareStartGuard(cs, careOperated(cs, cs.rankGuard?.careStartKey));
     cs.rank = craftRankProgress(guardedRankValue(cs, cs.rankScore), cumulativeRankFloors(cs)).grade;
     cs.gradeNote = "";
   } else {
