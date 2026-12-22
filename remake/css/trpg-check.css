@@ -97,11 +97,9 @@
   min-height: max(92px, 45px / var(--k, 1) / var(--rs-k, .88)); border-radius: 22px; min-width: 460px;
 }
 
-/* ダイスの投影面。濃いフェルトを照らし、回転中の面そのものにはぼかしを掛けない。 */
+/* ダイスを振る盤。フェルトの絵の上で転がす（TRG08）。回転中の面そのものにはぼかしを掛けない。 */
 #stage .trpg-root .trpg-roll-show .trpg-rs-veil {
-  /* 全面の反復グラデーションを毎フレーム描かず、約8px間隔の斜線を小さなタイルで敷く。 */
-  background: radial-gradient(ellipse 76% 54% at 50% 40%, #197064de, #093732ef 53%, #041117f7),
-    linear-gradient(115.346deg, #efe1a411 0 12.5%, transparent 12.5% 50%, #efe1a411 50% 62.5%, transparent 62.5%) 0 0 / 9px 19px;
+  background: radial-gradient(ellipse at 50% 40%, transparent 30%, #020d10b8 100%), var(--tt-felt-art) center / 640px, var(--tt-felt);
 }
 #stage .trpg-root .trpg-roll-show .trpg-rs-die[data-render="3d"] .trpg-rs-d3 { filter: none; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-spin::before {

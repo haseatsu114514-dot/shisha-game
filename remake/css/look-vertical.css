@@ -8,12 +8,7 @@
    外枠のクラスはすべて vt- で始めて、本編の CSS とぶつからないようにする。 */
 
 :root[data-vt="on"] {
-  --title-gold: #ffdc93;
-  --title-line: #edc98c59;
   --title-night: #100c1c;
-  --title-bronze: linear-gradient(115deg, #754124, #432634);
-  --title-selection: center / 100% 100% no-repeat url("../img/ui/title/selection.svg");
-  --title-filigree: center / contain no-repeat url("../img/ui/title/filigree.svg");
   --vt-halftone: radial-gradient(#11071f77 1.45px, transparent 1.7px) 0 0 / 5px 5px;
   --vt-smoke-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Cpath fill='%23ffe477' stroke='none' d='M9 33C-3 13 27 17 16 2C35 15 3 18 9 33ZM16 29C11 19 29 17 24 9C36 21 14 19 16 29Z'/%3E%3C/svg%3E");
   --vt-dialogue-weight: 700; --vt-width: min(100vw, calc(100dvh * 39 / 66));
@@ -403,8 +398,28 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-choice[aria-disabled="true"] small { color: #ff9a8f; }
 .vt-choice[data-hint="growth"] b::after { content: "　✦"; color: #ffe2a6; }
 /* 新しい話がある行動（menu.js が説明の頭の「【新しい話】」を外して付ける小さな印） */
-.vt-choice-new { display: inline-block; margin-left: calc(0.7 * var(--u)); padding: calc(0.1 * var(--u)) calc(0.7 * var(--u)); border-radius: 999px; vertical-align: calc(0.15 * var(--u));
-  font: 800 calc(1.05 * var(--u))/1.3 var(--font, sans-serif); font-style: normal; letter-spacing: .04em; color: #2a1606; background: linear-gradient(180deg, #ffe7a8, #f0b94e); box-shadow: 0 0 calc(0.6 * var(--u)) #f0b94e88; }
+.vt-choice-new { display: inline-block; margin-left: calc(0.7 * var(--u)); padding: calc(0.1 * var(--u)) calc(0.7 * var(--u)); border-radius: var(--vt-corner); vertical-align: calc(0.15 * var(--u));
+  font: 800 calc(1.05 * var(--u))/1.3 var(--font, sans-serif); font-style: normal; letter-spacing: .04em; color: var(--vt-plum); background: var(--vt-gold); }
+/* 会話の返事をのぞく選択肢（店・地図・確認）。丸印と光をやめ、選択中だけ手帳と同じ生成りの紙と左の紫の帯で示す（#5948）。 */
+.vt-shell:where(:not([data-scene="vn"], [data-prompt], [data-card])) {
+  .vt-glass.ask { border-color: var(--vt-night-line); border-radius: var(--vt-corner); background: #211236e6; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .vt-choice {
+    padding-left: calc(2 * var(--u)); border-color: var(--vt-night-line); border-radius: var(--vt-corner); color: var(--vt-paper);
+    background: #211236e6; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; transition: none;
+  }
+  .vt-choice[aria-current="true"] { border-color: var(--vt-lilac); background: linear-gradient(90deg, var(--vt-violet) 0 .42em, #392057 .42em); }
+  .vt-choice[aria-current="true"]:not([aria-disabled="true"], [disabled]) { border-color: transparent; background: var(--vt-pick); color: var(--vt-plum); }
+  .vt-choice[aria-current="true"]:not([aria-disabled="true"], [disabled]) small { color: var(--vt-dim); }
+  .vt-choice[aria-current="true"]:not([aria-disabled="true"], [disabled]) .vt-choice-badge { color: var(--vt-violet); }
+  .vt-choice:is([aria-disabled="true"], [disabled]) { color: #b6a9c8; }
+}
+.vt-shell:not([data-scene="vn"]) .vt-choice:not([data-test="vt-work-dispatch"]) > i:empty { display: none; }
+/* 作業台の上では紙の色を持ち込まず、暗い札のまま帯だけで示す。 */
+body[data-screen="bench"] .vt-shell:where(:not([data-scene="vn"], [data-prompt], [data-card])) .vt-choice[aria-current="true"]:not([aria-disabled="true"], [disabled]) {
+  border-color: var(--vt-lilac); color: var(--vt-paper);
+  background: linear-gradient(90deg, var(--vt-violet) 0 .42em, #392057 .42em);
+  :is(small, .vt-choice-badge) { color: #e2d6f5; }
+}
 /* 会話の返事の札（#4604 案B・会話UIの色）: 黒い地と黒い影（「黒ぶち」）をやめ、テロップと同じ白の細線と薄いすりガラスにする。
    選んでいる札はメインのUI色（--ui）の細線と、左からその色が淡く差す地、左の ● 印。話し手の色（--acc）は使わない
    （茶系の人物で選んでいる札だけ茶色になり、上下で色が割れて見えた・#4716）。地図・メニューの札（同じ .vt-choice）の地は変えない */
@@ -1128,7 +1143,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-layout="full"] :is(.vt-pic, .vt-veil, .vt-body) { display: none; }
 .vt-shell[data-layout="full"] .vt-over { inset: 0; }
 .vt-tt {
-  --acc: var(--title-gold);
+  --acc: var(--vt-lilac);
   --row: clamp(44px, 6.45cqh, calc(5.65 * var(--u)));
   --pad-b: max(3cqh, var(--safe-b));
   --tt-rows: 5;
@@ -1199,30 +1214,22 @@ body[data-screen="title"] .vt-autosave { display: none; }
   to { opacity: 0; transform: translate(-2cqw, -13cqh); }
 }
 
-/* 同じ幅の行を並べ、選択中の一行だけを金縁で囲む。 */
+/* 同じ幅の行を並べ、選択中の一行だけを傾けた生成りの紙の帯にする（左に紫の帯）。 */
 .vt-tt-menu { position: relative; display: grid; margin: 0; pointer-events: auto; font-family: "Suien Title", var(--gothic); }
-.vt-tt-menu::after {
-  content: ""; position: absolute; top: 100%; left: 28%; width: 44%; height: 2.4cqh; pointer-events: none;
-  background: var(--title-filigree);
-}
 .vt-tt-item {
-  position: relative; isolation: isolate; display: grid; grid-template-columns: auto auto 1fr; align-items: center;
+  position: relative; isolation: isolate; display: grid; grid-template-columns: auto 1fr; align-items: center;
   align-content: center; min-width: 0; height: var(--row); line-height: 1.15; white-space: nowrap;
-  padding: 0 calc(2.6 * var(--u)); gap: calc(.25 * var(--u)) calc(1.35 * var(--u)); text-align: left;
+  padding: 0 calc(2.6 * var(--u)) 0 calc(1.8 * var(--u)); gap: calc(.25 * var(--u)) calc(1.35 * var(--u)); text-align: left;
   color: #fff6ed; text-shadow: 0 1px 4px #060312;
 }
 .vt-tt-item + .vt-tt-item::after {
-  content: ""; position: absolute; inset: 0 2% auto; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #edcdaa55 19%, #edcdaa38 78%, transparent);
+  content: ""; position: absolute; inset: 0 calc(1.2 * var(--u)) auto; height: 1px; pointer-events: none;
+  background: var(--vt-night-line);
 }
 .vt-tt-item::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: var(--title-selection);
-  filter: drop-shadow(0 0 calc(.7 * var(--u)) #ffad433b); opacity: 0;
-}
-.vt-tt-icon {
-  width: calc(2.5 * var(--u)); height: calc(2.5 * var(--u));
-  stroke: #e9c698; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
+  font-size: calc(1.9 * var(--u)); background: var(--vt-pick);
+  clip-path: polygon(0 7%, 100% 0, calc(100% - .45em) 94%, .2em 100%); opacity: 0;
 }
 .vt-tt-en {
   font: 700 calc(2.14 * var(--u))/1 "Suien Title Mincho", Georgia, serif; letter-spacing: .08em;
@@ -1230,15 +1237,12 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-tt-ja { justify-self: end; font-size: max(12px, calc(1.42 * var(--u))); color: #ede2ef; letter-spacing: .02em; }
 .vt-tt-rate, .vt-tt-note { font: 700 max(12px, calc(1.28 * var(--u)))/1.1 "Suien Title", var(--gothic); color: var(--acc); letter-spacing: .02em; }
 /* 周回数・章・日付は英字の下に一行ぶん確保する。 */
-.vt-tt-item:has(.vt-tt-note:not([hidden])) .vt-tt-icon { grid-row: span 2; }
-.vt-tt-note { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; }
-.vt-tt-item[aria-current="true"] { color: #ffe7ae; }
+.vt-tt-note { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; }
+.vt-tt-item[aria-current="true"] { --acc: var(--vt-violet); color: var(--vt-plum); text-shadow: none; }
 .vt-tt-item[aria-current="true"]::before { opacity: 1; }
 .vt-tt-item[aria-current="true"]::after, .vt-tt-item[aria-current="true"] + .vt-tt-item::after { display: none; }
-.vt-tt-item[aria-current="true"] .vt-tt-icon { stroke: var(--acc); filter: drop-shadow(0 0 4px #ffa438aa); }
-.vt-tt-item[aria-current="true"] .vt-tt-ja { color: #fff3d4; }
+.vt-tt-item[aria-current="true"] .vt-tt-ja { color: var(--vt-violet); }
 .vt-tt-item[disabled] { opacity: .5; cursor: default; }
-.vt-tt-item:active:not(:disabled) { color: #fff; }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-tt-embers i { animation: vt-tt-drift 8s ease-in-out infinite; }
   body:not(.reduce-shake) .vt-tt-embers i:nth-child(2) { animation-duration: 11s; animation-delay: -5s; }
@@ -1270,14 +1274,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
 
 /* 本編の確認画面。タイトルの確認画面には下で専用色を適用。 */
 .vt-shell[data-menu="dialog"] .vt-telop { --acc: var(--ui); }
-.vt-shell[data-menu="dialog"] .vt-glass.ask {
-  background: linear-gradient(180deg, #281941d9, #150e24e6);
-  border-color: #c3b0ff59;
-}
-.vt-shell[data-menu="dialog"]:where(:not([data-prompt], [data-title-dialog])) .vt-choice:not([aria-disabled="true"])[aria-current="true"] {
-  border-color: var(--ui); color: var(--vt-paper);
-  background: linear-gradient(105deg, var(--vt-violet), var(--vt-plum));
-}
 
 /* 共通の問いと返事。下の操作段には触れず、長い文と選択肢はそれぞれ上画面の中で送る。 */
 .vt-shell[data-prompt] .vt-veil {
@@ -1358,9 +1354,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
   display: grid; place-items: center; width: 1.2em; height: 1.2em; box-shadow: none; background: none; color: #ceb6ff;
 }
 .vt-shell[data-prompt] .vt-choice .vt-ic { width: 100%; height: 100%; stroke-width: 2.25; }
-.vt-shell[data-prompt] .vt-choice > i:empty::before {
-  content: ""; width: .58em; height: .58em; border: 2px solid; rotate: 45deg;
-}
 .vt-shell[data-prompt] .vt-choice > span { position: relative; flex: 1; }
 .vt-shell[data-prompt] .vt-choice small { font-size: max(12px, .76em); letter-spacing: 0; }
 .vt-shell[data-prompt] .vt-choice[aria-current="true"]::before { background: white; }
@@ -1369,7 +1362,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
   background: linear-gradient(111deg, #5124a9, #6c35cc 75%, #7732d985 75% 84%, #a881ff 84% 85%, #652ac1 85%), var(--vt-halftone), #8b5add;
 }
 .vt-shell[data-prompt] .vt-choice[aria-current="true"] > i { color: inherit; }
-.vt-shell[data-prompt] .vt-choice[aria-current="true"] > i:empty::before { background: currentColor; }
 .vt-shell[data-prompt] .vt-choice[aria-current="true"] > span::after {
   content: ""; position: absolute; right: calc(-2.5 * var(--u)); top: calc(50% - .5em); width: .9em; height: 1em;
   background: currentColor; clip-path: polygon(0 0,55% 10%,100% 50%,36% 100%,0 96%,42% 49%);
@@ -1467,39 +1459,32 @@ body[data-screen="title"] .vt-autosave { display: none; }
 
 /* タイトルから開くデータ選択と上書き確認。再開する場所と引き継ぎ元の周回を、それぞれの札に添える。 */
 .vt-shell[data-title-dialog] .vt-telop {
-  --acc: var(--title-gold);
+  --acc: var(--vt-lilac);
   margin-inline: calc(2 * var(--u));
 }
 .vt-shell[data-title-dialog] .vt-glass.ask {
-  background: linear-gradient(120deg, #2b1b28ed, #161022ed);
-  border-color: var(--title-line);
+  background: #211236ed; border: 0; border-radius: var(--vt-corner); box-shadow: none;
 }
 .vt-shell[data-title-dialog] .vt-choices {
   margin-top: calc(1.6 * var(--u)); gap: max(8px, var(--u)); max-height: none;
 }
 .vt-shell[data-title-dialog] .vt-choice {
   gap: calc(1.8 * var(--u)); min-height: max(48px, calc(5.6 * var(--u)));
-  padding: 6px calc(2 * var(--u)); border-radius: calc(1.2 * var(--u));
-  background: linear-gradient(110deg, #30223af2, #130e20de); border: 1px solid var(--title-line);
-  font-size: max(15px, calc(1.8 * var(--u))); box-shadow: inset 0 1px #fff1;
-}
-.vt-shell[data-title-dialog] .vt-choice > i {
-  width: 10px; height: 10px; border-radius: 1px; rotate: 45deg; box-shadow: inset 0 0 0 1px var(--acc);
+  padding: 6px calc(2 * var(--u)); border-radius: var(--vt-corner);
+  background: #211236ed; border: 1px solid var(--vt-night-line);
+  font-size: max(15px, calc(1.8 * var(--u))); box-shadow: none;
 }
 .vt-shell[data-title-dialog] .vt-choice > span { gap: 4px; }
 .vt-shell[data-title-dialog] .vt-choice small { font-size: max(12px, calc(1.4 * var(--u))); color: #e6dce9; }
 .vt-shell[data-title-dialog] .vt-choice:has(small) { min-height: max(62px, calc(7.6 * var(--u))); }
 .vt-shell[data-title-dialog] .vt-choice[data-test="vt-continue-cancel"] {
-  min-height: max(44px, calc(4.8 * var(--u))); background: #140f20a8; border-color: var(--title-line);
+  min-height: max(44px, calc(4.8 * var(--u))); background: #211236a8;
   font-size: max(14px, calc(1.5 * var(--u)));
 }
 .vt-shell[data-title-dialog] .vt-choices .vt-choice[aria-current="true"] {
-  background: var(--title-selection); border-color: transparent; color: #fff3d4; box-shadow: none;
+  background: var(--vt-pick); border-color: transparent; color: var(--vt-plum); box-shadow: none;
 }
-.vt-shell[data-title-dialog] .vt-choice[aria-current="true"] > i {
-  background: var(--acc); box-shadow: 0 0 10px var(--acc);
-}
-.vt-shell[data-title-dialog] .vt-choice[aria-current="true"] small { color: var(--vt-paper); }
+.vt-shell[data-title-dialog] .vt-choice[aria-current="true"] small { color: var(--vt-dim); }
 
 /* ───────── 覆い（場面転換・日付の札・章タイトル・詩） ───────── */
 .vt-cover-lines { position: absolute; left: calc(2.4 * var(--u)); right: calc(2.4 * var(--u)); top: 38%; transform: translateY(-50%); display: grid; justify-items: center; gap: calc(0.8 * var(--u)); text-align: center; pointer-events: none; text-shadow: 0 calc(0.3 * var(--u)) calc(1.6 * var(--u)) #000, 0 0 calc(0.6 * var(--u)) #000; }
@@ -1869,14 +1854,10 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   display: flex; align-items: center; gap: var(--u); max-width: 59%; padding: 0; border: none; color: white; text-shadow: none;
 }
 .vt-shell[data-sheet="menu"] .vt-where::before {
-  content: var(--page-name, "MENU"); font: italic 900 calc(3 * var(--u))/1 var(--display); letter-spacing: -.065em;
-  color: white; text-shadow: 2px 2px #9364f5; transform: skewX(-4deg) rotate(-3deg);
+  content: "MENU"; font: italic 900 calc(3.9 * var(--u))/1 var(--display); letter-spacing: .01em;
+  color: white; text-shadow: 2px 2px #9364f5; transform: rotate(-3deg);
   padding-left: .87em; background: var(--vt-smoke-mark) left center / .8em auto no-repeat;
 }
-.vt-shell[data-notebook="items"] { --page-name: "ITEMS"; }
-.vt-shell[data-notebook="people"] { --page-name: "BONDS"; }
-.vt-shell[data-notebook="people"] .vt-where::before { font-size: calc(2.6 * var(--u)); }
-.vt-shell[data-notebook="status"] { --page-name: "STATS"; }
 .vt-shell[data-sheet="menu"] .vt-where b { white-space: pre-line; font: 700 max(12px, calc(1.3 * var(--u)))/1.2 var(--gothic); letter-spacing: 0; }
 .vt-shell[data-scene="sheet"][data-sheet="menu"] .vt-over { inset: calc(var(--index-top) + var(--index-height)) 0 var(--tools-height); }
 .vt-shell[data-scene="sheet"][data-sheet="menu"]:has(.s-dm-cover) .vt-over { top: calc(env(safe-area-inset-top, 0px) + var(--menu-head)); }
@@ -1959,8 +1940,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-day {
   position: absolute; top: 17%; left: 4%; width: 44%; height: 57%; display: block;
-  transform: rotate(-6deg) skewX(-6deg); font: italic 900 calc(.54 * var(--cover-height))/1 var(--display);
-  color: white; text-shadow: 5px 6px #290852; letter-spacing: -.08em;
+  transform: rotate(-6deg); font: italic 900 calc(.62 * var(--cover-height))/.9 var(--display);
+  color: white; text-shadow: 5px 6px #290852; letter-spacing: 0;
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-day .s-dm-caption {
   position: absolute; top: 49%; left: 8%; transform: translate(-50%,-50%) rotate(-90deg);
@@ -1969,11 +1950,11 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .s-dm-date { margin-left: 22%; font: inherit; }
 .vt-shell[data-sheet="menu"] .s-dm-double .s-dm-date {
-  font-size: min(calc(8.9 * var(--u)), calc(.46 * var(--cover-height))); letter-spacing: -.13em;
+  letter-spacing: -.02em;
 }
 .vt-shell[data-sheet="menu"] .s-dm-limit {
   position: absolute; bottom: -1%; right: 0; transform: skewX(-8deg); padding: .25em .45em;
-  background: #271047; color: white; text-shadow: none; font: italic 900 calc(1.8 * var(--u))/1 var(--display); letter-spacing: .02em;
+  background: #271047; color: white; text-shadow: none; font: italic 900 calc(2.2 * var(--u))/1 var(--display); letter-spacing: .03em;
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-goal {
   position: absolute; left: 2.6%; bottom: 8%; gap: .35em; align-items: baseline; padding: .22em 1.3em .36em;
@@ -1986,7 +1967,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .s-dm-goal::before { translate: 3px 3px; background: var(--plum); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-goal .s-dm-caption { color: inherit; font-size: inherit; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-goal .s-dm-amber { font-size: 1.14em; color: inherit; }
-.vt-shell[data-sheet="menu"] .s-dm-days-left { font: italic 900 1.45em/1 var(--display); margin: 0 .06em; }
+.vt-shell[data-sheet="menu"] .s-dm-days-left { font: italic 900 1.7em/1 var(--display); margin: 0 .1em 0 .12em; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-vitals {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 0;
   border-bottom: 1px solid var(--hairline);
@@ -2006,7 +1987,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-energy.rs-meter { grid-area: 2 / 1; width: 100%; height: var(--u); transform: skewX(-14deg); border-radius: 0; }
 .vt-shell[data-sheet="menu"] .s-dm-energy .rs-fill { background: var(--hp); }
 .vt-shell[data-sheet="menu"] .s-dm-money { position: relative; justify-items: center; }
-.vt-shell[data-sheet="menu"] .s-dm-balance { font: italic 900 calc(2.05 * var(--u))/1.25 var(--display), var(--gothic); letter-spacing: 0; }
+.vt-shell[data-sheet="menu"] .s-dm-balance { font: italic 900 calc(2.6 * var(--u))/1 var(--display), var(--gothic); letter-spacing: .02em; }
 .vt-shell[data-sheet="menu"] .s-dm-money .s-dm-caption::before {
   content: "¥"; margin-right: 6px; display: inline-grid; place-content: center; width: 17px; height: 17px;
   border-radius: 50%; color: #885114; background: #ffe39c; border: 1px solid #e3b04a;
@@ -2496,15 +2477,12 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   display: block; color: var(--r-text); font-weight: 700; font-size: clamp(14px, 1.6 * var(--u), 18px); line-height: 1.5;
 }
 .vt-sheet-host .s-cycle-options .s-cycle-note {
-  display: block; margin-top: 3px; font-size: clamp(12px, 1.4 * var(--u), 16px); font-weight: 500; color: #d7cadd; line-height: 1.6;
+  display: block; margin-top: 3px; font-size: clamp(12px, 1.4 * var(--u), 16px); font-weight: 500; color: var(--r-dim); line-height: 1.6;
 }
 .vt-sheet-host .s-cycle-options .s-cycle-note br { display: none; }
 .vt-shell .vt-sheet-host .vt-sheet-pane .s-cycle-options .rs-check[role="switch"] {
   min-width: clamp(58px, 7.2 * var(--u), 90px); min-height: 44px;
-  padding: 4px; font-size: max(14px, calc(1.5 * var(--u))); border-radius: 24px;
-}
-.vt-shell .vt-sheet-host .vt-sheet-pane .s-cycle-options .rs-check[aria-checked="true"] {
-  color: var(--r-gold); border-color: #f7cd89; background: #593426; box-shadow: inset 0 0 12px #dc965035;
+  padding: 4px; font-size: max(14px, calc(1.5 * var(--u)));
 }
 .vt-sheet-host .s-cycle-options .rs-check::after { content: ""; position: absolute; inset: 0; }
 .vt-sheet-host .vt-sheet-pane .rs-foot .rs-btn[data-test^="sheet-cycle-"] { min-height: 44px; font-weight: 700; }
@@ -2512,74 +2490,62 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-scene="sheet"] .vt-over { inset: 0 0 var(--bottom-h) 0; }
 .vt-shell[data-scene="sheet"][data-layout="full"] .vt-over { inset: 0; }
 .vt-shell[data-layout="full"]:is([data-sheet="modal"], [data-sheet="shop"]) .vt-sheet-host { inset: max(var(--u), env(safe-area-inset-top)) var(--u) max(var(--u), env(safe-area-inset-bottom)); }
-/* 設定は手帳と同じ紫の帯と生成りの「戻る」。周回データの引き継ぎには専用の色を残す。 */
-.vt-shell .vt-sheet-host:has(.s-cfg):not([data-tone="transfer"]) {
-  --r-gold: var(--ui);
-  --r-deep: var(--vt-plum);
-  --r-panel: #33244b;
-  --r-line: #c3b0ff55;
-}
-.vt-shell .vt-sheet-host .vt-sheet-pane .rs-btn[data-test="sheet-cfg-close"] {
-  background: var(--vt-paper); border-color: var(--vt-paper); color: var(--vt-plum);
-}
-/* タイトルから開く設定・周回選択・DATAだけに、見出しと金の飾りを共用する。 */
-body[data-screen="title"] .vt-shell[data-sheet="modal"] .vt-sheet-host {
-  --r-gold: var(--title-gold);
-  --r-lilac: var(--title-gold);
-  --r-line: var(--title-line);
-  --r-deep: #160f21b3;
-  --r-panel: #291e2e;
-  --r-text: #fff6ed;
-  border-color: var(--r-line);
-  background: linear-gradient(#2315259e, #1b1026ed 36%, #100c1cfc 80%),
-    var(--common-pattern) 50% 0 / auto no-repeat, var(--title-night);
+/* 設定・周回の選択・DATA は、手帳と同じ紙の面にする。見出しは濃紫、選択中は紫の塗り、
+   いちばん押してほしい1つだけ琥珀（.s-primary）。金の枠・光・角丸は使わない（#5948）。 */
+.vt-shell .vt-sheet-host:is(:has(.s-cfg), [data-tone="transfer"]) {
+  --r-body: var(--vt-paper); --r-paper: white; --r-panel: white;
+  --r-text: var(--vt-plum); --r-ink: var(--vt-plum); --r-dim: var(--vt-dim);
+  --r-lilac: var(--vt-violet); --r-gold: var(--vt-violet);
+  --r-deep: var(--vt-wash); --r-line: var(--vt-hairline);
+  border: 0; border-radius: 0; color: var(--vt-plum); background: var(--vt-paper);
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
 
   .vt-sheet-pane .rs-head {
-    position: relative; justify-content: center; min-height: clamp(52px, 8vh, 80px);
-    background: linear-gradient(90deg, transparent, #80432726, transparent);
-    border-bottom: 1px solid var(--r-line);
+    justify-content: center; min-height: calc(max(48px, .0735 * var(--shell-h)) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) calc(1.8 * var(--u)) 0; border: 0; background: var(--vt-plum);
   }
-  .rs-head::after {
-    content: ""; position: absolute; left: 30%; width: 40%; bottom: -7px; height: 14px;
-    background: var(--title-filigree); pointer-events: none;
+  .vt-sheet-pane .rs-head .rs-h {
+    color: white; font: 700 clamp(19px, 2.3 * var(--u), 26px)/1.4 var(--gothic); letter-spacing: .04em; text-shadow: none;
   }
-  .rs-head .rs-h { color: var(--r-gold); font: 700 clamp(19px, 2.3 * var(--u), 26px)/1.4 var(--mincho); letter-spacing: .06em; }
-  .vt-sheet-pane .rs-foot { padding: max(8px, var(--u)) calc(1.6 * var(--u)); }
-  .rs-foot .rs-btn { min-height: 44px; }
-  .rs-foot .rs-btn.s-primary, .rs-foot .rs-btn[data-test="sheet-transfer-code-close"] {
-    background: var(--title-selection); border-color: transparent; color: #fff3d4; box-shadow: none;
+  .vt-sheet-pane .rs-body { padding: calc(1.4 * var(--u)) calc(1.8 * var(--u)) calc(2 * var(--u)); }
+  .vt-sheet-pane .rs-foot {
+    padding: var(--u) calc(1.8 * var(--u)) max(var(--u), env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--vt-hairline); background: var(--vt-paper);
+  }
+  .vt-sheet-pane :is(.rs-btn, .rs-check) {
+    border: 1px solid var(--vt-hairline); border-radius: var(--vt-corner); box-shadow: none; background: white; color: var(--vt-plum);
+  }
+  .vt-sheet-pane :is(.rs-btn, .rs-check):is([aria-checked="true"], [aria-pressed="true"]) {
+    color: white; border-color: var(--vt-violet); background: var(--vt-violet);
+  }
+  .vt-sheet-pane .rs-foot .rs-btn { min-height: 44px; }
+  .vt-sheet-pane .rs-btn.s-primary { color: var(--vt-plum); border-color: var(--vt-amber); background: var(--vt-amber); }
+  /* 閉じるだけの札は琥珀にしない。 */
+  .vt-sheet-pane .rs-foot .rs-btn:is([data-test="sheet-cfg-close"], :only-child) {
+    color: white; border-color: var(--vt-plum); background: var(--vt-plum);
   }
   .vt-sheet-pane .s-cfg:not(.s-cycle-options) {
-    padding: 6px; gap: max(10px, calc(1.3 * var(--u))); font-size: max(14px, calc(1.5 * var(--u)));
-    .s-cfg-heading {
-      display: flex; align-items: center; gap: 10px; padding: 3px 0; border: none;
-      background: none; color: var(--r-gold); font-family: var(--mincho);
-    }
-    .s-cfg-heading::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, var(--r-line), transparent); }
+    gap: max(10px, calc(1.3 * var(--u))); font-size: max(14px, calc(1.5 * var(--u)));
+    /* 段の札はつなげて1本に見せ、間に紙の縁を残さない。 */
+    .s-cfg-seg { gap: 0; }
+    .s-cfg-seg .rs-btn { border-radius: 0; }
+    .s-cfg-seg .rs-btn + .rs-btn { margin-left: -1px; }
+    .s-cfg-seg .rs-btn:is([aria-checked="true"], [aria-pressed="true"]) { z-index: 1; }
+    .s-cfg-row > .rs-inl:first-child { color: var(--vt-plum); }
     .s-cfg-row:has(> :is(.s-cfg-mute, .rs-check, .s-xfer-btn)) {
       display: grid; grid-template-columns: 1fr auto; align-items: center;
     }
     .s-cfg-seg .rs-btn, .s-cfg-row > button { align-items: center; text-align: center; }
     .s-cfg-row > button { min-width: max(68px, calc(8 * var(--u))); }
-    :is(.rs-btn, .rs-check):is([aria-checked="true"], [aria-pressed="true"]) {
-      color: #fff0c6; border-color: var(--r-gold); background: var(--title-bronze);
-      box-shadow: inset 0 0 12px #eaa25633;
-    }
   }
 }
+.vt-shell[data-layout="full"][data-sheet="modal"] .vt-sheet-host:is(:has(.s-cfg), [data-tone="transfer"]) { inset: 0; }
 
-/* 設定（#4696 オーナー「細かったり見づらい」）: 見出しは左に印を付けた帯、項目名は 1.5→1.7u の太字、
-   押す所（段・ON/OFF・ミュート・セーブの引っ越し）は高さ 4.4→5.2u・字 1.7u、スライダーは高さ 5.2u・つまみ 2.8u（標準の小さなつまみをやめる） */
+/* 設定（#4696 オーナー「細かったり見づらい」）: 見出しは紫の太字、項目名は 1.5→1.7u の太字、
+   押す所（段・ON/OFF・ミュート・セーブの引っ越し）は高さ 4.4→5.2u・字 1.7u、スライダーは高さ 5.2u・つまみは紫の縦長の札（標準の小さなつまみをやめる） */
 .vt-sheet-host .vt-sheet-pane .s-cfg > .rs-h.s-cfg-heading {
   margin-top: calc(1.2 * var(--u));
-  padding: calc(0.7 * var(--u)) calc(1.2 * var(--u));
-  border-left: calc(0.5 * var(--u)) solid var(--r-gold);
-  border-radius: calc(0.6 * var(--u));
-  background: var(--r-panel);
-  font-size: calc(1.9 * var(--u));
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: 0.06em;
+  color: var(--vt-violet); font: 700 calc(1.9 * var(--u))/1.35 var(--gothic); letter-spacing: .04em;
 }
 .vt-sheet-host .vt-sheet-pane .s-cfg > .rs-h.s-cfg-heading:first-child { margin-top: 0; }
 .vt-sheet-host .vt-sheet-pane .s-cfg-row > .rs-inl:first-child { font-size: calc(1.7 * var(--u)); line-height: 1.4; }
@@ -2587,13 +2553,12 @@ body[data-screen="title"] .vt-shell[data-sheet="modal"] .vt-sheet-host {
 .vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .rs-check { min-width: calc(9 * var(--u)); font-weight: 700; }
 /* ミュートは ON/OFF の写し（#4871）。ほかの ON/OFF の行と同じ中央寄せ・ON の色にそろえる */
 .vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .s-cfg-mute { justify-content: center; align-items: center; text-align: center; font-weight: 700; }
-.vt-shell .vt-sheet-host .vt-sheet-pane .s-cfg .s-cfg-mute[aria-pressed="true"] { color: var(--deep); background: var(--r-lilac); border-color: var(--r-lilac); }
 .vt-sheet-host .vt-sheet-pane .s-cfg .rs-range { -webkit-appearance: none; appearance: none; height: max(44px, calc(5.2 * var(--u))); background: transparent; cursor: pointer; }
-.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-webkit-slider-runnable-track { height: calc(0.9 * var(--u)); border-radius: var(--u); background: var(--r-black); box-shadow: inset 0 0 0 calc(0.15 * var(--u)) var(--r-line); }
-.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-moz-range-track { height: calc(0.9 * var(--u)); border-radius: var(--u); background: var(--r-black); box-shadow: inset 0 0 0 calc(0.15 * var(--u)) var(--r-line); }
-.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: calc(2.8 * var(--u)); height: calc(2.8 * var(--u)); margin-top: calc(-0.95 * var(--u)); border: calc(0.3 * var(--u)) solid var(--r-ink); border-radius: 50%; background: var(--r-gold); }
-.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-moz-range-thumb { width: calc(2.8 * var(--u)); height: calc(2.8 * var(--u)); border: calc(0.3 * var(--u)) solid var(--r-ink); border-radius: 50%; background: var(--r-gold); }
-.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range:focus-visible { outline: calc(0.2 * var(--u)) solid #ffffff; outline-offset: calc(0.3 * var(--u)); }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-webkit-slider-runnable-track { height: calc(0.4 * var(--u)); background: var(--vt-lilac); }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-moz-range-track { height: calc(0.4 * var(--u)); background: var(--vt-lilac); }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: calc(1.5 * var(--u)); height: calc(3 * var(--u)); margin-top: calc(-1.3 * var(--u)); border: 0; border-radius: var(--vt-corner); background: var(--vt-violet); }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range::-moz-range-thumb { width: calc(1.5 * var(--u)); height: calc(3 * var(--u)); border: 0; border-radius: var(--vt-corner); background: var(--vt-violet); }
+.vt-sheet-host .vt-sheet-pane .s-cfg .rs-range:focus-visible { outline: calc(0.2 * var(--u)) solid var(--vt-violet); outline-offset: calc(0.3 * var(--u)); }
 
 /* 背の低い画面（試作の @container phone (max-height: 80rem)・(max-height: 71rem) と同じ段階。外枠の幅は 39u なので、高さ 80u 以下 ＝ 縦横比 39/80 以上）。
    上と下の高さは外枠の直下の層ごとに計算し直す（外枠に書いた式は外枠の値で決まってしまうため） */
@@ -3101,9 +3066,10 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   pointer-events: none; user-select: none; --cue-ink: #784e8e; --cue-halo: #fff7ff;
 }
 body[data-screen="title"] .vt-scroll-cues {
-  --cue-ink: var(--title-gold); --cue-halo: var(--title-night);
+  --cue-ink: var(--vt-violet); --cue-halo: var(--vt-paper);
 }
-body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-shadow: none; }
+body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8cb; }
+body[data-screen="title"] .vt-scroll-rail { background: var(--vt-lilac); box-shadow: none; }
 /* プリクラの道具など、縦の演出の舞台に置かれた操作欄に重ねる。 */
 .vt-scroll-cues.over-motion { z-index: 1001; }
 .vt-scroll-cue { position: absolute; overflow: clip; pointer-events: none; }

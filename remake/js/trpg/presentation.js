@@ -1,6 +1,6 @@
 import { portraitStyle } from "../core/portrait-style.js";
 import { portraitAsset, resolvePortrait } from "../core/portrait-resolver.js";
-import { portraitFaceFrame, portraitFaceShift, standingFrameStyle } from "./face-crops.js";
+import { portraitAnchor, portraitFaceFrame, portraitFaceShift, standingFrameStyle } from "./face-crops.js";
 import { STANDING_PORTRAIT_BOUNDS } from "./face-crops-data.js";
 
 export function displayName(characters, id) {
@@ -114,11 +114,11 @@ export function portraitBoxStyle(manifest, id, {
   const actualFace = resolved?.face || face || "normal";
   const frame = portraitFaceFrame(id, style, manifest);
   if (frame?.face?.w > 0) {
-    const [dx, dy] = portraitFaceShift(id, actualFace, style);
+    const [dx, dy] = portraitFaceShift(id, actualFace, style), { cx, eyeY, widthPx } = portraitAnchor(id, style, frame);
     return standingFrameStyle({
-      cx: frame.face.cx + dx,
-      eyeY: frame.face.eye_y + dy,
-      w: frame.face.w,
+      cx: cx + dx,
+      eyeY: eyeY + dy,
+      w: widthPx,
       srcW: frame.src?.[0] || 896,
       srcH: frame.src?.[1] || 1200,
     }, { faceFrac, eyeFrac, horizontalBounds: fitStandingPortrait ? STANDING_PORTRAIT_BOUNDS[style]?.[id] : null });

@@ -183,7 +183,7 @@ export function openAwards() {
   return new Promise(resolve => {
     let closed = false, busy = false;
     const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "awards-close" }, onclick: () => close() });
-    const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", { text: "AWARDS" }), closeButton])]);
+    const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", { text: "アワード" }), closeButton])]);
     const overlay = el("div.gal-overlay", { dataset: { test: "awards-menu" } }, [box]);
     let panel = null;
     const draw = (focusAwardId = null) => {
@@ -223,12 +223,6 @@ export function openAwards() {
 }
 
 const GALLERY_ICONS = {
-  still: "M3 6H29V26H3Z M3 22L11 14L18 21L22 17L29 24 M24 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
-  cheki: "M8 5H28V30H8Z M11 8H25V23H11Z M5 25L2 3L22 1 M13 21L17 17L20 20L22 18L25 21",
-  purikura: "M9 2H23V30H9Z M9 11H23M9 20H23 M16 9L13 6Q13 3 16 5Q19 3 19 6Z M14 15H18M16 13V17 M14 25H18",
-  comic: "M16 8Q10 4 2 6V26Q10 24 16 28Q22 24 30 26V6Q22 4 16 8V28 M6 11L12 12M20 12L26 11",
-  awards: "M8 4H24V11Q24 19 16 21Q8 19 8 11Z M8 7H3Q3 16 10 16 M24 7H29Q29 16 22 16 M16 21V27M10 28H22",
-  character: "M22 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0 M5 28Q5 20 16 20Q27 20 27 28Z",
   close: "M7 7L25 25M7 25L25 7",
   prev: "M20 6L10 16L20 26", next: "M12 6L22 16L12 26",
 };
@@ -250,7 +244,6 @@ function lockedGalleryGroups(items) {
       hints.set(hint, (hints.get(hint) || 0) + 1);
     }
     const summary = el("summary", [
-      el("i.gal-lock-art", { "aria-hidden": "true" }, [galleryIcon(kind)]),
       el("span.gal-lock-label", [el("strong", { text: name }), el("small", { text: "解放のヒント" })]),
       el("span.gal-lock-count", { text: `未解放 ${locked.length}${kind === "comic" ? "話" : "枚"}` }),
     ]);
@@ -294,7 +287,7 @@ export function openGallery() {
         return el("option", { value: char, text: s.total ? `${name}　収集率 ${s.rate}%（${s.unlocked}/${s.total}）` : name });
       }),
     ]);
-    const characters = el("label.gal-characters", [galleryIcon("character"), characterLabel, character]);
+    const characters = el("label.gal-characters", [characterLabel, character]);
     const rate = el("strong.gal-rate");
     const fraction = el("span");
     const meter = el("i.gal-meter", { "aria-hidden": "true" });
@@ -338,7 +331,7 @@ export function openGallery() {
     const works = [collection, tabs, grid];
     const switchButton = (id, text) => el("button", { type: "button", "aria-pressed": String(id === view),
       dataset: { view: id, test: "gallery-view-" + id }, onclick: () => setView(id) },
-    [galleryIcon(id === "works" ? "still" : "awards"), text]);
+    text);
     const viewSwitch = el("div.gal-switch", { role: "group", "aria-label": "表示する記録" }, [
       switchButton("works", "作品"), switchButton("awards", `アワード ${awardCount.earned}/${awardCount.total}`),
     ]);
@@ -352,7 +345,7 @@ export function openGallery() {
       SE.select();
     }
     const box = el("div.gal", { role: "dialog", "aria-modal": "true", "aria-label": "ギャラリー" }, [
-      el("div.gal-head", [el("h2", ["GALLERY", el("small", { text: "ギャラリー" })]), closeButton]), viewSwitch, ...works,
+      el("div.gal-head", [el("h2", { text: "ギャラリー" }), closeButton]), viewSwitch, ...works,
     ]);
     const overlay = el("div.gal-overlay.gal-album", [box, viewer]);
     function closeViewer() {
