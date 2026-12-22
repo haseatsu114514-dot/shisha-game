@@ -137,19 +137,19 @@ export async function visitCityRegular(spot, { staminaGuard }) {
   if (!(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
   const owner = state;
   try { await loadRegularScenes(); } catch {
-    toast("会話読込失敗。代金・行動は未消費。地図から再選択可。");
+    toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
     return { used: false, exerted: false };
   }
   if (state !== owner) return { used: false, exerted: false };
   if (!await withScenePreparation(imageReady(ROOMS[id], 15000))) {
-    toast("室内読込失敗。代金・行動は未消費。地図から再選択可。");
+    toast("室内を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
     return { used: false, exerted: false };
   }
   // ♥5の締めくくりの後（#3693）: いつもの小会話の代わりに、♥5後の場面を一度ずつ。読み終えたら短い汎用（core/bond-after.js）。
   const after = bondAfterNext(state, id);
   if (after) {
     try { await loadBondAfterScenes(DB); } catch {
-      toast("会話読込失敗。代金・行動は未消費。地図から再選択可。");
+      toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
       return { used: false, exerted: false };
     }
     if (state !== owner) return { used: false, exerted: false };
@@ -247,7 +247,7 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
   const { first, live, sole, stages, stage, followup, finale, story, later, repeat, sticker, after } = cityVisitConversation(id);
   if (after) {
     try { await loadBondAfterScenes(DB); } catch {
-      toast("会話読込失敗。代金・行動は未消費。地図から再選択可。");
+      toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
       return { used: false, exerted: false };
     }
     if (state !== owner) return { used: false, exerted: false };
@@ -258,11 +258,11 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
   const followupDialogue = followup ? DB.dialogues[`remake_ch2_${id}_followup`] : null;
   if (!dialogue?.lines?.length || (followup || stage?.done) && !(followupDialogue || dialogue)?.lines?.every(line => line && !line.type
     && typeof line.text === "string" && line.text.length > 0 && typeof line.speaker === "string" && typeof line.face === "string")) {
-    toast("会話読込失敗。代金・行動は未消費。地図から再選択可。");
+    toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
     return { used: false, exerted: false };
   }
   if (!await withScenePreparation(imageReady(ROOMS[spot.charId], 15000))) {
-    toast("室内読込失敗。代金・行動は未消費。地図から再選択可。");
+    toast("室内を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
     return { used: false, exerted: false };
   }
   if (state !== owner) return { used: false, exerted: false };

@@ -645,7 +645,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
       const perk = perkOf(node);
       lines.push(el("p", { text: `${HIDANE_NAME[node.board]}で灯すマス。灯すと先へ進めて、このマスの能力も手に入る。先には強いスキルがある` }));
       if (perk) lines.push(el("p.gb-p-quality", { dataset: { test: "board-gate-perk" }, text: `灯すと：${perk.text}（色のマス）` }));
-      lines.push(el("p.gb-p-sub", { text: `${HIDANE_NAME[node.board]}を優先使用。なければ他色の火、受取上限到達後は火種でも点灯可。` }));
+      lines.push(el("p.gb-p-sub", { text: `${HIDANE_NAME[node.board]}を先に使う。無ければほかの色の火でも、受け取りが上限に届いた後は、火種でも灯せる` }));
     } else if (node.kind === "skill") {
       if (shown === "hidden") lines.push(el("p", { text: "物語が進むと盤に現れる" }));
       else lines.push(el("p", { text: node.text }), el("p.gb-p-sub", { text: `効く場面：${node.scene}・火種${node.cost}${shown === "next" ? "・まだ開いていない" : ""}` }), overlapLine(node, v));

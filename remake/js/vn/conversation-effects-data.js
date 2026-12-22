@@ -25,7 +25,7 @@ export const EFFECTS = [
   {
     no: 2, name: "言いよどみの減速", tag: "推奨", weight: "軽",
     summary: "本文の「……」の区間だけ文字送りを半速以下にし、文字送りの音（blip）も止める。",
-    watch: "「……」で減速し、音も途切れる。OFF時は等速。",
+    watch: "「えっと……その……」の「……」でゆっくりになり、音も途切れる。OFFだと一定の速さ。",
     spec: "「…」が2つ以上続く区間を自動検出。その区間の1字あたりの待ちを約2.4倍にし、blip を鳴らさない。",
     bgm: false,
     lines: [
@@ -64,7 +64,7 @@ export const EFFECTS = [
   {
     no: 29, name: "BGMの息継ぎ", tag: "推奨", weight: "軽",
     summary: "重要行でBGMを一瞬 −6dB に落とし、次の行で戻す。光も動きも無い音の溜め。",
-    watch: "音あり再生。2〜3行目でBGM・右上メーター低下、次行で復帰。",
+    watch: "音ありで再生する。2〜3行目でBGMと右上のメーターが下がり、次の行で戻る。",
     spec: "行に duck。BGMのゲインを約0.15秒で半分（−6dB）へ、次の行の頭から約0.4秒で戻す。ここでは合成音のパッド音で代用（新素材なし）。",
     bgm: true,
     lines: [
@@ -77,7 +77,7 @@ export const EFFECTS = [
   {
     no: 3, name: "文中ポーズ", tag: "追加", weight: "軽",
     summary: "文の途中で0.4秒止まり、▼は出さずに続きが出る。",
-    watch: "「レモンは……2グラム、です」の数字前に一拍。OFFなら間なし。",
+    watch: "「レモンは……2グラム、です」の「……」の後で一拍止まる。OFFだと止まらず続く。",
     spec: "本文の [pause] で0.4秒待つ。待っている間は▼を出さず、クリックは本文を最後まで出す。",
     bgm: false,
     lines: [
@@ -114,7 +114,7 @@ export const EFFECTS = [
   {
     no: 12, name: "名札の色変わり", tag: "追加", weight: "軽",
     summary: "話者の名札の下に、キャラのテーマ色の線が引かれる。誰の台詞かが一目で分かる。",
-    watch: "名札下線は話者別：ひより（桃）・みんと・ハジメ。OFFは全員金色。",
+    watch: "名札の下線の色が、ひより（桃）・みんと・ハジメで変わる。OFFだと全員同じ金色。",
     spec: "名札に border-bottom 3px を足し、色は manifest の introArt[id].color。常設の小さな印で、動きは無い。",
     bgm: false,
     lines: [
@@ -179,7 +179,7 @@ export const EFFECTS = [
   },
   {
     no: 9, name: "にじみ", tag: "新顔", chapter: "第3章で初登場", weight: "軽",
-    summary: "区間の文字がぼやけから鮮明に。涙・煙の刺激・告白前の揺らぎに。",
+    summary: "文字が、ぼやけた状態から澄んでいく。涙・煙がしみる・本当のことを言う前の揺らぎに。",
     watch: "ましろの最後の2行が、ぼやけた字で出てから0.4秒で澄む。OFFだと最初からくっきり。動きを減らすでも掛けない。",
     spec: "本文の [blur]…[/blur] を span 化し、filter: blur(1.6px) から0.4秒で 0 へ。文字送りの間はぼかしたまま、出し終えてから澄ませる。reduceShake／prefers-reduced-motion では掛けない。",
     bgm: false,
@@ -219,7 +219,7 @@ export const EFFECTS = [
   {
     no: 38, name: "文中ポーズの長さ指定", tag: "新顔", chapter: "どの章でも", weight: "軽",
     summary: "文中ポーズの長さを 300〜800ms で書き分ける。短い言いよどみと、答えを言う前の長い間。",
-    watch: "停止は1行目0.3秒、3行目0.8秒。OFFは共に既定の0.4秒。",
+    watch: "1行目は0.3秒、3行目は0.8秒止まる。OFFだとどちらも0.4秒。",
     spec: "本文に [pause=700] のように ms を書く（300〜800に収める）。[pause] だけなら従来の0.4秒。",
     bgm: false,
     lines: [

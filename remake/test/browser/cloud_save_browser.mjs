@@ -250,7 +250,7 @@ await suite("cloud-save-browser", async check => {
     await logout.waitFor();
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape cloud dialog");
     const lead = await page.locator(".vt-glass .vt-text").textContent();
-    for (const part of ["player@example.invalid", "この端末 第1章 DAY 3", "クラウド 第1章 DAY 3", "読込前にクラウドの進行を確認。"]) {
+    for (const part of ["player@example.invalid", "この端末 第1章 DAY 3", "クラウド 第1章 DAY 3", "読み込むときは、クラウド側の進行を確認してください。"]) {
       assert(lead.includes(part), `the status text shows ${part}`);
     }
     for (const test of ["cloud-save-upload", "cloud-save-restore", "cloud-save-logout"]) {

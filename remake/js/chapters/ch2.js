@@ -476,7 +476,7 @@ function renderMap() {
     return;
   }
   info.append(el("h2.mi-banner", { text: "配達しながら、街を知ろう" }),
-    el("p.mi-desc", { text: deliveries?.accepted ? "三つの包みを配達し会場を下見。順不同・無料・行動消費なし。行き先を選ぼう。" : "会場の確認と、新しい店へのご挨拶。行き先を選ぼう。" }));
+    el("p.mi-desc", { text: deliveries?.accepted ? "三つの包みを届けて、会場を下見しよう。順番は自由で、代金も行動も使いません。行き先を選ぼう。" : "会場の確認と、新しい店へのご挨拶。行き先を選ぼう。" }));
   if (!deliveries) info.append(button("スミさんの配達メモ", "delivery-offer", deliveryOffer));
   root.append(
     el("div.map-pins", { "aria-label": `${CH2_CITY_NAME}の行き先` }, pins), info,
@@ -548,7 +548,7 @@ function renderError(error, retry) {
   session.scene = "error";
   layers.hud.replaceChildren();
   showScreen("ch2-error", el("main.ch2-shell.ch2-error", { dataset: { test: test("error") } }, [el("div.ch2-error-card.panel", [
-    el("h1", { text: "第2章を読み込めませんでした" }), el("p", { text: "通信を確認し再試行。最終保存時点から再開可。" }),
+    el("h1", { text: "第2章を読み込めませんでした" }), el("p", { text: "通信を確認してください。最後に保存したところから再開できます。" }),
     el("div.ch2-actions", [button("もう一度試す", "retry", chapterRetryAction(error, retry), true), button("メニュー", "menu", openMenu)]),
   ])]));
   focus("retry");

@@ -363,7 +363,7 @@ function renderComplete(owner) {
 }
 function renderError(owner, error) {
   broadcast.clearComments();
-  card(owner, "error", "県大会を再開できませんでした", "通信と保存地点を確認し再試行。確定済み工程から再開可。", [
+  card(owner, "error", "県大会を再開できませんでした", "通信と保存地点を確認してください。確定した工程から再開できます。", [
     button(owner, "もう一度読み込む", "reload", chapterRetryAction(error, () => runChapterTwoTournament()), true),
     ...chapterRecoveryActions(error, owner, button),
   ]);

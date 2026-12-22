@@ -99,7 +99,7 @@ for(const firstHint of [false,true]) {
  state.inbox=[chosen,competitor,expired,completed,{id:'chat',day:4,msg:{type:'chat'},done:false}];
  let hint, choice='later';const choosing={...replyUi,choose:async(choices,text)=>{hint=text;assert(!competitor.done,'notice appears before automatic reply');return choice==='later'?choices.find(c=>c.later):choices.find(c=>c.go);}};
  await historyPhone.runItem(chosen,choosing,[]);
- assert(hint.includes('他の返事待ちの誘い1件に自動で断りを返信'));
+ assert(hint.includes('ほかの誘い1件は自動で断る'));
  assert.equal(competitor.done,false);assert.equal(state.pendingInvite,undefined);
  // Closing/deferring is harmless; a later acceptance still uses the same set.
  choice='accept';await historyPhone.runItem(chosen,choosing,[]);
@@ -144,7 +144,7 @@ for(const firstHint of [false,true]) {
 reset();const multi=makeInvite('multi'), a=makeInvite('a'), b=makeInvite('b'), unavailable=makeInvite('unavailable');
 state.inbox=[multi,a,b,unavailable];unavailable.msg.closed_on=6;let multiHint;
 await historyPhone.runItem(multi,{...replyUi,choose:async(choices,hint)=>{multiHint=hint;return choices.find(c=>c.go);}},[]);
-assert(multiHint.includes('誘い2件に自動で断りを返信'));assert.equal(a.result,'conflict_declined');assert.equal(b.result,'conflict_declined');assert.equal(unavailable.done,false);
+assert(multiHint.includes('誘い2件は自動で断る'));assert.equal(a.result,'conflict_declined');assert.equal(b.result,'conflict_declined');assert.equal(unavailable.done,false);
 reset();const declined=makeInvite('declined'), remains=makeInvite('remains');state.inbox=[declined,remains];
 await historyPhone.runItem(declined,{...replyUi,choose:async choices=>choices.find(c=>c.go===false)},[]);
 assert.equal(declined.result,'declined');assert.equal(remains.done,false);assert.equal(state.pendingInvite,undefined);

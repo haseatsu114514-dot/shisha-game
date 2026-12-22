@@ -226,7 +226,7 @@ await suite("axe-lesson", async check => {
     assert.doesNotMatch(await rules.innerText(), /まずこれだけ/);
     await page.locator('[data-test="axe-rules-more"]').click();
     assert.match(await rules.innerText(), /まずこれだけ/); assert.match(await rules.innerText(), /キルショット（青）/);
-    for (const explanation of [/外側7点、中心8点/, /青以外は0点/, /宣言なしの青は1のリングの1点/, /1ゲーム2回/, /外れても1回/, /左右とも閉じ/, /落下で宣言\+1回/, /ハーフ終了まで/, /レク.*アマ.*プロ|部門/, /サドンデス/])
+    for (const explanation of [/外側の青は7点.*中心は8点/, /その青以外.*0点/, /宣言なしで青に刺さると1のリングの1点/, /1ゲーム2回/, /外れても1回/, /左右とも閉じ/, /落下.*宣言が1回増える/, /前半・後半/, /レク.*アマ.*プロ|部門/, /サドンデス/])
       assert.match(await rules.innerText(), explanation);
     await page.locator('[data-test="axe-rules-close"]').click();
     await action(page); await stop(page, .5, 3600, "vertical"); await stop(page, .5, 3600, "power");

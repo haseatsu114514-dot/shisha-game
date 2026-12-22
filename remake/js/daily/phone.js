@@ -1390,7 +1390,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     const date = m.lover && /^date_/.test(m.accept_event);
     const anniversary = date && originId(item).startsWith("_lover_anniv_");
     const hint = !forced && date ? `返事は今日の${deadline}。${anniversary ? "今日は記念日。都合が悪ければ別の日にしよう" : "断り続けるとすれ違いに。「別の日にしよう」なら安心"}`
-      : st === "busy" ? null : first ? m.hint || `承諾で行動${slots}回消費。返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
+      : st === "busy" ? null : first ? m.hint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
     const pick = await ui.choose(
       [
         st === "busy"
@@ -1400,7 +1400,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
         ...(!forced ? [{ text: "あとで返事する（トーク一覧へ）", later: true }] : []),
         ...(date && !forced ? [{ text: "別の日にしよう", postpone: true }] : []),
       ],
-      conflicts ? `${hint}。承諾で他の返事待ちの誘い${conflicts}件に自動で断りを返信` : hint,
+      conflicts ? `${hint}。承諾すると、ほかの誘い${conflicts}件は自動で断る` : hint,
     );
     if (!pick || !alive() || state !== session || item.done) return; // 返事をせずに抜けた（期限内ならまた返事できる）
     if (pick.later) { item.replyState = "waiting"; return "deferred"; }

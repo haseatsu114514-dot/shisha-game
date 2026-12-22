@@ -213,7 +213,7 @@ await suite("save-load", async check => {
         return localStorage.getItem(core.SAVE_SLOTS[0].key);
       });
       await page.locator('[data-test="vt-confirm-new"]').click();
-      await page.locator('[data-test="vt-notices"]').getByText(/別タブでオートセーブ更新/).waitFor();
+      await page.locator('[data-test="vt-notices"]').getByText(/別のタブでオートセーブが更新されました/).waitFor();
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), newer);
     } finally {
       await writer.close();

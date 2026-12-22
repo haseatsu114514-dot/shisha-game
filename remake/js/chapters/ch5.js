@@ -902,7 +902,7 @@ function reflectionActions(owner) {
 }
 
 function renderError(owner, error) {
-  card(owner, "error", "第5章を再開できませんでした", "通信・保存地点を確認し再試行。既読場面から再開可能。", [
+  card(owner, "error", "第5章を再開できませんでした", "通信と保存地点を確認してください。読み終えた場面から再開できます。", [
     button(owner, "もう一度読み込む", "retry", chapterRetryAction(error, () => state.chapter === 5 ? resumeChapterFive() : beginChapterFive()), true),
     ...chapterRecoveryActions(error, owner, button, chapterFiveProgress),
   ]);

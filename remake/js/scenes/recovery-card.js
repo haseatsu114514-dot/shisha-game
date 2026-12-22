@@ -142,7 +142,7 @@ export async function pickRecoveryCard() {
       status.textContent = "QRコードが読めません。別の写真を選ぶか、下に32文字を入力してください。";
     });
     return [
-      el("p", "自分の復旧カードのスクショを選択。端末内でのみ読取。"),
+      el("p", "自分の復旧カードのスクリーンショットを選んでください。読み取りは端末の中だけで行います。"),
       file, choose, status,
       el("label", ["または、カードの32文字を入力", input]),
       manual,

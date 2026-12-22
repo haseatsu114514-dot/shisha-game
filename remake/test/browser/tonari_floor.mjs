@@ -794,7 +794,7 @@ await suite("tonari-floor", async (check) => {
       await page.locator(t("pause")).click();
       await page.locator(t("option-close")).click();
       await page.locator(t("close-panel")).waitFor();
-      assert.match(await page.locator(t("close-panel")).innerText(), /基本給は満額、歩合は閉店までの売上で決定/);
+      assert.match(await page.locator(t("close-panel")).innerText(), /基本給はそのまま、歩合は閉店までの売上で決まります。/);
       await page.locator(t("option-confirm-close")).click();
       await page.locator(t("result")).waitFor();
       assert.match(await page.locator(t("rank")).innerText(), /大入り|上々|まずまず|ばたばた/);

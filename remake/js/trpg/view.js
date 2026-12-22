@@ -1953,7 +1953,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       if (grid.clientWidth) mark(Math.round(grid.scrollLeft / grid.clientWidth));
     });
     const pop = modal(presentation.sheetTitle || "キャラクターシート", [
-      el("p.trpg-modal-intro", { text: "判定は2d20＋宣言行動の能力値。スキルは一人一度、連携札1枚消費。" }),
+      el("p.trpg-modal-intro", { text: "判定は 2d20 ＋ 宣言した行動の能力値。スキルは一人一度、連携札を1枚使います。" }),
       el("div.trpg-sheet-tabs", { role: "group", "aria-label": "役を選ぶ" }, tabs), grid,
     ], [button("卓に戻る", "trpg-sheets-close", () => pop.close(), { class: "primary" })], { wide: true, skin: "trpg-sheet-stage" });
     select(initial);
@@ -1976,7 +1976,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     pop = modal("この卓の遊び方", [
       head("用語"),
       el("dl.trpg-help-glossary", [
-        el("dt", { text: "GM" }), el("dd", { text: "席にGM印のゲームマスター。進行・場面説明・人物役を担う語り手" }),
+        el("dt", { text: "GM" }), el("dd", { text: "ゲームマスター。場面を説明し、登場人物を演じる語り手。席にGMの印がついている人" }),
         el("dt", { text: "PL" }), el("dd", { text: "遊ぶ人。物語の中の役を一人ずつ演じる" }),
         el("dt", { text: "PC" }), el("dd", { text: "PLが演じる役。得意・不得意はキャラクターシートの能力値" }),
         el("dt", { text: "判定" }), el("dd", { text: "サイコロ二つ＋能力値。30以上で成功。失敗しても物語は続く" }),
@@ -2003,18 +2003,18 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       ...(session.snapshot().experienceBonus ? [el("p", { text: "TRPGの経験で、全員の判定に＋" + session.snapshot().experienceBonus + "。「じっくり調べる」にも効きます。" })] : []),
       head("成功のごほうび"),
       el("p", { text: "判定の前に、GMが「成功すると何が起きるか」を告げます。" + (scenario.interview ? "最初の判定は、聞き込みで聞けることが1つ増えます。" : "")
-        + "途中判定：GMが次の選択で「合わないもの」に印（選択可）。最終判定：結末に「会心のクライマックス」の印。" }),
-      ...(Object.keys(sheets).length ? [el("p", { text: "自分・仲間の各役が初めて前に出ると卓の盛り上がりが1上昇。能力値はキャラクターシートで確認。" })] : []),
+        + "途中の判定は、次の選択でGMが「合わないもの」に印をつけます（選ぶこともできます）。最後の判定は、結末に「会心のクライマックス」の印がつきます。" }),
+      ...(Object.keys(sheets).length ? [el("p", { text: "自分の役も仲間の役も、初めて前に出ると卓の盛り上がりが1上がります。能力値はキャラクターシートで見られます。" })] : []),
       ...(scenario.builder ? [el("p", { text: "表紙の「キャラクターを作る」で、自分が演じる役の出自と能力値（合計" + (scenario.builder.points + session.growth) + "点）を決められます。" + (session.growth ? "部のランクの成長点 ＋" + session.growth + " を含みます。" : "") })] : []),
       head("札と盛り上がり"),
       el("p", { text: "共有する連携札は2枚。スキルを使うたび1枚使います。クリティカル（20の目）が出ると、1枚戻ります。" }),
       el("p", { text: "卓の盛り上がりは、うまくいった判定・思わぬ出来事・クリティカル・ファンブル・ゾロ目・役の見せ場・初めての相談・見立ての話し合いで上がります。" + HEAT.tiers.join("・") + "に届くたび、次の判定に勢い1つ（補正＋" + DICE.momentum + "、最大" + HEAT.momentumMax + "つ）。" }),
       el("p", { text: "見立ての的中、事情に合う提案、判定で2回以上成功。それぞれ星が一つつきます。" }),
       ...scenario.cast.filter(c => c.part !== "GM").map(c => el("p.trpg-help-ability", { text: name(c.id) + "「" + c.ability + "」 · " + c.abilityText })),
-      el("p", { text: "スキルは各人一度。先に使うか最後に残すか要相談。" }),
-      el("p", { text: "仲間のスキルは、振る前に使うと決めれば判定に＋" + DICE.support + "。失敗時のみ小さい目を振り直す。同じ目なら任意の1個。新しい目を採用し、下がる場合も。" }),
+      el("p", { text: "スキルは各人一度ずつ。先に使うか、最後まで残すか、相談して決めましょう。" }),
+      el("p", { text: "仲間のスキルは、振る前に使うと決めれば判定に＋" + DICE.support + "。振り直しは、成功しなかった時だけ。小さい目のほうを振り直します（同じ目なら選べます）。新しい出目になるので、下がることもあります。" }),
       head("操作"),
-      el("p", { text: "会話中、立ち絵・台詞タップで次行。仲間の席タップで役・スキル確認。" }),
+      el("p", { text: "会話中は、立ち絵や台詞をタップすると次へ。仲間の席を押すと、役とスキルを確認できます。" }),
     ], [button("卓に戻る", "trpg-help-close", () => pop.close(), { class: "primary" })]);
   }
   function exit() {

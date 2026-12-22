@@ -56,19 +56,19 @@ await suite("tournament-rules", async check => {
     assert.match(rules.second, /課題の葉は大会が用意/);
     assert.match(rules.third, /ドバジ チョコレート.*4g以上.*大会支給/s);
     assert(!/私物持ち込み/.test(rules.third), "No brought-in wording once the challenge leaf is supplied");
-    assert.match(rules.first, /審査員3人が各10点.*どこで何点入れるかは審査員次第.*比較票.*完了済み工程/);
+    assert.match(rules.first, /審査員3人が各10点.*どこで何点入れるかは審査員次第.*比較票.*その回までに仕上げた工程/);
     for (const sheet of [rules.midFourth]) {
-      assert.match(sheet, /第四条　審査.*各10点.*配点は各自自由.*比較票.*基礎票1点/);
-      assert.match(sheet, /各回同点時.*最終順位は総得票.*最終回の.*出来栄え/);
+      assert.match(sheet, /第四条　審査.*各10点.*どこで何点入れるかは審査員次第.*比較票.*基礎票1点/);
+      assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最終回の出来栄え/);
     }
     // 第2〜4章の新しい試合は最終評価だけで決める（FVO01〜FVO03）。試合中の旧セーブは開始時の方式のまま。
-    for (const [sheet, last] of [[rules.second, "二度目"], [rules.third, "三度目"], [rules.fourth, "三度目"]]) {
-      assert.match(sheet, new RegExp(`審査${last}の調整まで吸い、投票はその後一度のみ`));
+    for (const sheet of [rules.second, rules.third, rules.fourth]) {
+      assert.match(sheet, /途中の票はなし.*一度だけ投票/);
       assert.match(sheet, /第四条　審査.*各10点.*途中の回には入れず.*4・3・2・1点.*基礎票1点/);
-      assert.match(sheet, sheet === rules.fourth ? /審査同点順：.*最終順位：総得票→最後の出来栄え.*→審査同点順/ : /審査同点時.*最終順位は総得票→補正前の最終出来栄え→審査の同点順/);
+      assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最後の出来栄え/);
       assert.doesNotMatch(sheet, /比較票|どこで何点入れるか/);
     }
-    assert.match(rules.legacyThird, /準備・提供・二度の調整で投票.*配点は各自自由/);
+    assert.match(rules.legacyThird, /準備・提供・二度の調整で投票.*どこで何点入れるかは審査員次第/);
     // #4753 で第2章の審査席はサメちゃん・チャコール博士・千翠。上園は旧セーブの試合だけ
     assert.match(rules.secondBefore, /ゲスト審査員は大会当日発表.*チャコール博士.*千翠/);
     assert.doesNotMatch(rules.secondBefore, /サメちゃん|あげはに2点/);
@@ -78,11 +78,11 @@ await suite("tournament-rules", async check => {
     assert.doesNotMatch(rules.legacySecond, /サメちゃん/);
     assert.match(rules.third, /エミル・チャコール博士・千翠.*試喫順.*水を挟まず洞吹の直後.*千翠は毎回飲む/);
     assert.match(rules.third, /上園は提供時の香りも見る.*審査員4人が各10点/);
-    assert.match(rules.legacyThird, /審査員3人各10点.*保留票は次へ繰越。/);
+    assert.match(rules.legacyThird, /審査員3人が各10点/);
     assert.doesNotMatch(rules.legacyThird, /上園/);
     assert.match(rules.fourth, /はじめの台は.*穴あけを省いた台は、その項目を外す.*千翠が最終総合を25.*ダ・シルヴァが炭の温度を25.*エミルが調整2・3回目の平均を25.*ほかの項目は各15/);
     assert.match(rules.fourth, /博士は炭の温度を25.*審査員4人が各10点/);
-    assert.match(rules.fourth, /三度目の調整のあとに全項目で一度だけ評価する.*相手の台には、最後の出来栄え.*はじめ→なる→シェイク→王 煙楼/);
+    assert.match(rules.fourth, /三度目の調整のあとに全項目で一度だけ評価する.*相手の台には、最後の出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
     assert.match(rules.midFourth, /その回までに確定した項目.*相手の台には、各回ごとの出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
     assert.match(rules.legacyFourth, /その回までに仕上げた工程の平均.*最後の回は一台の総合点/);
     assert.match(rules.legacyFourth, /2位に1点/);

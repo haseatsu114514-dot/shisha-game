@@ -21,7 +21,7 @@ export const HOBBY_GEAR = Object.freeze({
   gear_hatchet_balanced: Object.freeze({
     id: "gear_hatchet_balanced", name: "バランス・ハチェット", short: "バランス斧", price: 9000, venue: "axe_bar", chapterMin: 1,
     effect: "照準の針が2割ゆっくり",
-    description: "店の10投・3投で選べるマイ斧。照準の針が遅くなり、狙いやすい。",
+    description: "店の10投・3投で使えるマイ斧。照準の針がゆっくりで、狙いやすい。",
   }),
   gear_hatchet_precision: Object.freeze({
     id: "gear_hatchet_precision", name: "プレシジョン・ハチェット", short: "プレシジョン斧", price: 15000, venue: "axe_bar", chapterMin: 1,
@@ -36,12 +36,12 @@ export const HOBBY_GEAR = Object.freeze({
   gear_dice_2: Object.freeze({
     id: "gear_dice_2", name: "マイダイス・真鍮", short: "マイダイス・真鍮", diceTier: 2, material: "真鍮", price: 3000, venue: "trpg_bar", chapterMin: 2,
     effect: "卓の盛り上がりが2から始まる",
-    description: "20面ダイス。卓の盛り上がりは2から。出目は不変。",
+    description: "真鍮の縁取りの20面ダイス。卓の盛り上がりが2から始まる。出る目は変わらない。",
   }),
   gear_dice_3: Object.freeze({
     id: "gear_dice_3", name: "マイダイス・水晶", short: "マイダイス・水晶", diceTier: 3, material: "水晶", price: 10000, venue: "trpg_bar", chapterMin: 2,
     effect: "卓の盛り上がりが3から始まる",
-    description: "水晶の20面ダイス。盛り上がり3、勢い1つで開始。出目は不変。",
+    description: "水晶の20面ダイス。卓の盛り上がりが3から始まり、勢いが1つ付く。出る目は変わらない。",
   }),
   gear_headphones: Object.freeze({
     id: "gear_headphones", name: "モニターヘッドホン", short: "ヘッドホン", price: 20000, venue: "club", chapterMin: 3,

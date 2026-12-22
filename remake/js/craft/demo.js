@@ -53,7 +53,7 @@ export function openDemoSheet(root, step) {
   caption.className = "bench-demo-caption"; caption.setAttribute("aria-live", "off");
   const status = doc.createElement("p");
   status.className = "bench-demo-status"; status.setAttribute("role", "status");
-  status.textContent = "動画読込中。待たずに文字の手順を確認して作業可。";
+  status.textContent = "動画を読み込んでいます。待たずに、文字の手順を見て作業へ進めます。";
   const instructions = doc.createElement("details");
   instructions.className = "bench-demo-instructions";
   const summary = doc.createElement("summary"); summary.textContent = "文字で手順を見る（動画と同じ説明）";

@@ -1258,7 +1258,7 @@ export function runTonariFloor({
           el("p.tf-eyebrow", { text: v.name }),
           el("h2#tf-pause-title", { text: closing ? "早じまいにする？" : "ひと休み" }),
           el("p", { text: closing
-            ? "今いる客を送り出して閉店。基本給は満額、歩合は閉店までの売上で決定。"
+            ? "いまいる客を送り出して、店を閉めます。基本給はそのまま、歩合は閉店までの売上で決まります。"
             : "休止中は、店の時間が止まっています。" }),
           coach ? el("div.tf-options", { dataset: { count: 2 } }, [
             option("つづける", "", resume, { primary: true, key: "resume" }),

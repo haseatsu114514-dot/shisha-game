@@ -345,7 +345,7 @@ export async function performCateringSpot(spot, { staminaGuard } = {}) {
     return unused;
   }
   try { await loadCateringScenes(); } catch {
-    toast("会話の読込失敗。体力・行動は未消費。地図から再選択可。");
+    toast("会話を読み込めませんでした。体力と行動は減っていません。地図から選び直せます");
     return unused;
   }
   if (state !== owner) return unused;

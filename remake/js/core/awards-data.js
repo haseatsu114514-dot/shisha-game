@@ -132,8 +132,8 @@ export const AWARDS = Object.freeze([
   award("minto_cheki", "bronze", "game", "余白にサイン", "みんとに頼める通常のソロチェキを1種類受け取る。",
     { chapter: 2, revealPhase: "daily", locked: "第2章の街で写真を撮る。" }),
   // プラチナ。対象がそろうと自動で獲得する（AUTO_AWARDS）
-  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系20個獲得（常連図鑑・支出・プラチナ除外）。別セーブ・別周回可。"),
-  award("bonds_all", "platinum", "game", "十九人の絆", "人物別アワード全19個獲得（好感度対象全員♥5）。別セーブ・別周回可。"),
+  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系の20個を集める（常連図鑑・支出・プラチナを除く）。セーブや周回をまたいでもよい。"),
+  award("bonds_all", "platinum", "game", "十九人の絆", "人ごとのアワード19個を集める（好感度のある全員を♥5にする）。セーブや周回をまたいでもよい。"),
   award("all_awards", "platinum", "game", "煙のすべて", "ほかのアワードを、プラチナも含めてひとつ残らず獲得する。"),
   // ユニーク系 — 遊び方に名前を付ける
   award("wide_circle", "silver", "unique", "顔が広いにもほどがある", "一つのセーブで、攻略対象のうち3人の好感度が同時に♥3以上になる。"),

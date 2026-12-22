@@ -153,12 +153,12 @@ function connect(config) {
 }
 
 function errorMessage(error) {
-  if (error.message === "card-unconfirmed") return "カード発行未確認。端末セーブは無事。カードを再作成してください。";
-  if (error.message === "card-rotate-unconfirmed") return "切替未確認。新旧両方のカードを残し、新しい順にお試しください。";
+  if (error.message === "card-unconfirmed") return "カードの発行を確認できませんでした。端末のセーブは無事です。もう一度作ってください。";
+  if (error.message === "card-rotate-unconfirmed") return "切り替えを確認できませんでした。新旧のカードを両方残し、新しい方から試してください。";
   if (error.message === "recovery-invalid") return "カードが見つかりません。最新の復旧カードを確認してください。";
   if (error.message === "recovery-limit") return "操作が続いています。しばらく待ってお試しください。";
   if (error.message === CLOUD_SAVE_CONFLICT) return "セーブが更新されています。タイトルの「引き継ぎ＆バックアップ」→「オンラインのセーブを確認」から、残すデータを選んでください。";
-  if (error.message === CLOUD_SAVE_TOO_LARGE) return "クラウド容量超過。端末セーブは引き継ぎ画面で書き出し可。";
+  if (error.message === CLOUD_SAVE_TOO_LARGE) return "セーブがクラウドの上限を超えています。端末のセーブは引き継ぎ画面から書き出せます。";
   if (error.message === "cloud-save-invalid-remote") return "クラウドにあるセーブを読み込めませんでした。";
   if (["auth/popup-blocked", "auth/disallowed-useragent", "auth/operation-not-supported-in-this-environment"].includes(error.code)) {
     return "Googleログインを開けませんでした。Xなどのアプリの中で遊んでいる場合は、引き継ぎコードをコピーしてからSafariやChromeで開いてください。";
@@ -258,8 +258,8 @@ async function showCloudSave(config, button, action) {
       user.email || "Google アカウントでログイン中",
       summary("この端末", local?.slots ?? null),
       summary("クラウド", remoteSlots),
-      cardSession() ? "自動保存先は復旧カード。同じ進行をGoogleに保存で切替。" : same ? "同期済みです。これからは、ゲームでセーブしたときに送ります。"
-        : "読込前にクラウドの進行を確認。送信・読込後はセーブ時に自動送信。",
+      cardSession() ? "自動保存先は復旧カードです。Google に替えるには、同じ進行を Google に保存してください。" : same ? "同期済みです。これからは、ゲームでセーブしたときに送ります。"
+        : "読み込むときは、クラウド側の進行を確認してください。送るか読み込むと、次からはセーブした時に送ります。",
       ...(!same && backgroundError ? [errorMessage(backgroundError)] : []),
     ];
     const choice = await modal({

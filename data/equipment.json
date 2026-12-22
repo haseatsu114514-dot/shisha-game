@@ -865,7 +865,7 @@
       "sell_price": 3000,
       "price": 15000,
       "value": "flare_amaburst",
-      "description": "一口で高熱の直熱系。炭交換時間−25%、熱安定+3。"
+      "description": "一口でしっかり熱が入る直熱系。炭の交換時間が25%短く、熱安定+3。"
     },
     {
       "id": "moon_phunnel",
@@ -892,7 +892,7 @@
       "sell_price": 5200,
       "price": 26000,
       "value": "crown_lid",
-      "description": "20g器対応の保温型。適温幅は基準比+12%、熱安定+6。"
+      "description": "20gの器にも載る保温系。適温の幅が基準より12%広く、熱安定+6。"
     },
     {
       "id": "obsidian_straight",
