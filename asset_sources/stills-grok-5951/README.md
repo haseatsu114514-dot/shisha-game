@@ -28,3 +28,7 @@ Issue #5951「スチル48枚の描き直し」の候補置き場。採否は末�
 - 不採用: cg_noor_lover_lv5b。フードの開いた側から後頭部が見えて向きがおかしく、ヌールも小さくなった。描き直す
 - ホースのヌールは retry/ の作り直し版、ベランダのみんとは candidates/cg_minto_lover_balcony_1024x1536.webp を使う（どちらも元と同じ 1024x1536）
 - 星空のヌールの作り直し案は retry/ と lv5b-patterns/（A〜D）。未選定
+
+## 星空のヌール（2026-12-23 オーナー）
+
+- 採用: lv5b-patterns/cg_noor_lover_lv5b_pattern_C3.webp（C案の構図で、はじめを黒い帽子と黒いパーカーにしたもの）。remake/img/cgs/portrait/cg_noor_lover_lv5b.webp へ反映（#5984）
