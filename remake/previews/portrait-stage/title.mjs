@@ -8,14 +8,14 @@
 // 人物ごとのキービジュアル（remake/js/core/title-art-unlock.js の TITLE_KEY_VISUALS の写し）。
 // face＝絵の高さに対する顔の位置（縦に切り抜く時、顔が絵の上のほうに来るように合わせる）
 const KEY_VISUALS = {
-  tsumugi: { file: "title_art_tsumugi_04_painting_studio", face: 0.27 },
+  tsumugi: { file: "title_art_tsumugi_06_window_drawing", face: 0.27 },
   minto: { file: "title_art_minto_01_cafe_welcome", face: 0.24 },
   sumi: { file: "title_art_sumi_01_own_clay_bowl", face: 0.2 },
   naru: { file: "title_art_naru_01_bakery_morning", face: 0.17 },
   adam: { file: "title_art_adam_01_sunset_proclamation", face: 0.17 },
   hiyori: { file: "title_art_hiyori_06_riverside_hoodie", face: 0.19 },
   samechan: { file: "title_art_samechan_04_throne_pose", face: 0.2 },
-  rio: { file: "title_art_rio_04_rainy_neon_umbrella", face: 0.2 },
+  rio: { file: "title_art_rio_06_rainy_neon", face: 0.2 },
   ageha: { file: "title_art_ageha_04_gummy_light", face: 0.22 },
   mashiro: { file: "title_art_mashiro_05_rooftop_dusk_yawn", face: 0.22 },
 };

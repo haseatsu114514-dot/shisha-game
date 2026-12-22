@@ -12,6 +12,9 @@ OUT = Path(__file__).resolve().parent
 CHARACTERS = {'ageha': 'あげは', 'hiyori': 'ひより', 'samechan': 'サメちゃん／暑海なぎさ', 'mashiro': 'ましろ', 'minto': 'みんと', 'rio': '凛想', 'tsumugi': 'つむぎ', 'sumi': 'スミ', 'naru': 'なる', 'adam': 'アダム', 'other': 'その他'}
 # IDREN01: asset_sources は改名対象外で旧ID名のフォルダが残る。概念画の原画走査で取りこぼさないための対応表。
 LEGACY_SOURCE_DIRS = {'rio': ['rin']}
+# 旧デザインのつむぎ・凛想の案は 2026-12-22 のオーナー指示で削除した。過去の一覧（concepts.json・inventory.json）には
+# 名前だけ残るため、この2人の案は原画が無ければ載せない。ほかの人の原画が無いときは今までどおり止める。
+RETIRED_DESIGNS = {'rio', 'rin', 'tsumugi'}
 V1 = 'asset_sources/title-art/heroine-concepts-v1-20261008'
 V2 = 'asset_sources/title-art/heroine-concepts-v2-personality-pixel-20261008'
 DAILY = 'asset_sources/heroine-title-candidates-20261009'
@@ -33,6 +36,8 @@ def build(check=False):
         path = str(Path(path).as_posix())
         p = ROOT / path
         if not p.is_file():
+            if character in RETIRED_DESIGNS and not path.startswith('assets/'):
+                return None
             raise ValueError(f'Missing selected art: {path}')
         if character is None:
             character = next((c for c in CHARACTERS if c != 'other' and c in path), 'other')

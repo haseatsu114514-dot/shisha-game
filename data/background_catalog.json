@@ -1483,50 +1483,56 @@
    "time": "dusk",
    "weather": "",
    "size": [
-    1672,
-    941
+    1024,
+    2048
    ],
-   "luma": 52,
-   "blob": "5d66a6ce433f3d3478088b1f553e84b0078bf667",
-   "accepted": "2026-11-20 オーナー採用（#3620）。Codex の内蔵生成の上限 1672x941 の原寸で使う",
-   "note": "2026-12-17 オーナー指示で再生成: 台（大会用リグ）を参考画像として読み込ませ、4台とも背景へ描き込み（合成の重ね表示は scene-art.js から外し済み）。オーナー承認済み"
+   "luma": 50,
+   "blob": "8571978ef2f6890da8d25f4e9434d419dc242f64",
+   "accepted": "2026-12-22 オーナー指示（4卓を縦画面で見せる）で縦長に描き直し。1024x2048 の原寸で使う",
+   "note": "第4章の会場。4卓と台（ボウル未装着）を背景へ描き込み済みで、scene-art.js の重ね表示は使わない。横長の旧版は git の履歴と asset_sources/backgrounds/tournament-venues-20261120",
+   "prompt": "asset_sources/backgrounds/tournament-portrait-20261222/originals/bg_tournament_dubai_dusk.prompt.txt"
   },
   "bg_tournament_stage.png": {
    "place": "tournament_stage",
    "time": "",
    "weather": "",
    "size": [
-    1672,
-    941
+    1024,
+    2048
    ],
-   "luma": 61,
-   "blob": "9115bd165d68ad0eb3a8966bbef6ef42c9ded0ed",
-   "accepted": "2026-11-11 オーナー全採用（#3282）。Codex の内蔵生成の上限 1672x941 の原寸で使う。台は描かれておらず、ゲームが scene-art.js の SCENE_PROPS で重ねる（2026-11-13）"
+   "luma": 60,
+   "blob": "51d5b84aa8df9072dd1dba8c490f021013830c16",
+   "accepted": "2026-12-22 オーナー指示（4卓を縦画面で見せる）で縦長に描き直し。1024x2048 の原寸で使う",
+   "prompt": "asset_sources/backgrounds/tournament-portrait-20261222/originals/bg_tournament_stage.prompt.txt",
+   "note": "第1章の会場。4卓と台（ボウル未装着）を背景へ描き込み済みで、scene-art.js の重ね表示は使わない。横長の旧版は git の履歴と asset_sources/backgrounds/tournament-stage-20261111"
   },
   "bg_tournament_tokyo_day.png": {
    "place": "tournament_tokyo",
    "time": "day",
    "weather": "",
    "size": [
-    1672,
-    941
+    1024,
+    2048
    ],
-   "luma": 157,
-   "blob": "07d2b4f8dc4a65bcff240794477e221b58844088",
-   "accepted": "2026-11-20 オーナー採用（#3620）。Codex の内蔵生成の上限 1672x941 の原寸で使う",
-   "note": "2026-12-17 オーナー指示で再生成: 台（大会用リグ）を参考画像として読み込ませ、4台とも背景へ描き込み（合成の重ね表示は scene-art.js から外し済み）。オーナー承認済み"
+   "luma": 162,
+   "blob": "aa4aab1f2f5c28555a8370ae784bbc526ebf647c",
+   "accepted": "2026-12-22 オーナー指示（4卓を縦画面で見せる）で縦長に描き直し。1024x2048 の原寸で使う",
+   "note": "第3章の会場。4卓と台（ボウル未装着）を背景へ描き込み済みで、scene-art.js の重ね表示は使わない。横長の旧版は git の履歴と asset_sources/backgrounds/tournament-venues-20261120",
+   "prompt": "asset_sources/backgrounds/tournament-portrait-20261222/originals/bg_tournament_tokyo_day.prompt.txt"
   },
   "bg_tournament_yuzugaya_dusk.png": {
    "place": "tournament_yuzugaya",
    "time": "dusk",
    "weather": "",
    "size": [
-    1672,
-    941
+    1024,
+    2048
    ],
-   "luma": 59,
-   "blob": "8b45e9adf9bce07459dfcfedc9358c3148ade74d",
-   "accepted": "2026-11-20 オーナー採用（#3620）。Codex の内蔵生成の上限 1672x941 の原寸で使う"
+   "luma": 66,
+   "blob": "5b3b0a5c032d0d523e285b5b001f30f76df8205d",
+   "accepted": "2026-12-22 オーナー指示（4卓を縦画面で見せる）で縦長に描き直し。1024x2048 の原寸で使う",
+   "prompt": "asset_sources/backgrounds/tournament-portrait-20261222/originals/bg_tournament_yuzugaya_dusk.prompt.txt",
+   "note": "第2章の会場。4卓と台（ボウル未装着）を背景へ描き込み済みで、scene-art.js の重ね表示は使わない。横長の旧版は git の履歴と asset_sources/backgrounds/tournament-venues-20261120"
   },
   "bg_volk_shop.png": {
    "place": "volk_shop",

@@ -101,7 +101,6 @@ node remake/test/rio_portraits.mjs
 
 過去の制作根拠は保持する。以下は現在の担当・未完を指定するものではない。
 
-- 凛想v12: [5表情](references/rin-v12-five-review.png)、[姿勢比較](references/rin-v12-stance-comparison.png)、[実会話比較](references/rin-v12-game-before-after-591.png)、[生成元](references/rin-v12-generation.json)、[検証](references/rin-v12-integration.json)、[v11からの引き継ぎ履歴](../../../docs/archive/rin_portrait_handoff.md)。
-- 凛想v11: [5表情](references/rin-v11-five-review.png)、[生成記録](references/rin-v11-expressions-generation.json)、[配置・検証](references/rin-v11-integration.json)。
+- 旧デザインのつむぎ（茶色のボブ・紫パーカー）と凛想（白シャツをとめた姿）の画像と生成記録は、2026-12-22 オーナー指示「もう使わないので消していい」で削除した。必要なら Git の履歴から見る。今の見た目は `assets/sprites/character_variants/new/tsumugi/`・`new/rio/` を参照する。
 - すみさんv1: [5表情](references/sumi-five-review.png)、[生成・配置記録](references/sumi-generation.json)。
 - ましろv1: [6表情](references/mashiro-six-review.png)、[基本5枚](references/mashiro-generation.json)、[立ち寝](references/mashiro-sleep-generation.json)。`sad` は元の絵どおりのあくび。すみさん・ましろの採用記録は要望台帳PRT49を参照。

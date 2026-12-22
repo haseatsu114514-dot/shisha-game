@@ -120,6 +120,8 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   dialog.append(scene, actions);
   const venue = regulars ? regulars.venue : bgUrl(TOURNAMENT_VENUE_BG[chapter]);
   if (venue) dialog.style.setProperty("--venue", `url("${new URL(venue, document.baseURI).href}")`);
+  // 第1〜4章の会場は縦長の絵。高さで合わせると左右が空くので、幅いっぱいに敷く。
+  if (!regulars && chapter <= 4) dialog.style.setProperty("--venue-size", "100% auto");
   host.append(dialog);
 
   function paintScore(lane) {

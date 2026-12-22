@@ -9,7 +9,7 @@ const root = new URL('../', import.meta.url);
 let passed = 0;
 function test(name, fn) { fn(); passed++; console.log(`PASS ${name}`); }
 const manifest = { portraitVariants: { new: {
-  tsumugi: { faces: ['normal', 'smile'], h: .72, b: .02, ax: .49, aspect: .75, topOverhang: .003 },
+  naru: { faces: ['normal', 'smile'], h: .72, b: .02, ax: .49, aspect: .75, topOverhang: .003 },
   hajime: { faces: ['normal'], h: .9, b: .05, ax: .5, aspect: .75 },
   dr_charcoal: { faces: ['normal'], h: .9, b: .05, ax: .5, aspect: .75 },
 } } };
@@ -19,9 +19,9 @@ const fallbackBackgrounds = ['bg_title.png', 'bg_osu_map_tall_day.png', 'bg_osu_
   'bg_axe_lane.png', 'bg_axe_lane_aim.png', 'bg_axe_lane_aim_ready.png'];
 const backgrounds = ['bg_osu_map_day.png', 'bg_osu_map_night.png', 'bg_street_day.png', 'bg_street_night.png', ...fallbackBackgrounds];
 data.useManifest({ backgrounds, webp: backgrounds.map(name => `backgrounds/${name}`),
-  portraits: { tsumugi: { faces: ['normal', 'smile'], h: .8, b: 0, ax: .5, aspect: .75 } },
-  portraitVariants: { new: { tsumugi: manifest.portraitVariants.new.tsumugi } } });
-data.DB.characters = { tsumugi: { spriteScale: .88, spriteScaleVariants: { new: .9 } } };
+  portraits: { naru: { faces: ['normal', 'smile'], h: .8, b: 0, ax: .5, aspect: .75 } },
+  portraitVariants: { new: { naru: manifest.portraitVariants.new.naru } } });
+data.DB.characters = { naru: { spriteScale: .88, spriteScaleVariants: { new: .9 } } };
 
 const storage = new Map();
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
@@ -34,7 +34,7 @@ test('first launch uses current art for backgrounds and portraits', () => {
   assert.equal(cfg.dotBackgrounds, false);
   assert.equal(cfg.dotPortraits, false);
   data.setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
-  assert.doesNotMatch(data.portraitInfo('tsumugi', 'normal', 'new').src, /\/dot\//);
+  assert.doesNotMatch(data.portraitInfo('naru', 'normal', 'new').src, /\/dot\//);
   assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/bg_street_day.webp');
 });
 
@@ -70,12 +70,12 @@ test('switching backgrounds on keeps dot art after saving and reloading', () => 
 
 test('portrait and background switches work independently through data.js', () => {
   data.setDotArtSource(() => ({ portraits: true, backgrounds: false }));
-  const p = data.portraitInfo('tsumugi', 'smile', 'new');
-  assert.equal(p.src, 'img/sprites/character_variants/dot/tsumugi/chr_tsumugi_normal.webp');
+  const p = data.portraitInfo('naru', 'smile', 'new');
+  assert.equal(p.src, 'img/sprites/character_variants/dot/naru/chr_naru_normal.webp');
   assert.equal(p.scale, .9, 'dot uses the new-variant scale');
   assert.doesNotMatch(data.sceneBg('bg_street_day.png', 'day').url, /\/dot\//);
   data.setDotArtSource(() => ({ portraits: false, backgrounds: true }));
-  assert.doesNotMatch(data.portraitInfo('tsumugi', 'smile', 'new').src, /\/dot\//);
+  assert.doesNotMatch(data.portraitInfo('naru', 'smile', 'new').src, /\/dot\//);
   assert.equal(data.sceneBg('bg_street_day.png', 'day').url, 'img/backgrounds/dot/bg_street_day.webp');
   assert.equal(data.sceneBg('bg_street_day.png', 'night').url, 'img/backgrounds/dot/bg_street_night.webp');
   for (const name of fallbackBackgrounds) {
@@ -87,12 +87,12 @@ test('portrait and background switches work independently through data.js', () =
 
 
 test('dot portrait reuses new-variant placement and folds expressions into normal', () => {
-  const p = dot.applyDotPortrait(manifest, resolved('tsumugi', 'smile'));
+  const p = dot.applyDotPortrait(manifest, resolved('naru', 'smile'));
   assert.equal(p.dot, true);
   assert.equal(p.style, 'new');
   assert.equal(p.face, 'normal');
-  assert.equal(p.rel, 'sprites/character_variants/dot/tsumugi/chr_tsumugi_normal.webp');
-  for (const k of ['h', 'b', 'ax', 'aspect', 'topOverhang']) assert.equal(p[k], manifest.portraitVariants.new.tsumugi[k]);
+  assert.equal(p.rel, 'sprites/character_variants/dot/naru/chr_naru_normal.webp');
+  for (const k of ['h', 'b', 'ax', 'aspect', 'topOverhang']) assert.equal(p[k], manifest.portraitVariants.new.naru[k]);
 });
 
 test('classic-only placement (hajime) and art stems still resolve to the dot file', () => {
@@ -104,7 +104,7 @@ test('classic-only placement (hajime) and art stems still resolve to the dot fil
 });
 
 test('characters, costumes and missing metrics without dot art fall back to current art', () => {
-  for (const r of [resolved('steve', 'normal'), resolved('tsumugi', 'swim_normal'), resolved('minto', 'ura_normal'), resolved('rio', 'normal')]) {
+  for (const r of [resolved('steve', 'normal'), resolved('naru', 'swim_normal'), resolved('minto', 'ura_normal'), resolved('rio', 'normal'), resolved('tsumugi', 'normal')]) {
     assert.equal(dot.applyDotPortrait(manifest, r), r);
   }
   assert.equal(dot.applyDotPortrait(manifest, null), null);

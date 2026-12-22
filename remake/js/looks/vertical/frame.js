@@ -297,7 +297,7 @@ const RAIN_WINDOW_FOCUS = {
 
 /** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。
  * focusX を渡さない時は、ドット絵・雨天の外窓・背景固有の位置の順に使い、無ければ中央。 */
-export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}, node = liveBackground()) {
+export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "" } = {}, node = liveBackground()) {
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
     const kind = node.matches(".cold-open") ? "cold-open" : "tonari-opening";
@@ -318,11 +318,10 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   }
   const cs = node ? getComputedStyle(node) : null;
   const art = node?.querySelector(":scope > svg.scene-art");
-  const wideStage = node?.dataset.sceneBg === "bg_tournament_stage.png" && (dialogueId === "ch1_tournament_opening" || wideTournamentStage);
   const kemuriya = node?.dataset.sceneBg === "kemurikusa.png" && (dialogueId === "ch1_naru_first" || dialogueId === "ch1_naru_promise");
   // 共通の静止背景と地図の下地は絵ではない。紋様の data URI を絵として写さず、共通の暗色として写す（紫タイル廃止）。
   const plain = node?.classList.contains("common") ? "common" : node?.classList.contains("map-fallback") ? "map-fallback" : "";
-  const url = plain ? "" : cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
+  const url = plain ? "" : cssUrl(cs?.backgroundImage);
   // SVG で重ねた絵（台・映画館のスクリーン）は、いちばん下の背景の絵の URL で切り抜き位置を決める
   const baseUrl = url || art?.querySelector("image")?.getAttribute("href") || "";
   const black = !node || node.classList.contains("black");
@@ -342,11 +341,10 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}:${hose?.id || ""}` : "";
   const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
-  const sig = `${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
+  const sig = `${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
-  layer.classList.toggle("wide-stage", wideStage);
   layer.classList.toggle("kemuriya", kemuriya);
   layer.classList.toggle("common", plain === "common");
   layer.classList.toggle("map-fallback", plain === "map-fallback");
@@ -358,7 +356,7 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   }
   if (art) {
     const copy = art.cloneNode(true);
-    copy.setAttribute("preserveAspectRatio", wideStage ? "xMidYMid meet" : "xMidYMid slice");
+    copy.setAttribute("preserveAspectRatio", "xMidYMid slice");
     // 手に持った吸い口が卓上にも残らないよう、会話に写す台だけを手持ち版にする。
     const body = holdingHose && copy.querySelector("image[data-held]");
     if (body) {
@@ -366,7 +364,7 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
       const rig = body.ownerSVGElement;
       lightHomeRig(rig, true, hose);
       if (host.clientHeight && host.clientWidth) frameHeldRig(rig, host, hose);
-    } else if (!wideStage && focusX !== 50) {
+    } else if (focusX !== 50) {
       // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う）
       const box = host.getBoundingClientRect();
       const width = box.width && box.height ? Math.min(1280, 720 * box.width / box.height) : 1280;
@@ -374,8 +372,6 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     }
     copy.removeAttribute("width"); copy.removeAttribute("height");
     layer.append(copy);
-  } else if (wideStage && url) {
-    layer.append(el("img", { src: url, alt: "", draggable: "false" }));
   }
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
