@@ -4407,22 +4407,20 @@ await suite(suiteName, async (runCheck) => {
     await mint.tap();
     assert.equal(await page.locator(".vtc-scale .vtc-packet").count(), 0, "the package stays on the shelf");
     assert(await mint.locator(".vtc-packet img").isVisible());
-    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint || 0), 0, "choosing a leaf does not weigh it");
-    assert.equal(await rank.isHidden(), true);
-    await plus.tap();
+    // #5956（オーナー決定 2026-12-22）: 棚のタップでも＋ボタンと同じく1g入る。旧仕様の「選ぶだけでは量は変わらない」から変更。
+    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint || 0), 1, "tapping a leaf weighs 1g, like the plus button");
     await rank.waitFor();
     assert.equal(await rank.getAttribute("aria-label"), "制作ランク D");
     await page.locator(t("vt-mix-minus-mint")).tap();
     await rank.waitFor({ state: "hidden" });
-    await mint.tap();
     await plus.tap();
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 1);
     assert.equal(await mint.getAttribute("aria-pressed"), "true");
     await mint.tap();
-    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 1, "reselecting the current leaf does not add another gram");
+    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 2, "reselecting the current leaf adds another gram, like the plus button");
     await plus.tap();
-    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 2);
-    for (let i = 2; i < 12; i++) await plus.tap();
+    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 3);
+    for (let i = 3; i < 12; i++) await plus.tap();
     await mint.tap();
     assert(await plus.isDisabled());
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 12, "another tap respects bowl capacity");
@@ -4547,12 +4545,13 @@ await suite(suiteName, async (runCheck) => {
       window.mixHeard = heard;
     });
     await page.locator(t("vt-mix-select-lemon")).tap();
-    assert.deepEqual(await page.evaluate(() => window.mixHeard), []);
+    // #5956: 棚タップでも＋と同じ1gと「gram」の音が入る（旧仕様の「選ぶだけでは無音」から変更）。
+    assert.deepEqual((await page.evaluate(() => window.mixHeard)).map(([kind]) => kind), ["gram"]);
     await page.locator(t("vt-mix-plus-lemon")).tap();
     await page.locator(t("vt-mix-plus-lemon")).tap();
     await page.locator(t("vt-mix-minus-lemon")).tap();
     const heard = await page.evaluate(() => { window.restoreMixSe(); return window.mixHeard; });
-    assert.deepEqual(heard.map(([kind]) => kind), ["gram", "gram", "click"], JSON.stringify(heard));
+    assert.deepEqual(heard.map(([kind]) => kind), ["gram", "gram", "gram", "click"], JSON.stringify(heard));
     assert(heard[1][1] > heard[0][1], `the gram sound rises as the bowl fills ${JSON.stringify(heard)}`);
     assert.equal(await intro.isHidden(), true, "the intro plays once per bench");
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
@@ -4596,6 +4595,8 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(await shelf(), sourceOrder, "the tournament shelf keeps the usual flavor order");
     await genre("deep").tap();
     await button("select-rose").tap();
+    // #5956 で棚タップが1g入れるようになったため、銘柄情報の確認後に空へ戻す（土台ボタンは量があると隠れる）。
+    await button("minus-rose").tap();
     const rose = page.locator(t("vt-flavor-info-rose"));
     // 本編に一言がない場合も、選択した銘柄と在庫、特徴の入口を使える。交換時には助言が戻る。
     const coach = page.locator(t("vt-craft-coach"));
@@ -4623,8 +4624,8 @@ await suite(suiteName, async (runCheck) => {
     await expectGenre(null);
     assert.deepEqual(await shelf(), sourceOrder, "tapping the same taste restores all leaves in order");
     assert.deepEqual(await mix(), { lemon: 10 });
+    // #5956: 棚タップ自体が交換の1g目になるため、＋は1回で足りる。
     await button("select-mint").tap();
-    await button("plus-mint").tap();
     await button("plus-mint").tap();
     assert.deepEqual(await mix(), { lemon: 8, mint: 2 });
     await button("entry-mint").filter({ hasText: "2g 20%" }).waitFor();
@@ -4664,6 +4665,9 @@ await suite(suiteName, async (runCheck) => {
     assert(await confirm.isDisabled());
     const tile = page.locator(t("vt-mix-select-double_apple"));
     await tile.tap();
+    // #5956（オーナー決定 2026-12-22）: 棚タップで1g入る。以下の確認は空の状態で行うため、入れた1gを戻す。
+    assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple || 0), 1, "tapping the shelf tile weighs 1g");
+    await page.locator(t("vt-mix-minus-double_apple")).tap();
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple || 0), 0);
     const mixCoach = page.locator(t("vt-craft-coach"));
     assert.equal(await mixCoach.getAttribute("aria-expanded"), "false");
@@ -4702,10 +4706,11 @@ await suite(suiteName, async (runCheck) => {
       page.waitForFunction(() => window.vtCraft.mix.double_apple === 0));
     for (let i = 0; i < 9; i++) await plus("double_apple").tap();
     await page.getByRole("button", { name: "刺激", exact: true }).tap();
+    // #5956: 棚タップでミントが1g入るため、残りは2gで「あと2g」表示になる。
     await page.locator(t("vt-mix-select-mint")).tap();
     assert.equal(await tile.getAttribute("aria-pressed"), "false");
-    await confirm.filter({ hasText: "あと3gで決定できる" }).waitFor();
-    for (let i = 0; i < 3; i++) await plus("mint").tap();
+    await confirm.filter({ hasText: "あと2gで決定できる" }).waitFor();
+    for (let i = 0; i < 2; i++) await plus("mint").tap();
     await page.waitForFunction(() => !document.querySelector(".vtc-mix-ok").disabled);
     await page.locator(t("vt-mix-entry-double_apple")).tap();
     assert.equal(await tile.getAttribute("aria-pressed"), "true");
@@ -5530,6 +5535,7 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, pageEntry: entry });
 
   // 水入れから刺し終えるまで、左上の工程とランクの間に同じ横目盛りを残す。
+  // 札は画面幅の6割まで（#5955・オーナー 2026-12-22「やけに大きい」。前は約66%）。目盛りは半分強の長さを残す。
   async function checkDrawScale(scale) {
     const size = await scale.evaluate(node => {
       const box = node.getBoundingClientRect(), steps = document.querySelector(".vtc-steps").getBoundingClientRect();
@@ -5538,9 +5544,9 @@ await suite(suiteName, async (runCheck) => {
       const track = node.querySelector(".vtc-suction-bands, .draw-gauge-track").getBoundingClientRect();
       return { left: box.left, top: box.top, width: box.width, height: box.height,
         underSteps: Math.abs(box.left - steps.left) < 1 && box.top >= steps.bottom && box.top - steps.bottom < 8,
-        clearOfRank: !rank.width || box.right < rank.left, length: track.width / width };
+        clearOfRank: !rank.width || box.right < rank.left, length: track.width / width, share: box.width / width };
     });
-    assert(size.underSteps && size.clearOfRank && size.length >= .58 && size.height <= 50, JSON.stringify(size));
+    assert(size.underSteps && size.clearOfRank && size.length >= .52 && size.share <= .6 && size.height <= 50, JSON.stringify(size));
     assert.deepEqual(await scale.locator(".vtc-suction-name:visible").allTextContents(), ["軽い", "普通", "重い"]);
     return size;
   }
