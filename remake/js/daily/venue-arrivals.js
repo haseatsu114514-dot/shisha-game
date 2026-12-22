@@ -99,7 +99,7 @@ const entryOf = entry => typeof entry === "string" ? { id: entry } : entry;
 
 /**
  * ブラウザテストの既定（remake/test/browser/support.mjs が "suien_roamers" を "off" にする）では、来店のやり取りと
- * 投げ終えた後の締めの会話を止める（店へ入る検査の流れを変えないため。daily/recipe-finds.js と同じ流儀）。
+ * 投げ終えた後の締めの会話を止める（店へ入る検査の流れを変えないため。daily/mix-ideas.js と同じ流儀）。
  * この仕組みの検査だけ "suien_venue_arrivals" を "on" にして外す。初めての来店の場面は止めない。遊ぶ時は使わない。
  */
 export const arrivalsOff = () => {

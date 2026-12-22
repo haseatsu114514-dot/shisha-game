@@ -101,7 +101,6 @@ export function mixImpressionComment(judge, round, cs) {
   }
   if (!["uezono", "samechan", "emil"].includes(judge)) return null;
 
-  const image = cs.mixInfo?.recipe?.impression;
   const note = prominentNote(now);
   if (change?.label === "立て直し") return {
     uezono: "さっきより、今の一口のほうが僕は好きだねえ",
@@ -120,11 +119,6 @@ export function mixImpressionComment(judge, round, cs) {
     uezono: `さっきの${note}、今も感じるねえ`,
     samechan: `わしには今も${note}が印象に残るのう`,
     emil: `もう一度吸っても、${note}が印象に残るよ`,
-  }[judge];
-  if (image && !index) return {
-    uezono: `おや、僕は${image}を思い出したよ`,
-    samechan: `ふむ、わしは${image}を思い出したぞ`,
-    emil: `私にはどこか${image}を思わせる一口だ`,
   }[judge];
   if (!note || index) return null;
   return {

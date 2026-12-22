@@ -527,10 +527,6 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（俺の癖、ひとつずつ先生がいるんだ）"
-          },
-          {
-            "type": "note",
-            "note_id": "recipe_scene_my_own_bowl"
           }
         ]
       }
@@ -1326,10 +1322,6 @@
         {
           "type": "hide_portrait",
           "char_id": "hajime"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_night_of_liars"
         }
       ],
       "comment": "章題「嘘つきたちの夜」の三人場面。閉店後の煙幕でましろが初対面を提案。名札だけ伏せ、ダブルアップル事件と公園の記憶を同じ席で語る。はじめの味覚回復は別の生活場面でましろと積み重ねる。恋人との前夜はtournament_dates。",
@@ -3212,10 +3204,6 @@
           "speaker": "",
           "face": "",
           "text": "洞吹とましろは、駅の改札の前まで来て、同じように手を振った。"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_half_each_on_monday"
         }
       ],
       "branches": {

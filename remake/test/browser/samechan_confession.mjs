@@ -2,6 +2,14 @@
 import assert from "node:assert/strict";
 import { baseURL, suite, assertFits } from "./support.mjs";
 
+function checkGift(state, received = true) {
+  assert(!state.owned.includes("suyaki_samechan"));
+  const unlocked = state.flags._kuji_tool_skins?.unlocked;
+  // #5922/#5931: サメちゃんの贈り物は採用A「コロンブレ」1本だけが締めくくりで渡る（渡る前は未解錠）。
+  assert.equal(unlocked?.bond_samechan_a, received ? true : undefined);
+  assert.equal(unlocked?.bond_samechan_b, undefined);
+}
+
 async function setup(page, restore = false) {
   page.setDefaultTimeout(30000);
   await page.evaluate(async restore => {
@@ -110,7 +118,7 @@ await suite("samechan-confession", async check => {
         assert.equal(r.finale.romanceChoices.bond_q2_samechan?.value ?? null, q1 ? q2 : null);
         assert(r.sameVisit); assert.deepEqual(r.repeated, r.finale);
         assert.equal(r.finale.money, 100000 - 5 * 3000);
-        assert.equal(r.final.owned.filter(x => x === "suyaki_samechan").length, 1);
+        checkGift(r.final);
         assert.equal(r.confessed, !!(q1 && q2)); assert.equal(r.again, false);
         const lover = !!(q1 && q2 && !reply);
         assert.equal(r.final.lovers.includes("samechan"), lover);
@@ -120,6 +128,7 @@ await suite("samechan-confession", async check => {
           assert(r.final.loverEventsSeen.includes("lover_samechan_lv1"));
           assert.equal(r.final.loverSince.samechan, 20); // One fewer visit/day before the same-night confession.
         }
+        checkGift(r.loaded);
         assert.deepEqual(r.loaded.lovers, r.final.lovers);
         assert.deepEqual(r.loaded.finales, r.final.finales);
         assert.deepEqual(r.loaded.romanceChoices, r.final.romanceChoices);
@@ -201,7 +210,7 @@ await suite("samechan-confession", async check => {
         assert.deepEqual(x.before.romanceChoices, {}); assert.deepEqual(x.before.finales, {});
         assert.equal(x.first, "samechan_shop_quiet_seat"); assert(x.after.affinity.samechan >= 72);
         assert.equal(x.next, x.kind === "unanswered" ? "samechan_shop_heart4" : "samechan_bond_finale");
-        assert.equal(x.after.owned.filter(x => x === "suyaki_samechan").length, 1);
+        checkGift(x.after);
         assert.equal(x.after.finales.samechan.route, x.kind === "unanswered" ? "romance" : x.kind);
         if (x.kind !== "unanswered") assert.deepEqual(x.after.romanceChoices, {});
         if (x.kind === "friend") assert(x.after.flags._friend_samechan && !x.after.lovers.length);
@@ -233,10 +242,11 @@ await suite("samechan-confession", async check => {
       assert.equal(r.after.money, 0); assert.equal(r.after.stamina, 0); assert.equal(r.after.story.samechan, 7);
       assert.equal(r.after.romance.samechan, 2); assert.equal(r.after.finales.samechan.route, "romance");
       assert.equal(r.after.flags._confession_due, "samechan");
+      checkGift(r.after);
       assert.equal(r.persistedBeforeAction.money, 3000); assert(!r.persistedBeforeAction.finales.samechan);
-      assert(!r.persistedBeforeAction.owned.includes("suyaki_samechan"));
+      checkGift(r.persistedBeforeAction, false);
       assert.deepEqual(r.repeated, r.after); assert.equal(r.loaded.money, 0);
-      assert.equal(r.loaded.owned.filter(x => x === "suyaki_samechan").length, 1);
+      checkGift(r.loaded);
       assert(!r.finaleAgain && !r.sellable); assert.equal(r.bonus, null);
     }, options);
 
@@ -300,6 +310,7 @@ await suite("samechan-confession", async check => {
       });
       assert.equal(interrupted.romanceChoices.bond_q2_samechan.value, 0);
       assert.equal(interrupted.money, 3000); assert(!interrupted.finales.samechan);
+      checkGift(interrupted, false);
       await page.reload({ waitUntil: "load" });
       await page.locator('[data-test="title-new"]').waitFor();
       await page.locator("#boot").waitFor({ state: "detached" });
@@ -312,7 +323,7 @@ await suite("samechan-confession", async check => {
       assert.equal(r.state.money, 0); assert.equal(r.state.stamina, 0);
       assert.equal(r.state.romanceChoices.bond_q2_samechan.value, 0); assert.equal(r.state.romance.samechan, 1);
       assert.equal(r.state.finales.samechan.route, "friend"); assert(!r.state.flags._confession_due);
-      assert.equal(r.state.owned.filter(x => x === "suyaki_samechan").length, 1);
+      checkGift(r.state);
       assert(r.log.includes("友として")); assert.deepEqual(r.state.lovers, []);
     }, options);
 

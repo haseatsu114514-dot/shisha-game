@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = process.env.HEART1_ROOT || fileURLToPath(new URL('../js/', import.meta.url));
 const sourceRoot = process.env.HIYORI_SOURCE_ROOT || root;
 const supportRoot = process.env.HIYORI_SUPPORT_ROOT || root;
-const realPaths = ['core/recipe-book.js', 'core/bond-after.js','core/chapter-data.js','core/util.js','core/axe-bar-discovery.js','daily/hiyori.js','daily/spot-encounters.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js'];
+const realPaths = ['core/recipe-book.js', 'core/tool-skins.js', 'core/bond-after.js','core/chapter-data.js','core/util.js','core/axe-bar-discovery.js','daily/hiyori.js','daily/spot-encounters.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js'];
 const scripts = ['ch1_sumi','ch1_tsumugi','ch1_minto','ch1_naru','ch1_adam','ch1_rio','ch1_bonds','samechan','hiyori','lover_events','cinema','remake_ch1','ch1_spots'];
 const data = scripts.map(name => JSON.parse(fs.readFileSync(new URL(`../../data/dialogue/${name}.json`, import.meta.url))));
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -279,18 +279,18 @@ await check('naru after-return visit opens the closed shop once during the chapt
 // #3693: ♥5の締めくくりを友人として迎えた後の来店は、いつもの小会話の代わりに♥5後の場面を一度ずつ（場面は自前の導入なので店のあいさつを挟まない）。
 // 5本を読んだら、あいさつ＋短い汎用。物語の場面が残る来店はそちらが先。
 await check('bond-after scenes replace the repeat talk after a friend finale (adam via visitChar)',async f=>{
- const s=f.fresh();s.met.adam=true;s.story.adam=f.stages.VISIT_SEQ.adam.length;s.affinity.adam=66;s.finales.adam={day:6,chapter:1,route:'friend'};
+ const s=f.fresh();s.met.adam=true;s.story.adam=f.stages.VISIT_SEQ.adam.length;s.affinity.adam=66;s.finales.adam={day:6,chapter:1,route:'friend'};s.owned.push('suyaki_adam');
  for(const d of JSON.parse(fs.readFileSync(new URL('../../data/dialogue/bond_after.json',import.meta.url))).dialogues)f.db.dialogues[d.dialogue_id]=d;
  f.db.dialogues.venue_adam_day={dialogue_id:'venue_adam_day',lines:[{speaker:'',text:'いらっしゃい'}]};
  assert.equal(f.spots.hasNewStory('adam'),false,'no story, question or finale left');
  const ids=from=>f.plays.slice(from).map(args=>typeof args[0]==='string'?args[0]:args[0].dialogue_id);
  let mark=f.plays.length;
  assert.equal(await f.spots.visitChar('adam',{welcome:'venue_adam_day'}),true);
- assert.deepEqual(ids(mark),['bond_after_adam_2'],'without the gift the first scene waits; no shop greeting before a scene');
- assert.deepEqual([...s.flags._bond_after.adam],['bond_after_adam_2']);
- s.owned.push('suyaki_adam');mark=f.plays.length;
+ assert.deepEqual(ids(mark),['bond_after_adam_1'],'gift received at the finale (#5922: Adam adopted A): the first scene plays; no shop greeting before a scene');
+ assert.deepEqual([...s.flags._bond_after.adam],['bond_after_adam_1']);
+ mark=f.plays.length;
  assert.equal(await f.spots.visitChar('adam',{welcome:'venue_adam_day'}),true);
- assert.deepEqual(ids(mark),['bond_after_adam_1'],'the gift scene once the bowl is owned');
+ assert.deepEqual(ids(mark),['bond_after_adam_2'],'then the second scene');
  s.flags._bond_after.adam=[1,2,3,4,5].map(n=>`bond_after_adam_${n}`);mark=f.plays.length;
  assert.equal(await f.spots.visitChar('adam',{welcome:'venue_adam_day'}),true);
  assert.deepEqual(ids(mark),['venue_adam_day','bond_after_adam_short_a'],'after the five: greeting and a short generic');

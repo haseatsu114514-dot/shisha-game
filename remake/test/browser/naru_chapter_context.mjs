@@ -40,6 +40,7 @@ await suite('naru-chapter-context', async check => {
           bonds:await import('./js/daily/bonds.js'), vn:await import('./js/vn/engine.js'),
           ch1:await import('./js/chapters/ch1.js')};
         N.ch1.setupHooks();
+        N.gifts=s=>({tips:s.flags._kuji_tool_skins?.unlocked??{}, bowl:s.owned.includes('suyaki_naru')});
         const s=N.core.newGame();
         Object.assign(s,{chapter:2,phase:'daily',day:8,slot:1,money:30000,stamina:100});
         s.met.naru=true;s.flags._intro_naru=true;s.flags._cafe_introduced=true;
@@ -57,9 +58,9 @@ await suite('naru-chapter-context', async check => {
       const interrupted=await page.evaluate(async () => {
         N.abort.abort();const completed=await N.pending;const s=N.core.state;
         return {completed,story:s.story.naru,finale:s.finales.naru??null,
-          gifts:s.owned.filter(x=>x==='suyaki_naru').length};
+          gifts:N.gifts(s)};
       });
-      assert.deepEqual(interrupted,{completed:false,story:targetIndex,finale:null,gifts:0});
+      assert.deepEqual(interrupted,{completed:false,story:targetIndex,finale:null,gifts:{tips:{},bowl:false}});
       // Real state save/load API in this suite's fresh browser localStorage.
       await page.evaluate(() => {
         N.core.saveToSlot('suien_remake_slot1');N.core.newGame();
@@ -68,11 +69,11 @@ await suite('naru-chapter-context', async check => {
       const resumed=await page.evaluate(async () => {
         N.vn.vnTest.turbo=true;const start=N.vn.backlog().length;
         const completed=await N.spots.visitChar('naru');const s=N.core.state;
-        return {completed,chapter:s.chapter,story:s.story.naru,gifts:s.owned.filter(x=>x==='suyaki_naru').length,
+        return {completed,chapter:s.chapter,story:s.story.naru,gifts:N.gifts(s),
           text:N.vn.backlog().slice(start).map(x=>x.text).join('\n')};
       });
       assert.equal(resumed.completed,true);assert.equal(resumed.chapter,2);assert.equal(resumed.story,targetIndex+1);
-      assert.equal(resumed.gifts,0);assert.match(resumed.text,/今日はゆっくり吸ってけよ/);
+      assert.deepEqual(resumed.gifts,{tips:{},bowl:false});assert.match(resumed.text,/今日はゆっくり吸ってけよ/);
       assert.doesNotMatch(resumed.text,/大会前の最後|本番、よろしく|勝った方が作る/);
       const finale=await page.evaluate(async () => {
         const start=N.vn.backlog().length,completed=await N.spots.visitChar('naru'),s=N.core.state;
@@ -80,10 +81,11 @@ await suite('naru-chapter-context', async check => {
         const text=N.vn.backlog().slice(start).map(x=>x.text).join('\n');
         N.core.saveToSlot('suien_remake_slot1');N.core.newGame();N.core.loadFromSlot('suien_remake_slot1');
         const loaded=N.core.state, before=JSON.stringify(loaded), replay=await N.bonds.playFinale('naru');
-        return {completed,route:s.finales.naru?.route,gifts:loaded.owned.filter(x=>x==='suyaki_naru').length,
+        return {completed,route:s.finales.naru?.route,gifts:N.gifts(loaded),
           story:loaded.story.naru,replay,unchanged:JSON.stringify(loaded)===before,text};
       });
-      assert.equal(finale.completed,true);assert.equal(finale.route,'friend');assert.equal(finale.gifts,1);
+      assert.equal(finale.completed,true);assert.equal(finale.route,'friend');
+      assert.deepEqual(finale.gifts,{tips:{bond_naru_b:true},bowl:false});
       assert.equal(finale.story,targetIndex+1);assert.equal(finale.replay,false);assert.equal(finale.unchanged,true);
       assert.match(finale.text,/また一服したくなったか/);
       assert.doesNotMatch(finale.text,/大会前の最後|本番、よろしく/);

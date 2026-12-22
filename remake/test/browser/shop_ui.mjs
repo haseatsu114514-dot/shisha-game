@@ -828,7 +828,7 @@ await suite("shop-ui", async check => {
       let saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
       assert.equal(saved.money, 495000); assert(saved.owned.includes("stand_custom")); assert.equal(saved.kuji.g10000.drawn, 1);
       assert.equal(saved.kuji.g10000.price, 5000, "箱は作った時の1回の値段を持つ");
-      assert.equal(saved.kuji.g10000.lastOne.equipId, "desert_phunnel");
+      assert.equal(saved.kuji.g10000.lastOne.skinId, "gensho", "ドバイのラストワンは玄晶スキン");
       // 当たったS賞は帯が「出た！」になり、絵が薄くなる
       const sTop = page.locator('[data-test="kuji-row-g10000"] .kuji-top-prize');
       assert(await sTop.evaluate(n => n.classList.contains('is-out')));

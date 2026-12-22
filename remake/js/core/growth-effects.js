@@ -18,7 +18,7 @@ export const LESSON_TUNING = Object.freeze({
   mix: 4, lavenderSleep: .2, single: 4, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5,
   callingSales: 1000, callingChance: 5, grapeReception: 2, volkIdeal: .4, dragonFinish: .6,
   precision: 1.2, crimson: 1.2, precisionCap: 2, stageOverlap: .36,
-  mashiroDiscount: .15, discoveryTolerance: 17,
+  mashiroDiscount: .15, freshMix: 1.5,
 });
 /** 人のマス（旧 授業）は灯したその場で身につく（SBD163。前は対面で相談を終えた記録も要った） */
 export const growthLesson = (s, id) => growthEnabled() && lessonIds.has(id)

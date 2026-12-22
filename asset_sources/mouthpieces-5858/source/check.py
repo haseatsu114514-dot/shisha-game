@@ -7,8 +7,9 @@ from pathlib import Path
 path = Path(bpy.data.filepath)
 items = json.loads((path.parent / 'render-preview.json').read_text())['items']
 mounted = path.stem == 'Mounted'
-assert len(items) == 20 and len(bpy.data.scenes) == 21
-assert sum(o.instance_type == 'COLLECTION' for o in bpy.data.scenes[0].objects) == 20
+count = 38 if any('-bond_' in key for key in items) else 20
+assert len(items) == count and len(bpy.data.scenes) == count + 1
+assert sum(o.instance_type == 'COLLECTION' for o in bpy.data.scenes[0].objects) == count
 for key, item in items.items():
     c = bpy.data.collections[item['collection']]
     idx = int(key.split('-')[1])

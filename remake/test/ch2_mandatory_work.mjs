@@ -59,11 +59,7 @@ async function play(id) {
       // 対決の採点表のスチルは、1場面先の窓辺のスチルと近いので外した（2026-12-19 オーナー・SCT01）。この必須場面にスチルは無い。
       assert.fail(`${id}: unexpected ${line.type} ${line.cg_id || ""}`);
     } else {
-      const recipeNote = line.type === "note" && (
-        (id === "ch2_naru_warm" && line.note_id === "recipe_scene_last_draw")
-        || (id === "ch2_tsumugi_color" && line.note_id === "recipe_scene_a_glass_of_water")
-      );
-      assert(!line.type || ["hide_portrait", "sfx"].includes(line.type) || recipeNote, `${id}: unexpected effect ${line.type}`);
+      assert(!line.type || ["hide_portrait", "sfx"].includes(line.type), `${id}: unexpected effect ${line.type}`);
       if (line.text) shown.push([id, line.text]);
     }
   }

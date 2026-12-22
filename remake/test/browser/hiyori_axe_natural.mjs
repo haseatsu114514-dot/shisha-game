@@ -48,6 +48,7 @@ try {
     await installLoadingComicReader(page);
     // 店番（フロア営業・TFL62）は回さない（シフトを通り過ぎるだけ。support.mjs の floorGame と同じ）
     await page.addInitScript(() => { try { localStorage.setItem("suien_floor", "instant"); } catch {} });
+    await page.addInitScript(() => { try { localStorage.setItem("suien_recipe_guide", "off"); } catch {} });
     const errors = [], failedResources = [], cache = { cold: 0, warm: 0 };
     const revalidated = { cold: 0, warm: 0 };
     const cdp = await context.newCDPSession(page);
@@ -326,7 +327,9 @@ try {
         if (giftGoal) {
           assert(final.state.flags._hiyori_bond_finale_done);
           assert.equal(final.state.finales.hiyori.route, 'friend');
-          assert.equal(final.state.owned.filter(id => id === 'suyaki_hiyori').length, 1);
+          assert(!final.state.owned.includes('suyaki_hiyori'));
+          assert.equal(final.state.flags._kuji_tool_skins.unlocked.bond_hiyori_a, true);
+          assert.equal(final.state.flags._kuji_tool_skins.unlocked.bond_hiyori_b, undefined);
           assert.equal(final.state.romanceChoices.bond_q2_hiyori, undefined);
         } else assert(!final.state.flags._hiyori_bond_finale_done&&!final.state.finales.hiyori);
       }

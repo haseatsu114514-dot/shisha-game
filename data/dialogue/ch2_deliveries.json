@@ -510,8 +510,7 @@
           "speaker": "",
           "face": "normal",
           "text": "小さな魚の群れが、一度に向きを変える。しばらく、目で追った。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_010" }
+        }
       ]
     },
     {
@@ -812,8 +811,7 @@
           "speaker": "",
           "face": "normal",
           "text": "大浴槽と泡風呂を巡ってから、サウナへ。露天の椅子に座ると、背中の熱がゆっくり抜けていった。"
-        },
-        { "type": "note", "note_id": "recipe_scene_mix_037" }
+        }
       ]
     },
     {

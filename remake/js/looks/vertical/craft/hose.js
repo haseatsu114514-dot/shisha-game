@@ -43,29 +43,37 @@ export function colorHose(body, model, skin, held = false) {
 }
 
 // 卓上は全台とも hose.py の同じハンドル。10°俯瞰の正射影で、銀軸にかぶせるゴム下端を基点にする。
-export function mountDeskMouthpiece(body, model, skin) {
-  if (!skin || !body) return;
+export function mountDeskMouthpiece(body, model, skin, handleSkin = null) {
+  if ((!skin && !handleSkin?.desk) || !body) return;
   const { width, tray, px } = rigProjection(model);
   const tilt = Math.PI / 18;
   const along = (14.1 - .18) / Math.hypot(1, .19);
   const x = width / 2 + (along - 9) * px;
   const y = 500 + ((tray / 2 + 3.8) * Math.cos(tilt) + (16.3 + .19 * along) * Math.sin(tilt)) * px;
   const layer = rigLayer(body, width);
-  layer.dataset.mouthpieceSkin = skin.id;
-  // rest は原寸100px/cmで手前に傾けた絵。端点は render-preview.json の connection。
-  const tip = document.createElementNS(layer.namespaceURI, "image");
-  tip.setAttribute("width", "288");
-  tip.setAttribute("height", "760");
-  tip.setAttribute("transform", `translate(${x} ${y}) rotate(91.89) scale(${px / 100}) translate(-144 -707.83)`);
-  tip.addEventListener("load", () => {
-    // 細い意匠の隙間から旧い吸い口がのぞかないよう、読み込めた時だけ元絵の右下を隠す。
-    if (!layer.parentNode) return;
-    const left = (x + 1.5 * px) / width * 100;
-    const top = (y - .8 * px) / 10;
-    body.style.clipPath = `polygon(0 0,100% 0,100% ${top}%,${left}% ${top}%,${left}% 100%,0 100%) fill-box`;
-  }, { once: true });
-  tip.setAttribute("href", skin.rest);
-  layer.append(tip);
+  const place = href => {
+    // rest は原寸100px/cmで手前に傾けた絵。端点は render-preview.json の connection。
+    const img = document.createElementNS(layer.namespaceURI, "image");
+    img.setAttribute("width", "288");
+    img.setAttribute("height", "760");
+    img.setAttribute("transform", `translate(${x} ${y}) rotate(91.89) scale(${px / 100}) translate(-144 -707.83)`);
+    img.setAttribute("href", href);
+    return img;
+  };
+  if (skin) {
+    layer.dataset.mouthpieceSkin = skin.id;
+    const tip = place(skin.rest);
+    tip.addEventListener("load", () => {
+      // 細い意匠の隙間から旧い吸い口がのぞかないよう、読み込めた時だけ元絵の右下を隠す。
+      if (!layer.parentNode) return;
+      const left = (x + 1.5 * px) / width * 100;
+      const top = (y - .8 * px) / 10;
+      body.style.clipPath = `polygon(0 0,100% 0,100% ${top}%,${left}% ${top}%,${left}% 100%,0 100%) fill-box`;
+    }, { once: true });
+    layer.append(tip);
+  }
+  // ハンドルスキンはグリップ帯だけのレイヤーを同じ変形で重ねる（マウスピース未装着でも出す）。
+  if (handleSkin?.desk) layer.append(place(handleSkin.desk));
   body.after(layer);
 }
 

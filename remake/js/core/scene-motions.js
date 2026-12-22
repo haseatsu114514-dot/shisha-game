@@ -75,7 +75,7 @@ export async function purikuraShot() {
 
 export async function giftOpen(giftId) {
   const gear = DB.equipById?.[giftId];
-  const run = omitMotion() || !gear ? null : await variant("gift", gift);
+  const run = omitMotion() || !gear?.gift?.from ? null : await variant("gift", gift);
   if (run) await run(gear);
 }
 

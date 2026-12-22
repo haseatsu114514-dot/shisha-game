@@ -143,9 +143,13 @@ def start(i,slug,jp):
     col=collection(f'{i:02d}  {jp}  /  {slug}')
     models[i]=(col,slug,jp)
     random.seed(i)
-for lib in ('resin','machined','craft','jewels'):
+# Use a separate set of scenes for the two gifts from each character.
+bond = os.getenv("COLLECTION") == "bond"
+libraries = ('bond_tonari','bond_yuzu','bond_tokyo','bond_dubai') if bond else ('resin','machined','craft','jewels')
+for lib in libraries:
     file=src/(lib+'.py')
-    if file.exists() and lib in os.getenv('LIBS','resin machined craft jewels').split():
-        exec(compile(file.read_text(),str(file),'exec'))
+    if file.exists() and lib in os.getenv('LIBS',' '.join(libraries)).split():
+        # Original B-prize designs share profile helpers across files.
+        exec(compile(file.read_text(),str(file),'exec'), globals().copy() if bond else globals())
 exec((src/"socket.py").read_text())
 exec((src/'render.py').read_text())

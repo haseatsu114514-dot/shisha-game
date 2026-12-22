@@ -63,7 +63,7 @@ for (let level = 1; level <= 10; level++) {
   assert.equal(Math.round(.6 * t * 100), [0, 7, 13, 20, 27, 33, 40, 47, 53, 60][at]);
   assert.equal(stats.maxStamina(), 100 + expectedStamina[level - 1]);
   assert.equal(stepTables.refreshRestoresMental(level), level >= 5);
-  assert.equal(stepTables.canSeeMixHint(level), level >= 3);
+  assert.equal(stepTables.canSeeLeafHeat(level), level >= 3);
   assert.equal(stepTables.canSeeGoldenShort(level), level >= 5);
   assert(Math.abs(heart.heartHitRadius(t) - 4 * (1 - .2 * t)) < 1e-12);
 }

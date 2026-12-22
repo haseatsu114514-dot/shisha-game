@@ -67,7 +67,6 @@ await suite('craft-phone-layout', async check => {
         for (const key of Object.keys(state.stats)) state.stats[key] = 92;
         const nodes = Object.keys(NODE_BY_ID);
         Object.assign(state.growth ||= {}, { nodes, learned: nodes.filter(id => id.startsWith('M-')), memory: { ...(state.growth.memory || {}), lastMix: { lemon: 7, mint: 5 } } });
-        state.recipes = { ...(state.recipes || {}), lime_second_puff: { day: 1 }, sumi_basic: { day: 1 } };
       }
       Object.assign(state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true,
         seenStepIntro: { setup: true, water: true, mix: true, pack: true, place: true, timer: true, steam: true } });
@@ -134,11 +133,6 @@ await suite('craft-phone-layout', async check => {
       await page.locator('.mix-recall > summary').tap();
     }
     for (const [id, grams] of [['lemon', 4], ['lime', 1]]) for (let i = 0; i < grams; i++) await page.locator(t(`mix-plus-${id}`)).tap();
-    // 未登録の配合は無記名。旧セーブで名前が出ても下の「フレーバーの持ち」の炎を押し出さない。
-    const recipeText = await page.locator('.recipe-line').textContent();
-    if (grown) assert.match(recipeText, /二口目のライム/);
-    else assert.equal(recipeText, '');
-    await clean('配合: レシピ名');
     for (let i = 0; i < 7; i++) await page.locator(t('mix-plus-double_apple')).tap();
     await clean('配合: 12g');
     const side = await page.evaluate(() => {

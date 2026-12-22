@@ -914,10 +914,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（名前をつけるのも、どうやら俺の係らしい）"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_scene_let_me_say_it"
         }
       ],
       "branches": {
@@ -976,7 +972,7 @@
     },
     {
       "dialogue_id": "ch2_ageha_bond_finale",
-      "comment": "♥5の締めくくり（#2023）。MELTY PUFFで一度だけ、専用ハガル suyaki_ageha を受け取る。恋愛／友情の方向は♥3の bond_q1_ageha で決まっていて、ここに最後の質問は置かない。告白は第3章の帰郷後（ch3-romance-entry.js）。",
+      "comment": "♥5の締めくくり（#2023）。MELTY PUFFで一度だけ、あげはが飾ったマウスピースを受け取る。恋愛／友情の方向は♥3の bond_q1_ageha で決まっていて、ここに最後の質問は置かない。告白は第3章の帰郷後（ch3-romance-entry.js）。",
       "metadata": {
         "bond_finale": "ageha"
       },
@@ -996,22 +992,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "白い素焼きのハガルだった。縁に、小さなクマのシールが一枚だけ、貼ってある。"
+          "text": "あげはの手のひらに、赤と白のくまグミが並んだマウスピース。"
         },
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "じゃーん。うちのしろくまグミ専用ハガル。店開けた日から使ってる相棒"
+          "text": "じゃーん。ハジメっち専用！ 白と赤の並び、見て見て"
         },
         {
           "speaker": "ageha",
           "face": "normal",
-          "text": "白ばっか詰めすぎて、素焼きの土までグミの匂いになっちゃった"
+          "text": "クマの顔がちゃんとこっち向くようにさ、何回も貼り直したんだよね"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "え……そんな大事なもの、俺にくれるんですか"
+          "text": "え…俺のために、作ってくれたんですか"
         },
         {
           "speaker": "ageha",
@@ -1047,7 +1043,7 @@
           "speaker": "ageha",
           "face": "normal",
           "beat": 500,
-          "text": "新しいの、もう育て始めてるから平気。これは、ハジメっちに持っててほしいの"
+          "text": "横からも見て。クマの耳が重なんないように、ピンセットでちょっとずつずらしたの"
         },
         {
           "speaker": "ageha",
@@ -1066,12 +1062,12 @@
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "そ。これで作った一台、いつかうちに吸わせてよ。今度はうちが答え合わせする"
+          "text": "そ。今度それ持って来てよ。ハジメっちの白と赤、うちが答え合わせするから"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "白いハガルを鞄にしまおうとすると、あげはが手を伸ばした。"
+          "text": "マウスピースを鞄にしまおうとすると、あげはが手を伸ばした。"
         },
         {
           "speaker": "ageha",
@@ -1081,7 +1077,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "クマをあげはの方へ向ける。あげはは親指でシールを一度なでて、手を引っ込めた。"
+          "text": "クマをあげはの方へ向ける。あげははスマホで一枚だけ撮って、にっと笑った。"
         },
         {
           "speaker": "ageha",
@@ -1149,7 +1145,7 @@
           {
             "speaker": "hajime",
             "face": "smile",
-            "text": "大事に使います。あげはさんがこれで作ってきた分も"
+            "text": "大事に使います。…今日から、俺の相棒ですね"
           },
           {
             "speaker": "ageha",
@@ -1161,7 +1157,7 @@
           {
             "speaker": "ageha",
             "face": "normal",
-            "text": "……手が言うこと聞かない日もさ、これに白を詰めると、なんとかなったんだ"
+            "text": "……手が言うこと聞かない日はさ、白いクマ一個貼るのに、一晩かかったんだ"
           },
           {
             "speaker": "hajime",
@@ -1171,7 +1167,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "大事に使います。……あげはさんが、これでなんとかしてきた分も"
+            "text": "大事に使います。……この白いクマ、ちゃんとこっちに向けて"
           },
           {
             "speaker": "ageha",
@@ -1752,11 +1748,6 @@
           "flag": "_ch2_vibes_understood",
           "next_true": "understood",
           "next_false": "plain"
-        },
-        {
-          "type": "note",
-          "note_id": "idea_melty_summer",
-          "label": "マンゴー＋ピーチ＋ミント（あげはと作った配合）"
         },
         {
           "speaker": "ageha",

@@ -14,7 +14,7 @@ const GROUP_KEYS = {
   stats: ["stats", "statXp", "growth"],
   money: ["money"],
   items: ["owned", "equip", "goods", "kuji", "kujiTickets", "reel", "trpg", "flavorStock", "coalStock", "keepsakes", "ramuneStock"],
-  knowledge: ["flavors", "flavorMastery", "flavorLessons", "recipes", "best"],
+  knowledge: ["flavors", "flavorMastery", "flavorLessons", "ownRecipes", "best"],
 };
 
 /** §4: 難易度へ渡す周回開始の根拠。1周目は能力の持ち込みなし。 */

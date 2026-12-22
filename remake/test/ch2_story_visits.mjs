@@ -65,6 +65,13 @@ const mocks = {
   "remake/js/core/growth.js": { consultLessons: async id => { lessons.push(id); return []; },
     gainExp: (base, { key, tag }) => { state.growth.push([base, key, tag]); } },
   "remake/js/core/chapter-data.js": { readDialogues: async () => ({}) },
+  // bond-after.js が贈り物所持の判定に使う（#5922）。実物の判定（採用スキンの解錠 or 旧ハガル所持）を再現する。
+  "remake/js/core/tool-skins.js": { ownsBondGift: (s, from) => {
+    const unlocked = s?.flags?._kuji_tool_skins?.unlocked ?? {};
+    const legacy = from === "kuraudo" ? "rei" : from === "ayatori" ? "saku" : from;
+    return Object.keys(unlocked).some(k => unlocked[k] === true && k.startsWith(`bond_${from}_`))
+      || !!s?.owned?.includes(`suyaki_${legacy}`);
+  } },
   "remake/js/core/affinity-stages.js": { AGEHA_AFFINITY_VISITS: [], CH2_VISIT_STORIES: {}, ch2VisitDone: () => false, ch2VisitReady: () => true },
   "remake/js/chapters/ch2-craft-prep.js": { craftPrepDue: () => prepDue, offerCraftPrep: async () => ({ used: true, exerted: true }) },
   // 通いの続き（#3097）。段の判定と記録は visit_chains.mjs が実物で確かめる。ここは来店の分岐と精算だけ
