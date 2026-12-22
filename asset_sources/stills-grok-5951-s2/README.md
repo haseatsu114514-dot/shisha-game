@@ -28,6 +28,21 @@
 
 どちらも横向きに座る姿勢・顔・髪・紫のカーディガン・紺のスカートは今の絵のままです。ピアスはありません。比較: compare/bond_tsumugi_window.jpg（main / v1 / v2 / v3）
 
+## オーナーの判断（2026-12-23 2回目）: cg_bond_tsumugi を壁際のソファに
+
+オーナー「普通に壁際のソファに座って窓を見てる感じがいいかも」。あわせて「トナリって2か3Fの設定だったけどなんかひよりの扉のとか1Fに見える」との指摘がありました。
+
+- 場面: `data/dialogue/ch1_bonds.json` の `ch1_tsumugi_bond_finale`（つむぎの♥5の締めくくり）。背景は夜の tonari（`bg_tonari_inside_night`）。
+- 階: `docs/owner_requests.md` MSV06 に「tonari は**2階**の角部屋（2面の窓とベランダの手すり…）」とあります。`docs/archive/street_city_design.md` にも、4階建ての古いビルの2階とあります。
+- 店内の背景 `remake/img/backgrounds/bg_tonari_inside_night.webp` に合わせました。クリーム色の壁、木の飾り、たくさんのモザイクランプ、つり下げた観葉植物、木の肘かけのついた緑のソファ、ピンクのクッション。窓の外は、向かいの建物の明かりのついた窓と、外の手すりです。
+
+| 候補 | 内容 | サイズ |
+|---|---|---|
+| cg_bond_tsumugi_v4 | 少し寄りの構図。壁際の緑のソファに、背もたれにもたれて普通に座り、右の窓のほうを見ている（斜め向き）。上にモザイクランプとつり下げた植物。窓の外は夜の向かいの建物の窓と手すり | 720x1280 |
+| cg_bond_tsumugi_v5 | 少し引いた構図。ソファ全体、木の肘かけ、壁の額、ランプ、手前のテーブルとろうそくが見える。横向きで窓を見ている。窓の外は、2階から見た夜の向かいの建物とベランダの手すり | 720x1280 |
+
+どちらも顔・髪・紫のカーディガン・生成りのTシャツ・紺のスカートは今の絵のままです。ピアスはありません。ひざを抱えていません。比較: compare/bond_tsumugi_wall_sofa.jpg（main / v2 / v4 / v5）
+
 ## サイズについて
 
 生成は 9:16（720x1280）です。1024x1536（2:3）の4枚は、今の絵を上下にマゼンタの帯を足した 9:16 の参照画像にして生成し、帯を切り落として 2:3 に戻し、1024x1536 に拡大しました。引き伸ばしはしていません。`cg_rio_epilogue` は元から 720x1280 です。
@@ -41,6 +56,8 @@
 - compare/overview_s2.jpg … 5枚の一覧（今の絵・候補・参照した背景）
 - candidates/cg_bond_tsumugi_v2.webp, cg_bond_tsumugi_v3.webp … 窓際にした cg_bond_tsumugi
 - compare/bond_tsumugi_window.jpg … cg_bond_tsumugi の main / v1 / v2 / v3
+- candidates/cg_bond_tsumugi_v4.webp, cg_bond_tsumugi_v5.webp … 壁際のソファに座って窓を見る cg_bond_tsumugi（720x1280）
+- compare/bond_tsumugi_wall_sofa.jpg … cg_bond_tsumugi の main / v2 / v4 / v5
 
 ## 確かめたこと
 
