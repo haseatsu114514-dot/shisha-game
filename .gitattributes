@@ -47,6 +47,8 @@ tools/**/*.png filter=lfs diff=lfs merge=lfs -text
 tools/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 tools/**/*.webp filter=lfs diff=lfs merge=lfs -text
 tools/**/*.zip filter=lfs diff=lfs merge=lfs -text
+# CI (title-review) reads these generated review copies, so they stay ordinary Git.
+tools/title-review/media/*.webp !filter !diff !merge -text
 
 
 assets/audio/dj/*.mp3 filter=lfs diff=lfs merge=lfs -text

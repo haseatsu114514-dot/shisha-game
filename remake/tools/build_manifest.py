@@ -161,7 +161,7 @@ def handdrawn_portraits():
     つむぎも 2026-12-21 に新デザイン（character_variants/new/tsumugi、v7）へ差し替えたため、
     同じく handdrawn 経由の振り分けから外す（2026-12-21 オーナー決定）。
     ココタン（内部ID pakki）は全画風でツッパリの姿に統一する。
-    handdrawn 側のファイル自体は過去参照用に残す。
+    つむぎ・りおの handdrawn 側のファイルは旧デザインなので 2026-12-22 に削除した（オーナー指示）。
     """
     base = OUT.parent.parent / "img/sprites/character_variants/new/handdrawn"
     entries = {}

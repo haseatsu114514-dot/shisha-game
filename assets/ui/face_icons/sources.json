@@ -121,8 +121,8 @@
  },
  "face_rio.png": {
   "sprite": "assets/sprites/characters/rio/chr_rio_normal.png",
-  "blob": "f92f3650ff5b3cfcf0985e53142e3025581f3c7c",
-  "webp": "8a7833c80328cbb2429f06efbf7e13b21e3df5bd"
+  "blob": "37d02c829dc89f9b38492c8fdd3a63d5ff746e31",
+  "webp": "8778273bac3ef23e05f39f311377b95ab68f4779"
  },
  "face_sai.png": {
   "sprite": "assets/sprites/characters/sai/chr_sai_normal.png",
@@ -176,8 +176,8 @@
  },
  "face_tsumugi.png": {
   "sprite": "assets/sprites/characters/tsumugi/chr_tsumugi_normal.png",
-  "blob": "67fff31bea79471dab2b63f89fcd8ea5c94165e0",
-  "webp": "540baf74f379a8ff14e6b2519d8b9bb7003281dd"
+  "blob": "1046b9f5633f0b1f411449badacc349b6d91b898",
+  "webp": "82731664671b5e6fb73f0cae09a7366e2965fe57"
  },
  "face_volk.png": {
   "sprite": "assets/sprites/characters/volk/chr_volk_normal.png",
@@ -306,8 +306,8 @@
  },
  "new/face_rio.png": {
   "sprite": "assets/sprites/character_variants/new/rio/chr_rio_normal.png",
-  "blob": "f6028ae66b460e8f53ecb0cf3eb9bbbef4c33cc9",
-  "webp": "3d22b1c10d4bdbe21d4d81e31239cb0df01fd776"
+  "blob": "a78ae7bc198af4f2f4db5fe9f81e22bde83c6ed1",
+  "webp": "8778273bac3ef23e05f39f311377b95ab68f4779"
  },
  "new/face_sai.png": {
   "sprite": "assets/sprites/character_variants/new/sai/chr_sai_normal.png",
@@ -361,8 +361,8 @@
  },
  "new/face_tsumugi.png": {
   "sprite": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_normal.png",
-  "blob": "b761f4f547db0010fecc91cd28aa85af45c9608f",
-  "webp": "8eab6fb93f10e6f7c327e7432a8169c8e5654688"
+  "blob": "334ae9694a7f4f647a1a6c7a193b4502d896927c",
+  "webp": "82731664671b5e6fb73f0cae09a7366e2965fe57"
  },
  "new/face_volk.png": {
   "sprite": "assets/sprites/character_variants/new/volk/chr_volk_normal.png",

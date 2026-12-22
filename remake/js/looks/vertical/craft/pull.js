@@ -61,7 +61,7 @@ const DIAL_HAND = `<svg viewBox="${DIAL_BOX}">
 const DIAL_GLASS = `<svg viewBox="${DIAL_BOX}" class="vtc-pull-glass" aria-hidden="true">
   <circle cx="100" cy="100" r="10.5" stroke="#2b1a1f" fill="url(#vtc-pull-gilt)"/>
   <circle cx="100" cy="100" r="7.4" fill="#171626"/>
-  <path fill="#ffce84" d="M100 93L102 98L106 100L102 102L100 107L98 102L94 100L98 98Z"/>
+  <circle cx="100" cy="100" r="2.6" fill="#ffce84"/>
   <g class="vtc-pull-aim"></g>
 </svg>`;
 

@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-22 10:50 UTC",
+ "generated": "2026-12-22 11:32 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -192,9 +192,9 @@
     "smug",
     "surprise"
    ],
-   "h": 0.84,
-   "b": 0.0208,
-   "ax": 0.4657,
+   "h": 0.9025,
+   "b": 0.05,
+   "ax": 0.4797,
    "aspect": 0.7467,
    "anchor": "head"
   },
@@ -221,9 +221,9 @@
     "smile",
     "surprise"
    ],
-   "h": 0.7275,
-   "b": 0.0208,
-   "ax": 0.501,
+   "h": 0.7258,
+   "b": 0.0217,
+   "ax": 0.4928,
    "aspect": 0.7467
   },
   "kumicho": {
@@ -2403,39 +2403,11 @@
   },
   {
    "character": "rio",
-   "file": "title_art_rio_01_night_tasting.png"
-  },
-  {
-   "character": "rio",
-   "file": "title_art_rio_03_late_coffee.png"
-  },
-  {
-   "character": "rio",
-   "file": "title_art_rio_04_rainy_neon_umbrella.png"
-  },
-  {
-   "character": "rio",
-   "file": "title_art_rio_05_blend_library_command.png"
+   "file": "title_art_rio_06_rainy_neon.png"
   },
   {
    "character": "tsumugi",
-   "file": "title_art_tsumugi_01_smoke_colors.png"
-  },
-  {
-   "character": "tsumugi",
-   "file": "title_art_tsumugi_02_tablet_cat.png"
-  },
-  {
-   "character": "tsumugi",
-   "file": "title_art_tsumugi_03_twilight_sketch.png"
-  },
-  {
-   "character": "tsumugi",
-   "file": "title_art_tsumugi_04_painting_studio.png"
-  },
-  {
-   "character": "tsumugi",
-   "file": "title_art_tsumugi_05_pencil_and_hose.png"
+   "file": "title_art_tsumugi_06_window_drawing.png"
   },
   {
    "character": "sumi",
@@ -3743,13 +3715,6 @@
   "sprites/character_variants/nanami/rei/chr_rei_sad.png",
   "sprites/character_variants/nanami/rei/chr_rei_serious.png",
   "sprites/character_variants/nanami/rei/chr_rei_surprise.png",
-  "sprites/character_variants/nanami/rio/chr_rio_normal.png",
-  "sprites/character_variants/nanami/rio/chr_rio_sad.png",
-  "sprites/character_variants/nanami/rio/chr_rio_serious.png",
-  "sprites/character_variants/nanami/rio/chr_rio_shock.png",
-  "sprites/character_variants/nanami/rio/chr_rio_smile.png",
-  "sprites/character_variants/nanami/rio/chr_rio_smug.png",
-  "sprites/character_variants/nanami/rio/chr_rio_surprise.png",
   "sprites/character_variants/nanami/sai/chr_sai_normal.png",
   "sprites/character_variants/nanami/sai/chr_sai_serious.png",
   "sprites/character_variants/nanami/sai/chr_sai_smile.png",
@@ -4541,10 +4506,7 @@
   "ui/title_arts/title_art_minto_06_after_hours_glasscare.png",
   "ui/title_arts/title_art_minto_07_balcony_mint.png",
   "ui/title_arts/title_art_naru_01_bakery_morning.png",
-  "ui/title_arts/title_art_rio_01_night_tasting.png",
-  "ui/title_arts/title_art_rio_03_late_coffee.png",
-  "ui/title_arts/title_art_rio_04_rainy_neon_umbrella.png",
-  "ui/title_arts/title_art_rio_05_blend_library_command.png",
+  "ui/title_arts/title_art_rio_06_rainy_neon.png",
   "ui/title_arts/title_art_samechan_01_shishark_test_run.png",
   "ui/title_arts/title_art_samechan_02_shark_movie.png",
   "ui/title_arts/title_art_samechan_03_aquarium.png",
@@ -4552,11 +4514,7 @@
   "ui/title_arts/title_art_samechan_05_rainy_splash.png",
   "ui/title_arts/title_art_sumi_01_own_clay_bowl.png",
   "ui/title_arts/title_art_sumi_02_coal_tending.png",
-  "ui/title_arts/title_art_tsumugi_01_smoke_colors.png",
-  "ui/title_arts/title_art_tsumugi_02_tablet_cat.png",
-  "ui/title_arts/title_art_tsumugi_03_twilight_sketch.png",
-  "ui/title_arts/title_art_tsumugi_04_painting_studio.png",
-  "ui/title_arts/title_art_tsumugi_05_pencil_and_hose.png"
+  "ui/title_arts/title_art_tsumugi_06_window_drawing.png"
  ],
  "limeMedia": {
   "st_adam_bless": {
@@ -4974,9 +4932,9 @@
     ],
     "h": 0.7242,
     "b": 0.0217,
-    "ax": 0.4926,
+    "ax": 0.4928,
     "aspect": 0.7467,
-    "topOverhang": 0.0025
+    "topOverhang": 0.0033
    },
    "sumi": {
     "faces": [
@@ -5477,8 +5435,9 @@
     ],
     "h": 0.9,
     "b": 0.05,
-    "ax": 0.4798,
+    "ax": 0.4797,
     "aspect": 0.7467,
+    "topOverhang": 0.0025,
     "anchor": "head"
    },
    "regulara": {
@@ -5906,22 +5865,6 @@
     "ax": 0.4791,
     "aspect": 0.7467,
     "anchor": "head"
-   },
-   "rio": {
-    "faces": [
-     "normal",
-     "sad",
-     "serious",
-     "shock",
-     "smile",
-     "smug",
-     "surprise"
-    ],
-    "h": 0.9,
-    "b": 0.05,
-    "ax": 0.4818,
-    "aspect": 0.7467,
-    "anchor": "head"
    }
   }
  },
@@ -6145,15 +6088,15 @@
    },
    "rio": {
     "box": [
-     315,
-     159,
-     194
+     333,
+     49,
+     183
     ],
     "eye": [
-     412,
-     280
+     425,
+     165
     ],
-    "unit": 112.7
+    "unit": 106.4
    },
    "sai": {
     "box": [
@@ -6217,15 +6160,15 @@
    },
    "tsumugi": {
     "box": [
-     322,
-     283,
-     220
+     328,
+     296,
+     211
     ],
     "eye": [
-     432,
-     420
+     433,
+     436
     ],
-    "unit": 127.7
+    "unit": 122.2
    },
    "volk": {
     "box": [
@@ -6658,15 +6601,15 @@
    },
    "rio": {
     "box": [
-     315,
-     37,
-     196
+     333,
+     49,
+     183
     ],
     "eye": [
-     412,
-     157
+     425,
+     165
     ],
-    "unit": 113.7
+    "unit": 106.4
    },
    "sai": {
     "box": [
@@ -6790,15 +6733,15 @@
    },
    "tsumugi": {
     "box": [
-     333,
-     284,
-     212
+     328,
+     296,
+     211
     ],
     "eye": [
-     439,
-     417
+     433,
+     436
     ],
-    "unit": 122.8
+    "unit": 122.2
    },
    "volk": {
     "box": [
@@ -6869,74 +6812,129 @@
    },
    "tsumugi": {
     "baito_bow": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "baito_evil": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "baito_mouthsmile": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "baito_normal": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "baito_sad": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "baito_serious": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "baito_smile": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "baito_surprise": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "baito_yandere": {
+     "cx": 0.48382,
+     "top": 0.24583,
+     "size": 0.17583
+    },
+    "bottom": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "bow": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "dark": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "evil": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "fake_smile": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "mouthsmile": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "normal": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "sad": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "serious": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "smile": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     },
     "surprise": {
-     "cx": 0.48996,
-     "top": 0.23667,
-     "size": 0.17667
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "swim_normal": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "swim_smile": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "vacant": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "vacant_smile": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
+    },
+    "yandere": {
+     "cx": 0.48382,
+     "top": 0.24667,
+     "size": 0.17583
     }
    },
    "minto": {
@@ -6993,39 +6991,49 @@
    },
    "rio": {
     "normal": {
-     "cx": 0.46094,
-     "top": 0.03083,
-     "size": 0.16333
+     "cx": 0.47377,
+     "top": 0.04083,
+     "size": 0.1525
     },
     "sad": {
-     "cx": 0.46094,
-     "top": 0.03083,
-     "size": 0.16333
+     "cx": 0.47377,
+     "top": 0.04083,
+     "size": 0.1525
     },
     "serious": {
-     "cx": 0.46094,
-     "top": 0.03083,
-     "size": 0.16333
+     "cx": 0.47377,
+     "top": 0.04083,
+     "size": 0.1525
     },
     "shock": {
-     "cx": 0.46094,
-     "top": 0.03083,
-     "size": 0.16333
+     "cx": 0.47377,
+     "top": 0.04083,
+     "size": 0.1525
     },
     "smile": {
-     "cx": 0.46094,
-     "top": 0.03083,
-     "size": 0.16333
+     "cx": 0.47377,
+     "top": 0.04083,
+     "size": 0.1525
     },
     "smug": {
-     "cx": 0.46094,
-     "top": 0.03083,
-     "size": 0.16333
+     "cx": 0.47377,
+     "top": 0.04083,
+     "size": 0.1525
     },
     "surprise": {
-     "cx": 0.46094,
-     "top": 0.03083,
-     "size": 0.16333
+     "cx": 0.47377,
+     "top": 0.04083,
+     "size": 0.1525
+    },
+    "swim_normal": {
+     "cx": 0.47377,
+     "top": 0.04083,
+     "size": 0.1525
+    },
+    "swim_smug": {
+     "cx": 0.47377,
+     "top": 0.04083,
+     "size": 0.1525
     }
    },
    "ageha": {
