@@ -1036,6 +1036,89 @@ test('dialogue warms two upcoming portraits and reuses a repeated speaker image'
   assert(images.every(img => img.cancelled));
 });
 
+test('the image bank keeps the shown picture until its replacement has arrived, and limits background loading', async t => {
+  const images = [], previousImage = context.Image;
+  context.Image = class {
+    constructor() { images.push(this); this.arrived = new Promise(resolve => { this.arrive = () => { this.onload(); resolve(); }; }); }
+    decode() { return this.arrived; }
+    removeAttribute() { this.cancelled = true; }
+  };
+  t.after(() => { context.Image = previousImage; });
+  const { createImageBank } = (await load(new URL('../js/trpg/image-bank.js', import.meta.url))).namespace;
+  const sources = () => images.map(img => img.src);
+  const bank = createImageBank({ lanes: 2, saveData: () => false });
+  const shown = documentPort.createElement('img'); shown.setAttribute('src', 'a');
+  let dressed = 0;
+  bank.swap(shown, 'b', () => { dressed++; });
+  assert.equal(shown.getAttribute('src'), 'a', 'the old expression stays while the new one loads');
+  images[0].arrive(); await flush();
+  assert.equal(shown.getAttribute('src'), 'b'); assert.equal(dressed, 1);
+  // 続けて送った時は、最後に頼んだ表情だけを出す。
+  bank.swap(shown, 'c'); bank.swap(shown, 'd');
+  images[2].arrive(); images[1].arrive(); await flush();
+  assert.equal(shown.getAttribute('src'), 'd');
+  const waiting = bank.picture({ src: 'e' });
+  assert.equal(waiting.dataset.arriving, 'true'); assert.equal(sources().includes('e'), false, 'the element itself loads its picture');
+  assert.equal(bank.picture({ src: 'd' }).dataset.arriving, undefined);
+  assert.equal(bank.picture({ src: 'd' }).getAttribute('decoding'), 'sync');
+  bank.warm(['f', 'g', 'h', 'd']);
+  assert.deepEqual(sources().slice(3), ['f', 'g'], 'two at a time, never an owned picture');
+  images[3].arrive(); await flush();
+  assert.deepEqual(sources().slice(3), ['f', 'g', 'h']);
+  bank.rest();
+  assert.deepEqual(images.filter(img => img.cancelled).map(img => img.src), ['g', 'h'], 'leaving a table drops only unfinished pictures');
+  assert(bank.ready('f') && !bank.ready('g'));
+  bank.close(); assert(images.every(img => img.cancelled));
+  createImageBank({ saveData: () => true }).warm(['z']);
+  assert.equal(sources().includes('z'), false);
+});
+
+test('a failed picture keeps the shown one and is asked for again, and leaving a table frees the loading lanes', async t => {
+  const images = [], previousImage = context.Image;
+  context.Image = class {
+    constructor() { images.push(this); this.settled = new Promise((resolve, reject) => { this.arrive = () => { this.onload(); resolve(); }; this.fail = () => { this.onload(); reject(Error('decode')); }; }); this.settled.catch(() => {}); }
+    decode() { return this.settled; }
+    removeAttribute() { this.cancelled = true; }
+  };
+  t.after(() => { context.Image = previousImage; });
+  const { createImageBank } = (await load(new URL('../js/trpg/image-bank.js', import.meta.url))).namespace;
+  const bank = createImageBank({ lanes: 2, saveData: () => false });
+  const shown = documentPort.createElement('img'); shown.setAttribute('src', 'a');
+  let dressed = 0;
+  const ask = () => bank.swap(shown, 'b', () => { dressed++; });
+  ask(); images[0].fail(); await flush();
+  assert.equal(shown.getAttribute('src'), 'a', 'a picture that cannot be decoded never replaces the shown one');
+  assert.equal(dressed, 0); assert(!bank.ready('b'));
+  ask(); assert.equal(images.length, 2, 'the same picture is requested again');
+  images[1].arrive(); await flush();
+  assert.equal(shown.getAttribute('src'), 'b'); assert.equal(dressed, 1);
+  // 卓を片付けると、読みかけの絵には load も error も来ない。それでも本棚で先読みを続けられる。
+  bank.warm(['c', 'd', 'e']);
+  assert.deepEqual(images.slice(2).map(img => img.src), ['c', 'd']);
+  bank.rest(); await flush();
+  bank.warm(['f', 'c', 'g']);
+  assert.deepEqual(images.slice(4).map(img => img.src), ['f', 'c'], 'both lanes are free again');
+  images[4].arrive(); await flush();
+  assert.equal(images.at(-1).src, 'g');
+  bank.close();
+});
+
+test('scene changes reuse the painted room and the seats instead of drawing them again', () => {
+  const { api, root, q, drain, declare, roll } = mount(scenarios[0]);
+  q('trpg-start').click(); drain();
+  const room = () => root.querySelector('.trpg-room').querySelector('img');
+  const seats = () => [...root.querySelector('.trpg-table').children];
+  const [picture, people] = [room(), seats()];
+  const ability = () => root.querySelector('.trpg-table').querySelectorAll('.trpg-seat-ability').map(n => n.textContent);
+  assert(ability().every(text => text === '札 未使用'));
+  declare('listen'); const helper = scenarios[0].checks.listen.helper;
+  if (helper) q('trpg-support-' + helper).checked = true;
+  roll(); q('trpg-settle').click(); drain();
+  assert.equal(room(), picture); seats().forEach((seat, i) => assert.equal(seat, people[i]));
+  if (helper) assert.equal(ability().filter(text => text === '札 使用済').length, 1, 'a kept seat still shows its spent card');
+  api.destroy();
+});
+
 test('picture book waits for decode, preloads one page, and turns, returns and skips before the unchanged opening', async t => {
   const fetched = [], marks = [], themes = [];
   let finishFirst;
