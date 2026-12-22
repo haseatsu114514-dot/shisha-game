@@ -25,16 +25,18 @@ h1 span{display:block}.y{color:var(--yellow)}
 #s1 .rivals .m{width:660px;left:214px;top:-8px}
 #s1 .beam{inset:0 0 auto;height:760px;background:linear-gradient(#3a168000 24%,#1a0a2ccc 66%,#1a0a2c00)}
 #s1 .cut{position:absolute;overflow:hidden}
-#s1 .l1{left:0;top:716px;width:400px;height:600px;clip-path:polygon(0 28px,100% 0,72% 100%,0 100%)}
-#s1 .l1 img{width:600px;left:-60px;top:-46px;filter:brightness(1.3)}
-#s1 .r1{left:690px;top:690px;width:390px;height:246px;clip-path:polygon(7% 27px,100% 0,100% 90%,18% 100%)}
-#s1 .r1 img{width:540px;left:-50px;top:-765px}
-#s1 .r2{left:690px;top:920px;width:390px;height:400px;clip-path:polygon(18.5% 26px,100% 0,100% 100%,32% 100%)}
-#s1 .r2 img{width:1360px;left:62px;top:-340px;filter:brightness(1.1)}
+#s1 .l1{left:0;top:690px;width:400px;height:330px;clip-path:polygon(0 28px,100% 0,86% 94%,0 100%)}
+#s1 .l1 img{width:404px;left:-10px;top:-196px;filter:brightness(1.15)}
+#s1 .l2{left:0;top:1004px;width:400px;height:300px;clip-path:polygon(0 26px,85% 0,72% 100%,0 100%)}
+#s1 .l2 img{width:590px;left:-62px;top:-96px;filter:brightness(1.3)}
+#s1 .r1{left:690px;top:664px;width:390px;height:290px;clip-path:polygon(4% 27px,100% 0,100% 91%,18% 100%)}
+#s1 .r1 img{width:580px;left:-66px;top:-836px;filter:brightness(1.12)}
+#s1 .r2{left:690px;top:936px;width:390px;height:384px;clip-path:polygon(18.5% 28px,100% 0,100% 100%,32% 100%)}
+#s1 .r2 img{width:1360px;left:62px;top:-352px;filter:brightness(1.1)}
 #s1 .fire{inset:560px 0 0;background:radial-gradient(56% 60% at 50% 74%,#ff7a2a99,#ff5a1a33 55%,transparent 75%)}
-#s1 h1{left:36px;top:330px;filter:drop-shadow(6px 8px 0 #0b0414) drop-shadow(0 0 18px #0b0414aa)}
+#s1 h1{left:36px;top:322px;filter:drop-shadow(6px 8px 0 #0b0414) drop-shadow(0 0 18px #0b0414aa)}
 #s1 h1 .t{font-size:88px}
-#s1 h1 .b{font-size:316px;line-height:1;margin:2px 0 0 -8px;padding-right:30px;letter-spacing:-.02em;color:transparent;background:linear-gradient(#fff3c4 12%,#ffc04a 42%,#ff6a22 74%,#d8321a 96%);-webkit-background-clip:text;background-clip:text}
+#s1 h1 .b{font-size:300px;line-height:1;margin:2px 0 0 -8px;padding-right:30px;letter-spacing:-.02em;color:transparent;background:linear-gradient(#fff3c4 12%,#ffc04a 42%,#ff6a22 74%,#d8321a 96%);-webkit-background-clip:text;background-clip:text}
 #s1 .hero{width:660px;left:214px;top:706px;filter:drop-shadow(0 0 3px #ffd9a0) drop-shadow(0 0 30px #ff7a2acc)}
 #s1 .embers i{background:#ffb255;border-radius:50%;box-shadow:0 0 10px 3px #ff6a22}
 #s1 .boxes img{filter:drop-shadow(0 8px 10px #0b0414cc)}
