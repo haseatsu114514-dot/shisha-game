@@ -46,7 +46,7 @@ def main():
         pins = json.loads((ROOT / f"{args.city}_pins.json").read_text())
         places = "\n".join(f"- {pins[k][0]:.0f}% / {pins[k][1]:.0f}%: {text}" for k, text in city["places"].items())
         prompt = DAY.format(places=places, city=city["city"], landmarks="\n".join(f"- {t}" for t in city["landmarks"]), life=city["life"], greenery=city.get("greenery", osu.base.GREENERY))
-        files = [("blockout.png", osu.png(Image.open(ROOT / f"{args.city}_blockout.png"))), ("osu_day_05.png", osu.png(Image.open(OSU / "originals/day_05.png")))]
+        files = [("blockout.png", osu.png(Image.open(ROOT / f"{args.city}_blockout.png"))), ("osu_day_06.png", osu.png(Image.open(OSU / "originals/day_06.png")))]
         files += [(Path(n).name, osu.png(Image.open(REPO / n))) for n in city["exteriors"]]
         osu.run([(files, prompt, f"{args.city}_day")] * args.n, args)
     elif args.cmd == "fix":

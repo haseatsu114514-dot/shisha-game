@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """#5959 橙須の縦画面の地図を、まっすぐな格子の街の斜め見下ろしで描き直す。押す店は地図の内側へ集め、端には名所と家並みだけを置く。
 
-python3 blockout.py <a|b|c>                立体の下絵（blockout_*.png）・名所の拡大図（landmarks_*.png）・看板の足の位置（pins_*.json）を作る
-python3 regen.py day --plan <a|b|c> [--n 2]  下絵から昼（晴れ）を描く → originals/<案>_day_NN.png
+python3 blockout.py                        立体の下絵（blockout.png）・名所の拡大図（landmarks.png）・看板の足の位置（pins.json）を作る
+python3 regen.py day [--n 2]               下絵から昼（晴れ）を描く → originals/day_NN.png
 python3 regen.py fix <昼> [手本] --note "..."  採用候補の一部だけを直す（手本は Image 2 として渡す） → originals/day_NN.png
 python3 regen.py sky <昼> <空>             採用した昼を同じ構図のまま別の空にする。空は SKIES の名前 → originals/<空>_NN.png
 python3 regen.py export <空>=<原画> ...    原画をゲーム用の webp（remake/img/backgrounds/）へ書き出す
@@ -59,8 +59,8 @@ DAY = (
     "- the TV tower at {tower}: a slender silver-white steel lattice tower, perfectly vertical and symmetrical about its axis, on four splayed legs with an open "
     "arch between each pair, a low two-storey glazed block held between the legs, evenly spaced X-bracing that gets finer toward the top, a square glazed "
     "observation deck exactly at half its height with a smaller open balcony on it, and a thin straight antenna mast (as in Image 8). It stands in the middle of the "
-    "park boulevard: one long straight park strip running {belt}, with lawns, a paved promenade, long shallow pools and rows of leafy trees, roads on both sides\n"
-    "- the glass canopy at {oasis} (as in Image 8): one flat, level, elongated true ellipse whose long axis is parallel to the park boulevard (running {belt}), "
+    "park boulevard: one long straight park strip running up-right, with lawns, a paved promenade, long shallow pools and rows of leafy trees, roads on both sides\n"
+    "- the glass canopy at {oasis} (as in Image 8): one flat, level, elongated true ellipse whose long axis is parallel to the park boulevard (running up-right), "
     "an even white steel rim with a thin handrail walkway all around it, a regular grid of glass panes covered by clear turquoise water, held up on pairs of "
     "slanted white V-shaped columns; below it an open oval plaza set in a green lawn\n"
     "- the ferris wheel at {wheel} (as in Image 9): the white department store with a large blue-and-white wheel on its lower-right wall. The wheel lies in a plane "
@@ -149,19 +149,19 @@ def game(name): return Image.open(GAME / name).convert("RGB")
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument("cmd"); p.add_argument("names", nargs="*")
-    p.add_argument("--n", type=int, default=1); p.add_argument("--note", default=""); p.add_argument("--plan", default="a", choices="abc")
+    p.add_argument("--n", type=int, default=1); p.add_argument("--note", default="")
     p.add_argument("--model", default="gpt-image-2.6-sunburst"); p.add_argument("--quality", default="high"); p.add_argument("--size", default="2048x2048")
     args = p.parse_args()
     if args.cmd == "day":
-        pins = json.loads((ROOT / f"pins_{args.plan}.json").read_text())
+        pins = json.loads((ROOT / "pins.json").read_text())
         places = "\n".join(f"- the {color} box at {pins[k][0]:.0f}% / {pins[k][1]:.0f}%: {EXTRA.get(k) or LOOKS[k]}" for k, color in BOXES.items())
         spot = {k: f"{pins['_' + k][0]:.0f}% / {pins['_' + k][1]:.0f}%" for k in ("tower", "oasis", "wheel")}
-        prompt = DAY.format(places=places, greenery=base.GREENERY, belt="down-right" if args.plan == "a" else "up-right", **spot)
-        files = [(f"blockout_{args.plan}.png", png(Image.open(ROOT / f"blockout_{args.plan}.png"))), ("owner_reference.png", png(load("owner_reference.png")))]
+        prompt = DAY.format(places=places, greenery=base.GREENERY, **spot)
+        files = [("blockout.png", png(Image.open(ROOT / "blockout.png"))), ("owner_reference.png", png(load("owner_reference.png")))]
         files += [(f"{n}.png", png(Image.open(GAME / f"{n}.webp"))) for n in EXTERIORS]
         files += [(f"{n}.png", png(Image.open(GAME.parent / f"purikura/backgrounds/{n}.webp"))) for n in SIGHTS]
-        files += [(f"landmarks_{args.plan}.png", png(Image.open(ROOT / f"landmarks_{args.plan}.png")))]
-        run([(files, prompt, f"{args.plan}_day")] * args.n, args)
+        files.append(("landmarks.png", png(Image.open(ROOT / "landmarks.png"))))
+        run([(files, prompt, "day")] * args.n, args)
     elif args.cmd == "fix":
         run([([(n, png(load(n))) for n in args.names], FIX.format(note=args.note), "day")] * args.n, args)
     elif args.cmd == "sky":

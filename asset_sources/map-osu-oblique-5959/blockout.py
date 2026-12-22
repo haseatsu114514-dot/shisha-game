@@ -6,15 +6,15 @@
 「気持ちもう少しだけ散らしてもいいかも」「もう少し名古屋栄や大須の合体みたいなしたい　観音堂とか外観出してるようなのは見た目合わせたい」
 
 道は2方向の直線だけ、建物は店も名所もすべて道と平行に置く。店だけを見る人の方へ向けない。
-右上は栄（テレビ塔の立つ緑の大通り・ガラスの楕円の屋根・観覧車・高いビル）、左下は大須（観音堂・アーケード・低い瓦屋根の店）。間を広い並木道で分ける。
+右上は栄（テレビ塔の立つ緑の大通り・ガラスの楕円の屋根・観覧車・高いビル）、左下は大須（観音堂・アーケード・低い瓦屋根の店）。
 平行投影（遠近なし）。a は画面の右下へ、b は右上へ伸びる道の向き。旧版の地図と同じ傾き（見下ろし40度）。
 
-栄の名所の配置は案ごとに変える（PLANS）。python3 blockout.py a → blockout_a.png・pins_a.json・landmarks_a.png（名所だけの拡大図）
-実際の位置（緯度経度から。1街区を約100mと見る）: テレビ塔から見て、オアシス21は南へ169m・東へ101m、観覧車は南へ316m・西へ194m。
+栄の名所は寸法どおりの立体で描き、拡大図 landmarks.png も書き出す（画像AIに形の手本として渡す）。
+実際の位置（緯度経度から。1街区を約100mと見る）: テレビ塔から見て、オアシス21は南へ169m・東へ101m、観覧車は南へ316m・西へ194m。北は右上。
 久屋大通の公園は南北に伸び、オアシス21の屋根（106×36mの楕円）の長い向きもそれと平行。
 """
 from __future__ import annotations
-import json, math, random, sys
+import json, math, random
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -24,32 +24,24 @@ C, S, K = math.sqrt(.5), math.sqrt(.5) * math.sin(math.radians(40)), math.cos(ma
 P = 17.8                      # 道の間隔
 STREET, ARCADE, AVENUE, PARKWAY = 1.3, 1.9, 2.9, 2.1   # 道の半分の幅
 def at(a, b, z=0.0): return 50 + (a + b) * C, 50 + (a - b) * S - z * K
-def gap_a(i, j=0): return PARKWAY if PLAN["belt"][0] == "b" and j >= 2 and i in (PLAN["belt"][1], PLAN["belt"][1] + 1) else ARCADE if i == 0 else 2.6 if i == 2 else STREET   # 右上へ伸びる道（i == 0 はアーケード、2 は広い通り、公園の両側は広い）
+def gap_a(i, j=0): return PARKWAY if j >= 2 and i in (BELT, BELT + 1) else ARCADE if i == 0 else 2.6 if i == 2 else STREET   # 右上へ伸びる道（i == 0 はアーケード、2 は広い通り、公園の両側は広い）
 def gap_b(j): return ARCADE if j == 0 else AVENUE if j == 2 else PARKWAY if j in (3, 4) else STREET   # 右下へ伸びる道（2 が栄と大須の境）
 
 # 店: (街区 i, j, 高さ, 色)。どの店も街区のいちばん手前の角の区画に建ち、2面が道に面する
 SHOPS = {
     "minto": (-2, 1, 4.6, "#a9e3cd"), "choizap": (-1, 2, 5.4, "#eef2ea"), "cafe": (-2, 0, 4.2, "#a5603f"),
-    "shishark": (-1, 1, 4.2, "#2f7fc4"), "axe_bar": (0, -2, 5.0, "#a4553d"), "tonari": (-2, -1, 5.4, "#c2a273"),
+    "shishark": (-1, 0, 4.2, "#2f7fc4"), "axe_bar": (0, -2, 5.0, "#a4553d"), "tonari": (-2, -1, 5.4, "#c2a273"),
     "shop": (0, 0, 5.8, "#44474f"), "naru": (0, 1, 5.0, "#a9aaa6"), "adam": (0, -3, 4.0, "#5f9048"),
     "ch5_to_tokyo": (1, -1, 4.4, "#959da5"), "rest": (2, -1, 7.6, "#cfc1aa"), "c_station": (1, -2, 6.6, "#9fd2dc"),
 }
-# 栄の名所の街区。belt は久屋大通の公園の帯（"a" は右下へ伸びる帯で北が左上、"b" は右上へ伸びる帯で北が右上）
-PLANS = {
-    "a": {"belt": ("a", 2), "tower": (-2, 2), "oasis": (-1, 3), "wheel": (1, 1), "high": 20.5, "move": {"choizap": (-1, 0)}},
-    "b": {"belt": ("b", -1), "tower": (-1, 3), "oasis": (0, 2), "wheel": (-2, 2), "high": 20.5, "move": {"choizap": (-1, 0)}},
-    "c": {"belt": ("b", 0), "tower": (0, 2), "oasis": (1, 1), "wheel": (-1, 1), "high": 30.0, "move": {"shishark": (-1, 0)}},
-}
-NAME = sys.argv[1] if len(sys.argv) > 1 else "a"
-PLAN = PLANS[NAME]
-for _k, _cell in PLAN["move"].items(): SHOPS[_k] = (*_cell, *SHOPS[_k][2:])
-TOWER, OASIS, WHEEL = PLAN["tower"], PLAN["oasis"], PLAN["wheel"]
-def in_belt(i, j): return j == PLAN["belt"][1] if PLAN["belt"][0] == "a" else i == PLAN["belt"][1] and j >= 2
+# 栄の名所の街区。久屋大通の公園は右上へ伸びる帯（BELT は a の街区）で、北は右上
+TOWER, OASIS, WHEEL, BELT, HIGH = (0, 2), (1, 1), (-1, 1), 0, 30.0
+def in_belt(i, j): return i == BELT and j >= 2
 SIDE = 3.4                    # 店の区画の半分（ふつうの建物は 2.9〜3.2）
 TEMPLE, COURT, STATION, CAT = (-1, -1), (-1, -2), (-3, 0), (0, -1)
 WALLS = ["#d9d3c7", "#cfd2d6", "#c4b8a6", "#dcdad4", "#b9c1c9", "#cdbba6", "#b98f78"]
 CITY = ["#dfe3e8", "#c9d3dd", "#e8e4dc", "#b7c6d4", "#d8d2c6"]
-def sakae(i, j): return j >= 2 or (i <= -3 and j >= 1) or (i >= 1 and j >= 1) or (NAME == "c" and i >= -1 and j >= 1)
+def sakae(i, j): return j >= 2 or (i != -2 and j >= 1)
 
 
 def shade(color, k):
@@ -130,16 +122,16 @@ def main():
             x, y = at((A0 + A1) / 2, (B0 + B1) / 2)
             if not (-22 < x < 122 and -22 < y < 130): continue
             if in_belt(i, j):                                       # 久屋大通の公園。中央に石畳の道と池、両側に並木。テレビ塔の足元は石畳の広場
-                am, bm, along = (A0 + A1) / 2, (B0 + B1) / 2, PLAN["belt"][0] == "a"
+                am, bm = (A0 + A1) / 2, (B0 + B1) / 2
                 flat(A0, A1, B0, B1, "#8fbb6e")
-                flat(*((A0, A1, bm - 1.4, bm + 1.4) if along else (am - 1.4, am + 1.4, B0, B1)), "#ddd6c8")
+                flat(am - 1.4, am + 1.4, B0, B1, "#ddd6c8")
                 if (i, j) == TOWER:
                     flat(am - 4.6, am + 4.6, bm - 4.6, bm + 4.6, "#ddd6c8")
                 else:
-                    flat(*((A0 + 3, A1 - 3, bm - .8, bm + .8) if along else (am - .8, am + .8, B0 + 3, B1 - 3)), "#7fcbe0")
+                    flat(am - .8, am + .8, B0 + 3, B1 - 3, "#7fcbe0")
                 for n in range(4):
                     for side in (0, 1):
-                        ta, tb = (A0 + 1.6 + n * (A1 - A0 - 3.2) / 3, (B0 + 1.4, B1 - 1.4)[side]) if along else ((A0 + 1.4, A1 - 1.4)[side], B0 + 1.6 + n * (B1 - B0 - 3.2) / 3)
+                        ta, tb = (A0 + 1.4, A1 - 1.4)[side], B0 + 1.6 + n * (B1 - B0 - 3.2) / 3
                         if (i, j) != TOWER or (n in (0, 3) and not (ta > am and tb < bm)): tree(ta, tb, 1.15)
                 continue
             flat(A0, A1, B0, B1, "#8fbb6e" if (i, j) == OASIS else "#c9c6bf")
@@ -185,7 +177,7 @@ def main():
                     box(a, a2, b, b2, h, color or rnd.choice(CITY if city else WALLS), floors=max(1, round(h / 1.6)), depth=dep, windows="#ffd98a" if tag == "shop" else "#5f7f9e" if city else "#5f6f86")
     for n in range(-14, 16):                                        # 栄と大須の境の並木道と、右下の広い通りの中央の並木
         t = n * P / 3
-        if t > rail + 6 and n % 3 and not (PLAN["belt"][0] == "b" and in_belt(math.floor(t / P), 2)): tree(t, 2 * P, .9)
+        if t > rail + 6 and n % 3 and not in_belt(math.floor(t / P), 2): tree(t, 2 * P, .9)
         if n % 3: tree(2 * P, t, .9)
 
     # 線路（a が一定の帯。b の向きへまっすぐ）と駅舎（切妻の瓦屋根の2階建て）
@@ -230,7 +222,7 @@ def main():
     # 栄の名所。どれも寸法どおりの立体を同じ平行投影で描く
     seg = lambda p, q, color, w: d.line([(x * s, y * s) for x, y in (at(*p), at(*q))], fill=color, width=max(1, round(w * s)))
     lerp = lambda p, q, k: tuple(u + (v - u) * k for u, v in zip(p, q))
-    ta, tb, H = (TOWER[0] + .5) * P, (TOWER[1] + .5) * P, PLAN["high"]
+    ta, tb, H = (TOWER[0] + .5) * P, (TOWER[1] + .5) * P, HIGH
     def half(k):                                                    # 塔の半分の幅。高さ H に対する割合 k。裾は広く、展望台（半分の高さ）へ向けて細くなる
         prof = ((0, .122), (.1, .094), (.2, .071), (.33, .049), (.5, .034), (.57, .026), (.8, .013), (.86, .009))
         for (k0, w0), (k1, w1) in zip(prof, prof[1:]):
@@ -269,7 +261,7 @@ def main():
     oa, ob, LONG, WIDE, TOP = (OASIS[0] + .5) * P, (OASIS[1] + .5) * P, 7.3, 3.5, 4.0
     def oval(long, wide, z, n=72):
         ring = [(long * math.cos(t / n * math.tau), wide * math.sin(t / n * math.tau)) for t in range(n)]
-        return [(oa + u, ob + v, z) if PLAN["belt"][0] == "a" else (oa + v, ob + u, z) for u, v in ring]
+        return [(oa + v, ob + u, z) for u, v in ring]
     def oasis():
         P2 = lambda pts: [at(*q) for q in pts]
         poly(P2(oval(LONG * .8, WIDE * .8, .05)), "#d9d2c4", "#6f7a66"); poly(P2(oval(LONG * .6, WIDE * .55, .06)), "#8d8a86", "#5c5a57")
@@ -278,7 +270,7 @@ def main():
             for side in (-1, 1):
                 for lean in (-.8, .8):
                     foot, head = (u, side * WIDE * .42, 0), (u + lean, side * WIDE * .8 * math.sqrt(max(.1, 1 - (u / LONG) ** 2)), TOP - .35)
-                    f = lambda q: (oa + q[0], ob + q[1], q[2]) if PLAN["belt"][0] == "a" else (oa + q[1], ob + q[0], q[2])
+                    f = lambda q: (oa + q[1], ob + q[0], q[2])
                     seg(f(foot), f(head), "#8a97a4", .42); seg(f(foot), f(head), "#fbfdff", .28)
         for z, color in ((TOP - .45, "#aebcc8"), (TOP - .3, "#c3d0da"), (TOP - .15, "#dbe5ec")): poly(P2(oval(LONG, WIDE, z)), color)
         poly(P2(oval(LONG, WIDE, TOP)), "#f4f9fb", "#7e8d9a"); poly(P2(oval(LONG * .925, WIDE * .84, TOP)), "#4fc3dc", "#2f8fae")
@@ -288,11 +280,11 @@ def main():
         for x0, x1 in ((.55, 1), (.2, 1)):                          # 縦の桟
             for sgn in (-1, 1):
                 v = sgn * WIDE * .84 * (.33 if x0 == .55 else .66); u = LONG * .925 * math.sqrt(1 - (v / (WIDE * .84)) ** 2)
-                f = lambda q: (oa + q[0], ob + q[1], TOP) if PLAN["belt"][0] == "a" else (oa + q[1], ob + q[0], TOP)
+                f = lambda q: (oa + q[1], ob + q[0], TOP)
                 seg(f((-u, v)), f((u, v)), "#a9e6f1", .08)
     items.append((oa - ob, oasis))
     for u, v in ((-1, -1), (-1, 1), (1, 1), (1, -1), (0, 1), (0, -1)):
-        q = (u * 6.0, v * 5.4) if PLAN["belt"][0] == "a" else (v * 5.4, u * 6.0)
+        q = v * 5.4, u * 6.0
         tree(oa + q[0], ob + q[1], .95, oa - ob + (.5 if q[0] - q[1] > 0 else -.5))
 
     # 観覧車の付いた商業ビル。輪は右下の壁と平行な面に立ち、壁から少し離れる。骨組みは壁から支える
@@ -332,8 +324,8 @@ def main():
         views.append(im.crop([round(v * s) for v in (x - wide, max(0, y - up), x + wide, y + down)]).resize((1000, round(1000 * (min(y, up) + down) / wide / 2)), Image.LANCZOS))
     sheet = Image.new("RGB", (3040, max(v.height for v in views)), "#ffffff")
     for n, v in enumerate(views): sheet.paste(v, (n * 1020, 0))
-    sheet.save(ROOT / f"landmarks_{NAME}.png")
-    im = im.resize((N, N), Image.LANCZOS); im.save(ROOT / f"blockout_{NAME}.png")
+    sheet.save(ROOT / "landmarks.png")
+    im = im.resize((N, N), Image.LANCZOS); im.save(ROOT / "blockout.png")
 
     # 看板の足＝屋根の中央。名所もここで決める
     pins = {}
@@ -342,7 +334,7 @@ def main():
     pins["kannon"] = at(am, -6.9, 7.2)
     pins |= {"_tower": at(ta, tb), "_oasis": at(oa, ob, TOP), "_wheel": at(A1, bm, HUB)}   # 名所の場所（下絵の説明用。看板ではない）
     pins = {k: [round(x, 1), round(y, 1)] for k, (x, y) in pins.items()}
-    (ROOT / f"pins_{NAME}.json").write_text(json.dumps(pins, indent=1) + "\n"); print(pins)
+    (ROOT / "pins.json").write_text(json.dumps(pins, indent=1) + "\n"); print(pins)
 
 
 if __name__ == "__main__":
