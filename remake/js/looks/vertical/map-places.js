@@ -51,12 +51,13 @@ const SQUARE_PINS = {
     tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
     minto: [26, 72], adam: [66, 80], axe_bar: [41, 77], c_station: [88, 80], ch5_to_tokyo: [12, 82],
   },
-  // 柚ヶ谷。駅裏に銭湯とTRPGバー。県大会ホールとC.STATIONは同じビルの別階。侠煙堂は路地の雑居ビル2階。
+  // 柚ヶ谷（#5959 で描き直し。asset_sources/map-cities-oblique-5959/）。高架の線路の裏に銭湯とボドゲカフェ、駅前に大きな交差点。
+  // 県大会ホールとC.STATIONは同じ建物で、右のガラス屋根がホール、左の棟がC.STATION。侠煙堂は大通りから一本入った雑居ビルの2階。
   widehanga: {
-    station: [31, 23.5], ch2_c_station: [68.5, 23.5], ch2_tournament_hall: [81.5, 19],
-    ch2_aquarium: [16.5, 43], ch2_shop: [50, 40.5], ch2_ageha: [83, 35],
-    ch2_sento: [35.5, 13], ch2_kumicho: [85.5, 50.5], ch2_rei: [54, 65.5],
-    rojiura_cinema: [28.5, 68.5], trpg_bar: [20.5, 14.5], ch5_lab: [15.5, 85],
+    station: [45.5, 34.5], ch2_c_station: [62.5, 36], ch2_tournament_hall: [73.7, 25.7],
+    ch2_aquarium: [24.6, 46.4], ch2_shop: [62.6, 55.4], ch2_ageha: [76.2, 47],
+    ch2_sento: [26, 30], ch2_kumicho: [75.2, 63.5], ch2_rei: [50, 64],
+    rojiura_cinema: [37.4, 72.2], trpg_bar: [38, 22.5], ch5_lab: [62.6, 72.2],
   },
   // 東京。配送車は東京店の裏、空港バスは駅前。mukaiと奥の部屋・屋根裏は同じ木造店。雲窯は池へ抜ける路地。
   tokyo: {

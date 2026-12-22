@@ -1,0 +1,43 @@
+{
+ "yuzugaya": {
+  "city": "The city is Yuzugaya, a fictional big Japanese downtown that joins Shibuya and the area around Nagoya Station: a huge glass station, a great scramble crossing, glass towers and shopping buildings in the upper right, and streets of small and middle-sized shop buildings everywhere else. It is more modern and denser than the town of Image 2, but an equally lived-in illustration.",
+  "exteriors": [
+   "assets/backgrounds/bg_widehanga_station_day.webp",
+   "remake/img/backgrounds/bg_ch2_kumicho_landing.webp",
+   "remake/img/backgrounds/bg_ch2_venue_bench_night.webp"
+  ],
+  "places": {
+   "station": "the main hall of the station (described below)",
+   "ch2_c_station": "a large modern cafe-lounge on the lower floors of the wide glass building: light wood, warm lamps and dark teal seats behind tall windows",
+   "ch2_tournament_hall": "the event hall of the same wide building, under the arched glass roof; at street level a dark stone and timber-slat entrance with warm glass doors as in Image 5",
+   "ch2_aquarium": "the blue box: a building with an aquarium inside, walls of deep blue glass with a plain picture of a shark and fish shoals behind the glass",
+   "ch2_shop": "the pale cream box: a bright elegant shop with tall windows, mint-green and coral displays inside and a dark green awning",
+   "ch2_ageha": "the pink box: a small building painted pink, with hot-pink awnings, heart shapes in the windows and pink light inside",
+   "ch2_kumicho": "the beige box: an old plain multi-tenant building with beige square wall tiles, grey pipes and an open outdoor staircase going up to a landing with a heavy black steel door on the second floor, as in Image 4",
+   "ch2_rei": "the near-black box: a black gothic building with wine-red curtains in the windows and wrought-iron lamps",
+   "rojiura_cinema": "the dark brown box: a tiny old back-street cinema of dark brick with a small lit canopy over the entrance and plain poster frames",
+   "ch5_lab": "the pale blue box: a small clean research lab with white walls, large windows, plants on the window sills and roof equipment",
+   "trpg_bar": "the brick box behind the railway: a board-game cafe in a brick building with a green striped awning and warm windows",
+   "ch2_sento": "the public bath house: a large wooden building with a sweeping dark tiled roof, a garden with an open-air stone bath and a tall brick chimney, steam rising a little"
+  },
+  "landmarks": [
+   "the station, exactly the station of Image 3: a great arched glass vault roof with white steel ribs on a wide white and glass station building with broad steps, standing directly against the elevated railway; a paved station plaza with a few trees in front of it",
+   "the elevated railway: one straight viaduct running up-right all across the picture, with a teal commuter train and overhead line masts",
+   "right behind the station the two glass towers of Image 3: one square blue tower and one round tower with ring-shaped floors",
+   "the great scramble crossing where the two widest roads meet, with diagonal zebra stripes and many tiny pedestrians",
+   "at the right the white shopping building with one large plain violet screen flat on its lower-right wall, as at the right of Image 3",
+   "a covered footbridge from the station to the wide glass building",
+   "the two wide main roads with rows of street trees; the other streets are narrow"
+  ],
+  "life": "Crosswalks, small cars, buses, tiny pedestrians, small rooftop gardens.",
+  "night": "A clear night: deep blue-violet night shading, warm glowing windows, lit shop fronts, street lamps, the glowing glass roof of the station and the lit crossing; the special shops stay clearly readable.",
+  "out": [
+   [
+    "assets/backgrounds/bg_widehanga_map_tall_day.webp"
+   ],
+   [
+    "assets/backgrounds/bg_widehanga_map_tall_night.webp"
+   ]
+  ]
+ }
+}
