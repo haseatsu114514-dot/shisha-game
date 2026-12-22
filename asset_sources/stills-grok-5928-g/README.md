@@ -41,3 +41,17 @@
 | `candidates/cg_hiyori_after_work_v6.webp` | 全身（ローファーまで）。左手は開いたドアの取っ手に、右手は黒い鞄の持ち手と外した社員証を一緒に持ち、鞄へ入れるところ。笑って目を閉じた表情。敷居をまたいで入ってくる |
 
 どれも Grok GenerateImage で生成した 720×1280 を WebP にしたもの。描き足し・合成はしていない。生成そのままは `sources/aw_v4_grok_raw.jpg` 〜 `sources/aw_v6_grok_raw.jpg`。比較は `compare/hiyori_after_work_v4v5.jpg`（main / v3 / v4 / v5 / v6）。
+
+## ③ `cg_hiyori_after_work` v6 の表情違い v6a〜v6c（2026-12-23、オーナー選定）
+
+オーナー（PR #5986）: 「V6 ただ表情変えたい」
+
+v6（店の中から入り口ドアを見る全身の構図）を採用、表情だけを変えた候補。v6 と `chr_hiyori_normal` を参照画像にして Grok GenerateImage で生成した。構図・ポーズ・服装・鞄と社員証・ドア・照明・夜の通りは v6 のまま。どれも目を開けた表情で、目は琥珀色。イヤリングなし。
+
+| 候補 | 表情 |
+|---|---|
+| `candidates/cg_hiyori_after_work_v6a.webp` | 目を開けてこちらを見る明るい笑顔。口を少し開けて自然に笑う |
+| `candidates/cg_hiyori_after_work_v6b.webp` | 仕事終わりのほっとした穏やかな微笑み。開眼、口は閉じ気味 |
+| `candidates/cg_hiyori_after_work_v6c.webp` | 楽しそうにふっと笑う開眼笑顔。口を開けて笑う（v6a より口がやや大きく開く） |
+
+どれも生成した 720×1280 を WebP にしたもの。描き足し・合成はしていない。生成そのままは `sources/aw_v6a_grok_raw.jpg` 〜 `sources/aw_v6c_grok_raw.jpg`。比較は `compare/hiyori_v6_expr.jpg`（上段：v6（元）/ v6a / v6b / v6c の全体、下段：顔の拡大）。
