@@ -1005,10 +1005,9 @@ export async function runSteamDodge(cs) {
     report: {
       score: cs.steam.score,
       status: outcome,
-      note: focusNote?.line || "温度を見ながら吸い出そう",
+      note: focusNote?.line,
       items: [
         ["蒸らし", steamTimeLabel(seconds)],
-        ["雑念に接触", `${hits}回`],
         ["リフレッシュ", `${refreshesUsed}回`],
       ],
     },

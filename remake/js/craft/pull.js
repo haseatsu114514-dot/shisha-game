@@ -1353,7 +1353,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   render();
   if (mode.drift) await prepareCoals();
   const skipPull = !failed && !abandoned && state === owner && play.isConnected && mode.drift && !await chooseCarePull();
-  if (mode.drift && state === owner && !abandoned && play.isConnected) panel.craftStep = step;
+  // 吸わずに戻した時は、炭を替えた台を見せたまま結果を出す（吸い出しの盤へ差し替えない）。
+  if (mode.drift && !skipPull && state === owner && !abandoned && play.isConnected) panel.craftStep = step;
   if(state!==owner||abandoned||!play.isConnected){abandoned=true;serve();}
   else if (skipPull) { finished = true; serve(); }
   else if (!failed) {
@@ -1495,8 +1496,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const outcome = inZone ? `適温に整えて、${context.returned}`
     : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い。次は焼き足す炭を減らそう"
     : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい。次は焼き足す炭を増やそう";
-  // 大会は戻すときの一言を添える（#4884）。縦画面の札はまとめだけを読むので、出来の一文もまとめに上げる。
-  const handback = cs.mode === "tournament" ? ["はじめ「お待たせしました。もう一口、いかがですか」", outcome] : [];
+  // 縦画面の結果はまとめだけを読むので、大会の出来の一文はまとめに上げる。結果に台詞は入れない。
+  const handback = cs.mode === "tournament" ? [outcome] : [];
   await resultCard(panel, {
     title: `${mode.title} 結果`,
     summary: [keptWord, `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`,

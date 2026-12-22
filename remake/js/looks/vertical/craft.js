@@ -212,13 +212,12 @@ export function createCraftScene(frame) {
   });
   // 工程の結果は下の段の代わりに出し、「次へ」で確定する
   const resultMark = el("b.vtc-result-mark"), resultTitle = el("b.vtc-result-title"), resultLines = el("div.vtc-result-lines");
-  const resultIcon = el("span.vtc-result-icon", { hidden: true });
   const resultScore = el("strong.vtc-result-score-value");
   const scoreBadge = el("span.vtc-result-score", { hidden: true }, [resultScore, el("small", { text: " / 100" })]);
   const resultStats = el("dl.vtc-result-stats", { hidden: true });
   const resultNext = el("button.vtc-result-next", { type: "button", dataset: { test: "vt-craft-result-next" } });
   const result = el("div.vtc-result", { hidden: true, role: "dialog", "aria-label": "工程の結果", dataset: { test: "vt-craft-result" } }, [
-    el("div.vtc-result-card", [el("div.vtc-result-head", [resultIcon, resultMark, resultTitle, scoreBadge]), resultStats, resultLines, resultNext]),
+    el("div.vtc-result-card", [el("div.vtc-result-head", [resultMark, resultTitle, scoreBadge]), resultStats, resultLines, resultNext]),
   ]);
   // 始まりの 3・2・1・GO!（本編の .countdown）を工程別の空き領域に写す
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
@@ -417,15 +416,24 @@ export function createCraftScene(frame) {
     spotlight.open(shownGuide, tutorialSteps(viewDef, guide));
   }
 
-  /** 工程の結果の札。題・評価の印・まとめ（無ければ詳しい行の先頭）と、次へ進むボタン。 */
+  function clearResult() {
+    delete root.dataset.result;
+    delete root.dataset.verdict;
+    body.inert = false;
+    result.querySelector(".vtc-serve")?.remove();
+  }
+
+  /**
+   * 工程の結果。題・評価の印・まとめ（無ければ詳しい行の先頭）と、次へ進むボタン。
+   * 提供だけは完成品を画面いっぱいに見せる（data-result）。ほかの工程は、作っていた絵と道具・盤を残したまま、空いた所に重ねる（data-verdict）。
+   */
   function syncResult() {
     const card = panel?.craftResult;
     if (!card) {
       if (!result.hidden) {
         result.hidden = true;
         shownResult = null;
-        delete root.dataset.result;
-        result.querySelector(".vtc-serve")?.remove();
+        clearResult();
       }
       return;
     }
@@ -438,7 +446,6 @@ export function createCraftScene(frame) {
     }
     const evaluation = mark?.mark || "";
     setFlag(result, "hidden", false);
-    setData(root, "result", "on");
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
     if (shownResult?.card !== card) {
@@ -448,22 +455,27 @@ export function createCraftScene(frame) {
       if (cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
         result.prepend(servingScene(cs, servingArt, title === "提供"));
       }
+      const served = !!result.querySelector(".vtc-serve");
+      delete root.dataset[served ? "verdict" : "result"];
+      setData(root, served ? "result" : "verdict", "on");
+      body.inert = true;
     }
     shownResult = { card, title, evaluation, next, disabled, lines };
     setData(result, "step", panel.dataset.step || "");
+    result.toggleAttribute("data-failed", !!sessionAtBench(bench)?.failed);
     const scored = !!report;
     if (scored) {
       result.dataset.report = panel.dataset.step;
-      resultIcon.innerHTML = craftIcon(STEP_ICONS[panel.dataset.step]);
       resultScore.textContent = report.score;
-      resultStats.replaceChildren(...report.items.map(([label, value, note]) => el("div", [
-        el("dt", { text: label }), el("dd", { text: value }), note ? el("small", { text: note }) : null,
-      ])));
+      const spots = view.resultSpots?.(report.items.length);
+      resultStats.replaceChildren(...report.items.map(([label, value, note], i) => el("div", {
+        style: spots ? { "--x": `${spots[i][0] * 100}%`, "--y": `${spots[i][1] * 100}%` } : {},
+      }, [el("dt", { text: label }), el("dd", { text: value }), note ? el("small", { text: note }) : null])));
     } else {
       delete result.dataset.report;
       resultStats.replaceChildren();
     }
-    resultIcon.hidden = scoreBadge.hidden = resultStats.hidden = !scored;
+    scoreBadge.hidden = resultStats.hidden = !scored;
     resultTitle.textContent = title;
     resultMark.textContent = evaluation;
     resultMark.hidden = scored || !mark;
@@ -649,7 +661,7 @@ export function createCraftScene(frame) {
       stepSig = rankSig = countSig = ""; coachText = null;
       shownResult = shownGuide = null;
       spotlight.hide();
-      result.hidden = true; delete root.dataset.result;
+      result.hidden = true; clearResult();
       count.hidden = true;
       backgroundLayer = document.getElementById("bg");
       backgroundDirty = true;

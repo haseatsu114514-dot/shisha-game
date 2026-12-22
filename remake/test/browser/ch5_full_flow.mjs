@@ -386,7 +386,7 @@ await suite("ch5-full-flow", async check => {
     await page.locator(matchScene("ch5_second_cup_result")).waitFor({ timeout: 180000 });
     const labels = await copy.evaluate(read => read());
     await copy.dispose();
-    assert.deepEqual(labels.served, ["お客さんへシーシャを提供した。しばらく吸ってもらおう"]);
+    assert.deepEqual(labels.served, ["お客さんへシーシャを提供した"]);
     assert.equal(labels.care.length, 2, "Both post-service care rounds show the recipient");
     assert.match(labels.care[0], /^少し煙が軽くなりました。$/);
     assert.match(labels.care[1], /^また煙が軽くなりました。$/);

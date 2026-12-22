@@ -6,7 +6,6 @@ import { state } from "../../../core/state.js";
 import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
 import { portraitHose } from "./hose.js";
 import { mountMouthpiece } from "./mouthpiece.js";
-import { heldTongFinish } from "./heat-tongs.js";
 import { renderPullLeaves } from "./pull-leaves.js";
 import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
@@ -103,15 +102,12 @@ export const pullView = {
     const skin = equippedSkin(state, "hose");
     function portrait(pose, file) {
       const image = el("img", { src: new URL(`${file}.webp`, art).href, alt: "" });
-      const finish = pose === "stand" ? heldTongFinish() : portraitHose(image, pose, skin);
-      return el("div.vtc-pull-pose." + pose, [image, finish]);
+      return el("div.vtc-pull-pose." + pose, [image, portraitHose(image, pose, skin)]);
     }
-    // 調整を吸わずに戻した結果では、ホースをくわえた絵ではなく、炭焼きと同じトングを持つ立ち姿（stand）にする
     const pic = el("div.vtc-pull-art", [
       el("div.vtc-pull-sky", { "aria-hidden": "true" }),
       portrait("hold", "craft-pull-hajime"),
       portrait("rest", "craft-pull-hajime-exhale"),
-      portrait("stand", "craft-coal-hajime"),
     ]);
     const unmountMouthpiece = mountMouthpiece(pic, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
     const smoke = el("div.vtc-pull-smoke");
@@ -311,7 +307,6 @@ export const pullView = {
         const { care, completed, limit, min, canServe, canPull, serveLabel, tone, draw } = step;
         const remaining = min - completed;
         if (layer && !care && panel.craftResult) clearPlume();
-        setClass(pic, "unpulled", care && !completed && !!panel.craftResult);
         showDial();
         if (step.showLeaves) renderPullLeaves(life, cs.leaf);
         setText(countNum, `${completed} / ${limit}`);

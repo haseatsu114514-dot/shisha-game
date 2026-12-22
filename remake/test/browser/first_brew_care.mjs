@@ -76,6 +76,22 @@ async function exchange(page, count) {
   await page.waitForTimeout(800);
   assert.equal(await gauge.getAttribute("data-temp"), temp);
 }
+/** 結果を出しても道具が見え、結果の文字と「次へ」が道具に掛からず、台詞が混ざらない。 */
+async function resultKeepsTools(page, tools) {
+  await page.waitForTimeout(350);
+  const seen = await page.evaluate(selector => {
+    const box = node => node.getBoundingClientRect();
+    const parts = [...document.querySelectorAll(".vtc-result-title, .vtc-result-lines p, .vtc-result-next")].map(node => ({ text: node.textContent, ...box(node).toJSON() }));
+    const kept = [...document.querySelectorAll(selector)].filter(node => node.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+    return { kept: kept.length, parts,
+      covered: kept.flatMap(node => parts.filter(part => { const b = box(node); return part.top < b.bottom - 8 && part.bottom > b.top && part.left < b.right && part.right > b.left; }).map(part => part.text)),
+      outside: parts.filter(part => part.left < 0 || part.right > innerWidth + 1 || part.bottom > innerHeight + 1).map(part => part.text) };
+  }, tools);
+  assert.equal(seen.kept, tools.split(",").length, "the tools stay on screen with the result");
+  assert.deepEqual(seen.covered, []);
+  assert.deepEqual(seen.outside, []);
+  assert.doesNotMatch(seen.parts.map(part => part.text).join(""), /「/);
+}
 await suite("first-brew-care", async check => {
   for (const draw of [false, true]) await check(draw ? "first-customer-draw" : "first-customer-no-draw", async page => {
     await init(page);
@@ -105,6 +121,7 @@ await suite("first-brew-care", async check => {
       await page.locator(`${t("vt-pull-serve")}:not([disabled])`).tap();
     } else await page.locator(t("vt-care-return")).tap();
     await page.locator(t("vt-craft-result-next")).waitFor();
+    if (draw) await resultKeepsTools(page, ".vtc-pull-dial, .vtc-thermo");
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-result-${draw}.png` });
     await page.locator(t("vt-craft-result-next")).tap();
     assert.equal(await page.evaluate(() => serving), true);
@@ -201,10 +218,10 @@ await suite("first-brew-care", async check => {
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-choice.png` });
       await page.locator(t("vt-care-return")).tap();
       await page.locator(t("vt-craft-result-next")).waitFor();
-      const art = page.locator(".vtc-pull-art.unpulled");
-      await art.locator(".stand").waitFor();
-      assert.equal(await art.locator("[data-hose-skin]:visible").count(), 0);
-      assert.equal(await art.locator('.stand [data-skin="peach"]:visible').count(), chapter === 1 ? 1 : 0);
+      // 吸わずに戻した結果は、炭を替えた台を見せたまま出す。吸い出しの盤へ差し替えず、台詞も入れない。
+      assert.equal(await page.locator(".vtc-care-subject:visible").count(), 1);
+      assert.equal(await page.locator(".vtc-pull-art").count(), 0);
+      await resultKeepsTools(page, ".vtc-care-subject, .vtc-thermo");
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-result.png` });
       await page.locator(t("vt-craft-result-next")).tap();
     }
