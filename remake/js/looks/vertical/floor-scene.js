@@ -1067,7 +1067,7 @@ export class FloorScene {
     // 入れ替えの最中は、ミックスを出せない（一覧を隠して、進みを出す）
     const wait = floorShuffleLeft(s);
     deck.dataset.busy = String(wait > 0 && kind !== "care");
-    busy.querySelector(".fl-busy-bar i").style.width = `${Math.round((1 - wait / floorVenueShuffleTime(s)) * 100)}%`; // 仕事が早い（盤）で1秒
+    busy.querySelector(".fl-busy-bar i").style.transform = `scaleX(${(1 - wait / floorVenueShuffleTime(s)).toFixed(2)})`; // 仕事が早い（盤）で1秒
     busy.querySelector("small").textContent = wait > 0 ? `あと${seconds(wait)}秒` : "";
     const chip = this.el.querySelector(".fl-chip-shuffle");
     if (chip) {
@@ -1236,7 +1236,7 @@ export class FloorScene {
     this.syncDeck();
     this.syncRep();
     r.clock.textContent = floorTimeLeft(s);
-    r.timebar.style.width = `${Math.max(0, 100 - (s.t / s.length) * 100).toFixed(1)}%`;
+    r.timebar.style.transform = `translateX(${(-100 * Math.min(1, s.t / s.length)).toFixed(1)}%)`;
     const leftTicks = s.length - s.t, leftSec = seconds(leftTicks);
     // 空いている中央にだけ出す。注文や休止中は実時間を数えず、営業の時計と一緒に止める。
     const dial = r.countdown;
@@ -1295,7 +1295,7 @@ export class FloorScene {
     chip.dataset.streak = String(Math.min(3, Math.max(0, s.streak - 1)));
     // 発動中だけ残り時間のバーに切り替える。満タン発動の長い回は、その回の総刻み数（feverSpan）で割る。
     const progress = on ? s.feverLeft / (s.feverSpan || this.rules.fever) : s.fever / floorFeverMax;
-    chip.querySelector(".fl-fever-fill").style.width = `${progress * 100}%`;
+    chip.querySelector(".fl-fever-fill").style.transform = `scaleX(${progress})`;
     const gain = Math.max(0, s.sales - this.feverSalesAt);
     chip.querySelector("b").textContent = "フィーバー";
     const stocks = Math.floor(s.fever / floorFeverCost);
