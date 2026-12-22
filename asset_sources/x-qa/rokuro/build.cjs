@@ -15,7 +15,7 @@ const card = `<style>${css}
 .qt,.a,.q{text-shadow:0 0 14px #030a15}
 .ph{position:absolute;width:368px;height:796px;top:52px;border-radius:26px;overflow:hidden;border:3px solid #f0cf9e55;box-shadow:0 18px 50px #000a}.ph img{width:100%;display:block}</style>
 <div class=bg></div><div class=right></div><div class=q>Q</div><div class=qt>シーシャ、<br>どこから作れるの？</div><div class=a>ろくろを回す<br>ところからです。</div>
-<div class=ph style="left:800px"><img src="${uri('shots/03-pull.png')}"></div><div class=ph style="left:1188px"><img src="${uri('shots/08-result.png')}"></div>`;
+<div class=ph style="left:800px"><img src="${uri('shots/00-intro.png')}"></div><div class=ph style="left:1188px"><img src="${uri('shots/03-pull.png')}"></div>`;
 // [画像, 題, 画面の切り出し位置 x,y,幅（390px幅の画面での値）]
 const steps = [['01-center', '芯出し', 0, 222, 390], ['02-open', 'くぼみ', 0, 222, 390], ['03b-pull', '挽き上げ', 114, 226, 276], ['04-shape', '形', 0, 209, 390],
   ['05-cut', '糸切り', 0, 205, 390], ['06-holes', '通気穴', 47, 299, 296], ['07-kiln', '窯焼き', 47, 299, 296], ['08-fired', '焼き上がり', 30, 111, 330]];
