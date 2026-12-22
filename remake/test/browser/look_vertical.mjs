@@ -5530,6 +5530,7 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, pageEntry: entry });
 
   // 水入れから刺し終えるまで、左上の工程とランクの間に同じ横目盛りを残す。
+  // 札は画面幅の6割まで（#5955・オーナー 2026-12-22「やけに大きい」。前は約66%）。目盛りは半分強の長さを残す。
   async function checkDrawScale(scale) {
     const size = await scale.evaluate(node => {
       const box = node.getBoundingClientRect(), steps = document.querySelector(".vtc-steps").getBoundingClientRect();
@@ -5538,9 +5539,9 @@ await suite(suiteName, async (runCheck) => {
       const track = node.querySelector(".vtc-suction-bands, .draw-gauge-track").getBoundingClientRect();
       return { left: box.left, top: box.top, width: box.width, height: box.height,
         underSteps: Math.abs(box.left - steps.left) < 1 && box.top >= steps.bottom && box.top - steps.bottom < 8,
-        clearOfRank: !rank.width || box.right < rank.left, length: track.width / width };
+        clearOfRank: !rank.width || box.right < rank.left, length: track.width / width, share: box.width / width };
     });
-    assert(size.underSteps && size.clearOfRank && size.length >= .58 && size.height <= 50, JSON.stringify(size));
+    assert(size.underSteps && size.clearOfRank && size.length >= .52 && size.share <= .6 && size.height <= 50, JSON.stringify(size));
     assert.deepEqual(await scale.locator(".vtc-suction-name:visible").allTextContents(), ["軽い", "普通", "重い"]);
     return size;
   }
