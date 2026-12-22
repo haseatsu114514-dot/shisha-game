@@ -97,6 +97,32 @@ async function offer(page) {
 }
 
 await suite("home-shisha", async check => {
+  // 共通のシートが家シーシャの中身を描こうとしてエラーになり、画面の更新ごと止まって何も押せなくなっていた（PFM13）。
+  await check("one-broken-frame-does-not-freeze-the-screen", async page => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), ui = await import("./js/core/ui.js");
+      Object.assign(core.newGame(), { day: 8, phase: "daily", slot: 2 });
+      ui.clearScreen();
+      const home = { mode: "setup", name: "卓上台", cost: "葉12g", rain: "" };
+      void ui.modal({ title: "家の小窓", verticalSheet: { home }, options: [{ label: "閉じる", value: null, test: "broken-close" }] });
+    });
+    // 家の専用画面へ切り替わる前に共通のシートが先に見ても、エラーにしない（エラーはこの検査の失敗になる）。
+    await page.waitForFunction(() => __verticalLook.scene() === "sheet");
+    await page.waitForTimeout(400);
+    // ほかの原因で1回エラーが出ても、次の確認で描き直す。中身だけを後から直し、画面の部品は触らない。
+    await page.evaluate(async () => {
+      window.brokenFrames = 0;
+      addEventListener("error", event => { brokenFrames++; event.preventDefault(); });
+      const ui = await import("./js/core/ui.js");
+      void ui.modal({ title: "中身の無い小窓", verticalSheet: {}, options: [{ label: "閉じる", value: null, test: "broken-close" }] });
+    });
+    await page.waitForFunction(() => brokenFrames > 1);
+    await page.evaluate(() => { document.querySelector("#modal.show > .modal-box").verticalSheet.tree = "もう一度描けた"; });
+    await page.getByText("もう一度描けた").waitFor();
+    await page.locator(t("sheet-broken-close")).tap();
+    await page.waitForFunction(() => !document.querySelector("#modal.show"));
+  }, touch);
+
   await check("arrange-at-home-then-enter-tournament", async page => {
     const hit = id => page.locator(t(id)).tap();
     await page.evaluate(async () => {

@@ -3424,7 +3424,15 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await shortcut.textContent(), /火種合計\s*0/, "手帳に戻ると残数が更新される");
     await shortcut.tap();
     await page.locator('.vb-node[data-id="B1"][data-status="unlocked"]').waitFor();
-    await back.tap();
+    // 閉じた直後（外枠が切り替わる前）に別のマスを押しても、無くなった盤を描こうとして例外にならない（PFM12）。
+    await page.evaluate(async close => {
+      const { boardControl } = await import("./js/daily/growth-board-session.js");
+      const nodes = document.querySelector(".vb-node").parentElement;
+      document.querySelector(close).click();
+      const turn = () => new Promise(resolve => { const { port1, port2 } = new MessageChannel(); port1.onmessage = resolve; port2.postMessage(0); });
+      while (boardControl()) await turn();
+      nodes.querySelector('.vb-node:not([aria-pressed="true"])').click();
+    }, t("vt-board-close"));
     await shortcut.waitFor();
     await pressA(page);
     await waitScene(page, "map");

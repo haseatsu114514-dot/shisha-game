@@ -1,6 +1,6 @@
 // 家シーシャの縦画面。夜の窓と金の灯りを、計量台と葉の棚に引き継ぐ。
 // 配合の変更、選択の確定、消費と保存は本編の home-shisha.js が担当。縦の画面にはその夜の情報と操作を直接渡す。
-import { sourceVisible } from "../../core/portrait-mode.js";
+import { portraitOnly, sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
@@ -67,7 +67,8 @@ function packageArt(id, size = 6.8) {
 /** 本編の小窓が出ている間だけ、その夜の情報と操作を受け取る。 */
 function liveHome() {
   const box = document.querySelector("#modal.show > .modal-box.home-shisha-dialog");
-  return sourceVisible(box) ? box.verticalSheet : null;
+  // 縦だけの時は横の部品を描かないので、見えているかでなく中身があるかで決める
+  return box && (portraitOnly() || sourceVisible(box)) ? box.verticalSheet : null;
 }
 
 export const homeShishaOpen = () => !!liveHome()?.home;

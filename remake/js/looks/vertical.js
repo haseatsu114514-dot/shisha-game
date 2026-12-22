@@ -323,16 +323,25 @@ function start() {
     if (stopped || document.hidden || timer) return;
     timer = setTimeout(poll, scene ? Math.min(SYNC_MS, DETECT_MS) : DETECT_MS);
   }
+  // 1回の描画でエラーが出ても、確認の繰り返しは止めない。止めると次の場面へ切り替わらず、何も押せない画面で固まる（PFM13）。
+  // エラーはそのまま外へ出し、次の回は場面の判定からやり直す。
+  function step(now, fromTimer) {
+    let done = false;
+    try { runStep(now, fromTimer); done = true; }
+    finally {
+      if (!done) detectSoon = true;
+      schedule();
+    }
+  }
   function poll() {
     timer = 0;
     if (stopped || document.hidden) return;
-    runStep(performance.now(), true);
-    schedule();
+    step(performance.now(), true);
   }
   function wake() {
     if (stopped || document.hidden) return;
     if (frameId) return;
-    frameId = requestAnimationFrame((now) => { frameId = 0; if (!stopped) { runStep(now, false); schedule(); } });
+    frameId = requestAnimationFrame((now) => { frameId = 0; if (!stopped) step(now, false); });
   }
 
   // 本編の DOM の変化を見張る。自分の外枠の中の変化は数えない。会話の文字送りだけの変化は、同じフレームのうちに写す
