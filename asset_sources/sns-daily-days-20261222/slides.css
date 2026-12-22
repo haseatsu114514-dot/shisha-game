@@ -17,17 +17,19 @@ body{background:#111}
 .left:before{translate:7px 8px;background:var(--plum)}
 h1{position:absolute;font-weight:400;line-height:1.08;transform:rotate(-4deg) skewX(-7deg);white-space:nowrap;filter:drop-shadow(8px 9px 0 #290852)}
 h1 span{display:block}.y{color:var(--yellow)}
-/* 1 表紙。7枚目もDAY 1なので、黄色の地・上の大見出しで見た目を分ける */
-#s1{background:radial-gradient(#e0902a2e 20%,transparent 26%) 0 0/12px 12px,repeating-conic-gradient(from 12deg at 50% 66%,#ffe477 0 8deg,#ffd042 8.1deg 15deg)}
-.pic{position:absolute;overflow:hidden;border:9px solid #fff;box-shadow:8px 10px 0 #2a104966;background:#fff}
-#s1 .hero{width:1080px;left:10px;top:566px;filter:drop-shadow(-7px -3px 0 #fff) drop-shadow(7px 0 0 #fff) drop-shadow(-8px 8px 0 #2e105d)}
-#s1 h1{left:40px;top:64px;font-size:148px;line-height:1;color:var(--plum);filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff)}
-#s1 h1 .m{font-size:140px;margin-top:14px}
-#s1 h1 .b{font-size:300px;margin-top:6px;letter-spacing:-.02em;color:#e8341c}
-#s1 .boxes img{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(4px 6px 0 #2a104988)}
-#s1 .slab{left:-60px;right:-60px;top:1240px;height:260px;background:radial-gradient(#ffffff14 20%,transparent 26%) 0 0/12px 12px,var(--plum);transform:rotate(-4deg)}
+/* 1 表紙。7枚目もDAY 1なので、画面を敷きつめた暗い地と炭火色の見出しで見た目を分ける */
+#s1{background:#140a22}
+#s1 .wall{position:absolute;left:-100px;top:-70px;width:1300px;display:grid;grid-template-columns:repeat(4,304px);gap:10px;transform:rotate(-4deg)}
+#s1 .wall figure{position:relative;height:334px;overflow:hidden;border-radius:4px}
+#s1 .shade{inset:0;background:radial-gradient(60% 34% at 50% 78%,#ff7a2a66,transparent 70%),radial-gradient(76% 36% at 36% 25%,#140a22a6 40%,transparent),linear-gradient(#1c0c304d 0,#1c0c304d 38%,transparent 50%)}
+#s1 .hero{width:1080px;left:10px;top:566px;filter:drop-shadow(0 0 3px #ffd9a0) drop-shadow(0 0 26px #ff7a2acc)}
+#s1 h1{left:46px;top:66px;font-size:122px;line-height:1.02;filter:drop-shadow(5px 7px 0 #0b0414) drop-shadow(0 0 16px #0b0414)}
+#s1 h1 .m{font-size:136px;margin-top:10px}
+#s1 h1 .b{font-size:272px;margin-top:4px;padding-right:30px;letter-spacing:-.02em;color:transparent;background:linear-gradient(#fff3c4 12%,#ffc04a 42%,#ff6a22 74%,#d8321a 96%);-webkit-background-clip:text;background-clip:text}
+#s1 .boxes img{filter:drop-shadow(0 8px 10px #0b0414cc)}
+#s1 .slab{left:-60px;right:-60px;top:1240px;height:260px;background:linear-gradient(#2a1049,#160a28);transform:rotate(-4deg);border-top:5px solid #ff9a3c}
 #s1 .left{left:34px;top:1240px}
-#s1 .logo{width:290px;right:36px;top:1232px;filter:drop-shadow(0 4px 10px #1b0838)}
+#s1 .logo{width:290px;right:36px;top:1238px;filter:drop-shadow(0 4px 10px #0b0414)}
 /* 2 */
 #s2 .wide{position:absolute;left:0;top:0;width:1080px;height:640px;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 84%,0 100%)}
 #s2 .wide .room{width:1100px;left:-10px;top:-230px;filter:blur(1.5px)}
