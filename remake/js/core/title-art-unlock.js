@@ -17,8 +17,8 @@ export const TITLE_KEY_VISUALS = {
   samechan: "title_art_samechan_04_throne_pose.png",
   mashiro: "title_art_mashiro_05_rooftop_dusk_yawn.png",
   minto: "title_art_minto_01_cafe_welcome.png",
-  rio: "title_art_rio_04_rainy_neon_umbrella.png",
-  tsumugi: "title_art_tsumugi_04_painting_studio.png",
+  rio: "title_art_rio_06_rainy_neon.png",
+  tsumugi: "title_art_tsumugi_06_window_drawing.png",
   sumi: "title_art_sumi_01_own_clay_bowl.png",
   naru: "title_art_naru_01_bakery_morning.png",
   adam: "title_art_adam_01_sunset_proclamation.png",
@@ -50,12 +50,11 @@ export function hasMetCharacter(save, id) {
   return !!save && (!!save.met?.[id] || !!EXTRA_MET_SIGNALS[id]?.(save));
 }
 
-// #5867 の採用絵は本編タイトル専用。公式サイトの対応表とミニゲーム用の目録は維持する。
+// #5867 の採用絵のうち本編タイトル専用の2人。公式サイトの対応表とミニゲーム用の目録は維持する。
+// つむぎ・りおは旧デザインの絵を消し（2026-12-22 オーナー指示）、#5867 の絵を上の表へ移して本編・サイト・ミニゲームで共用する。
 const TITLE_PORTRAITS = {
-  tsumugi: "title_art_solo_tsumugi_drawing.webp",
   minto: "title_art_solo_minto_cheki.webp",
   ageha: "title_art_solo_ageha_purikura.webp",
-  rio: "title_art_solo_rio_rainy_neon.webp",
 };
 
 export function titleArtFile(id) {

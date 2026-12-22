@@ -9,7 +9,7 @@ import { characterArtStem } from "./portrait-resolver.js";
 
 // 第1章で立ち絵が出る人物（人物 id）。表情は通常だけ描いた
 export const DOT_PORTRAITS = Object.freeze(Object.fromEntries([
-  "hajime", "minto", "rio", "tsumugi", "naru", "sumi", "adam", "ageha", "pakki",
+  "hajime", "minto", "naru", "sumi", "adam", "ageha", "pakki",
   "dr_charcoal", "hiyori", "sensu", "salaryman", "uezono",
 ].map(id => [id, Object.freeze(["normal"])])));
 

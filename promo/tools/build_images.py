@@ -64,9 +64,8 @@ GALLERY = {
     "sumi-training": "cg_ch1_sumi_training",
     "tournament": "cg_ch1_tournament_battle",
     "tsumugi-sketch": "cg_ch1_tsumugi_sketch_wip",
-    "tsumugi-smoke": "cg_tsumugi_smoke_color",
 }
-GALLERY_SHELF = {"tournament", "tsumugi-sketch", "tsumugi-smoke"}
+GALLERY_SHELF = {"tournament", "tsumugi-sketch"}
 
 CAST_BG_FOCUS = 0.78  # スマホの舞台で、人物の背景のどこを見せるか（0＝左端、1＝右端）
 STAND_HEIGHT, STAND_FLOOR = 1200, 1188  # 立ち絵の台紙の高さと、足元を置く高さ（CSS の .cast-stand はこの比で置く）

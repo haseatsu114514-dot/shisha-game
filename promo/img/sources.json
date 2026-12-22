@@ -116,7 +116,7 @@
    "remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_normal.webp"
   ],
   "chara/pakki-bust.webp": [
-   "remake/img/sprites/character_variants/new/handdrawn/pakki/chr_pakki_normal.webp"
+   "remake/img/sprites/character_variants/new/pakki/chr_pakki_normal.webp"
   ],
   "chara/rei-bg-m.webp": [
    "remake/img/ui/character_intros/graphic/bg_rei.webp"
@@ -194,7 +194,7 @@
    "remake/img/ui/character_intros/graphic/tsumugi.webp"
   ],
   "chara/tsumugi-stand.webp": [
-   "remake/img/sprites/character_variants/new/handdrawn/tsumugi/chr_tsumugi_normal.webp"
+   "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_normal.webp"
   ],
   "gallery/minto-cheki.webp": [
    "remake/img/cgs/cg_minto_first_cheki.webp"
@@ -213,12 +213,6 @@
   ],
   "gallery/tsumugi-sketch.webp": [
    "remake/img/cgs/cg_ch1_tsumugi_sketch_wip.webp"
-  ],
-  "gallery/tsumugi-smoke-thumb.webp": [
-   "remake/img/cgs/cg_tsumugi_smoke_color.webp"
-  ],
-  "gallery/tsumugi-smoke.webp": [
-   "remake/img/cgs/cg_tsumugi_smoke_color.webp"
   ],
   "hero/kv-adam-thumb.webp": [
    "remake/img/ui/title_arts/title_art_adam_01_sunset_proclamation.webp"
@@ -263,10 +257,10 @@
    "remake/img/ui/title_arts/title_art_naru_01_bakery_morning.webp"
   ],
   "hero/kv-rio-thumb.webp": [
-   "remake/img/ui/title_arts/title_art_rio_04_rainy_neon_umbrella.webp"
+   "remake/img/ui/title_arts/title_art_rio_06_rainy_neon.webp"
   ],
   "hero/kv-rio.webp": [
-   "remake/img/ui/title_arts/title_art_rio_04_rainy_neon_umbrella.webp"
+   "remake/img/ui/title_arts/title_art_rio_06_rainy_neon.webp"
   ],
   "hero/kv-samechan-thumb.webp": [
    "remake/img/ui/title_arts/title_art_samechan_04_throne_pose.webp"
@@ -293,10 +287,10 @@
    "asset_sources/promo-site-20261111/keyvisual/kv-b-01.png"
   ],
   "hero/kv-tsumugi-thumb.webp": [
-   "remake/img/ui/title_arts/title_art_tsumugi_04_painting_studio.webp"
+   "remake/img/ui/title_arts/title_art_tsumugi_06_window_drawing.webp"
   ],
   "hero/kv-tsumugi.webp": [
-   "remake/img/ui/title_arts/title_art_tsumugi_04_painting_studio.webp"
+   "remake/img/ui/title_arts/title_art_tsumugi_06_window_drawing.webp"
   ],
   "hero/lounge-s.webp": [
    "remake/img/backgrounds/bg_title.webp"
@@ -385,14 +379,13 @@
   "remake/img/backgrounds/bg_osu_map_day.webp": "af21190e8ed3f5bf67e440b64b4a8e1b8740a066",
   "remake/img/backgrounds/bg_osu_map_night.webp": "d901c1206f325d8923304fa79570b438c84039a5",
   "remake/img/backgrounds/bg_title.webp": "04c6c0ebb54adbd000caf85775c656d8fc351805",
-  "remake/img/backgrounds/bg_tonari_inside_night.webp": "e81147b73d4d5bc797957f139d77fde62eff8d31",
-  "remake/img/backgrounds/kemurikusa.webp": "5a442b8adc893b99a0aa9a8cb9a2bcb4e62a4774",
+  "remake/img/backgrounds/bg_tonari_inside_night.webp": "4f0759e6f3b90470b7a8ff23ca2e295707fed8a1",
+  "remake/img/backgrounds/kemurikusa.webp": "6b531961b7939328798abd5baf6a461bdd0da3e4",
   "remake/img/backgrounds/peppermint.webp": "fe60df8b7bf6a45ee45251966636c724f8031303",
   "remake/img/cgs/cg_ch1_sumi_training.webp": "0559e284efe8d97facb730a73da4304fe5145ede",
   "remake/img/cgs/cg_ch1_tournament_battle.webp": "cca69813238bf335d11125eb3f634955de0307a2",
   "remake/img/cgs/cg_ch1_tsumugi_sketch_wip.webp": "4f37925473aad9d80b5c96ab4ec875dabb9ff9f9",
   "remake/img/cgs/cg_minto_first_cheki.webp": "2ae9f6516ff86da451bf440eb9ab90162fdc9123",
-  "remake/img/cgs/cg_tsumugi_smoke_color.webp": "061952bef3e8abb321e66ce18a4a59e9f0dfe3b0",
   "remake/img/sprites/character_variants/new/hajime/chr_hajime_normal.webp": "24cd9b517558b8905cc017a931b68bb0e2e33ef3",
   "remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_normal.webp": "340967cb5daca5ea7b468c74b17856d47323c911",
   "remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_normal.webp": "8cc7ac39d5bc861d40563af71cb6caf96f42a697",
@@ -402,13 +395,13 @@
   "remake/img/sprites/character_variants/new/handdrawn/maezono/chr_maezono_normal.webp": "2bf6ca9aaa60ffd401134711d7e42e2e4575e928",
   "remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_normal.webp": "fb144b15d1cfa0b958c4b65ba5ee46a7a8dfaf4c",
   "remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_normal.webp": "90dd46df2ad20483b3f98caf1367a66389cfbbae",
-  "remake/img/sprites/character_variants/new/handdrawn/pakki/chr_pakki_normal.webp": "806f290f1a8cb1f9d6025b745363030e2a0022b1",
-  "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_normal.webp": "a8c253c28af63ef25f839f7117b5b02bd480c0b1",
+  "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_normal.webp": "c0a5d6d490a6b4ebcdd1f7e103c01fa92623f045",
   "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp": "58d7bae6ef0db761ec7fe20afba05b8b9f1eb702",
   "remake/img/sprites/character_variants/new/handdrawn/sui/chr_sui_normal.webp": "5c90836ad16034b0dcbcaa2fb06d7e66885e1cbd",
   "remake/img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp": "0b05cf7f114d3c8a354d8d458f510e387d5f362e",
-  "remake/img/sprites/character_variants/new/handdrawn/tsumugi/chr_tsumugi_normal.webp": "b235da1d2a6f0c337c8d6a06d130d3801fabed31",
+  "remake/img/sprites/character_variants/new/pakki/chr_pakki_normal.webp": "962a6099c42fa2f7bd438f910fe7b99d7b3445c0",
   "remake/img/sprites/character_variants/new/rio/chr_rio_normal.webp": "57d291f6d03c441302b68211382d6899f1c9e5a7",
+  "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_normal.webp": "3a7a272c61c54952492662600ab61effe998e439",
   "remake/img/ui/chapters/ch1-title.webp": "6ccacc63163ac85f0848a05ec5424a96a5184806",
   "remake/img/ui/chapters/ch2-title.webp": "38759958684c971f5549db895bf6cb3fb84173ec",
   "remake/img/ui/character_intros/graphic/adam.webp": "19a23ef32322a9defdd36f4588cb3565cbbda747",
@@ -420,22 +413,22 @@
   "remake/img/ui/character_intros/graphic/bg_kumicho.webp": "44846ade83f6926a0cecf3e9a63127eb91a66c1e",
   "remake/img/ui/character_intros/graphic/bg_minto.webp": "1c8ffe5b22489865ab02ea5566ae265584a1c7b0",
   "remake/img/ui/character_intros/graphic/bg_naru.webp": "e6443e18188f1bcaa11cc4b107dacc0397cdd9be",
-  "remake/img/ui/character_intros/graphic/bg_rei.webp": "0b516c017d72b5d8e936a6460c00076683c5daf1",
+  "remake/img/ui/character_intros/graphic/bg_rei.webp": "157e0702ed69885a61c42cc7f2241afddcf6b317",
   "remake/img/ui/character_intros/graphic/bg_rio.webp": "f363d7507bdc0329bd62bccbb8ad70cd9c095049",
   "remake/img/ui/character_intros/graphic/bg_samechan.webp": "440b19998cc1470d33d7fee09654f9dde0e376b2",
   "remake/img/ui/character_intros/graphic/bg_sumi.webp": "45464a3c83233b550b02d287d3ff9790239f8575",
-  "remake/img/ui/character_intros/graphic/bg_tsumugi.webp": "bc7bbda8bb3b7a0805985383d3c8dbcc5fbbf502",
+  "remake/img/ui/character_intros/graphic/bg_tsumugi.webp": "5d9198aa40033794a3a0f92f68c982e42538086b",
   "remake/img/ui/character_intros/graphic/hajime.webp": "37172e3e33f457b5aecbb51e7ea2e3d0eaee793f",
   "remake/img/ui/character_intros/graphic/hiyori.webp": "a5c2284819571ce85980c9126843ffa48dfca5f8",
   "remake/img/ui/character_intros/graphic/kumicho.webp": "7c45ea191b344750503931ddb01dc246e4771487",
   "remake/img/ui/character_intros/graphic/minto-vertical.webp": "624dee99b7b0f1dd98be4ac9ed862a62b3c30f26",
   "remake/img/ui/character_intros/graphic/minto.webp": "268441218f3d3a3d98e61f673ede3684a6a3d9d3",
   "remake/img/ui/character_intros/graphic/naru.webp": "d5a469bf08b44be8c6b043fa6545a6b4199fc5e8",
-  "remake/img/ui/character_intros/graphic/rei.webp": "340a4beed7f4b48ef704de7aa317ea66b869696f",
+  "remake/img/ui/character_intros/graphic/rei.webp": "dc0c14ad7a0a0f6f1c13a03d722121fd18329dfb",
   "remake/img/ui/character_intros/graphic/rio.webp": "1925611d51d254c12f22393c80c7f4d75e34da98",
   "remake/img/ui/character_intros/graphic/samechan.webp": "9a73dd1d26e8562b2d84e4ad8e23ade9189cf9dd",
   "remake/img/ui/character_intros/graphic/sumi.webp": "e9f82b00c426d5ea57b1061941a47fd1b1a9dec5",
-  "remake/img/ui/character_intros/graphic/tsumugi.webp": "c6ba326facc6dd4c5347612abbda73beead731b1",
+  "remake/img/ui/character_intros/graphic/tsumugi.webp": "09089162ea63201459ca66a66df710a12f6475f4",
   "remake/img/ui/face_icons/new/face_adam.webp": "a84544f1c418abb8f3da3f97fc063911a27cd71e",
   "remake/img/ui/face_icons/new/face_ageha.webp": "2eb0f23da1f18c8aa553bbe26d4e19b3506637fb",
   "remake/img/ui/face_icons/new/face_hajime.webp": "9f8320f65f0eaad27cad5da686d2cb14c5126ad9",
@@ -443,21 +436,21 @@
   "remake/img/ui/face_icons/new/face_kumicho.webp": "8b621ffb12290499751ecacf663646046116a361",
   "remake/img/ui/face_icons/new/face_minto.webp": "76b374e312469e1a38f69aa12c0ece897ae260e0",
   "remake/img/ui/face_icons/new/face_naru.webp": "ae3db4825e32ad9816b628053ab4435ca3c00fe1",
-  "remake/img/ui/face_icons/new/face_rei.webp": "a390a2210af98ec83b02a438025926d952822d43",
-  "remake/img/ui/face_icons/new/face_rio.webp": "3d22b1c10d4bdbe21d4d81e31239cb0df01fd776",
+  "remake/img/ui/face_icons/new/face_rei.webp": "4cff8a2e1cb0801aca1a8fdefc668b54adfb2dda",
+  "remake/img/ui/face_icons/new/face_rio.webp": "8778273bac3ef23e05f39f311377b95ab68f4779",
   "remake/img/ui/face_icons/new/face_samechan.webp": "ee489d10562ec8d5be2dffe07b1c3a3e7c42a95d",
   "remake/img/ui/face_icons/new/face_sumi.webp": "3ffcd22a8c34f7ac7fbb7202fc3ac81077b3a38e",
-  "remake/img/ui/face_icons/new/face_tsumugi.webp": "8eab6fb93f10e6f7c327e7432a8169c8e5654688",
+  "remake/img/ui/face_icons/new/face_tsumugi.webp": "82731664671b5e6fb73f0cae09a7366e2965fe57",
   "remake/img/ui/poems/poem_ch1.webp": "6e3267f1a8035fe9d914a3f722e85566c6890a03",
   "remake/img/ui/title_arts/title_art_adam_01_sunset_proclamation.webp": "69b6cba2279222f6b522c27b5d63aba4733ba070",
   "remake/img/ui/title_arts/title_art_ageha_04_gummy_light.webp": "e55350cbae6ae2c3273265cca1379f43133beed9",
   "remake/img/ui/title_arts/title_art_hiyori_06_riverside_hoodie.webp": "913515e8f5ab0255feb3d2eec36e6f7ee7878e75",
   "remake/img/ui/title_arts/title_art_minto_01_cafe_welcome.webp": "96d3a9c56e99ce0c2511c09eeaa5103daa483760",
   "remake/img/ui/title_arts/title_art_naru_01_bakery_morning.webp": "27465e38ecf39487909eef5341c4f235d6eec1f3",
-  "remake/img/ui/title_arts/title_art_rio_04_rainy_neon_umbrella.webp": "2cee48e34832624f8c4d026685970264b0c1dc31",
+  "remake/img/ui/title_arts/title_art_rio_06_rainy_neon.webp": "29f2e34445735f723773aebec88b2febb997d9de",
   "remake/img/ui/title_arts/title_art_samechan_04_throne_pose.webp": "594543d08778960157eb9a52def00a83d5b03661",
   "remake/img/ui/title_arts/title_art_sumi_01_own_clay_bowl.webp": "600bbf9104607232e5b7bd6531cf9167fdb36397",
-  "remake/img/ui/title_arts/title_art_tsumugi_04_painting_studio.webp": "da5e62c8cfd3e9c8c2342fe76a898ebff4dee5ea",
+  "remake/img/ui/title_arts/title_art_tsumugi_06_window_drawing.webp": "8a833dd260922ab98a3374608d4780c5b11cb3d2",
   "remake/img/ui/ui_title_logo_rich.webp": "f809d79d6029e0a50c16304e8ce1b5812bc3db8f"
  }
 }

@@ -7,7 +7,7 @@ import { suite, baseURL, storageSnapshot } from "./browser/support.mjs";
 const portrait = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const short = { ...portrait, viewport: { width: 320, height: 568 } };
 const fallback = "title_art_keyvisual_01.webp";
-const newPortraits = ["tsumugi", "ageha", "minto", "rio"];
+const newPortraits = ["ageha", "minto"];
 const output = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", "title-variants");
 fs.mkdirSync(output, { recursive: true });
 
@@ -261,7 +261,7 @@ await suite("title-arts", async (check) => {
     // 既存の個人絵は一台勝負などが参照する。全41枚の登録とデコードも引き続き検査する。
     await check(`character-assets-${label}`, async page => {
       const arts = await page.evaluate(() => __remake.DB.manifest.titleArts);
-      assert.equal(arts.length, 41);
+      assert.equal(arts.length, 34);
       const sharkOwner = arts.find(art => art.file.endsWith("_01_shishark_test_run.png")).character;
       assert.deepEqual([...new Set(arts.map(art => art.character))].sort(), ["ageha", "hiyori", sharkOwner, "mashiro", "minto", "rio", "tsumugi", "sumi", "naru", "adam"].sort());
       assert.deepEqual(arts.filter(art => art.character === "hiyori").map(art => art.file).sort(), [
