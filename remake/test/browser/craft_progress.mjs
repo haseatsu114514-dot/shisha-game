@@ -221,7 +221,10 @@ await suite("craft-progress", async check => {
       assert.equal(await page.evaluate(() => cs.pullDone && !cs.pull.failed), true);
       await fits(page);
       await assertFits(page, '.rc-summary, .rc-title, [data-test="step-next"]');
-      assert.match(await page.locator('.rc-summary').textContent(), /提供した.*吸ってもらおう/);
+      // 結果はまとめだけで、台詞を入れない（ACR01・オーナー 2026-12-22「結果とかの時にセリフいらない」）。
+      const summary = await page.locator('.rc-summary').textContent();
+      assert.match(summary, /審査員へシーシャを提供した/);
+      assert.doesNotMatch(summary, /[「」]|吸ってもらおう/);
       await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-serve.png` });
       await page.locator('[data-test="step-next"]').click();
       await page.evaluate(() => window.run);

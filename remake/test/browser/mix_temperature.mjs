@@ -101,7 +101,8 @@ await suite("mix-temperature", async check => {
     assert.deepEqual(await shelf.evaluateAll(nodes => nodes.map(n => n.dataset.test.slice("vt-mix-select-".length)).sort()),
       ["afsahr_strawberry", "double_apple", "mint", "strawberry"]);
     assert.equal(await button("ok").innerText(), "ストロベリーをあと4g");
-    for (const [id, grams] of [["afsahr_strawberry", 4], ["double_apple", 11]]) {
+    // #5956（オーナー決定 2026-12-22）: 棚タップが最初の1gを入れるため、＋の回数は目標から1回引く。
+    for (const [id, grams] of [["afsahr_strawberry", 3], ["double_apple", 10]]) {
       await button("select-" + id).tap();
       for (let i = 0; i < grams; i++) await button("plus-" + id).tap();
     }
@@ -150,7 +151,7 @@ await suite("mix-temperature", async check => {
     await flavorTab("sweet").tap();
     await tile("white_gummy_bear").click();
     assert.equal(await tile("death_by_ice").isVisible(), false);
-    await plus("white_gummy_bear").click();
+    // #5956: 棚タップで1g入るため、ここでの＋は不要（旧仕様ではタップは選択のみだった）。
     await selector("craft-coach").filter({ hasText: "低温向きの葉で緑の帯が広がった" }).waitFor();
     const coach = selector("craft-coach");
     assert.equal(await coach.getAttribute("aria-expanded"), "false");
@@ -160,15 +161,14 @@ await suite("mix-temperature", async check => {
     await flavorTab("fresh").tap();
     await tile("death_by_ice").click();
     assert.equal(await tile("white_gummy_bear").isVisible(), false);
-    await plus("death_by_ice").click();
+    // #5956: 棚タップで1g入るため、ここでの＋は不要。
     assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), 1);
     await tile("mint").click();
-    await plus("mint").click();
     await plus("mint").click();
     assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), .5);
     await flavorTab("sweet").tap();
     await tile("white_gummy_bear").click();
-    for (let i = 0; i < 8; i++) await plus("white_gummy_bear").click();
+    for (let i = 0; i < 7; i++) await plus("white_gummy_bear").click();
     await selector("mix-ok").click();
     assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 9, death_by_ice: 1, mint: 2 });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
