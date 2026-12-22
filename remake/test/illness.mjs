@@ -34,7 +34,7 @@ const values = {
   "flavor-mastery.js": { masteryHooks: { multiplier: () => 1 } },
   "city-guests.js": { cityGuestAtShop: () => null, visitCityGuestAtShop: async () => false },
   "roamers.js": { roamerAt: () => null, meetRoamer: async () => false }, // よその店に居合わせる人。この検査では居合わせない
-  "recipe-finds.js": { recipeFindAfterVisit: async () => false }, // 第3章以降のレシピの連鎖（#2020 G）。この検査では話さない
+  "mix-ideas.js": { beforeMixIdea: () => null, mixIdeaAfter: async () => false }, // 日常の配合の話（RCE01）。この検査では話さない
   "petit-shuraba.js": { petitAfterVisit: async () => false, petitAfterDate: async () => false }, // プチ修羅場（恋人が2人以上の時の寄り道）。この検査では起きない
   "lover-strain.js": { strainMorning: () => 0, maybeStrainTalk: async () => false, maybeStrainReunion: async () => false, strainAfterVisit() {}, strainOf: () => 0, STRAIN_SIGN2: 7 }, // すれ違い（恋人の裏の数値）は remake/test/lover_strain.mjs。この検査では動かない
   "hiyori.js": { hiyoriShopEncounterDue: () => false, hiyoriAtTonari: () => false, hiyoriMintoRestSeatDue: () => false, visitHiyoriAtShop: async () => false, hiyoriShopLocation: () => null, playHiyoriEvent: async () => false, meetHiyoriAtTonari: async () => false, playHiyoriHangout: async () => false },
@@ -74,6 +74,7 @@ const values = {
     questionVisitDue: () => false, playQuestionVisit: async () => {}, finaleAtVisit: () => false },
   // サメちゃんとの初対面は帰り道ではなく、第2章の地図の店先で読む（#5293）。帰り道の遭遇の入口は無い
   "samechan.js": { syncSamechanKnowledge: noop, visitSamechan: async () => false, samechanSpot: () => null, samechanVisitDialogue: () => null },
+  "naru-match.js": { naruDuelOpen: () => false, naruDuelDone: () => false }, // DAY7のなるへの挑戦（#5938）もこの検査の対象外
   "tetsuko-souvenirs.js": { shareCatSouvenir: async () => false, pendingCatSouvenir: () => null }, // 猫の土産話（#4935）はこの検査の対象外
 };
 const files = { "tournament-format.js": "craft", "portrait-mode.js": "core", "portrait-cover.js": "core", "module-loading.js": "core", "asset-version.js": "core", "portrait-resolver.js": "core", "chapter-features.js": "core", "stat-step-tables.js": "core", "cinema.js": "daily", "cinema-discovery.js": "core", "affinity-stages.js": "core", "travel-budget.js": "core", "city-locations.js": "core", "trpg-discovery.js": "core", "ryuji-visit.js": "core", "tsumugi-schedule.js": "daily", "axe-bar-discovery.js": "core", "cafe-ideas.js": "daily", "spot-hours.js": "daily", "axe-bar-data.js": "daily", "chapter-clock.js": "core", "stats.js": "core", "growth.js": "core", "growth-lessons.js": "core", "growth-board-data.js": "core", "growth-color.js": "core", "play-mastery.js": "core", "play-tiers.js": "core", "rules.js": "core", "condition.js": "core", "illness.js": "core", "bus.js": "core", "story-knowledge.js": "core", "trpg.js": "daily", "spots.js": "daily", "spot-encounters.js": "daily", "calendar.js": "daily", "battle-trial.js": "daily", "taste-distant.js": "daily", "ch3-scenes.js": "chapters", "invitations.js": "daily", "lime-pacing.js": "daily", "night-events.js": "daily", "minigame-styles.js": "minigames" };

@@ -117,7 +117,7 @@
 /* 灯火。夜の通り、残り時間で短くなる火の輪、最後の問いかけに合わせた寄り。 */
 @font-face {
   font-family: "Suien Name"; font-weight: 700; font-display: swap;
-  src: url("../fonts/ZenOldMincho-Name-Bold.woff2?v=20261122") format("woff2");
+  src: url("../fonts/ZenOldMincho-Name-Bold.woff2?v=20261222") format("woff2");
 }
 :root[data-vt-continue] #screen > .gameover[data-encore=light] {
   .encore-art {

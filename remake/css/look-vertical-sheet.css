@@ -302,6 +302,24 @@
   overflow-wrap: anywhere;
 }
 
+/* 自分の一杯に名前をつける（daily/own-recipe.js・RCP01）。16px 未満だと iPhone が入力時に拡大する */
+/* 中身の高さだけの札にする。キーボードが出ても、入力欄とボタンが上に残る */
+.vt-shell .vt-sheet-host:has(.s-own-name-body) {
+  bottom: auto;
+  & .vt-sheet-top { position: relative; height: auto; }
+  & .vt-sheet-pane:has(.s-own-name-body) { position: relative; }
+}
+.vt-sheet-pane .s-own-name-body { gap: 14px; }
+.vt-sheet-pane :is(.own-name-mix, .own-name-note) { margin: 0; }
+.vt-sheet-pane .own-name-mix { font-weight: 700; }
+.vt-sheet-pane .own-name-note { font-size: max(12px, calc(var(--d) * 10)); opacity: .78; }
+.vt-sheet-pane .own-name {
+  width: 100%; min-height: 48px; padding: 8px 12px; background: var(--r-paper); color: var(--r-ink);
+  border: calc(var(--d) * 1) solid var(--r-ink); border-radius: 4px; font: 700 18px/1.4 var(--gothic);
+  user-select: text; -webkit-user-select: text;
+}
+.vt-sheet-pane .own-name::placeholder { color: color-mix(in srgb, var(--r-ink) 52%, transparent); }
+
 /* タイトルの DATA。書き出し・読み込みを重ねている間も同じ操作面にする。 */
 .vt-shell .vt-sheet-host[data-tone="transfer"] {
   --xfer-pad: clamp(12px, 4.5vw, 24px);

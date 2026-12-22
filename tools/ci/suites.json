@@ -393,10 +393,10 @@
       "chrome": "playwright"
     },
     {
-      "id": "naru-discovery",
-      "title": "Naru recipe discovery, catalog balance and SAVE/LOAD",
+      "id": "naru-fresh-mix",
+      "title": "Naru lesson: a freshly built home mix grows mastery more; scoring, SAVE/LOAD and Mashiro stamina untouched",
       "kind": "quick",
-      "run": ["node remake/test/naru_discovery.mjs"]
+      "run": ["node remake/test/naru_fresh_mix.mjs"]
     },
     {
       "id": "ch1-victory-resume-2190",
@@ -1511,10 +1511,10 @@
         "node remake/test/tetsuko_time.mjs",
         "node remake/test/golden_ratio.mjs",
         "node remake/test/home_shisha.mjs",
-        "node remake/test/home_research.mjs",
+        "node remake/test/samples.mjs",
+        "node remake/test/own_recipes.mjs",
         "node remake/test/practice_shop_only_783.mjs",
         "node --experimental-vm-modules remake/test/reel_hints.mjs",
-        "node remake/test/cafe_ideas.mjs",
         "node remake/test/ch2_ageha_story.mjs",
         "node --experimental-vm-modules remake/test/ch2_strawberry_trial.mjs",
         "node remake/test/ch1_adam_taste_carryover.mjs",
@@ -1531,27 +1531,29 @@
       ]
     },
     {
-      "id": "recipe-finds",
-      "title": "Late-chapter recipe chain: hint → own craft → named recipe → return to the person (#2020 G)",
+      "id": "mix-ideas",
+      "title": "Everyday mix talk: flash of inspiration, hearsay, asking at another shop, favourites; no recipe is handed over (places, pacing, NG+)",
       "kind": "quick",
-      "run": ["node remake/test/recipe_finds.mjs"]
+      "run": ["node remake/test/mix_ideas.mjs"]
     },
     {
-      "id": "recipe-finds-browser",
-      "title": "Late-chapter recipe chain on the real daily loop: Steve's hint, return after the recipe book, all scenes, LOAD (#2020 G)",
+      "id": "mix-ideas-browser",
+      "title": "Everyday mix talk on the real daily loop: ask at EDEN, three-day gap, all scenes, home ideas, LOAD, first shopping guide",
       "kind": "browser",
       "weight": 0.4,
       "timeout": 5,
       "paths": [
-        "remake/js/daily/recipe-finds.js",
-        "remake/js/daily/recipe-finds-model.js",
+        "remake/js/daily/mix-ideas.js",
+        "remake/js/daily/mix-ideas-model.js",
+        "remake/js/daily/home-shisha.js",
         "remake/js/daily/calendar.js",
+        "remake/js/core/recipe-book.js",
         "data/recipes.json",
-        "data/dialogue/recipe_finds.json",
-        "remake/test/browser/recipe_finds.mjs",
+        "data/dialogue/mix_ideas.json",
+        "remake/test/browser/mix_ideas.mjs",
         "remake/test/browser/support.mjs"
       ],
-      "run": ["node remake/test/browser/recipe_finds.mjs"]
+      "run": ["node remake/test/browser/mix_ideas.mjs"]
     },
     {
       "id": "ch3-lover-entry",

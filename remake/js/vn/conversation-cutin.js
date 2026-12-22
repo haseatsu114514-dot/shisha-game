@@ -55,7 +55,7 @@ export const CUES = [
   { id: "2c", kind: "2c", dialogue: "ch1_tsumugi_third", reaction: "fluster", speaker: "tsumugi", art: "flustered", text: "……急に、そんな顔しないでください" },
   { id: "5", kind: "5", dialogue: "samechan_bond_finale", speaker: "hajime", art: "grateful", text: "大事に使います。ありがとうございます" },
   { id: "5b", kind: "5", dialogue: "ch1_sumi_bond_finale", reaction: "nod", speaker: "hajime", art: "grateful", text: "……ありがとうございます。大事に使います" },
-  { id: "5", kind: "5", dialogue: "ch1_adam_bond_finale", speaker: "hajime", art: "grateful", text: "……大事に詰めます。アダムさん、ありがとうございます" },
+  { id: "5", kind: "5", dialogue: "ch1_adam_bond_finale", speaker: "hajime", art: "grateful", text: "…また、明日の一台も吸いに来ます。アダムさん、ありがとうございます" },
   { id: "4", kind: "4", dialogue: "ch4_defeat", speaker: "hajime", art: "downcast", text: "……届かなかった。悔しいな" },
   { id: "4", kind: "4", dialogue: "ch1_tournament_defeat", speaker: "hajime", art: "downcast", text: "（……そうか。届かなかった）" },
   { id: "4m", kind: "4", dialogue: "ch2_abyss_baito", reaction: "hesitate", speaker: "hajime", art: "downcast", text: "……俺、シーシャ、向いてないのかな" },

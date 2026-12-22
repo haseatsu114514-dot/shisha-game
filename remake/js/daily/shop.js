@@ -198,8 +198,16 @@ export function shopParts(status, head, body, foot, identity = "entry", keys = [
   return { tall: true, status, head: region(head), body: region(body), foot: region(foot), identity, keys };
 }
 const rioUnavailable = () => rioVisitReason(state);
+/** 段落ごとに少し空けた、短い案内の本文（縦の小窓は続けた段落を1つの文にまとめるため、行を自分で組む）。 */
+const guideLines = (lines) => {
+  const body = () => el("div.shop-sample-guide", lines.map((text) => el("p", { text, style: { margin: "0 0 .55em", whiteSpace: "pre-line" } })));
+  return { body, verticalLead: body };
+};
 const homeShopInFlight = new WeakSet();
 
+// 検査用: 店へ入るほかの検査の流れを変えないよう、browser の support.mjs が既定で "off" にする。
+// 案内そのものの検査（browser/mix_ideas.mjs）だけが外す。遊ぶ時は使わない。
+const sampleGuideOff = () => { try { return globalThis.localStorage?.getItem("suien_recipe_guide") === "off"; } catch { return false; } };
 /** 入店前に行き先を選ぶ。買い出し・大会準備の案内では、そのまま1Fへ進む。戻り値は従来どおり。 */
 export async function openShop(opts = {}) {
   if (opts.branch === "tokyo") {
@@ -228,6 +236,17 @@ export async function openShop(opts = {}) {
     // LOAD・タイトルで捨てた買い出しの呼出し元を再開しない。旧counter/入口と同じ境界。
     if (state !== owner) return new Promise(() => {});
     if (!greeted) return null;
+    // 初めて自分の買い物で店に来たら、葉とレシピ帳の関係を一度だけ案内する（#5265・RCE08）。
+    if (!opts.errand && !opts.direct && !state.flags._recipe_sample_guide && !sampleGuideOff()) {
+      state.flags._recipe_sample_guide = true;
+      save();
+      await modal({ title: "レシピ帳", className: "shop-dialog", ...guideLines([
+        "葉を手に入れるたび、サンプルレシピが5つ載る。",
+        "使っても使わなくても、評価には関係ない。",
+        "自分で組んだ一杯は、オリジナルレシピとして残せる。",
+      ]), options: [{ label: "買い物へ", value: true, primary: true, test: "recipe-sample-guide-go" }] });
+      if (state !== owner) return new Promise(() => {});
+    }
     if (!opts.errand && !opts.direct) {
       const destination = await chooseShopFloor();
       if (destination !== "shop") return destination;

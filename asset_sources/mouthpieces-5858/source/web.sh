@@ -7,7 +7,11 @@ mkdir -p "$out/side" "$out/rest"
 for file in png/[0-9][0-9]-*.png; do
   name=$(basename "$file" .png)
   id=${name#*-}
-  convert "$file" -resize 144x384 -strip -quality 94 "$out/$id.webp"
+  size=144x384 quality=94
+  if [[ "$id" == bond_* ]]; then
+    size=216x576 quality=95
+  fi
+  convert "$file" -resize "$size" -strip -quality "$quality" "$out/$id.webp"
   for pose in side rest; do
     convert "$pose/$name.png" -strip -define webp:lossless=true "$out/$pose/$id.webp"
   done

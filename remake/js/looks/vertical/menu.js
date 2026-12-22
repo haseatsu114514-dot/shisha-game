@@ -122,6 +122,7 @@ export function createMenuScene(frame) {
       else delete frame.root.dataset.prompt;
       name.replaceChildren(el("b", { text: words.title }));
       name.hidden = !words.title;
+      name.toggleAttribute("data-long", words.title.length >= 14); // 長い問いは字を少し小さくして、「…でし／た」と1字だけ余らせない
       lead.replaceChildren(renderLead ? renderLead() : words.lead);
       if (prompt) lead.scrollTop = 0;
       glass.replaceChildren(...(detail ? [detail, lead] : [lead]));

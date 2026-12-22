@@ -72,7 +72,8 @@ export const AWARD_CHECKS = Object.freeze({
   wide_circle: s => AWARD_HEROINES.filter(id => heartLevel3(s, id)).length >= 3,
   three_shops: s => FLOOR_FLAGS.every(key => floorNights(s, key) > 0),
   purikura_book: (s, progress) => ["solo", "pair", "guest"].every(mode => purikuraModes(s, progress).has(mode)),
-  recipe_return: s => Object.entries(flagsOf(s)).some(([key, value]) => key.startsWith("_recipe_return_") && !!value),
+  // 旧「教わった味を、あなたに」の枠（RCE08 で条件を替えた。取得と受け取りの記録はそのまま）
+  recipe_return: s => Array.isArray(s?.ownRecipes) && s.ownRecipes.length > 0,
   holiday_short: s => HOLIDAY_GAMES.every(game => tierAny(s, game)),
   one_flavor: s => Object.values(object(s?.flavorMastery) ? s.flavorMastery : {}).some(xp => Number(xp) >= 60),
   // 人ごと: ♥5（恋人は♥5扱い）

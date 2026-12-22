@@ -2,7 +2,7 @@
 // 旧版と localStorage を共有しないよう、キーはリメイク専用。
 // 状態の形を変えたら SCHEMA を上げ、migrate() に1段足す（互換コードはここだけに置く）。
 
-import { migratePersonLessons } from "./growth-lessons.js";
+import { hasRivalWin, migratePersonLessons, recordRivalWin } from "./growth-lessons.js";
 import { parseCastSave } from "./legacy-cast-save.js";
 import { setPortraitStyleSource } from "./portrait-style.js";
 import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX, COAL_BOX_PIECES, COAL_STOCK_MAX } from "./rules.js";
@@ -16,14 +16,14 @@ import { SUMI_RIG, closeSumiRigLoan, isOwnedRig } from "./home-rig-pick.js";
 // data.js は home-rig-pick 経由で先に読み込まれる前提で、import の並びはこの順を保つ
 // （VM 検査のモジュールリンクが data.js の二重解決で失敗するため、先頭へ戻さない）。
 import { DB } from "./data.js";
-import { RESEARCH_FLAG, restoreSocialRecipes } from "./recipe-book.js";
+import { sanitizeOwnRecipes } from "./recipe-book.js";
 
 export const SAVE_KEY = "suien_remake_save";
 // 復旧用の控えは通常のセーブ枠に混ぜない。自動送信・書き出しはこれまでどおり確定した進行だけ。
 const INTERRUPTED_KEY = "suien_remake_interrupted";
 const PREVIOUS_KEY = "suien_remake_before_replace";
 export const CONFIG_KEY = "suien_remake_config";
-export const SCHEMA = 35; // 35: 葉っぱ耳の郵便猫をいばら姫の本へ（TSG38）。棚の本・買った本を付け替え / 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
+export const SCHEMA = 36; // 36: サンプルレシピは手に入れた葉だけで決まる（RCE08）。発見・聞いた配合の記録（recipes・研究ノート・ヒントの印）を片付ける / 35: 葉っぱ耳の郵便猫をいばら姫の本へ（TSG38）。棚の本・買った本を付け替え / 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
 // 実際の任意交流で好感度を育てられる人物。占い・STATUS・初対面報酬で共用する。
 // ひよりは交流機会が少なくても対象に残す（Issue #2750）。
@@ -131,7 +131,7 @@ export function newState() {
     relationshipMemories: [],   // 読んだ交流だけを残す。人数・恋愛・大会の加点には使わない
     relationshipDigests: [],    // 読み終えた好感度イベントのダイジェスト（読んだ順。{id, chapter, when}。#5332）
     trpg: { stock: [], owned: [], cleared: {}, shifts: [], club: { founded: null, members: {} } },
-    recipes: {},               // 発見したレシピ
+    ownRecipes: [],            // 自分で組んで名前をつけた一杯（オリジナルレシピ。書いた順。{id, name, mix, day}。core/own-recipes.js・RCP01）
     keepsakes: [],             // 購入・入手した記念品のID（売却しない）
     best: {},                  // 練習ドリルの自己ベスト（0..2）
     rehearsal: null,           // 前日リハーサルの出来（great/good/rough）
@@ -332,12 +332,8 @@ export function migrateFlavorIds(s) {
   const f = s.flags || {}, memory = s.growth?.memory, first = f._ch1_opening?.firstBrew;
   if (f._prep_flavor) f._prep_flavor = currentLeaf(f._prep_flavor);
   mergeLeafAmounts(memory?.lastMix);
-  for (const records of [memory?.crafts, memory?.homeTrials, f._craft_practice_runs, f._craft_last_preparation, f[RESEARCH_FLAG]]) {
+  for (const records of [memory?.crafts, memory?.homeTrials, s.ownRecipes, f._craft_practice_runs, f._craft_last_preparation]) {
     for (const row of Object.values(records || {})) mergeLeafAmounts(row?.mix);
-  }
-  for (const note of Object.values(f[RESEARCH_FLAG] || {})) {
-    if (note?.short) note.short = currentLeaf(note.short);
-    if (note?.long) note.long = currentLeaf(note.long);
   }
   // 再挑戦・工程の巻き戻しで旧銘柄を復活させない。消費前の在庫は現在の残量と別に統合する。
   const t = s.tournament;
@@ -536,6 +532,8 @@ function migrate(s) {
     : [];
   // ダイジェストの記録も、読んだものだけ。導入前の保存は空から始め、既読・好感度から補わない（#5332）。
   s.relationshipDigests = sanitizeRelationshipDigests(s.relationshipDigests);
+  // 自分の一杯（RCP01）。導入前の保存は空から始め、家の試作から補わない。
+  s.ownRecipes = sanitizeOwnRecipes(s.ownRecipes);
   // グラム在庫の導入前のセーブ: 持っていたフレーバーは1箱（50g）ぶんとして引き継ぐ
   if (!s.flavorStock) {
     s.flavorStock = Object.fromEntries((s.flavors || ["double_apple"]).map((id) => [id, 50]));
@@ -616,6 +614,8 @@ function migrate(s) {
     const midDone = s.flags._ev_midcheck || s.flags._ch1_mid?.feedbackRead || Number(s.chapter) >= 2;
     if (midDone && !s.flags._sumi_rig_returned && !s.owned.includes(SUMI_RIG)) s.owned.push(SUMI_RIG);
   }
+  // DAY7でなるに勝った保存は、1対1の勝利として扱う（#5938）。経験値は後から足さない。
+  if (s.flags._ch1_mid?.match?.result === "win" && !hasRivalWin(s, "naru")) recordRivalWin(s, "naru", 1);
   migratePersonLessons(s);
   // equip.rig は自分で選んだときだけ保存。未指定と、所持しなくなった台は自動選択。
   if (s.equip?.rig !== undefined && !isOwnedRig(s, s.equip.rig)) delete s.equip.rig;
@@ -692,9 +692,13 @@ function migrate(s) {
     s.growth.earned = (Number.isFinite(earned) && earned > 0 ? Math.floor(earned) : 0) + LEGACY_STARTER_HIDANE;
     s.growth.starterAccounted = true;
   }
-  // 交流・思い出レシピの補完は、レシピ帳の無い旧セーブ（schema33以前）へ一度だけ。
-  // 現行セーブのロードで毎回走らせると、保存→読込の往復でレシピ帳や印が増えて状態が変わってしまう。
-  if (oldSchema < 34) restoreSocialRecipes(s, DB.recipes);
+  // サンプルレシピは、手に入れた葉から毎回決まる（core/recipe-book.js）。前の版の、発見・交流で覚えた記録と印は使わない。
+  if (oldSchema < 36) {
+    delete s.recipes;
+    for (const key of Object.keys(s.flags)) {
+      if (/^_(?:home_research$|tried_mix_notes$|cafe_recall_|note_(?:recipe|idea)_|recipe_return_)/.test(key)) delete s.flags[key];
+    }
+  }
   s.schema = SCHEMA;
   return s;
 }

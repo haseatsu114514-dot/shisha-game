@@ -1,22 +1,23 @@
 // ライバルとの1対1のシーシャバトルの本体（Issue #5239）。地図のVSの入口（daily/battle-trial.js）から呼ばれる。
-// 形は第1章DAY7のなる戦（chapters/naru-match.js）と同じ: VS演出 → 実制作 → 常連3人による投票。第1章の本編勝負の採点は変えない。
+// VS演出 → 実制作 → 常連3人による投票。第1章DAY7のなるへの挑戦（chapters/naru-match.js・#5938）も、ここを通る。
 // - 勝つと経験値をもらい、心得の盤のライバルマスを解放する。勝った相手との再戦は次の周回から。
 // - 同票は決選で決着。負けは記録も消費もなく、また挑める。
 // - 第5章では「練習」「リハーサル」の言い回しを使わない。
-// 日・体力・お金・素材は変えない（なる戦と同じく、制作は素材を消費しない形で回す）。
+// 日・体力・お金・素材は変えない（制作は素材を消費しない形で回す）。
 import { state, save } from "../core/state.js";
 import { DB, faceIconUrl, realName } from "../core/data.js";
 import { clamp } from "../core/util.js";
 import { gainExp } from "../core/growth.js";
 import { gainBattleMastery } from "../core/flavor-mastery.js";
 import { notifyMastery } from "../core/mastery-notice.js";
+import { recordRivalWin } from "../core/growth-lessons.js";
 import { growthLesson, precisionBonuses } from "../core/growth-effects.js";
 import { castRivalBallots } from "./rival-ballot.js";
 import { battleBeatenThisCycle } from "./battle-trial.js";
 import { craftTest } from "../craft/test-controls.js";
 import { computeShisha } from "../craft/score.js";
 import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
-import { NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
+import { NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
 
 // 地図の一台勝負だけの基準点。相手ごとの得意分野は常連の票にも反映される。
 export const RIVAL_BATTLE_BASE = Object.freeze({
@@ -29,10 +30,14 @@ export const RIVAL_BATTLE_EXP = 50; // 勝利の経験値（#5239「そこそこ
 
 const avg = (...values) => { const f = values.filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : 0; };
 
+// 第1章のなるは、最初に挑む相手。DAY7の強さのまま、負けた後の挑み直しでも変えない（#5938）。
+const firstRival = (who, s) => who === "naru" && (s?.chapter || 1) === 1;
+
 /** 相手の基準点。はじめのレベルに合わせて少しずつ上がる。相手を知らなければ null。 */
 export function rivalBaseline(who, s = state, cs = null) {
   const base = RIVAL_BATTLE_BASE[who];
   if (!Number.isFinite(base)) return null;
+  if (firstRival(who, s)) return NARU_MATCH_BASELINE.total;
   const level = s?.growth?.level || 1;
   const chapter = s?.chapter || 1;
   // 各章の標準レベルを中心に緩やかに上げる。周回でも基準点が満点近くに張り付かないようにする。
@@ -54,16 +59,16 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
   if (!cs || cs.failed) return { result: "lose", score: 0, baseline, failed: true };
   // 基準点と制作点を整数に丸めると、1レベル上がっただけで多くの票が一斉に動く。
   const score = avg(cs.holes?.score, cs.heat?.score, shisha?.craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score);
-  const vote = castRivalBallots({ who, cs, shisha, score, baseline, margin: NARU_MATCH_DRAW_MARGIN, state: s });
+  const steady = firstRival(who, s);
+  const vote = castRivalBallots({ who, cs, shisha, score: steady ? Math.round(score) : score, baseline,
+    margin: NARU_MATCH_DRAW_MARGIN, state: s, steady });
   return { ...vote, score, baseline, failed: false };
 }
 
 /** 相手ごとに初勝利とその章を記録する。次の周回では両方ともリセットする。 */
 export function recordBattleWin(s, who) {
   if (!s || !Object.hasOwn(RIVAL_BATTLE_BASE, who) || battleBeatenThisCycle(s, who)) return false;
-  s.flags ||= {};
-  (s.flags._battle_wins ||= {})[who] = true;
-  (s.flags._battle_chapter_wins ||= {})[who] = s.chapter || 1;
+  recordRivalWin(s, who);
   return true;
 }
 
@@ -98,7 +103,7 @@ export function rivalBattleAside(who, step, cs, s = state) {
   }
   if (step !== "pull" || !cs.pullDone || cs.pull?.failed || !Number.isFinite(cs.pull?.temp)) return "";
   // 習得しただけでは触れない。今回の制作で技が出たときは教えた本人が先に気付く。
-  // なるの「配合の勘」は家と大会での発見専用。一台勝負では通常の金・虹に反応する。
+  // なるの「配合の勘」は家で組む夜だけに効く。一台勝負では通常の金・虹に反応する。
   if (who === "kuraudo" && precisionBonuses(s, cs).crimson > 0) return "……見事な紅炎だ";
   if (who === "kumicho" && cs.steam?.zeroSteam) return "蒸らしなしも板についたねえ";
   if (who === "master_hookah" && cs.pull.dragonSmoke) return "おお、君の煙にも龍が出たね";
@@ -151,6 +156,11 @@ const RESULT_LINES = {
     draw: [["kuraudo", "……互角だな。次で決めよう"]],
   },
 };
+// ノートの話（battle_promise_naru）をする前に、DAY7の続きで挑み直した時。
+const NARU_BEFORE_NOTE = {
+  win: [["naru", "……負けた。もう一口くれよ、どこで差がついた？"], ["hajime", "（なるさんに勝った。……この一台、覚えておこう）"]],
+  lose: [["naru", "まだまだ。何度でも来いよ、また並べようぜ"], ["hajime", "（次は、俺の一台が選ばれるように）"]],
+};
 const GENERIC_LINES = {
   win: [[null, "一台勝負は、はじめの勝ちだった。"]],
   lose: [[null, "一台勝負は、相手の勝ちだった。……また挑もう。"]],
@@ -158,7 +168,8 @@ const GENERIC_LINES = {
 };
 /** 勝敗のあとの場面の行（{ speaker, text } の配列）。 */
 export function rivalBattleResultLines(who, result, s = state) {
-  const rows = RESULT_LINES[who]?.[result] || GENERIC_LINES[result] || [];
+  const rows = who === "naru" && s && !s.flags?._battle_promises?.naru && NARU_BEFORE_NOTE[result]
+    || RESULT_LINES[who]?.[result] || GENERIC_LINES[result] || [];
   // あげはは初デート（lover_ageha_lv1）で「さん」を外す約束をしている（#5272）。
   // 交際中でその約束済みのときだけ、勝利後の内心も呼び捨てに揃える（#5591）。それ以外は現行どおり。
   const agehaCall = who === "ageha" && result === "win"
@@ -174,8 +185,9 @@ export function rivalBattleResultLines(who, result, s = state) {
 /**
  * バトルの一連（VS演出 → 制作 → 判定 → 記録 → 結果の場面）。中断・キャンセルされたら null（記録はしない）。
  * isCurrent は呼び出し側（地図）の生存確認。bg は結果の場面の背景。
+ * 本編の一戦（DAY7のなる）は、onDecided で勝敗と同じ保存に進行を残し、resultLines で結果の台詞を差し替える。
  */
-export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) {
+export async function runRivalBattle(who, { isCurrent = null, bg = null, onDecided = null, resultLines = null } = {}) {
   const owner = state;
   if (!owner || rivalBaseline(who, owner) == null || battleBeatenThisCycle(owner, who)) return null;
   const chapter = owner.chapter, day = owner.day, slot = owner.slot;
@@ -209,6 +221,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
     earned = gainExp(RIVAL_BATTLE_EXP, { key: "rival_battle", tag: "バトル勝利" });
     notifyMastery(gainBattleMastery(owner, cs.mix, DB.flavorById), cs.mix);
   }
+  onDecided?.(match, cs);
   save();
   await playDuelResult(who, match, current);
   if (!current()) return null;
@@ -222,7 +235,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
     }
   }
   if (!current()) return null;
-  const lines = rivalBattleResultLines(who, match.result);
+  const lines = [...(resultLines?.(match) || rivalBattleResultLines(who, match.result))];
   if (match.counts) {
     const { hajime, rival, abstain } = match.counts;
     lines.push({ text: `はじめ ${hajime}票 ／ ${realName(who)} ${rival}票${abstain ? "　見送り " + abstain + "票" : ""}` });

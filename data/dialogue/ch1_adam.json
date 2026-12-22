@@ -655,12 +655,12 @@
         {
           "speaker": "adam",
           "face": "normal",
-          "text": "……お前は混ぜる側の人間だったな。ならば、一つ教えよう"
+          "text": "……お前は混ぜる側の人間だったな。ならば、一つ白状しよう"
         },
         {
           "speaker": "adam",
           "face": "normal",
-          "text": "ダブルアップルにシナモンをひとつまみ"
+          "text": "俺にも、シナモンを足す夜がある"
         },
         {
           "speaker": "hajime",
@@ -676,11 +676,6 @@
           "speaker": "adam",
           "face": "smile",
           "text": "アニスの影に、焚き火のような温もりが灯る。客には出さぬ……俺だけの一服だ"
-        },
-        {
-          "type": "note",
-          "note_id": "recipe_hint_apple_pie",
-          "label": "アダム直伝 ダブルアップル×シナモン"
         },
         {
           "speaker": "hajime",

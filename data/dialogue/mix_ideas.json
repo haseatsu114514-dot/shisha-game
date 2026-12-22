@@ -1,0 +1,2012 @@
+{
+  "comment": "配合の話（2026-12-22 オーナー要望・RCE01〜03・05・06・08）。ひらめき、人づて、ほかの店で「これ、何が入ってるんですか」と訊く、好きな一台の話、寝る前の家シーシャの途中の思いつき（mix_idea_home_*）。オーナー「イベントとして入手したとか閃いたとかになるとそれに従った方が強いのかなってなりそう」により、レシピは渡さない: 割合・レシピ名を言わず、記帳も通知もしない。続きは自分で組む（オリジナルレシピのきっかけ）。来店・休養・外出を終えた後に daily/mix-ideas.js が一本だけ読む。出る章・場所・頻度は daily/mix-ideas-model.js。大会の前後どちらでも読むので、大会・審査・勝負の日に触れない。能力・好感度・代金の増減は付けない。{leaf} は今夜の葉の名前に置き換える。",
+  "dialogues": [
+    {
+      "dialogue_id": "mix_idea_gym_breath",
+      "comment": "ひらめき（冷たい息）: サクッとジム（地元・東京）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "クールダウンの最後に、アプリの声が「深呼吸」と言った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "空調の風が、汗の引いた首筋に当たる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……冷たい息って、気持ちいいな）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "水筒の中身は、グレープフルーツを搾った水。飲むと、苦みが舌の横に残った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（冷たさの後に、ほろ苦さか）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（息をするのが楽しくなる一台、作れそうだ。何を合わせよう）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_rest_banana",
+      "comment": "ひらめき（おやつ）: 休んだ部屋（地元の家・mukaiの奥の部屋・屋根裏）。場所の名前は書かない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "起き上がると、買い置きのバナナに黒い点が浮いていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（今日のうちに食べないと）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "お茶うけのココナッツクッキーと、交互にかじってみる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……急に、南の島のおやつになった）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（一緒に食べると、行き先が変わるんだな。葉も、そうかもしれない）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_cafe_cake",
+      "comment": "ひらめき（後から来る香り）: 喫茶こはくのレジ横。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_cafe_day.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "会計を待つ間、レジ横のガラスケースをのぞいた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "パウンドケーキの断面に、オレンジの皮が光っている。"
+        },
+        {
+          "speaker": "master_cafe",
+          "face": "",
+          "text": "端を切ったところです。味見、どうぞ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "小さな切れ端を口に入れる。オレンジの後から、シナモンが追いかけてきた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（後から来る方が、長く残る。……順番も、配合のうちか）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "ごちそうさまです。いいものを、もらいました"
+        },
+        {
+          "speaker": "master_cafe",
+          "face": "",
+          "text": "切れ端ですよ？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_park_fruit_tea",
+      "comment": "ひらめき（隠し味）: 昼の公園（東京）。移動販売の果物入り紅茶。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "池のそばに、移動販売の車が止まっていた。果物を浮かべた冷たい紅茶の店だ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "透明なカップの中で、キウイとグレープフルーツがゆっくり回る。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（紅茶なのに、ほとんど果物だ）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "一口飲む。甘酸っぱさの後ろを、紅茶の香りがふっと通った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……少ない方が、かえって気になる）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（隠し味って、隠すためじゃないんだ。今度、一つ隠してみよう）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_club_perfume",
+      "comment": "ひらめき（すれ違った香り）: クラブSEAM（夜）。客の香水とライムの炭酸水。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_club_seam.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "すれ違った客の香水が、しばらくブースの前に残っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（薔薇と……もっと柔らかい、石けんみたいな匂い）"
+        },
+        {
+          "speaker": "yoru",
+          "face": "smile",
+          "text": "いい匂いだよね。あの人、いつもあれ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ヨルさんが、ライムを挿した炭酸水を渡してくれた。残り香と、ライムの酸味が重なる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……合うな。並べるつもりのなかった二つなのに）"
+        },
+        {
+          "speaker": "yoru",
+          "face": "normal",
+          "text": "今、曲をつないでる時と同じ顔してた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "すみません。つなぎ方を、考えてました"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_rest_kiwi",
+      "comment": "ひらめき（偶然落ちた）: 休んだ部屋（ドバイの宿・客間・地元の家・屋根裏）。場所の名前は書かない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "小腹が空いて、キウイを半分に切った。黒い種が、輪になって並んでいる。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つまんでいたチョコレートのかけらが、その上に落ちた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……種が増えた）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "そのまま食べてみる。酸っぱい実の中で、小さな苦みがたまに割れた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（たまに、がいいんだ。いつもあると、慣れちゃうから）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_rest_salt",
+      "comment": "ひらめき（うっかり）: 休んだ部屋。塩とカルダモンを取り違える。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "冷えたスイカを切って、棚の小瓶を取った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ひと振りしてから、塩にしては緑がかっていることに気づく。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……カルダモンだ）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "もったいないので、そのままかじった。甘い汁の後から、涼しい辛さが上がってくる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（間違えたのに、うまい）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（次は、わざと間違えてみようかな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_rest_dream",
+      "comment": "ひらめき（夢）: 休んだ部屋でうたた寝。味を言わない（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "うとうとしていた。氷の上で、白くまがヤシの実を枕にして眠る夢だった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "起こさないように、そっと横を通る。足元が、ひんやりする。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "目が覚めると、布団から足だけが出ていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……足は、本当に氷の上だったのか）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（白くて、丸くて、足元だけ冷たい。あの景色を、煙にするなら）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（今のうちに書こう。夢は、逃げるのが早い）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_rest_rain",
+      "comment": "ひらめき（雨）: 雨の日に休んだ部屋。湯気と煙を見比べる。味を言わない（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "雨で冷えた手を、マグカップで温める。湯気が、窓の方へ流れていった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（湯気って、煙よりずっと急いで消えるんだな）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "紅茶の横に、もらい物の生姜湯の袋と、オレンジが一つ。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……全部、朝いちばんに欲しいものだ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（朝のための一台、か。誰かの朝に出すなら、何を選ぼう）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_gym_vending",
+      "comment": "ひらめき（押し間違い）: サクッとジムの自販機。味を言わない（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ジムの自販機で、コーラとパイナップルのボタンを、同時に押してしまった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "一拍おいて、グアバジュースが出てきた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……どっちでもない）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "押しそこねた二つと、手元の一つを、しばらく見比べる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（でも、この三つが一緒にいるの、悪くないな）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（自分では選ばない顔ぶれだ。たまには、機械に選んでもらうか）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_cafe_soda",
+      "comment": "ひらめき（音）: 喫茶こはく。隣の席のメロンソーダの泡の音。味を言わない（味の不調の間も読める）。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_cafe_day.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隣の席に、白いアイスの浮いたメロンソーダが運ばれてきた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店の音楽が途切れたところで、泡のはじける音が、小さく聞こえた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（泡の音って、隣まで届くんだ）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "アイスの縁が溶けて、緑の中へ筋になって落ちていく。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（耳から涼しくなる飲み物だ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（……はじける音の代わりを、葉で探すなら）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_seat_fingerprint",
+      "comment": "ひらめき（人の様子）: tonari の客席。グラスに残った指のあと。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_tonari_inside.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "向かいの席の客が、クリームとジャムのパンを食べ終えて、グラスを持ち上げた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "戻したグラスに、紫の指のあとが残っている。端にひとつだけ、赤い点。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（ブルーベリーと……あれは、ストロベリーのジャムか）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（赤は、あの一点だけだ。……一点だから、目が行くのか）"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "……俺の顔、何か付いてます？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "あ、いえ。グラスの方です"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "グラス？ ……うわ、ほんとだ。すみません"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "いえ。いいことを、教わりました"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_aquarium_blue",
+      "comment": "ひらめき（色）: 都市型水族館。味を言わない（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "青い水槽の底で、白い珊瑚の枝が、揺れる光を受けていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（この青を、葉で並べるなら）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隣で、小さな子がガラスを指さしている。「あお、あお、しろ」"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……色から選んだこと、なかったな）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（煙は白いままだけど。選んだ俺には、青く見えるかもしれない）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_cinema_ice",
+      "comment": "ひらめき（時間）: 路地裏シネマの上映の後。作品には触れない。味を言わない（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "客席が明るくなって、手元のカップを思い出した。氷が、すっかり溶けている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……一口も減ってない）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "売店で買った、マンゴー入りのアイスティー。ミントの葉が、底まで沈んでいた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（見ている間に、勝手に混ざってた）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（急がない一台も、ありだな。終わる頃に、ちょうどよくなるような）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_creek_sky",
+      "comment": "ひらめき（空の色）: ドバイのクリーク沿い（第4章・第5章）。昼の散歩の終わり。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "歩いているうちに、日が傾いた。水の上の空が、紫と橙に分かれている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（境目がないな。どこから橙なんだろう）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "渡し船が一艘、色の変わるあたりを横切っていく。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（混ざってるのに、どっちの色も消えてない）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（……ああいう混ぜ方が、いちばん難しいんだよな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_lantern_next_table",
+      "comment": "ひらめき（隣の匂い）: ドバイの街の中心のカフェ（第4章）。無くなって気づく。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "淹れたてのコーヒーに、隣の卓の焼き菓子の匂いが混ざってきた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（シナモンと……ココナッツ。島の菓子みたいだ）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店員が、隣の皿を下げていく。コーヒーの匂いだけが残って、急に静かになった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……さっきの方が、楽しかったな）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（一人分の香りに、隣の卓を足す。そういう混ぜ方も、あるのか）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_inn_leftovers",
+      "comment": "ひらめき（余り物）: 休んだ部屋（ドバイの宿・客間）。場所の名前は書かない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "食べきれなかった果物を、一つの皿に寄せた。マンゴーが多くて、桃とオレンジは少し。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "窓辺に置いておくと、日なたで汁が混ざって、皿の底が明るい黄色になった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……この、底のところがいちばんうまい）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（余り物の組み合わせは、誰も決めてない。だから、好きにできるんだ）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_attic_book",
+      "comment": "ひらめき（古い本）: mukai の上の屋根裏（第5章）。持ち主は分からない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "屋根裏の棚に、日に焼けた文庫本が一冊あった。チョコレートの包み紙が挟んである。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（ムカイさんのかな。それとも、前にここで寝た誰かの）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "めくると、角に丸い染みがあった。紅茶のカップを、置いたまま読んでいたらしい。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（本と一緒に吸う一台、か。頁をめくる邪魔をしないやつがいい）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "包み紙は、元の頁に戻しておいた。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_park_night_can",
+      "comment": "ひらめき（手の温度）: 夜の公園（東京）。温かい缶。味を言わない（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夜のベンチで、自販機の温かいレモンティーを両手で包んだ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "池の方から、冷たい風が来る。缶を持ち直すと、指だけがまだ温かい。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（手が温まると、息が長くなるんだな）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（煙にも、手を温めるようなやつがあるといい、……何の葉だろう）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_club_sound",
+      "comment": "ひらめき（音）: クラブSEAM（夜）。低い音と、一本だけ走る高い音。味を言わない（味の不調の間も読める）。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_club_seam.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "低い音が床から上がってきて、その上を、高い音が一本だけ走った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……今の、稲妻みたいだ）"
+        },
+        {
+          "speaker": "yoru",
+          "face": "smile",
+          "text": "聞こえた？ あの高いの、たまにしか入れないんだよ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "もっと鳴らさないんですか"
+        },
+        {
+          "speaker": "yoru",
+          "face": "normal",
+          "text": "ずっと光ってたら、誰も空を見ないでしょ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（低い葉を敷いて、一つだけ高いのを走らせる、……あと、間の空気）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（音の並べ方で考えると、葉も選びやすそうだ）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_seat_cola",
+      "comment": "人づて: tonari の客席。常連の注文が聞こえる（味の不調の間も読める）。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_tonari_inside.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "炭を見に来たスミさんを、隣の席の客が呼び止めた。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "この前の、また頼めます？ コーラの、ちょっと苦いやつ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "ああ、グレープフルーツを入れたやつか"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "そうそう。コーラだけだと、俺は途中で飽きちゃって"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "今日は疲れた顔してるな。少し加減を変えとくか"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "お、それで"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（同じ一台でも、その日の顔で変えるのか）"
+        },
+        {
+          "speaker": "sumi",
+          "face": "smile",
+          "text": "はじめ、盗み聞きするなら、もう少しうまくやれ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……すみません。勉強になりました"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_sento_milk",
+      "comment": "人づて: 湯処 柚の庭の受付のおばあさん（味の不調の間も読める）。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "湯上がり、受付のおばあさんが冷蔵ケースの牛乳を並べ直していた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「うちの母はね、雪の日だけ、これを温めてカルダモンを入れたの」"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "牛乳に、カルダモンですか。どのくらい？"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「さあねえ。量ったところなんて、見たことないもの」"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "おばあさんは笑って、瓶の向きをそろえた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「でも、飲むとね、雪かきに出る気になるの」"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "そんな煙、作ってみたいです"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「煙で？ ……できるのかい、そんなこと」"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_kumicho_ginger",
+      "comment": "人づて: 神崎の店。注文が聞こえて訊く（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、神崎が生姜を浮かべた番茶を出してくれた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "さっきの注文、聞こえちゃったんですけど。煙にも、生姜を入れるんですか"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "smile",
+          "text": "耳がいいねえ。へい、ダブルアップルに、ほんの少し"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "少しって、どのくらいですか"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "normal",
+          "text": "そいつは、座ってる顔ぶれで決めやす"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "顔ぶれで"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "smile",
+          "text": "一つまみで、座の空気は変わるもんでさ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_souq_orange",
+      "comment": "人づて: スークのスパイス屋。クローブを刺したオレンジの飾り。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スパイス屋の店先に、黒い粒を刺したオレンジが、ひもで吊るしてあった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "これ、何が刺さってるんですか"
+        },
+        {
+          "speaker": "spice_merchant",
+          "face": "",
+          "text": "クローブだよ。寒い国から来た客に教わった、冬の飾りさ"
+        },
+        {
+          "speaker": "spice_merchant",
+          "face": "",
+          "text": "乾いても、長く香るんだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "顔を寄せる。オレンジの奥で、甘い香辛料が静かに立っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（食べるためじゃない組み合わせか）"
+        },
+        {
+          "speaker": "spice_merchant",
+          "face": "",
+          "text": "兄ちゃん、いい顔してるけど、それは食えないよ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "食べませんよ。……店に、飾りたいなと思って"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_naru_wafer",
+      "comment": "人づて: ドバイの宿のロビーで、なるが菓子を割っている（第4章のなるには、はじめがくだけた口調）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "なるがロビーの卓で、ウエハースを一枚、縦に割った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……何してるの"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "層を数えてる。ヘーゼルナッツのクリームと、チョコレートと、ビスケット"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "軽いのは、間の空き方がうまいからだな"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……それ、葉でもできる？"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "言うと思った。俺はもう、頭の中で三回吸った"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "どうだったか、教えてよ"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "嫌だね。お前のと並べた時に、同じだったらつまんねえだろ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "なるは、割ったウエハースの半分をこちらへ寄こした。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_naru_guess",
+      "comment": "他店で訊く: KEMURIYA。当てっこの二択（どちらでも同じ話になる）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、隣の席から甘い匂いが流れてきた。菓子みたいなのに、どこか瑞々しい。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あの、すみません。それ、何が入ってるんですか"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "え、これ？ おまかせで頼んだから、俺も知らないんだよね"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "当ててみな"
+        },
+        {
+          "type": "choice",
+          "prompt": "煙の中身について聞かれている",
+          "id": "mix_idea_naru_guess",
+          "choices": [
+            {
+              "text": "焼いたリンゴ",
+              "next": "guess_apple"
+            },
+            {
+              "text": "焼いたパイナップル",
+              "next": "guess_pineapple"
+            }
+          ]
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "パイナップルに、シナモン。輪切りを焼いて、粉を振った感じな"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……どのくらい入れてるかも、聞いていいですか"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "それは内緒。お前の好きな焼き加減と、俺のは違うだろ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（……俺なら、もう少し焦がしたいかも）"
+        }
+      ],
+      "branches": {
+        "guess_apple": [
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "惜しい。焼いた果物ってところまでは合ってる"
+          }
+        ],
+        "guess_pineapple": [
+          {
+            "speaker": "naru",
+            "face": "surprise",
+            "text": "やるな、一発か。いい鼻してんな"
+          }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "mix_idea_adam_lychee",
+      "comment": "他店で訊く: EDEN。ダブルアップルの奥のライチに気づく。アダムは自分では混ぜない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の席の煙が、いつもと違った。ダブルアップルの奥に、白い果物の気配がある。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "アダムさん。あれ、ダブルアップルだけじゃないですよね"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "……気づいたか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "何が入ってるんですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "ライチだ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "アダムさんも、混ぜるんですね"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "俺の台には混ぜない。あれは、あの客の一台だ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "アダムは奥の席を一度見て、声を落とした。"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "加減も、あの客が決めた。俺は詰めただけだ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（……詰めただけの顔には、見えないな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_minto_windmill",
+      "comment": "他店で訊く: PEPPERMINT。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ミントの店なのに、隣の席から先に届いたのは、みかんみたいな匂いだった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "みんとさん、あれって何が入ってるんですか"
+        },
+        {
+          "speaker": "minto",
+          "face": "wink",
+          "text": "ふふ、気になる？ オレンジと、ミントだよ♡"
+        },
+        {
+          "speaker": "minto",
+          "face": "smile",
+          "text": "ミントは、くるくる回す風の役なの"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "風の役、ですか"
+        },
+        {
+          "speaker": "minto",
+          "face": "normal",
+          "text": "うん。強く吹くと、みかんが飛んでっちゃうからね♪"
+        },
+        {
+          "speaker": "minto",
+          "face": "wink",
+          "text": "はじめくんなら、どのくらい吹かせる？♡"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……帰ったら、吹かせてみます"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_ageha_seeds",
+      "comment": "他店で訊く: MELTY PUFF。客の顔を見て訊く（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ソファの二人連れが、一口ごとに顔を見合わせて笑っている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あげはさん、あれって何が入ってるんですか"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "お、いいとこ見てんじゃん。キウイとパッションフルーツ"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "たまーに酸っぱい種が来るから、そのたびに顔見合わせんの"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "笑うところまで、配合なんですね"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "いや、そこはあの子らのおかげっしょ"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "誰と吸うか先に決めて、それから葉を選ぶの。その方が早いって"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_kuraudo_card",
+      "comment": "他店で訊く: 貴方ノ為ノ此ノ煙。。同じ注文が続くので訊く（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "曲が終わるたび、違う席の客が、同じ札をカウンターに置いていく。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "さっきから三人、同じ注文ですよね。何が入ってるんですか"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……カシスと、レモンと、ミント"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……薄い氷を、踏むみたいに"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "曲に合わせて、選んでるんですか"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "smile",
+          "text": "……逆。その一台に合う曲を、後から選ぶ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（一台が先で、曲が後、……この店らしい）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_shishark_iceberg",
+      "comment": "他店で訊く: SHISHARK。札の付いた一台を見て訊く（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隣の席に、サメの背びれの札を立てた一台が運ばれてきた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "これ、何が入ってるんですか"
+        },
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "ブルーベリーの海に、ペパーミントシェークの氷山じゃ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "上の雪は、バニラじゃぞ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "景色から決めてるんですか"
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "そうじゃ。先に海を見て、それから葉を探すのじゃ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "ventriloquism",
+          "text": "近づきすぎた船は、余が食う"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（船の役は、いないみたいだ）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_enmaku_lemon",
+      "comment": "他店で訊く: 煙幕（第3章・第5章）。洞吹が珍しく本当のことを言う（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隣の客が、ホースを置いて店の中を見回した。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "紅茶、誰か頼んだ？ レモンの輪切りが浮いてるやつ"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "誰も。今、君が吸ってるだけ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "洞吹さん。それ、何が入ってるんですか"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "normal",
+          "text": "これは種も仕掛けもなし。アールグレイとレモン"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "そのまんまですね"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "でも、飲み物だと思ったでしょ。仕掛けは、そこだけ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（……何に見せたいか、から作ってるのか）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_steve_bottle",
+      "comment": "他店で訊く: Smoke & Glory（第3章・第5章）。コーラは主役ではない（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の席の客が、一口吸って「しゅわっとした」と笑っている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あれ、何が入ってるんですか。コーラ……だけじゃないですよね"
+        },
+        {
+          "speaker": "steve",
+          "face": "smile",
+          "text": "ヘイ、いい質問だ。ライムとグレープフルーツ。コーラは、主役じゃない"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "主役じゃないんですか"
+        },
+        {
+          "speaker": "steve",
+          "face": "smile",
+          "text": "イエス。瓶だってそうだろ。最初に来るのは、栓が開く音だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（最初の音を、先に決めるのか）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_volk_label",
+      "comment": "他店で訊く: 鉄の煙（第3章・第5章）。卓の札を訊く（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隣の卓の札に、「十五時」とだけ書いてあった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "この札、何の印ですか"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "客の時間だ。中身は、ダブルアップルとアールグレイ"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "午後三時の客は、話しに来る。強い葉は、話の邪魔になる"
+        },
+        {
+          "speaker": "volk",
+          "face": "serious",
+          "text": "だが、紅茶だけでは早く席を立つ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（一台の中に、椅子の時間まで入ってる）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_longlong_dew",
+      "comment": "他店で訊く: 龍々水煙館。店員に訊き、王煙楼が答える。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の席の客が、一口吸うたび、しばらく目を閉じている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あちらの一台、何が入ってるんですか"
+        },
+        {
+          "speaker": "shop_clerk",
+          "face": "",
+          "text": "あれですか？ ……店主、言ってもいいんでしょうか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "隠すほどのものではないよ。朝の茶畑だ"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "ジャスミンに、ハニー。最後に、スプリングウォーターを少し"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "水の名前の葉を、最後に"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "朝露だからね。多いと、ただの雨になる"
+        },
+        {
+          "speaker": "shop_clerk",
+          "face": "",
+          "text": "私、それで三回、雨を降らせました"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "四回だね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_alley_tea",
+      "comment": "他店で訊く: 路地裏のカフェ（第4章・第5章のドバイ）。盤の席の老人のいつもの一台。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の盤の席から、焦がした砂糖のような匂いが流れてきた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あの匂い、何が入ってるんですか"
+        },
+        {
+          "speaker": "shop_clerk",
+          "face": "",
+          "text": "アールグレイに、キャラメルです。あの方の、いつもの一台です"
+        },
+        {
+          "speaker": "old_man",
+          "face": "",
+          "text": "わしの茶と、同じだ"
+        },
+        {
+          "speaker": "shop_clerk",
+          "face": "",
+          "text": "毎朝のお茶を見せてもらって、そのまま葉に置き換えたんです"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "お茶の方が、先なんですか"
+        },
+        {
+          "speaker": "old_man",
+          "face": "",
+          "text": "当たり前だ。茶は五十年、こっちは三年だ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_festa_candy",
+      "comment": "他店で訊く: FESTA（第4章）。太陽の屋台のいちご飴。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "踊り疲れた客が二人、苺の匂いのする煙で笑っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "太陽さん。あれ、何が入ってるんですか"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "excited",
+          "text": "いい鼻だ！ 日本の祭りで食べた、いちご飴！"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "normal",
+          "text": "ストロベリーに、レモン。仕上げに、コットンキャンディ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "綿あめまで。屋台が、全部入ってますね"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "smile",
+          "text": "祭りは、一つだけ選ぶのが一番むずかしい。だから、全部乗せる！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "レモンは、どこの屋台ですか"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "serious",
+          "text": "……それは、俺の気分だ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_steve_escape",
+      "comment": "好きな一台の話: スティーブ（第3章・第5章）。マウンテンミスト（レモンライム系）が好き。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、スティーブがカウンターの上で、レシピカードを一枚裏返した。"
+        },
+        {
+          "speaker": "steve",
+          "face": "smile",
+          "text": "ヘイ、ハジメ。マウンテンミストが切れた日の、俺の逃げ道だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "逃げ道、ですか"
+        },
+        {
+          "speaker": "steve",
+          "face": "normal",
+          "text": "レモンとライム。それだけ"
+        },
+        {
+          "speaker": "steve",
+          "face": "normal",
+          "text": "炭を急ぐと、ライムが先に出ちまう。そしたら、ただ酸っぱいだけだ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "二口目まで、待つんですね"
+        },
+        {
+          "speaker": "steve",
+          "face": "smile",
+          "text": "イエス。……カードは見せないぜ。そっちの逃げ道は、そっちで書け"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_enmaku_cake",
+      "comment": "好きな一台の話: 洞吹（第3章の煙幕）。入れていない菓子を連想させる一台。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、洞吹がノートの端を指で叩いた。"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "ねえ、入れてないお菓子の味がする一台、君も作ってみない？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "入れてない、お菓子ですか"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "normal",
+          "text": "僕のこの前のは、柑橘と紅茶で、焼いたレモンケーキになった、……かもね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "かも、なんですか"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "normal",
+          "text": "僕の舌ではね。人によっては、ただのレモンティーだって言われる"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "君のは、何のお菓子か言わずに出してよ。当てたいから"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_longlong_flower",
+      "comment": "好きな一台の話: 王煙楼（第4章の龍々水煙館）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、王煙楼が小さな茶杯を二つ並べた。白い花の香りが、湯気と立つ。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "茉莉花の茶だよ。本店では、これにライチを一つ浮かべる客がいる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "お茶に、果物を"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "甘い果実を、花の香りが上から包む。私の好きな組み合わせだ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "花は、どのくらい入れるんですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "それは、目の前の客に聞きなさい"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_festa_easy",
+      "comment": "好きな一台の話: 太陽（第4章のFESTA）。審査員であることには触れない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、太陽がカウンターの向こうから身を乗り出した。"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "excited",
+          "text": "ハジメ！ 俺のお祭りミックス、いちばん簡単なやつの話、する！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "いいんですか？"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "normal",
+          "text": "パイナップルに、パッションフルーツ。それだけ"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "smile",
+          "text": "甘酸っぱい、冷たい、明るい。フェスタの味だ！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "明るい味、って言い方、いいですね"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "excited",
+          "text": "お前のフェスタは、どんな味だ？ 今度、聞かせろ！"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_volk_jam",
+      "comment": "好きな一台の話: ヴォルク（第5章の東京・鉄の煙）。祖母の紅茶とジャム。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、ヴォルクが紅茶と、赤いジャムの小皿を置いた。"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "座れ。祖母のジャムだ。ラズベリー"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "舐めながら飲む、でしたよね"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "そうだ。日本では、紅茶に混ぜてロシアンティーと呼ぶらしいな"
+        },
+        {
+          "speaker": "volk",
+          "face": "serious",
+          "text": "祖母が聞いたら、怒る"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……煙なら、混ぜてもいいですか"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "煙なら、いい。だが、量は測るな。祖母の決まりだ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（ヴォルクさんに、測るなって言われる日が来るなんて）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_naru_luqaimat",
+      "comment": "好きな一台の話: なる（第5章のKEMURIYA）。ドバイの屋台の菓子を煙にしたい。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、なるがメモ帳を一枚破って、こちらへ寄こした。"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "ドバイのスークの屋台に、ルカイマットってあったろ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "蜜をかけた、揚げ団子の"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "あれ、煙にしたい。ハニーを入れるとこまでは決めた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……続きは？"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "白紙。お前なら何を足すか、先に聞いときたくてな"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "それ、俺の宿題ってこと？"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "俺のもな。どっちが先に揚がるか、だ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_eyes_closed",
+      "comment": "家シーシャ（目を閉じる）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ホースをくわえたまま、目を閉じた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（{leaf}の煙の向こうに、行ったことのない島が見える）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（この島に、あと何を植えよう。……別の夜に、考えよう）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_cream",
+      "comment": "家シーシャ（煙の形）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "吐いた煙が、皿に絞ったクリームみたいに積もって、ゆっくり崩れた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……{leaf}の煙で、ケーキ屋の窓を思い出すなんて）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（あの窓の、端に並んでたやつ。今度は、あれを煙にしてみよう）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_blanket",
+      "comment": "家シーシャ（眠気）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "眠くなってきて、ひざの毛布を肩まで引き上げた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（{leaf}の煙ごと、くるまって寝たいな）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（寝る前にちょうどいい一台、か。名前の方が、先に浮かびそうだ）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_fridge",
+      "comment": "家シーシャ（台所の音）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "台所で、冷蔵庫が低くうなった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（{leaf}を吸いながら聞くと、涼しい音だな）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（冷やした果物を、そっと出してきたみたいな煙。今度、作ってみたい）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_drop",
+      "comment": "家シーシャ（グラスのしずく）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "水を入れたグラスの外側を、しずくが一筋、流れ落ちた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（{leaf}の煙が、そこだけ冷えて固まったみたいだ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（凍らせた実みたいな一台も、いいな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_ash",
+      "comment": "家シーシャ（炭の灰）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "炭の上に、白い灰がうっすら積もっている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（下は、まだ赤い。雪の下に、何か埋まってるみたいだ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（{leaf}の上にも、何か白いものを積もらせてみたい）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_two_lights",
+      "comment": "家シーシャ（瓶の水に映る明かり）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "充電器のランプが瓶の水を緑に、時計の光が、反対側を青く染めている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（{leaf}を吸ってるのに、目だけはゼリーを食べてる気分だ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（混ざらないまま、隣り合ってる煙、……作れるのかな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_breakfast",
+      "comment": "家シーシャ（明日の朝ごはん）",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（明日の朝は、何を食べよう）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "{leaf}の煙を吐きながら、空の皿を思い浮かべる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（朝ごはんみたいな煙があったら、早起きできる気がする）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_south_wind",
+      "comment": "家シーシャ（窓の風）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "開けた窓から生ぬるい風が入って、煙を部屋の奥へ押し戻した。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（南の風だ。{leaf}が、さっきと違う顔をしてる）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（涼しいのに、暑い所の煙。……次の夜に、探してみよう）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_star",
+      "comment": "家シーシャ（窓の星。雨の夜は出ない）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "カーテンの隙間に、星が一つだけ見えた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（白くて、小さくて、ちょっとすっぱそうだ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（{leaf}から、星まで来たな。……次は、もっと遠くまで行けそうだ）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_tins",
+      "comment": "家シーシャ（葉の缶を並べる）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "缶を棚に戻しながら、{leaf}の隣に、誰を並べるか考える。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……柑橘は、三人姉妹だ。長女だけ、声が大きい）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（誰を長女にするかで、別の一台になるな）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "mix_idea_home_snow_roof",
+      "comment": "家シーシャ（食べかけの板チョコ）",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "机の隅の板チョコの銀紙が、明かりを白く返している。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（雪が積もった屋根みたいだ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（{leaf}の夜に、雪が降ったな。……続きは、また別の夜に）"
+        }
+      ]
+    }
+  ]
+}

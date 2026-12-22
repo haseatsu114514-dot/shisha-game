@@ -76,7 +76,7 @@ export function hiyoriEventPrereqsMet(id) {
   return true;
 }
 
-/** 専用ハガルと正式な締めくくりを揃えるまで、既存の恋愛／友人ルートを起動しない。 */
+/** 贈り物と正式な締めくくりを揃えるまで、既存の恋愛／友人ルートを起動しない。 */
 export function hiyoriFinaleReady() {
   const { finale, question } = hiyoriRoute();
   // 締めくくりは第5章の終わりまで（RMC04・2026-12-13 オーナー「付き合うかどうかって好感度5のイベントの最後に発生するはず

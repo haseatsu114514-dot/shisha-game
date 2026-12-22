@@ -12,7 +12,7 @@ import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { RAMUNE, giveRamune } from "../core/ramune.js";
-import { TOOL_SKINS, MOUTHPIECES, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin } from "../core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
 import { SE } from "../core/audio.js";
@@ -122,6 +122,47 @@ const noted = (prize) => prize.dupCash == null && prize.dupTicket == null ? priz
   dupText: prize.dupTicket == null ? `持っているので、中古買い取りの${yen(prize.dupCash)}を受け取った`
     : prize.dupTicket > 0 ? `持っているので、くじ券を${prize.dupTicket}枚受け取った` : `持っている（くじ券は${KUJI_TICKET_MAX}枚まで）`,
   dupShort: prize.dupTicket == null ? yen(prize.dupCash) : prize.dupTicket > 0 ? `券+${prize.dupTicket}` : "券上限" };
+
+/** ラストワン賞の付与。新箱はスキン（NIGHTSIDE「黒宵」）、引き途中の旧箱は従来の装備＋経過措置で新スキンも併せて渡す。
+ * スキンは二つ持てないので、取得済みなら代替金（旧ラストワンの売値と同額）を渡す。経過措置分に代替金は出さない。
+ * 限定台くじの台は現行の装備ラストワンのまま（スキン化は未決定）。 */
+function grantLastOne(g, box, price) {
+  const lo = box.lastOne;
+  if (!lo || box.lastOneGranted) return [];
+  box.lastOneGranted = true;
+  if (lo.type === "skin") {
+    if (ownsAnySkin(state, lo.skinId)) {
+      const cash = lo.sell || 0;
+      if (cash) addMoney(cash);
+      return [{ ...lo, dupText: `もう持っているので、代替金の${yen2(cash)}を受け取った` }];
+    }
+    // IDが不正な時も札だけは出す（代替金は出さない）。
+    claimAnySkin(state, lo.skinId);
+    return [{ ...lo }];
+  }
+  const extras = [withDupe(lo, grant(lo, price))];
+  const current = DB.kuji.grades[g.id]?.lastOne;
+  if (current?.type === "skin" && claimAnySkin(state, current.skinId)) extras.push({ ...current });
+  return extras;
+}
+
+/** 旧ラストワン装備 → 対応する黒宵スキン。旧装備はそのまま残す（没収なし） */
+const RETRO_LAST_ONE_SKINS = Object.freeze({
+  nightside_premier_hagal: "kokugen",
+  yuzuba_amaburst: "koei",
+  indigo_lid: "yoikan",
+  desert_phunnel: "gensho",
+});
+
+/** 遡及付与は一度だけ。降格で通常賞に戻った旧装備（プレミアハガル・砂金ファンネル）を
+ * 更新後に引いた分まで対象にすると、ラストワン限定の別入手経路になってしまうため。 */
+function migrateRetroLastOneSkins() {
+  if (state.flags._kuji_last_one_retro_v1) return;
+  state.flags._kuji_last_one_retro_v1 = true;
+  for (const [equipId, skinId] of Object.entries(RETRO_LAST_ONE_SKINS)) {
+    if (state.owned.includes(equipId)) claimAnySkin(state, skinId);
+  }
+}
 
 const RANKS = ["S", "A", "B", "C"];
 /** その箱に残っている玉の数（景品の番号ごと）。引き途中の箱は、その箱を作った時の景品（box.prizes）で数える */
@@ -475,6 +516,7 @@ function openKujiGuide({ g, box }) {
   if (g.bMouthpieces?.length) {
     lines.push(paragraph(`このくじでB賞を引くたびに、景品と一緒にマウスピースが1つもらえる。全${g.bMouthpieces.length}種類、各1回まで。持ち物の「シーシャ用品」で見た目だけを変えられる。`));
   }
+  if (box.lastOne?.type === "skin") lines.push(paragraph(`最後の1玉を引くと、ラストワン賞の限定スキンがもらえる。もう持っている時は、代替金${yen2(box.lastOne.sell || 0)}に替わる。`));
   if (firstBOffer(g)) lines.push(paragraph("この店で初めてB賞を引くと、火種1つと基本経験値20がもらえる。補充や周回をまたいでも、各店で一度だけ。"));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
   for (const rank of RANKS.slice(1)) {
@@ -495,6 +537,7 @@ function openKujiGuide({ g, box }) {
 
 /** ショップの「くじ」タブの中身。shop はその店（grades を参照） */
 export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(state)) {
+  migrateRetroLastOneSkins();
   const view = currentRows = {};
   const session = state, boxes = state.kuji;
   const { chapter, day, slot, phase } = state;
@@ -644,7 +687,7 @@ function takeTicket(g, box, pay = "money") {
   if (skin && claimSkin(state, skin.id)) shown = { ...shown, aSkin: skin.id };
   const tip = prize.rank === "B" && nextMouthpiece(state, g);
   if (tip && claimSkin(state, tip.id)) shown = { ...shown, bMouthpiece: tip.id };
-  const extras = (last && box.lastOne ? [box.lastOne] : []).map((ex) => withDupe(ex, grant(ex, price)));
+  const extras = last && box.lastOne ? grantLastOne(g, box, price) : [];
   if (last) {
     const gift = settleGrowth()?.claimed.find(({ grade }) => grade === g.id);
     if (gift && extras.length) extras[0] = { ...extras[0], hidane: gift.parts };

@@ -762,6 +762,21 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => document.querySelector(".vt-hud .vt-money")?.textContent === "12,345");
     assert.equal(await page.locator(".vt-bar.st").getAttribute("aria-label"), "体力 0%");
     assert.equal(await page.locator(t("vt-chip-lime")).getAttribute("aria-label"), "LIME（未読99件）");
+    // 長い日付（第4章の出発前の夜）と6桁の所持金が重なっても、画面の外へ出たり重なったりしない（PFM14）。
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const { updateHud } = await import("./js/daily/hud.js");
+      state.money = 200150;
+      updateHud();
+    });
+    await page.waitForFunction(() => document.querySelector(".vt-hud .vt-money")?.textContent === "200,150");
+    const row = await page.evaluate(() => {
+      const small = document.querySelector(".vt-where small");
+      small.textContent = "出発前 1日目・夜";
+      const box = selector => document.querySelector(`.vt-hud ${selector}`).getBoundingClientRect();
+      return { width: innerWidth, where: box(".vt-where").right, pill: [box(".vt-pill").left, box(".vt-pill").right], money: box(".vt-money").right, stamina: box(".vt-bar.st").width };
+    });
+    assert(row.where <= row.pill[0] && row.pill[1] <= row.width && row.money < row.pill[1] && row.stamina >= 14, JSON.stringify(row));
     await page.keyboard.press("m");
     await waitScene(page, "sheet");
     await page.keyboard.press("Escape");
@@ -1576,6 +1591,83 @@ await suite(suiteName, async (runCheck) => {
     }
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  // #5938: DAY7はスミさんに背中を押され、地図の「VS」を自分で押してなるに挑む。料金が足りない日でも挑める。
+  for (const [skill, size] of [["good", TALL.viewport], ["burn", { width: 320, height: 568 }]]) await check(`ch1-naru-duel-from-map-${skill}`, async (page) => {
+    await arm(page);
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 7, slot: 0, money: 1000, stamina: 80, weatherSeed: 4 });
+      Object.assign(s.flags, { _morning_7: true, _errand_scout_done: true, _day1_shift_ended: true, _delivery_adam_done: true, _delivery_minto_done: true,
+        _delivery_report_done: true, _c_station_registered: true, _ch1_day3_kannon_done: true, _lime_tut: 1, _lime_opened: true, _met_naru: true,
+        _tutorial_done: true, _ev_first_practice: true, _ev_salaryman: true, _ev_day5: true, _hiyori_meeting_done: true,
+        _tsumugi_contest_research: true, _tsumugi_contest_progress: true, _vertical_map_tutorial_done: true, _award_tutorial: 4 });
+      for (const id of ["sumi", "naru", "adam", "minto", "tsumugi"]) s.met[id] = true;
+      s.owned.push("home_rig_set");
+      s.flavors.push("blueberry", "mint", "double_apple");
+      Object.assign(s.flavorStock, { blueberry: 50, mint: 50, double_apple: 50 });
+      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
+      core.save(); core.load();
+      const vn = await import("./js/vn/engine.js");
+      vn.vnTest.turbo = true;
+      const ch1 = await import("./js/chapters/ch1.js");
+      window.duelScenes = [];
+      ch1.setupHooks();
+      const enter = vn.hooks.onEnter;
+      ch1.resumeGame().catch(error => { window.dailyError = String(error.stack || error); });
+      const resumed = vn.hooks.onEnter || enter;
+      vn.hooks.onEnter = (id, scene) => { window.duelScenes.push(id); resumed?.(id, scene); };
+    });
+    const progress = () => page.evaluate(async () => {
+      const { day, slot, stamina, money, flavorStock } = (await import("./js/core/state.js")).state;
+      return { day, slot, stamina, money, flavorStock: { ...flavorStock } };
+    });
+    const before = await progress();
+    const guide = page.locator(t("vt-map-tutorial"));
+    const card = guide.locator(".vtc-tut-card");
+    // 案内は画面に収まり、説明する札を隠さない。最後の段まで進めて閉じる。
+    const readGuide = async (expected) => {
+      await guide.waitFor({ timeout: 60000 });
+      for (const [i, text] of expected.entries()) {
+        await page.waitForFunction(index => document.querySelector('[data-test="vt-map-tutorial"]')?.dataset.index === String(index), i + 1);
+        assert.match((await card.innerText()).replace(/\s+/g, ""), text);
+        const box = await card.boundingBox();
+        assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= size.width && box.y + box.height <= size.height, JSON.stringify(box));
+        if (i < expected.length - 1) await guide.locator(".vtc-tut-next").tap();
+      }
+      await guide.locator(".vtc-tut-go").tap();
+      await guide.waitFor({ state: "detached" });
+    };
+    await readGuide([/「VS」を押すと.*勝負を挑める/, /常連3人に選んでもらう/, /お金も葉も減らない.*また挑める/, /まずはなるだ/]);
+    const badge = page.locator(t("vt-battle"));
+    assert.equal(await page.locator('.vt-pin[data-spot="naru"]').getAttribute("aria-current"), "true");
+    assert.match(await page.locator(".vt-map-objective").innerText(), /なるに挑む/);
+    assert.equal(await badge.isEnabled(), true, "一台勝負に客席の料金は要らない");
+    await badge.tap();
+    await page.locator('.vt-duel[data-rival="naru"]').waitFor();
+    assert.doesNotMatch(await page.locator('.vt-duel[data-rival="naru"]').innerText(), /ノート/);
+    await page.evaluate(async skill => { (await import("./js/craft/session.js")).craftTest.auto = skill; }, skill);
+    await page.locator(t("vt-battle-go")).tap();
+    const last = skill === "good" ? /勝利済み/ : /「VS」からまた挑める/;
+    await readGuide([last, /ほかの店主とも.*勝負の約束/, /その店の札にも「VS」/, /教えてもらえる技/]);
+    const after = await page.evaluate(async () => {
+      const { state, peekInterruptedSaveEntry, peekSave } = await import("./js/core/state.js");
+      const saved = peekInterruptedSaveEntry()?.data ?? peekSave();
+      return { error: window.dailyError, scenes: window.duelScenes, records: [state, saved].map(s => ({ win: s.flags._battle_wins?.naru, chapter: s.flags._battle_chapter_wins?.naru,
+        result: s.flags._ch1_mid.match.result, done: s.flags._ev_midcheck, queued: s.deferredNightEvents.length })) };
+    });
+    const win = skill === "good";
+    const record = { win: win || undefined, chapter: win ? 1 : undefined, result: win ? "win" : "lose", done: true, queued: 0 };
+    assert.deepEqual(after.records, [record, record]);
+    assert.equal(after.error, undefined);
+    for (const id of ["remake_naru_duel_open", "remake_naru_duel_review"]) assert.equal(after.scenes.filter(scene => scene === id).length, 1, id);
+    assert.deepEqual(await progress(), before, "行動・体力・お金・葉は使わない");
+    await page.locator('.vt-pin[data-spot="naru"] .vt-pin-hit').evaluate(node => node.click());
+    await badge.waitFor();
+    assert.equal(await badge.isEnabled(), !win, "勝てば「勝利済み」、負ければ約束を待たずに挑み直せる");
+    assert.equal(await guide.count(), 0, "案内は一度だけ");
+  }, { ...TALL, viewport: size, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   // #5515 採用案01: 同じ進行・天気の判定を使い、地図の画像と看板位置だけを変更する。
   for (const [weather, weatherSeed, sky] of [["sun", 0, ""], ["cloud", 1, "overcast_"], ["rain", 2, "rain_"]]) {
     for (const slot of [0, 1]) {
@@ -1606,7 +1698,11 @@ await suite(suiteName, async (runCheck) => {
             await page.locator(".vt-map.overview").waitFor();
             await page.locator(t("vt-pin-shop")).tap();
             await pad(page, "down");
-            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "tonari");
+            // #5959 で Dr.fookah は商店街の中へ移った。その真下は C.STATION。
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "c_station");
+            await page.locator(t("vt-chip-wide")).tap();
+            await page.locator(".vt-map.overview").waitFor();
+            await page.locator(t("vt-pin-tonari")).tap();
             // tonariのすぐ北東は観音堂。距離を優先し、押した経路を逆順にはたどらない。
             await pad(page, "up");
             assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "kannon");
@@ -2273,7 +2369,7 @@ await suite(suiteName, async (runCheck) => {
     const saved = await page.evaluate(async () => {
       const { newGame, save, SAVE_KEY } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", day: 5, stamina: 60, recipes: { sumi_basic: { day: 3 } } });
+      Object.assign(s, { phase: "daily", day: 5, stamina: 60 });
       s.pendingInvite = { day: 6, slot: 0, sender: "sumi", event: "__sumi_baito__" };
       s.owned.push("suyaki_hagal", "kumogama_phunnel", "suyaki_minto");
       save({ force: true, quiet: true });
@@ -2404,7 +2500,7 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", chapter: 3, day: 5, recipes: { sumi_basic: { day: 3 } } });
+      Object.assign(s, { phase: "daily", chapter: 3, day: 5 });
       s.owned.push("home_rig_set", "stand_stainless", "stand_custom");
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu({ canSave: () => true });
@@ -2452,7 +2548,7 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, recipes: { sumi_basic: { day: 3 } } });
+      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, flavors: ["double_apple"] });
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu();
     });
@@ -2475,6 +2571,7 @@ await suite(suiteName, async (runCheck) => {
     await control("menu-group-shisha").tap();
     await control("menu-equipment-types").tap();
     await control("menu-group-recipes").tap();
+    await control("sample-leaf-double_apple").tap();
     const recipe = control("recipe-sumi_basic");
     await recipe.scrollIntoViewIfNeeded();
     const body = page.locator('.vt-sheet-pane[data-kind="menu"] .rs-body');
@@ -3343,7 +3440,15 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await shortcut.textContent(), /火種合計\s*0/, "手帳に戻ると残数が更新される");
     await shortcut.tap();
     await page.locator('.vb-node[data-id="B1"][data-status="unlocked"]').waitFor();
-    await back.tap();
+    // 閉じた直後（外枠が切り替わる前）に別のマスを押しても、無くなった盤を描こうとして例外にならない（PFM12）。
+    await page.evaluate(async close => {
+      const { boardControl } = await import("./js/daily/growth-board-session.js");
+      const nodes = document.querySelector(".vb-node").parentElement;
+      document.querySelector(close).click();
+      const turn = () => new Promise(resolve => { const { port1, port2 } = new MessageChannel(); port1.onmessage = resolve; port2.postMessage(0); });
+      while (boardControl()) await turn();
+      nodes.querySelector('.vb-node:not([aria-pressed="true"])').click();
+    }, t("vt-board-close"));
     await shortcut.waitFor();
     await pressA(page);
     await waitScene(page, "map");
@@ -6468,9 +6573,7 @@ await suite(suiteName, async (runCheck) => {
       s.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
       s.equip.charcoal = "cube_charcoal";
       s.flags._coal_cube_learned = true;
-      s.recipes = { sumi_basic: { day: 2 }, lime_second_puff: { day: 3, home: true } };
-      // 研究ノート（HSN05・HSN06）: 白桃ソルベは近かった（ピーチが足りない）。名前はまだ出さない
-      s.flags._home_research = { peach_sorbet: { level: "near", short: "peach", long: "mint", mix: { peach: 7, mint: 5 }, day: 19 } };
+      s.ownRecipes = [{ id: "own_1", name: "週末の夜", mix: { double_apple: 7, mint: 5 }, day: 12 }];
       core.save();
       (await import("./js/core/ui.js")).clearScreen();
       window.homeDone = null;
@@ -6495,19 +6598,8 @@ await suite(suiteName, async (runCheck) => {
     const parts = await inspectHomeRig(page, "tabletop");
     assert.equal(await tableRain.locator(".weather-drop").count(), 20);
     await page.setViewportSize(TALL.viewport);
-    // 必要なときだけノートを開く。気づきを見せ、発見数や未発見の名前は伏せる。
-    const notebook = page.locator(t("vt-home-notebook"));
-    assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
-    await notebook.tap();
-    await page.locator(t("vt-home-research")).waitFor();
-    const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
-    assert.match(research, /研究ノート/);
-    assert.doesNotMatch(research, /見つけたレシピ|発見数|[0-9]+[／/][0-9]+/);
-    assert.equal(await page.locator(t("vt-home-found")).count(), 0);
-    assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*ピーチをもう少し足したら/);
-    assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
-    await notebook.tap();
-    assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
+    // 研究ノートは廃止（RCE08）。台の名前だけを出す
+    assert.equal(await page.locator(".vth-caption > *").count(), 1);
     assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /linear-gradient/);
     assert.equal(await page.locator(t("vt-home-shisha-craft")).count(), 1, "the visual refresh retains the craft route");
     assert.match(await page.locator(t("vt-home-page")).textContent(), /キューブ炭3個/);
@@ -6516,8 +6608,10 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-home-shisha-recipe")).tap();
     await page.locator(t("vt-home-recipes")).waitFor();
     await checkHome("recipes");
-    assert.equal(await page.locator(`${t("vt-home-recipes")} button`).count(), 2);
-    await page.locator(`${t("vt-home-recipes")} button`).first().tap();
+    // 手元の4種の葉だけで作れるサンプルが並ぶ
+    for (const id of ["sumi_basic", "lime_second_puff"]) assert.equal(await page.locator(t(`vt-home-recipe-${id}`)).count(), 1, id);
+    assert.equal(await page.locator(t("vt-home-recipe-peach_sorbet")).count(), 0);
+    await page.locator(t("vt-home-recipe-sumi_basic")).tap();
     await page.locator(t("vt-home-recipe-confirm-back")).waitFor();
     await checkHome("confirm");
     assert.equal(await page.locator(".vth-uses li").count(), 2);
@@ -6540,9 +6634,8 @@ await suite(suiteName, async (runCheck) => {
     for (const [id, grams] of [["mint", 6], ["double_apple", 4], ["lemon", 2]]) {
       for (let i = 0; i < grams; i++) await page.locator(t(`vt-home-leaf-${id}`)).tap();
       assert.equal(await page.locator(`${t(`vt-home-leaf-${id}`)} .vth-leaf-g`).textContent(), `${grams}g`, `${id}: each tap adds one gram`);
-      // ダブルアップル＋ミントはレシピ帳の組み合わせ。レモンを足すと、どのレシピでもない組み合わせに戻る
-      if (id === "double_apple") await page.waitForFunction(() => document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind === "book");
-      if (id === "lemon") await page.waitForFunction(() => !document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind);
+      // 名前をつけた一杯と同じ葉になった時だけ一言。レモンを足すと消える。サンプルレシピとの一致は知らせない（RCE08）
+      assert.equal(await page.locator(t("vt-home-memo")).textContent(), id === "double_apple" ? "オリジナル「週末の夜」と同じ葉" : "");
     }
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
     assert.match((await page.locator(t("vt-home-total")).textContent()).replace(/\s+/g, ""), /^12／12g$/);
@@ -6996,4 +7089,33 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(after[5], { c_station: 3, cafe: 4, naru: 2 }, "実行を選んだ1回だけ記録");
     assert.equal(await page.evaluate(() => window.__remake.state.growth.today.learned.cafe), 24 + 10, "4回目は基本EXPのみ8割");
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
+  // 問いの見出しは1行固定で、14字以上だと画面の右で切れていた（PFM08）。タイトルの小窓・帯のない小窓・斜めの帯の3つで見る。
+  for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
+    await check(`dialog-title-fits-${viewport.width}`, async (page) => {
+      const fits = async (title, body) => {
+        await page.evaluate(async ([title, body]) => {
+          const { modal } = await import("./js/core/ui.js");
+          void modal({ title, body, options: [{ label: "もう一度試す", value: true, primary: true }, { label: "戻る", value: null, test: "long-title-back" }] });
+        }, [title, body]);
+        const back = page.locator(t("vt-long-title-back"));
+        await back.waitFor();
+        const rows = await page.locator(".vt-shell .vt-name b").evaluate((el, title) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return { text: el.textContent === title, rows: [...range.getClientRects()].map(r => [r.left, r.right]), width: innerWidth };
+        }, title);
+        assert(rows.text, title);
+        assert(rows.rows.length <= 2, `${title}: 見出しは2行まで`);
+        assert(rows.rows.every(([left, right]) => left >= 0 && right <= rows.width - 8), `${title}: 画面の中に収まる ${JSON.stringify(rows)}`);
+        await back.tap();
+        await back.waitFor({ state: "detached" });
+      };
+      await fits("中断したところから続けますか？", "第1章 DAY 5・夜");
+      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
+      await setupDaily(page, { day: 5 });
+      await fits("オートセーブできませんでした", "");
+      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
+    }, { ...TALL, viewport, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+  }
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

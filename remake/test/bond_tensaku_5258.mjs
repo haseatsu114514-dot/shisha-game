@@ -68,12 +68,12 @@ const pureFunction = (path, name) => {
   assert(!/恋|好きだ/.test([reply.text, ...texts(Object.values(revisit.branches).flat())].join("")), "no romance in the replies");
 }
 
-// ましろ: 友人の後日談一本目（専用ハガル所持の回だけ）の終わりに二行。
+// ましろ: 友人の後日談一本目（贈り物を受け取った回だけ）の終わりに二行。
 {
   const after = scene("bond_after", "bond_after_mashiro_1");
   assert.deepEqual(texts(after.lines).slice(-3), ["うん。……ムカイさんには、二番目にあげよっか",
-    "洗って乾かしたハガルの底に、三つの傷。隣に、俺の手で一つ足した。", "……ふふ。四つ目、ちょっと大きいねぇ"]);
-  assert.match(source("core/bond-after.js"), /\{ id: "bond_after_mashiro_1", requires: "suyaki_mashiro" \}/);
+    "マウスピースのケースに、三つの傷。隣に、俺の手で一つ足した。", "……ふふ。四つ目、ちょっと大きいねぇ"]);
+  assert.match(source("core/bond-after.js"), /\{ id: "bond_after_mashiro_1", requiresGift: true \}/);
 }
 
 // 太陽 ♥3（ch5_taiyo_bond_5）: 二卓を任される前に椅子の写真。頼まれた記録（連絡先の交換）が無い旧保存は別の一言。

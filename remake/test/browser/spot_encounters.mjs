@@ -79,7 +79,6 @@ await suite("spot-encounters", async check => {
         const grown = Object.entries(E.core.state.stats).filter(([key, value]) => value > stats[key])
           .map(([key, value]) => [key, value - stats[key]]);
         rows.push({ trace: E.trace, lines: E.lines(), cost: money - E.core.state.money, grown, xp: (E.core.state.growth?.xp || 0) - xp,
-          memories: Object.keys(E.core.state.recipes).filter(id => E.core.state.recipes[id].memory),
           firstAffinity: E.core.state.affinity.uezono || 0 });
       }
       return { rows, notes: Object.keys(E.core.state.flags).filter(key => /^_(note_idea|cafe_recall)_/.test(key)), board: (await import("./js/core/growth-mode.js")).growthEnabled(), unchanged: before === E.relationship(), met: E.core.state.met.uezono,
@@ -93,9 +92,6 @@ await suite("spot-encounters", async check => {
     assert.equal(r.rows[1].trace[0], "cafe_naru_break");
     assert.equal(r.rows[3].trace[0], "cafe_uezono_break");
     assert.equal(r.rows[5].trace[0], "cafe_master_quiz");
-    for (const [visit, id] of [[1, "mix_102"], [2, "mix_056"], [6, "mix_118"]]) {
-      assert.equal(r.rows.findIndex(row => row.memories.includes(id)) + 1, visit, id);
-    }
     assert(r.rows[3].lines.some(t => t.includes("シーシャ情報サイト『HOOKAH PRESS』の編集長")));
     for (const n of [2, 4, 6, 7]) assert(!/naru|uezono|master/.test(r.rows[n].trace[0]));
     assert(r.rows.every(row => row.cost === 800));
@@ -356,14 +352,13 @@ await suite("spot-encounters", async check => {
     });
   }
 
-  await run("eden-delivery-menu-regulars-and-recipe-memory", async page => {
+  await run("eden-delivery-menu-regulars-and-memory", async page => {
     await setup(page);
     const r = await page.evaluate(async () => {
       E.core.state.flags._delivery_adam = true; await E.vn.play("ch1_adam_first"); const first = E.lines();
       E.clear(); await E.vn.play("ch1_adam_second"); const second = E.lines();
       E.clear(); await E.vn.play("ch1_adam_group_soutoku");
-      return { first, second, regulars: E.lines(), memories: E.core.state.relationshipMemories,
-        recipe: E.core.state.flags._note_recipe_hint_apple_pie };
+      return { first, second, regulars: E.lines(), memories: E.core.state.relationshipMemories };
     });
     assert(r.first.some(t => t.includes("この袋、どこで")));
     assert(r.first.some(t => t.includes("在庫は、ダブルアップル")), "Adam tells the visitor which flavor is in stock");
@@ -372,7 +367,7 @@ await suite("spot-encounters", async check => {
     assert(r.second.some(t => t.includes("今は十種類")) && r.second.some(t => t.includes("熱の入り方")));
     assert(r.second.some(t => t.includes("ミントなど、数種類")));
     assert(r.regulars.some(t => t.includes("変わり種")) && r.regulars.some(t => t.includes("そこは変わらない")));
-    assert(r.recipe && r.memories.includes("adam_origin") && r.memories.includes("adam_blend"));
+    assert(r.memories.includes("adam_origin") && r.memories.includes("adam_blend"));
   });
 
   for (const [platform, options] of [["pc", {}], ["touch", touch]]) {
