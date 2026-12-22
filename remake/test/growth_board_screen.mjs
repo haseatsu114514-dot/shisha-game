@@ -340,7 +340,8 @@ for (const preference of ["classic", "new"]) {
   assert.equal(panelContext.boardFaceUrl("tsumugi"), preference === "new" ? "img/ui/growth_board/faces/new/tsumugi.webp" : "img/ui/growth_board/faces/tsumugi.webp");
   assert.equal(panelContext.boardFaceUrl("hajime"), "img/ui/growth_board/faces/hajime.webp");
 }
-assert.notDeepEqual(frames.new.tsumugi.eye, frames.classic.tsumugi.eye, "new artwork uses its own coordinates");
+// つむぎ・りおは旧デザインを消し、旧版の置き場にも同じ絵を置いている（2026-12-22）。新旧で絵が違うみんとで確かめる。
+assert.notDeepEqual(frames.new.minto.eye, frames.classic.minto.eye, "new artwork uses its own coordinates");
 core.config.portraitStyle = "new";
 assert.equal(data.portraitInfo("rio", "normal").style, "new", "Rio has new artwork");
 assert.equal(panelContext.boardFaceUrl("rio"), "img/ui/growth_board/faces/new/rio.webp", "new artwork: new card face");

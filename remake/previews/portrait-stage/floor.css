@@ -470,7 +470,6 @@
 .fl-rank { display: grid; place-items: center; height: 2.3rem; width: 2.2rem; font-size: 1.45rem; font-weight: 900; color: #2a1634;
   background: linear-gradient(#fff5d4, #efaf4e); clip-path: polygon(0 0,100% 0,100% 80%,50% 100%,0 80%); }
 .fl-rank:empty { display: none; }
-.fl-rank:not(:empty) + .fl-sales > .ic { display: none; }
 .fl-table:is([data-need="order"],[data-need="bill"],[data-need="care"],[data-phase="prep"]) .fl-patience {
   position: absolute; pointer-events: none; left: 12%; bottom: .18rem; height: .26rem; width: 76%;
   border-radius: 2rem; background: linear-gradient(to right, var(--meter, #8af2bb) var(--remaining), #120923 var(--remaining));

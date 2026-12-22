@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { COSTUME_KEYS, resolvedCostumeKey } from "../js/trpg/costumes.js";
+import { assertOneHead } from "./lib/trpg_heads.mjs";
 import { FACE_FRAC, EYE_Y, NPC_FRAMES, PORTRAIT_FRAMES, EXTRA_PORTRAIT_FRAMES, circleFaceStyle, costumeIconStyle, faceIconStyle, npcBustStyle, npcFaceFrame, portraitFaceFrame } from "../js/trpg/face-crops.js";
 
 const frames = JSON.parse(await readFile(new URL("../img/ui/trpg/costumes/frames.json", import.meta.url), "utf8"));
@@ -45,7 +46,7 @@ test("costume hair gaps follow the art across portrait sizes without cutting eye
     const { face, file, src } = frame;
     const clip = clipHairGaps({}, face).clipPath;
     assert.equal(costumeIconStyle(frame).clipPath, clip, file);
-    assert.equal(bustFrameStyle(face, frame.character).clipPath, clip, file);
+    assert.equal(bustFrameStyle(face).clipPath, clip, file);
     if (!face.hair_gaps) {
       assert.equal(clip, undefined, file);
       continue;
@@ -105,32 +106,21 @@ test("circleFaceStyle fills the parent with the crop and keeps the face centered
   assert.ok(side < 400, `samechan crop side ${side}`);
 });
 
-// オーナー 2026-11-13「キャラの拡大率とかなんか統一感がまだない。アイコンにした時とか並べた時に」（TRF26）
-test("costume busts: one character keeps nearly one zoom across costumes, and every cast member lands on the shared frame", async () => {
-  const { BUST, bustTypicalWidths, bustCheekWidth } = await import("../js/trpg/face-crops.js");
-  const keyed = Object.fromEntries(frames.map(f => [`${f.scenario}/${f.character}/${f.role_id}`, { face: f.face }]));
-  const typical = bustTypicalWidths(keyed);
-  assert.deepEqual(Object.keys(typical).sort(), [...new Set(frames.map(f => f.character))].sort());
-  const zooms = {}, raw = {};
-  for (const f of frames) {
-    const cheek = bustCheekWidth(f.face, f.character, typical[f.character]);
-    assert.ok(cheek > 0 && Number.isFinite(cheek), f.file);
-    // The zoom is how many times the art is enlarged so the cheeks fill BUST.face of the card.
-    (zooms[f.character] ||= []).push(BUST.face * f.src[0] / cheek);
-    (raw[f.character] ||= []).push(BUST.face * f.src[0] / f.face.w);
+// オーナー 2026-11-13「キャラの拡大率とかなんか統一感がまだない。アイコンにした時とか並べた時に」（TRF26）、
+// 2026-12-22「キャラごとに拡大率違うのも気になる　頭の位置とかサイズ」（TRG09）
+test("costume busts: every head has one height, one crown and chin line, and one centre on every card", async () => {
+  const { BUST, bustFrameStyle } = await import("../js/trpg/face-crops.js");
+  for (const { face, file } of frames) {
+    const [x, crown, chin] = face.head;
+    assert.ok(crown < face.eye_y - 60 && chin > face.eye_y + 20, file + " head encloses the eyes");
+    assert.ok(Math.abs(x - face.cx) < 40, file + " head centre is near the face");
   }
-  for (const [id, list] of Object.entries(zooms)) {
-    const spread = Math.max(...list) / Math.min(...list), before = Math.max(...raw[id]) / Math.min(...raw[id]);
-    assert.ok(spread <= 1.18, `${id}: the same character is drawn at ${spread.toFixed(2)}x different sizes across costume cards`);
-    assert.ok(spread <= before + 1e-9, `${id}: the damping never widens the spread`);
-  }
-  // 測った頬の幅だけで決めていた時は、はじめの札は 1.4 倍以上ばらついていた。
-  assert.ok(Math.max(...raw.hajime) / Math.min(...raw.hajime) > 1.4);
-  // A character with a single measured costume, or one missing from the table, falls back to its own measurement.
-  assert.equal(bustCheekWidth({ w: 90 }, "nobody", undefined), 90);
-  assert.equal(bustCheekWidth({ w: 90 }, "nobody", 90), 90);
-  // The eye line leaves room for the hair above it: the top of the head is not cut off for an ordinary haircut.
-  assert.ok(BUST.eye >= 0.38 && BUST.eye <= 0.45 && BUST.face > 0.2 && BUST.face < 0.3 && BUST.damp > 0 && BUST.damp < 1);
+  // 宣言・表紙・キャラ作成の札（高さ÷幅は 1.25 前後）
+  assertOneHead(frames, bustFrameStyle, 1.25);
+  // 測っていない絵は、頬の幅と目の高さで合わせる。
+  const plain = bustFrameStyle({ cx: 448, eye_y: 200, w: 90 });
+  assert.ok(Math.abs(parseFloat(plain.width) - BUST.face * 896 / 90 * 100) < 1e-6);
+  assert.equal(plain.top, BUST.eye * 100 + "%");
 });
 
 test("NPC frames share the standard circular crop metrics and speaker bust framing", async () => {
@@ -159,7 +149,7 @@ test("NPC frames share the standard circular crop metrics and speaker bust frami
 });
 
 test("extended cast (sai, regulars), regular-table costume aliases, speaker bust framing, and expression shifts share one eye line and center", async () => {
-  const { bustTypicalWidths, bustFrameStyle, PORTRAIT_FACE_SHIFTS } = await import("../js/trpg/face-crops.js");
+  const { bustFrameStyle, bustAnchor, PORTRAIT_FACE_SHIFTS } = await import("../js/trpg/face-crops.js");
   const { portraitBoxStyle } = await import("../js/trpg/presentation.js");
   const manifest = JSON.parse(await readFile(new URL("../data/manifest.json", import.meta.url), "utf8"));
   for (const style of ["classic", "new"]) {
@@ -175,17 +165,15 @@ test("extended cast (sai, regulars), regular-table costume aliases, speaker bust
   }
   assert.equal(resolvedCostumeKey("regular-harbor", "hajime", "sailor"), "ordinary-cup/hajime/sailor");
 
-  const keyed = Object.fromEntries(frames.map(f => [`${f.scenario}/${f.character}/${f.role_id}`, f]));
-  const typical = bustTypicalWidths(keyed);
   for (const f of frames) {
-    const st = bustFrameStyle(f.face, f.character, typical[f.character], { faceFrac: 0.24, eyeFrac: 0.4, forImg: true });
+    const { cx, eyeY } = bustAnchor(f.face), st = bustFrameStyle(f.face, { faceFrac: 0.24, eyeFrac: 0.4, forImg: true });
     for (const [width, height] of [[232, 318], [0.86 * 318, 318]]) {
       const wPx = width * parseFloat(st.width) / 100;
-      const figTop = height * parseFloat(st.top) / 100 - (f.face.eye_y - f.face.figtop) * (wPx / f.src[0]);
+      const figTop = height * parseFloat(st.top) / 100 - (eyeY - f.face.figtop) * (wPx / f.src[0]);
       assert.ok(figTop >= 0, `${f.file} head/hat clipped in ${width}x${height} dock: ${figTop}`);
     }
     const match = /translate\(-([\d.]+)%,/.exec(st.transform);
-    assert.ok(match && Math.abs(parseFloat(match[1]) - (f.face.cx / f.src[0] * 100)) < 0.01);
+    assert.ok(match && Math.abs(parseFloat(match[1]) - (cx / f.src[0] * 100)) < 0.01);
   }
 
   for (const id of [...CAST, "sai", "regulara", "regularb"]) {
@@ -211,7 +199,7 @@ test("round icons resolve the displayed style and expression before positioning 
 
 test("large TRPG portraits keep wide hair and tall costume headwear inside their frames", async () => {
   const { portraitBoxStyle } = await import("../js/trpg/presentation.js");
-  const { bustFrameStyle, bustTypicalWidths } = await import("../js/trpg/face-crops.js");
+  const { bustFrameStyle } = await import("../js/trpg/face-crops.js");
   const manifest = JSON.parse(await readFile(new URL("../data/manifest.json", import.meta.url), "utf8"));
   const project = (style, x, y, ratio = 1) => {
     const [tx, ty] = style.transform.match(/-?[\d.]+/g).map(Number);
@@ -226,13 +214,12 @@ test("large TRPG portraits keep wide hair and tall costume headwear inside their
     portraitBoxStyle(manifest, "tsumugi", { face }));
 
   const keyed = Object.fromEntries(frames.map(f => [`${f.scenario}/${f.character}/${f.role_id}`, f]));
-  const typical = bustTypicalWidths(keyed);
   const costumeKey = "moonflower-encore/ageha/kirara";
-  const kirara = bustFrameStyle(keyed[costumeKey].face, "ageha", typical.ageha, { costumeKey, faceFrac: 0.24 });
+  const kirara = bustFrameStyle(keyed[costumeKey].face, { costumeKey, faceFrac: 0.24 });
   assert.ok(project(kirara, 233, 204)[0] >= 0.02 - 1e-9);
   assert.ok(project(kirara, 712, 204)[0] <= 0.98 + 1e-9);
-  for (const [key, { face: costumeFace, character }] of Object.entries(keyed)) {
-    const cutIn = bustFrameStyle(costumeFace, character, typical[character], { costumeKey: key, boxAspect: 1 });
+  for (const [key, { face: costumeFace }] of Object.entries(keyed)) {
+    const cutIn = bustFrameStyle(costumeFace, { costumeKey: key, boxAspect: 1 });
     assert.ok(project(cutIn, costumeFace.cx, costumeFace.figtop)[1] >= -1e-9, key + " crown is visible");
   }
 });

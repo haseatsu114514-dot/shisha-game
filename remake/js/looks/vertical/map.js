@@ -22,6 +22,7 @@ import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
+import { createMapLights } from "./map-lights.js";
 import { playPreview } from "./map-play-preview.js";
 import { awardTutorial } from "./award-tutorial.js";
 import { stationRumorLabel } from "../../daily/station-rumors.js";
@@ -223,7 +224,9 @@ export function createMapScene(frame) {
   const mapImg = el("img.vt-map-img", { alt: "", draggable: "false" });
   const pins = el("div.vt-map-pins");
   const rain = el("div.vt-weather", { "aria-hidden": "true", hidden: true });
-  pan.append(mapImg, rain, pins);
+  // 行ける店と街の目印の周りを明るく残す（#5948 指摘15）。雨と看板の下に置く
+  const lights = createMapLights();
+  pan.append(mapImg, lights.canvas, rain, pins);
   const view = el("div.vt-map", { dataset: { test: "vt-map" } }, [pan]);
   const guide = el("div.vt-guide", { hidden: true, dataset: { test: "vt-map-guide" } });
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
@@ -604,8 +607,7 @@ export function createMapScene(frame) {
     const who = primary?.name || pin.area || pin.name;
     // 解放直後の紹介（#5247）を読み終えたら、普段は施設の効果を短く見せる。
     const summary = (fresh && spotDef(pin.id)?.desc) || facilitySummary(pin) || pin.summary || pin.shopAction?.sub;
-    const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
-    const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
+    const type = el("span.vt-dest-type", { text: DESTINATION_LABELS[pin.category][1] });
     name.dataset.category = pin.category;
     const buttons = [];
     if (!battleButton.hidden) buttons.push(battleButton);
@@ -719,7 +721,7 @@ export function createMapScene(frame) {
     if (sig === sheetSig) return;
     sheetSig = sig;
     sheet.replaceChildren(
-      el("header", { html: `${icon("list")}<span>行き先</span>` }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; renderSelection(); } })]),
+      el("header", { html: "<span>行き先</span>" }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; renderSelection(); } })]),
       el("div.vt-rows", rows.map((pin) => el(`button.vt-row${pin.off || pin.closed ? ".closed" : ""}`, {
         type: "button", "aria-current": String(pin.id === sel), dataset: { test: `vt-row-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); listOpen = false; select(pin.id); },
@@ -801,11 +803,11 @@ export function createMapScene(frame) {
     const lime = hud?.lime || shown(document.querySelector("#hud .hud-lime"));
     const menu = hud?.menu || shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
-      lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
+      lime ? { id: "lime", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
       menu ? menuChip(hud) : null,
       // 「一覧」の札はやめ、その場所にセーブ（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。行き先の一覧は十字キーの下で開く
-      { id: "save", icon: "save", label: "セーブ", name: "セーブ・ロード" },
-      { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", name: overview ? "寄る" : "全体を見る" },
+      { id: "save", label: "セーブ", name: "セーブ・ロード" },
+      { id: "wide", label: overview ? "寄る" : "全体", name: overview ? "寄る" : "全体を見る" },
     ].filter(Boolean).map(item => ({ ...item, disabled: !!revealSpot })), "wide");
   }
 
@@ -887,6 +889,7 @@ export function createMapScene(frame) {
       ordered = [...list].sort((a, b) => a.x - b.x || a.y - b.y);
       if (getRegionSpots) regionDefinitions = getRegionSpots();
     }
+    lights.render({ pins: list, region, station: stationLayout, square: !!band, night: map.dataset.night === "true", rain: map.dataset.rain === "true" });
     const nextReveal = map.dataset.revealSpot || null;
     const liveReveal = nextReveal && livePin(nextReveal, map);
     if (revealSpot !== nextReveal) {

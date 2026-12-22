@@ -470,15 +470,6 @@ html:has(> body.eb-board){background:#0e0a19}
   background:linear-gradient(180deg,#231732d6,#170f25fa 64%,#1f142df5),url("../img/ui/growth_board/screen_backdrop.webp") center/cover;
   box-shadow:0 15px 32px #080510cf,inset 0 0 22px #08030eb3,0 0 0 3px #231529;
 }
-/* 角飾りを引き伸ばさず、長いスキル名や説明にも合わせる。 */
-.eb-board.eb-main .eb-card.vb-card {
-  border-radius:5px;
-  background:radial-gradient(ellipse at 10% 5%,color-mix(in srgb,var(--tone) 35%,transparent),transparent 60%),
-    linear-gradient(116deg,#251932,#140e22 56%,#2a1d36);
-}
-.eb-board .vb-sheet-card:is(.eb-choices,.vb-detail),.eb-board.eb-main .eb-card.vb-card {
-  border-image:url("../img/ui/growth_board/panel_frame.webp") 40 / 38px / 6px stretch;
-}
 .eb-board.eb-main .eb-card::before {display:none}
 .eb-board.eb-main .eb-card [data-act=detail] {
   border-radius:0; color:var(--gold); border:0; padding-inline:6px;
@@ -576,3 +567,47 @@ html:has(> body.eb-board){background:#0e0a19}
 @keyframes eb-radius { from { scale:.27; opacity:.45 } 62%,100% { scale:1; opacity:1 } }
 @keyframes eb-clear { 0%,24% { opacity:1 } 56%,100% { opacity:0 } }
 @keyframes eb-ring-rise { from { transform:translate(-14px,18px) scale(.35); opacity:.1 } 80%,100% { transform:none; opacity:1 } }
+
+/* 本編の札（選んだマス・詳しい説明・候補の列）は手帳と同じ紙の面（#5948）。盤・マス・財布の夜の見た目は変えない。
+   紋の輪・金の額・ひし形は付けず、琥珀は「灯す」だけ。 */
+.eb-board.eb-main :is(.eb-card.vb-card,.vb-sheet-card:is(.eb-choices,.vb-detail)) {
+  --cream:var(--vt-plum); --gold:var(--vt-violet); --edge:var(--vt-hairline); --rule:linear-gradient(var(--vt-hairline) 0 0);
+  border:0; border-radius:var(--vt-corner); background:var(--vt-paper); box-shadow:none; color:var(--vt-plum);
+
+  .seal,&:not(.character,.unknown) .seal {
+    border:0; border-radius:var(--vt-corner); background:var(--vt-plum); box-shadow:none; filter:none;
+    &::before { display:none; }
+    img { filter:none; }
+    .mount { display:none; }
+    &:has(.cameo) { border-radius:50%; overflow:hidden; background:var(--vt-wash); }
+    .cameo,.cameo img { width:100%; height:100%; }
+  }
+  .meta { color:var(--vt-dim); }
+  .meta .vb-chip,.eb-caption small,.vb-chip,.vb-name small { color:var(--vt-violet); }
+  .meta span::before { display:none; }
+  :is(h2,.vb-name b,.eb-caption b) { color:var(--vt-plum); font-family:var(--font); font-weight:700; letter-spacing:.02em; text-shadow:none; }
+  :is(.vb-effect,.eb-caption) { color:var(--vt-plum); text-shadow:none; }
+  :is(.eb-hint,.vb-hint,.vb-para.dim) { color:var(--vt-dim); }
+  .text .feature { color:#8a5200; }
+  [data-act=detail] { color:var(--vt-violet); background:linear-gradient(var(--vt-violet) 0 0) bottom/100% 1px no-repeat; text-shadow:none; }
+  .eb-price b { font:italic 900 22px/1 var(--vt-poster); }
+  .eb-primary {
+    border-radius:var(--vt-corner); color:var(--vt-plum); background:var(--vt-amber); box-shadow:none;
+    font-family:var(--font); letter-spacing:.04em;
+    &::before,&::after { display:none; }
+  }
+}
+.eb-board.eb-main .eb-card.vb-card:not([data-status=available]) .eb-primary { color:var(--vt-violet); background:var(--vt-wash); box-shadow:none; }
+.eb-board.eb-main .eb-card.vb-card .eb-primary:disabled { color:var(--vt-dim); opacity:1; }
+.eb-board.eb-main .vb-sheet-card:is(.eb-choices,.vb-detail) {
+  .eb-choice,.vb-card-head { background:var(--rule) bottom/100% 1px no-repeat; }
+  .eb-choice:active { background-color:var(--vt-wash); }
+  .eb-choice-actions { background:none; }
+  h2 { letter-spacing:.04em; }
+  h2::before,h2::after { background:var(--vt-hairline); }
+  .vb-btn { color:var(--vt-violet); font-family:var(--font); }
+  [data-act=choices-more] span { color:var(--vt-plum); font:italic 900 17px var(--vt-poster); }
+  [data-act=sheet-close] { color:#fff; border-radius:var(--vt-corner); background:var(--vt-violet); box-shadow:none; }
+  .eb-demo { margin-top:12px; background:var(--vt-plum); color:#ffda98; }
+  .eb-demo .on { color:#ffda98; }
+}

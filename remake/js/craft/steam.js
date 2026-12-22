@@ -83,13 +83,15 @@ export async function runSteamDodge(cs) {
   const seconds = steamSecondsOf(cs), min = seconds / 60;
   const rainy = craftConditions(cs).rainy;
   if (seconds === 0) {
-    const panel = stepPanel("steam", "0分蒸らし", "蒸らさず、低温から吸って立ち上げる");
+    // 縦画面は待つ工程が無いので、作業台の画面を挟まず吸い出しへ進む（#5948）
+    const direct = root.ownerDocument?.documentElement.dataset.vt === "on";
+    const panel = direct ? null : stepPanel("steam", "0分蒸らし", "蒸らさず、低温から吸って立ち上げる");
     const temp = temperatureAfterSteam(cs,0,cs.steamVariation ?? 0);
     cs.steam = { min:0, seconds:0, temp, hits:0, score:100, refreshesUsed:0, slashesUsed:0, wordsCut:0, combo:0, maxCombo:0, zeroSteam:true };
     // 回避をしていないので、次の工程のジャストボーナスは作らない。
     settleGrowthPhase(state,cs,"steam",cs.steam,false);
     scoreStep(cs,"steam",cs.steam.score); setBenchTemperature(cs,temp); refreshBench();
-    await resultCard(panel,{title:"0分蒸らし",lines:["待たずに立ち上げる。吸い出しで低温から熱を運ぼう"]});
+    if (panel) await resultCard(panel,{title:"0分蒸らし",lines:["待たずに立ち上げる。吸い出しで低温から熱を運ぼう"]});
     return;
   }
   const dodgeHelp = "雑念を避けよう。被弾するたび作り全体の評価に効く蒸らし点が下がり、次の吸い出しに暴走マスが増える。蒸らし後の温度は被弾では変わらない。";
@@ -1005,10 +1007,9 @@ export async function runSteamDodge(cs) {
     report: {
       score: cs.steam.score,
       status: outcome,
-      note: focusNote?.line || "温度を見ながら吸い出そう",
+      note: focusNote?.line,
       items: [
         ["蒸らし", steamTimeLabel(seconds)],
-        ["雑念に接触", `${hits}回`],
         ["リフレッシュ", `${refreshesUsed}回`],
       ],
     },

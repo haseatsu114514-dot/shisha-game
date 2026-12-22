@@ -17,17 +17,18 @@ import { phraseChunks } from "../../vn/text.js";
 import { SE } from "../../core/audio.js";
 
 const DEFAULT_ACC = "#c3b0ff";
-const CH1_TOURNAMENT_WIDE_OPENERS = new Set([
+const TOURNAMENT_STAGE_OPENERS = new Set([
   "ch1_tournament_served",
   "tournament_craft_1_serve",
   "ch1_tournament_r3_end",
   "remake_round4_end",
+  "ch2_tournament_entrance",
 ]);
 
 export function dialogueBackgroundOptions() {
   const dialogueId = activeDialogueId();
-  // 提供と二回の調整の直後は、場面を開く行で舞台の四台を見せる。
-  const wideTournamentStage = CH1_TOURNAMENT_WIDE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
+  // 会場へ入った所（第2章）と、提供・二回の調整の直後は、場面を開く行で立ち絵を外し、舞台の四台を見せる。
+  const wideTournamentStage = TOURNAMENT_STAGE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
   return { dialogueId, wideTournamentStage };
 }
 
@@ -413,10 +414,10 @@ export function createTalkScene(frame, refresh) {
     const control = (test) => view ? commands?.[test] : document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${test}"]`);
     const pressed = (test) => commands ? commands[test].on : control(test)?.getAttribute("aria-pressed") === "true";
     frame.setChips([
-      { id: "vn-log", icon: "log", label: "LOG" },
-      { id: "vn-auto", icon: "auto", label: "AUTO", on: pressed("vn-auto") },
-      { id: "vn-skip", icon: "skip", label: "SKIP", on: pressed("vn-skip") },
-      { id: "vn-config", icon: "gear", label: "設定" },
+      { id: "vn-log", label: "LOG" },
+      { id: "vn-auto", label: "AUTO", on: pressed("vn-auto") },
+      { id: "vn-skip", label: "SKIP", on: pressed("vn-skip") },
+      { id: "vn-config", label: "設定" },
     ].filter((item) => control(item.id)));
     frame.setPad(choosing
       ? { dirs: posters ? ["left", "right"] : list.length > 1 ? ["up", "down"] : [], a: { face: "ok", disabled: !usable(list[pick]) } }

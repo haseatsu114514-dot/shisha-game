@@ -307,7 +307,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const canDeep = mode.store === "pull" && !tutorial && growthLesson(state, "M-S4");
   const sourceThermo = direct ? null : buildThermometer({ cs, attackGuide: attacking, coldLimit: mode.drift ? COLD_OUT : null, height: 360, width: 64 });
   const thermometer = {
-    mode: "live", bowl: cs.equip?.bowl, bands, temp: T, goal: "", target: null,
+    mode: "live", bowl: cs.equip?.bowl, bands, temp: T, goal: "", target: null, marks: null,
     update(temp) {
       this.temp = temp;
       this.bands = bands;
@@ -1168,6 +1168,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は${word}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : `0個。温度は今のまま、${word}`;
       return { temp, word, hurts, label };
     });
+    // 1〜4個それぞれの行き先。縦の温度計が管の横に目盛りで並べる（#5009）。
+    thermometer.marks = forecasts.slice(1).map(({ temp, hurts }, i) => ({ count: i + 1, temp, hurts }));
     let pick, choice, lead, confirm, swapButtons;
     const picked = new Promise(resolve => { pick = resolve; });
     const care = panel.craftStep = {
@@ -1176,7 +1178,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       select(n) {
         if (care.locked) return;
         care.selected = n;
-        care.confirmLabel = n ? `${n}個交換する` : "交換せずに進む";
+        care.confirmLabel = n ? `${n}個替えて温める` : "交換せずに進む";
         swapButtons?.forEach((button, index) => setAttr(button, "aria-pressed", String(index === n)));
         if (confirm) setText(confirm, care.confirmLabel);
         const { temp, word, hurts } = forecasts[n];
@@ -1231,6 +1233,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if(state!==owner||!play.isConnected){abandoned=true;choice?.remove();choosing=false;return;}
     choice?.querySelectorAll("button").forEach((b) => { b.disabled = true; });
     thermometer.preview(null);
+    thermometer.marks = null;
     SE.select();
     coolRate = baseCool * COAL_COOL[coals] / (1 + (growthPerks(state)?.coal || 0) / 100);
     if (!coals) {
@@ -1250,17 +1253,24 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const supplied = cs.mode === "tournament"
       ? useTournamentCoals(Array(coals).fill(isCoal(cs.equip?.charcoal) ? cs.equip.charcoal : SUPPLIED_COAL)).supplied : 0;
     if (cs.mode === "tournament") cs.careCoalsUsed = (cs.careCoalsUsed || 0) + coals;
-    announce(`新しい炭を${coals}個焼く`, { test: "care-heating", count: String(coals) });
-    await sleep(autoSkill() ? 40 : 700);
-    if (state !== owner || !play.isConnected) { abandoned = true; choice?.remove(); choosing = false; return; }
-    announce(`焼いておいた炭を${coals}個、トングで持ってくる${supplied ? `（手持ちが足りない${supplied}個は同じ形の支給炭）` : ""}${fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : ""}`,
-      { test: "care-tong", fireKeeper: fireKeeper ? "1" : "", supplied: String(supplied) });
-    SE.coalSnip();
-    await sleep(autoSkill() ? 40 : 700);
+    const stock = supplied ? `手持ちが足りない${supplied}個は同じ形の支給炭` : "";
+    if (direct) {
+      // 縦画面は炭を台へ運び終えてから決定する。運び終わりと蓋を戻す間だけ待つ。
+      announce("焼きたての炭に入れ替えた。熱が戻ってくる" + (stock && `（${stock}）`) + (fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : ""));
+      await sleep(autoSkill() ? 40 : 620);
+    } else {
+      announce(`新しい炭を${coals}個焼く`, { test: "care-heating", count: String(coals) });
+      await sleep(autoSkill() ? 40 : 700);
+      if (state !== owner || !play.isConnected) { abandoned = true; choice?.remove(); choosing = false; return; }
+      announce(`焼いておいた炭を${coals}個、トングで持ってくる${stock && `（${stock}）`}${fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : ""}`,
+        { test: "care-tong", fireKeeper: fireKeeper ? "1" : "", supplied: String(supplied) });
+      SE.coalSnip();
+      await sleep(autoSkill() ? 40 : 700);
+    }
     if(state!==owner||!play.isConnected){abandoned=true;choice?.remove();choosing=false;return;}
     coolRate *= batch ? coalLifeFactor(batch) : 1;
     cs.careCoals = { count: coals, picks, place: "std" };
-    announce("焼きたての炭に入れ替えた。熱が戻ってくる");
+    if (!direct) announce("焼きたての炭に入れ替えた。熱が戻ってくる");
     SE.coalPlace();
     const from = coreTemp, add = addedHeat(coals), started = gameClock.now();
     const leafHit = leafDamageForSwap(cs, add);
@@ -1353,7 +1363,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   render();
   if (mode.drift) await prepareCoals();
   const skipPull = !failed && !abandoned && state === owner && play.isConnected && mode.drift && !await chooseCarePull();
-  if (mode.drift && state === owner && !abandoned && play.isConnected) panel.craftStep = step;
+  // 吸わずに戻した時は、炭を替えた台を見せたまま結果を出す（吸い出しの盤へ差し替えない）。
+  if (mode.drift && !skipPull && state === owner && !abandoned && play.isConnected) panel.craftStep = step;
   if(state!==owner||abandoned||!play.isConnected){abandoned=true;serve();}
   else if (skipPull) { finished = true; serve(); }
   else if (!failed) {
@@ -1495,8 +1506,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const outcome = inZone ? `適温に整えて、${context.returned}`
     : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い。次は焼き足す炭を減らそう"
     : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい。次は焼き足す炭を増やそう";
-  // 大会は戻すときの一言を添える（#4884）。縦画面の札はまとめだけを読むので、出来の一文もまとめに上げる。
-  const handback = cs.mode === "tournament" ? ["はじめ「お待たせしました。もう一口、いかがですか」", outcome] : [];
+  // 縦画面の結果はまとめだけを読むので、大会の出来の一文はまとめに上げる。結果に台詞は入れない。
+  const handback = cs.mode === "tournament" ? [outcome] : [];
   await resultCard(panel, {
     title: `${mode.title} 結果`,
     summary: [keptWord, `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`,

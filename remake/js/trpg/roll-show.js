@@ -40,20 +40,11 @@ const CRACK = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><
 // 評価のロゴ（Codex 作・#4082・asset_sources/trpg-roll-logos/）。評価の色（tone）→ 絵の名前。
 const LOGO_FILES = Object.freeze({ critical: "critical", fumble: "fumble", success: "success", mixed: "partial", trouble: "miss", skill: "skill" });
 const logoUrl = kind => LOGO_FILES[kind] ? new URL(`../../img/ui/trpg/roll-logos/${LOGO_FILES[kind]}.webp`, import.meta.url).href : "";
-// スキルのカットインは投げた直後に出るので、スキルを選べる時だけ先に読む。
-// 評価のロゴは、出目が決まった時に劇場の img が必要な1枚を読み始める。
-let skillLogoRequested = false;
-function preloadLogo(kind) {
-  if (typeof Image !== "function" || calm() || !logoUrl(kind)) return;
-  const img = new Image();
-  img.decoding = "async";
-  img.src = logoUrl(kind);
-}
-export function preloadSkillLogo() {
-  if (skillLogoRequested) return;
-  skillLogoRequested = true;
-  preloadLogo("skill");
-}
+const UI_ART = ["goal-shield-frame", "goal-shield-face", "need-band", "bonus-chip", "skill-band-teal", "skill-band-gold"];
+/** スキルのカットインは投げた直後に出るので、スキルを選べる卓では先に読んでおく。 */
+export const SKILL_LOGO = logoUrl("skill");
+/** 劇場の札の地とスキルのロゴ。評価のロゴは、出目が決まった時に劇場の img が要る1枚だけを読む。 */
+export const rollShowArt = () => calm() ? [] : [...UI_ART.map(name => new URL(`../../img/ui/trpg/roll-ui/${name}.webp`, import.meta.url).href), SKILL_LOGO];
 const live = host => typeof document?.createElement === "function" && typeof host?.animate === "function" && host.isConnected !== false;
 const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** 劇場を出せるか（動きを減らす設定・簡易DOMでは出さない）。出せない時、呼び出し側は今までどおり卓の窓で選ばせる。 */

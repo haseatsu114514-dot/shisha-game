@@ -3,6 +3,7 @@ import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
 import { svg } from "../core/transition-kit.js";
 import { DB, cgUrl, cgThumbUrl, realName } from "../core/data.js";
+import { portraitStillUrl } from "../looks/vertical/stills.js";
 import { layers, loadingNotice, toast } from "../core/ui.js";
 import { withLoadingNotice } from "../core/module-loading.js";
 import { state, SAVE_SLOTS, readSlot } from "../core/state.js";
@@ -182,8 +183,8 @@ export function openAwards() {
   return new Promise(resolve => {
     let closed = false, busy = false;
     const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "awards-close" }, onclick: () => close() });
-    const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", { text: "アワード" }), closeButton])]);
-    const overlay = el("div.gal-overlay", { dataset: { test: "awards-menu" } }, [box]);
+    const box = el("div.gal", [el("div.gal-head", [el("h2", { text: "アワード" }), closeButton])]);
+    const overlay = el("div.gal-overlay.gal-album", { dataset: { test: "awards-menu" } }, [box]);
     let panel = null;
     const draw = (focusAwardId = null) => {
       const keep = panel?.scrollTop || 0;
@@ -468,8 +469,9 @@ export function openGallery() {
         content.append(doodledPhoto(active.cg, active.doodle, active.title + "（自分でらくがき）"));
         controls.splice(1, 0, el("button.btn", { text: "おまかせの落書きを見る", dataset: { test: "gallery-doodle-auto" }, onclick: () => { showAuto = true; drawViewer(); } }));
       } else {
-        const url = cgUrl(active.cg);
-        const img = image(url, active.title);
+        // 縦画面のスチルは、本編で見たのと同じ縦の絵で開く。写真（チェキ・プリクラ）は横長の絵のまま（ART62）
+        const tall = active.kind === "still" && document.documentElement.dataset.vt === "on" && portraitStillUrl(active.cg);
+        const img = image(tall || cgUrl(active.cg), active.title);
         content.append(img);
         trackImageLoad(img);
         if (active.doodle && doodledPhoto(active.cg, active.doodle, active.title)) {

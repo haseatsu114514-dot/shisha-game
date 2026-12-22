@@ -22,6 +22,7 @@ import { sessionAtBench } from "../../craft/session.js";
 import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
+import { TOOL_SHAPES } from "./pictograms.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
 import { createThermo } from "./craft/thermo.js";
 import { syncDrawBands } from "./craft/draw-bands.js";
@@ -75,20 +76,8 @@ const INTRO_MS = 2600;
 // 長さは css/look-vertical-craft.css の vtc-weather-flash と同じ。消すのはその animationend で、時間で消すのは動きが走らない時の保険
 const rainNoticed = new WeakSet();
 const WEATHER_MS = 3600;
-// 工程の並びの絵記号（試作の ICONS と同じ 24×24 の線画）。本編の工程（craft/progress.js の PHASES）ごと
-const STEP_ICONS = {
-  water: '<path d="M12 3.5C10 7 6.5 10.4 6.5 14.5a5.5 5.5 0 0 0 11 0c0-4.1-3.5-7.5-5.5-11Z"/><path d="M9 15a3 3 0 0 0 2 2.5"/>',
-  pack: '<path d="M5 8h14l-1.5 5.5a4 4 0 0 1-3.9 3h-3.2a4 4 0 0 1-3.9-3zM9 20h6M12 16.5V20"/>',
-  mix: '<path d="M4 19C3 9 10 5 21 3c-1 11-6 17-17 16Zm0 0 11-10m-5 5V9m0 5h5"/>',
-  holes: '<circle cx="12" cy="12" r="8"/><circle class="f" cx="9" cy="10" r="1"/><circle class="f" cx="15" cy="10" r="1"/><circle class="f" cx="12" cy="15" r="1"/>',
-  heat: '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>',
-  steam: '<path d="M7 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M12 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M17 20c-2-2.5 2-4.5 0-7s2-4.5 0-7"/>',
-  pull: '<path d="M3 9.5h10a3 3 0 1 0-3-3M3 14.5h14a3 3 0 1 1-3 3"/>',
-  serve: '<circle cx="12" cy="6.6" r="1.4" class="f"/><path d="M4.2 17.3a7.8 7.8 0 0 1 15.6 0z"/><path d="M2.6 20.2h18.8"/>',
-  care: '<path d="M3.5 18h17M5.5 18a6.5 6.5 0 0 1 13 0M12 9v2.5"/><circle cx="12" cy="7.6" r="1.3"/>',
-};
-// 雨の日の札の傘（24×24 の線画）
-const RAIN_ICON = '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.200a2 2 0 0 1-4 0M12 3V2"/>';
+// 雨の日の札の傘
+const RAIN_ICON = '<path class="f" d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.200a2 2 0 0 1-4 0M12 3V2"/>';
 export const craftIcon = (paths, viewBox = "0 0 24 24") => `<svg class="vtc-ic" viewBox="${viewBox}" aria-hidden="true">${paths}</svg>`;
 
 /** 写してよい作業台（表示中で、上に小窓・読み込み・操作する覆いが無い）。無ければ null。 */
@@ -212,13 +201,12 @@ export function createCraftScene(frame) {
   });
   // 工程の結果は下の段の代わりに出し、「次へ」で確定する
   const resultMark = el("b.vtc-result-mark"), resultTitle = el("b.vtc-result-title"), resultLines = el("div.vtc-result-lines");
-  const resultIcon = el("span.vtc-result-icon", { hidden: true });
   const resultScore = el("strong.vtc-result-score-value");
   const scoreBadge = el("span.vtc-result-score", { hidden: true }, [resultScore, el("small", { text: " / 100" })]);
   const resultStats = el("dl.vtc-result-stats", { hidden: true });
   const resultNext = el("button.vtc-result-next", { type: "button", dataset: { test: "vt-craft-result-next" } });
   const result = el("div.vtc-result", { hidden: true, role: "dialog", "aria-label": "工程の結果", dataset: { test: "vt-craft-result" } }, [
-    el("div.vtc-result-card", [el("div.vtc-result-head", [resultIcon, resultMark, resultTitle, scoreBadge]), resultStats, resultLines, resultNext]),
+    el("div.vtc-result-card", [el("div.vtc-result-head", [resultMark, resultTitle, scoreBadge]), resultStats, resultLines, resultNext]),
   ]);
   // 始まりの 3・2・1・GO!（本編の .countdown）を工程別の空き領域に写す
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
@@ -326,9 +314,9 @@ export function createCraftScene(frame) {
     steps.replaceChildren(...phases.map(({ label, icon: paths, id, state }, i) => {
       const current = state === "now";
       const name = current && detail || label || "水入れ";
-      const icon = current && STEP_ICONS[panel.dataset.step] ? panel.dataset.step : id;
+      const icon = current && TOOL_SHAPES[panel.dataset.step] ? panel.dataset.step : id;
       const item = el("li", { dataset: { step: id }, "aria-label": name,
-        html: STEP_ICONS[icon] ? craftIcon(STEP_ICONS[icon]) : craftIcon(paths || "", "0 0 36 36"),
+        html: TOOL_SHAPES[icon] ? craftIcon(TOOL_SHAPES[icon]) : craftIcon(paths || "", "0 0 36 36"),
       });
       item.className = state;
       if (current) {
@@ -417,15 +405,24 @@ export function createCraftScene(frame) {
     spotlight.open(shownGuide, tutorialSteps(viewDef, guide));
   }
 
-  /** 工程の結果の札。題・評価の印・まとめ（無ければ詳しい行の先頭）と、次へ進むボタン。 */
+  function clearResult() {
+    delete root.dataset.result;
+    delete root.dataset.verdict;
+    body.inert = false;
+    result.querySelector(".vtc-serve")?.remove();
+  }
+
+  /**
+   * 工程の結果。題・評価の印・まとめ（無ければ詳しい行の先頭）と、次へ進むボタン。
+   * 提供だけは完成品を画面いっぱいに見せる（data-result）。ほかの工程は、作っていた絵と道具・盤を残したまま、空いた所に重ねる（data-verdict）。
+   */
   function syncResult() {
     const card = panel?.craftResult;
     if (!card) {
       if (!result.hidden) {
         result.hidden = true;
         shownResult = null;
-        delete root.dataset.result;
-        result.querySelector(".vtc-serve")?.remove();
+        clearResult();
       }
       return;
     }
@@ -438,7 +435,6 @@ export function createCraftScene(frame) {
     }
     const evaluation = mark?.mark || "";
     setFlag(result, "hidden", false);
-    setData(root, "result", "on");
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
     if (shownResult?.card !== card) {
@@ -448,22 +444,27 @@ export function createCraftScene(frame) {
       if (cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
         result.prepend(servingScene(cs, servingArt, title === "提供"));
       }
+      const served = !!result.querySelector(".vtc-serve");
+      delete root.dataset[served ? "verdict" : "result"];
+      setData(root, served ? "result" : "verdict", "on");
+      body.inert = true;
     }
     shownResult = { card, title, evaluation, next, disabled, lines };
     setData(result, "step", panel.dataset.step || "");
+    result.toggleAttribute("data-failed", !!sessionAtBench(bench)?.failed);
     const scored = !!report;
     if (scored) {
       result.dataset.report = panel.dataset.step;
-      resultIcon.innerHTML = craftIcon(STEP_ICONS[panel.dataset.step]);
       resultScore.textContent = report.score;
-      resultStats.replaceChildren(...report.items.map(([label, value, note]) => el("div", [
-        el("dt", { text: label }), el("dd", { text: value }), note ? el("small", { text: note }) : null,
-      ])));
+      const spots = view.resultSpots?.(report.items.length);
+      resultStats.replaceChildren(...report.items.map(([label, value, note], i) => el("div", {
+        style: spots ? { "--x": `${spots[i][0] * 100}%`, "--y": `${spots[i][1] * 100}%` } : {},
+      }, [el("dt", { text: label }), el("dd", { text: value }), note ? el("small", { text: note }) : null])));
     } else {
       delete result.dataset.report;
       resultStats.replaceChildren();
     }
-    resultIcon.hidden = scoreBadge.hidden = resultStats.hidden = !scored;
+    scoreBadge.hidden = resultStats.hidden = !scored;
     resultTitle.textContent = title;
     resultMark.textContent = evaluation;
     resultMark.hidden = scored || !mark;
@@ -649,7 +650,7 @@ export function createCraftScene(frame) {
       stepSig = rankSig = countSig = ""; coachText = null;
       shownResult = shownGuide = null;
       spotlight.hide();
-      result.hidden = true; delete root.dataset.result;
+      result.hidden = true; clearResult();
       count.hidden = true;
       backgroundLayer = document.getElementById("bg");
       backgroundDirty = true;

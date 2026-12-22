@@ -137,6 +137,7 @@ export const heatView = {
       pic, ctrl,
       spots: { hero, get coal() { return coals[0]?.button || null; }, get coals() { return coals.map((coal) => coal.button); } },
       coach: () => "炭がフラッシュしたらタッチしろ",
+      resultSpots: count => STOVE_ZOOM_SPOTS[count], // 結果の一つずつの成績は、炭があった所に出す
       thermo: () => null, // 試作の炭焼きは温度計を出さない（コンロとはじめを大きく）
       sync(livePanel, bench) {
         session = sessionAtBench(bench);

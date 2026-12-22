@@ -91,10 +91,10 @@
 #stage .trpg-root .trpg-sheet-tabs { flex: none; display: flex; gap: 6px; }
 #stage .trpg-root .trpg-sheet-tabs button {
   flex: 1; min-width: 0; min-height: var(--b-tap); padding: 4px; font-size: 24px;
-  border: 2px solid #b99657; border-radius: 12px 12px 0 0; color: #f7edce; background: #133539;
+  border: 0; border-radius: 4px 4px 0 0; color: #f7e8c9; background: var(--tt-plank);
 }
 #stage .trpg-root .trpg-sheet-tabs button[aria-pressed="true"] {
-  color: #402810; background: #fcf3dc; border-bottom-color: transparent; font-weight: 700;
+  color: var(--tt-print); background: var(--tt-card); font-weight: 700;
 }
 #stage .trpg-root.trpg-cinematic .trpg-sheet-grid {
   flex: 1; gap: 0; min-height: 0; padding: 0; overflow: auto hidden; scroll-snap-type: x mandatory;
@@ -102,7 +102,7 @@
 #stage .trpg-root.trpg-cinematic .trpg-sheet-grid .trpg-sheet {
   flex: 0 0 100%; scroll-snap-align: start; overflow: hidden auto; min-height: 0;
   grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px;
-  border-radius: 0 0 10px 10px; background: linear-gradient(155deg, #fcf3dc, #f5e8c8);
+  border-radius: 0; background: var(--tt-card);
 }
 #stage .trpg-root.trpg-cinematic .trpg-sheet-grid .trpg-sheet > * { grid-column: 1 / -1; grid-row: auto; }
 #stage .trpg-root .trpg-sheet-grid .trpg-sheet[data-costume="true"] { grid-template-columns: 53% minmax(0, 1fr); }

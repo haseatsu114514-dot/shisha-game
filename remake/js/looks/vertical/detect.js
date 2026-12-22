@@ -123,7 +123,7 @@ function simpleDialog(modal) {
   // 引き継ぎは、タイトルから開いても設定と同じシートに表示する。
   if (box.classList.contains("xfer-box")) return false;
   const body = box.querySelector(":scope > .modal-body"), actions = box.querySelectorAll(":scope > .modal-actions > button");
-  if (!actions.length || actions.length > 6) return false;
+  if (!actions.length) return false;
   // 読み物・入力欄・絵のある本文は選択肢の画面に縮めず、シート（vertical/sheet.js）で出す（部品の一覧は core/portrait-mode.js）。
   if (body && body.querySelector(RICH_DIALOG_BODY)) return false;
   return [...box.children].every((node) => node.matches("h3, .modal-body, .modal-actions"));

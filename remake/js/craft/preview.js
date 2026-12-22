@@ -98,7 +98,6 @@ export async function boot() {
   state.flavorStock = { double_apple: 50, mint: 50, blueberry: 50, lemon: 50 };
   state.flavors = ["double_apple", "mint", "blueberry", "lemon"];
   const cs = step === "care" ? newCarePracticeSession(query.get("mode") === "tournament" ? "tournament" : "tutorial") : newSession(mode);
-  if (step === "care" && ["counter", "stove", "basket"].includes(query.get("careLook"))) cs.carePreviewLook = query.get("careLook");
   const firstOrder = mode === "tutorial" && query.get("order") === "first";
   if (firstOrder) configureFirstBrew(Object.assign(cs, { onboarding: true }));
   if (step === "steam" || step === "water-setup") {
