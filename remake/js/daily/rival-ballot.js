@@ -1,4 +1,4 @@
-// 地図の一台勝負。申込みから投票まで同じ3人。大会の得票や勝敗、物語のなる戦には触らない。
+// 地図の一台勝負。申込みから投票まで同じ3人。大会の得票や勝敗には触らない。
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 import { clamp, pick, seeded } from "../core/util.js";
 import { mixExpression } from "../craft/flavor-profile.js";
@@ -51,24 +51,29 @@ function tasting(cs, shisha) {
   };
 }
 
-export function castRivalBallots({ who, cs, shisha, score, baseline, margin, state }) {
+/** steady: 出来の差がそのまま勝敗になる（第1章のなる）。好みは、誰が迷わず入れるかにだけ効く。 */
+export function castRivalBallots({ who, cs, shisha, score, baseline, margin, state, steady = false }) {
   const panel = rivalPanel(who, state);
   const [specialty, second] = strengths[who];
   const cup = tasting(cs, shisha);
   // 好みだけで票が固定されないようにする。出来の差が1点以内なら好みで逆転でき、
   // 1点を超えてリードすれば苦手な味でも見送りに持ち込める（第5章は単体12g指定）。
   const limit = 2 * margin + 1;
+  const workGap = score - baseline;
+  const tasteOf = kind => clamp(cup[kind] - (kind === specialty ? 96 : kind === second ? 90 : 82), -limit, limit);
+  const tastes = panel.map(guest => tasteOf(guest.kind)).filter(Number.isFinite);
+  const tasteMean = tastes.reduce((sum, gap) => sum + gap, 0) / (tastes.length || 1);
   const ballots = panel.map(guest => {
     // 出来と好みを半々で比較。好みの記録がない場合だけ、両者とも出来だけで比べる。
     const kind = guest.kind;
-    const target = kind === specialty ? 96 : kind === second ? 90 : 82;
-    const workGap = score - baseline;
-    const tasteGap = clamp(cup[kind] - target, -limit, limit);
-    const diff = Number.isFinite(tasteGap) ? (workGap + tasteGap) / 2 : workGap;
+    const tasteGap = tasteOf(kind);
+    // steady では3人の好みを平均0にならし、1票の幅より小さく足す。出来で上回った側に必ず1票以上入り、相手には入らない。
+    const lean = Number.isFinite(tasteGap) ? Math.round(clamp(tasteGap - tasteMean, 1 - margin, margin - 1) * 100) / 100 : 0;
+    const diff = steady ? workGap + lean : Number.isFinite(tasteGap) ? (workGap + tasteGap) / 2 : workGap;
     // 従来の僅差の幅は一人ごと。点が並んでも挑戦者に加票しない。
     const winner = diff >= margin ? "hajime" : diff <= -margin ? who : null;
     const line = !winner ? "どっちもいいね。今日は選べないな。"
-      : (tasteGap - workGap) * Math.sign(diff) > 0 ? guests[kind][1] : "一台のまとまりで、こっちかな。";
+      : (steady ? lean : tasteGap - workGap) * Math.sign(diff) > 0 ? guests[kind][1] : "一台のまとまりで、こっちかな。";
     return { ...guest, winner, line };
   });
   const hajime = ballots.filter(v => v.winner === "hajime").length;
