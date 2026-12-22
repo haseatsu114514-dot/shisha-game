@@ -1704,9 +1704,9 @@ await suite(suiteName, async (runCheck) => {
             await page.locator(t("vt-chip-wide")).tap();
             await page.locator(".vt-map.overview").waitFor();
             await page.locator(t("vt-pin-tonari")).tap();
-            // tonari のすぐ右下が観音堂。左右でも上下でも隣へ移れる。
+            // tonari の真下は EDEN。
             await pad(page, "down");
-            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "kannon");
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "adam");
           }
           for (const id of placeIds) {
             await page.locator(t("vt-chip-wide")).tap();
@@ -6515,12 +6515,12 @@ await suite(suiteName, async (runCheck) => {
     const checkHome = async () => {
       await checkMap("bg_osu_map_tall_station_rain_day.webp");
       const position = id => page.locator(`.vt-pin[data-spot="${id}"]`).evaluate(pin => [pin.style.left, pin.style.top]);
-      assert.deepEqual(await position("station"), ["24%", "21.8%"], "駅舎の屋根");
-      assert.deepEqual(await position("shishark"), ["61.8%", "33.5%"], "アーケード脇の店");
+      assert.deepEqual(await position("station"), ["22.5%", "20.6%"], "駅舎の屋根");
+      assert.deepEqual(await position("shishark"), ["61.4%", "34%"], "アーケード脇の店");
       // 開いている店の前に灯りがあり、離れた家並みは陰に沈む（#5948 指摘15）
       const lights = await page.locator(".vt-map-lights").evaluate(canvas => {
         const at = (x, y) => [...canvas.getContext("2d").getImageData(Math.round(x / 100 * canvas.width), Math.round(y / 100 * canvas.height), 1, 1).data];
-        return { shop: at(25.6, 44), far: at(3, 97) };
+        return { shop: at(23.6, 45), far: at(3, 97) };
       });
       assert(lights.shop[3] > 30 && lights.shop[0] > lights.shop[2], `tonari の店先に灯り: ${lights.shop}`);
       assert(lights.far[3] > 50 && lights.far[2] > lights.far[0], `離れた家並みは陰: ${lights.far}`);
