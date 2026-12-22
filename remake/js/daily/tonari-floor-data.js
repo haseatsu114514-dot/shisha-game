@@ -384,7 +384,7 @@ export const EXTRA_GUESTS = Object.freeze({
       fresh: "スーッとするやつ。炭替えは任せてな",
       deep: "落ち着く香りで。……何考えてるかは内緒やで",
     },
-    lines: { best: "お…ええやん。ボクの好み分かってるやん", bye: "ほな、また来るわ。楽しみにしとく" },
+    lines: { best: "おお、ええやん。ボクの好み分かってるやん", bye: "ほな、また来るわ。楽しみにしとく" },
   },
   ksick: {
     catalogId: "extra-ksick", weight: 8,
