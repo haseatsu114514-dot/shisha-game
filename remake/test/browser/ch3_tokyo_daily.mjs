@@ -11,8 +11,9 @@ const get = page => page.evaluate(() => structuredClone(window.__remake.state));
 function checkBondGift(state, charId, oldId = charId) {
   assert(!state.owned.includes(`suyaki_${oldId}`));
   const { unlocked } = state.flags._kuji_tool_skins;
+  // #5922: 贈り物は採用1本（この3人はA）だけが締めくくりで渡る。
   assert.equal(unlocked[`bond_${charId}_a`], true);
-  assert.equal(unlocked[`bond_${charId}_b`], true);
+  assert.equal(unlocked[`bond_${charId}_b`], undefined);
 }
 const arm = page => page.evaluate(async () => {
   const vn = await import("./js/vn/engine.js");

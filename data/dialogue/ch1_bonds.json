@@ -632,7 +632,7 @@
         {
           "speaker": "naru",
           "face": "normal",
-          "text": "…で、泡立てすぎて一回ダメにした。親父に笑われたよ"
+          "text": "……泡立てすぎて一回ダメにした。親父に笑われたよ"
         },
         {
           "speaker": "hajime",
@@ -681,7 +681,7 @@
         {
           "speaker": "naru",
           "face": "normal",
-          "text": "あ、使わずに飾ってんの見つけたら、次の新作はお前だけ抜きな"
+          "text": "……使わずに飾ってんの見つけたら、次の新作はお前だけ抜きな"
         },
         {
           "type": "hide_cg",
@@ -1207,7 +1207,7 @@
           },
           {
             "type": "choice",
-            "prompt": "絵を見せてもらった感想について聞かれている",
+            "prompt": "絵の感想について聞かれている",
             "id": "bond_q2_tsumugi",
             "romance_char": "tsumugi",
             "choices": [

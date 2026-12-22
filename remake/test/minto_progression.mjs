@@ -123,7 +123,7 @@ try {
   assert.equal(romance.before, "romance");
   assert.equal(romance.postponed, false, "Confession interrupted an evening with somebody else");
   assert.equal(romance.confessed, true, "Same-person finale on DAY13 postponed confession past the tournament");
-  assert(romance.lovers.includes("minto")); assert.deepEqual(romance.tips, { bond_minto_a: true, bond_minto_b: true }); assert(!romance.legacy);
+  assert(romance.lovers.includes("minto")); assert.deepEqual(romance.tips, { bond_minto_a: true }); assert(!romance.legacy);
   assert(romance.beats[0].includes("別れ際"));
   console.log("[minto progression] PASS: ♥3 store recognition, workday invitation, remembered identity/name, one question, DAY13 same-night dating");
   const friend = await run(true);

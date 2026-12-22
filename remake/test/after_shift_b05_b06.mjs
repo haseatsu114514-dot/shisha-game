@@ -213,10 +213,10 @@ assert(afterMenuTexts.some((text) => text.includes("1つだけ")));
 // --- #3693: スミさんの締めくくりを友人として迎えた後は、定型の一言の代わりに♥5後の場面を一度ずつ。読み終えたら短い汎用 ---
 {
   const friend = { finales: { sumi: { day: 9, chapter: 1, route: "friend" } } };
-  reset(friend);
+  reset({ ...friend, owned: ["suyaki_sumi"] });
   await tonari.doBaito();
   assert.deepEqual(plays.filter((id) => /sumi_after_shift|bond_after_sumi/.test(id)), ["bond_after_sumi_1"],
-    "贈り物がない人（作り直し待ち・#5922）の一本目は前提なしで読み、定型の一言は出さない");
+    "贈り物（店の灯り・#5922で採用）を受け取った後の一本目は所持前提を満たして読み、定型の一言は出さない");
   assert.deepEqual(state.flags._bond_after.sumi, ["bond_after_sumi_1"], "読み終えた場面を記録する");
   reset({ ...friend, owned: ["suyaki_sumi"], flags: { _bond_after: { sumi: ["bond_after_sumi_1"] } } });
   await tonari.doBaito();

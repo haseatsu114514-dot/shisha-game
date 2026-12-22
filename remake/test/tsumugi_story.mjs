@@ -143,7 +143,7 @@ try {
         tips: s.flags._kuji_tool_skins?.unlocked, legacy: s.owned.includes("suyaki_tsumugi"),
         q1: s.romanceChoices.bond_q1_tsumugi.value, stories: s.story.tsumugi, lines: T.lines() };
     }, friend);
-    assert.equal(route.stories, 6); assert.deepEqual(route.tips, { bond_tsumugi_a: true, bond_tsumugi_b: true }); assert(!route.legacy);
+    assert.equal(route.stories, 6); assert.deepEqual(route.tips, { bond_tsumugi_a: true }); assert(!route.legacy);
     assert(!route.visits.some(t => t.includes("ああ、つむぎか") || t.includes("QRコード")));
     // DAY11提出後、まだ大会前のDAY12に♥1を読んでも、課題の絵を描き始めない。
     assert(!route.visits.some(t => t.includes("課題の絵に、入れたい")));

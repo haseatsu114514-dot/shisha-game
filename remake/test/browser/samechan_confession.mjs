@@ -5,7 +5,8 @@ import { baseURL, suite, assertFits } from "./support.mjs";
 function checkGift(state, received = true) {
   assert(!state.owned.includes("suyaki_samechan"));
   const unlocked = state.flags._kuji_tool_skins?.unlocked;
-  assert.equal(unlocked?.bond_samechan_a, undefined);
+  // #5922/#5931: サメちゃんの贈り物は採用A「コロンブレ」1本だけが締めくくりで渡る。
+  assert.equal(unlocked?.bond_samechan_a, true);
   assert.equal(unlocked?.bond_samechan_b, undefined);
 }
 
