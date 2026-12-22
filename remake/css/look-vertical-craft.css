@@ -6,7 +6,7 @@
 
 .vtc {
   --acc: #ffc978;
-  --draw-gauge-width: calc(19 * var(--u));
+  --draw-gauge-width: min(calc(19 * var(--u)), max(156px, calc(17 * var(--u))));
   --draw-gauge-left: max(var(--u), env(safe-area-inset-left, 0px));
   /* 下の段の高さ（--cp）・右下の決定の大きさ（--ok）・端の余白（--edge）・下の余白（--low）・一言のために空ける帯（--band）。試作の 844 の画面の値 */
   --cp-std: calc(30 * var(--u)); --ok: calc(11.2 * var(--u)); --edge: calc(1.4 * var(--u)); --low: calc(1.6 * var(--u)); --band: calc(3 * var(--u));
@@ -2164,8 +2164,8 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 }
 .vtc > .draw-feel-gauge {
   position: absolute; z-index: 5; left: var(--draw-gauge-left); top: var(--draw-top);
-  grid-template-areas: "title track" "value key"; grid-template-columns: 41% 1fr;
-  align-items: center; gap: 2px var(--u); padding: 4px calc(.65 * var(--u));
+  grid-template-areas: "title track" "value key"; grid-template-columns: 44% 1fr;
+  align-items: center; gap: 2px calc(.6 * var(--u)); padding: 3px calc(.5 * var(--u));
   border: none; border-radius: 4px 4px 10px 4px;
   background: var(--draw-surface); box-shadow: inset 0 -1px #ffdfac42, 0 3px 9px #0403114d;
 }
@@ -2179,7 +2179,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc > .draw-feel-gauge[data-feel="重い"] .draw-gauge-value { color: var(--draw-heavy); }
 .vtc > .draw-feel-gauge .draw-gauge-result { color: var(--draw-gold); }
 .vtc > .draw-feel-gauge .draw-gauge-track {
-  grid-area: track; height: 4px; margin: 2px 6px 0;
+  grid-area: track; height: 4px; margin: 0 5px;
   background: linear-gradient(to right, var(--draw-light) 32%, transparent 32% 34%, var(--draw-normal) 34% 66%, transparent 66% 68%, var(--draw-heavy) 68%);
 }
 .vtc > .draw-feel-gauge[data-forecast=""] .draw-gauge-track { grid-row: 1 / -1; }
@@ -2187,7 +2187,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   width: 8px; height: 8px; background: white; box-shadow: 0 0 0 1.5px #111226, 0 0 6px #fff9; z-index: 1;
 }
 .vtc > .draw-feel-gauge .draw-gauge-preview {
-  width: 18px; height: 18px; box-sizing: border-box; border: 2px dashed var(--draw-gold);
+  width: 16px; height: 16px; box-sizing: border-box; border: 2px dashed var(--draw-gold);
   filter: drop-shadow(0 1px 1px #0b0812);
 }
 .vtc > .draw-feel-gauge[data-forecast]:not([data-forecast=""]) .draw-gauge-key {
@@ -2203,7 +2203,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-holes-ctrl[data-phase="punch"] .vtc-hole-count { left: calc(.65 * var(--u)); }
 /* 縦が短い時やセーフエリアが広い時だけ箔を収める。刺し始めても盤の寸法は変えない。 */
 .vtc:has(> .draw-feel-gauge:not([hidden])) .vtc-foil {
-  max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - 5 * var(--u) - var(--draw-top) - 62px);
+  max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - 5 * var(--u) - var(--draw-top) - 60px);
 }
 
 /* 背の低い画面でも、詰め方の予想がハガルの縁に重ならないよう下に余白を取る。 */
@@ -2220,10 +2220,10 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   inset: var(--draw-top) auto auto var(--draw-gauge-left);
   box-sizing: border-box;
   /* 工程の下でランクまでの幅を活かし、両端にも予想の輪が収まる余白を残す。 */
-  width: min(calc(25.6 * var(--u)), 100% - var(--draw-gauge-left) - var(--vtc-rank-width) - var(--vtc-rank-inset) - .6 * var(--u));
-  padding: 2px max(9px, .9 * var(--u)) 3px;
+  width: min(calc(23 * var(--u)), 100% - var(--draw-gauge-left) - var(--vtc-rank-width) - var(--vtc-rank-inset) - .6 * var(--u));
+  padding: 2px max(9px, .9 * var(--u));
   display: grid;
-  grid-template: "title key" auto "track track" 17px "names names" auto / auto 1fr;
+  grid-template: "title key" auto "track track" 16px "names names" auto / auto 1fr;
   gap: 0;
   align-items: center;
   border: none;
@@ -2246,11 +2246,11 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 }
 .vtc .vtc-draw-wide .draw-gauge-value { display: none; }
 .vtc .vtc-draw-wide .draw-gauge-track {
-  grid-area: track; margin: 0; height: 5px; border-radius: 3px;
+  grid-area: track; margin: 0; height: 4px; border-radius: 3px;
   background: linear-gradient(to right, var(--draw-light) 33%, transparent 33% 33.6%, var(--draw-normal) 33.6% 66.4%, transparent 66.4% 67%, var(--draw-heavy) 67%);
 }
 .vtc > .vtc-draw-wide[data-forecast=""] .draw-gauge-track { grid-row: 2; }
-.vtc > .vtc-draw-wide .draw-gauge-key { justify-self: end; gap: calc(1.1 * var(--u)); }
+.vtc > .vtc-draw-wide .draw-gauge-key { justify-self: end; gap: calc(.8 * var(--u)); }
 .vtc .vtc-draw-wide .draw-gauge-preview { width: 16px; height: 16px; background: #1d1423; }
 .vtc-draw-bands {
   grid-area: names; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
@@ -2259,13 +2259,13 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-suction-name:nth-child(2), .vtc-suction-seg[data-band="ideal"] { color: var(--draw-normal); --start: 1; }
 .vtc-suction-name:nth-child(3), .vtc-suction-seg[data-band="high"] { color: var(--draw-heavy); --start: 2; }
 .vtc-suction-goal { outline: 1px solid #ffda73; outline-offset: 1px; border-radius: 1px; }
-.vtc:has(.vtc-draw-wide) > .vtc-weather { top: calc(var(--draw-top) + 7 * var(--u)); }
+.vtc:has(.vtc-draw-wide) > .vtc-weather { top: calc(var(--draw-top) + max(52px, 6.8 * var(--u))); }
 
 /* 水入れは適量の区間を拡大して表示。範囲内では水量に合わせ、左から帯を明るくする。 */
 .vtc-suction { z-index: 3; }
 .vtc-suction-bands {
   position: relative; grid-area: track; display: grid; grid-template-columns: repeat(3, 1fr);
-  height: 5px; border-radius: 3px;
+  height: 4px; border-radius: 3px;
 }
 .vtc-suction-seg { background: color-mix(in srgb, currentColor 76%, transparent); }
 .vtc-suction-seg[data-band="low"] { border-radius: 3px 0 0 3px; }

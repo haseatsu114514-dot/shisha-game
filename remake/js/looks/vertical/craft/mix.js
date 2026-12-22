@@ -64,7 +64,7 @@ export const mixView = {
   match: panel => panel.craftStep?.id === "mix",
   tutorial: ({ lines, extras }) => [
     ...lines.map(say => ({ target: "ctrl", say })),
-    { target: "shelf", say: "棚から葉を選ぶ。選ぶだけなら量は変わらないぞ" },
+    { target: "shelf", say: "棚から葉を選ぶ。押すたびに1gずつ入るぞ" },
     { target: "selected", say: "＋と−で1gずつ調整だ。長押しでも変えられる" },
     { target: "summary", say: "入れた葉は、内訳を押して選び直せるぞ" },
     ...extras.map(line => ({ target: "ctrl", ...line })),
@@ -220,7 +220,7 @@ export const mixView = {
             const name = f?.full || row.info.label;
             const pack = packageCrop(id);
             const badge = el("b.vtc-leaf-grams");
-            const tile = el("button.vtc-leaf", { type: "button", "aria-label": [`${name}を選ぶ`, ...families.map(key => GENRES[key].name)].join("、"), "aria-pressed": "false",
+            const tile = el("button.vtc-leaf", { type: "button", "aria-label": [`${name}を選んで1g入れる`, ...families.map(key => GENRES[key].name)].join("、"), "aria-pressed": "false",
               dataset: { test: "vt-mix-select-" + id } }, [pack, el("span.vtc-leaf-name", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const info = control(row.info);
             const caption = el("span.vtc-mix-caption", [el("strong", { text: row.info.label.trim() })]);
@@ -248,6 +248,10 @@ export const mixView = {
             tile.onclick = event => {
               if (event.detail && moved) return;
               select(item);
+              // 棚のタップでも＋ボタンと同じく1g入れる（#5956・オーナー決定 2026-12-22 で縦画面にも展開）。
+              // ＋ボタンの click そのものを経由するので、容量・在庫・課題・交換の制限と無効時の扱いは＋と完全に同じ。
+              // 長押しリピートは付かない（1タップ=1g、二重加算なし）。
+              item.plus.click();
             };
             return item;
           });
