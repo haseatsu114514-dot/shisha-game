@@ -788,16 +788,16 @@
       "dialogue_id": "ch3_naru_work",
       "lines": [
         {
+          "type": "bg",
+          "bg": "res://assets/backgrounds/bg_tournament_stage.png"
+        },
+        {
           "type": "hide_portrait",
           "char_id": "hajime"
         },
         {
           "type": "hide_portrait",
           "char_id": "naru"
-        },
-        {
-          "type": "show_cg",
-          "cg_id": "cg_naru_next_entry"
         },
         {
           "speaker": "",
@@ -826,13 +826,6 @@
         {
           "type": "hide_portrait",
           "char_id": "naru"
-        },
-        {
-          "type": "hide_cg"
-        },
-        {
-          "type": "bg",
-          "bg": "res://assets/backgrounds/bg_tournament_stage.png"
         },
         {
           "speaker": "",

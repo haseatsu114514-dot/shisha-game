@@ -9,10 +9,6 @@
           "text": "練習ノートに、手が伸びかけた。"
         },
         {
-          "type": "show_cg",
-          "cg_id": "cg_ch2_rest_notebook"
-        },
-        {
           "speaker": "",
           "text": "ページに挟んだ指を抜き、ノートを閉じた。"
         },
@@ -20,9 +16,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（今日は、書かない）"
-        },
-        {
-          "type": "hide_cg"
         }
       ]
     },
@@ -406,10 +399,8 @@
           "face": "normal",
           "text": "そう。じゃあ、今日のサンプルはなし"
         },
-        {"type": "show_cg", "cg_id": "cg_ch2_rio_water"},
         {"speaker": "", "face": "", "text": "凛想さんが水を差し出した。何味だったか、もう一度聞かれると思っていた。"},
         {"speaker": "rio", "face": "normal", "text": "ゆっくりでいいよ。そのグラス、置きたくなったら置いて"},
-        {"type": "hide_cg"},
         {
           "speaker": "rio",
           "face": "normal",

@@ -1367,10 +1367,6 @@
           "text": "……ねえ、今日の俺の煙は、何色だった？"
         },
         {
-          "type": "show_cg",
-          "cg_id": "cg_tsumugi_smoke_color"
-        },
-        {
           "type": "condition",
           "condition_type": "tournament_finished",
           "tournament_chapter": 1,
@@ -1381,9 +1377,6 @@
           "speaker": "",
           "face": "",
           "text": "彼女の見ている世界を、ほんの少しだけ覗いた気がした。同じ煙が、彼女には光って見えている。"
-        },
-        {
-          "type": "hide_cg"
         },
         {
           "type": "condition",

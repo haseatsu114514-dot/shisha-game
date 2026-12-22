@@ -1,0 +1,8 @@
+【1回目】
+Image 1 is an old full-body character sprite of an adult woman (27) in a beach outfit. Image 2 is the same woman in the current design. Draw her current design in a beach outfit.
+From Image 2 take exactly: face, long wavy black hair with a faint purple tone, gray-blue sleepy eyes, slight smile, skin tone, body proportions, size, line weight, and the white shirt worn open on both shoulders with sleeves rolled to the elbow, one hand in the relaxed position of Image 2, the other holding a small white bottle of sunscreen without a label.
+The outfit: a plain navy one-piece swimsuit with a high neckline under the open white shirt, a long navy wrap skirt (pareo) tied at the waist down to the shins, navy flat sandals. Calm resort look, modest, natural standing pose, no emphasis on the body.
+No earrings, no necklace, no notebook. Flat cel shading, clean dark outline. Full body from head to sandals, clean transparent background, no ground shadow, no text.
+
+【2回目: 1回目の絵を元に体つきを直す（採用）】
+Image 1 is a full-body character sprite of an adult woman (27). Image 2 is the official sprite of the same woman. In Image 1 her upper body was drawn slimmer than in Image 2. Redraw Image 1 so that her build is the same as in Image 2 (same shoulder width, same full bust, same waist for the same head size). Keep the outfit exactly: plain navy one-piece swimsuit with the high neckline, open white shirt, long navy wrap skirt, navy sandals, white unlabelled bottle. Natural folds, calm everyday mood, no emphasis. Face, hair, pose, hands, legs, size, line weight and flat colors stay exactly as in Image 1. Full body from head to sandals, clean transparent background, no ground shadow, no text.

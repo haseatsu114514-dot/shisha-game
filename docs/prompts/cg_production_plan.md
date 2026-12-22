@@ -18,7 +18,7 @@
 | # | cg_id | 章 | 表示シーン（組込済） | 構図・内容 |
 |---|---|---|---|---|
 | 1 | `cg_minto_casual` | ch1 | outing_minto_1 冒頭 | 私服みんと初見せ。ベージュのケーブルニットのカーディガン＋ロングスカート、駅前で振り返って手を振る。コンカフェ衣装とのギャップが主役 |
-| 2 | `cg_tsumugi_smoke_color` | ch1 | ch1_tsumugi_smoke_color | つむぎの見る世界。tonariの席、煙が藍色〜虹色に光って見える共感覚の画。彼女の横顔は静かに微笑む |
+| 2 | `cg_tsumugi_smoke_color`（2026-12-22 SCT02 で外した。作り直さない） | ch1 | ch1_tsumugi_smoke_color | つむぎの見る世界。tonariの席、煙が藍色〜虹色に光って見える共感覚の画。彼女の横顔は静かに微笑む |
 | 3 | `cg_oneesan_first_smoke` | ch1 | ch1_tutorial_oneesan | 素のみんと（ura）の一服の横顔。カウンター越し、夜のtonari。**クリア後に意味が変わる一枚**（正体を知って見返す） |
 | 4 | `cg_minto_cheki` | ch1 | interaction_minto_noon_01 | チェキ写真そのものの画。白フレーム＋手書き「♡PEPERMINT」落書き。みんと一人を写す（2026-10-08 チェキ修正: 現行PEPPERMINT店内） |
 | 5 | `cg_mashiro_double_apple` | ch3 | ch3_double_apple_incident | 制作・接続済み。閉店後のmukaiで、ましろがハンドルを差し出す一人称の近景。顔・吸い口・握る手を会話枠より上へ置く。種明かし前なので缶・味名・果物は写さない。[原画・生成指示・検品](../../asset_sources/ch3-mashiro-handoff/README.md) |

@@ -7,20 +7,20 @@ import { imgFileUrl } from "../../core/img-file.js";
 
 export const PORTRAIT_STILLS = new Set([
   // 第1章
-  "cg_oneesan_first_smoke", "cg_ch1_sumi_training", "cg_tsumugi_smoke_color", "cg_ch1_tsumugi_heart_art", "cg_minto_cheki",
+  "cg_oneesan_first_smoke", "cg_ch1_sumi_training", "cg_ch1_tsumugi_heart_art", "cg_minto_cheki",
   "cg_minto_casual", "cg_ch1_tournament_battle", "cg_ch1_sui_smile",
   // 第2章
   "cg_ch2_kanzaki_id_check", "cg_ch2_sofa_wet_cloth", "cg_ch2_ageha_lesson", "cg_naru_after_hours",
-  "cg_ch2_rest_notebook", "cg_ch2_rei_earphone", "cg_ch2_ageha_white_bear",
+  "cg_ch2_rei_earphone", "cg_ch2_ageha_white_bear",
   // 第3章
   "cg_ch3_childhood_offered_hand", "cg_mashiro_double_apple",
-  "cg_ch3_mukai_latte_cat", "cg_naru_next_entry", "cg_ch3_liars_night", "cg_ch3_national_ask_customer", "cg_naru_last_chance",
+  "cg_ch3_mukai_latte_cat", "cg_ch3_liars_night", "cg_ch3_national_ask_customer", "cg_naru_last_chance",
   // 第4章
   "cg_ch4_dubai_arrival", "cg_ch4_traveler_chair", "cg_ch4_festa_welcome", "cg_ch4_creek_dhow", "cg_ch4_noor_pencil_x",
   "cg_ch4_sheikh_reveal", "cg_ch4_world_handshake", "cg_ch4_young_sumi_water",
   // 第5章
-  "cg_ch5_tsumugi_serves_hajime", "cg_ch5_adam_two_bowls", "cg_ch5_shisha_9000",
-  "cg_ch5_regular_hose_lap", "cg_ch5_cocreation_notes",
+  "cg_ch5_tsumugi_serves_hajime", "cg_ch5_shisha_9000",
+  "cg_ch5_cocreation_notes",
   // 告白・結末
   "cg_minto_confession", "cg_tsumugi_confession", "cg_ageha_confession", "cg_mashiro_confession", "cg_rio_confession",
   "cg_hiyori_confession", "cg_samechan_confession", "cg_ending_tonari_night",
@@ -65,8 +65,8 @@ export const PORTRAIT_STILLS = new Set([
   // ヒロイン同士の百合スチル（縦だけの絵・portrait_only。9:16。2026-12-07 オーナー承認、Issue #4691 ペア2 ひより×みんと）。
   "cg_hiyori_minto_seat",
   // 横長しか無かったヒロイン関連スチル9枚の縦版（Grok 生成・720×1280。Issue #5076。台本は触らず、横の元絵はそのまま残す。ブランチ grok/5076-vertical-heroine-stills から無加工で取り込み、2026-12-13 オーナー承認で本登録）。
-  "cg_ch2_rio_water", "cg_hiyori_after_work", "cg_ageha_sofa_epilogue", "cg_mashiro_tea_epilogue", "cg_ch5_noor_dawn",
-  "cg_ch5_samechan_credits", "cg_ch3_mashiro_star_cups", "cg_ch5_tsumugi_water", "cg_ch1_shiori_roaster",
+  "cg_ageha_sofa_epilogue", "cg_mashiro_tea_epilogue", "cg_ch5_noor_dawn",
+  "cg_ch5_samechan_credits",
   // 恋人サービスシーンのスチル9枚（Grok 生成・720×1280。2026-12-08 オーナー採用、Issue #4468）。lover_events の各場面に show_cg / hide_cg で配線済み。
   "cg_tsumugi_lover_lv4b", "cg_minto_lover_lv4b", "cg_rio_lover_lv3b", "cg_ageha_lover_lv3b", "cg_hiyori_lover_lv2b",
   "cg_samechan_lover_lv3b", "cg_mashiro_lover_lv3b", "cg_mashiro_lover_lv4b", "cg_noor_lover_lv5b",
