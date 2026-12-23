@@ -8,8 +8,7 @@ await suite('sumi-contact', async check => {
       const result = await page.evaluate(async () => {
         const core = await import('./js/core/state.js');
         const phone = await import('./js/daily/phone.js');
-        // ひよりの台本はタイトルの後に読む。本編の日常と同じく、読み終えてから朝のLIMEを決める。
-        await (await import('./js/core/data.js')).loadDeferredDialogues();
+        await (await import('./js/core/data.js')).loadDeferredDialogues(); // 再会の会話はタイトルの後に読み込まれる。台本が無い間は誘いも届かない
         const initial = core.newGame();
         const defaults = { contacts: initial.contacts.slice(), story: { ...initial.story }, flags: { ...initial.flags } };
         const saved = [];

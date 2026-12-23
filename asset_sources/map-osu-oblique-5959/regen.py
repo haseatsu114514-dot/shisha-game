@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """#5959 橙須の縦画面の地図を、まっすぐな格子の街の斜め見下ろしで描き直す。押す店は地図の内側へ集め、端には名所と家並みだけを置く。
 
-python3 blockout.py                        立体の下絵（blockout.png）と看板の足の位置（pins.json）を作る
+python3 blockout.py                        立体の下絵（blockout.png）・名所の拡大図（landmarks.png）・看板の足の位置（pins.json）を作る
 python3 regen.py day [--n 2]               下絵から昼（晴れ）を描く → originals/day_NN.png
 python3 regen.py fix <昼> [手本] --note "..."  採用候補の一部だけを直す（手本は Image 2 として渡す） → originals/day_NN.png
 python3 regen.py sky <昼> <空>             採用した昼を同じ構図のまま別の空にする。空は SKIES の名前 → originals/<空>_NN.png
@@ -53,11 +53,19 @@ DAY = (
     "SHOPS (the coloured boxes with yellow windows in Image 1; percent from the left / from the top). They are ordinary buildings of this town: same "
     "grid, same size, same level of detail as the buildings beside them, not showpieces. Each stands on a street corner, and its entrance, windows "
     "and awning lie flat on its two street walls, seen at the same slant as every other wall:\n{places}\n\n"
-    "SAKAE landmarks, placed as in Image 1:\n"
-    "- the green boulevard: one long straight park strip running down-right across the upper right corner, with lawns, a paved promenade, long shallow "
-    "pools and two rows of leafy trees, wide roads on both sides; the grey steel lattice TV tower (as in Image 8) stands in the middle of it\n"
-    "- beside it the glass canopy of Image 8: a huge oval glass roof with a sheet of water on top, raised high on slanted white columns above a green plaza\n"
-    "- the white commercial building of Image 9 with the blue-and-white ferris wheel mounted flat on its lower-right wall, seen at the slant of that wall\n"
+    "SAKAE landmarks. These three are famous real structures and the showpieces of the picture. Their exact shape, tilt and place are given by Image 1 and, "
+    "enlarged, by Image 10; trace those lines precisely and add fine crisp detail. They must look engineered: straight members straight, ellipses true, "
+    "nothing bent, melted, leaning or lopsided.\n"
+    "- the TV tower at {tower}: a slender silver-white steel lattice tower, perfectly vertical and symmetrical about its axis, on four splayed legs with an open "
+    "arch between each pair, a low two-storey glazed block held between the legs, evenly spaced X-bracing that gets finer toward the top, a square glazed "
+    "observation deck exactly at half its height with a smaller open balcony on it, and a thin straight antenna mast (as in Image 8). It stands in the middle of the "
+    "park boulevard: one long straight park strip running up-right, with lawns, a paved promenade, long shallow pools and rows of leafy trees, roads on both sides\n"
+    "- the glass canopy at {oasis} (as in Image 8): one flat, level, elongated true ellipse whose long axis is parallel to the park boulevard (running up-right), "
+    "an even white steel rim with a thin handrail walkway all around it, a regular grid of glass panes covered by clear turquoise water, held up on pairs of "
+    "slanted white V-shaped columns; below it an open oval plaza set in a green lawn\n"
+    "- the ferris wheel at {wheel} (as in Image 9): the white department store with a large blue-and-white wheel on its lower-right wall. The wheel lies in a plane "
+    "parallel to that wall, so it appears as exactly the slanted narrow ellipse drawn in Image 1, not as a round circle facing the viewer; evenly spaced thin "
+    "straight spokes, a double rim, a hub on the axis and round glass gondolas at equal distances around the whole rim\n"
     "- the wide avenue with a row of street trees that separates Sakae from Osu\n"
     "- around them large department stores and office buildings of light stone and glass, clearly bigger and taller than the houses of Osu\n"
     "OSU landmarks, placed as in Image 1:\n"
@@ -147,10 +155,12 @@ def main():
     if args.cmd == "day":
         pins = json.loads((ROOT / "pins.json").read_text())
         places = "\n".join(f"- the {color} box at {pins[k][0]:.0f}% / {pins[k][1]:.0f}%: {EXTRA.get(k) or LOOKS[k]}" for k, color in BOXES.items())
-        prompt = DAY.format(places=places, greenery=base.GREENERY)
+        spot = {k: f"{pins['_' + k][0]:.0f}% / {pins['_' + k][1]:.0f}%" for k in ("tower", "oasis", "wheel")}
+        prompt = DAY.format(places=places, greenery=base.GREENERY, **spot)
         files = [("blockout.png", png(Image.open(ROOT / "blockout.png"))), ("owner_reference.png", png(load("owner_reference.png")))]
         files += [(f"{n}.png", png(Image.open(GAME / f"{n}.webp"))) for n in EXTERIORS]
         files += [(f"{n}.png", png(Image.open(GAME.parent / f"purikura/backgrounds/{n}.webp"))) for n in SIGHTS]
+        files.append(("landmarks.png", png(Image.open(ROOT / "landmarks.png"))))
         run([(files, prompt, "day")] * args.n, args)
     elif args.cmd == "fix":
         run([([(n, png(load(n))) for n in args.names], FIX.format(note=args.note), "day")] * args.n, args)
