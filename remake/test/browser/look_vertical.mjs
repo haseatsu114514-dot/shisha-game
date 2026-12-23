@@ -2130,7 +2130,7 @@ await suite(suiteName, async (runCheck) => {
       await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
-      assert.equal(await category.locator("svg").count(), 0, "the written category needs no icon (#5948)");
+      assert.equal(await category.locator("svg").count(), 1);
       await assertFits(page, "map");
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
     }
@@ -2891,12 +2891,6 @@ await suite(suiteName, async (runCheck) => {
     const cue = dir => page.locator(`.vt-scroll-cue[data-${dir}]`);
     await page.locator(t("sheet-buy-mint")).waitFor({ timeout: 60000 });
     await cue("down").waitFor();
-    // 今の種類（すべて＋4属性）は横に送らずに全部見える（#5948）。
-    assert(await kinds.evaluate(node => node.scrollWidth <= node.clientWidth + 1), "every flavor kind is visible without scrolling sideways");
-    assert.equal(await cue("right").count(), 0);
-    // 種類の札が画面より長く並ぶ時の横の印は、札を広げて確かめる。
-    await page.addStyleTag({ content: ".vt-sheet-host .vt-sheet-pane .rs-btn.s-shop-filter { min-width: 34vw; }" });
-    await page.setViewportSize({ ...SHORT.viewport, height: SHORT.viewport.height - 1 });
     await cue("right").waitFor();
     assert.equal(await cue("up").count(), 0);
     assert.equal(await cue("left").count(), 0);

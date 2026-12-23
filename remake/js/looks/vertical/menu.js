@@ -3,7 +3,7 @@
 // 押したら本編のボタンへの click として中継する（判定・消費・進行は本編のまま）。
 import { useHudAction } from "../../daily/hud.js";
 import { el } from "../../core/util.js";
-import { mirrorBackground, textOf, shown, placeOf, cssUrl } from "./frame.js";
+import { mirrorBackground, textOf, shown, placeOf, cssUrl, icon } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { getVerticalTitle } from "../../scenes/title.js";
 import { SE } from "../../core/audio.js";
@@ -133,10 +133,11 @@ export function createMenuScene(frame) {
         const said = (button.run ? button.sub : textOf(button.querySelector("small"))) || "", fresh = said.startsWith("【新しい話】");
         const sub = fresh ? said.slice("【新しい話】".length) : said;
         const test = button.run ? button.test : button.dataset.test;
+        const mark = button.run ? button.verticalIcon : button.dataset.verticalIcon;
         return el(`button.vt-choice${(button.primary || button.classList?.contains("primary")) ? ".primary" : ""}`, {
           type: "button", style: { "--i": String(index) }, "aria-disabled": usable(button) ? null : "true",
           dataset: { index: String(index), test: `vt-${test || `option-${index}`}`, ...(fresh ? { new: "story" } : {}) },
-        }, [el("i"), el("span", [
+        }, [mark ? el("i", { html: icon(mark) }) : el("i"), el("span", [
           el("b", { text: label }, fresh ? [el("em.vt-choice-new", { text: "新しい話" })] : []),
           button.badge ? el("strong.vt-choice-badge", { text: button.badge }) : null,
           sub ? el("small", { text: sub }) : null,
@@ -154,8 +155,8 @@ export function createMenuScene(frame) {
     const back = menu.model?.back || (menu.kind === "sub" ? menu.root.querySelector(".sub-back") : null);
     const hud = readHud();
     frame.setChips([
-      back ? { id: "back", label: "もどる", name: back.label || textOf(back) } : null,
-      menu.kind === "sub" && (hud?.lime || shown(document.querySelector("#hud .hud-lime"))) ? { id: "lime", label: "LIME", badge: hud?.unread || "" } : null,
+      back ? { id: "back", icon: "back", label: "もどる", name: back.label || textOf(back) } : null,
+      menu.kind === "sub" && (hud?.lime || shown(document.querySelector("#hud .hud-lime"))) ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "" } : null,
       menu.kind === "sub" && (hud?.menu || shown(document.querySelector("#hud .hud-menu"))) ? menuChip(hud) : null,
     ].filter(Boolean));
     const dirs = card ? ["left", "right", "up", "down"] : ["up", "down"];

@@ -10,4 +10,4 @@
   - `awards_bg_01` → `remake/img/ui/awards/showcase-bg.webp`（一覧の地・720×1080）
 - `shoot.mjs before|after` — 縦画面（390×844。`H=664` で背の低い縦）で MENU の各札と一覧を撮る。`before/`・`after/`・`after_short/` が撮った写真。プレビューは `python3 remake/tools/serve_preview.py --port 8123 --test-source-stage`。
 
-見た目の規則は `remake/css/look-vertical.css`（`.vt-shell[data-sheet="menu"] .vt-sheet-host`）。アワードの一覧の地と額縁は 2026-12-22（#5948）に手帳と同じ紙の面へ替えたので、`menu-frame.webp` と `showcase-bg.webp` は今の画面では使っていない。
+見た目の規則は `remake/css/look-vertical.css`（`.vt-shell[data-sheet="menu"] .vt-sheet-host`）と `remake/css/awards.css`（`.gal-awards-menu`）。

@@ -7,6 +7,8 @@ import { createSheetMirror } from "./sheet-mirror.js";
 import { notebookAction, syncNotebook } from "./notebook-motion.js";
 import { awardTutorial } from "./award-tutorial.js";
 
+const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-agenda": "calendar", "tab-people": "heart", "tab-items": "bag", "tab-status": "growth", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-reel": "book", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
+
 export function createSheetScene(frame) {
   const host = el("div.vt-sheet-host", { dataset: { paint: "hd", scene: "sheet", test: "vt-sheet-host" } });
   const top = el("div.vt-sheet-top");
@@ -39,7 +41,8 @@ export function createSheetScene(frame) {
     host.dataset.tone = transfer ? "transfer" : fullShop && inner.kind === "modal" ? "shop" : "";
     // 「閉じる」は丸ボタンに任せる（補助ボタンの段には並べない）
     frame.setChips(keys.filter((key) => key.id !== "close").map((key) => ({
-      id: key.id, label: key.label, on: key.pressed == null ? undefined : !!key.pressed, badge: key.badge || "", name: key.name || key.label, disabled: !!key.disabled,
+      id: key.id, icon: ICON_OF[key.id] || (key.id.startsWith("tab-") ? "dots" : key.id.startsWith("shop-") ? "list" : "dots"),
+      label: key.label, on: key.pressed == null ? undefined : !!key.pressed, badge: key.badge || "", name: key.name || key.label, disabled: !!key.disabled,
     })));
     const close = keys.find((key) => key.id === "close");
     frame.setPad({ dirs: ["up", "down"], marks: {}, a: close ? { face: "close", label: inner.kind === "menu" ? "ゲームへ戻る" : "閉じる", text: inner.kind === "menu" ? "ゲームへ戻る" : undefined } : null });

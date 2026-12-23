@@ -70,23 +70,6 @@
 .activity-tutorial .vtc-tut-next::before { left: auto; right: calc(.6 * var(--u)); }
 .activity-tutorial .vtc-tut-go { font-size: max(12px, calc(1.7 * var(--u))); cursor: pointer; }
 .activity-tutorial button:focus-visible { outline: 2px solid #fff4de; outline-offset: -2px; border-radius: calc(1.2 * var(--u)); }
-/* ミニゲームの説明は手帳と同じ紫の単色。作業台（.vtc）は黒系のまま、TRPG は専用の見た目のまま（#5529・#5948）。 */
-.activity-tutorial:not([data-activity="trpg"]) {
-  --acc: #ffb032; --deep: #211236;
-  .vtc-tut-hole { border-radius: 2px; box-shadow: 0 0 0 calc(.3 * var(--u)) var(--acc), 0 0 0 300vmax #0f0719d6; }
-  .vtc-tut-hole::after { box-shadow: 0 0 0 calc(.3 * var(--u)) #fffef9; }
-  .vtc-tut-hole[data-empty="true"] { box-shadow: 0 0 0 300vmax #0f0719d6; }
-  .vtc-tut-coach > img { box-shadow: 0 0 0 calc(.18 * var(--u)) #c3b0ff; background: #3d2569; }
-  .vtc-tut-card { border: 0; border-radius: 2px; background: #211236; box-shadow: 0 0 0 1px #c3b0ff80; }
-  .vtc-tut-say { color: #fffef9; }
-  :is(.activity-tutorial-name, .vtc-tut-label) { color: #c3b0ff; }
-  :is(.vtc-tut-next, .activity-tutorial-skip) { color: #fffef9; }
-  .vtc-tut-dots i { background: #5b4590; }
-  .vtc-tut-dots i.done { background: #c3b0ff; }
-  .vtc-tut-dots i.on { background: var(--acc); box-shadow: none; }
-  .vtc-tut-go { border: 0; border-radius: 2px; box-shadow: none; }
-  button:focus-visible { outline-color: #fffef9; border-radius: 2px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .activity-tutorial *, .activity-tutorial *::before { animation: none !important; transition: none !important; }
 }
