@@ -27,9 +27,10 @@ const ADOPTED = [...HEAVEN, ...REMAINING];
 const CHARACTER_CARTONS = ['cola', 'raspberry', 'gum_cinnamon', 'bombshell'];
 // 12/14採用の箱絵。商品IDごとに、売り場と詳細の両方を実際の配信先と照合する。
 const CARTONS = {
-  'af-master': [...HEAVEN, 'vanilla', 'coconut', 'mango', 'peach', 'banana', 'rose', 'cardamom', 'gum_cinnamon', 'grapefruit', 'lemongrass'],
+  'af-master': [...HEAVEN, 'vanilla', 'coconut', 'mango', 'peach', 'banana', 'rose', 'cardamom', 'gum_cinnamon', 'grapefruit'],
   dobaj: ['melon', 'lavender', 'cola', 'cotton_candy', 'honey'],
   afsahr: ['lychee', 'raspberry', 'bombshell'],
+  fuwari: ['lemongrass'],
 };
 const cartonPaths = Object.fromEntries(Object.entries(CARTONS).flatMap(([folder, ids]) =>
   ids.map(id => [id, `/img/shop/${folder}/${id}.webp`])));

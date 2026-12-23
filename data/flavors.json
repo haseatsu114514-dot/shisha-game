@@ -2379,12 +2379,12 @@
     },
     {
       "id": "lemongrass",
-      "name": "アルファーヘブン レモングラス",
-      "short_name": "AH レモングラス",
+      "name": "フワリ レモングラス",
+      "short_name": "フワリ レモングラス",
       "category": "spice",
       "price": 1650,
-      "description": "アルファーヘブンのレモングラス。レモンに似た香りの奥に、青い草とかすかな生姜の刺激がある。酸味は控えめ。",
-      "heat_tolerance": 1.0,
+      "description": "フワリのレモングラス。レモンに似た香りの奥に、青い草とかすかな生姜の刺激がある。酸味は控えめ。",
+      "heat_tolerance": 0.67,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 5,
@@ -2401,7 +2401,7 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
+      "maker": "fuwari",
       "mix_life": 0.97
     },
     {
@@ -2434,12 +2434,12 @@
     },
     {
       "id": "dulce",
-      "name": "ドバジ ドゥルセ",
-      "short_name": "ドバジ ドゥルセ",
+      "name": "フォースフェクタ ドゥルセ",
+      "short_name": "フォースフェクタ ドゥルセ",
       "category": "sweet",
       "price": 1750,
-      "description": "ドバジのドゥルセ。砂糖とミルクをじっくり煮詰めた、とろりとした甘さ。キャラメルより苦みが少ない。",
-      "heat_tolerance": 0.86,
+      "description": "フォースフェクタのドゥルセ。砂糖とミルクをじっくり煮詰めた、とろりとした甘さ。キャラメルより苦みが少ない。",
+      "heat_tolerance": 0.64,
       "chapter_min": 2,
       "leaf": "blond",
       "stats": {
@@ -2457,17 +2457,17 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "dobaj",
+      "maker": "forcefect",
       "mix_life": 1.1
     },
     {
-      "id": "cane_mint",
-      "name": "フォースフェクタ ケインミント",
-      "short_name": "フォースフェクタ ケインミント",
+      "id": "geki_mint",
+      "name": "アルファーヘブン 激ミント",
+      "short_name": "AH 激ミント",
       "category": "cooling",
-      "price": 1750,
-      "description": "フォースフェクタの強いミント。飴のような淡い甘さのあと、太い清涼感が鼻まで抜ける。",
-      "heat_tolerance": 0.66,
+      "price": 1650,
+      "description": "アルファーヘブンの激ミント。ほのかな甘さのあと、いちばん強い清涼感が鼻の奥まで抜ける。",
+      "heat_tolerance": 1.22,
       "chapter_min": 3,
       "leaf": "blond",
       "stats": {
@@ -2475,8 +2475,8 @@
         "refreshing": 9,
         "sweet_natural": 1,
         "sweet_confection": 4,
-        "cooling": 9,
-        "assertiveness": 9,
+        "cooling": 10,
+        "assertiveness": 10,
         "acquired_taste": 4,
         "smoke_body": 5,
         "sourness": 1,
@@ -2485,17 +2485,17 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "forcefect",
+      "maker": "af",
       "family": "mint",
-      "mix_life": 1.2
+      "mix_life": 1.12
     },
     {
       "id": "blue_haven",
-      "name": "フワリ ブルーヘイヴン",
-      "short_name": "フワリ ブルーヘイヴン",
+      "name": "フォースフェクタ ブルーヘイヴン",
+      "short_name": "フォースフェクタ ブルーヘイヴン",
       "category": "fruit",
       "price": 1650,
-      "description": "フワリのブルーヘイヴン。完熟ブルーベリーの濃い甘さ。酸味は少なく、なめらかに長く残る。",
+      "description": "フォースフェクタのブルーヘイヴン。完熟ブルーベリーの濃い甘さ。酸味は少なく、なめらかに長く残る。",
       "heat_tolerance": 0.63,
       "chapter_min": 3,
       "leaf": "blond",
@@ -2514,7 +2514,7 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "fuwari",
+      "maker": "forcefect",
       "mix_life": 1.02
     }
   ]
