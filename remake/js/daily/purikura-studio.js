@@ -308,15 +308,123 @@ export function openPurikuraStudio({
     const countdown = el("div.pks-count", { dataset: { test: "pks-countdown" }, "aria-live": "polite" });
     const wrap = el("div.pks-photo-wrap", { dataset: { test: "pks-photo-wrap" } }, [photoBox, countdown]);
 
-    // スタートの見本は今回のメンバー。写真の上下を別々のシールとして重ねる。
-    const sample = (second) => el("div.pks-sample", { "aria-hidden": "true" }, [
-      el("div.pks-snap", { style: cropStyle(second ? "bottom" : "top") }, [backdropSvg(["sky", "heart"], photo.panels), purikuraDoodleImage(photo, "")]),
-      el("span", { text: second ? "きょうの一枚 ♡" : "Melty ♡" }),
-    ]);
+    // ─────────────────────────────
+    // START：背景＆らくがき見本
+    // 撮影データに依存しない、機種共通のデザイン見本。
+    // ─────────────────────────────
+    const previewDesigns = [
+      {
+        id: "sky",
+        name: "そら",
+        word: "アオハル",
+        mark: "M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z",
+      },
+      {
+        id: "heart",
+        name: "ハート",
+        word: "すきっ",
+        mark: "M12 21 3.8 12.8C-1 8 2 3 6.5 3 9 3 11 4.5 12 6c1-1.5 3-3 5.5-3C22 3 25 8 20.2 12.8Z",
+      },
+      {
+        id: "leopard",
+        name: "ヒョウ柄",
+        word: "最強！",
+        mark: "M3 6l5 5 4-8 4 8 5-5-2 12H5z M5 21h14",
+      },
+    ];
+
+    const previewTile = ({ id, name, word, mark }) => {
+      const bg = DOODLE_BGS.find((item) => item.id === id);
+
+      return el("div.pks-preview-tile", [
+        // 背景柄だけを表示。選択操作はさせない。
+        el("div.pks-preview-pattern", {
+          "aria-hidden": "true",
+        }, [bgSwatch(bg.id)]),
+
+        // 手書き文字＋スタンプの使用例
+        el("div.pks-preview-doodle", [
+          icon(mark),
+          el("span", { text: word }),
+        ]),
+
+        el("span.pks-preview-name", { text: name }),
+      ]);
+    };
+
+    // ─────────────────────────────
+    // START：実際の進行フェーズに合わせた4ステップ
+    // ─────────────────────────────
+    const introSteps = [
+      {
+        name: "背景",
+        path: "M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
+      },
+      {
+        name: "撮影",
+        path: "M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+      },
+      {
+        name: "らくがき",
+        path: "M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1z M14 6l4 4 M4 16l4 4",
+      },
+      {
+        name: "完成",
+        path: "M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10z M19 2v5 M16.5 4.5h5",
+      },
+    ];
+
+    const introStep = ({ name, path }, index) =>
+      el("li.pks-step", [
+        el("div.pks-step-icon", { "aria-hidden": "true" }, [
+          icon(path),
+          el("span.pks-step-no", { text: String(index + 1) }),
+        ]),
+        el("span.pks-step-label", { text: name }),
+      ]);
+
+    // ─────────────────────────────
+    // START：画面本体
+    // ─────────────────────────────
     const intro = el("div.pks-intro", [
-      el("div.pks-brand", [el("span", { text: "MELTY PUFF" }), el("strong", { text: "メルティプリ" })]),
-      el("div.pks-examples", [sample(false), sample(true), el("i", { text: "♡" }), el("b", { text: "✦" })]),
-      el("div.pks-invite", [el("strong", { text: title }), el("span", { text: "背景を選んで、2コマのシールを作ろう！" })]),
+      // 機種ロゴ
+      el("div.pks-brand", [
+        el("span", { text: "MELTY PUFF" }),
+        el("strong", { text: "メルティプリ" }),
+      ]),
+
+      // 撮影前の機能紹介エリア
+      el("div.pks-intro-guide", [
+        el("div.pks-intro-guide-content", [
+          // 背景・デコの見本
+          el("div.pks-preview", [
+            el("div.pks-intro-heading", {
+              text: "背景＆らくがき見本",
+            }),
+            el("div.pks-preview-band",
+              previewDesigns.map(previewTile)
+            ),
+          ]),
+
+          // 遊び方
+          el("div.pks-howto", [
+            el("div.pks-intro-heading", {
+              text: "あそびかた",
+            }),
+            el("ol.pks-steps", {
+              "aria-label": "あそびかた",
+            }, introSteps.map(introStep)),
+          ]),
+        ]),
+      ]),
+
+      // 今回のタイトル
+      el("div.pks-invite", [
+        el("strong", { text: title }),
+        el("span", {
+          text: "お気に入りの背景で、2コマ撮ろっ！",
+        }),
+      ]),
     ]);
     const start = button("pks-done", "pks-start", "スタート", () => go("background"));
     const shoot = button("pks-done", "pks-shoot", "撮影する", takePhotos);

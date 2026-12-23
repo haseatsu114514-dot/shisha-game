@@ -74,33 +74,620 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
   .pks[data-shelf="closed"] .pks-eraser { order: 1; font-size: 23px; padding: 0; }
 }
 
-/* スタート。撮影するメンバーの2コマを、少しずらして貼ったシールにする。 */
-.pks-intro { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 10px; }
-.pks-brand { display: grid; justify-items: center; align-content: center; padding-top: 24px; transform: rotate(-5deg); }
-.pks-brand span { padding: 8px 32px; color: white; background: var(--ink-pk); border-radius: 99px;
-  letter-spacing: .21em; font: 900 25px/1.2 Arial, sans-serif; }
-.pks-brand strong { color: #ed3483; font-size: 98px; line-height: 1.48; letter-spacing: -.06em; font-weight: 900;
-  -webkit-text-stroke: 5px currentColor; text-shadow: 0 8px 0 #fff; filter: drop-shadow(0 10px 0 #a8236f);
-  paint-order: stroke fill; }
-.pks-brand strong::before { content: "メルティプリ"; position: absolute; z-index: -1; -webkit-text-stroke: 24px white; }
-.pks-examples { position: relative; container-type: size; }
-.pks-sample { position: absolute; display: grid; gap: 8px; top: 5%; left: 4%; width: min(68cqw, 54cqh); padding: 15px 15px 7px;
-  background: #fff; transform: rotate(-10deg); box-shadow: 0 3px 0 #edbbd2, 0 16px 30px #851f5829; border-radius: 12px; }
-.pks-sample:nth-child(2) { inset: auto 4% 5% auto; transform: rotate(9deg); color: var(--berry); }
-.pks-snap { position: relative; overflow: hidden; aspect-ratio: var(--pks-ratio); }
-.pks-snap > * { position: absolute; top: var(--pks-photo-layer-top); left: 0; width: 100%; height: var(--pks-photo-layer-height); }
-.pks-snap .pkd-portraits .purikura-person img { width: auto; height: 210%; top: -9%; }
-.pks-sample span { font: 400 29px/1.3 "Purikura Caption", var(--font); letter-spacing: .05em; }
-.pks-sample:first-child span { padding-right: 22%; }
-.pks-sample::after { content: ""; position: absolute; left: 30%; top: -16px; width: 40%; height: 38px; transform: rotate(-6deg);
-  background: repeating-linear-gradient(125deg,#ffbbdbee 0 10px,#ffe4f1ee 10px 20px); }
-.pks-sample:nth-child(2)::after { background: repeating-linear-gradient(45deg,#a2e3edeb 0 10px,#ddf8fdeb 10px 20px); transform: rotate(6deg); }
-.pks-examples i, .pks-examples b { position: absolute; line-height: 1; -webkit-text-stroke: 15px white;
-  paint-order: stroke fill; font-size: 123px; color: var(--pink); filter: drop-shadow(0 6px 0 #ba2365); }
-.pks-examples i { bottom: 14%; left: 8%; transform: rotate(-17deg); font-style: normal; }
-.pks-examples b { top: 13%; right: 8%; transform: rotate(12deg); color: #ffbe30; }
-.pks-invite { display: grid; gap: 12px; margin: 16px auto; font-size: 28px; }
-.pks-invite strong { font-size: 40px; }
+/* =========================================================
+   MELTY PUFF / START
+   ========================================================= */
+
+.pks-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.3cqh, 14px);
+
+  min-width: 0;
+  min-height: 0;
+
+  color: var(--ink-pk);
+  text-align: center;
+  font-weight: 700;
+}
+
+.pks-intro,
+.pks-intro * {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   1. 機種ロゴ
+   黒に近いプラム色の英字タグ＋白フチの立体ロゴ
+   ========================================================= */
+
+.pks-brand {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+
+  padding: clamp(7px, 1.7cqh, 18px) 0
+           clamp(5px, 1.2cqh, 12px);
+
+  transform: rotate(-4deg);
+  transform-origin: center;
+  font-weight: 900;
+}
+
+.pks-brand span {
+  display: block;
+  padding: 0.32em 1.5em;
+
+  color: white;
+  background: var(--ink-pk);
+  border-radius: 999px;
+
+  font-size: clamp(11px, 3.5cqw, 16px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+
+  box-shadow: 0 2px 0 rgb(71 35 62 / 12%);
+}
+
+.pks-brand strong {
+  display: block;
+
+  color: #ed3483;
+  font-size: clamp(38px, min(14cqw, 7.6cqh), 68px);
+  font-weight: 900;
+  line-height: 1.16;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+
+  /* プリ機ロゴらしい白い縁取り */
+  -webkit-text-stroke: 0.13em white;
+  paint-order: stroke fill;
+
+  filter:
+    drop-shadow(0 0.055em 0 #ffb6d7)
+    drop-shadow(0 0.035em 0 #db699e);
+}
+
+/* =========================================================
+   2. 中央のガイド領域
+   実際に確保できた中央領域を基準にリサイズ
+   ========================================================= */
+
+.pks-intro-guide {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+
+  container: pks-guide / size;
+}
+
+.pks-intro-guide-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 62cqw) auto;
+  align-content: space-evenly;
+  gap: clamp(8px, 5cqh, 24px);
+
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.pks-preview,
+.pks-howto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(5px, 2.8cqh, 12px);
+
+  min-width: 0;
+  min-height: 0;
+}
+
+.pks-preview {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* 見出しの両側にキャンディカラーのライン */
+
+.pks-intro-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+
+  padding-inline: 4cqw;
+
+  color: var(--berry);
+  font-size: clamp(13px, 4.6cqw, 19px);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.065em;
+  white-space: nowrap;
+}
+
+.pks-intro-heading::before,
+.pks-intro-heading::after {
+  content: "";
+  flex: 1;
+  height: 3px;
+
+  border-radius: 99px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--line) 0 7px,
+    transparent 7px 11px
+  );
+}
+
+/* =========================================================
+   3. 背景＆らくがき見本
+   写真枠ではなく、一続きの3色デザインパレット
+   ========================================================= */
+
+.pks-preview-band {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(3px, 1cqw, 5px);
+
+  min-width: 0;
+  min-height: 0;
+  margin-inline: 2cqw;
+
+  overflow: hidden;
+  isolation: isolate;
+
+  background: white;
+  border: clamp(3px, 1.2cqw, 5px) solid white;
+  border-radius: clamp(16px, 6cqw, 28px);
+
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 4px 0 var(--petal),
+    0 7px 14px rgb(185 23 102 / 9%);
+
+  pointer-events: none;
+  user-select: none;
+}
+
+.pks-preview-tile {
+  --doodle-color: var(--berry);
+  --doodle-angle: -7deg;
+
+  position: relative;
+  isolation: isolate;
+
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+
+  background: var(--petal);
+}
+
+/* 3つの柄に合わせて文字色・角度を変更 */
+
+.pks-preview-tile:nth-child(1) {
+  --doodle-color: #285aaf;
+  --doodle-angle: -8deg;
+  background: #dff4ff;
+}
+
+.pks-preview-tile:nth-child(2) {
+  --doodle-color: #db1767;
+  --doodle-angle: 6deg;
+  background: #ffe1ee;
+}
+
+.pks-preview-tile:nth-child(3) {
+  --doodle-color: #623697;
+  --doodle-angle: -6deg;
+  background: #ffe3b7;
+}
+
+/* 既存の背景チップを、タイル全面に広げる */
+
+.pks-preview-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pks-preview-pattern > * {
+  display: block;
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.pks-preview-pattern svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 柄が強い場合も、見本の文字が読めるようにする */
+
+.pks-preview-pattern::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 17%);
+}
+
+/* 手書き文字＋スタンプ */
+
+.pks-preview-doodle {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1px, 1.2cqh, 6px);
+
+  min-width: 0;
+  min-height: 0;
+
+  color: var(--doodle-color);
+  transform: rotate(var(--doodle-angle));
+}
+
+.pks-preview-doodle > svg {
+  display: block;
+  width: clamp(19px, min(11cqw, 11cqh), 44px);
+  height: auto;
+  aspect-ratio: 1;
+
+  fill: white;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  filter:
+    drop-shadow(0 2px 0 white)
+    drop-shadow(0 -2px 0 white)
+    drop-shadow(2px 0 0 white)
+    drop-shadow(-2px 0 0 white);
+}
+
+.pks-preview-doodle span {
+  display: block;
+
+  font-family: "Purikura Caption", sans-serif;
+  font-size: clamp(16px, 6.5cqw, 28px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+
+  -webkit-text-stroke: 0.22em white;
+  paint-order: stroke fill;
+
+  filter: drop-shadow(0 2px 0 rgb(71 35 62 / 14%));
+}
+
+/* 背景名は、ボタンに見えない帯状のキャプション */
+
+.pks-preview-name {
+  display: block;
+  padding: 0.32em 0.1em;
+
+  color: var(--ink-pk);
+  background: rgb(255 255 255 / 90%);
+
+  font-size: clamp(11px, 3.8cqw, 15px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+}
+
+/* =========================================================
+   4. あそびかた
+   番号＋アイコン＋短いラベルの4ステップ
+   ========================================================= */
+
+.pks-steps {
+  --step-size: clamp(34px, min(15cqw, 18cqh), 60px);
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.pks-step {
+  --step-ink: var(--berry);
+  --step-bg: var(--petal);
+
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(3px, 1.7cqh, 7px);
+
+  min-width: 0;
+}
+
+/* フェーズごとに淡いテーマカラー */
+
+.pks-step:nth-child(1) {
+  --step-ink: #3264ad;
+  --step-bg: #e3f2ff;
+}
+
+.pks-step:nth-child(2) {
+  --step-ink: var(--berry);
+  --step-bg: #ffe2ed;
+}
+
+.pks-step:nth-child(3) {
+  --step-ink: var(--grape);
+  --step-bg: #eee5ff;
+}
+
+.pks-step:nth-child(4) {
+  --step-ink: #a35a0a;
+  --step-bg: #fff0c9;
+}
+
+/* ステップ間の矢印 */
+
+.pks-step:not(:last-child)::after {
+  content: "";
+
+  position: absolute;
+  top: calc(var(--step-size) / 2);
+  right: 0;
+
+  width: clamp(6px, 2.3cqw, 10px);
+  height: clamp(6px, 2.3cqw, 10px);
+
+  border-top: 3px solid #da87af;
+  border-right: 3px solid #da87af;
+  border-radius: 2px;
+
+  transform: translate(35%, -50%) rotate(45deg);
+}
+
+.pks-step-icon {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  width: var(--step-size);
+  height: var(--step-size);
+
+  color: var(--step-ink);
+  background: var(--step-bg);
+
+  border: 2px solid white;
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 3px 0 var(--petal);
+}
+
+.pks-step-icon > svg {
+  display: block;
+  width: 57%;
+  height: 57%;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 小さな番号バッジ */
+
+.pks-step-no {
+  position: absolute;
+  top: -10%;
+  left: -10%;
+
+  display: grid;
+  place-items: center;
+
+  width: clamp(16px, 5.5cqw, 22px);
+  aspect-ratio: 1;
+
+  color: white;
+  background: var(--step-ink);
+  border: 2px solid white;
+  border-radius: 50%;
+
+  font-size: clamp(10px, 3.5cqw, 14px);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pks-step-label {
+  color: var(--ink-pk);
+  font-size: clamp(12px, 4.3cqw, 17px);
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   5. タイトル・お誘い文
+   ========================================================= */
+
+.pks-invite {
+  display: grid;
+  justify-items: center;
+  gap: clamp(3px, 0.7cqh, 8px);
+
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(3px, 0.8cqh, 8px) 0;
+
+  color: var(--ink-pk);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pks-invite strong {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+
+  color: var(--berry);
+  font-size: clamp(19px, min(6.5cqw, 3.8cqh), 30px);
+  font-weight: 900;
+  line-height: 1.25;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pks-invite span {
+  color: var(--ink-pk);
+  font-size: clamp(12px, 3.9cqw, 17px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   6. 高さが小さい画面への対応
+   端末サイズではなく、中央領域の実寸で判定する
+   ========================================================= */
+
+@container pks-guide (max-height: 210px) {
+  .pks-intro-guide-content {
+    gap: 9px;
+  }
+
+  .pks-preview,
+  .pks-howto {
+    gap: 5px;
+  }
+
+  .pks-intro-heading {
+    font-size: 13px;
+  }
+
+  .pks-preview-doodle > svg {
+    width: 20px;
+  }
+
+  .pks-preview-doodle span {
+    font-size: clamp(15px, 6cqw, 20px);
+  }
+
+  .pks-steps {
+    --step-size: 34px;
+  }
+
+  .pks-step-label {
+    font-size: 12px;
+  }
+}
+
+/* さらに狭い場合は、重複情報の背景名だけを省略 */
+
+@container pks-guide (max-height: 180px) {
+  .pks-preview-name {
+    display: none;
+  }
+
+  .pks-preview-tile {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .pks-intro-guide-content {
+    gap: 7px;
+  }
+
+  .pks-preview-band {
+    border-width: 3px;
+    border-radius: 14px;
+  }
+}
+
+/* フッター等が大きく、中央が特に狭い場合の保険 */
+
+@container pks-guide (max-height: 145px) {
+  .pks-howto .pks-intro-heading {
+    display: none;
+  }
+
+  .pks-preview-doodle > svg {
+    display: none;
+  }
+
+  .pks-steps {
+    --step-size: 30px;
+  }
+
+  .pks-step {
+    gap: 3px;
+  }
+}
+.pks-head { height: auto; align-content: center; }
+.pks[data-phase="edit"] .pks-progress { display: none; }
+.pks[data-phase="edit"] .pks-title {
+  font-size: 42px; color: var(--berry); letter-spacing: .01em;
+  -webkit-text-stroke: 12px white; paint-order: stroke fill; filter: drop-shadow(0 5px 0 #ee93bd);
+  transform: rotate(-3deg);
+}
+.pks[data-phase="edit"] .pks-title::before { content: "✦"; color: #ffa12f; margin-right: 9px; }
+.pks[data-phase="edit"] .pks-photo-wrap { margin: 0 -14px; }
+.pks[data-phase="edit"] .pks-photo { width: min(calc(100cqw - 20px), calc((100cqh - 20px) * var(--pks-ratio))); }
+.pks[data-phase="edit"][data-shelf="open"] .pks-tools { height: var(--shelf); }
+.pks[data-phase="edit"][data-tab="rig"] .pks-tools { height: auto; }
+.pks[data-shelf="closed"] .pks-tools { grid-template-rows: auto; }
+.pks[data-shelf="closed"] .pks-tool-panels { display: none; }
+.pks[data-phase="edit"].expanded .pks-screen { grid-template-rows: auto minmax(0,1fr) auto; }
+.pks.expanded :is(.pks-head,.pks-tools,.pks-foot) { display: none; }
+.pks[data-phase="shoot"] .pks-screen { grid-template-rows: auto minmax(0,1fr); }
+@container (height < 1420px) {
+  .pks[data-shelf="open"][data-phase="edit"]:not(.expanded,[data-tab="rig"]) .pks-screen {
+    grid-template-rows: 78px auto minmax(0,1fr) auto auto;
+    gap: 6px; padding-block: 8px 14px; --shelf: calc(4 * var(--hit) + 60px);
+  }
+  .pks[data-shelf="open"][data-phase="edit"]:not(.expanded,[data-tab="rig"]) .pks-toolbar { display: none; }
+  .pks[data-shelf="open"] .pks-selbar { padding-block: 0; }
+  .pks[data-shelf="open"] .pks-selbar button { min-height: 78px; }
+  .pks[data-shelf="open"] .pks-range { height: 44px; }
+  .pks[data-phase="edit"][data-shelf="open"] .pks-title { font-size: 38px; }
+}
+@container (height >= 1420px) {
+  .pks[data-phase="edit"] .pks-screen { --shelf: calc(4 * var(--hit) + 86px); gap: 14px; padding-block: 20px 24px; }
+  .pks[data-phase="edit"][data-tab="stamp"] .pks-screen { --shelf: calc(5 * var(--hit) + 76px); }
+  /* 長い端末の余白は、設定を開かずに使える11色＋消しゴムの早見パレットに。 */
+  .pks[data-tab="pen"][data-shelf="closed"]:not([data-view="whole"]) .pks-tools { grid-template-rows: auto auto; }
+  .pks[data-tab="pen"][data-shelf="closed"]:not([data-view="whole"]) .pks-tool-panels { display: block; overflow: visible; padding: 12px 0 0; }
+  .pks[data-shelf="closed"] .pks-panel[data-tab="pen"] { grid-template-columns: repeat(6, minmax(0,1fr)); gap: 4px; }
+  .pks[data-shelf="closed"] :is(.pks-pen-options,.pks-swatches) { display: contents; }
+  .pks[data-shelf="closed"] :is(.pks-pens,.pks-edges) { display: none; }
+  .pks[data-shelf="closed"] .pks-eraser { order: 1; font-size: 23px; padding: 0; }
+}
+
 .pks-head { display: grid; gap: 12px; height: 120px; }
 .pks-head:has(.pks-selbar:not([hidden])) :is(.pks-heading,.pks-progress) { display: none; }
 .pks-progress { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 0; list-style: none;
@@ -144,6 +731,10 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .pks-views button { padding: 0 4px; border-radius: 16px; background: #fffbfd; border-color: white; }
 .pks-views [aria-checked="true"] { background: var(--berry); border-color: white; color: white; box-shadow: 0 4px 0 #a52669; }
 .pks-frame-label, .pks-expand { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 26px; }
+/* コマ選びの見本（.pks-snap）はスタート画面の見本と共用だった土台。見本廃止後もコマ選びで使う。 */
+.pks-snap { position: relative; overflow: hidden; aspect-ratio: var(--pks-ratio); }
+.pks-snap > * { position: absolute; top: var(--pks-photo-layer-top); left: 0; width: 100%; height: var(--pks-photo-layer-height); }
+.pks-snap .pkd-portraits .purikura-person img { width: auto; height: 210%; top: -9%; }
 .pks-frame-label .pks-snap { width: 80px; border-radius: 10px; pointer-events: none; background: linear-gradient(120deg,#ffdbef,#cbdfff); }
 .pks-frame-label svg, .pks-expand svg { width: 36px; height: 36px; }
 .pks-expand { width: 140px; border-radius: 16px; background: var(--grape); color: white; box-shadow: 0 4px 0 #402569; }
@@ -280,7 +871,7 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
   body:not(.reduce-shake) .pks-strips { animation: pks-feed .65s ease-out both; }
   body:not(.reduce-shake) .pks-print[data-shared="true"] .pks-strip { animation: pks-part .35s 1.2s ease-out backwards; }
   body:not(.reduce-shake) .pks-print[data-shared="true"] .pks-strips::after { animation: pks-snip .55s .68s linear both; }
-  body:not(.reduce-shake) .pks[data-phase="start"] .pks-examples { animation: pks-pop .4s ease-out both; }
+  body:not(.reduce-shake) .pks[data-phase="start"] .pks-preview-band { animation: pks-pop .4s ease-out both; }
 }
 @keyframes pks-feed {
   from { clip-path: inset(98% -10% -14%); transform: translateY(-98%); }
