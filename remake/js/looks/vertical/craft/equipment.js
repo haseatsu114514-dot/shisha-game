@@ -111,7 +111,7 @@ export function mixHeatPlan(cs) {
   if (!usesCraftEquipment(cs) || (cs.mode === "tournament" && cs.chapter === 2)) return "";
   const bands = temperatureBands(cs);
   if (!bands.selected) return "";
-  if (bands.delicateShare > 0) return "低温向きの葉で緑の帯が広がった。中央より低めで提供すると香りが伸びる。";
+  if (bands.delicateShare > 0) return "低温向きの葉で緑の帯が広がった。低めで出すと香りが伸びる。";
   const pref = heatPreference(bands.t);
   if (pref === "高温") return "緑の帯は高め。先に熱を入れて、緑に届いたらキープしよう。";
   if (pref === "低温") return "緑の帯は低め。上げ吸いを重ねる前に温度を見よう。";

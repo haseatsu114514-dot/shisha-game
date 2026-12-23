@@ -4392,7 +4392,7 @@ await suite(suiteName, async (runCheck) => {
     const leaves = page.locator(".vtc-leaves");
     const readLayout = () => leaves.evaluate(list => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
-      const bowl = rect(".vtc-scale-vessel"), summary = rect(".vtc-mix-summary");
+      const bowl = rect(".vtc-scale-vessel"), coach = rect(".vtc-coach");
       const digits = rect(".vtc-scale-digits"), thermometer = rect(".vtc-th-bar");
       const bench = rect(".vtc[data-step=mix]"), controls = rect(".vtc-ctrl");
       const footer = rect(".vtc-mix-footer");
@@ -4407,14 +4407,14 @@ await suite(suiteName, async (runCheck) => {
       return { scrollLeft: list.scrollLeft, shelfRight: shelf.right, shelfBottom: shelf.bottom, footerTop: footer.top, rows,
         bowlWidth: bowl.width / bench.width, controlHeight: controls.height / bench.height,
         gaugeClear: thermometer.height > 0 && thermometer.bottom <= digits.bottom + 1.5 * digits.height,
-        bowlClear: bowl.top >= rect(".vtc-steps").bottom && (bowl.bottom <= summary.top || bowl.right <= summary.left),
-        digitsClear: digits.width > 0 && (digits.bottom <= summary.top || digits.right <= summary.left) };
+        bowlClear: bowl.top >= rect(".vtc-steps").bottom && bowl.bottom <= coach.top && bowl.right <= thermometer.left,
+        digitsClear: digits.width > 0 && digits.bottom <= coach.top };
     });
     for (const viewport of [TALL.viewport, SHORT.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       const layout = await readLayout();
-      assert(layout.controlHeight < .37 && layout.bowlWidth > .3, `the bowl keeps room above the controls ${JSON.stringify(layout)}`);
-      assert(layout.bowlClear && layout.digitsClear, `the bowl, grams and mix are visible ${JSON.stringify(layout)}`);
+      assert(layout.controlHeight < .4 && layout.bowlWidth > .3, `the bowl keeps room above the controls ${JSON.stringify(layout)}`);
+      assert(layout.bowlClear && layout.digitsClear, `the bowl and grams stay between the steps, the coach and the gauge ${JSON.stringify(layout)}`);
       assert(layout.gaugeClear, `the temperature gauge ends near the scale ${JSON.stringify(layout)}`);
       assert.equal(layout.scrollLeft, 0, "the leaf list starts at the left");
       assert.deepEqual(layout.rows.map(row => row.id), ["lemon", "orange", "mint"]);
@@ -4508,16 +4508,16 @@ await suite(suiteName, async (runCheck) => {
     await lastTile.tap();
     assert.equal(await lastTile.getAttribute("aria-pressed"), "true");
     assert(await page.locator(t("vt-mix-plus-" + last.id)).isDisabled());
-    await page.locator(t("vt-mix-entry-lemon")).tap();
+    await page.locator(t("vt-mix-select-lemon")).tap();
     assert.equal(await page.locator(t("vt-mix-select-lemon")).getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator(".vtc-scale-digits").innerText(), "12.0g");
+    const mixAdvice = page.locator(t("vt-craft-coach"));
     await page.locator(t("vt-mix-minus-lemon")).tap();
     await page.locator(t("vt-mix-minus-lemon")).tap();
-    await page.locator(t("vt-mix-ok")).filter({ hasText: "レモンをあと1g" }).waitFor();
-    await page.locator(t("vt-mix-entry-mint")).tap();
+    await mixAdvice.filter({ hasText: "レモンをあと1g" }).waitFor();
+    await page.locator(t("vt-mix-select-mint")).tap();
     await page.locator(t("vt-mix-plus-mint")).tap();
-    await page.locator(t("vt-mix-plus-mint")).tap();
-    await page.locator(t("vt-mix-ok")).filter({ hasText: "ほかの葉を減らしてレモンをあと1g" }).waitFor();
+    await mixAdvice.filter({ hasText: "ほかの葉を減らしてレモンをあと1g" }).waitFor();
     assert(await page.locator(t("vt-mix-ok")).isDisabled());
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
@@ -4601,7 +4601,7 @@ await suite(suiteName, async (runCheck) => {
     await button("base").waitFor();
     assert.deepEqual(await mix(), {});
     assert.equal(await button("base").innerText(), "レモンで10g");
-    assert.equal(await page.locator(".vtc-mix-target b").last().innerText(), "規定 10g");
+    assert.equal(await page.locator(`${t("vt-craft-coach")} .vtc-say`).innerText(), "レモン2g以上、合計10g");
     const shelf = () => page.locator(".vtc-leaf:visible").evaluateAll(rows => rows.map(row => row.dataset.test.slice("vt-mix-select-".length)));
     await assertStageParked(page);
     assert.equal(await page.locator("#screen .bench-panel > *").count(), 0, "no hidden shelf, controls or thermometer");
@@ -4626,13 +4626,10 @@ await suite(suiteName, async (runCheck) => {
     // #5956 で棚タップが1g入れるようになったため、銘柄情報の確認後に空へ戻す（土台ボタンは量があると隠れる）。
     await button("minus-rose").tap();
     const rose = page.locator(t("vt-flavor-info-rose"));
-    // 本編に一言がない場合も、選択した銘柄と在庫、特徴の入口を使える。交換時には助言が戻る。
+    // 選択した銘柄と在庫が読め、同じ所から特徴を開ける。
     const coach = page.locator(t("vt-craft-coach"));
-    await page.locator("#screen .bench").evaluate(bench => { bench.craftHint = ""; });
-    await coach.waitFor({ state: "hidden" });
     assert.match(await rose.innerText(), /ローズ/);
     assert.match(await rose.innerText(), /手持ち 1g/);
-    assert(await rose.getByText("特徴を見る").isVisible());
     await rose.tap();
     await page.getByRole("button", { name: "配合に戻る" }).tap();
     await genre("deep").tap();
@@ -4656,8 +4653,8 @@ await suite(suiteName, async (runCheck) => {
     await button("select-mint").tap();
     await button("plus-mint").tap();
     assert.deepEqual(await mix(), { lemon: 8, mint: 2 });
-    await button("entry-mint").filter({ hasText: "2g 20%" }).waitFor();
-    assert.match(await button("entry-lemon").textContent(), /8g 80%/);
+    await page.locator(".vtc-mix-selected > b").filter({ hasText: "2g20%" }).waitFor();
+    assert.equal(await button("select-lemon").locator(".vtc-leaf-grams").textContent(), "8");
     assert.equal(await page.locator(".vtc-scale-digits").innerText(), "10g");
     assert.deepEqual(await shelf(), sourceOrder, "the shelf stays put during an exchange");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-mix-plus-mint"]').disabled);
@@ -4698,15 +4695,12 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-mix-minus-double_apple")).tap();
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple || 0), 0);
     const mixCoach = page.locator(t("vt-craft-coach"));
-    assert.equal(await mixCoach.getAttribute("aria-expanded"), "false");
-    const caption = page.locator(`${t("vt-flavor-info-double_apple")} strong`);
-    const label = await caption.boundingBox(), face = await mixCoach.locator("img").boundingBox();
-    assert(label.x >= face.x + face.width && label.y < face.y + face.height && label.y + label.height > face.y,
-      "the selected flavor is beside the folded coach, above the shelf");
-    await mixCoach.locator("img").tap();
-    assert(await mixCoach.locator(".vtc-say").isVisible());
+    assert.equal(await mixCoach.getAttribute("aria-expanded"), "true");
+    assert.equal(await mixCoach.locator(".vtc-say").innerText(), "合計12g以上で配合を決める");
     await mixCoach.locator("img").tap();
     assert(await mixCoach.locator(".vtc-say").isHidden());
+    await mixCoach.locator("img").tap();
+    assert(await mixCoach.locator(".vtc-say").isVisible());
     // 入力で変わる本編の量と、次の描画で一緒に更新される縦画面の秤・ボタンを両方確認する。
     const shownWeight = text => page.waitForFunction(value => document.querySelector(".vtc-scale-digits").textContent === value, text);
     await plus("double_apple").tap();
@@ -4737,12 +4731,13 @@ await suite(suiteName, async (runCheck) => {
     // #5956: 棚タップでミントが1g入るため、残りは2gで「あと2g」表示になる。
     await page.locator(t("vt-mix-select-mint")).tap();
     assert.equal(await tile.getAttribute("aria-pressed"), "false");
-    await confirm.filter({ hasText: "あと2gで決定できる" }).waitFor();
+    await mixCoach.filter({ hasText: "あと2gで決定できる" }).waitFor();
     for (let i = 0; i < 2; i++) await plus("mint").tap();
     await page.waitForFunction(() => !document.querySelector(".vtc-mix-ok").disabled);
-    await page.locator(t("vt-mix-entry-double_apple")).tap();
+    await page.getByRole("button", { name: "刺激", exact: true }).tap();
+    await tile.tap();
     assert.equal(await tile.getAttribute("aria-pressed"), "true");
-    await page.locator(t("vt-mix-entry-mint")).tap();
+    await page.locator(t("vt-mix-select-mint")).tap();
     assert.deepEqual(await page.evaluate(() => window.vtCraft.mix), { double_apple: 9, mint: 3 });
     await rotateBench(page);
     assert.equal(await page.locator(t("vt-mix-select-mint")).getAttribute("aria-pressed"), "true");

@@ -352,7 +352,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-keyword { color: #ffe17d; font-weight: inherit; }
 .vtc-coach.quiet .vtc-say { opacity: 0; transform: translateY(calc(0.6 * var(--u))) scale(0.94); }
 /* 物の選択は点と輪郭、進める操作は明るい面。枠は手元の道具にだけ残す。 */
-.vtc:not([data-step="pull"]) .vtc-say {
+.vtc:not([data-step="pull"], [data-step="mix"]) .vtc-say {
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -365,13 +365,13 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc .vtc-coach.quiet { pointer-events: none; }
 .vtc .vtc-coach.quiet img { pointer-events: auto; cursor: pointer; }
 .vtc .vtc-coach.quiet img:hover { filter: brightness(1.12); }
-:is(.vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc .vtc-care-ok, .vtc:has(.vtc-suction[data-out=""]) .vtc-w-ok):enabled {
+:is(.vtc .vtc-mix-ok, .vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc .vtc-care-ok, .vtc:has(.vtc-suction[data-out=""]) .vtc-w-ok):enabled {
   &::before { content: none; }
   background: radial-gradient(ellipse at 44% 18%, #ffebbd, #f6c379 55%, #d49a50 80%);
   box-shadow: inset 0 0 0 2px #ffe1af, inset 0 0 0 5px #ac733f,
     inset 0 0 0 6px #fff4ca, inset 0 -8px 8px #813b1469, 0 4px #6e4224, 0 7px 12px #10081580;
 }
-:is(.vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc .vtc-care-ok, .vtc:has(.vtc-suction[data-out=""]) .vtc-w-ok):enabled .vtc-ok-t,
+:is(.vtc .vtc-mix-ok, .vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc .vtc-care-ok, .vtc:has(.vtc-suction[data-out=""]) .vtc-w-ok):enabled .vtc-ok-t,
 .vtc:has(.vtc-suction[data-out=""]) .vtc-water-ctrl:has(.vtc-w-ok:enabled) .vtc-water-amount {
   color: #301c14;
   text-shadow: 0 1px #fff7cc;
@@ -1086,160 +1086,99 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   @keyframes vtc-weather-still { 0%, 85% { opacity: 1; } to { opacity: 0; } }
 }
 
-/* 配合のはかり・葉の棚、吸い出しの人物・本編のダイヤル */
+/* 配合のはかりと葉の棚。2026-12-10 の形をもとに、はかりと器を大きくした（AIU32）。 */
 .vtc[data-step="mix"] {
-  --cp:calc(24 * var(--u)); --cp-mix:var(--cp);
-  /* 工程名と内訳の間に、秤の手前と最も背の高い器を一緒に収める。 */
+  --cp:calc(29 * var(--u)); --cp-mix:var(--cp);
   --mix-top:max(var(--u), env(safe-area-inset-top, 0px));
-  --mix-room:calc(100cqh - var(--safe-b) - var(--mix-top) - var(--cp) - 22.5 * var(--u));
+  /* 工程名とスミさんの一言の間。はかりの幅はここから決め、最も背の高い器まで収める。 */
+  --mix-room:calc(100cqh - var(--safe-b) - var(--mix-top) - var(--cp) - 11 * var(--u));
+  --scale-w:min(calc(30.6 * var(--u)), calc(.84 * var(--mix-room)));
 }
-.vtc[data-step="mix"]:has(.vtc-mix-tools:not([hidden])) { --cp:calc(26.8 * var(--u)); }
+.vtc[data-step="mix"]:has(.vtc-mix-tools:not([hidden])) { --cp:calc(32 * var(--u)); }
 .vtc[data-step="mix"] .vtc-weather { top:calc(var(--mix-top) + 3.7 * var(--u)); padding-block:calc(.2 * var(--u)); line-height:1.2; }
-.vtc[data-step="mix"] .vtc-say { font-size:calc(1.45 * var(--u)); line-height:1.36; padding:calc(.55 * var(--u)) var(--u); }
+.vtc[data-step="mix"] .vtc-coach:not(.measuring) .vtc-say { flex:0 1 auto; }
+/* 暗い膜は操作の段だけに掛け、はかりの金と数字を沈ませない。 */
+.vtc[data-step="mix"] .vtc-veil { top:calc(100% - var(--cp) - var(--safe-b) - 5 * var(--u)); }
+/* 右の温度計と左の端の間に置き、左右の余白をそろえる。 */
 .vtc-scale {
-  position:absolute; left:41%; transform:translateX(-50%); bottom:calc(13.5 * var(--u));
-  width:min(76%,calc(.8 * var(--mix-room))); aspect-ratio:720/525;
+  position:absolute; left:calc((100% - 5.9 * var(--u)) / 2); transform:translateX(-50%); bottom:calc(3.8 * var(--u));
+  width:var(--scale-w); aspect-ratio:720/525;
 }
 .vtc-scale-base { width:100%; height:100%; }
 .vtc-scale-vessel { position: absolute; bottom: 44%; left: 50%; transform: translateX(-50%); }
-.vtc-scale-vessel > .mix-vessel-art { position:relative; zoom:min(calc(var(--u) / 7.25px),calc(var(--mix-room) / 290px)); }
+.vtc-scale-vessel > .mix-vessel-art { position:relative; zoom:calc(var(--scale-w) / 237px); }
 .vtc-scale-vessel > .mix-vessel-art + .mix-vessel-art { position: absolute; }
-.vtc-scale-digits { position:absolute; left:30.5%; top:82.5%; width:32.5%; height:13.5%; display:grid; place-items:center; color:#95ffc2; font:700 calc(1.9 * var(--u)) monospace; }
+.vtc-scale-digits { position:absolute; left:30.5%; top:82.5%; width:32.5%; height:13.5%; display:grid; place-items:center;
+  color:#c1ffda; font:700 calc(var(--scale-w) * .066) monospace; text-shadow:0 0 .34em #50ff95; }
 /* 試作 VPL78・111。ジャンル、横送りの棚、選んだ葉の計量。 */
 .vtc-mix-controls { display:grid; grid-template-rows:auto minmax(0,1fr) auto; grid-template-columns:minmax(0,1fr); gap:calc(.55 * var(--u)); padding:0 var(--u) var(--low); color:#fff; }
-.vtc-mix-summary { position:absolute; left:var(--u); right:calc(7.8 * var(--u)); bottom:calc(100% + 8.7 * var(--u)); padding:calc(.55 * var(--u)); border-radius:calc(1.3 * var(--u)); background:#160f20ec;
-  display:grid; gap:calc(.4 * var(--u)); font-size:calc(1.36 * var(--u)); font-variant-numeric:tabular-nums; color:#ffebc8; }
-.vtc-mix-target { display:flex; justify-content:space-between; align-items:center; gap:.15em; }
-.vtc-mix-bar { display:flex; height:calc(.68 * var(--u)); background:#625574; border-radius:1em; overflow:hidden; }
-.vtc-mix-bar > i:not(:last-child) { box-shadow:inset -1px 0 #160f20; }
-.vtc-mix-list { display:flex; align-items:stretch; gap:calc(.5 * var(--u)); overflow-x:auto; min-height:calc(3.8 * var(--u)); overscroll-behavior:contain; touch-action:pan-x; scrollbar-width:none; }
-.vtc-mix-list > span { margin:auto; color:#d4cada; }
-.vtc-mix-list button { display:flex; flex:none; align-items:center; gap:.28em; padding:0 .36em; background:#281e37; border:1px solid #ffffff45; border-radius:.75em; font-size:calc(1.17 * var(--u)); font-weight:700; color:white; }
-.vtc-mix-list button::before { content:""; flex:none; width:.62em; height:.62em; border-radius:50%; background:var(--leaf); }
-.vtc-mix-list b { color:color-mix(in srgb,var(--leaf) 65%,white); }
-/* 大会の内訳。長い銘柄名を読めるように、gと割合は下の行にまとめる。 */
-.vtc-mix-list.with-ratios button:not(.vtc-base,[hidden]) {
-  display:grid; grid-template-columns:.62em 1fr; row-gap:.1em; align-content:center; line-height:1.2;
-}
-.vtc-mix-list.with-ratios button b { grid-column:2; margin-inline:auto; white-space:nowrap; }
-.vtc-mix-list button[aria-pressed=true] { border-color:var(--acc); }
-.vtc-mix-list button.vtc-base {
-  justify-content:center; padding-inline:.65em; min-height:30px; font-size:max(12px,calc(1.25 * var(--u)));
-  color:#301727; background:linear-gradient(#fff0bb,#ffca78); border-color:#fff1b6;
-}
-.vtc-mix-list button.vtc-base::before { display:none; }
-.vtc-mix-list button.vtc-base[aria-pressed=true] { color:#ffe7bd; background:#372743; border-color:#b19279; }
-.vtc-mix-list .vtc-base[aria-pressed=false] { flex:1 0 auto; }
-@media (prefers-reduced-motion:no-preference) {
-  .vtc-mix-bar i { transition:width .16s ease-out; }
-}
-/* 味の印と名前を横に並べ、棚の高さとタップ領域を維持する。 */
-.vtc-genres {
-  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); min-height:max(40px,calc(4.2 * var(--u)));
-  background:linear-gradient(#292033,#160f20); border-block:1px solid #ad896458;
-}
-.vtc-genre { display:flex; align-items:center; justify-content:center; color:var(--g); }
-.vtc-genres button {
-  position:relative; padding:0; gap:1px; font-size:calc(1.23 * var(--u));
-  line-height:1.24; background:transparent; border:0; border-radius:0;
-}
-.vtc-genres button + button::before {
-  content:""; position:absolute; left:0; top:12%; height:76%; width:1px;
-  background:linear-gradient(transparent,#fce5ff36,transparent);
-}
-.vtc-genres svg { width:calc(2.5 * var(--u)); height:calc(2.5 * var(--u)); }
-.vtc-genres b { font-weight:700; color:#fff3e7; white-space:nowrap; letter-spacing:-.03em; }
+.vtc-genres { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:calc(.45 * var(--u)); }
+.vtc-genre { display:flex; align-items:center; justify-content:center; color:var(--g); border:1px solid color-mix(in srgb,var(--g) 55%,transparent); border-radius:calc(1.1 * var(--u)); background:color-mix(in srgb,var(--g) 12%,#120c1d); }
+.vtc-genres button { height:max(40px,calc(4.5 * var(--u))); padding:0; flex-direction:column; line-height:1.15; }
+.vtc-genres svg { width:calc(2.2 * var(--u)); height:calc(2.2 * var(--u)); }
+.vtc-genres b { color:#fff; font-size:max(10px,calc(1.08 * var(--u))); font-weight:700; white-space:nowrap; }
 .vtc-genres button:disabled { opacity:.49; }
-.vtc-genres [aria-pressed=true] {
-  background:linear-gradient(transparent,color-mix(in srgb,var(--g) 32%,transparent));
-  box-shadow:inset 0 -2px var(--g);
-}
-.vtc-genres [aria-pressed=true]::after {
-  content:""; position:absolute; bottom:-4px; width:7px; height:7px; transform:rotate(45deg);
-  background:var(--g); box-shadow:0 0 6px var(--g);
-}
+.vtc-genres [aria-pressed=true] { background:color-mix(in srgb,var(--g) 38%,#120c1d); border-color:var(--g); }
 .vtc-genres button:focus-visible { outline:2px solid #fff1b2; outline-offset:-2px; }
 .vtc-mix-shelf { display:flex; min-height:0; }
 .vtc-mix-arrow { width:calc(3 * var(--u)); color:var(--acc); font:calc(3.8 * var(--u))/1 sans-serif; }
 .vtc-mix-arrow:disabled { opacity:.4; }
 .vtc-leaves {
-  --shelf-gap:calc(.7 * var(--u)); --leaf-type:1.42; --package-height:78%;
+  --shelf-gap:calc(.7 * var(--u)); --leaf-type:1.48; --package-height:69%;
   display:grid; flex:1; min-width:0; grid-auto-flow:column; grid-template-rows:minmax(0,1fr);
   grid-auto-columns:calc((100% - (var(--shelf-columns, 3) - 1) * var(--shelf-gap)) / var(--shelf-columns, 3));
   gap:var(--shelf-gap); padding:calc(.4 * var(--u)) 0;
-  overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; touch-action:pan-x pinch-zoom;
+  overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; touch-action:pan-x pinch-zoom; scrollbar-width:none;
 }
-.vtc-leaves[data-overflow] {
-  /* 次のカードが少し見えるので、横に送れることが分かる。 */
-  --package-height:74%;
-  grid-auto-columns:calc((100% - 3 * var(--shelf-gap) - var(--u)) / 3);
-  scroll-snap-type:x proximity;
-  scrollbar-width:thin;
-  scrollbar-color:#a78c65 #211627;
-}
+/* 4箱から先は両端の矢印と横送り。 */
+.vtc-leaves[data-overflow] { --leaf-type:1.26; --package-height:66%; scroll-snap-type:x proximity; }
 .vtc-leaves[data-overflow] > .vtc-leaf { scroll-snap-align:start; }
-.vtc-leaf { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:calc(.4 * var(--u)) calc(.25 * var(--u)) calc(.3 * var(--u)); overflow:hidden; border:1px solid #ffffff30; border-radius:var(--u); background:#120c1de0; color:#fff; font-size:calc(var(--leaf-type, 1.03) * var(--u)); line-height:1.15; }
+.vtc-leaf { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:calc(.4 * var(--u)) calc(.25 * var(--u)) calc(.3 * var(--u)); overflow:hidden; border:1px solid #ffffff30; border-radius:var(--u); background:#120c1de0; color:#fff; font-size:calc(var(--leaf-type, 1.03) * var(--u)); line-height:1.15; overflow-wrap:anywhere; }
 /* 葉の名前は細いと読みにくい（#4841）。太字に、暗い札の上でも縁が立つ薄い影を足す */
 .vtc-leaf-name { flex:none; max-width:100%; font-weight:700; letter-spacing:.02em; text-wrap:balance; text-shadow:0 calc(.1 * var(--u)) calc(.3 * var(--u)) #000c; }
 .vtc-leaves:not([data-overflow]) > .vtc-leaf:only-child { width:50%; justify-self:center; }
-.vtc-leaves[data-overflow] { --leaf-type:1.17; }
-.vtc-leaf[aria-pressed=true] { opacity:1; border-color:var(--acc); background:color-mix(in srgb,var(--acc) 18%,#120c1d); }
+.vtc-leaf[aria-pressed=true] { border-color:var(--acc); background:color-mix(in srgb,var(--acc) 18%,#120c1d); }
+.vtc-leaf:focus-visible { outline:2px solid #ffe5a6; outline-offset:-2px; }
 /* 商品画像は札の高さの割合を上限に、名前と印の分が足りない時は縮んで札の枠の中に収まる（#4841） */
 .vtc-leaf .fr-package { display:grid; flex:0 1 var(--package-height, 55%); min-height:0; width:100%; place-items:center; }
 .vtc-packet { display:block; position:relative; height:100%; overflow:hidden; }
 .vtc-packet img { position:absolute; max-width:none; }
-.vtc-leaf-tags { position:absolute; top:.3em; left:.3em; display:flex; flex-direction:column; gap:2px; }
-.vtc-leaf-tags i { width:max(15px, calc(1.82 * var(--u))); height:max(15px, calc(1.82 * var(--u))); border-radius:50%;
-  border:1px solid color-mix(in srgb,var(--g) 55%,transparent); background:color-mix(in srgb,var(--g) 12%,#120c1d); }
+.vtc-leaf-tags { flex:none; display:flex; gap:2px; }
+.vtc-leaf-tags i { width:max(15px, calc(1.82 * var(--u))); height:max(15px, calc(1.82 * var(--u))); border-radius:50%; }
 .vtc-leaf-tags svg { width:80%; height:80%; }
 .vtc-leaf-grams { position:absolute; right:calc(.25 * var(--u)); top:calc(.25 * var(--u)); min-width:1.35em; padding:.08em .28em; border-radius:1em; background:#ffdc95; color:#241509; line-height:1.16; text-align:center; font-variant-numeric:tabular-nums; }
 .vtc-leaf-grams:empty { display:none; }
-.vtc-mix-footer { display:grid; grid-template-columns:minmax(0,1fr) calc(10 * var(--u)); align-items:center; gap:calc(.65 * var(--u)); }
-.vtc-mix-selected { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:calc(.4 * var(--u)); align-items:center; }
-.vtc-mix-selected button { background:transparent; color:#ffde93; font-size:calc(1.36 * var(--u)); }
-.vtc-mix-selected button:first-child { min-width:0; text-align:left; line-height:1.18; overflow-wrap:anywhere; }
-.vtc-mix-selected strong { font-weight:700; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-.vtc-mix-selected small { display:block; margin-top:.2em; color:#dbc9b3; font-size:.78em; }
-.vtc-mix-selected button:not(:first-child) { width:calc(5 * var(--u)); height:calc(5 * var(--u)); color:white; padding:0; border:1px solid #d7ba90; border-radius:50%; background:radial-gradient(at 50% 30%,#523f62,#241a31); font-size:calc(2.3 * var(--u)); touch-action:none; }
+.vtc-mix-footer { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:calc(.6 * var(--u)); }
+.vtc-mix-selected { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:calc(.3 * var(--u)); align-items:center; min-height:calc(6.4 * var(--u)); padding:calc(.4 * var(--u)) calc(.6 * var(--u)); border:1px solid #b99866; background:#261b2c; border-radius:calc(1.3 * var(--u)); }
+.vtc-mix-selected button { background:transparent; color:#fff; font-size:calc(1.4 * var(--u)); }
+.vtc-mix-selected button:first-child { min-width:0; min-height:calc(4.5 * var(--u)); text-align:left; line-height:1.18; overflow-wrap:anywhere; }
+.vtc-mix-selected strong { font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.vtc-mix-selected button small { display:block; margin-top:.2em; color:#dbc9b3; font-size:max(10px,.78em); }
+.vtc-mix-selected button:not(:first-child) { width:calc(4.7 * var(--u)); height:calc(4.7 * var(--u)); padding:0; border:1px solid #c3aad366; border-radius:50%; background:radial-gradient(at 50% 30%,#44334f,#17111f); font-size:calc(2.3 * var(--u)); touch-action:none; }
 .vtc-mix-selected button.pressing { border-color:var(--acc); box-shadow:inset 0 .12em .3em #10091a; }
 .vtc-mix-selected button:disabled { opacity:.45; }
-.vtc-mix-selected button:first-child { min-height:calc(4.5 * var(--u)); }
-.vtc-mix-feature { display:none; }
-/* 一言を畳んでいる間は、顔と「？」の間に選択中の銘柄と手持ちをまとめる。
-   下の量りボタンはスミさんを開いても同じ位置。銘柄と「特徴を見る」は同じボタン。 */
-.vtc[data-step="mix"]:has(.vtc-coach.quiet) .vtc-mix-caption {
-  position:absolute; left:calc(6.5 * var(--u)); right:calc(5.4 * var(--u)); bottom:calc(100% + var(--coach-gap));
-  display:flex; align-items:center; justify-content:center; gap:.6em;
-  height:calc(5 * var(--u)); color:#fff4e3; font-size:max(13px,calc(1.46 * var(--u))); text-align:center;
-}
-.vtc[data-step="mix"]:has(.vtc-coach.quiet) .vtc-mix-caption small {
-  flex-shrink:0; max-width:50%; margin:0; font-size:max(11px,calc(1.24 * var(--u))); line-height:1.25;
-}
-.vtc[data-step="mix"]:has(.vtc-coach.quiet) .vtc-mix-feature {
-  display:block; width:fit-content; padding:.5em .75em; border:1px solid #ffdf9666;
-  border-radius:2em; color:#ffeab8; font-size:max(12px,calc(1.3 * var(--u))); font-weight:700;
-}
-.vtc-mix-selected > b { min-width:2em; text-align:center; font-size:calc(1.8 * var(--u)); }
+.vtc-mix-selected > b { min-width:2em; text-align:center; font-size:calc(1.8 * var(--u)); line-height:1.1; font-variant-numeric:tabular-nums; }
+/* 大会の規定量がそろった時の、選んだ葉の割合。 */
+.vtc-mix-selected > b small { display:block; color:#ffe1a6; font-size:max(10px,.62em); }
+.vtc-mix-selected > b small:empty { display:none; }
+.vtc .vtc-mix-ok { --ok:calc(7.6 * var(--u)); position:relative; }
 .vtc-mix-tools { position:relative; grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:calc(.4 * var(--u)); font-size:calc(1.15 * var(--u)); }
 .vtc-mix-tools :is(button, summary) { padding:.35em .65em; border:1px solid #b59d7355; border-radius:1em; background:#261b2c; color:#eee2ce; cursor:pointer; }
 .vtc-mix-tools [aria-pressed="true"] { border-color:var(--acc); color:var(--acc); }
+/* 大会の「課題の葉で満たす」。押すと1gずつの交換に入る。 */
+.vtc-mix-tools .vtc-base { min-height:30px; padding-inline:.9em; font-size:max(12px,calc(1.3 * var(--u))); font-weight:700; color:#301727; background:linear-gradient(#fff0bb,#ffca78); border-color:#fff1b6; }
+.vtc-mix-tools .vtc-base[aria-pressed=true] { color:#ffe7bd; background:#372743; border-color:#b19279; }
+.vtc-mix-tools .vtc-base.away { visibility:hidden; }
 .vtc-mix-recall > div { position:absolute; z-index:2; bottom:calc(100% + .4 * var(--u)); inset-inline-start:0; width:min(100%, 18em);
   display:grid; gap:.25em; padding:.4em; max-height:calc(16 * var(--u)); overflow:auto; border:1px solid #b59d7355; border-radius:1em; background:#17101e; }
-.vtc-scale-digits { text-shadow:0 0 .4em #3dff8f; }
-/* 背の低い端末では、はかりの隣の内訳を縦に送って選び直す。 */
+/* 背の低い端末は、棚を少し詰めてはかりの場所を取る。 */
 @container vtshell (min-aspect-ratio: 39 / 76) {
-  .vtc-scale { left:25%; bottom:calc(7.5 * var(--u)); width:48%; }
-  .vtc-scale-vessel > .mix-vessel-art { zoom:min(calc(var(--u) / 10px),calc((var(--mix-room) + 6 * var(--u)) / 290px)); }
-  .vtc-scale-digits { font-size:calc(1.46 * var(--u)); }
-  .vtc-mix-summary { left:51%; right:calc(7.2 * var(--u)); bottom:calc(100% + 11.7 * var(--u)); max-height:calc(100cqh - var(--cp) - var(--safe-b) - var(--mix-top) - 18 * var(--u)); grid-template-rows:auto auto minmax(0,1fr); font-size:calc(1.35 * var(--u)); }
-  .vtc-mix-target { flex-direction:column-reverse; line-height:1.36; text-align:center; }
-  .vtc-mix-target b { overflow-wrap:anywhere; }
-  .vtc-mix-list { flex-direction:column; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; text-align:center; }
-  .vtc-mix-list button { min-height:calc(3.5 * var(--u)); padding:.32em .4em; gap:.25em; font-size:calc(1.27 * var(--u)); }
-  .vtc-mix-list button b { margin-left:auto; }
-  .vtc-mix-list button span { overflow-wrap:anywhere; }
+  .vtc[data-step="mix"] { --cp:calc(25.6 * var(--u)); --mix-room:calc(100cqh - var(--safe-b) - var(--mix-top) - var(--cp) - 11.4 * var(--u)); }
+  .vtc[data-step="mix"]:has(.vtc-mix-tools:not([hidden])) { --cp:calc(28.6 * var(--u)); }
+  .vtc-scale { bottom:calc(4.2 * var(--u)); }
   .vtc-mix-controls { gap:calc(.3 * var(--u)); }
 }
+/* 吸い出しの人物・本編のダイヤル */
 .vtc-pull-rig { position:absolute; left:var(--edge); bottom:calc(100% + 9.5 * var(--u)); max-width:75%; padding:.25em .65em; border-inline-start:2px solid var(--acc);
   display:flex; flex-wrap:wrap; column-gap:.6em; color:#fff5e8; font-size:max(11px,calc(1.3 * var(--u))); font-weight:700; line-height:1.4;
   background:linear-gradient(90deg,#1b1428f2,#24172ad9 92%,transparent); pointer-events:none; }
@@ -1410,81 +1349,6 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-th-marks [data-on="true"][data-risk] { color: #ff8468; }
 /* 調整の炭替えの行き先（VCA11）: 今の白い針から金の針まで、上へ流れる点線でつなぐ。上がる分の管を明るくし、
    行き先の線の左に「替えたらここ」と温度の言葉の札。焦げる行き先は赤（--goal）。動きを減らす設定では流れを止める */
-/* 箱に枠を付けず、一枚の棚の上で選んだ箱だけ少し手前に出す。 */
-.vtc[data-step="mix"] .vtc-mix-shelf {
-  position: relative;
-  background:
-    radial-gradient(ellipse at 50% 98%, #633d252e, transparent 68%),
-    linear-gradient(transparent 15%, #24172266 78%, #321e19b8);
-}
-.vtc-mix-shelf::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: auto 0 0;
-  height: 4px;
-  border-radius: 1px;
-  background:
-    linear-gradient(#fff5c975, transparent 35%, #391c0b7a 85%, #1b100d),
-    linear-gradient(90deg, #775338, #d99e59 15%, #ffde97 27%, #b37541 60%, #f3c881 87%, #784b26);
-  box-shadow: 0 2px 4px #040208;
-}
-.vtc-mix-shelf .vtc-leaves {
-  padding-block: 0 4px;
-  scrollbar-width: none;
-}
-.vtc-mix-shelf .vtc-leaves[data-overflow] {
-  /* 横送りは両端の矢印で示し、４箱目の味の印だけが切れて見えるのを避ける。 */
-  grid-auto-columns: calc((100% - 2 * var(--shelf-gap)) / 3);
-  --leaf-type: 1.26;
-}
-.vtc-mix-shelf .vtc-leaf {
-  /* １〜２箱の時もタップ範囲は広く保ち、光と印だけを箱に寄せる。 */
-  --packet-width: min(100%, calc(11 * var(--u)));
-  --badge-inset: calc((100% - var(--packet-width)) / 2 + .1em);
-  padding-block: calc(.85 * var(--u)) calc(.55 * var(--u));
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  overflow-wrap: anywhere;
-  gap: calc(.26 * var(--u));
-}
-.vtc-mix-shelf .vtc-leaf[aria-pressed="true"] {
-  color: #ffdf9c;
-  background:
-    linear-gradient(#ffe5a6, #ffe5a6) center bottom / var(--packet-width) 2px no-repeat,
-    radial-gradient(ellipse at 50% 100%, #c4833659, transparent 72%) center bottom / var(--packet-width) 100% no-repeat;
-}
-.vtc-mix-shelf .vtc-leaf:focus-visible { outline: 2px solid #ffe5a6; outline-offset: -2px; }
-.vtc-mix-shelf .fr-package { filter: drop-shadow(0 2px 2px #0703119e); }
-.vtc-mix-shelf .vtc-leaf[aria-pressed="true"] .fr-package {
-  transform: translateY(calc(-.5 * var(--u)));
-  filter: drop-shadow(0 5px 3px #040108cd);
-}
-.vtc-mix-shelf .vtc-leaf-tags { top: .55em; left: var(--badge-inset); }
-.vtc-mix-shelf .vtc-leaf-grams { top: .55em; right: var(--badge-inset); }
-
-.vtc-mix-controls .vtc-genres { background: linear-gradient(#44344740, transparent); }
-.vtc-mix-controls .vtc-mix-summary {
-  background: linear-gradient(#100b18b8, #100b1866);
-  border-radius: 0;
-  text-shadow: 0 1px 3px #080412;
-}
-.vtc-mix-target b:last-child { color: #ebd8bd; font-weight: 500; }
-.vtc-mix-controls .vtc-mix-list button:not(.vtc-base) {
-  background: #1e172a96;
-  border-radius: .46em;
-}
-.vtc-mix-controls .vtc-mix-list button[aria-pressed="true"]:not(.vtc-base) {
-  background: #342524;
-  border-color: #edbf79;
-}
-.vtc[data-step="mix"] .vtc-veil { opacity: .64; }
-.vtc[data-step="mix"] .vtc-scale-digits { color: #c1ffda; text-shadow: 0 0 .34em #50ff95; }
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vtc-mix-shelf .fr-package { transition: transform .16s ease-out; }
-}
-
 .vtc-thermo { --goal: #ffd36b; }
 .vtc-thermo[data-goal="burn"] { --goal: #ff5a3c; }
 .vtc-th-projected { position: absolute; z-index: 5; inset-inline: 0; border-top: 2px dashed var(--goal); filter: drop-shadow(0 1px 2px #1c0e0b); pointer-events: none; }
@@ -2755,8 +2619,3 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc .vtc-t-start { flex-direction: column; gap: .5em; padding: 0; }
 /* 吹き出しの中の「やってみる」は一回り小さい。 */
 .vtc .vtc-tut-go { min-height: calc(4.4 * var(--u)); padding: 0 calc(1.6 * var(--u)); font-size: calc(1.7 * var(--u)); gap: .7em; }
-/* 配合が決まるまでは、足りない分を読ませる暗い札。 */
-.vtc .vtc-mix-ok { padding: 0 .4em; gap: .6em; }
-.vtc .vtc-mix-ok:disabled { opacity: 1; color: #e2dbe8; border-color: #675b70; background: #2e2935; box-shadow: none; font-size: calc(1.3 * var(--u)); line-height: 1.26; letter-spacing: 0; white-space: normal; text-wrap: balance; }
-.vtc .vtc-mix-ok:disabled::before,
-.vtc .vtc-mix-ok:disabled::after { content: none; }

@@ -565,10 +565,13 @@ export function createCraftScene(frame) {
   }
 
   function fitCoach() {
+    // 配合の吹き出しは文の長さに縮む。折る位置は、広げた幅で測ってから決める。
+    coach.classList.add("measuring");
     if (!coachText) sayText.replaceChildren();
     // 炭の質問の下は一行分。短い反応には、画面の幅が変わる途中の改行を残さない。
     else if (viewDef === careView && coachFace.getAttribute("src") !== SUMI_FACE) sayText.textContent = coachText;
     else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
+    coach.classList.remove("measuring");
   }
   function syncCoach() {
     const cs = sessionAtBench(bench);
@@ -588,11 +591,10 @@ export function createCraftScene(frame) {
     }
     const say = speaker?.text ?? view.coach(bench);
     if (say === coachText) return;
-    // 配合・詰めは初回説明の後も普段の一言を顔に畳み、交換・不足や実際の課題だけを開く。
+    // 詰めは初回説明の後も普段の一言を顔に畳み、実際の課題だけを開く。配合は、決めるのに足りない分を一言で出す（AIU32）。
     // 同じ台詞の間は顔を押した時の開閉を維持する。
     coach.hidden = (viewDef === mixView || viewDef === packView) && !say?.trim();
     const quiet = !speaker && (
-      (viewDef === mixView && !/交換|不足|足りな/.test(say)) ||
       (viewDef === packView && !panel.craftStep?.coach) ||
       (viewDef === holesView && cs?.mode !== "tutorial" && !cs?.orderDraw) ||
       (viewDef === timerView && cs?.mode !== "tutorial" && !cs?.environment?.rainy && !panel.craftStep?.steveHint)
