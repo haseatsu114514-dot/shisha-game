@@ -25,7 +25,8 @@ const POT = {
   "flat4-pot": [[2.04, -1.14, .83], [-.13, 1.92, 1.28], [-2.45, .5, 1.41], [-.52, -2.53, 1.37]],
 };
 // 炭壺の絵（14.2cm×760/1376・水平から32度）での、灰の面の高さと絵の中心の高さ（cm）。
-const POT_VIEW = { width: 14.2, height: 14.2 * 760 / 1376, floor: 2.1, aim: 3.18 };
+// 炭は台と同じ縮尺だと壺いっぱいに見えるので、壺の中だけ小さく置く（2026-12-23 オーナー「炭がデカすぎに見える」「上と比べなくていい」）。
+const POT_VIEW = { width: 14.2, height: 14.2 * 760 / 1376, floor: 2.1, aim: 3.18, coal: .7 };
 
 const bedName = (cs, count) => coalShape(coalTypes(cs, 1)[0]) === "flat" ? `flat-ring${count}`
   : count > 3 ? "cube-ring4" : isDeepLid(cs) ? "cube-ring3" : "cube-snug3";
@@ -45,10 +46,10 @@ export function bedCoals(cs, count, { floor, project }) {
 
 /** 炭壺に用意した焼きたての炭。 */
 export function potCoals(cs) {
-  const name = potName(cs), all = POT[name], { width, height, floor, aim } = POT_VIEW;
-  return all.map(([x, y, z], i) => ({ name, i, of: all.length, x: 50 + 100 * x / width,
-    y: 50 - 100 * ((floor + z - aim) * Math.cos(TILT) + y * Math.sin(TILT)) / height,
-    width: 100 * COAL_CELL / width, z: layer(y, z) }));
+  const name = potName(cs), all = POT[name], { width, height, floor, aim, coal } = POT_VIEW;
+  return all.map(([x, y, z], i) => ({ name, i, of: all.length, x: 50 + 100 * coal * x / width,
+    y: 50 - 100 * ((floor + coal * z - aim) * Math.cos(TILT) + coal * y * Math.sin(TILT)) / height,
+    width: 100 * coal * COAL_CELL / width, z: layer(y, z) }));
 }
 
 /** 炭の絵。look は new（灰をまとった焼きたて）・hot（息を吹いたように赤い）・old（燃え尽き）。向きは wear で合わせる。 */

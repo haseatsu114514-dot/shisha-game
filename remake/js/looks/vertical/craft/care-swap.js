@@ -26,7 +26,8 @@ export function coalSwap({ change, lidTap }) {
   const carrier = el("div.vtc-care-carrier", { role: "group", "aria-label": "炭壺", dataset: { test: "vt-care-carrier" } });
   const air = el("div.vtc-care-air", { "aria-hidden": "true" });
   // kept＝台に載っている数、limit＝載せられる数（炭壺にも同じ数を用意する）
-  let bed, slots = [], coals = [], few, full, kept = 0, limit = 0, locked = false;
+  // over＝リッドの筒の口の高さ（炭はここを通って出入りする）
+  let bed, over, slots = [], coals = [], few, full, kept = 0, limit = 0, locked = false;
 
   // 数が増えると、全部の炭を並べ直す
   const spots = () => slots.slice(kept).some(slot => slot.coal != null) ? full : few;
@@ -48,12 +49,13 @@ export function coalSwap({ change, lidTap }) {
       return { button, old, coal: null, moving: [] };
     });
     bed = el("div.vtc-care-bed", { style: { clipPath: gear.clip } }, [el("i.vtc-care-heat", { style: gear.glow }), ...slots.map(slot => slot.button)]);
+    over = gear.over;
     rig.dataset.shape = gear.shape;
     rig.setAttribute("aria-label", `${gear.label}の炭`);
     // 皿に置いた蓋も押せる。読み上げとキーボードは下の「つける／つけない」だけにする
     gear.rest?.append(el("button.vtc-care-lidtap", { type: "button", tabIndex: -1, "aria-hidden": "true", dataset: { test: "vt-care-lid-tap" }, onclick: lidTap }));
     rig.replaceChildren(...[gear.tray, gear.rest, gear.bowl, el("div.vtc-care-hold", { style: { transform: gear.fit } }, [
-      gear.pan, bed, el("div.vtc-care-covers", gear.cover),
+      gear.pan, gear.inside, bed, gear.wall, gear.cover && el("div.vtc-care-covers", [gear.cover]),
     ].filter(Boolean)), risingSparks()].filter(Boolean));
 
     coals = potCoals(cs).map((spot, i) => {
@@ -114,10 +116,15 @@ export function coalSwap({ change, lidTap }) {
     // 運ぶ炭と外す炭がすれ違うように、左右へふくらませる
     const dx = b.x - a.x, dy = b.y - a.y, scale = b.width / a.width, bulge = side * a.width * .34;
     const pose = (x, y, s) => ({ transform: `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${s})` });
-    const hold = tong ? .3 : 0;
+    const hold = tong ? .3 : 0, out = path[0].node === bed;
+    let mid = { ...pose(dx * .5 + bulge, dy * .5 - 18, (1 + scale) / 2), offset: hold + (1 - hold) * .5 };
+    if (over) {
+      const { y } = place({ ...path[out ? 0 : 1], y: over });
+      mid = { ...pose(out ? 0 : dx, y - a.y, out ? 1 : scale), offset: hold + (1 - hold) * (out ? .36 : .6) };
+    }
     const motion = bit.animate([
       { ...pose(0, 0, 1), offset: 0 }, { ...pose(0, 0, 1), offset: hold, easing: "cubic-bezier(.5,0,.7,.6)" },
-      { ...pose(dx * .5 + bulge, dy * .5 - 18, (1 + scale) / 2), offset: hold + (1 - hold) * .5, easing: "cubic-bezier(.3,.5,.5,1)" },
+      { ...mid, easing: "cubic-bezier(.3,.5,.5,1)" },
       { ...pose(dx, dy - 12, scale), offset: .88, easing: "ease-in" }, { ...pose(dx, dy, scale), offset: 1 },
     ], { duration: FLY_MS, fill: "both" });
     poses.forEach((pose, i) => pose.animate([{ opacity: 1 - i, offset: .5 }, { opacity: i, offset: .68 }], { duration: FLY_MS, fill: "both" }));

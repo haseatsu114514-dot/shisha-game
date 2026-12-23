@@ -57,11 +57,11 @@ export function servingGear(name, cs) {
 }
 
 // 調整の炭替え。蓋を外した器の、炭を置く面の高さ（cm）。炭の置き方は care-coals.js。
-// リッド系は筒ごと外すので、炭はハガルに張ったアルミの上に見える（rim なし）。
+// リッド系は筒をかぶせたまま替える。外すとアルミの上の直炭に見える（2026-12-23 オーナー「直炭はゲーム内に入れたくない」）。
 const BEDS = {
   lotos_hagal: { floor: 9.49, rim: { z: 11.14, r: 3.16 } },
   amaburst_hms: { floor: 9.49, rim: { z: 9.98, r: 3.71 } },
-  tanukish_lid: { floor: 9.17 },
+  tanukish_lid: { floor: 9.17, mouth: 3.96 },
 };
 const TILT = 32 * Math.PI / 180;
 /** 20cm四方の俯瞰の絵（皿の7cm上が中心）での位置。左上からの割合%。 */
@@ -78,7 +78,14 @@ export function swapGear(name, cs) {
       el("img", { src, alt: "", draggable: "false", style: tint ? { "--tint": tint } : {} }), el("i.shade", { style }), el("i.light", { style }),
     ]);
   };
-  const { rim } = bed;
+  const { rim, mouth } = bed;
+  // リッドの筒の手前の壁。斜めに切った口（heat.py の sleeve）の手前の縁から下を、炭の前へもう一度重ねる
+  const lip = mouth && Array.from({ length: 17 }, (_, i) => {
+    const a = Math.PI * i / 16, x = -mouth * Math.cos(a), y = -mouth * Math.sin(a);
+    return project(x, y, 14.39 - .241 * x + .073 * y);
+  });
+  const wall = lip && el("div.vtc-care-wall", { style: { clipPath: `polygon(${[[-20, lip[0][1]], ...lip, [120, lip.at(-1)[1]], [120, 120], [-20, 120]].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})` } },
+    ["clear", "solid"].map(cls => image(cls, open, hms.filter)));
   // 手前の縁より下に隠れる炭を切る。縁の楕円の下半分と、その上（炭の明かりが漏れる左右も）を残す。
   const clip = rim && Array.from({ length: 17 }, (_, i) => {
     const a = Math.PI * i / 16;
@@ -88,14 +95,15 @@ export function swapGear(name, cs) {
     label: `${bowl.name} × ${hms.name}`, shape: hms.shape, sleeve,
     tray: image("vtc-care-tray", tray),
     bowl: image("vtc-care-bowl", base, bowl.filter),
-    pan: sleeve ? null : image("vtc-care-body", open, hms.filter),
-    // リッドは空の筒を下ろし、置いた後に炭の入った絵へ替える（内側の壁が炭を隠すため）。
-    cover: (sleeve ? [open, closed] : [closed]).map(art => image("vtc-care-cover", art, hms.filter)),
-    // 外した蓋は受け皿へ左右を返して置く。持ち手はハガルの後ろへ隠れる。リッドの筒は背が高く、温度計に重なるので置かない
+    pan: image("vtc-care-body", open, hms.filter),
+    cover: sleeve ? null : image("vtc-care-cover", closed, hms.filter),
+    // 筒の中が見えるよう、替える間だけ手前の壁を透かす（wall）。inside は透けた奥の暗がり、over は炭を落とす口の高さ
+    wall, inside: wall && el("i.vtc-care-inside"), over: lip && project(0, 0, 14.39)[1],
+    // 外した蓋は受け皿へ左右を返して置く。持ち手はハガルの後ろへ隠れる
     rest: sleeve ? null : el("div.vtc-care-rest", { style: { transform: `translate(22%, 45%) scale(${-hms.scale}, ${hms.scale})` } },
       [image("vtc-care-cover", closed, hms.filter)]),
-    // 器の中の熱の明かりは口の円に合わせる。はみ出すと、炭を切る線で横一直線に切れて見える。
-    glow: rim ? { left: `${50 - 5 * rim.r}%`, width: `${10 * rim.r}%`, top: `${project(0, 0, rim.z)[1] - 8.5 * rim.r * Math.sin(TILT)}%`, height: `${17 * rim.r * Math.sin(TILT)}%` } : {},
+    // 器の中の熱の明かりは口の円に合わせる。はみ出すと、炭を切る線で横一直線に切れて見える。リッドは口の中の壁まで照らす。
+    glow: mouth ? { left: "31%", width: "38%", top: "9%", height: "46%" } : rim ? { left: `${50 - 5 * rim.r}%`, width: `${10 * rim.r}%`, top: `${project(0, 0, rim.z)[1] - 8.5 * rim.r * Math.sin(TILT)}%`, height: `${17 * rim.r * Math.sin(TILT)}%` } : {},
     fit: `translateY(${-5 * hms.rise * Math.cos(TILT)}%) scale(${hms.scale})`,
     clip: clip ? `polygon(${[[-20, -20], [-20, clip[0][1]], ...clip, [120, clip[0][1]], [120, -20]].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})` : "",
     floor: bed.floor, project,
