@@ -111,7 +111,7 @@
   .tt-turn-count b { font-size: calc(13 * var(--u)); }
 }
 #stage .tetsuko-time .tt-extras { display: none; position: absolute; top: calc(var(--tools-h) + 8 * var(--u)); right: 0;
-  width: calc(var(--vw) - 2 * var(--pad)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+  width: calc(var(--vw) - 2 * var(--pad)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
   padding-block: calc(3 * var(--u)); background: var(--cream); border-radius: 2px; }
 #stage .tetsuko-time:is([data-more="1"], [data-result="1"], [data-guide-tools="1"]) .tt-extras { display: grid; }
 #stage .tetsuko-time[data-guide-tools] .tt-caption,
