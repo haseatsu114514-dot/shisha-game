@@ -16,7 +16,7 @@ import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
 import { storeLogo } from "../../core/store-logos.js";
 import { chapterDayTitle } from "../../core/chapter-clock.js";
 import { SE } from "../../core/audio.js";
-import { FRESHNESS_HELP, gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
+import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
@@ -565,35 +565,12 @@ export function createMapScene(frame) {
   }
 
   // 初回加算の有無は周回単位。直近の回数がゼロに戻っても再表示しない。
-  function expPreview(pin) {
+  // 通いすぎで経験値が減ることは、4回目からの訪問前の確認（VXP01・calendar.js）だけで知らせる。
+  function firstVisitTag(pin) {
     const visit = pin.growth;
     if (!visit || pin.guide || pin.activity) return null;
-    if (!visit.count) return visit.first && !pin.off && !pin.closed
+    return !visit.count && visit.first && !pin.off && !pin.closed
       ? el("span.vt-visit-first", { text: visit.first, dataset: { test: "vt-visit-first" } }) : null;
-    if (visit.rate >= 1) return null;
-    // 通いすぎの時だけ言葉で知らせる。回数と倍率は、押して開く説明で見せる。
-    const count = visit.count + 1;
-    const percent = Math.round(visit.rate * 100);
-    return el("button.vt-visit-exp", {
-      type: "button", dataset: { test: "vt-visit-exp" },
-      "aria-label": `${FRESHNESS_HELP.period}で${count}回目、基本EXPは${percent}%。数え方を見る`,
-      onclick: (event) => {
-        event.stopPropagation();
-        if (listOpen || revealSpot || current() !== pin) return;
-        void modal({
-          title: `基本EXP ${percent}%`,
-          verticalLead: () => el("span.vt-visit-help", [
-            el("span", FRESHNESS_HELP.intro),
-            el("span.vt-visit-rates", FRESHNESS_HELP.steps.map(({ label, percent: rate }) =>
-              el("span", { "aria-current": String(percent === rate) }, [label, el("b", `${rate}%`)]))),
-            el("span", FRESHNESS_HELP.reset),
-            el("span", FRESHNESS_HELP.other),
-            el("span", FRESHNESS_HELP.slot),
-          ]),
-          options: [{ label: "地図に戻る", value: true, test: "visit-exp-back" }],
-        });
-      },
-    }, ["経験値が少なめ", el("span", { text: "?", "aria-hidden": "true" })]);
   }
 
   function renderCard() {
@@ -633,7 +610,7 @@ export function createMapScene(frame) {
         el("span.vt-person-name", [
           !summary || primary ? el("b", { text: who, style: { "--name-length": String(Math.max(1, [...who].length)) } }) : null,
           summary ? el("span.vt-dest-summary", { text: summary }) : null,
-          expPreview(pin),
+          firstVisitTag(pin),
         ]),
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
         pin.activity ? playPreview(pin.activity) : null,

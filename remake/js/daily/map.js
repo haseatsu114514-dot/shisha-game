@@ -137,9 +137,7 @@ function actionPreview(s) {
 function freshnessTag(s) {
   const preview = actionPreview(s);
   if (!preview) return null;
-  const { first, rate } = preview;
-  const text = first || (rate < 1 ? "経験値が少なめ" : "");
-  return text ? ["mi-freshness", text, "map-freshness"] : null;
+  return preview.first ? ["mi-freshness", preview.first, "map-freshness"] : null;
 }
 /** ピン地図・街歩きに共通する、未決定の行き先選択状態。 */
 /**
