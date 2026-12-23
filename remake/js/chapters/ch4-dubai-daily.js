@@ -167,7 +167,7 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_CREEK_WALK, id: "ch4_dubai_creek", walk: true, place: "creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch4_dubai_shop", place: "shop", area: "街の中心", theme: "shop", glyph: "卸",
-    preview: CH4_PLACE_BG.shop, noTime: true, desc: "日本で出た葉が全部そろう（時間は使わない）。" }),
+    preview: CH4_PLACE_BG.shop, noTime: true, desc: "現地の葉と、日本で出た葉がそろう（時間は使わない）。" }),
   spot({ ...DUBAI_MAP_PLACES.mosque, id: "ch4_dubai_mosque", place: "mosque", area: "見学の回廊", theme: "rest", glyph: "回",
     preview: "bg_dubai_map", noTime: true, desc: "案内付きで見学し、中庭の回廊で振り返る（時間は使わない）。" }),
   spot({ ...DUBAI_MAP_PLACES.inn, id: "ch4_dubai_inn", place: "inn", area: "旧市街の宿", theme: "rest", glyph: "休",

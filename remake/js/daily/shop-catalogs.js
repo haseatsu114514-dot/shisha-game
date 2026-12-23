@@ -9,7 +9,7 @@ export const WIDEHANGA_FLAVORS = [
   // エキストラ募集の推しフレーバー（AIU34）
   "panrazna", "dulce",
   // 家でレシピ帳の配合を試せるように、ほかの国内店舗にはない葉も扱う（#5265）。
-  "guava", "peppermint_shake", "ginger", "coffee", "licorice", "cotton_candy", "hazelnut", "clove",
+  "guava", "peppermint_shake", "ginger", "coffee", "hazelnut",
 ];
 export const WIDEHANGA_SHOP_NAME = `Dr.fookah ${CH2_CITY_NAME}店`;
 
@@ -28,5 +28,6 @@ export const nightsideOnSale = (value) => value?.chapter !== 3
 export const tokyoShopFlavors = (value) => nightsideOnSale(value) ? TOKYO_FLAVORS
   : TOKYO_FLAVORS.filter((id) => !NIGHTSIDE_RELEASE_FLAVORS.includes(id));
 
-// 第4章ドバイ。日本の各店で扱ってきた葉を全部そろえる（品目は shop.js の DUBAI_FLAVORS）。
+// 第4章ドバイ。日本の各店で扱ってきた葉に、現地で初めて買える葉を足す（品目は shop.js の DUBAI_FLAVORS・AIU35）。
+export const DUBAI_LOCAL_FLAVORS = ["white_musk", "clove"];
 export const DUBAI_SHOP_NAME = "Dr.fookah ドバイ店";

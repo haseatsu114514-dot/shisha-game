@@ -24,11 +24,11 @@ async function open(page, opts = {}) {
 const HEAVEN = ['mint', 'double_apple', 'blueberry', 'strawberry', 'pineapple', 'lemon', 'orange', 'grape', 'watermelon', 'cinnamon'];
 const REMAINING = ['vanilla', 'coconut', 'mango', 'peach', 'melon', 'banana', 'rose', 'lychee'];
 const ADOPTED = [...HEAVEN, ...REMAINING];
-const CHARACTER_CARTONS = ['cola', 'raspberry', 'gum_cinnamon', 'bombshell', 'white_musk'];
+const CHARACTER_CARTONS = ['cola', 'raspberry', 'gum_cinnamon', 'bombshell'];
 // 12/14採用の箱絵。商品IDごとに、売り場と詳細の両方を実際の配信先と照合する。
 const CARTONS = {
   'af-master': [...HEAVEN, 'vanilla', 'coconut', 'mango', 'peach', 'banana', 'rose', 'cardamom', 'gum_cinnamon', 'grapefruit', 'lemongrass'],
-  dobaj: ['melon', 'lavender', 'cola', 'white_musk', 'honey'],
+  dobaj: ['melon', 'lavender', 'cola', 'cotton_candy', 'honey'],
   afsahr: ['lychee', 'raspberry', 'bombshell'],
 };
 const cartonPaths = Object.fromEntries(Object.entries(CARTONS).flatMap(([folder, ids]) =>
@@ -250,7 +250,7 @@ await suite("shop-ui", async check => {
         }
         return rows;
       };
-      const flavors = await decodeRows(28); // 25種＋第1章の新入荷（グレープフルーツ・ハニー、NF02）＋推しフレーバーのレモングラス（AIU34）
+      const flavors = await decodeRows(28); // 25種＋第1章の新入荷（グレープフルーツ・ハニー、NF02）＋レモングラス（AIU34）。ホワイトムスクは第4章の現地品にし、コットンキャンディを柚ヶ谷から移した（AIU35・AIU38）
       const generatedIds = new Set(flavors.filter(row => row.kind === 'generated').map(row => row.id));
       for (const id of [...ADOPTED, ...CHARACTER_CARTONS]) assert(generatedIds.has(id), `${id} has generated carton art`);
       assert.deepEqual(flavors.filter(row => row.kind === 'botanical').map(row => row.id), []);

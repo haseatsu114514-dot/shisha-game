@@ -21,7 +21,7 @@ const gearValue = p => {
 };
 // 炭は消耗品（COAL01・COAL06）。景品は箱の数（boxes）だけ店頭価格で数える
 const isCoal = id => equipment[id]?.type === 'charcoal';
-// 店の棚（daily/shop.js の SHOP_FLAVORS・daily/shop-catalogs.js の各店の葉）。ドバイ店は日本の各店の葉を全部。
+// 店の棚（daily/shop.js の SHOP_FLAVORS・daily/shop-catalogs.js の各店の葉）。ドバイ店は現地の葉と、日本の各店の葉を全部。
 // 東京店のナイトサイドは第3章の途中から並ぶので、くじの中身には数えない（#1657）
 const listOf = (file, name) => {
   const m = fs.readFileSync(new URL(file, import.meta.url), 'utf8').match(new RegExp(`export const ${name} = (\\[[\\s\\S]*?\\]);`));
@@ -33,7 +33,7 @@ const SHELVES = {
   widehanga: listOf('../js/daily/shop-catalogs.js', 'WIDEHANGA_FLAVORS'),
   tokyo: listOf('../js/daily/shop-catalogs.js', 'TOKYO_FLAVORS').filter(id => !id.startsWith('nightside_')),
 };
-SHELVES.dubai = [...new Set([...SHELVES.home, ...SHELVES.widehanga, ...listOf('../js/daily/shop-catalogs.js', 'TOKYO_FLAVORS')])];
+SHELVES.dubai = [...new Set([...listOf('../js/daily/shop-catalogs.js', 'DUBAI_LOCAL_FLAVORS'), ...SHELVES.home, ...SHELVES.widehanga, ...listOf('../js/daily/shop-catalogs.js', 'TOKYO_FLAVORS')])];
 const shelfOf = (shop, chapter) => new Set((SHELVES[shop] || []).filter(id => (flavors[id]?.chapter_min || 1) <= chapter));
 const leafGrams = p => p.flavorId ? (p.grams ?? 50) : p.flavors ? p.flavors.reduce((n, leaf) => n + leaf.grams, 0) : 0;
 const itemValue = p => p.flavorId ? leafValue(p.flavorId, p.grams ?? 50)

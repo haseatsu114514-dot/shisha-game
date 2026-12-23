@@ -15,6 +15,8 @@ export const flavorFamily = (id, flavors = {}) => flavors[id]?.family || id;
 export const RETIRED_FLAVOR_IDS = Object.freeze({
   dobaj_double_apple: "double_apple", absal_double_apple: "double_apple",
   dobaj_mint: "mint", absal_mint: "mint",
+  // 没にした単品（AIU37）。どちらもダブルアップルの香りの元なので、手持ちと経験はダブルアップルへ
+  licorice: "double_apple", anise: "double_apple",
 });
 // あとから family を付けた味の旧キー → 今の系統のキー。旧セーブの経験値を読み込み時に移す（state.js）。
 // dark_earlgrey は #3509（2026-11-12）で他のアールグレイと同じ系統になった。

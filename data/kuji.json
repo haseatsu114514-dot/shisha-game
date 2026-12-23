@@ -1791,14 +1791,14 @@
           "sell": 0,
           "bonusTickets": 20,
           "count": 1,
-          "desc": "AH ラベンダー・AH ホワイトムスク・ドバジ ピーチ・アフサール ローズ・アフサール ライチを各60g。手持ちの葉に加わる。",
+          "desc": "AH ラベンダー・AH レモングラス・ドバジ ピーチ・アフサール ローズ・アフサール ライチを各60g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "lavender",
               "grams": 60
             },
             {
-              "id": "white_musk",
+              "id": "lemongrass",
               "grams": 60
             },
             {

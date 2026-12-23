@@ -17,9 +17,9 @@ import { step } from "../../../core/stats.js";
 import { canSeeLeafHeat } from "../../../core/stat-step-tables.js";
 import { growthFeature } from "../../../core/growth-effects.js";
 import { mixHeatPlan } from "./equipment.js";
+import { flavorAttribute } from "../../../daily/shop-display.js";
 
 const shelfState = new WeakMap();
-const categoryFamily = { fruit: "fruit", sweet: "sweet", cooling: "fresh", spice: "fresh", floral: "deep" };
 const art = new URL("previews/portrait-stage/img/", document.baseURI);
 const image = (cls, name) => el("img." + cls, { src: new URL(name + ".webp", art).href, alt: "" });
 function genre(id, named) {
@@ -205,7 +205,7 @@ export const mixView = {
           const heatInsight = canSeeLeafHeat(step("insight")) || growthFeature(state, "pairing");
           rows = live.rows.map(row => {
             const { id } = row, f = FLAVORS[id];
-            const family = categoryFamily[DB.flavorById[id]?.category];
+            const family = flavorAttribute(DB.flavorById[id]);
             const families = [...new Set([...(f ? [f.family, ...f.also] : family ? [family] : []), ...(id === "double_apple" ? ["fruit"] : [])])];
             const name = f?.full || row.info.label;
             const pack = packageCrop(id);
