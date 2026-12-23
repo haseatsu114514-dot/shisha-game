@@ -368,10 +368,12 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   assert.deepEqual(rounds.map(result => result.pulls), extra ? [2, 1, 3] : [2, 1, 1]);
   assert(rounds.every(result => result.inZone && !result.failed), "Every result is a recorded thermal success");
   assert(rounds.every(result => Number.isFinite(result.impression?.sourness)), "Each actual stage keeps its own lemon impression");
+  // 2026-12-23 オーナー「葉っぱの持ちも少し気にする必要あるバランスに」: 調整は安全な口数でも一口ごとに葉が減る。提供の吸い出しは減らない。
+  const sip = life.LEAF_DAMAGE.careSip * life.leafDamagePerPull(cs), careSips = rounds.filter(result => result !== restored.pull).reduce((sum, result) => sum + result.pulls, 0);
   assert.equal(h.metrics.results, 3);
   assert.match(judgeComment(restored), /提供も2回の調整も、いい温度だった/);
   if (extra) {
-    assert.equal(restored.leaf.dmg, 13 / 16, "Only the real third care pull adds leaf damage");
+    assert.equal(restored.leaf.dmg, careSips * sip + 13 / 16, "The third care pull adds the over-pull damage");
     assert(restored.leaf.hp > 0);
     assert(model.isIdealTemperature(restored.pull.temp, before));
     assert(!model.isIdealTemperature(restored.pull.temp, after), "Later real leaf damage narrows the historical serving band");
@@ -391,8 +393,8 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
     depleted.careHistory[1].pulls = 1;
     assert.match(improvementOf(depleted), /調整2回目で葉が尽きた/);
   } else {
-    assert.equal(restored.leaf.dmg, 0, "Safe rounds cannot create leaf wear, even after ten minutes of steaming");
-    assert.deepEqual(after.ideal, before.ideal);
+    assert.equal(restored.leaf.dmg, careSips * sip, "Only the care sips wear the leaf in safe rounds");
+    assert(after.ideal[1] - after.ideal[0] < before.ideal[1] - before.ideal[0], "The worn leaf narrows the ideal band");
     assert.match(improvementOf(restored), /同じ手順でもう一台作り、今回の仕上がりを再現/);
   }
   assert.equal(JSON.stringify(restored), snapshot, "Reviewing the saved history does not change results");
@@ -472,7 +474,7 @@ for (const flavor of ["lemon", "coconut"]) for (const foil of [false, true]) for
   const safe = flavor === "coconut" ? 3 : 2;
   await h.run(cs, 1, Array(safe).fill(.82), 0);
   assert.equal(cs.care.pulls, safe);
-  assert.equal(cs.leaf.dmg, 0, "Existing safe pulls, including Dobaj's bonus, remain harmless");
+  assert(Math.abs(cs.leaf.dmg - safe * life.LEAF_DAMAGE.careSip * life.leafDamagePerPull(cs)) < 1e-9, "Safe pulls, including Dobaj's bonus, wear the leaf once each");
   assert(cs.care.temp - cs.care.startTemp <= .05, "Safe upper-just pulls stay within the total care heat budget");
   assert(cs.care.temp < previous - .02, "No replacement coals: safe pulls cannot recover the previous temperature");
 }
@@ -482,7 +484,7 @@ for (const positions of [Array(5).fill(.82), [.82, .82, .17, .82, .82]]) {
   cs.holes = skippedFoilResult(); cs.pull = { temp: .60 };
   await h.run(cs, 1, positions, 0);
   assert.equal(cs.care.pulls, 5, "The existing five-pull limit is unchanged");
-  assert.equal(cs.leaf.dmg, 2 * 13 / 16, "Only pulls beyond Dobaj's safe three damage the leaf");
+  assert.equal(cs.leaf.dmg, (5 * life.LEAF_DAMAGE.careSip + 2) * 13 / 16, "Pulls beyond Dobaj's safe three add the over-pull damage");
   assert(cs.care.temp - cs.care.startTemp <= .05, "Over-pulling or lowering first cannot increase the positive heat budget");
   const previous = cs.care.temp;
   await h.run(cs, 2, [.82], 0);

@@ -1,4 +1,4 @@
-// 調整の炭替え: 蓋を外した台の頭と、焼きたての炭を並べた炭入れ。押した炭をトングが1個ずつ運び、灰をかぶった炭は空いた所へ入る。
+// 調整の炭替え: 蓋を外した台の頭と、焼きたての炭を入れて席まで運んだ炭壺。押した炭をトングが1個ずつ運び、灰をかぶった炭は空いた所へ入る。
 // 個数の決定・在庫・温度は本編（js/craft/pull.js の prepareCoals）。ここは選んでいる個数を見せて、押した炭を個数へ直すだけ。
 import { el } from "../../../core/util.js";
 import { SE } from "../../../core/audio.js";
@@ -14,8 +14,10 @@ import { swapGear } from "./serve-gear.js";
 const FRESH = 4; // 炭入れに用意する焼きたての炭
 const MAKING = imgFileUrl("ui/making/");
 const FLY_MS = 560;
-// 炭入れの絵（17.2cm幅・水平から32度）での炭の中心。割合%。
-const CARRIER_SPOTS = [[23.5, 38], [41.2, 38], [58.8, 38], [76.5, 38]];
+// 炭入れの絵（炭壺。19.6cm幅・水平から32度）での炭の中心。割合%。前後にばらして置き、手前（y が大きい）ほど上に重ねる。
+const CARRIER_SPOTS = [[36.6, 47.2], [48, 36.2], [63.6, 42.2], [51.6, 56.4]];
+/** 炭壺の絵: 明かりなし・炭4個の明かりあり。 */
+const COAL_POT = ["care-coal-pot", "care-coal-pot-lit"].map(name => imgFileUrl(`ui/vertical-craft/${name}.webp`));
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sprite = (type, look) => el("img", { alt: "", draggable: "false", src: MAKING + coalSpriteFiles(type)[look].replace(/\.png$/, ".webp") });
 const at = ({ x, y, width }) => ({ left: x + "%", top: y + "%", width: width + "%" });
@@ -23,7 +25,7 @@ const at = ({ x, y, width }) => ({ left: x + "%", top: y + "%", width: width + "
 /** 台の頭（rig）・炭入れ（carrier）・その間を飛ぶ炭の層（air）。change(n) で本編へ個数を渡す。 */
 export function coalSwap({ change }) {
   const rig = el("div.vtc-care-rig", { role: "group", dataset: { test: "vt-care-rig" } });
-  const carrier = el("div.vtc-care-carrier", { role: "group", "aria-label": "炭入れ", dataset: { test: "vt-care-carrier" } });
+  const carrier = el("div.vtc-care-carrier", { role: "group", "aria-label": "炭壺", dataset: { test: "vt-care-carrier" } });
   const air = el("div.vtc-care-air", { "aria-hidden": "true" });
   let bed, slots = [], coals = [], gear, charcoal, kept = 0, locked = false;
 
@@ -59,11 +61,12 @@ export function coalSwap({ change }) {
       } }, [freshCoal(), el("i.vtc-care-risk", { text: "!", "aria-hidden": "true", hidden: true })]);
       const ash = el("button.vtc-care-coal", { type: "button", hidden: true, "aria-label": "外した炭。押すと台へ戻す", dataset: { test: `vt-care-ash-${i}`, shape },
         onclick: () => swap(holder(i), null) }, [oldCoal()]);
-      const seat = el("span.vtc-care-seat", { style: { left: x + "%", top: y + "%" } }, [el("i.vtc-care-dark"), el("i.vtc-c-seat"), ash, button]);
+      const seat = el("span.vtc-care-seat", { style: { left: x + "%", top: y + "%", zIndex: String(Math.round(y)) } }, [el("i.vtc-c-seat"), ash, button]);
       return { seat, button, ash, x, y, away: 0 };
     });
-    const art = () => el("img", { src: imgFileUrl("ui/vertical-craft/care-carrier.webp"), alt: "", draggable: "false" });
-    carrier.replaceChildren(art(), ...coals.map(coal => coal.seat), el("span.vtc-care-lip", [art()]));
+    // 炭の明かりが落ちた絵を重ね、壺に残った炭の数だけ明るくする（--lit）
+    const art = () => COAL_POT.map(src => el("img", { src, alt: "", draggable: "false" }));
+    carrier.replaceChildren(...art(), ...coals.map(coal => coal.seat), el("span.vtc-care-lip", art()));
     paint();
   }
 
@@ -146,7 +149,7 @@ export function coalSwap({ change }) {
       button.toggleAttribute("data-moving", moving.length > 0);
       setFlag(button, "hidden", coal == null && !old);
       setFlag(button, "disabled", locked || coal == null && nextCoal() < 0);
-      setAttr(button, "aria-label", coal != null ? `${i + 1}つ目の新しい炭。押すと炭入れへ戻す` : `${i + 1}つ目の消耗した炭。押すと替える`);
+      setAttr(button, "aria-label", coal != null ? `${i + 1}つ目の新しい炭。押すと炭壺へ戻す` : `${i + 1}つ目の消耗した炭。押すと替える`);
     });
     coals.forEach(({ seat, button, ash, away }, i) => {
       const slot = slots[holder(i)];
@@ -158,6 +161,7 @@ export function coalSwap({ change }) {
       setAttr(button, "aria-label", `焼きたての炭 ${i + 1}。押すと台へ運ぶ`);
     });
     rig.style.setProperty("--fresh", placed() / FRESH);
+    carrier.style.setProperty("--lit", coals.filter(({ seat }) => seat.dataset.state === "fresh").length / FRESH);
   }
 
   return {

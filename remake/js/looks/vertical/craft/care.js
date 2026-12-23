@@ -51,7 +51,7 @@ export const careView = {
       coach: () => {
         if (!care) return "";
         const { phase, selected, locked } = care;
-        if (phase === "pull") return `今の温度は「${care.current}」`;
+        if (phase === "pull") return care.inside ? `${care.reach}。戻せば葉が残る` : `${care.reach}。吸うと葉が減る`;
         if (care.hit) return "葉が傷んだ。替えるなら少しずつだ";
         if (locked && !selected) return "そのままだと、熱は落ちていくぞ";
         if (phase !== "coals") return care.supplied ? `足りない${care.supplied}個は支給の炭だ` : care.fireKeeper ? "焼けのいい炭を選んだな" : "熱が戻るのを待て";

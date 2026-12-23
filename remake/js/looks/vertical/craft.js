@@ -450,6 +450,7 @@ export function createCraftScene(frame) {
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
     if (shownResult?.card !== card) {
+      thermo.sync(view?.thermo?.(bench) || null); // 調整の道のり（調整前 → 今）を温度計に描く
       result.querySelector(".vtc-serve")?.remove();
       const cs = servingArt && sessionAtBench(bench);
       // 失敗時にも pullDone が立つ。調整中や失敗の結果には完成演出を重ねない。

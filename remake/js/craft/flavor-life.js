@@ -21,17 +21,22 @@ export const LEAF_DAMAGE = Object.freeze({
   perOverPull: 0.8125,   // 通常蒸らしでの過吸い1回あたりの基準ダメージ。標準4枚（容量10・総段階16）で
                          // 従来（5枚・体力1.0・過吸い13回で失敗）と同じペース感になるよう 13/16 倍。
                          // 耐久度はダメージ量ではなく開始枚数（容量）で効く（二重定義にしない）。
-  bandNarrow: 0.3,       // 満身創痍（ratio=1）で適温帯が縮む最大割合。0.3=最大30%細くなる。
+  bandNarrow: 0.4,       // 満身創痍（ratio=1）で適温帯が縮む最大割合。0.4=最大40%細くなる（2026-12-23に0.3から変更）。
   stopDrift: 0.045,      // 満身創痍での針停止位置の最大ズレ幅（ダイヤル一周=1）。
   longSteamFrom: 480,    // ここ（8分）までは長時間蒸らしのダメージ増がない。
   longSteamTo: 600,      // 10分で蒸らしダメージ倍率が最大。
   longSteamMult: 1.5,    // 10分蒸らしでの過吸いダメージ倍率。
   // 調整の炭替え（2026-12-11 オーナー「一気に4個変えても大幅に温度は上がるので、大幅な変化は葉っぱへのダメージになる」）。
   // 交換で上がる温度（0〜1の物差し）が swapJumpFrom 以上なら吸いすぎ1回分、そこから swapJumpPerStep 上がるごとにもう1回分、葉を傷める。
-  // 目安（標準の焼き炭の上がり幅: 2個≈0.10・3個≈0.20・4個≈0.27）: 3個までは傷まず、4個で吸いすぎ1回分（赤い葉が1枚茶色になる）。
+  // 目安（標準の焼き炭の上がり幅: 2個≈0.10・3個≈0.20・4個≈0.27）: 3個までは傷まず、4個で吸いすぎ swapHits 回分。
   // 焼けのいい炭で上がり幅が大きいと、3個でも傷むことがある。配合の体力・詰め方・蒸らしの長さは過吸いと同じく効く。
   swapJumpFrom: 0.22,
   swapJumpPerStep: 0.1,
+  // 葉の持ちを気にする所（2026-12-23 オーナー「葉っぱの持ちも少し気にする必要あるバランスにはしたい　今あってないようなものだし」）。
+  // それまでは、4個替えても吸いすぎ1回分（0.81）で葉の色が1段も変わらず、調整の2口までは何も減らなかった。
+  swapHits: 2,           // 一気の炭替えで傷む量（吸いすぎの回数分）。1段も色が変わらないことがないように2回分。
+  tasteStage: 0.25,      // 大会で席に出ている15分ごとに、何もしなくても減る量（段階）。前は1。操作で減る分を増やしたぶん、待つだけで減る分を1/4にした。
+  careSip: 1.25,         // 調整の一口が使う量（吸いすぎの回数分）。標準の葉の色がちょうど1段変わる。温度を寄せるほど葉が減る。安全な口数を超えた一口は、これに吸いすぎ1回分が重なる。
 });
 
 // 葉を守った加点（2026-12-11 オーナー「葉っぱのダメージを受けすぎず余ってると、最後に点数になる」）。
@@ -151,7 +156,7 @@ export function advanceTastingTime(cs, round) {
   if (delta <= 0) return;
   cs.tastedMinutes = minutes;
   const margin = Math.max(0, leafCapacityOf(leaf) - 1 - leaf.dmg);
-  applyLeafDamage(leaf, Math.min(delta / 15, margin * leaf.durability));
+  applyLeafDamage(leaf, Math.min(LEAF_DAMAGE.tasteStage * delta / 15, margin * leaf.durability));
 }
 
 /** 使用中の葉を1段階進める（dmg を次の段階境界まで進めて同期する）。 */
@@ -226,7 +231,13 @@ export function leafDamagePerPull(cs, flavorById = DB.flavorById) {
 export function leafDamageForSwap(cs, rise, flavorById = DB.flavorById) {
   const over = (Number.isFinite(rise) ? rise : 0) - LEAF_DAMAGE.swapJumpFrom;
   if (over < 0) return 0;
-  return (1 + Math.floor(over / LEAF_DAMAGE.swapJumpPerStep)) * leafDamagePerPull(cs, flavorById);
+  return (LEAF_DAMAGE.swapHits + Math.floor(over / LEAF_DAMAGE.swapJumpPerStep)) * leafDamagePerPull(cs, flavorById);
+}
+
+/** 一口で葉が減る量。吸い出しは安全な口数を超えた分だけ、調整は確かめの一口から減る。レッスンの調整では減らさない。 */
+export function leafDamageForPull(cs, { care = false, over = false } = {}, flavorById = DB.flavorById) {
+  const hits = (over ? 1 : 0) + (care && cs?.mode !== "tutorial" ? LEAF_DAMAGE.careSip : 0);
+  return hits ? hits * leafDamagePerPull(cs, flavorById) : 0;
 }
 
 // 読み上げと加点の両方で、半葉を0.5枚として数える。hp は残り枠数。

@@ -238,7 +238,7 @@ import {applyTournamentFormat,bowlCapacity,careRounds,elapsedMinutes,tournamentS
 {
   const steps = [["pull"], ["care1"], ["care2"]];
   for (const [chapter, grams, times, damage] of [
-    [1, 10, [15], 1], [2, 15, [15, 30], 4/3], [3, 20, [15, 30, 45], 1.5], [4, 20, [20, 40, 60], 2],
+    [1, 10, [15], 1/4], [2, 15, [15, 30], 1/3], [3, 20, [15, 30, 45], 3/8], [4, 20, [20, 40, 60], 1/2],
   ]) {
     const session = () => applyTournamentFormat({chapter, mode: "tournament", mix: {lemon: grams}});
     let cup = session();

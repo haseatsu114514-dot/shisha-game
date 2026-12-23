@@ -34,7 +34,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
-import { ensureFlavorLife, advanceTastingTime, leafDamageRatio, applyLeafDamage, leafDamagePerPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
+import { ensureFlavorLife, advanceTastingTime, leafDamageRatio, applyLeafDamage, leafDamageForPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
 import { makerMixProfile, nearRainbowSide, handlingFactor } from "./temperature-model.js";
 import { captureImpression, mixFinishLine } from "./mix-impression.js";
@@ -79,6 +79,8 @@ const CARE_PULL_SCALE = .25;
 // 補正後の上げ幅も一回の調整全体で微量に留める。下げ吸いで予算は戻さない。
 // 開始時の低下 .075 は炭で戻すため、吸いだけでは取り戻せない。
 const CARE_PULL_HEAT_LIMIT = .05;
+// 適温の下端までこの幅なら「あと少し」と言う（標準の焼き炭1〜2個ぶん）。言葉だけで、判定には使わない。
+const CARE_NEAR = .08;
 // 焼き足す炭には最初の炭焼きの火力と持ちを引き継ぐ。
 const coalHeatFactor = (picks) => picks.reduce((s, g) => s + 1 + HEAT_GRADES[g].hp / 100, 0) / picks.length;
 const coalLifeFactor = (picks) => picks.reduce((s, g) => s + 1 - HEAT_GRADES[g].hs / 100, 0) / picks.length;
@@ -325,6 +327,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     pos: 0, completed: 0, canPull: false, canServe: false, cue: false, draw: "", drawStatus: "",
     word: "", tone: "", rainbowStops: [], platinumStops: [], runawayCells: [],
     pull: () => doPull(), deep: () => doPull(.83, true), serve: () => finish(),
+    /** 次の一口で葉が減る量。0 なら減らない。 */
+    nextWear: () => pullWear(step.completed + 1),
   };
   if (!mode.drift) panel.craftStep = step;
   function buildPullPanel(thermometer) {
@@ -492,6 +496,27 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return optimal ? [`最${goodLabel}`, "optimal"] : inZone ? [goodLabel, "ok"] : temp >= DANGER_TEMP ? ["焦げる寸前！", "danger"]
       : temp > high ? ["熱い", "hot"] : mode.drift && temp <= COLD_OUT + 0.08 ? ["冷え切りそう！", "cold"] : ["ぬるい", "cool"];
   };
+  // 縦画面の調整は「何度か」でなく、適温の帯に対してどこにいて、どこへ持っていけるかで言う
+  // （2026-12-23 オーナー「調整はぬるいとかってよりはほんとに調整でどこにもっていけるかなので」）。
+  // here＝今いる所、to＝替えた後の行き先（温度計の札）、say＝はじめの一言
+  const careReach = (temp, targetBands = bands) => {
+    const [, tone] = temperatureWord(temp, targetBands), [low, high] = targetBands.ideal;
+    if (tone === "attack") return { here: "攻めの帯の中", to: "攻めの帯", say: "攻めの帯に入っている" };
+    if (tone === "optimal") return { here: "虹の中", to: "虹に届く", say: "虹に届いている" };
+    if (isIdealTemperature(temp, targetBands)) return { here: "適温の中", to: "適温に入る", say: "適温に入っている" };
+    if (temp > high) return { here: "適温より上", to: isBurnt(temp) ? "焦げる" : "上げすぎ", say: "適温を越えている" };
+    return low - temp <= CARE_NEAR ? { here: "あと少しで適温", to: "あと少し", say: "適温まで、あと少しだ" }
+      : { here: "適温より下", to: "まだ手前", say: "適温まで、まだ遠い" };
+  };
+  /** 調整の結果の大きな一語: 始めた所から、どこまで持っていけたか。縦画面で1行に収まるよう6文字まで。 */
+  const careOutcome = () => {
+    const [, tone] = temperatureWord(T), [low, high] = ideal, was = isIdealTemperature(initialTemp, bands);
+    if (tone === "attack") return "攻めの帯へ";
+    if (tone === "optimal") return isRainbowTemperature(initialTemp, bands) ? "虹を守った" : "虹に届いた";
+    if (isIdealTemperature(T, bands)) return was ? "適温を守った" : "適温に届いた";
+    if (T > high) return initialTemp > T ? "下げきれず" : "上げすぎた";
+    return low - T <= CARE_NEAR ? "あと少し" : "適温に届かず";
+  };
   const focusNote = renewal && mode.store === "pull" ? steamFocusNote(cs) : null;
   // 針が動く間は毎フレーム呼ばれる。状態の一語・札・行き先予告は、値が変わった時だけ更新する（#3500 F-1）。
   let readoutKey = "", tagsKey = "", destKey = "", shownCompleted = -1, lastDrawProgress = "";
@@ -549,7 +574,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     // 今の温度を短い一語で。温度計の印と同じ色にする。
     const [state, tone] = temperatureWord(T);
     const drift = mode.drift && running && !drawing;
-    step.word = state + (drift ? "↓" : "");
+    step.word = (direct && mode.drift ? careReach(T).here : state) + (drift ? "↓" : "");
     step.tone = tone;
     if (direct) return;
     setData(readout, "tone", tone);
@@ -729,10 +754,13 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     cachedMoves = pullCells.map((cell, i) => ({ cell, heat: pullHeat(cellActions[i].delta) }));
     return cachedMoves;
   };
+  // count 口目で葉が減る量。0なら帯も変わらない。
+  const pullWear = count => leafDamageForPull(cs, { care: mode.drift, over: count > safeLimit });
   function nextPullBands() {
-    if (pulls + 1 <= safeLimit) return bands;
+    const wear = pullWear(pulls + 1);
+    if (!wear) return bands;
     const leaf = { ...cs.leaf };
-    applyLeafDamage(leaf, leafDamagePerPull(cs));
+    applyLeafDamage(leaf, wear);
     return leaf.hp > 0 ? temperatureBands({ ...cs, leaf }) : null;
   }
   function platinumSideAt(cell, target) {
@@ -866,14 +894,16 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return cooler ? Math.max(targetBands.ideal[0], low - RAINBOW_MISS_MARGIN)
       : Math.min(targetBands.ideal[1], high + RAINBOW_MISS_MARGIN);
   }
-  // 吸いすぎでフレーバーが傷む。文字は出さず、ダメージの音と揺れ、葉の傷みで伝える（TH27・TH28）。
+  // 吸いすぎと、調整の一口ごとにフレーバーが減る（flavor-life.js の careSip）。文字は出さず、ダメージの音と揺れ、葉の傷みで伝える（TH27・TH28）。
   const damageLeaf = () => {
-    applyLeafDamage(cs.leaf, leafDamagePerPull(cs));
+    const wear = pullWear(pulls);
+    if (!wear) return;
+    applyLeafDamage(cs.leaf, wear);
     // 傷んだ分だけ適温帯を取り直す。温度計側も同じダメージ量から細くなる。
     bands = temperatureBands(cs); ideal = bands.ideal;
     setBenchLeaf(cs, true);
     // 適温を合わせたときは成功の絵を保ち、消耗した葉だけで吸いすぎを示す。
-    if (!isIdealTemperature(T, bands)) { SE.hit(); shake(undefined, 380); }
+    if (pulls > safeLimit && !isIdealTemperature(T, bands)) { SE.hit(); shake(undefined, 380); }
     if (cs.leaf.hp <= 0) fail("leaf");
   };
   // 吸いすぎ・過熱の吸い出しで、はじめが疲れる。針と成功帯にすぐ反映する（TH29）。
@@ -1088,7 +1118,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         { text: runawayLanding ? "暴走マスで温度が乱れ、葉が傷んだ" : advice, force: runawayLanding || !!advice });
       sourceThermo?.pop(runawayLanding ? "!" : z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
-      if (overdone) { damageLeaf(); if (failed) return; }
+      damageLeaf();
+      if (failed) return;
       // 通過した帯や次の針の予告ではなく、葉の傷みまで反映した一口だけを祝う。
       const tone = runawayLanding ? "" : temperatureWord(T)[1];
       emit("pull-exhale", {
@@ -1163,9 +1194,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     // 個数の札と温度計に同じ予測を使う。選んでいる間は冷却も交換も進まない。
     const forecasts = options.map(n => {
       const temp = swapDestination(n);
-      const word = isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
+      const word = direct ? careReach(temp).to : isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
       const hurts = swapLeafDamage(n) > 0;
-      const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は${word}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : `0個。温度は今のまま、${word}`;
+      const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は、${word}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : `0個。温度は今のまま${direct ? "" : `、${word}`}`;
       return { temp, word, hurts, label };
     });
     // 1〜4個それぞれの行き先。縦の温度計が管の横に目盛りで並べる（#5009）。
@@ -1316,7 +1347,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const care = panel.craftStep;
     const sumi = tutorial && cs.onboarding && cs.serviceRecipient;
     Object.assign(care, {
-      phase: "pull", current: temperatureWord(T)[0], who: sumi ? "スミさん" : "",
+      phase: "pull", current: temperatureWord(T)[0], reach: careReach(T).say, inside: isIdealTemperature(T, bands), who: sumi ? "スミさん" : "",
       message: sumi ? "迷ったら、一口吸ってみろ。" : "温度を確かめよう。",
       ask: "吸い出しで微調整する？", choose,
     });
@@ -1389,7 +1420,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       // テスト用（craftTest.aim = "attack"）: 攻めの帯で終えるまで、残りの口数で帯に入る吸い方を先読みして吸う。
       const attackAim = auto === "good" && attacking && craftTest.aim === "attack";
       const upZone = zones[2];
-      const times = attackAim ? MAX_PULLS : auto === "good" ? (mode.drift ? 2 : 3) : auto === "burn" ? 5 : mode.drift ? 1 : 5;
+      const times = attackAim ? MAX_PULLS : auto === "good" ? (mode.drift ? 2 : 3) : auto === "burn" ? (mode.drift ? safeLimit : 5) : mode.drift ? 1 : 5;
       for (let i = 0; i < times && running; i++) {
         let at;
         if (attackAim && pulls >= mode.min && inAttackRange(T, attackRange(bands))) break;
@@ -1404,6 +1435,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         } else if (auto === "burn") {
           // テスト用: 暴走マスの追加ダメージで葉が先に尽きないよう、通常マスから
           // 一口後の温度が最も高い停止位置を選ぶ。調整では従来どおり上げ吸いの端。
+          // 調整の吸いは安全な口数まで（吸いで上がる温度には上限があり、吸い続けると焦げる前に葉が尽きる）。
           const safeMoves = mode.drift ? [] : cellMoves().filter(({ cell }) =>
             !runawayCells?.includes(Math.floor(stopPosition(cell.center) * cellCount)));
           const heatAt = ({ cell }) => {
@@ -1511,10 +1543,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   // 縦画面の結果はまとめだけを読むので、大会の出来の一文はまとめに上げる。結果に台詞は入れない。
   const handback = cs.mode === "tournament" ? [outcome] : [];
   const careLine = `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`;
+  if (direct) thermometer.trip = { from: initialTemp, word: T === initialTemp ? "動かず" : T > initialTemp ? "ここまで上げた" : "ここまで下がった" };
   await resultCard(panel, {
     title: `${mode.title} 結果`,
     // 縦画面はほかの工程と同じく、出来の一語と記録だけを大きく見せる。配合の一文と次の練習は載せない。
-    brief: [keptWord, careLine, ...handback, attackLine].filter(Boolean),
+    // 「適温・低」のような温度の一語は出さず、どこまで持っていけたかを言い、道のりは温度計の矢印（trip）で見せる。
+    brief: [careOutcome(), careLine, attackLine].filter(Boolean),
     summary: [keptWord, careLine,
       ...handback, mixFinishLine(cs), attackLine, review?.()].filter(Boolean),
     lines: [
