@@ -476,7 +476,10 @@ async function drive(owner) {
       return;
     }
     if (p.stage === "opening") {
+      // 第2章と同じく、開会の会話は待機曲、入場で大会曲へ切り替える（#6027）。
+      playBgm("bgm_standby");
       if (!await read(owner, "tournament_day")) return;
+      playBgm("bgm_tournament_edm");
       await playEntrance(3);
       if (!live(owner)) return;
       checkpoint("ready");

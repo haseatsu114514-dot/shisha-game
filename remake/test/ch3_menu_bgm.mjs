@@ -17,7 +17,7 @@ function winningSave() {
 }
 
 async function harness(chapter, value) {
-  const calls = { bgm: [], modals: [], config: 0, saves: 0, errors: [], screens: [] };
+  const calls = { bgm: [], plays: [], modals: [], config: 0, saves: 0, errors: [], screens: [] };
   let choice = null, currentBgm = null;
   const classList = { add() {}, remove() {}, toggle() {} };
   const node = (selector, props, children) => ({ selector,
@@ -29,7 +29,7 @@ async function harness(chapter, value) {
   const bindings = {
     state: value, save: () => calls.saves++,
     chapterGrowthNight: async () => true, // 盤無効のMENU検査。夜の実精算はgrowth_chapter_rewardsで別途検証。
-    DB: { dialogues: {} }, bgUrl: key => key, el: node,
+    DB: { dialogues: { ch3_tournament_day: { id: "ch3_tournament_day", lines: [] } } }, bgUrl: key => key, el: node,
     layers: { hud: node() }, showScreen: (name, root) => calls.screens.push({ name, root }), setBg: async () => {},
     modal: async options => { calls.modals.push(options); return calls.modals.length === 1 ? choice : true; },
     openConfig: async () => { calls.config++; },
@@ -37,7 +37,11 @@ async function harness(chapter, value) {
     readDialogues: async (file, ids) => Object.fromEntries(ids.map(id => [id, { lines: [] }])),
     // core/ui.js: the wait for the chapter's script (the comic loading screen for players) passes the result through.
     withSceneLoading: task => task, withChapterLoading: load => load(),
-    play: async () => ({}), syncTokyoVisits: () => {}, recordVolkUmbrella,
+    play: async dialogue => { calls.plays.push(dialogue?.id ?? dialogue?.dialogue_id); return {}; },
+    playEntrance: async () => { calls.plays.push("entrance"); },
+    formatForChapter: () => ({ grams: 12, minutes: 10, rounds: 3 }),
+    JUDGES: ["emil", "dr_charcoal", "sensu", "uezono"],
+    syncTokyoVisits: () => {}, recordVolkUmbrella,
     tournamentProgress: () => value.flags._ch3_tournament,
     TOURNAMENT_STORY_STEPS: new Map(), MUKAI_DELIVERY_STEPS: [], CH3_STORY_DIALOGUE_FILES: {},
     CH3_SERVICE_IDS: ["ch3_ayatori_mukai_visit", "ch3_ayatori_mukai_served"],
@@ -240,3 +244,18 @@ for (const edit of [s => { s.chapter = 2; }, s => { s.flags._ch3_tournament_won 
   assert.deepEqual(invalid, before);
 }
 console.log("PASS #1261: 12 current/legacy LOAD checkpoints, six-scene continuous flow, repeat resume, victory card and invalid-save guards");
+// #6027: 第3章の全国大会も第2章と同じく、開会の会話は待機曲、入場で大会曲へ切り替える。
+{
+  const value = newState();
+  Object.assign(value, { chapter: 3, phase: "main", day: 42, slot: 1 });
+  value.flags._ch3_tournament = { stage: "opening", step: 0 };
+  const h = await harness("ch3-tournament", value);
+  await h.api.drive(h.api.menuOwner());
+  assert.deepEqual(h.calls.bgm, ["bgm_standby", "bgm_tournament_edm"],
+    "ch3 opening switches standby -> tournament_edm");
+  assert.deepEqual(h.calls.plays, ["ch3_tournament_day", "entrance"],
+    "ch3 standby plays during the opening dialogue, edm before the entrance");
+  assert.equal(value.flags._ch3_tournament.stage, "ready", "ch3 opening advances to ready");
+  assert.equal(h.calls.errors.length, 0);
+}
+console.log("PASS #6027: chapter 3 tournament opening uses bgm_standby then bgm_tournament_edm like chapter 2");
