@@ -133,22 +133,33 @@ try {
     };
     reel.onAction({ spent: 10 });
     window.reelProbe = { core, reel, growth, on, layers, mountDay };
+    // 回り始めた瞬間に画面の中で再表示する。外から待つと、遅いCIでは見に行く前に回転が終わる。
+    const spinningReel = () => {
+      const strip = document.querySelector('#stage[data-portrait-scene="reel"] .rw-strip.spinning');
+      const box = strip?.getBoundingClientRect();
+      return !!box && box.width > 0 && box.height > 0 && getComputedStyle(strip).visibility === "visible";
+    };
+    window.remount = null;
+    const observer = new MutationObserver(() => {
+      if (!window.daySpin || !spinningReel()) return;
+      observer.disconnect();
+      const firstWidget = document.querySelector('.reel-widget');
+      const task = mountDay();
+      window.remount = {
+        sameWidget: firstWidget === document.querySelector('.reel-widget'),
+        spinning: document.querySelectorAll('.rw-strip.spinning').length,
+        visible: spinningReel(),
+        sameTask: task === window.daySpin,
+      };
+    });
+    observer.observe(document.querySelector("#stage"), { subtree: true, childList: true, attributes: true });
     window.daySpin = mountDay();
   });
-  await page.waitForSelector('#stage[data-portrait-scene="reel"] .rw-strip.spinning');
-  const remount = await page.evaluate(() => {
-    const firstWidget = document.querySelector('.reel-widget');
-    const task = window.reelProbe.mountDay();
-    return {
-      sameWidget: firstWidget === document.querySelector('.reel-widget'),
-      spinning: document.querySelectorAll('.rw-strip.spinning').length,
-      sameTask: task === window.daySpin,
-    };
-  });
+  const remount = await (await page.waitForFunction(() => window.remount)).jsonValue();
   assert(remount.sameWidget, "回転中の筐体が、前回の停止出目の筐体に置き換わった");
   assert(remount.spinning > 0, "マップを戻したら回転済みの出目が表示された");
   assert(remount.sameTask, "再表示で回転の待機処理が分かれた");
-  await page.waitForSelector('#stage[data-portrait-scene="reel"] .rw-strip.spinning');
+  assert(remount.visible, "再表示した筐体の回転が見えない");
   await waitForSpin(page.evaluate(() => window.daySpin), "day spin");
   const final = await page.evaluate(() => {
     const { core, reel } = window.reelProbe;
@@ -184,7 +195,7 @@ try {
     observer.observe(layers.fx, { subtree: true, attributes: true });
     window.nightSpin = reel.presentNow();
   });
-  await page.waitForSelector('.reel-night.show .rw-strip.spinning');
+  await page.waitForFunction(() => window.nightFirstFrame);
   const beforeNight = await page.evaluate(() => window.nightBefore);
   assert.deepEqual(await page.evaluate(() => window.nightFirstFrame),
     { spinning: 3, xp: beforeNight.xp, applied: false, levelUps: 0 }, "夜の表示開始時は回転中・未適用");

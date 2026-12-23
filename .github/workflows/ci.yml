@@ -1,8 +1,9 @@
 # The one CI workflow. It replaces the former ~45 per-feature workflows.
 # - quick:   checks without a browser. Runs on every event, a few minutes.
 # - browser: Chromium suites from tools/ci/suites.json whose paths match the
-#            changed files, spread over up to 8 groups. Draft PRs skip them;
-#            they run when the PR is marked Ready for review.
+#            changed files or whose tests name them, spread over up to 16
+#            groups. Draft PRs skip them; they run when the PR is marked Ready
+#            for review.
 # - result:  the single check to wait for before merging ("CI / result").
 # Pushes to main run quick only; the nightly run covers every browser suite.
 # To add a test, add it to tools/ci/suites.json. Do not add a workflow.
@@ -42,7 +43,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: tools/ci
+          # The tests are read to see which game files and screen parts they name.
+          sparse-checkout: |
+            tools/ci
+            remake/test
+            remake/js
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
