@@ -76,7 +76,7 @@ export const SPOTS = [
   { id: "cafe", kind: "spot", label: "喫茶こはく", area: "繁華街", x: 72, y: 45, theme: "cafe", glyph: "珈", cost: 800, requiresMet: "naru", stat: "sense", stamina: 30,
     first: "ch1_cafe_visit", bg: "bg_cafe",
     pool: ["cafe_herb_tea", "cafe_baked", "cafe_counter_watch", "cafe_terrace", "cafe_record", "cafe_crowd", "cafe_cold_brew", "cafe_naru_break", "cafe_master_quiz"],
-    openSlots: [0], desc: "なる行きつけの喫茶。昼に一息ついて体力を30回復する。" },
+    openSlots: [0], desc: "なる行きつけの喫茶。昼に一息ついて、少し体を休める。" },
   { id: "kannon", kind: "spot", label: "観音堂", area: "古町", x: 18, y: 57, theme: "park", glyph: "観", requiresMet: "adam", stat: "guts",
     get boardOnly() { return growthEnabled(); }, // 盤と境内の小話はどちらも時間を使わない
     get stamina() { return this.boardOnly ? 0 : -4; },

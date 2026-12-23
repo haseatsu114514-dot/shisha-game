@@ -721,7 +721,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
       const guideCls = guide ? (guide.pin === s.id ? ".guide" : ".guided-off") : "";
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
-      const effects = locked || freeGuide(s) ? {} : { growth: actionPreview(s), stamina: s.stamina, walk: s.walk };
+      const effects = locked || freeGuide(s) ? {} : { growth: actionPreview(s) };
       const peopleLabel = (list) => `${s.peopleLabel || "在店"}：${list.map(p => p.name).join("、")}`;
       const pinLabel = (present) => `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${present.length ? `・${peopleLabel(present)}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
       const challenge = allowBattle && !guide && !locked ? charId => {

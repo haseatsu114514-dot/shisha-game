@@ -68,18 +68,17 @@ function livePin(id, map = liveMap()) {
   return pins ? pins.get(id) : map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
 }
 
+// 体力の増減は数字で出さない（STN01・STN03）。
 function facilitySummary(pin) {
   if (pin.locked || pin.guide) return "";
   if (pin.id === "kannon" && pin.category === "board") return "心得の盤を開く。時間消費なし";
-  if (pin.stamina > 0 && (pin.id === "cafe" || pin.id === "ch2_sento" || pin.walk || ["home", "rest"].includes(pin.category))) {
-    return `体力+${pin.stamina}`;
-  }
   const rumor = stationRumorLabel(state, pin.id);
   if (rumor) return rumor;
   switch (pin.category) {
     case "gym":
-      return !state?.flags?._gym_member ? "入会から半年無料。\n運動で最大体力+1" :
-        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で最大体力+1" : "最大体力は上限到達";
+      return !state?.flags?._gym_member ? "入会から半年無料。\n運動で体力がつく。" :
+        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。" : "最大体力は上限到達";
+    case "bath": return "体力を回復。刺青OK。";
     case "aquarium":
     case "cinema": return pin.growth ? `EXP多め（基本${pin.growth.base}）` : "";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
