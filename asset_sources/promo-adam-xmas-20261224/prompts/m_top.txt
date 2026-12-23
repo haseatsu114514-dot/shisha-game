@@ -1,0 +1,5 @@
+Redraw image 1, one panel of a gag comic, keeping everything exactly the same: composition, camera, colors, wall, bed, blanket, lamp, window, snow, sack, boxes, both characters with their poses, clothes and faces.
+
+ONLY ONE CHANGE: the black cap on the headboard is still too small for its owner. Make it clearly bigger, about one and a half times its present size, so that it is obviously the cap that fits his big head: compare image 3, where the same man wears it and the cap is almost as wide as his whole head of hair. In this picture (1536 pixels wide) the cap is about 300 pixels wide including the visor and about 210 pixels high. It hangs over the headboard post at the left edge, tilted a little, its left side close to the left edge of the picture but not cut off, its top well above the headboard, the lower right part of the visor hidden BEHIND his hair. His hair and head stay where they are and stay completely visible. Same design: plain black crown with seams and a small button, plain black visor, exactly two thin white S-shaped smoke lines on the front.
+
+The wall above stays plain and empty. Do not draw any balloon, text or letters.

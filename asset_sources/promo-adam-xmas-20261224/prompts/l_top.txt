@@ -1,0 +1,7 @@
+Redraw image 1, one panel of a gag comic, keeping everything the same: composition, camera, bed, blanket, lamp, wall, curtain, open window, snow, Adam climbing in with his sack, his pose, costume and face, and Hajime asleep in the same place with the same face, faint contented closed-mouth smile, calm closed eyes.
+
+TWO CHANGES
+1. HIS CAP was far too small. It is his own cap and must fit his big comic head: the crown is as wide as his head without the hair tips, like in image 3 where he wears it (about 270 pixels wide in this 1536 pixel wide picture). It hangs over the left post of the wooden headboard at the left edge, just behind and above his head, tilted a little, resting on the headboard with its full weight; the lower right part of the visor disappears BEHIND his hair. The front faces the viewer. Design as in image 2: plain black crown with panel seams and a small button on top, plain black visor, exactly two thin white S-shaped smoke lines on the front. He is not wearing a cap.
+2. REMOVE the thought bubble, the hookah in it and the small round bubbles completely. The upper left of the panel is only the plain empty wall.
+
+Do not draw any balloon, text or letters.

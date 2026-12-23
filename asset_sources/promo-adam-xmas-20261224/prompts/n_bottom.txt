@@ -1,0 +1,5 @@
+Image 1 is the second panel of a gag comic. Image 3 is its finished first panel, showing the same bed from the same camera. Redraw image 1 keeping everything exactly the same: composition, bed, blanket, lamp, window, snow, sack, the single box, Adam with his pose, costume and calm satisfied face, sleeping Hajime with his faint smile.
+
+ONLY ONE CHANGE: replace the small black cap on the headboard with the cap from image 3: exactly the same size (about 265 pixels wide, 210 pixels high), the same position at the left edge, the same tilt, the same height (the button on top is at about 53 percent of the picture height, NOT higher), and hidden behind his hair in the same way. The two panels must match when placed one above the other.
+
+The wall above the cap stays plain and empty and has the same color as the wall in image 3. Do not draw any balloon, text or letters.
