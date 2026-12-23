@@ -40,7 +40,9 @@ def main() -> int:
         files = []
         for src in args.edit:
             buf = io.BytesIO()
-            Image.open(src).convert("RGB").save(buf, "PNG")  # webp の参考画像も PNG にして渡す
+            im = Image.open(src).convert("RGBA")  # 透過の参考画像（立ち絵・黒い箱）は灰色の地に置いて渡す
+            bg = Image.new("RGBA", im.size, (150, 158, 168, 255))
+            Image.alpha_composite(bg, im).convert("RGB").save(buf, "PNG")
             files.append(("image[]", (Path(src).with_suffix(".png").name, buf.getvalue(), "image/png")))
         data = {"model": args.model, "prompt": prompt, "size": args.size, "quality": args.quality, "n": str(args.n)}
         r = requests.post(f"{API}/edits", headers=headers, data=data, files=files, timeout=600)
