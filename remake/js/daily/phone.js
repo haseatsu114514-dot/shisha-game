@@ -1400,7 +1400,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
         ...(!forced ? [{ text: "あとで返事する（トーク一覧へ）", later: true }] : []),
         ...(date && !forced ? [{ text: "別の日にしよう", postpone: true }] : []),
       ],
-      conflicts ? `${hint}。承諾すると、ほかの返事待ちの誘い${conflicts}件に、自動で断りの返信を送る` : hint,
+      conflicts ? `${hint}。承諾すると、ほかの誘い${conflicts}件は自動で断る` : hint,
     );
     if (!pick || !alive() || state !== session || item.done) return; // 返事をせずに抜けた（期限内ならまた返事できる）
     if (pick.later) { item.replyState = "waiting"; return "deferred"; }

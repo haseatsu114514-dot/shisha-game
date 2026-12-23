@@ -133,7 +133,7 @@ export const AWARDS = Object.freeze([
     { chapter: 2, revealPhase: "daily", locked: "第2章の街で写真を撮る。" }),
   // プラチナ。対象がそろうと自動で獲得する（AUTO_AWARDS）
   award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系の20個を集める（常連図鑑・支出・プラチナを除く）。セーブや周回をまたいでもよい。"),
-  award("bonds_all", "platinum", "game", "十九人の絆", "人ごとのアワード19個をすべて獲得する（好感度のある全員を♥5にする）。別のセーブ・別の周回で集めてもよい。"),
+  award("bonds_all", "platinum", "game", "十九人の絆", "人ごとのアワード19個を集める（好感度のある全員を♥5にする）。セーブや周回をまたいでもよい。"),
   award("all_awards", "platinum", "game", "煙のすべて", "ほかのアワードを、プラチナも含めてひとつ残らず獲得する。"),
   // ユニーク系 — 遊び方に名前を付ける
   award("wide_circle", "silver", "unique", "顔が広いにもほどがある", "一つのセーブで、攻略対象のうち3人の好感度が同時に♥3以上になる。"),

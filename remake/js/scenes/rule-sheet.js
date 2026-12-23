@@ -62,7 +62,7 @@ const focusText = Object.entries(SAKURAI.focus).map(([id, f]) => `${{ uezono: "�
 const roundPoints = rounds => SAKURAI.rounds.slice(0, 2 + rounds).map((_, round) =>
   ch1RoundPoints("uezono", round, { tournamentFormat: { rounds } })).join("・");
 const pacing = (personal, spend, judges = 3, rounds = 2) => personal
-  ? `審査員${judges}人が各10点を持つ。準備・提供・${rounds === 1 ? "最後の調整" : "二度の調整"}のうち、どこで何点入れるかは審査員次第。見送った票は次に持ち越す。`
+  ? `審査員${judges}人が各10点を持つ。準備・提供・${rounds === 1 ? "最後の調整" : "二度の調整"}のどこで何点入れるかは審査員次第。見送った票は次へ持ち越す。`
   : `審査員${judges}人が各10点を、準備・提供・${rounds === 1 ? "調整の3回" : "調整1回目・調整2回目の4回"}に分けて入れる（${spend}点）。`;
 const formNote = "挑戦ごとにライバルの調子と比較票を回す卓順が変わる。";
 const allocationRule = (useComparison, useForm) => useComparison
@@ -83,8 +83,8 @@ function ch1Judging(rounds) {
   }
   const sakurai = attempt ? isSakuraiVotes(attempt) : voteStyleFrom(config) === "sakurai";
   const evaluation = sakurai
-    ? `各回は、その回に仕上げた工程で決める。提供の回は、${focusText}を見て、制作ボーナスも反映する。温度計の「攻めの帯」で提供・調整を終えると、その回の審査が伸びる。`
-    : "各回は、その回までに仕上げた工程の成績で決める。提供の回には制作ボーナスも反映する。";
+    ? `各回は、その回に仕上げた工程で決める。提供の回は、${focusText}と制作ボーナスを見る。温度計の「攻めの帯」で提供・調整を終えると、その回の審査が伸びる。`
+    : "各回は、その回までに仕上げた工程の成績で決める。提供の回は制作ボーナスも加わる。";
   const rule = allocationRule(!attempt || attempt.comparisonBallot, !attempt || attempt.rivalForm);
   return `${pacing(!attempt || attempt.personalBallots, roundPoints(rounds), 3, rounds)}${rule}千翠は最終回の持ち点から1点を残し、もう一口吸いたい一台へ入れる。${evaluation}`;
 }
@@ -99,11 +99,11 @@ const finalOnlySummary = rounds => `途中の票はなし。${lastAdjustment(rou
 const finalOnlyAllocation = (judges, rounds) =>
   `審査員${judges}人が各10点を持つ。途中の回には入れず、${lastAdjustment(rounds)}まで吸ってから、4台を上から並べて4・3・2・1点を入れる。挑戦ごとにライバルの調子が変わる。新しい試合では全出場者に基礎票1点が入る。`;
 const finalOnlyStandings = order =>
-  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら好みなどの補正を加える前の最後の出来栄え、そこも同じなら審査と同じ順で決める。`;
+  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら補正前の最後の出来栄え、それも同じなら審査と同じ順。`;
 const allocation = (spend, match, judges) =>
   `${pacing(!match?.craft || match.personalBallots, spend.join("・"), judges)}${allocationRule(!match?.craft || match.comparisonBallot, !match?.craft || match.rivalForm)}新しい試合では全出場者に基礎票1点が入る。`;
 const standings = order =>
-  `各回の審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら好みなどの補正を加える前の最終回の出来栄え、そこも同じなら各回の審査と同じ順で決める。`;
+  `各回の審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら補正前の最終回の出来栄え、それも同じなら各回の審査と同じ順。`;
 
 function laterJudging(chapter, guestAnnounced, rounds) {
   if (chapter === 2) {
@@ -151,8 +151,8 @@ function laterJudging(chapter, guestAnnounced, rounds) {
       finalOnly ? "相手の台には、最後の出来栄えの点を使う。" : "相手の台には、各回ごとの出来栄えの点を使う。",
       finalOnly ? finalOnlyAllocation(judges.length, rounds) : allocation(CH4_SPEND, match, judges.length),
       finalOnly
-        ? "審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最後の出来栄え（はじめは一台の総合点）、そこも同じなら審査と同じ順で決める。"
-        : "各回の審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最終回の出来栄え（はじめは一台の総合点）、そこも同じなら各回の審査と同じ順で決める。",
+        ? "審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最後の出来栄え（はじめは一台の総合点）、それも同じなら審査と同じ順。"
+        : "各回の審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最終回の出来栄え（はじめは一台の総合点）、それも同じなら各回の審査と同じ順。",
     ];
   }
   return null;

@@ -116,7 +116,7 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
         : "予想の読み方" }),
       aroma?.detail ? el("p", { text: aroma.detail }) : null,
       el("p", { text: `${forecast.note}。実際の仕上がりは加熱で変わります。` }),
-      el("p", { text: "棒が長いほど強い傾向。品質の高さではありません。使い慣れた葉ほど予想幅が絞れます。" }),
+      el("p", { text: "棒が長いほど強い傾向（品質ではありません）。使い慣れた葉ほど予想幅が絞れます。" }),
       mastery ? el("p", { text: "熟練は使った量の比率で、香りの再現・予測・大会点に効きます。使い込んだ葉ほど、特徴も詳しく分かります。" }) : null,
     ]),
   ];

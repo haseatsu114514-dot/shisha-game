@@ -46,7 +46,7 @@ export const LOADING_COMICS = [
     cast: ["naru"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2246:sweet-unit）",
+    note: "番外編のギャグ漫画です。左から右へどうぞ。（PR2246:sweet-unit）",
     caption: "甘さ控えめって、ケーキなら何口？",
     panels: [
       { src: imgFileUrl("loading/sweet-unit-1.webp"), alt: "左: はじめがメニューを持って「甘さ控えめで。」。右のなるが考えて「ケーキなら何口？」。" },
