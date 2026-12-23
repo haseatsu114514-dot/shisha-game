@@ -1,0 +1,34 @@
+{
+ "base": "Design ONE original, adorable mascot character for a Japanese 2D visual-novel game: a small RABBIT whose head-and-body is a single little cube of coconut charcoal and whose two long rabbit ears are the two arms of a pair of stainless-steel charcoal tongs.\nREFERENCES: image 1 is the existing character. Keep its identity: charcoal cube body, tong ears, red bow tie, white cartoon gloves, white shoes, short gold hand microphone. Its look is too harsh, so redesign it to be MUCH CUTER. Image 2 is ONLY a reference for the softness, gentle face and clean anime line quality wanted; do NOT copy its cloud body, and do NOT draw its hose or pipe. Image 3 is a photo ONLY for how real tongs look (two flat, gently curved steel arms joined at one end, small zig-zag teeth at the free tips); ignore its background and stand.\nEARS (most important): turn the tongs so the joint sits at the BOTTOM on top of the head and the two arms open UPWARD like a V, two separate tall rabbit ears with free rounded tips pointing up. Each arm is a smooth rounded steel ear shape with a soft pink inner ear, and only tiny soft zig-zag teeth near the tip. A small gold rivet at the joint looks like a hair clip. The ears must read instantly as RABBIT EARS, even in silhouette. They never close into an arch and never pinch the cheeks.\nCUTENESS: chubby cube with very rounded corners like a marshmallow, large face placed low on the cube, eyes set wide apart, small friendly mouth without visible teeth, small pale-pink oval blush, short stubby limbs, tiny feet. About 2 heads tall overall.\nSTYLE: clean Japanese anime game art, confident dark outline slightly heavier outside and thin inside, flat colors with two clear cel-shadow steps, limited palette, smooth surfaces with no pits, dots, grain or halftone. No airbrush, no glow aura.\nCOMPOSITION: exactly one full-body figure, front three-quarter view, standing, facing the viewer, one hand holding the gold microphone near the mouth, the other hand raised in a friendly wave. Centered, ears to shoes fully visible with clear margin, genuinely transparent background. No text, logo, numbers, stars, motion marks, ground shadow, frame, extra characters, hookah, hose, pipe, cigarette, flames or loose coal.",
+ "designs": {
+  "a-kihon": {
+   "name": "ぱっちりうさぎ",
+   "prompt": "THE STANDARD ONE. Matte soft-black charcoal cube with a thin warm orange line along a few edges. Big round glossy white eyes with large black pupils and one small catchlight each, bright cheerful open smile with a small coral tongue. Tall straight symmetrical steel ears."
+  },
+  "b-tare": {
+   "name": "たれ耳",
+   "prompt": "LOP-EARED RABBIT. The joint still sits on top of the head, but both tong arms rise a little and then bend softly outward and hang down on either side of the cube like the ears of a lop rabbit, well clear of the cheeks and touching nothing. Broad round ear tips. Soft-black charcoal cube. Large round sparkling eyes looking up slightly, gentle shy smile, a little timid and very huggable."
+  },
+  "c-mokomoko": {
+   "name": "もこもこ煙うさぎ",
+   "prompt": "SMOKE-FLUFF RABBIT. Soft-black charcoal cube wearing a big fluffy collar of pure white smoke puffs like a rabbit's chest fur, a round white smoke-puff bunny tail visible at the side, and a small white smoke curl as a forelock between the ears. Red bow tie sits on the fluffy collar. Large round friendly eyes, happy little open smile."
+  },
+  "d-shirousagi": {
+   "name": "白い灰の白うさぎ",
+   "prompt": "WHITE RABBIT. The charcoal cube is fully lit and coated in fine white ash, so the whole body is a warm off-white cube like a white rabbit, with a few short clean cracks near the lower corners showing warm orange ember color, and a faint warm-orange tone along the bottom edge. Simple solid black oval eyes with a small catchlight, small w-shaped rabbit mouth, tiny pink nose, coral blush. Off-white stubby arms and legs. Steel ears with pink inside."
+  },
+  "e-maegami": {
+   "name": "ツッパリ前髪うさぎ",
+   "prompt": "CUTE LITTLE ROCKER RABBIT. Soft-black charcoal cube with a small swirly white-smoke pompadour forelock, clearly smaller than the ears, sitting in front of the tong joint. Red cat-eye sunglasses are pushed UP onto the forelock like a hairband, leaving the eyes fully visible. Big round eyes, one eye winking, cheeky grin with one tiny rounded fang. A small rascal pretending to be tough, but clearly cute."
+  },
+  "f-chibi": {
+   "name": "ちびころ",
+   "prompt": "TINY ROUND ONE. Even smaller and rounder: the charcoal cube is squashed and chubby like a soft rice cake, almost as wide as the whole figure, with extremely short arms and legs. Short, wide, plump tong ears about half the height of the cube. Soft-black body. Small solid white oval eyes set very wide apart with a simple small smile, minimal face like a plush keychain. The microphone looks slightly too big for it."
+  }
+ },
+ "fixes": {
+  "b-tare": "Edit image 1. Keep the character, pose, proportions, colors, line style, framing and genuinely transparent background exactly as they are. Change ONLY this: the small zig-zag teeth currently sit at the bend near the top of each ear. Remove them there so the bend is a smooth curve, and put a few tiny soft zig-zag teeth at the free hanging TIP of each ear instead.",
+  "c-mokomoko": "Edit image 1. Keep the character, pose, proportions, colors, line style, framing and genuinely transparent background exactly as they are. Change ONLY this: the solid black eyes disappear against the black charcoal face. Redraw both eyes as big round glossy WHITE eyes with large black pupils and one small catchlight each, slightly larger than now, wide apart, sweet and happy.",
+  "e-maegami": "Edit image 1. Keep the character, pose, proportions, colors, line style, framing and genuinely transparent background exactly as they are. Change ONLY this: the solid black open eye and the black wink line disappear against the black charcoal face. Redraw the open eye as a big round glossy WHITE eye with a large black pupil and one small catchlight, and redraw the winking eye as a clear thick WHITE curved line. Keep the sunglasses on the forelock, the fang and the cheeky grin."
+ }
+}
