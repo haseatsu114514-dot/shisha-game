@@ -30,5 +30,46 @@
   "b-tare": "Edit image 1. Keep the character, pose, proportions, colors, line style, framing and genuinely transparent background exactly as they are. Change ONLY this: the small zig-zag teeth currently sit at the bend near the top of each ear. Remove them there so the bend is a smooth curve, and put a few tiny soft zig-zag teeth at the free hanging TIP of each ear instead.",
   "c-mokomoko": "Edit image 1. Keep the character, pose, proportions, colors, line style, framing and genuinely transparent background exactly as they are. Change ONLY this: the solid black eyes disappear against the black charcoal face. Redraw both eyes as big round glossy WHITE eyes with large black pupils and one small catchlight each, slightly larger than now, wide apart, sweet and happy.",
   "e-maegami": "Edit image 1. Keep the character, pose, proportions, colors, line style, framing and genuinely transparent background exactly as they are. Change ONLY this: the solid black open eye and the black wink line disappear against the black charcoal face. Redraw the open eye as a big round glossy WHITE eye with a large black pupil and one small catchlight, and redraw the winking eye as a clear thick WHITE curved line. Keep the sunglasses on the forelock, the fang and the cheeky grin."
+ },
+ "base2": "Redesign the mascot in image 1. KEEP its character: the same cute chubby black coconut-charcoal cube with very rounded corners and thin orange edge line, the same eyes, mouth, blush, red bow tie, white gloves, white shoes and short gold hand microphone, the same line style and the same friendly waving pose. It must stay just as CUTE and soft as image 1.\nCHANGE THE EARS so everybody instantly understands they are ONE REAL PAIR OF METAL CHARCOAL TONGS worn as rabbit ears. Images 2 and 3 show real tongs and are ONLY for the shape of the tool; do not copy the stand, hand, background, smoke or lights.\nTONG FEATURES that must all be clearly visible and slightly exaggerated: (1) the two arms are one continuous bent strip of polished steel, joined at the base by a visible rounded U-shaped folded spring loop sitting on top of the cube, with one gold rivet; (2) each arm is a flat steel band with visible metal thickness along its edge, a narrow waist, then a wider paddle-shaped end; (3) each paddle has one long narrow pressed slot down its center, and ONLY this narrow slot is pink, the rest of the ear is bare silver steel; (4) a clear row of chunky, evenly spaced, rounded saw teeth along both side edges of the last third of each arm near the free tip, big enough to read at small size. Crisp hard steel highlights in two or three flat shapes. No fur and no big pink inner ear.\nStill readable as rabbit ears in silhouette.\nExactly one full-body figure, front three-quarter view, centered, everything fully visible with clear margin, genuinely transparent background. Clean Japanese anime game art, dark outline, flat colors with two cel-shadow steps, no texture grain, no glow aura. No text, stars, motion marks, ground shadow, extra characters, hookah, hose, pipe or cigarette.",
+ "round2": {
+  "f1-tongs": {
+   "name": "ちびころ・トング耳",
+   "from": "f-chibi.png",
+   "prompt": "EARS UP. The tongs open upward in a V from the spring loop. Short, sturdy ears about three quarters of the cube height, teeth on the outer and inner edges near the tips. No loose coal."
+  },
+  "f2-tsumami": {
+   "name": "ちびころ・炭つまみ",
+   "from": "f-chibi.png",
+   "prompt": "EARS PINCHING A COAL. The two tong arms bow outward in the middle like rounded rabbit ears and come back toward each other at the top, where the two toothed tips gently pinch ONE small cube of lit charcoal between them, dark with a warm orange glowing face, no flames, no smoke. The small cube is about one fifth as wide as the body. A clear open gap remains between the two ears."
+  },
+  "f3-kataore": {
+   "name": "ちびころ・片耳だけたれ",
+   "from": "f-chibi.png",
+   "prompt": "ONE EAR UP, ONE EAR FLOPPED, ON THE CHUBBY BODY. The tong arm on the left of the picture stands straight up, clearly showing its slot and toothed tip like a real tong arm. The arm on the right rises halfway, then flops outward and down in one rounded bend. Short, sturdy ears about three quarters of the cube height. Playful and charming. No loose coal."
+  },
+  "b1-tongs": {
+   "name": "たれ耳・トング耳",
+   "from": "b-tare.png",
+   "prompt": "LOP EARS. From the spring loop the two steel arms rise briefly, make one clean rounded bend and hang down on both sides like a lop rabbit, closer to the body than in image 1 so the figure is compact, tips ending around bow-tie height, with clearly visible saw teeth on the hanging paddle ends. No loose coal."
+  },
+  "b2-kataore": {
+   "name": "片耳だけたれ",
+   "from": "b-tare.png",
+   "prompt": "ONE EAR UP, ONE EAR FLOPPED. The tong arm on the left of the picture stands straight up, clearly showing its slot and toothed tip like a real tong arm. The arm on the right rises halfway, then flops outward and down in one rounded bend. Playful and charming. No loose coal."
+  },
+  "b3-chiisame": {
+   "name": "小さめたれ耳",
+   "from": "b-tare.png",
+   "prompt": "SHORT SMALL LOP EARS AND A SMALLER BODY. Make the cube a little lower and chubbier, with shorter legs and smaller shoes. The two short, wide steel tong arms droop diagonally outward and slightly down from the big spring loop like floppy puppy-like bunny ears, their toothed tips staying at eye height, well clear of the face and hands. No loose coal."
+  }
+ },
+ "round2_rejected": {
+  "f3-tare": {
+   "name": "ちびころ・たれ耳",
+   "from": "f-chibi.png",
+   "prompt": "LOP EARS ON THE CHUBBY BODY. From the spring loop on top the two steel arms rise briefly and then fold down in one clean rounded bend, hanging close beside the cube like a lop rabbit, not touching the cheeks or hands, tips ending around cheek height with clearly visible saw teeth. Compact overall width. No loose coal.",
+   "result": "画像APIの安全判定（violence）で拒否。絵は無い。出し直さず f3-kataore に替えた"
+  }
  }
 }

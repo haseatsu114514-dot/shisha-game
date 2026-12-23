@@ -19,7 +19,10 @@ def run(k):
     if out.exists(): return k, "skip"
     first = HERE / "first" / f"{k}.png"  # 初回の絵があれば、それを1点だけ直す
     refs = [first] if first.exists() else REFS
-    prompt = cfg["fixes"][k] if first.exists() else cfg["base"] + "\n\nTHIS VARIATION: " + cfg["designs"][k]["prompt"]
+    r2 = cfg["round2"].get(k)  # 2回目: 元の案＋トングの写真2枚（USAGI_REFS2）
+    if r2: refs = [HERE / r2["from"]] + [Path(p) for p in os.environ["USAGI_REFS2"].split(":")]
+    prompt = "" if k not in cfg["designs"] else cfg["fixes"][k] if first.exists() else cfg["base"] + "\n\nTHIS VARIATION: " + cfg["designs"][k]["prompt"]
+    if r2: prompt = cfg["base2"] + "\n\nTHIS VARIATION: " + r2["prompt"]
     bd = uuid.uuid4().hex; body = bytearray()
     for n, v in dict(model=MODEL, prompt=prompt, size="1024x1024", quality="medium", background="transparent", n="1").items():
         body += f'--{bd}\r\nContent-Disposition: form-data; name="{n}"\r\n\r\n{v}\r\n'.encode()
