@@ -216,11 +216,10 @@ const adoptedStills = [
   ["cg_ch4_noor_pencil_x", 4, "other", "消さなかった×"],
   ["cg_ch4_creek_dhow", 4, "other", "クリークの荷積み"],
   ["cg_ch5_noor_dawn", 5, "other", "五時間向こうの食卓"],
-  ["cg_ch5_tsumugi_serves_hajime", 5, "tsumugi", "最初は、ゆっくりどうぞ"],
   ["cg_ch5_cocreation_notes", 5, "other", "数字の隣に味の言葉"],
 ];
-// 近くに別のスチルがある・台本に未接続のスチルは外した（2026-12-19 オーナー・SCT01、2026-12-22 SCT02）。ギャラリーにも出さない。
-for (const id of ["cg_ch1_dr_kemuri_hook", "cg_ch1_minto_casual_reveal", "cg_ch2_naru_score_sheet", "cg_saku_mashiro_childhood", "cg_ch3_mashiro_no_craft_day", "cg_ch3_half_cake", "cg_ch4_traveler_tongs", "cg_ch5_doctor_yunomi", "cg_ch5_sumi_pulls_chair", "cg_ch5_party_toast", "cg_tsumugi_smoke_color", "cg_ch1_shiori_roaster", "cg_ch2_rest_notebook", "cg_ch2_rio_water", "cg_ch3_mashiro_star_cups", "cg_naru_next_entry", "cg_ch5_regular_hose_lap", "cg_ch5_adam_two_bowls", "cg_ch5_tsumugi_water", "cg_hiyori_after_work"]) {
+// 近くに別のスチルがある・台本に未接続のスチルは外した（2026-12-19 オーナー・SCT01、2026-12-22 SCT02、2026-12-23 #5951）。ギャラリーにも出さない。
+for (const id of ["cg_ch1_dr_kemuri_hook", "cg_ch1_minto_casual_reveal", "cg_ch2_naru_score_sheet", "cg_saku_mashiro_childhood", "cg_ch3_mashiro_no_craft_day", "cg_ch3_half_cake", "cg_ch4_traveler_tongs", "cg_ch5_doctor_yunomi", "cg_ch5_sumi_pulls_chair", "cg_ch5_party_toast", "cg_tsumugi_smoke_color", "cg_ch1_shiori_roaster", "cg_ch2_rest_notebook", "cg_ch2_rio_water", "cg_ch3_mashiro_star_cups", "cg_naru_next_entry", "cg_ch5_regular_hose_lap", "cg_ch5_adam_two_bowls", "cg_ch5_tsumugi_water", "cg_hiyori_after_work", "cg_ch5_tsumugi_serves_hajime"]) {
   assert(!actualEntries.some(item => item.id === id), `${id}: removed from the gallery`);
 }
 const unlockedStills = galleryEntries(actualManifest, actualCatalog, empty, new Set(adoptedStills.map(([id]) => id)));
@@ -285,8 +284,8 @@ assert.equal(actualStats.total, ratedEntries.length, "current catalog has no app
 assert.equal(actualStats.total, 26 + adoptedStills.length + adoptedChekis - excludedEntries.length);
 assert.equal(actualStats.unlocked, 0);
 assert.equal(actualStats.rate, 0);
-// キャラ別の件数からも、チェキ・プリの絵は除く（#4871）。現在の正式スチル42枚の内訳（SCT01 で みんと1・なる1・ましろ3・その他5、SCT02 で みんと1・つむぎ2・なる1・凛想1・ましろ1・その他4 を外した）
-const expectedChars = { minto: 3, ageha: 4, tsumugi: 3, naru: 2, rio: 1, mashiro: 4, other: 25 };
+// キャラ別の件数からも、チェキ・プリの絵は除く（#4871）。現在の正式スチル41枚の内訳（SCT01 で みんと1・なる1・ましろ3・その他5、SCT02 で みんと1・つむぎ2・なる1・凛想1・ましろ1・その他4、#5951 で つむぎ1 を外した）
+const expectedChars = { minto: 3, ageha: 4, tsumugi: 2, naru: 2, rio: 1, mashiro: 4, other: 25 };
 for (const entry of actualEntries) assert(Object.hasOwn(CHAR_LABELS, entry.char), `${entry.id} has a character tag`);
 assert.equal(actualEntries.find(e => e.id === "cg_ch3_childhood_offered_hand").char, "mashiro");
 for (const [char, total] of Object.entries(expectedChars)) assert.equal(actualStats.byChar[char].total, total, char);
