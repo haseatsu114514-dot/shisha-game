@@ -2439,18 +2439,18 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-result[data-report="steam"] .vtc-result-lines { justify-items: center; text-align: center; }
 
 /* 吸い出し・調整: 温度計・葉・針の盤は残し、盤の下の「吸う」「整え終える」の段を結果に入れ替える。 */
-.vtc[data-verdict][data-step="pull"] :is(.vtc-telop, .vtc-pull-status, .vtc-pull-count, .ap-status, .ap-count, .vtc-pull-actions, .vtc-runaway-alert) { visibility: hidden; }
+.vtc[data-verdict][data-step="pull"] :is(.vtc-telop, .vtc-pull-legend, .vtc-pull-status, .vtc-pull-count, .ap-status, .ap-count, .vtc-pull-actions, .vtc-runaway-alert) { visibility: hidden; }
 .vtc[data-verdict] > .vtc-result:is([data-step="pull"], [data-step^="care"]) .vtc-result-card { background: linear-gradient(transparent, #120c1d 18%); }
 .vtc[data-verdict] > .vtc-result:is([data-step="pull"], [data-step^="care"]) .vtc-result-title { font-size: clamp(15px, calc(1.8 * var(--u)), 21px); }
 .vtc[data-verdict][data-step="pull"] > .vtc-result .vtc-result-lines { display: flex; flex-wrap: wrap; column-gap: 1.2em; }
-/* 調整の出来は、仕上がりの一語を大きく出す（失敗の時は一語が無い）。 */
-.vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-lines p:first-child { font: 900 clamp(26px, calc(3.4 * var(--u)), 38px)/1.2 var(--gothic); color: #ffd18a; }
-/* 盤の下は低いので、仕上がりの一語を左、題と記録を右に並べて盤の目盛りに掛けない。 */
-.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-card { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: calc(.2 * var(--u)) calc(1.6 * var(--u)); }
-.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-card :is(.vtc-result-head, .vtc-result-lines p) { grid-column: 2; }
-.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-card .vtc-result-lines { display: contents; }
-.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-card .vtc-result-lines p:first-child { grid-area: 1 / 1 / span 3; }
-.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-card .vtc-result-next { grid-column: 1 / -1; margin-top: calc(.6 * var(--u)); }
+/* 調整の出来は、ほかの工程の点数と同じように、仕上がりの一語を右に大きく、題を左に置く（失敗の時は一語が無い）。 */
+.vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-lines p:first-child { font: 900 clamp(34px, calc(5.4 * var(--u)), 60px)/1 var(--gothic); color: #ffd18a; text-shadow: 0 2px 5px #120c1d; }
+.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-card { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: calc(.7 * var(--u)) calc(1.2 * var(--u)); }
+.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-lines { display: contents; }
+.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-lines p:first-child { grid-area: 1 / 2; }
+.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-lines p:not(:first-child) { grid-column: 1 / -1; }
+.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-lines p:nth-child(2) { padding-top: calc(.7 * var(--u)); border-top: 1px solid #ffffff59; }
+.vtc[data-verdict][data-step="pull"] > .vtc-result[data-step^="care"]:not([data-failed]) .vtc-result-next { grid-column: 1 / -1; }
 
 /* 提供。次へを押すまで、いつもの工程の結果と一緒に完成品を眺められる。 */
 .vtc:has(> .vtc-result:not([hidden]) > .vtc-serve) > .vtc-pic { height: 100%; mask-image: none; }

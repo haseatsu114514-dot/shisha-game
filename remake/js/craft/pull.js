@@ -1510,9 +1510,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい。次は焼き足す炭を増やそう";
   // 縦画面の結果はまとめだけを読むので、大会の出来の一文はまとめに上げる。結果に台詞は入れない。
   const handback = cs.mode === "tournament" ? [outcome] : [];
+  const careLine = `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`;
   await resultCard(panel, {
     title: `${mode.title} 結果`,
-    summary: [keptWord, `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`,
+    // 縦画面はほかの工程と同じく、出来の一語と記録だけを大きく見せる。配合の一文と次の練習は載せない。
+    brief: [keptWord, careLine, ...handback, attackLine].filter(Boolean),
+    summary: [keptWord, careLine,
       ...handback, mixFinishLine(cs), attackLine, review?.()].filter(Boolean),
     lines: [
       ...(handback.length ? [] : [outcome]),
