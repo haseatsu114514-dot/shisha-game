@@ -60,7 +60,7 @@ test("only removed workflows' tests changed owner, nothing selects nothing", () 
   assert.equal(selectSuites(manifest, ["tools/ci/suites.json"]).length, 0);
   const craft = selectSuites(manifest, ["remake/js/craft/water-pour.js"]).map((s) => s.id);
   assert.ok(craft.includes("water-pour"));
-  assert.ok(matchesAny("data/dialogue/ch1_main.json", manifest.suites.find((s) => s.id === "ch1-presentation").paths));
+  assert.ok(matchesAny("data/dialogue/ch1_main.json", manifest.suites.find((s) => s.parentId === "ch1-presentation").paths));
 });
 
 test("chapter 3 changes do not start unrelated chapter and feature suites", () => {
@@ -109,12 +109,13 @@ test("PR browser selection keeps related short suites and changed tests", () => 
   for (const file of ["remake/js/core/state.js", "remake/js/vn/engine.js", "data/characters.json"]) {
     const selected = selectSuites(manifest, [file]);
     assert.ok(selected.length > 0 && selected.length < all.length, `${file} should select a focused set`);
-    assert.ok(selected.every((s) => s.weight <= PR_BROWSER_MAX_WEIGHT));
   }
   assert.deepEqual(selectSuites(manifest, ["remake/js/core/train-icon.js"]).map((s) => s.id),
     ["home-rig-backgrounds", "maps-and-shop"]);
   assert.ok(selectSuites(manifest, ["remake/test/browser/play_spots.mjs"])
-    .some((s) => s.id === "play-spots"), "a changed browser test runs its long suite");
+    .some((s) => s.parentId === "play-spots"), "a changed browser test runs its suite");
+  // 5分を超えるスイートは変更したPRで動かず、夜まで壊れたことに気づけない（#5195）。超えたら parts と --part=1/2 で分ける。
+  assert.deepEqual(all.filter((s) => s.weight > PR_BROWSER_MAX_WEIGHT).map((s) => s.id), [], "split suites so that PRs run them");
   assert.equal(browserSuites(manifest).length, all.length, "nightly still has every suite");
 });
 
