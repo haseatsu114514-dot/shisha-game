@@ -1546,7 +1546,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const careLine = `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`;
   if (direct) thermometer.trip = { from: initialTemp, word: T === initialTemp ? "動かず" : T > initialTemp ? "ここまで上げた" : "ここまで下がった" };
   await resultCard(panel, {
-    title: `${mode.title} 結果`,
+    // 大会の題に付く「○分経過」は調整の始めに出してある。結果で重ねると2行に折れて、大きな一語が盤に掛かる
+    title: `${direct ? mode.title.split("　")[0] : mode.title} 結果`,
     // 縦画面はほかの工程と同じく、出来の一語と記録だけを大きく見せる。配合の一文と次の練習は載せない。
     // 「適温・低」のような温度の一語は出さず、どこまで持っていけたかを言い、道のりは温度計の矢印（trip）で見せる。
     brief: [careOutcome(), careLine, attackLine].filter(Boolean),
