@@ -5,6 +5,7 @@ const shots=process.env.SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
 const capture=async(page,name)=>{if(shots)await page.screenshot({path:`${shots}/${name}.png`});};
 import { suite, assertFits } from './support.mjs';
+import { onlyPart } from "./part.mjs";
 import { assertCraftProgress } from './craft_progress_assertions.mjs';
 import { confirmAppearanceSetup, prepareAppearanceCatalog } from './appearance_setup.mjs';
 import { confirmWaterSetup } from './water_setup.mjs';
@@ -242,6 +243,7 @@ async function seedChapterThreeMeeting(page,sceneId,known=[]) {
   await page.locator(`[data-test="ch3-intro-scene"][data-scene="${sceneId}"]`).waitFor();
 }
 await suite('ch2-tournament',async check=>{
+  check = onlyPart(check);
   for (const result of [null, 'hot']) await check(`strawberry-stations-${result ?? 'old'}`, async page => {
     // Save fixture at the stations boundary. Earlier practice itself is covered
     // by the unit suite; here the add-on is read in the real tournament runner.

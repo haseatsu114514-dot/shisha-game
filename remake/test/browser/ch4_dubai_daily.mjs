@@ -9,6 +9,7 @@
 // 初めての夜は短い場面）。スークの後は屋台で軽く買える（体力が少し戻る）。値段には約何ディルハムかを添える。
 import assert from "node:assert/strict";
 import { baseURL, checkMapActionLayout, openVerticalMapList, pickMapPin, suite } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -83,6 +84,7 @@ async function seed(page, adjust = null) {
 }
 
 await suite("ch4-dubai-daily", async check => {
+  check = onlyPart(check);
   for (const [width, height, file] of [[390, 844, "ch4_tour"], [320, 568, "ch4_companion"]]) {
     await check(`cold-retry-${file}`, async page => {
       await seed(page, (value, progress) => {

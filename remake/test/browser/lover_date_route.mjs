@@ -1,6 +1,7 @@
 // #382: saved-lover UI routes, NOT new-game reachability of later-chapter characters.
 import assert from "node:assert/strict";
 import { suite, assertFits } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 
 async function prepare(page, id = "mashiro", legacy = false) {
   page.setDefaultTimeout(30000);
@@ -32,6 +33,7 @@ async function prepare(page, id = "mashiro", legacy = false) {
 
 const modes = [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]];
 await suite("lover-date-route", async check => {
+  check = onlyPart(check);
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [mode, options] of modes) {

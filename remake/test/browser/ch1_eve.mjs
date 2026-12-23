@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { suite, assertFits } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 const shots = path.resolve(process.env.SHOTS || fileURLToPath(new URL("../../../.codex/artifacts/remake-browser", import.meta.url)));
 fs.mkdirSync(shots, { recursive: true });
 
@@ -97,7 +98,7 @@ async function choose(page, index, touch = false) {
 }
 
 await suite("ch1-eve", async check => {
-  const run = check;
+  const run = onlyPart(check);
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [device, touch, options] of [["touch", true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     for (const [index, branch] of ["practice", "drill", "talk_sumi", "sleep_early"].entries()) {

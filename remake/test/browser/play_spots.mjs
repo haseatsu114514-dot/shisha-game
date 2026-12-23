@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, assertFits, baseURL } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 import { travelToCity as travel } from "./station_helpers.mjs";
 import { assertAxeStuck, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 import { revealTrpgSpot, rollTrpgCheck, startTrpgStory, trpgCafeOptions, turnToTrpgBook, waitForTrpgShelf, waitForTrpgTable } from "./trpg_start.mjs";
@@ -226,6 +227,7 @@ async function checkpoint(page) {
 }
 
 await suite("play-spots", async runCheck => {
+  runCheck = onlyPart(runCheck);
   const check = (name, ...args) => !process.env.CASE_FILTER || name.includes(process.env.CASE_FILTER) ? runCheck(name, ...args) : Promise.resolve();
   async function resumeMapSave(page) {
     await page.reload();
