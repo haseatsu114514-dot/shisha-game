@@ -20,6 +20,7 @@ Noto Sans JP が持たない字（キリル文字など、ヴォルクのロシ�
 本文と起動用の Medium はファイル名を保ち、字形は 600 に固定する。
 通常UIの過去の 400・500 指定でも同じ太さになる。Bold は 600〜900 の範囲を残す。
 """
+import re
 import sys
 from pathlib import Path
 
@@ -77,11 +78,23 @@ def subset_font(src_path, unicodes, out_path):
     return TTFont(str(out_path)).getBestCmap()
 
 
+def shown_text(source):
+    """HTML・JS からコメントを除く（行頭の //・/* */・<!-- -->）。"""
+    source = re.sub(r"<!--.*?-->|/\*.*?\*/", "", source, flags=re.S)
+    return re.sub(r"(?m)(^|\s)//.*$", "", source)
+
+
 def build_title_fonts():
-    """タイトルとロード漫画で使う文字。未収録の文字は CSS で元の同書体へ戻す。"""
+    """起動画面（フレーバー紹介）とタイトルで画面に出す文字。
+
+    1字でも足りないと、起動中に本文用の Bold（700KB台）を丸ごと取りに行く（#6012）。
+    紹介文（loading-flavors.js）を足したら作り直す。ロード漫画の書体は本文用なので入れない。
+    コメントだけの字は入れない。未収録の文字は CSS で元の同書体へ戻る。
+    """
     paths = ["index.html", "js/scenes/title.js", "js/scenes/saves.js", "js/core/loading.js",
-             "js/core/loading-comics.js", "js/core/chapter-clock.js"]
-    text = "".join((OUT.parent / rel).read_text(encoding="utf-8") for rel in paths)
+             "js/core/loading-flavors.js", "js/core/loading-flavor-view.js",
+             "js/looks/vertical/title.js", "js/core/chapter-clock.js"]
+    text = "".join(shown_text((OUT.parent / rel).read_text(encoding="utf-8")) for rel in paths)
     codes = set(map(ord, text)) | set(range(32, 127)) | set(range(0x3041, 0x3100))
     for weight, _ in WEIGHTS:
         subset_font(OUT / f"NotoSansJP-{weight}.woff2", codes, OUT / f"Title-{weight}.woff2")
