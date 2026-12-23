@@ -4,7 +4,7 @@ import { suite } from './support.mjs';
 const shots=process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'; fs.mkdirSync(shots,{recursive:true});
 const scene='remake_delivery_minto_handoff';
 await suite('minto-delivery',async check=>{
- for(const [device,touch,opts] of [['pc',false,{}],['touch',true,{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
+ for(const [device,touch,opts] of [['touch',true,{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
   for(const legacy of [false,true]) for(const mode of ['normal','auto','skip']) await check(`${device}-${mode}-${legacy?'legacy-resume':'new'}-indoors`,async page=>{
    page.setDefaultTimeout(30000);
    await page.evaluate(async ({scene,mode,legacy})=>{

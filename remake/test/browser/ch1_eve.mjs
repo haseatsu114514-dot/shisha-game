@@ -99,8 +99,7 @@ async function choose(page, index, touch = false) {
 await suite("ch1-eve", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
-  for (const [device, touch, options] of [["pc", false, {}],
-    ["touch", true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [device, touch, options] of [["touch", true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     for (const [index, branch] of ["practice", "drill", "talk_sumi", "sleep_early"].entries()) {
       await check(`${device}-${branch}`, async page => {
         await setup(page, { manual: true }); await page.evaluate(() => E.run());

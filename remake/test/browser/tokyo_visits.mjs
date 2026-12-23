@@ -148,7 +148,7 @@ await suite("tokyo-visits", async check => {
     await page.locator('[data-test="ch3-intro-scene"][data-scene="ch3_naru_work"]').waitFor();
     assert.equal((await get(page)).inbox.length, 1, "SAVE/LOAD must preserve one call record");
   });
-  for (const touch of [false, true]) await check(touch ? "travel-lime-touch" : "travel-lime-pc", async page => {
+  for (const touch of [true]) await check("travel-lime-touch", async page => {
     // The function deliberately remains pending while its phone is open.
     await seed(page);
     await page.locator(t("lime-contact-tsumugi")).waitFor();

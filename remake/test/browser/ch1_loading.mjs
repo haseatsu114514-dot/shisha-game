@@ -32,7 +32,7 @@ async function remember(page,label) {
 }
 
 try { await suite('ch1-loading',async check=>{
-  for(const [device,options] of [['pc',{}],['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
+  for(const [device,options] of [['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
     await check(`${device}-warm-scene`,async page=>{
       await prepare(page);
       await page.evaluate(async()=>{

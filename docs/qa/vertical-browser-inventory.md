@@ -331,3 +331,21 @@
 | 本編から開けない見本・比較用のページ | `title-candidates-375` `conversation-effects-demo` `continue-looks` `store-logo-comparison` `ch2-preview` |
 | 残したテストが同じ道のりを通る | `ch1-cg-playthrough`（`playthrough-direct` が絵の記録も確かめる）、`hiyori-natural-work` `hiyori-natural-gift-pc` `hiyori-natural-gift-mobile`（`hiyori-natural` が斧投げから贈り物まで1回で通る）、`portrait-framing-touch`（同じ固定舞台を縮めて測るだけ） |
 | 進み方の計測用で、合否は「会えたか」しか見ない | `relationship-pace` |
+
+### 「PCと横スマホの2回流し」をまとめたもの（2026-12-23・#5195）
+
+テスト用サーバーの画面は 1280×720 の舞台を縮めて出すだけなので、同じ項目をPC（クリック）と横スマホ（タップ）で流しても、確かめる処理はほぼ同じだった。下の28本は**タッチ側の1回**にした。ゲーム側の判定・期待値は変えていない。
+
+`affinity_gates` `ch1_eve` `ch1_feedback` `ch1_loading` `ch1_opening_resume` `ch1_practice` `ch1_tournament` `ch2_story` `ch2_tournament` `chapter_moments` `cinema` `craft_layout_703` `first_brew` `full_day_rest` `home_rig_backgrounds` `issue508_theme` `lover_milestones` `minto_delivery` `mix_temperature` `play_spots` `reel_registration_load` `regular_service_response` `samechan_confession` `shop_ui` `steam_attack_lesson` `sumi_contact` `tokyo_visits` `tsumugi_draft_response`
+
+PC側にしか無かった確認は、消さずに残した側へ移した。
+
+| 確認 | 移した先 |
+| --- | --- |
+| 常連の接客で「水を出して少し待つ」を選んだ後の反応 | `regular_service_response`（選択肢ごとに1回ずつ） |
+| 蒸らしの時計を自動にせず最後まで進める | `mix_temperature` の `preview-through-care-mobile` |
+| 斧投げの10投が B に届かない時は、級がクリアにならない | `play_spots` の `touch-league-low` |
+| 説明の「次へ」を二度押ししても、次の説明を飛ばさない | `reel_registration_load` の `touch-explanation-interrupted` |
+| キーボードだけの操作（Tab・Enter 長押し、Zキーの蒸らしアタック） | `reel_registration_load` の `pc-day2-guide`、`steam_slash` |
+
+`reel_registration_load` は、受付までの道のりを1回だけ遊び、その時の本物のセーブを6つの境界で使い回す。`chapter_moments` は大きさ違いの2回を1280×720の1回にした。`lover_date_route` `samechan_dates` などは、PCとタッチで別の選択肢を選んで両方の分岐を見ているので2回のまま残した。

@@ -291,7 +291,7 @@ await suite("ch1-opening-resume", async check => {
     assert.deepEqual(resources(result.state), resources(interrupted.saved));
   });
 
-  for (const [device, options] of [["pc", {}], ["touch", {
+  for (const [device, options] of [["touch", {
     viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true,
   }]]) {
     await check(`interrupted-heat-after-one-pick-${device}`, async page => {
