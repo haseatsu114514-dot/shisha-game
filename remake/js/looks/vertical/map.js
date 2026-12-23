@@ -44,11 +44,6 @@ const FOCUSED_HEIGHT = 0.68;
 const TALL_BAND = { top: 21.875, span: 56.25 };
 // 正方形の全体表示は画面の箱いっぱいに広げ、はみ出す左右は片側この割合まで切る（ピンの看板は横10〜90%に収まる）
 const TALL_CROP = 0.065;
-// 行き先を内側へ集めて描き直した街（#5959）で、看板（頭の上の顔まで）が収まる縦の割合。橙須は高架駅の絵の時だけ
-const INNER_SPAN = 0.72;
-const INNER_REGIONS = new Set(["widehanga", "tokyo", "dubai"]);
-// 看板の中心からこの距離（px）までに置いた指は、その看板を押したことにする
-const NEAR_TAP = 40;
 // 正方形の絵の名前の対応表は daily/map-art.js（本編の地図の先読みと共通）
 const tallMap = tallMapUrl;
 /** 地図に出るピンがすべて正方形の座標を持つか（隠れているピンも含める。出てくる演出の途中で絵を替えない）。 */
@@ -369,9 +364,7 @@ export function createMapScene(frame) {
     let x, y, scale = 1;
     if (overview) {
       const availableHeight = h * 0.61;
-      // 描き直した街の行き先は絵の内側（縦72%ぶん）に収まるので、そこが下の札に掛からない高さまで広げて看板どうしを離す（#5959）
-      const needed = mh * (stationLayout || band && INNER_REGIONS.has(view.dataset.region) ? INNER_SPAN : 1);
-      scale = band ? Math.min(Math.max(w / mw, availableHeight / needed), w / (mw * (1 - 2 * TALL_CROP)))
+      scale = band ? Math.min(Math.max(w / mw, availableHeight / mh), w / (mw * (1 - 2 * TALL_CROP)))
         : Math.min(w / mw, availableHeight / mh);
       x = (w - mw * scale) / 2;
       y = Math.min(w * 0.19, h - availableHeight) + (availableHeight - mh * scale) / 2;
@@ -994,26 +987,11 @@ export function createMapScene(frame) {
     if (!drag || !viewBox) return;
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-    drag.moved = dragged = true;
+    drag.moved = true;
     cam = { x: drag.sx + dx, y: drag.sy + dy };
     camera(false);
   });
   const endDrag = () => { drag = null; };
-  // 看板を少し外した指は、いちばん近い看板へ届ける（#5959）。看板どうしが近い時も、隣ではなく近い方が選ばれる。
-  // 地図をずらした後の指は拾わない（ずらした印は、離した後の click まで残す）。
-  let dragged = false;
-  view.addEventListener("pointerdown", () => { dragged = false; }, true);
-  view.addEventListener("click", (event) => {
-    if (dragged || revealSpot || listOpen || event.target.closest(".vt-pin-hit")) return;
-    let near = null, reach = NEAR_TAP;
-    for (const [id, node] of pinViews) {
-      const box = node.querySelector(".vt-pin-hit").getBoundingClientRect();
-      const away = Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2);
-      if (away < reach) { near = id; reach = away; }
-    }
-    // 選ぶだけ。選んである店のそばを押しても、店には入らない（入るのは看板そのものか「行く」）
-    if (near && (overview || near !== sel)) select(near);
-  });
   view.addEventListener("pointerup", endDrag);
   view.addEventListener("pointercancel", endDrag);
   // 札を左右に払って前後の店へ
