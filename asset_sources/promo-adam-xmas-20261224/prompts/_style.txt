@@ -1,0 +1,13 @@
+REFERENCES
+Image 1 = the room (Hajime's one-room apartment at night). Same bed, bedside lamp, window, walls and wood tones.
+Image 2 = Adam: identity (face, hair, athletic build). His clothes are replaced by the Santa outfit described above.
+Image 3 = Hajime: identity (face, messy short black hair, age). He is asleep without his cap.
+Image 4 = hookah reference: exact construction and proportions of the hookah inside the dream bubble.
+Image 5 = rendering reference: match this key visual's line, shading and lighting quality. Do not copy its characters or composition.
+
+ADAM'S HAIR: short messy hair split down the middle. His own LEFT half is apple green and his own RIGHT half is apple red (from the front, the viewer sees red on screen left and green on screen right). Never blue.
+
+HOOKAH (only inside the dream bubble, exactly one): from top to bottom, a low metal heat management device with one handle sitting on a small dark bowl, a round metal tray, a slim vertical metal stem, a clear glass base with a little water in its lower part. One single hose from the side port of the stem, ending in one straight rigid handle. No forked hose, no loose parts, no fire, no smoke. The bowl plus heat device are small, about one sixth of the full height.
+
+STYLE: polished Japanese 2D visual-novel key visual; confident dark outlines, clear cel shading in two to three steps, warm lamp light against cool blue night. Natural hands with five fingers. Not a photo, not 3D, no airbrushed gloss, no glitter noise. Limited palette: night blue, warm lamp amber, apple red, apple green, white fur.
+Absolutely no text, letters, numbers, logos, watermark, UI or frame anywhere. Exactly two people.
