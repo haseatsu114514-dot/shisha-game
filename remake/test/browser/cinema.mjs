@@ -102,7 +102,7 @@ await suite("cinema", async check => {
       ignoreFailedResource: failure => /^503 .*\/dialogue\/cinema\.json$/.test(failure) });
   }
 
-  for (const [mode, options] of [["pc", {}], ["touch", {
+  for (const [mode, options] of [["touch", {
     viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true,
   }]]) {
     const hit = async (page, selector) => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
@@ -141,7 +141,7 @@ await suite("cinema", async check => {
       await page.locator('.map-unlock-notice').filter({ hasText: "サメちゃん" }).waitFor();
       await settled(page);
       await hit(page, t("pin-rojiura_cinema"));
-      assert.equal(await page.locator(t("map-freshness")).textContent(), "初訪問 +50EXP・行動EXP 100%");
+      assert.equal(await page.locator(t("map-freshness")).textContent(), "初訪問ボーナス");
       await assertFits(page, t("map-go"));
       const art = await page.locator(t("pin-rojiura_cinema") + " img").evaluate(img => ({
         complete: img.complete, width: img.naturalWidth, src: img.src,

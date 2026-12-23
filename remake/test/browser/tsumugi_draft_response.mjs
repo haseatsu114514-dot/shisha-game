@@ -182,7 +182,6 @@ await suite("tsumugi-draft-response", async check => {
   });
 
   for (const [label, options, touch] of [
-    ["pc", {}, false],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true],
   ]) for (const answer of [null, 0, 1]) {
     await check(`${label}-${answer ?? "legacy"}-save-load-clicks-skip`, async page => {

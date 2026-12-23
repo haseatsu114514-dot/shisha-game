@@ -16,7 +16,7 @@ import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
 import { storeLogo } from "../../core/store-logos.js";
 import { chapterDayTitle } from "../../core/chapter-clock.js";
 import { SE } from "../../core/audio.js";
-import { FRESHNESS_HELP, gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
+import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
@@ -68,20 +68,19 @@ function livePin(id, map = liveMap()) {
   return pins ? pins.get(id) : map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
 }
 
+// 体力の増減も、もらえる経験値も、数字で出さない（STN01・STN03・STN04）。
 function facilitySummary(pin) {
   if (pin.locked || pin.guide) return "";
   if (pin.id === "kannon" && pin.category === "board") return "心得の盤を開く。時間消費なし";
-  if (pin.stamina > 0 && (pin.id === "cafe" || pin.id === "ch2_sento" || pin.walk || ["home", "rest"].includes(pin.category))) {
-    return `体力+${pin.stamina}`;
-  }
   const rumor = stationRumorLabel(state, pin.id);
   if (rumor) return rumor;
   switch (pin.category) {
     case "gym":
-      return !state?.flags?._gym_member ? "入会から半年無料。\n運動で最大体力+1" :
-        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で最大体力+1" : "最大体力は上限到達";
-    case "aquarium":
-    case "cinema": return pin.growth ? `EXP多め（基本${pin.growth.base}）` : "";
+      return !state?.flags?._gym_member ? "入会から半年無料。\n運動で体力がつく。" :
+        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。" : "最大体力は上限到達";
+    case "bath": return "体力を回復。刺青OK。";
+    case "aquarium": return "水槽を見て回る。";
+    case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
     case "workshop": {
       const piece = kilnPiece(state);
@@ -566,33 +565,12 @@ export function createMapScene(frame) {
   }
 
   // 初回加算の有無は周回単位。直近の回数がゼロに戻っても再表示しない。
-  function expPreview(pin) {
+  // 通いすぎで経験値が減ることは、4回目からの訪問前の確認（VXP01・calendar.js）だけで知らせる。
+  function firstVisitTag(pin) {
     const visit = pin.growth;
     if (!visit || pin.guide || pin.activity) return null;
-    if (!visit.count) return visit.first && !pin.off && !pin.closed
+    return !visit.count && visit.first && !pin.off && !pin.closed
       ? el("span.vt-visit-first", { text: visit.first, dataset: { test: "vt-visit-first" } }) : null;
-    const count = visit.count + 1;
-    const percent = Math.round(visit.rate * 100);
-    return el("button.vt-visit-exp", {
-      type: "button", dataset: { test: "vt-visit-exp", reduced: visit.rate < 1 },
-      "aria-label": `${FRESHNESS_HELP.period}で${count}回目、基本EXPは${percent}%。数え方を見る`,
-      onclick: (event) => {
-        event.stopPropagation();
-        if (listOpen || revealSpot || current() !== pin) return;
-        void modal({
-          title: `基本EXP ${percent}%`,
-          verticalLead: () => el("span.vt-visit-help", [
-            el("span", FRESHNESS_HELP.intro),
-            el("span.vt-visit-rates", FRESHNESS_HELP.steps.map(({ label, percent: rate }) =>
-              el("span", { "aria-current": String(percent === rate) }, [label, el("b", `${rate}%`)]))),
-            el("span", FRESHNESS_HELP.reset),
-            el("span", FRESHNESS_HELP.other),
-            el("span", FRESHNESS_HELP.slot),
-          ]),
-          options: [{ label: "地図に戻る", value: true, test: "visit-exp-back" }],
-        });
-      },
-    }, [`${count}回目　EXP ${percent}%`, el("span", { text: "?", "aria-hidden": "true" })]);
   }
 
   function renderCard() {
@@ -607,7 +585,8 @@ export function createMapScene(frame) {
     const who = primary?.name || pin.area || pin.name;
     // 解放直後の紹介（#5247）を読み終えたら、普段は施設の効果を短く見せる。
     const summary = (fresh && spotDef(pin.id)?.desc) || facilitySummary(pin) || pin.summary || pin.shopAction?.sub;
-    const type = el("span.vt-dest-type", { text: DESTINATION_LABELS[pin.category][1] });
+    const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
+    const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
     const buttons = [];
     if (!battleButton.hidden) buttons.push(battleButton);
@@ -631,7 +610,7 @@ export function createMapScene(frame) {
         el("span.vt-person-name", [
           !summary || primary ? el("b", { text: who, style: { "--name-length": String(Math.max(1, [...who].length)) } }) : null,
           summary ? el("span.vt-dest-summary", { text: summary }) : null,
-          expPreview(pin),
+          firstVisitTag(pin),
         ]),
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
         pin.activity ? playPreview(pin.activity) : null,
@@ -721,7 +700,7 @@ export function createMapScene(frame) {
     if (sig === sheetSig) return;
     sheetSig = sig;
     sheet.replaceChildren(
-      el("header", { html: "<span>行き先</span>" }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; renderSelection(); } })]),
+      el("header", { html: `${icon("list")}<span>行き先</span>` }, [el("button", { type: "button", text: "閉じる", onclick: (event) => { event.stopPropagation(); listOpen = false; renderSelection(); } })]),
       el("div.vt-rows", rows.map((pin) => el(`button.vt-row${pin.off || pin.closed ? ".closed" : ""}`, {
         type: "button", "aria-current": String(pin.id === sel), dataset: { test: `vt-row-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); listOpen = false; select(pin.id); },
@@ -803,11 +782,11 @@ export function createMapScene(frame) {
     const lime = hud?.lime || shown(document.querySelector("#hud .hud-lime"));
     const menu = hud?.menu || shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
-      lime ? { id: "lime", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
+      lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
       menu ? menuChip(hud) : null,
       // 「一覧」の札はやめ、その場所にセーブ（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。行き先の一覧は十字キーの下で開く
-      { id: "save", label: "セーブ", name: "セーブ・ロード" },
-      { id: "wide", label: overview ? "寄る" : "全体", name: overview ? "寄る" : "全体を見る" },
+      { id: "save", icon: "save", label: "セーブ", name: "セーブ・ロード" },
+      { id: "wide", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", name: overview ? "寄る" : "全体を見る" },
     ].filter(Boolean).map(item => ({ ...item, disabled: !!revealSpot })), "wide");
   }
 

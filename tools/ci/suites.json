@@ -1,12 +1,16 @@
 {
-  "$comment": "Quick suites run on every event. PR browser suites are path-selected and limited to short suites, except when their browser test files change. The nightly run executes every browser suite. Add a test here instead of adding a workflow.",
+  "$comment": "Quick suites run on every event. PRs run the browser suites whose \"paths\" match a changed file or whose tests name one (namedFiles in lib.mjs), so \"paths\" only needs what the tests do not name, such as styles. An \"always_all\" file and the nightly run start every browser suite. Add a test here instead of adding a workflow.",
   "always_all": [
     ".github/workflows/ci.yml",
     "remake/test/browser/package.json",
     "remake/test/browser/package-lock.json",
     "remake/tools/serve_preview.py",
     "remake/test/browser/support.mjs",
-    "remake/css/base.css"
+    "remake/test/browser/part.mjs",
+    "remake/css/base.css",
+    "remake/js/main.js",
+    "remake/js/core/module-loading.js",
+    "data/flavors.json"
   ],
   "suites": [
     {
@@ -171,7 +175,7 @@
         "brand/chant_poems.md",
         "data/dialogue/chapter_poems.json",
         "remake/css/motions/chapter-poem.css",
-        "remake/img/ui/poems/",
+        "remake/img/ui/poems/**",
         "remake/js/scenes/chapter-poem.js",
         "remake/test/browser/chapter_poems.mjs"
       ],
@@ -207,7 +211,7 @@
       "kind": "browser",
       "weight": 0.5,
       "timeout": 5,
-      "paths": ["remake/js/core/portrait-style.js", "remake/js/core/data.js", "remake/js/core/state.js", "remake/js/scenes/title.js", "remake/css/settings.css", "remake/js/vn/engine.js", "remake/test/browser/portrait_style.mjs", "remake/test/browser/portrait_framing.mjs", "remake/js/vn/intro.js", "assets/sprites/character_variants/", "remake/img/sprites/character_variants/"],
+      "paths": ["remake/js/core/portrait-style.js", "remake/js/core/data.js", "remake/js/core/state.js", "remake/js/scenes/title.js", "remake/css/settings.css", "remake/js/vn/engine.js", "remake/test/browser/portrait_style.mjs", "remake/test/browser/portrait_framing.mjs", "remake/js/vn/intro.js", "assets/sprites/character_variants/**", "remake/img/sprites/character_variants/**"],
       "run": ["node remake/test/browser/portrait_style.mjs"]
     },
     {
@@ -216,17 +220,8 @@
       "kind": "browser",
       "weight": 4,
       "timeout": 5,
-      "paths": ["remake/js/core/data.js", "remake/js/vn/engine.js", "remake/js/vn/intro.js", "remake/test/browser/portrait_framing.mjs", "assets/sprites/character_variants/", "remake/img/sprites/character_variants/"],
+      "paths": ["remake/js/core/data.js", "remake/js/vn/engine.js", "remake/js/vn/intro.js", "remake/test/browser/portrait_framing.mjs", "assets/sprites/character_variants/**", "remake/img/sprites/character_variants/**"],
       "run": ["node remake/test/browser/portrait_framing.mjs --viewport=desktop"]
-    },
-    {
-      "id": "portrait-framing-touch",
-      "title": "All adopted portrait rasters and companions on landscape touch",
-      "kind": "browser",
-      "weight": 4,
-      "timeout": 5,
-      "paths": ["remake/js/core/data.js", "remake/js/vn/engine.js", "remake/js/vn/intro.js", "remake/test/browser/portrait_framing.mjs", "assets/sprites/character_variants/", "remake/img/sprites/character_variants/"],
-      "run": ["node remake/test/browser/portrait_framing.mjs --viewport=landscape-touch"]
     },
     {
       "id": "craft-result-card",
@@ -336,41 +331,6 @@
       ]
     },
     {
-      "id": "craft-phone-text-browser",
-      "title": "Landscape phone craft stage text size",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 5,
-      "paths": [
-        "asset_sources/ui/craft-stage-20261110/stage_src.css",
-        "remake/css/craft-stage.css",
-        "remake/css/craft-phone.css",
-        "remake/css/craft-landscape.css",
-        "remake/css/wide-craft.css",
-        "remake/test/browser/craft_phone_text.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/craft_phone_text.mjs"
-      ],
-      "chrome": "playwright"
-    },
-    {
-      "id": "craft-phone-detail-links-browser",
-      "title": "Landscape phone detail links tap target",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 5,
-      "paths": [
-        "remake/css/wide-craft.css",
-        "remake/js/craft/common.js",
-        "remake/test/browser/craft_phone_detail_links.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/craft_phone_detail_links.mjs"
-      ],
-      "chrome": "playwright"
-    },
-    {
       "id": "craft-rank-wire-browser",
       "title": "Craft rank during real sessions and cleanup",
       "kind": "browser",
@@ -459,15 +419,6 @@
       "run": ["node remake/test/browser/vn_speaker_atomic_2190.mjs"]
     },
     {
-      "id": "portrait-outline",
-      "title": "会話の立ち絵は絵のまま（POL01）: 輪郭と足元の影（#5095 の drop-shadow）を付けず、聞き手だけ少し暗い（横画面の会話。縦画面は別の層 .vt-actor）",
-      "kind": "browser",
-      "weight": 0.5,
-      "timeout": 3,
-      "paths": ["remake/js/vn/engine.js", "remake/css/vn.css", "remake/test/browser/portrait_outline.mjs"],
-      "run": ["node remake/test/browser/portrait_outline.mjs"]
-    },
-    {
       "id": "vn-typed-html",
       "title": "Typewriter draws only added characters (same DOM as sliceHtml) and keeps the per-second rate (#3500)",
       "kind": "browser",
@@ -491,7 +442,6 @@
         "remake/js/craft/flavor-guide.js",
         "remake/js/craft/pull.js",
         "remake/js/daily/status.js",
-        "remake/js/daily/home-research.js",
         "remake/js/daily/taste-distant.js",
         "remake/test/browser/craft_layout_2190.mjs"
       ],
@@ -712,8 +662,8 @@
       "run": ["node --experimental-vm-modules remake/test/departure_day_label.mjs"]
     },
     {
-      "id": "growth-levelup-browser-1",
-      "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 1/2",
+      "id": "growth-levelup-browser",
+      "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1)",
       "kind": "browser",
       "weight": 2.5,
       "timeout": 5,
@@ -743,44 +693,19 @@
         "remake/js/chapters/ch5-daily.js",
         "remake/test/browser/growth_levelup.mjs"
       ],
-      "run": [
-        "node remake/test/browser/growth_levelup.mjs --part=1/2"
-      ]
-    },
-    {
-      "id": "growth-levelup-browser-2",
-      "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 2/2",
-      "kind": "browser",
-      "weight": 2.5,
-      "timeout": 5,
-      "paths": [
-        "remake/js/core/growth.js",
-        "remake/js/core/growth-mode.js",
-        "remake/js/core/growth-respec.js",
-        "remake/js/core/growth-effects.js",
-        "remake/js/core/growth-board-layout.js",
-        "remake/js/daily/levelup.js",
-        "remake/js/core/growth-board.js",
-        "remake/js/core/growth-board-data.js",
-        "remake/js/daily/growth-board-screen.js",
-        "remake/js/daily/reflection.js",
-        "remake/js/daily/spots.js",
-        "remake/js/daily/map.js",
-        "remake/js/daily/map-reveals.js",
-        "data/dialogue/growth_reflection.json",
-        "data/dialogue/growth_lessons.json",
-        "remake/js/daily/tonari.js",
-        "remake/js/daily/hud.js",
-        "remake/css/daily.css",
-        "remake/js/chapters/ch3-tokyo-daily.js",
-        "remake/js/chapters/ch4-dubai-daily.js",
-        "remake/js/chapters/ch5-tokyo.js",
-        "remake/js/chapters/ch5-dubai.js",
-        "remake/js/chapters/ch5-daily.js",
-        "remake/test/browser/growth_levelup.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/growth_levelup.mjs --part=2/2"
+      "parts": [
+        {
+          "id": "growth-levelup-browser-1",
+          "run": [
+            "node remake/test/browser/growth_levelup.mjs --part=1/2"
+          ]
+        },
+        {
+          "id": "growth-levelup-browser-2",
+          "run": [
+            "node remake/test/browser/growth_levelup.mjs --part=2/2"
+          ]
+        }
       ]
     },
     {
@@ -1835,11 +1760,8 @@
     },
     {
       "id": "axe-throw",
-      "independentCommands": true,
       "title": "Axe throw on PC and touch",
       "kind": "browser",
-      "weight": 16,
-      "timeout": 25,
       "paths": [
         "remake/js/core/stage-fit.js",
         "remake/js/core/abort-signal.js",
@@ -1851,7 +1773,6 @@
         "remake/axe-throw.html",
         "remake/css/axe-throw.css",
         "remake/css/axe-menu.css",
-        "remake/index.html",
         "remake/test/axe_throw.mjs",
         "remake/test/axe_match.mjs",
         "remake/test/axe_presentation.mjs",
@@ -1870,16 +1791,46 @@
         "remake/test/browser/axe_audio_performance.mjs",
         "assets/audio/se/axe_throw/**"
       ],
-      "run": [
-        "node remake/test/browser/axe_rush.mjs",
-        "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-tap-pull node remake/test/browser/axe_tap_pull.mjs",
-        "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-poses node remake/test/browser/axe_throw.mjs",
-        "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-versus-poses node remake/test/browser/axe_versus.mjs",
-        "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-polish-poses node remake/test/browser/axe_polish.mjs",
-        "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-lesson-poses node remake/test/browser/axe_lesson.mjs",
-        "node remake/test/browser/axe_menu_decor.mjs",
-        "node remake/test/browser/axe_bgm_788.mjs",
-        "node remake/test/browser/axe_audio_performance.mjs"
+      "parts": [
+        {
+          "id": "axe-throw-match",
+          "weight": 5,
+          "timeout": 15,
+          "run": [
+            "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-versus-poses node remake/test/browser/axe_versus.mjs"
+          ]
+        },
+        {
+          "id": "axe-throw-main",
+          "weight": 4.8,
+          "timeout": 15,
+          "run": [
+            "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-poses node remake/test/browser/axe_throw.mjs",
+            "node remake/test/browser/axe_menu_decor.mjs",
+            "node remake/test/browser/axe_bgm_788.mjs",
+            "node remake/test/browser/axe_audio_performance.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "axe-throw-input",
+          "weight": 4.7,
+          "timeout": 15,
+          "run": [
+            "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-tap-pull node remake/test/browser/axe_tap_pull.mjs",
+            "node remake/test/browser/axe_rush.mjs",
+            "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-lesson-poses node remake/test/browser/axe_lesson.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "axe-throw-polish",
+          "weight": 1.6,
+          "timeout": 6,
+          "run": [
+            "COMPARISON_DIR=.codex/artifacts/remake-browser/axe-polish-poses node remake/test/browser/axe_polish.mjs"
+          ]
+        }
       ]
     },
     {
@@ -1971,11 +1922,8 @@
     },
     {
       "id": "ch1-presentation",
-      "independentCommands": true,
       "title": "Chapter 1 presentation, first brew and deliveries",
       "kind": "browser",
-      "weight": 25,
-      "timeout": 30,
       "paths": [
         "remake/js/chapters/ch1*.js",
         "data/dialogue/ch1*.json",
@@ -1992,20 +1940,42 @@
         "data/dialogue/ch2*.json",
         "remake/js/daily/phone.js"
       ],
-      "run": [
-        "node remake/test/browser/first_brew_finish.mjs",
-        "node remake/test/browser/setup_continuation.mjs",
-        "node remake/test/browser/ch2_choice_echoes.mjs",
-        "node remake/test/browser/ch1_presentation.mjs",
-        "node remake/test/browser/ch1_story_feedback.mjs",
-        "node remake/test/browser/first_brew.mjs",
-        "ARTIFACT_DIR=.codex/artifacts/minto-start709 node remake/test/browser/minto_delivery.mjs",
-        "node remake/test/browser/reel_registration_load.mjs"
-      ],
       "env": {
         "ARTIFACT_DIR": ".codex/artifacts/remake-browser/presentation",
         "SHOTS": ".codex/artifacts/remake-browser/presentation"
-      }
+      },
+      "parts": [
+        {
+          "id": "ch1-presentation-brew",
+          "weight": 4.5,
+          "timeout": 14,
+          "run": [
+            "node remake/test/browser/first_brew_finish.mjs",
+            "node remake/test/browser/setup_continuation.mjs",
+            "node remake/test/browser/ch2_choice_echoes.mjs",
+            "node remake/test/browser/ch1_presentation.mjs",
+            "node remake/test/browser/ch1_story_feedback.mjs",
+            "node remake/test/browser/first_brew.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "ch1-presentation-delivery",
+          "weight": 2.4,
+          "timeout": 8,
+          "run": [
+            "ARTIFACT_DIR=.codex/artifacts/minto-start709 node remake/test/browser/minto_delivery.mjs"
+          ]
+        },
+        {
+          "id": "ch1-presentation-reel",
+          "weight": 5,
+          "timeout": 15,
+          "run": [
+            "node remake/test/browser/reel_registration_load.mjs"
+          ]
+        }
+      ]
     },
     {
       "id": "craft-materials",
@@ -2055,67 +2025,6 @@
       "run": [
         "node remake/test/browser/ch1_preview.mjs",
         "node remake/test/browser/chapter_preview.mjs"
-      ]
-    },
-    {
-      "id": "ch2-preview",
-      "title": "Chapter 2 browser suite ch2_preview",
-      "kind": "browser",
-      "weight": 2.5,
-      "timeout": 10,
-      "paths": [
-        "remake/chapter2-preview.html",
-        "remake/js/chapters/ch2*.js",
-        "remake/js/chapters/ch1.js",
-        "remake/index.html",
-        "remake/css/ch2-preview.css",
-        "data/dialogue/ch2_city.json",
-        "data/dialogue/remake_ch2.json",
-        "data/dialogue/ch2_preparation.json",
-        "data/dialogue/ch2_isolation.json",
-        "data/dialogue/ch2_main.json",
-        "data/dialogue/ch2_tournament.json",
-        "data/dialogue/tournament_craft.json",
-        "remake/js/craft/tournament-story*.js",
-        "remake/test/tournament_story.mjs",
-        "remake/test/browser/tournament_story.mjs",
-        "remake/css/ch2-tournament.css",
-        "remake/test/ch2_tournament.mjs",
-        "data/lime_messages.json",
-        "data/characters.json",
-        "remake/data/manifest.json",
-        "assets/backgrounds/bg_widehanga_map_*.webp",
-        "assets/backgrounds/bg_widehanga_station_day.webp",
-        "assets/backgrounds/bg_ch2_*_entry.webp",
-        "assets/sprites/characters/kumicho/**",
-        "assets/sprites/characters/rei/**",
-        "assets/sprites/characters/volk/**",
-        "remake/img/sprites/characters/kumicho/**",
-        "remake/img/sprites/characters/rei/**",
-        "remake/img/sprites/characters/volk/**",
-        "remake/js/vn/**",
-        "remake/js/core/data.js",
-        "remake/js/core/store-logos.js",
-        "assets/ui/store_logos/**",
-        "remake/js/core/state.js",
-        "remake/js/core/chapter-clock.js",
-        "remake/js/scenes/saves.js",
-        "remake/js/daily/calendar.js",
-        "remake/js/daily/map.js",
-        "remake/js/daily/hud.js",
-        "remake/js/daily/phone.js",
-        "remake/js/daily/romance.js",
-        "remake/js/daily/date-scene.js",
-        "remake/js/daily/night-events.js",
-        "remake/test/browser/ch2_*.mjs",
-        "remake/test/ch2_progress.mjs",
-        "remake/test/ch2_followups.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/ch2_preview.mjs"
-      ],
-      "sparse": [
-        "/asset_sources/shisha-hardware-reference/skin-candidates-issue374/candidates.json"
       ]
     },
     {
@@ -2309,8 +2218,6 @@
       "id": "ch2-tournament",
       "title": "Chapter 2 browser suite ch2_tournament",
       "kind": "browser",
-      "weight": 10.5,
-      "timeout": 14,
       "paths": [
         "remake/chapter2-preview.html",
         "remake/js/chapters/ch2*.js",
@@ -2362,12 +2269,34 @@
         "remake/test/ch2_followups.mjs",
         "remake/js/main.js"
       ],
-      "run": [
-        "node remake/test/browser/ch2_tournament.mjs",
-        "node remake/test/browser/tournament_story.mjs"
-      ],
       "sparse": [
         "/asset_sources/shisha-hardware-reference/skin-candidates-issue374/candidates.json"
+      ],
+      "parts": [
+        {
+          "id": "ch2-tournament-1",
+          "weight": 4.2,
+          "timeout": 13,
+          "run": [
+            "node remake/test/browser/ch2_tournament.mjs --part=1/2"
+          ]
+        },
+        {
+          "id": "ch2-tournament-2",
+          "weight": 4.2,
+          "timeout": 13,
+          "run": [
+            "node remake/test/browser/ch2_tournament.mjs --part=2/2"
+          ]
+        },
+        {
+          "id": "ch2-tournament-story",
+          "weight": 1.6,
+          "timeout": 6,
+          "run": [
+            "node remake/test/browser/tournament_story.mjs"
+          ]
+        }
       ]
     },
     {
@@ -2487,9 +2416,6 @@
       "id": "ch4-dubai-daily",
       "title": "Chapter 4 Dubai days on the shared daily loop (VOL04), one shisha at the local cafes, the Longlong shop, the eve acquaintance branch, daytime heat, lively nights and the souq stall (DBS)",
       "kind": "browser",
-      "weight": 9,
-      "estimatedMinutes": 12,
-      "timeout": 15,
       "paths": [
         "remake/js/chapters/ch4-dubai-daily.js",
         "remake/js/chapters/ch4-tour.js",
@@ -2518,7 +2444,32 @@
         "data/dialogue/tournament_dates.json",
         "remake/test/browser/ch4_dubai_daily.mjs"
       ],
-      "run": ["node remake/test/browser/ch4_dubai_daily.mjs"]
+      "parts": [
+        {
+          "id": "ch4-dubai-daily-1",
+          "weight": 4.1,
+          "timeout": 13,
+          "run": [
+            "node remake/test/browser/ch4_dubai_daily.mjs --part=1/3"
+          ]
+        },
+        {
+          "id": "ch4-dubai-daily-2",
+          "weight": 4.1,
+          "timeout": 13,
+          "run": [
+            "node remake/test/browser/ch4_dubai_daily.mjs --part=2/3"
+          ]
+        },
+        {
+          "id": "ch4-dubai-daily-3",
+          "weight": 4.1,
+          "timeout": 13,
+          "run": [
+            "node remake/test/browser/ch4_dubai_daily.mjs --part=3/3"
+          ]
+        }
+      ]
     },
     {
       "id": "ch4-full-flow",
@@ -2897,18 +2848,23 @@
         "remake/js/minigames/tetsuko-model.js",
         "remake/css/tetsuko-theme.css",
         "remake/css/tetsuko-time.css",
+        "remake/css/tetsuko-portrait.css",
         "remake/test/browser/tetsuko_theme.mjs"
       ],
       "parts": [
         {
           "id": "tetsuko-theme-ui",
           "estimatedMinutes": 4.3,
-          "run": ["node remake/test/browser/tetsuko_theme.mjs --group=theme"]
+          "run": [
+            "node remake/test/browser/tetsuko_theme.mjs --group=theme"
+          ]
         },
         {
           "id": "tetsuko-theme-photo",
           "estimatedMinutes": 2.2,
-          "run": ["node remake/test/browser/tetsuko_theme.mjs --group=photo"]
+          "run": [
+            "node remake/test/browser/tetsuko_theme.mjs --group=photo"
+          ]
         }
       ]
     },
@@ -2928,9 +2884,12 @@
         "remake/js/minigames/tetsuko-theme.js",
         "remake/css/tetsuko-time.css",
         "remake/css/tetsuko-theme.css",
+        "remake/css/tetsuko-portrait.css",
         "remake/test/browser/tetsuko_feel.mjs"
       ],
-      "run": ["node remake/test/browser/tetsuko_feel.mjs"]
+      "run": [
+        "node remake/test/browser/tetsuko_feel.mjs"
+      ]
     },
     {
       "id": "chapter-completion-input",
@@ -3412,10 +3371,10 @@
     },
     {
       "id": "hiyori-natural",
-      "title": "Natural New Game to the axe story",
+      "title": "Natural New Game to Hiyori's axe story, work talk and bond gift",
       "kind": "browser",
-      "weight": 15,
-      "estimatedMinutes": 9.5,
+      "weight": 5,
+      "estimatedMinutes": 5.5,
       "timeout": 20,
       "paths": [
         "data/dialogue/hiyori.json",
@@ -3426,7 +3385,16 @@
         "remake/js/minigames/**",
         "remake/js/vn/engine.js",
         "remake/test/browser/hiyori_axe_*.mjs",
-        "remake/test/hiyori.mjs"
+        "remake/test/hiyori.mjs",
+        "data/equipment.json",
+        "data/dialogue/confession.json",
+        "remake/js/daily/bonds.js",
+        "remake/js/daily/romance.js",
+        "remake/test/browser/hiyori_work_relationship.mjs",
+        "remake/test/browser/hiyori_hagal.mjs",
+        "remake/js/craft/art.js",
+        "remake/js/motions/gift.js",
+        "assets/ui/making/bowl_empty_hiyori.png"
       ],
       "run": [
         "node remake/test/browser/hiyori_axe_natural.mjs"
@@ -3456,84 +3424,6 @@
       "run": [
         "node remake/test/browser/hiyori_work_relationship.mjs",
         "node remake/test/browser/hiyori_hagal.mjs"
-      ]
-    },
-    {
-      "id": "hiyori-natural-work",
-      "title": "Natural New Game to Hiyori work",
-      "kind": "browser",
-      "weight": 16.5,
-      "estimatedMinutes": 10.5,
-      "timeout": 25,
-      "paths": [
-        "data/dialogue/hiyori.json",
-        "data/equipment.json",
-        "data/dialogue/confession.json",
-        "remake/js/core/hiyori-route.js",
-        "remake/js/daily/hiyori.js",
-        "remake/js/daily/bonds.js",
-        "remake/js/daily/romance.js",
-        "remake/test/browser/hiyori_work_relationship.mjs",
-        "remake/test/browser/hiyori_hagal.mjs",
-        "remake/js/craft/art.js",
-        "remake/js/motions/gift.js",
-        "assets/ui/making/bowl_empty_hiyori.png",
-        "remake/test/browser/hiyori_axe_natural.mjs"
-      ],
-      "run": [
-        "GOAL_HIYORI_WORK=1 ARTIFACT_DIR=.codex/artifacts/remake-browser/hiyori-work-natural node remake/test/browser/hiyori_axe_natural.mjs"
-      ]
-    },
-    {
-      "id": "hiyori-natural-gift-pc",
-      "title": "Natural New Game to Hiyori gift (pc)",
-      "kind": "browser",
-      "weight": 9.4,
-      "estimatedMinutes": 6,
-      "timeout": 20,
-      "paths": [
-        "data/dialogue/hiyori.json",
-        "data/equipment.json",
-        "data/dialogue/confession.json",
-        "remake/js/core/hiyori-route.js",
-        "remake/js/daily/hiyori.js",
-        "remake/js/daily/bonds.js",
-        "remake/js/daily/romance.js",
-        "remake/test/browser/hiyori_work_relationship.mjs",
-        "remake/test/browser/hiyori_hagal.mjs",
-        "remake/js/craft/art.js",
-        "remake/js/motions/gift.js",
-        "assets/ui/making/bowl_empty_hiyori.png",
-        "remake/test/browser/hiyori_axe_natural.mjs"
-      ],
-      "run": [
-        "GOAL_HIYORI_GIFT=1 ONLY_DEVICE=pc ARTIFACT_DIR=.codex/artifacts/remake-browser/hiyori-gift-natural-pc node remake/test/browser/hiyori_axe_natural.mjs"
-      ]
-    },
-    {
-      "id": "hiyori-natural-gift-mobile",
-      "title": "Natural New Game to Hiyori gift (mobile)",
-      "kind": "browser",
-      "weight": 9.2,
-      "estimatedMinutes": 5.5,
-      "timeout": 20,
-      "paths": [
-        "data/dialogue/hiyori.json",
-        "data/equipment.json",
-        "data/dialogue/confession.json",
-        "remake/js/core/hiyori-route.js",
-        "remake/js/daily/hiyori.js",
-        "remake/js/daily/bonds.js",
-        "remake/js/daily/romance.js",
-        "remake/test/browser/hiyori_work_relationship.mjs",
-        "remake/test/browser/hiyori_hagal.mjs",
-        "remake/js/craft/art.js",
-        "remake/js/motions/gift.js",
-        "assets/ui/making/bowl_empty_hiyori.png",
-        "remake/test/browser/hiyori_axe_natural.mjs"
-      ],
-      "run": [
-        "GOAL_HIYORI_GIFT=1 ONLY_DEVICE=mobile ARTIFACT_DIR=.codex/artifacts/remake-browser/hiyori-gift-natural-mobile node remake/test/browser/hiyori_axe_natural.mjs"
       ]
     },
     {
@@ -3582,26 +3472,6 @@
       "run": [
         "node remake/test/browser/premium_shop.mjs"
       ]
-    },
-    {
-      "id": "title-candidates-375",
-      "title": "Heroine title candidates (#375)",
-      "kind": "browser",
-      "weight": 0.3,
-      "timeout": 15,
-      "paths": [
-        "asset_sources/heroine-title-candidates-20261009/review-issue375/**"
-      ],
-      "run": [
-        "python3 tools/ci/checks/issue375_candidates.py",
-        "BASE_URL=http://127.0.0.1:8123/remake/ ARTIFACT_DIR=.codex/artifacts/title-candidates-375 node asset_sources/heroine-title-candidates-20261009/review-issue375/background-plants/preview.mjs"
-      ],
-      "sparse": [
-        "/asset_sources/heroine-title-candidates-20261009/review-issue375/",
-        "/asset_sources/heroine-title-candidates-20261009/minto/minto_01_afterhours_smoke.png",
-        "/asset_sources/heroine-title-candidates-20261009/minto/title_art_minto_02_opening_prep.png"
-      ],
-      "pillow": true
     },
     {
       "id": "newgame-font-wait",
@@ -3742,14 +3612,10 @@
     },
     {
       "id": "mix-temperature",
-      "independentCommands": true,
       "title": "Mix temperature and thermal regressions",
       "kind": "browser",
-      "weight": 6.5,
-      "timeout": 20,
       "paths": [
         "data/flavors.json",
-        "remake/js/daily/home-research.js",
         "remake/js/craft/**",
         "remake/css/craft.css",
         "remake/test/mix_temperature.mjs",
@@ -3762,14 +3628,30 @@
         "remake/test/packing_temperature.mjs",
         "remake/test/browser/packing_temperature.mjs"
       ],
-      "run": [
-        "node remake/test/browser/packing_temperature.mjs",
-        "node remake/test/browser/mix_temperature.mjs",
-        "SHOTS=.codex/artifacts/remake-browser/temperature-regressions node remake/test/thermal_background.mjs",
-        "SHOTS=.codex/artifacts/remake-browser/temperature-regressions node remake/test/pull_draw.mjs",
-        "SHOTS=.codex/artifacts/remake-browser/temperature-regressions node remake/test/craft_focus.mjs"
-      ],
-      "chrome": "playwright"
+      "chrome": "playwright",
+      "parts": [
+        {
+          "id": "mix-temperature-mix",
+          "weight": 3.5,
+          "timeout": 11,
+          "run": [
+            "node remake/test/browser/packing_temperature.mjs",
+            "node remake/test/browser/mix_temperature.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "mix-temperature-craft",
+          "weight": 4.1,
+          "timeout": 13,
+          "run": [
+            "SHOTS=.codex/artifacts/remake-browser/temperature-regressions node remake/test/thermal_background.mjs",
+            "SHOTS=.codex/artifacts/remake-browser/temperature-regressions node remake/test/pull_draw.mjs",
+            "SHOTS=.codex/artifacts/remake-browser/temperature-regressions node remake/test/craft_focus.mjs"
+          ],
+          "independentCommands": true
+        }
+      ]
     },
     {
       "id": "motion-endings",
@@ -3921,11 +3803,8 @@
     },
     {
       "id": "play-spots",
-      "independentCommands": true,
       "title": "Chapter play spots",
       "kind": "browser",
-      "weight": 13,
-      "timeout": 15,
       "paths": [
         "remake/js/daily/axe-bar*.js",
         "remake/js/daily/spots.js",
@@ -3947,18 +3826,39 @@
         "data/dialogue/trpg_club.json",
         "remake/js/core/play-tiers.js"
       ],
-      "run": [
-        "node remake/test/browser/play_spots.mjs",
-        "node remake/test/browser/venue_hours.mjs"
+      "parts": [
+        {
+          "id": "play-spots-1",
+          "weight": 3.4,
+          "timeout": 11,
+          "run": [
+            "node remake/test/browser/play_spots.mjs --part=1/3"
+          ]
+        },
+        {
+          "id": "play-spots-2",
+          "weight": 3.4,
+          "timeout": 11,
+          "run": [
+            "node remake/test/browser/play_spots.mjs --part=2/3"
+          ]
+        },
+        {
+          "id": "play-spots-3",
+          "weight": 4.2,
+          "timeout": 13,
+          "run": [
+            "node remake/test/browser/play_spots.mjs --part=3/3",
+            "node remake/test/browser/venue_hours.mjs"
+          ],
+          "independentCommands": true
+        }
       ]
     },
     {
       "id": "progression-recovery",
-      "independentCommands": true,
       "title": "Opening checkpoints and lover milestones",
       "kind": "browser",
-      "weight": 11.5,
-      "timeout": 25,
       "paths": [
         "tools/check_legacy_terms.py",
         "remake/js/daily/**",
@@ -3977,17 +3877,40 @@
         "remake/test/relationship_memories.mjs",
         "remake/css/craft-stage.css"
       ],
-      "run": [
-        "node remake/test/browser/play_feedback.mjs",
-        "node remake/test/browser/ch1_opening_resume.mjs",
-        "node remake/test/browser/lover_milestones.mjs",
-        "node remake/test/browser/lime_appointment_recovery.mjs",
-        "node remake/test/browser/ch1_feedback.mjs",
-        "node remake/test/relationship_memories.mjs"
-      ],
       "env": {
         "ARTIFACT_DIR": ".codex/artifacts/remake-browser/progression-recovery"
-      }
+      },
+      "parts": [
+        {
+          "id": "progression-recovery-opening-1",
+          "weight": 3,
+          "timeout": 9,
+          "run": [
+            "node remake/test/browser/ch1_opening_resume.mjs --part=1/2"
+          ]
+        },
+        {
+          "id": "progression-recovery-opening-2",
+          "weight": 3,
+          "timeout": 9,
+          "run": [
+            "node remake/test/browser/ch1_opening_resume.mjs --part=2/2"
+          ]
+        },
+        {
+          "id": "progression-recovery-daily",
+          "weight": 4.9,
+          "timeout": 15,
+          "run": [
+            "node remake/test/browser/play_feedback.mjs",
+            "node remake/test/browser/lover_milestones.mjs",
+            "node remake/test/browser/lime_appointment_recovery.mjs",
+            "node remake/test/browser/ch1_feedback.mjs",
+            "node remake/test/relationship_memories.mjs"
+          ],
+          "independentCommands": true
+        }
+      ]
     },
     {
       "id": "recorded-se",
@@ -4048,15 +3971,6 @@
       ]
     },
     {
-      "id": "portrait-shop-rotate-guard",
-      "title": "縦持ちスマホのショップ・ショップ入口・地図の回転ガード（横画面一本）",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 5,
-      "paths": ["remake/js/core/rotate-guard.js", "remake/css/base.css", "remake/js/daily/shop.js", "remake/test/browser/portrait_shop_fallback.mjs", "remake/js/daily/shop-greeting.js", "remake/test/browser/shop_greeting_reader.mjs"],
-      "run": ["node remake/test/browser/portrait_shop_fallback.mjs"]
-    },
-    {
       "id": "no-zoom-landscape-only",
       "title": "縦持ちはタイトルから回転案内のみ・ダブルタップ拡大の抑止",
       "kind": "browser",
@@ -4072,11 +3986,7 @@
       "weight": 1.2,
       "timeout": 15,
       "paths": [
-        "remake/js/daily/adam*.js",
-        "remake/js/daily/eden*.js",
         "data/dialogue/*adam*.json",
-        "data/dialogue/*eden*.json",
-        "assets/backgrounds/*adam*",
         "assets/backgrounds/*eden*",
         "assets/sprites/characters/adam/**",
         "remake/img/sprites/characters/adam/**",
@@ -4091,11 +4001,8 @@
     },
     {
       "id": "relationships",
-      "independentCommands": true,
       "title": "Hiyori, Samechan and relationship UI",
       "kind": "browser",
-      "weight": 11.5,
-      "timeout": 25,
       "paths": [
         "remake/js/daily/hiyori*.js",
         "remake/js/daily/samechan*.js",
@@ -4123,22 +4030,46 @@
         "remake/img/cgs/*hiyori*",
         "remake/img/cgs/*samechan*"
       ],
-      "run": [
-        "node remake/test/browser/axe_bar_discovery.mjs",
-        "node remake/test/hiyori.mjs",
-        "node remake/test/browser/map_guests.mjs",
-        "node remake/test/hiyori_encounters.mjs",
-        "node remake/test/hiyori_intro.mjs",
-        "node remake/test/samechan_portrait.mjs",
-        "node remake/test/browser/samechan_entry.mjs",
-        "node remake/test/browser/samechan_confession.mjs",
-        "node remake/test/browser/affinity_gates.mjs",
-        "node remake/test/browser/naru_chapter_context.mjs",
-        "node remake/test/browser/relationship_ui.mjs"
-      ],
       "env": {
         "ARTIFACT_DIR": ".codex/artifacts/remake-browser/hiyori"
-      }
+      },
+      "parts": [
+        {
+          "id": "relationships-hiyori",
+          "weight": 4.6,
+          "timeout": 14,
+          "run": [
+            "node remake/test/browser/axe_bar_discovery.mjs",
+            "node remake/test/hiyori.mjs",
+            "node remake/test/hiyori_encounters.mjs",
+            "node remake/test/hiyori_intro.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "relationships-samechan",
+          "weight": 3.5,
+          "timeout": 11,
+          "run": [
+            "node remake/test/samechan_portrait.mjs",
+            "node remake/test/browser/samechan_entry.mjs",
+            "node remake/test/browser/samechan_confession.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "relationships-ui",
+          "weight": 3.8,
+          "timeout": 12,
+          "run": [
+            "node remake/test/browser/map_guests.mjs",
+            "node remake/test/browser/affinity_gates.mjs",
+            "node remake/test/browser/naru_chapter_context.mjs",
+            "node remake/test/browser/relationship_ui.mjs"
+          ],
+          "independentCommands": true
+        }
+      ]
     },
     {
       "id": "minto-progression",
@@ -4148,7 +4079,6 @@
       "timeout": 15,
       "paths": [
         "remake/js/daily/minto*.js",
-        "data/dialogue/minto*.json",
         "assets/sprites/characters/minto/**",
         "remake/test/minto_progression.mjs",
         "data/dialogue/*minto*.json",
@@ -4172,7 +4102,6 @@
       "timeout": 15,
       "paths": [
         "remake/js/daily/tsumugi*.js",
-        "data/dialogue/tsumugi*.json",
         "assets/sprites/characters/tsumugi/**",
         "remake/test/tsumugi_story.mjs",
         "data/dialogue/*tsumugi*.json",
@@ -4290,7 +4219,6 @@
         "remake/img/ui/title_arts/**",
         "remake/js/scenes/title*.js",
         "remake/test/title_arts.mjs",
-        "remake/test/browser/hiyori_title_five.mjs",
         "asset_sources/hiyori-title-five-issue486/**",
         "data/equipment.json",
         "data/dialogue/confession.json",
@@ -4318,14 +4246,11 @@
     },
     {
       "id": "home-and-controls",
-      "independentCommands": true,
       "title": "Title layout, contacts, home shisha and practice",
       "kind": "browser",
-      "weight": 7,
-      "timeout": 25,
       "paths": [
         "remake/js/daily/home*.js",
-        "remake/css/home*.css",
+        "remake/css/look-vertical-home.css",
         "remake/js/scenes/title*.js",
         "remake/js/daily/phone.js",
         "remake/test/browser/title_layout.mjs",
@@ -4334,37 +4259,73 @@
         "remake/test/browser/lover_hidden_growth.mjs",
         "remake/test/browser/home_shisha.mjs",
         "remake/test/browser/home_practice_leaves.mjs",
-        "remake/js/daily/practice*.js",
+        "remake/js/craft/practice*.js",
         "remake/test/ui_polish.mjs",
         "remake/css/wide-screens.css",
         "remake/css/vn-composition.css",
         "remake/css/vn.css"
       ],
-      "run": [
-        "node remake/test/browser/title_layout.mjs",
-        "node remake/test/browser/gallery.mjs",
-        "node remake/test/browser/sumi_contact.mjs",
-        "node remake/test/browser/lover_hidden_growth.mjs",
-        "node remake/test/browser/home_shisha.mjs",
-        "node remake/test/browser/home_practice_leaves.mjs",
-        "node remake/test/ui_polish.mjs"
+      "parts": [
+        {
+          "id": "home-and-controls-title",
+          "weight": 4.3,
+          "timeout": 13,
+          "run": [
+            "node remake/test/browser/title_layout.mjs",
+            "node remake/test/browser/gallery.mjs",
+            "node remake/test/browser/sumi_contact.mjs",
+            "node remake/test/ui_polish.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "home-and-controls-home",
+          "weight": 3.8,
+          "timeout": 12,
+          "run": [
+            "node remake/test/browser/lover_hidden_growth.mjs",
+            "node remake/test/browser/home_shisha.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "home-and-controls-leaves",
+          "weight": 2.2,
+          "timeout": 7,
+          "run": [
+            "node remake/test/browser/home_practice_leaves.mjs"
+          ]
+        }
       ]
     },
     {
       "id": "lover-date-route",
       "title": "Saved-lover date routes",
       "kind": "browser",
-      "weight": 6,
-      "timeout": 15,
       "paths": [
         "remake/js/daily/romance.js",
         "remake/js/daily/bonds.js",
         "data/dialogue/*date*.json",
         "remake/test/browser/lover_date_route.mjs",
-        "data/dialogue/*romance*.json"
+        "data/dialogue/*lover*.json"
       ],
-      "run": [
-        "node remake/test/browser/lover_date_route.mjs"
+      "parts": [
+        {
+          "id": "lover-date-route-1",
+          "weight": 3.3,
+          "timeout": 10,
+          "run": [
+            "node remake/test/browser/lover_date_route.mjs --part=1/2"
+          ]
+        },
+        {
+          "id": "lover-date-route-2",
+          "weight": 3.3,
+          "timeout": 10,
+          "run": [
+            "node remake/test/browser/lover_date_route.mjs --part=2/2"
+          ]
+        }
       ]
     },
     {
@@ -4379,7 +4340,6 @@
         "remake/data/manifest.json",
         "remake/js/scenes/title*.js",
         "remake/test/title_arts.mjs",
-        "remake/test/browser/hiyori_title_five.mjs",
         "asset_sources/hiyori-title-five-issue486/**",
         "tools/title-review/**"
       ],
@@ -4402,8 +4362,8 @@
         "remake/test/vn_visual_readiness.mjs",
         "remake/test/browser/tonari_opening.mjs",
         "remake/test/browser/tutorial_transition.mjs",
-        "remake/css/ch1*.css",
-        "remake/js/daily/tutorial*.js",
+        "remake/css/tonari-opening.css",
+        "remake/js/looks/vertical/craft/tutorial.js",
         "remake/test/gameplay_polish.mjs"
       ],
       "run": [
@@ -4491,50 +4451,6 @@
       "chrome": "playwright"
     },
     {
-      "id": "phone-layout-1110",
-      "title": "横持ち Safari のマップと制作共通殻の重なり・文字・操作域",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 3,
-      "paths": ["remake/css/phone-layout.css", "remake/css/craft-phone.css", "remake/index.html", "remake/craft-preview.html", "remake/test/browser/phone_layout_1110.mjs"],
-      "run": ["node remake/test/browser/phone_layout_1110.mjs"],
-      "chrome": "playwright"
-    },
-    {
-      "id": "neo-light-swap",
-      "title": "新版: 表情が替わる間も立ち絵の光の層が消えない（型は新しい表情の絵をデコードしてから替える・LD08）",
-      "kind": "browser",
-      "weight": 0.5,
-      "timeout": 3,
-      "paths": ["remake/js/looks/neo.js", "remake/css/look-neo.css", "remake/js/vn/engine.js", "remake/test/browser/neo_light_swap.mjs"],
-      "run": ["node remake/test/browser/neo_light_swap.mjs"]
-    },
-    {
-      "id": "phone-density",
-      "title": "Phone density standard on landscape touch: common parts keep real text >= 11px and taps >= 38px; edge parts stay outside a simulated notch; desktop unchanged (#2851, #3001)",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 3,
-      "paths": [
-        "remake/css/phone-density.css",
-        "remake/css/vn.css",
-        "remake/css/vn-composition.css",
-        "remake/css/daily.css",
-        "remake/css/ui-paper.css",
-        "remake/js/main.js",
-        "remake/js/daily/hud.js",
-        "remake/test/browser/phone_density.mjs",
-        "remake/css/wide-screens.css",
-        "remake/css/base.css",
-        "remake/css/shop.css",
-        "remake/css/daily-menu.css",
-        "remake/css/motions/garagara.css",
-        "remake/js/motions/garagara-stage.js"
-      ],
-      "run": ["node remake/test/browser/phone_density.mjs"],
-      "chrome": "playwright"
-    },
-    {
       "id": "hud-visibility-2190",
       "title": "Hidden HUD accessibility, focus and LOAD recovery (#2190)",
       "kind": "browser",
@@ -4616,7 +4532,6 @@
       "timeout": 15,
       "paths": [
         "remake/js/core/chapter-features.js",
-        "remake/css/hud*.css",
         "remake/test/browser/hud_layout.mjs",
         "remake/test/browser/stamina_recovery.mjs",
         "remake/js/daily/hud.js",
@@ -4642,13 +4557,12 @@
       "id": "continue-screen",
       "title": "Continue captions, readiness and typing",
       "kind": "browser",
-      "weight": 11,
+      "weight": 5,
       "estimatedMinutes": 5.5,
       "timeout": 15,
       "paths": [
-        "remake/js/scenes/continue*.js",
+        "remake/js/chapters/continue*.js",
         "remake/css/continue*.css",
-        "remake/index.html",
         "remake/test/continue_readiness.mjs",
         "remake/test/continue_output.mjs",
         "remake/test/continue_neon.mjs",
@@ -4671,12 +4585,12 @@
       "id": "continue-closeup",
       "title": "Continue close-up, keyboard, lifecycle and output",
       "kind": "browser",
-      "weight": 5.5,
+      "weight": 2.6,
       "timeout": 12,
       "paths": [
-        "remake/js/scenes/continue*.js",
+        "remake/js/chapters/continue*.js",
         "remake/css/continue*.css",
-        "remake/index.html",
+        "remake/js/looks/vertical/live-stage.js",
         "remake/test/browser/continue_closeup.mjs",
         "remake/test/browser/continue_keyboard.mjs",
         "remake/test/browser/continue_lifecycle.mjs",
@@ -4689,15 +4603,13 @@
         "node remake/test/browser/continue_lifecycle.mjs",
         "node remake/test/browser/continue_output.mjs",
         "node remake/test/browser/gameover_title_center.mjs"
-      ]
+      ],
+      "estimatedMinutes": 2.6
     },
     {
       "id": "steam-attack",
-      "independentCommands": true,
       "title": "Steam slash, recharge and thermometer",
       "kind": "browser",
-      "weight": 10,
-      "timeout": 20,
       "paths": [
         "remake/js/craft/**",
         "remake/css/craft*.css",
@@ -4708,36 +4620,65 @@
         "remake/test/steam_refresh.mjs",
         "remake/test/browser/thermometer_alignment.mjs"
       ],
-      "run": [
-        "node remake/test/browser/steam_attack_lesson.mjs",
-        "node remake/test/steam_slash.mjs",
-        "node remake/test/browser/steam_attack_growth.mjs",
-        "node remake/test/steam_refresh.mjs",
-        "node remake/test/browser/thermometer_alignment.mjs"
-      ],
       "env": {
         "SHOTS": ".codex/artifacts/remake-browser/steam"
       },
-      "chrome": "playwright"
+      "chrome": "playwright",
+      "parts": [
+        {
+          "id": "steam-attack-lesson",
+          "weight": 4.6,
+          "timeout": 14,
+          "run": [
+            "node remake/test/browser/steam_attack_lesson.mjs",
+            "node remake/test/steam_slash.mjs",
+            "node remake/test/browser/steam_attack_growth.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "steam-attack-refresh",
+          "weight": 3.8,
+          "timeout": 12,
+          "run": [
+            "node remake/test/steam_refresh.mjs",
+            "node remake/test/browser/thermometer_alignment.mjs"
+          ],
+          "independentCommands": true
+        }
+      ]
     },
     {
       "id": "ch1-eve",
       "title": "Chapter 1 eve choices and saves",
       "kind": "browser",
-      "weight": 8,
-      "timeout": 25,
       "paths": [
         "remake/js/chapters/ch1*.js",
         "data/dialogue/ch1*.json",
         "remake/test/browser/ch1_eve.mjs"
       ],
-      "run": [
-        "node remake/test/browser/ch1_eve.mjs"
-      ],
       "env": {
         "ARTIFACT_DIR": ".codex/artifacts/remake-browser/eve",
         "SHOTS": ".codex/artifacts/remake-browser/eve"
-      }
+      },
+      "parts": [
+        {
+          "id": "ch1-eve-1",
+          "weight": 3.1,
+          "timeout": 10,
+          "run": [
+            "node remake/test/browser/ch1_eve.mjs --part=1/2"
+          ]
+        },
+        {
+          "id": "ch1-eve-2",
+          "weight": 3.1,
+          "timeout": 10,
+          "run": [
+            "node remake/test/browser/ch1_eve.mjs --part=2/2"
+          ]
+        }
+      ]
     },
     {
       "id": "ch1-practice",
@@ -4835,9 +4776,9 @@
     },
     {
       "id": "playthrough-direct",
-      "title": "Complete chapter 1 with direct pins",
+      "title": "Complete chapter 1 with direct pins, and record its CGs in the gallery",
       "kind": "browser",
-      "weight": 11,
+      "weight": 5,
       "timeout": 25,
       "paths": [
         "experiments/proto/street/**",
@@ -4846,15 +4787,17 @@
         "remake/js/chapters/ch2*.js",
         "data/dialogue/ch1*.json",
         "data/dialogue/ch2*.json",
-        "remake/test/playthrough.mjs"
+        "remake/test/playthrough.mjs",
+        "remake/test/ch1_cg_playthrough.mjs"
       ],
       "run": [
-        "node remake/test/playthrough.mjs"
+        "node remake/test/ch1_cg_playthrough.mjs"
       ],
       "env": {
         "BASE_URL": "http://127.0.0.1:8123/remake/",
         "SHOTS": ".codex/artifacts/street/direct"
-      }
+      },
+      "estimatedMinutes": 8
     },
     {
       "id": "title-review",
@@ -5065,7 +5008,6 @@
         "remake/css/vn-composition.css",
         "remake/img/ui/vn-polish/**",
         "remake/img/ui/vn-calm/**",
-        "remake/css/blue-window-preview.css",
         "remake/img/ui/blue-preview/**",
         "remake/fonts/ZenOldMincho-Blue-Regular.woff2",
         "remake/css/vn-lounge.css",
@@ -5083,22 +5025,6 @@
         "node remake/test/browser/ui_themes.mjs",
         "node remake/test/browser/short_seen.mjs"
       ]
-    },
-    {
-      "id": "mobile-dialogue",
-      "title": "In-game paper dialogue frame and nameplate on phone",
-      "kind": "browser",
-      "weight": 0.6,
-      "timeout": 5,
-      "paths": [
-        "remake/css/ui-paper.css",
-        "remake/css/phone-density.css",
-        "remake/img/ui/paper/dialogue.webp",
-        "remake/js/vn/name-fit.js",
-        "remake/test/browser/mobile_dialogue.mjs"
-      ],
-      "run": ["node remake/test/browser/mobile_dialogue.mjs"],
-      "chrome": "playwright"
     },
     {
       "id": "shisha-diagram",
@@ -5203,61 +5129,6 @@
       "timeout": 10
     },
     {
-      "id": "intro-wide-3012",
-      "title": "Wide character introduction band coverage",
-      "kind": "browser",
-      "weight": 0.5,
-      "timeout": 2,
-      "paths": ["remake/css/intro.css", "remake/test/browser/intro_wide_3012.mjs"],
-      "run": ["node remake/test/browser/intro_wide_3012.mjs"]
-    },
-    {
-      "id": "stage-fit-3035",
-      "title": "Fixed 1280x720 stage fit with blurred backdrop margins",
-      "kind": "browser",
-      "weight": 0.5,
-      "timeout": 3,
-      "paths": ["remake/js/core/stage-fit.js", "remake/js/main.js", "remake/js/core/ui.js", "remake/css/base.css", "remake/test/browser/stage_fit.mjs"],
-      "run": ["node remake/test/browser/stage_fit.mjs"]
-    },
-    {
-      "id": "mobile-craft-layout",
-      "title": "Mobile packing regions and foil/stove impact scale regression",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 5,
-      "paths": ["remake/css/craft-stage.css", "remake/css/craft-phone.css", "remake/css/phone-layout.css", "remake/js/craft/fx.js", "remake/test/browser/foil_input.mjs", "remake/test/browser/mobile_craft_layout.mjs"],
-      "run": ["node remake/test/browser/mobile_craft_layout.mjs"]
-    },
-    {
-      "id": "craft-phone-layout",
-      "title": "スマホ横持ちの桜井版の作業台（PHN）: 全工程で文字・押す所・絵が、ステージの外へ出ない／入れ物に切られない／実寸11.4px・44pxを割らない／別の部品に覆われない。はじめの状態（844×390）と、育成済み（効果の印・単体で勝負・香りの記憶・ズボー・味の名前を伏せる）の3サイズ",
-      "kind": "browser",
-      "weight": 2,
-      "timeout": 8,
-      "paths": ["remake/css/craft-phone.css", "remake/css/craft*.css", "remake/css/phone-density.css", "remake/css/phone-layout.css", "remake/css/wide-craft.css", "remake/css/bundles.json", "remake/js/core/stage-fit.js", "remake/js/craft/**", "remake/test/browser/craft_phone_layout.mjs", "remake/test/browser/craft_phone_audit.mjs"],
-      "run": ["node remake/test/browser/craft_phone_layout.mjs"],
-      "chrome": "playwright"
-    },
-    {
-      "id": "side-area",
-      "title": "左右の余白（YHK）: 煙と縁・縦書きの帯・親指ボタン（会話の AUTO／SKIP／LOG／次へ、地図の LIME／MENU、シーシャ作りの「?」・外観とランク＝PHN19）。主流のスマホの置き場所、モーダルの下では効かないこと、狭い画面・PC・DS風・設定「ぼかしだけ」・自動操作の既定は今までどおり。試遊ページ7つは煙と縁だけ",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 5,
-      "paths": ["remake/js/core/side-area.js", "remake/css/side-area.css", "remake/css/craft-phone.css", "remake/js/craft/rank-hud.js", "remake/js/appearance/bench.js", "remake/js/core/stage-fit.js", "remake/js/main.js", "remake/js/vn/engine.js", "remake/js/daily/hud.js", "remake/js/core/city-locations.js", "remake/js/scenes/title.js", "remake/css/look-neo.css", "remake/axe-throw.html", "remake/camel-race.html", "remake/desert-ride.html", "remake/ichidai.html", "remake/trpg-preview.html", "remake/trpg-campaign-preview.html", "remake/craft-preview.html", "remake/js/axe-throw-page.js", "remake/js/camel-race-page.js", "remake/js/desert-ride-page.js", "remake/js/ichidai-page.js", "remake/js/trpg/preview.js", "remake/js/trpg/campaign-preview.js", "remake/js/craft/preview.js", "remake/test/browser/side_area.mjs"],
-      "run": ["node remake/test/browser/side_area.mjs"]
-    },
-    {
-      "id": "trial-stage-fit-3076",
-      "title": "Trial pages (camel race, axe throw, desert ride, craft preview) use the fixed 1280x720 stage fit with blurred backdrop",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 5,
-      "paths": ["remake/js/core/stage-fit.js", "remake/js/main.js", "remake/js/core/ui.js", "remake/js/page-boot.js", "remake/camel-race.html", "remake/js/camel-race-page.js", "remake/css/camel-race.css", "remake/axe-throw.html", "remake/js/axe-throw-page.js", "remake/css/axe-throw.css", "remake/js/minigames/axe.js", "remake/desert-ride.html", "remake/js/desert-ride-page.js", "remake/craft-preview.html", "remake/js/craft/preview.js", "remake/test/browser/trial_stage_fit.mjs"],
-      "run": ["node remake/test/browser/trial_stage_fit.mjs"]
-    },
-    {
       "id": "page-boot",
       "title": "Trial pages (minigames, TRPG) reopen at the latest published build and read modules from its folder",
       "kind": "browser",
@@ -5334,40 +5205,6 @@
         "remake/test/browser/intro_wait_2444.mjs"
       ],
       "run": ["node remake/test/browser/intro_wait_2444.mjs"]
-    },
-    {
-      "id": "conversation-effects-demo",
-      "title": "Conversation effects demo (#2732): 12 candidates and 6 new faces (#3417), ON/OFF, one at a time",
-      "kind": "browser",
-      "weight": 1.5,
-      "timeout": 5,
-      "paths": [
-        "remake/test/conversation_effects_demo.mjs",
-        "remake/js/vn/conversation-effects-data.js",
-        "remake/js/vn/conversation-effects-demo.js",
-        "remake/conversation-effects-demo.html"
-      ],
-      "run": [
-        "node remake/test/conversation_effects_demo.mjs"
-      ]
-    },
-    {
-      "id": "continue-looks",
-      "title": "Continue look candidates (#2524 CV58): A ember / C manga, touch sizes, retry, timeout, ?continueLook switch",
-      "kind": "browser",
-      "weight": 1.5,
-      "timeout": 5,
-      "paths": [
-        "remake/test/continue_looks.mjs",
-        "remake/js/chapters/continue-looks.js",
-        "remake/js/chapters/continue-view.js",
-        "remake/js/chapters/gameover.js",
-        "remake/css/continue*.css",
-        "remake/continue-preview.html"
-      ],
-      "run": [
-        "node remake/test/continue_looks.mjs"
-      ]
     },
     {
       "id": "conversation-effects",
@@ -5503,19 +5340,6 @@
       ]
     },
     {
-      "id": "ch1-cg-playthrough",
-      "title": "Chapter 1 natural playthrough CG gallery verification",
-      "kind": "browser",
-      "weight": 11,
-      "timeout": 25,
-      "paths": [
-        "remake/test/ch1_cg_playthrough.mjs"
-      ],
-      "run": [
-        "node remake/test/ch1_cg_playthrough.mjs"
-      ]
-    },
-    {
       "id": "ch2-rain-j08",
       "title": "Chapter 2 rain weather effects and window masks",
       "kind": "browser",
@@ -5605,32 +5429,13 @@
       "run": ["node remake/test/future_schema_save.mjs"]
     },
     {
-      "id": "store-logo-comparison",
-      "title": "Store logo map pin layout metrics and screenshots (#574)",
-      "kind": "browser",
-      "weight": 1,
-      "timeout": 5,
-      "paths": [
-        "remake/js/daily/map.js",
-        "remake/js/core/store-logos.js",
-        "remake/css/store-logos.css",
-        "remake/test/browser/store_logo_comparison.mjs"
-      ],
-      "run": ["node remake/test/browser/store_logo_comparison.mjs"],
-      "env": {
-        "BASE_URL": "http://127.0.0.1:8123/remake/",
-        "ARTIFACT_DIR": ".codex/artifacts/store-logo-comparison"
-      }
-    },
-    {
       "id": "tutorial-transition-performance",
       "title": "Tutorial transition performance under network and media profiles",
       "kind": "browser",
-      "weight": 12,
+      "weight": 0.6,
       "estimatedMinutes": 0.5,
       "timeout": 25,
       "paths": [
-        "remake/index.html",
         "remake/js/core/state.js",
         "remake/js/core/ui.js",
         "remake/js/core/data.js",
@@ -5653,30 +5458,6 @@
       "sparse": [
         "/asset_sources/transitions/move-variants-20261010/"
       ]
-    },
-    {
-      "id": "relationship-pace",
-      "title": "Natural New Game relationship pace measurement (#1430)",
-      "kind": "browser",
-      "weight": 8,
-      "estimatedMinutes": 5,
-      "timeout": 16,
-      "paths": [
-        "remake/js/core/stats.js",
-        "remake/js/daily/spots.js",
-        "remake/js/daily/spot-hours.js",
-        "remake/js/daily/shop.js",
-        "remake/js/daily/phone.js",
-        "remake/js/daily/map.js",
-        "remake/js/daily/calendar.js",
-        "remake/test/relationship_pace.mjs"
-      ],
-      "run": [
-        "node remake/test/relationship_pace.mjs"
-      ],
-      "env": {
-        "ARTIFACT_DIR": ".codex/artifacts/relationship-pace"
-      }
     },
     {
       "id": "ch1-arrival",
@@ -5781,23 +5562,6 @@
       ]
     },
     {
-      "id": "board-phone-text-browser",
-      "title": "Growth board on landscape phones: text/tap minimums and the payment line kept beside the pinned actions",
-      "kind": "browser",
-      "weight": 1.2,
-      "timeout": 5,
-      "paths": [
-        "remake/css/phone-density.css",
-        "remake/css/ui-paper.css",
-        "remake/css/daily.css",
-        "remake/js/daily/growth-board-screen.js",
-        "remake/test/browser/board_phone_text.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/board_phone_text.mjs"
-      ]
-    },
-    {
       "id": "look",
       "title": "見た目の様式（新版／旧版／DS風）の既定・全章で効くこと・起動時の移行",
       "kind": "quick",
@@ -5853,7 +5617,6 @@
         "remake/img/ui/dj/logo.webp",
         "remake/js/scenes/title.js",
         "remake/js/looks/vertical/title.js",
-        "remake/js/looks/retro/title.js",
         "remake/js/minigames/axe.js",
         "remake/css/daily.css",
         "remake/css/look-vertical.css",
@@ -5929,81 +5692,6 @@
       ],
       "run": [
         "node remake/test/browser/portrait_bond_still.mjs"
-      ]
-    },
-    {
-      "id": "look-neo",
-      "title": "新版: 第1〜5章の会話の帯と操作の札・地図とHUD・MENU・場面カード・モーダル・タイトル・ショップ・LIME・レベルアップ・ギャラリーの収まりと、旧版へ戻した時に痕跡が残らないこと",
-      "kind": "browser",
-      "weight": 7,
-      "timeout": 16,
-      "paths": [
-        "remake/css/look-neo.css",
-        "remake/css/look-neo-art.css",
-        "remake/js/looks/**",
-        "remake/js/core/look.js",
-        "remake/css/vn.css",
-        "remake/css/phone-density.css",
-        "remake/css/daily.css",
-        "remake/css/daily-menu.css",
-        "remake/css/settings.css",
-        "remake/css/ui-paper.css",
-        "remake/css/store-logos.css",
-        "remake/css/facility-icons.css",
-        "remake/js/vn/engine.js",
-        "remake/js/daily/map.js",
-        "remake/js/daily/hud.js",
-        "remake/js/daily/menu.js",
-        "remake/js/scenes/title.js",
-        "remake/js/scenes/saves.js",
-        "remake/js/core/ui.js",
-        "remake/css/ch2-preview.css",
-        "remake/css/ch3-wayfinding.css",
-        "remake/js/core/chapter-card.js",
-        "remake/js/chapters/ch3-map.js",
-        "remake/js/chapters/ch3-wayfinding.js",
-        "remake/css/shop.css",
-        "remake/js/daily/shop.js",
-        "remake/js/daily/shop-display.js",
-        "remake/js/daily/phone.js",
-        "remake/js/daily/levelup.js",
-        "remake/js/scenes/gallery.js",
-        "remake/test/browser/look_neo.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/look_neo.mjs"
-      ]
-    },
-    {
-      "id": "look-neo-more",
-      "title": "新版: 心得の盤（夜紫の面・旧版と同じ並び・灯す→決定・案内）と、店の人の一言・章のクリア・リザルト・古い STATUS のタブ・大会の MENU が読める見た目で、テーマ7種で同じ・旧版へ戻せること",
-      "kind": "browser",
-      "weight": 2.6,
-      "timeout": 8,
-      "paths": [
-        "remake/css/look-neo-board.css",
-        "remake/css/look-neo-art.css",
-        "remake/css/look-neo.css",
-        "remake/js/looks/**",
-        "remake/js/core/look.js",
-        "remake/css/daily.css",
-        "remake/css/ui-paper.css",
-        "remake/css/result.css",
-        "remake/css/venue-host.css",
-        "remake/css/axe-throw.css",
-        "remake/css/ch2-tournament.css",
-        "remake/js/daily/growth-board-screen.js",
-        "remake/js/daily/growth-board-tutorial.js",
-        "remake/js/daily/axe-bar.js",
-        "remake/js/daily/dj-club.js",
-        "remake/js/daily/status.js",
-        "remake/js/core/venue-host.js",
-        "remake/js/scenes/result.js",
-        "remake/js/chapters/ch1.js",
-        "remake/test/browser/look_neo_more.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/look_neo_more.mjs"
       ]
     },
     {

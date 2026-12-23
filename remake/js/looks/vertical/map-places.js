@@ -42,6 +42,7 @@ const HOME_PINS = {
 // 縦画面の正方形の地図（#4888。章ごとに 1:1 で描き直した絵）。街が画面全体に広がる構図で、16:9 の絵を真ん中の帯に置く形ではない。
 // ピンは正方形の絵に対する百分率（看板の足を、その店の建物の屋根の上へ）。昼と夜（ドバイは夕景）は同じ構図なので同じ座標を使う。
 // 店は周りと同じ大きさの建物の一つとして描いてあり、看板で見分ける。位置を動かす時は絵の建物も確かめる。
+// 端の看板は指が届きにくいので、同じ建物の中で内側へ寄せる（#5959）。看板どうしは全体表示で指1本ぶん離す。
 // ここに無い行き先が地図に出る時（第5章だけの行き先など）は、その地域は 16:9 の絵と上の座標のまま出す（map.js の squareCovers）。
 const SQUARE_PINS = {
   // 橙須の従来版。高架駅の絵を使わない画面用。
@@ -50,47 +51,52 @@ const SQUARE_PINS = {
     tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
     minto: [26, 72], adam: [66, 80], axe_bar: [41, 77], c_station: [88, 80], ch5_to_tokyo: [12, 82],
   },
-  // 柚ヶ谷。駅裏に銭湯とTRPGバー。県大会ホールとC.STATIONは同じビルの別階。侠煙堂は路地の雑居ビル2階。
+  // 柚ヶ谷（#5959 で描き直し。asset_sources/map-cities-oblique-5959/）。高架の線路の裏に銭湯とボドゲカフェ、駅前に大きな交差点。
+  // 県大会ホールとC.STATIONは同じ建物で、右のガラス屋根がホール、左の棟がC.STATION。侠煙堂は大通りから一本入った雑居ビルの2階。
   widehanga: {
-    station: [31, 23.5], ch2_c_station: [68.5, 23.5], ch2_tournament_hall: [81.5, 19],
-    ch2_aquarium: [13.5, 42], ch2_shop: [50, 40.5], ch2_ageha: [83.5, 35],
-    ch2_sento: [35, 11.5], ch2_kumicho: [88, 50.5], ch2_rei: [54, 65.5],
-    rojiura_cinema: [28.5, 68.5], trpg_bar: [19.5, 13.5], ch5_lab: [12.5, 85],
+    station: [45.5, 34.5], ch2_c_station: [62.5, 36], ch2_tournament_hall: [73.7, 25.7],
+    ch2_aquarium: [24.6, 46.4], ch2_shop: [62.6, 55.4], ch2_ageha: [76.2, 47],
+    ch2_sento: [26, 30], ch2_kumicho: [75.2, 63.5], ch2_rei: [50, 64],
+    rojiura_cinema: [37.4, 72.2], trpg_bar: [38, 22.5], ch5_lab: [62.6, 72.2],
   },
-  // 東京。配送車は東京店の裏、空港バスは駅前。mukaiと奥の部屋・屋根裏は同じ木造店。雲窯は池へ抜ける路地。
+  // 東京（#5959 で描き直し）。れんがの高架ぞいに東京駅と池の公園、ジムはその高架下。配送車は東京店の裏の置き場、空港バスは駅前広場。
+  // mukaiと奥の部屋・屋根裏は同じ長い木造店で、奥の端に屋根裏の棟がある。雲窯は池へ抜ける通り。
   tokyo: {
-    home: [21, 30.5], shop: [33, 28], enmaku: [36.5, 53], saku: [36.5, 53],
-    mukai: [7.5, 53.5], room: [17.5, 51], attic: [17.5, 51], volk: [47.5, 73], steve: [17.5, 67.5],
-    club: [36, 84.5], gym: [85.5, 32], park: [67.5, 73], shrine: [86, 72.5], kumogama: [71, 54.5],
-    ch5_to_dubai: [53, 22.5],
+    home: [23.6, 47.8], shop: [25.1, 31.6], enmaku: [49.3, 48.3], saku: [49.3, 48.3],
+    mukai: [23.3, 66.8], room: [31, 58.3], attic: [31, 58.3], volk: [75.5, 63.6], steve: [50, 64],
+    club: [37.4, 71.9], gym: [65.9, 33.2], park: [59.8, 43.2], shrine: [72.5, 45.3], kumogama: [62.9, 56.9],
+    ch5_to_dubai: [36.2, 39.5],
   },
-  // ドバイ。屋敷の中庭と客間は左上、空港は東岸。砂漠へ向かう道は左下の橋を挟んだ両岸。
+  // ドバイ（#5959 で描き直し）。まっすぐなクリークの左の岸が旧市街、右の岸が街の中心・大会会場・空港、左下の角が砂漠。
+  // 屋敷の客間・中庭・主屋は同じ塀の中。宿とロビーは橋のたもと。FESTA は大会会場の前庭の出張ブース。
   dubai: {
-    ch4_dubai_inn: [21, 22], ch4_dubai_naru: [32, 31], ch4_dubai_tour_desk: [17.5, 46],
-    ch4_dubai_souq: [27, 56], ch5_dubai_souq: [27, 56], ch4_dubai_mosque: [39, 42], ch5_dubai_mosque: [39, 42],
-    ch4_dubai_creek: [55, 38], ch5_dubai_creek: [55, 38], ch4_dubai_longlong: [50, 75],
-    ch4_dubai_alley: [36, 81], ch5_dubai_alley: [36, 81], ch4_dubai_festa: [21, 75],
-    ch4_dubai_shop: [64, 81], ch5_dubai_shop: [64, 81], ch4_dubai_cafe: [79, 74], ch4_dubai_practice: [85, 52],
-    ch4_dubai_dunes: [7, 67], ch5_dubai_home: [90, 35], ch5_dubai_noor_desk: [17.5, 46],
-    ch5_dubai_sheikh: [21, 22], ch5_dubai_taiyo: [32, 31], ch5_dubai_guest: [10.5, 32],
+    ch4_dubai_inn: [46.9, 30.6], ch4_dubai_naru: [58.6, 30], ch4_dubai_tour_desk: [33.6, 68.2],
+    ch4_dubai_souq: [24.8, 49.3], ch5_dubai_souq: [24.8, 49.3], ch4_dubai_mosque: [38.5, 40.1], ch5_dubai_mosque: [38.5, 40.1],
+    ch4_dubai_creek: [47.7, 46.9], ch5_dubai_creek: [47.7, 46.9], ch4_dubai_longlong: [50, 64.4],
+    ch4_dubai_alley: [47.5, 75.9], ch5_dubai_alley: [47.5, 75.9], ch4_dubai_festa: [75, 75.4],
+    ch4_dubai_shop: [62.6, 56.2], ch5_dubai_shop: [62.6, 56.2], ch4_dubai_cafe: [75.2, 47.9], ch4_dubai_practice: [75.5, 62.9],
+    ch4_dubai_dunes: [22.8, 75.6], ch5_dubai_home: [78, 42], ch5_dubai_noor_desk: [33.6, 68.2],
+    ch5_dubai_sheikh: [41.4, 20.4], ch5_dubai_taiyo: [33.6, 29.4], ch5_dubai_guest: [21.8, 31],
   },
 };
-// 橙須の高架駅案01（#5515）。SHISHARKはアーケード東脇の青いひさしの店。配送車は問屋の裏手。
-// #5959: 端のスポットを内側へ寄せた。Dr.fookahは左上端から商店街（アーケード北側の店舗列）の中へ移し、
-// PEPPERMINTは絵に描かれた自店の建物の店先まで少し下げた（建物自体は元からその場所にある）。
-// ジム・休憩所・C.STATION・第5章の2点も端から内側へ寄せた。観音堂は本堂の屋根のまま（東の木立は屋根ではない）。
+// 橙須の高架駅の絵（#5515。#5959 でまっすぐな格子の街の斜め見下ろしに描き直した。asset_sources/map-osu-oblique-5959/）。
+// 右上は栄（北が右上。テレビ塔の南東にオアシス21、南西に観覧車）、左下は大須（観音堂・アーケード・瓦屋根の店）。
+// 押す店はすべて横20〜80%・縦20〜80%の内側に置き、端には線路・ドーム・テレビ塔・オアシス21と家並みだけを置く。
+// Dr.fookah と SHISHARK は商店街（アーケード）の交差点の角、tonari は観音堂のすぐ左、配送車は C.STATION の右の倉庫、博士への連絡は家の奥の通り。
+// 看板の足は、その店の屋根の上。どの2か所も全体表示で指1本ぶん（44px）以上離す（look_vertical.mjs の map-spots-easy-to-tap）。
 const OSU_STATION_PINS = {
-  shop: [59, 58], minto: [46, 20], cafe: [36, 32], choizap: [83.5, 34], axe_bar: [61.5, 40],
-  tonari: [16, 63], kannon: [29.5, 62], naru: [76, 62.5], adam: [34, 80], c_station: [57, 83.5], rest: [76, 83.5],
-  station: [23, 39], shishark: [48.5, 62.5],
-  ch5_to_tokyo: [27.5, 23.5], ch5_call: [84.5, 74.5],
+  station: [22.5, 20.6], minto: [50, 25.8], choizap: [75.7, 24],
+  cafe: [37.2, 33.2], shishark: [50, 41.7], tonari: [24.8, 41.3],
+  kannon: [38.4, 45.6], shop: [63, 48.8], naru: [75.2, 41.6],
+  axe_bar: [37.4, 65.9], adam: [24.8, 74.8], c_station: [49.1, 72.2],
+  rest: [75.2, 72], ch5_to_tokyo: [61.7, 65.8], ch5_call: [75.8, 57],
 };
-// 出張先は依頼の内容によらず、商店街の南東に置く。
+// 出張先は依頼の内容によらず、配送の倉庫の向かいにある横長のビルに置く。
 export const osuStationPinPosition = (id, destinationType) =>
-  destinationType === "work" ? [66, 73] : OSU_STATION_PINS[id];
+  destinationType === "work" ? [62, 79] : OSU_STATION_PINS[id];
 
 // ラクダの行き先は、レース（ミニゲーム）の時は砂漠へ出る道、Dr.fookah の店先で会う時はその店の前
-const SQUARE_CAMEL = { game: [9, 83], meeting: [64, 63] };
+const SQUARE_CAMEL = { game: [35.3, 79.6], meeting: [62, 70.6] };
 
 // 東京の再訪でも、同じ店や公園は同じ位置に置く。
 const TOKYO_PINS = {

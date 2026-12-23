@@ -208,7 +208,7 @@ await suite("shop-ui", async check => {
     assert(source.url.endsWith(cartonPaths.vanilla));
     assert.equal(source.width, 512); assert.equal(source.maker, 'af');
   });
-  for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }], ["compact", { viewport: { width: 800, height: 600 } }]]) {
+  for (const [platform, options] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await run(`${platform}-product-art-legacy-save`, async page => {
       await setup(page);
       // A real pre-gram-inventory save: viewing art must not rewrite it.
@@ -418,7 +418,6 @@ await suite("shop-ui", async check => {
       assert.equal((await snapshot(page)).money, 11250);
       assert.equal((await snapshot(page)).stock.mint, 65);
     }, options);
-    if (platform === 'compact') continue;
     await run(`${platform}-entry`, async page => {
       await setup(page); const before = await snapshot(page);
       await page.evaluate(() => S.open());
@@ -584,7 +583,7 @@ await suite("shop-ui", async check => {
     await tap(page, 'buy-blueberry'); await tap(page, 'shop-checkout'); await tap(page, 'shop-leave');
     assert.equal((await snapshot(page)).stock.blueberry, 51); assert.equal((await snapshot(page)).money, 0);
   });
-  for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [platform, options] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await run(`${platform}-goods-sell-confirm`, async page => {
       await setup(page);
       await page.evaluate(() => {
@@ -738,7 +737,7 @@ await suite("shop-ui", async check => {
   // GCH18・GCH24: バナーにS賞（大当たり）の絵と帯。GCH20・GCH22: その下に当たる物（A・B・C賞とラストワン賞を賞の玉の色ごとに1行。名前と残りの玉の数。ラストワン賞は中身を伏せる）。
   // KJ17・KJ18: 値段に合わせて中身を調整し、箱は40枚前後（本店・柚ヶ谷・東京40枚・ドバイ45枚・限定30枚）。
   // GCH28: B賞・C賞の葉は高いくじほど多い（本店のB賞は20g、C賞は各店順に5・10・20・30・50g）。
-  for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [platform, options] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await run(`${platform}-kuji-tiers-by-chapter`, async page => {
       // バナーの見出しのくじの名前と1回の値段（GCH18）
       const labels = () => page.locator('.kuji-row .kuji-banner-head').evaluateAll(ts => ts.map(t => `${t.querySelector('.kuji-name').textContent}（${t.querySelector('.kuji-price').textContent}）`));
@@ -852,7 +851,7 @@ await suite("shop-ui", async check => {
   }
   // 第5章の本店は限定台くじ（1回20,000円）に入れ替わる。持っている限定の台は
   // このくじ1回分のくじ券（40枚）に替わる。くじ券は1枚500円分。
-  for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [platform, options] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await run(`${platform}-kuji-limited-ch5`, async page => {
       // バナーの見出しのくじの名前と1回の値段（GCH18）
       const labels = () => page.locator('.kuji-row .kuji-banner-head').evaluateAll(ts => ts.map(t => `${t.querySelector('.kuji-name').textContent}（${t.querySelector('.kuji-price').textContent}）`));

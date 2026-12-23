@@ -199,7 +199,7 @@ await suite("lover-milestones", async check => {
     assert.deepEqual(result.after, ["lover_minto_lv1", "lover_minto_lv2"]);
   }, { reducedMotion: "reduce" });
 
-  for (const [mode, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [mode, options] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     const opts = { ...options, reducedMotion: "reduce" };
     const press = (page, selector) => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
 

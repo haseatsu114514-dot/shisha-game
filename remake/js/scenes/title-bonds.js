@@ -81,7 +81,7 @@ function showBonds(owner, headline) {
       all,
       heartList(owner),
     ].filter(Boolean));
-    const dialog = el("div.gal.gal-digest-book.gal-bonds", { role: "dialog", "aria-modal": "true", "aria-label": "交流の記録" }, [
+    const dialog = el("div.gal.gal-awards-menu.gal-digest-book.gal-bonds", { role: "dialog", "aria-modal": "true", "aria-label": "交流の記録" }, [
       el("div.gal-head", [
         el("h2", { text: "交流の記録" }),
         headline ? el("span.gal-guest-count", { text: headline, dataset: { test: "title-bonds-save" } }) : null,
@@ -89,7 +89,7 @@ function showBonds(owner, headline) {
       ].filter(Boolean)),
       body,
     ]);
-    const overlay = el("div.gal-overlay.gal-album", { dataset: { test: "title-bonds" } }, [dialog]);
+    const overlay = el("div.gal-overlay", { dataset: { test: "title-bonds" } }, [dialog]);
 
     function close(result, { quiet = false } = {}) {
       document.removeEventListener("keydown", onKey, true);

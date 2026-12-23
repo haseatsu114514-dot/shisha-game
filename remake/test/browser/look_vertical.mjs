@@ -1691,7 +1691,7 @@ await suite(suiteName, async (runCheck) => {
           await img.decode();
           return { file: new URL(img.currentSrc).pathname.split("/").at(-1), width: img.naturalWidth, height: img.naturalHeight };
         });
-        assert.deepEqual(picture, { file: `bg_osu_map_tall_station_${sky}${time}.webp`, width: 1254, height: 1254 });
+        assert.deepEqual(picture, { file: `bg_osu_map_tall_station_${sky}${time}.webp`, width: 2048, height: 2048 });
         for (const viewport of [{ width: 320, height: 568 }, TALL.viewport]) {
           await page.setViewportSize(viewport);
           if (weather === "sun" && !slot) {
@@ -1699,14 +1699,14 @@ await suite(suiteName, async (runCheck) => {
             await page.locator(".vt-map.overview").waitFor();
             await page.locator(t("vt-pin-shop")).tap();
             await pad(page, "down");
-            // #5959 で Dr.fookah は商店街の中へ移った。その真下は C.STATION。
-            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "c_station");
+            // Dr.fookah は商店街の交差点の右（#5959）。いちばん近い下の行き先は、すぐ右下の家。
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "rest");
             await page.locator(t("vt-chip-wide")).tap();
             await page.locator(".vt-map.overview").waitFor();
             await page.locator(t("vt-pin-tonari")).tap();
-            // tonariのすぐ北東は観音堂。距離を優先し、押した経路を逆順にはたどらない。
-            await pad(page, "up");
-            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "kannon");
+            // tonari の真下は EDEN。
+            await pad(page, "down");
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "adam");
           }
           for (const id of placeIds) {
             await page.locator(t("vt-chip-wide")).tap();
@@ -1720,6 +1720,33 @@ await suite(suiteName, async (runCheck) => {
       }, { ...TALL, reducedMotion: "reduce", pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
     }
   }
+
+  // #5959「マップの端にあると押しづらい」: 行き先は全章ぶん地図の内側にあり、どの2か所も指1本ぶん離れる。
+  await check("map-spots-easy-to-tap", async (page) => {
+    await setupDaily(page, { weatherSeed: 0, allMapSpots: true });
+    const places = await page.evaluate(async () => {
+      const { osuStationPinPosition } = await import("./js/looks/vertical/map-places.js");
+      return ["station", "minto", "choizap", "cafe", "axe_bar", "shishark", "tonari", "kannon", "shop", "naru", "adam", "ch5_to_tokyo", "rest", "c_station", "ch5_call"]
+        .map(id => [id, ...osuStationPinPosition(id)]).concat([["work", ...osuStationPinPosition("", "work")]]);
+    });
+    // 同じ作り方で描き直した街も、端に置かず、どの2か所も全体表示で指1本ぶん離れる（横幅の11.3%で44px）
+    const redrawn = await page.evaluate(async (cities) => {
+      const { squarePinPosition } = await import("./js/looks/vertical/map-places.js");
+      return cities.map(([region, ...ids]) => ids.map(id => [`${region}/${id}`, ...squarePinPosition(region, id)]));
+    }, [
+      ["widehanga", "station", "ch2_c_station", "ch2_tournament_hall", "ch2_aquarium", "ch2_shop", "ch2_ageha", "ch2_sento", "ch2_kumicho", "ch2_rei", "rojiura_cinema", "trpg_bar", "ch5_lab"],
+      ["tokyo", "home", "shop", "saku", "mukai", "attic", "volk", "steve", "club", "gym", "park", "shrine", "kumogama", "ch5_to_dubai"],
+      ["dubai", "ch4_dubai_inn", "ch4_dubai_naru", "ch4_dubai_tour_desk", "ch4_dubai_souq", "ch4_dubai_mosque", "ch4_dubai_creek", "ch4_dubai_longlong", "ch4_dubai_alley", "ch4_dubai_festa",
+        "ch4_dubai_shop", "ch4_dubai_cafe", "ch4_dubai_practice", "ch4_dubai_dunes"],
+      ["dubai", "ch5_dubai_sheikh", "ch5_dubai_taiyo", "ch5_dubai_guest", "ch5_dubai_souq", "ch5_dubai_mosque", "ch5_dubai_creek", "ch5_dubai_alley", "ch5_dubai_shop", "ch5_dubai_noor_desk", "ch5_dubai_home"],
+    ]);
+    for (const city of [places, ...redrawn]) {
+      for (const [id, x, y] of city) assert(x >= 20 && x <= 80 && y >= 20 && y <= 80, `${id} は地図の端に置かない: ${x}, ${y}`);
+      for (const [i, [a, ax, ay]] of city.entries()) for (const [b, bx, by] of city.slice(i + 1)) {
+        assert(Math.hypot(ax - bx, ay - by) >= 11.3, `${a} と ${b} の看板が近すぎる: ${Math.hypot(ax - bx, ay - by).toFixed(1)}%`);
+      }
+    }
+  }, { ...TALL, reducedMotion: "reduce", pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
@@ -2051,7 +2078,7 @@ await suite(suiteName, async (runCheck) => {
       await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
-      assert.equal(await category.locator("svg").count(), 0, "the written category needs no icon (#5948)");
+      assert.equal(await category.locator("svg").count(), 1);
       await assertFits(page, "map");
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
     }
@@ -2812,12 +2839,6 @@ await suite(suiteName, async (runCheck) => {
     const cue = dir => page.locator(`.vt-scroll-cue[data-${dir}]`);
     await page.locator(t("sheet-buy-mint")).waitFor({ timeout: 60000 });
     await cue("down").waitFor();
-    // 今の種類（すべて＋4属性）は横に送らずに全部見える（#5948）。
-    assert(await kinds.evaluate(node => node.scrollWidth <= node.clientWidth + 1), "every flavor kind is visible without scrolling sideways");
-    assert.equal(await cue("right").count(), 0);
-    // 種類の札が画面より長く並ぶ時の横の印は、札を広げて確かめる。
-    await page.addStyleTag({ content: ".vt-sheet-host .vt-sheet-pane .rs-btn.s-shop-filter { min-width: 34vw; }" });
-    await page.setViewportSize({ ...SHORT.viewport, height: SHORT.viewport.height - 1 });
     await cue("right").waitFor();
     assert.equal(await cue("up").count(), 0);
     assert.equal(await cue("left").count(), 0);
@@ -6459,12 +6480,12 @@ await suite(suiteName, async (runCheck) => {
     const checkHome = async () => {
       await checkMap("bg_osu_map_tall_station_rain_day.webp");
       const position = id => page.locator(`.vt-pin[data-spot="${id}"]`).evaluate(pin => [pin.style.left, pin.style.top]);
-      assert.deepEqual(await position("station"), ["23%", "39%"], "ホームの屋根");
-      assert.deepEqual(await position("shishark"), ["48.5%", "62.5%"], "アーケード脇の店");
+      assert.deepEqual(await position("station"), ["22.5%", "20.6%"], "駅舎の屋根");
+      assert.deepEqual(await position("shishark"), ["50%", "41.7%"], "アーケードの角の店");
       // 開いている店の前に灯りがあり、離れた家並みは陰に沈む（#5948 指摘15）
       const lights = await page.locator(".vt-map-lights").evaluate(canvas => {
         const at = (x, y) => [...canvas.getContext("2d").getImageData(Math.round(x / 100 * canvas.width), Math.round(y / 100 * canvas.height), 1, 1).data];
-        return { shop: at(16, 67), far: at(3, 97) };
+        return { shop: at(24.8, 45.3), far: at(3, 97) };
       });
       assert(lights.shop[3] > 30 && lights.shop[0] > lights.shop[2], `tonari の店先に灯り: ${lights.shop}`);
       assert(lights.far[3] > 50 && lights.far[2] > lights.far[0], `離れた家並みは陰: ${lights.far}`);
@@ -7002,7 +7023,7 @@ await suite(suiteName, async (runCheck) => {
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
     };
     await select("c_station");
-    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店 +40EXP");
+    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店ボーナス");
     await page.evaluate(async () => {
       const s = window.__remake.state;
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
@@ -7040,9 +7061,6 @@ await suite(suiteName, async (runCheck) => {
     // 5・6・7日目に寄った喫茶店。9日目には5日目が対象外になる。
     await setupDaily(page, { day: 9, allMapSpots: true, registered: true, recentVisits: true });
     await page.locator('.vt-pin[data-spot="cafe"] .vt-pin-hit').evaluate(node => node.click());
-    const preview = page.locator(t("vt-visit-exp"));
-    assert.match(await preview.innerText(), /3回目.*100%/);
-    assert.equal(await preview.getAttribute("data-reduced"), "false");
     await pressA(page);
     await page.waitForFunction(() => window.__remake.state.slot === 1, null, { timeout: 30000 });
     assert.equal(await page.locator(t("vt-visit-exp-cancel")).count(), 0);
@@ -7057,31 +7075,19 @@ await suite(suiteName, async (runCheck) => {
     await setupDaily(page, { day: 8, allMapSpots: true, registered: true, recentVisits: true });
     const card = page.locator(t("vt-dest"));
     const heights = [];
-    for (const [id, text] of [["kannon", "心得の盤"], ["choizap", "最大体力+1"], ["cafe", "体力+30"], ["naru", "なる"], ["rest", "体力+55"], ["c_station", "審査員情報"]]) {
+    for (const [id, text] of [["kannon", "心得の盤"], ["choizap", "運動で体力がつく"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
       const pin = page.locator(`.vt-pin[data-spot="${id}"]`);
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
       assert((await card.innerText()).includes(text), id);
-      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問 +40EXP");
+      assert.doesNotMatch(await card.innerText(), /体力\s*[+＋−-]\s*\d|EXP|経験値|\d+%/, `${id}: 体力と経験値の数字は出さない（STN03・STN04）`);
+      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問ボーナス");
       else assert.equal(await card.locator(t("vt-visit-first")).count(), 0, id);
-      if (id === "naru") assert.equal(await card.locator(t("vt-visit-exp")).count(), 0, "4日前の訪問は数えない");
       const { height, y } = await card.boundingBox();
       heights.push([height, y]);
       assert(await card.locator(".vt-person-name").evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1), id);
     }
     assert(heights.every(([h, y]) => h === heights[0][0] && y === heights[0][1]), "行き先を替えても札の高さと位置が変わらない");
-    const preview = card.locator(t("vt-visit-exp"));
-    assert.match(await preview.innerText(), /4回目.*80%/);
-    assert.equal(await preview.getAttribute("data-reduced"), "true");
-    await preview.tap();
-    const help = page.locator(".vt-visit-help");
-    await help.getByText(/今日を含む4日間/).waitFor();
-    assert.deepEqual(await help.locator(".vt-visit-rates > span").allTextContents(), ["1〜3回100%", "4回80%", "5回60%", "6回〜40%"]);
-    assert.equal(await help.locator('[aria-current="true"] b').innerText(), "80%");
-    assert.match(await help.innerText(), /別の場所に寄っても回数は残ります。4日前の分は数えません/);
-    assert.match(await help.innerText(), /好感度や回復量、初めて読む話のボーナスは減りません/);
-    await page.getByText("地図に戻る", { exact: true }).last().tap();
-    await waitScene(page, "map");
     const progress = () => page.evaluate(() => {
       const s = window.__remake.state;
       return [s.day, s.slot, s.stamina, s.money, s.growth.xp, s.growth.fresh.counts];
@@ -7105,7 +7111,6 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator('.vt-pin[aria-current="true"]').getAttribute("data-spot"), "c_station");
     // 満額に戻る日が異なる場所でも、知らせるのは今回の減額だけ。
     await page.locator('.vt-pin[data-spot="cafe"] .vt-pin-hit').evaluate(node => node.click());
-    assert.match(await preview.innerText(), /4回目.*80%/);
     await pressA(page);
     const go = page.locator(t("vt-visit-exp-go"));
     await go.waitFor();

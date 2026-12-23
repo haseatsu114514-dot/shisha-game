@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { onlyPart } from "./browser/part.mjs";
 
 const source = fs.readFileSync(new URL("./browser/ch1_eve.mjs", import.meta.url), "utf8");
 const callbacks = new Map();
@@ -19,7 +20,7 @@ await mod.link(name => {
     : name === "./support.mjs" ? {
       suite: async (_name, register) => register(async (name, fn) => callbacks.set(name, fn)),
       assertFits: async () => {},
-    } : null;
+    } : name === "./part.mjs" ? { onlyPart } : null;
   assert(exports, `Unexpected dependency: ${name}`);
   return new vm.SyntheticModule(Object.keys(exports), function () {
     for (const [key, value] of Object.entries(exports)) this.setExport(key, value);

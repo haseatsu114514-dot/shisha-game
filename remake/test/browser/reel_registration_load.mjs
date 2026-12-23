@@ -99,7 +99,7 @@ async function receiptToIntro(page, touch) {
   }
   assert.fail('Actual C.STATION receipt did not reach installation intro');
 }
-async function readIntro(page, touch, keyboard = false) {
+async function readIntro(page, touch, keyboard = false, twice = false) {
   const intro = page.getByRole('dialog', { name: 'MOKUMOKUココタンの説明' });
   await intro.waitFor();
   const next = intro.locator('[data-test="reel-intro-next"]');
@@ -114,12 +114,13 @@ async function readIntro(page, touch, keyboard = false) {
   }
   // A stale receipt input, a double click or a held key must leave the auto-spin line visible.
   assert.match(await intro.locator('.ri-text').innerText(), /オレはココタン！.*インストール完了だぜッ！/);
-  if (touch) await next.tap();
+  if (twice) await next.dblclick();
+  else if (touch) await next.tap();
   else if (keyboard) {
     await page.keyboard.down('Enter');
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
-  } else await next.dblclick();
+  } else await next.click();
   assert.equal(await intro.locator('.ri-title').innerText(), 'オレが光ったらボーナス！');
   assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*勝手に1回転.*メニューの「スロノート」で見られるぜ！/);
   assert.equal(await page.evaluate(async () =>
@@ -178,6 +179,19 @@ async function snapshot(page) {
   });
 }
 
+// 受付を終えた時点の本物のセーブ。境界ごとに DAY2 の朝から遊び直さず、これを読み込んで同じ所から始める。
+let receiptStorage = null;
+async function startAtReceipt(page, touch) {
+  if (!receiptStorage) {
+    await startDay2(page, touch);
+    receiptStorage = { gain: structuredClone(errandGain), items: await page.evaluate(() => Object.entries(localStorage)) };
+    return;
+  }
+  errandGain = structuredClone(receiptStorage.gain);
+  await page.evaluate(items => { localStorage.clear(); for (const [key, value] of items) localStorage.setItem(key, value); }, receiptStorage.items);
+  await loadTitle(page, touch);
+  await page.locator('[data-test="reel-intro"]').waitFor();
+}
 async function startDay2(page, touch) {
   await page.evaluate(async () => {
     const core = await import('./js/core/state.js');
@@ -272,11 +286,11 @@ await suite('reel-registration-load', async check => {
     assert(await page.locator('.map:not(.done)').isVisible());
   }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
 
-  for (const touch of [false, true]) for (const boundary of cases) {
-    const label = `${touch ? 'touch' : 'pc'}-${boundary}`;
+  for (const boundary of cases) {
+    const touch = true, label = `touch-${boundary}`;
     await check(label, async page => {
       errandGain = emptyGain();
-      await startDay2(page, touch);
+      await startAtReceipt(page, touch);
       const receipt = await snapshot(page);
       assert.equal(receipt.registered, true);
       assert.equal(receipt.pendingFirst, true);
@@ -347,7 +361,7 @@ await suite('reel-registration-load', async check => {
         assert.deepEqual(during.stats, beforeLoad.stats);
         assert.equal(during.growthXp, beforeLoad.growth?.xp || 0, 'Paid EXP before explanation finished');
         assert.equal(await page.locator('.spot-pin.guide[data-spot="minto"]').isVisible(), false);
-        await readIntro(page, touch);
+        await readIntro(page, touch, false, boundary === 'explanation-interrupted');
       }
       if (boundary === 'explanation-interrupted') {
         // A second real interruption: the resumed intro finished and the first draw was committed,
@@ -412,7 +426,7 @@ await suite('reel-registration-load', async check => {
       await noonMapNext(page, touch);
       assert.deepEqual(await snapshot(page), after, 'Repeat production LOAD changed rewards/bookkeeping');
       summaries.push({ label, checkpoint: boundary === 'explanation-interrupted' ? 'actual receipt' : 'isolated boundary', after });
-    }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
+    }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   }
 });
 fs.mkdirSync(artifacts, { recursive: true });

@@ -44,19 +44,15 @@
   }
   /* Same width, height cap and design units as look-vertical.css .vt-shell. */
   & {
-    /* 地と札は本編と同じ紫。斧らしさは、斜めの切り口と朱の一筋に残す（#5529・#5948）。
-       琥珀はその画面でいちばん押してほしい札と、自分の得点だけ。 */
-    --ink: #211236;
-    --plate: #3d2569;
-    --paper: #fffef9;
-    --gold: #ffb032;
-    --ember: #e8532a;
+    --ink: #150c08;
+    --gold: #ffc05d;
+    --edge: #fff2ca;
     --cut: polygon(3.5% 0, 100% 0, 96.5% 100%, 0 100%);
-    --slash: linear-gradient(113deg, var(--ember) 7%, transparent 7.2%);
-    /* 青い的と得点の印は水色、選択中の札は薄紫。 */
+    --dots: radial-gradient(#1e0b0855 22%, transparent 25%) 0 0 / calc(.5 * var(--ax)) calc(.5 * var(--ax));
+    /* 青い的と得点の印は水色、選択中の札は琥珀色。 */
     --ice: #70edff;
     --lav: #c3b0ff;
-    background: var(--ink);
+    background: #0b0806;
     color: white;
     font-family: var(--font, "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif);
     font-weight: 800;
@@ -122,7 +118,7 @@
   }
   .home {
     --menu-h: max(38%, calc(32.8 * var(--ax)));
-    background: var(--ink);
+    background: #1c0d0a;
     /* 短い画面でもマキの案内と4つの選択肢を先に確保する。 */
     .menu {
       grid-template-rows: auto 1fr 1fr 1fr 1fr;
@@ -143,7 +139,7 @@
       font-size: calc(1.51 * var(--ax));
       color: var(--ink);
       border-color: var(--ink);
-      box-shadow: 0 .2em var(--ember), 0 .34em var(--ink);
+      box-shadow: 0 .2em #eb5a23, 0 .34em var(--ink);
       transform: rotate(-1.2deg);
     }
     .ar-speech strong {
@@ -151,6 +147,7 @@
       left: -.5em;
       font-size: 1em;
       padding: .14em .8em;
+      background: #9f2412;
     }
     .ar-speech .ar-next { display: none; }
     .ar-speech::before, .ar-speech::after {
@@ -177,8 +174,9 @@
     .square {
       width: calc(5.4 * var(--ax));
       height: calc(5.4 * var(--ax));
-      border-radius: 2px;
-      background: #211236e6;
+      border-radius: .4em;
+      background: #200f09e6;
+      border: 1px solid #ffc05db0;
     }
   }
   .topbar {
@@ -203,7 +201,7 @@
     inset: 0 0 var(--menu-h);
     overflow: hidden;
     background:
-      linear-gradient(transparent 38%, #21123687 65%, var(--ink) 100%),
+      linear-gradient(transparent 38%, #10071987 65%, #190a0e 100%),
       radial-gradient(ellipse at 48% 35%, #ef831e99, #af171453 46%, #2a0a25af),
       url(lane.webp) center 37% / 131% auto;
   }
@@ -226,7 +224,7 @@
   .cover canvas.cover-axe {
     top: 6%;
     height: auto;
-    filter: drop-shadow(0 calc(.8 * var(--ax)) calc(.3 * var(--ax)) #150a24dd);
+    filter: drop-shadow(0 calc(.8 * var(--ax)) calc(.3 * var(--ax)) #1a0d1ddd);
   }
   .logo {
     width: min(87%, 40cqh);
@@ -245,10 +243,11 @@
     position: absolute;
     right: 9%;
     bottom: 1%;
-    background: var(--ink);
+    background: linear-gradient(#180e08a3, #100b09bf), url(materials.webp) center 1% / 100% 340% no-repeat;
+    border: calc(0.18 * var(--ax)) solid #ffda83;
     padding: calc(0.18 * var(--ax)) calc(1 * var(--ax)) calc(0.3 * var(--ax)) calc(1.5 * var(--ax));
-    box-shadow: calc(0.24 * var(--ax)) calc(0.3 * var(--ax)) var(--ember);
-    color: var(--paper);
+    box-shadow: calc(0.24 * var(--ax)) calc(0.3 * var(--ax)) #87360e;
+    color: #fff0c0;
     font-size: calc(1.8 * var(--ax));
     letter-spacing: 0.26em;
     line-height: 1.2;
@@ -262,29 +261,36 @@
     height: var(--menu-h);
     display: grid;
     padding-inline: calc(1.9 * var(--ax));
-    background: var(--ink);
-    border-top: calc(.3 * var(--ax)) solid var(--ember);
+    background:
+      linear-gradient(105deg, #1b0a08d6 60%, #59170977),
+      url(materials.webp) center top / cover;
   }
   /* 札だけを斜めに切り、タップ範囲とキーボードの枠は四角のまま保つ。 */
   .playbtn, .action, .lineup h2, dialog h2 {
     position: relative;
     isolation: isolate;
-    &::before {
+    filter: drop-shadow(0 calc(.28 * var(--ax)) #100703);
+    &::before, &::after {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: -1;
-      background: var(--face, var(--plate));
+      z-index: -2;
+      background: var(--edge);
       clip-path: var(--cut);
       pointer-events: none;
+    }
+    &::after {
+      inset: calc(.23 * var(--ax)) calc(.3 * var(--ax));
+      z-index: -1;
+      background: var(--face, #27110b);
     }
   }
   .lineup h2, dialog h2 {
     --cut: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
-    --face: var(--ink);
+    --face: linear-gradient(113deg, #bb2c13 10%, #180c08 10.5% 89%, transparent 89.5%), var(--dots), #ce3d12;
     padding: .26em 1.1em;
     transform: rotate(-3deg);
-    filter: drop-shadow(.1em .14em var(--ember));
+    filter: drop-shadow(.1em .14em #ce3d12) drop-shadow(.06em .1em #0c0502);
   }
   .playbtn {
     display: flex;
@@ -295,11 +301,13 @@
     font-size: calc(2 * var(--ax));
     font-weight: 1000;
     padding: 0 var(--ax);
-    text-shadow: none;
-    color: var(--paper);
+    text-shadow: 0 2px 3px black;
+    color: white;
   }
   .menu .playbtn {
     min-height: 0;
+    --edge: #de995c;
+    --face: linear-gradient(113deg, #7d2619aa 25%, #38150f 25.5%, #200e09 82%, #552212 82.5%), var(--dots), #c73815;
     font-size: calc(2.1 * var(--ax));
     letter-spacing: 0.04em;
     padding: 0 calc(2.4 * var(--ax)) calc(0.15 * var(--ax));
@@ -311,10 +319,13 @@
     aspect-ratio: 1;
     left: calc(2.3 * var(--ax));
     background: url(badges.svg) center top/100% 300% no-repeat;
+    filter: drop-shadow(0 calc(0.2 * var(--ax)) calc(0.1 * var(--ax)) #160b08a6);
   }
   .playbtn.primary {
-    --face: var(--slash), var(--gold);
+    --edge: #fff4cb;
+    --face: linear-gradient(113deg, #ff7629a6 24%, #ffda80 24.5%, #ffaf36 82%, #ff8624 82.5%), var(--dots), #ff9a28;
     color: var(--ink);
+    text-shadow: 0 1px #ffeeb5;
   }
   .menu .primary {
     font-size: calc(2.3 * var(--ax));
@@ -338,13 +349,13 @@
     font: inherit;
     font-size: calc(1.5 * var(--ax));
     letter-spacing: 0;
-    color: var(--lav);
+    color: var(--gold);
   }
   .menu .playbtn svg {
     width: calc(2.15 * var(--ax));
     position: absolute;
     right: calc(2.5 * var(--ax));
-    color: var(--lav);
+    color: var(--gold);
   }
   .menu .primary :is(svg, small) {
     color: var(--ink);
@@ -354,14 +365,16 @@
     justify-content: center;
     align-items: center;
     gap: calc(1 * var(--ax));
-    color: var(--paper);
+    color: #ffe6b2;
     font-size: calc(1.6 * var(--ax));
+    text-shadow: 0 calc(0.2 * var(--ax)) #130b07;
   }
   .lesson img {
     height: min(5.4cqh, calc(4.4 * var(--ax)));
     aspect-ratio: 1;
-    background: var(--lav);
+    background: #b56128;
     border-radius: 50%;
+    border: calc(0.16 * var(--ax)) solid #ffc16d;
   }
   .lesson svg {
     width: calc(1.7 * var(--ax));
@@ -381,8 +394,8 @@
     flex-direction: column;
     align-items: stretch;
     background:
-      linear-gradient(#211236c0, #21123630 20%, #21123616 50%, var(--ink) 82%),
-      var(--ink) url(lane.webp) center / 100% 100%;
+      linear-gradient(#100712b0, #160d0930 20%, #10071116 50%, #10051eef 82%),
+      #130b08 url(lane.webp) center / 100% 100%;
     padding: 0 0 calc(1.2 * var(--ax));
     text-align: center;
     overflow: clip;
@@ -399,7 +412,7 @@
       font-size: calc(2.65 * var(--ax));
       margin-top: 9cqh;
       letter-spacing: .06em;
-      color: var(--paper);
+      color: #ffebba;
     }
     .rivals {
       flex: 1;
@@ -425,7 +438,7 @@
         inset: auto 8% 6%;
         padding: .25em .35em;
         clip-path: var(--cut);
-        background: var(--ink);
+        background: #190c09ef;
         text-align: center;
         font-size: calc(2.2 * var(--ax));
         text-shadow: var(--shadow);
@@ -433,9 +446,9 @@
       [aria-pressed="true"] {
         filter: none;
         z-index: 1;
-        color: var(--lav);
-        > img, .avatar { scale: 1.09; }
-        strong { color: var(--ink); background: var(--lav); text-shadow: none; }
+        color: var(--gold);
+        > img, .avatar { scale: 1.09; filter: drop-shadow(0 0 var(--ax) #ffbf5c99); }
+        strong { color: var(--ink); background: var(--gold); text-shadow: none; }
         strong::before { content: "✓ "; }
       }
     }
@@ -473,7 +486,7 @@
       align-content: center;
       margin: calc(1.7 * var(--ax)) 0;
       padding-inline: calc(2.5 * var(--ax));
-      background: #211236d9;
+      background: linear-gradient(transparent, #100518cf 16% 84%, transparent);
       p {
         text-align: left;
         padding: 0 0 var(--ax) calc(6 * var(--ax));
@@ -502,12 +515,13 @@
           position: absolute;
           inset: 0;
           z-index: -1;
-          background: var(--lav);
+          background: var(--gold);
+          box-shadow: inset 0 -.22em #e6571d;
           clip-path: var(--cut);
         }
       }
       select {
-        background: var(--plate);
+        background: #11051a99;
         border: 0;
         box-shadow: none;
       }
@@ -558,13 +572,13 @@
     translate: -50% -36.3%;
     z-index: -1;
     background:
-      linear-gradient(90deg, #211236a8, transparent 31% 69%, #211236a8),
-      linear-gradient(transparent 62%, var(--ink) 98%),
-      var(--ink) url(lane.webp) center / 100% 100% no-repeat;
+      linear-gradient(90deg, #110907a8, transparent 31% 69%, #110907a8),
+      linear-gradient(transparent 62%, #0b0806 98%),
+      #130b08 url(lane.webp) center / 100% 100% no-repeat;
   }
   .hud {
     height: calc(8 * var(--ax));
-    background: linear-gradient(#211236f2, #21123699 65%, transparent);
+    background: linear-gradient(#120904ea, #1a0f0b88 65%, transparent);
     display: grid;
     grid-template-columns: 5fr 8fr 11fr 8fr 5fr;
     align-items: center;
@@ -639,12 +653,16 @@
     place-items: center;
     flex: 1;
     height: calc(2.4 * var(--ax));
-    background: #211236cf;
-    border-radius: 2px;
+    background: #140c08cf;
+    box-shadow:
+      inset 0 calc(0.15 * var(--ax)) calc(0.36 * var(--ax)) #0f0703,
+      0 calc(0.12 * var(--ax)) #a17442;
+    border: 1px solid #684629;
+    border-radius: calc(0.2 * var(--ax));
     font:
       italic 1000 calc(1.52 * var(--ax)) / 1 Arial,
       sans-serif;
-    color: var(--paper);
+    color: #fff1d1;
   }
   .slots i:nth-of-type(6) {
     margin-left: calc(0.25 * var(--ax));
@@ -652,6 +670,8 @@
   .slots .now {
     background: var(--gold);
     color: var(--ink);
+    border-color: #fff6b6;
+    box-shadow: 0 0 calc(1 * var(--ax)) #ffb12066;
   }
   i.red {
     color: #ff6876;
@@ -756,12 +776,12 @@
     width: min(106%, 50cqh);
     transform-origin: 48% 81%;
     mask-image: linear-gradient(black 74%, transparent 99%);
-    filter: drop-shadow(.2em .28em .34em #150a24ab);
+    filter: drop-shadow(.2em .28em .34em #351704ab);
   }
   [data-actor="opponent"] .play:is([data-phase="cpu"], [data-phase="flight"]) {
     .dialogue::after {
       top: 70%;
-      background: linear-gradient(transparent, #211236ba 65%, var(--ink));
+      background: linear-gradient(transparent, #150b06ba 65%, #0d0603ef);
     }
     .bubble, .advice { translate: 0 calc(8 * var(--ax)); }
   }
@@ -777,7 +797,7 @@
     content: "";
     position: absolute;
     inset: 40% 0 calc(-1 * var(--foot));
-    background: linear-gradient(transparent, #211236cf 39%, var(--ink) 62%);
+    background: linear-gradient(transparent, #100616cf 39%, #110515e3 68%, #09040e);
   }
   .bubble, .solo > div {
     position: relative;
@@ -962,7 +982,7 @@
     position: relative;
     text-align: center;
     font-size: calc(1.47 * var(--ax));
-    color: var(--paper);
+    color: #fff1cf;
   }
   /* The ticks span the same ±1.2 radii as the moving line. */
   .rail {
@@ -1010,17 +1030,18 @@
   }
   .action {
     grid-area: 3 / 1;
-    --face: var(--slash), var(--gold);
+    --edge: var(--gold);
+    --face: linear-gradient(113deg, transparent 12%, #8e2412 12.5%, #52180c 86%, transparent 86.5%), var(--dots), #c53a12;
     touch-action: none;
     font-size: calc(2.3 * var(--ax));
     letter-spacing: .06em;
     gap: var(--ax);
-    color: var(--ink);
+    color: #fff7df;
   }
-  .play .action, .lineup .action, dialog .action { text-shadow: none; }
   .action svg {
     width: calc(3 * var(--ax));
     height: calc(3 * var(--ax));
+    color: var(--gold);
   }
   .play:is([data-phase="cpu"], [data-phase="flight"]) .action { visibility: hidden; }
   .play:is([data-phase="cpu"], [data-phase="flight"], [data-phase="result"]) .advice { grid-row: 1; }
@@ -1036,7 +1057,7 @@
   .play[data-phase="power"] .action {
     svg { animation: rush-lift 1.2s ease-in-out infinite; }
   }
-  .ar-field[data-pulling="true"] .action { --face: var(--slash), var(--paper); }
+  .ar-field[data-pulling="true"] .action { color: var(--gold); }
 
   @media (prefers-reduced-motion: no-preference) {
     [data-reduced-motion="false"] {
@@ -1075,7 +1096,7 @@
     height: 100%;
     max-width: none;
     max-height: none;
-    color: var(--paper);
+    color: #fff4dc;
     border: none;
     font-size: calc(1.55 * var(--ax));
   }
@@ -1098,8 +1119,8 @@
   dialog h2 {
     font-size: calc(2.15 * var(--ax));
     font-style: italic;
-    text-shadow: none;
-    color: var(--paper);
+    text-shadow: 0 calc(0.22 * var(--ax)) #7d300f;
+    color: var(--gold);
     line-height: 1.2;
   }
   dialog .body {
@@ -1108,11 +1129,11 @@
     overscroll-behavior: contain;
     user-select: text;
     scrollbar-width: thin;
-    scrollbar-color: var(--lav) transparent;
+    scrollbar-color: #dda269 transparent;
     padding: calc(0.25 * var(--ax));
   }
   dialog h3 {
-    color: var(--lav);
+    color: var(--gold);
     font-size: calc(1.5 * var(--ax));
     margin: calc(1.5 * var(--ax)) 0 calc(0.7 * var(--ax));
     letter-spacing: 0.05em;
@@ -1122,7 +1143,7 @@
   }
   dialog p {
     margin: calc(0.65 * var(--ax)) 0;
-    color: #efe8ff;
+    color: #f0dcc3;
     font-size: calc(1.6 * var(--ax));
     line-height: 1.55;
   }
@@ -1134,15 +1155,15 @@
     flex: 1;
     min-height: calc(4.8 * var(--ax));
     font-size: calc(1.45 * var(--ax));
-    color: var(--paper);
+    color: #fff2db;
   }
   select {
     width: 100%;
     padding-inline: calc(1 * var(--ax));
-    background-color: var(--plate);
+    background-color: #26150d;
   }
   option {
-    background: var(--ink);
+    background: #291911;
   }
   footer .playbtn {
     flex: 1;
@@ -1152,7 +1173,7 @@
   }
   dialog[open]:has(.choices, .results) {
     padding: 0 calc(1.7 * var(--ax)) var(--ax);
-    background: linear-gradient(#211236d9, #21123626 25% 60%, #211236d9);
+    background: linear-gradient(#110820d9, #10032126 25% 60%, #10051bad);
     gap: 0;
     animation: none;
     header { min-height: var(--ceiling); }
@@ -1178,7 +1199,7 @@
     .solo .hajime { left: 50%; }
   }
   dialog[open]:has(.results) {
-    background: linear-gradient(#211236e0, transparent 13% 18%, #211236e8 34%, var(--ink) 60%);
+    background: linear-gradient(#10051be0, transparent 13% 18%, #10051bda 31%, #0b0311 72%);
     header {
       position: relative;
       justify-content: center;
@@ -1219,7 +1240,7 @@
     display: block;
     margin: calc(1 * var(--ax)) auto 0;
     min-height: calc(4.4 * var(--ax));
-    color: var(--lav);
+    color: #ffa6ad;
   }
   .goal.done b {
     color: #70ffdb;
@@ -1256,9 +1277,9 @@
       sans-serif;
   }
   .rank strong {
-    color: var(--gold);
+    color: #ffdb3b;
     font-size: calc(7.6 * var(--ax));
-    text-shadow: calc(0.12 * var(--ax)) calc(0.35 * var(--ax)) var(--ember);
+    text-shadow: calc(0.12 * var(--ax)) calc(0.35 * var(--ax)) #b73a0b;
   }
   .rank small {
     color: var(--lav);
@@ -1383,7 +1404,8 @@
     width: calc(6.5 * var(--ax));
     border-radius: 50%;
     margin-right: calc(1 * var(--ax));
-    background: var(--lav);
+    border: calc(0.2 * var(--ax)) solid var(--gold);
+    background: #ac481e;
   }
   .greeting p {
     white-space: pre-line;
@@ -1396,9 +1418,9 @@
     line-break: strict;
     word-break: normal;
   }
-  /* 小窓は全面を伏せる。後ろのレーンの文字を透かさない。 */
+  /* The lane remains visible behind the coach and the pause controls. */
   dialog[open]:not(:has(.choices, .results)) {
-    background: var(--ink);
+    background: linear-gradient(#130b08f2, #100806fa);
     justify-content: center;
     padding: calc(3 * var(--ax));
     font-family: "Suien Gothic", sans-serif;
@@ -1411,7 +1433,7 @@
   }
   dialog footer .back {
     font-size: calc(1.4 * var(--ax));
-    color: var(--lav);
+    color: #fabfa1;
     flex: 0.5;
   }
   .burst {
@@ -1421,7 +1443,7 @@
     left: 50%;
     transform: translateX(-50%) rotate(-5deg);
     pointer-events: none;
-    filter: drop-shadow(calc(0.1 * var(--ax)) calc(0.38 * var(--ax)) calc(0.14 * var(--ax)) #150a24a0);
+    filter: drop-shadow(calc(0.1 * var(--ax)) calc(0.38 * var(--ax)) calc(0.14 * var(--ax)) #2c1709a0);
   }
   .burst.low {
     top: auto;

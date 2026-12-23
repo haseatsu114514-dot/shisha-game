@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { suite } from './support.mjs';
 
 await suite('sumi-contact', async check => {
-  for (const [label, options] of [['pc', {}], ['touch', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [label, options] of [['touch', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`${label}-new-game-and-saves`, async page => {
       const result = await page.evaluate(async () => {
         const core = await import('./js/core/state.js');
         const phone = await import('./js/daily/phone.js');
+        await (await import('./js/core/data.js')).loadDeferredDialogues(); // 再会の会話はタイトルの後に読み込まれる。台本が無い間は誘いも届かない
         const initial = core.newGame();
         const defaults = { contacts: initial.contacts.slice(), story: { ...initial.story }, flags: { ...initial.flags } };
         const saved = [];

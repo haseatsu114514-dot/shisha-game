@@ -97,7 +97,7 @@ async function openTetsuko(page) {
   });
   await pickMapPin(page, "ch3_tokyo_mukai");
   await page.locator(dt("vt-a")).click();
-  const help = page.locator('[data-test^="vt-tokyo-mukai-"]', { hasText: "店番ゲームで働く" });
+  const help = page.locator('[data-test^="sheet-tokyo-mukai-"]', { hasText: "店番ゲームで働く" });
   await help.waitFor();
   await help.click();
   // suite の既定では店番が早じまいになり、そのまま裏口の選択へ進む。
@@ -300,10 +300,10 @@ await suite(caseName, async runCheck => {
     const openMukai = async () => {
       await pickMapPin(page, "ch3_tokyo_mukai");
       await page.locator(dt("vt-a")).tap();
-      await page.locator('[data-test^="vt-tokyo-mukai-"]', { hasText: "店番ゲームで働く" }).waitFor();
+      await page.locator('[data-test^="sheet-tokyo-mukai-"]', { hasText: "店番ゲームで働く" }).waitFor();
     };
     await openMukai();
-    const shortcut = page.locator(dt("vt-tokyo-mukai-tetsuko"));
+    const shortcut = page.locator(dt("sheet-tokyo-mukai-tetsuko"));
     assert.match(await shortcut.innerText(), /てつことお客さんに会う.*時間は進まない/);
     const savedVisit = () => page.evaluate(() => {
       const { _tetsuko_time, _ch3_outings } = window.__remake.state.flags;

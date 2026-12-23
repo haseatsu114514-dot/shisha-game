@@ -1,5 +1,4 @@
 // 左右の余白（YHK）の決まり: 余白の幅の段、縦書きの帯に出す言葉、漢数字。画面を使わない部分だけを確かめる。
-// 置き場所・ボタンの動きは remake/test/browser/side_area.mjs。
 import assert from "node:assert/strict";
 import { SIDE_MIN, sideTier, kanjiNumber, stripInfo } from "../js/core/side-area.js";
 import { fitStage, onStageFit } from "../js/core/stage-fit.js";

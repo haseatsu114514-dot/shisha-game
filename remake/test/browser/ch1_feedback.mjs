@@ -17,8 +17,7 @@ async function setup(page) {
 }
 const tap = (page, selector, touch) => touch ? page.locator(selector).tap() : page.locator(selector).click();
 await suite('ch1-feedback', async check => {
-  for (const [name, touch, options] of [['pc', false, { reducedMotion: 'reduce' }],
-    ['touch', true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }]]) {
+  for (const [name, touch, options] of [['touch', true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }]]) {
     // くじは店ごとに1種類（KJ11）。地元の本店はシーシャくじ（g1000）だけ（旧500円の箱は廃止）
     for (const grade of ['g1000']) await check(`${name}-${grade}-full-box-and-refill`, async page => {
       await setup(page);

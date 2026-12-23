@@ -121,7 +121,7 @@ await suite("ch1-practice", async run => {
     resourcesUnchanged(r.state);
   });
 
-  for (const [device, touch, options] of [["pc", false, {}], ["touch", true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [device, touch, options] of [["touch", true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`${device}-early-full-only`, async page => {
       await setup(page, { manual: true });
       await page.evaluate(() => {

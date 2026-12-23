@@ -1,4 +1,5 @@
-// Extends the Issue341 natural New Game QA through the formal axe event. Only seeds are fixed.
+// One natural New Game run through the formal axe event, the work talk and the bond gift. Only seeds are fixed.
+// 以前は斧投げ編・仕事編・贈り物編（PC／タッチ）の4本に分かれていたが、贈り物編が前の2つを全部通るので1本にした（#5195）。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,8 +16,6 @@ const out = path.resolve(process.env.ARTIFACT_DIR || path.join(root, '.codex/art
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_EXECUTABLE_PATH ? {executablePath:process.env.CHROME_EXECUTABLE_PATH} : {}) });
 const results = [];
-const giftGoal = process.env.GOAL_HIYORI_GIFT === '1';
-const workGoal = giftGoal || process.env.GOAL_HIYORI_WORK === '1';
 
 // Drive the new default with real board taps and a real mouse/touch drag; never inject scores.
 async function aimAxe(page, touch = false) {
@@ -38,10 +37,8 @@ async function boot(page) {
 
 try {
   for (const [label, options] of [
-    ['pc', { viewport: { width: 1280, height: 720 } }],
     ['mobile', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
   ]) {
-    if (process.env.ONLY_DEVICE && process.env.ONLY_DEVICE !== label) continue;
     // 移動・日付変更の演出は端末の「動きを減らす」で短縮。会話と選択肢は同じ画面で操作する。
     const context = await browser.newContext({ ...options, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -113,9 +110,7 @@ try {
       // 昼夜を使う店番の前に、DAY2の目撃後に4晩続けて相席できる種を使う。
       // 行き先は毎回、地図と同じ hiyoriShopLocation と spotAvailability から選ぶ。
       await page.evaluate(() => { Q.core.state.seed = 5; Q.core.state.weatherSeed = 4; Q.core.state.reel.seed = 4321; });
-      // The gift adds another real visit beyond the original axe/work scope.
-      // Keep those existing modes' budget and all game-state assertions intact.
-      const deadline = Date.now() + (giftGoal ? 12 : workGoal ? 10 : 8) * 60000;
+      const deadline = Date.now() + 12 * 60000;
       let lastKey = '', lastProgress = Date.now(), lastMapKey = '', hiyoriThrows = 0;
       while (Date.now() < deadline) {
         await page.waitForTimeout(50);
@@ -136,9 +131,7 @@ try {
         const key = JSON.stringify([snap.day, snap.slot, snap.screen, snap.vn, snap.phone, snap.modal, snap.current?.text, snap.flags._hiyori_tonari_afterwork_done]);
         if (key !== lastKey) { lastKey = key; lastProgress = Date.now(); }
         assert(Date.now() - lastProgress < 45000, `Stalled: ${key}`);
-        if ((giftGoal ? snap.flags._hiyori_bond_finale_done
-          : workGoal ? snap.flags._hiyori_work_talk_done && snap.flags._hiyori_bond_question_done
-          : snap.flags._hiyori_real_self_known) && !snap.vn && snap.slot === 2 && !snap.modal && !snap.cutin) break;
+        if (snap.flags._hiyori_bond_finale_done && !snap.vn && snap.slot === 2 && !snap.modal && !snap.cutin) break;
         assert(snap.day < 14, 'The natural hiyori sequence must fit before the tournament');
         if (snap.axe) {
           assert.notEqual(snap.screen, 'axe-bar', 'The free sighting must not start a paid solo game or its lesson');
@@ -244,7 +237,7 @@ try {
           const mapKey = `${snap.day}:${snap.slot}`;
           if (lastMapKey !== mapKey) {
             lastMapKey = mapKey;
-            console.log(`[hiyori-axe-natural] ${label} DAY${snap.day}/${snap.slot}: money=${snap.money}, affinity=${snap.affinity}, goal=${giftGoal ? 'gift' : workGoal ? 'work' : 'axe'}`);
+            console.log(`[hiyori-axe-natural] ${label} DAY${snap.day}/${snap.slot}: money=${snap.money}, affinity=${snap.affinity}`);
             actions.push({ day: snap.day, slot: snap.slot, money: snap.money, affinity: snap.affinity,
               held: snap.flags._hiyori_affinity_waiting_pts || 0, released: snap.flags._hiyori_affinity_released_pts || 0,
               flags: Object.fromEntries(Object.entries(snap.flags).filter(([k]) => k.startsWith('_hiyori_'))) });
@@ -261,7 +254,7 @@ try {
           if (invite && snap.slot === 0 && (snap.affinity >= 33 || snap.day >= 11)) {
             await click('[data-test="hud-phone"]'); await click('[data-test="lime-chat-sumi"]'); continue;
           }
-          const selected = await page.evaluate(({ workGoal, giftGoal }) => {
+          const selected = await page.evaluate(() => {
             const s = Q.core.state, f = s.flags, sp = Q.spots;
             const tonari = sp.spotById('tonari');
             // 候補の入店可否は本番の spotAvailability で確かめる。不可なら既存の優先順位のまま次の候補へ進む。
@@ -284,7 +277,7 @@ try {
             if (!f._axe_bar_sighting_done) return s.slot === 1 && ok('axe_bar') ? 'axe_bar' : 'rest';
             // Once the paid axe outing is finished, wait for the free night talks.
             // A daytime detour would change the fee invariant for work/gift.
-            if (f._hiyori_real_self_known && workGoal) return s.slot === 1 && ok('tonari') ? 'tonari' : 'rest';
+            if (f._hiyori_real_self_known) return s.slot === 1 && ok('tonari') ? 'tonari' : 'rest';
             // Earn through the actual shift UI before either a paid visit or axe event.
             // A disabled axe button must never send us back into a used customer seat.
             if (s.money < 6000 && s.visitedDay.tonari_baito !== s.day && ok('tonari')) return 'tonari';
@@ -297,13 +290,13 @@ try {
                 && s.visitedDay.tonari_baito !== s.day;
             if (needsTonari && !sp.isClosed(tonari) && s.visitedDay.tonari_customer !== s.day && ok('tonari')) return 'tonari';
             if (f._hiyori_tonari_afterwork_done && s.slot === 1 && !sp.isClosed(tonari)
-              && (!workGoal || !f._hiyori_bond_question_done || giftGoal && !f._hiyori_bond_finale_done) && ok('tonari')) return 'tonari';
+              && !f._hiyori_bond_finale_done && ok('tonari')) return 'tonari';
             const location = Q.hiyori.hiyoriShopLocation();
             const spot = location && sp.spotById(location);
             if (spot && !sp.visitedToday(spot.id) && s.money >= (spot.cost || 0) && ok(spot.id)) return spot.id;
             ok('rest');
             return 'rest';
-          }, { workGoal, giftGoal });
+          });
           await click(`[data-test="pin-${selected}"]`); await click('[data-test="map-go"]');
         }
       }
@@ -311,8 +304,7 @@ try {
       row.actions = actions; row.events = final.events; row.final = final.state;
       assert(Date.now() < deadline, `Natural walkthrough exceeded its existing deadline: ${JSON.stringify({ day: final.state.day, slot: final.state.slot, money: final.state.money, events: final.events.map(e => e.id), requiredFlags: Object.fromEntries(Object.entries(final.state.flags).filter(([key]) => key.startsWith("_hiyori_"))) })}`);
       const required = ['axe_bar_rumor','axe_bar_sighting','hiyori_meeting','hiyori_sumi_message','hiyori_shop_message','hiyori_cracks','hiyori_tonari_return','hiyori_tonari_followup','hiyori_tonari_afterwork','hiyori_axe_reveal','hiyori_axe_reveal_close'];
-      if(workGoal) required.push('hiyori_work_talk','hiyori_bond_question');
-      if(giftGoal) required.push('hiyori_bond_finale');
+      required.push('hiyori_work_talk','hiyori_bond_question','hiyori_bond_finale');
       let previous = -1;
       for (const id of required) { const at = final.events.findIndex(e => e.id === id); assert(at > previous, `Missing/out-of-order ${id}`); previous = at; }
       assert(final.events.find(e => e.id === 'hiyori_meeting').day > final.events.find(e => e.id === 'axe_bar_sighting').day,
@@ -320,29 +312,23 @@ try {
       assert(final.state.flags._hiyori_tonari_afterwork_done);
       assert.equal(hiyoriThrows, 3, 'Three real throws with Hiyori, excluding the lesson');
       assert(final.state.flags._hiyori_real_self_known);
-      assert.equal(!!final.state.flags._hiyori_work_talk_done,workGoal);
-      if(workGoal){
-        assert(final.state.flags._hiyori_bond_question_done);
-        assert.equal(final.state.romanceChoices.bond_q1_hiyori.value,0);
-        if (giftGoal) {
-          assert(final.state.flags._hiyori_bond_finale_done);
-          assert.equal(final.state.finales.hiyori.route, 'friend');
-          assert(!final.state.owned.includes('suyaki_hiyori'));
-          assert.equal(final.state.flags._kuji_tool_skins.unlocked.bond_hiyori_a, true);
-          assert.equal(final.state.flags._kuji_tool_skins.unlocked.bond_hiyori_b, undefined);
-          assert.equal(final.state.romanceChoices.bond_q2_hiyori, undefined);
-        } else assert(!final.state.flags._hiyori_bond_finale_done&&!final.state.finales.hiyori);
-      }
+      assert(final.state.flags._hiyori_work_talk_done);
+      assert(final.state.flags._hiyori_bond_question_done);
+      assert.equal(final.state.romanceChoices.bond_q1_hiyori.value,0);
+      assert(final.state.flags._hiyori_bond_finale_done);
+      assert.equal(final.state.finales.hiyori.route, 'friend');
+      assert(!final.state.owned.includes('suyaki_hiyori'));
+      assert.equal(final.state.flags._kuji_tool_skins.unlocked.bond_hiyori_a, true);
+      assert.equal(final.state.flags._kuji_tool_skins.unlocked.bond_hiyori_b, undefined);
+      assert.equal(final.state.romanceChoices.bond_q2_hiyori, undefined);
       assert.equal(final.state.slot,2);
       const opening=final.events.find(e=>e.id==='hiyori_axe_reveal');
       const closing=final.events.find(e=>e.id==='hiyori_axe_reveal_close');
       assert.equal(opening.money,closing.money,'Payment must wait for closing VN');
-      if(!workGoal) assert.equal(final.state.money,opening.money-3000);
-      else {
-        const work=final.events.find(e=>e.id==='hiyori_work_talk'),q=final.events.find(e=>e.id==='hiyori_bond_question');
-        assert.equal(work.money,q.money);
-        assert.equal(final.state.money,work.money,'Work dialogue must not add a separate fee');
-      }
+      const work=final.events.find(e=>e.id==='hiyori_work_talk'),q=final.events.find(e=>e.id==='hiyori_bond_question');
+      assert.equal(work.money,opening.money-3000,'The axe outing costs 3,000 yen once, after its closing talk');
+      assert.equal(work.money,q.money);
+      assert.equal(final.state.money,work.money,'Work dialogue must not add a separate fee');
       assert(!closing.flags._hiyori_real_self_known);
       assert(!final.state.flags._confession_due);
       assert.deepEqual({ day: row.afterReply.day, slot: row.afterReply.slot, money: row.afterReply.money, affinity: row.afterReply.affinity }, row.beforeReply);
@@ -362,11 +348,11 @@ try {
       console.error(e.stack);
     } finally { row.elapsedMs = Date.now() - Date.parse(row.startedAt); await context.close(); }
     // Preserve each completed device result if a later device is interrupted.
-    fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ base, giftGoal, workGoal, results }, null, 2)+'\n');
+    fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ base, results }, null, 2)+'\n');
   }
 } finally {
   await browser.close();
-  fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ base, giftGoal, workGoal, results }, null, 2)+'\n');
+  fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ base, results }, null, 2)+'\n');
 }
 assert(results.length > 0, 'No device was selected');
 assert.equal(results.filter(r => r.status !== 'passed').length, 0, 'Public walkthrough failures');

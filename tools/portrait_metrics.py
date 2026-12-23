@@ -122,7 +122,7 @@ def sprite_scale(chars: dict, folder: str, style: str = CLASSIC) -> float:
 def game_factor(entry: dict, cid: str, manifest: dict, chars: dict, style: str = CLASSIC) -> float | None:
     """立ち絵の1画素が、1280x720 の会話画面で何画素になるか（engine.js の frame() と同じ計算）"""
     folder = entry.get("folder", cid)
-    p = manifest_portraits(manifest, style).get(folder)
+    p = manifest_portraits(manifest, style).get(actor_ids_by_art().get(folder, folder))
     if not p:
         return None
     scale = sprite_scale(chars, folder, style)

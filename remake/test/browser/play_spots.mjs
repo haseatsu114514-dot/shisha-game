@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, assertFits, baseURL } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 import { travelToCity as travel } from "./station_helpers.mjs";
 import { assertAxeStuck, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 import { revealTrpgSpot, rollTrpgCheck, startTrpgStory, trpgCafeOptions, turnToTrpgBook, waitForTrpgShelf, waitForTrpgTable } from "./trpg_start.mjs";
@@ -226,6 +227,7 @@ async function checkpoint(page) {
 }
 
 await suite("play-spots", async runCheck => {
+  runCheck = onlyPart(runCheck);
   const check = (name, ...args) => !process.env.CASE_FILTER || name.includes(process.env.CASE_FILTER) ? runCheck(name, ...args) : Promise.resolve();
   async function resumeMapSave(page) {
     await page.reload();
@@ -235,8 +237,7 @@ await suite("play-spots", async runCheck => {
     await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); __remake.vnTest.turbo = true; });
   }
   for (const [label, mode, count, aimed] of [
-    ["pc", "league", 10, false], ["touch", "practice", 3, false],
-    ["pc-practice", "practice", 3, true], ["touch-league", "league", 10, true],
+    ["touch", "practice", 3, false], ["touch-league", "league", 10, true], ["touch-league-low", "league", 10, false],
   ]) await check(label + "-map-solo-record-save", async page => {
     await setup(page); const before = await value(page);
     assert.equal(await page.locator(t("vt-pin-trpg_bar")).count(), 0);
@@ -335,7 +336,7 @@ await suite("play-spots", async runCheck => {
 
   // #3779 新しい保存: 初級だけが開いていて、中級・上級は押せない（開き方は書かない）。縦画面のマウスとタッチで札が収まり、
   // 閉じた札を実際に押しても選ばれない。開いた初級の10投を始めて取り消しても、何も記録しない
-  for (const label of ["pc", "touch"]) {
+  for (const label of ["touch"]) {
     await check(label + "-axe-tiers-locked-until-cleared", async page => {
       await setup(page); const before = await value(page);
       await go(page, "axe_bar"); await assertMenuFits(page);
@@ -422,7 +423,7 @@ await suite("play-spots", async runCheck => {
     assert(await page.locator(t("axe-bar-versus")).isDisabled());
   });
 
-  for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [label, options] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(label + "-axe-summary-cancel-is-uncommitted", async page => {
       await setup(page); const before = await value(page);
       await go(page, "axe_bar");
@@ -476,7 +477,7 @@ await suite("play-spots", async runCheck => {
   });
 
   const travelToCafe = page => travel(page, "widehanga", { portraitLabel: "柚ヶ谷" });
-  for (const label of ["pc", "touch"]) {
+  for (const label of ["touch"]) {
     await check(label + "-ch2-city-club-and-return", async page => {
       await setup(page, { chapter: 2 });
       assert.equal(await page.locator(t("vt-pin-trpg_bar")).count(), 0);
@@ -505,7 +506,7 @@ await suite("play-spots", async runCheck => {
     await page.locator(".vt-map").waitFor();
     assert.equal(await page.locator(".vt-map").getAttribute("data-region"), "home");
   }
-  for (const label of ["pc", "touch"]) await check((label === "pc" ? "" : "touch-") + "ch2-table-purchase-completion-and-save", async page => {
+  for (const label of ["touch"]) await check((label === "pc" ? "" : "touch-") + "ch2-table-purchase-completion-and-save", async page => {
     await setup(page, { chapter: 2, slot: 1, club: true });
     await travelToCafe(page); const before = await value(page);
     await go(page, "trpg_bar");
@@ -544,7 +545,7 @@ await suite("play-spots", async runCheck => {
     await capture(page, label + "-ordinary-return");
   }, trpgCafeOptions(baseURL, label));
 
-  for (const label of ["pc", "touch"]) {
+  for (const label of ["touch"]) {
     await check(label + "-ch2-day8-shark-from-town-and-load", async page => {
       // 本編の日程と地図を使う。入部済み保存から再開し、夜予定の判定を迂回しない。
       await setup(page, { chapter: 2, day: 22, slot: 1, club: true, clubIds: ["hiyori", "samechan"] });

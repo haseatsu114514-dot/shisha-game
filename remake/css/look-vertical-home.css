@@ -103,6 +103,8 @@
   border: 1px solid #ba9fba87; background: linear-gradient(#35263f, #22192e);
   border-radius: calc(2.5 * var(--u)); box-shadow: inset 0 1px #ffffff1f;
 }
+.vth-action .vt-ic { color: var(--gold); }
+.vth-quiet .vt-ic { color: inherit; }
 
 /* 既存の1gボタンを中継するカード。葉が4種類までなら中央に一列、多ければ棚だけを縦に送る。 */
 .vth-shelf {

@@ -198,18 +198,12 @@ assert.equal(galleryHint(actualEntries.find(e => e.id === "cg_hiyori_confession"
 assert.equal(galleryHint({ requiredChapter: 3, char: "minto" }), "第3章クリアで解放");
 const actualStats = galleryStats(actualEntries);
 const adoptedStills = [
-  ["cg_ch1_shiori_roaster", 1, "minto", "豆がはぜるまで"],
-  ["cg_ch5_tsumugi_water", 5, "tsumugi", "最初の一杯のお水"],
   ["cg_ageha_sofa_epilogue", 5, "ageha", "白いクマの休日"],
-  ["cg_hiyori_after_work", 5, "other", "仕事帰りのドア"],
   ["cg_mashiro_tea_epilogue", 5, "mashiro", "道具を置いた二人"],
-  ["cg_ch3_mashiro_star_cups", 3, "mashiro", "カップのいて座"],
-  ["cg_ch2_rio_water", 2, "rio", "答えを待つグラス"],
   ["cg_ch5_samechan_credits", 5, "other", "最後の背びれ"],
   ["cg_ch2_kanzaki_id_check", 2, "other", "侠煙堂の年齢確認"],
   ["cg_ch2_sofa_wet_cloth", 2, "other", "焦げ跡と濡れ布"],
   ["cg_ch2_ageha_lesson", 2, "ageha", "あげはの吸い方講座"],
-  ["cg_ch2_rest_notebook", 2, "other", "ノートを閉じた日"],
   ["cg_ch2_rei_earphone", 2, "other", "片耳ぶんの一曲"],
   ["cg_ch2_ageha_white_bear", 2, "ageha", "白いクマと閉店後"],
   ["cg_ch3_liars_night", 3, "other", "嘘つきたちの夜"],
@@ -223,12 +217,10 @@ const adoptedStills = [
   ["cg_ch4_creek_dhow", 4, "other", "クリークの荷積み"],
   ["cg_ch5_noor_dawn", 5, "other", "五時間向こうの食卓"],
   ["cg_ch5_tsumugi_serves_hajime", 5, "tsumugi", "最初は、ゆっくりどうぞ"],
-  ["cg_ch5_adam_two_bowls", 5, "other", "どの顔だった"],
-  ["cg_ch5_regular_hose_lap", 5, "other", "今日は時間、あるから"],
   ["cg_ch5_cocreation_notes", 5, "other", "数字の隣に味の言葉"],
 ];
-// 近くに別のスチルがある・台本に未接続のスチルは外した（2026-12-19 オーナー・SCT01）。ギャラリーにも出さない。
-for (const id of ["cg_ch1_dr_kemuri_hook", "cg_ch1_minto_casual_reveal", "cg_ch2_naru_score_sheet", "cg_saku_mashiro_childhood", "cg_ch3_mashiro_no_craft_day", "cg_ch3_half_cake", "cg_ch4_traveler_tongs", "cg_ch5_doctor_yunomi", "cg_ch5_sumi_pulls_chair", "cg_ch5_party_toast"]) {
+// 近くに別のスチルがある・台本に未接続のスチルは外した（2026-12-19 オーナー・SCT01、2026-12-22 SCT02）。ギャラリーにも出さない。
+for (const id of ["cg_ch1_dr_kemuri_hook", "cg_ch1_minto_casual_reveal", "cg_ch2_naru_score_sheet", "cg_saku_mashiro_childhood", "cg_ch3_mashiro_no_craft_day", "cg_ch3_half_cake", "cg_ch4_traveler_tongs", "cg_ch5_doctor_yunomi", "cg_ch5_sumi_pulls_chair", "cg_ch5_party_toast", "cg_tsumugi_smoke_color", "cg_ch1_shiori_roaster", "cg_ch2_rest_notebook", "cg_ch2_rio_water", "cg_ch3_mashiro_star_cups", "cg_naru_next_entry", "cg_ch5_regular_hose_lap", "cg_ch5_adam_two_bowls", "cg_ch5_tsumugi_water", "cg_hiyori_after_work"]) {
   assert(!actualEntries.some(item => item.id === id), `${id}: removed from the gallery`);
 }
 const unlockedStills = galleryEntries(actualManifest, actualCatalog, empty, new Set(adoptedStills.map(([id]) => id)));
@@ -282,19 +274,19 @@ for (const p of PURIKURA_PHOTOS) {
   assert.equal(entries.filter(e => e.photo?.design === shot.design).length, 2, "two edited prints on the same day survive collection merge");
 }
 const adoptedChekis = ALL_MINTO_CHEKIS.length + PURIKURA_PHOTOS.length; // チェキとプリクラ（どちらも manifest の写真）
-// SCT01（2026-12-19）で、adoptedStills 以外の3枚（博士・みんとの私服の種明かし・幼い二人の半分この絵）も外したので 34→31・31→28。
-assert.equal(actualManifest.cgs.length, 31 + adoptedStills.length + adoptedChekis);
-assert.equal(actualEntries.filter(e => e.cg).length, 28 + adoptedStills.length + adoptedChekis, "two alternate strips and the DAY3 sketch-in-progress are excluded");
+// SCT01（2026-12-19）で、adoptedStills 以外の3枚（博士・みんとの私服の種明かし・幼い二人の半分この絵）も外したので 34→31・31→28。SCT02（2026-12-22）で、つむぎの煙の色・なるのもう一つの予選も外したので 31→29・28→26。
+assert.equal(actualManifest.cgs.length, 29 + adoptedStills.length + adoptedChekis);
+assert.equal(actualEntries.filter(e => e.cg).length, 26 + adoptedStills.length + adoptedChekis, "two alternate strips and the DAY3 sketch-in-progress are excluded");
 // チェキ・プリ（kind が cheki / purikura の絵）は収集率の分子・分母に入れない（#4871 オーナー決定 2026-12-06）
 const ratedEntries = actualEntries.filter(e => !["cheki", "purikura"].includes(e.kind));
 const excludedEntries = actualEntries.filter(e => ["cheki", "purikura"].includes(e.kind));
 assert(excludedEntries.length >= adoptedChekis, "チェキ・プリの絵は除外側に入っている");
 assert.equal(actualStats.total, ratedEntries.length, "current catalog has no approved additions");
-assert.equal(actualStats.total, 28 + adoptedStills.length + adoptedChekis - excludedEntries.length);
+assert.equal(actualStats.total, 26 + adoptedStills.length + adoptedChekis - excludedEntries.length);
 assert.equal(actualStats.unlocked, 0);
 assert.equal(actualStats.rate, 0);
-// キャラ別の件数からも、チェキ・プリの絵は除く（#4871）。現在の正式スチル52枚の内訳（SCT01 で みんと1・なる1・ましろ3・その他5 を外した）
-const expectedChars = { minto: 4, ageha: 4, tsumugi: 5, naru: 3, rio: 2, mashiro: 5, other: 29 };
+// キャラ別の件数からも、チェキ・プリの絵は除く（#4871）。現在の正式スチル42枚の内訳（SCT01 で みんと1・なる1・ましろ3・その他5、SCT02 で みんと1・つむぎ2・なる1・凛想1・ましろ1・その他4 を外した）
+const expectedChars = { minto: 3, ageha: 4, tsumugi: 3, naru: 2, rio: 1, mashiro: 4, other: 25 };
 for (const entry of actualEntries) assert(Object.hasOwn(CHAR_LABELS, entry.char), `${entry.id} has a character tag`);
 assert.equal(actualEntries.find(e => e.id === "cg_ch3_childhood_offered_hand").char, "mashiro");
 for (const [char, total] of Object.entries(expectedChars)) assert.equal(actualStats.byChar[char].total, total, char);
@@ -350,7 +342,7 @@ const adopted = galleryEntries(actualManifest, { items: [
   { ...comic, id: "not_explicitly_approved", approved: undefined },
 ] }, { ...empty, clearedChapters: [1] }, new Set([movie.id]));
 const adoptedStats = galleryStats(adopted);
-assert.equal(adoptedStats.total, 30 + adoptedStills.length + adoptedChekis - excludedEntries.length, "only approved comics add to T");
+assert.equal(adoptedStats.total, 28 + adoptedStills.length + adoptedChekis - excludedEntries.length, "only approved comics add to T");
 assert.equal(adoptedStats.unlocked, 1);
 assert.deepEqual(copy(adoptedStats.byKind.comic), { total: 2, unlocked: 1, rate: 50 });
 assert.equal(adoptedStats.byKind.movie, undefined);

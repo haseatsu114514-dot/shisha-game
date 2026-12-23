@@ -41,5 +41,5 @@ export function readHud() {
 export function menuChip(hud) {
   const awards = hud?.awards || "", fire = hud?.hidane || "";
   const extras = [awards ? `受け取れるアワード ${awards}` : "", fire ? `未使用の火種 ${fire}` : ""].filter(Boolean);
-  return { id: "menu", label: "MENU", badge: awards, fire, name: extras.length ? `MENU（${extras.join("・")}）` : "MENU" };
+  return { id: "menu", icon: "menu", label: "MENU", badge: awards, fire, name: extras.length ? `MENU（${extras.join("・")}）` : "MENU" };
 }

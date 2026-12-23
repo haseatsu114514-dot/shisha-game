@@ -213,15 +213,15 @@ imageReady.isReady = (url) => {
 // 会話枠・ボタン・看板・ハート・ゲージ・通知の生成画像とスロットの図柄・枠は CSS の背景なので、
 // 画面に初めて出た瞬間に読み込みが始まり、枠や図柄が遅れて出ていた。顔アイコン（地図の看板・LIME・
 // スロットのランプ・通知）も同じ（GUI20・21）。起動時に並行して読み、手放さずに置いておく。
-const LOUNGE_ART = ["panel", "button", "map-pin", "heart", "reward-clean", "gauge-frame", "gauge-fill"].map((n) => `img/ui/lounge/${n}.webp`);
+const LOUNGE_ART = ["panel", "map-pin", "heart", "reward-clean", "gauge-frame", "gauge-fill"].map((n) => `img/ui/lounge/${n}.webp`);
 const SLOT_ART = [
   ...["symbols", "symbols-premium", "bezel"].map((n) => `img/ui/pakki-slot/${n}.webp`),
   "img/sprites/characters/pakki/chr_pakki_excited.webp",
 ];
 // 紙とラベンダー（既定のUI・DUI08）の板と札、全画面MENUの紙（DUI03）。会話枠は uiThemeFrame で別に読む。
 const PAPER_ART = ["panel", "lavender", "menu-bg"].map((n) => `img/ui/paper/${n}.webp`);
-/** 設定・ギャラリーの窓と最初の会話の枠・ボタン（タイトルの絵と一緒に、幕を開ける前に待つ） */
-export const FRAME_ART = LOUNGE_ART.slice(0, 2);
+/** 設定・ギャラリーの窓の枠。タイトルには出ないので、起動では待たずタイトルの後に読む（#6012） */
+export const FRAME_ART = LOUNGE_ART.slice(0, 1);
 let uiArt = null;
 let uiArtDone = false;
 let uiStores = null;
@@ -970,7 +970,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     const plain = typeof body === "string" && !richBody(body);
     const renderLead = typeof verticalLead === "function" ? verticalLead : null;
     const direct = portraitOnly() && !verticalSheet && (plain || renderLead || typeof verticalLead === "string")
-      && options.length > 0;
+      && options.length > 0 && options.length <= 6;
     const sheet = portraitOnly() && verticalSheet ? verticalSheet : null;
     const confirm = o => {
       if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
@@ -986,7 +986,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
         el(`button.btn${o.primary ? ".primary" : ""}`, {
           text: o.sub ? null : o.badge ? [o.label, o.badge].join("　") : o.label,
           ...(o.disabled ? { disabled: true } : {}),
-          dataset: { test: o.test || "" },
+          dataset: { test: o.test || "", ...(o.verticalIcon ? { verticalIcon: o.verticalIcon } : {}) },
           onclick: () => confirm(o),
         }, o.sub ? [el("b", { text: o.label }), el("small", { text: o.badge ? `${o.badge}　${o.sub}` : o.sub })] : [])
       )),
@@ -1016,7 +1016,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
       box.verticalActions = {
         title, verticalCard,
         lead: plain ? inlineText(el("span", { html: keepWords(body) })) : (renderLead ? "" : verticalLead),
-        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, verticalIcon: o.verticalIcon, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
     // 家シーシャの専用画面は、検査用に本編のボタンを残す時も同じデータで描く。

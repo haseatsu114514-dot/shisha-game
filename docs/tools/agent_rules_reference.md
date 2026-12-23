@@ -24,7 +24,10 @@
 
 ## CIの内部仕様
 
-- quick（ブラウザ不要の検査）は毎回すべて動く。PRのbrowser（Chromium）は変更ファイルに関係するスイート（`weight` が5以下）を実行時間の見積もり（`estimatedMinutes`、未設定時は `weight`）で最大16グループに分けて動かし、ブラウザテスト本体を変更した場合は長いスイートも動かす。全件は毎晩mainで動かす。
+- quick（ブラウザ不要の検査）は毎回すべて動く。PRのbrowser（Chromium）は変更ファイルに関係するスイートを実行時間の見積もり（`estimatedMinutes`、未設定時は `weight`）で最大16グループに分けて動かす。全件は毎晩mainで動かす。
+- 「関係するスイート」は、`suites.json` の `paths` に当たるものと、テスト自身が変更ファイルを名指ししているもの（`import` や読み込み先）、テストが見る画面の部品（`data-test` やclass名）を変更ファイルが作っているもの。後の2つは `tools/ci/lib.mjs` が毎回テストと `remake/js` から読み取る。`paths` には、テストが名指ししないもの（CSS・台詞・画像など）だけを書けばよい。起動や全体に効く共通ファイルは `always_all` に置き、変えたPRでは全件を動かす。手書きの `paths` だけに頼っていた時は、書き漏れた変更が検査を壊しても夜まで気づけなかった（#1787）。
+- ファイルを消す・改名する時は、それを指す `paths` も直す（何にも当たらない条件は `tools/ci/test_ci.mjs` が検知する）。
+- `weight` が5を超えるスイートは作らない（PRで動かず、壊れたことに夜まで気づけないため。`tools/ci/test_ci.mjs` が検知する）。長くなったら `suites.json` の `parts` で分ける。1ファイルが長い時は `remake/test/browser/part.mjs` の `onlyPart` を通し、`--part=1/2` のように登録順で分ける。
 - Draft PRではbrowserを動かさない。結果が必要になったら Ready for review にする（その時点のheadで動く）。mainへのpushはquickだけ。browserの全テストは毎晩（03:17 JST）mainで動く（夜間の失敗の扱いは `AGENTS.md` の最優先ルール）。
 - テストの追加は `tools/ci/suites.json` に1件足す。手元では、プレビューサーバーを先に起動して `node tools/ci/run.mjs --kind quick` / `--kind browser --suites <id>` で同じものを動かせる。起動とテスト入口の詳細は `remake/README.md`。
 - CIのcheckoutは必要なフォルダだけ（約0.7GB）にし、ファイル一式を取らない。新規画像（Git LFS）はキャッシュ経由で取得する。

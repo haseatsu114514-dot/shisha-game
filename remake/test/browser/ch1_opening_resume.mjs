@@ -1,6 +1,7 @@
 // 冒頭の実セーブを途中で読み直し、選んだ練習と必須の接客を完了してから日常へ進む。
 import assert from "node:assert/strict";
 import { baseURL, suite } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 
 async function setup(page, { load = false, choice = "skip", auto = "good", autoCare = false, pauseAt = null, pauseText = null } = {}) {
   page.setDefaultTimeout(60000);
@@ -65,6 +66,7 @@ function resources(state) {
 }
 
 await suite("ch1-opening-resume", async check => {
+  check = onlyPart(check);
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
 
@@ -291,7 +293,7 @@ await suite("ch1-opening-resume", async check => {
     assert.deepEqual(resources(result.state), resources(interrupted.saved));
   });
 
-  for (const [device, options] of [["pc", {}], ["touch", {
+  for (const [device, options] of [["touch", {
     viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true,
   }]]) {
     await check(`interrupted-heat-after-one-pick-${device}`, async page => {

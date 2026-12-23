@@ -130,16 +130,14 @@ function actionPreview(s) {
   if (!target) return null;
   const visit = nextFreshness(target.key);
   const first = firstVisitExp(target);
-  const label = target.person ? (state.met[target.person] ? "初の自由訪問" : "初交流") : ["c_station", "ch2_c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
-  return { ...visit, first: first ? `${label} +${first}EXP` : "" };
+  const label = target.person ? (state.met[target.person] ? "初回" : "初交流") : ["c_station", "ch2_c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
+  return { ...visit, first: first ? `${label}ボーナス` : "" }; // 経験値の数字は出さない（STN04）
 }
 
 function freshnessTag(s) {
   const preview = actionPreview(s);
   if (!preview) return null;
-  const { first, rate } = preview;
-  const stage = first || (rate === 1 ? "通常" : "なじみ");
-  return ["mi-freshness", [`${stage}・`, `行動EXP ${Math.round(rate * 100)}%`], "map-freshness"];
+  return preview.first ? ["mi-freshness", preview.first, "map-freshness"] : null;
 }
 /** ピン地図・街歩きに共通する、未決定の行き先選択状態。 */
 /**
@@ -721,7 +719,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
       const guideCls = guide ? (guide.pin === s.id ? ".guide" : ".guided-off") : "";
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
-      const effects = locked || freeGuide(s) ? {} : { growth: actionPreview(s), stamina: s.stamina, walk: s.walk };
+      const effects = locked || freeGuide(s) ? {} : { growth: actionPreview(s) };
       const peopleLabel = (list) => `${s.peopleLabel || "在店"}：${list.map(p => p.name).join("、")}`;
       const pinLabel = (present) => `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${present.length ? `・${peopleLabel(present)}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
       const challenge = allowBattle && !guide && !locked ? charId => {

@@ -3101,7 +3101,6 @@
           "face": "",
           "text": "一台目を吸った客が、ホースを膝に置いて待っている。"
         },
-        {"type": "show_cg", "cg_id": "cg_ch5_regular_hose_lap"},
         {
           "speaker": "hajime",
           "face": "serious",
@@ -3122,7 +3121,6 @@
           "face": "normal",
           "text": "うん。今日は時間、あるから。さっきより少し軽いと嬉しいな"
         },
-        {"type": "hide_cg"},
         {
           "speaker": "",
           "face": "",
@@ -4391,7 +4389,6 @@
           "face": "",
           "text": "順に吸う。アダムは黙って、こちらの顔を見ていた。"
         },
-        {"type": "show_cg", "cg_id": "cg_ch5_adam_two_bowls"},
         {
           "speaker": "adam",
           "face": "normal",
@@ -4417,7 +4414,6 @@
           "face": "smile",
           "text": "……分かる日が来たな"
         },
-        {"type": "hide_cg"},
         {
           "speaker": "hajime",
           "face": "smile",
@@ -6271,9 +6267,7 @@
           "face": "normal",
           "text": "甘いの、かな。でも、むせたら恥ずかしくて"
         },
-        {"type": "show_cg", "cg_id": "cg_ch5_tsumugi_water"},
         {"speaker": "", "face": "", "text": "つむぎは二人の前に水を置き、グラスを取りやすい方へ少し寄せた。"},
-        {"type": "hide_cg"},
         {
           "speaker": "tsumugi",
           "face": "baito_smile",

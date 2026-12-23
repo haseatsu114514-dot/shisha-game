@@ -796,7 +796,7 @@
 .vt-sheet-host .vt-sheet-pane[data-kind="modal"] .s-kuji-catalog-tabs .rs-btn[aria-pressed="true"] {
   color: var(--vt-paper);
   border-color: var(--ui);
-  background: var(--vt-violet);
+  background: var(--shop-key);
 }
 .vt-sheet-pane .s-kuji-catalog-tab .s-kuji-ball { width: calc(2.1 * var(--u)); }
 .vt-sheet-pane .s-kuji-catalog.s-rank-S { --kr-light: #ffdf9f; --kr-dark: #332037; --kr-color: #bb752a; }

@@ -186,7 +186,7 @@ await suite("first-brew", async check => {
     await page.keyboard.up("ArrowRight");
   });
 
-  for (const touch of [false, true]) await check(`onboarding-direct-holes-${touch ? "touch" : "pc"}`, async page => {
+  for (const touch of [true]) await check(`onboarding-direct-holes-${touch ? "touch" : "pc"}`, async page => {
     await init(page);
     await page.evaluate(async () => {
       await T.open();

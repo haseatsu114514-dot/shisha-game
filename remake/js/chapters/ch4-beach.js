@@ -79,8 +79,8 @@ export const CH4_BEACH_SCENE_FILES = Object.freeze({
     CH4_BEACH_SCENES.dusk, ...Object.values(CH4_BEACH_SCENES.join), ...Object.values(CH4_BEACH_SCENES.waves),
     ...Object.values(CH4_BEACH_LOVER_SCENES), CH4_BEACH_SCENES.close, CH4_BEACH_SCENES.closeDirect]),
 });
-/** 砂浜の背景。専用の絵（ドバイの砂浜）が届くまでは、モスクの見える水辺の夕方を仮に使う。 */
-export const CH4_BEACH_BG = "bg_dubai_map_dusk";
+/** 砂浜の背景（宿の裏の砂浜の夕方。縦長 1024×2048）。 */
+export const CH4_BEACH_BG = "bg_dubai_beach_dusk";
 const KEY = "_ch4_beach";
 
 /** 今、砂浜にいる人（OVERSEAS_HEROINES の順、ドバイに住む人、なる、♥5の男の友人の順）。状態は変えない。 */

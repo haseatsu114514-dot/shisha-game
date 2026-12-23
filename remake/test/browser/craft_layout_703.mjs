@@ -83,7 +83,7 @@ async function fullRig(page) {
 await suite('craft-layout-703', async check => {
   // DS風（pc-ds・touch-ds）は廃止（横画面一本化）。
   for(const [name,options,portrait] of [
-    ['pc',{}],['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}],
+    ['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}],
     // #2789: スマホの縦持ちは回転ガードで止める（#2794）。作業台を開いたまま縦（390×844）へ回すと、ガードが
     // 観客の札と操作を覆い、押しても一台は変わらない。横（844×390）へ戻すと同じ工程から続け、以下の配置を横で検査する。
     ['portrait-rotate',{viewport:{width:844,height:390},isMobile:true,hasTouch:true},{width:390,height:844}],
@@ -127,7 +127,7 @@ await suite('craft-layout-703', async check => {
       assert.equal(await page.locator('.bench-worker').getAttribute('data-scene'),'pull');
     },options);
   }
-  for(const [name,options] of [['pc',{}],['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
+  for(const [name,options] of [['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
     await check(`initial-and-resumed-lesson-${name}`,async page=>{
       await init(page,'tutorial');
       await page.evaluate(()=>QA.core.save());

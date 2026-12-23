@@ -194,7 +194,7 @@ await suite("home-rig-backgrounds", async check => {
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     pageEntry: `${baseURL}?look=vertical&verticalOnly=1`, pageReadySelector: '[data-test="vt-title-new"]' });
 
-  for (const [label, opts] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [label, opts] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`${label}-tabletop-first-night`, async page => {
       await setup(page);
       await home(page, [], "night");

@@ -159,7 +159,7 @@ python3 tools/make_reference_sheet.py lineup              # asset_sources/refere
 
 局所検証: `node --experimental-vm-modules remake/test/portrait_style.mjs`。生成処理は Pillow・NumPy・SciPy の揃った環境で `python3 remake/test/portrait_variants.py` を実行する。
 
-ブラウザ回帰: プレビューサーバーを起動し、`node tools/ci/run.mjs --kind browser --suites portrait-style-browser,portrait-framing-desktop,portrait-framing-touch`。PC・横持ちタッチで旧設定、反復切替、同席者、未制作の表情・人物・私服、設定の開閉・再読込、台詞・配置・保存への非干渉を確認する。部分的な新絵のテストはブラウザ内だけで行い、検証画像を本編へ登録しない。
+ブラウザ回帰: プレビューサーバーを起動し、`node tools/ci/run.mjs --kind browser --suites portrait-style-browser,portrait-framing-desktop`。PC・横持ちタッチで旧設定、反復切替、同席者、未制作の表情・人物・私服、設定の開閉・再読込、台詞・配置・保存への非干渉を確認する。部分的な新絵のテストはブラウザ内だけで行い、検証画像を本編へ登録しない。
 
 新版だけ表示倍率を変える場合は `data/characters.json` の `spriteScaleVariants.new` を指定する。未指定の新版と現行への差分フォールバックは既存 `spriteScale` を使う。つむぎv4は新版0.90、現行0.88を維持する。
 

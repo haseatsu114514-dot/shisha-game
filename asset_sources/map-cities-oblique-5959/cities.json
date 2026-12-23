@@ -1,0 +1,141 @@
+{
+ "yuzugaya": {
+  "city": "The city is Yuzugaya, a fictional big Japanese downtown that joins Shibuya and the area around Nagoya Station: a huge glass station, a great scramble crossing, glass towers and shopping buildings in the upper right, and streets of small and middle-sized shop buildings everywhere else. It is more modern and denser than the town of Image 2, but an equally lived-in illustration.",
+  "exteriors": [
+   "assets/backgrounds/bg_widehanga_station_day.webp",
+   "remake/img/backgrounds/bg_ch2_kumicho_landing.webp",
+   "remake/img/backgrounds/bg_ch2_venue_bench_night.webp"
+  ],
+  "places": {
+   "station": "the main hall of the station (described below)",
+   "ch2_c_station": "a large modern cafe-lounge on the lower floors of the wide glass building: light wood, warm lamps and dark teal seats behind tall windows",
+   "ch2_tournament_hall": "the event hall of the same wide building, under the arched glass roof; at street level a dark stone and timber-slat entrance with warm glass doors as in Image 5",
+   "ch2_aquarium": "the blue box: a building with an aquarium inside, walls of deep blue glass with a plain picture of a shark and fish shoals behind the glass",
+   "ch2_shop": "the pale cream box: a bright elegant shop with tall windows, mint-green and coral displays inside and a dark green awning",
+   "ch2_ageha": "the pink box: a small building painted pink, with hot-pink awnings, heart shapes in the windows and pink light inside",
+   "ch2_kumicho": "the beige box: an old plain multi-tenant building with beige square wall tiles, grey pipes and an open outdoor staircase going up to a landing with a heavy black steel door on the second floor, as in Image 4",
+   "ch2_rei": "the near-black box: a black gothic building with wine-red curtains in the windows and wrought-iron lamps",
+   "rojiura_cinema": "the dark brown box: a tiny old back-street cinema of dark brick with a small lit canopy over the entrance and plain poster frames",
+   "ch5_lab": "the pale blue box: a small clean research lab with white walls, large windows, plants on the window sills and roof equipment",
+   "trpg_bar": "the brick box behind the railway: a board-game cafe in a brick building with a green striped awning and warm windows",
+   "ch2_sento": "the public bath house: a large wooden building with a sweeping dark tiled roof, a garden with an open-air stone bath and a tall brick chimney, steam rising a little"
+  },
+  "landmarks": [
+   "the station, exactly the station of Image 3: a great arched glass vault roof with white steel ribs on a wide white and glass station building with broad steps, standing directly against the elevated railway; a paved station plaza with a few trees in front of it",
+   "the elevated railway: one straight viaduct running up-right all across the picture, with a teal commuter train and overhead line masts",
+   "right behind the station the two glass towers of Image 3: one square blue tower and one round tower with ring-shaped floors",
+   "the great scramble crossing where the two widest roads meet, with diagonal zebra stripes and many tiny pedestrians",
+   "at the right the white shopping building with one large plain violet screen flat on its lower-right wall, as at the right of Image 3",
+   "a covered footbridge from the station to the wide glass building",
+   "the two wide main roads with rows of street trees; the other streets are narrow"
+  ],
+  "life": "Crosswalks, small cars, buses, tiny pedestrians, small rooftop gardens.",
+  "night": "A clear night: deep blue-violet night shading, warm glowing windows, lit shop fronts, street lamps, the glowing glass roof of the station and the lit crossing; the special shops stay clearly readable.",
+  "out": [
+   [
+    "assets/backgrounds/bg_widehanga_map_tall_day.webp"
+   ],
+   [
+    "assets/backgrounds/bg_widehanga_map_tall_night.webp"
+   ]
+  ]
+ },
+ "tokyo": {
+  "city": "The city is a fictional part of central Tokyo in autumn: an old red-brick main station with its square, a business district of stone and glass office towers in the upper right behind the railway, a park with a pond beside the railway arches, and lively streets of small shop buildings and old tiled-roof houses in the lower left. It is more urban than the town of Image 2, but an equally lived-in illustration. Ginkgo trees are golden yellow and maples are red.",
+  "exteriors": [
+   "remake/img/backgrounds/bg_tokyo_station_day.webp",
+   "remake/img/backgrounds/bg_tokyo_park_day.webp",
+   "remake/img/backgrounds/bg_tokyo_benten_day.webp",
+   "remake/img/backgrounds/bg_club_seam_entrance.webp",
+   "remake/img/backgrounds/bg_mukai_backdoor_day.webp"
+  ],
+  "places": {
+   "shop": "the pale cream box: a bright elegant shop with tall windows and a dark green awning",
+   "home": "an open delivery yard between buildings, with one white box truck with a teal cab parked in it",
+   "ch5_to_dubai": "an airport coach (long, white with a blue stripe) waiting at the bus bay on the station square",
+   "saku": "the slate-grey box: a quiet modern bar building of dark grey plaster with slim vertical wooden slats and warm light behind smoked glass",
+   "mukai": "the long two-storey wooden building with the dark tiled gable roof: an old timber house turned into a cafe, pale rough plaster walls with a blue-grey painted base, warm windows, a small wooden bench by the door (walls as in Image 7)",
+   "attic": "the far end of that same long building, one storey higher, with a small lit attic window under its own tiled gable roof",
+   "steve": "the mustard-yellow box: an American diner of yellow plaster and red-brown brick with a red awning, white tile bands and big square-paned windows",
+   "volk": "the near-black box: an austere dark steel and concrete building with tall black-framed windows",
+   "club": "the dark purple-grey box: an old concrete building with ivy, and at its foot a narrow stairway going down to a basement door in purple light, as in Image 6",
+   "kumogama": "the light clay-coloured box: a small pottery studio with an earthen plaster wall, wooden window frames, a dark blue cloth over the door and a few plain pots outside",
+   "gym": "the one lit arch of the railway viaduct: a small gym inside a brick arch, bright windows, an open front",
+   "park": "the promenade of the park, with benches and black street lamps under yellow and red trees (Image 4)",
+   "shrine": "the pond pavilion of Image 5: a small red-brown wooden hall with a dark hipped tiled roof on a deck in the pond, reached by a short arched wooden bridge with stone lanterns"
+  },
+  "landmarks": [
+   "the station, exactly the building of Image 3: one long two-storey building of red brick and white stone with grey roofs, in its middle a tall white stone front with one huge arched window under a rounded grey roof, and a dark flat canopy along the whole front; it stands in front of the railway, its long front faces lower-left",
+   "the station square in front of it, pale paving with a few golden ginkgo trees and the coach bay",
+   "the elevated railway: one straight viaduct of red-brown brick arches running down-right all across the picture, with small shops in some arches and a light-green commuter train on top at the right",
+   "the park between the streets and the viaduct: lawns, a crossing of gravel paths, benches, autumn trees, and at its right half the rectangular pond with a low chain fence",
+   "the wide avenue that passes under the viaduct, lined with golden ginkgo trees"
+  ],
+  "life": "Crosswalks, small cars, taxis, bicycles, tiny pedestrians, utility poles in the narrow streets.",
+  "greenery": "Street trees are golden ginkgo and red maple as in Image 1, only where Image 1 has them.",
+  "night": "A clear autumn night: deep blue-violet night shading, warm glowing windows, lit shop fronts, street lamps in the park and on the station square, the glowing station front, lamps on the pavilion mirrored in the pond, lit shops in the railway arches, purple light at the stairway of the ivy-covered building; the special shops stay clearly readable.",
+  "out": [
+   [
+    "assets/backgrounds/bg_tokyo_map_tall_day.png"
+   ],
+   [
+    "assets/backgrounds/bg_tokyo_map_tall_night.png"
+   ]
+  ]
+ },
+ "dubai": {
+  "city": "The city is Dubai: an old town of sand-coloured flat-roofed houses with wind towers in the upper left, glass skyscrapers behind it, a wide straight creek of turquoise water, a bright modern town centre on the right bank, an airport at the right edge and the open desert in the bottom left corner. Warm desert sunlight, palm trees, bougainvillea on some walls. Same finish as the town of Image 2, but an Arabian city: no Japanese houses.",
+  "exteriors": [
+   "remake/img/backgrounds/bg_dubai_street_night.webp",
+   "remake/img/backgrounds/bg_dubai_souq_day.webp",
+   "remake/img/backgrounds/bg_dubai_camel_track_morning.webp",
+   "remake/img/backgrounds/bg_dubai_dunes_day.webp",
+   "remake/img/backgrounds/bg_dubai_festa.webp"
+  ],
+  "places": {
+   "ch5_dubai_guest": "the guest wing of the sheikh's residence: a two-storey sand-coloured house with carved wooden lattice windows and a wind tower",
+   "ch5_dubai_taiyo": "the courtyard of the residence: pale stone floor, a small turquoise pool, tall palm trees",
+   "ch5_dubai_sheikh": "the main house of the residence: a large noble old Arabian house with arched doors, carved wooden lattice windows, parapets and a wind tower. The three together form one walled compound",
+   "ch4_dubai_souq": "the souq: a market hall with wooden beams and striped cloth roofs, colourful carpets, lanterns and spice baskets at its open front, as in Image 4",
+   "ch4_dubai_mosque": "the mosque: pale stone, one large ribbed dome, arched arcades and one slender minaret",
+   "ch4_dubai_inn": "the inn: a simple two-storey old-town house with wooden lattice balconies and dark green window frames",
+   "ch4_dubai_naru": "the low lobby wing of the inn, dark green walls, a wooden door and warm windows",
+   "ch4_dubai_creek": "a small wooden boat pier at the promenade, with a shade roof beside it",
+   "ch4_dubai_longlong": "the deep red box: a Chinese-style house with deep red walls, dark carved wooden pillars and lattice windows and small red lanterns, flat roof terrace",
+   "ch4_dubai_shop": "the white box: a bright elegant shop with tall windows and a dark green awning",
+   "ch4_dubai_cafe": "the ivory box: a grand white marble cafe with gold trim and very tall arched windows",
+   "camel_meeting": "a paved square with palm trees and a small fountain",
+   "ch4_dubai_tour_desk": "the orange box: a small desert-tour office in sand and orange plaster with a wooden awning, two off-road cars parked beside it",
+   "ch4_dubai_alley": "the brown box: a small old alley cafe of dark wood and clay walls, with hanging lamps, potted plants and rugs at the door",
+   "ch4_dubai_practice": "the event hall: a large pale stone hall with golden arched windows and a wide golden shallow dome",
+   "ch4_dubai_festa": "a festive pavilion on the forecourt of the hall: green wooden walls, a yellow tent roof, green and yellow bunting and paper fans, big palms, as in Image 7; next to it a row of small white tents",
+   "ch5_dubai_home": "the airport terminal: a long white hall with a gently curved white roof and glass walls, a control tower beside it",
+   "ch4_dubai_dunes": "the end of the road at the edge of the desert, with one sand-coloured off-road car as in Image 6",
+   "camel_game": "the camel race track at the edge of the desert: a small white grandstand with a red roof, a sandy track with white railings as in Image 5, a few tiny camels"
+  },
+  "landmarks": [
+   "the creek: one straight, wide waterway running up-right all across the picture between straight stone quays with palm-lined promenades, opening into the sea at the upper right; a few wooden dhow boats, and two low straight stone bridges crossing it",
+   "the tallest building of the city: a very slender stepped silver skyscraper like the Burj Khalifa, standing exactly vertical on its round base",
+   "around and behind it glass and pale stone skyscrapers",
+   "at the upper right, on a small round island in the water, the white sail-shaped hotel tower",
+   "the airport apron at the right edge with two parked white passenger planes",
+   "the bottom left corner: open golden sand dunes with soft wind ripples, no buildings"
+  ],
+  "life": "Wind towers on some old houses, roof terraces, cloth awnings, crosswalks, small cars, tiny pedestrians.",
+  "greenery": "Palm trees along the quays and in the squares as in Image 1, a little pink bougainvillea on old walls.",
+  "night": "Late dusk just after sunset: the sky light is orange-pink to violet, the ground is in soft violet shade, windows, lanterns and street lamps glow warmly, the skyscrapers and the sail-shaped hotel are lit, the creek reflects the lights, the dunes are still faintly orange; the special places stay clearly readable.",
+  "light_from": "remake/img/backgrounds/bg_dubai_map_tall_dusk.webp",
+  "grade": [
+   1.05,
+   1.02
+  ],
+  "out": [
+   [
+    "remake/img/backgrounds/bg_dubai_map_tall_day.webp"
+   ],
+   [
+    "remake/img/backgrounds/bg_dubai_map_tall_dusk.webp"
+   ]
+  ]
+ }
+}

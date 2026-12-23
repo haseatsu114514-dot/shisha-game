@@ -42,6 +42,7 @@ Codex / Claude Code 共通。Claude Code は `CLAUDE.md` の `@AGENTS.md` から
 
 ### CI
 
+- **新しいテストは、セーブや進行が壊れる恐れがあるときだけ足す**（2026-12-23 オーナー決定・#5195）。見た目・文言・寸法の変更は実画面で確かめ、テストにしない。足すときは既存ファイルへのケース追加を先に考え、縦画面・5分以内で書く。
 - PRで待つ必須チェックは `CI / result`。workflowは `ci.yml`・`deploy-pages.yml`・`sequential-merge.yml` のみ。勝手に増やさない。
 - CI失敗の調査・テスト追加時は [CIの内部仕様](docs/tools/agent_rules_reference.md#ciの内部仕様) を読む。
 

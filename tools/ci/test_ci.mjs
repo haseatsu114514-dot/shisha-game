@@ -55,12 +55,21 @@ test("suite manifest is complete and consistent", () => {
   }
 });
 
+// 消えたファイルを指す条件は何にも当たらず、変更したPRで検査が動かない（#1787）。
+test("suite paths point at files that exist", () => {
+  const files = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 }).split("\0");
+  const known = new Set(files);
+  const dead = [...new Set(browserSuites(manifest).flatMap((s) => s.paths))]
+    .filter((g) => !(/[*?]/.test(g) ? files.some((f) => globToRegExp(g).test(f)) : known.has(g)));
+  assert.deepEqual(dead, [], "rename or remove these paths in suites.json");
+});
+
 test("only removed workflows' tests changed owner, nothing selects nothing", () => {
   assert.equal(selectSuites(manifest, ["README.md"]).length, 0);
   assert.equal(selectSuites(manifest, ["tools/ci/suites.json"]).length, 0);
   const craft = selectSuites(manifest, ["remake/js/craft/water-pour.js"]).map((s) => s.id);
   assert.ok(craft.includes("water-pour"));
-  assert.ok(matchesAny("data/dialogue/ch1_main.json", manifest.suites.find((s) => s.id === "ch1-presentation").paths));
+  assert.ok(matchesAny("data/dialogue/ch1_main.json", manifest.suites.find((s) => s.parentId === "ch1-presentation").paths));
 });
 
 test("chapter 3 changes do not start unrelated chapter and feature suites", () => {
@@ -104,17 +113,36 @@ test("TRPG keeps all five checks for both PR paths and the original manual id", 
   }
 });
 
+// 12月17〜22日の夜間で落ちた検査。壊した変更のPRでは動いていなかった（#1787）。
+test("changes that broke past nightly runs now start the broken suite on the PR", () => {
+  for (const [file, id] of [
+    ["remake/js/main.js", "resume-loading-a01"],
+    ["remake/js/main.js", "ch3-departure-prep"],
+    ["remake/js/core/module-loading.js", "title-extra"],
+    ["remake/js/core/recipe-book.js", "kuji-purchase"],
+    ["remake/js/daily/shop.js", "kuji-gacha"],
+    ["data/flavors.json", "progression-recovery"],
+    ["remake/css/tetsuko-portrait.css", "tetsuko-theme"],
+    ["remake/js/looks/vertical/live-stage.js", "continue-closeup"],
+    ["remake/js/looks/vertical/map.js", "ch3-tokyo-daily"], // 札の部品名からたどる（#6029）
+  ]) {
+    assert.ok(selectSuites(manifest, [file]).some((s) => (s.parentId ?? s.id) === id), `${file} must run ${id}`);
+  }
+});
+
 test("PR browser selection keeps related short suites and changed tests", () => {
   const all = browserSuites(manifest);
+  assert.equal(selectSuites(manifest, ["remake/test/browser/growth_ack.mjs"]).length, all.length, "support.mjs loads this helper for every test");
   for (const file of ["remake/js/core/state.js", "remake/js/vn/engine.js", "data/characters.json"]) {
     const selected = selectSuites(manifest, [file]);
     assert.ok(selected.length > 0 && selected.length < all.length, `${file} should select a focused set`);
-    assert.ok(selected.every((s) => s.weight <= PR_BROWSER_MAX_WEIGHT));
   }
   assert.deepEqual(selectSuites(manifest, ["remake/js/core/train-icon.js"]).map((s) => s.id),
     ["home-rig-backgrounds", "maps-and-shop"]);
   assert.ok(selectSuites(manifest, ["remake/test/browser/play_spots.mjs"])
-    .some((s) => s.id === "play-spots"), "a changed browser test runs its long suite");
+    .some((s) => s.parentId === "play-spots"), "a changed browser test runs its suite");
+  // 5分を超えるスイートは変更したPRで動かず、夜まで壊れたことに気づけない（#5195）。超えたら parts と --part=1/2 で分ける。
+  assert.deepEqual(all.filter((s) => s.weight > PR_BROWSER_MAX_WEIGHT).map((s) => s.id), [], "split suites so that PRs run them");
   assert.equal(browserSuites(manifest).length, all.length, "nightly still has every suite");
 });
 

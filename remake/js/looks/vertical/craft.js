@@ -50,7 +50,7 @@ import { timerView } from "./craft/timer.js";
  *            同じ data-step のほかの工程も部品の前に説明を開く時は、関数 intro(bench) で見分ける（水入れと機材は作業台の見出し）
  *   persist … true なら、本編がその工程の部品を作り直しても外枠の画面を作り直さず、同じ画面のまま描き替える
  *            （穴あけ: 配置選び→穴あけ→結果で本編がパネルの中身を替える。結果の間も開けた穴を絵に残す）
- *   create(kit)  … 画面を作る。{ pic, ctrl, coach(bench), thermo(bench), sync(panel, bench), leave(), spots } を返す
+ *   create(kit)  … 画面を作る。{ pic, ctrl, coach(bench), thermo(bench), sync(panel, bench), showResult(report), leave(), spots } を返す
  *                  （pic＝真ん中の絵、ctrl＝いちばん下の操作、coach＝スミさんの一言、
  *                   thermo＝写す本編の温度計と見せ方 { node, mode: "bands"|"forecast"|"live", label, note }（無ければ null で温度計を出さない）。
  *                   押す操作は kit.relay(本編の要素) で中継する。長押しは kit.hold(外枠のボタン, () => 本編の要素) で、
@@ -418,6 +418,7 @@ export function createCraftScene(frame) {
    */
   function syncResult() {
     const card = panel?.craftResult;
+    view?.showResult?.(card?.report);
     if (!card) {
       if (!result.hidden) {
         result.hidden = true;
@@ -473,7 +474,10 @@ export function createCraftScene(frame) {
     resultLines.replaceChildren(...lines.map((text) => el(report && text === precision ? "p.vtc-precision" : "p", { text })));
     resultNext.textContent = next || "次へ";
     resultNext.disabled = disabled;
+    fitResult();
   }
+  // 結果の札の高さは行数で変わる。道具を札の上へ逃がす工程（調整の炭入れ）が使う。
+  const fitResult = () => root.style.setProperty("--result-h", result.offsetHeight + "px");
 
   /** 始まりの数え。時間とスキップの判定は本編の countdown を使う。 */
   function syncCount() {
@@ -556,12 +560,13 @@ export function createCraftScene(frame) {
   }
   function syncCoach() {
     const cs = sessionAtBench(bench);
-    const aside = cs?.practiceKind === "rival_battle" && cs.rivalAside;
+    const rival = cs?.practiceKind === "rival_battle" && cs.rivalAside;
+    // 一台勝負の相手は確定直後だけ。調整では、お客さん・審査員が入った時に一声かける（care.js の aside）。
+    const aside = rival && rival.step === viewDef.id && (viewDef === packView || (viewDef === careView && cs.careRound === 1 && view.fresh?.()))
+      ? rival : view.aside?.();
     let speaker = null;
-    // 一台勝負の確定直後だけ。素材待ちや初回説明の時間は、一言を読む時間に含めない。
-    if (aside && aside.step === viewDef.id && intro.hidden && spotlight.root.hidden && result.hidden && !bench.inert
-        && (viewDef === packView || (viewDef === careView && cs.careRound === 1
-          && view.fresh?.()))) {
+    // 素材待ちや初回説明の時間は、一言を読む時間に含めない。
+    if (aside && intro.hidden && spotlight.root.hidden && result.hidden && !bench.inert) {
       const now = performance.now();
       if (shownAside !== aside) {
         shownAside = aside;
@@ -662,7 +667,7 @@ export function createCraftScene(frame) {
     },
     leave() { disconnectBench(); hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
-    relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
+    relayout() { backgroundDirty = true; fitCoach(); if (!result.hidden) fitResult(); spotlight.relayout(); },
     dir() {}, a() { if (!intro.hidden) hideIntro(); }, chip() {}, tap() {},
   };
 }

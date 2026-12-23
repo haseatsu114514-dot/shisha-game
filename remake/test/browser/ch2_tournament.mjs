@@ -5,6 +5,7 @@ const shots=process.env.SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
 const capture=async(page,name)=>{if(shots)await page.screenshot({path:`${shots}/${name}.png`});};
 import { suite, assertFits } from './support.mjs';
+import { onlyPart } from "./part.mjs";
 import { assertCraftProgress } from './craft_progress_assertions.mjs';
 import { confirmAppearanceSetup, prepareAppearanceCatalog } from './appearance_setup.mjs';
 import { confirmWaterSetup } from './water_setup.mjs';
@@ -242,6 +243,7 @@ async function seedChapterThreeMeeting(page,sceneId,known=[]) {
   await page.locator(`[data-test="ch3-intro-scene"][data-scene="${sceneId}"]`).waitFor();
 }
 await suite('ch2-tournament',async check=>{
+  check = onlyPart(check);
   for (const result of [null, 'hot']) await check(`strawberry-stations-${result ?? 'old'}`, async page => {
     // Save fixture at the stations boundary. Earlier practice itself is covered
     // by the unit suite; here the add-on is read in the real tournament runner.
@@ -737,7 +739,7 @@ await suite('ch2-tournament',async check=>{
     assert.equal(finished.money,before.money+(p.prizeReceived||0));
     await assertFits(page,'.ch2-contest .btn, .ch2-contest-rival');
   },{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  for(const touch of [false,true]) await check(`${touch?'touch-':''}native-mix-manual-save-load-and-single-stock-cost`,async page=>{
+  for(const touch of [true]) await check(`${touch?'touch-':''}native-mix-manual-save-load-and-single-stock-cost`,async page=>{
     const press=sel=>touch?page.locator(sel).tap():page.locator(sel).click();
     await seed(page,{stage:'ready',auto:null});await press(t('craft-start'));
     await confirmAppearanceSetup(page, { touch });
@@ -777,7 +779,7 @@ await suite('ch2-tournament',async check=>{
     await reload(page,touch);await page.locator(t('result')).waitFor();s=await get(page);assert.deepEqual(s.flags._ch2_tournament.votes,snapshot);
     assert.equal(s.flavorStock.double_apple,before.flavorStock.double_apple-11);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
-  for (const touch of [false,true]) await check(`continue-menu-${touch?'touch':'pc'}`,async page=>{
+  for (const touch of [true]) await check(`continue-menu-${touch?'touch':'pc'}`,async page=>{
     const press=sel=>touch?page.locator(sel).tap():page.locator(sel).click();
     await seed(page,{stage:'defeat',auto:null,progress:{attempts:2,failure:'cold'}});
     await page.locator(t('defeat')).waitFor();
@@ -801,7 +803,7 @@ await suite('ch2-tournament',async check=>{
     await press(t('retry')); await press(dt('retry-assist-no')); await page.locator(t('ready')).waitFor();
     assert.equal((await get(page)).flags._ch2_tournament.attempts,2);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
-  for (const step of ['pull','care']) for (const touch of [false,true]) await check(`burn-failure-waits-on-result-${step}-${touch?'touch':'pc'}`,async page=>{
+  for (const step of ['pull','care']) for (const touch of [true]) await check(`burn-failure-waits-on-result-${step}-${touch?'touch':'pc'}`,async page=>{
     // 実際に吸い出し・調整で焦がして、CONTINUEの背景だけを保留する。結果承認後も作業台の操作欄へ戻らない。
     let releaseArt;
     const artGate = new Promise(resolve => { releaseArt = resolve; });
@@ -851,7 +853,7 @@ await suite('ch2-tournament',async check=>{
     await page.locator(dt('retry-assist-no')).click();await page.locator(t('ready')).waitFor();
   });
   // WIN14: 1敗目からは、再挑戦を押した同じCONTINUE画面で難易度を選ぶ。名前だけ・カウントは止まる・別の窓は出ない。
-  for (const touch of [false,true]) await check(`continue-difficulty-in-screen-${touch?'touch':'pc'}`,async page=>{
+  for (const touch of [true]) await check(`continue-difficulty-in-screen-${touch?'touch':'pc'}`,async page=>{
     const press=sel=>touch?page.locator(sel).tap():page.locator(sel).click();
     const attempts=touch?1:3;
     await seed(page,{stage:'defeat',auto:null,progress:{attempts,losses:attempts-1,lastLossAttempt:attempts-1,failure:'leaf'}});

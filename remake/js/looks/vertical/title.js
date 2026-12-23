@@ -1,11 +1,27 @@
 // 縦タイトル。個人絵を見せ、下端にロゴとメニューを置く。
 import { getVerticalTitle } from "../../scenes/title.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { imageReady } from "../../core/ui.js";
 import { el } from "../../core/util.js";
+import { svg } from "../../core/transition-kit.js";
 import { textOf, cssUrl } from "./frame.js";
 
+// 表示文や並びが変わっても、各操作に同じ印を添える。
+const ICONS = {
+  "title-new": "M12 2c1 6-6 7-3 12 2-1 3-3 3-5 2 2 6 4 4 9 3-1 4-5 3-8 7 9 1 16-6 16C5 26 2 17 6 12c0 2 .4 3 1 3C5 9 12 7 12 2Z M12 25c-3-2-2-6 1-8 0 3 5 4 2 8",
+  "title-continue": "M4 10a10.5 10.5 0 1 1 .3 9M3 4v7h7 M12 9.5l7 4.5-7 4.5Z",
+  "title-bonds": "M14 24C7 19 3.5 15 3.5 10.5a5.2 5.2 0 0 1 10.5-1.6 5.2 5.2 0 0 1 10.5 1.6C24.5 15 21 19 14 24Z M9.5 11.5h9 M10.5 15h7",
+  "title-extra": "M8 7h12c3 0 4 4 5 12s-5 2-7-1h-8c-2 3-8 9-7 1S5 7 8 7Z M7 13h6 M10 10v6 M17 14h1 M20 11h1",
+  "title-gallery": "M4 5h20v18H4Z M4 18l6-6 6 6 3-3 5 5 M20 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z",
+  "title-save-transfer": "M3 11h22v13H3Z M3 11l4-7h14l4 7 M10 15h8 M9 8h10",
+  "title-config": "M11.5 3h5l.8 3 2 .9 2.9-1.4 3 4-2 2.5.2 2.4 2 2-2.4 4.4-3.3-.5-1.8 1.3-.9 3.4h-6l-.9-3.4-1.8-1.3-3.3.5-2.4-4.4 2-2 .2-2.4-2-2.5 3-4 2.9 1.4 2-.9Z M18.5 14a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0Z",
+};
+
 export function createTitleScene(frame) {
-  const bg = el("img.vt-tt-bg", { alt: "", draggable: "false", src: imgFileUrl("backgrounds/bg_title.webp") });
+  // 個人絵の後ろに隠れるので、個人絵が間に合わない時だけ読む（起動の通信を空ける。#6012）
+  const bgUrl = imgFileUrl("backgrounds/bg_title.webp");
+  const bg = el("img.vt-tt-bg", { alt: "", draggable: "false" });
+  const showBg = () => { if (!bg.src) bg.src = bgUrl; };
   const art = el("img.vt-tt-art", { alt: "", draggable: "false" });
   const pic = el("button.vt-tt-pic", {
     type: "button", disabled: true, "aria-label": "次のタイトルアートを表示",
@@ -90,10 +106,13 @@ export function createTitleScene(frame) {
     const en = el("span.vt-tt-en");
     const note = el("small.vt-tt-note", { hidden: true });
     const ja = el("span.vt-tt-ja");
+    const icon = svg("svg", { viewBox: "0 0 28 28", "aria-hidden": "true", class: "vt-tt-icon" }, [
+      svg("path", { d: ICONS[row.test] || "M14 3l9 11-9 11-9-11Z" }),
+    ]);
     const item = el("button.vt-tt-item", {
       type: "button",
       dataset: { index: String(index), test: `vt-${row.test}` },
-    }, [en, ja, note]);
+    }, [icon, en, ja, note]);
     return { item, en, ja, note };
   }
 
@@ -149,6 +168,7 @@ export function createTitleScene(frame) {
   }
 
   logo.addEventListener("error", () => { logo.hidden = true; });
+  art.addEventListener("error", showBg);
   function sync() {
     // 外枠の定期確認では、データが変わった時だけ縦タイトルを更新する。
     const next = getVerticalTitle();
@@ -161,7 +181,8 @@ export function createTitleScene(frame) {
     pic.disabled = !title.canChangeArt;
     const url = title.artUrl;
     if (url && url !== artUrl) { artUrl = url; art.src = url; }
-    frame.setAmbient(url || bg.src);
+    if (!imageReady.isReady(url)) showBg();
+    frame.setAmbient(url || bgUrl);
     if (title.logo && logo.getAttribute("src") !== title.logo) {
       logo.src = title.logo;
       logo.hidden = false;

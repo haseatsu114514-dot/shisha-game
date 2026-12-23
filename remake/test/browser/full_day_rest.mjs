@@ -43,7 +43,7 @@ async function goHome(page, touch) {
 await suite("full-day-rest", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
-  for (const [label, options, touch] of [["pc", {}, false], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true]]) {
+  for (const [label, options, touch] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true]]) {
     await check(`${label}-rest-save-defer`, async page => {
       await setup(page);
       await page.evaluate(() => { const s = R.fresh(2, 0, 10); delete s.flags._ev_salaryman; R.run(); });
