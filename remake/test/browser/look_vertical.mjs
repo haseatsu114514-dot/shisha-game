@@ -7078,11 +7078,12 @@ await suite(suiteName, async (runCheck) => {
     await setupDaily(page, { day: 8, allMapSpots: true, registered: true, recentVisits: true });
     const card = page.locator(t("vt-dest"));
     const heights = [];
-    for (const [id, text] of [["kannon", "心得の盤"], ["choizap", "最大体力+1"], ["cafe", "体力+30"], ["naru", "なる"], ["rest", "体力+55"], ["c_station", "審査員情報"]]) {
+    for (const [id, text] of [["kannon", "心得の盤"], ["choizap", "運動で体力がつく"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
       const pin = page.locator(`.vt-pin[data-spot="${id}"]`);
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
       assert((await card.innerText()).includes(text), id);
+      assert.doesNotMatch(await card.innerText(), /体力\s*[+＋−-]\s*\d/, `${id}: 体力の数字は出さない（STN03）`);
       if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問 +40EXP");
       else assert.equal(await card.locator(t("vt-visit-first")).count(), 0, id);
       if (id === "naru") assert.equal(await card.locator(t("vt-visit-exp")).count(), 0, "4日前の訪問は数えない");
