@@ -44,3 +44,8 @@
   - ちがい: v1 では、修正前の候補で銅像の右にあった緑の街灯がなくなっています。v2 では街灯が残っています。
 - 比較: `compare/c2_park_nogate.jpg`（修正前の候補｜nogate v1｜nogate v2、銅像の裏・右側の拡大、顔と髪の拡大）
 - `remake/img/` は変更していません。PR #6030 は Draft のままです。採用判断・マージはしません。
+
+## C-2 採用（2026-12-23 オーナー「これで良い おすすめで」）
+
+- 採用された候補: `candidates/park_c2_nogate_v1.webp`（アーチ・門なし、銅像の髪もブロンズ）。
+- 本編 `remake/img/ending/park.webp` を、この候補と同じファイル（720×1280 WebP）に差し替えました。十年後の場面は `remake/js/scenes/ten-years.js` が `ending/<cue>.webp` を読むので、参照する場所はこの1ファイルだけです。
