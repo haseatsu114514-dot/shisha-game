@@ -1022,7 +1022,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     // 家シーシャの専用画面は、検査用に本編のボタンを残す時も同じデータで描く。
     if (sheet || verticalSheet?.home) {
       box.dataset.verticalSheet = "modal";
-      box.verticalSheet = { ...verticalSheet, title, actions: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })) };
+      box.verticalSheet = { ...verticalSheet, title, actions: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, back: o.back, run: () => confirm(o) })) };
     }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
     const primary = options.find(o => !o.disabled && o.primary) || options.find(o => !o.disabled) || options[0];

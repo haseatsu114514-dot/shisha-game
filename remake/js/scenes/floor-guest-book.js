@@ -29,7 +29,7 @@ export function openFloorGuestBook() {
       dataset: { test: `floor-guest-group-${index}` } }));
     const overlay = el("div.gal-overlay", { dataset: { test: "floor-guest-book" } }, [el("div.gal.gal-awards-menu.gal-guest-book", {
       role: "dialog", "aria-modal": "true", "aria-label": "常連図鑑",
-    }, [el("div.gal-head", [el("h2", { text: "常連図鑑" }), count, closeButton]), el("nav.gal-tabs", { "aria-label": "客の種類" }, tabs), grid])]);
+    }, [el("div.gal-head", [el("h2", [el("b", { text: "GUESTS" }), el("span", [el("small", { text: "常連図鑑" }), count])]), closeButton]), el("nav.gal-tabs", { "aria-label": "客の種類" }, tabs), grid])]);
 
     function draw(index) {
       const entries = sections[index].entries;
@@ -39,7 +39,7 @@ export function openFloorGuestBook() {
         const unlocked = Object.hasOwn(seen, id);
         return el("div.gal-guest-card", { dataset: { seen: String(unlocked) } }, [
           unlocked ? el("img", { src: image, alt: "", loading: "lazy" }) : el("span.gal-guest-placeholder", { text: "?", "aria-hidden": "true" }),
-          el("b", { text: unlocked ? name : "未来店" }),
+          unlocked ? el("b", { text: name }) : el("span.sr-only", { text: "未来店" }),
         ]);
       }));
       if (!entries.length) grid.append(el("p.gal-empty", { text: "顔なじみが来店すると、ここに記録されます。" }));

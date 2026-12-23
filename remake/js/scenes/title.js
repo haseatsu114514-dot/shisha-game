@@ -88,10 +88,10 @@ export function startPackageFromMeta(meta) {
 }
 
 const CYCLE_GROUPS = [
-  ["stats", "能力・経験値・心得の盤", "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。"],
-  ["money", "所持金"],
-  ["items", "所持品", "好感度でもらった贈り物も含みます。"],
-  ["knowledge", "知識・記録"],
+  ["stats", "能力・経験値・心得の盤", "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。", "growth"],
+  ["money", "所持金", "", "coin"],
+  ["items", "所持品", "好感度でもらった贈り物も含みます。", "bag"],
+  ["knowledge", "知識・記録", "", "book"],
 ];
 let nextCycleStarting = false;
 
@@ -130,9 +130,9 @@ export async function openNextCycleOptions(meta) {
     // 縦だけの時は縦のシートがこの木を直接描き、横の小窓は作らない（#5702）。切り替えは横のチェックと同じ groups を読み書きする。
     // 見出しの箱・読み上げの名前は、今までの写し（横の行の文字をそのまま写していた）と同じにする
     const tree = { tag: "div", cls: "cfg cycle-options", children: [
-      { tag: "p", cls: "cycle-lead", text: lead },
-      ...CYCLE_GROUPS.map(([key, label, note]) => ({ tag: "label", cls: "cfg-row", row: true, children: [
-        { tag: "div", children: [label, note && { tag: "small", cls: "cycle-note", children: [{ tag: "br" }, note] }] },
+      { tag: "h4", cls: "cfg-heading", text: `${pkg.fromCycle}周目から引き継ぐもの` },
+      ...CYCLE_GROUPS.map(([key, label, note, icon]) => ({ tag: "label", cls: "cfg-row", row: true, children: [
+        { tag: "div", icon, children: [label, note && { tag: "small", cls: "cycle-note", children: [{ tag: "br" }, note] }] },
         { label: label + (note || ""), check: { test: `cycle-group-${key}`, checked: () => groups[key], set: (on) => { groups[key] = on; } } },
       ] })),
       { tag: "p", cls: "cycle-note", text: notice },
@@ -148,7 +148,7 @@ export async function openNextCycleOptions(meta) {
       verticalSheet: { tree },
       options: [
         { label: "はじめる", value: true, primary: true, test: "cycle-start" },
-        { label: "やめる", value: false, test: "cycle-cancel" },
+        { label: "やめる", value: false, test: "cycle-cancel", back: true },
       ],
     });
     if (choice !== true) return { started: false, reason: "cancelled" };
@@ -638,9 +638,9 @@ export async function openConfig(opts = {}) {
   // 段ボタンの選び方（#2857）。保存キーと値は旧 <select> と同じ。
   const SPEEDS = [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]];
   const segs = [
-    { label: "文字の速さ", test: "cfg-text-speed", choices: SPEEDS, current: () => String(config.textSpeed), pick: (v) => setConfig("textSpeed", Number(v)) },
-    { label: "自動送りの速さ", test: "cfg-auto-speed", choices: SPEEDS, current: () => String(config.autoSpeed), pick: (v) => setConfig("autoSpeed", Number(v)) },
-    { label: "スキップする文章", test: "cfg-skip-mode", choices: [["seen", "読んだ文だけ"], ["all", "すべて"]],
+    { icon: "speed", label: "文字の速さ", test: "cfg-text-speed", choices: SPEEDS, current: () => String(config.textSpeed), pick: (v) => setConfig("textSpeed", Number(v)) },
+    { icon: "auto", label: "自動送り", test: "cfg-auto-speed", choices: SPEEDS, current: () => String(config.autoSpeed), pick: (v) => setConfig("autoSpeed", Number(v)) },
+    { icon: "skip", label: "スキップ", test: "cfg-skip-mode", choices: [["seen", "読んだ文だけ"], ["all", "すべて"]],
       current: () => config.skipSeenOnly ? "seen" : "all", pick: (v) => setConfig("skipSeenOnly", v === "seen") },
   ];
   const options = [{ label: opts.closeLabel || "閉じる", value: true, primary: true, test: "cfg-close" }];
@@ -652,14 +652,14 @@ export async function openConfig(opts = {}) {
       title: "設定",
       verticalSheet: { form: "cfg", items: [
         { heading: "音" },
-        { label: "ミュート（すべての音を消す）", toggle: { className: "cfg-mute", test: "cfg-mute", name: "ミュート", pressed: () => !!config.mute, run: toggleMute } },
-        { label: "BGM 音量", range: range("bgmVolume", "cfg-bgm-volume") },
-        { label: "効果音 音量", range: range("seVolume", "cfg-se-volume") },
+        { icon: "mute", label: "ミュート", toggle: { className: "cfg-mute", test: "cfg-mute", name: "ミュート", pressed: () => !!config.mute, run: toggleMute } },
+        { icon: "note", label: "BGM", name: "BGM 音量", range: range("bgmVolume", "cfg-bgm-volume") },
+        { icon: "sound", label: "効果音", name: "効果音 音量", range: range("seVolume", "cfg-se-volume") },
         { heading: "文字と演出" },
-        ...segs.map((seg) => ({ label: seg.label, seg })),
-        { label: "揺れ・閃光を減らす", check: { test: "cfg-reduce-shake", checked: () => !!config.reduceShake, set: setReduceShake } },
-        { label: "一度見た演出を短く", check: { test: "cfg-short-seen", checked: () => !!(config.shortSeen || config.fastDaily), set: setShortSeen } },
-        ...(full ? [{ heading: "画面" }, { label: "画面いっぱいに広げる", button: { className: "btn small xfer-btn", test: full.test, text: full.label, run: full.run } }] : []),
+        ...segs.map((seg) => ({ icon: seg.icon, label: seg.label, seg })),
+        { icon: "shake", label: "揺れ・閃光を減らす", check: { test: "cfg-reduce-shake", checked: () => !!config.reduceShake, set: setReduceShake } },
+        { icon: "film", label: "一度見た演出を短く", check: { test: "cfg-short-seen", checked: () => !!(config.shortSeen || config.fastDaily), set: setShortSeen } },
+        ...(full ? [{ heading: "画面" }, { icon: "wide", label: "画面を広げる", button: { className: "btn small xfer-btn", test: full.test, text: full.label, run: full.run } }] : []),
       ] },
       options, className: "cfg-modal", confirmSe: "uiDecide",
     });
