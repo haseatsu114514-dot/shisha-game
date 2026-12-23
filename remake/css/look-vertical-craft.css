@@ -9,7 +9,7 @@
 @font-face { font-family: "Suien Poster"; src: url("../fonts/BarlowCondensed-Poster.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
 .vtc {
   --acc: #ffc978; --vt-corner: 2px;
-  --draw-gauge-width: min(calc(19 * var(--u)), max(156px, calc(17 * var(--u))));
+  --draw-gauge-width: max(122px, calc(13.6 * var(--u)));
   --draw-gauge-left: max(var(--u), env(safe-area-inset-left, 0px));
   /* 下の段の高さ（--cp）・右下の決定の大きさ（--ok）・端の余白（--edge）・下の余白（--low）・一言のために空ける帯（--band）。試作の 844 の画面の値 */
   --cp-std: calc(30 * var(--u)); --ok: calc(11.2 * var(--u)); --edge: calc(1.4 * var(--u)); --low: calc(1.6 * var(--u)); --band: calc(3 * var(--u));
@@ -351,13 +351,13 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-say-text { display: block; }
 .vtc-keyword { color: #ffe17d; font-weight: inherit; }
 .vtc-coach.quiet .vtc-say { opacity: 0; transform: translateY(calc(0.6 * var(--u))) scale(0.94); }
-/* 物の選択は点と輪郭、進める操作は明るい面。枠は手元の道具にだけ残す。 */
-.vtc:not([data-step="pull"], [data-step="mix"]) .vtc-say {
+/* 一言は枠つきの吹き出しで出す。詰め方・穴を刺す間・調整だけは、絵を広く見せるため枠を外す（AIU40。版はオーナーの選択）。 */
+/* 後ろで水や火が動き続ける工程では、ぼかしを使わない（下地がほぼ不透明なので見た目は変わらない）。 */
+.vtc:not([data-step="pull"], [data-step="mix"]) .vtc-say { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.vtc:is([data-step="pack"], [data-step="care"], :has(.vtc-holes-ctrl[data-phase="punch"])) .vtc-say {
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   background: radial-gradient(ellipse closest-side at 50% 50%, #130b198c, transparent);
   text-shadow: 0 2px 4px #060511, 0 0 6px #060511;
 }
@@ -365,14 +365,13 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc .vtc-coach.quiet { pointer-events: none; }
 .vtc .vtc-coach.quiet img { pointer-events: auto; cursor: pointer; }
 .vtc .vtc-coach.quiet img:hover { filter: brightness(1.12); }
-:is(.vtc .vtc-mix-ok, .vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc .vtc-care-ok, .vtc:has(.vtc-suction[data-out=""]) .vtc-w-ok):enabled {
+:is(.vtc .vtc-mix-ok, .vtc .vtc-pack-ok, .vtc .vtc-care-ok):enabled {
   &::before { content: none; }
   background: radial-gradient(ellipse at 44% 18%, #ffebbd, #f6c379 55%, #d49a50 80%);
   box-shadow: inset 0 0 0 2px #ffe1af, inset 0 0 0 5px #ac733f,
     inset 0 0 0 6px #fff4ca, inset 0 -8px 8px #813b1469, 0 4px #6e4224, 0 7px 12px #10081580;
 }
-:is(.vtc .vtc-mix-ok, .vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc .vtc-care-ok, .vtc:has(.vtc-suction[data-out=""]) .vtc-w-ok):enabled .vtc-ok-t,
-.vtc:has(.vtc-suction[data-out=""]) .vtc-water-ctrl:has(.vtc-w-ok:enabled) .vtc-water-amount {
+:is(.vtc .vtc-mix-ok, .vtc .vtc-pack-ok, .vtc .vtc-care-ok):enabled .vtc-ok-t {
   color: #301c14;
   text-shadow: 0 1px #fff7cc;
 }
@@ -1005,57 +1004,27 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-shorten { position: absolute; z-index: 5; left: var(--u); top: calc(max(calc(1.3 * var(--u)), env(safe-area-inset-top, 0px)) + 5 * var(--u)); height: calc(3.2 * var(--u)); padding: 0 calc(1.3 * var(--u));
   border: calc(0.12 * var(--u)) solid #ffffff38; border-radius: calc(1.6 * var(--u)); font-size: calc(1.3 * var(--u)); font-weight: 700; color: #ffffffcc; background: #120c1dcc; box-shadow: 0 calc(0.4 * var(--u)) var(--u) #000a; touch-action: manipulation; }
 .vtc-shorten[aria-pressed="true"] { border-color: var(--acc); color: var(--deep); background: var(--acc); }
-/* 手元は早見と微調整の二段。どちらの段からも同じスタートへ進める。 */
-.vtc[data-step="timer"] {
-  --edge: var(--u);
-  --key-height: max(44px, 5.4 * var(--u));
-  --cp: calc(var(--low) + 2 * var(--key-height) + 1.8 * var(--u));
+/* 早見とリセットの段の下に、分・秒・スタートの丸いボタン。2026-12-10 の並び（AIU40）。 */
+.vtc[data-step="timer"] { --ok: calc(12 * var(--u)); --edge: var(--u); --cp: calc(var(--low) + var(--ok) + 7.8 * var(--u)); }
+@container vtshell (min-aspect-ratio: 39 / 80) { .vtc[data-step="timer"] { --ok: calc(10.8 * var(--u)); --edge: var(--u); } }
+@container vtshell (min-aspect-ratio: 39 / 71) { .vtc[data-step="timer"] { --ok: calc(9.6 * var(--u)); --edge: var(--u); } }
+/* 温度計はタイマーの高さに合わせて長く取る。 */
+.vtc[data-step="timer"] > .vtc-thermo {
+  --gauge-top: max(calc(11.2 * var(--u)), calc(env(safe-area-inset-top, 0px) + 9.6 * var(--u)));
+  height: calc(100cqh - var(--cp) - var(--safe-b) - var(--gauge-top) - 12.2 * var(--u));
 }
-.vtc[data-step="timer"] .vtc-timer-ctrl {
-  --key-gap: calc(.6 * var(--u));
-  inset: calc(1.2 * var(--u)) var(--edge) var(--low);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) calc(10.8 * var(--u));
-  grid-template-rows: repeat(2, var(--key-height));
-  gap: var(--key-gap);
-}
-.vtc-presets { display: flex; grid-column: 1 / 4; gap: var(--key-gap); }
-.vtc-timer-ctrl button {
-  position: relative;
-  width: auto;
-  height: auto;
-  min-width: 0;
-  padding: 0;
-  border-radius: var(--vt-corner);
-  touch-action: manipulation;
-  white-space: nowrap;
-}
-.vtc-timer-ctrl .vtc-ok::before { content: none; }
-.vtc-presets .vtc-preset {
-  flex: 1;
-  color: #fff8ed;
-  border: 1px solid #826959;
-  background: #241b29;
-  box-shadow: none;
-  font: 700 calc(2 * var(--u))/1 var(--font);
-}
-.vtc-presets .vtc-preset[aria-pressed="true"] {
-  color: #ffe6af;
-  border-color: #ffda99;
-  background: #56382a;
-  box-shadow: inset .3em 0 0 #ffda99;
-}
-.vtc-timer-ctrl .vtc-t-start { grid-area: 1 / 4 / 3 / 5; }
-.vtc-timer-ctrl :is(.vtc-t-min, .vtc-t-sec, .reset) {
-  background: #211924;
-  border: 1px solid #ac8c6d57;
-  box-shadow: none;
-  color: #f9e6d1;
-  font: 700 max(13px, 1.55 * var(--u))/1 var(--font);
-}
-.vtc-timer-ctrl button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-.vtc-timer-ctrl button:active:enabled { box-shadow: inset 0 3px 5px #150d1966; }
-.vtc-timer-ctrl button:disabled { opacity: .55; }
+.vtc-presets { position: absolute; inset: auto; left: var(--edge); right: var(--edge); top: calc((var(--cp) - var(--low) - var(--ok)) / 2 - 2.6 * var(--u)); display: flex; gap: calc(0.8 * var(--u)); }
+.vtc-preset { flex: 1; height: calc(5.2 * var(--u)); border: calc(0.14 * var(--u)) solid #ffffff38; border-radius: calc(2.6 * var(--u)); color: #fff; background: #120c1dcc; font-size: calc(2 * var(--u)); font-weight: 800;
+  box-shadow: 0 calc(0.6 * var(--u)) calc(1.2 * var(--u)) #000a, inset 0 calc(0.1 * var(--u)) 0 #ffffff33; touch-action: manipulation; }
+.vtc-preset[aria-pressed="true"] { border-color: var(--acc); color: var(--deep); background: var(--acc); box-shadow: 0 0 calc(1.6 * var(--u)) color-mix(in srgb, var(--acc) 55%, transparent); }
+.vtc-preset.reset { flex: 0.9; font-size: calc(1.5 * var(--u)); color: #ffffffb3; }
+.vtc-preset:active:not([disabled]) { transform: translateY(calc(0.15 * var(--u))); }
+.vtc-preset[disabled] { opacity: 0.5; }
+.vtc-t-min { left: var(--edge); bottom: var(--low); }
+.vtc-t-sec { left: 50%; bottom: var(--low); margin-left: calc(var(--ok) / -2); }
+.vtc-t-start { right: var(--edge); bottom: var(--low); }
+:is(.vtc-t-min, .vtc-t-sec) .vtc-ok-t { font-size: calc(var(--ok) * 0.32); margin-bottom: calc(var(--ok) * 0.12); }
+.vtc-t-start .vtc-ok-t { font-size: calc(var(--ok) * 0.16); letter-spacing: 0; margin-right: 0; white-space: nowrap; }
 
 /* 直前の温度予想は管の右の括弧、現在の予想は左の白い針。 */
 .vtc[data-step="timer"] .vtc-previous-range {
@@ -2031,55 +2000,52 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-dodge-arrows i:nth-child(1) { left: 50%; top: 15%; } .vtc-dodge-arrows i:nth-child(2) { left: 85%; top: 50%; }
 .vtc-dodge-arrows i:nth-child(3) { left: 50%; top: 85%; } .vtc-dodge-arrows i:nth-child(4) { left: 15%; top: 50%; }
 
-/* 工程の下の吸い感。詰め・配置選びは左に名称、右に現在と予想。水入れも同じ色で三段を示す。 */
+/* 工程の下の吸い感。詰め方・穴の配置・穴を刺す間で同じ小さな札を使う（AIU40）。水入れは右の目盛りに同じ色で三段を示す。 */
 .vtc {
   --draw-light: #88d5ed; --draw-normal: #f3e5c8; --draw-heavy: #ffa571;
   --draw-gold: #ffdb8c;
   --draw-surface: linear-gradient(105deg, #1f1a2cf7, #0e0b19df);
-  --draw-top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 3.8 * var(--u));
+  /* 工程の札（高さ 3.4u）の下に 1u の余白を空ける */
+  --draw-top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 4.4 * var(--u));
 }
 .vtc > .draw-feel-gauge {
   position: absolute; z-index: 5; left: var(--draw-gauge-left); top: var(--draw-top);
-  grid-template-areas: "title track" "value key"; grid-template-columns: 44% 1fr;
-  align-items: center; gap: 2px calc(.6 * var(--u)); padding: 3px calc(.5 * var(--u));
+  grid-template: "title value" auto "track track" 15px / auto 1fr;
+  align-items: center; gap: 0 6px; padding: 4px 9px 2px;
   border: none; border-radius: 4px 4px 10px 4px;
   background: var(--draw-surface); box-shadow: inset 0 -1px #ffdfac42, 0 3px 9px #0403114d;
 }
-.vtc > .draw-feel-gauge .draw-gauge-label {
-  grid-area: title; text-align: center; color: #eed7b3; letter-spacing: .02em; font-size: 12px;
-}
-.vtc > .draw-feel-gauge .draw-gauge-value {
-  grid-area: value; text-align: center; color: var(--draw-normal); font-size: clamp(12px, calc(1.4 * var(--u)), 16px);
-}
+.vtc > .draw-feel-gauge[hidden] { display: none; }
+.vtc > .draw-feel-gauge :is(.draw-gauge-label, .draw-gauge-value) { font-size: 12px; line-height: 1.2; }
+.vtc > .draw-feel-gauge .draw-gauge-label { grid-area: title; color: #eed7b3; letter-spacing: .02em; }
+.vtc > .draw-feel-gauge .draw-gauge-value { grid-area: value; color: var(--draw-normal); }
 .vtc > .draw-feel-gauge[data-feel="軽い"] .draw-gauge-value { color: var(--draw-light); }
 .vtc > .draw-feel-gauge[data-feel="重い"] .draw-gauge-value { color: var(--draw-heavy); }
 .vtc > .draw-feel-gauge .draw-gauge-result { color: var(--draw-gold); }
 .vtc > .draw-feel-gauge .draw-gauge-track {
-  grid-area: track; height: 4px; margin: 0 5px;
+  grid-area: track; height: 4px; margin: 0;
   background: linear-gradient(to right, var(--draw-light) 32%, transparent 32% 34%, var(--draw-normal) 34% 66%, transparent 66% 68%, var(--draw-heavy) 68%);
 }
-.vtc > .draw-feel-gauge[data-forecast=""] .draw-gauge-track { grid-row: 1 / -1; }
 .vtc > .draw-feel-gauge .draw-gauge-now {
-  width: 8px; height: 8px; background: white; box-shadow: 0 0 0 1.5px #111226, 0 0 6px #fff9; z-index: 1;
+  width: 7px; height: 7px; background: white; box-shadow: 0 0 0 1.5px #111226, 0 0 6px #fff9; z-index: 1;
 }
 .vtc > .draw-feel-gauge .draw-gauge-preview {
-  width: 16px; height: 16px; box-sizing: border-box; border: 2px dashed var(--draw-gold);
+  width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--draw-gold);
   filter: drop-shadow(0 1px 1px #0b0812);
 }
-.vtc > .draw-feel-gauge[data-forecast]:not([data-forecast=""]) .draw-gauge-key {
-  grid-area: key; display: flex; justify-content: space-between;
-  font-size: 12px; font-weight: 700; white-space: nowrap; color: #f7f6ff;
+/* 注文の吸い感の区間を、水入れの目盛りと同じ金の枠で囲む。 */
+.vtc > .draw-feel-gauge[data-order]:not([data-order=""]) .draw-gauge-track::after {
+  content: ""; position: absolute; inset: -4px auto -4px var(--order-left, 0%); width: 32%;
+  box-sizing: border-box; border: 1.5px solid #ffdc72; border-radius: 4px;
 }
-.draw-gauge-key > span { display: flex; gap: 3px; align-items: center; }
-.draw-gauge-key > span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
-.draw-gauge-key-now::before { background: #fff; }
-.draw-gauge-key-next { color: var(--draw-gold); }
-.draw-gauge-key-next::before { width: 10px; height: 10px; border: 1.5px dashed currentColor; }
+.vtc > .draw-feel-gauge[data-order="普通"] { --order-left: 34%; }
+.vtc > .draw-feel-gauge[data-order="重い"] { --order-left: 68%; }
+.vtc:has(> .draw-feel-gauge:not([hidden])) > .vtc-weather { top: calc(var(--draw-top) + 42px); }
 
 .vtc-holes-ctrl[data-phase="punch"] .vtc-hole-count { left: calc(.65 * var(--u)); }
 /* 縦が短い時やセーフエリアが広い時だけ箔を収める。刺し始めても盤の寸法は変えない。 */
 .vtc:has(> .draw-feel-gauge:not([hidden])) .vtc-foil {
-  max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - 5 * var(--u) - var(--draw-top) - 60px);
+  max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - 5 * var(--u) - var(--draw-top) - 41px);
 }
 
 /* 背の低い画面でも、詰め方の予想がハガルの縁に重ならないよう下に余白を取る。 */
@@ -2089,97 +2055,67 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   }
 }
 
-/* 水入れから穴あけの結果まで同じ場所・同じ向きの目盛り。現在＝白い点、予想＝金の輪。 */
-.vtc .vtc-draw-wide {
-  --draw-normal: #e4d7f1;
-  position: absolute;
-  inset: var(--draw-top) auto auto var(--draw-gauge-left);
-  box-sizing: border-box;
-  /* 工程の下でランクまでの幅を活かし、両端にも予想の輪が収まる余白を残す。 */
-  width: min(calc(23 * var(--u)), 100% - var(--draw-gauge-left) - var(--vtc-rank-width) - var(--vtc-rank-inset) - .6 * var(--u));
-  padding: 2px max(9px, .9 * var(--u));
-  display: grid;
-  grid-template: "title key" auto "track track" 16px "names names" auto / auto 1fr;
-  gap: 0;
-  align-items: center;
-  border: none;
-  border-radius: 3px 9px 9px 3px;
-  box-shadow: inset 0 -1px #e7bd7b52;
-  background: linear-gradient(90deg, #151020f5, #18121fcb);
-  color: #fff5e5;
-  line-height: 1;
-  font-size: clamp(12px, calc(1.3 * var(--u)), 16px);
-  font-weight: 700;
-  pointer-events: none;
+/* 吸い感の3段。上下の灰線は適量の境界、黄枠は注文の吸い感。2026-12-19 の形（AIU40）。 */
+.vtc-suction { --sc-h: clamp(108px, calc(0.84 * var(--bw)), 212px); --sc-w: max(15px, calc(1.7 * var(--u)));
+  position: absolute; z-index: 3; left: calc(50% + 0.27 * var(--bw) + 0.6 * var(--u)); top: calc(11.6 * var(--u) + 1.05 * var(--bw) - var(--sc-h) / 2 - 34px);
+  display: grid; gap: 4px; padding: 7px 10px 8px; color: #f7f3ec; pointer-events: none;
+  border-radius: 10px; background: var(--draw-surface); box-shadow: inset 0 1px #ffe4ac85, 0 4px 12px #04031133; }
+.vtc-water-pic.draining > .vtc-suction { left: auto; right: max(calc(0.8 * var(--u)), env(safe-area-inset-right, 0px)); }
+.vtc-suction-title { justify-self: center; color: #eed7b3; letter-spacing: .08em;
+  font-size: max(14px, calc(1.6 * var(--u))); font-weight: 700; line-height: 1.2; }
+.vtc-suction-scale { height: var(--sc-h); display: grid; grid-template-rows: max(21px, 1.25em) minmax(0, 1fr) max(21px, 1.25em); }
+.vtc-suction-bands { --band-progress: calc(var(--suction-pos, 0) * 3);
+  position: relative; grid-row: 2; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.vtc-suction-bands::before, .vtc-suction-bands::after { content: ""; position: absolute; left: -3px; right: -3px; height: 1px;
+  background: #d9def29c; }
+.vtc-suction-bands::before { bottom: 100%; }
+.vtc-suction-bands::after { top: 100%; }
+.vtc-suction-row { position: relative; display: grid; grid-template-columns: var(--sc-w) auto; column-gap: 5px; align-items: center; }
+.vtc-suction-seg { position: relative; align-self: stretch; background: color-mix(in srgb, var(--seg) 24%, transparent); }
+.vtc-suction-seg::before {
+  content: ""; position: absolute; z-index: 1; inset: 0 0 0 72%;
+  background: linear-gradient(#0e102090 1px, transparent 1px) 0 0 / 100% 20%;
 }
-.vtc .vtc-draw-wide :is(.vtc-suction-title, .draw-gauge-label) {
-  grid-area: title;
-  color: #fff1d6;
-  font-size: inherit;
-  line-height: inherit;
-  justify-self: start;
-  letter-spacing: .02em;
+.vtc-suction-seg::after { position: absolute; inset: 0; content: ""; background: var(--seg); transform-origin: center bottom;
+  transform: scaleY(clamp(0, calc(var(--band-progress) - var(--start)), 1)); }
+.vtc-suction-row + .vtc-suction-row .vtc-suction-seg { box-shadow: 0 -1px #101120; }
+.vtc-suction-row[data-band="low"] { --start: 0; --seg: var(--draw-light); }
+.vtc-suction-row[data-band="ideal"] { --start: 1; --seg: var(--draw-normal); }
+.vtc-suction-row[data-band="high"] { --start: 2; --seg: var(--draw-heavy); }
+.vtc-suction-name { padding: .12em .38em; color: #d7d1de; font-size: max(15px, calc(1.65 * var(--u))); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.vtc-suction[data-zone="low"] .vtc-suction-name[data-band="low"], .vtc-suction[data-zone="ideal"] .vtc-suction-name[data-band="ideal"],
+.vtc-suction[data-zone="high"] .vtc-suction-name[data-band="high"] { color: var(--seg); }
+.vtc-suction-goal::after { content: ""; position: absolute; inset: 0 -4px; border: 2px solid #ffdc72; border-radius: 4px; background: #ffdc720c; }
+/* 白線は3段の内側だけを動く。不足・過量の札は、それぞれの境界線の外に固定する。 */
+.vtc-suction-now { position: absolute; z-index: 1; left: 0; width: var(--sc-w); height: 3px; background: #fff; box-shadow: 0 0 3px #17182e;
+  bottom: clamp(0px, calc(var(--suction-pos, 0) * 100% - 1.5px), calc(100% - 3px)); }
+.vtc-suction:not([data-out=""]) .vtc-suction-now { background: #aca8b0; }
+.vtc-suction[data-out=""] .vtc-suction-now::before {
+  content: ""; position: absolute; width: 8px; height: 8px; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  border-radius: 50%; background: white; box-shadow: 0 0 0 1.5px #111226, 0 0 6px #fff9;
 }
-.vtc .vtc-draw-wide .draw-gauge-value { display: none; }
-.vtc .vtc-draw-wide .draw-gauge-track {
-  grid-area: track; margin: 0; height: 4px; border-radius: 3px;
-  background: linear-gradient(to right, var(--draw-light) 33%, transparent 33% 33.6%, var(--draw-normal) 33.6% 66.4%, transparent 66.4% 67%, var(--draw-heavy) 67%);
-}
-.vtc > .vtc-draw-wide[data-forecast=""] .draw-gauge-track { grid-row: 2; }
-.vtc > .vtc-draw-wide .draw-gauge-key { justify-self: end; gap: calc(.8 * var(--u)); }
-.vtc .vtc-draw-wide .draw-gauge-preview { width: 16px; height: 16px; background: #1d1423; }
-.vtc-draw-bands {
-  grid-area: names; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
-}
-.vtc-suction-name:nth-child(1), .vtc-suction-seg[data-band="low"] { color: var(--draw-light); --start: 0; }
-.vtc-suction-name:nth-child(2), .vtc-suction-seg[data-band="ideal"] { color: var(--draw-normal); --start: 1; }
-.vtc-suction-name:nth-child(3), .vtc-suction-seg[data-band="high"] { color: var(--draw-heavy); --start: 2; }
-.vtc-suction-goal { outline: 1px solid #ffda73; outline-offset: 1px; border-radius: 1px; }
-.vtc:has(.vtc-draw-wide) > .vtc-weather { top: calc(var(--draw-top) + max(52px, 6.8 * var(--u))); }
-
-/* 水入れは適量の区間を拡大して表示。範囲内では水量に合わせ、左から帯を明るくする。 */
-.vtc-suction { z-index: 3; }
-.vtc-suction-bands {
-  position: relative; grid-area: track; display: grid; grid-template-columns: repeat(3, 1fr);
-  height: 4px; border-radius: 3px;
-}
-.vtc-suction-seg { background: color-mix(in srgb, currentColor 76%, transparent); }
-.vtc-suction-seg[data-band="low"] { border-radius: 3px 0 0 3px; }
-.vtc-suction-seg[data-band="high"] { border-radius: 0 3px 3px 0; }
-.vtc-suction-seg + .vtc-suction-seg { border-left: 1px solid #160f20; }
-.vtc-suction-seg::after {
-  content: ""; display: block; height: 100%; background: currentColor; border-radius: inherit;
-  transform-origin: left; transform: scaleX(clamp(0, calc(var(--suction-pos, 0) * 3 - var(--start)), 1));
-}
-.vtc-suction-now {
-  position: absolute; left: calc(var(--suction-pos, 0) * 100%); top: 50%; transform: translate(-50%, -50%);
-  width: 8px; height: 8px; border-radius: 50%; background: white; box-shadow: 0 0 0 1.5px #111226, 0 0 6px #fff9;
-}
-.vtc-suction:not([data-out=""]) .vtc-suction-now { visibility: hidden; }
-.vtc-suction-out, .vtc-suction[data-out=""]::after {
-  grid-area: key; justify-self: end; color: #ffbd9d; font-size: inherit; white-space: nowrap;
-}
-.vtc-suction-out::before { content: "水が"; }
-.vtc-suction[data-out=""]::after { content: "● 現在"; color: #fff; }
+.vtc-suction-out { grid-column: 1; grid-row: 3; align-self: end; justify-self: center; color: #ffbd9d; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.vtc-suction[data-out="high"] .vtc-suction-out { grid-row: 1; align-self: start; }
+.vtc-suction-out[hidden] { display: none; }
 
 /* 背の高い画面では、手元の位置を保ったまま、詰まり具合を見せる。 */
 @container vtshell (max-aspect-ratio: 39 / 81) {
   .vtc .vtc-pack-vessel { transform: translate(-50%, -50%) scale(1.36); }
 }
 
-/* 詰めと配置。３択を１枚の台に並べ、選択した器にだけ光を当てる。 */
-.vtc :is(.vtc-cards, .vtc-ht-cards) {
+/* 詰め方。３択を１枚の台に並べ、選択した器にだけ光を当てる。穴の配置の札は枠つきのまま（AIU40）。 */
+.vtc .vtc-cards {
   background: linear-gradient(transparent, #130e1abb);
   box-shadow: inset 0 -1px #cd9d5a70;
 }
-.vtc :is(.vtc-pack, .vtc-ht) .vtc-card {
+.vtc .vtc-pack .vtc-card {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 8px 8px 0 0;
   box-shadow: none;
   align-content: center;
 }
-.vtc :is(.vtc-pack, .vtc-ht) .vtc-card[aria-pressed="true"] {
+.vtc .vtc-pack .vtc-card[aria-pressed="true"] {
   border-color: #edbb69;
   color: #ffe1ad;
   background: radial-gradient(ellipse at 50% 100%, #bd793748, #fff2b906);
@@ -2207,7 +2143,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   letter-spacing: .01em;
   font-weight: 700;
 }
-.vtc .vtc-packinfo {
+.vtc .vtc-pack .vtc-packinfo {
   border: none;
   background: none;
   padding: 0 calc(.75 * var(--u));
@@ -2223,7 +2159,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc[data-step="pack"]:has(.vtc-coach.quiet) .vtc-packinfo b::before {
   content:"選択中"; color:#e7cba3; font-size:.84em; font-weight:500;
 }
-.vtc .vtc-packinfo span {
+.vtc .vtc-pack .vtc-packinfo span {
   color: #fff0da;
   font-size: max(13px, calc(1.5 * var(--u)));
   font-weight: 700;
@@ -2231,7 +2167,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   text-wrap: balance;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vtc-draw-wide .draw-gauge-preview { transition: left .18s ease-out; }
+  body:not(.reduce-shake) .vtc > .draw-feel-gauge .draw-gauge-preview { transition: left .18s ease-out; }
   body:not(.reduce-shake) .vtc-card :is(.vtc-card-vessel, .vtc-ht-art) { transition: translate .18s ease-out; }
   body:not(.reduce-shake) .vtc-card[aria-pressed="true"] :is(.vtc-card-vessel, .vtc-ht-art) {
     translate: 0 calc(-.3 * var(--u));
