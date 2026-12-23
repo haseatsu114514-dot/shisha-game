@@ -67,94 +67,17 @@ export function tongPreview(skin) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 80" aria-hidden="true">${tongArt(skin)}</svg>`;
 }
 
-// 立ち絵で手に持つトング。原画（800×1200）のトングの実測位置に合わせ、装備スキンの
-// 3色グラデーションで金属そのものを描き直す（blend の単色重ねでは黒いスキンが黒くならない）。
-// 指に隠れる部分（x≲250）には塗りを入れない。
+// 立ち絵で手に持つトング。指に隠れる部分と腕の隙間を避けて金属の色だけを替える。
 export function heldTongFinish() {
   const skin = equippedSkin(state, "tongs");
   if (!skin) return null;
-
-  const id = `held-tong-${++nextId}`;
-  const { light, base, dark } = skin;
-
-  // 反射線を基準に、金属の厚み方向へグラデーションを掛ける。
-  // 30% の白い反射帯が (x, y) を通り、傾き slope で延びる。
-  const metal = (name, x, y, slope, thickness) => `
-    <linearGradient id="${id}-${name}" gradientUnits="userSpaceOnUse"
-      x1="0" y1="-0.3" x2="0" y2="0.7"
-      gradientTransform="matrix(1 ${slope} 0 ${thickness} ${x} ${y})">
-      <stop offset="0%" stop-color="${dark}"/>
-      <stop offset="23%" stop-color="${base}"/>
-      <stop offset="30%" stop-color="#fffbff"/>
-      <stop offset="37%" stop-color="${base}"/>
-      <stop offset="62%" stop-color="${dark}"/>
-      <stop offset="80%" stop-color="${light}"/>
-      <stop offset="100%" stop-color="${base}"/>
-    </linearGradient>`;
-
-  // 先端は各5山。腕との接合部には輪郭線を引かない。
-  const upperTip = `M452 883 V874
-    Q458 873 466 878
-    Q473 870 480 878
-    Q487 869 494 877
-    Q501 868 508 876
-    Q515 869 522 872
-    Q523 889 515 900 L455 907`;
-
-  const lowerTip = `M468 950 V946
-    Q475 945 483 950
-    Q491 942 499 951
-    Q506 943 514 951
-    Q522 943 530 952
-    Q537 945 545 948
-    Q545 963 540 973 L470 977`;
-
-  return el("i.vtc-coal-finish", {
-    "aria-hidden": "true",
-    dataset: { skin: skin.id },
-    html: `<svg viewBox="0 0 800 1200" fill="none"
-      style="display:block;width:100%">
-      <defs>
-        ${metal("upper", 258, 944, -56 / 190, 24)}
-        ${metal("upper-tip", 452, 887, -0.07, 28)}
-        ${metal("lower", 258, 972, -16 / 204, 17)}
-        ${metal("lower-tip", 468, 955.5, -0.02, 29)}
-        ${metal("handle", 95, 996, -0.35, 19)}
-      </defs>
-
-      <g stroke="${dark}" stroke-width="0.85"
-        stroke-linejoin="round" stroke-linecap="round">
-        <!-- 上の腕 -->
-        <path fill="url(#${id}-upper)"
-          d="${upperTip}
-            L400 919 L300 943 L252.5 955
-            L252.5 938 L300 922 L400 897 Z"/>
-        <path fill="url(#${id}-upper-tip)" d="${upperTip}"/>
-
-        <!-- 下の腕 -->
-        <path fill="url(#${id}-lower)"
-          d="${lowerTip}
-            L400 973 L300 980 L252.5 984
-            L252.5 968 L300 963 L400 956 Z"/>
-        <path fill="url(#${id}-lower-tip)" d="${lowerTip}"/>
-
-        <!-- 手の左下から見える柄の端 -->
-        <path fill="url(#${id}-handle)"
-          d="M95.5 995
-            Q95.5 989 102 987
-            L113 985.5 Q118 985 119.5 990
-            L118 998 Q113 1005 105 1004.5
-            Q97 1003 95.5 995 Z"/>
-      </g>
-
-      <!-- 細い白色の鏡面反射 -->
-      <g fill="none" stroke="#fff" stroke-linecap="round"
-        stroke-width="1.15" opacity="0.8">
-        <path d="M258 944 L448 888"/>
-        <path d="M258 972 L462 956"/>
-      </g>
-    </svg>`
-  });
+  return el("i.vtc-coal-finish", { "aria-hidden": "true", dataset: { skin: skin.id },
+    style: { mixBlendMode: "color", color: skin.base },
+    html: `<svg viewBox="0 0 800 1200" fill="currentColor" style="display:block;width:100%">
+      <path d="M254 833 Q232 828 233 846 Q234 864 254 872 V855 Q229 847 239 837 Q244 833 254 835Z
+        M327 861 Q361 882 393 900 Q423 919 466 976 Q416 941 393 928 L327 879Z
+        M328 891 Q348 899 361 910 L454 991 Q405 971 380 954 Q347 932 331 911Z"/>
+    </svg>` });
 }
 
 export function grabCoal(button) {
