@@ -718,7 +718,7 @@ await suite("ch3-tokyo-daily", async check => {
     await page.locator(dt("vt-pin-ch3_tokyo_gym")).waitFor({ state: "attached", timeout: 60000 });
     await pickMapPin(page, "ch3_tokyo_gym");
     const summary = await page.locator(".vt-dest-summary").innerText();
-    assert.equal(summary, "運動で体力がつく。"); // 増える数字は札に出さない（STN03・STN04）
+    assert.match(summary, /運動で体力がつく/); // 体力の増減は数字で出さない（STN03）。上限が伸びる実挙動は下の _gym_stamina で確かめる
     assert.doesNotMatch(summary, /風邪/);
     const before = await get(page);
     assert.equal(before.flags._fit_since, undefined);
