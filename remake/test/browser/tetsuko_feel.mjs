@@ -470,8 +470,9 @@ await suite("tetsuko-feel", async run => {
     const temari = page.locator('.tt-slot[data-slot="floor"] .tt-prop[data-skin="temari"] .tt-prop-front');
     assert(await temari.evaluate(node => node.offsetWidth > 0 && getComputedStyle(node).backgroundImage.includes("prop_temari.webp")),
       "買った手まりの絵が実際に床に出ている");
-    const ballBox = await temari.boundingBox();
-    const shadow = await page.locator('.tt-slot[data-slot="floor"] .tt-prop-shadow').boundingBox();
+    // もようがえを閉じた次のコマで部屋の表示位置が戻る。別々に測ると、その前後をまたいで手まりと影がずれて見える。
+    const [ballBox, shadow] = await temari.evaluate(node =>
+      [node, node.parentElement.querySelector(".tt-prop-shadow")].map(n => n.getBoundingClientRect().toJSON()));
     assert(Math.abs(shadow.x + shadow.width / 2 - ballBox.x - ballBox.width / 2) < 2 &&
       shadow.y < ballBox.y + ballBox.height && shadow.y + shadow.height > ballBox.y + ballBox.height, "手まりの下端に影が接する");
     await get("pantry-open").tap(); await get("food-fish").check();
