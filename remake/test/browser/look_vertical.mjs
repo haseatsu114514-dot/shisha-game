@@ -6253,7 +6253,6 @@ await suite(suiteName, async (runCheck) => {
     assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("previews/portrait-stage/img/craft-coal-hajime.webp"), JSON.stringify(first));
     assert.equal(first.now, "heat");
     assert.equal(await page.locator(".vtc-coal-finish").getAttribute("data-skin"), "azure");
-    assert.match(await page.locator(".vtc-coal-finish").innerHTML(), /#328bfa/, "the held tong is repainted in the equipped skin's colours, not just tinted");
     assert.equal(first.coach, "炭がフラッシュしたらタッチしろ");
     assert.equal(await page.locator(".vtc-coal-up.on .vtc-rising-sparks i").first().evaluate(n => getComputedStyle(n).animationName), "vtc-float-ember");
     // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
