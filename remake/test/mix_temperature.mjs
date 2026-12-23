@@ -389,7 +389,7 @@ assert.equal(thermalBand(mixedExpression.center, mixedExpression).id, "optimal")
     await import("../../tools/browser/flavor-heat/model.mjs");
   const { pairs, rows } = audit(flavors);
   assert.deepEqual(pairs.map(p => [p.weaker.id, p.better.id, p.advantages]), [], "同じ用途の下位候補");
-  assert.equal(rows.length, 76);
+  assert.equal(rows.length, 81);
   assert(rows.find(r => r.f.id === "cool_mint").leaves > rows.find(r => r.f.id === "mint").leaves);
   const sources = JSON.parse(fs.readFileSync(new URL("../../tools/browser/flavor-heat/sources.json", import.meta.url)));
   for (const [id, article] of Object.entries(sources)) {

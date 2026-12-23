@@ -226,6 +226,11 @@ const FLAVOR_IMPRESSIONS = {
   passion_fruit: "華やかな酸味と南国の香りが強いんだな",
   lime: "レモンより青くて、後味が短いんだな",
   biscuit: "焼いた小麦の香ばしさに、バターの甘さがある",
+  lemongrass: "レモンに似てるのに、奥から青い草の香りがする",
+  panrazna: "青い葉とスパイスのあとに、涼しさが来るんだな",
+  dulce: "煮詰めたミルクの甘さが、とろりと残るんだな",
+  cane_mint: "飴みたいな甘さのあと、一気に冷えるんだな",
+  blue_haven: "熟したブルーベリーの甘さが長く残るんだな",
 };
 // 味覚不調の判定は daily/taste-distant.js（大会での配合の発見・HSN10 と共通）。ここからも読めるよう出し直す
 export { tasteDistant };

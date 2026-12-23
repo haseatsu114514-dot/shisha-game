@@ -36,7 +36,7 @@ DB.recipes = recipes;
 DB.characters = Object.fromEntries(characters.map((c) => [c.id, c]));
 
 // 1. データ整合性: メーカー6社・表記統一・禁止語チェック
-assert.equal(flavors.length, 80); // 廃止したミント・ダブルアップルのメーカー違い4件を除く。
+assert.equal(flavors.length, 85); // 廃止したミント・ダブルアップルのメーカー違い4件を除く。推しフレーバー5種（AIU34）を含む。
 const expectedPrefixToMaker = {
   "アルファーヘブン": "af",
   "ドバジ": "dobaj",
