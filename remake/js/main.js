@@ -115,11 +115,10 @@ export async function boot() {
       Promise.all(["500", "700"].map((w) => document.fonts.load(`${w} 20px "Suien Title"`, "水煙前線あA7"))),
       new Promise((r) => setTimeout(r, 4000)),
     ]).catch(() => {});
-    // ロゴと枠絵は DB に依存しないので、データ・書体と同時に取り始める（#3500 A-19）。ここでは待たない。
+    // ロゴは DB に依存しないので、データ・書体と同時に取り始める（#3500 A-19）。ここでは待たない。
     // 下の imageReady が同じ読み込みを共有し、待つ上限は従来どおりデータの後の3秒。
     // 起動の見張り（index.html の30秒）より先に時間切れの印を付けないよう、こちらの待ちは30秒にする。
     imageReady(imgFileUrl("ui/ui_title_logo_rich.webp"), 30000);
-    for (const u of FRAME_ART) imageReady(u, 30000, { keep: true });
     await Promise.all([loadAll((p) => {
       // ゲージはデータ読込の実績（済んだ割合）にだけ追従させる。表示の進捗で起動を止めない。
       try { report(Math.round(p * 100), 100); } catch { /* 表示だけの進捗で起動を止めない */ }
@@ -128,10 +127,7 @@ export async function boot() {
       titleArtPromise = prepareTitleArt();
     }), fonts, lookReady]);
     // 抽選した1枚の先読みを短時間だけ待つ。全候補を起動時にダウンロードしない。
-    [titleArt] = await Promise.all([titleArtPromise ?? prepareTitleArt(), Promise.all([
-      imageReady(imgFileUrl("ui/ui_title_logo_rich.webp"), 3000),
-      ...FRAME_ART.map((u) => imageReady(u, 3000, { keep: true })),
-    ])]);
+    [titleArt] = await Promise.all([titleArtPromise ?? prepareTitleArt(), imageReady(imgFileUrl("ui/ui_title_logo_rich.webp"), 3000)]);
     // タイトル曲の先読みは、起動に必要な通信と競合しないように最後に始める。
     // 解説を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
     if (!peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach") void preloadBgm("title");
@@ -208,6 +204,7 @@ async function warmUp() {
     // 画像の先読みは省データでは止める。先読みが落ちても、各入口が自分で読み込む（core/ui.js・chapters/ch3.js）。
     { light: true, run: () => import("./chapters/ch1.js") },
     { light: true, run: () => loadDeferredDialogues() },
+    () => imageReady(FRAME_ART, 15000, { keep: true }),
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
     // 制作の枠・札・ゲージの絵（CSSの背景）。初めての作業台で枠が遅れて出ないように（CRN）
