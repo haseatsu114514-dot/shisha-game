@@ -8,6 +8,7 @@
 | `ui-stove-zoom.webp` | Blender（`stove.py`）で描き、`post.py` で電熱線の周りだけにじませる | 黒い鉄の天板、ステンレスの輪、1本の渦巻きの電熱線、6本の腕。光るのは電熱線だけ。背景は透過。短い画面で切り口が見えないよう、左右と手前のふちはぼかす |
 | `ui-sink-faucet.webp` | 前の絵の色だけを直す（`post.py`） | 銅色 → ステンレス |
 | `ui-scale.webp` | 前の絵の色だけを直す（`post.py`） | 金色 → ステンレス。黒い天板と表示窓はそのまま |
+| `care-carrier.webp`（2026-12-23・AIU17） | Blender（`carrier.py`）で描き、そのまま webp にする | 調整で焼きたての炭を載せる炭入れ。黒い鋳鉄の浅い鉢、使い込んだ真鍮の縁と札、灰と熾。1376×456＝17.2cm×5.7cm。焼きたての炭は描かず、ゲームが1個ずつ載せる |
 
 `ui-` で始まる絵は、本編用（`remake/img/ui/vertical-craft/`）と試作用（`remake/previews/portrait-stage/img/`）の両方に同じものを置く。秤は本編も試作用の1枚を読む。
 

@@ -1253,6 +1253,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const supplied = cs.mode === "tournament"
       ? useTournamentCoals(Array(coals).fill(isCoal(cs.equip?.charcoal) ? cs.equip.charcoal : SUPPLIED_COAL)).supplied : 0;
     if (cs.mode === "tournament") cs.careCoalsUsed = (cs.careCoalsUsed || 0) + coals;
+    Object.assign(care, { supplied, fireKeeper });
     const stock = supplied ? `手持ちが足りない${supplied}個は同じ形の支給炭` : "";
     if (direct) {
       // 縦画面は炭を台へ運び終えてから決定する。運び終わりと蓋を戻す間だけ待つ。
@@ -1313,9 +1314,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     let choose, choice;
     const chosen = new Promise(resolve => { choose = resolve; });
     const care = panel.craftStep;
+    const sumi = tutorial && cs.onboarding && cs.serviceRecipient;
     Object.assign(care, {
-      phase: "pull", current: temperatureWord(T)[0], who: "",
-      message: tutorial && cs.onboarding && cs.serviceRecipient ? "迷ったら、一口吸ってみろ。" : "温度を確かめよう。",
+      phase: "pull", current: temperatureWord(T)[0], who: sumi ? "スミさん" : "",
+      message: sumi ? "迷ったら、一口吸ってみろ。" : "温度を確かめよう。",
       ask: "吸い出しで微調整する？", choose,
     });
     if (!direct) {

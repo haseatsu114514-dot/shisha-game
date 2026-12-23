@@ -78,7 +78,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
       ...files.map(makingArtUrl),
       ...verticalCraftAssetUrls(step),
       ...(swap ? [swap.tray, swap.base, swap.open, swap.closed].map(servedArt) : []),
-      care && imgFileUrl("ui/vertical-craft/ui-stove-zoom.webp"),
+      care && imgFileUrl("ui/vertical-craft/care-carrier.webp"),
       backdrop,
       imgFileUrl("ui/face_icons/new/face_sumi.webp"),
     ].filter(Boolean))];

@@ -17,6 +17,15 @@ const COLD_EXTENSION = .16;
 const FLAME = TOOL_SHAPES.flame;
 
 /** icon: 絵記号の SVG を返す関数（craft.js の craftIcon）。 */
+/** 近い行き先の数字が重ならないように、選んだ数字（大きい）から上下へ離す量（px）。目盛りの線は動かさない。 */
+function spreadMarks(goals, height, u) {
+  const y = goals.map(goal => goal.at * height), to = [...y], from = Math.max(0, goals.findIndex(goal => goal.on));
+  const gap = i => u * (goals[from]?.on && Math.abs(i - from) === 1 ? 1.4 : 1.1);
+  for (let i = from + 1; i < to.length; i++) to[i] = Math.max(y[i], to[i - 1] + gap(i));
+  for (let i = from - 1; i >= 0; i--) to[i] = Math.min(y[i], to[i + 1] - gap(i));
+  return to.map((value, i) => Math.round((value - y[i]) * 10) / 10);
+}
+
 export function createThermo(icon) {
   const zone = el("i.vtc-th-zone"), best = el("i.vtc-th-best", { style: { background: THERMO_RAINBOW_FILL } });
   const danger = el("i.vtc-th-danger", { html: icon(FLAME) });
@@ -144,10 +153,13 @@ export function createThermo(icon) {
       else delete stem.dataset.short;
     }
     marks.hidden = !spec.marks;
-    marks.replaceChildren(...(spec.marks || []).map(({ count, temp: to, hurts }) => el("i", {
-      text: String(count), style: { bottom: position(Math.min(1, to)) * 100 + "%" },
-      dataset: { count, on: String(target !== null && Math.abs(to - target) < .0026), ...(hurts ? { risk: "" } : {}) },
-    })));
+    const goals = (spec.marks || []).map(({ count, temp: to, hurts }) => ({
+      count, hurts, at: position(Math.min(1, to)), on: target !== null && Math.abs(to - target) < .0026,
+    }));
+    const shift = spreadMarks(goals, scale.clientHeight, root.clientWidth / 5.8);
+    marks.replaceChildren(...goals.map(({ count, hurts, at, on }, i) => el("i", {
+      style: { bottom: at * 100 + "%" }, dataset: { count, on: String(on), ...(hurts ? { risk: "" } : {}) },
+    }, [el("b", { text: String(count), style: { transform: shift[i] ? `translateY(${-shift[i]}px)` : "" } })])));
     root.dataset.goal = target === null ? "" : target >= DANGER_TEMP ? "burn" : "rise";
     pointer.hidden = !shown;
     now.hidden = dim.hidden = spec.mode !== "live" || !shown;

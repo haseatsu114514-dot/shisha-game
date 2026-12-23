@@ -67,11 +67,17 @@ const TILT = 32 * Math.PI / 180;
 /** 20cm四方の俯瞰の絵（皿の7cm上が中心）での位置。左上からの割合%。 */
 const project = (x, y, z) => [50 + 5 * x, 50 - 5 * ((z - 7) * Math.cos(TILT) + y * Math.sin(TILT))];
 
-/** 炭替えの台の頭。受け皿・ハガル・蓋を別の層で渡し、炭は呼び出し側が spots に置く。 */
+/** 炭替えの台の頭。ハガルと蓋を別の層で渡し、炭は呼び出し側が spots に置く。 */
 export function swapGear(name, cs) {
   const { bowl, hms, sleeve, tray, base, open, closed } = swapArt(name, cs);
   const bed = BEDS[hms.shape] || BEDS.lotos_hagal;
-  const image = (cls, art, filter = "") => el("img." + cls, { src: servedArt(art), alt: "", draggable: "false", style: { filter } });
+  // 絵の形で抜いた面を重ね、暗い席の影と明かり（左奥の紫・炭入れの橙）を道具に当てる
+  const image = (cls, art, tint = "") => {
+    const src = servedArt(art), style = { maskImage: `url("${src}")`, webkitMaskImage: `url("${src}")` };
+    return el("span.vtc-care-part." + cls, [
+      el("img", { src, alt: "", draggable: "false", style: tint ? { "--tint": tint } : {} }), el("i.shade", { style }), el("i.light", { style }),
+    ]);
+  };
   const { rim } = bed;
   // 手前の縁より下に隠れる炭を切る。縁の楕円の下半分と、その上全部を残す。
   const clip = rim && Array.from({ length: 17 }, (_, i) => {
@@ -82,9 +88,12 @@ export function swapGear(name, cs) {
     label: `${bowl.name} × ${hms.name}`, shape: hms.shape, sleeve,
     tray: image("vtc-care-tray", tray),
     bowl: image("vtc-care-bowl", base, bowl.filter),
-    pan: sleeve ? null : image("vtc-care-pan", open, hms.filter),
+    pan: sleeve ? null : image("vtc-care-body", open, hms.filter),
     // リッドは空の筒を下ろし、置いた後に炭の入った絵へ替える（内側の壁が炭を隠すため）。
     cover: (sleeve ? [open, closed] : [closed]).map(art => image("vtc-care-cover", art, hms.filter)),
+    // 外した蓋は受け皿へ左右を返して置く。持ち手はハガルの後ろへ隠れる。リッドの筒は背が高く、温度計に重なるので置かない
+    rest: sleeve ? null : el("div.vtc-care-rest", { style: { transform: `translate(22%, 45%) scale(${-hms.scale}, ${hms.scale})` } },
+      [image("vtc-care-cover", closed, hms.filter)]),
     fit: `translateY(${-5 * hms.rise * Math.cos(TILT)}%) scale(${hms.scale})`,
     clip: clip ? `polygon(${[[clip[0][0], -20], ...clip, [clip.at(-1)[0], -20]].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})` : "",
     /** count 個置きの位置と、炭の絵の幅（%）。絵の中の炭は幅の82%。 */
