@@ -326,3 +326,13 @@ Issue の指示: 立ち絵より胸が少し小さく見えるので、体つき
 - `cg_rio_epilogue`: 顔・青い目・髪、紙を持つ指、受け取る側の手、はじめの黒い袖（#5988 の直し）はそのまま。白いシャツと黒いタンクトップも同じ。
 - `cg_rio_lover_desk`: 眼鏡、眠そうな目、顔、頬杖の手、机の手、手前のマグと手、書類、夜の背景はそのまま。
 - 胸の変化は控えめ。強調はしていない。露出・キスなし。
+
+## 本編への反映（2026-12-24）
+
+- オーナーの返事「それで良い」→ 1.〜4. の決まった候補を `remake/img/` に入れた。
+- 立ち絵 47枚: `remake/img/sprites/character_variants/new/<人物>/chr_<人物>_swim_<表情>.webp`（896×1200、透過つき WebP、品質92・透明は劣化なし。今までの立ち絵と同じ形式）。
+  - 凛想: 通常・得意げ（A案 rev2）。つむぎ: 通常・笑顔（ビキニA）。
+  - ヒロイン6人 22枚、男性7人 21枚。
+- 立ち絵のうち、凛想・つむぎ以外の13人は本編の立ち絵として `remake/img/sprites/character_variants/new/handdrawn/<人物>/` の絵が使われる（`remake/js/core/portrait-resolver.js`）ので、同じ43枚をそちらにも入れた。
+- スチル2枚: `remake/img/cgs/portrait/cg_rio_epilogue.webp`（720×1280）、`remake/img/cgs/portrait/cg_rio_lover_desk.webp`（1024×1536）。
+- `assets/` の PNG は変えていない。
