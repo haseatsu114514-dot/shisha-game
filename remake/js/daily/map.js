@@ -130,16 +130,14 @@ function actionPreview(s) {
   if (!target) return null;
   const visit = nextFreshness(target.key);
   const first = firstVisitExp(target);
-  const label = target.person ? (state.met[target.person] ? "初の自由訪問" : "初交流") : ["c_station", "ch2_c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
-  return { ...visit, first: first ? `${label} +${first}EXP` : "" };
+  const label = target.person ? (state.met[target.person] ? "初回" : "初交流") : ["c_station", "ch2_c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
+  return { ...visit, first: first ? `${label}ボーナス` : "" }; // 経験値の数字は出さない（STN04）
 }
 
 function freshnessTag(s) {
   const preview = actionPreview(s);
   if (!preview) return null;
-  const { first, rate } = preview;
-  const stage = first || (rate === 1 ? "通常" : "なじみ");
-  return ["mi-freshness", [`${stage}・`, `行動EXP ${Math.round(rate * 100)}%`], "map-freshness"];
+  return preview.first ? ["mi-freshness", preview.first, "map-freshness"] : null;
 }
 /** ピン地図・街歩きに共通する、未決定の行き先選択状態。 */
 /**
