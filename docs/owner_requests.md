@@ -9,6 +9,17 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-23 つむぎ恋愛原稿の確定指摘と、みんとベランダの季節固定（TSG62〜64・MNT01・#5928・#4622）
+
+オーナー依頼で、#5928 タスクAの確定3件と #4622 の残り1件だけを直す。#5928 の要確認7件は触らない。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| TSG62 | ✅ 本PR | **つむぎのタオル場面のスペース** → `lover_tsumugi_lv5_b` のはじめ「まだ？　大丈夫？」の全角スペースを、ほかの台詞と同じ半角「まだ？ 大丈夫？」にした。 |
+| TSG63 | ✅ 本PR | **つむぎのタオル場面の目的語** → 直前が「髪まで土だらけ」なので、`lover_tsumugi_lv5_b` の地の文を「つむぎは、部屋のユニットバスへ、土を洗い流しに行った。」にした。 |
+| TSG64 | ✅ 本PR | **十年後の黒板から猫を外す** → TSG51 で黒板は灯りの絵に変わっているので、`ending_ten_years` の「黒板の猫を、指で一匹ずつ数えてる。」を「黒板の絵を、指でひとつずつ数えてる。」にした。同じ十年後の締め `ending_salaryman_name` の「灯りのついたカウンター」とも揃う。 |
+| MNT01 | ✅ 本PR | **みんとのベランダの季節固定** → `lover_minto_lv5_b` は第5章（冬）でも読めるので、冒頭の「夏の風」を季節を名指さない「夜風」にした。「夜、栞さんの部屋のベランダ。夜風が、思ったより涼しかった。」 |
+
 ## 2026-12-23 スマホでの最初の読み込みを速くする（LDF01〜04・#6012）
 
 オーナー「あとは何ができることある？」への候補から「はい」で着手。見た目・台詞・進行・保存は変えていない。
