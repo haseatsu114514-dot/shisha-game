@@ -32,3 +32,14 @@
 - cg_ch5_cocreation_notes: 博士のペンの色が黒から赤に変わっています。
 - cg_bond_naru・cg_mashiro_lover_lap・cg_ch3_volk_jam: 今の絵より少し引いた構図で、人物が少し小さくなっています。
 - cg_ageha_lover_lv3b: 今の絵より少し引いた構図で、頭の上に背景が少し広く見えます。
+
+## 採否（2026-12-24 オーナー承認）
+
+台本の場面と突き合わせて決めました。
+
+| スチル | 結果 | 理由 |
+|---|---|---|
+| cg_ageha_lover_lv3b | 採用 | 閉店後のあげはの店のソファ。台本どおり |
+| cg_bond_kumicho・cg_bond_noor・cg_mashiro_lover_lap・cg_ch5_shisha_9000・cg_ch3_volk_jam | 採用 | 場所が台本と合う。上下の端に2〜3pxのピンクの線が残っていたので、上下6px・左右4pxを切り落として 1024×1536 に戻したものを本編に入れた（`candidates/` は元のまま） |
+| cg_ch5_cocreation_notes | 描き直し | 場所が違う。台本 `ch5_doctor_cocreation` は tonari ではなく決勝の部屋（`bg_smoke_lab_duel_day`）で、片づけが済んで客席の灯りが半分落ちた場面 |
+| cg_bond_naru | 描き直し | 台本は2場面とも「拳を合わせる」。絵はしゃがんでノートを見ている |
