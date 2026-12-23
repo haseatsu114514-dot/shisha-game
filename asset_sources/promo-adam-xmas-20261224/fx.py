@@ -25,13 +25,13 @@ def dots(shape, size, pitch=15):
 H, W = 1024, 1536
 y, x = np.mgrid[:H, :W].astype(float)
 # 上のコマ: 上ほど濃い網点で、夜に忍び込む感じ
-m = wall('q_top_a_01.png')
+m = wall('r_top_a_01.png')
 a = dots((H, W), np.clip(1 - y / 720, 0, 1) * .62) * .42 * m
 Image.fromarray(np.dstack([np.full((H, W, 3), (38, 22, 44)), a * 255]).astype('uint8')).save(O / 'fx1.png')
 # 下のコマ: アダムの顔を中心にした放射。外側は網点で溶かす
-m = wall('q_bottom_b_01.png')
+m = wall('r_bottom_b_01.png')
 m[620:, :340] = 0  # ランプに照らされた枕は壁ではない
-dx, dy = x - 746, y - 425
+dx, dy = x - 752, y - 345
 r, t = np.hypot(dx, dy), np.arctan2(dy, dx)
 rng = np.random.default_rng(25)
 n = 46
