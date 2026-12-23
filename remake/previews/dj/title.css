@@ -1,8 +1,7 @@
 /* One booth, from the club's open deck to the pair of records on A and B. */
 #dj-title {
-  /* 地と札は本編と同じ紫。琥珀は「プレイ」だけ。SEAM らしさは会場の光・盤・フライヤーに残す（#5529・#5948）。 */
-  --stock:#fffef9; --marker:#c3b0ff; --slate:#211236; --plate:#3d2569; --main:#ffb032;
-  --booth:#211236;
+  --stock:#faf7ff; --marker:#d9b7ff; --slate:#201035;
+  --booth:radial-gradient(ellipse at 0 30%,#402060,transparent 60%),linear-gradient(155deg,#281443,#110d20 80%);
   position:absolute; inset:0; z-index:10; isolation:isolate; overflow:hidden; color:var(--stock); background:var(--booth);
 }
 .title-menu {
@@ -14,7 +13,8 @@
 .title-head h1 { position:absolute; left:-1cqw; top:-1cqw; width:49cqw; margin:0; pointer-events:none; filter:drop-shadow(0 1cqw 1cqw #08021a) }
 .title-head h1 img { display:block; width:100% }
 .title-head button {
-  display:grid; place-items:center; width:max(44px,11cqw); aspect-ratio:1; background:#211236e6; border-radius:50%;
+  display:grid; place-items:center; width:max(44px,11cqw); aspect-ratio:1; border:1px solid #eadcff63;
+  background:#180e31e8; border-radius:50%; box-shadow:0 .5cqw 2cqw #0a051a88;
 }
 #dj-title .title-head svg { width:5.8cqw; height:5.8cqw }
 #title-sound[data-state=playing] { color:var(--b) }
@@ -23,9 +23,9 @@
 /* The portrait is cropped against the space above the records, including on short phones. */
 #yoru {
   position:relative; isolation:isolate; overflow:hidden; margin-inline:-4.5cqw;
-  background:linear-gradient(#21123640 0%,transparent 50%,#211236a6 82%,#211236 100%),
+  background:linear-gradient(#10062740 0%,transparent 50%,#241445a6 82%,#25153d 100%),
     url('../../img/backgrounds/bg_club_seam.webp') center / cover;
-  outline-offset:-2px;
+  border-bottom:1px solid #b77fff96; outline-offset:-2px;
 }
 #yoru-face {
   position:absolute; z-index:-1; left:62%; top:12%; transform:translateX(-50%); height:min(266%,318cqw); width:auto;
@@ -33,11 +33,12 @@
 }
 .yoru-talk {
   position:absolute; inset:auto 4.5cqw 3.8cqw; padding:2.6cqw 4cqw 3.2cqw; text-align:left;
-  background:var(--stock); color:var(--slate); border-radius:2px;
+  background:linear-gradient(115deg,#261349fa,#120d24ed); border:1px solid #ac87dfad; border-radius:3cqw;
+  box-shadow:0 1cqw 4cqw #11051480,inset .8cqw 0 #be81ff;
 }
-.yoru-byline { display:flex; align-items:center; color:#6032b5; gap:1.9cqw; font-size:4.2cqw; letter-spacing:.08em }
-#dj-title .yoru-byline > svg { width:6cqw; height:6cqw }
-.yoru-byline span { display:flex; align-items:center; margin-left:auto; font-size:3.35cqw; letter-spacing:0 }
+.yoru-byline { display:flex; align-items:center; color:#e5c4ff; gap:1.9cqw; font-size:4.2cqw; letter-spacing:.08em }
+#dj-title .yoru-byline > svg { width:6cqw; height:6cqw; color:#f594ff }
+.yoru-byline span { display:flex; align-items:center; margin-left:auto; color:#acebff; font-size:3.35cqw; letter-spacing:0 }
 #yoru-line { display:block; margin-top:1.2cqw; font-size:4.35cqw; line-height:1.54; white-space:pre-line; letter-spacing:.005em }
 @media (prefers-reduced-motion:no-preference) {
   #yoru-face { animation:yoru-breathe 3.8s ease-in-out infinite alternate }
@@ -50,7 +51,7 @@
 }
 #title-flyer { grid-row:span 4; width:100%; aspect-ratio:15/16; transform:rotate(-4deg); box-shadow:.6cqw 1.5cqw 2.2cqw #05021199 }
 .title-info { display:flex; align-items:center; gap:1.45cqw; font-size:3.2cqw; color:#e7dafa; white-space:nowrap }
-#title-set { background:var(--marker); color:var(--slate); font:900 3.45cqw/1.45 Arial,sans-serif; padding:0 1.2cqw; border-radius:2px }
+#title-set { background:var(--marker); color:var(--slate); font:900 3.45cqw/1.45 Arial,sans-serif; padding:0 1.2cqw; border-radius:.7cqw }
 #title-best { margin-left:auto; color:#ffd69d; font:700 3.3cqw var(--mono) }
 #party-name { font:italic 1000 6.1cqw/1 Arial,sans-serif; letter-spacing:-.035em }
 #party-wish { font-size:3.85cqw; letter-spacing:-.02em; white-space:pre-line; line-height:1.35 }
@@ -58,7 +59,7 @@
 #party-genre { font:700 3.4cqw Arial; letter-spacing:-.025em; color:var(--marker) }
 #title-library {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); text-align:left; gap:2.5cqw;
-  background:var(--plate); border-radius:2px;
+  background:linear-gradient(110deg,#ad6bff22,#5aa6ff12); border:1px solid #ac8cdb59; border-radius:3cqw;
   padding:3cqw 3.4cqw 3.6cqw; font-size:4cqw;
 }
 .opening-head { grid-column:span 2; display:flex; align-items:center; justify-content:space-between }
@@ -71,17 +72,18 @@
 .title-actions { display:grid; grid-template-columns:1fr 2fr; gap:3cqw; margin-top:4cqw }
 .title-actions button {
   display:flex; min-height:46px; height:15cqw; align-items:center; justify-content:center; gap:2cqw;
-  background:var(--plate); font-size:4.3cqw; border-radius:2px;
+  border:1px solid #af92d9; font-size:4.3cqw; border-radius:3cqw;
 }
 #title-start {
-  background:var(--main); color:var(--slate); font-size:5.15cqw; letter-spacing:.06em;
+  background:linear-gradient(112deg,#ebb5ff,#c99fff 47%,#92daff); color:var(--slate); border-color:#f1dfff99;
+  box-shadow:0 0 5cqw #9954ff4d; font-size:5.15cqw; letter-spacing:.06em;
 }
 #title-start svg { fill:currentColor; width:5.3cqw }
 #dj-title button:not(#yoru):enabled:active { filter:brightness(.85) }
-#yoru:active .yoru-talk { background:#efe8ff }
+#yoru:active .yoru-talk { border-color:#c6edff }
 @media (hover:hover) {
   #dj-title button:not(#yoru):enabled:hover { filter:brightness(1.13) }
-  #yoru:hover .yoru-talk { background:#efe8ff }
+  #yoru:hover .yoru-talk { border-color:#c6edff }
 }
 #bills-back { display:flex; align-items:center; min-height:44px; font-size:max(12px,3.35cqw); gap:.7cqw }
 #party-list {

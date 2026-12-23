@@ -27,7 +27,7 @@ export function openFloorGuestBook() {
     const closeButton = el("button.gal-close", { text: "閉じる", type: "button", onclick: close, dataset: { test: "floor-guest-close" } });
     const tabs = sections.map(({ name }, index) => el("button.gal-tab", { type: "button", text: name, onclick: () => draw(index),
       dataset: { test: `floor-guest-group-${index}` } }));
-    const overlay = el("div.gal-overlay.gal-album", { dataset: { test: "floor-guest-book" } }, [el("div.gal.gal-guest-book", {
+    const overlay = el("div.gal-overlay", { dataset: { test: "floor-guest-book" } }, [el("div.gal.gal-awards-menu.gal-guest-book", {
       role: "dialog", "aria-modal": "true", "aria-label": "常連図鑑",
     }, [el("div.gal-head", [el("h2", { text: "常連図鑑" }), count, closeButton]), el("nav.gal-tabs", { "aria-label": "客の種類" }, tabs), grid])]);
 
@@ -35,14 +35,12 @@ export function openFloorGuestBook() {
       const entries = sections[index].entries;
       count.textContent = index === sections.length - 1 ? `${entries.length}人` : `${entries.filter(({ id }) => Object.hasOwn(seen, id)).length} / ${entries.length}`;
       tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
-      // 来店帳: 来た人は似顔絵と名前の行、まだの人は番号だけの空いた行。
-      grid.replaceChildren(...entries.map(({ id, name, image }, i) => {
+      grid.replaceChildren(...entries.map(({ id, name, image }) => {
         const unlocked = Object.hasOwn(seen, id);
         return el("div.gal-guest-card", { dataset: { seen: String(unlocked) } }, [
-          el("i.gal-guest-no", { text: String(i + 1).padStart(2, "0"), "aria-hidden": "true" }),
-          unlocked ? el("img", { src: image, alt: "", loading: "lazy" }) : null,
+          unlocked ? el("img", { src: image, alt: "", loading: "lazy" }) : el("span.gal-guest-placeholder", { text: "?", "aria-hidden": "true" }),
           el("b", { text: unlocked ? name : "未来店" }),
-        ].filter(Boolean));
+        ]);
       }));
       if (!entries.length) grid.append(el("p.gal-empty", { text: "顔なじみが来店すると、ここに記録されます。" }));
       grid.scrollTop = 0;

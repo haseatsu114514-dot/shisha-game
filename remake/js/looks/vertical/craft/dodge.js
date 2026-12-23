@@ -139,14 +139,15 @@ export const dodgeView = {
     return { pic, ctrl, spots,
       coach: () => "ハートを動かして、雑念をよけよう",
       thermo: () => null,
-      sync(panel, bench) {
-        const report = panel.craftResult?.report;
+      // 盤の真ん中の言葉は、結果の札と同じ時に出す。次の定期描画を待つと、札だけが先に出て盤が空に見える
+      showResult(report) {
         const text = report?.status || "";
-        if (outcome.textContent !== text) {
-          outcome.textContent = text;
-          outcome.hidden = !text;
-          outcome.dataset.calm = String(Number(report?.score) === 100);
-        }
+        if (outcome.textContent === text) return;
+        outcome.textContent = text;
+        outcome.hidden = !text;
+        outcome.dataset.calm = String(Number(report?.score) === 100);
+      },
+      sync(panel, bench) {
         const direct = panel.craftStep;
         const steam = direct || panel.querySelector(":scope > .steam");
         if (steam && source !== steam) {

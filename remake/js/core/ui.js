@@ -970,7 +970,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     const plain = typeof body === "string" && !richBody(body);
     const renderLead = typeof verticalLead === "function" ? verticalLead : null;
     const direct = portraitOnly() && !verticalSheet && (plain || renderLead || typeof verticalLead === "string")
-      && options.length > 0;
+      && options.length > 0 && options.length <= 6;
     const sheet = portraitOnly() && verticalSheet ? verticalSheet : null;
     const confirm = o => {
       if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
@@ -986,7 +986,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
         el(`button.btn${o.primary ? ".primary" : ""}`, {
           text: o.sub ? null : o.badge ? [o.label, o.badge].join("　") : o.label,
           ...(o.disabled ? { disabled: true } : {}),
-          dataset: { test: o.test || "" },
+          dataset: { test: o.test || "", ...(o.verticalIcon ? { verticalIcon: o.verticalIcon } : {}) },
           onclick: () => confirm(o),
         }, o.sub ? [el("b", { text: o.label }), el("small", { text: o.badge ? `${o.badge}　${o.sub}` : o.sub })] : [])
       )),
@@ -1016,7 +1016,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
       box.verticalActions = {
         title, verticalCard,
         lead: plain ? inlineText(el("span", { html: keepWords(body) })) : (renderLead ? "" : verticalLead),
-        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, verticalIcon: o.verticalIcon, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
     // 家シーシャの専用画面は、検査用に本編のボタンを残す時も同じデータで描く。

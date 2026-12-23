@@ -50,7 +50,7 @@ import { timerView } from "./craft/timer.js";
  *            同じ data-step のほかの工程も部品の前に説明を開く時は、関数 intro(bench) で見分ける（水入れと機材は作業台の見出し）
  *   persist … true なら、本編がその工程の部品を作り直しても外枠の画面を作り直さず、同じ画面のまま描き替える
  *            （穴あけ: 配置選び→穴あけ→結果で本編がパネルの中身を替える。結果の間も開けた穴を絵に残す）
- *   create(kit)  … 画面を作る。{ pic, ctrl, coach(bench), thermo(bench), sync(panel, bench), leave(), spots } を返す
+ *   create(kit)  … 画面を作る。{ pic, ctrl, coach(bench), thermo(bench), sync(panel, bench), showResult(report), leave(), spots } を返す
  *                  （pic＝真ん中の絵、ctrl＝いちばん下の操作、coach＝スミさんの一言、
  *                   thermo＝写す本編の温度計と見せ方 { node, mode: "bands"|"forecast"|"live", label, note }（無ければ null で温度計を出さない）。
  *                   押す操作は kit.relay(本編の要素) で中継する。長押しは kit.hold(外枠のボタン, () => 本編の要素) で、
@@ -418,6 +418,7 @@ export function createCraftScene(frame) {
    */
   function syncResult() {
     const card = panel?.craftResult;
+    view?.showResult?.(card?.report);
     if (!card) {
       if (!result.hidden) {
         result.hidden = true;

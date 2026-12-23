@@ -33,110 +33,108 @@
 #stage[data-portrait-scene] :is(.gal-tab,.gal-close,.gal-caption,.gal-viewer-tools .btn) { font-size: 22px; }
 #stage[data-portrait-scene] .gal-characters { max-height: 15%; overflow: auto; }
 
-/* タイトルのアルバムと、日常メニューから開く記録（アワード・常連図鑑・交流の記録）。
-   手帳と同じ濃紫の見出しと紙の面。枠は罫線だけにし、選んでいる札は紫で塗る（#5948）。 */
+/* タイトルから開くアルバム。日常メニューのアワードと来店帳には適用しない。 */
 #stage[data-portrait-scene] .gal-album {
-  --album-ink: var(--vt-plum);
-  --album-dim: var(--vt-dim);
-  --album-accent: var(--vt-violet);
-  --album-line: var(--vt-hairline);
+  --album-ink: #fff6ed;
+  --album-dim: #c9bdd5;
+  --album-gold: var(--title-gold);
+  --album-line: var(--title-line);
+  --album-night: var(--title-night);
+  --album-light: linear-gradient(110deg, #ffedbf, #f3bd7b);
   color: var(--album-ink);
-  background: var(--vt-paper);
+  background: var(--album-night);
   font-family: var(--font);
   font-variant-numeric: tabular-nums;
 
   .gal {
-    border: none; border-radius: 0; padding: 0 24px; background: var(--vt-paper); color: inherit;
+    border: none; border-radius: 0; padding: max(12px, env(safe-area-inset-top)) 24px 0;
+    background:
+      radial-gradient(ellipse 92% 300px at 12% 0, #a457343b, transparent),
+      linear-gradient(180deg, #100b1b1a 0, #100b1b59 100px, #160f21 290px, transparent 100%),
+      var(--common-pattern) center -42px / auto no-repeat,
+      radial-gradient(ellipse at 85% 88%, #38213899, transparent 55%), var(--album-night);
+    color: inherit;
   }
   .gal-icon { flex: none; width: 34px; height: 34px; }
-  .gal-head {
-    align-items: center; margin: 0 -24px; padding: max(12px, env(safe-area-inset-top)) 24px 12px; min-height: 104px;
-    background: var(--vt-plum);
+  .gal-head { align-items: center; min-height: clamp(116px, 11%, 158px); margin: 0; }
+  .gal-head h2 {
+    color: var(--album-ink); font: 700 52px/1.14 "Suien Title Mincho", Georgia, serif;
+    letter-spacing: .095em; text-shadow: 0 2px 12px #140a18;
   }
-  .gal-head h2 { color: white; font: 700 42px/1.3 var(--font); letter-spacing: .04em; }
+  .gal-head h2 small {
+    display: flex; align-items: center; gap: 14px; margin-top: 6px;
+    font: 700 22px/1.35 var(--font); letter-spacing: .22em; color: var(--album-gold);
+  }
+  .gal-head h2 small::after { content: ""; flex: 1; height: 18px; background: var(--title-filigree); }
   .gal-close, .gal-characters, .gal-reset, .gal-viewer :is(.btn, button) {
     display: inline-flex; gap: 8px; align-items: center; justify-content: center;
-    min-height: 88px; padding: 10px 20px; border-radius: var(--vt-corner);
-    border: 1px solid var(--album-line); background: white;
+    min-height: 88px; padding: 10px 20px; border-radius: 8px;
+    border: 1px solid var(--album-line); background: #191426cf;
     color: var(--album-ink); font: 700 24px/1.4 var(--font); cursor: pointer;
   }
-  .gal-close { padding-inline: 13px 19px; border-color: transparent; min-height: 80px; }
-  .gal-viewer-nav .gal-icon { color: var(--album-accent); }
-  /* 見出しの下の段。選んでいる側だけ紙の色にして、下の面とつなぐ。 */
+  .gal-close { padding-inline: 13px 19px; }
+  .gal-close .gal-icon, .gal-characters .gal-icon, .gal-viewer-nav .gal-icon { color: var(--album-gold); }
   .gal-switch {
     flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
-    margin: 0 -24px; padding: 0 24px; background: var(--vt-plum);
+    margin: 0;
   }
   .gal-switch button {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 88px; padding: 0; border: none; border-radius: 0; color: #e7dafa;
-    background: none; font-size: 26px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    min-height: 88px; padding: 0; border: none; border-radius: 0; color: var(--album-dim);
+    background: none; font-size: 25px; font-weight: 700;
   }
-  .gal-switch button[aria-pressed="true"] { color: var(--vt-plum); background: var(--vt-paper); box-shadow: inset 0 8px var(--vt-violet); }
+  .gal-switch button[aria-pressed="true"] {
+    color: #ffe7ae; background: var(--title-selection); text-shadow: 0 1px 4px #060312;
+  }
   .gal-collection {
     flex: none; align-items: center; justify-content: space-between;
     gap: 8px 18px; padding: 18px 0; font-size: 22px; color: var(--album-dim);
   }
   .gal-progress { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 10px; flex: 1 1 340px; }
-  .gal-rate, .gal-complete { color: var(--album-ink); font-size: 28px; }
-  /* 分母は下の札と同じ数なので、画面では率だけを出し、件数は読み上げに残す。 */
-  .gal-progress span, .gal-lock-count {
-    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
-  }
+  .gal-rate, .gal-complete { color: var(--album-gold); font-size: 26px; }
+  .gal-progress span { text-align: right; }
   .gal-meter {
-    grid-column: 1 / -1; height: 10px;
-    background: linear-gradient(var(--album-accent) 0 0) 0 0 / var(--rate) 100% no-repeat, var(--vt-wash);
+    grid-column: 1 / -1; height: 8px; border-radius: 8px;
+    background: var(--album-light) 0 0 / var(--rate) 100% no-repeat, #554456;
   }
-  .gal-characters { position: relative; margin: 0; max-height: none; padding-inline: 18px; min-width: 192px; }
+  .gal-characters { position: relative; margin: 0; max-height: none; padding-inline: 13px 18px; min-width: 192px; }
   .gal-characters::after, .gal-grid summary::after {
     content: ""; width: 12px; height: 12px; margin: 0 2px 6px 5px;
-    border: solid var(--album-accent); border-width: 0 3px 3px 0; transform: rotate(45deg);
+    border: solid var(--album-gold); border-width: 0 3px 3px 0; transform: rotate(45deg);
   }
   .gal-characters select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .gal-characters.filtered { border-color: var(--album-accent); color: var(--album-accent); }
-  .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0 0 18px; padding: 0; overflow: visible; border-block: 1px solid var(--album-line); }
+  .gal-characters.filtered { border-color: var(--album-gold); color: var(--album-gold); }
+  .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 0 0 18px; overflow: visible; }
   .gal-tab {
-    border: 0; border-radius: 0; padding: 8px 0;
+    border-radius: 8px; border-color: var(--album-line); padding: 8px 0;
     min-height: 96px; font-size: 24px; font-weight: 700; line-height: 1.4;
-    color: var(--album-ink); background: none;
+    color: var(--album-ink); background: #211829;
   }
   .gal-tab small { display: block; color: var(--album-dim); }
-  .gal-tab:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--album-accent); color: white; }
+  .gal-tab[aria-selected="true"] {
+    border-color: var(--album-gold); background: var(--title-bronze); color: #fff0c6;
+    box-shadow: inset 0 0 15px #eaa25633;
+  }
   .gal-tab[aria-selected="true"] small { color: inherit; }
   .gal-grid, .gal-awards {
     /* 縦画面共通のスクロール位置表示は、札と重ならないよう右端の余白に出す。 */
     gap: 16px; margin-right: -23px; padding: 4px 23px max(24px, env(safe-area-inset-bottom)) 0;
     overscroll-behavior: contain; scrollbar-width: none;
   }
-  /* 紙の上で読める濃さの、銅・銀・金・白金。 */
-  .gal-awards { padding-top: 20px; --award-bronze: #9a4a16; --award-silver: #56627a; --award-gold: #8a5a00; --award-platinum: #6b3fc0; }
-  .gal-award-summary, .gal-award-section { background: var(--vt-wash); border: 0; }
-  .gal-award-summary, .gal-award-section { border-radius: var(--vt-corner); }
-  .gal-award-summary strong, .gal-award-section, .gal-award-name { color: var(--album-ink); }
-  .gal-award-toggle::after { border-color: var(--album-accent); }
-  .gal-award-detail[open] > .gal-award-toggle { background: var(--vt-wash); }
-  .gal-award-detail-body { border-color: var(--album-line); }
-  .gal-award :is(.gal-award-cond, .gal-award-claimed, .gal-award-claim-note) { color: var(--album-dim); }
-  /* アワードは手帳に貼るシール。取った物は白いふち付きで少し傾けて貼り、まだの物は点線の貼る場所だけを空けておく。 */
-  .gal-award-list { gap: 0; border-top: 1px solid var(--album-line); }
-  .gal-award, .gal-award.locked { color: var(--album-ink); background: none; border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; }
-  .gal-award-icon { filter: none; }
-  .gal-award:not(.locked) .gal-award-icon { border-radius: 6px; background: white; box-shadow: 0 0 0 6px white, 0 0 0 7px #21123626, 0 5px 12px 5px #2112363d; transform: scale(.92) rotate(-3deg); }
-  .gal-award:not(.locked):nth-child(even) .gal-award-icon { transform: scale(.92) rotate(2.5deg); }
-  .gal-award.locked .gal-award-icon { border: 3px dashed var(--album-line); border-radius: 12px; background: none; }
-  .gal-award.locked .gal-award-icon > * { opacity: .5; filter: grayscale(1); }
-  .gal-award.locked .gal-award-icon .award-tierframe { display: none; }
-  /* 琥珀は「まとめて受け取る」だけ。1件ずつの受け取りは紫の札。 */
-  .gal-award-claim { min-height: 76px; border: 0; border-radius: var(--vt-corner); background: var(--album-accent); box-shadow: none; font-size: 24px; }
-  .gal-award-claim-all { background: var(--vt-amber); color: var(--album-ink); }
-  .gal-award-claim:disabled { background: var(--vt-wash); color: var(--album-dim); }
-  .gal-award.locked .award-art-secret { background: none; color: var(--album-dim); }
-  .gal-award.locked :is(.gal-award-name, .gal-award-tier, .gal-award-cond) { color: var(--album-dim); }
+  .gal-awards { padding-top: 20px; }
+  .gal-award-summary, .gal-award-section {
+    background: linear-gradient(105deg, #45302c, #211829 70%); border: 1px solid var(--album-line);
+  }
+  .gal-award-summary strong, .gal-award-section { color: var(--album-gold); }
+  .gal-award { background: linear-gradient(110deg, #362130, #191323); }
+  .gal-award.locked { background: #17111fee; border-color: #f6ce8c38; }
+  .gal-award.locked :is(.gal-award-tier, .gal-award-cond) { color: var(--album-dim); }
   .gal-award-tiers span, .gal-award-tier, .gal-award-cond, .gal-award-reward, .gal-award-claim-note { font-size: 24px; }
   .gal-grid { align-items: start; }
   .gal-cell {
     display: flex; flex-direction: column; height: auto; aspect-ratio: auto;
-    border: 1px solid var(--album-line); border-radius: var(--vt-corner); background: white; box-shadow: none;
+    border: 1px solid var(--album-line); border-radius: 12px;
+    background: linear-gradient(#100e1b 70%, #271e34); box-shadow: 0 6px 14px #06030b77;
   }
   .gal-cell:only-of-type { grid-column: 1 / -1; justify-self: center; }
   .gal-cell:only-of-type:not([data-kind="still"]) { width: 60%; }
@@ -145,7 +143,7 @@
   .gal-cell .gal-doodle-thumb { max-width: 79%; aspect-ratio: 640 / 1080; }
   .gal-caption {
     position: relative; width: 100%; padding: 12px 8px; font-size: 23px; line-height: 1.4;
-    background: white; color: var(--album-ink); overflow-wrap: anywhere;
+    background: #241a30; color: var(--album-ink); overflow-wrap: anywhere;
   }
   .gal-note, .gal-empty {
     grid-column: 1 / -1; margin: 10px 0 0; padding: 15px;
@@ -157,106 +155,71 @@
     position: relative; display: grid; align-content: center;
     min-height: clamp(182px, calc(var(--stage-h) - 952px), 294px); padding: 8px 0 8px 245px;
     margin: 0; text-align: left; font-size: 24px; color: var(--album-ink);
+    background: radial-gradient(ellipse at 20% 50%, #b85b652c, transparent 62%);
   }
   :is(.gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note)::before,
   :is(.gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note)::after {
     content: ""; position: absolute; top: 50%; left: 24px; width: 143px; height: 110px;
-    border: solid white; border-width: 6px 6px 20px;
+    border: solid #f3e7d2; border-width: 6px 6px 20px;
     background: center / cover url("../img/backgrounds/bg_street_night.webp");
-    box-shadow: 0 3px 9px #21123666; transform: translateY(-59%) rotate(-13deg);
+    box-shadow: 0 8px 17px #03010899; transform: translateY(-59%) rotate(-13deg);
   }
   :is(.gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note)::after {
     left: 65px; transform: translateY(-41%) rotate(9deg); background-image: url("../img/backgrounds/bg_cafe_night.webp");
   }
   .gal-reset { grid-column: 1 / -1; justify-self: center; }
   .gal-lock-group, .gal-route-records {
-    grid-column: 1 / -1; color: var(--album-ink); background: none; border-block: 0 solid var(--album-line); border-bottom-width: 1px;
+    grid-column: 1 / -1; color: var(--album-ink);
+    background: linear-gradient(105deg, #31222c, #1b1424 68%);
+    border-block: 1px solid var(--album-line);
   }
-  .gal-lock-group:not(.gal-lock-group + .gal-lock-group) { border-top-width: 1px; }
-  .gal-lock-group + .gal-lock-group { margin-top: -16px; }
+  .gal-lock-group[open], .gal-route-records[open] {
+    background: linear-gradient(110deg, #402831, #1b1424 68%);
+    border-color: var(--album-gold);
+  }
   :is(.gal-route-records, .gal-lock-group) summary {
-    display: flex; align-items: center; gap: 20px; min-height: 96px;
-    padding: 10px 14px; cursor: pointer; list-style: none; font-size: 26px;
+    display: flex; align-items: center; gap: 20px; min-height: clamp(128px, calc(var(--stage-h) * .119), 164px);
+    padding: 14px 24px; cursor: pointer; list-style: none; font-size: 26px;
   }
   summary::-webkit-details-marker { display: none; }
   .gal-grid details[open] > summary::after { transform: translateY(6px) rotate(225deg); }
-  .gal-lock-label { display: flex; align-items: baseline; gap: 16px; flex: 1; }
+  .gal-lock-art {
+    display: grid; place-items: center; width: 84px; height: 84px; color: var(--album-gold);
+    background: radial-gradient(closest-side, color-mix(in srgb, currentColor 15%, transparent), transparent);
+  }
+  .gal-lock-art .gal-icon { width: 66px; height: 66px; stroke-width: 1.4; filter: drop-shadow(0 2px 3px #0c0418); }
+  .gal-lock-group:is([data-kind="cheki"], [data-kind="purikura"]) .gal-lock-art { transform: rotate(-9deg); }
+  .gal-lock-label { display: grid; gap: 5px; }
   .gal-lock-label strong { font-size: 28px; letter-spacing: .055em; }
-  .gal-lock-label small { font-size: 23px; color: var(--album-dim); }
-  .gal-lock-group ul { list-style: none; margin: 0 24px 14px; padding: 0; border-top: 1px solid var(--album-line); }
+  .gal-lock-label small, .gal-lock-count { font-size: 23px; color: var(--album-dim); }
+  .gal-lock-count { color: var(--album-gold); margin-left: auto; }
+  .gal-lock-group ul { list-style: none; margin: 0 24px 14px; padding: 0; border-top: 1px solid #ffffff24; }
   .gal-lock-group li, .gal-route-record {
     display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
     padding: 14px 8px; font-size: 23px;
   }
-  .gal-lock-group li + li, .gal-route-record { border-top: 1px solid var(--album-line); }
-  .gal-lock-group li b { color: var(--album-accent); }
+  .gal-lock-group li + li, .gal-route-record { border-top: 1px solid #ffffff17; }
+  .gal-lock-group li b { color: var(--album-gold); }
   .gal-route-records summary { min-height: 80px; justify-content: space-between; }
   .gal-route-record { flex-wrap: wrap; margin-inline: 22px; }
   .gal-route-record p { margin: 0; color: var(--album-dim); }
-  /* 常連図鑑: tonari の来店帳。見開き2列の罫線に、番号・似顔絵・名前。まだの人の行は空けておく。 */
-  .gal-guest-count { margin-inline-start: auto; color: #e7dafa; font-size: 26px; font-variant-numeric: tabular-nums; }
-  .gal-guest-count + .gal-close { margin-inline-start: 0; }
-  .gal:is(.gal-guest-book, .gal-digest-book) .gal-tabs { display: flex; margin: 0 -24px; padding: 0 24px; overflow-x: auto; scrollbar-width: none; border-block: 0; border-bottom: 1px solid var(--album-line); background: var(--vt-wash); }
-  .gal:is(.gal-guest-book, .gal-digest-book) .gal-tab { flex: 1 0 auto; min-height: 88px; padding: 8px 14px; color: var(--album-ink); background: none; font-size: 24px; white-space: nowrap; }
-  .gal:is(.gal-guest-book, .gal-digest-book) .gal-tab[aria-pressed="true"] { color: white; background: var(--album-accent); }
-  .gal-guest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; align-content: start; margin-inline: 0 -23px; padding: 0 23px max(24px, env(safe-area-inset-bottom)) 0; }
-  .gal-guest-card {
-    display: flex; align-items: center; justify-items: normal; gap: 10px; min-height: 92px; padding: 8px 0;
-    border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; text-align: left;
-  }
-  .gal-guest-card:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--album-line); }
-  .gal-guest-no { flex: none; width: 32px; color: var(--album-accent); font: 900 italic 26px/1 var(--vt-poster); text-align: center; }
-  .gal-guest-card img { flex: none; width: 68px; background: var(--vt-wash); }
-  .gal-guest-card b { font-size: 22px; line-height: 1.35; font-weight: 700; text-wrap: balance; }
-  .gal-guest-card[data-seen="false"] :is(b, .gal-guest-no) { color: var(--album-dim); opacity: .62; }
-  .gal-guest-card[data-seen="false"] b { font-size: 21px; font-weight: 500; }
-
-  /* 交流の記録: 手帳の1行ずつ。前回だけに琥珀の印を付ける。 */
-  .gal-digest-body { margin-right: -23px; padding: 0 23px max(24px, env(safe-area-inset-bottom)) 0; scrollbar-width: none; }
-  .gal-digest-list { gap: 0; }
-  .gal-digest-row { min-height: 112px; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; }
-  .gal-digest-row:is(:hover, :focus-visible) { border-color: var(--album-line); background: var(--vt-wash); }
-  .gal-digest-row.is-head, .gal-digest-row.is-head:hover { min-height: 0; padding: 20px 4px; background: none; }
-  .gal-digest-face, .gal-digest-face.ph { background: var(--vt-wash); color: var(--album-ink); }
-  .gal-digest-title { color: var(--album-ink); }
-  .gal-digest-meta small { color: var(--album-dim); font-size: 22px; }
-  .gal-digest-latest { border-radius: var(--vt-corner); background: var(--vt-amber); color: var(--album-ink); }
-  .gal-digest-detail { gap: 0; }
-  .gal-digest-part { padding: 20px 4px 22px; border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; }
-  .gal-digest-part h3, .gal-bonds-label, .gal-bonds-parts dt { color: var(--album-accent); font-size: 22px; font-weight: 700; }
-  .gal-digest-part p, .gal-bonds-parts dd { color: var(--album-ink); }
-  .gal-digest-back { min-height: 88px; border: 1px solid var(--album-line); border-radius: var(--vt-corner); background: white; color: var(--album-ink); font-size: 26px; }
-  .gal-digest-back:is(:hover, :focus-visible) { background: var(--vt-wash); color: var(--album-ink); }
-  .gal-digest-detail .gal-digest-back { margin-top: 24px; }
-
-  /* タイトルの「交流の記録」: 前回の1件と、好感度の一覧。 */
-  .gal-bonds-last { padding: 18px 0 8px; border: 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; }
-  .gal-bonds-last .gal-digest-row.is-head { border: 0; padding: 4px 0 14px; }
-  .gal-bonds-list { gap: 0 24px; border-top: 1px solid var(--album-line); }
-  .gal-bonds-person { padding: 10px 0; border-bottom: 1px solid var(--album-line); border-radius: 0; background: none; }
-  .gal-bonds-name { color: var(--album-ink); }
-  .gal-bonds-hearts { color: #a893c9; }
-  .gal-bonds-hearts i.on { color: #d62f68; }
-  .gal-bonds-hearts.is-lover i.on { color: #b36b00; }
-
-  /* 作品を見る面だけは、絵が主役になるよう濃紫のまま。 */
-  .gal-viewer { color: white; background: var(--vt-plum); }
+  .gal-viewer { color: var(--album-ink); background: radial-gradient(ellipse at top right, #2e1b36, #0c0913 65%); }
   .gal-viewer-tools, .gal-viewer-nav {
-    display: flex; align-items: center; gap: 14px; padding: 20px; background: none;
-    border-bottom: 1px solid var(--vt-night-line); color: inherit; font-size: 24px;
+    display: flex; align-items: center; gap: 14px; padding: 20px; background: #191224c9;
+    border-bottom: 1px solid var(--album-line); color: inherit; font-size: 24px;
   }
   .gal-viewer-tools { padding-top: max(24px, env(safe-area-inset-top)); }
-  .gal-viewer-tools strong { flex: 1 1 250px; font-size: 27px; color: inherit; }
+  .gal-viewer-tools strong { flex: 1 1 250px; font-size: 27px; color: var(--album-ink); }
   .gal-viewer-tools:has(> :nth-child(3)) strong { flex-basis: 100%; }
   .gal-viewer-nav {
-    padding-bottom: max(24px, env(safe-area-inset-bottom)); border: solid var(--vt-night-line);
-    border-width: 1px 0 0; justify-content: space-between;
+    padding-bottom: max(24px, env(safe-area-inset-bottom)); border: solid var(--album-line);
+    border-width: 1px 0 0; justify-content: space-between; color: var(--album-gold);
   }
   .gal-viewer-nav[hidden] { display: none; }
   .gal-viewer-nav button { min-height: 88px; }
   .gal-viewer-content:not(:has(.gal-comic-scroll)) { touch-action: pan-y pinch-zoom; }
-  :is(button, summary):focus-visible, .gal-characters:focus-within { outline: 4px solid var(--vt-amber); outline-offset: -4px; }
-  :is(button:not(:disabled), summary):active { opacity: .75; }
+  :is(button, summary):focus-visible, .gal-characters:focus-within { outline: 4px solid #ffdfa2; outline-offset: -4px; }
+  :is(button:not(:disabled), summary):active { filter: brightness(1.2); }
 }
 
 #stage[data-portrait-scene] :is(.ri-panel,.rn-panel) { width: calc(100% - 32px); max-height: calc(100% - 48px); overflow: auto; }

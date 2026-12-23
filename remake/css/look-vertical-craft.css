@@ -4,8 +4,11 @@
    上＝工程の並びとランク／真ん中＝工程の絵と右の温度計／下＝スミさんの一言と「？」／いちばん下＝工程ごとの操作（高さ --cp）。
    クラスは vtc- で始め、本編の作業台の CSS とぶつからないようにする。 */
 
+/* 結果の点数だけに使う細い数字。作り方: remake/fonts/ で @fontsource/barlow-condensed の latin-900-italic を
+   pyftsubset --unicodes=U+0020-007E,U+00A5,U+00D7,U+203A --layout-features=kern,tnum,liga */
+@font-face { font-family: "Suien Poster"; src: url("../fonts/BarlowCondensed-Poster.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
 .vtc {
-  --acc: #ffc978;
+  --acc: #ffc978; --vt-corner: 2px;
   --draw-gauge-width: min(calc(19 * var(--u)), max(156px, calc(17 * var(--u))));
   --draw-gauge-left: max(var(--u), env(safe-area-inset-left, 0px));
   /* 下の段の高さ（--cp）・右下の決定の大きさ（--ok）・端の余白（--edge）・下の余白（--low）・一言のために空ける帯（--band）。試作の 844 の画面の値 */
@@ -916,7 +919,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 }
 .vtc-intro-type {
   position: absolute; inset: 63% 0 auto; rotate: -9deg; isolation: isolate;
-  font: italic 900 calc(14 * var(--u))/.8 var(--poster); color: var(--cream);
+  font: italic 1000 calc(10 * var(--u))/1 var(--poster); color: var(--cream);
 }
 .vtc-intro-type::before, .vtc-intro-type::after {
   content: ""; position: absolute; z-index: -2; inset: -9% -10% -18%;
@@ -930,13 +933,13 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 }
 .vtc-intro-kicker {
   display: block; width: fit-content; margin: 0 0 .27em 10%; padding: .12em 1.35em .12em .8em;
-  font-size: .29em; line-height: 1; font-weight: inherit; letter-spacing: .03em; background: var(--gold); color: var(--night);
+  font-size: .32em; font-weight: inherit; letter-spacing: -.035em; background: var(--gold); color: var(--night);
   rotate: 3deg; clip-path: polygon(1% 0,100% 3%,95% 46%,99% 42%,94% 100%,4% 95%);
   animation: vtc-intro-label .44s var(--vt-settle) .58s backwards;
 }
 .vtc-intro-word {
-  display: flex; justify-content: center; font-weight: inherit; letter-spacing: .015em; padding-right: .06em; line-height: .93;
-  color: #fffbec;
+  display: flex; justify-content: center; font-weight: inherit; letter-spacing: -.04em; padding-right: .1em;
+  transform: skewX(-5deg) scaleY(1.1); color: #fffbec; -webkit-text-stroke: .023em currentColor;
   text-shadow: .035em .045em #170c30, .064em .075em #a666ff;
 }
 .vtc-intro-word span {
@@ -961,7 +964,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-intro-skip span {
   position: absolute; right: 3%; bottom: max(2%, env(safe-area-inset-bottom, 0px)); color: var(--cream);
   background: var(--night); padding: .48em 1em; clip-path: polygon(6% 0, 100% 3%, 94% 100%, 0 90%);
-  font: italic 900 calc(1.55 * var(--u))/1 var(--poster); letter-spacing: .05em; text-shadow: 1px 1px 3px #100620;
+  font: italic 900 calc(1.28 * var(--u))/1 var(--poster); letter-spacing: .05em; text-shadow: 1px 1px 3px #100620;
   animation: vtc-intro-hint var(--duration) both;
 }
 @keyframes vtc-intro-slice { from { transform: translateX(-102%) skewX(-14deg); } }
@@ -2354,7 +2357,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   display: flex; align-items: baseline; gap: .2em; margin-inline-start: auto; white-space: nowrap;
   color: #fbf1ff; font-variant-numeric: tabular-nums;
 }
-.vtc-result-score-value { font: italic 900 clamp(56px, calc(9 * var(--u)), 96px)/.8 var(--vt-poster); color: var(--result-accent); }
+.vtc-result-score-value { font: italic 900 clamp(56px, calc(9 * var(--u)), 96px)/.8 "Suien Poster", "Suien Gothic", sans-serif; color: var(--result-accent); }
 .vtc-result-score small { font-size: clamp(12px, calc(1.3 * var(--u)), 15px); opacity: .8; }
 .vtc-result-stats { display: grid; margin: 0; border-top: 1px solid #ffffff59; }
 .vtc-result-stats > div {

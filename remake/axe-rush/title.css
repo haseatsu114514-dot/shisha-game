@@ -5,7 +5,7 @@
   isolation: isolate;
   overflow: clip;
   background:
-    linear-gradient(175deg,#211236de,transparent 39%,#211236aa 84%,#211236 96%),
+    linear-gradient(175deg,#170d31de,transparent 39%,#240d36aa 84%,#180d2d 96%),
     linear-gradient(110deg,#6c29bd6b,transparent 70%),
     url(../img/backgrounds/bg_axe_lounge_night.webp) 72% center / cover;
   font-weight: 900;
@@ -27,9 +27,10 @@
   right: 10%;
   bottom: -3%;
   transform: rotate(-6deg) skewX(-11deg);
-  color: #fffef9;
-  background: #211236;
-  box-shadow: .65cqw .65cqw #e8532a;
+  color: #fff7dc;
+  background: linear-gradient(100deg, #472074, #1e0b37);
+  border: .4cqw solid #ffca68;
+  box-shadow: .65cqw .65cqw #bc4c22;
   padding: .45cqw 2cqw .5cqw 2.4cqw;
   font-size: min(3.8cqw, 3.3cqh);
   letter-spacing: .18em;
@@ -70,10 +71,12 @@
   padding: 1em .9em .75em;
   box-sizing: border-box;
   transform: rotate(-1.8deg);
-  border: .9cqw solid #211236;
-  box-shadow: 0 1.1cqw #e8532a, 0 1.65cqw #211236;
-  color: #211236;
-  background: #fffef9;
+  border: .9cqw solid #210d3f;
+  box-shadow: 0 1.1cqw #a272ff, 0 1.65cqw #130726;
+  color: #260e3d;
+  background:
+    linear-gradient(110deg, #fffaec 70%, transparent),
+    radial-gradient(#d7c5eb 23%, transparent 27%) 0 0/1.15cqw 1.15cqw #fff8ef;
   font-size: min(4.45cqw, 4cqh);
   line-height: 1.4;
   letter-spacing: 0;
@@ -87,7 +90,7 @@
   left: 59%;
   width: 11cqw;
   height: 7cqw;
-  background: #fffef9;
+  background: #fff9ed;
   clip-path: polygon(0 100%, 100% 0, 61% 100%);
 }
 .ar-speech::before {
@@ -95,14 +98,14 @@
   height: 9cqw;
   left: calc(59% - 2.3cqw);
   bottom: 100%;
-  background: #211236;
+  background: #210d3f;
 }
 .ar-speech strong, .ar-speech .ar-next {
   position: absolute;
   line-height: 1.25;
   clip-path: polygon(6% 0,100% 0,94% 100%,0 100%);
-  background: #6032b5;
-  color: #fffef9;
+  background: linear-gradient(120deg,#2d114a,#6836bd);
+  color: white;
   white-space: nowrap;
 }
 .ar-speech strong {
@@ -112,6 +115,7 @@
   letter-spacing: .08em;
   padding: .27em 1.1em;
 }
+.ar-speech strong::before { content: "✦"; color: #ffcb63; padding-right: .45em; }
 .ar-speech .ar-next {
   bottom: -1em;
   right: -1.5cqw;
@@ -123,7 +127,7 @@
   display: inline-block;
   margin-left: .8em;
   border: .4em solid transparent;
-  border-left: .6em solid #fffef9;
+  border-left: .6em solid #ffcc69;
   border-right: none;
 }
 @container (min-aspect-ratio: 1/1) {

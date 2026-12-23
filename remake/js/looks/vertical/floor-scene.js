@@ -29,7 +29,6 @@ import {
 import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE, UNUSUAL_GUESTS } from "../../daily/tonari-floor-data.js";
 import { floorVenue } from "../../daily/floor-venues.js";
 import { careIllustration, feverTitle, venueMark } from "./floor-illustrations.js";
-import { TOOL_SHAPES } from "./pictograms.js";
 import { floorSmallTalk } from "../../daily/floor-small-talk.js";
 import { CHAT_SPEAKERS } from "../../daily/floor-chats.js";
 // 心得の盤の効き目（VPM19・SBD157）: 1台表示で縦の盤に灯したマス（phone.boardPlay）を本編と同じ式（growthFloorPerks）で読み、店番に効かせる
@@ -114,7 +113,7 @@ const FL_ICONS = {
   tap: '<path d="M9.500 12.500V6a1.600 1.600 0 0 1 3.200 0v5"/><path d="M12.700 10.500a1.500 1.500 0 0 1 3 0v1"/><path d="M15.700 11.500a1.400 1.400 0 0 1 2.800 0V15a6 6 0 0 1-6 6h-.800a5 5 0 0 1-4.200-2.300L4.800 14.400a1.500 1.500 0 0 1 2.500-1.700l2.200 2.800"/><path d="M6.200 5.200a5 5 0 0 1 9.800 0"/>',
   guest: '<circle cx="12" cy="8" r="3.400"/><path d="M5 20c.600-4 3.400-6 7-6s6.400 2 7 6"/>',
   order: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
-  cook: TOOL_SHAPES.pack,
+  cook: '<path d="M5 11h14a7 7 0 0 1-14 0z"/><path d="M9 21h6M12 18v3"/><path d="M15 3l-3 8"/>',
   thin: '<path d="M9 21c-2-3 2-4 0-7s2-4 0-7"/><path d="M16 8v9m-3-3 3 3 3-3"/>',
   harsh: '<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-1.500 1.500-5 1-8.500z"/>',
   glass: '<path d="M7 4h10l-1.200 15a1.500 1.500 0 0 1-1.500 1.400H9.700a1.500 1.500 0 0 1-1.500-1.400z"/><path d="M7.600 9h8.800"/>',
@@ -124,9 +123,10 @@ const FL_ICONS = {
   bill: '<path d="M6 3h12v18l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500-2 1.500z"/><path d="M9 8h6M9 12h6"/>',
   clean: '<path d="M9 4l1.500 4.500L15 10l-4.500 1.500L9 16l-1.500-4.500L3 10l4.500-1.500z"/><path d="M17 14l.800 2.200L20 17l-2.200.800L17 20l-.800-2.200L14 17l2.200-.800z"/>',
   alert: '<path d="M12 5v9"/><path d="M12 18v.100"/>',
-  add: TOOL_SHAPES.coal,
-  ease: TOOL_SHAPES.care,
+  add: '<path d="M4 11l5-3 5 3v6l-5 3-5-3z"/><path d="M4 11l5 3 5-3M9 14v6"/><path d="M19 3v6m-3-3h6"/>',
+  ease: '<path d="M4 11l5-3 5 3v6l-5 3-5-3z"/><path d="M4 11l5 3 5-3M9 14v6"/><path d="M16 6h6"/>',
   lamp: '<path d="M12 2v3"/><path d="M8.500 5h7l2.500 8a6 6 0 0 1-12 0z"/><path d="M10 21h4M12 19v2"/>',
+  coins: '<ellipse cx="12" cy="7" rx="6" ry="2.500"/><path d="M6 7v5c0 1.400 2.700 2.500 6 2.500s6-1.100 6-2.500V7"/><path d="M6 12v5c0 1.400 2.700 2.500 6 2.500s6-1.100 6-2.500v-5"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
   queue: '<path d="M7 3h10M7 21h10"/><path d="M8 3c0 4.500 4 5.500 4 9s-4 4.500-4 9M16 3c0 4.500-4 5.500-4 9s4 4.500 4 9"/><path d="M9.500 20 12 17.300 14.500 20z" class="f"/>', // 順番待ち（砂時計。#4646 A2）
   pause: '<path d="M9 6v12m6-12v12"/>',
@@ -417,7 +417,7 @@ export class FloorScene {
           <span class="fl-clock">${icon("clock")}<b>0:00</b><i class="fl-timebar"><i></i></i></span></span>
         <span class="pill fl-status fl-rep" role="img" aria-label="店の評判 0">${icon("star")}<small>評判</small><b>0</b></span>
         <span class="pill fl-status">
-          <span class="fl-rank"></span><span class="fl-sales"><b>0</b><small>円</small>
+          <span class="fl-rank"></span><span class="fl-sales">${icon("coins")}<b>0</b><small>円</small>
             <i class="fl-outlook" role="img" aria-label="いまの調子: まだ分からない">${this.venue.ranks.filter((r) => r.min > 0).map((r) => `<u style="left:${r.min}%"></u>`).join("")}<i></i></i></span>
         </span>
       </div>
@@ -1131,7 +1131,7 @@ export class FloorScene {
       : ["care", "tend", "bill"].includes(tap) ? `<span class="fl-need" data-tone="${want[2]}">${icon(want[0])}<b>${want[1]}</b></span>`
       : table.phase === "prep" ? `<span class="fl-need" data-tone="wait">${icon("cook")}<b>${table.make.active ? "仕込み中" : "順番待ち"}</b></span>`
       : served && table.mix ? `<span class="fl-mixchip">${attrHtml(this.art, table.mix)}<b>${esc(mixName(table.mix))}</b></span>` : "";
-    const side = total ? `<em>${yen(total)}</em>` : "";
+    const side = total ? `<em>${icon("coins")}${yen(total)}</em>` : "";
     const mood = stage ? `<img class="fl-guest-mood" src="${this.art(MOOD_ART[stage.id])}" alt="${stage.label}">` : "";
     const GO = { order: ["order", "聞く"], care: ["ask", "聞く"], tend: ["add", "整える"], bill: ["bill", "会計"] };
     const go = need ? `<button class="fl-go" data-act="fl-table" data-id="${table.id}" data-need="${need}"${shuffling ? " disabled" : ""}${glow ? ` data-coach="true"` : ""}>${icon(GO[need][0])}<b>${shuffling ? "リロード中" : GO[need][1]}</b></button>` : "";
@@ -1752,18 +1752,18 @@ export class FloorScene {
       </section>`;
     }
     const counts = [
-      ["炭の調整", result.counts.tend, "回"],
-      ["接客成功", result.counts.care, "回"],
-      ["追加ドリンク", result.counts.drink, "杯"],
-      ["おかわり", result.counts.extend, "人"],
-      ["フィーバー", result.fevers, "回"],
-      ["ぴったり", result.counts.best, "回"],
+      ["add", "炭の調整", result.counts.tend, "回"],
+      ["talk", "接客成功", result.counts.care, "回"],
+      ["glass", "追加ドリンク", result.counts.drink, "杯"],
+      ["top", "おかわり", result.counts.extend, "人"],
+      ["lamp", "フィーバー", result.fevers, "回"],
+      ["star", "ぴったり", result.counts.best, "回"],
     ];
     return `<section class="fl-result page2" data-rank="${result.rank}" role="dialog" aria-label="本日の精算">${head}
       <h3 class="fl-sub">好評だったミックス</h3>
       <ul class="fl-tops">${result.mixes.length ? result.mixes.map((m, i) => `<li><i>${i + 1}</i>${attrHtml(this.art, m.id)}<span class="fl-opt-text"><b>${esc(mixName(m.id))}</b>${mixIsSingle(m.id) ? "" : `<small>（${mixFlavorNames(m.id).join("・")}）</small>`}</span>
         <em aria-label="${floorStage(m.avg).label}・${m.n}台"><img src="${this.art(MOOD_ART[floorStage(m.avg).id])}" alt="">${m.n}台</em></li>`).join("") : `<li class="none">提供できた一台がありませんでした</li>`}</ul>
-      <dl class="fl-counts" aria-label="営業の記録">${counts.map(([label, value, unit]) => `<div><dt>${label}</dt><dd><b>${value}<small>${unit}</small></b></dd></div>`).join("")}</dl>
+      <dl class="fl-counts" aria-label="営業の記録">${counts.map(([name, label, value, unit]) => `<div><dt>${label}</dt><dd>${icon(name)}<b>${value}<small>${unit}</small></b></dd></div>`).join("")}</dl>
       <div class="coach fl-boss">${this.view.boss ? `<img src="${this.face(this.view.boss)}" alt="${esc(this.venue.boss.name)}">` : ""}<span class="say"><span class="say-text">${esc(result.comment)}</span></span></div>
       <p class="fl-pay">
         <strong style="--reward-order:0">日当合計 <b>${yen(pay.total)}</b></strong>

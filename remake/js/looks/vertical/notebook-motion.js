@@ -67,14 +67,11 @@ export function syncNotebook(frame, pane, tab) {
       }
     }
     delete frame.root.dataset.notebook;
-    delete frame.root.dataset.notebookCycle;
     return;
   }
   frame.root.dataset.notebook = tab;
   // 周回数の表示がある時は見出しの文字を優先。
-  const cycle = frame.hud.querySelector(".vt-where b")?.textContent !== "メニュー";
-  frame.root.toggleAttribute("data-notebook-cycle", cycle);
-  if (!cycle) {
+  if (frame.hud.querySelector(".vt-where b")?.textContent === "メニュー") {
     const strip = headerArt(pane, tab);
     if (strip) frame.hud.append(strip);
   }

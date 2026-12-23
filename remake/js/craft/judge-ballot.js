@@ -115,7 +115,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const board = el("section.ballot-board", { "aria-label": regulars ? "いまの得票" : "いまの得点" }, [list]);
   scene.append(stage, board);
   const step = el("button.ballot-next", { type: "button" }, [el("span.ballot-next-label"), el("i", { "aria-hidden": "true" })]);
-  const skip = el("button.ballot-skip", { type: "button", "aria-label": "演出をスキップ" }, ["SKIP"]);
+  const skip = el("button.ballot-skip", { type: "button", "aria-label": "演出をスキップ" }, [el("i", { "aria-hidden": "true" }), "SKIP"]);
   const actions = el("footer.ballot-actions", [skip, step]);
   dialog.append(scene, actions);
   const venue = regulars ? regulars.venue : bgUrl(TOURNAMENT_VENUE_BG[chapter]);
