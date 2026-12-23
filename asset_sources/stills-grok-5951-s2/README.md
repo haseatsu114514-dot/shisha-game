@@ -57,6 +57,35 @@
 
 一覧のサムネイルが古い横の絵のままだった `cg_ch5_shisha_9000`・`cg_ch4_dubai_arrival` も、採用した絵（#6031・#5987）から作り直した。
 
+## オーナーの判断（2026-12-24）と描き直し
+
+オーナー「つむぎのホース渡してる三つ目のやつはゲーム内で使わないので没　一番上のは背景が変　背景は窓にしたい」「りおの4枚目はいい5枚目は背景が暗いけどちゃんと参考にしてる？」
+
+- `cg_bond_rio`: OK（確認済み）
+- `cg_bond_tsumugi`: v4 で OK（確認済み）
+- `cg_ch5_tsumugi_serves_hajime`: 没（確認済み）。#5988 の d79bc3c9d で本編・ギャラリー・素材から外し済み
+- `cg_ch1_tsumugi_heart_art`: 背景を窓にする
+
+### cg_ch1_tsumugi_heart_art 窓の候補
+
+場面は `data/dialogue/ch1_tsumugi.json` の `ch1_tsumugi_fifth`（閉店前の tonari、「そろそろ閉店だけど」）。夜の場面です（`remake/js/daily/spots.js` の NIGHT_STORIES）。台詞に「ほら、窓のそば」があります。
+
+| 候補 | 内容 | サイズ |
+|---|---|---|
+| cg_ch1_tsumugi_heart_art_window（A） | つむぎの後ろ全体が、木枠の大きな窓。窓の外は夜の向かいの建物の窓と夜空（2階からの眺め）。左にモザイクランプとつり下げた植物、緑のソファの端 | 720x1280 |
+| cg_ch1_tsumugi_heart_art_window_b（B） | 右後ろに木枠の窓（外は夜の建物と手すり）。左はクリーム色の壁とモザイクランプ | 720x1280 |
+
+どちらも、つむぎの顔・髪・服、タブレット（ひび・画面の絵）、タブレットを持つ手、手前のテーブルとはじめの手は前回の候補のままです。目は落ち着いた茶色で、ピアスはありません。比較: compare/heart_art_window_compare.jpg（変更前 / 前回の候補 / A / B）
+
+### cg_rio_epilogue の背景の確認
+
+- 場面: `data/dialogue/ending.json` の `epilogue_rio`。「ショールームを閉めたあと、凛想さんが小さな紙を差し出した。」
+- 背景: `remake/js/chapters/ch5-progress.js` の `epilogue_rio: "bg_fookah_showroom"`。
+- `bg_fookah_showroom`（`remake/img/backgrounds/bg_fookah_showroom.webp`）は、明るい Dr.fookah の売り場です。白い天井、スポットライト、明るい木の床、シーシャの棚、ホースを掛けた有孔ボード、フレーバーの箱。
+- 今の main の `cg_rio_epilogue`（#6017 で入った絵。#5988 の候補を元にしている）の背景は、暗いラウンジです。黒い棚にシーシャ、革のソファ、じゅうたん。場面の背景とは違います。
+- #6017 は胸もとを少し直しただけで、背景は変えていません。
+- 比較: compare/rio_epilogue_bg_check.jpg
+
 ## サイズについて
 
 生成は 9:16（720x1280）です。1024x1536（2:3）の4枚は、今の絵を上下にマゼンタの帯を足した 9:16 の参照画像にして生成し、帯を切り落として 2:3 に戻し、1024x1536 に拡大しました。引き伸ばしはしていません。`cg_rio_epilogue` は元から 720x1280 です。
