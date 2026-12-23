@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   await p.goto('file://' + __dirname + '/teaser.html', { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: out + '/teaser.png' });
-  const r = await p.evaluate(() => { const [a, z] = [...document.querySelectorAll('.p')].map(e => e.getBoundingClientRect()); return { x: a.x - 7, y: a.y - 7, width: a.width + 14, height: z.bottom - a.y + 14 }; });
+  const r = await p.evaluate(() => { const [a, z] = [...document.querySelectorAll('.p')].map(e => e.getBoundingClientRect()); return { x: a.x - 2, y: a.y - 2, width: a.width + 4, height: z.bottom - a.y + 4 }; });
   await p.screenshot({ path: out + '/comic.png', clip: r });
   console.log(r);
   await b.close();
