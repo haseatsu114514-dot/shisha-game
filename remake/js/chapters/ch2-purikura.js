@@ -142,7 +142,7 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
       photo: purikuraDoodleSource(cg, people, nameFor),
       renderPhoto: drawn => purikuraPhoto(cg, people, mode, nameFor, { doodle: drawn }),
       autoLabel: mode === "solo" ? "おまかせに戻す" : "あげはにおまかせ",
-      receiveLabel: `受け取る（${REVISIT_FEE}円）`,
+      receiveLabel: `受け取る（${REVISIT_FEE}円）`, fee: REVISIT_FEE,
     });
     // false は途中終了、null はおまかせのシール。
     if (!live() || doodle === false) return false;

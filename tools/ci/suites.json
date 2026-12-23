@@ -5827,6 +5827,7 @@
       "timeout": 4,
       "paths": [
         "remake/js/daily/purikura-studio.js",
+        "remake/js/daily/purikura-attract.js",
         "remake/js/daily/purikura-gestures.js",
         "remake/js/daily/purikura-zoom.js",
         "remake/js/core/purikura-doodle.js",
@@ -5835,6 +5836,8 @@
         "remake/js/chapters/ch2-purikura.js",
         "remake/css/purikura-studio.css",
         "remake/js/core/purikura-key-data.js",
+        "remake/img/purikura/attract/**",
+        "remake/fonts/MochiyPopOne-Purikura.woff2",
         "remake/img/cgs/purikura-key/**",
         "remake/test/browser/purikura_studio.mjs"
       ],
