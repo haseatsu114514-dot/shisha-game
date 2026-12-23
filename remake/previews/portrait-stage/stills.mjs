@@ -34,7 +34,6 @@ const STILLS = [
   ["cg_ch4_sheikh_reveal", "ch4", "四つ目の台", "ch4_main", "ch4_tournament_start"],
   ["cg_ch4_world_handshake", "ch4", "次は、俺が取る", "ch4_main", "ch4_result"],
   ["cg_ch4_young_sumi_water", "ch4", "十五年前の一杯の水", "ch4_main", "ch4_ending"],
-  ["cg_ch5_tsumugi_serves_hajime", "ch5", "最初は、ゆっくりどうぞ", "ch5_main", "ch5_tsumugi_third"],
   ["cg_ch5_shisha_9000", "ch5", "SHISHA-9000", "ch5_main", "ch5_match_day_arrival"],
   ["cg_ch5_cocreation_notes", "ch5", "数字の隣に味の言葉", "ch5_main", "ch5_doctor_cocreation"],
   ["cg_minto_confession", "love", "みんと・告白", "confession", "confession_minto_accept"],

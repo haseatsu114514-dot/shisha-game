@@ -19,8 +19,7 @@ export const PORTRAIT_STILLS = new Set([
   "cg_ch4_dubai_arrival", "cg_ch4_traveler_chair", "cg_ch4_festa_welcome", "cg_ch4_creek_dhow", "cg_ch4_noor_pencil_x",
   "cg_ch4_sheikh_reveal", "cg_ch4_world_handshake", "cg_ch4_young_sumi_water",
   // 第5章
-  "cg_ch5_tsumugi_serves_hajime", "cg_ch5_shisha_9000",
-  "cg_ch5_cocreation_notes",
+  "cg_ch5_shisha_9000", "cg_ch5_cocreation_notes",
   // 告白・結末
   "cg_minto_confession", "cg_tsumugi_confession", "cg_ageha_confession", "cg_mashiro_confession", "cg_rio_confession",
   "cg_hiyori_confession", "cg_samechan_confession", "cg_ending_tonari_night",

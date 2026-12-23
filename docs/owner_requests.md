@@ -9,6 +9,17 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-24 場面と合わないスチルの差し替え候補を選ぶ（STS01〜04・#5951・#5946・#5928）
+
+オーナー「実際にシーンとあってるかなどみて判断も手伝って」→ 候補24枚を台本・背景・立ち絵と並べて判定を出し、「判定どおり進める」。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| STS01 | ✅ #6031・#5987・本PR | **採用10枚** → 恋人・仲が深まった場面のあげは（`cg_ageha_lover_lv3b`）・ましろ（`cg_mashiro_lover_lap`）・組長・ヌール・つむぎ・凛想（`cg_bond_*`）、ヴォルクのジャム（`cg_ch3_volk_jam`）、SHISHA-9000、つむぎのタブレットの絵（`cg_ch1_tsumugi_heart_art`）、ドバイ到着。つむぎの`cg_bond_tsumugi`は壁際のソファに座って窓を見る案（v4）。一覧のサムネイルを持つ3枚は、採用した絵から作り直した |
+| STS02 | ✅ 本PR | **ホースを渡すつむぎを外した** → オーナー「このつむぎがホース渡してるやつは没」「ホース渡しはスチルにしない」。`cg_ch5_tsumugi_serves_hajime` を第5章の2場面・ギャラリー・素材から外した。台詞は変えていない。作り直さない |
+| STS03 | ⏸ 描き直し待ち（#5951） | **見送り** → 共作のノート（場面は決勝の部屋）・なるとの拳（台本は拳を合わせる）・なるの修行（場面は海沿いの借りた作業場）・ひよりの肩（二人の向き）・みんとの壁（スカートの柄）。なるの最後の一手・世界大会の握手は、今の絵と差が小さいので今のまま |
+| STS04 | ⏸ 描き直し待ち（#5951） | **1階に見えるtonari** → オーナー「tonariは2F以上の階にあるのでその違和感があるスチルは作り直す」「入口のやつとか1Fだし」。tonariは2階の角部屋（MSV06）。`cg_hiyori_after_work` は本編へ戻さず作り直す。本編に残っている `cg_ch5_mashiro_tea_visit`（戸の外が地上の道）・`cg_ch5_shop_handoff_notebook`・`cg_ch2_taste_distant`（戸の外にシャッターと路面）も対象 |
+
 ## 2026-12-23 スマホでの最初の読み込みを速くする（LDF01〜04・#6012）
 
 オーナー「あとは何ができることある？」への候補から「はい」で着手。見た目・台詞・進行・保存は変えていない。

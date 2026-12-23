@@ -1846,10 +1846,6 @@
           "text": "（吸い出しの煙は、ローズの赤に、ミントの水色が少し。はじめさんの煙とは、違う色）"
         },
         {
-          "type": "show_cg",
-          "cg_id": "cg_ch5_tsumugi_serves_hajime"
-        },
-        {
           "speaker": "tsumugi",
           "face": "baito_normal",
           "text": "お待たせしました。最初は、ゆっくりどうぞ",
@@ -1903,9 +1899,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（……面接の日、俺がうまく言えなかったやつだ）"
-        },
-        {
-          "type": "hide_cg"
         },
         {
           "speaker": "tsumugi",
@@ -6445,7 +6438,6 @@
           "face": "",
           "text": "キッチンタイマーが鳴った。"
         },
-        {"type": "show_cg", "cg_id": "cg_ch5_tsumugi_serves_hajime"},
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
@@ -6461,7 +6453,6 @@
           "face": "normal",
           "text": "……うまい。熱が、ちょうどいい"
         },
-        {"type": "hide_cg"},
         {
           "speaker": "tsumugi",
           "face": "baito_normal",
