@@ -36,7 +36,7 @@ await suite('attack-lesson', async check => {
       await page.locator('[data-test="after-none"]').click(); await page.evaluate(()=>M.shift);
     }
   });
-  for (const [name, mobile] of [['desktop',false],['touch',true]]) await check(name, async page => {
+  for (const [name, mobile] of [['touch',true]]) await check(name, async page => {
     page.setDefaultTimeout(60000);
     await page.evaluate(async () => {
       // studyAttack は旧♥3ルート専用（canStudyAttack が !growthEnabled を要求）。

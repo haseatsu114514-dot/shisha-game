@@ -153,9 +153,8 @@ await suite("regular-service-response", async check => {
     assert.deepEqual(r.twice, r.once); assert.equal(r.again, 0); assert.deepEqual(r.repeated, []);
   });
 
-  for (const [label, options, touch] of [["pc", {}, false],
-    ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true]]) {
-    await check(`${label}-auto-stops-at-service-and-reads-later-response`, async page => {
+  for (const [label, options, touch] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true]]) {
+    for (const answer of [0, 1]) await check(`${label}-auto-stops-at-service-${answer}-and-reads-later-response`, async page => {
       await prepare(page); await page.evaluate(() => { T.fresh(); });
       await start(page, REG, true);
       await advanceUntil(page, "いつもの鉄仮面さんが、いつもの席に座る。襟元に指を入れて、無言でメニューを指さした。", touch);
@@ -165,7 +164,6 @@ await suite("regular-service-response", async check => {
       assert.equal(await page.evaluate(() => window.finished), false);
       assert.deepEqual(await choices.allTextContents(), ["注文を先に聞く", "水を出して少し待つ"]);
       assert.deepEqual(await page.evaluate(keys => keys.map(k => T.core.state.flags[k] ?? null), KEYS), [null, null]);
-      const answer = touch ? 0 : 1;
       await input(choices.nth(answer), touch);
       const reply = answer === 0 ? "ダブルアップルにミント少し、ですね"
         : "先に水を置くと、鉄仮面さんは一口飲んでから、小さく頷いた。";

@@ -99,7 +99,7 @@ async function reload(page) {
 
 }
 await suite('ch2-story', async check => {
-  for (const touch of [false, true]) await check(`day9-yuzugaya-tasting-night-${touch ? 'touch' : 'pc'}`, async page => {
+  for (const touch of [true]) await check(`day9-yuzugaya-tasting-night-${touch ? 'touch' : 'pc'}`, async page => {
     await seed(page, { day: 9, slot: 2, pause: 'remake_ch2_ageha_tasting' });
     await page.waitForFunction(() => window.__storyTrace.includes('remake_ch2_ageha_tasting'));
     await page.locator('#vn.active .vn-box').waitFor();

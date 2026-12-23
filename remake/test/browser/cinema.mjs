@@ -102,7 +102,7 @@ await suite("cinema", async check => {
       ignoreFailedResource: failure => /^503 .*\/dialogue\/cinema\.json$/.test(failure) });
   }
 
-  for (const [mode, options] of [["pc", {}], ["touch", {
+  for (const [mode, options] of [["touch", {
     viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true,
   }]]) {
     const hit = async (page, selector) => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();

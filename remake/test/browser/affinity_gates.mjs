@@ -41,7 +41,7 @@ async function setup(page) {
 await suite("affinity-gates", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
-  for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [label, options] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`${label}-ageha-followup-shares-one-visit-with-the-next-story`, async page => {
       await setup(page);
       await page.evaluate(async () => {

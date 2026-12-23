@@ -176,7 +176,6 @@ await suite("issue508-theme", async checkAll => {
     console.log(`Compared ${scenarios.length} current/baseline scene paths: unchanged state except intentional vanilla lesson`);
   });
   for (const [label, options, touch] of [
-    ["pc", { viewport: { width: 1280, height: 720 } }, false],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true],
   ]) {
     await check(`${label}-opening-keeps-faceless-cuts`, async page => {

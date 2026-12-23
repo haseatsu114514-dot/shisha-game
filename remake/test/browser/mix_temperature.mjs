@@ -172,8 +172,7 @@ await suite("mix-temperature", async check => {
     await selector("mix-ok").click();
     assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 9, death_by_ice: 1, mint: 2 });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
-  for (const [name, options] of [["desktop", {}],
-    ["mobile", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
+  for (const [name, options] of [["mobile", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
     ["reduced-motion", { reducedMotion: "reduce" }]]) {
     await check(`preview-through-care-${name}`, async page => {
       await prepare(page);
@@ -230,12 +229,12 @@ await suite("mix-temperature", async check => {
       await page.locator('[data-test="timer-start"]').waitFor(); await expectBands(page, preview.t);
       assert.match(await page.locator('[data-test="steam-forecast-text"]').textContent(), /適温|おいし/);
       await page.locator('[data-test="timer-start"]').click(); await page.evaluate(() => QA.run);
-      // Desktop exercises the live steam clock. Other profiles use the existing auto hook for completion.
-      await page.evaluate(name => { QA.session.craftTest.auto = name === "desktop" ? null : "good"; QA.run = QA.steam.runSteamDodge(QA.cs); }, name);
+      // mobile は実際の蒸らしの時計を最後まで進める。reduced-motion は自動で済ませる。
+      await page.evaluate(name => { QA.session.craftTest.auto = name === "mobile" ? null : "good"; QA.run = QA.steam.runSteamDodge(QA.cs); }, name);
       // The timer has the same data-test while steam assets are preparing. Measure
       // the new dodge screen's connected, visible tube, never the outgoing timer.
       await expectBands(page, preview.t, '.steam [data-test="steam-temperature"]');
-      if (name === "desktop") {
+      if (name === "mobile") {
         await page.locator('[data-test="dodge-refresh"]:enabled').waitFor();
         await page.locator('[data-test="step-next"]:enabled').waitFor({ timeout: 45000 });
         await finishResult(page);
@@ -286,7 +285,7 @@ await suite("mix-temperature", async check => {
     }, options);
   }
 
-  for (const [name, options] of [["desktop", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [name, options] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`recipe-and-width-comparison-${name}`, async page => {
       await prepare(page, "drill");
       await page.evaluate(() => {

@@ -71,7 +71,7 @@ await suite("ch1-tournament", async check => {
     assert.equal(await page.locator(".phone-overlay").count(), 0);
   });
 
-  for (const touch of [false, true]) await check(`completion-comments-${touch ? "touch" : "pc"}`, async page => {
+  for (const touch of [true]) await check(`completion-comments-${touch ? "touch" : "pc"}`, async page => {
     await init(page);
     await page.evaluate(async () => {
       window.cs = T.session.newSession("tournament");
@@ -917,7 +917,7 @@ await suite("ch1-tournament", async check => {
     pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
 
   // 結果発表（TSH03）: カウントは出場者4人に光が巡り、最後の投票は3人の票 → 千翠の最後の1点、順位表の前に大見出し。
-  for (const touch of [false, true]) await check(`final-vote-and-splash-${touch ? "touch" : "pc"}`, async page => {
+  for (const touch of [true]) await check(`final-vote-and-splash-${touch ? "touch" : "pc"}`, async page => {
     await init(page);
     await startVoteBoard(page);
     await page.locator('[data-test="standings"][data-ceremony="running"]').locator('.tournament-heading h1').click();

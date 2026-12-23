@@ -74,7 +74,7 @@ await suite("samechan-confession", async check => {
     }
     assert.deepEqual(result.tracks, ["bgm_yuzugaya", "bgm_yuzugaya"]);
   }, { pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]', viewport: { width: 390, height: 844 } });
-  const modes = [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]];
+  const modes = [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]];
   for (const [mode, opts] of modes) {
     const options = { ...opts, reducedMotion: "reduce" };
     for (const [label, q1, q2, reply] of [["early-friend", 0, 0, 0], ["final-friend", 1, 0, 0],

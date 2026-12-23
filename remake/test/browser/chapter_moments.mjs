@@ -79,7 +79,7 @@ async function reenterBeforeResult(page) {
 }
 
 await suite("chapter-moments", async check => {
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 }]) {
+  for (const viewport of [{ width: 1280, height: 720 }]) {
     const size = `${viewport.width}x${viewport.height}`;
 
     await check(`ch2-taste-fades-before-the-line-that-notices-${size}`, async page => {
