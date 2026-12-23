@@ -58,6 +58,7 @@ Issue #6007「交流・店の客・育成の台本を最終点検する」のう
 - 対象ファイルの `lint_dialogue.py` は ERROR 0
 - `check_hesitation_fragments.py` / `check_speakers.py` / `check_mashiro_address.py` / `check_legacy_terms.py` / `check_char_consistency.py` / `check_dialogue_links.py` / `check_story_canon.py` は ERROR なし
 - 修正後の `check_wrap.mjs` は、変えた27件とも要修正0・要確認0
+- アダム締めくくりの会話カットインは、台詞全文で行を指す。`remake/js/vn/conversation-cutin.js` の該当キューも「……また、明日の一台も吸いに来ます。アダムさん、ありがとうございます」へ合わせた
 
 ## 修正した内容
 
