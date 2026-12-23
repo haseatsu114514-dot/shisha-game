@@ -2745,6 +2745,8 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc .vtc-cta::before,
 .vtc .vtc-cta::after { content: "✦"; color: #7e4822; font-size: .71em; letter-spacing: 0; }
 .vtc .vtc-cta:disabled { opacity: .55; cursor: default; }
+/* 結果の「次へ」は、点数が出そろうまで押せないだけ。薄くすると後ろの絵が透ける。 */
+.vtc .vtc-result-next:disabled { opacity: 1; }
 /* 葉が減る一口は、星の代わりに減る葉を見せる。 */
 .vtc .vtc-cta.leaf-risk::before,
 .vtc .vtc-cta.leaf-risk::after { content: none; }
