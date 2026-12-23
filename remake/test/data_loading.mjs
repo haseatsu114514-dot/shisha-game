@@ -77,7 +77,7 @@ const vanilla = all.DB.flavorById.vanilla;
 assert.equal(vanilla.maker, "af");
 assert.equal(vanilla.name, "アルファーヘブン バニラ");
 assert.equal(vanilla.short_name, "AH バニラ");
-assert.equal(vanilla.price, 1750);
+assert.equal(vanilla.price, 1700);
 const vanillaReward = Object.values(realJSON("../data/kuji.json").grades).flatMap(grade => grade.prizes).find(item => item.flavorId === "vanilla");
 assert(vanillaReward.name.startsWith(vanilla.short_name));
 for (const id of ["minto", "ageha"]) {
@@ -199,9 +199,9 @@ assert(all.DB.dialogues.ch1_tsumugi_bond_finale && all.DB.dialogues.ch1_rio_bond
 assert(all.DB.friends.friends.naru.chats.length > 0); // 友人のたまのLIME（remake/data/friends.json）
 assert(all.DB.manifest.backgrounds.includes("bg_tonari_inside_day.png"));
 assert(all.DB.flavors.every((f) => (f.leaf || "blond") === "blond"));
-// DB.flavors はローダがブロンドのみに絞るため、メーカー検証は演出用の2種を含む生データ全83種を対象にする。
+// DB.flavors はローダがブロンドのみに絞るため、メーカー検証は演出用の2種を含む生データ全85種を対象にする。
 const rawFlavors = realJSON("../data/flavors.json").flavors;
-assert.equal(rawFlavors.length, 83);
+assert.equal(rawFlavors.length, 85);
 const makerProblems = flavorMakerProblems(rawFlavors);
 assert.equal(makerProblems.length, 0, `Invalid flavor makers: ${JSON.stringify(makerProblems)}`);
 assert.deepEqual(flavorMakerProblems([

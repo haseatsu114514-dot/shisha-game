@@ -52,7 +52,7 @@ const FULL_NAMES = Object.freeze({
   cotton_candy: "コットン｜キャンディ", hazelnut: "ヘーゼル｜ナッツ", white_gummy_bear: "しろくま｜グミ", double_apple: "ダブル｜アップル",
   dragonfruit: "ドラゴン｜フルーツ", red_gummy_bear: "あかくま｜グミ", spring_water: "スプリング｜ウォーター",
   black_tea: "ブラック｜ティー", absal_earlgrey: "アール｜グレイ", white_musk: "ホワイト｜ムスク", sakura: "桜",
-  mountain_mist: "マウンテン｜ミスト", nightside_blast_mint: "ブラスト｜ミント",
+  mountain_mist: "マウンテン｜ミスト", dubai_chocolate: "ドバイ｜チョコ", nightside_blast_mint: "ブラスト｜ミント",
 });
 const flavor = (id, label, family, also = [], chapter = 1) => {
   const parts = Object.freeze((FULL_NAMES[id] || label).split("｜"));
@@ -92,7 +92,7 @@ export const FLAVORS = Object.freeze(Object.fromEntries([
   flavor("pistachio", "ピスタチオ", "sweet", ["deep"], 3), flavor("mountain_mist", "マウンテンミスト", "fruit", ["fresh"], 3),
   flavor("nightside_blast_mint", "ブラストミント", "fresh", [], 3),
   // 第4章からの現地の葉（AIU35。ホワイトムスクは上の「花・茶葉」に置く）
-  flavor("clove", "クローブ", "fresh", [], 4),
+  flavor("clove", "クローブ", "fresh", [], 4), flavor("pomegranate", "ザクロ", "fruit", [], 4), flavor("dubai_chocolate", "ドバイチョコ", "sweet", [], 4),
 ].map((f) => [f.id, f])));
 
 // ミックスの一覧（店で出せる一台）。営業中は、この中から HAND_SIZE 個が並び、選んで出す。出すと次の一つが補充され、シャッフルで全部を入れ替えられる。
@@ -207,6 +207,7 @@ export const MIXES = Object.freeze(Object.fromEntries([
   // ---- 第4章以降のミックス（ドバイの現地の葉・AIU35） ----
   mix("muskrose", ["white_musk", "rose"]), mix("muskjasmine", ["white_musk", "jasmine"]), mix("muskvanilla", ["white_musk", "vanilla"]),
   mix("orangeclove", ["orange", "clove"]), mix("clovetea", ["clove", "black_tea"]),
+  mix("pomegranaterose", ["pomegranate", "rose"]), mix("dubaichocolate", ["dubai_chocolate"]),
 ].map((m) => [m.id, m])));
 /** ミックスが出回る章（材料のいちばん遅い章）。 */
 export const mixChapter = (id) => Math.max(...MIXES[id].flavors.map((f) => FLAVORS[f].chapter));

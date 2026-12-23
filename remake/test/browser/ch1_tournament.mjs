@@ -505,7 +505,7 @@ await suite("ch1-tournament", async check => {
   await check("preparation-reserves-price-and-practices-announced-mix", async page => {
     await init(page);
     await page.evaluate(() => {
-      T.core.state.money = 1550; T.core.state.day = 7;
+      T.core.state.money = 1700; T.core.state.day = 7;
       window.preparing = T.preparation.prepareFlavorStock();
     });
     const button = id => page.locator(`[data-test="${id}"]`);

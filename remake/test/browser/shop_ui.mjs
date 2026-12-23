@@ -27,7 +27,7 @@ const ADOPTED = [...HEAVEN, ...REMAINING];
 const CHARACTER_CARTONS = ['cola', 'raspberry', 'gum_cinnamon', 'bombshell'];
 // 12/14採用の箱絵。商品IDごとに、売り場と詳細の両方を実際の配信先と照合する。
 const CARTONS = {
-  'af-master': [...HEAVEN, 'vanilla', 'coconut', 'mango', 'peach', 'banana', 'rose', 'cardamom', 'gum_cinnamon', 'grapefruit'],
+  'af-master': [...HEAVEN, 'vanilla', 'coconut', 'mango', 'peach', 'banana', 'rose', 'cardamom', 'gum_cinnamon', 'grapefruit', 'chamomile'],
   dobaj: ['melon', 'lavender', 'cola', 'cotton_candy', 'honey'],
   afsahr: ['lychee', 'raspberry', 'bombshell'],
   fuwari: ['lemongrass'],
@@ -81,7 +81,7 @@ await suite("shop-ui", async check => {
     assert.deepEqual(await page.evaluate(() => {
       const { money, flavorStock } = window.__remake.state;
       return [money, flavorStock.mint];
-    }), [28450, 50]);
+    }), [28300, 50]);
     await press("shop-tab-kuji");
     const draw = page.locator('[data-test="sheet-kuji-g20000"]');
     assert(await draw.isEnabled());
@@ -91,7 +91,7 @@ await suite("shop-ui", async check => {
       button.click();
       const { money, kuji } = window.__remake.state;
       return [money, kuji.g20000.drawn];
-    }), [28450, 0]);
+    }), [28300, 0]);
     await page.locator(".s-shop-row").filter({ hasText: "くじの小物" }).getByRole("button").tap();
     await page.locator('[data-test="vt-shop-sell-confirm"]').tap();
     await page.locator('[data-test="sheet-shop-leave"]').waitFor();
@@ -99,7 +99,7 @@ await suite("shop-ui", async check => {
     assert.deepEqual(await page.evaluate(() => {
       const { money, goods } = window.__remake.state;
       return [money, goods.length];
-    }), [34450, 0]);
+    }), [34300, 0]);
     await press("shop-leave");
     await shop.waitFor({ state: "detached" });
   }, {
@@ -199,7 +199,7 @@ await suite("shop-ui", async check => {
     await tap(page, 'buy-vanilla'); await tap(page, 'shop-checkout');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
     assert.equal(saved.flavorStock.vanilla, 70);
-    assert.equal(saved.money, 11050);
+    assert.equal(saved.money, 11100);
     const source = await page.evaluate(async () => {
       const art = S.shop.flavorPackageArt('vanilla');
       S.ui.showScreen(art);
@@ -251,7 +251,7 @@ await suite("shop-ui", async check => {
         }
         return rows;
       };
-      const flavors = await decodeRows(28); // 25種＋第1章の新入荷（グレープフルーツ・ハニー、NF02）＋レモングラス（AIU34）。ホワイトムスクは第4章の現地品にし、コットンキャンディを柚ヶ谷から移した（AIU35・AIU38）
+      const flavors = await decodeRows(29); // 25種＋第1章の新入荷（グレープフルーツ・ハニー、NF02）＋レモングラス（AIU34）＋カモミール（AIU38）。ホワイトムスクは第4章の現地品にし、コットンキャンディを柚ヶ谷から移した（AIU35・AIU38）
       const generatedIds = new Set(flavors.filter(row => row.kind === 'generated').map(row => row.id));
       for (const id of [...ADOPTED, ...CHARACTER_CARTONS]) assert(generatedIds.has(id), `${id} has generated carton art`);
       assert.deepEqual(flavors.filter(row => row.kind === 'botanical').map(row => row.id), []);
@@ -328,7 +328,7 @@ await suite("shop-ui", async check => {
         await tap(page, 'buy-mint'); await tap(page, 'shop-checkout');
       }
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
-      assert.equal(saved.money, 11250); assert.equal(saved.flavorStock.mint, 100);
+      assert.equal(saved.money, 11100); assert.equal(saved.flavorStock.mint, 100);
       assert.equal(saved.flavorStock.lemon, 50); assert.equal(saved.flags._qa_art_legacy, true);
       assert.deepEqual(saved.equip, { bowl: 'silicone_bowl', hms: 'lotos_hagal', charcoal: 'flat_charcoal' });
       assert.deepEqual(saved.owned, ['silicone_bowl', 'lotos_hagal', 'flat_charcoal', 'hagal_80beat']);
@@ -416,7 +416,7 @@ await suite("shop-ui", async check => {
       await tap(page, 'buy-mint');
       assert.equal(await page.locator('.shop-row.selected [data-test="detail-mint"]').count(), 1);
       await tap(page, 'shop-checkout');
-      assert.equal((await snapshot(page)).money, 11250);
+      assert.equal((await snapshot(page)).money, 11100);
       assert.equal((await snapshot(page)).stock.mint, 65);
     }, options);
     await run(`${platform}-entry`, async page => {
@@ -455,24 +455,24 @@ await suite("shop-ui", async check => {
     }, options);
     await run(`${platform}-batch`, async page => {
       await setup(page); await open(page);
-      assert.equal(await page.locator('.shop-row.product').count(), 28);
+      assert.equal(await page.locator('.shop-row.product').count(), 29);
       assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0);
       await tap(page, 'buy-mint'); await tap(page, 'buy-mint'); await tap(page, 'buy-blueberry');
-      assert.deepEqual(await page.locator('.shop-summary > *').allTextContents(), ['合計', '¥4,650']);
+      assert.deepEqual(await page.locator('.shop-summary > *').allTextContents(), ['合計', '¥5,100']);
       assert.equal((await snapshot(page)).money, 12800, 'Quantity selection spent money');
       await assertFits(page, '.shop-back, .shop-checkout, .shop-summary, .shop-tabs');
       await page.locator('[data-category="deep"]').click();
-      assert.equal(await page.locator('.shop-row.product').count(), 3);
+      assert.equal(await page.locator('.shop-row.product').count(), 4);
       await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /AH ミント × 2/);
       await page.getByRole('button', { name: '一覧に戻る', exact: true }).click();
       await tap(page, 'shop-checkout');
       const after = await snapshot(page);
-      assert.deepEqual(after, { money: 8150, stock: { mint: 115, double_apple: 50, vanilla: 20, blueberry: 50 }, slot: 0, stamina: 100 });
+      assert.deepEqual(after, { money: 7700, stock: { mint: 115, double_apple: 50, vanilla: 20, blueberry: 50 }, slot: 0, stamina: 100 });
       assert(await page.locator('[data-test="shop-checkout"]').isDisabled());
       await page.evaluate(() => document.querySelector('[data-test="shop-checkout"]').click());
       assert.deepEqual(await snapshot(page), after);
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
-      assert.equal(saved.money, 8150); assert.equal(saved.flavorStock.mint, 115);
+      assert.equal(saved.money, 7700); assert.equal(saved.flavorStock.mint, 115);
       await page.locator('[data-category="all"]').click();
       await tap(page, 'detail-mint'); assert.match(await page.locator('.shop-detail').innerText(), /115g/);
       await tap(page, 'shop-detail-close');
@@ -501,7 +501,7 @@ await suite("shop-ui", async check => {
     const allState = () => page.evaluate(() => JSON.stringify(S.core.state));
     await open(page, { errand: 'mint', expense: true });
     await page.evaluate(() => S.ui.setBg(S.data.bgUrl('bg_shop'), { fast: true }));
-    assert.equal(await page.locator('.shop-row.product').count(), 28, '他の商品を一覧から消さない');
+    assert.equal(await page.locator('.shop-row.product').count(), 29, '他の商品を一覧から消さない');
     assert.equal(await page.locator('.shop-errand').getAttribute('data-guide-step'), 'select');
     assert.equal(await page.locator('[data-test="buy-mint"]').getAttribute('data-errand-target'), 'true');
     await assertFits(page, '.shop-errand, [data-test="buy-mint"], .shop-foot');
@@ -635,13 +635,13 @@ await suite("shop-ui", async check => {
     await tap(page, 'shop-detail-close'); await tap(page, 'buy-hagal_80beat');
     assert(await page.locator('[data-test="buy-hagal_80beat"]').isDisabled());
     await page.locator('[data-tab="flavor"]').click(); await tap(page, 'buy-mint'); await tap(page, 'shop-checkout');
-    assert.equal((await snapshot(page)).money, 7250);
+    assert.equal((await snapshot(page)).money, 7100);
     assert.equal(await page.evaluate(() => S.core.state.owned.filter(id => id === 'hagal_80beat').length), 1);
     await page.locator('[data-tab="sell"]').click();
     assert.equal(await page.locator('[data-test="sell-locked-suyaki_minto"]').count(), 1);
     assert.equal(await page.locator('[data-test="sell-silicone_bowl"]').count(), 0);
     await tap(page, 'sell-hagal_80beat'); await tap(page, 'shop-sell-confirm');
-    assert.equal((await snapshot(page)).money, 9250);
+    assert.equal((await snapshot(page)).money, 9100);
     assert.equal(await page.evaluate(() => S.shop.sellEquipment('suyaki_minto')), false);
     await page.locator('[data-tab="kuji"]').click(); await tap(page, 'kuji-g1000');
     assert(await page.locator('[data-test="shop-checkout"]').isHidden());
@@ -718,16 +718,16 @@ await suite("shop-ui", async check => {
   await run('shop-service-kuji-tickets', async page => {
     await setup(page, { chapter: 2, money: 30000, kujiTickets: 1 }); await open(page);
     const savedState = () => page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
-    for (let i = 0; i < 6; i++) await tap(page, 'buy-vanilla'); // 1箱1,750円 × 6 = 10,500円
+    for (let i = 0; i < 6; i++) await tap(page, 'buy-vanilla'); // 1箱1,700円 × 6 = 10,200円
     await tap(page, 'shop-checkout');
     let saved = await savedState();
-    assert.equal(saved.money, 30000 - 10500);
-    assert.equal(saved.kujiTickets, 1 + 2, "10,500円の会計で2枚");
+    assert.equal(saved.money, 30000 - 10200);
+    assert.equal(saved.kujiTickets, 1 + 2, "10,200円の会計で2枚");
     assert.match(await page.locator('.toast.good').last().innerText(), /仕入れが完了しました。サービスで、くじ券を2枚もらった/);
-    for (let i = 0; i < 2; i++) await tap(page, 'buy-vanilla'); // 3,500円
+    for (let i = 0; i < 2; i++) await tap(page, 'buy-vanilla'); // 3,400円
     await tap(page, 'shop-checkout');
     saved = await savedState();
-    assert.equal(saved.money, 30000 - 14000);
+    assert.equal(saved.money, 30000 - 13600);
     assert.equal(saved.kujiTickets, 3, "5,000円に届かない会計では増えない（前の端数も足さない）");
     assert.equal(await page.locator('.toast.good').last().innerText(), "仕入れが完了しました");
     // もらったくじ券は、くじのタブの券の札に出る
@@ -947,7 +947,7 @@ await suite("shop-ui", async check => {
     }, options);
   }
   await run('shortfall-scroll-discard-stale-state', async page => {
-    await setup(page, { money: 1600 }); await open(page);
+    await setup(page, { money: 1800 }); await open(page);
     await tap(page, 'buy-lychee'); const scroll = await page.locator('.shop-body').evaluate(n => n.scrollTop);
     assert(scroll > 0); await tap(page, 'buy-lychee');
     assert(Math.abs(await page.locator('.shop-body').evaluate(n => n.scrollTop) - scroll) < 2);
@@ -959,7 +959,7 @@ await suite("shop-ui", async check => {
     // 表示後に資金が変わっても、古い表示価格のまま確定しない。
     await page.evaluate(() => { S.core.state.money = 0; document.querySelector('[data-test="shop-checkout"]').click(); });
     assert.equal((await snapshot(page)).stock.mint, 15);
-    await page.evaluate(() => { S.core.state.money = 1600; S.oldButton = document.querySelector('[data-test="buy-mint"]'); S.oldCheckout = document.querySelector('[data-test="shop-checkout"]'); S.core.newGame(); });
+    await page.evaluate(() => { S.core.state.money = 1800; S.oldButton = document.querySelector('[data-test="buy-mint"]'); S.oldCheckout = document.querySelector('[data-test="shop-checkout"]'); S.core.newGame(); });
     const fresh = await snapshot(page); await page.evaluate(() => { S.oldButton.click(); S.oldCheckout.disabled = false; S.oldCheckout.click(); });
     assert.deepEqual(await snapshot(page), fresh);
   });

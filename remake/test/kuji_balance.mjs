@@ -55,21 +55,21 @@ const cashBackOf = p => {
   return !e.unsellable && e.sell_price > 0 ? e.sell_price : Math.round((p.sell || 0) * 0.5);
 };
 // v8で葉を減らし、v9は第5章限定台の価格と券、v10は単品の葉の種類と配分を調整。比較元のv7もLASTを含めない。
-// v11のtotalsは初回からB賞が一巡するまでの各箱の定価換算。回数限定のラムネ・道具の色・育成特典は含めない。
+// v11のtotalsは初回からB賞が一巡するまでの各箱の定価換算。葉は全メーカー1箱1,700円なので、B賞の顔ぶれが替わっても同じ額になる（AIU39）。回数限定のラムネ・道具の色・育成特典は含めない。
 const EXPECTED = {
   g1000: { cKinds: 12, box: 40, a: 5, b: 5, v7: 31190, oldGrams: 490, grams: 245, bundle: 0,
-    totals: [24095, 24255, 24215, 24135, 24255, 24175, 24175, 24255], cash: 9250, price: 500, was: 1000 },
+    totals: [24830, 24830, 24830, 24830, 24830, 24830, 24830, 24830], cash: 9250, price: 500, was: 1000 },
   // g3000 は紅炎アマバーストと入れ替えでプレミアハガル（旧ラストワン）がA賞へ降格。換金上限は不変。
   g3000: { cKinds: 9, box: 40, a: 7, b: 3, v7: 111600, oldGrams: 880, grams: 425, bundle: 135,
-    totals: [81495, 81435, 81495, 81555, 81495], cash: 31800, price: 1000, was: 3000 },
+    totals: [81250, 81250, 81250, 81250, 81250], cash: 31800, price: 1000, was: 3000 },
   g5000: { cKinds: 12, box: 40, a: 8, b: 3, v7: 279650, oldGrams: 1950, grams: 920, bundle: 360,
-    totals: [258160, 258320, 258320, 258000, 258560], cash: 93200, price: 3000, was: 5000 },
+    totals: [259280, 259280, 259280, 259280, 259280], cash: 93200, price: 3000, was: 5000 },
   // g10000 は黒曜ストレートと入れ替えで砂金ファンネル（旧ラストワン）がA賞へ降格。
   g10000: { cKinds: 12, box: 45, a: 6, b: 6, v7: 568800, oldGrams: 4020, grams: 1920, bundle: 960,
-    totals: [462010, 461490, 461690], cash: 179400, price: 5000, was: 10000 },
+    totals: [461280, 461280, 461280], cash: 179400, price: 5000, was: 10000 },
   // 限定台は非売品なので、元の特注台の中古評価150,000円で数える。
   g20000: { cKinds: 10, box: 30, s: 3, a: 10, b: 3, v7: 896000, oldGrams: 3200, grams: 1600, bundle: 900,
-    totals: [883160, 882920, 883160, 882800, 883280], cash: 106400, price: 20000, was: 20000 },
+    totals: [882400, 882400, 882400, 882400, 882400], cash: 106400, price: 20000, was: 20000 },
 };
 assert.deepEqual(Object.keys(data.grades), Object.keys(EXPECTED), '本店の箱から、新しい街ほど上位のくじを値段の順に並べる（旧500円の箱は廃止・KJ11）');
 for (const [id, grade] of Object.entries(data.grades)) {

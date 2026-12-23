@@ -201,7 +201,7 @@ const FLAVOR_IMPRESSIONS = {
   lily: "凛とした百合の花の香りなんだな",
   white_rose: "やわらかい薔薇の甘い香りが残るんだな",
   violet_rose: "深みのある薔薇の香りなんだな",
-  gardenia: "濃密で甘い花の香りなんだな",
+  flower_mix: "花束に顔を寄せたみたいな、甘い香りなんだな",
   chocolate: "甘さとビターな香りがあるんだな",
   dark_chocolate: "苦みの奥に甘さがあるんだな",
   caramel: "焦がし砂糖みたいな濃い甘さなんだな",
@@ -228,6 +228,8 @@ const FLAVOR_IMPRESSIONS = {
   panrazna: "青い葉とスパイスのあとに、涼しさが来るんだな",
   dulce: "煮詰めたミルクの甘さが、とろりと残るんだな",
   geki_mint: "少し甘いと思ったら、鼻の奥まで一気に冷えた",
+  pomegranate: "赤い粒をつぶしたみたいに甘酸っぱいんだな",
+  dubai_chocolate: "濃いチョコの奥から、香ばしい木の実が出てくるんだな",
   blue_haven: "熟したブルーベリーの甘さが長く残るんだな",
 };
 // 味覚不調の判定は daily/taste-distant.js（大会での配合の発見・HSN10 と共通）。ここからも読めるよう出し直す

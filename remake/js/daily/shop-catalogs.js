@@ -18,7 +18,9 @@ export const WIDEHANGA_SHOP_NAME = `Dr.fookah ${CH2_CITY_NAME}店`;
 // lime: スティーブのレモンライムを自分でも組める。biscuit: 課題のチョコと合わせて練習できる焼き菓子。
 export const TOKYO_FLAVORS = ["spring_water", "black_tea", "nightside_blast_mint", "nightside_earlgrey_release", "mountain_mist", "pistachio", "frozen_citrus", "lemon", "cool_mint", "double_apple", "grape", "chocolate", "lime", "biscuit",
   // エキストラ募集の推しフレーバー（AIU34）
-  "geki_mint", "blue_haven"];
+  "geki_mint", "blue_haven",
+  // リラックスの葉を各章に置く（AIU38）
+  "flower_mix"];
 export const TOKYO_SHOP_NAME = "Dr.fookah 東京店";
 // ナイトサイドの正式品（ヴォルクの店の葉）。第3章は、mukaiの配達で「鉄の煙」へ届けた後（DAY2）から東京店に並ぶ（#1657）。
 // 配達の既読フラグが無い旧保存でも、DAY2の場面（ch3_mukai_intro＝東京の行程の3番目）を終えていれば並べる。第5章の東京では最初から並ぶ。
@@ -29,5 +31,6 @@ export const tokyoShopFlavors = (value) => nightsideOnSale(value) ? TOKYO_FLAVOR
   : TOKYO_FLAVORS.filter((id) => !NIGHTSIDE_RELEASE_FLAVORS.includes(id));
 
 // 第4章ドバイ。日本の各店で扱ってきた葉に、現地で初めて買える葉を足す（品目は shop.js の DUBAI_FLAVORS・AIU35）。
-export const DUBAI_LOCAL_FLAVORS = ["white_musk", "clove"];
+// フルーティ・スイート・リラックス・刺激を1品ずつ（AIU38）。
+export const DUBAI_LOCAL_FLAVORS = ["pomegranate", "dubai_chocolate", "white_musk", "clove"];
 export const DUBAI_SHOP_NAME = "Dr.fookah ドバイ店";

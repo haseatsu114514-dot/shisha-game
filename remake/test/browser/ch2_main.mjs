@@ -414,7 +414,7 @@ await suite('ch2-main', async check => {
     assert.equal(await page.evaluate(() => __remake.state.money), initial.money, 'Selecting is not purchasing');
     await page.locator('[data-test="shop-checkout"]').click();
     const after = await page.evaluate(() => structuredClone(__remake.state));
-    assert.equal(after.money, initial.money - 1550); assert.equal(after.flavorStock.strawberry, 50);
+    assert.equal(after.money, initial.money - 1700); assert.equal(after.flavorStock.strawberry, 50);
     assert.equal(after.day, initial.day); assert.equal(after.slot, initial.slot);
     await page.locator('[data-test="shop-leave"]').click(); await page.locator(test('map')).waitFor();
     await page.locator(test('pin-ch2_c_station')).click(); await page.locator(test('go')).click();
