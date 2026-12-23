@@ -110,8 +110,9 @@
   .tt-turn-count { gap: calc(3 * var(--u)); }
   .tt-turn-count b { font-size: calc(13 * var(--u)); }
 }
-#stage .tetsuko-time .tt-extras { display: none; position: absolute; top: calc(var(--tools-h) + 8 * var(--u)); right: 0;
-  width: calc(var(--vw) - 2 * var(--pad)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+#stage .tetsuko-time .tt-extras { display: none; position: absolute; top: calc(var(--tools-h) + 8 * var(--u)); right: calc(-6 * var(--u));
+  /* 隣を押し間違えない12pxを空けたまま5文字の札を収めるため、左右の余白を細くする */
+  width: calc(var(--vw) - 2 * var(--pad) + 12 * var(--u)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
   padding-block: calc(3 * var(--u)); background: var(--cream); border-radius: 2px; }
 #stage .tetsuko-time:is([data-more="1"], [data-result="1"], [data-guide-tools="1"]) .tt-extras { display: grid; }
 #stage .tetsuko-time[data-guide-tools] .tt-caption,
