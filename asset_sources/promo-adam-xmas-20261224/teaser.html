@@ -1,12 +1,27 @@
 <meta charset=utf-8><style>
 @font-face{font-family:Min;src:url(../../remake/fonts/ZenOldMincho-Name-Bold.woff2)}
 *{margin:0;box-sizing:border-box}body{width:1600px;height:900px;overflow:hidden;position:relative;background:#070a14;color:#f8f3ea;font-family:Min}
-.kv{position:absolute;inset:0;width:1600px;height:900px;object-fit:cover}
-.sh{position:absolute;inset:0;background:linear-gradient(270deg,rgba(6,9,20,.72) 0,rgba(6,9,20,.45) 24%,rgba(6,9,20,0) 44%)}
-.t{position:absolute;right:88px;top:84px}
-.a{writing-mode:vertical-rl;font-size:112px;line-height:1.24;letter-spacing:.06em;white-space:nowrap;text-shadow:0 3px 22px rgba(0,0,0,.75)}.a span{display:block}.a span+span{margin-top:.62em}
-.b{position:absolute;right:84px;bottom:54px;text-align:right;text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.kv{position:absolute;inset:0;width:1600px;height:900px}
+.sh{position:absolute;inset:0;background:linear-gradient(270deg,rgba(6,9,20,.6) 0,rgba(6,9,20,.35) 20%,rgba(6,9,20,0) 38%)}
+svg{position:absolute;inset:0}
+.say{position:absolute;transform:translate(-50%,-50%);color:#1b1614}
+.say p{writing-mode:vertical-rl;font-size:74px;line-height:1.32;letter-spacing:.02em;white-space:nowrap}
+.say span{display:block}
+.b{position:absolute;right:62px;bottom:46px;text-align:right;text-shadow:0 2px 16px rgba(0,0,0,.8)}
 .d{font-size:78px;line-height:1;letter-spacing:.06em}
-.logo{width:270px;display:block;margin:0 0 18px auto}
-</style><img class=kv id=kv><div class=sh></div><div class=t><div class=a><span>サンタは</span><span>二種類。</span></div></div><div class=b><img class=logo src="../../remake/img/ui/ui_title_logo_rich.webp"><div class=d>12.25</div></div>
-<script>kv.src='originals/'+(new URLSearchParams(location.search).get('kv')||'a_bedside_01.png')</script>
+.logo{width:290px;display:block;margin:0 0 14px auto}
+</style><img class=kv id=kv><div class=sh></div>
+<svg viewBox="0 0 1600 900"><path id=bub fill="#fffaf2" stroke="#1b1614" stroke-width="5" stroke-linejoin="round"/></svg>
+<div class=say id=say><p><span>これが</span><span>欲しかった</span><span>んだろ</span></p></div>
+<div class=b><img class=logo src="../../remake/img/ui/ui_title_logo_rich.webp"><div class=d>12.25</div></div>
+<script>
+const name=new URLSearchParams(location.search).get('kv')||'b_shadow_01.png';kv.src='originals/'+name;
+// 吹き出しの中心と半径、しっぽの先（アダムの頭の横）
+const [cx,cy,rx,ry,tx,ty]=name[0]=='a'?[1100,268,200,240,812,232]:[1372,268,200,240,900,128];
+const pw=v=>Math.sign(v)*Math.abs(v)**(2/2.7); // 少し四角寄りの丸（縦書きの角に余白を作る）
+const pt=a=>[cx+rx*pw(Math.cos(a)),cy+ry*pw(Math.sin(a))];
+const base=Math.atan2((ty-cy)/ry,(tx-cx)/rx),g=.07,p=pt(base+g),q=pt(base-g),arc=[];
+for(let i=1;i<240;i++)arc.push(pt(base+g+(Math.PI*2-g*2)*i/240));
+bub.setAttribute('d',`M${q} Q${(q[0]+tx)/2} ${(q[1]+ty)/2+6} ${tx} ${ty} Q${(p[0]+tx)/2} ${(p[1]+ty)/2-2} ${p} L${arc.join(' ')}Z`);
+say.style.left=cx+'px';say.style.top=cy+'px';
+</script>
