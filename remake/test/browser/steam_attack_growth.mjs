@@ -54,7 +54,9 @@ try {
       const nativeRAF=window.requestAnimationFrame.bind(window),nativeCancel=window.cancelAnimationFrame.bind(window);
       const nativeNow=performance.now.bind(performance);
       window.controlFrames=()=>{
-        now=nativeNow();performance.now=()=>now;
+        // 時刻の端数や最初の1コマの長さが実行ごとに違うと弾の位置がずれ、当たるかが運任せになる。
+        // 整数の時計にし、最初の1コマはゲームの上限（50ms）で必ずそろえる。
+        now=Math.ceil(nativeNow())+100;performance.now=()=>now;
         window.requestAnimationFrame=fn=>{frames.set(++id,fn);return id;};
         window.cancelAnimationFrame=id=>frames.delete(id);
       };
@@ -104,6 +106,8 @@ try {
         if(captureShark&&Math.floor((before+near.filter(b=>b.crystal).length)/3)>Math.floor(before/3))near=[...new Set([...near,...all.filter(b=>geometry.sharkPulseTouchesBullet(b,b.hx,b.hy,profile.reach*1.5))])];
         const words=near.filter(b=>b.crystal).length;
         button().dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));
+        // 消えた弾の部品は次の弾に使い回される。コマを進める前に、斬った弾が消えたことを確かめる。
+        const removed=near.every(b=>!b.node.isConnected);
         let slowRatios=[];
         if(captureGlow){
           const original=new Map(enemies().map(b=>[b.node,b])),previousTime=now;advance();
@@ -111,12 +115,13 @@ try {
           for(const b of enemies()){const p=original.get(b.node),v=velocities.get(b.node);if(p&&v!=null&&dt>0)slowRatios.push(Math.hypot(b.x-p.x,b.y-p.y)/dt/v);}
         }
         const halves=[...document.querySelectorAll('.dodge-crystal-cut')];
-        return {lateral,sharkPulse:!!document.querySelector('[data-test="shark-bite"][data-pulse="true"]'),wasGlow,slowRatios,glow:document.querySelector('[data-test="dodge"]').dataset.afterglow,before,words,pieces:halves.length,split:halves.every(n=>n.children.length===2&&!!n.children[0].querySelector('svg')&&n.children[0].innerHTML===n.children[1].innerHTML),still:halves.every(n=>[...n.children].every(h=>getComputedStyle(h).animationName==='none')),near:near.length,removed:near.every(b=>!b.node.isConnected),after:Number(button().dataset.cutWords),recharge:Number(button().dataset.cooldown),reach:Number(button().dataset.reach),feedback:document.querySelector('[data-test="slash-feedback"]').textContent};
+        return {lateral,sharkPulse:!!document.querySelector('[data-test="shark-bite"][data-pulse="true"]'),wasGlow,slowRatios,glow:document.querySelector('[data-test="dodge"]').dataset.afterglow,before,words,pieces:halves.length,split:halves.every(n=>n.children.length===2&&!!n.children[0].querySelector('svg')&&n.children[0].innerHTML===n.children[1].innerHTML),still:halves.every(n=>[...n.children].every(h=>getComputedStyle(h).animationName==='none')),near:near.length,removed,after:Number(button().dataset.cutWords),recharge:Number(button().dataset.cooldown),reach:Number(button().dataset.reach),feedback:document.querySelector('[data-test="slash-feedback"]').textContent};
       };
       // Let the real countdown finish, then capture the very first gameplay RAF.
       // Both the first spawn and the recharge clock start at the same frame on every host.
       window.startDrill = () => {
         restoreFrames();
+        performance.now=()=>Math.round(nativeNow());
         frames.clear();
         const oldButton = button();
         window.requestAnimationFrame = callback => {
@@ -135,6 +140,10 @@ try {
     // Move at the production speed. A touch target exists only while the finger is down.
     const touch = mobile ? await page.context().newCDPSession(page) : null;
     let touching = false;
+    await page.evaluate(() => {
+      for (const type of ['pointerdown', 'pointermove'])
+        window.addEventListener(type, e => { if (e.isTrusted) window.arrived = {x:e.clientX, y:e.clientY}; }, true);
+    });
     const aim = async (x, y) => {
       const point = await page.evaluate(([x,y]) => screenPoint(x,y), [x,y]);
       if (!touch) return page.mouse.move(point.x, point.y);
@@ -142,6 +151,8 @@ try {
         type: touching ? 'touchMove' : 'touchStart', touchPoints: [{...point, id: 1}],
       });
       touching = true;
+      // 指の移動は少し遅れて届く。届く前にコマを進めると、自機の動きが実行ごとに変わる。
+      await page.waitForFunction(p => window.arrived && Math.hypot(arrived.x-p.x, arrived.y-p.y) < 1.5, point, {polling:4});
     };
     // Follow the requested target with the forward blade while keeping the heart out of its path.
     const patrol = async (hunt = false) => {

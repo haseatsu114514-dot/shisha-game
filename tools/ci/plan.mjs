@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Decide which browser suites run and split them into groups.
-//   node tools/ci/plan.mjs --changed changed.txt   # PR: suites whose paths match
+//   node tools/ci/plan.mjs --changed changed.txt   # PR: suites whose paths match or whose tests name a changed file
 //   node tools/ci/plan.mjs --all [--only a,b]       # nightly / manual
 //   node tools/ci/plan.mjs --none --reason "..."    # Draft PR or push to main
 // Writes `matrix` and `count` to $GITHUB_OUTPUT and a table to the job summary.

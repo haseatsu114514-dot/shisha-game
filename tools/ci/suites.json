@@ -1,5 +1,5 @@
 {
-  "$comment": "Quick suites run on every event. PR browser suites are path-selected and limited to short suites, except when their browser test files change. The nightly run executes every browser suite. Add a test here instead of adding a workflow.",
+  "$comment": "Quick suites run on every event. PRs run the browser suites whose \"paths\" match a changed file or whose tests name one (namedFiles in lib.mjs), so \"paths\" only needs what the tests do not name, such as styles. An \"always_all\" file and the nightly run start every browser suite. Add a test here instead of adding a workflow.",
   "always_all": [
     ".github/workflows/ci.yml",
     "remake/test/browser/package.json",
@@ -7,7 +7,10 @@
     "remake/tools/serve_preview.py",
     "remake/test/browser/support.mjs",
     "remake/test/browser/part.mjs",
-    "remake/css/base.css"
+    "remake/css/base.css",
+    "remake/js/main.js",
+    "remake/js/core/module-loading.js",
+    "data/flavors.json"
   ],
   "suites": [
     {
@@ -172,7 +175,7 @@
         "brand/chant_poems.md",
         "data/dialogue/chapter_poems.json",
         "remake/css/motions/chapter-poem.css",
-        "remake/img/ui/poems/",
+        "remake/img/ui/poems/**",
         "remake/js/scenes/chapter-poem.js",
         "remake/test/browser/chapter_poems.mjs"
       ],
@@ -208,7 +211,7 @@
       "kind": "browser",
       "weight": 0.5,
       "timeout": 5,
-      "paths": ["remake/js/core/portrait-style.js", "remake/js/core/data.js", "remake/js/core/state.js", "remake/js/scenes/title.js", "remake/css/settings.css", "remake/js/vn/engine.js", "remake/test/browser/portrait_style.mjs", "remake/test/browser/portrait_framing.mjs", "remake/js/vn/intro.js", "assets/sprites/character_variants/", "remake/img/sprites/character_variants/"],
+      "paths": ["remake/js/core/portrait-style.js", "remake/js/core/data.js", "remake/js/core/state.js", "remake/js/scenes/title.js", "remake/css/settings.css", "remake/js/vn/engine.js", "remake/test/browser/portrait_style.mjs", "remake/test/browser/portrait_framing.mjs", "remake/js/vn/intro.js", "assets/sprites/character_variants/**", "remake/img/sprites/character_variants/**"],
       "run": ["node remake/test/browser/portrait_style.mjs"]
     },
     {
@@ -217,7 +220,7 @@
       "kind": "browser",
       "weight": 4,
       "timeout": 5,
-      "paths": ["remake/js/core/data.js", "remake/js/vn/engine.js", "remake/js/vn/intro.js", "remake/test/browser/portrait_framing.mjs", "assets/sprites/character_variants/", "remake/img/sprites/character_variants/"],
+      "paths": ["remake/js/core/data.js", "remake/js/vn/engine.js", "remake/js/vn/intro.js", "remake/test/browser/portrait_framing.mjs", "assets/sprites/character_variants/**", "remake/img/sprites/character_variants/**"],
       "run": ["node remake/test/browser/portrait_framing.mjs --viewport=desktop"]
     },
     {
@@ -439,7 +442,6 @@
         "remake/js/craft/flavor-guide.js",
         "remake/js/craft/pull.js",
         "remake/js/daily/status.js",
-        "remake/js/daily/home-research.js",
         "remake/js/daily/taste-distant.js",
         "remake/test/browser/craft_layout_2190.mjs"
       ],
@@ -660,8 +662,8 @@
       "run": ["node --experimental-vm-modules remake/test/departure_day_label.mjs"]
     },
     {
-      "id": "growth-levelup-browser-1",
-      "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 1/2",
+      "id": "growth-levelup-browser",
+      "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1)",
       "kind": "browser",
       "weight": 2.5,
       "timeout": 5,
@@ -691,44 +693,19 @@
         "remake/js/chapters/ch5-daily.js",
         "remake/test/browser/growth_levelup.mjs"
       ],
-      "run": [
-        "node remake/test/browser/growth_levelup.mjs --part=1/2"
-      ]
-    },
-    {
-      "id": "growth-levelup-browser-2",
-      "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 2/2",
-      "kind": "browser",
-      "weight": 2.5,
-      "timeout": 5,
-      "paths": [
-        "remake/js/core/growth.js",
-        "remake/js/core/growth-mode.js",
-        "remake/js/core/growth-respec.js",
-        "remake/js/core/growth-effects.js",
-        "remake/js/core/growth-board-layout.js",
-        "remake/js/daily/levelup.js",
-        "remake/js/core/growth-board.js",
-        "remake/js/core/growth-board-data.js",
-        "remake/js/daily/growth-board-screen.js",
-        "remake/js/daily/reflection.js",
-        "remake/js/daily/spots.js",
-        "remake/js/daily/map.js",
-        "remake/js/daily/map-reveals.js",
-        "data/dialogue/growth_reflection.json",
-        "data/dialogue/growth_lessons.json",
-        "remake/js/daily/tonari.js",
-        "remake/js/daily/hud.js",
-        "remake/css/daily.css",
-        "remake/js/chapters/ch3-tokyo-daily.js",
-        "remake/js/chapters/ch4-dubai-daily.js",
-        "remake/js/chapters/ch5-tokyo.js",
-        "remake/js/chapters/ch5-dubai.js",
-        "remake/js/chapters/ch5-daily.js",
-        "remake/test/browser/growth_levelup.mjs"
-      ],
-      "run": [
-        "node remake/test/browser/growth_levelup.mjs --part=2/2"
+      "parts": [
+        {
+          "id": "growth-levelup-browser-1",
+          "run": [
+            "node remake/test/browser/growth_levelup.mjs --part=1/2"
+          ]
+        },
+        {
+          "id": "growth-levelup-browser-2",
+          "run": [
+            "node remake/test/browser/growth_levelup.mjs --part=2/2"
+          ]
+        }
       ]
     },
     {
@@ -3639,7 +3616,6 @@
       "kind": "browser",
       "paths": [
         "data/flavors.json",
-        "remake/js/daily/home-research.js",
         "remake/js/craft/**",
         "remake/css/craft.css",
         "remake/test/mix_temperature.mjs",
@@ -4010,11 +3986,7 @@
       "weight": 1.2,
       "timeout": 15,
       "paths": [
-        "remake/js/daily/adam*.js",
-        "remake/js/daily/eden*.js",
         "data/dialogue/*adam*.json",
-        "data/dialogue/*eden*.json",
-        "assets/backgrounds/*adam*",
         "assets/backgrounds/*eden*",
         "assets/sprites/characters/adam/**",
         "remake/img/sprites/characters/adam/**",
@@ -4107,7 +4079,6 @@
       "timeout": 15,
       "paths": [
         "remake/js/daily/minto*.js",
-        "data/dialogue/minto*.json",
         "assets/sprites/characters/minto/**",
         "remake/test/minto_progression.mjs",
         "data/dialogue/*minto*.json",
@@ -4131,7 +4102,6 @@
       "timeout": 15,
       "paths": [
         "remake/js/daily/tsumugi*.js",
-        "data/dialogue/tsumugi*.json",
         "assets/sprites/characters/tsumugi/**",
         "remake/test/tsumugi_story.mjs",
         "data/dialogue/*tsumugi*.json",
@@ -4249,7 +4219,6 @@
         "remake/img/ui/title_arts/**",
         "remake/js/scenes/title*.js",
         "remake/test/title_arts.mjs",
-        "remake/test/browser/hiyori_title_five.mjs",
         "asset_sources/hiyori-title-five-issue486/**",
         "data/equipment.json",
         "data/dialogue/confession.json",
@@ -4281,7 +4250,7 @@
       "kind": "browser",
       "paths": [
         "remake/js/daily/home*.js",
-        "remake/css/home*.css",
+        "remake/css/look-vertical-home.css",
         "remake/js/scenes/title*.js",
         "remake/js/daily/phone.js",
         "remake/test/browser/title_layout.mjs",
@@ -4290,7 +4259,7 @@
         "remake/test/browser/lover_hidden_growth.mjs",
         "remake/test/browser/home_shisha.mjs",
         "remake/test/browser/home_practice_leaves.mjs",
-        "remake/js/daily/practice*.js",
+        "remake/js/craft/practice*.js",
         "remake/test/ui_polish.mjs",
         "remake/css/wide-screens.css",
         "remake/css/vn-composition.css",
@@ -4338,7 +4307,7 @@
         "remake/js/daily/bonds.js",
         "data/dialogue/*date*.json",
         "remake/test/browser/lover_date_route.mjs",
-        "data/dialogue/*romance*.json"
+        "data/dialogue/*lover*.json"
       ],
       "parts": [
         {
@@ -4371,7 +4340,6 @@
         "remake/data/manifest.json",
         "remake/js/scenes/title*.js",
         "remake/test/title_arts.mjs",
-        "remake/test/browser/hiyori_title_five.mjs",
         "asset_sources/hiyori-title-five-issue486/**",
         "tools/title-review/**"
       ],
@@ -4394,8 +4362,8 @@
         "remake/test/vn_visual_readiness.mjs",
         "remake/test/browser/tonari_opening.mjs",
         "remake/test/browser/tutorial_transition.mjs",
-        "remake/css/ch1*.css",
-        "remake/js/daily/tutorial*.js",
+        "remake/css/tonari-opening.css",
+        "remake/js/looks/vertical/craft/tutorial.js",
         "remake/test/gameplay_polish.mjs"
       ],
       "run": [
@@ -4564,7 +4532,6 @@
       "timeout": 15,
       "paths": [
         "remake/js/core/chapter-features.js",
-        "remake/css/hud*.css",
         "remake/test/browser/hud_layout.mjs",
         "remake/test/browser/stamina_recovery.mjs",
         "remake/js/daily/hud.js",
@@ -4594,7 +4561,7 @@
       "estimatedMinutes": 5.5,
       "timeout": 15,
       "paths": [
-        "remake/js/scenes/continue*.js",
+        "remake/js/chapters/continue*.js",
         "remake/css/continue*.css",
         "remake/test/continue_readiness.mjs",
         "remake/test/continue_output.mjs",
@@ -4621,8 +4588,9 @@
       "weight": 2.6,
       "timeout": 12,
       "paths": [
-        "remake/js/scenes/continue*.js",
+        "remake/js/chapters/continue*.js",
         "remake/css/continue*.css",
+        "remake/js/looks/vertical/live-stage.js",
         "remake/test/browser/continue_closeup.mjs",
         "remake/test/browser/continue_keyboard.mjs",
         "remake/test/browser/continue_lifecycle.mjs",
@@ -5040,7 +5008,6 @@
         "remake/css/vn-composition.css",
         "remake/img/ui/vn-polish/**",
         "remake/img/ui/vn-calm/**",
-        "remake/css/blue-window-preview.css",
         "remake/img/ui/blue-preview/**",
         "remake/fonts/ZenOldMincho-Blue-Regular.woff2",
         "remake/css/vn-lounge.css",
@@ -5650,7 +5617,6 @@
         "remake/img/ui/dj/logo.webp",
         "remake/js/scenes/title.js",
         "remake/js/looks/vertical/title.js",
-        "remake/js/looks/retro/title.js",
         "remake/js/minigames/axe.js",
         "remake/css/daily.css",
         "remake/css/look-vertical.css",
