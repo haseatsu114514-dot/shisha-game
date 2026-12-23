@@ -204,7 +204,7 @@ async function warmUp() {
     // 画像の先読みは省データでは止める。先読みが落ちても、各入口が自分で読み込む（core/ui.js・chapters/ch3.js）。
     { light: true, run: () => import("./chapters/ch1.js") },
     { light: true, run: () => loadDeferredDialogues() },
-    () => imageReady(FRAME_ART, 15000, { keep: true }),
+    () => Promise.all(FRAME_ART.map((u) => imageReady(u, 15000, { keep: true }))),
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
     // 制作の枠・札・ゲージの絵（CSSの背景）。初めての作業台で枠が遅れて出ないように（CRN）

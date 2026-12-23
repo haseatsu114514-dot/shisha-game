@@ -221,7 +221,7 @@ const SLOT_ART = [
 // 紙とラベンダー（既定のUI・DUI08）の板と札、全画面MENUの紙（DUI03）。会話枠は uiThemeFrame で別に読む。
 const PAPER_ART = ["panel", "lavender", "menu-bg"].map((n) => `img/ui/paper/${n}.webp`);
 /** 設定・ギャラリーの窓の枠。タイトルには出ないので、起動では待たずタイトルの後に読む（#6012） */
-export const FRAME_ART = LOUNGE_ART[0];
+export const FRAME_ART = LOUNGE_ART.slice(0, 1);
 let uiArt = null;
 let uiArtDone = false;
 let uiStores = null;
