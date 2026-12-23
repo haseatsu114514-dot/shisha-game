@@ -1,5 +1,5 @@
 /* 水煙前線 / 縦画面の共通色。紫のインク、生成りの紙、炭火の琥珀。 */
-.vt-shell, .vt-affinity-layer {
+:root[data-vt="on"], .vt-shell, .vt-affinity-layer {
   --vt-plum: #211236;
   --vt-violet: #6032b5;
   --vt-paper: #fffef9;
@@ -10,11 +10,26 @@
   --vt-settle: cubic-bezier(.24,.68,.32,1.08);
   --vt-release: cubic-bezier(.24,.7,.32,1.16);
 }
+/* 手帳の作り。頭の帯・見出しの帯・切り口・紙・英字の書体を、手帳のほかの画面でも同じ値で使う。
+   記録の画面（.gal-overlay）は縮めて映す舞台の中なので、点の大きさ（--dot）だけを画面の1pxへ合わせて作り直す。 */
+:root[data-vt="on"] { --dot: 1px; }
+:root[data-vt="on"], #stage[data-portrait-scene="gallery"] .gal-overlay {
+  --vt-poster: "DejaVu Sans", "Arial Black", Arial, sans-serif;
+  --vt-band: var(--vt-halftone), linear-gradient(113deg, #47227d, #1a092f 34% 55%, #9657fe 55.2% 56%, #4b1e91 56.2% 66%, #180932 66.2%);
+  --vt-bar: linear-gradient(112deg, #32135d, #4c1f9e 68%, #6128bda8 68% 76%, #895af9 76% 77%, #6027bb 77%), var(--vt-halftone), #9754ff;
+  --vt-cut: polygon(6% 4%, 100% 0, 94% 95%, 0 100%);
+  --vt-slab: polygon(1em 5%, 100% 0, calc(100% - 1em) 95%, 0 100%);
+  --vt-tab: polygon(12% 6%, 100% 0, 93% 96%, 0 100%);
+  --vt-halftone: radial-gradient(#11071f77 calc(1.45 * var(--dot)), transparent calc(1.7 * var(--dot))) 0 0 / calc(5 * var(--dot)) calc(5 * var(--dot));
+  --vt-grain: radial-gradient(#38177121 var(--dot), transparent calc(1.3 * var(--dot))) 0 0 / calc(5 * var(--dot)) calc(5 * var(--dot));
+  --vt-page: linear-gradient(117deg, transparent 73%, #8456e90a 73.2% 78%, transparent 78.2%),
+    linear-gradient(#fffef9ed, #f5edffde), var(--vt-paper) url("../img/ui/paper/panel.webp") center / auto 114%;
+}
 :is(.vt-ink-card, .vt-shell[data-sheet="menu"], .vtc-intro) {
   --ink: var(--vt-plum);
   --ember: var(--vt-amber);
   --dots: radial-gradient(#ffffff2b .8px, transparent 1.1px) 0 0 / 4px 4px;
-  --poster: "DejaVu Sans", "Arial Black", Arial, sans-serif;
+  --poster: var(--vt-poster);
 }
 
 /* 札の時計を読み込み中に止める。会話中は下端を台詞のすぐ上に合わせる。 */
@@ -199,9 +214,7 @@
 @keyframes vt-fire-launch { from { opacity: .99; } }
 
 /* 見出しに差し込む写真・小箱・はじめのカット。本文の高さは変えない。 */
-.vt-shell[data-notebook] .vt-hud {
-  background: var(--vt-halftone), linear-gradient(113deg, #47227d, #1a092f 34% 55%, #9657fe 55.2% 56%, #4b1e91 56.2% 66%, #180932 66.2%);
-}
+.vt-shell[data-notebook] .vt-hud { background: var(--vt-band); }
 .vt-shell[data-notebook] .vt-hud:has(.vt-index-art) .vt-where b {
   position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
 }

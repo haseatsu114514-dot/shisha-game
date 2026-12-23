@@ -871,10 +871,10 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("sheet-cycle-start")).waitFor();
     await assertStageParked(page);
     assert.equal(await page.locator(".s-cycle-options [role=switch]").count(), 4);
-    // 縦だけの時は横の小窓の中身を作らず、中身の木から描く。引き継ぎの色（data-tone）は今までどおり（#5702）
+    // 縦だけの時は横の小窓の中身を作らず、中身の木から描く。手帳と同じ頭と紙の画面（data-page）で出す（#5702）
     assert.equal(await page.locator("#modal .modal-box.cfg-modal").count(), 1, "the box keeps its class");
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape cycle options");
-    assert.equal(await page.locator(t("vt-sheet-host")).getAttribute("data-tone"), "transfer");
+    assert.equal(await page.locator(".vt-shell").getAttribute("data-page"), "loop");
     assert(await page.locator(".vt-sheet-pane .rs-body").evaluate(n => n.scrollHeight <= n.clientHeight + 1));
     await tap("sheet-cycle-start");
     await tap("vt-cycle-overwrite-cancel");
@@ -1200,7 +1200,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator("#modal .modal-box.cfg-modal").count(), 1, "the settings box keeps its class");
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape settings");
     const labels = await page.locator('[data-test="vt-sheet-pane"] .s-cfg-row > .rs-blk:first-child').allTextContents();
-    assert.deepEqual(labels.slice(0, 8), ["ミュート（すべての音を消す）", "BGM 音量", "効果音 音量", "文字の速さ", "自動送りの速さ", "スキップする文章", "揺れ・閃光を減らす", "一度見た演出を短く"]);
+    assert.deepEqual(labels.slice(0, 8), ["ミュート", "BGM", "効果音", "文字の速さ", "自動送り", "スキップ", "揺れ・閃光を減らす", "一度見た演出を短く"]);
     await page.locator(t("sheet-cfg-mute")).tap();
     assert.deepEqual([await page.locator(t("sheet-cfg-mute")).textContent(), await page.locator(t("sheet-cfg-mute")).getAttribute("aria-pressed")], ["ON", "true"]);
     await page.locator('[data-test="sheet-cfg-text-speed"] button[value="3"]').tap();
