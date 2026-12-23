@@ -24,7 +24,6 @@ import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
 import { createThermo } from "./craft/thermo.js";
-import { syncDrawBands } from "./craft/draw-bands.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { showSpeechLines, createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
 import { dodgeView } from "./craft/dodge.js";
@@ -591,13 +590,12 @@ export function createCraftScene(frame) {
     }
     const say = speaker?.text ?? view.coach(bench);
     if (say === coachText) return;
-    // 詰めは初回説明の後も普段の一言を顔に畳み、実際の課題だけを開く。配合は、決めるのに足りない分を一言で出す（AIU32）。
+    // 詰め方と穴を刺す間は、初回説明の後も普段の一言を顔に畳み、実際の課題だけを開く。配合は、決めるのに足りない分を一言で出す（AIU32）。
     // 同じ台詞の間は顔を押した時の開閉を維持する。
     coach.hidden = (viewDef === mixView || viewDef === packView) && !say?.trim();
     const quiet = !speaker && (
       (viewDef === packView && !panel.craftStep?.coach) ||
-      (viewDef === holesView && cs?.mode !== "tutorial" && !cs?.orderDraw) ||
-      (viewDef === timerView && cs?.mode !== "tutorial" && !cs?.environment?.rainy && !panel.craftStep?.steveHint)
+      (viewDef === holesView && panel.craftStep?.phase === "punch" && cs?.mode !== "tutorial" && !cs?.orderDraw)
     );
     foldCoach(coach.hidden || quiet);
     setAttr(coachFace, "src", speaker?.face || SUMI_FACE);
@@ -636,8 +634,7 @@ export function createCraftScene(frame) {
     syncSteps();
     syncRank();
     view.sync(panel, bench);
-    const showBands = viewDef === packView || viewDef === holesView;
-    syncDrawBands(drawGauge, showBands, sessionAtBench(bench)?.orderDraw);
+    setData(drawGauge, "order", sessionAtBench(bench)?.orderDraw || "");
     thermo.sync(view.thermo?.(bench) || null);
     const draw = panel.drawGauge;
     const source = draw ? null : bench.querySelector(".draw-feel-gauge");
