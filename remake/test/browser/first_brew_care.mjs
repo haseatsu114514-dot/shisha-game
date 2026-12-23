@@ -16,6 +16,11 @@ async function init(page) {
     vn.vnTest.turbo = true;
     session.craftTest.auto = null;
     window.T = { core, session, vn, first, pull };
+    // 一言の行（顔・名前・言葉）が替わるたびに残す。声がけは数秒で問いに替わるので、後から順番を確かめる
+    window.said = [];
+    new MutationObserver(records => records.forEach(({ target }) => {
+      if (target.matches(".vtc-coach")) said.push([target.getAttribute("aria-label"), target.querySelector("img").src]);
+    })).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["aria-label"] });
     window.make = mode => {
       const cs = session.newSession(mode);
       Object.assign(cs, { mix: { lemon: 9, mint: 3 }, pack: "normal", water: .5,
@@ -43,14 +48,14 @@ async function exchange(page, count) {
   const source = page.locator("#stage .care-coals, #stage .pull-play, #stage .pull-care");
   assert.equal(await source.count(), 0);
   const current = await gauge.getAttribute("data-temp");
-  const places = () => page.locator(".vtc-care-life, .vtc-care-dialogue, .vtc-care-rig, .vtc-care-controls .vtc-stove").evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
+  const places = () => page.locator(".vtc-care-life, .vtc-coach, .vtc-care-rig, .vtc-care-carrier, .vtc-care-ok:visible").evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
   const before = await places();
   assert.ok(Number(current) > 0, "縦の温度計は現在の温度を示す");
   // 交換する前から、1〜4個それぞれの行き先が温度計の横に見える。
   const marks = await page.locator(".vtc-th-marks i:visible").evaluateAll(nodes => nodes.map(node => [node.textContent, parseFloat(node.style.bottom)]));
   assert.deepEqual(marks.map(([text]) => text), ["1", "2", "3", "4"]);
   assert(marks.every(([, height], i) => !i || height > marks[i - 1][1]), JSON.stringify(marks));
-  // コンロの炭を押すと1個ずつ台へ運ばれ、台の炭を押すとコンロへ戻る。決めるまで温度は変わらない。
+  // 炭入れの炭を押すと1個ずつ台へ運ばれ、台の炭を押すと炭入れへ戻る。決めるまで温度は変わらない。
   const placed = page.locator('.vtc-care-slot[data-state="fresh"]:not([data-moving])');
   for (let i = 0; i < 4; i++) await page.locator(t(`vt-care-fresh-${i}`)).tap();
   await page.waitForFunction(() => document.querySelectorAll('.vtc-care-slot[data-state="fresh"]:not([data-moving])').length === 4);
@@ -60,17 +65,19 @@ async function exchange(page, count) {
   assert.equal(await placed.count(), count);
   assert.equal(await page.locator('[data-test^="vt-care-fresh-"]:enabled').count(), 4 - count);
   assert.equal(await gauge.getAttribute("data-temp"), current);
-  assert.deepEqual(await places(), before, "炭を行き来させても、台・コンロ・文字は動かない");
+  assert.deepEqual(await places(), before, "炭を行き来させても、台・炭入れ・文字は動かない");
   // 行き先（金の針・矢印・「替えたらここ」・VCA11）は替える時だけ。0個（今のまま）は出さず、温度は今のまま
   const projected = count ? await page.locator(".vtc-th-projected:visible").evaluate(n => parseFloat(n.style.bottom) / 100) : Number(current);
   if (count) assert.match(await page.locator(".vtc-th-projected:visible").innerText(), /替えたらここ\s*\S+/);
   else assert.equal(await page.locator(".vtc-th-projected:visible, .vtc-th-ghost:visible").count(), 0, "0個では行き先を出さない");
-  assert.equal((await page.locator(t("vt-care-confirm")).innerText()).trim(), count ? `${count}個替えて温める` : "交換せずに進む");
+  const plan = count ? `${count}個替えて温める` : "交換せずに進む";
+  assert.equal((await page.locator(".vtc-care-info b").innerText()).trim(), plan);
+  assert.equal(await page.locator(t("vt-care-confirm")).getAttribute("aria-label"), plan);
   await page.locator(t("vt-care-confirm")).tap();
   await page.locator(t("vt-care-return")).waitFor();
   assert.equal(await source.count(), 0);
   // 縦の外枠は本編の #stage の外にある。実際の画面内で文字・ボタンの収まりと到達性を測る。
-  const boxes = await page.locator(`${t("vt-care-return")}, ${t("vt-care-pull")}, .vtc-care-pic p`).evaluateAll(nodes => nodes.map(node => {
+  const boxes = await page.locator(`${t("vt-care-return")}, ${t("vt-care-pull")}, .vtc-say, .vtc-care-life`).evaluateAll(nodes => nodes.map(node => {
     const b = node.getBoundingClientRect(), hit = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2);
     return { fits: b.width > 0 && b.height > 0 && b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1
       && node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1,
@@ -87,7 +94,9 @@ async function exchange(page, count) {
 async function resultKeepsTools(page, tools) {
   await page.waitForTimeout(350);
   const seen = await page.evaluate(selector => {
-    const box = node => node.getBoundingClientRect();
+    // 調整の台の枠は皿の余白まで含む。ハガルとHMDが写る範囲（枠の横31〜69%・縦23〜78%）で測る
+    const box = node => { const b = node.getBoundingClientRect(); return !node.matches(".vtc-care-rig") ? b
+      : new DOMRect(b.left + b.width * .31, b.top + b.height * .23, b.width * .38, b.height * .55); };
     const parts = [...document.querySelectorAll(".vtc-result-title, .vtc-result-lines p, .vtc-result-next")].map(node => ({ text: node.textContent, ...box(node).toJSON() }));
     const kept = [...document.querySelectorAll(selector)].filter(node => node.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
     return { kept: kept.length, parts,
@@ -114,11 +123,12 @@ await suite("first-brew-care", async check => {
     // スミさんの説明は、吸いは任意だと伝える（既定の「最低1回吸って」を出さない）。
     const lesson = await closeLesson(page);
     assert.match(lesson, /替えたら戻していい/); assert.doesNotMatch(lesson, /最低1回/);
-    // 問いは1回だけ。上の一言はスミさんの指南にする（#4884）。
-    const [say, ask] = await page.locator(".vtc-care-pic p").allInnerTexts();
-    assert.equal(await page.locator(".vtc-care-dialogue .care-speaker-icon").getAttribute("alt"), "スミさん");
-    assert.equal(say, "温度を見て、炭を足せ。"); assert.doesNotMatch(say, /炭を何個替える/);
-    assert.equal(ask, "炭を何個替える？");
+    // スミさんの指南（#4884）が先に出て、同じ行が問いに替わる。問いは1回だけ。
+    await page.waitForFunction(() => said.some(([label]) => label.includes("　")));
+    const [say, face] = await page.evaluate(() => said.find(([label]) => label.includes("　")));
+    assert.equal(say, "スミさんの一言　温度を見て、炭を足せ。");
+    assert.match(face, /face_sumi/);
+    await page.waitForFunction(() => document.querySelector(".vtc-say").textContent.trim() === "炭を何個替える？");
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-coals-${draw}.png` });
     await exchange(page, 1);
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-choice-${draw}.png` });
@@ -246,22 +256,22 @@ await suite("first-brew-care", async check => {
     assert.equal(rounds, minutes.length);
     for (let round = 1; round <= rounds; round++) {
       const count = round === 1 ? 1 : 0;
-      // 交換の前に、審査員（第5章はお客さん）から声がかかる。コンロは前の回の結果にも残るので、決定ボタンで待つ。
+      // 交換の前に、審査員（第5章はお客さん）から声がかかる。炭入れは前の回の結果にも残るので、決定ボタンで待つ。
       await page.locator(t("vt-care-confirm")).waitFor();
-      const say = (await page.locator(".vtc-care-pic p").allInnerTexts())[0];
-      const speaker = page.locator(".vtc-care-dialogue .care-speaker-icon");
-      assert.equal(await speaker.getAttribute(chapter === 5 ? "aria-label" : "alt"), chapter === 5 ? "お客さん" : "審査員");
-      assert.equal(say, chapter !== 5 && round === rounds ? "まだ香りが残っています。"
-        : round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。");
+      await page.waitForFunction(n => said.filter(([label]) => label.includes("　")).length === n, round);
+      const [say, face] = await page.evaluate(() => said.findLast(([label]) => label.includes("　")));
+      assert.equal(say, (chapter === 5 ? "お客さん" : "審査員") + "の一言　" + (chapter !== 5 && round === rounds ? "まだ香りが残っています。"
+        : round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。"));
+      assert.match(face, chapter === 5 ? /^data:image\/svg/ : /face_(?!sumi)/);
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-coals.png` });
       await exchange(page, count);
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-choice.png` });
       await page.locator(t("vt-care-return")).tap();
       await page.locator(t("vt-craft-result-next")).waitFor();
       // 吸わずに戻した結果は、炭を替えた台を見せたまま出す。吸い出しの盤へ差し替えず、台詞も入れない。
-      assert.equal(await page.locator(".vtc-care-rig:visible, .vtc-care-controls .vtc-stove:visible").count(), 2);
+      assert.equal(await page.locator(".vtc-care-rig:visible, .vtc-care-carrier:visible").count(), 2);
       assert.equal(await page.locator(".vtc-pull-art").count(), 0);
-      await resultKeepsTools(page, ".vtc-care-rig, .vtc-thermo");
+      await resultKeepsTools(page, ".vtc-care-rig, .vtc-care-carrier, .vtc-thermo");
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-result.png` });
       await page.locator(t("vt-craft-result-next")).tap();
     }
