@@ -77,7 +77,7 @@ export const timerView = {
     const presets = presetMinutes.map((m) => el("button.vtc-preset", { type: "button", text: `${m}分`, dataset: { key: `p${m}`, test: `vt-timer-preset-${m}` } }));
     const presetReset = el("button.vtc-preset.reset", { type: "button", text: "リセット", dataset: { key: "reset", test: "vt-timer-preset-reset" } });
     const presetRow = el("div.vtc-presets", presets);
-    const keyButton = (key, text, label = text) => el(`button.vtc-ok.vtc-t-${key}`, {
+    const keyButton = (key, text, label = text) => el(`button.${key === "start" ? "vtc-cta" : "vtc-ok"}.vtc-t-${key}`, {
       type: "button", text, "aria-label": label, dataset: { key, test: `vt-timer-${key}` },
     });
     const tMin = keyButton("min", "＋1分", "1分足す");

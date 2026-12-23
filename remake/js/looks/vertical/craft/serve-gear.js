@@ -94,6 +94,8 @@ export function swapGear(name, cs) {
     // 外した蓋は受け皿へ左右を返して置く。持ち手はハガルの後ろへ隠れる。リッドの筒は背が高く、温度計に重なるので置かない
     rest: sleeve ? null : el("div.vtc-care-rest", { style: { transform: `translate(22%, 45%) scale(${-hms.scale}, ${hms.scale})` } },
       [image("vtc-care-cover", closed, hms.filter)]),
+    // 器の中の熱の明かりは口の円に合わせる。はみ出すと、炭を切る線で横一直線に切れて見える。
+    glow: rim ? { left: `${50 - 5 * rim.r}%`, width: `${10 * rim.r}%`, top: `${project(0, 0, rim.z)[1] - 8.5 * rim.r * Math.sin(TILT)}%`, height: `${17 * rim.r * Math.sin(TILT)}%` } : {},
     fit: `translateY(${-5 * hms.rise * Math.cos(TILT)}%) scale(${hms.scale})`,
     clip: clip ? `polygon(${[[-20, -20], [-20, clip[0][1]], ...clip, [120, clip[0][1]], [120, -20]].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})` : "",
     floor: bed.floor, project,

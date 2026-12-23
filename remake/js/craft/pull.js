@@ -33,7 +33,7 @@ import { attackGuide, attackRange, inAttackRange, attackScore, ATTACK_BAND } fro
 import { renewalCraft } from "../core/craft-version.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
-import { careCoalLimit } from "./coal-capacity.js";
+import { careCoalLimit, hasCareLid } from "./coal-capacity.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
 import { ensureFlavorLife, advanceTastingTime, leafDamageRatio, applyLeafDamage, leafDamageForPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
@@ -74,6 +74,8 @@ export const LESSON_ZONES = [
 // 交換する炭の個数ごとの、戻ってくる熱と、その後の燃え進む速さ（0個は消耗した炭のままで早く冷える）。
 // 1〜2個は従来の標準、3〜4個は全交換で狙えた高火力側。個数だけで穏やかな交換から焦げる熱まで選べる。
 const COAL_HEAT = [0, .06, .11, .216, .2835];
+// 蓋をつけるか外すかで動く温度。標準の炭1個分（2026-12-23 オーナー「つけないのもあり　温度がそれで炭一個分ぐらい変わる」）。
+const LID_HEAT = COAL_HEAT[1];
 const COAL_COOL = [1.6, 0.75, 0.5, 0.35, .28];
 // E06 案A（#2213）: 熱管理の温度は炭の個数で決める。吸いは味の確かめで、温度は少ししか動かない。
 const CARE_PULL_SCALE = .25;
@@ -289,6 +291,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const heat = delta * (delta > 0 ? upResponse : downResponse);
     return mode.drift && heat > 0 ? Math.min(heat, Math.max(0, CARE_PULL_HEAT_LIMIT - carePullHeat)) : heat;
   };
+  // 吸い出しは必ず蓋をつけて始める。つけ外しは調整だけで選び、次の調整へ持ち越す（cs.lidOff）。
+  if (!mode.drift) delete cs.lidOff;
+  let lidNote = "";
   let T = coreTemp;
   const conditions = craftConditions(cs);
   ensureFlavorLife(cs);
@@ -499,13 +504,13 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   };
   // 縦画面の調整は「何度か」でなく、適温の帯に対してどこにいて、どこへ持っていけるかで言う
   // （2026-12-23 オーナー「調整はぬるいとかってよりはほんとに調整でどこにもっていけるかなので」）。
-  // here＝今いる所、to＝替えた後の行き先（温度計の札）、say＝はじめの一言
-  const careReach = (temp, targetBands = bands) => {
+  // here＝今いる所、to＝替えた後の行き先（温度計の札。from＝今の温度から下げる時は言い方を変える）、say＝はじめの一言
+  const careReach = (temp, targetBands = bands, from = temp) => {
     const [, tone] = temperatureWord(temp, targetBands), [low, high] = targetBands.ideal;
     if (tone === "attack") return { here: "攻めの帯の中", to: "攻めの帯", say: "攻めの帯に入っている" };
     if (tone === "optimal") return { here: "虹の中", to: "虹に届く", say: "虹に届いている" };
     if (isIdealTemperature(temp, targetBands)) return { here: "適温の中", to: "適温に入る", say: "適温に入っている" };
-    if (temp > high) return { here: "適温より上", to: isBurnt(temp) ? "焦げる" : "上げすぎ", say: "適温を越えている" };
+    if (temp > high) return { here: "適温より上", to: isBurnt(temp) ? "焦げる" : temp < from ? "まだ熱い" : "上げすぎ", say: "適温を越えている" };
     return low - temp <= CARE_NEAR ? { here: "あと少しで適温", to: "あと少し", say: "適温まで、あと少しだ" }
       : { here: "適温より下", to: "まだ手前", say: "適温まで、まだ遠い" };
   };
@@ -1174,7 +1179,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const words = lastCare ? (leafDamageRatio(cs.leaf) < .4 ? "まだ香りが残っています。" : "香りが弱くなってきました。")
       : tournament ? (cs.careRound > 1 ? "また煙が軽くなりました。" : "少し煙が軽くなりました。")
       : sumi ? "温度を見て、炭を足せ。" : "温度が下がった。炭を調整しよう。";
-    if (direct) panel.addGuideExtra?.([calm]);
+    // 蓋: 今の状態から変えた分だけ温度が動く。最初の練習では選ばせず、つけたままにする。
+    const lidWas = !cs.lidOff, lidRise = hasCareLid(cs) && !tutorial ? heatDelta(cs, LID_HEAT) : 0;
+    let lidOn = lidWas;
+    const lidShift = () => lidOn === lidWas ? 0 : lidOn ? lidRise : -lidRise;
+    if (direct) panel.addGuideExtra?.([calm, lidRise ? { label: "蓋", text: "つけないと、炭1個分ほど温度が低い" } : null].filter(Boolean));
     else {
       const guideNote = panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p");
       if (guideNote && !guideNote.parentElement.querySelector(".care-guide-calm")) guideNote.after(el("div.bench-guide-extra.care-guide-calm", [el("p", { text: calm })]));
@@ -1184,24 +1193,28 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const fireKeeper = !!cs.heat?.picks?.length && !tutorial && growthSkill(state, "K11");
     const replacements = options.map(n => replacementCoals(cs.heat?.picks, n, { fireKeeper }));
     const addedHeat = (n) => {
+      if (!n) return lidShift();
       const { batch } = replacements[n];
-      return heatDelta(cs, COAL_HEAT[n] * (batch ? coalHeatFactor(batch) : 1));
+      return lidShift() + heatDelta(cs, COAL_HEAT[n] * (batch ? coalHeatFactor(batch) : 1));
     };
     // 交換アニメーションと同じ加熱を、最後まで進めた位置で予告する。
-    const exchangeTemperature = (from, add, progress = 1) => clamp(from + add * progress, 0, 1);
-    const swapDestination = (n) => n ? exchangeTemperature(coreTemp, addedHeat(n)) : coreTemp;
+    // 蓋を外すだけで、すぐに冷え切ることはない。
+    const exchangeTemperature = (from, add, progress = 1) => clamp(from + add * progress, add < 0 ? Math.min(from, COLD_OUT + .02) : 0, 1);
+    const swapDestination = (n) => addedHeat(n) ? exchangeTemperature(coreTemp, addedHeat(n)) : coreTemp;
     // 一気に大きく温度を上げる交換は葉を傷める（2026-12-11 オーナー。flavor-life.js の swapJumpFrom）
-    const swapLeafDamage = (n) => n ? leafDamageForSwap(cs, addedHeat(n)) : 0;
+    const swapLeafDamage = (n) => leafDamageForSwap(cs, addedHeat(n));
     // 個数の札と温度計に同じ予測を使う。選んでいる間は冷却も交換も進まない。
-    const forecasts = options.map(n => {
+    const forecastAll = () => options.map(n => {
       const temp = swapDestination(n);
-      const word = direct ? careReach(temp).to : isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
+      const word = direct ? careReach(temp, bands, coreTemp).to : isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
       const hurts = swapLeafDamage(n) > 0;
       const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は、${word}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : `0個。温度は今のまま${direct ? "" : `、${word}`}`;
       return { temp, word, hurts, label };
     });
     // 1個から載せられる数まで、それぞれの行き先。縦の温度計が管の横に目盛りで並べる（#5009）。
-    thermometer.marks = forecasts.slice(1).map(({ temp, hurts }, i) => ({ count: i + 1, temp, hurts }));
+    let forecasts = forecastAll();
+    const markAll = () => { thermometer.marks = forecasts.slice(1).map(({ temp, hurts }, i) => ({ count: i + 1, temp, hurts })); };
+    markAll();
     let pick, choice, lead, confirm, swapButtons;
     const picked = new Promise(resolve => { pick = resolve; });
     const care = panel.craftStep = {
@@ -1210,12 +1223,23 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       select(n) {
         if (care.locked) return;
         care.selected = n;
-        care.confirmLabel = n ? `${n}個替えて温める` : "交換せずに進む";
+        const lidMoved = lidShift() !== 0;
+        care.confirmLabel = n ? `${n}個替えて温める` : !lidMoved ? "交換せずに進む" : lidOn ? "蓋をつけて進む" : "蓋を外して進む";
         swapButtons?.forEach((button, index) => setAttr(button, "aria-pressed", String(index === n)));
         if (confirm) setText(confirm, care.confirmLabel);
         const { temp, word, hurts } = forecasts[n];
         const leafNote = hurts ? "・葉が傷む" : "";
-        thermometer.preview(temp, isBurnt(temp) ? "交換後：焦げる温度" : `交換後：${word}${leafNote}`, n ? word : "");
+        thermometer.preview(temp, isBurnt(temp) ? "交換後：焦げる温度" : `交換後：${word}${leafNote}`, n || lidMoved ? word : "");
+        thermometer.lead = n ? "" : lidOn ? "つけたらここ" : "外したらここ";
+      },
+      // 蓋をつけるか選べる台だけ持つ。温度計の目盛りと行き先も、選んだ蓋で出し直す。
+      lid: lidRise ? { on: lidOn, was: lidWas } : null,
+      setLid(on) {
+        if (care.locked || !care.lid || care.lid.on === on) return;
+        care.lid.on = lidOn = on;
+        care.forecasts = forecasts = forecastAll();
+        markAll();
+        care.select(care.selected);
       },
       confirm() {
         if (care.locked) return;
@@ -1266,14 +1290,36 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     choice?.querySelectorAll("button").forEach((b) => { b.disabled = true; });
     thermometer.preview(null);
     thermometer.marks = null;
+    thermometer.lead = "";
     SE.select();
     coolRate = baseCool * COAL_COOL[coals] / (1 + (growthPerks(state)?.coal || 0) / 100);
+    const lidMoved = lidShift() !== 0;
+    if (lidMoved) cs.lidOff = !lidOn;
+    lidNote = lidMoved && lidOn ? "蓋あり" : cs.lidOff && lidRise ? "蓋なし" : "";
+    // 選んだ分の熱を、予告と同じ行き先まで動かす。
+    const changeHeat = async add => {
+      const from = coreTemp, started = gameClock.now(), exchangeTime = handlingFactor(cs, "exchangeTime");
+      const dur = (autoSkill() ? 200 : 1400) * exchangeTime;
+      for (;;) {
+        if(state!==owner||!play.isConnected){abandoned=true;break;}
+        const k = Math.min(1, (gameClock.now() - started) / dur);
+        const progress = exchangeTime > 1 ? k * k : 1 - (1 - k) ** 2;
+        coreTemp = exchangeTemperature(from, add, progress); T = coreTemp;
+        renderTemperature();
+        renderDestination();
+        if (isBurnt(T)) { fail("burnt"); break; }
+        if (k >= 1) break;
+        await new Promise(requestAnimationFrame);
+      }
+    };
     if (!coals) {
       cs.careCoals = { count: 0, picks: [], place: null };
       care.who = "";
       care.message = "消耗した炭のまま整える。熱は落ちていく";
-      if (lead) lead.textContent = care.message;
-      await sleep(autoSkill() ? 60 : 700);
+      if (lidMoved) announce(lidOn ? "蓋をつけた。熱がこもっていく" : "蓋を外した。熱が逃げていく");
+      else if (lead) lead.textContent = care.message;
+      if (lidMoved) await changeHeat(lidShift());
+      else await sleep(autoSkill() ? 60 : 700);
       choice?.remove();
       choosing = false;
       if (!direct) play.hidden = false;
@@ -1305,21 +1351,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     cs.careCoals = { count: coals, picks, place: "std" };
     if (!direct) announce("焼きたての炭に入れ替えた。熱が戻ってくる");
     SE.coalPlace();
-    const from = coreTemp, add = addedHeat(coals), started = gameClock.now();
-    const leafHit = leafDamageForSwap(cs, add);
-    const exchangeTime = handlingFactor(cs, "exchangeTime");
-    const dur = (autoSkill() ? 200 : 1400) * exchangeTime;
-    for (;;) {
-      if(state!==owner||!play.isConnected){abandoned=true;break;}
-      const k = Math.min(1, (gameClock.now() - started) / dur);
-      const progress = exchangeTime > 1 ? k * k : 1 - (1 - k) ** 2;
-      coreTemp = exchangeTemperature(from, add, progress); T = coreTemp;
-      renderTemperature();
-      renderDestination();
-      if (isBurnt(T)) { fail("burnt"); break; }
-      if (k >= 1) break;
-      await new Promise(requestAnimationFrame);
-    }
+    const add = addedHeat(coals), leafHit = leafDamageForSwap(cs, add);
+    await changeHeat(add);
     // 一気に上がった熱で葉が傷む。吸いすぎと同じく、傷んだ分だけ適温帯を取り直す
     if (!abandoned && !failed && leafHit > 0) {
       applyLeafDamage(cs.leaf, leafHit);
@@ -1543,7 +1576,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい。次は焼き足す炭を増やそう";
   // 縦画面の結果はまとめだけを読むので、大会の出来の一文はまとめに上げる。結果に台詞は入れない。
   const handback = cs.mode === "tournament" ? [outcome] : [];
-  const careLine = `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`;
+  // 蓋のことも書く時は、縦画面の結果で1行に収まるよう短く言う。
+  const careLine = lidNote ? [coals ? `炭${coals}個交換` : "炭そのまま", lidNote, pulls ? `${pulls}回吸った` : "吸わず"].join(" · ")
+    : `${coals ? `炭を${coals}個交換` : "炭はそのまま"} · ${pulls ? `${pulls}回吸って調整` : "吸わずに戻した"}`;
   if (direct) thermometer.trip = { from: initialTemp, word: T === initialTemp ? "動かず" : T > initialTemp ? "ここまで上げた" : "ここまで下がった" };
   await resultCard(panel, {
     // 大会の題に付く「○分経過」は調整の始めに出してある。結果で重ねると2行に折れて、大きな一語が盤に掛かる

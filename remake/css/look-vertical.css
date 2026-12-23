@@ -433,7 +433,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
    金縁・中央の輪・方向の刻線は元の画像を透かし、操作やゲージは面の上に描く。
    --vt-sink は押し込み（0＝出ている・1＝沈んだ）。押すと面取りの縁の明暗が逆になり（くぼんだ縁）、面の周りが少し陰る。 */
 @property --vt-sink { syntax: "<number>"; inherits: true; initial-value: 0; }
-:where(.vt-a, .vt-dpad, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"],
+:where(.vt-a, .vt-dpad, .vtc-ok,
     .vtc-dodge-input .dodge-action, .vtc-dodge-input .dodge-pad) {
   --vt-pad-shadow: 0 calc(.5 * var(--u)) calc(.9 * var(--u)) #08060a70;
   isolation: isolate;
@@ -468,14 +468,14 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 /* 押した手応え（2026-12-05 オーナー「押したときにちょっと凹んだり質をあげたい」「軽く押した時凹みませんでした」・BPF01〜02）。
    .vt-down は vertical/press-feel.js が指を置いた瞬間に付け、軽いタップでも 0.12 秒は残す。長押しのボタンは .pressing の間も同じ。
    丸いボタン: 少し下がって縮み、落ち影が締まり、縁がくぼむ。離すと少しだけ弾んで戻る。刺す（.vtc-poke）は自前の沈み方のまま、陰りだけ重ねる。 */
-:is(.vt-a, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"], .vtc-dodge-input .dodge-action):not(.vtc-poke) {
+:is(.vt-a, .vtc-ok, .vtc-cta, .vtc-dodge-input .dodge-action):not(.vtc-poke) {
   transition: translate .3s var(--vt-release), scale .3s var(--vt-release), box-shadow .2s ease-out, --vt-sink .2s ease-out, opacity .25s, filter .15s;
 }
-:is(.vt-a, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"], .vtc-dodge-input .dodge-action):is(.vt-down, .pressing) {
+:is(.vt-a, .vtc-ok, .vtc-cta, .vtc-dodge-input .dodge-action):is(.vt-down, .pressing) {
   --vt-sink: 1;
   --vt-pad-shadow: 0 calc(.12 * var(--u)) calc(.28 * var(--u)) #08060a99;
 }
-:is(.vt-a, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"], .vtc-dodge-input .dodge-action):not(.vtc-poke):is(.vt-down, .pressing) {
+:is(.vt-a, .vtc-ok, .vtc-cta, .vtc-dodge-input .dodge-action):not(.vtc-poke):is(.vt-down, .pressing) {
   translate: 0 calc(.3 * var(--u));
   scale: .955;
   transition-duration: .06s, .06s, .06s, .06s, .25s, .15s;
@@ -1696,7 +1696,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 @media (prefers-reduced-motion: reduce) {
   .vt-shell :is(.vt-sheet-host, .vt-sheet, .vt-choice, .vt-notice, .vt-prompt) { animation: none; }
-  .vt-shell :is(.vt-chip, .vt-a, .vtc-ok, .vtc-mix-ok) { transition: none; }
+  .vt-shell :is(.vt-chip, .vt-a, .vtc-ok, .vtc-cta) { transition: none; }
 }
 .vt-sheet-host .vt-sheet-top { position: absolute; left: 0; top: 0; width: 100%; height: 0; }
 .vt-sheet-host .vt-sheet-bottom { position: absolute; inset: 0; }

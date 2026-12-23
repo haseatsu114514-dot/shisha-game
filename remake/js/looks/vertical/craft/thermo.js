@@ -109,7 +109,7 @@ export function createThermo(icon) {
     const label = spec.label || (live ? "煙の温度" : "温度計");
     const value = live ? thermometerWord(temp, bands) : "";
     const next = JSON.stringify([spec.mode, selected, target, goal, gradient, zoneBox, bestBox, dangerBottom,
-      platinumBoxes, modeState, trip?.from, showRange ? [bounds.low, bounds.high] : null, spec.marks, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
+      platinumBoxes, modeState, trip?.from, showRange ? [bounds.low, bounds.high] : null, spec.marks, spec.lead, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
     setFlag(root, "hidden", false);
     if (next === sig) return;
     sig = next;
@@ -152,7 +152,7 @@ export function createThermo(icon) {
       root.style.setProperty("--p", destination.toFixed(4));
       word.textContent = goal;
       // 上がる幅が針2つ分に満たないときは、矢印を出さない（金の針と白い針が並ぶだけで足りる）
-      lead.textContent = trip ? goal : "替えたらここ";
+      lead.textContent = trip ? goal : spec.lead || "替えたらここ";
       word.hidden = !!trip;
       const tall = Math.abs(destination - current) * scale.clientHeight;
       if (tall < 2.4 * ghost.offsetHeight) stem.dataset.short = "";
@@ -160,8 +160,9 @@ export function createThermo(icon) {
     }
     // 近すぎる時は、札が重ならないように「調整前」を出さない。
     start.hidden = !trip || "short" in stem.dataset;
-    if (trip) root.dataset.trip = target >= current ? "up" : "down";
-    else delete root.dataset.trip;
+    root.toggleAttribute("data-trip", !!trip);
+    // 下がる時は、金の針へ向かう矢印と明るい帯を下向きにする
+    root.toggleAttribute("data-down", target !== null && position(target) < current);
     marks.hidden = !spec.marks;
     const goals = (spec.marks || []).map(({ count, temp: to, hurts }) => ({
       count, hurts, at: position(Math.min(1, to)), on: target !== null && Math.abs(to - target) < .0026,

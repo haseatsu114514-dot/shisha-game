@@ -20,8 +20,8 @@ const at = ({ x, y, width, z }) => ({ left: x + "%", top: y + "%", width: width 
 const freshCoal = () => el("span.vtc-care-new", [coalArt("new"), coalArt("hot")]);
 const oldCoal = () => el("span.vtc-care-old", [coalArt("old")]);
 
-/** 台の頭（rig）・炭入れ（carrier）・その間を飛ぶ炭の層（air）。change(n) で本編へ個数を渡す。 */
-export function coalSwap({ change }) {
+/** 台の頭（rig）・炭入れ（carrier）・その間を飛ぶ炭の層（air）。change(n) で本編へ個数を渡す。lidTap は皿に置いた蓋を押した時。 */
+export function coalSwap({ change, lidTap }) {
   const rig = el("div.vtc-care-rig", { role: "group", dataset: { test: "vt-care-rig" } });
   const carrier = el("div.vtc-care-carrier", { role: "group", "aria-label": "炭壺", dataset: { test: "vt-care-carrier" } });
   const air = el("div.vtc-care-air", { "aria-hidden": "true" });
@@ -47,9 +47,11 @@ export function coalSwap({ change }) {
       ].filter(Boolean));
       return { button, old, coal: null, moving: [] };
     });
-    bed = el("div.vtc-care-bed", { style: { clipPath: gear.clip } }, [el("i.vtc-care-heat"), ...slots.map(slot => slot.button)]);
+    bed = el("div.vtc-care-bed", { style: { clipPath: gear.clip } }, [el("i.vtc-care-heat", { style: gear.glow }), ...slots.map(slot => slot.button)]);
     rig.dataset.shape = gear.shape;
     rig.setAttribute("aria-label", `${gear.label}の炭`);
+    // 皿に置いた蓋も押せる。読み上げとキーボードは下の「つける／つけない」だけにする
+    gear.rest?.append(el("button.vtc-care-lidtap", { type: "button", tabIndex: -1, "aria-hidden": "true", dataset: { test: "vt-care-lid-tap" }, onclick: lidTap }));
     rig.replaceChildren(...[gear.tray, gear.rest, gear.bowl, el("div.vtc-care-hold", { style: { transform: gear.fit } }, [
       gear.pan, bed, el("div.vtc-care-covers", gear.cover),
     ].filter(Boolean)), risingSparks()].filter(Boolean));

@@ -42,7 +42,7 @@ function packageCrop(id) {
 
 // 判定は本編のまま。決定できないときは、量を足すか、入れ替えるかを示す。
 function mixAction(rule, ready) {
-  if (ready) return "この配合で決定";
+  if (ready) return "決定";
   const { flavor, exact, singleConflict } = rule;
   const total = Number(rule.total), missing = rule.required ? rule.required - rule.grams : 0;
   if (singleConflict) return "葉を1種類にするか「単体で勝負」を解除";
@@ -115,7 +115,7 @@ export const mixView = {
     const resize = new ResizeObserver(edges);
     resize.observe(shelf);
     const selected = el("div.vtc-mix-selected");
-    const ok = el("button.vtc-mix-ok", { type: "button", text: "決定", disabled: true, dataset: { test: "vt-mix-ok" } });
+    const ok = el("button.vtc-cta.vtc-mix-ok", { type: "button", text: "決定", disabled: true, dataset: { test: "vt-mix-ok" } });
     const tools = el("div.vtc-mix-tools", { hidden: true });
     const ctrl = el("div.vtc-mix-controls", [summary, genres, shelfRow, el("div.vtc-mix-footer", [tools, selected, ok])]);
     let panel, selection, rows = [], chosen, baseSource, baseButton;

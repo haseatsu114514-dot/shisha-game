@@ -105,7 +105,7 @@ export const holesView = {
     ]);
     const countNum = el("b"), countAll = el("small");
     const count = el("span.vtc-hole-count", { role: "img", dataset: { test: "vt-holes-count" }, html: icon(HOLES_ICON) }, [countNum, countAll]);
-    const next = el("button.vtc-pill.vtc-hole-next", { type: "button", hidden: true, dataset: { test: "vt-holes-next" } });
+    const next = el("button.vtc-cta.vtc-hole-next", { type: "button", hidden: true, dataset: { test: "vt-holes-next" } });
     const timing = el("b", { text: "◆ で押す" }), length = el("b", { text: "金色で離す" });
     const lengthLabel = el("small", { text: "押す長さ" });
     const judges = el("div.vtc-judges", { "aria-live": "polite", "aria-atomic": "true", dataset: { test: "vt-holes-judge" } }, [

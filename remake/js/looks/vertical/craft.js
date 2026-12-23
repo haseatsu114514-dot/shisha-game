@@ -215,7 +215,7 @@ export function createCraftScene(frame) {
   const resultScore = el("strong.vtc-result-score-value");
   const scoreBadge = el("span.vtc-result-score", { hidden: true }, [resultScore, el("small", { text: " / 100" })]);
   const resultStats = el("dl.vtc-result-stats", { hidden: true });
-  const resultNext = el("button.vtc-result-next", { type: "button", dataset: { test: "vt-craft-result-next" } });
+  const resultNext = el("button.vtc-cta.vtc-result-next", { type: "button", dataset: { test: "vt-craft-result-next" } });
   const result = el("div.vtc-result", { hidden: true, role: "dialog", "aria-label": "工程の結果", dataset: { test: "vt-craft-result" } }, [
     el("div.vtc-result-card", [el("div.vtc-result-head", [resultMark, resultTitle, scoreBadge]), resultStats, resultLines, resultNext]),
   ]);
