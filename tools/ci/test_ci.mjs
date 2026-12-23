@@ -124,6 +124,7 @@ test("changes that broke past nightly runs now start the broken suite on the PR"
     ["data/flavors.json", "progression-recovery"],
     ["remake/css/tetsuko-portrait.css", "tetsuko-theme"],
     ["remake/js/looks/vertical/live-stage.js", "continue-closeup"],
+    ["remake/js/looks/vertical/map.js", "ch3-tokyo-daily"], // 札の部品名からたどる（#6029）
   ]) {
     assert.ok(selectSuites(manifest, [file]).some((s) => (s.parentId ?? s.id) === id), `${file} must run ${id}`);
   }

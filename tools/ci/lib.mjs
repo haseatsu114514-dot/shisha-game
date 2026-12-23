@@ -1,5 +1,5 @@
 // Shared helpers for the single CI workflow (.github/workflows/ci.yml).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -146,21 +146,65 @@ function follow(tests, always = []) {
   return found;
 }
 
+// Tests also name parts of the screen (data-test ids and class names such as
+// "vt-dest-summary") without naming the file that draws them. Find that file, so
+// that changing what it shows runs the test (#6029 changed a map card and broke
+// a chapter 3 test that no rule tied to map.js). Parts drawn by several files or
+// used by many features (the title button) are stepping stones and are left out.
+const PART = /(?<![\w/@-])([a-z][a-z0-9]*(?:-[a-z0-9]+)+)(?![\w-]|\/|\.(?:m?js|css|json|webp|png)\b)/g;
+const PART_MAX_FILES = 2;
+const PART_MAX_FEATURES = 20;
+function partsIn(file) {
+  const parts = new Set();
+  const text = readFileSync(join(ROOT, file), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  for (const [, a, b, c] of text.matchAll(/"([^"\n]*)"|'([^'\n]*)'|`([^`]*)`/g)) {
+    for (const [, part] of (a ?? b ?? c).matchAll(PART)) parts.add(part);
+  }
+  return parts;
+}
+
+const add = (map, key, value) => map.set(key, (map.get(key) || new Set()).add(value));
+const drawnCache = new WeakMap();
+// Source file -> suites whose tests name a part it draws.
+function drawnFor(manifest, always) {
+  if (drawnCache.has(manifest)) return drawnCache.get(manifest);
+  const files = new Map();
+  for (const name of readdirSync(join(ROOT, "remake/js"), { recursive: true })) {
+    const file = posix.join("remake/js", name.replaceAll("\\", "/"));
+    if (file.endsWith(".js")) for (const part of partsIn(file)) add(files, part, file);
+  }
+  const features = new Map(), users = new Map();
+  for (const suite of browserSuites(manifest)) {
+    const tests = [...namedFiles(suite, always)].filter((f) => isTest(f) && !matchesAny(f, always) && existsSync(join(ROOT, f)));
+    for (const part of new Set(tests.flatMap((f) => [...partsIn(f)]))) {
+      add(features, part, suite.parentId ?? suite.id);
+      add(users, part, suite.id);
+    }
+  }
+  const drawn = new Map();
+  for (const [part, ids] of users) {
+    const sources = files.get(part);
+    if (!sources || sources.size > PART_MAX_FILES || features.get(part).size > PART_MAX_FEATURES) continue;
+    for (const file of sources) for (const id of ids) add(drawn, file, id);
+  }
+  drawnCache.set(manifest, drawn);
+  return drawn;
+}
+
 // PRs run the browser suites related to the changed files: the ones whose
-// "paths" match and the ones whose tests name a changed file. A changed browser
-// test always runs its own suite, even when that suite is long. Nightly uses
-// browserSuites().
+// "paths" match and the ones whose tests name a changed file or a part of the
+// screen it draws. A changed browser test always runs its own suite, even when
+// that suite is long. Nightly uses browserSuites().
 export const PR_BROWSER_MAX_WEIGHT = 5;
 export function selectSuites(manifest, changedFiles) {
   const all = browserSuites(manifest);
   const always = sharedFiles(manifest);
-  const selected = changedFiles.some((f) => matchesAny(f, always))
-    ? all
-    : all.filter((s) => {
-      if (changedFiles.some((f) => matchesAny(f, s.paths))) return true;
-      const named = namedFiles(s, always);
-      return changedFiles.some((f) => named.has(f));
-    });
+  const related = (s) => {
+    if (changedFiles.some((f) => matchesAny(f, s.paths))) return true;
+    const named = namedFiles(s, always), drawn = drawnFor(manifest, always);
+    return changedFiles.some((f) => named.has(f) || drawn.get(f)?.has(s.id));
+  };
+  const selected = changedFiles.some((f) => matchesAny(f, always)) ? all : all.filter(related);
   return selected.filter((s) => s.weight <= PR_BROWSER_MAX_WEIGHT ||
     changedFiles.some((f) => f.startsWith("remake/test/browser/") && matchesAny(f, s.paths)));
 }
