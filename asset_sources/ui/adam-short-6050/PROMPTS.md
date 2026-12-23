@@ -1,5 +1,12 @@
 # アダムの作業絵 4枚の生成プロンプト（#6050）
 
+## 2026-12-24 の試作は「仮」（オーナー判断）
+
+`kari/` の13枚（通常服の作業絵4枚、サンタ服の作業絵4枚と表情5枚）は**仮**。品質が足りないので、差し替える前提で置いてある。本番の絵として組み込まない。
+
+- 筋肉がつきすぎている。立ち絵と同じ体格にし、腕や胸を盛らない
+- 絵柄が、ゲーム内の絵やはじめの作業絵と違う。次は、はじめの作業絵の線の太さ・塗り・影の量に合わせる（下の指示文は、画風の見本がみんととあげはの立ち絵のまま。作り直す前に見直す）
+
 そのままコピペで使える。1回に1枚ずつ、1→4の順に作る。4枚目には、できあがった3枚目も添付する。
 
 **3・4枚目は位置が命。** ゲームがホースと吸い口を決まった位置に重ねて描くので、はじめの絵を下敷きにして人物だけ差し替える。手とハンドルがずれたら作り直し。
@@ -18,12 +25,12 @@
 --- 1/4: adam-coal.png ---
 Draw one game character cutout for a Japanese 2D visual-novel game.
 
-CHARACTER: Adam, 28, Japanese man, 178 cm, athletic build. Short messy hair split down the middle: as seen by the viewer, SCREEN LEFT half is apple red and SCREEN RIGHT half is apple green (his own left is green, his own right is red). When the head turns, keep the colors on the same sides of his own head. Plain white short-sleeved crew-neck T-shirt, long black waist apron tied at the front, black trousers, bare forearms, no cap. Match Image 1 exactly for face, hair, build, clothes and colors.
+CHARACTER: Adam, 28, Japanese man, 178 cm, exactly the same build as in Image 1, not more muscular: fit, with relaxed arms, few muscle lines and loosely fitting clothes. Short messy hair split down the middle: as seen by the viewer, SCREEN LEFT half is apple red and SCREEN RIGHT half is apple green (his own left is green, his own right is red). When the head turns, keep the colors on the same sides of his own head. Plain white short-sleeved crew-neck T-shirt, long black waist apron tied at the front, black trousers, bare forearms, no cap. Match Image 1 exactly for face, hair, build, clothes and colors.
 
 REFERENCES (attach all, in this order):
 Image 1 = the person: assets/sprites/character_variants/new/adam/chr_adam_normal.png
 Image 2 = remake/previews/portrait-stage/img/craft-coal-hajime.webp
-Use Image 2 for pose, crop and canvas only. Do not copy the face, cap, hair, hoodie or colors of the person in Image 2.
+Use Image 2 for pose, crop and canvas only. CROP: exactly like Image 2, a large three-quarter portrait: the top of the hair is near the top edge, the picture is cut off at mid-thigh by the bottom edge, and the knees, lower legs and feet are NOT visible. Do not copy the face, cap, hair, hoodie or colors of the person in Image 2.
 Image 3 = head-to-body target only: assets/sprites/character_variants/new/sui/chr_sui_normal.png. Do not copy face, hair, build or clothes.
 Images 4 and 5 = drawing style only: assets/sprites/character_variants/new/minto/chr_minto_normal.png and assets/sprites/character_variants/new/ageha/chr_ageha_normal.png. Do not copy the characters.
 
@@ -40,7 +47,7 @@ SAVE AS: asset_sources/ui/adam-short-6050/adam-coal.png
 --- 2/4: adam-steam-wait.png ---
 Draw one game character cutout for a Japanese 2D visual-novel game.
 
-CHARACTER: Adam, 28, Japanese man, 178 cm, athletic build. Short messy hair split down the middle: as seen by the viewer, SCREEN LEFT half is apple red and SCREEN RIGHT half is apple green (his own left is green, his own right is red). When the head turns, keep the colors on the same sides of his own head. Plain white short-sleeved crew-neck T-shirt, long black waist apron tied at the front, black trousers, bare forearms, no cap. Match Image 1 exactly for face, hair, build, clothes and colors.
+CHARACTER: Adam, 28, Japanese man, 178 cm, exactly the same build as in Image 1, not more muscular: fit, with relaxed arms, few muscle lines and loosely fitting clothes. Short messy hair split down the middle: as seen by the viewer, SCREEN LEFT half is apple red and SCREEN RIGHT half is apple green (his own left is green, his own right is red). When the head turns, keep the colors on the same sides of his own head. Plain white short-sleeved crew-neck T-shirt, long black waist apron tied at the front, black trousers, bare forearms, no cap. Match Image 1 exactly for face, hair, build, clothes and colors.
 
 REFERENCES (attach all, in this order):
 Image 1 = the person: assets/sprites/character_variants/new/adam/chr_adam_normal.png
@@ -62,7 +69,7 @@ SAVE AS: asset_sources/ui/adam-short-6050/adam-steam-wait.png
 --- 3/4: adam-pull.png ---
 Draw one game character cutout for a Japanese 2D visual-novel game.
 
-CHARACTER: Adam, 28, Japanese man, 178 cm, athletic build. Short messy hair split down the middle: as seen by the viewer, SCREEN LEFT half is apple red and SCREEN RIGHT half is apple green (his own left is green, his own right is red). When the head turns, keep the colors on the same sides of his own head. Plain white short-sleeved crew-neck T-shirt, long black waist apron tied at the front, black trousers, bare forearms, no cap. Match Image 1 exactly for face, hair, build, clothes and colors.
+CHARACTER: Adam, 28, Japanese man, 178 cm, exactly the same build as in Image 1, not more muscular: fit, with relaxed arms, few muscle lines and loosely fitting clothes. Short messy hair split down the middle: as seen by the viewer, SCREEN LEFT half is apple red and SCREEN RIGHT half is apple green (his own left is green, his own right is red). When the head turns, keep the colors on the same sides of his own head. Plain white short-sleeved crew-neck T-shirt, long black waist apron tied at the front, black trousers, bare forearms, no cap. Match Image 1 exactly for face, hair, build, clothes and colors.
 
 REFERENCES (attach all, in this order):
 Image 1 = the person: assets/sprites/character_variants/new/adam/chr_adam_normal.png
@@ -70,6 +77,7 @@ Image 2 = remake/previews/portrait-stage/img/craft-pull-hajime.webp
 Use Image 2 as the base picture and replace only the person. Keep the canvas, crop, head position, mouth position, right-hand side hand, rigid handle, mouthpiece and hose at EXACTLY the same place, angle and size: the game overlays its own hose and mouthpiece on fixed coordinates. Do not copy the face, cap, hair, hoodie or colors of the person in Image 2.
 Image 3 = head-to-body target only: assets/sprites/character_variants/new/sui/chr_sui_normal.png. Do not copy face, hair, build or clothes.
 Images 4 and 5 = drawing style only: assets/sprites/character_variants/new/minto/chr_minto_normal.png and assets/sprites/character_variants/new/ageha/chr_ageha_normal.png. Do not copy the characters.
+Image 6 = a real photo of a hand holding a hose handle. Use it only for how the fingers wrap around the rigid handle and for the thickness of the handle. Do not copy its background, decoration or colors.
 
 SCENE: He draws on a hookah to test the taste. The mouthpiece touches his lips, eyes half closed and focused. The hose hangs from the lower end of the handle and leaves the picture at the bottom edge. The other hand rests at his apron pocket. No smoke.
 
@@ -88,7 +96,7 @@ SAVE AS: asset_sources/ui/adam-short-6050/adam-pull.png
 --- 4/4: adam-pull-exhale.png ---
 Draw one game character cutout for a Japanese 2D visual-novel game.
 
-CHARACTER: Adam, 28, Japanese man, 178 cm, athletic build. Short messy hair split down the middle: as seen by the viewer, SCREEN LEFT half is apple red and SCREEN RIGHT half is apple green (his own left is green, his own right is red). When the head turns, keep the colors on the same sides of his own head. Plain white short-sleeved crew-neck T-shirt, long black waist apron tied at the front, black trousers, bare forearms, no cap. Match Image 1 exactly for face, hair, build, clothes and colors.
+CHARACTER: Adam, 28, Japanese man, 178 cm, exactly the same build as in Image 1, not more muscular: fit, with relaxed arms, few muscle lines and loosely fitting clothes. Short messy hair split down the middle: as seen by the viewer, SCREEN LEFT half is apple red and SCREEN RIGHT half is apple green (his own left is green, his own right is red). When the head turns, keep the colors on the same sides of his own head. Plain white short-sleeved crew-neck T-shirt, long black waist apron tied at the front, black trousers, bare forearms, no cap. Match Image 1 exactly for face, hair, build, clothes and colors.
 
 REFERENCES (attach all, in this order):
 Image 1 = the person: assets/sprites/character_variants/new/adam/chr_adam_normal.png
@@ -96,6 +104,7 @@ Image 2 = remake/previews/portrait-stage/img/craft-pull-hajime-exhale.webp
 Use Image 2 as the base picture and replace only the person. Keep the canvas, crop, head position, mouth position, right-hand side hand, rigid handle, mouthpiece and hose at EXACTLY the same place, angle and size: the game overlays its own hose and mouthpiece on fixed coordinates. The face, clothes and coloring must match picture 3/4 (attach the finished adam-pull.png as Image 6). Do not copy the face, cap, hair, hoodie or colors of the person in Image 2.
 Image 3 = head-to-body target only: assets/sprites/character_variants/new/sui/chr_sui_normal.png. Do not copy face, hair, build or clothes.
 Images 4 and 5 = drawing style only: assets/sprites/character_variants/new/minto/chr_minto_normal.png and assets/sprites/character_variants/new/ageha/chr_ageha_normal.png. Do not copy the characters.
+Image 7 = a real photo of a hand holding a hose handle. Use it only for how the fingers wrap around the rigid handle and for the thickness of the handle. Do not copy its background, decoration or colors.
 
 SCENE: The moment after a puff: the mouthpiece is away from his lips, his mouth is slightly open to breathe out, eyes half closed, tasting. Do not draw the smoke itself.
 
