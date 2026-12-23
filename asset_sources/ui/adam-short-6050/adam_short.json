@@ -760,6 +760,11 @@
           "only": "santa"
         },
         {
+          "type": "insert",
+          "id": "adam_short_santa_gift",
+          "only": "santa"
+        },
+        {
           "speaker": "customer",
           "face": "normal",
           "text": "あの、いつものください"
@@ -882,6 +887,123 @@
           "speaker": "adam",
           "face": "smile",
           "text": "……まあ、よい"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "adam_short_santa_gift",
+      "comment": "【サンタ衣装の間だけ・特別な場面】閉店前のプレゼント。背景はクリスマスのEDEN",
+      "bg": "res://assets/backgrounds/bg_eden_shop_xmas.png",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "いつの間にか、店は常連でいっぱいになっていた。みんな、大人だ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "アダムがカウンターの奥から、白い大きな袋を引っぱり出した。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "……やっぱり、サンタじゃないですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "今夜だけだ"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "その袋、何が入ってるんですか？"
+        },
+        {
+          "speaker": "adam",
+          "face": "smile",
+          "text": "開ける前から、わかっているはずだ"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "……ダブルアップル"
+        },
+        {
+          "speaker": "adam",
+          "face": "smile",
+          "text": "賢明だ"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "それって、良い子にしてた人だけ、もらえるんですか？"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "俺は、選ばぬ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "アダムが、片手を大きく広げた。"
+        },
+        {
+          "speaker": "adam",
+          "face": "smile",
+          "text": "良い子にも悪い子にも、ダブルアップルだ"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "ここ、二十歳からの店ですよ。子どもはいません"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "大人も、誰かの子だ"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "……ちょっと、いい話みたいになってる"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "ちなみに、ほかの味が欲しい人は？"
+        },
+        {
+          "speaker": "adam",
+          "face": "intense",
+          "text": "悪い子だ"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "悪い子は、何がもらえるんですか？"
+        },
+        {
+          "speaker": "adam",
+          "face": "intense",
+          "text": "ダブルアップルだ"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "逃げ場がない……"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "EDENの客は全員、同じ包みを持って帰った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店に残ったのは、最初の客ひとりだった。"
         }
       ]
     }
