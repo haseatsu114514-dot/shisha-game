@@ -33,6 +33,7 @@ import { attackGuide, attackRange, inAttackRange, attackScore, ATTACK_BAND } fro
 import { renewalCraft } from "../core/craft-version.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
+import { careCoalLimit } from "./coal-capacity.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
 import { ensureFlavorLife, advanceTastingTime, leafDamageRatio, applyLeafDamage, leafDamageForPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
@@ -1178,7 +1179,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const guideNote = panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p");
       if (guideNote && !guideNote.parentElement.querySelector(".care-guide-calm")) guideNote.after(el("div.bench-guide-extra.care-guide-calm", [el("p", { text: calm })]));
     }
-    const options = [0, 1, 2, 3, 4];
+    const options = Array.from({ length: careCoalLimit(cs) + 1 }, (_, n) => n);
     // 焼いた記録がない台は標準の焼き炭。火の番はチュートリアル以外で焼け具合を1段よくする。
     const fireKeeper = !!cs.heat?.picks?.length && !tutorial && growthSkill(state, "K11");
     const replacements = options.map(n => replacementCoals(cs.heat?.picks, n, { fireKeeper }));
@@ -1199,7 +1200,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は、${word}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : `0個。温度は今のまま${direct ? "" : `、${word}`}`;
       return { temp, word, hurts, label };
     });
-    // 1〜4個それぞれの行き先。縦の温度計が管の横に目盛りで並べる（#5009）。
+    // 1個から載せられる数まで、それぞれの行き先。縦の温度計が管の横に目盛りで並べる（#5009）。
     thermometer.marks = forecasts.slice(1).map(({ temp, hurts }, i) => ({ count: i + 1, temp, hurts }));
     let pick, choice, lead, confirm, swapButtons;
     const picked = new Promise(resolve => { pick = resolve; });

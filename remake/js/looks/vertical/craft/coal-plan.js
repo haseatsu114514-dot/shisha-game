@@ -7,6 +7,8 @@ import { coalLayers, heatScene } from "./heat.js";
 
 // 選んだ数のときのスミさんの一言（4個は火力が出やすいが焦げやすい＝リスキー。煙も増える。craft/score.js の CONFIG_EFFECTS.place.four。オーナー 2026-12-11）
 const COUNT_SAY = { 3: "3個は無難だ", 4: "4個は火力は出やすいがリスキーだ" };
+// 浅いHMDにキューブ炭（craft/coal-capacity.js）
+const FULL_SAY = "キューブは3個でいっぱいだ";
 
 function coalPlan() {
   const { pic, ctrl, stove } = heatScene();
@@ -32,7 +34,7 @@ function coalPlan() {
 
   return {
     pic, ctrl, spots: { stove, choices },
-    coach: () => COUNT_SAY[count],
+    coach: () => step?.options.some(option => option.disabled) ? FULL_SAY : COUNT_SAY[count],
     sync(livePanel, bench) {
       panel = livePanel;
       if (!panel.craftStep || panel.craftStep === step) return;

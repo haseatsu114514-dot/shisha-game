@@ -3,12 +3,12 @@
 カメラは調整の台の俯瞰（asset_sources/blender-rigs/heat.py）と同じ、水平から32度の正射影。横 SPAN cm を W px で写す。
 使い方: python pot.py [サンプル数]（OUT=出力 LIT=1 炭の明かりあり・0 なし MASK=1 台を消した切り抜き用 T=スレッド SCALE=倍率）
 """
-import sys, math, random, os
+import sys, math, random, os, json
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from common import *  # noqa: E402,F403
-W, H, SPAN = 1376, 740, 19.6
+W, H, SPAN = 1376, 760, 14.2
 SCALE, LIT, MASK = float(os.getenv("SCALE", "1")), float(os.getenv("LIT", "1")), os.getenv("MASK")
 s = reset(int(W*SCALE), int(H*SCALE), int(sys.argv[1]) if len(sys.argv) > 1 else 32, bool(MASK))
 s.render.threads = int(os.getenv("T", "4"))
@@ -51,11 +51,11 @@ lip = patina('縁', (.05, .025, .016), (.33, .15, .07), (.74, .39, .19), (.28, .
 inside = patina('内側', (.012, .009, .008), (.05, .028, .02), (.19, .085, .045), rings=5)
 strap = patina('持ち手', (.03, .017, .012), (.20, .090, .045), (.58, .28, .13), (.32, .52, .7), (.55, .26))
 
-R, FLOOR, TOP = 5.2, 2.95, 4.8   # 縁の半径・灰の面・縁の高さ
-lathe('胴', [(0, .22), (2.35, .22), (2.55, .0), (2.95, .0), (3.02, .12), (2.98, .42), (3.05, .55), (3.5, .82), (4.05, 1.35), (4.5, 2.1), (4.76, 2.95), (4.9, 3.8), (4.95, TOP-.42)], pot)
-lathe('縁', [(4.93, TOP-.46), (5.1, TOP-.42), (5.2, TOP-.3), (5.22, TOP-.12), (5.16, TOP+.0), (5.02, TOP+.05), (4.84, TOP+.02), (4.74, TOP-.08), (4.7, TOP-.22)], lip)
-lathe('胴の帯', [(4.93, 3.92), (5.02, 3.9), (5.05, 3.8), (5.02, 3.7), (4.9, 3.68)], lip)
-lathe('内', [(4.71, TOP-.2), (4.66, 3.8), (4.56, 3.1), (4.3, 2.3), (0, 2.2)], inside)
+R, FLOOR, TOP = 4.68, 2.1, 3.95   # 縁の半径・灰の面・縁の高さ
+lathe('胴', [(0, .22), (2.1, .22), (2.3, .0), (2.66, .0), (2.72, .12), (2.68, .4), (2.75, .52), (3.15, .76), (3.65, 1.2), (4.05, 1.85), (4.28, 2.5), (4.41, 3.1), (4.45, TOP-.42)], pot)
+lathe('縁', [(4.43, TOP-.46), (4.58, TOP-.42), (4.67, TOP-.3), (4.69, TOP-.12), (4.63, TOP+.0), (4.5, TOP+.05), (4.35, TOP+.02), (4.27, TOP-.08), (4.24, TOP-.22)], lip)
+lathe('胴の帯', [(4.41, 3.11), (4.50, 3.09), (4.53, 3.0), (4.50, 2.91), (4.38, 2.89)], lip)
+lathe('内', [(4.25, TOP-.2), (4.21, 3.0), (4.15, 2.4), (3.9, 1.7), (0, 1.6)], inside)
 def tube(name, pts, r, m, cyclic=False):
     c = bpy.data.curves.new(name, 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; c.bevel_resolution = 5; sp = c.splines.new('NURBS'); sp.points.add(len(pts)-1)
     for q, a in zip(sp.points, pts): q.co = (*a, 1)
@@ -67,7 +67,7 @@ def stud(loc, r, m):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=r, location=loc); q = bpy.context.object; q.scale = (.55, 1, 1); q.data.materials.append(m)
     for f in q.data.polygons: f.use_smooth = True
 # 左右の耳: 縁をまたぐ厚い留め金と鋲。持ち手の帯はここから後ろへ倒れる
-HZ, L, tilt = TOP-.55, 8.9, math.radians(5)
+HZ, L, tilt = TOP-.5, 6.5, math.radians(3)
 for sx in (-1, 1):
     box('留め金', (sx*(R+.06), 0, TOP-.75), (.2, .95, 1.75), strap); box('留め金の爪', (sx*(R-.12), 0, TOP+.09), (.62, .95, .14), strap)
     box('受け', (sx*(R+.27), 0, HZ), (.26, 1.25, .78), strap, .08)
@@ -93,18 +93,18 @@ for a in (38, 60, 120, 142):   # 二本の帯をつなぐ桟
 ash = bpy.data.materials.new('灰'); ash.use_nodes = True; t = ash.node_tree; p = t.nodes['Principled BSDF']; p.inputs['Roughness'].default_value = 1; o = N(t, 'ShaderNodeTexCoord').outputs['Object']
 grain = noise(t, o, 5.5, 10, .72); t.links.new(ramp(t, grain, (.30, (.045, .040, .038)), (.47, (.19, .175, .165)), (.70, (.50, .48, .46))), p.inputs['Base Color'])
 t.links.new(bump(t, grain, .8, .09), p.inputs['Normal'])
-M = 150; v = []; f = []; random.seed(5); PIT = ((-2.55, -.25), (-.55, 1.95), (2.35, .75), (.5, -1.95))
-wave = lambda x, y: (1-.7*min(1, math.hypot(x, y)/4.6)**3)*(.10*math.sin(x*1.3+.6)*math.cos(y*1.7) + .05*math.sin(x*3.1-y*2.3) + .03*math.cos(x*5.3+y*4.1))
+M = 150; v = []; f = []; random.seed(5); PIT = [(q[0][3], q[1][3]) for q in json.loads((HERE/'poses.json').read_text())['cube4']]
+wave = lambda x, y: (1-.7*min(1, math.hypot(x, y)/4.15)**3)*(.10*math.sin(x*1.3+.6)*math.cos(y*1.7) + .05*math.sin(x*3.1-y*2.3) + .03*math.cos(x*5.3+y*4.1))
 for j in range(M+1):
     for i in range(M+1):
-        x, y = (i/M*2-1)*4.62, (j/M*2-1)*4.62; d = math.hypot(x, y); k = min(1, 4.6/d) if d else 1; x, y = x*k, y*k
-        z = FLOOR+wave(x, y)+.16*max(0, (math.hypot(x, y)-3.4)/1.2)-sum(.16*math.exp(-((x-a)**2+(y-b)**2)/1.7) for a, b in PIT)+random.uniform(-.012, .012); v.append((x, y, z))
+        x, y = (i/M*2-1)*4.17, (j/M*2-1)*4.17; d = math.hypot(x, y); k = min(1, 4.15/d) if d else 1; x, y = x*k, y*k
+        z = FLOOR+wave(x, y)+.16*max(0, (math.hypot(x, y)-3.0)/1.1)-sum(.07*math.exp(-((x-a)**2+(y-b)**2)/1.7) for a, b in PIT)+random.uniform(-.012, .012); v.append((x, y, z))
 for j in range(M):
     for i in range(M): q = j*(M+1)+i; f.append((q, q+1, q+M+2, q+M+1))
 mesh('灰の面', v, f, ash)
 random.seed(11); crumb = mat('かけら', (.022, .019, .019), 0, .9); pale = mat('白いかけら', (.42, .40, .38), 0, 1)
 for i in range(90):
-    a, d = random.uniform(0, 2*math.pi), 4.1*math.sqrt(random.random()); r = random.choice([random.uniform(.03, .07)]*4 + [random.uniform(.08, .15)])
+    a, d = random.uniform(0, 2*math.pi), 3.7*math.sqrt(random.random()); r = random.choice([random.uniform(.03, .07)]*4 + [random.uniform(.08, .15)])
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=r, location=(d*math.cos(a), d*math.sin(a), FLOOR+.04+r*.5), rotation=[random.random()*3 for _ in range(3)]); q = bpy.context.object
     q.scale = (1, random.uniform(.6, 1), random.uniform(.5, .9)); q.data.materials.append(random.choice([crumb, crumb, pale]))
 
@@ -129,6 +129,6 @@ if LIT:
 area((-9, 10, 13), (0, 0, 1), 7, 1250, (1, .80, .60), 3); area((12, 8, 9), (0, 0, 1), 6, 950, (.52, .42, 1), 3)
 area((-5, -13, 5), (0, -3, 2), 7, 1500, (1, .72, .50), 2); area((9, -11, 3), (2, -3, 2), 5, 650, (.60, .48, 1), 1.5); area((0, 3, 16), (0, 0, 4), 5, 260, (1, .9, .8), 5)
 e = math.radians(32); cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = SPAN; o = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(o); s.camera = o
-AIM = 3.6
+AIM = 3.18
 o.location = (0, -60*math.cos(e), AIM+60*math.sin(e)); o.rotation_euler = (math.radians(90)-e, 0, 0)
-render(str(HERE/(os.getenv('OUT') or 'pot_raw.png')))
+render(str(HERE/(os.getenv('OUT') or 'basket_raw.png')))

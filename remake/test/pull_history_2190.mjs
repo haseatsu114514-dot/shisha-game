@@ -109,7 +109,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
     "./attack-band.js": attackBand,
     // シーシャ作りの版（CRN16）は本物を使う。この一台は版を持たないのでリニューアル
     "../core/craft-version.js": { ...craftVersion },
-    "./flavor-life.js": life, "./coals.js": coals, "./temperature-model.js": model,
+    "./flavor-life.js": life, "./coals.js": coals, "./coal-capacity.js": await import("../js/craft/coal-capacity.js"), "./temperature-model.js": model,
     "./mix-impression.js": await import("../js/craft/mix-impression.js"),
     "./flavor-guide.js": { actualExpressionCard: () => "Recorded expression" },
     "./clock.js": { createCraftClock: () => ({ now: () => now, paused: false, dispose: noop }) },

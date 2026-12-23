@@ -22,6 +22,7 @@ import { artImg, mixBowlPreview, packingBowlPreview } from "./art.js";
 import { mixTaste } from "./mix-taste.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds, flavorPackageArt, equipmentProductArt, SHOP_FLAVORS } from "../daily/shop.js";
 import { runSteamTimer } from "./timer.js";
+import { coalCapacity } from "./coal-capacity.js";
 import { availableCoalLayouts, coalCount, coalTypes, hasCoalTraining, applyCoalTraining } from "./coals.js";
 import { coalStock, coalChoices, isCoal, useTournamentCoals } from "../core/coal-stock.js";
 import { flavorFamilyGrams, configEffectLabel } from "./score.js";
@@ -940,7 +941,7 @@ export async function stepPlace(cs) {
   cs.place = await chooseStove(panel, layouts.map(value => {
     const count = value === "four" ? 4 : 3;
     return { value, types: typesFor(count), label: `${count}個焼く`,
-      auto: count === 3,
+      auto: count === 3, disabled: count > coalCapacity({ equip: cs.equip }),
       badge: count === 4 && renewalCraft(cs) ? configEffectLabel("place", "four") : undefined };
   }));
   cs.coalTypes = typesFor(coalCount(cs));

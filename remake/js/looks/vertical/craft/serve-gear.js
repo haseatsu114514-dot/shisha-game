@@ -56,18 +56,18 @@ export function servingGear(name, cs) {
   };
 }
 
-// 調整の炭替え。蓋を外した器の、炭を置く所。単位cmは asset_sources/blender-rigs/heat.py の charcoal() と同じ。
+// 調整の炭替え。蓋を外した器の、炭を置く面の高さ（cm）。炭の置き方は care-coals.js。
 // リッド系は筒ごと外すので、炭はハガルに張ったアルミの上に見える（rim なし）。
 const BEDS = {
-  lotos_hagal: { floor: 9.49, radius: 1.75, depth: 2.28, rim: { z: 11.14, r: 3.16 } },
-  amaburst_hms: { floor: 9.49, radius: 1.61, depth: 1.82, rim: { z: 9.98, r: 3.71 } },
-  tanukish_lid: { floor: 9.17, radius: 2.05, depth: 1.88 },
+  lotos_hagal: { floor: 9.49, rim: { z: 11.14, r: 3.16 } },
+  amaburst_hms: { floor: 9.49, rim: { z: 9.98, r: 3.71 } },
+  tanukish_lid: { floor: 9.17 },
 };
 const TILT = 32 * Math.PI / 180;
 /** 20cm四方の俯瞰の絵（皿の7cm上が中心）での位置。左上からの割合%。 */
 const project = (x, y, z) => [50 + 5 * x, 50 - 5 * ((z - 7) * Math.cos(TILT) + y * Math.sin(TILT))];
 
-/** 炭替えの台の頭。ハガルと蓋を別の層で渡し、炭は呼び出し側が spots に置く。 */
+/** 炭替えの台の頭。ハガルと蓋を別の層で渡し、炭は呼び出し側が floor の高さへ project で置く。 */
 export function swapGear(name, cs) {
   const { bowl, hms, sleeve, tray, base, open, closed } = swapArt(name, cs);
   const bed = BEDS[hms.shape] || BEDS.lotos_hagal;
@@ -79,7 +79,7 @@ export function swapGear(name, cs) {
     ]);
   };
   const { rim } = bed;
-  // 手前の縁より下に隠れる炭を切る。縁の楕円の下半分と、その上全部を残す。
+  // 手前の縁より下に隠れる炭を切る。縁の楕円の下半分と、その上（炭の明かりが漏れる左右も）を残す。
   const clip = rim && Array.from({ length: 17 }, (_, i) => {
     const a = Math.PI * i / 16;
     return project(-rim.r * Math.cos(a), -rim.r * Math.sin(a), rim.z);
@@ -95,15 +95,7 @@ export function swapGear(name, cs) {
     rest: sleeve ? null : el("div.vtc-care-rest", { style: { transform: `translate(22%, 45%) scale(${-hms.scale}, ${hms.scale})` } },
       [image("vtc-care-cover", closed, hms.filter)]),
     fit: `translateY(${-5 * hms.rise * Math.cos(TILT)}%) scale(${hms.scale})`,
-    clip: clip ? `polygon(${[[clip[0][0], -20], ...clip, [clip.at(-1)[0], -20]].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})` : "",
-    /** count 個置きの位置と、炭の絵の幅（%）。絵の中の炭は幅の82%。 */
-    spots(count) {
-      const size = Math.min(bed.radius * 1.14, count === 4 ? 2.14 : 2.36);
-      return Array.from({ length: count }, (_, i) => {
-        const a = 2 * Math.PI * i / count + .27;
-        const [x, y] = project(bed.radius * Math.cos(a), bed.radius * Math.sin(a), bed.floor + bed.depth / 2);
-        return { x, y, width: 8.4 * size };
-      });
-    },
+    clip: clip ? `polygon(${[[-20, -20], [-20, clip[0][1]], ...clip, [120, clip[0][1]], [120, -20]].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})` : "",
+    floor: bed.floor, project,
   };
 }
