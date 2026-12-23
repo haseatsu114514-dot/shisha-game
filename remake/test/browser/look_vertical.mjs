@@ -7023,7 +7023,7 @@ await suite(suiteName, async (runCheck) => {
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
     };
     await select("c_station");
-    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店 +40EXP");
+    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店ボーナス");
     await page.evaluate(async () => {
       const s = window.__remake.state;
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
@@ -7061,9 +7061,7 @@ await suite(suiteName, async (runCheck) => {
     // 5・6・7日目に寄った喫茶店。9日目には5日目が対象外になる。
     await setupDaily(page, { day: 9, allMapSpots: true, registered: true, recentVisits: true });
     await page.locator('.vt-pin[data-spot="cafe"] .vt-pin-hit').evaluate(node => node.click());
-    const preview = page.locator(t("vt-visit-exp"));
-    assert.match(await preview.innerText(), /3回目.*100%/);
-    assert.equal(await preview.getAttribute("data-reduced"), "false");
+    assert.equal(await page.locator(t("vt-visit-exp")).count(), 0, "満額の間は経験値の知らせを出さない");
     await pressA(page);
     await page.waitForFunction(() => window.__remake.state.slot === 1, null, { timeout: 30000 });
     assert.equal(await page.locator(t("vt-visit-exp-cancel")).count(), 0);
@@ -7083,8 +7081,8 @@ await suite(suiteName, async (runCheck) => {
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
       assert((await card.innerText()).includes(text), id);
-      assert.doesNotMatch(await card.innerText(), /体力\s*[+＋−-]\s*\d/, `${id}: 体力の数字は出さない（STN03）`);
-      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問 +40EXP");
+      assert.doesNotMatch(await card.innerText(), /体力\s*[+＋−-]\s*\d|EXP|\d+%/, `${id}: 体力と経験値の数字は出さない（STN03・STN04）`);
+      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問ボーナス");
       else assert.equal(await card.locator(t("vt-visit-first")).count(), 0, id);
       if (id === "naru") assert.equal(await card.locator(t("vt-visit-exp")).count(), 0, "4日前の訪問は数えない");
       const { height, y } = await card.boundingBox();
@@ -7093,8 +7091,7 @@ await suite(suiteName, async (runCheck) => {
     }
     assert(heights.every(([h, y]) => h === heights[0][0] && y === heights[0][1]), "行き先を替えても札の高さと位置が変わらない");
     const preview = card.locator(t("vt-visit-exp"));
-    assert.match(await preview.innerText(), /4回目.*80%/);
-    assert.equal(await preview.getAttribute("data-reduced"), "true");
+    assert.match(await preview.innerText(), /^経験値が少なめ/);
     await preview.tap();
     const help = page.locator(".vt-visit-help");
     await help.getByText(/今日を含む4日間/).waitFor();
@@ -7127,7 +7124,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator('.vt-pin[aria-current="true"]').getAttribute("data-spot"), "c_station");
     // 満額に戻る日が異なる場所でも、知らせるのは今回の減額だけ。
     await page.locator('.vt-pin[data-spot="cafe"] .vt-pin-hit').evaluate(node => node.click());
-    assert.match(await preview.innerText(), /4回目.*80%/);
+    assert.match(await preview.innerText(), /^経験値が少なめ/);
     await pressA(page);
     const go = page.locator(t("vt-visit-exp-go"));
     await go.waitFor();

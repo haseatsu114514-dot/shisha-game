@@ -68,7 +68,7 @@ function livePin(id, map = liveMap()) {
   return pins ? pins.get(id) : map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
 }
 
-// 体力の増減は数字で出さない（STN01・STN03）。
+// 体力の増減も、もらえる経験値も、数字で出さない（STN01・STN03・STN04）。
 function facilitySummary(pin) {
   if (pin.locked || pin.guide) return "";
   if (pin.id === "kannon" && pin.category === "board") return "心得の盤を開く。時間消費なし";
@@ -79,8 +79,8 @@ function facilitySummary(pin) {
       return !state?.flags?._gym_member ? "入会から半年無料。\n運動で体力がつく。" :
         gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。" : "最大体力は上限到達";
     case "bath": return "体力を回復。刺青OK。";
-    case "aquarium":
-    case "cinema": return pin.growth ? `EXP多め（基本${pin.growth.base}）` : "";
+    case "aquarium": return "水槽を見て回る。";
+    case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
     case "workshop": {
       const piece = kilnPiece(state);
@@ -570,10 +570,12 @@ export function createMapScene(frame) {
     if (!visit || pin.guide || pin.activity) return null;
     if (!visit.count) return visit.first && !pin.off && !pin.closed
       ? el("span.vt-visit-first", { text: visit.first, dataset: { test: "vt-visit-first" } }) : null;
+    if (visit.rate >= 1) return null;
+    // 通いすぎの時だけ言葉で知らせる。回数と倍率は、押して開く説明で見せる。
     const count = visit.count + 1;
     const percent = Math.round(visit.rate * 100);
     return el("button.vt-visit-exp", {
-      type: "button", dataset: { test: "vt-visit-exp", reduced: visit.rate < 1 },
+      type: "button", dataset: { test: "vt-visit-exp" },
       "aria-label": `${FRESHNESS_HELP.period}で${count}回目、基本EXPは${percent}%。数え方を見る`,
       onclick: (event) => {
         event.stopPropagation();
@@ -591,7 +593,7 @@ export function createMapScene(frame) {
           options: [{ label: "地図に戻る", value: true, test: "visit-exp-back" }],
         });
       },
-    }, [`${count}回目　EXP ${percent}%`, el("span", { text: "?", "aria-hidden": "true" })]);
+    }, ["経験値が少なめ", el("span", { text: "?", "aria-hidden": "true" })]);
   }
 
   function renderCard() {
