@@ -369,3 +369,16 @@
   from { scale: 1.6; opacity: 0; }
   60% { scale: .93; opacity: 1; }
 }
+
+/* VSでは本編のコンティニュー用CSSを読まない。決選の間だけ同じ幅640の縦舞台を使う。 */
+.versus #stage:has(#screen > .rf[data-kind="duel"]) {
+  --page-scale: tan(atan2(min(var(--vt-width),560px),640px));
+  width: 640px;
+  height: min(1390px,calc(var(--sv-height) / var(--page-scale)));
+  top: calc(var(--sv-height) / 2);
+  transform: translate(-50%, -50%) scale(var(--page-scale));
+}
+.versus .rf[data-kind="duel"] .rf-skip {
+  font-size: max(24px,calc(12px / var(--page-scale)));
+  min-height: max(74px,calc(44px / var(--page-scale)));
+}
