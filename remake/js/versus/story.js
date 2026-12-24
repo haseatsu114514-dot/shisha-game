@@ -247,18 +247,41 @@ function showSheet(frame, log, resume) {
   frame.root.append(sheet);
   sheet.showModal();
   if (log) {
-    // 全画面解除などで高さが変わっても最新行を保つ。読み返している時は追従しない。
+    // 末尾から丸ごと入る発言を数え、上端が顔と話者名から始まる高さにする。
     let follow = true;
+    const onScroll = () => {
+      follow = rows.scrollHeight - rows.scrollTop - rows.clientHeight < 2;
+      sheet.toggleAttribute("data-earlier", rows.scrollTop > 1);
+    };
     const fit = () => {
-      if (follow) rows.scrollTop = rows.scrollHeight;
-      rows.tabIndex = rows.scrollHeight > rows.clientHeight ? 0 : -1;
+      const saved = rows.scrollTop;
+      rows.style.maxHeight = "";
+      let latest = rows.scrollHeight;
+      if (rows.scrollHeight > rows.clientHeight) {
+        const area = rows.getBoundingClientRect();
+        const last = rows.lastElementChild.getBoundingClientRect();
+        const bottom = last.bottom + parseFloat(getComputedStyle(rows).paddingBottom);
+        const first = [...rows.children].find(line => bottom - line.getBoundingClientRect().top <= area.height);
+        if (first) {
+          rows.style.maxHeight = Math.ceil(bottom - first.getBoundingClientRect().top) + "px";
+        } else {
+          // 一人分でも収まらない長文は、名前から下へ読めるようにする。
+          latest = rows.scrollTop + last.top - area.top;
+        }
+      }
+      rows.scrollTop = follow ? latest : saved;
+      const scrollable = rows.scrollHeight > rows.clientHeight;
+      const needsFocus = scrollable && rows.tabIndex < 0;
+      rows.tabIndex = scrollable ? 0 : -1;
+      if (needsFocus) rows.focus({ preventScroll: true });
+      onScroll();
     };
     fit();
-    if (rows.tabIndex === 0) rows.focus({ preventScroll: true });
-    rows.onscroll = () => { follow = rows.scrollHeight - rows.scrollTop - rows.clientHeight < 2; };
+    rows.onscroll = onScroll;
     if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(fit);
-      observer.observe(rows);
+      observer.observe(frame.root);
+      for (const line of rows.children) observer.observe(line);
     }
   }
 }

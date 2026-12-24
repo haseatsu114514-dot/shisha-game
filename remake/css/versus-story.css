@@ -96,6 +96,14 @@
 }
 .vs-story .vt-sheet .vt-ic { display: block; width: 1.2em; height: 1.2em; }
 .vs-story .vt-sheet header > i { color: var(--vt-gold); }
+.vs-story .vt-sheet[data-earlier] header span::after {
+  content: "↑ 上に続く";
+  margin-left: .6em;
+  font: 700 12px/1 var(--font);
+  letter-spacing: 0;
+  color: var(--vt-gold);
+  white-space: nowrap;
+}
 .vs-story .vt-sheet header button {
   display: flex;
   align-items: center;
