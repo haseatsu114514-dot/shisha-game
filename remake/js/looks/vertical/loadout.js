@@ -1,7 +1,7 @@
 // 「持ち物」の装備選択。通常の縦は候補と操作をそのまま受け取る。
 // 従来の表示経路では pickEquipment の札を同じ形式にして使う。
 import { el } from "../../core/util.js";
-import { DB, img } from "../../core/data.js";
+import { DB } from "../../core/data.js";
 import { state } from "../../core/state.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { coalStock } from "../../core/coal-stock.js";
@@ -10,7 +10,8 @@ import { calmFx, reducedMotion } from "../../daily/growth-fx.js";
 import { formatForChapter } from "../../craft/tournament-format.js";
 import { equipSpecOf, temperatureBands } from "../../craft/temperature-model.js";
 import { equippedRigId, homeRigXp, isOwnedRig, PRO_RIG } from "../../core/home-rig-pick.js";
-import { homeRigFile } from "../../core/scene-art.js";
+import { homeRigImage } from "../../core/scene-art.js";
+import { equippedSkin } from "../../core/tool-skins.js";
 import { equipmentFamilyName, matchingEquipmentStyle } from "../../craft/equipment-style.js";
 
 const SLOT = { bowl: "ハガル", hms: "ヒーマネ", charcoal: "炭", rig: "台" };
@@ -259,9 +260,11 @@ function loadoutView({ choices, back, auto, compare }) {
   }
 
   if (stand) {
-    stand.src = rig.id === PRO_RIG ? modelUrl(PRO_RIG) : img(`ui/scene_props/${homeRigFile(rig.id)}`);
-    stand.alt = modelName(rig);
-    standName.textContent = rig.id === PRO_RIG ? `大会公式・${MODELS.get(PRO_RIG)}` : "使用中の台";
+    const skin = equippedSkin(state, "rig");
+    const official = !skin && rig.id === PRO_RIG;
+    stand.src = official ? modelUrl(PRO_RIG) : homeRigImage(rig.id);
+    stand.alt = skin ? `${rig.name}（${skin.name}）` : modelName(rig);
+    standName.textContent = skin ? `使用中・${skin.name}` : official ? `大会公式・${MODELS.get(PRO_RIG)}` : "使用中の台";
   }
   for (const choice of choices) {
     choice.name.textContent = modelName(choice.item);

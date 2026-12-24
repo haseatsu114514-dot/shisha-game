@@ -15,6 +15,23 @@ export const TOOL_SKINS = Object.freeze({
   koei: { id: "koei", name: "鋼影", tool: "hose", light: "#626d78", base: "#20262d", dark: "#090d12" },
 });
 
+// 同じ限定色の道具は所持を共有する。黒宵は各地のラストワン賞で部位ごとに集める。
+const colorSeries = [
+  ["lilac", "mirage"], ["azure", "seigaiha"], ["ruby", "regalia"], ["aurora", "spectrum"],
+  ["cyan", "peacock"], ["peach", "papillon"], ["lime", "bamboo"], ["gold", "eclipse"],
+].map(([id, mouthpiece]) => ({ id, name: TOOL_SKINS[id].name, rig: id, hose: id, tongs: id, mouthpiece }));
+
+export const TOOL_SERIES = Object.freeze([
+  ...colorSeries,
+  { id: "kokusho", name: "黒宵", rig: "shitsuya", tongs: "kokugen", hose: "koei", mouthpiece: "gensho", handle: "yoikan" },
+]);
+
+export const RIG_SKINS = Object.freeze(Object.fromEntries(TOOL_SERIES.map(({ rig: id }) => {
+  const model = "stand_custom_" + id;
+  const name = id === "shitsuya" ? "漆夜" : TOOL_SKINS[id].name;
+  return [id, { id, name, model, image: "img/ui/served/bare_" + model + ".webp" }];
+})));
+
 const mouthpieceNames = {
   lagoon: "潮のリボン",
   soda: "桃色ソーダ",
@@ -87,9 +104,10 @@ const allTips = { ...MOUTHPIECES };
 for (const pair of Object.values(BOND_MOUTHPIECES)) {
   for (const tip of pair) allTips[tip.id] = tip;
 }
-const allSkins = { ...TOOL_SKINS, ...allTips };
+const allSkins = { ...TOOL_SKINS, ...allTips, shitsuya: RIG_SKINS.shitsuya };
 const knownSkin = id => typeof id === "string" && Object.hasOwn(allSkins, id);
 function skinsFor(tool) {
+  if (tool === "rig") return RIG_SKINS;
   if (tool === "hose" || tool === "tongs") {
     // 道具専用色（tool 持ち）はその道具のカタログにだけ入れる。
     return Object.fromEntries(Object.entries(TOOL_SKINS).filter(([, skin]) => !skin.tool || skin.tool === tool));
@@ -107,6 +125,8 @@ const legacyId = from => from === "kuraudo" ? "rei" : from === "ayatori" ? "saku
 export function ownsSkin(state, id) {
   if (!knownSkin(id)) return false;
   if (state?.flags?._kuji_tool_skins?.unlocked?.[id] === true) return true;
+  // 更新前に限定台くじのラストワン賞を受け取った人も、漆夜を使える。
+  if (id === "shitsuya") return !!state?.owned?.includes("ruby_straight");
   // 以前の贈り物を受け取った人も使える。所持中・装備中のハガルはそのまま。
   const from = allSkins[id].from;
   if (!from) return false;
@@ -143,7 +163,7 @@ function skinInventory(state) {
 export function claimSkin(state, id) {
   if (!knownSkin(id) || ownsSkin(state, id)) return null;
   const skins = skinInventory(state);
-  skins.unlocked[id] = true;
+  (skins.unlocked ??= {})[id] = true;
   return allSkins[id];
 }
 
@@ -200,17 +220,8 @@ export function claimAnySkin(state, id) {
 }
 
 // シリーズは既存の見た目の組み合わせ。所持・装備の記録は道具ごとにだけ持つ。
-export const TOOL_SERIES = Object.freeze([
-  { id: "lilac", name: "夜藤", tongs: "lilac", hose: "lilac", mouthpiece: "mirage" },
-  { id: "azure", name: "宵藍", tongs: "azure", hose: "azure", mouthpiece: "seigaiha" },
-  { id: "ruby", name: "紅玉", tongs: "ruby", hose: "ruby", mouthpiece: "regalia" },
-  { id: "aurora", name: "極光", tongs: "aurora", hose: "aurora", mouthpiece: "spectrum" },
-  { id: "cyan", name: "孔雀", tongs: "cyan", hose: "cyan", mouthpiece: "peacock" },
-  { id: "kokusho", name: "黒宵", tongs: "kokugen", hose: "koei", mouthpiece: "gensho", handle: "yoikan" },
-]);
-
 export function seriesParts(state, series) {
-  const tools = ["tongs", "hose", "mouthpiece"];
+  const tools = ["rig", "tongs", "hose", "mouthpiece"];
   if (series.handle) tools.push("handle");
   return tools.map(tool => {
     const id = series[tool];

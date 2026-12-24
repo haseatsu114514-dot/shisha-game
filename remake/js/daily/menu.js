@@ -433,6 +433,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       const applied = tool === "series" ? equipSeries(owner, id)
         : tool === "handle" ? equipHandleSkin(owner, id) : equipSkin(owner, tool, id);
       if (!applied) return false;
+      if (tool === "rig" || tool === "series") emit("hud");
       SE.select();
       if (saveOk) save();
       return true;

@@ -21,11 +21,11 @@ COLORS = {
     'aurora': ('#763ecc', '#222051', '#dcf7ff', '#50ffe8'),
     'cyan': ('#00aebe', '#024266', '#ffc65c', '#25fbec'),
     'standard': ('#24212b', '#b4b8c6', '#d3d7e3', '#34313d'),
-    'peach': ('#ff92ae', '#c26084', '#ffdcbd', '#facccd'),
+    'peach': ('#ff92ae', '#a13665', '#f9bb7e', '#fff2ec'),
     'mint': ('#18c48d', '#117364', '#e5faf7', '#85f3bf'),
     'orange': ('#f36c19', '#333745', '#ededef', '#fd6a0e'),
-    'lime': ('#acd934', '#2e531d', '#cee186', '#97bf31'),
-    'gold': ('#f3ae27', '#865021', '#ffcd63', '#fcdf96'),
+    'lime': ('#acd934', '#20482a', '#e7d48e', '#aef46e'),
+    'gold': ('#e99a23', '#221d30', '#ffd267', '#1388cf'),
     'koei': ('#20252f', '#14141d', '#d3935e', '#686e81'),
 }
 
@@ -169,19 +169,39 @@ def sleeve(name, base, trim, inlay):
             plate(circle(x, y, 3.3), inlay, z=height, thick=1.7, bevel=.36)
             gem(x, y, 1.9, 1.9, iris, trim, z=height+.65)
         gem(204, -6, 6.7, 5, inlay, trim, z=12, n=4)
-    elif name in ('orange', 'lime', 'gold', 'peach', 'mint'):
-        if name == 'orange':
-            for dx in (-8, 0, 8):
-                band(204+dx, 5, 11.65, inlay)
-        elif name == 'lime':
-            for dx in (-9, 9):
-                band(204+dx, 4, 11.84, inlay)
-        elif name == 'gold':
-            for i in range(-5, 6):
-                band(204+2.1*i, 1.7, 11.4, trim)
-        else:
-            for i in range(-2, 3):
-                band(204+4.6*i, 4.4, 11.3+.16*abs(i), inlay if i else trim)
+    elif name == 'peach':
+        # 金の縁で囲んだ白蝶。下翅の先を丸め、中心に花芯のような石を留める。
+        rose = metal('Rose', '#fe6b9e', .23, .42)
+        for side in (-1, 1):
+            for y, mat in [(1, inlay), (-.78, rose)]:
+                wing = path((0, 0), (2, 7, 8, 11, 12, 10), (12, 3, 9, -1, 0, 0))
+                pts = [(204+side*x, y*v) for x, v in wing]
+                plate(pts, mat, z=10.6, thick=2, bevel=.44)
+                line(pts, trim, z=11.6, r=.52, loop=True)
+            plate(circle(204+side*8, 5, 1.8), rose, z=11.8, thick=1, bevel=.4)
+        gem(204, 0, 2.4, 5.8, rose, trim, z=11.7, n=6)
+    elif name == 'lime':
+        for dx in (-11, 11):
+            band(204+dx, 2.5, 11.68, trim)
+        line(path((193, -8), (198, -1, 205, 3, 213, 5)), trim, z=11.3, r=.74)
+        for x, y, dx, dy in [(198, -3, 1, 12), (202, 0, 12, -7), (205, 2, 8, 9)]:
+            leaf = path((x, y), (x+dx*.5-dy*.4, y+dy*.5+dx*.4, x+dx, y+dy, x+dx, y+dy),
+                        (x+dx*.48+dy*.4, y+dy*.48-dx*.4, x, y, x, y))
+            plate(leaf, inlay, z=11.25, thick=1.5, bevel=.36)
+            line([(x, y), (x+dx*.8, y+dy*.8)], trim, z=12.1, r=.29)
+    elif name == 'gold':
+        # 砂金トングと同じ青い軸に、日食をかたどった黒い文字盤を重ねる。
+        gear = [(204+r*cos(tau*i/48), r*sin(tau*i/48))
+                for i in range(48) for r in [11.8 if i % 4 in (1, 2) else 9.1]]
+        plate(gear, trim, z=10.75, thick=2.3, bevel=.36)
+        plate(circle(204, 0, 7.35), base, z=11.85, thick=1.8, bevel=.51)
+        gem(204, 0, 4.1, 4.1, inlay, trim, z=12.8)
+    elif name == 'orange':
+        for dx in (-8, 0, 8):
+            band(204+dx, 5, 11.65, inlay)
+    elif name == 'mint':
+        for i in range(-2, 3):
+            band(204+4.6*i, 4.4, 11.3+.16*abs(i), inlay if i else trim)
     elif name == 'koei':
         for dx in (-6, 6):
             band(204+dx, 6, 11.5, base)

@@ -22,6 +22,13 @@ const INLAY = {
     <path fill="#7744d6" d="M-6 13L3-5L-3 11Z"/>`,
   cyan: `<path d="M0-14C-27 18 27 18 0-14Z"/><ellipse cy="1" rx="5.6" ry="7.6" fill="#0ce6cc"/>
     <ellipse cy="2" rx="3.8" ry="5" fill="#181369"/>`,
+  peach: `<path fill="#fff2ec" d="M0 2Q-12 2-10-11Q-2-9 0 0Q2-9 10-11Q12 2 0 2Z"/>
+    <path fill="#ff94ae" d="M0 1Q-13-1-8 10Q-2 11 0 1Q13-1 8 10Q2 11 0 1Z"/>
+    <ellipse rx="2" ry="6"/>`,
+  lime: `<path d="M-10 12Q-3-2 10-9L-2 4L-7 12Z"/>
+    <path fill="#bdff7d" d="M-5 5Q-11-3-4-10Q0-2-5 5M-3 4Q4-1 10 8Q1 9-3 4M1-2Q0-12 9-14Q10-7 1-2Z"/>`,
+  gold: `<circle r="8"/><circle r="8.6" fill="none" stroke="#ffda76" stroke-width="4.5" stroke-dasharray="3.4 3.35"/>
+    <circle r="5.6" fill="#221d30"/><circle r="3.3" fill="#19aeff"/>`,
   koei: `<path d="M-12-10H12V-6H-12ZM-12 6H12V10H-12Z"/>
     <path fill="#8c9cab" d="M-12-3H12V3H-12Z"/>`,
 };
@@ -33,15 +40,21 @@ const FOIL = {
   azure: `<path d="M-13-7C-4 3 4-17 13-7M-13 1C-4 11 4-9 13 1M-13 9C-4 19 4-1 13 9"
     stroke="#bdfcff" stroke-width="4" fill="none"/>`,
   aurora: `<path d="M-12-16L12-4M-12-6L12 6M-12 4L12 16" stroke="#e1fcff" stroke-width="4"/>`,
+  peach: `<path fill="#fff2ec" d="M0-2C-13-17 13-17 0-2C11-15 17-2 2 1C18 10 1 17 0 3C-1 17-18 10-2 1C-17-2-11-15 0-2Z"/>
+    <circle r="3" fill="#ffca69"/><path fill="#a13665" d="M-7-13Q-9-22 1-24Q1-16-7-13M7 13Q9 22-1 24Q-1 16 7 13"/>`,
+  lime: `<path fill="#20482a" d="M-12-11H12V-2H-12ZM0-2Q-12 6-7 21Q1 15 0-2M0-2Q1 14 10 17Q11 7 0-2"/>
+    <path fill="#ffe29a" d="M-12-8H12V-5H-12Z"/>`,
+  gold: `<path fill="#221d30" d="M-12-11H12V11H-12Z"/><path fill="#ffda76" d="M-12-16H12V-13H-12ZM-12 13H12V16H-12Z"/>
+    <circle r="8" fill="#ffda76"/><circle r="5.5" fill="#221d30"/><circle r="3" fill="#19aeff"/>`,
 };
 
 // 金具の上には描かない。卓上では Blender の透過ホースそのもの、手元では原画の輪郭で切り抜く。
 function inlay(id, skin, placements, scale = 1, portrait = false) {
   const mark = INLAY[skin.id];
   if (!mark || !placements) return "";
-  const warm = ["ruby", "cyan", "koei"].includes(skin.id);
+  const warm = ["ruby", "cyan", "koei", "peach", "lime", "gold"].includes(skin.id);
   const metal = warm ? ["#794627", "#fff0ad", "#da8a35"] : ["#455578", "#ffffff", "#a2cdfa"];
-  const enamel = ["ruby", "koei"].includes(skin.id) ? "#13111c" : skin.dark;
+  const enamel = ["ruby", "koei", "gold"].includes(skin.id) ? "#13111c" : skin.dark;
   const clip = portrait ? `clip-path="url(#${id}-clip)"` : `mask="url(#${id}-alpha)"`;
   return `<defs>
     ${portrait ? "" : `<mask id="${id}-alpha" mask-type="alpha"><use href="#${id}-tube"/></mask>`}

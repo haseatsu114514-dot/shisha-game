@@ -6,6 +6,7 @@ import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
 import { imgFileUrl } from "./img-file.js";
 import { rigProjection, servedArt, servedPart } from "../craft/served-art.js";
 import { pickHomeRigId, SUMI_RIG, PRO_RIG } from "./home-rig-pick.js";
+import { equippedSkin } from "./tool-skins.js";
 
 // Blenderの透過PNG原寸と不透明部分の外接矩形。背景・ショップ・くじで同じ絵を使う。
 function standArt(file, width, crop) {
@@ -21,12 +22,13 @@ const tournamentRigs = positions => positions.map(([x, y, h]) => ({
 const customStand = owned => ({
   owned, ...standArt(`shisha_home_${owned}.png`, 457, [18, 23, 421, 1060]), h: 187,
 });
+const CUSTOM_STAND = customStand("stand_custom");
 const HOME_SCENE_PROPS = [
   { owned: SUMI_RIG, ...TABLETOP_STAND, h: 99 },
   { owned: "home_rig_pro", ...TOURNAMENT_STAND, h: 218 },
   { owned: "stand_walnut", ...standArt("shisha_home_stand_walnut.png", 442, [27, 23, 388, 1061]), h: 197 },
   { owned: "stand_stainless", ...standArt("shisha_home_stand_stainless.png", 421, [26, 22, 369, 1058]), h: 208 },
-  customStand("stand_custom"),
+  CUSTOM_STAND,
   customStand("stand_custom_melty"),
   customStand("stand_custom_tosu"),
   customStand("stand_custom_engraved"),
@@ -34,6 +36,17 @@ const HOME_SCENE_PROPS = [
 /** 自宅・撮影小道具で共通の台の絵（assets/ui/scene_props 内）。 */
 export function homeRigFile(id) {
   return HOME_SCENE_PROPS.find(prop => prop.owned === id)?.file || null;
+}
+
+// 使用中の台にだけスキンを重ねる。撮影小道具や商品一覧は元の絵を参照する。
+function displayedRig(prop) {
+  const skin = prop.owned !== SUMI_RIG && equippedSkin(state, "rig");
+  return skin ? { ...CUSTOM_STAND, owned: prop.owned, model: skin.model, image: skin.image } : prop;
+}
+
+export function homeRigImage(id) {
+  const prop = HOME_SCENE_PROPS.find(p => p.owned === id);
+  return prop ? propUrl(displayedRig(prop)) : null;
 }
 
 const isHome = (url) => /^bg_home(?:_(?:overcast_)?(?:day|night))?\.png$/.test(sceneFile(url));
@@ -47,7 +60,7 @@ const isPhotoRoom = url => /\/backgrounds\/photo2?\//.test(url);
 
 // 寝る前の一服だけホースと装備を重ねる。展示・通常の自室では未装着のまま。
 function assembledHomeRig(prop, placement) {
-  const stem = { [SUMI_RIG]: "tabletop", [PRO_RIG]: "pro" }[prop.owned] || prop.owned;
+  const stem = prop.model || { [SUMI_RIG]: "tabletop", [PRO_RIG]: "pro" }[prop.owned] || prop.owned;
   const { tray, width, center, size, px } = rigProjection(stem);
   // 正射影では片側のホースの分まで含めて軸が中央にある。左右の余白は詰めない。
   const parts = ["bowl", "hms"].map(slot => {
@@ -61,7 +74,7 @@ function assembledHomeRig(prop, placement) {
   const top = Math.min(...parts.map(p => p.bounds[1]));
   const height = bottom - top;
   const h = stem === "tabletop" ? 212 : Math.round(prop.h * height / px / (tray + 3.85));
-  return { ...prop, ...placement, h, image: servedArt(`served_${stem}`), held: servedArt(`held_${stem}`),
+  return { ...prop, ...placement, h, model: stem, image: servedArt(`served_${stem}`), held: servedArt(`held_${stem}`),
     size: [width, 1000], crop: [0, top, width, height], ratio: width / height, parts };
 }
 
@@ -236,12 +249,12 @@ function propsFor(url, { homeRigs = true } = {}) {
     const displayed = owned.includes(equipped) ? equipped : owned.at(-1);
     const id = isHomeShisha(url) ? pickHomeRigId(owned, equipped) : displayed;
     const prop = items.find(p => p.owned === id);
-    return prop ? [roomPlacement(prop, url)] : [];
+    return prop ? [roomPlacement(displayedRig(prop), url)] : [];
   }
   return (SCENE_PROPS[sceneFile(url)] || []).filter((p) => available.has(p.file));
 }
 const propUrl = p => p.image || img(`ui/scene_props/${p.file}`);
-const homeRigKey = props => props.flatMap(p => [p.owned, ...(p.parts || []).map(part => part.id)]).join(",");
+const homeRigKey = props => props.flatMap(p => [p.owned, p.model, ...(p.parts || []).map(part => part.id)]).filter(Boolean).join(",");
 export function sceneArtUrls(url, options) {
   if (!url) return [];
   const film = cinemaFilm(url);
@@ -335,6 +348,7 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
         node.append(layer);
       }
       if (p.owned) node.dataset.homeRig = p.owned;
+      if (p.model) node.dataset.rigModel = p.model;
       svg.append(node);
     } else node = picture(propUrl(p), p.x - width / 2, p.y - p.h, width, p.h);
     node.classList.add("scene-prop");

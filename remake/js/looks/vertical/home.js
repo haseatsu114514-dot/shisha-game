@@ -16,7 +16,6 @@ import { ownRecipeWithLeaves } from "../../core/own-recipes.js";
 import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
-import { rigModelName } from "./craft/rig-model.js";
 import { mountDeskMouthpiece } from "./craft/hose.js";
 import { addHomeWindowRain, lightHomeRig } from "./home-light.js";
 import { icon } from "./frame.js";
@@ -141,7 +140,8 @@ export function createHomeScene(frame) {
     const hose = equippedSkin(state, "hose");
     const tip = equippedSkin(state, "mouthpiece");
     const handle = equippedHandleSkin(state);
-    const sig = [url, hose?.id, tip?.id, handle?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
+    const skin = equippedSkin(state, "rig");
+    const sig = [url, hose?.id, tip?.id, handle?.id, skin?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
@@ -149,7 +149,7 @@ export function createHomeScene(frame) {
     if (rig) {
       lightHomeRig(rig, false, hose);
       addHomeWindowRain(rig.ownerSVGElement);
-      const name = rigModelName({ mode: "home", equip: { rig: rig.dataset.homeRig } });
+      const name = rig.dataset.rigModel;
       mountDeskMouthpiece(rig.querySelector("image[data-held]"), name, tip, handle);
       gear = servingGear(name, { equip: state.equip });
       gearName.textContent = gear.label;

@@ -12,7 +12,7 @@ import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { RAMUNE, giveRamune } from "../core/ramune.js";
-import { TOOL_SKINS, MOUTHPIECES, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
+import { TOOL_SKINS, RIG_SKINS, MOUTHPIECES, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
 import { SE } from "../core/audio.js";
@@ -125,7 +125,7 @@ const noted = (prize) => prize.dupCash == null && prize.dupTicket == null ? priz
 
 /** ラストワン賞の付与。新箱はスキン（NIGHTSIDE「黒宵」）、引き途中の旧箱は従来の装備＋経過措置で新スキンも併せて渡す。
  * スキンは二つ持てないので、取得済みなら代替金（旧ラストワンの売値と同額）を渡す。経過措置分に代替金は出さない。
- * 限定台くじの台は現行の装備ラストワンのまま（スキン化は未決定）。 */
+ * 限定台くじは、従来の紅玉ストレートに台の外観「漆夜」を添える。 */
 function grantLastOne(g, box, price) {
   const lo = box.lastOne;
   if (!lo || box.lastOneGranted) return [];
@@ -140,7 +140,10 @@ function grantLastOne(g, box, price) {
     claimAnySkin(state, lo.skinId);
     return [{ ...lo }];
   }
-  const extras = [withDupe(lo, grant(lo, price))];
+  // 旧所持者の判定があるため、機材を所持品へ追加する前に外観を記録する。
+  const skin = lo.equipId === "ruby_straight" && claimAnySkin(state, "shitsuya");
+  const award = skin ? { ...lo, desc: lo.desc + ` 台の外観「${skin.name}」も手に入れた。` } : lo;
+  const extras = [withDupe(award, grant(lo, price))];
   const current = DB.kuji.grades[g.id]?.lastOne;
   if (current?.type === "skin" && claimAnySkin(state, current.skinId)) extras.push({ ...current });
   return extras;
@@ -289,9 +292,10 @@ function showLineup(g, box, initial) {
     const skins = rank === "A" ? g.aSkins : rank === "B" ? g.bMouthpieces : null;
     if (skins?.length) {
       const tips = rank === "B";
+      const tools = skins.every(id => RIG_SKINS[id]) ? "ホースとトング、台" : "ホースとトング";
       const next = tips ? nextMouthpiece(state, g) : nextToolSkin(state, g);
       items.unshift(el(tips ? "div.kuji-mouthpieces" : "div.kuji-skins", [
-        el("b", { text: tips ? "B賞限定　マウスピースの着せ替え" : "A賞限定　ホースとトングのスキン" }),
+        el("b", { text: tips ? "B賞限定　マウスピースの着せ替え" : `A賞限定　${tools}のスキン` }),
         ...skins.map((id, i) => {
           const skin = tips ? MOUTHPIECES[id] : TOOL_SKINS[id];
           const received = ownsSkin(state, id);
@@ -511,7 +515,8 @@ function openKujiGuide({ g, box }) {
   }
   if (g.aSkins?.length) {
     const names = g.aSkins.map(id => `「${TOOL_SKINS[id].name}」`).join("、");
-    lines.push(paragraph(`このくじでA賞を引くと、${names}の順に限定色が1色ずつもらえる。各色一度だけ。持ち物の「シーシャ用品」でホースとトングを別々に着せ替えられる。性能は変わらない。`));
+    const tools = g.aSkins.every(id => RIG_SKINS[id]) ? "ホースとトング、台の外観" : "ホースとトング";
+    lines.push(paragraph(`このくじでA賞を引くと、${names}の順に限定色が1色ずつもらえる。各色一度だけ。持ち物の「シーシャ用品」で${tools}を別々に着せ替えられる。性能は変わらない。`));
   }
   if (g.bMouthpieces?.length) {
     lines.push(paragraph(`このくじでB賞を引くたびに、景品と一緒にマウスピースが1つもらえる。全${g.bMouthpieces.length}種類、各1回まで。持ち物の「シーシャ用品」で見た目だけを変えられる。`));

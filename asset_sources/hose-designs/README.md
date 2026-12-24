@@ -10,13 +10,16 @@
 | ![紅玉](../../remake/img/hoses/ruby.webp) | 紅玉と黒い爪留め | 紅玉 | 紅の王冠 |
 | ![極光](../../remake/img/hoses/aurora.webp) | 極光の風切羽 | 極光 | 陽炎 |
 | ![孔雀](../../remake/img/hoses/cyan.webp) | 孔雀の七宝の尾羽 | 孔雀 | 孔雀の宮 |
+| ![白桃](../../remake/img/hoses/peach.webp) | 桜の花びらと白蝶 | 白桃 | 花蝶 |
+| ![若草](../../remake/img/hoses/lime.webp) | 若竹の節と笹の葉 | 若草 | 若竹 |
+| ![砂金](../../remake/img/hoses/gold.webp) | 青い軸受けと黒い日輪の歯車 | 砂金 | 黒陽 |
 | ![黒宵](../../remake/img/hoses/koei.webp) | 鋼影の黒鋼と真鍮の環 | 黒弦 | 玄晶（ハンドルは宵環） |
 
 単品は無地のまま、金具の形と色だけを変える。
 
-| 標準 | 白桃 | 柚葉 | 蜜柑 | 若草 | 砂金 |
-| --- | --- | --- | --- | --- | --- |
-| ![標準](../../remake/img/hoses/standard.webp) | ![白桃](../../remake/img/hoses/peach.webp) | ![柚葉](../../remake/img/hoses/mint.webp) | ![蜜柑](../../remake/img/hoses/orange.webp) | ![若草](../../remake/img/hoses/lime.webp) | ![砂金](../../remake/img/hoses/gold.webp) |
+| 標準 | 柚葉 | 蜜柑 |
+| --- | --- | --- |
+| ![標準](../../remake/img/hoses/standard.webp) | ![柚葉](../../remake/img/hoses/mint.webp) | ![蜜柑](../../remake/img/hoses/orange.webp) |
 
 ## 造形の記録
 

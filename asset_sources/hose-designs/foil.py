@@ -72,6 +72,32 @@ def foil(name, spline, base, trim, inlay):
             for a in (.28, 2.86):
                 strip(x+3.5, inlay, lambda t: 12*(1-t*t)**.5, r=8.54, a0=a-.68, arc=1.36)
                 strip(x+3.5, base, lambda t: 7*(1-t*t)**.5, r=8.66, a0=a-.38, arc=.76)
+        elif name == 'peach':
+            # 白い五弁の桜とこぼれる紅い花びら。花の中心に金箔を置く。
+            for a in (.36, 2.82):
+                for i in range(5):
+                    p = i*tau/5
+                    strip(x+4.6*cos(p), inlay, lambda t: 5.5*(1-t*t)**.5,
+                          a0=a+.49*sin(p)-.31, arc=.62)
+                strip(x, trim, lambda t: 5*(1-t*t)**.5, r=8.52, a0=a-.29, arc=.58)
+                for side in (-1, 1):
+                    strip(x+side*18, base, lambda t: 6*(1-t*t), lambda angle: 6*sin(angle-a),
+                          a0=a+side*.32-.5, arc=1)
+        elif name == 'lime':
+            strip(x, base, 8)
+            strip(x, trim, 2.6, r=8.52)
+            for a in (.33, 2.86):
+                for side in (-1, 1):
+                    strip(x+15, base, lambda t: 10*(1-t*t), lambda angle: side*18*sin(angle-a),
+                          a0=a+side*.49-.48, arc=.96)
+        elif name == 'gold':
+            strip(x, base, 19)
+            for side in (-1, 1):
+                strip(x+side*12, trim, 2.3)
+            for a in (.33, 2.86):
+                strip(x, trim, lambda t: 16*(1-t*t)**.5, r=8.52, a0=a-.84, arc=1.68)
+                strip(x, base, lambda t: 11*(1-t*t)**.5, r=8.64, a0=a-.56, arc=1.12)
+                strip(x, inlay, lambda t: 6*(1-t*t)**.5, r=8.76, a0=a-.32, arc=.64)
         elif name == 'koei':
             strip(x, base, 18)
             strip(x, trim, 3.5, r=8.55)

@@ -3,7 +3,7 @@ import { TOOL_SERIES, TOOL_SKINS, seriesParts } from "../../core/tool-skins.js";
 import { hosePreview } from "./hose-preview.js";
 import { tongPreview } from "./craft/heat-tongs.js";
 
-const labels = { hose: "ホース", tongs: "トング", mouthpiece: "マウスピース", handle: "ハンドル" };
+const labels = { rig: "台の外観", hose: "ホース", tongs: "トング", mouthpiece: "マウスピース", handle: "ハンドル" };
 
 function partRow({ tool, skin, owned, equipped }) {
   const art = el("div.vt-series-art");
@@ -12,7 +12,7 @@ function partRow({ tool, skin, owned, equipped }) {
   else art.append(el("img", { src: skin.image, alt: "", draggable: "false" }));
   const status = equipped ? "equipped" : owned ? "owned" : "missing";
   return el("li", { dataset: { tool, status } }, [
-    art, el("div", [el("small", { text: labels[tool] }), skin.name]),
+    art, el("small", { text: labels[tool] }), el("b", { text: skin.name }),
     el("span", { text: equipped ? "装備中" : owned ? "所持" : "未入手" }),
   ]);
 }

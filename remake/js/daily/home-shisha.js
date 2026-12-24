@@ -5,8 +5,8 @@ import { gainFlavorExperience, masteryLabel } from "../core/flavor-mastery.js";
 // くつろいで好きに組む場（HSN04）: 組み合わせて味の特徴を覚え、気に入った一杯はオリジナルレシピに残せる（RCP01）。
 // サンプルレシピと同じ配合になっても、発見や気づきは出さない（RCE08。正解に着いたように見せない）。
 // 育つのは配合したフレーバーの熟練度だけ。ステータスは増えず、基本の消費体力は24。
-import { homeRigFile } from "../core/scene-art.js";
-import { DB, img } from "../core/data.js";
+import { homeRigImage } from "../core/scene-art.js";
+import { DB } from "../core/data.js";
 import { state, save } from "../core/state.js";
 import { growthLesson, LESSON_TUNING, shishaStamina } from "../core/growth-effects.js";
 import { addStamina, staminaAfter, maxStamina } from "../core/stats.js";
@@ -427,9 +427,9 @@ export async function runHomeShisha({ eve = false } = {}) {
     const how = await modal({ title: "寝る前の家シーシャ", className: "home-shisha-dialog",
       verticalSheet: { home: { mode: "setup", name: rig.name, cost, rain } },
       body: () => {
-        const rigArt = homeRigFile(rig.id);
+        const rigArt = homeRigImage(rig.id);
         return el("div.home-shisha-setup", [
-          rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
+          rigArt ? el("img", { src: rigArt, alt: "" }) : null,
           el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
             el("small", { dataset: { test: "home-shisha-cost" }, text: cost }),
             rain ? el("small.home-shisha-rain", { dataset: { test: "home-shisha-rain" }, text: rain }) : null]),
