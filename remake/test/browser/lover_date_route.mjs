@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { suite, assertFits } from "./support.mjs";
 import { onlyPart } from "./part.mjs";
 
-async function prepare(page, id = "mashiro", legacy = false) {
+async function prepare(page, id = "tsumugi", legacy = false) {
   page.setDefaultTimeout(30000);
   await page.evaluate(async ({ id, legacy }) => {
     window.D = { core: await import("./js/core/state.js"), ch1: await import("./js/chapters/ch1.js"),
@@ -38,19 +38,18 @@ await suite("lover-date-route", async check => {
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [mode, options] of modes) {
     const press = (page, selector) => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
-    for (const id of ["mashiro", "tsumugi", "minto", "rio", "ageha", "hiyori"]) {
+    for (const id of ["tsumugi", "minto", "rio", "ageha", "hiyori"]) {
       await check(`${mode}-${id}-saved-lover-ui`, async page => {
-        await prepare(page, id, id === "mashiro");
+        await prepare(page, id, id === "tsumugi");
         await page.evaluate(() => {
           // resumeGame installs production hooks synchronously; instrument AFTER that.
           D.ch1.resumeGame();
-          const enter = D.vn.hooks.onEnter, choose = D.vn.hooks.onChoice, line = D.vn.hooks.onLine;
+          const enter = D.vn.hooks.onEnter, choose = D.vn.hooks.onChoice;
           D.vn.hooks.onEnter = (id, dlg) => {
             enter?.(id, dlg); D.events.push(id);
             D.vn.vnTest.turbo = !id.startsWith("remake_date_");
           };
           D.vn.hooks.onChoice = (...args) => { choose?.(...args); D.choices.push({ scene: args[0], text: args[4]?.text }); };
-          D.vn.hooks.onLine = (id, item) => { line?.(id, item); if (id.startsWith("remake_date_") && item.speaker === "mashiro") D.lines.push(item.text); };
         });
         await page.locator(".map:not(.done)").waitFor();
         const received = await page.evaluate(id => {
@@ -62,7 +61,7 @@ await suite("lover-date-route", async check => {
         await press(page, `[data-test="lime-chat-${id === "minto" ? "minto_private" : id}"]`);
         await page.locator('[data-test="reply-0"]:not([disabled])').waitFor();
         await assertFits(page, ".lime-actions .lime-reply");
-        if (id === "mashiro") await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-mashiro-invitation.png` });
+        if (id === "tsumugi") await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-tsumugi-invitation.png` });
         await press(page, '[data-test="reply-0"]');
         await press(page, '[data-test="phone-next"]'); await press(page, '[data-test="phone-close"]');
         const booked = await page.evaluate(() => structuredClone(D.core.state.pendingInvite));
@@ -87,14 +86,13 @@ await suite("lover-date-route", async check => {
         const result = await page.evaluate(id => {
           const s = D.core.state, saved = JSON.parse(localStorage.getItem(D.core.SAVE_KEY));
           const before = D.before;
-          const lines = D.lines;
           const repeated = D.phone.deliverMorning({ fixedNight: () => true });
           return { dateCount: D.events.filter(x => x === `remake_date_${id}`).length,
             choices: D.choices.filter(c => c.scene === `remake_date_${id}`),
             lastDate: s.lastDate[id], savedLastDate: saved.lastDate[id], pending: s.pendingInvite,
             pts: s.lovePts[id], beforePts: before.lovePts[id], stats: s.stats, beforeStats: before.stats,
             xp: s.growth?.xp || 0, beforeXp: before.growth?.xp || 0,
-            lines, repeated, inboxCount: s.inbox.filter(i => i.id === `_date_inv_${id}_d4`).length };
+            repeated, inboxCount: s.inbox.filter(i => i.id === `_date_inv_${id}_d4`).length };
         }, id);
         assert.equal(result.dateCount, 1); assert.equal(result.choices.length, 1);
         assert.equal(result.lastDate, 4); assert.equal(result.savedLastDate, 4);
@@ -107,16 +105,14 @@ await suite("lover-date-route", async check => {
         if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled())) {
           assert(result.xp > result.beforeXp, "Paid date EXP missing"); assert.deepEqual(result.stats, result.beforeStats);
         } else assert(result.stats[stat] >= result.beforeStats[stat] + 2, "Paid date reward missing");
-        if (id === "mashiro") {
-          assert(result.lines.some(t => t.includes("僕"))); assert(result.lines.some(t => t.includes("はじめくん")));
-          assert(!result.lines.some(t => /はじめさん|逢縁くん/.test(t)));
+        if (id === "tsumugi") {
           await page.reload();
           await page.locator('[data-test="title-continue"]:not([disabled])').waitFor();
           await page.evaluate(() => { window.__remake.vnTest.turbo = true; window.__remake.craftTest.auto = "good"; });
           await press(page, '[data-test="title-continue"]');
           await page.locator(".map:not(.done)").waitFor();
-          const loaded = await page.evaluate(() => ({ day: window.__remake.state.day, date: window.__remake.state.lastDate.mashiro,
-            pts: window.__remake.state.lovePts.mashiro, pending: window.__remake.state.pendingInvite }));
+          const loaded = await page.evaluate(() => ({ day: window.__remake.state.day, date: window.__remake.state.lastDate.tsumugi,
+            pts: window.__remake.state.lovePts.tsumugi, pending: window.__remake.state.pendingInvite }));
           assert.deepEqual(loaded, { day: 5, date: 4, pts: result.pts, pending: null });
         }
       }, { ...options, reducedMotion: "reduce" });
@@ -178,38 +174,38 @@ await suite("lover-date-route", async check => {
 
     await check(`${mode}-decline-defer-expiry-and-boundaries`, async page => {
       await prepare(page);
-      await page.evaluate(() => { D.phone.deliverMorning(); D.phone.openLime({ sender: "mashiro" }); });
+      await page.evaluate(() => { D.phone.deliverMorning(); D.phone.openLime({ sender: "tsumugi" }); });
       await page.locator('[data-test="reply-2"]').waitFor();
       await press(page, '[data-test="reply-2"]');
-      await press(page, '[data-test="lime-chat-mashiro"]');
+      await press(page, '[data-test="lime-chat-tsumugi"]');
       await page.locator('[data-test="reply-1"]').waitFor();
       await press(page, '[data-test="reply-1"]');
       await press(page, '[data-test="phone-next"]'); await press(page, '[data-test="phone-close"]');
       const result = await page.evaluate(async () => {
-        const s = D.core.state, declined = s.inbox.find(i => i.msg.accept_event === "date_mashiro");
-        const refusal = { result: declined.result, pending: s.pendingInvite, last: s.lastDate.mashiro ?? null, pts: s.lovePts.mashiro };
+        const s = D.core.state, declined = s.inbox.find(i => i.msg.accept_event === "date_tsumugi");
+        const refusal = { result: declined.result, pending: s.pendingInvite, last: s.lastDate.tsumugi ?? null, pts: s.lovePts.tsumugi };
         // 恋人の誘いは恋人全員あわせて4日に1回（LM02）。DAY4に断った誘いの次はDAY8に届く
         s.day = 7; s.slot = 0;
-        const early = D.romance.loverMessages().some(m => m.accept_event === "date_mashiro");
+        const early = D.romance.loverMessages().some(m => m.accept_event === "date_tsumugi");
         s.day = 8; D.phone.deliverMorning();
-        const fresh = s.inbox.find(i => i.id === "_date_inv_mashiro_d8");
+        const fresh = s.inbox.find(i => i.id === "_date_inv_tsumugi_d8");
         s.slot = 2; D.phone.expireInvitations();
-        const expiry = { result: fresh.result, read: fresh.read, last: s.lastDate.mashiro ?? null, pending: s.pendingInvite };
+        const expiry = { result: fresh.result, read: fresh.read, last: s.lastDate.tsumugi ?? null, pending: s.pendingInvite };
         // Representative old accepted reservation without originId/inbox metadata.
-        s.pendingInvite = { event: "date_mashiro", sender: "mashiro", day: 5, slot: 1 };
+        s.pendingInvite = { event: "date_tsumugi", sender: "tsumugi", day: 5, slot: 1 };
         D.phone.expireInvitations();
-        const old = { pending: s.pendingInvite, history: s.inbox.some(i => i.msg.accept_event === "date_mashiro" && i.result === "expired" && i.log.some(l => l.note)) };
+        const old = { pending: s.pendingInvite, history: s.inbox.some(i => i.msg.accept_event === "date_tsumugi" && i.result === "expired" && i.log.some(l => l.note)) };
         const before = JSON.stringify(s), backlog = D.vn.backlog().length, errors = [];
         const log = console.error; console.error = t => errors.push(t);
         try { await D.romance.playDate("unknown_date"); } finally { console.error = log; }
         const missing = { unchanged: before === JSON.stringify(s), lines: D.vn.backlog().length - backlog, errors };
         // ここからは同じ恋人の間隔（絆MAXで5日）だけを見る。共有の4日枠は上で確認済みなので、届いた誘いの履歴を外す
         s.inbox = s.inbox.filter(i => !(i.msg?.lover && i.msg.type === "invitation"));
-        s.day = 8; s.slot = 0; s.lastDate.mashiro = 4; s.loveLevel.mashiro = 5;
-        const maxBefore = D.romance.loverMessages().some(m => m.accept_event === "date_mashiro");
+        s.day = 8; s.slot = 0; s.lastDate.tsumugi = 4; s.loveLevel.tsumugi = 5;
+        const maxBefore = D.romance.loverMessages().some(m => m.accept_event === "date_tsumugi");
         s.day = 9;
-        const maxAfter = D.romance.loverMessages().some(m => m.accept_event === "date_mashiro");
-        const fixed = D.romance.loverMessages({ fixedNight: () => true }).some(m => m.accept_event === "date_mashiro");
+        const maxAfter = D.romance.loverMessages().some(m => m.accept_event === "date_tsumugi");
+        const fixed = D.romance.loverMessages({ fixedNight: () => true }).some(m => m.accept_event === "date_tsumugi");
         s.lovers = ["minto"]; s.day = 6; s.lastDate.minto = 0; s.limeRead.push("_lover_private_account_minto");
         s.loverEventsSeen.push("lover_minto_lv1"); // 誘いが届くのはLv1（初めてのデート）を読んだ恋人だけ（#4440 B-B15）
         const holiday = D.romance.loverMessages().find(m => m.accept_event === "date_minto");

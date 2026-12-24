@@ -94,6 +94,7 @@ for (const region of M.SHOP_STAMP_REGIONS) {
   const EXCLUDED = {
     tonari: "はじめのバイト先",
     ch5_tokyo_mukai: "ムカイさんの店のシフト（働く店）",
+    ch5_dubai_cafe: "カフェ・ランタンのシフト（働く店）",
   };
   const shishaShops = (value, region) => regionSpots(value, region).filter(spot => isUnlocked(spot) && (
     /（シーシャ屋）$/.test(spotDetailLabel(spot)) || ["tokyo", "dubai"].includes(region) && ((spot.cost || 0) > 0 || spot.shift)));
@@ -106,7 +107,7 @@ for (const region of M.SHOP_STAMP_REGIONS) {
     for (const id of extra) assert(Object.hasOwn(EXCLUDED, id), `${region.label}の ${id} は帳面に載せるか、載せない理由を書く`);
     seen.push(...extra);
   }
-  assert.deepEqual(seen.sort(), ["ch5_tokyo_mukai", "tonari"], "帳面の外のシーシャ屋が、実際に地図に出ている");
+  assert.deepEqual(seen.sort(), Object.keys(EXCLUDED).sort(), "帳面の外のシーシャ屋が、実際に地図に出ている");
   for (const [region, id] of [["home", "shishark"], ["dubai", "ch4_dubai_tour_desk"]]) {
     const spot = regionSpots(rich, region).find(s => s.id === id);
     assert(spot && !spot.unavailable, `${id} は会っている保存で来店できる`);

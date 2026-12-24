@@ -271,8 +271,8 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     const extraTry = rankBalance && Math.abs(residual) > .105 ? 1 : 0;
     const pulls = (round === 0 ? 3 : 1) + extraTry;
     const safe=(round===0?3:2)+thermal.makerMixProfile(cs).safePullsBonus;
-    // 客席の経過分・安全回数を超えた吸い出しで傷んだ葉を、そのまま次の調整にも使う。
-    if(format && pulls>safe) leaf.applyLeafDamage(cs.leaf,(pulls-safe)*leaf.leafDamagePerPull(cs));
+    // 客席の経過分・調整の一口・安全回数を超えた吸い出しで減った葉を、そのまま次の調整にも使う。
+    if(format) for(let i=1;i<=pulls;i++) leaf.applyLeafDamage(cs.leaf,leaf.leafDamageForPull(cs,{care:round>0,over:i>safe}));
     const bands=thermal.temperatureBands(cs);
     const range=voteStyle==='sakurai'?attackBand.attackRange(bands):null;
     const target=aim==='attack'?(range.low+range.high)/2:bands.center;

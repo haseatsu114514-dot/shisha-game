@@ -49,7 +49,7 @@ const mocks = {
   "core/util.js": { el: (...a) => new Element(...a), yen: n => `${n}円` },
   "core/data.js": { DB: { recipes: [] }, bgUrl: x => x, sceneBg: () => ({}), faceIconUrl: noop, displayName: noop, portraitInfo: noop },
   "core/ui.js": { showScreen: (_, node) => screen.replaceChildren(node), setBg: async () => { backgrounds++; if (transitionRelease) await transitionRelease.promise; },
-    retire: n => n.classList.add("done"), uiArtReady: noop, storeLogosReady: noop, warmUiArt: noop, imageReady: yes, layers: { fx: new Element() }, toast: t => toasts.push(t),
+    retire: n => n.classList.add("done"), uiArtReady: noop, storeLogosReady: noop, imageReady: yes, layers: { fx: new Element() }, toast: t => toasts.push(t),
     loadingNotice: () => ({}), withSceneLoading: (task) => task },
   // The map's first wait uses the comic loading screen only for players (core/loading.js); this check runs the old small notice.
   "core/loading.js": { comicLoadingRequired: () => false },
@@ -61,24 +61,26 @@ const mocks = {
   "daily/weather.js": { isRainy: noop, weatherOf: () => "sun", tomorrowForecast: () => null },
   "daily/spot-access.js": { spotVisible: yes, spotAvailability: () => ({ ok: true }), freeGuide: noop },
   "daily/spot-hours.js": { spotTimeNote: noop, rioUnavailable: noop },
-  "daily/spot-people.js": { spotPeople: () => [] }, "core/store-logos.js": { hasStoreLogo: noop, storeLogo: noop, storeLogoPinUrl: noop },
+  "daily/spot-people.js": { spotPeople: () => [] }, "core/store-logos.js": { hasStoreLogo: noop, storeLogo: noop, storeLogoPinUrl: noop, storeLogoUrl: noop },
   "daily/map-reveals.js": { newlyRevealedSpots: () => [], startSpotReveal: noop, spotRevealNotice: noop },
-  "daily/facility-icons.js": { createMapFacilityIcon: noop, facilityIconUrl: noop, hasFacilityIcon: noop, FACILITY_SHEET: "fixture" },
+  "daily/facility-icons.js": { createMapFacilityIcon: noop, facilityIconUrl: noop, hasFacilityIcon: noop },
   "daily/next-map.js": { mapArtFor: () => [] },
 };
 const modules = new Map();
-async function moduleAt(id) {
-  if (modules.has(id)) return modules.get(id);
-  let m;
-  if (mocks[id]) m = new vm.SyntheticModule(Object.keys(mocks[id]), function () {
+// 部品は1つずつしか作らず、つなぐのは入口（load）の1回だけ。つなぎ終わる前の部品を渡すと、ファイルを読み終える順番しだいで落ちる
+const moduleAt = (id) => modules.get(id) ?? modules.set(id, createModule(id)).get(id);
+async function createModule(id) {
+  if (mocks[id]) return new vm.SyntheticModule(Object.keys(mocks[id]), function () {
     for (const [k, v] of Object.entries(mocks[id])) this.setExport(k, v);
   }, { context, identifier: id });
-  else m = new vm.SourceTextModule(await fs.readFile(path.join(rootPath, id), "utf8"), { context, identifier: id });
-  modules.set(id, m);
-  await m.link((spec, parent) => moduleAt(path.posix.normalize(path.posix.join(path.posix.dirname(parent.identifier), spec))));
-  return m;
+  return new vm.SourceTextModule(await fs.readFile(path.join(rootPath, id), "utf8"), { context, identifier: id });
 }
-async function load(id) { const m = await moduleAt(id); if (m.status !== "evaluated") await m.evaluate(); return m.namespace; }
+async function load(id) {
+  const m = await moduleAt(id);
+  if (m.status === "unlinked") await m.link((spec, parent) => moduleAt(path.posix.normalize(path.posix.join(path.posix.dirname(parent.identifier), spec))));
+  if (m.status !== "evaluated") await m.evaluate();
+  return m.namespace;
+}
 const core = await load("core/state.js"), travel = await load("daily/station-travel.js"), map = await load("daily/map.js");
 const regions = [{ id: "home", label: "地元・大須／栄", spots: [] }, { id: "widehanga", label: "隣町・柚ヶ谷", spots: [] }];
 const fresh = (money = 1000) => {

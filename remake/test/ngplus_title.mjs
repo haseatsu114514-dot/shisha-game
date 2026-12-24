@@ -104,7 +104,7 @@ function makeFixture(opts = {}) {
     "../core/portrait-mode.js": { portraitOnly: () => false },
     "../core/util.js": { el },
     "../core/img-file.js": { imgFileUrl: (p) => `/img/${p}` },
-    "../core/data.js": { DB: { manifest: {}, gallery: [] }, bgUrl: (id) => `bg:${id}` },
+    "../core/data.js": { DB: { manifest: {} }, bgUrl: (id) => `bg:${id}` },
     "../core/gallery-progress.js": { readGalleryProgress: () => ({ clearedChapters: [] }) },
     "../core/gallery-catalog.js": { galleryEntries: () => [], galleryStats: () => ({ unlocked: 0, rate: 0 }) },
     "../core/ui.js": {

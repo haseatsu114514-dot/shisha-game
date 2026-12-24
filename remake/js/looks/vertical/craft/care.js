@@ -22,14 +22,19 @@ export const careView = {
     const forecast = el("span.sr-only", { role: "status" });
     let care, phase, panel, talk, built = null;
     const live = model => panel?.isConnected && panel.craftStep === model && !panel.closest("[inert]");
-    const swap = coalSwap({ change: n => { if (live(care)) care.select(n); } });
+    const setLid = on => { if (live(care) && care.phase === "coals") care.setLid(on); };
+    const swap = coalSwap({ change: n => { if (live(care)) care.select(n); }, lidTap: () => setLid(!care?.lid?.on) });
     // 葉の持ち。一気に替えて葉が傷んだのが見え、残った赤い葉が最後の点になることにもつながる
     const life = el("span.vtc-care-life", { role: "img", dataset: { test: "vt-care-life" } });
     const pic = el("div.vtc-care-pic", [swap.rig, el("div.vtc-care-state", [life, time]), forecast]);
     const press = act => () => { if (live(care)) act(); };
     // ほかの工程と同じ組み: 左に決める中身、右下に丸い決定
     const plan = el("b"), risk = el("small", { hidden: true, text: "葉が傷む" });
-    const info = el("div.vtc-care-info", [plan, risk]);
+    // 蓋（ロートス系・アマバースト系だけ）。つけないと炭1個分ほど低い
+    const lids = [["蓋をつける", true], ["つけない", false]].map(([text, on]) => el("button", { type: "button", text,
+      dataset: { test: `vt-care-lid-${on ? "on" : "off"}` }, onclick: press(() => setLid(on)) }));
+    const lid = el("div.vtc-care-lid", { role: "group", "aria-label": "蓋", hidden: true }, lids);
+    const info = el("div.vtc-care-info", [plan, risk, lid]);
     const confirm = el("button.vtc-ok.vtc-care-ok", { type: "button", dataset: { test: "vt-care-confirm" }, onclick: press(() => care.confirm()) },
       [el("span.vtc-ok-t", { text: "決定" })]);
     const back = el("button.vtc-care-back", { type: "button", "aria-label": "このまま戻す", dataset: { test: "vt-care-return" }, onclick: press(() => care.choose(false)) },
@@ -51,12 +56,14 @@ export const careView = {
       coach: () => {
         if (!care) return "";
         const { phase, selected, locked } = care;
-        if (phase === "pull") return `今の温度は「${care.current}」`;
+        if (phase === "pull") return care.inside ? `${care.reach}。戻せば葉が残る` : `${care.reach}。吸うと葉が減る`;
         if (care.hit) return care.steadyFire ? "火の番で葉の傷みを半分に抑えたぞ" : "葉が傷んだ。替えるなら少しずつだ";
-        if (locked && !selected) return "そのままだと、熱は落ちていくぞ";
+        const moved = care.lid && care.lid.on !== care.lid.was;
+        if (locked && !selected && !moved) return "そのままだと、熱は落ちていくぞ";
+        if (locked && !selected) return care.lid.on ? "蓋で熱がこもるのを待て" : "熱が逃げるのを待て";
         if (care.steadyFire && !care.supplied) return "火の番で熱が長持ちするぞ";
         if (phase !== "coals") return care.supplied ? `足りない${care.supplied}個は支給の炭だ` : care.fireKeeper ? "焼けのいい炭を選んだな" : "熱が戻るのを待て";
-        if (!selected) return care.ask;
+        if (!selected) return !moved ? care.ask : care.lid.on ? "蓋をつけると、炭1個分ほど上がる" : "蓋がないと、炭1個分ほど下がる";
         return hurts(selected) ? "葉を守るなら数を減らせ" : nextHurts() ? "あと1個替えると葉が傷むぞ" : "金の印が交換後の温度だ";
       },
       thermo: () => care?.thermometer,
@@ -80,6 +87,12 @@ export const careView = {
           for (const node of [back, pull]) setFlag(node, "hidden", phase !== "pull");
           for (const node of [info, confirm]) setFlag(node, "hidden", phase === "pull");
         }
+        if (care.lid) {
+          pic.dataset.lid = care.lid.on ? "on" : "off";
+          pic.dataset.lidWas = care.lid.was ? "on" : "off";
+          lids.forEach((button, i) => { setAttr(button, "aria-pressed", String(care.lid.on === !i)); setFlag(button, "disabled", !!locked); });
+        } else { delete pic.dataset.lid; delete pic.dataset.lidWas; }
+        setFlag(lid, "hidden", !care.lid);
         const choosing = phase === "coals", risky = choosing && nextHurts();
         swap.sync({ count: selected, lock: !!locked, risky });
         setText(plan, care.confirmLabel);

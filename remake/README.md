@@ -409,7 +409,7 @@ node remake/test/browser/lover_milestones.mjs
 node remake/test/browser/lime_appointment_recovery.mjs
 ```
 
-第1章の採用済み店舗ロゴを、マップ看板と入店時の短い表示に使用します。選定・原画・PC/スマートフォン確認は `asset_sources/store-logos/ch1-issue470/README.md`。表示窓は `js/core/store-logos.js`、入店の幕は `js/core/store-arrival.js`。関連確認: `node remake/test/store_logos.mjs` と `node remake/test/navigation_transitions.mjs`。
+第1章の採用済み店舗ロゴを、マップ看板と入店時の短い表示に使用します。選定・原画・PC/スマートフォン確認は `asset_sources/store-logos/ch1-issue470/README.md`。表示窓は `js/core/store-logos.js`、入店の幕は `js/core/store-arrival.js`。関連確認: `node remake/test/store_logos.mjs` と `node remake/test/navigation_transitions.mjs`。縦の地図の看板は、ロゴから切り出した小さい絵（`assets/ui/store_logos/map/`）を使うので、ロゴや切り出し位置を変えたら `python3 remake/tools/build_map_signs.py` で作り直します。
 
 2026-10-11: タイトルは6人18枚をランダム表示（直前と同じキャラを避ける）。起動時は選んだ1枚だけデコード。SKIPの台詞送り25msは維持し、途中の表情とCGのフェードを待つ。SKIPの背景幕は片道140ms。
 

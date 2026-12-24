@@ -139,8 +139,8 @@ const overrides = {
   "stage-fit.js": { syncBackdrop: noop },
   "weather.js": { isRainy: () => false, tomorrowForecast: () => null, rainScene: () => null, weatherOf: () => null, weatherSkyTone: () => "", rainProfile: () => ({ view: "none", place: "none" }), renderWeatherLayer: noop },
   "shop-haze.js": { syncShopHaze: noop },
-  "transitions.js": { cueTransition: noop, createSceneCurtain: () => null, nightToMorning: noop, isCovering: () => false, takeSceneArrival: () => ({ commitArrival: noop }), takeParkedCover: () => null, smokeArt: () => ({}), smokeIn: async () => {}, smokeOut: async () => {}, dateTypeReady: async () => true, plainDateType: noop },
-  "store-logos.js": { hasStoreLogo: () => false, storeLogo: noop, storeLogoPinUrl: () => null, allStoreLogoUrls: () => [] },
+  "transitions.js": { cueTransition: noop, createSceneCurtain: () => null, nightToMorning: noop, isCovering: () => false, takeSceneArrival: () => ({ commitArrival: noop }), smokeArt: () => ({}), smokeIn: async () => {}, smokeOut: async () => {}, dateTypeReady: async () => true, plainDateType: noop },
+  "store-logos.js": { hasStoreLogo: () => false, storeLogo: noop, storeLogoPinUrl: () => null, storeLogoUrl: () => null, allStoreLogoUrls: () => [] },
   "chapter-title-art.js": { chapterTitleArt: () => "title.webp", CHAPTER_TITLE_ART: [] },
   "ui-theme.js": { uiThemeFrame: () => "frame.webp" },
   "module-loading.js": { withLoadingNotice: (p) => p },
@@ -159,7 +159,7 @@ const overrides = {
   "hud.js": { updateHud: noop },
   "reel.js": { mountReel: noop },
   "spot-people.js": { spotPeople: () => [] },
-  "facility-icons.js": { createMapFacilityIcon: () => null, facilityIconUrl: () => "", hasFacilityIcon: () => false, FACILITY_SHEET: "facility-sheet.webp" },
+  "facility-icons.js": { createMapFacilityIcon: () => null, facilityIconUrl: () => "", hasFacilityIcon: () => false },
   "next-map.js": { mapArtFor: () => [] },
   "station-travel.js": { STATION_FARE: 200, WALK_HOME_STAMINA: 10, stationDestinations: () => [], prepareStationTrip: () => null, stationArrival: noop },
   "spots.js": {
@@ -219,7 +219,6 @@ const lockedCafe = { id: "cafe", kind: "spot", label: "喫茶こはく", x: 72, 
 await Promise.all([
   ui.uiArtReady(),
   ui.storeLogosReady(),
-  ui.imageReady("facility-sheet.webp", 2000, { keep: true }),
   ui.imageReady("img/backgrounds/bg_osu_map_day.webp", 2000),
 ]);
 autoResolve = false;

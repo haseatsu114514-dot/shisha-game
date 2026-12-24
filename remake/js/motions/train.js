@@ -80,7 +80,7 @@ function silhouetteUrl(img, color) {
   });
 }
 
-/** 1回の乗車で使う焼き絵（手前列・奥列の階調と、仮装客の影）をそろえる */
+/** 1回の乗車で使う焼き絵（手前列・奥列の階調と、知り合いの影）をそろえる */
 async function bakeFor(P, passengers, available, images) {
   const front = new Map(), back = new Map();
   await Promise.all([...available].map(async (url) => {
@@ -108,17 +108,6 @@ function crowdRow(baked, scale, order, x0, available, overlap = 30) {
     return { g: svg("g", { transform: `translate(${x.toFixed(1)} ${TOP})` }, [bob]), bob };
   });
   return panels.filter(Boolean);
-}
-
-/** 期間中だけ、普通の乗客の後ろに魔女帽子と角の仮装客が混ざる。紫の人影に統一する。 */
-function costumePassengers(P) {
-  return [0, 1].map(i => {
-    const head = svg("path", { d: "M -33 206 Q -38 164 -8 158 Q 34 152 34 193 Q 34 220 17 233 L 19 248 Q 73 264 81 343 L 101 720 H -90 L -71 330 Q -67 263 -20 249 L -19 230 Q -34 220 -33 206 Z", fill: P.mid });
-    const hat = i === 0
-      ? svg("path", { d: "M -73 169 Q -38 159 -29 156 L -4 79 Q 12 111 26 153 Q 56 156 75 170 Q 15 191 -73 169 Z", fill: P.mid })
-      : svg("path", { d: "M -29 175 Q -58 142 -44 126 Q -37 148 -13 160 L 16 159 Q 41 147 46 126 Q 58 147 31 178 Z", fill: P.mid });
-    return svg("g", { class: "train-costume", transform: `translate(${i ? 1790 : 940} 0)` }, [head, hat]);
-  });
 }
 
 /** 揺らさない列には、元の画像のまま同じ3点の階調を一括で適用する。 */
@@ -173,7 +162,6 @@ function carriage(P, id, passengers, available, look = {}, baked = null) {
   const near = crowdRow(baked?.front, front, [[0, false], [1, false], [2, false]], 0, available);
   const panels = [...back, ...near];
   body.push(svg("g", baked ? {} : { filter: `url(#${id}-back)` }, back.map((p) => p.g)));
-  if (passengers.halloween) body.push(...costumePassengers(P));
   if (passengers.cameo) {
     const portrait = PRIVATE_PASSENGERS[passengers.cameo];
     const [left, top, width, height] = portrait.bounds;
@@ -211,7 +199,7 @@ let serial = 0;
 const JOLTS = [0.15, 0.27, 1.05, 1.17];
 const jolt = (t) => JOLTS.reduce((y, j) => (t > j && t < j + 0.3 ? y + 2 * Math.sin(((t - j) / 0.3) * Math.PI) * (1 - (t - j) / 0.3) : y), 0);
 
-/** tone を渡す旧呼出も紫に統一。halloween/cameo は演出確認にも使える。 */
+/** tone を渡す旧呼出も紫に統一。cameo は演出確認にも使える。 */
 export async function a(mid, opts = {}) {
   const owner = state;
   const P = MONO_TRAIN;
@@ -395,7 +383,7 @@ async function prepare(opts) {
   return { passengers, available, images };
 }
 
-/** opts.tone: "day" | "night"（省略で今の時間帯）。halloween/cameo は a と同じ */
+/** opts.tone: "day" | "night"（省略で今の時間帯）。cameo は a と同じ */
 export async function c(mid, opts = {}) {
   const prep = await prepare(opts);
   if (!prep) return;

@@ -101,13 +101,23 @@ OpenTracks の2曲はゲームBGMとして利用可。単体公開や容易に�
 | `bgm_tetsuko_bond.mp3` | Tetsuko Time - Headbutts and Purrs |
 | `bgm_tetsuko_rare.mp3` | Tetsuko Time - Lively, Slowly |
 
+## エンディングテーマ「Smoke Drifts Home」（2026-12-24）
+
+[スタッフロール](../../remake/js/scenes/staff-roll.js)用に OpenAI Sound で生成したインストゥルメンタル。生成したステレオ WAV（48 kHz、112秒）を全編使用。音量を5 dB上げ、MP3（libmp3lame、品質2）へ変換してから `remake/tools/pack_bgm.py` で [bgm_staff_roll.bgm](../../assets/audio/bgm/bgm_staff_roll.bgm) に収録した。配信用の測定値は −18.8 LUFS、真のピーク −1.6 dBTP。ループや切り出しはない。
+
+| 照合対象 | SHA-256 |
+|---|---|
+| 生成時のWAV | `be1ea14d10c50bf4e7b3f3dd534819d47e980e886374608c82f40b9d75a4a025` |
+| パック前のMP3 | `9c4d5075b081970385b45374a77d303578b7c37e1807a5bbf9d96cfcc8e2c4e8` |
+
 ## スタッフロールと再生の照合
 
 [スタッフロールの使用楽曲](../../remake/js/scenes/staff-roll.js) と [本編BGM対応表](../../remake/js/core/story-audio.js) を比較した。対応表の外で鳴る曲は、各機能の再生キーを確認した。ここでの再生先はコード上の指定。
 
 | 再生先・キー | 音源 | 使用楽曲欄 | 照合結果 |
 |---|---|---|---|
-| `title`・`staffRoll` → `title` | Hookah Midnight Loop | 掲載なし | スタッフロール自体が再生する曲。オーナーの Suno 自作曲。 |
+| `title` | Hookah Midnight Loop | 掲載なし | タイトル用。オーナーの Suno 自作曲。 |
+| `staffRoll` → `bgm_staff_roll` | Smoke Drifts Home | エンディングテーマ欄 | 生成元の OpenAI Sound と曲名を表示。 |
 | `judging`・`aftermath`・`tasteDistant` | 票が開くまで／今日の一台、そのあと／香りが遠い夜 | 掲載なし | オーナーの Suno 自作曲。 |
 | `shopHome` → `tonari` | 不明 | 掲載なし | 配布元と曲名が不明。 |
 | `map` → `bgm_map` | Chill lofi inspired | 掲載あり | 第3・5章のmukaiの店番で使用。地図は第1・3章が `dailyCity`、第2章が `yuzugaya`、第4章が `dubai`、第5章が `shopHome`。 |

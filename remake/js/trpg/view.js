@@ -380,8 +380,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     heatMeter.dataset.tier = String(tier);
     heatMeter.setAttribute("aria-valuenow", String(state.heat));
     heatMeter.setAttribute("aria-label", "卓の盛り上がり " + state.heat + "/" + HEAT.max + " · " + HEAT.names[tier]);
-    // 盛り上がりは炎のメーターだけ（文字なし・#2839）。炎は絵文字ではなく絵（CSS）。段の名前は読み上げのラベルに残す。
-    heatMeter.replaceChildren(...[el("span.trpg-heat-label", { "aria-hidden": "true" }),
+    // 盛り上がりは🔥のメーターだけ（文字なし・#2839）。段の名前は読み上げのラベルに残す。
+    heatMeter.replaceChildren(...[el("span.trpg-heat-label", { text: "\u{1F525}", "aria-hidden": "true" }),
       el("span.trpg-heat-pips", { "aria-hidden": "true" }, Array.from({ length: HEAT.max }, (_, i) =>
         el("i", { class: [i < state.heat ? "lit" : "", HEAT.tiers.includes(i + 1) ? "tier" : ""].filter(Boolean).join(" ") }))),
       state.momentum && state.phase !== "ending" ? el("b.trpg-heat-momentum", { text: "勢い＋" + state.momentum, dataset: { test: "trpg-momentum" } }) : null].filter(Boolean));
@@ -912,7 +912,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         el("div.trpg-cover-party", scenario.cast.map(c => {
           const isGm = c.part === "GM", who = name(c.id);
           const roleName = isGm ? GM_TITLE : pcOf(c.id)?.name ?? pcText(c.role).split("／")[0];
-          const pose = portraitBoxStyle(manifest, c.id, { faceFrac: .47, eyeFrac: .32 });
+          const pose = portraitBoxStyle(manifest, c.id, { faceFrac: .43, eyeFrac: .36 });
           return el("div.trpg-cover-person", { style: { "--player": c.color } }, [
             el("span.trpg-cover-person-art", isGm ? gmFace("normal", pose) : iconImage(portrait(c.id), "", pose)),
             el("strong", { text: who, title: who }),

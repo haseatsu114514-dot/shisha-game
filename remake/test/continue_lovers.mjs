@@ -45,7 +45,7 @@ const width = text => [...text].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? .5
 const manifest = JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
 assert.deepEqual(Object.keys(LOVER_CONTINUE_SCRIPTS), ["tsumugi", "minto", "rio", "ageha", "samechan", "mashiro", "hiyori", "noor"]);
 for (const [id, s] of Object.entries(LOVER_CONTINUE_SCRIPTS)) {
-  assert.equal(s.speaker, id); assert.equal(s.duration, 20); assert.equal(s.audio, null); assert.equal(s.id, `lover_${id}`);
+  assert.equal(s.speaker, id); assert.equal(s.duration, 20); assert(!Object.hasOwn(s, "audio")); assert.equal(s.id, `lover_${id}`);
   assert.deepEqual(s.cues.map(c => c.at), [0, 1.8, 4.2, 7, 10.3, 13.6, 16.5]);
   assert(["retry", "quit"].every(k => Array.isArray(s.reactions[k].text) && s.reactions[k].text.length === 1 && s.reactions[k].faces.length > 0 && s.reactions[k].word));
   const { cues } = prepareContinueScript(s, { lossOrdinal: 1 }, { encore: true });

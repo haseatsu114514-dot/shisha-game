@@ -1,9 +1,9 @@
-// Data-level regression test for all seven romance dates.
+// Data-level regression test for hometown dates.
 // Run: node remake/test/lover_dates.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const data = JSON.parse(readFileSync(new URL("../data/lover.json", import.meta.url), "utf8"));
-const ids = ["tsumugi", "minto", "rio", "ageha", "hiyori", "mashiro", "samechan"];
+const ids = ["tsumugi", "minto", "rio", "ageha", "hiyori", "samechan"];
 const allowedStats = new Set(["sense", "charm", "insight", "technique", "guts"]);
 for (const id of ids) {
   const scene = data.dates?.[id];
@@ -20,16 +20,11 @@ for (const id of ids) {
   }
   assert.ok(data.inviteLines?.[id], `${id}: no invitation messages`);
 }
-const mashiro = data.dates.mashiro;
-const dialogue = [mashiro.arrive.text, mashiro.mid.text, mashiro.optA.line, mashiro.optB.line, mashiro.close.text].join("\n");
-assert.ok(dialogue.includes("はじめくん"));
-assert.ok(dialogue.includes("僕"));
-assert.doesNotMatch(dialogue, /わたし|私|はじめさん|逢縁くん/);
-for (const field of ["optA", "optB"]) {
-  assert.match(mashiro[field].text, /ましろちゃん/, `Mashiro date ${field}: Hajime uses her established name`);
-  assert.doesNotMatch(mashiro[field].text, /ましろ(?!ちゃん)/, `Mashiro date ${field}: no bare name in Hajime's speech`);
+assert.deepEqual(Object.keys(data.dates).sort(), [...ids].sort());
+for (const key of ["dates", "inviteLines", "inviteLinesMax", "declineLines"]) {
+  assert(!Object.hasOwn(data[key], "mashiro"), key);
 }
-console.log("OK: all seven romance dates have complete data and Mashiro's voice is consistent");
+console.log("OK: all six hometown dates have complete data");
 
 // 恋人の節目は台詞中のキューも能力の加算元になる。入れ子の分岐を含めて残さない。
 const milestones = JSON.parse(readFileSync(new URL("../../data/dialogue/lover_events.json", import.meta.url), "utf8")).dialogues;
@@ -139,7 +134,7 @@ assert.match(sceneText(mashiroLv3), /紅茶も残るのが好き/);
 assert.match(sceneText(mashiroLv3), /一緒に来てくれる.*僕が重いのを頼むお店/);
 console.log("OK: Mashiro keeps her tea preferences and speaks about her own taste");
 
-// ---- デートの話題（#4030）: 元の台本 → 話題5本を順に → 元へ。毎回同じ会話にしない -------------------------------------
+// ---- デートの話題（#4030）: 元の台本 → 話題6本を順に。毎回同じ会話にしない -------------------------------------
 {
   const { DB } = await import("../js/core/data.js");
   const { dateTopic, advanceDateTopic, dateTopicFlag } = await import("../js/daily/date-scene.js");
@@ -176,8 +171,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     // 壊れた記録は最初の話題として読む
     assert.equal(dateTopic(id, { flags: { [dateTopicFlag(id)]: "x" } }).mid.text, data.dates[id].mid.text);
   }
-  const mashiroTopics = JSON.stringify(data.dates.mashiro.topics);
-  assert.doesNotMatch(mashiroTopics, /わたし|私|はじめさん/, "Mashiro's topics keep her voice");
+  assert.equal(dateTopic("mashiro", { flags: {} }), null);
   assert.match(readFileSync(new URL("../js/daily/romance.js", import.meta.url), "utf8"), /if \(state !== owner \|\| !result \|\| result\.cancelled\) return false;\s*state\.lastDate\[id\] = state\.day;\s*advanceDateTopic\(id, state, venue\)/);
   assert.match(readFileSync(new URL("../js/daily/samechan-date.js", import.meta.url), "utf8"), /advanceDateTopic\("samechan", state, venue\)/);
   console.log("OK: date topics rotate through seven conversations per lover (#4030)");
@@ -194,8 +188,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   const width = s => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 0.5 : 1), 0);
   const own = { minto: "pepermint", rio: "drfookah", samechan: "shishark" };
   const written = Object.keys(data.shortDates || {});
-  // ましろは第3章から東京に住み、地元のデートの誘いが来ない（daily/romance.js の hometownDateOpen）ので書かない（LDS02）
-  assert.deepEqual(written.sort(), ids.filter(id => id !== "mashiro").sort(), "every hometown lover has everyday dates");
+  assert.deepEqual(written.sort(), [...ids].sort(), "every hometown lover has everyday dates");
   assert.equal(SHORT_DATE_CYCLE, 3);
   for (const id of written) {
     assert.ok(ids.includes(id), `${id}: everyday dates only for lovers with dates`);
@@ -235,10 +228,6 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     assert.equal(dateStat(id, null, shortTurn), datePlan(id, shortTurn).short.stat);
     assert.equal(dateStat(id, null, topicTurn), null);
     assert.equal(dateStat(id, "optB", topicTurn), data.dates[id].optB.stat);
-  }
-  // まだ書いていない恋人は、今までどおり話題のデートだけを巡回する
-  for (const id of ids.filter(id => !written.includes(id))) {
-    for (let n = 7; n < 20; n++) assert.equal(datePlan(id, { flags: { [dateTopicFlag(id)]: n } }).kind, "topic", `${id}: topics only`);
   }
   // 画面: 店に着いた一行と短い版の2〜3行。選択肢は無く、能力の加算は1行だけ。店は短い版の店
   setState(newState());

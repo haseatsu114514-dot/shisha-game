@@ -203,7 +203,7 @@ export const MUKAI_RANKS = Object.freeze([
   Object.freeze({ id: "C", stamp: "ばたばた", min: 0, line: "東京の波は速いからな。まあ、慣れるまで焦るな" }),
 ]);
 
-// ---- ドバイのカフェ・ランタン（第4章・将来の第5章拡張用）のデータ ----
+// ---- ドバイのカフェ・ランタン（第4章・第5章）のデータ ----
 // 現地の常連・VIP も、気分を言うだけでフレーバーや系統は名指ししない（#5048。前は prefPool で名指しした）。
 
 export const DUBAI_GUESTS = Object.freeze(Object.fromEntries([

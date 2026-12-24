@@ -47,7 +47,7 @@ assert(apple.center > mint.center && apple.ideal[1] > .85 && apple.ideal[1] < DA
 assert(temperatureBands({ mix: { cardamom: 12 } }).center > temperatureBands({ mix: { rose: 12 } }).center);
 assert(temperatureBands({ mix: { peach: 12 } }).center < mint.center);
 assert(temperatureBands({ mix: { death_by_ice: 12 } }).ideal[1] < mint.ideal[0]);
-for (const [id, t] of [["mango", 1], ["guava", .85], ["rose", 1], ["lychee", 1], ["afsahr_strawberry", .85]]) {
+for (const [id, t] of [["mango", .95], ["guava", .85], ["rose", 1], ["lychee", 1], ["afsahr_strawberry", .85]]) {
   near(temperatureBands({ mix: { [id]: 12 } }).t, t, id);
 }
 near(mint.optimal[0], mint.center - .05 * .7 * mint.totalWidthScale * .84);
@@ -182,10 +182,10 @@ for (const mix of [{ mint: 12 }, { vanilla: 12 }, { death_by_ice: 12 }, { chocol
 // メーカー個性の内訳（オーナー仕様 2026-12-20）。単品では MAKER_SPECS の値がそのまま合成値になる。
 const tuningOf = mix => temperatureBands({ mix }).bandTuning;
 near(tuningOf({ mint: 12 }).centerShift, .010, "AH shifts the center slightly high");
-near(tuningOf({ rose: 12 }).centerShift, .006, "Afsahr shifts a little");
+near(tuningOf({ jasmine: 12 }).centerShift, .006, "Afsahr shifts a little");
 near(tuningOf({ death_by_ice: 12 }).centerShift, 0, "technical makers do not shift");
-near(tuningOf({ chocolate: 12 }).rainbowFactor, .72, "Dobaj rainbow is narrow");
-near(tuningOf({ chocolate: 12 }).platinumFactor, 1.14, "Dobaj has broad gold shoulders");
+near(tuningOf({ cappuccino: 12 }).rainbowFactor, .72, "Dobaj rainbow is narrow");
+near(tuningOf({ cappuccino: 12 }).platinumFactor, 1.14, "Dobaj has broad gold shoulders");
 near(tuningOf({ death_by_ice: 12 }).rainbowFactor, 1.72, "technical rainbow is wide");
 near(tuningOf({ death_by_ice: 12 }).platinumFactor, 1.22, "technical platinum is wide");
 near(tuningOf({ nightside_earlgrey: 12 }).rainbowFactor, 1.44, "nightside rainbow");
@@ -196,24 +196,24 @@ near(tuningOf({ nightside_earlgrey: 12 }).rainbowFactor, 1.44, "nightside rainbo
     const width = band => band[1] - band[0];
     return { green: width(ideal) - width(nearRainbow), gold: width(nearRainbow) - width(rainbow), rainbow: width(rainbow) };
   };
-  const dobaj = colors("banana");
+  const dobaj = colors("caramel");
   for (const id of ["white_gummy_bear", "mountain_mist"]) {
     const us = colors(id);
     const fraction = us.rainbow / (us.green + us.gold + us.rainbow);
     assert(fraction > .27 && fraction < .29, id);
     assert(us.gold < colors("vanilla").gold && us.green < colors("vanilla").green, id);
   }
-  for (const id of ["vanilla", "rose", "nightside_blast_mint"]) {
+  for (const id of ["vanilla", "jasmine", "nightside_blast_mint"]) {
     const band = colors(id);
     assert(band.green < dobaj.green && band.gold < dobaj.gold && band.rainbow > dobaj.rainbow, id);
     assert(band.gold / 2 < band.rainbow && band.rainbow < band.gold, id);
   }
 }
 // ミックスは配合比の加重合成（AF の葉の δ は flavorVarianceDelta で織り込む）。
-near(tuningOf({ mint: 6, chocolate: 6 }).rainbowFactor,
+near(tuningOf({ mint: 6, cappuccino: 6 }).rainbowFactor,
   .5 * 1.03 + .5 * .72, "mix rainbow factor is the gram-weighted composite");
-near(tuningOf({ mint: 6, chocolate: 6 }).centerShift, .005, "mix center shift is the gram-weighted composite");
-near(tuningOf({ mint: 3, chocolate: 9 }).centerShift, .0025, "center shift follows the ratio");
+near(tuningOf({ mint: 6, cappuccino: 6 }).centerShift, .005, "mix center shift is the gram-weighted composite");
+near(tuningOf({ mint: 3, cappuccino: 9 }).centerShift, .0025, "center shift follows the ratio");
 // アフサールの個別偏差: 同じメーカーでも葉によって実効幅・虹係数が散らばる（δ の両端で差が出る）。
 {
   const afsahr = flavors.filter(f => f.maker === "afsahr");
@@ -293,10 +293,10 @@ let widthCases = 0;
 for (const recipe of recipes) for (const equip of equipment) {
   let previous = 0;
   const base = temperatureBands({ mix: recipe, equip });
-  const end = temperatureBands({ mix: { peach: 12 }, equip });
+  const end = temperatureBands({ mix: { melon: 12 }, equip });
   for (const fraction of fractions) {
     const mix = Object.fromEntries(Object.entries(recipe).map(([id, w]) => [id, 12 * (1 - fraction) * w]));
-    mix.peach = 12 * fraction;
+    mix.melon = 12 * fraction;
     const cs = { mix, equip }, bands = temperatureBands(cs), profile = makerMixProfile(cs);
     const width = bands.ideal[1] - bands.ideal[0];
     assert(width >= previous - 1e-12, `Dobaj width shrank at ${fraction}`);
@@ -389,7 +389,7 @@ assert.equal(thermalBand(mixedExpression.center, mixedExpression).id, "optimal")
     await import("../../tools/browser/flavor-heat/model.mjs");
   const { pairs, rows } = audit(flavors);
   assert.deepEqual(pairs.map(p => [p.weaker.id, p.better.id, p.advantages]), [], "同じ用途の下位候補");
-  assert.equal(rows.length, 76);
+  assert.equal(rows.length, 81);
   assert(rows.find(r => r.f.id === "cool_mint").leaves > rows.find(r => r.f.id === "mint").leaves);
   const sources = JSON.parse(fs.readFileSync(new URL("../../tools/browser/flavor-heat/sources.json", import.meta.url)));
   for (const [id, article] of Object.entries(sources)) {

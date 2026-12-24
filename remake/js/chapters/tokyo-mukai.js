@@ -45,8 +45,8 @@ export const MUKAI_ORDERS = Object.freeze([
     mixes: [{ lemon_tea: 9, mint: 3 }, { jasmine: 8, lemon: 4 }] },
   { id: "sweet_latte", text: "甘いラテみたいなのが吸いたいな", labels: ["キャラメル＋バニラ", "カプチーノ＋チョコレート"],
     mixes: [{ caramel: 8, vanilla: 4 }, { cappuccino: 8, chocolate: 4 }] },
-  { id: "slow_heavy", text: "重めでいい。ゆっくり吸いたい", labels: ["ダークチョコ＋シナモン", "ダブルアップル＋アニス少量"],
-    mixes: [{ dark_chocolate: 8, cinnamon: 4 }, { double_apple: 10, anise: 2 }] },
+  { id: "slow_heavy", text: "重めでいい。ゆっくり吸いたい", labels: ["ダークチョコ＋シナモン", "ダブルアップル＋カルダモン少量"],
+    mixes: [{ dark_chocolate: 8, cinnamon: 4 }, { double_apple: 10, cardamom: 2 }] },
   // 任される注文（#2020 E）。前の日までに一度シフトに入ってから混ざる。知らない客の好みを聞き出す（labels は何を聞くか）、
   // あいまいな注文の解釈を選ぶ（labels はどう読むか）。mixes は聞いた／読んだ結果の一台。ask＝注文の後の問い。
   { id: "first_timer", entrusted: true, text: "シーシャ、初めてで。何を頼めばいいのか……", ask: "作る前に、一つ聞いてみる。",

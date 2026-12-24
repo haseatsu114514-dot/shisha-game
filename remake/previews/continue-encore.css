@@ -1,3 +1,8 @@
+/* 本編の明朝は css/vn-lounge.css が割り当てる。このページは読まないので、ここで割り当てる。 */
+@font-face {
+  font-family: "Suien Name"; font-weight: 700; font-display: swap;
+  src: url("../fonts/ZenOldMincho-Name-Bold.woff2?v=20261222") format("woff2");
+}
 /* 比較用の操作は舞台の外へ。縦の本編と同じ幅640、短い端末でも操作列を確保。 */
 :root {
   --bar: calc(104px + env(safe-area-inset-bottom, 0px));

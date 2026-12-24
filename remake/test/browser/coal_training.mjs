@@ -11,7 +11,7 @@ fs.mkdirSync(output, { recursive: true });
 const missing = new Set(), results = [];
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 // #2136: the default paper theme uses its own dialogue frame and gothic name font.
-const vnAssets = ["/remake/img/ui/paper/dialogue.webp", "/remake/fonts/NotoSansJP-Bold.woff2"];
+const vnAssets = ["/remake/img/ui/paper/dialogue.webp", "/remake/fonts/NotoSansJP-Core.woff2", "/remake/fonts/NotoSansJP-Bold.woff2"];
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
   const file = path.resolve(root, "." + (pathname.endsWith("/") ? pathname + "index.html" : pathname));
@@ -182,12 +182,17 @@ try {
     await page.locator('[data-test="opt-triangle"]').waitFor();
     assert.equal(await page.locator('[data-test="opt-four"], [data-test="opt-mixed"]').count(), 0);
     await page.locator('[data-test="opt-triangle"]').click(); await page.evaluate(() => Q.placement);
-    await page.evaluate(() => { Q.core.state.flags._coal_four_unlocked = true; Q.placement = Q.steps.stepPlace(Q.cs); });
+    await page.evaluate(() => { Q.core.state.flags._coal_four_unlocked = true; Q.cs.equip.charcoal = 'flat_charcoal'; Q.placement = Q.steps.stepPlace(Q.cs); });
     await page.locator('[data-test="opt-four"]').click(); await page.evaluate(() => Q.placement);
     assert.equal(await page.locator('[data-test="opt-mixed"]').count(), 0);
     assert.equal(await page.evaluate(() => Q.coals.coalCount(Q.cs)), 4);
     await page.evaluate(() => { Q.core.state.flags._coal_mix_unlocked = true; Q.cs.equip.charcoal = 'cube_charcoal'; Q.placement = Q.steps.stepPlace(Q.cs); });
-    await page.locator('[data-test="opt-four"]').click();
+    // キューブ炭は、浅いHMDには3個でいっぱい。口の広いリッドなら4個を選べる
+    await page.locator('[data-test="opt-four"]:disabled').waitFor();
+    await page.locator('[data-test="opt-triangle"]').click(); await page.evaluate(() => Q.placement);
+    assert.deepEqual(await page.evaluate(() => Q.cs.coalTypes), Array(3).fill("cube_charcoal"));
+    await page.evaluate(() => { Q.cs.equip.hms = 'tanukish_lid'; Q.placement = Q.steps.stepPlace(Q.cs); });
+    await page.locator('[data-test="opt-four"]:enabled').click();
     await page.evaluate(() => Q.placement);
     assert.equal(await page.locator('[data-test="opt-mixed"]').count(), 0);
     assert.deepEqual(await page.evaluate(() => Q.cs.coalTypes), Array(4).fill("cube_charcoal"));

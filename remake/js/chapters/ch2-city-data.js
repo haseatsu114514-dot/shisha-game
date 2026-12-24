@@ -74,16 +74,18 @@ export async function loadCityDialogues() {
 }
 
 export async function loadChapterTwoDialogues() {
-  // 両方が検証できるまで公開しない。第1章の起動では追加通信を行わない。
-  const data = await Promise.all([
-    readDialogues("ch2_city", CITY_IDS),
-    readDialogues("remake_ch2", ["remake_ch2_departure", "remake_ch2_day1_night"]),
-    readDialogues("ch2_deliveries", ["remake_ch2_delivery_offer", ...PURIKURA_IDS, ...DISCOVERY_IDS, ...OUTING_IDS, ...["ageha", "kumicho", "kuraudo"].map(id => `remake_ch2_delivery_${id}`)]),
-  ]);
-  for (const dialogues of data) Object.assign(DB.dialogues, dialogues);
+  // 3本とも検証できるまで公開しない。再開直後に日常へ進む場合だけ、同じファイルを読み直さずに使う。
+  const files = {
+    ch2_city: CITY_IDS,
+    remake_ch2: ["remake_ch2_departure", "remake_ch2_day1_night"],
+    ch2_deliveries: ["remake_ch2_delivery_offer", ...PURIKURA_IDS, ...DISCOVERY_IDS, ...OUTING_IDS, ...["ageha", "kumicho", "kuraudo"].map(id => `remake_ch2_delivery_${id}`)],
+  };
+  const groups = await Promise.all(Object.entries(files).map(async ([file, ids]) => [file, await readDialogues(file, ids)]));
+  for (const [, dialogues] of groups) Object.assign(DB.dialogues, dialogues);
+  return Object.fromEntries(groups);
 }
 
-export async function loadPreparationDialogues() {
+export async function loadPreparationDialogues(loaded) {
   const required = ["ageha", "kumicho", "kuraudo"].flatMap(id => ["chat", "followup", "repeat"].map(suffix => `remake_ch2_${id}_${suffix}`));
   required.push(...["kumicho", "kuraudo"].map(id => `remake_ch2_${id}_revisit`));
   // 神崎・クラウドの通い訪問の小会話（#2027）
@@ -116,7 +118,9 @@ export async function loadPreparationDialogues() {
   files.ch2_tonari_talks = [...CH2_SHIFT_TALK_IDS];
   // 全台本を検証してから、接続するIDだけ公開。旧導入・大会結果は日常へ混ぜない。
   const groups = await Promise.all(Object.entries(files).map(async ([file, ids]) => {
-    const dialogues = await readDialogues(file, ids);
+    // 初日と日常では必須の場面が違う。不足時・再試行時は通常の読み込みと検証に戻す。
+    const existing = loaded?.[file];
+    const dialogues = existing && ids.every(id => existing[id]?.lines?.length) ? existing : await readDialogues(file, ids);
     if (file === "ch2_preparation") {
       for (const id of ids.filter(id => /_(followup|revisit|repeat_e)$/.test(id))) {
         if (!dialogues[id].lines.every(line => line && !line.type && typeof line.text === "string"

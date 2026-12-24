@@ -198,7 +198,6 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_deliveries", "progression"],
   ["_ch2_eve_done", "progression"],
   ["_ch2_followup_done", "progression"],
-  ["_ch2_halloween_active", "progression"],
   ["_ch2_kanzaki_rule_alone", "progression"], // 神崎の「炭替えは二人で」に一人で回すと返した（ch2_kumicho_greeting）。DAY6の炭替えで返す
   ["_ch2_kanzaki_rule_ask", "progression"], // 同じく「疲れてる日は声をかける」と返した
   ["_ch2_kumicho_public_reveal", "person"],

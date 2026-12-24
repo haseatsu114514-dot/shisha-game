@@ -1,3 +1,5 @@
+import { giftCase } from "../looks/vertical/keepsakes.js";
+import { renderObject } from "../core/atelier.js";
 // 全画面MENU（DUI03・#2097。設計 docs/design/daily-ui-menu-design.md §4）。
 // 手帳／人間関係／持ち物／育成。盤を灯すときは既存の盤の確定・保存を使う。
 // 「システム」タブは撤去した（#4871 オーナー決定 2026-12-06）: 設定はタブ列の下の固定の札、タイトルへ戻るは
@@ -466,7 +468,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         SE.uiDecide?.();
         seen.shisha = true;
         show("items", { focus: true });
-      })];
+      }), portraitOnly() ? writingDesk(seen) : null];
     };
 
     const onKey = (e) => {
@@ -673,6 +675,18 @@ function agenda(seen) {
   ], true);
   section.dataset.test = portraitOnly() ? "sheet-menu-agenda" : "menu-agenda";
   return section;
+}
+
+// 主人公の机に大会のパスと旅先の記念品が増える。既存の章番号だけを参照する。
+function writingDesk(seen) {
+  const phase = state.chapter >= 5 ? 3 : state.chapter >= 2 ? 2 : 1;
+  const heading = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-desk" } }, [
+    el("img.dm-agenda-art", { src: imgFileUrl("atelier/journal.webp"), alt: "" }),
+    el("span", { text: "自室の机" }),
+  ]);
+  return menuDetails("details.dm-card.dm-agenda", heading, seen, "desk", () => [
+    renderObject("desk-" + phase, "はじめの机"),
+  ]);
 }
 
 /** 手帳では使用中の機材と自分の台を表示。変更は持ち物と同じ装備欄で行う。 */
@@ -1122,6 +1136,12 @@ function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
   const format = formatForChapter(state.chapter);
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
+  function cases() {
+    const art = renderObject("equipment", "装備中の機材");
+    const ids = [state.equip?.bowl, state.equip?.hms, state.equip?.charcoal, equippedRigId(state)];
+    art.append(dom("span.atelier-slots.gear", ids.map(id => dom("span", [equipmentProductArt(id, 70)]))));
+    return [card("装備中の機材", [art]), card("交流の贈り物", [giftCase(state)])];
+  }
   const group = (id, title, count, cards) => menuDetails("details.dm-item-group",
     el("summary.dm-btn", { dataset: { test: `menu-group-${id}` } }, [
       el("img.dm-group-art", { src: imgFileUrl(`ui/menu-notebook/${id}.webp`), alt: "" }),
@@ -1160,6 +1180,11 @@ function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
         ...recipeBook(seen, openRecipe, card),
         (memo => memo.length ? card("名前のない一台のメモ", memo, "menu-craft-memo") : null)(craftMemoRows("_free", el)),
       ]),
+      portraitOnly() ? menuDetails("details.dm-item-group", el("summary.dm-btn", {
+        dataset: { test: "menu-cases" } }, [
+        el("img.dm-group-art", { src: imgFileUrl("atelier/equipment.webp"), alt: "" }),
+        el("span", { text: "機材と贈り物のケース" }),
+      ]), seen, "cases", cases) : null,
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "在庫・熟練度の見方" }), seen, "itemHelp", () => [
       el("p", { text: "在庫はグラム数、丸い目盛りは熟練度（Lv.5まで）。" }),

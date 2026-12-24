@@ -14,6 +14,7 @@ import {
 import { floorVenue, floorVenueRules, floorVenueShiftPay, resolveVenueVisitor, TONARI_RULES } from "./floor-venues.js";
 import { CHAT_STAFF, STAFF_CHAT_PERCENT } from "./floor-chats.js";
 import { weightedGuest } from "./floor-guest-draw.js";
+import { FLOOR_EXTRAS, isExtraVenue } from "./floor-extras.js";
 
 export const FLOOR_TABLE_COUNT = TONARI_RULES.tableCount;
 /** 1刻みの実時間（ミリ秒）。画面の時計と検査で同じ値を使う。 */
@@ -89,15 +90,16 @@ export function rateMix(id, order) {
 export const canIntroduceMix = (s, rating) => !!s.floorPerks?.deliciousLie && !s.deliciousLieUsed
   && (rating === "fair" || rating === "none");
 /**
- * その一台に、本編の人物の推しフレーバーが入っているか（VISITOR_FAVORITES。フレーバーが材料にあるか、その一台そのもの）。
- * 客は名指ししないので、たまたま出せた時だけ当たる（#5048）。モブの客・推しの無い人は false。
+ * その一台に、本編の人物かエキストラの推しフレーバーが入っているか。本編の人物は一台そのものを推すこともある。
+ * 客は名指ししないので、たまたま出せた時だけ当たる（#5048）。推しの無い人は false。
  * order を渡すと、その注文の気分に合わない一台（×）と、代替どまりの一台（△）は、推しが入っていても数えない（喜ぶ一言と評判のボーナスを、×や△の言葉と並べない）。
  */
-export function floorFavorite(charId, mixId, order = null) {
+export function floorFavorite(guestId, mixId, order = null) {
   const mix = MIXES[mixId];
-  const list = VISITOR_FAVORITES[charId];
+  const extra = FLOOR_EXTRAS[guestId];
+  const list = extra?.favFlavors ?? VISITOR_FAVORITES[guestId];
   const rating = order ? rateMix(mixId, order) : null;
-  return !!(mix && list?.some((fav) => fav === mixId || mix.flavors.includes(fav)))
+  return !!(mix && list?.some((fav) => mix.flavors.includes(fav) || (!extra && fav === mixId)))
     && (!order || rating === "best" || rating === "good");
 }
 /** ミックスと、4つの気分との合い方。メインの属性＝◎（best）、サブの属性＝○（good）。
@@ -160,12 +162,15 @@ export function pickNight(level = 0, seed = 0, { rainy = false, daytime = false,
 }
 
 // 注文は、客が気分を一つ言うだけ（「フルーツ系が吸いたいな」）。こだわりの常連も、フレーバーや系統は名指ししない（#5048）。
+const guestProfile = (guest) => FLOOR_EXTRAS[guest?.extraId] ?? UNUSUAL_GUESTS[guest?.art];
 function makeOrder(random, guest = null) {
   const wish = WISHES[Math.floor(random() * WISHES.length)];
   const quote = wish.say[Math.floor(random() * wish.say.length)];
-  return { wish: wish.id, quote: UNUSUAL_GUESTS[guest?.art]?.wants[wish.id] ?? quote };
+  return { wish: wish.id, quote: guestProfile(guest)?.wants[wish.id] ?? quote };
 }
 
+// ソロの普通客を置き換える。先頭客と、本編の人物が座る三人目は抽選から外す。
+const soloGuest = (guest) => guest.id !== "g1" && guest.id !== "g3" && !guest.pair;
 function inviteUnusualGuest(guests, seed, level, length, seen, welcoming) {
   if (level < 2) return;
   const random = rng((Number(seed) ^ 0x5dca52cb) >>> 0); // 店の客順やミックスの抽選には使わない。
@@ -177,10 +182,7 @@ function inviteUnusualGuest(guests, seed, level, length, seen, welcoming) {
   // 千翠会長の上乗せ分だけは未遭遇の「変わった客」から。通常の当選分・図鑑完成後は従来どおり。
   const extra = welcoming && newcomers.length && ticket >= chance && ticket < chance + 0.08;
   if (ticket >= chance && !extra) return;
-  // ソロの普通客を置き換える。先頭客と、本編の人物が座る三人目は抽選から外す。
-  const candidates = Object.values(guests).filter(
-    (guest) => guest.id !== "g1" && guest.id !== "g3" && !guest.pair && guest.arrive < length * 0.6,
-  );
+  const candidates = Object.values(guests).filter((guest) => soloGuest(guest) && guest.arrive < length * 0.6);
   if (!candidates.length) return;
   const [art, unusual] = weightedGuest(extra ? newcomers : cast, random(), ([, who]) => who.weight * (unseen(who) ? 3 : 1));
   const guest = candidates[Math.floor(random() * candidates.length)];
@@ -188,6 +190,24 @@ function inviteUnusualGuest(guests, seed, level, length, seen, welcoming) {
   guest.name = unusual.name;
   guest.order.quote = unusual.wants[guest.order.wish];
 }
+
+// 国内の承認済みエキストラ。変わった客を先に確定し、残った一人客の名前と台詞だけを差し替える。
+const extraIds = Object.keys(FLOOR_EXTRAS);
+function inviteExtra(guests, seed, seen, extraGuestLimit) {
+  if (!extraIds.length) return;
+  const random = rng((Number(seed) ^ 0x3b16a9d7) >>> 0);
+  if (random() >= 0.35) return;
+  const candidates = Object.values(guests).slice(0, extraGuestLimit).filter((guest) => soloGuest(guest) && !UNUSUAL_GUESTS[guest.art]);
+  if (!candidates.length) return;
+  const unseen = seen ? extraIds.filter((id) => !Object.hasOwn(seen, id)) : [];
+  const pool = unseen.length ? unseen : extraIds;
+  const guest = candidates[Math.floor(random() * candidates.length)];
+  guest.extraId = pool[Math.floor(random() * pool.length)];
+  const extra = FLOOR_EXTRAS[guest.extraId];
+  guest.name = extra.name;
+  guest.order.quote = extra.wants[guest.order.wish];
+}
+
 function shuffled(list, random) {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
@@ -203,11 +223,12 @@ const personalOrder = (o) => ({ wish: o.wish, quote: o.quote });
  * @param opts.seed 同じ種なら同じ客・同じ注文・同じミックスの並び
  * @param opts.level これまでフロアを回した回数（夜の種類・ケアの見せ方）
  * @param opts.visitor たまに遊びに来る本編の人物（店舗の visitors / companionVisitors の id。来る条件は呼び出し側が決める）
+ * @param opts.extraGuestLimit 縦画面で来店が確定している先頭からの人数。評判次第で来る保留客はエキストラの抽選から外す
  * @param opts.dusk 昼から夜まで通しの店番（2026-11-25 オーナー「昼から始めて2コマ使う」・TFL62）。営業の半ばで日が暮れ、
  *   そこから来る客は夜の呼び名になる（画面は店内の絵を夜へ替える）。daytime と一緒に使う
  */
 // staff＝一緒に店に立つ人（"tsumugi"＝第5章の tonari でつむぎが働く日。雑談の一部がつむぎの話になる・TFL69）
-export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapter = 1, rainy = false, daytime = false, night = null, visitor = null, visitorName = null, dusk = false, floorPerks = null, staff = null, seenGuests } = {}) {
+export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapter = 1, rainy = false, daytime = false, night = null, visitor = null, visitorName = null, dusk = false, floorPerks = null, staff = null, seenGuests, extraGuestLimit } = {}) {
   const v = floorVenue(venue);
   const r = floorVenueRules(venue, chapter);
   const def = night ? v.nights[night] || v.nights.usual : pickNight(level, seed, { rainy, daytime, venue: v });
@@ -233,6 +254,11 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
   }
   def.cast.forEach((kindId, i) => addGuests(kindId, def.arrive[i]));
   inviteUnusualGuest(guests, seed, level, def.length, seenGuests, floorPerks?.welcoming);
+  // 未知の店舗を tonari とみなす floorVenue の代替処理は、出演先の判定には使わない。
+  const venueId = typeof venue === "string" ? venue : venue?.id;
+  if (level >= 2 && def.id !== v.nightPool.first && Number(chapter) !== 4 && isExtraVenue(venueId)) {
+    inviteExtra(guests, seed, seenGuests, extraGuestLimit);
+  }
   // たまに遊びに来る本編の人物。三人目の客と入れ替わる（二人連れの一人なら、連れは一人で来る）
   const who = resolveVenueVisitor(v, visitor);
   const visitorAllowed = !!who && (v.visitors?.[visitor] ? who.chapters.includes(chapter) : !!v.companionVisitors?.[visitor]);
@@ -382,7 +408,7 @@ const chatAt = (s, ref) => (ref ? chatList(s, ref.key)[ref.index] || null : null
 
 /** 本編の人物と、個性のあるモブの言葉。専用の一言がなければ店の共通の言葉を使う。 */
 const ownLine = (s, guest, key) =>
-  resolveVenueVisitor(venueOf(s), guest?.charId)?.lines[key] ?? UNUSUAL_GUESTS[guest?.art]?.lines[key];
+  resolveVenueVisitor(venueOf(s), guest?.charId)?.lines[key] ?? guestProfile(guest)?.lines[key];
 /** 右の一覧から提供する卓。選択した注文待ちの卓を優先し、それ以外は最も長く待つ卓。 */
 export function floorOrderTarget(s, selectedId) {
   const waiting = s.tables.filter((t) => t.phase === "order");
@@ -568,8 +594,8 @@ function serve(s, table) {
   if (!refill) earn(s, table, "shisha", v.price.shisha);
   else if (table.extra < guest.drinksMax && roll(s) < 0.5) addDrink(s, table, "extend");
   s.counts[result.grade] += 1;
-  // 推しの一台を出されると、合い方が×でなければ、その人の喜ぶ一言（lines.fav）になる（#5048）
-  const fav = floorFavorite(guest.charId, table.mix, guest.order);
+  // 推しの一台を出されると、合い方が◎か○なら、その人の喜ぶ一言（lines.fav）になる（#5048）
+  const fav = floorFavorite(guest.charId ?? guest.extraId, table.mix, guest.order);
   table.line = (fav ? ownLine(s, guest, "fav") : null) ?? ownLine(s, guest, result.grade) ?? lineFor(s, v.serveLines[result.grade], table.id + s.t);
   // 流れ: ◎を続けて出すほど、ゲージが早く溜まる。○や×を出すと切れる（合う一台を待ってシャッフルするか、いまある一台で繋ぐか）
   s.streak = result.rating === "best" ? s.streak + 1 : 0;
@@ -797,8 +823,8 @@ export function floorAct(state, action) {
         earn(s, table, "charge", v.price.charge * guest.party);
         earn(s, table, "drink", v.price.drink * guest.party);
       }
-      // 推しの一台（本編の人物の推しフレーバー入りで、×でない一台。たまたま出せた時だけ）は fav を付ける。縦画面は店の評判にボーナスを足す（#5048）
-      const fav = floorFavorite(guest.charId, action.mix, guest.order);
+      // 推しフレーバー入りの◎か○は fav を付ける。縦画面は店の評判にボーナスを足す（#5048）
+      const fav = floorFavorite(guest.charId ?? guest.extraId, action.mix, guest.order);
       if (fav) s.counts.fav = (s.counts.fav || 0) + 1; // 営業の途中の保存（fav の数が無い）からでも数える
       note(s, { type: "order", tableId: table.id, mix: action.mix, rating: introduced ? "good" : rating, refill,
         ...(introduced ? { deliciousLie: true } : {}), ...(fav ? { fav: true } : {}) });
