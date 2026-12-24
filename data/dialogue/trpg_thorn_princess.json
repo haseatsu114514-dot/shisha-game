@@ -1263,7 +1263,7 @@
           "text": "{pc:adam}は膝をつき、騎士の礼で侍女を迎える",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}は帽子を取って、侍女を店に迎えます",
+              "text": "{pc:adam}は膝をついて、侍女を店に迎えます",
               "face": "normal",
               "role": "PL／卓の会話"
             }

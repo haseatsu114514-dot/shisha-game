@@ -958,7 +958,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "王に向けた言葉が、客席まで届く。ミナは一台のそばで顔を上げた"
+          "text": "王に向けた言葉が、後ろの人まで届く。ミナは一台のそばで顔を上げた"
         },
         {
           "speaker": "samechan",
@@ -1194,7 +1194,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "客席がそろって頷く。ミナも頷きかけて、{pc}を見た"
+          "text": "集まった人たちが、そろって頷く。ミナも頷きかけて、{pc}を見た"
         },
         {
           "speaker": "samechan",

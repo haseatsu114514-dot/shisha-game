@@ -2620,7 +2620,7 @@
       },
       "ending": {
         "kicker": "カーテンコールのあと",
-        "title": "幕が下りた",
+        "title": "夜が明けた",
         "description": "夜明けの劇場に、静けさが戻った。さて、今夜の舞台の感想は？"
       }
     },
@@ -2718,7 +2718,7 @@
     },
     "serve": {
       "title": "最後の一場で、幕を下ろす",
-      "hint": "宣言した座員の能力で判定。どの出目でも、幕を下ろして結末へ進みます。",
+      "hint": "宣言した座員の能力で判定。どの出目でも結末へ進みます。",
       "success": "trpg_stage_ghost_serve_success",
       "mixed": "trpg_stage_ghost_serve_mixed",
       "trouble": "trpg_stage_ghost_serve_trouble",
