@@ -21,14 +21,20 @@ export const coalsInStock = (s = state) => COAL_IDS.filter((id) => coalStock(id,
 
 export { cleanCoalStock };
 
-/** 箱を足す（買った・当たった）。持ち物の一覧に出るよう、初めての炭は owned にも入れる。足した個数を返す */
-export function addCoalBoxes(id, boxes = 1, s = state) {
-  if (!isCoal(id) || !Number.isInteger(boxes) || boxes < 1) return 0;
+/** 持ち物の一覧に出るよう、初めての炭は owned にも入れる。在庫に入った個数を返す。 */
+export function addCoalPieces(id, pieces, s = state) {
+  if (!isCoal(id) || !Number.isInteger(pieces) || pieces < 1) return 0;
   s.coalStock = cleanCoalStock(s.coalStock);
   const before = coalStock(id, s);
-  s.coalStock[id] = Math.min(COAL_STOCK_MAX, before + boxes * coalBoxPieces(id));
+  s.coalStock[id] = Math.min(COAL_STOCK_MAX, before + pieces);
   if (Array.isArray(s.owned) && !s.owned.includes(id)) s.owned.push(id);
   return s.coalStock[id] - before;
+}
+
+/** 買った箱・当たった箱を個数に直して足す。 */
+export function addCoalBoxes(id, boxes = 1, s = state) {
+  if (!Number.isInteger(boxes) || boxes < 1) return 0;
+  return addCoalPieces(id, boxes * coalBoxPieces(id), s);
 }
 
 /** その炭を最大 n 個使う。使えた個数を返す（足りない分は呼び出し側が支給などで補う） */

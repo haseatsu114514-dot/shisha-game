@@ -7,7 +7,7 @@ import { equipmentArtwork, flavorPackageArt } from "./shop.js";
 import { shopEl, shopCrop } from "./shop-elements.js";
 import { generatedFlavorArt } from "./shop-product-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
-import { TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS } from "../core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, paletteSkinsFor } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { tongPreview } from "../looks/vertical/craft/heat-tongs.js";
 
@@ -45,10 +45,53 @@ function leaf(id, size, sheet) {
   return holder;
 }
 
+const rigForColor = id => paletteSkinsFor("rig").find(s => s.id === id);
+
+// 台と撮影背景は限定色と所持を共有する。表示するときのカタログに合わせ、保存した箱は書き換えない。
+export function skinSetDescription(prize) {
+  const rig = rigForColor(prize.skinId);
+  if (!rig) return prize.desc;
+  const props = `台・ホース・トングの外観「${rig.name}」とマウスピース「${MOUTHPIECES[prize.mouthpieceId].name}」。`;
+  return rig.backdrop ? props + `撮影背景「${rig.backdrop.name}」付き。` : props;
+}
+
+// 明細・当選札とも、同じ色の道具を一つの窓に並べる。台の外観が付く色だけ左に台を置く。
+function skinPrize(paint, tip, size, sheet) {
+  const rig = paint && rigForColor(paint.id);
+  const frame = sheet
+    ? el("span.rs-crop.s-kj-art-img.s-kj-skin", { dataset: { kind: "crop" }, style: { aspectRatio: "1" } })
+    : el("span.kj-art-img.kj-skin", { style: { width: `${size}px`, height: `${size}px` } });
+  function place(node, x, y, w, h, angle = 0) {
+    Object.assign(node.style, {
+      position: "absolute", left: x + "%", top: y + "%", width: w + "%", height: h + "%",
+      objectFit: "contain", transform: `rotate(${angle}deg)`,
+    });
+    frame.append(node);
+  }
+  const picture = skin => el("img", { src: skin.image, alt: "", decoding: "async", draggable: "false",
+    onerror: () => frame.replaceWith(giftBox(sheet ? shopEl : el)) });
+  if (!paint) {
+    place(picture(tip), 0, 0, 100, 100, 18);
+    return frame;
+  }
+  const preview = html => el("span", { html }).firstElementChild;
+  if (rig) place(picture(rig), 0, 0, 40, 100);
+  const left = rig ? 35 : 0;
+  place(preview(hosePreview(paint)), left, 9, (tip ? 77 : 100) - left, 43, -10);
+  place(preview(tongPreview(paint)), left, 57, 100 - left, 39, -13);
+  if (tip) place(picture(tip), 74, 0, 24, 65, 10);
+  return frame;
+}
+
 /** 景品の絵。size は絵を収める正方形の一辺（px） */
 export function prizeArt(prize, size = 220, sheet = false) {
   const make = sheet ? shopEl : el;
   if (prize.type === "skin" && prize.skinId) {
+    const paint = TOOL_SKINS[prize.skinId];
+    if (prize.rank === "C") {
+      const tip = MOUTHPIECES[prize.mouthpieceId ?? prize.skinId];
+      if (tip || (paint && !paint.tool)) return skinPrize(paint, tip, size, sheet);
+    }
     // ラストワンのスキン札は、装備画面と同じ見せ方（マウスピース・ハンドルは絵、色はプレビュー）で出す。
     const skin = MOUTHPIECES[prize.skinId] || HANDLE_SKINS[prize.skinId];
     if (skin) {
@@ -58,7 +101,6 @@ export function prizeArt(prize, size = 220, sheet = false) {
       frame.append(image);
       return frame;
     }
-    const paint = TOOL_SKINS[prize.skinId];
     if (paint) {
       const holder = make("span.kj-art-img", { style: { width: `${size}px`, height: `${size}px` } });
       holder.innerHTML = paint.tool === "tongs" ? tongPreview(paint) : hosePreview(paint);

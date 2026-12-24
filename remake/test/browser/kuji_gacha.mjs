@@ -160,7 +160,7 @@ await suite("kuji-gacha", async check => {
       if (rank !== "S") await card.locator(".s-kuji-lineup-art img").first().waitFor();
       if (rank === "B" || rank === "C") {
         const label = card.locator(".s-kuji-prize-names");
-        assert.equal(await label.textContent(), rank === "B" ? "5種から1つ\n20g" : "12種から1つ\nお試し5g");
+        assert.equal(await label.textContent(), rank === "B" ? "5種から1つ\n20g" : "スキン8玉\n葉12種・5g");
       }
       await card.tap();
       const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");

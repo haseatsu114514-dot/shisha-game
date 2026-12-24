@@ -48,7 +48,7 @@ const growthFn = name => {
   assert(fn, name);
   return fn;
 };
-assert.equal(meta.version, 12);
+assert.equal(meta.version, 13);
 // くじ限定の台のくじ券と、機材が重複した時の中古買い取り額を実データで判定する。
 const equipById = Object.fromEntries(JSON.parse(equipment).equipment.map(e => [e.id, e]));
 // 本番の save（引数は版で変わる。#4716 で force が増えた）を persistState に改名し、回数を数える save で包む。頭が見つからなければ止める
@@ -83,6 +83,7 @@ ${strip(addMoneySource)}
 const DB = {kuji:${data}, equipById:${JSON.stringify(equipById)}}, displayName = () => 'リン';
 const layers = {screen:document.querySelector('#screen'), modal:document.querySelector('#modal')};
 const toast = text => notices.push(text), SE = new Proxy({}, {get: () => () => {}}), prizeArt = () => null; // 音と景品の絵はこの検査の対象外
+const skinSetDescription = p => p.desc;
 const createKujiAudio = () => SE; // 購入検査ではくじ専用の play・stop も無音にする
 const kujiBallUrl = () => ''; // 当たる物の一覧の賞の玉の絵（GCH22）も対象外
 const HIDANE_NAME = {body: '紅火'};
@@ -135,7 +136,12 @@ function prepare(options = {}) {
     order:DB.kuji.legacyGrades[grade].prizes.flatMap((p,i)=>Array(p.count).fill(i)), drawn:0, emptyDay:null,
   };
   const box = state.kuji[grade];
-  if (options.last) box.drawn = box.order.length - 1;
+  if (options.last) {
+    // 最後の玉をフレーバーにしてラストワンとの同時受領を調べる。
+    const at = box.order.findIndex(i => box.prizes[i].rank === 'C' && box.prizes[i].flavorId);
+    box.order.push(...box.order.splice(at, 1));
+    box.drawn = box.order.length - 1;
+  }
   if (options.remaining) box.drawn = box.order.length - options.remaining;
   if (options.nextEquip) box.drawn = box.order.findIndex(i => box.prizes[i].equipId === options.nextEquip);
   if (options.nextFlavor) box.drawn = box.order.findIndex(i => box.prizes[i].flavorId === options.nextFlavor);
@@ -237,8 +243,9 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
   },
   // v10の限定台くじは炭が各6箱×2口、B賞が1口。v8では1万円・追加券なし。
   previousLimitedBox:(drawn,version=8)=>{
-    const g=DB.kuji.grades.g20000, prizes=structuredClone(g.prizes.filter(p=>p.rank!=='B'));
+    const g=DB.kuji.grades.g20000, prizes=structuredClone(g.prizes.filter(p=>p.rank!=='B' && p.type!=='skin'));
     for(const p of prizes){
+      if(['vanilla','melon','rose','banana'].includes(p.flavorId)) p.count=2;
       if(!p.boxes) continue;
       p.boxes=6; p.count=2; p.bonusTickets=20;
       p.name=p.name.replace('3箱','6箱');
@@ -261,10 +268,15 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
     return {saved, text:root.querySelector('.kuji-row').textContent, state:snapshot().state};
   },
   // v10までの本店はフラット炭が2口。v9以前はB・C賞の葉も当時の量・景品に戻す。
-  previousHomeBox:(drawn,version=5)=>{
-    const g=DB.kuji.grades.g1000, prizes=structuredClone(g.prizes.filter(p=>p.equipId && p.equipId!=='amaburst_hms'));
-    prizes.find(p=>p.equipId==='flat_charcoal').count=2;
-    if(version===10) prizes.push(...structuredClone(g.prizes.filter(p=>p.flavorId)));
+  previousHomeBox:(drawn,version=5,rotation=0)=>{
+    const g=rotateB(DB.kuji.grades.g1000,rotation), prizes=structuredClone(g.prizes.filter(p=>p.equipId && (version>=11 || p.equipId!=='amaburst_hms')));
+    if(version<=10) prizes.find(p=>p.equipId==='flat_charcoal').count=2;
+    if(version>=10) {
+      for(const p of g.prizes.filter(p=>p.flavorId)) {
+        const count=p.rank==='B' ? 1 : ['strawberry','lemon','watermelon','orange','grapefruit'].includes(p.flavorId) ? 3 : 2;
+        prizes.push({...p,count});
+      }
+    }
     else prizes.push(
       {rank:'B',name:'AH ミント（20g）',type:'flavor',flavorId:'mint',grams:20,sell:0,count:5,desc:'家シーシャやミックスで使えるミント20g。手持ちの葉に加わる。'},
       {rank:'C',name:'AH ミント（お試し5g）',type:'flavor',flavorId:'mint',grams:5,sell:0,count:14,desc:'ミックスに使えるミント5g。手持ちの葉に加わる。'},
@@ -287,6 +299,7 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
       prizes.find(p=>p.rank==='C'&&p.flavorId==='mint').count=15;
     }
     state.kuji.g1000={order:prizes.flatMap((p,i)=>Array(p.count).fill(i)),drawn,emptyDay:null,price:500,version,prizes,lastOne:structuredClone(g.lastOne)};
+    if(version>=11) state.kuji.g1000.rotation=rotation;
     const saved=K.saveLoad().state.kuji.g1000;
     paint(); old=root.querySelector('[data-test="kuji-g1000"]');
     return {...snapshot(),saved};
@@ -450,7 +463,7 @@ try {
     const fresh = await run("K.olderContents('g3000', 0)");
     // 柚ヶ谷ではC賞は9種。どれが出ても10gで、A賞の炭は2箱1口。
     assert.equal(fresh.version, meta.version, "未開封の前の版の箱は今の中身に入れ替わる");
-    assert.deepEqual(fresh.prizes.filter(p => p.rank === 'C').map(p => p.grams), Array(9).fill(10), "C賞は9種とも10g");
+    assert.deepEqual(fresh.prizes.filter(p => p.rank === 'C' && p.type === 'flavor').map(p => p.grams), Array(9).fill(10), "C賞の葉は9種とも10g");
     assert(fresh.prizes.some(p => p.equipId === 'cube_charcoal' && p.boxes === 2 && p.count === 1), "炭の箱が入る");
     assert.equal(fresh.price, 1000); assert.equal(fresh.drawn, 0); assert.equal(fresh.order.length, 40);
     const kept = await run("K.olderContents('g3000', 2)");
@@ -515,7 +528,7 @@ try {
     assert.deepEqual(fresh.prizes, grades.g1000.prizes);
     assert.deepEqual(fresh.prizes.filter(p => p.rank === "B").map(p => p.flavorId),
       ["mint", "double_apple", "blueberry", "pineapple", "grape"]);
-    assert.equal(new Set(fresh.prizes.filter(p => p.rank === "C").map(p => p.flavorId)).size, 12);
+    assert.equal(new Set(fresh.prizes.filter(p => p.rank === "C" && p.type === "flavor").map(p => p.flavorId)).size, 12);
     assert.deepEqual((await run("K.load()")).state.kuji.g1000, fresh, "入れ替え後の順番も保存する");
 
     // 11玉目は旧B賞の最後のミント、12玉目は旧C賞の最初のミント。
@@ -553,6 +566,26 @@ try {
     assert.equal(next.rotation, 1);
     assert.deepEqual(next.prizes.filter(p => p.rank === "B").slice(-3), grades.g1000.extraB);
     console.log("PASS v10 home box: unopened → current, partial → two original charcoal prizes");
+  }
+  {
+    await run("K.prepare()");
+    const unopened = await run("K.previousHomeBox(0,12)");
+    assert.deepEqual(unopened.state.kuji.g1000.prizes, grades.g1000.prizes);
+    const rotated = await run("K.previousHomeBox(0,12,1)");
+    assert.equal(rotated.state.kuji.g1000.rotation, 1);
+    assert.deepEqual(rotated.state.kuji.g1000.prizes.filter(p => p.rank === "B"), rotated.saved.prizes.filter(p => p.rank === "B"));
+    const kept = await run("K.previousHomeBox(38,12)");
+    assert.equal(kept.saved.order.length, 40);
+    assert.deepEqual(kept.state.kuji.g1000, kept.saved);
+    assert(!kept.saved.prizes.some(p => p.type === "skin"));
+    await run("K.batch('g1000',2); K.finishBatch(); picked.delete('g1000')");
+    const after = (await run("K.load()")).state;
+    assert.equal(after.flavorStock.lavender, (kept.state.flavorStock.lavender || 0) + 10);
+    assert(ownsSkin(after, "kokugen"));
+    const refill = (await run("K.refill()")).state.kuji.g1000;
+    assert.equal(refill.rotation, 1);
+    assert.deepEqual(refill.prizes, rotated.state.kuji.g1000.prizes);
+    console.log("PASS v12 home box: original final flavors and last one, skin sets on refill");
   }
   {
     // 柚ヶ谷の先頭3枚はステンレスの台、未所持のプレミアハガル（ラストワンからA賞へ降格）、所持済みの氷晶シリコンボウル。
@@ -748,7 +781,7 @@ try {
     assert.equal(await run("K.ticketText('g1000')"), "1枚・くじ券で1回1枚使う");
   }
   console.log("PASS kuji tickets: limited 40/draw / no money / disabled when short / dupe → 40 tickets / tickets N連 / other kuji 2/draw / save-load");
-  // 限定台くじの12〜19玉目は炭・詰め合わせ・バニラ2口・メロン。v10と現行の付属品を区別する。
+  // 限定台くじの12〜19玉目は炭・詰め合わせ・単品の葉。v10と現行の付属品を区別する。
   for (const version of [10, meta.version]) {
     const before = await run("K.prepare({grade:'g20000',money:200000,nextEquip:'dense_flat_charcoal'})");
     const box = version === 10 ? (await run("K.previousLimitedBox(11,10)")).saved : before.state.kuji.g20000;
@@ -766,7 +799,7 @@ try {
     const boxes = version === 10 ? 12 : 3;
     assert.equal(after.coalStock.dense_flat_charcoal, boxes * 54);
     assert.equal(after.coalStock.dense_cube_charcoal, boxes * 36);
-    assert.equal(after.flavorStock.vanilla, version === 10 ? 100 : 160);
+    assert.equal(after.flavorStock.vanilla, version === 10 ? 100 : 110);
     assert.equal(after.flavorStock.melon, version === 10 ? 50 : 110);
     assert.deepEqual(after.ramuneStock, before.state.ramuneStock);
   }
@@ -777,11 +810,30 @@ try {
     assert.doesNotMatch(await run("K.finish()"), /ラムネ|経験値|火種/);
     const after = (await run("K.load()")).state;
     assert.deepEqual(after.ramuneStock, before.state.ramuneStock);
-    assert(!grades[grade].aSkins.some(color => ownsSkin(after, color)), "C賞では色は手に入らない");
+    assert(!grades[grade].aSkins.some(color => ownsSkin(after, color)), "C賞の葉に色は付かない");
     assert.equal(after.flavorStock[id], (before.state.flavorStock[id] || 0) + grams);
     assert.equal(after.money, before.state.money - grades[grade].price);
   }
   console.log("PASS Tokyo and Dubai C: flavor granted once without ramune or growth bonuses");
+  {
+    // Cセット、同店のA・B、同じ単品2口を連続で引く。AとBは未所持の次の特典を渡す。
+    const before = await run(`K.prepare({money:5000});
+      const homeBox = state.kuji.g1000;
+      const first = ['lilac','A','B','lagoon','lagoon'].map(key => {
+        const at = homeBox.order.findIndex(i => (homeBox.prizes[i].skinId || homeBox.prizes[i].rank) === key);
+        if (at < 0) throw new Error(key);
+        return homeBox.order.splice(at,1)[0];
+      });
+      homeBox.order.unshift(...first);
+      K.snapshot()`);
+    await run("K.batch('g1000',5); K.finishBatch(); picked.delete('g1000')");
+    const after = (await run("K.load()")).state;
+    assert.deepEqual(after.kuji.g1000, { ...before.state.kuji.g1000, drawn: 5 });
+    assert.deepEqual(after.flags._kuji_tool_skins.unlocked, { lilac: true, mirage: true, peach: true, lagoon: true });
+    assert.equal(after.coalStock.flat_charcoal, before.state.coalStock.flat_charcoal + 6);
+    assert.equal(after.money, 2500);
+    console.log("PASS C set, A/B bonuses, duplicate single skins and charcoal survive a batch save/load");
+  }
   // 1色だった時のセーブ。柚葉をホースに装備したまま、次のA賞で2色目だけを受け取る。
   {
     const old = await run(`K.prepare({grade:'g3000',money:5000,nextEquip:'frost_silicone'});
