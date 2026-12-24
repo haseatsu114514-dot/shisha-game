@@ -152,7 +152,7 @@ export function trailer(done, sound, canvas, timed) {
     copy, notice, info, el("div.sv-film-nav", [back, counter, forward])];
   player.append(...pages);
 
-  // 予告をとばしても特典は見逃さない。ここ以外にあいことばを載せない。
+  // 予告をとばしても特典は見逃さない。ここ以外に合言葉を載せない。
   function reward() {
     const word = el("b.sv-phrase", VS_PHRASE);
     const copyWord = button("phrase-copy", "コピー", async () => {
@@ -237,7 +237,7 @@ export function trailer(done, sound, canvas, timed) {
         still("img/sprites/character_variants/new/pakki/chr_pakki_excited", "sv-gift-host"),
       ]),
       el("div.sv-ticket", [
-        el("small", "本編で使えるあいことば"),
+        el("small", "本編で使える合言葉"),
         el("div", [word, copyWord]),
       ]),
       el("div.sv-gift-help", [
