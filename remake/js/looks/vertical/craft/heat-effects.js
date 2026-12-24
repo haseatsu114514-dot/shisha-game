@@ -136,6 +136,21 @@ export function heatEffects({ up, hero, stove, judges }) {
     const sparks = el(`span.vtc-coal-burst.${kind}`, { "aria-hidden": "true",
       style: { left: button.style.left, top: button.style.top } });
     stove.append(sparks);
+    if (!dropped) {
+      // 持ち上げた炭から離れた灰は、トングと逆向きにコンロへ落ちる。
+      for (let i = 0; i < 8; i++) {
+        const ash = el("span", { style: {
+          position: "absolute", left: 30 + i * 17 % 39 + "%", top: "34%",
+          background: i % 2 ? "#ddd4cb" : "#a19895", width: 1.8 + i % 3 + "%", height: "2.5%",
+        } });
+        sparks.append(ash);
+        ash.animate([
+          { transform: "translateY(-200%)", opacity: 0 },
+          { transform: "translateY(-200%)", opacity: .9, offset: .01 },
+          { transform: "translate(" + (i % 2 ? -1 : 1) * (80 + i * 48) + "%, 1900%) rotate(240deg)", opacity: 0 },
+        ], { duration: 330 + i * 25, delay: 190 + i * 8, easing: "ease-in", fill: "both" });
+      }
+    }
     // 取り頃のフラッシュとは別に、自分で取ったジャストだけを祝う。
     if (just && !dropped) {
       lights ??= lightLayer(stove, panel);

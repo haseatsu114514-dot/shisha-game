@@ -2560,3 +2560,21 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-stove > .vtc-hit-light { z-index: 2; }
 .vtc-coal-burst.excellent { z-index: 3; }
 .vtc:is([data-result], [data-verdict]) .vtc-hit-light { display: none; }
+
+.vtc-serve-water {
+  position: absolute; pointer-events: none; left: 50%; translate: -50% -50%;
+  width: 23%; height: 2.4%; border: 1px solid #fff8deba; border-radius: 50%;
+  box-shadow: 0 1px 2px #95d6e799; opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vtc-serve-inspect[aria-pressed="false"] .vtc-serve-water {
+    animation: vtc-settle 1.1s ease-in-out .22s;
+  }
+}
+@keyframes vtc-settle {
+  0% { transform: scale(.42) rotate(-7deg); opacity: 0; }
+  18% { transform: scale(.81) rotate(5deg); opacity: .95; }
+  44% { transform: scale(1.08) rotate(-3deg); opacity: .7; }
+  71% { transform: scale(.94) rotate(1.5deg); opacity: .58; }
+  100% { transform: scale(1); opacity: 0; }
+}

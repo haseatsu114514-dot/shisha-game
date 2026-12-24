@@ -6,6 +6,12 @@ import { hasStoreLogo, storeLogo } from "./store-logos.js";
 import { SE } from "./audio.js";
 import { mountMotion } from "./motion-frame.js";
 import { portraitOnly } from "./portrait-mode.js";
+import { renderObject, motionOK } from "./atelier.js";
+
+const signs = {
+  tonari: "sign-tonari", adam: "sign-eden", minto: "sign-minto",
+  ch2_ageha: "sign-ageha", ch2_kumicho: "sign-kanzaki", ch2_rei: "sign-kuraudo",
+};
 
 /** 大きなロゴ。縦の地図から入ってまだ届いていない時は、地図に出ていた小さい看板の絵でつなぐ（#6012）。 */
 function arrivalLogo(id) {
@@ -21,10 +27,13 @@ export function withStoreArrival(host, curtain, opts, { fast = false, reduced = 
   const logoId = opts?.logoId || opts?.spotId;
   if (opts?.anonymous || !hasStoreLogo(logoId)) return curtain; // 名前を伏せた行き先ではロゴで明かさない
   const bare = !!curtain.bareLogo && !fast && !reduced;
+  // 匿名の移動は上で除外済み。移動中に看板を読み、台紙の下に地図と同じロゴを残す。
+  const sign = !fast && !reduced && portraitOnly() && Object.hasOwn(signs, logoId) && motionOK()
+    ? renderObject(signs[logoId]) : null;
   let node = null, card = null, aura = null, shownAt = 0, released = false;
   const covered = curtain.covered.then(() => {
     card = el("div.store-arrival-card", [
-      arrivalLogo(logoId),
+      sign, arrivalLogo(logoId),
     ]);
     node = el(bare ? "div.store-arrival.bare" : "div.store-arrival", {
       "aria-hidden": "true", dataset: { test: "store-arrival", store: opts.spotId },
