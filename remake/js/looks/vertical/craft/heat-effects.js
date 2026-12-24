@@ -18,7 +18,7 @@ export function coalHero() {
   return el("div.vtc-coal-hero", [
     defs,
     layer("base"), light("light", art.base),
-    layer("tongs"), light("glint", art.tongs),
+    layer("tongs"), light("glint", art.tongs), light("shade", art.tongs),
     layer("fingers"), light("light", art.fingers),
   ]);
 }

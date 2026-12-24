@@ -45,9 +45,9 @@ def fold(mat, spread, turn, bend):
 
 def assembly(arm, name, held):
     # アームの長さ方向を X とし、握る部分の裏に折り返しを配置。
-    spread = 2.4 if held else 5.5
-    turn = radians(43 if held else 29)
-    bend = radians(6.6 if held else 5.85)
+    spread = 2.2 if held else 5.5
+    turn = radians(38 if held else 29)
+    bend = radians(5.85)
     pieces = [fold(arm[0].data.materials[0], spread, turn, bend)]
     for obj in arm:
         other = obj.copy()
@@ -62,10 +62,9 @@ def assembly(arm, name, held):
         before = set(bpy.context.scene.objects)
         strap()
         pieces.extend(obj for obj in bpy.context.scene.objects if obj not in before)
-    angle = radians(11.65 if held else 1.6)
+    angle = radians(11.6 if held else 1.6)
     place = Matrix.Scale(.001, 4) @ Matrix.Rotation(angle, 4, "Z")
-    if not held:
-        place = place @ Matrix.Rotation(radians(-8), 4, "Y")
+    place = place @ Matrix.Rotation(radians(14 if held else -8), 4, "Y")
     for obj in pieces:
         obj.matrix_world = place @ obj.matrix_world
     if held:
@@ -80,7 +79,7 @@ def assembly(arm, name, held):
 def studio(held, name):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = int(os.getenv("SAMPLES", "112"))
+    scene.cycles.samples = int(os.getenv("SAMPLES", "84"))
     scene.cycles.use_denoising = False
     scene.cycles.max_bounces = 4
     scene.view_settings.view_transform = "Standard"
@@ -93,14 +92,14 @@ def studio(held, name):
     render.image_settings.quality = 97
     render.resolution_percentage = 100
     if held:
-        # 手元の原画と同寸。ばねの中央は (99, 995)。
+        # 手元の原画と同寸。ばねの中央は (99, 997)。
         render.resolution_x, render.resolution_y = 800, 1200
-        scale = 1.58
-        cam = ((400-99)/scale, (995-600)/scale, 600)
+        scale = 1.64
+        cam = ((400-99)/scale, (997-600)/scale, 600)
         width = 1200/scale
         render.use_border = True
-        render.border_min_x, render.border_max_x = .02, .62
-        render.border_min_y, render.border_max_y = .12, .30
+        render.border_min_x, render.border_max_x = .01, .68
+        render.border_min_y, render.border_max_y = .11, .32
     else:
         render.resolution_x, render.resolution_y = 1280, 456
         cam = (97 if name == 'ruby' else 107, 5.5, 600)
@@ -119,29 +118,44 @@ def studio(held, name):
         obj.data.energy, obj.data.color = power, tint
 
     # 折り返した鋼板に沿って白い帯と暖かい縁を出す。
-    softbox(120, -310, 180 if not held else 42, 390, 110, .125, (1,.97,.96))
-    softbox(26, -235, 178 if not held else 52, 48, 220, .10, (.86,.93,1))
-    softbox(174, -218, 175 if not held else 84, 48, 185, .106, (1,.98,.94))
+    softbox(120, -310, 180 if not held else 100, 390, 110, .125, (1,.97,.96))
+    softbox(26, -235, 178 if not held else 105, 48, 220, .10, (.86,.93,1))
+    softbox(174, -218, 175 if not held else 126, 48, 185, .106, (1,.98,.94))
     softbox(65, 115, 195, 310, 60, .44, (.82,.91,1))
     softbox(176, 155, -30, 280, 85, 1.35, (1,.79,.53))
+    if held:
+        softbox(276, -140, 82, 190, 35, .13, (1, .59, .28))
     return scene
 
 
-def render(out, name, held):
+def render(out, name, pose):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    held = pose == "held"
     scene = studio(held, name)
     bpy.ops.object.select_all(action='DESELECT')
-    old = set(bpy.context.scene.objects)
+    before = set(scene.objects)
     DESIGNS[name]()
-    arm = [obj for obj in bpy.context.scene.objects if obj not in old]
+    arm = [obj for obj in scene.objects if obj not in before]
     bpy.ops.object.select_all(action='DESELECT')
     for obj in arm:
         obj.select_set(True)
     bpy.context.view_layer.objects.active = arm[0]
     bpy.ops.object.convert(target='MESH')
-    assembly(list(bpy.context.selected_objects), name, held)
-    target = f"ui/vertical-craft/craft-coal-tongs-{name}" if held else f"tongs/{name}"
-    if not held and os.getenv("BLEND_OUT"):
+    parts = list(bpy.context.selected_objects)
+    if pose == "jaw":
+        # 炭の上で開閉する片腕。256 × 64 mm の枠を heat-tongs.js と共有。
+        scene.render.resolution_x, scene.render.resolution_y = 512, 128
+        scene.camera.location = (.115, 0, .60)
+        scene.camera.data.ortho_scale = .256
+        scene.cycles.samples = min(scene.cycles.samples, 36)
+        place = Matrix.Scale(.001, 4) @ Matrix.Rotation(radians(29), 4, 'X')
+        for obj in parts:
+            obj.matrix_world = place @ obj.matrix_world
+        target = f"tongs/jaws/{name}"
+    else:
+        assembly(parts, name, held)
+        target = f"ui/vertical-craft/craft-coal-tongs-{name}" if held else f"tongs/{name}"
+    if pose == "product" and os.getenv("BLEND_OUT"):
         source = Path(os.environ["BLEND_OUT"]).resolve()
         source.mkdir(parents=True, exist_ok=True)
         scene.render.filepath = f"//{name}.webp"
@@ -151,6 +165,10 @@ def render(out, name, held):
 
 
 folder, *selection = sys.argv[sys.argv.index("--") + 1:]
+poses = ("product", "held", "jaw")
+only = os.getenv("POSE")
+if only and only not in poses:
+    raise ValueError(f"Unknown pose: {only}")
 for key in selection or DESIGNS:
-    for pose in (False, True):
+    for pose in ([only] if only else poses):
         render(Path(folder).resolve(), key, pose)

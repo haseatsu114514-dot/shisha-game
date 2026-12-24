@@ -2244,8 +2244,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-skin-sample span { color: var(--violet); }
 .vt-skin-art { width: 48%; max-width: 150px; margin-left: auto; }
-.vt-skin-art :is(svg, .vt-tong-preview) { display: block; width: 100%; filter: drop-shadow(0 2px white) drop-shadow(0 2px #3218593b); }
-.vt-skin-art .vt-tong-preview { aspect-ratio: 208 / 80; }
+.vt-skin-art svg { display: block; width: 100%; filter: drop-shadow(0 2px white) drop-shadow(0 2px #3218593b); }
 .vt-skin-options {
   display: grid; grid-template-columns: repeat(6, minmax(0, 56px));
   gap: 3px 2px; margin-top: 5px;
@@ -2271,6 +2270,30 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-skins .vt-skin-option[aria-pressed="true"]::after {
   content: ""; position: absolute; top: 2px; right: 2px; width: 8px; height: 5px;
   box-sizing: border-box; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg);
+}
+/* トングは先端の形まで見比べられるよう、装備中の一本を横幅いっぱいに見せる。 */
+.vt-tongs .vt-skin-sample {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 0 9px; padding: 7px 10px; border: none;
+  background: linear-gradient(113deg, #653bb433 18%, transparent 18.3% 81%, #794bdd33 81.3% 85%, transparent 85.3%),
+    radial-gradient(ellipse at 52% 72%, #5d3c8b, #271449 62%, #190d30);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  & b { padding: .15em .9em; background: var(--menu-ink); color: white; clip-path: var(--menu-cut); }
+  & [aria-live] { color: white; font-size: 18px; letter-spacing: .08em; }
+  & .vt-tong-equipped { color: var(--highlight); font-size: 13px; }
+  & .vt-skin-art {
+    grid-column: 1 / -1; width: 100%; max-width: 355px; margin: auto; aspect-ratio: 1280 / 456;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--glow) 36%, transparent), transparent 70%);
+  }
+  & img { display: block; filter: drop-shadow(0 5px 3px #0e052db3); }
+}
+.vt-tong-options {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 6px;
+  & .vt-skin-option {
+    gap: 0; padding-inline: 2px; background: linear-gradient(#ede7fc, #faf6ff);
+    border-color: var(--hairline); font-size: 13px;
+  }
+  & .vt-tong-thumb { width: 100%; height: 26px; filter: drop-shadow(0 1px 1px #230b502e); }
+  & .vt-skin-option[aria-pressed="true"]::after { top: auto; bottom: 11px; right: 5px; }
 }
 /* マウスピースは色だけでなく形が分かるよう、所持品の全体を並べる。 */
 .vt-mouthpieces .vt-skin-sample { margin-top: 5px; padding-inline: 2px 4%; }

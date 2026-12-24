@@ -1,13 +1,20 @@
 # 着せ替え用のトング
 
-各デザインの片側をミリ単位で作り、左右一対にして折り返しを付ける。着せ替え用と炭焼き用で同じ部品を使い、開きと傾きを変えている。
+標準と着せ替え11色の全体像を、持ち物で見比べられる。着せ替えのトングは片腕をミリ単位で設計し、二本を曲げたばね板でつないでいる。持ち物、はじめの手元、炭をつかむ瞬間で同じ造形を使う。
 
-| デザイン | モチーフ | 着せ替えでの全体像 |
+| デザイン | モチーフ | 持ち物の全体像 |
 | --- | --- | --- |
-| 極光 | 虹色のチタン、風切羽の透かし | ![極光](../../remake/img/tongs/aurora.webp) |
-| 紅玉 | 赤い革のループ、爪留めを思わせる黒い縁 | ![紅玉](../../remake/img/tongs/ruby.webp) |
-| 砂金 | 透かし窓の歯車、青い軸受け | ![砂金](../../remake/img/tongs/gold.webp) |
+| 標準 | 吊り輪、波形の銀の先端 | ![標準](../../remake/img/tongs/silver.webp) |
+| 夜藤 | 三日月と星座 | ![夜藤](../../remake/img/tongs/lilac.webp) |
+| 白桃 | 紅白の桜と金のおしべ | ![白桃](../../remake/img/tongs/peach.webp) |
+| 柚葉 | 柚子の輪切り、金の葉脈 | ![柚葉](../../remake/img/tongs/mint.webp) |
+| 蜜柑 | 車の吸気口、白いライン | ![蜜柑](../../remake/img/tongs/orange.webp) |
 | 宵藍 | 銀の波頭、泡を描く真珠 | ![宵藍](../../remake/img/tongs/azure.webp) |
+| 若草 | 若竹の節、笹の葉 | ![若草](../../remake/img/tongs/lime.webp) |
+| 砂金 | 透かし窓の歯車、青い軸受け | ![砂金](../../remake/img/tongs/gold.webp) |
+| 孔雀 | 扇形の尾羽、青い七宝 | ![孔雀](../../remake/img/tongs/cyan.webp) |
+| 紅玉 | 赤い革のループ、大粒の石 | ![紅玉](../../remake/img/tongs/ruby.webp) |
+| 極光 | 虹色のチタン、風切羽の透かし | ![極光](../../remake/img/tongs/aurora.webp) |
 | 黒弦 | 弓と弦、ブラックウォールナットの握り | ![黒弦](../../remake/img/tongs/kokugen.webp) |
 
 ## 再生成
@@ -15,12 +22,19 @@
 Blender 4.3 の Cycles を使用する。リポジトリのルートで実行する。
 
 ```sh
+# 着せ替えの全11色
 blender -b -t 4 --python-exit-code 1 -P asset_sources/tong-designs/render.py -- remake/img
+
+# 標準の銀のみ
+blender -b -t 4 --python-exit-code 1 -P asset_sources/blender-rigs/coal_tongs.py -- remake/img/ui/vertical-craft
 ```
 
-末尾に `aurora ruby` のように ID を並べると対象を絞れる。試作時は出力先を別のディレクトリにし、環境変数 `SAMPLES=8` で短縮できる。`BLEND_OUT` にディレクトリを指定すると、全体像のシーンも .blend で保存する。
+[render.py](render.py) は末尾に `aurora ruby` のように ID を並べると対象を絞れる。試作時は出力先を別のディレクトリにし、環境変数 `SAMPLES=8` で短縮できる。`BLEND_OUT` にディレクトリを指定すると全体像のシーンも .blend で保存する。
 
-- `tongs/<id>.webp` は着せ替えとトング専用の景品表示に使う全体像。
-- `ui/vertical-craft/craft-coal-tongs-<id>.webp` は炭焼きで立ち絵と指の間に重ねる 800×1200 の透過レイヤー。原点を合わせるため余白を残す。
+| 環境変数 | 出力先（remake/img 以下） | 用途 |
+| --- | --- | --- |
+| `POSE=product` | `tongs/<id>.webp` | 持ち物とトング専用の景品札。1280×456。 |
+| `POSE=held` | `ui/vertical-craft/craft-coal-tongs-<id>.webp` | はじめの立ち絵と指の間に重ねる。原画に合うよう800×1200の余白を残す。 |
+| `POSE=jaw` | `tongs/jaws/<id>.webp` | 開閉する片腕。256×64 mm の範囲を512×128で出力し、[heat-tongs.js](../../remake/js/looks/vertical/craft/heat-tongs.js) で両側に使う。 |
 
-標準と残りの色は [coal_tongs.py](../blender-rigs/coal_tongs.py) で再生成する。[designs.py](designs.py) に登録した色は汎用形の一括生成から外れる。専用の形を追加する場合は、着せ替えの [tongPreview](../../remake/js/looks/vertical/craft/heat-tongs.js) でも同じ ID を指定する。
+`POSE` を省略すると3種類をまとめて生成する。標準の [coal_tongs.py](../blender-rigs/coal_tongs.py) は元絵の波形を保つため別のモデルを使い、全体像と立ち絵用だけを生成する。標準で炭をつかむときは従来のステンレスの SVG を使う。

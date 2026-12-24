@@ -23,6 +23,7 @@ export function toolColors(owner, apply) {
   function row(tool, label, preview) {
     const mouthpiece = tool === "mouthpiece";
     const handle = tool === "handle";
+    const tongs = tool === "tongs";
     const art = el("div.vt-skin-art");
     const name = el("span", { "aria-live": "polite" });
     const list = mouthpiece ? tips : handle ? handles : tool === "hose" ? hoseColors : tongColors;
@@ -47,6 +48,7 @@ export function toolColors(owner, apply) {
         if (current) art.append(swatch(tool, current));
       } else {
         art.innerHTML = preview(current);
+        if (tongs) art.style.setProperty("--glow", current?.light ?? "#e6efff");
       }
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === current)));
     }
@@ -73,9 +75,11 @@ export function toolColors(owner, apply) {
         el("div.vt-mouthpiece-options", buttons.slice(1)),
       ]);
     }
-    return el("div.vt-skin-row", group, [
-      el("div.vt-skin-sample", [el("b", { text: label }), name, art]),
-      el("div.vt-skin-options", buttons),
+    return el(tongs ? "div.vt-skin-row.vt-tongs" : "div.vt-skin-row", group, [
+      el("div.vt-skin-sample", [
+        el("b", { text: label }), name, tongs && el("span.vt-tong-equipped", { text: "装備中" }), art,
+      ]),
+      el(tongs ? "div.vt-tong-options" : "div.vt-skin-options", buttons),
     ]);
   }
 
@@ -95,8 +99,7 @@ function swatch(tool, skin) {
   if (tool === "mouthpiece" || tool === "handle") {
     return skin ? el("img", { src: skin.image, alt: "", draggable: "false" }) : null;
   }
-  const paint = skin || (tool === "hose"
-    ? { light: "#888093", base: "#443c50", dark: "#181425" }
-    : { light: "#ffffff", base: "#cfc5d8", dark: "#655e77" });
+  if (tool === "tongs") return el("span.vt-tong-thumb", { html: tongPreview(skin) });
+  const paint = skin || { light: "#888093", base: "#443c50", dark: "#181425" };
   return el("i", { style: { "--light": paint.light, "--base": paint.base, "--dark": paint.dark } });
 }
