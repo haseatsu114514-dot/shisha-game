@@ -17,21 +17,23 @@ import { staminaRatio, currentCondition, maxStamina } from "../core/stats.js";
 import { conditionForRatio } from "../core/condition.js";
 import { isRainy } from "./weather.js";
 import { chapterDay, chapterDaysLeft, chapterFinalDay, chapterGoalLabel, departurePrep } from "../core/chapter-clock.js";
-import { growthEnabled, growthView, gaugeInfo, hidaneTotal } from "../core/growth.js";
+import { MAX_LEVEL, growthEnabled, growthView, gaugeInfo, hidaneTotal } from "../core/growth.js";
+import { levelGrowth } from "../core/growth-mode.js";
+import { levelPerks } from "../core/level-skills.js";
 import { unclaimedAwardCount } from "../core/awards.js";
 import { boardControl } from "./growth-board-session.js";
 import { NODE_BY_ID } from "../core/growth-board.js";
 import { boardPerks } from "../core/growth-effects.js";
 
-// 体力バーは従来幅の半分から、盤で増えた最大体力の分だけ伸ばす（#3821）。
-// 初期幅・見た目の上限だけを決める。実際の体力量やバランスは盤と maxStamina() が持つ。
+// 体力バーは従来幅の半分から、成長による上限の増加に合わせて伸ばす。
 const HUD_GAUGE_WIDTH = 120;
 const MAX_BOARD_STAMINA = boardPerks(Object.keys(NODE_BY_ID)).stamina;
 
 function staminaTrackWidth() {
   if (!growthEnabled()) return HUD_GAUGE_WIDTH; // 旧能力モードでは従来表示を保持。
   const bonus = maxStamina() - maxStamina({ forCondition: true });
-  const progress = Math.min(1, Math.max(0, bonus / MAX_BOARD_STAMINA));
+  const limit = levelGrowth() ? levelPerks(MAX_LEVEL).stamina : MAX_BOARD_STAMINA;
+  const progress = Math.min(1, Math.max(0, bonus / limit));
   return HUD_GAUGE_WIDTH * (1 + progress) / 2;
 }
 
@@ -192,10 +194,10 @@ function mountHud() {
  * はじめて火種が入った時だけ、灯せる場所を一度カードで伝える。
  */
 function announceGrowth(type, info = {}) {
-  if (!growthEnabled()) return;
+  if (!growthEnabled() || (levelGrowth() && type !== "level")) return;
   const owner = state;
   void import("./levelup.js").then((m) => { if (state === owner) (type === "level" ? m.showLevelUp : m.showHidaneGift)(info); });
-  if (state?.flags && !state.flags._hidane_stock_notice && info.parts?.some((part) => part?.n > 0)) {
+  if (!levelGrowth() && state?.flags && !state.flags._hidane_stock_notice && info.parts?.some((part) => part?.n > 0)) {
     const explain = () => {
       if (state !== owner || owner.flags._hidane_stock_notice) return;
       owner.flags._hidane_stock_notice = true;

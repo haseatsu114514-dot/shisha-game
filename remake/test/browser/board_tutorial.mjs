@@ -1,7 +1,8 @@
 // 心得の盤のはじめての案内（growth-board-tutorial.js・2026-11-02 オーナー）: キャラの台詞ではなく画面の部品を光らせて説明し、
 // 最初の火種（手元が3つになるまでの火種。SBD153）で実際に灯す。観音堂は火種が0でも初回だけ開ける。済んだら二度と出さない。飛ばすこともできる。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { legacyBoardSuite } from "./legacy-board.mjs";
+import { baseURL } from "./support.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
 const tutorial = ".vb-tut:not([hidden])";
@@ -29,7 +30,7 @@ const earned = (page) => page.evaluate(() => window.T.core.state.growth.earned);
 const flags = (page) => page.evaluate(() => ({ starter: !!window.T.core.state.flags._board_starter_given,
   done: !!window.T.core.state.flags._board_tutorial_done }));
 
-await suite("board-tutorial", async (runCheck) => {
+await legacyBoardSuite("board-tutorial", async (runCheck) => {
   const check = (label, body) => runCheck(label, body, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await check("first-board-explains-step-by-step-with-starter-fire", async (page) => {
     await openKannon(page);

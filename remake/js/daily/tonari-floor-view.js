@@ -184,7 +184,7 @@ export function runTonariFloor({
   const shishaArt = artUrl(props?.shisha);
   const daytime = !night;
   let state = tutorial ? createFloorTutorial({ chapter, daytime }) : openNight();
-  // シャッフルにかかる刻み（店舗の長さ。心得の盤の「仕事が早い」で短くなる。SBD157）
+  // シャッフルにかかる刻み（店舗の長さ。スキル「仕事が早い」で短くなる。SBD157）
   const venueShuffle = floorVenueShuffleTime(state);
   const plan = floorPlan(state);
   // 客の絵は、どこでも「丸の中の顔」（全身は描かない）。本編の人物は顔アイコン

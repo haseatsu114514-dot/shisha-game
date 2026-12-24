@@ -1,3 +1,4 @@
+import "./legacy-board.mjs";
 // Issue #3118: 初回の火種、上限、旧SAVE、全盤、周回の獲得会計を本番関数で確かめる。
 import assert from "node:assert/strict";
 

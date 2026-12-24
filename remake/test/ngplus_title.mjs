@@ -290,7 +290,7 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
   const statsInput = findByTest(body, "cycle-group-stats");
   const statsRow = body.children.find(row => row.children.includes(statsInput));
   const [statsLabel, statsNote] = statsRow.children[0].children;
-  assert.equal(statsLabel, "能力・経験値・心得の盤");
+  assert.equal(statsLabel, "レベル・能力・習得スキル");
   assert.equal(statsNote.children[1], "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。");
   // 縦だけの時の切り替え（中身の木）も4グループで、横のチェックと同じ選択を読み書きする
   const switches = fx.modalCalls[0].args.verticalSheet.tree.children.flatMap(row => row.children || []).filter(item => item?.check).map(item => item.check);

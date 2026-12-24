@@ -270,7 +270,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
 }
 
 /**
- * 営業に持ち込む心得の盤の効き目（保存できる値だけ）。floorMatch／floorTop＝能力のマスの恩恵（#4255）。
+ * 営業に持ち込む習得スキルと能力の効果（保存できる値だけ）。floorMatch／floorTop＝レベルによる能力補正（#4255）。
  * shuffleScale／commission／feverTables／floorRead＝店番のスキル（仕事が早い・売り上手・波に乗る・フロアを読む。SBD157）。
  */
 function floorPerksOf(perks) {
@@ -1091,9 +1091,9 @@ export const floorLastCall = T.lastCall;
 export const floorSlots = T.slots;
 export const floorVenueTableCount = (s) => rulesOf(s).tableCount;
 export const floorVenueSlots = (s) => rulesOf(s).slots;
-/** その営業のシャッフルにかかる刻み（店舗の長さに、心得の盤の「仕事が早い」を掛けたもの）。 */
+/** その営業のシャッフルにかかる刻み（店舗の長さに、スキル「仕事が早い」を掛けたもの）。 */
 export const floorVenueShuffleTime = (s) => shuffleTicksOf(s);
-/** その営業でフィーバーが広がる卓の数（店舗の数に、心得の盤の「波に乗る」を足したもの）。 */
+/** その営業でフィーバーが広がる卓の数（店舗の数に、スキル「波に乗る」を足したもの）。 */
 export const floorFeverTargets = (s) => feverTargetsOf(s);
 export const floorVenueFeverLength = (s) => rulesOf(s).fever;
 export const floorVenueLastCall = (s) => rulesOf(s).lastCall;

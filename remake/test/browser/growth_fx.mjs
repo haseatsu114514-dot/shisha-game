@@ -2,7 +2,8 @@
 // 絵と数だけの画面と絵つきの「？」（SBD116〜119）を実DOMで確かめる。
 // 飾りは規則を変えない: 火種の数・灯したマス・保存は今までどおりで、動きを減らす設定では待たずに閉じる。
 import assert from "node:assert/strict";
-import { suite, baseURL, assertFits } from "./support.mjs";
+import { legacyBoardSuite } from "./legacy-board.mjs";
+import { baseURL, assertFits } from "./support.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
 
@@ -30,7 +31,7 @@ const fires = (page) => page.locator(`${t("levelup-rewards")} .lvup-fire`).evalu
 /** 画面に見えている文字（読み上げ用の文を除く）。絵と数だけにした画面で、文が戻っていないことを見る */
 const visibleText = (page, sel) => page.locator(sel).evaluate((node) => { const copy = node.cloneNode(true); copy.querySelectorAll(".lu-sr, .gb-sr").forEach((n) => n.remove()); return copy.textContent.replace(/\s+/g, ""); });
 
-await suite("growth-fx", async (check) => {
+await legacyBoardSuite("growth-fx", async (check) => {
   for (const [label, options] of [
     ["pc", { viewport: { width: 1331, height: 760 } }],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],

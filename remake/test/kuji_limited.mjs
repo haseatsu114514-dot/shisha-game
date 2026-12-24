@@ -1,6 +1,6 @@
 // KJ05: 第5章の限定台くじ（g20000）と、くじ限定の台3種・くじ券。
 // データの約束（性能は店で一番伸びる台と同じ・店で売らない）、重複→このくじ1回分のくじ券、くじ券で引く（どのくじにも1枚500円分）、SAVE/LOAD、
-// #2455（火種を付けない・心得の盤／大会／エンディング／進行の条件から参照しない）を確かめる。
+// #2455（育成報酬を付けない・心得の盤／大会／エンディング／進行の条件から参照しない）を確かめる。
 // くじ券は NG+ へ持ち越す（GCH25）。限定の台・箱の扱いは ngplus_carry.mjs・ngplus_cycle_start.mjs が確かめる。
 // node remake/test/kuji_limited.mjs
 import assert from "node:assert/strict";
@@ -179,7 +179,7 @@ function setup({ owned = [], money = 0, tickets = 0 } = {}) {
     // 炭の箱（COAL06）は本物の在庫の出し入れで、この ctx の state に足す
     isCoal: coalStock.isCoal, addCoalBoxes: (id, boxes) => coalStock.addCoalBoxes(id, boxes, ctx.state),
     spendableMoney: st => st.money,
-    settleGrowth() { return { claimed: [] }; }, // 限定の台くじを引き切っても火種は出ない
+    settleGrowth() { return { claimed: [] }; }, // 限定の台くじを引き切っても経験値は出ない
     save() { ctx.saves += 1; },
     // 1回引く画面の流れ（draw）。演出（reveal）が始まった時点の保存回数を控える
     reveals: [], noted: prize => prize, machineOf: () => ({}), async reveal() { ctx.reveals.push(ctx.saves); },
@@ -242,7 +242,7 @@ t.state.kujiTickets = 3;
 got = t.takeTicket(other, otherBox, "ticket");
 assert(got, "くじ券はほかのくじにも使える");
 assert.equal(otherBox.drawn, 1);
-assert.deepEqual(got.prize.firstB, { fire: 1, xp: 20 }, "通常くじの初B賞は券でも特典を受け取れる");
+assert.deepEqual(got.prize.firstB, { fire: 0, xp: 40 }, "通常くじの初B賞は券でも特典を受け取れる");
 assert.equal(got.prize.bMouthpiece, other.bMouthpieces[0], "券で引いてもB賞のマウスピースを受け取れる");
 assert(!other.aSkins.some(id => ownsSkin(t.state, id)), "B賞にはA賞の色は付かない");
 assert.equal(t.state.kujiTickets, 1, "1,000円のくじは2枚使う");
@@ -468,16 +468,21 @@ for (const [raw, want] of [[-2, 0], ["5", 0], [2.5, 0], [500, 500], [1200, 1200]
   assert.equal(core.load().kujiTickets, want, `保存の値 ${raw} → ${want}`);
 }
 
-// ---------------------------------------------------------------- 5. #2455: 火種を付けない・どの条件からも参照しない
+// ---------------------------------------------------------------- 5. #2455: 育成報酬を付けない・どの条件からも参照しない
 {
   const emptied = grade => ({ order: [0, 0], drawn: 2, emptyDay: 9 });
   const g1 = growth.newGrowth();
   const limitedOnly = growth.claimPlayRewards(g1, { chapter: 5, flags: {}, trpg: { cleared: {} }, kuji: { g20000: emptied() } });
-  assert.deepEqual(limitedOnly, [], "限定台くじを引き切っても火種は無い");
+  assert.deepEqual(limitedOnly, [], "限定台くじを引き切っても経験値は無い");
+  assert.equal(g1.xp, 0);
   assert(!Object.keys(g1.rewards).some(k => k.includes("g20000")), "受け取りの記録も作らない");
   const g2 = growth.newGrowth();
   const control = growth.claimPlayRewards(g2, { chapter: 5, flags: {}, trpg: { cleared: {} }, kuji: { g10000: emptied(), g20000: emptied() } });
-  assert.deepEqual(control.map(x => x.label), ["くじのラストワン賞"], "ほかの箱のラストワン賞の火種は従来どおり（1つだけ）");
+  assert.deepEqual(control, [{ label: "くじのラストワン賞", grade: "g10000", xp: 60, parts: [] }], "通常くじの初回ラストワン賞だけに経験値を付ける");
+  assert.equal(g2.xp, 60);
+  assert.equal(g2.earned, 0);
+  assert.deepEqual(growth.claimPlayRewards(g2, { chapter: 5, flags: {}, kuji: { g1000: emptied() } }), [], "別の店でも2回目は付けない");
+  assert.equal(g2.xp, 60);
 }
 // 限定の台・限定台くじ・くじ券を参照してよいファイルは、くじと保存・周回の仕組みだけ。
 // 心得の盤（growth-board-data.js）・大会・エンディング・進行・実績は参照しない。
@@ -508,9 +513,9 @@ for (const [re, allowed] of RULES) {
   const hits = files.filter(f => re.test(readText(f)));
   assert.deepEqual(hits.filter(f => !allowed.includes(f)), [], `${re} を参照してよいのは ${allowed.join("・")} だけ`);
 }
-// 心得の盤の定義には名前（説明の注記）しか出てこない。growth.js では「火種を付けない」除外にだけ使う。
+// 心得の盤の定義には名前（説明の注記）しか出てこない。growth.js では「育成報酬を付けない」除外にだけ使う。
 assert.doesNotMatch(readText("remake/js/core/growth-board-data.js").replace(/\/\*\*[\s\S]*?\*\//g, ""), /KUJI_LIMITED_GRADES|KUJI_ONLY_EQUIPMENT/);
 const growthUses = readText("remake/js/core/growth.js").split("\n").filter(l => /KUJI_LIMITED_GRADES|KUJI_ONLY_EQUIPMENT/.test(l) && !/^\s*import /.test(l));
-assert.deepEqual(growthUses.map(l => l.trim()), ["if (KUJI_LIMITED_GRADES.includes(grade)) continue;"], "growth.js は限定台くじを火種から外すだけ");
+assert.deepEqual(growthUses.map(l => l.trim()), ["if (KUJI_LIMITED_GRADES.includes(grade)) continue;"], "growth.js は限定台くじを育成報酬から外すだけ");
 
 console.log("[kuji limited] PASS: ch5 tier data, 3 kuji-only stands = top shop stand, dupe→ticket, ticket draw, save/load, no hidane / no references (#2455)");

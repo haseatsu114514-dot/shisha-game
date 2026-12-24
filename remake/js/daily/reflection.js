@@ -3,7 +3,7 @@
 import { state, save, timeOfDay } from "../core/state.js";
 import { play } from "../vn/engine.js";
 import { growthEnabled, growthView, openGrowthBoard } from "../core/growth.js";
-import { levelTrial } from "../core/growth-mode.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { hasUsableHidane } from "../core/growth-board.js";
 import { starterPending } from "./growth-board-tutorial.js";
 import { openingStatus, MOSQUE_VISITING_HOURS } from "./spot-hours.js";
@@ -18,20 +18,18 @@ export const REFLECT_PLACES = {
   inn_window: { scene: "reflect_inn_window", bg: "res://assets/backgrounds/bg_ch3_hotel_night.png", label: "宿の窓辺" },
 };
 
-/** 灯せる火種があるか（盤が有効な時だけ） */
-export const canReflect = (s = state) => !!s && !levelTrial() && growthEnabled() && hasUsableHidane(growthView(s), s); // 地図を描くだけで成長データを作らない
-/** その場所で振り返れるか。観音堂だけは、最初の火種をまだ渡していなければ火種が0でも開ける（はじめての案内・growth-board-tutorial.js） */
-export const canReflectAt = (place, s = state) => canReflect(s) || (place === "kannon" && !!s && !levelTrial() && growthEnabled() && starterPending(s));
+/** 参拝や見学はいつでも選べる。開場時間は場所ごとに確かめる。 */
+export const canReflect = (s = state) => !!s && growthEnabled() && (levelGrowth() || hasUsableHidane(growthView(s), s));
+export const canReflectAt = (place, s = state) => canReflect(s) || (place === "kannon" && !!s && growthEnabled() && starterPending(s));
 
-/** 地図からは盤と境内の小話を選べる。DAY3の本筋ではそのまま盤を開く。 */
+/** DAY3はスミの案内、地図からは境内の小話。章末に立ち寄った時は参拝だけ。 */
 export async function visitKannondo({ direct = false, onExit = null, courtyard = null } = {}) {
   const owner = state;
   if (!owner || !growthEnabled()) return false;
-  // レベル習得の試遊では初回の案内を飛ばす。普段の訪問では無料の小話を残す。
-  const courtyardOnly = levelTrial();
-  if (direct && courtyardOnly) {
-    onExit?.();
-    return true;
+  const automatic = levelGrowth();
+  if (automatic && !direct && !courtyard) {
+    await reflectAt("kannon");
+    return state === owner;
   }
   const { chapter, day, slot, phase } = owner;
   const current = () => state === owner && growthEnabled()
@@ -50,21 +48,33 @@ export async function visitKannondo({ direct = false, onExit = null, courtyard =
   if (!direct) {
     const { modal } = await import("../core/ui.js");
     if (!current()) return false;
-    const intro = courtyardOnly ? "境内の小話は一日一回。" : "火種で心得の盤のマスを灯せる。";
+    const intro = automatic ? "境内の小話は一日一回。" : "火種で心得の盤のマスを灯せる。";
     const go = await modal({ title: label, className: "kannondo-dialog", body: `${intro}時間も体力も使わない。${courtyard?.why ? `<br>${courtyard.why}。` : ""}`, options: [
-      ...(courtyardOnly ? [] : [{ label: "盤を開く", value: true, primary: true, test: "kannon-reflect" }]),
+      ...(automatic ? [] : [{ label: "盤を開く", value: true, primary: true, test: "kannon-reflect" }]),
       ...(courtyard && !courtyard.why ? [{ label: "境内の小話を読む", value: "courtyard", test: "kannon-visit" }] : []),
       { label: "戻る", value: false, test: "kannon-back" },
     ] });
     if (!go || !current()) return false;
     if (go === "courtyard") return go;
   }
-  if (!owner.flags._kannon_growth_intro_done) {
+  const first = !owner.flags._kannon_growth_intro_done;
+  if (first) {
     const id = "kannon_growth_intro";
     const result = await play(id, { bg });
     if (!current() || result?.cancelled || result?.id !== id || !result.visited?.includes(id)) return false;
     owner.flags._kannon_growth_intro_done = true;
+    if (!automatic) save();
+  }
+  if (automatic) {
+    onExit?.();
     save();
+    if (first) {
+      const { gainCard } = await import("../core/ui.js");
+      if (!current()) return false;
+      gainCard({ kind: "info", badge: "技", top: "育成", main: "レベルアップで能力や技を習得",
+        sub: "ライバルの技は交流★5で習得。次に覚える技はメニューの「育成」で確認できる。" });
+    }
+    return true;
   }
   const lit = await openGrowthBoard({ place: "kannon", onExit: onExit && (() => { if (current()) onExit(); }) });
   if (!current() || lit === null) return false;
@@ -89,7 +99,7 @@ export async function reflectAt(place, { eve = false } = {}) {
   if (eve) await play(eveOpening(place), { bg: spot.bg });
   if (state !== owner) return [];
   await play(spot.scene, { bg: spot.bg });
-  if (state !== owner || !canReflectAt(place) || !openingStatus(spot, state).ok) return [];
+  if (levelGrowth() || state !== owner || !canReflectAt(place) || !openingStatus(spot, state).ok) return [];
   const lit = await openGrowthBoard({ place }) || [];
   if (state === owner) save();
   return lit;
@@ -100,7 +110,7 @@ export async function reflectAt(place, { eve = false } = {}) {
  * 地元は観音堂、遠征先は宿の窓辺（2.8）。
  */
 export async function eveReflection(place) {
-  if (!canReflect()) return false;
+  if (levelGrowth() || !canReflect()) return false;
   const key = `_eve_reflect_${state.chapter}`;
   if (state.flags[key]) return false;
   state.flags[key] = true;

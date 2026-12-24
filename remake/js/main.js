@@ -35,7 +35,7 @@ import { createIsolatedEventPlayer } from "./core/dev-isolated-player.js";
 import { craftTest } from "./craft/test-controls.js";
 import { showTitle, setTitlePreparation } from "./scenes/title.js";
 import { pickTitleArt, prepareTitleArt } from "./scenes/title-art.js";
-import { setGrowthPreview, growthEnabled, gainExp, ensureGrowth, openGrowthBoard } from "./core/growth.js";
+import { setGrowthPreview, growthEnabled, gainExp, ensureGrowth } from "./core/growth.js";
 import { levelTrial } from "./core/growth-mode.js";
 installNoZoom(); // ダブルタップとピンチによる拡大を止める（#2826・#5383）
 installPcMode(); // PCモードの判定（#4867）: <html data-pc data-input>
@@ -117,7 +117,7 @@ export async function boot() {
   // 設定「揺れ・閃光を減らす」を CSS からも見えるようにする（場面の演出の閃光を省く・#2688 F11）
   document.body.classList.toggle("reduce-shake", !!cfg.reduceShake);
   const growthParam = new URLSearchParams(location.search).get("growth");
-  if (growthParam === "1" || growthParam === "0") setGrowthPreview(growthParam === "1");
+  if (!levelTrial()) setGrowthPreview(growthParam !== "0");
   shareLine({ lineFree, needNow }); // 効果音・曲の読み込みは、いま要る絵や台本に回線を譲る
   // 自動再生制限: 最初の操作で音を解禁（以後も操作のたびに保険で呼ぶ・軽い）
   window.addEventListener("pointerdown", unlockAudio);
@@ -316,16 +316,13 @@ window.__remake = {
   },
   // 開発用ジャンプ（コンソールから: __remake.dev.tournament() など）。※今のセーブを上書きする
   dev: {
-    // 経験値・レベル・火種（心得の盤 第二弾・未公開）をこの端末だけ有効にする。URLの ?growth=1 / ?growth=0 でも切り替わる
+    // 旧5能力との動作比較。通常起動ではレベル制を使う。
     growth(on) {
       if (on !== undefined) setGrowthPreview(!!on);
       return growthEnabled() && state ? { ...ensureGrowth() } : growthEnabled();
     },
-    // 経験値を足す（寝ると精算される）。例: __remake.dev.addExp(400)
+    // 経験値を足す（その場で習得）。例: __remake.dev.addExp(400)
     addExp(n = 200) { return gainExp(n); },
-    // 心得の盤を開く（?growth=1 のときだけ）。火種が無ければ addHidane で足す
-    board() { return openGrowthBoard(); },
-    addHidane(n = 5, kind = "any") { const g = ensureGrowth(); g.hidane[kind] = (g.hidane[kind] || 0) + n; return { ...g.hidane }; },
     // マップ→場所の移動トランジションの比較用（zoom / lights / pin / steps / walk / door / noren / walkdoor。本編の既定は帰宅が lights、ほかは zoom）。URLの ?move=pin でも切り替わる
     async moveStyle(style) {
       const moves = await import("./core/transition-moves.js");

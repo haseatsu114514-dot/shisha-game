@@ -1,20 +1,14 @@
 import { careRounds } from "../craft/tournament-format.js";
 import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
-// 経験値・レベル・火種（心得の盤 第二弾の芯。docs/stat-design/SPEC.md 1章・6.1a・6.3）。
-// 盤の画面ができるまでは GROWTH_BOARD=false の裏に置く。恋人EXPの保存・獲得表示だけは先行公開。
-// 開発中は URL の ?growth=1（または __remake.dev.growth(true)）でこの端末だけ有効にできる。
-// 無効時は旧成長、有効時は経験値へ置き換える。通常マスの恩恵は旧能力由来の効き目へ加算する（保存値へは書き戻さない）。
-// 第2版（SPEC 2026-10-30）: 能力は3つ（才能・感覚・理論）、火種はレベル1つで2つ、色つきの火種は才・感・理。
-// 2026-11-11 オーナー「寝る前のレベルアップは不要」（SBD108）「一気にリザルトみたいに見せるのはいらない。都度経験値もらって達したらレベルアップがいい」（SBD122）:
-// 経験値が入ったその場でレベルが上がり、火種は手持ちに入る。画面はその場で短い演出を出す（操作は止めない）。火種を盤に灯すのは観音堂などで振り返った時。
+// レベル制の育成。経験値と★5でその場で習得する。旧盤の処理は旧セーブとの比較用。
 import { BOARD_VERSION, migratePersonLessons } from "./growth-lessons.js";
 export { BOARD_VERSION };
 import { state, save } from "./state.js";
 import { emit, on } from "./bus.js";
 import { setExpHooks, recordActionExp, affinityLevel, affinityLevelIn, AFFINITY_RANK_PTS } from "./stats.js";
 import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, LESSON_COST, CHAR_TYPE, PLAY_REWARDS, KUJI_LAST_ONE_GIFT, BOARD_NODE_IDS } from "./growth-board-data.js";
-import { GROWTH_BOARD, growthEnabled, levelTrial, PREVIEW_KEY } from "./growth-mode.js";
-import { syncLevelSkills } from "./level-skills.js";
+import { growthEnabled, levelSystem, levelTrial, PREVIEW_KEY } from "./growth-mode.js";
+import { syncLevelSkills, migratedSkills, skillIdAt, REVIEW_EXP } from "./level-skills.js";
 import { growthPerks, bodyStaminaBonuses, growthSkill, growthLesson, SKILL_TUNING, LESSON_TUNING } from "./growth-effects.js";
 import { masteryHooks } from "./flavor-mastery.js";
 import { syncRespecOpportunity, closeRespecOpportunity } from "./growth-respec.js";
@@ -22,13 +16,13 @@ import { colorRoom, foldSpareColor } from "./growth-color.js";
 import { KUJI_LIMITED_GRADES, MAX_LEVEL } from "./rules.js";
 import { syncPlayMastery, masteryRecord, masteryLine, PLAY_MASTERY } from "./play-mastery.js";
 import { syncPlayTiers, tierCleared, TIER_GAMES, TIER_LABEL } from "./play-tiers.js";
-export { GROWTH_BOARD, growthEnabled } from "./growth-mode.js";
+export { growthEnabled } from "./growth-mode.js";
 
 export function setGrowthPreview(on) {
   try {
-    // 既定（GROWTH_BOARD）と違う時だけ印を残す。既定に戻す時は印を消す
-    if (!!on === GROWTH_BOARD) globalThis.localStorage?.removeItem?.(PREVIEW_KEY);
-    else globalThis.localStorage?.setItem(PREVIEW_KEY, on ? "1" : "0");
+    // 通常起動で従来の端末設定を消す。開発時だけ旧5能力と比較できる。
+    if (on) globalThis.localStorage?.removeItem?.(PREVIEW_KEY);
+    else globalThis.localStorage?.setItem(PREVIEW_KEY, "0");
   } catch { /* 保存できない環境では今回の起動だけ無効のまま */ }
   emit("hud");
 }
@@ -45,7 +39,7 @@ export const BOARD_TOTAL = BOARD_KEYS.reduce((n, b) => n + STAT_SQUARES[b]
  * どのレベルも2つ。盤は204（3盤とも68。v15 でユニークなスキルを各盤1つ足した。その前は198）で、1周目（中央 Lv.57、約140＋優勝などの上乗せ）で3つの盤どれも約7割。
  */
 export const HIDANE_PER_LEVEL = 2;
-export const hidaneForLevel = () => levelTrial() ? 0 : HIDANE_PER_LEVEL;
+export const hidaneForLevel = () => levelSystem() ? 0 : HIDANE_PER_LEVEL;
 export const COLOR_LIMIT = 5; // 1系統4台座と予備1つ。各系統の累計は周回をまたいで保つ。手持ちの色の火は、まだ灯していない色のマスの数まで（growth-color.js・SBD169）
 export const COLORED_GIFT = 2;      // 各章の大会の色つきの火種（1.5）
 /**
@@ -56,7 +50,7 @@ export const KEY_GIFT = Object.freeze({ color: 1, any: 1 });
 /** 大会で優勝した時の火種（章ごとに一度。2026-11-11 オーナー「大会の優勝でも火種ボーナスで欲しい」SBD110） */
 export const WIN_HIDANE = 3;
 export const MILESTONE_LEVELS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
-const isMilestone = level => MILESTONE_LEVELS.includes(level) || (levelTrial() && level === MAX_LEVEL);
+const isMilestone = level => MILESTONE_LEVELS.includes(level) || (levelSystem() && level === MAX_LEVEL);
 export const CHAPTER_MULT = { 1: 1, 2: 1.25, 3: 1.5, 4: 1.75, 5: 2 };
 export const EXP = { action: 30, firstPerson: 40, firstPlace: 40, affinityStep: 30, recipe: 30, golden: 20, scene: 20, revisitScene: 10, tutorial: 10 };
 /**
@@ -113,10 +107,15 @@ export function daysUntilFullExp(key, s = state) {
   return FRESHNESS_DAYS;
 }
 
-/** Lv L → L+1 に必要な経験値 */
-export const expToNext = (level) => 200 + 5 * level;
-/** Lv L に届く累計経験値（Lv.1 は 0、Lv.2 は 205、Lv.10 は 2,025） */
-export const totalExpFor = (level) => 200 * (level - 1) + 5 * (level - 1) * level / 2;
+// Lv.10までは導入時の間隔を維持。行動の幅が広がるLv.30までは必要量を増やし、
+// その後は上昇を緩める。周回で章倍率が戻っても次の1レベルを遠くしすぎない。
+const oldCost = level => 200 + 5 * level;
+const levelCost = level => level <= 10 ? oldCost(level) : level <= 30 ? 250 + 15 * (level - 10) : 550 + 2 * (level - 30);
+const thresholds = [0, 0];
+for (let level = 1; level < MAX_LEVEL; level++) thresholds.push(thresholds[level] + levelCost(level));
+const oldTotal = level => 200 * (level - 1) + 5 * (level - 1) * level / 2;
+export const expToNext = level => levelSystem() ? levelCost(level) : oldCost(level);
+export const totalExpFor = level => levelSystem() ? thresholds[Math.min(level, MAX_LEVEL)] : oldTotal(level);
 export function levelForExp(xp) {
   let level = 1;
   while (level < MAX_LEVEL && totalExpFor(level + 1) <= xp) level++;
@@ -135,6 +134,7 @@ const boardAllLit = (g) => Object.values(BOARD_IDS).every((ids) => ids.every((id
 
 export function newGrowth() {
   return {
+    ...(levelSystem() ? { levelVersion: 1 } : {}),
     level: 1,
     xp: 0,                 // 累計経験値（スロット分は演出の停止・揃いで入る）
     settledXp: 0,          // 最後に寝た時点の累計（ゲージの濃い金）
@@ -196,26 +196,58 @@ function refundOldBoard(g) {
   g.boardVersion = BOARD_VERSION;
 }
 
+// 旧盤から一度だけ移す。配分済み・未配分で差をつけず、当時のLvと次のLvまでの進捗を保つ。
+// 先取りした技・人物の技・装備を残し、旧盤の通常マスと残高は持ち込まない。
+function migrateLevelProgress(g, s) {
+  migratePersonLessons(s);
+  const xp = num(g.xp);
+  let level = 1;
+  while (level < MAX_LEVEL && oldTotal(level + 1) <= xp) level++;
+  const fraction = (xp - oldTotal(level)) / oldCost(level);
+  g.level = level;
+  g.xp = g.settledXp = thresholds[level] + (level === MAX_LEVEL ? 0 : Math.floor(levelCost(level) * fraction + 1e-8));
+  g.nodes = migratedSkills([...strings(g.nodes), ...strings(g.learned)]);
+  g.legacySkills = [...g.nodes];
+  if (Array.isArray(g.chapterStart?.nodes)) g.chapterStart.nodes = migratedSkills(g.chapterStart.nodes);
+  g.hidane = {};
+  g.earned = 0;
+  g.paid = {};
+  g.colorIssued = {};
+  g.litSince = {};
+  g.respec = null;
+  g.chapterNotice = null;
+  g.boardVersion = BOARD_VERSION;
+  g.levelVersion = 1;
+}
+
 /** 有効なときだけ呼ぶ。壊れた値は既定値に戻し、累計と精算済みの順を保つ。 */
 export function ensureGrowth(s = state) {
   if (!s) return null;
   const fresh = newGrowth();
   const g = s.growth && typeof s.growth === "object" && !Array.isArray(s.growth) ? s.growth : (s.growth = fresh);
+  if (levelSystem() && !g.levelVersion) migrateLevelProgress(g, s);
   g.xp = Math.min(num(g.xp), totalExpFor(MAX_LEVEL));
   g.level = Math.min(levelForExp(g.xp), Math.max(1, Math.floor(num(g.level, 1))));
   g.settledXp = Math.min(g.xp, Math.max(num(g.settledXp), totalExpFor(g.level)));
-  // 第1版の試作の色（技・感・根・魅・察）が残っていれば万能に寄せる
-  const oldColors = ["technique", "guts", "charm", "insight"].reduce((n, k) => n + Math.floor(num(g.hidane?.[k])), 0);
-  g.hidane = Object.fromEntries(HIDANE_KEYS.map((k) => [k, Math.floor(num(g.hidane?.[k]))]));
-  g.hidane.any += oldColors;
-  // 旧セーブでは支払済みと手持ちの色を合算。所持・支払済みの火種はそのまま使える。
-  g.colorIssued = Object.fromEntries(BOARD_KEYS.map((k) => {
-    const count = g.colorIssued?.[k];
-    const issued = Number.isFinite(count) && count >= 0 ? Math.floor(count)
-      : g.hidane[k] + Object.values(g.paid || {}).reduce((n, pay) => n + Math.floor(num(pay?.[k])), 0);
-    return [k, issued];
-  }));
-  g.earned = Math.floor(num(g.earned));
+  if (levelSystem()) {
+    // 残高は旧セーブ形式を読むコード用の空値。レベル制では発行・消費しない。
+    g.hidane = fresh.hidane;
+    g.colorIssued = fresh.colorIssued;
+    g.earned = 0;
+  } else {
+    // 第1版の試作の色（技・感・根・魅・察）が残っていれば万能に寄せる
+    const oldColors = ["technique", "guts", "charm", "insight"].reduce((n, k) => n + Math.floor(num(g.hidane?.[k])), 0);
+    g.hidane = Object.fromEntries(HIDANE_KEYS.map((k) => [k, Math.floor(num(g.hidane?.[k]))]));
+    g.hidane.any += oldColors;
+    // 旧セーブでは支払済みと手持ちの色を合算。所持・支払済みの火種はそのまま使える。
+    g.colorIssued = Object.fromEntries(BOARD_KEYS.map((k) => {
+      const count = g.colorIssued?.[k];
+      const issued = Number.isFinite(count) && count >= 0 ? Math.floor(count)
+        : g.hidane[k] + Object.values(g.paid || {}).reduce((n, pay) => n + Math.floor(num(pay?.[k])), 0);
+      return [k, issued];
+    }));
+    g.earned = Math.floor(num(g.earned));
+  }
   g.milestones = (Array.isArray(g.milestones) ? g.milestones : []).filter(isMilestone);
   if (!g.fresh || typeof g.fresh !== "object" || Array.isArray(g.fresh)) g.fresh = fresh.fresh;
   if (!g.fresh.counts || typeof g.fresh.counts !== "object" || Array.isArray(g.fresh.counts)) g.fresh.counts = {};
@@ -234,17 +266,23 @@ export function ensureGrowth(s = state) {
   g.seen = { fullLevelUp: g.seen?.fullLevelUp === true };
   if (!g.paid || typeof g.paid !== "object" || Array.isArray(g.paid)) g.paid = {};
   migratePersonLessons(s);
-  if (g.boardVersion !== BOARD_VERSION) refundOldBoard(g);
-  // 無くなったマス（極み。SBD162）を灯していた旧セーブは、払った火種をそのまま返す
-  for (const id of strings(g.nodes)) {
-    if (VALID_IDS.has(id)) continue;
-    for (const [k, n] of Object.entries(g.paid[id] && typeof g.paid[id] === "object" ? g.paid[id] : {})) if (HIDANE_KEYS.includes(k)) g.hidane[k] += Math.floor(num(n));
-    delete g.paid[id];
+  if (levelSystem()) {
+    g.nodes = migratedSkills(strings(g.nodes));
+    g.paid = {};
+    if (g.legacySkills) g.legacySkills = migratedSkills(strings(g.legacySkills));
+  } else {
+    if (g.boardVersion !== BOARD_VERSION) refundOldBoard(g);
+    // 無くなったマス（極み。SBD162）を灯していた旧セーブは、払った火種をそのまま返す
+    for (const id of strings(g.nodes)) {
+      if (VALID_IDS.has(id)) continue;
+      for (const [k, n] of Object.entries(g.paid[id] && typeof g.paid[id] === "object" ? g.paid[id] : {})) if (HIDANE_KEYS.includes(k)) g.hidane[k] += Math.floor(num(n));
+      delete g.paid[id];
+    }
+    g.nodes = strings(g.nodes).filter((id) => VALID_IDS.has(id));
+    // 色の火は色のマスにだけ使う（SBD169）。灯していない色のマスより多い分は、前のセーブでも火種に替える
+    foldSpareColor(g);
   }
-  g.nodes = strings(g.nodes).filter((id) => VALID_IDS.has(id));
-  // 色の火は色のマスにだけ使う（SBD169）。灯していない色のマスより多い分は、前のセーブでも火種に替える
-  foldSpareColor(g);
-  // 章が変わって最初に読んだ時の盤と Lv を残す（章の途中で灯す前に必ずここを通る）
+  // 章末の比較に使う開始時点の習得技とレベル。
   const chapterNow = Math.max(1, Math.floor(num(s.chapter, 1)));
   if (!g.chapterStart || typeof g.chapterStart !== "object" || g.chapterStart.chapter !== chapterNow || !Array.isArray(g.chapterStart.nodes)) {
     g.chapterStart = { chapter: chapterNow, nodes: [...g.nodes], level: g.level };
@@ -260,13 +298,13 @@ export function ensureGrowth(s = state) {
   g.partyLast = strings(g.partyLast);
   g.seenRing = Math.min(5, Math.max(1, Math.floor(num(g.seenRing, 1))));
   syncSkills(g, s);
-  if (levelTrial()) g.respec = null;
+  if (levelSystem()) g.respec = null;
   else syncRespecOpportunity(g, s);
   return g;
 }
 
 function syncSkills(g, s) {
-  if (levelTrial()) syncLevelSkills(g, s, affinityLevelIn);
+  if (levelSystem()) syncLevelSkills(g, s, affinityLevelIn);
   syncLessonFlags(g, s);
 }
 
@@ -377,7 +415,7 @@ export function noteLit(g, board, cost) {
  * 戻り値: 実際に渡した { kind, n }（盤が全部埋まっていれば n=0）
  */
 export function giveColored(g, board, n = COLORED_GIFT) {
-  if (levelTrial()) return { kind: board, n: 0 };
+  if (levelSystem()) return { kind: board, n: 0 };
   const give = Math.max(0, Math.min(n, BOARD_TOTAL - g.earned));
   // 色の火は色のマスにだけ使う（SBD169）。灯していない色のマスより多くは渡さず、火種で渡す
   const kind = board === "any" || colorRoom(g) >= give ? board : "any";
@@ -389,7 +427,7 @@ export function giveColored(g, board, n = COLORED_GIFT) {
 /** 色のマスの数より多い色の火は火種に替える（色の火は色のマスにだけ使う。SBD169） */
 export const foldFullBoards = (g) => { foldSpareColor(g); };
 
-export const hidaneTotal = (g = state?.growth) => g && !levelTrial() ? HIDANE_KEYS.reduce((n, k) => n + (g.hidane?.[k] || 0), 0) : 0;
+export const hidaneTotal = (g = state?.growth) => g && !levelSystem() ? HIDANE_KEYS.reduce((n, k) => n + (g.hidane?.[k] || 0), 0) : 0;
 /** まだレベルにしていない分（経験値が入ったその場で上げるので、ふだんは0。古いセーブを読んだ直後だけ残る） */
 export const pendingLevels = (g = state?.growth) => g ? levelForExp(g.xp) - g.level : 0;
 
@@ -451,10 +489,10 @@ function creditExp(g, value, key) {
 
 /**
  * 行動経験値の入口（4.1 の gainExp）。章倍率を掛けて累計に足す。
- * レベルはその場で上がり、火種は手持ちに入る（SBD108・SBD122。その場で短い演出を出す）。戻り値=入った量。
+ * レベルとスキルはその場で反映する（SBD108・SBD122。その場で短い演出を出す）。戻り値=入った量。
  */
 export function gainExp(base, { key = null, tag = null, silent = false, source = null, first = false, committedSlot = false, chapterScaled = false } = {}) {
-  // 恋人イベントだけは通常プレイでも貯める。精算・火種・盤の公開条件は変えない。
+  // 旧5能力との比較でも、恋人イベントの経験値は記録する。
   // スロットは抽選時の成長モードで精算する。
   const settle = committedSlot || growthEnabled();
   if ((!settle && source !== "lover") || !state || !(base > 0)) return 0;
@@ -463,7 +501,7 @@ export function gainExp(base, { key = null, tag = null, silent = false, source =
   if (!amount) return 0;
   if (key !== "pakki_slot") recordActionExp(amount);
   if (!silent) addToChip(amount, tag, source); // silent: 呼び出し側が自分の通知で見せる（スロットの結果カード）
-  // 恋人EXPの先行保存だけの時は、盤が有効になってから精算する。
+  // 恋人EXPの先行保存だけの時は、次の通常起動で精算する。
   if (settle) applyLevels(g);
   emit("hud");
   return amount;
@@ -598,7 +636,7 @@ export function awardSceneExp(id) {
   return gainExp(EXP.scene, { key: `scene:${id}`, tag: "会話", first: true });
 }
 
-/** X8/X9。順位の報酬は最高記録との差分だけ。制作が最後まで終わった大会では色の火種も一度渡す。 */
+/** 大会参加は一度、順位の報酬は最高記録との差分だけ。 */
 export function awardTournamentExp(rank, craft) {
   if (!growthEnabled() || !state || !Number.isInteger(rank) || rank < 1) return 0;
   const g = ensureGrowth(), chapter = state.chapter;
@@ -615,7 +653,7 @@ export function awardTournamentExp(rank, craft) {
     entry.rankBase = base;
     got += gainExp(base - previous, { key: "tournament", tag: `${rank}位` });
   }
-  if (levelTrial()) return got;
+  if (levelSystem()) return got;
   if (entry.gifted !== true && !craft?.failed && craft?.pullDone && craft?.careHistory?.length === careRounds(craft)) {
     const stages = [
       ...craft.careHistory.map(care => ["body", care?.score]),
@@ -661,7 +699,7 @@ export function awardAffinityStepExp(id, steps) {
 
 /** ♥5になった人から、その人のタイプの色の火1つと火種1つ（1.5・2.7・SBD109）。全周回を通じて1人1回。戻り値=渡した内訳 */
 export function giftAtMaxHeart(id) {
-  if (levelTrial()) return null;
+  if (levelSystem()) return null;
   const color = CHAR_TYPE[id];
   if (!growthEnabled() || !state || !color || affinityLevel(id) < 5) return null;
   const g = ensureGrowth();
@@ -678,7 +716,7 @@ export function giftAtMaxHeart(id) {
  * 色は配布上限まで、超えた分は火種（ほかのご褒美と同じ giveSet）。戻り値=渡した内訳。盤が無効なら何も渡さない。
  */
 export function giveRewardFire(set, label) {
-  if (levelTrial() || !growthEnabled() || !state) return [];
+  if (levelSystem() || !growthEnabled() || !state) return [];
   const g = ensureGrowth();
   const parts = giveSet(g, set);
   if (parts.length) announceGift({ label, parts });
@@ -770,8 +808,8 @@ export function firstBOffer(grade) {
   if (!grade?.id || grade.limited || !state || !growthEnabled()) return null;
   const key = `kujiB:${grade.id}`;
   const g = state.growth;
-  const xp = (g?.level ?? 1) < MAX_LEVEL ? 20 : 0;
-  const fire = !levelTrial() && (g?.earned ?? 0) < BOARD_TOTAL ? 1 : 0;
+  const xp = (g?.level ?? 1) < MAX_LEVEL ? (levelSystem() ? 40 : 20) : 0;
+  const fire = !levelSystem() && (g?.earned ?? 0) < BOARD_TOTAL ? 1 : 0;
   return { key, received: !!g?.rewards?.[key], xp, fire };
 }
 
@@ -788,8 +826,8 @@ export function claimFirstB(grade) {
 }
 
 /**
- * 遊びの初回報酬と、くじのラストワン賞の火種を受け取る。試遊では遊びの分だけ経験値にする。
- * 通常は parts に火種、試遊は xp に上限までの実際の獲得量を返す。
+ * 遊びの初回報酬と、くじのラストワン賞の火種を受け取る。レベル制では遊びの分だけ経験値にする。
+ * 旧盤は parts に火種、レベル制は xp に上限までの実際の獲得量を返す。
  */
 export function claimPlayRewards(g, s = state) {
   syncPlayMastery(s);
@@ -798,7 +836,7 @@ export function claimPlayRewards(g, s = state) {
   for (const reward of PLAY_REWARDS) {
     if (g.rewards[reward.id] || !playRewardMet(reward, s)) continue;
     g.rewards[reward.id] = true;
-    if (levelTrial()) {
+    if (levelSystem()) {
       // 上級に相当する最後の本と肉球5つも同額。章による差は付けず、獲得経験値の補正だけを使う。
       const final = reward.tier === "hard" || reward.scenario || reward.affection === true;
       const base = final ? 120 : reward.master ? 90 : 60;
@@ -808,16 +846,22 @@ export function claimPlayRewards(g, s = state) {
       out.push({ label: reward.label, parts: giveSet(g, reward.gift) });
     }
   }
-  if (levelTrial()) return out;
   for (const [grade, box] of Object.entries(s.kuji || {})) {
     // 第5章の限定台くじ（KJ05）は引き切っても火種を付けない。運とお金で盤を伸ばさない（#2455）
     if (KUJI_LIMITED_GRADES.includes(grade)) continue;
     if (!box || !Array.isArray(box.order) || box.drawn < box.order.length || box.emptyDay == null) continue;
     // 旧セーブでどれかの箱から受け取っていれば、全周回で受け取り済み。
     if (Object.keys(g.rewards).some(key => key.startsWith("kuji:"))) break;
+    const key = `kuji:${grade}:${s.chapter}:${box.emptyDay}`;
+    if (levelSystem()) {
+      g.rewards[key] = true;
+      const xp = creditExp(g, scaledExp(s, 60, { chapterScaled: true }), "kuji_last");
+      if (xp) out.push({ label: "くじのラストワン賞", grade, xp, parts: [] });
+      break;
+    }
     const low = BOARD_KEYS.reduce((best, k) => g.colorIssued[k] < g.colorIssued[best] ? k : best, BOARD_KEYS[0]);
     const parts = giveFlexibleColor(g, low, KUJI_LAST_ONE_GIFT);
-    g.rewards[`kuji:${grade}:${s.chapter}:${box.emptyDay}`] = true;
+    g.rewards[key] = true;
     out.push({ label: "くじのラストワン賞", grade, parts });
     break;
   }
@@ -841,26 +885,28 @@ export function milestoneSystem(g = ensureGrowth()) {
   }, BOARD_KEYS[0]);
 }
 
-/**
- * 経験値の分だけレベルを上げ、火種を手持ちに入れる。遊びのご褒美・くじの火種もここで拾う。
- * 2026-11-11 オーナー「一気にリザルトみたいに見せるのはいらない。都度経験値もらって達したらレベルアップがいい」（SBD122）:
- * 経験値が届いたその場で上がり、"level-up"（ご褒美は "hidane-gift"）を知らせる。画面は短い演出を出すだけで、操作は止めない。
- * 何度呼んでも、同じ経験値で二重に渡さない（level と milestones で判定）。戻り値={ from, to, parts, milestone, claimed }
- */
+/** 達成報酬を含めた経験値で、飛び級も一括精算する。短い通知だけを出し、進行は止めない。 */
 function applyLevels(g, s = state) {
-  // 試遊ではレベル判定の前に実績EXPをすべて加える。通常の火種は節目の配布を優先してから精算。
-  const bonuses = levelTrial() ? claimPlayRewards(g, s) : null;
-  const from = g.level, to = levelForExp(g.xp);
+  const bonuses = levelSystem() ? claimPlayRewards(g, s) : null;
+  const from = g.level;
+  let to = levelForExp(g.xp);
   const parts = [];
   const note = (kind, n) => { const same = parts.find((p) => p.kind === kind); if (same) same.n += n; else parts.push({ kind, n }); };
   let milestone = false;
   for (let level = from + 1; level <= to; level++) {
-    const n = Math.min(hidaneForLevel(level), BOARD_TOTAL - g.earned);
-    if (n > 0) { g.hidane.any += n; g.earned += n; note("any", n); }
+    if (levelSystem() && g.legacySkills?.length && g.legacySkills.includes(skillIdAt(level)) && level < MAX_LEVEL) {
+      // 先取りした技の重複報酬も同じレベル判定の中で精算する。再ロード時は通過済み。
+      creditExp(g, REVIEW_EXP, "review");
+      to = levelForExp(g.xp);
+    }
+    if (!levelSystem()) {
+      const n = Math.min(hidaneForLevel(level), BOARD_TOTAL - g.earned);
+      if (n > 0) { g.hidane.any += n; g.earned += n; note("any", n); }
+    }
     if (isMilestone(level) && !g.milestones.includes(level)) {
       g.milestones.push(level);
       milestone = true;
-      if (levelTrial()) continue;
+      if (levelSystem()) continue;
       for (const { kind, n } of giveFlexibleColor(g, milestoneSystem(g), KEY_GIFT.color)) note(kind, n);
       g.litSince = Object.fromEntries(BOARD_KEYS.map((k) => [k, 0]));
       const white = giveColored(g, "any", KEY_GIFT.any);
@@ -868,19 +914,21 @@ function applyLevels(g, s = state) {
     }
   }
   const claimed = bonuses ?? claimPlayRewards(g, s).filter((x) => x.parts.length);
-  foldFullBoards(g);
+  if (!levelSystem()) foldFullBoards(g);
   g.level = to;
   g.settledXp = g.xp;
   // EXPが一度に複数レベル分入っても、その場で全ての効果・解放フラグを反映する。
-  if (levelTrial() && to > from) syncSkills(g, s);
+  if (levelSystem() && to > from) syncSkills(g, s);
   if (to > from || claimed.length) emit("hud");
   // capped: 盤の全部のぶんを受け取り終えていて、火種が増えないレベルアップ（SBD105。理由を黙らせない）
   if (to > from) emit("level-up", { from, to, parts: parts.map((part) => ({ ...part })), milestone, capped: !parts.length && g.earned >= BOARD_TOTAL, boardFull: boardAllLit(g) });
-  if (bonuses?.length) {
-    const xp = bonuses.reduce((total, bonus) => total + bonus.xp, 0);
-    const name = bonuses.length === 1 ? bonuses[0].label : `ミニゲームで${bonuses.length}件達成`;
-    emit("vertical-reward", { kind: "minigame", name, xp, text: bonuses.map(b => b.label).join("、") });
-  } else for (const gift of claimed) announceGift(gift);
+  const games = bonuses?.filter(b => !b.grade);
+  if (games?.length) {
+    const xp = games.reduce((total, bonus) => total + bonus.xp, 0);
+    const name = games.length === 1 ? games[0].label : `ミニゲームで${games.length}件達成`;
+    emit("vertical-reward", { kind: "minigame", name, xp, text: games.map(b => b.label).join("、") });
+  }
+  if (!bonuses) for (const gift of claimed) announceGift(gift);
   return { from, to, parts, milestone, claimed };
 }
 
@@ -894,7 +942,7 @@ export function settleGrowth() {
   const g = ensureGrowth();
   // 無料LIME・物語（強制イベント）で♥5になった場合も、未受領の♥5の贈り物をここで回収する。EXPは付けない。
   // gifted / giftedAll で管理し、周回をまたいでも同じ相手の♥5の贈り物は二重に渡さない。
-  if (!levelTrial()) for (const id of Object.keys(CHAR_TYPE)) giftAtMaxHeart(id);
+  if (!levelSystem()) for (const id of Object.keys(CHAR_TYPE)) giftAtMaxHeart(id);
   return { ...applyLevels(g), boardFull: boardAllLit(g) };
 }
 
@@ -911,14 +959,14 @@ export async function presentNight({ evePlace = null } = {}) {
   const result = settleGrowth();
   ensureGrowth().today = newDay();
   save();
-  if (evePlace && state === owner) {
+  if (!levelSystem() && evePlace && state === owner) {
     const { eveReflection } = await import("../daily/reflection.js");
     if (state === owner) await eveReflection(evePlace);
   }
   return state === owner ? result : null;
 }
 
-/** 地元の観音堂の入口。DAY3の本筋だけは受付を挟まず盤へ進む。 */
+/** 地元の観音堂の入口。DAY3の案内と、自由行動での参拝に使う。 */
 export async function reflectAtSpot(spotId, options) {
   if (spotId !== "kannon" || !growthEnabled() || !state) return false;
   const owner = state;
@@ -931,7 +979,7 @@ export async function reflectAtSpot(spotId, options) {
  * 内省の場所と地図のメニューから灯せる。場所の指定がない時は閲覧のみ。
  */
 export async function openGrowthBoard({ place = null, board = null, onExit = null } = {}) {
-  if (levelTrial() || !growthEnabled() || !state || state.phase === "tournament") return null;
+  if (levelSystem() || !growthEnabled() || !state || state.phase === "tournament") return null;
   const owner = state;
   const { openBoard } = await import("../daily/growth-board-screen.js");
   if (state !== owner || !growthEnabled()) return null;
@@ -951,7 +999,7 @@ export function gaugeAt(level, settledXp, xp) {
     pending: levelForExp(xp) - level,
     overflow: Math.max(0, xp - next),
     max: false,
-    nextMilestone: !levelTrial() && MILESTONE_LEVELS.includes(level + 1),
+    nextMilestone: !levelSystem() && MILESTONE_LEVELS.includes(level + 1),
   };
 }
 export function gaugeInfo(g = state?.growth) {
@@ -961,16 +1009,21 @@ export function gaugeInfo(g = state?.growth) {
 
 // 自由行動の確定（paidAction）と好感度の段から呼ばれる入口を登録する。
 setExpHooks({ enabled: growthEnabled, hold: holdExpChip, action: awardActionExp, recipe: awardRecipeExp, scene: awardSceneExp, affinity: awardAffinityStepExp, perks: growthPerks, bodyStamina: bodyStaminaBonuses,
-  maxHeart: () => { if (levelTrial()) ensureGrowth(); },
+  maxHeart: () => { if (levelSystem() && growthEnabled()) ensureGrowth(); },
   skill: growthSkill,
-  committed: s => { if (s.growth?.respec) { syncRespecOpportunity(s.growth, s); closeRespecOpportunity(s.growth); } },
+  committed: s => { if (!levelSystem() && s.growth?.respec) { syncRespecOpportunity(s.growth, s); closeRespecOpportunity(s.growth); } },
   sleepMultiplier: s => (growthSkill(s, "K03") ? 1 + SKILL_TUNING.sleep : 1)
     * (growthLesson(s, "M-S3") && s.flags?._home_lavender_sleep === `${s.chapter || 1}:${s.day}` ? 1 + LESSON_TUNING.lavenderSleep : 1) });
 masteryHooks.multiplier = s => (1 + (growthPerks(s)?.tongue || 0) / 100)
   * (growthSkill(s, "K09") ? 1 + SKILL_TUNING.mastery : 1);
 
 // ロード直後、HUDや次の行動より先に習得済みの技をそろえる。
-on("state-replaced", () => { if (levelTrial() && state) ensureGrowth(); });
+on("state-replaced", () => {
+  if (!levelSystem() || !growthEnabled() || !state) return;
+  // 新規開始では最初の獲得まで記録を作らない。旧保存は交流だけが残っている場合も復元する。
+  if (state.growth || levelTrial() || state.lovers?.length ||
+      Object.values(state.affinity || {}).some(pts => pts >= AFFINITY_RANK_PTS[5])) ensureGrowth();
+});
 
 // 確定した遊びの認定をその場で精算。上限後も称号は通知し、架空の+1は出さない。
 on("play-mastery", ({ state: owner, game, newly }) => {
@@ -981,7 +1034,7 @@ on("play-mastery", ({ state: owner, game, newly }) => {
 
 // ラクダの初完走・TRPGの最終本など、認定の進み具合が変わらない結果も確定時に拾う。
 on("play-result", ({ state: owner }) => {
-  if (levelTrial() && owner === state) settleGrowth();
+  if (levelSystem() && owner === state) settleGrowth();
 });
 
 // てつこの、なかよしが火種の節目（肉球3つ・5つ）に届いた（#3779。tetsuko-time.js の確定が、節目ごとに一度だけ知らせる）。その場で精算する。

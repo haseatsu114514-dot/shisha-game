@@ -69,8 +69,8 @@ export function chapterFourMapModel(value, { canReflect = false } = {}) {
     const hours = openingStatus(MOSQUE_VISITING_HOURS, value);
     destinations.push(destination("mosque", [], "案内付きで見学できるモスク。", false, {
       kind: "reflect", consumes: false, ok: hours.ok, why: hours.why || "",
-      label: "モスクを見学して振り返る",
-      purpose: hours.ok ? "礼拝時間外の昼の見学枠。見学の後、中庭の回廊で振り返り、火種を灯す。時間・体力は使わない。"
+      label: "モスクを見学する",
+      purpose: hours.ok ? "礼拝時間外の昼に、案内人と中庭の回廊を歩く。時間・体力は使わない。"
         : `${hours.why}。昼の案内付き見学枠（礼拝時間外・金曜午前を除く）に訪ねよう。`,
     }));
   }

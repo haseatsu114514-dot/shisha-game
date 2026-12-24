@@ -5,7 +5,7 @@
 // 報酬は初回完走の経験値（core/growth.js の awardActionExp。心得の盤が有効な時だけ入る）と、
 // Aランク以上で寝る前の「遊びのご褒美」（growth-board-data.js の PLAY_REWARDS "desert-a"）。能力値の直接加算はしない。
 // 三段階（#3779・core/play-tiers.js）: ヌールとの勝負に初級・中級・上級。段の解放はここで state から読んでゲームへ渡す（第5章も同じ入口）。
-// 上級を初めてクリアすると火種1つ（PLAY_REWARDS "desert-hard"）。初級の結果は自己ベスト・Aランクのご褒美・達人認定に数えない（ch4-desert-progress.js）。
+// 上級を初めてクリアすると経験値（PLAY_REWARDS "desert-hard"）。初級の結果は自己ベスト・Aランクのご褒美・達人認定に数えない（ch4-desert-progress.js）。
 // ゲーム本体は minigames/sandboard.js（保存を読まない）。台詞は data/dialogue/ch4_desert.json。
 import { state, save, config } from "../core/state.js";
 import { DB, loadConfessionDialogue } from "../core/data.js";
@@ -13,8 +13,7 @@ import { showScreen, setBg, layers, toast } from "../core/ui.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { play } from "../vn/engine.js";
 import { awardActionExp } from "../core/growth.js";
-import { levelTrial } from "../core/growth-mode.js";
-import { syncPlayTiers, openTiers, defaultTier, rememberTier, tierRecord, tierUnlockNote, TIER_HARD_GIFT } from "../core/play-tiers.js";
+import { syncPlayTiers, openTiers, defaultTier, rememberTier, tierRecord, tierUnlockNote } from "../core/play-tiers.js";
 
 export * from "./ch4-desert-progress.js";
 import { addMoney, gainAffinity, visitAffinity, prepareLoveAffinity, privateBondScope } from "../core/stats.js";
@@ -172,7 +171,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
       showScreen("none", null);
     }
     let firstWin = false, firstNaruWin = false, thirdWin = false;
-    // 段の解放（旧保存のヌールへの勝ち＝中級クリアを先に取り込む。何度呼んでも同じ）。上級の札には、まだなら火種の案内
+    // 段の解放（旧保存のヌールへの勝ち＝中級クリアを先に取り込む。何度呼んでも同じ）。上級の札には、まだなら経験値の案内
     syncPlayTiers(owner);
     const tierState = () => ({ tiers: openTiers(owner, "desert"), cleared: tierRecord(owner, "desert").cleared });
     void import("../core/extra-games.js").then((m) => m.recordExtraPlay("desert")).catch(() => {}); // タイトルの EXTRA（EXT01）
@@ -180,7 +179,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
       host: host || document.getElementById("stage") || layers.screen, signal, tutorial: status.first,
       bests: before.sandboardBests, legacyBest: before.best?.rulesVersion === SANDBOARD_RULES_VERSION ? before.legacyBest : before.best,
       ...tierState(), tier: defaultTier(owner, "desert"),
-      tierNotes: tierRecord(owner, "desert").cleared.includes("hard") ? null : { hard: levelTrial() ? "初クリアで経験値" : `クリアで火種${TIER_HARD_GIFT}` },
+      tierNotes: tierRecord(owner, "desert").cleared.includes("hard") ? null : { hard: "初クリアで経験値" },
       onTier: tier => { if (current() && rememberTier(owner, "desert", tier)) save(); },
       reducedMotion: (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) || !!config.reduceShake,
       rivals,
@@ -198,7 +197,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
         if (saved.who === "naru") toast(`${naruName}「${firstLine(saved.won ? DESERT_NARU_LINES.win : DESERT_NARU_LINES.lose)}」${best}`, { kind: "good" });
         else toast(`${name}「${firstLine(saved.won ? DESERT_RACE_WIN_LINE : `venue_noor_result_${result.rank}`)}」${best}`, { kind: "good" });
         if (saved.firstClear) toast("初めての完走。砂丘の写真を、ヌールが撮ってくれた", { kind: "good" });
-        // 段のクリア: 開いた段とクリア済みの段をゲームへ返し、結果のカードに一言（上級は火種の知らせが growth.js から別に出る）
+        // 段のクリア: 開いた段とクリア済みの段をゲームへ返し、結果のカードに一言（上級は経験値の知らせが growth.js から別に出る）
         return { ...tierState(), note: tierUnlockNote("desert", saved.tierAdded),
           rivals: naru && (!confessionDay || before.naruMet) ? desertRivals(owner) : rivals };
       },

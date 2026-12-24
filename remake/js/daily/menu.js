@@ -23,9 +23,9 @@ import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { homeTrials } from "../core/growth-memory.js";
-import { levelTrial } from "../core/growth-mode.js";
-import { personalSkill, levelRewards, nextLevelSkill, levelSkillCount } from "../core/level-skills.js";
-import { MAX_LEVEL, growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
+import { levelTrial, levelGrowth } from "../core/growth-mode.js";
+import { personalSkill, levelRewards, nextLevelSkill, levelSkillCount, knownLevelSkills, REVIEW_EXP } from "../core/level-skills.js";
+import { MAX_LEVEL, growthEnabled, growthView, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals, perkIcon } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
@@ -686,12 +686,12 @@ function loadout(seen, goToItems) {
 // ---------------------------------------------------------------- 育成
 
 function menuBoardAvailable() {
-  return !levelTrial() && growthEnabled() && state.phase === "daily" &&
+  return !levelGrowth() && growthEnabled() && state.phase === "daily" &&
     (state.chapter > 1 || state.flags?._kannon_growth_intro_done);
 }
 
 function statusTab(openBoard, seen) {
-  if (levelTrial()) return levelStatus(seen);
+  if (levelGrowth()) return levelStatus(seen);
   // 行をタップした時だけ、何に効くかをここに出す（タップの案内は「?」へ）
   const note = el("p.dm-note", { hidden: true, id: "dm-ability-effect" });
   const select = (row, text) => {
@@ -724,16 +724,17 @@ function levelMeter(gauge, left) {
 }
 
 // Lv.50以降は、次のレベルと次に狙える技を一緒に見せる。
-function growthForecast(level, learned = false) {
-  const { skills, stats, extras } = levelRewards(level - 1, level);
-  const skill = skills[0];
+function growthForecast(level, g, learned = false) {
+  const { skills, stats, extras, reviews } = levelRewards(level - 1, level, g);
+  const review = reviews?.[0];
+  const skill = skills[0] || review;
   if (!skill && !stats.length) return null;
-  const info = skill?.short || extras.map(extra => extra.short).join("・");
+  const info = review ? `経験値＋${REVIEW_EXP}` : skill?.short || extras.map(extra => extra.short).join("・");
   const icon = skill && level >= 50 ? (level === MAX_LEVEL ? "peak" : `skill_${skill.id}`) : null;
   return el(icon ? "div.dm-forecast.dm-milestone" : "div.dm-forecast", [
     el("b.dm-at-level", { text: `Lv.${level}` }),
     el("div.dm-reward-info", [
-      skill ? el("b", { text: learned ? `${skill.name}　習得済み` : `${skill.name}を習得` }) :
+      skill ? el("b", { text: learned ? `${skill.name}　習得済み` : `${skill.name}を${review ? "復習" : "習得"}` }) :
         el("div.dm-gains", stats.map(s => el("b", { text: s.name + s.bonus }))),
       info ? el("span", { text: info }) : null,
     ]),
@@ -741,31 +742,32 @@ function growthForecast(level, learned = false) {
   ]);
 }
 
-function levelOutlook({ level, max }) {
-  if (max) return el("div.dm-perk.dm-forecasts", [growthForecast(level, true)]);
+function levelOutlook({ level, max }, g) {
+  if (max) return el("div.dm-perk.dm-forecasts", [growthForecast(level, g, true)]);
   const next = level >= 50 ? nextLevelSkill(level) : null;
   const second = next && next.level > level + 1 ? next.level : level + 2;
-  return el("div.dm-perk.dm-forecasts", [growthForecast(level + 1), growthForecast(second)]);
+  return el("div.dm-perk.dm-forecasts", [growthForecast(level + 1, g), growthForecast(second, g)]);
 }
 
 function levelStatus(seen) {
-  const g = state.growth;
+  const g = growthView();
   const gauge = gaugeAt(g.level, g.settledXp, g.xp);
-  const { skills, stats, extras } = levelRewards(1, g.level);
+  const { stats, extras } = levelRewards(1, g.level);
+  const skills = knownLevelSkills(g);
   const friends = STATUS_PEOPLE.filter(id => {
     const skill = personalSkill(id);
     return state.met[id] && skill && (!skill.revealFlag || state.flags[skill.revealFlag] || g.nodes.includes(skill.id));
   }).sort((a, b) => affinityLevel(b) - affinityLevel(a));
   const detail = (subject, text) => el("div.dm-perk", [el("b", { text: subject }), el("span", { text })]);
   const group = (title, key, items, open = false) => menuDetails("details.dm-reading-key",
-    el("summary.dm-btn", { text: title }), seen, key, items, open);
+    el("summary.dm-btn", { text: title, dataset: { test: `menu-${key}` } }), seen, key, items, open);
   return [
     ...tabHeading("ステータスとスキル", ["レベルが上がると、能力が2つ伸びるか、スキルを1つ覚えます。",
       "Lv.50で25の技が揃います。その後は10レベルごとに新しい技を、最高のLv.99で奥義を覚えます。",
       "ミニゲームでも初めて条件を達成すると経験値が入ります。斧投げなら10投でAランク以上を狙ってみましょう。",
       "ライバルの技は交流が★5になると覚えます。対戦の勝敗は問いません。"], "status"),
     levelMeter(gauge, gauge.max ? "最高レベル" : `次のレベルまで 経験値 ${gauge.left}`),
-    levelOutlook(gauge),
+    levelOutlook(gauge, g),
     stats.length ? group(`成長した能力　${stats.length}`, "perks", () => [
       el("section.dm-card.dm-attributes", stats.map(({ key, name, bonus, hint }) =>
         el("div.dm-attribute", [
@@ -776,7 +778,7 @@ function levelStatus(seen) {
       ...extras.map(extra => detail(extra.name, extra.short)),
     ], stats.length <= 4) : null,
     skills.length ? group(`レベルで覚えた技　${skills.length} / ${levelSkillCount}`, "known", () => skills.slice().reverse().map(skill =>
-      detail(`Lv.${skill.level}　${skill.name}`, skill.short))) : null,
+      detail(`${skill.level > g.level ? "引き継ぎ" : "Lv." + skill.level}　${skill.name}`, skill.short))) : null,
     friends.length ? group("交流★5で覚える技", "friends", () => [
       el("section.dm-card.dm-people", { role: "list" }, friends.map(id => lessonRow(id, g))),
     ], true) : null,

@@ -1,22 +1,18 @@
-// アワードの報酬（#4619・2026-12-03 オーナー「アワード解放の報酬もそれぞれ書いとこう　盤の火とか経験値とかお金とかフレーバーとか」
-// 「アワードメニューから受け取る感じで」）。中身は core/awards-data.js の reward。
+// アワードの報酬。中身は core/awards-data.js の reward。
 // - 受け取りは全セーブで1回だけ（アワードの記録 suien_remake_awards_v1 の claimed）。フレーバーなどは今のセーブに渡し、スタンプは受け取り記録から全セーブで解放する。
 // - 受け取る場所: ゲーム中の MENU →「アワード」（daily/menu.js の MENU_AWARDS → scenes/gallery.js の openAwards）。タイトルのギャラリーは見るだけ。
 // - フレーバーはその章で売っている物だけ（data/flavors.json の chapter_min より前の章では、その章まで待つ）。
 import { state, save } from "./state.js";
 import { DB } from "./data.js";
 import { addMoney } from "./stats.js";
-import { gainExp, giveRewardFire } from "./growth.js";
-import { growthEnabled } from "./growth-mode.js";
+import { gainExp } from "./growth.js";
+import { growthEnabled, levelTrial } from "./growth-mode.js";
 import { AWARD_BY_ID } from "./awards-data.js";
-import { HIDANE_NAME } from "./growth-board-data.js";
 import { readAwards, markAwardClaimed } from "./awards.js";
 import { giveRamune, RAMUNE } from "./ramune.js";
-import { MAX_MONEY } from "./rules.js";
+import { MAX_MONEY, MAX_LEVEL } from "./rules.js";
 import { grantKujiTickets } from "../daily/kuji-tickets.js";
 
-// 盤の火の名前（core/growth-board-data.js の HIDANE_NAME と同じ。ふつうの火種と、色の火の紅火・蒼火・翠火）
-const FIRE = HIDANE_NAME;
 /** フレーバー1箱のグラム（daily/shop.js の FLAVOR_BOX_GRAMS と同じ。店の部品を読み込まずに済むよう写す。test/awards.mjs が照合する） */
 export const REWARD_BOX_GRAMS = 50;
 /** 在庫に足す（daily/shop.js の addFlavorStock と同じ決まり: 在庫のグラムを増やし、持ったことのある味に加える） */
@@ -34,9 +30,6 @@ export function rewardItems(reward = {}) {
   const items = [];
   if (reward.purikuraStamps?.length) {
     items.push({ kind: "purikura", text: `プリクラスタンプ${reward.purikuraStamps.length}個` });
-  }
-  for (const kind of ["any", "body", "sense", "wisdom"]) {
-    if (reward[kind] > 0) items.push({ kind, text: `${FIRE[kind]}${reward[kind]}` });
   }
   if (reward.exp > 0) items.push({ kind: "exp", amount: reward.exp, text: `経験値${reward.exp.toLocaleString("ja-JP")}` });
   if (reward.money > 0) items.push({ kind: "money", amount: reward.money, text: `賞金 ${reward.money.toLocaleString("ja-JP")}円` });
@@ -66,8 +59,13 @@ export function claimStatus(id, ledger = readAwards()) {
   if (!ledger.earned[id]) return { ok: false, reason: "未獲得" };
   if (Object.hasOwn(ledger.claimed, id)) return { ok: false, reason: "受け取り済み" };
   if (!state) return { ok: false, reason: "ゲーム中の MENU で受け取れる" };
-  const fire = ["any", "body", "sense", "wisdom", "exp"].some(key => award.reward[key] > 0);
-  if (fire && !growthEnabled()) return { ok: false, reason: "心得の盤が開いてから" };
+  if (levelTrial()) return { ok: false, reason: "本編で受け取れる" };
+  if (award.reward.exp > 0) {
+    if (!growthEnabled()) return { ok: false, reason: "育成開始後に受け取れる" };
+    // 全セーブで一度だけ。ほかの特典を含まない場合は、上限のセーブで消費しない。
+    if (state.growth?.level >= MAX_LEVEL && Object.keys(award.reward).length === 1)
+      return { ok: false, reason: "レベル上限に到達" };
+  }
   const late = Object.keys(award.reward.flavors || {}).map(flavorChapter).find(n => n > (Number(state.chapter) || 1));
   if (late) return { ok: false, reason: `第${late}章から受け取れる` };
   if (award.reward.money > prizeRoom()) {
@@ -97,10 +95,7 @@ export async function claimAward(id) {
   const award = AWARD_BY_ID[id];
   if (!claimStatus(id).ok) return null;
   const reward = award.reward;
-  const label = `アワード「${award.name}」`;
-  const fire = Object.fromEntries(["any", "body", "sense", "wisdom"].filter(key => reward[key] > 0).map(key => [key, reward[key]]));
-  if (Object.keys(fire).length) giveRewardFire(fire, label);
-  if (reward.exp > 0) gainExp(reward.exp, { key: "award", tag: "アワード", chapterScaled: true });
+  const exp = reward.exp > 0 ? gainExp(reward.exp, { key: "award", tag: "アワード", chapterScaled: true }) : 0;
   if (reward.money > 0) addMoney(reward.money);
   for (const [flavor, boxes] of Object.entries(reward.flavors || {})) if (boxes > 0) addStock(state, flavor, boxes * REWARD_BOX_GRAMS);
   // くじ券（どのくじにも1枚500円分。くじのタブの「くじ券で◯連」で使う。daily/kuji.js）
@@ -108,5 +103,6 @@ export async function claimAward(id) {
   if (reward.ramune) giveRamune(state, reward.ramune);
   markAwardClaimed(id);
   save({ force: !!reward.ramune });
-  return rewardText(reward);
+  // 受け取り時は経験値補正とレベル上限を反映した実際の獲得量を返す。
+  return rewardText({ ...reward, exp });
 }

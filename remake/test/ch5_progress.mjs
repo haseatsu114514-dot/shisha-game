@@ -484,6 +484,26 @@ for (let tenths = 0; tenths <= 1000; tenths++) {
 }
 assert.equal(chapterFiveSecondCupVotes(100, true), chapterFiveSecondCupVotes(0));
 
+// 通常のレベル制では入場時だけ新しい観客投票を選ぶ。試合途中の旧保存は同じ点でも旧判定。
+for (const [total, expected] of [[90.9, "loss"], [91, "tie"], [92.9, "tie"], [93, "win"], [100, "win"]]) {
+  const match = toScheduled();
+  match.growth = { levelVersion: 1, level: 50 };
+  assert(beginChapterFiveMatch(match));
+  for (const id of [CH5_MATCH_SCENES.arrival, CH5_MATCH_SCENES.firstCup, CH5_MATCH_SCENES.beforeSecond])
+    assert(completeChapterFiveScene(match, id));
+  const loaded = JSON.parse(JSON.stringify(match));
+  assert(recordChapterFiveSecondCup(loaded, { total, category: "steady" }));
+  assert.equal(chapterFiveMatchOutcome(loaded), expected);
+  assert.deepEqual(chapterFiveVoteTally(loaded).first, CH5_FIRST_CUP_VOTES);
+  roundTrip(loaded);
+}
+{
+  const oldMatch = toBeforeSecond();
+  oldMatch.growth = { levelVersion: 1, level: 50 };
+  assert(recordChapterFiveSecondCup(oldMatch, { total: 85, category: "steady" }));
+  assert.equal(chapterFiveMatchOutcome(oldMatch), "win", "入場後の移行で判定を変えない");
+}
+
 // U5: 入場後の制作途中は章別 SAVE に残らない。読込後も未制作で、二本目を記録できる。
 {
   const enteredMatch = toBeforeSecond();

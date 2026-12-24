@@ -884,7 +884,7 @@ function renderComplete(owner) {
       return showResult(owner);
     }));
   }
-  actions.push(...reflectionActions(owner)); // 時間を使わない盤の入口はスタッフロールの前後どちらでも出す
+  actions.push(...reflectionActions(owner)); // 時間を使わない参拝はスタッフロールの前後どちらでも出す
   card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった。店の明かりが、いつもの夜に戻っていく。", actions,
     `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの「つづきから」で「クリア後のデータ」を選ぶと、${nextCycle}周目をはじめられます。` : ""}`, "",
     // 他の章と同じ比較。淡い面が第5章のはじめ、明るい面がいま。
@@ -895,7 +895,7 @@ function renderComplete(owner) {
 }
 
 function reflectionActions(owner) {
-  return canReflect() ? [button(owner, "観音堂で盤を開く（時間は進まない）", "reflect", async () => {
+  return canReflect() ? [button(owner, "観音堂に参拝する（時間は進まない）", "reflect", async () => {
     await reflectAtSpot("kannon");
     if (current(owner)) await renderStage(owner);
   })] : [];

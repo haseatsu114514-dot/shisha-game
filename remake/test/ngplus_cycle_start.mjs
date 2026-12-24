@@ -247,6 +247,27 @@ console.log("lover EXP: PASS (normal awards, preview switch, save/load, NG+ carr
   assert.equal(awardLoverSceneExp("ch5_noor_lover_night", owner), 0);
   assert.equal(buildCarryPackage(owner).flags._lover_exp_ch5_noor_lover_night, undefined);
 }
+// 本編。引継ぎ時点のレベルで補正を固定し、周回中に稼いだ分では相手を強めない。
+growth.setGrowthPreview(true);
+{
+  const { difficultyForRun } = await import("../js/core/ngplus-difficulty.js");
+  const from = newGame();
+  growth.gainExp(growth.totalExpFor(50), { silent: true });
+  const pkg = buildCarryPackage(from);
+  const second = startNextCycle(pkg, { fromCycle: 1 });
+  assert.equal(second.growth.level, 50);
+  assert.equal(second.carryOptions.startLevel, 50);
+  assert(second.growth.nodes.includes("K16"));
+  assert.equal(confirmRunDifficulty(second, difficultyForRun), 0.5);
+  growth.gainExp(5000, { silent: true });
+  assert(second.growth.level > 50);
+  assert.equal(confirmRunDifficulty(second, difficultyForRun), 0.5);
+  const clean = startNextCycle(pkg, { fromCycle: 1, groups: { stats: false } });
+  assert.equal(confirmRunDifficulty(clean, difficultyForRun), 0);
+  assert(!clean.growth?.nodes.includes("K16"));
+}
+// 以下は移行元の版での支払・旧補正・相談待ち保存の復元。
+await import("./legacy-board.mjs");
 const effects = await import("../js/core/growth-effects.js");
 newGame();
 growth.setGrowthPreview(true);

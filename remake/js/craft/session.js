@@ -51,7 +51,7 @@ import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
 import { climbingCraftScore, volkStepBonus } from "./score.js";
 import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured, cumulativeRankWindow, guardRankDrop, guardedRankValue, guardCareStart, careOperated, expireCareStartGuard } from "./cumulative-rank.js";
-import { growthEnabled } from "../core/growth-mode.js";
+import { growthEnabled, levelGrowth } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
 import { demoFor, openDemoSheet } from "./demo.js";
@@ -290,7 +290,8 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
       guardCareStart(cs, cumulativeRankScore(cs, DB.flavorById), addedCare);
     }
     cs.rankSteps = [...new Set([...(cs.rankSteps || []), ...bench.sequence])];
-    cs.rankBoardNodes ??= growthEnabled() ? new Set(state.growth?.nodes || []).size : 0;
+    if (levelGrowth() && cs.rankBoardNodes == null) cs.rankLevel ??= state.growth?.level || 1;
+    else cs.rankBoardNodes ??= growthEnabled() ? new Set(state.growth?.nodes || []).size : 0;
   }
   // レッスンも大会と同じ暫定ランクを表示。配合だけの接客と、前工程を補う単工程ドリルは総合を捏造しない。
   const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2", "care3"].includes(id));

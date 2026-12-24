@@ -14,7 +14,7 @@
 //     積み上がった評判が多いほど、客が増える（25ごとに一人。3人まで）。10からは、本編の人物（レア客）が遊びに来る。
 //   フィーバーは、切れるまで終了できない（VPM27）。
 //   アダムのダブルアップル（VPM28。試作専用）: アダムの注文を選んでシャッフルすると、ミックス案がすべてダブルアップルになる。出した後は、もとの並びへ戻る。
-//   ミックス案（VPM21）: はじめは4つ。心得の盤で6つまで開く（未解放枠は鍵の札）。本編の規則の handSize を、店の差し替えで渡す。
+//   ミックス案（VPM21）: はじめは4つ。店番スキルで6つまで開く（未解放枠は鍵の札）。本編の規則の handSize を、店の差し替えで渡す。
 //   ケアの手（VPM24）: 「炭を替える」「炭を下ろす」を「温度調整」ひとつにした。「あとで」は無い。
 // 開店・閉店のチャイムと、会計を待つ客の卓上ベル（VPM13）。
 // 本編の進行・所持金・保存には触れない（試作として開いた時）。
@@ -31,14 +31,12 @@ import { floorVenue } from "../../daily/floor-venues.js";
 import { careIllustration, feverTitle, venueMark } from "./floor-illustrations.js";
 import { floorSmallTalk } from "../../daily/floor-small-talk.js";
 import { CHAT_SPEAKERS } from "../../daily/floor-chats.js";
-// 心得の盤の効き目（VPM19・SBD157）: 1台表示で縦の盤に灯したマス（phone.boardPlay）を本編と同じ式（growthFloorPerks）で読み、店番に効かせる
-//   （仕事が早い＝シャッフル1秒・売り上手＝歩合13%・波に乗る＝フィーバー3卓・フロアを読む＝ほかの卓の注文も読む・能力のマスの恩恵）。
-//   営業の種類「盤のスキルあり」は、店番に効くマスとスキルを全部灯した形で開く。効いている心得は開店前の札に並べる。
+// 店番で発揮するスキルと能力は本編・プレビューともに growthFloorPerks の値を使う。
 import { floorVenueShuffleTime, floorFeverTargets, pickNight } from "../../daily/tonari-floor-model.js";
 import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
-import { levelTrial } from "../../core/growth-mode.js";
+import { MAX_LEVEL } from "../../core/rules.js";
 import { growthFloorPerks } from "../../core/growth-effects.js";
 import { MOB_ART, assignMobPortraits, floorGuestVisit, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
 
@@ -86,18 +84,18 @@ export const FLOOR_SHIFTS = {
   usual: { name: "いつもの昼", opts: { level: 1, kind: "usual", visitor: true } },
   first: { name: "はじめて", opts: { level: 0, kind: "first" } },
   full: { name: "満席の日", opts: { level: 6, kind: "full" } },
-  skilled: { name: "盤のスキルあり", opts: { level: 6, kind: "full", skills: true } },
+  skilled: { name: "店番スキルあり", opts: { level: 6, kind: "full", skills: true } },
   rain: { name: "雨の日", opts: { level: 3, kind: "rain", visitor: true } },
   mukai: { name: "東京・mukai", opts: { venue: "mukai", level: 2, kind: "usual", visitor: true } },
   dubai: { name: "ドバイ・カフェ", opts: { venue: "dubai", level: 2, kind: "usual", visitor: true } },
   tutorial: { name: "遊び方", opts: { tutorial: true } },
 };
-// 店番に効く盤のマスとスキル（能力のマスの恩恵 レア客・トップ替え・注文の読み と、店番のスキル4つ）。「盤のスキルあり」で全部灯す
+// 店番に効く盤のマスとスキル（能力のマスの恩恵 レア客・トップ替え・注文の読み と、店番のスキル4つ）。「店番スキルあり」で全部灯す
 const FLOOR_PERK_KEYS = ["floorRare", "floorTop", "floorMatch"];
 const FLOOR_SKILL_IDS = ["K27", "K28", "K29", "K30"];
 const FLOOR_NODES = [...NODES.filter((n) => FLOOR_PERK_KEYS.includes(n.perk) && n.kind === "stat").map((n) => n.id), ...FLOOR_SKILL_IDS];
 // ── 試作だけの決まり（本編の規則は変えていない） ──
-const HAND_BASE = 4, HAND_MAX = 6;                // ミックス案: はじめ4つ、心得の盤で6つまで（VPM21）
+const HAND_BASE = 4, HAND_MAX = 6;                // ミックス案: はじめ4つ、店番スキルで6つまで（VPM21）
 const REP_GAIN = { best: 2, good: 1, fair: 1 };             // 評判: ◎＝＋2、○＝＋1、△＝＋1（△でも代わりとして満足は得られる。VPM20）
 const REP_FAV = 3;                               // 本編の人物の推しフレーバーの一台を、たまたま出せた時の上乗せ（2026-12-08 オーナー「評判にボーナスが付く」・#5048）
 const REP_RAIN = 1;                              // 雨の営業の◎の上乗せ（◎＝＋3。2026-12-11 オーナー・RNY01）: 雨でも来てくれた常連を満足させると、評判が上がりやすい
@@ -215,8 +213,8 @@ export class FloorScene {
         { caption: "雨の日（開店前。客は少なめ・湿気で炭が早く弱る・おかわりが出やすい・◎で評判＋3）", shot: "intro", shift: "rain" },
         { caption: "東京・mukai（夜の営業）", shot: "live", shift: "mukai" },
         { caption: "ドバイ・カフェ・ランタン", shot: "live", shift: "dubai" },
-        { caption: "盤のスキルあり（開店前に、効いている心得）", shot: "intro", shift: "skilled" },
-        { caption: "盤のスキルあり（ミックス案が6つ・フィーバーが3卓に）", shot: "fever", shift: "skilled" },
+        { caption: "店番スキルあり（開店前に、効いている心得）", shot: "intro", shift: "skilled" },
+        { caption: "店番スキルあり（ミックス案が6つ・フィーバーが3卓に）", shot: "fever", shift: "skilled" },
         { caption: "精算（1枚め・評価と売上）", shot: "result" },
         { caption: "精算（2枚め・内訳と日当）", shot: "result2" },
         { caption: "遊び方（スミさんと一通り）", shot: "coach", shift: "tutorial" },
@@ -270,10 +268,10 @@ export class FloorScene {
       : FLOOR_SHIFTS[this.shiftId === "main" ? "usual" : this.shiftId].opts;
     const seed = main ? main.seed >>> 0 : this.phone.fixed ? 20261127 : (Date.now() >>> 0);
     this.tutorial = this.shiftId === "tutorial";
-    // 心得の盤: 「盤のスキルあり」は店番に効くものを全部。ほかは、1台表示で縦の盤に灯したマス（無ければ盤なし）。本編はセーブの盤
+    // 本編はセーブの習得状況を使用。「店番スキルあり」のプレビューでは上限レベルの効果を見せる。
     const lit = main ? main.boardNodes || [] : opts.skills ? FLOOR_NODES : !this.phone.fixed ? this.phone.boardPlay?.g.nodes : null;
-    this.perks = this.tutorial ? null : main ? main.floorPerks || null : lit?.length ? growthFloorPerks({ growth: { nodes: lit } }) : null;
-    // ミックス案の数（VPM21）: はじめは4つ。店番スキル（K27〜K30）を1つ灯すと5枠目、2つで6枠目が開く（2026-12-06 オーナー決定で正式化）
+    this.perks = this.tutorial ? null : main ? main.floorPerks || null : lit?.length ? growthFloorPerks({ growth: { nodes: lit, level: opts.skills ? MAX_LEVEL : this.phone.boardPlay?.g.level } }) : null;
+    // ミックス案の数（VPM21）: はじめは4つ。店番スキル（K27〜K30）を1つ習得すると5枠目、2つで6枠目が開く（2026-12-06 オーナー決定で正式化）
     const litSkills = lit ? FLOOR_SKILL_IDS.filter((id) => lit.includes(id)).length : 0;
     this.handSize = this.tutorial ? HAND_BASE : Math.min(HAND_MAX, HAND_BASE + litSkills);
     this.held = { rare: null, guests: [] };
@@ -1634,7 +1632,7 @@ export class FloorScene {
       + `${chips.map((text) => `<span>${this.kit.esc(text)}</span>`).join("")}</p>`;
   }
 
-  /** 開店前の札に並べる、効いている心得の盤（VPM19）。何も灯していなければ出さない。アイコンは盤と同じ絵。 */
+  /** 開店前の札に並べる、効いているスキルと能力。習得前は出さない。 */
   perksHtml() {
     const p = this.perks;
     if (!p || this.tutorial) return "";
@@ -1647,11 +1645,12 @@ export class FloorScene {
       p.commission && [`skill_K28`, NODE_BY_ID.K28.name, `歩合${floorVenueCommissionPercent(this.venue, p.commission)}%`],
       p.feverTables && [`skill_K29`, NODE_BY_ID.K29.name, `フィーバー${floorFeverTargets(this.s)}卓`],
       p.floorRead && [`skill_K30`, NODE_BY_ID.K30.name, "ほかの卓の注文も"],
-      p.floorMatch && [perkIcon("floorMatch"), SQUARE_PERKS.wisdom.perks.floorMatch.name, `◎が並ぶ＋${p.floorMatch}`],
-      p.floorTop && [perkIcon("floorTop"), SQUARE_PERKS.sense.perks.floorTop.name, `おかわり＋${p.floorTop}`],
+      p.floorRare && [perkIcon("floorRare"), SQUARE_PERKS.body.perks.floorRare.name, `レア客＋${p.floorRare}pt`],
+      p.floorMatch && [perkIcon("floorMatch"), SQUARE_PERKS.wisdom.perks.floorMatch.name, `注文一致＋${p.floorMatch}pt`],
+      p.floorTop && [perkIcon("floorTop"), SQUARE_PERKS.sense.perks.floorTop.name, `おかわり＋${p.floorTop}pt`],
     ].filter(Boolean);
     if (!rows.length) return "";
-    const label = levelTrial() ? "習得スキル" : "心得の盤";
+    const label = "習得スキル";
     return `<div class="fl-perks" aria-label="効いている${label}"><small>${label}</small>
       <ul>${rows.map(([icon, name, text]) => `<li><img src="${REMAKE_IMG}ui/growth_board/icons/${icon}.webp" alt=""><span>${esc(name)}</span><b>${esc(text)}</b></li>`).join("")}</ul></div>`;
   }

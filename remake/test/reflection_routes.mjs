@@ -78,6 +78,22 @@ assert.equal(hours.openingStatus({ openSlots: [1] }, { day: 1, slot: 0 }).ok, fa
 for (let day = 1; day <= 14; day++) for (const slot of [0, 1]) {
   assert.equal(hours.openingStatus(hours.MOSQUE_VISITING_HOURS, { day, slot }).ok, slot === 0 && day % 7 !== 5);
 }
+for (const [chapter, place] of [[3, "tokyo_shrine"], [4, "dubai_mosque"]]) {
+  const s = seed(chapter, { hidane: 0 });
+  const before = copy(s);
+  assert.equal(reflection.canReflect(s), true);
+  await reflection.reflectAt(place);
+  assert.deepEqual(scenes, [`reflect_${place}`]);
+  assert.equal(await reflection.eveReflection(place), false);
+  assert.deepEqual(opened, []);
+  assert.deepEqual(copy(s), before, "参拝・見学では時間や体力を使わず、盤も開かない");
+}
+seed(4, { day: 47 });
+await reflection.reflectAt("dubai_mosque");
+assert.deepEqual(scenes, [], "レベル制でも金曜は見学しない");
+console.log("[level reflection] PASS: free shrine and mosque visits, closed Friday, no forced eve");
+// 旧盤に残る火種や保存の互換性。
+(await namespace("core/growth-mode.js")).growthRules.mode = "board";
 for (const chapter of [3, 4]) for (const hidane of [0, 2]) for (const slot of [0, 1]) {
   const s = seed(chapter, { hidane, slot });
   const before = copy(s);

@@ -487,7 +487,7 @@ await suite("portrait-games", async check => {
   }, { ...PHONE, pageEntry: frame("trpg.html?jump=aid"), pageReadySelector: '[data-test="trpg-book-spread"]' });
 
   // てつこといっしょ: 付き合ってくれる回数を使い切ると、帰りの札（ハート → なかよし）が縦の画面に収まって出る。
-  // なかよし 58 から帰ると、肉球3つの節目（60）を越えて色つきの火種のしるしが並ぶ（TKT35・TKT39）。ご機嫌ななめの日でも一日は終わる（TKT36）
+  // なかよし 58 から帰ると、肉球3つの節目（60）を越えて経験値のしるしが並ぶ（TKT35・TKT39）。ご機嫌ななめの日でも一日は終わる（TKT36）
   await check("tetsuko-portrait-day-ends-on-the-result-card", async page => {
     const t = name => `[data-test="tetsuko-${name}"]`;
     // 説明が出ている間は一日の進行が止まるため、先に読み飛ばす。
@@ -498,6 +498,7 @@ await suite("portrait-games", async check => {
     await guide.waitFor({ state: "hidden" });
     await page.locator(`${t("result")}[data-filled="1"]`).waitFor({ timeout: 120000 });
     await boxesInside(page, [t("result"), t("result-paws"), t("result-ember-60")]);
+    assert.equal(await page.locator(t("result-ember-60")).innerText(), "経験値");
     const card = await page.locator(t("result")).boundingBox(), shutter = await page.locator(t("photo")).boundingBox();
     assert(shutter.y + shutter.height <= card.y + 1, "the gift card leaves the farewell photo button clear");
     assert(await page.locator(t("pantry-open")).isEnabled(), "food can still be left after the last turn");

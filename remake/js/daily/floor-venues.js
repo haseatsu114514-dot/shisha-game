@@ -582,7 +582,7 @@ export function floorVenueBasePay(venueOrId = "tonari", chapter = 1) {
   return floorShiftBasePay(chapter);
 }
 
-/** 店舗の歩合の率（%）。bonus＝心得の盤の「売り上手」（K28。SBD157）で足すポイント。 */
+/** 店舗の歩合の率（%）。bonus＝スキル「売り上手」（K28。SBD157）で足すポイント。 */
 export function floorVenueCommissionPercent(venueOrId = "tonari", bonus = 0) {
   const v = floorVenue(venueOrId);
   return (v.entry?.commissionPercent ?? FLOOR_COMMISSION_PERCENT) + Math.max(0, Number(bonus) || 0);

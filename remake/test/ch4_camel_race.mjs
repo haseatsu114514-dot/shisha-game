@@ -12,7 +12,7 @@ import { CAMEL_FLAG, CAMEL_SCENES, CH4_CAMEL_SCENE_FILES, CAMEL_STAGES, camelRac
 import * as camelProgress from "../js/chapters/ch4-camel-progress.js";
 const PORTRAIT_FACES = JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8")).portraits;
 import { PLAY_REWARDS } from "../js/core/growth-board-data.js";
-import { newGrowth, claimPlayRewards, BOARD_TOTAL } from "../js/core/growth.js";
+import { newGrowth, claimPlayRewards, MAX_LEVEL, totalExpFor } from "../js/core/growth.js";
 import { simulateRace, camelMastered, camelExpert, CAMEL_CUPS } from "../js/minigames/camel-race-model.js";
 import { classifyFlag, buildCarryPackage } from "../js/core/carry.js";
 
@@ -138,7 +138,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   assert.equal(camelRaceDestination(future).kind, "camel");
 }
 
-// 心得の盤の「遊びのご褒美」: 初回完走で火種1つ、一度だけ。未完走では無し。周回の引き継ぎでは記録を捨てる（progression＝reset）。
+// 初回完走の経験値は一度だけ。未完走では無し。周回の引き継ぎでは記録を捨てる（progression＝reset）。
 {
   const reward = PLAY_REWARDS.find(item => item.id === "camel-finish");
   assert.deepEqual(reward, { id: "camel-finish", game: "camel", clears: 1, label: "ラクダレースを完走", gift: { sense: 1 } });
@@ -148,7 +148,9 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   recordCamelRaceResult(value, { total: 30, rank: 4, grade: "C", time: 62 });
   const got = claimPlayRewards(g, value).filter(item => item.label === reward.label);
   assert.equal(got.length, 1);
-  assert.deepEqual(got[0].parts, [{ kind: "sense", n: 1 }]);
+  assert.deepEqual(got[0], { label: reward.label, xp: 60, parts: [] });
+  assert.equal(g.xp, 60);
+  assert.equal(g.earned, 0);
   recordCamelRaceResult(value, { total: 99, rank: 1, grade: "S", time: 50 });
   assert.deepEqual(claimPlayRewards(g, value).filter(item => item.label === reward.label), [], "claimed once");
   assert.equal(classifyFlag(CAMEL_FLAG), "progression");
@@ -229,9 +231,11 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   }
   const g = newGrowth();
   const rewards = claimPlayRewards(g, value);
-  assert.deepEqual(rewards.find(row => row.label === "ラクダレース中級認定").parts, [{ kind: "any", n: 1 }]);
-  // 完走（感の火）・中級認定（火種）・上級クリア（火種・#3779）は別々に一度ずつ
-  assert.deepEqual(rewards.find(row => row.label === "ラクダレース 上級クリア").parts, [{ kind: "any", n: 1 }]);
+  assert.equal(rewards.find(row => row.label === "ラクダレース中級認定").xp, 90);
+  // 完走・中級認定・上級クリアは別々に一度ずつ
+  assert.equal(rewards.find(row => row.label === "ラクダレース 上級クリア").xp, 120);
+  assert.equal(g.xp, 60 + 90 + 120);
+  assert.equal(g.earned, 0);
   assert.equal(rewards.filter(row => /ラクダ/.test(row.label)).length, 3, "old finish, mastery and the top tier are separate");
   assert.equal(g.rewards["camel-master"], true);
   assert.equal(g.rewards["camel-hard"], true);
@@ -245,9 +249,10 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   assert.equal(next.flags._ch4_camel, undefined, "story progress resets for the next cycle");
   assert.deepEqual(availableCamelCups(next), CAMEL_CUPS.map(cup => cup.id));
   assert.deepEqual(claimPlayRewards(carry.growth, next), [], "NG+ cannot duplicate the gift");
-  const cap = newGrowth(); cap.earned = BOARD_TOTAL;
+  const cap = newGrowth(); cap.level = MAX_LEVEL; cap.xp = totalExpFor(MAX_LEVEL);
   const capped = claimPlayRewards(cap, value).find(row => row.label === "ラクダレース中級認定");
-  assert.deepEqual(capped.parts, [], "at the cap mastery is recorded without a false +1");
+  assert.equal(capped, undefined, "at the cap mastery is recorded without an XP notice");
+  assert.equal(cap.xp, totalExpFor(MAX_LEVEL));
   assert.equal(cap.rewards["camel-master"], true);
 }
 // 第5章でドバイにいる日（chapters/ch5-dubai.js）: 第4章で一度でも走った人は、練習レースへまた通える。走っていない人は第5章の店先から

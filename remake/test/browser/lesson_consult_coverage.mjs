@@ -297,19 +297,16 @@ await suite("lesson-consult-coverage", async (check) => {
   }, { viewport: { width: 1331, height: 760 } });
 
   // (f) IR23: 第5章のドバイの屋敷で会うたびにシェイク・太陽の好感度が上がり（1回目は段階会話、2回目から小会話の値）、
-  // ♥5に届く。太陽の錠は♥5で開き、シェイクだけは1対1での勝利が要る。灯したその場で身につく（SBD163）
+  // 交流★5でシェイクの技も太陽の技も自動で覚える。
   await check("ch5-dubai-visits-raise-sheikh-and-taiyo-to-heart5", async (page) => {
     // 太陽は第4章の FESTA に5回（+8ずつ）通った分を持って来る
     await chapterFive(page, { region: "dubai", met: { sheikh: true, da_silva: true }, affinity: { da_silva: 34 }, lit: [] });
     const result = await page.evaluate(async () => {
       const dubai = await import("./js/chapters/ch5-dubai.js"), stats = await import("./js/core/stats.js");
-      const board = await import("./js/core/growth-board.js"), growth = await import("./js/core/growth.js"), s = window.__remake.state;
+      const growth = await import("./js/core/growth.js"), s = window.__remake.state;
       const spot = (id) => dubai.DUBAI_SPOTS.find((entry) => entry.id === id);
-      const locked = (id) => {
-        const lock = board.lessonLock(board.NODE_BY_ID[id], new Set(), s);
-        return lock?.battle ? "battle" : lock?.heart ? "heart" : null;
-      };
-      const out = { gains: {}, visits: {}, lockedBefore: [locked("M-W8"), locked("M-B6")] };
+      const learned = () => ["M-W8", "M-B6"].map(id => growth.lessonLearned(id));
+      const out = { gains: {}, visits: {}, before: learned() };
       for (const [id, who] of [["ch5_dubai_sheikh", "sheikh"], ["ch5_dubai_taiyo", "da_silva"]]) {
         out.gains[who] = [];
         let n = 0;
@@ -322,12 +319,10 @@ await suite("lesson-consult-coverage", async (check) => {
         }
         out.visits[who] = n;
       }
-      out.lockedAfter = [locked("M-W8"), locked("M-B6")];
-      growth.ensureGrowth().nodes.push("M-W8", "M-B6");
-      out.learned = ["M-W8", "M-B6"].map((id) => growth.lessonLearned(id));
+      out.learned = learned();
       return out;
     });
-    assert.deepEqual(result.lockedBefore, ["battle", "heart"], "only the Sheikh needs a battle; Taiyo needs affection");
+    assert.deepEqual(result.before, [false, false]);
     // 最初の来店と屋敷の段階の会話（RVE03・chapters/dubai-bonds.js）は段階の値、小会話はそれより小さい値（端数の繰り越しで±1揺れる）
     {
       const gains = result.gains.sheikh;
@@ -338,7 +333,6 @@ await suite("lesson-consult-coverage", async (check) => {
     assert(result.gains.da_silva.every(gain => gain >= 8), `Taiyo: every visit is a stage talk (${result.gains.da_silva})`);
     assert(result.visits.sheikh <= 15, `the Sheikh reaches ♥5 from zero in ${result.visits.sheikh} visits`);
     assert(result.visits.da_silva <= 7, `Taiyo reaches ♥5 in ${result.visits.da_silva} visits after chapter 4`);
-    assert.deepEqual(result.lockedAfter, ["battle", null], "♥5 opens Festa; the Sheikh still requires a battle win");
-    assert.deepEqual(result.learned, [true, true], "both are learned once lit");
+    assert.deepEqual(result.learned, [true, true], "交流★5で、対戦や別操作なしに両方覚える");
   });
 });

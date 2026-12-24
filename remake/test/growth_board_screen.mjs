@@ -1,3 +1,4 @@
+import "./legacy-board.mjs";
 // Render the real board screen with a small DOM host: selection must not rebuild the board.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

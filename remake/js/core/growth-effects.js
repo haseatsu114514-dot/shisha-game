@@ -1,6 +1,7 @@
 // 通常のマス・色の台座の実効値。仮置きは含めず、確定した有効なIDを一度だけ数える。
 import { careRecords, careRounds } from "../craft/tournament-format.js";
-import { growthEnabled, levelTrial } from "./growth-mode.js";
+import { growthEnabled, levelGrowth } from "./growth-mode.js";
+import { MAX_LEVEL } from "./rules.js";
 import { levelFeature, levelPerks } from "./level-skills.js";
 import { NODE_BY_ID, isCoreStat } from "./growth-board-layout.js";
 import { STAT_SQUARES, SQUARE_PERKS, PERK_TIERS, GATE_TIER, NOTABLES, SKILLS, LESSONS, FEATURES } from "./growth-board-data.js";
@@ -65,8 +66,8 @@ export function growthChoiceIndex(s, dialogueId, line, hints, optional = false) 
 
 /** 機能付きの通常マス。旧能力由来の解放は各使用箇所のOR条件で保持する。 */
 export function growthFeature(s, key) {
-  if (levelTrial()) {
-    // 試遊の「本番の心得」は、縦画面でも大会の一台に一度だけ保険が効く。
+  if (levelGrowth()) {
+    // 「本番の心得」は、縦画面でも大会の一台に一度だけ保険が効く。
     if (key === "insurance") return growthSkill(s, "K10");
     return levelFeature(s?.growth?.level, key);
   }
@@ -123,7 +124,7 @@ export function boardPerks(nodes = []) {
 
 /** 旧能力の保存値は保持し、確定済みの盤の恩恵を各使用箇所で加算する。 */
 export function growthPerks(s) {
-  if (levelTrial()) return levelPerks(s?.growth?.level);
+  if (levelGrowth()) return levelPerks(s?.growth?.level);
   return growthEnabled() ? boardPerks(s?.growth?.nodes) : null;
 }
 
@@ -152,7 +153,7 @@ export function growthFloorPerks(s) {
 
 /** 才能盤の能力マスの進み具合。台座・追加マス・仮置きは数えない。 */
 export function bodyStaminaBonuses(s) {
-  if (levelTrial() || !growthEnabled() || !Array.isArray(s?.growth?.nodes)) return null;
+  if (levelGrowth() || !growthEnabled() || !Array.isArray(s?.growth?.nodes)) return null;
   const filled = new Set(s.growth.nodes.filter(id => {
     const node = NODE_BY_ID[id];
     return isCoreStat(node) && node.board === "body";
@@ -161,9 +162,9 @@ export function bodyStaminaBonuses(s) {
   return { base: Math.floor(15 * progress), discount: .15 * progress };
 }
 
-/** 会心はジャスト帯の中央2割。試遊の奥義で中央4割まで広がる。自動落下・教材・加点上限はそのまま。 */
+/** 会心はジャスト帯の中央2割。Lv.99の奥義で中央4割まで広がる。自動落下・教材・加点上限はそのまま。 */
 export function growthCritical(s, error, width, { tutorial = false, automatic = false } = {}) {
-  const halfWidth = levelTrial() && growthSkill(s, "K08") ? .2 : .1;
+  const halfWidth = levelGrowth() && s?.growth?.level >= MAX_LEVEL && growthSkill(s, "K08") ? .2 : .1;
   return !tutorial && !automatic && growthSkill(s, "K15") && Number.isFinite(error)
     && Number.isFinite(width) && width > 0 && Math.abs(error) <= width * halfWidth + 1e-9;
 }

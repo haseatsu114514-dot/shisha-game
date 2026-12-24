@@ -31,12 +31,9 @@ export const AWARD_TIER_ORDER = Object.freeze(["bronze", "silver", "gold", "plat
  */
 
 /**
- * アワードを解放した報酬（2026-12-03 オーナー「アワード解放の報酬もそれぞれ書いとこう　盤の火とか経験値とかお金とかフレーバーとか
- * 絆はブロンズでそのキャラの推しフレーバー貰えるとかでもいいかもね」「アワードメニューから受け取る感じで」）。
- * money: 賞金（円）／exp: 経験値（章の倍率は掛けない）／any: 火種／body・sense・wisdom: 紅火・蒼火・翠火（才能・感覚・理論の盤の色の火）／flavors: { フレーバーID: 箱数（1箱50g） }。
- * 普通の日常行動の基本経験値は第1章で30、第5章で60。Lv57から58までに485が必要。
- * tonari の店番の基本給は第1章で8,000円、第5章で24,000円。レベル1つで火種2つ、♥5の人から火種2つ、上級クリアで火種1つ。
- * 受け取りは全セーブで1回だけ。いま遊んでいるセーブに入る（core/award-rewards.js・ゲーム中の MENU →「アワード」）。
+ * アワードの報酬は全セーブで一度だけ、MENUから受け取ったセーブに入る（core/award-rewards.js）。
+ * exp は章倍率を掛けない基本経験値。旧報酬の火1個を経験値50として合算している。
+ * money は円、flavors はフレーバーIDごとの箱数（1箱50g）。
  */
 /**
  * くじの無料券（2026-12-03 オーナー「報酬でシーシャくじチケットとかもつけたい　対象のシーシャくじが無料で一回ひけるみたいな
@@ -51,22 +48,19 @@ export const FLOOR_GUEST_AWARDS = Object.freeze([
   { id: "guest_book_10", count: 10, money: 5000, tier: "bronze", name: "顔を覚えた" },
   { id: "guest_book_30", count: 30, money: 10000, tier: "silver", name: "いつもの顔ぶれ" },
 ]);
-/**
- * 恋愛・人との絆のアワード（恋人・二股・絆の総まとめ）は、お金やくじではなく経験値と火種のセットにする
- * （2026-12-03 オーナー「恋愛系のアワードの報酬がくじとかお金なのなんか嫌だ　分類しづらいのは経験値の火のセットとかで」）。
- */
+/** 恋愛・絆のアワードは経験値のみ。 */
 export const ROMANCE_AWARDS = Object.freeze(["first_lover", "lovers_2", "bonds_all"]);
 const REWARDS = Object.freeze({
   first_entry: { exp: 100 },
-  craft_s: { exp: 100 }, craft_ss: { any: 1 }, smoke_three_stars: { any: 2 },
-  ch5_win: { any: 2 },
-  first_lover: { exp: 200, any: 1 }, first_shift: { money: 5000 },
-  minto_cheki: { exp: 100 }, platinum: { any: 3, money: 300000, ...tickets(30) },
-  wide_circle: { exp: 300 }, three_shops: { money: 30000, ramune: "totemo_sugoi_ramune" }, no_shuffle: { wisdom: 1, ramune: "sugoi_ramune" },
+  craft_s: { exp: 100 }, craft_ss: { exp: 50 }, smoke_three_stars: { exp: 100 },
+  ch5_win: { exp: 100 },
+  first_lover: { exp: 250 }, first_shift: { money: 5000 },
+  minto_cheki: { exp: 100 }, platinum: { exp: 150, money: 300000, ...tickets(30) },
+  wide_circle: { exp: 300 }, three_shops: { money: 30000, ramune: "totemo_sugoi_ramune" }, no_shuffle: { exp: 50, ramune: "sugoi_ramune" },
   shisha_spend_100k: { exp: 200 },
   purikura_book: { flavors: { white_gummy_bear: 1 } }, recipe_return: { exp: 150 }, holiday_short: tickets(3), one_flavor: { exp: 400 },
-  lovers_2: { exp: 350, any: 1 }, bonds_all: { exp: 3500, any: 3 }, all_awards: { any: 5, money: 500000 },
-  trpg_finale: { wisdom: 1 }, tetsuko_heart: { exp: 500 }, kuji_lastone: tickets(6),
+  lovers_2: { exp: 400 }, bonds_all: { exp: 3650 }, all_awards: { exp: 250, money: 500000 },
+  trpg_finale: { exp: 50 }, tetsuko_heart: { exp: 500 }, kuji_lastone: tickets(6),
   slot_first: tickets(3),
 });
 /** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */

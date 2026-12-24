@@ -10,7 +10,7 @@ import { withMinigameStyles } from "./minigame-styles.js";
 import { installRotateGuard, rotateGuarded as rotateGuardedNow, rotateHintVisible } from "../core/rotate-guard.js";
 import { el } from "../core/util.js";
 import { TIER_LABEL } from "../core/play-tiers.js";
-import { levelTrial } from "../core/growth-mode.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { SE, currentBgm, playBgm, preloadBgm, unlockAudio, playCamelRaceSe, preloadCamelRaceSe, setBgmPlaybackRate, resetBgmTempo, tickBgmPlaybackRate } from "../core/audio.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { withMinigameLoading } from "./minigame-loading.js";
@@ -1246,7 +1246,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
       el("p.camel-eyebrow", { text: "HABIBA RACING CLUB" }),
       el("h2", { text: "ハビーバと、次の大会へ" }),
       // 段の開き方は書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）
-      el("p", { text: levelTrial() ? "上級大会で初めて3位以内に入ると経験値ボーナス。" : "上級大会で3位以内なら火種がひとつ（一度だけ）。" }),
+      el("p", { text: levelGrowth() ? "上級大会で初めて3位以内に入ると経験値ボーナス。" : "上級大会で3位以内なら火種がひとつ（一度だけ）。" }),
       el("div.camel-cups", CAMEL_CUPS.map((cup, index) => {
         const enabled = unlocked.has(cup.id);
         const mastered = cupRecords[cup.id]?.mastered || runs.some(run => cup.id === "standard" ? camelMastered(run) : cup.id === "expert" && camelExpert(run));
@@ -1260,7 +1260,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
             onerror: event => { event.currentTarget.remove(); } }),
           el("small", { text: tier ? `${TIER_LABEL[tier]} · CUP 0${index}` : "PRACTICE", dataset: { test: "camel-cup-tier", tier: tier || "" } }),
           el("strong", { text: cup.name }), el("span", { dataset: { test: "camel-cup-length" }, text: `${cup.length.toLocaleString("ja-JP")}m・4頭${cupBest(cup.id) >= 0 ? `・ベスト ${cupBest(cup.id)}点` : ""}` }),
-          enabled ? el("span", { text: levelTrial() && cup.xpNote ? cup.xpNote : cup.note }) : null,
+          enabled ? el("span", { text: levelGrowth() && cup.xpNote ? cup.xpNote : cup.note }) : null,
           el("b", { text: mastered ? cup.id === "expert" ? "砂漠の名調教師" : "中級認定済み" : topCleared ? "上級クリア済み" : enabled ? "出走する →" : "未解放" }),
         ]);
       })),
@@ -2769,7 +2769,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
         .map(([label, value]) => el("li", [el("small", { text: label }), el("b", { text: String(value) })]))),
       nextNode,
       isBest ? el("p.camel-best", { text: "自己ベスト更新！", dataset: { test: "camel-new-best" } }) : null,
-      camelMastered(run) ? el("p.camel-best", { text: `中級認定！ 連打に頼らず、声と息を合わせた走り。追加の${levelTrial() ? "経験値" : "火種"}は初回認定時のみ。` })
+      camelMastered(run) ? el("p.camel-best", { text: `中級認定！ 連打に頼らず、声と息を合わせた走り。追加の${levelGrowth() ? "経験値" : "火種"}は初回認定時のみ。` })
         : camelExpert(run) ? el("p.camel-best", { text: "称号獲得：砂漠の名調教師" })
         : run.cup === "expert" && camelCupQualified(run) ? el("p.camel-best", { text: "上級クリア！ 次は1位・S・連打なしで称号。", dataset: { test: "camel-top-clear" } }) : null,
       el("div.camel-card-actions", allowRetry ? [again, choose, leave] : [leave]),

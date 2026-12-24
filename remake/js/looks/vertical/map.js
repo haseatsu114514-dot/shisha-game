@@ -54,7 +54,7 @@ const DESTINATION_LABELS = {
   game: ["game", "ミニゲーム"], dj: ["record", "DJ"], sandboard: ["sandboard", "サンドボード"],
   home: ["home", "自宅"], travel: ["train", "移動"], flight: ["plane", "飛行機"], truck: ["truck", "配送便"],
   rest: ["bed", "休憩場所"], cafe: ["cup", "喫茶店"], market: ["shop", "市場"],
-  temple: ["pin", "寺院"], workshop: ["pottery", "工房"], park: ["pin", "散策"],
+  temple: ["pin", "参拝"], mosque: ["pin", "見学"], workshop: ["pottery", "工房"], park: ["pin", "散策"],
   gym: ["dumbbell", "ジム"], cinema: ["film", "映画館"], aquarium: ["fish", "水族館"], bath: ["hotBath", "銭湯"],
   venue: ["trophy", "大会会場"], meeting: ["chat", "待ち合わせ"],
   lab: ["flask", "研究所"],

@@ -93,7 +93,7 @@ await suite("ch1-victory-resume-2190", async check => {
         const { bgUrl } = await import("./js/core/data.js"), { resumeGame } = await import("./js/chapters/ch1.js");
         const s = core.newGame();
         Object.assign(s, { day: 14, slot: 0, phase: "aftermath", weatherSeed: 7 });
-        g.setGrowthPreview(true); s.flags._hidane_stock_notice = true;
+        g.setGrowthPreview(true);
         const board = g.ensureGrowth(), xp = g.totalExpFor(6) - 1;
         Object.assign(board, { xp, settledXp: xp, level: 5 });
         initHud({}); // as in tournamentDay, before the final scene
@@ -106,8 +106,9 @@ await suite("ch1-victory-resume-2190", async check => {
       await clear.waitFor();
       const level = page.locator('.lvup.show[data-kind="level"]');
       await level.waitFor();
-      assert.match(await level.getAttribute("aria-label"), /Lv\.8　火種 ＋6$/);
-      assert.equal(await level.locator(".lvup-fire b").textContent(), "×6");
+      assert.match(await level.getAttribute("aria-label"), /Lv\.8　能力4項目上昇　技1つ習得$/);
+      assert.equal(await level.locator(".lvup-fire").count(), 0);
+      assert.equal(await clear.locator('[data-test="level-chart"]').count(), 1);
       // Check the actual plate and hit targets, not just pointer-events or its anchor.
       async function unobscured(notice) {
         const geometry = await notice.evaluate(n => {
@@ -134,21 +135,19 @@ await suite("ch1-victory-resume-2190", async check => {
       assert.deepEqual(await page.evaluate(async () => {
         const { state } = await import("./js/core/state.js");
         return [state.phase, state.growth.level, state.growth.xp, state.growth.hidane.any, state.growth.cleared];
-      }), ["cleared", 8, before.xp + 600, before.white + 6, [1]]);
+      }), ["cleared", 8, before.xp + 600, before.white, [1]]);
       if (motion === "reduce") {
         assert.equal(await level.evaluate(n => n.classList.contains("still") && getComputedStyle(n).animationName === "none"), true);
-        // A later notification must use the same safe space even if all four kinds wrap.
+        // 旧通知が届いても火種は表示しない。その次の技の習得も同じ枠に収まる。
         await page.evaluate(async () => (await import("./js/daily/levelup.js")).showHidaneGift({
           label: "大会で優勝", parts: ["any", "body", "sense", "wisdom"].map(kind => ({ kind, n: 2 })),
         }));
-        const gift = page.locator('.lvup.show[data-kind="gift"]'); await gift.waitFor();
-        assert.equal(await gift.locator(".lvup-fire").count(), 4);
-        await unobscured(gift);
         await page.evaluate(async () => (await import("./js/daily/levelup.js")).showLevelUp({
           from: 88, to: 90, milestone: true, capped: true,
         }));
         const cap = page.locator('.lvup.show[data-to="90"]'); await cap.waitFor();
-        assert.equal(await cap.locator(".lvup-none").textContent(), "火種は受け取り済み");
+        assert.equal(await cap.locator(".lvup-none").textContent(), "能力2項目上昇　技1つ習得");
+        assert.equal(await page.locator('.lvup[data-kind="gift"], .lvup-fire').count(), 0);
         await unobscured(cap);
       } else if (width === 844) {
         await clear.locator('[data-test="end-chapter2"]').tap();

@@ -3,7 +3,7 @@
 import { state, save, markMet } from "../core/state.js";
 import { giveRamune, RAMUNE } from "../core/ramune.js";
 import { EXP, gainExp, growthEnabled, hidaneTotal } from "../core/growth.js";
-import { levelTrial } from "../core/growth-mode.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { refreshPlaceCue } from "../core/transitions.js";
 import { DB } from "../core/data.js";
 import { earnStat, gainAffinity, visitAffinity, addStamina, addMoney, affinityLevel, releaseAffinity, AFFINITY_RANK_PTS, setStoryAffinityCap, ensureAffinityLevel } from "../core/stats.js";
@@ -84,7 +84,7 @@ export const SPOTS = [
     first: "ch1_kannon_visit", bg: "bg_kannon_day",
     pool: ["kannon_cat", "kannon_pigeons", "kannon_sweep", "kannon_incense", "kannon_steps", "kannon_banners", "kannon_adam", "kannon_oldman"],
     nightPool: ["venue_kannon_night", "venue_kannon_night_c", "venue_kannon_night_b", "venue_kannon_night_d"],
-    get mapSummary() { return levelTrial() ? "境内の小話を読める。時間消費なし" : ""; },
+    get mapSummary() { return levelGrowth() ? "境内の小話を読める。時間消費なし" : ""; },
     get desc() { return this.mapSummary || "心得の盤に火種を灯せる。境内では小話も読める。"; } },
   { id: "choizap", kind: "spot", label: "サクッとジム", area: "ジム", x: 20, y: 24, theme: "gym", glyph: "筋", requiresMet: "minto", stat: "charm", stamina: -8,
     first: "ch1_choizap_first", bg: "bg_choizap",
@@ -472,7 +472,7 @@ export function shortNormalVisit(spot) {
 export function hasNewEvent(spot) {
   if (isClosed(spot)) return false;
   if (spot.boardOnly) {
-    if (!state.flags._kannon_growth_intro_done) return true;
+    if (!levelGrowth() && !state.flags._kannon_growth_intro_done) return true;
     if (visitedToday(spot.id)) return false;
     const next = (state.spotVisits?.[spot.id] || 0) + 1;
     return next === 1 || !!spotEncounterDue(spot.id, next, state, DB.dialogues, { wide: state.growth?.nodes?.includes("K19") });
@@ -545,7 +545,7 @@ export function isUnlocked(spot) {
   if (spot.boardOnly) {
     // 初回の本筋より先に盤の説明を始めない。導入済み・旧セーブでは火種を使い切っても入口を残す。
     if (state.chapter === 1 && state.day < 3 && !state.flags._kannon_growth_intro_done) return false;
-    if (state.flags._kannon_growth_intro_done || state.flags._delivery_adam_done || state.growth?.earned > 0 || hidaneTotal() > 0) return true;
+    if (levelGrowth() || state.flags._kannon_growth_intro_done || state.flags._delivery_adam_done || state.growth?.earned > 0 || hidaneTotal() > 0) return true;
   }
   if (spot.id === "rojiura_cinema") return cinemaDiscovered(state);
   if (spot.id === "axe_bar" && !axeBarDiscovered(state)) return false;

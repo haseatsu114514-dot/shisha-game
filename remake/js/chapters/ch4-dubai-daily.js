@@ -3,7 +3,7 @@
 // 日常ループが持つ。ドバイDAY1〜12がこの日常、DAY13は前夜祭と前夜（ch4.js の今までの「前夜」の流れ）、DAY14が世界大会。
 // ここはドバイだけの部分:
 //   - 行き先: スーク・FESTA・カフェ・ランタン・路地裏のカフェ（約束の後）・龍々水煙館（王煙楼の店）・なると会う・公式練習会場・
-//     クリーク沿い・Dr.fookah ドバイ店・モスク（火種がある時・見学時間）・宿
+//     クリーク沿い・Dr.fookah ドバイ店・モスク（見学時間内）・宿
 //   - 龍々水煙館: 王煙楼の店がドバイに出した店。ほかの章のライバルの店と同じく、通うと好感度と段階の会話が進む（ch4-longlong.js）
 //   - 必須の出会い（FESTAの太陽・スークの出会い・路地裏の約束）は、期限の夜までに寄らなければその夜に読む
 //   - 再訪の会話は data/dialogue/ch4_dubai_daily.json から巡回して読む
@@ -169,7 +169,7 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch4_dubai_shop", place: "shop", area: "街の中心", theme: "shop", glyph: "卸",
     preview: CH4_PLACE_BG.shop, noTime: true, desc: "日本で出た葉が全部そろう（時間は使わない）。" }),
   spot({ ...DUBAI_MAP_PLACES.mosque, id: "ch4_dubai_mosque", place: "mosque", area: "見学の回廊", theme: "rest", glyph: "回",
-    preview: "bg_dubai_map", noTime: true, desc: "案内付きで見学し、中庭の回廊で振り返る（時間は使わない）。" }),
+    preview: "bg_dubai_map", noTime: true, desc: "案内人と中庭の回廊を歩く。時間は使わない。" }),
   spot({ ...DUBAI_MAP_PLACES.inn, id: "ch4_dubai_inn", place: "inn", area: "旧市街の宿", theme: "rest", glyph: "休",
     preview: CH4_PLACE_BG.inn, stamina: 55, desc: "部屋で休む。体力が大きく戻る。" }),
 ].map(entry => Object.freeze({ ...entry, hasNew: () => spotHasNew(entry) })));

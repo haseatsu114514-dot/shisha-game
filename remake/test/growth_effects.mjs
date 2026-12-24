@@ -1,3 +1,4 @@
+import "./legacy-board.mjs";
 import assert from "node:assert/strict";
 globalThis.document = { addEventListener() {} }; globalThis.window = {};
 const stored = new Map();

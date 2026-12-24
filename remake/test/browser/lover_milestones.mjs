@@ -79,6 +79,8 @@ await suite("lover-milestones", async check => {
     const gauge = page.locator('[data-test="hud-exp"]');
     assert(await gauge.isVisible());
     assert.match(await gauge.getAttribute("title"), /次のレベルまで EXP 180/);
+    assert.equal(await page.locator('[data-test="hud-hidane"]').isVisible(), false);
+    assert.equal(await page.evaluate(async () => (await import("./js/core/growth.js")).hidaneTotal()), 0);
     assert.equal(await page.locator(".gain-card.stat").count(), 0);
     const backlog = await page.evaluate(() => M.vn.backlog().map(line => line.text).join(" "));
     assert.doesNotMatch(backlog, /【(?:技術|センス|根性|魅力|洞察)】.*上が/);

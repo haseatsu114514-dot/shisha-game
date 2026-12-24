@@ -3,15 +3,16 @@ import { el } from "../../core/util.js";
 import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { MAX_LEVEL } from "../../core/rules.js";
-import { levelTrial } from "../../core/growth-mode.js";
-import { levelRewards } from "../../core/level-skills.js";
+import { levelGrowth } from "../../core/growth-mode.js";
+import { state } from "../../core/state.js";
+import { levelRewards, REVIEW_EXP } from "../../core/level-skills.js";
 import { bump, calmFx, flyHidane, hidaneIcon, igniteOn, reducedMotion } from "../../daily/growth-fx.js";
 
 // 飛び級や連続した通知でも、途中のステータス上昇と習得を一緒に知らせる。
-function trialReward(notice) {
-  const { skills, stats, extras } = levelRewards(notice.from, notice.to);
+function levelReward(notice) {
+  const { skills, stats, extras, reviews } = levelRewards(notice.from, notice.to, state?.growth);
   const labels = stats.map(s => s.name + s.bonus);
-  const text = [...labels, ...skills.map(s => `「${s.name}」を習得`), ...extras.map(e => e.short)].join("、");
+  const text = [...labels, ...reviews.map(s => `${s.name}を復習、経験値＋${REVIEW_EXP}`), ...skills.map(s => `「${s.name}」を習得`), ...extras.map(e => e.short)].join("、");
   const growth = `能力${stats.length}項目アップ`;
   const learned = skills.length === 1 ? skills[0].name : `スキル${skills.length}件習得`;
   let title, reward;
@@ -21,6 +22,9 @@ function trialReward(notice) {
   } else if (skills.length) {
     title = stats.length ? growth : "スキル習得";
     reward = learned;
+  } else if (reviews.length) {
+    title = "技を復習";
+    reward = `経験値＋${reviews.length * REVIEW_EXP}`;
   } else if (labels.length === 2) {
     [title, reward] = labels;
   } else {
@@ -109,7 +113,7 @@ function flyToMenu(card, fires) {
 
 export function playRewardCard(host, notice, { onEnd }) {
   const level = notice.kind === "level";
-  if (level && levelTrial()) notice = trialReward(notice);
+  if (level && levelGrowth()) notice = levelReward(notice);
   const minigame = notice.kind === "minigame";
   const special = level ? notice.milestone : !minigame && notice.level === notice.total;
   const label = level

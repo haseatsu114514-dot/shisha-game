@@ -1,6 +1,6 @@
 // 東京の mukai のシフト（VOL09・Issue #4254）。第3章の東京と第5章の東京で共通。
 // tonari と同じ店番ゲーム（フロア営業・daily/floor-venues.js の venue: "mukai"）を回し、
-// 基本給（章ごとの共通テーブル）＋売上の歩合10%＋手当（魅力・調子・心得の盤 K27・呼ばれた日の上乗せ）を受け取る。
+// 基本給（章ごとの共通テーブル）＋売上の歩合10%＋手当（魅力・調子・スキル K27・呼ばれた日の上乗せ）を受け取る。
 // 店の業務用の葉なので私物は減らず、お客さんへの提供は熟練度を稼がない（2026-10-26 の規則）。
 // 旧・二択注文の定数（MUKAI_ORDERS 等）は既存参照との互換のため残す。
 import { state, save, timeOfDay } from "../core/state.js";
@@ -16,7 +16,7 @@ export const MUKAI_PAY = 8000;
 export const MUKAI_CALLED_BONUS = 5000;
 export const mukaiShiftPay = (value = state, called = false) =>
   floorVenueBasePay("mukai", value?.chapter || 3) + (called ? MUKAI_CALLED_BONUS : 0);
-// 歩合の率は心得の盤の「売り上手」（K28。SBD157）で上がる
+// 歩合の率はスキル「売り上手」（K28。SBD157）で上がる
 export const mukaiShiftPayText = (value = state) => floorVenuePayText("mukai", value?.chapter || 3, growthFloorPerks(value)?.commission);
 export const MUKAI_SHIFT_STAMINA = -14;
 export const MUKAI_SHIFT_FLAG = "_mukai_shift_day"; // 最後に mukai のシフトに入った通算日（誘いの間隔に使う）

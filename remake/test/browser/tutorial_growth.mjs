@@ -165,8 +165,8 @@ await suite("tutorial-growth", async check => {
     const result = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const { addStamina, maxStamina, currentCondition } = await import("./js/core/stats.js");
-      const { ensureGrowth } = await import("./js/core/growth.js");
-      const { NODES, HUB, commitPending } = await import("./js/core/growth-board.js");
+      const { ensureGrowth, gainExp, totalExpFor } = await import("./js/core/growth.js");
+      const { levelPerks } = await import("./js/core/level-skills.js");
       const hud = await import("./js/daily/hud.js");
       const s = core.newGame(); s.phase = "daily";
       // Save with neither new board allocations nor a migration-created stamina cap.
@@ -185,11 +185,13 @@ await suite("tutorial-growth", async check => {
         };
       };
       const legacy = read();
-      const g = ensureGrowth(s); g.hidane.any = 8;
-      const starter = NODES.find(n => n.perk === "stamina" && n.ring === 1 && n.links.includes(HUB));
-      const confirmed = commitPending([starter.id], s).map(n => n.id);
+      let level = 1;
+      while (level < 99 && !levelPerks(level).stamina) level++;
+      gainExp(totalExpFor(level), { silent: true });
+      const confirmed = ensureGrowth(s).level;
       const lit = read();
-      const duplicate = commitPending([starter.id], s);
+      ensureGrowth(s);
+      const duplicate = read();
       core.save(); core.load();
       const loaded = read();
       addStamina(500);
@@ -205,11 +207,11 @@ await suite("tutorial-growth", async check => {
     });
     assert.equal(result.legacy.hasGrowth, false);
     assert.deepEqual([result.legacy.track, result.legacy.max, result.legacy.fill, result.legacy.equalHeight], [60, 100, 100, true]);
-    assert.equal(result.confirmed.length, 1);
-    assert.deepEqual(result.duplicate, []);
+    assert(result.confirmed > 1);
+    assert.deepEqual(result.duplicate, result.lit);
     assert(result.lit.track > 60 && result.lit.track < 120);
     assert.deepEqual([result.lit.stamina, result.lit.max, result.lit.fill, result.lit.condition],
-      [100, 112, 89, result.legacy.condition]); // 近くの体力のマス1つ＝＋12（単位6×近くの帯2。SBD162）
+      [100, 112, 89, result.legacy.condition]); // 初めて体力上限の上がるレベルで＋12
     assert.deepEqual(result.lit, result.loaded);
     assert.deepEqual([result.filled.stamina, result.filled.fill, result.filled.track], [112, 100, result.lit.track]);
     assert.deepEqual([result.spent.stamina, result.spent.fill, result.spent.track], [88, 79, result.lit.track]);

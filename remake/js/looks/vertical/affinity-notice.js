@@ -2,7 +2,7 @@ import { meterBand, playRewardCard } from "./reward-notice.js";
 import { reducedMotion } from "../../daily/growth-fx.js";
 import { SE } from "../../core/audio.js";
 import { el } from "../../core/util.js";
-import { levelTrial } from "../../core/growth-mode.js";
+import { levelGrowth } from "../../core/growth-mode.js";
 import { personalSkill } from "../../core/level-skills.js";
 
 function caption({ kind, level, levelUp, delta, hearts }) {
@@ -48,7 +48,7 @@ export function playAffinityCard(host, notice, { compact = false, onEnd } = {}) 
   const portrait = el("span.vt-affinity-face", { "aria-hidden": "true" }, [
     face ? el("img", { src: face, alt: "", draggable: "false" }) : [...name][0],
   ]);
-  const skill = kind === "affinity" && levelUp && level === 5 && levelTrial() ? personalSkill(notice.id) : null;
+  const skill = kind === "affinity" && levelUp && level === 5 && levelGrowth() ? personalSkill(notice.id) : null;
   const message = skill ? `${skill.name}を習得` : caption(notice);
   const special = kind === "relationship" || (kind === "affinity" && levelUp && level === notice.hearts.to.length);
   // LIMEの短い通知は会話の幅に合わせ、段階が上がった場合は本編に戻ってから大きく出す。

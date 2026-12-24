@@ -8,6 +8,8 @@ import { layers } from "../core/ui.js";
 import { emit } from "../core/bus.js";
 import { SE } from "../core/audio.js";
 import { state } from "../core/state.js";
+import { levelGrowth } from "../core/growth-mode.js";
+import { levelRewards } from "../core/level-skills.js";
 import { DB, displayName, faceIconUrl } from "../core/data.js";
 import { HIDANE_NAME } from "../core/growth-board-data.js";
 import { hidaneIcon, igniteOn, flyHidane, bump, HIDANE_COLOR, reducedMotion } from "./growth-fx.js";
@@ -69,7 +71,7 @@ export function showLevelUp({ from, to, parts = [], milestone = false, capped = 
 }
 /** ご褒美の火種が届いた（♥5・大会・遊び・くじ）。 */
 export function showHidaneGift({ who = null, label = "", parts = [] } = {}) {
-  if (!parts.some((part) => part?.n > 0)) return;
+  if (levelGrowth() || !parts.some((part) => part?.n > 0)) return;
   queue.push({ type: "gift", who, label, parts: [...parts], owner: state });
   void run();
 }
@@ -112,13 +114,22 @@ function giftBadge(gift) {
   return face;
 }
 
+function growthSummary({ from, to }) {
+  const { skills, stats, reviews = [] } = levelRewards(from, to, state.growth);
+  const labels = [...stats.map(s => s.name + s.bonus), ...skills.map(s => `${s.name}を習得`),
+    ...reviews.map(s => `${s.name}を復習`)];
+  if (labels.length <= 2) return labels.join("　");
+  return [stats.length && `能力${stats.length}項目上昇`, skills.length && `技${skills.length}つ習得`,
+    reviews.length && `技${reviews.length}つ復習`].filter(Boolean).join("　");
+}
+
 async function present(item) {
   const level = item.type === "level", still = reducedMotion();
   if (!artOk) await Promise.race([loadArt(), sleep(300)]);
   if (item.owner !== state) return;
-  const fires = bigFires(item.parts), got = fireText(item.parts);
+  const fires = levelGrowth() ? [] : bigFires(item.parts), got = levelGrowth() ? "" : fireText(item.parts);
   // 火種が増えないレベルアップ（盤の全部のぶんを受け取った後・SBD105）は、理由を一言で
-  const none = level && !fires.length ? (item.capped ? "火種は受け取り済み" : "") : "";
+  const none = levelGrowth() ? growthSummary(item) : level && !fires.length && item.capped ? "火種は受け取り済み" : "";
   const line = level ? [`LEVEL UP Lv.${item.to}`, got || none].filter(Boolean).join("　") : `${giftFrom(item)}　${got}`;
   const lv = level ? el("strong.lvup-lv", [item.to - item.from > 1 ? el("small", { text: `Lv.${item.from} →` }) : null, el("b", { text: `Lv.${item.to}` })]) : el("strong.lvup-lv", [giftBadge(item)]);
   const node = el(`div.lvup${level ? "" : ".gift"}${item.milestone ? ".milestone" : ""}${still ? ".still" : ""}${artOk ? ".has-art" : ""}`, {

@@ -103,7 +103,7 @@ await suite("lover-date-route", async check => {
         // The date choice supplies the candidate when the character has no primary.
         const stat = await page.evaluate(async ({ id, choice }) => (await import("./js/daily/spots.js")).CHAR_STAT[id]
           || window.__remake.DB.lover.dates[id][choice ? "optB" : "optA"].stat, { id, choice });
-        // 心得の盤（通常プレイの既定・SBD97）では、誘いのデートは自由行動の経験値になり、能力は書き換えない
+        // レベル制では、誘いのデートは自由行動の経験値になり、能力は書き換えない
         if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled())) {
           assert(result.xp > result.beforeXp, "Paid date EXP missing"); assert.deepEqual(result.stats, result.beforeStats);
         } else assert(result.stats[stat] >= result.beforeStats[stat] + 2, "Paid date reward missing");
@@ -170,7 +170,10 @@ await suite("lover-date-route", async check => {
       assert.deepEqual(result.lines.slice(1, 4), result.kemuriya);
       assert.equal(result.lastDate, 4); assert.equal(result.count, 8); assert.equal(result.savedCount, 8);
       assert.equal(result.pending, null); assert(result.pts > result.beforePts, "affinity from the date");
-      assert(result.xp > result.beforeXp || result.stats.technique >= result.beforeStats.technique + 2, "date reward missing");
+      if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled())) {
+        assert(result.xp > result.beforeXp, "date EXP missing");
+        assert.deepEqual(result.stats, result.beforeStats);
+      } else assert(result.stats.technique >= result.beforeStats.technique + 2, "date reward missing");
     }, { ...options, reducedMotion: "reduce" });
 
     await check(`${mode}-decline-defer-expiry-and-boundaries`, async page => {

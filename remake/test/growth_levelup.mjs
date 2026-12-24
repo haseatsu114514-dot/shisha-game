@@ -1,3 +1,4 @@
+import "./legacy-board.mjs";
 // 経験値・レベル・火種の芯（SPEC 1.2〜1.5・1.9・6.1a、REPORT R1・R4・R7）。GROWTH_BOARD の裏で動く。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -36,7 +37,7 @@ on("hidane-gift", (e) => giftEvents.push(e));
 const tick = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // 曲線（1.5 の表）
-assert.equal(growth.GROWTH_BOARD, true, "心得の盤は通常プレイで有効（2026-11-02 SBD97）");
+assert.equal(growth.growthEnabled(), true, "旧保存の再現中も経験値を記録する");
 assert.equal(growth.growthEnabled(), true, "印が無ければ既定どおり有効");
 for (const [lv, total] of [[1, 0], [2, 205], [5, 850], [10, 2025], [20, 4750], [40, 11700], [80, 31600]]) assert.equal(growth.totalExpFor(lv), total, `Lv.${lv}`);
 assert.equal(growth.expToNext(79), 595);

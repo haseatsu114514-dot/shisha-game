@@ -15,7 +15,6 @@ import { RAMUNE, giveRamune } from "../core/ramune.js";
 import { TOOL_SKINS, MOUTHPIECES, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
-import { levelTrial } from "../core/growth-mode.js";
 import { SE } from "../core/audio.js";
 import { portraitMotion } from "../core/motion-frame.js";
 import { addFlavorStock, FLAVOR_BOX_GRAMS, forSale } from "./shop.js";
@@ -308,11 +307,9 @@ function showLineup(g, box, initial) {
     }
     const bonus = rank === "B" && firstBOffer(g);
     if (bonus) {
-      const status = bonus.received ? "受け取り済み" : [
-        bonus.fire && `火種 ×${bonus.fire}`, bonus.xp && `基本経験値 ${bonus.xp}`,
-      ].filter(Boolean).join("　") || "育成上限に到達";
+      const status = bonus.received ? "受け取り済み" : bonus.xp ? `基本経験値 ${bonus.xp}` : "レベル上限に到達";
       items.unshift(el(`div.kuji-first-b${bonus.received ? ".is-claimed" : ""}`, [
-        levelTrial() ? el("small", { text: "EXP" }) : el("img.kuji-fire", { src: "img/ui/growth_board/hidane_any.webp", alt: "" }),
+        el("small", { text: "EXP" }),
         el("b", { text: "初回特典" }), el("span", { text: status }),
       ]));
     }
@@ -518,7 +515,8 @@ function openKujiGuide({ g, box }) {
     lines.push(paragraph(`このくじでB賞を引くたびに、景品と一緒にマウスピースが1つもらえる。全${g.bMouthpieces.length}種類、各1回まで。持ち物の「シーシャ用品」で見た目だけを変えられる。`));
   }
   if (box.lastOne?.type === "skin") lines.push(paragraph(`最後の1玉を引くと、ラストワン賞の限定スキンがもらえる。もう持っている時は、代替金${yen2(box.lastOne.sell || 0)}に替わる。`));
-  if (firstBOffer(g)) lines.push(paragraph(`この店で初めてB賞を引くと、${levelTrial() ? "" : "火種1つと"}基本経験値20がもらえる。補充や周回をまたいでも、各店で一度だけ。`));
+  const firstB = firstBOffer(g);
+  if (firstB?.xp) lines.push(paragraph(`この店で初めてB賞を引くと、基本経験値${firstB.xp}がもらえる。補充や周回をまたいでも、各店で一度だけ。`));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
   for (const rank of RANKS.slice(1)) {
     const names = box.prizes.filter(p => p.rank === rank)
@@ -691,7 +689,7 @@ function takeTicket(g, box, pay = "money") {
   const extras = last && box.lastOne ? grantLastOne(g, box, price) : [];
   if (last) {
     const gift = settleGrowth()?.claimed.find(({ grade }) => grade === g.id);
-    if (gift && extras.length) extras[0] = { ...extras[0], hidane: gift.parts };
+    if (gift?.xp && extras.length) extras[0] = { ...extras[0], lastOneXp: gift.xp };
   }
   // 経験値の精算でもラストワン賞を拾うため、最後の玉なら先にそちらを確定する。
   const firstB = prize.rank === "B" && !g.limited && claimFirstB(g);

@@ -14,7 +14,7 @@
 // - TRPG は三段階にしない（最後のシナリオで別に扱う）。てつこも段を持たず、来訪をまたいで溜まる好感度（ハート5）で
 //   火種を渡す（2026-11-20 オーナー「てつこは難易度とかないや」）。一台勝負（カード）は保留中のため対象外。
 import { emit } from "./bus.js";
-import { levelTrial } from "./growth-mode.js";
+import { levelGrowth } from "./growth-mode.js";
 
 export const TIERS = Object.freeze(["easy", "normal", "hard"]);
 export const TIER_LABEL = Object.freeze({ easy: "初級", normal: "中級", hard: "上級" });
@@ -104,14 +104,14 @@ export function recordTierClear(s, game, tier) {
 export function tierLine(s, game) {
   const { cleared } = tierRecord(s, game);
   const marks = TIERS.map((t) => `${TIER_LABEL[t]}${cleared.includes(t) ? "✓" : "—"}`).join(" ");
-  if (levelTrial() && !cleared.includes("hard")) return `${marks} · 上級初クリアで経験値`;
+  if (levelGrowth() && !cleared.includes("hard")) return `${marks} · 上級初クリアで経験値`;
   return cleared.includes("hard") ? `${marks} · 上級クリア済み` : `${marks} · 上級クリアで火種${TIER_HARD_GIFT}`;
 }
 
 /** 新しく開いた段の一言（クリアした結果の画面で使う）。無ければ null。 */
 export function tierUnlockNote(game, added) {
   const list = Array.isArray(added) ? added : [];
-  if (list.includes("hard") && levelTrial()) return `${TIER_GAMES[game]?.title || ""}の上級をクリア！`;
+  if (list.includes("hard") && levelGrowth()) return `${TIER_GAMES[game]?.title || ""}の上級をクリア！`;
   if (list.includes("hard")) return `${TIER_GAMES[game]?.title || ""}の上級をクリア！ 火種が${TIER_HARD_GIFT}つ届く。`;
   if (list.includes("normal")) return "中級をクリア。上級が開いた。";
   if (list.includes("easy")) return "初級をクリア。中級が開いた。";

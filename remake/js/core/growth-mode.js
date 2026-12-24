@@ -1,17 +1,16 @@
-// 効果・獲得・表示で共有する切替。stateやUIを読まない。
-// 2026-11-02 オーナー「観音やモスクで割り振れるように実装して」→ 心得の盤を通常プレイで有効にした（SBD97）。
-// 開発・検査で旧しくみ（能力の直接成長）を見る時だけ、URL の ?growth=0（または __remake.dev.growth(false)）でこの端末を戻せる。
-export const GROWTH_BOARD = true;
+// 本編はレベル制。旧セーブの出発点を再現する検査だけが旧盤のルールを使う。
+// URLや端末の設定から盤に戻る入口は持たない。
+export const growthRules = { mode: "level" };
 export const PREVIEW_KEY = "suien_growth_preview";
-// ?trial=skills はこの起動だけ。本編の端末設定もセーブも切り替えない。
 const trial = typeof URLSearchParams !== "undefined" && new URLSearchParams(globalThis.location?.search).get("trial") === "skills";
+// 試遊は一時データと保存制限だけに使う。本編と成長規則は同じ。
 export const levelTrial = () => trial;
 export function growthEnabled() {
   if (levelTrial()) return true;
   try {
-    const value = globalThis.localStorage?.getItem(PREVIEW_KEY);
-    if (value === "0") return false;
-    if (value === "1") return true;
-  } catch { /* 読めない環境は既定どおり */ }
-  return GROWTH_BOARD;
+    return globalThis.localStorage?.getItem(PREVIEW_KEY) !== "0";
+  } catch { return true; }
 }
+// 既に確定した報酬は、精算までに表示設定が変わっても同じ規則で渡す。
+export const levelSystem = () => growthRules.mode === "level";
+export const levelGrowth = () => levelSystem() && growthEnabled();

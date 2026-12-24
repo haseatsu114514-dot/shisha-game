@@ -152,7 +152,7 @@ for (const preview of [false, true]) for (const [role, overlap] of cases) {
       assert.equal(r.got, 0);
       assert.equal(r.target, undefined);
     }
-    assert.equal(core.state.growth?.earned || 0, growth.levelForExp(expectedXp) >= 2 ? growth.HIDANE_PER_LEVEL : 0, "火種は経験値によるレベルアップ分");
+    assert.equal(core.state.growth?.earned || 0, 0, "スロットでも火種を発行しない");
   } else {
     assert.equal(core.state.growth, undefined);
     const gained = Object.values(core.state.stats).reduce((a, b) => a + b, 0)
@@ -223,7 +223,8 @@ assert.equal(big.xp, 210);
 assert.equal(g.today.learned.pakki_slot, big.xp);
 assert.equal(levels.length, 1);
 assert.equal(g.level, growth.levelForExp(g.xp));
-assert.ok(g.hidane.any > beforeHidane);
+assert.equal(g.hidane.any, beforeHidane, "確定済みの精算でも火種が増えない");
+assert.equal(g.level, 2);
 reel.applyReward(big);
 assert.equal(levels.length, 1);
 growth.setGrowthPreview(true);
@@ -287,7 +288,37 @@ for (let seed = 1; seed <= 200; seed++) {
 const avg = total / 200;
 assert.ok(avg > 400 && avg < 650, `1章30回転の平均 ${avg}`);
 
-// 盤なしの試遊は別起動。スロットで複数Lvを越えた直後、交流では無料のLIMEでも即習得する。
+// 通常起動。旧Lv.20の進捗半分、配分した能力と先取りした技、交流と未使用の火種を持つ保存。
+const old = core.newGame();
+old.growth = { xp: 4900, level: 20, boardVersion: 17, nodes: ["B1","K17","K08","M-B4"],
+  hidane: { any: 6, body: 3 }, earned: 36, paid: { B1: { any: 1 } }, respec: { status: "open" } };
+old.affinity.adam = ns("core/stats.js").AFFINITY_RANK_PTS[5];
+core.save(); assert(core.load());
+const upgraded = core.state.growth;
+assert.equal(upgraded.level, 20);
+assert.equal(upgraded.xp, growth.totalExpFor(20) + growth.expToNext(20) / 2);
+assert.equal(upgraded.earned, 0);
+assert.equal(upgraded.respec, null);
+assert(!upgraded.nodes.includes("B1") && ["K17", "K08", "M-B4", "M-S2", "K21"].every(id => upgraded.nodes.includes(id)));
+assert(!ns("core/growth-effects.js").growthCritical(core.state, 15, 100), "旧K08はLv.99まで会心幅を変えない");
+assert.equal(ns("core/level-skills.js").knownLevelSkills(upgraded).find(skill => skill.id === "K08").name, "疲れ知らず");
+const savedXp = upgraded.xp;
+core.save(); assert(core.load()); assert.equal(core.state.growth.xp, savedXp, "移行は1回だけ");
+const migrated = core.state.growth;
+migrated.level = 43;
+migrated.xp = growth.totalExpFor(44) - 1;
+growth.gainExp(1, { silent: true });
+assert.equal(migrated.xp, growth.totalExpFor(44) + 100);
+growth.settleGrowth();
+assert.equal(migrated.today.learned.review, 100, "先取り済みの技を復習した時だけ一度加算");
+for (let level = 1; level < 99; level++) {
+  const next = growth.totalExpFor(level) + growth.expToNext(level);
+  assert.equal(growth.totalExpFor(level + 1), next);
+  assert.equal(growth.levelForExp(next - 1), level);
+  assert.equal(growth.levelForExp(next), level + 1);
+}
+assert.equal(growth.levelForExp(growth.totalExpFor(99) + 1), 99);
+ns("core/growth-mode.js").growthRules.mode = "board";
 const { growthCritical: boardCritical } = ns("core/growth-effects.js");
 modules.clear();
 Object.assign(context, { location: { search: "?trial=skills" }, URLSearchParams });
@@ -312,8 +343,8 @@ for (let lv = 2; lv <= trialGrowth.MAX_LEVEL; lv++) {
   trialGrowth.gainExp(trialGrowth.totalExpFor(lv) - gradual.growth.xp, { silent: true });
   assert.equal(gradual.growth.level, lv);
   if (skills.length) assert(gradual.growth.nodes.includes(skills[0].id));
-  assert.equal(growthFeature(gradual, "insurance"), lv >= 47);
-  if (lv === 47) {
+  assert.equal(growthFeature(gradual, "insurance"), lv >= 40);
+  if (lv === 40) {
     assert.deepEqual([skills[0].id, skills[0].name], ["K10", "本番の心得"]);
     const craft = { mode: "tournament" };
     assert(useGrowthInsurance(gradual, craft, "burnt"));
@@ -351,7 +382,7 @@ assert.equal(allRewards.skills.length, 30);
 assert.equal(gradual.growth.nodes.length, 30);
 assert.equal(new Set(gradual.growth.nodes).size, 30);
 for (const opts of [{ tutorial: true }, { automatic: true }]) assert(!growthCritical(gradual, 0, 100, opts));
-assert(boardCritical(gradual, 10, 100) && !boardCritical(gradual, 11, 100), "通常の盤ではK08取得済みでも中央2割");
+assert(boardCritical(gradual, 10, 100) && !boardCritical(gradual, 11, 100), "移行前の盤ではK08取得済みでも中央2割");
 const instant = ns("core/state.js").newGame();
 trialGrowth.gainExp(trialGrowth.totalExpFor(trialGrowth.MAX_LEVEL), { silent: true });
 assert.equal(trialGrowth.gainExp(1000, { silent: true }), 0, "上限後は経験値が増えない");

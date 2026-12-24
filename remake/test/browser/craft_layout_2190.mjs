@@ -163,10 +163,16 @@ await suite("craft-layout-2190", async check => {
       const state = core.newGame(); state.flavors.push("lime");
       const status = await import("./js/daily/status.js"); void status.openStatus();
     });
-    // 心得の盤（通常プレイの既定・SBD97）のステータスは才能・感覚・理論の3行、旧しくみ（?growth=0）は5能力の行
-    const board = await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled());
-    const rows = board ? [["board-body", "才能"], ["board-sense", "感覚"], ["board-wisdom", "理論"]]
-      : [["technique", "技術"], ["sense", "センス"], ["guts", "根性"], ["charm", "魅力"], ["insight", "洞察"]];
+    const automatic = await page.evaluate(async () => (await import("./js/core/growth-mode.js")).levelGrowth());
+    if (automatic) {
+      const chart = page.locator('[data-test="level-chart"]');
+      await chart.waitFor();
+      assert.match(await chart.getAttribute("aria-label"), /レベル 1 → 1.*レベルで覚えた技 0 → 0.*交流で覚えた技 0 → 0/);
+      assert.doesNotMatch(await page.locator(".st-me").innerText(), /才能|感覚|理論|火種/);
+      await assertFits(page, '[data-test="level-chart"]');
+      assert.match(await page.locator(".st-me .st-note").textContent(), /育成/);
+    }
+    const rows = automatic ? [] : [["technique", "技術"], ["sense", "センス"], ["guts", "根性"], ["charm", "魅力"], ["insight", "洞察"]];
     for (const [key, label] of rows) {
       await page.locator(`[data-test="st-${key}"]`).click();
       const layout = await page.locator(".st-note").evaluate(note => ({

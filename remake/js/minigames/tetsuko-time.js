@@ -2,7 +2,7 @@ import { openMinigamePause } from "./minigame-pause.js";
 import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-mastery.js";
 import { withMinigameStyles } from "./minigame-styles.js";
 import { emit } from "../core/bus.js";
-import { levelTrial } from "../core/growth-mode.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { MAX_LEVEL } from "../core/rules.js";
 import { phraseChunks } from "../vn/text.js";
 // 「てつこといっしょ / TETSUKO TIME」（#2454）の画面と本編との確定点。猫の状態・反応・自律行動は tetsuko-model.js。
@@ -165,7 +165,7 @@ const ICONS = Object.freeze({
 });
 // 怒りのしるし（嫌がった時に頭のそばへ出す）と、火種のしるし（手帳の「なかよし」の節目）。
 const ANGER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3c0 4-2.5 6.5-6.5 6.5M14.5 3c0 4 2.5 6.5 6.5 6.5M9.5 21c0-4-2.5-6.5-6.5-6.5M14.5 21c0-4 2.5-6.5 6.5-6.5"/></svg>';
-const BOND_REWARD_SVG = levelTrial()
+const BOND_REWARD_SVG = levelGrowth()
   ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 8.5 22 9.4 17 14.4 18.2 21.5 12 18 5.8 21.5 7 14.4 2 9.4 9 8.5Z"/></svg>'
   : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12.6 6 9 8 7.6 11.6 6.3 15 8 20.5 12 21c4-.5 5.7-5.1 4.6-8.6-.6-1.4-1.6-2.4-2-3.6-.8 1.2-1.4 1.7-2.4 1.9.8-3.2.8-5.7-.2-8.2z"/></svg>';
 // 専用テーマのアイコンの絵（#3213）が届いていれば絵、無ければ線の SVG。
@@ -1170,7 +1170,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         if (outcome.levelUp) { SE.perfect?.(); } else if (outcome.gain > 0) SE.good?.();
       }, reduced ? 0 : RESULT_FILL_MS));
       // 節目のごほうびは帰る時に確定するため、ここでは種類だけを示す。
-      const rewardLabel = at => levelTrial() ? (value.growth?.level >= MAX_LEVEL ? "レベル上限" : "経験値") : (at >= JOY_MAX ? "火種" : "蒼火");
+      const rewardLabel = at => levelGrowth() ? (value.growth?.level >= MAX_LEVEL ? "レベル上限" : "経験値") : (at >= JOY_MAX ? "火種" : "蒼火");
       if (outcome.gifts.length || outcome.embers.length) resultTimers.push(setTimeout(() => {
         gifts.replaceChildren(...outcome.gifts.map(id => el("span.tt-result-gift", { dataset: { test: `tetsuko-result-gift-${id}` } },
           [giftNode(id), el("b", { text: BOND_GIFTS.find(item => item.id === id)?.name || "" })])),
