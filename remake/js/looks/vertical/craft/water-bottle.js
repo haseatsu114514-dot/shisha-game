@@ -51,24 +51,25 @@ export function waterBottle(model) {
   };
 }
 
-// 金具と石は上の目安線を避けて首元に収める。水面と判定線はこの上に描く。
-export function waterBottleFinish(id, { half, top, visibleBase }, skin, guide) {
+// 三日月と星は口金と上の目安線の間に収める。水面と判定線はこの上に描く。
+export function waterBottleFinish(id, { half, visibleBase }, skin, guide) {
   if (!skin) return "";
   const collar = half[1][1]; // 口金の下端
-  const neck = top + 28;
-  const scale = Math.min(1, (guide - neck - 19) / 115);
+  // 原寸の高さ110に上下20ずつ空け、卓上台でも縦横比を保つ。
+  const scale = Math.min(.92, (guide - collar - 40) / 110);
+  const center = guide - 20 - 55 * scale;
   return `<defs>${rigGradients(id)}</defs>
   <g class="vtc-w-skin" data-skin="${skin.id}">
     <g transform="translate(270 ${collar})">
-      <path d="M-240 0Q0 18 240 0V540H-240Z" fill="url(#${id}-glass)" opacity=".61"/>
-      <path d="M-89 4Q0 16 89 4" stroke="url(#${id}-gold)" stroke-width="4" fill="none"/>
+      <path d="M-240 0Q0 18 240 0V540H-240Z" fill="url(#${id}-glass)" opacity=".66"/>
+      <path d="M-89 4Q0 16 89 4" stroke="url(#${id}-gold)" stroke-width="3" fill="none"/>
     </g>
-    <g transform="translate(270 ${neck}) scale(${Math.max(.75, scale)} ${scale}) translate(0 -69)">
+    <g transform="translate(270 ${center}) scale(${scale}) translate(0 -106)">
       ${rigCrest(id, skin)}
     </g>
     <g transform="translate(270 ${visibleBase})" fill="none" stroke="url(#${id}-gold)">
-      <path stroke-width="8" d="M-245-62Q0 4 245-62"/>
-      <path stroke-width="3" d="M-245-77Q0-11 245-77"/>
+      <path stroke-width="4" d="M-245-62Q0 4 245-62"/>
+      <path stroke-width="1.6" d="M-245-74Q0-8 245-74"/>
     </g>
   </g>`;
 }

@@ -8,13 +8,16 @@ import { lightLayer, coalLight } from "./hit-lights.js";
 
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// 金の立ち絵と同じ 800×1200 座標。指先と照り返しの下に紫の柄と4店の石をはめる。
+// 金の立ち絵と同じ 800×1200 座標。指先と照り返しの下に象牙色の柄と四つの星を重ねる。
 function tongInlay(skin) {
   return el("i.vtc-coal-inlay", { "aria-hidden": "true", html: `<svg viewBox="0 0 800 1200">
-    ${fourShopInlay(skin, "translate(270 939) rotate(-19) scale(1.91 1.02)")}
+    <g transform="translate(270 939) rotate(-19)">
+      <path d="M-76-5H56L61 0 56 5H-76Z" fill="${skin.light}" stroke="#453f3a" stroke-width="1.2"/>
+      ${fourShopInlay(skin, "scale(1.74 .85)")}
+    </g>
     <g transform="translate(201 982) rotate(-6)">
-      <path fill="${skin.dark}" stroke="${skin.light}" d="M0-6H118L127 0 118 6H0Z"/>
-      <path fill="#ffd775" d="M28-2H78L71 1 115 0 60 3 66 0Z"/>
+      <path d="M0-5H118L123 0 118 5H0Z" fill="${skin.light}" stroke="#453f3a" stroke-width="1.2"/>
+      <path d="M0 1H107" fill="none" stroke="#51483f" stroke-width="1.5"/>
     </g>
   </svg>` });
 }
@@ -28,12 +31,14 @@ export function coalHero() {
       <feFuncA type="linear" slope="1.24" intercept="-.24"/>
     </feComponentTransfer></filter></defs></svg>` });
   const layer = name => el(`img.vtc-coal-${name}`, { src: art[name], alt: "", draggable: "false" });
+  const tongs = layer("tongs");
+  if (skin?.moonlight) tongs.style.filter = "brightness(var(--coal-brightness, .86)) saturate(.54) brightness(1.12)";
   const light = (effect, src) => el(`i.vtc-coal-${effect}`, { style: { "--mask": `url("${src}")` } });
   // 手首から指先まで同じ火の照り返しを入れ、指の下の金属だけを光らせる。
   return el("div.vtc-coal-hero", [
     defs,
     layer("base"), light("light", art.base),
-    layer("tongs"), skin?.gems && tongInlay(skin), light("glint", art.tongs),
+    tongs, skin?.moonlight && tongInlay(skin), light("glint", art.tongs),
     layer("fingers"), light("light", art.fingers),
   ]);
 }

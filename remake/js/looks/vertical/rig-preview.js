@@ -15,30 +15,32 @@ const profiles = {
 };
 
 export function rigGradients(id) {
+  // すりガラスに店内の暖色と薄紫の映り込みを残す。
   return `<linearGradient id="${id}-glass">
-      <stop stop-color="#211138"/><stop offset=".18" stop-color="#a779ff"/>
-      <stop offset=".34" stop-color="#6737b0"/><stop offset=".61" stop-color="#32154d"/>
-      <stop offset=".86" stop-color="#7837cc"/><stop offset="1" stop-color="#e9b8ff"/>
+      <stop stop-color="#aa99a4"/><stop offset=".08" stop-color="#e7dedb"/>
+      <stop offset=".22" stop-color="#fffdf4"/><stop offset=".42" stop-color="#f1e9e6"/>
+      <stop offset=".67" stop-color="#d5cbd0"/><stop offset=".85" stop-color="#b3a7ad"/>
+      <stop offset=".96" stop-color="#fff5e6"/><stop offset="1" stop-color="#b6a9aa"/>
     </linearGradient>
     <linearGradient id="${id}-gold">
-      <stop stop-color="#914519"/><stop offset=".22" stop-color="#fff4ae"/>
-      <stop offset=".41" stop-color="#ed9f3c"/><stop offset=".65" stop-color="#fff9c3"/>
-      <stop offset="1" stop-color="#cb7527"/>
+      <stop stop-color="#836249"/><stop offset=".24" stop-color="#ffeac0"/>
+      <stop offset=".44" stop-color="#bf8a58"/><stop offset=".7" stop-color="#efcb96"/>
+      <stop offset="1" stop-color="#946b49"/>
     </linearGradient>`;
 }
 
-// 台の正面と水入れ用の拡大図に共通の、四色の石と稲妻。
+// 三日月のそばに4店の星。水入れでも同じ高さの範囲に収める。
 export function rigCrest(id, skin) {
-  return `<g fill="none" stroke="url(#${id}-gold)" stroke-linejoin="round">
-    <path stroke-width="9" d="M-129 54Q-79 97 0 161Q79 97 129 54"/>
-    <path stroke-width="3.2" d="M-120 80 0 184 120 80"/>
-  </g>
-  <path d="M-29 136 0 101 29 136 0 171Z" fill="#23143b" stroke="#ffdd82" stroke-width="5"/>
-  <path fill="#fff4bf" d="M9 110-14 139-2 137-7 160 15 129 4 131Z"/>
-  ${fourShopInlay(skin, "translate(0 69) scale(1.82 2.2)")}`;
+  if (!skin?.moonlight) return "";
+  return `<g fill="url(#${id}-gold)" stroke="#9a6e4c" stroke-width="1.5">
+    <path d="M-1 63A45 45 0 1 0 42 127A39 39 0 1 1-1 63Z"/>
+    <path d="M17 73Q19 90 33 91Q19 93 17 109Q15 93 1 91Q15 90 17 73Z"/>
+    <circle cx="39" cy="67" r="3.6"/><circle cx="44" cy="104" r="2.8"/>
+    <circle cx="-4" cy="112" r="2.4"/>
+  </g>`;
 }
 
-// 利用中のボトルの透過部分には描かない。金の縁と四色の石は手前に置く。
+// ボトルと軸に沿わせて原画の透明部分を抜く。ホースの色は別に選べる。
 export function rigFinish(model, href, skin) {
   if (!skin) return "";
   const shape = model.startsWith("stand_custom_") ? "stand_custom" : model;
@@ -55,15 +57,15 @@ export function rigFinish(model, href, skin) {
   <g mask="url(#${id})">
     <g transform="translate(${width / 2} ${shaft}) scale(${half / 25} ${shape === "tabletop" ? .65 : 1})">
       <path fill="url(#${id}-glass)" d="M-25-68Q0-64 25-68V68Q0 72-25 68Z"/>
-      <path fill="url(#${id}-gold)" d="M-25-73Q0-69 25-73V-64Q0-60-25-64Z M-25 64Q0 68 25 64V73Q0 77-25 73Z
-        M11-56 -14 6 -1 3 -9 55 16-9 3-5Z"/>
-      <path d="M-23-52Q0-47 23-52 M-23 52Q0 57 23 52" stroke="#ffdf94" stroke-width="3" fill="none"/>
+      <path fill="url(#${id}-gold)" d="M-25-73Q0-69 25-73V-64Q0-60-25-64Z M-25 64Q0 68 25 64V73Q0 77-25 73Z"/>
+      <path d="M-25-55Q0-50 25-55 M-25 55Q0 60 25 55" stroke="#96704b" stroke-width="2" fill="none"/>
+      ${fourShopInlay(skin, "rotate(90) scale(1.34)")}
     </g>
     <g transform="translate(${width / 2} ${neck}) scale(${radius / 140} ${(foot - neck) / 250})">
-      <path d="M-78 0H78L148 139V257H-148V139Z" fill="url(#${id}-glass)" opacity=".76"/>
+      <path d="M-78 0H78L148 139V257H-148V139Z" fill="url(#${id}-glass)" opacity=".88"/>
       <g fill="none" stroke="url(#${id}-gold)">
-        <path stroke-width="9" d="M-152 212Q0 248 152 212"/>
-        <path stroke-width="3.2" d="M-147 201Q0 231 147 201 M-80 17Q0 33 80 17"/>
+        <path stroke-width="5" d="M-152 212Q0 248 152 212"/>
+        <path stroke-width="1.7" d="M-147 203Q0 238 147 203 M-80 17Q0 33 80 17"/>
         <path stroke-width="5" d="M-80 5Q0 21 80 5"/>
       </g>
       ${rigCrest(id, skin)}

@@ -5,7 +5,7 @@ import {
   BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor,
   ownsHandleSkin, equippedHandleSkin, equipSkin, equipHandleSkin,
 } from "../../core/tool-skins.js";
-import { VS_SET_NAME, VS_SKINS } from "../../core/versus-gift.js";
+import { VS_SET_NAME, VS_SKINS, VS_HOSE } from "../../core/versus-gift.js";
 import { rigPreview } from "./rig-preview.js";
 import { hosePreview } from "./hose-preview.js";
 import { tongPreview } from "./tong-preview.js";
@@ -70,6 +70,8 @@ export function toolColors(owner, commit) {
         art.replaceChildren();
         if (current) art.append(swatch(tool, current));
       } else {
+        // 台を標準に戻しても白いホースを着けている間は、見本の地色を残す。
+        art.classList.toggle("vt-vs-skin", VS_SKINS.includes(current) || (tool === "rig" && equippedSkin(owner, "hose") === VS_HOSE));
         art.innerHTML = preview(current);
       }
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === current)));

@@ -237,7 +237,7 @@
       & small { padding: .3em .9em; background: var(--vt-gold); clip-path: var(--vt-cut); font: inherit; }
       & b { color: var(--vt-violet); font: 900 calc(2.45 * var(--u))/1.2 var(--font); transform: skewX(-8deg); }
       & > span { display: flex; flex-direction: column; gap: calc(.35 * var(--u)); }
-      & i { position: relative; height: calc(7 * var(--u)); background: var(--vt-grain), var(--wash); }
+      & i { position: relative; height: calc(7 * var(--u)); background: var(--vt-grain), #d4c9d8; }
       & .gal-gift-rig { grid-row: span 2; }
       & .gal-gift-rig i { flex: 1; }
       & svg { position: absolute; inset: 2% 3%; width: 94%; height: 96%; }
