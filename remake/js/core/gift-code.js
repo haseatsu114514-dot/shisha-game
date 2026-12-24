@@ -15,10 +15,17 @@ export function hasVersusGift(save) {
   return VS_RIG_SKINS.every(skin => ownsSkin(save, skin.id));
 }
 
-export function redeemGiftCode(value) {
+// 耳打ちの段階ではセーブも所持品も変えない。包みを受け取る瞬間にもう一度確かめる。
+export function checkGiftCode(value) {
   if (normalize(value) !== VS_PHRASE) return { ok: false, reason: "invalid" };
   if (!state?.flags) return { ok: false, reason: "inactive" };
   if (hasVersusGift(state)) return { ok: false, reason: "owned" };
+  return { ok: true };
+}
+
+export function redeemGiftCode(value) {
+  const check = checkGiftCode(value);
+  if (!check.ok) return check;
 
   // 日中でも特典をまとめて保存する。失敗時は着せ替えと持ち物の両方を元に戻す。
   const owner = state;

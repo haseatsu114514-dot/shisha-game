@@ -136,7 +136,7 @@ export async function openMenu({ tab = "agenda", canSave = () => true, current =
         continue;
       }
       if (action === "awards") {
-        await (await import("../scenes/gallery.js")).openAwards();
+        await (await import("../scenes/gallery.js")).openAwards(() => stillCurrent() && canSave());
         if (!stillCurrent()) return action;
         continue;
       }

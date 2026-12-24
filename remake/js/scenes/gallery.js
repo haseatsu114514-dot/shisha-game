@@ -15,10 +15,8 @@ import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../c
 import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
 import { rewardItems, claimStatus, claimableAwardIds, claimAward } from "../core/award-rewards.js";
-import { hasVersusGift, redeemGiftCode } from "../core/gift-code.js";
-import { VS_RIG_SKINS, VS_RAMUNE } from "../core/versus-gift.js";
-import { RAMUNE } from "../core/ramune.js";
-import { rigPreview } from "../looks/vertical/rig-preview.js";
+import { hasVersusGift } from "../core/gift-code.js";
+import { ALLEY_LOCATION, openBackAlley } from "../looks/vertical/back-alley.js";
 import { hidaneIcon } from "../daily/growth-fx.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 
@@ -176,82 +174,11 @@ export function galleryAwardsPanel(entries = awardEntries(), {
   ]);
 }
 
-function giftFinish(rig) {
-  return el("div.gal-gift-finish", { dataset: { finish: rig.finish } }, [
-    el("b", rig.finish),
-    el("i", { html: rigPreview(rig, null) }),
-  ]);
-}
-
-// あいことばは本編の今のセーブ向け。アワードの集計・一括受取とは分ける。
-function giftCard() {
-  const label = el("span", { text: "あいことばで特典を受け取る" });
-  const summary = el("summary", [el("span.gal-lock-art", [galleryIcon("gift")]), label]);
-  const input = el("input", {
-    type: "text", "aria-label": "あいことば", placeholder: "あいことばを入力", autocomplete: "off",
-    enterkeyhint: "done", spellcheck: "false", "aria-describedby": "gift-message",
-  });
-  const button = el("button.gal-award-claim", { type: "button", text: "受け取る", onclick: receive });
-  const fields = el("div.gal-gift-fields", [input, button]);
-  const message = el("p#gift-message", { role: "status" });
-  const card = el("details.gal-gift", [summary, el("div.gal-gift-body", [fields, message])]);
-  function received() {
-    label.textContent = "あいことば";
-    summary.append(el("span.gal-award-state", { text: "受け取り済み" }));
-    fields.hidden = true;
-    // 正解するまで中身を伏せる。台は標準ホースに揃えて色柄を見比べられるようにする。
-    message.before(el("div.gal-gift-preview", [
-      el("strong", [el("small", "水煙VS特典"), "台スキン", el("b", `「${VS_RIG_SKINS[0].name}」`)]),
-      ...VS_RIG_SKINS.map(giftFinish),
-    ]));
-    message.textContent = "持ち物 → シーシャ用品で着せ替えできます";
-    const { name, image } = RAMUNE[VS_RAMUNE.id];
-    message.after(el("div.gal-gift-extra", [rewardIcon({ kind: "ramune", image }), name + " ×" + VS_RAMUNE.count]));
-  }
-  function receive() {
-    if (fields.hidden || button.disabled) return;
-    const result = redeemGiftCode(input.value);
-    if (result.ok || result.reason === "owned") {
-      received();
-      summary.focus({ preventScroll: true });
-      if (result.ok) SE.get?.();
-      return;
-    }
-    const errors = {
-      invalid: "あいことばが違います",
-      inactive: "ゲーム中のメニューで受け取れます",
-      conflict: "最新のセーブを読み込んでから、もう一度入力してください",
-      save: "保存できませんでした。空き容量や保存設定を確認してください",
-    };
-    message.textContent = errors[result.reason];
-    if (result.reason === "invalid") {
-      input.setAttribute("aria-invalid", "true");
-      input.focus();
-      input.select();
-    }
-  }
-  function edit() {
-    message.textContent = "";
-    input.removeAttribute("aria-invalid");
-    button.disabled = !input.value.trim();
-  }
-  input.addEventListener("input", edit);
-  input.addEventListener("keydown", e => {
-    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
-    e.preventDefault();
-    if (!e.repeat) receive();
-  });
-  card.addEventListener("toggle", () => { if (card.open && !fields.hidden) input.focus(); });
-  edit();
-  if (hasVersusGift(state)) received();
-  return card;
-}
-
 /**
  * アワードのメニュー（ゲーム中の MENU →「アワード」。daily/menu.js の MENU_AWARDS）。ギャラリーと同じ一覧に「受け取る」を付けて開く。
  * 縦画面でもギャラリーと同じ縦長の舞台に出る（looks/vertical/live-stage.js の .gal-overlay）。閉じたら解決する。
  */
-export function openAwards() {
+export function openAwards(canSave = () => true) {
   if (!state) return Promise.resolve();
   const saves = [state, ...SAVE_SLOTS.map(slot => readSlot(slot.key))];
   saves.forEach(value => scanAwards(value));
@@ -261,7 +188,20 @@ export function openAwards() {
     const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "awards-close" }, onclick: () => close() });
     const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", [el("b", { text: "AWARDS" }), el("small", { text: "アワード" })]), closeButton])]);
     const overlay = el("div.gal-overlay", { dataset: { test: "awards-menu" } }, [box]);
-    const gift = giftCard();
+    // 水煙VSの案内から来た人も、地図と同じ男に合言葉を伝える。店番など保存できない場面では案内だけ。
+    const gift = el("button.gal-gift", {
+      type: "button", disabled: !canSave(), dataset: { test: "awards-alley" },
+      onclick: () => {
+        if (closed || busy || !canSave()) return;
+        openBackAlley(() => !closed && canSave(), updateGift);
+      },
+    }, [el("span.gal-lock-art", [galleryIcon("gift")]), "あいことば"]);
+    const note = el("span.gal-lock-count");
+    gift.append(note);
+    function updateGift() {
+      note.textContent = gift.disabled ? "地図で入力できます" : hasVersusGift(state) ? "受け取り済み" : ALLEY_LOCATION + "へ";
+    }
+    updateGift();
     let panel = null;
     const draw = (focusAwardId = null) => {
       const keep = panel?.scrollTop || 0;
@@ -296,10 +236,7 @@ export function openAwards() {
       if (e.key !== "Escape" || e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
       e.stopPropagation();
-      if (e.repeat) return;
-      if (!gift.open) return close();
-      gift.open = false;
-      gift.querySelector("summary").focus();
+      if (!e.repeat) close();
     }
     draw();
     layers.modal.replaceChildren(overlay); layers.modal.classList.add("show");

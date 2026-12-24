@@ -3762,3 +3762,87 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   60%  { opacity: .39; transform: translate(-3%, -66%) rotate(-97deg) scale(.95, var(--steam-curl, 1)); }
   100% { opacity: 0; transform: translate(4%, -112%) rotate(-82deg) scale(1.19, calc(1.24 * var(--steam-curl, 1))); }
 }
+
+/* 侠煙堂。勝負と裏路地が並ぶ日は業種の札の場所も使う。 */
+.vt-map-action-row:has(.vt-battle + .vt-alley) .vt-dest-type { display: none; }
+.vt-map-action-row > .vt-alley {
+  --cta-fill: linear-gradient(110deg, #304555, #101824 65%);
+  --cta-rim: #edc57c;
+  flex-basis: clamp(104px, calc(13 * var(--u)), 144px);
+  & .vt-map-cta-face { grid-template-columns: 30% 70%; }
+  & .vt-map-cta-action { padding-inline-end: 20%; column-gap: .2em; }
+  & .vt-map-cta-mark {
+    width: .53em; height: .53em; border-radius: 50%; transform: translate(32%, -12%);
+    box-shadow: -.13em .1em 0 0 #ffd382;
+  }
+}
+
+/* 合言葉は入力欄ごと前面に出す。画面が低くなったら絵の上下を切り、操作を残す。 */
+.vt-back-alley {
+  --night: #0d1621;
+  --seal: #f6c983;
+  --edge: clamp(16px, 5vw, 26px);
+  position: fixed; inset: var(--alley-top, 0) 0 auto; margin: 0 auto; padding: 0; border: 0;
+  width: min(100vw, 480px); max-width: none; height: var(--alley-height, 100dvh); max-height: none;
+  --u: 10px;
+  color: #fff6e9; background: var(--night); font: 600 clamp(15px, 4.15vw, 18px)/1.6 var(--font);
+  overscroll-behavior: contain;
+  &[open] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  &::backdrop { background: #03070bf5; }
+  & .alley-art {
+    position: relative; overflow: hidden;
+    & img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+    &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 68%, var(--night)); }
+    & span {
+      position: absolute; top: max(var(--edge), env(safe-area-inset-top)); left: 0;
+      padding: .5em 1.6em .5em var(--edge); font-size: 14px; font-weight: 800;
+      border-left: 3px solid var(--seal); background: linear-gradient(100deg, #080f19f5 65%, transparent);
+    }
+  }
+  & .alley-talk {
+    position: relative; display: grid; gap: clamp(10px, 1.8dvh, 18px);
+    padding: 0 var(--edge) max(var(--edge), env(safe-area-inset-bottom)); min-width: 0;
+  }
+  & h2 {
+    margin: -.65em 0 0; display: flex; gap: .65em; align-items: center; outline: none;
+    color: var(--seal); font-size: 1.1em; letter-spacing: .08em;
+    &::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #c9955d99, transparent); }
+  }
+  & p { margin: 0; white-space: pre-line; }
+  & input {
+    width: 100%; min-width: 0; min-height: 46px; padding: .5em .8em; border: 1px solid #a0927c;
+    border-radius: 5px; font: 600 16px/1.4 var(--font); background: #060d15; color: white; caret-color: var(--seal);
+    &::placeholder { color: #b9bdc4; }
+    &[aria-invalid] { border-color: #ff977a; }
+  }
+  & .alley-controls { display: flex; gap: .7em; }
+  & button {
+    flex: 1; min-height: 48px; padding: .5em .25em; cursor: pointer; background: transparent;
+    border-radius: 5px; border: 1px solid #77808b; font-weight: 700;
+    &.alley-action { flex: 1.55; border-color: var(--seal); color: #261509; background: var(--seal); }
+    &:disabled { cursor: default; opacity: .58; }
+    &:enabled:active { filter: brightness(.83); }
+  }
+  & :is(input, button):focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+  & .alley-goods {
+    display: grid; grid-template-columns: 1fr 1fr; gap: .55em 0; text-align: center;
+    & :is(strong, span, small) { grid-column: 1 / -1; }
+    & strong { color: var(--seal); }
+    & small { font: 700 13px/1.4 var(--font); color: #d7dce5; }
+    & span { display: flex; align-items: center; justify-content: center; gap: .65em; }
+    & img { width: 2.5em; height: 2em; object-fit: contain; }
+  }
+  & .alley-rig {
+    position: relative; height: clamp(100px, 20dvh, 196px); background: linear-gradient(135deg, #626477, #1b2231);
+    &[data-finish="黒"] { background: linear-gradient(135deg, #fff3dc, #b8b3b6); color: var(--night); }
+    & b { position: absolute; top: .4em; right: .75em; }
+    & i { position: absolute; inset: 3%; }
+    & svg { width: 100%; height: 100%; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-back-alley {
+    &[open], & .alley-goods { animation: vt-rise .24s ease-out both; }
+    &[data-step="offer"] .alley-art img { transform: scale(1.1); transform-origin: 40% 60%; transition: transform .45s ease-out; }
+  }
+}

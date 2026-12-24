@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import * as core from "../js/core/state.js";
 import { on } from "../js/core/bus.js";
 import { buildCarryPackage } from "../js/core/carry.js";
-import { hasVersusGift, redeemGiftCode } from "../js/core/gift-code.js";
+import { checkGiftCode, hasVersusGift, redeemGiftCode } from "../js/core/gift-code.js";
 import { VS_PHRASE, VS_RIG_SKINS } from "../js/core/versus-gift.js";
 import {
   VS_RIG, VS_HOSE, VS_TONGS, VS_BLACK_SKINS, VS_ALL_SKINS,
@@ -130,6 +130,7 @@ assert.equal(disk().money, 1, "a load drops the deferred progress");
   const code = VS_PHRASE;
   const before = JSON.stringify(core.state);
   const original = new Map(files);
+  assert.equal(checkGiftCode(" ｼｮｳﾘ　の イップク ").ok, true, "合言葉を伝えても受け取るまでは所持品もセーブも変わらない");
   assert.equal(redeemGiftCode("けむりのむこう").reason, "invalid", "旧あいことばは無効");
   assert.equal(redeemGiftCode(code.slice(0, -1)).reason, "invalid");
   assert.equal(JSON.stringify(core.state), before);

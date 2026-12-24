@@ -20,6 +20,7 @@ import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
+import { openBackAlley } from "./back-alley.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { playPreview } from "./map-play-preview.js";
@@ -260,6 +261,13 @@ export function createMapScene(frame) {
   const { button: battleButton, label: battleSub, tag: battleNew } = mapActionButton("vt-battle", "VS", "勝負", challenge);
   battleButton.hidden = true;
   battleNew.textContent = "NEW";
+  // 裏路地は入店と別。料金や定休日の影響を受けず、訪問や行動の消費も起こさない。
+  const { button: alleyButton } = mapActionButton("vt-alley", "", "店の裏へ", () => {
+    const map = liveMap();
+    openBackAlley(() => map && map === liveMap() && current()?.id === "ch2_kumicho"
+      && !listOpen && !revealSpot && !document.querySelector("#modal.show"));
+  });
+  alleyButton.setAttribute("aria-label", "店の裏へ（合言葉）");
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
   const tutorial = createMapTutorial(frame, { name, card, battle: battleButton, select: (id) => select(id),
@@ -588,6 +596,7 @@ export function createMapScene(frame) {
     const buttons = [];
     if (!battleButton.hidden) buttons.push(battleButton);
     if (pin.workShift) buttons.push(renderWork(pin));
+    if (pin.id === "ch2_kumicho" && !pin.locked) buttons.push(alleyButton);
     // 長い店名だけ詰める。追加ボタンの幅や右側の文字を縮めない。
     const nameEms = [...pin.name].reduce((width, ch) => width + (ch.codePointAt(0) > 0xff ? 1.025 : .68), 0);
     const title = el("b", { text: pin.name, style: { "--map-name-em": String(Math.max(1, nameEms)) } });
@@ -689,6 +698,7 @@ export function createMapScene(frame) {
   function renderSheet() {
     if (workButton.inert !== listOpen) workButton.inert = listOpen;
     if (card.inert !== listOpen) card.inert = listOpen;
+    if (alleyButton.inert !== listOpen) alleyButton.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
     setFlag(sheet, "hidden", !listOpen);
     if (!listOpen) return;
