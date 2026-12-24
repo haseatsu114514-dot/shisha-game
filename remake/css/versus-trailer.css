@@ -350,7 +350,7 @@
 @keyframes sv-develop { from { opacity: 0; transform: translateY(1.5cqh) scale(.97); } }
 @keyframes sv-dialogue { from { opacity: 0; translate: 0 .8cqh; } }
 
-/* おまけの最終面。完成した台と、それぞれ着せ替えられる道具を一緒に見せる。 */
+/* おまけの最終面。白と黒の台を並べ、拡大時も同じ位置で色を見比べられる。 */
 .sv-gift, .sv-inspect {
   position: absolute;
   inset: 0;
@@ -425,21 +425,12 @@
   letter-spacing: .08em;
 }
 .sv-gift-scene h2 b { display: block; color: #ffdfae; }
-.sv-collection {
-  display: grid;
-  min-height: 0;
-  grid-template: minmax(0, 1fr) max(44px,20%) / 1fr 1fr;
-  margin-inline: 1.7cqw;
-  gap: 1cqh;
-}
-#versus .sv-collection button {
-  display: block;
-  min-width: 0;
+#versus .sv-gift-rig {
   position: relative;
+  min-height: 0;
+  margin-inline: 1.5cqw;
 }
-.sv-collection .sv-gift-rig { grid-column: 1 / -1; }
-.sv-collection button span { position: absolute; inset: 0; overflow: hidden; }
-.sv-collection :is(.sv-gift-tongs,.sv-gift-hose) svg { transform: rotate(-17deg); }
+.sv-gift-rig span { position: absolute; inset: 0; overflow: hidden; }
 .sv-gift-scene svg, .sv-showpiece svg {
   display: block;
   width: 100%;
@@ -459,9 +450,6 @@
   .sv-gift-scene h2 small { grid-column: auto; letter-spacing: .03em; line-height: 1.3; }
   .sv-gift-scene h2 small::before, .sv-gift-scene h2 small::after { display: none; }
   .sv-gift-scene h2 span { line-height: 1.3; padding-left: 2.2cqw; letter-spacing: 0; }
-  .sv-collection { grid-template: 1fr 1fr / 55% 1fr; }
-  .sv-collection .sv-gift-rig { grid-area: 1 / 1 / -1 / 2; }
-  .sv-collection :is(.sv-gift-tongs,.sv-gift-hose) svg { transform: rotate(-27deg); }
 }
 .sv-magnify::before {
   content: "＋";
@@ -475,7 +463,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: max(51px, 8.5cqh);
+  height: max(44px, 7.3cqh);
   margin: 0 -4.5cqw;
   padding: 0 3cqw;
   gap: 2cqw;
@@ -485,16 +473,16 @@
   text-shadow: 1px 2px #281047;
 }
 .sv-gift-extra b { color: var(--yellow); font-size: 1.45em; }
-.sv-ramune { height: 100%; }
-.sv-ramune span {
+.sv-ramune {
   display: flex;
-  gap: 1.6cqw;
   align-items: center;
-  height: 50%;
+  height: 100%;
+  gap: 2.4cqw;
   white-space: nowrap;
+  font-size: 1.12em;
 }
-.sv-ramune img { height: 94%; aspect-ratio: 1; object-fit: contain; rotate: -6deg; }
-.sv-ramune small { margin-left: auto; font-size: 1em; font-variant-numeric: tabular-nums; }
+.sv-ramune img { height: 90%; aspect-ratio: 1; object-fit: contain; rotate: -6deg; }
+.sv-ramune small { color: var(--yellow); font-size: 1.2em; }
 .sv-gift-host {
   position: absolute;
   height: min(150%, 28cqw);
@@ -512,7 +500,8 @@
   padding-top: max(env(safe-area-inset-top), 2cqh);
 }
 .sv-inspect h2 {
-  font: 700 9cqw/1.28 "Suien Name",var(--font);
+  font: 700 4.6cqw/1.6 var(--font);
+  letter-spacing: .12em;
   margin: 0;
   color: #ffecd3;
 }
@@ -540,9 +529,6 @@
   margin-right: .5em;
   color: #ffdcaa;
 }
-.sv-showpiece :is(.sv-gift-hose,.sv-gift-tongs) span { flex: none; height: 78%; width: 117%; }
-.sv-showpiece .sv-gift-hose svg { transform: rotate(-32deg); }
-.sv-showpiece .sv-gift-tongs svg { transform: rotate(-48deg); }
 .sv-finishes { display: flex; gap: 2cqw; justify-content: center; margin-bottom: 1cqh; }
 #versus .sv-finish {
   display: flex;
@@ -566,8 +552,9 @@
 .sv-finish + .sv-finish::before { background: #19181d; }
 #versus .sv-finish[aria-pressed="true"] { background: #59403c; border: 2px solid #ffda97; }
 #versus .sv-finish[aria-pressed="true"]::after { content: "✓"; color: #ffda97; }
-#versus .sv-inspect .sv-film-nav button:last-child { width: 27%; color: white; background: var(--violet); border: 0; }
-.sv-inspect .sv-film-next:nth-child(2)::after { content: none; }
+#versus .sv-inspect .sv-film-nav { justify-content: center; }
+#versus .sv-inspect .sv-film-next { width: 66cqw; }
+.sv-inspect .sv-film-next::after { content: none; }
 .sv-ticket {
   padding: 1cqh 2cqw 1.25cqh;
   color: #321455;
@@ -626,8 +613,7 @@
   .sv-gift-host { animation: sv-host .36s cubic-bezier(.14,.87,.43,1.22) both; }
   .sv-gift-scene h2 { animation: sv-dialogue .34s ease-out both; }
   .sv-gift-scene button, .sv-showpiece > div { animation: sv-dialogue .28s ease-out both; }
-  .sv-gift-scene .sv-gift-hose { animation-delay: .09s; }
-  .sv-gift-scene .sv-gift-tongs { animation-delay: .16s; }
+  .sv-gift-rig[data-finish="黒"] { animation-delay: .09s; }
   .sv-gift .sv-ticket { animation: sv-dialogue .2s .24s ease-out both; }
 }
 @keyframes sv-host { from { translate: 70% 28%; opacity: .3; } }
