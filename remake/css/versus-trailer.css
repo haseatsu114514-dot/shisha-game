@@ -1,4 +1,4 @@
-/* クリア後だけ開く、縦の上映画面。上半分の絵と下の台詞、送りの操作は別々に保つ。 */
+/* クリア後だけ開く、縦の手送り予告。上半分の絵と下の台詞、送りの操作は別々に保つ。 */
 #versus section.sv-promo {
   position: relative;
   isolation: isolate;
@@ -11,6 +11,8 @@
   position: relative;
   z-index: -1;
   flex: 1;
+  cursor: pointer;
+  touch-action: manipulation;
   margin-inline: -4.5cqw;
   /* 背景は見出しの裏まで広げ、台詞と送りボタンには前のカットを残さない。 */
   clip-path: inset(-18cqh 0 0);
@@ -137,14 +139,13 @@
 .sv-frame .battle-vs[data-count="4"] .vs-shop { font-size: 3.95cqw; line-height: 1.2; }
 .sv-frame .battle-vs[data-count="4"] .vs-shield { width: 10cqw; height: 7.5cqw; }
 .sv-frame .battle-vs[data-count="4"] .vs-shield > span { position: absolute; zoom: .36; }
-/* 予告側で暗転する。対戦本体の退場フェードは出さず、最後まで顔を見せる。 */
+/* 開幕の見せ場を短くつなぎ、対戦の顔合わせで止める。ページはいつでも送れる。 */
 .sv-frame .battle-vs:not([data-mode="still"])::after { content: none; }
-.sv-promo[data-playing="no"] .sv-caption > *,
-.sv-promo[data-playing="no"] .sv-frame,
-.sv-promo[data-playing="no"] .sv-frame *,
-.sv-promo[data-playing="no"] .sv-frame *::before,
-.sv-promo[data-playing="no"] .sv-frame *::after { animation-play-state: paused !important; }
-.sv-frame[data-still], .sv-frame[data-still] *, .sv-caption[data-still] > * { animation: none !important; }
+.sv-frame .battle-vs[data-mode="full"] {
+  --reveal: .42s !important;
+  --gate: 1.8s !important;
+  --impact: 2.9s !important;
+}
 .sv-frame:is([data-cut="craft"], [data-cut="growth"]) .sv-print {
   left: 27%;
   max-width: 46%;
@@ -215,8 +216,29 @@
   height: 3px;
   background: #fff5;
 }
-.sv-track i.seen, .sv-track b { background: var(--yellow); }
-.sv-track b { display: block; height: 100%; transform-origin: left; }
+.sv-track i.seen { background: var(--yellow); }
+.sv-card-notice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4cqw;
+  background: linear-gradient(100deg, #46206d, #7135bf 50%, #3c165c);
+  border-block: 1px solid #ba91fc;
+  margin: .7cqh 0 1.1cqh;
+  font-size: min(4cqw, max(12px, 2.3cqh));
+  letter-spacing: -.045em;
+  line-height: 1.35;
+  min-height: 5.5cqh;
+  white-space: nowrap;
+}
+.sv-card-notice b { color: var(--yellow); }
+.sv-card-notice canvas {
+  width: min(14cqw, 7.7cqh);
+  aspect-ratio: 1;
+  margin-block: -.85cqh;
+  box-shadow: 0 0 0 1px #fff, 1px 3px 5px #271132;
+  rotate: -9deg;
+}
 .sv-caption {
   position: relative;
   padding-top: 1.55cqh;
@@ -273,49 +295,57 @@
 .sv-runtime span { flex: 1; line-height: 1.4; }
 .sv-runtime span + span { border-left: 1px solid #be9bc7; }
 .sv-runtime b { display: block; font-size: 1.21em; color: #fff; }
-#versus .sv-film-nav { margin-top: .65cqh; font-size: max(14px,4cqw); }
-#versus .sv-film-nav button { flex: 1; }
-#versus .sv-film-nav button:disabled { opacity: .4; }
+#versus .sv-film-nav {
+  margin-top: .8cqh;
+  gap: 1.8cqw;
+  font-size: max(14px,4.25cqw);
+}
+.sv-page-number {
+  font-variant-numeric: tabular-nums;
+  font-size: max(13px,3.85cqw);
+  color: #f5e5ff;
+  white-space: nowrap;
+}
+#versus .sv-film-nav button {
+  clip-path: var(--menu-cut);
+  height: min(6.6cqh, 14cqw);
+  font-weight: 900;
+  white-space: nowrap;
+}
+#versus .sv-film-prev { width: 29%; background: var(--violet); }
+#versus .sv-film-prev:disabled { opacity: .4; }
+#versus .sv-film-next {
+  width: 46%;
+  background: var(--yellow);
+  color: var(--night);
+  border-top: 2px solid #fff7cd;
+  border-bottom: 2px solid #ffb032;
+}
 .sv-film-prev::before, .sv-film-next::after {
   display: inline-block;
   content: "";
-  width: .55em;
-  height: .55em;
-  border: solid var(--yellow);
+  width: .5em;
+  height: .5em;
+  border: solid currentColor;
   border-width: 2px 2px 0 0;
   transform: rotate(45deg);
   margin-left: .4em;
 }
 .sv-film-prev::before { transform: rotate(-135deg); margin: 0 .4em 0 0; }
-#versus .sv-film-nav .sv-film-play { background: #ffffff12; border-radius: .35em; }
-#versus .sv-film-next.last { color: var(--yellow); }
 @container versus (height < 620px) {
   .sv-ensemble .sv-cast-hajime { height: 215%; }
   .sv-film-skip::after { margin-left: .4em; }
   .sv-caption { padding-block: 1cqh; }
   .sv-film-info { padding-block: .85cqh; }
 }
+/* 手送りのテンポに合わせ、絵が届いたら台詞もすぐ読めるようにする。 */
 @media (prefers-reduced-motion: no-preference) {
-  .sv-frame { animation: sv-dissolve .5s ease-out; }
-  .sv-panels > div { animation: sv-develop .65s ease-out both; }
-  .sv-panels > div:nth-child(2) { animation-delay: .8s; }
-  .sv-panels > div:last-child { animation-delay: 1.6s; }
-  .sv-frame[data-cut="date"] .sv-panels > div:nth-child(2) { animation-delay: 1.55s; }
-  .sv-frame[data-cut="date"] .sv-panels > div:last-child { animation-delay: 3.1s; }
-  .sv-reaction { animation: sv-develop .38s 2s ease-out both; }
-  .sv-frame .sv-film-bg { animation: sv-project 6s ease-out both; }
-  .sv-frame .sv-print { animation: sv-develop .68s cubic-bezier(.18,.66,.26,1) both; }
-  .sv-frame .sv-print:nth-child(3) { animation-delay: .13s; }
-  .sv-frame[data-cut="rival"] .sv-print:last-child { animation-delay: 1.8s; }
-  .sv-caption[data-cut="rival"] h2 { animation-delay: 2s; }
-  .sv-frame[data-cut="minto"] .sv-print { animation: sv-dissolve 1s ease-out both; }
-  .sv-ensemble img { animation: sv-develop .58s ease-out both; }
-  .sv-ensemble img:nth-child(n+3) { animation-delay: .18s; }
-  .sv-ensemble img:last-child { animation-delay: .32s; }
-  .sv-frame[data-cut="encode"] .sv-print { animation-delay: .55s; }
-  .sv-caption > * { animation: sv-dialogue .38s ease-out both; }
+  .sv-frame { animation: sv-page .19s ease-out; }
+  .sv-panels > div, .sv-frame .sv-print, .sv-ensemble img, .sv-reaction { animation: sv-develop .25s ease-out both; }
+  .sv-panels > div:nth-child(2), .sv-frame .sv-print:nth-child(3) { animation-delay: .05s; }
+  .sv-panels > div:last-child, .sv-reaction { animation-delay: .1s; }
+  .sv-caption > * { animation: sv-dialogue .18s ease-out both; }
 }
-@keyframes sv-dissolve { from { opacity: 0; } }
-@keyframes sv-project { from { scale: 1.08; } }
-@keyframes sv-develop { from { opacity: 0; transform: translateY(3cqh) scale(.94); } }
+@keyframes sv-page { from { opacity: .5; } }
+@keyframes sv-develop { from { opacity: 0; transform: translateY(1.5cqh) scale(.97); } }
 @keyframes sv-dialogue { from { opacity: 0; translate: 0 .8cqh; } }

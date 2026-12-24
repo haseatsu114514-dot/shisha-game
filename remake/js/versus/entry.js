@@ -312,7 +312,8 @@ async function battle(rival, retry = false) {
 
 function nextTip(rival, { won, failed, tip }) {
   if (won) {
-    if (rival.id === FINAL.id) return "勝利の一台をカードに残そう";
+    if (rival.id === FINAL.id) return progress.elapsedMs == null
+      ? "最後に勝利の一台を記念カードに！" : "最後にクリアタイム入りの記念カード！";
     if (progress.defeated.length === RIVALS.length) return "4店撃破！　最後の相手が現れた！";
     return "次はどの店に、この味を持ち込もう？";
   }
@@ -324,7 +325,7 @@ function nextTip(rival, { won, failed, tip }) {
 }
 
 // その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
-function scorePanel(rival, match, game) {
+function scorePanel(rival, match, game, reviewing) {
   const { ballots, playerVotes, rivalVotes, runoff, failed, score } = match;
   const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
   const quality = failure || "一台の出来　" + Number(score.toFixed(1)) + "点";
@@ -353,12 +354,14 @@ function scorePanel(rival, match, game) {
     const report = el("dialog.sv-report", { "aria-label": "投票の内訳", onclose: () => {
       report.remove();
       panel.focus({ preventScroll: true });
+      reviewing(false);
     } }, [
       el("header", [el("span", "はじめ"), el("b", tally), el("span", rival.name)]),
       list, action("結果に戻る", () => report.close(), "sv-back"),
     ]);
     panel.parentElement.append(report);
     report.showModal();
+    reviewing(true);
   }
   return panel;
 }
@@ -371,9 +374,32 @@ function result(rival, match, prev, saved, game, still) {
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === FINAL.id;
   const bonus = clear && game.prepareChristmas();
+  // 最後の結果だけ、ボタンの下の線が尽きたらおまけへ。見返した直後は改めて8秒取る。
+  const bar = clear && el("i.sv-bonus-time", { "aria-hidden": "true" });
+  let countdown;
+  function reviewing(open) {
+    if (!clear) return;
+    countdown?.cancel();
+    countdown = null;
+    if (open) return;
+    countdown = bar.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
+      { duration: 8000, fill: "forwards" });
+    countdown.onfinish = event => {
+      if (event.target === countdown && screen.isConnected && !screen.inert && !document.hidden) proceed();
+    };
+    if (document.hidden) countdown.pause();
+  }
+  function visibility() {
+    if (!countdown) return;
+    if (document.hidden) countdown.pause();
+    else if (countdown.playState === "paused") countdown.play();
+  }
   async function proceed() {
+    if (screen.inert) return;
+    screen.inert = true;
+    document.removeEventListener("visibilitychange", visibility);
+    countdown?.cancel();
     if (bonus) {
-      screen.inert = true;
       try { await bonus(); }
       catch (error) { console.warn("クリスマスのおまけを表示できませんでした", error); }
     }
@@ -384,7 +410,7 @@ function result(rival, match, prev, saved, game, still) {
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       el("img", { src: art(winner).portrait, alt: "" }), el("h1", won ? "勝利" : "敗北"),
     ]),
-    scorePanel(rival, match, game),
+    scorePanel(rival, match, game, reviewing),
     won && rival.reward && el("div.sv-prize", [
       game.flavorPackageArt(rival.reward, 55, { fallback: () => document.createDocumentFragment() }),
       el("div", [el("small", rival.name + "の得意な味を手に入れた！"), el("strong", FLAVORS[rival.reward])]),
@@ -401,7 +427,7 @@ function result(rival, match, prev, saved, game, still) {
     help && el("p.sv-help", help === 2 ? "再挑戦　針がぐっと遅くなり、炭も取りやすい" : "再挑戦　針が少し遅くなり、炭も取りやすい"),
     el("p.sv-tip", nextTip(rival, match)),
     !saved && el("small", "この端末では進行を保存できません"),
-    el("footer", won ? [action(clear ? "おまけと本編予告へ" : "次の相手へ", proceed)] :
+    el("footer", won ? [action(clear ? "おまけ" : "次の相手へ", proceed)] :
       [action("もう一回", () => battle(rival, true)),
         action(progress.defeated.length >= RIVALS.length - 1 ? "選択画面に戻る" : "相手を変える", choose, "sv-back")]),
   ]);
@@ -410,10 +436,12 @@ function result(rival, match, prev, saved, game, still) {
     const offer = () => {
       if (!still.naturalWidth) return;
       const review = action("スチル", async () => {
+        reviewing(true);
         screen.inert = true;
         await showVictory(rival, still, true);
         screen.inert = false;
         review.focus({ preventScroll: true });
+        reviewing(false);
       }, "sv-review");
       review.setAttribute("aria-label", rival.name + "のスチルをもう一度見る");
       review.style.setProperty("--picture", 'url("' + still.src + '")');
@@ -423,7 +451,13 @@ function result(rival, match, prev, saved, game, still) {
     else still.addEventListener("load", offer, { once: true });
   }
   show(screen);
-  screen.querySelector(".sv-go").focus({ preventScroll: true });
+  const next = screen.querySelector(".sv-go");
+  next.focus({ preventScroll: true });
+  if (clear) {
+    next.append(bar);
+    reviewing(false);
+    document.addEventListener("visibilitychange", visibility);
+  }
 }
 
 async function finish(withTrailer) {
@@ -435,9 +469,9 @@ async function finish(withTrailer) {
       const reel = trailer(() => {
         show(sheet);
         sheet.querySelector(".sv-replay-promo").focus({ preventScroll: true });
-      }, sound);
+      }, sound, sheet.querySelector("canvas"), progress.elapsedMs != null);
       show(reel);
-      reel.querySelector(".sv-film-play").focus({ preventScroll: true });
+      reel.querySelector(".sv-film-next").focus({ preventScroll: true });
     }
     const sheet = await showCard(progress, async () => {
       const next = freshProgress(progress.clears);

@@ -6,9 +6,9 @@ import { RIVALS } from "./rules.js";
 
 const cuts = [
   {
-    id: "smoke", seconds: 4, backdrop: "story/tonari-night-s",
+    id: "smoke", backdrop: "story/tonari-night-s",
     panels: ["img/ui/making/cold_open_tongs", "img/ui/making/cold_open_face", "img/ui/making/cold_open_back"],
-    lead: "『水煙VS』のシーシャ作りと審査を受け継ぐ", title: "シーシャバトルRPG",
+    lead: "『水煙VS』のシーシャ作りと対戦が進化！", title: "シーシャバトルRPG",
   },
   {
     id: "sumi", backdrop: "story/tonari-night-s", shots: ["gallery/sumi-training"],
@@ -28,7 +28,7 @@ const cuts = [
     lead: "待ち合わせに来たのは、私服のみんと。", title: "「……外だと、こういう感じなの。」",
   },
   {
-    id: "date", seconds: 7, backdrop: "img/cgs/portrait/cg_bond_minto",
+    id: "date", backdrop: "img/cgs/portrait/cg_bond_minto",
     panels: ["img/cgs/portrait/cg_ageha_lover_aan", "img/cgs/portrait/cg_samechan_lover_cinema", "img/cgs/portrait/cg_hiyori_lover_shoulder"],
     lines: ["あーん", "……見るでない。", "肩、五分だけ貸して"],
     lead: "映画館やカフェで、ふたりきりの時間を。", title: "仲のいい友達から、恋人にも。",
@@ -38,16 +38,16 @@ const cuts = [
     lead: "吸い出しのあとも、炭を足して熱を調整。", title: "「吸う顔まで見て作れ」",
   },
   {
-    id: "rival", seconds: 5, backdrop: "world/shop-kemurikusa",
+    id: "rival", backdrop: "world/shop-kemurikusa",
     shots: ["chara/naru-stand", "img/ui/conversation_cutin/hajime_resolve"],
     lead: "「手の内は、もう全部見せた。\nそれでも俺が勝つ」", title: "「──望むところです」",
   },
   {
-    id: "contest", seconds: 8, backdrop: "gameplay/first-contest-s",
+    id: "contest", backdrop: "gameplay/first-contest-s",
     lead: "地元大会のお題は「レモンを2g以上」。", title: "同じお題で、4人対戦！",
   },
   {
-    id: "encode", seconds: 8, backdrop: "story/tonari-night-s", shots: ["logo-s"],
+    id: "encode", backdrop: "story/tonari-night-s", shots: ["logo-s"],
     lead: "地元を勝ち抜き、東京、そしてドバイへ。", title: "目指せ、シーシャの世界王者！",
   },
 ];
@@ -82,29 +82,42 @@ function compose(cut) {
   ]);
 }
 
-// 4人の対戦開始には本編と同じ8秒を取る。手送りのときは制限時間なし。
-export function trailer(done, sound) {
-  let at = 0;
+// 印刷済みの一枚を縮小して見せる。カード本体は戻った時も同じ絵柄・記録を保つ。
+function cardNotice(canvas, timed) {
+  const note = el("div.sv-card-notice");
+  if (canvas) {
+    const thumb = el("canvas", { width: 144, height: 144, "aria-hidden": "true" });
+    const ctx = thumb.getContext("2d");
+    if (ctx) {
+      ctx.drawImage(canvas, 0, 0, thumb.width, thumb.height);
+      note.append(thumb);
+    }
+    note.append(el("span", ["最後に", el("b", timed ? "クリアタイム" : "撃破順"), "入りの記念カード！"]));
+  } else {
+    note.append(timed ? "最後にクリアタイムと撃破順を表示" : "最後に全員の撃破順を表示");
+  }
+  return note;
+}
+
+export function trailer(done, sound, canvas, timed) {
+  let at = 0, nextFrame, cupReady = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let auto = !reduced.matches;
-  let clock, nextFrame, cupReady = false;
   // タイトルから直接カードを開いたときも、対戦に必要なスタイルだけを読み込む。
   withMinigameStyles("versus-cup", null, () => { cupReady = true; }, 12000)?.catch(() => {});
-  const visual = el("div.sv-film", { inert: true, "aria-hidden": "true" });
+  const visual = el("div.sv-film", { "aria-hidden": "true", onclick: () => {
+    forward.focus({ preventScroll: true });
+    forward.click();
+  } });
   const copy = el("div.sv-caption", { "aria-live": "polite", "aria-atomic": "true" });
   const track = el("div.sv-track", { "aria-hidden": "true" }, cuts.map(() => el("i")));
+  const counter = el("b.sv-page-number");
+  const notice = cardNotice(canvas, timed);
   const player = el("section.sv-promo", { "aria-label": "水煙前線 -EN:CODE- 本編予告" });
   const button = (cls, label, handler) => el("button.sv-" + cls, { type: "button", text: label,
     onclick: () => { sound("cursor"); handler(); } });
-  const back = button("film-prev", "前へ", () => seek(at - 1));
-  const play = button("film-play", "", () => {
-    auto = !auto;
-    // 手送りで完成画を見たあと「自動再生」を押した場合は、開幕から見せる。
-    if (auto && !reduced.matches && visual.lastChild.querySelector('.battle-vs[data-mode="still"]')) display(at);
-    else playback();
-  });
-  const forward = button("film-next", "", () => seek(at + 1));
-  const exit = button("film-skip", "とばす", close);
+  const back = button("film-prev", "前へ", () => display(at - 1));
+  const forward = button("film-next", "次へ", () => display(at + 1));
+  const exit = button("film-skip", "とばす", done);
   const info = el("div.sv-film-info", [
     el("div.sv-genre", [el("b", "無料ブラウザゲーム"), "シーシャバトルRPG"]),
     el("strong", ["2027年初頭", el("small", "リリース予定")]),
@@ -116,74 +129,45 @@ export function trailer(done, sound) {
   ]);
   player.append(
     el("div.sv-film-top", [still("logo-s", "sv-film-logo"), el("span", "本編予告"), exit]), track, visual,
-    copy, info, el("div.sv-film-nav", [back, play, forward]));
+    copy, notice, info, el("div.sv-film-nav", [back, counter, forward]));
 
-  function close() {
-    clock.cancel();
-    document.removeEventListener("visibilitychange", playback);
-    done();
-  }
-  function playback() {
-    play.textContent = auto ? "一時停止" : "自動再生";
-    player.dataset.playing = auto && !document.hidden ? "yes" : "no";
-    if (auto && !document.hidden) clock.play();
-    else clock.pause();
-  }
-  function seek(index) {
-    if (index < 0) return;
-    auto = false;
-    display(index);
-  }
-  function opening(still) {
+  function opening() {
     const rivals = ["naru", "adam", "minto"].map(id => RIVALS.find(r => r.id === id));
-    return cupPreview([{ id: "hajime", name: "はじめ" }, ...rivals], still);
+    return cupPreview([{ id: "hajime", name: "はじめ" }, ...rivals], reduced.matches);
   }
   function display(index) {
-    if (index === cuts.length) return close();
-    clock?.cancel();
+    if (index < 0) return;
+    if (index === cuts.length) return done();
     at = index;
     const cut = cuts[at];
-    // 前の絵を下に残して重ねる。回線が遅い時のために次の一場面だけ先に用意する。
-    if (visual.childElementCount === 2) visual.firstChild.remove();
     const frame = nextFrame?.dataset.cut === cut.id ? nextFrame : compose(cut);
-    const stillFrame = !auto || reduced.matches;
-    frame.toggleAttribute("data-still", stillFrame);
-    if (cut.id === "contest") {
-      const preview = frame.querySelector(".battle-vs");
-      // 入場の絵を先読み中に手送りに変わった場合は、4人の完成画に差し替える。
-      const mode = stillFrame ? "still" : "full";
-      if (preview?.dataset.mode !== mode) {
-        preview?.remove();
-        frame.append(cupReady ? opening(stillFrame) : still("gameplay/first-contest", "sv-print"));
-      }
+    frame.inert = true;
+    if (cut.id === "contest" && !frame.querySelector(".battle-vs")) {
+      frame.append(cupReady ? opening() : still("gameplay/first-contest", "sv-print"));
     }
-    visual.append(frame);
+    visual.replaceChildren(frame);
+    // 再生待ちを挟まず、次のページの絵だけを先読みする。
     nextFrame = cuts[index + 1] && compose(cuts[index + 1]);
-    if (cupReady && nextFrame?.dataset.cut === "contest") nextFrame.append(opening(stillFrame));
+    if (cupReady && nextFrame?.dataset.cut === "contest") nextFrame.append(opening());
+    notice.hidden = at !== 0;
     info.hidden = cut.id !== "encode";
     copy.dataset.cut = cut.id;
-    copy.toggleAttribute("data-still", stillFrame);
     copy.replaceChildren(el("p", cut.lead), el("h2", cut.title));
+    if (!at && document.activeElement === back) forward.focus({ preventScroll: true });
     back.disabled = at === 0;
-    forward.textContent = at === cuts.length - 1 ? "カードへ" : "次へ";
-    forward.classList.toggle("last", at === cuts.length - 1);
-    const progress = el("b");
-    [...track.children].forEach((item, i) => {
-      item.classList.toggle("seen", i < at);
-      item.replaceChildren();
-    });
-    track.children[at].append(progress);
-    clock = progress.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-      { duration: (cut.seconds || 5) * 1000, fill: "both" });
-    clock.onfinish = e => { if (e.target === clock && auto && !document.hidden) display(at + 1); };
-    playback();
+    forward.textContent = at === cuts.length - 1 ? "記念カードへ" : "次へ";
+    counter.textContent = (at + 1) + " / " + cuts.length;
+    [...track.children].forEach((item, i) => item.classList.toggle("seen", i <= at));
   }
   player.onkeydown = event => {
+    if (event.repeat && ["Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+      event.preventDefault();
+      return;
+    }
     if (event.key === "Escape") exit.click();
     if (event.key === "ArrowLeft") back.click();
     if (event.key === "ArrowRight") forward.click();
   };
   display(0);
-  document.addEventListener("visibilitychange", playback);
   return player;
 }

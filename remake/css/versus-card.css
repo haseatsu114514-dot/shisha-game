@@ -138,7 +138,7 @@
   white-space: nowrap;
 }
 .sv-replay-promo img { width: 28%; margin-right: 3%; }
-.sv-replay-promo svg { color: var(--yellow); fill: currentColor; }
+.sv-replay-promo svg { color: var(--yellow); }
 .sv-card-tools {
   border-top: 1px solid #dac4ff80;
   padding-top: .6cqh;

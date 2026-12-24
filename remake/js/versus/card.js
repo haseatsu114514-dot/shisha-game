@@ -47,7 +47,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   } }, [
     el("img", { src: "../promo/img/logo-s.webp", alt: "水煙前線 -EN:CODE-",
       onerror: e => { e.currentTarget.hidden = true; } }),
-    mark("M6 4v16l13-8z"), "本編予告をもう一度",
+    mark("M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14"), "おまけ",
   ]);
   const restart = el("button.sv-card-reset", { type: "button", onclick: () => {
     sound("cursor");

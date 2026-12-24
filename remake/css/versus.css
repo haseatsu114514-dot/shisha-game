@@ -730,10 +730,16 @@
 }
 @keyframes sv-gain { from { transform: scaleX(var(--from)); } }
 .sv-result footer { display: grid; gap: 1cqh; }
-#versus .sv-result:has(.sv-time) .sv-go {
-  font-size: max(15px, 5.1cqw);
-  padding-right: 6cqw;
-  letter-spacing: .03em;
+#versus .sv-result:has(.sv-time) .sv-tip {
+  font-size: max(12px, 4cqw);
+  letter-spacing: -.04em;
+}
+.sv-bonus-time {
+  position: absolute;
+  inset: auto 4% 2px;
+  height: 4px;
+  background: #882a6e;
+  transform-origin: left;
 }
 @media (prefers-reduced-motion: no-preference) {
   .sv-title-mark, .sv-winner h1 { animation: sv-stamp .34s ease-out; }
