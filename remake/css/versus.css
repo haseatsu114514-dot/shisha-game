@@ -155,31 +155,9 @@
   position: absolute;
   left: 50%;
   translate: -50%;
-  top: max(2.8%, env(safe-area-inset-top));
-  width: min(88cqw,42cqh);
-  transform: rotate(-8deg) skew(-10deg);
-  text-align: left;
-  filter: drop-shadow(0 .8cqw #240833) drop-shadow(0 .35cqw #fff3c9);
+  top: max(1.8%, env(safe-area-inset-top));
+  width: min(91cqw,43cqh);
 }
-.sv-title-mark ruby {
-  color: #fff7db;
-  font-size: min(29cqw,13.85cqh);
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -.095em;
-  -webkit-text-stroke: .07em #0c0e19;
-  paint-order: stroke;
-  text-shadow: 0 .038em #ffd375, 0 .08em #a40b35;
-}
-.sv-title-mark rt {
-  font-size: min(5.5cqw,2.62cqh);
-  letter-spacing: .4em;
-  color: var(--yellow);
-  text-shadow: none;
-  -webkit-text-stroke: .24em #0c0e19;
-  paint-order: stroke;
-}
-.sv-title-mark img { position: absolute; width: 65%; right: -8%; bottom: -23%; transform: skew(9deg); }
 .sv-catch, .sv-start {
   position: absolute;
   display: flex;

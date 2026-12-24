@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 620 297" role="img" aria-label="水煙VS シーシャバーサス">
+  <defs>
+    <linearGradient id="pearl" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#fffaf4"/>
+      <stop offset=".585" stop-color="#ffddab"/>
+      <stop offset="1" stop-color="#fffadb"/>
+    </linearGradient>
+    <linearGradient id="fire" x2=".18" y2="1">
+      <stop stop-color="#fffab9"/>
+      <stop offset=".41" stop-color="#ffe245"/>
+      <stop offset=".415" stop-color="#ffaf20"/>
+      <stop offset="1" stop-color="#ff4e42"/>
+    </linearGradient>
+    <!-- 水  左の払いと右下の煙の返し -->
+    <path id="water" transform="translate(-3 0) scale(.94 1)" d="M60 4L100 0L97 27Q100 57 111 67L136 21L164 34Q143 64 120 81Q134 102 161 107Q145 124 143 140Q114 123 96 78V143Q94 163 48 166L37 136Q75 143 71 128L70 66Q55 127 -12 150Q24 123 35 71L2 76L7 45L54 43L70 51V23ZM7 88L27 83L20 95L-12 99Z"/>
+    <!-- 煙  火偏と垔 -->
+    <path id="smoke" transform="translate(-2 0)" fill-rule="evenodd" d="M158 41L175 29L182 62L162 80ZM182 11L211 2L211 50L225 21L236 34L233 52L211 70L207 79Q215 103 236 108L222 135L200 106Q188 142 149 157Q188 105 186 47ZM226 10L340 2L333 27L307 27V39L333 37L329 95L234 98L233 44L259 42V32L230 34ZM277 30V41L289 40V29ZM253 62V78L262 77V61ZM277 60V77L287 76V60ZM304 59V76L313 75V58ZM267 96L296 94V105L325 101L321 123L295 124V134L340 129L334 154L216 160L228 137L268 135V126L242 128L239 109L268 107Z"/>
+    <!-- ベースラインを越える V と、炎に沿う S -->
+    <path id="vs" d="M326 30L416 14L392 31L388 109L453 3L500 -1L462 39L360 188L349 183L353 51ZM557 19L548 65Q510 29 483 60Q477 67 509 72Q568 81 538 120Q506 161 434 151L418 163L429 110Q464 137 500 111Q510 101 480 99Q427 93 453 54Q482 13 543 25Z"/>
+    <g id="word"><use xlink:href="#water"/><use xlink:href="#smoke"/><use xlink:href="#vs"/></g>
+    <path id="ruby" d="M61 -39L80 -32L74 -24L56 -31ZM55 -23L73 -17L68 -9L50 -15ZM62 -6Q89 -8 99 -34L109 -29Q98 2 60 4ZM121 -24L181 -27L176 -15L118 -13ZM197 -42L215 -35L210 -26L192 -33ZM191 -26L209 -19L204 -11L186 -17ZM198 -8Q226 -11 235 -37L245 -32Q230 -1 196 1ZM250 -23L264 -26L262 -35L273 -37L275 -28L303 -33Q301 -17 291 -9L282 -13L288 -21L277 -19L281 -2L270 0L266 -17L251 -13Z"/>
+  </defs>
+  <g transform="translate(56 85) rotate(-6) skewX(-13)" stroke-linejoin="round">
+    <path fill="#ff2463" d="M-21 206L138 173L98 186L291 132L568 90L493 128L558 120L422 174L433 163L291 194L327 177L-22 228L40 205Z"/>
+    <path fill="#21102f" d="M-24 165L27 113L66 1L231 39L308 7L412 13L558 -18L519 33L551 105L505 146L359 201L149 172L2 198L68 172Z"/>
+    <use xlink:href="#word" stroke="#250c29" stroke-width="24" transform="translate(-2 9)"/>
+    <use xlink:href="#word" stroke="#260c29" stroke-width="17"/>
+    <use xlink:href="#word" fill="#d62453" transform="translate(0 7)"/>
+    <g fill="url(#pearl)">
+      <use xlink:href="#water"/><use xlink:href="#smoke"/>
+    </g>
+    <use xlink:href="#vs" fill="url(#fire)" stroke="#1c0b2a" stroke-width="12" paint-order="stroke"/>
+    <use xlink:href="#ruby" fill="#fffaf1" stroke="#220d2f" stroke-width="10" paint-order="stroke" transform="translate(-8 -9) scale(.98 .95)"/>
+    <path fill="#fffdf2" d="M-14 206L218 167Q102 194 -14 206ZM398 173Q483 156 557 125Q493 160 398 173ZM435 193L478 175L456 189Z"/>
+  </g>
+</svg>
