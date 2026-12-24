@@ -275,7 +275,7 @@ export function evaluateMix(cs, owner = state) {
     const previous = cs.previousLeaves ?? previousMixLeaves(owner);
     if (ids.length === previous.length && previous.every(id => mix[id] > 0)) {
       score += 2;
-      notes.push("香りの記憶。前回と同じ葉で配合点＋2");
+      notes.push("香りの記憶。前回と同じ葉で配合の評価が少し上がった");
     }
   }
   const singleStyle = ids.length === 1 && (levels ? automatic : cs.singleStyle === true) && growthLesson(owner, "M-S2");

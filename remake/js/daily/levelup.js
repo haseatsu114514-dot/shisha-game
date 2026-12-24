@@ -116,7 +116,7 @@ function giftBadge(gift) {
 
 function growthSummary({ from, to }) {
   const { skills, stats, reviews = [] } = levelRewards(from, to, state.growth);
-  const labels = [...stats.map(s => s.name + s.bonus), ...skills.map(s => `${s.name}を習得`),
+  const labels = [...stats.map(s => s.label), ...skills.map(s => `${s.name}を習得`),
     ...reviews.map(s => `${s.name}を復習`)];
   if (labels.length <= 2) return labels.join("　");
   return [stats.length && `能力${stats.length}項目上昇`, skills.length && `技${skills.length}つ習得`,

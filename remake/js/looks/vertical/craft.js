@@ -12,6 +12,7 @@
 // 工程ごとの画面は looks/vertical/craft/<工程>.js に分け、下の登録表（VIEWS）から呼ぶ。登録の無い工程（まだ縦にしていない工程）では
 //   live-stage.js が本編の要素を縦に配置する。
 import { SE } from "../../core/audio.js";
+import { SKILL_TUNING } from "../../core/growth-effects.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
@@ -64,9 +65,10 @@ const VIEWS = [waterView, mixView, packView, holesView, coalCountView, heatView,
 function momentumNote(cs, step) {
   const { growthPhaseBonus: bonus, growthNextBonus: next } = cs?.[step] ?? {};
   if (cs?.failed || !Number.isFinite(next) || !(bonus > 0 || next > 0)) return "";
-  const gained = bonus > 0 ? `　＋${Number(bonus.toFixed(2))}点` : "";
-  const forecast = next > 0 ? `　次の工程は最大＋${next}点` : "";
-  return `継ぎ火${gained}${forecast}`;
+  const boost = value => value >= SKILL_TUNING.chainedMomentum ? "大きく上昇" : "少し上昇";
+  const gained = bonus > 0 ? `評価が${boost(bonus)}` : "";
+  const forecast = next > 0 ? `次の工程${gained ? "も" : "の評価が"}${boost(next)}` : "";
+  return ["継ぎ火", gained, forecast].filter(Boolean).join("　");
 }
 
 const IMG = imgFileUrl("");
@@ -443,7 +445,12 @@ export function createCraftScene(frame) {
     if (momentum) lines.push(momentum);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const aroma = cs && bowlAromaBonus(cs);
-      if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+      if (aroma >= .05) {
+        const delicate = equipSpecOf(cs.equip.bowl)?.aroma === "delicate";
+        lines.push(delicate
+          ? `低めの温度で葉の香りが${aroma >= 2 ? "大きく" : "少し"}開いた`
+          : `最初の調整まで香りが${aroma >= 2 ? "しっかり" : "少し"}残った`);
+      }
     }
     const evaluation = mark?.mark || "";
     setFlag(result, "hidden", false);

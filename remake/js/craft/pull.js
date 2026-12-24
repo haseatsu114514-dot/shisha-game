@@ -30,7 +30,7 @@ import { replacementCoals } from "./heat_logic.js";
 
 import { craftConditions, heatDelta, careCoolingRate, pullResult, isIdealTemperature, isRainbowTemperature, temperatureBands, visualTemperature, temperatureAfterSteam, pullFocusFromSteam, steamFocusNote, isBurnt, isColdOut, DANGER_TEMP, BURST_TEMP, COLD_OUT } from "./conditions.js";
 import { buildThermometer } from "./thermometer.js";
-import { attackGuide, attackRange, inAttackRange, attackScore, ATTACK_BAND } from "./attack-band.js";
+import { attackGuide, attackRange, inAttackRange, attackScore } from "./attack-band.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
@@ -1485,7 +1485,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   if (impression) cs[mode.store].impression = impression;
   const attackLine = attack
     ? cs.mode === "home" ? "攻めの帯で止めた！ 今夜の煙が力強くまとまった"
-      : `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
+      : `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ この回の評価が大きく上がった！` : null;
   if (attack) {
     impact(panel, "big", { color: "#ff3fa4", pauseOnly: direct });
     SE.fanfare();
@@ -1509,7 +1509,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     await resultCard(panel, {
       title: context.title,
       // 攻めの帯の上積み（桜井式）は、畳まれた「詳しく見る」ではなくカードの表に出す（#095 ほめてやれ）。
-      summary: [cs.pull.dragonSmoke && `龍の煙・総合評価 +${LESSON_TUNING.dragonFinish}`,
+      summary: [cs.pull.dragonSmoke && "龍の煙で総合評価が少し上昇",
         context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? "。この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
       lines: [
         inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",

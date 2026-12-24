@@ -4926,7 +4926,7 @@ await suite(suiteName, async (runCheck) => {
     await serve.tap();
     await page.locator(t("vt-craft-serve")).waitFor();
     assert.equal(await page.locator(".vtc-serve-dragon, .vtc-pull-smoke canvas").count(), 0);
-    assert.match(await page.locator(".vtc-result-lines").innerText(), /龍の煙.*\+0\.6/);
+    assert.match(await page.locator(".vtc-result-lines").innerText(), /龍の煙で総合評価が少し上昇/);
     assert.equal(await page.evaluate(() => window.vtCraft.pull.pulls), 2);
     await assertStageParked(page);
     await page.locator(t("vt-craft-result-next")).tap();

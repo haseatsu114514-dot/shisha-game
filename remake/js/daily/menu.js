@@ -315,7 +315,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       };
       showSoul();
       return el("div.dm-recipe", [back, ownRecipeDetails(recipe, el),
-        el("div.dm-soul-choice", [soul, el("p.dm-note", { text: "同じ配合で仕上げると総合＋1点。選べるのは一台だけ。" })]),
+        el("div.dm-soul-choice", [soul, el("p.dm-note", { text: "同じ配合で仕上げると総合評価が少し上がる。選べるのは一台だけ。" })]),
         el("div.dm-own-actions", [act("rename", "名前を変える"), act("remove", "レシピ帳から外す")])]);
     };
     const openRecipe = (id) => {
@@ -750,7 +750,7 @@ function growthForecast(level, g, learned = false) {
     el("b.dm-at-level", { text: `Lv.${level}` }),
     el("div.dm-reward-info", [
       skill ? el("b", { text: learned ? `${skill.name}　習得済み` : `${skill.name}を${review ? "復習" : "習得"}` }) :
-        el("div.dm-gains", stats.map(s => el("b", { text: s.name + s.bonus }))),
+        el("div.dm-gains", stats.map(s => el("b", { text: s.label }))),
       info ? el("span", { text: info }) : null,
     ]),
     icon ? el("img", { src: imgFileUrl(`ui/growth_board/icons/${icon}.webp`), alt: "" }) : null,

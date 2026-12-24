@@ -13,16 +13,16 @@ const techniques = [
 const skillById = new Map([...SKILLS, ...LESSONS].map(item => [item.id, item]));
 // 終盤は習得したその場で何が変わるかまで示す。K08の会心強化はLv.99から。
 const rewards = {
-  K15: { short: "ジャストの中央2割で会心。工程点＋1.5（上限＋3）" },
+  K15: { short: "ジャストの中央2割で会心。工程の評価が少し上がる（各工程2回まで）" },
   "M-S1": { name: "居合い", short: "蒸らしで前方に雑念の結晶が近づくと、自動で斬り払う" },
-  K02: { short: "前回と同じ組み合わせで配合点＋2。葉は2種類以上、分量は自由" },
+  K02: { short: "2種類以上の葉を前回と同じ組み合わせで使うと、配合の評価が少し上がる。分量は自由" },
   K18: { name: "余熱の勘", short: "8分を超える蒸らしで増える葉の傷みを半減" },
-  K24: { name: "ブレンドノート", short: "配合と点を記録。★3以上と混ぜると★1の味の熟練度の伸びが1.5倍" },
+  K24: { name: "ブレンドノート", short: "配合と評価を記録。★3以上と混ぜると★1の味の熟練度の伸びが1.5倍" },
   K06: { name: "返し風", short: "リフレッシュ＋1回。一度に雑念を3つ消すと最後の1回も通常の範囲に" },
-  K21: { name: "双煙リング", short: "吸い出しのジャストで大会の総合＋0.5点。2連続で＋1点に" },
+  K21: { name: "双煙リング", short: "吸い出しのジャストで大会の評価が少し上がる。2回連続でさらに上がる" },
   K29: { name: "アンコール", short: "フィーバーが3卓に。◎3連続で今か次のフィーバーを5秒延長（1営業1回）" },
   K10: { name: "本番の心得", short: "大会で一度だけ大失敗を防ぐ" },
-  K16: { name: "継ぎ火", short: "大会でジャストなどを決めると次の工程＋2点。2工程続けると＋3点に" },
+  K16: { name: "継ぎ火", short: "大会でジャストなどを決めると、次の工程の評価が少し上がる。2工程連続で大きく上がる" },
   K09: { name: "香りの継承", short: "熟練度の伸びが1.2倍。★5の味の取り分を一緒に混ぜた味に分ける" },
   K11: { short: "熱管理で交換する炭の焼け具合が1段上がる" },
   K12: { short: "大会の一台だけ体調を1段良く扱う" },
@@ -107,11 +107,16 @@ export function levelRewards(from, to, g) {
   const skills = reached.filter(item => !reviews.includes(item));
   const before = at(from), after = at(to);
   const stats = [];
-  for (const { key, name, unit, hint } of abilities) {
+  for (const { key, name, amount, unit, hint } of abilities) {
     const value = Math.round((after.values[key] - before.values[key]) * 10) / 10;
     if (!value) continue;
     const sign = key === "leaf" || key === "dodge" ? "−" : "＋";
-    stats.push({ key, name, hint, bonus: `${sign}${value}${unit}` });
+    // 審査点と確率の増分は、1回の成長と累計の伸びを同じ尺度で見せる。
+    const qualitative = unit === "点" || unit === "pt";
+    const bonus = qualitative
+      ? (value >= amount * 4 ? "大きく上昇" : "少し上昇")
+      : `${sign}${value}${unit}`;
+    stats.push({ key, name, hint, bonus, label: qualitative ? `${name}が${bonus}` : name + bonus });
   }
   const extras = after.unlocked.filter(key => !before.unlocked.includes(key)).map(key => FEATURES[key]);
   return { skills, stats, extras, reviews };
@@ -120,7 +125,10 @@ export function levelRewards(from, to, g) {
 // 旧仕様の「対戦に勝つ」も交流★5に統一。師匠の技はLv、クリア報酬は従来通り。
 // 交流の技も、普段の動作で発動する条件を通知・育成タブで共有する。
 const automaticLessons = {
-  "M-S2": "葉を1種類だけ使うと、熟練度に応じて配合点が最大4点上がる。",
+  "M-S2": "葉を1種類に絞ると、熟練度が高いほど配合の評価が大きく上がる。",
+  "M-B2": "炭焼きでEXCELLENTを出すと、総合評価が少し上がる。キルショットとの合計には上限があり、大会では第一印象の効果が控えめになる。",
+  "M-B4": "自分でジャストやEXCELLENTを決めると、総合評価が少し上がる。紅炎との合計には上限があり、大会では第一印象の効果が控えめになる。",
+  "M-W5": "天気で熱が変わりにくくなる。大会で提供や調整を適温で終えるたび、総合評価が少し上がる。「グレープの王道」と同時に効くときは効果が半分。",
   "M-S4": "上げ吸いをしてもまだぬるいとき、適温の下限を超えない範囲で少しだけ温度を補う。",
   "M-B3": "店番で最初の△か×を、味の紹介で○に変える。1営業に1回、おかわりは対象外。",
   "M-W7": "前方の結晶にサメが自動で噛みつく。左右にも届き、被弾せずに3つ砕くごとに周りの雑念も消す。",

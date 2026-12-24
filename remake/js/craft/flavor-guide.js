@@ -64,8 +64,8 @@ export function actualExpressionCard(cs, temp) {
 export function flavorFeatureCard(flavor, { description = "", makerLabel = "", level, el = defaultElement } = {}) {
   const know = knowledgeOf(flavor, level), thermal = flavorThermalGuide(flavor);
   const effect = know.level > 1
-    ? `熟練の効き目（この葉だけで作った時）：香り +${know.effect.aroma.toFixed(1)}・大会点 +${know.effect.tournament.toFixed(1)}`
-    : "熟練の効き目は、使い込むと香りと大会点に出てくる";
+    ? `この葉だけで作ると、香りと大会での評価が${know.level >= 4 ? "大きく" : "少し"}上がる`
+    : "使い慣れると、香りと大会での評価が上がる";
   return el("section.flavor-feature-card", { dataset: { test: "flavor-feature-card", level: String(know.level) } }, [
     el("p.flavor-guide-stage", { dataset: { test: "flavor-stage" }, text: know.stage }),
     know.tags.length ? el("div.flavor-guide-tags", know.tags.map(text => el("span", { text }))) : null,
@@ -98,6 +98,8 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
   // 全葉MAXの平均が5未満になるような、整数境界の浮動小数誤差だけを補う。
   const level = mastery ? Math.floor(clamp(mastery.level + Number.EPSILON * 5, 1, 5)) : 1;
   const stars = `${"★".repeat(level)}${"☆".repeat(5 - level)}${level === 5 ? " MAX" : ""}`;
+  const contest = !mastery?.bonus ? "大会の評価はそのまま"
+    : level >= 4 ? "大会の評価が大きく上昇" : "大会の評価が少し上昇";
   const title = el("b", { text: aroma?.headline || "仕上がりの目安" });
   if (!forecast.selected) return el("div.flavor-forecast", [title,
     el("p.flavor-guide-note", { text: "葉を足すと、仕上がりの予想を表示します。" })]);
@@ -112,12 +114,12 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
     ]) : null,
     el("details.flavor-guide-more", [
       el("summary", { dataset: { test: "mix-mastery-summary" }, text: mastery
-        ? `熟練 ${stars} · ${cs.mode === "tournament" ? `大会 +${mastery.bonus.toFixed(1)}` : "香りと予想に効く"}`
+        ? `熟練 ${stars} · ${cs.mode === "tournament" ? contest : "香りと予想に効く"}`
         : "予想の読み方" }),
       aroma?.detail ? el("p", { text: aroma.detail }) : null,
       el("p", { text: `${forecast.note}。実際の仕上がりは加熱で変わります。` }),
       el("p", { text: "棒が長いほど強い傾向（品質ではありません）。使い慣れた葉ほど予想幅が絞れます。" }),
-      mastery ? el("p", { text: "熟練は使った量の比率で、香りの再現・予測・大会点に効きます。使い込んだ葉ほど、特徴も詳しく分かります。" }) : null,
+      mastery ? el("p", { text: "熟練は使った量の比率で、香りの再現・予測・大会での評価に効きます。使い込んだ葉ほど、特徴も詳しく分かります。" }) : null,
     ]),
   ];
   return el("div.flavor-forecast", { dataset: { test: "mix-forecast", precision: format(precision), expressive: String(forecast.expressive) } },

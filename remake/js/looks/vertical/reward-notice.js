@@ -11,7 +11,7 @@ import { bump, calmFx, flyHidane, hidaneIcon, igniteOn, reducedMotion } from "..
 // 飛び級や連続した通知でも、途中のステータス上昇と習得を一緒に知らせる。
 function levelReward(notice) {
   const { skills, stats, extras, reviews } = levelRewards(notice.from, notice.to, state?.growth);
-  const labels = stats.map(s => s.name + s.bonus);
+  const labels = stats.map(s => s.label);
   const text = [...labels, ...reviews.map(s => `${s.name}を復習、経験値＋${REVIEW_EXP}`), ...skills.map(s => `「${s.name}」を習得`), ...extras.map(e => e.short)].join("、");
   const growth = `能力${stats.length}項目アップ`;
   const learned = skills.length === 1 ? skills[0].name : `スキル${skills.length}件習得`;

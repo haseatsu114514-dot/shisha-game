@@ -999,10 +999,10 @@ function precisionNote(cs, step) {
   const previous = precisionBonuses(state, step === "care" ? cs : { ...cs, [step]: null });
   const current = precisionBonuses(state, step === "care" ? { ...cs, careHistory: [...(cs.careHistory || []), cs.care] } : cs);
   const notes = [];
-  if (current.precision > previous.precision) notes.push(`キルショット +${(current.precision - previous.precision).toFixed(1)}`);
-  if (current.crimson > previous.crimson) notes.push(`紅炎 +${(current.crimson - previous.crimson).toFixed(1)}`);
-  if (volk) notes.push(`Точность +${Number(volk.toFixed(2))}`);
-  return notes.length ? `総合　${notes.join("・")}` : "";
+  if (current.precision > previous.precision) notes.push("キルショット");
+  if (current.crimson > previous.crimson) notes.push("紅炎");
+  if (volk) notes.push("Точность");
+  return notes.length ? `${notes.join("・")}で総合評価が少し上昇` : "";
 }
 
 /** 結果は左下の人物へ。審査点・好感度は変えず、実際の工程スコアを読む。 */

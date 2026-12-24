@@ -6,7 +6,6 @@ import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
 import { servingGear, ZOOM_LENS } from "./serve-gear.js";
 import { servedArt, rigProjection } from "../../../craft/served-art.js";
 import { soulBonus } from "../../../core/recipe-book.js";
-import { SKILL_TUNING } from "../../../core/growth-effects.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
@@ -59,15 +58,18 @@ export function prepareServing(cs) {
 export function servingScene(cs, image, serving) {
   const blend = servedMixWords(cs);
   const soul = cs.mixInfo?.soulName;
-  const points = cs.mode !== "home" && soulBonus(cs);
+  const signature = cs.mode !== "home" && soulBonus(cs) > 0;
   const ring = cs.mode === "tournament" && cs.pull?.smokeRings
-    ? cs.pull.doubleRing ? `双煙リング ＋${SKILL_TUNING.doubleRing}点` : `煙の輪 ＋${SKILL_TUNING.smokeRing}点`
+    ? cs.pull.doubleRing ? "双煙リング" : "煙の輪"
     : "";
+  const effect = ring
+    ? `${ring}${signature ? "も決まり、" : "で"}総合評価が${signature || cs.pull.doubleRing ? "さらに" : "少し"}上昇`
+    : signature ? "総合評価が少し上昇" : "";
   return el("section.vtc-serve", { dataset: { test: "vt-craft-serve" } }, [
     el("div.vtc-serve-title", [
       el("strong", soul ? "魂の一台" : serving ? "シーシャ提供" : "シーシャ完成"),
       soul ? el("b.vtc-serve-soul", { text: `「${soul}」` }) : null,
-      points || ring ? el("small.vtc-serve-skill", { text: [points && `総合 ＋${points}点`, ring].filter(Boolean).join("　") }) : null,
+      effect ? el("small.vtc-serve-skill", { text: effect }) : null,
     ]),
     el("div.vtc-serve-stage", [
       el("i.vtc-serve-plinth"),
