@@ -66,7 +66,7 @@
   background: var(--screentone), var(--burst);
   font-family: "Suien Title", var(--font);
   outline: none;
-  --foot: max(1.3cqh, env(safe-area-inset-bottom));
+  --foot: max(1.3cqh, calc(env(safe-area-inset-bottom) + 7px));
   --start: max(10.2cqh, calc(var(--foot) + 49px));
   --tag: calc(var(--start) + 10.2cqh);
 }
@@ -699,7 +699,7 @@
 #versus .sv-title:focus-visible { outline: none; }
 .sv-size {
   position: absolute;
-  bottom: max(1.3cqh, env(safe-area-inset-bottom));
+  bottom: max(1.3cqh, calc(env(safe-area-inset-bottom) + 7px));
   left: 0;
   right: 0;
   display: flex;
@@ -779,6 +779,18 @@
 .sv-browser input[hidden] { display: none; }
 .sv-browser input { user-select: text; }
 .sv-browser form button { background: #6032b5; color: white; }
+
+/* 短いアプリ内画面でも、URLを選択したまま下の「閉じる」に届く。 */
+@media (max-height: 550px) {
+  .sv-browser { padding: .75em; line-height: 1.35; }
+  .sv-browser p { margin: .35em 0; }
+  .sv-browser :is(a, button, input) { margin-top: .35em; min-height: 40px; }
+}
+/* 公開版の日時は操作列の外に置く。page-boot の右下固定指定をVS内だけ補う。 */
+.versus #build-tag {
+  bottom: max(1px, env(safe-area-inset-bottom)) !important;
+  font-size: min(11px, 1.8dvh) !important;
+}
 
 /* 店ごとの内装の上で、組み上がった器と熱の違いを見比べる。 */
 .versus:not(:has(.sv-title)) #build-tag { display: none; }
