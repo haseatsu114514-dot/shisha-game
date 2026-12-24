@@ -1,4 +1,5 @@
-// 終幕「Smoke Drifts Home」。秒数は曲の頭から。勝敗や恋人で分かれる場面、十年後の絵は使わない。
+// 終幕「Smoke Drifts Home」。秒数は曲の頭から。共通の絵に、周回ごとの写真と一台を重ねる。
+import { staffRollMemories } from "./staff-roll-memories.js";
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { chapterTitleEntry } from "../core/chapter-title-art.js";
@@ -24,7 +25,7 @@ const SHOTS = [
 const ramp = value => Math.max(0, Math.min(1, value));
 export const ROLL_SECONDS = 106; // この後、朝の店を4.8秒見せ、1.2秒で暗転する。
 
-export function staffRollFilm(reduced) {
+export function staffRollFilm(reduced, value, credits) {
   const pictures = el("div.staff-roll-pictures");
   const number = el("span.staff-roll-no");
   const name = el("strong");
@@ -32,6 +33,17 @@ export function staffRollFilm(reduced) {
   const dust = el("div.staff-roll-dust");
   const film = el("div.staff-roll-film", { "aria-hidden": "true" }, [pictures, dust, chapter]);
   const frames = new Map();
+  const memories = staffRollMemories(value, SHOTS);
+  const pages = [...credits];
+  for (const { element, from, to } of memories) {
+    film.append(element);
+    if (reduced) {
+      // 静止画の時は対応する章で2ページ分使う。クレジットは一枚も飛ばさない。
+      const count = credits.length + 2 * memories.length;
+      const slot = Math.round(((from + to) / 2 - 6) / 96 * count) - 1;
+      pages.splice(slot, 0, element, element);
+    }
+  }
 
   // 全部を同時に展開しない。前の絵を残して次の絵を先読みし、取得に失敗しても文字は流し切る。
   function frame(i) {
@@ -73,10 +85,17 @@ export function staffRollFilm(reduced) {
     // 写真が切り替わっても同じ章の題字は残す。
     const fadeIn = SHOTS[i - 1]?.[1] === no ? 1 : ramp((elapsed - 0.4) / 1.1);
     const fadeOut = next && next[1] !== no ? ramp((next[0] - time) / 1.1) : 1;
-    chapter.style.opacity = Math.min(fadeIn, fadeOut);
+    let cover = 0;
+    for (const { element, from, to } of memories) {
+      if (!element.isConnected) continue;
+      const alpha = ramp(Math.min(time - from, to - time) / .8);
+      element.style.opacity = alpha;
+      cover = Math.max(cover, alpha);
+    }
+    chapter.style.opacity = Math.min(fadeIn, fadeOut) * (1 - cover);
     const progress = ramp(elapsed / ((next?.[0] ?? ROLL_SECONDS) - at));
     image.style.transform = `scale(${1 + 0.045 * (i % 2 ? 1 - progress : progress)})`;
   }
   draw(0);
-  return { film, draw };
+  return { film, draw, pages };
 }

@@ -5,7 +5,7 @@
 import { el, sleep } from "../core/util.js";
 import { showScreen } from "../core/ui.js";
 import { playBgm, stopBgm } from "../core/audio.js";
-import { config, saveConfig } from "../core/state.js";
+import { config, saveConfig, state } from "../core/state.js";
 
 import { STORY_BGM } from "../core/story-audio.js";
 import { imgFileUrl } from "../core/img-file.js";
@@ -245,7 +245,6 @@ function sections(reduced) {
 export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = staffRollSkippable() } = {}) {
   const reduced = reducedMotion();
   const parts = sections(reduced);
-  const { film, draw } = staffRollFilm(reduced);
   const logo = el("img", { src: imgFileUrl("ui/ui_title_logo_rich.webp"), alt: "", onload: () => logo.classList.add("loaded") });
   const title = el("header.staff-roll-title", [
     el("h1", [logo, el("span", { text: STAFF_ROLL_TITLE })]),
@@ -261,6 +260,7 @@ export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = st
         <path d="M42 20h116v8h-5v12h-8v-6h-9v6h-9V28H42M51 15h7v18h-7zM65 18v12"/>
       </svg>` }),
   );
+  const { film, draw, pages } = staffRollFilm(reduced, state, parts);
   const track = el("div.staff-roll-track", parts);
   const view = el("div.staff-roll-view", [track]);
   let skip = null;
@@ -285,20 +285,27 @@ export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = st
   const hold = full ? HOLD_MS : Math.round(durationMs * 0.1);
   let height = 0, distance = 0;
   // 縦画面の準備、フォントの確定、画面サイズ変更で変わる。非表示中の高さ0を固定しない。
+  const slip = film.querySelector(".staff-roll-slip");
   const resize = new ResizeObserver(() => {
     height = view.clientHeight;
     distance = height + track.offsetHeight;
+    // 長い器の名前や炭の内訳が改行されたら、紙の傾きも含めて上の絵に収める。
+    if (slip?.offsetHeight) {
+      const tilted = slip.offsetHeight + slip.offsetWidth * Math.sin(4 * Math.PI / 180);
+      slip.style.scale = Math.min(1, .95 * slip.parentElement.clientHeight / tilted);
+    }
   });
   resize.observe(view);
   resize.observe(track);
+  if (slip) resize.observe(slip);
   let page = null;
   const start = performance.now();
   function paint(time) {
     draw(time);
     if (reduced) {
-      const index = Math.floor((time - 6) / 96 * parts.length);
-      const current = time < 6 ? title : time >= 102 ? closing : parts[index];
-      if (current !== page) {
+      const index = Math.floor((time - 6) / 96 * pages.length);
+      const current = time < 6 ? title : time >= 102 ? closing : pages[index];
+      if (current !== page && current.isConnected) {
         page?.classList.remove("on");
         current.classList.add("on");
         page = current;

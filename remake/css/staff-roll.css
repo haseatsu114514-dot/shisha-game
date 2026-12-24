@@ -209,3 +209,131 @@
 @media (prefers-reduced-motion: reduce) {
   .staff-roll { transition: none; }
 }
+
+/* この周回の二つの思い出。上の絵にだけ重ね、下を流れる名前には触れない。 */
+.staff-roll-memory {
+  position: absolute;
+  inset: 0 0 52%;
+  z-index: 2;
+  opacity: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+.staff-roll-memory::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -12%;
+  z-index: -1;
+  background: linear-gradient(#0f081d5c, #150d20c9 76%, transparent);
+}
+.staff-roll[data-mode="pages"] .staff-roll-memory { inset: 7% 0 calc(7% + 88px); }
+.staff-roll[data-mode="pages"] .staff-roll-memory::before { display: none; }
+
+.staff-roll-photo {
+  position: relative;
+  width: min(48cqw, 47cqh);
+  rotate: -6deg;
+  box-shadow: 0 12px 33px #10071ac9;
+  background: #fff8ec;
+  padding: 7px;
+}
+.staff-roll-photo > .purikura-photo.purikura-photo-real { width: 100%; height: auto; }
+.staff-roll-photo::before {
+  position: absolute;
+  content: "";
+  width: 46%;
+  height: 7%;
+  top: -4%;
+  left: 24%;
+  rotate: 3deg;
+  z-index: 1;
+  background: repeating-linear-gradient(45deg, #fce7bcac 0 8px, #ebd1a6b8 8px 16px);
+  box-shadow: 0 2px 4px #34262c22;
+}
+.staff-roll-inscription {
+  width: 38%;
+  margin: min(25cqh, 32cqw) 0 0 4%;
+  rotate: -4deg;
+  text-shadow: 0 2px 6px #170a1d, 0 0 14px #170a1d;
+  text-align: center;
+}
+.staff-roll-inscription span {
+  display: block;
+  color: var(--roll-gold);
+  font: 700 23px/1.5 var(--roll-serif);
+  letter-spacing: .08em;
+  border-bottom: 1px solid #f5ce88b0;
+  padding-bottom: 9px;
+}
+.staff-roll-inscription strong {
+  display: block;
+  margin-top: 13px;
+  font: 700 33px/1.6 "Suien Hand", var(--font);
+  -webkit-text-stroke: .4px;
+  text-wrap: balance;
+}
+.staff-roll-cup::before {
+  background: radial-gradient(ellipse at 20% 56%, #ffb46538, transparent 40%),
+    linear-gradient(#140d21a6, #150e21e6 71%, transparent);
+}
+.staff-roll-rig {
+  width: 42%;
+  height: 98%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  filter: drop-shadow(0 6px 8px #1507179c) drop-shadow(0 0 15px #ffce853d);
+}
+/* 大会の制作画面を経由せずにセーブから再開しても本体、ハガル、蓋を同じ比率で重ねる。 */
+.staff-roll-rig .vtc-serve-model { display: block; position: relative; aspect-ratio: var(--aspect); height: min(94cqh, 98cqw / var(--aspect)); }
+.staff-roll-rig img { position: absolute; }
+.staff-roll-rig .vtc-serve-body { inset: 0; height: 100%; width: 100%; }
+.staff-roll-rig :is(.vtc-serve-bowl, .vtc-serve-hms) { height: var(--head-size); width: auto; left: 50%; top: var(--head-center); transform: translate(-50%, -50%); }
+.staff-roll-slip {
+  position: relative;
+  width: 66%;
+  rotate: -4deg;
+  padding: min(4cqh, 29px) 22px;
+  background: linear-gradient(115deg, #fffaf0, #f1e1c8);
+  box-shadow: 0 8px 24px #0b041794;
+  color: #273044;
+  font: 700 min(26px, 5.5cqh)/1.45 "Suien Hand", var(--font);
+}
+.staff-roll-rig + .staff-roll-slip { width: 58%; margin: 0 3% 0 -5%; }
+.staff-roll-contest {
+  display: block;
+  font: 700 min(20px, 4cqh)/1.4 var(--font);
+  letter-spacing: .08em;
+  color: #854522;
+}
+.staff-roll-slip strong {
+  display: block;
+  margin: 5px 0 12px;
+  padding-bottom: 10px;
+  font: 700 min(36px, 6.6cqh)/1.25 var(--roll-serif);
+  letter-spacing: .07em;
+  border-bottom: double 4px #84442394;
+}
+.staff-roll-leaf {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 6px;
+  border-bottom: 1px solid #77675987;
+  padding: 2px 0;
+  -webkit-text-stroke: .5px;
+}
+.staff-roll-leaf b { white-space: nowrap; }
+.staff-roll-kit {
+  margin-top: min(3cqh, 20px);
+  font: 600 min(23px, 4.6cqh)/1.45 var(--font);
+  color: #51433e;
+  text-wrap: pretty;
+}
+
+/* 材料が多い時、先に行間を詰めて文字の大きさを保つ。 */
+.staff-roll-slip:has(.staff-roll-leaf:nth-child(6)) { padding-block: 16px; line-height: 1.3; }
+.staff-roll-slip:has(.staff-roll-leaf:nth-child(6)) .staff-roll-kit { margin-top: 10px; line-height: 1.3; }
