@@ -345,40 +345,45 @@ function nextTip(rival, { won, failed, tip }) {
 function scorePanel(rival, match, game, reviewing) {
   const { ballots, playerVotes, rivalVotes, runoff, failed, score } = match;
   const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
-  const quality = failure || "一台の出来　" + Number(score.toFixed(1)) + "点";
+  const quality = failure || el("b", Number(score.toFixed(1)) + "点");
   // 得票欄は開票時と同じく、はじめが黄・相手がピンク。同票の決選結果は票数に加えない。
   const totals = () => el("span.sv-totals", { class: rival.id === FINAL.id ? "is-doctor" : "" }, [
     el("span", "はじめ"),
     el("b", [el("span", String(playerVotes)), " − ", el("span", String(rivalVotes))]),
     el("span", rival.name),
   ]);
+  // 開票の顔札と同じ順に残す。黄は左、桃は右、見送りは横線。
+  const seats = ballots.map(vote => {
+    const src = game.ballotIcon(rival, vote);
+    const pick = vote.winner === "hajime" ? "はじめ" : rival.name;
+    const verdict = vote.winner ? pick + "に1票" : "見送り";
+    const face = () => el("img", { src, alt: "", class: src.includes("/mob/") ? "vs-regular" : "sv-guest" });
+    return { vote, face, verdict, pick: vote.winner || "hold" };
+  });
   const panel = el("button.sv-score", {
     type: "button", "aria-haspopup": "dialog", onclick: openReport,
   }, [
     totals(),
-    el("span.sv-quality", [runoff && el("span", "決選ルーレット"), quality]),
-    el("strong", "投票を見る"),
+    el("span.sv-voters", seats.map(({ vote, face, verdict, pick }) =>
+      el("span", { dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
+    el("span.sv-quality", [!failure && el("span", runoff ? "決選ルーレット" : "一台の出来"), quality]),
+    el("strong", "投票の内訳"),
   ]);
   function openReport() {
     sound("cursor");
-    const list = el("ol", ballots.map(vote => {
-      const pick = vote.winner === "hajime" ? "はじめ" : rival.name;
-      const icon = game.ballotIcon(rival, vote);
-      return el("li", { style: { "--ink": vote.color } }, [
-        el("span.sv-icon", [el("img", {
-          src: icon, alt: "", class: icon.includes("/mob/") ? "vs-regular" : "sv-guest",
-        })]),
+    const list = el("ol", seats.map(({ vote, face, verdict, pick }) =>
+      el("li", { dataset: { pick } }, [
+        el("span.sv-icon", [face()]),
         el("b", vote.name),
-        el("strong", { text: vote.winner ? pick + "に1票" : "見送り", dataset: { pick: vote.winner || "hold" } }),
+        el("strong", verdict),
         el("p", vote.line),
-      ]);
-    }));
+      ])));
     const report = el("dialog.sv-report", { "aria-label": "投票の内訳", onclose: () => {
       report.remove();
       panel.focus({ preventScroll: true });
       reviewing(false);
     } }, [
-      el("header", [totals()]),
+      el("header", [el("h2", "投票の内訳"), totals()]),
       list, action("結果に戻る", () => report.close(), "sv-back"),
     ]);
     panel.parentElement.append(report);
@@ -430,7 +435,9 @@ function result(rival, match, prev, saved, game, still) {
   const fill = xp => Math.min(1, xp / 800);
   const screen = el("section.sv-result", { dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
-      el("img", { src: art(winner).portrait, alt: "" }), el("h1", won ? "勝利" : "敗北"),
+      el("img", { src: art(winner).portrait, alt: "" }),
+      el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
+      el("h1", won ? "勝利" : "敗北"),
     ]),
     scorePanel(rival, match, game, reviewing),
     won && rival.reward && el("div.sv-prize", [
@@ -440,10 +447,15 @@ function result(rival, match, prev, saved, game, still) {
     clear && el("div.sv-prize.sv-time", [
       el("strong", "全員撃破！"), el("div", [el("small", "クリアタイム"), el("b", formatPlayTime(progress.elapsedMs))]),
     ]),
-    el("div.sv-exp", [
+    el("div.sv-exp", { dataset: { up } }, [
+      el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "はじめ" }),
       el("b", "経験値 ＋" + (progress.xp - prev)),
       el("span", [(up ? "Lv." + level(prev) + " → " : ""), el("b", "Lv." + lv + (lv === 9 ? " MAX" : ""))]),
-      el("div.sv-meter", { "aria-hidden": "true", style: { "--from": fill(prev), "--to": fill(progress.xp) } }, [el("i")]),
+      el("div.sv-meter", {
+        role: "meter", "aria-label": "レベルの進み具合", "aria-valuetext": "レベル" + lv,
+        "aria-valuemin": 1, "aria-valuemax": 9, "aria-valuenow": lv,
+        style: { "--from": fill(prev), "--to": fill(progress.xp) },
+      }, [el("i")]),
       el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "あと" + (100 - progress.xp % 100) + "でレベルアップ"),
     ]),
     help && el("p.sv-help", [el("b", "再挑戦"), help === 2 ? "針がぐっと遅くなり、炭も取りやすい" : "針が少し遅くなり、炭も取りやすい"]),
