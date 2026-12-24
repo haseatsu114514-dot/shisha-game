@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """背景の台帳（data/background_catalog.json）を扱う。規格の説明は docs/background_standard.md。
 
-assets/backgrounds/ の1枚ごとに、場所・時間帯・天候・画素数・明るさ・git上の版を記録する。
+assets/backgrounds/ の各画像と remake/img/backgrounds/ のドバイ地図について、
+場所・時間帯・天候・画素数・明るさ・git上の版を記録する。
 比較図（同じ場所の昼・夜・曇りを1行に並べる）はこの記録と実画像から作る。
 
     python3 tools/background_catalog.py sync             # 画像を測って台帳に足す・更新する（画像が要る）
@@ -24,7 +25,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "background_catalog.json"
 REMAKE_BACKGROUNDS = {"bg_dubai_map.webp", "bg_dubai_map_dusk.webp", "bg_dubai_map_tall_day.webp", "bg_dubai_map_tall_dusk.webp"}
-BG_DIR = ROOT / "assets" / "backgrounds"
 SHEET_DIR = ROOT / "asset_sources" / "reference-sheets" / "backgrounds"
 TIME_WORDS = ("day", "night", "dusk", "morning", "evening")
 TIME_ORDER = {"morning": 0, "day": 1, "dusk": 2, "evening": 3, "night": 4, "": 5}
@@ -233,7 +233,7 @@ def cmd_sheet(out_dir: Path) -> int:
                 x = GAP + (j % cols) * (TW + GAP)
                 if j and j % cols == 0:
                     y += TH + LABEL + GAP
-                path = BG_DIR / name
+                path = ROOT / background_path(name)
                 if path.exists() and path.stat().st_size >= 400:
                     t = Image.open(path).convert("RGB")
                     t.thumbnail((TW, TH))

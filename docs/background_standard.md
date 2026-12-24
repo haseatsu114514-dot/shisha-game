@@ -80,7 +80,8 @@ COMPOSITION STANDARD (the game draws characters and a dialogue band over this pi
 背景を足した・差し替えたときは、台帳を測り直す。記録が古いままだと CI（quick の `tools`）が止まる。
 
 ```bash
-python3 tools/background_catalog.py sync      # 画像を測って台帳に足す・更新する（git lfs pull --include="assets/backgrounds/*" が先）
+git lfs pull --include="assets/backgrounds/*,remake/img/backgrounds/bg_dubai_map*.webp"  # sync・sheet 用にドバイの地図4枚も取得
+python3 tools/background_catalog.py sync      # 画像を測って台帳に足す・更新する
 python3 tools/background_catalog.py check     # 規格の判定（規格外は WARN。CI は止めない。記録漏れ・古い記録は止める）
 python3 tools/background_catalog.py sheet     # 比較図を作り直す（asset_sources/reference-sheets/backgrounds/）
 python3 tools/background_catalog.py report    # 全件の表
