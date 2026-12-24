@@ -753,7 +753,7 @@ await suite("shop-ui", async check => {
       const prizes = page.locator('[data-test="kuji-prizes-g1000"] .kuji-prize');
       assert.deepEqual(await prizes.evaluateAll(items => items.map(n => [n.dataset.rank, n.querySelector('.kuji-prize-rank').textContent, n.querySelector('.kuji-prize-names').textContent, n.querySelector('.kuji-prize-left').textContent])), [
         ["A", "A賞", "各種機材・スキンセット", "7/7"], ["B", "B賞", "各種フレーバー 20g", "5/5"],
-        ["C", "C賞", "お試しの葉 5g・マウスピース", "27/27"], ["LAST", "ラストワン賞", "最後の1玉を引いた人にもう1つ", "1/1"]]);
+        ["C", "C賞", "お試しの葉 5g・単品スキン・炭", "27/27"], ["LAST", "ラストワン賞", "最後の1玉を引いた人にもう1つ", "1/1"]]);
       assert.equal(await prizes.locator('img.kuji-ball').count(), 4, "賞の玉の絵");
       assert.doesNotMatch(await page.locator('[data-test="kuji-row-g1000"]').innerText(), /ナイトサイド/, "ラストワン賞の中身は伏せる");
       assert.equal(await prizes.evaluateAll(items => items.filter(n => n.scrollWidth > n.clientWidth + 1).length), 0, "当たる物の行が横にはみ出さない");

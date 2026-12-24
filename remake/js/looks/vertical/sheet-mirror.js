@@ -187,6 +187,11 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
   function mirror(src) {
     if (src.nodeType === Node.TEXT_NODE) return textNode(src);
     if (src.nodeType !== Node.ELEMENT_NODE) return null;
+    // くじのスキンは画像と道具のSVGを重ねた見本。1枚の画像として切り抜くと道具が消える。
+    if (src.kujiSkinPreview) {
+      if (!cache.has(src)) cache.set(src, src.kujiSkinPreview());
+      return cache.get(src);
+    }
     const spec = describe(src);
     if (!spec) return null;
     let node = cache.get(src);

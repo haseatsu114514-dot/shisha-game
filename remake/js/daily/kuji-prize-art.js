@@ -61,6 +61,7 @@ function skinPrize(paint, tip, size, sheet) {
   const frame = sheet
     ? el("span.rs-crop.s-kj-art-img.s-kj-skin", { dataset: { kind: "crop" }, style: { aspectRatio: "1" } })
     : el("span.kj-art-img.kj-skin", { style: { width: `${size}px`, height: `${size}px` } });
+  if (!sheet) frame.kujiSkinPreview = () => skinPrize(paint, tip, size, true);
   function place(node, x, y, w, h, angle = 0) {
     Object.assign(node.style, {
       position: "absolute", left: x + "%", top: y + "%", width: w + "%", height: h + "%",
@@ -75,6 +76,11 @@ function skinPrize(paint, tip, size, sheet) {
     return frame;
   }
   const preview = html => el("span", { html }).firstElementChild;
+  if (paint.tool) {
+    const render = paint.tool === "tongs" ? tongPreview : hosePreview;
+    place(preview(render(paint)), 1, 16, 98, 68, -16);
+    return frame;
+  }
   if (rig) place(picture(rig), 0, 0, 40, 100);
   const left = rig ? 35 : 0;
   place(preview(hosePreview(paint)), left, 9, (tip ? 77 : 100) - left, 43, -10);
@@ -90,7 +96,7 @@ export function prizeArt(prize, size = 220, sheet = false) {
     const paint = TOOL_SKINS[prize.skinId];
     if (prize.rank === "A" || prize.rank === "C") {
       const tip = MOUTHPIECES[prize.mouthpieceId ?? prize.skinId];
-      if (tip || (paint && !paint.tool)) return skinPrize(paint, tip, size, sheet);
+      if (tip || paint) return skinPrize(paint, tip, size, sheet);
     }
     // ラストワンのスキン札は、装備画面と同じ見せ方（マウスピース・ハンドルは絵、色はプレビュー）で出す。
     const skin = MOUTHPIECES[prize.skinId] || HANDLE_SKINS[prize.skinId];
@@ -108,9 +114,9 @@ export function prizeArt(prize, size = 220, sheet = false) {
     }
     return giftBox(make);
   }
-  if (prize.equipId) {
-    // 炭は箱で、それ以外は店と同じ基本形・仕上げで見せる。
-    const item = DB.equipById?.[prize.equipId];
+  if (prize.equipId || prize.coalId) {
+    // 箱の炭は箱絵、小分けは炭そのものの絵で見せる。
+    const item = DB.equipById?.[prize.equipId || prize.coalId];
     const art = COAL_BOX_ART[prize.equipId] || equipmentArtwork(item);
     if (!art) return giftBox(make);
     const finish = equipmentFinish(item);

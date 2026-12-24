@@ -1,7 +1,7 @@
 // Retail-equivalent expectation uses actual granted grams, not decorative/no-op prizes.
 // 店で売る機材は店頭価格、非売品は景品の中古評価（sell）で数える。
 // 釣り合いの決まり（KJ18・2026-11-11）: (1) お金は増えない（買い切って全部売っても箱の総額の8割まで）
-// (2) C賞の葉・スキン重複時の炭は1回の値段の7割以下 (3) 定価換算は箱の総額以上（重複なしの換算）。
+// (2) C賞の葉・小分けの炭・スキン重複時の炭は1回の値段の7割以下 (3) 定価換算は箱の総額以上（重複なしの換算）。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { rotateB } from '../js/daily/kuji-luck.js';
@@ -19,8 +19,9 @@ const gearValue = p => {
   assert(e, `${p.equipId} がある`);
   return e.not_for_sale ? p.sell : e.buy_price;
 };
-// 炭は消耗品（COAL01・COAL06）。景品は箱の数（boxes）だけ店頭価格で数える
+// A賞の炭は箱の数（boxes）、C賞とスキンの重複補償は個数で店頭価格に換算する。
 const isCoal = id => equipment[id]?.type === 'charcoal';
+const coalValue = (id, pieces) => equipment[id].buy_price * pieces / COAL_BOX_PIECES[id];
 // 店の棚（daily/shop.js の SHOP_FLAVORS・daily/shop-catalogs.js の各店の葉）。ドバイ店は現地の葉と、日本の各店の葉を全部。
 // 東京店のナイトサイドは第3章の途中から並ぶので、くじの中身には数えない（#1657）
 const listOf = (file, name) => {
@@ -37,6 +38,7 @@ SHELVES.dubai = [...new Set([...listOf('../js/daily/shop-catalogs.js', 'DUBAI_LO
 const shelfOf = (shop, chapter) => new Set((SHELVES[shop] || []).filter(id => (flavors[id]?.chapter_min || 1) <= chapter));
 const leafGrams = p => p.flavorId ? (p.grams ?? 50) : p.flavors ? p.flavors.reduce((n, leaf) => n + leaf.grams, 0) : 0;
 const itemValue = p => p.type === 'skin' ? 0
+  : p.type === 'coal' ? coalValue(p.coalId, p.pieces)
   : p.flavorId ? leafValue(p.flavorId, p.grams ?? 50)
   : p.flavors ? p.flavors.reduce((n, leaf) => n + leafValue(leaf.id, leaf.grams), 0)
   : p.equipId ? gearValue(p) * (isCoal(p.equipId) ? p.boxes ?? 1 : 1) : p.sell;
@@ -57,25 +59,25 @@ const cashBackOf = p => {
 };
 // v8で葉を減らし、v9は第5章限定台の価格と券、v10は単品の葉の種類と配分を調整。比較元のv7もLASTを含めない。
 // v13でC賞の葉をスキンに交換。v14でセットだけをA賞に移し、元のA賞機材はそのまま。
-// v12の総額から交換した分の葉（50gで1,700円）を引く。スキン・セットの換算額は0円。
+// v15で重なる単品の玉のうち各店2玉を小分けの炭に変更（限定台を除く）。
+// v12の総額から交換した分の葉（50gで1,700円）を引き、炭の分を足す。スキン・セットの換算額は0円。
 // B賞の一巡まで各箱とも同額。外観・ラムネ・育成特典は定価に含めず、重複時の炭は別に検査する。
 const EXPECTED = {
   g1000: { cKinds: 12, box: 40, a: 5, b: 5, v7: 31190, oldGrams: 490, v12Grams: 245, bundle: 0,
-    cGrams: 5, skins: 8, sets: 2, dupeCoal: 3, rotations: 8, v12: 24830, cash: 9250, price: 500, was: 1000 },
+    cGrams: 5, skins: 6, sets: 2, coal: { flat_charcoal: 3, cube_charcoal: 2 }, dupeCoal: 3, rotations: 8, v12: 24830, cash: 9250, price: 500, was: 1000 },
   // g3000 は紅炎アマバーストと入れ替えでプレミアハガル（旧ラストワン）がA賞へ降格。換金上限は不変。
   g3000: { cKinds: 9, box: 40, a: 7, b: 3, v7: 111600, oldGrams: 880, v12Grams: 425, bundle: 135,
-    cGrams: 10, skins: 8, sets: 2, dupeCoal: 6, rotations: 5, v12: 81250, cash: 31800, price: 1000, was: 3000 },
+    cGrams: 10, skins: 6, sets: 2, coal: { flat_charcoal: 6, cube_charcoal: 4 }, dupeCoal: 6, rotations: 5, v12: 81250, cash: 31800, price: 1000, was: 3000 },
   g5000: { cKinds: 12, box: 40, a: 8, b: 3, v7: 279650, oldGrams: 1950, v12Grams: 920, bundle: 360,
-    cGrams: 20, skins: 8, sets: 2, dupeCoal: 12, rotations: 5, v12: 259280, cash: 93200, price: 3000, was: 5000 },
+    cGrams: 20, skins: 6, sets: 2, coal: { flat_charcoal: 12, cube_charcoal: 8 }, dupeCoal: 12, rotations: 5, v12: 259280, cash: 93200, price: 3000, was: 5000 },
   // g10000 は黒曜ストレートと入れ替えで砂金ファンネル（旧ラストワン）がA賞へ降格。
   g10000: { cKinds: 12, box: 45, a: 6, b: 6, v7: 568800, oldGrams: 4020, v12Grams: 1920, bundle: 960,
-    cGrams: 30, skins: 10, sets: 3, dupeCoal: 18, rotations: 3, v12: 461280, cash: 179400, price: 5000, was: 10000 },
+    cGrams: 30, skins: 8, sets: 3, coal: { flat_charcoal: 18, cube_charcoal: 12 }, dupeCoal: 18, rotations: 3, v12: 461280, cash: 179400, price: 5000, was: 10000 },
   // 限定台は非売品なので、元の特注台の中古評価150,000円で数える。
   g20000: { cKinds: 10, box: 30, s: 3, a: 10, b: 3, v7: 896000, oldGrams: 3200, v12Grams: 1600, bundle: 900,
-    cGrams: 50, skins: 4, sets: 4, dupeCoal: 36, rotations: 5, v12: 882400, cash: 106400, price: 20000, was: 20000 },
+    cGrams: 50, skins: 4, sets: 4, coal: {}, dupeCoal: 36, rotations: 5, v12: 882400, cash: 106400, price: 20000, was: 20000 },
 };
-assert(equipment.flat_charcoal.unsellable && equipment.flat_charcoal.buy_price > 0);
-const coalValue = pieces => equipment.flat_charcoal.buy_price * pieces / COAL_BOX_PIECES.flat_charcoal;
+for (const id of ['flat_charcoal', 'cube_charcoal']) assert(equipment[id].unsellable && equipment[id].buy_price > 0);
 assert.deepEqual(Object.keys(data.grades), Object.keys(EXPECTED), '本店の箱から、新しい街ほど上位のくじを値段の順に並べる（旧500円の箱は廃止・KJ11）');
 for (const [id, grade] of Object.entries(data.grades)) {
   const want = EXPECTED[id];
@@ -101,8 +103,11 @@ function checkBox(id, g, want, rotation) {
   assert.equal(g.price, want.price, `${id}: 1回の値段`);
   assert.equal(g.priceWas, want.was, `${id}: 値下げ前の1回の値段（引き途中の旧箱に使う）`);
   const cost = g.price * g.boxSize;
-  const displaced = want.cGrams * want.skins;
-  const expectedTotal = want.v12 - displaced * 34;
+  const coal = g.prizes.filter(p => p.type === 'coal');
+  assert.equal(coal.length, Object.keys(want.coal).length, `${id}: 小分けの炭は各1口`);
+  assert.deepEqual(Object.fromEntries(coal.map(p => [p.coalId, p.pieces])), want.coal, `${id}: C賞の炭の個数`);
+  const displaced = want.cGrams * (want.skins + Object.keys(want.coal).length);
+  const expectedTotal = Object.entries(want.coal).reduce((n, [key, pieces]) => n + coalValue(key, pieces), want.v12 - displaced * 34);
   const total = g.prizes.reduce((n, p) => n + valueOf(p) * p.count, 0);
   assert.equal(total, expectedTotal, `${id}: 定価換算`);
   // ラストワン賞を除いた箱の平均。額面と、重複・売却で戻る現金は分けて検査する。
@@ -173,7 +178,10 @@ function checkBox(id, g, want, rotation) {
       assert.equal(valueOf(p), 0, p.name);
       assert.equal(p.bonusTickets, undefined, `${id}: スキンには追加券を付けない`);
       assert.equal(p.dupeCoal, want.dupeCoal * (p.rank === 'A' ? 2 : 1), `${id}: 重複時のフラット炭の個数`);
-      assert(coalValue(p.dupeCoal) <= g.price * 0.7, `${id}: 代替の炭は1回の値段の7割以下`);
+      assert(coalValue('flat_charcoal', p.dupeCoal) <= g.price * 0.7, `${id}: 代替の炭は1回の値段の7割以下`);
+    } else if (p.type === 'coal') {
+      assert.deepEqual([p.rank, p.count, p.sell], ['C', 1, 0], p.name);
+      assert(valueOf(p) > 0 && valueOf(p) <= g.price * 0.7, `${id}: C賞の炭は1回の値段の7割以下`);
     } else if (p.rank === 'C') {
       assert(p.type === 'flavor' && p.flavorId && p.grams === want.cGrams, p.name);
       assert(valueOf(p) <= g.price * 0.7, `${id}: C賞の葉は1回の値段の7割以下`);
@@ -183,7 +191,7 @@ function checkBox(id, g, want, rotation) {
   }
   const maxCoal = skins.reduce((sum, p) => sum + p.dupeCoal * p.count, 0);
   assert.equal(maxCoal, want.dupeCoal * (want.skins + want.sets), `${id}: 全スキン重複時の炭の個数`);
-  assert(total + coalValue(maxCoal) <= want.v12, `${id}: 代替の炭を含む上限`);
+  assert(total + coalValue('flat_charcoal', maxCoal) <= want.v12, `${id}: 代替の炭を含む上限`);
   // KJC01: 葉は、そのくじを置く店の棚にある葉だけ（くじが出る最初の章から並んでいる葉）。店に無い葉がくじで手に入ると、店で買わなくてよくなる
   const shelf = shelfOf(g.shop, g.chapterMin ?? 1);
   for (const leaf of g.prizes.flatMap(p => p.flavorId ? [p.flavorId] : (p.flavors || []).map(f => f.id))) {
@@ -191,7 +199,7 @@ function checkBox(id, g, want, rotation) {
   }
   // 箱の大きさ: S賞が出るまでの枚数をそろえる（30〜45枚。値下げ前に枚数を増やした 60・55・70枚の箱はやめた）。
   assert(g.boxSize >= 30 && g.boxSize <= 45, `${id}: 箱は30〜45枚（${g.boxSize}）`);
-  if (!rotation) console.log(`[kuji balance] ${id}: ¥${g.price} x ${g.boxSize}, S=${want.s ?? 1}/${g.boxSize}, leaves=${grams}g, skins=${balls(skins)}, max dupe coal=${maxCoal}, average=¥${(total / g.boxSize).toFixed(2)}, value=${total} (${(total / cost * 100).toFixed(2)}%), cash back=${cash} (${(cash / cost * 100).toFixed(1)}%)`);
+  if (!rotation) console.log(`[kuji balance] ${id}: ¥${g.price} x ${g.boxSize}, S=${want.s ?? 1}/${g.boxSize}, leaves=${grams}g, skins=${balls(skins)}, max dupe coal=${maxCoal}, average=¥${(total / g.boxSize).toFixed(2)}, value=${total.toFixed(2)} (${(total / cost * 100).toFixed(2)}%), cash back=${cash} (${(cash / cost * 100).toFixed(1)}%)`);
 }
 // GCH28: B賞・C賞で葉が当たるときは、高いくじほど1玉の量が増える。
 const byPrice = Object.values(data.grades).sort((a, b) => a.price - b.price);
