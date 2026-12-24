@@ -55,6 +55,21 @@
   <link rel="stylesheet" href="css/versus-title.css">
 </head>
 <body class="versus craft-stage">
+  <template id="poster-shisha">
+    <span class="sv-sun"></span>
+  </template>
+  <template id="poster-rig">
+    <span class="sv-rig">
+      <img src="img/ui/served/served_pro.webp" alt="" fetchpriority="high">
+      <img src="img/ui/served/hagal_80beat-deep.webp" alt="">
+      <img src="img/ui/served/tanukish_lid.webp" alt="">
+    </span>
+  </template>
+  <template id="poster-fruit">
+    <img class="sv-pack sv-peach" src="img/shop/af-master/peach.webp" alt="">
+    <img class="sv-pack sv-lemon" src="img/shop/af-master/lemon.webp" alt="">
+    <img class="sv-pack sv-berry" src="img/shop/af-master/blueberry.webp" alt="">
+  </template>
   <template id="poster-mix">
     <span class="sv-mix-scale"><img src="img/ui/making/bowl_packed_phunnel_airy.webp" alt=""></span>
   </template>
@@ -66,23 +81,20 @@
       <span><img alt="" src="img/ui/character_intros/graphic/minto-vertical.webp"></span>
     </span>
   </template>
+  <template id="poster-play">
+    <span class="sv-scenes">
+      <img src="img/ui/versus/ageha-stage.webp" alt="">
+      <img src="img/ui/versus/pour.webp" alt="">
+      <img src="img/ui/versus/mix.webp" alt="">
+      <img src="img/ui/versus/heat.webp" alt="">
+      <img src="img/ui/versus/pull.webp" alt="">
+      <img src="img/ui/versus/flavors.webp" alt="">
+    </span>
+  </template>
   <main id="versus">
     <button type="button" class="sv-title" aria-label="水煙VS　シーシャを作って勝負！　スタート">
-      <span class="sv-display" aria-hidden="true">
-        <span class="sv-sun"></span>
-        <span class="sv-rig">
-          <img src="img/ui/served/served_pro.webp" alt="" fetchpriority="high">
-          <img src="img/ui/served/hagal_80beat-deep.webp" alt="">
-          <img src="img/ui/served/tanukish_lid.webp" alt="">
-        </span>
-        <img class="sv-pack sv-peach" src="img/shop/af-master/peach.webp" alt="">
-        <img class="sv-pack sv-lemon" src="img/shop/af-master/lemon.webp" alt="">
-        <img class="sv-pack sv-berry" src="img/shop/af-master/blueberry.webp" alt="">
-      </span>
-      <span class="sv-title-mark">
-        <ruby>水煙<rt>シーシャ</rt></ruby>
-        <img src="img/ui/tournament-show/vs-clash.svg" alt="VS">
-      </span>
+      <span class="sv-display" aria-hidden="true"></span>
+      <img class="sv-title-mark" src="img/ui/versus/logo.svg" alt="水煙VS　シーシャバーサス" fetchpriority="high">
       <span class="sv-catch">シーシャを作って勝負！</span>
       <span class="sv-start">TAP TO START</span>
     </button>
@@ -116,12 +128,20 @@
     // タイトルの比較用。選んだ案の絵だけを先に配置し、ゲーム側の状態には残さない。
     const titleButton = document.querySelector(".sv-title");
     const poster = new URLSearchParams(location.search).get("title");
-    if (["mix", "rivals", "lounge"].includes(poster)) {
+    const display = titleButton.querySelector(".sv-display");
+    const showPoster = name => display.append(document.getElementById("poster-" + name).content);
+    if (["shisha", "mix", "rivals", "lounge"].includes(poster)) {
       titleButton.dataset.poster = poster;
-      const art = document.getElementById("poster-" + poster)?.content;
-      const display = titleButton.querySelector(".sv-display");
-      if (art) display.prepend(art);
-      if (poster === "mix") display.querySelector(".sv-sun").remove();
+      if (poster === "mix" || poster === "rivals") showPoster(poster);
+      if (poster !== "mix") showPoster("shisha");
+      showPoster("rig");
+      showPoster("fruit");
+    } else {
+      titleButton.dataset.poster = poster === "table" ? "table" : "counter";
+      titleButton.classList.add("sv-play");
+      showPoster("play");
+      showPoster("rig");
+      titleButton.querySelector(".sv-catch").textContent = "配合、炭焼き、吸い出し。シーシャを作って勝負！";
     }
 
     // ページの版を確認中でも、表示サイズだけはすぐ変えられるようにする。

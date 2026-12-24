@@ -155,31 +155,9 @@
   position: absolute;
   left: 50%;
   translate: -50%;
-  top: max(2.8%, env(safe-area-inset-top));
-  width: min(88cqw,42cqh);
-  transform: rotate(-8deg) skew(-10deg);
-  text-align: left;
-  filter: drop-shadow(0 .8cqw #240833) drop-shadow(0 .35cqw #fff3c9);
+  top: max(1.8%, env(safe-area-inset-top));
+  width: min(91cqw,43cqh);
 }
-.sv-title-mark ruby {
-  color: #fff7db;
-  font-size: min(29cqw,13.85cqh);
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -.095em;
-  -webkit-text-stroke: .07em #0c0e19;
-  paint-order: stroke;
-  text-shadow: 0 .038em #ffd375, 0 .08em #a40b35;
-}
-.sv-title-mark rt {
-  font-size: min(5.5cqw,2.62cqh);
-  letter-spacing: .4em;
-  color: var(--yellow);
-  text-shadow: none;
-  -webkit-text-stroke: .24em #0c0e19;
-  paint-order: stroke;
-}
-.sv-title-mark img { position: absolute; width: 65%; right: -8%; bottom: -23%; transform: skew(9deg); }
 .sv-catch, .sv-start {
   position: absolute;
   display: flex;
@@ -851,4 +829,70 @@
   .sv-kit:nth-child(3) { animation-delay: .12s; }
   .sv-kit-art { transition: scale .14s ease-out; }
   .sv-kit[aria-pressed="true"] .sv-kit-art { scale: 1.1; }
+}
+
+/* 勝利の一枚。表情と手元を空け、撃破印と送りの合図だけを下端に置く。 */
+#versus .sv-victory {
+  --foot: max(4cqh, env(safe-area-inset-bottom));
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--night);
+}
+.sv-victory-art { width: 100%; height: 100%; display: block; object-fit: cover; }
+.sv-victory::before {
+  content: "";
+  position: absolute;
+  inset: 77% 0 0;
+  background: linear-gradient(transparent, #180b21ba);
+}
+.sv-victory .sv-cleared {
+  top: auto;
+  left: 5cqw;
+  bottom: var(--foot);
+  translate: none;
+  rotate: -5deg;
+  font-size: max(16px, 5.5cqw);
+}
+.sv-victory .sv-cleared span { font-size: .78em; margin-right: .5em; }
+.sv-victory small {
+  position: absolute;
+  right: 5cqw;
+  bottom: var(--foot);
+  font-size: max(13px, 3.85cqw);
+  line-height: 2.3;
+  text-shadow: 0 1px 3px #140722, 0 0 6px #140722;
+}
+.sv-victory small::after { content: "▶"; margin-left: .45em; color: var(--yellow); }
+@media (prefers-reduced-motion: no-preference) {
+  .sv-victory .sv-cleared { animation: sv-stamp .34s ease-out; }
+}
+
+/* 結果の写真から、保存や採点には戻らず同じ一枚を開く。 */
+#versus .sv-review {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  position: absolute;
+  bottom: 6%;
+  left: 4%;
+  width: max(54px, 17cqw);
+  height: clamp(44px, 22cqw, 80%);
+  transform: rotate(-6deg);
+  background: var(--picture) center 22% / cover;
+  border: 3px solid var(--paper);
+  box-shadow: .6cqw .7cqw var(--night);
+  color: var(--night);
+  font-size: max(12px, 3.6cqw);
+  font-weight: 900;
+  line-height: 1.4;
+}
+.sv-review::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.45em;
+  z-index: -1;
+  background: var(--paper);
 }
