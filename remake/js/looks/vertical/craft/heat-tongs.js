@@ -64,6 +64,11 @@ function tongArt(skin, gripY) {
 }
 
 export function tongPreview(skin) {
+  const id = skin?.id;
+  if (["aurora", "kokugen", "ruby", "gold", "azure"].includes(id)) {
+    const src = imgFileUrl(`tongs/${id}.webp`);
+    return `<img class="vt-tong-preview" src="${src}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain">`;
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 80" aria-hidden="true">${tongArt(skin)}</svg>`;
 }
 

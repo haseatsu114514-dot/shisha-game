@@ -2244,7 +2244,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-skin-sample span { color: var(--violet); }
 .vt-skin-art { width: 48%; max-width: 150px; margin-left: auto; }
-.vt-skin-art svg { display: block; width: 100%; filter: drop-shadow(0 2px white) drop-shadow(0 2px #3218593b); }
+.vt-skin-art :is(svg, .vt-tong-preview) { display: block; width: 100%; filter: drop-shadow(0 2px white) drop-shadow(0 2px #3218593b); }
+.vt-skin-art .vt-tong-preview { aspect-ratio: 208 / 80; }
 .vt-skin-options {
   display: grid; grid-template-columns: repeat(6, minmax(0, 56px));
   gap: 3px 2px; margin-top: 5px;

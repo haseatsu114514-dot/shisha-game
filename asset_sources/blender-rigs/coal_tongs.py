@@ -1,6 +1,7 @@
 """炭焼き立ち絵用。リポジトリのルートで Blender 4.3+ と Node を使用。
 blender -b -t 4 --python-exit-code 1 -P asset_sources/blender-rigs/coal_tongs.py -- remake/img/ui/vertical-craft
-末尾に silver kokugen 等を付けると指定色のみ。元絵 craft-coal-hajime.webp の
+末尾に silver mint 等を付けると指定色のみ。個別形状の5本は ../tong-designs/render.py を使う。
+元絵 craft-coal-hajime.webp の
 左上が (0,0)。1px = 1mm とし、指と重なる柄も含めて透過 WebP に描画する。
 """
 
@@ -13,13 +14,16 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tong-designs"))
+from designs import DESIGNS
+
 
 def palettes():
     script = """import { paletteSkinsFor } from './remake/js/core/tool-skins.js';
                 console.log(JSON.stringify(paletteSkinsFor('tongs')));"""
     skins = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", script]))
     silver = dict(base="#bab2b0", light="#fff5ed", dark="#5a484a")
-    return {"silver": silver, **{skin["id"]: skin for skin in skins}}
+    return {"silver": silver, **{skin["id"]: skin for skin in skins if skin["id"] not in DESIGNS}}
 
 
 def point(x, y, z):
@@ -156,6 +160,8 @@ materials = [metal(name) for name in ("base", "light", "dark")]
 model(materials)
 out, *selected = sys.argv[sys.argv.index("--") + 1:]
 colors = palettes()
+if DESIGNS.keys() & set(selected):
+    raise SystemExit("個別形状は asset_sources/tong-designs/render.py で生成してください")
 for key in selected or colors:
     for mat in materials:
         paint(mat, colors[key][mat.name])
