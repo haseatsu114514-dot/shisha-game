@@ -13,6 +13,7 @@
 //   live-stage.js が本編の要素を縦に配置する。
 import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { lineQuiet } from "../../core/loading-prefetch.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
 import { createRankBadge, rankMotionAllowed } from "./craft/rank-badge.js";
@@ -215,13 +216,15 @@ export function createCraftScene(frame) {
   // 開幕ポスターの前面だけがスキップを受ける。下の説明や作業台にタップを渡さない。
   const skip = el("button.vtc-intro-skip", { type: "button", "aria-label": "シーシャメイク スタートをスキップ",
     dataset: { test: "vt-craft-intro-skip" } }, [el("span", { text: "SKIP  »" })]);
+  // この場面はゲームの開始時に作る。絵（111KB）は、最初の台詞や地図に要る物の後に読む（#6012）
+  const introHero = el("img.vtc-intro-hero", { alt: "", draggable: "false", fetchpriority: "low" });
+  const loadIntroHero = () => { if (!introHero.src) introHero.src = IMG + "ui/vertical-craft/hajime-start.jpg"; };
+  void lineQuiet().then(loadIntroHero);
   const intro = el("div.vtc-intro", { hidden: true, role: "group", "aria-label": "シーシャメイク スタート",
     dataset: { test: "vt-craft-intro" }, style: { "--duration": INTRO_MS + "ms" } }, [
     el("div.vtc-intro-title", { "aria-hidden": "true" }, [
       el("i.vtc-intro-paper"), el("i.vtc-intro-sun"), el("i.vtc-intro-streaks"),
-      el("div.vtc-intro-cut", [
-        el("img.vtc-intro-hero", { src: IMG + "ui/vertical-craft/hajime-start.jpg", alt: "", draggable: "false", fetchpriority: "low" }),
-      ]),
+      el("div.vtc-intro-cut", [introHero]),
       el("i.vtc-intro-smoke"),
       el("div.vtc-intro-type", [
         el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
@@ -519,6 +522,7 @@ export function createCraftScene(frame) {
     if (introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
     hideIntro();
+    loadIntroHero();
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
     intro.hidden = false;
     introFrame = requestAnimationFrame(armIntroTimeout);

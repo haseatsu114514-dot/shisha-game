@@ -227,7 +227,8 @@ const storeRequests = (requested) => requested.filter((u) => STORE_URLS.includes
       document: { documentElement: { dataset: { uiTheme: 'smoke-purple' } } },
       uiThemeFrame: theme => theme === 'smoke-purple' ? frame : 'wrong-frame',
       savedGameJobs: () => assert.fail('a running game does not prepare another resume'),
-      loadVnFonts: async () => calls.push('fonts'),
+      loadVnFonts: async () => calls.push('fonts'), lineQuiet: async () => {},
+      loadRestOfVnFonts: async () => calls.push('rest of fonts'),
       loadDeferredDialogues: async () => calls.push('dialogue'),
       warmUiArt: async () => calls.push('ui'),
       imageReady: async u => calls.push(u), bgUrl: u => u,
@@ -237,13 +238,14 @@ const storeRequests = (requested) => requested.filter((u) => STORE_URLS.includes
     assert(calls.includes(frame), 'title prepares the selected dialogue frame');
     assert.deepEqual(calls.slice(0, 2), ['fonts', 'dialogue'], 'the first conversation comes before art for later scenes');
     assert(!calls.includes('ui'), 'map art and store logos wait for the map');
+    assert.equal(calls.at(-1), 'rest of fonts', 'the full font files come after everything else');
     assert.equal(calls.filter(u => u.startsWith('bg_')).length, chapter === 1 ? 2 : 0);
     calls.length = 0;
     ctx.warmInBackground = (jobs, options) => warmInBackground(jobs, {
       ...options, yieldTask: async () => { ctx.state = { chapter: 5 }; },
     });
     await vm.runInNewContext(`${warmUpSource}\nwarmUp()`, ctx);
-    assert.equal(calls.length, 0, 'START/LOAD drops obsolete preparation before any I/O');
+    assert.deepEqual(calls, ['rest of fonts'], 'START/LOAD drops obsolete preparation before any I/O; every scene uses the full fonts');
   }
 
   const engine = await fs.readFile(new URL("../js/vn/engine.js", import.meta.url), "utf8");

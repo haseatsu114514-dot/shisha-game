@@ -352,6 +352,9 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     const copy = host.firstElementChild;
     const shot = node.dataset.portraitShot || node.dataset.shot;
     if (copy.dataset.shot !== shot) copy.dataset.shot = shot;
+    // コールドオープンの録画のカットは、後から src が入る（scenes/coldopen.js）
+    const arts = node.querySelectorAll("img");
+    copy.querySelectorAll("img").forEach((img, i) => { if (!img.src && arts[i]?.src) img.src = arts[i].src; });
     copy.classList.toggle("out", node.classList.contains("out"));
     copy.style.setProperty("--opening-scale", Math.max(host.clientWidth / 1280, host.clientHeight / 720));
     return "";

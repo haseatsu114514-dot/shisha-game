@@ -1,5 +1,5 @@
 /* 縦の工房。盤の高さは上下の操作と台詞を置いた残り。小さな端末でもボタンは実寸を確保する。 */
-@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Medium.woff2") format("woff2");font-weight:100 599;font-display:swap}
+@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");font-weight:100 599;font-display:swap}
 @font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");font-weight:600 900;font-display:swap}
 @font-face{font-family:"Craft Mincho";src:url("../../fonts/ZenOldMincho-Name-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 :root {

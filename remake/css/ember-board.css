@@ -1,6 +1,6 @@
 /* 本編と別ページ試遊が共用する「心得の盤」の意匠。 .eb-board の外に適用しない。 */
 @font-face{font-family:EmberMincho;src:url(../fonts/ZenOldMincho-Name-Bold.woff2);font-weight:700}
-@font-face{font-family:EmberGothic;src:url(../fonts/NotoSansJP-Medium.woff2);font-weight:500}
+@font-face{font-family:EmberGothic;src:url(../fonts/NotoSansJP-Bold.woff2);font-weight:500}
 @font-face{font-family:EmberGothic;src:url(../fonts/NotoSansJP-Bold.woff2);font-weight:700}
 .eb-board *{box-sizing:border-box}
 .eb-board{color-scheme:dark;--gold:#ffdea0;--cream:#fff4de;--edge:#c9ab84aa;--line:#c5a3db60;--ink:#180f29;--serif:EmberMincho,serif}
