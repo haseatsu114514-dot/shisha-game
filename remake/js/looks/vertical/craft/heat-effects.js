@@ -1,20 +1,25 @@
 // 炭焼きの縦画面専用。判定時刻や入力を止めず、確定した結果だけを演出する。
 import { el } from "../../../core/util.js";
-import { grabCoal, heldTongFinish } from "./heat-tongs.js";
+import { coalHeroArt, grabCoal } from "./heat-tongs.js";
 import { lightLayer, coalLight } from "./hit-lights.js";
 
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function coalHero() {
-  const portrait = new URL("previews/portrait-stage/img/craft-coal-hajime.webp", document.baseURI).href;
+  const art = coalHeroArt();
   // 切り抜きの薄い霞を落として毛先のアンチエイリアスは残す。原画・他の工程には触れない。
   const defs = el("span", { "aria-hidden": "true", html: `<svg width="0" height="0" style="position:absolute">
     <defs><filter id="vtc-coal-edge"><feComponentTransfer>
       <feFuncA type="linear" slope="1.24" intercept="-.24"/>
     </feComponentTransfer></filter></defs></svg>` });
-  const image = el("img", { src: portrait, alt: "", draggable: "false" });
-  return el("div.vtc-coal-hero", { style: { "--portrait": `url("${portrait}")` } }, [
-    defs, image, heldTongFinish(), el("i.vtc-coal-light"), el("i.vtc-coal-glint"),
+  const layer = name => el(`img.vtc-coal-${name}`, { src: art[name], alt: "", draggable: "false" });
+  const light = (effect, src) => el(`i.vtc-coal-${effect}`, { style: { "--mask": `url("${src}")` } });
+  // 手首から指先まで同じ火の照り返しを入れ、指の下の金属だけを光らせる。
+  return el("div.vtc-coal-hero", [
+    defs,
+    layer("base"), light("light", art.base),
+    layer("tongs"), light("glint", art.tongs),
+    layer("fingers"), light("light", art.fingers),
   ]);
 }
 
