@@ -244,7 +244,7 @@ function choose(withTrailer = false) {
 let ready;
 function prepare() {
   const src = window.SUIEN_BUILD === "dev" ? "./game.js" : "../bundle/versus.js";
-  return ready ??= Promise.all([import(src), withMinigameStyles("versus", null, undefined, 25000)])
+  return ready ??= Promise.all([import(src), withMinigameStyles(["versus", "versus-cup"], null, undefined, 25000)])
     .then(async ([game]) => { await game.init(); return game; });
 }
 
