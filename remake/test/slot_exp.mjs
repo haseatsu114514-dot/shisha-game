@@ -290,12 +290,19 @@ assert.ok(avg > 400 && avg < 650, `1章30回転の平均 ${avg}`);
 
 // 通常起動。旧Lv.20の進捗半分、配分した能力と先取りした技、交流と未使用の火種を持つ保存。
 const old = core.newGame();
+Object.assign(old.stats, { technique: 80, sense: 60, guts: 90, charm: 70, insight: 100 });
+const oldStats = plain(old.stats);
 old.growth = { xp: 4900, level: 20, boardVersion: 17, nodes: ["B1","K17","K08","M-B4"],
   hidane: { any: 6, body: 3 }, earned: 36, paid: { B1: { any: 1 } }, respec: { status: "open" } };
 old.affinity.adam = ns("core/stats.js").AFFINITY_RANK_PTS[5];
 core.save(); assert(core.load());
 const upgraded = core.state.growth;
 assert.equal(upgraded.level, 20);
+assert.deepEqual(plain(core.state.stats), oldStats, "移行元の5能力は記録を壊さない");
+for (const key of Object.keys(oldStats)) {
+  assert.equal(ns("core/stats.js").step(key), 1);
+  assert.equal(ns("core/stats.js").tier01(key), 0, "旧能力の補正をレベルに重ねない");
+}
 assert.equal(upgraded.xp, growth.totalExpFor(20) + growth.expToNext(20) / 2);
 assert.equal(upgraded.earned, 0);
 assert.equal(upgraded.respec, null);
@@ -321,7 +328,9 @@ assert.equal(growth.levelForExp(growth.totalExpFor(99) + 1), 99);
 ns("core/growth-mode.js").growthRules.mode = "board";
 const { growthCritical: boardCritical } = ns("core/growth-effects.js");
 modules.clear();
-Object.assign(context, { location: { search: "?trial=skills" }, URLSearchParams });
+// 旧試遊リンク・旧端末設定の組み合わせでも、本編の成長規則を使う。
+context.localStorage.setItem("suien_growth_preview", "0");
+Object.assign(context, { location: { search: "?growth=0&trial=skills" }, URLSearchParams });
 const trial = await load(new URL("core/growth.js", root));
 await trial.link((spec, parent) => load(new URL(spec, parent.identifier)));
 await trial.evaluate();
@@ -329,7 +338,8 @@ const trialGrowth = trial.namespace, trialStats = ns("core/stats.js");
 const { levelRewards, nextLevelSkill } = ns("core/level-skills.js");
 const { growthPerks, growthFeature, growthCritical, useGrowthInsurance } = ns("core/growth-effects.js");
 const gradual = ns("core/state.js").newGame();
-assert.equal(gradual.growth.level, 1);
+assert.equal(trialGrowth.growthEnabled(), true);
+assert.equal(trialGrowth.ensureGrowth(gradual).level, 1);
 const milestones = { 50: "K16", 60: "K09", 70: "K11", 80: "K12", 90: "K22", 99: "K08" };
 const counts = { ...growthPerks(gradual) };
 assert.equal(Object.keys(counts).length, 17);
@@ -414,7 +424,7 @@ for (const ids of [player.growth.nodes, player.growth.learned]) assert.equal(new
 // 遊びの達成済み記録を一括精算。章倍率なし、各条件につき一度だけ。
 const { recordTierClear, TIER_GAMES } = ns("core/play-tiers.js");
 const { PLAY_MASTERY, recordPlayMastery } = ns("core/play-mastery.js");
-const games = ns("core/state.js").newGame(), gameGrowth = games.growth;
+const games = ns("core/state.js").newGame(), gameGrowth = trialGrowth.ensureGrowth(games);
 Object.assign(games, { chapter: 5, dj: { bestRank: "A" } });
 recordPlayMastery(games, "dj", { set: 1, rank: "A" }, "set1");
 assert.equal(gameGrowth.xp, 60);

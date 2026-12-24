@@ -494,7 +494,7 @@ async function lastNight() {
     if (progress.choice !== "drill" || progress.practiceDone || progress.drill) break;
     // 直近の通し練習でいちばん低かった工程をおすすめし、反復の効き目を先に伝える（#2091）。
     const drill = await chooseDrill({ allowBack: true, recommended: recommendedDrill(),
-      lead: "苦手な工程を反復しよう。★1つ以上で終えると、明日の一台に少し効きます。能力値は増えません。" });
+      lead: "今夜の練習で★1以上を取って、明日の大会で調整を決めると、総合評価が少し上がります。" });
     requireCurrent();
     if (owner.flags._ch1_eve !== progress) throw new DOMException("Tournament eve selection changed", "AbortError");
     if (drill !== null) { progress.drill = drill; save(); break; }

@@ -11,7 +11,6 @@
 import { emit } from "./bus.js";
 import { parseCastSave } from "./legacy-cast-save.js";
 import { AWARDS, AWARD_BY_ID, AWARD_CHARACTERS, AUTO_AWARDS, FLOOR_GUEST_AWARDS } from "./awards-data.js";
-import { levelTrial } from "./growth-mode.js";
 import { readGalleryProgress } from "./gallery-progress.js";
 import { MINTO_CHEKIS } from "./minto-cheki-data.js";
 import { tierRecord } from "./play-tiers.js";
@@ -172,7 +171,6 @@ function writeLedger(ledger) {
 
 /** 本編のページだけが獲得できる（試遊・確認用のページは記録しない）。Node の検査では常に有効。 */
 export function awardsActive() {
-  if (levelTrial()) return false;
   const path = globalThis.location?.pathname;
   if (typeof path !== "string") return true;
   return /\/(index\.html)?$/.test(path);

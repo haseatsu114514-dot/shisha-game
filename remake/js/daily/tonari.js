@@ -479,7 +479,7 @@ async function afterShiftSumiTalk(owner, signal) {
   return true;
 }
 
-export function chooseDrill({ title = "自主練", lead = "苦手な工程を反復しよう。能力値は増えません。", recommended = null, allowBack = false } = {}) {
+export function chooseDrill({ title = "自主練", lead = "苦手な工程を選んで、自己ベストの更新を目指そう。", recommended = null, allowBack = false } = {}) {
   return new Promise((resolve) => {
     let settled = false;
     const pick = value => {

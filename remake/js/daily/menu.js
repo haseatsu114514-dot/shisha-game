@@ -23,7 +23,7 @@ import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { homeTrials } from "../core/growth-memory.js";
-import { levelTrial, levelGrowth } from "../core/growth-mode.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { personalSkill, levelRewards, nextLevelSkill, levelSkillCount, knownLevelSkills, REVIEW_EXP } from "../core/level-skills.js";
 import { MAX_LEVEL, growthEnabled, growthView, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals, perkIcon } from "../core/growth-board.js";
@@ -187,7 +187,6 @@ export async function openMenu({ tab = "agenda", recipes = false, canSave = () =
 
 async function runAction(action, { canSave, current, leave }) {
   // タイトルへ戻る前の保存は安全な場面だけに限る（#638）。
-  if (action === "title" && levelTrial()) { location.replace(location.pathname); return; }
   if (action === "title") await returnToTitle({ canSave, current, leave });
 }
 
@@ -502,8 +501,8 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       show(target, { focus: true });
     };
 
-    const awardCount = levelTrial() ? 0 : unclaimedAwardCount();
-    const awards = () => levelTrial() ? toast("育成の試遊中はアワードを受け取れません。") : choose("awards");
+    const awardCount = unclaimedAwardCount();
+    const awards = () => choose("awards");
     const cycle = cycleBadgeText(state);
     if (sheet) {
       sheet.status = [["メニュー", cycle].filter(Boolean).join("\n"), ""];
@@ -1177,6 +1176,6 @@ function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
 function leaveRow(choose, saveOk, saveRule) {
   return el("div.dm-leave", { dataset: { test: "menu-leave" } }, [
     saveOk ? null : el("p.dm-note", { dataset: { test: "menu-save-note" }, text: saveRule || "タイトルへ戻ると、最後のオートセーブから再開します。" }),
-    el("button.dm-btn.dm-sys", { type: "button", text: levelTrial() ? "試遊を終えてタイトルへ" : saveOk ? "セーブしてタイトルへ" : "タイトルへ戻る", dataset: { test: "menu-title" }, onclick: () => choose("title") }),
+    el("button.dm-btn.dm-sys", { type: "button", text: saveOk ? "セーブしてタイトルへ" : "タイトルへ戻る", dataset: { test: "menu-title" }, onclick: () => choose("title") }),
   ]);
 }

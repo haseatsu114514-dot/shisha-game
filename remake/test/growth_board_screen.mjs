@@ -66,7 +66,7 @@ const modules = {
   "../core/bus.js": { emit() {}, on: (_event, fn) => { ownerChanged = fn; return () => {}; } },
   "../core/state.js": { state: s, save() { saves++; } },
   "../core/growth-respec.js": { canRespec: () => false, prepareRespec: () => null, commitRespec: () => false },
-  "../core/growth-mode.js": { growthEnabled: () => true },
+  "../core/growth-mode.js": { growthEnabled: () => true, levelSystem: () => false },
   "./growth-board-tutorial.js": { grantStarterHidane() {}, tutorialPending: () => false, startBoardTutorial() {},
     STARTER_HIDANE: 6, STARTER_FLAG: "_board_starter_given", TUTORIAL_FLAG: "_tutorial" },
   "../core/growth-effects.js": { LESSON_TUNING: {} },

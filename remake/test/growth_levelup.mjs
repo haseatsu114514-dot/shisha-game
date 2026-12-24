@@ -50,9 +50,9 @@ assert.deepEqual(growth.FRESHNESS_HELP.steps, [
   { label: "5回", percent: 60 }, { label: "6回〜", percent: 40 },
 ]);
 
-// ?growth=0 で旧しくみに戻した端末は、状態も通知も増やさない（開発・検査用の切り替え）
+// 旧しくみで状態も通知も増やさない。検査の設定は同じ端末のほかのタブに漏らさない。
 growth.setGrowthPreview(false);
-assert.equal(globalThis.localStorage.getItem("suien_growth_preview"), "0", "既定と違う時だけ印を残す");
+assert.equal(globalThis.localStorage.getItem("suien_growth_preview"), null, "無効化は端末に記録しない");
 core.newGame();
 core.state.phase = "daily";
 const chips = [];
@@ -71,7 +71,7 @@ assert.equal(core.state.stats.sense, legacyRaw + 1, "無効時の行動による
 // 有効: 自由行動 X1〜X3、新鮮さ、1行動1枚のチップ
 growth.setGrowthPreview(true);
 assert.equal(growth.growthEnabled(), true);
-assert.equal(globalThis.localStorage.getItem("suien_growth_preview"), null, "既定に戻したら印を消す");
+assert.equal(globalThis.localStorage.getItem("suien_growth_preview"), null, "有効化も端末に記録しない");
 core.newGame();
 core.state.phase = "daily";
 const statsBefore = { ...core.state.stats };

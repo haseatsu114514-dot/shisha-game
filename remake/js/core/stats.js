@@ -18,13 +18,16 @@ export function statCap(key) {
   return Math.max(chapterCap, (Number.isFinite(start) ? start : 10) + CYCLE_START_CAP_MARGIN);
 }
 
+// 移行済みの保存では旧5能力の記録を残し、レベルの補正に重ねない。
+const baseStat = key => state.growth?.levelVersion && expHooks?.levelGrowth?.() ? 10 : (state.stats[key] || 0);
+
 /** ★1〜5（内部値 0〜100 を 20 刻み） */
 export function star(key) {
-  return clamp(Math.ceil((state.stats[key] || 0) / 20), 1, 5);
+  return clamp(Math.ceil(baseStat(key) / 20), 1, 5);
 }
 /** 内部値から10段へ。旧セーブの端数も切り上げる。 */
 export function step(key) {
-  return clamp(Math.ceil((state.stats[key] || 0) / 10), 1, 10);
+  return clamp(Math.ceil(baseStat(key) / 10), 1, 10);
 }
 /** 1段の0から10段の1まで、効果量を9等分する。 */
 export function tier01(key) {
@@ -62,7 +65,7 @@ export function gainWord(total) {
  * @param opts.committedSlot 旧成長で確定したスロット報酬を精算する
  */
 export function gainStat(key, amount = 1, { silent = false, excludedKeys = [], committedSlot = false } = {}) {
-  // 盤モードの成長は経験値と確定したマスだけ。旧セーブの基礎値は書き換えない。
+  // 本編では経験値で成長する。旧セーブの基礎値は書き換えない。
   if (!committedSlot && expHooks?.enabled?.()) return 0;
   if (!STAT_KEYS.includes(key) || !(amount > 0)) return 0;
   let cap = statCap(key);

@@ -35,13 +35,12 @@ import { createIsolatedEventPlayer } from "./core/dev-isolated-player.js";
 import { craftTest } from "./craft/test-controls.js";
 import { showTitle, setTitlePreparation } from "./scenes/title.js";
 import { pickTitleArt, prepareTitleArt } from "./scenes/title-art.js";
-import { setGrowthPreview, growthEnabled, gainExp, ensureGrowth } from "./core/growth.js";
-import { levelTrial } from "./core/growth-mode.js";
+import { gainExp, growthView } from "./core/growth.js";
 installNoZoom(); // ダブルタップとピンチによる拡大を止める（#2826・#5383）
 installPcMode(); // PCモードの判定（#4867）: <html data-pc data-input>
 installDoubleTapGuard(); // ダブルタップ拡大の保険（#2852）。no-zoom が入っていれば __suienNoZoom を見て自動で何もしない
-if (!levelTrial()) enableSeenLinePersistence(); // 既読SKIPの記録は本編でだけ端末に残す
-if (!levelTrial()) enableLogReload();
+enableSeenLinePersistence();
+enableLogReload();
 // デバッグ用の道具（URL に ?debug=1 で左下に「DBG」・?debug=0 で消す。速さ・シーシャ作りの自動など）。
 // リリース前に、この1行・下の mountDebugTools・remake/js/dev/ のフォルダを消す（remake/README.md「デバッグ用の道具」）
 try { const q = new URLSearchParams(location.search).get("debug"); if (q !== null) localStorage.setItem("suien_debug", q === "1" ? "1" : "0"); } catch {}
@@ -52,7 +51,7 @@ export const LEGACY_TITLE_LAYOUT_KEY = "suien_title_layout";
 export { fadeRecoveryBgm };
 
 export function resumeAfterUpdate({ request = false } = {}) {
-  const canResume = !levelTrial() && state && document.body.dataset.screen !== "title" &&
+  const canResume = state && document.body.dataset.screen !== "title" &&
     new URLSearchParams(location.search).get("trial") !== "trpg" && !!peekSave()?.day;
   if (canResume && request) {
     // 寝る時のオートセーブで書かずにおいたその日の途中の区切りを書いてから読み直す（#4716 OPF01）。プレイヤーが選ばない読み直しで進み具合を失わない
@@ -116,8 +115,6 @@ export async function boot() {
   initSideArea({ stage: $("#stage"), advance: tapAdvance });
   // 設定「揺れ・閃光を減らす」を CSS からも見えるようにする（場面の演出の閃光を省く・#2688 F11）
   document.body.classList.toggle("reduce-shake", !!cfg.reduceShake);
-  const growthParam = new URLSearchParams(location.search).get("growth");
-  if (!levelTrial()) setGrowthPreview(growthParam !== "0");
   shareLine({ lineFree, needNow }); // 効果音・曲の読み込みは、いま要る絵や台本に回線を譲る
   // 自動再生制限: 最初の操作で音を解禁（以後も操作のたびに保険で呼ぶ・軽い）
   window.addEventListener("pointerdown", unlockAudio);
@@ -139,7 +136,7 @@ export async function boot() {
     ? { flavors: LOADING_FLAVORS, fixed: true, onProceed: unlockAudio, onGesture: unlockAudio }
     : { context: "boot", chapter: 1 };
   const trialMode = new URLSearchParams(location.search).get("trial");
-  const titleNext = !levelTrial() && !peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach";
+  const titleNext = !peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach";
   const titleFirst = titleNext && opensTitleFirst();
   let titleArt, titleReady;
   if (titleFirst) loadBehindTitle(new Promise(resolve => { titleReady = resolve; }));
@@ -184,7 +181,7 @@ export async function boot() {
     if (state?.chapter === 1 || state?.chapter === 2) void loadDeferredDialogues().catch(() => {});
   });
   // ゲーム中にロードした直後は、タイトルを飛ばしてそのデータから再開する
-  const resumeRequested = !levelTrial() && consumeResumeOnBoot();
+  const resumeRequested = consumeResumeOnBoot();
   let trial;
   if (resumeRequested && load()) {
     // 起動直後の解説を閉じた後は #boot の見張りも終わっている。
@@ -194,9 +191,6 @@ export async function boot() {
       throw error;
     });
     chapter.resumeGame();
-  }
-  else if (levelTrial()) {
-    trial = (await import("./daily/level-trial.js")).openLevelTrial();
   }
   // TRPGの試遊（TRF21）: ?trial=trpg で、タイトルの代わりに本編と同じボドゲカフェを使い捨ての状態で開く。
   // セーブは読み書きしない。「タイトルへ戻る」でふだんのタイトルへ。
@@ -230,7 +224,6 @@ export async function boot() {
   setTimeout(() => $("#boot")?.remove(), 700);
   if (trial) {
     trial.finished.finally(() => {
-      if (levelTrial()) { location.replace(location.pathname); return; }
       showTitle(titleArt); warmUp();
     });
   } else if (!titleFirst) warmUp();
@@ -316,11 +309,8 @@ window.__remake = {
   },
   // 開発用ジャンプ（コンソールから: __remake.dev.tournament() など）。※今のセーブを上書きする
   dev: {
-    // 旧5能力との動作比較。通常起動ではレベル制を使う。
-    growth(on) {
-      if (on !== undefined) setGrowthPreview(!!on);
-      return growthEnabled() && state ? { ...ensureGrowth() } : growthEnabled();
-    },
+    // 成長の確認のみ。表示中のゲームの育成方式は変更しない。
+    growth() { return state ? structuredClone(growthView()) : null; },
     // 経験値を足す（その場で習得）。例: __remake.dev.addExp(400)
     addExp(n = 200) { return gainExp(n); },
     // マップ→場所の移動トランジションの比較用（zoom / lights / pin / steps / walk / door / noren / walkdoor。本編の既定は帰宅が lights、ほかは zoom）。URLの ?move=pin でも切り替わる

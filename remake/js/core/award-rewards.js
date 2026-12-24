@@ -6,7 +6,7 @@ import { state, save } from "./state.js";
 import { DB } from "./data.js";
 import { addMoney } from "./stats.js";
 import { gainExp } from "./growth.js";
-import { growthEnabled, levelTrial } from "./growth-mode.js";
+import { growthEnabled } from "./growth-mode.js";
 import { AWARD_BY_ID } from "./awards-data.js";
 import { readAwards, markAwardClaimed } from "./awards.js";
 import { giveRamune, RAMUNE } from "./ramune.js";
@@ -59,7 +59,6 @@ export function claimStatus(id, ledger = readAwards()) {
   if (!ledger.earned[id]) return { ok: false, reason: "未獲得" };
   if (Object.hasOwn(ledger.claimed, id)) return { ok: false, reason: "受け取り済み" };
   if (!state) return { ok: false, reason: "ゲーム中の MENU で受け取れる" };
-  if (levelTrial()) return { ok: false, reason: "本編で受け取れる" };
   if (award.reward.exp > 0) {
     if (!growthEnabled()) return { ok: false, reason: "育成開始後に受け取れる" };
     // 全セーブで一度だけ。ほかの特典を含まない場合は、上限のセーブで消費しない。

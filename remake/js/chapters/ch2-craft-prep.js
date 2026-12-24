@@ -4,7 +4,7 @@
 // 中間の確認（DAY7〜9。第1章 DAY7 の中間準備にあたる）は店の葉で一台＋調整2回。苺はまだ使わない。
 // DAY6 の検査と「残る匂い」で自分で吸って確かめるのをやめた後なので、味はスミさんが見る。苺の試作（DAY9 夜以降）より前。
 // 最後の通し（DAY11〜12）は本番と同じ一台（15gのうち苺4g以上・主催支給の苺あり・調整2回）。工程を選んだ練習も選べる。
-// どれも1行動・体力16。葉の在庫は減らさず、能力値・大会の加点は付けない（第1章の練習と同じ）。熟練度だけ育つ。
+// どれも1行動・基本体力16。行動の経験値は共通の精算で受け取る。基礎と中間はまかない優先、通しは葉を消費しない。
 // tonari で夜の本編がある日（DAY4・5・10・13）は calendar が tonari を塞ぐので、実際に選べるのはその前後の日。
 import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
@@ -17,11 +17,11 @@ import { chooseDrill } from "../daily/tonari.js";
 
 export const CH2_CRAFT_PREP = Object.freeze([
   Object.freeze({ id: "basics", from: 2, until: 4, label: "基礎の確認", intro: "ch2_prep_basics_intro",
-    body: "スミさんが、県大会の前にいまの手を一台見たいと言っている。<br>店の葉で一台、調整なし。1行動・体力を使う。能力値は増えない。" }),
+    body: "県大会の前にスミさんに一台見てもらう。調整はなし。<br>まかないの葉を優先し、足りない分は私物を使う。<br>1行動と体力を使い、経験値を獲得。" }),
   Object.freeze({ id: "midcheck", from: 7, until: 9, label: "中間の確認", intro: "ch2_prep_midcheck_intro",
-    body: "大会までの折り返し。店の葉で一台作り、吸われた後の調整を2回やる。<br>1行動・体力を使う。葉は減らず、能力値は増えない。" }),
+    body: "大会までの折り返し。一台作り、吸われた後に2回調整する。<br>まかないの葉を優先し、足りない分は私物を使う。<br>1行動と体力を使い、経験値を獲得。" }),
   Object.freeze({ id: "rehearsal", from: 11, until: 12, label: "最後の通し", intro: "ch2_prep_rehearsal_intro",
-    body: "本番と同じ15gのうち、苺を4g以上使う。主催支給の苺も選べる。<br>審査はゲーム内で30分、調整は2回。<br>1行動・体力を使う。葉は減らず、能力値は増えない。" }),
+    body: "苺4g以上（支給可）で計15g。審査はゲーム内30分、調整2回。<br>葉は減らず、1行動と体力で経験値を獲得。" }),
 ]);
 const RESULTS = { basics: ["end", "failed"], midcheck: ["good", "rough", "failed"], rehearsal: ["great", "good", "rough", "burnt", "drill"] };
 export const CH2_CRAFT_PREP_IDS = Object.freeze(CH2_CRAFT_PREP.flatMap(prep =>
@@ -61,7 +61,7 @@ export async function offerCraftPrep(prep, { staminaGuard, bg, trial = false }) 
   if (pick === "usual") return null;
   let drill = null;
   if (pick === "drill") {
-    drill = await chooseDrill({ title: "最後の部分練習", lead: "本番の前に、気になる工程だけ確かめる。能力値は増えません。", allowBack: true });
+    drill = await chooseDrill({ title: "最後の部分練習", lead: "気になる工程を練習しよう。部分練習でも経験値が入ります。", allowBack: true });
     if (state !== owner || !drill) return { used: false, exerted: false };
   }
   const stamina = drill ? -16 : shishaStamina(owner, -16);

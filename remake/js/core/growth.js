@@ -7,7 +7,7 @@ import { state, save } from "./state.js";
 import { emit, on } from "./bus.js";
 import { setExpHooks, recordActionExp, affinityLevel, affinityLevelIn, AFFINITY_RANK_PTS } from "./stats.js";
 import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, LESSON_COST, CHAR_TYPE, PLAY_REWARDS, KUJI_LAST_ONE_GIFT, BOARD_NODE_IDS } from "./growth-board-data.js";
-import { growthEnabled, levelGrowth, levelSystem, levelTrial, PREVIEW_KEY } from "./growth-mode.js";
+import { growthEnabled, levelGrowth, levelSystem, growthRules } from "./growth-mode.js";
 import { syncLevelSkills, migratedSkills, skillIdAt, REVIEW_EXP } from "./level-skills.js";
 import { growthPerks, bodyStaminaBonuses, growthSkill, growthLesson, SKILL_TUNING, LESSON_TUNING } from "./growth-effects.js";
 import { masteryHooks } from "./flavor-mastery.js";
@@ -18,12 +18,9 @@ import { syncPlayMastery, masteryRecord, masteryLine, PLAY_MASTERY } from "./pla
 import { syncPlayTiers, tierCleared, TIER_GAMES, TIER_LABEL } from "./play-tiers.js";
 export { growthEnabled } from "./growth-mode.js";
 
+// 旧5能力の検査用。端末設定には保存せず、本編からは呼ばない。
 export function setGrowthPreview(on) {
-  try {
-    // 通常起動で従来の端末設定を消す。開発時だけ旧5能力と比較できる。
-    if (on) globalThis.localStorage?.removeItem?.(PREVIEW_KEY);
-    else globalThis.localStorage?.setItem(PREVIEW_KEY, "0");
-  } catch { /* 保存できない環境では今回の起動だけ無効のまま */ }
+  growthRules.enabled = !!on;
   emit("hud");
 }
 
@@ -1031,7 +1028,7 @@ export function gaugeInfo(g = state?.growth) {
 }
 
 // 自由行動の確定（paidAction）と好感度の段から呼ばれる入口を登録する。
-setExpHooks({ enabled: growthEnabled, hold: holdExpChip, action: awardActionExp, recipe: awardRecipeExp, scene: awardSceneExp, affinity: awardAffinityStepExp, perks: growthPerks, bodyStamina: bodyStaminaBonuses,
+setExpHooks({ enabled: growthEnabled, levelGrowth, hold: holdExpChip, action: awardActionExp, recipe: awardRecipeExp, scene: awardSceneExp, affinity: awardAffinityStepExp, perks: growthPerks, bodyStamina: bodyStaminaBonuses,
   maxHeart: () => { if (levelSystem() && growthEnabled()) ensureGrowth(); },
   skill: growthSkill,
   committed: s => { if (!levelSystem() && s.growth?.respec) { syncRespecOpportunity(s.growth, s); closeRespecOpportunity(s.growth); } },
@@ -1045,7 +1042,7 @@ masteryHooks.blend = s => levelGrowth() ? { note: growthSkill(s, "K24"), inherit
 on("state-replaced", () => {
   if (!levelSystem() || !growthEnabled() || !state) return;
   // 新規開始では最初の獲得まで記録を作らない。旧保存は交流だけが残っている場合も復元する。
-  if (state.growth || levelTrial() || state.lovers?.length ||
+  if (state.growth || state.lovers?.length ||
       Object.values(state.affinity || {}).some(pts => pts >= AFFINITY_RANK_PTS[5])) ensureGrowth();
 });
 

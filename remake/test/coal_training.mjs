@@ -7,8 +7,9 @@ globalThis.document ||= { addEventListener() {} };
 globalThis.window ||= {};
 const storage = new Map();
 globalThis.localStorage = { setItem: (k, v) => storage.set(k, v), getItem: k => storage.get(k) ?? null };
-// スミさんの♥2の炭の授業は旧しくみ（?growth=0）の口。通常プレイではシフト後に好感度不問で習える。
-storage.set("suien_growth_preview", "0");
+// 旧5能力の時期の授業を再現する。
+const { setGrowthPreview } = await import("../js/core/growth.js");
+setGrowthPreview(false);
 const core = await import("../js/core/state.js");
 const { DB } = await import("../js/core/data.js");
 const coal = await import("../js/craft/coals.js");
@@ -35,11 +36,11 @@ DB.equipById = Object.fromEntries(DB.equipment.map(e => [e.id, e]));
 DB.flavors = JSON.parse(fs.readFileSync(new URL("../../data/flavors.json", import.meta.url))).flavors;
 DB.flavorById = Object.fromEntries(DB.flavors.map(f => [f.id, f]));
 
-storage.set("suien_growth_preview", "1");
+setGrowthPreview(true);
 core.newGame(); core.state.affinity.sumi = 66; core.state.flags.ch1_sumi_training = true;
 core.state.affinity.sumi = 0;
 assert.equal(lesson.canStudyCubeCoals(), true, "通常プレイは第1章のシフト後から、好感度不問");
-storage.set("suien_growth_preview", "0");
+setGrowthPreview(false);
 for (const hearts of [0, 9, 19, 20, 33, 66]) {
   core.newGame(); core.state.affinity.sumi = hearts;
   core.state.flags.ch1_sumi_training = true;

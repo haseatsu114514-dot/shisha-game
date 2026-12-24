@@ -131,9 +131,9 @@ assert.doesNotMatch(tonari, /quickPay|baitoPay/, "日当の手当に足さない
   assert.equal(floorMatch, 10, "店番スキルと併用しても注文の読みは合計10ポイント");
   assert(floorVenueRules("tonari", 1).shuffleMatchPercent + floorMatch < 100, "一番易しい第1章でもシャッフルで注文に合う一台が確定しない");
   g.nodes.length = 0;
-  globalThis.localStorage.setItem("suien_growth_preview", "0");
+  growth.setGrowthPreview(false);
   assert.equal(effects.growthFloorPerks(s), null, "盤が無効なら店番は素の決まり");
-  globalThis.localStorage.removeItem("suien_growth_preview");
+  growth.setGrowthPreview(true);
 }
 
 console.log("[growth unique skills] PASS: K25 listen +2 on small talks only, K26 kuji luck keeps the box and moves high prizes forward, K27 now speeds up the floor shuffle and K28-K30 hand commission / fever / floor reading to the floor shift (SBD157), board 222 / v17");

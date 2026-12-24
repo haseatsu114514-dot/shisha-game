@@ -133,7 +133,7 @@ await suite("tutorial-growth", async check => {
 
   await check("invalid-and-board-off-delivery", async page => {
     const result = await page.evaluate(async () => {
-      localStorage.setItem("suien_growth_preview", "0");
+      (await import("./js/core/growth.js")).setGrowthPreview(false);
       const core = await import("./js/core/state.js");
       const { DB } = await import("./js/core/data.js");
       const spots = await import("./js/daily/spots.js");
@@ -165,7 +165,7 @@ await suite("tutorial-growth", async check => {
     const result = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const { addStamina, maxStamina, currentCondition } = await import("./js/core/stats.js");
-      const { ensureGrowth, gainExp, totalExpFor } = await import("./js/core/growth.js");
+      const { ensureGrowth, gainExp, totalExpFor, setGrowthPreview } = await import("./js/core/growth.js");
       const { levelPerks } = await import("./js/core/level-skills.js");
       const hud = await import("./js/daily/hud.js");
       const s = core.newGame(); s.phase = "daily";
@@ -198,10 +198,10 @@ await suite("tutorial-growth", async check => {
       const filled = read();
       addStamina(-24);
       const spent = read();
-      localStorage.setItem("suien_growth_preview", "0");
+      setGrowthPreview(false);
       core.save(); core.load();
       const off = read();
-      localStorage.setItem("suien_growth_preview", "1");
+      setGrowthPreview(true);
       const restored = read();
       return { legacy, confirmed, lit, duplicate, loaded, filled, spent, off, restored };
     });

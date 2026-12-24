@@ -940,6 +940,8 @@ function handleCondition(line) {
   if (kind === "stat") {
     const key = STAT_EN[line.stat] || line.stat;
     ok = (state.stats[key] || 0) >= Number(line.threshold || 0);
+  } else if (kind === "level") {
+    ok = (state.growth?.level ?? 1) >= Number(line.threshold);
   } else if (kind === "tournament_finished") {
     ok = tournamentFinished(state, line.tournament_chapter);
   } else if (kind === "craft_basics_experienced") {

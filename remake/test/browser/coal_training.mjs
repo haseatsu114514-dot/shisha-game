@@ -55,10 +55,13 @@ try {
     });
     page.setDefaultTimeout(20000);
     page.on("pageerror", e => errors.push(e.message));
-    // スミさんの♥2の炭の授業は旧しくみ（?growth=0）の口。通常プレイではシフト後に好感度不問で習える。
+    // 旧URLを開いても、本編はレベル制のまま。
     await page.goto(origin + "/remake/?growth=0");
     await page.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
+    assert.equal(await page.evaluate(async () => (await import("./js/core/growth-mode.js")).levelGrowth()), true);
     await page.evaluate(async () => {
+      // スミさん♥2の炭の授業は旧5能力専用。通常プレイではシフト後に好感度不問で習える。
+      (await import("./js/core/growth.js")).setGrowthPreview(false);
       const core = await import("./js/core/state.js"); core.newGame();
       window.Q = { core, vn: await import("./js/vn/engine.js"), tonari: await import("./js/daily/tonari.js"),
         lesson: await import("./js/daily/coal-lesson.js"), session: await import("./js/craft/session.js"),
