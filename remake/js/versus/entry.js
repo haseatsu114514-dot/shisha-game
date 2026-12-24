@@ -366,7 +366,7 @@ function scorePanel(rival, match, game, reviewing) {
     totals(),
     el("span.sv-voters", seats.map(({ vote, face, verdict, pick }) =>
       el("span", { dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
-    el("span.sv-quality", [!failure && el("span", runoff ? "決選ルーレット" : "一台の出来"), quality]),
+    el("span.sv-quality", [!failure && el("span", "一台の出来"), quality]),
     el("strong", "投票の内訳"),
   ]);
   function openReport() {
@@ -375,7 +375,7 @@ function scorePanel(rival, match, game, reviewing) {
       el("li", { dataset: { pick } }, [
         el("span.sv-icon", [face()]),
         el("b", vote.name),
-        el("strong", verdict),
+        el("strong", pick === FINAL.id ? "博士に1票" : verdict),
         el("p", vote.line),
       ])));
     const report = el("dialog.sv-report", { "aria-label": "投票の内訳", onclose: () => {
@@ -383,7 +383,16 @@ function scorePanel(rival, match, game, reviewing) {
       panel.focus({ preventScroll: true });
       reviewing(false);
     } }, [
-      el("header", [el("h2", "投票の内訳"), totals()]),
+      el("header", [
+        el("div.sv-report-face", [el("img", { src: art("hajime").portrait, alt: "" })]),
+        el("div.sv-report-face", { dataset: { rival: rival.id } }, [
+          el("img", { src: art(rival.id).portrait, alt: "" }),
+        ]),
+        el("h2", "投票の内訳"), totals(),
+      ]),
+      runoff && el("p.sv-runoff", [
+        "決選ルーレット", el("b", (match.won ? "はじめ" : rival.name) + "の勝ち"),
+      ]),
       list, action("結果に戻る", () => report.close(), "sv-back"),
     ]);
     panel.parentElement.append(report);
@@ -437,7 +446,7 @@ function result(rival, match, prev, saved, game, still) {
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       el("img", { src: art(winner).portrait, alt: "" }),
       el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
-      el("h1", won ? "勝利" : "敗北"),
+      el("h1", [match.runoff && el("small", "決選ルーレット"), won ? "勝利" : "敗北"]),
     ]),
     scorePanel(rival, match, game, reviewing),
     won && rival.reward && el("div.sv-prize", [
