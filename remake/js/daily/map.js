@@ -4,7 +4,7 @@ import { bindDestinations, portraitOnly } from "../core/portrait-mode.js";
 import { el, yen } from "../core/util.js";
 import { bgUrl, sceneBg, faceIconUrl } from "../core/data.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { showScreen, setBg, retire, uiArtReady, storeLogosReady, warmUiArt, imageReady, toast, withSceneLoading } from "../core/ui.js";
+import { showScreen, setBg, retire, uiArtReady, storeLogosReady, imageReady, toast, withSceneLoading } from "../core/ui.js";
 import { lineFree } from "../core/loading-prefetch.js";
 import { cueTransition } from "../core/transitions.js";
 import { trainRide } from "../core/scene-motions.js";
@@ -21,9 +21,9 @@ import { isRainy, tomorrowForecast, weatherOf } from "./weather.js";
 import { portraitInfo } from "../core/data.js";
 import { spotVisible, spotAvailability, freeGuide as isFreeGuide } from "./spot-access.js";
 import { spotPeople } from "./spot-people.js";
-import { hasStoreLogo, storeLogo, storeLogoPinUrl } from "../core/store-logos.js";
+import { hasStoreLogo, storeLogo, storeLogoPinUrl, storeLogoUrl } from "../core/store-logos.js";
 import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-reveals.js";
-import { createMapFacilityIcon, facilityIconUrl, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
+import { createMapFacilityIcon, facilityIconUrl, hasFacilityIcon } from "./facility-icons.js";
 import { STATION_FARE, WALK_HOME_STAMINA, stationDestinations, prepareStationTrip, stationArrival } from "./station-travel.js";
 import { tallMapUrl, otherTimeMapUrl, osuStationMapFile } from "./map-art.js";
 import { mapArtFor } from "./next-map.js";
@@ -217,14 +217,13 @@ function signArtUrls({ guide, visitBlock, ...opts }) {
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
   const url = backgroundOf(regionOf(opts), timeOfDay());
-  // 縦の地図で待つのは、この地図に出る絵だけ。ほかの章の店ロゴやスロットの絵は、地図がそろってから裏で読む（#6012）。
+  // 縦の地図で待つのは、この地図に出る絵だけ。顔アイコンやスロットの絵は、地図がそろってから裏で読む（#6012）。
   const art = portraitOnly() ? [...new Set([tallMapUrl(url), ...signArtUrls(opts)])].filter(Boolean) : null;
   const artReady = art?.map(u => imageReady(u, 1800, { now: true }));
   const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
   const backdrop = setBg(url, { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
-  const assets = Promise.all([...(artReady || [uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true })]),
-    backdrop.assetsReady]);
-  if (art) void warmUiArt();
+  const assets = Promise.all([...(artReady || [uiArtReady(), storeLogosReady()]), backdrop.assetsReady]);
+  if (art) void uiArtReady();
   // 縦画面の覆いは、この印のある待ちの間は前の背景（前の時間帯の地図など）を出さない（VMC03）
   await Promise.all([backdrop, withSceneLoading(assets, "マップを準備しています…", { test: "map-loading" })]);
   lastBackdrop = url;
@@ -416,6 +415,9 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
       const previewId = s.preview || SPOT_PREVIEW[s.id];
       return s.previewUrl ? { url: s.previewUrl, tint: null } : previewId ? sceneBg(previewId, tod) : null;
     };
+    // 行き先へ入る時に出る絵。縦の地図の看板は小さい別の絵なので、大きく出る店のロゴも店内の絵と一緒に読んでおく（#6012）。
+    const arrivalArt = (s) => [...sceneArtUrls(spotPreview(s)?.url),
+      destinations && (knowsOwner(s) || !s.unknownLabel) ? storeLogoUrl(s.storeLogo || s.id) : null].filter(Boolean);
     let foregroundLoads = 0;
     let warmGeneration = 0;
     const foregroundWaiters = [];
@@ -437,13 +439,14 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         && root.isConnected && !root.classList.contains("done");
       const warm = async () => {
         if (!active()) return;
-        // 行ける場所の写真から1枚ずつ準備し、閉店中の場所と立ち絵は後に回す（LD05・#3823）。
+        // 選んでいる行き先・行ける場所の写真から1枚ずつ準備し、閉店中の場所と立ち絵は後に回す（LD05・#3823）。
         const visible = mapSpots().filter((s) => spotVisible(s) && availability(s).why !== "locked");
         const available = [], unavailable = [];
         for (const s of visible) (availability(s).ok ? available : unavailable).push(s);
+        available.sort((a, b) => (b.id === selected?.id) - (a.id === selected?.id));
         const ordered = [...available, ...unavailable];
         const queue = [...new Set([
-          ...ordered.flatMap((s) => sceneArtUrls(spotPreview(s)?.url)),
+          ...ordered.flatMap(arrivalArt),
           ...ordered.map(spotPortrait).filter(Boolean),
         ])];
         for (const url of queue) {
@@ -600,6 +603,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         SE.uiCursor?.();
       }
       selected = s;
+      if (destinations) startWarm(); // 選んだ行き先の絵を先頭にして読み直す
       renderInfo(s);
     };
 

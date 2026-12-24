@@ -64,7 +64,7 @@ for (const [id, width, height] of [['c_station', 82, 46], ['ch2_c_station', 68, 
 }
 assert.equal(storeLogo('unknown'), null);
 // 章ごとに id を分けた地図の行き先（東京・ドバイ）は、元の店の採用ロゴをそのまま使う（2026-11-02 MAP02）。
-const { hasStoreLogo, storeLogoUrl } = logos.namespace;
+const { hasStoreLogo, storeLogoUrl, storeLogoPinUrl } = logos.namespace;
 for (const [id, file] of [['naru', 'kemuriya'], ['choizap', 'sakutto-gym']]) {
   const url = new URL(storeLogoUrl(id));
   assert(url.pathname.endsWith(`/assets/ui/store_logos/${file}.webp`), `${id}: display uses the single approved logo`);
@@ -101,7 +101,7 @@ assert.equal(storeLogo('ch3_mukai').classList.contains('on-dark'), false);
 for (const id of ['ch3_tokyo_volk', 'ch5_tokyo_volk']) {
   const mapArt = storeLogo(id, { width: 74, height: 46, mapPin: true });
   assert.match(mapArt.children[0].attrs.src, /ch3-iron-smoke\.webp$/);
-  assert(logos.namespace.allStoreLogoUrls().includes(mapArt.children[0].attrs.src));
+  assert.equal(mapArt.children[0].attrs.src, storeLogoPinUrl(id), '地図が開く前に読む絵と、看板に出る絵は同じ');
   assert.equal(mapArt.children[0].style.width, '100%');
   const image = mapArt.children[0];
   mapArt.fitMapLogo(62, 36);
@@ -127,7 +127,17 @@ for (const [id, file] of [
   const pin = storeLogo(id, { width: 82, height: 46, mapPin: true });
   assert.ok(storeLogoUrl(id).endsWith('/' + file), id);
   assert.equal(arrival.children[0].attrs.src, storeLogoUrl(id), id);
-  assert.equal(pin.children[0].attrs.src, storeLogoUrl(id), id);
+  assert.equal(pin.children[0].attrs.src, storeLogoPinUrl(id), id);
+  assert.ok(storeLogoPinUrl(id).endsWith('/map/' + file), `${id}: 看板は同じ絵を小さくした物`);
+}
+// 看板の小さい絵（remake/tools/build_map_signs.py）も、元の絵の切り出し範囲と同じ寸法で置く。絵そのものは facility_icons.mjs で元絵と比べる。
+for (const [id, logo] of Object.entries(STORE_LOGOS)) {
+  const pin = storeLogo(id, { width: 108, height: 68, mapPin: true });
+  assert.equal(pin.children[0].attrs.src, storeLogoPinUrl(id), id);
+  if (logo.pinArt) continue;
+  const [, , w, h] = logo.pinFrame || logo.frame, scale = Math.min(108 / w, 68 / h);
+  assert.deepEqual([pin.style.width, pin.style.height], [`${w * scale}px`, `${h * scale}px`], id);
+  assert.deepEqual([pin.children[0].style.width, pin.children[0].style.height], ['100%', '100%'], id);
 }
 assert.equal(storeLogo('ch4_dubai_longlong').attrs['aria-label'], '龍々水煙館のロゴ');
 assert.equal(storeLogo('ch4_center_cafe').attrs['aria-label'], 'カフェ・ランタンのロゴ');
