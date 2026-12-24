@@ -60,7 +60,7 @@ function resumeLabel() {
   const start = title.querySelector(".sv-start");
   start.textContent = label;
   if (!clear && progress.xp) start.append(el("small", "撃破 " + progress.defeated.length + " / " + RIVALS.length));
-  title.setAttribute("aria-label", "水煙VS　" + title.querySelector(".sv-catch").textContent + "　" + start.textContent);
+  title.setAttribute("aria-label", "水煙VS（シーシャバーサス）　" + title.querySelector(".sv-catch").textContent + "　" + start.textContent);
 }
 resumeLabel();
 window.addEventListener("storage", resumeLabel);
@@ -88,10 +88,9 @@ function resize() {
 }
 resize();
 window.visualViewport?.addEventListener("resize", resize);
-for (const button of root.querySelectorAll("[data-size]")) button.onclick = () => {
-  sound("cursor");
-  title.focus({ preventScroll: true });
-};
+document.querySelector(".sv-sizing").addEventListener("click", event => {
+  if (event.target.closest("[data-size]")) sound("cursor");
+});
 installPressFeel(root);
 
 let chatterTimer;
@@ -126,11 +125,11 @@ function finalCard() {
   ]);
 }
 
-function choose() {
+function choose(withTrailer = false) {
   if (!timer.sync()) return changedElsewhere();
   const rivals = rivalsForRound(progress.clears);
   let selected = nextOpponent(progress, rivals);
-  if (!selected) return finish();
+  if (!selected) return finish(withTrailer);
   timer.start();
   const final = selected.id === FINAL.id;
   const grid = el("div.sv-grid", rivals.map(rival => card(rival, select)));
@@ -245,7 +244,7 @@ function choose() {
 let ready;
 function prepare() {
   const src = window.SUIEN_BUILD === "dev" ? "./game.js" : "../bundle/versus.js";
-  return ready ??= Promise.all([import(src), withMinigameStyles("versus", null, undefined, 25000)])
+  return ready ??= Promise.all([import(src), withMinigameStyles(["versus", "versus-cup"], null, undefined, 25000)])
     .then(async ([game]) => { await game.init(); return game; });
 }
 
@@ -378,7 +377,7 @@ function result(rival, match, prev, saved, game, still) {
       try { await bonus(); }
       catch (error) { console.warn("クリスマスのおまけを表示できませんでした", error); }
     }
-    choose();
+    choose(clear);
   }
   const fill = xp => Math.min(1, xp / 800);
   const screen = el("section.sv-result", { dataset: { result: won ? "win" : "lose" } }, [
@@ -402,7 +401,7 @@ function result(rival, match, prev, saved, game, still) {
     help && el("p.sv-help", help === 2 ? "再挑戦　針がぐっと遅くなり、炭も取りやすい" : "再挑戦　針が少し遅くなり、炭も取りやすい"),
     el("p.sv-tip", nextTip(rival, match)),
     !saved && el("small", "この端末では進行を保存できません"),
-    el("footer", won ? [action(clear ? "おまけを見て記念カードへ" : "次の相手へ", proceed)] :
+    el("footer", won ? [action(clear ? "おまけと本編予告へ" : "次の相手へ", proceed)] :
       [action("もう一回", () => battle(rival, true)),
         action(progress.defeated.length >= RIVALS.length - 1 ? "選択画面に戻る" : "相手を変える", choose, "sv-back")]),
   ]);
@@ -427,16 +426,28 @@ function result(rival, match, prev, saved, game, still) {
   screen.querySelector(".sv-go").focus({ preventScroll: true });
 }
 
-async function finish() {
+async function finish(withTrailer) {
   try {
     show(el("div.sv-wait", { role: "status", text: "勝利の一台をカードに印刷中…" }));
     const { showCard } = await import("./card.js");
-    show(await showCard(progress, async () => {
+    const { trailer } = await import("./trailer.js");
+    function playTrailer() {
+      const reel = trailer(() => {
+        show(sheet);
+        sheet.querySelector(".sv-replay-promo").focus({ preventScroll: true });
+      }, sound);
+      show(reel);
+      reel.querySelector(".sv-film-play").focus({ preventScroll: true });
+    }
+    const sheet = await showCard(progress, async () => {
       const next = freshProgress(progress.clears);
       if (await timer.save(next) === null) return changedElsewhere();
       progress = next;
       choose();
-    }, sound, returnToTitle));
+    }, sound, returnToTitle, playTrailer);
+    // 博士に勝った直後だけ自動で予告へ。タイトルからの再訪はすぐに記念カードを開く。
+    if (withTrailer) playTrailer();
+    else show(sheet);
   } catch (error) { failed(error); }
 }
 

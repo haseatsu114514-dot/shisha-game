@@ -1,0 +1,321 @@
+/* クリア後だけ開く、縦の上映画面。上半分の絵と下の台詞、送りの操作は別々に保つ。 */
+#versus section.sv-promo {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 26%, #54246e, transparent 65%), #160e24;
+  gap: 0;
+  justify-content: start;
+  padding: max(1cqh,env(safe-area-inset-top)) 4.5cqw max(1cqh,env(safe-area-inset-bottom));
+}
+.sv-film {
+  position: relative;
+  z-index: -1;
+  flex: 1;
+  margin-inline: -4.5cqw;
+  /* 背景は見出しの裏まで広げ、台詞と送りボタンには前のカットを残さない。 */
+  clip-path: inset(-18cqh 0 0);
+}
+.sv-frame { position: absolute; inset: 0; isolation: isolate; }
+.sv-frame::before, .sv-film-bg, .sv-frame::after {
+  position: absolute;
+  inset: -18cqh 0 auto;
+  width: 100%;
+  height: calc(100% + 28cqh);
+}
+.sv-frame::before { content: ""; background: #251638; }
+.sv-film-bg {
+  object-fit: cover;
+  opacity: .74;
+}
+.sv-frame::after {
+  content: "";
+  background: linear-gradient(#15091fef 8%, #1b0e2640 32%, #160e2422 64%, #160e24 98%);
+}
+.sv-print {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  max-width: 93%;
+  max-height: 86%;
+  translate: -50% -50%;
+  filter: drop-shadow(0 1.4cqh 1.8cqh #13081acc);
+}
+/* 一枚絵、会話、実際の開幕で場面ごとに画角を変える。 */
+.sv-frame[data-cut="sumi"] .sv-print {
+  width: 100%;
+  max-width: 100%;
+  height: 86%;
+  object-fit: cover;
+  object-position: 37% 50%;
+  clip-path: polygon(0 8%,100% 0,100% 92%,0 100%);
+}
+/* 待ち合わせの手と表情、二人で覗き込むノートを残す。 */
+.sv-frame:is([data-cut="minto"], [data-cut="lesson"]) .sv-print {
+  max-width: 100%;
+  max-height: 100%;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+.sv-reaction {
+  position: absolute;
+  z-index: 2;
+  bottom: 4%;
+  right: 2%;
+  padding: .4em .85em .4em .35em;
+  display: flex;
+  align-items: center;
+  color: #351537;
+  font-size: min(4.6cqw,2.8cqh);
+  font-weight: 700;
+  background: #fff5da;
+  box-shadow: 0 .4em #6a329c, 0 .5em 1em #1d0b27b3;
+  rotate: -4deg;
+}
+.sv-reaction-face { width: 13cqw; }
+/* 本編冒頭の三連カットとデート。コマの端に細い余白を残して地の色を見せる。 */
+.sv-panels {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+}
+.sv-panels > div {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 37%;
+  clip-path: polygon(0 13%,100% 0,100% 87%,0 100%);
+}
+.sv-panels > div:nth-child(2) { top: 32.8%; }
+.sv-panels > div:last-child { top: 65.6%; }
+.sv-panel-art { width: 100%; height: 100%; object-fit: cover; }
+.sv-frame[data-cut="date"] .sv-panel-art { object-position: 50% 13%; }
+.sv-panels > div:nth-child(2) .sv-panel-art { object-position: 50% 72%; }
+.sv-frame[data-cut="date"] .sv-panels > div:last-child .sv-panel-art { object-position: 50% 23%; }
+.sv-panels span {
+  position: absolute;
+  bottom: 6%;
+  left: 0;
+  padding: .55em 1em .8em .65em;
+  color: #fff9dc;
+  font: 700 min(4.6cqw,2.65cqh)/1.2 "Suien Title Mincho",var(--font);
+  text-shadow: 0 1px 3px #2a112d, 0 1px 6px #15051e;
+  background: linear-gradient(100deg, #270e32cc, #270e3270 75%, transparent);
+}
+.sv-panels div:last-child span {
+  bottom: 17%;
+  left: auto;
+  right: 0;
+  background: linear-gradient(260deg,#270e32cc,transparent);
+}
+.sv-frame[data-cut="rival"] .sv-print {
+  left: 35%;
+  top: 10%;
+  height: 178%;
+  max-height: none;
+  max-width: none;
+  translate: -50% -9%;
+  mask-image: linear-gradient(#000 22%, transparent 40%);
+}
+.sv-frame[data-cut="rival"] .sv-print:last-child {
+  left: 65%;
+  top: 77%;
+  height: min(90cqw, 68%);
+  translate: -50% -50%;
+  mask-image: linear-gradient(#000 66%, transparent 90%);
+}
+.sv-frame[data-cut="contest"] .battle-vs {
+  z-index: 1;
+  cursor: default;
+  pointer-events: none;
+  text-align: left;
+}
+.sv-frame .battle-vs[data-count="4"] .vs-affiliation { min-height: 4.2cqw; padding-bottom: .75cqw; gap: 1cqw; }
+.sv-frame .battle-vs[data-count="4"] .vs-shop { font-size: 3.95cqw; line-height: 1.2; }
+.sv-frame .battle-vs[data-count="4"] .vs-shield { width: 10cqw; height: 7.5cqw; }
+.sv-frame .battle-vs[data-count="4"] .vs-shield > span { position: absolute; zoom: .36; }
+/* 予告側で暗転する。対戦本体の退場フェードは出さず、最後まで顔を見せる。 */
+.sv-frame .battle-vs:not([data-mode="still"])::after { content: none; }
+.sv-promo[data-playing="no"] .sv-caption > *,
+.sv-promo[data-playing="no"] .sv-frame,
+.sv-promo[data-playing="no"] .sv-frame *,
+.sv-promo[data-playing="no"] .sv-frame *::before,
+.sv-promo[data-playing="no"] .sv-frame *::after { animation-play-state: paused !important; }
+.sv-frame[data-still], .sv-frame[data-still] *, .sv-caption[data-still] > * { animation: none !important; }
+.sv-frame:is([data-cut="craft"], [data-cut="growth"]) .sv-print {
+  left: 27%;
+  max-width: 46%;
+  max-height: 82%;
+  rotate: -6deg;
+  border: 2px solid #fff4d6;
+  border-radius: 3px;
+}
+.sv-frame:is([data-cut="craft"], [data-cut="growth"]) .sv-print:last-child {
+  left: 73%;
+  rotate: 5deg;
+  top: 55%;
+}
+.sv-frame:is([data-cut="craft"], [data-cut="growth"]) .sv-print:nth-child(2) { top: 45%; }
+.sv-ensemble {
+  position: absolute;
+  top: 3%;
+  inset-inline: 0;
+  height: 88%;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 58%, transparent 100%);
+}
+.sv-ensemble img {
+  position: absolute;
+  height: min(170cqw, 181%);
+  max-width: none;
+  translate: -50%;
+  filter: drop-shadow(0 0 4px #140824a0);
+}
+.sv-cast-adam { left: 18%; top: -5%; }
+.sv-cast-naru { left: 82%; top: 0; }
+.sv-cast-ageha { left: 13%; top: 3%; }
+.sv-cast-minto { left: 85%; top: 21%; }
+.sv-ensemble .sv-cast-hajime { left: 50%; top: 3%; height: min(202cqw,240%); }
+.sv-frame[data-cut="encode"] .sv-print {
+  top: 79%;
+  width: min(88%, 43cqh);
+  filter: drop-shadow(0 .4em .5em #13091e);
+}
+.sv-frame[data-cut="encode"] .sv-film-bg { opacity: .65; }
+.sv-film-top, .sv-film-nav, .sv-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sv-film-top {
+  padding-block: .25cqh;
+  gap: 2.8cqw;
+  font-size: max(12px, 3.4cqw);
+  white-space: nowrap;
+  text-shadow: 0 2px 4px var(--night);
+}
+.sv-film-logo { width: min(29cqw, 15cqh); }
+.sv-frame span.sv-print { font-size: 12cqw; color: white; }
+.sv-film-top span { margin-right: auto; letter-spacing: .1em; }
+#versus .sv-promo button { min-height: 44px; }
+#versus .sv-film-skip {
+  width: 28%;
+  font-weight: 700;
+  background: #1e102dcc;
+  border: 1px solid #efdeff88;
+  border-radius: 4px;
+}
+.sv-film-skip::after { content: "▶▶"; font-size: .62em; margin-left: .75em; }
+.sv-track { gap: 1cqw; }
+.sv-track i {
+  flex: 1;
+  height: 3px;
+  background: #fff5;
+}
+.sv-track i.seen, .sv-track b { background: var(--yellow); }
+.sv-track b { display: block; height: 100%; transform-origin: left; }
+.sv-caption {
+  position: relative;
+  padding-top: 1.55cqh;
+  padding-bottom: 2cqh;
+  text-shadow: 0 2px 4px #0e0419;
+}
+.sv-caption::before {
+  content: "";
+  position: absolute;
+  inset: -7cqh -5cqw 0;
+  z-index: -1;
+  background: linear-gradient(transparent,#160e24e6 48%,#160e24 83%);
+}
+.sv-caption h2 {
+  margin: 0;
+  color: #ffe8a1;
+  font: 700 min(6.7cqw,4.1cqh)/1.28 "Suien Title Mincho",var(--font);
+  letter-spacing: -.045em;
+}
+.sv-caption:is([data-cut="minto"], [data-cut="lesson"], [data-cut="growth"]) h2 { font-size: min(5.25cqw,3.65cqh); }
+#versus .sv-caption p {
+  margin: 0 0 .6cqh;
+  font-size: max(12px,min(4.24cqw,2.5cqh));
+  line-height: 1.54;
+  letter-spacing: -.045em;
+  white-space: pre-line;
+  font-weight: 700;
+}
+.sv-film-info[hidden] { display: none; }
+.sv-film-info {
+  padding-block: 1.6cqh;
+  border-block: 1px solid #ffedb453;
+  background: radial-gradient(ellipse at center, #61387485, transparent 75%);
+  font-size: max(12px,4.1cqw);
+  white-space: nowrap;
+}
+.sv-genre { display: flex; align-items: center; justify-content: center; gap: .55em; font-weight: 700; }
+.sv-genre b {
+  font: 900 1.18em/1.3 "Suien Title",var(--font);
+  padding: .22em .62em;
+  background: linear-gradient(#fff3a1, #ffcc5b);
+  color: var(--night);
+  clip-path: var(--menu-cut);
+}
+.sv-film-info strong {
+  display: block;
+  margin-block: .55cqh .75cqh;
+  font: 900 min(9cqw,5.1cqh)/1.28 "Suien Title",var(--font);
+  color: #ffeb9f;
+  text-shadow: 0 2px 0 #9b2b60;
+}
+.sv-film-info strong small { margin-left: .48em; font-size: .56em; }
+.sv-runtime { display: flex; font-size: max(12px,3.45cqw); color: #ebdbf9; }
+.sv-runtime span { flex: 1; line-height: 1.4; }
+.sv-runtime span + span { border-left: 1px solid #be9bc7; }
+.sv-runtime b { display: block; font-size: 1.21em; color: #fff; }
+#versus .sv-film-nav { margin-top: .65cqh; font-size: max(14px,4cqw); }
+#versus .sv-film-nav button { flex: 1; }
+#versus .sv-film-nav button:disabled { opacity: .4; }
+.sv-film-prev::before, .sv-film-next::after {
+  display: inline-block;
+  content: "";
+  width: .55em;
+  height: .55em;
+  border: solid var(--yellow);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  margin-left: .4em;
+}
+.sv-film-prev::before { transform: rotate(-135deg); margin: 0 .4em 0 0; }
+#versus .sv-film-nav .sv-film-play { background: #ffffff12; border-radius: .35em; }
+#versus .sv-film-next.last { color: var(--yellow); }
+@container versus (height < 620px) {
+  .sv-ensemble .sv-cast-hajime { height: 215%; }
+  .sv-film-skip::after { margin-left: .4em; }
+  .sv-caption { padding-block: 1cqh; }
+  .sv-film-info { padding-block: .85cqh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-frame { animation: sv-dissolve .5s ease-out; }
+  .sv-panels > div { animation: sv-develop .65s ease-out both; }
+  .sv-panels > div:nth-child(2) { animation-delay: .8s; }
+  .sv-panels > div:last-child { animation-delay: 1.6s; }
+  .sv-frame[data-cut="date"] .sv-panels > div:nth-child(2) { animation-delay: 1.55s; }
+  .sv-frame[data-cut="date"] .sv-panels > div:last-child { animation-delay: 3.1s; }
+  .sv-reaction { animation: sv-develop .38s 2s ease-out both; }
+  .sv-frame .sv-film-bg { animation: sv-project 6s ease-out both; }
+  .sv-frame .sv-print { animation: sv-develop .68s cubic-bezier(.18,.66,.26,1) both; }
+  .sv-frame .sv-print:nth-child(3) { animation-delay: .13s; }
+  .sv-frame[data-cut="rival"] .sv-print:last-child { animation-delay: 1.8s; }
+  .sv-caption[data-cut="rival"] h2 { animation-delay: 2s; }
+  .sv-frame[data-cut="minto"] .sv-print { animation: sv-dissolve 1s ease-out both; }
+  .sv-ensemble img { animation: sv-develop .58s ease-out both; }
+  .sv-ensemble img:nth-child(n+3) { animation-delay: .18s; }
+  .sv-ensemble img:last-child { animation-delay: .32s; }
+  .sv-frame[data-cut="encode"] .sv-print { animation-delay: .55s; }
+  .sv-caption > * { animation: sv-dialogue .38s ease-out both; }
+}
+@keyframes sv-dissolve { from { opacity: 0; } }
+@keyframes sv-project { from { scale: 1.08; } }
+@keyframes sv-develop { from { opacity: 0; transform: translateY(3cqh) scale(.94); } }
+@keyframes sv-dialogue { from { opacity: 0; translate: 0 .8cqh; } }
