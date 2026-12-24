@@ -35,7 +35,7 @@ export function photoKit(owner) {
 
 export async function photoProps(owner, kit) {
   const [portrait, tongs, logo] = await Promise.all([
-    rigPortrait(owner), loadImage(imgFileUrl(`tongs/${kit.tongs}.webp`)),
+    rigPortrait(owner), loadImage(imgFileUrl(`tongs/table/${kit.tongs}.webp`)),
     loadImage(imgFileUrl("ui/ui_title_logo_rich.webp")).catch(() => null),
     document.fonts?.ready,
   ]);
@@ -105,8 +105,8 @@ function caption(ctx, kit, logo, { light, accent }, edge) {
 export function paintPhoto(canvas, kit, { rig, pixelsPerCm, tongs, logo }, theme, background, labels) {
   const ctx = canvas.getContext("2d");
   const edge = labels ? 1102 : 1350;
-  const floor = edge - 192;
-  const h = floor - (labels ? 53 : 80), w = h * rig.width / rig.height;
+  const floor = edge - 164;
+  const h = floor - (labels ? 81 : 108), w = h * rig.width / rig.height;
   ctx.save();
   ctx.imageSmoothingQuality = "high";
   // 位置を卓面に揃えて切り出す。装備名の有無で織り目の細かさを変えない。
@@ -121,19 +121,11 @@ export function paintPhoto(canvas, kit, { rig, pixelsPerCm, tongs, logo }, theme
   ctx.shadowBlur = 13;
   ctx.shadowOffsetY = 6;
   ctx.drawImage(rig, 540 - w / 2, floor - h, w, h);
-  ctx.save();
-  // tong-designs/render.py の撮影幅（余白込み）。銀も全長約24cm、紅玉は革ひも込み。
-  const frameCm = kit.tongs === "ruby" ? 29 : 25.9;
-  const tongWidth = frameCm * pixelsPerCm * h / rig.height;
-  const tongHeight = tongWidth * tongs.height / tongs.width * 0.6; // 卓上の奥行き方向を短縮
-  ctx.translate(540, floor + 108);
-  ctx.rotate(-0.078);
-  ctx.shadowColor = "#090411d9";
-  ctx.shadowBlur = 6;
-  ctx.shadowOffsetY = 4;
-  ctx.drawImage(tongs, -tongWidth / 2, -tongHeight / 2, tongWidth, tongHeight);
-  ctx.restore();
+  // table.py で台と同じ角度・照明で撮影した幅32cmの原画。卓への影も含む。
   ctx.shadowColor = "transparent";
+  const cm = pixelsPerCm * h / rig.height;
+  const tongWidth = 32 * cm, tongHeight = tongWidth * tongs.height / tongs.width;
+  ctx.drawImage(tongs, 540 + 4 * cm - tongWidth / 2, floor + 4.4 * cm - tongHeight / 2, tongWidth, tongHeight);
   if (labels) caption(ctx, kit, logo, theme, edge);
   ctx.restore();
 }

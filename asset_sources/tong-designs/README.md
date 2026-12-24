@@ -27,6 +27,9 @@ blender -b -t 4 --python-exit-code 1 -P asset_sources/tong-designs/render.py -- 
 
 # 標準の銀のみ
 blender -b -t 4 --python-exit-code 1 -P asset_sources/blender-rigs/coal_tongs.py -- remake/img/ui/vertical-craft
+
+# マイシーシャ用の卓上全12本（標準を含む）
+blender -b -t 4 --python-exit-code 1 -P asset_sources/tong-designs/table.py -- remake/img/tongs/table
 ```
 
 [render.py](render.py) は末尾に `aurora ruby` のように ID を並べると対象を絞れる。試作時は出力先を別のディレクトリにし、環境変数 `SAMPLES=8` で短縮できる。`BLEND_OUT` にディレクトリを指定すると全体像のシーンも .blend で保存する。
@@ -38,3 +41,7 @@ blender -b -t 4 --python-exit-code 1 -P asset_sources/blender-rigs/coal_tongs.py
 | `POSE=jaw` | `tongs/jaws/<id>.webp` | 開閉する片腕。256×64 mm の範囲を512×128で出力し、[heat-tongs.js](../../remake/js/looks/vertical/craft/heat-tongs.js) で両側に使う。 |
 
 `POSE` を省略すると3種類をまとめて生成する。標準の [coal_tongs.py](../blender-rigs/coal_tongs.py) は元絵の波形を保つため別のモデルを使い、全体像と立ち絵用だけを生成する。標準で炭をつかむときは従来のステンレスの SVG を使う。
+
+## マイシーシャの卓上
+
+[table.py](table.py) は同じ原型を卓に寝かせ、台の撮影用の照明と俯角10度の正射影カメラを使う。長さ約24cm（紅玉は革ひも込み約27cm）のトングを卓上で26度斜めに向け、卓に触れる部分の影を透過画像に含める。出力は1本につき幅32cm・高さ9cmの範囲を収めた704×198のWebP。[撮影画面](../../remake/js/looks/vertical/shisha-photo.js)では台と同じ縮尺で配置する。末尾に `silver ruby` などのIDを付けると指定した種類だけを撮影できる。

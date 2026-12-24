@@ -150,14 +150,18 @@ def model(materials, held):
     paint(hand.active_material, "#271812")
 
 
-def render(target, held):
-    scene = studio(held)
+def silver(held):
     materials = [metal(name) for name in ("base", "light", "dark")]
     model(materials, held)
     # 炭焼きにはコンロの反射、全体像には青みのある白色光。
     colors = ("#bab2b0", "#fff5ed", "#5a484a") if held else ("#b1bcc9", "#f4faff", "#40495e")
     for mat, color in zip(materials, colors):
         paint(mat, color)
+
+
+def render(target, held):
+    scene = studio(held)
+    silver(held)
     if not held and os.getenv("BLEND_OUT"):
         source = Path(os.environ["BLEND_OUT"]).resolve()
         source.mkdir(parents=True, exist_ok=True)
@@ -167,10 +171,11 @@ def render(target, held):
     bpy.ops.render.render(write_still=True)
 
 
-out, *selected = sys.argv[sys.argv.index("--") + 1:]
-if set(selected) - {"silver"}:
-    raise SystemExit("装備スキンは asset_sources/tong-designs/render.py で生成してください")
-folder = Path(out).resolve()
-render(folder / "craft-coal-tongs-silver.webp", held=True)
-images = folder.parents[1] if folder.parts[-2:] == ("ui", "vertical-craft") else folder
-render(images / "tongs/silver.webp", held=False)
+if __name__ == "__main__":
+    out, *selected = sys.argv[sys.argv.index("--") + 1:]
+    if set(selected) - {"silver"}:
+        raise SystemExit("装備スキンは asset_sources/tong-designs/render.py で生成してください")
+    folder = Path(out).resolve()
+    render(folder / "craft-coal-tongs-silver.webp", held=True)
+    images = folder.parents[1] if folder.parts[-2:] == ("ui", "vertical-craft") else folder
+    render(images / "tongs/silver.webp", held=False)
