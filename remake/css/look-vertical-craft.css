@@ -365,13 +365,13 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc .vtc-coach.quiet { pointer-events: none; }
 .vtc .vtc-coach.quiet img { pointer-events: auto; cursor: pointer; }
 .vtc .vtc-coach.quiet img:hover { filter: brightness(1.12); }
-:is(.vtc .vtc-mix-ok, .vtc .vtc-pack-ok, .vtc .vtc-care-ok):enabled {
+:is(.vtc .vtc-mix-ok, .vtc .vtc-w-ok, .vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc .vtc-care-ok):enabled {
   &::before { content: none; }
   background: radial-gradient(ellipse at 44% 18%, #ffebbd, #f6c379 55%, #d49a50 80%);
   box-shadow: inset 0 0 0 2px #ffe1af, inset 0 0 0 5px #ac733f,
     inset 0 0 0 6px #fff4ca, inset 0 -8px 8px #813b1469, 0 4px #6e4224, 0 7px 12px #10081580;
 }
-:is(.vtc .vtc-mix-ok, .vtc .vtc-pack-ok, .vtc .vtc-care-ok):enabled .vtc-ok-t {
+:is(.vtc .vtc-mix-ok, .vtc .vtc-w-ok, .vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc .vtc-care-ok):enabled .vtc-ok-t {
   color: #301c14;
   text-shadow: 0 1px #fff7cc;
 }
@@ -445,6 +445,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-long { position: absolute; bottom: 13%; color: #ffe0a1; font-size: max(10px, calc(.104 * var(--ok))); letter-spacing: .07em; line-height: 1; pointer-events: none; }
 .vtc-water-amount { position: absolute; bottom: calc(var(--low) + var(--ok) * .20); right: var(--edge); width: var(--ok); text-align: center;
   font-size: max(10px, calc(.105 * var(--ok))); color: #ffe0a1; font-variant-numeric: tabular-nums; pointer-events: none; }
+.vtc-w-ok:enabled ~ .vtc-water-amount { color: #301c14; font-weight: 700; } /* 金の決定の上の「水量」 */
 .vtc-w-ok .vtc-ok-t { transform: translateY(-.2em); } /* 丸い縁と下のラベルの間にアイコンを収める */
 .vtc-gl-pipe { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; }
 .vtc-gl-glass { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .vtc-gl-glass.thin { stroke-width: 3; opacity: 0.8; }
