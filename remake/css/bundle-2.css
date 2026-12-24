@@ -791,66 +791,64 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
   .pks[data-shelf="closed"] .pks-eraser { order: 1; font-size: 23px; padding: 0; }
 }
 
-/* スタート（待機画面・#6042）。機種ロゴ → シール見本 → あそびかた → タッチの案内。さわられるまで動き続ける。 */
-.pks[data-phase="start"] {
-  --pop: "Purikura Pop", var(--font); --deep: #7a1147;
-  background: radial-gradient(118% 50% at 50% 21%, #fffdfb 0, #ffd3ea 34%, #ff7fc3e0 62%, transparent 86%),
-    url("../img/purikura/attract/leopard.svg") 0 0 / 200px, #ff5cb0;
-}
-/* ロゴの後ろで回る光。端は切って、画面の幅を広げない */
-.pks[data-phase="start"]::before { content: none; }
-.pks-rays { position: absolute; inset: 0; z-index: -1; overflow: clip; }
-.pks-rays::before { content: ""; position: absolute; left: 50%; top: 21cqh; width: 1400px; height: 1400px; margin: -700px;
-  background: repeating-conic-gradient(#fff 0 5deg, #fff0 5.7deg 14.3deg, #fff 15deg);
-  mask-image: radial-gradient(circle, #000 20%, #000b 46%, transparent 69%); }
-.pks[data-phase="start"] .pks-screen { grid-template-rows: minmax(0,1fr) auto; gap: 0; padding: 0 0 clamp(22px, 2.8cqh, 44px); }
-.pks-intro { display: grid; grid-template-rows: minmax(0,1fr) auto auto auto; min-height: 0; }
+/* スタート（待機画面・#6042）。ラメのヒョウ柄でふちどった白い面に、機種ロゴ → シール見本 → あそびかた → タッチの案内。さわられるまで動き続ける。 */
+.pks[data-phase="start"] { --pop: "Purikura Pop", var(--font); --deep: #a80a5c; background: #ff6bb8 url("../img/purikura/attract/leopard.webp") 50% 0 / 300px; }
+.pks[data-phase="start"]::before { inset: 20px; border: 5px solid #fff; border-radius: 50px; mask-image: none; box-shadow: 0 0 0 3px #ffa6d4, 0 0 12px 3px #b80f63a6;
+  background: url("../img/purikura/attract/hearts.svg") 50% 0 / 240px, radial-gradient(56% 20% at 4% 6%, #ffbfe0, #ffbfe000), radial-gradient(60% 22% at 100% 25%, #dccbff, #dccbff00),
+    radial-gradient(64% 18% at 0 47%, #ffcbe5, #ffcbe500), radial-gradient(64% 20% at 100% 70%, #ffc0df, #ffc0df00), radial-gradient(80% 22% at 16% 100%, #d5ccff, #d5ccff00), #fffafd; }
+.pks[data-phase="start"] .pks-screen { grid-template-rows: minmax(0,1fr) auto; gap: 0; overflow: clip; padding: 25px 25px clamp(34px, 2.9cqh, 46px); }
+.pks-intro { display: grid; grid-template: minmax(0,1fr) auto auto auto / minmax(0,1fr); min-height: 0; }
+/* 落書きペンの太い白字。ピンクのふちと光 */
+.pks-puff { margin: 0; color: #fff; font: 400 40px/1.2 var(--pop); -webkit-text-stroke: 12px #ef1d7e; paint-order: stroke fill; white-space: nowrap; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 6px #ff5cb0cc); }
 
-.pks-logo { position: relative; min-height: 0; padding: 12px 12px 24px; }
-.pks-logo-body { position: relative; height: 100%; transform-origin: 50% 92%; }
-.pks-logo-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* 段の見出し。ピンクの札 */
+.pks-chip { position: relative; z-index: 1; margin: 0; padding: 5px 26px 7px; border: 4px solid #fff; border-radius: 99px; background: linear-gradient(#ff83c5, #ef1d7e 78%); color: #fff; font: 400 30px/1.2 var(--pop); white-space: nowrap; text-shadow: 0 2px 3px #a80a5c99; box-shadow: 0 4px 10px #d0207a80, inset 0 3px 4px #fff9; }
+.pks-chip::before { content: "♡ "; }
+.pks-chip::after { content: " ♡"; }
+
+.pks-logo { position: relative; display: grid; place-content: center; container-type: size; padding: 6px 4px 30px; }
+.pks-logo-body { position: relative; width: min(100cqw, 100cqh * 1080 / 919); aspect-ratio: 1080 / 919; }
+.pks-logo-art { display: block; width: 100%; height: 100%; filter: drop-shadow(0 10px 12px #b0156a59); }
 /* ロゴの形に切り抜いた光が横切る */
-.pks-logo-shine { position: absolute; inset: 0; overflow: hidden; mask: url("../img/purikura/attract/logo.svg") center / contain no-repeat; }
-.pks-logo-shine::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 26%; background: linear-gradient(90deg, transparent, #fffd, transparent); transform: translateX(-140%) skewX(-18deg); }
-.pks-deco { position: absolute; inset: 0; overflow-x: clip; pointer-events: none; }
+.pks-logo-shine { position: absolute; inset: 0; overflow: hidden; mask: url("../img/purikura/attract/logo.webp") center / contain no-repeat; }
+.pks-logo-shine::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 26%; background: linear-gradient(90deg, transparent, #fffc, transparent); transform: translateX(-140%) skewX(-18deg); }
+.pks-deco { position: absolute; inset: 0; pointer-events: none; }
 .pks-deco i { position: absolute; translate: -50% -50%; }
-.pks-deco svg { display: block; width: 100%; overflow: visible; }
-.pks-deco-seal { filter: drop-shadow(0 5px 0 #a00f5877); }
-.pks-glint { filter: drop-shadow(0 0 5px #ff2f97); }
-.pks-catch { position: absolute; left: 50%; bottom: 4px; margin: 0; padding: 9px 30px 11px; white-space: nowrap; translate: -50%; rotate: -2.5deg;
-  border: 5px solid #fff; border-radius: 99px; background: linear-gradient(90deg, #8a3ff0, #ff3fa4 55%, #ff9a2e); color: #fff; font: 400 34px/1.2 var(--pop); box-shadow: 0 6px 0 var(--deep); }
-.pks-chip { margin: 0; padding: 6px 20px 8px; border: 4px solid #fff; border-radius: 99px; background: #b9125f; color: #fff; font: 400 27px/1.2 var(--pop); white-space: nowrap; }
+.pks-deco svg, .pks-seal-art { display: block; width: 100%; overflow: visible; }
+.pks-seal-art, .pks-sample-seal { filter: drop-shadow(0 5px 5px #a00f5859); }
+.pks-deco :is(.pks-seal-ball, .pks-seal-charm) { translate: -50%; transform-origin: 50% 0; }
+.pks-seal-charm { margin-top: 34px; }
+.pks-glint { filter: drop-shadow(0 0 5px #ff5cb0); }
+.pks-catch { position: absolute; left: 50%; bottom: -28px; font-size: 46px; translate: -50%; rotate: -3deg; }
 
-/* シール見本。電飾の帯の上を、切れ目なく流れる */
-.pks-belt { position: relative; overflow-x: clip; height: clamp(188px, 16.4cqh, 256px); margin-top: 34px; background: #b01069; box-shadow: 0 0 0 5px #ffd257, 0 0 0 8px #8a4a00; }
-.pks-belt::before, .pks-belt::after { content: ""; position: absolute; inset: 0; --lamp: radial-gradient(circle, #fff 0 5px, #ffe98a 6px 8px, #ffd25755 9px 12px, transparent 13px);
-  background: var(--lamp) 0 2px / 72px 26px repeat-x, var(--lamp) 36px calc(100% - 2px) / 72px 26px repeat-x; }
-.pks-belt::after { background-position: 36px 2px, 0 calc(100% - 2px); }
-.pks-belt .pks-chip { position: absolute; left: 18px; top: -22px; z-index: 2; rotate: -2deg; }
-.pks-belt-row { position: absolute; z-index: 1; left: 0; top: 18px; bottom: 12px; display: flex; gap: 24px; padding-right: 24px; }
-.pks-belt-seal { height: 100%; aspect-ratio: 320 / 250; border: 9px solid #fff; border-radius: 14px; background: #fff; box-shadow: 0 6px 12px #4a052b88; rotate: -3deg; }
-.pks-belt-seal:nth-child(even) { rotate: 3deg; }
+/* シール見本。傾けたプリントが、切れ目なく流れる */
+.pks-samples { display: grid; justify-items: center; gap: clamp(8px, 1cqh, 16px); padding-top: clamp(8px, 1cqh, 16px); }
+.pks-belt { position: relative; width: 100%; height: clamp(160px, 15cqh, 300px); overflow-x: clip; }
+.pks-belt-row { position: absolute; left: 0; top: 0; bottom: 0; display: flex; gap: 30px; padding-right: 30px; }
+.pks-sample { position: relative; height: 100%; aspect-ratio: 1; rotate: -3.5deg; }
+.pks-sample:nth-child(even) { rotate: 3deg; }
+.pks-sample-art { display: block; width: 100%; height: 100%; border: 7px solid #fff; border-radius: 12px; box-shadow: 0 6px 14px #b0156a73; }
+.pks-sample-seal { position: absolute; right: -16%; top: -7%; width: 31%; rotate: 12deg; }
+.pks-sample:nth-child(even) .pks-sample-seal { right: -19%; top: 76%; rotate: -10deg; }
 
 /* あそびかた4コマ */
-.pks-howto { position: relative; margin: 40px 18px 0; padding: 26px 12px 10px; border: 5px solid #fff; border-radius: 34px; background: #fff0f7; box-shadow: 0 0 0 4px #ff8cc6, 0 9px 0 #8d0d5255; }
-.pks-howto .pks-chip { position: absolute; left: 50%; top: -24px; translate: -50%; }
-.pks-howto ol { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.pks-howto li { position: relative; display: grid; gap: 4px; color: #a00f58; font: 400 28px/1.2 var(--pop); }
+.pks-howto { display: grid; justify-items: center; gap: 8px; margin: clamp(20px, 1.9cqh, 30px) 16px 0; padding: 8px 12px 10px; border-radius: 34px; background: #ffffffeb; box-shadow: 0 0 0 4px #fff, 0 0 22px 8px #ff8fc899; }
+.pks-howto > .pks-chip { margin-top: -30px; }
+.pks-howto ol { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.pks-howto li { position: relative; display: grid; gap: 4px; color: #b5105f; font: 400 28px/1.2 var(--pop); }
 .pks-howto li + li::before { content: "▶"; position: absolute; left: -23px; top: 34%; z-index: 1; color: #ff3fa4; font: 26px/1 sans-serif; -webkit-text-stroke: 7px #fff; paint-order: stroke fill; }
-.pks-howto-art { width: 100%; aspect-ratio: 158 / 108; border: 4px solid #fff; border-radius: 20px; background: linear-gradient(#ffd6ea, #ffb3d9); object-fit: cover; }
-.pks-howto li:nth-of-type(2) .pks-howto-art { background: linear-gradient(#d6ecff, #a9d6ff); }
-.pks-howto li:nth-of-type(3) .pks-howto-art { background: linear-gradient(#fff3c0, #ffdf7e); }
-.pks-howto li:nth-of-type(4) .pks-howto-art { background: linear-gradient(#e8dcff, #c9b4ff); }
-.pks-howto b { position: absolute; left: -5px; top: -7px; display: grid; place-content: center; width: 42px; height: 42px; border: 4px solid #fff; border-radius: 50%; background: #ff2f97; color: #fff; font: 400 25px/1 var(--pop); }
+.pks-howto-art { width: 100%; aspect-ratio: 318 / 214; border: 4px solid #fff; border-radius: 20px; box-shadow: 0 3px 8px #b0156a59; object-fit: cover; }
+.pks-howto b { position: absolute; left: -7px; top: -7px; display: grid; place-content: center; width: 44px; height: 44px; border: 4px solid #fff; border-radius: 50%; background: linear-gradient(#ff7cc0, #ef1d7e); color: #fff; font: 400 27px/1 var(--pop); box-shadow: 0 2px 5px #b0156a80; }
 
 /* 今回の撮影・料金・タッチの案内 */
-.pks-call { position: relative; display: grid; justify-items: center; gap: 2px; padding: 18px 0 clamp(16px, 1.9cqh, 30px); }
-.pks-call > :is(strong, span) { color: #fff; font: 400 32px/1.25 var(--pop); -webkit-text-stroke: 11px #8d0d52; paint-order: stroke fill; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 4px #fff); }
-.pks-call > span { font-size: 43px; }
-.pks-call:has(.pks-fee) { padding-right: 136px; }
-.pks-fee { position: absolute; right: 12px; top: -20px; display: grid; place-content: center; justify-items: center; width: 158px; height: 158px; margin: 0; rotate: 9deg;
-  background: url("../img/purikura/attract/price.svg") center / contain; color: #a00f58; font: 400 47px/1 var(--pop); letter-spacing: -.02em; }
+.pks-call { position: relative; display: grid; justify-items: center; gap: 4px; padding: clamp(8px, 1.1cqh, 18px) 0 clamp(8px, .9cqh, 14px); }
+.pks-call > strong { color: #b5105f; font: 400 31px/1.25 var(--pop); }
+.pks-call > span { font-size: 39px; }
+.pks-call:has(.pks-fee) { padding-right: 148px; }
+.pks-fee { position: absolute; z-index: 2; right: -12px; top: 0; display: grid; grid-template-columns: auto auto; place-content: center; align-items: baseline; width: 184px; height: 164px; margin: 0; padding-bottom: 20px; rotate: 8deg;
+  background: url("../img/purikura/attract/seal-badge.webp") center / contain no-repeat; color: #fff; font: 400 37px/1.05 var(--pop); letter-spacing: -.04em; pointer-events: none; filter: drop-shadow(0 5px 5px #a00f5859); }
 .pks-fee small { font-size: 27px; }
+.pks-fee small:first-child { grid-column: 1 / -1; }
 .pks-snap { position: relative; overflow: hidden; aspect-ratio: var(--pks-ratio); }
 .pks-snap > * { position: absolute; top: var(--pks-photo-layer-top); left: 0; width: 100%; height: var(--pks-photo-layer-height); }
 .pks-snap .pkd-portraits .purikura-person img { width: auto; height: 210%; top: -9%; }
@@ -996,19 +994,20 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
   background: linear-gradient(#fb558d,#dd1e6c); border: 5px solid white; color: white; box-shadow: 0 7px 0 #b61f65, 0 10px 22px #8a104c3d; }
 .pks-done svg { width: 44px; }
 /* 待機画面のスタート。光の輪と指は疑似要素に持たせ、ボタン自体は動かさない */
-.pks[data-phase="start"] .pks-foot { grid-template-columns: 1fr; justify-items: center; gap: 24px; padding: 0 34px; }
-.pks[data-phase="start"] .pks-done { position: relative; width: 100%; min-height: clamp(118px, 9cqh, 140px); border: 7px solid #fff;
-  background: linear-gradient(#ff8fcd, #ff3b9f 44%, #ea0d7c 52%, #ff3f9f);
-  font: 400 64px/1 var(--pop); letter-spacing: .1em; text-indent: .1em; text-shadow: 0 5px 0 #a00f58; box-shadow: inset 0 9px 14px #ffffffc4, inset 0 -9px 14px #a0004f8c, 0 0 0 7px #ffcb42, 0 13px 0 6px var(--deep), 0 0 60px 18px #fff9; }
-.pks[data-phase="start"] .pks-done::before { content: ""; position: absolute; inset: -14px; border: 9px solid #fff; border-radius: 80px; opacity: 0; }
-.pks[data-phase="start"] .pks-done::after { content: ""; position: absolute; right: 34px; bottom: -40px; width: 112px; height: 123px; background: url("../img/purikura/attract/touch.svg") center / contain no-repeat; filter: drop-shadow(0 6px 0 #5a082f66); }
-.pks[data-phase="start"] .pks-leave { width: 62%; font: 400 30px/1 var(--pop); }
+.pks[data-phase="start"] .pks-foot { grid-template-columns: 1fr; justify-items: center; gap: 20px; padding: 0; }
+.pks[data-phase="start"] .pks-done { position: relative; width: 640px; height: 146px; min-height: 0; padding: 0 0 20px; border: 0; border-radius: 80px; box-shadow: none;
+  background: url("../img/purikura/attract/start-long.webp") center / 100% 100% no-repeat; font: 400 62px/1 var(--pop); letter-spacing: .1em; text-indent: .1em; -webkit-text-stroke: 14px var(--deep); paint-order: stroke fill; }
+.pks[data-phase="start"] .pks-done::before { content: ""; position: absolute; inset: -4px -4px 6px; border: 9px solid #ff8cc8; border-radius: 90px; opacity: 0; }
+.pks[data-phase="start"] .pks-done::after { content: ""; position: absolute; right: 30px; bottom: -34px; width: 118px; height: 118px; background: url("../img/purikura/attract/seal-hand.webp") center / contain no-repeat; filter: drop-shadow(0 6px 5px #5a082f66); }
+.pks[data-phase="start"] .pks-leave { width: 62%; border: 4px solid #ffb3da; background: #fffe; color: #b5105f; font: 400 30px/1 var(--pop); box-shadow: 0 4px 12px #d0408a4d; }
 /* 短い画面（SafariのバーつきのiPhoneなど）は2つのボタンを横に並べ、空いた分をロゴへ回す */
 @container (height < 1420px) {
-  .pks[data-phase="start"] .pks-foot { grid-template-columns: 1.7fr 1fr; gap: 24px; padding: 0 16px 0 24px; align-items: center; }
-  .pks[data-phase="start"] .pks-done { padding-right: 74px; font-size: 58px; }
-  .pks[data-phase="start"] .pks-done::after { right: 6px; bottom: -30px; width: 96px; height: 106px; }
-  .pks[data-phase="start"] .pks-leave { width: 100%; font-size: 27px; }
+  .pks-howto-art { aspect-ratio: 318 / 186; }
+  .pks-call { gap: 0; padding-bottom: 30px; }
+  .pks[data-phase="start"] .pks-foot { grid-template-columns: 408px 1fr; gap: 10px; padding: 0 6px 0 4px; align-items: center; }
+  .pks[data-phase="start"] .pks-done { width: 408px; height: 120px; padding: 0 56px 17px 0; background-image: url("../img/purikura/attract/start-short.webp"); font-size: 50px; }
+  .pks[data-phase="start"] .pks-done::after { right: 14px; bottom: -22px; width: 96px; height: 96px; }
+  .pks[data-phase="start"] .pks-leave { width: 100%; padding: 0; font-size: 27px; }
 }
 .pks-proof .purikura-photo.purikura-photo-real {
   width: min(calc(100cqw - 24px), calc((100cqh - 44px) * 640 / 1080)); height: auto;
@@ -1047,17 +1046,13 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
   body:not(.reduce-shake) .pks-print[data-shared="true"] .pks-strip { animation: pks-part .35s 1.2s ease-out backwards; }
   body:not(.reduce-shake) .pks-print[data-shared="true"] .pks-strips::after { animation: pks-snip .55s .68s linear both; }
   /* 待機画面。押すボタンの位置は動かさない */
-  body:not(.reduce-shake) .pks-rays::before { animation: pks-rays 80s linear infinite; }
-  body:not(.reduce-shake) .pks-logo-body { animation: pks-logo-in .7s cubic-bezier(.2,1.5,.4,1) both, pks-puff 2.6s .7s ease-in-out infinite; }
+  body:not(.reduce-shake) .pks-logo-body { animation: pks-logo-in .7s cubic-bezier(.2,1.5,.4,1) both, pks-puff 2.8s .7s ease-in-out infinite; }
   body:not(.reduce-shake) .pks-logo-shine::before { animation: pks-shine 4.6s 1s ease-in-out infinite; }
-  body:not(.reduce-shake) .pks-deco-seal { animation: pks-sway 1.7s calc(var(--i) * -.45s) ease-in-out infinite alternate; }
+  body:not(.reduce-shake) .pks-seal { animation: pks-sway 1.8s calc(var(--i) * -.45s) ease-in-out infinite alternate; }
   body:not(.reduce-shake) .pks-glint { animation: pks-glint 2.2s calc(var(--i) * -.67s) ease-in-out infinite; }
-  body:not(.reduce-shake) .pks-belt-row { animation: pks-belt 32s linear infinite; }
-  body:not(.reduce-shake) .pks-belt::before { animation: pks-lamp .8s steps(1) infinite; }
-  body:not(.reduce-shake) .pks-belt::after { animation: pks-lamp .8s -.4s steps(1) infinite; }
+  body:not(.reduce-shake) .pks-belt-row { animation: pks-belt 34s linear infinite; }
   body:not(.reduce-shake) .pks-howto-art { animation: pks-step 4.8s calc(var(--i) * 1.2s) ease-out infinite; }
-  body:not(.reduce-shake) .pks-call > span { animation: pks-beat 1.2s ease-in-out infinite; }
-  body:not(.reduce-shake) .pks-fee { animation: pks-sway 1.3s ease-in-out infinite alternate; }
+  body:not(.reduce-shake) .pks-call > :is(span, p) { animation: pks-beat 1.2s ease-in-out infinite; }
   body:not(.reduce-shake) .pks[data-phase="start"] .pks-done::before { animation: pks-ring 1.6s ease-out infinite; }
   body:not(.reduce-shake) .pks[data-phase="start"] .pks-done::after { animation: pks-tap 1.6s ease-in-out infinite; }
 }
@@ -1072,14 +1067,12 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
   from { top: 0; transform: translate(-50%, -30%) rotate(90deg); }
   to { top: 100%; transform: translate(-50%, -30%) rotate(90deg); }
 }
-@keyframes pks-rays { to { transform: rotate(1turn); } }
 @keyframes pks-logo-in { from { scale: .5; opacity: 0; } }
-@keyframes pks-puff { 50% { transform: scale(1.02, .975); } }
+@keyframes pks-puff { 50% { transform: scale(1.018); } }
 @keyframes pks-shine { 0%, 45% { transform: translateX(-140%) skewX(-18deg); } 75%, 100% { transform: translateX(460%) skewX(-18deg); } }
 @keyframes pks-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg) scale(1.06); } }
 @keyframes pks-glint { 0%, 100% { transform: scale(.25) rotate(-30deg); opacity: 0; } 50% { transform: none; opacity: 1; } }
 @keyframes pks-belt { to { transform: translateX(-50%); } }
-@keyframes pks-lamp { 0% { opacity: 1; } 50% { opacity: .25; } }
 @keyframes pks-step { 0%, 24%, 100% { transform: none; } 9% { transform: scale(1.1) rotate(-2deg); } }
 @keyframes pks-beat { 50% { transform: scale(1.05); } }
 @keyframes pks-ring { 0% { transform: none; opacity: .95; } 70%, 100% { transform: scale(1.04, 1.16); opacity: 0; } }

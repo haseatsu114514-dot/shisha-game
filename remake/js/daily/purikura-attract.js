@@ -1,39 +1,43 @@
-// プリ機の待機画面（#6042）。さわられるまで、ロゴ・シール見本・あそびかたを動かして呼びこむ。
-// 人物の写真は出さない。見本のモデルは店のクマ。絵の作り方は asset_sources/ui/purikura-attract-20261224/。
+// プリ機の待機画面（#6042）。さわられるまで、機種ロゴ・シール見本・あそびかたを動かして呼びこむ。
+// 人物の写真は出さない。見本のモデルは店のソファのクマ。原画と作り方は asset_sources/ui/purikura-attract-20261224/。
 import { el } from "../core/util.js";
 import { svg } from "../core/transition-kit.js";
-import { itemNode } from "../core/purikura-doodle.js";
+import { preload } from "../core/data.js";
 
-const art = (name, cls, alt = "") => el(`img.${cls}`, { src: `img/purikura/attract/${name}.svg`, alt, draggable: "false" });
-const SAMPLES = ["zuttomo", "yumekawa", "saikyo", "daisuki", "age"];
+const file = (name) => `img/purikura/attract/${name}.webp`;
+const art = (name, cls, alt = "") => el(`img.${cls}`, { src: file(name), alt, draggable: "false" });
+/** 見本のプリント（背景はゲームで選べる柄）と、角に貼るシール */
+const SAMPLES = [["zuttomo", "aura"], ["mokumoku", "ribbon"], ["kyun", "lips"], ["saikyo", "tiara"], ["pokapoka", "butterfly"], ["daisuki", "bow"]];
 const STEPS = ["背景", "撮影", "らくがき", "完成"]; // 撮り始めてからの進み具合と同じ並び
-/** ロゴのまわりに貼るデコ（らくがきで使えるスタンプ）: スタンプ・横と縦（ロゴの段の%）・大きさ（px）・傾き・色 */
-const DECO = [
-  ["ribbon", 6, 11, 96, -16, "hot"], ["star", 95, 24, 92, 14, "yellow"], ["heart", 5, 38, 88, -14, "aqua"], ["lips", 95, 47, 84, 14, "red"],
-  ["hookah", 6, 88, 112, -10, "purple"], ["crown", 94, 6, 84, 12, "yellow"], ["heart2", 94, 72, 84, 12, "hot"], ["flower", 90, 93, 76, -8, "purple"],
-];
-/** またたくきらめき: 横と縦（ロゴの段の%）・大きさ（px） */
-const GLINTS = [[15, 5, 50], [84, 14, 40], [12, 26, 34], [98, 35, 46], [3, 60, 44], [88, 60, 34], [50, 3, 30], [80, 85, 42], [31, 47, 40], [66, 27, 34]];
+/** ロゴのまわりに貼るシール: 絵・横と縦（ロゴの段の%）・大きさ（px）・傾き */
+const SEALS = [["ball", 8, 0, 104, 0], ["butterfly", 93, 10, 116, 14], ["hearts", 5, 44, 92, -12], ["charm", 96, 56, 42, 0], ["star", 96, 56, 92, 12]];
+/** またたくきらめき: 横と縦（ロゴの絵の%。ふちの石と、宝石・字のつやの上）・大きさ（px） */
+const GLINTS = [[15, 21, 48], [81, 9, 44], [6, 39, 36], [96, 48, 50], [31, 77, 42], [82, 90, 46], [49, 3, 36], [55, 47, 40], [56, 20, 30], [69, 50, 32]];
 const SPARK = "M50 2 C53 36 64 47 98 50 C64 53 53 64 50 98 C47 64 36 53 2 50 C36 47 47 36 50 2 Z";
-const put = (cls, x, y, size, turn, i, child, viewBox) =>
-  el(`i.${cls}`, { style: { left: `${x}%`, top: `${y}%`, width: `${size}px`, rotate: `${turn}deg`, "--i": String(i) } }, [svg("svg", { viewBox }, [child])]);
+const at = (x, y, size, turn, i) => ({ left: `${x}%`, top: `${y}%`, width: `${size}px`, rotate: `${turn}deg`, "--i": String(i) });
+
+/** 待機画面の絵を先に読んでおく（始まる前の会話の間に呼ぶ） */
+export function preloadPurikuraAttract() {
+  const names = ["logo", "leopard", "start-long", "start-short", ...SAMPLES.flatMap(([id, seal]) => [`sample-${id}`, `seal-${seal}`]),
+    ...SEALS.map(([id]) => `seal-${id}`), "seal-hand", "seal-badge", ...STEPS.map((_, i) => `step-${i + 1}`)];
+  return preload([...new Set(names)].map(file), 0);
+}
 
 /** @param {{ title: string, fee?: number }} opts fee を渡したときだけ料金を出す */
 export function purikuraAttract({ title, fee = 0 }) {
   return el("div.pks-intro", [
-    el("div.pks-rays", { "aria-hidden": "true" }),
     el("div.pks-logo", [
-      el("div.pks-logo-body", [art("logo", "pks-logo-art", "MELTY PUFF メルティプリ"), el("i.pks-logo-shine", { "aria-hidden": "true" })]),
-      el("div.pks-deco", { "aria-hidden": "true" }, [
-        ...DECO.map(([id, x, y, size, turn, c], i) => put("pks-deco-seal", x, y, size, turn, i, itemNode({ t: "stamp", id, x: 0, y: 0, s: 1, r: 0, c }), "-60 -60 120 120")),
-        ...GLINTS.map(([x, y, size], i) => put("pks-glint", x, y, size, 0, i, svg("path", { d: SPARK, fill: "#fff" }), "0 0 100 100")),
-      ]),
-      el("p.pks-catch", { text: "とろけるほど盛れちゃう♡" }),
+      el("div.pks-logo-body", [art("logo", "pks-logo-art", "MELTY PUFF メルティプリ"), el("i.pks-logo-shine", { "aria-hidden": "true" }),
+        el("div.pks-deco", { "aria-hidden": "true" }, GLINTS.map(([x, y, size], i) => el("i.pks-glint", { style: at(x, y, size, 0, i) }, [svg("svg", { viewBox: "0 0 100 100" }, [svg("path", { d: SPARK, fill: "#fff" })])]))),
+        el("p.pks-puff.pks-catch", { text: "とろけるほど盛れちゃう♡" })]),
+      el("div.pks-deco", { "aria-hidden": "true" }, SEALS.map(([id, x, y, size, turn], i) => el(`i.pks-seal.pks-seal-${id}`, { style: at(x, y, size, turn, i) }, [art(`seal-${id}`, "pks-seal-art")]))),
     ]),
-    el("div.pks-belt", { role: "img", "aria-label": "背景とらくがきの見本" }, [
+    el("div.pks-samples", [
       el("p.pks-chip", { text: "背景＆らくがき見本" }),
       // 同じ並びを2つつなげて、切れ目なく流す
-      el("div.pks-belt-row", [...SAMPLES, ...SAMPLES].map((id) => art(`sample-${id}`, "pks-belt-seal"))),
+      el("div.pks-belt", { role: "img", "aria-label": "背景とらくがきの見本" }, [
+        el("div.pks-belt-row", [...SAMPLES, ...SAMPLES].map(([id, seal]) => el("div.pks-sample", [art(`sample-${id}`, "pks-sample-art"), art(`seal-${seal}`, "pks-sample-seal")]))),
+      ]),
     ]),
     el("div.pks-howto", [
       el("p.pks-chip", { text: "あそびかた" }),
@@ -41,7 +45,7 @@ export function purikuraAttract({ title, fee = 0 }) {
     ]),
     el("div.pks-call", [
       el("strong", { text: title }),
-      el("span", { text: "スタートをタッチしてね♪" }),
+      el("span.pks-puff", { text: "スタートをタッチしてね♪" }),
       fee ? el("p.pks-fee", [el("small", { text: "1回" }), el("b", { text: String(fee) }), el("small", { text: "円" })]) : null,
     ]),
   ]);

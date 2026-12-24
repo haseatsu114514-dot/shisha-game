@@ -102,6 +102,8 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
   let mode = null;
   const people = ["hajime"];
   if (shoot) {
+    // 撮ると決めてから機械の前に着くまでの会話の間に、待機画面の絵を読んでおく
+    import("../daily/purikura-studio.js").then(studio => studio.preloadPurikuraAttract(), () => {});
     const guests = purikuraGuests(spot, extra);
     if (!await read(guests.length ? "remake_ch2_purikura_match" : "remake_ch2_purikura_choose")) return false;
     // ソロは、あげはから勧めない。はじめが言い出して驚かれる（2回目からは「ソロプリハマっちゃったんだね」と笑われる・PFC23）。

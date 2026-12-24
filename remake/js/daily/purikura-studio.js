@@ -17,6 +17,7 @@ import {
   DOODLE_W, DOODLE_H, DOODLE_FONTS, DOODLE_COLORS, DOODLE_EDGES, DOODLE_PENS, DOODLE_STAMPS, DOODLE_STAMP_CATS,
   DOODLE_LIMITS, DOODLE_BGS, normalizeDoodle, itemNode, strokeNode, doodleSvg, backdropSvg, bgSwatch, photoRig,
 } from "../core/purikura-doodle.js";
+export { preloadPurikuraAttract } from "./purikura-attract.js";
 
 const TABS = [
   ["pen", "お絵描き", "M5 19l4-1 12-12-4-4L5 14z M14 5l4 4 M3 22h18"],
