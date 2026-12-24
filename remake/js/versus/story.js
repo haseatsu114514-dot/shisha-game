@@ -197,17 +197,30 @@ function speedSetting(label, key) {
 }
 
 function showSheet(frame, log, resume) {
+  const title = log ? "会話ログ" : "会話の設定";
   const rows = el("div.vt-rows", log
     ? log.map(([name, line]) => el("p", [el("b", name), line]))
     : [speedSetting("文字速度", "text"), speedSetting("AUTOの速度", "auto")]);
-  const sheet = el("dialog.vt-sheet", [
-    el("header", [el("span", log ? "会話ログ" : "会話の設定"),
+  const sheet = el("dialog.vt-sheet", { "aria-label": title }, [
+    el("header", [el("span", title),
       el("button", { text: "閉じる", onclick: () => sheet.close() })]), rows,
   ]);
-  sheet.onclose = () => { sheet.remove(); resume(); };
+  sheet.onclose = () => {
+    sheet.remove();
+    // 閉じた直後の Enter で同じ小窓を開き直さず、続きを読めるようにする。
+    frame.buttonA.focus({ preventScroll: true });
+    resume();
+  };
   frame.root.append(sheet);
   sheet.showModal();
-  if (log) rows.scrollTop = rows.scrollHeight;
+  if (log) {
+    rows.scrollTop = rows.scrollHeight;
+    if (rows.scrollHeight > rows.clientHeight) {
+      // 最新の行から、↑↓や Home / End でも読み返せる。
+      rows.tabIndex = 0;
+      rows.focus({ preventScroll: true });
+    }
+  }
 }
 
 async function play(rival, lines, ready) {
@@ -245,7 +258,7 @@ async function play(rival, lines, ready) {
       { id: "vn-auto", icon: "auto", label: "AUTO", on: auto },
       { id: "vn-skip", icon: "skip", label: "SKIP" },
       { id: "vn-config", icon: "gear", label: "設定" },
-    ]);
+    ], "vn-auto");
     frame.chips.querySelector('[data-id="vn-skip"]').classList.add("vs-story-skip");
   }
   function chip(id) {
@@ -293,7 +306,7 @@ async function play(rival, lines, ready) {
           setTimeout(() => current.remove(), 450);
         }
         actors.append(incoming);
-        frame.setAccent(speaker === "regular" ? "#81c8ff" : accentOf(speaker));
+        frame.setAccent(speaker === "regular" ? "var(--ui)" : accentOf(speaker));
       }
       name.classList.toggle("thought", thought);
       name.innerHTML = thought ? icon("think") : "";
@@ -323,6 +336,8 @@ async function play(rival, lines, ready) {
   controls();
   dialog.onkeydown = event => {
     event.stopPropagation();
+    // 丸ボタンにフォーカス中は、押しっぱなしでもブラウザが click を繰り返す。
+    if (event.repeat && event.key === "Enter") event.preventDefault();
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || frame.root.querySelector("dialog[open]")) return;
     const nextKey = ["Enter", " "].includes(event.key) && !event.target.closest("button");
     if (nextKey || event.key.toLowerCase() === "z") { event.preventDefault(); advance(); }
