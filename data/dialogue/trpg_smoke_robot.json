@@ -606,7 +606,7 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "夜番の皆さん。ピコの一台が、七夜続けて失敗しています"
+          "text": "夜番の皆さん。ピコの一台が、このところ失敗続きです"
         },
         {
           "speaker": "samechan",
@@ -2796,7 +2796,7 @@
     },
     "prepare": {
       "title": "ピコと一台を支度する",
-      "hint": "宣言した夜番の能力で判定。見立てが合えば、さらに＋4。",
+      "hint": "宣言した夜番の能力で判定。見立てが合えば、さらに＋5。",
       "success": "trpg_smoke_robot_prepare_success",
       "mixed": "trpg_smoke_robot_prepare_mixed",
       "trouble": "trpg_smoke_robot_prepare_trouble",

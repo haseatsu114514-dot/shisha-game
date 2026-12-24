@@ -8,41 +8,59 @@
 // 大会の会場会話・投票・幕間・表彰は本編の演出で進める。
 // 専用の外枠がない場面では本編の操作部品を縦長の舞台に表示する。
 import { syncMeasurePark, usePortraitRenderer } from "../core/portrait-mode.js";
+import { imgFileUrl } from "../core/img-file.js";
+import { imageReady } from "../core/ui.js";
 import { state } from "../core/state.js";
 import { el } from "../core/util.js";
 import { on } from "../core/bus.js";
 import { isCovering } from "../core/transitions.js";
-import { detectState, isLoading, scenePreparation, topDialogOpen } from "./vertical/detect.js";
+import { detectState, isLoading, scenePreparation, setLimeCoachView, topDialogOpen } from "./vertical/detect.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { createFrame } from "./vertical/frame.js";
 import { installVerticalKeyboard } from "./vertical/keyboard.js";
 import { createAffinityNotices } from "./vertical/affinity-notice.js";
 import { activeDialogueId, refreshPortraits } from "../vn/engine.js";
-import { limeCoachView } from "../daily/phone.js";
-import { createTalkScene } from "./vertical/talk.js";
-import { createMapScene } from "./vertical/map.js";
-import { createMenuScene } from "./vertical/menu.js";
 import { createTitleScene } from "./vertical/title.js";
 import { createCoverScene } from "./vertical/cover.js";
-import { createSheetScene } from "./vertical/sheet.js";
 import { createScrollCues } from "./vertical/scroll-cues.js";
-import { awardTutorial } from "./vertical/award-tutorial.js";
-import { createBoardScene, boardOpen } from "./vertical/board.js";
-import { createCraftScene, craftOpen, benchDemoOpen } from "./vertical/craft.js";
 import { createHomeBreath } from "./vertical/home-breath.js";
-import { createHomeScene, homeShishaOpen } from "./vertical/home.js";
-import { livePortraitScene, setLivePortraitScene } from "./vertical/live-stage.js";
 import { createMotionLayer } from "./vertical/motion-layer.js";
-
-import { createTournamentResultScene } from "./vertical/tournament-result.js";
 
 const PHONE_LANDSCAPE = "(orientation: landscape) and (pointer: coarse)";
 const DETECT_MS = 110;      // 場面の確認は 1 秒に 9 回ほど
 const SYNC_MS = 250;        // 変化の通知が無くても、この間隔で写し直す
 let active = false, query = null, session = null;
 
-/** 様式「縦画面」の出し入れ（looks/index.js から呼ばれる）。PCでは横長の窓でも縦の外枠を動かす。 */
-export async function setActive(on) {
+// タイトルの後に使う場面（vertical/scenes.js）。届くまでは、どの画面も開いていないものとして扱う。
+const closed = () => false;
+let later = {
+  createScenes: () => ({}), awardTutorial: () => null, setLivePortraitScene() {},
+  boardOpen: closed, craftOpen: closed, benchDemoOpen: closed, homeShishaOpen: closed, livePortraitScene: closed, limeCoachView: closed,
+};
+let loadingScenes = null;
+const PAD_ART = ["pad-ring", "pad-button"].map(name => imgFileUrl(`ui/vertical/${name}.webp`));
+
+/** タイトルの後に使う場面・CSS・パッドの絵を読む。先に出しているタイトルはそのまま続く。失敗したら、次に呼んだ時に取り直す。 */
+export function loadScenes() {
+  return loadingScenes ??= Promise.all([
+    import("./vertical/scenes.js"),
+    withMinigameStyles(["look-vertical-parts", "look-vertical-board", "look-vertical-live"]),
+    ...PAD_ART.map(url => imageReady(url, 15000, { keep: true })),
+  ]).then(([module]) => {
+    later = module;
+    setLimeCoachView(module.limeCoachView);
+    session?.addScenes();
+  }).catch(error => {
+    loadingScenes = null;
+    throw error;
+  });
+}
+
+/**
+ * 様式「縦画面」の出し入れ（looks/index.js から呼ばれる）。PCでは横長の窓でも縦の外枠を動かす。
+ * titleFirst: タイトルと読み込みの覆いだけで始める。残りの場面は、呼び出し側が loadScenes で読む（main.js の起動）。
+ */
+export async function setActive(on, { titleFirst = false } = {}) {
   if (active === !!on) return;
   active = !!on;
   if (!active) {
@@ -55,12 +73,11 @@ export async function setActive(on) {
   // 横持ちで起動しても、最初の回転前に縦表示の準備とエラー処理を済ませる。
   const orientation = window.matchMedia(PHONE_LANDSCAPE);
   query = orientation;
-  await withMinigameStyles(["look-vertical", "look-vertical-live"], null, () => {
-    if (query !== orientation) return;
-    query.addEventListener("change", syncOrientation);
-    syncOrientation();
-    delete document.documentElement.dataset.vtPending;
-  });
+  await Promise.all([withMinigameStyles("look-vertical"), titleFirst ? null : loadScenes()]);
+  if (query !== orientation) return;
+  query.addEventListener("change", syncOrientation);
+  syncOrientation();
+  delete document.documentElement.dataset.vtPending;
 }
 
 function syncOrientation() {
@@ -72,6 +89,7 @@ function syncOrientation() {
 }
 
 function portraitScene(own, frontMotion) {
+  const { boardOpen, craftOpen, benchDemoOpen, homeShishaOpen, livePortraitScene, limeCoachView } = later;
   // 夜明けの絵が薄れる先も上窓で描く。縦の演出自体は #vt-motion に置いてある。
   if (frontMotion?.matches(".tr-dawn")) return { kind: "gap", hold: true };
   // 大会入場と巻頭詩は全章で縦の専用表示を使う。外枠で写すと非描画の #viewport 内の詩はコマごと隠れる。
@@ -135,13 +153,12 @@ function start() {
   const own = [frame.root, frame.affinityLayer, resumeSmoke, motionLayer.root, scrollCues.layer];
   const scenes = {
     // CONTINUE は本編の文字・ボタン・アニメーションを直接表示する。
-    continue: { native: true }, tournament: { native: true }, tournamentResult: createTournamentResultScene(),
+    continue: { native: true }, tournament: { native: true },
     interlude: { native: true }, chapterClear: { native: true },
     // 章の読み込み失敗画面と、お手本動画シート表示中の作業台は、元の構図全体をそのまま見せる。
     chapterError: { native: true }, benchDemo: { native: true },
-    title: createTitleScene(frame), vn: createTalkScene(frame, () => { dirty = true; wake(); }), map: createMapScene(frame), menu: createMenuScene(frame),
-    sheet: createSheetScene(frame), cover: createCoverScene(frame, own), board: createBoardScene(frame), craft: createCraftScene(frame),
-    home: createHomeScene(frame),
+    title: createTitleScene(frame), cover: createCoverScene(frame, own),
+    // ほかの場面は addScenes で加える
   };
   frame.over.addEventListener("click", (event) => {
     if (sceneName === "cover" && !event.target.closest("button")) scenes.cover.overTap();
@@ -167,6 +184,10 @@ function start() {
     dirty = detectSoon = true;
     wake();
   }
+  function addScenes() {
+    Object.assign(scenes, later.createScenes(frame, () => { dirty = true; wake(); }));
+    invalidateScene();
+  }
   const offHud = on("vertical-hud", invalidateScene);
   const offBoard = on("vertical-board", invalidateScene);
   const offCover = on("portraitCover", invalidateScene);
@@ -175,7 +196,7 @@ function start() {
   const offState = on("state-replaced", () => {
     affinity.clear();
     homeBreath.clear();
-    scenes.sheet.clearAffinity();
+    scenes.sheet?.clearAffinity();
     wake();
   });
 
@@ -210,7 +231,7 @@ function start() {
   /** 場面の変更時と定期確認で、縦の表示先を選ぶ。 */
   function evaluate() {
     // はじめてアワードを取った後の案内の③: アワードの一覧（本編の舞台の上・award-tutorial.js）。一覧が無ければ片付ける
-    awardTutorial(frame).syncList();
+    later.awardTutorial(frame)?.syncList();
     const wipe = document.querySelector("#wipe.resume");
     if (wipe) resumeSmoke.append(...wipe.querySelectorAll(".wipe-smoke, .wipe-haze"));
     // 漫画を読んでいる間は背後の場面を保ち、閉じたら最初の確認で次の場面を出す。
@@ -223,7 +244,7 @@ function start() {
     if (root.dataset.vtLoading) delete root.dataset.vtLoading;
     preparation = scenePreparation();
     if (preparation) {
-      setLivePortraitScene("");
+      later.setLivePortraitScene("");
       hold = true;
       gap = false;
       pressable = false;
@@ -233,10 +254,10 @@ function start() {
     const found = portraitScene(wipe ? [...own, wipe] : own, motionLayer.root.lastElementChild);
     if (found.kind === "live") {
       setScene(null);
-      setLivePortraitScene(found.name);
+      later.setLivePortraitScene(found.name);
       return;
     }
-    setLivePortraitScene("");
+    later.setLivePortraitScene("");
     // 東京の地図など最前面の dialog と開発用の試遊枠は、自分で入力を受ける。
     // それ以外は次の場面が揃うまで縦の幕を維持し、待ち時間で横の画面に切り替えない。
     if (found.kind === "none" && (topDialogOpen() || document.querySelector('[data-test="debug-minigame-host"]'))) {
@@ -246,7 +267,7 @@ function start() {
     hold = !!found.hold || found.kind === "none";
     gap = found.kind === "gap";
     pressable = !!found.pressable;
-    setScene(found.kind === "scene" ? found.name : "cover");
+    setScene(found.kind === "scene" && scenes[found.name] ? found.name : "cover");
   }
 
   /** 本編のトースト・報酬の札を、上の知らせとして写す。 */
@@ -377,7 +398,7 @@ function start() {
       cancelAnimationFrame(frameId); frameId = 0; clearTimeout(timer); timer = 0;
       if (homeBreath.active) homeBreath.pause();
       affinity.sync(null);
-      scenes.sheet.syncAffinity(false);
+      scenes.sheet?.syncAffinity(false);
       return;
     }
     detectSoon = true; dirty = true; wake();
@@ -385,14 +406,16 @@ function start() {
   window.addEventListener("resize", onResize);
   window.visualViewport?.addEventListener("resize", onResize);
   document.addEventListener("visibilitychange", onVisibility);
+  addScenes();
   runStep(performance.now(), true);
   schedule();
 
   return {
+    addScenes,
     stop() {
       if (stopped) return;
       stopped = true;
-      setLivePortraitScene("");
+      later.setLivePortraitScene("");
       cancelAnimationFrame(frameId);
       clearTimeout(timer);
       observer.disconnect();

@@ -1,5 +1,5 @@
 // 起動: ステージの拡縮 → データ読込 → タイトル。
-import { usePortraitRenderer } from "./core/portrait-mode.js";
+import { portraitOnly, usePortraitRenderer } from "./core/portrait-mode.js";
 import { installNoZoom } from "./core/no-zoom.js";
 import { installDoubleTapGuard } from "./core/double-tap-guard.js";
 import { installPcMode } from "./core/pc-mode.js";
@@ -7,31 +7,33 @@ import { TOURNAMENT_DAY } from "./core/rules.js";
 import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
-import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
+import { loadAll, loadTitleData, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
 import { on } from "./core/bus.js";
-import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm, withFirstChapterLoading } from "./core/ui.js";
+import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm, toast, withFirstChapterLoading, withSceneLoading } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
-import { loadConfig, saveConfig, state, load, peekSave, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
-import { preloadBgm, unlockAudio } from "./core/audio.js";
+import { loadConfig, saveConfig, state, load, peekSave, peekResumeSaveEntry, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
+import { holdSeWarm, preloadBgm, unlockAudio } from "./core/audio.js";
 import { applyUiTheme, uiThemeFrame } from "./core/ui-theme.js";
 import { initLook, migrateLook, normalizeLook } from "./core/look.js";
-import { installLooks } from "./looks/index.js";
+import { installLooks, loadLookScenes } from "./looks/index.js";
+import { withMinigameStyles } from "./minigames/minigame-styles.js";
 import { installRotateGuard } from "./core/rotate-guard.js";
 import { imgFileUrl } from "./core/img-file.js";
 import { warmInBackground } from "./core/loading-prefetch.js";
+import { loadVnFonts } from "./core/vn-fonts.js";
 import { withLoading, comicLoadingRequired } from "./core/loading.js";
 import { LOADING_FLAVORS } from "./core/loading-flavors.js";
 import { vnTest, enableSeenLinePersistence, enableLogReload, tapAdvance } from "./vn/engine.js";
 import { initSideArea } from "./core/side-area.js";
 import { installSaveFailedNotice } from "./core/save-failed-notice.js";
 import { installAutosaveNotice } from "./core/autosave-notice.js";
-import { installStaleModuleRecovery } from "./core/stale-module-recovery.js";
+import { installStaleModuleRecovery, isDynamicImportFailure } from "./core/stale-module-recovery.js";
 import { createDevInspector } from "./core/dev-inspector.js";
 import { createEventPreview } from "./core/dev-event-preview.js";
 import { createIsolatedEventPlayer } from "./core/dev-isolated-player.js";
 import { craftTest } from "./craft/test-controls.js";
-import { showTitle } from "./scenes/title.js";
-import { prepareTitleArt } from "./scenes/title-art.js";
+import { showTitle, setTitlePreparation } from "./scenes/title.js";
+import { pickTitleArt, prepareTitleArt } from "./scenes/title-art.js";
 import { setGrowthPreview, growthEnabled, gainExp, ensureGrowth, openGrowthBoard } from "./core/growth.js";
 installNoZoom(); // ダブルタップとピンチによる拡大を止める（#2826・#5383）
 installPcMode(); // PCモードの判定（#4867）: <html data-pc data-input>
@@ -39,8 +41,8 @@ installDoubleTapGuard(); // ダブルタップ拡大の保険（#2852）。no-zo
 enableSeenLinePersistence(); // 既読SKIPの記録は本編でだけ端末に残す
 enableLogReload();
 // デバッグ用の道具（URL に ?debug=1 で左下に「DBG」・?debug=0 で消す。速さ・シーシャ作りの自動など）。
-// リリース前に、この1行と remake/js/dev/ のフォルダを消す（remake/README.md「デバッグ用の道具」）
-try { const q = new URLSearchParams(location.search).get("debug"); if (q !== null) localStorage.setItem("suien_debug", q === "1" ? "1" : "0"); if (localStorage.getItem("suien_debug") === "1") import("./dev/debug-panel.js").then(m => m.mountDebugPanel()).catch(e => console.error(e)); } catch {}
+// リリース前に、この1行・下の mountDebugTools・remake/js/dev/ のフォルダを消す（remake/README.md「デバッグ用の道具」）
+try { const q = new URLSearchParams(location.search).get("debug"); if (q !== null) localStorage.setItem("suien_debug", q === "1" ? "1" : "0"); } catch {}
 
 /** 廃止したDS風表示の選択（"normal"/"ds"）を保存していたキー。起動時に消す。 */
 export const LEGACY_TITLE_LAYOUT_KEY = "suien_title_layout";
@@ -56,6 +58,32 @@ export function resumeAfterUpdate({ request = false } = {}) {
     requestResumeOnBoot();
   }
   return !!canResume;
+}
+
+/**
+ * タイトルを、要る物だけで先に開くか（#6012）。残り（台本・本編の画面）はタイトルを見ている間に読む。
+ * 自動操作のブラウザの検査は開いた直後から好きな場面を直接動かすので、全部そろうまで待つ。先に開く起動の検査は suien_boot=title で行う（loading_game.mjs）。
+ */
+function opensTitleFirst() {
+  if (!portraitOnly()) return false;
+  try { if (localStorage.getItem("suien_boot") === "title") return true; } catch { /* 保存を読めない環境は既定で動く */ }
+  return !navigator.webdriver;
+}
+
+// タイトルの後に使う物（残りのデータ・縦の場面・本編の共通CSS）。失敗したら、次に呼んだ時に足りない分だけ取り直す。
+const GAME_STYLES = ["venue", "1", "craft", "daily", "tournament", "ui", "layout"].map(name => `game-${name}`);
+let rest = null;
+const loadRest = (onProgress) => rest ??= Promise.all([
+  loadAll(onProgress), loadLookScenes(), withMinigameStyles(GAME_STYLES),
+]).then(mountDebugTools, error => {
+  rest = null;
+  throw error;
+});
+
+/** 左下の DBG。台本や場面をその場で動かすので、全部読み終えてから出す。 */
+function mountDebugTools() {
+  try { if (localStorage.getItem("suien_debug") !== "1") return; } catch { return; }
+  import("./dev/debug-panel.js").then(m => m.mountDebugPanel()).catch(e => console.error(e));
 }
 
 export async function boot() {
@@ -81,7 +109,7 @@ export async function boot() {
   if (lookParam && normalizeLook(lookParam) === lookParam) cfg.look = lookParam;
   if (cfg.look !== oldLook || cfg.lookVersion !== oldVersion) saveConfig();
   initLook({ look: cfg.look, chapter: () => (document.body.dataset.screen === "title" ? 1 : state?.chapter || 1) });
-  const lookReady = installLooks();
+  const lookReady = installLooks({ titleFirst: true });
   // 左右の余白（煙と縁・縦書きの帯・親指ボタン。YHK）。設定と見た目の様式が決まってから作る。
   initSideArea({ stage: $("#stage"), advance: tapAdvance });
   // 設定「揺れ・閃光を減らす」を CSS からも見えるようにする（場面の演出の閃光を省く・#2688 F11）
@@ -108,29 +136,36 @@ export async function boot() {
     ? { flavors: LOADING_FLAVORS, fixed: true, onProceed: unlockAudio, onGesture: unlockAudio }
     : { context: "boot", chapter: 1 };
   const trialMode = new URLSearchParams(location.search).get("trial");
-  let titleArt, titleArtPromise;
+  const titleNext = !peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach";
+  const titleFirst = titleNext && opensTitleFirst();
+  let titleArt, titleReady;
+  if (titleFirst) loadBehindTitle(new Promise(resolve => { titleReady = resolve; }));
   await withLoading(async ({ report }) => {
+    // ゲージは読み終えた数にだけ追従させる。表示の進捗で起動を止めない。
+    const progress = (done, total) => { try { report(done, total); } catch { /* 表示だけの進捗で起動を止めない */ } };
     // データと一緒に書体も待つ（読み込み前の代わりの字で一瞬崩れて見えないように）。遅い回線では4秒で先へ
     const fonts = Promise.race([
       Promise.all(["500", "700"].map((w) => document.fonts.load(`${w} 20px "Suien Title"`, "水煙前線あA7"))),
       new Promise((r) => setTimeout(r, 4000)),
     ]).catch(() => {});
-    // ロゴは DB に依存しないので、データ・書体と同時に取り始める（#3500 A-19）。ここでは待たない。
-    // 下の imageReady が同じ読み込みを共有し、待つ上限は従来どおりデータの後の3秒。
+    // ロゴと抽選した1枚は DB に依存しないので、データ・書体と同時に取り始める（#3500 A-19）。ここでは待たない。
+    // 下の imageReady・prepareTitleArt が同じ読み込みを共有し、待つ上限はほかがそろった後の3〜3.5秒。
     // 起動の見張り（index.html の30秒）より先に時間切れの印を付けないよう、こちらの待ちは30秒にする。
-    imageReady(imgFileUrl("ui/ui_title_logo_rich.webp"), 30000);
-    await Promise.all([loadAll((p) => {
-      // ゲージはデータ読込の実績（済んだ割合）にだけ追従させる。表示の進捗で起動を止めない。
-      try { report(Math.round(p * 100), 100); } catch { /* 表示だけの進捗で起動を止めない */ }
-    }, () => {
-      // 台本と並行して選んだ絵だけを読み始める。絵の通信が遅くてもタイトルを先に操作できる。
-      titleArtPromise = prepareTitleArt();
-    }), fonts, lookReady]);
-    // 抽選した1枚の先読みを短時間だけ待つ。全候補を起動時にダウンロードしない。
-    [titleArt] = await Promise.all([titleArtPromise ?? prepareTitleArt(), imageReady(imgFileUrl("ui/ui_title_logo_rich.webp"), 3000)]);
+    const logo = imgFileUrl("ui/ui_title_logo_rich.webp");
+    const art = pickTitleArt();
+    const images = [imageReady(logo, 30000), imageReady(art.url, 30000)];
+    const parts = [fonts, lookReady, loadTitleData({ bonds: !!peekResumeSaveEntry()?.data?.relationshipDigests?.length })];
+    if (titleFirst) {
+      let done = 0;
+      for (const part of [...parts, ...images]) part.then(() => progress(++done, parts.length + images.length), () => {});
+    } else parts.push(lookReady.then(() => loadRest((p) => progress(Math.round(p * 100), 100))));
+    await Promise.all(parts);
+    // 絵の通信が遅くてもタイトルを先に操作できるよう、短時間だけ待つ。全候補を起動時にダウンロードしない。
+    [titleArt] = await Promise.all([prepareTitleArt(art), imageReady(logo, 3000)]);
     // タイトル曲の先読みは、起動に必要な通信と競合しないように最後に始める。
     // 解説を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
-    if (!peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach") void preloadBgm("title");
+    if (titleNext) void preloadBgm("title");
+    titleReady?.();
   }, { label: "ゲームを準備しています…", ...bootOptions });
   // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は中断用の控えだけを書く（core/state.js useBedtimeSaves）。
   // 自動操作のブラウザ（navigator.webdriver）の検査は、どの時点の保存からも再開できることを調べるため、今までどおり save() のたびに書く。
@@ -188,7 +223,29 @@ export async function boot() {
   setTimeout(() => $("#boot")?.remove(), 700);
   if (trial) {
     trial.finished.finally(() => { showTitle(titleArt); warmUp(); });
-  } else warmUp();
+  } else if (!titleFirst) warmUp();
+}
+
+/** タイトルに要る物がそろったら（titleReady）、残りをタイトルの裏で読む。終わる前に行を押したら、残りがそろってから進める。 */
+function loadBehindTitle(titleReady) {
+  let ready = false;
+  const load = async () => {
+    await titleReady;
+    await loadRest();
+    if (ready) return;
+    ready = true;
+    setTitlePreparation(null);
+    warmUp();
+  };
+  setTitlePreparation(() => withSceneLoading(load(), "本編を読み込んでいます…").then(() => true, error => {
+    toast("本編を読み込めませんでした。通信を確認して、もう一度お試しください。");
+    if (isDynamicImportFailure(error)) throw error; // 公開の更新で部品が消えていた時は、再読み込みの案内も出す（stale-module-recovery）
+    return false;
+  }));
+  // どちらも、失敗したら使う時（行を押した時・章に入る時）に読み直す
+  const chapter = titleReady.then(() => import("./chapters/ch1.js")).catch(() => {});
+  const loading = load().catch(() => {});
+  holdSeWarm(Promise.all([loading, chapter]));
 }
 
 /** タイトルを見ている間に、日常でよく出る絵を裏で読んでおく（初めて出る場面で絵が遅れないように） */
@@ -203,6 +260,7 @@ async function warmUp() {
     // 小さいデータの2件は light: 省データ（saveData）でも先読みする（#5636・2026-12-19 オーナー再確認）。
     // 画像の先読みは省データでは止める。先読みが落ちても、各入口が自分で読み込む（core/ui.js・chapters/ch3.js）。
     { light: true, run: () => import("./chapters/ch1.js") },
+    () => loadVnFonts(), // 最初の会話で待つ2書体。計1.4MBあるので、始めるのに要る物の後
     { light: true, run: () => loadDeferredDialogues() },
     () => Promise.all(FRAME_ART.map((u) => imageReady(u, 15000, { keep: true }))),
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。

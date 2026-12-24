@@ -15,7 +15,7 @@ import { el } from "../../core/util.js";
 import { CHAPTER_TITLE_ART } from "../../core/chapter-title-art.js";
 import { textOf, mirrorBackground, relayTap } from "./frame.js";
 import { readLines as readBlockLines } from "./block-lines.js";
-import { dialogueBackgroundOptions } from "./talk.js";
+import { dialogueBackgroundOptions } from "./dialogue-background.js";
 
 const HARMLESS = ".flash, .stat-flight, .lvup, .gfx-fly, .gfx-ring, .gfx-spark";
 

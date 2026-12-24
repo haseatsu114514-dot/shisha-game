@@ -10,7 +10,8 @@
    "out": "bundle-venue.css",
    "files": [
     "venue-host.css"
-   ]
+   ],
+   "defer": "game-venue"
   },
   {
    "out": "bundle-trpg.css",
@@ -29,7 +30,8 @@
     "rule-sheet.css",
     "ch2-preview.css",
     "ch2-tournament.css"
-   ]
+   ],
+   "defer": "game-1"
   },
   {
    "out": "bundle-ch3.css",
@@ -43,7 +45,8 @@
    "files": [
     "store-logos.css",
     "craft.css"
-   ]
+   ],
+   "defer": "game-craft"
   },
   {
    "out": "bundle-craft.css",
@@ -61,7 +64,8 @@
     "ui-art.css",
     "ui-inner.css",
     "shop.css"
-   ]
+   ],
+   "defer": "game-daily"
   },
   {
    "out": "bundle-craft-effects.css",
@@ -76,7 +80,8 @@
    "out": "bundle-tournament-base.css",
    "files": [
     "tournament.css"
-   ]
+   ],
+   "defer": "game-tournament"
   },
   {
    "out": "bundle-tournament.css",
@@ -90,7 +95,8 @@
    "out": "bundle-motions.css",
    "files": [
     "motions.css"
-   ]
+   ],
+   "defer": "game-ui"
   },
   {
    "out": "motions/bundle.css",
@@ -111,7 +117,8 @@
     "motions/shinkansen.css",
     "motions/moments.css",
     "motions/gaze.css"
-   ]
+   ],
+   "defer": "game-ui"
   },
   {
    "out": "vn/bundle.css",
@@ -119,7 +126,8 @@
     "vn/shisha-diagram.css",
     "vn/conversation-cutin.css",
     "vn/poster-swipe.css"
-   ]
+   ],
+   "defer": "game-ui"
   },
   {
    "out": "bundle-ui.css",
@@ -136,7 +144,8 @@
     "craft-landscape.css",
     "flavor-guide.css",
     "award-gallery.css"
-   ]
+   ],
+   "defer": "game-ui"
   },
   {
    "out": "bundle-craft-paper.css",
@@ -153,7 +162,8 @@
     "wide-screens.css",
     "wide-craft.css",
     "phone-layout.css"
-   ]
+   ],
+   "defer": "game-layout"
   },
   {
    "out": "bundle-craft-stage.css",

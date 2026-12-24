@@ -393,7 +393,7 @@
     {
       "id": "quiet",
       "ending": "rain",
-      "arrival": "今日は少し、耳を休ませたくてね。派手なものは、今はいいんだ。",
+      "arrival": "今日は少し、耳を休ませたくてね。派手なものは、今はいいんだ",
       "likes": {
         "aroma": [
           "tea",
@@ -455,7 +455,7 @@
           "lines": "trpg_regular_harbor_ask_quiet_today"
         },
         "shop": {
-          "title": "窓辺の明かり",
+          "title": "窓辺の灯り",
           "text": "外から見た店の窓辺が、静かそうだった。",
           "lines": "trpg_regular_harbor_ask_quiet_shop"
         }
@@ -464,7 +464,7 @@
     {
       "id": "home",
       "ending": "home",
-      "arrival": "旅先の特別なものは、いろいろ試したんだ。今日は、いつもの感じがいい。",
+      "arrival": "旅先の特別なものは、いろいろ試したんだ。今日は、いつもの感じがいい",
       "likes": {
         "aroma": [
           "tea"
@@ -535,7 +535,7 @@
     {
       "id": "company",
       "ending": "company",
-      "arrival": "今日は一日、自分の足音しか聞かなかった。店が開いていて、よかったよ。",
+      "arrival": "今日は一日、自分の足音しか聞かなかった。店が開いていて、よかったよ",
       "likes": {
         "aroma": [
           "fruit",
@@ -2291,7 +2291,7 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "窓の明かりが見えたんだ。あの席なら、静かに座れそうだなって"
+          "text": "窓の灯りが見えたんだ。あの席なら、静かに座れそうだなって"
         },
         {
           "speaker": "regulara",
@@ -2691,7 +2691,7 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "俺は待てるよ。先に、あの人たちを座らせてあげて"
+          "text": "俺は待てるよ。先に、あの人たちに出してあげて"
         }
       ]
     },
@@ -2841,10 +2841,10 @@
     "serveDescription": "旅人に添える、最初の言葉を選ぶ。",
     "hypothesisTitle": "旅人の「普通」は、どんな時間？",
     "arrivalRole": "旅人オル／物語",
-    "exploreIdle": "気になる場所を三箇所調べよう。仲間に相談してもいいよ",
-    "listenIdle": "まずは旅人の言葉を待ってみよう。サイコロは二つ",
+    "exploreIdle": "気になる場所を三箇所調べましょう。仲間に相談してもいいですよ",
+    "listenIdle": "まずは旅人の言葉を待ってみましょう。サイコロは二つです",
     "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
-    "serveIdle": "声のかけ方を選んだら、旅人を案内しよう",
+    "serveIdle": "声のかけ方を選んだら、旅人を案内しましょう",
     "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
     "phases": {
       "listen": {
@@ -2913,8 +2913,8 @@
       }
     },
     "twistTitle": "店が急に賑やかに。どうする？",
-    "interviewIdle": "旅人に聞けるのは二つまで。何を聞こう？",
-    "twistIdle": "どう切り抜ける？ 手を選んで、誰が動くか決めよう",
+    "interviewIdle": "旅人に聞けるのは二つまでです。何を聞きましょう？",
+    "twistIdle": "どう切り抜けますか？ 手を選んで、誰が動くか決めましょう",
     "planTitle": "旅人への提案"
   },
   "pictureBook": {

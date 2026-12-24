@@ -13,7 +13,9 @@ await fs.mkdir(out, { recursive: true });
 // 本体の起動スクリプトは #boot の後ろ。#boot より前の小さな先読み（LDC41 の漫画の先読み・<head> 内）は動かさない。
 const indexHtml = await fs.readFile(path.join(root, 'remake/index.html'), 'utf8');
 const html = indexHtml.slice(0, indexHtml.indexOf('<script>', indexHtml.indexOf('id="boot"')))
-  .replace(/<script>[\s\S]*?<\/script>/g, '') + '</body></html>';
+  .replace(/<script>[\s\S]*?<\/script>/g, '')
+  .replace(/<template id="styles-game-[\w-]+">([\s\S]*?)<\/template>/g, '$1') // 本編の共通CSSは起動後に main.js が展開する（#6012）
+  + '</body></html>';
 const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.html': 'text/html', '.png': 'image/png',
   '.webp': 'image/webp', '.woff2': 'font/woff2' };
