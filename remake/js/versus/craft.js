@@ -36,7 +36,7 @@ function coachFor(first, retry, final) {
     return { brief, steps, detail: steps.map(s => s.say).join("。") };
   }
   const lessonHelp = {
-    water: lesson(first ? "点線の間で指を離す！ 多ければ「こぼす」ですッ！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
+    water: lesson(first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
       ["band", first ? "黄色い点線の間が適量です。右の目盛りの「普通」を狙ってみましょう♪" : "水が多いほど吸い心地は重くなる"],
     ]),
@@ -95,6 +95,11 @@ function coachFor(first, retry, final) {
         if (!first) return "穴が多いほど軽く、少ないほど重くなるぞ";
         return step.selected?.template.id === DEFAULT_HOLE_TEMPLATE
           ? "迷ったら真ん中の「普通」を選びましょうッ！" : "金の輪が穴をあけた後の吸い感ですよ〜♪";
+      }
+      if (id === "holes" && step?.phase === "punch") {
+        if (step.next === "next") return first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
+        if (step.next === "done") return first ? "全部あきました！ 出来はどうかな〜？" : "よし、穴のそろい具合を見よう";
+        if (step.holes?.length && !step.ring?.filled) return first ? "次のひし形は内側ですよ〜♪" : "内側のひし形に針を合わせよう";
       }
       // 時計はゲーム内の時間。実際に雑念をよける秒数は本編タイマーの案内を使う。
       if (id === "timer" && step?.main && !step.disabled.start) {

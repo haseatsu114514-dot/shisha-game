@@ -78,7 +78,7 @@ export const holesView = {
       ? extras.filter(line => ["狙う", "押し加減"].includes(line.label))
       : [...lines.map((say) => ({ say })), ...extras]).flatMap((line) => sayLines(line.say).map((say) => ({ ...line, say, target: aimOf(line) }))),
   ],
-  create({ hold, icon, sync }) {
+  create({ hold, icon, sync, cs }) {
     // 目印と穴は動かない層、針（道具・輪・育つ穴）は毎フレーム書き替える軽い層に分ける
     const marks = el("div.vtc-foil-plane", {
       html: '<svg class="vtc-foil-marks" viewBox="-100 -100 200 200" aria-hidden="true"><g></g><g></g></svg>'
@@ -92,6 +92,8 @@ export const holesView = {
     });
     const [svg, liveSvg] = marks.children;
     const [holeLayer, markerLayer] = svg.children;
+    const track = cs?.practiceKind === "versus" ? document.createElementNS(svg.namespaceURI, "g") : null;
+    if (track) svg.prepend(track);
     const needle = liveSvg.firstElementChild;
     const grow = needle.querySelector(".vtc-grow"), halo = needle.querySelector(".vtc-grow-halo"), pressArc = needle.querySelector(".vtc-press-arc");
     const dots = el("div.vtc-foil-dots"); // 前回の穴の開け直しで押す穴
@@ -218,6 +220,7 @@ export const holesView = {
     function drawTemplate(step, explaining) {
       if (previewDots !== step.dots) {
         previewDots = step.dots;
+        track?.replaceChildren();
         holeLayer.replaceChildren();
         target = null;
         const markerHtml = step.selected.reuse ? "" : step.dots.map(({ a, ring }) =>
@@ -256,8 +259,22 @@ export const holesView = {
       ctrlSig = "choose|";
     }
 
+    // 針より手前を空け、刺し終えた区間を金の線でつなぐ。次の周では新しい線を引き始める。
+    function drawRing(ring) {
+      if (!track || !ring) return;
+      const { r, phase, total, filled } = ring;
+      if (track.dataset.radius !== String(r) || !track.childElementCount) {
+        track.dataset.radius = String(r);
+        track.setAttribute("transform", `rotate(${fixed(phase * 180 / Math.PI - 180 / total)})`);
+        track.innerHTML = `<circle class="sv-foil-orbit" r="${fixed(r * 100)}"/>
+          <circle class="sv-foil-seam" r="${fixed(r * 100)}" pathLength="${total}" stroke-dasharray="${total}" stroke-dashoffset="${total}"/>`;
+      }
+      attr(track.lastElementChild, "stroke-dashoffset", String(total - filled));
+      track.classList.toggle("complete", filled === total);
+    }
+
     /** 穴は確定した順に追加し、目印は狙いが変わった時だけ更新する。 */
-    function drawFoil({ markers, holes }) {
+    function drawFoil({ markers, holes, ring }) {
       if (drawnHoles < holes.length) {
         holeLayer.insertAdjacentHTML("beforeend", holes.slice(drawnHoles).map(({ x, y, depth, good }) =>
           `<circle class="vtc-hole${good ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depth]}"/>`).join(""));
@@ -265,6 +282,7 @@ export const holesView = {
       }
       if (drawnMarkers === markers) return;
       drawnMarkers = markers;
+      drawRing(ring);
       markerLayer.innerHTML = markers.map(({ x, y, next, current }) => {
         if (next) {
           return `<g class="vtc-target" transform="translate(${fixed(x)} ${fixed(y)})"><rect x="${-TARGET / 2}" y="${-TARGET / 2}" width="${TARGET}" height="${TARGET}" transform="rotate(45)"/><circle class="vtc-ideal" r="${HOLE_R.small}"/></g>`;

@@ -72,9 +72,11 @@ function versusSummary(ctrl, spots, ok) {
     add(item, name, pack, onclick) {
       const segment = el("i", { style: { background: flavorColor(item.id) } });
       const count = el("b");
+      // 5種以上の小さな札にはミックス名の短い呼び名を使う。棚と読み上げは正式名。
+      const short = item.id === "double_apple" ? "アップル" : FLAVORS[item.id]?.label || name;
       const entry = el("button", { type: "button", hidden: true, "aria-pressed": "false",
         dataset: { test: "vt-mix-entry-" + item.id }, onclick,
-      }, [pack.cloneNode(true), el("span", name), count]);
+      }, [pack.cloneNode(true), el("span.vtc-mix-name", name), el("span.vtc-mix-short", { text: short, "aria-hidden": "true" }), count]);
       bar.append(segment);
       list.append(entry);
       return { segment, count, entry };
