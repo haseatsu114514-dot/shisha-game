@@ -1,12 +1,12 @@
 // 着せ替え済みの一台を撮影する。背景と装備名の表示はこの画面だけの設定。
 import { el } from "../../core/util.js";
 import { imgFileUrl } from "../../core/img-file.js";
-import { RIG_SKINS, ownsSkin } from "../../core/tool-skins.js";
+import { RIG_SKINS, TOOL_SERIES, ownsSkin } from "../../core/tool-skins.js";
 import {
   IMAGE_DOWNLOAD_STARTED, X_IMAGE_HINT, buildShareText, canShareImageFile, canvasToBlob,
   exportFilename, loadImage, saveImageBlob, shareImageBlob, shareImageOnX,
 } from "../../core/share-image.js";
-import { LOCATIONS, SWATCH_COLS, photoKit, photoProps, paintPhoto } from "./shisha-photo.js";
+import { LOCATIONS, SWATCH_COLS, TIP_WINDOW, photoKit, photoProps, paintPhoto } from "./shisha-photo.js";
 
 const test = id => ({ test: "my-shisha-" + id });
 const glyph = path => el("span", { "aria-hidden": "true", html:
@@ -24,6 +24,7 @@ function thumbnail({ index }) {
 
 export function myShisha(owner, back) {
   const kit = photoKit(owner);
+  const tip = kit.mouthpiece;
   const card = el("canvas", {
     width: 1080, height: 1350, role: "button", tabindex: 0, "aria-pressed": "false", dataset: test("card"),
     onclick: zoom, onkeydown: event => {
@@ -63,16 +64,60 @@ export function myShisha(owner, back) {
   const toggle = el("button.vt-ms-labels", { type: "button", dataset: test("labels"), onclick: () => {
     if (!busy) { labels = !labels; render(); }
   } }, [el("i", { "aria-hidden": "true" }), "装備名"]);
+  const inspect = tip && el("button.vt-ms-inspect", {
+    type: "button", dataset: test("mouthpiece"), "aria-haspopup": "dialog", onclick: openDetail,
+  }, [
+    "マウスピース", el("b", tip.name),
+    glyph('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>'),
+  ]);
   const root = el("section.vt-my-shisha", { dataset: { test: "my-shisha" }, "aria-label": "マイシーシャ" }, [
     el("div.vt-ms-head", [
-      el("button", { type: "button", dataset: test("close"), onclick: () => picker.isConnected ? closeGallery() : back() }, ["‹ 持ち物"]),
+      el("button", { type: "button", dataset: test("close"), onclick: exit }, ["‹ 持ち物"]),
       el("b", "マイシーシャ"), toggle,
     ]),
-    el("div.vt-ms-view", [viewport, loading, retry]),
+    el("div.vt-ms-frame", [el("div.vt-ms-view", [viewport, loading, retry]), inspect]),
     el("div.vt-ms-scenes", { role: "group", "aria-label": "撮影背景" }, scenes),
     status,
     el("div.vt-ms-actions", [save, share, post]),
   ]);
+
+  let detail;
+  function exit() {
+    if (detail) closeDetail();
+    else if (picker.isConnected) closeGallery();
+    else back();
+  }
+
+  function closeDetail() {
+    detail.remove();
+    detail = null;
+    for (const child of root.children) child.inert = false;
+    inspect.focus({ preventScroll: true });
+  }
+
+  function openDetail() {
+    if (!tip || busy || detail) return;
+    const series = TOOL_SERIES.find(set => set.mouthpiece === tip.id);
+    const source = tip.from ? "交流の贈り物" : series ? series.name + "シリーズ" : "シーシャくじ";
+    const close = el("button", { type: "button", dataset: test("detail-close"), onclick: closeDetail }, ["閉じる"]);
+    detail = el("div.vt-ms-detail", {
+      role: "dialog", "aria-modal": "true", "aria-label": "装備中のマウスピース", dataset: test("detail"),
+      onclick: event => { if (event.target === detail) closeDetail(); },
+      onkeydown: event => {
+        if (event.key === "Escape") { event.stopPropagation(); closeDetail(); }
+        if (event.key === "Tab") { event.preventDefault(); close.focus(); }
+      },
+    }, [
+      el("div", [
+        el("small", "マウスピース　／　装備中"),
+        el("img", { src: tip.rest, alt: tip.name, draggable: "false" }),
+        el("b", tip.name), el("span", source), close,
+      ]),
+    ]);
+    for (const child of root.children) child.inert = true;
+    root.append(detail);
+    close.focus({ preventScroll: true });
+  }
 
   const picker = el("section.vt-ms-picker", { "aria-label": "撮影背景", onkeydown: event => {
     if (event.key === "Escape") { event.stopPropagation(); closeGallery(); }
@@ -121,6 +166,7 @@ export function myShisha(owner, back) {
   function updateButtons() {
     save.disabled = post.disabled = share.disabled = busy || !blob;
     for (const control of [toggle, ...scenes]) control.disabled = busy;
+    if (inspect) inspect.disabled = busy;
   }
 
   function hint() {
@@ -135,6 +181,11 @@ export function myShisha(owner, back) {
     const scale = Math.min(box.width / card.width, box.height / card.height);
     const x = event?.detail ? (event.clientX - box.left - box.width / 2) / (scale * card.width) : 0;
     const y = event?.detail ? (event.clientY - box.top - box.height / 2) / (scale * card.height) : 0;
+    if (labels && tip && !viewport.classList.contains("zoom")) {
+      const dx = (x + .5) * card.width - TIP_WINDOW.x;
+      const dy = (y + .5) * card.height - TIP_WINDOW.y;
+      if (Math.hypot(dx, dy) <= TIP_WINDOW.radius) return openDetail();
+    }
     const on = viewport.classList.toggle("zoom");
     card.setAttribute("aria-pressed", String(on));
     if (on) {

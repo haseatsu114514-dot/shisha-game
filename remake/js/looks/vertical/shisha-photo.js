@@ -21,25 +21,27 @@ export function photoKit(owner) {
   const rig = equippedRigId(owner);
   const skin = equippedSkin(owner, "rig") ?? RIG_SKINS[rig];
   const tongs = equippedSkin(owner, "tongs");
+  const mouthpiece = equippedSkin(owner, "mouthpiece");
   const gear = slot => DB.equipById[owner.equip[slot]]?.name ?? "標準";
   return {
-    name: skin.name, skin: skin.id, tongs: tongs?.id ?? "silver",
+    name: skin.name, skin: skin.id, tongs: tongs?.id ?? "silver", mouthpiece,
     parts: [
       ["本体", rigStageName(rig)], ["ホース", equippedSkin(owner, "hose")?.name ?? "標準"],
       ["ハガル", gear("bowl")], ["ハンドル", equippedHandleSkin(owner)?.name ?? "標準"],
-      ["ヒーマネ", gear("hms")], ["吸い口", equippedSkin(owner, "mouthpiece")?.name ?? "標準"],
+      ["ヒーマネ", gear("hms")], ["吸い口", mouthpiece?.name ?? "標準"],
       ["炭", gear("charcoal")], ["トング", tongs?.name ?? "銀"],
     ],
   };
 }
 
 export async function photoProps(owner, kit) {
-  const [portrait, tongs, logo] = await Promise.all([
+  const [portrait, tongs, logo, tip] = await Promise.all([
     rigPortrait(owner), loadImage(imgFileUrl(`tongs/table/${kit.tongs}.webp`)),
     loadImage(imgFileUrl("ui/ui_title_logo_rich.webp")).catch(() => null),
+    kit.mouthpiece && loadImage(kit.mouthpiece.rest),
     document.fonts?.ready,
   ]);
-  return { ...portrait, tongs, logo };
+  return { ...portrait, tongs, logo, tip };
 }
 
 function pool(ctx, x, y, rx, ry, color) {
@@ -102,7 +104,41 @@ function caption(ctx, kit, logo, { light, accent }, edge) {
   });
 }
 
-export function paintPhoto(canvas, kit, { rig, pixelsPerCm, tongs, logo }, theme, background, labels) {
+// 実寸の吸い口は卓上に残し、余白には正面の意匠だけを大きく写す。タップ判定も同じ円を使う。
+export const TIP_WINDOW = { x: 180, y: 466, radius: 132 };
+
+function tipWindow(ctx, tip, name, { light, accent }) {
+  const { x, y, radius } = TIP_WINDOW;
+  const ink = light ? "#302633" : "#fffaf5";
+  ctx.save();
+  ctx.translate(x, y);
+  const glow = ctx.createRadialGradient(-32, -49, 0, 0, 0, radius);
+  glow.addColorStop(0, "#fffaf3ed");
+  glow.addColorStop(1, light ? "#ffffff6e" : accent + "70");
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fillStyle = glow;
+  ctx.fill();
+  ctx.strokeStyle = light ? "#ffffffcc" : accent;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.save();
+  ctx.clip();
+  // 卓上と同じ原画を使い、下半分の接続部を円の下へ抜く。
+  ctx.shadowColor = "#17142755";
+  ctx.shadowBlur = 9;
+  ctx.shadowOffsetY = 6;
+  ctx.drawImage(tip, -76, -131, 152, 401);
+  ctx.restore();
+  pool(ctx, 0, 166, 219, 56, light ? "#fffaf1b0" : "#090515bb");
+  ctx.font = '700 33px "Suien Gothic", sans-serif';
+  ctx.textAlign = "center";
+  ctx.fillStyle = ink;
+  ctx.fillText(name, 0, 184, 298);
+  ctx.restore();
+}
+
+export function paintPhoto(canvas, kit, { rig, pixelsPerCm, tongs, logo, tip }, theme, background, labels) {
   const ctx = canvas.getContext("2d");
   const edge = labels ? 1102 : 1350;
   const floor = edge - 164;
@@ -126,6 +162,9 @@ export function paintPhoto(canvas, kit, { rig, pixelsPerCm, tongs, logo }, theme
   const cm = pixelsPerCm * h / rig.height;
   const tongWidth = 32 * cm, tongHeight = tongWidth * tongs.height / tongs.width;
   ctx.drawImage(tongs, 540 + 4 * cm - tongWidth / 2, floor + 4.4 * cm - tongHeight / 2, tongWidth, tongHeight);
-  if (labels) caption(ctx, kit, logo, theme, edge);
+  if (labels) {
+    caption(ctx, kit, logo, theme, edge);
+    if (tip) tipWindow(ctx, tip, kit.mouthpiece.name, theme);
+  }
   ctx.restore();
 }
