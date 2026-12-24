@@ -176,7 +176,9 @@ export async function checkMapActionLayout(page, spot, actionId) {
     await page.setViewportSize(viewport);
     // 親の外枠が先にリサイズされ、子の container query の寸法は前の画面幅のままのことがある。
     // 札の実寸が新しい幅・文字サイズに追いついてから、勝負と仕事の同寸・位置を厳密に比べる。
+    // 書体が届く前は代わりの書体で幅が変わり、320px では店名が「…」で省かれる。届いてから測る。
     await page.waitForFunction(({ width, height, actionId }) => {
+      if (document.fonts.status !== "loaded") return false;
       const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
       if (visualViewport.width !== width || visualViewport.height !== height || shell?.width !== width || shell.height !== height) return false;
       const action = document.querySelector(`[data-test="${actionId}"] .vt-map-cta-action`);
