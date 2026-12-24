@@ -3488,17 +3488,33 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-s
 }
 .vt-detail .shelf { filter: brightness(.88) saturate(.93); }
 .vt-detail .shelf.dusk { filter: brightness(.68) sepia(.16); }
-.vt-detail .lamp { mix-blend-mode: screen; opacity: calc(var(--peak) * .57); }
+/* 発光部とにじみを一緒に明暗させる。金属の傘は下側だけに光を落とす。 */
+.vt-detail .lamp {
+  --tint: 255 142 49;
+  mix-blend-mode: screen; opacity: calc(var(--power) * .64);
+}
+.vt-detail .lamp::after {
+  content: ""; position: absolute; inset: -22%; mix-blend-mode: screen;
+  background: radial-gradient(ellipse closest-side, rgb(var(--tint) / .47),
+    rgb(var(--tint) / .36) 23%, rgb(var(--tint) / .12) 53%, transparent);
+}
+.vt-detail .lamp-opal { --tint: 255 185 111; }
+.vt-detail .lamp-lantern { --tint: 255 150 55; }
+.vt-detail .lamp-reflector::after { inset: 43% 3% 9%; }
+/* ラーメン店では大きな傘が画面の左端にかかる。 */
+.vt-detail[data-detail^="noodles"] .lamp-reflector::after { inset: 44% 15% 18%; opacity: .58; }
+.vt-detail .lamp-aqua { --tint: 50 173 255; }
+.vt-detail .lamp-violet { --tint: 158 73 255; }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-detail .lamp[data-loaded] {
     animation: lamp-glow var(--period) ease-in-out var(--phase) infinite;
   }
 }
 @keyframes lamp-glow {
-  0%, 100% { opacity: calc(var(--peak) * .33); }
-  31% { opacity: var(--peak); }
-  60% { opacity: calc(var(--peak) * .48); }
-  74% { opacity: calc(var(--peak) * .68); }
+  0%, 100% { opacity: calc(var(--power) * .14); }
+  35% { opacity: min(1, var(--power) * 1.34); }
+  65% { opacity: calc(var(--power) * .52); }
+  78% { opacity: calc(var(--power) * .75); }
 }
 .vt-detail .mirrorball { filter: brightness(1.11) saturate(1.08); }
 /* 卓上の光を台詞の手前まで残す。 */

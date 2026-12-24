@@ -1,5 +1,5 @@
-// 原画の発光面を測った中心 x, y、発光部の幅（px）、光を重ねる最大の濃さ。
-// 取付金具や模様は描き足さず、同じ灯りの中だけに光を返す。
+// 原画の発光面を測った中心 x, y、発光部の幅（px）、店ごとの光の強さ。
+// 取付金具や模様は描き足さず、原画の光源に合わせる。
 const sign = [["opal", 815, 277, 17, .44], ["opal", 1076, 223, 17, .39]];
 const lights = {
   "kemurikusa.png": [
@@ -26,7 +26,7 @@ const lights = {
   ],
   "bg_ageha_shop.png": [
     ["opal", 689, 84, 15, .35], ["opal", 828, 48, 18, .30],
-    ["opal", 818, 126, 11, .32], ["opal", 960, 17, 19, .26], ["opal", 1037, 89, 16, .35],
+    ["opal", 818, 126, 11, .32], ["opal", 960, 17, 19, .21], ["opal", 1037, 89, 16, .35],
   ],
   "bg_steve_shop.png": [["reflector", 942, 139, 81, .54], ["opal", 1373, 108, 61, .41]],
   "bg_steve_shop_day.png": [["reflector", 844, 122, 71, .41], ["opal", 1225, 94, 54, .28]],
@@ -44,7 +44,7 @@ const lights = {
     ["lantern", 898, 170, 36, .48], ["lantern", 1078, 210, 30, .43], ["lantern", 776, 271, 13, .35],
   ],
   "bg_longlong_shop.png": [["lantern", 1182, 296, 49, .41], ["lantern", 875, 395, 24, .46]],
-  "bg_dubai_alley_cafe_night.png": [["tungsten", 795, 114, 28, .62]],
+  "bg_dubai_alley_cafe_night.png": [["tungsten", 795, 114, 28, .54]],
 };
 
 // Blender の正投影カメラの幅。端までの余白にガラスのにじみと傘の反射がある。
@@ -57,11 +57,11 @@ export function addShopLights(file, piece) {
   if (!lights[file]) return;
   // 小物が切り替わっても同じ電球は同じ明るさから続ける。
   const now = (document.timeline?.currentTime ?? 0) / 1000;
-  lights[file].forEach(([model, x, y, width, peak], i) => {
+  lights[file].forEach(([model, x, y, width, power], i) => {
     const size = width * field[model];
-    const bulb = piece("lamps/" + model, [x - size / 2, y - size / 2, size, size], "lamp");
-    const period = file === "bg_club_seam.png" ? 4.8 : 7.2 + (x % 13) * .31;
-    bulb.style.setProperty("--peak", peak);
+    const bulb = piece("lamps/" + model, [x - size / 2, y - size / 2, size, size], "lamp lamp-" + model);
+    const period = file === "bg_club_seam.png" ? 3.8 : 4.8 + (x % 13) * .13;
+    bulb.style.setProperty("--power", power);
     bulb.style.setProperty("--period", period + "s");
     bulb.style.setProperty("--phase", -((now + i * 2.17) % period) + "s");
   });
