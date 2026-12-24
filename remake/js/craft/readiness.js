@@ -13,6 +13,7 @@ import { audienceAssetUrls } from "./audience.js";
 import { craftStepSkinUrls } from "./skin.js";
 import { servedArt, swapArt } from "./served-art.js";
 import { rigModelName } from "../looks/vertical/craft/rig-model.js";
+import { coalHeroArt } from "../looks/vertical/craft/heat-tongs.js";
 
 const BASE = ["ui_temperature_frame.png", "bench_base.png", "ui_craft_panel.png", "ui_craft_button.png",
   "tournament_stand.png", "bowl_empty_silicone.png"];
@@ -43,7 +44,6 @@ const VERTICAL_PROPS = {
 };
 const VERTICAL_PREVIEW_ART = {
   mix: ["ui-scale"],
-  heat: ["craft-coal-hajime"],
   pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
 };
 function verticalCraftAssetUrls(step) {
@@ -52,6 +52,7 @@ function verticalCraftAssetUrls(step) {
   const artStep = ["care", "care1", "care2", "care3"].includes(step) ? "pull" : step;
   return [
     ...(VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
+    ...(artStep === "heat" ? Object.values(coalHeroArt()) : []),
     ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
   ];
 }

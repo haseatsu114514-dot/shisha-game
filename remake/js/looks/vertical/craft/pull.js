@@ -240,7 +240,7 @@ export const pullView = {
       const activate = () => {
         if (button.isConnected && !button.disabled && !button.closest("[inert]") && panel.craftStep === step) run();
       };
-      const button = el("button.vtc-bench-button", { type: "button", dataset: { test: "vt-pull-" + kind },
+      const button = el(`button.vtc-bench-button${kind === "stop" ? ".vtc-cta" : ""}`, { type: "button", dataset: { test: "vt-pull-" + kind },
         onclick: event => { if (!timed || event.detail === 0) activate(); } });
       // 判定はタップを離す前、指を置いた瞬間。キーボードと支援技術は click で同じ操作を行う。
       if (timed) button.addEventListener("pointerdown", event => {

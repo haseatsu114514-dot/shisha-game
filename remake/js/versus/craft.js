@@ -98,12 +98,12 @@ function coachFor(first, retry, final) {
   const lessonHelp = {
     water: lesson(first ? "「注ぐ」を長押しして、目盛りで離しましょうッ！" : "長押しで注いで、吸い心地を決めよう", [
       ["hold", first ? "「注ぐ」を長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
-      ["band", first ? "迷ったら、真ん中の「普通」を狙いましょう♪" : "水が多いほど吸い心地は重くなる"],
+      ["band", first ? "右の目盛りの「普通」を狙ってみましょう♪" : "水が多いほど吸い心地は重くなる"],
     ]),
     mix: lesson(mixTip, [
-      ["shelf", first ? "まずは味ですッ！ 棚の葉を押すと1g入ります" : "棚の葉を押すと1g入る"],
+      ["shelf", first ? "葉を押すと1g！ 入れた量は葉の右上に出ますッ！" : "葉を押すと1g。入れた量は右上の数字だ"],
       ["selected", first ? "＋と−で、合計12gにしてくださいね〜♪" : "＋と−で合計12gにしよう"],
-      ["summary", first ? "常連さんのひとことが、次の配合のヒントですよ〜♪" : mixTip],
+      ["ok", first ? "はかりが12gになったら「決定」ですッ！" : mixTip],
     ]),
     pack: lesson(first ? "詰め方に迷ったら、ノーマルですッ！" : "詰め方で吸い心地が変わるぞ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
@@ -111,7 +111,7 @@ function coachFor(first, retry, final) {
     ]),
     holes: lesson(first ? "針と目印が重なったら押して、金色で離しますッ！" : "目印で押して金色で離そう", [
       [["cards", "foil"], first ? "まずは穴の配置を選びますッ！ 穴が多いほど軽く吸えます" : "まずは配置を選ぼう。穴が多いほど軽く吸える"],
-      ["foil", first ? "針の先が、光るひし形に重なったら押しますよ〜♪" : "針の先が光るひし形と重なったら押そう"],
+      ["foil", first ? "配置を決めるとひし形が光りますッ！ 針が重なったら押してね♪" : "配置を決めたら、針と光るひし形が重なる瞬間に押そう"],
       ["poke", first ? "金色で離しましょうッ！ 押す長さをそろえるのがコツです" : "金色で離す。押す長さをそろえよう"],
     ]),
     heat: lesson(first ? "白く光ったらタッチですッ！" : "白く光った炭をタッチしよう", [
@@ -136,6 +136,11 @@ function coachFor(first, retry, final) {
     name: first ? "ココタン" : "はじめ",
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
     hint(id, step) {
+      if (id === "mix" && step?.rule?.total > 0) {
+        if (!first) return null; // 2戦目からは本編の不足量・温度の案内。
+        const left = step.rule.minimum - step.rule.total;
+        return left > 0 ? `あと${left}gで決定できますッ！` : "ぴったりですッ！ 入れ替えは−から♪";
+      }
       if (id === "holes" && step?.phase === "choose") return first ? "迷ったら真ん中の「普通」を選びましょうッ！" : "穴が多いほど軽く、少ないほど重くなるぞ";
       // 時計はゲーム内の時間。実際に雑念をよける秒数は本編タイマーの案内を使う。
       if (id === "timer" && step?.main && !step.disabled.start) {
