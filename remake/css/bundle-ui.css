@@ -1038,6 +1038,27 @@
   background: linear-gradient(90deg, transparent, var(--roll-gold));
 }
 .staff-roll-name::after { transform: rotate(180deg); }
+/* エキストラ出演。最後の店の絵の下で、掲載名を左右同じ幅で読めるようにする。 */
+.staff-roll-extras { width: min(100%, 560px); }
+.staff-roll-extras .staff-roll-no {
+  margin-bottom: 32px;
+  font-size: 31px;
+  letter-spacing: .14em;
+  text-indent: .14em;
+  white-space: nowrap;
+}
+.staff-roll-extras .staff-roll-no::before, .staff-roll-extras .staff-roll-no::after { width: 82px; }
+.staff-roll-extra-row { display: flex; gap: 26px; }
+.staff-roll-extra-row + .staff-roll-extra-row { margin-top: 19px; }
+.staff-roll-extra-row p {
+  flex: 1;
+  min-width: 0;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: .03em;
+  text-wrap: balance;
+}
 .staff-roll-theme p:nth-child(2) { color: var(--roll-pearl); font: 700 42px/1.35 var(--roll-serif); }
 .staff-roll-music { display: flex; flex-direction: column; align-items: center; gap: 28px; }
 .staff-roll-music > * { max-width: 100%; }
@@ -1113,8 +1134,8 @@
   top: 50%;
   width: min(1040px, calc(100% - 128px));
   translate: -50% -50%;
-  opacity: 0;
 }
+.staff-roll[data-mode="pages"] .staff-roll-track section:not(.on) { opacity: 0; }
 .staff-roll[data-mode="pages"] .staff-roll-credit { margin: 0; }
 .staff-roll[data-mode="pages"] .staff-roll-music { gap: 16px; }
 .staff-roll[data-mode="pages"] .on { opacity: 1; }

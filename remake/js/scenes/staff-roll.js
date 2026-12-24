@@ -198,15 +198,43 @@ function songCredits() {
   });
 }
 
-function sections(reduced) {
-  // 掲載を希望した人のクレジット表記だけを使う。来店時の名前では補わない。
-  const names = Object.values(FLOOR_EXTRAS).map(({ credit }) => typeof credit === "string" ? credit.trim() : "").filter(Boolean);
-  const extras = [];
-  const perPage = reduced ? 6 : names.length;
-  for (let i = 0; i < names.length; i += perPage) {
-    extras.push(creditBlock("extras", "エキストラ協力", names.slice(i, i + perPage)));
+// 出演承認済みの名簿から、本人が希望した掲載名だけを登録順に読む。
+// 今周回の来店履歴には依存せず、掲載名がない人のゲーム内名は使わない。
+function extraCredits(reduced) {
+  const names = Object.values(FLOOR_EXTRAS)
+    .map(({ credit }) => typeof credit === "string" ? credit.trim() : "").filter(Boolean);
+  const rows = [];
+  for (let i = 0; i < names.length;) {
+    const row = [names[i++]];
+    // 縦画面の片列には全角8字まで。長い名義と端数は一人で中央に置く。
+    if (i < names.length && row[0].length <= 8 && names[i].length <= 8) row.push(names[i++]);
+    rows.push(row);
   }
 
+  const blocks = [];
+  for (let i = 0; i < rows.length;) {
+    // 通常は一続き。静止画では最後の一人だけで改ページしないよう、残りを最大4行ずつに分ける。
+    const left = rows.length - i;
+    const count = reduced ? Math.ceil(left / Math.ceil(left / 4)) : left;
+    const page = [];
+    let lines = 0;
+    while (page.length < count) {
+      const row = rows[i];
+      const height = Math.ceil(row[0].length / 16);
+      if (reduced && page.length && lines + height > 7) break;
+      lines += height;
+      page.push(el("div.staff-roll-extra-row", row.map(name => el("p", name))));
+      i++;
+    }
+    blocks.push(el("section.staff-roll-extras", [
+      el("p.staff-roll-no", "エキストラ出演"),
+      ...page,
+    ]));
+  }
+  return blocks;
+}
+
+function sections(reduced) {
   // 動き軽減時は曲名と作者を一緒に区切る。長い一覧を1枚にすると上下が見切れる。
   function pages(spec, children, count) {
     if (!reduced) return [el(spec, children)];
@@ -260,7 +288,7 @@ function sections(reduced) {
     // 第1〜4章の縦マップ（#4888・#4890・#4917）。https://x.ai/legal/brand-guidelines
     creditBlock("images", "街の地図など一部の画像", ["Created with Grok"]),
     ...pages("section.staff-roll-licenses", STAFF_LICENSES.map(text => el("p", { text })), 2),
-    ...extras,
+    ...extraCredits(reduced),
     el("section.staff-roll-closing", [el("p", { text: STAFF_ROLL_CLOSING })]),
   ].filter(Boolean);
 }
