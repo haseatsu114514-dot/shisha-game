@@ -20,6 +20,7 @@ import { state, markMet, STAT_EN, timeOfDay, config, currentAutoSaveSource } fro
 import { on } from "../core/bus.js";
 import { applyStats, gainAffinity, addMoney, affinityLevel, earnSceneCompletion } from "../core/stats.js";
 import { setBg, syncRainSound, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
+import { needNow } from "../core/loading-prefetch.js";
 import { SE, playRainDrip, playSe, playBgm, preloadBgm, requestedBgm, duckBgm } from "../core/audio.js";
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
@@ -388,6 +389,7 @@ globalThis.document?.addEventListener?.("rotateguardchange", kickAuto);
 
 /** 場面転換の演出は最後まで待つ。ロード画面の判定には素材の取得とデコードだけを使う。 */
 function waitSceneAssets(task, owner = running, assets = task.assetsReady || task) {
+  needNow(assets); // 場面の台本・書体・背景・立ち絵がそろうまで、裏の先読みに回線を渡さない（#6012）
   const signal = owner.assetWait.signal;
   // 場面準備の通知は1秒を超えた時だけ出す（2026-12-07 オーナー指摘: ゲーム開始直後に一瞬だけ出るのが気になる）
   const loaded = withSceneLoading(assets, "場面を準備しています…", { signal, test: "vn-loading", delayMs: 1000 });

@@ -109,6 +109,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
         image.src = url;
       }),
       loadingPrefetch: { warm: (_key, prepare) => Promise.resolve().then(prepare).then(Boolean, () => false) },
+      lineFree: () => null, needNow: (load) => load,
     },
   };
   await module.link((specifier) => {
@@ -225,6 +226,7 @@ const storeRequests = (requested) => requested.filter((u) => STORE_URLS.includes
       state: { chapter },
       document: { documentElement: { dataset: { uiTheme: 'smoke-purple' } } },
       uiThemeFrame: theme => theme === 'smoke-purple' ? frame : 'wrong-frame',
+      savedGameJobs: () => assert.fail('a running game does not prepare another resume'),
       loadVnFonts: async () => calls.push('fonts'),
       loadDeferredDialogues: async () => calls.push('dialogue'),
       warmUiArt: async () => calls.push('ui'),
@@ -235,7 +237,7 @@ const storeRequests = (requested) => requested.filter((u) => STORE_URLS.includes
     assert(calls.includes(frame), 'title prepares the selected dialogue frame');
     assert.deepEqual(calls.slice(0, 2), ['fonts', 'dialogue'], 'the first conversation comes before art for later scenes');
     assert(!calls.includes('ui'), 'map art and store logos wait for the map');
-    assert.equal(calls.filter(u => u.startsWith('bg_')).length, chapter === 1 ? 3 : 0);
+    assert.equal(calls.filter(u => u.startsWith('bg_')).length, chapter === 1 ? 2 : 0);
     calls.length = 0;
     ctx.warmInBackground = (jobs, options) => warmInBackground(jobs, {
       ...options, yieldTask: async () => { ctx.state = { chapter: 5 }; },

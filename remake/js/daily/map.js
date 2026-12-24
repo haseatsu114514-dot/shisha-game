@@ -4,7 +4,8 @@ import { bindDestinations, portraitOnly } from "../core/portrait-mode.js";
 import { el, yen } from "../core/util.js";
 import { bgUrl, sceneBg, faceIconUrl } from "../core/data.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { showScreen, setBg, retire, uiArtReady, storeLogosReady, imageReady, toast, withSceneLoading } from "../core/ui.js";
+import { showScreen, setBg, retire, uiArtReady, storeLogosReady, warmUiArt, imageReady, toast, withSceneLoading } from "../core/ui.js";
+import { lineFree } from "../core/loading-prefetch.js";
 import { cueTransition } from "../core/transitions.js";
 import { trainRide } from "../core/scene-motions.js";
 import { TRAIN_ICON_SVG } from "../core/train-icon.js";
@@ -20,11 +21,12 @@ import { isRainy, tomorrowForecast, weatherOf } from "./weather.js";
 import { portraitInfo } from "../core/data.js";
 import { spotVisible, spotAvailability, freeGuide as isFreeGuide } from "./spot-access.js";
 import { spotPeople } from "./spot-people.js";
-import { hasStoreLogo, storeLogo } from "../core/store-logos.js";
+import { hasStoreLogo, storeLogo, storeLogoPinUrl } from "../core/store-logos.js";
 import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-reveals.js";
-import { createMapFacilityIcon, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
+import { createMapFacilityIcon, facilityIconUrl, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
 import { STATION_FARE, WALK_HOME_STAMINA, stationDestinations, prepareStationTrip, stationArrival } from "./station-travel.js";
 import { tallMapUrl, otherTimeMapUrl, osuStationMapFile } from "./map-art.js";
+import { mapArtFor } from "./next-map.js";
 
 const DESTINATION_TYPES = {
   rest: "home", kannon: "temple", c_station: "shisha", ch2_c_station: "shisha", shishark: "shisha",
@@ -178,6 +180,26 @@ function backgroundOf(region, time) {
   return url;
 }
 
+const spotsOf = (region) => !region ? allSpots() : typeof region.spots === "function" ? region.spots() : region.spots;
+
+/** 看板の絵は、店のロゴか施設の絵のどちらか。行けない所・名前を伏せた所には出さない。 */
+function signArt(s, category) {
+  if (category === "locked" || category === "unknown") return {};
+  const facility = hasFacilityIcon(s.id, s.facilityIcon), logoId = s.storeLogo || s.id;
+  const preferLogo = s.id === "trpg_bar" || ACTIVITY_SIGNS.has(category) && document.documentElement?.dataset.vt === "on";
+  return (preferLogo || !facility) && hasStoreLogo(logoId) ? { logoId } : { facility };
+}
+
+/** この地図に出る看板と、店にいる人の顔の絵。 */
+function signArtUrls({ guide, visitBlock, ...opts }) {
+  return spotsOf(regionOf(opts)).filter(spotVisible).flatMap(s => {
+    const locked = spotAvailability(s, { guide, visitBlock }).why === "locked";
+    const { logoId, facility } = signArt(s, destinationType(s, locked, knowsOwner(s)));
+    return [logoId ? storeLogoPinUrl(logoId) : facility && facilityIconUrl(s.id, s.facilityIcon),
+      ...(locked ? [] : spotPeople(s, { visitBlock })).map(p => p.known && faceIconUrl(p.id))];
+  });
+}
+
 /**
  * @param opts.notice   上部に出す一言（「今夜は約束がある」など）
  * @param opts.reminder 右下の「今日はどうする？」に添える一言（心得の盤の組み直しの期限など。ピンに重ならない所に出す）
@@ -195,9 +217,14 @@ function backgroundOf(region, time) {
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
   const url = backgroundOf(regionOf(opts), timeOfDay());
+  // 縦の地図で待つのは、この地図に出る絵だけ。ほかの章の店ロゴやスロットの絵は、地図がそろってから裏で読む（#6012）。
+  const art = portraitOnly() ? [...new Set([tallMapUrl(url), ...signArtUrls(opts)])].filter(Boolean) : null;
+  const artReady = art?.map(u => imageReady(u, 1800, { now: true }));
   const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
   const backdrop = setBg(url, { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
-  const assets = Promise.all([uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true }), backdrop.assetsReady]);
+  const assets = Promise.all([...(artReady || [uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true })]),
+    backdrop.assetsReady]);
+  if (art) void warmUiArt();
   // 縦画面の覆いは、この印のある待ちの間は前の背景（前の時間帯の地図など）を出さない（VMC03）
   await Promise.all([backdrop, withSceneLoading(assets, "マップを準備しています…", { test: "map-loading" })]);
   lastBackdrop = url;
@@ -218,12 +245,16 @@ let nextMapsRun = 0;
 function warmNextMaps(url) {
   const other = otherTimeMapUrl(url);
   if (!other) return;
-  const portrait = document.documentElement?.dataset.vt === "on";
-  const urls = [...new Set([other, portrait ? tallMapUrl(other) : ""])].filter((u) => u && !imageReady.isReady(u));
+  // 縦の地図は天気でも替わる。夜の次は、明日の空模様の昼の絵。隣町にいた夜は地元へ帰って寝る（#6012）
+  const { day, slot, flags } = state;
+  const next = mapArtFor(state, slot < 1 ? { slot: 1 }
+    : { day: day + 1, slot: 0, ...(flags?._ch2_region === "widehanga" ? { region: "home" } : {}) });
+  const urls = (next.length ? next : [other]).filter((u) => !imageReady.isReady(u));
   if (!urls.length) return;
   const run = ++nextMapsRun;
   const warm = async () => {
     for (const u of urls) {
+      await lineFree();
       if (run !== nextMapsRun) return;
       await imageReady(u, null);
     }
@@ -301,7 +332,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
     let region = regionOf({ regions, regionId });
-    const mapSpots = () => region ? typeof region.spots === "function" ? region.spots() : region.spots : allSpots();
+    const mapSpots = () => spotsOf(region);
     updateHud();
     // 行き先の判定・移動は共通。縦では看板と案内の値・操作だけを渡す。
     const destinations = portraitOnly() ? new Map() : null;
@@ -420,6 +451,8 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
           while (active() && (foregroundLoads > 0 || warmImage)) {
             await (foregroundLoads > 0 ? waitForegroundIdle() : warmImage);
           }
+          const busy = lineFree();
+          if (busy) await busy;
           if (!active()) break;
           if (imageReady.isReady?.(url)) continue;
           // タイムアウト後も通信は続くため、実際に読み込みが終わるまで次の画像は開始しない。
@@ -689,13 +722,10 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
       const known = knowsOwner(s);
       const category = destinationType(s, locked, known);
       const activitySign = ACTIVITY_SIGNS.has(category);
-      const artVisible = category !== "locked" && category !== "unknown";
-      const hasFacility = hasFacilityIcon(s.id, s.facilityIcon);
+      const art = signArt(s, category);
       const people = locked ? [] : spotPeople(s, { visitBlock });
-      const preferLogo = s.id === "trpg_bar" || activitySign && portraitMap();
-      const logoId = s.storeLogo || s.id;
-      const logo = artVisible && (preferLogo || !hasFacility) && hasStoreLogo(logoId) ? storeLogo(logoId, { width: 82, height: 46, mapPin: !!destinations }) : null;
-      const facility = artVisible && hasFacility && !logo ? createMapFacilityIcon(s.id, s.facilityIcon) : null;
+      const logo = art.logoId ? storeLogo(art.logoId, { width: 82, height: 46, mapPin: !!destinations }) : null;
+      const facility = art.facility ? createMapFacilityIcon(s.id, s.facilityIcon) : null;
       const hidane = s.boardOnly && growthEnabled() ? hidaneTotal() : 0;
       // 灯した授業を相談できる店（SBD141）: 看板の左に「相談」の吹き出し。右上の「!」・火種の数、上の顔とは別の場所に置く
       const lessons = locked ? [] : spotLessons(s);
@@ -777,7 +807,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         if (pin.hidden) freshPins.push({ btn: pin, spot: s });
         continue;
       }
-      const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${hasFacility && !logo ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
+      const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${!logo && hasFacilityIcon(s.id, s.facilityIcon) ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
         style: { left: `${s.x}%`, top: `${s.y}%` },
         ...(objective ? { "data-objective": objective.label, "data-objective-order": objective.order } : {}),
         dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: category, storeSign: !!logo || activitySign },

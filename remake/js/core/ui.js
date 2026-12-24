@@ -23,7 +23,7 @@ import { uiThemeFrame } from "./ui-theme.js";
 import { withLoadingNotice } from "./module-loading.js";
 import { withLoading, comicLoadingRequired } from "./loading.js";
 import { LOADING_FLAVORS } from "./loading-flavors.js";
-import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
+import { lineFree, loadingPrefetch, needNow, prepareImage } from "./loading-prefetch.js";
 
 import { CLOUD_SAVE_SESSION_KEY, cardSession, pendingBackup, needsGuide, guidePending } from "./backup-status.js";
 export { CLOUD_SAVE_SESSION_KEY };
@@ -153,8 +153,9 @@ const expiredImageWaits = new WeakMap(); // 同じ通信に対し、使い切っ
 const expiredUnscaledImageWaits = new WeakMap();
 const setUnscaledTimeout = globalThis.setTimeout?.bind(globalThis);
 
-/** 画像を読み込み＋デコードし終えるまで待つ（最大 ms）。成功時 true、失敗・時間切れは false。 */
-export function imageReady(url, ms = 1500, { keep = false, pin = false, unscaled = false } = {}) {
+/** 画像を読み込み＋デコードし終えるまで待つ（最大 ms）。成功時 true、失敗・時間切れは false。
+ *  now: いま出す画面の絵。先読みより先に通し、待つ上限を過ぎても届くまでは次の先読みを始めさせない（#6012）。 */
+export function imageReady(url, ms = 1500, { keep = false, pin = false, unscaled = false, now = false } = {}) {
   if (!url) return Promise.resolve(false);
   let entry = bgReady.get(url);
   if (entry) { bgReady.delete(url); bgReady.set(url, entry); }
@@ -173,6 +174,7 @@ export function imageReady(url, ms = 1500, { keep = false, pin = false, unscaled
         resolve(true);
       });
       i.onerror = () => { bgReady.delete(url); entry.image = null; resolve(false); };
+      if (now) i.fetchPriority = "high";
       i.src = url;
     });
   } else {
@@ -183,6 +185,7 @@ export function imageReady(url, ms = 1500, { keep = false, pin = false, unscaled
     }
   }
   const p = entry.promise;
+  if (now && !entry.done) needNow(p);
   if (ms === null) return p; // explicit retry: observe this transfer until it settles
   // 倍速で先読みの待ち時間を使い切っても、実時間で待つ指定は同じ画像の取得を待てる。
   const expiredWaits = unscaled ? expiredUnscaledImageWaits : expiredImageWaits;
@@ -231,7 +234,7 @@ let uiStoresDone = false;
 export function warmStoreLogos() {
   if (!uiStores) {
     const urls = [...new Set(allStoreLogoUrls())];
-    uiStores = Promise.all(urls.map((u) => loadingPrefetch.warm(u, () => prepareImage(u, { timeoutMs: 15000 }))))
+    uiStores = Promise.all(urls.map((u) => loadingPrefetch.warm(u, async () => { await lineFree(); return prepareImage(u, { timeoutMs: 15000 }); })))
       .then(() => { uiStoresDone = true; });
   }
   return uiStores;
@@ -264,6 +267,7 @@ function warmCoreArt() {
     const worker = async () => {
       let ok = true;
       while (index < urls.length) {
+        await lineFree(deadline - Date.now());
         const remaining = deadline - Date.now();
         if (remaining <= 0) return false;
         const url = urls[index++];
@@ -344,8 +348,8 @@ export function setBg(url, {
   const revision = ++bgRevision;
   const assetTimeout = mapBackdrop ? 1800 : 15000;
   bgAssetsReady = Promise.all([
-    ...sceneImages.map((u) => imageReady(u, assetTimeout, { unscaled: unscaledBgWait })),
-    ...ready.map((u) => imageReady(u, assetTimeout)),
+    ...sceneImages.map((u) => imageReady(u, assetTimeout, { unscaled: unscaledBgWait, now: true })),
+    ...ready.map((u) => imageReady(u, assetTimeout, { now: true })),
   ]);
   bgTask = Promise.all([curtain?.covered, bgAssetsReady]).then(([, loaded]) => {
     if (bgRevision !== revision) return; // 待っている間に別の背景が指定された
@@ -639,7 +643,7 @@ async function waitForChapterAssets(task) {
 
 // 省データ時は第1章を先読みしない。NEW GAME の暗転や再読込時の起動画面より手前に出す。
 export function withFirstChapterLoading(task) {
-  const ready = waitForChapterAssets(task);
+  const ready = needNow(waitForChapterAssets(task));
   const label = "本編を読み込んでいます…";
   if (!document.querySelector(".title-start-fade, #boot:not(.done)")) return withSceneLoading(ready, label);
   const notice = el("div.vn-loading", { role: "status", text: label, dataset: { test: "chapter-loading" },
@@ -653,7 +657,7 @@ export function withFirstChapterLoading(task) {
  * 自動操作のブラウザでは従来どおり、0.5秒を超えたときだけ小さな表示を出す。
  */
 export function withChapterLoading(load, label) {
-  const prepare = () => waitForChapterAssets(load());
+  const prepare = () => needNow(waitForChapterAssets(load()));
   if (!comicLoadingRequired()) return withSceneLoading(prepare(), label);
   return withLoading(prepare, { label, fixed: true, flavors: LOADING_FLAVORS });
 }

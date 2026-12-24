@@ -12,15 +12,16 @@ import { on } from "./core/bus.js";
 import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm, toast, withFirstChapterLoading, withSceneLoading } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, peekResumeSaveEntry, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
-import { holdSeWarm, preloadBgm, unlockAudio } from "./core/audio.js";
+import { shareLine, preloadBgm, unlockAudio } from "./core/audio.js";
 import { applyUiTheme, uiThemeFrame } from "./core/ui-theme.js";
 import { initLook, migrateLook, normalizeLook } from "./core/look.js";
 import { installLooks, loadLookScenes } from "./looks/index.js";
 import { withMinigameStyles } from "./minigames/minigame-styles.js";
 import { installRotateGuard } from "./core/rotate-guard.js";
 import { imgFileUrl } from "./core/img-file.js";
-import { warmInBackground } from "./core/loading-prefetch.js";
+import { lineFree, needNow, warmInBackground } from "./core/loading-prefetch.js";
 import { loadVnFonts } from "./core/vn-fonts.js";
+import { mapArtFor } from "./daily/next-map.js";
 import { withLoading, comicLoadingRequired } from "./core/loading.js";
 import { LOADING_FLAVORS } from "./core/loading-flavors.js";
 import { vnTest, enableSeenLinePersistence, enableLogReload, tapAdvance } from "./vn/engine.js";
@@ -116,6 +117,7 @@ export async function boot() {
   document.body.classList.toggle("reduce-shake", !!cfg.reduceShake);
   const growthParam = new URLSearchParams(location.search).get("growth");
   if (growthParam === "1" || growthParam === "0") setGrowthPreview(growthParam === "1");
+  shareLine({ lineFree, needNow }); // 効果音・曲の読み込みは、いま要る絵や台本に回線を譲る
   // 自動再生制限: 最初の操作で音を解禁（以後も操作のたびに保険で呼ぶ・軽い）
   window.addEventListener("pointerdown", unlockAudio);
   window.addEventListener("keydown", unlockAudio);
@@ -165,6 +167,7 @@ export async function boot() {
     // タイトル曲の先読みは、起動に必要な通信と競合しないように最後に始める。
     // 解説を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
     if (titleNext) void preloadBgm("title");
+    else if (peekResumeOnBoot()) void warmInBackground(savedGameJobs()); // すぐ続きへ進む時は、この画面を閉じるまでの間に読み始める
     titleReady?.();
   }, { label: "ゲームを準備しています…", ...bootOptions });
   // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は中断用の控えだけを書く（core/state.js useBedtimeSaves）。
@@ -245,7 +248,17 @@ function loadBehindTitle(titleReady) {
   // どちらも、失敗したら使う時（行を押した時・章に入る時）に読み直す
   const chapter = titleReady.then(() => import("./chapters/ch1.js")).catch(() => {});
   const loading = load().catch(() => {});
-  holdSeWarm(Promise.all([loading, chapter]));
+  needNow(Promise.all([loading, chapter]));
+}
+
+const SAVED_CHAPTERS = { 2: () => import("./chapters/ch2.js"), 3: () => import("./chapters/ch3.js"), 4: () => import("./chapters/ch4.js"), 5: () => import("./chapters/ch5.js") };
+
+/** 「つづきから」で最初に要る物（その章のコードと、地図の絵）。押してから読むと、暗い背景に看板だけの地図がしばらく続いていた（#6012）。 */
+function savedGameJobs() {
+  const save = peekResumeSaveEntry()?.data;
+  if (!save?.day) return [];
+  const chapter = SAVED_CHAPTERS[save.chapter];
+  return [...(chapter ? [{ light: true, run: chapter }] : []), ...mapArtFor(save).map(url => () => imageReady(url, null))];
 }
 
 /** タイトルを見ている間に、日常でよく出る絵を裏で読んでおく（初めて出る場面で絵が遅れないように） */
@@ -256,6 +269,7 @@ async function warmUp() {
   // Foreground scene entry already requests its own fonts/data/images. Speculation
   // must yield before each job, and stop if START/LOAD changes its owner.
   const jobs = [
+    ...(owner ? [] : savedGameJobs()), // タイトルでは、続きの物から
     // 第1章のモジュールも先読みする（「はじめから」を押した時に読み込み待ちでタイトルが残らないように。#4804）
     // 小さいデータの2件は light: 省データ（saveData）でも先読みする（#5636・2026-12-19 オーナー再確認）。
     // 画像の先読みは省データでは止める。先読みが落ちても、各入口が自分で読み込む（core/ui.js・chapters/ch3.js）。
@@ -269,7 +283,8 @@ async function warmUp() {
     () => import("./craft/skin.js").then(m => m.warmCraftStyleImages()),
   ];
   if (chapter === 1) {
-    const bgs = ["bg_osu_map_day", "bg_tonari_inside_day", "bg_home_day"];
+    // 最初の地図の絵は、手ほどきを終えた所で読む（chapters/ch1.js）
+    const bgs = ["bg_tonari_inside_day", "bg_home_day"];
     jobs.push(...bgs.map(bg => () => imageReady(bgUrl(bg), 8000)));
   }
   // Cinema/tournament data and distant chapter art remain demand-loaded at their
