@@ -1324,12 +1324,12 @@
 }
 .vt-ms-frame {
   display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0;
-  & .vt-ms-inspect {
-    display: flex; gap: 10px; align-items: center; justify-content: center;
-    justify-self: center; padding-inline: 12px; color: #ffdf84; font-size: 13px;
-  }
-  & .vt-ms-inspect b { font-size: 16px; color: #fff; }
-  & .vt-ms-inspect svg { width: 19px; height: 19px; }
+}
+.vt-ms-tools {
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+  & button { display: flex; gap: 7px; align-items: center; padding-inline: 8px; font-size: 14px; }
+  & button + button::before { content: ""; height: 16px; width: 1px; margin-right: 12px; background: #a584bc; }
+  & svg { width: 18px; height: 18px; color: #ffdf84; }
 }
 .vt-ms-detail {
   position: absolute; inset: 0; z-index: 1; display: grid; place-items: center;
@@ -1341,11 +1341,30 @@
     background: radial-gradient(ellipse 72% 46% at 50% 37%, #bca8d7, #593574 64%, #26163e);
     box-shadow: 0 20px 40px #080218aa;
   }
-  & small { color: #ffdf87; font-size: 14px; letter-spacing: .06em; }
+  & > div small { color: #ffdf87; font-size: 14px; letter-spacing: .06em; }
   & img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 7px 9px #0a021b73); }
   & b { font-size: 24px; font-weight: 900; }
   & span { color: #ebdafa; font-size: 14px; }
-  & button { margin-top: 15px; width: 80%; color: #2a1443; background: #ffe183; clip-path: var(--menu-cut); }
+  & > div button { margin-top: 15px; width: 80%; color: #2a1443; background: #ffe183; clip-path: var(--menu-cut); }
+}
+.vt-ms-editor {
+  align-self: start; margin-top: 6%; max-height: 95%; width: 92%; padding: 16px;
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  display: grid; grid-template-columns: 64px 1fr; gap: 13px;
+  border-radius: 12px; border: 1px solid #987baf; background: #26163e;
+  & b, & small, & label:has([type="checkbox"]) { grid-column: 1/-1; }
+  & b { font-size: 19px; color: #ffdf87; }
+  & small { color: #decfea; line-height: 1.5; }
+  & label { display: grid; gap: 5px; align-items: center; min-width: 0; font-size: 14px; }
+  & input[type="text"] {
+    width: 100%; height: 44px; padding: 8px; border-radius: 5px; border: 1px solid #9b7eb8;
+    font: 600 18px var(--gothic); background: #170f29; color: white; user-select: text; -webkit-user-select: text;
+  }
+  & label:has([type="checkbox"]) { grid-template-columns: auto 1fr; gap: 10px; min-height: 36px; }
+  & input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: #ffde7b; }
+  & > div { grid-column: 1/-1; display: flex; gap: 12px; }
+  & button { flex: 1; border-radius: 6px; background: #4e386b; }
+  & button:last-child { color: #2a1443; background: #ffe183; }
 }
 .vt-ms-view {
   position: relative; display: grid; place-items: center; margin-inline: 3%; min-height: 0;

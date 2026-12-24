@@ -1,12 +1,14 @@
-// 着せ替え済みの一台を撮影する。背景と装備名の表示はこの画面だけの設定。
+// 着せ替え済みの一台を撮影する。背景とカードの編集はこの画面だけの設定。
 import { el } from "../../core/util.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { cleanOwnName } from "../../core/recipe-book.js";
 import { RIG_SKINS, TOOL_SERIES, ownsSkin } from "../../core/tool-skins.js";
 import {
   IMAGE_DOWNLOAD_STARTED, X_IMAGE_HINT, buildShareText, canShareImageFile, canvasToBlob,
   exportFilename, loadImage, saveImageBlob, shareImageBlob, shareImageOnX,
 } from "../../core/share-image.js";
-import { LOCATIONS, SWATCH_COLS, TIP_WINDOW, photoKit, photoProps, paintPhoto } from "./shisha-photo.js";
+import { LOCATIONS, SWATCH_COLS, photoKit, photoProps, paintPhoto } from "./shisha-photo.js";
+import { cardFonts, TIP_WINDOW } from "./shisha-card.js";
 
 const test = id => ({ test: "my-shisha-" + id });
 const glyph = path => el("span", { "aria-hidden": "true", html:
@@ -25,6 +27,7 @@ function thumbnail({ index }) {
 export function myShisha(owner, back) {
   const kit = photoKit(owner);
   const tip = kit.mouthpiece;
+  let design = kit.design;
   const card = el("canvas", {
     width: 1080, height: 1350, role: "button", tabindex: 0, "aria-pressed": "false", dataset: test("card"),
     onclick: zoom, onkeydown: event => {
@@ -43,7 +46,9 @@ export function myShisha(owner, back) {
   const share = el("button.vt-ms-share", { type: "button", dataset: test("share"), hidden: true, text: "シェア", onclick: () => send("share") });
   const post = el("button.vt-ms-x", { type: "button", dataset: test("x"), text: "Xで共有", onclick: () => send("x") });
   const available = LOCATIONS.filter(theme => !theme.skin || ownsSkin(owner, theme.skin));
-  let theme = available.find(scene => scene.skin === kit.skin) ?? available[0];
+  // 見本で別の台の背景を使った場合も、所持しているものから選ぶ。
+  let theme = available.find(scene => scene.material === design.backdrop)
+    ?? available.find(scene => scene.skin === kit.skin) ?? available[0];
   let labels = true, busy = false, version = 0;
   let props, blob, text;
   const count = `${available.length}/${LOCATIONS.length}`;
@@ -63,25 +68,35 @@ export function myShisha(owner, back) {
   const scenes = [arrow("prev", "前の背景", -1), gallery, arrow("next", "次の背景", 1)];
   const toggle = el("button.vt-ms-labels", { type: "button", dataset: test("labels"), onclick: () => {
     if (!busy) { labels = !labels; render(); }
-  } }, [el("i", { "aria-hidden": "true" }), "装備名"]);
-  const inspect = tip && el("button.vt-ms-inspect", {
-    type: "button", dataset: test("mouthpiece"), "aria-haspopup": "dialog", onclick: openDetail,
+  } }, [el("i", { "aria-hidden": "true" }), "カード"]);
+  const edit = el("button", {
+    type: "button", dataset: test("edit"), "aria-haspopup": "dialog", onclick: openEditor,
   }, [
-    "マウスピース", el("b", tip.name),
+    glyph('<path d="M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1ZM14 6l4 4"/>'), "カード編集",
+  ]);
+  const part = tip ? "マウスピース" : "トング";
+  const inspect = el("button", {
+    type: "button", dataset: test(tip ? "mouthpiece" : "tongs"), "aria-haspopup": "dialog",
+    "aria-label": part + "「" + kit.sampleName + "」を拡大", onclick: openDetail,
+  }, [
     glyph('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>'),
+    part,
   ]);
   const root = el("section.vt-my-shisha", { dataset: { test: "my-shisha" }, "aria-label": "マイシーシャ" }, [
     el("div.vt-ms-head", [
       el("button", { type: "button", dataset: test("close"), onclick: exit }, ["‹ 持ち物"]),
       el("b", "マイシーシャ"), toggle,
     ]),
-    el("div.vt-ms-frame", [el("div.vt-ms-view", [viewport, loading, retry]), inspect]),
+    el("div.vt-ms-frame", [
+      el("div.vt-ms-view", [viewport, loading, retry]),
+      el("div.vt-ms-tools", [edit, inspect]),
+    ]),
     el("div.vt-ms-scenes", { role: "group", "aria-label": "撮影背景" }, scenes),
     status,
     el("div.vt-ms-actions", [save, share, post]),
   ]);
 
-  let detail;
+  let detail, opener;
   function exit() {
     if (detail) closeDetail();
     else if (picker.isConnected) closeGallery();
@@ -92,31 +107,79 @@ export function myShisha(owner, back) {
     detail.remove();
     detail = null;
     for (const child of root.children) child.inert = false;
-    inspect.focus({ preventScroll: true });
+    opener.focus({ preventScroll: true });
+  }
+
+  function showPanel(button, id, label, content, focus) {
+    if (busy || detail) return;
+    opener = button;
+    detail = el("div.vt-ms-detail", {
+      role: "dialog", "aria-modal": "true", "aria-label": label, dataset: test(id),
+      onclick: event => { if (event.target === detail) closeDetail(); },
+      onkeydown: event => {
+        if (event.isComposing || event.keyCode === 229) return;
+        if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeDetail(); }
+        if (event.key !== "Tab") return;
+        const fields = [...content.querySelectorAll("button,input")];
+        const first = fields[0], last = fields.at(-1);
+        if (event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      },
+    }, [content]);
+    for (const child of root.children) child.inert = true;
+    root.append(detail);
+    focus.focus({ preventScroll: true });
   }
 
   function openDetail() {
-    if (!tip || busy || detail) return;
-    const series = TOOL_SERIES.find(set => set.mouthpiece === tip.id);
-    const source = tip.from ? "交流の贈り物" : series ? series.name + "シリーズ" : "シーシャくじ";
+    const series = TOOL_SERIES.find(set => tip ? set.mouthpiece === tip.id : set.tongs === kit.tongs);
+    const source = tip?.from ? "交流の贈り物" : series ? series.name + "シリーズ"
+      : kit.tongs === "silver" && !tip ? "標準" : "シーシャくじ";
     const close = el("button", { type: "button", dataset: test("detail-close"), onclick: closeDetail }, ["閉じる"]);
-    detail = el("div.vt-ms-detail", {
-      role: "dialog", "aria-modal": "true", "aria-label": "装備中のマウスピース", dataset: test("detail"),
-      onclick: event => { if (event.target === detail) closeDetail(); },
-      onkeydown: event => {
-        if (event.key === "Escape") { event.stopPropagation(); closeDetail(); }
-        if (event.key === "Tab") { event.preventDefault(); close.focus(); }
+    showPanel(inspect, "detail", "装備中の" + part, el("div", [
+      el("small", part + "　／　装備中"),
+      el("img", { src: kit.sampleUrl, alt: kit.sampleName, draggable: "false" }),
+      el("b", kit.sampleName), el("span", source), close,
+    ]), close);
+  }
+
+  function openEditor() {
+    const field = (id, value, maxlength) => el("input", {
+      type: "text", dataset: test(id), value, maxlength, autocomplete: "off", enterkeyhint: "done",
+      onkeydown: e => {
+        if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+          e.preventDefault();
+          e.target.blur();
+        }
       },
-    }, [
-      el("div", [
-        el("small", "マウスピース　／　装備中"),
-        el("img", { src: tip.rest, alt: tip.name, draggable: "false" }),
-        el("b", tip.name), el("span", source), close,
-      ]),
-    ]);
-    for (const child of root.children) child.inert = true;
-    root.append(detail);
-    close.focus({ preventScroll: true });
+    });
+    const title = field("title", design.title, 10);
+    title.placeholder = kit.design.title;
+    const number = field("number", design.number, 2);
+    number.inputMode = "numeric";
+    number.placeholder = kit.design.number;
+    const list = el("input", { type: "checkbox", checked: design.list, dataset: test("list") });
+    const apply = el("button", { type: "button", dataset: test("apply"), onclick: () => {
+      const digits = number.value.normalize("NFKC").replace(/\D/g, "").slice(0, 2);
+      design = {
+        ...kit.design, title: cleanOwnName(title.value) || kit.design.title,
+        number: digits ? digits.padStart(2, "0") : kit.design.number, list: list.checked,
+      };
+      labels = true;
+      closeDetail();
+      render();
+    } }, ["反映する"]);
+    const cancel = el("button", { type: "button", dataset: test("cancel"), onclick: closeDetail }, ["キャンセル"]);
+    showPanel(edit, "editor", "カード編集", el("section.vt-ms-editor", [
+      el("b", "カード編集"),
+      el("label", ["番号", number]),
+      el("label", ["コーデ名（10文字まで）", title]),
+      el("label", [list, "下に装備一覧を入れる"]),
+      el("small", "この撮影中だけ有効です。空欄で初期値に戻ります。"),
+      el("div", [cancel, apply]),
+    ]), cancel);
   }
 
   const picker = el("section.vt-ms-picker", { "aria-label": "撮影背景", onkeydown: event => {
@@ -165,8 +228,7 @@ export function myShisha(owner, back) {
 
   function updateButtons() {
     save.disabled = post.disabled = share.disabled = busy || !blob;
-    for (const control of [toggle, ...scenes]) control.disabled = busy;
-    if (inspect) inspect.disabled = busy;
+    for (const control of [toggle, inspect, edit, ...scenes]) control.disabled = busy;
   }
 
   function hint() {
@@ -181,7 +243,7 @@ export function myShisha(owner, back) {
     const scale = Math.min(box.width / card.width, box.height / card.height);
     const x = event?.detail ? (event.clientX - box.left - box.width / 2) / (scale * card.width) : 0;
     const y = event?.detail ? (event.clientY - box.top - box.height / 2) / (scale * card.height) : 0;
-    if (labels && tip && !viewport.classList.contains("zoom")) {
+    if (labels && !viewport.classList.contains("zoom")) {
       const dx = (x + .5) * card.width - TIP_WINDOW.x;
       const dy = (y + .5) * card.height - TIP_WINDOW.y;
       if (Math.hypot(dx, dy) <= TIP_WINDOW.radius) return openDetail();
@@ -210,15 +272,18 @@ export function myShisha(owner, back) {
     updateButtons();
     try {
       props ??= photoProps(owner, kit);
-      const [images, background] = await Promise.all([props, loadImage(imgFileUrl(theme.image))]);
+      const [images, background] = await Promise.all([
+        props, loadImage(imgFileUrl(theme.image)), labels && cardFonts(design.title, kit.sampleName),
+      ]);
       if (ticket !== version) return;
-      paintPhoto(card, kit, images, theme, background, labels);
-      card.setAttribute("aria-label", ["写真の拡大", theme.name, kit.name, ...kit.parts.map(part => part.join("・"))].join("、"));
+      paintPhoto(card, kit, images, theme, background, labels, design);
+      const heading = labels ? design.number + " " + design.title : "";
+      card.setAttribute("aria-label", ["写真の拡大", heading, theme.name, kit.name, ...kit.parts.map(part => part.join("・"))].filter(Boolean).join("、"));
       // タップ時に画像変換を挟まず、端末の共有シートをその場で開けるよう先に書き出す。
       const png = await canvasToBlob(card);
       if (ticket !== version) return;
       blob = png;
-      text = buildShareText({ lead: labels ? `マイシーシャ「${kit.name}」　${kit.parts[0][1]}` : "マイシーシャ" });
+      text = buildShareText({ lead: labels ? `マイシーシャ ${design.number}「${design.title}」` : "マイシーシャ" });
       share.hidden = typeof File !== "function" || !canShareImageFile(new File([png], "shisha.png", { type: png.type }), { text }).supported;
       status.textContent = hint();
     } catch {
