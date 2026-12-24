@@ -2296,13 +2296,11 @@ html:root[data-density="phone"] #screen:has(> .chapter-clear:not(.ch2-contest)) 
   font-size: 12px; font-style: normal; font-weight: 800; color: #2a1406; background: radial-gradient(circle at 50% 65%, #fff1b8, #ffb43c 60%, #c4610f); }
 .gb-tab-target { position: absolute; right: 30px; top: 3px; font-style: normal; color: var(--gold-hi); font-size: 13px; }
 .gb-board { position: relative; width: 760px; height: 488px; }
-/* 灯すほど盤の背景が明るくなる（SBD65）。--fill は灯した能力のマスの割合（0〜1）。
-   奥の絵は後で用意する: 絵ができたら .gb-reveal.r-body::after などに background-image を足すだけで、灯すほど見えてくる */
+/* 灯すほど盤の背景が明るくなる（SBD65）。--fill は灯した能力のマスの割合（0〜1）。 */
 .gb-reveal { --fill: 0; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .gb-reveal::before { content: ""; position: absolute; inset: 0; opacity: calc(0.12 + var(--fill) * 0.88);
   background: radial-gradient(ellipse 75% 85% at 50% 92%, color-mix(in srgb, var(--board-c) 30%, transparent), transparent 70%),
     radial-gradient(ellipse 90% 70% at 50% 45%, rgba(255, 240, 210, 0.10), transparent 70%); transition: opacity 0.8s; }
-.gb-reveal::after { content: ""; position: absolute; inset: 0; opacity: calc(var(--fill) * var(--fill)); background: center / cover no-repeat; transition: opacity 0.8s; }
 .gb-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gb-dot { fill: rgba(244, 210, 122, 0.12); }
 .gb-path { stroke: rgba(244, 210, 122, 0.22); stroke-width: 4; stroke-linecap: round; }

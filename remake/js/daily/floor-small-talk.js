@@ -149,7 +149,7 @@ const part = { welcome: 0, relax: 1, bye: 2 };
 /** 名前のある人と変わった客には、もとの専用台詞を使う。 */
 export function floorSmallTalk(s, guest, moment) {
   // 変わった客はもとの kind を引き継ぐので art で見分ける。
-  if (!guest || guest.charId || UNUSUAL_GUESTS[guest.art] || !Object.hasOwn(stories, guest.kind)) return "";
+  if (!guest || guest.charId || guest.extraId || UNUSUAL_GUESTS[guest.art] || !Object.hasOwn(stories, guest.kind)) return "";
   const pool = stories[guest.kind];
   // 同じ種類の人も一人ずつ話をずらす。シャッフルや席替え、後から来る評判客の影響を受けない。
   let index = s.seed >>> 0;

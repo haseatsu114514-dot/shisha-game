@@ -210,6 +210,18 @@ await suite("portrait_live_scenes", async check => {
     assert.deepEqual(await page.evaluate(() => window.tutorialCoal), ["flat_charcoal", Array(3).fill("flat_charcoal"), "cube_charcoal"]);
     const stove = page.locator(".vtc-stove");
     assert.equal(await button(page, "vt-coal-cube_charcoal").count(), 0);
+    // キューブ炭は、浅いHMDには3個でいっぱい。口の広いリッドなら4個を選べる
+    assert(await button(page, "vt-coal-four").isDisabled());
+    await button(page, "vt-coal-confirm").tap();
+    assert.deepEqual(await page.evaluate(() => window.craftChoices), ["closed", "triangle", Array(3).fill("cube_charcoal")]);
+    await page.evaluate(async () => {
+      const { openBench, newSession } = await import("./js/craft/session.js");
+      const { stepPlace } = await import("./js/craft/steps.js");
+      const cs = newSession("practice");
+      Object.assign(cs.equip, { bowl: "hagal_80beat", hms: "tanukish_lid" });
+      openBench(cs, {});
+      window.craftChoices = stepPlace(cs).then(() => [cs.place, cs.coalTypes]);
+    });
     await button(page, "vt-coal-four").tap();
     assert.equal(await page.locator("#screen .bench-panel > *").count(), 0, "no hidden stove or option grid");
     assert.equal(await stove.locator("img.vtc-c-cold[src*='heat_cube_cold']").count(), 4);
@@ -217,7 +229,7 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(await stove.locator("img.vtc-c-cold").count(), 3);
     await button(page, "vt-coal-four").tap();
     await button(page, "vt-coal-confirm").tap();
-    assert.deepEqual(await page.evaluate(() => window.craftChoices), ["closed", "four", Array(4).fill("cube_charcoal")]);
+    assert.deepEqual(await page.evaluate(() => window.craftChoices), ["four", Array(4).fill("cube_charcoal")]);
   }, { ...options, reducedMotion: "no-preference",
     pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]' });
 

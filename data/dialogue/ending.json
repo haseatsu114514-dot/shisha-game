@@ -1,5 +1,5 @@
 {
-  "comment": "第5章の勝ち/負け/引き分けからの後日談。story_routes.jsonの順序。七人のうち恋人の個別後日談は条件を満たす一人のみ、友人/なしもdaily_smokeへ。",
+  "comment": "第5章の勝ち/負け/引き分けからの後日談。story_routes.jsonの順序。恋人の個別後日談は条件を満たす一人のみ、友人/なしもending_daily_smokeへ。",
   "dialogues": [
     {
       "dialogue_id": "ending_start",
@@ -1279,7 +1279,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "返事を聞きながら、もう一つボウルを出す。"
+          "text": "返事を聞きながら、もう一つハガルを出す。"
         }
       ]
     },
@@ -1986,7 +1986,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "tonariと同じように、東京のmukaiはましろが引き継いだらしい。",
+          "text": "tonariと同じように、東京のmukaiはましろちゃんが引き継いだらしい。",
           "cue": "mukai"
         },
         {

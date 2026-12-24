@@ -237,7 +237,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       const card = el("article.trpg-campaign-book", { title: locked ? null : scenario.presentation.tagline,
         dataset: { theme: scenario.presentation.theme, test: "trpg-book-" + book.id, locked: String(locked), state: memory ? "cleared" : locked ? "locked" : owned ? "owned" : "stock" } });
       const art = el("div.trpg-campaign-book-art", [
-        el("span.trpg-campaign-book-badge", { text: memory ? "遊んだ記録" : owned ? "購入済み" : stocked ? "入荷しました" : "未解放" })]);
+        el("span.trpg-campaign-book-badge", { text: memory ? "遊んだ記録" : owned ? "購入済み" : stocked ? "入荷しました" : "🔒 未解放" })]);
       const faces = el("span.trpg-cast-faces", { "aria-hidden": "true" });
       // 未解放の本は、鎖と錠の掛かった本の絵（CSS）。場面の絵は読み込まない
       fills.set(card, () => {
@@ -276,7 +276,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         // もう一度遊ぶ（TMX14）: 夜の行動を1つ使う。記録は良い方（星、同じなら盛り上がり）を残す。
         if (owned) copy.append(castLine(), ...playButtons(book, scenario, cast, "もう一度遊ぶ"));
       } else if (locked) {
-        copy.append(el("p.trpg-campaign-book-locked", { text: book.finale ? progress.reason : "まだ選べません" }));
+        copy.append(el("p.trpg-campaign-book-locked", { text: book.finale ? progress.reason : "🔒 まだ選べません" }));
       } else if (!owned) {
         copy.append(button("本を買う · " + yen(book.price), "trpg-buy-" + book.id, () => {
             if (buyTrpgBook(getState(), catalog, book.id)) { save(); render("シナリオ本を購入しました。"); }

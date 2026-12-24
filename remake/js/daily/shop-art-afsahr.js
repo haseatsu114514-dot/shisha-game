@@ -18,4 +18,7 @@ export const AFSAHR_ART = {
   "absal_earlgrey": art("absal_earlgrey", [104, 51, 306, 408]),
   "afsahr_strawberry": art("afsahr_strawberry", [104, 51, 306, 408]),
   "spring_water": art("spring_water", [104, 51, 306, 408]),
+  "panrazna": art("panrazna", [105, 50, 303, 411]),
+  "pomegranate": art("pomegranate", [104, 51, 305, 409]),
+  "dubai_chocolate": art("dubai_chocolate", [104, 50, 307, 412]),
 };

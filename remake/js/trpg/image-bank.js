@@ -1,7 +1,7 @@
 import { el } from "../core/util.js";
 
 /** 卓の素材の絵（trpg-theme.css の --tt-*）。CSS の背景は画面が出てから読み始めるので、本棚と卓が先に読んでおく。 */
-export const TABLE_ART = ["ui/trpg/deep-teal-felt", "ui/home-lab/desk", "ui/trpg/slip-cream", "ui/home-lab/plate-kraft", "ui/dj/flame"]
+export const TABLE_ART = ["ui/trpg/deep-teal-felt"]
   .map(name => new URL(`../../img/${name}.webp`, import.meta.url).href);
 
 /**

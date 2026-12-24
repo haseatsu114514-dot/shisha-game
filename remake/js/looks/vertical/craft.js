@@ -13,6 +13,7 @@
 //   live-stage.js が本編の要素を縦に配置する。
 import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { lineQuiet } from "../../core/loading-prefetch.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
 import { createRankBadge, rankMotionAllowed } from "./craft/rank-badge.js";
@@ -22,10 +23,8 @@ import { sessionAtBench } from "../../craft/session.js";
 import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
-import { TOOL_SHAPES } from "./pictograms.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
 import { createThermo } from "./craft/thermo.js";
-import { syncDrawBands } from "./craft/draw-bands.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { showSpeechLines, createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
 import { dodgeView } from "./craft/dodge.js";
@@ -76,8 +75,20 @@ const INTRO_MS = 2600;
 // 長さは css/look-vertical-craft.css の vtc-weather-flash と同じ。消すのはその animationend で、時間で消すのは動きが走らない時の保険
 const rainNoticed = new WeakSet();
 const WEATHER_MS = 3600;
-// 雨の日の札の傘
-const RAIN_ICON = '<path class="f" d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.200a2 2 0 0 1-4 0M12 3V2"/>';
+// 工程の並びの絵記号（試作の ICONS と同じ 24×24 の線画）。本編の工程（craft/progress.js の PHASES）ごと
+const STEP_ICONS = {
+  water: '<path d="M12 3.5C10 7 6.5 10.4 6.5 14.5a5.5 5.5 0 0 0 11 0c0-4.1-3.5-7.5-5.5-11Z"/><path d="M9 15a3 3 0 0 0 2 2.5"/>',
+  pack: '<path d="M5 8h14l-1.5 5.5a4 4 0 0 1-3.9 3h-3.2a4 4 0 0 1-3.9-3zM9 20h6M12 16.5V20"/>',
+  mix: '<path d="M4 19C3 9 10 5 21 3c-1 11-6 17-17 16Zm0 0 11-10m-5 5V9m0 5h5"/>',
+  holes: '<circle cx="12" cy="12" r="8"/><circle class="f" cx="9" cy="10" r="1"/><circle class="f" cx="15" cy="10" r="1"/><circle class="f" cx="12" cy="15" r="1"/>',
+  heat: '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>',
+  steam: '<path d="M7 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M12 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M17 20c-2-2.5 2-4.5 0-7s2-4.5 0-7"/>',
+  pull: '<path d="M3 9.5h10a3 3 0 1 0-3-3M3 14.5h14a3 3 0 1 1-3 3"/>',
+  serve: '<circle cx="12" cy="6.6" r="1.4" class="f"/><path d="M4.2 17.3a7.8 7.8 0 0 1 15.6 0z"/><path d="M2.6 20.2h18.8"/>',
+  care: '<path d="M3.5 18h17M5.5 18a6.5 6.5 0 0 1 13 0M12 9v2.5"/><circle cx="12" cy="7.6" r="1.3"/>',
+};
+// 雨の日の札の傘（24×24 の線画）
+const RAIN_ICON = '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.200a2 2 0 0 1-4 0M12 3V2"/>';
 export const craftIcon = (paths, viewBox = "0 0 24 24") => `<svg class="vtc-ic" viewBox="${viewBox}" aria-hidden="true">${paths}</svg>`;
 
 /** 写してよい作業台（表示中で、上に小窓・読み込み・操作する覆いが無い）。無ければ null。 */
@@ -204,7 +215,7 @@ export function createCraftScene(frame) {
   const resultScore = el("strong.vtc-result-score-value");
   const scoreBadge = el("span.vtc-result-score", { hidden: true }, [resultScore, el("small", { text: " / 100" })]);
   const resultStats = el("dl.vtc-result-stats", { hidden: true });
-  const resultNext = el("button.vtc-result-next", { type: "button", dataset: { test: "vt-craft-result-next" } });
+  const resultNext = el("button.vtc-cta.vtc-result-next", { type: "button", dataset: { test: "vt-craft-result-next" } });
   const result = el("div.vtc-result", { hidden: true, role: "dialog", "aria-label": "工程の結果", dataset: { test: "vt-craft-result" } }, [
     el("div.vtc-result-card", [el("div.vtc-result-head", [resultMark, resultTitle, scoreBadge]), resultStats, resultLines, resultNext]),
   ]);
@@ -215,13 +226,15 @@ export function createCraftScene(frame) {
   // 開幕ポスターの前面だけがスキップを受ける。下の説明や作業台にタップを渡さない。
   const skip = el("button.vtc-intro-skip", { type: "button", "aria-label": "シーシャメイク スタートをスキップ",
     dataset: { test: "vt-craft-intro-skip" } }, [el("span", { text: "SKIP  »" })]);
+  // この場面はゲームの開始時に作る。絵（111KB）は、最初の台詞や地図に要る物の後に読む（#6012）
+  const introHero = el("img.vtc-intro-hero", { alt: "", draggable: "false", fetchpriority: "low" });
+  const loadIntroHero = () => { if (!introHero.src) introHero.src = IMG + "ui/vertical-craft/hajime-start.jpg"; };
+  void lineQuiet().then(loadIntroHero);
   const intro = el("div.vtc-intro", { hidden: true, role: "group", "aria-label": "シーシャメイク スタート",
     dataset: { test: "vt-craft-intro" }, style: { "--duration": INTRO_MS + "ms" } }, [
     el("div.vtc-intro-title", { "aria-hidden": "true" }, [
       el("i.vtc-intro-paper"), el("i.vtc-intro-sun"), el("i.vtc-intro-streaks"),
-      el("div.vtc-intro-cut", [
-        el("img.vtc-intro-hero", { src: IMG + "ui/vertical-craft/hajime-start.jpg", alt: "", draggable: "false", fetchpriority: "low" }),
-      ]),
+      el("div.vtc-intro-cut", [introHero]),
       el("i.vtc-intro-smoke"),
       el("div.vtc-intro-type", [
         el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
@@ -314,9 +327,9 @@ export function createCraftScene(frame) {
     steps.replaceChildren(...phases.map(({ label, icon: paths, id, state }, i) => {
       const current = state === "now";
       const name = current && detail || label || "水入れ";
-      const icon = current && TOOL_SHAPES[panel.dataset.step] ? panel.dataset.step : id;
+      const icon = current && STEP_ICONS[panel.dataset.step] ? panel.dataset.step : id;
       const item = el("li", { dataset: { step: id }, "aria-label": name,
-        html: TOOL_SHAPES[icon] ? craftIcon(TOOL_SHAPES[icon]) : craftIcon(paths || "", "0 0 36 36"),
+        html: STEP_ICONS[icon] ? craftIcon(STEP_ICONS[icon]) : craftIcon(paths || "", "0 0 36 36"),
       });
       item.className = state;
       if (current) {
@@ -429,7 +442,7 @@ export function createCraftScene(frame) {
     }
     const { report, summary, title, mark, button: next, disabled, precision } = card;
     const lines = report ? [report.note, precision].filter(Boolean)
-      : summary.length ? summary.filter(Boolean) : card.lines.map(line => typeof line === "string" ? line : textOf(line)).filter(Boolean).slice(0, 3);
+      : card.brief ? [...card.brief] : summary.length ? summary.filter(Boolean) : card.lines.map(line => typeof line === "string" ? line : textOf(line)).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
       if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
@@ -439,6 +452,7 @@ export function createCraftScene(frame) {
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
     if (shownResult?.card !== card) {
+      thermo.sync(view?.thermo?.(bench) || null); // 調整の道のり（調整前 → 今）を温度計に描く
       result.querySelector(".vtc-serve")?.remove();
       const cs = servingArt && sessionAtBench(bench);
       // 失敗時にも pullDone が立つ。調整中や失敗の結果には完成演出を重ねない。
@@ -519,6 +533,7 @@ export function createCraftScene(frame) {
     if (introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
     hideIntro();
+    loadIntroHero();
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
     intro.hidden = false;
     introFrame = requestAnimationFrame(armIntroTimeout);
@@ -553,10 +568,13 @@ export function createCraftScene(frame) {
   }
 
   function fitCoach() {
+    // 配合の吹き出しは文の長さに縮む。折る位置は、広げた幅で測ってから決める。
+    coach.classList.add("measuring");
     if (!coachText) sayText.replaceChildren();
     // 炭の質問の下は一行分。短い反応には、画面の幅が変わる途中の改行を残さない。
     else if (viewDef === careView && coachFace.getAttribute("src") !== SUMI_FACE) sayText.textContent = coachText;
     else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
+    coach.classList.remove("measuring");
   }
   function syncCoach() {
     const cs = sessionAtBench(bench);
@@ -576,14 +594,12 @@ export function createCraftScene(frame) {
     }
     const say = speaker?.text ?? view.coach(bench);
     if (say === coachText) return;
-    // 配合・詰めは初回説明の後も普段の一言を顔に畳み、交換・不足や実際の課題だけを開く。
+    // 詰め方と穴を刺す間は、初回説明の後も普段の一言を顔に畳み、実際の課題だけを開く。配合は、決めるのに足りない分を一言で出す（AIU32）。
     // 同じ台詞の間は顔を押した時の開閉を維持する。
     coach.hidden = (viewDef === mixView || viewDef === packView) && !say?.trim();
     const quiet = !speaker && (
-      (viewDef === mixView && !/交換|不足|足りな/.test(say)) ||
       (viewDef === packView && !panel.craftStep?.coach) ||
-      (viewDef === holesView && cs?.mode !== "tutorial" && !cs?.orderDraw) ||
-      (viewDef === timerView && cs?.mode !== "tutorial" && !cs?.environment?.rainy && !panel.craftStep?.steveHint)
+      (viewDef === holesView && panel.craftStep?.phase === "punch" && cs?.mode !== "tutorial" && !cs?.orderDraw)
     );
     foldCoach(coach.hidden || quiet);
     setAttr(coachFace, "src", speaker?.face || SUMI_FACE);
@@ -622,8 +638,7 @@ export function createCraftScene(frame) {
     syncSteps();
     syncRank();
     view.sync(panel, bench);
-    const showBands = viewDef === packView || viewDef === holesView;
-    syncDrawBands(drawGauge, showBands, sessionAtBench(bench)?.orderDraw);
+    setData(drawGauge, "order", sessionAtBench(bench)?.orderDraw || "");
     thermo.sync(view.thermo?.(bench) || null);
     const draw = panel.drawGauge;
     const source = draw ? null : bench.querySelector(".draw-feel-gauge");

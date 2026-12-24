@@ -1,6 +1,7 @@
 import { IMAGE_DOWNLOAD_STARTED } from "../core/share-image.js";
 import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
+import { canvasFontReady } from "../core/vn-fonts.js";
 import { craftReviewLines } from "./advice.js";
 import { evaluationOf } from "./feedback.js";
 import { smokeUrl } from "./smoke-art.js";
@@ -13,7 +14,7 @@ export function resultSaveButton(cs) {
     button.disabled = true;
     status.textContent = "";
     try {
-      await document.fonts.ready;
+      await canvasFontReady();
       const smoke = new Image();
       smoke.src = smokeUrl("title");
       // An unavailable decorative image must not prevent saving the result.

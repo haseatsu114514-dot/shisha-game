@@ -14,6 +14,7 @@ import { SE, currentBgm, playBgm, preloadBgm, unlockAudio, playCamelRaceSe, prel
 import { imgFileUrl } from "../core/img-file.js";
 import { withMinigameLoading } from "./minigame-loading.js";
 import { faceIconUrl } from "../core/data.js";
+import { canvasFontReady } from "../core/vn-fonts.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
 import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { RACE, CUE, PLAYER, WHIP, CAMEL_CUPS, camelCup, camelCupQualified, camelCupTier, camelMastered, camelExpert, rng, createRace, stepRace, pressVoice, setWhip, activeCue, inSpurt, standings, scoreRace,
@@ -2804,7 +2805,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   if (camelAssetsReady() && !menuReady) {
     enterInitial();
   } else {
-    const assets = Promise.all([loadAllCamelAssets(), menuReady]);
+    const assets = Promise.all([loadAllCamelAssets(), menuReady, canvasFontReady()]);
     void preloadCamelRaceSe();
     // ロード画面を開けないときも、素材の準備が終わるまで本体を伏せておく。
     void withMinigameLoading(() => assets, { host, label: "レース場へ向かっています…", signal })

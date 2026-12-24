@@ -40,7 +40,6 @@ export const DB = {
   statusTexts: { statPurpose: {}, statTierFx: {} }, // ステの説明・★効果
   broadcast: { nico: {}, step: {}, mc: {}, rivalFeed: [], ticker: {} }, // 大会の実況コメント（remake/data/broadcast.json）
   manifest: { portraits: {}, backgrounds: [], cgs: [], faceIcons: [], making: [], bgm: [] },
-  gallery: { items: [] }, // 採用済み漫画。候補画像はここへ登録しない。
 };
 
 const DIALOGUE_FILES = [
@@ -149,7 +148,6 @@ const BOOT_FILES = new Map([
   ["casualLime", "data/casual_lime.json"],
   ["statusTexts", "data/status_texts.json"],
   ["broadcast", "data/broadcast.json"],
-  ["gallery", "data/gallery.json"],
   ["choiceHints", "data/choice-hints.json"],
   ...DIALOGUE_FILES.map((f) => [`dlg:${f}`, `${ROOT}data/dialogue/${f}.json`]),
 ]);
@@ -169,10 +167,9 @@ const digestsFrom = (raw) => ({ digests: Array.isArray(raw?.digests) ? raw.diges
 
 /** タイトルの行を出すのに要る分だけを先に読む（#6012）。bonds: 「交流の記録」の行がある（相手の名前と、記録の見出しも要る）。残りは loadAll。 */
 export async function loadTitleData({ bonds = false } = {}) {
-  const [manifest, gallery, characters, digests] = await Promise.all(
-    ["manifest", "gallery", ...(bonds ? ["characters", "relationshipDigests"] : [])].map(bootData));
+  const [manifest, characters, digests] = await Promise.all(
+    ["manifest", ...(bonds ? ["characters", "relationshipDigests"] : [])].map(bootData));
   useManifest(manifest);
-  DB.gallery = gallery;
   if (!bonds) return;
   addCharacters(characters);
   DB.relationshipDigests = digestsFrom(digests);
@@ -223,7 +220,6 @@ export async function loadAll(onProgress = () => {}) {
   DB.broadcast = raw.broadcast;
   DB.choiceHints = raw.choiceHints;
   useManifest(raw.manifest);
-  DB.gallery = raw.gallery;
   for (const [key, v] of Object.entries(raw)) {
     if (!key.startsWith("dlg:")) continue;
     for (const d of v.dialogues || []) DB.dialogues[d.dialogue_id] = d;

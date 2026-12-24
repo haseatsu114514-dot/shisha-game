@@ -92,8 +92,8 @@ near(width(proto) / width(base), 1.06, "無傷では適温帯が ×1.06");
 near(temp.temperatureBands(base).damageScale, 1);
 near(temp.temperatureBands(proto).damageScale, 1);
 const damaged = { dmg: 13, hp: 1, burn: 0, steps: 10 }; // leafDamageRatio = 1（満身創痍）
-near(temp.temperatureBands({ ...base, leaf: damaged }).damageScale, 0.7, "通常HMDは最大30%狭まる");
-near(temp.temperatureBands({ ...proto, leaf: damaged }).damageScale, 0.85, "試作HMDは縮みが半分（15%）");
+near(temp.temperatureBands({ ...base, leaf: damaged }).damageScale, 0.6, "通常HMDは最大40%狭まる");
+near(temp.temperatureBands({ ...proto, leaf: damaged }).damageScale, 0.8, "試作HMDは縮みが半分（20%）");
 assert(width({ ...proto, leaf: damaged }) > width({ ...base, leaf: damaged }), "傷んだ葉でも試作HMDの帯が広い");
 near(temp.temperatureBands(proto).center, temp.temperatureBands(base).center, "中心は動かない");
 

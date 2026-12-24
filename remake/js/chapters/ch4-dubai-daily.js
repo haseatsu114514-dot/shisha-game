@@ -121,13 +121,19 @@ export const DUBAI_DAILY_IDS = Object.freeze([
 
 const read = id => chapterFourProgress(state).read[id] === true;
 const DUBAI_SHIFT_KEY = "dubai:center_cafe_shift";
-/** カフェ・ランタンのシフト（店番・Issue #4254）が解禁されているか（初回訪問 ch4_dubai_cafe の読了後）。 */
-export const dubaiShiftUnlocked = (value = state) => chapterFourProgress(value).read.ch4_dubai_cafe === true;
+/** 第4章は初回の一台の後。第5章では大会当時の来店歴を問わず、ドバイ滞在中に働ける。 */
+export const dubaiShiftUnlocked = (value = state) => value.chapter === 5
+  ? value.flags?._ch2_region === DUBAI && value.flags?._ch5?.part === "free"
+  : value.chapter === 4 && chapterFourProgress(value).read.ch4_dubai_cafe === true;
 /** カフェ・ランタンのシフトに今入れるか（解禁済み・昼から2コマ）。 */
 export const dubaiShiftOpen = (value = state) => dubaiShiftUnlocked(value) && value.slot === 0;
 function dubaiShiftBlock(value) {
   if (value.visitedDay?.dubai_cafe_shift === value.day) return "今日の店番はもう終わった";
   return dubaiShiftOpen(value) ? "" : "店番は昼から入れる";
+}
+export function dubaiCafeWorkShift(value = state) {
+  const { slots, stamina } = FLOOR_VENUES.dubai.entry;
+  return { venue: "dubai", expKey: DUBAI_SHIFT_KEY, slots, stamina, blocked: dubaiShiftBlock(value) };
 }
 const dubaiDay = (value = state) => Math.max(1, value.day - chapterFourProgress(value).startDay + 1);
 const innToolCareDue = () => dubaiDay() >= 2 && !read("ch4_inn_tool_care");
@@ -167,7 +173,7 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_CREEK_WALK, id: "ch4_dubai_creek", walk: true, place: "creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch4_dubai_shop", place: "shop", area: "街の中心", theme: "shop", glyph: "卸",
-    preview: CH4_PLACE_BG.shop, noTime: true, desc: "日本で出た葉が全部そろう（時間は使わない）。" }),
+    preview: CH4_PLACE_BG.shop, noTime: true, desc: "現地の葉と、日本で出た葉がそろう（時間は使わない）。" }),
   spot({ ...DUBAI_MAP_PLACES.mosque, id: "ch4_dubai_mosque", place: "mosque", area: "見学の回廊", theme: "rest", glyph: "回",
     preview: "bg_dubai_map", noTime: true, desc: "案内付きで見学し、中庭の回廊で振り返る（時間は使わない）。" }),
   spot({ ...DUBAI_MAP_PLACES.inn, id: "ch4_dubai_inn", place: "inn", area: "旧市街の宿", theme: "rest", glyph: "休",
@@ -210,8 +216,7 @@ const spotNow = entry => {
   }
   // 初回の一台の後に「仕事」を解禁。客の利用料と仕事の条件は別々に地図に渡す。
   if (current?.place === "center_cafe" && dubaiShiftUnlocked(state)) {
-    const { slots, stamina } = FLOOR_VENUES.dubai.entry;
-    const workShift = { venue: "dubai", expKey: DUBAI_SHIFT_KEY, slots, stamina, blocked: dubaiShiftBlock(state) };
+    const workShift = dubaiCafeWorkShift();
     if (portraitOnly()) return { ...current, workShift };
     // 旧舞台では入店後にシフトを選ぶため、一台分を持っていない日も入店できるようにする。
     const pay = floorVenuePayText("dubai", state.chapter, growthFloorPerks(state)?.commission);
@@ -635,7 +640,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
 
 /**
  * カフェ・ランタンのシフト（店番・Issue #4254）。
- * 昼から夜までの2コマ（体力40）。基本給（第4章 21,000円）＋売上の歩合10%＋手当。中断・LOADで巻き戻す。
+ * 昼から夜までの2コマ（体力40）。章別の基本給＋売上の歩合＋手当。中断・LOADで巻き戻す。
  */
 async function runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds } = {}) {
   if (!dubaiShiftUnlocked(owner)) return unused;
@@ -648,7 +653,8 @@ async function runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds 
   if (staminaGuard && !(await staminaGuard(-shiftEntry.stamina))) return unused;
   if (state !== owner) return unused;
   holdSaveUntilActionEnds?.();
-  const companion = overseasCompanion(owner).companion;
+  // 第5章の再訪は一人旅。第4章の同行者を当時の記録から呼び戻さない。
+  const companion = owner.chapter === 4 ? overseasCompanion(owner).companion : null;
   const outcome = await runVenueFloorShift({
     venue: "dubai",
     owner,
@@ -864,6 +870,9 @@ async function orderAtCafe(entry, owner) {
   recordCafeOrder(state, id);
   return true;
 }
+
+// 第5章でも、店の営業と注文した一台の味わいを共用する。大会期間の会話や進行は第4章だけ。
+export { runDubaiCafeShift, orderAtCafe };
 
 /**
  * 通いの続き（chapters/visit-chains.js）のカフェの段。吸いながら話すので、先に一台頼む（代金・体力・能力はいつもの来店と同じ）。

@@ -180,6 +180,9 @@ function backgroundOf(region, time) {
   return url;
 }
 
+// 背景の層と外枠のぼかしに使う地図の絵。縦の地図は正方形の絵で描くので、同じ街の横長の絵（約0.7MB）は読まない（#6012）。
+const shownMap = (url) => (portraitOnly() && tallMapUrl(url)) || url;
+
 const spotsOf = (region) => !region ? allSpots() : typeof region.spots === "function" ? region.spots() : region.spots;
 
 /** 看板の絵は、店のロゴか施設の絵のどちらか。行けない所・名前を伏せた所には出さない。 */
@@ -221,7 +224,7 @@ export async function chooseSpot(opts = {}) {
   const art = portraitOnly() ? [...new Set([tallMapUrl(url), ...signArtUrls(opts)])].filter(Boolean) : null;
   const artReady = art?.map(u => imageReady(u, 1800, { now: true }));
   const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
-  const backdrop = setBg(url, { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
+  const backdrop = setBg(shownMap(url), { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
   const assets = Promise.all([...(artReady || [uiArtReady(), storeLogosReady()]), backdrop.assetsReady]);
   if (art) void uiArtReady();
   // 縦画面の覆いは、この印のある待ちの間は前の背景（前の時間帯の地図など）を出さない（VMC03）
@@ -386,9 +389,9 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
       if (mapStatus) mapStatus.hidden = true;
       const url = backgroundOf(region, tod);
       lastBackdrop = root.dataset.backdrop = url;
-      const task = setBg(url, { fast: true, mapBackdrop: true });
+      const task = setBg(shownMap(url), { fast: true, mapBackdrop: true });
       await task;
-      if (state === owner && root.isConnected && !root.classList.contains("done")) recoverBackdrop(url, task);
+      if (state === owner && root.isConnected && !root.classList.contains("done")) recoverBackdrop(shownMap(url), task);
     };
     let stationTrip = null;
     let revealing = false;
@@ -940,7 +943,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
     if (destinations) bindDestinations(root, destinations, panel);
     renderPins();
     showScreen("map", root);
-    recoverBackdrop(initialUrl, initialBackdrop);
+    recoverBackdrop(shownMap(initialUrl), initialBackdrop);
     // ワイドステージでは絵とピンを横いっぱいに拡大し、上下の切り方をピンの位置から決める（画面の向き・大きさが変わったら決め直す）
     const refit = () => {
       if (!root.isConnected) { globalThis.removeEventListener?.("resize", refit); return; }

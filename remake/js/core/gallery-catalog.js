@@ -4,7 +4,7 @@ import { PURIKURA_PHOTOS, PURIKURA_CHAR, purikuraKey } from "./purikura-data.js"
 
 export const GALLERY_TABS = [
   ["all", "すべて"], ["still", "スチル"], ["cheki", "チェキ"],
-  ["purikura", "プリクラ"], ["comic", "漫画"],
+  ["purikura", "プリクラ"],
 ];
 export const CHAR_LABELS = {
   minto: "みんと", ageha: "あげは", tsumugi: "つむぎ", naru: "なる",
@@ -37,7 +37,6 @@ const cgChapters = {
   cg_oneesan_first_smoke: 1,
 };
 export function galleryHint(entry) {
-  if (entry.requiredChapter) return `第${entry.requiredChapter}章クリアで解放`;
   const chapter = entry.chapter ? `第${entry.chapter}章` : "";
   const char = entry.char && entry.char !== "other" ? CHAR_LABELS[entry.char] || "" : "";
   return [chapter, char].filter(Boolean).join("・");
@@ -95,13 +94,8 @@ const labels = {
   ...Object.fromEntries(ALL_MINTO_CHEKIS.map(c => [c.cg, c.secret ? `ないしょのチェキ・${c.label}` : c.twoShot && !c.picturedSolo ? `2ショットチェキ・${c.label}` : `みんとのチェキ・${c.label}`])),
   ...Object.fromEntries(PURIKURA_PHOTOS.map(p => [p.cg, p.label])),
 };
-const localAsset = (path, extensions) => typeof path === "string"
-  && /^(?:img|\.\.\/assets)\/[a-zA-Z0-9_./-]+$/.test(path)
-  && !path.split("/").slice(path.startsWith("../") ? 1 : 0).includes("..")
-  && extensions.test(path);
-
-/** manifestの正式CGと、明示的に採用された追加コンテンツだけを一覧へ出す。 */
-export function galleryEntries(manifest, catalog, progress, seen) {
+/** 正式CGと受け取った写真を一覧へ出す。 */
+export function galleryEntries(manifest, progress, seen) {
   const got = new Set(seen);
   progress.keepsakes.forEach(id => got.add(PHOTO_KEEPSAKES[id]));
   // 撮った写真の絵（PFC18）は、その絵の一覧の項目で解放する
@@ -127,16 +121,5 @@ export function galleryEntries(manifest, catalog, progress, seen) {
     id: purikuraId(p), kind: "purikura", photo: p, unlocked: true,
     title: "第" + p.chapter + "章・DAY" + (p.chapterDay ?? p.day) + (p.slot === 0 ? " 昼" : " 夜") + "のプリクラ",
   }));
-  const used = new Set(entries.map(e => e.id));
-  for (const item of Array.isArray(catalog?.items) ? catalog.items : []) {
-    if (!item || item.approved !== true || item.kind !== "comic"
-      || typeof item.id !== "string" || !/^[a-z][a-z0-9_-]*$/.test(item.id) || used.has(item.id)
-      || typeof item.title !== "string" || !item.title.trim()
-      || !Number.isInteger(item.requiredChapter) || item.requiredChapter < 1 || item.requiredChapter > 5
-      || !Array.isArray(item.pages) || !item.pages.length
-      || !item.pages.every(p => localAsset(p, /\.(?:png|webp|jpe?g)$/i))) continue;
-    used.add(item.id);
-    entries.push({ ...item, char: charTag(item.char), unlocked: progress.clearedChapters.includes(item.requiredChapter) });
-  }
   return entries;
 }

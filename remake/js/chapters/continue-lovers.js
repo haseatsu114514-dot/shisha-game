@@ -7,7 +7,6 @@ export const LOVER_CONTINUE_SCRIPTS = {
   tsumugi: {
     id: "lover_tsumugi", title: "ずっと見てますから", name: "つむぎ",
     bio: "恋人 / つむぎ", speaker: "tsumugi", duration: 20,
-    audio: null, // 音声生成後 ../assets/audio/voice/continue/lover_tsumugi.mp3 を指定
     reactions: {
       retry: { text: ["……次の手も、描かせてください"], faces: ["sad", "smile"], effect: "pencil", word: "続きが描けますね" },
       quit: { text: ["……今日はここまで。お疲れさまです"], faces: ["normal", "smile"], effect: "canvas", word: "今日は休みましょう" },
@@ -38,7 +37,6 @@ export const LOVER_CONTINUE_SCRIPTS = {
   minto: {
     id: "lover_minto", title: "私もあきらめない", name: "栞",
     bio: "恋人 / 仕事を離れた素の栞", speaker: "minto", duration: 20,
-    audio: null,
     reactions: {
       retry: { text: ["……うん。次も、ちゃんと見てるよ"], faces: ["ura_sad", "ura_smile"], effect: "warm", word: "ぎゅってするから" },
       quit: { text: ["……頑張ったね。一緒に帰ろ？"], faces: ["ura_normal"], effect: "warm", word: "頑張ったの、知ってるよ" },
@@ -69,7 +67,6 @@ export const LOVER_CONTINUE_SCRIPTS = {
   rio: {
     id: "lover_rio", title: "この先の香り", name: "凛想",
     bio: "恋人 / 凛想", speaker: "rio", duration: 20,
-    audio: null,
     reactions: {
       retry: { text: ["いいね。次の一台、確かめよう"], faces: ["serious", "smile"], effect: "scan", word: "次の一台、私に見せて" },
       quit: { text: ["……うん。やめどきも判断のうち"], faces: ["normal"], effect: "scan", word: "やめどきも判断のうち" },
@@ -100,7 +97,6 @@ export const LOVER_CONTINUE_SCRIPTS = {
   ageha: {
     id: "lover_ageha", title: "帰るには早くない？", name: "あげは",
     bio: "恋人 / MELTY PUFF", speaker: "ageha", duration: 20,
-    audio: null,
     reactions: {
       retry: { text: ["っしゃあ！ 次いこ、ハジメっち！"], faces: ["excited"], effect: "cheer", word: "っしゃあ！" },
       quit: { text: ["おっけ！ 今日は撤収！ お疲れ！"], faces: ["smile"], effect: "farewell", word: "うち見てたし！" },
@@ -130,7 +126,7 @@ export const LOVER_CONTINUE_SCRIPTS = {
   },
   samechan: {
     id: "lover_samechan", title: "サメの王からの緊急命令", name: "サメちゃん",
-    bio: "恋人 / SHISHARK", speaker: "samechan", duration: 20, audio: null,
+    bio: "恋人 / SHISHARK", speaker: "samechan", duration: 20,
     reactions: {
       retry: { text: ["コロちゃんと一緒に、再出航じゃ！"], faces: ["surprise", "excited"], effect: "shark", word: "再出航じゃ！" },
       quit: { text: ["……うむ。今日は一緒に帰ろう"], faces: ["normal", "smile"], effect: "shark", word: "よくやった" },
@@ -161,7 +157,6 @@ export const LOVER_CONTINUE_SCRIPTS = {
   mashiro: {
     id: "lover_mashiro", title: "まだ味見してない", name: "ましろ",
     bio: "恋人 / ましろ", speaker: "mashiro", duration: 20,
-    audio: null,
     reactions: {
       retry: { text: ["……うん、もう一台。待ってるね"], faces: ["sleep", "smile"], effect: "stars", word: "もう一台" },
       quit: { text: ["……じゃあ、帰ろっか。お疲れさま"], faces: ["sleep"], effect: "stars", word: "いっぱい頑張ったね" },
@@ -191,7 +186,7 @@ export const LOVER_CONTINUE_SCRIPTS = {
   },
   hiyori: {
     id: "lover_hiyori", title: "君の一台を", name: "ひより",
-    bio: "恋人 / ひより", speaker: "hiyori", duration: 20, audio: null,
+    bio: "恋人 / ひより", speaker: "hiyori", duration: 20,
     reactions: {
       retry: { text: ["うん。応援してるね"], faces: ["normal", "smile"], effect: "warm", word: "応援してるね" },
       quit: { text: ["今日は、ゆっくり休んでね"], faces: ["sad", "smile"], effect: "warm", word: "ゆっくり休んでね" },
@@ -221,7 +216,7 @@ export const LOVER_CONTINUE_SCRIPTS = {
   },
   noor: {
     id: "lover_noor", title: "風が変わったら", name: "ヌール",
-    bio: "恋人 / カフェ・オアシス", speaker: "noor", duration: 20, audio: null,
+    bio: "恋人 / カフェ・オアシス", speaker: "noor", duration: 20,
     reactions: {
       retry: { text: ["カシコマリ！ 次の一台、楽しみにしてる"], faces: ["normal", "smile"], effect: "warm", word: "楽しみにしてる" },
       quit: { text: ["お疲れさま。落ち着いたら話そうね"], faces: ["normal", "smile"], effect: "warm", word: "落ち着いたら話そうね" },
