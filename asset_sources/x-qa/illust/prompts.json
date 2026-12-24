@@ -26,16 +26,18 @@
   "refs": [],
   "prompt": "A throwing axe with a wooden handle stuck firmly in the exact centre of a round target painted on a square board of vertical wooden planks. The target has three simple rings and a red centre. The axe blade is buried in the red centre and the handle hangs down at a slight angle. Nothing else."
  },
- "window": {
-  "refs": [],
-  "size": "1536x864",
-  "prompt": "Wide empty interior drawn only with black brush-pen lines on white, no red at all: a small bar at night seen straight on. On the right two thirds, one big plain window with a simple wooden frame; outside it a few low tiled roofs, one utility pole with wires, and long sparse slanted rain strokes. On the left, one shelf with four plain glass jars. Along the bottom edge, an empty wooden counter as a few long horizontal strokes. No people, no lamp, no plants, no objects on the counter. Mostly line, very few black fills, a lot of empty white."
- },
  "hookah": {
   "refs": [
    "hookah"
   ],
   "size": "1024x1536",
   "prompt": "One single hookah standing upright, copied in structure and proportions from the reference image: a small low metal heat-management cup with a short side handle on top, a slim ceramic bowl under it, a wide thin metal tray, a long straight vertical stem, a small side port and a small valve above the glass, a clear conical glass base with a little water at the bottom, exactly one hose leaving the side port, hanging down with gravity and lying on the ground in front, ending in a straight rigid handle. Keep the bowl and cup small compared with the whole. Black line and flat black only; the only red is the narrow band where the hose joins the port."
+ },
+ "pattern": {
+  "refs": [
+   "hookah"
+  ],
+  "size": "1536x864",
+  "prompt": "Only black brush-pen lines on plain white, no red at all, no grey. A Japanese tenugui hand-towel pattern: shisha tools scattered evenly over the whole picture at different tilted angles, none overlapping, similar visual size, generous gaps, some cut off by the edges. The tools, each repeated a few times: a complete hookah as in the reference (small low metal cup on a slim bowl, wide tray, thin stem, glass base, exactly one hose ending in a straight handle); a ceramic bowl with a slim neck; a low round metal heat-management cup with a side handle; a pair of long metal charcoal tongs; three cube charcoals; a coiled hose with a straight handle; a small clear lidded tub of tobacco leaf; a small mouthpiece tip. Simple, slightly wobbly line drawings, few details."
  }
 }

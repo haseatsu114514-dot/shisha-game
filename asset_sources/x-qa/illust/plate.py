@@ -1,6 +1,6 @@
 """原画を墨と赤の2版に分け、灰色・照り・グラデーションを落とす。
 
-raw/<番号>_*.png の最新 → <番号>.webp（墨・赤・切り抜き用の白い台紙）。背景の window は墨1色の透過。
+raw/<名前>_*.png の最新 → <名前>.webp（墨・赤・切り抜き用の白い台紙）。背景（BACKS）は白1色の線の透過。
 """
 import sys
 from pathlib import Path
@@ -13,8 +13,8 @@ INK, RED, PAPER = (27, 23, 34), (217, 58, 43), (255, 255, 255)
 # 原画のおかしな所を白く消す（多角形・原寸の座標）
 ERASE = {
     "ash": [[(884, 262), (905, 243), (922, 262), (968, 258), (968, 365), (884, 365)]],  # 袖口から垂れた紐
-    "window": [[(0, 0), (505, 0), (505, 690), (0, 690)]],  # 文字の後ろに来る瓶の棚
 }
+BACKS = {"pattern"}
 CLOSE = {"hearts": 34}  # 線の切れ目をまたいで台紙をつなぐ幅（既定は15）
 
 
@@ -31,7 +31,8 @@ def plate(key):
     a = np.asarray(im).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     red = step(r - np.maximum(g, b), 60, 130)
     ink = step(255 - r, 135, 175) * (1 - red)
-    if key == "window":
+    if key in BACKS:
+        ink = np.maximum(ink, red)
         return Image.fromarray(np.dstack([np.full(ink.shape + (3,), 255), ink * 255]).astype("uint8"), "RGBA")
     mark = nd.binary_opening((ink + red) > .5, iterations=1)
     lab, n = nd.label(nd.binary_dilation(mark, iterations=6))   # 紙のゴミ粒を落とす

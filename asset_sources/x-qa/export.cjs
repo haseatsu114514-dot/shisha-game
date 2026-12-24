@@ -19,7 +19,7 @@ const here = f => path.join(__dirname, f);
     await file.saveAs(here(`${/^\d/.test(id) ? 'cards' : 'picks'}/suien-${id}.png`));
     alts[id] = await page.inputValue('#alt');
   }
-  await page.evaluate(async () => { ctx.save(); background(await rainWindow); ctx.restore(); });
+  await page.evaluate(async () => { ctx.save(); background(await towel); ctx.restore(); });
   if (!process.argv[2]) fs.writeFileSync(here('background.png'), Buffer.from((await page.evaluate(() => canvas.toDataURL('image/png'))).split(',')[1], 'base64'));
   console.log(JSON.stringify(alts, null, 1));
   await browser.close();
