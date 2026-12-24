@@ -200,6 +200,7 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-root.trpg-cinematic .trpg-sheet > .trpg-sheet-costume :is(img, i, span) { max-width: 100%; max-height: 100%; }
 #stage .trpg-root.trpg-cinematic .trpg-sheet > .trpg-sheet-head { grid-column: 2; grid-row: 1; align-self: center; }
 /* 聞き込みの話題・メモの字を読みやすく */
+#stage .trpg-root.trpg-cinematic .trpg-topic strong { color: #fff4d6; }
 #stage .trpg-root.trpg-cinematic .trpg-stage-pockets button { font-size: 22px; }
 #stage .trpg-root.trpg-cinematic .trpg-stage-pockets :is(small, span) { font-size: 22px; }
 /* 調べる場所の札は、押しやすい高さに */
@@ -345,7 +346,7 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat="talk"] { --stat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8.2L6.5 21v-4.5H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm3 6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm5 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm5 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z'/%3E%3C/svg%3E"); }
 #stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat="hand"] { --stat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 11V4.8a1.6 1.6 0 0 1 3.2 0V10h.5V3.3a1.6 1.6 0 0 1 3.2 0V10h.5V4.6a1.6 1.6 0 0 1 3.2 0v9c0 4.6-2.9 8.4-7.4 8.4-3 0-4.8-1.6-6.3-4.2L2.6 13a1.6 1.6 0 0 1 2.7-1.7L8 14.6z'/%3E%3C/svg%3E"); }
 #stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat="nerve"] { --stat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.8 21 5v6.4c0 5.4-3.8 9.6-9 10.8-5.2-1.2-9-5.4-9-10.8V5zm-1.4 5.4-1.1 6h2.7l-1.2 5.4 5-7.2h-2.9l1.4-4.2z'/%3E%3C/svg%3E"); }
-#stage .trpg-root.trpg-cinematic .trpg-approach-meta > .trpg-odds-bar { flex: 1 1 0; min-width: 60px; height: 14px; border-radius: 2px; }
+#stage .trpg-root.trpg-cinematic .trpg-approach-meta > .trpg-odds-bar { flex: 1 1 0; min-width: 60px; height: 14px; border-radius: 999px; }
 #stage .trpg-root.trpg-cinematic .trpg-approach-meta > small { font-size: 22px; white-space: nowrap; }
 /* 判定の結果: サイコロの目と「＋4」はすぐ上に並んでいるので、「13 ＋ 3 ＋ 補正4 ＝」の式は出さない（合計と出来を大きく） */
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-equation { display: none; }
@@ -367,7 +368,7 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-root.trpg-cinematic :is(.trpg-teamwork, .trpg-heat) { top: 90px; background: #050c0d8c; }
 
 /* 場面の一言: 上の帯の下に、絵に重ねた細い札 */
-#stage .trpg-root.trpg-cinematic .trpg-stage-cue, #stage .trpg-root.trpg-cinematic[data-phase="explore"] .trpg-stage-cue { top: 138px; padding: 6px 16px; box-sizing: border-box; border-radius: 4px; background: var(--tt-plank); }
+#stage .trpg-root.trpg-cinematic .trpg-stage-cue, #stage .trpg-root.trpg-cinematic[data-phase="explore"] .trpg-stage-cue { top: 138px; padding: 6px 16px; box-sizing: border-box; border-radius: 16px; background: #050f11a6; }
 /* 進むボタン・メモ・相談: いちばん下に、低めに */
 #stage .trpg-root.trpg-cinematic .trpg-stage-action { top: calc(var(--zone-b) - 94px); bottom: auto; }
 #stage .trpg-root.trpg-cinematic .trpg-stage-action .trpg-button { min-height: 80px; }
@@ -375,21 +376,21 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 
 /* 札を選ぶ場面（聞き込み・持ち物など）: 札は下に詰め、絵は上に見せる。下だけ薄く暗く */
 #stage .trpg-root.trpg-cinematic .trpg-selection { top: auto; bottom: 108px; height: auto; max-height: calc(var(--stage-h, 1385px) - 250px); justify-content: flex-end; gap: 8px; padding: 0 12px; overflow: visible; }
-#stage .trpg-root.trpg-cinematic .trpg-selection::before { z-index: -1; inset: -90px 0 -108px; background: linear-gradient(180deg, #1b0f0800 0%, #1b0f0880 30%, #140a05e0 100%); }
-#stage .trpg-root.trpg-cinematic .trpg-selection-title { padding: 6px 14px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#stage .trpg-root.trpg-cinematic .trpg-selection::before { z-index: -1; inset: -90px 0 -108px; background: linear-gradient(180deg, #04101100 0%, #04101170 30%, #040e0fc4 100%); }
+#stage .trpg-root.trpg-cinematic .trpg-selection-title { padding: 6px 14px; border-radius: 14px; background: #050f1199; }
 #stage .trpg-root.trpg-cinematic .trpg-topic-list { gap: 8px; }
 #stage .trpg-root.trpg-cinematic .trpg-topic { min-height: 80px; padding: 6px 18px; border-color: #d2ae6659; background: linear-gradient(170deg, #12302fbf, #0b2125cc); box-shadow: 0 4px 14px #0006; text-shadow: 0 1px 3px #000; }
 #stage .trpg-root.trpg-cinematic .trpg-topic strong { font-size: 25px; }
 #stage .trpg-root.trpg-cinematic .trpg-choice-tabs button { min-height: 80px; }
 
 /* 行動の宣言: 幕で塗らず、下だけ薄く暗く。札（生成りの紙）は下に3枚、1枚を低く（顔｜誰・案｜能力と見込み） */
-#stage .trpg-root.trpg-cinematic .trpg-overlay:has(.trpg-declare-stage) { align-items: end; align-content: end; background: linear-gradient(180deg, #1b0f0800 0%, #1b0f081a 30%, #1b0f08a6 62%, #140a05e0 100%); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 16px 12px 14px; }
+#stage .trpg-root.trpg-cinematic .trpg-overlay:has(.trpg-declare-stage) { align-items: end; align-content: end; background: linear-gradient(180deg, #081b2400 0%, #081b2414 30%, #081b2499 62%, #061418d9 100%); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 16px 12px 14px; }
 #stage .trpg-root.trpg-cinematic .trpg-modal.trpg-declare-stage { align-self: end; padding: 0; }
 #stage .trpg-root.trpg-cinematic .trpg-declare-stage > h2 { margin: 0 0 4px; text-shadow: 0 2px 6px #000, 0 0 14px #000a; }
 #stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-declare-prompt { text-shadow: 0 1px 4px #000; }
 #stage .trpg-root.trpg-cinematic .trpg-approach-list { gap: 10px; }
 #stage .trpg-root.trpg-cinematic .trpg-approach { grid-template-columns: 76px minmax(0, 1fr) auto; grid-template-areas: "face who who" "face what what" "face stat odds"; grid-template-rows: auto auto auto; gap: 0 14px; padding: 8px 14px 14px; overflow: hidden;
-  background: var(--tt-card); }
+  background: linear-gradient(168deg, #fdf8eaeb 0%, #f1e6cbeb 62%, #e6d7b4eb 100%); }
 #stage .trpg-root.trpg-cinematic .trpg-approach-face { width: 76px; height: 76px; align-self: center; }
 #stage .trpg-root.trpg-cinematic .trpg-approach-face[data-costume="true"] { width: 76px; height: 90px; }
 #stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-copy > small { grid-area: who; line-height: 1.3; }
@@ -404,7 +405,8 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-modal-actions .trpg-button { min-height: 80px; background: #0b1d1fb3; }
 
 /* 判定: サイコロの演出と結果の札はそのまま。後ろの幕を薄くして、部屋の絵が透けるように */
-#stage .trpg-root.trpg-cinematic .trpg-overlay:has(:is(.trpg-roll-stage, .trpg-hypothesis-stage)) { background: #140a0573; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#stage .trpg-root.trpg-cinematic .trpg-overlay:has(:is(.trpg-roll-stage, .trpg-hypothesis-stage)) { background: #081b2452; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-veil { background: radial-gradient(ellipse 60% 46% at 50% 46%, #2c8f8673 0%, #0d4a4c80 42%, #03121ab8 100%), repeating-linear-gradient(115deg, #ffffff06 0 2px, transparent 2px 9px); }
 
 /* 調べる: 横長の絵を幅いっぱいに（印の位置は本編のまま）。その外は同じ絵をぼかして画面いっぱいに敷く（絵は view.js が --scene-art に入れる） */
 /* 場面の一言・相談・メモは絵（.trpg-room）の中に置かれた部品なので、位置は絵の上の端から測る（--zone-b＝絵の上の端から画面の下まで） */
@@ -423,11 +425,11 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 /* 押せない時（調べられる数を使い切った・会話中）は印も押せない */
 #stage .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot:disabled::before { pointer-events: none; opacity: .55; }
 #stage .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] :is(.trpg-stage-companions, .trpg-stage-pockets, .trpg-stage-action) { top: calc(var(--zone-b) - 94px); bottom: auto; }
-#stage .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-stage-companions button { min-height: 80px; border: 0; border-radius: 4px; background: var(--tt-plank); }
+#stage .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-stage-companions button { min-height: 80px; background: #0b2125cc; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-odds strong { font-size: 22px; }
 #stage .trpg-root .trpg-modal .trpg-modal-intro { font-size: 22px; }
 /* 場面の題（場面 n/7）と見せ場の割り込みは、絵の上の2割あたりに（調べる絵・札を選ぶ所・台詞の窓に重ならない高さ） */
-#stage .trpg-root.trpg-cinematic .trpg-scene-card { top: calc(var(--stage-h, 1385px) * .18); width: fit-content; min-width: 400px; max-width: calc(100% - 32px); box-sizing: border-box; margin-inline: auto; padding: 0 44px; }
+#stage .trpg-root.trpg-cinematic .trpg-scene-card { top: calc(var(--stage-h, 1385px) * .18); }
 #stage .trpg-root.trpg-cinematic .trpg-cutin { top: calc(var(--stage-h, 1385px) * .18); }
 
 /* ═════════ 2026-11-27 オーナー「行動を宣言のところUIがなんかおすすめと被ってるからレイヤー関係ただして　あともう少し余白取ってもいいかもそれぞれの選択肢に」
@@ -437,12 +439,12 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 /* ── 行動の宣言（VPG21）: 「おすすめ」の札は、自分の札の上の縁に掛けて、上の札に潜らせない（札は切り取らない）。札の間と札の中を広く ── */
 #stage .trpg-root.trpg-cinematic .trpg-approach-list { gap: 22px; padding-top: 8px; }
 #stage .trpg-root.trpg-cinematic .trpg-approach { position: relative; overflow: visible; padding: 16px 18px 26px; row-gap: 4px; }
-#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta .trpg-approach-best { top: -17px; right: 16px; z-index: 3; padding: 2px 16px; border: 0; border-radius: 2px; background: var(--tt-amber); color: var(--tt-print); box-shadow: 0 2px 4px #0006; font-size: 22px; line-height: 1.35; }
+#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta .trpg-approach-best { top: -17px; right: 16px; z-index: 3; padding: 2px 16px; border-radius: 10px; font-size: 22px; line-height: 1.35; }
 /* 見込みの帯: 札の角の丸みの内側に収める（札を切り取らなくなったので、帯の角も丸める） */
 #stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > .trpg-odds-bar { left: 3px; right: 3px; bottom: 3px; width: auto; max-width: none; height: 10px; border: 0; border-radius: 0 0 7px 7px; overflow: hidden; }
 /* 見込み: 成功の％（能力と勢い込み）の右に、助力を付けた時の％。見立ての％・助力の％は札の下の段に */
 #stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > small { font-size: 23px; }
-#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > .trpg-choice-aid { justify-self: end; margin-top: 4px; padding: 1px 12px; border-radius: 2px; color: #0d4136; background: #cfe6cf; font-weight: 700; }
+#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > .trpg-choice-aid { justify-self: end; margin-top: 4px; padding: 1px 12px; border-radius: 999px; color: #0d4136; background: #c8eedf; font-weight: 700; }
 #stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-declare-included { font-size: 22px; }
 
 /* ── 判定の窓（振る前）: 成功の％の下に「何が込みか」と「助力を付けると何％」を出す（隠していた「話術＋4・助力 込み」の行を戻す） ── */
@@ -517,12 +519,12 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
       trpg.mjs が --ex-h（絵の高さ）・--ex-ar（絵の比率）・--pan-x（見ている範囲の左端）・--sx/--sy（印の位置）と data-pan を立てる ── */
 #stage[data-pan] { --ex-w: calc(var(--ex-h, 1185px) * var(--ex-ar, 1.7778)); --pex-top: 0px; }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] { --ex-top: 0px; --zone-b: var(--stage-h, 1385px); }
-#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"]::before { inset: 0; background: var(--tt-wood); filter: none; } /* 絵の下の、手元の段だけ見える */
-#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room { inset: 0; top: 0; height: auto; padding: 0; display: block; box-shadow: none; overflow: hidden; background: none; }
+#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"]::before { background: #071416; filter: none; } /* ぼかした地は、もう見えない */
+#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room { inset: 0; top: 0; height: auto; padding: 0; display: block; box-shadow: none; overflow: hidden; }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room::before { content: none; }
 /* 暗がりは部屋の絵にだけ重ね、手がかり・見出し・ボタンの明るさを保つ。 */
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room::after {
-  inset: 0 0 auto; height: var(--ex-h, 1185px); box-sizing: border-box; border-bottom: 6px solid #6b4222;
+  inset: 0 0 auto; height: var(--ex-h, 1185px); box-sizing: border-box; border-bottom: 3px solid #d2ae66b0;
   background: var(--pan-edge-shade, linear-gradient(transparent, transparent)),
     linear-gradient(180deg, #071317d9 0, #07131700 170px), linear-gradient(0deg, #071317b3 0, #07131700 120px);
 }
@@ -555,13 +557,13 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot::before,
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot::after { content: none; }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot > i { position: relative; flex: none; display: grid; place-items: center; width: 80px; height: 80px; box-sizing: border-box;
-  border: 4px solid var(--tt-print-red); border-radius: 50%; font-size: 34px; font-style: normal; font-weight: 700; line-height: 1; color: var(--tt-print-red); text-shadow: none;
-  background: var(--tt-card); box-shadow: 0 4px 9px #000a; }
+  border: 3px solid #fff4d6; border-radius: 50%; font-size: 34px; font-style: normal; font-weight: 700; line-height: 1; color: #2a1b0c; text-shadow: none;
+  background: linear-gradient(180deg, #fff1c8, #d2ae66); box-shadow: 0 0 0 6px #efd5a440, 0 6px 16px #000c; }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot > span { position: static; inset: auto; transform: none; translate: none; opacity: 1; visibility: inherit; transition: none;
-  width: max-content; min-width: 0; max-width: 320px; padding: 4px 16px; border: 0; border-radius: 3px; background: var(--tt-plank); box-shadow: 0 3px 7px #0008;
+  width: max-content; min-width: 0; max-width: 320px; padding: 4px 16px; border: 0; border-radius: 999px; background: #050f11db; box-shadow: 0 3px 10px #000a;
   font-size: 25px; font-weight: 700; line-height: 1.3; color: #fff4d6; text-shadow: none; white-space: nowrap; }
-#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot.checked > i { color: #e6d6b4; background: #4a3423; border-color: #a98d63; }
-#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot.checked > span { color: #dccbab; }
+#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot.checked > i { color: #d8e7cf; background: #2c4a44; border-color: #cee0c6; }
+#stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot.checked > span { color: #cfe0d2; background: #0b1c1ee0; }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot:disabled { opacity: .5; }
 #stage .p-pan { display: none; position: absolute; z-index: 30; inset: 0; pointer-events: none; }
 /* DBG の起動枠より手前に出し、左／中／右を押して切り替えられるようにする。 */
@@ -569,19 +571,19 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage[data-exploring="true"] .p-pan { display: block; }
 /* 絵の下の段: ◀ ・ 左／中／右 ・ ▶（見えていない範囲の札に、そこでしか見えない「まだ調べていない数」） */
 #stage .p-pan :is(.p-pan-step, .p-pan-panes) { position: absolute; top: calc(var(--ex-h, 1185px) + 12px); height: 84px; pointer-events: auto; }
-#stage .p-pan-step { width: 100px; display: grid; place-items: center; box-sizing: border-box; border: 0; border-radius: 4px; background: #1f1109eb; color: #f3c77e;
-  font-family: inherit; font-size: 34px; line-height: 1; box-shadow: 0 3px 7px #0008; cursor: pointer; }
+#stage .p-pan-step { width: 100px; display: grid; place-items: center; box-sizing: border-box; border: 2px solid #d2ae6680; border-radius: 16px; background: #0b2125e6; color: #ffd98f;
+  font-family: inherit; font-size: 34px; line-height: 1; box-shadow: 0 6px 16px #0008; cursor: pointer; }
 #stage .p-pan-step[data-dir="prev"] { left: 12px; }
 #stage .p-pan-step[data-dir="next"] { right: 12px; }
 #stage .p-pan-step i { font-style: normal; }
 #stage .p-pan-step:disabled { opacity: .35; cursor: default; }
-#stage .p-pan-step[data-more="true"]:not(:disabled) { box-shadow: 0 0 0 3px #b8452a, 0 3px 7px #0008; }
+#stage .p-pan-step[data-more="true"]:not(:disabled) { border-color: #ffe3a0; box-shadow: 0 0 0 3px #d0573a88, 0 6px 16px #0008; }
 #stage .p-pan-panes { left: 124px; right: 124px; display: flex; gap: 10px; }
 #stage .p-pan-side { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
-  border: 0; border-radius: 4px; background: #1f1109eb; color: #f3ead6; font-family: inherit; font-size: 30px; font-weight: 700; line-height: 1; box-shadow: 0 3px 7px #0008; cursor: pointer; }
+  border: 2px solid #d2ae6680; border-radius: 16px; background: #0b2125e6; color: #f3ead6; font-family: inherit; font-size: 30px; font-weight: 700; line-height: 1; box-shadow: 0 6px 16px #0008; cursor: pointer; }
 #stage .p-pan-side b { font-size: 30px; }
-#stage .p-pan-side[aria-pressed="true"] { color: #2c1b0d; background: #f5e8cb; }
-#stage .p-pan-side em { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; font-style: normal; font-size: 24px; font-weight: 700; color: #fff; background: #b8452a; }
+#stage .p-pan-side[aria-pressed="true"] { border-color: #ffe3a0; color: #2a1b0c; background: linear-gradient(180deg, #fff1c8, #d2ae66); }
+#stage .p-pan-side em { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; font-style: normal; font-size: 24px; font-weight: 700; color: #fff; background: #d0573a; box-shadow: 0 0 0 2px #fff4d6; }
 #stage .p-pan-side em:empty { display: none; }
 /* 字の見直し（VPG25）: 実寸 13px（ステージ 22px）に満たなかった所 */
 /* 判定の窓の補正の丸（並びが 0.8 倍に縮むので、字は 28px） */
@@ -596,7 +598,7 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-root.trpg-cinematic .trpg-declare-prompt .trpg-inline-help { position: static; }
 #stage .trpg-root.trpg-cinematic .trpg-declare-prompt .trpg-inline-help-body { left: 0; right: 0; width: auto; transform: none; }
 #stage .trpg-root .trpg-inline-help-body :is(span, .trpg-declare-rule) { font-size: 23px; line-height: 1.55; }
-#stage .trpg-root .trpg-inline-help-body { background: #24150b; }
+#stage .trpg-root .trpg-inline-help-body { background: linear-gradient(170deg, #2f1c10, #1d1109); }
 
 /* ── スキルは劇場の中で選ぶ（VPG29。roll-show.js の showRollChoice）: 劇場と同じ幕・見出し・目標・サイコロの上に、選ぶ札を置く。
       投げる前＝「スキルを使う？」（仲間の助力）、出目が出た後＝「振り直す？」（1個目・2個目）。どちらも「使わずに振る／このまま続ける」で先へ ── */
@@ -619,20 +621,20 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-root .trpg-roll-show.trpg-rs-choosing[data-rolled="false"] .trpg-rs-choose { top: 640px; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-choose-prompt { margin: 0 0 4px; text-align: center; font-size: 44px; font-weight: 900; color: #fff3c4; text-shadow: 0 3px 0 #000, 0 0 16px #000c; letter-spacing: .04em; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-pick { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: 8px 18px; min-height: 150px; padding: 16px 22px 16px 16px;
-  box-sizing: border-box; border: 0; border-radius: 0; background: var(--tt-slip); color: var(--tt-print); font-family: inherit; text-align: left;
-  box-shadow: none; filter: drop-shadow(0 8px 10px #000a); cursor: pointer; }
-#stage .trpg-root .trpg-roll-show .trpg-rs-pick:hover, #stage .trpg-root .trpg-roll-show .trpg-rs-pick:focus-visible { box-shadow: none; outline: 4px solid var(--tt-amber); outline-offset: 2px; }
+  box-sizing: border-box; border: 3px solid #ffd98f; border-radius: 22px; background: linear-gradient(170deg, #1b3a36f2, #0c2224f5); color: #fff4d6; font-family: inherit; text-align: left;
+  box-shadow: 0 0 0 4px #ffd98f33, 0 12px 30px #000c; cursor: pointer; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-pick:hover, #stage .trpg-root .trpg-roll-show .trpg-rs-pick:focus-visible { border-color: #fff1c8; box-shadow: 0 0 0 6px #ffd98f66, 0 12px 30px #000c; outline: none; }
 /* 顔はスキルのカットインと同じ丸（顔の絵は img の位置と大きさで丸の中に収める） */
 #stage .trpg-root .trpg-roll-show .trpg-rs-pick-face { grid-row: 1 / span 2; align-self: center; position: relative; width: 112px; height: 112px; border-radius: 50%; overflow: hidden;
-  background: #d9bd86; box-shadow: 0 0 0 3px #7a4a26; }
+  background: radial-gradient(circle at 40% 30%, #fff6dc, #d9b062); box-shadow: 0 0 0 4px #ffd76a, 0 0 0 7px #1a0f04; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-pick-face img { position: absolute; max-width: none; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-pick-copy { display: grid; gap: 6px; min-width: 0; }
-#stage .trpg-root .trpg-roll-show .trpg-rs-pick-copy > small { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; color: var(--tt-print-red); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#stage .trpg-root .trpg-roll-show .trpg-rs-pick-copy > small > b { flex: none; padding: 2px 10px; border-radius: 2px; font-size: 22px; line-height: 1.2; color: #fff6df; background: #24605a; }
-#stage .trpg-root .trpg-roll-show .trpg-rs-pick-copy > strong { font-size: 34px; font-weight: 900; line-height: 1.25; color: var(--tt-print); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#stage .trpg-root .trpg-roll-show .trpg-rs-pick-odds { grid-column: 2; justify-self: start; padding: 6px 16px; border-radius: 2px; font-size: 28px; font-weight: 900; line-height: 1.2; color: var(--tt-print); background: var(--tt-amber); text-align: center; white-space: nowrap; }
-#stage .trpg-root .trpg-roll-show .trpg-rs-keep { align-self: center; min-width: 380px; min-height: 92px; margin-top: 6px; padding: 0 28px; box-sizing: border-box; border: 0; border-radius: 4px;
-  background: var(--tt-plank); color: #f7e8c9; font-family: inherit; font-size: 32px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 12px #0009; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-pick-copy > small { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; color: #f2dca6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-pick-copy > small > b { flex: none; padding: 2px 10px; border-radius: 8px; font-size: 22px; line-height: 1.2; color: #031a16; background: #5fe0c4; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-pick-copy > strong { font-size: 34px; font-weight: 900; line-height: 1.25; color: #fff8e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-pick-odds { grid-column: 2; justify-self: start; padding: 6px 16px; border-radius: 14px; font-size: 28px; font-weight: 900; line-height: 1.2; color: #2a1b0c; background: linear-gradient(180deg, #fff1c8, #e7c26f); text-align: center; white-space: nowrap; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-keep { align-self: center; min-width: 380px; min-height: 92px; margin-top: 6px; padding: 0 28px; box-sizing: border-box; border: 2px solid #d2ae6699; border-radius: 999px;
+  background: #061416d9; color: #f3ead6; font-family: inherit; font-size: 32px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px #000a; }
 
 /* ── 判定の前後の窓を簡素に（VPG28。2026-11-27 オーナー「ダイス劇場の前後のウインドウがなんかわかりづらい　もっとシンプルに」） ── */
 /* 前（振る前）: 誰が・何を・成功の見込み（大きく）・振るボタンを主役に。サイコロの絵は劇場で見せるので出さない。詳細は小さな「くわしく」 */
@@ -660,8 +662,8 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
       「選んだ香りを一台にするって記載がなんか変な位置にあるサイコロ前後」「スキル使った時なんか上の方にスキル名とか発動したの出るのが変　位置を整えて」） ── */
 /* 経験や助力が重なると補正は最大5項目。投げた後と振り直しで同じ並びの内訳を見せる。 */
 #stage .trpg-root .trpg-roll-show .trpg-rs-chip[data-parts]:not([data-parts=""]) {
-  left: 158px; width: 456px; border-radius: 0; grid-template-columns: 1fr 136px; color: var(--tt-print);
-  background: var(--tt-kraft); box-shadow: none; filter: drop-shadow(0 6px 8px #000a);
+  left: 158px; width: 456px; border-radius: 28px; grid-template-columns: 1fr 136px;
+  background: linear-gradient(180deg, #f9e3a0, #dcae4a); border: 4px double #764819;
 }
 #stage .trpg-root .trpg-roll-show .trpg-rs-plus.b:has(+ .trpg-rs-chip:not([data-parts=""])) { left: 112px; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-chip[data-parts] > .trpg-rs-parts,
@@ -678,8 +680,8 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-root .trpg-roll-show .trpg-rs-choice-eq > :is(.trpg-rs-eq-num, strong) { font-size: 56px; font-weight: 900; line-height: 1; color: #fff8e6; text-shadow: 0 3px 0 #000, 0 0 16px #000c; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-choice-eq > strong { font-size: 68px; color: #ffe08a; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-choice-eq > i { font-style: normal; font-size: 44px; font-weight: 900; line-height: 1; color: #ffd76a; -webkit-text-stroke: 6px #1a0f04; paint-order: stroke fill; }
-#stage .trpg-root .trpg-roll-show .trpg-rs-eq-chip { display: grid; justify-items: center; min-width: 104px; padding: 8px 16px 6px; border-radius: 0; color: var(--tt-print);
-  background: var(--tt-kraft); filter: drop-shadow(0 5px 7px #000a); }
+#stage .trpg-root .trpg-roll-show .trpg-rs-eq-chip { display: grid; justify-items: center; min-width: 104px; padding: 8px 16px 6px; border-radius: 20px; color: #3a2a10;
+  background: linear-gradient(180deg, #f9e3a0, #dcae4a); box-shadow: 0 0 0 3px #1a0f04, 0 6px 14px #000a; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-eq-chip > small { max-width: 300px; font-size: 26px; font-weight: 900; line-height: 1.15; text-align: center; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-eq-chip > b { font-size: 48px; font-weight: 900; line-height: 1; }
 #stage .trpg-root .trpg-roll-show .trpg-rs-eq-chip:has(.trpg-rs-parts span:nth-child(3)) {

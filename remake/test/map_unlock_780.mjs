@@ -38,7 +38,7 @@ const overrides = {
  'bonds.js': { questionVisitDue:()=>false, finaleAtVisit:()=>false }, 'weather.js':{isRainy:()=>false},
  'samechan.js':{samechanSpot:()=>null}, 'trpg.js':{trpgSpot:()=>null}, 'spot-encounters.js':{spotFollowupDue:()=>null},
  'home-rig.js':{homeRig:()=>null}, 'spot-people.js':{spotPeople:()=>[]},
- 'store-logos.js':{hasStoreLogo:()=>false}, 'facility-icons.js':{createMapFacilityIcon:()=>null,hasFacilityIcon:()=>false,FACILITY_SHEET:'facility-sheet'},
+ 'store-logos.js':{hasStoreLogo:()=>false}, 'facility-icons.js':{createMapFacilityIcon:()=>null,hasFacilityIcon:()=>false},
  'scene-art.js':{sceneArtUrls:()=>[]}, 'audio.js':{SE:{click:noop,select:noop}},
 };
 const real = new Set(['map.js','spots.js','spot-access.js','spot-hours.js','map-reveals.js','axe-bar-data.js','axe-bar-discovery.js']);

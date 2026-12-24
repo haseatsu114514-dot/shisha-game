@@ -2,8 +2,17 @@
 // 出典と作り方は asset_sources/ui/portrait-stage-mobs-20261127/README.md。
 import { imgFileUrl } from "../../js/core/img-file.js";
 import { weightedGuest } from "../../js/daily/floor-guest-draw.js";
+import { FLOOR_EXTRAS, extraPortraitUrl, isExtraVenue } from "../../js/daily/floor-extras.js";
 
 const VARIANT_WEIGHTS = [12, 11, 10, 9];
+
+// 出演者は普通の客の席と注文を引き継ぐが、呼び名と顔は本人の登録だけを使う。
+export const isFloorExtra = (venue, guest) => !!guest?.extraId && !guest.charId
+  && isExtraVenue(venue) && Object.hasOwn(FLOOR_EXTRAS, guest.extraId);
+const SILHOUETTE = "data:image/svg+xml," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#f3e9d6"/>' +
+  '<g fill="#325356"><circle cx="32" cy="23" r="12"/><path d="M9 54C11 32 53 32 55 54A32 32 0 0 1 9 54"/></g></svg>');
+export const floorExtraImage = id => extraPortraitUrl(id) || SILHOUETTE;
 
 function portraits(venue, groups) {
   return Object.fromEntries(Object.entries(groups).map(([kind, names]) => [
@@ -65,7 +74,7 @@ function drawPortrait(list, seed, guest, seen) {
 
 /** 営業の種と客IDで、今までと同じ顔のパターンを選ぶ。呼び名もその顔に揃える。 */
 export function mobPortrait(venue, seed, guest, seen) {
-  if (!guest || guest.charId) return null;
+  if (!guest || guest.charId || isFloorExtra(venue, guest)) return null;
   const list = MOB_ART[venue]?.[guest.art || guest.kind];
   return list?.length ? drawPortrait(list, seed, guest, seen) : null;
 }
@@ -123,6 +132,7 @@ export function unusualMobUrl(id) {
 /** 名前を変えても、来店図鑑では同じ客として扱う。 */
 export function floorGuestVisit(venue, seed, guest, seen) {
   if (guest.charId) return { id: `named:${guest.charId}`, name: guest.name };
+  if (isFloorExtra(venue, guest)) return { id: guest.extraId, name: FLOOR_EXTRAS[guest.extraId].name };
   const unusual = UNUSUAL_MOB_ART[guest.art];
   if (unusual) return { id: unusual, name: guest.name };
   return mobPortrait(venue, seed, guest, seen);

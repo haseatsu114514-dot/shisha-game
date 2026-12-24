@@ -129,7 +129,7 @@ About 2 minutes.
 | 3 | `bgm_smoke_lab` | 第5章の会場 SMOKE LAB（到着・二杯目の前） | `CH5_SCENE_BGM` の `ch5_match_day_arrival`・`ch5_relationship_before_second_cup` | `bgm_tournament_wait` |
 | 4 | `bgm_ch5_duel` | SHISHA-9000 との対決（制作中） | `CH5_SCENE_BGM` の `ch5_copy_first_cup`。二台目の制作（`ch5.js` の `craftSecondCup`）は今 `playBgm` が無く前の曲が続くので、開始時に `playBgm("bgm_ch5_duel")` を1行足す | `bgm_tournament_craft` |
 | 5 | （#517 で決める。案 `bgm_ending`） | エンディングの会話（`ending_start`・`ending_normal`・`epilogue_*`・`ending_daily_smoke`） | #517 の実装に合わせて `CH5_SCENE_BGM` に足す | `tonari` |
-| 6 | （#517 で決める） | スタッフロール | #517 のスタッフロール画面。**曲の長さ＝流れる時間**にするか、流れる時間に合わせて曲を選ぶ | なし |
+| 6 | `bgm_staff_roll` | スタッフロール | 2026-12-24 [Smoke Drifts Home](../../asset_sources/music/README.md) を採用。112秒で1回だけ再生。 | なし |
 
 - 世界大会の**制作中と審査**（`bgm_tournament_craft`・`bgm_judging`）は全章共通のままにする。操作中の曲は章をまたいで同じ方が手に馴染み、どこで鳴るかの手がかりにもなる。章の違いは会場入り（2）で出す。
 - 3 と 4 は第5章の勝負の前後で温度差を作る組（研究所の冷たい静けさ → 対決の熱）。

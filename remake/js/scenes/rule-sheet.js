@@ -25,7 +25,7 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
   const stock = chapter === 4
     ? "申請した葉は使い放題。ほかの葉は自分の在庫から持ち込む。"
     : "課題の葉は大会が用意し、好きなだけ使える。ほかの葉は自分の在庫から持ち込む。";
-  const article = (title, text) => ({ tag: "section", cls: "rule-article", children: [{ tag: "h3", text: title }, { tag: "p", text }] });
+  const article = (title, text, icon) => ({ tag: "section", cls: "rule-article", icon, children: [{ tag: "h3", text: title }, { tag: "p", text }] });
   const match = chapterMatch(chapter);
   const attempt = chapter === 1 && state?.chapter === 1 ? state.tournament?.voteAttempt : null;
   const format = match?.craft ? tournamentFormat(match.craft)
@@ -45,12 +45,12 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
     : ["制作", "提供", "調整", "再調整"];
   return { tag: "article", cls: "rule-sheet", test: "rule-sheet", dom: { dataset: { chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, children: [
     { tag: "p", cls: "rule-sheet-eyebrow", text: tournament },
-    article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge),
-    article("材料", (format ? `全員${format.grams}g。1g単位で配合。` : "") + stock + "事前に練習した葉ほど手に馴染む。"),
-    { tag: "section", cls: "rule-article", children: [{ tag: "h3", text: format ? `審査${format.minutes}分・調整${rounds}回` : "一台の進行" },
+    article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge, "flask"),
+    article("材料", (format ? `全員${format.grams}g。1g単位で配合。` : "") + stock + "事前に練習した葉ほど手に馴染む。", "bag"),
+    { tag: "section", cls: "rule-article", icon: "shisha", children: [{ tag: "h3", text: format ? `審査${format.minutes}分・調整${rounds}回` : "一台の進行" },
       { tag: "ol", cls: "rule-course", row: true, children: course.map(text => ({ tag: "li", cls: "rule-stop", text })) },
     ] },
-    judging && article("審査", summary),
+    judging && article("審査", summary, "trophy"),
     judging && !legacyScore && { tag: "details", cls: "rule-fine-print", children: [
       { tag: "summary", text: "投票の細則" }, { tag: "h3", text: "第四条　審査" },
       ...judging.map(text => ({ tag: "p", text })),

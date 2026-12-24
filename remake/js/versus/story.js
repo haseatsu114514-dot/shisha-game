@@ -1,5 +1,5 @@
 // 水煙VSの短い掛け合い。話者、本文、表情の順。guestは各店のゲスト席、regularは別の味を待つ常連。
-import { bgUrl, realName, portraitInfo, preload } from "../core/data.js";
+import { bgUrl, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { loadVnFonts } from "../core/vn-fonts.js";
 import { createFrame, icon } from "../looks/vertical/frame.js";
@@ -213,16 +213,30 @@ function speedSetting(label, key) {
   return el("div", [el("b", label), row]);
 }
 
+// 札を開いたときだけ顔を読む。常連は会話と同じシルエットを使う。
+function logLine({ name, line, speaker, silhouette }) {
+  const src = silhouette || faceIconUrl(speaker);
+  const tint = silhouette ? "var(--ui)" : accentOf(speaker);
+  return el("p.vs-log-line", { style: { "--speaker": tint } }, [
+    el("span.vs-log-face", { "aria-hidden": "true" }, [
+      src && el(silhouette ? "img.vs-regular" : "img", { src, alt: "", onerror: e => e.currentTarget.remove() }),
+    ]),
+    el("b", name), line,
+  ]);
+}
+
 function showSheet(frame, log, resume) {
   const title = log ? "会話ログ" : "会話の設定";
   const rows = el("div.vt-rows", log
-    ? log.map(([name, line]) => el("p", [el("b", name), line]))
+    ? log.map(logLine)
     : [speedSetting("文字速度", "text"), speedSetting("AUTOの速度", "auto")]);
   const sheet = el("dialog.vt-sheet", { "aria-label": title }, [
-    el("header", [el("span", title),
+    el("header", [el("i", { html: icon(log ? "log" : "gear") }), el("span", title),
       el("button", { text: "閉じる", onclick: () => sheet.close() })]), rows,
   ]);
+  let observer;
   sheet.onclose = () => {
+    observer?.disconnect();
     sheet.remove();
     // 閉じた直後の Enter で同じ小窓を開き直さず、続きを読めるようにする。
     frame.buttonA.focus({ preventScroll: true });
@@ -231,11 +245,18 @@ function showSheet(frame, log, resume) {
   frame.root.append(sheet);
   sheet.showModal();
   if (log) {
-    rows.scrollTop = rows.scrollHeight;
-    if (rows.scrollHeight > rows.clientHeight) {
-      // 最新の行から、↑↓や Home / End でも読み返せる。
-      rows.tabIndex = 0;
-      rows.focus({ preventScroll: true });
+    // 全画面解除などで高さが変わっても最新行を保つ。読み返している時は追従しない。
+    let follow = true;
+    const fit = () => {
+      if (follow) rows.scrollTop = rows.scrollHeight;
+      rows.tabIndex = rows.scrollHeight > rows.clientHeight ? 0 : -1;
+    };
+    fit();
+    if (rows.tabIndex === 0) rows.focus({ preventScroll: true });
+    rows.onscroll = () => { follow = rows.scrollHeight - rows.scrollTop - rows.clientHeight < 2; };
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(fit);
+      observer.observe(rows);
     }
   }
 }
@@ -331,11 +352,11 @@ async function play(rival, lines, ready) {
       name.innerHTML = thought ? icon("think") : "";
       name.append(el("b", label));
       glass.dataset.kind = thought ? "thought" : "say";
-      log.push([label, line]);
+      log.push({ name: label, line, speaker, silhouette: speaker === "regular" ? incoming?.src : null });
       reply.replaceChildren();
       if (answer) {
         reply.append(el("b", "はじめ"), answer);
-        log.push(["はじめ", answer]);
+        log.push({ name: "はじめ", line: answer, speaker: "hajime" });
       }
       pages = dialoguePages(line, "", text);
     }

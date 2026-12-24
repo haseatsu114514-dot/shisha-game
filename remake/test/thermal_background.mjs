@@ -232,14 +232,14 @@ try {
   assert.match(await page.locator('.result-card.show').textContent(), /消耗した炭を2個交換した/);
   await page.locator('[data-test="step-next"]').click(); await page.evaluate(() => window.run);
 
-  // TH94・TH95: 5回で吸えなくなる。3回目から吸いすぎ。あと4回の過吸いで最後の赤が尽きる状態を作る。
-  // 赤の枚数は傷みから決まる。残り2枚から、茶→黒→消滅→最後の赤が茶になる順に確かめる。
+  // TH94・TH95: 5回で吸えなくなる。3回目から吸いすぎ。調整の一口は葉を1.25回分使い、3口目からは吸いすぎの1回分が重なる（AIU21）。
+  // 5口（1.25×5＋3＝9.25回分）を吸い切って最後の赤だけが残り、次の一口で尽きる状態を作る。
   await page.evaluate(async () => {
     const { ensureFlavorLife, leafCapacityOf, leafDamagePerPull, applyLeafDamage } = await import('./js/craft/flavor-life.js');
     cs.pull.temp = .54;
     cs.leaf = null;
     const leaf = ensureFlavorLife(cs);
-    applyLeafDamage(leaf, leafCapacityOf(leaf) - 4 * leafDamagePerPull(cs));
+    applyLeafDamage(leaf, leafCapacityOf(leaf) - 10.25 * leafDamagePerPull(cs));
     window.run = T.care.runCare(cs);
   });
   await page.locator('[data-test="care-coal-0"]').click();
@@ -252,13 +252,19 @@ try {
   // 新しい配置（一枚の舞台・既定）は下の欄に2段で積む（上が葉の持ち、下が吸った回数）。旧配置は左右に並べる。
   if (heading.craftStage) assert(boxes.length === 2 && boxes[0].bottom <= boxes[1].top + 1, `flavor life must sit above the pull counter: ${JSON.stringify(boxes)}`);
   else assert(boxes.length === 2 && boxes[0].left < boxes[1].left, 'flavor life must sit left of the pull counter');
-  await pullAt(45, 55); await pullAt(45, 55);
-  assert.equal(await page.locator('[data-test="leaf-icon"]').getAttribute('data-hp'), '2', 'the first two pulls must not hurt the flavor');
+  const stages = () => page.locator('.flavor-leaf').evaluateAll(ns => ns.map(n => n.dataset.stage));
+  assert.deepEqual(await stages(), ['gone', 'brown', 'red', 'red', 'red']);
+  await pullAt(45, 55);
+  assert.deepEqual(await stages(), ['gone', 'black', 'red', 'red', 'red'], 'a calm care pull must use exactly one leaf stage');
+  await pullAt(45, 55);
+  assert.deepEqual(await stages(), ['gone', 'gone', 'red', 'red', 'red']);
+  assert.equal(await page.locator('[data-test="leaf-icon"]').getAttribute('data-hp'), '3', 'the first two pulls must not cost a red leaf');
   assert.equal(await page.locator('[data-test="pull-count"]').getAttribute('data-pulls'), '2');
   assert.equal(await page.locator('.bench-worker').getAttribute('data-fatigue'), '0', 'calm pulls must not tire Hajime');
   const staminaBefore = await page.evaluate(() => T.core.state.stamina);
   await pullAt(45, 55);
-  assert.equal(await page.locator('[data-test="leaf-icon"]').getAttribute('data-hp'), '1');
+  assert.deepEqual(await stages(), ['gone', 'gone', 'black', 'red', 'red'], 'over-pulling must wear the leaf faster');
+  assert.equal(await page.locator('[data-test="leaf-icon"]').getAttribute('data-hp'), '2');
   assert.equal(await page.locator('.leaf-icon.hit').count(), 1, 'the leaf must tremble when damaged');
   assert.equal(await page.locator('.stamp', { hasText: 'ダメージ' }).count(), 0, 'damage must not show text');
   // 吸いすぎで、はじめの体力も削れて疲れが付く。札ではなく、作業中のはじめの表情と汗で見せる。
@@ -268,10 +274,10 @@ try {
   assert(await page.evaluate(() => T.core.state.stamina) < staminaBefore, 'over-pulling must cost stamina');
   await shot('leaf-damage');
   await pullAt(45, 55);
-  assert.deepEqual(await page.locator('.flavor-leaf').evaluateAll(ns => ns.map(n => n.dataset.stage)), ['gone', 'gone', 'gone', 'black', 'red']);
-  assert.equal(await page.evaluate(() => cs.leaf.hp), 1, 'the next red leaf must stay fresh while the current leaf is black');
+  assert.deepEqual(await stages(), ['gone', 'gone', 'gone', 'brown', 'red']);
+  assert.equal(await page.evaluate(() => cs.leaf.hp), 1, 'the next red leaf must stay fresh while the current leaf is worn');
   await pullAt(45, 55);
-  assert.deepEqual(await page.locator('.flavor-leaf').evaluateAll(ns => ns.map(n => n.dataset.stage)), ['gone', 'gone', 'gone', 'gone', 'red']);
+  assert.deepEqual(await stages(), ['gone', 'gone', 'gone', 'gone', 'red']);
   assert.equal(await page.locator('[data-test="pull-count"] .pull-count-num').textContent(), '5/5');
   assert(await page.locator('[data-test="pull-stop"]').isDisabled(), 'five pulls is the cap');
   assert(!(await page.locator('[data-test="pull-serve"]').isDisabled()), 'serving stays available at the cap');
@@ -283,13 +289,13 @@ try {
   assert.deepEqual(await page.evaluate(() => [cs.care.pulls, cs.failed ?? null, cs.leaf.hp]), [5, null, 1]);
   await page.locator('[data-test="step-next"]').click(); await page.evaluate(() => window.run);
 
-  // 直前の調整で残した最後の赤が、次の過吸いで茶色になると失敗する。
+  // 直前の調整で残した最後の赤が、次の一口で茶色になると失敗する。
   await page.evaluate(() => { cs.pull.temp = .54; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-0"]').click();
   await page.locator('[data-test="care-confirm"]').click();
   await page.locator('[data-test="care-pull"]').click();
   await page.waitForFunction(() => parseFloat(document.querySelector('.pg-needle').dataset.pos) > 0);
-  await pullAt(45, 55); await pullAt(45, 55); await pullAt(45, 55);
+  await pullAt(45, 55);
   await page.waitForSelector('.result-card.show');
   assert.equal(await page.locator('.result-card.show .rc-title').textContent(), 'フレーバーがダメになってしまった');
   assert.deepEqual(await page.evaluate(() => [cs.failed, cs.care.failed, cs.leaf.hp]), ['leaf', 'leaf', 0]);

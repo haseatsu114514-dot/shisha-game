@@ -1,10 +1,10 @@
+import { motionOK } from "../../../core/atelier.js";
 // 吸い出しに入ったところで、この一台に必要な絵だけ先に読み込む。
 import { el } from "../../../core/util.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { state } from "../../../core/state.js";
 import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
-import { servingGear, ZOOM_LENS } from "./serve-gear.js";
-import { servedArt, rigProjection } from "../../../craft/served-art.js";
+import { servingGear, servingModel, ZOOM_LENS } from "./serve-gear.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
@@ -14,17 +14,16 @@ export function prepareServing(cs) {
   if (!cs || cs.mode === "drill") return null;
   const name = rigModelName(cs) || "c_station";
   const equipment = servingGear(name, cs);
-  const bowl = equipment.bowl.front(), hms = equipment.hms.front();
-  const body = el("img.vtc-serve-body", {
-    src: servedArt("served_" + name), alt: "完成したシーシャ台", draggable: "false",
-  });
-  const { height, width, center, size } = rigProjection(name);
-  const model = el("span.vtc-serve-model", { style: {
-    "--aspect": width / 1000, "--head-center": center / 10 + "%", "--head-size": size / 10 + "%",
-    "--zoom": height / 23,
-  } }, [body, bowl, hms]);
+  const { model, body, bowl, hms } = servingModel(name, equipment);
   if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
   mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
+  // 台を置いた瞬間の水面。ガラスの内側だけに、減衰する反射の輪を重ねる。
+  if (motionOK()) {
+    const surface = el("i.vtc-serve-water", { "aria-hidden": "true", style: {
+      top: name === "tabletop" ? "81%" : name === "c_station" ? "85%" : "82%",
+    } });
+    model.append(surface);
+  }
   const photo = el("span.vtc-serve-photo", [model]);
   const gear = equipment.label;
   const details = el("span.vtc-serve-equipment", gear);
@@ -54,15 +53,28 @@ export function prepareServing(cs) {
   return inspect;
 }
 
+// 金の縁取りと光は画面側で動かす。台の上から煙を出さない。
+const arch = `<svg viewBox="0 0 300 450" fill="none" stroke="currentColor" aria-hidden="true">
+  <path d="M8 450V154a142 142 0 0 1 284 0v296M15 450V154a135 135 0 0 1 270 0v296" stroke-width=".9"/>
+  <path d="M23 450V154a127 127 0 0 1 254 0v296" stroke-dasharray="1 6" stroke-width="2.8"/>
+  <path d="M8 139l6 15-6 15-6-15zM292 139l6 15-6 15-6-15z" fill="currentColor"/>
+</svg>`;
+
 export function servingScene(cs, image, serving) {
   const blend = servedMixWords(cs);
+  const glints = [[18, 25], [79, 17], [25, 65], [68, 44], [87, 75], [34, 8], [12, 50], [73, 86]];
   return el("section.vtc-serve", { dataset: { test: "vt-craft-serve" } }, [
     el("div.vtc-serve-title", [
+      el("small", { text: serving ? "SHISHA SERVED" : "SHISHA COMPLETE", "aria-hidden": "true" }),
       el("strong", serving ? "シーシャ提供" : "シーシャ完成"),
     ]),
     el("div.vtc-serve-stage", [
+      el("div.vtc-serve-arch", { html: arch }),
       el("i.vtc-serve-plinth"),
       image,
+      ...glints.map(([x, y], i) => el("i.vtc-serve-star", {
+        style: { left: x + "%", top: y + "%", "--lag": (i * 137) + "ms", "--size": (i % 3 + 1) },
+      })),
     ]),
     (serving && cs.practiceKind !== "versus" && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
   ]);

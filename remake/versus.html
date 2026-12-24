@@ -121,23 +121,23 @@
   <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
     <h2 id="sv-sizing-title">表示設定</h2>
     <button type="button" data-size="x" aria-pressed="true">
-      画面に合わせる
-      <small>Xなどのアプリ内で、見える範囲に収めます。</small>
+      <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M5 9h30M5 47h30M17 51h6M13 23l7-7 7 7M13 33l7 7 7-7M20 17v22"/></svg>
+      <span>画面に合わせる<small>Xなどのアプリ内で遊ぶときに</small></span>
     </button>
     <button type="button" data-size="normal" aria-pressed="false">
-      本編サイズ
-      <small>本編と同じ縦横比で表示します。</small>
+      <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M17 51h6M9 13h22v30H9zM13 23v-6h6m2 22h6v-6"/></svg>
+      <span>本編サイズ<small>本編と同じ縦横比で遊ぶ</small></span>
     </button>
     <form method="dialog"><button>閉じる</button></form>
   </dialog>
   <dialog class="sv-browser" aria-labelledby="sv-browser-title">
-    <h2 id="sv-browser-title">画面を広く使うには</h2>
-    <p>ここでは全画面にできません。アプリの「…」からブラウザで開くか、URLをコピーしてください。</p>
-    <p>iPhoneはSafariで「ホーム画面に追加」すると、広い画面で遊べます。</p>
-    <p>別のブラウザには戦績が引き継がれない場合があります。</p>
+    <h2 id="sv-browser-title">ブラウザで遊ぶ</h2>
+    <p>ここでは全画面にできません。下のボタンか、アプリの「…」からブラウザで開いてください。</p>
+    <p>iPhoneではSafariの「ホーム画面に追加」も使えます。</p>
+    <p>ブラウザを変えると戦績が引き継がれない場合があります。</p>
     <a target="_blank" rel="noopener noreferrer">ブラウザで開く ↗</a>
     <button type="button" class="sv-copy-url">URLをコピー</button>
-    <input type="url" aria-label="ゲームのURL" readonly hidden>
+    <input type="url" aria-label="ゲームのURL。長押ししてコピー" readonly hidden>
     <form method="dialog"><button>閉じる</button></form>
   </dialog>
   <div id="viewport"><div id="backdrop" aria-hidden="true"></div><div id="stage">
@@ -166,7 +166,7 @@
       if (titleButton.dataset.poster === "table") {
         display.querySelector(".sv-rig").prepend(document.getElementById("poster-coals").content);
       }
-      titleButton.querySelector(".sv-catch").textContent = "配合、炭焼き、吸い出し。シーシャを作って勝負！";
+      titleButton.querySelector(".sv-catch").textContent = "シーシャを作って、４人に挑め！";
     }
 
     // ページの版を確認中でも、表示サイズだけはすぐ変えられるようにする。
@@ -212,6 +212,7 @@
           await navigator.clipboard.writeText(url.href);
           copy.textContent = "コピーしました";
         } catch {
+          copy.textContent = "下のURLを長押ししてコピー";
           input.hidden = false;
           input.focus();
           input.select();

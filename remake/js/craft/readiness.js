@@ -13,6 +13,8 @@ import { audienceAssetUrls } from "./audience.js";
 import { craftStepSkinUrls } from "./skin.js";
 import { servedArt, swapArt } from "./served-art.js";
 import { rigModelName } from "../looks/vertical/craft/rig-model.js";
+import { careCoalFiles } from "../looks/vertical/craft/care-coals.js";
+import { coalHeroArt } from "../looks/vertical/craft/heat-tongs.js";
 
 const BASE = ["ui_temperature_frame.png", "bench_base.png", "ui_craft_panel.png", "ui_craft_button.png",
   "tournament_stand.png", "bowl_empty_silicone.png"];
@@ -43,7 +45,6 @@ const VERTICAL_PROPS = {
 };
 const VERTICAL_PREVIEW_ART = {
   mix: ["ui-scale"],
-  heat: ["craft-coal-hajime"],
   pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
 };
 function verticalCraftAssetUrls(step) {
@@ -52,6 +53,7 @@ function verticalCraftAssetUrls(step) {
   const artStep = ["care", "care1", "care2", "care3"].includes(step) ? "pull" : step;
   return [
     ...(VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
+    ...(artStep === "heat" ? Object.values(coalHeroArt()) : []),
     ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
   ];
 }
@@ -65,10 +67,6 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     const files = [...(VERTICAL_SHARED_FILES[kind] || [])];
     if (kind === "mix" || kind === "pack") files.push(...bowlArtFiles(cs, kind));
     const swap = care ? swapArt(rigModelName(cs) || "c_station", cs) : null;
-    if (care) {
-      const { dust, white } = coalSpriteFiles(coalTypes(cs || {}, 1)[0]);
-      files.push(dust, white);
-    }
     if (kind === "heat") {
       const n = count ?? (cs ? coalCount(cs) : 3);
       const types = cs ? coalTypes(cs, n) : ["flat_charcoal", "cube_charcoal"];
@@ -78,7 +76,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
       ...files.map(makingArtUrl),
       ...verticalCraftAssetUrls(step),
       ...(swap ? [swap.tray, swap.base, swap.open, swap.closed].map(servedArt) : []),
-      care && imgFileUrl("ui/vertical-craft/care-carrier.webp"),
+      ...(care ? [...["care-coal-pot", "care-coal-pot-lit"].map(name => imgFileUrl(`ui/vertical-craft/${name}.webp`)), ...careCoalFiles(cs || {})] : []),
       backdrop,
       imgFileUrl("ui/face_icons/new/face_sumi.webp"),
     ].filter(Boolean))];

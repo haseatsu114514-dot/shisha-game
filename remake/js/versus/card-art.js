@@ -6,10 +6,11 @@ import { graphicIntro } from "../vn/intro-graphic.js";
 import { generatedFlavorArt } from "../daily/shop-product-art.js";
 import { FINAL, RIVALS, FLAVORS, level } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
+import { epithet } from "./epithet.js";
 
 export const DESIGNS = [
-  { name: "激闘", base: "#6032b5", type: "#fffef9", accent: "#ffe477", band: "#ff578a", paper: "#fffef9", ink: "#211236" },
-  { name: "夜煙", base: "#211236", type: "#fff5ff", accent: "#ffafe2", band: "#6128ac", paper: "#2c1248", ink: "#fff5ff" },
+  { name: "激闘", base: "#6029be", type: "#fffef9", accent: "#ffe477", band: "#ff5483", paper: "#fff8ea", ink: "#211236" },
+  { name: "夜煙", base: "#211236", type: "#fff5ff", accent: "#ffafe2", band: "#7425b7", paper: "#291442", ink: "#fff5ff" },
   { name: "喫茶", base: "#ffedcd", type: "#40211f", accent: "#a3222c", band: "#552227", paper: "#ffedcd", ink: "#422322" },
 ];
 const COLORS = { naru: "#ffda54", ageha: "#ff75af", minto: "#77ffb4", adam: "#fc5b51", dr_charcoal: "#81c8ff" };
@@ -28,7 +29,7 @@ function silhouette(portrait) {
 
 export async function prepareCard(defeated, rows) {
   // 本編と同じ商品の切り抜きを使う。5種以上の二段組では、箱の代わりに文字の幅を確保。
-  const [boxes, portraits] = await Promise.all([
+  const [boxes, portraits, logo, face] = await Promise.all([
     Promise.all((rows.length <= 4 ? rows : []).map(async row => {
       const id = Object.keys(FLAVORS).find(key => FLAVORS[key] === row.name);
       const art = generatedFlavorArt(id);
@@ -43,15 +44,18 @@ export async function prepareCard(defeated, rows) {
         return id === FINAL.id ? silhouette(image) : image;
       } catch { return null; }
     })),
+    loadImage("img/ui/versus/logo.svg", { timeoutMs: 4000 }).catch(() => null),
+    loadImage("img/ui/face_icons/new/face_hajime.webp", { timeoutMs: 4000 }).catch(() => null),
     Promise.race([
       document.fonts?.load('900 52px "Suien Gothic"', "水煙VS").catch(() => {}),
       new Promise(resolve => setTimeout(resolve, 4000)),
     ]),
   ]);
-  return { portraits, boxes };
+  return { portraits, boxes, logo, face };
 }
 
-export function printCard(canvas, rows, { defeated, xp, elapsedMs }, { portraits, boxes }, design) {
+export function printCard(canvas, rows, progress, { portraits, boxes, logo, face }, design) {
+  const { defeated, xp, elapsedMs } = progress;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
   const { base, type, accent, band, paper, ink } = DESIGNS[design];
@@ -72,28 +76,51 @@ export function printCard(canvas, rows, { defeated, xp, elapsedMs }, { portraits
     ctx.strokeRect(x, y, w, h);
   };
 
+  const gradient = (x, y, w, h, ...tones) => {
+    const fill = ctx.createLinearGradient(x, y, x + w, y + h);
+    tones.forEach((tone, i) => fill.addColorStop(i / (tones.length - 1), tone));
+    return fill;
+  };
+  const star = (x, y, r, color) => {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = (i - 2.5) * Math.PI / 5, length = i % 2 ? r * .48 : r;
+      ctx.lineTo(x + Math.cos(a) * length, y + Math.sin(a) * length);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+
   rect(0, 0, 1080, 1080, base);
   ctx.save();
-  if (neon) {
-    for (let y = 0; y < 180; y += 30) rect(0, y, 1080, 2, "#713084");
-  } else if (!cafe) {
-    ctx.transform(1, 0, -.52, 1, 0, 0);
-    for (let x = 435; x < 1200; x += 25) rect(x, 0, 7, 180, "#8456e9");
+  if (cafe) {
+    for (let x = 0; x < 1080; x += 48) rect(x, 0, 24, 185, "#b3642b0c");
+  } else if (neon) {
+    rect(0, 0, 1080, 185, gradient(0, 0, 0, 185, base, "#581c75", base));
+    for (let y = 0; y < 185; y += 15) rect(0, y, 1080, 2, "#f99bff22");
+  } else {
+    rect(0, 0, 1080, 185, gradient(0, 0, 1080, 0, "#a367ff", base, "#381771"));
+    ctx.transform(1, 0, -.48, 1, 0, 0);
+    for (let x = 0; x < 1280; x += 40) rect(x, 0, 17, 185, "#e8c6ff16");
   }
   ctx.restore();
+  if (logo) ctx.drawImage(logo, 29, 12, 325, 178);
+  else {
+    text("シーシャバーサス", 186, 54, 36, accent, "center", 310);
+    text("水煙VS", 186, 145, 98, type, "center", 315);
+  }
   ctx.save();
-  if (!cafe) ctx.transform(1, 0, -.14, 1, 15, 0);
-  // 漢字と英字で幅が異なるので、読みをそれぞれの中央に揃える。
-  text("シーシャ", 146, 56, 40, accent, "center", 172);
-  text("バーサス", 330, 56, 40, accent, "center", 163);
-  text("水煙", 146, 152, 102, type, "center", 208);
-  text("VS", 330, 152, 112, type, "center", 150);
+  if (!cafe) ctx.transform(1, 0, -.095, 1, 15, 0);
   if (neon) {
-    ctx.shadowBlur = 22;
+    ctx.shadowBlur = 16;
     ctx.shadowColor = "#ff4aad";
   }
-  if (!cafe) text("ALL CLEAR!", 1045, 137, 96, neon ? "#a11aa8" : ink, "right", 588);
-  text(cafe ? "全 員 撃 破" : "ALL CLEAR!", 1038, 128, cafe ? 82 : 96, accent, "right", 588);
+  for (let i = 0; i < 5; i++) star(498 + i * 44, 49, 20, accent);
+  text(cafe ? "全 員 撃 破" : "ALL CLEAR!", 999, 65, 46, type, "right");
+  const earned = epithet(progress);
+  if (!cafe) text(earned, 722, 155, 72, "#220e39", "center", 644);
+  text(earned, 718, 148, 72, accent, "center", 644);
   ctx.restore();
 
   // 五人を左から撃破順に。絵が届かなかったときも最後の名前は伏せる。
@@ -113,7 +140,18 @@ export function printCard(canvas, rows, { defeated, xp, elapsedMs }, { portraits
     }
     ctx.clip();
     const tone = COLORS[id];
-    rect(0, 178, 1080, 370, tone);
+    rect(0, 178, 1080, 370, gradient(0, 180, 0, 362, tone, tone, base));
+    if (!cafe && !neon) {
+      ctx.fillStyle = "#ffffff40";
+      ctx.beginPath();
+      for (let y = 200; y < 525; y += 22) {
+        for (let dx = -44; dx < 252; dx += 22) {
+          ctx.moveTo(x + dx + 4, y);
+          ctx.arc(x + dx, y, 4, 0, 2 * Math.PI);
+        }
+      }
+      ctx.fill();
+    }
     if (neon) for (let y = 183; y < 540; y += 8) rect(0, y, 1080, 3, "#220d3855");
     const size = cafe ? 400 : secret ? 454 : 524;
     if (portraits[i]) ctx.drawImage(portraits[i], x + (secret ? 128 : 120) - size / 2, cafe ? 212 : 189, size, size);
@@ -121,33 +159,58 @@ export function printCard(canvas, rows, { defeated, xp, elapsedMs }, { portraits
     else if (!portraits[i]) text(RIVALS.find(r => r.id === id).name, x + 108, 360, 46, "#211236", "center", 185);
     ctx.restore();
     ctx.save();
+    // クリアした順番を写真の隅に焼き込む。
+    const serial = x + (cafe ? 58 : !i ? 54 : neon ? 42 : 68);
+    ctx.translate(serial, 225);
+    ctx.fillStyle = "#211236";
+    ctx.beginPath();
+    ctx.arc(0, 0, 31, 0, 2 * Math.PI);
+    ctx.fill();
+    text("0" + (i + 1), 0, 13, 34, "#ffe477", "center");
+    ctx.restore();
+    ctx.save();
     ctx.translate(x + (neon || cafe || i === 0 ? 108 : 90), 479);
     ctx.rotate(i % 2 ? -.115 : -.185);
-    rect(-84, -46, 168, 92, "#af0b25");
+    rect(-84, -41, 173, 95, "#200d31");
+    rect(-84, -46, 168, 92, gradient(0, -46, 0, 92, "#ee2d46", "#a60626"));
     outline(-78, -41, 156, 82, "#fff6de", 4);
     outline(-72, -35, 144, 70, "#fff6de", 2);
     text("撃破", 0, 20, 56, "#fff6de", "center");
     ctx.restore();
   });
 
-  rect(0, 546, 1080, 146, band);
-  if (!neon && !cafe) {
+  // 黒い帯の手前に店主の顔と決勝記録。カードだけを投稿しても遊んだ時間が残る。
+  rect(0, 544, 1080, 152, cafe ? band : "#1d102f");
+  ctx.save();
+  if (!cafe) ctx.transform(1, 0, -.36, 1, 260, 0);
+  rect(-120, 548, 593, 144, accent);
+  rect(-120, 548, 579, 144, band);
+  ctx.restore();
+  const label = neon || cafe ? "#fffef9" : ink;
+  if (face) {
+    ctx.fillStyle = cafe ? paper : accent;
+    ctx.beginPath();
+    ctx.arc(104, 620, 59, 0, Math.PI * 2);
+    ctx.fill();
     ctx.save();
-    ctx.transform(1, 0, -.45, 1, 0, 546);
-    rect(467, 0, 720, 146, accent);
-    rect(482, 0, 720, 146, ink);
+    ctx.clip();
+    ctx.drawImage(face, 46, 562, 116, 116);
     ctx.restore();
   }
-  const label = neon || cafe ? "#fffef9" : ink;
-  text("勝利の一台", 50, 611, 55, label);
-  text("はじめ  Lv." + level(xp), 51, 668, 43, label);
-  text("CLEAR TIME", 1030, 596, 42, cafe ? "#ffdf90" : type, "right");
-  text(formatPlayTime(elapsedMs), 1032, 672, 85, cafe ? "#fff6df" : accent, "right", 545);
+  text("勝利の一台", 176, 611, 52, label);
+  text("はじめ  Lv." + level(xp), 177, 665, 42, label);
+  const gold = cafe ? "#ffdf90" : accent;
+  text("CLEAR", 548, 608, 37, "#fff8ec");
+  text("TIME", 549, 656, 37, gold);
+  const time = formatPlayTime(elapsedMs);
+  const timeSize = time.length > 6 || elapsedMs == null ? 79 : 104;
+  text(time, 1035, 620 + timeSize * .37, timeSize, gold, "right", 348);
 
-  rect(0, 692, 1080, 388, paper);
+  rect(0, 696, 1080, 384, paper);
   const split = rows.length > 4;
   const perColumn = split ? Math.ceil(rows.length / 2) : rows.length;
-  const w = split ? 466 : 970;
+  const w = split ? 464 : 977;
+  const withArt = boxes.some(Boolean);
   // 2行になる味名の分だけ行高を多く取り、10種の配合でも読みやすくする。
   const longIndex = split ? rows.findIndex(row => row.name.includes("（")) : -1;
   const tallRow = longIndex < 0 ? -1 : longIndex % perColumn;
@@ -157,17 +220,28 @@ export function printCard(canvas, rows, { defeated, xp, elapsedMs }, { portraits
     const x = i < perColumn ? 52 : 562;
     const line = i % perColumn;
     const step = line === tallRow ? height + extra : height;
-    const y = 708 + line * height + (line > tallRow ? extra : 0) + step / 2;
+    const y = 706 + line * height + (line > tallRow ? extra : 0) + step / 2;
     const { name, grams } = rows[i];
     const note = name.indexOf("（");
-    rect(x, y + step * .45, w, 3, cafe ? "#b69a81" : neon ? "#805898" : "#d4c3ea");
-    const icon = step * .78;
-    const gap = boxes.length ? icon * .9 + 15 : 0;
+    const icon = Math.min(220, step * .89);
+    const gap = withArt ? icon * .97 + 15 : 0;
     if (boxes[i]) {
       const { image, box } = boxes[i];
       const width = icon * box[2] / box[3];
-      ctx.drawImage(image, ...box, x + (gap - width) / 2 - 6, y - icon / 2, width, icon);
+      ctx.save();
+      ctx.translate(x + gap / 2 - 9, y);
+      ctx.rotate(i % 2 ? .055 : -.085);
+      ctx.drawImage(image, ...box, -width / 2, -icon / 2, width, icon);
+      ctx.restore();
     }
+    // 12gの配合を棒の長さに。5種以上のときは名前とグラム数優先。
+    const rule = cafe ? "#dbb68a" : neon ? "#604679" : "#dfcde9";
+    const bar = cafe ? "#a3222c" : neon ? accent : base;
+    if (!split) {
+      const bottom = y + step * .41;
+      rect(x + gap, bottom, w - gap, 10, rule);
+      rect(x + gap, bottom, (w - gap) * grams / 12, 10, bar);
+    } else rect(x, y + step * .46, w, 2, rule);
     const left = x + gap;
     const width = w - gap - (split ? 90 : 178);
     if (note > 0 && (split || rows.length === 1)) {
@@ -175,11 +249,11 @@ export function printCard(canvas, rows, { defeated, xp, elapsedMs }, { portraits
       text(name.slice(0, note), left, y - 3, size, ink, "left", width);
       text(name.slice(note), left, y + size - 3, size, ink, "left", width);
     } else {
-      const size = Math.min(split ? 50 : 88, step * .72);
-      text(name, left, y + size * .34, size, ink, "left", width);
+      const size = Math.min(split ? 50 : 84, step * .63);
+      text(name, left, y + size * (split ? .34 : .27), size, ink, "left", width);
     }
-    const digits = split ? 50 : Math.min(76, step * .6);
-    text(formatFlavorCardGrams(grams), x + w, y + digits * .34, digits, ink, "right");
+    const digits = split ? 50 : Math.min(78, step * .67);
+    text(formatFlavorCardGrams(grams), x + w, y + digits * (split ? .34 : .27), digits, ink, "right");
   }
   if (neon || cafe) {
     outline(6, 6, 1068, 1068, accent, 6);

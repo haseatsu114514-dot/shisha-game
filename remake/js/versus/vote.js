@@ -10,6 +10,11 @@ export function voteBroadcast(rival, match) {
     dialog.classList.add("sv-ballots");
     const slip = el("div.sv-slip");
     comment.prepend(slip);
+    // 票を開くまで行き先は伏せ、開いた分だけ顔札に左右の印を残す。
+    const seats = stage.querySelectorAll(".ballot-progress li");
+    const count = el("b");
+    stage.querySelector(".ballot-event").replaceChildren(count, " / " + ballots.length);
+    let current = 0;
     // 両者の絵は対戦登場時と共通。開票中に用意しておき、結果は全員のコメントのあと。
     const cuts = ["hajime", rival.id].map(id => {
       const { portrait } = graphicIntro(id, "vertical-poster");
@@ -21,13 +26,16 @@ export function voteBroadcast(rival, match) {
     });
     return {
       present() {
+        count.textContent = String(++current);
         delete dialog.dataset.pick;
         slip.replaceChildren();
         SE.card();
       },
       reveal(index) {
-        const { winner } = ballots[index];
+        const { winner, name: voter } = ballots[index];
         dialog.dataset.pick = !winner ? "hold" : winner === "hajime" ? "player" : "rival";
+        seats[index].dataset.pick = dialog.dataset.pick;
+        seats[index].setAttribute("aria-label", voter + "、" + (winner ? name(winner) + "に1票" : "見送り"));
         if (winner) {
           slip.replaceChildren(el("b", name(winner)), "に", el("strong", "1"), "票");
         } else {

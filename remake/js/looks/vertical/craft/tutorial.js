@@ -99,7 +99,7 @@ export function createSpotlight({ face, pick, onClose, onStep }) {
   const example = el("div.vtc-tut-example", { hidden: true });
   const dots = el("span.vtc-tut-dots", { "aria-hidden": "true", dataset: { test: "vt-craft-tut-dots" } });
   const next = el("button.vtc-tut-next", { type: "button", "aria-label": "次へ", dataset: { test: "vt-craft-tut-next" } });
-  const go = el("button.vtc-tut-go", { type: "button", text: "やってみる", dataset: { test: "vt-craft-tut-go" } });
+  const go = el("button.vtc-cta.vtc-tut-go", { type: "button", text: "やってみる", dataset: { test: "vt-craft-tut-go" } });
   const card = el("div.vtc-tut-card", [
     el("p.vtc-tut-say", { "aria-live": "polite", dataset: { test: "vt-craft-tut-say" } }, [label, say]),
     example,

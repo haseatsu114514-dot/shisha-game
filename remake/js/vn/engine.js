@@ -97,6 +97,8 @@ let openVnConfig = null;
 let running = null;     // 再生中の会話の状態
 export const activeDialogueId = () => running?.currentId || "";
 export const activeSpeaker = () => running?.speaker || "";
+// 背景用に、ページ分割や縦専用の挿入命令を数えない行番号と、この会話だけの小物を渡す。
+export const activeDialogueBackdrop = () => ({ line: running?.mainIndex ?? -1, prop: running?.backgroundProp });
 /** ページ分割に関係なく、再生中の台本の主列の行を指定する。 */
 export const isActiveDialogueLine = (index) => !!running?.activeSeenKey && running.activeSeenKey === lineKey(running.currentId, "main", index);
 let autoMode = false;
@@ -163,9 +165,8 @@ function queuedLines(id, lines, branch = "main") {
   let index = 0;
   return (lines || []).map(line => {
     if (line.portrait_only) return line;
-    const key = lineKey(id, branch, index);
-    index++;
-    return { ...line, _seenKey: key };
+    const i = index++;
+    return { ...line, _seenKey: lineKey(id, branch, i), _mainIndex: branch === "main" ? i : null };
   });
 }
 function insertBranch(r, key) {
@@ -458,6 +459,7 @@ export function play(idOrDlg, opts = {}) {
       cancelOnSkip: !!opts.cancelOnSkip,
       onAdvanceInput: opts.onAdvanceInput,
       onBackground: opts.onBackground,
+      backgroundProp: opts.backgroundProp,
       cast: Array.isArray(opts.cast) ? opts.cast : null, // motion "gaze" に出す人（その場にいる恋人）
       previewProtagonist: opts.previewProtagonist === true,
       waitingChoice: false,
@@ -1244,6 +1246,7 @@ async function showLine(line) {
   }
   // 未読に到達した時点でSKIPを止める。最後まで送った行だけを既読にする。
   r.activeSeenKey = line._seenKey;
+  r.mainIndex = line._mainIndex;
   if (r.currentId === "kannon_rain_drops" && isActiveDialogueLine(1)) void templeDrips(r);
   if (skipMode && config.skipSeenOnly && !readSeenLines().has(r.activeSeenKey)) setSkip(false);
   let inner = playerInner(line);

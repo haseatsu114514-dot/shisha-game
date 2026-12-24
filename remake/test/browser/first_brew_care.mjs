@@ -191,7 +191,7 @@ await suite("first-brew-care", async check => {
     assert.deepEqual(await page.evaluate(async () => { await running; return cs.careHistory.map(care => care.coalsDetail.count); }), [2]);
   }, { ...portrait, viewport: { width: 320, height: 568 }, reducedMotion: "reduce" });
 
-  // 吸い出しは4口目、調整は3口目から。今吸える一口だけに葉の印が付く。
+  // 吸い出しは4口目から葉の印が付く。調整は一口目から付き、3口目からは倍の印（−2）になる。
   for (const care of [false, true]) await check(care ? "care-leaf-risk" : "pull-leaf-risk", async page => {
     await init(page);
     await page.evaluate(async care => {
@@ -211,7 +211,9 @@ await suite("first-brew-care", async check => {
     const safe = care ? 2 : 3;
     for (let i = 0; i < safe; i++) {
       await stop.waitFor();
-      assert.equal(await page.locator(".vtc-pull-actions .leaf-risk").count(), 0);
+      assert.equal(await page.locator(".vtc-pull-actions .leaf-risk").count(), care ? 1 : 0);
+      assert.equal(await page.locator(".vtc-pull-actions .double").count(), 0);
+      if (care) assert.match(await stop.getAttribute("aria-label"), /次の一口で葉が減ります/);
       await page.waitForFunction(() => {
         const pos = Number(document.querySelector(".vtc-pull-pointer").dataset.pos);
         if (!(pos >= 45 && pos <= 55)) return false;
@@ -223,6 +225,7 @@ await suite("first-brew-care", async check => {
     await stop.waitFor();
     assert.match(await stop.getAttribute("aria-label"), /次の一口で葉が傷みます/);
     assert(await stop.evaluate(node => node.classList.contains("leaf-risk")));
+    assert.equal(await stop.evaluate(node => node.classList.contains("double")), care);
     assert(!await serve.evaluate(node => node.classList.contains("leaf-risk")));
     if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/${care ? "care" : "pull"}-leaf-risk.png` });
     await serve.tap();

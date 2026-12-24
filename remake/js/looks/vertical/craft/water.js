@@ -1,6 +1,6 @@
 // 縦画面の作る場面: 水入れ（試作の water・VPL36・VPL46・VPL81・VPL92・VPL101・VPL111〜VPL113・VPL119）。
 // 上の絵＝流し台と蛇口の下で、口の開いたボトルをまっすぐ満たす（水面は画面に水平で揺れ、蛇口から水が落ちる）。固定の黄色い点線が適量の下限と上限を示す。
-// 左上＝詰め方・穴数選びと同じ向きの吸い感の目盛り。注文がある時は該当する帯の名前を囲む。
+// ボトルの右＝吸い感の目盛り（#4916）。軽い・普通・重いの上下の境界線で不足・過量を示す。注文がある時は該当する段に枠を付ける。
 // 下＝同じ大きさの丸いボタンを1段に「こぼす」（左）・「注ぐ」（真ん中）・「決定」（右）。こぼす・注ぐは押している間だけ水が動く。
 // 縦だけの時は stepWater の水量・注ぎ方・一言を直接受け取り、長押しと決定も同じ処理へ渡す（#5702）。
 // 旧経路では元のメーターと操作ボタンを使う。
@@ -16,7 +16,6 @@ import { rigPerformance } from "../../../craft/rig-performance.js";
 import { rigModelName } from "./rig-model.js";
 import { waterReflections } from "./water-reflections.js";
 import { bottleLiquid, spillStream } from "./water-tilt.js";
-import { syncDrawBands } from "./draw-bands.js";
 import { waterBottle } from "./water-bottle.js";
 import { speech } from "./tutorial.js";
 
@@ -57,6 +56,8 @@ const WATER_HELP = speech(TUTORIAL_STEP_HELP.water.detail);
 // ほかの文（チュートリアル以外の「？」の本文と、本編が足す補足）は、話している部品を指す。決定を指す段は最後に回す
 const AIM = [[/目安|線/, "band"], [/長押し|押して|注|こぼ|離す/, "hold"], [/決め|進む/, "ok"]];
 const aimOf = (say) => AIM.find(([pattern]) => pattern.test(say))?.[1] || "bottle";
+// 吸い感の3段を水量の多い方から並べる。
+const SCALE_BANDS = [["high", "重い"], ["ideal", "普通"], ["low", "軽い"]];
 // 適量の範囲を外れたときの補足。
 const OUTSIDE_TEXT = { none: "ステムに届かない", low: "水が少ない", high: "水が多い" };
 
@@ -73,10 +74,7 @@ export const waterView = {
     }
     if (text === WATER_HELP) {
       const targets = ["bottle", "band", "hold", "hold", "suction"];
-      // 元の作業台は縦の水量計。縦画面では上の横目盛りに合わせて案内する。
-      return WATER_LESSON_LINES.map((say, i) => ({
-        target: targets[i], say: targets[i] === "band" ? "黄色い点線の間が上の目盛りだ。左から軽い・普通・重いの順だ" : say,
-      }));
+      return WATER_LESSON_LINES.map((say, i) => ({ target: targets[i], say }));
     }
     const steps = [...lines.map((say) => ({ say })), ...extras].map((line) => ({ ...line, target: aimOf(line.say) }));
     return [...steps.filter((step) => step.target !== "ok"), ...steps.filter((step) => step.target === "ok")];
@@ -114,12 +112,17 @@ export const waterView = {
     const outTag = el("small.vtc-suction-out", { hidden: true });
     const scale = el("div.vtc-suction", { "aria-hidden": "true", dataset: { test: "vt-water-suction", zone: "short", out: "" } }, [
       el("b.vtc-suction-title", { text: "吸い感" }),
-      outTag,
-      el("div.vtc-suction-bands", [
-        ...["low", "ideal", "high"].map(band => el("i.vtc-suction-seg", { dataset: { band } })),
-        el("i.vtc-suction-now"),
+      el("div.vtc-suction-scale", [
+        el("div.vtc-suction-bands", [
+          ...SCALE_BANDS.map(([band, name]) => el("div.vtc-suction-row", { dataset: { band } }, [
+            el("i.vtc-suction-seg", { dataset: { band } }), el("span.vtc-suction-name", { dataset: { band }, text: name }),
+          ])),
+          el("i.vtc-suction-now"),
+        ]),
+        outTag,
       ]),
     ]);
+    let goal = null;
     const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "low" }, role: "group", "aria-label": "ボトルの水量" }, [bottle, scale, spillStatus]);
     const round = (cls, key, label, inner, lab) => el(`button.vtc-ok.${cls}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-water-${key}` } }, [
       el("span.vtc-ok-t.vtc-tool-t", { html: inner }), el("small.vtc-lab", { text: lab }), el("small.vtc-long", { text: "長押し" }),
@@ -217,7 +220,7 @@ export const waterView = {
       idleFrames = moving ? 0 : idleFrames + 1;
       if (idleFrames < 2) raf = requestAnimationFrame(frame);
     }
-    // 現在位置と帯の色を同じ水量から描く。範囲外では点の代わりに不足・過量を知らせる。
+    // 白線と各帯の色は同じ水量から描く。範囲外では白線を端に止め、対応する側に札を出す。
     function syncScale({ level, zone }) {
       const { position, outside } = waterDrawScale(level);
       const pos = position.toFixed(4);
@@ -368,7 +371,11 @@ export const waterView = {
           if (liveStep) notifyFlow();
         }
         panel = livePanel;
-        syncDrawBands(scale, true, sessionAtBench(bench)?.orderDraw);
+        const order = sessionAtBench(bench)?.orderDraw || "";
+        if (order !== goal) {
+          goal = order;
+          for (const row of scale.querySelectorAll(".vtc-suction-row")) row.classList.toggle("vtc-suction-goal", row.textContent === order);
+        }
         if (sourceChanged || lastFlow === null) wake();
         // 説明の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
         const explaining = !!bench?.craftGuide?.open;

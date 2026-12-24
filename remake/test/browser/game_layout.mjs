@@ -35,19 +35,25 @@ async function diagnostics(p) {
 }
 async function advanceUntil(p, predicate, touch, timeout=45000) {
   const deadline = Date.now()+timeout;
+  // 目的の画面か・選択肢か・本文かは、ひとつの時点でまとめて見る。別々に尋ねると、
+  // その間に出た「目的の選択肢」を、途中の選択肢と取り違えて押してしまう。
+  const look = `(() => {
+    if ((${predicate})()) return "done";
+    if (document.querySelector(".vn-choices.show button:not(:disabled)")) return "choice";
+    const vn=document.querySelector("#vn.active");
+    // Opacity-zero loading DOM is not yet a player-visible input target.
+    return document.body.classList.contains("in-vn") && vn &&
+      Number(getComputedStyle(vn).opacity)>=.99 && vn.querySelector(".vn-text")?.textContent ? "text" : "wait";
+  })()`;
   while (Date.now()<deadline) {
-    if (await p.evaluate(predicate)) return;
-    const choices = p.locator(".vn-choices.show button:not(:disabled)");
-    if (await choices.count()) {
-      try { if (touch) await choices.first().tap({timeout:500}); else await choices.first().click({timeout:500}); }
+    const now = await p.evaluate(look);
+    if (now==="done") return;
+    if (now==="choice") {
+      const choice = p.locator(".vn-choices.show button:not(:disabled)").first();
+      try { if (touch) await choice.tap({timeout:500}); else await choice.click({timeout:500}); }
       catch { /* scene transitions can replace the candidate; the deadline still fails blocked input */ }
     }
-    else if (await p.evaluate(()=>{
-      const vn=document.querySelector("#vn.active");
-      // Opacity-zero loading DOM is not yet a player-visible input target.
-      return document.body.classList.contains("in-vn") && vn &&
-        Number(getComputedStyle(vn).opacity)>=.99 && !!vn.querySelector(".vn-text")?.textContent;
-    })) {
+    else if (now==="text") {
       if (touch) { try { await p.locator(".vn-box").tap({timeout:500}); } catch {} }
       else await p.keyboard.press("Enter");
     }

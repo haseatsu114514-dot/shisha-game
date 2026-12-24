@@ -1,20 +1,25 @@
 // 炭焼きの縦画面専用。判定時刻や入力を止めず、確定した結果だけを演出する。
 import { el } from "../../../core/util.js";
-import { grabCoal, heldTongFinish } from "./heat-tongs.js";
+import { coalHeroArt, grabCoal } from "./heat-tongs.js";
 import { lightLayer, coalLight } from "./hit-lights.js";
 
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function coalHero() {
-  const portrait = new URL("previews/portrait-stage/img/craft-coal-hajime.webp", document.baseURI).href;
+  const art = coalHeroArt();
   // 切り抜きの薄い霞を落として毛先のアンチエイリアスは残す。原画・他の工程には触れない。
   const defs = el("span", { "aria-hidden": "true", html: `<svg width="0" height="0" style="position:absolute">
     <defs><filter id="vtc-coal-edge"><feComponentTransfer>
       <feFuncA type="linear" slope="1.24" intercept="-.24"/>
     </feComponentTransfer></filter></defs></svg>` });
-  const image = el("img", { src: portrait, alt: "", draggable: "false" });
-  return el("div.vtc-coal-hero", { style: { "--portrait": `url("${portrait}")` } }, [
-    defs, image, heldTongFinish(), el("i.vtc-coal-light"), el("i.vtc-coal-glint"),
+  const layer = name => el(`img.vtc-coal-${name}`, { src: art[name], alt: "", draggable: "false" });
+  const light = (effect, src) => el(`i.vtc-coal-${effect}`, { style: { "--mask": `url("${src}")` } });
+  // 手首から指先まで同じ火の照り返しを入れ、指の下の金属だけを光らせる。
+  return el("div.vtc-coal-hero", [
+    defs,
+    layer("base"), light("light", art.base),
+    layer("tongs"), light("glint", art.tongs),
+    layer("fingers"), light("light", art.fingers),
   ]);
 }
 
@@ -131,6 +136,21 @@ export function heatEffects({ up, hero, stove, judges }) {
     const sparks = el(`span.vtc-coal-burst.${kind}`, { "aria-hidden": "true",
       style: { left: button.style.left, top: button.style.top } });
     stove.append(sparks);
+    if (!dropped) {
+      // 持ち上げた炭から離れた灰は、トングと逆向きにコンロへ落ちる。
+      for (let i = 0; i < 8; i++) {
+        const ash = el("span", { style: {
+          position: "absolute", left: 30 + i * 17 % 39 + "%", top: "34%",
+          background: i % 2 ? "#ddd4cb" : "#a19895", width: 1.8 + i % 3 + "%", height: "2.5%",
+        } });
+        sparks.append(ash);
+        ash.animate([
+          { transform: "translateY(-200%)", opacity: 0 },
+          { transform: "translateY(-200%)", opacity: .9, offset: .01 },
+          { transform: "translate(" + (i % 2 ? -1 : 1) * (80 + i * 48) + "%, 1900%) rotate(240deg)", opacity: 0 },
+        ], { duration: 330 + i * 25, delay: 190 + i * 8, easing: "ease-in", fill: "both" });
+      }
+    }
     // 取り頃のフラッシュとは別に、自分で取ったジャストだけを祝う。
     if (just && !dropped) {
       lights ??= lightLayer(stove, panel);
