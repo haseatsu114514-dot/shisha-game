@@ -77,8 +77,9 @@ export async function stanceAt(page, { touch = false, x = .5, y = .5 } = {}) {
   const coached = () => page.locator('[data-test="axe-coach"]').count().then(n => n > 0);
   const fakeClock = await page.evaluate(() => !/\[native code\]/.test(String(performance.now)));
   // 青の宣言や取り消しに触れないよう、的の右下を使う。
-  const center = await boardPoint(page, { x: 480, y: 420 });
-  const tap = async () => { if (touch) await page.touchscreen.tap(center.x, center.y); else await page.mouse.click(center.x, center.y); };
+  const corner = () => boardPoint(page, { x: 480, y: 420 });
+  let spot = await corner();
+  const tap = async () => { if (touch) await page.touchscreen.tap(spot.x, spot.y); else await page.mouse.click(spot.x, spot.y); };
   const waitPhase = value => page.waitForFunction(value => document.querySelector('[data-test="axe-game"]')?.dataset.phase === value, value, fakeClock ? { polling: 50 } : undefined)
     .catch(async error => { if (fakeClock && await phase() === value) return; throw error; });
   async function settle(value) {
@@ -89,6 +90,10 @@ export async function stanceAt(page, { touch = false, x = .5, y = .5 } = {}) {
   if (await phase() === "choice") {
     // 直前の操作（「次の投へ」など）から 250ms の取りこぼし防止を越えてから触れる
     if (fakeClock) await page.clock.runFor(300); else await page.waitForTimeout(300);
+    // 本編の的は、前の投の寄りから 0.2 秒かけて戻る。動く前の位置を押すと右下の青に当たり、投げずに宣言してしまう
+    await page.locator(".axe-rush .lane, .axe-target").evaluate(node =>
+      Promise.allSettled(node.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)));
+    spot = await corner();
     await tap(); await settle("horizontal");
   }
   for (const [step, value, next] of [["horizontal", x, "vertical"], ["vertical", y, "power"]]) {

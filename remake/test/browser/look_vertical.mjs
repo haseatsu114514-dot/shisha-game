@@ -5525,26 +5525,29 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       return { spread: Math.max(...ys) - Math.min(...ys), offset: Math.abs(ys.reduce((a, b) => a + b, 0) / ys.length - level),
         angle: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
     });
-    // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く
-    const stable = await page.evaluate(async () => {
+    // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く。
+    // 揺れの残りは、見た目が 1 秒近く変わらないまま、止まる時に最後の 0.1 だけ動くことがある。
+    // 短い静けさで「止まった」と決めず、続けて 1.5 秒変わらなくなるまで見て、最後に形が変わった時刻を測る。
+    // 水面の計算は 1 コマで最大 0.05 秒しか進まないので、時間も同じ数え方をする（コマ落ちの間を、落ち着くのが遅いと数えない）。
+    const settled = await page.evaluate(async () => {
       const wave = document.querySelector(".vtc-w-surf");
       const glass = document.querySelector(".vtc-glass");
-      // 波が一瞬だけ水平に見えることがある。形が続けて変わらなくなってから測る。
-      let previous, unchangedSince = performance.now();
-      const deadline = unchangedSince + 4500;
-      while (performance.now() < deadline) {
+      const deadline = performance.now() + 15000;
+      let previous, last = performance.now(), time = 0, changed = 0;
+      while (time - changed < 1500 && last < deadline) {
         await new Promise(requestAnimationFrame);
         const now = performance.now();
+        time += Math.min(50, now - last);
+        last = now;
         const path = wave.getAttribute("d");
         const ys = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
         const angle = parseFloat(glass.style.transform.slice(7));
-        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) unchangedSince = now;
-        if (now - unchangedSince >= 250) return true;
+        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) changed = time;
         previous = path;
       }
-      return false;
+      return { ms: Math.round(changed), still: Math.round(time - changed) };
     });
-    assert(stable, "the straight bottle and its level surface settle within 4.5 seconds");
+    assert(settled.still >= 1500 && settled.ms < 4500, `the straight bottle and its level surface settle within 4.5 seconds: ${JSON.stringify(settled)}`);
     const rest = await surface();
     assert(rest.spread < 0.05 && rest.offset < 0.1 && rest.angle === 0, `straight bottle, level surface: ${JSON.stringify(rest)}`);
     await page.waitForTimeout(600);

@@ -1292,6 +1292,8 @@ await suite("ch5-full-flow", async check => {
     const work = page.locator(dt("vt-work"));
     await loadSlot(page);
     await pickMapPin(page, pin);
+    // 幅 320 の「カフェ・ランタン」は余りが 1px 弱。店名の書体が届く前は代わりの書体で組まれ、その間だけ「…」が付く。
+    await page.evaluate(() => document.fonts.ready);
     await checkMapActionLayout(page, pin, "vt-work");
     assert(await page.locator(dt("vt-a")).isDisabled(), "一台分を持っていない");
     await work.tap();
