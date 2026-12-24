@@ -22,7 +22,7 @@ const flavors = Object.fromEntries(readJson("data/flavors.json").flavors.map(f =
 const { KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_MAX, KUJI_TICKET_HARD_MAX, kujiTicketsPerDraw } = await import("../js/core/rules.js");
 
 const { DB } = await import("../js/core/data.js");
-const { closeSumiRigLoan } = await import("../js/core/home-rig-pick.js");
+const { closeSumiRigLoan, equippedRigId, rigChoices, rigStage } = await import("../js/core/home-rig-pick.js");
 DB.flavors = Object.values(flavors);
 DB.flavorById = flavors;
 DB.equipment = equipmentList;
@@ -222,6 +222,20 @@ t = setup({ money: 50000, tickets: 41 });
 let box = boxOf(g, "stand_custom_engraved");
 let got = t.takeTicket(g, box, "ticket");
 assert.equal(got.prize.equipId, "stand_custom_engraved");
+{
+  const player = { ...t.state, owned: ["home_rig_pro", ...t.state.owned], equip: { rig: "home_rig_pro" } };
+  assert.equal(rigStage(got.prize.equipId).stage, 3);
+  assert(equipSkin(player, "rig", got.prize.equipId), "当選直後からⅠ型でも限定仕上げを使える");
+  assert.equal(equippedRigId(player), "home_rig_pro");
+  assert.equal(rig.homeRigXp(equippedRigId(player)), 7.5);
+  assert.equal(equippedSkin(player, "rig").id, got.prize.equipId);
+  assert.deepEqual(rigChoices(player), ["home_rig_pro", got.prize.equipId]);
+  player.owned.push("stand_custom", "stand_walnut", "stand_stainless", "stand_custom_tosu");
+  assert.deepEqual(rigChoices(player), ["home_rig_pro", "stand_stainless", "stand_walnut", "stand_custom"]);
+  player.equip.rig = "stand_custom_tosu";
+  assert.equal(rigChoices(player).at(-1), player.equip.rig, "同じ型の中では装備中の現物を優先する");
+  assert.equal(equippedSkin(player, "rig").id, got.prize.equipId, "型の変更後も指定した外観を保つ");
+}
 assert.equal(got.prize.firstSRamune, "totemo_sugoi_ramune", "名入れの台を最初に引いても特典を受け取れる");
 assert(!g.aSkins.some(id => ownsSkin(t.state, id)), "S賞にはA賞の色は付かない");
 assert.equal(box.drawn, 1);
@@ -440,6 +454,7 @@ assert.equal(equipSkin(s, "hose", g.aSkins[1]), true);
 assert.equal(equipSkin(s, "tongs", other.aSkins[0]), true);
 assert.equal(equipSkin(s, "mouthpiece", g.bMouthpieces[2]), true);
 s.owned.push("stand_custom_melty");
+assert(equipSkin(s, "rig", "stand_custom_melty"));
 s.kuji.g20000 = { order: [0, 1, 2], drawn: 1, emptyDay: null, prizes: [], lastOne: null };
 core.save();
 s = core.load();
@@ -451,7 +466,15 @@ assert.equal(equippedSkin(s, "hose").id, g.aSkins[1]);
 assert.equal(equippedSkin(s, "tongs").id, other.aSkins[0]);
 assert.equal(equippedSkin(s, "mouthpiece").id, g.bMouthpieces[2]);
 for (const grade of Object.values(kuji.grades)) assert(grade.bMouthpieces.every(id => ownsSkin(s, id)));
-assert.deepEqual(buildCarryPackage(s).flags._kuji_tool_skins, s.flags._kuji_tool_skins, "周回時に限定台の箱をリセットしても所持色と選択は引き継ぐ");
+assert.equal(equippedSkin(s, "rig").id, "stand_custom_melty");
+const beforeCarry = structuredClone(s.flags._kuji_tool_skins);
+const carried = buildCarryPackage(s);
+assert.deepEqual(carried.flags._kuji_tool_skins, {
+  ...beforeCarry, unlocked: { ...beforeCarry.unlocked, stand_custom_melty: true },
+}, "周回時に限定台の箱をリセットしても仕上げ・所持色・選択は引き継ぐ");
+assert.deepEqual(s.flags._kuji_tool_skins, beforeCarry, "元のセーブは書き換えない");
+assert(!carried.owned.includes("stand_custom_melty"));
+assert.equal(equippedSkin(carried, "rig").id, "stand_custom_melty");
 assert(s.owned.includes("stand_custom_melty"));
 assert.equal(s.kuji.g20000.drawn, 1);
 {

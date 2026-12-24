@@ -7,6 +7,7 @@ import { el, sleep } from "../core/util.js";
 import { layers, toast } from "../core/ui.js";
 import { SE, createKujiAudio } from "../core/audio.js";
 import { RAMUNE } from "../core/ramune.js";
+import { rigStageName } from "../core/home-rig-pick.js";
 import { TOOL_SKINS, MOUTHPIECES } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { HIDANE_NAME } from "../core/growth-board-data.js";
@@ -82,6 +83,7 @@ function prizeCard(prize, short = false) {
   const skin = TOOL_SKINS[prize.aSkin];
   const tip = MOUTHPIECES[prize.bMouthpiece];
   const dupe = isDupe(prize);
+  const rig = !short && !dupe && rigStageName(prize.equipId);
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
     el("div.kj-art", { "aria-hidden": "true" }, [
@@ -91,6 +93,7 @@ function prizeCard(prize, short = false) {
       el("div.kuji-rank", { text: rankWord(prize) }),
       el("div.kuji-name", nameParts(prizeName(prize))),
       ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
+      rig ? el("div.kuji-hidane.kuji-rig-reward", { text: `${rig} ＋ 台のスキン` }) : null,
       prize.hidane ? el("div.kuji-hidane", { text: hidaneText(prize) }) : null,
       ramune ? el("div.kuji-hidane.kuji-first-s", [
         short ? null : el("img", { src: ramune.image, alt: "" }),

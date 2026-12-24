@@ -4,7 +4,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 // 引いた直後に保存するので、結果を見てからのロードでは変わらない。
 import { yen, shuffle } from "../core/util.js";
 import { DB, displayName } from "../core/data.js";
-import { closeSumiRigLoan, SUMI_RIG_RETURN_NOTICE } from "../core/home-rig-pick.js";
+import { closeSumiRigLoan, rigStageName, SUMI_RIG_RETURN_NOTICE } from "../core/home-rig-pick.js";
 import { layers, modal, toast } from "../core/ui.js";
 import { shopEl as el, shopDialog } from "./shop-elements.js";
 import { portraitOnly } from "../core/portrait-mode.js";
@@ -256,7 +256,9 @@ function showLineup(g, box, initial) {
       const price = gear && forSale(gear, state.chapter) && gear.buy_price > 0
         ? `${coal ? "1箱" : "定価"} ${yen2(gear.buy_price)}` : flavorValueText(p);
       const each = p.flavors?.length && p.flavors.every(f => f.grams === p.flavors[0].grams) && p.name.includes(`各${p.flavors[0].grams}g`);
-      const contents = gear ? equipmentUse(gear).use
+      const finish = RIG_SKINS[gear?.id];
+      const contents = finish?.finish ? `${rigStageName(gear.id)} ＋ ${gear.kuji_only ? "限定" : ""}スキン「${finish.name}」`
+        : gear ? equipmentUse(gear).use
         : p.flavors?.map(({ id, grams }) => {
           const name = (DB.flavorById[id]?.name || id).replace(/^アルファーヘブン /, "AH ");
           return each ? name : `${name} ${grams}g`;
@@ -505,7 +507,11 @@ function openKujiGuide({ g, box }) {
   ];
   if (g.limited) {
     const stands = box.prizes.filter(p => p.rank === "S").map(p => p.name);
-    lines.push(paragraph(`S賞（くじ限定の台。店では売っていない）: ${stands.join("・")}`));
+    lines.push(paragraph(`S賞はⅢ型の特注台と限定スキンのセット。仕上げは${stands.join("・")}の3種類。`));
+  }
+  if (box.prizes.some(p => p.type === "stand")) {
+    lines.push(paragraph("第1章の大会公式台がⅠ型。Ⅱ型は吸い出しと水入れのどちらかに特化し、Ⅲ型は両方を助ける。手に入れた型から自由に選べる。"));
+    lines.push(paragraph("台が当たると、その外観も手に入る。持ち物の「着せ替え」で好きな台にスキンを付けよう。性能は本体で決まる。"));
   }
   if (g.extraB?.length) lines.push(paragraph(`最後の1玉を引くと、${DB.kuji.meta.refillDays}日後に新しい箱が届く。B賞の一部はそのたびに入れ替わる。`));
   const ramune = RAMUNE[g.firstSRamune];

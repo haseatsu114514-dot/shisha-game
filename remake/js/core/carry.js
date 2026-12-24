@@ -5,6 +5,7 @@
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { STAT_KEYS, cleanCoalStock, cleanRamuneStock } from "./state.js";
 import { SUMI_RIG } from "./home-rig-pick.js";
+import { rememberRigFinish } from "./tool-skins.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
 const clone = (v) => structuredClone(v);
@@ -1029,5 +1030,7 @@ export function buildCarryPackage(s) {
   data.flags = Object.fromEntries(Object.entries(s?.flags ?? {})
     .filter(([name, v]) => !!v && flagVerdict(name) === "carry")
     .map(([name, v]) => [name, clone(v)]));
+  // 装備を引き継がない場合や限定台も、解放した外観は残す。元の所持品・flags は変更しない。
+  for (const id of Array.isArray(s?.owned) ? s.owned : []) rememberRigFinish(data.flags, id);
   return data;
 }

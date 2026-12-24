@@ -1,4 +1,4 @@
-import { claimSkin } from "../core/tool-skins.js";
+import { rememberRigFinish } from "../core/tool-skins.js";
 import { coalShape } from "../craft/coals.js";
 import { equipmentBaseArt, equipmentFamilyName, equipmentFinish, equipmentStyle } from "../craft/equipment-style.js";
 import { storeLogo, STORE_LOGOS, storeLogoUrl } from "../core/store-logos.js";
@@ -118,8 +118,7 @@ export function sellEquipment(id) {
   // 最後の台を手放しても卓上台を借り直さない。
   if (e.type === "homeware") closeSumiRigLoan(state);
   state.owned = state.owned.filter((x) => x !== id);
-  // 更新前のラストワン賞も、売却時に台の外観を所持記録へ残す。
-  if (id === "ruby_straight") claimSkin(state, "shitsuya");
+  rememberRigFinish(state.flags, id);
   addMoney(e.sell_price);
   return true;
 }

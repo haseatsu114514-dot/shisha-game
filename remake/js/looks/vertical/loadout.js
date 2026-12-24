@@ -1,7 +1,7 @@
 // 「持ち物」の装備選択。通常の縦は候補と操作をそのまま受け取る。
 // 従来の表示経路では pickEquipment の札を同じ形式にして使う。
 import { el } from "../../core/util.js";
-import { DB } from "../../core/data.js";
+import { DB, img } from "../../core/data.js";
 import { state } from "../../core/state.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { coalStock } from "../../core/coal-stock.js";
@@ -9,8 +9,8 @@ import { SE } from "../../core/audio.js";
 import { calmFx, reducedMotion } from "../../daily/growth-fx.js";
 import { formatForChapter } from "../../craft/tournament-format.js";
 import { equipSpecOf, temperatureBands } from "../../craft/temperature-model.js";
-import { equippedRigId, homeRigXp, isOwnedRig, PRO_RIG } from "../../core/home-rig-pick.js";
-import { homeRigImage } from "../../core/scene-art.js";
+import { equippedRigId, homeRigXp, isOwnedRig, PRO_RIG, RIG_STAGES, rigStage, rigStageName } from "../../core/home-rig-pick.js";
+import { homeRigFile, homeRigImage } from "../../core/scene-art.js";
 import { equippedSkin } from "../../core/tool-skins.js";
 import { equipmentFamilyName, matchingEquipmentStyle } from "../../craft/equipment-style.js";
 
@@ -109,6 +109,36 @@ export function createLoadout(grid, mirror) {
   return loadoutView({ choices, back: button("menu-gear-back"), auto: button("menu-rig-auto"), compare: button("setup-compare") });
 }
 
+// 本体は性能別に並べる。未入手の型は見本だけにして、装備ボタンは所持している現物にだけ結ぶ。
+function rigPath(choices, current, makeCard) {
+  const path = el("div.vt-rig-path", { role: "group", "aria-label": "台の性能を選ぶ" }, [
+    ...["Ⅰ型 基本", "Ⅱ型 特化", "Ⅲ型 特注"].map(text => el("span.vt-rig-step", { text })),
+  ]);
+  for (const step of RIG_STAGES) {
+    const choice = choices.find(c => rigStage(c.item.id) === step);
+    const active = choice && choice.item === current;
+    const card = choice ? makeCard(choice) : el("div", { title: DB.equipById[step.id]?.name });
+    const status = active ? "装備中" : choice ? "所持" : "未入手";
+    if (choice) {
+      card.setAttribute("aria-label", `${choice.item.name}　${step.label}　${status}`);
+      choice.card = card;
+    }
+    card.dataset.stage = step.stage;
+    card.dataset.status = active ? "equipped" : choice ? "owned" : "locked";
+    card.append(
+      el("img", { src: img("ui/scene_props/" + homeRigFile(step.id)), alt: "", draggable: "false" }),
+      el("span", { text: step.id === PRO_RIG ? "大会公式" : step.label }),
+      el("span.vt-rig-status", { text: status }),
+    );
+    path.append(card);
+  }
+  const skin = equippedSkin(state, "rig");
+  path.append(el("div.vt-rig-finish", [
+    "外観", el("b", { text: skin?.name || "標準" }), "持ち物の「着せ替え」で変更",
+  ]));
+  return path;
+}
+
 function loadoutView({ choices, back, auto, compare }) {
   const gear = state.equip;
   const choosingRig = choices[0]?.item.type === "homeware";
@@ -127,9 +157,10 @@ function loadoutView({ choices, back, auto, compare }) {
 
   function picture(choice) {
     const fallback = () => choice.art() || el("span", { text: equipmentFamilyName(choice.item) || "機材" });
-    if (choosingRig || !MODELS.has(choice.item.id)) return fallback();
+    if (!choosingRig && !MODELS.has(choice.item.id)) return fallback();
     return el("img.vt-loadout-model", {
-      src: modelUrl(choice.item.id), alt: "", decoding: "async", draggable: "false",
+      src: choosingRig ? homeRigImage(choice.item.id) : modelUrl(choice.item.id),
+      alt: "", decoding: "async", draggable: "false",
       onerror: event => event.target.replaceWith(fallback()),
     });
   }
@@ -150,16 +181,9 @@ function loadoutView({ choices, back, auto, compare }) {
     },
   });
   const position = el("span.vt-loadout-position");
-  const cards = el("div.vt-loadout-cards", { role: "group", "aria-label": "装備候補" });
-  for (const choice of choices) {
-    const { item, disabled, badge } = choice;
-    choice.icon = el("span.vt-loadout-icon");
-    choice.name = el("b");
-    // 同じ形・同じ色の贈り物は、贈り主で区別する。正式名は読み上げと大見出しに残す。
-    const stock = type === "charcoal" ? coalStock(item.id) : null;
-    const caption = item.gift ? item.name.split(/が育てた|からの|のハガル/)[0]
-      : stock === null ? "" : stock ? `残り${stock}個` : "大会支給";
-    choice.card = el("button.vt-loadout-card", {
+  function makeCard(choice, content) {
+    const { item, disabled } = choice;
+    return el("button.vt-loadout-card", {
       type: "button", title: item.name, disabled, dataset: { test: `sheet-opt-${item.id}` },
       onclick: () => {
         if (selected === choice) return;
@@ -168,8 +192,18 @@ function loadoutView({ choices, back, auto, compare }) {
         preview();
         centerLoadoutChoice(view);
       },
-    }, [
-      choice.icon, choice.name,
+    }, content);
+  }
+  const cards = choosingRig ? rigPath(choices, current, makeCard)
+    : el("div.vt-loadout-cards", { role: "group", "aria-label": "装備候補" });
+  if (!choosingRig) for (const choice of choices) {
+    const { item, disabled, badge } = choice;
+    // 同じ形・同じ色の贈り物は、贈り主で区別する。正式名は読み上げと大見出しに残す。
+    const stock = type === "charcoal" ? coalStock(item.id) : null;
+    const caption = item.gift ? item.name.split(/が育てた|からの|のハガル/)[0]
+      : stock === null ? "" : stock ? `残り${stock}個` : "大会支給";
+    choice.card = makeCard(choice, [
+      el("span.vt-loadout-icon", [picture(choice)]), el("b", { text: modelName(item) }),
       caption ? el("span.vt-loadout-tag", { text: caption, "aria-hidden": item.gift ? "true" : null }) : null,
       badge ? el("span.vt-loadout-badge", {
         text: disabled ? type === "bowl" ? "HMD非対応" : "器に非対応" : badge,
@@ -189,7 +223,7 @@ function loadoutView({ choices, back, auto, compare }) {
     el("header", [
       el("button", { type: "button", text: "‹ 装備欄", dataset: { test: "sheet-menu-gear-back" },
         onclick: back }),
-      el("b", [SLOT[type] || "機材", position]),
+      el("b", choosingRig ? "台の性能" : [SLOT[type] || "機材", position]),
       choosingRig ? el("button", {
         type: "button", text: gear.rig ? "自動に戻す" : "自動選択中", disabled: !gear.rig,
         dataset: { test: "sheet-menu-rig-auto" },
@@ -211,10 +245,12 @@ function loadoutView({ choices, back, auto, compare }) {
 
   function preview() {
     for (const choice of choices) choice.card.setAttribute("aria-pressed", String(choice === selected));
-    // 所持順と違い、装備中の札が先頭に来る。
-    const index = [...cards.children].indexOf(selected?.card) + 1;
-    position.replaceChildren(el("span", { text: "候補 " }), `${index} / ${choices.length}`);
-    position.hidden = choices.length < 2;
+    if (!choosingRig) {
+      // 所持順と違い、装備中の札が先頭に来る。
+      const index = [...cards.children].indexOf(selected?.card) + 1;
+      position.replaceChildren(el("span", { text: "候補 " }), `${index} / ${choices.length}`);
+      position.hidden = choices.length < 2;
+    }
     // 選んでいる機材そのものが装備中なら、札の印だけに留める。台の自動選択は残す。
     equipped.hidden = !!current && selected?.item === current && !choosingRig;
     currentName.hidden = selected?.item === current;
@@ -248,7 +284,8 @@ function loadoutView({ choices, back, auto, compare }) {
     }
     title.textContent = modelName(item);
     title.style.setProperty("--letters", Math.max(9, title.textContent.length));
-    effect.replaceChildren(...(pair && !disabled ? [mark("pair"), pair.name] : []));
+    if (choosingRig) effect.textContent = rigStageName(item.id);
+    else effect.replaceChildren(...(pair && !disabled ? [mark("pair"), pair.name] : []));
     // 使い方は比較の詳細に集約。ゲージに出ない台の効果・数値特典と装備不可の理由は残す。
     const hint = desc || "";
     if (disabled) note.textContent = badge;
@@ -265,10 +302,6 @@ function loadoutView({ choices, back, auto, compare }) {
     stand.src = official ? modelUrl(PRO_RIG) : homeRigImage(rig.id);
     stand.alt = skin ? `${rig.name}（${skin.name}）` : modelName(rig);
     standName.textContent = skin ? `使用中・${skin.name}` : official ? `大会公式・${MODELS.get(PRO_RIG)}` : "使用中の台";
-  }
-  for (const choice of choices) {
-    choice.name.textContent = modelName(choice.item);
-    choice.icon.replaceChildren(picture(choice));
   }
   preview();
   return view;

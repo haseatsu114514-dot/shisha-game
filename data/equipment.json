@@ -364,7 +364,7 @@
       "not_for_sale": true,
       "value": "home_rig_pro",
       "home_growth": 0.75,
-      "description": "大会の本番で使われるのと同じ台。家で試作したフレーバーの熟練度が、少し育ちやすくなる。くじの景品。",
+      "description": "第1章の大会で使う公式台、Ⅰ型。くじで手に入れると自宅でも使える。家で試作したフレーバーの熟練度が少し育ちやすくなる。",
       "home_xp": 7.5
     },
     {
@@ -1049,7 +1049,7 @@
       "price": 30000,
       "value": "stand_stainless",
       "home_xp": 7,
-      "description": "ステンレスを削り出した細いステムに、ダイヤカットを施したクリスタルガラスのベース。引きが軽く、家で吸うと葉の違いをつかみやすい。"
+      "description": "大会公式台から吸い出しに特化したⅡ型。ステンレス削り出しの細いステムとダイヤカットのベース。吸い出しに時間をかけられる。"
     },
     {
       "id": "stand_walnut",
@@ -1062,7 +1062,7 @@
       "value": "stand_walnut",
       "art": "stand_walnut",
       "home_xp": 8,
-      "description": "真鍮のステムをくるみ材で包み、厚いガラスのベースに差した台。煙がなめらかに通り、香りの違いを確かめやすい。"
+      "description": "大会公式台から水入れに特化したⅡ型。くるみ材で包んだ真鍮のステムに厚手のガラス。水をこぼしても減点が半分で済む。"
     },
     {
       "id": "stand_custom",
@@ -1075,7 +1075,7 @@
       "value": "stand_custom",
       "art": "stand_custom",
       "home_xp": 9,
-      "description": "職人が一台ずつ仕立てる真鍮のステムと、手吹きガラスのベース。受け皿の高さやホースポートの向きまで手に合わせてある。"
+      "description": "Ⅱ型のふたつの工夫を受け継いだⅢ型。吸い出しと水入れの両方を助ける。真鍮のステムと手吹きガラスを職人が一台ずつ仕立てる。"
     },
     {
       "id": "stand_custom_melty",
@@ -1092,7 +1092,7 @@
       "value": "stand_custom_melty",
       "art": "stand_custom_melty",
       "home_xp": 9,
-      "description": "職人仕立ての特注台を、柚ヶ谷のMELTY PUFFと同じピンクとレオパード柄に塗った台。Dr.fookahの限定台くじだけで当たる。仕立てと煙の通りは特注台と同じ。"
+      "description": "Ⅲ型の特注台を柚ヶ谷のMELTY PUFFと同じピンクのレオパード柄に。限定台くじで手に入るこの柄は、ほかの型にも着せられる。"
     },
     {
       "id": "stand_custom_tosu",
@@ -1109,7 +1109,7 @@
       "value": "stand_custom_tosu",
       "art": "stand_custom_tosu",
       "home_xp": 9,
-      "description": "地元・橙須の「橙」の色を、手吹きガラスのベースに溶かし込んだ限定色の特注台。Dr.fookahの限定台くじだけで当たる。仕立てと煙の通りは特注台と同じ。"
+      "description": "Ⅲ型の手吹きガラスに地元・橙須の「橙」を溶かし込んだ特注台。限定台くじで手に入るこの色は、ほかの型にも着せられる。"
     },
     {
       "id": "stand_custom_engraved",
@@ -1126,7 +1126,7 @@
       "value": "stand_custom_engraved",
       "art": "stand_custom_engraved",
       "home_xp": 9,
-      "description": "当たった人の名前を真鍮のステムに彫って渡す、名入れの特注台。はじめの台には「逢縁」と小さく入っている。Dr.fookahの限定台くじだけで当たる。仕立てと煙の通りは特注台と同じ。"
+      "description": "真鍮のステムに名を彫ったⅢ型の特注台。はじめの一台には小さく「逢縁」の二文字。限定台くじで手に入るこの仕上げは、ほかの型にも使える。"
     }
   ]
 }

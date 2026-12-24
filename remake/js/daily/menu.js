@@ -31,7 +31,7 @@ import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { coalChipText } from "../core/coal-stock.js";
-import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, SUMI_RIG } from "../core/home-rig-pick.js";
+import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, rigChoices, rigStageName, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails, recipeRatioText, recipeLeafName, ownRecipeDetails, ownRatioText, craftMemoRows, recipeTag } from "./status.js";
@@ -346,7 +346,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       };
       if (type === "rig") {
         const current = equippedRigId(owner);
-        const choices = ownedRigIds(owner.owned).map(id => {
+        const choices = rigChoices(owner).map(id => {
           const item = DB.equipById[id];
           const info = rigPerformance(id);
           return {
@@ -363,7 +363,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
           el("button.opt", { type: "button", dataset: { test: `opt-${item.id}` }, onclick: select }, [
             art(), badge ? el("span.opt-badge", { text: badge }) : null,
             el("b", { text: item.name }),
-            el("span.equipment-family", { text: `${rigPerformance(item.id).label}　／　家での熟練度 ＋${homeRigXp(item.id)}` }),
+            el("span.equipment-family", { text: `${rigStageName(item.id)}　／　家での熟練度 ＋${homeRigXp(item.id)}` }),
             el("small", { text: desc }),
           ]));
         host.append(el("div.opt-grid", options));

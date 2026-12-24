@@ -25,7 +25,7 @@ const customStand = owned => ({
 const CUSTOM_STAND = customStand("stand_custom");
 const HOME_SCENE_PROPS = [
   { owned: SUMI_RIG, ...TABLETOP_STAND, h: 99 },
-  { owned: "home_rig_pro", ...TOURNAMENT_STAND, h: 218 },
+  { owned: PRO_RIG, ...TOURNAMENT_STAND, h: 218 },
   { owned: "stand_walnut", ...standArt("shisha_home_stand_walnut.png", 442, [27, 23, 388, 1061]), h: 197 },
   { owned: "stand_stainless", ...standArt("shisha_home_stand_stainless.png", 421, [26, 22, 369, 1058]), h: 208 },
   CUSTOM_STAND,
@@ -33,19 +33,24 @@ const HOME_SCENE_PROPS = [
   customStand("stand_custom_tosu"),
   customStand("stand_custom_engraved"),
 ];
+const homeRigProp = id => HOME_SCENE_PROPS.find(prop => prop.owned === id);
+
 /** 自宅・撮影小道具で共通の台の絵（assets/ui/scene_props 内）。 */
 export function homeRigFile(id) {
-  return HOME_SCENE_PROPS.find(prop => prop.owned === id)?.file || null;
+  return homeRigProp(id)?.file || null;
 }
 
 // 使用中の台にだけスキンを重ねる。撮影小道具や商品一覧は元の絵を参照する。
 function displayedRig(prop) {
   const skin = prop.owned !== SUMI_RIG && equippedSkin(state, "rig");
-  return skin ? { ...CUSTOM_STAND, owned: prop.owned, model: skin.model, image: skin.image } : prop;
+  if (!skin) return prop;
+  // 所持台の外観はその台の原寸・切り抜き・設置高で描く。シリーズ専用の絵は特注台と同形。
+  const art = homeRigProp(skin.id) ?? { ...CUSTOM_STAND, image: skin.image };
+  return { ...art, owned: prop.owned, model: skin.model };
 }
 
 export function homeRigImage(id) {
-  const prop = HOME_SCENE_PROPS.find(p => p.owned === id);
+  const prop = homeRigProp(id);
   return prop ? propUrl(displayedRig(prop)) : null;
 }
 

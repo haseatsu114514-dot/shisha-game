@@ -1,7 +1,7 @@
 // 持ち物のシーシャ用品。所持した見た目を道具ごとに選び、標準にも戻せる。
 import { el } from "../../core/util.js";
 import { displayName, img } from "../../core/data.js";
-import { equippedRigId } from "../../core/home-rig-pick.js";
+import { equippedRigId, rigStageName } from "../../core/home-rig-pick.js";
 import { homeRigFile } from "../../core/scene-art.js";
 import {
   BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor,
@@ -51,7 +51,7 @@ export function toolColors(owner, apply) {
             series?.refresh();
           }
         },
-      }, [swatch(tool, skin), title]);
+      }, [swatch(tool, skin), skin?.shortName ?? title]);
     });
     function refresh() {
       const current = currentOf();
@@ -93,12 +93,18 @@ export function toolColors(owner, apply) {
       ]);
     }
     if (rig) {
+      const finishes = [], sets = [];
+      options.forEach((skin, i) => (!skin || skin.finish ? finishes : sets).push(buttons[i]));
       return el("div.vt-skin-row.vt-rigs", group, [
         el("div.vt-skin-sample", [
-          el("div.vt-skins-head", [el("b", { text: label }), name, el("span.vt-skin-equipped", { text: "装備中" })]),
+          el("div.vt-skins-head", [el("b", { text: label }), name]),
           art,
-          el("div.vt-rig-options", buttons),
-          el("small", ["性能はそのまま", el("br"), "借りた卓上台は対象外"]),
+          el("div.vt-rig-options", [
+            el("strong", { text: "台の仕上げ" }), ...finishes,
+            sets.length ? el("strong", { text: "シリーズ" }) : null, ...sets,
+          ]),
+          el("small.vt-rig-body", { text: "本体　" + rigStageName(equippedRigId(owner)) }),
+          el("small.vt-rig-note", ["性能はそのまま。標準を選ぶと本体の外観に戻ります。", el("br"), "借りた卓上台は対象外"]),
         ]),
       ]);
     }

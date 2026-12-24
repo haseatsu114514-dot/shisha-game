@@ -26,11 +26,24 @@ export const TOOL_SERIES = Object.freeze([
   { id: "kokusho", name: "黒宵", rig: "shitsuya", tongs: "kokugen", hose: "koei", mouthpiece: "gensho", handle: "yoikan" },
 ]);
 
-export const RIG_SKINS = Object.freeze(Object.fromEntries(TOOL_SERIES.map(({ rig: id }) => {
+// 台の仕上げもスキンとして使える。外観IDは現物のIDと揃え、台の装備欄とは別に保存する。
+const rigFinishes = [
+  ["home_rig_pro", "公式"], ["stand_stainless", "ステンレス", "ステン"], ["stand_walnut", "くるみ"],
+  ["stand_custom", "特注"],
+  ...[["melty", "MELTY PUFF", "MELTY"], ["tosu", "橙須"], ["engraved", "逢縁"]]
+    .map(([finish, ...labels]) => ["stand_custom_" + finish, ...labels]),
+].map(([id, name, shortName]) => {
+  const model = id === "home_rig_pro" ? "pro" : id;
+  return { id, name, shortName, model, finish: true, image: "img/ui/scene_props/shisha_home_" + model + ".webp" };
+});
+const seriesRigs = TOOL_SERIES.map(({ rig: id }) => {
   const model = "stand_custom_" + id;
   const name = id === "shitsuya" ? "漆夜" : TOOL_SKINS[id].name;
-  return [id, { id, name, model, image: "img/ui/served/bare_" + model + ".webp" }];
-})));
+  return { id, name, model, image: "img/ui/served/bare_" + model + ".webp" };
+});
+export const RIG_SKINS = Object.freeze(Object.fromEntries(
+  [...rigFinishes, ...seriesRigs].map(skin => [skin.id, skin]),
+));
 
 const mouthpieceNames = {
   lagoon: "潮のリボン",
@@ -104,7 +117,8 @@ const allTips = { ...MOUTHPIECES };
 for (const pair of Object.values(BOND_MOUTHPIECES)) {
   for (const tip of pair) allTips[tip.id] = tip;
 }
-const allSkins = { ...TOOL_SKINS, ...allTips, shitsuya: RIG_SKINS.shitsuya };
+// 限定色はホース・トングと同じ報酬なので、取得時は色データを返す。
+const allSkins = { ...RIG_SKINS, ...TOOL_SKINS, ...allTips };
 const knownSkin = id => typeof id === "string" && Object.hasOwn(allSkins, id);
 function skinsFor(tool) {
   if (tool === "rig") return RIG_SKINS;
@@ -125,6 +139,8 @@ const legacyId = from => from === "kuraudo" ? "rei" : from === "ayatori" ? "saku
 export function ownsSkin(state, id) {
   if (!knownSkin(id)) return false;
   if (state?.flags?._kuji_tool_skins?.unlocked?.[id] === true) return true;
+  // 旧セーブでも所持している台の仕上げをすべて選べる。
+  if (RIG_SKINS[id]?.finish) return !!state?.owned?.includes(id);
   // 更新前に限定台くじのラストワン賞を受け取った人も、漆夜を使える。
   if (id === "shitsuya") return !!state?.owned?.includes("ruby_straight");
   // 以前の贈り物を受け取った人も使える。所持中・装備中のハガルはそのまま。
@@ -165,6 +181,12 @@ export function claimSkin(state, id) {
   const skins = skinInventory(state);
   (skins.unlocked ??= {})[id] = true;
   return allSkins[id];
+}
+
+// 売却・周回時には現物がなくても使えるよう、所持品を参照せず外観の解放だけを記録する。
+export function rememberRigFinish(flags, itemId) {
+  if (RIG_SKINS[itemId]?.finish) claimSkin({ flags }, itemId);
+  if (itemId === "ruby_straight") claimSkin({ flags }, "shitsuya");
 }
 
 export function equippedSkin(state, tool) {
