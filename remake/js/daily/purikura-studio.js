@@ -11,11 +11,13 @@ import { createMotionLayer } from "../looks/vertical/motion-layer.js";
 import { bindPurikuraGestures } from "./purikura-gestures.js";
 import { photoZoom } from "./purikura-zoom.js";
 import { purikuraDoodleImage } from "../core/purikura-photo.js";
+import { purikuraAttract } from "./purikura-attract.js";
 import { unlockedPurikuraStampIds } from "../core/award-rewards.js";
 import {
   DOODLE_W, DOODLE_H, DOODLE_FONTS, DOODLE_COLORS, DOODLE_EDGES, DOODLE_PENS, DOODLE_STAMPS, DOODLE_STAMP_CATS,
   DOODLE_LIMITS, DOODLE_BGS, normalizeDoodle, itemNode, strokeNode, doodleSvg, backdropSvg, bgSwatch, photoRig,
 } from "../core/purikura-doodle.js";
+export { preloadPurikuraAttract } from "./purikura-attract.js";
 
 const TABS = [
   ["pen", "お絵描き", "M5 19l4-1 12-12-4-4L5 14z M14 5l4 4 M3 22h18"],
@@ -48,7 +50,7 @@ function spot(n, [start, end]) {
 
 export function openPurikuraStudio({
   photo, title = "今日のプリクラ", autoLabel = "あげはにおまかせ", receiveLabel = "受け取る",
-  renderPhoto, initial = null, owned = [], agehaStarter = false, partnerName = "", signal,
+  renderPhoto, initial = null, owned = [], agehaStarter = false, partnerName = "", fee = 0, signal,
 } = {}) {
   if (signal?.aborted) return Promise.resolve(false);
   return new Promise((resolve) => {
@@ -308,16 +310,7 @@ export function openPurikuraStudio({
     const countdown = el("div.pks-count", { dataset: { test: "pks-countdown" }, "aria-live": "polite" });
     const wrap = el("div.pks-photo-wrap", { dataset: { test: "pks-photo-wrap" } }, [photoBox, countdown]);
 
-    // スタートの見本は今回のメンバー。写真の上下を別々のシールとして重ねる。
-    const sample = (second) => el("div.pks-sample", { "aria-hidden": "true" }, [
-      el("div.pks-snap", { style: cropStyle(second ? "bottom" : "top") }, [backdropSvg(["sky", "heart"], photo.panels), purikuraDoodleImage(photo, "")]),
-      el("span", { text: second ? "きょうの一枚 ♡" : "Melty ♡" }),
-    ]);
-    const intro = el("div.pks-intro", [
-      el("div.pks-brand", [el("span", { text: "MELTY PUFF" }), el("strong", { text: "メルティプリ" })]),
-      el("div.pks-examples", [sample(false), sample(true), el("i", { text: "♡" }), el("b", { text: "✦" })]),
-      el("div.pks-invite", [el("strong", { text: title }), el("span", { text: "背景を選んで、2コマのシールを作ろう！" })]),
-    ]);
+    const intro = purikuraAttract({ title, fee });
     const start = button("pks-done", "pks-start", "スタート", () => go("background"));
     const shoot = button("pks-done", "pks-shoot", "撮影する", takePhotos);
     shoot.prepend(icon("M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"));
@@ -585,7 +578,7 @@ export function openPurikuraStudio({
       endGesture();
       phase = root.dataset.phase = next;
       const editingPhoto = next === "edit", choosing = next === "background";
-      const [label, ...buttons] = steps[next] || ["", leave, start];
+      const [label, ...buttons] = steps[next] || ["", start, leave];
       intro.hidden = next !== "start";
       head.hidden = !intro.hidden;
       wrap.hidden = !editingPhoto && !choosing && next !== "shoot";

@@ -102,6 +102,8 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
   let mode = null;
   const people = ["hajime"];
   if (shoot) {
+    // 撮ると決めてから機械の前に着くまでの会話の間に、待機画面の絵を読んでおく
+    import("../daily/purikura-studio.js").then(studio => studio.preloadPurikuraAttract(), () => {});
     const guests = purikuraGuests(spot, extra);
     if (!await read(guests.length ? "remake_ch2_purikura_match" : "remake_ch2_purikura_choose")) return false;
     // ソロは、あげはから勧めない。はじめが言い出して驚かれる（2回目からは「ソロプリハマっちゃったんだね」と笑われる・PFC23）。
@@ -142,7 +144,7 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
       photo: purikuraDoodleSource(cg, people, nameFor),
       renderPhoto: drawn => purikuraPhoto(cg, people, mode, nameFor, { doodle: drawn }),
       autoLabel: mode === "solo" ? "おまかせに戻す" : "あげはにおまかせ",
-      receiveLabel: `受け取る（${REVISIT_FEE}円）`,
+      receiveLabel: `受け取る（${REVISIT_FEE}円）`, fee: REVISIT_FEE,
     });
     // false は途中終了、null はおまかせのシール。
     if (!live() || doodle === false) return false;
