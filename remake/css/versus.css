@@ -1131,6 +1131,48 @@
   .sv-exp { grid-template-columns: 13% 1fr auto; }
   .sv-exp span b { font-size: 1.05em; }
 }
+/* 通常の敗北は開票の顔札と声を組にする。判定を振り返る場面はココタンが担当。 */
+.sv-voters .sv-echo {
+  outline: max(1px, .46cqw) solid var(--paper);
+  outline-offset: .28cqw;
+}
+.sv-rematch {
+  display: grid;
+  grid-template-columns: 15% 1fr;
+  align-items: center;
+  gap: .1em 2.8cqw;
+  padding: 1.45cqw 2.65cqw;
+  text-align: left;
+  color: var(--night);
+  background: linear-gradient(108deg, var(--yellow) 17%, var(--paper) 17.3% 75%, transparent),
+    var(--menu-mark), #faf5ff;
+  box-shadow: 0 .5cqw var(--night);
+}
+.sv-rematch .sv-icon {
+  background: var(--paper);
+  outline: .6cqw solid var(--night);
+}
+.sv-rematch small {
+  display: flex;
+  gap: .4em;
+  align-items: center;
+  color: var(--violet);
+  font-size: max(11px,3.65cqw);
+  font-weight: 900;
+}
+.sv-rematch small b {
+  background: var(--violet);
+  clip-path: var(--menu-cut);
+  padding: 0 .7em;
+  color: white;
+}
+.sv-rematch .sv-tip {
+  font-size: max(12px,4.22cqw);
+  font-weight: 900;
+  line-height: 1.33;
+  text-wrap: balance;
+  letter-spacing: -.035em;
+}
 /* 失敗時は得票から失敗の理由を切り離し、次の操作と一緒に示す。 */
 #versus .sv-result:has(.sv-retry) .sv-score {
   grid-template-columns: 1fr 1fr;
@@ -1186,12 +1228,13 @@
 }
 @container versus (width < 305px) {
   .sv-retry { gap: .08em 2.1cqw; line-height: 1.28; }
-  .sv-retry + .sv-help { letter-spacing: -.07em; }
-  #versus .sv-result:has(.sv-retry) footer .sv-back { font-size: 13px; }
-  .sv-retry + .sv-help b { margin-right: .25em; padding-inline: .28em; }
+  :is(.sv-retry, .sv-rematch) + .sv-help { letter-spacing: -.07em; }
+  #versus .sv-result[data-result="lose"] footer .sv-back { font-size: 13px; }
+  :is(.sv-retry, .sv-rematch) + .sv-help b { margin-right: .25em; padding-inline: .28em; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sv-retry { animation: sv-appear .22s .08s ease-out backwards; }
+  .sv-retry, .sv-rematch { animation: sv-appear .22s .08s ease-out backwards; }
+  .sv-voters .sv-echo { animation: sv-stamp .28s .1s ease-out; }
   .sv-retry-dial i { animation: sv-aim .33s .24s ease-out backwards; }
 }
 @keyframes sv-aim { from { rotate: 0deg; } }
