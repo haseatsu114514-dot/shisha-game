@@ -1,0 +1,221 @@
+/* クリア後だけ開く、縦の上映画面。上半分の絵と下の台詞、送りの操作は別々に保つ。 */
+#versus section.sv-promo {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 26%, #54246e, transparent 65%), #160e24;
+  gap: 0;
+  justify-content: start;
+  padding: max(1cqh,env(safe-area-inset-top)) 4.5cqw max(1cqh,env(safe-area-inset-bottom));
+}
+.sv-film { position: relative; z-index: -1; flex: 1; margin-inline: -4.5cqw; }
+.sv-frame { position: absolute; inset: 0; isolation: isolate; }
+.sv-frame::before, .sv-film-bg, .sv-frame::after {
+  position: absolute;
+  inset: -18cqh 0 auto;
+  width: 100%;
+  height: calc(100% + 28cqh);
+}
+.sv-frame::before { content: ""; background: #251638; }
+.sv-film-bg {
+  object-fit: cover;
+  opacity: .74;
+}
+.sv-frame::after {
+  content: "";
+  background: linear-gradient(#15091fef 8%, #1b0e2640 32%, #160e2422 64%, #160e24 98%);
+}
+.sv-print {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  max-width: 93%;
+  max-height: 86%;
+  translate: -50% -50%;
+  filter: drop-shadow(0 1.4cqh 1.8cqh #13081acc);
+}
+.sv-frame[data-cut="cheki"] .sv-print {
+  rotate: -7deg;
+  max-height: 83%;
+  max-width: 68%;
+}
+.sv-frame:is([data-cut="sumi"], [data-cut="contest"]) .sv-print {
+  width: 100%;
+  max-width: 100%;
+  height: 84%;
+  object-fit: cover;
+  object-position: 40% 50%;
+  clip-path: polygon(0 8%,100% 0,100% 92%,0 100%);
+}
+.sv-frame[data-cut="contest"] .sv-print { object-position: center; height: min(80%, 59cqw); }
+.sv-frame[data-cut="contest"] .sv-film-bg { opacity: .52; object-position: 50% 35%; }
+.sv-frame:is([data-cut="town"], [data-cut="craft"], [data-cut="growth"]) .sv-print {
+  left: 28%;
+  max-width: 43%;
+  max-height: 82%;
+  rotate: -6deg;
+  border: 2px solid #fff4d6;
+  border-radius: 3px;
+}
+.sv-frame:is([data-cut="town"], [data-cut="craft"]) .sv-print:last-child {
+  left: 72%;
+  rotate: 5deg;
+  top: 53%;
+}
+.sv-frame[data-cut="growth"] .sv-print:last-child {
+  left: 74%;
+  top: 52%;
+  rotate: 0deg;
+  border: 0;
+  max-width: 83%;
+  max-height: 94%;
+  mask-image: linear-gradient(#000 76%,transparent);
+}
+.sv-ensemble {
+  position: absolute;
+  top: 3%;
+  inset-inline: 0;
+  height: 88%;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 58%, transparent 100%);
+}
+.sv-ensemble img {
+  position: absolute;
+  height: min(170cqw, 181%);
+  max-width: none;
+  translate: -50%;
+  filter: drop-shadow(0 0 4px #140824a0);
+}
+.sv-cast-adam { left: 18%; top: -5%; }
+.sv-cast-naru { left: 82%; top: 0; }
+.sv-cast-ageha { left: 13%; top: 3%; }
+.sv-cast-minto { left: 85%; top: 21%; }
+.sv-ensemble .sv-cast-hajime { left: 50%; top: 3%; height: min(202cqw,240%); }
+.sv-frame[data-cut="encode"] .sv-print {
+  top: 79%;
+  width: min(88%, 43cqh);
+
+  filter: drop-shadow(0 .4em .5em #13091e);
+}
+.sv-frame[data-cut="encode"] .sv-film-bg { opacity: .65; }
+.sv-film-top, .sv-film-nav, .sv-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sv-film-top {
+  padding-block: .25cqh;
+  gap: 2.8cqw;
+  font-size: max(12px, 3.4cqw);
+  white-space: nowrap;
+  text-shadow: 0 2px 4px var(--night);
+}
+.sv-film-logo { width: min(29cqw, 15cqh); }
+.sv-frame span.sv-print { font-size: 12cqw; color: white; }
+.sv-film-top b { font: italic 900 1.05em/1 var(--font); color: var(--yellow); }
+#versus .sv-promo button { min-height: 44px; }
+#versus .sv-film-skip {
+  flex: 1;
+  font-weight: 700;
+  background: #1e102dcc;
+  border: 1px solid #efdeff88;
+  border-radius: 4px;
+}
+.sv-film-skip::after { content: "▶▶"; font-size: .62em; margin-left: .75em; }
+.sv-track { gap: 1cqw; }
+.sv-track i {
+  flex: 1;
+  height: 3px;
+  background: #fff5;
+}
+.sv-track i.seen, .sv-track b { background: var(--yellow); }
+.sv-track b { display: block; height: 100%; transform-origin: left; }
+.sv-caption {
+  position: relative;
+  padding-top: 1.55cqh;
+  padding-bottom: 2cqh;
+  text-shadow: 0 2px 4px #0e0419;
+}
+.sv-caption::before {
+  content: "";
+  position: absolute;
+  inset: -7cqh -5cqw 0;
+  z-index: -1;
+  background: linear-gradient(transparent,#160e24e6 48%,#160e24 83%);
+}
+.sv-caption h2 {
+  margin: 0 0 1.35cqh;
+  color: #ffe8a1;
+  font: 700 min(6.4cqw,3.6cqh)/1.28 "Suien Title Mincho",var(--font);
+  letter-spacing: -.045em;
+}
+#versus .sv-caption p {
+  font-size: max(12px,min(4.12cqw,2.25cqh));
+  line-height: 1.63;
+  font-weight: 700;
+}
+.sv-film-info {
+  padding-block: 1.6cqh;
+  border-block: 1px solid #ffedb453;
+  background: radial-gradient(ellipse at center, #61387485, transparent 75%);
+  font-size: max(12px,4.1cqw);
+  white-space: nowrap;
+}
+.sv-genre { display: flex; align-items: center; justify-content: center; gap: .6em; }
+.sv-genre b {
+  font-size: max(12px,.83em);
+  padding: .18em .75em;
+  background: #ffdc76;
+  color: var(--night);
+  clip-path: var(--menu-cut);
+}
+.sv-film-info strong {
+  display: block;
+  margin-block: .55cqh .75cqh;
+  font: 900 min(9cqw,5.1cqh)/1.28 "Suien Title",var(--font);
+  color: #ffeb9f;
+  text-shadow: 0 2px 0 #9b2b60;
+}
+.sv-film-info strong small { margin-left: .48em; font-size: .56em; }
+.sv-runtime { font-size: max(12px,3.55cqw); color: #ebdbf9; }
+.sv-runtime span { margin-left: 1em; padding-left: 1em; border-left: 1px solid #be9bc7; }
+.sv-runtime b { font-size: 1.12em; color: #fff; }
+#versus .sv-film-nav { margin-top: .65cqh; font-size: max(14px,4cqw); }
+#versus .sv-film-nav button { flex: 1; }
+#versus .sv-film-nav button:disabled { opacity: .4; }
+.sv-film-prev::before, .sv-film-next::after {
+  display: inline-block;
+  content: "";
+  width: .55em;
+  height: .55em;
+  border: solid var(--yellow);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  margin-left: .4em;
+}
+.sv-film-prev::before { transform: rotate(-135deg); margin: 0 .4em 0 0; }
+#versus .sv-film-nav .sv-film-play { background: #ffffff12; border-radius: .35em; }
+#versus .sv-film-next.last { color: var(--yellow); }
+@container versus (height < 620px) {
+  .sv-ensemble .sv-cast-hajime { height: 215%; }
+  .sv-film-skip::after { margin-left: .4em; }
+  .sv-caption { padding-block: 1cqh; }
+  .sv-caption h2 { margin-bottom: .7cqh; }
+  .sv-film-info { padding-block: .85cqh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-frame { animation: sv-dissolve .56s ease-out; }
+  .sv-frame .sv-film-bg { animation: sv-project 6s ease-out both; }
+  .sv-frame .sv-print { animation: sv-develop .68s cubic-bezier(.18,.66,.26,1) both; }
+  .sv-frame .sv-print:nth-child(3) { animation-delay: .13s; }
+  .sv-ensemble img { animation: sv-develop .58s ease-out both; }
+  .sv-ensemble img:nth-child(n+3) { animation-delay: .18s; }
+  .sv-ensemble img:last-child { animation-delay: .32s; }
+  .sv-frame[data-cut="encode"] .sv-print { animation-delay: .55s; }
+  .sv-caption > * { animation: sv-dialogue .38s ease-out both; }
+  .sv-promo[data-playing="no"] .sv-frame:last-child .sv-film-bg { animation-play-state: paused; }
+}
+@keyframes sv-dissolve { from { opacity: 0; } }
+@keyframes sv-project { from { scale: 1.08; } }
+@keyframes sv-develop { from { opacity: 0; transform: translateY(3cqh) scale(.94); } }
+@keyframes sv-dialogue { from { opacity: 0; translate: 0 .8cqh; } }

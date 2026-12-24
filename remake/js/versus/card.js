@@ -10,7 +10,7 @@ import { DESIGNS, prepareCard, printCard } from "./card-art.js";
 const mark = path => el("span", { "aria-hidden": "true",
   html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
 
-export async function showCard(progress, onRestart, sound = () => {}, onTitle) {
+export async function showCard(progress, onRestart, sound = () => {}, onTitle, onTrailer) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
   const summary = rows.map(r => r.name + formatFlavorCardGrams(r.grams)).join("、");
@@ -41,6 +41,14 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle) {
     sound("confirm");
     onTitle();
   } }, [mark("M3 10 12 3l9 7v11h-6v-7H9v7H3Z"), "タイトルへ"]);
+  const preview = el("button.sv-replay-promo", { type: "button", onclick: () => {
+    sound("confirm");
+    onTrailer();
+  } }, [
+    el("img", { src: "../promo/img/logo-s.webp", alt: "水煙前線 -EN:CODE-",
+      onerror: e => { e.currentTarget.hidden = true; } }),
+    mark("M6 4v16l13-8z"), "本編予告をもう一度",
+  ]);
   const restart = el("button.sv-card-reset", { type: "button", onclick: () => {
     sound("cursor");
     const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
@@ -70,7 +78,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle) {
     select(0);
   } catch {
     // Canvas非対応や旧版に配合がない場合も、記録を読んで次の周回に進める。
-    section.append(el("p", order), el("p", summary || "配合の記録がありません"),
+    section.append(el("p", order), el("p", summary || "配合の記録がありません"), preview,
       el("div.sv-card-tools", [home, restart]));
     return section;
   }
@@ -106,7 +114,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle) {
   async function exportCard(post) {
     sound("confirm");
     share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = true;
-    selector.inert = true;
+    selector.inert = preview.disabled = true;
     try {
       const options = { filename: exportFilename("suien-vs"), text };
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
@@ -124,12 +132,12 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle) {
       status.textContent = "画像を書き出せませんでした。もう一度お試しください";
     } finally {
       share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = false;
-      selector.inert = false;
+      selector.inert = preview.disabled = false;
     }
   }
   save.onclick = () => exportCard(false);
   share.onclick = () => exportCard(true);
-  section.append(el("div.sv-preview", [canvas]), status, selector, el("div.sv-export", [save, share]),
+  section.append(el("div.sv-preview", [canvas]), status, selector, el("div.sv-export", [save, share]), preview,
     el("div.sv-card-tools", [home, copy, restart]));
   return section;
 }
