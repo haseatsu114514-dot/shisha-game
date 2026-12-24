@@ -1051,7 +1051,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 @media (prefers-reduced-motion: reduce) {
   .vtc .vtc-intro *, .vtc .vtc-intro *::before, .vtc .vtc-intro *::after { animation: none !important; }
   .vtc .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s linear both !important; }
-  .vtc *, .vtc *::before, .vtc *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .vtc *, .vtc *::before, .vtc *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
   /* 雨の札は動かさず、同じ長さだけ見せてから消す（animationend で消すので、長さは残す） */
   .vtc .vtc-weather:not([hidden]) { animation: vtc-weather-still 3.6s linear both !important; }
   @keyframes vtc-weather-still { 0%, 85% { opacity: 1; } to { opacity: 0; } }
