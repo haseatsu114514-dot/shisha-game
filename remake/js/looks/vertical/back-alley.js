@@ -1,27 +1,40 @@
 // 侠煙堂の裏。地図とアワードから同じ取引を開き、合言葉はこの場限りで扱う。
 import { el } from "../../core/util.js";
 import { imgFileUrl } from "../../core/img-file.js";
-import { CH2_CITY_NAME } from "../../core/city-locations.js";
+import { CH2_CITY_NAME, CH2_SENTO_NAME } from "../../core/city-locations.js";
 import { STORE_LOGOS } from "../../core/store-logos.js";
 import { SE } from "../../core/audio.js";
 import { state } from "../../core/state.js";
-import { checkGiftCode, redeemGiftCode, hasVersusGift } from "../../core/gift-code.js";
-import { VS_RIG_SKINS, VS_RAMUNE } from "../../core/versus-gift.js";
+import { BATH_GIFT, ENTRY_GIFT, checkGiftCode, hasGift, receivedGiftCount, redeemGiftCode } from "../../core/gift-code.js";
+import { KUJI_TICKET_YEN } from "../../core/rules.js";
 import { RAMUNE } from "../../core/ramune.js";
 import { rigPreview } from "./rig-preview.js";
 
 export const ALLEY_LOCATION = STORE_LOGOS.ch2_kumicho.name + "の裏";
 
-function parcelContents() {
-  const { name, image } = RAMUNE[VS_RAMUNE.id];
+function parcelContents({ label, reward: { skins, ramune, tickets } }) {
+  const item = ramune && RAMUNE[ramune.id];
   return el("div.alley-goods", [
-    el("strong", `水煙VS特典　台スキン「${VS_RIG_SKINS[0].name}」`),
-    ...VS_RIG_SKINS.map(rig => el("div.alley-rig", { dataset: { finish: rig.finish } }, [
+    el("strong", skins ? `${label}　台スキン「${skins[0].name}」` : label),
+    ...(skins || []).map(rig => el("div.alley-rig", { dataset: { finish: rig.finish } }, [
       el("b", rig.finish), el("i", { html: rigPreview(rig, null) }),
     ])),
-    el("span", [el("img", { src: image, alt: "" }), name + " ×" + VS_RAMUNE.count]),
-    el("small", "持ち物 → シーシャ用品で着せ替えできます"),
+    item ? el("span", [el("img", { src: item.image, alt: "" }), item.name + " ×" + ramune.count]) : null,
+    tickets ? el("span", [el("img", { src: imgFileUrl("ui/awards/reward-kuji.webp"), alt: "" }), "くじ券 ×" + tickets]) : null,
+    el("small", skins ? "持ち物 → シーシャ用品で着せ替えできます"
+      : tickets ? `どのくじにも使えます（1枚${KUJI_TICKET_YEN}円分）` : item.effect),
   ]);
+}
+
+// 聞かれたら本編の手がかりだけを教える。合言葉そのものは現地で見つける。
+function hintLine(save) {
+  if (!hasGift(save, ENTRY_GIFT)) return "……アワードの「エントリー完了」だ。\n三日月のメモが挟まってる。";
+  if (!hasGift(save, BATH_GIFT)) {
+    return save.flags._kumicho_sento_introduced
+      ? `……${CH2_SENTO_NAME}の貼り紙、見たか？\n三日月が目印だ。`
+      : "……竜二の行きつけの湯処に、\n妙な貼り紙があるらしいぜ。";
+  }
+  return "……たまに、催しの知らせに混じってる。\n聞き逃すなよ。";
 }
 
 export function openBackAlley(available, onReceived) {
@@ -35,8 +48,13 @@ export function openBackAlley(available, onReceived) {
     autocomplete: "off", spellcheck: "false", enterkeyhint: "done",
   });
   const controls = el("div.alley-controls", [back, action]);
+  const hint = el("button.alley-hint", {
+    type: "button", text: "手がかりを聞く",
+    onclick: () => { line.textContent = hintLine(owner); SE.select(); },
+  });
   const dialogue = el("div.alley-talk", [
-    el("h2", { tabindex: "-1", autofocus: true, text: "フードの男" }), line, input, controls,
+    el("div.alley-speaker", [el("h2", { tabindex: "-1", autofocus: true, text: "フードの男" }), hint]),
+    line, input, controls,
   ]);
   const dialog = el("dialog.vt-back-alley", {
     "aria-label": ALLEY_LOCATION, dataset: { test: "back-alley" },
@@ -55,56 +73,74 @@ export function openBackAlley(available, onReceived) {
       el("span", CH2_CITY_NAME + "　" + ALLEY_LOCATION)]),
     dialogue,
   ]);
-  const greeting = "……声を落とせ。上に聞こえる。\n合言葉は？";
-  line.textContent = greeting;
-  input.addEventListener("input", () => {
+  let offer = null;
+  const greeting = () => receivedGiftCount(owner) ? "……またあんたか。\n今度の合言葉は？" : "……声を落とせ。上に聞こえる。\n合言葉は？";
+  function ask() {
+    offer = null;
+    dialog.dataset.step = "ask";
+    dialogue.querySelector(".alley-goods")?.remove();
+    line.textContent = greeting();
+    hint.hidden = input.hidden = false;
+    input.value = "";
     input.removeAttribute("aria-invalid");
-    line.textContent = greeting;
+    action.textContent = "耳打ちする";
+    action.disabled = true;
+    back.textContent = "立ち去る";
+  }
+  ask();
+  input.addEventListener("input", () => {
+    if (input.hasAttribute("aria-invalid")) line.textContent = greeting();
+    input.removeAttribute("aria-invalid");
     action.disabled = !input.value.trim();
   });
-  function received(already) {
+  function received(gift, already) {
     dialog.dataset.step = "received";
     line.textContent = already ? "……その包みなら、もう渡したろ。" : "……いいか。俺とは会ってない。";
-    input.remove();
-    action.remove();
-    back.textContent = already ? "戻る" : "包みをしまう";
-    controls.before(parcelContents());
-    if (dialog.open) back.focus({ preventScroll: true });
+    hint.hidden = input.hidden = true;
+    back.textContent = already ? "立ち去る" : "包みをしまう";
+    action.textContent = "別の合言葉";
+    controls.before(parcelContents(gift));
+    back.focus({ preventScroll: true });
   }
-  if (hasVersusGift(owner)) received(true);
   action.addEventListener("click", () => {
-    if (!dialog.open || action.disabled || !action.isConnected) return;
+    if (!dialog.open || action.disabled) return;
     if (owner !== state || !available()) return dialog.close();
-    if (dialog.dataset.step !== "offer") {
-      const check = checkGiftCode(input.value);
-      if (check.reason === "owned") return received(true);
-      if (!check.ok) {
-        line.textContent = "……そいつは違う。\n誰に聞いたんだ、そんなの。";
-        input.setAttribute("aria-invalid", "true");
-        input.focus();
-        input.select();
-        return;
-      }
+    if (dialog.dataset.step === "received") {
+      ask();
+      input.focus();
+      return;
+    }
+    const result = offer ? redeemGiftCode(offer.phrase) : checkGiftCode(input.value);
+    if (result.reason === "owned") return received(result.gift, true);
+    if (result.reason === "invalid" || result.reason === "full") {
+      if (offer) ask();
+      line.textContent = result.reason === "invalid" ? "……そいつは違う。\n誰に聞いたんだ、そんなの。"
+        : result.gift.reward.tickets ? "……くじ券がいっぱいだ。\n少し使ってから来な。"
+        : "……ラムネはもう持てないな。\n少し減らしてから来な。";
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      input.select();
+      return;
+    }
+    if (!result.ok) {
+      line.textContent = result.reason === "conflict"
+        ? "別のタブでセーブが更新されました。最新のセーブを読み込んでください。"
+        : "保存できませんでした。空き容量や保存設定を確認して、もう一度お試しください。";
+      return;
+    }
+    if (!offer) {
+      offer = result.gift;
       dialog.dataset.step = "offer";
-      input.hidden = true;
+      hint.hidden = input.hidden = true;
       line.textContent = "……あんたか。ほら、例のブツだ。\n表の通りじゃ開けるなよ。";
       action.textContent = "包みを受け取る";
       action.focus({ preventScroll: true });
       SE.card();
       return;
     }
-    const result = redeemGiftCode(input.value);
-    if (result.ok) {
-      received(false);
-      onReceived?.();
-      SE.get?.();
-    } else if (result.reason === "owned") {
-      received(true);
-    } else {
-      line.textContent = result.reason === "conflict"
-        ? "別のタブでセーブが更新されました。最新のセーブを読み込んでください。"
-        : "保存できませんでした。空き容量や保存設定を確認して、もう一度お試しください。";
-    }
+    received(offer, false);
+    onReceived?.();
+    SE.get?.();
   });
   // スマホのキーボードが表示領域だけを縮めたときも、入力欄と決定を一緒に見せる。
   const viewport = window.visualViewport;

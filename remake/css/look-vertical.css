@@ -3316,7 +3316,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
 }
 
 /* 確認の紙と選択肢は、つなぎ目を中心に同じ角度で傾ける。選択・決定は通常の縦メニューが受け持つ。 */
-.vt-shell[data-card="work"] .vt-telop {
+.vt-shell:is([data-card="work"], [data-card="bath-note"]) .vt-telop {
   --slip: repeating-linear-gradient(0deg, #bc904211 0 1px, transparent 1px 4px), #fff2d4;
   --slip-ink: #302820; --slip-green: #006961;
   --slip-pad: clamp(16px, 5.5cqw, 30px);
@@ -3765,7 +3765,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
 
 /* 侠煙堂。勝負と裏路地が並ぶ日は業種の札の場所も使う。 */
 .vt-map-action-row:has(.vt-battle + .vt-alley) .vt-dest-type { display: none; }
-.vt-map-action-row > .vt-alley {
+.vt-map-action-row > :is(.vt-alley, .vt-bath-notice) {
   --cta-fill: linear-gradient(110deg, #304555, #101824 65%);
   --cta-rim: #edc57c;
   flex-basis: clamp(104px, calc(13 * var(--u)), 144px);
@@ -3775,6 +3775,15 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
     width: .53em; height: .53em; border-radius: 50%; transform: translate(32%, -12%);
     box-shadow: -.13em .1em 0 0 #ffd382;
   }
+}
+
+/* 湯処の貼り紙。合言葉は赤い手書き。 */
+.vt-shell[data-card="bath-note"] {
+  & :is(.vt-bath-note, .vt-choices) { flex: none; width: min(86%, 380px); }
+  & .vt-work-slip { text-align: center; white-space: pre-line; line-height: 1.9; }
+  & strong { display: block; margin-top: .35em; font: 700 2em/1.45 "Suien Hand", var(--font); color: #922b24; }
+  & .vt-choices { margin-top: 2em; }
+  & .vt-choice { justify-content: center; min-height: 48px; }
 }
 
 /* 合言葉は入力欄ごと前面に出す。画面が低くなったら絵の上下を切り、操作を残す。 */
@@ -3803,8 +3812,9 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
     position: relative; display: grid; gap: clamp(10px, 1.8dvh, 18px);
     padding: 0 var(--edge) max(var(--edge), env(safe-area-inset-bottom)); min-width: 0;
   }
+  & .alley-speaker { margin-top: -1.1em; display: flex; gap: 1em; align-items: center; }
   & h2 {
-    margin: -.65em 0 0; display: flex; gap: .65em; align-items: center; outline: none;
+    flex: 1; margin: 0; display: flex; gap: .65em; align-items: center; outline: none;
     color: var(--seal); font-size: 1.1em; letter-spacing: .08em;
     &::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #c9955d99, transparent); }
   }
@@ -3822,6 +3832,14 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
     &.alley-action { flex: 1.55; border-color: var(--seal); color: #261509; background: var(--seal); }
     &:disabled { cursor: default; opacity: .58; }
     &:enabled:active { filter: brightness(.83); }
+  }
+  & .alley-hint {
+    flex: none; min-height: 44px; padding: 0; border: none;
+    font: 700 14px/1.4 var(--font); color: #f6d7a6; text-decoration: underline; text-underline-offset: .35em;
+  }
+  &[data-step="received"] .alley-controls {
+    & button:first-child { flex: 1.25; }
+    & .alley-action { flex: 1; }
   }
   & :is(input, button):focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
   & .alley-goods {

@@ -12,10 +12,10 @@ import { readGalleryProgress, recordGalleryProgress, shouldAnnounceCompletion, m
 import { CHAR_LABELS, GALLERY_TABS, galleryEntries, galleryStats, galleryHint } from "../core/gallery-catalog.js";
 import { printedPurikura, doodledPhoto } from "../core/purikura-photo.js";
 import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../core/awards.js";
-import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
+import { AWARD_TIERS, AWARD_TIER_ORDER, FIRST_AWARD } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
 import { rewardItems, claimStatus, claimableAwardIds, claimAward } from "../core/award-rewards.js";
-import { hasVersusGift } from "../core/gift-code.js";
+import { ENTRY_GIFT, receivedGiftCount } from "../core/gift-code.js";
 import { ALLEY_LOCATION, openBackAlley } from "../looks/vertical/back-alley.js";
 import { hidaneIcon } from "../daily/growth-fx.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
@@ -126,6 +126,7 @@ export function galleryAwardsPanel(entries = awardEntries(), {
     const tier = AWARD_TIERS[e.tier];
     const rewards = rewardItems(e.reward);
     const hasReward = rewards.length > 0;
+    const entryNote = e.earned && e.id === FIRST_AWARD;
     const pending = e.earned && hasReward && !e.claimed;
     const claimed = e.earned && hasReward && e.claimed;
     const status = !e.earned ? el("span.sr-only", { text: "未獲得" })
@@ -144,12 +145,18 @@ export function galleryAwardsPanel(entries = awardEntries(), {
             el("span.gal-award-facts", [
               el("span.gal-award-tier", [el("img", { src: tier.cup, alt: "", loading: "lazy", decoding: "async" }), tier.label]),
               hasReward ? awardRewardLine(rewards, stage === "concealed") : null,
+              entryNote ? el("span.gal-gift-mark", "三日月のメモ") : null,
             ]),
           ]),
         ]),
         el("div.gal-award-detail-body", [
           el("p.gal-award-cond", { text: condition }),
           pending ? claimLine(e) : null,
+          entryNote ? el("div.gal-gift-note", [
+            el("b", ["合言葉は", el("em", `「${ENTRY_GIFT.phrase}」`)]),
+            el("span", "フードの男に耳打ちしろ。"),
+            el("small", "MENU → アワード → あいことば"),
+          ]) : null,
         ]),
       ]),
     ]);
@@ -199,7 +206,8 @@ export function openAwards(canSave = () => true) {
     const note = el("span.gal-lock-count");
     gift.append(note);
     function updateGift() {
-      note.textContent = gift.disabled ? "地図で入力できます" : hasVersusGift(state) ? "受け取り済み" : ALLEY_LOCATION + "へ";
+      const count = receivedGiftCount(state);
+      note.textContent = gift.disabled ? "地図で入力できます" : count ? `${count}件受け取り済み` : ALLEY_LOCATION + "へ";
     }
     updateGift();
     let panel = null;

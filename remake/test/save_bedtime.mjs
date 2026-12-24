@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import * as core from "../js/core/state.js";
 import { on } from "../js/core/bus.js";
 import { buildCarryPackage } from "../js/core/carry.js";
+import { KUJI_TICKET_MAX } from "../js/core/rules.js";
 import { checkGiftCode, hasVersusGift, redeemGiftCode } from "../js/core/gift-code.js";
 import { VS_PHRASE, VS_RIG_SKINS } from "../js/core/versus-gift.js";
 import {
@@ -222,6 +223,8 @@ assert.equal(disk().money, 1234, "with bedtime saves off, every save writes");
   core.save();
   core.load();
   for (const skin of VS_BLACK_SKINS) assert.equal(equippedSkin(core.state, skin.tool), skin);
+  assert.equal(redeemGiftCode("つき").ok, true, "旧セットの受取済みでも別の包みを受け取れる");
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 1 });
 }
 
 // 試作版でホースだけを受け取ったセーブは不足分を一度だけ受け取れる。
@@ -246,6 +249,55 @@ assert.equal(disk().money, 1234, "with bedtime saves off, every save writes");
   core.save();
   core.load();
   assert.equal(redeemGiftCode(VS_PHRASE).reason, "owned", "使いきった後も再配布しない");
+  assert.deepEqual(core.state.ramuneStock, {});
+}
+
+// 侠煙堂の裏。合言葉ごとの受け取りは独立し、消費・読み直し・周回でも復活しない。
+{
+  core.newGame();
+  core.useBedtimeSaves(true);
+  Object.assign(core.state, { phase: "daily", day: 3, kujiTickets: KUJI_TICKET_MAX });
+  core.save();
+  const before = files.get(core.SAVE_KEY);
+  assert.equal(checkGiftCode("つき").ok, true);
+  assert.equal(redeemGiftCode("ゆげ").reason, "full");
+  assert.equal(core.state.flags._gift_claims, undefined);
+  assert.equal(files.get(core.SAVE_KEY), before);
+
+  assert.equal(redeemGiftCode(" ﾋ　バナ ").ok, true);
+  assert.deepEqual(disk().ramuneStock, { totemo_sugoi_ramune: 1 });
+  const claims = disk().flags._gift_claims;
+  assert.ok(claims);
+  const newer = JSON.stringify({ ...disk(), kujiTickets: 0 });
+  files.set(core.SAVE_KEY, newer);
+  assert.equal(redeemGiftCode("つき").reason, "conflict");
+  assert.deepEqual(core.state.flags._gift_claims, claims);
+  assert.deepEqual(core.state.ramuneStock, disk().ramuneStock);
+  assert.equal(files.get(core.SAVE_KEY), newer);
+  core.load();
+  const resume = core.holdActionSave(core.state);
+  try {
+    assert.equal(redeemGiftCode("ゆげ").reason, "save");
+    assert.equal(core.state.kujiTickets, 0);
+    assert.deepEqual(core.state.flags._gift_claims, claims);
+  } finally { resume(); }
+
+  assert.equal(redeemGiftCode("ゆげ").ok, true);
+  assert.equal(disk().kujiTickets, 1);
+  assert.equal(redeemGiftCode("つき").ok, true);
+  assert.deepEqual(disk().ramuneStock, { totemo_sugoi_ramune: 1, sugoi_ramune: 1 });
+  assert.equal(redeemGiftCode(VS_PHRASE).ok, true);
+  assert.deepEqual(disk().ramuneStock, { totemo_sugoi_ramune: 1, sugoi_ramune: 3 });
+  assert.doesNotMatch(files.get(core.SAVE_KEY), /つき|ゆげ|ひばな|ﾋ　バナ/, "入力した言葉は保存しない");
+  core.state.kujiTickets = 0;
+  core.state.ramuneStock = {};
+  core.save({ force: true });
+  core.load();
+  const carry = buildCarryPackage(core.state);
+  assert.deepEqual(carry.flags._gift_claims, core.state.flags._gift_claims);
+  Object.assign(core.newGame(), carry);
+  for (const code of ["つき", "ユゲ", "ひばな", VS_PHRASE]) assert.equal(redeemGiftCode(code).reason, "owned");
+  assert.equal(core.state.kujiTickets, 0);
   assert.deepEqual(core.state.ramuneStock, {});
 }
 console.log("save_bedtime OK: written at night, chapter and tournament turns, the map's save and forced results; not during the day");

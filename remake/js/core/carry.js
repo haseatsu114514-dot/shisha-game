@@ -572,6 +572,7 @@ export const FLAG_EXACT_RULES = [
   ["_intro_sai", "person"],
   ["_intro_salaryman", "person"], // 鉄仮面さんの登場カットイン。第1章の講座の後の通り名の場面を流すか（chapters/ch1.js・#4716 OPF06）
   ["_kuji_seen", "ui"],
+  ["_gift_claims", "unlock"], // 侠煙堂の合言葉。消耗品を使い切った後や次の周回でも再配布しない。
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
   ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色、B賞と交流のマウスピースの所持・選択。
   ["_kuji_handle_skin", "unlock"], // ラストワンのハンドルスキンの所持・選択。
