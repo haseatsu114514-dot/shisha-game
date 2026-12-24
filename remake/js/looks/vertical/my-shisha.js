@@ -51,6 +51,7 @@ export function myShisha(owner, back) {
     ?? available.find(scene => scene.skin === kit.skin) ?? available[0];
   let labels = true, busy = false, version = 0;
   let props, blob, text;
+  let sampleUrl = tip || !kit.tint ? kit.sampleUrl : null;
   const count = `${available.length}/${LOCATIONS.length}`;
   const sceneName = el("b", { "aria-live": "polite" });
   const preview = el("i");
@@ -140,7 +141,7 @@ export function myShisha(owner, back) {
     const close = el("button", { type: "button", dataset: test("detail-close"), onclick: closeDetail }, ["閉じる"]);
     showPanel(inspect, "detail", "装備中の" + part, el("div", [
       el("small", part + "　／　装備中"),
-      el("img", { src: kit.sampleUrl, alt: kit.sampleName, draggable: "false" }),
+      el("img", { src: sampleUrl, alt: kit.sampleName, draggable: "false" }),
       el("b", kit.sampleName), el("span", source), close,
     ]), close);
   }
@@ -228,7 +229,8 @@ export function myShisha(owner, back) {
 
   function updateButtons() {
     save.disabled = post.disabled = share.disabled = busy || !blob;
-    for (const control of [toggle, inspect, edit, ...scenes]) control.disabled = busy;
+    inspect.disabled = busy || !sampleUrl;
+    for (const control of [toggle, edit, ...scenes]) control.disabled = busy;
   }
 
   function hint() {
@@ -276,6 +278,7 @@ export function myShisha(owner, back) {
         props, loadImage(imgFileUrl(theme.image)), labels && cardFonts(design.title, kit.sampleName),
       ]);
       if (ticket !== version) return;
+      sampleUrl = images.sample.src;
       paintPhoto(card, kit, images, theme, background, labels, design);
       const heading = labels ? design.number + " " + design.title : "";
       card.setAttribute("aria-label", ["写真の拡大", heading, theme.name, kit.name, ...kit.parts.map(part => part.join("・"))].filter(Boolean).join("、"));

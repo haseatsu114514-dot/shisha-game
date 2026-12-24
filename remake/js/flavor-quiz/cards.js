@@ -20,13 +20,20 @@ function ingredientBox(index) {
   return [x[col], y[row], x[col + 1] - x[col], y[row + 1] - y[row]];
 }
 
+// ミックス診断の組み合わせ表示でも同じ植物画を使う。
+export function ingredientSprite(flavor) {
+  return flavor.crop
+    ? { src: "img/shop/flavors.webp", box: flavor.crop, width: 1774 }
+    : { src: "img/ui/flavor-quiz/ingredients.webp", box: ingredientBox(flavor.tile), width: 1254 };
+}
+
 export async function drawIngredient(ctx, flavor) {
+  const { src, box } = ingredientSprite(flavor);
   const [image] = await Promise.all([
-    loadImage(flavor.crop ? "img/shop/flavors.webp" : "img/ui/flavor-quiz/ingredients.webp"),
+    loadImage(src),
     document.fonts.load('700 32px "Oracle Mincho"', flavor.name),
     document.fonts.ready,
   ]);
-  const box = flavor.crop ?? ingredientBox(flavor.tile);
   const glow = ctx.createRadialGradient(180, 163, 5, 180, 163, 192);
   glow.addColorStop(0, flavor.color + "cc");
   glow.addColorStop(1, flavor.color + "00");

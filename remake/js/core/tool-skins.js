@@ -10,6 +10,28 @@ export const TOOL_SKINS = Object.freeze({
   cyan:  { id: "cyan",  name: "孔雀", light: "#b5fcff", base: "#04bcd8", dark: "#084567" },
   ruby:  { id: "ruby",  name: "紅玉", light: "#ffd4dc", base: "#f53d62", dark: "#891033" },
   aurora: { id: "aurora", name: "極光", light: "#9effeb", base: "#8789ff", dark: "#88239d" },
+  celadon: { id: "celadon", name: "青竹", light: "#bfffe1", base: "#21b486", dark: "#13513d" },
+  amber: { id: "amber", name: "琥珀", light: "#ffdd8c", base: "#d98221", dark: "#733509" },
+  petal: { id: "petal", name: "花霞", light: "#ffedf9", base: "#d48acc", dark: "#743e83" },
+  // A賞の2点セット。1色を解放するとホースとトングで別々に選べる。
+  cream_soda: { id: "cream_soda", name: "クリームソーダ", light: "#f7fff0", base: "#53dfcf", dark: "#167692" },
+  roasted_tea: { id: "roasted_tea", name: "ほうじ茶", light: "#ffdb9c", base: "#a9633e", dark: "#492527" },
+  gentian: { id: "gentian", name: "竜胆", light: "#e2e2ff", base: "#6552d0", dark: "#2c226d" },
+  sencha: { id: "sencha", name: "煎茶", light: "#cfe77e", base: "#589533", dark: "#224128" },
+  neon: { id: "neon", name: "ネオンピンク", light: "#ffdfed", base: "#ff378f", dark: "#8b185f" },
+  asagi: { id: "asagi", name: "浅葱", light: "#b9fcff", base: "#168ba3", dark: "#163653" },
+  lapis: { id: "lapis", name: "瑠璃金", light: "#ffd676", base: "#293ebb", dark: "#171543" },
+  // C賞の単品は、指定された道具だけに使える。
+  rosewood: { id: "rosewood", name: "薔薇木", tool: "hose", light: "#ffbfaf", base: "#a54546", dark: "#501f2a" },
+  brass: { id: "brass", name: "真鍮", tool: "tongs", light: "#fff9ce", base: "#c9a65d", dark: "#6a4922" },
+  iceblue: { id: "iceblue", name: "氷空", tool: "hose", light: "#ecfcff", base: "#92d8f6", dark: "#497aab" },
+  moss: { id: "moss", name: "苔庭", tool: "hose", light: "#d8edab", base: "#7d9846", dark: "#384a22" },
+  copper: { id: "copper", name: "赤銅", tool: "tongs", light: "#ffcfab", base: "#c57047", dark: "#672e21" },
+  indigo: { id: "indigo", name: "紺青", tool: "hose", light: "#889fdf", base: "#323d87", dark: "#121b40" },
+  titanium: { id: "titanium", name: "紫電", tool: "tongs", light: "#9cfff1", base: "#637af1", dark: "#6b288c" },
+  orchid: { id: "orchid", name: "蘭紅", tool: "tongs", light: "#ffc8e7", base: "#cc367f", dark: "#5e113d" },
+  terracotta: { id: "terracotta", name: "赤土", tool: "hose", light: "#ffd899", base: "#d56035", dark: "#723128" },
+  moonstone: { id: "moonstone", name: "月白", tool: "tongs", light: "#ffffff", base: "#cce5f6", dark: "#7091b5" },
   // ラストワン限定（NIGHTSIDE「黒宵」）。tool を持つ色はその道具専用で、他方には着けられない。
   kokugen: { id: "kokugen", name: "黒弦", tool: "tongs", light: "#77747b", base: "#29272d", dark: "#0e0d11" },
   koei: { id: "koei", name: "鋼影", tool: "hose", light: "#626d78", base: "#20262d", dark: "#090d12" },
@@ -100,7 +122,7 @@ function mouthpiece(id, name, from = null) {
   };
 }
 
-// B賞の抽選順や残数には、交流で受け取るものを含めない。
+// くじの20柄とラストワン限定の玄晶。交流の贈り物は別に管理する。
 export const MOUTHPIECES = Object.freeze(Object.fromEntries(
   Object.entries(mouthpieceNames).map(([id, name]) => [id, mouthpiece(id, name)]),
 ));
@@ -185,10 +207,6 @@ function nextSkin(state, ids, catalog) {
 
 export function nextToolSkin(state, grade) {
   return nextSkin(state, grade.aSkins, TOOL_SKINS);
-}
-
-export function nextMouthpiece(state, grade) {
-  return nextSkin(state, grade.bMouthpieces, MOUTHPIECES);
 }
 
 export function ownsBondPair(state, from) {

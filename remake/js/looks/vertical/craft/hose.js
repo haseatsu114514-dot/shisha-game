@@ -1,16 +1,8 @@
 // BlenderのHoseだけを同じ正射影で描いた陰影。金具・ハンドルやガラスの奥は元の絵を保つ。
 import { rigProjection, servedArt } from "../../../craft/served-art.js";
+import { surfaceColors } from "../tool-art.js";
 
 let nextId = 0;
-// 卓上の陰影と吸い出しの立ち絵で、同じ色の暗部・中間色・ハイライトを使う。
-function surfaceColors(skin) {
-  const channels = ["R", "G", "B"].map((channel, i) => {
-    const values = [skin.dark, skin.base, skin.light].map(hex => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255);
-    return `<feFunc${channel} type="table" tableValues="${values.join(" ")}"/>`;
-  });
-  return `<feComponentTransfer>${channels.join("")}</feComponentTransfer>`;
-}
-
 // 20px径のホースの正面。金属の帯は筒に沿って明暗をつけ、記章は中央に一つだけ刻む。
 const INLAY = {
   lilac: `<path d="M3-10A9 9 0 1 0 7 4Q-5 6 3-10M4-7L6-3L9-2L6 0L4 4L3 0L0-2L3-3Z"/>`,

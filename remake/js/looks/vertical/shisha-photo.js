@@ -2,7 +2,8 @@
 import { DB } from "../../core/data.js";
 import { equippedRigId, rigStageName } from "../../core/home-rig-pick.js";
 import { imgFileUrl } from "../../core/img-file.js";
-import { loadImage } from "../../core/share-image.js";
+import { toolImage, toolTint } from "./tool-art.js";
+import { imageToDataUrl, loadImage } from "../../core/share-image.js";
 import { equippedHandleSkin, equippedSkin, RIG_SKINS } from "../../core/tool-skins.js";
 import { cardStyle, drawCard } from "./shisha-card.js";
 import { rigPortrait } from "./rig-portrait.js";
@@ -24,12 +25,14 @@ export function photoKit(owner) {
   const hose = equippedSkin(owner, "hose");
   const tongs = equippedSkin(owner, "tongs");
   const mouthpiece = equippedSkin(owner, "mouthpiece");
+  const tint = toolTint(tongs);
+  const tongModel = tongs && !tint ? tongs.id : "silver";
   const sampleName = mouthpiece?.name ?? tongs?.name ?? "銀";
   const gear = slot => DB.equipById[owner.equip[slot]]?.name ?? "標準";
   return {
-    name: skin.name, skin: skin.id, tongs: tongs?.id ?? "silver", mouthpiece,
+    name: skin.name, skin: skin.id, tongs: tongs?.id ?? "silver", tongModel, tint, mouthpiece,
     design: cardStyle(skin, hose, tongs, mouthpiece),
-    sampleName, sampleUrl: mouthpiece?.rest ?? imgFileUrl(`tongs/${tongs?.id ?? "silver"}.webp`),
+    sampleName, sampleUrl: mouthpiece?.rest ?? imgFileUrl(`tongs/${tongModel}.webp`),
     parts: [
       ["本体", rigStageName(rig)], ["ホース", hose?.name ?? "標準"],
       ["ハガル", gear("bowl")], ["ハンドル", equippedHandleSkin(owner)?.name ?? "標準"],
@@ -39,11 +42,19 @@ export function photoKit(owner) {
   };
 }
 
+// 写真のSVG内では外部画像を読めないため、標準のトングを埋め込んでから着色する。
+async function tongImage(src, tint) {
+  const image = await loadImage(src);
+  if (!tint) return image;
+  const svg = toolImage(imageToDataUrl(image), image.width, image.height, tint, true);
+  return loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+}
+
 export async function photoProps(owner, kit) {
   const [portrait, tongs, logo, sample] = await Promise.all([
-    rigPortrait(owner), loadImage(imgFileUrl(`tongs/table/${kit.tongs}.webp`)),
+    rigPortrait(owner), tongImage(imgFileUrl(`tongs/table/${kit.tongModel}.webp`), kit.tint),
     loadImage(imgFileUrl("ui/ui_title_logo_rich.webp")).catch(() => null),
-    loadImage(kit.sampleUrl),
+    tongImage(kit.sampleUrl, !kit.mouthpiece && kit.tint),
     document.fonts?.ready,
   ]);
   return { ...portrait, tongs, logo, sample };

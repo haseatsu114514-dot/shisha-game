@@ -2,13 +2,14 @@
 import { state } from "../../../core/state.js";
 import { equippedSkin } from "../../../core/tool-skins.js";
 import { imgFileUrl } from "../../../core/img-file.js";
+import { toolImage, toolTint } from "../tool-art.js";
 
 let nextId = 0;
 const jawUrl = skin => imgFileUrl(`tongs/jaws/${skin.id}.webp`);
 
 // 炭に触れる歯先を (16, 165) に合わせて、同じ手元を基点に奥側だけ縮める。
 function arm(id, near, skin) {
-  const art = skin ? skinnedJaw(skin) : steelJaw(id, near);
+  const art = skin && !toolTint(skin) ? skinnedJaw(skin) : steelJaw(id, near);
   return `<g transform="scale(${near ? "-1 1" : "1 .75"})">
     <g class="vtc-tong-jaw" data-side="${near ? "near" : "far"}">${art}</g>
   </g>`;
@@ -74,19 +75,20 @@ function tongArt(skin, gripY) {
 }
 
 export function tongPreview(skin) {
-  const src = imgFileUrl(`tongs/${skin?.id ?? "silver"}.webp`);
-  return `<img class="vt-tong-preview" src="${src}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain">`;
+  const tint = toolTint(skin);
+  const model = skin && !tint ? skin.id : "silver";
+  return toolImage(imgFileUrl(`tongs/${model}.webp`), 1280, 456, tint);
 }
 
 // 先読みと立ち絵で、装備中の一本だけを下地・指と一緒に使う。
 export function coalHeroArt() {
   const skin = equippedSkin(state, "tongs");
-  const id = skin?.id ?? "silver";
+  const id = skin && !toolTint(skin) ? skin.id : "silver";
   return {
     base: imgFileUrl("ui/vertical-craft/craft-coal-hajime-base.webp"),
     tongs: imgFileUrl(`ui/vertical-craft/craft-coal-tongs-${id}.webp`),
     fingers: imgFileUrl("ui/vertical-craft/craft-coal-hajime-fingers.webp"),
-    ...(skin ? { jaw: jawUrl(skin) } : {}),
+    ...(id !== "silver" ? { jaw: jawUrl(skin) } : {}),
   };
 }
 
