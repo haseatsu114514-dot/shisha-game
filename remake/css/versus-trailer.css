@@ -380,51 +380,46 @@
 .sv-gift-scene::before {
   content: "";
   z-index: -1;
-  background: radial-gradient(ellipse at 24% 62%, #ffbc4788, transparent 46%),
-    linear-gradient(113deg,#30104c60 3%,#280f47de 57%,#140927e8 95%),var(--screentone);
+  background: radial-gradient(ellipse at 21% 64%, #db934b66, transparent 46%),
+    linear-gradient(to top,#1d1025 1%,transparent 30%),
+    linear-gradient(110deg,#2d1b3696 7%,#27142bdc 52%,#170f23fa 98%);
 }
 .sv-gift-scene::after {
   content: "";
   z-index: -1;
   background: var(--menu-smoke) 30% 52%/140% 98% no-repeat;
-  opacity: .16;
+  opacity: .065;
 }
 .sv-gift-scene h2 {
   position: absolute;
   z-index: 1;
-  top: 4%;
+  top: 4.5%;
   right: 1.5%;
   width: 57%;
   margin: 0;
-  transform: rotate(-5deg) skew(-8deg);
-  font: 900 min(12.5cqw,14.6cqh)/1.16 "Suien Title",var(--font);
-  color: var(--yellow);
-  filter: drop-shadow(.04em .06em #15092c);
+  font: 700 min(11.2cqw,13cqh)/1.24 "Suien Name",var(--font);
+  color: #fff6e8;
+  text-shadow: 0 2px 4px #1e0d21;
   pointer-events: none;
 }
-.sv-gift-scene h2 small, .sv-gift-scene h2 span { display: block; font-size: .4em; }
+.sv-gift-scene h2 small, .sv-gift-scene h2 span {
+  display: block;
+  font: 700 max(12px,.33em)/1.5 var(--font);
+  letter-spacing: .12em;
+}
 .sv-gift-scene h2 small {
-  color: #321143;
   width: max-content;
-  padding: .14em .95em;
-  margin: auto;
-  background: var(--paper);
-  clip-path: var(--menu-cut);
-  font-size: max(12px,.34em);
+  padding: 0 .8em;
+  margin: 0 auto .38em;
+  color: #f4d2a3;
+  border-block: 1px solid #d9bb8766;
 }
 .sv-gift-scene h2 strong, .sv-inspect h2 {
-  color: #ffea8b;
-  text-shadow: .04em .065em #ac1646;
-  -webkit-text-stroke: .13em #211236;
-  paint-order: stroke fill;
-  font-weight: 900;
+  color: #fff6e5;
+  font-weight: 700;
+  letter-spacing: .04em;
 }
-.sv-gift-scene h2 span {
-  letter-spacing: .14em;
-  margin-top: .18em;
-  color: white;
-  text-shadow: .05em .1em #8134c9;
-}
+.sv-gift-scene h2 span { letter-spacing: .23em; margin-top: .24em; }
 #versus .sv-gift-scene button, .sv-showpiece > div {
   position: absolute;
   display: flex;
@@ -435,6 +430,14 @@
 .sv-gift-rig { inset: 3% 52% 8% 1.5%; }
 .sv-gift-hose { inset: 34% 2% 38% 48%; }
 .sv-gift-tongs { inset: 62% 2% 11% 48%; }
+/* Xのツールバーで表示領域が狭まるときは、見出しとホースの間にもタップ用の余白を残す。 */
+@container (aspect-ratio > 19/20) {
+  .sv-gift-scene h2 { top: 3%; font-size: 11.8cqh; }
+  .sv-gift-scene h2 small, .sv-gift-scene h2 span { line-height: 1.25; margin-block: 0; }
+  .sv-gift-scene h2 small { padding-block: .08em; margin: 0 auto .2em; }
+  .sv-gift-scene .sv-gift-hose { top: 37%; bottom: 36%; }
+  .sv-gift-scene .sv-gift-tongs { top: 64%; }
+}
 .sv-gift-scene button span, .sv-showpiece span {
   display: block;
   flex: 1;
@@ -445,7 +448,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 2px 1px #100521) drop-shadow(0 0 5px #ffda923f);
+  filter: drop-shadow(0 4px 3px #14091b9c) drop-shadow(0 0 6px #fbd3932b);
 }
 .sv-gift-scene .sv-gift-rig span { max-height: 88cqw; margin-bottom: -.7cqw; }
 @container (aspect-ratio < 1/1) {
@@ -457,18 +460,20 @@
 .sv-gift-scene button { overflow: clip; }
 .sv-gift-scene button strong, .sv-showpiece strong {
   white-space: nowrap;
-  font: 900 min(6cqw,6.3cqh)/1.1 "Suien Title",var(--font);
-  color: var(--yellow);
-  padding: .1em .85em .18em;
-  background: linear-gradient(110deg,#5b2289,#231033 82%);
-  border-block: 1px solid #ffda88;
-  clip-path: var(--menu-cut);
-  transform: rotate(-3deg);
+  font: 700 min(6.1cqw,6.5cqh)/1.3 "Suien Name",var(--font);
+  color: #fff4e1;
+  padding: .1em .68em .14em .76em;
+  background: linear-gradient(90deg,transparent,#221125d6 21% 79%,transparent);
+  border-bottom: 1px solid;
+  border-image: linear-gradient(90deg,transparent,#e6c792,transparent) 1;
+  letter-spacing: .08em;
+  text-shadow: 0 1px 2px #140719;
 }
 .sv-gift-scene button small, .sv-showpiece small {
-  font: 700 max(12px,.65em)/1.18 var(--font);
-  margin-right: .45em;
-  color: white;
+  font: 700 max(12px,.59em)/1.18 var(--font);
+  margin-right: .5em;
+  color: #ecc892;
+  letter-spacing: .04em;
 }
 .sv-gift-scene .sv-gift-hose svg { transform: rotate(-3deg); }
 .sv-gift-scene .sv-gift-tongs svg { transform: rotate(-10deg); }
@@ -497,7 +502,7 @@
   margin: 0 -4.5cqw;
   padding: 0 4cqw;
   gap: 2cqw;
-  background: var(--menu-mark),linear-gradient(113deg,#5723ae,#763bbc 84%,#381b71 84.2%);
+  background: var(--menu-mark),linear-gradient(113deg,#4e2b70,#783f9e 84%,#371d4b 84.2%);
   border-top: 2px solid #ffdf86;
   font-size: max(14px,4.8cqw);
   text-shadow: 1px 2px #281047;
@@ -513,13 +518,13 @@
   filter: drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 -2px white);
 }
 .sv-inspect {
-  background: var(--screentone),radial-gradient(ellipse,#783d9a,#1b0a2c 75%);
+  background: radial-gradient(ellipse at 40% 50%,#785769,#301b38 52%,#160d21 85%);
   padding-top: max(env(safe-area-inset-top), 2cqh);
 }
 .sv-inspect h2 {
-  font: 900 10cqw/1.2 "Suien Title",var(--font);
+  font: 700 9cqw/1.28 "Suien Name",var(--font);
   margin: 0;
-  transform: skew(-9deg) rotate(-4deg);
+  color: #ffecd3;
 }
 .sv-showpiece { position: relative; flex: 1; }
 .sv-showpiece > div { inset: 2% 0 4%; }
@@ -586,7 +591,7 @@
 #versus .sv-gift .sv-film-next { width: 66%; font-size: max(16px,5cqw); }
 @media (prefers-reduced-motion: no-preference) {
   .sv-gift-host { animation: sv-host .36s cubic-bezier(.14,.87,.43,1.22) both; }
-  .sv-gift-scene h2 { animation: sv-stamp .34s ease-out both; }
+  .sv-gift-scene h2 { animation: sv-dialogue .34s ease-out both; }
   .sv-gift-scene button, .sv-showpiece > div { animation: sv-dialogue .28s ease-out both; }
   .sv-gift-scene .sv-gift-hose { animation-delay: .09s; }
   .sv-gift-scene .sv-gift-tongs { animation-delay: .16s; }

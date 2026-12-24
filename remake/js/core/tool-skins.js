@@ -15,19 +15,18 @@ export const TOOL_SKINS = Object.freeze({
   koei: { id: "koei", name: "鋼影", tool: "hose", light: "#626d78", base: "#20262d", dark: "#090d12" },
 });
 
-// なる、あげは、みんと、アダム。台・ホース・トングに各店の色を一石ずつ入れる。
-const vsGems = Object.freeze(["#ffcf37", "#ff62b6", "#3cf4bc", "#ff5144"]);
+// 「月あかり」限定のガラスと金具。以前の装備と受取履歴を保つため内部IDは固定する。
 export const VS_RIG = Object.freeze({
-  id: "raimei", name: "雷鳴", tool: "rig", gems: vsGems,
-  light: "#ffefb5", base: "#7d3ec4", dark: "#201335",
+  id: "raimei", name: "宵月", tool: "rig", moonlight: true,
+  light: "#fffef6", base: "#eee4d4", dark: "#967963",
 });
 export const VS_HOSE = Object.freeze({
-  id: "shiden", name: "紫電", tool: "hose", gems: vsGems,
-  light: "#efccff", base: "#8540d2", dark: "#221236",
+  id: "shiden", name: "白霞", tool: "hose", moonlight: true,
+  light: "#fffef8", base: "#ede3d6", dark: "#877a7a",
 });
 export const VS_TONGS = Object.freeze({
-  id: "issen", name: "一閃", tool: "tongs", portrait: "gold", gems: vsGems,
-  light: "#fff6c5", base: "#eda943", dark: "#451764",
+  id: "issen", name: "星影", tool: "tongs", portrait: "gold", moonlight: true,
+  light: "#fff9e7", base: "#d9ba8e", dark: "#73513e",
 });
 export const VS_SKINS = Object.freeze([VS_RIG, VS_HOSE, VS_TONGS]);
 

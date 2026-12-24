@@ -16,9 +16,11 @@ function arm(id, near, skin, preview) {
       <path fill="#ffbb85" d="M8 104 L16 161 14 139Z"/>
       <path fill="#32293d" d="M11 121 L17 161 19 114 16 135Z"/>
       <path fill="#ffeddf" d="M19 106 L17 159 17 132Z"/>
-      ${skin?.gems ? (near ? fourShopInlay(skin, "translate(11.6 82) rotate(86) scale(1.03 .98)") : `
-        <path d="M4.8 50 10.5 43 16.5 55 18.5 106 14 119 9 109Z" fill="${skin.dark}" stroke="${skin.light}" stroke-width="1.2"/>
-        <path d="M10 49 14 81 10 77 14.5 110 13 87 16 89Z" fill="#ffd775"/>`) : `<g transform="rotate(-4 10 60)">
+      ${skin?.moonlight ? `<g transform="rotate(-4 10 60)">
+        <rect x="6.6" y="46" width="7.4" height="72" rx="3.7" fill="#f8f2e9" stroke="#684f47" stroke-width=".95"/>
+        <path d="M8.2 51V111" stroke="#fffef9" fill="none"/>
+        ${near ? fourShopInlay(skin, "translate(10.3 82) rotate(90) scale(.91 .62)") : ""}
+      </g>` : `<g transform="rotate(-4 10 60)">
         <rect x="7" y="54" width="6.5" height="66" rx="3.25" fill="${skin?.dark ?? "#493f50"}" stroke="${skin?.light ?? "#fffbff"}" stroke-width="1.2"/>
         <rect x="8" y="55" width="4.4" height="63" rx="2" fill="${inset}"/>
         <path fill="#fff8fc" d="M9 57 L11 115 Q9 119 8.5 115Z"/>
