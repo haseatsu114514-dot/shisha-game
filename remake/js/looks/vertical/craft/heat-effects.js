@@ -1,12 +1,27 @@
 // 炭焼きの縦画面専用。判定時刻や入力を止めず、確定した結果だけを演出する。
+import { state } from "../../../core/state.js";
+import { equippedSkin } from "../../../core/tool-skins.js";
 import { el } from "../../../core/util.js";
+import { fourShopInlay } from "../hose-preview.js";
 import { coalHeroArt, grabCoal } from "./heat-tongs.js";
 import { lightLayer, coalLight } from "./hit-lights.js";
 
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// 金の立ち絵と同じ 800×1200 座標。指先と照り返しの下に紫の柄と4店の石をはめる。
+function tongInlay(skin) {
+  return el("i.vtc-coal-inlay", { "aria-hidden": "true", html: `<svg viewBox="0 0 800 1200">
+    ${fourShopInlay(skin, "translate(270 939) rotate(-19) scale(1.91 1.02)")}
+    <g transform="translate(201 982) rotate(-6)">
+      <path fill="${skin.dark}" stroke="${skin.light}" d="M0-6H118L127 0 118 6H0Z"/>
+      <path fill="#ffd775" d="M28-2H78L71 1 115 0 60 3 66 0Z"/>
+    </g>
+  </svg>` });
+}
+
 export function coalHero() {
-  const art = coalHeroArt();
+  const skin = equippedSkin(state, "tongs");
+  const art = coalHeroArt(skin);
   // 切り抜きの薄い霞を落として毛先のアンチエイリアスは残す。原画・他の工程には触れない。
   const defs = el("span", { "aria-hidden": "true", html: `<svg width="0" height="0" style="position:absolute">
     <defs><filter id="vtc-coal-edge"><feComponentTransfer>
@@ -18,7 +33,7 @@ export function coalHero() {
   return el("div.vtc-coal-hero", [
     defs,
     layer("base"), light("light", art.base),
-    layer("tongs"), light("glint", art.tongs),
+    layer("tongs"), skin?.gems && tongInlay(skin), light("glint", art.tongs),
     layer("fingers"), light("light", art.fingers),
   ]);
 }

@@ -15,10 +15,12 @@ import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../c
 import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
 import { rewardItems, claimStatus, claimableAwardIds, claimAward } from "../core/award-rewards.js";
-import { redeemGiftCode } from "../core/gift-code.js";
-import { VS_HOSE } from "../core/versus-gift.js";
-import { ownsSkin } from "../core/tool-skins.js";
+import { hasVersusGift, redeemGiftCode } from "../core/gift-code.js";
+import { VS_RIG, VS_HOSE, VS_TONGS, VS_SET_NAME, VS_RAMUNE_ID } from "../core/versus-gift.js";
+import { RAMUNE } from "../core/ramune.js";
+import { rigPreview } from "../looks/vertical/rig-preview.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
+import { tongPreview } from "../looks/vertical/tong-preview.js";
 import { hidaneIcon } from "../daily/growth-fx.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 
@@ -187,21 +189,21 @@ function giftCard() {
   const button = el("button.gal-award-claim", { type: "button", text: "受け取る", onclick: receive });
   const fields = el("div.gal-gift-fields", [input, button]);
   const message = el("p#gift-message", { role: "status" });
-  const card = el("details.gal-gift", [
-    summary,
-    el("div.gal-gift-body", [
-      el("div.gal-gift-preview", [
-        el("span", { html: hosePreview(VS_HOSE) }),
-        el("strong", [el("small", { text: "水煙VS 特典" }), `ホース限定色「${VS_HOSE.name}」`]),
-      ]),
-      fields, message,
-    ]),
-  ]);
+  const card = el("details.gal-gift", [summary, el("div.gal-gift-body", [fields, message])]);
   function received() {
     label.textContent = "あいことば";
     summary.append(el("span.gal-award-state", { text: "受け取り済み" }));
     fields.hidden = true;
+    // 正解するまで中身を伏せる。持ち物と同じ絵で、道具ごとの名前も見せる。
+    const ramune = RAMUNE[VS_RAMUNE_ID];
+    message.before(el("div.gal-gift-preview", [
+      el("strong", [el("small", "水煙VS特典"), el("b", VS_SET_NAME), "スキンセット"]),
+      el("span.gal-gift-rig", [el("i", { html: rigPreview(VS_RIG) }), `台「${VS_RIG.name}」`]),
+      el("span", [el("i", { html: hosePreview(VS_HOSE) }), `ホース「${VS_HOSE.name}」`]),
+      el("span", [el("i", { html: tongPreview(VS_TONGS) }), `トング「${VS_TONGS.name}」`]),
+    ]));
     message.textContent = "持ち物 → シーシャ用品で着せ替えできます";
+    message.after(el("div.gal-gift-extra", [rewardIcon({ kind: "ramune", image: ramune.image }), ramune.name + " ×1"]));
   }
   function receive() {
     if (fields.hidden || button.disabled) return;
@@ -238,7 +240,7 @@ function giftCard() {
   });
   card.addEventListener("toggle", () => { if (card.open && !fields.hidden) input.focus(); });
   edit();
-  if (ownsSkin(state, VS_HOSE.id)) received();
+  if (hasVersusGift(state)) received();
   return card;
 }
 

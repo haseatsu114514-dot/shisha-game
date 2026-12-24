@@ -3,14 +3,17 @@ import { el } from "../../core/util.js";
 import { displayName } from "../../core/data.js";
 import {
   BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor,
-  ownsHandleSkin, equippedHandleSkin,
+  ownsHandleSkin, equippedHandleSkin, equipSkin, equipHandleSkin,
 } from "../../core/tool-skins.js";
+import { VS_SET_NAME, VS_SKINS } from "../../core/versus-gift.js";
+import { rigPreview } from "./rig-preview.js";
 import { hosePreview } from "./hose-preview.js";
-import { tongPreview } from "./craft/heat-tongs.js";
+import { tongPreview } from "./tong-preview.js";
 
-export function toolColors(owner, apply) {
+export function toolColors(owner, commit) {
   const palette = Object.values(TOOL_SKINS);
   const colors = palette.filter(skin => ownsSkin(owner, skin.id));
+  const rigColors = paletteSkinsFor("rig").filter(skin => ownsSkin(owner, skin.id));
   const hoseColors = paletteSkinsFor("hose").filter(skin => ownsSkin(owner, skin.id));
   const tongColors = paletteSkinsFor("tongs").filter(skin => ownsSkin(owner, skin.id));
   const pieces = Object.values(MOUTHPIECES);
@@ -18,14 +21,30 @@ export function toolColors(owner, apply) {
   const gifts = Object.values(BOND_MOUTHPIECES).flat().filter(skin => ownsSkin(owner, skin.id));
   const tips = [...prizes, ...gifts];
   const handles = Object.values(HANDLE_SKINS).filter(skin => ownsHandleSkin(owner, skin.id));
-  if (!hoseColors.length && !tongColors.length && !tips.length && !handles.length) return null;
+  if (!rigColors.length && !hoseColors.length && !tongColors.length && !tips.length && !handles.length) return null;
 
-  function row(tool, label, preview) {
+  const refreshers = new Map();
+  const hasSet = () => VS_SKINS.every(skin => ownsSkin(owner, skin.id));
+  const set = hasSet() ? el("button.vt-skin-set", {
+    type: "button", dataset: { test: "skin-set-vs" },
+    onclick() {
+      if (!commit(() => hasSet() && VS_SKINS.every(skin => equipSkin(owner, skin.tool, skin.id)))) return;
+      for (const skin of VS_SKINS) refreshers.get(skin.tool)();
+      refreshSet();
+    },
+  }) : null;
+  function refreshSet() {
+    if (!set) return;
+    set.disabled = VS_SKINS.every(skin => equippedSkin(owner, skin.tool) === skin);
+    set.textContent = VS_SET_NAME + (set.disabled ? "　3点装備中" : "　3点をまとめて装備");
+  }
+  refreshSet();
+
+  function row(tool, label, list, preview) {
     const mouthpiece = tool === "mouthpiece";
     const handle = tool === "handle";
     const art = el("div.vt-skin-art");
     const name = el("span", { "aria-live": "polite" });
-    const list = mouthpiece ? tips : handle ? handles : tool === "hose" ? hoseColors : tongColors;
     const options = [null, ...list];
     const currentOf = () => handle ? equippedHandleSkin(owner) : equippedSkin(owner, tool);
     const buttons = options.map(skin => {
@@ -35,7 +54,12 @@ export function toolColors(owner, apply) {
         type: "button", "aria-label": label + "・" + title,
         dataset: { test: `skin-${tool}-${id ?? "default"}` },
         onclick: () => {
-          if (skin !== currentOf() && apply(tool, id)) refresh();
+          if (skin === currentOf()) return;
+          if (!commit(() => handle ? equipHandleSkin(owner, id) : equipSkin(owner, tool, id))) return;
+          refresh();
+          // 台の見本にも、実際に選んだホースを取り付ける。
+          if (tool === "hose") refreshers.get("rig")?.();
+          refreshSet();
         },
       }, [swatch(tool, skin), title]);
     });
@@ -50,6 +74,7 @@ export function toolColors(owner, apply) {
       }
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === current)));
     }
+    refreshers.set(tool, refresh);
     refresh();
     const group = { role: "group", "aria-label": label };
     if (mouthpiece) {
@@ -73,9 +98,16 @@ export function toolColors(owner, apply) {
         el("div.vt-mouthpiece-options", buttons.slice(1)),
       ]);
     }
+    const optionsGrid = el("div.vt-skin-options", buttons);
+    if (tool === "rig") {
+      // 背の高い台は、選択肢を横に並べて全身を見せる。
+      return el("div.vt-skin-row.vt-rig-skins", group, [
+        el("div.vt-skin-sample", [el("b", label), name, optionsGrid, art]),
+      ]);
+    }
     return el("div.vt-skin-row", group, [
-      el("div.vt-skin-sample", [el("b", { text: label }), name, art]),
-      el("div.vt-skin-options", buttons),
+      el("div.vt-skin-sample", [el("b", label), name, art]),
+      optionsGrid,
     ]);
   }
 
@@ -84,10 +116,12 @@ export function toolColors(owner, apply) {
       el("b", { text: "着せ替え" }),
       colors.length ? el("span", { text: `A賞限定色　${colors.length} / ${palette.length}` }) : null,
     ]),
-    hoseColors.length ? row("hose", "ホース", hosePreview) : null,
-    tongColors.length ? row("tongs", "トング", tongPreview) : null,
-    tips.length ? row("mouthpiece", "マウスピース") : null,
-    handles.length ? row("handle", "ハンドル") : null,
+    set,
+    rigColors.length ? row("rig", "台", rigColors, skin => rigPreview(skin, equippedSkin(owner, "hose"))) : null,
+    hoseColors.length ? row("hose", "ホース", hoseColors, hosePreview) : null,
+    tongColors.length ? row("tongs", "トング", tongColors, tongPreview) : null,
+    tips.length ? row("mouthpiece", "マウスピース", tips) : null,
+    handles.length ? row("handle", "ハンドル", handles) : null,
   ]);
 }
 

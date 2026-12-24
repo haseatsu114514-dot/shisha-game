@@ -11,7 +11,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
 import { toolColors } from "../looks/vertical/tool-colors.js";
-import { BOND_MOUTHPIECES, equipSkin, equipHandleSkin, ownsBondPair } from "../core/tool-skins.js";
+import { BOND_MOUTHPIECES, ownsBondPair } from "../core/tool-skins.js";
 import { shopGuideEl } from "./shop-guide.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
@@ -430,9 +430,9 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       }));
     };
 
-    const changeColor = (tool, id) => {
-      const applied = tool === "handle" ? equipHandleSkin(owner, id) : equipSkin(owner, tool, id);
-      if (state !== owner || !root.isConnected || !applied) return false;
+    // セットも個別の変更と同じく、一回の操作につき保存と決定音は一度だけ。
+    const changeColor = apply => {
+      if (state !== owner || !root.isConnected || !apply()) return false;
       SE.select();
       if (saveOk) save();
       return true;

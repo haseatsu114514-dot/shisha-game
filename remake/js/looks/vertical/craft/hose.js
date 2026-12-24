@@ -1,16 +1,9 @@
 // BlenderのHoseだけを同じ正射影で描いた陰影。金具・ハンドルやガラスの奥は元の絵を保つ。
 import { rigProjection, servedArt } from "../../../craft/served-art.js";
+import { fourShopInlay, surfaceColors } from "../hose-preview.js";
+import { rigFinish } from "../rig-preview.js";
 
 let nextId = 0;
-// 卓上の陰影と吸い出しの立ち絵で、同じ色の暗部・中間色・ハイライトを使う。
-function surfaceColors(skin) {
-  const channels = ["R", "G", "B"].map((channel, i) => {
-    const values = [skin.dark, skin.base, skin.light].map(hex => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255);
-    return `<feFunc${channel} type="table" tableValues="${values.join(" ")}"/>`;
-  });
-  return `<feComponentTransfer>${channels.join("")}</feComponentTransfer>`;
-}
-
 function rigLayer(body, width) {
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   layer.setAttribute("aria-hidden", "true");
@@ -25,6 +18,24 @@ function rigLayer(body, width) {
   return layer;
 }
 
+export function finishRig(body, model, skin) {
+  if (!skin || !body) return;
+  const { width } = rigProjection(model);
+  const layer = rigLayer(body, width);
+  layer.dataset.rigSkin = skin.id;
+  layer.innerHTML = rigFinish(model, body.src || body.getAttribute("href"), skin);
+  body.after(layer);
+}
+
+// 吸い口の付け根では他のハンドルスキンと重なるため、右側のホースの曲がりに沿わせる。
+const band = {
+  pro: "translate(560 639) scale(1.46) rotate(91)",
+  tabletop: "translate(785 645) scale(2.1) rotate(91)",
+  stand_custom: "translate(565 647) scale(1.5) rotate(90)",
+  stand_stainless: "translate(550 647) scale(1.42) rotate(90)",
+  stand_walnut: "translate(560 647) scale(1.48) rotate(90)",
+};
+
 export function colorHose(body, model, skin, held = false) {
   if (!skin || !body) return;
   // 特注台は限定色もポート・ガラス・ホースが同形。卓上と手持ちで手前の曲がり方だけが異なる。
@@ -38,7 +49,8 @@ export function colorHose(body, model, skin, held = false) {
     <defs><filter id="${id}" color-interpolation-filters="sRGB">
       ${surfaceColors(skin)}
     </filter></defs>
-    <image width="${width}" height="1000" filter="url(#${id})" href="${url}"/>`;
+    <image width="${width}" height="1000" filter="url(#${id})" href="${url}"/>
+    ${fourShopInlay(skin, band[shape])}`;
   body.after(layer);
 }
 
@@ -99,7 +111,8 @@ export function portraitHose(image, pose, skin) {
         ${surfaceColors(skin)}
       </filter>
     </defs>
-    <image width="798" height="1200" clip-path="url(#${id}-clip)" filter="url(#${id})"/>`;
+    <image width="798" height="1200" clip-path="url(#${id}-clip)" filter="url(#${id})"/>
+    ${fourShopInlay(skin, pose === "hold" ? "translate(640 731) rotate(74) scale(1.65)" : "translate(716 761) rotate(75) scale(1.65)")}`;
   layer.querySelector("image").setAttribute("href", image.src);
   return layer;
 }

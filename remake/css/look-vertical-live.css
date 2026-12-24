@@ -218,7 +218,7 @@
     & .gal-award-claim { flex: 1 1 100%; }
   }
   & .gal-award-tiers { display: flex; flex-wrap: nowrap; gap: calc(1.1 * var(--u)); & span { gap: .25em; color: inherit; font: 700 var(--t-s)/1 var(--font); } & img { width: 1.6em; height: 1.6em; } }
-  /* あいことばの入力と、本編で使える色見本 */
+  /* あいことばを入れたら、道具の着せ替え見本と特典を開く。 */
   & .gal-gift {
     & summary {
       min-height: max(calc(46 * var(--dot)), calc(5.1 * var(--u)));
@@ -228,10 +228,28 @@
     & .gal-award-state { color: var(--vt-plum); }
     & .gal-gift-body { display: grid; gap: var(--u); padding: calc(1.25 * var(--u)); }
     & .gal-gift-preview {
-      display: flex; align-items: center; justify-content: center; gap: var(--u); line-height: 1.5;
-      & span { width: 31%; }
-      & svg { display: block; width: 100%; }
-      & small { display: block; color: var(--vt-violet); font: 700 var(--t-s)/1.45 var(--font); }
+      display: grid; grid-template-columns: 43fr 57fr; gap: var(--u) calc(.6 * var(--u));
+      color: var(--vt-plum); text-align: center; font: 700 var(--t-m)/1.35 var(--font);
+      & strong {
+        grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: .5em;
+        color: var(--vt-plum); font-size: var(--t-s);
+      }
+      & small { padding: .3em .9em; background: var(--vt-gold); clip-path: var(--vt-cut); font: inherit; }
+      & b { color: var(--vt-violet); font: 900 calc(2.45 * var(--u))/1.2 var(--font); transform: skewX(-8deg); }
+      & > span { display: flex; flex-direction: column; gap: calc(.35 * var(--u)); }
+      & i { position: relative; height: calc(7 * var(--u)); background: var(--vt-grain), var(--wash); }
+      & .gal-gift-rig { grid-row: span 2; }
+      & .gal-gift-rig i { flex: 1; }
+      & svg { position: absolute; inset: 2% 3%; width: 94%; height: 96%; }
+    }
+    & .gal-gift-extra {
+      display: flex; align-items: center; justify-content: center; gap: .5em; font-weight: 700;
+      padding-top: var(--u); border-top: calc(2 * var(--dot)) dotted var(--hairline);
+      & img { width: 2.6em; height: 2.1em; object-fit: contain; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & .gal-gift-preview svg { animation: vt-focus .25s ease-out; }
+      & .gal-gift-extra { animation: vt-rise .18s .13s ease-out backwards; }
     }
     & .gal-gift-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--u); }
     & input {
@@ -246,7 +264,7 @@
       margin: 0; color: #a22147; font: 700 var(--t-s)/1.5 var(--font); text-align: center;
       &:empty { display: none; }
     }
-    & .gal-gift-fields[hidden] + p { color: var(--dim); }
+    & .gal-gift-preview + p { color: var(--dim); }
   }
   & .gal-award-section { margin-top: calc(.5 * var(--u)); }
   & .gal-award-list { grid-template-columns: minmax(0, 1fr); gap: calc(.8 * var(--u)); }

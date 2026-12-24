@@ -7,9 +7,9 @@ import assert from "node:assert/strict";
 import * as core from "../js/core/state.js";
 import { on } from "../js/core/bus.js";
 import { buildCarryPackage } from "../js/core/carry.js";
-import { redeemGiftCode } from "../js/core/gift-code.js";
-import { VS_HOSE } from "../js/core/versus-gift.js";
-import { TOOL_SKINS, claimSkin, ownsSkin, equipSkin, equippedSkin } from "../js/core/tool-skins.js";
+import { hasVersusGift, redeemGiftCode } from "../js/core/gift-code.js";
+import { VS_RIG, VS_HOSE, VS_TONGS, VS_PHRASE } from "../js/core/versus-gift.js";
+import { TOOL_SKINS, claimSkin, ownsSkin, equipSkin, equippedSkin, paletteSkinsFor } from "../js/core/tool-skins.js";
 
 const files = new Map();
 globalThis.localStorage = {
@@ -124,10 +124,11 @@ assert.equal(disk().money, 1, "a load drops the deferred progress");
 
 // あいことばは受け取り成功時だけ即時保存。誤入力・競合・保存失敗は再入力できる。
 {
-  const code = "けむりのむこう";
+  const code = VS_PHRASE;
   const before = JSON.stringify(core.state);
   const original = new Map(files);
-  assert.equal(redeemGiftCode("けむりのむこ").reason, "invalid");
+  assert.equal(redeemGiftCode("けむりのむこう").reason, "invalid", "旧あいことばは無効");
+  assert.equal(redeemGiftCode(code.slice(0, -1)).reason, "invalid");
   assert.equal(JSON.stringify(core.state), before);
   assert.deepEqual(files, original);
 
@@ -136,11 +137,13 @@ assert.equal(disk().money, 1, "a load drops the deferred progress");
   assert.equal(redeemGiftCode(code).reason, "conflict");
   assert.equal(files.get(core.SAVE_KEY), newer);
   assert.equal(core.state.flags._kuji_tool_skins, undefined);
+  assert.deepEqual(core.state.ramuneStock, {});
   core.load();
 
-  // すでに持っている色と装備は、失敗・再入力のどちらでも変えない。
+  // すでに持っている色・装備・アイテムは、失敗・再入力のどちらでも失わない。
   claimSkin(core.state, "mint");
   equipSkin(core.state, "hose", "mint");
+  core.state.ramuneStock = { sugoi_ramune: 2, totemo_sugoi_ramune: 1 };
   const write = localStorage.setItem;
   localStorage.setItem = (key, value) => {
     if (key === core.SAVE_KEY) throw new Error("storage full");
@@ -148,22 +151,44 @@ assert.equal(disk().money, 1, "a load drops the deferred progress");
   };
   try {
     assert.equal(redeemGiftCode(code).reason, "save");
+    assert.equal(ownsSkin(core.state, VS_RIG.id), false);
     assert.equal(ownsSkin(core.state, VS_HOSE.id), false);
+    assert.equal(ownsSkin(core.state, VS_TONGS.id), false);
+    assert.deepEqual(core.state.ramuneStock, { sugoi_ramune: 2, totemo_sugoi_ramune: 1 });
     assert.equal(equippedSkin(core.state, "hose").id, "mint");
     assert.equal(files.get(core.SAVE_KEY), newer);
   } finally { localStorage.setItem = write; }
 
-  assert.deepEqual(redeemGiftCode(" ｹﾑﾘ　の ムコウ "), { ok: true, skin: VS_HOSE });
-  assert(ownsSkin(disk(), VS_HOSE.id), "受け取りは日中でも即時保存");
+  assert.deepEqual(redeemGiftCode(" ｼｮｳﾘ　の イップク "), {
+    ok: true, skins: [VS_RIG, VS_HOSE, VS_TONGS], ramuneId: "sugoi_ramune",
+  });
+  assert(hasVersusGift(disk()), "受け取りは日中でも即時保存");
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 3, totemo_sugoi_ramune: 1 });
+  assert.equal(equippedSkin(disk(), "rig"), null);
   assert.equal(equippedSkin(disk(), "hose").id, "mint");
-  assert.equal(TOOL_SKINS[VS_HOSE.id], undefined, "くじの色に含めない");
+  assert.equal(equippedSkin(disk(), "tongs"), null);
   core.load();
   const received = files.get(core.SAVE_KEY);
   assert.equal(redeemGiftCode(code).reason, "owned");
   assert.equal(files.get(core.SAVE_KEY), received);
-  assert.equal(equipSkin(core.state, "tongs", VS_HOSE.id), false);
-  assert.equal(equipSkin(core.state, "hose", VS_HOSE.id), true);
-  assert.equal(equippedSkin(buildCarryPackage(core.state), "hose"), VS_HOSE, "周回でも所持・装着を引き継ぐ");
+  assert.deepEqual(core.state.ramuneStock, disk().ramuneStock);
+  assert.deepEqual(paletteSkinsFor("rig"), [VS_RIG], "台は専用スキンだけ");
+  assert.equal(equipSkin(core.state, "rig", "mint"), false);
+  for (const skin of [VS_RIG, VS_HOSE, VS_TONGS]) {
+    assert.equal(TOOL_SKINS[skin.id], undefined, "くじの色に含めない");
+    for (const tool of ["rig", "hose", "tongs"]) {
+      assert.equal(equipSkin(core.state, tool, skin.id), tool === skin.tool);
+    }
+  }
+  const carry = buildCarryPackage(core.state);
+  assert(hasVersusGift(carry));
+  assert.equal(equippedSkin(carry, "rig"), VS_RIG);
+  assert.equal(equippedSkin(carry, "hose"), VS_HOSE);
+  assert.equal(equippedSkin(carry, "tongs"), VS_TONGS);
+  assert.deepEqual(carry.ramuneStock, disk().ramuneStock);
+  assert.equal(equipSkin(core.state, "rig", null), true);
+  assert.equal(equippedSkin(core.state, "rig"), null);
+  assert(hasVersusGift(core.state), "標準の台に戻しても受け取り済み");
 }
 
 // 毎回書く設定（node の検査・自動操作のブラウザの検査）では今までどおり
@@ -171,4 +196,24 @@ core.useBedtimeSaves(false);
 core.state.money = 1234;
 core.save();
 assert.equal(disk().money, 1234, "with bedtime saves off, every save writes");
+
+// 試作版でホースだけを受け取ったセーブは不足分を一度だけ受け取れる。
+{
+  core.newGame();
+  claimSkin(core.state, "shiden");
+  equipSkin(core.state, "hose", "shiden");
+  core.save();
+  core.load();
+  assert.equal(hasVersusGift(core.state), false);
+  assert.equal(redeemGiftCode(VS_PHRASE).ok, true);
+  assert(ownsSkin(disk(), VS_RIG.id));
+  assert.equal(equippedSkin(disk(), "hose"), VS_HOSE);
+  assert(ownsSkin(disk(), VS_TONGS.id));
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 1 });
+  delete core.state.ramuneStock.sugoi_ramune;
+  core.save();
+  core.load();
+  assert.equal(redeemGiftCode(VS_PHRASE).reason, "owned", "使いきった後も再配布しない");
+  assert.deepEqual(core.state.ramuneStock, {});
+}
 console.log("save_bedtime OK: written at night, chapter and tournament turns, the map's save and forced results; not during the day");

@@ -138,15 +138,16 @@ export function createHomeScene(frame) {
 
   function paintRoom() {
     const url = sceneBg(HOME_SHISHA_BG, "night").url || "";
+    const finish = equippedSkin(state, "rig");
     const hose = equippedSkin(state, "hose");
     const tip = equippedSkin(state, "mouthpiece");
-    const sig = [url, hose?.id, tip?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
+    const sig = [url, finish?.id, hose?.id, tip?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
     const rig = room.querySelector("svg[data-home-rig]");
     if (rig) {
-      lightHomeRig(rig, false, hose);
+      lightHomeRig(rig, false, hose, finish);
       addHomeWindowRain(rig.ownerSVGElement);
       const name = rigModelName({ mode: "home", equip: { rig: rig.dataset.homeRig } });
       mountDeskMouthpiece(rig.querySelector("image[data-held]"), name, tip);
