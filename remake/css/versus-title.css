@@ -286,6 +286,7 @@
   transform: rotate(-10deg);
   opacity: .41;
 }
+.sv-scenes > span { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .sv-scenes img {
   display: block;
   width: 100%;
@@ -293,8 +294,8 @@
   object-fit: cover;
   filter: grayscale(.33);
 }
-.sv-scenes :nth-child(5) { object-position: 50% 28%; }
-.sv-scenes :nth-child(6) { object-position: 58% center; }
+.sv-scenes :nth-child(5) img { object-position: 50% 28%; }
+.sv-scenes :nth-child(6) img { object-position: 58% center; }
 .sv-play .sv-display::after {
   inset: 0;
   width: auto;
@@ -458,6 +459,59 @@
     animation: sv-point 5.4s .43s ease-out infinite both;
   }
   .sv-play[data-poster="table"] .sv-start { animation: sv-counter-start .4s .25s ease-out both; }
+}
+/* 六つの窓を一枚ずつ入れ替える。店主は選択画面と同じ絵を使い、仕込みの実画面は
+   背後に残したまま重ねる。タイトルを外すとアニメーションも止まる。 */
+@media (prefers-reduced-motion: no-preference) {
+  .sv-play[data-poster="table"] .sv-scenes {
+    & i, & > span:not(:first-child)::after {
+      position: absolute;
+      inset: 0;
+      background: var(--shot) center / cover no-repeat;
+      opacity: 0;
+      filter: grayscale(.33);
+      animation: sv-swap 22s var(--when) ease-in-out infinite;
+    }
+    & > span:not(:first-child)::after { content: ""; }
+    & > span:nth-child(2) { --shot: url("../img/ui/versus/steam-time.webp"); --when: 6.2s; }
+    & > span:nth-child(3) { --shot: url("../img/ui/versus/foil.webp"); --when: 5s; }
+    & > span:nth-child(4) { --shot: url("../img/ui/versus/packed.webp"); --when: 9s; }
+    & > span:nth-child(5) { --shot: url("../img/ui/versus/tasting.webp"); --when: 3.7s; }
+    & > span:nth-child(5)::after { background-position: center 30%; }
+    & > span:nth-child(6) { --shot: url("../img/ui/versus/kits.webp"); --when: 10.4s; }
+    & i {
+      background: var(--face) 30% 8cqh / 118% auto no-repeat, var(--wall) center / cover;
+      animation-name: sv-guest;
+    }
+    & i:first-of-type {
+      --face: url("../img/ui/character_intros/graphic/minto-vertical.webp");
+      --wall: url("../img/ui/character_intros/graphic/bg_minto.webp");
+      --when: 2.2s;
+    }
+    & i:nth-of-type(2) {
+      --face: url("../img/ui/character_intros/graphic/naru.webp");
+      --wall: url("../img/ui/character_intros/graphic/bg_naru.webp");
+      --when: 7.7s;
+    }
+    & i:last-of-type {
+      --face: url("../img/ui/character_intros/graphic/adam.webp");
+      --wall: url("../img/ui/character_intros/graphic/bg_adam.webp");
+      animation-name: sv-last-guest;
+      --when: 13.2s;
+    }
+  }
+}
+@keyframes sv-guest {
+  0%, 32% { opacity: 0; }
+  6%, 31% { opacity: 1; }
+}
+@keyframes sv-last-guest {
+  0%, 31% { opacity: 0; }
+  6%, 25% { opacity: 1; }
+}
+@keyframes sv-swap {
+  0%, 56% { opacity: 0; }
+  6%, 50% { opacity: 1; }
 }
 @keyframes sv-counter-pan { from { translate: -1% -1%; } to { translate: 1.2% 3%; } }
 @keyframes sv-counter-rig { from { transform: scale(.89); } }
