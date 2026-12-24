@@ -1924,7 +1924,7 @@ export function createVersusAudio(chapter, options = {}) {
     announce(impact = 5.8) {
       if (announced || startedAt == null || !active() || !intro.length) return false;
       if (!intro.every(file => seBuffers.has(file))) return false;
-      // 1秒の主旋律から、顔のアップで二人を2拍ごとに呼ぶ。
+      // 顔のアップに合わせて、曲の1秒から0.8秒間隔で二人を呼ぶ。
       const first = Math.max(ctx.currentTime, startedAt + 1);
       const interval = .8;
       const tail = options.duel ? .2 : .42;

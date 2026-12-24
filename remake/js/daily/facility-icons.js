@@ -1,9 +1,8 @@
 // Reusable facility art. No unlock, guest or save dependencies.
-export const FACILITY_SHEET = new URL('../../../assets/ui/map-facilities-579.webp', import.meta.url).href;
-export const FACILITY_SHEET_SIZE = Object.freeze([2172, 724]);
 export const FACILITY_EXTRA_SHEET = new URL('../../../assets/ui/map-facilities-extra-579.webp', import.meta.url).href;
 export const CINEMA_ICON = new URL('../../../assets/ui/map-rojiura-cinema.webp', import.meta.url).href;
-// 地図アイコンの追加分（2026-11-02 MPI。Codex の候補からオーナーが採用）。1枚ずつの透過 WebP（長辺384px）。
+// 1枚ずつの透過 WebP（長辺384px）。追加分は 2026-11-02 MPI（Codex の候補からオーナーが採用）。
+// 観音堂・自宅・喫茶こはくは、3つ並びの元絵（334KB）を地図のたびに待たせていたので、1つずつに切り出した（#6012・remake/tools/build_map_signs.py）。
 const single = (file, label, [width, height], badge) => Object.freeze({ badge: Object.freeze(badge), label,
   src: new URL(`../../../assets/ui/${file}`, import.meta.url).href,
   sheetSize: Object.freeze([width, height]), rect: Object.freeze([0, 0, width, height]) });
@@ -12,9 +11,9 @@ export const FACILITY_ICONS = Object.freeze({
   tournament_hall: single('map-tournament-hall.svg', '県大会ホール', [64, 64], [60, 12]),
   rojiura_cinema: Object.freeze({ badge: Object.freeze([476, 170]), label: '路地裏シネマ', src: CINEMA_ICON,
     sheetSize: Object.freeze([512, 512]), rect: Object.freeze([0, 0, 512, 512]) }),
-  kannondo: Object.freeze({ badge: Object.freeze([743, 244]), label: '観音堂', rect: Object.freeze([21, 87, 815, 561]) }),
-  home: Object.freeze({ badge: Object.freeze([1453, 281]), label: '自宅', rect: Object.freeze([842, 125, 663, 556]) }),
-  kohaku: Object.freeze({ badge: Object.freeze([1994, 293]), label: '喫茶こはく', rect: Object.freeze([1552, 104, 568, 539]) }),
+  kannondo: single('map-facilities-kannondo.webp', '観音堂', [384, 264], [340, 74]),
+  home: single('map-facilities-home.webp', '自宅', [384, 322], [354, 90]),
+  kohaku: single('map-facilities-kohaku.webp', '喫茶こはく', [384, 364], [300, 128]),
   axe_bar: Object.freeze({ badge: Object.freeze([688, 153]), label: '斧投げBar', extra: true, rect: Object.freeze([56, 14, 655, 495]) }),
   choizap: Object.freeze({ badge: Object.freeze([1466, 178]), label: 'サクッとジム', extra: true, rect: Object.freeze([844, 49, 633, 459]) }),
   trpg_bar: Object.freeze({ badge: Object.freeze([1425, 650]), label: 'ボドゲカフェ', extra: true, rect: Object.freeze([821, 512, 664, 494]) }),
@@ -91,12 +90,12 @@ export function facilityIconLayout(id, size = 48) {
   if (!entry) throw new RangeError(`Unknown facility: ${id}`);
   if (!FACILITY_ICON_SIZES.includes(size)) throw new RangeError(`Unsupported icon size: ${size}`);
   const [x, y, width, height] = entry.rect;
-  const [sheetWidth, sheetHeight] = entry.sheetSize || (entry.extra ? [1536, 1024] : FACILITY_SHEET_SIZE);
+  const [sheetWidth, sheetHeight] = entry.sheetSize || [1536, 1024];
   const scale = size / Math.max(width, height);
   return { width: width * scale, height: height * scale,
     sheetWidth: sheetWidth * scale, sheetHeight: sheetHeight * scale,
     badgeX: (entry.badge[0] - x) * scale, badgeY: (entry.badge[1] - y) * scale,
-    left: -x * scale, top: -y * scale, src: entry.src || (entry.extra ? FACILITY_EXTRA_SHEET : FACILITY_SHEET) };
+    left: -x * scale, top: -y * scale, src: entry.src || FACILITY_EXTRA_SHEET };
 }
 
 export function createFacilityIcon(id, { size = 48, decorative = false, sticker = false, document = globalThis.document } = {}) {

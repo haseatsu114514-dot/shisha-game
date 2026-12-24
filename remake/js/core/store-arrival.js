@@ -5,6 +5,17 @@ import { move } from "./transition-kit.js";
 import { hasStoreLogo, storeLogo } from "./store-logos.js";
 import { SE } from "./audio.js";
 import { mountMotion } from "./motion-frame.js";
+import { portraitOnly } from "./portrait-mode.js";
+
+/** 大きなロゴ。縦の地図から入ってまだ届いていない時は、地図に出ていた小さい看板の絵でつなぐ（#6012）。 */
+function arrivalLogo(id) {
+  const box = { width: 360, height: 208 };
+  const full = storeLogo(id, box), image = full.firstElementChild;
+  if (!portraitOnly() || image.complete) return full;
+  const sign = storeLogo(id, { ...box, mapPin: true });
+  image.decode().then(() => sign.replaceWith(full), () => {});
+  return sign;
+}
 
 export function withStoreArrival(host, curtain, opts, { fast = false, reduced = false } = {}) {
   const logoId = opts?.logoId || opts?.spotId;
@@ -13,7 +24,7 @@ export function withStoreArrival(host, curtain, opts, { fast = false, reduced = 
   let node = null, card = null, aura = null, shownAt = 0, released = false;
   const covered = curtain.covered.then(() => {
     card = el("div.store-arrival-card", [
-      storeLogo(logoId, { width: 360, height: 208 }),
+      arrivalLogo(logoId),
     ]);
     node = el(bare ? "div.store-arrival.bare" : "div.store-arrival", {
       "aria-hidden": "true", dataset: { test: "store-arrival", store: opts.spotId },

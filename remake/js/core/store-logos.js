@@ -16,7 +16,6 @@ const BASE_LOGOS = {
   ch2_kumicho: { name: "侠煙堂", file: "kanzaki", ext: "webp", sheet: [489, 432], frame: [0, 0, 489, 432] },
   ch2_rei: { name: "貴方ノ為ノ此ノ煙。", file: "zero", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512] },
 };
-const IRON_SMOKE_ART = { file: "ch3-iron-smoke", ext: "webp", sheet: [640, 266] };
 
 export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch2_shop: { ...BASE_LOGOS.shop, name: "Dr.fookah 柚ヶ谷店" },
@@ -42,8 +41,8 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   ch3_enmaku: { name: "煙幕", file: "ch3-enmaku", ext: "webp", sheet: [640, 326], frame: [0, 0, 640, 326] },
   ch3_steve: { name: "Smoke & Glory", file: "ch3-smoke-and-glory", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512], pinFrame: [1, 32, 766, 447] },
   ch3_volk: {
-    name: "Железный Дым（鉄の煙）", backdrop: "light", ...IRON_SMOKE_ART, frame: [0, 0, 640, 266],
-    pinArt: { name: "鉄の煙", ...IRON_SMOKE_ART },
+    name: "Железный Дым（鉄の煙）", pinName: "鉄の煙", backdrop: "light",
+    file: "ch3-iron-smoke", ext: "webp", sheet: [640, 266], frame: [0, 0, 640, 266],
   },
   ch3_mukai: {
     name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [640, 358], frame: [0, 0, 640, 358],
@@ -74,9 +73,12 @@ export const hasStoreLogo = (id) => Object.hasOwn(STORE_LOGOS, logoKey(id));
 const logoImageUrl = ({ file, ext = "png" }) => new URL(`../../../assets/ui/store_logos/${file}.${ext}`, import.meta.url).href;
 export const storeLogoUrl = (id) => hasStoreLogo(id)
   ? logoImageUrl(STORE_LOGOS[logoKey(id)]) : null;
+// 縦の地図の看板は画面で最大 78×66px。元の絵（1枚 30〜400KB）の代わりに、看板に出る所だけを切り出して縮めた絵を使う（#6012）。
+// 絵は remake/tools/build_map_signs.py が作る。元の絵や frame を変えたら作り直す。置く寸法は、切り出す前の絵の frame で決める。
+const mapSignArt = (logo) => logo.pinArt
+  || { name: logo.pinName || logo.name, file: `map/${logo.file}`, ext: "webp", sheet: (logo.pinFrame || logo.frame).slice(2) };
 /** 縦の地図の看板に使う絵（看板専用の絵があればそちら）。 */
-export const storeLogoPinUrl = (id) => hasStoreLogo(id)
-  ? logoImageUrl(STORE_LOGOS[logoKey(id)].pinArt || STORE_LOGOS[logoKey(id)]) : null;
+export const storeLogoPinUrl = (id) => hasStoreLogo(id) ? logoImageUrl(mapSignArt(STORE_LOGOS[logoKey(id)])) : null;
 export const allStoreLogoUrls = () => Object.values(STORE_LOGOS).flatMap(logo =>
   logo.pinArt ? [logoImageUrl(logo), logoImageUrl(logo.pinArt)] : [logoImageUrl(logo)]);
 
@@ -84,9 +86,8 @@ export const allStoreLogoUrls = () => Object.values(STORE_LOGOS).flatMap(logo =>
 export function storeLogo(id, { width = 104, height = 60, mapPin = false } = {}) {
   if (!hasStoreLogo(id)) return null;
   const logo = STORE_LOGOS[logoKey(id)];
-  const pinArt = mapPin ? logo.pinArt : null;
-  const art = pinArt || logo;
-  const [x, y, w, h] = pinArt ? [0, 0, ...art.sheet] : mapPin && logo.pinFrame ? logo.pinFrame : logo.frame;
+  const art = mapPin ? mapSignArt(logo) : logo;
+  const [x, y, w, h] = mapPin ? [0, 0, ...art.sheet] : logo.frame;
   const scale = Math.min(width / w, height / h);
   const selector = logo.backdrop ? `span.store-logo.on-${logo.backdrop}` : "span.store-logo";
   const node = el(selector, {

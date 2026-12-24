@@ -6,7 +6,7 @@
    1080
   ],
   "luma_min": 30,
-  "sheet_columns": 5,
+  "sheet_columns": 6,
   "sheet_rows": 12
  },
  "anchors": [
@@ -1249,6 +1249,84 @@
    "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
    "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第1章 夜（#4888 ch1-night-2）。昼 v3-5 を参照に、同じ構図で照明だけ夜にした版（ずれ確認済み）。",
    "note": "昼 v3-5 と同じ構図の夜。窓と店先の明かりを強め、地図が読める明るさ。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+  },
+  "bg_osu_map_tall_station_day.webp": {
+   "place": "osu_map_tall_station",
+   "time": "day",
+   "weather": "",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 153,
+   "blob": "91ff0ff25869314683f0d611327fd351a9f5d47b",
+   "accepted": "2026-12-22 #5959 橙須の縦画面用に採用した正方形地図（C案・#6016）。",
+   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（day_06.png）"
+  },
+  "bg_osu_map_tall_station_night.webp": {
+   "place": "osu_map_tall_station",
+   "time": "night",
+   "weather": "",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 109,
+   "blob": "b98d95d0ec5450932b0de5efd3c7ba9f48933399",
+   "accepted": "2026-12-22 #5959 橙須の縦画面用に採用した正方形地図（C案・#6016）。",
+   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（night_01.png）"
+  },
+  "bg_osu_map_tall_station_overcast_day.webp": {
+   "place": "osu_map_tall_station",
+   "time": "day",
+   "weather": "overcast",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 156,
+   "blob": "52d9b9edfe403089c46cd8c053276de1c0666c8d",
+   "accepted": "2026-12-22 #5959 橙須の縦画面用に採用した正方形地図（C案・#6016）。",
+   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（overcast_day_01.png）"
+  },
+  "bg_osu_map_tall_station_overcast_night.webp": {
+   "place": "osu_map_tall_station",
+   "time": "night",
+   "weather": "overcast",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 109,
+   "blob": "746eb744205a546bcda6b80645dc577a1078a991",
+   "accepted": "2026-12-22 #5959 橙須の縦画面用に採用した正方形地図（C案・#6016）。",
+   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（overcast_night_01.png）"
+  },
+  "bg_osu_map_tall_station_rain_day.webp": {
+   "place": "osu_map_tall_station",
+   "time": "day",
+   "weather": "rain",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 121,
+   "blob": "a0f62795aa41233c7c58c6a4de72ba794fe14cb3",
+   "accepted": "2026-12-22 #5959 橙須の縦画面用に採用した正方形地図（C案・#6016）。",
+   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（rain_day_01.png）"
+  },
+  "bg_osu_map_tall_station_rain_night.webp": {
+   "place": "osu_map_tall_station",
+   "time": "night",
+   "weather": "rain",
+   "size": [
+    2048,
+    2048
+   ],
+   "luma": 96,
+   "blob": "dccdd0f865d6982376b1f611ba0f53b982bc8404",
+   "accepted": "2026-12-22 #5959 橙須の縦画面用に採用した正方形地図（C案・#6016）。",
+   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（rain_night_01.png）"
   },
   "bg_ramen_counter_night.png": {
    "place": "ramen_counter",
