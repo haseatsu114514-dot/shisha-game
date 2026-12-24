@@ -1124,7 +1124,10 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-mix-selected button { background:transparent; color:#fff; font-size:calc(1.4 * var(--u)); }
 .vtc-mix-selected button:first-child { min-width:0; min-height:calc(4.5 * var(--u)); text-align:left; line-height:1.18; overflow-wrap:anywhere; }
 .vtc-mix-selected strong { font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.vtc-mix-selected button small { display:block; margin-top:.2em; color:#dbc9b3; font-size:max(10px,.78em); }
+.vtc-mix-selected :is(button small, .vtc-mix-feature) { display:block; margin-top:.2em; color:#dbc9b3; font-size:max(10px,.78em); }
+/* 手持ちの量か熱の向きが分かる時はそれを、無い時は「特徴を見る」を1行だけ出す。 */
+.vtc-mix-caption { display:contents; }
+.vtc-mix-caption:has(small) + .vtc-mix-feature { display:none; }
 .vtc-mix-selected button:not(:first-child) { width:calc(4.7 * var(--u)); height:calc(4.7 * var(--u)); padding:0; border:1px solid #c3aad366; border-radius:50%; background:radial-gradient(at 50% 30%,#44334f,#17111f); font-size:calc(2.3 * var(--u)); touch-action:none; }
 .vtc-mix-selected button.pressing { border-color:var(--acc); box-shadow:inset 0 .12em .3em #10091a; }
 .vtc-mix-selected button:disabled { opacity:.45; }
@@ -2527,12 +2530,6 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   text-shadow: 0 0 .7em #ff603780;
 }
 
-/* ジャストの光は次の炭の合図（z-index: 3）より奥で、操作を透過する。 */
-.vtc-hit-light { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
-.vtc-stove > .vtc-hit-light { z-index: 2; }
-.vtc-coal-burst.excellent { z-index: 3; }
-.vtc:is([data-result], [data-verdict]) .vtc-hit-light { display: none; }
-
 /* 横長の「進む」ボタンはすべて、吸い出しの「吸う」と同じ金の面・細い内枠・文字の両脇の星にそろえる
    （2026-12-23 オーナー「次へ　とかのボタンを吸い出しの吸うボタンのデザインに統一したい」）。
    ここは見た目だけ。置き場所と幅は各工程が決める。押した手応えは look-vertical.css。 */
@@ -2557,3 +2554,9 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc .vtc-t-start { flex-direction: column; gap: .5em; padding: 0; }
 /* 吹き出しの中の「やってみる」は一回り小さい。 */
 .vtc .vtc-tut-go { min-height: calc(4.4 * var(--u)); padding: 0 calc(1.6 * var(--u)); font-size: calc(1.7 * var(--u)); gap: .7em; }
+
+/* ジャストの光は次の炭の合図（z-index: 3）より奥で、操作を透過する。 */
+.vtc-hit-light { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+.vtc-stove > .vtc-hit-light { z-index: 2; }
+.vtc-coal-burst.excellent { z-index: 3; }
+.vtc:is([data-result], [data-verdict]) .vtc-hit-light { display: none; }
