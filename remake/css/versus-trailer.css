@@ -318,7 +318,7 @@
 .sv-caption::before {
   content: "";
   position: absolute;
-  inset: -7cqh -5cqw 0;
+  inset: -7cqh -4.5cqw 0;
   z-index: -1;
   background: linear-gradient(transparent,#160e24e6 48%,#160e24 83%);
 }
@@ -408,6 +408,20 @@
   .sv-caption { padding-block: 1cqh; }
   .sv-film-info { padding-block: .85cqh; }
 }
+/* 無料の札とジャンルの両端を、短いX内表示でも切らない。 */
+@container versus (width < 288px) {
+  .sv-genre { gap: .32em; letter-spacing: -.045em; }
+  .sv-genre b { font-size: 1em; padding-inline: .47em; }
+  .sv-caption[data-cut="encode"] ~ .sv-film-nav .sv-film-next::after { content: none; }
+  .sv-runtime span:first-child { letter-spacing: -.055em; }
+}
+@container versus (height < 560px) {
+  .sv-frame[data-cut="encode"] .sv-print {
+    top: 74%;
+    height: 45%;
+    object-fit: contain;
+  }
+}
 /* 手送りのテンポに合わせ、絵が届いたら台詞もすぐ読めるようにする。 */
 @media (prefers-reduced-motion: no-preference) {
   .sv-frame { animation: sv-page .19s ease-out; }
@@ -439,7 +453,7 @@
   container-type: size;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 20% 73% 7%;
+  grid-template-rows: max(36px,20%) minmax(0,1fr) max(21px,7%);
 }
 .sv-gift-shop, .sv-gift-scene::before {
   position: absolute;
@@ -676,6 +690,14 @@
 @container versus (width < 300px) {
   .sv-gift-logo { display: none; }
   .sv-gift-help { text-align: center; }
+}
+/* 台の全形は、端末上下の安全域と同時に確保する。 */
+@container versus (height < 530px) {
+  .sv-gift-help { padding: 6px 0 1px; line-height: 1.36; }
+  .sv-gift .sv-ticket { padding-block: 2px; }
+  .sv-gift .sv-ticket div { margin-top: 1px; padding-top: 1px; }
+  .sv-gift-extra { height: 37px; }
+  .sv-gift-host { height: 120%; bottom: -20%; }
 }
 .sv-gift-logo { width: 29cqw; }
 #versus .sv-gift .sv-film-next { width: 66%; font-size: max(16px,5cqw); }
