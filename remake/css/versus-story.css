@@ -97,3 +97,17 @@
   align-self: center;
 }
 .versus .ballot-lanes:has([data-contestant="dr_charcoal"]) .ballot-gauge { align-self: center; }
+
+/* 顔札の丸い枠を拡大せず、本編の中継と同じ立ち絵を店内に直接重ねる。 */
+.versus [data-test="rival-ballots"] .ballot-hero .ts-bust { padding: 0; }
+.versus [data-test="rival-ballots"] .ts-bust:not(.fallback) img {
+  position: absolute;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.versus [data-test="rival-ballots"] .ballot-hero:has(.ts-bust)::after {
+  background: linear-gradient(0deg, #120c1d, #120c1dbd 17%, transparent 43%);
+}

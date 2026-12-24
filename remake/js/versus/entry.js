@@ -313,9 +313,48 @@ function nextTip(rival, { won, failed, tip }) {
   return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
 }
 
-function result(rival, match, prev, saved, game, still) {
-  const { won, runoff, score, playerVotes, rivalVotes, failed } = match;
+// その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
+function scorePanel(rival, match, game) {
+  const { ballots, playerVotes, rivalVotes, runoff, failed, score } = match;
   const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
+  const quality = failure || "一台の出来　" + Number(score.toFixed(1)) + "点";
+  const tally = playerVotes + " − " + rivalVotes;
+  const panel = el("button.sv-score", {
+    type: "button", "aria-haspopup": "dialog", onclick: openReport,
+  }, [
+    el("span", "はじめ"), el("b", tally), el("span", rival.name),
+    el("span.sv-quality", [runoff && el("span", "決選ルーレット"), quality]),
+    el("strong", "投票を見る"),
+  ]);
+  function openReport() {
+    sound("cursor");
+    const list = el("ol", ballots.map(vote => {
+      const pick = vote.winner === "hajime" ? "はじめ" : rival.name;
+      const icon = game.ballotIcon(rival, vote);
+      return el("li", { style: { "--ink": vote.color } }, [
+        el("span.sv-icon", [el("img", {
+          src: icon, alt: "", class: icon.includes("/mob/") ? "vs-regular" : "sv-guest",
+        })]),
+        el("b", vote.name),
+        el("strong", { text: vote.winner ? pick + "に1票" : "見送り", dataset: { pick: vote.winner || "hold" } }),
+        el("p", vote.line),
+      ]);
+    }));
+    const report = el("dialog.sv-report", { "aria-label": "投票の内訳", onclose: () => {
+      report.remove();
+      panel.focus({ preventScroll: true });
+    } }, [
+      el("header", [el("span", "はじめ"), el("b", tally), el("span", rival.name)]),
+      list, action("結果に戻る", () => report.close(), "sv-back"),
+    ]);
+    panel.parentElement.append(report);
+    report.showModal();
+  }
+  return panel;
+}
+
+function result(rival, match, prev, saved, game, still) {
+  const { won } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
   const help = !won && assistLevel(progress);
@@ -335,10 +374,7 @@ function result(rival, match, prev, saved, game, still) {
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       el("img", { src: art(winner).portrait, alt: "" }), el("h1", won ? "勝利" : "敗北"),
     ]),
-    el("div.sv-score", [
-      el("span", "はじめ"), el("b", playerVotes + " − " + rivalVotes), el("span", rival.name),
-    ]),
-    el("p.sv-quality", (runoff ? "決選ルーレット　／　" : "") + (failure || "一台の出来　" + Number(score.toFixed(1)) + "点")),
+    scorePanel(rival, match, game),
     won && rival.reward && el("div.sv-prize", [
       game.flavorPackageArt(rival.reward, 55, { fallback: () => document.createDocumentFragment() }),
       el("div", [el("small", rival.name + "の得意な味を手に入れた！"), el("strong", FLAVORS[rival.reward])]),
