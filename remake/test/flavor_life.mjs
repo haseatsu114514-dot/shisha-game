@@ -23,8 +23,8 @@ const before={...leaf}; burnFlavorLeaf(leaf); assert.deepEqual(leaf,before,'no d
 assert.equal(ensureFlavorLife(cs),leaf,'same life state is carried into the next stage');
 console.log('PASS: five red leaves, one-at-a-time red→brown→black→gone, untouched reserve, last red runs out after 13 damage steps, and shared state');
 
-// ---- #1106: ダメージ蓄積・体力合成・長時間蒸らし・帯の縮み・停止ズレ ----
-import {applyLeafDamage,leafDamageRatio,flavorMixLife,steamDamageMult,leafDamagePerPull,leafStopDrift,LEAF_FAIL_STEPS,LEAF_DAMAGE} from '../js/craft/flavor-life.js';
+// ---- #1106: ダメージ蓄積・体力合成・長時間蒸らし・帯の縮み ----
+import {applyLeafDamage,leafDamageRatio,flavorMixLife,steamDamageMult,leafDamagePerPull,LEAF_FAIL_STEPS,LEAF_DAMAGE} from '../js/craft/flavor-life.js';
 import {temperatureBands} from '../js/craft/temperature-model.js';
 
 // amount=1 は従来の1段階ずつと同じ。13回で赤が尽きて失敗域に達する。
@@ -47,7 +47,7 @@ import {temperatureBands} from '../js/craft/temperature-model.js';
   const c={},l=ensureFlavorLife(c);
   applyLeafDamage(l,3); assert.equal(l.steps,3,'amount=3 advances three stages at once');
 }
-// leafDamageRatio は 0〜1。帯の縮み・停止ズレの強さに使う。
+// leafDamageRatio は 0〜1。帯の縮みの強さに使う。
 {
   const c={},l=ensureFlavorLife(c);
   assert.equal(leafDamageRatio(l),0,'fresh leaf has zero damage ratio');
@@ -78,14 +78,6 @@ import {temperatureBands} from '../js/craft/temperature-model.js';
   assert(Math.abs(hot-LEAF_DAMAGE.perOverPull*LEAF_DAMAGE.longSteamMult)<1e-9,'long steam stacks; mix_life no longer divides damage');
   assert.equal(leafDamagePerPull({mix:{soft:10},steamSeconds:300},catalog),LEAF_DAMAGE.perOverPull,'fragile flavor takes the same per-pull damage (its weakness is fewer leaves)');
 }
-// 停止ズレ：ダメージ0ならズレ0、roll符号に追従、満身創痍でも上限内。
-{
-  assert.equal(leafStopDrift(0,1),0,'no damage => no drift');
-  assert.equal(leafStopDrift(1,0),0,'centered roll => no drift');
-  assert(leafStopDrift(1,1)>0&&leafStopDrift(1,-1)<0,'drift follows the roll sign');
-  assert(Math.abs(leafStopDrift(1,1))<=LEAF_DAMAGE.stopDrift+1e-12,'drift never exceeds the cap');
-  assert(leafStopDrift(0.5,1)<leafStopDrift(1,1),'more damage => larger possible drift');
-}
 // 適温帯はダメージで細くなる。中心は動かず、幅だけが damageScale 倍に縮む。
 {
   const catalog={a:{heat_tolerance:1}};
@@ -99,7 +91,7 @@ import {temperatureBands} from '../js/craft/temperature-model.js';
   assert.equal(fresh.damageScale,1,'fresh leaf keeps full width');
   assert(hurt.damageScale<1&&hurt.damageScale>0,'damaged leaf exposes a narrower damageScale');
 }
-console.log('PASS: #1106 accumulation, gram-ratio life, long-steam multiplier, band narrowing, and stop drift');
+console.log('PASS: #1106 accumulation, gram-ratio life, long-steam multiplier, and band narrowing');
 
 // #5193 試遊では、長く蒸らした負担を含めても一台の量が増えるほど焦げにくい。
 // 基準ダメージ（perOverPull）は #5747 で 13/16 倍に較正し直したため、期待値は基準値から導く。

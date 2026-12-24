@@ -408,9 +408,9 @@ const TOKYO_LOVERS = Object.freeze(["mashiro"]);
 const DUBAI_LOVERS = Object.freeze(["noor"]);
 /** はじめが地元から離れた街（東京・ドバイ）にいるか。現在地は第2章からの flags._ch2_region。 */
 const awayFromHome = (value = state) => AWAY_REGIONS.includes(value?.flags?._ch2_region);
-/** この恋人と、今、地元のデートの約束ができるか（ましろが東京に住むのは、出会う第3章から）。 */
+/** この恋人と、今、地元のデートの約束ができるか。ましろ・ヌールとはどの章でも地元の約束はしない。 */
 export const hometownDateOpen = (id, value = state) => !awayFromHome(value)
-  && !(TOKYO_LOVERS.includes(id) && (value?.chapter || 1) >= 3) && !DUBAI_LOVERS.includes(id);
+  && !TOKYO_LOVERS.includes(id) && !DUBAI_LOVERS.includes(id);
 
 // 恋人の連絡の塩梅（2026-10-31 オーナー「恋人とかはたまに連絡きて欲しい」「ストレスになるレベルで連絡きてる」LM01〜03）
 // - 朝のひとことは3日おき・返事なし（読むだけ）。恋人が何人いても朝に1通まで（長く届いていない恋人から）。
