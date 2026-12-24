@@ -13,7 +13,7 @@
   --title-filigree: center / contain no-repeat url("../img/ui/title/filigree.svg");
   --vt-dialogue-weight: 700; --vt-width: min(100vw, calc(100dvh * 39 / 66));
 }
-:root[data-vt="on"], #versus {
+:root[data-vt="on"], #versus, .sv-sizing, .sv-browser {
   --vt-halftone: radial-gradient(#11071f77 1.45px, transparent 1.7px) 0 0 / 5px 5px;
   --vt-smoke-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Cpath fill='%23ffe477' stroke='none' d='M9 33C-3 13 27 17 16 2C35 15 3 18 9 33ZM16 29C11 19 29 17 24 9C36 21 14 19 16 29Z'/%3E%3C/svg%3E");
 }
@@ -1775,7 +1775,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   background: var(--plum); color: var(--plum);
 }
 /* 手帳の表紙と水煙VSのポスターを同じ版で刷る。 */
-.vt-shell[data-sheet="menu"], #versus, .sv-sizing {
+.vt-shell[data-sheet="menu"], #versus, .sv-sizing, .sv-browser {
   --menu-smoke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 238' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23faf6ff'%3E%3Cpath stroke-width='13' d='M432 215C214 191 396 102 419 65C471 -29 255 -10 220 32C183 80 309 103 291 49C274 -3 144 102 227 132C277 152 269 204 202 215'/%3E%3Cpath stroke-width='3' d='M417 231C212 173 434 98 435 34C436 -51 203 9 211 65S303 81 304 53C304 1 162 78 229 124C294 168 274 187 215 226'/%3E%3Cpath stroke-width='2' d='M408 237C174 158 398 107 437 55C462 4 370 -67 216 25S387 100 300 46Q272 33 232 54'/%3E%3C/g%3E%3C/svg%3E");
   --menu-rays: #8456e9 0deg 9deg, #6d3bd0 9.1deg 14deg;
   --menu-cut: polygon(6% 4%, 100% 0, 94% 95%, 0 100%);
