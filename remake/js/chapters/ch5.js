@@ -489,14 +489,15 @@ async function renderPrep(owner) {
  * 博士と日を決めると翌朝が勝負の日になり、ループが終わってここへ戻る（日程のカードへ）。
  */
 async function renderFree(owner) {
-  const { runChapterFiveDaily } = await import("./ch5-daily.js");
+  // 打ち上げの有無はここで確定している。初回は日常と並行して読み、読了後の再開では取得しない。
+  const [{ runChapterFiveDaily }, party] = await Promise.all([
+    import("./ch5-daily.js"), state.flags._ch5_after_party ? null : import("./ch5-party.js"),
+  ]);
   if (!current(owner)) return;
   showScreen("none", null);
   playBgm(CH5_DEFAULT_BGM);
   // 帰国後の tonari の打ち上げ（一度だけ。誰の隣に座るか・恋人が2人以上なら修羅場）。中断なら次の入場でやり直す。
-  const { runAfterParty } = await import("./ch5-party.js");
-  if (!current(owner)) return;
-  await runAfterParty();
+  if (party) await party.runAfterParty();
   if (!current(owner)) return;
   const io = { readAndCommit: id => readAndCommit(owner, id, { keepHud: true }), readScene: id => readScene(owner, id, { keepHud: true }),
     readLoverMilestone: id => readLoverMilestoneAt(owner, id) };
