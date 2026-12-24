@@ -1328,13 +1328,23 @@
   .sv-title-mark, .sv-winner h1 { animation: sv-stamp .34s ease-out; }
   .sv-start::after { animation: sv-pulse .72s ease-in-out infinite alternate; }
   .sv-rival[aria-pressed="true"]::after { animation: sv-cursor .6s steps(2) infinite alternate; }
-  .sv-cleared.latest { animation: sv-stamp .34s .18s ease-out backwards; }
-  .is-final::before { animation: sv-dim .36s .35s ease-out backwards; }
-  .sv-final { animation: sv-stamp .42s .55s ease-out backwards; }
-  .sv-rival { animation: sv-appear .25s ease-out backwards; }
-  .sv-rival:nth-child(even) { animation-delay: .07s; }
+  .sv-select:not(.is-final) .sv-rival { animation: sv-appear .25s ease-out backwards; }
+  .sv-select:not(.is-final) .sv-rival:nth-child(even) { animation-delay: .07s; }
+  .sv-cleared.latest { animation: sv-ink .22s .18s ease-out backwards; }
+  /* 4店が揃ったら最後の印 → 暗転 → 博士。待ち時間に半透明の札や当たり判定を残さない。 */
+  .is-final .sv-cleared.latest { animation-delay: .07s; }
+  .is-final::before { animation: sv-dim .23s .24s ease-out backwards; }
+  .sv-final { animation: sv-challenge .26s .36s ease-out backwards; }
   .sv-portrait { transition: scale .16s ease-out; transform-origin: 0 13%; }
   .sv-rival[aria-pressed="true"] .sv-portrait { scale: 1.035; }
+}
+@keyframes sv-ink {
+  from { visibility: hidden; scale: 1.24; }
+  60% { visibility: visible; scale: .94; }
+}
+@keyframes sv-challenge {
+  from { visibility: hidden; scale: .78; }
+  60% { visibility: visible; scale: 1.035; }
 }
 @keyframes sv-dim { from { opacity: 0; } }
 @keyframes sv-stamp { from { scale: 1.45; opacity: .4; } 65% { scale: .95; } }
