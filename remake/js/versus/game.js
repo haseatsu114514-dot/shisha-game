@@ -15,7 +15,7 @@ import { intro, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 
-export { prepareIntro } from "./story.js";
+export { prepareIntro, prepareChristmas } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
 export async function init() {

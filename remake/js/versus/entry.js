@@ -284,7 +284,7 @@ async function battle(rival, retry = false) {
     const still = match.won && preload(`img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
     await game.announce(rival, match, first);
     if (still) await showVictory(rival, still);
-    result(rival, match, prev, saved, game.flavorPackageArt, still);
+    result(rival, match, prev, saved, game, still);
   } catch (error) { failed(error); }
 }
 
@@ -301,7 +301,7 @@ function nextTip(rival, { won, failed, tip }) {
   return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
 }
 
-function result(rival, match, prev, saved, packageArt, still) {
+function result(rival, match, prev, saved, game, still) {
   const { won, runoff, score, playerVotes, rivalVotes, failed } = match;
   const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
   const lv = level(progress.xp);
@@ -309,6 +309,15 @@ function result(rival, match, prev, saved, packageArt, still) {
   const help = !won && assistLevel(progress);
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === FINAL.id;
+  const bonus = clear && game.prepareChristmas();
+  async function proceed() {
+    if (bonus) {
+      screen.inert = true;
+      try { await bonus(); }
+      catch (error) { console.warn("クリスマスのおまけを表示できませんでした", error); }
+    }
+    choose();
+  }
   const fill = xp => Math.min(1, xp / 800);
   const screen = el("section.sv-result", { dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
@@ -319,7 +328,7 @@ function result(rival, match, prev, saved, packageArt, still) {
     ]),
     el("p.sv-quality", (runoff ? "決選ルーレット　／　" : "") + (failure || "一台の出来　" + Number(score.toFixed(1)) + "点")),
     won && rival.reward && el("div.sv-prize", [
-      packageArt(rival.reward, 55, { fallback: () => document.createDocumentFragment() }),
+      game.flavorPackageArt(rival.reward, 55, { fallback: () => document.createDocumentFragment() }),
       el("div", [el("small", rival.name + "の得意な味を手に入れた！"), el("strong", FLAVORS[rival.reward])]),
     ]),
     clear && el("div.sv-prize.sv-time", [
@@ -334,7 +343,7 @@ function result(rival, match, prev, saved, packageArt, still) {
     help && el("p.sv-help", help === 2 ? "再挑戦　針がぐっと遅くなり、炭も取りやすい" : "再挑戦　針が少し遅くなり、炭も取りやすい"),
     el("p.sv-tip", nextTip(rival, match)),
     !saved && el("small", "この端末では進行を保存できません"),
-    el("footer", won ? [action(clear ? "記念カードへ" : "次の相手へ", choose)] :
+    el("footer", won ? [action(clear ? "おまけを見て記念カードへ" : "次の相手へ", proceed)] :
       [action("もう一回", () => battle(rival, true)),
         action(progress.defeated.length >= RIVALS.length - 1 ? "選択画面に戻る" : "相手を変える", choose, "sv-back")]),
   ]);
