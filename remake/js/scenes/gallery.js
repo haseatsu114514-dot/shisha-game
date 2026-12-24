@@ -16,7 +16,7 @@ import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
 import { rewardItems, claimStatus, claimableAwardIds, claimAward } from "../core/award-rewards.js";
 import { hasVersusGift, redeemGiftCode } from "../core/gift-code.js";
-import { VS_RIG, VS_HOSE, VS_TONGS, VS_SET_NAME, VS_RAMUNE_ID } from "../core/versus-gift.js";
+import { VS_SKINS, VS_BLACK_SKINS, VS_SET_NAME, VS_RAMUNE_ID } from "../core/versus-gift.js";
 import { RAMUNE } from "../core/ramune.js";
 import { rigPreview } from "../looks/vertical/rig-preview.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
@@ -178,6 +178,15 @@ export function galleryAwardsPanel(entries = awardEntries(), {
   ]);
 }
 
+function giftFinish([rig, hose, tongs]) {
+  return el("div.gal-gift-finish", { dataset: { finish: rig.finish } }, [
+    el("b", rig.finish),
+    el("i.gal-gift-rig", { html: rigPreview(rig, hose) }),
+    el("i.gal-gift-hose", { html: hosePreview(hose) }),
+    el("i.gal-gift-tongs", { html: tongPreview(tongs) }),
+  ]);
+}
+
 // あいことばは本編の今のセーブ向け。アワードの集計・一括受取とは分ける。
 function giftCard() {
   const label = el("span", { text: "あいことばで特典を受け取る" });
@@ -196,11 +205,11 @@ function giftCard() {
     fields.hidden = true;
     // 正解するまで中身を伏せる。持ち物と同じ絵で、道具ごとの名前も見せる。
     const ramune = RAMUNE[VS_RAMUNE_ID];
+    const [rig, hose, tongs] = VS_SKINS;
     message.before(el("div.gal-gift-preview", [
       el("strong", [el("small", "水煙VS特典"), el("b", VS_SET_NAME), "スキンセット"]),
-      el("span.gal-gift-rig", [el("i", { html: rigPreview(VS_RIG) }), `台「${VS_RIG.name}」`]),
-      el("span", [el("i", { html: hosePreview(VS_HOSE) }), `ホース「${VS_HOSE.name}」`]),
-      el("span", [el("i", { html: tongPreview(VS_TONGS) }), `トング「${VS_TONGS.name}」`]),
+      giftFinish(VS_SKINS), giftFinish(VS_BLACK_SKINS),
+      el("span", [`台「${rig.name}」　ホース「${hose.name}」　トング「${tongs.name}」`]),
     ]));
     message.textContent = "持ち物 → シーシャ用品で着せ替えできます";
     message.after(el("div.gal-gift-extra", [rewardIcon({ kind: "ramune", image: ramune.image }), ramune.name + " ×1"]));

@@ -51,14 +51,14 @@ export function waterBottle(model) {
   };
 }
 
-// 三日月と星は口金と上の目安線の間に収める。水面と判定線はこの上に描く。
+// 月食の円弧は口金と上の目安線の間に収める。水面と判定線はこの上に描く。
 export function waterBottleFinish(id, { half, visibleBase }, skin, guide) {
   if (!skin) return "";
   const collar = half[1][1]; // 口金の下端
   // 原寸の高さ110に上下20ずつ空け、卓上台でも縦横比を保つ。
   const scale = Math.min(.92, (guide - collar - 40) / 110);
   const center = guide - 20 - 55 * scale;
-  return `<defs>${rigGradients(id)}</defs>
+  return `<defs>${rigGradients(id, skin)}</defs>
   <g class="vtc-w-skin" data-skin="${skin.id}">
     <g transform="translate(270 ${collar})">
       <path d="M-240 0Q0 18 240 0V540H-240Z" fill="url(#${id}-glass)" opacity=".66"/>

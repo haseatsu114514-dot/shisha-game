@@ -8,16 +8,19 @@ import { lightLayer, coalLight } from "./hit-lights.js";
 
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// 金の立ち絵と同じ 800×1200 座標。指先と照り返しの下に象牙色の柄と四つの星を重ねる。
+// 立ち絵と同じ 800×1200 座標。指と照り返しの下に白・黒の柄と4本の刻みを重ねる。
 function tongInlay(skin) {
+  const black = skin.finish === "黒";
+  const grip = black ? skin.dark : skin.light;
+  const rim = black ? "#e5bd7e" : "#785734";
   return el("i.vtc-coal-inlay", { "aria-hidden": "true", html: `<svg viewBox="0 0 800 1200">
     <g transform="translate(270 939) rotate(-19)">
-      <path d="M-76-5H56L61 0 56 5H-76Z" fill="${skin.light}" stroke="#453f3a" stroke-width="1.2"/>
+      <path d="M-76-5H56L61 0 56 5H-76Z" fill="${grip}" stroke="${rim}" stroke-width="1.4"/>
       ${fourShopInlay(skin, "scale(1.74 .85)")}
     </g>
     <g transform="translate(201 982) rotate(-6)">
-      <path d="M0-5H118L123 0 118 5H0Z" fill="${skin.light}" stroke="#453f3a" stroke-width="1.2"/>
-      <path d="M0 1H107" fill="none" stroke="#51483f" stroke-width="1.5"/>
+      <path d="M0-5H118L123 0 118 5H0Z" fill="${grip}" stroke="${rim}" stroke-width="1.4"/>
+      <path d="M0 1H107" fill="none" stroke="${rim}" stroke-width="1.5"/>
     </g>
   </svg>` });
 }
@@ -32,7 +35,7 @@ export function coalHero() {
     </feComponentTransfer></filter></defs></svg>` });
   const layer = name => el(`img.vtc-coal-${name}`, { src: art[name], alt: "", draggable: "false" });
   const tongs = layer("tongs");
-  if (skin?.moonlight) tongs.style.filter = "brightness(var(--coal-brightness, .86)) saturate(.54) brightness(1.12)";
+  if (skin?.finish === "白") tongs.style.filter = "brightness(var(--coal-brightness, .86)) saturate(.54) brightness(1.12)";
   const light = (effect, src) => el(`i.vtc-coal-${effect}`, { style: { "--mask": `url("${src}")` } });
   // 手首から指先まで同じ火の照り返しを入れ、指の下の金属だけを光らせる。
   return el("div.vtc-coal-hero", [
