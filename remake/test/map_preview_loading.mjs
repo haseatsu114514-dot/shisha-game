@@ -139,7 +139,7 @@ const overrides = {
   "stage-fit.js": { syncBackdrop: noop },
   "weather.js": { isRainy: () => false, tomorrowForecast: () => null, rainScene: () => null, weatherOf: () => null, weatherSkyTone: () => "", rainProfile: () => ({ view: "none", place: "none" }), renderWeatherLayer: noop },
   "shop-haze.js": { syncShopHaze: noop },
-  "transitions.js": { cueTransition: noop, createSceneCurtain: () => null, nightToMorning: noop, isCovering: () => false, takeSceneArrival: () => ({ commitArrival: noop }), takeParkedCover: () => null, smokeArt: () => ({}), smokeIn: async () => {}, smokeOut: async () => {}, dateTypeReady: async () => true, plainDateType: noop },
+  "transitions.js": { cueTransition: noop, createSceneCurtain: () => null, nightToMorning: noop, isCovering: () => false, takeSceneArrival: () => ({ commitArrival: noop }), smokeArt: () => ({}), smokeIn: async () => {}, smokeOut: async () => {}, dateTypeReady: async () => true, plainDateType: noop },
   "store-logos.js": { hasStoreLogo: () => false, storeLogo: noop, storeLogoPinUrl: () => null, storeLogoUrl: () => null, allStoreLogoUrls: () => [] },
   "chapter-title-art.js": { chapterTitleArt: () => "title.webp", CHAPTER_TITLE_ART: [] },
   "ui-theme.js": { uiThemeFrame: () => "frame.webp" },

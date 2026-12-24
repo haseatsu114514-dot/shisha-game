@@ -153,8 +153,12 @@ def check(root=ROOT):
     if set(route['romance']) != set(roster):
         errors.append('romance coverage must match heroine_ids')
     lover = json.loads((root / 'remake/data/lover.json').read_text())
-    if set(lover['inviteLines']) != set(roster):
+    if set(lover['morning']) != set(roster):
         errors.append('runtime lover roster differs from canon')
+    if set(lover['inviteLines']) != set(roster) - {'mashiro'}:
+        errors.append('invitation lines must cover every heroine except Mashiro')
+    if set(lover['dates']) != set(roster) - {'mashiro', 'noor'}:
+        errors.append('hometown dates must cover local heroines only')
     references = []
     for groups in route['chapters'].values():
         for sequence in groups.values():

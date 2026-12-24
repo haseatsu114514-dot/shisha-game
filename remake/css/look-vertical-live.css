@@ -107,7 +107,7 @@
   }
   .gal-characters select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   .gal-characters.filtered { border-color: var(--album-gold); color: var(--album-gold); }
-  .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 0 0 18px; overflow: visible; }
+  .gal-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; padding: 0 0 18px; overflow: visible; }
   .gal-tab {
     border-radius: 8px; border-color: var(--album-line); padding: 8px 0;
     min-height: 96px; font-size: 24px; font-weight: 700; line-height: 1.4;
@@ -153,7 +153,6 @@
     color: var(--album-dim); font-size: 22px; text-align: center; line-height: 1.65;
   }
   /* 空のアルバムには未解放の作品を使わず、街と喫茶店の風景を重ねる。 */
-  .gal-note span { display: block; color: var(--album-dim); }
   .gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note {
     position: relative; display: grid; align-content: center;
     min-height: clamp(182px, calc(var(--stage-h) - 952px), 294px); padding: 8px 0 8px 245px;
@@ -220,7 +219,7 @@
   }
   .gal-viewer-nav[hidden] { display: none; }
   .gal-viewer-nav button { min-height: 88px; }
-  .gal-viewer-content:not(:has(.gal-comic-scroll)) { touch-action: pan-y pinch-zoom; }
+  .gal-viewer-content { touch-action: pan-y pinch-zoom; }
   :is(button, summary):focus-visible, .gal-characters:focus-within { outline: 4px solid #ffdfa2; outline-offset: -4px; }
   :is(button:not(:disabled), summary):active { filter: brightness(1.2); }
 }

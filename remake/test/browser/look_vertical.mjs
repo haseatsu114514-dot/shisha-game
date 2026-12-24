@@ -1738,7 +1738,7 @@ await suite(suiteName, async (runCheck) => {
       ["tokyo", "home", "shop", "saku", "mukai", "attic", "volk", "steve", "club", "gym", "park", "shrine", "kumogama", "ch5_to_dubai"],
       ["dubai", "ch4_dubai_inn", "ch4_dubai_naru", "ch4_dubai_tour_desk", "ch4_dubai_souq", "ch4_dubai_mosque", "ch4_dubai_creek", "ch4_dubai_longlong", "ch4_dubai_alley", "ch4_dubai_festa",
         "ch4_dubai_shop", "ch4_dubai_cafe", "ch4_dubai_practice", "ch4_dubai_dunes"],
-      ["dubai", "ch5_dubai_sheikh", "ch5_dubai_taiyo", "ch5_dubai_guest", "ch5_dubai_souq", "ch5_dubai_mosque", "ch5_dubai_creek", "ch5_dubai_alley", "ch5_dubai_shop", "ch5_dubai_noor_desk", "ch5_dubai_home"],
+      ["dubai", "ch5_dubai_sheikh", "ch5_dubai_taiyo", "ch5_dubai_guest", "ch5_dubai_souq", "ch5_dubai_mosque", "ch5_dubai_creek", "ch5_dubai_alley", "ch5_dubai_shop", "ch5_dubai_cafe", "ch5_dubai_noor_desk", "ch5_dubai_home"],
     ]);
     for (const city of [places, ...redrawn]) {
       for (const [id, x, y] of city) assert(x >= 20 && x <= 80 && y >= 20 && y <= 80, `${id} は地図の端に置かない: ${x}, ${y}`);

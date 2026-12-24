@@ -102,7 +102,7 @@ const photo = { chapter: 2, day: 18, slot: 1, mode: "guest", people: ["hajime", 
 }
 // 写真の日付は撮影元の章開始日でだけ補完し、保存枠を替えても失わない。
 {
-  const title = () => galleryEntries({ cgs: [] }, {}, g.readGalleryProgress(), []).find(e => e.photo).title;
+  const title = () => galleryEntries({ cgs: [] }, g.readGalleryProgress(), []).find(e => e.photo).title;
   const owner = { chapter: 3, flags: { _ch2_day1: { startDay: 15 }, _ageha_purikura_history: [{ ...photo, day: 17 }] } };
   const id = g.purikuraId(owner.flags._ageha_purikura_history[0]);
   g.recordGalleryProgress(owner);
@@ -157,45 +157,34 @@ storage.set(core.SAVE_KEY, saved); core.load(); core.save();
 assert.deepEqual(copy(g.readGalleryProgress().clearedChapters), [1, 2], "loading earlier progress cannot revoke collection unlocks");
 assert.equal(core.state.money, value.money, "gallery persistence leaves gameplay resources alone");
 const manifest = { cgs: ["cg_story.png", "cg_minto_first_cheki.png", "cg_ageha_first_purikura.png", "cg_story.png"] };
-const comic = { id: "approved_comic", kind: "comic", title: "採用済みの漫画", approved: true, requiredChapter: 1, pages: ["img/comics/one.webp", "img/comics/two.webp"] };
-const lateComic = { id: "late_comic", kind: "comic", title: "未来の漫画", approved: true, requiredChapter: 3, pages: ["img/comics/late.webp"] };
-const movie = { id: "approved_movie", kind: "movie", title: "採用済みの動画", approved: true, requiredChapter: 1, src: "movies/one.webm" };
-const items = [comic, lateComic, movie, { ...comic, id: "candidate", approved: false }, { ...comic, id: "missing_approval", approved: undefined },
-  { ...comic, id: "missing_gate", requiredChapter: undefined }, { ...comic, id: "archive", pages: ["../asset_sources/candidate.png"] },
-  null, { ...comic }];
-const entries = galleryEntries(manifest, { items }, progress, new Set(["cg_story", movie.id]));
-assert.deepEqual(copy(GALLERY_TABS.map(([kind]) => kind)), ["all", "still", "cheki", "purikura", "comic"]);
+const legacyIds = ["approved_comic", "approved_movie"];
+const entries = galleryEntries(manifest, progress, new Set(["cg_story", ...legacyIds]));
+assert.deepEqual(copy(GALLERY_TABS.map(([kind]) => kind)), ["all", "still", "cheki", "purikura"]);
 assert.equal(entries.filter(e => e.id === "cg_story").length, 1, "duplicate manifest ids produce one card");
 assert(entries.find(e => e.id === "cg_minto_first_cheki").unlocked, "owned cheki works without a legacy seen-CG record");
 assert(!entries.find(e => e.id === "cg_ageha_first_purikura").unlocked);
-assert(entries.find(e => e.id === comic.id).unlocked);
-assert(!entries.find(e => e.id === lateComic.id).unlocked, "a later-chapter comic remains locked");
-assert.equal(entries.find(e => e.id === movie.id), undefined, "movie entries and legacy movie IDs are ignored");
-assert.equal(entries.filter(e => e.kind === "comic").length, 2, "candidates, movies and invalid entries never enter the collection");
+assert(!entries.some(e => legacyIds.includes(e.id)), "legacy media IDs do not add cards");
 assert.equal(entries.filter(e => e.photo).length, 1);
 const empty = { clearedChapters: [], keepsakes: [], purikura: [], routeRecords: {}, floorGuests: {}, completeAnnounced: false };
-assert(!galleryEntries(manifest, { items: [comic] }, empty, new Set()).find(e => e.id === comic.id).unlocked);
 // 採用シールだけを命名・解放し、旧manifestや既見記録に候補が残っていても隠す。
 const actualManifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
 const strip = "cg_ch2_ageha_purikura_strip";
 const candidates = [strip + "_soft", strip + "_gal"];
 const legacyManifest = { ...actualManifest, cgs: [...actualManifest.cgs, ...candidates.map(id => id + ".png")] };
 for (const seen of [[], [strip, ...candidates]]) {
-  const photos = galleryEntries(legacyManifest, {}, empty, new Set(seen)).filter(e => e.id.startsWith(strip));
+  const photos = galleryEntries(legacyManifest, empty, new Set(seen)).filter(e => e.id.startsWith(strip));
   assert.equal(photos.length, 1);
   assert.equal(photos[0].id, strip);
   assert.equal(photos[0].title, "あげはと半分このプリクラ");
   assert.equal(photos[0].kind, "purikura");
   assert.equal(photos[0].unlocked, seen.includes(strip));
 }
-// 収集対象は正式CG＋採用済み作品。撮影記録は別の件数として扱う。
-const actualCatalog = JSON.parse(fs.readFileSync(new URL("../data/gallery.json", import.meta.url), "utf8"));
-const actualEntries = galleryEntries(actualManifest, actualCatalog, empty, new Set());
+// 収集率は正式スチルが対象。撮影記録は別の件数として扱う。
+const actualEntries = galleryEntries(actualManifest, empty, new Set());
 assert.equal(galleryHint(actualEntries.find(e => e.id === "cg_minto_casual")), "第1章・みんと");
 assert.equal(galleryHint(actualEntries.find(e => e.id === "cg_ch1_sui_smile")), "第1章");
 assert.equal(galleryHint(actualEntries.find(e => e.id === "cg_minto_confession")), "みんと");
 assert.equal(galleryHint(actualEntries.find(e => e.id === "cg_hiyori_confession")), "");
-assert.equal(galleryHint({ requiredChapter: 3, char: "minto" }), "第3章クリアで解放");
 const actualStats = galleryStats(actualEntries);
 const adoptedStills = [
   ["cg_ageha_sofa_epilogue", 5, "ageha", "白いクマの休日"],
@@ -222,7 +211,7 @@ const adoptedStills = [
 for (const id of ["cg_ch1_dr_kemuri_hook", "cg_ch1_minto_casual_reveal", "cg_ch2_naru_score_sheet", "cg_saku_mashiro_childhood", "cg_ch3_mashiro_no_craft_day", "cg_ch3_half_cake", "cg_ch4_traveler_tongs", "cg_ch5_doctor_yunomi", "cg_ch5_sumi_pulls_chair", "cg_ch5_party_toast", "cg_tsumugi_smoke_color", "cg_ch1_shiori_roaster", "cg_ch2_rest_notebook", "cg_ch2_rio_water", "cg_ch3_mashiro_star_cups", "cg_naru_next_entry", "cg_ch5_regular_hose_lap", "cg_ch5_adam_two_bowls", "cg_ch5_tsumugi_water", "cg_hiyori_after_work", "cg_ch5_tsumugi_serves_hajime"]) {
   assert(!actualEntries.some(item => item.id === id), `${id}: removed from the gallery`);
 }
-const unlockedStills = galleryEntries(actualManifest, actualCatalog, empty, new Set(adoptedStills.map(([id]) => id)));
+const unlockedStills = galleryEntries(actualManifest, empty, new Set(adoptedStills.map(([id]) => id)));
 for (const [id, chapter, char, title] of adoptedStills) {
   const entry = actualEntries.find(item => item.id === id);
   assert(entry, id);
@@ -239,7 +228,7 @@ for (const c of ALL_MINTO_CHEKIS) {
   assert.deepEqual({ chapter: entry.chapter, char: entry.char, kind: entry.kind, unlocked: entry.unlocked },
     { chapter: 1, char: "minto", kind: "cheki", unlocked: false }, c.cg);
   assert.equal(entry.title, (c.secret ? "ないしょのチェキ・" : c.twoShot && !c.picturedSolo ? "2ショットチェキ・" : "みんとのチェキ・") + c.label);
-  const owned = galleryEntries(actualManifest, actualCatalog, g.normalizeGalleryProgress({ keepsakes: [c.id] }), new Set());
+  const owned = galleryEntries(actualManifest, g.normalizeGalleryProgress({ keepsakes: [c.id] }), new Set());
   assert.equal(owned.find(item => item.id === c.cg).unlocked, true, c.id);
 }
 // MELTY PUFF のプリクラ（PFC18）。第2章・プリクラの札で、撮影の記録に絵があれば解放（絵のある記録は撮影ごとの項目に重ねない）。
@@ -256,20 +245,20 @@ for (const p of PURIKURA_PHOTOS) {
     { chapter: 2, char: purikuraChar[p.with] || "other", kind: "purikura", title: p.label, unlocked: false }, p.cg);
   const shot = { chapter: 2, day: 18, slot: 1, mode: p.with === "solo" ? "solo" : p.with === "ageha" ? "pair" : "guest",
     people: p.with === "solo" ? ["hajime"] : ["hajime", p.with], cg: p.cg };
-  const owned = galleryEntries(actualManifest, actualCatalog, g.normalizeGalleryProgress({ purikura: [shot] }), new Set());
+  const owned = galleryEntries(actualManifest, g.normalizeGalleryProgress({ purikura: [shot] }), new Set());
   assert.equal(owned.find(item => item.id === p.cg).unlocked, true, p.cg);
   assert.equal(owned.filter(item => item.photo).length, 0, "a pictured shot is not repeated as a face photo");
 }
 {
   const legacy = { chapter: 2, day: 18, slot: 1, mode: "guest", people: ["hajime", "adam"] };
-  const mixed = galleryEntries(actualManifest, actualCatalog, g.normalizeGalleryProgress({ purikura: [legacy, { ...legacy, day: 19, cg: "cg_not_in_manifest" }] }), new Set());
+  const mixed = galleryEntries(actualManifest, g.normalizeGalleryProgress({ purikura: [legacy, { ...legacy, day: 19, cg: "cg_not_in_manifest" }] }), new Set());
   assert.equal(mixed.filter(item => item.photo).length, 2, "shots without a manifest picture stay as face photos");
   assert.equal(g.normalizeGalleryProgress({ purikura: [{ ...legacy, cg: "../evil" }] }).purikura[0].cg, undefined, "an unsafe picture id is dropped");
 }
 {
   const shot = { ...photo, cg: PURIKURA_PHOTOS[0].cg, design: JSON.stringify({ v: 1, theme: "mint", marks: [] }) };
   const progress = g.normalizeGalleryProgress({ purikura: ["0123456789abcdef", "1111222233334444"].map(printId => ({ ...shot, printId })) });
-  const entries = galleryEntries(actualManifest, actualCatalog, progress, new Set());
+  const entries = galleryEntries(actualManifest, progress, new Set());
   assert.equal(entries.filter(e => e.photo?.design === shot.design).length, 2, "two edited prints on the same day survive collection merge");
 }
 const adoptedChekis = ALL_MINTO_CHEKIS.length + PURIKURA_PHOTOS.length; // チェキとプリクラ（どちらも manifest の写真）
@@ -280,7 +269,7 @@ assert.equal(actualEntries.filter(e => e.cg).length, 26 + adoptedStills.length +
 const ratedEntries = actualEntries.filter(e => !["cheki", "purikura"].includes(e.kind));
 const excludedEntries = actualEntries.filter(e => ["cheki", "purikura"].includes(e.kind));
 assert(excludedEntries.length >= adoptedChekis, "チェキ・プリの絵は除外側に入っている");
-assert.equal(actualStats.total, ratedEntries.length, "current catalog has no approved additions");
+assert.equal(actualStats.total, ratedEntries.length, "only stills count toward completion");
 assert.equal(actualStats.total, 26 + adoptedStills.length + adoptedChekis - excludedEntries.length);
 assert.equal(actualStats.unlocked, 0);
 assert.equal(actualStats.rate, 0);
@@ -293,7 +282,7 @@ assert.equal(Object.values(actualStats.byChar).reduce((sum, s) => sum + s.total,
 assert.equal(Object.entries(actualStats.byKind).filter(([kind]) => !["cheki", "purikura"].includes(kind)).reduce((sum, [, s]) => sum + s.total, 0), actualStats.total);
 // 札ごとの件数（閲覧用）には、チェキ・プリもそのまま数える
 assert.equal(actualStats.byKind.cheki.total + actualStats.byKind.purikura.total, excludedEntries.length);
-const fullStats = galleryStats(galleryEntries(actualManifest, actualCatalog, empty, new Set(actualEntries.map(e => e.id))));
+const fullStats = galleryStats(galleryEntries(actualManifest, empty, new Set(actualEntries.map(e => e.id))));
 assert.equal(fullStats.unlocked, ratedEntries.length);
 assert.equal(fullStats.byKind.cheki.unlocked, actualStats.byKind.cheki.total, "チェキ・プリを全部集めても、収集率は変わらない（札の件数は増える）");
 assert.equal(fullStats.rate, 100);
@@ -310,7 +299,7 @@ assert.equal(storage.get(g.GALLERY_PROGRESS_KEY), announcedRaw, "100%告知は�
 g.recordGalleryProgress({ flags: { _ch1_cleared: true } });
 assert.equal(g.readGalleryProgress().completeAnnounced, true, "他の進捗更新でも告知済みを維持");
 for (const s of Object.values(fullStats.byChar)) assert.equal(s.rate, 100);
-const withPhotos = galleryStats(galleryEntries(actualManifest, actualCatalog, { ...empty, purikura: [photo, { ...photo, day: 19 }] }, new Set()));
+const withPhotos = galleryStats(galleryEntries(actualManifest, { ...empty, purikura: [photo, { ...photo, day: 19 }] }, new Set()));
 assert.deepEqual(copy(withPhotos), copy(actualStats));
 assert.equal(Object.hasOwn(withPhotos, "purikuraPhotos"), false);
 const thirds = [
@@ -332,27 +321,12 @@ assert.equal(withCheki.byChar.ageha.total, 0);
 assert.deepEqual(copy(withCheki.byKind.cheki), { total: 1, unlocked: 1, rate: 100 });
 assert.deepEqual(copy(withCheki.byKind.purikura), { total: 1, unlocked: 0, rate: 0 });
 assert.equal(galleryStats([]).rate, 0);
-assert.equal(partialStats.byKind.comic.rate, 0);
+assert.equal(partialStats.byKind.comic, undefined);
 assert.equal(partialStats.byKind.movie, undefined);
 assert.equal(partialStats.byChar.other.rate, 0);
-const adopted = galleryEntries(actualManifest, { items: [
-  { ...comic, char: "ageha" }, { ...lateComic, char: "unknown" }, { ...movie, char: "unknown" },
-  { ...comic, id: "not_approved", approved: false },
-  { ...comic, id: "not_explicitly_approved", approved: undefined },
-] }, { ...empty, clearedChapters: [1] }, new Set([movie.id]));
-const adoptedStats = galleryStats(adopted);
-assert.equal(adoptedStats.total, 28 + adoptedStills.length + adoptedChekis - excludedEntries.length, "only approved comics add to T");
-assert.equal(adoptedStats.unlocked, 1);
-assert.deepEqual(copy(adoptedStats.byKind.comic), { total: 2, unlocked: 1, rate: 50 });
-assert.equal(adoptedStats.byKind.movie, undefined);
-assert.equal(adopted.find(e => e.id === comic.id).char, "ageha");
-assert.equal(adopted.find(e => e.id === lateComic.id).char, "other");
-assert.equal(adopted.find(e => e.id === movie.id), undefined);
-assert.equal(entries.find(e => e.id === comic.id).char, "other", "missing character falls back to other");
-assert.equal(Object.values(adoptedStats.byChar).reduce((sum, s) => sum + s.total, 0), adoptedStats.total);
 console.log(`REAL DATA: raw CGs=${actualManifest.cgs.length}, total=${actualStats.total}, empty seen=${actualStats.unlocked}/${actualStats.total} (${actualStats.rate}%), all seen=${fullStats.unlocked}/${fullStats.total} (${fullStats.rate}%)`);
 storage.set(g.GALLERY_PROGRESS_KEY, "{broken"); assert.deepEqual(copy(g.readGalleryProgress()), empty);
 storage.set(g.GALLERY_PROGRESS_KEY, JSON.stringify({ clearedChapters: [0, 1, "2", 99], keepsakes: {}, purikura: [null] }));
 assert.deepEqual(copy(g.readGalleryProgress()), { ...empty, clearedChapters: [1] });
 failWrites = true; assert.doesNotThrow(() => { core.save(); core.wipeSave(); g.recordGalleryProgress(value); });
-console.log("PASS: chapter-proof unlocks, old/new saves, persistent photos, approval gates, deduplication and storage failure");
+console.log("PASS: chapter-proof unlocks, old/new saves, persistent photos, deduplication and storage failure");

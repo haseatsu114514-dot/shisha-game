@@ -1,4 +1,4 @@
-// Real title/gallery UI. Fixture comics exist only in this isolated test context.
+// Real title/gallery UI.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -114,8 +114,7 @@ async function initialLegacyLoad(name, options, malformed) {
     await press("gallery-tab-purikura");
     assert.equal(await page.locator(t("gal-cg_ageha_first_purikura")).count(), malformed ? 0 : 1);
     assert.equal(await page.locator(t("gal-purikura-2-18-1-guest-hajime-samechan")).count(), malformed ? 0 : 1);
-    await press("gallery-tab-comic");
-    assert.equal(await page.locator(".gal-cell").count(), 0, "unadopted comics remain hidden");
+    assert.equal(await page.locator(t("gallery-tab-comic")).count(), 0);
     assert(!requests.some(url => url.includes("asset_sources/short-comics")));
     assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_slot1")), fixture.rawSlot);
     assert.deepEqual(errors, [], `${name}: no LOAD error may be swallowed by the test`);
@@ -247,7 +246,6 @@ async function imageLoadingNotice() {
         const gallery = await import("./js/scenes/gallery.js");
         const id = "cg_r11_" + mode.replaceAll("-", "_");
         DB.manifest.cgs = [id + ".png", id + "_next.png"];
-        DB.gallery = { items: [] };
         gallery.recordCg(id); gallery.recordCg(id + "_next");
         window.qaGalleryDone = gallery.openGallery();
         document.querySelector('[data-test="gal-' + id + '"]').click();
@@ -319,6 +317,9 @@ async function portraitLockedGroups() {
     const count = async () => Number((await group.locator(".gal-lock-count").innerText()).match(/\d+/)[0]);
     const before = await count();
     assert(before > 0);
+    assert.deepEqual(await page.locator(".gal-tabs .gal-tab").evaluateAll(nodes => nodes.map(n => n.dataset.kind)),
+      ["all", "still", "cheki", "purikura"]);
+    assert.equal(await page.locator(".gal-note").textContent(), "見た一枚や受け取った写真が残ります。");
     assert(await page.locator(".gal-tabs").evaluate(node => node.scrollWidth <= node.clientWidth + 1),
       "all gallery categories fit without horizontal scrolling");
     assert.equal(await page.locator(".gal-cell.locked").count(), 0);
@@ -378,23 +379,18 @@ try {
     const context = await browser.newContext(options), page = await context.newPage(), errors = [], requests = [];
     page.on("pageerror", e => errors.push(e.message));
     page.on("request", r => requests.push(r.url()));
-    await page.route("**/img/comics/qa-*.webp", route => route.fulfill({ contentType: "image/svg+xml", body:
-      '<svg xmlns="http://www.w3.org/2000/svg" width="1086" height="1448"><rect width="1086" height="1448" fill="#fff5df"/><text x="60" y="150" font-size="70">GALLERY PAGE ' + (route.request().url().includes("two") ? "2" : "1") + '</text><rect x="60" y="250" width="440" height="500" fill="#8cbed2"/><rect x="570" y="250" width="440" height="500" fill="#d5a3b3"/><text x="120" y="900" font-size="100">1 → 2</text></svg>' }));
     await page.goto(base);
     await page.locator(t("title-gallery")).waitFor({ timeout: 45000 });
     await page.locator("#boot").waitFor({ state: "detached" });
     await open(page);
-    assert.equal(await page.locator('[role="tab"]').count(), 5);
+    assert.equal(await page.locator('[role="tab"]').count(), 4);
     assert.equal(await page.locator(t("gallery-tab-movie")).count(), 0);
     assert.equal(await page.locator(".gal-photos").count(), 0);
-    assert.equal(await page.locator(".gal-note").textContent(), "見た一枚や受け取った写真が残ります。漫画は章クリアで解放。");
-    // 中身が無い札は「0/0」でなく「準備中」と出す（#3519）。ある札は従来どおり解放数/総数。
-    assert.equal((await page.locator(t("gallery-tab-comic")).textContent()).trim(), "漫画 準備中");
+    assert.equal(await page.locator(".gal-note").textContent(), "見た一枚や受け取った写真が残ります。");
+    assert.equal(await page.locator(t("gallery-tab-comic")).count(), 0);
     assert.match(await page.locator(t("gallery-tab-all")).textContent(), /\d+\/\d+$/);
-    await page.locator(t("gallery-tab-comic")).click();
-    assert.equal(await page.locator(".gal-empty").textContent(), "漫画は準備中です。");
     assert.equal(await page.locator("video").count(), 0);
-    await page.screenshot({ path: path.join(out, name + "-comics-unadopted.png") });
+    await page.screenshot({ path: path.join(out, name + "-empty.png") });
     assert(!requests.some(url => url.includes("asset_sources/short-comics")), "unadopted comic images are never requested");
     await close(page);
 
@@ -439,43 +435,17 @@ try {
     await close(page);
     assert.deepEqual(await snapshot(page), before, "collecting legacy evidence does not load or rewrite the save slots");
 
-    await page.evaluate(async () => {
-      const { DB } = await import("./js/core/data.js");
-      DB.gallery = { items: [
-        { id: "qa_comic", title: "閲覧テスト", kind: "comic", approved: true, requiredChapter: 1, pages: ["img/comics/qa-one.webp", "img/comics/qa-two.webp"] },
-        { id: "qa_late", title: "未来の題名を隠す", kind: "comic", approved: true, requiredChapter: 3, pages: ["img/comics/qa-late.webp"] },
-        { id: "qa_rejected", title: "未採用候補を隠す", kind: "comic", approved: false, requiredChapter: 1, pages: ["img/comics/qa-rejected.webp"] },
-        { id: "qa_movie", title: "再生テスト", kind: "movie", approved: true, requiredChapter: 2, src: "movies/qa.webm" },
-      ] };
-    });
-    await open(page); await page.locator(t("gallery-tab-comic")).click();
-    assert.equal(await page.locator('.gal-grid .gal-cell').count(), 2);
-    assert(!(await page.locator(".gal").textContent()).includes("未来の題名"));
-    assert(!(await page.locator(".gal").textContent()).includes("未採用候補"));
-    assert(!requests.some(url => /qa-(late|rejected)/.test(url)));
-    const comicCard = page.locator(t("gal-qa_comic"));
-    await comicCard.locator("img").evaluate(n => n.dispatchEvent(new Event("error")));
-    assert.equal(await comicCard.locator("img").count(), 0);
-    assert.equal(await comicCard.locator(".gal-media-symbol").textContent(), "画像なし");
-    assert.equal(await comicCard.getAttribute("aria-label"), "閲覧テスト");
-    assert.equal(await comicCard.locator(".gal-caption").textContent(), "閲覧テスト");
-    await page.locator(t("gal-qa_comic")).click();
-    assert.equal(await page.locator(t("gallery-page-count")).textContent(), "1 / 2");
-    assert(await page.locator(t("gallery-page-prev")).isDisabled());
-    await page.locator(".gal-comic-scroll img").evaluate(n => { window.qaOldImage = n; });
-    await page.locator(t("gallery-page-next")).click();
+    await open(page);
+    await page.locator(t("gal-cg_minto_cheki")).click();
+    const image = page.locator(".gal-viewer.show .gal-media-image");
+    await image.evaluate(n => { window.qaOldImage = n; });
+    await page.locator(t("gallery-next")).click();
     await page.evaluate(() => qaOldImage.dispatchEvent(new Event("error")));
-    assert.equal(await page.locator(".gal-media-error").count(), 0, "a late failure from the previous page cannot damage the current page");
-    assert.equal(await page.locator(t("gallery-page-count")).textContent(), "2 / 2");
-    assert(await page.locator(t("gallery-page-next")).isDisabled());
-    await page.locator(t("gallery-zoom")).click();
-    await page.waitForFunction(() => document.querySelector(".gal-comic-scroll").scrollHeight > document.querySelector(".gal-comic-scroll").clientHeight);
-    await shot(page, name + "-comic-zoom-fixture.png");
-    // 現在表示中のページ画像が失敗したら、その画像を隠して案内を1件だけ出す。
-    await page.locator(".gal-comic-scroll img").evaluate(n => n.dispatchEvent(new Event("error")));
+    assert.equal(await page.locator(".gal-media-error").count(), 0, "a late failure cannot damage the current image");
+    await image.evaluate(n => n.dispatchEvent(new Event("error")));
     assert.equal(await page.locator(".gal-media-error").count(), 1);
     assert.equal(await page.locator(".gal-media-error").textContent(), "画像を読み込めませんでした。閉じて、もう一度開いてください。");
-    assert(await page.locator(".gal-comic-scroll img").evaluate(n => n.hidden), "the failed current page image is hidden");
+    assert(await image.evaluate(n => n.hidden), "the failed current image is hidden");
     await page.keyboard.press("Escape");
     assert.equal(await page.locator(".gal-viewer.show").count(), 0);
     assert.equal(await page.locator(t("gallery-tab-movie")).count(), 0);
@@ -491,15 +461,8 @@ try {
     await page.locator("#boot").waitFor({ state: "detached" });
     const history = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_gallery_progress")));
     assert.deepEqual(history.clearedChapters, [1, 2]); assert.equal(history.purikura.length, 1);
-    // 旧記録のムービーID・動画項目が残っていてもエラーにせず無視し、漫画の解放・閲覧はそのまま動く。
-    await page.evaluate(async () => {
-      const { DB } = await import("./js/core/data.js");
-      localStorage.setItem("suien_remake_gallery", JSON.stringify(["cg_minto_cheki", "qa_movie"]));
-      DB.gallery = { items: [
-        { id: "qa_comic_ch2", title: "2章クリアの漫画", kind: "comic", approved: true, requiredChapter: 2, pages: ["img/comics/qa-one.webp", "img/comics/qa-two.webp"] },
-        { id: "qa_movie", title: "再生テスト", kind: "movie", approved: true, requiredChapter: 2, src: "movies/qa.webm" },
-      ] };
-    });
+    // 旧記録のIDが混ざっていても、見たCGだけを表示できる。
+    await page.evaluate(() => localStorage.setItem("suien_remake_gallery", JSON.stringify(["cg_minto_cheki", "qa_movie", "qa_comic_ch2"])));
     await open(page);
     assert.equal(await page.locator(t("gallery-tab-movie")).count(), 0);
     assert.equal(await page.locator(t("gal-qa_movie")).count(), 0);
@@ -507,9 +470,9 @@ try {
     assert.equal(await page.locator(".gal-photos").count(), 0);
     assert(!(await page.locator(".gal").textContent()).includes("再生テスト"));
     assert(!requests.some(url => url.endsWith("movies/qa.webm")));
-    await page.locator(t("gallery-tab-comic")).click();
-    await page.locator(t("gal-qa_comic_ch2")).click();
-    assert.equal(await page.locator(t("gallery-page-count")).textContent(), "1 / 2");
+    assert.equal(await page.locator(t("gal-qa_comic_ch2")).count(), 0);
+    await page.locator(t("gal-cg_minto_cheki")).click();
+    await page.locator(".gal-viewer.show").waitFor();
     await page.keyboard.press("Escape");
     assert.equal(await page.locator(".gal-viewer.show").count(), 0);
     await close(page);

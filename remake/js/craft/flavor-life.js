@@ -22,7 +22,6 @@ export const LEAF_DAMAGE = Object.freeze({
                          // 従来（5枚・体力1.0・過吸い13回で失敗）と同じペース感になるよう 13/16 倍。
                          // 耐久度はダメージ量ではなく開始枚数（容量）で効く（二重定義にしない）。
   bandNarrow: 0.3,       // 満身創痍（ratio=1）で適温帯が縮む最大割合。0.3=最大30%細くなる。
-  stopDrift: 0.045,      // 満身創痍での針停止位置の最大ズレ幅（ダイヤル一周=1）。
   longSteamFrom: 480,    // ここ（8分）までは長時間蒸らしのダメージ増がない。
   longSteamTo: 600,      // 10分で蒸らしダメージ倍率が最大。
   longSteamMult: 1.5,    // 10分蒸らしでの過吸いダメージ倍率。
@@ -131,7 +130,7 @@ export function ensureFlavorLife(cs, flavorById = DB.flavorById) {
   cs.leaf ??= { hp: LEAF_MAX, max: LEAF_MAX, burn: 0 };
   cs.leaf.max = LEAF_MAX;
   cs.leaf.burn ??= 0;
-  cs.leaf.dmg ??= 0;   // 連続ダメージの累積（段階換算）。帯の縮み・停止ズレの強さに使う。
+  cs.leaf.dmg ??= 0;   // 連続ダメージの累積（段階換算）。帯の縮みの計算に使う。
   cs.leaf.steps ??= 0; // これまでに進めた焦げ段階の数。
   if (!Array.isArray(cs.leaf.sizes) || !cs.leaf.sizes.length) cs.leaf.sizes = [...DEFAULT_LEAF_SIZES];
   cs.leaf.capacity ??= leafCapacityForSizes(cs.leaf.sizes);
@@ -252,13 +251,6 @@ export function leafKeepBonus(cs) {
   const { red, startCount } = leafAmounts(cs.leaf);
   const bonus = startCount > 0 ? red * (LEAF_KEEP_BONUS.perRedLeaf * LEAF_MAX) / startCount : 0;
   return { red, bonus };
-}
-
-/** 止めた針位置の小さなズレ。roll は [-1,1]。ダメージが少ないうちはほぼ0で、増えるほど少しずつ広がる。 */
-export function leafStopDrift(ratio, roll) {
-  const r = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
-  const k = Number.isFinite(roll) ? Math.max(-1, Math.min(1, roll)) : 0;
-  return LEAF_DAMAGE.stopDrift * r * k;
 }
 
 /** 葉5枠ぶんの段階名。半葉は half-red / half-brown / half-black、足りない枠は gone（空き枠として描く）。 */

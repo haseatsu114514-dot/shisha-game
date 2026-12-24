@@ -1,4 +1,4 @@
-// タイトルのコレクション。見たCG・受取写真と、章クリアで開く採用済み漫画。
+// タイトルのコレクション。見たCG・受取写真とアワード。
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
 import { svg } from "../core/transition-kit.js";
@@ -226,7 +226,6 @@ const GALLERY_ICONS = {
   still: "M3 6H29V26H3Z M3 22L11 14L18 21L22 17L29 24 M24 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
   cheki: "M8 5H28V30H8Z M11 8H25V23H11Z M5 25L2 3L22 1 M13 21L17 17L20 20L22 18L25 21",
   purikura: "M9 2H23V30H9Z M9 11H23M9 20H23 M16 9L13 6Q13 3 16 5Q19 3 19 6Z M14 15H18M16 13V17 M14 25H18",
-  comic: "M16 8Q10 4 2 6V26Q10 24 16 28Q22 24 30 26V6Q22 4 16 8V28 M6 11L12 12M20 12L26 11",
   awards: "M8 4H24V11Q24 19 16 21Q8 19 8 11Z M8 7H3Q3 16 10 16 M24 7H29Q29 16 22 16 M16 21V27M10 28H22",
   character: "M22 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0 M5 28Q5 20 16 20Q27 20 27 28Z",
   close: "M7 7L25 25M7 25L25 7",
@@ -252,7 +251,7 @@ function lockedGalleryGroups(items) {
     const summary = el("summary", [
       el("i.gal-lock-art", { "aria-hidden": "true" }, [galleryIcon(kind)]),
       el("span.gal-lock-label", [el("strong", { text: name }), el("small", { text: "解放のヒント" })]),
-      el("span.gal-lock-count", { text: `未解放 ${locked.length}${kind === "comic" ? "話" : "枚"}` }),
+      el("span.gal-lock-count", { text: `未解放 ${locked.length}枚` }),
     ]);
     const rows = Array.from(hints, ([hint, count]) => el("li", [
       el("span", { text: hint }), el("b", { text: `×${count}` }),
@@ -276,15 +275,15 @@ export function openGallery() {
   const knownPeople = awardKnownCharacters(saves);
   const awardCount = awardStats(awards);
   const progress = readGalleryProgress();
-  const entries = galleryEntries(DB.manifest, DB.gallery, progress, seen());
+  const entries = galleryEntries(DB.manifest, progress, seen());
   const stats = galleryStats(entries);
   const announceComplete = shouldAnnounceCompletion(stats, progress);
   if (announceComplete) markCompletionAnnounced();
   return new Promise(resolve => {
-    let tab = "all", closed = false, active = null, page = 0, trigger = null, showAuto = false;
+    let tab = "all", closed = false, active = null, trigger = null, showAuto = false;
     let observer;
     let cancelImageLoad = null;
-    // 収集率の対象はスチルと漫画。各タブでは写真も含め、実際に並ぶ件数を示す。
+    // 収集率の対象はスチル。各タブでは写真も含め、実際に並ぶ件数を示す。
     const characterLabel = el("span", { text: "キャラ別" });
     const character = el("select", { "aria-label": "キャラ別に絞り込む", dataset: { test: "gallery-character" },
       onchange: () => { render(); SE.select(); } }, [
@@ -316,7 +315,7 @@ export function openGallery() {
       ])),
     ]) : null;
     const grid = el("div.gal-grid", { id: "gallery-items", role: "tabpanel" });
-    const note = el("p.gal-note", ["見た一枚や受け取った写真が残ります。", el("span", { text: "漫画は章クリアで解放。" })]);
+    const note = el("p.gal-note", { text: "見た一枚や受け取った写真が残ります。" });
     const tools = el("div.gal-viewer-tools");
     const content = el("div.gal-viewer-content");
     const position = el("span", { "aria-live": "polite" });
@@ -326,7 +325,7 @@ export function openGallery() {
       el("button", { dataset: { test: "gallery-next" }, onclick: () => step(1) }, ["次の作品", galleryIcon("next")]),
     ]);
     const viewer = el("div.gal-viewer", { role: "dialog", "aria-modal": "true", "aria-label": "作品の閲覧", onclick: e => {
-      if (content.contains(e.target) && !e.target.closest(".gal-comic-scroll")) closeViewer();
+      if (content.contains(e.target)) closeViewer();
     } }, [tools, content, nav]);
     const closeButton = el("button.gal-close", { dataset: { test: "gallery-close" }, onclick: () => close() }, [galleryIcon("close"), "閉じる"]);
     const tabs = el("div.gal-tabs", { role: "tablist", "aria-label": "コレクションの種類" }, GALLERY_TABS.map(([kind, name]) =>
@@ -382,9 +381,9 @@ export function openGallery() {
       }
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         const direction = e.key === "ArrowLeft" ? -1 : 1;
-        if (active && active.kind !== "comic") {
+        if (active) {
           e.preventDefault(); step(direction);
-        } else if (!active && tabs.contains(e.target)) {
+        } else if (tabs.contains(e.target)) {
           e.preventDefault();
           const buttons = [...tabs.children];
           const target = buttons[(buttons.indexOf(e.target) + direction + buttons.length) % buttons.length];
@@ -434,10 +433,10 @@ export function openGallery() {
       const index = (visible.indexOf(active) + direction + visible.length) % visible.length;
       show(visible[index], grid.querySelectorAll("button.gal-cell")[index]);
     }
-    // 漫画はページ内のスクロールと拡大を優先する。複数指の操作では送らない。
+    // 複数指の操作では送らない。
     let swipe = null;
     content.addEventListener("touchstart", e => {
-      swipe = active?.kind !== "comic" && e.touches.length === 1 ? e.touches[0] : null;
+      swipe = e.touches.length === 1 ? e.touches[0] : null;
     }, { passive: true });
     content.addEventListener("touchend", e => {
       if (!swipe) return;
@@ -448,7 +447,7 @@ export function openGallery() {
     }, { passive: true });
     function show(entry, button) {
       if (!entry.unlocked || closed) return;
-      active = entry; page = 0; trigger = button; showAuto = false;
+      active = entry; trigger = button; showAuto = false;
       nav.hidden = visible.length < 2;
       position.textContent = `${visible.indexOf(active) + 1} / ${visible.length}`;
       box.inert = true;
@@ -459,17 +458,7 @@ export function openGallery() {
       content.replaceChildren();
       const back = el("button.btn", { text: "一覧へ戻る", dataset: { test: "gallery-viewer-close" }, onclick: closeViewer });
       const controls = [el("strong", { text: active.title }), back];
-      if (active.kind === "comic") {
-        const pages = active.pages;
-        const previous = el("button.btn", { text: "前のページ", disabled: page === 0, dataset: { test: "gallery-page-prev" }, onclick: () => { page--; drawViewer(); } });
-        const next = el("button.btn", { text: "次のページ", disabled: page === pages.length - 1, dataset: { test: "gallery-page-next" }, onclick: () => { page++; drawViewer(); } });
-        const scroll = el("div.gal-comic-scroll", { tabindex: "0", "aria-label": "漫画。スクロールして読む" }, [image(pages[page], active.title + " " + (page + 1) + "ページ")]);
-        const zoom = el("button.btn", { text: "拡大", "aria-pressed": "false", dataset: { test: "gallery-zoom" }, onclick: () => {
-          const on = scroll.classList.toggle("zoomed"); zoom.textContent = on ? "全体表示" : "拡大"; zoom.setAttribute("aria-pressed", String(on));
-        } });
-        controls.splice(1, 0, previous, el("span", { text: (page + 1) + " / " + pages.length, dataset: { test: "gallery-page-count" } }), next, zoom);
-        content.append(scroll);
-      } else if (active.photo) {
+      if (active.photo) {
         content.append(printedPurikura(active.photo, photoName));
       } else if (active.doodle && !showAuto && doodledPhoto(active.cg, active.doodle, active.title)) {
         // 自分でらくがきした写真（VPO22）。おまかせの落書きの絵にも切り替えられる
@@ -499,7 +488,7 @@ export function openGallery() {
       characters.classList.toggle("filtered", Boolean(char));
       const current = stats.byChar[char] || stats;
       rate.textContent = `収集率 ${current.rate}%`;
-      fraction.textContent = `${stats.byKind.comic.total ? "スチル・漫画" : "スチル"} ${current.unlocked} / ${current.total}`;
+      fraction.textContent = `スチル ${current.unlocked} / ${current.total}`;
       meter.style.setProperty("--rate", current.rate + "%");
       const filtered = entries.filter(entry => {
         const guest = entry.photo?.people[1];
@@ -512,9 +501,8 @@ export function openGallery() {
       for (const button of tabs.children) {
         const kind = button.dataset.kind;
         const group = byKind(kind);
-        const pending = kind === "comic" && !stats.byKind.comic.total;
         button.querySelector("small").textContent = group.length ? `${group.filter(e => e.unlocked).length}/${group.length}`
-          : pending ? "準備中" : "対象なし";
+          : "対象なし";
         button.setAttribute("aria-selected", String(kind === tab));
         button.tabIndex = kind === tab ? 0 : -1;
       }
@@ -532,7 +520,6 @@ export function openGallery() {
         const own = entry.doodle ? doodledPhoto(entry.cg, entry.doodle, entry.title) : null;
         if (own) { own.classList.add("gal-photo-thumb", "gal-doodle-thumb"); button.append(own); }
         else if (entry.cg) button.append(thumbnail(cgThumbUrl(entry.cg) || cgUrl(entry.cg)));
-        else if (entry.kind === "comic") button.append(thumbnail(entry.pages[0]));
         else if (entry.photo) {
           const thumb = printedPurikura(entry.photo, photoName);
           thumb.classList.add("gal-photo-thumb");
@@ -545,9 +532,8 @@ export function openGallery() {
       }));
       if (routes && tab === "all" && !char) grid.prepend(routes);
       if (!items.length) {
-        const pending = tab === "comic" && !stats.byKind.comic.total;
-        grid.append(el("p.gal-empty", { text: pending ? "漫画は準備中です。" : "該当する作品はありません。" }));
-        if (!pending && char) grid.append(el("button.gal-reset", { text: "絞り込みを解除", onclick: () => {
+        grid.append(el("p.gal-empty", { text: "該当する作品はありません。" }));
+        if (char) grid.append(el("button.gal-reset", { text: "絞り込みを解除", onclick: () => {
           character.value = ""; render(); character.focus(); SE.select();
         } }));
       } else {

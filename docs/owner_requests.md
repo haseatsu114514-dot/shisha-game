@@ -9,6 +9,23 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-24 途中まで作った機能の採否（BKL01〜12）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| BKL01 | ✅ 本PR | 第5章のドバイでもカフェ・ランタンで働ける。太陽・王煙楼・シェイクを条件つきの来客に加えた。 |
+| BKL02 | ✅ 本PR | 章クリア漫画のタブと専用ビューアを廃止。ロード中の漫画は残す。 |
+| BKL03 | ✅ 決定 | 第3章の友人の東京訪問、2回断ると再提案を止める仕組み、全員共通の保留一覧は採用しない。恋人の訪問と個別の保留・再開は維持。 |
+| BKL04 | ✅ 本PR | コンティニューの台詞に録音音声は付けない。台詞・間・文字送り音は残す。 |
+| BKL05 | ✅ 本PR | 心得の盤の点灯で集合絵を浮かべる演出は廃止。盤と点灯は残す。 |
+| BKL06 | ✅ 本PR | カード版「一台勝負」の収集・図鑑・デッキ作成は採用しない（ICG21）。仮番号とレア度を外し、単体の対戦は残す。 |
+| BKL07 | ✅ 本PR | 第2章の電車の仮装客は廃止。通常の乗客と知り合いの乗車は残す。 |
+| BKL08 | ⏸ 不要寄りで保留 | 葉の銘柄ごとの購入条件は今回変更しない。 |
+| BKL09 | ✅ 本PR | 時間経過用に残っていた波の演出を廃止。 |
+| BKL10 | ✅ 本PR | ましろの地元デートはなし。地元用の誘いと7話を外し、東京での交流は維持。 |
+| BKL11 | ✅ 本PR | 出張シーシャ全20件に[会場別の縦背景](../asset_sources/backgrounds/ch5-catering-20261224/)を用意し、地図と現地で共用する。 |
+| BKL12 | ✅ 本PR | 葉の傷みによる吸い出しの針のずれは採用しない。葉の耐久と評価はそのまま。 |
+
 ## 2026-12-24 tonariの「シャッターを下ろす」を、2階以上の店に合う文へ直す（STS05・#5951）
 
 スチルの採否のとき、オーナー「tonariは2F以上の階にあるのでその違和感があるスチルは作り直す」。文にも1階の店に見える所が3か所あったので確認し、「シャッターの文を直す」。

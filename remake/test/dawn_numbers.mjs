@@ -88,9 +88,9 @@ async function checkDawn(info, { reduced = false, cancel = false, failMid = fals
   if (failMid) await assert.rejects(running, /wake failed/); else await running;
   assert.equal(midCalls, 1); assert.equal(host.children.length, 0);
   assert.equal(mod.namespace.isCovering(), false); assert.equal(keyHandlers.size, 0);
-  assert.equal(birds, !failMid && !info.eve && !info.sick && info.weather === "sun" ? 1 : 0);
+  assert.equal(birds, !failMid && !info.sick && info.weather === "sun" ? 1 : 0);
   if (failMid) return;
-  if (info.eve) { assert.equal(card, undefined, "大会前夜の当日版は日付のカードを出さない（#2688 A10）"); return; }
+  assert(card, "通常の夜明けは日付のカードを出す");
   assert(faces.length > 0);
   assert.equal(faces[0].length, info.left == null || info.sick ? 1 : 2);
   // The first face is yesterday, the second is today; reduced motion displays today only.
@@ -174,6 +174,4 @@ for (const fonts of ["ready", "stalled", "missing"]) await checkDawn({ fromDay: 
 await checkDawn({ fromDay: 4, day: 5, fromLeft: 10, left: 9 }, { fonts: "ready", reduced: true });
 await checkDawn({ fromDay: 4, day: 5, fromLeft: 10, left: 9 }, { fonts: "missing", cancel: true });
 await checkDawn({}, { failMid: true });
-await checkDawn({ eve: true });
-await checkDawn({ eve: true }, { reduced: true });
-console.log("[dawn numbers] PASS: day 1→2 and countdown faces, reduced motion, cancelled flips, undated/sick mornings, the eve without a date card, the date typeface wait (ready/stalled/missing), and cleanup");
+console.log("[dawn numbers] PASS: day 1→2 and countdown faces, reduced motion, cancelled flips, undated/sick mornings, the date typeface wait (ready/stalled/missing), and cleanup");
