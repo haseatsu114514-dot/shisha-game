@@ -2,16 +2,28 @@
 import { MAX_LEVEL } from "./rules.js";
 import { LESSONS, SKILLS, FEATURES } from "./growth-board-data.js";
 
-// スキルのレベルだけを指定し、それ以外はステータスを伸ばす。スキルは一周目の目安 Lv.57 まで。
+// Lv.50で25技。以降は10レベルごと、最後は上限のLv.99。その他のレベルでは能力を伸ばす。
 const techniques = [
   [3, "K04"], [5, "K15"], [7, "M-S1"], [9, "K24"], [10, "K03"], [12, "K01"],
   [14, "K06"], [16, "K18"], [18, "K25"], [20, "K02"], [21, "K23"], [23, "K21"],
   [25, "K07"], [27, "K28"], [29, "K27"], [30, "K29"], [32, "K30"], [34, "K26"],
-  [36, "K05"], [38, "K19"], [40, "K10"], [41, "K17"], [43, "K08"], [45, "K22"],
-  [47, "K16"], [49, "K11"], [50, "K14"], [52, "K09"], [54, "K13"], [57, "K12"],
+  [36, "K05"], [38, "K19"], [40, "K13"], [42, "K17"], [44, "K14"], [47, "K10"],
+  [50, "K16"], [60, "K09"], [70, "K11"], [80, "K12"], [90, "K22"], [MAX_LEVEL, "K08"],
 ];
 const skillById = new Map([...SKILLS, ...LESSONS].map(item => [item.id, item]));
-const levelSkills = techniques.map(([level, id]) => ({ ...skillById.get(id), level }));
+// 終盤は習得したその場で何が変わるかまで示す。K08は試遊でだけ会心も強化する。
+const rewards = {
+  K10: { name: "本番の心得", short: "大会で一度だけ大失敗を防ぐ" },
+  K16: { short: "大会で会心・ジャストを出すと次の工程に＋2点" },
+  K09: { short: "フレーバーの熟練度の伸びがさらに1.2倍" },
+  K11: { short: "熱管理で交換する炭の焼け具合が1段上がる" },
+  K12: { short: "大会の一台だけ体調を1段良く扱う" },
+  K22: { short: "雑念を3つ続けて消すと、3秒間ほかの雑念が遅くなる" },
+  K08: { name: "無我の境地", short: "会心の範囲が2倍。吸いすぎ・熱すぎの疲れも25%軽減" },
+};
+const levelSkills = techniques.map(([level, id]) => ({ ...skillById.get(id), ...rewards[id], level }));
+export const levelSkillCount = levelSkills.length;
+export const nextLevelSkill = level => levelSkills.find(skill => skill.level > level);
 
 // スキルを覚えないレベルは、順番に2項目ずつ。全17項目が1回伸びてから次の周に入る。
 // 1回あたりの補正。軽減は正の量で渡し、ゲーム側で差し引く。ptは確率への加算。
@@ -26,7 +38,7 @@ const abilities = [
   ["leaf", "葉の傷み", 4.5, "%", "吸いすぎたときの葉の傷みが減る"],
   ["exp", "獲得経験値", 2.5, "%", "行動でもらう経験値が増える"],
   ["dodge", "当たり判定", 5, "%", "蒸らしで雑念に当たりにくくなる"],
-  ["floorRare", "レア客", 0.6, "pt", "店番でレアな客が来る確率が上がる"],
+  ["floorRare", "レア客", 1, "pt", "店番でレアな客が来る確率が上がる"],
   ["coal", "炭の持ち", 5, "%", "熱が長持ちするようになる"],
   ["breath", "消去半径", 22, "", "リフレッシュで雑念を消せる範囲が広がる"],
   ["floorMatch", "注文一致", 1.2, "pt", "店番で注文に合う一台が出る確率が上がる"],
@@ -38,16 +50,24 @@ const abilities = [
 // 以前の能力に付いていた機能も、その効果が一定回数伸びると自動で使える。
 const features = [
   ["omen", "heat", 2], ["pairing", "gauge", 2], ["steamRecovery", "dodge", 2],
-  ["golden", "tongue", 3], ["insurance", "heat", 5], ["mental", "dodge", 5],
+  ["golden", "tongue", 3], ["mental", "dodge", 5],
 ];
 const skillLevels = new Set(levelSkills.map(s => s.level));
 function buildLevels() {
   const levels = [];
   const ranks = Object.fromEntries(abilities.map(({ key }) => [key, 0]));
+  // 最後の一巡では経験値の補正を先に、上限でも効く火加減と吸い出しを最後に渡す。
+  const order = abilities.map(a => a.key);
+  const last = ["exp", "luck", ...order.filter(key => !["exp", "luck", "heat", "pull"].includes(key)), "heat", "pull"];
+  const lastStart = 2 * (MAX_LEVEL - 1 - skillLevels.size) - order.length;
   let next = 0;
   for (let level = 1; level <= MAX_LEVEL; level++) {
     if (level > 1 && !skillLevels.has(level)) {
-      for (let i = 0; i < 2; i++) ranks[abilities[next++ % abilities.length].key]++;
+      for (let i = 0; i < 2; i++) {
+        const key = next < lastStart ? order[next % order.length] : last[next - lastStart];
+        ranks[key]++;
+        next++;
+      }
     }
     const values = {};
     for (const { key, amount } of abilities) values[key] = Math.round(ranks[key] * amount * 10) / 10;

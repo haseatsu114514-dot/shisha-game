@@ -2,6 +2,8 @@ import { openMinigamePause } from "./minigame-pause.js";
 import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-mastery.js";
 import { withMinigameStyles } from "./minigame-styles.js";
 import { emit } from "../core/bus.js";
+import { levelTrial } from "../core/growth-mode.js";
+import { MAX_LEVEL } from "../core/rules.js";
 import { phraseChunks } from "../vn/text.js";
 // 「てつこといっしょ / TETSUKO TIME」（#2454）の画面と本編との確定点。猫の状態・反応・自律行動は tetsuko-model.js。
 //
@@ -163,7 +165,9 @@ const ICONS = Object.freeze({
 });
 // 怒りのしるし（嫌がった時に頭のそばへ出す）と、火種のしるし（手帳の「なかよし」の節目）。
 const ANGER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3c0 4-2.5 6.5-6.5 6.5M14.5 3c0 4 2.5 6.5 6.5 6.5M9.5 21c0-4-2.5-6.5-6.5-6.5M14.5 21c0-4 2.5-6.5 6.5-6.5"/></svg>';
-const EMBER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12.6 6 9 8 7.6 11.6 6.3 15 8 20.5 12 21c4-.5 5.7-5.1 4.6-8.6-.6-1.4-1.6-2.4-2-3.6-.8 1.2-1.4 1.7-2.4 1.9.8-3.2.8-5.7-.2-8.2z"/></svg>';
+const BOND_REWARD_SVG = levelTrial()
+  ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 8.5 22 9.4 17 14.4 18.2 21.5 12 18 5.8 21.5 7 14.4 2 9.4 9 8.5Z"/></svg>'
+  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12.6 6 9 8 7.6 11.6 6.3 15 8 20.5 12 21c4-.5 5.7-5.1 4.6-8.6-.6-1.4-1.6-2.4-2-3.6-.8 1.2-1.4 1.7-2.4 1.9.8-3.2.8-5.7-.2-8.2z"/></svg>';
 // 専用テーマのアイコンの絵（#3213）が届いていれば絵、無ければ線の SVG。
 const icon = name => {
   const art = tkIconUrl(name);
@@ -1165,12 +1169,13 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         for (const node of card.querySelectorAll('.tt-heart[data-opens="true"]')) node.dataset.locked = "false";
         if (outcome.levelUp) { SE.perfect?.(); } else if (outcome.gain > 0) SE.good?.();
       }, reduced ? 0 : RESULT_FILL_MS));
-      // 節目のごほうび: おみやげ（絵と名前）と、火種の節目に届いた時は火種のしるし（肉球3つは色つき、5つは火種）。
+      // 節目のごほうびは帰る時に確定するため、ここでは種類だけを示す。
+      const rewardLabel = at => levelTrial() ? (value.growth?.level >= MAX_LEVEL ? "レベル上限" : "経験値") : (at >= JOY_MAX ? "火種" : "蒼火");
       if (outcome.gifts.length || outcome.embers.length) resultTimers.push(setTimeout(() => {
         gifts.replaceChildren(...outcome.gifts.map(id => el("span.tt-result-gift", { dataset: { test: `tetsuko-result-gift-${id}` } },
           [giftNode(id), el("b", { text: BOND_GIFTS.find(item => item.id === id)?.name || "" })])),
         ...outcome.embers.map(at => el("span.tt-result-gift.tt-result-ember", { dataset: { test: `tetsuko-result-ember-${at}`, white: String(at >= JOY_MAX) } },
-          [el("i.tt-bond-mark", { "aria-hidden": "true", dataset: { mark: "ember", got: "true", white: String(at >= JOY_MAX) }, html: EMBER_SVG }), el("b", { text: at >= JOY_MAX ? "火種" : "蒼火" })])));
+          [el("i.tt-bond-mark", { "aria-hidden": "true", dataset: { mark: "ember", got: "true", white: String(at >= JOY_MAX) }, html: BOND_REWARD_SVG }), el("b", { text: rewardLabel(at) })])));
         card.dataset.gift = "1";
         SE.twinkle?.();
         if (outcome.gifts.length)
@@ -1778,7 +1783,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           const paw = el("i.tt-paw", { style: { "--f": fill.toFixed(2) }, dataset: { full: String(fill >= 1) } });
           const got = mark === "ember" ? fill >= 1 : owned.includes(mark);
           return el("span.tt-book-bond-col", [paw, el("i.tt-bond-mark", { "aria-hidden": "true", dataset: { mark, got: String(got), white: String(index === BOND_MARKS.length - 1) },
-            ...(mark === "ember" ? { html: EMBER_SVG } : {}) }, mark === "ember" ? [] : [giftNode(mark)])]);
+            ...(mark === "ember" ? { html: BOND_REWARD_SVG } : {}) }, mark === "ember" ? [] : [giftNode(mark)])]);
         }),
       ]);
       const bondDetail = () => el("div.tt-detail.tt-bond-detail", { dataset: { test: "tetsuko-book-gift-detail" } }, [

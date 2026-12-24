@@ -13,6 +13,7 @@ import { showScreen, setBg, layers, toast } from "../core/ui.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { play } from "../vn/engine.js";
 import { awardActionExp } from "../core/growth.js";
+import { levelTrial } from "../core/growth-mode.js";
 import { syncPlayTiers, openTiers, defaultTier, rememberTier, tierRecord, tierUnlockNote, TIER_HARD_GIFT } from "../core/play-tiers.js";
 
 export * from "./ch4-desert-progress.js";
@@ -179,7 +180,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
       host: host || document.getElementById("stage") || layers.screen, signal, tutorial: status.first,
       bests: before.sandboardBests, legacyBest: before.best?.rulesVersion === SANDBOARD_RULES_VERSION ? before.legacyBest : before.best,
       ...tierState(), tier: defaultTier(owner, "desert"),
-      tierNotes: tierRecord(owner, "desert").cleared.includes("hard") ? null : { hard: `クリアで火種${TIER_HARD_GIFT}` },
+      tierNotes: tierRecord(owner, "desert").cleared.includes("hard") ? null : { hard: levelTrial() ? "初クリアで経験値" : `クリアで火種${TIER_HARD_GIFT}` },
       onTier: tier => { if (current() && rememberTier(owner, "desert", tier)) save(); },
       reducedMotion: (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) || !!config.reduceShake,
       rivals,

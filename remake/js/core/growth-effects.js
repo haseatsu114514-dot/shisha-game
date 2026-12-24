@@ -65,7 +65,11 @@ export function growthChoiceIndex(s, dialogueId, line, hints, optional = false) 
 
 /** 機能付きの通常マス。旧能力由来の解放は各使用箇所のOR条件で保持する。 */
 export function growthFeature(s, key) {
-  if (levelTrial()) return levelFeature(s?.growth?.level, key);
+  if (levelTrial()) {
+    // 試遊の「本番の心得」は、縦画面でも大会の一台に一度だけ保険が効く。
+    if (key === "insurance") return growthSkill(s, "K10");
+    return levelFeature(s?.growth?.level, key);
+  }
   return growthEnabled() && Array.isArray(s?.growth?.nodes)
     && s.growth.nodes.some(id => typeof id === "string" && Object.hasOwn(NODE_BY_ID, id) && NODE_BY_ID[id].feature === key);
 }
@@ -157,10 +161,11 @@ export function bodyStaminaBonuses(s) {
   return { base: Math.floor(15 * progress), discount: .15 * progress };
 }
 
-/** 会心は実際のジャスト帯の中央2割。自動落下・教材・無効な時刻は対象にしない。 */
+/** 会心はジャスト帯の中央2割。試遊の奥義で中央4割まで広がる。自動落下・教材・加点上限はそのまま。 */
 export function growthCritical(s, error, width, { tutorial = false, automatic = false } = {}) {
-  return !tutorial && !automatic && growthSkill(s,"K15") && Number.isFinite(error)
-    && Number.isFinite(width) && width > 0 && Math.abs(error) <= width * .1 + 1e-9;
+  const halfWidth = levelTrial() && growthSkill(s, "K08") ? .2 : .1;
+  return !tutorial && !automatic && growthSkill(s, "K15") && Number.isFinite(error)
+    && Number.isFinite(width) && width > 0 && Math.abs(error) <= width * halfWidth + 1e-9;
 }
 
 /** 一つ前の確定工程の手応えだけを読む。基礎点を一台へ保存し、再評価・LOADで積み増さない。 */

@@ -1,6 +1,8 @@
 // 縦の舞台で好感度と同じ空き帯に出す。保存済みの獲得結果だけを受け取る。
 import { el } from "../../core/util.js";
 import { SE } from "../../core/audio.js";
+import { imgFileUrl } from "../../core/img-file.js";
+import { MAX_LEVEL } from "../../core/rules.js";
 import { levelTrial } from "../../core/growth-mode.js";
 import { levelRewards } from "../../core/level-skills.js";
 import { bump, calmFx, flyHidane, hidaneIcon, igniteOn, reducedMotion } from "../../daily/growth-fx.js";
@@ -13,7 +15,10 @@ function trialReward(notice) {
   const growth = `能力${stats.length}項目アップ`;
   const learned = skills.length === 1 ? skills[0].name : `スキル${skills.length}件習得`;
   let title, reward;
-  if (skills.length) {
+  if (notice.to === MAX_LEVEL && skills.length) {
+    title = "奥義習得";
+    reward = skills.at(-1).name;
+  } else if (skills.length) {
     title = stats.length ? growth : "スキル習得";
     reward = learned;
   } else if (labels.length === 2) {
@@ -64,6 +69,13 @@ export function meterBand({ art, title, name, label, meter }) {
   ]);
 }
 
+function minigameBand({ name, xp }) {
+  return meterBand({
+    art: el("img.vt-exp-icon", { src: imgFileUrl("ui/awards/reward-exp-gold.webp"), alt: "" }),
+    title: "BONUS!!", name, label: `経験値 ＋${xp}`,
+  });
+}
+
 function masteryBand({ name, level, before, total, delta, packageArt }) {
   const stars = Array.from({ length: total }, (_, i) =>
     el("i", { text: i < level ? "★" : "☆", class: i < level ? i < before ? "lit" : "lit new" : "",
@@ -98,14 +110,16 @@ function flyToMenu(card, fires) {
 export function playRewardCard(host, notice, { onEnd }) {
   const level = notice.kind === "level";
   if (level && levelTrial()) notice = trialReward(notice);
-  const special = level ? notice.milestone : notice.level === notice.total;
+  const minigame = notice.kind === "minigame";
+  const special = level ? notice.milestone : !minigame && notice.level === notice.total;
   const label = level
     ? `レベルアップ Lv.${notice.from} → Lv.${notice.to} ${notice.text || (notice.capped ? "火種は受け取り済み" : "")}`
+    : minigame ? `${notice.text}　経験値 ＋${notice.xp}`
     : `${notice.name} 熟練度アップ ${notice.delta > 0 ? "+" + notice.delta : ""} 星${notice.level} / ${notice.total}${special ? " 最大" : ""}`;
   const card = el("div.vt-reward.vt-ink-card", {
     class: special ? "special" : "", role: "status", "aria-label": label,
     dataset: { test: `vt-${notice.kind}-reward`, kind: notice.kind },
-  }, [level ? el("div.vt-ink-band", { "aria-hidden": "true" }, levelArt(notice)) : masteryBand(notice)]);
+  }, [level ? el("div.vt-ink-band", { "aria-hidden": "true" }, levelArt(notice)) : minigame ? minigameBand(notice) : masteryBand(notice)]);
   // 数字か最初の新しい星が出た時に一度だけ鳴らす。覆いの裏で音だけを先に進めない。
   let sounded = false;
   const sound = () => {

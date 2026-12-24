@@ -1,6 +1,6 @@
 // ?trial=skills : 通常の地図・会話・育成タブで、次の一回の交流から習得を試せる状態。
 import { enterEphemeralState, newState } from "../core/state.js";
-import { ensureGrowth, totalExpFor } from "../core/growth.js";
+import { ensureGrowth, totalExpFor, MAX_LEVEL } from "../core/growth.js";
 import { AFFINITY_RANK_PTS } from "../core/stats.js";
 import { clearScreen } from "../core/ui.js";
 import { setupHooks, NIGHT_EVENTS } from "../chapters/ch1.js";
@@ -27,8 +27,10 @@ export function openLevelTrial() {
   const restore = enterEphemeralState(s);
   const g = ensureGrowth(s);
   g.firsts.people = friends;
-  g.xp = g.settledXp = totalExpFor(4) - 10;
-  g.level = 3;
+  // &level=49 や &level=98 で次の節目の直前から試せる。通常の進行や保存には持ち込まない。
+  const level = Number(new URLSearchParams(location.search).get("level"));
+  g.level = Number.isInteger(level) && level >= 1 && level <= MAX_LEVEL ? level : 3;
+  g.xp = g.settledXp = g.level === MAX_LEVEL ? totalExpFor(MAX_LEVEL) : totalExpFor(g.level + 1) - 10;
   ensureGrowth(s);
   setupHooks();
   clearScreen();
