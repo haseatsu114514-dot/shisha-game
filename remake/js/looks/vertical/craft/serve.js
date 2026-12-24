@@ -64,6 +64,6 @@ export function servingScene(cs, image, serving) {
       el("i.vtc-serve-plinth"),
       image,
     ]),
-    (serving && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
+    (serving && cs.practiceKind !== "versus" && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
   ]);
 }

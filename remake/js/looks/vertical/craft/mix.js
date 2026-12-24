@@ -194,7 +194,9 @@ export const mixView = {
         const live = panel.craftStep;
         if (!live) return;
         if (!rows.length) {
-          const craft = usesCraftEquipment(sessionAtBench(bench));
+          const cs = sessionAtBench(bench);
+          const craft = usesCraftEquipment(cs);
+          const versus = cs?.practiceKind === "versus";
           baseSource = live.base;
           if (baseSource) {
             baseButton = control(baseSource);
@@ -218,13 +220,23 @@ export const mixView = {
             const family = categoryFamily[DB.flavorById[id]?.category];
             const families = [...new Set([...(f ? [f.family, ...f.also] : family ? [family] : []), ...(id === "double_apple" ? ["fruit"] : [])])];
             const name = f?.full || row.info.label;
+            const label = el("span.vtc-leaf-name", { text: name });
+            if (versus && f?.fullParts.length > 1) {
+              label.replaceChildren(...f.fullParts.map(text => el("span", { text })));
+            }
             const pack = packageCrop(id);
             const badge = el("b.vtc-leaf-grams");
             const tile = el("button.vtc-leaf", { type: "button", "aria-label": [`${name}を選んで1g入れる`, ...families.map(key => GENRES[key].name)].join("、"), "aria-pressed": "false",
-              dataset: { test: "vt-mix-select-" + id } }, [pack, el("span.vtc-leaf-name", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
-            const info = control(row.info);
+              dataset: { test: "vt-mix-select-" + id } }, [pack, label, el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
+            const info = versus ? el("span.vtc-vs-flavor") : control(row.info);
             const caption = el("span.vtc-mix-caption", [el("strong", { text: row.info.label.trim() })]);
-            info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
+            if (versus) {
+              info.append(caption);
+              if (cs.effectiveIds.includes(id)) {
+                tile.dataset.effective = "true";
+                tile.setAttribute("aria-label", `${name}を選んで1g入れる。2g以上で有利`);
+              }
+            } else info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
             const stockText = row.stock.replace(/^残り/, "手持ち ");
             const leaf = DB.flavorById[id];
             // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）。洞察3段か、盤の「葉の熱の向き」があれば★1から
@@ -232,7 +244,7 @@ export const mixView = {
             if (level === 5) tile.append(el("span.vt-master-mark", { text: "MASTER" }));
             const heatKnown = level >= 2 || heatInsight;
             const help = [stockText, craft && heatKnown && heatPreference(leaf?.heat_tolerance) + "向き"].filter(Boolean).join(" · ");
-            if (help) caption.append(el("small", { text: help }));
+            if (help && !versus) caption.append(el("small", { text: help }));
             const minus = control(row.minus, true), plus = control(row.plus, true);
             const color = flavorColor(id);
             const segment = el("i", { style: { background: color } });
@@ -283,6 +295,7 @@ export const mixView = {
           if (item.shownAmount !== amount) {
             item.shownAmount = amount;
             const weight = parseFloat(amount);
+            if (item.tile.dataset.effective) item.tile.toggleAttribute("data-active", weight >= 2);
             setText(item.amount, amount);
             setText(item.badge, weight ? String(weight) : "");
             item.segment.style.width = (weight * 100 / cap) + "%";

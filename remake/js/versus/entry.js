@@ -1,0 +1,247 @@
+// タイトルと選択画面は、作業台や会話のデータが届く前から操作できる。
+import { installPressFeel } from "../looks/vertical/press-feel.js";
+import { el } from "../core/util.js";
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
+import { graphicIntro } from "../vn/intro-graphic.js";
+import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
+import { FINAL, RIVALS, FLAVORS, freshProgress, loadProgress, saveProgress, level, levelGain,
+  nextOpponent, completeMatch } from "./rules.js";
+
+const root = document.getElementById("versus");
+let progress = loadProgress();
+const art = id => graphicIntro(id, "vertical-poster");
+const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
+  onclick: () => { sound("confirm"); onclick(); } });
+const hasFlavor = rival => progress.flavors.includes(rival.weakness);
+// 作業台の読込中から鳴らせるよう、選択画面の3音だけを先に用意する。
+const sounds = {};
+for (const name of ["cursor", "confirm", "enter"]) {
+  const effect = new Audio("../assets/audio/se/versus/" + name + ".mp3");
+  effect.volume = name === "enter" ? .62 : .35;
+  sounds[name] = effect;
+}
+function sound(name) {
+  const effect = sounds[name];
+  effect.currentTime = 0;
+  effect.play().catch(() => {}); // 消音や再生制限で選択を止めない。
+}
+const title = root.querySelector(".sv-title");
+title.onclick = () => { sound("confirm"); choose(); };
+title.focus({ preventScroll: true });
+
+// Xのアプリ内では上下のバーで見える高さが変わる。表示設定はこのページ内だけで使う。
+const html = document.documentElement;
+function resize() {
+  const viewport = window.visualViewport;
+  if (viewport && viewport.scale === 1) html.style.setProperty("--sv-visible", viewport.height + "px");
+}
+resize();
+window.visualViewport?.addEventListener("resize", resize);
+const sizes = root.querySelectorAll("[data-size]");
+for (const button of sizes) button.onclick = () => {
+  sound("cursor");
+  html.dataset.vsSize = button.dataset.size;
+  for (const option of sizes) option.setAttribute("aria-pressed", String(button === option));
+  title.focus({ preventScroll: true });
+};
+installPressFeel(root);
+
+function show(...nodes) {
+  root.replaceChildren(...nodes);
+  root.hidden = false;
+}
+
+function card(rival, select) {
+  const cleared = progress.defeated.includes(rival.id);
+  const button = el("button.sv-rival", {
+    type: "button", dataset: { rival: rival.id }, disabled: cleared,
+    style: { "--scene": `url("${new URL(art(rival.id).background, document.baseURI)}")` },
+    onclick: () => select(rival),
+  }, [
+    el("span.sv-face", [el("img", { src: art(rival.id).portrait, alt: "" })]),
+    el("span.sv-label", [el("b", rival.name), el("small", rival.shop)]),
+    cleared ? el("strong.sv-cleared", "撃破") :
+      hasFlavor(rival) && el("strong.sv-effective", FLAVORS[rival.weakness] + "が効く"),
+  ]);
+  return button;
+}
+
+function choose() {
+  let selected = nextOpponent(progress);
+  if (!selected) return finish();
+  const final = selected.id === FINAL.id;
+  const grid = el("div.sv-grid", RIVALS.map(rival => card(rival, select)));
+  const last = el("div.sv-final", { class: final ? "open" : "" }, final
+    ? [el("img", { src: art(FINAL.id).portrait, alt: "" }), el("small", "FINAL"), el("b", FINAL.name)]
+    : [el("small", "FINAL"), el("b", "？？？"), el("span", "4人撃破で解放")]);
+  const hint = el("div.sv-hint", { "aria-live": "polite" });
+  const go = el("button.vt-a.hot", {
+    type: "button", "aria-label": "勝負する", onclick: () => battle(selected),
+  }, [el("span.vt-a-t", "勝負")]);
+  const directions = ["up", "left", "right", "down"];
+  const pad = el("div.vt-dpad", { role: "group", "aria-label": "十字キー" },
+    directions.map((dir, i) => el("button.vt-dp.vt-dp-" + dir, {
+      type: "button", "aria-label": ["上","左","右","下"][i], dataset: { dir },
+      onclick: () => move(dir), html: '<svg class="vt-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l8 13H4z" fill="currentColor"/></svg>',
+    })));
+  const open = RIVALS.filter(r => !progress.defeated.includes(r.id));
+  const player = el("div.sv-player", { "aria-hidden": "true" }, [
+    el("img", { src: art("hajime").portrait, alt: "" }),
+  ]);
+  function move(dir) {
+    if (open.length < 2) return;
+    // 横なら同じ行、縦なら同じ列へ。撃破済みなら残った相手へ巡回する。
+    const i = RIVALS.indexOf(selected);
+    const adjacent = RIVALS[i ^ (dir === "left" || dir === "right" ? 1 : 2)];
+    const delta = dir === "up" || dir === "left" ? -1 : 1;
+    select(open.includes(adjacent) ? adjacent : open[(open.indexOf(selected) + delta + open.length) % open.length]);
+  }
+  for (const key of pad.children) {
+    key.disabled = open.length < 2;
+    key.classList.toggle("live", !key.disabled);
+  }
+  pad.classList.toggle("idle", open.length < 2);
+  const controls = el("div.sv-pad", [pad, player, go]);
+  function select(rival, audible = true) {
+    if (audible) sound("cursor");
+    selected = rival;
+    player.dataset.side = RIVALS.indexOf(rival) % 2 === 0 ? "left" : "right";
+    for (const button of grid.children) button.setAttribute("aria-pressed", String(button.dataset.rival === rival.id));
+    const guest = rival.judges[2];
+    hint.replaceChildren(
+      el("div.sv-icon", [el("img", {
+        class: final ? "sv-doctor" : "vs-regular", alt: "",
+        src: final ? art(rival.id).portrait : mobUrl(guest.idle),
+      })]),
+      el("div", [
+        el("small", final ? rival.name : "常連・" + guest.name),
+        el("p", rival.hint),
+      ]),
+      el("strong", final ? "審査員は4人の店主" : "勝利報酬　" + FLAVORS[rival.reward]),
+    );
+  }
+  select(selected, false);
+  const menu = el("section.sv-select", [
+    el("header", [el("h1", { "aria-label": "対戦相手を選べ", text: "BOSS SELECT" }), el("span", ["はじめ ", el("b", "Lv." + level(progress.xp))])]),
+    grid, last, hint, controls,
+  ]);
+  menu.onkeydown = event => {
+    const dir = event.key.replace("Arrow", "").toLowerCase();
+    if (directions.includes(dir)) {
+      event.preventDefault();
+      move(dir);
+      go.focus({ preventScroll: true });
+    } else if (event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      if (!event.repeat) go.click();
+    }
+  };
+  show(menu);
+  go.focus({ preventScroll: true });
+}
+
+let ready;
+function prepare() {
+  const src = window.SUIEN_BUILD === "dev" ? "./game.js" : "../bundle/versus.js";
+  return ready ??= Promise.all([import(src), withMinigameStyles("versus", null, undefined, 25000)])
+    .then(async ([game]) => { await game.init(); return game; });
+}
+
+function failed(error) {
+  console.error(error);
+  show(el("section.sv-error", [el("p", "勝負を続けられませんでした。通信を確認してください。"),
+    action("読み直す", () => location.reload())]));
+}
+
+// 店主が飛び込んでから店へ。演出中も本体の読込を続け、タップで先へ進める。
+function entrance(rival) {
+  const final = rival.id === FINAL.id;
+  const poster = art(rival.id);
+  const stage = el("button.sv-stage", {
+    type: "button", dataset: { rival: rival.id },
+    style: { "--scene": `url("${new URL(poster.background, document.baseURI)}")` },
+    "aria-label": rival.shop + "　" + rival.name + "　演出をとばす",
+  }, [
+    el("span.sv-rush"),
+    el("span.sv-no", final ? "FINAL STAGE" : "STAGE 0" + (progress.defeated.length + 1)),
+    el("img", { src: poster.portrait, alt: "" }),
+    el("span.sv-name", [el("small", rival.shop), el("b", rival.name)]),
+  ]);
+  show(stage);
+  sound("enter");
+  stage.focus({ preventScroll: true });
+  return new Promise(resolve => {
+    const timer = setTimeout(resolve, matchMedia("(prefers-reduced-motion: reduce)").matches ? 950 : 2150);
+    stage.onclick = () => { clearTimeout(timer); resolve(); };
+  });
+}
+
+async function battle(rival, retry = false) {
+  try {
+    root.querySelectorAll("button").forEach(button => { button.disabled = true; });
+    const pending = prepare();
+    if (!retry) await entrance(rival);
+    const wait = el("div.sv-wait", { role: "status", text: "勝負の準備中…" });
+    root.append(wait);
+    const game = await pending;
+    root.hidden = true;
+    const first = progress.xp === 0;
+    const match = await game.fight(rival, progress, retry);
+    const prev = progress.xp;
+    progress = completeMatch(progress, rival, match.won, match.mix);
+    const saved = saveProgress(progress);
+    await game.announce(rival, match, first);
+    result(rival, match, prev, saved);
+  } catch (error) { failed(error); }
+}
+
+function result(rival, match, prev, saved) {
+  const { won, runoff, score, playerVotes, rivalVotes, burnt } = match;
+  const next = nextOpponent(progress);
+  const up = level(prev) < level(progress.xp);
+  const hint = won ? (!next ? "最後の一台をカードに残そう" : next.id === FINAL.id
+    ? "最後の相手が現れた！　4人の味を持っていこう" : hasFlavor(next)
+      ? next.name + "の店では" + FLAVORS[next.weakness] + "を2g以上入れてみよう" : "次は別の店の常連の話を聞いてみよう")
+    : burnt ? "次は温度を上げすぎず、虹の中を狙おう" : rival.id === FINAL.id
+      ? "4人からもらった味を、それぞれ2g以上入れよう" : hasFlavor(rival)
+        ? FLAVORS[rival.weakness] + "を2g以上。あとは作り手の腕しだい" : rival.judges[2].preference + "が得意な店に挑むのも手だ";
+  const winner = won ? "hajime" : rival.id;
+  show(el("section.sv-result", { dataset: { result: won ? "win" : "lose" } }, [
+    el("div.sv-winner", { style: { "--scene": `url("${new URL(art(winner).background, document.baseURI)}")` } }, [
+      el("img", { src: art(winner).portrait, alt: "" }), el("h1", won ? "勝利" : "敗北"),
+    ]),
+    el("div.sv-score", [
+      el("span", "はじめ"), el("b", playerVotes + " − " + rivalVotes), el("span", rival.name),
+    ]),
+    el("p.sv-quality", (runoff ? "決選ルーレット　／　" : "") + (burnt ? "焦げてしまった…" : "一台の出来　" + Number(score.toFixed(1)) + "点")),
+    won && el("strong.sv-prize", rival.reward ? FLAVORS[rival.reward] + " を手に入れた！" : "全員撃破！"),
+    el("div.sv-exp", [
+      el("b", "経験値 ＋" + (progress.xp - prev)), el("span", "Lv." + level(progress.xp) + (up ? "  ↑" : "")),
+      el("progress", { max: 100, value: level(progress.xp) === 9 ? 100 : progress.xp % 100 }),
+      up && el("small", levelGain(progress.xp)),
+    ]),
+    el("p.sv-tip", hint),
+    !saved && el("small", "この端末では進行を保存できません"),
+    el("footer", won ? [action(next ? "次の相手へ" : "記念カードへ", choose)] :
+      [action("もう一回", () => battle(rival, true)), action("相手を変える", choose, "sv-back")]),
+  ]));
+}
+
+async function finish() {
+  try {
+    const { showCard } = await import("./card.js");
+    show(await showCard(progress, () => {
+      progress = freshProgress(progress.clears);
+      saveProgress(progress);
+      choose();
+    }));
+  } catch (error) { failed(error); }
+}
+
+// 入口を描いてから裏で準備。失敗表示は対戦を始める時だけにする。
+for (const rival of RIVALS) {
+  const { portrait, background } = art(rival.id);
+  for (const url of [portrait, background, mobUrl(rival.judges[2].idle)]) new Image().src = url;
+}
+if (title.dataset.start === "pending") title.click();
+requestAnimationFrame(() => prepare().catch(() => {}));

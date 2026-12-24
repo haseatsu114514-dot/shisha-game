@@ -1,0 +1,29 @@
+#versus .sv-card h1 {
+  font-size: 7cqw;
+  font-weight: 900;
+  transform: skew(-8deg);
+  text-shadow: .08em .1em #982032;
+}
+#versus .sv-card canvas {
+  align-self: center;
+  width: min(90cqw, 52cqh);
+  height: auto;
+  aspect-ratio: 1;
+  border: 2px solid var(--paper);
+  box-shadow: 0 .8cqh 2.4cqh #02071299;
+  margin-block: .6cqh;
+}
+#versus .sv-card p {
+  display: grid;
+  align-content: center;
+  font-size: max(13px, 3.65cqw);
+  min-height: 2.8em;
+  color: var(--yellow);
+}
+#versus .sv-card a { display: block; color: var(--paper); }
+#versus .sv-card-reset {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: .27em;
+  font-size: max(16px, 4.4cqw);
+}

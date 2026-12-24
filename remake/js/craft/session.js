@@ -294,7 +294,8 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   }
   // レッスンも大会と同じ暫定ランクを表示。配合だけの接客と、前工程を補う単工程ドリルは総合を捏造しない。
   const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2", "care3"].includes(id));
-  if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
+  // 水煙VSは3工程の実点から投票を決める。本編の総合ランクは併記しない。
+  if (cs.mode !== "drill" && cs.practiceKind !== "versus" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true, direct });
     root.craftRank = bench.rankHud.state;
     const query = globalThis.location?.search;
@@ -554,6 +555,8 @@ export async function explainTutorialStep(cs, id, panelId = id) {
 const stepIntroOff = () => { try { return globalThis.localStorage?.getItem("suien_step_intro") === "off"; } catch { return false; } };
 
 export async function explainStepOnce(cs, id, panelId = id, { hasRegulation = false } = {}) {
+  // 単体ページの説明は一台ごとに完結させ、本編の既読設定を読み書きしない。
+  if (cs.practiceKind === "versus") return explainTutorialStep(cs, id, panelId);
   const b = bench, owner = state;
   const current = () => bench === b && state === owner && benchRoot(cs) === b?.root && b.panel.dataset.step === panelId;
   if (!current()) return false;

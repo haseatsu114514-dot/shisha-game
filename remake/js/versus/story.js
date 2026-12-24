@@ -1,0 +1,325 @@
+// 水煙VSの短い掛け合い。話者、本文、表情の順。常連は店ごとの三人目（別の味を待っている人）。
+import { bgUrl, displayName, portraitInfo } from "../core/data.js";
+import { el } from "../core/util.js";
+import { loadVnFonts } from "../core/vn-fonts.js";
+import { createFrame, icon } from "../looks/vertical/frame.js";
+import { accentOf } from "../looks/vertical/talk.js";
+import { dialoguePages } from "../vn/layout.js";
+import { formatHtml, visibleLength } from "../vn/text.js";
+import { createTypedHtml } from "../vn/typed-html.js";
+import { bodyAxis } from "../looks/vertical/body-axis.js";
+import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
+
+const scenes = {
+  naru: {
+    intro: [
+      ["naru", "よう、はじめ。今日は客の顔じゃねえな", "smile"],
+      ["hajime", "なるさんに、勝ちに来ました"],
+      ["regular", "ねえ、たまにはスーッとするの吸いたいんだけど"],
+      ["naru", "わりい。うち、甘いのばっかりなんだよ", "sad"],
+      ["regular", "知ってる。毎日吸ってるから"],
+      ["hajime", "（スーッとする味、か……）"],
+    ],
+    win: [
+      ["naru", "……負けた。もう一口くれよ、どこで差がついた？", "surprise"],
+      ["naru", "バニラ、持ってけ。フルーツに乗せたら、うまいぞ", "smile"],
+    ],
+    loss: [
+      ["naru", "まだまだ。何度でも来いよ、また並べようぜ", "smile"],
+      ["hajime", "（次は、俺の一台が選ばれるように）"],
+    ],
+  },
+  ageha: {
+    intro: [
+      ["ageha", "ハジメっち！ え、勝負？ いいよ、今日の感じで作るし", "smile"],
+      ["regular", "店長、フルーツにさ、アイスのせたくない？"],
+      ["ageha", "わかる！ でもアイス、うちが全部食べた！", "surprise"],
+      ["regular", "味の話だよ"],
+      ["hajime", "（アイスみたいな甘さ……）"],
+    ],
+    win: [
+      ["ageha", "うそ、ハジメっちの勝ち？ ……うち、ちょっと悔しいかも", "sad"],
+      ["ageha", "マンゴーあげる！ りんごの人に吸わせて、びっくりさせよ？", "smile"],
+    ],
+    loss: [
+      ["ageha", "うちの勝ちー！ でもさ、途中までマジでやばかったよ？", "smile"],
+      ["hajime", "（途中から、何があったんだ）"],
+    ],
+  },
+  adam: {
+    intro: [
+      ["adam", "……来たな、はじめ。煙には、二種類ある", "serious"],
+      ["hajime", "ダブルアップルと、それ以外ですよね"],
+      ["adam", "先に言うな", "surprise"],
+      ["regular", "あの……たまには、りんご以外の果物も吸いたいです"],
+      ["adam", "ダブルアップルだ", "intense"],
+      ["regular", "りんごですよね、それ"],
+      ["adam", "二つある", "smile"],
+      ["hajime", "（ひとつも聞いてない……）"],
+    ],
+    win: [
+      ["adam", "参った。りんごの負けではない、俺の負けだ", "serious"],
+      // 年齢の注意はスキップでも切り離されないよう、はじめの返事を同じコマに出す。
+      ["adam", "持っていけ。良い子にも悪い子にも、ダブルアップルだ", "smile", "ここ、二十歳からの店ですよ"],
+      ["adam", "大人も、誰かの子だ"],
+      ["hajime", "……ちょっと、いい話みたいになってる"],
+    ],
+    loss: [
+      ["adam", "悪くない。だが、りんごが足りん", "serious"],
+      ["hajime", "（足りないの、りんごなんだ……）"],
+    ],
+  },
+  minto: {
+    intro: [
+      ["minto", "指名ありがとっ♡ ……で、負ける準備はできた？", "wink"],
+      ["hajime", "できてません"],
+      ["regular", "涼しいのもいいが、今日は濃いのが吸いたいねえ"],
+      ["minto", "じゃあ、ミント二倍にするね♡", "smile"],
+      ["regular", "濃いって、そういうことかい？"],
+      ["hajime", "（濃いやつ……。あの人の、あれか）"],
+    ],
+    win: [
+      ["minto", "えーっ、はじめくんの勝ち？ ……悔しいけど、おかわりしたい♡", "surprise"],
+      ["minto", "ミント、あげる。甘いのに飽きた人に、よく効くんだよ？", "wink"],
+    ],
+    loss: [
+      ["minto", "みんとの勝ちっ♡ また指名してくれるよね？", "smile"],
+      ["hajime", "（次は、勝って帰る）"],
+    ],
+  },
+  dr_charcoal: {
+    intro: [
+      ["dr_charcoal", "やあ、逢縁くん。四人ぶんの勝負、全部見せてもらったよ", "smile"],
+      ["naru", "俺らも見に来たぜ。票は、甘くねえからな", "serious"],
+      ["ageha", "うちのマンゴー、入れてくれるよね？", "smile"],
+      ["minto", "みんとのミントが先でしょ♡", "wink"],
+      ["adam", "ダブルアップルだ", "intense"],
+      ["hajime", "（……全部入れろってことか）"],
+      ["dr_charcoal", "ちなみに、その道具。それ作ったの、俺だもん"],
+    ],
+    win: [
+      ["dr_charcoal", "私の負けだ。いい熱だったよ、逢縁くん", "smile"],
+      ["dr_charcoal", "今の一台、もう一度最初から測らせてくれないか", "serious"],
+      ["hajime", "今日はもう、閉店です"],
+    ],
+    loss: [
+      ["dr_charcoal", "惜しい。あと少しで、いい記録が取れたのに", "serious"],
+      ["hajime", "（記録じゃなくて、勝ちに来たんだ）"],
+    ],
+  },
+};
+
+export function intro(rival, { first, hasWeakness }) {
+  const lines = scenes[rival.id].intro.slice();
+  if (hasWeakness && rival.weakness) lines[lines.length - 1] = ["hajime", "（それなら、もう持ってる）"];
+  if (first) lines.push(
+    ["pakki", "はじめての勝負ですねッ！ 作り方は、ボクが教えますよ〜♪", "smile"],
+    ["pakki", "4つだけ覚えれば、もう一台できちゃいますッ！", "excited"],
+  );
+  return play(rival, lines);
+}
+
+export function beforeVote(rival) {
+  return play(rival, [
+    ["pakki", "できあがりですッ！ あとは、常連さんが選びますよ〜♪", "smile"],
+    ["pakki", "票が多いほうの勝ちですッ！", "excited"],
+  ]);
+}
+
+export function outro(rival, { won, first }) {
+  const lines = scenes[rival.id][won ? "win" : "loss"].slice();
+  if (first && won) lines.push(["pakki", "勝ちましたッ！ もらった味は、次の店で使えますよ〜♪", "excited"]);
+  if (first && !won) lines.push(
+    ["pakki", "負けちゃいましたね〜♪ でも、経験値は入ってますッ！", "smile"],
+    ["pakki", "次は、少し楽になりますよ。もう一回いきますかッ！", "excited"],
+  );
+  return play(rival, lines);
+}
+
+// 日常の会話と同じ立ち位置（vertical/talk.js）。足元を画面高の138%、身長を118%基準にする。
+function actor(speaker, face, rival) {
+  // はじめの視点で進める。自分の台詞では直前の相手を画面に残す。
+  if (speaker === "hajime") return null;
+  if (speaker === "regular") return el("img.vt-actor.vs-regular", { src: mobUrl(rival.judges[2].idle), alt: "" });
+  const info = portraitInfo(speaker, face);
+  const img = el("img", { src: info.src, alt: "" });
+  // EDENだけ、同じ立ち絵に帽子を重ねる。呼吸・表情差分の動きにも一緒についていく。
+  const santa = rival.id === "adam" && speaker === "adam" && info.style === "new";
+  const pose = santa ? el("span.vs-santa", { dataset: { face: info.face } }, [img]) : img;
+  pose.classList.add("vt-actor");
+  pose.dataset.id = speaker;
+  if (speaker !== "pakki") {
+    const height = 118 * (1 + (info.scale - 1) * .6) / info.h;
+    pose.style.height = height + "%";
+    pose.style.top = 138 - height * (1 - info.b) + "%";
+    img.onload = () => {
+      pose.style.setProperty("--axis", -bodyAxis(img, info.ax) * 100 + "%");
+      if (santa) pose.append(el("i.vs-santa-cap", { "aria-hidden": "true" }, [el("i")]));
+    };
+  }
+  return pose;
+}
+
+// 本編の設定や既読・セーブには触れず、LOGはこの店で読んだ行だけ。速度はページを閉じるまで保持。
+const speed = { text: 1, auto: 1 };
+function speedSetting(label, key) {
+  const row = el("div.vs-speeds", { role: "group", "aria-label": label });
+  ["ゆっくり", "ふつう", "はやい"].forEach((value, i) => row.append(el("button.vt-chip", {
+    type: "button", text: value, "aria-pressed": String(speed[key] === i),
+    onclick() {
+      speed[key] = i;
+      for (const button of row.children) button.setAttribute("aria-pressed", String(button === this));
+    },
+  })));
+  return el("div", [el("b", label), row]);
+}
+
+function showSheet(frame, log, resume) {
+  const rows = el("div.vt-rows", log
+    ? log.map(([name, line]) => el("p", [el("b", name), line]))
+    : [speedSetting("文字速度", "text"), speedSetting("AUTOの速度", "auto")]);
+  const sheet = el("dialog.vt-sheet", [
+    el("header", [el("span", log ? "会話ログ" : "会話の設定"),
+      el("button", { text: "閉じる", onclick: () => sheet.close() })]), rows,
+  ]);
+  sheet.onclose = () => { sheet.remove(); resume(); };
+  frame.root.append(sheet);
+  sheet.showModal();
+  if (log) rows.scrollTop = rows.scrollHeight;
+}
+
+async function play(rival, lines) {
+  const regular = rival.judges[2];
+  const cast = lines.map(([speaker, , face]) => actor(speaker, face, rival));
+  const frame = createFrame({ a: advance, tapPicture: advance, tapTelop: advance, chip });
+  const actors = el("div.vt-actors.vs-story-stage");
+  const name = el("div.vt-name");
+  const text = el("p.vt-text", { "aria-live": "polite" });
+  const write = createTypedHtml(text);
+  const reply = el("div.vs-story-reply");
+  const next = el("i.vt-next", { "aria-hidden": "true" });
+  const glass = el("div.vt-glass", [text, reply, next]);
+  const bg = bgUrl(rival.bg);
+  frame.setAmbient(bg);
+  frame.setHud("place", { place: rival.shop });
+  frame.setPad({ a: { face: "next" } });
+  frame.buttonA.classList.add("vs-story-next");
+  frame.buttonA.autofocus = true;
+  frame.picture.dataset.kind = "stage";
+  frame.picture.append(el("div.vt-bgimg", { style: { backgroundImage: 'url("' + bg + '")', backgroundPosition: "center" } }));
+  if (rival.id === "adam") frame.picture.append(el("span.vs-story-lights", { "aria-hidden": "true" }));
+  frame.picture.append(actors);
+  frame.telop.classList.add("vs-story-lines");
+  frame.telop.append(name, glass);
+  frame.root.hidden = false;
+  frame.root.dataset.scene = "vn";
+  const dialog = el("dialog.vs-story", { "aria-label": rival.shop }, [frame.root]);
+  const log = [];
+  let i = -1, pages = [], auto = false, timer, typing, html, length;
+
+  function controls() {
+    frame.setChips([
+      { id: "vn-log", icon: "log", label: "LOG" },
+      { id: "vn-auto", icon: "auto", label: "AUTO", on: auto },
+      { id: "vn-skip", icon: "skip", label: "SKIP" },
+      { id: "vn-config", icon: "gear", label: "設定" },
+    ]);
+    frame.chips.querySelector('[data-id="vn-skip"]').classList.add("vs-story-skip");
+  }
+  function chip(id) {
+    if (id === "vn-skip") return dialog.close();
+    if (id === "vn-auto") {
+      auto = !auto;
+      controls();
+      return schedule();
+    }
+    complete();
+    clearTimeout(timer);
+    showSheet(frame, id === "vn-log" ? log : null, schedule);
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (auto && !next.hidden) timer = setTimeout(render, (1050 + length * 40) * [1.5, 1, .6][speed.auto]);
+  }
+  function complete() {
+    cancelAnimationFrame(typing);
+    write(html, length);
+    next.hidden = false;
+    schedule();
+  }
+  function advance() {
+    if (auto) { auto = false; controls(); clearTimeout(timer); }
+    if (next.hidden) complete();
+    else render();
+  }
+  function render() {
+    if (!pages.length) {
+      if (++i === lines.length) return dialog.close();
+      const [speaker, line, , answer] = lines[i];
+      const label = speaker === "regular" ? regular.name : displayName(speaker);
+      const thought = line.startsWith("（");
+      const current = actors.lastElementChild;
+      const incoming = cast[i];
+      if (!incoming) {
+        current?.classList.add("hush");
+      } else {
+        if (current?.dataset.id === speaker) {
+          incoming.classList.add("hop");
+          current.remove();
+        } else {
+          if (current) {
+            current.classList.add("leave");
+            setTimeout(() => current.remove(), 450);
+          }
+          incoming.classList.add("enter");
+          requestAnimationFrame(() => requestAnimationFrame(() => incoming.classList.remove("enter")));
+        }
+        actors.append(incoming);
+        frame.setAccent(speaker === "regular" ? "#81c8ff" : accentOf(speaker));
+      }
+      name.classList.toggle("thought", thought);
+      name.innerHTML = thought ? icon("think") : "";
+      name.append(el("b", label));
+      glass.dataset.kind = thought ? "thought" : "say";
+      log.push([label, line]);
+      reply.replaceChildren();
+      if (answer) {
+        reply.append(el("b", "はじめ"), answer);
+        log.push(["はじめ", answer]);
+      }
+      pages = dialoguePages(line, "", text);
+    }
+    html = formatHtml(pages.shift().text);
+    length = visibleLength(html);
+    next.hidden = true;
+    const start = performance.now();
+    function tick() {
+      const shown = Math.floor((performance.now() - start) / [46, 26, 12][speed.text]);
+      if (shown >= length) return complete();
+      write(html, shown);
+      typing = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  controls();
+  dialog.onkeydown = event => {
+    event.stopPropagation();
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || frame.root.querySelector("dialog[open]")) return;
+    const nextKey = ["Enter", " "].includes(event.key) && !event.target.closest("button");
+    if (nextKey || event.key.toLowerCase() === "z") { event.preventDefault(); advance(); }
+  };
+  await loadVnFonts().catch(() => {});
+  document.body.append(dialog);
+  try {
+    await new Promise(resolve => {
+      dialog.onclose = resolve;
+      dialog.showModal();
+      render();
+    });
+  } finally {
+    clearTimeout(timer);
+    cancelAnimationFrame(typing);
+    dialog.remove();
+  }
+}

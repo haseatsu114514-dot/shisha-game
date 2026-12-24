@@ -53,7 +53,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const grade = round === finalRound ? finalGrade(craft) : null;
   const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
   const motion = !still;
-  const noun = regulars ? "常連" : "審査員";
+  const noun = regulars ? regulars.noun || "常連" : "審査員";
 
   // ゲージの長さの基準。序盤は短く、出そろうほど伸びる（首位が最後に端まで届く）。
   const finalScore = id => initialScore(id) + gifts.reduce((sum, { to }) => sum + (to.find(gift => gift.id === id)?.points || 0), 0);
@@ -76,7 +76,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       // 最終評価だけの試合（FVO）は票が一度きりなので、回の目盛りを出さない。
       el("span.ballot-round", { dataset: { round: String(round) } }, [
         finalOnly ? null : el("i.ballot-round-pips", { "aria-hidden": "true" }, ROUNDS.slice(0, finalRound).map((_, i) => el(i < round ? "b.on" : "b"))),
-        regulars ? "常連の投票" : round === finalRound ? ROUNDS.at(-1) : ROUNDS[round - 1],
+        regulars ? noun + "の投票" : round === finalRound ? ROUNDS.at(-1) : ROUNDS[round - 1],
       ].filter(Boolean)),
     ]),
   ]);
@@ -258,6 +258,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     const { text, kind } = nextLabel();
     setStep(text);
     step.dataset.kind = kind;
+    if (regulars?.autoAdvanceMs) commentTimer = setTimeout(advance, regulars.autoAdvanceMs);
   }
 
   async function showVotes() {
@@ -346,6 +347,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     for (const flight of [...flights]) flight.cancel();
   }
   function advance() {
+    clearTimeout(commentTimer);
     if (phase === "portrait") { showVotes(); return; }
     if (phase === "vote") { hurry(); settleVotes(); return; }
     if (++index === gifts.length) finish();

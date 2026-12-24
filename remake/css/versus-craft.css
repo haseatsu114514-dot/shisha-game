@@ -1,0 +1,43 @@
+/* 水煙VSの棚は最大7種類。勝ち取った葉も一目で選べるよう、横送りせず2段に収める。 */
+.vtc[data-step="mix"] .vtc-mix-controls { grid-template-rows: minmax(0,1fr) auto; }
+.vtc[data-step="mix"] :is(.vtc-genres, .vtc-mix-arrow, .vtc-leaf-tags) { display: none; }
+.vtc[data-step="mix"] .vtc-leaves[data-overflow] {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  grid-auto-rows: minmax(0,1fr);
+  --shelf-gap: calc(.3 * var(--u));
+  --package-height: 65%;
+}
+.vtc[data-step="mix"]:has(.vtc-leaf:nth-child(5)) { --cp: calc(28.2 * var(--u)); }
+.vtc[data-step="mix"] :is(.vtc-leaf, .vtc-vs-flavor, .vtc-mix-summary, .vtc-mix-list button, .vtc-mix-ok) {
+  font-size: max(12px, calc(1.36 * var(--u)));
+  font-weight: 700;
+}
+.vtc[data-step="mix"] .vtc-leaf { padding-inline: 0; }
+.vtc[data-step="mix"] .vtc-leaf-name { letter-spacing: -.04em; line-height: 1.25; }
+.vtc-leaf-name span { display: inline-block; }
+.vtc[data-step="mix"] .vtc-vs-flavor { text-align: left; }
+@container vtshell (min-aspect-ratio: 39 / 76) {
+  .vtc[data-step="mix"] .vtc-scale { left: 23%; width: 45%; }
+  .vtc[data-step="mix"] .vtc-mix-summary {
+    left: 46%; right: calc(6.3 * var(--u)); bottom: calc(100% + 9 * var(--u));
+    max-height: calc(100cqh - var(--cp) - var(--safe-b) - var(--mix-top) - 14.5 * var(--u));
+  }
+  .vtc[data-step="mix"] .vtc-mix-list button { padding-inline: .23em; letter-spacing: -.05em; }
+  .vtc[data-step="mix"] .vtc-mix-list button::before { display: none; }
+}
+.vtc-leaf[data-effective] { border-color: #64e6d9; }
+.vtc-leaf[data-effective]::before {
+  content: "2gで有利";
+  position: absolute;
+  top: 2px; left: 2px;
+  padding: .18em .14em;
+  border-radius: .34em;
+  font-size: max(12px, calc(1.24 * var(--u)));
+  font-weight: 700;
+  background: #0d4f54;
+  color: #affff0;
+  z-index: 1;
+}
+.vtc-leaf[data-active]::before { content: "✓ 有利"; background: #85ffdb; color: #063238; }
+.vtc-tut-next:not([hidden]) + .vtc-tut-go { order: -1; margin-right: auto; background: transparent; border-color: transparent; color: var(--acc); }
