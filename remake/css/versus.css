@@ -505,7 +505,17 @@
 .sv-result[data-result="lose"] h1 { color: #daefff; text-shadow: .04em .06em #1955bc; }
 .sv-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2cqw; font-weight: 900; }
 .sv-score b { font-size: 8cqw; line-height: 1; }
-.sv-quality { color: #c5d4ed; }
+.sv-quality {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2cqw;
+  color: #c5d4ed;
+  background: linear-gradient(90deg, transparent, #071122ba 30% 70%, transparent);
+}
+.sv-quality b { color: var(--paper); font-size: 1.28em; }
+.sv-quality small { display: block; color: var(--yellow); font-size: max(12px, 3.5cqw); }
+.sv-quality img { width: 20cqw; height: 16cqw; object-fit: contain; }
 .sv-prize { font-size: 5.1cqw; color: var(--yellow); background: #0005; padding: .45em 0; }
 .sv-prize span, .sv-tip span { display: inline-block; }
 .sv-exp { flex-wrap: wrap; gap: .5em; }
@@ -516,7 +526,7 @@
 .sv-tip { text-wrap: balance; }
 .sv-result footer { display: grid; gap: 1cqh; }
 @media (prefers-reduced-motion: no-preference) {
-  .sv-title-mark, .sv-winner h1 { animation: sv-stamp .34s ease-out; }
+  .sv-title-mark, .sv-winner h1, .sv-quality img { animation: sv-stamp .34s ease-out; }
   .sv-start { animation: sv-pulse 1.5s ease-in-out infinite alternate; }
   .sv-rival[aria-pressed="true"]::after { animation: sv-cursor .6s steps(2) infinite alternate; }
   .sv-cleared.latest { animation: sv-stamp .34s .18s ease-out backwards; }
