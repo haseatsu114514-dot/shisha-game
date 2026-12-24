@@ -18,7 +18,7 @@ export function toolColors(owner, apply) {
   const gifts = Object.values(BOND_MOUTHPIECES).flat().filter(skin => ownsSkin(owner, skin.id));
   const tips = [...prizes, ...gifts];
   const handles = Object.values(HANDLE_SKINS).filter(skin => ownsHandleSkin(owner, skin.id));
-  if (!colors.length && !tips.length && !handles.length) return null;
+  if (!hoseColors.length && !tongColors.length && !tips.length && !handles.length) return null;
 
   function row(tool, label, preview) {
     const mouthpiece = tool === "mouthpiece";

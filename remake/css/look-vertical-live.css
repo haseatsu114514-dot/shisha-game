@@ -133,7 +133,7 @@
     & select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
     &.filtered { color: var(--vt-violet); border-color: #a990db; background: var(--wash); }
   }
-  & :is(.gal-characters, .gal-grid summary, .gal-award-toggle)::after {
+  & :is(.gal-characters, .gal-grid summary, .gal-award-toggle, .gal-gift summary)::after {
     content: ""; flex: none; justify-self: center; width: calc(8 * var(--dot)); height: calc(8 * var(--dot)); margin: 0 calc(3 * var(--dot)) calc(5 * var(--dot)); transform: rotate(45deg);
     border: solid var(--vt-violet); border-width: 0 calc(2 * var(--dot)) calc(2 * var(--dot)) 0;
   }
@@ -174,8 +174,8 @@
 
   /* 未解放のヒントとルート記録は、手帳の持ち物と同じ紫の帯 */
   & .gal-grid .gal-heading { grid-column: 1 / -1; margin-top: calc(.5 * var(--u)); }
-  & :is(.gal-lock-group, .gal-route-records) { grid-column: 1 / -1; border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; box-shadow: var(--lift); }
-  & :is(.gal-lock-group, .gal-route-records) summary {
+  & :is(.gal-lock-group, .gal-route-records, .gal-gift) { grid-column: 1 / -1; border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; box-shadow: var(--lift); }
+  & :is(.gal-lock-group, .gal-route-records, .gal-gift) summary {
     display: flex; align-items: center; gap: calc(1.2 * var(--u)); min-height: calc(5.6 * var(--u)); padding: 0 calc(1.2 * var(--u)); color: white; background: var(--vt-bar); list-style: none; cursor: pointer; font: 700 var(--t-l)/1.3 var(--font);
     &::-webkit-details-marker { display: none; }
     &::after { border-color: var(--vt-gold); }
@@ -218,6 +218,36 @@
     & .gal-award-claim { flex: 1 1 100%; }
   }
   & .gal-award-tiers { display: flex; flex-wrap: nowrap; gap: calc(1.1 * var(--u)); & span { gap: .25em; color: inherit; font: 700 var(--t-s)/1 var(--font); } & img { width: 1.6em; height: 1.6em; } }
+  /* あいことばの入力と、本編で使える色見本 */
+  & .gal-gift {
+    & summary {
+      min-height: max(calc(46 * var(--dot)), calc(5.1 * var(--u)));
+      &::after { margin-left: auto; }
+    }
+    & .gal-lock-art { width: 1.9em; height: 1.9em; }
+    & .gal-award-state { color: var(--vt-plum); }
+    & .gal-gift-body { display: grid; gap: var(--u); padding: calc(1.25 * var(--u)); }
+    & .gal-gift-preview {
+      display: flex; align-items: center; justify-content: center; gap: var(--u); line-height: 1.5;
+      & span { width: 31%; }
+      & svg { display: block; width: 100%; }
+      & small { display: block; color: var(--vt-violet); font: 700 var(--t-s)/1.45 var(--font); }
+    }
+    & .gal-gift-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--u); }
+    & input {
+      min-width: 0; padding: 0 .55em; border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot));
+      color: inherit; background: var(--vt-paper); font: 700 calc(16 * var(--dot))/1.4 var(--font);
+      &::placeholder { color: var(--dim); font-size: var(--t-m); opacity: 1; }
+      &:focus { outline: calc(2 * var(--dot)) solid var(--vt-violet); }
+      &[aria-invalid] { outline-color: #a22147; }
+    }
+    & .gal-award-claim { padding-inline: 1em; }
+    & p {
+      margin: 0; color: #a22147; font: 700 var(--t-s)/1.5 var(--font); text-align: center;
+      &:empty { display: none; }
+    }
+    & .gal-gift-fields[hidden] + p { color: var(--dim); }
+  }
   & .gal-award-section { margin-top: calc(.5 * var(--u)); }
   & .gal-award-list { grid-template-columns: minmax(0, 1fr); gap: calc(.8 * var(--u)); }
   & .gal-award {

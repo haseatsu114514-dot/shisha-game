@@ -6,6 +6,10 @@
 import assert from "node:assert/strict";
 import * as core from "../js/core/state.js";
 import { on } from "../js/core/bus.js";
+import { buildCarryPackage } from "../js/core/carry.js";
+import { redeemGiftCode } from "../js/core/gift-code.js";
+import { VS_HOSE } from "../js/core/versus-gift.js";
+import { TOOL_SKINS, claimSkin, ownsSkin, equipSkin, equippedSkin } from "../js/core/tool-skins.js";
 
 const files = new Map();
 globalThis.localStorage = {
@@ -117,6 +121,50 @@ core.load();
 // 読み込むと書かずにおいた分は捨てる（ロードは前のセーブへ戻る）
 assert.equal(core.flushPendingSave(), true);
 assert.equal(disk().money, 1, "a load drops the deferred progress");
+
+// あいことばは受け取り成功時だけ即時保存。誤入力・競合・保存失敗は再入力できる。
+{
+  const code = "けむりのむこう";
+  const before = JSON.stringify(core.state);
+  const original = new Map(files);
+  assert.equal(redeemGiftCode("けむりのむこ").reason, "invalid");
+  assert.equal(JSON.stringify(core.state), before);
+  assert.deepEqual(files, original);
+
+  const newer = JSON.stringify({ ...disk(), money: 250 });
+  files.set(core.SAVE_KEY, newer);
+  assert.equal(redeemGiftCode(code).reason, "conflict");
+  assert.equal(files.get(core.SAVE_KEY), newer);
+  assert.equal(core.state.flags._kuji_tool_skins, undefined);
+  core.load();
+
+  // すでに持っている色と装備は、失敗・再入力のどちらでも変えない。
+  claimSkin(core.state, "mint");
+  equipSkin(core.state, "hose", "mint");
+  const write = localStorage.setItem;
+  localStorage.setItem = (key, value) => {
+    if (key === core.SAVE_KEY) throw new Error("storage full");
+    write(key, value);
+  };
+  try {
+    assert.equal(redeemGiftCode(code).reason, "save");
+    assert.equal(ownsSkin(core.state, VS_HOSE.id), false);
+    assert.equal(equippedSkin(core.state, "hose").id, "mint");
+    assert.equal(files.get(core.SAVE_KEY), newer);
+  } finally { localStorage.setItem = write; }
+
+  assert.deepEqual(redeemGiftCode(" ｹﾑﾘ　の ムコウ "), { ok: true, skin: VS_HOSE });
+  assert(ownsSkin(disk(), VS_HOSE.id), "受け取りは日中でも即時保存");
+  assert.equal(equippedSkin(disk(), "hose").id, "mint");
+  assert.equal(TOOL_SKINS[VS_HOSE.id], undefined, "くじの色に含めない");
+  core.load();
+  const received = files.get(core.SAVE_KEY);
+  assert.equal(redeemGiftCode(code).reason, "owned");
+  assert.equal(files.get(core.SAVE_KEY), received);
+  assert.equal(equipSkin(core.state, "tongs", VS_HOSE.id), false);
+  assert.equal(equipSkin(core.state, "hose", VS_HOSE.id), true);
+  assert.equal(equippedSkin(buildCarryPackage(core.state), "hose"), VS_HOSE, "周回でも所持・装着を引き継ぐ");
+}
 
 // 毎回書く設定（node の検査・自動操作のブラウザの検査）では今までどおり
 core.useBedtimeSaves(false);

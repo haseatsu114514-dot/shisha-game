@@ -1,3 +1,5 @@
+import { VS_HOSE } from "./versus-gift.js";
+
 // くじの限定色とマウスピース、交流の贈り物。スキンの所持と道具ごとの選択だけを保存し、機材・所持品・性能には触れない。
 export const TOOL_SKINS = Object.freeze({
   lilac: { id: "lilac", name: "夜藤", light: "#ead9ff", base: "#a571ef", dark: "#502690" },
@@ -14,6 +16,9 @@ export const TOOL_SKINS = Object.freeze({
   kokugen: { id: "kokugen", name: "黒弦", tool: "tongs", light: "#77747b", base: "#29272d", dark: "#0e0d11" },
   koei: { id: "koei", name: "鋼影", tool: "hose", light: "#626d78", base: "#20262d", dark: "#090d12" },
 });
+
+// 水煙VSの記念色はあいことばでのみ解放。くじの景品・収集数には含めない。
+const toolColors = { ...TOOL_SKINS, [VS_HOSE.id]: VS_HOSE };
 
 const mouthpieceNames = {
   lagoon: "潮のリボン",
@@ -87,12 +92,12 @@ const allTips = { ...MOUTHPIECES };
 for (const pair of Object.values(BOND_MOUTHPIECES)) {
   for (const tip of pair) allTips[tip.id] = tip;
 }
-const allSkins = { ...TOOL_SKINS, ...allTips };
+const allSkins = { ...toolColors, ...allTips };
 const knownSkin = id => typeof id === "string" && Object.hasOwn(allSkins, id);
 function skinsFor(tool) {
   if (tool === "hose" || tool === "tongs") {
     // 道具専用色（tool 持ち）はその道具のカタログにだけ入れる。
-    return Object.fromEntries(Object.entries(TOOL_SKINS).filter(([, skin]) => !skin.tool || skin.tool === tool));
+    return Object.fromEntries(Object.entries(toolColors).filter(([, skin]) => !skin.tool || skin.tool === tool));
   }
   return tool === "mouthpiece" ? allTips : null;
 }

@@ -15,6 +15,10 @@ import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../c
 import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
 import { rewardItems, claimStatus, claimableAwardIds, claimAward } from "../core/award-rewards.js";
+import { redeemGiftCode } from "../core/gift-code.js";
+import { VS_HOSE } from "../core/versus-gift.js";
+import { ownsSkin } from "../core/tool-skins.js";
+import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { hidaneIcon } from "../daily/growth-fx.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 
@@ -172,6 +176,72 @@ export function galleryAwardsPanel(entries = awardEntries(), {
   ]);
 }
 
+// あいことばは本編の今のセーブ向け。アワードの集計・一括受取とは分ける。
+function giftCard() {
+  const label = el("span", { text: "あいことばで特典を受け取る" });
+  const summary = el("summary", [el("span.gal-lock-art", [galleryIcon("gift")]), label]);
+  const input = el("input", {
+    type: "text", "aria-label": "あいことば", placeholder: "あいことばを入力", autocomplete: "off",
+    enterkeyhint: "done", spellcheck: "false", "aria-describedby": "gift-message",
+  });
+  const button = el("button.gal-award-claim", { type: "button", text: "受け取る", onclick: receive });
+  const fields = el("div.gal-gift-fields", [input, button]);
+  const message = el("p#gift-message", { role: "status" });
+  const card = el("details.gal-gift", [
+    summary,
+    el("div.gal-gift-body", [
+      el("div.gal-gift-preview", [
+        el("span", { html: hosePreview(VS_HOSE) }),
+        el("strong", [el("small", { text: "水煙VS 特典" }), `ホース限定色「${VS_HOSE.name}」`]),
+      ]),
+      fields, message,
+    ]),
+  ]);
+  function received() {
+    label.textContent = "あいことば";
+    summary.append(el("span.gal-award-state", { text: "受け取り済み" }));
+    fields.hidden = true;
+    message.textContent = "持ち物 → シーシャ用品で着せ替えできます";
+  }
+  function receive() {
+    if (fields.hidden || button.disabled) return;
+    const result = redeemGiftCode(input.value);
+    if (result.ok || result.reason === "owned") {
+      received();
+      summary.focus({ preventScroll: true });
+      if (result.ok) SE.get?.();
+      return;
+    }
+    const errors = {
+      invalid: "あいことばが違います",
+      inactive: "ゲーム中のメニューで受け取れます",
+      conflict: "最新のセーブを読み込んでから、もう一度入力してください",
+      save: "保存できませんでした。空き容量や保存設定を確認してください",
+    };
+    message.textContent = errors[result.reason];
+    if (result.reason === "invalid") {
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      input.select();
+    }
+  }
+  function edit() {
+    message.textContent = "";
+    input.removeAttribute("aria-invalid");
+    button.disabled = !input.value.trim();
+  }
+  input.addEventListener("input", edit);
+  input.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    if (!e.repeat) receive();
+  });
+  card.addEventListener("toggle", () => { if (card.open && !fields.hidden) input.focus(); });
+  edit();
+  if (ownsSkin(state, VS_HOSE.id)) received();
+  return card;
+}
+
 /**
  * アワードのメニュー（ゲーム中の MENU →「アワード」。daily/menu.js の MENU_AWARDS）。ギャラリーと同じ一覧に「受け取る」を付けて開く。
  * 縦画面でもギャラリーと同じ縦長の舞台に出る（looks/vertical/live-stage.js の .gal-overlay）。閉じたら解決する。
@@ -186,6 +256,7 @@ export function openAwards() {
     const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "awards-close" }, onclick: () => close() });
     const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", [el("b", { text: "AWARDS" }), el("small", { text: "アワード" })]), closeButton])]);
     const overlay = el("div.gal-overlay", { dataset: { test: "awards-menu" } }, [box]);
+    const gift = giftCard();
     let panel = null;
     const draw = (focusAwardId = null) => {
       const keep = panel?.scrollTop || 0;
@@ -193,6 +264,7 @@ export function openAwards() {
       const next = galleryAwardsPanel(awardEntries(), {
         known, onClaim: claim, saves, expanded, clearedChapters: readGalleryProgress().clearedChapters,
       });
+      next.querySelector(".gal-award-summary").after(gift);
       if (panel) panel.replaceWith(next); else box.append(next);
       panel = next;
       panel.scrollTop = keep;
@@ -215,7 +287,15 @@ export function openAwards() {
       if (overlay.parentNode === layers.modal) { layers.modal.classList.remove("show"); layers.modal.replaceChildren(); }
       SE.cancel(); resolve();
     }
-    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }
+    function onKey(e) {
+      if (e.key !== "Escape" || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      if (!gift.open) return close();
+      gift.open = false;
+      gift.querySelector("summary").focus();
+    }
     draw();
     layers.modal.replaceChildren(overlay); layers.modal.classList.add("show");
     document.addEventListener("keydown", onKey);
@@ -224,6 +304,7 @@ export function openAwards() {
 }
 
 const GALLERY_ICONS = {
+  gift: "M3 10H29V16H3Z M5 16V28H27V16 M16 10V28 M16 10C4 10 4 3 9 3Q13 3 16 10C28 10 28 3 23 3Q19 3 16 10Z",
   still: "M3 6H29V26H3Z M3 22L11 14L18 21L22 17L29 24 M24 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
   cheki: "M8 5H28V30H8Z M11 8H25V23H11Z M5 25L2 3L22 1 M13 21L17 17L20 20L22 18L25 21",
   purikura: "M9 2H23V30H9Z M9 11H23M9 20H23 M16 9L13 6Q13 3 16 5Q19 3 19 6Z M14 15H18M16 13V17 M14 25H18",
