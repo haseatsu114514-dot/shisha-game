@@ -29,6 +29,9 @@
 #stage[data-portrait-scene] .staff-roll-skip { min-height: 64px; }
 #stage[data-portrait-scene] .gal { width: 100%; height: 100%; max-height: none; padding: 30px 20px; }
 #stage[data-portrait-scene] .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 常連図鑑の右列の幅は保ち、スクロール位置と矢印だけを外側の余白に出す。 */
+#stage[data-portrait-scene] .gal-guest-grid { margin-right: -18px; padding-right: 24px; scrollbar-width: none; }
+#stage[data-portrait-scene] :is(.gal-guest-card b, .gal-guest-count) { font-size: 24px; font-weight: 700; }
 #stage[data-portrait-scene] .gal-viewer-tools { justify-content: center; }
 #stage[data-portrait-scene] :is(.gal-tab,.gal-close,.gal-caption,.gal-viewer-tools .btn) { font-size: 22px; }
 #stage[data-portrait-scene] .gal-characters { max-height: 15%; overflow: auto; }
