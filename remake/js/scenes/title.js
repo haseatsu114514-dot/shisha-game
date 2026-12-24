@@ -31,6 +31,10 @@ async function loadFirstChapter() {
 
 let titleRevision = 0;
 
+// タイトルを先に開く起動（main.js）が、残りの読み込みを待つ関数を入れる。そろわなければ false を返す。読み終えたら null に戻る（#6012）。
+let titlePreparation = null;
+export function setTitlePreparation(wait) { titlePreparation = wait; }
+
 /** 今遊んでいる版（公開時に index.html の meta へ書かれる。手元は dev）。自分のリンクが古い版か見分ける用 */
 /**
  * 版の表示を続けて5回押すと、デバッグの道具（左下の DBG）を出し入れする（2026-11-13 オーナー「ホームに追加でiPhoneでプレイする時デバッグボタンが消えた」）。
@@ -54,7 +58,8 @@ function createDebugTap() {
     } catch { toast("この端末では切り替えられません"); return; }
     if (on) {
       toast("デバッグの道具を出しました（左下の DBG）");
-      import("../dev/debug-panel.js").then((m) => m.mountDebugPanel()).catch((e) => console.error(e));
+      // 残りを読んでいる間は、読み終えた時に main.js の mountDebugTools が出す
+      if (!titlePreparation) import("../dev/debug-panel.js").then((m) => m.mountDebugPanel()).catch((e) => console.error(e));
     } else {
       toast("デバッグの道具を消します");
       setTimeout(() => location.reload(), 900);
@@ -460,7 +465,7 @@ export function showTitle(preparedArt = null) {
   if (direct) {
     // #screen には場面の寿命を表す印だけ置く。横タイトルのボタン・キー処理・登場演出は作らない。
     const owner = el("div", { hidden: true, dataset: { verticalTitle: "" } });
-    let changingArt = false;
+    let changingArt = false, waiting = false;
     const renderArt = loaded => {
       model.artUrl = loaded.url;
       model.canChangeArt = loaded.canChange;
@@ -478,9 +483,14 @@ export function showTitle(preparedArt = null) {
           changingArt = false;
         }
       },
-      choose(row) {
-        if (!current() || row.disabled || layers.modal.classList.contains("show")) return;
+      async choose(row) {
+        if (waiting || !current() || row.disabled || layers.modal.classList.contains("show")) return;
         SE.uiDecide?.();
+        if (titlePreparation) {
+          waiting = true;
+          try { if (!await titlePreparation()) return; } finally { waiting = false; }
+          if (!current() || row.disabled || layers.modal.classList.contains("show")) return;
+        }
         row.run();
       },
     };

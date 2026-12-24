@@ -23,7 +23,7 @@ try {
   let releaseFont;
   const heldFont = new Promise(resolve => { releaseFont = resolve; });
   let fontRequests = 0;
-  await page.route(url => url.pathname.endsWith("/ZenOldMincho-Blue-Regular.woff2"), async route => {
+  await page.route(url => url.pathname.endsWith("/ZenOldMincho-Name-Bold.woff2"), async route => {
     fontRequests++;
     await heldFont;
     await route.continue();
