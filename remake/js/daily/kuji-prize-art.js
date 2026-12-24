@@ -51,7 +51,8 @@ const rigForColor = id => paletteSkinsFor("rig").find(s => s.id === id);
 export function skinSetDescription(prize) {
   const rig = rigForColor(prize.skinId);
   if (!rig) return prize.desc;
-  const props = `台・ホース・トングの外観「${rig.name}」とマウスピース「${MOUTHPIECES[prize.mouthpieceId].name}」。`;
+  const tip = MOUTHPIECES[prize.mouthpieceId];
+  const props = `台・ホース・トングの外観「${rig.name}」` + (tip ? `とマウスピース「${tip.name}」。` : "。");
   return rig.backdrop ? props + `撮影背景「${rig.backdrop.name}」付き。` : props;
 }
 

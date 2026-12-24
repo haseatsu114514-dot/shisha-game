@@ -13,6 +13,14 @@ export const TOOL_SKINS = Object.freeze({
   celadon: { id: "celadon", name: "青竹", light: "#bfffe1", base: "#21b486", dark: "#13513d" },
   amber: { id: "amber", name: "琥珀", light: "#ffdd8c", base: "#d98221", dark: "#733509" },
   petal: { id: "petal", name: "花霞", light: "#ffedf9", base: "#d48acc", dark: "#743e83" },
+  // A賞の2点セット。1色を解放するとホースとトングで別々に選べる。
+  cream_soda: { id: "cream_soda", name: "クリームソーダ", light: "#f7fff0", base: "#53dfcf", dark: "#167692" },
+  roasted_tea: { id: "roasted_tea", name: "ほうじ茶", light: "#ffdb9c", base: "#a9633e", dark: "#492527" },
+  gentian: { id: "gentian", name: "竜胆", light: "#e2e2ff", base: "#6552d0", dark: "#2c226d" },
+  sencha: { id: "sencha", name: "煎茶", light: "#cfe77e", base: "#589533", dark: "#224128" },
+  neon: { id: "neon", name: "ネオンピンク", light: "#ffdfed", base: "#ff378f", dark: "#8b185f" },
+  asagi: { id: "asagi", name: "浅葱", light: "#b9fcff", base: "#168ba3", dark: "#163653" },
+  lapis: { id: "lapis", name: "瑠璃金", light: "#ffd676", base: "#293ebb", dark: "#171543" },
   // C賞の単品は、指定された道具だけに使える。
   rosewood: { id: "rosewood", name: "薔薇木", tool: "hose", light: "#ffbfaf", base: "#a54546", dark: "#501f2a" },
   brass: { id: "brass", name: "真鍮", tool: "tongs", light: "#fff9ce", base: "#c9a65d", dark: "#6a4922" },

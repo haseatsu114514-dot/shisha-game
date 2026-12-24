@@ -175,12 +175,13 @@ await suite("kuji-gacha", async check => {
         await amber.locator(".s-kuji-lineup-art img").waitFor();
         assert.doesNotMatch(await catalog.innerText(), /詰め合わせ/);
       }
-      for (const { name, count: total, flavorId, skinId, coalId } of expected) {
+      for (const { name, count: total, flavorId, skinId, mouthpieceId, coalId } of expected) {
         const item = items.filter({ has: page.getByText(name, { exact: true }) });
         assert.match(await item.innerText(), new RegExp(`残り\\s*${total}/${total}`));
         const art = item.locator(".s-kuji-lineup-art");
-        const selector = TOOL_SKINS[skinId]?.tool ? "svg" : flavorId || coalId || skinId ? "img" : ":is(img, .s-kj-gift)";
+        const selector = TOOL_SKINS[skinId] ? "svg" : flavorId || coalId || skinId ? "img" : ":is(img, .s-kj-gift)";
         await art.locator(selector).first().waitFor();
+        if (mouthpieceId) await art.locator("img").first().waitFor();
       }
       assert(!(await catalog.innerText()).includes(secret));
       const next = rank === "S" ? "C" : "S";
@@ -396,8 +397,8 @@ await suite("kuji-gacha", async check => {
     for (const [i, name] of ["月白ファンネル", "宵藍セット", "金環リッド", "若草と黄蜂セット"].entries()) {
       await tap(page, "sheet-kuji-g5000-lineup-A");
       await sets.first().waitFor();
-      assert.equal(await sets.count(), 2);
-      assert.equal(await sets.locator("svg").count(), 4);
+      assert.equal(await sets.count(), 4);
+      assert.equal(await sets.locator("svg").count(), 8);
       assert.match(await catalog.innerText(), /宵藍セット.*波千鳥.*若草と黄蜂セット.*黄蜂/s);
       assert.equal(await sets.evaluateAll(rows => rows.filter(row => row.classList.contains("s-is-out")).length), Math.floor(i / 2));
       assert.equal(await catalog.locator(".s-kuji-skins").count(), 0);

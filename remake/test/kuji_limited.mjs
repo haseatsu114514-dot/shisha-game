@@ -50,7 +50,7 @@ const g = { id: "g20000", ...kuji.grades.g20000 };
 const shopTop = Math.max(...Object.values(kuji.grades).filter(x => !x.limited).map(x => x.price));
 assert.equal(g.chapterMin, 5, "第5章から");
 assert(g.price > shopTop, `いちばん高いくじ（${g.price} > ${shopTop}）`);
-assert.equal(kuji.meta.version, 15);
+assert.equal(kuji.meta.version, 16);
 assert.deepEqual(Object.fromEntries(Object.entries(kuji.grades).map(([id, grade]) => [id, grade.price])),
   { g1000: 500, g3000: 1000, g5000: 3000, g10000: 5000, g20000: 20000 }, "値上げは限定台くじだけ");
 assert.equal(g.label, "限定台くじ（1回20,000円）");
@@ -331,6 +331,7 @@ assert.equal(t.state.kujiTickets, 40);
 // 新箱ではセットが独立したA賞。機材を引いても色は付かず、セットを引いても機材や券は付かない。
 for (const [id, data] of Object.entries(kuji.grades)) {
   const grade = { id, ...data };
+  assert.equal(grade.prizes.filter(p => p.rank === "A" && p.type === "skin").length, 4, `${id}: A賞のスキンは4組`);
   for (const p of grade.prizes.filter(p => p.rank === "A")) {
     const test = setup({ money: grade.price });
     const pack = boxOf(grade, p);
@@ -344,7 +345,14 @@ for (const [id, data] of Object.entries(kuji.grades)) {
     assert.equal(pack.drawn, 1);
     assert.deepEqual(pack.prizes, grade.prizes);
     if (p.type === "skin") {
-      assert.deepEqual(Object.keys(test.state.flags._kuji_tool_skins.unlocked).sort(), [p.skinId, p.mouthpieceId].sort());
+      const ids = p.mouthpieceId ? [p.skinId, p.mouthpieceId] : [p.skinId];
+      assert.deepEqual(Object.keys(test.state.flags._kuji_tool_skins.unlocked).sort(), ids.sort());
+      for (const tool of ["hose", "tongs"]) {
+        assert.equal(equippedSkin(test.state, tool), null, "当選だけでは装備を変えない");
+        assert(equipSkin(test.state, tool, p.skinId), `${p.name}: どちらの道具にも使える`);
+        assert.equal(equippedSkin(test.state, tool).id, p.skinId);
+      }
+      assert.equal(equippedSkin(test.state, "mouthpiece"), null);
       assert.deepEqual(test.state.owned, []);
       assert.equal(test.state.kujiTickets, 0);
       assert.equal(test.state.money, 0);

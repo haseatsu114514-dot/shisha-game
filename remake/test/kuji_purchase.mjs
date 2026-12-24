@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { TOOL_SKINS, MOUTHPIECES, ownsSkin, equippedSkin } from "../js/core/tool-skins.js";
+import { rotateB } from "../js/daily/kuji-luck.js";
 
 const read = file => readFile(new URL(file, import.meta.url), "utf8");
 // The fixture shares one classic script scope. Keep the declarations and omit module-only export lists.
@@ -48,7 +49,37 @@ const growthFn = name => {
   assert(fn, name);
   return fn;
 };
-assert.equal(meta.version, 15);
+assert.equal(meta.version, 16);
+// v13〜15ではこのC賞の葉が各1玉多かった。初回と補充済みの両方で移行を試す。
+const oldExtraLeaves = {
+  g1000: ["blueberry", "grapefruit", "cinnamon"], g3000: ["caramel", "cappuccino"],
+  g5000: ["chocolate", "grape", "black_tea"], g10000: ["cappuccino"], g20000: [],
+};
+function checkMigration(id, old, current) {
+  const prizes = rotateB(grades[id], old.rotation).prizes;
+  const indices = prizes.flatMap((p, i) => Array(p.count).fill(i));
+  assert.equal(old.order.length, grades[id].boxSize);
+  assert.deepEqual([...current.order].sort((a, b) => a - b), indices, id + " 移行後も全玉が定数どおり残る");
+  assert.deepEqual(current, { ...old, version: meta.version, prizes, order: current.order });
+  const used = new Map();
+  for (const [pos, index] of old.order.entries()) {
+    const before = old.prizes[index], after = current.prizes[current.order[pos]];
+    used.set(index, (used.get(index) || 0) + 1);
+    if (before.mouthpieceId) {
+      assert.equal(after.rank, "A");
+      assert.equal(after.mouthpieceId, before.mouthpieceId);
+    } else if (before.rank === "C" && before.flavorId) {
+      const removed = oldExtraLeaves[id].includes(before.flavorId) && used.get(index) === before.count;
+      if (removed) assert.equal(after.rank, "A", id + " 減らした葉の位置だけA賞に変更");
+      else assert.deepEqual({ ...after, count: before.count }, before);
+    } else if (old.version < 15 && before.type === "skin") {
+      assert.equal(after.rank, "C");
+      assert(["skin", "coal"].includes(after.type));
+    } else if (id === "g10000" && before.equipId === "flare_amaburst") {
+      assert.equal(after.equipId, "frost_silicone");
+    } else assert.deepEqual(after, before, id + " 旧景品の位置を維持");
+  }
+}
 // くじ限定の台のくじ券と、機材が重複した時の中古買い取り額を実データで判定する。
 const equipById = Object.fromEntries(JSON.parse(equipment).equipment.map(e => [e.id, e]));
 // 本番の save（引数は版で変わる。#4716 で force が増えた）を persistState に改名し、回数を数える save で包む。頭が見つからなければ止める
@@ -275,7 +306,7 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
   },
   // v10までの本店はフラット炭が2口。v9以前はB・C賞の葉も当時の量・景品に戻す。
   previousHomeBox:(drawn,version=5,rotation=0)=>{
-    const g=rotateB(DB.kuji.grades.g1000,rotation), prizes=structuredClone(g.prizes.filter(p=>p.equipId && (version>=11 || p.equipId!=='amaburst_hms')));
+    const g=rotateB(DB.kuji.grades.g1000,rotation), prizes=structuredClone(g.prizes.filter(p=>p.equipId && p.equipId!=='suyaki_hagal' && (version>=11 || p.equipId!=='amaburst_hms')));
     if(version<=10) prizes.find(p=>p.equipId==='flat_charcoal').count=2;
     if(version>=10) {
       for(const p of g.prizes.filter(p=>p.flavorId)) {
@@ -309,6 +340,27 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
     const saved=K.saveLoad().state.kuji.g1000;
     paint(); old=root.querySelector('[data-test="kuji-g1000"]');
     return {...snapshot(),saved};
+  },
+  // v13〜15の箱を復元。旧版ではホースとトングの2点セットがなく、一部機材の構成も違う。
+  previousSkinBox:(id,version,rotation=0)=>{
+    const g=rotateB(DB.kuji.grades[id],rotation);
+    const added={g1000:'suyaki_hagal',g5000:'hagal_80beat'}[id];
+    const prizes=structuredClone(g.prizes.filter(p=>!(added && p.equipId===added)
+      && !(p.rank==='A' && p.type==='skin' && !p.mouthpieceId)
+      && !(version<15 && p.rank==='C' && p.type!=='flavor')));
+    for(const p of prizes) {
+      if(p.rank==='C' && ${JSON.stringify(oldExtraLeaves)}[id].includes(p.flavorId)) p.count++;
+      if(id==='g10000' && p.equipId==='frost_silicone') Object.assign(p,DB.kuji.grades.g5000.prizes.find(q=>q.equipId==='flare_amaburst'));
+      if(version===13 && p.mouthpieceId){p.rank='C';p.dupeCoal/=2;}
+    }
+    if(version<15) {
+      const ids={g1000:['lagoon','citron','taffy'],g10000:['kintsugi','raden','snowbloom','torque','spectrum','seigaiha','cryo']};
+      for(const skinId of ids[id]||[]) prizes.push({
+        rank:'C',type:'skin',skinId,count:id==='g1000'?2:1,name:MOUTHPIECES[skinId].name,dupeCoal:id==='g1000'?3:18,sell:0,
+        desc:'マウスピースの着せ替え。持ち物から使える。'});
+    }
+    const order=prizes.flatMap((p,i)=>Array(p.count).fill(i));
+    return Object.assign(state.kuji[id],{version,rotation,prizes,order,drawn:1});
   },
 };
 </script>`;
@@ -616,10 +668,11 @@ try {
     assert(!bought.state.owned.includes("home_rig_set"), "まとめ引きの確定時に卓上台を返す");
     if (count === 10) {
       assert(bought.state.owned.includes("amaburst_hms"));
+      assert(bought.state.owned.includes("suyaki_hagal"));
       assert.equal(bought.state.coalStock.flat_charcoal, before.state.coalStock.flat_charcoal + 54);
       const stock = { ...before.state.flavorStock };
-      for (const id of ["mint", "double_apple", "blueberry", "pineapple"]) stock[id] = (stock[id] || 0) + 20;
-      assert.deepEqual(bought.state.flavorStock, stock, "10連でB賞の先頭4種を各20gずつ獲得");
+      for (const id of ["mint", "double_apple", "blueberry"]) stock[id] = (stock[id] || 0) + 20;
+      assert.deepEqual(bought.state.flavorStock, stock, "10連でB賞の先頭3種を各20gずつ獲得");
     }
     assert.equal(bought.saves, 1, "the purchase is saved before the reveal");
     const cards = await run("K.batchResults()");
@@ -631,7 +684,7 @@ try {
     }
     assert.equal(cards.filter(t => t.includes("火種 +1") && t.includes("経験値 +20")).length, count === 10 ? 1 : 0);
     if (count === 10) {
-      assert.equal(bought.state.growth.hidane.any, 1, "B賞4つでも火種は1つ");
+      assert.equal(bought.state.growth.hidane.any, 1, "B賞3つでも火種は1つ");
       assert.equal(bought.state.growth.xp, 20);
     }
     await run("K.finishBatch()");
@@ -823,19 +876,16 @@ try {
   }
   console.log("PASS Tokyo and Dubai C: flavor granted once without ramune or growth bonuses");
   {
-    // v13で開封済みの箱は、既に引いた分を含めて順番を変えず、セットの賞と重複時の炭だけ更新する。
+    // v13で開封済みの箱。既に引いたセットと次のセットが元の位置のままA賞になる。
     const old = await run(`K.prepare({money:5000});
-      const v13 = state.kuji.g1000;
+      K.previousSkinBox('g1000',13);
       K.moveSkin('g1000','peach',0);
       K.moveSkin('g1000','lilac',1);
-      v13.version=13;
-      v13.drawn=1;
-      for(const p of v13.prizes) if(p.mouthpieceId){p.rank='C';p.dupeCoal/=2;}
       state.flags._kuji_tool_skins = {unlocked:{peach:true,soda:true},hose:'peach',tongs:null};
       K.saveLoad()`);
     const migrated = (await run("K.repaint(); K.load()")).state;
-    const expected = { ...old.state.kuji.g1000, version: meta.version, prizes: grades.g1000.prizes };
-    assert.deepEqual(migrated.kuji.g1000, expected);
+    const expected = migrated.kuji.g1000;
+    checkMigration("g1000", old.state.kuji.g1000, expected);
     assert.deepEqual(migrated.flags._kuji_tool_skins, old.state.flags._kuji_tool_skins);
     assert.equal(migrated.money, old.state.money);
     assert.deepEqual(migrated.coalStock, old.state.coalStock);
@@ -851,31 +901,20 @@ try {
   {
     // v14の本店で旧C単品が3種×2玉、B賞は一度補充済み。既出の「潮のリボン」を装備中。
     const old = await run(`K.prepare({money:5000});
-      const v14 = state.kuji.g1000;
-      v14.version=14;
-      v14.rotation=1;
-      v14.prizes=structuredClone(rotateB(DB.kuji.grades.g1000,1).prizes.filter(p=>p.rank!=='C'||p.type==='flavor'));
-      for(const skinId of ['lagoon','citron','taffy']){
-        v14.prizes.push({rank:'C',type:'skin',skinId,count:2,name:MOUTHPIECES[skinId].name,dupeCoal:3,sell:0,
-          desc:'マウスピースの着せ替え。持ち物から使える。'});
-      }
-      v14.order=v14.prizes.flatMap((p,i)=>Array(p.count).fill(i));
+      const v14 = K.previousSkinBox('g1000',14,1);
       v14.order.unshift(...v14.order.splice(-6));
       v14.order.splice(2,0,...v14.order.splice(v14.order.findIndex(i=>v14.prizes[i].rank==='B'),1));
-      v14.drawn=1;
       claimSkin(state,'lagoon');
       equipSkin(state,'mouthpiece','lagoon');
       K.saveLoad()`);
     const previous = old.state.kuji.g1000;
     const migrated = (await run("K.repaint(); K.load()")).state;
     const current = migrated.kuji.g1000;
-    const start = previous.prizes.length - 3;
-    const replacements = grades.g1000.prizes.slice(start);
-    assert.deepEqual(replacements.map(p => [p.skinId ?? p.coalId, p.count]),
-      [["taffy",1],["rosewood",1],["brass",1],["iceblue",1],["flat_charcoal",1],["cube_charcoal",1]]);
+    checkMigration("g1000", previous, current);
     // 既存の苺ミルク1玉とB賞の位置を保つ。旧Cの残る5枠に新しい景品を割り当てる。
-    const order = [start+1, start+2, previous.order[2], start+3, start+4, start, start+5, ...previous.order.slice(7)];
-    assert.deepEqual(current, { ...previous, version: meta.version, order, prizes: [...previous.prizes.slice(0, start), ...replacements] });
+    const first = current.order.slice(0,7).map(i => current.prizes[i]);
+    assert.deepEqual(first.map(p => p.skinId ?? p.coalId ?? p.rank),
+      ["rosewood","brass","B","iceblue","flat_charcoal","taffy","cube_charcoal"]);
     assert.deepEqual(migrated.flags._kuji_tool_skins, old.state.flags._kuji_tool_skins);
     assert.deepEqual(migrated.coalStock, old.state.coalStock);
     assert.equal(migrated.money, old.state.money);
@@ -898,9 +937,7 @@ try {
   ]) {
     const old = await run(`(()=>{
       K.prepare({grade:'${grade}', money:60000});
-      const box=state.kuji.${grade};
-      box.version=14;
-      box.drawn=1;
+      const box=K.previousSkinBox('${grade}',14);
       const colors=${JSON.stringify(colors)};
       for(const [i,[skinId,id]] of colors.entries()){
         const p=box.prizes.find(p=>p.skinId===id);
@@ -916,7 +953,7 @@ try {
     const cards = await run(`K.repaint(); K.batch('${grade}',2); K.batchResults()`);
     const after = (await run(`K.finishBatch(); picked.delete('${grade}'); K.load()`)).state;
     const previous = old.state.kuji[grade];
-    assert.deepEqual(after.kuji[grade], { ...previous, version: meta.version, prizes: grades[grade].prizes, drawn: 3 });
+    checkMigration(grade, { ...previous, drawn: 3 }, after.kuji[grade]);
     assert.equal(equippedSkin(after, "hose").id, colors[0][0]);
     const expected = { [colors[0][0]]: true };
     for (const [i, [, id, tip]] of colors.entries()) {
@@ -928,6 +965,44 @@ try {
     assert.deepEqual(after.coalStock, old.state.coalStock);
     console.log(`PASS v14 ${grade}: migrated A sets retain mouthpieces, order and previously equipped color`);
   }
+  // v15の補充済みの箱。旧C賞の葉のうち減らした玉の位置で、新しい機材と2点セットを受け取る。
+  for (const grade of ["g1000", "g3000", "g5000", "g10000"]) {
+    const leaves = oldExtraLeaves[grade];
+    const old = await run(`(()=>{
+      K.prepare({grade:'${grade}',money:150000});
+      const box=K.previousSkinBox('${grade}',15,2);
+      const pick=i=>box.prizes[i].rank==='C' && ${JSON.stringify(leaves)}.includes(box.prizes[i].flavorId);
+      box.order.sort((a,b)=>Number(pick(b))-Number(pick(a)));
+      const set=box.prizes.find(p=>p.mouthpieceId);
+      K.moveSkin('${grade}',set.skinId,0);
+      claimSkin(state,set.skinId);
+      claimSkin(state,set.mouthpieceId);
+      equipSkin(state,'hose',set.skinId);
+      return K.saveLoad().state;
+    })()`);
+    const before = old.kuji[grade];
+    const migrated = (await run("K.repaint(); K.load()")).state;
+    const box = migrated.kuji[grade];
+    checkMigration(grade, before, box);
+    assert.deepEqual(migrated.flags._kuji_tool_skins, old.flags._kuji_tool_skins);
+    const n = before.prizes.filter(p => p.rank === "C" && leaves.includes(p.flavorId)).reduce((sum, p) => sum + p.count, 0);
+    const items = box.order.slice(1, n+1).map(i => box.prizes[i]);
+    const extra = items.filter(p => p.rank === "A");
+    const gear = { g1000: "suyaki_hagal", g5000: "hagal_80beat" }[grade];
+    const pairs = box.prizes.filter(p => p.rank === "A" && p.type === "skin" && !p.mouthpieceId);
+    assert.deepEqual(extra.map(p => p.equipId ?? p.skinId), [...(gear ? [gear] : []), ...pairs.map(p => p.skinId)]);
+    const cards = await run(`K.repaint(); K.batch('${grade}',${n}); K.batchResults()`);
+    for (const p of extra) assert(cards[items.indexOf(p)].includes(p.name));
+    const after = (await run(`K.finishBatch(); picked.delete('${grade}'); K.load()`)).state;
+    assert.deepEqual(after.kuji[grade], { ...box, drawn: 1+n });
+    assert.equal(after.money, old.money - n * box.price);
+    if (gear) assert(after.owned.includes(gear));
+    const expected = structuredClone(old.flags._kuji_tool_skins);
+    for (const p of pairs) expected.unlocked[p.skinId] = true;
+    assert.deepEqual(after.flags._kuji_tool_skins, expected, grade + " 2点セットにマウスピースは付かない");
+    assert.deepEqual(after.coalStock, old.coalStock);
+  }
+  console.log("PASS v15 refilled boxes: only excess C leaves become A gear or two-piece sets across save/load");
   {
     // Aセット、A機材、B賞、所持済みのC単品、未所持のホース、所持済みのAセットを続けて引く。
     const before = await run(`K.prepare({money:5000});
