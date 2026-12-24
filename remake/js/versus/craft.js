@@ -96,6 +96,11 @@ function coachFor(first, retry, final) {
         return step.selected?.template.id === DEFAULT_HOLE_TEMPLATE
           ? "迷ったら真ん中の「普通」を選びましょうッ！" : "金の輪が穴をあけた後の吸い感ですよ〜♪";
       }
+      if (id === "holes" && step?.phase === "punch") {
+        if (step.next === "next") return first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
+        if (step.next === "done") return first ? "全部あきました！ 出来はどうかな〜？" : "よし、穴のそろい具合を見よう";
+        if (step.holes?.length && !step.ring?.filled) return first ? "次のひし形は内側ですよ〜♪" : "内側のひし形に針を合わせよう";
+      }
       // 時計はゲーム内の時間。実際に雑念をよける秒数は本編タイマーの案内を使う。
       if (id === "timer" && step?.main && !step.disabled.start) {
         return step.main + (first ? "「スタート」で開始ですッ！" : "温度の目安も見ておこう");

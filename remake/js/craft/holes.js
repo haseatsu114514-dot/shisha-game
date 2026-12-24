@@ -474,6 +474,11 @@ export async function runHoles(cs) {
     const key = `${ri}:${state[ri].aim}:${done}`;
     if (key === lastHighlight) return;
     lastHighlight = key;
+    // VSの縦画面では今刺している周を箔に描く。目印と同じ中心角から、確定した穴だけを数える。
+    if (cs.practiceKind === "versus") {
+      const ring = state[ri];
+      step.ring = { r: ring.r, phase: ring.phase, total: ring.targets, filled: ring.taken.filter(Boolean).length };
+    }
     step.markers = state.flatMap((ring, i) => ring.taken.flatMap((taken, k) => taken ? [] : [{
       ...point(targetAngle(ring, k), ring.r), current: i === ri, next: i === ri && ring.aim === k,
     }]));
