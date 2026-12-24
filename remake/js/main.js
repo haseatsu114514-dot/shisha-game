@@ -287,7 +287,7 @@ window.__remake = {
   inspect: createDevInspector(() => state, () => DB.dialogues),
   preview: createEventPreview(() => DB.dialogues, document),
   rehearsal: createIsolatedEventPlayer(() => DB.dialogues, document),
-  // MOKUMOKUパッキー: 分布確認 __remake.reel.simulate(100000) ／演出だけ見る __remake.reel.force("big", "before"|"after")
+  // ポワッとココタン: 分布確認 __remake.reel.simulate(100000) ／演出だけ見る __remake.reel.force("big", "before"|"after")
   reel: {
     async simulate(n = 100000) { return (await import("./daily/reel.js")).simulate(n); },
     async force(role = "big", variant = "after") { return (await import("./daily/reel.js")).force(role, variant); },
