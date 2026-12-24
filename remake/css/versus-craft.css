@@ -277,6 +277,7 @@
   border-color: transparent;
   color: #60426b;
   font-size: max(12px, calc(1.45 * var(--u)));
+  &::before, &::after { content: none; }
 }
 
 /* 公式台の点線の中間（540×800 上の y=433.5）。ボトルと縦ゲージの間は矢印だけにする。 */

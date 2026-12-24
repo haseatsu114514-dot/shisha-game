@@ -8,6 +8,7 @@ import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
 import { DEFAULT_HOLE_TEMPLATE } from "../craft/holes_templates.js";
 import { evaluationOf } from "../craft/feedback.js";
+import { heatPreference } from "../craft/temperature-model.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
 export function retryTip(cs) {
@@ -37,10 +38,10 @@ function coachFor(first, retry, final) {
   const lessonHelp = {
     water: lesson(first ? "点線の間で指を離す！ 多ければ「こぼす」ですッ！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
-      ["band", first ? "黄色い点線の間が適量です。迷ったら真ん中の「普通」で♪" : "水が多いほど吸い心地は重くなる"],
+      ["band", first ? "黄色い点線の間が適量です。右の目盛りの「普通」を狙ってみましょう♪" : "水が多いほど吸い心地は重くなる"],
     ]),
     mix: lesson(mixTip, [
-      ["shelf", first ? "まずは味ですッ！ 棚の葉を押すと1g入ります" : "棚の葉を押すと1g入る"],
+      ["shelf", first ? "葉を押すと1g！ 入れた量は葉の右上に出ますッ！" : "葉を押すと1g。入れた量は右上の数字だ"],
       ["selected", first ? "＋と−で、合計12gにしてくださいね〜♪" : "＋と−で合計12gにしよう"],
       ["summary", first ? "内訳を押すと葉を選べます。常連さんの一言もヒントですッ！" : mixTip],
     ]),
@@ -75,6 +76,17 @@ function coachFor(first, retry, final) {
     name: first ? "ココタン" : "はじめ",
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
     hint(id, step) {
+      if (id === "mix" && step?.rule?.total > 0) {
+        const left = step.rule.minimum - step.rule.total;
+        if (left > 0) return first ? `あと${left}gで決定できますッ！` : null;
+        if (first) return "ぴったり12g！ 「決定」ですッ！";
+        // 2段の棚でもはかりを隠さないよう、本編と同じ温度の目安を短く伝える。
+        if (step.bands?.delicateShare > 0) return "低めで出すと香りが伸びるぞ";
+        const pref = heatPreference(step.bands?.t);
+        if (pref === "高温") return "緑の帯は高め。先に熱を入れよう";
+        if (pref === "低温") return "緑の帯は低め。温めすぎに注意だ";
+        return "緑の帯は中ほど。一口ずつ合わせよう";
+      }
       // 選び直したときは標準の札を勧め続けず、予想の見方を伝える。
       if (first && id === "pack" && step?.selected && step.selected.value !== "normal") {
         return "白い点が今の吸い感、金の輪が詰めた後ですッ！";
