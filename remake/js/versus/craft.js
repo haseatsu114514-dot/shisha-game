@@ -9,14 +9,12 @@ import { stepMix } from "../craft/steps.js";
 import { runHeat } from "../craft/heat.js";
 import { runSteamDodge } from "../craft/steam.js";
 import { runPull } from "../craft/pull.js";
-import { FLAVORS } from "./rules.js";
 
 const STEPS = [["mix", "MIX"], ["heat", "HEAT"], ["steam", "STEAM"], ["pull", "PULL"]];
 
-function coachFor(first, retry, effectiveIds) {
-  const mixTip = effectiveIds.length > 1 ? "4人の味をそれぞれ2g以上入れると有利だ"
-    : effectiveIds.length ? `${FLAVORS[effectiveIds[0]]}を2g以上入れると有利だ`
-    : first ? "好きな味を合わせて、ちょうど12gですッ！" : "好きな味を合わせて、ちょうど12gだ";
+function coachFor(first, retry, final) {
+  const mixTip = first ? "好きな味を合わせて、ちょうど12gですッ！"
+    : final ? "あの4人なら、どんな一台を待ってるかな" : "常連さん、どんな味が吸いたいって言ってたっけ";
   function lesson(brief, instructions) {
     const lines = retry ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
@@ -60,20 +58,19 @@ function coachFor(first, retry, effectiveIds) {
   return { lessonCoach, lessonHelp };
 }
 
-export async function runVersusCraft({ flavorIds, stats, first, retry, effectiveIds = [], equipment }) {
+export async function runVersusCraft({ flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0 }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
   config.statEffectColors = false;
   const cs = newSession(first ? "tutorial" : "practice");
   Object.assign(cs.equip, equipment);
-  const effective = effectiveIds.filter(id => flavorIds.includes(id));
   Object.assign(cs, {
     practiceKind: "versus", audienceIds: [],
-    previewDuel: effective.length <= 1, previewCup: effective.length > 1,
-    orderFlavorIds: [...effective, ...flavorIds.filter(id => !effective.includes(id))],
-    effectiveIds: effective,
-    ...coachFor(first, retry, effective),
+    retryAssist: assistLevel > 0, retryAssistLevel: assistLevel,
+    previewDuel: !final, previewCup: final,
+    orderFlavorIds: [...flavorIds],
+    ...coachFor(first, retry, final),
     water: WATER.neutral, pack: "normal", place: "triangle",
     holes: { total: 24, outer: 24, middle: 0, outerEven: 1 },
     steamSeconds: 8 * 60,

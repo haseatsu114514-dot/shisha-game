@@ -238,16 +238,6 @@
 .sv-rival[data-cleared="true"] :is(.sv-face,.sv-label) {
   filter: grayscale(.85) brightness(.52);
 }
-.sv-effective {
-  position: absolute;
-  color: var(--night);
-  background: var(--yellow);
-  padding: .14em .35em;
-  right: 0;
-  top: 0;
-  font-size: max(12px,3.1cqw);
-  font-weight: 900;
-}
 .sv-cleared {
   position: absolute;
   top: 43%;
@@ -316,7 +306,12 @@
 .is-final .sv-grid .sv-rival:nth-child(4) .sv-cleared { left: 81%; rotate: 8deg; }
 .is-final :is(.sv-hint, .sv-pad) { z-index: 2; }
 .is-final .sv-hint { grid-template-columns: 1fr; text-align: center; }
-.is-final .sv-hint p { min-height: 0; text-wrap: balance; }
+.is-final .sv-hint p { min-height: 0; font-size: max(13px,3.65cqw); text-wrap: balance; }
+.sv-judges { display: flex; align-items: center; justify-content: center; gap: 1.65cqw; }
+.sv-judges span { width: min(9cqw,5cqh); aspect-ratio: 1; display: block; overflow: hidden; border-radius: 50%; border: 1px solid #ffe8a6; background: #224166; }
+.sv-judges img { width: 145%; max-width: none; margin-left: -22%; }
+.sv-help { font-size: max(12px,3.55cqw); color: var(--yellow); }
+#versus .sv-result[data-result="lose"] { gap: 1.25cqh; }
 #versus .sv-final {
   position: absolute;
   z-index: 2;
@@ -528,7 +523,6 @@
 .sv-meter i { display: block; height: 100%; background: var(--yellow); transform: scaleX(var(--to)); transform-origin: 0 0; }
 .sv-exp small { font-size: max(13px,3.5cqw); color: #91f3e8; width: 100%; }
 .sv-tip { text-wrap: balance; }
-.sv-tip span { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   .sv-meter i { animation: sv-gain .55s .22s ease-out backwards; }
   .sv-prize { animation: sv-appear .25s .14s ease-out backwards; }

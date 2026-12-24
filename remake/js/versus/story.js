@@ -40,7 +40,7 @@ const scenes = {
     win: [
       ["ageha", "うそ、ハジメっちの勝ち？ ……うち、ちょっと悔しいかも", "sad"],
       ["ageha", "しろくまグミあげる！ パイナップル味だよ♪", "smile"],
-      ["ageha", "りんごの人に吸わせて、びっくりさせよ？", "smile"],
+      ["ageha", "次の店でも、びっくりさせてきてよ？", "smile"],
     ],
     loss: [
       ["ageha", "うちの勝ちー！ でもさ、途中までマジでやばかったよ？", "smile"],
@@ -52,7 +52,7 @@ const scenes = {
       ["adam", "……来たな、はじめ。煙には、二種類ある", "serious"],
       ["hajime", "ダブルアップルと、それ以外ですよね"],
       ["adam", "先に言うな", "surprise"],
-      ["regular", "あの……たまには、りんご以外も。パインとか"],
+      ["regular", "あの……たまには、南国の果物とか"],
       ["adam", "ダブルアップルだ", "intense"],
       ["regular", "りんごですよね、それ"],
       ["adam", "二つある", "smile"],
@@ -81,7 +81,7 @@ const scenes = {
     ],
     win: [
       ["minto", "えーっ、はじめくんの勝ち？ ……悔しいけど、おかわりしたい♡", "surprise"],
-      ["minto", "ミント、あげる。甘いのに飽きた人に、よく効くんだよ？", "wink"],
+      ["minto", "ミント、あげる。みんとのこと、忘れないでね？", "wink"],
     ],
     loss: [
       ["minto", "みんとの勝ちっ♡ また指名してくれるよね？", "smile"],
@@ -92,10 +92,10 @@ const scenes = {
     intro: [
       ["dr_charcoal", "やあ、逢縁くん。四人ぶんの勝負、全部見せてもらったよ", "smile"],
       ["naru", "俺らも見に来たぜ。票は、甘くねえからな", "serious"],
-      ["ageha", "うちのしろくまグミ、入れてくれるよね？", "smile"],
-      ["minto", "みんとのミントが先でしょ♡", "wink"],
+      ["ageha", "うちのときの味、覚えてるよね？", "smile"],
+      ["minto", "みんとが先でしょ♡", "wink"],
       ["adam", "ダブルアップルだ", "intense"],
-      ["hajime", "（……全部入れろってことか）"],
+      ["hajime", "（……四人とも、言いたい放題だな）"],
       ["dr_charcoal", "ちなみに、その道具。それ作ったの、俺だもん"],
     ],
     win: [
@@ -127,9 +127,8 @@ export async function prepareIntro(rival) {
   ]).finally(() => clearTimeout(timer));
 }
 
-export function intro(rival, { first, hasWeakness }) {
+export function intro(rival, { first }) {
   const lines = scenes[rival.id].intro.slice();
-  if (hasWeakness && rival.weakness) lines[lines.length - 1] = ["hajime", "（それなら、もう持ってる）"];
   if (first) lines.push(
     ["pakki", "はじめての勝負ですねッ！ 作り方は、ボクが教えますよ〜♪", "smile"],
     ["pakki", "4つだけ覚えれば、もう一台できちゃいますッ！", "excited"],

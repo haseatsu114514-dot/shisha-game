@@ -19,11 +19,11 @@
   font-weight: 700;
 }
 .vtc[data-step="mix"] .vtc-leaf { padding: calc(.6 * var(--u)) 0 calc(.45 * var(--u)); }
-.vtc[data-step="mix"] .vtc-leaf[data-effective] { padding-top: max(20px, calc(2.2 * var(--u))); }
-.vtc[data-step="mix"] .vtc-leaf[data-effective] .fr-package { transform: none; }
 .vtc[data-step="mix"] .vtc-leaf-grams { top: 2px; }
 .vtc[data-step="mix"] .vtc-leaf-name { letter-spacing: -.04em; line-height: 1.25; }
 .vtc-leaf-name span { display: inline-block; }
+/* 名前が2行になる棚でも箱の大きさと位置を揃える。 */
+.vtc-leaves:has(.vtc-leaf:nth-child(7)) .vtc-leaf-name { min-height: 2.5em; align-content: center; }
 /* 5列のときは「ブルー／ベリー」「チョコ／レート」と区切る。 */
 .vtc[data-step="mix"] .vtc-leaves:has(.vtc-leaf:nth-child(9)) .vtc-leaf-name:not(:has(span)) { max-width: 3em; }
 .vtc[data-step="mix"] .vtc-vs-flavor { text-align: left; }
@@ -48,24 +48,6 @@
     & .vtc-mix-list button { min-height: max(24px, calc(2.95 * var(--u))); padding-block: 0; }
   }
 }
-.vtc-leaf[data-effective]::before {
-  content: "2gで有利";
-  position: absolute;
-  top: 2px; left: 2px;
-  padding: .08em .14em;
-  border-radius: .34em;
-  font-size: max(12px, calc(1.24 * var(--u)));
-  font-weight: 700;
-  background: #0d4f54;
-  color: #affff0;
-  z-index: 1;
-}
-.vtc-leaf[data-effective]:not([data-active]):has(.vtc-leaf-grams:not(:empty))::before {
-  content: "あと1g";
-  padding-inline: .07em;
-  letter-spacing: -.055em;
-}
-.vtc-leaf[data-active]::before { content: "有利"; background: #85ffdb; color: #063238; }
 
 /* 初回説明は右側を「次へ」→「やってみる」の順に押せるようにする。 */
 .vtc .vtc-tut-text.small { font-size: max(12px, .88em); }

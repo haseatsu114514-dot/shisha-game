@@ -209,7 +209,7 @@ for (const routeVersion of [1, 3]) {
 // 水煙VSの一台勝負は本編の保存と独立。敗戦、再開、全順路、博士戦と周回の境目を通す。
 {
   const { RIVALS, FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
-    level, stats, strength, nextOpponent, judge } = await import("../js/versus/rules.js");
+    level, stats, strength, nextOpponent, judge, assistLevel } = await import("../js/versus/rules.js");
   const before = localStorage.getItem(core.SAVE_KEY);
   const cup = (score, mix) => ({ heat: score, steam: score, pull: score, mix });
   const plain = { lemon: 12 };
@@ -227,12 +227,27 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(stats(960), { sense: 100, guts: 100, technique: 100, insight: 100 });
   assert.equal(judge(RIVALS[0], lost, { heat: 70, steam: 40, pull: 90, mix: plain }).score, 72);
 
+  // 補助はこの周の累計1敗・6敗で強くなる。店を替えても続き、勝利の経験値は数えない。
+  const undefeated = RIVALS.reduce((p, rival) => completeMatch(p, rival, true, plain), start);
+  assert.equal(assistLevel(undefeated), 0);
+  assert.equal(assistLevel(lost), 1);
+  let assisted = completeMatch(lost, RIVALS[0], true, plain);
+  for (let losses = 2; losses <= 6; losses++) {
+    assisted = completeMatch(assisted, RIVALS[1], false, plain);
+    assert.equal(assistLevel(assisted), losses < 6 ? 1 : 2);
+  }
+  saveProgress(assisted);
+  assert.equal(assistLevel(loadProgress()), 2);
+  assert.equal(assistLevel(freshProgress(1)), 0);
+  const unassisted = completeMatch(start, RIVALS[0], true, plain);
+  assert.deepEqual(judge(RIVALS[1], assisted, cup(65, plain)), judge(RIVALS[1], unassisted, cup(65, plain)));
+
   for (const rival of RIVALS) {
     const won = completeMatch(lost, rival, true, plain);
     assert.equal(won.xp, 160);
-    assert.equal(nextOpponent(won).weakness, rival.reward);
+    assert.equal(nextOpponent(won), RIVALS.find(r => r !== rival));
     assert.equal(judge(rival, start, cup(66, plain)).playerVotes, 2);
-    const target = nextOpponent(won);
+    const target = RIVALS.find(r => r.weakness === rival.reward);
     const one = { lemon: 11, [rival.reward]: 1 }, two = { lemon: 10, [rival.reward]: 2 };
     const votes = (score, mix) => judge(target, won, cup(score, mix)).ballots.map(b => b.winner);
     assert.deepEqual(votes(66, one), [target.id, "hajime", target.id]);
@@ -248,6 +263,7 @@ for (const routeVersion of [1, 3]) {
     assert.equal(saveProgress(progress), true);
     const resumed = loadProgress();
     assert.deepEqual(resumed, progress);
+    assert.equal(assistLevel(resumed), 1);
     assert.equal(strength(resumed), [80, 74, 70, 66, 62][remaining.length]);
     if (remaining.length) {
       assert(remaining.includes(nextOpponent(resumed)));

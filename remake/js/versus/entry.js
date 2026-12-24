@@ -5,8 +5,8 @@ import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
-import { FINAL, RIVALS, FLAVORS, shortFlavor, freshProgress, loadProgress, saveProgress, level, levelGain,
-  nextOpponent, completeMatch } from "./rules.js";
+import { FINAL, RIVALS, FLAVORS, freshProgress, loadProgress, saveProgress, level, levelGain,
+  nextOpponent, completeMatch, assistLevel } from "./rules.js";
 
 const root = document.getElementById("versus");
 let progress = loadProgress();
@@ -27,7 +27,6 @@ const cards = new Map(RIVALS.map(rival => {
 }));
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
-const hasFlavor = rival => progress.flavors.includes(rival.weakness);
 // 作業台の読込中から鳴らせるよう、選択画面の3音だけを先に用意する。
 const sounds = {};
 for (const name of ["cursor", "confirm", "enter"]) {
@@ -74,8 +73,7 @@ function card(rival, select) {
   }, [
     cards.get(rival.id).face,
     el("span.sv-label", [el("b", rival.name), el("small", rival.shop)]),
-    cleared ? el("strong.sv-cleared", { class: progress.defeated.at(-1) === rival.id ? "latest" : "", text: "撃破" }) :
-      hasFlavor(rival) && el("strong.sv-effective", shortFlavor(rival.weakness) + "が効く"),
+    cleared && el("strong.sv-cleared", { class: progress.defeated.at(-1) === rival.id ? "latest" : "", text: "撃破" }),
   ]);
   return button;
 }
@@ -137,7 +135,11 @@ function choose() {
     player.dataset.side = RIVALS.indexOf(rival) % 2 === 0 ? "left" : "right";
     for (const button of grid.children) button.setAttribute("aria-pressed", String(button.dataset.rival === rival.id));
     if (final) {
-      hint.replaceChildren(el("p", rival.hint), el("strong", "審査員は4人の店主"));
+      hint.replaceChildren(el("p", rival.hint), el("strong.sv-judges", [
+        "審査員", ...rival.judges.map(({ id, name }) => el("span", [
+          el("img", { src: art(id).portrait, alt: name }),
+        ])),
+      ]));
       return;
     }
     const guest = rival.judges[2];
@@ -228,25 +230,21 @@ async function battle(rival, retry = false) {
   } catch (error) { failed(error); }
 }
 
-function nextTip(rival, { won, burnt, mix }) {
+function nextTip(rival, { won, burnt }) {
   if (won) {
-    const next = nextOpponent(progress);
-    if (!next) return "勝利の一台をカードに残そう";
-    if (next.id === FINAL.id) return "最後の相手が現れた！　4人の味を持っていこう";
-    if (!hasFlavor(next)) return "次は別の店の常連の話を聞いてみよう";
-    return [next.name + "の店では", el("span", shortFlavor(next.weakness) + "を2g以上入れてみよう")];
+    if (rival.id === FINAL.id) return "勝利の一台をカードに残そう";
+    if (progress.defeated.length === RIVALS.length) return "4店撃破！　最後の相手が現れた！";
+    return "次はどの店に、この味を持ち込もう？";
   }
   if (burnt) return "次は温度を上げすぎず、虹の中を狙おう";
-  const missing = rival.judges.find(j => j.flavor && !(mix[j.flavor] >= 2));
-  if (!missing) return "配合は好みにぴったり。次は吸い出しで虹を狙おう";
-  if (!progress.flavors.includes(missing.flavor)) return missing.preference + "が得意な店に挑むのも手だ";
-  return [missing.name + "には", el("span", shortFlavor(missing.flavor) + "を2g以上入れてみよう")];
+  return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
 }
 
 function result(rival, match, prev, saved, packageArt) {
   const { won, runoff, score, playerVotes, rivalVotes, burnt } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
+  const help = !won && assistLevel(progress);
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === FINAL.id;
   const fill = xp => Math.min(1, xp / 800);
@@ -271,6 +269,7 @@ function result(rival, match, prev, saved, packageArt) {
       el("div.sv-meter", { "aria-hidden": "true", style: { "--from": fill(prev), "--to": fill(progress.xp) } }, [el("i")]),
       el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "あと" + (100 - progress.xp % 100) + "でレベルアップ"),
     ]),
+    help && el("p.sv-help", help === 2 ? "再挑戦　針がぐっと遅くなり、炭も取りやすい" : "再挑戦　針が少し遅くなり、炭も取りやすい"),
     el("p.sv-tip", nextTip(rival, match)),
     !saved && el("small", "この端末では進行を保存できません"),
     el("footer", won ? [action(clear ? "記念カードへ" : "次の相手へ", choose)] :
@@ -282,6 +281,7 @@ function result(rival, match, prev, saved, packageArt) {
 
 async function finish() {
   try {
+    show(el("div.sv-wait", { role: "status", text: "勝利の一台をカードに印刷中…" }));
     const { showCard } = await import("./card.js");
     show(await showCard(progress, () => {
       progress = freshProgress(progress.clears);
