@@ -89,9 +89,11 @@ async function checkInstallation(label, run, touch = false, preview = false) {
       }), "初回説明と操作ボタンはスクロールなしで読める");
     };
     assert.match(await text.innerText(), /インストール完了/);
+    assert.match(await page.locator('[data-test="reel-intro"] .ri-title').innerText(), /自由行動のあとに自動で回転/);
+    assert.match(await page.locator('[data-test="reel-intro"] .ri-flow').innerText(), /体力を使う[\s\S]*自動で回転/);
     await fits();
     await tap();
-    assert.match(await text.innerText(), /体力を使う自由行動で、スロットが勝手に1回転/);
+    assert.match(await text.innerText(), /ポワッとオレンジに光ったらボーナス！.*点滅しても当たり/);
     await fits();
     assert.equal(await page.locator(".ri-example .sym-seven").count(), 5);
     assert.equal(await page.locator(".ri-example .sym-bar").count(), 1);

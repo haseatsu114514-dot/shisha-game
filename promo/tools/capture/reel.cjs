@@ -1,4 +1,4 @@
-// スロット「MOKUMOKUココタン」。日常の地図の左下の筐体で、BIG（赤7揃い）の演出を __remake.reel.force で再生する。
+// スロット「ポワッとココタン」。日常の地図の左下の筐体で、BIG（赤7揃い）の演出を __remake.reel.force で再生する。
 const { open, sleep, setupDaily, TMP } = require('./common.cjs');
 const path = require('path');
 const variant = process.argv[2] || 'after';
