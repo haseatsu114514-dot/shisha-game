@@ -148,7 +148,7 @@ export function newGrowth() {
     discoveries: { recipes: [], golden: [] }, // 自由行動で精算した配合の発見（周回ごと）
     read: [],              // 自分で選んだ固有場面の完読報酬（開始台本ID、周回ごと）
     chapterLog: {},        // 章 -> X1で関わった人・場所（X11）
-    tournamentXp: {},      // 章 -> 大会の参加・最高順位・色の火種（再挑戦で戻さない）
+    tournamentXp: {},      // 章 -> 大会の参加・最高順位・決戦準備（再挑戦で戻さない）
     cleared: [],           // X10/X11を精算した章（周回ごと）
     memory: { lastMix: null, crafts: {} }, // 配合と一台の成績。能力と一緒に周回へ持ち越す
     // 寝るまでの分の覚え（xp・learned＝鍵 -> 経験値）。レベルと火種はその場で入るので、演出には使わない（SBD122）。gifts は前の保存の形のために残す
@@ -636,16 +636,36 @@ export function awardSceneExp(id) {
   return gainExp(EXP.scene, { key: `scene:${id}`, tag: "会話", first: true });
 }
 
+const TOURNAMENT_ENTRY_EXP = 100;
+const CHAPTER_CLEAR_EXP = 600;
+
+function tournamentEntry(g, chapter) {
+  const entry = g.tournamentXp[chapter];
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) g.tournamentXp[chapter] = {};
+  return g.tournamentXp[chapter];
+}
+
+/** 第5章の入場確定時に出場分と章クリアの基本分を先渡しし、決戦準備分を加える。順位・交流の広さは後で精算。 */
+export function awardFinalPreparationExp() {
+  if (!levelGrowth() || state?.chapter !== 5 || state.phase !== "tournament" || state.flags?._ch5?.part !== "match") return 0;
+  const g = ensureGrowth();
+  if (g.cleared.includes(5)) return 0;
+  const entry = tournamentEntry(g, 5);
+  if (entry.entered || entry.prepared || entry.rankBase) return 0;
+  entry.entered = true;
+  entry.prepared = true;
+  return gainExp(TOURNAMENT_ENTRY_EXP + CHAPTER_CLEAR_EXP + 400, { key: "final_preparation", tag: "決戦準備" });
+}
+
 /** 大会参加は一度、順位の報酬は最高記録との差分だけ。 */
 export function awardTournamentExp(rank, craft) {
   if (!growthEnabled() || !state || !Number.isInteger(rank) || rank < 1) return 0;
   const g = ensureGrowth(), chapter = state.chapter;
-  let entry = g.tournamentXp[chapter];
-  if (!entry || typeof entry !== "object" || Array.isArray(entry)) entry = g.tournamentXp[chapter] = {};
+  const entry = tournamentEntry(g, chapter);
   let got = 0;
   if (entry.entered !== true) {
     entry.entered = true;
-    got += gainExp(100, { key: "tournament", tag: "大会出場" });
+    got += gainExp(TOURNAMENT_ENTRY_EXP, { key: "tournament", tag: "大会出場" });
   }
   const base = [200, 120, 80][rank - 1] || 40;
   const previous = [40, 80, 120, 200].includes(entry.rankBase) ? entry.rankBase : 0;
@@ -685,7 +705,10 @@ export function awardChapterClearExp() {
   if (g.cleared.includes(chapter)) return 0;
   g.cleared.push(chapter);
   const log = g.chapterLog[chapter] || {}, people = strings(log.people).length, places = strings(log.places).length;
-  return gainExp(600, { key: "chapter_clear", tag: "章クリア" })
+  // 周回の上乗せは第1〜4章の初クリアだけ。決戦に入場済みの旧セーブでは先渡しがないので従来通り全額。
+  const cycleBonus = levelSystem() && state.cycle > 1 && chapter < 5 ? 150 : 0;
+  const prepaid = chapter === 5 && g.tournamentXp[5]?.prepared === true;
+  return gainExp(prepaid ? 0 : CHAPTER_CLEAR_EXP + cycleBonus, { key: "chapter_clear", tag: "章クリア" })
     + gainExp(people * 25 + places * 15, { key: "chapter_breadth", tag: `広さ ${people}人・${places}種類` });
 }
 

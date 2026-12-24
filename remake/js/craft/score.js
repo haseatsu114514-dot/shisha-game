@@ -209,8 +209,10 @@ export function bonusOf(cs = null) {
   }
   const gift = cs && giftBowlEffect(cs);
   if (gift?.bonus) { b += gift.bonus; notes.push(gift.note); }
+  // 世界大会と最終決戦は、特定の葉の練習量による直接加点を半分にする。香り・適温幅・予測は維持。
   const mastery = cs && cs.mode === "tournament" && careKept
-    ? mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById).bonus : 0;
+    ? mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById).bonus
+      * (cs.levelFinal ? .5 : 1) : 0;
   if (mastery > 0) { b += mastery; notes.push(`フレーバーの熟練度 +${mastery.toFixed(1)}`); }
   return { bonus: b, notes };
 }

@@ -43,7 +43,7 @@ console.log("PASS: normal and easy progression, both Chapter 1 styles, close win
 
 // 本編の各大会直前の標準レベル（level-progression.mjs）。過去の比較用プロフィールとは別に習得済みの効果を通す。
 let previousLevelRate = 1;
-for (const [chapter, level, target] of [[1, 10, .6], [2, 22, .5], [3, 30, .4], [4, 41, .3], [5, 52, .9]]) {
+for (const [chapter, level, target] of [[1, 10, .65], [2, 21, .55], [3, 30, .45], [4, 41, .4], [5, 55, .7]]) {
   const data = execFileSync(process.execPath, [measure, "--chapter", String(chapter), "--levels", String(level),
     "--craft-ranks", "--n", "150", "--seed", "1"]);
   const { rows } = JSON.parse(data);

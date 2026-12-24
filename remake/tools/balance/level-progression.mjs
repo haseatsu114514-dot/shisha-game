@@ -1,6 +1,6 @@
 // node remake/tools/balance/level-progression.mjs --n 20 --seed 1
 // 行動モデルの比較。実プレイの分布や大会の勝率ではない。各行で変えるのはスロットの種だけ。
-// 昼夜枠に行動を置き、体力・訪問・既読・配合・達成・大会の報酬を本編で精算する。
+// 昼夜枠に行動を置き、体力・訪問・既読・黄金比・達成・大会の報酬を本編で精算する。
 // 定休日・所持金・病気・移動・分岐条件は解かない。会話・配合のIDは初回と再訪を区別するための仮名。
 // 無料交流、恋人、任意の対戦・くじ・アワードは除く。2周目は成長とリールを引き継ぐ。
 import assert from "node:assert/strict";
@@ -53,20 +53,21 @@ function windows(chapter, matchDay) {
 }
 
 // 章ごとに行き先を順に回る。通常は固有の会話を4回中3回、同じ場所では4本まで読む。
-// 長期滞在でも固有会話・新配合は無限に湧かない。夜限定の訪問、ドバイの昼限定の遊びも区別する。
+// 長期滞在でも固有会話・黄金比は無限に湧かない。夜限定の訪問、ドバイの昼限定の遊びも区別する。
 const routes = [
   [],
-  ["naru", "minto", "adam", "tonari_practice", "rio", "c_station", "naru", "axe_bar", "minto", "choizap"],
-  ["ageha", "kumicho", "kuraudo", "tonari_practice", "trpg_bar", "ch2_aquarium", "ageha", "samechan", "adam", "naru"],
+  ["naru", "minto", "adam", "tonari_seat", "rio", "c_station", "naru", "axe_bar", "minto", "choizap"],
+  ["ageha", "kumicho", "kuraudo", "tonari_seat", "trpg_bar", "ch2_aquarium", "ageha", "samechan", "adam", "naru"],
   ["mashiro", "tokyo:mukai_help", "dj", "mashiro", "rokuro", "tokyo:gym", "ayatori", "steve", "mashiro", "tokyo:mukai_help", "volk"],
   ["ch4_dubai_festa", "ch4_dubai_souq", "camel", "ch4_dubai_practice", "ch4_dubai_naru", "ch4_dubai_alley", "desert", "ch4_dubai_cafe", "ch4_dubai_longlong"],
-  ["tonari_seat", "tonari_practice", "naru", "adam", "minto", "rio", "samechan", "tsumugi", "tonari_practice", "choizap"],
+  ["tonari_seat", "c_station", "naru", "adam", "minto", "rio", "samechan", "tsumugi", "choizap", "naru"],
 ];
 const slotOnly = { trpg_bar: 1, axe_bar: 1, rio: 1, dj: 1, camel: 0, desert: 0 };
 const ordinary = { name: "普通", match: 14, rest: 7, read: 3, width: 9, shifts: 2, games: 1 };
 const profiles = [
   { name: "マイペース", match: 6, rest: 4, read: 2, width: 5, shifts: 1, games: 0 },
   ordinary,
+  { ...ordinary, name: "普通・早期決戦", match: 6 },
   { ...ordinary, name: "効率重視", read: 4, width: 12, rest: 0, games: 2 },
   { ...ordinary, name: "期限まで", match: CHAPTER_FIVE_DEADLINE_DAY },
 ];
@@ -113,7 +114,7 @@ async function run(profile, draw, carry) {
       for (let i = 0; i < 3; i++) growth.gainExp(growth.EXP.tutorial, { key: "tutorial", silent: true });
       if (!carry) { s.day++; spin(s, { spent: 1 }); }
     }
-    let actions = 0, shifts = 0, recipes = 0;
+    let actions = 0, shifts = 0;
     for (let i = 0; i < slots.length; i++) {
       const { day, slot, route } = slots[i];
       while (s.day < start + day - 1) {
@@ -159,15 +160,20 @@ async function run(profile, draw, carry) {
           stats.gainAffinity(key, stats.visitAffinity(story ? "story" : "talk"));
         }
         if (story) stats.earnSceneCompletion(`sample:${chapter}:${key}:${visit}`);
-        if (key.endsWith("practice") && recipes < 4) {
-          stats.earnRecipeDiscovery(`recipe:${chapter}:${++recipes}`, { discovered: true, golden: profile.games === 2 });
-        }
+        // まかないは2枠のシフト内。追加の行動・消耗・抽選はなし（daily/tonari.js）。
+        // craft/steps.js の配合報酬は黄金比だけ。効率重視では毎シフト別の黄金比を当てる。
+        if (shift && profile.games === 2) stats.earnRecipeDiscovery(`recipe:${chapter}:${shifts}`, { golden: true });
       }, { exp: target, consumed: () => cafe });
       spin(s, action);
       actions++;
     }
-    const pre = g.level, daily = g.xp - before;
+    const daily = g.xp - before;
     Object.assign(s, { phase: "tournament", day: start + days - 1 });
+    if (chapter === 5) {
+      s.flags._ch5.part = "match";
+      growth.awardFinalPreparationExp();
+    }
+    const pre = g.level; // 第5章だけ会場入りの決戦準備を含む。日常EXPには含めない。
     growth.awardTournamentExp(1); // 勝ち抜き前提。順位差分の精算なので同じ大会の再戦で二重に増やさない。
     growth.awardChapterClearExp();
     const gained = g.xp - before;
@@ -180,7 +186,7 @@ async function run(profile, draw, carry) {
   return { rows, s };
 }
 
-const output = [];
+const output = [], finals = [];
 for (const profile of profiles) {
   const runs = [], second = [];
   for (let i = 0; i < n; i++) {
@@ -189,9 +195,12 @@ for (const profile of profiles) {
     if (profile === ordinary) second.push((await run(profile, 0, buildCarryPackage(s))).rows);
   }
   for (const sample of [runs, second].filter(list => list.length)) {
+    const model = sample === second ? "普通・2周目" : profile.name;
+    const reached = level => sample.filter(rows => rows.at(-1).pre >= level).length;
+    finals.push({ model, day: profile.match, lv50: reached(50), lv99: reached(MAX_LEVEL) });
     sample[0].forEach(({ chapter, slots }, index) => {
       const value = (key, percentile = .5) => sample.map(r => r[index][key]).sort((a, b) => a - b)[Math.floor((n - 1) * percentile)];
-      output.push({ model: sample === second ? "普通・2周目" : profile.name, chapter, slots, actions: value("actions"),
+      output.push({ model, chapter, slots, actions: value("actions"),
         pre: value("pre"), end: value("end"), p10: value("end", .1), p90: value("end", .9), xp: value("xp"),
         gained: value("gained"), daily: value("daily"), slotXp: value("slotXp"), playXp: value("playXp") });
     });
@@ -199,3 +208,5 @@ for (const profile of profiles) {
 }
 console.log(`行動モデル試算 n=${n} seed=${seed}／大会前・章末Lv、章末Lvの10–90%点、累計・章内・日常・スロット・ミニゲームEXP（各列の中央値）`);
 console.table(output);
+console.log(`第5章の決戦前に各レベル以上に到達した件数（各 ${n} 件）`);
+console.table(finals);

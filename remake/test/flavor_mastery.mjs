@@ -438,13 +438,17 @@ console.log('PASS tournament exact grams, integer weights, free supply, recipe r
  gain(before,blend);
  assert.deepEqual(before.flavorMastery,{mint:60,lemon:7.24,orange:.93},'香りの継承を覚えるまでは★5の取り分を移さない');
  for (const mix of [blend,Object.fromEntries(Object.entries(blend).reverse())]) {
-  const p = player(60,{mint:60,lemon:6,orange:5});
+  const p = player(60,{mint:60,lemon:6,orange:5.5});
   const gains = gainBattleMastery(p,mix,DB.flavorById);
-  assert.deepEqual(p.flavorMastery,{mint:60,lemon:8.381,orange:6.786},'勝利の2.4を1.2倍して2対1で分け、★1だけさらに1.5倍');
-  assert.deepEqual(gains.find(g=>g.id==='orange'),{id:'orange',before:1,level:2,delta:1.786});
+  assert.deepEqual(p.flavorMastery,{mint:60,lemon:7.19,orange:6.393},'★5の取り分が大きくても元の取り分まで。★1だけさらに1.5倍');
+  assert.deepEqual(gains.find(g=>g.id==='orange'),{id:'orange',before:1,level:2,delta:.893});
  }
+ const tiny = player(60,{mint:60});
+ assert.equal(gain(tiny,{mint:11,lemon:1})[1].delta,2.232,'1gの葉には1g分まで上乗せ');
+ const half = player(60,{mint:60});
+ assert.equal(gain(half,{mint:6,lemon:6})[1].delta,10.044,'同量なら★5の取り分の半分を引き継ぐ');
  const capped = player(60,{mint:60,lemon:59.9,orange:6});
- assert.deepEqual(gain(capped,blend).map(g=>g.delta),[0,.1,2.976],'今回★5に届いた分の端数は回さない');
+ assert.deepEqual(gain(capped,blend).map(g=>g.delta),[0,.1,1.488],'今回★5に届いた分の端数は回さない');
  assert.deepEqual(gain(capped,{cool_mint:4,lemon:8}).map(g=>g.delta),[0,0]);
  const plain = player(60,{mint:60});
  assert.equal(gain(plain,{mint:6,lemon:6},{growth:false})[1].delta,3);

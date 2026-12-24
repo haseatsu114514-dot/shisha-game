@@ -309,6 +309,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
 
   // 針・目盛り・温度は一台につき一組。縦はその値を直接描き、従来のパネルはテスト用の舞台だけで作る。
   const design = runawayDesign();
+  const hasOmen = (!direct || !tutorial) && growthFeature(state, "omen");
   const coldBoost = mode.store === "pull" ? coldPullBoost(cs) : 0;
   const canDeep = !levelGrowth() && mode.store === "pull" && !tutorial && growthLesson(state, "M-S4");
   const sourceThermo = direct ? null : buildThermometer({ cs, attackGuide: attacking, coldLimit: mode.drift ? COLD_OUT : null, height: 360, width: 64 });
@@ -401,7 +402,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const pullCount = el("b.pull-count-num");
     const counter = el("span.pull-count", { role: "img", dataset: { test: "pull-count" } }, [el("span.pull-pips", pips), pullCount]);
     const lifeLeaves = el("span.pull-life-leaves");
-    const omen = growthFeature(state,"omen") ? el("span.pull-omen", {role:"status",dataset:{test:"pull-omen"}}) : null;
+    const omen = hasOmen ? el("span.pull-omen", {role:"status",dataset:{test:"pull-omen"}}) : null;
     const summary = el("div.pull-summary", [
       el("div.pull-life", [el("span.pull-life-label", { text: "フレーバーの持ち" }), lifeLeaves, tags, drawStatus]),
       el("div.pull-life.pull-count-box", [el("span.pull-life-label", { text: mode.drift ? "吸った回数" : "吸い出し回数" }), counter]),
@@ -494,7 +495,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const position = (temp - low) / (high - low);
     const goodLabel = expressive ? position < .35 ? "適温・低" : position > .65 ? "適温・高" : "適温" : "適温";
     const near = nearRainbowSide(temp, targetBands);
-    if (near) return [expressive ? goodLabel : `虹に近い（${near === "low" ? "低め" : "高め"}）`, "platinum"];
+    if (near) {
+      const side = near === "low" ? "低め" : "高め";
+      // 予兆の点滅で現在温度の幅が変わらないよう、習得後は常に短い表記にする。
+      const label = direct && hasOmen ? `虹より${side}` : `虹に近い（${side}）`;
+      return [expressive ? goodLabel : label, "platinum"];
+    }
     return optimal ? [`最${goodLabel}`, "optimal"] : inZone ? [goodLabel, "ok"] : temp >= DANGER_TEMP ? ["焦げる寸前！", "danger"]
       : temp > high ? ["熱い", "hot"] : mode.drift && temp <= COLD_OUT + 0.08 ? ["冷え切りそう！", "cold"] : ["ぬるい", "cool"];
   };
@@ -514,12 +520,20 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       summary.style.setProperty("--draw-progress", "");
     }
   };
+  // 縦画面の予兆は針と同じフレームで切り替える。温度と残り口数はそのまま残す。
+  const warn = (brief = "", message = "") => {
+    if (omen) setText(omen, message);
+    if (direct && brief !== step.omen) {
+      step.omen = brief;
+      step.onOmen?.(brief);
+    }
+  };
   const renderDestination = () => {
     // 狙う帯はカウントダウン中から見せる。針の予告と入力は開始後だけ。
     const showAim = !drawing && !finished && !failed && pulls < MAX_PULLS && !choosing && !gameClock.paused;
     const showDestination = running && showAim;
     updateRainbowAim(showAim);
-    if (direct) return;
+    if (direct && !hasOmen) return;
     if (showDestination) {
       const deep = deepHovered || deepFocused;
       const landing = deep ? stopPosition(pos) : landingAt(pos);
@@ -527,24 +541,28 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       destKey = "1"; destLanding = landing; destDeep = deep; destTemp = T; destCoreTemp = coreTemp; destPulls = pulls; destHp = cs.leaf.hp;
       const delta = deep ? LESSON_TUNING.deepHeat : actionAt(landing).delta;
       const predicted = predictPullTemperature(landing, pullHeat(delta), deep, mode.drift ? coreTemp : T);
-      const runawayAhead = !mode.drift && runawayCells?.includes(Math.floor(landing * cellCount));
-      thermometer.preview(predicted);
-      const [destWord, destTone] = temperatureWord(predicted, guidanceBands ?? bands);
-      setText(destination, `止めると → ${destWord}`);
-      setData(destination, "tone", destTone);
-      if (omen) setText(omen, runawayAhead ? "暴走マス！ 止めると温度が乱れ、葉が傷む"
-        : isBurnt(predicted) ? "次の一口で焦げそうだ"
-        : mode.drift && predicted <= COLD_OUT + .04 ? "冷え切る前に熱を戻したい"
-        : predicted >= harshTemp ? "次の一口は熱が強すぎそうだ"
-        : pulls + 1 > safeLimit && cs.leaf.hp <= 1 ? "これ以上吸うと、最後の葉が抜けそうだ"
-        : pulls + 1 > safeLimit ? "次の一口から葉を傷めそうだ" : "");
+      if (!direct) {
+        thermometer.preview(predicted);
+        const [destWord, destTone] = temperatureWord(predicted, guidanceBands ?? bands);
+        setText(destination, `止めると → ${destWord}`);
+        setData(destination, "tone", destTone);
+      }
+      if (!hasOmen) return;
+      if (!mode.drift && runawayCells?.includes(cellIndexAt(pos))) warn("暴走", "暴走マス！ 止めると温度が乱れ、葉が傷む");
+      else if (isBurnt(predicted)) warn("焦げる", "次の一口で焦げそうだ");
+      else if (mode.drift && predicted <= COLD_OUT + .04) warn("冷えすぎ", "冷え切る前に熱を戻したい");
+      else if (predicted >= harshTemp) warn("熱すぎ", "次の一口は熱が強すぎそうだ");
+      else if (pulls + 1 > safeLimit && cs.leaf.hp <= 1) warn("最後の葉", "これ以上吸うと、最後の葉が抜けそうだ");
+      else if (pulls + 1 > safeLimit) warn("葉が傷む", "次の一口から葉を傷めそうだ");
+      else warn();
     } else {
       if (destKey === "0") return;
       destKey = "0";
+      warn();
+      if (direct) return;
       thermometer.preview(null);
       setText(destination, "");
       setData(destination, "tone", "");
-      if (omen) setText(omen, "");
     }
   };
   // 吸引中・炭交換中・調整の冷却中など、温度だけが毎フレーム変わる場面の軽量更新。
@@ -656,7 +674,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     raf = requestAnimationFrame(loop);
   };
   gameClock.onPauseChange?.((paused) => {
-    if (paused) updateRainbowAim(false);
+    if (paused) renderDestination();
     if (!paused && running && !drawing && !finished && !abandoned && !raf && play.isConnected) {
       last = gameClock.now();
       raf = requestAnimationFrame(loop);
@@ -1164,9 +1182,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if (guideNote && !guideNote.parentElement.querySelector(".care-guide-calm")) guideNote.after(el("div.bench-guide-extra.care-guide-calm", [el("p", { text: calm })]));
     }
     const options = [0, 1, 2, 3, 4];
-    // 焼いた記録がない台は標準の焼き炭。火の番はチュートリアル以外で焼け具合を1段よくする。
-    const fireKeeper = !!cs.heat?.picks?.length && !tutorial && growthSkill(state, "K11");
-    const replacements = options.map(n => replacementCoals(cs.heat?.picks, n, { fireKeeper }));
+    // 旧盤では焼け具合を上げる。レベル版は火力を変えず、交換時の傷みと交換後の冷えを抑える。
+    const fireKeeper = !tutorial && growthSkill(state, "K11") && (levelGrowth() || !!cs.heat?.picks?.length);
+    const steadyFire = fireKeeper && levelGrowth();
+    const replacements = options.map(n => replacementCoals(cs.heat?.picks, n, { fireKeeper: fireKeeper && !steadyFire }));
     const addedHeat = (n) => {
       const { batch } = replacements[n];
       return heatDelta(cs, COAL_HEAT[n] * (batch ? coalHeatFactor(batch) : 1));
@@ -1175,7 +1194,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const exchangeTemperature = (from, add, progress = 1) => clamp(from + add * progress, 0, 1);
     const swapDestination = (n) => n ? exchangeTemperature(coreTemp, addedHeat(n)) : coreTemp;
     // 一気に大きく温度を上げる交換は葉を傷める（2026-12-11 オーナー。flavor-life.js の swapJumpFrom）
-    const swapLeafDamage = (n) => n ? leafDamageForSwap(cs, addedHeat(n)) : 0;
+    const swapLeafDamage = (n) => n ? leafDamageForSwap(cs, addedHeat(n)) * (steadyFire ? .5 : 1) : 0;
     // 個数の札と温度計に同じ予測を使う。選んでいる間は冷却も交換も進まない。
     const forecasts = options.map(n => {
       const temp = swapDestination(n);
@@ -1269,28 +1288,30 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const supplied = cs.mode === "tournament"
       ? useTournamentCoals(Array(coals).fill(isCoal(cs.equip?.charcoal) ? cs.equip.charcoal : SUPPLIED_COAL)).supplied : 0;
     if (cs.mode === "tournament") cs.careCoalsUsed = (cs.careCoalsUsed || 0) + coals;
-    Object.assign(care, { supplied, fireKeeper });
+    Object.assign(care, { supplied, fireKeeper, steadyFire });
     const stock = supplied ? `手持ちが足りない${supplied}個は同じ形の支給炭` : "";
+    const fireNote = steadyFire ? "。火の番で熱が長持ちする" : fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : "";
     if (direct) {
       // 縦画面は炭を台へ運び終えてから決定する。運び終わりと蓋を戻す間だけ待つ。
-      announce("焼きたての炭に入れ替えた。熱が戻ってくる" + (stock && `（${stock}）`) + (fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : ""));
+      announce("焼きたての炭に入れ替えた。熱が戻ってくる" + (stock && `（${stock}）`) + fireNote);
       await sleep(autoSkill() ? 40 : 620);
     } else {
       announce(`新しい炭を${coals}個焼く`, { test: "care-heating", count: String(coals) });
       await sleep(autoSkill() ? 40 : 700);
       if (state !== owner || !play.isConnected) { abandoned = true; choice?.remove(); choosing = false; return; }
-      announce(`焼いておいた炭を${coals}個、トングで持ってくる${stock && `（${stock}）`}${fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : ""}`,
+      announce(`焼いておいた炭を${coals}個、トングで持ってくる${stock && `（${stock}）`}${fireNote}`,
         { test: "care-tong", fireKeeper: fireKeeper ? "1" : "", supplied: String(supplied) });
       SE.coalSnip();
       await sleep(autoSkill() ? 40 : 700);
     }
     if(state!==owner||!play.isConnected){abandoned=true;choice?.remove();choosing=false;return;}
     coolRate *= batch ? coalLifeFactor(batch) : 1;
+    if (steadyFire) coolRate *= .8;
     cs.careCoals = { count: coals, picks, place: "std" };
     if (!direct) announce("焼きたての炭に入れ替えた。熱が戻ってくる");
     SE.coalPlace();
     const from = coreTemp, add = addedHeat(coals), started = gameClock.now();
-    const leafHit = leafDamageForSwap(cs, add);
+    const leafHit = swapLeafDamage(coals);
     const exchangeTime = handlingFactor(cs, "exchangeTime");
     const dur = (autoSkill() ? 200 : 1400) * exchangeTime;
     for (;;) {

@@ -308,6 +308,26 @@ test('collision publishes the settled score at the last displayed progress in bo
   }
 });
 
+test('声援は大会の初回の集中減点だけを半減し、実被弾数と無敵表示は残す', async () => {
+  for (const [mode, levels, saved] of [['tournament', true, 7], ['practice', true, 0], ['tournament', false, 0]]) {
+    const h = await harness({ manual: true, paused: false, levels, skills: ['K13'], craft: { mode, chapter: 3, steamSeconds: 300 } });
+    await h.startCountdown(); h.countdown.resolve(); await flush();
+    assert.equal(h.metrics.rank.at(-1).score, 100);
+    for (const count of [1, 2]) {
+      for (let i = 0; i < 40; i++) h.advanceFrame(50);
+      h.hitNextBullet(); h.advanceFrame(50);
+      assert.equal(h.cs.steamLive.hits, count);
+      assert.equal(h.metrics.rank.at(-1).score, 100 - h.tuning.hitPenalty * count + saved);
+      assert.ok(h.nodes.get('div.dodge-heart').classList.contains('shield'));
+    }
+    while (h.frames.size) h.advanceFrame(50);
+    await flush();
+    assert.equal(h.cs.steam.hits, 2);
+    assert.equal(h.cs.steam.score, 100 - h.tuning.hitPenalty * 2 + saved);
+    h.sleeps[0].resolve(); await h.run;
+  }
+});
+
 test('damage protection lasts for active play time and the board extension costs no rank progress', async () => {
   const progress = [];
   for (const recoveryBonus of [0, .3]) {

@@ -129,7 +129,9 @@ export const pullView = {
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
     const statusWord = el("strong"), statusTarget = el("span.vtc-pull-target");
-    const status = el("div.vtc-pull-status", [el("span", "温度"), statusWord, statusTarget]);
+    const omen = el("strong", { dataset: { tone: "danger", test: "vt-pull-omen" } });
+    const showOmen = word => setText(omen, word ? "→ " + word : "");
+    const status = el("div.vtc-pull-status", [el("span", "温度"), statusWord, omen, statusTarget]);
     const countNum = el("b");
     const countLabel = el("span", { role: "status", text: "吸った回数" });
     const countBox = el("div.vtc-pull-count", [countLabel, countNum]);
@@ -275,8 +277,10 @@ export const pullView = {
       buttons.push(action("serve", step.serve, step.min, "serve"));
       actions.replaceChildren(...buttons.map(item => item.button));
       Object.assign(gauge.dataset, { downEnd: step.edges[0], keepEnd: step.edges[1], cellCount: step.cellCount });
-      // 針だけは本編の時計で毎フレーム直接動かす。
+      // 針と、その位置で止めたときの予兆は本編の時計で直接動かす。
       step.move = rotatePointer;
+      step.onOmen = showOmen;
+      showOmen(step.omen);
       step.emit = emit;
       rotatePointer(step.pos);
     }
@@ -303,6 +307,7 @@ export const pullView = {
         clearPlume();
         document.removeEventListener("visibilitychange", leaveHiddenPull);
         if (step?.move === rotatePointer) step.move = null;
+        if (step?.onOmen === showOmen) step.onOmen = null;
         if (step?.emit === emit) step.emit = null;
       },
       coach(bench) {

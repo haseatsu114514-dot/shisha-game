@@ -44,11 +44,14 @@ export function gainFlavorExperience(s, mix, budget, flavors = {}, { growth = tr
   const parts = Array.from(families, ([id, grams]) => ({ id, grams, before: masteryLevel(s, id), xp: masteryXp(s, id) }));
   const skills = growth && !story ? masteryHooks.blend(s) : null;
   const note = skills?.note && parts.some(part => part.before >= 3);
-  // 香りの継承は★5を除いた配合比で分ける。全て★5なら全員の加算が0になる。
-  const weight = skills?.inherit ? parts.reduce((sum, part) => sum + (part.xp < MASTERY_MAX_XP ? part.grams : 0), 0) : total;
+  // ★5の取り分の半分までを残りの葉に配合比で分ける。受け取りは元の取り分まで。
+  // 1gの葉が総取りせず、同系統の分割や並び順でも結果を変えない。
+  const mastered = skills?.inherit ? parts.reduce((sum, part) => sum + (part.before === 5 ? part.grams : 0), 0) : 0;
+  const learning = total - mastered;
+  const transfer = learning > 0 ? Math.min(1, mastered / 2 / learning) : 0;
   s.flavorMastery ||= {};
   return parts.map(({ id, grams, before, xp }) => {
-    const share = xp === MASTERY_MAX_XP ? 0 : budget * grams / weight;
+    const share = xp === MASTERY_MAX_XP ? 0 : budget * grams / total * (1 + transfer);
     const gain = note && before === 1 ? share * 1.5 : share;
     s.flavorMastery[id] = Math.min(MASTERY_MAX_XP, Math.round((xp + gain) * 1000) / 1000);
     // 配分、心得の倍率、上限を反映した実際の加算分。通知では再計算しない。

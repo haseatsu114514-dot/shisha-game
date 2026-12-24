@@ -735,7 +735,8 @@ await suite("growth-levelup", async (runCheck) => {
   });
 
   await check("fire-keeper-tong-coals", async (page) => {
-    // #2213: 交換では炭焼きを挟まず、焼いておいた炭をトングで持ってくる。K11 はその焼け具合を1段よくする（案1）。
+    await useLegacyBoard(page);
+    // 旧盤 #2213: 交換では炭焼きを挟まず、焼いておいた炭をトングで持ってくる。K11 はその焼け具合を1段よくする（案1）。
     await setupDaily(page);
     await page.evaluate(async()=>{
       window.skillCore=await import("./js/core/state.js");window.skillGrowth=await import("./js/core/growth.js");

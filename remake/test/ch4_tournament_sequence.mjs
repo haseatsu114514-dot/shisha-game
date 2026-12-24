@@ -11,6 +11,7 @@ globalThis.document = { addEventListener() {} };
 const score = await import("../js/craft/score.js");
 const verdict = await import("../js/chapters/ch4-verdict.js");
 const growth = await import("../js/core/growth.js");
+const { growthRules, levelGrowth } = await import("../js/core/growth-mode.js");
 const { gainBattleMastery } = await import("../js/core/flavor-mastery.js");
 const { maxStamina } = await import("../js/core/stats.js");
 const { applyAssistRecovery } = await import("../js/chapters/tournament-resources.js");
@@ -37,7 +38,7 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
   const initial = () => { trace.push(`session-stamina:${value.stamina}`); return { mode: "tournament", chapter: 4, equip: {}, mix: {}, careHistory: [],
     ...(currentFormat ? { tournamentFormat: format.formatForChapter(4) } : {}),
     pack: "normal", place: "triangle", steamSeconds: 480, pullDone: false, total: 0 }; };
-  const values = { ...format, ...match, ...score, ...verdict, ...growth, state: value, CRAFT_STEPS: [],
+  const values = { ...format, ...match, ...score, ...verdict, ...growth, levelGrowth, state: value, CRAFT_STEPS: [],
     // #5902: 優勝時の熟練度は本物で加える（通知だけは見た目なので受け口だけ）。
     DB, gainBattleMastery, notifyMastery: () => {},
     maxStamina, applyAssistRecovery, chosenAssistLevel: assistLevel.chosenAssistLevel,
@@ -344,6 +345,7 @@ assert.equal(noAsk.result.total, success.result.total, "Asking is information, n
 const previewStorage = new Map();
 globalThis.localStorage = {getItem:key=>previewStorage.get(key)??null,setItem:(key,value)=>previewStorage.set(key,String(value))};
 growth.setGrowthPreview(true);
+growthRules.mode = "board";
 const grown=await run(); assert.equal(grown.error,undefined);
 // 経験値はその場でレベルと火種になる（SBD108・SBD122）: 大会の学びの色の火2＋Lv.3までの火種4＋優勝の火種3（SBD110）
 assert.equal(grown.value.growth.xp,525);assert.equal(grown.value.growth.earned,9);
@@ -356,6 +358,22 @@ const grownRetry=await run({resume:structuredClone(grownLoss.value)});
 assert.equal(grownRetry.error,undefined);assert.equal(grownRetry.value.growth.xp,525);
 assert(grownRetry.trace.some(item => String(item).startsWith("story:opening:")),"再挑戦は大会の最初からなので、開幕の掛け合いも読み直す");
 assert.equal(grownRetry.value.growth.earned,9,"再挑戦は順位の差分だけ。色の火種は完成後に一度、優勝の火種も一度");
+growthRules.mode = "level";
+// 本編は入場時の採点条件を保存し、順位報酬は差分だけ。火種を配らず技が使える。
+const levelLoss = await run({ failure:"pull", currentFormat:true });
+assert.equal(levelLoss.value.flags._ch4.match.craft.levelFinal,true);
+assert.equal(levelLoss.value.growth.xp,245);
+assert.equal(levelLoss.value.growth.earned,0);
+assert(match.resetChapterFourCraft(levelLoss.value));
+const levelRetry = await run({ resume:structuredClone(levelLoss.value), currentFormat:true });
+assert.equal(levelRetry.error,undefined);
+assert.equal(levelRetry.value.flags._ch4.match.craft.levelFinal,true);
+assert.equal(levelRetry.value.growth.xp,525);
+assert.equal(levelRetry.value.growth.earned,0);
+assert(levelRetry.value.growth.nodes.includes("K04"));
+const levelReload = await run({ resume:structuredClone(levelRetry.value), currentFormat:true });
+assert.equal(levelReload.value.growth.xp,525);
+assert.equal(levelReload.value.flags._ch4.match.craft.levelFinal,true);
 previewStorage.clear();
 // 版2の強化と同時に既存の操作補助を接続。明示的な1敗目から、次の一台に適用する。
 {

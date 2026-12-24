@@ -199,6 +199,7 @@ function setup(profile, build = null) {
   if (levels.length) state.growth = structuredClone(build); // 固定の熟練度で、試合中の差だけを比べる
   return {mode:'tournament',chapter,condition:condition.STAMINA_CONDITIONS.green,
     ...(chapter<=4?{tastingVersion:1}:{}),
+    levelFinal: levels.length > 0 && chapter >= 4,
     ...(format?{tournamentFormat:{...format}}:{}),
     ...(chapter===5?{craftVersion:'sakurai',orderFlavorIds:['double_apple'],water:WATER.neutral}:{}),
     equip:{bowl:'silicone_bowl',hms:'lotos_hagal',charcoal:'flat_charcoal'},
@@ -260,7 +261,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     const distance=clamp(cfg.nearMissMean+cfg.nearMissSigma*normal(rng),0,12);
     if(present && heart.heartTouchesBullet({x:distance,y:-1,w:1,h:2},0,0,radius)) hits++;
   }
-  cs.steam={seconds:360,min:6,hits,score:clamp(100-hits*steam.STEAM_TUNING.hitPenalty,0,100),temp:conditions.temperatureAfterSteam(cs,360,cs.steamVariation)};
+  cs.steam={seconds:360,min:6,hits,score:steam.steamScoreFor(cs,hits),temp:conditions.temperatureAfterSteam(cs,360,cs.steamVariation)};
   if (levels.length) settleGrowthPhase(stateModule.state, cs, "steam", cs.steam, hits === 0);
   if (rankBalance) cs.steam.unhitFraction = clamp(1 - hits * steam.STEAM_TUNING.invulnerable / steamDodgeSeconds(cs, 360), 0, 1);
   const finishThermal=round=>{
@@ -309,7 +310,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     cs.careHistory=[finishThermal(1),finishThermal(2)];
     score.finalize(cs);
     const { CH5_AUDIENCE, CH5_FIRST_CUP_VOTES, chapterFiveSecondCupVotes }=ch5Votes;
-    const second=chapterFiveSecondCupVotes(cs.total, cs.failed, true, levels.length > 0);
+    const second=chapterFiveSecondCupVotes(cs.total, cs.failed, true, levels.length ? ch5Votes.CH5_LEVEL_VOTE_VERSION : false);
     const hajime={id:'hajime',points:CH5_FIRST_CUP_VOTES.hajime+second};
     const machine={id:'machine',points:CH5_FIRST_CUP_VOTES.machine+CH5_AUDIENCE-second};
     const won=hajime.points>machine.points;

@@ -207,14 +207,16 @@ export function flavorMixLife(cs, flavorById = DB.flavorById) {
   return total > 0 ? weighted / total : LEAF_DAMAGE.mixLifeDefault;
 }
 
-/** 9〜10分の長い蒸らしは過吸いダメージを少し増やす。8分以下は1.0（現状）。 */
+/** 「余熱の勘」は蒸らしの温度と長時間の蒸らしによる葉の傷みの両方に効く。 */
+export const hasResidualHeatSense = cs => cs?.mode !== "tutorial" && levelGrowth() && growthSkill(state, "K18");
+
+/** 8分を超える蒸らしは過吸いダメージを少し増やす。8分以下は1.0。 */
 export function steamDamageMult(cs) {
   const seconds = steamSecondsOf(cs);
   const { longSteamFrom: from, longSteamTo: to, longSteamMult: mult } = LEAF_DAMAGE;
   if (seconds <= from) return 1;
   const extra = (mult - 1) * Math.min(1, (seconds - from) / (to - from));
-  const soften = cs?.mode !== "tutorial" && levelGrowth() && growthSkill(state, "K18");
-  return 1 + extra * (soften ? .5 : 1);
+  return 1 + extra * (hasResidualHeatSense(cs) ? .5 : 1);
 }
 
 /** 過吸い1回あたりのダメージ量。耐久度は開始枚数（容量）で効くため、ここでは割らない（二重定義の回避）。長い蒸らしほど大きい。 */

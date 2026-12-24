@@ -9,7 +9,7 @@ import { createChapterCard } from "../core/chapter-card.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
-import { awardChapterClearExp, awardTournamentExp, awardSceneExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
+import { awardChapterClearExp, awardFinalPreparationExp, awardTournamentExp, awardSceneExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
 import { gainBattleMastery } from "../core/flavor-mastery.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { canReflect } from "../daily/reflection.js";
@@ -50,7 +50,7 @@ import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCE
   recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
   chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue, chapterFiveDeadlineReached, returnForChapterFiveDeadline,
-  beginChapterFiveMatch, chapterFiveMatchOutcome, chapterFiveVoteTally, CH5_FIRST_CUP_VOTES, recordChapterFiveSecondCup,
+  beginChapterFiveMatch, chapterFiveMatchOutcome, chapterFiveVoteTally, CH5_FIRST_CUP_VOTES, CH5_LEVEL_VOTE_VERSION, recordChapterFiveSecondCup,
   chapterFiveEndingContext, beginChapterFiveFinale, completeChapterFiveScene, CH5_LIME_MILESTONES, chapterFiveLimeDue,
   chapterFiveCreditsPending, recordChapterFiveCredits, chapterFiveTrueEndReached, chapterFiveFreeRemaining,
   chapterFivePostEndingPlan, chapterFivePostEndingUndecided, beginChapterFivePostEnding, chapterFivePostEndingNext,
@@ -508,6 +508,7 @@ async function renderFree(owner) {
 
 function startMatch(owner) {
   if (!beginChapterFiveMatch(state)) throw new Error("試合を開始できません");
+  awardFinalPreparationExp();
   save();
   return renderStage(owner);
 }
@@ -617,6 +618,7 @@ async function craftSecondCup(owner) {
   // 途中離脱・再読込では secondCup が null のままなので、二本目の前から丸ごと作り直す。
   playBgm("bgm_ch5_duel");
   const cs = newSession("tournament");
+  cs.levelFinal = chapterFiveProgress(state).levelAudienceVote === CH5_LEVEL_VOTE_VERSION;
   cs.eventTitle = "EXHIBITION MATCH";
   cs.eventNote = "SHISHA-9000 戦・二台目";
   cs.orderFlavorIds = ["double_apple"]; // 課題はダブルアップル単体。ほかの葉は混ぜない。

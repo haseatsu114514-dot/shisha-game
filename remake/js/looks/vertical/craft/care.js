@@ -52,8 +52,9 @@ export const careView = {
         if (!care) return "";
         const { phase, selected, locked } = care;
         if (phase === "pull") return `今の温度は「${care.current}」`;
-        if (care.hit) return "葉が傷んだ。替えるなら少しずつだ";
+        if (care.hit) return care.steadyFire ? "火の番で葉の傷みを半分に抑えたぞ" : "葉が傷んだ。替えるなら少しずつだ";
         if (locked && !selected) return "そのままだと、熱は落ちていくぞ";
+        if (care.steadyFire && !care.supplied) return "火の番で熱が長持ちするぞ";
         if (phase !== "coals") return care.supplied ? `足りない${care.supplied}個は支給の炭だ` : care.fireKeeper ? "焼けのいい炭を選んだな" : "熱が戻るのを待て";
         if (!selected) return care.ask;
         return hurts(selected) ? "葉を守るなら数を減らせ" : nextHurts() ? "あと1個替えると葉が傷むぞ" : "金の印が交換後の温度だ";

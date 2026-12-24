@@ -71,7 +71,7 @@ class Node {
 }
 
 const FRAME_MS = 16;
-async function harness({ noWobble = false, lessons = [], auto = null, tournament = false, direct = false, legacyBoard = false } = {}) {
+async function harness({ noWobble = false, lessons = [], skills = [], auto = null, tournament = false, direct = false, legacyBoard = false } = {}) {
   let now = 1000, frameId = 0, panel;
   const frames = new Map(), metrics = { results: 0, temperature: null, pullHeat: [], coalsUsed: 0 };
   const context = vm.createContext({
@@ -130,7 +130,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
       } },
     "../core/growth-mode.js": { levelGrowth: () => !legacyBoard },
     "../core/growth-effects.js": { criticalRatio: () => 0, growthPerks: () => null, growthFeature: () => false, useGrowthInsurance: () => false,
-      growthSkill: () => false, growthLesson: (_s, id) => lessons.includes(id), growthCritical: () => false,
+      growthSkill: (_s, id) => skills.includes(id), growthLesson: (_s, id) => lessons.includes(id), growthCritical: () => false,
       settleGrowthPhase: (s, cs, key, result) => result?.score, LESSON_TUNING, SKILL_TUNING: {} },
   };
   const source = fs.readFileSync(new URL("../js/craft/pull.js", import.meta.url), "utf8");
@@ -297,23 +297,28 @@ console.log("PASS burn automation: six wide-hole Chapter 3 cases, including four
 }
 
 // 同じ炭と器なら、針を止めるまでの同じ2秒間に落ちる熱は難易度に左右されない。
-for (const count of [0, 2]) {
+for (const count of [0, 2, 4]) {
   const samples = [];
-  for (const level of [0, 1, 2]) {
-    const h = await harness({ tournament: true, noWobble: true });
+  for (const [level, skills] of [[0, []], [1, []], [2, []], [0, ["K11"]]]) {
+    const h = await harness({ tournament: true, noWobble: true, skills });
     const cs = Object.assign(fresh(480), { mode: "tournament", chapter: 1, pull: { temp: .5 }, pullDone: true,
       retryAssist: level > 0, retryAssistLevel: level });
+    if (count === 4) cs.heat = { picks: ["pre", "pre", "pre"] };
     await h.run(cs, 1, [.5], count, {
       async beforePull(_find, _panel, advance) {
         const start = h.metrics.temperature;
         await advance(2000);
         assert(h.metrics.temperature < start, "試し吸いの待機中も冷える");
-        samples.push([start, h.metrics.temperature]);
+        samples.push([start, h.metrics.temperature, cs.leaf.dmg]);
       },
     });
   }
   assert.deepEqual(samples[1], samples[0], "イージーでも冷え方は同じ");
   assert.deepEqual(samples[2], samples[0], "ベリーイージーでも冷え方は同じ");
+  const [start, end, damage] = samples[0], [kept, cooled, reduced] = samples[3];
+  assert.equal(kept, start, "火の番で交換直後の温度は上がらない");
+  assert(Math.abs(kept - cooled - (start - end) * (count ? .8 : 1)) < 1e-10, "交換した時だけ冷えを2割抑える");
+  if (count === 4) assert(damage > 0 && reduced === damage / 2, "一度に替えたときの葉の傷みは半分");
 }
 
 // #4884: 全章の大会は2回の調整を維持し、各回の吸いは任意。同じ温度・葉・在庫の実計算を通す。

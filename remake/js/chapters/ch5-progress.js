@@ -626,7 +626,7 @@ export function beginChapterFiveMatch(value) {
   progress.part = "match";
   progress.closeAudienceVote = true;
   // 会場に入った時の基準で固定。入場済みの保存を読み込んでも判定は変えない。
-  if (value.growth?.levelVersion) progress.levelAudienceVote = true;
+  if (value.growth?.levelVersion) progress.levelAudienceVote = CH5_LEVEL_VOTE_VERSION;
   value.flags._ch5_match_started = true;
   value.phase = "tournament";
   return true;
@@ -637,6 +637,7 @@ export function beginChapterFiveMatch(value) {
 // 挙手する。二本の合計票で勝敗を決める。審査員の採点や恋愛人数の加点は持ち込まない。
 // 一本目は台本で確定する固定票（実制作なし）。二本目だけ、はじめが実際に作った一台の出来で挙手が動く。
 export const CH5_AUDIENCE = 40;
+export const CH5_LEVEL_VOTE_VERSION = 2;
 export const CH5_FIRST_CUP_VOTES = Object.freeze({ hajime: 19, machine: 21 });
 // 9000 も吸う速さに合わせて調整するので、どれだけ良い一台でも二本目の挙手は一方的にならない。
 const SECOND_CUP_VOTES = Object.freeze({ min: 4, max: 26 });
@@ -644,12 +645,12 @@ const SECOND_CUP_CATEGORIES = Object.freeze(["steady", "recovered", "offband", "
 
 /**
  * 二本目の出来（finalize の総合 0〜100）→ はじめへの挙手数。
- * レベル制の決戦は93以上で逆転、91以上93未満で同数。旧入場分は85・83。
+ * レベル制の決戦は95以上で逆転、93以上95未満で同数。入場済みの試合は従来の基準を維持。
  * 技を覚えた時期や現在のレベルを見て相手を強くしない。提供できなかった一台は最少。
  */
 export function chapterFiveSecondCupVotes(total, failed = false, closeAudienceVote = true, levelAudienceVote = false) {
   if (failed || !Number.isFinite(total)) total = 0;
-  const winScore = levelAudienceVote ? 93 : 85;
+  const winScore = levelAudienceVote === CH5_LEVEL_VOTE_VERSION ? 95 : levelAudienceVote === true ? 93 : 85;
   // 21票で合計同数。逆転ラインを含め、2点ごとに1票。
   const votes = CH5_FIRST_CUP_VOTES.machine + 1 + Math.floor((Math.max(0, Math.min(100, total)) - winScore) / 2);
   const original = Math.max(SECOND_CUP_VOTES.min, Math.min(SECOND_CUP_VOTES.max, votes));
@@ -714,7 +715,7 @@ export function recordChapterFiveSecondCup(value, { total, category, failed = fa
   const score = failed ? 0 : Math.round(Math.max(0, Math.min(100, Number(total))) * 10) / 10;
   const kind = failed ? "failed" : category;
   if (!Number.isFinite(score) || !SECOND_CUP_CATEGORIES.includes(kind)) return false;
-  const hajime = chapterFiveSecondCupVotes(score, failed, progress.closeAudienceVote === true, progress.levelAudienceVote === true);
+  const hajime = chapterFiveSecondCupVotes(score, failed, progress.closeAudienceVote === true, progress.levelAudienceVote);
   progress.secondCup = { total: score, category: kind, votes: { hajime, machine: CH5_AUDIENCE - hajime } };
   // 結果カードの「今回よかったこと／次に変える一つ」。旧保存には無いので任意（#1909）。
   const lines = Array.isArray(review) ? review.filter(text => typeof text === "string" && text).slice(0, 2) : [];

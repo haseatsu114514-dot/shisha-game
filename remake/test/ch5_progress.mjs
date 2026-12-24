@@ -485,7 +485,7 @@ for (let tenths = 0; tenths <= 1000; tenths++) {
 assert.equal(chapterFiveSecondCupVotes(100, true), chapterFiveSecondCupVotes(0));
 
 // 通常のレベル制では入場時だけ新しい観客投票を選ぶ。試合途中の旧保存は同じ点でも旧判定。
-for (const [total, expected] of [[90.9, "loss"], [91, "tie"], [92.9, "tie"], [93, "win"], [100, "win"]]) {
+for (const [total, expected] of [[92.9, "loss"], [93, "tie"], [94.9, "tie"], [95, "win"], [100, "win"]]) {
   const match = toScheduled();
   match.growth = { levelVersion: 1, level: 50 };
   assert(beginChapterFiveMatch(match));

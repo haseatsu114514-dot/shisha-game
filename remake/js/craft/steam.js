@@ -41,6 +41,12 @@ export const REFRESH_RECHARGE_SECONDS = 8;
  * hitPenalty: 1回当たるごとに下がる点／invulnerable: 当たった後に無敵になる秒／speed・preciseSpeed: 心の移動の速さ（px/秒）
  */
 export const STEAM_TUNING = { hitPenalty: 14, invulnerable: 1.2, speed: 290, preciseSpeed: 120 };
+/** 声援は大会で最初の被弾の集中減点だけ半減。被弾そのもの・コンボ・メンタルは通常通り。 */
+export function steamScoreFor(cs, hits) {
+  const cheer = hits > 0 && cs.mode === "tournament" && levelGrowth() && growthSkill(state, "K13");
+  return clamp(100 - (hits - (cheer ? .5 : 0)) * STEAM_TUNING.hitPenalty, 0, 100);
+}
+
 // 無傷の経過点は従来通り、被弾ごとに0.9秒だけ加算を休む。無敵の強化で評価を下げない。
 const RANK_HIT_PAUSE = .9;
 // dodge枠は784×414px。根性1段の半径90pxから10段の画面全体まで広がる。
@@ -186,7 +192,6 @@ export async function runSteamDodge(cs) {
   let hx = W / 2, hy = H / 2, hits = 0, lastHit = -Infinity, refreshes = stock;
   let rankTick = 0, rankProgress = 0, rankElapsed = 0, rankScore = 100, unhitTime = 0;
   let grazes = 0, bulletsCleared = 0;
-  const steamScore = () => clamp(100 - hits * STEAM_TUNING.hitPenalty, 0, 100);
   const publishRank = (pulse = false, miss = false) => {
     cs.steamLive = { hits, progress: rankProgress, elapsed: rankElapsed, grazes, bulletsCleared };
     setBenchRankProgress(cs, { step: "steam", score: rankScore, progress: rankProgress }, { pulse, miss });
@@ -937,7 +942,7 @@ export async function runSteamDodge(cs) {
             // 経過時間の加算と被弾を分け、直前に見えていた位置から同じフレームで減点する。
             rankTick = time;
             // 直前工程からの勢いも本採点の処理で見積もる。記録するのは実際に蒸らしを終えた時だけ。
-            rankScore = settleGrowthPhase(state, { ...cs, growthPhases: { ...cs.growthPhases } }, "steam", { score: steamScore() });
+            rankScore = settleGrowthPhase(state, { ...cs, growthPhases: { ...cs.growthPhases } }, "steam", { score: steamScoreFor(cs, hits) });
             publishRank(false, true);
             wordsCut = 0;
             if (slashFeedback) slashFeedback.textContent = "被弾。コンボが途切れた";
@@ -1018,7 +1023,7 @@ export async function runSteamDodge(cs) {
     }
   }
   if (!isCurrent()) return;
-  const score = steamScore();
+  const score = steamScoreFor(cs, hits);
   clock.update(0);
   const temp = temperatureAfterSteam(cs, seconds, heatJitter);
   renderTemperature(temp);
