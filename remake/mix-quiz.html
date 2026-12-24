@@ -6,9 +6,9 @@
   <meta name="suien-build" content="dev" data-built="">
   <meta name="theme-color" content="#091220">
   <title>シーシャミックス診断｜水煙前線</title>
-  <meta name="description" content="お店で何を頼むか迷ったら。香り、甘さ、ミントの好みを選ぶと、おすすめのミックスが3つ見つかります。">
+  <meta name="description" content="お店で何を頼むか迷ったら。シーシャ屋での過ごし方や日常の選択から、今夜の気分と好みに合うミックスを3つ提案します。">
   <meta property="og:title" content="シーシャミックス診断｜水煙前線">
-  <meta property="og:description" content="3問で、今日の気分に合うミックスを3つ提案。お店で見せられる注文メモ付き。">
+  <meta property="og:description" content="10問で、今日の気分に合うミックスを3つ提案。お店で見せられる注文メモ付き。">
   <meta property="og:image" content="https://haseatsu114514-dot.github.io/shisha-game/remake/img/shop/flavors.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://haseatsu114514-dot.github.io/shisha-game/remake/mix-quiz.html">
@@ -28,21 +28,24 @@
           <h1><span>シーシャ</span>ミックス<b>診断</b></h1>
         </div>
       </div>
-      <p id="lead">3問で、今の気分に合うミックスを3つ。</p>
+      <p id="lead">10問で、今夜の気分に合うミックスを3つ。</p>
       <div class="meter">
         <span id="count"></span>
         <div id="steps" aria-hidden="true"></div>
       </div>
-      <h2 id="ask" tabindex="-1" aria-describedby="count">読み込み中…</h2>
+      <h2 id="ask" tabindex="-1" aria-describedby="count lead">読み込み中…</h2>
       <div id="options"></div>
       <button id="back" hidden>ひとつ戻る</button>
       <noscript>診断にはJavaScriptが必要です。</noscript>
     </section>
     <section id="result" hidden>
       <p class="kicker">シーシャミックス診断</p>
-      <h2 tabindex="-1">今日のおすすめ<span>3選</span></h2>
+      <h2 tabindex="-1"></h2>
+      <p id="evidence"></p>
+      <p id="thought"></p>
+      <h3>今夜のおすすめ3選</h3>
       <p id="summary"></p>
-      <p class="guide">気になるミックスを選ぶと注文メモが開きます。</p>
+      <p class="guide">選ぶとお店で見せる注文メモが開きます。</p>
       <div id="mixes"></div>
       <nav>
         <button id="change">ひとつ戻る</button>

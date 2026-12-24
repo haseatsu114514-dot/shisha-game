@@ -9,6 +9,7 @@ Object.assign(ingredients, {
   earlgrey: { ...ingredients.bergamot_tea, name: "アールグレイ" },
   black_tea: { ...ingredients.bergamot_tea, name: "紅茶" },
   cassis: ingredients.blackcurrant,
+  double_apple: ingredients.two_apples,
   lime: { name: "ライム", tile: 14, color: "#bade66" },
   pomegranate: { name: "ザクロ", tile: 2, color: "#ff9399" },
   caramel: { name: "キャラメル", color: "#efb570" },
@@ -46,15 +47,27 @@ function ask() {
   })));
   $("#ask").textContent = question.prompt;
   $("#back").hidden = !index;
-  $("#lead").textContent = index ? answers.map(a => a.label).join("・") : intro;
+  $("#quiz").dataset.scene = question.scene ?? "window";
+  $("#quiz").classList.toggle("continuing", index > 0);
+  $("#lead").textContent = question.lead ?? intro;
   const options = $("#options");
   options.inert = false;
-  options.replaceChildren(...question.choices.map(choice => {
-    const art = choice.art.length ? choice.art : answers[0].art;
-    const button = el("button.pick", { style: { "--tint": ingredients[art[0]].color } }, [
-      artwork(art), el("span", [el("strong", choice.label), el("small", choice.hint)]),
-    ]);
+  options.replaceChildren(...question.choices.map((choice, i) => {
+    const button = el("button.pick");
+    if (choice.art) {
+      // ミントなしの絵は、直前に指定したベースの香りに合わせる。
+      const art = choice.value === 0 ? answers.at(-2)?.art ?? choice.art : choice.art;
+      button.style.setProperty("--tint", ingredients[art[0]].color);
+      button.append(artwork(art), el("span", [el("strong", choice.label), el("small", choice.hint)]));
+    } else if (choice.mood) {
+      button.classList.add("scene-choice");
+      button.append(el("span.letter", { "aria-hidden": "true" }, "ABCD"[i]), el("span", choice.label));
+    } else {
+      button.classList.add("auto");
+      button.textContent = choice.label;
+    }
     button.onclick = () => {
+      if (options.inert) return;
       options.inert = true;
       $("#back").disabled = true;
       button.classList.add("picked");
@@ -71,16 +84,21 @@ function ask() {
 }
 
 function finish() {
-  const mixes = recommend(recipes, answers.map(a => a.value));
-  $("#summary").textContent = answers.map(a => a.label).join("・");
-  $("#mixes").replaceChildren(...mixes.map(mix => {
+  const { reading, mixes, summary, request } = recommend(recipes, answers);
+  $("#result h2").textContent = reading.title;
+  $("#evidence").textContent = reading.evidence.map(label => `「${label}」`).join("\n");
+  $("#thought").textContent = reading.thought;
+  $("#summary").textContent = summary.join("・");
+  $("#mixes").replaceChildren(...mixes.map((mix, i) => {
     const ids = mix.parts.map(([id]) => id);
     return el("button.pick", {
       style: { "--tint": ingredients[ids[0]].color },
-      onclick: event => order(mix, event.currentTarget),
+      onclick: event => order(mix, request, event.currentTarget),
     }, [
       artwork(ids), el("span", [
+        el("span.tag", (i ? "" : "今夜の本命　") + mix.tag),
         el("strong", mix.impression),
+        el("span.reason", mix.reason),
         el("span.parts", mix.parts.map(([id, percent]) =>
           el("span", [ingredients[id].name, el("b", percent + "%")]))),
       ]),
@@ -89,13 +107,12 @@ function finish() {
   show("result", $("#result h2"));
 }
 
-function order({ impression, parts }, button) {
+function order({ impression, parts }, request, button) {
   $("#picture").replaceChildren(artwork(parts.map(([id]) => id)));
   $("#order h2").textContent = impression;
   $("#recipe").replaceChildren(...parts.map(([id, percent]) => el("div", {
     style: { "--tint": ingredients[id].color, "--amount": percent + "%" },
   }, [ingredients[id].name, el("b", percent + "%")])));
-  const request = `${answers[1].order}、\n${answers[2].order}お願いします。`;
   $("#request").textContent = request;
   const text = parts.map(([id, percent]) => ingredients[id].name + " " + percent + "%").join("、");
   const memo = `配合の目安　${text}\n${request}`;
@@ -117,9 +134,11 @@ function order({ impression, parts }, button) {
       $("#manual").select();
     }
   };
+  const listPosition = window.scrollY;
   $("#compare").onclick = () => {
     copy.onclick = null;
     show("result", button);
+    window.scrollTo(0, listPosition);
   };
   show("order", $("#order h2"));
 }
