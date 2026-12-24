@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="suien-build" content="dev" data-built="">
-  <meta name="theme-color" content="#110d26">
+  <meta name="theme-color" content="#091220">
   <title>あなたをシーシャフレーバーに例えるなら？｜水煙前線</title>
   <meta name="description" content="夜の街をめぐる全20問、結果は30種類。選んだ答えと迷った時間から、あなたをシーシャの香りに例えます。">
   <meta property="og:title" content="あなたをシーシャフレーバーに例えるなら？">
@@ -17,53 +17,33 @@
   <link rel="stylesheet" href="css/flavor-quiz.css">
 </head>
 <body>
-  <svg class="sky" aria-hidden="true" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <path id="spark" d="M0-12Q1-1 8 0Q1 1 0 12Q-1 1-8 0Q-1-1 0-12Z"/>
-      <pattern id="stars" width="283" height="317" patternUnits="userSpaceOnUse" fill="#fff1bc">
-        <path d="M15 96h1m54 82h1m29-165h1m-60 219h1m34 22h1m153-171h1m27 67h1M100 102h1m16 2h1m88 193h1M22 10h1m105 176h1m134 75h1m-104-204h1m-130 55h1m201 102h1M131 288h1m36-72h1" stroke="#ffe8da" stroke-linecap="round" opacity=".55"/>
-        <circle cx="120" cy="47" r="1.3"/><circle cx="191" cy="241" r="1.2"/>
-        <use href="#spark" transform="translate(24 165) scale(.45)"/>
-        <use href="#spark" transform="translate(171 81) scale(.28)"/>
-        <use href="#spark" transform="translate(261 286) scale(.35)"/>
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#stars)"/>
-    <symbol id="moon" viewBox="0 0 120 50">
-      <path d="M67 5a17 17 0 1 0 11 24A20 20 0 1 1 67 5" fill="currentColor"/>
-      <use href="#spark" transform="translate(68 18) scale(.8)"/>
-      <use href="#spark" transform="translate(24 24) scale(.6)"/>
-      <use href="#spark" transform="translate(96 24) scale(.6)"/>
-      <circle cx="11" cy="24" r="1.5"/><circle cx="109" cy="24" r="1.5"/>
-    </symbol>
-  </svg>
   <main>
     <section id="intro">
-      <div class="crest" aria-hidden="true"><svg><use href="#moon"/></svg></div>
-      <h1 tabindex="-1"><span>あなたを</span><br>シーシャフレーバー<small>に</small><br><em>例えるなら？</em></h1>
+      <div class="lounge">
+        <div class="masthead">
+          <p>あなたはどんな香り？</p>
+          <h1 tabindex="-1"><span>シーシャ</span>フレーバー<em>診断</em></h1>
+        </div>
+      </div>
+      <p class="lead">答えと迷った時間をもとに、<br>定番<strong>30種</strong>からあなたらしい香りを診断。</p>
+      <p class="meta">全20問　<span>◆</span>　約2分　<span>◆</span>　時間制限なし</p>
+      <button id="start" class="primary" disabled>診断をはじめる</button>
+      <noscript>診断にはJavaScriptが必要です。</noscript>
       <div class="deck">
         <a target="_blank" rel="noopener noreferrer"></a>
         <a target="_blank" rel="noopener noreferrer"></a>
         <a target="_blank" rel="noopener noreferrer"></a>
-        <svg viewBox="0 0 360 248" aria-hidden="true">
-          <use href="#spark" x="53" y="46"/><use href="#spark" x="304" y="210"/>
-          <use href="#spark" transform="translate(312 53) scale(.7)"/><use href="#spark" transform="translate(47 228) scale(.55)"/>
-        </svg>
       </div>
       <p class="credit">写真出典　Dr.Shisha（各商品へのリンク）</p>
-      <p class="lead">あなたの答えと、迷った時間で<br>30種類の中から似合う香りを診断。</p>
-      <p class="meta">全20問　<span>✦</span>　約2分　<span>✦</span>　時間制限なし</p>
-      <button id="start" class="primary" disabled>診断をはじめる</button>
-      <noscript>診断にはJavaScriptが必要です。</noscript>
     </section>
 
     <section id="question" hidden>
-      <header>
+      <header class="lounge">
         <button id="back">戻る</button>
+        <p>シーシャフレーバー診断</p>
         <span id="progress"></span>
       </header>
       <div id="steps" aria-hidden="true"></div>
-      <div class="crest" aria-hidden="true"><svg><use href="#moon"/></svg></div>
       <h2 id="prompt" tabindex="-1" aria-describedby="progress"></h2>
       <div id="choices"></div>
     </section>
