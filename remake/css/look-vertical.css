@@ -3466,3 +3466,44 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-s
 }
 @keyframes atelier-in { from { opacity: 0 } to { opacity: 1 } }
 @keyframes atelier-entry { 0%, 100% { opacity: 0 } 18%, 67% { opacity: 1 } }
+
+/* 縦の切り抜きと同じ大きさ・位置で、背景の一部だけを描く。立ち絵と雨はその上。 */
+.vt-bgimg:has(> .vt-detail) { container-type: size; overflow: clip; }
+.vt-detail {
+  position: absolute; pointer-events: none; left: var(--x); top: var(--y);
+  width: max(100cqw, 100cqh * var(--ratio)); height: max(100cqh, 100cqw / var(--ratio));
+  translate: calc(0% - var(--x)) calc(0% - var(--y));
+}
+.vt-detail > span { position: absolute; }
+.vt-detail > span:not([data-loaded]), .vt-detail > .needle { visibility: hidden; }
+.vt-detail > .gauges[data-loaded] + .needle[data-loaded] { visibility: visible; }
+.vt-detail img { width: 100%; height: 100%; max-width: none; }
+.vt-detail .mirrorball { overflow: hidden; filter: brightness(1.38) saturate(1.23); }
+/* 卓上の光を台詞の手前まで残す。 */
+.vt-pic:has(.vt-detail[data-detail^="noodles"], .vt-detail[data-detail^="home-"], .vt-home-table) + .vt-veil {
+  top: calc(var(--top-h) * .66);
+  background: linear-gradient(180deg, transparent, #0b081244 17%, #0b0812b8 41%, #0b0812d9 86%);
+}
+.vt-detail .mirrorball img { width: 2400%; }
+/* 湿度計は0〜100%を264度で刻む。通常51%、雨の日の来店時は台詞どおり68%。 */
+.vt-detail .needle { transform: rotate(2.64deg); }
+.vt-detail .needle.jump { transform: rotate(47.52deg); }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-detail .mirrorball[data-loaded] img { animation: seam-mirrors 1.5s steps(24) infinite; }
+  body:not(.reduce-shake) .vt-detail .gauges[data-loaded] + .jump[data-loaded] { animation: humidity-jump 1.1s .24s ease-out backwards; }
+  body:not(.reduce-shake) .vt-detail .hot-bowl[data-loaded]::after {
+    content: ""; position: absolute; left: 14%; top: -51%; width: 72%; aspect-ratio: 4/3;
+    background: url("../img/atelier/light.webp") center / contain no-repeat;
+    opacity: .52; mix-blend-mode: screen; transform: rotate(-90deg);
+    mask-image: linear-gradient(90deg, transparent 4%, black 29% 72%, transparent);
+  }
+  body:not(.reduce-shake) .vt-detail .hot-bowl.second-bowl[data-loaded]::after { transform: scaleX(-1) rotate(-86deg); opacity: .29; }
+}
+@keyframes seam-mirrors { to { transform: translateX(-100%); } }
+@keyframes humidity-jump {
+  0% { transform: rotate(18deg); }
+  24% { transform: rotate(58deg); }
+  45% { transform: rotate(43deg); }
+  65% { transform: rotate(49deg); }
+  86% { transform: rotate(47deg); }
+}

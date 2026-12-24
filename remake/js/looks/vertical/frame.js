@@ -1,3 +1,4 @@
+import { addBackgroundDetail, backgroundDetail } from "./background-details.js";
 import { renderObject } from "../../core/atelier.js";
 // 縦画面「煙の舞台」（C案）の外枠。土台は上画面6：下画面4（VPN09）。上画面＝絵（背景・立ち絵・地図・盤）と、その下端に重ねる
 // テロップ・札・返事。下画面＝補助ボタンの段と輪の十字キー・丸ボタンで、どの場面でも同じ位置に置く（指を置いたまま遊べるように）。
@@ -338,7 +339,7 @@ const RAIN_WINDOW_FOCUS = {
 
 /** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。
  * focusX を渡さない時は、ドット絵・雨天の外窓・背景固有の位置の順に使い、無ければ中央。 */
-export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "" } = {}, node = liveBackground()) {
+export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "", finishedMeal = false } = {}, node = liveBackground()) {
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
     const kind = node.matches(".cold-open") ? "cold-open" : "tonari-opening";
@@ -378,7 +379,9 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     ? RAIN_WINDOW_FOCUS[node.dataset.sceneBg?.replace(/^bg_/, "").replace(/(?:_day|_night)?\.png$/, "")] : null;
   // 侠煙堂の踊り場は、表札と防犯カメラの右にある鉄扉まで縦画面に収める。
   const sceneFocus = node?.dataset.sceneBg === "bg_ch2_kumicho_landing.png" ? 68 : 50;
-  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? windowFocus ?? sceneFocus;
+  const detail = backgroundDetail(node?.dataset.sceneBg, baseUrl, dialogueId, finishedMeal);
+  // 食事と計器が主題の時は雨の日もカウンターと壁の中央を見せる。
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? (detail ? sceneFocus : windowFocus ?? sceneFocus);
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}:${hose?.id || ""}` : "";
   const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";
@@ -388,7 +391,7 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const time = room?.[1] || (state?.slot ? "night" : "day");
   const interior = room && !art && !black && !/\/(dot|photo2?)\//.test(url)
     ? "tonari-" + (showRain && time === "day" ? "rain" : time) : "";
-  const sig = `${interior}|${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
+  const sig = `${detail}|${interior}|${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
@@ -423,6 +426,7 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
   if (interior) layer.append(renderObject(interior));
+  if (detail) addBackgroundDetail(layer, detail, focusX, focusY);
   host.replaceChildren(layer);
   if (showRain && art && node.dataset.sceneBg === "bg_home_shisha_night.png") {
     addHomeWindowRain(layer.querySelector("svg.scene-art"));
