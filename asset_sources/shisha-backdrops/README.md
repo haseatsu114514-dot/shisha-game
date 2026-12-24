@@ -1,22 +1,30 @@
 # マイシーシャの撮影背景
 
-台のスキンに合わせて作った原画。ImageGenで景色だけを生成し、4景を正方形にまとめた。文字、台、卓上の反射はゲーム側で重ねる。装備を変えても背景の組み合わせは自由。
+台やホースの輪郭が見えるよう、中央にはやわらかく光を当て、箔や布のひだは端に寄せる。卓上では奥行き方向に織り目や木目を縮める。台、トング、接地影、文字はゲーム側で重ねる。
 
-| 原画 | 左上 | 右上 | 左下 | 右下 |
-| --- | --- | --- | --- | --- |
-| [studio](studio.png) | 公式・星の頂点 | ステンレス・氷晶回廊 | くるみ・琥珀書庫 | 特注・星時計 |
-| [festival](festival.png) | MELTY PUFF・綿あめ雲 | 橙須・灯籠流し | 逢縁・花結び | 漆夜・緋の月 |
-| [night](night.png) | 夜藤・月下藤 | 宵藍・海月の海 | 紅玉・薔薇の宮 | 極光・極北の空 |
-| [journey](journey.png) | 孔雀・孔雀庭園 | 白桃・花吹雪 | 若草・竹の小径 | 砂金・銀河砂丘 |
+![撮影背景の見本](../../remake/img/ui/my-shisha/swatches.webp)
 
-## 配布用画像の書き出し
+最初から選べるのは墨壁、生成り、紺綾、赤土、白磁、青磁の6種類。ほかの16種類は台の外観と同時に解放される。入手後はどの台にも組み合わせられる。
 
-リポジトリのルートで ImageMagick 7 を使う。
+| 台の外観 | 背景 | 台の外観 | 背景 |
+| --- | --- | --- | --- |
+| 公式 | 金砂紙 | 宵藍 | 藍染 |
+| ステンレス | 銀磨き | 紅玉 | 紅別珍 |
+| くるみ | 胡桃材 | 極光 | 青螺鈿 |
+| 特注 | 緑青 | 孔雀 | 青硝子 |
+| MELTY PUFF | 桜貝 | 白桃 | 桜和紙 |
+| 橙須 | 赤銅 | 若草 | 若竹 |
+| 逢縁 | 金霞 | 砂金 | 真鍮 |
+| 夜藤 | 藤絹 | 漆夜 | 黒漆 |
+
+## 書き出し
+
+Node.js 22.18 以降と ImageMagick 7 を使用し、リポジトリのルートで実行する。
 
 ```bash
-for file in asset_sources/shisha-backdrops/*.png; do
-  magick "$file" -quality 90 "remake/img/ui/my-shisha/$(basename "$file" .png).webp"
-done
+node asset_sources/shisha-backdrops/render.mjs
 ```
 
-[台の外観と背景の対応](../../remake/js/core/tool-skins.js)で原画、区画、差し色と卓の色を指定する。[撮影画面](../../remake/js/looks/vertical/my-shisha.js)の一覧と[写真の出力](../../remake/js/looks/vertical/shisha-photo.js)はこの対応を共用する。最初から使える6景は既存のゲーム素材を使う。
+[render.mjs](render.mjs) が色と素材ごとの光、繊維、粒子を固定シードで描く。[撮影背景の一覧](../../remake/js/looks/vertical/shisha-photo.js)と[台の外観との対応](../../remake/js/core/tool-skins.js)を参照し、`remake/img/ui/my-shisha/` に各背景の WebP（1080×1350）と、一覧用の `swatches.webp`（1区画180×180）を出力する。背景の順序を変えた場合も再実行する。
+
+[撮影画面](../../remake/js/looks/vertical/my-shisha.js)では見本と選択中の背景だけを読み込む。装備名を表示する場合は背景の上端を切り取り、卓上の位置と模様の大きさを保つ。

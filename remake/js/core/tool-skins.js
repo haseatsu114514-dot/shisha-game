@@ -26,34 +26,33 @@ export const TOOL_SERIES = Object.freeze([
   { id: "kokusho", name: "黒宵", rig: "shitsuya", tongs: "kokugen", hose: "koei", mouthpiece: "gensho", handle: "yoikan" },
 ]);
 
-// 撮影背景は4枚で1組。左上・右上・左下・右下の順に0〜3。
-const rigScene = (name, sheet, tile, glow, tint) => ({ name, image: "ui/my-shisha/" + sheet + ".webp", tile, glow, tint });
+const rigScene = (name, material, accent, light = false) => ({ name, material, accent, light });
 
 // 台の仕上げもスキンとして使える。外観IDは現物のIDと揃え、台の装備欄とは別に保存する。
 const rigFinishes = [
-  ["home_rig_pro", "公式", rigScene("星の頂点", "studio", 0, "#ffda8c", "#2c1a61")],
-  ["stand_stainless", "ステンレス", rigScene("氷晶回廊", "studio", 1, "#a2e7ff", "#184374"), "ステン"],
-  ["stand_walnut", "くるみ", rigScene("琥珀書庫", "studio", 2, "#ffc579", "#552416")],
-  ["stand_custom", "特注", rigScene("星時計", "studio", 3, "#ffe590", "#1d2864")],
+  ["home_rig_pro", "公式", rigScene("金砂紙", "mica", "#ffd182")],
+  ["stand_stainless", "ステンレス", rigScene("銀磨き", "steel", "#dff5ff", true), "ステン"],
+  ["stand_walnut", "くるみ", rigScene("胡桃材", "walnut", "#efbd8d")],
+  ["stand_custom", "特注", rigScene("緑青", "verdigris", "#8ed9c9")],
   ...[
-    ["melty", "MELTY PUFF", rigScene("綿あめ雲", "festival", 0, "#ffd3e6", "#8a4167"), "MELTY"],
-    ["tosu", "橙須", rigScene("灯籠流し", "festival", 1, "#ffb45c", "#57264d")],
-    ["engraved", "逢縁", rigScene("花結び", "festival", 2, "#ffdfb6", "#8a313f")],
+    ["melty", "MELTY PUFF", rigScene("桜貝", "shell", "#ffdae7", true), "MELTY"],
+    ["tosu", "橙須", rigScene("赤銅", "copper", "#ffc191")],
+    ["engraved", "逢縁", rigScene("金霞", "gilt", "#f8dbac", true)],
   ].map(([finish, ...labels]) => ["stand_custom_" + finish, ...labels]),
 ].map(([id, name, backdrop, shortName]) => {
   const model = id === "home_rig_pro" ? "pro" : id;
   return { id, name, shortName, backdrop, model, finish: true, image: "img/ui/scene_props/shisha_home_" + model + ".webp" };
 });
 const seriesBackdrops = {
-  shitsuya: rigScene("緋の月", "festival", 3, "#ff826e", "#570813"),
-  lilac: rigScene("月下藤", "night", 0, "#e3c2ff", "#4b236d"),
-  azure: rigScene("海月の海", "night", 1, "#83f2ff", "#052a61"),
-  ruby: rigScene("薔薇の宮", "night", 2, "#ffa1bc", "#630f39"),
-  aurora: rigScene("極北の空", "night", 3, "#75ffe4", "#143474"),
-  cyan: rigScene("孔雀庭園", "journey", 0, "#ffdf82", "#075358"),
-  peach: rigScene("花吹雪", "journey", 1, "#ffbbd5", "#673c6f"),
-  lime: rigScene("竹の小径", "journey", 2, "#ddff9d", "#13493a"),
-  gold: rigScene("銀河砂丘", "journey", 3, "#ffd36f", "#412950"),
+  shitsuya: rigScene("黒漆", "lacquer", "#f4b2a2"),
+  lilac: rigScene("藤絹", "silk", "#e3cef8"),
+  azure: rigScene("藍染", "indigo", "#b3cefa"),
+  ruby: rigScene("紅別珍", "velvet", "#ffb8bf"),
+  aurora: rigScene("青螺鈿", "nacre", "#a3e8df"),
+  cyan: rigScene("青硝子", "glass", "#9de3de"),
+  peach: rigScene("桜和紙", "paper", "#ffceda", true),
+  lime: rigScene("若竹", "bamboo", "#ceebbd"),
+  gold: rigScene("真鍮", "brass", "#fbe1a8"),
 };
 const seriesRigs = TOOL_SERIES.map(({ rig: id }) => {
   const model = "stand_custom_" + id;

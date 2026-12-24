@@ -6,15 +6,16 @@ import { loadImage } from "../../core/share-image.js";
 import { equippedHandleSkin, equippedSkin, RIG_SKINS } from "../../core/tool-skins.js";
 import { rigPortrait } from "./rig-portrait.js";
 
+export const SWATCH_COLS = 6;
 export const LOCATIONS = [
-  { name: "晴れ舞台", image: "ui/awards/showcase-bg.webp", glow: "#ffc882", tint: "#2c173d", blur: 0 },
-  { name: "tonari", image: "backgrounds/bg_tonari_inside_night.webp", glow: "#ffb366", tint: "#381a1e", blur: 10 },
-  { name: "夕凪", image: "backgrounds/bg_dubai_beach_dusk.webp", glow: "#ffdba2", tint: "#402544", blur: 4 },
-  { name: "ネオン", image: "backgrounds/bg_club_seam.webp", glow: "#c1baff", tint: "#382260", blur: 3 },
-  { name: "水の都", image: "backgrounds/bg_dubai_festa.webp", glow: "#ffe28d", tint: "#164453", blur: 4 },
-  { name: "紅葉橋", image: "backgrounds/bg_tokyo_benten_day.webp", glow: "#ffbe69", tint: "#6a2b1a", blur: 4 },
+  { name: "墨壁", material: "sumi", accent: "#d9d2c9" },
+  { name: "生成り", material: "linen", accent: "#f8dfae", light: true },
+  { name: "紺綾", material: "twill", accent: "#afcbea" },
+  { name: "赤土", material: "clay", accent: "#ffd0ae" },
+  { name: "白磁", material: "porcelain", accent: "#dce8f3", light: true },
+  { name: "青磁", material: "celadon", accent: "#c0ebda", light: true },
   ...Object.values(RIG_SKINS).map(skin => ({ ...skin.backdrop, skin: skin.id })),
-];
+].map((scene, index) => ({ ...scene, index, image: `ui/my-shisha/${scene.material}.webp` }));
 
 export function photoKit(owner) {
   const rig = equippedRigId(owner);
@@ -33,19 +34,12 @@ export function photoKit(owner) {
 }
 
 export async function photoProps(owner, kit) {
-  const [portrait, tongs, desk, logo] = await Promise.all([
+  const [portrait, tongs, logo] = await Promise.all([
     rigPortrait(owner), loadImage(imgFileUrl(`tongs/${kit.tongs}.webp`)),
-    loadImage(imgFileUrl("ui/home-lab/desk.webp")),
     loadImage(imgFileUrl("ui/ui_title_logo_rich.webp")).catch(() => null),
     document.fonts?.ready,
   ]);
-  return { ...portrait, tongs, desk, logo };
-}
-
-function gradient(ctx, top, bottom, ...colors) {
-  const g = ctx.createLinearGradient(0, top, 0, bottom);
-  colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
-  return g;
+  return { ...portrait, tongs, logo };
 }
 
 function pool(ctx, x, y, rx, ry, color) {
@@ -60,84 +54,40 @@ function pool(ctx, x, y, rx, ry, color) {
   ctx.restore();
 }
 
-// 専用背景はガラスの卓に景色が映り込む。画像の境界を少し避けて隣の絵がにじまないようにする。
-function glassStage(ctx, theme, image, floor, edge) {
-  const horizon = floor - 136;
-  const half = image.width / 2;
-  const x = (theme.tile % 2) * half + 4, y = Math.floor(theme.tile / 2) * half + 4;
-  const height = Math.max(horizon, 930);
-  const top = (horizon - height) * 0.4;
-  ctx.save();
-  ctx.filter = "blur(2px)";
-  ctx.drawImage(image, x, y, half - 8, half - 8, -6, top - 6, 1092, height + 12);
-  ctx.restore();
-  ctx.fillStyle = gradient(ctx, 0, horizon, "#0b0619bb", theme.tint + "25", theme.tint + "14", theme.tint + "55");
-  ctx.fillRect(0, 0, 1080, horizon);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, horizon, 1080, edge - horizon);
-  ctx.clip();
-  ctx.translate(0, horizon);
-  ctx.scale(1, -0.73);
-  ctx.filter = "blur(12px)";
-  ctx.drawImage(image, x, y, half - 8, half - 8, -6, top - horizon - 6, 1092, height + 12);
-  ctx.restore();
-  ctx.fillStyle = gradient(ctx, horizon, edge, theme.tint + "87", "#0c081bcc", "#0b0617ed");
-  ctx.fillRect(0, horizon, 1080, edge - horizon);
-  ctx.fillStyle = theme.glow + "98";
-  ctx.fillRect(0, horizon, 1080, 2);
-  pool(ctx, 540, floor, 550, 159, theme.glow + "78");
+// 明るい素材用。Canvasのfilterが使えない端末でもロゴの透過部分を保つ。
+function inkLogo(logo, ink) {
+  const stamp = document.createElement("canvas");
+  stamp.width = 226;
+  stamp.height = Math.round(stamp.width * logo.height / logo.width);
+  const ctx = stamp.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(logo, 0, 0, stamp.width, stamp.height);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = ink;
+  ctx.fillRect(0, 0, stamp.width, stamp.height);
+  return stamp;
 }
 
-// 景色を奥にぼかす。卓面の奥行きに合わせてトングの角度・接地影も縮める。
-function stage(ctx, theme, background, desk, floor, edge) {
-  if (theme.skin) return glassStage(ctx, theme, background, floor, edge);
-  const horizon = floor - 185;
-  const k = Math.max(1080 / background.width, horizon / background.height);
-  const w = background.width * k, h = background.height * k;
-  ctx.save();
-  ctx.filter = theme.blur ? `blur(${theme.blur}px)` : "none";
-  ctx.drawImage(background, (1080 - w) / 2, theme.blur ? (horizon - h) / 2 : 0, w, h);
-  ctx.restore();
-  ctx.fillStyle = gradient(ctx, 0, horizon, "#0b051497", theme.tint + "41", theme.tint + "88");
-  ctx.fillRect(0, 0, 1080, horizon);
-  pool(ctx, 540, horizon * 0.48, 465, horizon * 0.71, theme.glow + "48");
-  ctx.drawImage(desk, 0, 0, desk.width, desk.height * 0.54, 0, horizon, 1080, edge - horizon);
-  ctx.fillStyle = gradient(ctx, horizon, edge, "#0c0713c9", theme.tint + "a8", "#11091bdf");
-  ctx.fillRect(0, horizon, 1080, edge - horizon);
-  pool(ctx, 540, floor + 5, 560, 170, theme.glow + "69");
-  // 舞台中央は金縁の楕円台。
-  if (!theme.blur) {
-    ctx.beginPath();
-    ctx.ellipse(540, floor - 73, 481, 108, 0, 0, 2 * Math.PI);
-    ctx.fillStyle = gradient(ctx, horizon, floor + 95, "#271633", "#6c3b4a", "#241329");
-    ctx.shadowBlur = 22;
-    ctx.shadowColor = "#10091d";
-    ctx.shadowOffsetY = 18;
-    ctx.fill();
-    ctx.shadowOffsetY = 0;
-    ctx.shadowColor = theme.glow;
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = theme.glow;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-  }
-}
-
-function caption(ctx, kit, logo, accent, edge) {
+function caption(ctx, kit, logo, { light, accent }, edge) {
   const text = (str, x, y, size, color, width) => {
     ctx.font = `700 ${size}px "Suien Gothic", sans-serif`;
     ctx.fillStyle = color;
     ctx.fillText(str, x, y, width);
   };
-  if (logo) ctx.drawImage(logo, 48, 47, 226, 226 * logo.height / logo.width);
-  else text("水煙前線", 48, 101, 51, "#fffaf1", 230);
+  const ink = light ? "#2b2529" : "#fffaf8";
+  ctx.save();
+  const shade = light ? "#fffaf242" : "#100c1a75";
+  pool(ctx, 100, 39, 364, 244, shade);
+  pool(ctx, 989, 58, 375, 246, shade);
+  ctx.shadowOffsetY = 1;
+  ctx.shadowColor = light ? "#fffaf282" : "#0c0916ba";
+  ctx.shadowBlur = 6;
+  if (logo) ctx.drawImage(light ? inkLogo(logo, ink) : logo, 48, 47, 226, 226 * logo.height / logo.width);
+  else text("水煙前線", 48, 101, 51, ink, 230);
   ctx.textAlign = "right";
-  text("M Y   S H I S H A", 1031, 69, 25, accent, 290);
-  text(kit.name, 1031, 132, 53, "#fffafa", 316);
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#180f20";
-  ctx.fillRect(0, edge, 1080, 1350 - edge);
+  text("M Y   S H I S H A", 1031, 69, 25, light ? ink : accent, 290);
+  text(kit.name, 1031, 132, 53, ink, 316);
+  ctx.restore();
   ctx.fillStyle = accent;
   ctx.fillRect(44, edge, 992, 3);
   ctx.fillStyle = "#ffffff26";
@@ -152,21 +102,24 @@ function caption(ctx, kit, logo, accent, edge) {
   });
 }
 
-export function paintPhoto(canvas, kit, { rig, pixelsPerCm, tongs, desk, logo }, theme, background, labels) {
+export function paintPhoto(canvas, kit, { rig, pixelsPerCm, tongs, logo }, theme, background, labels) {
   const ctx = canvas.getContext("2d");
   const edge = labels ? 1102 : 1350;
   const floor = edge - 192;
   const h = floor - (labels ? 53 : 80), w = h * rig.width / rig.height;
   ctx.save();
   ctx.imageSmoothingQuality = "high";
-  ctx.fillStyle = theme.tint;
-  ctx.fillRect(0, 0, 1080, 1350);
-  stage(ctx, theme, background, desk, floor, edge);
-  pool(ctx, 540, floor - 30, w * 0.6, 74, "#0d0515e3");
-  pool(ctx, 540, floor - 12, w * 0.52, 32, "#140817c0");
-  ctx.shadowColor = "#0904148f";
-  ctx.shadowBlur = 22;
-  ctx.shadowOffsetY = 9;
+  // 位置を卓面に揃えて切り出す。装備名の有無で織り目の細かさを変えない。
+  ctx.drawImage(background, 0, edge - background.height);
+  ctx.fillStyle = "#100e13";
+  ctx.fillRect(0, edge, 1080, 1350 - edge);
+  // 右奥に伸びる薄い影と、台・ホースの下に落ちる短い接地影。
+  pool(ctx, 540 + w * .24, floor - 39, w * .77, 55, "#0e091063");
+  pool(ctx, 540, floor - 27, w * .56, 49, "#100b12a6");
+  pool(ctx, 540, floor - 13, w * .53, 24, "#110e14b8");
+  ctx.shadowColor = "#09041438";
+  ctx.shadowBlur = 13;
+  ctx.shadowOffsetY = 6;
   ctx.drawImage(rig, 540 - w / 2, floor - h, w, h);
   ctx.save();
   // tong-designs/render.py の撮影幅（余白込み）。銀も全長約24cm、紅玉は革ひも込み。
@@ -181,6 +134,6 @@ export function paintPhoto(canvas, kit, { rig, pixelsPerCm, tongs, desk, logo },
   ctx.drawImage(tongs, -tongWidth / 2, -tongHeight / 2, tongWidth, tongHeight);
   ctx.restore();
   ctx.shadowColor = "transparent";
-  if (labels) caption(ctx, kit, logo, theme.glow, edge);
+  if (labels) caption(ctx, kit, logo, theme, edge);
   ctx.restore();
 }

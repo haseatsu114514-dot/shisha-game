@@ -6,17 +6,19 @@ import {
   IMAGE_DOWNLOAD_STARTED, buildShareText, canShareImageFile, canvasToBlob,
   exportFilename, loadImage, saveImageBlob, shareImageBlob,
 } from "../../core/share-image.js";
-import { LOCATIONS, photoKit, photoProps, paintPhoto } from "./shisha-photo.js";
+import { LOCATIONS, SWATCH_COLS, photoKit, photoProps, paintPhoto } from "./shisha-photo.js";
 
 const test = id => ({ test: "my-shisha-" + id });
 const glyph = path => el("span", { "aria-hidden": "true", html:
   `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${path}</svg>` });
 
-function thumbnail({ image, tile }) {
+// 一覧では22枚の原寸画像を一度に開かず、見本を1枚にまとめた画像を使う。
+function thumbnail({ index }) {
+  const cols = SWATCH_COLS, rows = Math.ceil(LOCATIONS.length / cols);
   return {
-    backgroundImage: `url("${imgFileUrl(image)}")`,
-    backgroundSize: tile == null ? "cover" : "204% 204%",
-    backgroundPosition: tile == null ? "center" : `${tile % 2 ? 99 : 1}% ${tile < 2 ? 1 : 99}%`,
+    backgroundImage: `url("${imgFileUrl("ui/my-shisha/swatches.webp")}")`,
+    backgroundSize: `${cols * 100}% ${rows * 100}%`,
+    backgroundPosition: `${100 * (index % cols) / (cols - 1)}% ${100 * Math.floor(index / cols) / (rows - 1)}%`,
   };
 }
 
