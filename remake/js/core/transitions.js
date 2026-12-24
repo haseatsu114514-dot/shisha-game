@@ -1,10 +1,10 @@
 // 場面の切り替えの型。標準の切り替え＝煙のにじみ（TMG45。前の背景を覆わず煙の形でほどく）／就寝から翌朝＝夜明け（TMG47。部屋の絵が窓から明ける）／
 // マップから場所への移動（transition-moves.js・TMG46）／敗北と再挑戦（#2688 A19）。
 // 2026-11-11 からの作り直しの方針（ゲームの絵で作る・紫の面で覆わない）は remake/previews/motion-direction/ と台帳 TMG35〜。
-// 紫の図形の型（一筆・波）は、作り直しが済むまでの旧型。旧型の一覧は asset_sources/transitions/scene-plan-20261009/README.md。
+// 紫の図形の型（一筆）は、作り直しが済むまでの旧型。旧型の一覧は asset_sources/transitions/scene-plan-20261009/README.md。
 import { el, sleep, nextFrame } from "./util.js";
 import { SE } from "./audio.js";
-import { W, H, COLOR, EASE, reducedMotion, calmFlash, svg, stageSvg, move, holdKeys } from "./transition-kit.js";
+import { W, H, COLOR, EASE, reducedMotion, calmFlash, svg, move, holdKeys } from "./transition-kit.js";
 import { moveCurtain, moveStyle } from "./transition-moves.js";
 import { state } from "./state.js";
 import { createEntrySound } from "./entry-sound.js";
@@ -218,94 +218,6 @@ export function createSceneCurtain(host, { fast = false, sceneArrival = takeScen
   warmSmoke();
   const smoke = smokeCurtain(host, { fast, reduced });
   return arrival(cued?.kind === "place" ? withStoreArrival(host, smoke, cued.opts, { fast, reduced }) : smoke);
-}
-
-// ---------------------------------------------------------------- 覆ったまま次の場面へ渡す
-
-// 時間が過ぎる波などが画面を覆ったまま、次の背景が出るまで待つ（#2688 F3 の時間経過の型）。次の ui.setBg がこの幕を受け取り、
-// 新しい背景を描いてから開く。次の背景が来なければ、受け取り待ちの上限で自分から開く。
-let parked = null;
-export function parkCover(release, { maxMs = 1500 } = {}) {
-  takeParkedCover()?.();
-  let done = false;
-  const once = async () => { if (done) return; done = true; clearTimeout(timer); if (parked === once) parked = null; await release(); };
-  const timer = setTimeout(once, maxMs);
-  parked = once;
-}
-/** 受け取る側（ui.setBg）。預かっている幕があれば、その開く関数を返して預かりを空にする。 */
-export function takeParkedCover() {
-  const release = parked;
-  parked = null;
-  return release;
-}
-
-// ---------------------------------------------------------------- 波: 時間が過ぎる（つなぎの一行・CI101）
-
-// 右の縁が3つの丸いこぶで膨らむ帯。左へ幅 w だけ伸びる（1280×720 の座標）
-function bumpBand(w = 2100, bulge = 190) {
-  const n = 3, step = 800 / n;
-  let d = `M ${-w} -40 L 0 -40 `;
-  for (let i = 0; i < n; i++) {
-    const y = -40 + i * step;
-    d += `C ${bulge} ${y}, ${bulge} ${y + step}, 0 ${y + step} `;
-  }
-  d += `L ${-w} 760 `;
-  for (let i = n - 1; i >= 0; i--) {
-    const y = -40 + i * step;
-    d += `C ${-w + bulge} ${y + step}, ${-w + bulge} ${y}, ${-w} ${y} `;
-  }
-  return d + "Z";
-}
-const WAVE = { from: -300, cover: 1320, to: 3480 };
-
-/**
- * つなぎの一行（「夜、tonariに顔を出す──」など）を、丸い波に乗せて見せる（#2688 F3 の時間経過の型）。
- * 選別（#2809）で A9 のつなぎの一行への適用は外したので、今は呼び出し元がない（calendar.js の beat は暗転＋文字）。
- * 夕方のピンクを先頭にした波が左から流れて画面を覆い、一行が波の上を滑ってくる。読み終えたら波は覆ったまま
- * 次の場面へ預ける（parkCover）。dusk: false で夜の帰り道の色（ピンクなし・ゆっくり）。
- * 戻り値は覆っている間に呼ぶ mid() の結果。動きを減らす設定では、紫の面と一行のフェード。
- */
-export async function waveBeat(host, text, mid = null, { dusk = true } = {}) {
-  const reduced = reducedMotion();
-  const unhold = holdCover();
-  const node = el("div.tr-wave", { "aria-hidden": "true", dataset: { transition: "wave" } });
-  const line = el("div.tr-wave-line", { text, dataset: { test: "beat-line" } });
-  host.append(node);
-  let release = null;
-  try {
-    let mov = null;
-    if (reduced) {
-      node.classList.add("veil");
-      await move(node, [{ opacity: 0 }, { opacity: 1 }], 200, { easing: "ease" });
-    } else {
-      mov = svg("g", {}, [
-        svg("g", { transform: "translate(90 0)" }, [svg("path", { d: bumpBand(), fill: dusk ? COLOR.dusk : COLOR.lav })]),
-        svg("path", { d: bumpBand(), fill: dusk ? COLOR.purple : COLOR.deep }),
-      ]);
-      mov.style.transform = `translateX(${WAVE.from}px)`;
-      node.append(svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "tr-svg", preserveAspectRatio: "xMidYMid slice" }, [mov]));
-      await nextFrame();
-      await move(mov, [{ transform: `translateX(${WAVE.from}px)` }, { transform: `translateX(${WAVE.cover}px)` }], dusk ? 480 : 620, { easing: EASE.in });
-    }
-    const result = mid ? await mid() : undefined;
-    node.append(line);
-    await move(line, [{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 1, transform: "none" }], reduced ? 200 : 380, { easing: EASE.out });
-    await sleep(reduced ? 1100 : 950);
-    await move(line, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: reduced ? "none" : "translateX(40px)" }], 260, { easing: EASE.in });
-    line.remove();
-    release = async () => {
-      try {
-        await nextFrame(); await nextFrame();
-        if (mov) await move(mov, [{ transform: `translateX(${WAVE.cover}px)` }, { transform: `translateX(${WAVE.to}px)` }], dusk ? 560 : 700, { easing: EASE.out });
-        else await move(node, [{ opacity: 1 }, { opacity: 0 }], 200, { easing: "ease" });
-      } finally { node.remove(); unhold(); }
-    };
-    parkCover(release);
-    return result;
-  } finally {
-    // 途中で例外が出た場合だけ、ここで片付ける（通常は預けた幕が開くときに片付く）
-    if (!release) { node.remove(); unhold(); }
-  }
 }
 
 // ---------------------------------------------------------------- 敗北と再挑戦（#2688 A19・作り直し TMG59）
@@ -522,14 +434,6 @@ export async function nightToMorning(host, mid) {
       day.style.opacity = "0";
       if (home) day.classList.add("home");
       node.insertBefore?.(day, grade);
-    }
-    if (info.eve) {
-      // 大会・勝負の前夜の当日版（#2688 F3 の時間経過の型）: 日付は出さず、長い夜のあとゆっくり明ける。DAYは当日の場面が出す。
-      // 選別（#2809）で A10 の大会前夜への適用は外したので、今は info.eve を渡す呼び出し元がない（前夜は暗転のまま）。
-      await sleep(reduced ? 700 : 900);
-      await dawnReveal(day, grade, { reduced, slow: 1.5 });
-      await move(node, [{ opacity: 1 }, { opacity: 0 }], 400, { easing: "ease" });
-      return;
     }
     // 3. 最終日が決まっていない章は章の一言だけ。天気と予報は数字が落ち着いてから同じ行に出す。
     const dayFlip = flipNumber(reduced ? info.day : info.fromDay, info.day, mounted.frame.portrait);

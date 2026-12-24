@@ -1,10 +1,10 @@
+import { motionOK } from "../../../core/atelier.js";
 // 吸い出しに入ったところで、この一台に必要な絵だけ先に読み込む。
 import { el } from "../../../core/util.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { state } from "../../../core/state.js";
 import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
-import { servingGear, ZOOM_LENS } from "./serve-gear.js";
-import { servedArt, rigProjection } from "../../../craft/served-art.js";
+import { servingGear, servingModel, ZOOM_LENS } from "./serve-gear.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
@@ -14,17 +14,16 @@ export function prepareServing(cs) {
   if (!cs || cs.mode === "drill") return null;
   const name = rigModelName(cs) || "c_station";
   const equipment = servingGear(name, cs);
-  const bowl = equipment.bowl.front(), hms = equipment.hms.front();
-  const body = el("img.vtc-serve-body", {
-    src: servedArt("served_" + name), alt: "完成したシーシャ台", draggable: "false",
-  });
-  const { height, width, center, size } = rigProjection(name);
-  const model = el("span.vtc-serve-model", { style: {
-    "--aspect": width / 1000, "--head-center": center / 10 + "%", "--head-size": size / 10 + "%",
-    "--zoom": height / 23,
-  } }, [body, bowl, hms]);
+  const { model, body, bowl, hms } = servingModel(name, equipment);
   if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
   mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
+  // 台を置いた瞬間の水面。ガラスの内側だけに、減衰する反射の輪を重ねる。
+  if (motionOK()) {
+    const surface = el("i.vtc-serve-water", { "aria-hidden": "true", style: {
+      top: name === "tabletop" ? "81%" : name === "c_station" ? "85%" : "82%",
+    } });
+    model.append(surface);
+  }
   const photo = el("span.vtc-serve-photo", [model]);
   const gear = equipment.label;
   const details = el("span.vtc-serve-equipment", gear);

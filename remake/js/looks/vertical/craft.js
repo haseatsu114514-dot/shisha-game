@@ -13,6 +13,7 @@
 //   live-stage.js が本編の要素を縦に配置する。
 import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { lineQuiet } from "../../core/loading-prefetch.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
 import { createRankBadge, rankMotionAllowed } from "./craft/rank-badge.js";
@@ -226,13 +227,15 @@ export function createCraftScene(frame) {
   // 開幕ポスターの前面だけがスキップを受ける。下の説明や作業台にタップを渡さない。
   const skip = el("button.vtc-intro-skip", { type: "button", "aria-label": "シーシャメイク スタートをスキップ",
     dataset: { test: "vt-craft-intro-skip" } }, [el("span", { text: "SKIP  »" })]);
+  // この場面はゲームの開始時に作る。絵（111KB）は、最初の台詞や地図に要る物の後に読む（#6012）
+  const introHero = el("img.vtc-intro-hero", { alt: "", draggable: "false", fetchpriority: "low" });
+  const loadIntroHero = () => { if (!introHero.src) introHero.src = IMG + "ui/vertical-craft/hajime-start.jpg"; };
+  void lineQuiet().then(loadIntroHero);
   const intro = el("div.vtc-intro", { hidden: true, role: "group", "aria-label": "シーシャメイク スタート",
     dataset: { test: "vt-craft-intro" }, style: { "--duration": INTRO_MS + "ms" } }, [
     el("div.vtc-intro-title", { "aria-hidden": "true" }, [
       el("i.vtc-intro-paper"), el("i.vtc-intro-sun"), el("i.vtc-intro-streaks"),
-      el("div.vtc-intro-cut", [
-        el("img.vtc-intro-hero", { src: IMG + "ui/vertical-craft/hajime-start.jpg", alt: "", draggable: "false", fetchpriority: "low" }),
-      ]),
+      el("div.vtc-intro-cut", [introHero]),
       el("i.vtc-intro-smoke"),
       el("div.vtc-intro-type", [
         el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
@@ -443,7 +446,7 @@ export function createCraftScene(frame) {
     }
     const { report, summary, title, mark, button: next, disabled, precision } = card;
     const lines = report ? [report.note, precision].filter(Boolean)
-      : summary.length ? summary.filter(Boolean) : card.lines.map(line => typeof line === "string" ? line : textOf(line)).filter(Boolean).slice(0, 3);
+      : card.brief ? [...card.brief] : summary.length ? summary.filter(Boolean) : card.lines.map(line => typeof line === "string" ? line : textOf(line)).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
       if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
@@ -453,6 +456,7 @@ export function createCraftScene(frame) {
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
     if (shownResult?.card !== card) {
+      thermo.sync(view?.thermo?.(bench) || null); // 調整の道のり（調整前 → 今）を温度計に描く
       result.querySelector(".vtc-serve")?.remove();
       const cs = servingArt && sessionAtBench(bench);
       // 失敗時にも pullDone が立つ。調整中や失敗の結果には完成演出を重ねない。
@@ -533,6 +537,7 @@ export function createCraftScene(frame) {
     if (introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
     hideIntro();
+    loadIntroHero();
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
     intro.hidden = false;
     introFrame = requestAnimationFrame(armIntroTimeout);

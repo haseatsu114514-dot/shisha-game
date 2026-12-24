@@ -85,7 +85,7 @@ async function openChapter(advance) {
       await tournament(); return;
     }
     if (advance) void preloadBgm("tonari"); // 台本ロード中に出発前の店の曲を読む。
-    await withSceneLoading(loadChapterTwoDialogues(), "街の台本を準備しています…");
+    const loaded = await withSceneLoading(loadChapterTwoDialogues(), "街の台本を準備しています…");
     if (!current(owner)) return;
     // 必要台本を読み込めた後で初めて保存を次章へ進める。通信失敗でクリア記録を失わない。
     if (advance) {
@@ -97,7 +97,7 @@ async function openChapter(advance) {
     if (reconcileDeliveryIdentity(state)) save();
     const preparing = chapterDay(state) > 1 || state.flags._ch2_preparation_started;
     playBgm(!preparing && ["departure", "tonari", "complete"].includes(progress().stage) ? "tonari" : CITY_BGM);
-    if (preparing) await continuePreparation();
+    if (preparing) await continuePreparation(loaded);
     else await continueDayOne();
   });
 }
@@ -510,16 +510,16 @@ async function openLimeFromMap() {
   if (current(owner)) { save(); renderMap(); }
 }
 
-async function continuePreparation() {
+async function continuePreparation(loaded) {
   const owner = session;
   // 追加台本に失敗しても、初日の完了保存や翌日の日付を進めない。
   let runChapterTwoPreparation;
   try {
     owner.scene = "preparation-loading";
-    await withSceneLoading((async () => {
-      await loadPreparationDialogues();
-      ({ runChapterTwoPreparation } = await import("./ch2-preparation.js"));
-    })(), "街の台本を準備しています…");
+    const [mod] = await withSceneLoading(Promise.all([
+      import("./ch2-preparation.js"), loadPreparationDialogues(loaded),
+    ]), "街の台本を準備しています…");
+    runChapterTwoPreparation = mod.runChapterTwoPreparation;
   } catch (error) {
     if (current(owner)) { console.error("[ch2 preparation]", error); renderError(error, continuePreparation); }
     return;

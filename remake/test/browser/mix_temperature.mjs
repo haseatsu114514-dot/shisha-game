@@ -289,12 +289,12 @@ await suite("mix-temperature", async check => {
     await check(`recipe-and-width-comparison-${name}`, async page => {
       await prepare(page, "drill");
       await page.evaluate(() => {
-        QA.core.state.flavors.push("mint", "nightside_earlgrey", "peach");
-        Object.assign(QA.core.state.flavorStock, { mint: 24, nightside_earlgrey: 24, peach: 24 });
+        QA.core.state.flavors.push("mint", "nightside_earlgrey", "melon");
+        Object.assign(QA.core.state.flavorStock, { mint: 24, nightside_earlgrey: 24, melon: 24 });
       });
       const rows = [];
       for (const [id, mix] of [["basic", { double_apple: 9, mint: 3 }], ["peaky", { nightside_earlgrey: 12 }],
-        ["peaky-dobaj", { nightside_earlgrey: 9, peach: 3 }]]) {
+        ["peaky-dobaj", { nightside_earlgrey: 9, melon: 3 }]]) {
         await page.evaluate(async () => {
           QA.cs = QA.session.newSession("drill"); QA.cs.staffPractice = true;
           await QA.session.openBench(QA.cs).ready;
@@ -341,13 +341,13 @@ await suite("mix-temperature", async check => {
         const gauge = QA.thermometer.buildMixTemperatureGauge(QA.cs);
         QA.session.stepPanel("pull", "幅変更の確認").append(meter.root, gauge.root);
         const read = () => { meter.update(.54); const b = gauge.updateBands(); return { ...b, meter: { ...meter.root.dataset }, gauge: { ...gauge.root.dataset } }; };
-        const a = read(); QA.cs.mix = { peach: 12 }; const b = read();
+        const a = read(); QA.cs.mix = { melon: 12 }; const b = read();
         QA.cs.equip.charcoal = "cube_charcoal"; const c = read();
         return [a, b, c];
       });
       near(changed[0].center, .767);
-      near(changed[1].center, .54 * .95 + .055);
-      near(changed[2].center, .54 * .95 + .055);
+      near(changed[1].center, .54 * .86 + .055);
+      near(changed[2].center, .54 * .86 + .055);
       for (const row of changed) {
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }
@@ -484,7 +484,7 @@ await suite("mix-temperature", async check => {
       const base = { equip: {}, mix: { mint: 12 }, pull: { score: 80, temp: hot, pulls: 2, over: true } };
       const mintRisk = score.computeShisha(base).burnRisk;
       const mintCenterRisk = score.computeShisha({ ...base, pull: { ...base.pull, temp: .648, over: false } }).burnRisk;
-      const afMix = { cotton_candy: 12 }, afBands = conditions.temperatureBands({ mix: afMix, equip: base.equip });
+      const afMix = { white_rose: 12 }, afBands = conditions.temperatureBands({ mix: afMix, equip: base.equip });
       const afBase = { ...base, mix: afMix, pull: { ...base.pull, temp: afBands.ideal[1] + .01, over: false } };
       const afRisk = score.computeShisha(afBase).burnRisk;
       const afCenterRisk = score.computeShisha({ ...afBase, pull: { ...afBase.pull, temp: afBands.center } }).burnRisk;

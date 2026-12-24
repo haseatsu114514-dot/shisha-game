@@ -36,9 +36,9 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     showScreen("none", null);
     layers.hud.classList.remove("show");
     await setBg(bgUrl("bg_kumogama_studio_" + time), { fast: true });
-    const read = async name => {
+    const read = async (name, backgroundProp) => {
       if (!current()) return false;
-      const result = await play(dialogues["ch3_kumogama_" + name], { signal: controller.signal });
+      const result = await play(dialogues["ch3_kumogama_" + name], { signal: controller.signal, backgroundProp });
       return current() && !!result && !result.cancelled;
     };
     if (!current()) return false;
@@ -92,7 +92,8 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     } finally {
       if (before && current()) playBgm(before);
     }
-    if (!result || !current() || !await read("firing") || !affordable() || kilnPiece(owner)) return false;
+    // 窯入れの一言の間はまだ未精算。挽いた形を会話にだけ渡す。
+    if (!result || !current() || !await read("firing", result) || !affordable() || kilnPiece(owner)) return false;
     // 窯入れ・支払い・段のクリアと、呼び出し側の昼→夜を同じ保存に収める。
     holdSaveUntilActionEnds?.();
     if (!fireRokuro(owner, result)) return false;

@@ -15,6 +15,31 @@ export const TOOL_SKINS = Object.freeze({
   koei: { id: "koei", name: "鋼影", tool: "hose", light: "#626d78", base: "#20262d", dark: "#090d12" },
 });
 
+// 「月あかり」限定のガラスと金具。以前の装備と受取履歴を保つため内部IDは固定する。
+export const VS_RIG = Object.freeze({
+  id: "raimei", name: "宵月", tool: "rig", moonlight: true, finish: "白",
+  light: "#fffef6", base: "#eee4d4", dark: "#967963",
+});
+export const VS_HOSE = Object.freeze({
+  id: "shiden", name: "霞", tool: "hose", moonlight: true, finish: "白",
+  light: "#fffef8", base: "#ede3d6", dark: "#877a7a",
+});
+export const VS_TONGS = Object.freeze({
+  id: "issen", name: "弦", tool: "tongs", portrait: "gold", moonlight: true, finish: "白",
+  light: "#fff9e7", base: "#d9ba8e", dark: "#73513e",
+});
+export const VS_SKINS = Object.freeze([VS_RIG, VS_HOSE, VS_TONGS]);
+
+export const VS_BLACK_SKINS = Object.freeze(VS_SKINS.map(skin => Object.freeze({
+  ...skin, id: skin.id + "_black", finish: "黒",
+  light: "#777579", base: "#363539", dark: "#141419",
+  ...(skin.tool === "tongs" ? { portrait: "kokugen" } : {}),
+})));
+export const VS_ALL_SKINS = Object.freeze([...VS_SKINS, ...VS_BLACK_SKINS]);
+
+// 水煙VSの記念色はあいことばでのみ解放。くじの景品・収集数には含めない。
+const toolColors = { ...TOOL_SKINS, ...Object.fromEntries(VS_ALL_SKINS.map(skin => [skin.id, skin])) };
+
 const mouthpieceNames = {
   lagoon: "潮のリボン",
   soda: "桃色ソーダ",
@@ -87,12 +112,12 @@ const allTips = { ...MOUTHPIECES };
 for (const pair of Object.values(BOND_MOUTHPIECES)) {
   for (const tip of pair) allTips[tip.id] = tip;
 }
-const allSkins = { ...TOOL_SKINS, ...allTips };
+const allSkins = { ...toolColors, ...allTips };
 const knownSkin = id => typeof id === "string" && Object.hasOwn(allSkins, id);
 function skinsFor(tool) {
-  if (tool === "hose" || tool === "tongs") {
+  if (tool === "rig" || tool === "hose" || tool === "tongs") {
     // 道具専用色（tool 持ち）はその道具のカタログにだけ入れる。
-    return Object.fromEntries(Object.entries(TOOL_SKINS).filter(([, skin]) => !skin.tool || skin.tool === tool));
+    return Object.fromEntries(Object.entries(toolColors).filter(([, skin]) => skin.tool ? skin.tool === tool : tool !== "rig"));
   }
   return tool === "mouthpiece" ? allTips : null;
 }
@@ -106,7 +131,10 @@ const legacyId = from => from === "kuraudo" ? "rei" : from === "ayatori" ? "saku
 
 export function ownsSkin(state, id) {
   if (!knownSkin(id)) return false;
-  if (state?.flags?._kuji_tool_skins?.unlocked?.[id] === true) return true;
+  const unlocked = state?.flags?._kuji_tool_skins?.unlocked;
+  if (unlocked?.[id] === true) return true;
+  // 旧版の白3点を受け取った時点で黒も解放する。セーブ書き換えやラムネの再配布は不要。
+  if (VS_BLACK_SKINS.includes(allSkins[id])) return VS_SKINS.every(skin => unlocked?.[skin.id] === true);
   // 以前の贈り物を受け取った人も使える。所持中・装備中のハガルはそのまま。
   const from = allSkins[id].from;
   if (!from) return false;

@@ -2,15 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { FACILITY_ICONS, FACILITY_ICON_SIZES, FACILITY_SHEET, FACILITY_EXTRA_SHEET, hasFacilityIcon, facilityIconLayout } from '../js/daily/facility-icons.js';
+import { FACILITY_ICONS, FACILITY_ICON_SIZES, FACILITY_EXTRA_SHEET, hasFacilityIcon, facilityIconLayout } from '../js/daily/facility-icons.js';
 
 const source = new URL('../../asset_sources/store-logos/ch1-issue470/ingame-qa/pin-cutout-546/facilities-source.png', import.meta.url);
 const bytes = fs.readFileSync(source);
-const published = new URL('../../assets/ui/map-facilities-579.webp', import.meta.url);
-assert.equal(FACILITY_SHEET, published.href);
 const master = new URL('../../assets/ui/map-facilities-579.png', import.meta.url);
 const copy = fs.readFileSync(master);
-assert.deepEqual(copy, bytes, 'Published sheet must remain byte-identical to the original');
+assert.deepEqual(copy, bytes, 'Master sheet must remain byte-identical to the original');
 for (const data of [bytes, copy]) {
   assert.equal(createHash('sha256').update(data).digest('hex'), '7289b74ffe67290a444f2e6e95dee7be209ec31ae33d31cd26b39903ed51a284');
   assert.equal(createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'), '76fea0c4c5d0fd46364b9ed5df5fa0826d11eda4');
@@ -56,15 +54,29 @@ assert.equal(analysis.status, 0, analysis.stderr);
 const observed = JSON.parse(analysis.stdout);
 assert.deepEqual(observed.bounds, [[23, 89, 834, 646], [844, 127, 1503, 679], [1554, 106, 2118, 641]]);
 assert.equal(observed.alpha252, 188024); assert.equal(observed.alpha253, 476313);
-const entries = Object.values(FACILITY_ICONS).filter(entry => !entry.extra && !entry.src);
-for (const [index, entry] of entries.entries()) {
-  const [x, y, w, h] = entry.rect, [left, top, right, bottom] = observed.bounds[index];
+// 観音堂・自宅・喫茶こはくは、この元絵から1つずつ切り出した絵を使う（remake/tools/build_map_signs.py）。
+const signTool = new URL('../tools/build_map_signs.py', import.meta.url).pathname;
+const cuts = spawnSync('python3', ['-B', '-c', `
+import json,os,sys
+sys.path.insert(0,os.path.dirname(sys.argv[1]))
+from build_map_signs import FACILITIES
+print(json.dumps(FACILITIES))
+`, signTool], { encoding: 'utf8' });
+assert.equal(cuts.status, 0, cuts.stderr);
+const cutRects = JSON.parse(cuts.stdout);
+assert.deepEqual(Object.keys(cutRects), ['kannondo', 'home', 'kohaku']);
+for (const [index, [id, rect]] of Object.entries(cutRects).entries()) {
+  assert.equal(FACILITY_ICONS[id].src, new URL(`../../assets/ui/map-facilities-${id}.webp`, import.meta.url).href);
+  const [x, y, w, h] = rect, [left, top, right, bottom] = observed.bounds[index];
   assert(x <= left - 2 && y <= top - 2 && x + w >= right + 2 && y + h >= bottom + 2, 'Source art clipped');
   assert(x >= 0 && y >= 0 && x + w <= 2172 && y + h <= 724);
   for (const [other, bounds] of observed.bounds.entries()) {
     if (other !== index) assert(x + w <= bounds[0] || x >= bounds[2], 'Neighbor art leaks into crop');
   }
 }
+// 切り出した絵（施設3つと、地図の看板に出す小さい店ロゴ）が、今の元絵・切り出し位置から作った物と同じか。
+const signCheck = spawnSync('python3', ['-B', signTool, '--check'], { encoding: 'utf8' });
+assert.equal(signCheck.status, 0, signCheck.stderr);
 const extraAnalysis = spawnSync('python3', ['-c', `
 from PIL import Image
 import json,sys
@@ -101,19 +113,18 @@ const rasterEntries = Object.entries(FACILITY_ICONS).filter(([id]) => id !== 'to
 const anchors = spawnSync('python3', ['-c', `
 from PIL import Image
 import json,sys
-sheets=[Image.open(p).getchannel('A') for p in sys.argv[1:3]]
-for entry in json.loads(sys.argv[3]).values():
- a=Image.open(entry['path']).getchannel('A') if entry.get('path') else sheets[1 if entry.get('extra') else 0]; x,y=entry['badge']; left,top,w,h=entry['rect']
+extra=Image.open(sys.argv[1]).getchannel('A')
+for entry in json.loads(sys.argv[2]).values():
+ a=Image.open(entry['path']).getchannel('A') if entry.get('path') else extra; x,y=entry['badge']; left,top,w,h=entry['rect']
  assert left<=x<left+w and top<=y<top+h
  assert a.getpixel((x,y))>=128, 'event anchor is transparent'
  assert all(a.getpixel((xx,y))<128 for xx in range(x+1,left+w)), 'anchor is inside the artwork rather than at its right contour'
-`, new URL('../../assets/ui/map-facilities-579.png', import.meta.url).pathname,
-new URL('../../assets/ui/map-facilities-extra-579.webp', import.meta.url).pathname,
+`, new URL('../../assets/ui/map-facilities-extra-579.webp', import.meta.url).pathname,
 JSON.stringify(Object.fromEntries(rasterEntries.map(([id, e]) => [id, { ...e, path: e.src ? new URL(e.src).pathname : null }])))], { encoding: 'utf8' });
 assert.equal(anchors.status, 0, anchors.stderr);
 // 単独画像は定義と同じ寸法で、外周1pxが完全に透明。
 const singles = rasterEntries.filter(([, e]) => e.src && e.src !== new URL('../../assets/ui/map-rojiura-cinema.webp', import.meta.url).href);
-assert.equal(singles.length, 21);
+assert.equal(singles.length, 24);
 const singleCheck = spawnSync('python3', ['-c', `
 from PIL import Image
 import json,sys
@@ -131,12 +142,12 @@ for (const [, e] of singles) {
 }
 for (const id of Object.keys(FACILITY_ICONS)) for (const size of FACILITY_ICON_SIZES) {
   const entry = FACILITY_ICONS[id], l = facilityIconLayout(id, size), [x, y, w, h] = entry.rect;
-  const [sw,sh] = entry.sheetSize || (entry.extra ? [1536,1024] : [2172,724]);
+  const [sw,sh] = entry.sheetSize || [1536,1024];
   assert(Math.abs(Math.max(l.width, l.height) - size) < 1e-10);
   assert(Math.abs(l.width / l.height - w / h) < 1e-10, 'Distorted aspect');
   assert(Math.abs(-l.left / l.sheetWidth * sw - x) < 1e-10);
   assert(Math.abs(-l.top / l.sheetHeight * sh - y) < 1e-10);
-  assert.equal(l.src, entry.src || (entry.extra ? FACILITY_EXTRA_SHEET : FACILITY_SHEET));
+  assert.equal(l.src, entry.src || FACILITY_EXTRA_SHEET);
 }
 for (const id of ['missing', '__proto__', 'constructor']) assert.throws(() => facilityIconLayout(id), RangeError);
 for (const size of [0, -1, NaN, Infinity, '48', 33]) assert.throws(() => facilityIconLayout('home', size), RangeError);

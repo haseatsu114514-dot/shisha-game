@@ -19,8 +19,8 @@ import { installLooks, loadLookScenes } from "./looks/index.js";
 import { withMinigameStyles } from "./minigames/minigame-styles.js";
 import { installRotateGuard } from "./core/rotate-guard.js";
 import { imgFileUrl } from "./core/img-file.js";
-import { lineFree, needNow, warmInBackground } from "./core/loading-prefetch.js";
-import { loadVnFonts } from "./core/vn-fonts.js";
+import { lineFree, lineQuiet, needNow, warmInBackground } from "./core/loading-prefetch.js";
+import { loadRestOfVnFonts, loadVnFonts } from "./core/vn-fonts.js";
 import { mapArtFor } from "./daily/next-map.js";
 import { withLoading, comicLoadingRequired } from "./core/loading.js";
 import { LOADING_FLAVORS } from "./core/loading-flavors.js";
@@ -253,12 +253,12 @@ function loadBehindTitle(titleReady) {
 
 const SAVED_CHAPTERS = { 2: () => import("./chapters/ch2.js"), 3: () => import("./chapters/ch3.js"), 4: () => import("./chapters/ch4.js"), 5: () => import("./chapters/ch5.js") };
 
-/** 「つづきから」で最初に要る物（その章のコードと、地図の絵）。押してから読むと、暗い背景に看板だけの地図がしばらく続いていた（#6012）。 */
+/** 「つづきから」で最初に要る物（その章のコードと、書体と、地図の絵）。押してから読むと、暗い背景に看板だけの地図がしばらく続いていた（#6012）。 */
 function savedGameJobs() {
   const save = peekResumeSaveEntry()?.data;
   if (!save?.day) return [];
   const chapter = SAVED_CHAPTERS[save.chapter];
-  return [...(chapter ? [{ light: true, run: chapter }] : []), ...mapArtFor(save).map(url => () => imageReady(url, null))];
+  return [...(chapter ? [{ light: true, run: chapter }] : []), () => loadVnFonts(), ...mapArtFor(save).map(url => () => imageReady(url, null))];
 }
 
 /** タイトルを見ている間に、日常でよく出る絵を裏で読んでおく（初めて出る場面で絵が遅れないように） */
@@ -274,7 +274,7 @@ async function warmUp() {
     // 小さいデータの2件は light: 省データ（saveData）でも先読みする（#5636・2026-12-19 オーナー再確認）。
     // 画像の先読みは省データでは止める。先読みが落ちても、各入口が自分で読み込む（core/ui.js・chapters/ch3.js）。
     { light: true, run: () => import("./chapters/ch1.js") },
-    () => loadVnFonts(), // 最初の会話で待つ2書体。計1.4MBあるので、始めるのに要る物の後
+    () => loadVnFonts(), // 会話と地図の2書体の、小さい方（計約370KB）
     { light: true, run: () => loadDeferredDialogues() },
     () => Promise.all(FRAME_ART.map((u) => imageReady(u, 15000, { keep: true }))),
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
@@ -290,6 +290,8 @@ async function warmUp() {
   // Cinema/tournament data and distant chapter art remain demand-loaded at their
   // existing entrances. No all-chapter download on title or a late-game resume.
   await warmInBackground(jobs, { isCurrent });
+  // 書体の全部入り（計約1.4MB）は最後。すぐに始めた時（上が途中で止まった時）も、いま要る読み込みが済んだら読む。
+  await loadRestOfVnFonts(lineQuiet);
 }
 
 // テスト・デバッグ用フック（見た目を変えてもテストが壊れないよう、ここだけに依存させる）
@@ -383,7 +385,7 @@ window.__remake = {
         const passenger = tokens.find(id => Object.hasOwn(PRIVATE_PASSENGERS, id));
         const destination = tokens.find(id => ["home", "widehanga"].includes(id));
         return motions.trainRide(() => setBg(bgUrl("bg_street", tone), { instant: true }), { tone,
-          ...(name.includes("halloween") ? { halloween: true } : {}), ...(passenger ? { cameo: passenger } : {}),
+          ...(passenger ? { cameo: passenger } : {}),
           ...(destination ? { to: destination } : {}),
         });
       }

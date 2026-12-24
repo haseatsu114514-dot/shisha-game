@@ -397,7 +397,8 @@ await suite("ch1-tournament", async check => {
       Object.assign(T.core.state.flags, { _coal_cube_learned: true, _coal_four_unlocked: true, _coal_mix_unlocked: true });
       T.core.state.owned.push("cube_charcoal");
       T.core.state.coalStock = { ...T.core.state.coalStock, cube_charcoal: 36 }; // 炭は在庫の個数で持つ（COAL01）。キューブ炭を1箱
-      cs.equip.charcoal = "cube_charcoal";
+      // キューブ炭を4個載せられるのは、口の広いリッドだけ
+      Object.assign(cs.equip, { charcoal: "cube_charcoal", bowl: "hagal_80beat", hms: "tanukish_lid" });
       window.placement = T.steps.stepPlace(cs);
     });
     await page.locator('[data-test="opt-four"]').click();
@@ -424,8 +425,8 @@ await suite("ch1-tournament", async check => {
     assert.equal(data.picks, 4);
     assert.equal(data.history.length, 2);
     assert.equal(JSON.stringify(data.history[0]), data.first, "Second care overwrote first care");
-    const cubeCooling = .92;
-    assert(Math.abs(data.history[1].startTemp - Math.max(.14, data.history[0].temp - .075 * cubeCooling)) < 1e-9);
+    const cubeCooling = .92, lidCooling = .74; // キューブ炭と、冷めにくいファンネル＋リッド
+    assert(Math.abs(data.history[1].startTemp - Math.max(.14, data.history[0].temp - .075 * cubeCooling * lidCooling)) < 1e-9);
     assert.equal(data.parts.care1, data.history[0].score);
     assert.equal(data.parts.care2, data.history[1].score);
     assert(data.arcade.care1 && data.arcade.care2);
@@ -504,7 +505,7 @@ await suite("ch1-tournament", async check => {
   await check("preparation-reserves-price-and-practices-announced-mix", async page => {
     await init(page);
     await page.evaluate(() => {
-      T.core.state.money = 1550; T.core.state.day = 7;
+      T.core.state.money = 1700; T.core.state.day = 7;
       window.preparing = T.preparation.prepareFlavorStock();
     });
     const button = id => page.locator(`[data-test="${id}"]`);

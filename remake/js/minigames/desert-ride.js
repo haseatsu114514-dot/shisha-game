@@ -16,6 +16,7 @@ import { TIERS, TIER_LABEL } from "../core/play-tiers.js";
 import { DESERT_ART, DESERT_VALLEY_ART, DESERT_BLENDER_ART, DESERT_CONTROL_ART, loadDesertArt, riderPose, spinFrames, preloadHudArt, warmDesertUi } from "./desert-ride-art.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { faceIconUrl } from "../core/data.js";
+import { canvasFontReady } from "../core/vn-fonts.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
 import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { installRotateGuard, rotateGuarded } from "../core/rotate-guard.js";
@@ -959,7 +960,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         };
         if (runArt.pending() || !rideSe.isReady()) {
           // 色付きの絵の先作りも門の中（漫画を読んでいる間）に済ませ、門が開いた直後の固まりをなくす。
-          await withMinigameLoading(() => Promise.all([runArt.whenReady(), rideSe.ready()]).then(warm), { host, label: "砂丘へ向かっています…" }).catch(() => {});
+          await withMinigameLoading(() => Promise.all([runArt.whenReady(), rideSe.ready(), canvasFontReady()]).then(warm), { host, label: "砂丘へ向かっています…" }).catch(() => {});
         } else {
           warm();
         }

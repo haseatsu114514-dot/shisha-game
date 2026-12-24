@@ -447,8 +447,10 @@ await suite("trpg-main", async run => {
     assert.equal(await page.locator(".trpg-campaign").count(), 0, "The shelf waits for the ordinary conversation");
     assert.equal((await snapshot(page)).trpg.club.founded, null);
     // Read the proposal using the same tap/click box as every other daily conversation.
-    for (let i = 0; i < 12 && !await button(page, "vt-choice-0").isVisible(); i++) {
+    for (let i = 0; i < 12; i++) {
+      // 待ってから見る。先に見ると、待つ間に出た返事の札を、続きを読むつもりの A で決めてしまう（本編が止めるのは出た直後の 0.45 秒だけ）
       await page.waitForTimeout(360);
+      if (await button(page, "vt-choice-0").isVisible()) break;
       const box = button(page, "vt-a");
       if (options.hasTouch) await box.tap(); else await box.click();
     }

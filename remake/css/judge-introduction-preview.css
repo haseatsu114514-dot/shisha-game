@@ -1,4 +1,4 @@
-@font-face { font-family: Suien; src: url("../fonts/NotoSansJP-Medium.woff2") format("woff2"); font-weight: 400 599; font-display: swap; }
+@font-face { font-family: Suien; src: url("../fonts/NotoSansJP-Bold.woff2") format("woff2"); font-weight: 400 599; font-display: swap; }
 @font-face { font-family: Suien; src: url("../fonts/NotoSansJP-Bold.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
 @font-face { font-family: SuienName; src: url("../fonts/ZenOldMincho-Name-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 /* 店頭タブレットと大会当日の審査員データは、同じ大会の公式資料として青緑と真鍮で揃える。人物ごとの色は --accent。 */

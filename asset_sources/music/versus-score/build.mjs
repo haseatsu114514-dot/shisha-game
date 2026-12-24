@@ -1,4 +1,4 @@
-// 対戦曲「針が落ちる」。150 BPM、十六分音符を1刻みとして80刻みで終わる。
+// 大会曲「針が落ちる」。150 BPM、十六分音符を1刻みとして80刻みで終わる。
 import { readdirSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -17,7 +17,6 @@ const patches = {
 
 // 三小節の上声。最初の二小節で弦とピアノが掛け合い、三小節目でスネアへつなぐ。
 const themes = {
-  duel: [[81, 77, 79, 76, 74, 76, 77, 81], [83, 79, 81, 77, 76, 79, 77, 74], [83, 81, 79, 76, 77, 74, 76, 73]],
   1: [[74, 77, 81, 77, 79, 76, 74, 76], [79, 83, 86, 83, 81, 77, 79, 81], [84, 81, 79, 77, 74, 77, 76, 73]],
   2: [[81, 79, 74, 76, 81, 77, 74, 77], [83, 81, 76, 77, 83, 79, 76, 79], [81, 84, 83, 79, 76, 74, 73, 76]],
   3: [[86, 81, 77, 74, 76, 79, 81, 84], [86, 83, 79, 74, 77, 81, 83, 86], [88, 86, 83, 81, 79, 76, 77, 73]],
@@ -124,7 +123,7 @@ function master(mix) {
 }
 
 function render(which, notes) {
-  let seed = which === "duel" ? 591 : Number(which);
+  let seed = Number(which);
   function random(low, high) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return low + (high - low) * seed / 4294967296;

@@ -1,3 +1,4 @@
+import { addBackgroundDetail, backgroundDetail, tonariRoom } from "./background-details.js";
 // 縦画面「煙の舞台」（C案）の外枠。土台は上画面6：下画面4（VPN09）。上画面＝絵（背景・立ち絵・地図・盤）と、その下端に重ねる
 // テロップ・札・返事。下画面＝補助ボタンの段と輪の十字キー・丸ボタンで、どの場面でも同じ位置に置く（指を置いたまま遊べるように）。
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
@@ -25,6 +26,11 @@ export const ICONS = {
   growth: '<path d="M12 14V9M5 15v-4h14v4"/><circle cx="12" cy="5.5" r="2.5"/><rect x="2.5" y="15" width="5" height="5" rx="1"/><rect x="9.5" y="15" width="5" height="5" rx="1"/><rect x="16.5" y="15" width="5" height="5" rx="1"/>',
   wide: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   near: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  mute: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" class="f"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
+  note: '<path d="M9 17.5V5.5l10-2v12"/><circle cx="6.6" cy="17.6" r="2.4" class="f"/><circle cx="16.6" cy="15.6" r="2.4" class="f"/>',
+  sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" class="f"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+  speed: '<path d="M4 6h12M4 11h8M4 16h10M4 20.5h5M16 12.5l4 4-4 4"/>',
+  shake: '<rect x="8" y="4" width="8" height="16" rx="1.6"/><path d="M4.5 7.5v3l-2 1.5 2 1.5v3M19.5 7.5v3l2 1.5-2 1.5v3"/>',
   bang: '<path d="M12 4.5v9.5"/><circle cx="12" cy="18.7" r="1.4" class="f"/>',
   log: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.5l3 2"/>',
   auto: '<path d="M8 5.5v13l11-6.5z" class="f"/>',
@@ -256,6 +262,12 @@ export function createFrame(handlers) {
 
   /** 場面の切り替えで、前の場面が残した物を片付ける。 */
   function reset() {
+    // 各画面が保持する空の背景枠に、前の場面の画像や動画を残さない。
+    const bg = picture.querySelector(":scope > .vt-bg[data-sig]");
+    if (bg) {
+      bg.replaceChildren();
+      delete bg.dataset.sig;
+    }
     picture.replaceChildren();
     telop.replaceChildren();
     over.replaceChildren();
@@ -337,7 +349,8 @@ const RAIN_WINDOW_FOCUS = {
 
 /** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。
  * focusX を渡さない時は、ドット絵・雨天の外窓・背景固有の位置の順に使い、無ければ中央。 */
-export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "" } = {}, node = liveBackground()) {
+export function mirrorBackground(host, scene = {}, node = liveBackground()) {
+  const { focusX: askedX = null, focusY = 40, dialogueId = "" } = scene;
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
     const kind = node.matches(".cold-open") ? "cold-open" : "tonari-opening";
@@ -347,11 +360,15 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
       copy.classList.remove("bg-img");
       copy.classList.add("vt-opening");
       host.replaceChildren(copy);
+      if (kind === "tonari-opening") host.append(tonariRoom("tonari-dusk"));
       host.dataset.sig = kind;
     }
     const copy = host.firstElementChild;
     const shot = node.dataset.portraitShot || node.dataset.shot;
     if (copy.dataset.shot !== shot) copy.dataset.shot = shot;
+    // コールドオープンの録画のカットは、後から src が入る（scenes/coldopen.js）
+    const arts = node.querySelectorAll("img");
+    copy.querySelectorAll("img").forEach((img, i) => { if (!img.src && arts[i]?.src) img.src = arts[i].src; });
     copy.classList.toggle("out", node.classList.contains("out"));
     copy.style.setProperty("--opening-scale", Math.max(host.clientWidth / 1280, host.clientHeight / 720));
     return "";
@@ -376,12 +393,21 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     ? RAIN_WINDOW_FOCUS[node.dataset.sceneBg?.replace(/^bg_/, "").replace(/(?:_day|_night)?\.png$/, "")] : null;
   // 侠煙堂の踊り場は、表札と防犯カメラの右にある鉄扉まで縦画面に収める。
   const sceneFocus = node?.dataset.sceneBg === "bg_ch2_kumicho_landing.png" ? 68 : 50;
-  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? windowFocus ?? sceneFocus;
+  const detail = backgroundDetail(node?.dataset.sceneBg, baseUrl, scene, state);
+  // 食事と計器が主題の時は雨の日もカウンターと壁の中央を見せる。
+  const centered = /^(noodles|cloth-|dials-)/.test(detail);
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? (centered ? sceneFocus : windowFocus ?? sceneFocus);
+  const artX = kemuriya && !/\/backgrounds\/dot\//.test(url) ? 79 : focusX;
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}:${hose?.id || ""}` : "";
   const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
-  const sig = `${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
+  // 店内は空の色に合わせた縦の原画。元の背景も読み込み中・失敗時に残す。
+  const room = /^bg_tonari_inside(?:_overcast)?(?:_(day|night))?\.(?:png|webp)$/.exec(node?.dataset.sceneBg || "");
+  const time = room?.[1] || (state?.slot ? "night" : "day");
+  const interior = room && !art && !black && !/\/(dot|photo2?)\//.test(url)
+    ? "tonari-" + (showRain && time === "day" ? "rain" : time) : "";
+  const sig = `${detail}|${interior}|${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
@@ -391,8 +417,7 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   if (url) {
     layer.style.backgroundImage = `url("${url}")`;
     // ドット絵の背景は縦の構図を中央に描いてあるので、ケムリヤの右寄せ（79%）は元の絵のときだけ
-    const kemuriyaX = kemuriya && !/\/backgrounds\/dot\//.test(url) ? 79 : focusX;
-    layer.style.backgroundPosition = `${kemuriyaX}% ${focusY}%`;
+    layer.style.backgroundPosition = `${artX}% ${focusY}%`;
   }
   if (art) {
     const copy = art.cloneNode(true);
@@ -415,6 +440,8 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   }
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
+  if (interior) layer.append(tonariRoom(interior));
+  if (detail) addBackgroundDetail(layer, detail, artX, focusY, node.dataset.sceneBg);
   host.replaceChildren(layer);
   if (showRain && art && node.dataset.sceneBg === "bg_home_shisha_night.png") {
     addHomeWindowRain(layer.querySelector("svg.scene-art"));
@@ -422,10 +449,24 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     const rain = weather.cloneNode(true);
     rain.removeAttribute("id");
     rain.classList.add("vt-weather");
+    // 縦の店内画と外窓の大きな2店だけ、既存の雨粒の一部をガラスに沿って流す。
+    if (interior || /^(?:bg_cafe_(?:overcast_)?(?:day|night)|bg_mukai_shop)\.png$/.test(node.dataset.sceneBg)) {
+      rain.classList.add("dripping-glass");
+    }
     // 窓は原画の座標。背景と同じ切り抜き位置で、画面外にある窓も枠ごと隠す。
     if (weather.dataset.mode === "indoor" || rain.querySelector(".weather-ground")) {
       rain.style.setProperty("--glass-x", `${focusX}%`);
       rain.style.setProperty("--glass-y", `${art ? 50 : focusY}%`);
+    }
+    if (interior && weather.dataset.mode === "indoor") {
+      // 縦の店内では右の2枚の窓だけに水滴を重ねる。画像と同じ位置で切り抜く。
+      rain.dataset.format = "portrait";
+      rain.style.setProperty("--glass-x", "50%");
+      rain.style.setProperty("--glass-y", "34%");
+      rain.querySelectorAll(".weather-sheet.window").forEach((pane, i) => {
+        if (i > 1) pane.remove();
+        else Object.assign(pane.style, { left: i ? "91%" : "80%", top: "31%", width: "9%", height: "20%" });
+      });
     }
     // 路面の反射は読み込み済みの背景を使う。夜は看板、昼は空の色を拾う。
     if (rain.querySelector('[data-surface="road"]')) rain.style.setProperty("--wet-art", layer.style.backgroundImage);

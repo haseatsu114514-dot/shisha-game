@@ -10,4 +10,5 @@ export const FUWARI_ART = {
   "white_gummy_bear": art("white_gummy_bear", [127, 99, 260, 360]),
   "red_gummy_bear": art("red_gummy_bear", [127, 100, 259, 358]),
   "pistachio": art("pistachio", [127, 100, 259, 358]),
+  "lemongrass": art("lemongrass", [127, 100, 259, 358]),
 };

@@ -2,35 +2,58 @@
 import { DB, bgUrl } from "../core/data.js";
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { mountedBowlArt } from "../craft/art.js";
+import { makingArtwork } from "../core/making-art.js";
+import { mountedBowlArtFile } from "../craft/art.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
 
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
   .map(id => EQUIPMENT_STYLES.find(style => style.bowl === id));
 const tips = {
-  silicone_bowl: "熱がゆっくり入る。初めてならこれ！",
-  hagal_80beat: "温まったら、なかなか冷めない。",
-  suyaki_hagal: "ひと吸いで温度が上がりやすい。",
+  silicone_bowl: "熱がゆっくり入る。\n初めてならこれ！",
+  hagal_80beat: "温まったら、\nなかなか冷めない。",
+  suyaki_hagal: "ひと吸いで\n温度が上がりやすい。",
 };
+
+// 組み上げた絵の余白を除いた範囲を、見本と選択ボタンの両方に収める。
+function kitArt(equip) {
+  const art = makingArtwork(mountedBowlArtFile({ equip }));
+  if (!art) return null;
+  const { url, box: [x, y, w, h], size: [width, height] } = art;
+  return el("span.art", {
+    "aria-hidden": "true",
+    style: {
+      "--ratio": w / h,
+      backgroundImage: `url("${url}")`,
+      backgroundSize: `${100 * width / w}% ${100 * height / h}%`,
+      backgroundPosition: `${100 * x / (width - w)}% ${100 * y / (height - h)}%`,
+    },
+  });
+}
 
 let last = 0;
 export function chooseEquipment(rival, first, sound) {
   const root = document.getElementById("versus");
   let index = first ? 0 : last;
-  const items = kits.map(({ bowl, hms, name }, i) => el("button.sv-kit", {
-    type: "button", dataset: { bowl }, onclick: () => select(i),
-  }, [
-    el("span.sv-kit-art", [mountedBowlArt({ equip: { bowl, hms } }, 53)]),
-    el("span.sv-kit-name", [
-      el("b", name),
-      el("span", DB.equipById[bowl].name),
-      el("span", DB.equipById[hms].name),
+  const samples = kits.map(kit => el("div.sv-kit-show", [
+    el("div.sv-kit-preview", [kitArt(kit)]),
+    el("div.sv-kit-details", [
+      el("b", kit.name),
+      el("span", [el("small", "熱管理器"), DB.equipById[kit.hms].name]),
+      el("span", [el("small", "ボウル"), DB.equipById[kit.bowl].name]),
     ]),
+  ]));
+  const items = kits.map((kit, i) => el("button.sv-kit", {
+    type: "button", dataset: { bowl: kit.bowl }, onclick: () => select(i),
+    "aria-label": [kit.name, DB.equipById[kit.hms].name, DB.equipById[kit.bowl].name].join("、"),
+  }, [
+    el("span.sv-kit-art", [kitArt(kit)]),
+    el("span.sv-kit-name", kit.name),
   ]));
   const line = el("p", { "aria-live": "polite" });
   function select(i) {
     if (i !== index) sound("cursor");
     index = i;
+    samples.forEach((sample, slot) => { sample.hidden = slot !== index; });
     items.forEach((button, slot) => button.setAttribute("aria-pressed", String(slot === index)));
     line.textContent = tips[kits[index].bowl];
   }
@@ -47,14 +70,16 @@ export function chooseEquipment(rival, first, sound) {
     const screen = el("section.sv-gear", {
       style: { "--shop": 'url("' + new URL(bgUrl(rival.bg), document.baseURI) + '")' },
       onkeydown: event => {
-        if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        const next = event.key === "ArrowRight" || event.key === "ArrowDown";
+        if (next || event.key === "ArrowLeft" || event.key === "ArrowUp") {
           event.preventDefault();
-          select((index + (event.key === "ArrowDown" ? 1 : -1) + kits.length) % kits.length);
+          select((index + (next ? 1 : -1) + kits.length) % kits.length);
           go.focus({ preventScroll: true });
         }
       },
     }, [
       el("header", [el("small", "GEAR SELECT"), el("h1", "機材を選べ")]),
+      el("div.sv-kit-stage", samples),
       el("div.sv-kits", { role: "group", "aria-label": "器と熱管理器" }, items),
       el("div.sv-gear-tip", [
         el("img", { src: imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: "はじめ" }), line,

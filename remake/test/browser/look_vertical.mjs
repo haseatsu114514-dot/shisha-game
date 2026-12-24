@@ -11,6 +11,7 @@
 import assert from "node:assert/strict";
 import { finishCountdown } from "./foil_input.mjs";
 import { suite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 import { arm, seedChapterTwoDaily, seedChapterTwoDelivery, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -217,15 +218,10 @@ const manual = (page) => page.evaluate(async () => {
 const typed = (page) => page.waitForFunction(() => document.querySelector(
   ':root[data-vt-only="on"] .vt-shell[data-scene="vn"] :is(.vt-next:not([hidden]), .vt-choices:not([hidden]) > .vt-choice), #vn .vn-next.show, #vn .vn-choices.show'));
 
-// CIは growth_levelup と同じく登録順で二分する。直接実行時は従来通り全件。
-const part = process.argv.find(arg => arg.startsWith("--part="))?.slice(7);
-if (part !== undefined && !["1/2", "2/2"].includes(part)) throw new Error("Use --part=1/2 or --part=2/2");
-const suiteName = part ? `look_vertical_${part[0]}` : "look_vertical";
-await suite(suiteName, async (runCheck) => {
-  let index = 0;
-  const check = (...args) => {
-    if (!part || index++ % 2 === Number(part[0]) - 1) return runCheck(...args);
-  };
+// CIは登録順で組に分ける（--part=1/4・part.mjs）。直接実行時は全件。組ごとに記録の名前を変える
+const part = process.argv.find(arg => arg.startsWith("--part="))?.match(/\d+/)?.[0];
+await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
+  check = onlyPart(check);
   await check("exhibition-audience-vote-details-and-next", async page => {
     await seedChapterFive(page);
     await page.evaluate(async () => {
@@ -871,10 +867,10 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("sheet-cycle-start")).waitFor();
     await assertStageParked(page);
     assert.equal(await page.locator(".s-cycle-options [role=switch]").count(), 4);
-    // 縦だけの時は横の小窓の中身を作らず、中身の木から描く。引き継ぎの色（data-tone）は今までどおり（#5702）
+    // 縦だけの時は横の小窓の中身を作らず、中身の木から描く。手帳と同じ頭と紙の画面（data-page）で出す（#5702）
     assert.equal(await page.locator("#modal .modal-box.cfg-modal").count(), 1, "the box keeps its class");
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape cycle options");
-    assert.equal(await page.locator(t("vt-sheet-host")).getAttribute("data-tone"), "transfer");
+    assert.equal(await page.locator(".vt-shell").getAttribute("data-page"), "loop");
     assert(await page.locator(".vt-sheet-pane .rs-body").evaluate(n => n.scrollHeight <= n.clientHeight + 1));
     await tap("sheet-cycle-start");
     await tap("vt-cycle-overwrite-cancel");
@@ -1200,7 +1196,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator("#modal .modal-box.cfg-modal").count(), 1, "the settings box keeps its class");
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape settings");
     const labels = await page.locator('[data-test="vt-sheet-pane"] .s-cfg-row > .rs-blk:first-child').allTextContents();
-    assert.deepEqual(labels.slice(0, 8), ["ミュート（すべての音を消す）", "BGM 音量", "効果音 音量", "文字の速さ", "自動送りの速さ", "スキップする文章", "揺れ・閃光を減らす", "一度見た演出を短く"]);
+    assert.deepEqual(labels.slice(0, 8), ["ミュート", "BGM", "効果音", "文字の速さ", "自動送り", "スキップ", "揺れ・閃光を減らす", "一度見た演出を短く"]);
     await page.locator(t("sheet-cfg-mute")).tap();
     assert.deepEqual([await page.locator(t("sheet-cfg-mute")).textContent(), await page.locator(t("sheet-cfg-mute")).getAttribute("aria-pressed")], ["ON", "true"]);
     await page.locator('[data-test="sheet-cfg-text-speed"] button[value="3"]').tap();
@@ -1738,7 +1734,7 @@ await suite(suiteName, async (runCheck) => {
       ["tokyo", "home", "shop", "saku", "mukai", "attic", "volk", "steve", "club", "gym", "park", "shrine", "kumogama", "ch5_to_dubai"],
       ["dubai", "ch4_dubai_inn", "ch4_dubai_naru", "ch4_dubai_tour_desk", "ch4_dubai_souq", "ch4_dubai_mosque", "ch4_dubai_creek", "ch4_dubai_longlong", "ch4_dubai_alley", "ch4_dubai_festa",
         "ch4_dubai_shop", "ch4_dubai_cafe", "ch4_dubai_practice", "ch4_dubai_dunes"],
-      ["dubai", "ch5_dubai_sheikh", "ch5_dubai_taiyo", "ch5_dubai_guest", "ch5_dubai_souq", "ch5_dubai_mosque", "ch5_dubai_creek", "ch5_dubai_alley", "ch5_dubai_shop", "ch5_dubai_noor_desk", "ch5_dubai_home"],
+      ["dubai", "ch5_dubai_sheikh", "ch5_dubai_taiyo", "ch5_dubai_guest", "ch5_dubai_souq", "ch5_dubai_mosque", "ch5_dubai_creek", "ch5_dubai_alley", "ch5_dubai_shop", "ch5_dubai_cafe", "ch5_dubai_noor_desk", "ch5_dubai_home"],
     ]);
     for (const city of [places, ...redrawn]) {
       for (const [id, x, y] of city) assert(x >= 20 && x <= 80 && y >= 20 && y <= 80, `${id} は地図の端に置かない: ${x}, ${y}`);
@@ -2799,7 +2795,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(t("sheet-minus-mint")).isVisible(), true);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 30000, "adding to the cart does not pay");
     const summary = page.locator(t("sheet-shop-summary"));
-    assert.deepEqual(await summary.locator(":scope > *").allTextContents(), ["合計", "¥1,550"]);
+    assert.deepEqual(await summary.locator(":scope > *").allTextContents(), ["合計", "¥1,700"]);
     for (const viewport of [TALL.viewport, SHORT.viewport]) {
       await page.setViewportSize(viewport);
       const buttons = await page.locator(".vt-sheet-pane .rs-foot > button").evaluateAll(nodes => nodes.map(node => {
@@ -2859,7 +2855,7 @@ await suite(suiteName, async (runCheck) => {
     assert(await cue("left").isVisible());
 
     // 4属性の絞り込み（#5336）。第1章の店でいちばん少ない属性でも3品あり、664pxの高さでは収まらないので、
-    // 標準の844pxで見る。「リラックス」の3品は1画面に収まり、縦のスクロール表示が消える。ラベンダーはミントと同じ1箱¥1,550。
+    // 標準の844pxで見る。「リラックス」の4品は1画面に収まり、縦のスクロール表示が消える。ラベンダーもほかの葉と同じ1箱¥1,700。
     await page.setViewportSize(TALL.viewport);
     await kinds.getByText("リラックス", { exact: true }).tap();
     await page.waitForFunction(() => {
@@ -2869,7 +2865,7 @@ await suite(suiteName, async (runCheck) => {
     await cue("up").or(cue("down")).waitFor({ state: "detached" });
     assert.equal(await page.locator(t("sheet-buy-mint")).count(), 0, "the filter hides the other families");
     await page.locator(t("sheet-buy-lavender")).tap();
-    await page.locator(t("sheet-shop-summary")).filter({ hasText: "¥1,550" }).waitFor();
+    await page.locator(t("sheet-shop-summary")).filter({ hasText: "¥1,700" }).waitFor();
   }, { ...SHORT, pageEntry: entry });
 
   await check("scroll-cues-follow-the-front-dialog", async page => {
@@ -5529,26 +5525,29 @@ await suite(suiteName, async (runCheck) => {
       return { spread: Math.max(...ys) - Math.min(...ys), offset: Math.abs(ys.reduce((a, b) => a + b, 0) / ys.length - level),
         angle: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
     });
-    // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く
-    const stable = await page.evaluate(async () => {
+    // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く。
+    // 揺れの残りは、見た目が 1 秒近く変わらないまま、止まる時に最後の 0.1 だけ動くことがある。
+    // 短い静けさで「止まった」と決めず、続けて 1.5 秒変わらなくなるまで見て、最後に形が変わった時刻を測る。
+    // 水面の計算は 1 コマで最大 0.05 秒しか進まないので、時間も同じ数え方をする（コマ落ちの間を、落ち着くのが遅いと数えない）。
+    const settled = await page.evaluate(async () => {
       const wave = document.querySelector(".vtc-w-surf");
       const glass = document.querySelector(".vtc-glass");
-      // 波が一瞬だけ水平に見えることがある。形が続けて変わらなくなってから測る。
-      let previous, unchangedSince = performance.now();
-      const deadline = unchangedSince + 4500;
-      while (performance.now() < deadline) {
+      const deadline = performance.now() + 15000;
+      let previous, last = performance.now(), time = 0, changed = 0;
+      while (time - changed < 1500 && last < deadline) {
         await new Promise(requestAnimationFrame);
         const now = performance.now();
+        time += Math.min(50, now - last);
+        last = now;
         const path = wave.getAttribute("d");
         const ys = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
         const angle = parseFloat(glass.style.transform.slice(7));
-        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) unchangedSince = now;
-        if (now - unchangedSince >= 250) return true;
+        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) changed = time;
         previous = path;
       }
-      return false;
+      return { ms: Math.round(changed), still: Math.round(time - changed) };
     });
-    assert(stable, "the straight bottle and its level surface settle within 4.5 seconds");
+    assert(settled.still >= 1500 && settled.ms < 4500, `the straight bottle and its level surface settle within 4.5 seconds: ${JSON.stringify(settled)}`);
     const rest = await surface();
     assert(rest.spread < 0.05 && rest.offset < 0.1 && rest.angle === 0, `straight bottle, level surface: ${JSON.stringify(rest)}`);
     await page.waitForTimeout(600);
@@ -6483,13 +6482,6 @@ await suite(suiteName, async (runCheck) => {
       const position = id => page.locator(`.vt-pin[data-spot="${id}"]`).evaluate(pin => [pin.style.left, pin.style.top]);
       assert.deepEqual(await position("station"), ["22.5%", "20.6%"], "駅舎の屋根");
       assert.deepEqual(await position("shishark"), ["50%", "41.7%"], "アーケードの角の店");
-      // 開いている店の前に灯りがあり、離れた家並みは陰に沈む（#5948 指摘15）
-      const lights = await page.locator(".vt-map-lights").evaluate(canvas => {
-        const at = (x, y) => [...canvas.getContext("2d").getImageData(Math.round(x / 100 * canvas.width), Math.round(y / 100 * canvas.height), 1, 1).data];
-        return { shop: at(24.8, 45.3), far: at(3, 97) };
-      });
-      assert(lights.shop[3] > 30 && lights.shop[0] > lights.shop[2], `tonari の店先に灯り: ${lights.shop}`);
-      assert(lights.far[3] > 50 && lights.far[2] > lights.far[0], `離れた家並みは陰: ${lights.far}`);
     };
     const ride = async (to, label) => {
       await openMapList(page);

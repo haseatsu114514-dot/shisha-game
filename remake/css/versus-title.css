@@ -335,9 +335,34 @@
   font-size: 5.6cqw;
 }
 #versus .sv-play[data-poster="table"] {
+  --stage: calc(100% - var(--start) - max(42px,7.5cqh) - max(25px,4.8cqh));
   --pipe-height: min(152cqw, calc(var(--stage) * .925 - env(safe-area-inset-top)));
   background: linear-gradient(36deg, #39206b, #942a99 65%, #53217f);
 }
+.sv-play[data-poster="table"] .sv-catch {
+  display: flex;
+  inset: auto 1% calc(var(--start) + max(42px,7.5cqh) + max(6px,1.25cqh));
+  padding: 0;
+  font-size: max(12px,min(4.15cqw,2.35cqh));
+  white-space: nowrap;
+  line-height: 1.25;
+  letter-spacing: .045em;
+  transform: none;
+  color: #fff5de;
+  text-shadow: 0 2px #1b0629;
+  background: none;
+  clip-path: none;
+}
+.sv-play[data-poster="table"] .sv-catch::before,
+.sv-play[data-poster="table"] .sv-catch::after {
+  content: "";
+  width: 5.3cqw;
+  height: .68em;
+  margin-inline: .5em;
+  background: var(--yellow);
+  clip-path: polygon(0 37%, 66% 37%, 100% 0, 85% 66%, 48% 66%, 18% 100%, 31% 62%);
+}
+.sv-play[data-poster="table"] .sv-catch::after { scale: -1 1; }
 .sv-play[data-poster="table"] .sv-scenes {
   rotate: 9deg;
   transform: none;

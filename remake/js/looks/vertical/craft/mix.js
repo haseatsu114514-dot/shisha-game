@@ -6,7 +6,7 @@ import { mixPercents } from "../../../craft/mix-ratio.js";
 import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
-import { showMixAmount } from "../../../craft/art.js";
+import { flavorColor, showMixAmount } from "../../../craft/art.js";
 import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
 import { heatPreference, usesCraftEquipment } from "../../../craft/temperature-model.js";
@@ -55,6 +55,46 @@ function mixAdvice(rule) {
   if (missing > 0) return `${flavor}をあと${missing}g`;
   if (total < Number(rule.minimum)) return `あと${rule.minimum - total}gで決定できる`;
   return "課題に合う葉を選んでください";
+}
+
+// 水煙VSだけは全銘柄が棚に並ぶ。棚で1g足し、内訳では増やさずに選び直す。
+function versusSummary(ctrl, spots, ok) {
+  const goal = el("b"), target = el("b");
+  const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
+  const empty = el("span", "まだ葉が入っていません");
+  const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" }, [empty]);
+  spots.summary = el("div.vtc-mix-summary", { dataset: { test: "vt-mix-summary" } }, [
+    el("div.vtc-mix-target", [goal, target]), bar, list,
+  ]);
+  ctrl.prepend(spots.summary);
+  ok.classList.remove("vtc-ok");
+  return {
+    add(item, name, pack, onclick) {
+      const segment = el("i", { style: { background: flavorColor(item.id) } });
+      const count = el("b");
+      const entry = el("button", { type: "button", hidden: true, "aria-pressed": "false",
+        dataset: { test: "vt-mix-entry-" + item.id }, onclick,
+      }, [pack.cloneNode(true), el("span", name), count]);
+      bar.append(segment);
+      list.append(entry);
+      return { segment, count, entry };
+    },
+    sync(rows, total, cap, disabled) {
+      for (const item of rows) {
+        const { entry, segment, count } = item.summary;
+        const weight = Number(item.row.grams);
+        if (count.textContent !== weight + "g") {
+          setText(count, weight + "g");
+          segment.style.width = (weight * 100 / cap) + "%";
+          entry.hidden = !weight;
+        }
+      }
+      setFlag(empty, "hidden", total > 0);
+      setText(goal, total >= cap ? "入れ替えは先に－で減らす" : "配合の内訳");
+      setText(target, "規定 " + cap + "g");
+      setText(ok, disabled ? "あと" + (cap - total) + "gで決定できる" : "この配合で決定");
+    },
+  };
 }
 
 export const mixView = {
@@ -131,10 +171,14 @@ export const mixView = {
     function select(item) {
       if (chosen !== item) {
         if (chosen) { holds.get(chosen.minus).end(); holds.get(chosen.plus).end(); }
-        if (chosen) setAttr(chosen.tile, "aria-pressed", "false");
+        if (chosen) {
+          setAttr(chosen.tile, "aria-pressed", "false");
+          if (summary) setAttr(chosen.summary.entry, "aria-pressed", "false");
+        }
         chosen = item;
         selection.flavor = item.id;
         setAttr(item.tile, "aria-pressed", "true");
+        if (summary) setAttr(item.summary.entry, "aria-pressed", "true");
         selected.replaceChildren(item.info, item.minus, item.amount, item.plus);
       }
       if (!item.tile.hidden) item.tile.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -161,7 +205,9 @@ export const mixView = {
       genres.append(chip);
     }
     ok.onclick = () => { if (available()) panel.craftStep.confirm?.(); };
-    return { pic, ctrl, spots: { shelf, selected, ok },
+    const spots = { shelf, selected, ok };
+    let summary;
+    return { pic, ctrl, spots,
       leave() { resize.disconnect(); holds.forEach(h => h.end()); },
       coach(bench) {
         if (swapping) {
@@ -186,6 +232,7 @@ export const mixView = {
           const cs = sessionAtBench(bench);
           const craft = usesCraftEquipment(cs);
           const versus = cs?.practiceKind === "versus";
+          if (versus) summary = versusSummary(ctrl, spots, ok);
           baseSource = live.base;
           if (baseSource) {
             baseButton = control(baseSource);
@@ -233,6 +280,7 @@ export const mixView = {
             const minus = control(row.minus, true), plus = control(row.plus, true);
             const grams = el("span"), ratio = el("small");
             const item = { id, families, tile, info, minus, plus, row, badge, amount: el("b", [grams, ratio]), grams, ratio, limit: row.limit };
+            if (summary) item.summary = summary.add(item, name, pack, () => select(item));
             tile.onclick = event => {
               if (event.detail && moved) return;
               select(item);
@@ -283,6 +331,7 @@ export const mixView = {
           setFlag(button, "disabled", !!source.disabled);
           if ("pressed" in source) setAttr(button, "aria-pressed", String(source.pressed));
         }
+        summary?.sync(rows, total, cap, live.disabled);
         showMixAmount(vessel, cs, total, cap, 145);
         setText(grams, `${rule.fixed ? total : total.toFixed(1)}g`);
         setFlag(ok, "disabled", live.disabled);

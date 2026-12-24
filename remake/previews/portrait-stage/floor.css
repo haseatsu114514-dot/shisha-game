@@ -891,9 +891,9 @@
   border: .2rem solid var(--fl-choice-ink); box-shadow: inset 0 0 0 .12rem #fffd, .33rem .33rem var(--trim);
 }
 .fl-practice .fl-forecast { font-size: max(14px, 1.7rem); font-weight: 700; letter-spacing: 0; }
-.fl-practice .fl-wishes { width: 100%; grid-template-columns: repeat(4, 1fr); }
+:is(.fl-practice,.fl-help) .fl-wishes { width: 100%; grid-template-columns: repeat(4, 1fr); }
 .fl-practice .fl-wishkey { gap: .8rem; }
-.fl-practice .fl-wishkey small { font-size: max(12px, 1.4rem); line-height: 1.4; }
+:is(.fl-practice,.fl-help) .fl-wishkey small { font-size: max(12px, 1.4rem); line-height: 1.4; }
 .phone:is([data-coach="true"], :has(.fl-practice)) .fl-acts { min-height: 44px; }
 .phone:is([data-coach="true"], :has(.fl-practice)) .fl-act.primary {
   font-family: var(--font, var(--gothic)); letter-spacing: .05em; border-color: var(--fl-choice-ink);
@@ -905,10 +905,22 @@
   .fl-intro:has(.fl-perks li:nth-child(7)) .fl-orn { display: none; }
   .fl-intro:has(.fl-perks li:nth-child(7)) .fl-perks li { padding-block: .25rem; }
 }
+.fl-pause .choices .choice { min-height: 44px; }
 .fl-pause .choice > i { box-shadow: inset 0 0 0 .15rem var(--rule); }
 .fl-pause .choice[aria-current="true"] > i { background: var(--fl-choice-ink); box-shadow: none; }
 .fl-pause .choices .choice[aria-current="true"] { color: var(--fl-choice-ink); background: var(--fl-choice); box-shadow: 0 .25rem .5rem #0004; }
 .fl-rainnote { background: var(--wood); padding: .5rem .9rem; border-radius: var(--frame); }
+.fl-help { top: 52%; max-height: 94%; overflow-y: auto; }
+.fl-help-steps { width: 100%; margin: 0; font-size: max(13px, 1.55rem); line-height: 1.45; }
+.fl-help-steps div { display: grid; grid-template-columns: 5em 1fr; gap: .8rem; align-items: center; padding-block: .6rem; }
+.fl-help-steps div + div { border-top: .1rem dashed var(--rule); }
+.fl-help-steps dt { font-weight: 700; color: var(--fine); white-space: nowrap; }
+.fl-help-steps dd { margin: 0; }
+.fl-help .fl-rainnote { font-size: max(12px, 1.2rem); }
+@container phone (max-height: 68rem) {
+  .fl-help { gap: .5rem; }
+  .fl-help-steps div { padding-block: .35rem; }
+}
 .fl-result { position: absolute; left: 1.2rem; right: 1.2rem; top: max(1.8rem, env(safe-area-inset-top, 0px)); bottom: .4rem;
   display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 1.5rem 1.8rem;
   gap: .45rem; animation: rise .36s var(--ease-out) backwards; }

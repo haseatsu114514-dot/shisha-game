@@ -15,7 +15,7 @@ import { nextStepProgress } from "./stat-progress.js";
 import { renderSceneArt, sceneArtUrls } from "./scene-art.js";
 import { rainScene, weatherOf, weatherSkyTone, rainProfile, renderWeatherLayer } from "../daily/weather.js";
 import { syncShopHaze } from "./shop-haze.js";
-import { createSceneCurtain, nightToMorning, isCovering, takeSceneArrival, takeParkedCover, smokeArt, smokeIn, smokeOut, dateTypeReady, plainDateType } from "./transitions.js";
+import { createSceneCurtain, nightToMorning, isCovering, takeSceneArrival, smokeArt, smokeIn, smokeOut, dateTypeReady, plainDateType } from "./transitions.js";
 import { mountMotion } from "./motion-frame.js";
 import { allStoreLogoUrls } from "./store-logos.js";
 import { chapterTitleArt, CHAPTER_TITLE_ART } from "./chapter-title-art.js";
@@ -333,12 +333,10 @@ export function setBg(url, {
   const isShown = () => !!url && bgShown === key;
   const key = `${url}|${tint || ""}|${sceneImages.join("|")}${common ? "|common" : ""}`;
   const sceneArrival = takeSceneArrival(); // consume even on redraw; never carry an entry into a later scene
-  // 時間が過ぎる波（transitions.waveBeat）が覆ったまま預けた幕。新しい背景を描いてから開く（#2688 F3）
-  const handoff = takeParkedCover();
   if (key === bgNow) {
     refreshWeather();
     const assetsReady = Promise.all([bgAssetsReady, ...ready.map((u) => imageReady(u, 15000))]);
-    const same = Promise.all([bgTask, assetsReady]).then(async (values) => { if (handoff) await handoff(); return values; });
+    const same = Promise.all([bgTask, assetsReady]);
     return Object.assign(same, { isShown, assetsReady, covered: activeCurtain?.covered || Promise.resolve() });
   }
   const coveredElsewhere = layers.wipe?.classList.contains("black") || layers.wipe?.classList.contains("cover") || isCovering();
@@ -404,7 +402,6 @@ export function setBg(url, {
       try { await curtain.release(); }
       finally { if (activeCurtain === curtain) activeCurtain = null; }
     }
-    if (handoff) await handoff();
   });
   return Object.assign(bgTask, { isShown, assetsReady: bgAssetsReady, covered: curtain?.covered || Promise.resolve() });
 }
@@ -1026,7 +1023,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     // 家シーシャの専用画面は、検査用に本編のボタンを残す時も同じデータで描く。
     if (sheet || verticalSheet?.home) {
       box.dataset.verticalSheet = "modal";
-      box.verticalSheet = { ...verticalSheet, title, actions: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })) };
+      box.verticalSheet = { ...verticalSheet, title, actions: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, back: o.back, run: () => confirm(o) })) };
     }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
     const primary = options.find(o => !o.disabled && o.primary) || options.find(o => !o.disabled) || options[0];

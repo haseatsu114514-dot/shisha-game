@@ -45,6 +45,15 @@
   font-size: max(12px, calc(1.1 * var(--u)));
   letter-spacing: 0;
 }
+/* 小さな画面では台詞欄とパッドの間だけをタップ範囲に足す。 */
+.vs-story .vt-chips .vt-chip::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: min(44px, calc(var(--chips-h) + 2px));
+  transform: translateY(calc(-50% + 1px));
+}
 .vs-story-reply:not(:empty) {
   margin-top: .35em;
   font-size: calc(1.86 * var(--u));
@@ -63,7 +72,13 @@
   font: 700 max(15px, calc(1.6 * var(--u)))/1.6 var(--font);
 }
 .vs-story .vt-sheet::backdrop { background: #06040a77; }
-.vs-story .vt-sheet header button { font-size: 14px; min-height: 40px; }
+.vs-story .vt-sheet header {
+  background: #302045;
+  border-bottom: 2px solid var(--gold-hi);
+  font-size: max(16px, 2 * var(--u));
+}
+.vs-story .vt-sheet header .vt-ic { display: block; width: 1.2em; height: 1.2em; color: var(--gold-hi); }
+.vs-story .vt-sheet header button { font-size: 14px; min-height: 44px; }
 .vs-story .vt-rows {
   padding: calc(1.8 * var(--u));
   scrollbar-width: thin;
@@ -73,12 +88,42 @@
 .vs-story .vt-rows::-webkit-scrollbar { display: block; width: 5px; }
 .vs-story .vt-rows::-webkit-scrollbar-thumb { background: var(--ui); border-radius: 5px; }
 .vs-story .vt-rows:focus-visible { outline: 1px solid #c3b0ff66; outline-offset: -1px; }
-.vs-story .vt-rows p { margin: 0; line-height: 1.5; }
-.vs-story .vt-rows p + p { margin-top: .5em; }
+.vs-story .vs-log-line {
+  --face: clamp(32px, 4.6 * var(--u), 54px);
+  position: relative;
+  padding-left: calc(var(--face) + .65em);
+  min-height: var(--face);
+  margin: 0;
+  line-height: 1.5;
+}
+.vs-story .vs-log-line + p { margin-top: .45em; padding-top: .45em; border-top: 1px solid #fff2; }
+.vs-story .vs-log-face {
+  position: absolute;
+  left: 0;
+  width: var(--face);
+  aspect-ratio: 1;
+  background: #281d39;
+  border: 1.5px solid var(--speaker);
+  border-radius: 50%;
+  overflow: hidden;
+}
+.vs-story .vs-log-face:has(.vs-regular) { background: #efe7ff; }
+.vs-story .vs-log-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .vs-story .vt-rows b { display: block; color: var(--gold-hi); }
+.vs-story .vs-log-line b { color: color-mix(in srgb, var(--speaker) 72%, white); }
 .vs-speeds { margin: .5em 0 1em; display: flex; gap: .5em; }
 .vs-speeds .vt-chip { min-height: 44px; max-width: none; font-size: 14px; }
-.vs-speeds .vt-chip[aria-pressed="true"] { color: var(--deep); background: var(--ui); }
+.vs-speeds .vt-chip[aria-pressed="true"] { color: var(--deep); background: var(--gold-hi); }
+.vs-speeds .vt-chip[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 12px;
+  height: 12px;
+  background: #7047c2;
+  clip-path: polygon(0 38%, 18% 20%, 41% 43%, 83% 0, 100% 18%, 41% 81%);
+}
 
 /* 投票。EDENだけ縦長の背景なので、会話と同じように左右の余白を埋める。 */
 .versus [data-test="rival-ballots"]:has([data-contestant="adam"]) { --venue-size: cover; }

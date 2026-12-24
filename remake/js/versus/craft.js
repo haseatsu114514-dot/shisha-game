@@ -6,6 +6,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
+import { DEFAULT_HOLE_TEMPLATE } from "../craft/holes_templates.js";
 import { evaluationOf } from "../craft/feedback.js";
 import { heatPreference } from "../craft/temperature-model.js";
 
@@ -35,14 +36,14 @@ function coachFor(first, retry, final) {
     return { brief, steps, detail: steps.map(s => s.say).join("。") };
   }
   const lessonHelp = {
-    water: lesson(first ? "点線の間まで「注ぐ」！ 多ければ「こぼす」ですッ！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
+    water: lesson(first ? "点線の間で指を離す！ 多ければ「こぼす」ですッ！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
-      ["band", first ? "右の目盛りの「普通」を狙ってみましょう♪" : "水が多いほど吸い心地は重くなる"],
+      ["band", first ? "黄色い点線の間が適量です。右の目盛りの「普通」を狙ってみましょう♪" : "水が多いほど吸い心地は重くなる"],
     ]),
     mix: lesson(mixTip, [
       ["shelf", first ? "葉を押すと1g！ 入れた量は葉の右上に出ますッ！" : "葉を押すと1g。入れた量は右上の数字だ"],
       ["selected", first ? "＋と−で、合計12gにしてくださいね〜♪" : "＋と−で合計12gにしよう"],
-      ["ok", first ? "はかりが12gになったら「決定」ですッ！" : mixTip],
+      ["summary", first ? "内訳を押すと葉を選べます。常連さんの一言もヒントですッ！" : mixTip],
     ]),
     pack: lesson(first ? "詰め方に迷ったら、ノーマルですッ！" : "詰め方で吸い心地が変わるぞ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
@@ -78,7 +79,7 @@ function coachFor(first, retry, final) {
       if (id === "mix" && step?.rule?.total > 0) {
         const left = step.rule.minimum - step.rule.total;
         if (left > 0) return first ? `あと${left}gで決定できますッ！` : null;
-        if (first) return "ぴったりですッ！ 入れ替えは−から♪";
+        if (first) return "ぴったり12g！ 「決定」ですッ！";
         // 2段の棚でもはかりを隠さないよう、本編と同じ温度の目安を短く伝える。
         if (step.bands?.delicateShare > 0) return "低めで出すと香りが伸びるぞ";
         const pref = heatPreference(step.bands?.t);
@@ -86,7 +87,15 @@ function coachFor(first, retry, final) {
         if (pref === "低温") return "緑の帯は低め。温めすぎに注意だ";
         return "緑の帯は中ほど。一口ずつ合わせよう";
       }
-      if (id === "holes" && step?.phase === "choose") return first ? "迷ったら真ん中の「普通」を選びましょうッ！" : "穴が多いほど軽く、少ないほど重くなるぞ";
+      // 選び直したときは標準の札を勧め続けず、予想の見方を伝える。
+      if (first && id === "pack" && step?.selected && step.selected.value !== "normal") {
+        return "白い点が今の吸い感、金の輪が詰めた後ですッ！";
+      }
+      if (id === "holes" && step?.phase === "choose") {
+        if (!first) return "穴が多いほど軽く、少ないほど重くなるぞ";
+        return step.selected?.template.id === DEFAULT_HOLE_TEMPLATE
+          ? "迷ったら真ん中の「普通」を選びましょうッ！" : "金の輪が穴をあけた後の吸い感ですよ〜♪";
+      }
       // 時計はゲーム内の時間。実際に雑念をよける秒数は本編タイマーの案内を使う。
       if (id === "timer" && step?.main && !step.disabled.start) {
         return step.main + (first ? "「スタート」で開始ですッ！" : "温度の目安も見ておこう");

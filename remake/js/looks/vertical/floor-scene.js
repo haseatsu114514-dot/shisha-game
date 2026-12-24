@@ -39,7 +39,7 @@ import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
 import { growthFloorPerks } from "../../core/growth-effects.js";
-import { MOB_ART, assignMobPortraits, floorGuestVisit, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
+import { MOB_ART, assignMobPortraits, floorGuestVisit, isFloorExtra, floorExtraImage, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
 
 
 const WISH = Object.fromEntries(WISHES.map((w) => [w.id, w]));
@@ -339,7 +339,8 @@ export class FloorScene {
     // 昼から夜まで通しの店（tonari・ドバイ）は、営業の半ばで日が暮れる。夜だけの店（mukai）は、はじめから夜
     const night = this.nightOnly();
     // rainy＝雨の日（雨の会話を出す。雨の営業は、それだけで雨の日）
-    const s = createFloorNight({ venue, seed, level: opts.level, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
+    // 出演者の席は通常の n 人から選び、評判が届かず保留になる追加枠には入れない。
+    const s = createFloorNight({ venue, seed, level: opts.level, extraGuestLimit: n, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
       rainy: !!main?.rainy, night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
     // 通常の n 人の次が評判の枠。千翠会長の追加客は別枠なので、評判が低くても来る。
     const ids = Object.keys(s.guests), extras = ids.slice(n, n + extra.length);
@@ -886,9 +887,13 @@ export class FloorScene {
     return `<span class="fl-wish${[...label].length > 6 ? " long" : ""}" style="--c:${w.color}">${refill ? `<i class="fl-again" aria-label="おかわり">${this.kit.icon("top")}</i>` : ""}${this.kit.icon(WISH_ICON[w.id])}<b>${this.kit.esc(label)}</b></span>`;
   }
 
-  /** 開店前の札に並べる、気分の見本: 色の丸の中の大きな印が主で、名前は下に小さく（#4646 A4）。 */
+  /** 開店前と休止中に並べる、気分の見本: 色の丸の中の大きな印が主で、名前は下に小さく（#4646 A4）。 */
   wishKey(w) {
     return `<span class="fl-wishkey" style="--c:${w.color}"><i>${this.kit.icon(WISH_ICON[w.id])}</i><small>${this.kit.esc(w.label)}</small></span>`;
+  }
+
+  wishesHtml() {
+    return `<p class="fl-wishes" aria-label="客の気分は、${WISHES.map((w) => w.label).join("・")}の4つ">${WISHES.map((w) => this.wishKey(w)).join("")}</p>`;
   }
 
   /** 卓、店内の声、来店図鑑に同じ顔と呼び名を使う。開店前の読み込みは元の抽選で行う。 */
@@ -912,6 +917,7 @@ export class FloorScene {
    *  （営業の種・客の ID で選ぶので、同じ客はずっと同じ顔）。作り直した絵が無い種類は、本編の絵。 */
   guestImg(guest) {
     if (guest.charId) return `<img src="${this.guestFace(guest.charId)}" alt="">`;
+    if (isFloorExtra(this.venue.id, guest)) return `<img src="${this.kit.esc(floorExtraImage(guest.extraId))}" alt="">`;
     const key = guest.art || guest.kind;
     const unusual = unusualMobUrl(key);
     if (unusual) return `<img src="${unusual}" alt="">`;
@@ -1503,7 +1509,10 @@ export class FloorScene {
     if (k === "f") { this.useFever(); return true; }
     if (k === "s" && (this.mode === "live" || this.panel?.kind === "order")) { this.doShuffle(); return true; }
     if (key === "Escape") {
-      if (this.mode === "panel") this.closePanel(); else if (this.mode === "pause") this.resume(); else if (this.mode === "live" && !this.band) this.setModePause("pause");
+      if (this.mode === "panel") this.closePanel();
+      else if (this.mode === "pause" && this.pauseKind === "help") this.setModePause("pause");
+      else if (this.mode === "pause") this.resume();
+      else if (this.mode === "live") this.setModePause("pause");
       return true;
     }
     return false;
@@ -1602,7 +1611,7 @@ export class FloorScene {
       ${this.tutorial ? `<p class="fl-forecast">${esc(this.instructor.name)}と、一通りやってみる</p>`
         // 予報は「今日の予報：」の見出しを客の印に替えて1行に（#4646 A4。見出しは読み上げに残す）
         : `<p class="fl-forecast fl-forecast-today" aria-label="今日の予報：${esc(this.plan.forecast)}" data-len="${[...this.plan.forecast].length >= 16 ? "l" : ""}">${icon("guest")}<span>${esc(this.plan.forecast)}</span></p>`}
-      <p class="fl-wishes" aria-label="客の気分は、${WISHES.map((w) => w.label).join("・")}の4つ">${WISHES.map((w) => this.wishKey(w)).join("")}</p>
+      ${this.wishesHtml()}
       ${this.tutorial ? "" : `<div class="fl-brief"><b>${icon("clock")} ${seconds(this.s.length)}秒の店番</b>
         <p>卓を押して、気分に合うミックスを選ぼう。</p></div>`}
       ${this.tutorial ? "" : this.rainNoteHtml()}
@@ -1663,11 +1672,13 @@ export class FloorScene {
   }
 
   pauseOptions() {
+    if (this.pauseKind === "help") return [["休止に戻る", () => this.setModePause("pause")]];
     if (this.pauseKind === "close") return [["営業に戻る", () => this.resume()], ["店を閉める", () => { this.pauseKind = null; this.setMode("live"); this.perform({ type: "finish" }); }]];
     if (this.coach) return [["つづける", () => this.resume()], ["説明を飛ばす", () => this.finishTutorial(true)]];
     return [["つづける", () => this.resume()],
       [this.speed === 1 ? "ゆっくりにする" : "ふつうの速さに戻す", () => { this.speed = this.speed === 1 ? 0.6 : 1; this.renderLayer(); }],
-      ["早じまいにする", () => { this.pauseKind = "close"; this.pausePick = 0; this.renderLayer(); }]];
+      ["早じまいにする", () => this.setModePause("close")],
+      ["遊び方", () => this.setModePause("help")]];
   }
 
   setModePause(kind) {
@@ -1682,12 +1693,27 @@ export class FloorScene {
 
   pauseChoose() { this.pauseOptions()[this.pausePick]?.[1](); }
 
+  /** 開店前の練習と違い、営業を休止したまま操作を読み返す。 */
+  pauseHelpHtml() {
+    return `${this.wishesHtml()}
+      <dl class="fl-help-steps">
+        <div><dt>注文</dt><dd>卓を押してミックスを選ぶ。<br>大きな印と気分が合えば◎。</dd></div>
+        <div><dt>リロード</dt><dd>合う札がなければ引き直す。<br>${seconds(floorVenueShuffleTime(this.s))}秒間は提供できない。</dd></div>
+        <div><dt>頼み</dt><dd>呼ばれた卓を押し、ひと言や<br>しぐさに合う接客を選ぶ。</dd></div>
+        <div><dt>炭・会計</dt><dd>「整える」「会計」が出たら、<br>その卓を押すだけ。</dd></div>
+        <div><dt>フィーバー</dt><dd>灯りがたまったら、客が<br>くつろいでいる時に押す。</dd></div>
+      </dl>
+      ${this.rainNoteHtml()}`;
+  }
+
   pauseHtml() {
     const closing = this.pauseKind === "close";
-    return `<section class="fl-intro fl-pause" role="dialog" aria-label="${closing ? "早じまいにする？" : "ひと休み"}">
+    const help = this.pauseKind === "help";
+    const title = help ? "店番の遊び方" : closing ? "早じまいにする？" : "ひと休み";
+    return `<section class="fl-intro fl-pause${help ? " fl-help" : ""}" role="dialog" aria-label="${title}">
       <p class="fl-eyebrow">${this.venue.name}</p>
-      <h2 class="fl-title plain"><span>${closing ? "早じまいにする？" : "ひと休み"}</span></h2>
-      <p class="fl-forecast">${closing ? "いまいる客を送り出して、店を閉めます" : "休止中は、店の時間が止まっています"}</p>
+      <h2 class="fl-title plain"><span>${title}</span></h2>
+      ${help ? this.pauseHelpHtml() : `<p class="fl-forecast">${closing ? "いまいる客を送り出して、店を閉めます" : "休止中は、店の時間が止まっています"}</p>`}
       <div class="choices">${this.pauseOptions().map(([label], i) => `<button class="choice" data-act="fl-pause-pick" data-i="${i}" aria-current="${i === this.pausePick}" style="--i:${i}"><i></i>${label}</button>`).join("")}</div>
     </section>`;
   }
