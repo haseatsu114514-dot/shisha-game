@@ -6,7 +6,7 @@ import { topDialog } from "./detect.js";
 const SHELL_PORTS = ".rs-body, .s-shop-filters, .vt-rows, .vt-choices, [data-prompt] .vt-text, .vth-page, .vth-shelf, .vth-recipes, .vt-loadout-cards, .vtc-mix-recall > div";
 const NATIVE_PORTS = [
   "dialog[open], .shop-body, .shop-filters, .lime-chat, .log-list, .guide-body, .ss-list, .modal-box, .modal-body, .dm-panel, .sub-menu, .sub-panel, .vn-choices",
-  ".gal-grid, .gal-tabs, .gal-characters, .gal-awards, .gal-viewer-content, .gal-comic-scroll, .recipe-detail-text, .gift-notes, .home-mix, .gh-page, .gb-board, .gb-side",
+  ".gal-grid, .gal-tabs, .gal-characters, .gal-awards, .gal-viewer-content, .recipe-detail-text, .gift-notes, .home-mix, .gh-page, .gb-board, .gb-side",
   ".bench-right, .bench-panel, .bench-guide-tip, .mix-list, .mix-side, .hole-chooser-scroll, .mix-taste, .rc-lines, .result-card, .wpour-info",
   ".ch3-map-sidebar, .chapter-clear, .result-screen, .rt-layout, .rt-detail-scroll, .rt-ranking, .review-body, .end-body, .tournament-board, .ballot-verdict, .judge-panel",
   ".trpg-library-books, .trpg-evidence, .trpg-evidence-list, .trpg-modal-body, .trpg-sheet-grid, .trpg-campaign-side, .trpg-hypothesis-evidence, .trpg-notes-grid",

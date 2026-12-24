@@ -262,11 +262,11 @@ await suite("samechan-confession", async check => {
         await K.visit(1); s.slot = 2; await K.romance.maybeConfession(async () => {});
         const before = K.snap(); s.day = 8; s.slot = 0;
         const sharkLime = K.romance.loverMessages().filter(m => m.sender === "samechan");
-        s.lovers.push("mashiro"); s.loveLevel.mashiro = 1; s.lovePts.mashiro = 9;
-        s.loverSince.mashiro = 18; s.limeRead.push("_lover_private_account_mashiro");
-        // ましろが通常の誘いを送れるように、初デートの節目（Lv1）を読了済みにする。
-        s.loverEventsSeen.push("lover_mashiro_lv1");
-        const otherLime = K.romance.loverMessages().filter(m => m.sender === "mashiro");
+        s.lovers.push("tsumugi"); s.loveLevel.tsumugi = 1; s.lovePts.tsumugi = 9;
+        s.loverSince.tsumugi = 18; s.limeRead.push("_lover_private_account_tsumugi");
+        // つむぎが通常の誘いを送れるように、初デートの節目（Lv1）を読了済みにする。
+        s.loverEventsSeen.push("lover_tsumugi_lv1");
+        const otherLime = K.romance.loverMessages().filter(m => m.sender === "tsumugi");
         s.lovers = []; s.flags._friend_samechan = true;
         K.romance.onDialogueEnter("confession_samechan_accept", K.data.DB.dialogues.confession_samechan_accept);
         const friend = K.snap(); delete s.flags._friend_samechan;
@@ -289,7 +289,7 @@ await suite("samechan-confession", async check => {
       assert(r.chapterFive, "第5章で迎えた締めくくりも告白へ進める（RMC01）");
       assert.deepEqual(r.before.lovers, ["samechan"]);
       assert.equal(r.sharkLime.length, 1); assert.equal(r.sharkLime[0].id, "_lover_private_account_samechan");
-      assert(r.otherLime.some(m => m.accept_event === "date_mashiro"));
+      assert(r.otherLime.some(m => m.accept_event === "date_tsumugi"));
       assert.deepEqual(r.friend.lovers, []); assert(r.friend.flags._friend_samechan);
     }, options);
 

@@ -54,7 +54,7 @@
 .gal-viewer.show { display: block; animation: kj-fade 0.25s; }
 .gal-tabs { display: flex; gap: 6px; flex-shrink: 0; overflow-x: auto; padding: 0 0 12px; }
 .gal-tab { flex-shrink: 0; padding: 8px 14px; border: 1px solid #6b536b; border-radius: 5px; background: #191020; color: var(--text-dim); cursor: pointer; }
-/* 作品・漫画の件数を、舞台の縮小後も補助文の最小サイズに保つ。 */
+/* 作品の件数を、舞台の縮小後も補助文の最小サイズに保つ。 */
 .gal-album .gal-tab small { font-size: max(.95em, calc(11.5px / var(--k, 1))); }
 .gal-tab[aria-selected="true"] { color: var(--gold-hi); border-color: var(--gold-hi); background: #38243e; }
 .gal-guest-card { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 8px; background: #201628; border: 1px solid #6b536b; border-radius: 6px; text-align: center; }
@@ -138,8 +138,8 @@
 .gal-cell.locked { align-content: center; gap: 8px; text-align: center; }
 .gal-cell.locked small { color: var(--text-dim); font-size: 14px; }
 .gal-media-symbol { display: grid; height: 100%; place-items: center; font-size: 26px; color: var(--gold-hi); }
-.gal-cell[data-kind="comic"], .gal-cell[data-kind="cheki"], .gal-cell[data-kind="purikura"] { aspect-ratio: 3 / 4; }
-.gal-cell[data-kind="comic"] img, .gal-cell[data-kind="cheki"] img, .gal-cell[data-kind="purikura"] img { object-fit: contain; }
+.gal-cell[data-kind="cheki"], .gal-cell[data-kind="purikura"] { aspect-ratio: 3 / 4; }
+.gal-cell[data-kind="cheki"] img, .gal-cell[data-kind="purikura"] img { object-fit: contain; }
 .gal-viewer { z-index: 2; background-color: #09070f; cursor: default; }
 .gal-viewer.show { display: flex; flex-direction: column; }
 /* fx内の遅延通知を、不透明なギャラリービューアより前へ出す。 */
@@ -150,9 +150,6 @@
 .gal-viewer-content { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: center; }
 .gal-media-image { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .gal-viewer-content > .gal-media-image { max-height: 100%; }
-.gal-comic-scroll { width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom; }
-.gal-comic-scroll .gal-media-image { width: auto; height: auto; min-width: 0; max-width: 100%; max-height: 100%; margin: auto; object-fit: contain; }
-.gal-comic-scroll.zoomed .gal-media-image { width: max(100%, 1086px); max-width: none; max-height: none; }
 .gal-media-error { padding: 20px; color: #fff1d9; }
 .gal-viewer .purikura-photo { flex-shrink: 0; }
 .gal-cell .gal-photo-thumb { width: 100%; height: 100%; margin: 0; border-width: 4px; pointer-events: none; }

@@ -1002,13 +1002,9 @@ body[data-screen="bench"] .gain-card.out { animation-name: gain-out-l; }
 .mo-portrait.tr-dawn .tr-dawn-card::before { background: radial-gradient(closest-side, #0b0812a6, transparent); }
 .mo-portrait.day-card { bottom: 42%; }
 
-/* 波: 時間が過ぎる（つなぎの一行・#2688 F3 の時間経過の型）。一行は波の上を左から滑ってくる */
-.tr-wave { position: absolute; inset: 0; overflow: hidden; z-index: 100; pointer-events: auto; }
-.tr-wave.veil { background: #34246a; opacity: 0; }
-.tr-wave-line { position: absolute; left: 0; right: 0; top: 320px; text-align: center; font-family: var(--font); font-size: 30px; font-weight: 700; letter-spacing: 0.14em; color: #fff; text-shadow: 0 2px 0 #34246a, 0 0 24px #1a1238; }
-/* ワイドステージ（#2861）: 画面全体を覆う転換（翌朝・波・敗北）は左右の余白まで覆う。
+/* ワイドステージ（#2861）: 画面全体を覆う転換（翌朝・敗北・再挑戦）は左右の余白まで覆う。
    端へ出した HUD（日付の札・LIME・MENU）が紫の面の外に覗かないように。中身は中央寄せなので位置は変わらない。 */
-#stage[data-wide] :is(.tr-dawn, .tr-wave, .tr-defeat, .tr-retry) { inset: 0 calc(-1 * var(--stage-gutter)); }
+#stage[data-wide] :is(.tr-dawn, .tr-defeat, .tr-retry) { inset: 0 calc(-1 * var(--stage-gutter)); }
 
 /* マップ→場所の「移動」の型（core/transition-moves.js・CI103） */
 .scene-curtain.move { background: transparent; }
