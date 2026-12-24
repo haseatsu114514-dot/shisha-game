@@ -230,13 +230,8 @@ export const mixView = {
               dataset: { test: "vt-mix-select-" + id } }, [pack, label, el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const info = versus ? el("span.vtc-vs-flavor") : control(row.info);
             const caption = el("span.vtc-mix-caption", [el("strong", { text: row.info.label.trim() })]);
-            if (versus) {
-              info.append(caption);
-              if (cs.effectiveIds.includes(id)) {
-                tile.dataset.effective = "true";
-                tile.setAttribute("aria-label", `${name}を選んで1g入れる。2g以上で有利`);
-              }
-            } else info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
+            if (versus) info.append(caption);
+            else info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
             const stockText = row.stock.replace(/^残り/, "手持ち ");
             const leaf = DB.flavorById[id];
             // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）。洞察3段か、盤の「葉の熱の向き」があれば★1から
@@ -295,7 +290,6 @@ export const mixView = {
           if (item.shownAmount !== amount) {
             item.shownAmount = amount;
             const weight = parseFloat(amount);
-            if (item.tile.dataset.effective) item.tile.toggleAttribute("data-active", weight >= 2);
             setText(item.amount, amount);
             setText(item.badge, weight ? String(weight) : "");
             item.segment.style.width = (weight * 100 / cap) + "%";

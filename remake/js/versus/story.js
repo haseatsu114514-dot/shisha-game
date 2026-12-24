@@ -1,5 +1,5 @@
 // 水煙VSの短い掛け合い。話者、本文、表情の順。常連は店ごとの三人目（別の味を待っている人）。
-import { bgUrl, displayName, portraitInfo } from "../core/data.js";
+import { bgUrl, displayName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { loadVnFonts } from "../core/vn-fonts.js";
 import { createFrame, icon } from "../looks/vertical/frame.js";
@@ -31,7 +31,7 @@ const scenes = {
   },
   ageha: {
     intro: [
-      ["ageha", "ハジメっち！ え、勝負？ いいよ、今日の感じで作るし", "smile"],
+      ["ageha", "ハジメっち！ 勝負？ いいよ、今日の感じで作るし", "smile"],
       ["regular", "店長、フルーツにさ、アイスのせたくない？"],
       ["ageha", "わかる！ でもアイス、うちが全部食べた！", "surprise"],
       ["regular", "味の話だよ"],
@@ -40,7 +40,7 @@ const scenes = {
     win: [
       ["ageha", "うそ、ハジメっちの勝ち？ ……うち、ちょっと悔しいかも", "sad"],
       ["ageha", "しろくまグミあげる！ パイナップル味だよ♪", "smile"],
-      ["ageha", "りんごの人に吸わせて、びっくりさせよ？", "smile"],
+      ["ageha", "次の店でも、びっくりさせてきてよ？", "smile"],
     ],
     loss: [
       ["ageha", "うちの勝ちー！ でもさ、途中までマジでやばかったよ？", "smile"],
@@ -52,7 +52,7 @@ const scenes = {
       ["adam", "……来たな、はじめ。煙には、二種類ある", "serious"],
       ["hajime", "ダブルアップルと、それ以外ですよね"],
       ["adam", "先に言うな", "surprise"],
-      ["regular", "あの……たまには、りんご以外の果物も吸いたいです"],
+      ["regular", "あの……たまには、南国の果物とか"],
       ["adam", "ダブルアップルだ", "intense"],
       ["regular", "りんごですよね、それ"],
       ["adam", "二つある", "smile"],
@@ -72,7 +72,7 @@ const scenes = {
   },
   minto: {
     intro: [
-      ["minto", "指名ありがとっ♡ ……で、負ける準備はできた？", "wink"],
+      ["minto", "指名ありがとっ♡ ……負ける準備はできた？", "wink"],
       ["hajime", "できてません"],
       ["regular", "涼しいのもいいが、今日は濃いのが吸いたいねえ"],
       ["minto", "じゃあ、ミント二倍にするね♡", "smile"],
@@ -81,7 +81,7 @@ const scenes = {
     ],
     win: [
       ["minto", "えーっ、はじめくんの勝ち？ ……悔しいけど、おかわりしたい♡", "surprise"],
-      ["minto", "ミント、あげる。甘いのに飽きた人に、よく効くんだよ？", "wink"],
+      ["minto", "ミント、あげる。みんとのこと、忘れないでね？", "wink"],
     ],
     loss: [
       ["minto", "みんとの勝ちっ♡ また指名してくれるよね？", "smile"],
@@ -92,10 +92,10 @@ const scenes = {
     intro: [
       ["dr_charcoal", "やあ、逢縁くん。四人ぶんの勝負、全部見せてもらったよ", "smile"],
       ["naru", "俺らも見に来たぜ。票は、甘くねえからな", "serious"],
-      ["ageha", "うちのしろくまグミ、入れてくれるよね？", "smile"],
-      ["minto", "みんとのミントが先でしょ♡", "wink"],
+      ["ageha", "うちのときの味、覚えてるよね？", "smile"],
+      ["minto", "みんとが先でしょ♡", "wink"],
       ["adam", "ダブルアップルだ", "intense"],
-      ["hajime", "（……全部入れろってことか）"],
+      ["hajime", "（……四人とも、言いたい放題だな）"],
       ["dr_charcoal", "ちなみに、その道具。それ作ったの、俺だもん"],
     ],
     win: [
@@ -110,14 +110,35 @@ const scenes = {
   },
 };
 
-export function intro(rival, { first, hasWeakness }) {
+// 登場演出の間に初めの一枚を用意し、デコードした要素をそのまま本番に使う。
+let opening;
+const backdrop = rival => el("img.vt-bgimg", { src: bgUrl(rival.bg), alt: "" });
+export async function prepareIntro(rival) {
+  const [speaker, , face] = scenes[rival.id].intro[0];
+  const bg = backdrop(rival);
+  const pose = actor(speaker, face, rival);
+  const portrait = pose.matches("img") ? pose : pose.querySelector("img");
+  opening = { id: rival.id, bg, pose };
+  // 演出を飛ばした場合も通信不良で画面を止めず、届いた絵から表示する。
+  let timer;
+  await Promise.race([
+    Promise.allSettled([bg.decode?.(), portrait.decode?.(), loadVnFonts()]),
+    new Promise(resolve => { timer = setTimeout(resolve, 1800); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+export function intro(rival, { first }) {
   const lines = scenes[rival.id].intro.slice();
-  if (hasWeakness && rival.weakness) lines[lines.length - 1] = ["hajime", "（それなら、もう持ってる）"];
   if (first) lines.push(
     ["pakki", "はじめての勝負ですねッ！ 作り方は、ボクが教えますよ〜♪", "smile"],
-    ["pakki", "4つだけ覚えれば、もう一台できちゃいますッ！", "excited"],
+    ["pakki", "水入れから吸い出しまで、一緒にやりましょうッ！", "excited"],
   );
-  return play(rival, lines);
+  const ready = opening?.id === rival.id ? opening : null;
+  opening = null;
+  // 勝敗はまだ決まっていない。どちらも最初の表情だけを本編の先読み列に渡す。
+  const { win, loss } = scenes[rival.id];
+  preload([win[0], loss[0]].map(([id, , face]) => portraitInfo(id, face).src), 0);
+  return play(rival, lines, ready);
 }
 
 export function beforeVote(rival) {
@@ -189,9 +210,9 @@ function showSheet(frame, log, resume) {
   if (log) rows.scrollTop = rows.scrollHeight;
 }
 
-async function play(rival, lines) {
+async function play(rival, lines, ready) {
   const regular = rival.judges[2];
-  const cast = lines.map(([speaker, , face]) => actor(speaker, face, rival));
+  const cast = lines.map(([speaker, , face], i) => i === 0 && ready ? ready.pose : actor(speaker, face, rival));
   const frame = createFrame({ a: advance, tapPicture: advance, tapTelop: advance, chip });
   const actors = el("div.vt-actors.vs-story-stage");
   const name = el("div.vt-name");
@@ -200,14 +221,14 @@ async function play(rival, lines) {
   const reply = el("div.vs-story-reply");
   const next = el("i.vt-next", { "aria-hidden": "true" });
   const glass = el("div.vt-glass", [text, reply, next]);
-  const bg = bgUrl(rival.bg);
-  frame.setAmbient(bg);
+  const bg = ready?.bg || backdrop(rival);
+  frame.setAmbient(bg.src);
   frame.setHud("place", { place: rival.shop });
   frame.setPad({ a: { face: "next" } });
   frame.buttonA.classList.add("vs-story-next");
   frame.buttonA.autofocus = true;
   frame.picture.dataset.kind = "stage";
-  frame.picture.append(el("div.vt-bgimg", { style: { backgroundImage: 'url("' + bg + '")', backgroundPosition: "center" } }));
+  frame.picture.append(bg);
   if (rival.id === "adam") frame.picture.append(el("span.vs-story-lights", { "aria-hidden": "true" }));
   frame.picture.append(actors);
   frame.telop.classList.add("vs-story-lines");
@@ -267,13 +288,9 @@ async function play(rival, lines) {
         if (current?.dataset.id === speaker) {
           incoming.classList.add("hop");
           current.remove();
-        } else {
-          if (current) {
-            current.classList.add("leave");
-            setTimeout(() => current.remove(), 450);
-          }
-          incoming.classList.add("enter");
-          requestAnimationFrame(() => requestAnimationFrame(() => incoming.classList.remove("enter")));
+        } else if (current) {
+          current.classList.add("leave");
+          setTimeout(() => current.remove(), 450);
         }
         actors.append(incoming);
         frame.setAccent(speaker === "regular" ? "#81c8ff" : accentOf(speaker));
@@ -295,7 +312,7 @@ async function play(rival, lines) {
     next.hidden = true;
     const start = performance.now();
     function tick() {
-      const shown = Math.floor((performance.now() - start) / [46, 26, 12][speed.text]);
+      const shown = 1 + Math.floor((performance.now() - start) / [46, 26, 12][speed.text]);
       if (shown >= length) return complete();
       write(html, shown);
       typing = requestAnimationFrame(tick);
@@ -310,7 +327,7 @@ async function play(rival, lines) {
     const nextKey = ["Enter", " "].includes(event.key) && !event.target.closest("button");
     if (nextKey || event.key.toLowerCase() === "z") { event.preventDefault(); advance(); }
   };
-  await loadVnFonts().catch(() => {});
+  if (!ready) await loadVnFonts().catch(() => {});
   document.body.append(dialog);
   try {
     await new Promise(resolve => {

@@ -1,14 +1,16 @@
 // タイトルと選択画面は、作業台や会話のデータが届く前から操作できる。
+import { createPlayTimer, formatPlayTime } from "./timer.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
-import { FINAL, RIVALS, FLAVORS, shortFlavor, freshProgress, loadProgress, saveProgress, level, levelGain,
-  nextOpponent, completeMatch, SSS_SCORE } from "./rules.js";
+import { FINAL, RIVALS, FLAVORS, freshProgress, loadProgress, saveProgress, level, levelGain,
+  nextOpponent, completeMatch, assistLevel, SSS_SCORE } from "./rules.js";
 
 const root = document.getElementById("versus");
 let progress = loadProgress();
+const timer = createPlayTimer(() => progress);
 const art = id => graphicIntro(id, "vertical-poster");
 // タイトルの裏で選択画面の絵をデコードする。表示時にもその要素を使い、再読込を避ける。
 function preload(src, cls) {
@@ -25,7 +27,6 @@ const cards = new Map(RIVALS.map(rival => {
 }));
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
-const hasFlavor = rival => progress.flavors.includes(rival.weakness);
 // 作業台の読込中から鳴らせるよう、選択画面の3音だけを先に用意する。
 const sounds = {};
 for (const name of ["cursor", "confirm", "enter"]) {
@@ -72,8 +73,7 @@ function card(rival, select) {
   }, [
     cards.get(rival.id).face,
     el("span.sv-label", [el("b", rival.name), el("small", rival.shop)]),
-    cleared ? el("strong.sv-cleared", { class: progress.defeated.at(-1) === rival.id ? "latest" : "", text: "撃破" }) :
-      hasFlavor(rival) && el("strong.sv-effective", shortFlavor(rival.weakness) + "が効く"),
+    cleared && el("strong.sv-cleared", { class: progress.defeated.at(-1) === rival.id ? "latest" : "", text: "撃破" }),
   ]);
   return button;
 }
@@ -93,6 +93,7 @@ function finalCard() {
 function choose() {
   let selected = nextOpponent(progress);
   if (!selected) return finish();
+  timer.start();
   const final = selected.id === FINAL.id;
   const grid = el("div.sv-grid", RIVALS.map(rival => card(rival, select)));
   const count = progress.defeated.length;
@@ -134,7 +135,11 @@ function choose() {
     player.dataset.side = RIVALS.indexOf(rival) % 2 === 0 ? "left" : "right";
     for (const button of grid.children) button.setAttribute("aria-pressed", String(button.dataset.rival === rival.id));
     if (final) {
-      hint.replaceChildren(el("p", rival.hint), el("strong", "審査員は4人の店主"));
+      hint.replaceChildren(el("p", rival.hint), el("strong.sv-judges", [
+        "審査員", ...rival.judges.map(({ id, name }) => el("span", [
+          el("img", { src: art(id).portrait, alt: name }),
+        ])),
+      ]));
       return;
     }
     const guest = rival.judges[2];
@@ -206,39 +211,51 @@ function entrance(rival) {
 async function battle(rival, retry = false) {
   try {
     root.querySelectorAll("button").forEach(button => { button.disabled = true; });
-    const pending = prepare();
-    if (!retry) await entrance(rival);
-    const wait = el("div.sv-wait", { role: "status", text: "勝負の準備中…" });
-    root.append(wait);
-    const game = await pending;
+    const pending = prepare().then(async game => {
+      if (!retry) await game.prepareIntro(rival);
+      return game;
+    });
+    const opening = retry ? Promise.resolve() : entrance(rival);
+    const wait = setTimeout(() => root.append(el("div.sv-wait", { role: "status", text: "勝負の準備中…" })), retry ? 180 : 2200);
+    const [game] = await Promise.all([pending, opening]).finally(() => clearTimeout(wait));
     root.hidden = true;
     const first = progress.xp === 0;
-    const match = await game.fight(rival, progress, retry);
+    const match = await game.fight(rival, progress, retry, sound);
     const prev = progress.xp;
     progress = completeMatch(progress, rival, match.won, match.mix);
+    timer.checkpoint();
     const saved = saveProgress(progress);
     await game.announce(rival, match, first);
-    result(rival, match, prev, saved);
+    result(rival, match, prev, saved, game.flavorPackageArt);
   } catch (error) { failed(error); }
 }
 
-function result(rival, match, prev, saved) {
-  const { won, runoff, score, grade, playerVotes, rivalVotes, burnt } = match;
-  const next = nextOpponent(progress);
-  const up = level(prev) < level(progress.xp);
-  const favorites = rival.judges.filter(guest => guest.flavor);
-  const matched = favorites.every(guest => match.mix[guest.flavor] >= 2);
-  const hint = won ? (!next ? "最後の一台をカードに残そう" : next.id === FINAL.id
-    ? "最後の相手が現れた！　4人の味を持っていこう" : hasFlavor(next)
-      ? [next.name + "の店では", el("span", shortFlavor(next.weakness) + "を2g以上入れてみよう")]
-      : "次は別の店の常連の話を聞いてみよう")
-    : burnt ? "次は温度を上げすぎず、虹の中を狙おう"
-    : matched ? "味は合ってる！ 炭は白く光った瞬間に、吸い出しは虹を狙おう" : rival.id === FINAL.id
-      ? "4人からもらった味を、それぞれ2g以上入れよう" : hasFlavor(rival)
-        ? shortFlavor(rival.weakness) + "を2g以上。あとは作り手の腕しだい" : rival.judges[2].preference + "が得意な店に挑むのも手だ";
+function nextTip(rival, { won, failed, mix }) {
+  if (won) {
+    if (rival.id === FINAL.id) return "勝利の一台をカードに残そう";
+    if (progress.defeated.length === RIVALS.length) return "4店撃破！　最後の相手が現れた！";
+    return "次はどの店に、この味を持ち込もう？";
+  }
+  if (failed === "cold") return "次は右の赤で温度を上げて、虹の中を狙おう";
+  if (failed === "leaf") return "葉の香りが残っているうちに提供しよう";
+  if (failed === "burnt") return "次は温度を上げすぎず、虹の中を狙おう";
+  if (rival.judges.filter(guest => guest.flavor).every(guest => mix[guest.flavor] >= 2)) {
+    return "味は合ってる！ 炭は白く光った瞬間に、吸い出しは虹を狙おう";
+  }
+  return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
+}
+
+function result(rival, match, prev, saved, packageArt) {
+  const { won, runoff, score, grade, playerVotes, rivalVotes, failed } = match;
+  const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
+  const lv = level(progress.xp);
+  const up = level(prev) < lv;
+  const help = !won && assistLevel(progress);
   const winner = won ? "hajime" : rival.id;
-  show(el("section.sv-result", { dataset: { result: won ? "win" : "lose" } }, [
-    el("div.sv-winner", { style: { "--scene": `url("${new URL(art(winner).background, document.baseURI)}")` } }, [
+  const clear = won && rival.id === FINAL.id;
+  const fill = xp => Math.min(1, xp / 800);
+  const screen = el("section.sv-result", { dataset: { result: won ? "win" : "lose" } }, [
+    el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       el("img", { src: art(winner).portrait, alt: "" }), el("h1", won ? "勝利" : "敗北"),
     ]),
     el("div.sv-score", [
@@ -246,34 +263,44 @@ function result(rival, match, prev, saved) {
     ]),
     el("div.sv-quality", [
       runoff && el("small", "決選ルーレット"),
-      burnt ? "焦げてしまった…" : el("span", [
+      failure ? failure : el("span", [
         "一台の出来　", el("b", Number(score.toFixed(1)) + "点"),
         grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
       ]),
-      !burnt && el("img", { src: `img/ui/craft-rank/rank-${grade}.webp`, alt: "ランク " + grade }),
+      !failure && el("img", { src: `img/ui/craft-rank/rank-${grade}.webp`, alt: "ランク " + grade }),
     ]),
-    won && el("strong.sv-prize", rival.reward
-      ? [FLAVORS[rival.reward], el("span", "を手に入れた！")] : "全員撃破！"),
+    won && rival.reward && el("div.sv-prize", [
+      packageArt(rival.reward, 55, { fallback: () => document.createDocumentFragment() }),
+      el("div", [el("small", rival.name + "の得意な味を手に入れた！"), el("strong", FLAVORS[rival.reward])]),
+    ]),
+    clear && el("div.sv-prize.sv-time", [
+      el("strong", "全員撃破！"), el("div", [el("small", "クリアタイム"), el("b", formatPlayTime(progress.elapsedMs))]),
+    ]),
     el("div.sv-exp", [
-      el("b", "経験値 ＋" + (progress.xp - prev)), el("span", "Lv." + level(progress.xp) + (up ? "  ↑" : "")),
-      el("progress", { max: 100, value: level(progress.xp) === 9 ? 100 : progress.xp % 100 }),
-      up && el("small", levelGain(progress.xp)),
+      el("b", "経験値 ＋" + (progress.xp - prev)),
+      el("span", [(up ? "Lv." + level(prev) + " → " : ""), el("b", "Lv." + lv + (lv === 9 ? " MAX" : ""))]),
+      el("div.sv-meter", { "aria-hidden": "true", style: { "--from": fill(prev), "--to": fill(progress.xp) } }, [el("i")]),
+      el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "あと" + (100 - progress.xp % 100) + "でレベルアップ"),
     ]),
-    el("p.sv-tip", hint),
+    help && el("p.sv-help", help === 2 ? "再挑戦　針がぐっと遅くなり、炭も取りやすい" : "再挑戦　針が少し遅くなり、炭も取りやすい"),
+    el("p.sv-tip", nextTip(rival, match)),
     !saved && el("small", "この端末では進行を保存できません"),
-    el("footer", won ? [action(next ? "次の相手へ" : "記念カードへ", choose)] :
+    el("footer", won ? [action(clear ? "記念カードへ" : "次の相手へ", choose)] :
       [action("もう一回", () => battle(rival, true)), action("相手を変える", choose, "sv-back")]),
-  ]));
+  ]);
+  show(screen);
+  screen.querySelector(".sv-go").focus({ preventScroll: true });
 }
 
 async function finish() {
   try {
+    show(el("div.sv-wait", { role: "status", text: "勝利の一台をカードに印刷中…" }));
     const { showCard } = await import("./card.js");
     show(await showCard(progress, () => {
       progress = freshProgress(progress.clears);
       saveProgress(progress);
       choose();
-    }));
+    }, sound));
   } catch (error) { failed(error); }
 }
 

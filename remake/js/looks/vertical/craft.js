@@ -403,7 +403,8 @@ export function createCraftScene(frame) {
     }
     shownGuide = { id: viewDef.id, guide };
     const cs = sessionAtBench(bench);
-    const steps = cs?.lessonHelp?.[viewDef.step]?.steps ?? tutorialSteps(viewDef, guide);
+    // 水入れと機材は setup、時間設定と弾幕は steam を共有する。個別の案内を優先。
+    const steps = (cs?.lessonHelp?.[viewDef.id] ?? cs?.lessonHelp?.[viewDef.step])?.steps ?? tutorialSteps(viewDef, guide);
     spotlight.open(shownGuide, steps, cs?.lessonCoach);
   }
 
@@ -577,7 +578,7 @@ export function createCraftScene(frame) {
       if (now < asideUntil) speaker = aside;
     }
     speaker ??= cs?.lessonCoach;
-    const say = speaker?.text ?? speaker?.hint?.(viewDef.step, panel.craftStep) ?? view.coach(bench);
+    const say = speaker?.text ?? speaker?.hint?.(cs?.lessonHelp?.[viewDef.id] ? viewDef.id : viewDef.step, panel.craftStep) ?? view.coach(bench);
     if (say === coachText) return;
     // 配合・詰めは初回説明の後も普段の一言を顔に畳み、交換・不足や実際の課題だけを開く。
     // 同じ台詞の間は顔を押した時の開閉を維持する。

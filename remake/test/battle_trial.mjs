@@ -209,9 +209,9 @@ for (const routeVersion of [1, 3]) {
 // 水煙VSの一台勝負は本編の保存と独立。敗戦、再開、全順路、博士戦と周回の境目を通す。
 {
   const { RIVALS, FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
-    level, stats, strength, nextOpponent, judge } = await import("../js/versus/rules.js");
+    level, stats, strength, nextOpponent, judge, assistLevel } = await import("../js/versus/rules.js");
   const before = localStorage.getItem(core.SAVE_KEY);
-  const cup = (score, mix) => ({ heat: score, steam: score, pull: score, mix });
+  const cup = (score, mix) => ({ score, mix });
   const plain = { lemon: 12 };
   const all = { vanilla: 3, mint: 3, white_gummy_bear: 3, double_apple: 3 };
   const start = freshProgress();
@@ -220,41 +220,68 @@ for (const routeVersion of [1, 3]) {
   const lost = completeMatch(start, RIVALS[0], false, plain);
   assert.equal(lost.xp, 60);
   assert.deepEqual(lost.flavors, start.flavors);
-  assert.equal(strength(lost), 62);
+  assert.equal(strength(lost), 66);
   assert.equal(level(lost.xp), 1);
   assert.deepEqual(stats(120), { sense: 60, guts: 20, technique: 20, insight: 20 });
   assert.equal(level(960), 9);
   assert.deepEqual(stats(960), { sense: 100, guts: 100, technique: 100, insight: 100 });
-  assert.equal(judge(RIVALS[0], lost, { heat: 70, steam: 40, pull: 90, mix: plain }).score, 72);
-  // 吸い出しで小さなミスを挽回できる。好みの味や対戦相手の強さでは昇格しない。
-  const finish = (heat, steam, pull) => judge(RIVALS[0], lost, { heat, steam, pull, mix: plain });
-  assert.equal(finish(100, 86, 96).grade, "SS");
-  assert.equal(finish(100, 86, 97).grade, "SSS");
-  assert.equal(finish(93, 100, 97).grade, "SSS");
-  assert.equal(finish(100, 72, 100).grade, "SS");
+  const { rivalCraftScore } = await import("../js/craft/score.js");
+  const served = { holes: { score: 70 }, heat: { score: 50 }, careHistory: [] };
+  assert.equal(rivalCraftScore(served, { craftQuality: 90 }), 70);
+  // 調整のない決勝でも、ぬるいままの提供と適温での提供で票が分かれる。
+  const end = { holes: { score: 90 }, heat: { score: 100 }, steam: { score: 100 } };
+  const finish = pull => rivalCraftScore(end, { craftQuality: 80 }, [end.steam, { score: pull }]);
+  const finals = { defeated: RIVALS.map(r => r.id) };
+  assert.equal(judge(FINAL, finals, cup(finish(0), plain)).rivalVotes, 4);
+  assert.equal(judge(FINAL, finals, cup(finish(100), plain)).playerVotes, 4);
+
+  // 蒸らし1被弾を吸い出しで挽回。店主の好みは結果ランクに加点しない。
+  const perfect = { holes: { score: 100 }, heat: { score: 100 } };
+  const grade = (pull, mix) => judge(FINAL, finals, cup(rivalCraftScore(perfect, { craftQuality: 80 },
+    [{ score: 86 }, { score: pull }]), mix)).grade;
+  assert.equal(grade(98, all), "SS");
+  assert.equal(grade(99, plain), "SSS");
+
+  // 補助はこの周の累計1敗・6敗で強くなる。店を替えても続き、勝利の経験値は数えない。
+  const undefeated = RIVALS.reduce((p, rival) => completeMatch(p, rival, true, plain), start);
+  assert.equal(assistLevel(undefeated), 0);
+  assert.equal(assistLevel(lost), 1);
+  let assisted = completeMatch(lost, RIVALS[0], true, plain);
+  for (let losses = 2; losses <= 6; losses++) {
+    assisted = completeMatch(assisted, RIVALS[1], false, plain);
+    assert.equal(assistLevel(assisted), losses < 6 ? 1 : 2);
+  }
+  saveProgress(assisted);
+  assert.equal(assistLevel(loadProgress()), 2);
+  assert.equal(assistLevel(freshProgress(1)), 0);
+  const unassisted = completeMatch(start, RIVALS[0], true, plain);
+  assert.deepEqual(judge(RIVALS[1], assisted, cup(65, plain)), judge(RIVALS[1], unassisted, cup(65, plain)));
 
   for (const rival of RIVALS) {
     const won = completeMatch(lost, rival, true, plain);
     assert.equal(won.xp, 160);
-    assert.equal(nextOpponent(won).weakness, rival.reward);
-    assert.equal(judge(rival, start, cup(66, plain)).playerVotes, 2);
-    const target = nextOpponent(won);
+    assert.equal(nextOpponent(won), RIVALS.find(r => r !== rival));
+    assert.equal(judge(rival, start, cup(70, plain)).playerVotes, 2);
+    const target = RIVALS.find(r => r.weakness === rival.reward);
     const one = { lemon: 11, [rival.reward]: 1 }, two = { lemon: 10, [rival.reward]: 2 };
     const votes = (score, mix) => judge(target, won, cup(score, mix)).ballots.map(b => b.winner);
-    assert.deepEqual(votes(68, one), [target.id, "hajime", target.id]);
-    assert.deepEqual(votes(68, two), [target.id, "hajime", "hajime"]);
-    assert.deepEqual(votes(67, two), [target.id, null, "hajime"]);
-    assert.deepEqual(votes(64, two), [target.id, target.id, "hajime"]);
-    assert.equal(votes(60, two)[2], "hajime");
-    assert.equal(votes(59, two)[2], null);
-    assert.equal(judge(target, won, { ...cup(100, two), burnt: true }).rivalVotes, 3);
+    assert.deepEqual(votes(72, one), [target.id, "hajime", target.id]);
+    assert.deepEqual(votes(72, two), [target.id, "hajime", "hajime"]);
+    assert.deepEqual(votes(71, two), [target.id, null, "hajime"]);
+    assert.deepEqual(votes(68, two), [target.id, target.id, "hajime"]);
+    assert.equal(votes(64, two)[2], "hajime");
+    assert.equal(votes(63, two)[2], null);
+    for (const failed of ["burnt", "cold", "leaf"]) {
+      assert.equal(judge(target, won, { ...cup(100, two), failed }).rivalVotes, 3);
+    }
   }
 
   function play(progress, remaining) {
     assert.equal(saveProgress(progress), true);
     const resumed = loadProgress();
     assert.deepEqual(resumed, progress);
-    assert.equal(strength(resumed), [88, 78, 73, 68, 62][remaining.length]);
+    assert.equal(assistLevel(resumed), 1);
+    assert.equal(strength(resumed), [89, 81, 77, 72, 66][remaining.length]);
     if (remaining.length) {
       assert(remaining.includes(nextOpponent(resumed)));
       for (const rival of remaining) {
@@ -265,17 +292,17 @@ for (const routeVersion of [1, 3]) {
       return;
     }
     assert.equal(nextOpponent(resumed), FINAL);
-    assert.equal(judge(FINAL, resumed, cup(85, all)).playerVotes, 4);
-    const half = judge(FINAL, resumed, cup(82, { vanilla: 10, white_gummy_bear: 2 }));
+    assert.equal(judge(FINAL, resumed, cup(86, all)).playerVotes, 4);
+    const half = judge(FINAL, resumed, cup(83, { vanilla: 10, white_gummy_bear: 2 }));
     assert.deepEqual([half.playerVotes, half.rivalVotes], [2, 2]);
     assert.equal(judge(FINAL, resumed, cup(74, plain)).rivalVotes, 4);
-    assert.equal(judge(FINAL, resumed, cup(93, plain)).playerVotes, 4);
-    for (const [mix, score] of [[all, 79], [plain, 87]]) {
+    assert.equal(judge(FINAL, resumed, cup(94, plain)).playerVotes, 4);
+    for (const [mix, score] of [[all, 80], [plain, 88]]) {
       const tie = judge(FINAL, resumed, cup(score - .4, mix));
       assert.deepEqual([tie.playerVotes, tie.rivalVotes], [1, 1]);
       const win = judge(FINAL, resumed, cup(score, mix));
       assert.deepEqual([win.playerVotes, win.rivalVotes], [2, 1]);
-      assert.equal(judge(FINAL, resumed, cup(95.6, mix)).grade, "SS");
+      assert.equal(judge(FINAL, resumed, cup(92.6, mix)).grade, "SS");
     }
     const cleared = completeMatch(resumed, FINAL, true, all);
     saveProgress(cleared);
@@ -294,6 +321,76 @@ for (const routeVersion of [1, 3]) {
     mix: { vanilla: 3, mint: 3, mango: 3, double_apple: 3 },
   });
   assert.deepEqual(loadProgress(), cleared);
+
+  // タイトル、非表示の区間、クリア後を除外。再読込は途中の試合を捨て、計測だけ引き継ぐ。
+  const { createPlayTimer, formatPlayTime } = await import("../js/versus/timer.js");
+  let clock = 10000, run = freshProgress();
+  const page = Object.assign(new EventTarget(), {
+    document: new EventTarget(), performance: { now: () => clock },
+  });
+  const visible = shown => {
+    page.document.hidden = !shown;
+    page.document.dispatchEvent(new Event("visibilitychange"));
+  };
+  const timer = createPlayTimer(() => run, page);
+  saveProgress(run);
+  visible(false);
+  visible(true);
+  clock += 5000;
+  timer.start();
+  clock += 2200;
+  visible(false);
+  clock += 30000;
+  page.dispatchEvent(new Event("pagehide"));
+  run = loadProgress();
+  assert.equal(run.elapsedMs, 2200);
+  page.dispatchEvent(new Event("pageshow"));
+  clock += 30000;
+  visible(true);
+  clock += 800;
+  timer.start();
+  clock += 5000;
+  run = completeMatch(run, RIVALS[0], false, plain);
+  timer.checkpoint();
+  saveProgress(run);
+  clock += 1250;
+  page.dispatchEvent(new Event("pagehide"));
+  run = loadProgress();
+  assert.equal(run.elapsedMs, 9250);
+  page.dispatchEvent(new Event("pageshow"));
+  for (const rival of [...RIVALS, FINAL]) {
+    clock += 12000;
+    run = completeMatch(run, rival, true, plain);
+    timer.checkpoint();
+    saveProgress(run);
+  }
+  clock += 15000;
+  visible(false);
+  visible(true);
+  clock += 3000;
+  timer.checkpoint();
+  assert.equal(run.elapsedMs, 69250);
+  assert.equal(formatPlayTime(loadProgress().elapsedMs), "01:09");
+  assert.equal(formatPlayTime(3600000), "1:00:00");
+  saveProgress({ ...run, elapsedMs: undefined });
+  run = loadProgress();
+  assert.equal(formatPlayTime(run.elapsedMs), "記録なし");
+  saveProgress({ ...lost, elapsedMs: undefined });
+  run = loadProgress();
+  timer.start();
+  clock += 10000;
+  run = completeMatch(run, RIVALS[0], true, plain);
+  timer.checkpoint();
+  assert.equal(run.elapsedMs, null);
+  run = freshProgress(cleared.clears);
+  timer.start();
+  clock += 1567;
+  timer.checkpoint();
+  assert.equal(run.elapsedMs, 1567);
+  const otherTab = completeMatch(run, RIVALS[1], true, plain);
+  saveProgress(otherTab);
+  visible(false);
+  assert.deepEqual(loadProgress(), otherTab);
   assert.equal(localStorage.getItem(core.SAVE_KEY), before);
 }
 

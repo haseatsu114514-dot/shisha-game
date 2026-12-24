@@ -13,17 +13,23 @@
   background: transparent;
 }
 .vs-story::backdrop { background: #000; }
+.vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
 .vs-story .vt-actor {
   left: 50%;
   transform: translateX(var(--axis, -50%)) scale(1.03);
+}
+/* 冒頭はすぐ見せ、話者が交代するときだけ二人を同じフレームで入れ替える。 */
+@starting-style {
+  .vs-story .vt-actor.leave + .vt-actor { opacity: 0; }
 }
 .vs-story .vt-actor[data-id="pakki"] {
   bottom: calc(9 * var(--u));
   height: min(calc((100% - 16 * var(--u)) / .8225), calc(49 * var(--u)));
 }
 .vs-story .vt-actor.vs-regular {
-  bottom: calc(10 * var(--u));
-  height: min(calc(100% - 16 * var(--u)), calc(34 * var(--u)));
+  /* 常連の素材は肩まで。胸元を台詞の枠に合わせ、店主より大きく迫らないようにする。 */
+  bottom: calc(10.6 * var(--u));
+  height: min(calc(100% - 20 * var(--u)), calc(31 * var(--u)));
   transition-property: opacity;
 }
 .vs-story .vt-actor.vs-regular.hush:not(.leave) { opacity: .86; }
@@ -115,3 +121,21 @@
   border-bottom: calc(1.3 * var(--u)) dotted #fc504d;
   filter: drop-shadow(0 0 4px #ff2104);
 }
+
+/* 投票。EDENだけ縦長の背景なので、会話と同じように左右の余白を埋める。 */
+.versus [data-test="rival-ballots"]:has([data-contestant="adam"]) { --venue-size: cover; }
+
+/* 博士戦は二人の名前に上段を使い、得票数はゲージの隣へ。 */
+.versus .ballot-lanes:has([data-contestant="dr_charcoal"]) .ballot-lane {
+  grid-template-columns: var(--face) minmax(0, 1fr) auto;
+  gap: calc(.3 * var(--u)) calc(.7 * var(--u));
+}
+.versus .ballot-lanes:has([data-contestant="dr_charcoal"]) .ballot-contestant-name {
+  grid-column: 2 / -1;
+  padding-right: 0;
+}
+.versus .ballot-lanes:has([data-contestant="dr_charcoal"]) .ballot-score {
+  grid-area: 2 / 3;
+  align-self: center;
+}
+.versus .ballot-lanes:has([data-contestant="dr_charcoal"]) .ballot-gauge { align-self: center; }
