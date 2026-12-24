@@ -20,36 +20,18 @@ function ingredientBox(index) {
   return [x[col], y[row], x[col + 1] - x[col], y[row + 1] - y[row]];
 }
 
-export async function resultImage(flavor, pace) {
+export async function drawIngredient(ctx, flavor) {
   const [image] = await Promise.all([
     loadImage(flavor.crop ? "img/shop/flavors.webp" : "img/ui/flavor-quiz/ingredients.webp"),
     document.fonts.load('700 32px "Oracle Mincho"', flavor.name),
     document.fonts.ready,
   ]);
   const box = flavor.crop ?? ingredientBox(flavor.tile);
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1350;
-  const ctx = canvas.getContext("2d");
-  ctx.scale(3, 3);
-  ctx.fillStyle = "#120f28";
-  ctx.fillRect(0, 0, 360, 450);
   const glow = ctx.createRadialGradient(180, 163, 5, 180, 163, 192);
   glow.addColorStop(0, flavor.color + "cc");
   glow.addColorStop(1, flavor.color + "00");
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 360, 450);
-  const gold = "#f6db9d";
-  ctx.strokeStyle = "#f6db9d99";
-  ctx.strokeRect(10, 10, 340, 430);
-  ctx.stroke(new Path2D("M32 16H328Q328 32 344 32V418Q328 418 328 434H32Q32 418 16 418V32Q32 32 32 16Z"));
-  ctx.fillStyle = gold;
-  for (const x of [21, 339]) for (const y of [21, 429]) star(ctx, x, y, 7);
-  for (const x of [59, 301]) {
-    star(ctx, x, 87, 10);
-    star(ctx, x, 246, 6);
-    star(ctx, x, 160, 4);
-  }
+  ctx.fillRect(-12, -30, 384, 384);
   ctx.save();
   ctx.translate(180, 162);
   ctx.lineWidth = .6;
@@ -72,7 +54,28 @@ export async function resultImage(flavor, pace) {
   ctx.shadowOffsetY = 15;
   ctx.drawImage(image, ...box, 180 - w * scale / 2, 162 - h * scale / 2, w * scale, h * scale);
   ctx.restore();
+}
 
+export async function resultImage(flavor, pace) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(3, 3);
+  ctx.fillStyle = "#091220";
+  ctx.fillRect(0, 0, 360, 450);
+  await drawIngredient(ctx, flavor);
+  const gold = "#f6db9d";
+  ctx.strokeStyle = "#f6db9d99";
+  ctx.strokeRect(10, 10, 340, 430);
+  ctx.stroke(new Path2D("M32 16H328Q328 32 344 32V418Q328 418 328 434H32Q32 418 16 418V32Q32 32 32 16Z"));
+  ctx.fillStyle = gold;
+  for (const x of [21, 339]) for (const y of [21, 429]) star(ctx, x, y, 7);
+  for (const x of [59, 301]) {
+    star(ctx, x, 87, 10);
+    star(ctx, x, 246, 6);
+    star(ctx, x, 160, 4);
+  }
   ctx.textAlign = "center";
   const line = (text, y, font, color) => {
     ctx.fillStyle = color;
@@ -80,9 +83,10 @@ export async function resultImage(flavor, pace) {
     ctx.fillText(text, 180, y, 306);
   };
   line("あなたをシーシャフレーバーに例えるなら", 47, '700 14px "Suien Gothic", sans-serif', gold);
-  line(flavor.english, 289, "italic 20px Georgia, serif", gold);
-  line(flavor.name, 333, '700 32px "Oracle Mincho", serif', "#fff3d8");
-  line(flavor.title, 368, '700 16px "Suien Gothic", sans-serif', flavor.color);
-  line(pace + "  ✦  #シーシャフレーバー診断", 410, '700 14px "Suien Gothic", sans-serif', gold);
+  line(flavor.english, 284, "italic 18px Georgia, serif", gold);
+  line(flavor.name, 322, '700 32px "Oracle Mincho", serif', "#fff3d8");
+  line(flavor.title, 351, '700 16px "Suien Gothic", sans-serif', flavor.color);
+  line(flavor.quip, 379, '700 13px "Suien Gothic", sans-serif', "#fff3d8");
+  line(pace + "  ✦  #シーシャフレーバー診断  #水煙前線", 414, '700 12px "Suien Gothic", sans-serif', gold);
   return canvas;
 }

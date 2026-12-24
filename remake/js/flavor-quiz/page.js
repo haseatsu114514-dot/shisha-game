@@ -1,5 +1,5 @@
 import { questions, diagnose } from "./quiz.js";
-import { flavors } from "./flavors.js";
+import { flavors, flavorSlug } from "./flavors.js";
 import { resultImage } from "./cards.js";
 import {
   buildShareText, buildXIntentUrl, canShareImageFile, canvasToBlob, exportFilename,
@@ -93,6 +93,13 @@ async function checkVersus() {
   } catch { /* オフラインでも結果やシェアを使えるようにする。 */ }
 }
 
+export function flavorPost(flavor) {
+  return buildShareText({
+    lead: `私をシーシャに例えると「${flavor.name}」でした！\n${flavor.quip}\n\n私とミックスするなら、あなたは何味？\n#シーシャフレーバー診断 #${flavor.name}`,
+    url: new URL(`flavor-quiz/${flavorSlug(flavor)}.html`, SHARE_GAME_URL).href,
+  });
+}
+
 const seconds = ms => Math.max(.1, ms / 1000).toFixed(1);
 async function finish() {
   const result = diagnose(answers);
@@ -103,6 +110,7 @@ async function finish() {
   $("name").textContent = flavor.name;
   $("title").textContent = flavor.title;
   $("story").textContent = flavor.story;
+  $("quip").textContent = flavor.quip;
   $("pace").textContent = `${pace}　回答時間の中央値 ${seconds(median)}秒`;
   $("reflection").textContent = `一番迷ったのは「${questions[slowest].scene}」（${seconds(answers[slowest].ms)}秒）`;
   $("product").href = flavor.product.url;
@@ -110,10 +118,7 @@ async function finish() {
   $("source").textContent = "出典 " + flavor.product.source + " ↗";
   packagePreview($("package"), flavor);
   checkVersus();
-  shareText = buildShareText({
-    lead: `私をシーシャフレーバーに例えると「${flavor.name}」でした。\n${flavor.title}。回答は${pace}！\nあなたは何味？\n#シーシャフレーバー診断`,
-    url: new URL("flavor-quiz.html", SHARE_GAME_URL).href,
-  });
+  shareText = flavorPost(flavor);
   $("tweet").href = buildXIntentUrl(shareText);
   $("status").textContent = "";
   $("manual").hidden = true;
@@ -170,7 +175,9 @@ $("copy").onclick = async () => {
 
 for (const _ of questions) $("steps").append(document.createElement("span"));
 const deck = document.querySelectorAll(".deck a");
-[flavors.冒人直, flavors.絆両直, flavors.絆人考].forEach((flavor, i) => {
+const featured = [flavors.憶独直, flavors.冒独考, flavors.憶人考];
+$("deck-source").textContent = featured[0].product.source;
+featured.forEach((flavor, i) => {
   deck[i].href = flavor.product.url;
   packagePreview(deck[i], flavor);
 });

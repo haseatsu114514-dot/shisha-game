@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#091220">
   <title>あなたをシーシャフレーバーに例えるなら？｜水煙前線</title>
   <meta name="description" content="夜の街をめぐる全20問、結果は30種類。選んだ答えと迷った時間から、あなたをシーシャの香りに例えます。">
-  <meta property="og:title" content="あなたをシーシャフレーバーに例えるなら？">
+  <meta property="og:title" content="あなたをシーシャフレーバーに例えるなら？｜水煙前線">
   <meta property="og:description" content="全20問、約2分。選んだ答えと迷った時間から、あなたらしい香りを診断。">
   <meta property="og:image" content="https://haseatsu114514-dot.github.io/shisha-game/remake/img/shop/flavors.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -21,11 +21,13 @@
     <section id="intro">
       <div class="lounge">
         <div class="masthead">
-          <p>あなたはどんな香り？</p>
+          <a class="game-logo" href="../promo/" target="_blank" rel="noopener noreferrer" aria-label="水煙前線 -EN:CODE- の公式サイトを開く">
+            <img src="../promo/img/logo-s.webp" alt="水煙前線 -EN:CODE-" width="640" height="213">
+          </a>
           <h1 tabindex="-1"><span>シーシャ</span>フレーバー<em>診断</em></h1>
         </div>
       </div>
-      <p class="lead">答えと迷った時間をもとに、<br>定番<strong>30種</strong>からあなたらしい香りを診断。</p>
+      <p class="lead">あなたをシーシャに例えるなら？<br>答えと迷った時間で、全<strong>30種</strong>から診断。</p>
       <p class="meta">全20問　<span>◆</span>　約2分　<span>◆</span>　時間制限なし</p>
       <button id="start" class="primary" disabled>診断をはじめる</button>
       <noscript>診断にはJavaScriptが必要です。</noscript>
@@ -34,7 +36,7 @@
         <a target="_blank" rel="noopener noreferrer"></a>
         <a target="_blank" rel="noopener noreferrer"></a>
       </div>
-      <p class="credit">写真出典　Dr.Shisha（各商品へのリンク）</p>
+      <p class="credit">AL FAKHER　写真出典 <span id="deck-source"></span> ↗</p>
     </section>
 
     <section id="question" hidden>
@@ -59,6 +61,7 @@
         </a>
         <div><h3 id="title"></h3><p id="story"></p></div>
       </div>
+      <p id="quip"></p>
       <div class="timing"><strong id="pace"></strong><p id="reflection"></p></div>
       <div class="actions">
         <a id="tweet" aria-label="Xでシェア" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h6l14 20h-6zM2 22 10.5 12.5M13.5 9.5 20 2"/></svg>でシェア</a>
@@ -66,7 +69,7 @@
         <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/></svg>結果をコピー</button>
         <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>画像を保存</button>
       </div>
-      <p class="share-hint">Xには保存したイラストを添付できます。</p>
+      <p class="share-hint">回答内容や秒数はシェアされません。</p>
       <p id="status" role="status"></p>
       <textarea id="manual" aria-label="コピー用の診断結果" rows="5" readonly hidden></textarea>
       <a id="versus" target="_blank" rel="noopener noreferrer" href="../promo/">
@@ -77,6 +80,10 @@
         <span class="vs-copy">4人の店主と勝負！<strong>水煙<i>VS</i></strong><b id="vs-link">公開準備中｜公式サイト</b></span>
       </a>
       <button id="again">もう一度診断する</button>
+      <a class="game-link" href="../promo/#story" target="_blank" rel="noopener noreferrer">
+        <img src="../promo/img/logo-s.webp" alt="水煙前線 -EN:CODE-" width="640" height="213">
+        <span>シーシャ屋「tonari」の物語へ ›</span>
+      </a>
     </section>
     <p class="notice">商品リンクは20歳以上の方が対象です。</p>
   </main>
