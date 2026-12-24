@@ -1,4 +1,3 @@
-import { showShopSign } from "./object-cuts.js";
 // 縦画面「煙の舞台」: 日常の地図。本編のピンと案内を受け取り、縦の絵に街を大きく映して、
 // 選んだ店が画面の真ん中へ来るように動かす（試作 VPL06・VPL10）。左右キー・札を払う＝地図の左から右の順に隣の店へ、
 // 上下＝その方向にある店（横ずれが小さい店を優先）、下に店が無いときは一覧を開く。
@@ -770,7 +769,6 @@ export function createMapScene(frame) {
       pan.style.transform = `translate(${w / 2 - mw * s * pin.x / 100}px, ${h * 0.4 - mh * s * pin.y / 100}px) scale(${s})`;
     }
     frame.root.classList.add("vt-leaving");
-    showShopSign(frame.root, pin.id);
     setTimeout(() => frame.root.classList.remove("vt-leaving"), 900);
     if (single) single.click();
     else if (live.activate) {

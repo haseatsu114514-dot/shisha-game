@@ -3465,17 +3465,19 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-s
 .vt-pic .atelier-shot:not([data-ready="yes"]):not([data-object="lights"]) { opacity: 0; }
 .vt-pic .atelier-image { object-position: 50% 44%; }
 .vt-pic .atelier-shot[data-object^="tonari-"] .atelier-image { object-position: 50% 34%; }
-.vt-shell.vt-leaving:has(.atelier-entry .atelier-shot[data-ready="yes"])::after { animation: none; }
-.atelier-entry { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
-.atelier-entry > .atelier-shot { height: var(--top-h); mask-image: linear-gradient(black 74%, transparent 100%); }
-.atelier-entry .atelier-image { object-position: 50% 52%; }
+/* 既存の台紙に店の写真を載せる。未読込時はロゴだけで従来どおり移動する。 */
+.vt-motion .store-arrival-card > .atelier-shot:not([data-ready="yes"]) { display: none; }
+.vt-motion > .store-arrival.mo-portrait .store-arrival-card:has(.atelier-shot[data-ready="yes"]) {
+  width: 590px; padding: 0; gap: 0;
+  grid-template-rows: auto 160px;
+}
+.vt-motion > .store-arrival .store-arrival-card:has(.atelier-shot[data-ready="yes"]) .store-logo { transform: scale(.62); }
 .judge-ballot .ballot-stage > .atelier-shot {
   position: absolute; z-index: 3; width: 21%; left: 4%; top: 22%; border: 2px solid #e8c27a;
   border-radius: 5px; pointer-events: none; overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-pic > .atelier-shot[data-ready="yes"] { animation: atelier-in .24s ease-out both; }
-  body:not(.reduce-shake) .atelier-entry { animation: atelier-entry .92s ease both; }
   body:not(.reduce-shake) .ballot-stage > .atelier-shot { animation: atelier-entry 1.32s ease both; }
 }
 @keyframes atelier-in { from { opacity: 0 } to { opacity: 1 } }

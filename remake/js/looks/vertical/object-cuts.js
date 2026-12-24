@@ -1,6 +1,5 @@
 // 台本を送る操作や既読を増やさず、物が話題になる一行だけ手元へ寄る。
-import { el } from "../../core/util.js";
-import { motionOK, renderObject } from "../../core/atelier.js";
+import { renderObject } from "../../core/atelier.js";
 import { isActiveDialogueLine } from "../../vn/engine.js";
 
 const shots = {
@@ -44,19 +43,4 @@ export function focusObject(actors, id, blocked) {
   if (previous?.dataset.object === key) return;
   previous?.remove();
   if (key) actors.after(renderObject(key));
-}
-
-const shops = {
-  tonari: "tonari", adam: "eden", minto: "minto", ch2_ageha: "ageha", ch2_kumicho: "kanzaki", ch2_rei: "kuraudo",
-  ageha: "ageha", kumicho: "kanzaki", kuraudo: "kuraudo",
-};
-
-export function showShopSign(root, id) {
-  if (!Object.hasOwn(shops, id) || !motionOK()) return;
-  root.querySelector(".atelier-entry")?.remove();
-  const art = renderObject("sign-" + shops[id]);
-  const sign = el("div.atelier-entry", { "aria-hidden": "true" }, [art]);
-  root.append(sign);
-  sign.onanimationend = e => { if (e.target === sign) sign.remove(); };
-  setTimeout(() => sign.remove(), 1050);
 }
