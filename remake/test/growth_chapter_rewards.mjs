@@ -211,7 +211,8 @@ assert(r5.replacement);assert.equal(JSON.stringify(core.state),r5.replacement);a
 
 // 入場時の規則を使う。旧決戦と、レベル版の旧基準で入場済みの決戦も維持する。
 for(const [total,failed,outcome,version] of [
-  [100,false,"win"],[20,false,"loss"],[92.9,false,"loss"],[93,false,"tie"],[94.9,false,"tie"],[95,false,"win"],[100,true,"loss"],
+  [100,false,"win"],[20,false,"loss"],[93.4,false,"loss"],[93.5,false,"tie"],[95.4,false,"tie"],[95.5,false,"win"],[100,true,"loss"],
+  [92.9,false,"loss",2],[93,false,"tie",2],[94.9,false,"tie",2],[95,false,"win",2],
   [84,false,"tie",0],[92,false,"tie",1],[93,false,"win",1],
 ]){
   const expectedBase = outcome === "win" ? 200 : 120;
@@ -220,9 +221,10 @@ for(const [total,failed,outcome,version] of [
   const match = beforeFiveCup();
   if(version===0)delete match.flags._ch5.levelAudienceVote;
   if(version===1)match.flags._ch5.levelAudienceVote=true;
+  if(version===2)match.flags._ch5.levelAudienceVote=2;
   r5.use(match,{craft});await r5.module.craftSecondCup(r5.owner);
   assert.equal(p5.chapterFiveMatchOutcome(core.state),outcome,`total=${total}, vote=${version??"current"}`);
-  assert.equal(craft.levelFinal,version===undefined,"入場時の投票規則と熟練度の扱いは同じ版で固定する");
+  assert.equal(craft.levelFinal,version===undefined||version===2,"入場時の投票規則と熟練度の扱いは同じ版で固定する");
   assert.equal(core.state.growth.tournamentXp[5].entered,true);
   assert.equal(core.state.growth.tournamentXp[5].rankBase,expectedBase);
   assert.equal(core.state.growth.xp,(100+expectedBase)*2);

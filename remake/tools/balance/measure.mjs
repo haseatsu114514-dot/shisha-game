@@ -100,6 +100,7 @@ const mixImpression = await import('../../js/craft/mix-impression.js');
 const ch2Votes = await import('../../js/chapters/ch2-tournament-state.js');
 const ch3Votes = await import('../../js/chapters/ch3-tournament-state.js');
 const ch4State = await import('../../js/chapters/ch4-tournament-state.js');
+const { naruTastingCategory } = await import('../../js/craft/naru-tasting.js');
 const ch5Votes = chapter===5 ? await import('../../js/chapters/ch5-progress.js') : null;
 const { formatForChapter, careRounds, bowlCapacity, lastBallot } = await import('../../js/craft/tournament-format.js');
 // 途中投票を使う旧保存は従来の12g・調整2回。第5章の単体12gは独自の規定。
@@ -310,7 +311,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     cs.careHistory=[finishThermal(1),finishThermal(2)];
     score.finalize(cs);
     const { CH5_AUDIENCE, CH5_FIRST_CUP_VOTES, chapterFiveSecondCupVotes }=ch5Votes;
-    const second=chapterFiveSecondCupVotes(cs.total, cs.failed, true, levels.length ? ch5Votes.CH5_LEVEL_VOTE_VERSION : false);
+    const second=chapterFiveSecondCupVotes(cs.total, cs.failed, true, levels.length ? ch5Votes.CH5_LEVEL_VOTE_VERSION : false, naruTastingCategory(cs));
     const hajime={id:'hajime',points:CH5_FIRST_CUP_VOTES.hajime+second};
     const machine={id:'machine',points:CH5_FIRST_CUP_VOTES.machine+CH5_AUDIENCE-second};
     const won=hajime.points>machine.points;

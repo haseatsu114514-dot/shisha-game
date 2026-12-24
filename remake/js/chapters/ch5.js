@@ -50,7 +50,7 @@ import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCE
   recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
   chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue, chapterFiveDeadlineReached, returnForChapterFiveDeadline,
-  beginChapterFiveMatch, chapterFiveMatchOutcome, chapterFiveVoteTally, CH5_FIRST_CUP_VOTES, CH5_LEVEL_VOTE_VERSION, recordChapterFiveSecondCup,
+  beginChapterFiveMatch, chapterFiveMatchOutcome, chapterFiveVoteTally, CH5_FIRST_CUP_VOTES, CH5_LEVEL_VOTE_VERSION, chapterFiveReducedMastery, recordChapterFiveSecondCup,
   chapterFiveEndingContext, beginChapterFiveFinale, completeChapterFiveScene, CH5_LIME_MILESTONES, chapterFiveLimeDue,
   chapterFiveCreditsPending, recordChapterFiveCredits, chapterFiveTrueEndReached, chapterFiveFreeRemaining,
   chapterFivePostEndingPlan, chapterFivePostEndingUndecided, beginChapterFivePostEnding, chapterFivePostEndingNext,
@@ -608,9 +608,12 @@ async function renderSecondCupReady(owner) {
   await enterScene(bgUrl(CH5_SCENE_BG[CH5_MATCH_SCENES.beforeSecond]));
   if (!current(owner)) return;
   const tally = `一台目の挙手は はじめ ${CH5_FIRST_CUP_VOTES.hajime}／9000 ${CH5_FIRST_CUP_VOTES.machine}。`;
+  const note = chapterFiveProgress(state).levelAudienceVote === CH5_LEVEL_VOTE_VERSION
+    ? "提供から二度の調整まで、適温を保つと有利。途中で外しても、最後に戻せば挽回できる。"
+    : "二台目は提供のあと、同じ一台を二度調整する。";
   card(owner, "second-cup", "二台目", "同じダブルアップル12g。今度は、目の前の客を待つ一台を作る。", [
     button(owner, "二台目を作る", "second-cup-start", () => craftSecondCup(owner), true),
-  ], `${tally}二台目は提供のあと、同じ一台を二度調整する。`, CH5_MATCH_SCENES.beforeSecond);
+  ], tally + note, CH5_MATCH_SCENES.beforeSecond);
 }
 
 /** U1 の制作開始境界。入場後、二本目だけ実制作する。U5: セッション途中は保存・工程 rollback しない。 */
@@ -618,7 +621,7 @@ async function craftSecondCup(owner) {
   // 途中離脱・再読込では secondCup が null のままなので、二本目の前から丸ごと作り直す。
   playBgm("bgm_ch5_duel");
   const cs = newSession("tournament");
-  cs.levelFinal = chapterFiveProgress(state).levelAudienceVote === CH5_LEVEL_VOTE_VERSION;
+  cs.levelFinal = chapterFiveReducedMastery(chapterFiveProgress(state).levelAudienceVote);
   cs.eventTitle = "EXHIBITION MATCH";
   cs.eventNote = "SHISHA-9000 戦・二台目";
   cs.orderFlavorIds = ["double_apple"]; // 課題はダブルアップル単体。ほかの葉は混ぜない。
