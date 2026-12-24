@@ -19,7 +19,8 @@ export const BATH_GIFT = {
 const GIFTS = [
   ENTRY_GIFT, BATH_GIFT,
   { id: "promo01", phrase: "ひばな", label: "催しの記念品", reward: { ramune: { id: "totemo_sugoi_ramune", count: 1 } } },
-  { id: "versus", phrase: VS_PHRASE, label: "水煙VS特典", reward: { skins: VS_RIG_SKINS, ramune: VS_RAMUNE } },
+  // 以前のクリア画面を控えていた人も、同じ包みを一度だけ受け取れる。
+  { id: "versus", phrase: VS_PHRASE, aliases: ["しょうりのいっぷく"], label: "水煙VS特典", reward: { skins: VS_RIG_SKINS, ramune: VS_RAMUNE } },
 ];
 
 function normalize(value) {
@@ -44,7 +45,7 @@ export function receivedGiftCount(save) {
 // 耳打ちの段階ではセーブも所持品も変えない。包みを受け取る瞬間にもう一度確かめる。
 export function checkGiftCode(value) {
   const phrase = normalize(value);
-  const gift = GIFTS.find(item => item.phrase === phrase);
+  const gift = GIFTS.find(item => item.phrase === phrase || item.aliases?.includes(phrase));
   if (!gift) return { ok: false, reason: "invalid" };
   if (!state?.flags) return { ok: false, reason: "inactive" };
   if (hasGift(state, gift)) return { ok: false, reason: "owned", gift };
