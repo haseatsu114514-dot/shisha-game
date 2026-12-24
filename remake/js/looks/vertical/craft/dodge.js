@@ -118,8 +118,15 @@ export const dodgeView = {
     const outcome = el("strong.vtc-dodge-outcome", { hidden: true });
     const sky = dial();
     const mind = el("b"), hits = el("b");
-    const time = el("div", [el("small", "残り時間")]);
-    const status = el("div.vtc-dodge-status", [
+    const versus = cs?.practiceKind === "versus";
+    const time = el(versus ? "div.sv-steam-clock" : "div", [el("small", versus ? "蒸らし" : "残り時間")]);
+    const left = versus ? el("b") : null;
+    const status = el("div.vtc-dodge-status", versus ? [
+      el("div.sv-dodge-face", [el("small", "心境"), mind]),
+      el("div.sv-dodge-time", [el("small", "雑念回避"), left, el("span", "秒")]),
+      el("div.sv-dodge-hits", [el("small", "被弾"), hits, el("span", "回")]),
+      time,
+    ] : [
       el("div", [el("small", "心境"), mind]), time, el("div", [el("small", "被弾"), hits]),
     ]);
     const pic = el("div.vtc-dodge-arena", [outcome, status]);
@@ -207,7 +214,12 @@ export const dodgeView = {
           const level = board.dataset.mental;
           setData(mind, "level", level);
           setText(mind, MIND_LABELS[level] ?? "");
-          setText(hits, (cs?.steamLive?.hits ?? cs?.steam?.hits ?? 0) + " 回");
+          const count = cs?.steamLive?.hits ?? cs?.steam?.hits ?? 0;
+          setText(hits, versus ? String(count) : count + " 回");
+          if (versus) {
+            setData(status, "level", level);
+            setText(left, String(direct?.dodgeSecondsLeft ?? 0).padStart(2, "0"));
+          }
         }
       },
       leave() {
