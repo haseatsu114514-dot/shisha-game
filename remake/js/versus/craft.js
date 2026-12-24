@@ -7,6 +7,7 @@ import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
 import { evaluationOf } from "../craft/feedback.js";
+import { heatPreference } from "../craft/temperature-model.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
 export function retryTip(cs) {
@@ -75,9 +76,15 @@ function coachFor(first, retry, final) {
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
     hint(id, step) {
       if (id === "mix" && step?.rule?.total > 0) {
-        if (!first) return null; // 2戦目からは本編の不足量・温度の案内。
         const left = step.rule.minimum - step.rule.total;
-        return left > 0 ? `あと${left}gで決定できますッ！` : "ぴったりですッ！ 入れ替えは−から♪";
+        if (left > 0) return first ? `あと${left}gで決定できますッ！` : null;
+        if (first) return "ぴったりですッ！ 入れ替えは−から♪";
+        // 2段の棚でもはかりを隠さないよう、本編と同じ温度の目安を短く伝える。
+        if (step.bands?.delicateShare > 0) return "低めで出すと香りが伸びるぞ";
+        const pref = heatPreference(step.bands?.t);
+        if (pref === "高温") return "緑の帯は高め。先に熱を入れよう";
+        if (pref === "低温") return "緑の帯は低め。温めすぎに注意だ";
+        return "緑の帯は中ほど。一口ずつ合わせよう";
       }
       if (id === "holes" && step?.phase === "choose") return first ? "迷ったら真ん中の「普通」を選びましょうッ！" : "穴が多いほど軽く、少ないほど重くなるぞ";
       // 時計はゲーム内の時間。実際に雑念をよける秒数は本編タイマーの案内を使う。
