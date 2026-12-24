@@ -279,7 +279,10 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         if (still) return;
 
         audio.start();
-        if (duel || title) later(async () => {
+        // 水煙VSは描画が遅い端末でも博士の名前が最後まで入るよう、曲と同じ時計で先に予約する。
+        // 1秒後の発声より前にスキップした場合も finally の stop で取り消せる。
+        if (duel && clearCalls) audio.announce(impact / 1000);
+        else if (duel || title) later(async () => {
           await Promise.allSettled(shutter.getAnimations().map(a => a.finished));
           if (events.signal.aborted || !intro.isConnected || !canStart()) return;
           if (performance.now() - started >= gate || (title && !title.card.isConnected)) return;
