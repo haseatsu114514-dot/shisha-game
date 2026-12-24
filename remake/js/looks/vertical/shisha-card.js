@@ -8,25 +8,26 @@ const looks = [
   ["peach", "peach", "peach", "papillon", "花霞", ["#f794b4", "#f6d39e", "#b35359"]],
   ["gold", "koei", "gold", "eclipse", "金環", ["#efad53", "#28617a", "#22212a"], "mica"],
   ["azure", "ruby", "ruby", "bond_samechan_a", "サメ王", ["#70b0fc", "#f54962", "#ffd784"]],
-  ["stand_stainless", "koei", "azure", "snowbloom", "氷点", ["#a1dffa", "#2965a4", "#282f3c"]],
-  ["stand_custom_melty", "mint", "peach", "bond_ageha_a", "グミ増し", ["#fa7298", "#3bd8af", "#b092ff"]],
+  ["steel", "koei", "azure", "snowbloom", "氷点", ["#a1dffa", "#2965a4", "#282f3c"]],
+  ["shell", "mint", "peach", "bond_ageha_a", "グミ増し", ["#fa7298", "#3bd8af", "#b092ff"]],
   ["cyan", "koei", "cyan", "peacock", "翡翠", ["#38d7c4", "#14434d", "#f8c774"], "verdigris"],
   ["lilac", "lilac", "lilac", "mirage", "月影", ["#dbbafa", "#9261cf", "#d6dfed"]],
 ];
 const finishes = {
-  home_rig_pro: "#d5b587", stand_stainless: "#cae2ef", stand_walnut: "#a76640",
-  stand_custom: "#40948b", stand_custom_melty: "#f4a8cd", stand_custom_tosu: "#dc7336",
-  stand_custom_engraved: "#ccb1d7", shitsuya: "#443e51",
+  mica: "#d5b587", steel: "#cae2ef", walnut: "#a76640", verdigris: "#40948b",
+  shell: "#f4a8cd", copper: "#dc7336", gilt: "#ccb1d7", shitsuya: "#443e51",
 };
 
 export function cardStyle(rig, hose, tongs, tip) {
+  // 台の仕上げは外観にひもづく素材、シリーズは共通の色IDで照合する。
+  const finish = rig.finish ? rig.backdrop.material : rig.id;
   const index = looks.findIndex(([r, h, t, m]) =>
-    r === rig.id && h === hose?.id && t === tongs?.id && m === tip?.id);
+    r === finish && h === hose?.id && t === tongs?.id && m === tip?.id);
   if (index >= 0) {
     const [, , , , title, colors, backdrop] = looks[index];
     return { title, number: String(index + 1).padStart(2, "0"), colors, backdrop };
   }
-  const metal = TOOL_SKINS[rig.id]?.base ?? finishes[rig.id] ?? rig.backdrop.accent;
+  const metal = TOOL_SKINS[rig.id]?.base ?? finishes[finish] ?? rig.backdrop.accent;
   const tube = hose?.base ?? "#29282e";
   const jaws = tongs?.base ?? "#c7cbd4";
   return {
