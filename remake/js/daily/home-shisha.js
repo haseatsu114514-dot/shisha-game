@@ -191,8 +191,6 @@ const FLAVOR_IMPRESSIONS = {
   cinnamon: "温かみのあるスパイスの香りなんだな",
   clove: "重厚なスパイスの香りなんだな",
   basil: "青い爽やかさとスパイス感があるんだな",
-  anise: "ダブルアップルにも使われる、独特の香りだ",
-  licorice: "独特の甘苦さが残るんだな",
   nutmeg: "ほんのり甘いスパイスの香りなんだな",
   black_pepper: "ピリッとした辛みがあるんだな",
   ginger: "じんわりした生姜の辛みなんだな",
@@ -203,7 +201,7 @@ const FLAVOR_IMPRESSIONS = {
   lily: "凛とした百合の花の香りなんだな",
   white_rose: "やわらかい薔薇の甘い香りが残るんだな",
   violet_rose: "深みのある薔薇の香りなんだな",
-  gardenia: "濃密で甘い花の香りなんだな",
+  flower_mix: "花束に顔を寄せたみたいな、甘い香りなんだな",
   chocolate: "甘さとビターな香りがあるんだな",
   dark_chocolate: "苦みの奥に甘さがあるんだな",
   caramel: "焦がし砂糖みたいな濃い甘さなんだな",
@@ -226,6 +224,13 @@ const FLAVOR_IMPRESSIONS = {
   passion_fruit: "華やかな酸味と南国の香りが強いんだな",
   lime: "レモンより青くて、後味が短いんだな",
   biscuit: "焼いた小麦の香ばしさに、バターの甘さがある",
+  lemongrass: "レモンに似てるのに、奥から青い草の香りがする",
+  panrazna: "青い葉とスパイスのあとに、涼しさが来るんだな",
+  dulce: "煮詰めたミルクの甘さが、とろりと残るんだな",
+  geki_mint: "少し甘いと思ったら、鼻の奥まで一気に冷えた",
+  pomegranate: "赤い粒をつぶしたみたいに甘酸っぱいんだな",
+  dubai_chocolate: "濃いチョコの奥から、香ばしい木の実が出てくるんだな",
+  blue_haven: "熟したブルーベリーの甘さが長く残るんだな",
 };
 // 味覚不調の判定は daily/taste-distant.js（大会での配合の発見・HSN10 と共通）。ここからも読めるよう出し直す
 export { tasteDistant };

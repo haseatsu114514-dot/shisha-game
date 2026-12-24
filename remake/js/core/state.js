@@ -294,8 +294,16 @@ export function legacyFreeTickets(free) {
 }
 
 // くじの景品とLIMEの本文は、受け取った時点の商品名をセーブに持つ。
-const currentFlavorText = text => text.replace(/\bAF(?= )/g, "AH")
-  .replace(/(?:ドバジ|アフサール) (ミント|ダブルアップル)/g, "AH $1");
+// メーカーは箱の絵に合わせた（2026-12-24 AIU41）。
+const LEAF_MAKER_TEXT = [
+  [/(?:ドバジ|アフサール) (ミント|ダブルアップル)/g, "AH $1"],
+  [/(?:AH|ドバジ|アフサール) (コーラ|カシス|ホワイトムスク|ドラゴンフルーツ|バジル|ラベンダー|コットンキャンディ|ポップコーン|ハニー)/g, "ドバジ $1"],
+  [/(?:AH|ドバジ|アフサール) (ラズベリー|ヒノキ|シーガ)/g, "アフサール $1"],
+  [/(?:AH|ドバジ|アフサール) (ピスタチオ)/g, "フワリ $1"],
+  [/(?:AH|ドバジ|アフサール) (ココナッツ|マンゴー|ローズ|ピーチ|バナナ|カルダモン|チョコレート)/g, "AH $1"],
+  [/(?:AH|ドバジ|アフサール) (桜)/g, "フォースフェクタ $1"],
+];
+const currentFlavorText = text => LEAF_MAKER_TEXT.reduce((now, [from, to]) => now.replace(from, to), text.replace(/\bAF(?= )/g, "AH"));
 
 const currentLeaf = id => typeof id === "string" && Object.hasOwn(RETIRED_FLAVOR_IDS, id) ? RETIRED_FLAVOR_IDS[id] : id;
 // 手持ちと配合のグラム数は足す。熟練度は同じ系統で共有していたので高い方だけ残す。
@@ -480,6 +488,11 @@ function migrate(s) {
   }
   s.inbox = (Array.isArray(s.inbox) ? s.inbox : []).filter((i) => i && typeof i.id === "string" && i.msg && typeof i.msg === "object");
   for (const item of s.inbox) {
+    // 旧版のましろの地元デートは未返信の誘いだけ失効させ、会話履歴や東京の約束は残す。
+    if (item.msg.accept_event === "date_mashiro" && !item.done) {
+      item.done = true;
+      item.result = item.replyState = "expired";
+    }
     // 再案内の一意IDを元の約束IDとして保存した旧ロードの誤記録も修復する。
     item.originId = item.msg.origin_id || item.originId || item.id;
     if (item.originId === "lime_fookah_promo_1" && Array.isArray(item.msg.messages)) {
@@ -503,7 +516,8 @@ function migrate(s) {
       }
     }
   }
-  if (s.pendingInvite && (typeof s.pendingInvite !== "object" || Array.isArray(s.pendingInvite))) s.pendingInvite = null;
+  if (s.pendingInvite && (typeof s.pendingInvite !== "object" || Array.isArray(s.pendingInvite)
+    || s.pendingInvite.event === "date_mashiro")) s.pendingInvite = null;
   if (s.pendingInvite && typeof s.pendingInvite === "object") {
     const inv = s.pendingInvite;
     const candidates = [...s.inbox].reverse().filter((i) => i.msg.sender === inv.sender && i.msg.accept_event === inv.event);

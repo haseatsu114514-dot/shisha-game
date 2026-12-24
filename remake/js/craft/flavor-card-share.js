@@ -10,6 +10,7 @@ import {
   exportFilename, loadImage, saveImageBlob, shareImageBlob, shareImageOnX,
 } from "../core/share-image.js";
 import { state } from "../core/state.js";
+import { canvasFontReady } from "../core/vn-fonts.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { FLAVOR_CARD_TEMPLATES, buildFlavorCardData, flavorCardGameDay, formatFlavorCardGrams, formatFlavorRowLabel, renderFlavorCard } from "./flavor-card.js";
 
@@ -67,7 +68,7 @@ async function ensureCardFonts(data) {
     await Promise.race([
       Promise.allSettled([
         fonts.load('400 40px "Suien Hand"', sample),
-        fonts.load('500 22px "Suien Gothic"', "DAY:made:MIXED FLAVOR"),
+        canvasFontReady(),
       ]),
       new Promise(resolve => setTimeout(resolve, 4000)),
     ]).catch(() => {});

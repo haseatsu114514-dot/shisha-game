@@ -92,12 +92,16 @@ const values = {
 };
 // 同じVM stateに実statsを接続。新しいexportを空の成功stubで埋めない。
 const coreFiles = { "stat-step-tables.js": "stat-step-tables.js", "production-stats.js": "stats.js", "condition.js": "condition.js", "affinity-stages.js": "affinity-stages.js", "travel-budget.js": "travel-budget.js", "cinema-discovery.js": "cinema-discovery.js", "romance-hesitation.js": "romance-hesitation.js" };
+// 部品は1つずつしか作らず、つなぐのは入口（load）の1回だけ。つなぎ終わる前の部品を渡すと、ファイルを読み終える順番しだいで落ちる
+const moduleOf = (name) => mods.get(name) ?? mods.set(name, createModule(name)).get(name);
+async function createModule(name) {
+  if (values[name]) return new vm.SyntheticModule(Object.keys(values[name]), function () { for (const [key, value] of Object.entries(values[name])) this.setExport(key, value); }, { context, identifier: name });
+  return new vm.SourceTextModule(await fs.readFile(new URL(coreFiles[name] ? `js/core/${coreFiles[name]}` : `js/daily/${name}`, root), "utf8") + (name === "phone.js" ? "\nexport { eligible as testEligible, hiyoriInvite as testHiyoriInvite, sumiBaitoInvite as testSumiBaitoInvite, scheduledInvitation as testScheduledInvitation };\n" + legacyScheduledSource + "\nexport { legacyScheduledInvitation };" : ""), { context, identifier: name });
+}
 async function load(name) {
-  if (mods.has(name)) return mods.get(name);
-  let mod;
-  if (values[name]) mod = new vm.SyntheticModule(Object.keys(values[name]), function () { for (const [key, value] of Object.entries(values[name])) this.setExport(key, value); }, { context, identifier: name });
-  else mod = new vm.SourceTextModule(await fs.readFile(new URL(coreFiles[name] ? `js/core/${coreFiles[name]}` : `js/daily/${name}`, root), "utf8") + (name === "phone.js" ? "\nexport { eligible as testEligible, hiyoriInvite as testHiyoriInvite, sumiBaitoInvite as testSumiBaitoInvite, scheduledInvitation as testScheduledInvitation };\n" + legacyScheduledSource + "\nexport { legacyScheduledInvitation };" : ""), { context, identifier: name });
-  mods.set(name, mod); await mod.link((specifier) => load(specifier.split("/").at(-1))); return mod;
+  const mod = await moduleOf(name);
+  if (mod.status === "unlinked") await mod.link((specifier) => moduleOf(specifier.split("/").at(-1)));
+  return mod;
 }
 const statsModule = await load("production-stats.js"); await statsModule.evaluate();
 const actualStats = statsModule.namespace;

@@ -11,8 +11,8 @@ export const KINDS = Object.freeze({
 // t=味値 lo〜hi=適温 j=ジャスト s=焦げライン（99は焦げない） pair=相性の系統
 export const FLAVORS = Object.freeze([
   { id: "lemon", name: "レモン", brand: "アルファーヘブン", kind: "fruit", t: 2, lo: 4, hi: 6, j: [4, 5, 6], s: 8, pair: "cool", ab: "【表情】適温のどこでもジャスト。" },
-  { id: "peach", name: "ピーチ", brand: "ドバジ", kind: "fruit", t: 3, lo: 3, hi: 5, j: [4], s: 6, pair: "floral", ab: "【やわらか】脇役のとき、下側のズレを適温として扱う。" },
-  { id: "mango", name: "マンゴー", brand: "ドバジ", kind: "fruit", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "sweet", ab: "" },
+  { id: "peach", name: "ピーチ", brand: "アルファーヘブン", kind: "fruit", t: 3, lo: 3, hi: 5, j: [4], s: 6, pair: "floral", ab: "【やわらか】脇役のとき、下側のズレを適温として扱う。" },
+  { id: "mango", name: "マンゴー", brand: "アルファーヘブン", kind: "fruit", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "sweet", ab: "" },
   { id: "blueberry", name: "ブルーベリー", brand: "アルファーヘブン", kind: "fruit", t: 3, lo: 4, hi: 6, j: [5], s: 7, pair: "cool", ab: "" },
   { id: "mint", name: "ミント", brand: "アルファーヘブン", kind: "cool", t: 2, lo: 3, hi: 6, j: [4, 5], s: 9, pair: "fruit", ab: "【クッション】脇役のとき、主役の焦げラインを+1する。" },
   { id: "ice_grape", name: "アイスグレープ", brand: "アルファーヘブン", kind: "cool", t: 3, lo: 3, hi: 5, j: [4], s: 7, pair: "sweet", ab: "" },
@@ -20,15 +20,15 @@ export const FLAVORS = Object.freeze([
   { id: "death_by_ice", name: "デスバイフロスト", brand: "フォースフェクタ", kind: "cool", t: 4, lo: 6, hi: 8, j: [8], s: 9, pair: "none", ab: "【強烈】1枚でもボウルにあれば、枚数に関係なく主役になる。" },
   { id: "double_apple", name: "ダブルアップル", brand: "アルファーヘブン", kind: "spice", t: 3, lo: 6, hi: 8, j: [7], s: 10, pair: "none", ab: "【原点】ボウルがこの葉だけなら、適温の一口+1。" },
   { id: "cinnamon", name: "シナモン", brand: "アルファーヘブン", kind: "spice", t: 3, lo: 6, hi: 8, j: [7], s: 99, pair: "sweet", ab: "【耐熱】焦げない。" },
-  { id: "cardamom", name: "カルダモン", brand: "アフサール", kind: "spice", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "floral", ab: "" },
+  { id: "cardamom", name: "カルダモン", brand: "アルファーヘブン", kind: "spice", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "floral", ab: "" },
   { id: "black_tea", name: "ブラックティー", brand: "アフサール", kind: "spice", t: 3, lo: 5, hi: 7, j: [6], s: 9, pair: "fruit", ab: "【下支え】脇役のとき、濃厚の条件が「8枚以上」になる。" },
-  { id: "rose", name: "ローズ", brand: "アフサール", kind: "floral", t: 4, lo: 3, hi: 4, j: [4], s: 5, pair: "fruit", ab: "" },
-  { id: "lavender", name: "ラベンダー", brand: "アルファーヘブン", kind: "floral", t: 3, lo: 3, hi: 5, j: [4], s: 7, pair: "sweet", ab: "【鎮静】ボウルに2枚以上あれば、相手のカードで自分の炭と判定熱は変わらない。" },
+  { id: "rose", name: "ローズ", brand: "アルファーヘブン", kind: "floral", t: 4, lo: 3, hi: 4, j: [4], s: 5, pair: "fruit", ab: "" },
+  { id: "lavender", name: "ラベンダー", brand: "ドバジ", kind: "floral", t: 3, lo: 3, hi: 5, j: [4], s: 7, pair: "sweet", ab: "【鎮静】ボウルに2枚以上あれば、相手のカードで自分の炭と判定熱は変わらない。" },
   { id: "jasmine", name: "ジャスミン", brand: "アフサール", kind: "floral", t: 3, lo: 4, hi: 6, j: [5], s: 7, pair: "fruit", ab: "【余韻】ボウルに2枚以上あれば、各セッション最後の一口+1。" },
   { id: "spring_water", name: "スプリングウォーター", brand: "アフサール", kind: "floral", t: 1, lo: 2, hi: 8, j: [], s: 10, pair: "none", ab: "【つなぎ】ほかの葉があるかぎり主役にならない。脇役のとき、主役の相性を必ず満たす。" },
   { id: "vanilla", name: "バニラ", brand: "アルファーヘブン", kind: "sweet", t: 3, lo: 5, hi: 7, j: [6], s: 8, pair: "spice", ab: "【NG：ミント】ミントと2枚ずつ以上重なると、ミックスと相性の加点なし。" },
   { id: "white_gummy_bear", name: "しろくまグミ", brand: "フワリ", kind: "sweet", t: 3, lo: 4, hi: 6, j: [5], s: 8, pair: "fruit", ab: "" },
-  { id: "chocolate", name: "チョコレート", brand: "ドバジ", kind: "sweet", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "cool", ab: "" },
+  { id: "chocolate", name: "チョコレート", brand: "アルファーヘブン", kind: "sweet", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "cool", ab: "" },
   { id: "coffee", name: "コーヒー", brand: "ドバジ", kind: "sweet", t: 4, lo: 7, hi: 8, j: [8], s: 9, pair: "sweet", ab: "" },
 ]);
 
@@ -192,30 +192,3 @@ export const KIT = byId([...BASIC_KITS, ...KITS, INTRO_KIT]);
 
 /** [id, 枚数] の並びを、カードidの配列にする */
 export const expandDeck = (list) => list.flatMap(([id, n]) => Array(n).fill(id));
-
-// ───────── トレカとしての札（番号とレア度） ─────────
-// 画面の札に出す通し番号とレア度。集める遊び（入手・図鑑）はまだ無く、レア度は見た目のための仮の割り当て
-// （2026-11-11 オーナー「トレカ風にしたい。ゲーム内で集める楽しみもある」。決まったらここを書き換える）。
-// kind: flavor=葉 / bowl=ボウル（ハガル） / hmd=HMD / card=デッキのカード
-export const RARITIES = Object.freeze({
-  C: { name: "コモン", mark: "C" }, U: { name: "アンコモン", mark: "U" }, R: { name: "レア", mark: "R" }, SR: { name: "スーパーレア", mark: "SR" },
-});
-const CARD_RARITY = {
-  flat: "C", cube: "C", dense_flat: "U",
-  heat_in: "C", heat_out: "C", blow: "U", show_smoke: "U", all_in: "R", duel: "R", read: "C", ash_tap: "C", add_coal: "U", tongs: "U", fan: "C",
-  inner: "U", outer: "U", loosen: "U", breath: "C", reset: "R",
-  windguard: "U", chacosta: "U", timer: "U", ice_hose: "R", diffuser: "R",
-  hype: "U", draft: "U", venue_heat: "U", go_second: "R", buyout: "U", encore: "SR",
-  sumi: "SR", naru: "SR", adam: "SR", minto: "SR", mashiro: "SR", tsumugi: "SR", packy: "SR",
-};
-const SERIES = Object.freeze([...FLAVORS.map((x) => `flavor:${x.id}`), ...BOWLS.map((x) => `bowl:${x.id}`), ...HMDS.map((x) => `hmd:${x.id}`), ...CARDS.map((x) => `card:${x.id}`)]);
-/** 通し番号の総数（葉20・ボウル4・HMD4・デッキのカード37） */
-export const SERIES_SIZE = SERIES.length;
-/** 通し番号（1から）。知らない札は 0 */
-export const numberOf = (kind, id) => SERIES.indexOf(`${kind}:${id}`) + 1;
-/** レア度（C/U/R/SR）。葉は味値で決める（味1〜2=C・3=U・4=R）。ボウルとHMDは R */
-export function rarityOf(kind, id) {
-  if (kind === "flavor") return FLAVOR[id].t >= 4 ? "R" : FLAVOR[id].t === 3 ? "U" : "C";
-  if (kind === "bowl" || kind === "hmd") return "R";
-  return CARD_RARITY[id] || "C";
-}

@@ -11,6 +11,7 @@ import { sourceSize, stageParked } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { affinityNoticeModel } from "../../core/ui.js";
 import { limeReplyAffinity, limeCoachView } from "../../daily/phone.js";
+import { icon } from "./frame.js";
 import { createLimeSheet } from "./lime.js";
 import { playAffinityCard } from "./affinity-notice.js";
 import { createLoadout, centerLoadoutChoice } from "./loadout.js";
@@ -557,9 +558,11 @@ export function createSheetMirror(shell) {
         }
         if (item.range) {
           const { range } = item;
-          const node = part("input", "range", "rs-range", { type: "range", ...sheetTest(range.test), min: range.min, max: range.max, step: range.step, "aria-label": item.label,
-            oninput: (event) => { range.set(Number(event.target.value)); version++; pressing = false; } });
-          refresh.push(() => { const value = String(range.value()); if (document.activeElement !== node && node.value !== value) node.value = value; });
+          const node = part("input", "range", "rs-range", { type: "range", ...sheetTest(range.test), min: range.min, max: range.max, step: range.step, "aria-label": item.name || item.label,
+            oninput: (event) => { range.set(Number(event.target.value)); version++; pressing = false; fill(); } });
+          // 溝のうち、つまみまでを塗る長さ（0〜1）
+          const fill = () => node.style.setProperty("--at", String((node.value - range.min) / (range.max - range.min)));
+          refresh.push(() => { const value = String(range.value()); if (document.activeElement !== node && node.value !== value) node.value = value; fill(); });
           return node;
         }
         if (item.seg) {
@@ -629,17 +632,20 @@ export function createSheetMirror(shell) {
         live(item.text, (value) => { if (value != null) node.textContent = clean(value); });
         // 空の物（出さない行の false・空の文字）は飛ばす
         if (item.children) node.append(...item.children.filter(Boolean).map(treeNode));
+        if (item.icon) node.insertAdjacentHTML("afterbegin", icon(item.icon));
         return node;
       };
       const rows = model.tree ? [treeNode(model.tree)] : model.items.map((item) => item.heading
         ? part("div", "h", `rs-h rs-h4 s-${model.form}-heading`, { text: clean(item.heading) })
-        : part("div", "blk", `rs-blk rs-row s-${model.form}-row`, {}, [part("div", "blk", "rs-blk rs-col", { text: clean(item.label) }), control(item)]));
+        : part("div", "blk", `rs-blk rs-row s-${model.form}-row`, {}, [
+          part("div", "blk", "rs-blk rs-col", { html: `${item.icon ? icon(item.icon) : ""}${clean(item.label)}` }), control(item)]));
       const actionClass = model.actionClass ? ` s-${model.actionClass}` : "";
       built = {
         head: [part("div", "h", "rs-h rs-h3", { text: clean(model.title) })],
         body: [part("div", "blk", `rs-blk rs-${model.bodyRow ? "row" : "col"} s-modal-body`, {}, model.tree ? rows : [part("div", "blk", `rs-blk rs-col s-${model.form}`, {}, rows)])],
         foot: model.actions.map((action) => {
-          const node = part("button", "btn", `rs-btn rs-col s-btn${actionClass}${action.primary ? " s-primary" : ""}`,
+          const back = action.back || model.actions.length === 1;
+          const node = part("button", "btn", `rs-btn rs-col s-btn${actionClass}${action.primary ? " s-primary" : ""}${back ? " s-back" : ""}`,
             { type: "button", ...sheetTest(action.test), text: clean(action.label), onclick: pressed(action.run) });
           live(action.disabled, (off) => { node.disabled = !!off; });
           return node;

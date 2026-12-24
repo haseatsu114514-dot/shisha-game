@@ -1,3 +1,4 @@
+import { focusObject } from "./object-cuts.js";
 // 縦画面「煙の舞台」: 会話と返事。縦専用は会話エンジンからページと絵を直接受け取る。横に戻せる版は #vn から写す。
 // 送る・選ぶは本編の会話へ中継する（進行・判定・報酬・既読・LOG は本編のまま）。
 // 本文の折り返し・2行ごとの改ページ・文字送りのタイミングはどちらの版も本編の会話エンジンが決める。
@@ -330,9 +331,14 @@ export function createTalkScene(frame, refresh) {
     frame.setAmbient(url);
     syncScent();
     syncCg(background.wideTournamentStage);
+    // 皿を出す行では、直前の話者が残ってテーブルを隠す。洞吹は鉢を持って流しへ。
+    const { dialogueId, line } = background;
+    actors.classList.toggle("show-table", dialogueId === "ch1_naru_first" && line === 18);
+    actors.classList.toggle("at-sink", dialogueId === "ch3_outing_enmaku_visit_f" && (line === 9 || line === 10));
     const diagramOn = syncDiagram();
     syncCutin();
     const speaking = layoutActors();
+    focusObject(actors, background.dialogueId, !cg.hidden || diagramOn || !cutin.hidden || background.wideTournamentStage);
 
     // 名前と色
     const srcName = box?.querySelector(".vn-name");
@@ -465,6 +471,7 @@ export function createTalkScene(frame, refresh) {
       const home = view ? null : document.querySelector("#vn .vn-choices.posters.show");
       if (shelf) { if (home) home.prepend(shelf); else shelf.remove(); }
       firstChoice = null;
+      focusObject(actors, null, true);
       actors.replaceChildren();
       scent.replaceChildren(); scent.hidden = true; scentSource = null;
       cg.hidden = true; cg.replaceChildren(); delete cg.dataset.url;

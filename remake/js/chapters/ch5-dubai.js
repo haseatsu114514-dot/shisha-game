@@ -4,7 +4,7 @@
 // 交通（FIN14・オーナー「ドバイの交通費はシェイクの手紙で」）: シェイクの手紙に毎回、往復の切符が同封されている（運賃はかからない）。
 // 招待は手紙で届く（シェイクはLIMEの相手ではない）。最初の手紙は「ドバイへ」を選んだ時に読み、2通目からは
 // 帰ってから DUBAI_LETTER_DAYS 日後の朝に届く（届いた手紙も「ドバイへ」を選んだ時に読む）。決まりは chapters/ch5-travel.js。
-// 行き先: シェイクの屋敷（話す）・屋敷の中庭・客間（休む）・スーク・路地裏のカフェ・クリーク沿い・Dr.fookah ドバイ店・空港（帰る）。
+// 行き先: シェイクの屋敷（話す）・屋敷の中庭・客間（休む）・スーク・カフェ・ランタン（店番も可）・路地裏のカフェ・クリーク沿い・Dr.fookah ドバイ店・空港（帰る）。
 // 地図と座標は第4章の日常ループ（ch4-dubai-daily.js）と同じ。FESTAは大会の出張ブースだったので出さず、太陽は休暇で
 // シェイクの屋敷に遊びに来ている（2026-11-02 オーナー「任せる」）。心得の盤の授業（シェイク・太陽）は、ここで会った時に相談する（SBD52）。
 // 台詞は data/dialogue/ch5_dubai.json（クリーク沿いは第4章の場面を使う）。現在地は flags._ch2_region = "dubai"。
@@ -12,6 +12,8 @@
 // 行ける（chapterFiveDubaiLeisureSpots。2026-11-07 オーナー決定「第4章を飛ばしたプレイヤーも、第5章側で前提を補ってルートに入れる」）。
 import { chapterFiveTalkIds } from "./ch5-talks.js";
 import { DUBAI_CREEK_WALK, DUBAI_MAP_PLACES } from "./ch4-map-model.js";
+import { CAFE_TASTE_IDS } from "./ch4-dubai-cafe.js";
+import { dubaiCafeWorkShift, runDubaiCafeShift, orderAtCafe } from "./ch4-dubai-daily.js";
 import { state, save, timeOfDay, markMet } from "../core/state.js";
 import { DB, sceneBg } from "../core/data.js";
 import { modal, setBg, toast, layers } from "../core/ui.js";
@@ -46,6 +48,7 @@ export const DUBAI = "dubai";
 const GUEST_FLAG = "_ch5_dubai_guest"; // 最初の到着（屋敷の客間を用意してもらった）を読んだ
 const TALKS_FLAG = "_ch5_dubai_talks"; // 小会話の巡回の回数（行き先ごと）
 const RESIDENCE_BG = "bg_dubai_sheikh_residence";
+const LANTERN = "ch5_dubai_cafe";
 const dubaiTalkAt = (spot, visits) => spot.talks[visits % spot.talks.length];
 
 // 座標は第4章のドバイの地図（bg_dubai_map）に対する百分率。第4章の行き先と同じ位置を使う。
@@ -62,6 +65,9 @@ export const DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_MAP_PLACES.souq, id: "ch5_dubai_souq", area: "旧市街の市場", theme: "shop", glyph: "市",
     preview: "bg_dubai_souq_day", stamina: -10, stat: "insight", talks: ["ch5_dubai_souq", "ch5_dubai_souq_b", "ch5_dubai_souq_c"],
     desc: "スパイスの匂いが立つ市場を歩く。" }),
+  spot({ ...DUBAI_MAP_PLACES.center_cafe, id: LANTERN, place: "center_cafe", area: "街の中心", theme: "store", glyph: "茶",
+    preview: "bg_dubai_cafe_day", cost: 3000, stamina: -10, stat: "sense", mapSummary: "昼から店番もできる",
+    desc: "現地の一台を味わう。3,000円（約70ディルハム）。「仕事」で昼から夜まで店番に入れる。" }),
   spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch5_dubai_alley", area: "路地の奥", theme: "store", glyph: "茶",
     preview: "bg_dubai_alley_cafe_night", cost: 3000, stamina: -10, stat: "technique", talks: ["ch5_dubai_alley", "ch5_dubai_alley_b", "ch5_dubai_alley_c"],
     // 小会話を一通り読んだ後の、店員に一台を渡す通いの続き（chapters/visit-chains.js）が読める時に「！」
@@ -70,7 +76,7 @@ export const DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_CREEK_WALK, id: "ch5_dubai_creek", walk: true, label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch5_dubai_shop", kind: "shop", area: "街の中心", theme: "shop", glyph: "卸",
-    preview: "bg_fookah_dubai", desc: "日本で出た葉が全部そろう（時間は使わない）。" }),
+    preview: "bg_fookah_dubai", desc: "現地の葉と、日本で出た葉がそろう（時間は使わない）。" }),
   spot({ id: "ch5_dubai_guest", label: "客間", area: "シェイクの屋敷の二階", x: 8, y: 60, theme: "rest", glyph: "休", preview: RESIDENCE_BG,
     stamina: 55, desc: "屋敷の客間で休む。体力が大きく戻る。" }),
   // 心得の盤の内省（SPEC 2.8）: 第4章と同じ風の回廊モスク。灯せる火種がある時だけ地図に出す（ch5-daily.js）。時間は使わない。
@@ -159,7 +165,7 @@ const SCENES = DUBAI_SPOTS.flatMap(entry => entry.talks || [])
     CAMEL_AGAIN.scene, CAMEL_PHOTO.scene, DUNES_AGAIN.scene, CH5_CAMEL_MEET.scene, NOOR_CAFE_AGAIN, ...Object.values(CH5_NOOR_SCENES),
     ...Object.values(NOOR_LOVER_SCENES), "ch5_noor_dunes_cheese", "ch5_noor_dunes_honey",
     ...CH5_NOOR_CAFE_CHATS, ...CH5_NOOR_DESK_CHATS]);
-const CH4_SCENES = ["ch4_creek_walk_day", "ch4_creek_walk_night"];
+const CH4_SCENES = ["ch4_creek_walk_day", "ch4_creek_walk_night", ...CAFE_TASTE_IDS];
 // クリーク沿いは第4章と同じ場面を、同じ順番の続きから読む（SPV03）
 
 let loading = null;
@@ -208,9 +214,12 @@ export const dubaiHostAway = (spot, value = state) => {
 };
 
 /** ドバイの行き先と「ドバイへ」の処理。対象外の行き先は null（日常ループの通常の処理へ）。 */
-export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilActionEnds } = {}) {
+export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilActionEnds, work } = {}) {
   if (spot.id !== TO_DUBAI_SPOT.id && spot.region !== DUBAI) return null;
   const owner = state;
+  if (spot.id === LANTERN && (owner.chapter !== 5 || !inDubai(owner) || owner.flags._ch5?.part !== "free"
+    || owner.visitedDay?.[LANTERN] === owner.day)) return unused;
+  if (work) return spot.id === LANTERN ? runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds }) : unused;
   if (spot.id === TO_DUBAI_SPOT.id && owner.flags._ch2_region !== "tokyo") return unused;
   if (spot.id === "ch5_dubai_home" && !inDubai(owner)) return unused;
   // 外出中の本人には本人の行き先では会えない。会話・段階・締めくくり・好感度は進めず、行動も使わない（#5578）
@@ -239,6 +248,17 @@ export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilAction
   if (spot.id === "ch5_dubai_shop") {
     await openShop({ branch: "dubai" }); // 時間は使わない
     return unused;
+  }
+  if (spot.id === LANTERN) {
+    // クリークと同じファイルの味わいだけを読む。第4章の大会や宿の話は繰り返さない。
+    if (spendableMoney(owner) < spot.cost) { toast("お金が足りない", { se: "error" }); return unused; }
+    if ((staminaGuard && !await staminaGuard(spot.stamina)) || state !== owner) return unused;
+    holdSaveUntilActionEnds?.();
+    if (!await orderAtCafe(spot, owner) || state !== owner) return unused;
+    addMoney(-spot.cost, { shishaShop: true });
+    addStamina(spot.stamina);
+    earnStat(spot.stat, 4);
+    return { used: true, exerted: true };
   }
   if (spot.id === "ch5_dubai_guest") {
     const turn = quietTurn(spot.id, REST_SCENES);
@@ -332,6 +352,9 @@ export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id] && !dubaiHostAway(s
 
 /** 体力を使う通常の市場・路地裏は場所で精算。屋敷では不在時と体力を使わない締めくくりを除き、人物で精算する。 */
 export function dubaiMapSpot(spot) {
+  if (spot.id === LANTERN) {
+    return Object.freeze({ ...spot, workShift: dubaiCafeWorkShift(), visitTarget: { key: spot.id, place: spot.id } });
+  }
   const bond = BOND_PLACE[spot.id];
   if (bond) {
     const skip = dubaiHostAway(spot) || finaleAtVisit(bond.who);

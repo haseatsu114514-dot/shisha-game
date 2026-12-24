@@ -11,9 +11,9 @@ import { spendableMoney } from "../core/travel-budget.js";
 // Dr.fookah（問屋街の卸直営店）。フレーバー・機材の売り買いは時間を使わない。
 // 2階のショールーム（凛想）へ上がると1行動使う。
 import { CITY_BACKGROUNDS } from "../core/city-locations.js";
-import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME, DUBAI_SHOP_NAME, tokyoShopFlavors } from "./shop-catalogs.js";
+import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME, DUBAI_LOCAL_FLAVORS, DUBAI_SHOP_NAME, tokyoShopFlavors } from "./shop-catalogs.js";
 import { el as dom, yen, sleep } from "../core/util.js";
-import { shopText, shopProductName, shopListName, groupShopFlavors } from "./shop-display.js";
+import { shopText, shopProductName, shopListName, groupShopFlavors, flavorAttribute } from "./shop-display.js";
 import { DB, bgUrl, img } from "../core/data.js";
 import { makingArtwork } from "../core/making-art.js";
 import { TABLETOP_STAND, TOURNAMENT_STAND } from "../core/scene-art.js";
@@ -46,22 +46,23 @@ export { flavorPackageArt } from "./shop-product-art.js";
 export const SHOP_FLAVORS = [
   "mint", "double_apple", "blueberry", "strawberry", "vanilla", "pineapple", "coconut", "mango",
   "lemon", "peach", "orange", "grape", "melon", "watermelon", "banana", "cinnamon", "rose", "lychee",
-  "cardamom", "lavender", "cola", "raspberry", "gum_cinnamon", "bombshell", "white_musk",
+  "cardamom", "lavender", "cola", "raspberry", "gum_cinnamon", "bombshell", "cotton_candy",
   // みんとの新作「ミント×グレープフルーツ、仕上げに蜂蜜」を自分でも組める
   "grapefruit", "honey",
+  // エキストラ募集の推しフレーバー（AIU34）。店ごとの内訳は shop-catalogs.js も
+  "lemongrass",
+  // リラックスの葉を各章に置く（AIU38）
+  "chamomile",
 ];
-/** 第4章ドバイ店: 地元・柚ヶ谷・東京の各店で扱ってきた葉を全部（発売章の絞り込みは店頭で行う） */
-export const DUBAI_FLAVORS = [...new Set([...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS])];
+/** 第4章ドバイ店: 現地で初めて買える葉と、地元・柚ヶ谷・東京の各店で扱ってきた葉を全部（発売章の絞り込みは店頭で行う） */
+export const DUBAI_FLAVORS = [...new Set([...DUBAI_LOCAL_FLAVORS, ...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS])];
 /** 店頭には発売済みの販売品だけを並べる。持ち越しの在庫や支給品はそのまま使える。 */
 export function releasedFlavor(id, chapter = state?.chapter) {
   const flavor = DB.flavorById[id];
   return !!flavor && !flavor.not_for_sale && (flavor.chapter_min || 1) <= (chapter || 1);
 }
-// 属性は4属性が正（#5331・#5048）。flavors.json の category 5値は内部データのまま残し、
-// 表示と絞り込みは本編の系統（looks/vertical/craft/mix.js の categoryFamily と同じ対応）へ束ねる。
-const CAT_FAMILY = { fruit: "fruit", sweet: "sweet", cooling: "fresh", spice: "fresh", floral: "deep" };
 const CAT_LABEL = { fruit: "フルーティ", sweet: "スイート", fresh: "刺激", deep: "リラックス" };
-const flavorFamily = (flavor) => CAT_FAMILY[flavor?.category];
+const flavorFamily = flavorAttribute;
 const TYPE_LABEL = { bowl: "ボウル", hms: "HMD", charcoal: "炭", homeware: "シーシャ台" };
 const newShopBackdrop = item => item.type === "homeware" && !ownsSkin(state, item.id) && rigBackdropName(item.id);
 export { RIO_AWAY_DAY };
@@ -223,7 +224,7 @@ export async function openShop(opts = {}) {
     // 「お金の使い道としてドクターフーカーくじを各地で」）。くじは店ごとに1種類で、ドバイ店は特注台くじ（KJ11）。
     if (![4, 5].includes(state.chapter)) return null;
     return openCounter({ flavorIds: DUBAI_FLAVORS, stockChapter: 4, shopName: DUBAI_SHOP_NAME,
-      subtitle: "日本で出た葉がそろう", background: bgUrl("bg_fookah_dubai"), branded: true, kujiShop: "dubai" });
+      subtitle: "現地の葉と、日本で出た葉", background: bgUrl("bg_fookah_dubai"), branded: true, kujiShop: "dubai" });
   }
   if (opts.branch === "widehanga") {
     if (state.chapter < 2) return null;

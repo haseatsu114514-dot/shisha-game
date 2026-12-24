@@ -1,6 +1,7 @@
 // Production DAY4–13 calendar: real rest inputs, story checkpoints, reload and failure recovery.
 import assert from 'node:assert/strict';
 import { suite, assertFits } from './support.mjs';
+import { onlyPart } from './part.mjs';
 import { travelToCity } from './station_helpers.mjs';
 const t = id => `[data-test="${id}"]`;
 const map = '[data-destination-selection]:not(.done)';
@@ -99,6 +100,7 @@ async function reload(page) {
 
 }
 await suite('ch2-story', async check => {
+  check = onlyPart(check); // 長い2つ（DAY4〜前夜・入口〜大会後）が別の組になる順に並べてある
   for (const touch of [true]) await check(`day9-yuzugaya-tasting-night-${touch ? 'touch' : 'pc'}`, async page => {
     await seed(page, { day: 9, slot: 2, pause: 'remake_ch2_ageha_tasting' });
     await page.waitForFunction(() => window.__storyTrace.includes('remake_ch2_ageha_tasting'));
@@ -236,21 +238,6 @@ await suite('ch2-story', async check => {
     bad = false; await page.locator(t('ch2-main-retry')).click(); await atMap(page, 4, 0);
     const s = await state(page); assert.equal(s.money, before.money); assert.deepEqual(s.stats, before.stats);
   });
-  await check('legacy-volk-records-kept-without-chapter2-entrance', async page => {
-    await seed(page, { legacyVolk: true }); await atMap(page, 4, 0);
-    await travelToCity(page,'widehanga');
-    assert.equal(await page.locator('.spot-pin[data-test^="pin-ch2_"]').count(), 6);
-    assert.deepEqual((await page.locator('.spot-pin').evaluateAll(nodes=>nodes.map(n=>n.dataset.test))).sort(),
-      ['pin-ch2_ageha','pin-ch2_kumicho','pin-ch2_rei','pin-ch2_shop','pin-ch2_c_station','pin-ch2_tournament_hall','station-open'].sort());
-    assert.equal(await page.locator(t('pin-ch2_volk')).count(), 0);
-    assert.equal(await page.locator(t('pin-trpg_bar')).count(), 0, 'TRPG bar waits for クラウド introduction');
-    const logos = await page.locator('.store-logo img').evaluateAll(async imgs => {
-      await Promise.all(imgs.map(i => i.decode())); return imgs.map(i => i.naturalWidth);
-    }); assert.equal(logos.length, 5); assert(logos.every(width => width > 0), "All five adopted store logos must decode");
-    await reload(page); await page.locator(map).waitFor();
-    const s = await state(page); assert.equal(s.visits.volk, 2); assert.equal(s.affinity.volk, 12); assert(s.met.volk);
-    assert.equal(await page.locator(t('pin-ch2_volk')).count(), 0);
-  });
   // #1262: 同じセーブで第2章入口(DAY2)→前夜→大会→大会後を通す。途中に実LOADを1回挟み、前提フラグは注入しない。
   await check('entrance-through-tournament-and-aftermath-same-save', async page => {
     const dt = name => `[data-test="${name}"]`, ct = name => t(`ch2-tournament-${name}`);
@@ -346,4 +333,19 @@ await suite('ch2-story', async check => {
     assert.equal(resumed.flags._ch2_tournament.history.length, 1); assert.equal(resumed.phase, 'cleared');
     for (const key of ['money', 'stats', 'statXp', 'flavorStock', 'affinity', 'lovers', 'met', 'contacts']) assert.deepEqual(resumed[key], after[key], key);
   }, { reducedMotion: 'reduce' });
+  await check('legacy-volk-records-kept-without-chapter2-entrance', async page => {
+    await seed(page, { legacyVolk: true }); await atMap(page, 4, 0);
+    await travelToCity(page,'widehanga');
+    assert.equal(await page.locator('.spot-pin[data-test^="pin-ch2_"]').count(), 6);
+    assert.deepEqual((await page.locator('.spot-pin').evaluateAll(nodes=>nodes.map(n=>n.dataset.test))).sort(),
+      ['pin-ch2_ageha','pin-ch2_kumicho','pin-ch2_rei','pin-ch2_shop','pin-ch2_c_station','pin-ch2_tournament_hall','station-open'].sort());
+    assert.equal(await page.locator(t('pin-ch2_volk')).count(), 0);
+    assert.equal(await page.locator(t('pin-trpg_bar')).count(), 0, 'TRPG bar waits for クラウド introduction');
+    const logos = await page.locator('.store-logo img').evaluateAll(async imgs => {
+      await Promise.all(imgs.map(i => i.decode())); return imgs.map(i => i.naturalWidth);
+    }); assert.equal(logos.length, 5); assert(logos.every(width => width > 0), "All five adopted store logos must decode");
+    await reload(page); await page.locator(map).waitFor();
+    const s = await state(page); assert.equal(s.visits.volk, 2); assert.equal(s.affinity.volk, 12); assert(s.met.volk);
+    assert.equal(await page.locator(t('pin-ch2_volk')).count(), 0);
+  });
 });

@@ -263,7 +263,7 @@ await suite("ui-themes-preview", async check => {
     const gate=new Promise(resolve=>{release=resolve;});
     const started=new Promise(resolve=>{requested=resolve;});
     // 本文のゴシックが届くまで、仮の書体でページ分けや文字送りを始めない。
-    await page.route('**/NotoSansJP-Medium.woff2*',async route=>{requested();await gate;await route.continue();});
+    await page.route('**/NotoSansJP-Core.woff2*',async route=>{requested();await gate;await route.continue();});
     try {
       await page.reload({waitUntil:"domcontentloaded"});
       await Promise.race([started,new Promise((_,reject)=>setTimeout(()=>reject(new Error("Reading font was not preloaded")),3000))]);

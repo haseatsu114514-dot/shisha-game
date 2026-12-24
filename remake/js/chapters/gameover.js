@@ -2,7 +2,6 @@
 // 2026-11-07 オーナー決定（#2524）: 台本は前バージョンに戻し、立ち絵だけ新バージョンにする。
 // 縦画面の既定は灯火。漫画版の操作と台詞を使い、continue-looks.js が演出を足す。
 // 台詞は敗因・順位・弱点で差し替えない（どの負け方でも同じ台本）。出演者はスミさんか成立済みの恋人（continue-lovers.js）。
-// タイムラインと音声を分離し、後から録音音声・口パク素材に差し替えられる。
 import { prepareContinueScript, normalizeContinueContext } from "./continue-context.js";
 import { state } from "../core/state.js";
 import { on } from "../core/bus.js";
@@ -18,11 +17,9 @@ import { retryAssistOptions } from "./retry-assist.js";
 // at = 開始からの秒数。全体の台詞表示は約20秒。テロップは1キュー1行（全角22字以内）に小分けする。
 // 縦の灯火は各行の直後に follow を続ける。at と short は旧版プレビューの表示時刻・短縮行。
 // reactions の text も1行ずつの配列で、順に表示する。
-// audio: 完成した合成音声を置く場合だけ ../assets/audio/voice/continue/... を指定。
-// cues のタイミングは完成音声の実測に合わせて調整可能。
 export const SUMI_CONTINUE_SCRIPTS = [
   {
-    id: "together", title: "共同責任", duration: 20, audio: null, short: [2, 3, 5, 6],
+    id: "together", title: "共同責任", duration: 20, short: [2, 3, 5, 6],
     reactions: {
       retry: { text: ["よし。トング持て。一緒に戻るぞ！"], faces: ["surprise", "smile"], effect: "rally", word: "最後まで付き合うぞ！" },
       quit: { text: ["……おう。今日はここまでだ。お疲れ"], faces: ["surprise", "normal"], effect: "farewell", word: "お疲れ" },
@@ -51,7 +48,7 @@ export const SUMI_CONTINUE_SCRIPTS = [
     ],
   },
   {
-    id: "disaster", title: "世界の終わり", duration: 20, audio: null, short: [2, 3, 5, 6],
+    id: "disaster", title: "世界の終わり", duration: 20, short: [2, 3, 5, 6],
     reactions: {
       retry: { text: ["よし、カルダモン絶滅回避だ！"], faces: ["surprise", "smile"], effect: "rally", word: "カルダモン絶滅回避！" },
       quit: { text: ["……新聞は休刊だ。よくやったな"], faces: ["surprise", "normal"], effect: "farewell", word: "よく頑張ったな" },
@@ -80,7 +77,7 @@ export const SUMI_CONTINUE_SCRIPTS = [
     ],
   },
   {
-    id: "meeting", title: "反対多数", duration: 20, audio: null, short: [2, 3, 5, 6],
+    id: "meeting", title: "反対多数", duration: 20, short: [2, 3, 5, 6],
     reactions: {
       retry: { text: ["可決ッ！ では、俺たちの大会へ！"], faces: ["surprise", "smile"], effect: "vote", word: "全会一致ッ！！" },
       quit: { text: ["……本日は閉会。お疲れ、はじめ"], faces: ["surprise", "normal"], effect: "farewell", word: "お疲れ、はじめ" },

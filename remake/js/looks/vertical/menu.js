@@ -113,11 +113,11 @@ export function createMenuScene(frame) {
       }
       sig = next;
       pick = Math.max(0, list.findIndex(usable));
-      // 参加票は本文と一緒に収める。地図の仕事選び・専用カード・タイトルはそれぞれの組版を保つ。
+      // 参加票は本文と一緒に収める。地図の仕事選び・専用カードはそれぞれの組版を保つ。
       const detail = details?.();
       const ticket = detail?.classList.contains("participation-ticket");
-      const prompt = menu.kind === "dialog" && (words.lead || renderLead)
-        && !card && (!details || ticket) && document.body.dataset.screen !== "title";
+      const prompt = menu.kind === "dialog" && (words.lead || renderLead || document.body.dataset.screen === "title")
+        && !card && (!details || ticket);
       if (prompt) frame.root.dataset.prompt = ticket ? "ticket" : list.length === 2 ? "confirm" : "choice";
       else delete frame.root.dataset.prompt;
       name.replaceChildren(el("b", { text: words.title }));

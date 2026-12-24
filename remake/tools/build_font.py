@@ -10,6 +10,8 @@
                 いずれも SIL OFL 1.1）
 
 起動用の部分書体だけを作り直す: python3 remake/tools/build_font.py --title
+最初の場面と地図の部分書体だけを作り直す: python3 remake/tools/build_font.py --core
+  （CSS の unicode-range も書き直すので、続けて build_css_bundles.py を流す）
 
 収録する文字 = 同梱済みサブセットが持っていた字種（安全集合として引き継ぐ）
                ＋ data/ と remake/ に実際に出てくる全文字。
@@ -17,9 +19,10 @@ Noto Sans JP が持たない字（キリル文字など、ヴォルクのロシ�
 以前の本文フォントだった Zen Kaku Gothic New から字形を補い、別ファイルの
 補完フェイスとして CSS の unicode-range で割り当てる
 （端末のフォールバックに頼ると機種で見た目が変わるため）。
-本文と起動用の Medium はファイル名を保ち、字形は 600 に固定する。
-通常UIの過去の 400・500 指定でも同じ太さになる。Bold は 600〜900 の範囲を残す。
+Bold は 600〜900 の範囲を残し、本編では全部の太さをこれで受ける（400・500 の指定は 600 で出る）。
+Medium は字形を 600 に固定した版で、起動用の Title-Medium の元と、道具・見本のページで使う。
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -110,6 +113,85 @@ def build_title_fonts():
         fixed.unlink(missing_ok=True)
 
 
+# 最初の場面（コールドオープンと第1章の幕開け）と、どの章でも「つづきから」で最初に出る地図の字。
+OPENING = ("ch1_cold_open", "ch1_opening")
+MAP_SOURCES = [
+    "js/daily/spots.js", "js/daily/map.js", "js/daily/map-reveals.js", "js/daily/spot-access.js", "js/daily/spot-people.js",
+    "js/chapters/ch2-city-data.js", "js/chapters/ch3-map.js", "js/chapters/ch3-map-model.js", "js/chapters/ch4-map-model.js",
+    "js/looks/vertical/map.js", "js/looks/vertical/hud.js", "js/looks/vertical/frame.js",
+]
+SCREEN_SOURCES = MAP_SOURCES + [
+    "js/daily/hud.js", "js/daily/spot-hours.js", "js/daily/station-travel.js", "js/daily/weather.js", "js/daily/calendar.js",
+    "js/core/ui.js", "js/core/loading.js", "js/vn/engine.js",
+]
+# 半角カナの濁点・半濁点（U+FF9E・FF9F）は前の字と1組で描かれるので、分けると端末の書体になる。半角カナごと入れる。
+KANA_AND_SIGNS = set(range(0x20, 0x7F)) | set(range(0x3000, 0x3100)) | set(range(0xFF01, 0xFFA0)) | set(map(
+    ord, "¥·×÷‐–—―‘’“”•‥…※‹›℃←↑→↓↔−①②③④⑤⑥ⓘ─━▱■□▲△▶▷▼▽◀◆◇○◎●★☆⚠♡♥♪￥"))
+
+
+def json_text(value):
+    """JSON の値に出てくる文字を全部つなげる。"""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        value = value.values()
+    return "".join(map(json_text, value)) if isinstance(value, (list, type({}.values()))) else ""
+
+
+def css_ranges(codes, invert=False):
+    """文字コードの集合を unicode-range の書き方にする。invert は、それ以外の全部。"""
+    runs = []
+    for code in sorted(codes):
+        if runs and code == runs[-1][1] + 1:
+            runs[-1][1] = code
+        else:
+            runs.append([code, code])
+    if invert:
+        edges = [-1, *(c for run in runs for c in run), 0x110000]
+        runs = [[edges[i] + 1, edges[i + 1] - 1] for i in range(0, len(edges), 2) if edges[i] + 1 < edges[i + 1]]
+    return ",".join(f"U+{a:X}" if a == b else f"U+{a:X}-{b:X}" for a, b in runs)
+
+
+def set_unicode_range(css_name, family, font_file, ranges):
+    """CSS の @font-face（family と font_file が合う1つ）の unicode-range を書き替える。"""
+    path = OUT.parent / "css" / css_name
+    css = path.read_text(encoding="utf-8")
+    hits = [m for m in re.finditer(r"@font-face\s*\{[^}]*\}", css) if family in m[0] and f"/{font_file}?" in m[0]]
+    if len(hits) != 1:
+        raise SystemExit(f"{css_name}: {family} の {font_file} の @font-face が {len(hits)} 個ある")
+    rule = re.sub(r"unicode-range:[^;]*;", f"unicode-range: {ranges};", hits[0][0])
+    path.write_text(css[:hits[0].start()] + rule + css[hits[0].end():], encoding="utf-8")
+
+
+def build_core_fonts():
+    """会話と地図の書体（1つ約700KB）を、最初の場面と地図で要る字だけの小さい書体と、全部入りに分けて割り当てる。
+
+    遅い回線では、全部入りが届くまで最初の台詞と地図の字が出なかった（#6012）。小さい方に無い字が画面に出る時だけ
+    全部入りも読む（残りは core/vn-fonts.js が裏で読む）。台詞や地名を足した後に作り直さなくても、字は欠けない。遅くなるだけ。
+    """
+    read = lambda paths: "".join(shown_text((OUT.parent / rel).read_text(encoding="utf-8")) for rel in paths)
+    scenes = {}
+    for path in (ROOT / "data" / "dialogue").glob("*.json"):
+        for scene in json.loads(path.read_text(encoding="utf-8")).get("dialogues", []):
+            scenes[scene["dialogue_id"]] = scene["lines"]
+    opening = json_text([[line.get("text") for line in scenes[name]] for name in OPENING])
+    poems = json_text([[line.get("text") for line in lines] for name, lines in scenes.items() if name.startswith("poem_ch")])
+    names = "".join(c["name"] for c in json.loads((ROOT / "data" / "characters.json").read_text(encoding="utf-8")))
+    jobs = [
+        ("base.css", "Suien Gothic", "NotoSansJP-Bold.woff2", "NotoSansJP-Core.woff2", names + opening + read(SCREEN_SOURCES)),
+        ("vn-lounge.css", "Suien Name", "ZenOldMincho-Name-Bold.woff2", "ZenOldMincho-Name-Core.woff2", names + read(MAP_SOURCES)),
+        ("vn-composition.css", "Suien Blue Mincho", "ZenOldMincho-Blue-Regular.woff2", "ZenOldMincho-Poem.woff2",
+         poems + "日当合計円"),  # 給料袋の合計（tonari-floor.css）
+    ]
+    for css_name, family, whole, core, text in jobs:
+        available = set(TTFont(str(OUT / whole)).getBestCmap())
+        codes = (set(map(ord, text)) | KANA_AND_SIGNS) & available
+        subset_font(OUT / whole, codes, OUT / core)
+        set_unicode_range(css_name, family, whole, css_ranges(codes, invert=True))
+        set_unicode_range(css_name, family, core, css_ranges(codes))
+        print(f"{core}: {len(codes)} 字 {(OUT / core).stat().st_size // 1024} KB")
+
+
 def main():
     src = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     base_unicodes = {ord(c) for c in used_chars()} | set(SUPPLEMENT)
@@ -160,6 +242,10 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["--title"]:
+    only = sys.argv[1] if sys.argv[1:] in (["--title"], ["--core"]) else ""
+    if not only:
         main()
-    build_title_fonts()
+    if only != "--core":
+        build_title_fonts()
+    if only != "--title":
+        build_core_fonts()

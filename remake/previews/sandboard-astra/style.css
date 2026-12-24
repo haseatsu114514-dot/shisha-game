@@ -92,7 +92,7 @@ canvas,section,.pit:before,#play:before{position:absolute;inset:0;width:100%;hei
 /* 結果の「砂丘を下りる」は文字が長いので、左の「メニュー」を細くして帯の内側に収める */
 .screen-results .pair .slab:first-child{flex:.62}
 .panel>.primary{height:6rem;font-size:2.15rem;margin-bottom:.5rem}
-.screen-guide .panel{max-height:calc(100% - 1rem);grid-template-rows:auto auto minmax(0,1fr) auto}
+:is(.screen-guide,.screen-pause-guide) .panel{max-height:calc(100% - 1rem);grid-template-rows:auto auto minmax(0,1fr) auto}
 .guide{overflow-y:auto;touch-action:pan-y;text-align:left;line-height:1.5;font-size:1.48rem;color:#f6f1fa}
 .guide img{width:6rem;height:6rem;margin-right:.8rem;background:var(--lilac)}
 .guide b{display:block;color:var(--yellow);font-size:1.6rem}

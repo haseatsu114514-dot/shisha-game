@@ -140,15 +140,23 @@ await suite("smoke-breath", async (check) => {
     assert.ok(place && place.scene === "pull", `吸い出しの絵が出ていて、口元が分かる（${JSON.stringify(place)}）`);
     assert.ok(place.x > .03 && place.x < place.right - .1 && place.y > place.top + .2 && place.y < place.bottom - .1, `口元は作業風景の窓の中（${JSON.stringify(place)}）`);
     const peak = async (opts) => {
-      await page.evaluate((opts) => { window.fxdone = false; fxmod.exhale(document.querySelector(".bench"), opts).then(() => { window.fxdone = true; }); }, opts);
+      await page.evaluate((opts) => {
+        window.fxdone = false;
+        // 房の大きさと速さは乱数で変わる。出来による差だけを比べるため、どちらの煙も同じ乱数列で吐かせる
+        const random = Math.random;
+        let seed = 1;
+        Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        try { fxmod.exhale(document.querySelector(".bench"), opts).then(() => { window.fxdone = true; }); }
+        finally { Math.random = random; }
+      }, opts);
       await page.locator(SMOKE).waitFor({ state: "attached" });
       const quality = await page.evaluate((sel) => document.querySelector(sel).dataset.quality, SMOKE);
       await waitSmoke(page, SMOKE, 60);
       const first = await smokeOf(page, SMOKE);
-      // 出ている間の、いちばん多い量と、広がった範囲
+      // 出てから晴れるまでの、いちばん多い量と、広がった範囲
       const spread = await page.evaluate(async (sel) => {
         const out = { most: 0, right: 0, bottom: 0, top: 1 };
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 80; i++) {
           const c = document.querySelector(sel);
           if (!c) break;
           const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;

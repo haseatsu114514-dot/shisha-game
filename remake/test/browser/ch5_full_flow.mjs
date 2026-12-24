@@ -4,7 +4,8 @@
 // →真エンドを確定するスタッフロール→タイトル復帰までを、
 // 1本のセーブで実UI・実saveだけで通す。自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, checkMapActionLayout, pickMapPin, suite } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 import { seedChapterFive } from "./look_chapter_seeds.mjs";
 import { readTenYears } from "./ten_years.mjs";
 import { travelToCity, stationFares } from "./station_helpers.mjs";
@@ -128,6 +129,7 @@ const watchArrival = page => page.evaluateHandle(async () => {
 const isSendoff = text => text === "……確かめて、きてください。どっちになっても、私、明日もここで作るので";
 
 await suite("ch5-full-flow", async check => {
+  check = onlyPart(check);
   for (const [width, height, action] of [[390, 844, "retry"], [320, 568, "later"]]) {
     await check(`cold-booked-date-${action}`, async page => {
       await seedChapterFive(page);
@@ -1276,6 +1278,51 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.flags._ch5_dubai_ticket, false);
   });
 
+  await check("chapter-five-dubai-lantern-shift", async page => {
+    page.setDefaultTimeout(30000);
+    await seedChapterFive(page);
+    await page.evaluate(async () => {
+      const { state, save } = await import("./js/core/state.js");
+      Object.assign(state, { day: 56, money: 0 });
+      Object.assign(state.flags, { _ch2_region: "dubai", _ch5_dubai_guest: true, _ch5_dubai_flights: 1,
+        _ch4_sheikh_revealed: true, _morning_56: true });
+      save();
+    });
+    const pin = "ch5_dubai_cafe";
+    const work = page.locator(dt("vt-work"));
+    await loadSlot(page);
+    await pickMapPin(page, pin);
+    // 幅 320 の「カフェ・ランタン」は余りが 1px 弱。店名の書体が届く前は代わりの書体で組まれ、その間だけ「…」が付く。
+    await page.evaluate(() => document.fonts.ready);
+    await checkMapActionLayout(page, pin, "vt-work");
+    assert(await page.locator(dt("vt-a")).isDisabled(), "一台分を持っていない");
+    await work.tap();
+    assert.match(await page.locator(".vt-work-ticket").innerText(), /24,000円/);
+    await page.locator(dt("vt-work-cancel")).tap();
+    const before = await get(page);
+    assert.deepEqual([before.day, before.slot, before.money, before.stamina, before.flags._dubai_floor], [56, 0, 0, 100, undefined]);
+    await work.tap();
+    await page.locator(dt("vt-work-start")).tap();
+    await page.waitForFunction(() => window.__remake.state.day === 57);
+    await page.locator(dt("vt-pin-" + pin)).waitFor();
+    const after = await get(page);
+    assert.deepEqual([after.slot, after.flags._ch2_region, after.flags._dubai_floor.nights,
+      after.visitedDay.dubai_cafe_shift, after.flags._shift_through_night], [0, "dubai", 1, 56, 56]);
+    assert(after.money >= 24000 && after.stamina < before.stamina);
+    await loadSlot(page);
+    await pickMapPin(page, pin);
+    assert.equal((await get(page)).money, after.money, "再開で日当を重ねない");
+    await page.locator(dt("vt-a")).tap();
+    await page.locator(dt("vt-cafe-order-grape_mint")).tap();
+    await page.waitForFunction(() => window.__remake.state.slot === 1);
+    await pickMapPin(page, pin);
+    const customer = await get(page);
+    assert.deepEqual([customer.money, customer.flags._ch4_cafe_orders, customer.flags._dubai_floor.nights],
+      [after.money - 3000, { grape_mint: 1 }, 1], "客の来店は一台分・1コマだけ");
+    assert(await work.isDisabled(), "夜からは働けない");
+  }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
   // 第5章のドバイで、第4章のラクダレース場・カフェ・オアシス・砂丘の続きに入る（2026-11-07 オーナー決定「第4章を飛ばしたプレイヤーも、
   // 第5章側で前提を補ってルートに入れる」で、#2708 の「第4章で遊んだ人だけ」をやめた）。第4章で知り合っただけなら、店先とカフェで会い直す。
   // 最初の日だけ再会の場面を読む。記録・1日1回・昼の枠・ツアー代は第4章と同じ。なる（地元にいる）は砂丘に来ない。
@@ -1922,7 +1969,7 @@ await suite("ch5-full-flow", async check => {
     const lines = await readLines();
     const order = ["三ヶ月目に決めた名前は、もう書けなかった。あれは、俺ひとりの城の名前だった。",
       "スミさん。tonariって、どうしてこの名前なんですか", "客の隣に座れる店にしたかった……それだけだ",
-      "別の日。閉店後、栞さんの部屋で遅い夕飯を作った。", "返事を聞きながら、もう一つボウルを出す。",
+      "別の日。閉店後、栞さんの部屋で遅い夕飯を作った。", "返事を聞きながら、もう一つハガルを出す。",
       "閉店の少し前。いつもの鉄仮面さんが、奥まった席にやってきた。",
       "客が帰ったあと、カウンターのいちばん古いトロフィーを拭いた。",
       "戸締まり、頼める？ 明日の朝、返して",
