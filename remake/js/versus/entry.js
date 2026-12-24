@@ -40,9 +40,21 @@ function sound(name) {
   effect.play().catch(() => {}); // 消音や再生制限で選択を止めない。
 }
 const title = root.querySelector(".sv-title");
+const sizes = root.querySelector(".sv-size");
+let cardAtTitle;
+function returnToTitle() {
+  // 選んだ絵柄と印刷済みの画像を、このタイトル滞在中だけ持つ。
+  const sheet = root.querySelector(".sv-card");
+  if (sheet?.querySelector("canvas")) cardAtTitle = { sheet, progress };
+  // 要素と同じページを使い続け、全画面と表示設定、保存不可の端末での手元の記録を保つ。
+  show(title, sizes);
+  resumeLabel();
+  window.addEventListener("storage", resumeLabel);
+  title.focus({ preventScroll: true });
+}
 function resumeLabel() {
   if (!title.isConnected || title.dataset.start === "pending") return;
-  progress = loadProgress();
+  if (!timer.sync()) progress = loadProgress();
   const clear = progress.defeated.includes(FINAL.id);
   const label = clear ? "記念カードを見る" : progress.xp ? "つづきから" : "TAP TO START";
   const start = title.querySelector(".sv-start");
@@ -54,8 +66,16 @@ resumeLabel();
 window.addEventListener("storage", resumeLabel);
 title.onclick = () => {
   window.removeEventListener("storage", resumeLabel);
-  progress = loadProgress();
+  delete title.dataset.start;
+  if (!timer.sync()) progress = loadProgress();
   sound("confirm");
+  const previous = cardAtTitle;
+  cardAtTitle = null;
+  if (previous?.progress === progress) {
+    show(previous.sheet);
+    previous.sheet.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    return;
+  }
   choose();
 };
 title.focus({ preventScroll: true });
@@ -304,9 +324,55 @@ function nextTip(rival, { won, failed, tip }) {
   return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
 }
 
-function result(rival, match, prev, saved, game, still) {
-  const { won, runoff, score, grade, playerVotes, rivalVotes, failed } = match;
+// その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
+function scorePanel(rival, match, game) {
+  const { ballots, playerVotes, rivalVotes, runoff, failed, score, grade } = match;
   const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
+  const tally = playerVotes + " − " + rivalVotes;
+  const panel = el("button.sv-score", {
+    type: "button", "aria-haspopup": "dialog", onclick: openReport,
+  }, [
+    el("span", "はじめ"), el("b", tally), el("span", rival.name),
+    el("span.sv-quality", [
+      el("span", [
+        runoff && el("small", "決選ルーレット"),
+        failure || "一台の出来　",
+        !failure && el("b", Number(score.toFixed(1)) + "点"),
+        !failure && grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
+      ]),
+      !failure && el("img", { src: `img/ui/craft-rank/rank-${grade}.webp`, alt: "ランク " + grade }),
+    ]),
+    el("strong", "投票を見る"),
+  ]);
+  function openReport() {
+    sound("cursor");
+    const list = el("ol", ballots.map(vote => {
+      const pick = vote.winner === "hajime" ? "はじめ" : rival.name;
+      const icon = game.ballotIcon(rival, vote);
+      return el("li", { style: { "--ink": vote.color } }, [
+        el("span.sv-icon", [el("img", {
+          src: icon, alt: "", class: icon.includes("/mob/") ? "vs-regular" : "sv-guest",
+        })]),
+        el("b", vote.name),
+        el("strong", { text: vote.winner ? pick + "に1票" : "見送り", dataset: { pick: vote.winner || "hold" } }),
+        el("p", vote.line),
+      ]);
+    }));
+    const report = el("dialog.sv-report", { "aria-label": "投票の内訳", onclose: () => {
+      report.remove();
+      panel.focus({ preventScroll: true });
+    } }, [
+      el("header", [el("span", "はじめ"), el("b", tally), el("span", rival.name)]),
+      list, action("結果に戻る", () => report.close(), "sv-back"),
+    ]);
+    panel.parentElement.append(report);
+    report.showModal();
+  }
+  return panel;
+}
+
+function result(rival, match, prev, saved, game, still) {
+  const { won } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
   const help = !won && assistLevel(progress);
@@ -326,17 +392,7 @@ function result(rival, match, prev, saved, game, still) {
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       el("img", { src: art(winner).portrait, alt: "" }), el("h1", won ? "勝利" : "敗北"),
     ]),
-    el("div.sv-score", [
-      el("span", "はじめ"), el("b", playerVotes + " − " + rivalVotes), el("span", rival.name),
-    ]),
-    el("div.sv-quality", [
-      runoff && el("small", "決選ルーレット"),
-      failure ? failure : el("span", [
-        "一台の出来　", el("b", Number(score.toFixed(1)) + "点"),
-        grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
-      ]),
-      !failure && el("img", { src: `img/ui/craft-rank/rank-${grade}.webp`, alt: "ランク " + grade }),
-    ]),
+    scorePanel(rival, match, game),
     won && rival.reward && el("div.sv-prize", [
       game.flavorPackageArt(rival.reward, 55, { fallback: () => document.createDocumentFragment() }),
       el("div", [el("small", rival.name + "の得意な味を手に入れた！"), el("strong", FLAVORS[rival.reward])]),
@@ -387,7 +443,7 @@ async function finish() {
       if (await timer.save(next) === null) return changedElsewhere();
       progress = next;
       choose();
-    }, sound));
+    }, sound, returnToTitle));
   } catch (error) { failed(error); }
 }
 
