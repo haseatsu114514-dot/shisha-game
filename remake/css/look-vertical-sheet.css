@@ -579,7 +579,10 @@
 .vt-sheet-pane .s-shop-row.s-product .s-shop-main { padding: 0 calc(.2 * var(--u)); gap: calc(.3 * var(--u)); overflow-wrap: anywhere; }
 .vt-sheet-pane .s-shop-row.s-product .s-shop-main > :first-child {
   display: block;
-  font-size: calc(1.5 * var(--u));
+  /* 切れ目の無い10字（スプリングウォーター）が1行に収まる幅と大きさ。 */
+  margin-right: calc(-.3 * var(--u));
+  font-size: calc(1.465 * var(--u));
+  letter-spacing: 0;
   line-height: 1.35;
   word-break: auto-phrase;
 }
