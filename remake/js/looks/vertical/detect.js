@@ -1,7 +1,6 @@
 import { portraitCover } from "../../core/portrait-cover.js";
 import { stageParked, RICH_DIALOG_BODY } from "../../core/portrait-mode.js";
 import { dialogueLog } from "../../vn/engine.js";
-import { limeCoachView } from "../../daily/phone.js";
 // 縦持ちの外枠に写せる状態かどうかの見分け。現行の DOM を読むだけで、何も書き換えない。
 // 戻り値の kind:
 //   "scene" … 対応済みの場面（name: "title" | "vn" | "map" | "menu"）。外枠に写す。
@@ -13,6 +12,10 @@ import { limeCoachView } from "../../daily/phone.js";
 // LIME の初回の案内・章のクリアの画面は "scene"（name: "sheet"）として
 // 下画面や縦長のシート（vertical/sheet.js）へ写す。
 const byId = (id) => document.getElementById(id);
+
+// LIME の初回案内（daily/phone.js の limeCoachView）。スマホ一式はタイトルの後に読むので、届いた時に vertical.js が渡す。
+let limeCoachView = () => null;
+export const setLimeCoachView = (view) => { limeCoachView = view; };
 
 // 場面ごとに、現行ステージの一番上に来ていてよい層（#stage の直下の id）。
 const EXPECTED_LAYERS = { vn: ["vn", "bg"], map: ["screen", "hud"], title: ["screen"], menu: ["screen", "hud"], dialog: ["modal"], sheet: ["modal"], log: ["vn"], shop: ["screen", "hud"], chapterError: ["screen", "hud"] };

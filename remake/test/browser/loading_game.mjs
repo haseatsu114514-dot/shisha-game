@@ -331,6 +331,36 @@ await check("flavor-advances-ten-seconds-after-ready", async page => {
 }, { mode: "always", viewport: { width: 320, height: 568 }, touch: true, entry: preview });
 // 縦専用では短い通知も縦の幕に出る。旧舞台の通知や全面のゲートは重ねない。
 const noticeLine = page => page.locator('[data-test="vt-cover-text"] .vt-cover-line');
+// 本編より先にタイトルを開く起動（main.js の opensTitleFirst・#6012）。残りがそろう前に押しても、そろってから始まる。
+// 読めなければ知らせてタイトルに残り、もう一度押せば続けられる。待っている間は保存に触れない。
+await check("title-opens-first-and-early-taps-wait-for-the-story", async page => {
+  const saved = () => page.evaluate(() => localStorage.getItem("suien_remake_save"));
+  const line = page.locator('[data-test="vt-text"]').filter({ hasText: /\S/ });
+  let answer = route => route.fulfill({ status: 503 });
+  await page.route("**/data/relationship_memories.json*", route => answer(route));
+  // 押しても、残りを放すまではタイトルのまま。放したら進む。
+  const tapEarly = async (row, save) => {
+    const held = Promise.withResolvers();
+    answer = async route => { await held.promise; await route.continue(); };
+    if (row === "vt-title-continue") await page.reload();
+    await page.locator(`[data-test="${row}"]:enabled`).tap();
+    await noticeLine(page).filter({ hasText: "本編を読み込んでいます…" }).waitFor();
+    assert.equal(await page.evaluate(() => window.__remake.state), null, "Nothing starts before the story data is complete");
+    assert.equal(await saved(), save);
+    held.resolve();
+  };
+  await page.goto(vertical);
+  await page.locator(titleButton).tap();
+  await page.locator(".vt-notice").filter({ hasText: "本編を読み込めませんでした" }).waitFor();
+  assert.equal(await page.locator(".vt-shell").getAttribute("data-scene"), "title");
+  await tapEarly("vt-title-new", null);
+  await line.waitFor();
+  const save = await saved();
+  assert(save, "The new game is saved as usual");
+  await tapEarly("vt-title-continue", save);
+  await line.waitFor();
+  assert.equal(await page.evaluate(() => window.__remake.state.chapter), 1);
+}, { entry: preview, viewport: { width: 390, height: 844 }, touch: true, initScript: () => localStorage.setItem("suien_boot", "title") });
 async function checkNoticeClosed(page) {
   assert(await page.evaluate(async () => (await import("./js/core/portrait-cover.js")).portraitCover()?.kind !== "loading"));
   await noticeLine(page).waitFor({ state: "hidden" });

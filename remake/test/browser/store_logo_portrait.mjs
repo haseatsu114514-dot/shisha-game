@@ -16,6 +16,10 @@ try {
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <link rel="stylesheet" href="css/bundle-base.css">
       <link rel="stylesheet" href="css/store-logos.css">
+      <link rel="stylesheet" href="css/look-vertical-sheet.css">
+      <link rel="stylesheet" href="css/look-vertical-home.css">
+      <link rel="stylesheet" href="css/look-vertical-kuji.css">
+      <link rel="stylesheet" href="css/look-vertical-ink.css">
       <link rel="stylesheet" href="css/look-vertical.css">
       <style>#stage { transform: scale(.3046875); transform-origin: top left; }</style>
       <body><div id="viewport"><div id="stage"><div id="fx"></div></div></div></body></html>`,

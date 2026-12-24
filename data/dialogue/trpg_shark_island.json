@@ -704,7 +704,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "serious",
-          "text": "島が見えてきたその時、空が急に暗くなった"
+          "text": "三人が舟に戻ったその時、空が急に暗くなった"
         },
         {
           "speaker": "samechan",
@@ -2381,7 +2381,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "起こさないように、そっと行こう。合図は手で"
+          "text": "驚かせないように、そっと行こう。合図は手で"
         }
       ]
     },
@@ -2877,7 +2877,7 @@
     },
     "prepare": {
       "title": "上陸の支度を整える",
-      "hint": "宣言した水夫の能力で判定。見立てが合えば、さらに＋4。",
+      "hint": "宣言した水夫の能力で判定。見立てが合えば、さらに＋5。",
       "success": "trpg_shark_island_prepare_success",
       "mixed": "trpg_shark_island_prepare_mixed",
       "trouble": "trpg_shark_island_prepare_trouble",

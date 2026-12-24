@@ -471,7 +471,7 @@ node --experimental-vm-modules remake/test/data_loading.mjs # 接続数・通信
 - **便利**: 体力を満タン・お金＋10万円・経験値＋200・火種＋6、今の章・日・時間帯・体力・お金
 - **ミニゲーム**（セーブに記録しない）: 斧投げ・ラクダレース・DESERT RIDE・DJ・[店内さんぽ（3D）](../experiments/proto/shop-walk/README.md)・てつこといっしょ・ボドゲカフェ・**tonari フロア営業**（はじめて／いつもの夜／満席の日）を、本編の進みに関係なくその場で開く（`js/dev/minigame-launcher.js`）。閉じる時は DBG から
 - 会話の早送りは、会話の操作バーの SKIP（設定で未読も飛ばせる）
-- **リリース前に消すもの**: `remake/js/dev/` のフォルダ、`remake/js/main.js` の「デバッグ用の道具」の行、`remake/js/scenes/title.js` の `debugTapToggle`（と `.title-ver` の押せる指定）、`remake/test/browser/debug_tools.mjs` と `tools/ci/suites.json` の `debug-tools`
+- **リリース前に消すもの**: `remake/js/dev/` のフォルダ、`remake/js/main.js` の「デバッグ用の道具」の行と `mountDebugTools`、`remake/js/scenes/title.js` の `debugTapToggle`（と `.title-ver` の押せる指定）、`remake/test/browser/debug_tools.mjs` と `tools/ci/suites.json` の `debug-tools`
 
 テスト用フック: `window.__remake`（state参照・ミニゲーム自動解決）。
 開発用ジャンプ: ブラウザのコンソールで `__remake.dev.tournament()`（大会当日から）／`__remake.dev.drill("heat")`（ドリル単体）。※今のセーブを上書きする。UIの見た目を変えても壊れないよう、

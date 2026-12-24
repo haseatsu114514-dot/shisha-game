@@ -29,7 +29,7 @@ const FACE_URLS = ["img/faces/face_sumi.webp", "img/faces/face_naru.webp"];
   assert.equal(loadVnFonts(), first, "concurrent calls share one Promise");
   await first;
   assert.equal(loadVnFonts(), first, "completed load stays cached");
-  assert.deepEqual(calls.map(([font]) => font), ['700 20px "Suien Name"', '400 20px "Suien Blue Mincho"']);
+  assert.deepEqual(calls.map(([font]) => font), ['700 20px "Suien Name"', '700 20px "Suien Gothic"']);
   assert(calls.every(([, sample]) => /[一-龯ぁ-ん]/.test(sample)));
 
   const retryContext = vm.createContext({ setTimeout, clearTimeout, document: { fonts: { load: (font) => {
@@ -233,7 +233,7 @@ const storeRequests = (requested) => requested.filter((u) => STORE_URLS.includes
     };
     await vm.runInNewContext(`${warmUpSource}\nwarmUp()`, ctx);
     assert(calls.includes(frame), 'title prepares the selected dialogue frame');
-    assert(!calls.includes('fonts'), 'dialogue fonts wait for scene entry');
+    assert.deepEqual(calls.slice(0, 2), ['fonts', 'dialogue'], 'the first conversation comes before art for later scenes');
     assert(!calls.includes('ui'), 'map art and store logos wait for the map');
     assert.equal(calls.filter(u => u.startsWith('bg_')).length, chapter === 1 ? 3 : 0);
     calls.length = 0;

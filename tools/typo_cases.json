@@ -46,5 +46,29 @@
     "file": "remake/js/core/purikura-doodle.js",
     "issue": 4429,
     "note": "プリクラのスタンプ名。熱管理の器具はHMDと書き、HMSとは書かない。内部IDの hms は表示しない。"
+  },
+  {
+    "detect": "宛名には、姫の名前が書いてあった",
+    "after": "差出人には、姫の名前が書いてあった",
+    "type": "語の取り違え",
+    "file": "data/dialogue/trpg_thorn_princess.json",
+    "issue": 6008,
+    "note": "城の姫から煙屋に届いた手紙。宛名は受け取る側なので、姫の名前があるのは差出人。同じ文の trpg_regular_mail.json も直した。"
+  },
+  {
+    "detect": "つむぎのGM、静かで",
+    "after": "つむぎちゃんのGM、静かで",
+    "type": "呼び方の間違い",
+    "file": "data/dialogue/trpg_fox_market.json",
+    "issue": 6008,
+    "note": "はじめの台詞。はじめはつむぎを「つむぎちゃん」と呼ぶ。"
+  },
+  {
+    "detect": "（つむぎの絵のミトン",
+    "after": "（つむぎちゃんの絵のミトン",
+    "type": "呼び方の間違い",
+    "file": "data/dialogue/trpg_leaf_mail.json",
+    "issue": 6008,
+    "note": "はじめの心の声。はじめはつむぎを「つむぎちゃん」と呼ぶ。"
   }
 ]
