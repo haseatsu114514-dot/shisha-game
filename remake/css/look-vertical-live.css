@@ -346,6 +346,7 @@
   border-radius: 6px; box-shadow: 0 2px 0 #101522;
   transform-origin: center bottom;
 }
+#stage[data-portrait-scene="reel"] .reel-night .rw-bubble.powa { color: #cf3f00; font-size: 14px; font-weight: 900; }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -5px; }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.reel-widget, .rc-machine) .rw-machine::before {
   z-index: 0;

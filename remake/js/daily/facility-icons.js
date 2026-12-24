@@ -66,6 +66,9 @@ const SPOT_ICONS = Object.freeze({ kannon: 'kannondo', rest: 'home', cafe: 'koha
   ch5_dubai_sheikh: 'dubai_residence', ch5_dubai_taiyo: 'dubai_courtyard', ch5_dubai_guest: 'dubai_guest_room' });
 export const hasFacilityIcon = (spotId, art = SPOT_ICONS[spotId]) => typeof art === 'string' && Object.hasOwn(FACILITY_ICONS, art);
 
+/** その行き先の看板に使う施設の絵の URL。無ければ ""。 */
+export const facilityIconUrl = (spotId, art = SPOT_ICONS[spotId]) => hasFacilityIcon(spotId, art) ? facilityIconLayout(art).src : "";
+
 // Morphology follows the alpha silhouette, rather than adding a rectangular backing.
 function ensureStickerOutline(document) {
   if (document.getElementById('facility-sticker-outline')) return;

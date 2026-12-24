@@ -136,11 +136,11 @@ export function newState() {
     best: {},                  // 練習ドリルの自己ベスト（0..2）
     rehearsal: null,           // 前日リハーサルの出来（great/good/rough）
     tournament: { attempts: 0, lastRank: null, losses: 0, lastLossAttempt: null, retryAssist: false },
-    // MOKUMOKUココタン（日常スロット）。抽選は seed＋総回転数の決定論＝ロードしても結果は変わらない
+    // ポワッとココタン（日常スロット）。抽選は seed＋総回転数の決定論＝ロードしても結果は変わらない
     reel: {
       seed: (Math.random() * 0x100000000) >>> 0,
       count: 0, missRun: 0, bonusGap: 0, zoneLeft: 0, bonusCount: 0, freezeCount: 0,
-      recent: [],              // 直近30回転の当たり記録（1=プカ）。最近の不調の補いに使う（#1281）。旧セーブは空から数える
+      recent: [],              // 直近30回転の当たり記録（1=当たり）。最近の不調の補いに使う（#1281）。旧セーブは空から数える
       pending: [],             // 演出待ちの結果（報酬は停止・揃いで一度だけ適用）
       installed: false,        // C.STATIONの初回来場・参加登録で導入
       introDone: false,

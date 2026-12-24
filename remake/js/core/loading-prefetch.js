@@ -48,6 +48,36 @@ export function createPrefetchQueue({ concurrency = 2, capacity = 24 } = {}) {
   };
 }
 
+// いま出す画面に要る読み込み（本編の部品・場面の背景・地図の絵）。残っている間は、先読みを新しく始めない（#6012）。
+// 地図の絵（約1MB）が、効果音や別の章の店ロゴと回線を分け合い、暗い背景に看板だけが先に出ていた。
+// 値は、曲かどうか。曲は絵と台本の後、ほかの先読みより先に取る。曲どうしは待ち合わない。
+const needed = new Map();
+
+/** いま要る読み込みとして数える。渡した物をそのまま返す（imageReady.pending の null も受け取る）。 */
+export function needNow(load, { music = false } = {}) {
+  if (typeof load?.then === "function" && !needed.has(load)) {
+    const done = () => { needed.delete(load); };
+    needed.set(load, music);
+    load.then(done, done);
+  }
+  return load;
+}
+
+const waitingFor = (music) => [...needed].flatMap(([load, isMusic]) => music && isMusic ? [] : [load]);
+
+/** 先読みを1件始める前に呼ぶ。いま要る読み込みが無ければ null（待たない）、あれば無くなるまで待つ Promise。止まった通信に付き合うのは ms まで。 */
+export const lineFree = (ms = 15000, { music = false } = {}) => waitingFor(music).length ? waitForNeeded(Date.now() + ms, music) : null;
+
+async function waitForNeeded(until, music) {
+  for (let loads; (loads = waitingFor(music)).length;) {
+    const rest = until - Date.now();
+    if (rest <= 0) return;
+    let timer;
+    await Promise.race([Promise.allSettled(loads), new Promise(resolve => { timer = setTimeout(resolve, rest); })]);
+    clearTimeout(timer);
+  }
+}
+
 /** Resolves with a decoded Image. Retaining it in the bounded queue avoids a second decode. */
 export function prepareImage(src, { timeoutMs = 8000, signal } = {}) {
   return new Promise((resolve, reject) => {
@@ -104,6 +134,8 @@ export async function warmInBackground(tasks, {
     if (!isCurrent()) return;
     if (saveData() && !light) continue;
     await yieldTask();
+    const busy = lineFree();
+    if (busy) await busy;
     // Hidden pages do not need speculative work; foreground entry still loads on demand.
     if (!isCurrent() || isHidden()) return;
     if (saveData() && !light) continue;
