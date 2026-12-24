@@ -339,7 +339,8 @@ const RAIN_WINDOW_FOCUS = {
 
 /** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。
  * focusX を渡さない時は、ドット絵・雨天の外窓・背景固有の位置の順に使い、無ければ中央。 */
-export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "", finishedMeal = false } = {}, node = liveBackground()) {
+export function mirrorBackground(host, scene = {}, node = liveBackground()) {
+  const { focusX: askedX = null, focusY = 40, dialogueId = "" } = scene;
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
     const kind = node.matches(".cold-open") ? "cold-open" : "tonari-opening";
@@ -379,9 +380,11 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     ? RAIN_WINDOW_FOCUS[node.dataset.sceneBg?.replace(/^bg_/, "").replace(/(?:_day|_night)?\.png$/, "")] : null;
   // 侠煙堂の踊り場は、表札と防犯カメラの右にある鉄扉まで縦画面に収める。
   const sceneFocus = node?.dataset.sceneBg === "bg_ch2_kumicho_landing.png" ? 68 : 50;
-  const detail = backgroundDetail(node?.dataset.sceneBg, baseUrl, dialogueId, finishedMeal);
+  const detail = backgroundDetail(node?.dataset.sceneBg, baseUrl, scene, state);
   // 食事と計器が主題の時は雨の日もカウンターと壁の中央を見せる。
-  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? (detail ? sceneFocus : windowFocus ?? sceneFocus);
+  const centered = /^(noodles|cloth-|dials-)/.test(detail);
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? (centered ? sceneFocus : windowFocus ?? sceneFocus);
+  const artX = kemuriya && !/\/backgrounds\/dot\//.test(url) ? 79 : focusX;
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}:${hose?.id || ""}` : "";
   const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";
@@ -401,8 +404,7 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   if (url) {
     layer.style.backgroundImage = `url("${url}")`;
     // ドット絵の背景は縦の構図を中央に描いてあるので、ケムリヤの右寄せ（79%）は元の絵のときだけ
-    const kemuriyaX = kemuriya && !/\/backgrounds\/dot\//.test(url) ? 79 : focusX;
-    layer.style.backgroundPosition = `${kemuriyaX}% ${focusY}%`;
+    layer.style.backgroundPosition = `${artX}% ${focusY}%`;
   }
   if (art) {
     const copy = art.cloneNode(true);
@@ -426,7 +428,7 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
   if (interior) layer.append(renderObject(interior));
-  if (detail) addBackgroundDetail(layer, detail, focusX, focusY);
+  if (detail) addBackgroundDetail(layer, detail, artX, focusY, node.dataset.sceneBg);
   host.replaceChildren(layer);
   if (showRain && art && node.dataset.sceneBg === "bg_home_shisha_night.png") {
     addHomeWindowRain(layer.querySelector("svg.scene-art"));

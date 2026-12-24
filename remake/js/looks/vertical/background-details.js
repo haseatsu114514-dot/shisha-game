@@ -1,11 +1,13 @@
 // 背景原画の座標で置く、透過の前景。元の絵には描き込まず、場面の間だけ読み込む。
 import { el } from "../../core/util.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { shopDetail, shopLayout } from "./shop-details.js";
 
 const src = name => imgFileUrl("atelier/" + name + ".webp");
 const home = [760, 664, 460, 220];
 
-export function backgroundDetail(file, url, dialogueId, finishedMeal) {
+export function backgroundDetail(file, url, scene, state) {
+  const { dialogueId, finishedMeal } = scene;
   if (!url || /\/(?:dot|photo2?)\//.test(url)) return "";
   switch (file) {
     // 曇天の原画には同じ3点がすでに描かれている。
@@ -19,7 +21,7 @@ export function backgroundDetail(file, url, dialogueId, finishedMeal) {
       if (dialogueId === "ch3_volk_bond_finale") return "cloth-" + time;
       return "dials-" + time + (dialogueId === "ch3_outing_volk_visit_b" ? "-rain" : "");
     }
-    default: return "";
+    default: return shopDetail(file, scene, state);
   }
 }
 
@@ -32,10 +34,11 @@ function behindHomeRig(svg, key) {
   svg.querySelector("image").after(image);
 }
 
-export function addBackgroundDetail(layer, key, focusX, focusY) {
+export function addBackgroundDetail(layer, key, focusX, focusY, file) {
   const svg = layer.querySelector("svg.scene-art");
   if (svg && key.startsWith("home-")) return behindHomeRig(svg, key);
-  const [w, h] = key === "disco" ? [1280, 720] : key.startsWith("noodles") ? [1672, 941] : [1920, 1080];
+  const shop = shopLayout[file];
+  const [w, h] = shop?.size || (key === "disco" ? [1280, 720] : key.startsWith("noodles") ? [1672, 941] : [1920, 1080]);
   const plane = el("div.vt-detail", {
     "aria-hidden": "true", dataset: { detail: key },
     style: { "--ratio": w / h, "--x": focusX + "%", "--y": focusY + "%" },
@@ -59,10 +62,14 @@ export function addBackgroundDetail(layer, key, focusX, focusY) {
     const rain = key.endsWith("-rain");
     piece(key.replace(/-rain$/, ""), [552, 64, 864, 332], "gauges");
     piece("pointer", [990, 103, 96, 96], rain ? "needle jump" : "needle");
-  } else {
+  } else if (key.startsWith("noodles")) {
     const hot = key === "noodles";
     piece(hot ? "noodles-side" : "noodles-side-empty", [860, 570, 366, 244], hot ? "hot-bowl second-bowl" : "");
     piece(key, [546, 532, 420, 280], hot ? "hot-bowl" : "");
+  } else if (shop) {
+    const rect = focusX > 75 && shop.windowRect ? shop.windowRect : shop.rect;
+    piece("shops/" + key, rect, shop.kind);
+    if (key === "shark-night") piece("shops/shark-paper", [964, 476, 88, 144], "notice");
   }
   layer.append(plane);
 }

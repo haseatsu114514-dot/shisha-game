@@ -1,6 +1,6 @@
 // 会話の背景の切り抜き方。会話（talk.js）と場面をつなぐ覆い（cover.js）で同じ物を使う。
 // 覆いはタイトルと一緒に先に読むので、会話一式を引き込まないようここに分けてある（#6012）。
-import { activeDialogueId, isActiveDialogueLine } from "../../vn/engine.js";
+import { activeDialogueBackdrop, activeDialogueId, isActiveDialogueLine } from "../../vn/engine.js";
 
 const TOURNAMENT_STAGE_OPENERS = new Set([
   "ch1_tournament_served",
@@ -16,5 +16,5 @@ export function dialogueBackgroundOptions() {
   const wideTournamentStage = TOURNAMENT_STAGE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
   // スタンプカードをもらう帰り際には、カウンターに空の器が残る。
   const finishedMeal = dialogueId === "lover_hiyori_lv2" && (isActiveDialogueLine(13) || isActiveDialogueLine(14));
-  return { dialogueId, wideTournamentStage, finishedMeal };
+  return { dialogueId, wideTournamentStage, finishedMeal, ...activeDialogueBackdrop() };
 }

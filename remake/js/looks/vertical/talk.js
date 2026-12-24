@@ -331,6 +331,12 @@ export function createTalkScene(frame, refresh) {
     frame.setAmbient(url);
     syncScent();
     syncCg(background.wideTournamentStage);
+    // 皿と箱を出す行では、直前の話者が残ってテーブルを隠す。洞吹は鉢を持って流しへ。
+    const { dialogueId, line } = background;
+    actors.classList.toggle("show-table", (dialogueId === "ch1_naru_first" && line === 18)
+      || (dialogueId === "ch3_steve_two_timers" && line === 14)
+      || (dialogueId === "ch3_outing_steve_visit_b" && line === 10));
+    actors.classList.toggle("at-sink", dialogueId === "ch3_outing_enmaku_visit_f" && (line === 9 || line === 10));
     const diagramOn = syncDiagram();
     syncCutin();
     const speaking = layoutActors();
