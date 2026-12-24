@@ -7,6 +7,8 @@ const packageFor = (maker, folder, shape) => (id, name, first, second) => ({
 
 const ah = packageFor("アルファーヘブン", "af-master", "box");
 const dobaj = packageFor("ドバジ", "dobaj", "angled-box");
+// 右下に影が焼き込まれていないドバジの箱。影を隠す切り抜き（loading.css）を使うと、箱の角が欠ける。
+const dobajClean = (...args) => ({ ...dobaj(...args), clean: true });
 const afsahr = packageFor("アフサール", "afsahr", "box");
 const forcefect = packageFor("フォースフェクタ", "forcefect", "tin");
 const fuwari = packageFor("フワリ", "fuwari", "pouch");
@@ -94,7 +96,7 @@ export const LOADING_FLAVORS = [
   dobaj("cassis", "カシス",
     "カシスは、フランス語で黒すぐり。",
     "濃い甘みを紅茶の渋みで締める人も。"),
-  dobaj("white_musk", "ホワイトムスク",
+  dobajClean("white_musk", "ホワイトムスク",
     "白い花を思わせる、やわらかな香り。",
     "煙が消えたあとも、かすかに残ります。"),
   dobaj("dragonfruit", "ドラゴンフルーツ",
@@ -139,7 +141,7 @@ export const LOADING_FLAVORS = [
   dobaj("biscuit", "ビスケット",
     "焼けた小麦に、じゅわっとバター。",
     "紅茶に合わせると香ばしさが際立つ。"),
-  dobaj("flower_mix", "フラワーミックス",
+  dobajClean("flower_mix", "フラワーミックス",
     "薔薇や茉莉花を束ねたような、",
     "甘く濃い花の香りが長く残る。"),
 

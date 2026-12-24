@@ -591,6 +591,10 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 .loading-still[data-shape="angled-box"] .loading-package {
   clip-path: polygon(0 0, 100% 0, 100% 75%, 76.6% 75%, 76.6% 81.7%, 67.5% 89.9%, 0 90%);
 }
+/* 影の焼き込みが無い箱は、右の面が切り抜きの範囲まであるので切らない。底が少し低いぶん、影も下げる。 */
+.loading-still[data-shape="angled-box"][data-clean] .loading-package { clip-path: none; }
+.loading-still[data-shape="angled-box"][data-clean]::before { inset: 75% 4% 8.4% 18%; }
+.loading-still[data-shape="angled-box"][data-clean]::after { inset: 78.4% 29.6% 12.9% 20.6%; }
 .loading-still[data-shape="tin"]::after, .loading-still[data-shape="pouch"]::after {
   inset: 71% 21.5% 10%; border-radius: 50%; transform: none;
 }
