@@ -45,7 +45,7 @@ details{margin:0 0 16px}summary{cursor:pointer;margin:0 0 12px;color:var(--cream
 <select id="ideas" aria-label="追加の投稿案"></select>
 <label for="question">質問 <small>　改行はそのまま反映・最大2行</small></label>
 <textarea id="question" rows="2" placeholder="質問を入力"></textarea>
-<label for="answer">回答 <small>　改行はそのまま反映・最大3行。*ここ*のように囲むと赤字</small></label>
+<label for="answer">回答 <small>　改行はそのまま反映・最大3行。*ここ*のように囲むと赤字。※で始まる行は小さい注釈になります</small></label>
 <textarea id="answer" rows="3" placeholder="回答を入力"></textarea>
 <label for="art">挿絵</label>
 <select id="art"></select>
@@ -91,9 +91,11 @@ const postOf = {
   "01-award": "しなくてもクリアできます。",
   H03: "制裁です。\n（シーシャ屋が舞台のRPGです）",
   H04: "炭は待ってくれません。",
-  H05: "嘘は言ってません。"
+  H05: "嘘は言ってません。",
+  H06: "どっちのゲームも好きです。",
+  H07: "番外編から先に出ました。"
 };
-const artOf = {"01-award": "seiza2", B10: "ash", H01: "hero", H02: "venn", H03: "seiza8", H04: "ash", H05: "axe"};
+const artOf = {"01-award": "seiza2", B10: "ash", H01: "hero", H02: "venn", H03: "seiza8", H04: "ash", H05: "axe", H07: "hero"};
 const cases = [
   ["01-award","二股","二股はできますか？","はい。\n記念に、表彰いたします。\n不名誉な賞です。"],
   ["02-minto","指名","指名しないと誰が来ますか？","みんとです。\n指名しても、みんとです。"],
@@ -194,7 +196,9 @@ const extra = [
     ["H01-H02", "ノベルゲームですか？", "作者いわく、RPGです。\n武器はトングです。", "フーカー○イズみたいな\nゲームですか？", "シーシャしか合ってません。\n近いのは○が如くとかペ○ソナ。", "hero", "venn"],
     ["H03", "ゲーム内で彼女は作れますか？", "8人作ったテスターへ\n*修羅場*、実装しました！"],
     ["H04", "選択肢を選んで進むゲーム？", "選択肢もあります。\nそれより、炭。\nもう灰です。"],
-    ["H05", "どの辺がRPGなんですか？", "レベルを上げて、\n斧を投げます。\nシーシャ屋の話です。"]
+    ["H05", "どの辺がRPGなんですか？", "レベルを上げて、\n斧を投げます。\nシーシャ屋の話です。"],
+    ["H06", "ノベルゲームですか？", "フーカー○イズだと思った？\n残念！*○が如く*でした\n※どっちのゲームも好きですよ"],
+    ["H07", "続編はまたできるんですか？", "続編より先に、\n*番外編*が出ました。"]
   ]]
 ];
 const load=src=>{const image=new Image(); image.src=src; return image.decode().then(()=>image);};
@@ -243,14 +247,17 @@ const oneLine=q=>q.replace(/\n/g,"");
 const ink="#1b1722";
 // 1問分の寸法を先に決める。two は2問を1枚にまとめる時
 function measure(q,a,two){
-  const qlines=q.split("\n").slice(0,2), lines=a.split("\n").slice(0,3);
+  const qlines=q.split("\n").slice(0,2), all=a.split("\n").slice(0,3);
+  const lines=all.filter(t=>!t.startsWith("※")), notes=all.filter(t=>t.startsWith("※"));
   const qs=typeset(qlines,two?52:58,WIDTH-92,600);
-  const size=typeset(lines,two?62:lines.length>2?68:76,WIDTH,900);
+  const size=typeset(lines,two?62:lines.length+notes.length>2?68:76,WIDTH,900);
   const gap=two?16:44;
-  return {qlines,lines,qs,size,gap,height:qlines.length*qs*1.36+gap+lines.length*size*1.42};
+  const noteSize=Math.max(24,Math.round(size*.42));
+  const height=qlines.length*qs*1.36+gap+lines.length*size*1.42+(notes.length?size*.3+notes.length*noteSize*1.5:0);
+  return {qlines,lines,notes,qs,size,noteSize,gap,height};
 }
 const LEFT=104, WIDTH=842;
-function block({qlines,lines,qs,size,gap},top){
+function block({qlines,lines,notes,qs,size,noteSize,gap},top){
   ctx.fillStyle="#d93a2b";
   ctx.font="italic "+qs*1.75+"px Georgia,'Times New Roman',serif";
   if(qlines[0]) ctx.fillText("Q",LEFT-6,top+qs*.6);
@@ -267,6 +274,12 @@ function block({qlines,lines,qs,size,gap},top){
       x+=ctx.measureText(part).width;
     });
   });
+  // ※で始まる行は、小さい注釈として下に添える
+  if(notes && notes.length){
+    ctx.font="600 "+noteSize+"px "+serif;
+    ctx.fillStyle="#7a7191";
+    notes.forEach((line,i)=>ctx.fillText(line,LEFT,first+lines.length*size*1.42+size*.3+(i+.5)*noteSize*1.5));
+  }
 }
 function draw(item,towelLines,q2,a2){
   ctx.save();
@@ -277,7 +290,7 @@ function draw(item,towelLines,q2,a2){
   if(two) blocks.push(measure(q2,a2,two));
   if(two){ // 2問の字の大きさをそろえる
     const size=Math.min(...blocks.map(b=>b.size)), qs=Math.min(...blocks.map(b=>b.qs));
-    for(const b of blocks) Object.assign(b,{size,qs,height:b.qlines.length*qs*1.36+b.gap+b.lines.length*size*1.42});
+    for(const b of blocks) Object.assign(b,{size,qs,noteSize:Math.max(24,Math.round(size*.42)),height:b.qlines.length*qs*1.36+b.gap+b.lines.length*size*1.42+(b.notes.length?size*.3+b.notes.length*Math.max(24,Math.round(size*.42))*1.5:0)});
   }
   const height=blocks.reduce((sum,b)=>sum+b.height,0)+gap, top=436-height/2;
   slip(48,top-pad,WIDTH+112,height+pad*2);
