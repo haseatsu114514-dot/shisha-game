@@ -10,7 +10,7 @@ import { DESIGNS, prepareCard, printCard } from "./card-art.js";
 const mark = path => el("span", { "aria-hidden": "true",
   html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
 
-export async function showCard(progress, onRestart, sound = () => {}) {
+export async function showCard(progress, onRestart, sound = () => {}, onTitle) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
   const summary = rows.map(r => r.name + formatFlavorCardGrams(r.grams)).join("、");
@@ -24,25 +24,33 @@ export async function showCard(progress, onRestart, sound = () => {}) {
     el("header", [el("h1", [mark("M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 15v5m-4 0h8"), "全員撃破！"]),
       el("div", [el("small", "CLEAR TIME"), el("b", { text: time, style: { "--digits": time.length } })])]),
   ]);
+  function openSheet(trigger, sheet) {
+    for (const item of section.children) item.inert = true;
+    const back = el("button.sv-back", { type: "button", text: "戻る", onclick: () => {
+      sheet.remove();
+      for (const item of section.children) item.inert = false;
+      trigger.focus({ preventScroll: true });
+    } });
+    sheet.onkeydown = event => { if (event.key === "Escape") back.click(); };
+    sheet.append(back);
+    section.append(sheet);
+    back.focus({ preventScroll: true });
+  }
+  const home = el("button.sv-card-title", { type: "button", onclick: () => {
+    sound("confirm");
+    onTitle();
+  } }, [mark("M3 10 12 3l9 7v11h-6v-7H9v7H3Z"), "タイトルへ"]);
   const restart = el("button.sv-card-reset", { type: "button", onclick: () => {
     sound("cursor");
-    for (const item of section.children) item.inert = true;
-    section.append(confirm);
-    back.focus({ preventScroll: true });
+    const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
+      el("p", "今のカードを消して、最初から遊びますか？"),
+      el("button.sv-go", { type: "button", text: "最初から遊ぶ", onclick: () => {
+        confirm.inert = true; // 保存が終わるまで、周回を重ねて開始しない。
+        onRestart();
+      } }),
+    ]);
+    openSheet(restart, confirm);
   } }, [mark("M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"), "最初から遊ぶ"]);
-  const back = el("button.sv-back", { type: "button", text: "戻る", onclick: () => {
-    confirm.remove();
-    for (const item of section.children) item.inert = false;
-    restart.focus({ preventScroll: true });
-  } });
-  const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true",
-    onkeydown: event => { if (event.key === "Escape") back.click(); } }, [
-    el("p", "今のカードを消して、最初から遊びますか？"),
-    el("button.sv-go", { type: "button", text: "最初から遊ぶ", onclick: () => {
-      confirm.inert = true; // 保存が終わるまで、周回を重ねて開始しない。
-      onRestart();
-    } }), back,
-  ]);
   const selector = el("div.sv-designs", { role: "group", "aria-label": "フレーバーカードの絵柄" });
   try {
     if (!rows.length) throw new Error("No mix");
@@ -61,7 +69,8 @@ export async function showCard(progress, onRestart, sound = () => {}) {
     select(0);
   } catch {
     // Canvas非対応や旧版に配合がない場合も、記録を読んで次の周回に進める。
-    section.append(el("p", order), el("p", summary || "配合の記録がありません"), restart);
+    section.append(el("p", order), el("p", summary || "配合の記録がありません"),
+      el("div.sv-card-tools", [home, restart]));
     return section;
   }
 
@@ -79,15 +88,23 @@ export async function showCard(progress, onRestart, sound = () => {}) {
       await navigator.clipboard.writeText(text);
       status.textContent = "投稿文をコピーしました";
     } catch {
-      const body = el("textarea", { readonly: true, rows: 1, "aria-label": "投稿文", text });
-      status.replaceChildren("選択してコピー", body);
-      body.focus({ preventScroll: true });
-      body.select();
+      if (!copy.isConnected || copy.disabled || copy.closest("[inert]")) return;
+      const body = el("textarea", { readonly: true, "aria-label": "投稿文", text });
+      function selectText() {
+        body.focus({ preventScroll: true });
+        body.select();
+        body.scrollTop = 0;
+      }
+      openSheet(copy, el("div.sv-copy-panel", { role: "dialog", "aria-label": "投稿文をコピー", "aria-modal": "true" }, [
+        el("p", "選択した投稿文をコピーしてください"), body,
+        el("button.sv-go", { type: "button", text: "すべて選択", onclick: selectText }),
+      ]));
+      selectText();
     }
   } }, [mark("M8 8h12v13H8zM4 16V3h12"), "投稿文をコピー"]);
   async function exportCard(post) {
     sound("confirm");
-    share.disabled = save.disabled = copy.disabled = restart.disabled = true;
+    share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = true;
     selector.inert = true;
     try {
       const options = { filename: exportFilename("suien-vs"), text };
@@ -105,13 +122,13 @@ export async function showCard(progress, onRestart, sound = () => {}) {
     } catch {
       status.textContent = "画像を書き出せませんでした。もう一度お試しください";
     } finally {
-      share.disabled = save.disabled = copy.disabled = restart.disabled = false;
+      share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = false;
       selector.inert = false;
     }
   }
   save.onclick = () => exportCard(false);
   share.onclick = () => exportCard(true);
   section.append(el("div.sv-preview", [canvas]), status, selector, el("div.sv-export", [save, share]),
-    el("div.sv-card-tools", [copy, restart]));
+    el("div.sv-card-tools", [home, copy, restart]));
   return section;
 }

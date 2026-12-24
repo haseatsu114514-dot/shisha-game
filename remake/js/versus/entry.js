@@ -40,9 +40,17 @@ function sound(name) {
   effect.play().catch(() => {}); // 消音や再生制限で選択を止めない。
 }
 const title = root.querySelector(".sv-title");
+const sizes = root.querySelector(".sv-size");
+function returnToTitle() {
+  // 要素と同じページを使い続け、全画面と表示設定、保存不可の端末での手元の記録を保つ。
+  show(title, sizes);
+  resumeLabel();
+  window.addEventListener("storage", resumeLabel);
+  title.focus({ preventScroll: true });
+}
 function resumeLabel() {
   if (!title.isConnected || title.dataset.start === "pending") return;
-  progress = loadProgress();
+  if (!timer.sync()) progress = loadProgress();
   const clear = progress.defeated.includes(FINAL.id);
   const label = clear ? "記念カードを見る" : progress.xp ? "つづきから" : "TAP TO START";
   const start = title.querySelector(".sv-start");
@@ -54,7 +62,8 @@ resumeLabel();
 window.addEventListener("storage", resumeLabel);
 title.onclick = () => {
   window.removeEventListener("storage", resumeLabel);
-  progress = loadProgress();
+  delete title.dataset.start;
+  if (!timer.sync()) progress = loadProgress();
   sound("confirm");
   choose();
 };
@@ -380,7 +389,7 @@ async function finish() {
       if (await timer.save(next) === null) return changedElsewhere();
       progress = next;
       choose();
-    }, sound));
+    }, sound, returnToTitle));
   } catch (error) { failed(error); }
 }
 
