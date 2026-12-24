@@ -151,10 +151,11 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
 
   const save = el("button.sv-back", { type: "button" }, [mark("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"), "画像を保存"]);
   const share = el("button.sv-go", { type: "button" }, [mark("M12 15V3M7 8l5-5 5 5M6 12H4v9h16v-9h-2"), "Xに投稿"]);
+  const hashtag = "#水煙VS";
   const text = buildShareText({
-    lead: ["#" + title + "全員撃破！" + (progress.elapsedMs == null ? "" : " クリアタイム " + time),
+    lead: [title + " 全員撃破！" + (progress.elapsedMs == null ? "" : " クリアタイム " + time),
       message, order, "勝利の一台 " + summary].join("\n"),
-    hashtag: "#水煙VS", url: new URL("versus.html", SHARE_GAME_URL).href,
+    hashtag, url: new URL("versus.html", SHARE_GAME_URL).href,
   });
   // 画像しか渡せない端末でも、共有前に本文を用意できる。操作なしにクリップボードを上書きしない。
   const copy = el("button.sv-copy", { type: "button", onclick: async () => {
@@ -184,7 +185,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = true;
     selector.inert = preview.disabled = badge.disabled = inspect.disabled = photo.disabled = true;
     try {
-      const options = { filename: exportFilename("suien-vs"), text };
+      const options = { filename: exportFilename("suien-vs"), text, hashtag };
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
       if (result.method === "download") notify(IMAGE_DOWNLOAD_STARTED);
       if (result.method === "web-share" && !result.withText) {
