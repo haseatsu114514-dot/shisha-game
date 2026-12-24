@@ -163,7 +163,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     const header = el("div.gb-header");
     const tabs = el("div.gb-tabs", { role: "tablist" });
     const boardSvg = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "gb-svg", "aria-hidden": "true" });
-    // 灯すほど盤の背景が明るくなり、奥の絵が見えてくる（SBD65。絵は reveal_<盤>.webp を後で置く。無い間は光だけ）
+    // 灯した割合に応じて盤の背景が明るくなる。
     const reveal = el("div.gb-reveal", { "aria-hidden": "true" });
     const nodeLayer = el("div.gb-nodes");
     // 盤は拡大して始め、ドラッグ・スクロールで動かし、Ctrl＋ホイール・つまむ・＋−で倍率を変える（2026-10-31 オーナー「もう少し拡大したところから始めたい。
@@ -366,7 +366,6 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     ])];
     drawBoard = board;
     const fill = statRatio(board, v.unlocked);
-    reveal.className = `gb-reveal r-${board}`;
     reveal.style.setProperty("--fill", fill.toFixed(3));
     reveal.dataset.test = "board-reveal";
     reveal.dataset.fill = String(Math.round(fill * 100));

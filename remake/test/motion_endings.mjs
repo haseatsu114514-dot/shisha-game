@@ -305,12 +305,11 @@ async function checkTrains() {
             unknownInbound: trainPassengers({ ...value, met: {} }, { from: "widehanga", to: "home" }).cameo,
             occasional: seen.has(null), stable: JSON.stringify(selected) === JSON.stringify(trainPassengers(value)),
             chapter1: trainPassengers({ ...value, chapter: 1 }).cameo, unknown: trainPassengers({ ...value, met: {} }).cameo,
-            seasonal: trainPassengers({ ...value, flags: { _ch2_halloween_active: true } }).halloween,
-            ordinary: selected.halloween, chapter3: trainPassengers({ ...value, chapter: 3, flags: { _ch2_halloween_active: true } }).halloween,
+            forced: trainPassengers(value, { cameo: "ageha" }), invalidGuest: trainPassengers(value, { cameo: "naru" }),
             unchanged: before === JSON.stringify(value) };
         });
         assert.deepEqual(policy, { seen: ["adam", "hiyori", "minto", "samechan", "tsumugi"], inbound: ["ageha", "kumicho", "kuraudo"], invalidRoute: null, invalidCity: null, unknownInbound: null, occasional: true, stable: true,
-          chapter1: null, unknown: null, seasonal: true, ordinary: false, chapter3: false, unchanged: true });
+          chapter1: null, unknown: null, forced: { cameo: "ageha" }, invalidGuest: { cameo: null }, unchanged: true });
       }
       console.log(`PASS train ${name}: ${Math.round(elapsed)}ms, fade/sound/cleanup/save`);
     } finally { await context.close(); }

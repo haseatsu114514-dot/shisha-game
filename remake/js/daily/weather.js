@@ -238,19 +238,37 @@ const RAIN_PLANES = [
 function rainStreaks(node, pick, map, el) {
   const wind = pick(5, 10);
   for (const { depth, count, mapCount, length, seconds } of RAIN_PLANES) {
+    // 地図だけ、同じ奥行きの数本を同じ風と速さで落とす。遠・中・近の粒数は
+    // 変えずに、地図を動かす間も計算するアニメーションを各層5つにまとめる。
     const n = map ? mapCount : count;
-    for (let i = 0; i < n; i++) {
+    const groups = map ? 5 : n;
+    const gust = depth === "near" && !map;
+    const streak = () => ({
+      "--length": `${(length * pick(.72, 1.32)).toFixed(1)}px`,
+      "--satellite": `${pick(-34, 34).toFixed(1)}px`,
+      // 一緒に落ちる粒には親の透明度も掛かる。
+      opacity: pick(map ? .85 : .73, 1).toFixed(2),
+    });
+    for (let i = 0; i < groups; i++) {
       const duration = seconds * pick(.87, 1.2);
-      const gust = depth === "near" && !map;
-      node.append(el("i.weather-drop", { dataset: { depth }, style: {
-        left: `${((i + pick(-.3, 1.3)) * 100 / n).toFixed(2)}%`,
+      const x = i + (map ? pick(.2, .8) : pick(-.3, 1.3));
+      const drop = el("i.weather-drop", { dataset: { depth }, style: {
+        left: `${(x * 100 / groups).toFixed(2)}%`,
         "--wind": `${(wind + pick(-2.4, 2.4)).toFixed(2)}deg`,
-        "--length": `${(length * pick(.72, 1.32)).toFixed(1)}px`,
-        "--satellite": `${pick(-34, 34).toFixed(1)}px`,
-        opacity: pick(.73, 1).toFixed(2),
+        ...streak(),
         animationDuration: `${duration.toFixed(3)}s` + (gust ? ", 7.3s" : ""),
         animationDelay: `${-pick(0, duration).toFixed(3)}s` + (gust ? ", 0s" : ""),
-      } }));
+      } });
+      // 余った粒を各組の左右に散らす。位置は親からの距離だけで決まり、毎フレームの更新は不要。
+      for (let j = i + groups; j < n; j += groups) {
+        const side = Math.floor(j / groups) % 2 ? 1 : -1;
+        drop.append(el("i.weather-drop", { dataset: { depth }, style: {
+          ...streak(), animation: "none",
+          left: `${(side * pick(14, 110)).toFixed(1)}px`,
+          top: `${pick(-52, 32).toFixed(1)}px`,
+        } }));
+      }
+      node.append(drop);
     }
   }
 }

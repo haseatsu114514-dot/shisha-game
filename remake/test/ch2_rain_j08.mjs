@@ -145,7 +145,18 @@ assert.equal(host.dataset.sky, "day");
 assert.equal(host.dataset.view, "map");
 assert.equal(host.children.length, 1);
 const outdoorSheet = host.children[0];
-const outdoorDrops = outdoorSheet.children.filter((c) => c.classList.has("weather-drop"));
+const movingDrops = outdoorSheet.children.filter((c) => c.classList.has("weather-drop"));
+const outdoorDrops = movingDrops.flatMap(drop => [drop, ...drop.children]);
+assert.equal(movingDrops.length, 15);
+for (const drop of movingDrops) {
+  assert.ok(drop.style.animationDuration);
+  assert.ok(drop.children.every(child => child.classList.has("weather-drop")
+    && child.dataset.depth === drop.dataset.depth && child.style.animation === "none"));
+}
+for (const [depth, count] of [["far", 32], ["mid", 31], ["near", 15]]) {
+  assert.equal(movingDrops.filter(d => d.dataset.depth === depth).length, 5);
+  assert.equal(outdoorDrops.filter(d => d.dataset.depth === depth).length, count);
+}
 const outdoorMist = outdoorSheet.children.filter((c) => c.classList.has("weather-mist"));
 const outdoorRipples = outdoorSheet.children.filter((c) => c.classList.has("weather-ripple"));
 assert.equal(outdoorDrops.length, 78);
