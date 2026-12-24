@@ -158,12 +158,13 @@ assert.equal(disk().money, 1, "a load drops the deferred progress");
   } finally { localStorage.setItem = write; }
 
   assert.deepEqual(redeemGiftCode(" ｼｮｳﾘ　の イップク "), {
-    ok: true, skins: [VS_RIG, VS_HOSE, VS_TONGS, ...VS_BLACK_SKINS], ramuneId: "sugoi_ramune",
+    ok: true, skins: [VS_RIG, VS_HOSE, VS_TONGS, ...VS_BLACK_SKINS],
+    ramuneIds: ["sugoi_ramune", "totemo_sugoi_ramune"],
   });
   assert(hasVersusGift(disk()), "受け取りは日中でも即時保存");
   assert.deepEqual(VS_BLACK_SKINS.map(skin => skin.id), ["raimei_black", "shiden_black", "issen_black"]);
   for (const skin of VS_ALL_SKINS) assert(ownsSkin(disk(), skin.id));
-  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 3, totemo_sugoi_ramune: 1 });
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 3, totemo_sugoi_ramune: 2 });
   assert.equal(equippedSkin(disk(), "rig"), null);
   assert.equal(equippedSkin(disk(), "hose").id, "mint");
   assert.equal(equippedSkin(disk(), "tongs"), null);
@@ -233,8 +234,11 @@ assert.equal(disk().money, 1234, "with bedtime saves off, every save writes");
   assert.equal(redeemGiftCode(VS_PHRASE).ok, true);
   for (const skin of VS_ALL_SKINS) assert(ownsSkin(disk(), skin.id));
   assert.equal(equippedSkin(disk(), "hose"), VS_HOSE);
-  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 1 });
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 1, totemo_sugoi_ramune: 1 });
   delete core.state.ramuneStock.sugoi_ramune;
+  assert.equal(redeemGiftCode(VS_PHRASE).reason, "owned");
+  assert.deepEqual(core.state.ramuneStock, { totemo_sugoi_ramune: 1 });
+  delete core.state.ramuneStock.totemo_sugoi_ramune;
   core.save();
   core.load();
   assert.equal(redeemGiftCode(VS_PHRASE).reason, "owned", "使いきった後も再配布しない");

@@ -16,7 +16,7 @@ import { AWARD_TIERS, AWARD_TIER_ORDER } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
 import { rewardItems, claimStatus, claimableAwardIds, claimAward } from "../core/award-rewards.js";
 import { hasVersusGift, redeemGiftCode } from "../core/gift-code.js";
-import { VS_SKINS, VS_BLACK_SKINS, VS_SET_NAME, VS_RAMUNE_ID } from "../core/versus-gift.js";
+import { VS_SKINS, VS_BLACK_SKINS, VS_SET_NAME, VS_RAMUNE_IDS } from "../core/versus-gift.js";
 import { RAMUNE } from "../core/ramune.js";
 import { rigPreview } from "../looks/vertical/rig-preview.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
@@ -204,7 +204,6 @@ function giftCard() {
     summary.append(el("span.gal-award-state", { text: "受け取り済み" }));
     fields.hidden = true;
     // 正解するまで中身を伏せる。持ち物と同じ絵で、道具ごとの名前も見せる。
-    const ramune = RAMUNE[VS_RAMUNE_ID];
     const [rig, hose, tongs] = VS_SKINS;
     message.before(el("div.gal-gift-preview", [
       el("strong", [el("small", "水煙VS特典"), el("b", VS_SET_NAME), "スキンセット"]),
@@ -212,7 +211,10 @@ function giftCard() {
       el("span", [`台「${rig.name}」　ホース「${hose.name}」　トング「${tongs.name}」`]),
     ]));
     message.textContent = "持ち物 → シーシャ用品で着せ替えできます";
-    message.after(el("div.gal-gift-extra", [rewardIcon({ kind: "ramune", image: ramune.image }), ramune.name + " ×1"]));
+    message.after(el("div.gal-gift-extra", VS_RAMUNE_IDS.map(id => {
+      const { name, image } = RAMUNE[id];
+      return el("span", [rewardIcon({ kind: "ramune", image }), name + " ×1"]);
+    })));
   }
   function receive() {
     if (fields.hidden || button.disabled) return;

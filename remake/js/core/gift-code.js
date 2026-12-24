@@ -1,6 +1,6 @@
 // 本編のあいことば。入力は端末内で照合し、今のセーブの所持記録だけを受け取りの印にする。
 import { state, autoSaveResult } from "./state.js";
-import { VS_PHRASE, VS_RAMUNE_ID, VS_SKINS, VS_ALL_SKINS } from "./versus-gift.js";
+import { VS_PHRASE, VS_RAMUNE_IDS, VS_SKINS, VS_ALL_SKINS } from "./versus-gift.js";
 import { claimSkin, ownsSkin } from "./tool-skins.js";
 import { giveRamune } from "./ramune.js";
 
@@ -28,9 +28,9 @@ export function redeemGiftCode(value) {
   owner.ramuneStock = { ...ramuneStock };
   // 受け取りの印は従来の3点だけ。黒も同時に ownsSkin で使えるようになる。
   for (const skin of VS_SKINS) claimSkin(owner, skin.id);
-  giveRamune(owner, VS_RAMUNE_ID);
+  for (const id of VS_RAMUNE_IDS) giveRamune(owner, id);
   const { saved, raw, conflict } = autoSaveResult({ force: true });
-  if (saved && raw) return { ok: true, skins: VS_ALL_SKINS, ramuneId: VS_RAMUNE_ID };
+  if (saved && raw) return { ok: true, skins: VS_ALL_SKINS, ramuneIds: VS_RAMUNE_IDS };
 
   owner.ramuneStock = ramuneStock;
   if (previous) flags._kuji_tool_skins = previous;

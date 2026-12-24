@@ -261,9 +261,10 @@
       & svg { width: 100%; height: 100%; }
     }
     & .gal-gift-extra {
-      display: flex; align-items: center; justify-content: center; gap: .5em; font-weight: 700;
+      display: grid; grid-template-columns: 1fr 1fr; font: 700 var(--t-s)/1.35 var(--font);
       padding-top: var(--u); border-top: calc(2 * var(--dot)) dotted var(--hairline);
-      & img { width: 2.6em; height: 2.1em; object-fit: contain; }
+      & span { display: grid; justify-items: center; gap: .2em; }
+      & img { width: 3em; height: 2.45em; object-fit: contain; }
     }
     @media (prefers-reduced-motion: no-preference) {
       & .gal-gift-preview svg { animation: vt-focus .25s ease-out; }
