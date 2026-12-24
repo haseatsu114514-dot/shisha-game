@@ -230,7 +230,7 @@ async function battle(rival, retry = false) {
   } catch (error) { failed(error); }
 }
 
-function nextTip(rival, { won, failed, mix }) {
+function nextTip(rival, { won, failed, tip }) {
   if (won) {
     if (rival.id === FINAL.id) return "勝利の一台をカードに残そう";
     if (progress.defeated.length === RIVALS.length) return "4店撃破！　最後の相手が現れた！";
@@ -239,9 +239,7 @@ function nextTip(rival, { won, failed, mix }) {
   if (failed === "cold") return "次は右の赤で温度を上げて、虹の中を狙おう";
   if (failed === "leaf") return "葉の香りが残っているうちに提供しよう";
   if (failed === "burnt") return "次は温度を上げすぎず、虹の中を狙おう";
-  if (rival.judges.filter(guest => guest.flavor).every(guest => mix[guest.flavor] >= 2)) {
-    return "味は合ってる！ 炭は白く光った瞬間に、吸い出しは虹を狙おう";
-  }
+  if (tip) return tip;
   return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
 }
 
@@ -286,7 +284,8 @@ function result(rival, match, prev, saved, packageArt) {
     el("p.sv-tip", nextTip(rival, match)),
     !saved && el("small", "この端末では進行を保存できません"),
     el("footer", won ? [action(clear ? "記念カードへ" : "次の相手へ", choose)] :
-      [action("もう一回", () => battle(rival, true)), action("相手を変える", choose, "sv-back")]),
+      [action("もう一回", () => battle(rival, true)),
+        action(progress.defeated.length >= RIVALS.length - 1 ? "選択画面に戻る" : "相手を変える", choose, "sv-back")]),
   ]);
   show(screen);
   screen.querySelector(".sv-go").focus({ preventScroll: true });
