@@ -38,7 +38,7 @@ const rig = await import("../js/daily/home-rig.js");
 const home = await import("../js/daily/home-shisha.js");
 const coalStock = await import("../js/core/coal-stock.js");
 const { RAMUNE, giveRamune } = await import("../js/core/ramune.js");
-const { ownsSkin, nextToolSkin, nextMouthpiece, claimSkin, equipSkin, equippedSkin } = await import("../js/core/tool-skins.js");
+const { TOOL_SKINS, MOUTHPIECES, ownsSkin, nextToolSkin, nextMouthpiece, claimSkin, equipSkin, equippedSkin } = await import("../js/core/tool-skins.js");
 const growth = await import("../js/core/growth.js");
 
 // ---------------------------------------------------------------- 1. 限定台くじのデータ
@@ -50,7 +50,7 @@ const g = { id: "g20000", ...kuji.grades.g20000 };
 const shopTop = Math.max(...Object.values(kuji.grades).filter(x => !x.limited).map(x => x.price));
 assert.equal(g.chapterMin, 5, "第5章から");
 assert(g.price > shopTop, `いちばん高いくじ（${g.price} > ${shopTop}）`);
-assert.equal(kuji.meta.version, 13);
+assert.equal(kuji.meta.version, 14);
 assert.deepEqual(Object.fromEntries(Object.entries(kuji.grades).map(([id, grade]) => [id, grade.price])),
   { g1000: 500, g3000: 1000, g5000: 3000, g10000: 5000, g20000: 20000 }, "値上げは限定台くじだけ");
 assert.equal(g.label, "限定台くじ（1回20,000円）");
@@ -172,12 +172,14 @@ const ticketSource = readText("remake/js/daily/kuji-tickets.js").replace(/^impor
 function setup({ owned = [], money = 0, tickets = 0 } = {}) {
   const ctx = {
     DB: { equipById: equipment }, KUJI_TICKET_MAX, KUJI_TICKET_HARD_MAX, kujiTicketsPerDraw, FLAVOR_BOX_GRAMS: 50, saves: 0,
-    closeSumiRigLoan, claimFirstB: growth.claimFirstB, RAMUNE, giveRamune, nextToolSkin, nextMouthpiece, claimSkin,
+    closeSumiRigLoan, claimFirstB: growth.claimFirstB, RAMUNE, giveRamune, nextToolSkin, nextMouthpiece, claimSkin, ownsSkin,
     state: { flags: {}, owned: [...owned], goods: [], flavorStock: {}, money, kujiTickets: tickets, day: 7 },
+    TOOL_SKINS, MOUTHPIECES, skinSetDescription: p => p.desc,
     addMoney(n) { ctx.state.money += n; },
     addFlavorStock(id, grams) { ctx.state.flavorStock[id] = (ctx.state.flavorStock[id] || 0) + grams; },
     // 炭の箱（COAL06）は本物の在庫の出し入れで、この ctx の state に足す
     isCoal: coalStock.isCoal, addCoalBoxes: (id, boxes) => coalStock.addCoalBoxes(id, boxes, ctx.state),
+    addCoalPieces: (id, pieces) => coalStock.addCoalPieces(id, pieces, ctx.state),
     spendableMoney: st => st.money,
     settleGrowth() { return { claimed: [] }; }, // 限定の台くじを引き切っても火種は出ない
     save() { ctx.saves += 1; },
@@ -215,7 +217,7 @@ const boxOf = (grade, first) => {
   const order = grade.prizes.flatMap((p, i) => Array(p.count).fill(i));
   const at = grade.prizes.findIndex(p => p === first || p.equipId === first);
   if (at >= 0) { order.splice(order.indexOf(at), 1); order.unshift(at); }
-  return { order, drawn: 0, emptyDay: null, prizes: structuredClone(grade.prizes), lastOne: structuredClone(grade.lastOne) };
+  return { order, drawn: 0, emptyDay: null, version: kuji.meta.version, prizes: structuredClone(grade.prizes), lastOne: structuredClone(grade.lastOne) };
 };
 assert.equal(g.price, 20000, "限定台くじは1回20,000円");
 t = setup({ money: 50000, tickets: 41 });
@@ -323,12 +325,43 @@ assert.equal(t.state.kujiTickets, 40);
   assert.deepEqual(pack.prizes, g.prizes);
 }
 
-// 同じセーブでくじ5種を引く。A賞ごとに1色ずつ解放し、2色揃った後は補充しても再配布しない。
+// 新箱ではセットが独立したA賞。機材を引いても色は付かず、セットを引いても機材や券は付かない。
+for (const [id, data] of Object.entries(kuji.grades)) {
+  const grade = { id, ...data };
+  for (const p of grade.prizes.filter(p => p.rank === "A")) {
+    const test = setup({ money: grade.price });
+    const pack = boxOf(grade, p);
+    const { prize, extras } = test.takeTicket(grade, pack);
+    assert.equal(prize.rank, "A");
+    assert.equal(prize.name, p.name);
+    assert.equal(prize.aSkin, undefined);
+    assert.equal(prize.aSkinSet, undefined);
+    assert.equal(prize.bMouthpiece, undefined);
+    assert.equal(extras.length, 0);
+    assert.equal(pack.drawn, 1);
+    assert.deepEqual(pack.prizes, grade.prizes);
+    if (p.type === "skin") {
+      assert.deepEqual(Object.keys(test.state.flags._kuji_tool_skins.unlocked).sort(), [p.skinId, p.mouthpieceId].sort());
+      assert.deepEqual(test.state.owned, []);
+      assert.equal(test.state.kujiTickets, 0);
+      assert.equal(test.state.money, 0);
+    } else {
+      assert(test.state.owned.includes(p.equipId), p.name);
+      assert.equal(test.state.flags._kuji_tool_skins, undefined, `${id}: 機材のA賞に色は付かない`);
+    }
+  }
+}
+
+// v12以前の引き途中の箱だけ、従来のA賞機材に1色ずつ付く。2色揃った後は再配布しない。
 const skins = setup({ money: 100000 });
 for (const [id, data] of Object.entries(kuji.grades)) {
   const grade = { id, ...data };
   const pack = boxOf(grade);
   pack.order.sort((a, b) => Number(pack.prizes[b].rank === "A") - Number(pack.prizes[a].rank === "A"));
+  const v13 = setup({ money: grade.price });
+  assert.equal(v13.takeTicket(grade, { ...pack, version: 13 }).prize.aSkin, undefined);
+  assert.equal(v13.state.flags._kuji_tool_skins, undefined, "v13の機材には旧特典を付けない");
+  pack.version = 12;
   for (const color of grade.aSkins) {
     assert.equal(nextToolSkin(skins.state, grade).id, color);
     assert.equal(ownsSkin(skins.state, color), false);
@@ -341,10 +374,9 @@ for (const [id, data] of Object.entries(kuji.grades)) {
   assert.equal(equippedSkin(skins.state, "hose"), null, "勝手に色を変えない");
   assert.equal(equippedSkin(skins.state, "tongs"), null);
   assert.deepEqual(pack.prizes, grade.prizes, "受け取った色は箱の控えに残さない");
-  const next = boxOf(rotateB(grade, 1), grade.prizes.filter(p => p.rank === "A")[2]);
-  const again = skins.takeTicket(grade, next).prize;
+  const again = skins.takeTicket(grade, pack).prize;
   assert.equal(again.rank, "A");
-  assert.equal(again.aSkin, undefined, `${id}: 補充後に別のA賞を引いても色は付かない`);
+  assert.equal(again.aSkin, undefined, `${id}: 旧箱で別の機材を引いても3色目は付かない`);
 }
 assert.deepEqual(Object.keys(skins.state.flags._kuji_tool_skins.unlocked).sort(), Object.values(kuji.grades).flatMap(x => x.aSkins).sort());
 
@@ -379,7 +411,7 @@ for (const prize of [...g.prizes, ...g.extraB].filter(p => p.bonusTickets)) {
   const result = test.takeTicket(g, pack).prize;
   assert.equal(result.name, prize.name);
   assert.equal(result.firstSRamune, undefined, "追加券の付くA賞・B賞ではラムネを渡さない");
-  assert.equal(result.aSkin, prize.rank === "A" ? g.aSkins[0] : undefined);
+  assert.equal(result.aSkin, undefined, "追加券と色を重ねて渡さない");
   assert.deepEqual(test.state.ramuneStock || {}, {});
   assert.equal(test.state.money, 0);
   assert.equal(test.state.kujiTickets, prize.bonusTickets, prize.name);
@@ -407,7 +439,7 @@ for (const id of ["lotos_plus", "flare_amaburst"]) {
     const test = setup({ money: 20000, tickets: KUJI_TICKET_MAX - room, owned: [id] });
     const result = test.takeTicket(g, boxOf(g, id)).prize;
     assert.equal(result.dupCash, equipment[id].sell_price, "重複時は通常の買い取り額も受け取る");
-    assert.equal(result.aSkin, g.aSkins[0], "重複の買い取りと追加券に初A賞の色も付く");
+    assert.equal(result.aSkin, undefined, "機材の重複時も色は付かない");
     assert.equal(test.state.money, equipment[id].sell_price);
     assert.deepEqual(test.state.owned, [id]);
     assert.equal(test.state.kujiTickets, KUJI_TICKET_MAX);
@@ -425,9 +457,41 @@ for (const id of ["lotos_plus", "flare_amaburst"]) {
   test.state.kujiTickets = 40;
   const result = test.takeTicket(g, pack, "ticket").prize;
   assert.equal(result.bonusReceived, 20);
-  assert.equal(result.aSkin, g.aSkins[0], "券でも初A賞の色を受け取れる");
+  assert.equal(result.aSkin, undefined, "券で機材を引いても色は付かない");
   assert.equal(test.state.kujiTickets, 20, "券で引いても40枚を消費してから20枚を獲得");
   assert.equal(test.state.money, 19999);
+}
+
+// セットの片方だけを持つセーブで、機材→セットの順を保存・再開。セットは抽選順を飛ばさない。
+{
+  const test = setup();
+  test.state = core.newGame();
+  test.state.kujiTickets = 80;
+  const initialCoal = coalStock.coalStock("flat_charcoal", test.state);
+  const set = g.prizes.find(p => p.type === "skin");
+  claimSkin(test.state, set.mouthpieceId);
+  equipSkin(test.state, "mouthpiece", set.mouthpieceId);
+  const pack = test.state.kuji[g.id] = boxOf(g, set);
+  const gear = pack.order.findIndex(i => pack.prizes[i].equipId === "celestial_phunnel");
+  pack.order.unshift(...pack.order.splice(gear, 1));
+  const first = test.takeTicket(g, pack, "ticket").prize;
+  assert.equal(first.equipId, "celestial_phunnel");
+  assert.equal(first.aSkin, undefined);
+  assert(core.save({ force: true }));
+  test.state = core.load();
+  assert.deepEqual(test.state.kuji[g.id], pack);
+  assert.equal(ownsSkin(test.state, set.skinId), false);
+  const second = test.takeTicket(g, test.state.kuji[g.id], "ticket").prize;
+  assert.equal(second.skinId, set.skinId);
+  assert.equal(second.aSkin, undefined);
+  assert(core.save({ force: true }));
+  const loaded = core.load();
+  assert.deepEqual(loaded.kuji[g.id], { ...pack, drawn: 2 });
+  assert(ownsSkin(loaded, set.skinId));
+  assert.equal(equippedSkin(loaded, "mouthpiece").id, set.mouthpieceId);
+  assert.equal(equippedSkin(loaded, "hose"), null);
+  assert.equal(loaded.kujiTickets, 0);
+  assert.equal(coalStock.coalStock("flat_charcoal", loaded), initialCoal, "片方所持なら重複の炭に替えない");
 }
 
 // ---------------------------------------------------------------- 4. SAVE/LOAD: 周回の中ではくじ券・限定の台・箱・初回特典と道具の色を保つ。壊れた値は0

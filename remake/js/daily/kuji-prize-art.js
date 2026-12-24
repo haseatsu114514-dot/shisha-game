@@ -88,7 +88,7 @@ export function prizeArt(prize, size = 220, sheet = false) {
   const make = sheet ? shopEl : el;
   if (prize.type === "skin" && prize.skinId) {
     const paint = TOOL_SKINS[prize.skinId];
-    if (prize.rank === "C") {
+    if (prize.rank === "A" || prize.rank === "C") {
       const tip = MOUTHPIECES[prize.mouthpieceId ?? prize.skinId];
       if (tip || (paint && !paint.tool)) return skinPrize(paint, tip, size, sheet);
     }

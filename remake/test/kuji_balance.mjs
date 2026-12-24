@@ -56,7 +56,8 @@ const cashBackOf = p => {
   return !e.unsellable && e.sell_price > 0 ? e.sell_price : Math.round((p.sell || 0) * 0.5);
 };
 // v8で葉を減らし、v9は第5章限定台の価格と券、v10は単品の葉の種類と配分を調整。比較元のv7もLASTを含めない。
-// v13でC賞の葉をスキンに交換。v12の総額から交換した分の葉（50gで1,700円）を引く。
+// v13でC賞の葉をスキンに交換。v14でセットだけをA賞に移し、元のA賞機材はそのまま。
+// v12の総額から交換した分の葉（50gで1,700円）を引く。スキン・セットの換算額は0円。
 // B賞の一巡まで各箱とも同額。外観・ラムネ・育成特典は定価に含めず、重複時の炭は別に検査する。
 const EXPECTED = {
   g1000: { cKinds: 12, box: 40, a: 5, b: 5, v7: 31190, oldGrams: 490, v12Grams: 245, bundle: 0,
@@ -81,7 +82,8 @@ for (const [id, grade] of Object.entries(data.grades)) {
   const groups = new Set();
   for (let rotation = 0; rotation < want.rotations; rotation++) {
     const box = rotateB(grade, rotation);
-    assert.deepEqual(box.aSkins, grade.aSkins, `${id}: 補充でA賞の限定色と順番は変わらない`);
+    assert.deepEqual(box.aSkins, grade.aSkins, `${id}: 補充で旧箱の限定色と順番は変わらない`);
+    assert.deepEqual(box.prizes.filter(p => p.type === 'skin'), grade.prizes.filter(p => p.type === 'skin'), `${id}: B賞の補充でAセット・C単品は動かない`);
     groups.add(box.prizes.filter(p => p.rank === 'B').map(p => p.name).sort().join('/'));
     checkBox(id, box, want, rotation);
   }
@@ -92,7 +94,7 @@ for (const [id, grade] of Object.entries(data.grades)) {
 function checkBox(id, g, want, rotation) {
   assert.equal(g.boxSize, want.box, `${id}: 箱の枚数`);
   assert.equal(g.prizes.reduce((n, p) => n + p.count, 0), g.boxSize);
-  for (const [rank, count] of Object.entries({ S: want.s ?? 1, A: want.a, B: want.b })) {
+  for (const [rank, count] of Object.entries({ S: want.s ?? 1, A: want.a + want.sets, B: want.b })) {
     assert.equal(g.prizes.filter(p => p.rank === rank).reduce((n, p) => n + p.count, 0), count, `${id}: ${rank}賞の口数`);
   }
   assert.equal(g.lastOne.secret, true);
@@ -108,7 +110,7 @@ function checkBox(id, g, want, rotation) {
   const bonus = g.prizes.reduce((n, p) => n + (p.bonusTickets ?? 0) * p.count, 0);
   assert.equal(bonus, g.limited ? 160 : 0, `${id}: 付属する券の合計`);
   for (const p of g.prizes) {
-    const eligible = g.limited && ['A','B'].includes(p.rank) && itemValue(p) < g.price;
+    const eligible = g.limited && p.type !== 'skin' && ['A','B'].includes(p.rank) && itemValue(p) < g.price;
     assert.equal(p.bonusTickets ?? 0, eligible ? (isCoal(p.equipId) ? 30 : 20) : 0, `${id}: ${p.name}の付属券`);
   }
   if (g.limited) {
@@ -159,26 +161,29 @@ function checkBox(id, g, want, rotation) {
   // 1枚ずつ見ても、S賞以外で払った値段より高く売れる景品が箱の1割を超えない（ハズレを引き続けてお金が増えない）。
   const overpaid = g.prizes.filter(p => p.rank !== 'S' && cashBackOf(p) > g.price).reduce((n, p) => n + p.count, 0);
   assert(overpaid <= g.boxSize * 0.1, `${id}: 1回の値段より高く売れる景品は ${overpaid} / ${g.boxSize} 枚`);
-  // (2) KJC02。C賞は葉かスキン。全て所持済みの場合でも、代わりの炭を含む総額がv12を超えない。
-  const c = g.prizes.filter(p => p.rank === 'C');
-  const skins = c.filter(p => p.type === 'skin');
+  // (2) KJC02。定価のある上位賞は1回分を超える。スキンは金額と分け、A賞のセット・C賞の単品を検査する。
+  const skins = g.prizes.filter(p => p.type === 'skin');
   const balls = list => list.reduce((n, p) => n + p.count, 0);
-  assert.equal(balls(skins), want.skins, `${id}: C賞のスキンの口数`);
-  assert.equal(balls(skins.filter(p => p.mouthpieceId)), want.sets, `${id}: うちセットの口数`);
-  for (const p of c) {
+  assert.equal(balls(g.prizes.filter(p => p.rank === 'A' && p.equipId)), want.a, `${id}: A賞の機材の口数`);
+  assert.equal(balls(skins.filter(p => p.rank === 'A')), want.sets, `${id}: A賞のセットの口数`);
+  assert.equal(balls(skins.filter(p => p.rank === 'C')), want.skins - want.sets, `${id}: C賞の単品の口数`);
+  for (const p of g.prizes) {
     if (p.type === 'skin') {
+      assert(p.rank === 'A' ? p.mouthpieceId : p.rank === 'C' && p.mouthpieceId === undefined, p.name);
       assert.equal(valueOf(p), 0, p.name);
-      assert.equal(p.dupeCoal, want.dupeCoal, `${id}: 重複時のフラット炭の個数`);
+      assert.equal(p.bonusTickets, undefined, `${id}: スキンには追加券を付けない`);
+      assert.equal(p.dupeCoal, want.dupeCoal * (p.rank === 'A' ? 2 : 1), `${id}: 重複時のフラット炭の個数`);
       assert(coalValue(p.dupeCoal) <= g.price * 0.7, `${id}: 代替の炭は1回の値段の7割以下`);
-    } else {
+    } else if (p.rank === 'C') {
       assert(p.type === 'flavor' && p.flavorId && p.grams === want.cGrams, p.name);
       assert(valueOf(p) <= g.price * 0.7, `${id}: C賞の葉は1回の値段の7割以下`);
+    } else {
+      assert(valueOf(p) > g.price, `${id}: ${p.rank}賞「${p.name}」（${valueOf(p)}円）は1回の値段 ${g.price}円より上`);
     }
   }
   const maxCoal = skins.reduce((sum, p) => sum + p.dupeCoal * p.count, 0);
-  assert.equal(maxCoal, want.dupeCoal * want.skins, `${id}: 全スキン重複時の炭の個数`);
+  assert.equal(maxCoal, want.dupeCoal * (want.skins + want.sets), `${id}: 全スキン重複時の炭の個数`);
   assert(total + coalValue(maxCoal) <= want.v12, `${id}: 代替の炭を含む上限`);
-  for (const p of g.prizes.filter(p => p.rank !== 'C')) assert(valueOf(p) > g.price, `${id}: ${p.rank}賞「${p.name}」（${valueOf(p)}円）は1回の値段 ${g.price}円より上`);
   // KJC01: 葉は、そのくじを置く店の棚にある葉だけ（くじが出る最初の章から並んでいる葉）。店に無い葉がくじで手に入ると、店で買わなくてよくなる
   const shelf = shelfOf(g.shop, g.chapterMin ?? 1);
   for (const leaf of g.prizes.flatMap(p => p.flavorId ? [p.flavorId] : (p.flavors || []).map(f => f.id))) {
@@ -206,4 +211,4 @@ for (const [id, g] of Object.entries(data.legacyGrades)) {
 // C1 の確定内容: 旧箱の詰め合わせはぶどう+ローズ各50gを保つ。v7の本店はA賞を機材に置き換えた。
 const legacySet = data.legacyGrades.g1000.prizes.find(p => p.name === '人気フレーバー詰め合わせ');
 assert.deepEqual(legacySet.flavors, [{ id: 'grape', grams: 50 }, { id: 'rose', grams: 50 }]);
-assert(data.grades.g1000.prizes.filter(p => p.rank === 'A').every(p => p.type === 'equip'));
+assert(data.grades.g1000.prizes.filter(p => p.rank === 'A' && p.type !== 'skin').every(p => p.type === 'equip'));
