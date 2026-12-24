@@ -840,7 +840,7 @@
 }
 /* 縦長の画面でも、床についた手、髪飾り、りんご、ミントを残す。 */
 .sv-victory[data-rival="naru"] .sv-victory-art { object-position: 18% center; }
-.sv-victory[data-rival="ageha"] .sv-victory-art { object-position: 71% center; }
+.sv-victory[data-rival="ageha"] .sv-victory-art { object-position: 33% center; }
 .sv-victory[data-rival="adam"] .sv-victory-art { object-position: 42% center; }
 .sv-victory[data-rival="minto"] .sv-victory-art { object-position: 10% center; }
 .sv-victory .sv-cleared {
