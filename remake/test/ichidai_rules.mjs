@@ -9,7 +9,7 @@
 //   8. 第0.8版: 蒸らし（熱はターンの終わりに火力へ1近づく）・はじめの炭3枚・準備は詰めながら炭に触れる・葉は一口ごとに減る
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { FLAVORS, FLAVOR, CARDS, CARD, BOWLS, HMDS, JUDGES, PUFFS, TOURNAMENTS, KITS, BASIC_KITS, BASIC_CARDS, INTRO_KIT, INTRO, KIT, TYPE_LABEL, WHEN_LABEL, RARITIES, SERIES_SIZE, numberOf, rarityOf, expandDeck } from "../js/minigames/ichidai-data.js";
+import { FLAVORS, FLAVOR, CARDS, CARD, BOWLS, HMDS, JUDGES, PUFFS, TOURNAMENTS, KITS, BASIC_KITS, BASIC_CARDS, INTRO_KIT, INTRO, KIT, TYPE_LABEL, WHEN_LABEL, expandDeck } from "../js/minigames/ichidai-data.js";
 import { RULES, createGame, act, canCharge, canPutOn, canPack, heatOf, fireOf, settledHeat, embersOf, coalHeat, coalMaxOf, leavesOf, firepower, coolStepsOf, slotsOf, scorePuff, personFitsBowl, judgedHeat, roundsOf, canPlay, impressionOf, rivalsOf, targetsOf, targetOf, pileOf, votePtsOf, growthOf } from "../js/minigames/ichidai-rules.js";
 import { aiAct } from "../js/minigames/ichidai-ai.js";
 
@@ -302,15 +302,6 @@ const fake = (over = {}) => ({ heat: 0, bowl: { mango: 6, vanilla: 3 }, main: "m
   assert.deepEqual(["just", "band", "off", "cold", "scorch"].map((z) => impressionOf(m, s(z))), [5, 5, 3, 2, 1], "マンゴー味値4");
   assert.equal(impressionOf(m, { zone: "band", rich: true }, 4), 10, "濃厚+1・見せ煙+4");
   assert.equal(impressionOf(fake({ bowl: {}, main: null }), s("just")), 0, "葉が無ければ0");
-}
-
-// ── 2b. トレカとしての札: 通し番号は重ならず、どの札にもレア度がある ──
-{
-  const all = [...FLAVORS.map((x) => ["flavor", x.id]), ...BOWLS.map((x) => ["bowl", x.id]), ...HMDS.map((x) => ["hmd", x.id]), ...CARDS.map((x) => ["card", x.id])];
-  assert.equal(SERIES_SIZE, all.length);
-  assert.deepEqual(all.map(([k, id]) => numberOf(k, id)), all.map((_, i) => i + 1), "通し番号は1から順");
-  for (const [k, id] of all) assert.ok(RARITIES[rarityOf(k, id)], `レア度が無い: ${k}/${id}`);
-  assert.equal(numberOf("card", "no_such_card"), 0);
 }
 
 // ── 3b. 炭焼き場は4つまで（カードでは増えない）。タヌキッシュリッド【素直】とチャコスタ ──

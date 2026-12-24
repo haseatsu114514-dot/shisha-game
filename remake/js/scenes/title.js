@@ -288,7 +288,7 @@ function galleryLabel() {
   try {
     const value = parseCastSave(localStorage.getItem("suien_remake_gallery") || "[]");
     const seenIds = new Set(Array.isArray(value) ? value.filter(id => typeof id === "string") : []);
-    const stats = galleryStats(galleryEntries(DB.manifest, DB.gallery, readGalleryProgress(), seenIds));
+    const stats = galleryStats(galleryEntries(DB.manifest, readGalleryProgress(), seenIds));
     return stats.unlocked > 0 ? `GALLERY ${stats.rate}%` : "GALLERY";
   } catch { return "GALLERY"; }
 }

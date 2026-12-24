@@ -46,8 +46,8 @@ function realJSON(url) {
 }
 const fixtureFetch = async (url) => ({ ok: true, status: 200, json: async () => realJSON(url) });
 
-// 起動時は38ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json・交流の記録の relationship_digests.json（#5332）を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
-const bootFiles = 38;
+// 起動時は37ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json・交流の記録の relationship_digests.json（#5332）を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
+const bootFiles = 37;
 const requests = [];
 let active = 0, maximum = 0;
 const all = await loader(async (url, options) => {
@@ -66,10 +66,10 @@ const progress = [];
 assert.equal(all.img("sprites/characters/ageha/chr_ageha_sad.png"), "../assets/sprites/characters/ageha/chr_ageha_sad.png?v=portrait-standard-20261102");
 // タイトルは要る分だけで開き、続く loadAll は残りだけを読む（#6012）。
 await all.loadTitleData();
-assert.deepEqual(requests, ["data/manifest.json", "data/gallery.json"], "The title waits for two files only");
-assert(all.DB.manifest.webp.length && all.DB.gallery);
+assert.deepEqual(requests, ["data/manifest.json"], "The title waits for the manifest only");
+assert(all.DB.manifest.webp.length);
 await all.loadTitleData({ bonds: true });
-assert.deepEqual(requests.slice(2), ["../data/characters.json", "../data/relationship_digests.json"], "The memories row adds only its own data");
+assert.deepEqual(requests.slice(1), ["../data/characters.json", "../data/relationship_digests.json"], "The memories row adds only its own data");
 assert(all.DB.characters.tsumugi && all.DB.relationshipDigests.digests.length);
 await all.loadAll((p) => progress.push(p));
 // The restored catalog keeps the saved vanilla ID and the lottery reward aligned.
@@ -168,7 +168,7 @@ assert(!all.DB.lime.some(m => m.accept_event === "__hiyori_shop__"));
 assert.equal(all.DB.samechan.lime, undefined);
 assert.equal(all.DB.characters.tsumugi.id, "tsumugi");
 assert.equal(all.DB.baito, undefined, "旧バイトの接客台本（いつものシフト）は廃止（TFL63）");
-assert(Array.isArray(all.DB.gallery.items), "the approved gallery catalog is loaded from real data");
+assert(!requests.includes("data/gallery.json"), "the gallery no longer needs a separate catalog");
 assert.equal(all.DB.characters.hiyori.name, "泡沫ひより");
 assert.equal(all.DB.characters.hiyori.reading, "うたかた ひより");
 assert.equal(all.DB.characters.ayatori.name, "洞吹 陣（ほらぶき じん）");
@@ -273,14 +273,14 @@ for (const [file, method, dialogue] of [
 
 // 起動データは、失敗した1本だけを次の呼び出しで取り直す。読めた分は取り直さない（#6012）。
 {
-  const urls = [], broken = new Set(["data/gallery.json", "../data/recipes.json"]);
+  const urls = [], broken = new Set(["../data/relationship_digests.json", "../data/recipes.json"]);
   const partial = await loader(async (url) => {
     urls.push(url);
     return broken.delete(url) ? { ok: false, status: 503 } : fixtureFetch(url);
   });
-  await assert.rejects(partial.loadTitleData(), /gallery\.json: HTTP 503/);
-  await partial.loadTitleData();
-  assert.deepEqual(urls, ["data/manifest.json", "data/gallery.json", "data/gallery.json"]);
+  await assert.rejects(partial.loadTitleData({ bonds: true }), /relationship_digests\.json: HTTP 503/);
+  await partial.loadTitleData({ bonds: true });
+  assert.deepEqual(urls, ["data/manifest.json", "../data/characters.json", "../data/relationship_digests.json", "../data/relationship_digests.json"]);
   await assert.rejects(partial.loadAll(), /recipes\.json: HTTP 503/);
   assert.equal(partial.DB.recipes.length, 0, "A failed load publishes no story data");
   await partial.loadAll();
@@ -405,7 +405,7 @@ for (const phase of ["headers", "body"]) {
   assert.equal(started.length, startedAtFailure);
 }
 
-console.log(`[remake data] ${bootFiles} boot JSON files, deferred dialogues and retry, max 8 requests, gallery catalog, venue hosts, progress, HTTP/network/JSON errors, headers/body timeout: PASS`);
+console.log(`[remake data] ${bootFiles} boot JSON files, deferred dialogues and retry, max 8 requests, venue hosts, progress, HTTP/network/JSON errors, headers/body timeout: PASS`);
 
 assert.equal(all.DB.limeTemplates.sumi_baito.accept_reply.stamp, "st_sumi_ack");
 assert.equal(all.DB.limeTemplates.sumi_baito.reasons.length, 3);

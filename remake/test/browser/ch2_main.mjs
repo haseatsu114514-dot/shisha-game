@@ -485,7 +485,7 @@ await suite('ch2-main', async check => {
     assert(await page.evaluate(async () => {
       const { readGalleryProgress } = await import('./js/core/gallery-progress.js');
       const { galleryEntries } = await import('./js/core/gallery-catalog.js');
-      const entries = galleryEntries({ cgs: ['cg_ryuji_purikura.png'] }, [], readGalleryProgress(), []);
+      const entries = galleryEntries({ cgs: ['cg_ryuji_purikura.png'] }, readGalleryProgress(), []);
       return entries.some(e => e.photo?.cg === 'cg_ryuji_purikura' && e.photo.doodle?.strokes.length === 1);
     }));
     assert.equal(v.money, 12345 - 400); assert.equal(v.stamina, 80); assert.equal(v.slot, 0);

@@ -190,6 +190,266 @@
    "blob": "54ef8d6d4a4f72cf26d85231a9d32e679628e9a4",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
   },
+  "bg_catering_beach_house_closing_night.png": {
+   "place": "catering_beach_house_closing",
+   "time": "night",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 78,
+   "blob": "89e0817b2d187d541771f22d82c63de358e31633",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_birthday_home_night.png": {
+   "place": "catering_birthday_home",
+   "time": "night",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 114,
+   "blob": "c27c4af6eb8db0bf4de22785734543969e92f7e1",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_festival_rest_day.png": {
+   "place": "catering_festival_rest",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 137,
+   "blob": "252f651d1c2d47777166b9dfd2e0a83a2d01333b",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_film_discussion_night.png": {
+   "place": "catering_film_discussion",
+   "time": "night",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 85,
+   "blob": "8125f98f93af5ab0b56bd77c7803caf4a5b0354a",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_florist_anniversary_day.png": {
+   "place": "catering_florist_anniversary",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 129,
+   "blob": "250309fa35be0e00c6cc3cbe61ee20cb4772f26a",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_game_watch_day.png": {
+   "place": "catering_game_watch",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 122,
+   "blob": "78f0adbbb2695e76a4e8c84fda2c9457a9695db0",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_housewarming_day.png": {
+   "place": "catering_housewarming",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 154,
+   "blob": "9430f501786a7e3751d12f45c4413055df41d1f7",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_live_house_wrapup_night.png": {
+   "place": "catering_live_house_wrapup",
+   "time": "night",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 97,
+   "blob": "282b3c4960eaecb5d071beaab020512097866da6",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_local_dj_night.png": {
+   "place": "catering_local_dj",
+   "time": "night",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 69,
+   "blob": "2382a35d448c2fa95353fe6418080129c3f1f712",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_office_wrapup_night.png": {
+   "place": "catering_office_wrapup",
+   "time": "night",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 96,
+   "blob": "5c5027f45eb275601af0dcd7b4ae8ea4860b4fb3",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_photo_exhibition_day.png": {
+   "place": "catering_photo_exhibition",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 162,
+   "blob": "50ae14126dd8a870ce9b58dc68b39c286f047094",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_pottery_kiln_day.png": {
+   "place": "catering_pottery_kiln",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 98,
+   "blob": "757428f50adf77fa047c2f62638325169652d8bd",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_reading_circle_day.png": {
+   "place": "catering_reading_circle",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 112,
+   "blob": "d2575b177a7cc312aac0a2774b3b1c0ad3f34ef9",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_record_listening_night.png": {
+   "place": "catering_record_listening",
+   "time": "night",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 63,
+   "blob": "b6c1327a5d89a31919c871b0592689f093825550",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_retirement_day.png": {
+   "place": "catering_retirement",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 89,
+   "blob": "9af63b3f97790e458db536b7fc79baeff4480bcc",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_rooftop_reunion_day.png": {
+   "place": "catering_rooftop_reunion",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 139,
+   "blob": "0a8120ecce78652f66491144313bc83480fabb07",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_seaside_sunset_dusk.png": {
+   "place": "catering_seaside_sunset",
+   "time": "dusk",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 130,
+   "blob": "fa897e2c87e2dcf75132c8e46ca87ee601f97d93",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_shotengai_cleanup_day.png": {
+   "place": "catering_shotengai_cleanup",
+   "time": "day",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 118,
+   "blob": "8e6a9151d15e7e7f48a50efad44730def262ef99",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_stargazing_night.png": {
+   "place": "catering_stargazing",
+   "time": "night",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 58,
+   "blob": "4d1526039ba35115cb3e0fdaea30dd38d44f569c",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
+  "bg_catering_wedding_party_night.png": {
+   "place": "catering_wedding_party",
+   "time": "night",
+   "weather": "",
+   "size": [
+    887,
+    1774
+   ],
+   "luma": 104,
+   "blob": "cdcc193dd5eced906a3a2169628d68724755e180",
+   "accepted": "2026-12-24 出張シーシャの縦画面用。会場の両端を残すため縦長1:2の原寸を使用",
+   "prompt": "tools/bg_prompts.txt BKL11"
+  },
   "bg_ch2_ageha_closed_night.png": {
    "place": "ch2_ageha_closed",
    "time": "night",
