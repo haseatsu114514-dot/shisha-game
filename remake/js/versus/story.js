@@ -210,7 +210,9 @@ function speedSetting(label, key) {
       for (const button of row.children) button.setAttribute("aria-pressed", String(button === this));
     },
   })));
-  return el("div", [el("b", label), row]);
+  return el("div.vs-speed-setting", [
+    el("b", [el("i", { html: icon(key === "text" ? "speed" : "auto") }), label]), row,
+  ]);
 }
 
 // 札を開いたときだけ顔を読む。常連は会話と同じシルエットを使う。
@@ -232,7 +234,7 @@ function showSheet(frame, log, resume) {
     : [speedSetting("文字速度", "text"), speedSetting("AUTOの速度", "auto")]);
   const sheet = el("dialog.vt-sheet", { "aria-label": title }, [
     el("header", [el("i", { html: icon(log ? "log" : "gear") }), el("span", title),
-      el("button", { text: "閉じる", onclick: () => sheet.close() })]), rows,
+      el("button", { onclick: () => sheet.close() }, [el("i", { html: icon("close") }), "閉じる"])]), rows,
   ]);
   let observer;
   sheet.onclose = () => {

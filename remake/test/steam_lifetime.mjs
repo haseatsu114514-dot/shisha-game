@@ -342,6 +342,28 @@ test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge st
   }
 });
 
+test('portrait dodge counts playable seconds independently of the steam clock', async () => {
+  for (const [mode, seconds, initial] of [['tutorial', 300, 9], ['practice', 300, 12], ['practice', 180, 9]]) {
+    const h = await harness({ manual: true, paused: false, craft: { mode, practiceKind: 'versus', steamSeconds: seconds } });
+    h.panel.directCraft = true;
+    await h.startCountdown();
+    const step = h.panel.craftStep;
+    assert.equal(step.dodgeSecondsLeft, initial);
+    h.countdown.resolve(); await flush();
+    for (let i = 0; i < 25; i++) h.advanceFrame(50);
+    assert.equal(step.dodgeSecondsLeft, initial - 1);
+    h.setPaused(true);
+    h.advanceFrame(5000);
+    assert.equal(step.dodgeSecondsLeft, initial - 1);
+    h.setPaused(false);
+    for (let i = 0; h.frames.size && i < 260; i++) h.advanceFrame(50);
+    await flush();
+    assert.equal(step.dodgeSecondsLeft, 0);
+    assert.equal(h.cs.steam.seconds, seconds);
+    h.sleeps[0].resolve(); await h.run;
+  }
+});
+
 test('Steve shortens dodge only, keeping the same opening, shot speed and selected steam time', async () => {
   const results = [];
   for (const lessons of [[], ['M-S5']]) {

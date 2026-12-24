@@ -23,8 +23,8 @@ const cuts = [
     lead: "「甘い葉は、真ん中から攻めると先に焦げるんだ", title: "だから外からじわっと追い込む」",
   },
   {
-    id: "growth", backdrop: "world/map-day", shots: ["gameplay/city-day-s", "img/ui/versus/levels"],
-    lead: "街を巡って経験値をため、レベルアップ。", title: "仲を深めて、ライバルの技を習得。",
+    id: "growth", backdrop: "world/map-day", scene: ["gameplay/city-day", "img/ui/versus/levels"],
+    lead: "街を巡って経験値をため、レベルアップ。", title: "なると仲を深めて「配合の勘」を習得！",
   },
   {
     id: "minto", backdrop: "world/shop-peppermint", shots: ["img/cgs/portrait/cg_minto_casual"],
@@ -37,8 +37,8 @@ const cuts = [
     lead: "映画館やカフェで、ふたりきりの時間を。", title: "仲のいい友達から、恋人にも。",
   },
   {
-    id: "craft", backdrop: "world/shop-tonari", shots: ["gameplay/heat-control-s", "gameplay/finished-shisha-s"],
-    lead: "吸い出しのあとも、炭を足して熱を調整。", title: "「吸う顔まで見て作れ」",
+    id: "craft", backdrop: "world/shop-tonari", scene: ["gameplay/finished-shisha", "img/ui/versus/care"],
+    lead: "本編は、提供したあとの火加減も勝負。", title: "炭をいくつ替える？",
   },
   {
     id: "rival", backdrop: "world/shop-kemurikusa",
@@ -80,6 +80,14 @@ function compose(cut) {
     cut.panels && el("div.sv-panels", cut.panels.map((file, i) => panel(file, cut.lines?.[i]))),
     cut.id === "encode" && el("div.sv-ensemble", ["adam", "naru", "ageha", "minto", "hajime"]
       .map(id => still("chara/" + id + "-stand", "sv-cast-" + id))),
+    cut.scene && el("div.sv-showcase", [
+      el("div.sv-setting", [still(cut.scene[0], "sv-setting-art")]),
+      cut.id === "growth" && still("chara/naru-stand", "sv-teacher"),
+      el("div.sv-closeup", [
+        still(cut.scene[1], "sv-detail"),
+        cut.id === "growth" && still(cut.scene[1], "sv-bond"),
+      ]),
+    ]),
     ...(cut.shots || []).map(file => still(file, "sv-print")),
     cut.reply && el("div.sv-reaction", [still("img/ui/face_icons/new/face_hajime", "sv-reaction-face"), cut.reply]),
   ]);

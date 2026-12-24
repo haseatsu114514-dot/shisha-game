@@ -23,6 +23,14 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const canvas = el("canvas", { width: 1080, height: 1080, role: "img",
     "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
   const message = "称号「" + earned + "」";
+  // 拡大中も称号と集計はそのまま置き、閉じたら見ていた商品に戻す。
+  function inspectFlavor(id, trigger) {
+    sound("cursor");
+    openSheet(trigger, el("div.sv-tally-pack-view", { role: "dialog", "aria-label": FLAVORS[id], "aria-modal": "true" }, [
+      flavorPackageArt(id, 49, { unit: "cqw", fallback: () => el("i") }),
+      el("div.sv-tally-pack-caption", [FLAVORS[id], el("b", grams[id] + "g")]),
+    ]), trigger.closest(".sv-record"));
+  }
   const badge = el("button.sv-earned", { type: "button", "aria-label": message + "　由来を見る", onclick: () => {
     sound("cursor");
     const split = earned.indexOf("の") + 1;
@@ -43,8 +51,13 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
           class: favorites.includes(id) ? "favorite" : "",
           style: { "--amount": (100 * grams[id] / grams[ranked[0]]) + "%" },
         }, [
-          flavorPackageArt(id, 1.84, { unit: "em", fallback: () => el("i") }),
-          el("span.sv-leaf-name", shortFlavor(id)), el("b", grams[id] + "g"),
+          el("button", { type: "button", "aria-haspopup": "dialog", onclick: e => inspectFlavor(id, e.currentTarget) }, [
+            el("span.sv-tally-pack", [
+              flavorPackageArt(id, 1, { unit: "em", fallback: () => el("i") }),
+              mark("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"),
+            ]),
+            el("span.sv-leaf-name", shortFlavor(id)), el("i.sv-amount"), el("b", grams[id] + "g"),
+          ]),
         ]))),
       ]),
       ranked.length > 0 && el("small", "タイムと使った葉の量で称号が変わる！"),
@@ -61,16 +74,20 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     el("header", [el("h1", [el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "" }), "全員撃破！"]),
       badge]),
   ]);
-  function openSheet(trigger, sheet) {
-    for (const item of section.children) item.inert = true;
+  function openSheet(trigger, sheet, host = section) {
+    for (const item of host.children) item.inert = true;
     const back = el("button.sv-back", { type: "button", text: "戻る", onclick: () => {
       sheet.remove();
-      for (const item of section.children) item.inert = false;
+      for (const item of host.children) item.inert = false;
       trigger.focus({ preventScroll: true });
     } });
-    sheet.onkeydown = event => { if (event.key === "Escape") back.click(); };
+    sheet.onkeydown = event => {
+      if (event.key !== "Escape") return;
+      if (host !== section) event.stopPropagation();
+      back.click();
+    };
     sheet.append(back);
-    section.append(sheet);
+    host.append(sheet);
     back.focus({ preventScroll: true });
   }
   const home = el("button.sv-card-title", { type: "button", onclick: () => {

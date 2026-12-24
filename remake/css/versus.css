@@ -8,6 +8,12 @@
 }
 :root[data-vs-size="x"] .vt-shell { --shell-h: min(var(--sv-height), calc(92 * var(--u))); }
 :root[data-vs-size="x"] :is(.vs-story,.judge-ballot) { max-height: var(--sv-height); }
+/* Xの上下バーで縦が短いときだけ入口を広げる。カットイン以降は本編の幅へ戻す。 */
+@media (height < 630px) and (aspect-ratio > 5/8) {
+  :root[data-vs-size="x"] #versus:has(> :is(.sv-title[data-poster="table"],.sv-select)) {
+    --vt-width: min(100vw, calc(var(--sv-height) * .725));
+  }
+}
 .versus { background: #160d26; }
 #versus {
   --paper: #fffef9;
@@ -549,7 +555,7 @@
 @container versus (width < 300px) {
   #versus .sv-comment { grid-template-columns: 16% 1fr auto; column-gap: 1.9cqw; padding-inline: 2.2cqw; }
 }
-@container versus (width < 340px) {
+@container versus (width < 340px) and (aspect-ratio <= 5/8) {
   .sv-comment .sv-dots::before { display: none; }
 }
 .sv-line { grid-column: 2/-1; min-height: 2.8em; text-wrap: pretty; }
@@ -622,6 +628,35 @@
   .sv-box { animation: sv-box-in .25s ease-out; }
 }
 @keyframes sv-box-in { from { opacity: 0; rotate: -23deg; translate: -2cqw 0; } }
+
+/* 横長になった枠は左に表情、右に名札を置く。顔の寸法は .sv-face 基準。 */
+@container versus (height < 630px) and (aspect-ratio > 5/8) {
+  #versus .sv-select { padding-inline: 4cqw; gap: 1.4cqh; }
+  .sv-select header { margin-inline: -4cqw; height: max(37px,8cqh); }
+  .sv-pad { --ring: min(33cqw, max(86px,20cqh)); }
+  #versus .sv-comment { grid-template-columns: 16% 1fr auto; column-gap: 2.1cqw; padding: 1.25cqw 2.2cqw; }
+  .sv-reward { grid-template-columns: 21% 1fr; }
+  .sv-box { scale: .79; translate: 0 -7%; }
+  .sv-rival[aria-pressed="true"]::before { font-size: 14px; top: -1.8cqw; left: -2.55cqw; }
+  .sv-label {
+    background: linear-gradient(163deg, transparent 45%, #180c29 45.5%);
+    padding-bottom: .4cqh;
+  }
+  .sv-label small { font-size: max(11px,2.55cqh); padding-right: .39em; line-height: 1.24; text-align: right; }
+  .sv-label b {
+    max-width: 76%;
+    padding: .06em 1.03em .1em;
+    margin: 0 -.06em .14em auto;
+    transform: rotate(-6deg) skew(-7deg);
+    font-size: max(14px,3.5cqh);
+  }
+  .sv-select:not(.is-final) [data-rival="naru"] .sv-portrait { width: min(254cqw,410cqh); --center: 35%; --crop: -6.2%; }
+  .sv-select:not(.is-final) [data-rival="ageha"] .sv-portrait { width: min(213cqw,334cqh); --center: 29%; --crop: -17.4%; }
+  .sv-select:not(.is-final) [data-rival="adam"] .sv-portrait { width: min(250cqw,402cqh); --center: 31%; --crop: -5.75%; }
+  .sv-select:not(.is-final) [data-rival="minto"] .sv-portrait { width: min(215cqw,348cqh); --center: 34%; --crop: -6.8%; }
+  .sv-select:not(.is-final) .sv-shop-seal { width: 48%; right: -7%; top: -15%; }
+  .sv-select:not(.is-final) .sv-cleared { left: 34%; top: 45%; font-size: min(6cqw,4.15cqh); }
+}
 
 .versus img.vs-regular,
 .versus [data-test="rival-ballots"] :is(.ballot-bust, .ballot-progress) img[src*="/mob/"] {
@@ -785,6 +820,17 @@
   text-shadow: .05em .06em #cf153b, .09em .11em var(--night);
 }
 .sv-result[data-result="lose"] h1 { color: #fff8ff; text-shadow: .05em .06em #8343d9, .09em .11em var(--night); }
+.sv-winner h1 small {
+  display: block;
+  width: max-content;
+  margin: 0 0 .23em auto;
+  background: var(--night);
+  padding: .17em .85em;
+  color: white;
+  font: 900 max(12px, 4cqw)/1.2 var(--font);
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
 
 /* 開票の黄とピンクを結果・読み返しで共用。 */
 .sv-totals {
@@ -892,23 +938,79 @@
   max-height: calc(var(--sv-height) - max(env(safe-area-inset-top), 2cqh) - max(env(safe-area-inset-bottom), 2cqh));
   padding: 0 2.6cqw 2.6cqw;
   border: .7cqw solid var(--paper);
-  background: var(--vt-halftone), var(--violet);
+  background: var(--violet);
   color: var(--paper);
   font: inherit;
   box-shadow: 0 .7em 3em #0501138c;
 }
 .sv-report[open] { display: flex; flex-direction: column; gap: 2.5cqw; }
 .sv-report::backdrop { background: #10051bd6; }
-.sv-report header { margin-inline: -2.6cqw; padding: 2cqw 0; background: var(--night); }
+.sv-report header {
+  position: relative;
+  flex: none;
+  margin-inline: -2.6cqw;
+  padding: 2.7cqw 0 0;
+  background: var(--night);
+  isolation: isolate;
+}
+/* 開票のカットインを左右の余白で再現。中央は票数、名前は顔のすぐ下。 */
+.sv-report-face {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
+  background: var(--yellow);
+  z-index: -1;
+}
+.sv-report-face + .sv-report-face { left: auto; right: 0; scale: -1 1; background: var(--opponent); }
+.sv-report-face img {
+  position: absolute;
+  width: 162%;
+  max-width: none;
+  left: 39%;
+  top: 36%;
+  translate: -50% -36%;
+}
+.sv-report-face[data-rival] img { left: 47%; }
+.sv-report-face[data-rival="dr_charcoal"] img { translate: -50% -43%; }
+.sv-report-face[data-rival="ageha"] img { translate: -50% -35%; }
+.sv-report-face[data-rival="naru"] img { translate: -50% -24%; }
+.sv-report-face[data-rival="adam"] img { translate: -50% -28%; }
+.sv-report .sv-totals { grid-template-columns: 1fr 33% 1fr; }
+.sv-report .sv-totals > span {
+  background: var(--night);
+  padding-block: .15em;
+  align-self: end;
+  font-size: max(12px, 3.9cqw);
+}
+.sv-report .sv-totals b {
+  font: italic 900 13cqw/1.15 "Suien Poster",var(--font);
+  word-spacing: -.1em;
+}
 .sv-report h2 {
   width: max-content;
   margin: 0 auto;
-  padding: .18em 1.5em;
+  padding: .18em .8em;
   clip-path: var(--menu-cut);
   font: 900 max(13px,4cqw)/1.18 var(--font);
   background: var(--violet);
   color: white;
 }
+#versus .sv-runoff {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  margin-inline: -2.6cqw;
+  margin-top: -2.5cqw;
+  background: #351861;
+  font-size: max(12px, 3.65cqw);
+  padding: .25em .15em;
+  line-height: 1.3;
+}
+.sv-runoff b { color: var(--yellow); }
+.sv-result[data-result="lose"] .sv-runoff b { color: var(--opponent); }
 .sv-report ol {
   list-style: none;
   margin: 0;
@@ -920,16 +1022,20 @@
 .sv-report li {
   text-align: left;
   display: grid;
-  grid-template-columns: 15cqw 1fr auto;
+  grid-template-columns: 15cqw minmax(0,1fr) auto;
   gap: 1cqw 2cqw;
   align-items: center;
   color: var(--night);
-  background: linear-gradient(112deg, #f0e7ff 20%, var(--paper) 20.3%);
+  background: linear-gradient(112deg, #f0e7ff 20%, var(--paper) 20.3%) border-box;
   padding: 2.9cqw 2cqw;
-  border-left: 1.25cqw solid var(--pick);
+  border-inline: 1.25cqw solid transparent;
+  border-right-color: var(--pick);
+  line-height: 1.35;
   font-size: max(13px, 4.1cqw);
 }
-.sv-report li + li { margin-top: 1.8cqw; }
+.sv-report li + li { margin-top: 1cqw; }
+.sv-report li[data-pick="hajime"] { border-left-color: var(--pick); border-right-color: transparent; }
+.sv-report li[data-pick="hold"] { border-color: transparent; }
 .sv-report .sv-icon { width: 100%; border: 2px solid var(--pick); background: var(--pick); }
 .sv-report li b { color: #5c269a; font-size: max(13px, 4cqw); }
 .sv-report strong {
@@ -1015,12 +1121,18 @@
   #versus .sv-result footer .sv-go:not(:only-child) { padding-right: 3cqw; }
   .sv-score strong { line-height: 1.8; }
   .sv-voters { gap: 1.1cqw; }
-  .sv-report header { padding-block: 1.1cqw; }
+  .sv-report header { padding-top: 1.1cqw; }
+  #versus .sv-runoff { margin-top: -1.65cqw; }
   .sv-report li { font-size: max(12px,4cqw); }
   .sv-report[open] { gap: 1.65cqw; }
   .sv-tip { font-size: max(13px,4cqw); }
 }
 @container versus (width < 300px) {
+  .sv-report .sv-totals > span { font-size: max(11px,3.85cqw); letter-spacing: -.06em; }
+  .sv-report li { grid-template-columns: 13cqw minmax(0,1fr) auto; padding-inline: 1.4cqw; }
+  .sv-report li b { font-size: 12px; line-height: 1.15; text-wrap: balance; }
+  .sv-report strong { padding-inline: .59em; font-size: 12px; }
+  .sv-report .sv-totals b { font-size: 12.3cqw; }
   #versus .sv-score { padding-inline: 2.1cqw; }
   .sv-voters span { width: 7.1cqw; }
   .sv-score strong { letter-spacing: -.03em; clip-path: none; padding-block: .07em; }
@@ -1162,20 +1274,43 @@
 }
 .sv-sizing svg { width: 100%; stroke: currentColor; stroke-width: 2.5; fill: none; }
 .sv-sizing small { display: block; margin-top: .2em; font: 700 13px/1.35 var(--font); text-wrap: pretty; }
-.sv-sizing form, .sv-browser form { margin: 0 auto; width: 72%; }
-.sv-sizing form button, .sv-browser form button { background: #6032b5; color: white; }
-.sv-browser p { margin: .5em 0; text-wrap: pretty; }
-.sv-browser p:nth-of-type(2), .sv-browser p:last-of-type { font-size: .9em; }
-.sv-browser p:last-of-type { padding-left: .6em; border-left: 4px solid #d3335a; }
+.sv-sizing form { margin: 0 auto; width: 72%; }
+.sv-sizing form button, .sv-browser .sv-stay { background: #6032b5; color: white; }
+.sv-browser { background: #faf6ff; }
+.sv-browser h2 { padding-inline: 44px; }
+.sv-browser form { position: absolute; top: 0; right: 0; }
+.sv-browser form button {
+  width: 44px;
+  margin: 0;
+  padding: 0;
+  color: white;
+  background: none;
+  clip-path: none;
+}
+.sv-browser svg { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.sv-browser :is(button,a) { gap: .45em; }
+.sv-browser :is(button,a) svg { width: 1.2em; height: 1.2em; }
+.sv-browser-tip { display: grid; grid-template-columns: 42px 1fr; gap: .7em; align-items: center; }
+.sv-browser-tip svg { color: #422171; }
+.sv-browser-tip .sv-out-arrow { stroke: #ffce42; stroke-width: 7; paint-order: stroke; }
+.sv-browser p { margin: 0; font-size: .91em; line-height: 1.45; text-wrap: pretty; }
+.sv-browser-tip p { margin-top: .3em; font-weight: 700; color: #513d6a; }
+.sv-browser #sv-browser-warning {
+  margin: .8em 0;
+  padding: .4em .7em;
+  border-left: 4px solid #bb2c57;
+  background: #ffe6ed;
+  color: #79193b;
+}
 .sv-browser a { background: #ffe272; }
-.sv-browser input[hidden] { display: none; }
+.sv-browser .sv-copy-url[hidden] { display: none; }
 .sv-browser input { user-select: text; font-weight: 500; clip-path: none; background: white; border: 2px solid #6836b5; }
-.sv-browser .sv-copy-url:has(+ input:not([hidden])) { background: transparent; }
+.sv-browser .sv-manual-url:not([hidden]) { display: block; margin-top: .55em; text-align: center; font-size: 14px; }
 @media (max-height: 550px) {
   .sv-browser { --pad: 8px; font-size: 14px; line-height: 1.3; }
-  .sv-browser h2 { font-size: 18px; padding: .4em; }
-  .sv-browser p { margin: .38em 0; }
-  .sv-browser :is(a, button, input) { margin-top: .3em; min-height: 42px; }
+  .sv-browser h2 { font-size: 18px; padding-block: .6em; }
+  .sv-browser #sv-browser-warning { margin-block: .4em; }
+  .sv-browser :is(a, .sv-copy-url, .sv-stay, input) { margin-top: .3em; }
 }
 /* 公開版の日時は操作列の外に置く。page-boot の右下固定指定をVS内だけ補う。 */
 .versus #build-tag {
