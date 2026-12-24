@@ -206,4 +206,72 @@ for (const routeVersion of [1, 3]) {
   assert.equal(JSON.stringify(s), before, "保存は読むだけ");
 }
 
+// 水煙VSの一台勝負は本編の保存と独立。敗戦、再開、全順路、博士戦と周回の境目を通す。
+{
+  const { RIVALS, FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
+    level, stats, strength, nextOpponent, judge } = await import("../js/versus/rules.js");
+  const before = localStorage.getItem(core.SAVE_KEY);
+  const cup = (score, mix) => ({ heat: score, steam: score, pull: score, mix });
+  const plain = { lemon: 12 };
+  const all = { vanilla: 3, mint: 3, mango: 3, double_apple: 3 };
+  const start = freshProgress();
+  assert.deepEqual(loadProgress(), start);
+  assert.deepEqual(completeMatch(start, FINAL, true, all), start);
+  const lost = completeMatch(start, RIVALS[0], false, plain);
+  assert.equal(lost.xp, 60);
+  assert.deepEqual(lost.flavors, start.flavors);
+  assert.equal(strength(lost), 62);
+  assert.equal(level(lost.xp), 1);
+  assert.deepEqual(stats(120), { sense: 60, guts: 20, technique: 20, insight: 20 });
+  assert.equal(level(960), 9);
+  assert.deepEqual(stats(960), { sense: 100, guts: 100, technique: 100, insight: 100 });
+  assert.equal(judge(RIVALS[0], lost, { heat: 70, steam: 40, pull: 90, mix: plain }).score, 72);
+
+  for (const rival of RIVALS) {
+    const won = completeMatch(lost, rival, true, plain);
+    assert.equal(won.xp, 160);
+    assert.equal(nextOpponent(won).weakness, rival.reward);
+    assert.equal(judge(rival, start, cup(66, plain)).playerVotes, 2);
+    const target = nextOpponent(won);
+    const one = { lemon: 11, [rival.reward]: 1 }, two = { lemon: 10, [rival.reward]: 2 };
+    const votes = (score, mix) => judge(target, won, cup(score, mix)).ballots.map(b => b.winner);
+    assert.deepEqual(votes(66, one), [target.id, "hajime", target.id]);
+    assert.deepEqual(votes(66, two), [target.id, "hajime", "hajime"]);
+    assert.deepEqual(votes(65, two), [target.id, null, "hajime"]);
+    assert.deepEqual(votes(62, two), [target.id, target.id, "hajime"]);
+    assert.equal(votes(58, two)[2], "hajime");
+    assert.equal(votes(57, two)[2], null);
+    assert.equal(judge(target, won, { ...cup(100, two), burnt: true }).rivalVotes, 3);
+  }
+
+  function play(progress, remaining) {
+    assert.equal(saveProgress(progress), true);
+    const resumed = loadProgress();
+    assert.deepEqual(resumed, progress);
+    assert.equal(strength(resumed), [80, 74, 70, 66, 62][remaining.length]);
+    if (remaining.length) {
+      assert(remaining.includes(nextOpponent(resumed)));
+      for (const rival of remaining) {
+        const won = completeMatch(resumed, rival, true, plain);
+        assert(won.flavors.includes(rival.reward));
+        play(won, remaining.filter(r => r !== rival));
+      }
+      return;
+    }
+    assert.equal(nextOpponent(resumed), FINAL);
+    assert.equal(judge(FINAL, resumed, cup(74, all)).playerVotes, 4);
+    const half = judge(FINAL, resumed, cup(74, { vanilla: 10, mint: 2 }));
+    assert.deepEqual([half.playerVotes, half.rivalVotes], [2, 2]);
+    assert.equal(judge(FINAL, resumed, cup(74, plain)).rivalVotes, 4);
+    assert.equal(judge(FINAL, resumed, cup(82, plain)).playerVotes, 4);
+    const cleared = completeMatch(resumed, FINAL, true, all);
+    saveProgress(cleared);
+    assert.deepEqual(loadProgress(), cleared);
+    assert.equal(nextOpponent(cleared), null);
+    assert.deepEqual(freshProgress(cleared.clears), { ...start, clears: 1 });
+  }
+  play(lost, RIVALS);
+  assert.equal(localStorage.getItem(core.SAVE_KEY), before);
+}
+
 console.log("battle_trial: ok");
