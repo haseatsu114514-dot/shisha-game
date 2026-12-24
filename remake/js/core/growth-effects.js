@@ -1,6 +1,7 @@
 // 通常のマス・色の台座の実効値。仮置きは含めず、確定した有効なIDを一度だけ数える。
 import { careRecords, careRounds } from "../craft/tournament-format.js";
-import { growthEnabled } from "./growth-mode.js";
+import { growthEnabled, levelTrial } from "./growth-mode.js";
+import { levelFeature, levelPerks } from "./level-skills.js";
 import { NODE_BY_ID, isCoreStat } from "./growth-board-layout.js";
 import { STAT_SQUARES, SQUARE_PERKS, PERK_TIERS, GATE_TIER, NOTABLES, SKILLS, LESSONS, FEATURES } from "./growth-board-data.js";
 import { STAMINA_CONDITIONS } from "./condition.js";
@@ -63,8 +64,11 @@ export function growthChoiceIndex(s, dialogueId, line, hints, optional = false) 
 }
 
 /** 機能付きの通常マス。旧能力由来の解放は各使用箇所のOR条件で保持する。 */
-export const growthFeature = (s, key) => growthEnabled() && Array.isArray(s?.growth?.nodes)
-  && s.growth.nodes.some(id => typeof id === "string" && Object.hasOwn(NODE_BY_ID, id) && NODE_BY_ID[id].feature === key);
+export function growthFeature(s, key) {
+  if (levelTrial()) return levelFeature(s?.growth?.level, key);
+  return growthEnabled() && Array.isArray(s?.growth?.nodes)
+    && s.growth.nodes.some(id => typeof id === "string" && Object.hasOwn(NODE_BY_ID, id) && NODE_BY_ID[id].feature === key);
+}
 
 export const steamRecoveryBonus = s => growthFeature(s, "steamRecovery") ? FEATURES.steamRecovery.bonus : 0;
 
@@ -114,7 +118,10 @@ export function boardPerks(nodes = []) {
 }
 
 /** 旧能力の保存値は保持し、確定済みの盤の恩恵を各使用箇所で加算する。 */
-export const growthPerks = s => growthEnabled() ? boardPerks(s?.growth?.nodes) : null;
+export function growthPerks(s) {
+  if (levelTrial()) return levelPerks(s?.growth?.level);
+  return growthEnabled() ? boardPerks(s?.growth?.nodes) : null;
+}
 
 /**
  * 店番（フロア営業）に渡す盤の効き目（SBD157）。能力のマスの恩恵（レア客・トップ替え・注文の読み）に、店番のスキルの効き目を足した形。
@@ -141,7 +148,7 @@ export function growthFloorPerks(s) {
 
 /** 才能盤の能力マスの進み具合。台座・追加マス・仮置きは数えない。 */
 export function bodyStaminaBonuses(s) {
-  if (!growthEnabled() || !Array.isArray(s?.growth?.nodes)) return null;
+  if (levelTrial() || !growthEnabled() || !Array.isArray(s?.growth?.nodes)) return null;
   const filled = new Set(s.growth.nodes.filter(id => {
     const node = NODE_BY_ID[id];
     return isCoreStat(node) && node.board === "body";

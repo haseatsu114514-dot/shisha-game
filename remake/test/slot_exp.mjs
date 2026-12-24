@@ -294,6 +294,49 @@ const trial = await load(new URL("core/growth.js", root));
 await trial.link((spec, parent) => load(new URL(spec, parent.identifier)));
 await trial.evaluate();
 const trialGrowth = trial.namespace, trialStats = ns("core/stats.js");
+const { levelRewards } = ns("core/level-skills.js");
+const { growthPerks, growthFeature } = ns("core/growth-effects.js");
+const gradual = ns("core/state.js").newGame();
+assert.equal(gradual.growth.level, 1);
+const counts = { ...growthPerks(gradual) };
+assert.equal(Object.keys(counts).length, 17);
+assert(Object.values(counts).every(value => value === 0));
+for (let lv = 2; lv <= trialGrowth.MAX_LEVEL; lv++) {
+  const { skills, stats } = levelRewards(lv - 1, lv);
+  assert(skills.length === 1 && !stats.length || !skills.length && stats.length === 2, `Lv.${lv}は技1つか能力2つ`);
+  const before = growthPerks(gradual), max = trialStats.maxStamina(), stamina = gradual.stamina;
+  trialGrowth.gainExp(trialGrowth.totalExpFor(lv) - gradual.growth.xp, { silent: true });
+  assert.equal(gradual.growth.level, lv);
+  if (skills.length) assert(gradual.growth.nodes.includes(skills[0].id));
+  const after = growthPerks(gradual);
+  const increased = Object.keys(counts).filter(key => after[key] > before[key]);
+  assert.deepEqual(increased.sort(), Array.from(stats, item => item.key).sort(), `Lv.${lv}の予告と実効値`);
+  for (const key of increased) counts[key]++;
+  const ranks = Object.values(counts);
+  assert(Math.max(...ranks) - Math.min(...ranks) <= 1, `Lv.${lv}時点で伸びの偏りは1回以内`);
+  assert.equal(growthFeature(gradual, "omen"), counts.heat >= 2);
+  if (lv === 4) {
+    assert.equal(trialStats.maxStamina() - max, 12);
+    assert.equal(gradual.stamina, stamina, "上限だけ増え、現在の体力は回復しない");
+    assert.equal(after.pull - before.pull, 7, "吸い出しのジャスト帯＋7%");
+    assert(!gradual.growth.nodes.includes("K15"));
+  }
+  if (lv === 5) {
+    assert.equal(skills[0].name, "会心の一服");
+    assert(gradual.growth.nodes.includes("K15"));
+  }
+}
+const allRewards = levelRewards(1, trialGrowth.MAX_LEVEL);
+assert(Object.values(counts).every(n => n === 8), "全17項目が8回ずつ成長");
+assert.equal(allRewards.stats.length, 17);
+assert.equal(allRewards.skills.length, 30);
+assert.equal(gradual.growth.nodes.length, 30);
+assert.equal(new Set(gradual.growth.nodes).size, 30);
+const instant = ns("core/state.js").newGame();
+trialGrowth.gainExp(trialGrowth.totalExpFor(trialGrowth.MAX_LEVEL), { silent: true });
+assert.deepEqual(growthPerks(instant), growthPerks(gradual));
+assert.deepEqual([...instant.growth.nodes].sort(), [...gradual.growth.nodes].sort(), "飛び級でも同じ能力・技を一度ずつ獲得");
+
 const player = ns("core/state.js").newGame();
 trialGrowth.awardSlotExp("freeze", { actionXp: 675 });
 assert.equal(player.growth.level, 10);

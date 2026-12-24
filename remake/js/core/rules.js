@@ -1,5 +1,6 @@
 // 進行とHUDで共有するルール。大会前の日常はDAY1〜13、大会はDAY14。
 export const TOURNAMENT_DAY = 14;
+export const MAX_LEVEL = 99; // 2周目の終わりにやり込んで届く上限（SBD51）
 export const MAX_MONEY = 999_999;
 export const RIO_AWAY_DAY = 2; // day % 7 === 2 は凛想が出張で不在
 // 第5章の限定台くじ（KJ05・data/kuji.json の limited の箱）と、その箱だけで当たる台。

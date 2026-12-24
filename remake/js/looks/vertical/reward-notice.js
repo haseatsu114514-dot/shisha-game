@@ -2,21 +2,27 @@
 import { el } from "../../core/util.js";
 import { SE } from "../../core/audio.js";
 import { levelTrial } from "../../core/growth-mode.js";
-import { basicAtLevel, skillsAtLevel } from "../../core/level-skills.js";
+import { levelRewards } from "../../core/level-skills.js";
 import { bump, calmFx, flyHidane, hidaneIcon, igniteOn, reducedMotion } from "../../daily/growth-fx.js";
 
-// 経験値をまとめて受け取った時は、途中のレベルで覚えた技も拾う。
-function levelSkills(notice) {
-  const names = [];
-  for (let level = notice.from + 1; level <= notice.to; level++) {
-    for (const skill of skillsAtLevel(level)) names.push(skill.name);
+// 飛び級や連続した通知でも、途中のステータス上昇と習得を一緒に知らせる。
+function trialReward(notice) {
+  const { skills, stats, extras } = levelRewards(notice.from, notice.to);
+  const labels = stats.map(s => s.name + s.bonus);
+  const text = [...labels, ...skills.map(s => `「${s.name}」を習得`), ...extras.map(e => e.short)].join("、");
+  const growth = `能力${stats.length}項目アップ`;
+  const learned = skills.length === 1 ? skills[0].name : `スキル${skills.length}件習得`;
+  let title, reward;
+  if (skills.length) {
+    title = stats.length ? growth : "スキル習得";
+    reward = learned;
+  } else if (labels.length === 2) {
+    [title, reward] = labels;
+  } else {
+    title = "ステータスUP";
+    reward = growth;
   }
-  const list = names.join("・");
-  const text = list ? `「${list}」を習得` : basicAtLevel(notice.to)?.short || "";
-  const learned = list.length > 15 ? `${names[0]} ほか${names.length - 1}件` : list;
-  const summary = learned
-    ? el("small.vt-skill-name", [el("span", { text: "スキル習得" }), el("b", { text: learned })])
-    : text ? el("small", { text }) : null;
+  const summary = el("small.vt-skill-name", [el("span", { text: title }), el("b", { text: reward })]);
   return { ...notice, fires: [], capped: false, text, summary };
 }
 
@@ -91,7 +97,7 @@ function flyToMenu(card, fires) {
 
 export function playRewardCard(host, notice, { onEnd }) {
   const level = notice.kind === "level";
-  if (level && levelTrial()) notice = levelSkills(notice);
+  if (level && levelTrial()) notice = trialReward(notice);
   const special = level ? notice.milestone : notice.level === notice.total;
   const label = level
     ? `レベルアップ Lv.${notice.from} → Lv.${notice.to} ${notice.text || (notice.capped ? "火種は受け取り済み" : "")}`

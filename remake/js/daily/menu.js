@@ -24,9 +24,9 @@ import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { homeTrials } from "../core/growth-memory.js";
 import { levelTrial } from "../core/growth-mode.js";
-import { levelSkills, personalSkill, basicAtLevel } from "../core/level-skills.js";
+import { personalSkill, levelRewards } from "../core/level-skills.js";
 import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
-import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
+import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals, perkIcon } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
 import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
@@ -723,13 +723,26 @@ function levelMeter(gauge, left) {
   ]);
 }
 
-// 今の手帳に次の技と交流の成果を載せる。ここで選択・支払い・確定は行わない。
+// 今の数値と直近2回の伸びを、経験値と同じ紙面で確認できる。
+function growthForecast(level) {
+  const { skills, stats, extras } = levelRewards(level - 1, level);
+  const skill = skills[0];
+  if (!skill && !stats.length) return null;
+  const info = skill?.short || extras.map(extra => extra.short).join("・");
+  return el("div.dm-forecast", [
+    el("b.dm-at-level", { text: `Lv.${level}` }),
+    el("div.dm-reward-info", [
+      skill ? el("b", { text: `${skill.name}を習得` }) :
+        el("div.dm-gains", stats.map(s => el("b", { text: s.name + s.bonus }))),
+      info ? el("span", { text: info }) : null,
+    ]),
+  ]);
+}
+
 function levelStatus(seen) {
   const g = state.growth;
   const gauge = gaugeAt(g.level, g.settledXp, g.xp);
-  const next = levelSkills.find(skill => skill.level > g.level);
-  const basic = basicAtLevel(g.level + 1);
-  const known = levelSkills.filter(skill => g.nodes.includes(skill.id)).reverse();
+  const { skills, stats, extras } = levelRewards(1, g.level);
   const friends = STATUS_PEOPLE.filter(id => {
     const skill = personalSkill(id);
     return state.met[id] && skill && (!skill.revealFlag || state.flags[skill.revealFlag] || g.nodes.includes(skill.id));
@@ -738,20 +751,24 @@ function levelStatus(seen) {
   const group = (title, key, items, open = false) => menuDetails("details.dm-reading-key",
     el("summary.dm-btn", { text: title }), seen, key, items, open);
   return [
-    ...tabHeading("レベルとスキル", ["レベルが上がると能力が伸び、スキルを自動で覚えます。",
+    ...tabHeading("ステータスとスキル", ["レベルが上がると、能力が2つ伸びるか、スキルを1つ覚えます。",
       "ライバルの技は交流が★5になると覚えます。対戦の勝敗は問いません。"], "status"),
     levelMeter(gauge, gauge.max ? "最高レベル" : `次のレベルまで 経験値 ${gauge.left}`),
-    next ? detail(`次の習得　Lv.${next.level}　${next.name}`, next.short) : null,
-    basic && next?.level !== g.level + 1 ? detail(`Lv.${g.level + 1}　${basic.name}アップ`, basic.short) : null,
+    !gauge.max ? el("div.dm-perk.dm-forecasts", [growthForecast(g.level + 1), growthForecast(g.level + 2)]) : null,
+    stats.length ? group(`成長した能力　${stats.length}`, "perks", () => [
+      el("section.dm-card.dm-attributes", stats.map(({ key, name, bonus, hint }) =>
+        el("div.dm-attribute", [
+          el("img", { src: imgFileUrl(`ui/growth_board/icons/${perkIcon(key)}.webp`), alt: "" }),
+          el("div.dm-reward-info", [el("b", { text: name }), el("span", { text: hint })]),
+          el("b.dm-stat-bonus", { text: bonus }),
+        ]))),
+      ...extras.map(extra => detail(extra.name, extra.short)),
+    ], stats.length <= 4) : null,
     friends.length ? group("交流★5で覚える技", "friends", () => [
       el("section.dm-card.dm-people", { role: "list" }, friends.map(id => lessonRow(id, g))),
     ], true) : null,
-    group(`レベルで覚えた技　${known.length}`, "known", () => known.map(skill =>
-      detail(`Lv.${skill.level}　${skill.name}`, skill.short))),
-    group("能力の詳細", "perks", () => BOARD_KEYS.map(key => {
-      const text = perkTotals(key, new Set(g.nodes)).filter(p => p.sum).map(p => p.text).join("・");
-      return detail(BOARD_JA[key], text || BOARD_WHERE[key]);
-    })),
+    skills.length ? group(`レベルで覚えた技　${skills.length}`, "known", () => skills.slice().reverse().map(skill =>
+      detail(`Lv.${skill.level}　${skill.name}`, skill.short))) : null,
   ];
 }
 

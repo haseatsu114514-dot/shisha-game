@@ -1,30 +1,84 @@
-// 盤を使わない試遊。技・効果の正本と判定は本編と共通で、習得条件だけを置き換える。
-import { LESSONS, FEATURES, SQUARE_PERKS } from "./growth-board-data.js";
-import { NODES, NODE_BY_ID } from "./growth-board-layout.js";
+// 試遊のレベル表。固有技の判定と効果は本編を使い、普段の能力はレベルだけで決める。
+import { MAX_LEVEL } from "./rules.js";
+import { LESSONS, SKILLS, FEATURES } from "./growth-board-data.js";
 
-// 一周目の目安 Lv.57 まで。序盤は日常と一台作りを交互に、後半は大会向きの技を覚える。
+// スキルのレベルだけを指定し、それ以外はステータスを伸ばす。スキルは一周目の目安 Lv.57 まで。
 const techniques = [
-  [2, "K04"], [3, "K03"], [4, "K15"], [5, "M-S1"], [6, "K01"], [7, "K06"],
-  [8, "K18"], [10, "K24"], [12, "K25"], [14, "K02"], [16, "K23"], [18, "K21"],
-  [20, "K07"], [21, "K28"], [22, "K27"], [23, "K29"], [24, "K30"], [26, "K26"],
-  [28, "K05"], [30, "K19"], [32, "K10"], [34, "K17"], [36, "K08"], [38, "K22"],
-  [40, "K16"], [43, "K11"], [46, "K14"], [50, "K09"], [54, "K13"], [57, "K12"],
+  [3, "K04"], [5, "K15"], [7, "M-S1"], [9, "K24"], [10, "K03"], [12, "K01"],
+  [14, "K06"], [16, "K18"], [18, "K25"], [20, "K02"], [21, "K23"], [23, "K21"],
+  [25, "K07"], [27, "K28"], [29, "K27"], [30, "K29"], [32, "K30"], [34, "K26"],
+  [36, "K05"], [38, "K19"], [40, "K10"], [41, "K17"], [43, "K08"], [45, "K22"],
+  [47, "K16"], [49, "K11"], [50, "K14"], [52, "K09"], [54, "K13"], [57, "K12"],
 ];
-export const levelSkills = techniques.map(([level, id]) => ({ ...NODE_BY_ID[id], level }));
+const skillById = new Map([...SKILLS, ...LESSONS].map(item => [item.id, item]));
+const levelSkills = techniques.map(([level, id]) => ({ ...skillById.get(id), level }));
 
-// 通常の能力も自動成長。才能・感覚・理論を順に伸ばし、同じIDを二度足さない。
-// 盤の位置や隣接関係は習得に使わない。ペースは各Lvひとつ、章の早い効果から。
-const basics = NODES.filter(n => n.kind === "stat" || n.kind === "gate")
-  .sort((a, b) => a.ring - b.ring || (a.index ?? Infinity) - (b.index ?? Infinity))
-  .map((node, i) => {
-    const perk = SQUARE_PERKS[node.board].perks[node.perk] || SQUARE_PERKS[node.board].base;
-    const effect = FEATURES[node.feature] || perk;
-    return { id: node.id, name: effect.name, short: effect.short || effect.text, level: i + 2 };
-  });
-export function skillsAtLevel(level) {
-  return levelSkills.filter(skill => skill.level === level);
+// スキルを覚えないレベルは、順番に2項目ずつ。全17項目が1回伸びてから次の周に入る。
+// 1回あたりの補正。軽減は正の量で渡し、ゲーム側で差し引く。ptは確率への加算。
+const abilities = [
+  ["heat", "火加減", 8, "%", "炭焼き・熱管理のジャスト帯が広がる"],
+  ["tongue", "熟練度", 6, "%", "フレーバーの熟練度が伸びやすくなる"],
+  ["stamina", "体力上限", 12, "", "体力の上限が増える"],
+  ["pull", "吸い出し", 7, "%", "吸い出しのジャスト帯が広がる"],
+  ["charm", "好感度", 8, "%", "交流で好感度が伸びやすくなる"],
+  ["gauge", "ゲージ時間", 6, "%", "ゲージがゆっくり動くようになる"],
+  ["sleep", "睡眠回復", 9, "%", "寝たときの体力回復量が増える"],
+  ["leaf", "葉の傷み", 4.5, "%", "吸いすぎたときの葉の傷みが減る"],
+  ["exp", "獲得経験値", 2.5, "%", "行動でもらう経験値が増える"],
+  ["dodge", "当たり判定", 5, "%", "蒸らしで雑念に当たりにくくなる"],
+  ["floorRare", "レア客", 0.6, "pt", "店番でレアな客が来る確率が上がる"],
+  ["coal", "炭の持ち", 5, "%", "熱が長持ちするようになる"],
+  ["breath", "消去半径", 22, "", "リフレッシュで雑念を消せる範囲が広がる"],
+  ["floorMatch", "注文一致", 1.2, "pt", "店番で注文に合う一台が出る確率が上がる"],
+  ["stage", "第一印象", 0.3, "点", "大会で審査員の第一印象が良くなる"],
+  ["luck", "スロット経験値", 8, "%", "スロットが揃ったときの経験値が増える"],
+  ["floorTop", "トップ替え", 1.2, "pt", "店番でトップ替えを頼まれる確率が上がる"],
+].map(([key, name, amount, unit, hint]) => ({ key, name, amount, unit, hint }));
+
+// 以前の能力に付いていた機能も、その効果が一定回数伸びると自動で使える。
+const features = [
+  ["omen", "heat", 2], ["pairing", "gauge", 2], ["steamRecovery", "dodge", 2],
+  ["golden", "tongue", 3], ["insurance", "heat", 5], ["mental", "dodge", 5],
+];
+const skillLevels = new Set(levelSkills.map(s => s.level));
+function buildLevels() {
+  const levels = [];
+  const ranks = Object.fromEntries(abilities.map(({ key }) => [key, 0]));
+  let next = 0;
+  for (let level = 1; level <= MAX_LEVEL; level++) {
+    if (level > 1 && !skillLevels.has(level)) {
+      for (let i = 0; i < 2; i++) ranks[abilities[next++ % abilities.length].key]++;
+    }
+    const values = {};
+    for (const { key, amount } of abilities) values[key] = Math.round(ranks[key] * amount * 10) / 10;
+    const unlocked = features.filter(([, key, need]) => ranks[key] >= need).map(([feature]) => feature);
+    levels[level] = { values: Object.freeze(values), unlocked };
+  }
+  return levels;
 }
-export const basicAtLevel = level => basics[level - 2];
+
+let levels;
+function at(level) {
+  levels ??= buildLevels();
+  return levels[Math.min(MAX_LEVEL, level)] || levels[1];
+}
+export const levelPerks = level => at(level).values;
+export const levelFeature = (level, key) => at(level).unlocked.includes(key);
+
+// 現在値、次の伸び、飛び級の通知はすべて同じ表の差分。Lv.1の補正はゼロ。
+export function levelRewards(from, to) {
+  const skills = levelSkills.filter(item => item.level > from && item.level <= to);
+  const before = at(from), after = at(to);
+  const stats = [];
+  for (const { key, name, unit, hint } of abilities) {
+    const value = Math.round((after.values[key] - before.values[key]) * 10) / 10;
+    if (!value) continue;
+    const sign = key === "leaf" || key === "dodge" ? "−" : "＋";
+    stats.push({ key, name, hint, bonus: `${sign}${value}${unit}` });
+  }
+  const extras = after.unlocked.filter(key => !before.unlocked.includes(key)).map(key => FEATURES[key]);
+  return { skills, stats, extras };
+}
 
 // 旧仕様の「対戦に勝つ」も交流★5に統一。師匠の技はLv、クリア報酬は従来通り。
 const personal = LESSONS.filter(l => l.rival || l.need === 5);
@@ -32,7 +86,7 @@ export const personalSkill = who => personal.find(l => l.who === who);
 
 export function syncLevelSkills(g, s, affinityLevelIn) {
   const owned = new Set(g.nodes);
-  for (const item of [...levelSkills, ...basics]) {
+  for (const item of levelSkills) {
     if (item.level <= g.level) owned.add(item.id);
   }
   for (const lesson of personal) {

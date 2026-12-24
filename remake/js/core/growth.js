@@ -19,7 +19,7 @@ import { growthPerks, bodyStaminaBonuses, growthSkill, growthLesson, SKILL_TUNIN
 import { masteryHooks } from "./flavor-mastery.js";
 import { syncRespecOpportunity, closeRespecOpportunity } from "./growth-respec.js";
 import { colorRoom, foldSpareColor } from "./growth-color.js";
-import { KUJI_LIMITED_GRADES } from "./rules.js";
+import { KUJI_LIMITED_GRADES, MAX_LEVEL } from "./rules.js";
 import { syncPlayMastery, masteryRecord, masteryLine, PLAY_MASTERY } from "./play-mastery.js";
 import { syncPlayTiers, tierCleared, TIER_GAMES, TIER_LABEL } from "./play-tiers.js";
 export { GROWTH_BOARD, growthEnabled } from "./growth-mode.js";
@@ -35,7 +35,7 @@ export function setGrowthPreview(on) {
 
 // ---------------------------------------------------------------- 数値（SPEC 1.2〜1.5）
 
-export const MAX_LEVEL = 99; // 2周目の終わりにやり込んで届く上限（SBD51）
+export { MAX_LEVEL };
 /** 盤の全部（能力のマス＋関門＋スキル。v3 で約270）。これ以上の火種は渡さない（1.5「盤は埋まった」） */
 export const BOARD_TOTAL = BOARD_KEYS.reduce((n, b) => n + STAT_SQUARES[b]
   + BOARD_SHAPES[b].cells.filter(([, kind]) => kind === "gate").length, 0) + [...SKILLS,...STAT_UPGRADES].reduce((n, s) => n + s.cost, 0)

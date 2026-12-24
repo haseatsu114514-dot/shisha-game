@@ -2115,6 +2115,28 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .s-dm-lv > :last-child, .vt-shell[data-sheet="menu"] .s-dm-hidane .s-dm-big { font-size: calc(3.1 * var(--u)); color: var(--violet); line-height: 1; }
 .vt-shell[data-sheet="menu"] .s-dm-level-left { font-size: max(12px, calc(1.25 * var(--u))); color: var(--r-dim); text-align: right; }
 .vt-shell[data-sheet="menu"] .s-dm-exp .rs-fill.s-today { background: #af92ea; }
+/* レベル習得の試遊では、能力ごとに今効いている補正を表示。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-attributes { gap: .65em; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-attribute {
+  display: grid; grid-template-columns: 2.3em 1fr auto; align-items: center; gap: .7em;
+}
+.vt-shell[data-sheet="menu"] .s-dm-attribute + .s-dm-attribute { padding-top: .65em; border-top: 1px solid var(--hairline); }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-attribute .rs-img {
+  width: 2.3em; height: 2.3em; object-fit: contain; padding: .32em; background: var(--plum); clip-path: var(--menu-cut);
+}
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-stat-bonus { font-size: 1.15em; color: var(--violet); font-weight: 700; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-forecasts .s-dm-forecast {
+  display: grid; grid-template-columns: 3.6em 1fr; gap: .75em; align-items: start; color: var(--r-text);
+}
+.vt-shell[data-sheet="menu"] .s-dm-forecast + .s-dm-forecast { padding-top: .6em; border-top: 1px solid #d7c7fa; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-at-level {
+  background: var(--violet); color: white; text-align: center; padding: .12em .2em; clip-path: var(--menu-cut); font-weight: 700;
+}
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-reward-info { gap: .2em; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-gains { flex-flow: row wrap; gap: .2em 1em; }
+.vt-shell[data-sheet="menu"] .s-dm-gains > * { white-space: nowrap; }
+.vt-shell[data-sheet="menu"] .s-dm-reward-info > :first-child { color: var(--violet); font-weight: 700; }
+.vt-shell[data-sheet="menu"] .s-dm-reward-info > :nth-child(2) { color: var(--r-dim); font-size: max(12px, .93em); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-hidane { justify-content: center; background: #fff7e6; border-color: #f0d8aa; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-hidane-line { flex-direction: column; align-items: center; gap: 5px; }
 .vt-shell[data-sheet="menu"] .s-dm-hidane :is(.s-dm-big.s-dm-amber, .s-dm-strong) { color: #925011; }
