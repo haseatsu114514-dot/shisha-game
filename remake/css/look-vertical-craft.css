@@ -1671,13 +1671,13 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   filter: url(#vtc-hajime-edge);
 }
 .vtc[data-step="dodge"] .dodge-hajime-bg img {
-  /* 絵の上端から23%にある目元をハートの上に置き、帽子まで星盤の内側に収める。 */
-  top: calc(50% - .19 * var(--dial-size));
-  height: calc(3.5 * var(--dial-size));
+  /* 絵の上端から23%にある目元をハートの上に置き、帽子の天ボタンと星盤の内周の間を空ける。 */
+  top: calc(50% - .15 * var(--dial-size));
+  height: calc(2.65 * var(--dial-size));
   width: auto;
   transform: translate(-58%, -23%);
-  mask-image: linear-gradient(black 23%, #0008 28%, transparent 43%);
-  -webkit-mask-image: linear-gradient(black 23%, #0008 28%, transparent 43%);
+  mask-image: linear-gradient(black 23%, #0008 29%, transparent 47%);
+  -webkit-mask-image: linear-gradient(black 23%, #0008 29%, transparent 47%);
 }
 .vtc-dodge-dial {
   position: absolute;
@@ -1797,9 +1797,26 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 
 /* 盤の寸法・スティックの中心高を標準／左右反転で固定。ヘルプと同じ段で切り替える。 */
 .vtc-dodge-input {
-  --center: calc(var(--low) + var(--action-size) + .3 * var(--u));
+  --action-center: calc(var(--low) + var(--action-size));
   --side: calc(1.4 * var(--u));
-  --reach: calc(9.25 * var(--u));
+  /* アタックを含む3つの円が接しないよう、上下のボタンを外側に開く。 */
+  --diameter: calc(9.8 * var(--u));
+  --spread: calc(5.3 * var(--u));
+  --offset: calc(.7 * var(--u));
+}
+/* 2つの時は親指を斜めに動かせるよう、精密を内側へ寄せる。 */
+.vtc-dodge-input:has(.dodge-slash[data-locked="true"]) {
+  --diameter: calc(10.5 * var(--u));
+  --spread: calc(4.85 * var(--u));
+  --offset: var(--side);
+}
+.vtc-dodge-input:has(.dodge-slash[data-locked="true"]) .dodge-precision {
+  --offset: calc(8 * var(--u));
+}
+/* 反転しても上の配置切替と下の画面端の両方に余白を残す。 */
+@container vtshell (min-aspect-ratio: 39 / 71) {
+  .vtc-dodge-input { --diameter: calc(9.5 * var(--u)); --spread: calc(5.05 * var(--u)); }
+  .vtc-dodge-input:has(.dodge-slash[data-locked="true"]) { --spread: calc(4.55 * var(--u)); }
 }
 .vtc-dodge-layouts {
   position: absolute;
@@ -1835,7 +1852,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   --stick-lift: 0px;
   position: absolute;
   left: var(--side);
-  bottom: var(--center);
+  bottom: calc(var(--action-center) + .3 * var(--u));
   top: auto;
   translate: 0 50%;
   width: calc(17.6 * var(--u));
@@ -1864,18 +1881,16 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-dodge-input .dodge-knob::after { inset: 35%; background: #ffdea2; }
 .vtc-dodge-input .dodge-pad.held .dodge-knob { border-color: #ffe1a3; box-shadow: 0 0 var(--u) #ffb251bb; }
 .vtc-dodge-input .dodge-action {
-  --offset: var(--side);
-  --diameter: calc(9.2 * var(--u));
   --ink: #9cdeff;
   --enamel: #294669;
-  --rise: calc(5 * var(--u));
+  --rise: var(--spread);
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
   position: absolute;
   right: var(--offset);
   /* translate は共通の押し込み演出が使うので、中心の位置合わせは bottom で完結させる。 */
-  bottom: calc(var(--center) + var(--rise) - var(--diameter) / 2);
+  bottom: calc(var(--action-center) + var(--rise) - var(--diameter) / 2);
   width: var(--diameter);
   height: auto;
   aspect-ratio: 1;
@@ -1886,20 +1901,20 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   border: 0;
   border-radius: 50%;
   background: url("../img/ui/vertical/pad-button.webp") center/cover;
-  font: 700 calc(1.55 * var(--u))/1 var(--font);
+  font: 700 calc(.16 * var(--diameter))/1 var(--font);
   text-shadow: 0 1px 3px #000;
   touch-action: none;
 }
 .vtc-dodge-input .dodge-refresh {
-  --rise: calc(-5 * var(--u));
+  --rise: calc(-1 * var(--spread));
   --ink: #7ff4d1;
   --enamel: #185454;
 }
 .vtc-dodge-input .slash-control { position: static; }
 .vtc-dodge-input .dodge-slash {
-  --offset: var(--reach);
+  --offset: calc(9.6 * var(--u));
   --rise: 0px;
-  --diameter: calc(9.65 * var(--u));
+  --diameter: calc(10 * var(--u));
   --ink: #ffcf75;
   --enamel: #753830;
   box-shadow: 0 0 0 1px #f5bc6eaa, var(--vt-pad-shadow);
@@ -1951,7 +1966,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 }
 .vtc-dodge-input .dodge-refresh .refresh-copy {
   top: 63%;
-  font-size: calc(1.24 * var(--u));
+  font-size: calc(.134 * var(--diameter));
   letter-spacing: -.075em;
 }
 .vtc-dodge-input .dodge-precision[aria-pressed="true"] {
