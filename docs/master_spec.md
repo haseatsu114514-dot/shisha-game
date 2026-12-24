@@ -473,6 +473,12 @@
 検証入口: `node remake/test/flavor_mastery.mjs`、`node remake/test/browser/flavor_mastery.mjs`、既存の家シーシャ・準備再開・大会・セーブの回帰。
 
 
+## 第5章のスタッフロール（2026-12-24）
+
+「第五章・完」から初めて進むと、出会った人たちの白い煙が重なり、エンディングテーマ[「Smoke Drifts Home」](../asset_sources/music/README.md)が一度流れる。[本編の絵と章題](../remake/js/scenes/staff-roll-film.js)で第1〜5章を振り返り、朝のtonariの鍵と黒板の言葉で結ぶ。勝敗や交際の有無で変わる場面、ロール後の後日談はここで見せない。
+
+全112秒。106秒までに最後の一行を出し、4.8秒残してから1.2秒で暗転する。動き軽減ではスクロールを止めてページで見せる。音楽が鳴らなくても最後まで進む。初めての端末では飛ばせず、視聴済みの端末と見直しではスキップできる。クリア記録、後日談、リザルトの順序は第5章の進行に従う。
+
 ## タイトルのメディアギャラリー（2026-10-25）
 
 仕様の本文は [spec/title_media_gallery.md](spec/title_media_gallery.md) へ移した（2026-11-02）。

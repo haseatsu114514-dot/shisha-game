@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-24 00:01 UTC",
+ "generated": "2026-12-24 10:39 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -3332,6 +3332,7 @@
   "bgm_sand_noor.mp3",
   "bgm_sand_title.mp3",
   "bgm_smoke_lab.mp3",
+  "bgm_staff_roll.bgm",
   "bgm_standby.mp3",
   "bgm_taste_distant.bgm",
   "bgm_tetsuko_bond.mp3",

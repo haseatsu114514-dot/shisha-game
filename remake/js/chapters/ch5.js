@@ -876,6 +876,8 @@ function renderComplete(owner) {
   // 見終えた保存を開いたとき・盤を使って戻ったときも通知する（接続前に見終えた保存の解放と、パッケージの最新化）。
   const nextCycle = noteTrueEnd();
   const pending = chapterFiveCreditsPending(state);
+  // 章の振り返りを読んでいる間に、終幕の曲を用意する。再訪時は押したときだけ読み込む。
+  if (pending) void preloadBgm(STORY_BGM.staffRoll);
   const next = button(owner, pending ? "スタッフロールへ" : "スタッフロールを見る", "complete-credits", () => renderStaffRoll(owner), true);
   const actions = completionActions(owner, button, next, { onTitle: pending ? undefined : backToTitle });
   if (!pending && chapterFiveProgress(state).won) {

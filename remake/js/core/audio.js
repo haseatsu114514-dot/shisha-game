@@ -2489,7 +2489,11 @@ export function playBgm(key, { resumeFading = false } = {}) {
     const a = prepared?.audio || (packed ? new Audio() : new Audio(url));
     a.preload = "auto";
     a.muted = bgmSilences > 0;
-    a.loop = true;
+    a.loop = key !== "bgm_staff_roll";
+    // スタッフロールの曲は一度だけ。自然終了後のタップや画面回転で先頭から再開しない。
+    if (!a.loop) a.addEventListener("ended", () => {
+      if (currentEl === a) stopBgm(0);
+    }, { once: true });
     a.volume = 0;
     resetBgmTempo();
     a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1; // EMGコールの速度補正

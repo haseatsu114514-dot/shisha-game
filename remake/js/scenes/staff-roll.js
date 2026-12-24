@@ -1,4 +1,4 @@
-// スタッフロール（#517）。第5章のフィナーレを読み終えたあとに流し、終わったらタイトルへ戻る。
+// スタッフロール（#517）。第5章のフィナーレを読み終えたあとに流す。後日談・リザルトへの進行は ch5.js が担当。
 // 決定（2026-10-30）: 縦に流れる文字＋BGM。初回は飛ばせず、2回目からは飛ばせる。
 // オーナー指定（2026-11-02）: 名前はすべて「あつき」。役職だけを並べる。
 // 「2回目」は端末の設定（config.staffRollSeen）で覚えるので、新しく始め直した周回でも飛ばせる。
@@ -7,10 +7,13 @@ import { showScreen } from "../core/ui.js";
 import { playBgm, stopBgm } from "../core/audio.js";
 import { config, saveConfig } from "../core/state.js";
 
-// 専用曲（スタッフロール用の、1回で終わる曲）ができたら、このキーだけ差し替える。今はタイトル曲を仮に当てる。
-export const STAFF_ROLL_BGM = "title";
-export const STAFF_ROLL_MS = 60000; // 流れる時間（最後の一行が画面の真ん中に止まるまで）
-const HOLD_MS = 3500; // 最後の一行を止めて見せる時間
+import { STORY_BGM } from "../core/story-audio.js";
+import { imgFileUrl } from "../core/img-file.js";
+import { staffRollFilm, ROLL_SECONDS } from "./staff-roll-film.js";
+
+export const STAFF_ROLL_BGM = STORY_BGM.staffRoll;
+export const STAFF_ROLL_MS = ROLL_SECONDS * 1000;
+const HOLD_MS = 4800;
 const FADE_MS = 1200;
 
 export const STAFF_ROLL_TITLE = "水煙前線 -EN:CODE-";
@@ -191,11 +194,11 @@ function sections(reduced) {
     return groups;
   }
   return [
-    el("section.staff-roll-title", [el("h1", { text: STAFF_ROLL_TITLE })]),
     ...STAFF_CREDITS.map(({ role, name }) => el("section.staff-roll-credit", [
       el("p.staff-roll-role", { text: role }),
       el("p.staff-roll-name", { text: name }),
     ])),
+    creditBlock("theme", "エンディングテーマ", ["Smoke Drifts Home", "音楽生成　OpenAI Sound"]),
     ...pages("section.staff-roll-music", [
       el("p.staff-roll-role", { text: "使用楽曲" }),
       el("p.staff-roll-source", { text: "音楽：魔王魂" }),
@@ -242,7 +245,24 @@ function sections(reduced) {
 export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = staffRollSkippable() } = {}) {
   const reduced = reducedMotion();
   const parts = sections(reduced);
+  const { film, draw } = staffRollFilm(reduced);
+  const logo = el("img", { src: imgFileUrl("ui/ui_title_logo_rich.webp"), alt: "", onload: () => logo.classList.add("loaded") });
+  const title = el("header.staff-roll-title", [
+    el("h1", [logo, el("span", { text: STAFF_ROLL_TITLE })]),
+    el("span.staff-roll-rule", { text: "STAFF ROLL" }),
+  ]);
+  // つむぎの黒板と、スミさんから預かった店の鍵。最後の一行はスクロールから外して残す。
+  const closing = parts.pop();
+  closing.prepend(
+    el("span.staff-roll-welcome", { text: "はじめての方も、どうぞ" }),
+    el("div.staff-roll-key", { "aria-hidden": "true", html: `
+      <svg viewBox="0 0 168 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+        <circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="13" stroke-width="1.5"/>
+        <path d="M42 20h116v8h-5v12h-8v-6h-9v6h-9V28H42M51 15h7v18h-7zM65 18v12"/>
+      </svg>` }),
+  );
   const track = el("div.staff-roll-track", parts);
+  const view = el("div.staff-roll-view", [track]);
   let skip = null;
   const skipped = new Promise(resolve => { skip = resolve; });
   const button = skippable
@@ -251,7 +271,7 @@ export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = st
   const host = el("main.staff-roll", {
     dataset: { test: "staff-roll", mode: reduced ? "pages" : "scroll", skippable: skippable ? "yes" : "no" },
     "aria-label": "スタッフロール",
-  }, [el("div.staff-roll-view", [track]), button]);
+  }, [film, view, title, closing, button]);
   const onKey = event => {
     if (!skippable || !["Escape", "Enter", " "].includes(event.key)) return;
     event.preventDefault();
@@ -260,43 +280,65 @@ export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = st
   showScreen("staff-roll", host);
   playBgm(STAFF_ROLL_BGM);
   window.addEventListener("keydown", onKey);
-  const hold = durationMs >= STAFF_ROLL_MS ? HOLD_MS : Math.round(durationMs * 0.1);
-  let animation = null;
-  let timer = null;
+  // 画像の切り替え、文字、最後の一行を一つの時計で進める。音を切っていても同じ尺で終わる。
+  const full = durationMs >= STAFF_ROLL_MS;
+  const hold = full ? HOLD_MS : Math.round(durationMs * 0.1);
+  let height = 0, distance = 0;
+  // 縦画面の準備、フォントの確定、画面サイズ変更で変わる。非表示中の高さ0を固定しない。
+  const resize = new ResizeObserver(() => {
+    height = view.clientHeight;
+    distance = height + track.offsetHeight;
+  });
+  resize.observe(view);
+  resize.observe(track);
+  let page = null;
+  const start = performance.now();
+  function paint(time) {
+    draw(time);
+    if (reduced) {
+      const index = Math.floor((time - 6) / 96 * parts.length);
+      const current = time < 6 ? title : time >= 102 ? closing : parts[index];
+      if (current !== page) {
+        page?.classList.remove("on");
+        current.classList.add("on");
+        page = current;
+      }
+      return;
+    }
+    title.style.opacity = Math.min(1, time / 1.6, Math.max(0, 6 - time));
+    closing.style.opacity = Math.max(0, (time - 103) / 3);
+    const progress = Math.max(0, Math.min(1, (time - 5) / 97));
+    track.style.transform = `translate3d(0,${height - distance * progress}px,0)`;
+  }
+  let handle, timer;
+  const tick = () => {
+    const progress = Math.min(1, (performance.now() - start) / Math.max(1, durationMs));
+    paint(progress * ROLL_SECONDS);
+    if (progress < 1) handle = requestAnimationFrame(tick);
+  };
   try {
-    await new Promise(requestAnimationFrame);
-    const run = reduced ? showPages(parts, durationMs, ms => (timer = ms)) : scroll(host, track, parts.at(-1), durationMs, a => (animation = a));
-    const result = await Promise.race([run.then(() => sleep(hold)).then(() => false), skipped]);
+    tick();
+    // 描画の停止や音源の読み込み失敗でクリア記録が止まらないよう、完了は別途保証する。
+    const finished = new Promise(resolve => {
+      timer = setTimeout(() => {
+        cancelAnimationFrame(handle);
+        paint(ROLL_SECONDS);
+        timer = setTimeout(() => resolve(false), hold);
+      }, durationMs);
+    });
+    const result = await Promise.race([finished, skipped]);
+    cancelAnimationFrame(handle);
+    clearTimeout(timer);
     config.staffRollSeen = true;
     saveConfig();
     host.classList.add("ending");
     stopBgm(FADE_MS / 1000);
-    await sleep(durationMs >= STAFF_ROLL_MS ? FADE_MS : 0);
-    return { skipped: result === true };
+    if (full) await sleep(FADE_MS);
+    return { skipped: result };
   } finally {
     window.removeEventListener("keydown", onKey);
-    animation?.cancel();
-    if (timer) clearTimeout(timer.id);
+    resize.disconnect();
+    cancelAnimationFrame(handle);
+    clearTimeout(timer);
   }
 }
-
-/** 下から上へ流し、最後の一行を画面の真ん中で止める。アニメーションが止まっても時間で必ず進める。 */
-function scroll(host, track, last, durationMs, keep) {
-  const view = host.clientHeight || 720;
-  const end = view / 2 - (last.offsetTop + last.offsetHeight / 2);
-  const animation = track.animate([{ transform: `translateY(${view}px)` }, { transform: `translateY(${end}px)` }],
-    { duration: durationMs, easing: "linear", fill: "forwards" });
-  keep(animation);
-  return Promise.race([animation.finished.catch(() => {}), sleep(durationMs + 500)]);
-}
-
-/** 動きを減らす設定: 動かさずに1枚ずつ入れ替える（最後の一行で止まる）。 */
-async function showPages(parts, durationMs, keep) {
-  const each = Math.max(1, Math.floor(durationMs / parts.length));
-  for (const [index, part] of parts.entries()) {
-    parts.forEach(other => other.classList.toggle("on", other === part));
-    if (index < parts.length - 1) await new Promise(resolve => keep({ id: setTimeout(resolve, each) }));
-  }
-}
-
-

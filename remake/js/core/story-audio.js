@@ -7,7 +7,7 @@ import { bgmUrl } from "./data.js";
 /** 役割 → 再生キー（bgmUrl が assets/audio/bgm/<key>.mp3|.bgm を探す） */
 export const STORY_BGM = Object.freeze({
   title: "title",
-  staffRoll: "title",
+  staffRoll: "bgm_staff_roll",
   shopHome: "tonari",
   dailyCity: "kansetsu_shomei_to_black_coffee",
   // 第2章の街・柚ヶ谷（2026-11-12 仮。CC0 の「Mocha Frapp」。J04 の曲ができたら、このキーのファイルだけ差し替える）。
