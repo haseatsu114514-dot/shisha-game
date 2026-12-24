@@ -1,18 +1,21 @@
 /* 撃破記念の一枚。上はカードと絵柄のタブ、下は持ち帰りと次の行き先。 */
 #versus section.sv-card {
-  gap: 1.25cqh;
+  gap: 1.65cqh;
+  --foil: var(--yellow);
   padding: max(env(safe-area-inset-top), 1.6cqh) 5cqw 0;
   isolation: isolate;
-  background: linear-gradient(168deg, transparent 55%, #401a77 55.1% 61%, #2b154b 61.1%),
+  background: linear-gradient(166deg, transparent 54%, #33135e 54.1% 54.7%, #a35ded 54.8% 55.1%, #441e77 55.2% 58%, #291247 58.1%),
     var(--screentone), var(--burst);
 }
+#versus .sv-card[data-design="1"] { --foil: #ffa5e4; }
+#versus .sv-card[data-design="2"] { --foil: #ffdfa0; }
 .sv-card::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0 0 40%;
   background: var(--menu-smoke) 46% 22% / 146% 120% no-repeat;
-  opacity: .27;
+  opacity: .22;
 }
 .sv-card header {
   display: flex;
@@ -20,7 +23,8 @@
   justify-content: space-between;
   line-height: 1.12;
   text-align: right;
-  margin: 0 -5cqw 0 -2cqw;
+  margin: 0 -4cqw 0 -2cqw;
+  padding-block: .65cqh;
 }
 .sv-card svg {
   display: block;
@@ -51,29 +55,36 @@
   background: url("../img/ui/tournament-show/crest-gold.webp") center / contain no-repeat;
   transform: skew(8deg);
 }
-.sv-card header div {
-  padding: .7cqh 5cqw .7cqh 7cqw;
-  overflow-wrap: anywhere;
-  clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
-  background: var(--night);
-}
-.sv-card header small {
-  display: block;
-  color: var(--yellow);
-  font-size: max(11px, 3.5cqw);
+#versus .sv-earned {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  height: 6.25cqh;
+  gap: .24em;
+  padding: 0 2.25cqw 0 4.5cqw;
+  color: var(--paper);
+  font-size: max(12px, 3.83cqw);
   white-space: nowrap;
-  letter-spacing: .04em;
+  background: linear-gradient(107deg, var(--foil) 14%, var(--night) 14.7%);
+  clip-path: polygon(12% 0,100% 0,97% 100%,0 100%);
+  border-block: 2px solid #f3cbffb0;
 }
-.sv-card header b {
-  font-size: clamp(14px, calc(40cqw / var(--digits)), 6.6cqw);
-  font-style: italic;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
+.sv-earned svg { color: var(--foil); }
+.sv-earned span:last-child svg { width: .8em; }
+.sv-plain-card {
+  background: #221337;
+  margin-block: auto;
+  text-align: center;
+  padding: 4cqw;
 }
+.sv-plain-card strong { color: var(--yellow); font-size: 6cqw; }
 .sv-preview {
   flex: 1;
   min-height: 0;
-  max-height: 90cqw;
+  max-height: 93cqw;
+  margin-inline: -1.5cqw;
+  position: relative;
   margin-top: auto;
   display: grid;
   container-type: size;
@@ -83,7 +94,7 @@
   display: block;
   width: 100cqmin;
   height: 100cqmin;
-  box-shadow: 0 0 0 3px var(--paper), .85cqw 1.1cqw 0 3px var(--night);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--night), 1cqw 1.4cqw 0 4px var(--night);
 }
 .sv-designs, .sv-export, .sv-card-tools {
   display: grid;
@@ -99,7 +110,7 @@
 }
 .sv-designs {
   gap: 1cqw;
-  margin-top: 1cqw;
+  margin-top: 1.8cqw;
 }
 #versus .sv-designs button {
   position: relative;
@@ -147,35 +158,23 @@
   text-wrap: balance;
 }
 #versus .sv-card [role="status"] {
-  margin-block: auto;
-  min-height: max(44px, 6.4cqh);
+  position: absolute;
+  inset: auto 2% 2%;
+  background: #211236f5;
+  color: var(--paper);
+  min-height: 44px;
+  padding: .25em .5em;
   font-weight: 900;
+  box-shadow: 0 0 0 2px var(--yellow);
 }
+#versus .sv-card [role="status"]:empty { display: none; }
 #versus .sv-card [role="status"] a {
   margin-left: .9em;
   color: var(--yellow);
   line-height: 44px;
 }
-#versus .sv-earned {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  width: 100%;
-  gap: .55em;
-  font-size: max(14px,4.95cqw);
-  color: var(--yellow);
-  white-space: nowrap;
-}
-.sv-earned small {
-  font-size: .78em;
-  padding: .09em .65em;
-  background: var(--paper);
-  color: var(--night);
-  clip-path: var(--menu-cut);
-}
-.sv-earned svg { width: 1em; }
 .sv-export {
+  margin-top: auto;
   grid-template-columns: repeat(2, 1fr);
   gap: .35cqh 1.5cqw;
   filter: drop-shadow(0 3px var(--night));
@@ -213,45 +212,102 @@
   background: linear-gradient(120deg, #211236fd, #32135df5);
 }
 .sv-record {
-  padding-inline: 6cqw;
-  background: var(--screentone), radial-gradient(ellipse at top, #7332be, #24133f 72%);
+  padding: max(env(safe-area-inset-top), 2cqh) 5cqw max(env(safe-area-inset-bottom), 2cqh);
+  gap: min(2.4cqh, 5cqw);
+  background: linear-gradient(169deg, transparent 42%, #261044 42.2%),
+    var(--screentone), var(--burst);
   font-size: max(14px,4.65cqw);
 }
+.sv-title-award {
+  display: grid;
+  justify-items: center;
+  gap: .36em;
+  transform: rotate(-3deg) skew(-5deg);
+}
+.sv-title-award small {
+  padding: .14em 2em;
+  color: white;
+  background: var(--night);
+  font-weight: 900;
+  letter-spacing: .15em;
+  clip-path: var(--menu-cut);
+}
+.sv-record strong span { color: white; }
 .sv-record strong {
-  font-size: 1.35em;
+  font-size: 7.6cqw;
+  font-weight: 900;
   color: var(--yellow);
-  transform: skew(-8deg);
-  text-shadow: .08em .08em #a11f51;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .19em var(--night);
+  text-shadow: .06em .12em var(--red);
+  filter: drop-shadow(0 .12em var(--night));
   white-space: nowrap;
 }
 .sv-ledger {
-  padding-block: .65em;
+  margin-block: 1.4cqh .7cqh;
+  padding-bottom: .5em;
   background: var(--paper);
   color: var(--night);
-  box-shadow: 0 .22em #ab7ceb, 0 .43em var(--night);
+  box-shadow: 0 .2em #af89e3, 0 .4em var(--night);
 }
+.sv-pace, .sv-taste {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .4em;
+  padding: .32em 4cqw;
+  font-weight: 900;
+}
+.sv-pace { background: #241136; color: white; }
+.sv-pace small, .sv-taste small { display: flex; align-items: center; gap: .4em; }
+.sv-taste b { white-space: nowrap; font-size: 1em; }
+.sv-record > small { font-size: max(12px, .8em); }
+.sv-pace b { color: var(--yellow); font-size: 1.35em; font-style: italic; }
+.sv-taste { background: var(--yellow); min-height: 2.32em; }
 .sv-record ol {
   list-style: none;
   overflow: auto;
-  max-height: 41cqh;
-  padding: .45em 0 0;
-  margin: .5em 3cqw 0;
-  border-top: 2px dashed #c9acd9;
+  max-height: 49cqh;
+  padding: .25em 0;
+  margin: 0 3cqw;
 }
 .sv-record li {
   display: flex;
-  justify-content: space-between;
-  margin-block: .23em;
-  padding: .25em .55em;
-  background: linear-gradient(90deg, #d2baff var(--amount), #f2ebff var(--amount));
+  align-items: center;
+  gap: .65em;
+  padding-block: .31em;
   font-variant-numeric: tabular-nums;
 }
-.sv-record li.favorite { background: var(--yellow); }
+.sv-record li.favorite { background: linear-gradient(90deg, #fff8df, transparent); }
+.sv-record li + li { border-top: 1px dashed #cfc5db; }
+.sv-record .shop-product-art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.8em;
+  height: 1.72em;
+}
+.sv-leaf-name {
+  flex: 1;
+  text-align: left;
+  line-height: 1.24;
+  padding-bottom: .16em;
+}
+.sv-leaf-name::after {
+  content: "";
+  display: block;
+  height: .35em;
+  margin-top: .25em;
+  background: linear-gradient(90deg, var(--violet) var(--amount), #e6dcf7 var(--amount));
+  transform: skew(-15deg);
+}
+.favorite .sv-leaf-name::after {
+  background: linear-gradient(90deg, #ff932d var(--amount), #ffe7b9 var(--amount));
+}
+.sv-record li b { min-width: 3.2em; text-align: right; font-size: 1.15em; }
 .sv-record ol:has(li:nth-child(7)) li {
-  font-size: max(12px, min(4.4cqw, 2.22cqh));
-  line-height: 1.3;
-  padding-block: .08em;
-  margin-block: .12em;
+  font-size: max(12px, min(4cqw, 1.95cqh));
+  padding-block: .06em;
 }
 #versus .sv-reset p { font-size: max(17px,5cqw); }
 .sv-copy-panel {
@@ -273,12 +329,25 @@
 }
 @container versus (height < 680px) {
   #versus section.sv-card { gap: .65cqh; padding-top: max(env(safe-area-inset-top), 1cqh); }
-  .sv-card header { margin-bottom: 4px; }
-  .sv-card header div { padding-block: .35cqh; }
+  .sv-card header { margin-bottom: 4px; padding-block: 0; }
   .sv-card-tools { padding-top: .35cqh; }
+  .sv-designs { margin-top: 2.1cqw; }
 }
 @container versus (height < 560px) {
   .sv-card h1 img { width: 1.6em; }
+  #versus .sv-earned { font-size: max(11px, 4cqw); }
+  .sv-earned span:first-child { display: none; }
+  .sv-record { gap: 1.2cqh; }
+  .sv-record ol { max-height: 47cqh; }
+  .sv-taste b { font-size: max(12px, 4.8cqw); }
+  .sv-taste small span { display: none; }
+  .sv-taste small { font-size: max(11px, 4.1cqw); }
+  .sv-record ol:has(li:nth-child(7)) .shop-product-art { font-size: .8em; }
+  .sv-record ol:has(li:nth-child(7)) .sv-leaf-name {
+    line-height: 1;
+    padding-bottom: 0;
+  }
+  .sv-record ol:has(li:nth-child(7)) .sv-leaf-name::after { height: 3px; margin-top: 1px; }
   .sv-export { grid-template-columns: 1fr 1fr 1.2fr; margin-inline: -3cqw; }
   #versus .sv-card .sv-export button {
     flex-direction: column;
@@ -291,4 +360,10 @@
   .sv-card h1 { animation: sv-stamp .34s ease-out; }
   .sv-preview { animation: sv-appear .32s ease-out; }
   .sv-ledger { animation: sv-dialogue .18s ease-out; }
+  .sv-title-award { animation: sv-stamp .28s ease-out; }
+  .sv-leaf-name::after {
+    transform-origin: left;
+    animation: sv-tally .38s cubic-bezier(.2,.74,.4,1) both;
+  }
+  @keyframes sv-tally { from { scale: 0 1; } }
 }

@@ -1,5 +1,6 @@
 // 博士に勝った配合、撃破順、1周のタイムを同じ一枚に残す。
 import { el } from "../core/util.js";
+import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { buildFlavorCardData, formatFlavorCardGrams } from "../craft/flavor-card.js";
 import { buildShareText, exportFilename, IMAGE_DOWNLOAD_STARTED, saveCanvasImage,
   shareCanvasImage, SHARE_GAME_URL } from "../core/share-image.js";
@@ -24,26 +25,41 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const message = "称号「" + earned + "」";
   const badge = el("button.sv-earned", { type: "button", "aria-label": message + "　由来を見る", onclick: () => {
     sound("cursor");
+    const split = earned.indexOf("の") + 1;
     openSheet(badge, el("div.sv-record", { role: "dialog", "aria-label": "称号の由来", "aria-modal": "true" }, [
-      el("small", "クリアタイム　" + time), el("strong", earned),
-      el("div.sv-ledger", [el("small", reason),
-        ranked.length > 0 && el("ol", ranked.map(id => el("li", {
+      el("div.sv-title-award", [
+        el("small", "獲得称号"), el("strong", [el("span", earned.slice(0, split)), earned.slice(split)]),
+      ]),
+      el("div.sv-ledger", [
+        el("div.sv-pace", [
+          el("small", [mark("M10 2h4M12 6V3M18 7l2-2M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 10v4l3 2"), "クリアタイム"]),
+          el("b", time),
+        ]),
+        el("div.sv-taste", [
+          el("small", [mark("M4 18C3 8 10 5 21 4c-1 11-4 17-15 15M3 22l12-12"), reason]),
+          favorites.length === 1 && el("b", shortFlavor(favorites[0])),
+        ]),
+        ranked.length > 0 && el("ol", { "aria-label": "この周回で使ったフレーバー" }, ranked.map(id => el("li", {
           class: favorites.includes(id) ? "favorite" : "",
           style: { "--amount": (100 * grams[id] / grams[ranked[0]]) + "%" },
-        }, [shortFlavor(id), el("b", grams[id] + "g")])))]),
+        }, [
+          flavorPackageArt(id, 1.84, { unit: "em", fallback: () => el("i") }),
+          el("span.sv-leaf-name", shortFlavor(id)), el("b", grams[id] + "g"),
+        ]))),
+      ]),
       ranked.length > 0 && el("small", "タイムと使った葉の量で称号が変わる！"),
     ]));
-  } }, [el("small", "称号"), earned, mark("M9 5l7 7-7 7")]);
-  const status = el("p", { role: "status" }, [badge]);
+  } }, [mark("M5 4h14v4a7 7 0 0 1-14 0ZM5 6H2v2a5 5 0 0 0 5 5M19 6h3v2a5 5 0 0 1-5 5M12 15v5M7 21h10"), "称号の由来", mark("M9 5l7 7-7 7")]);
+  const status = el("p", { role: "status" });
   let restore;
   function notify(text) {
     clearTimeout(restore);
     status.textContent = text;
-    restore = setTimeout(() => status.replaceChildren(badge), 3500);
+    restore = setTimeout(() => status.replaceChildren(), 3500);
   }
   const section = el("section.sv-card", [
     el("header", [el("h1", [el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "" }), "全員撃破！"]),
-      el("div", [el("small", "CLEAR TIME"), el("b", { text: time, style: { "--digits": time.length } })])]),
+      badge]),
   ]);
   function openSheet(trigger, sheet) {
     for (const item of section.children) item.inert = true;
@@ -93,9 +109,10 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
         ], { duration: 210, easing: "ease-out" });
       }
       active = index;
+      section.dataset.design = String(index);
       printCard(canvas, rows, progress, art, index);
       [...selector.children].forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
-      status.replaceChildren(badge);
+      status.replaceChildren();
     }
     DESIGNS.forEach(({ name, base, accent, band }, i) => {
       selector.append(el("button", {
@@ -106,7 +123,10 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     select(0);
   } catch {
     // Canvas非対応や旧版に配合がない場合も、記録を読んで次の周回に進める。
-    section.append(badge, el("p", order), el("p", summary || "配合の記録がありません"),
+    section.append(el("div.sv-plain-card", [
+      el("strong", earned), el("p", "クリアタイム　" + time), el("p", order),
+      el("p", summary || "配合の記録がありません"),
+    ]),
       el("div.sv-card-tools", [home, preview, restart]));
     return section;
   }
@@ -142,7 +162,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   async function exportCard(post) {
     sound("confirm");
     clearTimeout(restore);
-    status.replaceChildren(badge);
+    status.replaceChildren();
     share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = true;
     selector.inert = preview.disabled = badge.disabled = true;
     try {
@@ -168,7 +188,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   }
   save.onclick = () => exportCard(false);
   share.onclick = () => exportCard(true);
-  section.append(el("div.sv-preview", [canvas]), selector, status, el("div.sv-export", [save, share, copy]),
+  section.append(el("div.sv-preview", [canvas, status]), selector, el("div.sv-export", [save, share, copy]),
     el("div.sv-card-tools", [home, preview, restart]));
   return section;
 }
