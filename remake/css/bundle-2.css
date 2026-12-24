@@ -836,7 +836,7 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .pks-howto > .pks-chip { margin-top: -30px; }
 .pks-howto ol { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .pks-howto li { position: relative; display: grid; gap: 4px; color: #b5105f; font: 400 28px/1.2 var(--pop); }
-.pks-howto li + li::before { content: "▶"; position: absolute; left: -23px; top: 34%; z-index: 1; color: #ff3fa4; font: 26px/1 sans-serif; -webkit-text-stroke: 7px #fff; paint-order: stroke fill; }
+.pks-howto li + li::before { content: "▶"; position: absolute; left: -23px; top: 34%; z-index: 1; color: #ff3fa4; font: 26px/1 var(--font); -webkit-text-stroke: 7px #fff; paint-order: stroke fill; }
 .pks-howto-art { width: 100%; aspect-ratio: 318 / 214; border: 4px solid #fff; border-radius: 20px; box-shadow: 0 3px 8px #b0156a59; object-fit: cover; }
 .pks-howto b { position: absolute; left: -7px; top: -7px; display: grid; place-content: center; width: 44px; height: 44px; border: 4px solid #fff; border-radius: 50%; background: linear-gradient(#ff7cc0, #ef1d7e); color: #fff; font: 400 27px/1 var(--pop); box-shadow: 0 2px 5px #b0156a80; }
 
@@ -844,9 +844,9 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .pks-call { position: relative; display: grid; justify-items: center; gap: 4px; padding: clamp(8px, 1.1cqh, 18px) 0 clamp(8px, .9cqh, 14px); }
 .pks-call > strong { color: #b5105f; font: 400 31px/1.25 var(--pop); }
 .pks-call > span { font-size: 39px; }
-.pks-call:has(.pks-fee) { padding-right: 148px; }
-.pks-fee { position: absolute; z-index: 2; right: -12px; top: 0; display: grid; grid-template-columns: auto auto; place-content: center; align-items: baseline; width: 184px; height: 164px; margin: 0; padding-bottom: 20px; rotate: 8deg;
-  background: url("../img/purikura/attract/seal-badge.webp") center / contain no-repeat; color: #fff; font: 400 37px/1.05 var(--pop); letter-spacing: -.04em; pointer-events: none; filter: drop-shadow(0 5px 5px #a00f5859); }
+.pks-call:has(.pks-fee) { padding-right: 164px; }
+.pks-fee { position: absolute; z-index: 2; right: -12px; top: 0; display: grid; grid-template-columns: auto auto; place-content: center; align-items: baseline; width: 184px; height: 164px; margin: 0; padding: 0 7px 24px 0; rotate: 8deg;
+  background: url("../img/purikura/attract/seal-badge.webp") center / contain no-repeat; color: #fff; font: 400 35px/1.05 var(--pop); letter-spacing: -.04em; pointer-events: none; filter: drop-shadow(0 5px 5px #a00f5859); }
 .pks-fee small { font-size: 27px; }
 .pks-fee small:first-child { grid-column: 1 / -1; }
 .pks-snap { position: relative; overflow: hidden; aspect-ratio: var(--pks-ratio); }

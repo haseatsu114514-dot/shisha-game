@@ -16,8 +16,9 @@ const GLINTS = [[15, 21, 48], [81, 9, 44], [6, 39, 36], [96, 48, 50], [31, 77, 4
 const SPARK = "M50 2 C53 36 64 47 98 50 C64 53 53 64 50 98 C47 64 36 53 2 50 C36 47 47 36 50 2 Z";
 const at = (x, y, size, turn, i) => ({ left: `${x}%`, top: `${y}%`, width: `${size}px`, rotate: `${turn}deg`, "--i": String(i) });
 
-/** 待機画面の絵を先に読んでおく（始まる前の会話の間に呼ぶ） */
+/** 待機画面の書体と絵を先に読んでおく（始まる前の会話の間に呼ぶ） */
 export function preloadPurikuraAttract() {
+  document.fonts?.load('400 40px "Purikura Pop"', "スタート").catch(() => {});
   const names = ["logo", "leopard", "start-long", "start-short", ...SAMPLES.flatMap(([id, seal]) => [`sample-${id}`, `seal-${seal}`]),
     ...SEALS.map(([id]) => `seal-${id}`), "seal-hand", "seal-badge", ...STEPS.map((_, i) => `step-${i + 1}`)];
   return preload([...new Set(names)].map(file), 0);
