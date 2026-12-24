@@ -859,7 +859,8 @@ export function createMapScene(frame) {
       sourcePins = [];
     }
     showMapArt(tall || art);
-    frame.setAmbient(url);
+    // 外枠のぼかしに使う16:9の絵（約0.7MB）は、地図の絵が届いてから読む。一緒に読むと、遅い回線で地図が数秒遅れる（#6012）
+    if (!view.classList.contains("map-loading")) frame.setAmbient(url);
     const source = allPins.filter(pin => destinations ? !pin.hidden : pin.style.visibility !== "hidden");
     // 選択のクラスが変わるだけなら、看板の採寸や複製は繰り返さない。
     if (source.length !== sourcePins.length || source.some((pin, index) => pin !== sourcePins[index])) {
