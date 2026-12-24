@@ -3,7 +3,7 @@ import { createPlayTimer, formatPlayTime } from "./timer.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
-import { graphicIntro } from "../vn/intro-graphic.js";
+import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgePortrait } from "./guests.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, assistLevel } from "./rules.js";
@@ -12,6 +12,9 @@ const root = document.getElementById("versus");
 let progress = loadProgress();
 const timer = createPlayTimer(() => progress);
 const art = id => graphicIntro(id, "vertical-poster");
+// 店を選ぶときは会話と同じ表情、決定のカットインは本編のポスター。
+const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink" };
+const selectionPortrait = id => `img/sprites/character_variants/new/handdrawn/${id}/chr_${id}_${expressions[id]}.webp`;
 // タイトルの裏で選択画面の絵をデコードする。表示時にもその要素を使い、再読込を避ける。
 function preload(src, cls) {
   const image = el("img." + cls, { src, alt: "" });
@@ -19,9 +22,16 @@ function preload(src, cls) {
   return image;
 }
 const cards = new Map(RIVALS.map(rival => {
-  const { portrait, background } = art(rival.id);
+  const { id } = rival;
+  const owner = preload(selectionPortrait(id), "sv-portrait");
+  owner.addEventListener("error", () => {
+    owner.className = "sv-backup";
+    owner.src = art(id).portrait;
+  }, { once: true });
   return [rival.id, {
-    face: el("span.sv-face", [preload(background, "sv-scene"), preload(portrait, "sv-portrait")]),
+    face: el("span.sv-face", [
+      preload(art(id).background, "sv-scene"), preload(characterCrest(id), "sv-shop-seal"), owner,
+    ]),
     guests: new Map(),
   }];
 }));
@@ -134,7 +144,11 @@ function choose(withTrailer = false) {
   const final = selected.id === FINAL.id;
   const grid = el("div.sv-grid", rivals.map(rival => card(rival, select)));
   const count = progress.defeated.length;
-  const tally = el("div.sv-tally", ["撃破 ", el("b", String(count)), " / " + rivals.length]);
+  const tally = el("div.sv-tally", [
+    el("span", "撃破"), el("b", String(count)), " / " + rivals.length,
+    el("i", { "aria-hidden": "true" }, rivals.map(rival =>
+      el(progress.defeated.includes(rival.id) ? "i.done" : "i"))),
+  ]);
   const hint = el("div.sv-hint");
   const comment = el("button.sv-comment", { type: "button", onclick: nextComment });
   let index = 0;
@@ -170,7 +184,7 @@ function choose(withTrailer = false) {
     })));
   const open = rivals.filter(r => !progress.defeated.includes(r.id));
   const player = el("div.sv-player", [
-    el("span", [el("img", { src: art("hajime").portrait, alt: "はじめ" })]),
+    el("span", [el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "はじめ" })]),
     el("b", "Lv." + level(progress.xp)),
   ]);
   function move(dir) {
@@ -181,23 +195,21 @@ function choose(withTrailer = false) {
     const delta = dir === "up" || dir === "left" ? -1 : 1;
     select(open.includes(adjacent) ? adjacent : open[(open.indexOf(selected) + delta + open.length) % open.length]);
   }
-  for (const key of pad.children) {
-    key.disabled = open.length < 2;
-    key.classList.toggle("live", !key.disabled);
-  }
-  pad.classList.toggle("idle", open.length < 2);
-  const controls = el("div.sv-pad", [pad, player, go]);
+  for (const key of pad.children) key.classList.add("live");
+  // 最後の一人と博士戦では方向キーを省いて中央に寄せる。
+  const controls = el("div.sv-pad", [open.length > 1 && pad, player, go]);
   function select(rival, audible = true) {
     if (audible && selected === rival) return nextComment();
     if (audible) sound("cursor");
     clearInterval(chatterTimer);
     selected = rival;
-    player.dataset.side = rivals.indexOf(rival) % 2 === 0 ? "left" : "right";
+    menu.dataset.selected = rival.id;
+    go.setAttribute("aria-label", rival.name + "と勝負する");
     for (const button of grid.children) button.setAttribute("aria-pressed", String(button.dataset.rival === rival.id));
     if (final) {
       hint.replaceChildren(el("p", rival.hint), el("strong.sv-judges", [
         "審査員", ...rival.judges.map(({ id, name }) => el("span", [
-          el("img", { src: art(id).portrait, alt: name }),
+          el("img", { src: `img/ui/face_icons/new/face_${id}.webp`, alt: name }),
         ])),
       ]));
       return;
@@ -211,19 +223,24 @@ function choose(withTrailer = false) {
     }
     const box = el("span.sv-box", { "aria-hidden": "true" });
     hint.replaceChildren(comment,
-      el("strong.sv-reward", [box, el("span", "勝利報酬"), el("b", FLAVORS[rival.reward])]),
+      el("strong.sv-reward", [
+        box, el("span", [el("i", "勝利報酬"), rival.name + "の得意な味"]),
+        el("b", FLAVORS[rival.reward]),
+      ]),
     );
     // 箱の読み込みを待たずに選択できる。札を替えるたびに同じ画像を作り直さない。
     const slot = cards.get(rival.id);
-    prepare().then(game => {
+    // 本番は対戦用の束に入っている同じ描画関数を使い、商品データを二重に取らない。
+    const products = window.SUIEN_BUILD === "dev" ? import("../daily/shop-product-art.js") : import("../bundle/versus.js");
+    products.then(({ flavorPackageArt }) => {
       if (!box.isConnected) return;
-      slot.box ??= game.flavorPackageArt(rival.reward, 12.8, { unit: "cqw", fallback: () => el("span") });
+      slot.box ??= flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
       box.append(slot.box);
-    }).catch(() => {}); // 通信エラーでも報酬名を残し、対戦開始時に案内する。
+    }).catch(() => {}); // 箱の絵が届かなくても報酬名は読める。
   }
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [
     el("header", [el("h1", { "aria-label": "対戦相手を選べ", text: "BOSS SELECT" }), tally]),
-    grid, final && finalCard(), hint, controls,
+    el("div.sv-roster", [grid, final && finalCard()]), hint, controls,
   ]);
   menu.onkeydown = event => {
     const dir = event.key.replace("Arrow", "").toLowerCase();
