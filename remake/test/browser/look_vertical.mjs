@@ -11,6 +11,7 @@
 import assert from "node:assert/strict";
 import { finishCountdown } from "./foil_input.mjs";
 import { suite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 import { arm, seedChapterTwoDaily, seedChapterTwoDelivery, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -217,15 +218,10 @@ const manual = (page) => page.evaluate(async () => {
 const typed = (page) => page.waitForFunction(() => document.querySelector(
   ':root[data-vt-only="on"] .vt-shell[data-scene="vn"] :is(.vt-next:not([hidden]), .vt-choices:not([hidden]) > .vt-choice), #vn .vn-next.show, #vn .vn-choices.show'));
 
-// CIは growth_levelup と同じく登録順で二分する。直接実行時は従来通り全件。
-const part = process.argv.find(arg => arg.startsWith("--part="))?.slice(7);
-if (part !== undefined && !["1/2", "2/2"].includes(part)) throw new Error("Use --part=1/2 or --part=2/2");
-const suiteName = part ? `look_vertical_${part[0]}` : "look_vertical";
-await suite(suiteName, async (runCheck) => {
-  let index = 0;
-  const check = (...args) => {
-    if (!part || index++ % 2 === Number(part[0]) - 1) return runCheck(...args);
-  };
+// CIは登録順で組に分ける（--part=1/4・part.mjs）。直接実行時は全件。組ごとに記録の名前を変える
+const part = process.argv.find(arg => arg.startsWith("--part="))?.match(/\d+/)?.[0];
+await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
+  check = onlyPart(check);
   await check("exhibition-audience-vote-details-and-next", async page => {
     await seedChapterFive(page);
     await page.evaluate(async () => {
