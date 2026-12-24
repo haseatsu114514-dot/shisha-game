@@ -1,3 +1,5 @@
+import { atelierPanel } from "./atelier.js";
+import { fillCase } from "../looks/vertical/keepsakes.js";
 // タイトルのコレクション。見たCG・受取写真と、章クリアで開く採用済み漫画。
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
@@ -339,13 +341,24 @@ export function openGallery() {
     const switchButton = (id, text) => el("button", { type: "button", "aria-pressed": String(id === view),
       dataset: { view: id, test: "gallery-view-" + id }, onclick: () => setView(id) },
     [galleryIcon(id === "works" ? "still" : "awards"), text]);
+    let exhibition = null;
     const viewSwitch = el("div.gal-switch", { role: "group", "aria-label": "表示する記録" }, [
-      switchButton("works", "作品"), switchButton("awards", `アワード ${awardCount.earned}/${awardCount.total}`),
+      switchButton("works", "作品"),
+      el("button", { type: "button", text: "街の記憶", "aria-pressed": "false",
+        dataset: { view: "atelier", test: "gallery-view-atelier" }, onclick: () => setView("atelier") }),
+      switchButton("awards", `アワード ${awardCount.earned}/${awardCount.total}`),
     ]);
     function setView(id) {
       if (view === id) return;
       view = id;
       viewSwitch.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+      if (view === "atelier" && !exhibition) {
+        exhibition = atelierPanel(awardReachedChapter(saves, progress.clearedChapters), (id, art) => {
+          if (id === "mouthpieces") fillCase(art, saves);
+        });
+        box.append(exhibition);
+      }
+      if (exhibition) exhibition.hidden = view !== "atelier";
       if (view === "awards" && !awardsPanel) { awardsPanel = galleryAwardsPanel(awards, { known: knownPeople, saves, clearedChapters: progress.clearedChapters }); box.append(awardsPanel); }
       for (const node of works) node.hidden = view !== "works";
       if (awardsPanel) awardsPanel.hidden = view !== "awards";

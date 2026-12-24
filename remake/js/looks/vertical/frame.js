@@ -1,3 +1,4 @@
+import { renderObject } from "../../core/atelier.js";
 // 縦画面「煙の舞台」（C案）の外枠。土台は上画面6：下画面4（VPN09）。上画面＝絵（背景・立ち絵・地図・盤）と、その下端に重ねる
 // テロップ・札・返事。下画面＝補助ボタンの段と輪の十字キー・丸ボタンで、どの場面でも同じ位置に置く（指を置いたまま遊べるように）。
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
@@ -347,11 +348,13 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
       copy.classList.remove("bg-img");
       copy.classList.add("vt-opening");
       host.replaceChildren(copy);
+      if (kind === "tonari-opening") host.append(renderObject("tonari-dusk"));
       host.dataset.sig = kind;
     }
     const copy = host.firstElementChild;
     const shot = node.dataset.portraitShot || node.dataset.shot;
     if (copy.dataset.shot !== shot) copy.dataset.shot = shot;
+    if (kind === "tonari-opening") copy.nextElementSibling.hidden = shot !== "room";
     copy.classList.toggle("out", node.classList.contains("out"));
     copy.style.setProperty("--opening-scale", Math.max(host.clientWidth / 1280, host.clientHeight / 720));
     return "";
@@ -415,6 +418,12 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   }
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
+  // 室内の昼夜で同じ家具の配置を保つ。読み込み中や読み込めなかった時は元の背景を残す。
+  const room = /^bg_tonari_inside(_overcast)?(_day|_night)?[.](png|webp)$/.exec(node?.dataset.sceneBg || "");
+  if (room && !art && !black && !/\/(dot|photo2?)\//.test(url)) {
+    const time = room[2]?.slice(1) || (state?.slot ? "night" : "day");
+    layer.append(renderObject("tonari-" + (showRain && time === "day" ? "rain" : time)));
+  }
   host.replaceChildren(layer);
   if (showRain && art && node.dataset.sceneBg === "bg_home_shisha_night.png") {
     addHomeWindowRain(layer.querySelector("svg.scene-art"));

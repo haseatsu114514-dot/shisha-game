@@ -1,3 +1,4 @@
+import { motionOK } from "../../../core/atelier.js";
 // 吸い出しに入ったところで、この一台に必要な絵だけ先に読み込む。
 import { el } from "../../../core/util.js";
 import { imgFileUrl } from "../../../core/img-file.js";
@@ -25,6 +26,13 @@ export function prepareServing(cs) {
   } }, [body, bowl, hms]);
   if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
   mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
+  // 台を置いた瞬間の水面。ガラスの内側だけに、減衰する反射の輪を重ねる。
+  if (motionOK()) {
+    const surface = el("i.vtc-serve-water", { "aria-hidden": "true", style: {
+      top: name === "tabletop" ? "81%" : name === "c_station" ? "85%" : "82%",
+    } });
+    model.append(surface);
+  }
   const photo = el("span.vtc-serve-photo", [model]);
   const gear = equipment.label;
   const details = el("span.vtc-serve-equipment", gear);
