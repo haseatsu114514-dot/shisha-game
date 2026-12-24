@@ -1,6 +1,6 @@
 // 本編のあいことば。入力は端末内で照合し、今のセーブの所持記録だけを受け取りの印にする。
 import { state, autoSaveResult } from "./state.js";
-import { VS_PHRASE, VS_RAMUNE_IDS, VS_SKINS, VS_ALL_SKINS } from "./versus-gift.js";
+import { VS_PHRASE, VS_RAMUNE, VS_RIG_SKINS } from "./versus-gift.js";
 import { claimSkin, ownsSkin } from "./tool-skins.js";
 import { giveRamune } from "./ramune.js";
 
@@ -12,7 +12,7 @@ function normalize(value) {
 
 // ラムネを使った後でも再配布しない。旧版でホースだけを受け取った人は残りを受け取れる。
 export function hasVersusGift(save) {
-  return VS_SKINS.every(skin => ownsSkin(save, skin.id));
+  return VS_RIG_SKINS.every(skin => ownsSkin(save, skin.id));
 }
 
 export function redeemGiftCode(value) {
@@ -26,11 +26,11 @@ export function redeemGiftCode(value) {
   const previous = flags._kuji_tool_skins;
   if (previous) flags._kuji_tool_skins = { ...previous, unlocked: { ...previous.unlocked } };
   owner.ramuneStock = { ...ramuneStock };
-  // 受け取りの印は従来の3点だけ。黒も同時に ownsSkin で使えるようになる。
-  for (const skin of VS_SKINS) claimSkin(owner, skin.id);
-  for (const id of VS_RAMUNE_IDS) giveRamune(owner, id);
+  // 旧セットのホース・トングの所持や装備は変えない。
+  for (const skin of VS_RIG_SKINS) claimSkin(owner, skin.id);
+  giveRamune(owner, VS_RAMUNE.id, VS_RAMUNE.count);
   const { saved, raw, conflict } = autoSaveResult({ force: true });
-  if (saved && raw) return { ok: true, skins: VS_ALL_SKINS, ramuneIds: VS_RAMUNE_IDS };
+  if (saved && raw) return { ok: true, skins: VS_RIG_SKINS, ramune: VS_RAMUNE };
 
   owner.ramuneStock = ramuneStock;
   if (previous) flags._kuji_tool_skins = previous;

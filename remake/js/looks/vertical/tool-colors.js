@@ -3,9 +3,9 @@ import { el } from "../../core/util.js";
 import { displayName } from "../../core/data.js";
 import {
   BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor,
+  VS_SKINS, VS_BLACK_SKINS,
   ownsHandleSkin, equippedHandleSkin, equipSkin, equipHandleSkin,
 } from "../../core/tool-skins.js";
-import { VS_SET_NAME, VS_SKINS, VS_BLACK_SKINS } from "../../core/versus-gift.js";
 import { rigPreview } from "./rig-preview.js";
 import { hosePreview } from "./hose-preview.js";
 import { tongPreview } from "./tong-preview.js";
@@ -24,6 +24,8 @@ export function toolColors(owner, commit) {
   if (!rigColors.length && !hoseColors.length && !tongColors.length && !tips.length && !handles.length) return null;
 
   const refreshers = new Map();
+  // 以前の3点セットを所持しているときだけ一括装備を残す。
+  const legacySetName = "月あかり";
   const hasSet = skins => skins.every(skin => ownsSkin(owner, skin.id));
   const sets = [VS_SKINS, VS_BLACK_SKINS].filter(hasSet).map(skins => {
     const finish = skins[0].finish;
@@ -127,8 +129,8 @@ export function toolColors(owner, commit) {
       el("b", { text: "着せ替え" }),
       colors.length ? el("span", { text: `A賞限定色　${colors.length} / ${palette.length}` }) : null,
     ]),
-    sets.length ? el("div.vt-skin-sets", { role: "group", "aria-label": VS_SET_NAME }, [
-      el("b", VS_SET_NAME), ...sets.map(set => set.button),
+    sets.length ? el("div.vt-skin-sets", { role: "group", "aria-label": legacySetName }, [
+      el("b", legacySetName), ...sets.map(set => set.button),
     ]) : null,
     rigColors.length ? row("rig", "台", rigColors, skin => rigPreview(skin, equippedSkin(owner, "hose"))) : null,
     hoseColors.length ? row("hose", "ホース", hoseColors, hosePreview) : null,

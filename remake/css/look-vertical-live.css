@@ -236,14 +236,13 @@
       }
       & small { padding: .3em .9em; background: var(--vt-gold); clip-path: var(--vt-cut); font: inherit; }
       & strong b { color: var(--vt-violet); font: 900 calc(2.45 * var(--u))/1.2 var(--font); transform: skewX(-8deg); }
-      & > span { grid-column: 1 / -1; font-size: var(--t-s); }
     }
     & .gal-gift-finish {
       --ink: #2a2031; --pearl: #fff8e5;
-      position: relative; overflow: hidden; height: calc(17 * var(--u));
+      position: relative; overflow: hidden; height: calc(21 * var(--u));
       color: var(--ink); background: var(--vt-grain), linear-gradient(130deg, #776982, #372a40);
       & b {
-        position: absolute; right: 8%; top: 9%; padding: .1em .9em;
+        position: absolute; right: 3%; top: 5%; padding: .1em .7em;
         background: var(--pearl); clip-path: var(--vt-cut); font-weight: 900;
         &::after {
           content: ""; display: inline-block; width: .83em; height: .66em; margin-left: .35em;
@@ -254,17 +253,13 @@
         background: var(--vt-grain), linear-gradient(130deg, #faefde, #c5b8c9);
         & b { background: var(--ink); color: var(--pearl); }
       }
-      & i { position: absolute; width: 49%; left: 50%; height: 22%; }
-      & .gal-gift-rig { inset: 3% auto auto 0; width: 55%; height: 94%; }
-      & .gal-gift-hose { top: 29%; }
-      & .gal-gift-tongs { top: 59%; }
+      & i { position: absolute; inset: 3% 7% 3% 3%; }
       & svg { width: 100%; height: 100%; }
     }
     & .gal-gift-extra {
-      display: grid; grid-template-columns: 1fr 1fr; font: 700 var(--t-s)/1.35 var(--font);
+      display: flex; align-items: center; justify-content: center; gap: .5em; font: 700 var(--t-m)/1.35 var(--font);
       padding-top: var(--u); border-top: calc(2 * var(--dot)) dotted var(--hairline);
-      & span { display: grid; justify-items: center; gap: .2em; }
-      & img { width: 3em; height: 2.45em; object-fit: contain; }
+      & img { width: 2.6em; height: 2.1em; object-fit: contain; }
     }
     @media (prefers-reduced-motion: no-preference) {
       & .gal-gift-preview svg { animation: vt-focus .25s ease-out; }
