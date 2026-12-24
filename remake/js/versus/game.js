@@ -47,6 +47,7 @@ export async function fight(rival, progress, retry) {
   if (!retry) await intro(rival, { first, hasWeakness: state.flavors.includes(rival.weakness) });
   await playDuel(rival.id);
   const craft = await runVersusCraft({
+    rivalId: rival.id,
     flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
     effectiveIds: rival.judges.map(guest => guest.flavor).filter(Boolean),
   });

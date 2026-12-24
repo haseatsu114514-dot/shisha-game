@@ -80,13 +80,12 @@ function transition(song, pre, from, start, drop, ss) {
 
 // Decode once at the editing rate even on 48 kHz devices. The playback context
 // resamples each complete voice, so the bar grid never depends on rounded beats.
-async function loadScore(ctx, signal) {
-  const res = await fetch("../assets/audio/craft/seam.mp3", { signal });
+async function loadTracks(ctx, signal, url, lengths) {
+  const res = await fetch(url, { signal });
   if (!res.ok) throw Error("SEAM HTTP " + res.status);
   const decoder = new OfflineAudioContext(2, 1, rate);
   const pcm = await decoder.decodeAudioData(await res.arrayBuffer());
   const margin = rate / 10;
-  const lengths = [loop, loop, loop, 3 * bar, 3 * bar];
   const total = lengths.reduce((sum, n) => sum + n + 2 * margin, 0);
   // Some decoders keep the LAME encoder + MP3 decoder delay.
   let cursor = pcm.length === total ? 0 : 1105;
@@ -102,9 +101,22 @@ async function loadScore(ctx, signal) {
   });
 }
 
-// D〜B に戻るときは After Hours の末尾2小節を次のループの助走に使う。
+async function loadScore(ctx, signal, openingUrl) {
+  const seam = loadTracks(ctx, signal, "../assets/audio/craft/seam.mp3", [loop, loop, loop, 3 * bar, 3 * bar]);
+  if (!openingUrl) return seam;
+  // 水煙VSの相手の曲だけを並行して読む。読めなければ通常の3曲で続ける。
+  const opening = loadTracks(ctx, signal, openingUrl, [loop]).catch(error => {
+    if (!signal.aborted) console.warn("[BGM] VS", openingUrl, error);
+    return null;
+  });
+  const [tracks, theme] = await Promise.all([seam, opening]);
+  if (theme) tracks[0] = theme[0];
+  return tracks;
+}
+
+// D〜B に戻るときは1曲目の末尾2小節を次のループの助走に使う。
 // キックが二重にならないよう、最後の半拍で低音を戻す。残響は transition 側で重ねる。
-function afterHoursPickup(track) {
+function openingPickup(track) {
   const pre = stereo(3 * bar);
   for (let ch = 0; ch < 2; ch++) {
     const end = track.getChannelData(ch).subarray(loop - 2 * bar);
@@ -118,7 +130,7 @@ function afterHoursPickup(track) {
   return pre;
 }
 
-export function createRankMusic() {
+export function createRankMusic({ openingUrl } = {}) {
   let target = 0,
     syncBand = null;
   return {
@@ -144,7 +156,7 @@ export function createRankMusic() {
         node.start(when);
         return node;
       }
-      loadScore(ctx, controller.signal)
+      loadScore(ctx, controller.signal, openingUrl)
         .then((tracks) => {
           if (controller.signal.aborted) return;
           let rank = target;
@@ -169,7 +181,7 @@ export function createRankMusic() {
             const { start, drop } = plan(Math.max(now, from + bar));
             const mix = transition(
               channels(tracks[rank]),
-              target === 0 ? (lowPickup ??= afterHoursPickup(tracks[0])) : channels(tracks[target + 2]),
+              target === 0 ? (lowPickup ??= openingPickup(tracks[0])) : channels(tracks[target + 2]),
               from,
               start,
               drop,

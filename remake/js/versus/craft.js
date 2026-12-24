@@ -3,6 +3,10 @@ import { config, state } from "../core/state.js";
 import { maxStamina } from "../core/stats.js";
 import { retireScreen } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
+import { mountCraftMusic } from "../core/audio.js";
+import { createRankMusic } from "../craft/rank-music.js";
+import { craftRankProgress } from "../craft/rank-hud.js";
+import { cumulativeRankFloors } from "../craft/cumulative-rank.js";
 import { newSession, openBench } from "../craft/session.js";
 import { WATER } from "../craft/water.js";
 import { stepMix } from "../craft/steps.js";
@@ -60,7 +64,7 @@ function coachFor(first, retry, effectiveIds) {
   return { lessonCoach, lessonHelp };
 }
 
-export async function runVersusCraft({ flavorIds, stats, first, retry, effectiveIds = [] }) {
+export async function runVersusCraft({ rivalId, flavorIds, stats, first, retry, effectiveIds = [] }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -79,10 +83,17 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, effective
   });
   try {
     const bench = openBench(cs, { steps: STEPS });
+    const music = createRankMusic({ openingUrl: `../assets/audio/craft/themes/${rivalId}.mp3` });
+    bench.releaseMusic = mountCraftMusic(music);
+    // 水煙VSではランクを表示しない。投票と同じ重み（炭2・蒸らし1・吸い出し2）で
+    // 完了した工程だけを平均し、次の工程の曲を決める。吸い出し後は投票へ移る。
+    const floors = cumulativeRankFloors(cs);
     await bench.ready;
     await stepMix(cs);
     await runHeat(cs);
+    music.setGrade(craftRankProgress(cs.heat.score, floors).grade);
     await runSteamDodge(cs);
+    music.setGrade(craftRankProgress((2 * cs.heat.score + cs.steam.score) / 3, floors).grade);
     await runPull(cs);
     return { mix: cs.mix, heat: cs.heat.score, steam: cs.steam.score, pull: cs.pull.score, burnt: !!cs.burnt };
   } finally {
