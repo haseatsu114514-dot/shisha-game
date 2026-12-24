@@ -354,7 +354,6 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     const copy = host.firstElementChild;
     const shot = node.dataset.portraitShot || node.dataset.shot;
     if (copy.dataset.shot !== shot) copy.dataset.shot = shot;
-    if (kind === "tonari-opening") copy.nextElementSibling.hidden = shot !== "room";
     copy.classList.toggle("out", node.classList.contains("out"));
     copy.style.setProperty("--opening-scale", Math.max(host.clientWidth / 1280, host.clientHeight / 720));
     return "";
@@ -384,7 +383,12 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}:${hose?.id || ""}` : "";
   const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
-  const sig = `${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
+  // 店内は空の色に合わせた縦の原画。元の背景も読み込み中・失敗時に残す。
+  const room = /^bg_tonari_inside(?:_overcast)?(?:_(day|night))?\.(?:png|webp)$/.exec(node?.dataset.sceneBg || "");
+  const time = room?.[1] || (state?.slot ? "night" : "day");
+  const interior = room && !art && !black && !/\/(dot|photo2?)\//.test(url)
+    ? "tonari-" + (showRain && time === "day" ? "rain" : time) : "";
+  const sig = `${interior}|${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
@@ -418,12 +422,7 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   }
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
-  // 室内の昼夜で同じ家具の配置を保つ。読み込み中や読み込めなかった時は元の背景を残す。
-  const room = /^bg_tonari_inside(_overcast)?(_day|_night)?[.](png|webp)$/.exec(node?.dataset.sceneBg || "");
-  if (room && !art && !black && !/\/(dot|photo2?)\//.test(url)) {
-    const time = room[2]?.slice(1) || (state?.slot ? "night" : "day");
-    layer.append(renderObject("tonari-" + (showRain && time === "day" ? "rain" : time)));
-  }
+  if (interior) layer.append(renderObject(interior));
   host.replaceChildren(layer);
   if (showRain && art && node.dataset.sceneBg === "bg_home_shisha_night.png") {
     addHomeWindowRain(layer.querySelector("svg.scene-art"));
@@ -435,6 +434,16 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     if (weather.dataset.mode === "indoor" || rain.querySelector(".weather-ground")) {
       rain.style.setProperty("--glass-x", `${focusX}%`);
       rain.style.setProperty("--glass-y", `${art ? 50 : focusY}%`);
+    }
+    if (interior && weather.dataset.mode === "indoor") {
+      // 縦の店内では右の2枚の窓だけに水滴を重ねる。画像と同じ位置で切り抜く。
+      rain.dataset.format = "portrait";
+      rain.style.setProperty("--glass-x", "50%");
+      rain.style.setProperty("--glass-y", "34%");
+      rain.querySelectorAll(".weather-sheet.window").forEach((pane, i) => {
+        if (i > 1) pane.remove();
+        else Object.assign(pane.style, { left: i ? "91%" : "80%", top: "31%", width: "9%", height: "20%" });
+      });
     }
     // 路面の反射は読み込み済みの背景を使う。夜は看板、昼は空の色を拾う。
     if (rain.querySelector('[data-surface="road"]')) rain.style.setProperty("--wet-art", layer.style.backgroundImage);

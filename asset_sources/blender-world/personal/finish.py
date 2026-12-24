@@ -1,45 +1,48 @@
-"""Blender 4.3 with OpenImageDenoise • optional finishing pass for the raw WebP
-renders. Run from bpy with "python finish.py -- [scene ids]"."""
+"""Verify Cycles outputs or render from edited .blend sources with official bpy 4.3."""
 
-import os
-import sys
-from pathlib import Path
+import argparse
 
 import bpy
 
-P = Path(os.environ.get("ART_OUT", Path(__file__).parent))
-(P / "finished").mkdir(exist_ok=True, parents=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-s = bpy.context.scene
-s.render.engine = "CYCLES"
-s.cycles.samples = 1
-s.cycles.use_denoising = False
-s.render.resolution_percentage = 100
-s.render.threads_mode = "FIXED"
-s.render.threads = 2
-s.render.image_settings.file_format = "WEBP"
-s.render.image_settings.quality = 82
-s.view_settings.view_transform = "Standard"
-bpy.ops.object.camera_add(location=(0, 0, 4))
-s.camera = bpy.context.object
-s.use_nodes = True
-t = s.node_tree
-t.nodes.clear()
-source = t.nodes.new("CompositorNodeImage")
-clean = t.nodes.new("CompositorNodeDenoise")
-mix = t.nodes.new("CompositorNodeMixRGB")
-mix.inputs[0].default_value = 0.84
-out = t.nodes.new("CompositorNodeComposite")
-t.links.new(source.outputs["Image"], clean.inputs["Image"])
-t.links.new(source.outputs["Image"], mix.inputs[1])
-t.links.new(clean.outputs[0], mix.inputs[2])
-t.links.new(mix.outputs[0], out.inputs[0])
-for k in sys.argv[sys.argv.index("--") + 1 :] or [f.stem for f in (P / "web").glob("*.webp")]:
-    file = P / "web" / (k + ".webp")
-    img = bpy.data.images.load(str(file))
-    source.image = img
-    s.render.resolution_x = img.size[0]
-    s.render.resolution_y = img.size[1]
-    s.render.filepath = str(P / "finished" / file.name)
-    bpy.ops.render.render(write_still=True)
+from keepsakes import SCENES, P
+
+
+def check(key, render):
+    path = (P / "source" / (key + ".blend")).resolve()
+    output = (P / "web" / (key + ".webp")).resolve()
+    bpy.ops.wm.open_mainfile(filepath=str(path))
+    scene = bpy.context.scene
+    options = scene.render
+    if not scene.camera or options.engine != "CYCLES":
+        raise ValueError(f"{key} needs a Cycles camera")
+    if any(obj.type == "FONT" for obj in scene.objects):
+        raise ValueError(f"{key} has labels still dependent on font files")
+    if key in {"equipment", "mouthpieces"} and scene.camera.data.type != "ORTHO":
+        raise ValueError(f"{key} needs a straight-on view")
+    size = (options.resolution_x, options.resolution_y)
+    if size[0] * 5 != size[1] * 4 or options.resolution_percentage != 100:
+        raise ValueError(f"{key} should be rendered at full size with a 4:5 aspect")
+    if render:
+        options.threads_mode = "FIXED"
+        options.threads = 2
+        options.image_settings.file_format = "WEBP"
+        options.filepath = str(output)
+        bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(str(output))
+    if tuple(img.size) != size or img.file_format != "WEBP":
+        raise ValueError(f"Bad image or size mismatch for {output}")
     bpy.data.images.remove(img)
+    print(f"{key} checked at {size[0]} x {size[1]}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--render", action="store_true", help="Render edited .blend sources, replacing the WebP files"
+    )
+    parser.add_argument("scenes", nargs="*", help="Any scene names, or omit to process all")
+    args = parser.parse_args()
+    for name in args.scenes or SCENES:
+        if name not in SCENES:
+            parser.error("Unknown scene " + name)
+        check(name, args.render)

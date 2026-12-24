@@ -1,7 +1,20 @@
-"""Blender 4.3.2 - small editions from the shops & cities
-    blender -b -t 2 --python make_places.py -- all
-    blender -b -t 2 --python make_places.py -- sign-tonari city-3 figures
-Requires Debian fonts-urw-base35 and fonts-noto-cjk. All type is outlined in the .blend.
+"""水煙前線 • 店先の風景。Blender 4.3 / Cycles CPU
+
+    blender -b -t 2 --python make_places.py -- signs
+    blender -b -t 2 --python make_places.py -- sign-tonari sign-kanzaki
+    blender -b -t 2 --python make_places.py -- city-3 figures
+
+Each sign has its own backdrop, materials, lighting and camera. The first
+command recreates the six in-story cutaways. The city and figure studies
+remain available separately. 'all' rebuilds all eleven editable scenes.
+Files are written to blend/ and web/ beside this script.
+
+Generated signs use official bpy 4.3.0 with Cycles and OpenImageDenoise.
+Debian Blender 4.3.2 omits OIDN, so this script defaults to a bilateral
+filter on /usr/bin/blender. OIDN=0 selects that fallback on other builds.
+Use PROOF=1 for smaller previews or SPP=24 to raise the sample budget.
+Rebuilding from Python requires Debian fonts-urw-base35 and fonts-noto-cjk.
+All lettering is outlined in the .blend files. No font files are linked.
 """
 
 import bpy, bmesh, random, math, os, sys
@@ -346,33 +359,6 @@ def end(name):
     bpy.ops.render.render(write_still=True)
 
 
-def stage(wall, accent, bracket="gilt", shift=0, zoom=7.3, side=1):
-    lens((side * 4, -15, 4.94 + shift), (0, 0, 3.35 + shift), zoom)
-    light("Apricot", (-4, -4, 8), "ffddb4", 640, 4, (0, 0, 3))
-    light("Fill", (4.2, -4, 3), "c1dfff", 270, 3, (0, 0, 3))
-    light("Rim", (2, 1, 7), accent, 166, 3.1, (0, 0, 3))
-    light("Wash", (-1, 0.66, 3.2), accent, 18, 0.8)
-    box((0, 2.5, 3), (18, 0.4, 14), wall)
-    for i in range(-3, 10):
-        for j in range(-4, 5):
-            box(
-                ((j + i % 2 * 0.5) * 1.8, 2.25 + random.random() * 0.035, i * 0.85),
-                (1.78, 0.15, 0.83),
-                wall,
-                0.025,
-            )
-    for x in [-3.9, 2.23]:
-        box((x, 2.14, 3), (0.45, 0.9, 13), wall, 0.055)
-        box((x - 0.23, 1.71, 3), (0.025, 0.05, 13), bracket, 0.008)
-    group("02 • Suspended armature")
-    line((-3.6, 0, 6.27), (3.6, 0, 6.27), 0.067, "ink", 32)
-    for x in [-2.34, 2.34]:
-        line((x, 0, 6.27), (x, 2.1, 6.27), 0.07, "ink")
-        ball((x, 0, 6.27), 0.105, bracket)
-    for x in [-1.43, 1.43]:
-        cyl((x, 0, 6.27), 0.095, 0.19, bracket, 0.01, (0, pi / 2, 0))
-
-
 def hang(x, base, c="gilt"):
     n = max(1, round((6.26 - base) / 0.245))
     l = (6.26 - base) / n
@@ -405,110 +391,787 @@ def star(x, y, z, rr, c, k=4):
         ball((x, y, z), (rr * 0.19, rr * 0.22, rr if i % 2 == 0 else rr * 0.72), c, (0, i * pi / k, 0), 16)
 
 
+def patina(name, base, hues=("271610", "844324", "cb8d4d"), sx=(1, 1, 1), grain=16, power=0.35, scale=0.6):
+    """Grain at two independent scales, to break up long straight manufactured edges."""
+    if name not in mats:
+        mat(name, base)
+    m = mats[name]
+    nt = m.node_tree
+    n = nt.nodes
+    link = nt.links.new
+    bs = n["Principled BSDF"]
+
+    def node(what, x, y=0):
+        a = n.new("ShaderNode" + what)
+        a.location = (x, y)
+        return a
+
+    tex = node("TexCoord", -1550)
+    axis = node("VectorMath", -1330)
+    axis.operation = "MULTIPLY"
+    axis.inputs[1].default_value = sx
+    link(tex.outputs["Object"], axis.inputs[0])
+
+    def noise(x, y, st, dist):
+        a = node("TexNoise", x, y)
+        link(axis.outputs[0], a.inputs[0])
+        a.inputs["Scale"].default_value = st
+        a.inputs["Detail"].default_value = 3.6
+        a.inputs["Distortion"].default_value = dist
+        return a
+
+    a = noise(-1080, 180, grain, scale)
+    b = noise(-1080, -220, grain * 4.95, 0.16)
+    combined = node("MixRGB", -855, 200)
+    combined.blend_type = "MIX"
+    combined.inputs[0].default_value = 0.34
+    link(a.outputs[0], combined.inputs[1])
+    link(b.outputs[0], combined.inputs[2])
+    cr = node("ValToRGB", -640, 250)
+    cr.color_ramp.elements.new(0.495)
+    for t, q, col in zip(cr.color_ramp.elements, [0.308, 0.491, 0.69], hues):
+        t.position = q
+        t.color = (*hex3(col), 1)
+    link(combined.outputs[0], cr.inputs[0])
+    link(cr.outputs[0], bs.inputs[0])
+    bump = node("Bump", -324, -70)
+    bump.inputs["Strength"].default_value = power
+    bump.inputs["Distance"].default_value = 0.012
+    link(combined.outputs[0], bump.inputs["Height"])
+    link(bump.outputs[0], bs.inputs["Normal"])
+    curve = node("MapRange", -552, -290)
+    curve.inputs["To Min"].default_value = 0.051
+    curve.inputs["To Max"].default_value = bs.inputs["Roughness"].default_value * 1.68
+    link(b.outputs[0], curve.inputs[0])
+    link(curve.outputs[0], bs.inputs["Roughness"])
+    return name
+
+
+def new_camera(p, target, zoom, fstop=0.18):
+    lens(p, target, zoom)
+    cam = scene.camera.data
+    cam.type = "PERSP"
+    cam.lens = 36 * (Vector(p) - Vector(target)).length / zoom
+    cam.dof.use_dof = True
+    cam.dof.focus_distance = (Vector(p) - Vector(target)).length - 0.304
+    cam.dof.aperture_fstop = fstop
+    cam.dof.aperture_blades = 9
+
+
+def street_glow(tones, dusk):
+    """Street glimpsed through a shop window. No environment photos or external textures."""
+    group("01b • Distant street")
+    box((0, 16.6, 4), (60, 1, 60), dusk)
+    for k, c in enumerate(tones):
+        mat("Bokeh " + str(k), c, 0.45, 0, random.uniform(2.7, 5.9))
+    for i in range(24):
+        x = -19 + 1.193 * i
+        y = random.uniform(10.3, 15.26)
+        z = random.uniform(4.199, 19.27)
+        box((x, y, z - 12), (1.169, 0.688, 24), random.choice(["0a131f", "1a1b27", "101022"]), 0.039)
+        for j in range(16):
+            zz = z - 0.661 - 1.352 * j
+            if random.random() > 0.38:
+                continue
+            box(
+                (x, y - 0.388, zz),
+                (0.346, 0.08, 0.277),
+                "Bokeh " + str(random.randrange(len(tones))),
+                0.009,
+            )
+    for i in range(122):
+        x = random.uniform(-13.0, 11.6)
+        y = random.uniform(5.4, 9.6)
+        z = random.uniform(-1.8, 8.544)
+        r = random.uniform(0.022, 0.095)
+        ball((x, y, z), r, "Bokeh " + str(random.randrange(len(tones))), n=12)
+
+
+def ivy(x, y, z, count, scale=0.81):
+    leafs = ["345a38", "425b2a", "76913e", "35582c", "264d39"]
+    for c in leafs:
+        if c not in mats:
+            patina(c, c, ("172817", c, "9b9947"), (1, 1, 1), 26, 0.261, 0.13)
+    t = 0.27 * scale
+    shift = 0.172 * scale
+    x0 = x
+    stem = []
+    for i in range(count):
+        z0 = z - t * i
+        x = x0 + 0.136 * sin(i / 2) + 0.062 * sin(i * 0.37)
+        stem.append((x, y, z0))
+        c = random.choice(leafs)
+        side = 1 if i % 2 == 0 else -1
+        tx = side * random.uniform(0.097, 0.311) * scale
+        sy = y + random.uniform(-0.126, 0.09)
+        length = random.uniform(0.32, 0.54) * scale
+        end = (x + tx * 1.51, sy - 0.161, z0 - length)
+        points = []
+        faces = []
+        mids = []
+        for k in range(9):
+            f = k / 8
+            w = math.sin(f**0.72 * pi) * shift
+            for j in range(-1, 2):
+                q = (
+                    x + f * tx * 1.51 + j * w * 0.88,
+                    sy - 0.161 * f + abs(j) * 0.024 + 0.074 * math.sin(f * pi),
+                    z0 - length * f + j * w * 0.61 * side,
+                )
+                points.append(q)
+                if not j:
+                    mids.append(q)
+                if j > -1 and k:
+                    m = len(points) - 1
+                    faces.append((m - 4, m - 3, m, m - 1))
+        mesh("Leaf", points, faces, (0, 0, 0), c, smooth=True)
+        stroke(mids, 0.005, "778237")
+        line((x, y, z0 + 0.059), mids[1], 0.009, "3b4425")
+    stroke(stem, 0.014, "415126")
+
+
+def cafe_window():
+    for i in range(-4, 4):
+        x = i * 2.27 - 0.1
+        box((x, 2.351, 3), (0.157, 0.238, 16), "ebony", 0.018)
+        box((x - 0.078, 2.261, 3), (0.229, 0.131, 16), "walnut", 0.013)
+        box((x + 0.148, 2.331, 3), (0.054, 0.153, 16), "aged", 0.009)
+    for z in [0.73, 5.133, 7.586]:
+        box((0, 2.424, z), (26, 0.35, 0.233), "walnut", 0.023)
+        box((0, 2.361, z - 0.083), (26, 0.24, 0.044), "aged", 0.009)
+    for a in [-1, 1]:
+        x = a * 2.55 - 0.66
+        box((x, 2.104, -0.207), (4.22, 1.612, 1.016), "ebony", 0.071)
+    for i in range(6):
+        x = 1.128 * i - 3.92 + random.uniform(-0.346, 0.202)
+        z = 0.503 + random.random() * 0.46
+        h = random.random() * 0.21 + 0.237
+        cyl((x, 1.427, z), 0.15, h, "aged", 0.015, n=32)
+        cyl((x, 1.427, z + 0.028 + h * 0.48), 0.143, h * 0.49, "warmglass", 0.026, n=32)
+        ball((x, 1.427, z + h * 0.855), (0.048, 0.048, 0.105), "glints")
+        light("Tea light", (x, 1.427, z + h * 1.28), "ff9d34", 3, 0.183)
+
+
+def bricks(y, c, tile=False):
+    a, b = (0.786, 0.789) if tile else (1.437, 0.558)
+    box((0, y + 0.297, 3), (25, 0.3, 17), "403731")
+    for i in range(-5, 19):
+        for j in range(-8, 9):
+            x = (j + (0.487 if i % 2 and not tile else 0)) * a
+            box(
+                (x, y + random.random() * 0.014, i * b),
+                (a - 0.031, 0.32, b - 0.027),
+                c,
+                0.018,
+                (0.002 * random.uniform(-1, 1), 0, 0.006 * random.uniform(-1, 1)),
+            )
+
+
+def stage(bracket="gilt"):
+    ident = scene.name[5:]
+    scene.render.threads_mode = "FIXED"
+    scene.render.threads = 2
+    scene.world.color = (0.031, 0.034, 0.057)
+    spp = {"tonari": 7, "eden": 7, "kanzaki": 6, "minto": 5, "ageha": 6, "kuraudo": 6}.get(ident, 6)
+    scene.cycles.samples = 4 if test else int(os.getenv("SPP", str(spp)))
+    scene.cycles.adaptive_threshold = 0.056
+    scene.cycles.max_bounces = 3
+    # Use the official Blender CPU denoiser where supported, otherwise the included guide-pass filter.
+    native_denoise = os.getenv("OIDN", "0" if bpy.app.binary_path.startswith("/usr/bin/") else "1") == "1"
+    scene.cycles.use_denoising = native_denoise
+    n = scene.node_tree.nodes
+    l = scene.node_tree.links
+    den = next(a for a in n if a.type == "BILATERALBLUR")
+    im = next(a for a in n if a.type == "R_LAYERS")
+    out = next(a for a in n if a.type == "COMPOSITE")
+    if native_denoise:
+        scene.view_layers[0].use_pass_diffuse_color = False
+        scene.view_layers[0].use_pass_normal = False
+    glow = n.new("CompositorNodeGlare")
+    glow.glare_type = "FOG_GLOW"
+    glow.quality = "HIGH"
+    glow.threshold = 1.54
+    glow.mix = -0.27
+    glow.size = 6 if test else 7
+    glow.location = (561, 155)
+    l.new((im if native_denoise else den).outputs[0], glow.inputs[0])
+    out.location = (1560, 155)
+    ellipse = n.new("CompositorNodeEllipseMask")
+    ellipse.width = 1.08
+    ellipse.height = 1.365
+    ellipse.location = (420, -316)
+    blur = n.new("CompositorNodeBlur")
+    blur.filter_type = "GAUSS"
+    blur.use_relative = True
+    blur.factor_x = 32
+    blur.factor_y = 29
+    blur.location = (720, -216)
+    l.new(ellipse.outputs[0], blur.inputs[0])
+    vig = n.new("CompositorNodeMixRGB")
+    vig.blend_type = "MULTIPLY"
+    vig.inputs[0].default_value = 0.394
+    vig.location = (1093, 151)
+    l.new(glow.outputs[0], vig.inputs[1])
+    l.new(blur.outputs[0], vig.inputs[2])
+    l.new(vig.outputs[0], out.inputs[0])
+    patina("gilt", "c99352", ("5d351e", "d69b4d", "f6df99"), (1, 1, 1), 12, 0.221)
+    patina("aged", "764229", ("1c1714", "845132", "dba157"), (1, 1, 1), 17, 0.289)
+    patina("ink", "1e1e24", ("090913", "211e22", "4b4851"), (1, 1, 1), 11, 0.213)
+    patina("walnut", "793b22", ("27140d", "71381e", "c27e45"), (0.287, 2, 4.441), 2.1, 0.31, 0.31)
+    patina("ebony", "36261e", ("0c0e13", "341e1b", "62392f"), (8, 1, 0.5), 2.135, 0.31, 0.39)
+    mat("warmglass", "ffae55", 0.192, 0.061, 3.6)
+    mat("glints", "ffdf9b", 0.241, 0.018, 10)
+    if ident == "tonari":
+        new_camera((2.271, -10.24, 2.14), (0, 0, 3.46), 7.18, 0.161)
+        street_glow(["ffc364", "ff8b32", "5891e6", "c9eafa"], "112044")
+        cafe_window()
+        light("Lamp wash", (-2.72, -3.475, 3.145), "ffbf82", 351, 2.437, (0, -0.261, 2.564))
+        light("Street bounce", (3.334, -1.175, 4.641), "8cafff", 123, 2.15, (0, 0, 3.478))
+        light("Tinted glass", (-1.3, 1.8, 4.302), "ff922b", 169, 1.8, (0.255, 0, 3.5))
+        ivy(2.282, 0.571, 6.571, 14, 1.021)
+        ivy(2.572, 0.723, 6.683, 6, 0.97)
+        ivy(-2.197, 0.711, 6.511, 11, 0.859)
+        ivy(-2.82, -0.241, 6.635, 17, 1.061)
+    elif ident == "eden":
+        new_camera((-3.644, -9.224, 1.661), (0, 0, 3.328), 6.745, 0.256)
+        street_glow(["ffc36f", "ffa433", "ed2833", "5f8be8"], "0b101c")
+        light("Edge", (-3.2, -2.135, 5.892), "ffa672", 169, 1.691, (0, 0, 3))
+        light("Blue", (3.2, -3.221, 4.381), "6b99ff", 132, 3.074, (0, 0, 3))
+        ivy(-2.616, 0.715, 6.733, 17, 0.81)
+        for i in range(-2, 5):
+            box((i * 2.432 + 0.547, 2.941, 4.1), (0.117, 0.559, 12), "ink", 0.027)
+        for i in range(-1, 3):
+            box((1.27, 2.933, i * 3.487 + 1.321), (14, 0.316, 0.184), "ink", 0.027)
+    elif ident == "minto":
+        pastel_shop()
+    elif ident == "ageha":
+        disco_shop()
+    elif ident == "kuraudo":
+        rose_shop()
+    else:
+        landing()
+        return
+    group("02 • Suspended armature")
+    line((-4.3, 0, 6.27), (4.3, 0, 6.27), 0.067, "ink", 32)
+    for x in [-2.544, 2.544]:
+        line((x, 0, 6.27), (x, 2.51, 6.27), 0.074, "ink")
+        ball((x, 0, 6.27), 0.105, bracket)
+    for x in [-1.434, 1.434]:
+        cyl((x, 0, 6.27), 0.101, 0.216, bracket, 0.012, (0, pi / 2, 0))
+        for off in [-0.078, 0.078]:
+            cyl((x + off, 0, 6.27), 0.115, 0.031, "aged", 0.006, (0, pi / 2, 0))
+
+
+def mosaic(x, y, z, s=1):
+    """Turkish-style glass stars with individual tesserae on a flattened globe."""
+    rr = 0.975 * s
+    h = 0.81 * s
+
+    def add(name, c, e):
+        mat(name, c, 0.146, 0.326, e * 0.667)
+        sh = mats[name].node_tree.nodes["Principled BSDF"]
+        sh.inputs["Coat Weight"].default_value = 0.169
+        sh.inputs["Coat Roughness"].default_value = 0.134
+
+    for k, col, e in [
+        ("bone", "ffc45c", 2.4),
+        ("ochre", "e94c09", 2.2),
+        ("ruby", "d3230e", 1.841),
+        ("violet", "4a2264", 0.63),
+        ("jade", "00bfcb", 1.782),
+        ("teal", "005774", 1.232),
+        ("lapis", "0a206c", 1.633),
+        ("ivory", "ffe19a", 5.544),
+        ("lemon", "ff9c18", 3.515),
+        ("saffron", "fa6425", 2.995),
+    ]:
+        add(k, col, e)
+    patina("bronze", "7a4f27", ("180f0a", "582812", "c58844"), (1, 1, 1), 18, 0.217)
+    bs = mats["bronze"].node_tree.nodes["Principled BSDF"]
+    bs.inputs["Metallic"].default_value = 0.804
+    ball((x, y, z), (rr * 0.987, rr * 0.987, h * 0.988), "442209", n=72)
+
+    # Each face has its own radius, tint and bevel. The projected metric keeps the pattern aligned on the front.
+    def surface(t, phi, d=0):
+        return (x + (rr + d) * cos(phi) * sin(t), y - (rr + d) * cos(phi) * cos(t), z + (h + d) * sin(phi))
+
+    def stone(pts, c):
+        avg = Vector((0, 0, 0))
+        for a, b in pts:
+            avg += Vector((a, b, 0.0)) * 0.25
+        u = random.uniform(0.872, 0.953)
+        e = random.uniform(0.006, 0.019) * s
+        flat = [(avg.x + (a - avg.x) * u, avg.y + (b - avg.y) * u) for a, b in pts]
+        co = [surface(a, b, r) for r in [-0.009 * s, e] for a, b in flat]
+        return mesh(
+            "Glass · " + c,
+            co,
+            [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
+            (0, 0, 0),
+            c,
+        )
+
+    # Tangential diamond tesserae across the equator, turquoise stars interleaved with red floral stars.
+    width = TAU / 96
+    dh = 0.0783
+    for j in range(-13, 14):
+        for i in range(96):
+            if (i + j) % 2:
+                continue
+            lon = i * width + 0.223
+            lat = j * dh
+            u = (i + 12) % 24 - 12
+            v = j
+            r = math.hypot(u, v)
+            a = math.atan2(v, u)
+            star = r / (1 + 0.201 * cos(a * 8))
+            if star < 2.861:
+                c = "ruby" if r > 1.1 else "ivory"
+            elif star < 4.82:
+                c = "ruby" if (i + 12) // 24 % 2 else "teal"
+            elif star < 6.94:
+                c = "ivory"
+            elif star < 8.734:
+                c = "ochre" if (i + 12) // 24 % 2 else "lapis"
+            elif abs(v) > 10:
+                c = ["ruby", "lemon", "teal"][(i + j) // 2 % 3]
+            else:
+                c = random.choice(["bone", "ivory", "teal", "bone", "jade", "lemon"])
+            shift = random.uniform(-0.035, 0.035)
+            stone(
+                [(lon + width * (a + shift), lat + dh * b) for a, b in [(1, 0), (0, 1), (-1, 0), (0, -1)]],
+                c,
+            )
+    # Eight kites around each central glass flower
+    for t in [0, 0.5 * pi, pi, 1.5 * pi]:
+        for i in range(8):
+            a = i * TAU / 8
+
+            def pt(rad, offset=0):
+                return (t + 0.223 + rad * cos(a + offset), 1.089 * rad * sin(a + offset))
+
+            u = [pt(0.026), pt(0.172, -0.375), pt(0.344), pt(0.164, 0.365)]
+            vs = [surface(a, b, 0.023 * s) for a, b in u]
+            vs.append(surface(*pt(0.173), 0.056 * s))
+            mesh(
+                "Cloisonné • Point",
+                vs,
+                [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)],
+                (0, 0, 0),
+                "ruby" if i % 2 else "ochre",
+            )
+            stroke(vs[:4], 0.0054 * s, "aged", True, False)
+        ball(surface(t + 0.223, 0, 0.057), 0.055 * s, "glints", n=16)
+    # Small seed beads along the outer bands.
+    for k in [-1, 1]:
+        for j in range(84):
+            a = TAU * j / 84 + 0.22
+            ball(
+                surface(a, k * 1.035, 0.019),
+                random.uniform(0.015, 0.022) * s,
+                "lemon" if j % 2 else "bone",
+                n=10,
+            )
+        for d, r, t, material in [
+            (0.703, 0.508, 0.078, "bronze"),
+            (0.74, 0.453, 0.044, "aged"),
+            (0.789, 0.416, 0.088, "bronze"),
+            (0.836, 0.389, 0.025, "gilt"),
+            (0.876, 0.34, 0.072, "bronze"),
+            (0.937, 0.274, 0.071, "bronze"),
+            (0.976, 0.194, 0.042, "gilt"),
+            (1.025, 0.155, 0.067, "bronze"),
+        ]:
+            cyl((x, y, z + k * d * s), r * s, t * s, material, 0.011 * s, n=64)
+        for j in range(30):
+            a = TAU * j / 30
+            ball(
+                (x + s * 0.415 * sin(a), y - s * 0.415 * cos(a), z + s * k * 0.785),
+                (0.021 * s, 0.017 * s, 0.029 * s),
+                "warmglass",
+                (0, 0, a),
+                12,
+            )
+        for d, r in [(0.705, 0.51), (0.72, 0.508), (0.846, 0.371), (0.914, 0.291), (0.99, 0.192)]:
+            ring((x, y, z + k * d * s), r * s, r * s, 0.012 * s, "aged", True)
+        for j in range(24):
+            a = TAU * j / 24
+            ball(
+                (x + s * 0.339 * sin(a), y - s * 0.339 * cos(a), z + s * k * 0.886),
+                (0.025 * s, 0.026 * s, 0.035 * s),
+                "aged",
+                n=12,
+            )
+    for k in range(3):
+        ball(
+            (x, y, z - s * (1.068 + k * 0.088)),
+            (0.113 * s * 0.772**k, 0.113 * s * 0.772**k, 0.074 * s),
+            "bronze",
+        )
+    ring((x, y, z + 1.102 * s), 0.09 * s, 0.11 * s, 0.028 * s, "aged")
+    for a in [-1, 1]:
+        stroke(
+            [
+                (x + a * 0.298 * s, y, z + 0.836 * s),
+                (x + a * 0.521 * s, y, z + 1.166 * s),
+                (x + a * 0.34 * s, y, z + 1.501 * s),
+                (x, y, z + 1.712 * s),
+            ],
+            0.019 * s,
+            "bronze",
+        )
+
+
 def tonari():
-    stage("403635", "ffb34c")
-    for x in (-1.53, 1.53):
-        hang(x, 4.33, "aged")
+    stage("gilt")
+    for x in (-1.987, 1.987):
+        hang(x, 3.949, "aged")
     group("03 • Walnut and brass")
-    box((0, 0, 3.07), (4.82, 0.43, 2.55), "walnut", 0.135)
-    box((0, -0.202, 3.07), (4.58, 0.094, 2.28), "aged", 0.04)
-    box((0, -0.251, 3.07), (4.47, 0.095, 2.18), "walnut", 0.043)
-    text("tonari", (0, -0.339, 2.99), 3.65, 0.81, "china", "URWBookman-Demi", 0.015, 0.094)
+    # Hand-polished edge, a dark inset line and the marquetry face board.
+    box((0, 0, 2.693), (4.862, 0.395, 2.298), "walnut", 0.068)
+    box((0, -0.172, 2.693), (4.673, 0.193, 2.104), "ebony", 0.039)
+    box((0, -0.222, 2.693), (4.587, 0.117, 2.019), "aged", 0.029)
+    box((0, -0.258, 2.693), (4.534, 0.092, 1.979), "walnut", 0.029)
+    for side in [-1, 1]:
+        for z in [1.904, 3.47]:
+            stud(side * 2.065, -0.316, z, "aged", 0.086)
+        ring((side * 1.987, 0, 3.854), 0.089, 0.106, 0.031, "aged")
+        for i in range(2):
+            line(
+                (side * 0.411, -0.309, 3.412 + i * 0.027),
+                (side * 1.651, -0.309, 3.412 + i * 0.027),
+                0.009,
+                "gilt",
+            )
+            star(side * 0.323, -0.313, 3.431, 0.073, "gilt")
+    # A few shallow marks cut across the grain instead of uniformly distressing the board.
+    for i in range(107):
+        x = random.uniform(-2.182, 2.097)
+        z = random.choice([random.uniform(1.76, 1.943), random.uniform(2.084, 3.627)])
+        d = random.uniform(0.044, 0.34)
+        if x + d > 2.231:
+            continue
+        stroke(
+            [(x, -0.307, z), (x + d * 0.59, -0.307, z + 0.004), (x + d, -0.307, z + 0.009)],
+            random.uniform(0.001, 0.004),
+            random.choice(["a36436", "442119"]),
+            False,
+            False,
+            [0.21, 1, 0.044],
+        )
+    text("tonari", (0, -0.347, 2.757), 3.532, 0.793, "ebony", "URWBookman-Demi", 0.012, 0.066)
+    text("tonari", (0, -0.372, 2.774), 3.511, 0.79, "china", "URWBookman-Demi", 0.008, 0.055)
     text(
-        "S H I S H A    &    C A F E",
-        (0, -0.329, 2.345),
-        2.1,
-        0.12,
+        "S H I S H A    &    C A F É",
+        (0, -0.321, 2.031),
+        2.295,
+        0.141,
         "brass",
         "NimbusSans-Bold",
         0.003,
-        0.032,
+        0.037,
     )
-    for s in (-1, 1):
-        for z in (2.19, 3.95):
-            stud(s * 2, -0.31, z)
-        line((s * 0.6, -0.322, 3.77), (s * 1.67, -0.322, 3.77), 0.018, "gilt")
-        star(s * 0.45, -0.335, 3.77, 0.115, "gilt")
-    group("04 • Mosaic lamp")
-    cyl((0, 0, 5.79), 0.043, 0.97, "aged")
-    mat("amber", "ff9e22", 0.28, 0.02, 2.5)
-    mat("lagoon", "23b4bc", 0.29, 0.25, 1.1)
-    z = 4.93
-    ball((0, -0.19, z), (0.67, 0.61, 0.49), "amber", n=48)
-    for i in range(5):
-        t = i * pi / 7 - pi * 2 / 7
-        for j in range(26):
-            a = (j + 0.5 * (i % 2)) * TAU / 26
-            radial = 0.663 * cos(t)
-            q = (radial * cos(a), -0.19 + radial * sin(a), z + sin(t) * 0.49)
-            rot = (
-                Matrix.Rotation(a, 3, "Z") @ Matrix.Rotation(-t, 3, "Y") @ Matrix.Rotation(pi / 4, 3, "X")
-            ).to_euler()
-            box(
-                q,
-                (0.075, 0.119 * cos(t * 0.59), 0.119 * cos(t * 0.59)),
-                ["lagoon", "glow", "aged", "glow"][(j + i % 2) % 4],
-                0.015,
-                rot,
-            )
-    for s in (-1, 1):
-        for i in range(3):
-            cyl(
-                (0, -0.19, z + s * (0.41 + 0.075 * i)),
-                0.37 - 0.075 * i,
-                0.09,
-                "aged" if i == 1 else "gilt",
-                0.02,
-            )
-    for i in range(12):
-        t = i * pi / 6
+    for s in [-1, 1]:
+        line((s * 1.307, -0.309, 2.026), (s * 1.744, -0.309, 2.026), 0.01, "aged")
+    group("04 • Mosaic lantern")
+    mosaic(0, -0.087, 4.989, 0.947)
+    light("Amber spill", (0, -0.724, 4.012), "ff8d2a", 31, 0.412)
+    light("Lantern wash", (0, 0.934, 4.821), "ffad4a", 52, 0.524)
+    # Scrolls terminate under the bar.
+    for a in [-1, 1]:
         stroke(
             [
-                (0.7 * sin(a) * cos(t), -0.19 + 0.634 * sin(a) * sin(t), z + 0.51 * cos(a))
-                for a in [j * pi / 12 for j in range(2, 11)]
+                (a * 1.845, 0.018, 6.246),
+                (a * 1.361, 0.018, 6.173),
+                (a * 0.647, 0.018, 5.838),
+                (a * 0.531, 0.018, 5.963),
+                (a * 0.683, 0.018, 6.061),
+                (a * 0.761, 0.018, 5.975),
             ],
-            0.014,
+            0.031,
             "aged",
         )
-    light("Lantern", (0, -0.53, 4.49), "ffab39", 10, 0.18)
-    for s in [-1, 1]:
+
+
+def pastel_shop():
+    scene.world.color = (0.132, 0.163, 0.184)
+    new_camera((2.727, -10.87, 2.641), (0, 0, 3.633), 7.18, 0.163)
+    light("Courtyard opening", (-5, -4.6, 4.706), "ffe4b1", 1198, 2.763, (0, -0.4, 3.677))
+    light("Mint bounce", (4.21, -2, 5.79), "b7f6fa", 394, 3.342, (0, 0, 3))
+    light("Café glow", (-0.621, 2.386, 3.921), "ffbe6a", 391, 3.3, (-0.622, 5.918, 3.202))
+    group("01b • French windows")
+    mat("celadon", "84b39f", 0.293, 0.052)
+    patina("celadon", "84b39f", ("3d6650", "77b399", "a3c9b1"), (8, 2, 1), 2, 0.072)
+    mat("plaster", "e4a476", 0.623, 0.01, 0.356)
+    mat("peach", "fea270", 0.196, 0.054, 0.766)
+    box((0, 7.322, 3), (24, 0.442, 19), "plaster", 0.033)
+    for i in range(-3, 4):
+        x = i * 2.832 + 0.152
+        box((x, 2.063, 3.091), (0.235, 0.437, 15), "celadon", 0.03)
+        box((x, 1.853, 3.091), (0.362, 0.112, 15), "celadon", 0.037)
+        for s in [-1, 1]:
+            box((x + s * 0.181, 1.79, 3.091), (0.041, 0.061, 15), "aged", 0.012)
+        for j in range(16):
+            x1 = x + 0.086 + j * 0.166
+            box((x1, 6.981, 1.65), (0.072, 0.142, 6.281), "peach", 0.03)
         stroke(
             [
-                (s * 0.15, -0.26, 4.29),
-                (s * 0.81, -0.2, 4.51),
-                (s * 1.01, -0.12, 4.91),
-                (s * 0.85, -0.15, 4.97),
-                (s * 0.83, -0.15, 4.82),
+                (x + 1.416 - 1.323 * cos(a), 2.033, 4.079 + 1.446 * sin(a))
+                for a in [pi * j / 12 for j in range(13)]
             ],
-            0.039,
-            "aged",
+            0.094,
+            "celadon",
         )
-    group("05 • Pothos")
-    for s in [-1, 1]:
-        x = s * 2.67
-        for i in range(9 if s == 1 else 6):
-            a = s * (-1) ** i
-            xx = x + 0.115 * a
-            z = 6.31 - i * 0.27
-            line((x, 0.04, z), (x + a * 0.028, 0.04, z - 0.3), 0.017, "344e28")
+    for z in [-0.28, 1.24, 5.642, 6.262]:
+        box((0, 2.049, z), (22, 0.638, 0.247), "celadon", 0.025)
+        box((0, 1.732, z + 0.104), (22, 0.054, 0.03), "brass", 0.008)
+    for i in range(-6, 6):
+        x = 0.784 * i
+        ring((x, 2.312, 5.491), 0.426, 0.331, 0.027, "china")
+        ring((x, 2.355, 5.497), 0.454, 0.378, 0.034, "china")
+        for k in range(6):
             ball(
-                (xx, 0.025, z - 0.14),
-                (0.129, 0.059, 0.246),
-                ["62803e", "446839", "879f42"][i % 3],
-                (0.14, 0.66 * -a, 0.5 * a),
+                (x + 0.412 * cos(k * pi / 6), 2.309, 5.531 - 0.392 * sin(k * pi / 6)), 0.046, "china", n=12
             )
-            line((x, -0.04, z), (xx + 0.06 * a, -0.048, z - 0.25), 0.009, "a3a256")
+    for x, z, y in [
+        (-4.489, 4.338, 4.262),
+        (2.633, 4.803, 5.531),
+        (-2.811, 2.167, 6.224),
+        (2.096, 2.512, 4.896),
+    ]:
+        light("Table pendant", (x, y, z - 0.161), "ffae6a", 33, 0.346)
+        cyl((x, y, z + 2.049), 0.027, 4.084, "aged")
+        ball((x, y, z), 0.277, "glints")
+        for i in range(8):
+            a = i * pi / 4
+            ball(
+                (x + 0.313 * cos(a), y + 0.313 * sin(a), z + 0.246),
+                (0.148, 0.241, 0.382),
+                "peach",
+                (0, -0.542, a),
+                n=16,
+            )
+        cyl((x, y, z + 0.621), 0.123, 0.19, "aged", 0.031, n=24)
+    line((-8, 3.916, 0.566), (8, 3.916, 0.566), 0.036, "gilt")
+    for j in range(-3, 4):
+        x = j * 1.42
+        ball((x, 3.872, -0.39), (0.66, 0.576, 0.836), "d47a6f")
+        ball((x, 3.826, -0.251), (0.599, 0.487, 0.753), "f4a58c")
+    for x in [-2.671, 2.33]:
+        ivy(x, 0.92, 6.561, 7, 0.797)
+
+
+def disco_shop():
+    scene.world.color = (0.186, 0.058, 0.082)
+    new_camera((-2.915, -10.376, 2.021), (0, 0, 3.48), 7.114, 0.119)
+    light("Champagne", (-3.24, -3.75, 6.496), "ffecdb", 558, 2.157, (0, -0.2, 3.611))
+    light("Ribbon", (3.693, -2.832, 4.362), "ff93cc", 269, 2.282, (0, -0.1, 3))
+    light("Dance floor", (-0.318, 0.711, 2.273), "ff739a", 396, 2.217, (-1, 4.217, 3.608))
+    mat("tile", "9c2547", 0.185, 0.337)
+    patina("tile", "8b2345", ("681f38", "a82853", "bd355c"), (1, 1, 1), 4, 0.064)
+    mat("ballast", "ff7d73", 0.186, 0.127, 7.1)
+    mat("rhodium", "e3c4d1", 0.095, 0.94)
+    group("01b • Mirrored disco wall")
+    bricks(3.926, "tile", True)
+    for x in [-3.241, -0.32, 2.49, 5.256]:
+        box((x, 3.671, 3.12), (0.121, 0.311, 15), "gilt", 0.036)
+        box((x, 3.492, 3.12), (0.036, 0.052, 15), "ballast", 0.014)
+    for z in [-0.462, -0.213, 5.957]:
+        box((0.517, 3.745, z), (18, 0.211, 0.142), "aged", 0.036)
+        box((0.517, 3.624, z), (18, 0.059, 0.042), "ballast", 0.014)
+    for j in range(3):
+        x = -2.251 + j * 2.875
+        z = 0.736 + 0.139 * j
+        stroke(
+            [
+                (
+                    x + 0.042 * 16 * sin(a) ** 3,
+                    3.423,
+                    z + 0.042 * (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)),
+                )
+                for a in [k * TAU / 40 for k in range(40)]
+            ],
+            0.044,
+            "ballast",
+            True,
+            False,
+        )
+    group("01c • Mirror balls")
+    for x, y, z, r in [(2.851, 1.048, 5.487, 0.741), (-2.288, 1.416, 5.195, 0.532)]:
+        line((x, y, z), (x, y, 8.89), 0.017, "steel")
+        ball((x, y, z), r * 0.974, "9e727c", n=32)
+        for i in range(-6, 7):
+            t = i * pi / 15
+            n = max(9, round(27 * cos(t)))
+            for j in range(n):
+                a = j * TAU / n
+                p = (x + r * cos(t) * cos(a), y + r * cos(t) * sin(a), z + r * sin(t))
+                b = r * TAU * cos(t) / n
+                rot = (Matrix.Rotation(a, 3, "Z") @ Matrix.Rotation(-t, 3, "Y")).to_euler()
+                box(
+                    p,
+                    (0.023, b * 0.937, 0.196 * r),
+                    random.choices(["rhodium", "steel", "brass", "ballast"], [10, 3, 1, 1])[0],
+                    0.004,
+                    rot,
+                )
+    for i in range(56):
+        x = random.uniform(-3.526, 4.603)
+        z = random.uniform(0.091, 6.271)
+        box((x, 3.717, z), (0.059, 0.051, 0.052), "warmglass", 0.006, (0, 0.597, 0))
+
+
+def landing():
+    new_camera((-2.572, -10.07, 2.693), (0.435, 0, 3.32), 7.433, 0.637)
+    scene.world.color = (0.212, 0.239, 0.326)
+    light("Courtyard daylight", (-7.574, -3.243, 6.242), "ffdead", 1307, 1.602, (0, 0, 3.375))
+    light("Concrete bounce", (0.172, -5.21, 4.483), "c6e6ff", 343, 4.42, (0, 0, 3.172))
+    light("Shop lights", (2.432, -2.228, 6.414), "ffcea9", 159, 1.228, (0, -0.2, 3.267))
+    group("01b • Landing")
+    mat("ivory tile", "b49780", 0.473, 0.035)
+    patina("ivory tile", "af907d", ("877571", "b39a8a", "ceb099"), (1, 1, 1), 6, 0.106)
+    mat("pipe", "b59d83", 0.428, 0.434)
+    patina("pipe", "ac967e", ("705d51", "af9b84", "bfa98e"), (1, 1, 1), 4, 0.148)
+    mat("intercom", "a49884", 0.339, 0.658)
+    patina("intercom", "9a8370", ("847363", "b8ac98", "d1c7b5"), (1, 1, 5), 11, 0.144)
+    patina("door", "424453", ("1c2132", "2e303d", "464c58"), (1, 1, 1), 3, 0.103)
+    bricks(0.381, "ivory tile", True)
+    box((4.871, -0.136, 3.368), (6.152, 0.613, 12.453), "door", 0.051)
+    for k in range(3):
+        box((1.913 + 0.124 * k, -0.179, 3.268), (0.117, 0.577 + 0.173 * k, 12.313), "ink", 0.027)
+    for k in range(2):
+        box((2.87 + 0.096 * k, -0.446, 3.268), (0.057, 0.126, 9.827), "ink", 0.023)
+    # Intercom and camera lens
+    x = 1.492
+    z = 2.453
+    box((x, -0.059, z), (0.944, 0.395, 2.164), "ink", 0.034)
+    box((x, -0.239, z), (0.886, 0.124, 2.11), "intercom", 0.011)
+    for side in [-1, 1]:
+        for up in [-1, 1]:
+            stud(x + side * 0.361, -0.311, z + up * 0.939, "steel", 0.039)
+    box((x, -0.306, z + 0.528), (0.507, 0.031, 0.516), "ink", 0.027)
+    for r, c, d in [(0.206, "steel", -0.339), (0.154, "ink", -0.376), (0.105, "0a0f1c", -0.409)]:
+        pin((x, d, z + 0.528), r, 0.057, c, 0.014)
+    ball((x - 0.037, -0.444, z + 0.579), 0.022, "b5e9fb", n=16)
+    for j in range(5):
+        box((x, -0.309, z + 0.082 - j * 0.062), (0.517, 0.021, 0.032), "222129", 0.009)
+    pin((x, -0.329, z - 0.624), 0.219, 0.077, "ink", 0.011)
+    pin((x, -0.377, z - 0.624), 0.183, 0.082, "steel", 0.024)
+    pin((x, -0.414, z - 0.624), 0.142, 0.022, "intercom", 0.009)
+    # Conduit, brackets and outdoor cabinet
+    for x, r in [(-2.166, 0.176), (-2.476, 0.074)]:
+        line((x, -0.178, -2), (x, -0.178, 9), r, "pipe", 32)
+        for h in [4.663, 1.52, 6.631]:
+            cyl((x, -0.178, h), r + 0.044, 0.137, "intercom", 0.023, n=32)
+            box((x, 0.027, h), (r * 4.43, 0.273, 0.169), "pipe", 0.017)
+    box((-2.413, -0.116, 1.156), (1.211, 0.465, 2.548), "pipe", 0.064)
+    box((-2.413, -0.381, 1.156), (1.121, 0.121, 2.415), "intercom", 0.027)
+    box((-2.058, -0.456, 1.342), (0.081, 0.114, 0.354), "steel", 0.038)
+    for z in [5.511, 4.935, 4.353]:
+        box((-3.211, -3.106, z), (7.681, 0.029, 0.182), "ink", 0.01, (0, 0.351, 0)).visible_camera = False
+
+
+def rose_shop():
+    new_camera((1.917, -10.119, 2.084), (0, 0, 3.212), 7.25, 0.162)
+    street_glow(["826ad4", "f57775", "ac4ff4", "ffe1ba"], "18103d")
+    light("Lantern key", (-3.433, -2.611, 6.907), "ffd9ae", 223, 2.672, (0, -0.343, 3.024))
+    light("Shop window", (2.911, -3.267, 2.236), "bba2ff", 242, 2.476, (0, 0, 3.011))
+    light("Raking light", (2.745, 0.351, 6.324), "83bbff", 207, 1.462, (0, 0, 3))
+    light("Velvet", (-3.861, 0.192, 2.15), "fb2952", 219, 1.28, (0, 0, 3))
+    group("01b • Lancet window")
+    mat("claret", "620929", 0.684, 0.014)
+    patina("claret", "620929", ("1e0812", "550b21", "6b102b"), (1, 1, 1), 17, 0.174)
+    bs = mats["claret"].node_tree.nodes["Principled BSDF"]
+    bs.inputs["Sheen Weight"].default_value = 0.307
+    for s in [-1, 1]:
+        for i in range(6):
+            x = s * (3.152 + i * 0.414) - 0.594
+            pts = [
+                (x + s * 0.026, 1.743, 8.313),
+                (x + s * 0.059, 1.581, 5.751),
+                (x + s * 0.413, 1.723, 2.856),
+                (x + s * 0.154, 1.755, -1.347),
+            ]
+            stroke(pts, 0.328, "claret", False, True, [1.18, 1.08, 0.754, 1.513])
+        rope = [
+            (s * 3.619 - 0.594, 1.327, 2.784),
+            (s * 3.016 - 0.594, 1.224, 2.637),
+            (s * 2.926 - 0.594, 1.236, 2.629),
+            (s * 2.747 - 0.594, 1.292, 2.525),
+        ]
+        for j in range(4):
+            stroke([(x, y, z + j * 0.037) for x, y, z in rope], 0.018, "aged")
+        for j in range(4):
+            x = s * (0.418 + j * 0.636) - 0.217
+            line((x, 3.791, 6.158), (x, 3.791, -2), 0.048, "ink")
+        stroke(
+            [
+                (s * 2.346 - 0.217, 3.721, -1.716),
+                (s * 2.346 - 0.217, 3.721, 4.674),
+                (s * 1.75 - 0.217, 3.721, 5.988),
+                (-0.217, 3.721, 7.805),
+            ],
+            0.098,
+            "aged",
+        )
+    for z in [-0.166, 1.247, 4.714, 6.469]:
+        box((-0.217, 3.796, z), (6.168, 0.233, 0.177), "ink", 0.019)
+    box((0, 2.727, -0.126), (13, 1.128, 0.315), "ebony", 0.019)
+    for i in range(15):
+        x = random.uniform(-3.027, 2.817)
+        y = random.uniform(2.316, 3.211)
+        h = random.uniform(0.26, 1.323)
+        cyl((x, y, 0.503 * h), 0.081, h, "ink", 0.016, n=16)
+        cyl((x, y, h + 0.019), 0.112, 0.04, "aged", 0.011, n=24)
+        cyl((x, y, h + 0.112), 0.061, 0.144, "china", 0.009, n=24)
+        ball((x, y, h + 0.288), (0.048, 0.059, 0.117), "glints", n=16)
+        if i % 4 == 0:
+            light("Candle", (x, y, h + 0.342), "ff8842", 6, 0.154)
+    group("01c • Faceted drops")
+    mat("ruby drop", "9d1233", 0.091, 0.41)
+    for x in [-1.43, -1.01, -0.32, 0, 0.32, 1.01, 1.43]:
+        a = abs(x)
+        if a == 1.43:
+            continue
+        z = 1.16 - a * 0.109
+        low = z - 0.571 + min(a * 0.374, 0.373)
+        line((x, -0.069, z), (x, -0.069, low), 0.012, "steel")
+        for offset in [0, 0.078]:
+            ring((x, -0.07, low + offset), 0.027, 0.051, 0.009, "steel")
+        r = 0.073 if a > 0.122 else 0.114
+        cyl((x, -0.069, low - r * 0.468), r, r * 1.114, "ruby drop", 0.005, n=8, top=0.011)
+        cyl((x, -0.069, low - r * 1.782), 0.004, r * 1.518, "ruby drop", 0.005, n=8, top=r)
 
 
 def eden():
-    stage("201525", "ff3040", bracket="steel", side=-1)
+    stage("steel")
     for x in [-1.28, 1.28]:
         hang(x, 4.93, "steel")
     group("03 • Vitreous enamel")
-    mat("glass", "4a1024", 0.18, 0.21)
-    mat("red", "ff232b", 0.2, 0.03, 4.2)
-    mat("leaf", "8bf449", 0.19, 0.06, 3)
-    mat("ivory", "fff0d2", 0.2, 0.07, 1.25)
+    mat("glass", "320b19", 0.329, 0.23)
+    mat("red", "ff2435", 0.26, 0.139, 6.868)
+    mat("leaf", "90ee29", 0.173, 0.06, 4)
+    patina("glass", "341830", ("1e1219", "380e1e", "61131d"), (1, 1, 1), 8, 0.081, 0.24)
+    ring((0, -0.264, 3.31), 1.956, 1.956, 0.013, "gilt")
+    # Ribbed edge, dark enamel and tiny backing bolts
+    for i in range(72):
+        a = i * TAU / 72
+        ball((2.124 * cos(a), -0.194, 3.31 + 2.124 * sin(a)), 0.024, "aged", n=12)
+    for a in [-1, 1]:
+        stroke(
+            [
+                (a * 1.181, -0.02, 4.915),
+                (a * 1.45, -0.001, 5.12),
+                (a * 1.88, 0.045, 5.798),
+                (a * 2.045, 0.226, 6.271),
+            ],
+            0.032,
+            "ink",
+        )
+        for u, v in [(0.94, 4.512), (0.206, 4.347), (0.347, 1.975), (1.359, 2.382)]:
+            pin((u * a, -0.271, v), 0.039, 0.112, "steel", 0.007, 16)
+            pin((u * a, -0.294, v), 0.069, 0.026, "ink", 0.006, 16)
+    mat("ivory", "ffde9b", 0.195, 0.107, 1.784)
     pin((0, 0, 3.31), 2.17, 0.39, "ink", 0.09, 96)
     pin((0, -0.185, 3.31), 2.01, 0.12, "glass", 0.048, 96)
     ring((0, -0.224, 3.31), 2.07, 2.07, 0.025, "aged")
@@ -525,24 +1188,34 @@ def eden():
         tube([(a * 0.05, 2.09), (a * 0.7, 1.94), (a * 1.33, 2.33), (a * 1.61, 2.69)], "red", 0.056)
         for x, z in [(1.57, 4.57), (0.87, 1.5), (1.96, 3.25)]:
             stud(x * a, -0.253, z, "steel", 0.045)
-        light("Apple light", (1.42 * a, -0.49, 3.97), "ff041d", 4, 0.19)
-        light("Apple light", (0.89 * a, -0.45, 2.18), "ff000b", 3, 0.35)
+        light("Apple light", (1.42 * a, -0.49, 3.97), "ff041d", 10, 0.33)
+        light("Apple light", (0.89 * a, -0.45, 2.18), "ff000b", 8, 0.41)
     tube([(0, 4.42), (0.34, 4.9), (0.97, 5.03), (0.58, 4.66), (0.22, 4.53)], "leaf", 0.047)
     tube([(-0.09, 4.42), (-0.24, 4.84), (-0.46, 5.07)], "ivory", 0.04)
     light("Fresh", (0, -0.48, 4.91), "8df542", 3, 0.18)
     text("EDEN", (0, -0.34, 3.21), 3.35, 0.77, "ivory", "NimbusRoman-Bold", 0.016, 0.11)
     star(0, -0.335, 3.995, 0.182, "gilt")
-    text("D O U B L E   A P P L E", (0, -0.331, 2.48), 1.84, 0.119, "brass", "NimbusSans-Bold", 0.003, 0.03)
+    text(
+        "D O U B L E   A P P L E", (0, -0.331, 2.48), 1.967, 0.157, "brass", "NimbusSans-Bold", 0.003, 0.03
+    )
 
 
 def minto():
-    stage("354241", "74f5db", bracket="aged", shift=0.12)
+    stage("aged")
     for x in [-1.37, 1.37]:
         hang(x, 4.65)
     group("03 • Marquee")
-    mat("mint", "75d6b6", 0.29)
-    mat("choc", "4b2434", 0.36)
+    mat("mint", "67bea5", 0.255, 0.091)
+    mat("choc", "422126", 0.278, 0.147)
     mat("cream", "fff1ce", 0.27, 0.05, 0.3)
+    patina("mint", "67bea5", ("5fa990", "7dc9b2", "a8dbc6"), (1, 1, 1), 18, 0.072)
+    patina("choc", "432329", ("2e1a20", "412329", "5e3430"), (1, 1, 1), 8, 0.074)
+    mat("bulb", "ffe6ac", 0.152, 0.11, 3.72)
+    for s in [-1, 1]:
+        for i in range(-3, 4):
+            ball((s * (1.784 + i * 0.058), -0.47, 4.034), 0.023, "cream", n=12)
+        for z in [2.019, 4.674]:
+            light("Marquee cast", (2.052 * s, -0.557, z), "ffc16e", 3.933, 0.21)
     for yy, ww, hh, dd, c in [
         (0, 5.05, 2.63, 0.54, "choc"),
         (-0.16, 4.9, 2.5, 0.33, "mint"),
@@ -557,11 +1230,11 @@ def minto():
             if s == 1 and abs(x) < 0.61:
                 continue
             pin((x, -0.35, z), 0.105, 0.072, "aged", 0.019)
-            ball((x, -0.42, z), 0.083, "glow")
+            ball((x, -0.42, z), 0.083, "bulb")
         for i in range(6):
             z = 2.56 + 0.32 * i
             pin((s * 2.32, -0.35, z), 0.098, 0.072, "aged", 0.017)
-            ball((s * 2.32, -0.42, z), 0.078, "glow")
+            ball((s * 2.32, -0.42, z), 0.078, "bulb")
     text("ぺぱーみんと", (0, -0.485, 3.465), 3.91, 0.596, "choc", "NotoSansCJK-Bold", 0.012, 0.105)
     text("P E P P E R M I N T", (0, -0.467, 2.91), 2.16, 0.145, "choc", "URWBookman-Demi", 0.004, 0.05)
     for s in [-1, 1]:
@@ -592,14 +1265,21 @@ def heart(p, s, c):
 
 
 def ageha():
-    stage("855768", "ffacd2", bracket="brass", side=-1)
+    stage("brass")
     for x in [-1.45, 1.45]:
         hang(x, 4.899)
-    mat("frost", "ffe3cf", 0.29)
-    mat("fondant", "ff80ab", 0.3)
-    mat("lip", "bc195c", 0.3)
-    mat("bead", "fff5f5", 0.18, 0.18)
-    mat("golden", "ffce51", 0.25, 0.19)
+    mat("frost", "ffe8d9", 0.249)
+    mat("fondant", "ff8fb4", 0.207, 0.161)
+    mat("lip", "aa154c", 0.17, 0.277)
+    mat("bead", "fff7f5", 0.089, 0.379)
+    mat("golden", "ffcf68", 0.14, 0.515)
+    for name in ["frost", "lip", "fondant", "bead", "golden"]:
+        b = mats[name].node_tree.nodes["Principled BSDF"]
+        b.inputs["Coat Weight"].default_value = 0.426
+        b.inputs["Coat Roughness"].default_value = 0.057
+    for s in [-1, 1]:
+        for z in [1.542, 5.143]:
+            light("Sparkle", (s * 1.944, -1.533, z), "ffd7b7", 32, 0.106)
     group("03 • Rhinestones and frosting")
     box((0, 0, 3.34), (4.77, 0.611, 3.21), "fondant", 0.301)
     box((0, -0.263, 3.34), (4.52, 0.23, 2.83), "frost", 0.1)
@@ -635,9 +1315,7 @@ def ageha():
 
 
 def kanzaki():
-    stage("403435", "ff9a35", bracket="aged", zoom=7.44)
-    for x in [-0.64, 0.64]:
-        hang(x, 5.981)
+    stage("aged")
     group("03 • Carved sign")
     mat("black", "160f13", 0.31, 0.06, 0, ("47312f", (16, 1, 1), 3))
     box((0, 0, 3.343), (2.435, 0.517, 5.305), "black", 0.094)
@@ -673,25 +1351,12 @@ def kanzaki():
                 )
         for z in [1.04, 5.633]:
             line((s * 0.142, -0.353, z), (s * 0.549, -0.353, z), 0.017, "gilt")
-        x = s * 1.823
-        z = 3.215
-        cyl((x, 0.23, 4.762), 0.023, 3.044, "aged")
-        ball((x, 0.21, z), (0.361, 0.361, 0.816), "glow", n=40)
-        for j in range(13):
-            h = j * 0.11 - 0.66
-            ring(
-                (x, 0.21, z + h),
-                0.365 * math.sqrt(1 - (h / 0.816) ** 2),
-                0.365 * math.sqrt(1 - (h / 0.816) ** 2),
-                0.012,
-                "aged",
-                True,
-            )
-        for k in [-1, 1]:
-            cyl((x, 0.21, z + k * 0.778), 0.199, 0.19, "ebony", 0.028)
-        light("Paper lantern", (x, -0.198, z), "ff9e35", 12, 0.33)
     for z in [1.04, 5.633]:
         star(0, -0.364, z, 0.103, "brass")
+    for name in ["03 • Carved sign", "04 • Decorative corner plates"]:
+        for ob in D.collections[name].objects:
+            ob.location.x = ob.location.x * 0.815 - 0.666
+            ob.scale.x *= 0.815
 
 
 def rose(x, y, z, s):
@@ -728,7 +1393,7 @@ def rose(x, y, z, s):
 
 
 def kuraudo():
-    stage("282135", "c45ee4", bracket="steel", side=-1)
+    stage("steel")
     for x in [-1.46, 1.46]:
         hang(x, 5.087, "steel")
     group("03 • Wrought iron")
@@ -739,7 +1404,7 @@ def kuraudo():
         a = j * pi / 12
         x = 2.391 * cos(a)
         z = 3.29 + 2.391 * sin(a)
-        ball((x, 0, z), (0.319, 0.062, 0.119), "ink", (0, -a, 0))
+        ball((x, 0, z), (0.286, 0.049, 0.077), "ink", (0, -a, 0))
         ball((2.398 * cos(a), -0.067, 3.29 + 2.398 * sin(a)), 0.049, "steel")
     for s in [-1, 1]:
         for t in [-1, 1]:
@@ -788,11 +1453,33 @@ def kuraudo():
         z = 3.29 + s * 1.37
         line((x, -0.244, z - 0.518 * s), (x, -0.244, z + 0.355 * s), 0.036, "steel")
         line((x - 0.201, -0.244, z + 0.132 * s), (x + 0.201, -0.244, z + 0.132 * s), 0.036, "steel")
-        star(x, -0.28, z + s * 0.134, 0.134, "brass")
+        star(x, -0.28, z + s * 0.134, 0.134, "steel")
+    for j in range(63):
+        a = TAU * j / 63
+        ball((2.096 * cos(a), -0.192, 3.29 + 2.096 * sin(a)), 0.022, "steel", n=12)
+    for sx in [-1, 1]:
+        stroke(
+            [
+                (sx * x, -0.248, 3.29 + sx * z)
+                for x, z in [
+                    (0.544, 1.361),
+                    (0.763, 1.671),
+                    (1.152, 1.428),
+                    (1.224, 1.116),
+                    (1.478, 1.021),
+                    (1.621, 1.165),
+                    (1.521, 1.214),
+                ]
+            ],
+            0.026,
+            "aged",
+        )
     light("Gel", (-1.92, -0.998, 4.68), "ff2644", 16, 0.68)
 
 
 # Small city maps • 6.4 cm lacquer plinths
+
+
 def cityset(name, c, ground, lightcol):
     lens((8, -15, 12.5), (0, 0, 1.217 if name == "ドバイ" else 1.044), 11.34)
     scene.world.color = (0.29, 0.34, 0.42)
@@ -1836,8 +2523,14 @@ if __name__ == "__main__":
         "city-4",
         "figures",
     ]
-    selected = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["all"]
-    for name in keys if selected == ["all"] else selected:
+    selected = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["signs"]
+    if selected == ["signs"]:
+        selected = keys[:6]
+    if selected == ["all"]:
+        selected = keys
+    if not selected or any(name not in keys for name in selected):
+        raise SystemExit("Choose signs, all or specific asset IDs.")
+    for name in selected:
         start(name)
         if name.startswith("city"):
             [osu, yuzu, tokyo, dubai][int(name[-1]) - 1]()

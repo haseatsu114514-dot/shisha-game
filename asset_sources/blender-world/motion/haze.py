@@ -1,5 +1,5 @@
 """Bake oblique light, eddies passing a glass, and a low settling layer to WebP.
-Run with python3 haze.py output-directory (NumPy, SciPy, Pillow).
+Run with python3 haze.py output-directory [light|swirl|floor] (NumPy, SciPy, Pillow).
 """
 
 from pathlib import Path
@@ -75,5 +75,5 @@ def bake(mode):
     )
 
 
-for mode in ["light", "swirl", "floor"]:
+for mode in argv[2:] or ["light"]:
     bake(mode)

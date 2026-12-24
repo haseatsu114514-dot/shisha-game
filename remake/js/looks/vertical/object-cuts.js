@@ -9,7 +9,7 @@ const shots = {
   ch2_shift_talk_first_timer: [26, "receipt"],
   ch3_prep_farewell: [0, "tonari-closed"],
   ch5_tsumugi_serving: [0, "tonari-dusk"],
-  ch1_tsumugi_sketch: [0, "tsumugi"],
+  ch1_tsumugi_window_line: [12, "tsumugi"],
   ch1_adam_third: [13, "adam"],
   bond_after_minto_5: [0, "minto"],
   bond_after_naru_3: [0, "naru"],
