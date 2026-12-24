@@ -1,0 +1,238 @@
+/* 一台勝負だけ、一人一票の金貨を手元から得票欄へ飛ばす。 */
+.sv-ballots {
+  --coin: url("../img/ui/tournament-show/vote-token.webp") center / contain no-repeat;
+  --p1: #ffdf5f;
+  --p2: #ff99cd;
+}
+.sv-ballots .ballot-purse { top: calc(9 * var(--u) + env(safe-area-inset-top)); }
+.sv-ballots .ballot-tank {
+  width: 9.6cqw;
+  border-radius: 50%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.sv-ballots .ballot-cell, .sv-ballots .ballot-orb {
+  width: 9.6cqw;
+  height: 9.6cqw;
+  border-radius: 50%;
+  background: var(--coin);
+  box-shadow: none;
+  filter: drop-shadow(0 1px 2px #2d0927) drop-shadow(0 0 1.35cqw #ffcb48);
+}
+.sv-ballots .ballot-orb { width: 12cqw; height: 12cqw; }
+.sv-ballots .ballot-cell.cast,
+.sv-ballots[data-pick="hold"] .ballot-purse,
+.sv-ballots .ballot-hold { visibility: hidden; }
+.sv-ballots .ballot-comment {
+  grid-template-columns: minmax(0, 1fr);
+  bottom: 2cqw;
+}
+.sv-ballots .ballot-name { margin-bottom: 1.6cqw; }
+.sv-ballots .ballot-name b { letter-spacing: .045em; }
+.sv-ballots .ballot-comment.pending .ballot-glass { display: block; visibility: hidden; }
+.sv-ballots .ballot-comment.pending .sv-slip { display: none; }
+.sv-ballots .ballot-glass {
+  min-height: 21cqw;
+  box-sizing: border-box;
+  padding-block: 2.5cqw;
+  display: grid;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--ink-accent) 44%, transparent);
+  border-left: .85cqw solid var(--ink-accent);
+  border-radius: 0 3cqw 3cqw 0;
+  background: linear-gradient(118deg,#381958ed,#150c23e8 74%);
+}
+.sv-slip {
+  --edge: var(--p1);
+  --enter: -90%;
+  position: relative;
+  justify-self: start;
+  isolation: isolate;
+  margin: 0 0 5cqw -4cqw;
+  padding: 0 9cqw 0 8cqw;
+  height: 13.2cqw;
+  rotate: -5deg;
+  display: flex;
+  align-items: baseline;
+  background: none;
+  font-weight: 900;
+  font-size: 4.25cqw;
+  line-height: 1;
+  color: #281338;
+  white-space: nowrap;
+  filter: drop-shadow(.6cqw 1cqw #27092f);
+}
+.sv-slip b { font-size: 5.85cqw; letter-spacing: -.035em; font-weight: 900; margin-right: .4cqw; }
+.sv-slip strong {
+  font: italic 900 11.7cqw/1 "DejaVu Sans",sans-serif;
+  margin: 0 .72cqw;
+  color: #c6193c;
+  -webkit-text-stroke: .82cqw white;
+  paint-order: stroke;
+}
+.sv-slip::before, .sv-slip::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(0 6%,94% 0,89% 16%,100% 14%,88% 81%,94% 77%,81% 98%,0 96%);
+  background: radial-gradient(#99185224 1px,transparent 1.3px) 0 0 / 4px 4px, var(--edge);
+}
+.sv-slip::before { translate: .6cqw 1cqw; background: #ff416a; }
+.sv-ballots[data-pick="rival"] .sv-slip {
+  --edge: var(--p2);
+  --enter: 90%;
+  margin-inline: -1cqw -4cqw;
+  padding-inline: 9cqw 7cqw;
+  rotate: 4deg;
+  justify-self: end;
+}
+.sv-ballots[data-pick="rival"] .sv-slip::before, .sv-ballots[data-pick="rival"] .sv-slip::after { transform: scaleX(-1); }
+.sv-ballots[data-pick="hold"] .sv-slip {
+  --edge: #583b78;
+  --enter: 0%;
+  height: 10cqw;
+  letter-spacing: .15em;
+  margin-inline: 0;
+  margin-bottom: 4cqw;
+  padding-inline: 8cqw;
+  color: white;
+  align-items: center;
+  justify-self: center;
+  rotate: -3deg;
+}
+.sv-ballots[data-pick="hold"] .sv-slip::before { background: #dbcaff; }
+.sv-ballots[data-pick="hold"] .sv-slip::before, .sv-ballots[data-pick="hold"] .sv-slip::after {
+  clip-path: polygon(9% 0,100% 0,91% 100%,0 100%);
+}
+.sv-ballots .ballot-lane { border-radius: 2.8cqw; }
+.sv-ballots .ballot-lane:not(.me) { --side: var(--p2); }
+.sv-ballots .ballot-lane.me { --side: var(--p1); }
+.sv-ballots[data-pick="player"] .ballot-lane.me,
+.sv-ballots[data-pick="rival"] .ballot-lane:not(.me) {
+  border-color: var(--side);
+  background: linear-gradient(115deg, color-mix(in srgb,var(--side) 32%,#251837),#19092d);
+  box-shadow: inset 0 0 0 .24cqw var(--side), 0 0 2.5cqw color-mix(in srgb,var(--side) 35%,transparent);
+}
+.sv-ballots .ballot-lane .ballot-score { color: var(--side); font-family: var(--font); line-height: 1.08; font-weight: 900; }
+
+/* 得票欄を残して、投票終了の瞬間だけ両者の対戦ポスターを重ねる。 */
+.sv-verdict {
+  --tone: var(--p1);
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  isolation: isolate;
+  background: repeating-conic-gradient(from -4deg at 46% 40%, #ffffff13 0deg 2deg, transparent 2deg 9deg),
+    radial-gradient(ellipse at center, #d5579e, #6726aa 48%, #1c0b32 88%);
+  overflow: hidden;
+  pointer-events: none;
+}
+.sv-verdict[data-side="rival"] { --tone: var(--p2); background-color: #28123f; }
+.sv-verdict[data-side="draw"] { --tone: #f9f5ff; }
+.sv-cuts {
+  position: absolute;
+  top: 13%;
+  width: 100%;
+  height: 56%;
+  transform: skewY(-8deg);
+  overflow: hidden;
+  background: #270a40;
+  box-shadow: 0 -1.3cqw #fff5ba,0 -2.6cqw #290e37,0 1.3cqw #28092e,0 2.1cqw var(--tone);
+}
+/* 髪や肩を相手の顔へかぶせないよう、中央の斜線で一人ずつ切り抜く。 */
+.sv-cuts > div {
+  position: absolute;
+  inset: 0;
+  background: #ffc647;
+  clip-path: polygon(0 0, 57% 0, 40% 100%, 0 100%);
+}
+.sv-cuts > div + div {
+  background: #ff5995;
+  clip-path: polygon(60% 0, 100% 0, 100% 100%, 43% 100%);
+}
+.sv-cuts b {
+  position: absolute;
+  top: 43%;
+  left: 23%;
+  translate: -50%;
+  white-space: nowrap;
+  color: #220b34;
+  font: 900 5.5cqw/1 "Suien Title",var(--font);
+}
+.sv-cuts > div + div b { left: 77%; }
+.sv-cuts img {
+  position: absolute;
+  height: min(123%,116cqw);
+  left: 25%;
+  top: -2%;
+  translate: -50%;
+  transform: skewY(8deg);
+  filter: drop-shadow(.7cqw 0 white);
+  --entry: -80%;
+}
+.sv-cuts > div + div img {
+  left: 76%;
+  transform: skewY(8deg) scaleX(-1);
+}
+[data-side="player"] .sv-cuts > div + div img, [data-side="rival"] .sv-cuts > div:first-child img {
+  filter: grayscale(1) brightness(.54);
+}
+.sv-call {
+  position: absolute;
+  inset: auto 0 6%;
+  text-align: center;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #fff;
+}
+.sv-call strong {
+  display: block;
+  transform: skewX(-13deg) rotate(-7deg);
+  color: var(--tone);
+  font-size: min(23cqw,12.4cqh);
+  letter-spacing: -.08em;
+  padding-right: .12em;
+  -webkit-text-stroke: .115em #220832;
+  paint-order: stroke;
+  text-shadow: .025em .065em #da1247, .04em .11em #200730;
+}
+.sv-call div {
+  margin: min(4.2cqw,2.2cqh) auto 1.8cqw;
+  color: white;
+  font: italic 900 min(12cqw,7cqh)/1.1 "DejaVu Sans", sans-serif;
+  text-shadow: .5cqw 1cqw #220832;
+}
+.sv-call span {
+  display: inline-block;
+  padding: 1.5cqw 10cqw;
+  clip-path: polygon(6% 0,100% 0,94% 100%,0 100%);
+  font-size: 4.7cqw;
+  background: var(--tone);
+  color: #230b39;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-ballots .ballot-cell.available { animation: sv-mint .55s ease-out; }
+  .sv-ballots .ballot-comment:not(.pending) .ballot-glass { animation: vt-ballot-rise .24s ease-out; }
+  .sv-slip { animation: sv-cast .32s cubic-bezier(.14,.78,.3,1) both; }
+  .sv-verdict { animation: sv-split .19s ease-out both; }
+  .sv-cuts img { animation: sv-face-in .38s ease-out both; }
+  .sv-cuts > div + div img { --entry: -20%; }
+  .sv-call strong { animation: sv-tally-stamp .42s .17s ease-out both; }
+  .sv-call div, .sv-call span { animation: vt-ballot-rise .28s .28s both; }
+  .versus:not(.reduce-shake) .sv-ballots .ballot-lane.hit { animation: sv-won-point .28s ease-out; }
+}
+@keyframes sv-mint { from { transform: rotateY(270deg) scale(.6); } }
+@keyframes sv-cast {
+  from { translate: var(--enter); scale: 1.25; opacity: 0; }
+  68% { translate: 0; scale: .94; opacity: 1; }
+}
+@keyframes sv-won-point { 40% { transform: translateY(-.7cqw) scale(1.045); } }
+@keyframes sv-split { from { clip-path: polygon(0 56%,100% 41%,100% 41%,0 56%); } to { clip-path: polygon(0 0,100% 0,100% 100%,0 100%); } }
+@keyframes sv-face-in { from { translate: var(--entry); } }
+@keyframes sv-tally-stamp {
+  from { scale: 1.6; opacity: 0; }
+  60% { scale: .93; opacity: 1; }
+}
