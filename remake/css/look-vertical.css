@@ -1881,11 +1881,16 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] :focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .vt-shell[data-sheet="menu"] .s-dm-leave { margin-top: auto; justify-content: center; }
 .vt-shell[data-sheet="menu"] .rs-body:has(.s-dm-vitals) .s-dm-leave { flex: 1 0 auto; }
-.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-leave .rs-btn {
+/* 手帳だけ、たたんだ「自室の机」を「タイトルへ戻る」の左に並べて1段にする。開くと机が1段を使い、絵はその下。 */
+.vt-shell[data-sheet="menu"] .s-dm-leave:has(.s-dm-desk) { flex-flow: row wrap; place-content: center space-between; align-items: center; }
+.vt-shell[data-sheet="menu"] .s-dm-leave:has(.s-dm-desk) .s-dm-note { flex: 1 0 100%; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-desk { flex: 0 0 auto; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-desk:has([aria-expanded="true"]) { flex-basis: 100%; & + .rs-btn { margin-inline: auto; } }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-leave > .rs-btn {
   min-height: 44px; flex-direction: row; align-items: center; align-self: center; padding-inline: 16px;
   color: var(--r-dim); font-size: max(13px, calc(1.35 * var(--u))); background: transparent; border: none; box-shadow: none;
 }
-.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-leave .rs-btn::after { content: "›"; margin-left: 4px; font: bold 18px/1 sans-serif; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-leave > .rs-btn::after { content: "›"; margin-left: 4px; font: bold 18px/1 sans-serif; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn:not(.s-dm-help) { min-height: 44px; }
 
 /* 地図を出た直後の獲得通知はタブを隠さない位置へ。 */
@@ -2049,12 +2054,14 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   content: ""; width: 8px; height: 8px; margin-right: 4px; transform: rotate(-45deg);
   border: solid currentColor; border-width: 0 3px 3px 0;
 }
-.vt-shell[data-sheet="menu"] .vt-sheet-host :is(.s-dm-agenda,.s-dm-loadout) { gap: 0; padding: 0; border: 0; background: none; border-radius: 0; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host :is(.s-dm-agenda,.s-dm-loadout,.s-dm-desk) { gap: 0; padding: 0; border: 0; background: none; border-radius: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-loadout { border-block: 1px solid var(--hairline); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-agenda-heading.rs-btn[aria-expanded] {
   border: 0; border-radius: 0; color: white; background: var(--menu-ink);
   font-size: max(15px, calc(1.7 * var(--u))); padding: 0 .8em; min-height: max(44px, calc(.063 * var(--shell-h))); gap: calc(1.2 * var(--u));
 }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-desk > .s-dm-agenda-heading.rs-btn[aria-expanded="false"] { flex-wrap: nowrap; min-height: 44px; padding: 0 .5em; gap: .5em; white-space: nowrap; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-desk + .rs-btn { flex-wrap: nowrap; gap: 0; padding-inline: 6px 2px; white-space: nowrap; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-group-count {
   margin-left: auto; font-size: max(12px, calc(1.3 * var(--u))); padding: 3px 9px; color: var(--violet); background: var(--wash); border-radius: 12px; white-space: nowrap;
 }
@@ -2467,6 +2474,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-page="config"] { --page-name: "CONFIG"; }
 .vt-shell[data-page="data"] { --page-name: "DATA"; }
 .vt-shell[data-page="loop"] { --page-name: "NEXT"; }
+.vt-shell[data-page="rules"] { --page-name: "RULES"; }
+.vt-shell[data-page="card"] { --page-name: "CARD"; }
 .vt-shell[data-page] .vt-sheet-host {
   --r-body: var(--vt-paper); --r-paper: white; --r-panel: white; --r-text: var(--vt-plum); --r-dim: #584379;
   --r-lilac: var(--vt-violet); --r-gold: var(--vt-violet); --r-ink: var(--vt-plum); --r-line: var(--hairline);
@@ -2628,6 +2637,50 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   & .rs-foot > .rs-btn:is([data-test="sheet-export-file"], [data-test="sheet-export-copy"]) { padding-inline: 0; gap: .35em; font-size: max(13px, calc(1.5 * var(--u))); }
   & .s-xfer-help > [data-test="sheet-save-transfer-help"] { align-self: center; border: 0; background: none; box-shadow: none; color: var(--vt-violet); }
   & .s-xfer-help > [data-test="sheet-save-transfer-help"]::after { content: "›"; font: bold 18px/1 sans-serif; }
+
+  /* 大会の規則: 大会名の斜めの札と、左の紫に印を置いた白い札。流れは線でつないだ点で見せる。 */
+  & .s-modal-body > .s-rule-sheet { flex: 1 1 0; }
+  & .s-rule-sheet { gap: calc(1.1 * var(--u)); color: var(--vt-plum); font-size: max(14px, calc(1.5 * var(--u))); line-height: 1.6; }
+  & .s-rule-sheet-eyebrow {
+    align-self: flex-start; width: fit-content; padding: .16em 1.3em .18em .85em; color: white; background: var(--vt-bar); clip-path: var(--vt-cut);
+    font: 700 max(15px, calc(1.7 * var(--u)))/1.45 var(--gothic); letter-spacing: .04em;
+  }
+  & .s-rule-article {
+    --mark: calc(4.6 * var(--u));
+    position: relative; isolation: isolate; gap: .1em; padding: calc(.9 * var(--u)) calc(1.3 * var(--u)) calc(1.1 * var(--u)) calc(var(--mark) + 1.1 * var(--u));
+    border: 1px solid var(--hairline); border-radius: 2px; background: white; box-shadow: 2px 3px var(--hairline);
+    &::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--mark); background: var(--vt-halftone), var(--vt-violet); clip-path: polygon(0 0, 100% 0, calc(100% - 1.3 * var(--u)) 100%, 0 100%); }
+    & > .vt-ic { position: absolute; left: calc(.95 * var(--u)); top: calc(1.05 * var(--u)); width: 1em; height: 1em; font-size: calc(2.3 * var(--u)); stroke-width: 1.9; color: var(--vt-gold); }
+    & .rs-h { color: var(--vt-violet); font: 700 max(14px, calc(1.6 * var(--u)))/1.5 var(--gothic); letter-spacing: .03em; }
+  }
+  & .s-rule-course { position: relative; gap: 0; margin: .45em calc(-.4 * var(--u)) 0 calc(-1 * var(--u)); }
+  & .s-rule-stop {
+    position: relative; flex: 1 1 0; flex-flow: column; align-items: center; gap: .35em; font-weight: 700; line-height: 1.3;
+    &::before { content: ""; width: .8em; height: .8em; border: 3px solid var(--vt-violet); border-radius: 50%; background: white; }
+    & + .s-rule-stop::before { content: ""; }
+    & + .s-rule-stop::after { content: ""; position: absolute; top: calc(.4em + 1.5px); right: calc(50% + .4em + 3px); width: calc(100% - .8em - 6px); height: 3px; background: linear-gradient(90deg, var(--vt-violet), #b79cf0); }
+    &:last-child::before { background: var(--vt-gold); }
+  }
+  & .s-rule-fine-print {
+    border: 0; gap: .5em;
+    & > .rs-btn { justify-content: center; align-items: center; min-height: 48px; border: 1px solid var(--hairline); border-radius: 2px; background: white; color: var(--vt-violet); box-shadow: 2px 3px var(--hairline); font: 700 max(14px, calc(1.5 * var(--u)))/1.4 var(--gothic); flex-flow: row; gap: .6em; }
+    & > .rs-btn::after { content: "−" / ""; }
+    & > .rs-btn:only-child::after { content: "＋" / ""; }
+  }
+
+  /* フレーバーカード: 机に置いた1枚の札。保存だけ黄。 */
+  &:has(.s-fc-dialog) .rs-head { justify-content: flex-start; padding-block: env(safe-area-inset-top, 0px) 0; }
+  &:has(.s-fc-dialog) .rs-body { justify-content: safe center; background: none; }
+  & .s-fc-dialog { gap: calc(2.2 * var(--u)); }
+  & .s-fc-preview { padding: calc(.7 * var(--u)); background: white; border: 1px solid var(--hairline); border-radius: 2px; box-shadow: calc(.6 * var(--u)) calc(.8 * var(--u)) #6032b52e, 3px 4px var(--hairline); rotate: -1.4deg; }
+  & .s-fc-row { gap: var(--u); }
+  & .s-fc-row > .rs-btn {
+    min-height: 54px; border: 0; border-radius: 0; color: var(--vt-plum); clip-path: var(--vt-slab); background: white; box-shadow: inset 0 0 0 1px var(--hairline), inset 0 -5px #d9caf3;
+    font: 700 max(15px, calc(1.7 * var(--u)))/1.3 var(--gothic); letter-spacing: .02em;
+    &[data-test="sheet-flavor-card-save"] { background: var(--vt-gold); box-shadow: inset 0 -5px var(--vt-amber); }
+  }
+  & .s-fc-ingredient { border-color: var(--hairline); & > :last-child { color: var(--vt-violet); } }
+  & .s-fc-status { color: var(--r-dim); text-align: center; }
 }
 
 /* 背の低い画面（試作の @container phone (max-height: 80rem)・(max-height: 71rem) と同じ段階。外枠の幅は 39u なので、高さ 80u 以下 ＝ 縦横比 39/80 以上）。
@@ -2646,8 +2699,9 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   .vt-a-t { font-size: calc(3 * var(--u)); }
 }
 
+/* 変化は 0s にする。0.01ms だと transition を指定していない部品まで余白や高さが1コマ遅れ、その間に押すと選んだ札が隠れたまま残る。 */
 @media (prefers-reduced-motion: reduce) {
-  .vt-shell *, .vt-shell *::before, .vt-shell *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .vt-shell *, .vt-shell *::before, .vt-shell *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
 }
 
 

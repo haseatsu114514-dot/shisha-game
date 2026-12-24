@@ -11,6 +11,7 @@
 import assert from "node:assert/strict";
 import { finishCountdown } from "./foil_input.mjs";
 import { suite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 import { arm, seedChapterTwoDaily, seedChapterTwoDelivery, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -217,15 +218,10 @@ const manual = (page) => page.evaluate(async () => {
 const typed = (page) => page.waitForFunction(() => document.querySelector(
   ':root[data-vt-only="on"] .vt-shell[data-scene="vn"] :is(.vt-next:not([hidden]), .vt-choices:not([hidden]) > .vt-choice), #vn .vn-next.show, #vn .vn-choices.show'));
 
-// CIは growth_levelup と同じく登録順で二分する。直接実行時は従来通り全件。
-const part = process.argv.find(arg => arg.startsWith("--part="))?.slice(7);
-if (part !== undefined && !["1/2", "2/2"].includes(part)) throw new Error("Use --part=1/2 or --part=2/2");
-const suiteName = part ? `look_vertical_${part[0]}` : "look_vertical";
-await suite(suiteName, async (runCheck) => {
-  let index = 0;
-  const check = (...args) => {
-    if (!part || index++ % 2 === Number(part[0]) - 1) return runCheck(...args);
-  };
+// CIは登録順で組に分ける（--part=1/4・part.mjs）。直接実行時は全件。組ごとに記録の名前を変える
+const part = process.argv.find(arg => arg.startsWith("--part="))?.match(/\d+/)?.[0];
+await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
+  check = onlyPart(check);
   await check("exhibition-audience-vote-details-and-next", async page => {
     await seedChapterFive(page);
     await page.evaluate(async () => {
@@ -5529,26 +5525,29 @@ await suite(suiteName, async (runCheck) => {
       return { spread: Math.max(...ys) - Math.min(...ys), offset: Math.abs(ys.reduce((a, b) => a + b, 0) / ys.length - level),
         angle: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
     });
-    // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く
-    const stable = await page.evaluate(async () => {
+    // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く。
+    // 揺れの残りは、見た目が 1 秒近く変わらないまま、止まる時に最後の 0.1 だけ動くことがある。
+    // 短い静けさで「止まった」と決めず、続けて 1.5 秒変わらなくなるまで見て、最後に形が変わった時刻を測る。
+    // 水面の計算は 1 コマで最大 0.05 秒しか進まないので、時間も同じ数え方をする（コマ落ちの間を、落ち着くのが遅いと数えない）。
+    const settled = await page.evaluate(async () => {
       const wave = document.querySelector(".vtc-w-surf");
       const glass = document.querySelector(".vtc-glass");
-      // 波が一瞬だけ水平に見えることがある。形が続けて変わらなくなってから測る。
-      let previous, unchangedSince = performance.now();
-      const deadline = unchangedSince + 4500;
-      while (performance.now() < deadline) {
+      const deadline = performance.now() + 15000;
+      let previous, last = performance.now(), time = 0, changed = 0;
+      while (time - changed < 1500 && last < deadline) {
         await new Promise(requestAnimationFrame);
         const now = performance.now();
+        time += Math.min(50, now - last);
+        last = now;
         const path = wave.getAttribute("d");
         const ys = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
         const angle = parseFloat(glass.style.transform.slice(7));
-        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) unchangedSince = now;
-        if (now - unchangedSince >= 250) return true;
+        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) changed = time;
         previous = path;
       }
-      return false;
+      return { ms: Math.round(changed), still: Math.round(time - changed) };
     });
-    assert(stable, "the straight bottle and its level surface settle within 4.5 seconds");
+    assert(settled.still >= 1500 && settled.ms < 4500, `the straight bottle and its level surface settle within 4.5 seconds: ${JSON.stringify(settled)}`);
     const rest = await surface();
     assert(rest.spread < 0.05 && rest.offset < 0.1 && rest.angle === 0, `straight bottle, level surface: ${JSON.stringify(rest)}`);
     await page.waitForTimeout(600);
