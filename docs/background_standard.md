@@ -80,12 +80,14 @@ COMPOSITION STANDARD (the game draws characters and a dialogue band over this pi
 背景を足した・差し替えたときは、台帳を測り直す。記録が古いままだと CI（quick の `tools`）が止まる。
 
 ```bash
-python3 tools/background_catalog.py sync      # 画像を測って台帳に足す・更新する（git lfs pull --include="assets/backgrounds/*" が先）
+git lfs pull --include="assets/backgrounds/*,remake/img/backgrounds/bg_dubai_map*.webp,remake/img/backgrounds/bg_osu_map_tall_station_*.webp"
+python3 tools/background_catalog.py sync      # 画像を測って台帳に足す・更新する
 python3 tools/background_catalog.py check     # 規格の判定（規格外は WARN。CI は止めない。記録漏れ・古い記録は止める）
 python3 tools/background_catalog.py sheet     # 比較図を作り直す（asset_sources/reference-sheets/backgrounds/）
 python3 tools/background_catalog.py report    # 全件の表
 ```
 
+- ドバイの地図4枚と橙須の高架駅地図6枚は `remake/img/backgrounds/` から読む。高架駅地図は晴れ・曇り・雨の順に昼夜を並べる。橙須の帰郷場面などで使う地図とは別に記録する。
 - `sync` は場所・時間帯・天候・画素数・平均輝度・git上の版を自動で書く。手書きの `accepted`・`prompt`・`note` は消えない。
 - 新しい背景は `prompt` に依頼文の場所（`tools/bg_prompts.txt` の番号）を書く。
 - 規格外のまま使うときは `accepted` に理由と日付を書く（オーナー判断）。

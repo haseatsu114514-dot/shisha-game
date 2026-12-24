@@ -210,7 +210,8 @@ function sections(reduced) {
       ])),
     ], 4),
     ...DJ_CREDITS.map(([heading, ...songs]) => creditBlock("dj", heading, songs)),
-    creditBlock("samples", "VS開幕曲「針が落ちる」の楽器音源（CC0）", VS_SAMPLES),
+    creditBlock("duel", "一対一の開幕曲「火花」", ["音楽生成　OpenAI Sound"]),
+    creditBlock("samples", "大会開幕曲「針が落ちる」の楽器音源（CC0）", VS_SAMPLES),
     creditBlock("promotion", "制作ランクの昇格ボイス・対戦と大会のコール", [
       "hexgrad「Kokoro-82M」 v1.0（Apache License 2.0）",
       "ONNX版　thewh1teagle",

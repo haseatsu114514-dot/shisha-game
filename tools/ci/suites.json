@@ -1886,10 +1886,13 @@
       "timeout": 10,
       "paths": [
         "remake/js/daily/facility-icons.js",
+        "remake/js/core/store-logos.js",
+        "remake/tools/build_map_signs.py",
         "remake/test/facility_icons.mjs",
         "assets/ui/map-facilities-579.png",
         "assets/ui/map-facilities-extra-579.webp",
         "assets/ui/map-facilities-*.webp",
+        "assets/ui/store_logos/**",
         "asset_sources/store-logos/ch1-issue470/ingame-qa/pin-cutout-546/**",
         "asset_sources/map-facilities-579/**"
       ],
