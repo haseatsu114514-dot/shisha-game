@@ -500,7 +500,7 @@ function result(rival, match, prev, saved, game, still) {
     !won && (match.failed ? retryGuide(match.failed, advice) : rematchNote(rival, voice, game, advice)),
     help && el("p.sv-help", [el("b", "再挑戦"), "針が", help === 2 ? "ぐっと" : "少し", "遅く、炭も取りやすい"]),
     won && el("p.sv-tip", advice),
-    !saved && el("small", "この端末では進行を保存できません"),
+    !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
     el("footer", won ? [action(clear ? "おまけ" : "次の相手へ", proceed)] :
       [action("もう一回", () => battle(rival, true)),
         action(progress.defeated.length >= RIVALS.length - 1 ? "選択画面に戻る" : "相手を変える", choose, "sv-back")]),

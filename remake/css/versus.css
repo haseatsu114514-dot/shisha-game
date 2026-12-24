@@ -1165,7 +1165,31 @@
 .sv-exp small { font-size: max(13px,3.74cqw); width: 100%; text-wrap: balance; }
 .sv-tip { text-wrap: balance; }
 .sv-help b { padding: .12em .6em; margin-right: .5em; color: var(--night); background: var(--yellow); clip-path: var(--menu-cut); }
-.sv-result > small { font-size: max(12px, 3.4cqw); }
+/* 端末の保存警告は、表示設定と同じ赤い注意札で戦績や再挑戦の案内から区別する。 */
+.sv-save-warning {
+  --bleed: min(.36cqh, .25em);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38em;
+  background: #ffe6ed;
+  box-shadow: 0 var(--bleed) #ffe6ed, 0 calc(-1 * var(--bleed)) #ffe6ed;
+  color: #79193b;
+  font-size: max(12px, 3.4cqw);
+  font-weight: 900;
+  text-wrap: balance;
+}
+@container versus (width < 235px) {
+  .sv-save-warning { letter-spacing: -.045em; }
+}
+.sv-save-warning::before {
+  content: "";
+  flex: 0 0 1.28em;
+  height: 1.12em;
+  background: linear-gradient(white 0 0) 50% 51% / 14% 34% no-repeat,
+    radial-gradient(circle at 50% 81%,white 8%,transparent 10%),#b20d3b;
+  clip-path: polygon(50% 0,100% 100%,0 100%);
+}
 @media (prefers-reduced-motion: no-preference) {
   .sv-meter i { animation: sv-gain .55s .22s ease-out backwards; }
   .sv-prize { animation: sv-appear .25s .14s ease-out backwards; }
