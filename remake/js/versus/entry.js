@@ -468,19 +468,23 @@ function result(rival, match, prev, saved, game, still) {
   const fill = xp => Math.min(1, xp / 800);
   const advice = nextTip(rival, match);
   const voice = rematchVoice(rival, match);
-  const screen = el("section.sv-result", { dataset: { result: won ? "win" : "lose" } }, [
+  const screen = el("section.sv-result", { class: clear ? "sv-all-clear" : "", dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
-      el("img", { src: art(winner).portrait, alt: "" }),
+      el("img", { src: clear ? "img/ui/conversation_cutin/hajime_resolve.webp" : art(winner).portrait, alt: "" }),
       el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
-      el("h1", [match.runoff && el("small", "決選ルーレット"), won ? "勝利" : "敗北"]),
+      el("h1", [match.runoff && el("small", "決選ルーレット"), clear ? "全員撃破！" : won ? "勝利" : "敗北"]),
     ]),
     scorePanel(rival, match, game, reviewing, voice),
     won && rival.reward && el("div.sv-prize", [
       game.flavorPackageArt(rival.reward, 19, { unit: "cqw", fallback: () => document.createDocumentFragment() }),
       el("div", [el("small", rival.name + "の得意な味を獲得！"), el("strong", FLAVORS[rival.reward])]),
     ]),
-    clear && el("div.sv-prize.sv-time", [
-      el("strong", "全員撃破！"), el("div", [el("small", "クリアタイム"), el("b", formatPlayTime(progress.elapsedMs))]),
+    clear && el("div.sv-time", [
+      el("ol.sv-honors", { "aria-label": "撃破順" }, progress.defeated.map((id, i) =>
+        el("li", { style: { "--i": i } }, [
+          el("img", { src: characterCrest(id), alt: (id === FINAL.id ? FINAL : RIVALS.find(r => r.id === id)).name }),
+        ]))),
+      el("div", [el("small", "クリアタイム"), el("b", formatPlayTime(progress.elapsedMs))]),
     ]),
     el("div.sv-exp", { dataset: { up } }, [
       el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "はじめ" }),

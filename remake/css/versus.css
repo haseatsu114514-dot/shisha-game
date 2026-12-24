@@ -786,8 +786,11 @@
   background: var(--scene) center 25% / cover;
 }
 .sv-result[data-result="win"] .sv-winner {
+  container: winner / size;
   background: var(--menu-smoke) center / cover, var(--screentone), var(--burst);
 }
+.sv-result[data-result="win"] .sv-winner > img { top: auto; bottom: -52%; left: 43%; }
+.sv-result[data-result="win"] .sv-winner h1 { font-size: min(21cqw, 23cqh); }
 .sv-shop {
   position: absolute;
   left: 0;
@@ -1056,14 +1059,90 @@
   filter: drop-shadow(.5cqw .7cqw .5cqw #20114177);
 }
 .sv-prize > div { flex: 1; }
-.sv-time {
-  background: linear-gradient(112deg, transparent 49%, #220d3b 49.2%), var(--menu-mark), var(--yellow);
-  text-align: center;
-  padding-block: 2.5cqw;
+/* 決勝の一枚。目元は空け、下の帯に5店の紋を撃破順で捺す。 */
+.sv-result.sv-all-clear .sv-winner {
+  background: var(--menu-smoke) center / cover, var(--screentone),
+    repeating-conic-gradient(from -4deg at 50% 47%, #ffd967 0 9deg, #ffb849 9.1deg 18deg);
 }
-.sv-time strong { width: 49%; font: italic 900 7.1cqw/1.2 "Suien Title", var(--font); text-shadow: .05em .07em var(--paper); }
-.sv-time small { color: var(--paper); }
-.sv-time b { color: var(--yellow); font: italic 900 7.4cqw/1.1 var(--font); font-variant-numeric: tabular-nums; }
+.sv-result.sv-all-clear .sv-winner > img {
+  height: 112%;
+  left: 52%;
+  top: auto;
+  bottom: -13%;
+}
+.sv-result.sv-all-clear .sv-winner h1 {
+  font-size: min(13.4cqw, 15cqh);
+  bottom: 8%;
+  right: 1%;
+  transform: skew(-9deg) rotate(-8deg);
+  letter-spacing: -.06em;
+  white-space: nowrap;
+}
+.sv-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.8cqw;
+  background: linear-gradient(110deg, #2a0f44 56%, transparent 56.3%), var(--menu-mark), var(--yellow);
+  color: var(--night);
+  border-block: .65cqw solid var(--yellow);
+  box-shadow: .6cqw .85cqw var(--night);
+}
+.sv-honors {
+  display: flex;
+  width: 53%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.sv-honors li {
+  width: 20%;
+  display: grid;
+  place-items: center;
+}
+.sv-honors img {
+  width: 98%;
+  filter: brightness(0) invert(93%) sepia(95%) saturate(903%) hue-rotate(318deg) brightness(108%);
+}
+.sv-time > div { width: 41%; }
+.sv-time small { display: block; font-size: max(12px, 3.8cqw); }
+.sv-time b {
+  display: block;
+  font: italic 900 8cqw/1.1 var(--font);
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-honors li { animation: sv-stamp .26s calc(.13s + .11s * var(--i)) ease-out backwards; }
+}
+@container versus (height < 630px) {
+  #versus .sv-result[data-result="win"] { --space: 1.15cqh; }
+}
+/* 上端の安全域や保存不可の告知で絵が横長になるときは、スチルと店名を左右に分ける。 */
+@container winner (aspect-ratio > 6/5) {
+  .sv-result[data-result="win"] .sv-winner > img { height: 145%; bottom: -47%; left: 39%; }
+  .sv-result.sv-all-clear .sv-winner > img { height: 121%; bottom: -20%; }
+  .sv-result[data-result="win"] .sv-shop {
+    left: auto;
+    right: 0;
+    padding-inline: 5cqw 2.2cqw;
+    clip-path: polygon(3cqw 0,100% 0,100% 100%,0 100%);
+  }
+  .sv-result[data-result="win"] .sv-winner h1 { font-size: min(17cqw, 28cqh); bottom: 10%; right: 3%; }
+  .sv-result.sv-all-clear .sv-winner h1 { font-size: min(12cqw, 21cqh); right: 1%; }
+  .sv-result[data-result="win"] .sv-winner h1 small { font-size: 12px; }
+  #versus .sv-result[data-result="win"] .sv-review {
+    width: max(44px, 16cqw);
+    height: clamp(44px, 36cqh, 20cqw);
+    bottom: 9%;
+  }
+}
+@container winner (height < 172px) {
+  .sv-result[data-result="win"] .sv-shop:has(+ h1 small) { display: none; }
+}
+@container winner (height < 120px) {
+  .sv-result[data-result="win"] .sv-shop { display: none; }
+}
 .sv-exp {
   display: grid;
   grid-template-columns: 16% 1fr auto;
