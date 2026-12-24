@@ -23,8 +23,8 @@ const SHOPS = {
   ayatori: "ch3_enmaku", steve: "ch3_steve", volk: "ch3_volk",
   master_hookah: "ch4_dubai_longlong",
 };
-// 東京の店は看板の和名。シェイクは店章を付けず、9000には研究室の紋を付ける。
-const LABELS = { volk: "鉄の煙", sheikh: "無所属", shisha_9000: "SMOKE LAB" };
+// 東京の店は看板の和名。シェイクは店章を付けず、博士と9000には共通の研究室の紋を付ける。
+const LABELS = { volk: "鉄の煙", sheikh: "無所属", dr_charcoal: "SMOKE LAB", shisha_9000: "SMOKE LAB" };
 
 // VS の顔合わせ用。原画の幅を100とした [頭の中心X, 中心Y, 頭頂〜顎の高さ]。
 // 帽子・髪飾り・ひげは高さに含めない。縦長のみんとも Y は幅基準で測る。
@@ -54,7 +54,7 @@ function fighter(id, tint, name = id === "master_hookah" ? "王 煙楼" : realNa
   const shop = SHOPS[id];
   const label = LABELS[id] || STORE_LOGOS[shop]?.name;
   const emblem = shop ? storeLogo(shop, { width: 74, height: 56, mapPin: true })
-    : id === "shisha_9000" && el("i.vs-insignia", { text: "SL" });
+    : label === "SMOKE LAB" && el("i.vs-insignia", { text: "SL" });
   const affiliation = label && el("div.vs-affiliation", [
     emblem ? el("span.vs-shield", { "aria-hidden": "true" }, [emblem]) : null,
     el("span.vs-shop", { text: label }),
