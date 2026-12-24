@@ -130,15 +130,29 @@
     </button>
     <form method="dialog"><button>閉じる</button></form>
   </dialog>
-  <dialog class="sv-browser" aria-labelledby="sv-browser-title">
-    <h2 id="sv-browser-title">ブラウザで遊ぶ</h2>
-    <p>ここでは全画面にできません。下のボタンか、アプリの「…」からブラウザで開いてください。</p>
-    <p>iPhoneではSafariの「ホーム画面に追加」も使えます。</p>
-    <p>ブラウザを変えると戦績が引き継がれない場合があります。</p>
-    <a target="_blank" rel="noopener noreferrer">ブラウザで開く ↗</a>
-    <button type="button" class="sv-copy-url">URLをコピー</button>
-    <input type="url" aria-label="ゲームのURL。長押ししてコピー" readonly hidden>
-    <form method="dialog"><button>閉じる</button></form>
+  <dialog class="sv-browser" aria-labelledby="sv-browser-title" aria-describedby="sv-browser-warning">
+    <h2 id="sv-browser-title">全画面で遊ぶには</h2>
+    <form method="dialog"><button aria-label="閉じる" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button></form>
+    <div class="sv-browser-tip">
+      <svg viewBox="0 0 48 56" aria-hidden="true"><rect x="3" y="2" width="31" height="52" rx="5"/><path d="M14 8h9M14 48h9"/><path d="M18 35 40 13M26 13h14v14" class="sv-out-arrow"/></svg>
+      <div>ここでは全画面にできません。<p>アプリの「…」からもブラウザで開けます。</p>
+        <p class="sv-iphone-tip" hidden>Safariの共有メニューから「ホーム画面に追加」を選べます。</p>
+      </div>
+    </div>
+    <p id="sv-browser-warning">ブラウザを変えると、戦績を引き継げない場合があります。</p>
+    <a target="_blank" rel="noopener noreferrer">ブラウザで開く
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H3v17h17v-9M10 14 21 3M14 3h7v7"/></svg>
+    </a>
+    <button type="button" class="sv-copy-url" aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17H3V3h12v3M9 9h12v12H9Z"/></svg>
+      <span>URLをコピー</span>
+    </button>
+    <label class="sv-manual-url" hidden>長押しでURLをコピー
+      <input type="url" readonly>
+    </label>
+    <button type="button" class="sv-stay">このまま遊ぶ</button>
   </dialog>
   <div id="viewport"><div id="backdrop" aria-hidden="true"></div><div id="stage">
     <div id="bg"></div><div id="screen"></div><div id="vn"></div><div id="hud"></div>
@@ -198,22 +212,33 @@
       else full.setAttribute("aria-haspopup", "dialog");
       if (expanded()) autoExpand = false;
     }
+    const stay = browserSheet.querySelector(".sv-stay");
+    stay.onclick = () => {
+      browserSheet.close();
+      // 開始タップでの全画面化に失敗した場合はすでに選択画面へ進んでいる。
+      if (titleButton.isConnected && !titleButton.dataset.start) titleButton.click();
+    };
+    browserSheet.querySelector(".sv-iphone-tip").hidden = !/iPhone|iPod/.test(navigator.userAgent);
     function showBrowser() {
       if (browserSheet.open) return;
       const url = new URL(location.href);
       url.searchParams.delete("v");
-      const input = browserSheet.querySelector("input");
-      input.hidden = true;
+      const manual = browserSheet.querySelector(".sv-manual-url");
+      const input = manual.querySelector("input");
+      manual.hidden = true;
       input.value = browserSheet.querySelector("a").href = url.href;
       const copy = browserSheet.querySelector(".sv-copy-url");
-      copy.textContent = "URLをコピー";
+      copy.hidden = false;
+      const label = copy.querySelector("span");
+      label.textContent = "URLをコピー";
       copy.onclick = async () => {
         try {
           await navigator.clipboard.writeText(url.href);
-          copy.textContent = "コピーしました";
+          label.textContent = "コピーしました";
         } catch {
-          copy.textContent = "下のURLを長押ししてコピー";
-          input.hidden = false;
+          if (!browserSheet.open) return;
+          copy.hidden = true;
+          manual.hidden = false;
           input.focus();
           input.select();
         }

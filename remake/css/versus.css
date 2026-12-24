@@ -1152,20 +1152,43 @@
 }
 .sv-sizing svg { width: 100%; stroke: currentColor; stroke-width: 2.5; fill: none; }
 .sv-sizing small { display: block; margin-top: .2em; font: 700 13px/1.35 var(--font); text-wrap: pretty; }
-.sv-sizing form, .sv-browser form { margin: 0 auto; width: 72%; }
-.sv-sizing form button, .sv-browser form button { background: #6032b5; color: white; }
-.sv-browser p { margin: .5em 0; text-wrap: pretty; }
-.sv-browser p:nth-of-type(2), .sv-browser p:last-of-type { font-size: .9em; }
-.sv-browser p:last-of-type { padding-left: .6em; border-left: 4px solid #d3335a; }
+.sv-sizing form { margin: 0 auto; width: 72%; }
+.sv-sizing form button, .sv-browser .sv-stay { background: #6032b5; color: white; }
+.sv-browser { background: #faf6ff; }
+.sv-browser h2 { padding-inline: 44px; }
+.sv-browser form { position: absolute; top: 0; right: 0; }
+.sv-browser form button {
+  width: 44px;
+  margin: 0;
+  padding: 0;
+  color: white;
+  background: none;
+  clip-path: none;
+}
+.sv-browser svg { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.sv-browser :is(button,a) { gap: .45em; }
+.sv-browser :is(button,a) svg { width: 1.2em; height: 1.2em; }
+.sv-browser-tip { display: grid; grid-template-columns: 42px 1fr; gap: .7em; align-items: center; }
+.sv-browser-tip svg { color: #422171; }
+.sv-browser-tip .sv-out-arrow { stroke: #ffce42; stroke-width: 7; paint-order: stroke; }
+.sv-browser p { margin: 0; font-size: .91em; line-height: 1.45; text-wrap: pretty; }
+.sv-browser-tip p { margin-top: .3em; font-weight: 700; color: #513d6a; }
+.sv-browser #sv-browser-warning {
+  margin: .8em 0;
+  padding: .4em .7em;
+  border-left: 4px solid #bb2c57;
+  background: #ffe6ed;
+  color: #79193b;
+}
 .sv-browser a { background: #ffe272; }
-.sv-browser input[hidden] { display: none; }
+.sv-browser .sv-copy-url[hidden] { display: none; }
 .sv-browser input { user-select: text; font-weight: 500; clip-path: none; background: white; border: 2px solid #6836b5; }
-.sv-browser .sv-copy-url:has(+ input:not([hidden])) { background: transparent; }
+.sv-browser .sv-manual-url:not([hidden]) { display: block; margin-top: .55em; text-align: center; font-size: 14px; }
 @media (max-height: 550px) {
   .sv-browser { --pad: 8px; font-size: 14px; line-height: 1.3; }
-  .sv-browser h2 { font-size: 18px; padding: .4em; }
-  .sv-browser p { margin: .38em 0; }
-  .sv-browser :is(a, button, input) { margin-top: .3em; min-height: 42px; }
+  .sv-browser h2 { font-size: 18px; padding-block: .6em; }
+  .sv-browser #sv-browser-warning { margin-block: .4em; }
+  .sv-browser :is(a, .sv-copy-url, .sv-stay, input) { margin-top: .3em; }
 }
 /* 公開版の日時は操作列の外に置く。page-boot の右下固定指定をVS内だけ補う。 */
 .versus #build-tag {
