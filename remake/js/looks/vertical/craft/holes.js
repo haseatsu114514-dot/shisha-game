@@ -321,6 +321,12 @@ export const holesView = {
     return {
       pic, ctrl,
       spots: { foil, poke, count, cards, start, next },
+      guideStep(step) {
+        // 針を合わせる説明の間は「刺す」。指を離す段でだけ、押し切った金色にする。
+        if (phase !== "idle") return;
+        const release = step?.target === "poke";
+        paintPoke(release ? 1 : 0, 0, release ? "good" : "");
+      },
       coach: () => panel?.craftStep?.coach || ({
         choose: "穴が多いほど軽く、少ないほど重くなるぞ。",
         next: "次はもう一つ内側の目印を狙え。",
@@ -356,7 +362,6 @@ export const holesView = {
           // 初回の説明中だけ、押す位置と離すときの色を実際の部品で示す。
           if (explaining && !step) {
             drawFoil({ markers: preview, holes: [] });
-            paintPoke(1, 0, "good");
             if (sample) {
               attr(needle, "transform", `translate(${fixed(sample.x)} ${fixed(sample.y)})`);
               needle.style.display = "";
