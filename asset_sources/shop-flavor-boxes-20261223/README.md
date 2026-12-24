@@ -5,6 +5,8 @@
 
 受け取った原画は `generated/*.png`（1024×1024、背景 `#FF00FF`）。背景を抜き、512×512 の WebP にして `remake/img/shop/` へ置いた（Issue #6040）。
 
+ブルーヘイヴンだけは、受け取ったあとに缶の文字を「BLUE HAVEN」から **「BLUE HAYVEN」** へ直した（商標を避けるための綴り替え。2026-12-24 オーナー決定。ゲーム内の表示名「ブルーヘイヴン」は変わらない）。直した絵は `generated/blue_haven-hayven.png` で、ゲームに入っているのはこちら。元の文字をそのまま使って少し小さく並べ直し、増えた Y だけは近い書体 Spectral（SIL Open Font License 1.1）の字形で足した。文字のほかは受け取った原画と同じ。
+
 | # | フレーバー | 箱 | 買える店 |
 |---|---|---|---|
 | 1 | レモングラス | フワリ・黒い袋 | 1章・地元 |
@@ -225,7 +227,7 @@ CHANGE ONLY THIS:
 2. No mountains, no grey mist.
 
 TEXT:
-The only text on the package is "BLUE HAVEN", on one line in the center of the front, in the same light serif capitals as before. Spell it exactly like this. Remove the old name. No other letters or numbers.
+The only text on the package is "BLUE HAYVEN", on one line in the center of the front, in the same light serif capitals as before. Spell it exactly like this. Remove the old name. No other letters or numbers.
 
 Do not change any other elements of the image. Do not zoom, crop, rotate or move the package.
 One package only, with clean complete edges. No drop shadow, no glow, no outline around it, and no magenta tint on it.
