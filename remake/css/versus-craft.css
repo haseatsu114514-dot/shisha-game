@@ -185,11 +185,24 @@
 
 /* 背の低い画面ではタイマーの白い縁と下の案内を離す。 */
 @container vtshell (min-aspect-ratio: 39 / 76) {
-  .vtc[data-step="timer"] .vtc-timer { translate: 0 calc(-1.8 * var(--u)); }
+  .vtc[data-step="timer"] .vtc-timer { bottom: calc(4.4 * var(--u)); translate: 0 calc(-1.8 * var(--u)); }
 }
 /* タイマーの絵に合わせたインライン指定にも、読み取れる下限を設ける。 */
 .vtc-kt-reset { font-size: max(12px, 5cqw) !important; }
 .vtc-kt-start { font-size: max(12px, 4.6cqw) !important; }
+
+.vtc[data-step="timer"] .vtc-t-start:enabled .vtc-ok-t {
+  font-size: max(13px, calc(var(--ok) * .17));
+}
+.vtc[data-step="timer"] .vtc-timer-ctrl .vtc-lab { font-size: max(12px, calc(var(--ok) * .12)); }
+.vtc[data-step="timer"] .vtc-preset.reset { font-size: max(12px, calc(1.5 * var(--u))); }
+/* 短い画面でもタイマーの文字をキーの中に収める。 */
+@container vtshell (max-width: 300px) {
+  .vtc[data-step="timer"] .vtc-timer { bottom: calc(5.4 * var(--u)); }
+  .vtc-kt-start, .vtc-kt-reset { font-size: 12px !important; letter-spacing: -.06em; }
+  .vtc[data-step="timer"] .vtc-preset.reset { flex: 1; letter-spacing: -.05em; }
+  .vtc[data-step="timer"] .vtc-t-start:enabled .vtc-ok-t { font-size: 12px; letter-spacing: -.045em; }
+}
 
 .vtc[data-step="pack"] .vtc-pack-ok { font-size: max(12px, calc(1.4 * var(--u))); }
 .vtc[data-step="pull"] .vtc-say { font-size: max(12px, calc(1.41 * var(--u))); }
