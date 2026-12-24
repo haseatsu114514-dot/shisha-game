@@ -58,3 +58,7 @@
 | 6 灰まゆ＋ひび口 | 1と2を合わせた形 |
 
 - `compare-original.png` が一覧、`faces-6.png` が6の表情4つ（普段・あおり `n6b`・熱い実況 `n6c`・黙る `n6d`）、`on-stage-original.png` が大会の背景での見本。
+
+## 決定: B2（片耳たれ・丸い目）
+
+2026-12-24 オーナーは4回目の独自案を「可愛くない」として見送り、3回目の `no-pink/b2-kataore.png` を採用（「このB2でいく」）。表情・登場カット・スロットの図柄・漫画は [cocotan-usagi](../cocotan-usagi/README.md) にある。

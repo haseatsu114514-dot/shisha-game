@@ -724,14 +724,15 @@
     "background_secret": "出自・過去・正体は謎のままとし、設定しない。丁寧な呼びかけから一転、遠慮のない煽りで会場をかき回す大会MC兼マスコット。いつも上から目線でもっともらしく語るが、その根拠も正体も決して明かさない。",
     "favorite_flavor": "ガムシナモン",
     "specialty_flavor": "N/A",
+    "spriteAnchor": "body",
     "growth_stats": {
       "primary": "魅力",
       "secondary": "洞察",
       "notes": "ただの盛り上げ役として振る舞っていたが、はじめの全てを肯定するようなプレイを見て、いつの間にか参加者へのイジリが減り、敗者の魅力を引き出すような温かい実況スタイルに変わっていた。"
     },
     "visual_concepts": [
-      "Cocotan, a shisha tournament MC shaped like a square coconut charcoal briquette with glowing orange edges, a swept white smoke pompadour ending in one curl, red cat-eye sunglasses, a red bow tie, white gloves, pointed black shoes and a gold microphone",
-      "A mischievous rockabilly showman with a wide grin and short cartoon limbs, bold ink outlines and halftone shading. Only an exceptional shisha leaves him speechless, his glasses slipping and his smoke pompadour turning rainbow colors."
+      "Cocotan, a cute rabbit mascot and shisha tournament MC whose head-and-body is one smooth black coconut charcoal cube with rounded corners and thin glowing orange edges. His two long ears are the arms of one pair of bare silver steel charcoal tongs joined by a gold rivet, one ear standing up and the other flopping down, with saw teeth and one dark grey slot each, never pink. Large round black eyes, small pink blush, a red bow tie, white gloves, chunky white shoes and a short gold microphone",
+      "A cheeky, cheerful showman with short cartoon limbs, thick dark outlines and flat cel shading. When the commentary heats up the charcoal glows red-orange from below. Only an exceptional shisha leaves him speechless, the microphone lowered while rainbow smoke rises between his ears."
     ],
     "intro_cutin": {
       "title": "大会名物MC兼マスコット",
