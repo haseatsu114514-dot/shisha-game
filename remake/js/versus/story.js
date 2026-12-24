@@ -1,5 +1,5 @@
 // 水煙VSの短い掛け合い。話者、本文、表情の順。常連は店ごとの三人目（別の味を待っている人）。
-import { bgUrl, displayName, portraitInfo, preload } from "../core/data.js";
+import { bgUrl, realName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { loadVnFonts } from "../core/vn-fonts.js";
 import { createFrame, icon } from "../looks/vertical/frame.js";
@@ -13,12 +13,14 @@ import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 const scenes = {
   naru: {
     intro: [
-      ["naru", "よう、はじめ。今日は客の顔じゃねえな", "smile"],
-      ["hajime", "なるさんに、勝ちに来ました"],
-      ["regular", "ねえ、たまにはスーッとするの吸いたいんだけど"],
-      ["naru", "わりい。うち、甘いのばっかりなんだよ", "sad"],
-      ["regular", "知ってる。毎日吸ってるから"],
-      ["hajime", "（スーッとする味、か……）"],
+      ["naru", "はじめ、勝負の前にサメちゃんの隣、ひと席空けてくれ", "smile"],
+      ["samechan", "ん？　わしは一人じゃぞ？", "surprise"],
+      ["naru", "右手の王様、こないだ尾びれぶつけてたろ"],
+      ["samechan", "うむ。今日は存分に振れるな", "ventriloquism"],
+      ["regular", "なるさん、私の好きな味も覚えてる？"],
+      ["naru", "おう。いつもの甘いやつだろ？", "smile"],
+      ["regular", "正解。……でも今日は、スーッとするのがいいな"],
+      ["hajime", "じゃあ、今日は俺に作らせてください"],
     ],
     win: [
       ["naru", "……負けた。もう一口くれよ、どこで差がついた？", "surprise"],
@@ -31,11 +33,11 @@ const scenes = {
   },
   ageha: {
     intro: [
-      ["ageha", "ハジメっち！ 勝負？ いいよ、今日の感じで作るし", "smile"],
-      ["regular", "店長、フルーツにさ、アイスのせたくない？"],
-      ["ageha", "わかる！ でもアイス、うちが全部食べた！", "surprise"],
-      ["regular", "味の話だよ"],
-      ["hajime", "（アイスみたいな甘さ……）"],
+      ["ageha", "ハジメっち！ 負けたほうがアイスおごりね！", "smile"],
+      ["regular", "アイスいいなあ。いつものフルーツにのせたい"],
+      ["ageha", "だって！ ハジメっち、ふたつね♪", "smile"],
+      ["hajime", "もう俺が負けてる"],
+      ["regular", "シーシャの味の話だよ？"],
     ],
     win: [
       ["ageha", "うそ、ハジメっちの勝ち？ ……うち、ちょっと悔しいかも", "sad"],
@@ -52,11 +54,10 @@ const scenes = {
       ["adam", "……来たな、はじめ。煙には、二種類ある", "serious"],
       ["hajime", "ダブルアップルと、それ以外ですよね"],
       ["adam", "先に言うな", "surprise"],
-      ["regular", "あの……たまには、南国の果物とか"],
+      ["regular", "じゃあ今日は、それ以外で。南国の果物とか……"],
       ["adam", "ダブルアップルだ", "intense"],
       ["regular", "りんごですよね、それ"],
       ["adam", "二つある", "smile"],
-      ["hajime", "（ひとつも聞いてない……）"],
     ],
     win: [
       ["adam", "参った。りんごの負けではない、俺の負けだ", "serious"],
@@ -72,12 +73,13 @@ const scenes = {
   },
   minto: {
     intro: [
-      ["minto", "指名ありがとっ♡ ……負ける準備はできた？", "wink"],
-      ["hajime", "できてません"],
+      ["minto", "はじめくん、指名ありがとっ♡ 負ける準備はできた？", "wink"],
       ["regular", "涼しいのもいいが、今日は濃いのが吸いたいねえ"],
       ["minto", "じゃあ、ミント二倍にするね♡", "smile"],
-      ["regular", "濃いって、そういうことかい？"],
-      ["hajime", "（濃いやつ……。あの人の、あれか）"],
+      ["hiyori", "そんなに冷えたら、私、消えちゃうかも……", "sad"],
+      ["minto", "ひよりさん、奥の席にあったかい紅茶、置いといたよ♡", "smile"],
+      ["hiyori", "ミルクもお願い。……そっちは二倍で", "smile"],
+      ["regular", "私の一台、ミントはいつもの量で頼むよ"],
     ],
     win: [
       ["minto", "えーっ、はじめくんの勝ち？ ……悔しいけど、おかわりしたい♡", "surprise"],
@@ -290,8 +292,10 @@ async function play(rival, lines, ready) {
   function render() {
     if (!pages.length) {
       if (++i === lines.length) return dialog.close();
-      const [speaker, line, , answer] = lines[i];
-      const label = speaker === "regular" ? regular.name : displayName(speaker);
+      const [speaker, line, face, answer] = lines[i];
+      // VSでは本編の面識にかかわらず店での呼び名を使う。腹話術の間は王様が話す。
+      const label = speaker === "regular" ? regular.name
+        : speaker === "samechan" && face === "ventriloquism" ? "コロちゃん" : realName(speaker);
       const thought = line.startsWith("（");
       const current = actors.lastElementChild;
       const incoming = cast[i];
