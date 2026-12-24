@@ -4,7 +4,7 @@ import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
-import { judgePortrait } from "./guests.js";
+import { judgePortrait, selectionPortrait } from "./guests.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, assistLevel, SSS_SCORE } from "./rules.js";
 
@@ -12,9 +12,6 @@ const root = document.getElementById("versus");
 let progress = loadProgress();
 const timer = createPlayTimer(() => progress);
 const art = id => graphicIntro(id, "vertical-poster");
-// 店を選ぶときは会話と同じ表情、決定のカットインは本編のポスター。
-const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink" };
-const selectionPortrait = id => `img/sprites/character_variants/new/handdrawn/${id}/chr_${id}_${expressions[id]}.webp`;
 // タイトルの裏で選択画面の絵をデコードする。表示時にもその要素を使い、再読込を避ける。
 function preload(src, cls) {
   const image = el("img." + cls, { src, alt: "" });
@@ -352,8 +349,26 @@ function retryGuide(failure, advice) {
   ]);
 }
 
+// △があれば作業台の助言を優先。なければ開票で実際に聞いた声を一つだけ残す。
+// 味の相性や必要量は参照しない。決選で全員が見送りの場合も発言を取り違えない。
+function rematchVoice(rival, { won, failed, ballots, tip }) {
+  if (won || failed || tip) return;
+  const votes = ballots.filter(v => v.winner === rival.id);
+  return rival.id === FINAL.id ? votes[0] : votes.at(-1);
+}
+
+function rematchNote(rival, voice, game, advice) {
+  const src = voice ? game.ballotIcon(rival, voice) : "img/ui/face_icons/new/face_pakki.webp";
+  const role = !voice ? "次の一台" : rival.id === FINAL.id ? "店主" : voice.visitor ? "ゲスト" : "常連";
+  return el("div.sv-rematch", [
+    el("span.sv-icon", [el("img", { src, alt: "", class: src.includes("/mob/") ? "vs-regular" : "" })]),
+    el("small", [el("b", role), voice?.name]),
+    el("p.sv-tip", voice ? voice.line : advice),
+  ]);
+}
+
 // その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
-function scorePanel(rival, match, game, reviewing) {
+function scorePanel(rival, match, game, reviewing, voice) {
   const { ballots, playerVotes, rivalVotes, runoff, failed, score, grade } = match;
   const quality = !failed && el("span.sv-quality", [
     el("span", "一台の出来"),
@@ -382,7 +397,7 @@ function scorePanel(rival, match, game, reviewing) {
   }, [
     totals(),
     el("span.sv-voters", seats.map(({ vote, face, verdict, pick }) =>
-      el("span", { dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
+      el("span", { class: vote === voice ? "sv-echo" : "", dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
     quality,
     el("strong", "投票の内訳"),
   ]);
@@ -460,13 +475,14 @@ function result(rival, match, prev, saved, game, still) {
   }
   const fill = xp => Math.min(1, xp / 800);
   const advice = nextTip(rival, match);
+  const voice = rematchVoice(rival, match);
   const screen = el("section.sv-result", { dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       el("img", { src: art(winner).portrait, alt: "" }),
       el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
       el("h1", [match.runoff && el("small", "決選ルーレット"), won ? "勝利" : "敗北"]),
     ]),
-    scorePanel(rival, match, game, reviewing),
+    scorePanel(rival, match, game, reviewing, voice),
     won && rival.reward && el("div.sv-prize", [
       game.flavorPackageArt(rival.reward, 19, { unit: "cqw", fallback: () => document.createDocumentFragment() }),
       el("div", [el("small", rival.name + "の得意な味を獲得！"), el("strong", FLAVORS[rival.reward])]),
@@ -485,10 +501,9 @@ function result(rival, match, prev, saved, game, still) {
       }, [el("i")]),
       el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "あと" + (100 - progress.xp % 100) + "でレベルアップ"),
     ]),
-    match.failed && retryGuide(match.failed, advice),
-    help && el("p.sv-help", [el("b", "再挑戦"), "針が", help === 2 ? "ぐっと" : "少し",
-      match.failed ? "遅く、炭も取りやすい" : "遅くなり、炭も取りやすい"]),
-    !match.failed && el("p.sv-tip", advice),
+    !won && (match.failed ? retryGuide(match.failed, advice) : rematchNote(rival, voice, game, advice)),
+    help && el("p.sv-help", [el("b", "再挑戦"), "針が", help === 2 ? "ぐっと" : "少し", "遅く、炭も取りやすい"]),
+    won && el("p.sv-tip", advice),
     !saved && el("small", "この端末では進行を保存できません"),
     el("footer", won ? [action(clear ? "おまけ" : "次の相手へ", proceed)] :
       [action("もう一回", () => battle(rival, true)),

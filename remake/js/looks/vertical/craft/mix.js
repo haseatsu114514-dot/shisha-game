@@ -92,7 +92,7 @@ function versusSummary(ctrl, spots, ok) {
         }
       }
       setFlag(empty, "hidden", total > 0);
-      setText(goal, total >= cap ? "入れ替えは先に－で減らす" : "配合の内訳");
+      setText(goal, total >= cap ? "先に－で減らす" : "配合の内訳");
       setText(target, "規定 " + cap + "g");
       setText(ok, disabled ? "あと" + (cap - total) + "gで決定できる" : "この配合で決定");
     },

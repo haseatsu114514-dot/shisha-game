@@ -11,6 +11,7 @@ import { titleRecord } from "./epithet.js";
 
 const mark = path => el("span", { "aria-hidden": "true",
   html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
+const loupe = () => mark("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6");
 
 export async function showCard(progress, onRestart, sound = () => {}, onTitle, onTrailer) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
@@ -54,7 +55,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
           el("button", { type: "button", "aria-haspopup": "dialog", onclick: e => inspectFlavor(id, e.currentTarget) }, [
             el("span.sv-tally-pack", [
               flavorPackageArt(id, 1, { unit: "em", fallback: () => el("i") }),
-              mark("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"),
+              loupe(),
             ]),
             el("span.sv-leaf-name", shortFlavor(id)), el("i.sv-amount"), el("b", grams[id] + "g"),
           ]),
@@ -181,7 +182,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     clearTimeout(restore);
     status.replaceChildren();
     share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = true;
-    selector.inert = preview.disabled = badge.disabled = true;
+    selector.inert = preview.disabled = badge.disabled = inspect.disabled = photo.disabled = true;
     try {
       const options = { filename: exportFilename("suien-vs"), text };
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
@@ -200,12 +201,49 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
       notify("画像を書き出せませんでした。もう一度お試しください");
     } finally {
       share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = false;
-      selector.inert = preview.disabled = badge.disabled = false;
+      selector.inert = preview.disabled = badge.disabled = inspect.disabled = photo.disabled = false;
     }
   }
   save.onclick = () => exportCard(false);
   share.onclick = () => exportCard(true);
-  section.append(el("div.sv-preview", [canvas, status]), selector, el("div.sv-export", [save, share, copy]),
+  // 拡大中は印刷済みの絵をそのまま見せ、元の画像と絵柄選択は保つ。
+  function enlarge(event) {
+    const print = canvas.cloneNode();
+    const context = print.getContext("2d");
+    if (!context) return;
+    context.drawImage(canvas, 0, 0);
+    sound("cursor");
+    const frame = el("div.sv-print-frame", { role: "group", "aria-label": "記念カード" }, [print]);
+    const toggle = el("button.sv-go", { type: "button", onclick() {
+      sound("cursor");
+      zoom(!frame.hasAttribute("data-detail"));
+    } });
+    function zoom(detail, x = .5, y = .5) {
+      frame.toggleAttribute("data-detail", detail);
+      frame.tabIndex = detail ? 0 : -1;
+      toggle.replaceChildren(...(detail ? ["全体を表示"] : [loupe(), "拡大"]));
+      if (!detail) return;
+      frame.scrollLeft = frame.scrollWidth * x - frame.clientWidth / 2;
+      frame.scrollTop = frame.scrollHeight * y - frame.clientHeight / 2;
+    }
+    openSheet(event.currentTarget, el("div.sv-card-zoom", {
+      role: "dialog", "aria-label": "記念カードの拡大", "aria-modal": "true",
+    }, [frame, toggle]));
+    // 小窓はまず全体を見せる。十分な幅で表示していた時は触れた場所を拡大。
+    const rect = canvas.getBoundingClientRect();
+    const detail = rect.width > print.clientWidth * .85;
+    if (event.currentTarget.contains(canvas) && event.detail) {
+      zoom(detail, (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+    } else zoom(detail);
+  }
+  const inspect = el("button.sv-enlarge", { type: "button", onclick: enlarge,
+    "aria-label": "記念カードを拡大", "aria-haspopup": "dialog" }, [loupe()]);
+  const photo = el("button.sv-photo", { type: "button", onclick: enlarge, "aria-haspopup": "dialog",
+    "aria-label": "拡大　" + canvas.getAttribute("aria-label") }, [canvas]);
+  section.append(el("div.sv-album", [
+    el("div.sv-preview", [photo, status]),
+    el("div.sv-editions", [selector, inspect]),
+  ]), el("div.sv-export", [save, share, copy]),
     el("div.sv-card-tools", [home, preview, restart]));
   return section;
 }

@@ -2,6 +2,10 @@
 // 追加するときは店の配列に一人加える。顔アイコンと会話立ち絵は本編と共用。
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 
+// 選択画面と記念カードは、会話でも見せる表情をそろえる。
+const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink" };
+export const selectionPortrait = id => `img/sprites/character_variants/new/handdrawn/${id}/chr_${id}_${expressions[id]}.webp`;
+
 const visitors = {
   naru: [
     {

@@ -201,18 +201,44 @@ function actor(speaker, face, rival) {
 
 // 本編の設定や既読・セーブには触れず、LOGはこの店で読んだ行だけ。速度はページを閉じるまで保持。
 const speed = { text: 1, auto: 1 };
-function speedSetting(label, key) {
+const typedCount = start => 1 + Math.floor((performance.now() - start) / [46, 26, 12][speed.text]);
+
+function speedSetting(label, key, preview) {
   const row = el("div.vs-speeds", { role: "group", "aria-label": label });
   ["ゆっくり", "ふつう", "はやい"].forEach((value, i) => row.append(el("button.vt-chip", {
     type: "button", text: value, "aria-pressed": String(speed[key] === i),
     onclick() {
       speed[key] = i;
       for (const button of row.children) button.setAttribute("aria-pressed", String(button === this));
+      preview?.();
     },
   })));
   return el("div.vs-speed-setting", [
     el("b", [el("i", { html: icon(key === "text" ? "speed" : "auto") }), label]), row,
   ]);
+}
+
+// 表示中のページだけで試す。未表示の文字の幅も残し、途中で改行位置やボタンが動かないようにする。
+function speedSample(line) {
+  const shown = el("span", line);
+  const rest = el("span", { style: { visibility: "hidden" } });
+  let animation;
+  const stop = () => cancelAnimationFrame(animation);
+  function preview() {
+    stop();
+    const start = performance.now();
+    function tick() {
+      const n = typedCount(start);
+      shown.textContent = line.slice(0, n);
+      rest.textContent = line.slice(n);
+      if (n < line.length) animation = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  const button = el("button.vs-sample", { type: "button", onclick: preview, "aria-label": "試し読み　" + line }, [
+    el("b", [el("i", { html: icon("auto") }), "試し読み"]), el("span", [shown, rest]),
+  ]);
+  return { button, preview, stop };
 }
 
 // 札を開いたときだけ顔を読む。常連は会話と同じシルエットを使う。
@@ -227,17 +253,19 @@ function logLine({ name, line, speaker, silhouette }) {
   ]);
 }
 
-function showSheet(frame, log, resume) {
+function showSheet(frame, log, resume, line) {
   const title = log ? "会話ログ" : "会話の設定";
+  const sample = log ? null : speedSample(line);
   const rows = el("div.vt-rows", log
     ? log.map(logLine)
-    : [speedSetting("文字速度", "text"), speedSetting("AUTOの速度", "auto")]);
+    : [sample.button, speedSetting("文字速度", "text", sample.preview), speedSetting("AUTOの速度", "auto")]);
   const sheet = el("dialog.vt-sheet", { "aria-label": title }, [
     el("header", [el("i", { html: icon(log ? "log" : "gear") }), el("span", title),
       el("button", { onclick: () => sheet.close() }, [el("i", { html: icon("close") }), "閉じる"])]), rows,
   ]);
   let observer;
   sheet.onclose = () => {
+    sample?.stop();
     observer?.disconnect();
     sheet.remove();
     // 閉じた直後の Enter で同じ小窓を開き直さず、続きを読めるようにする。
@@ -246,19 +274,43 @@ function showSheet(frame, log, resume) {
   };
   frame.root.append(sheet);
   sheet.showModal();
+  if (sample && !matchMedia("(prefers-reduced-motion: reduce)").matches) sample.preview();
   if (log) {
-    // 全画面解除などで高さが変わっても最新行を保つ。読み返している時は追従しない。
+    // 末尾から丸ごと入る発言を数え、上端が顔と話者名から始まる高さにする。
     let follow = true;
+    const onScroll = () => {
+      follow = rows.scrollHeight - rows.scrollTop - rows.clientHeight < 2;
+      sheet.toggleAttribute("data-earlier", rows.scrollTop > 1);
+    };
     const fit = () => {
-      if (follow) rows.scrollTop = rows.scrollHeight;
-      rows.tabIndex = rows.scrollHeight > rows.clientHeight ? 0 : -1;
+      const saved = rows.scrollTop;
+      rows.style.maxHeight = "";
+      let latest = rows.scrollHeight;
+      if (rows.scrollHeight > rows.clientHeight) {
+        const area = rows.getBoundingClientRect();
+        const last = rows.lastElementChild.getBoundingClientRect();
+        const bottom = last.bottom + parseFloat(getComputedStyle(rows).paddingBottom);
+        const first = [...rows.children].find(line => bottom - line.getBoundingClientRect().top <= area.height);
+        if (first) {
+          rows.style.maxHeight = Math.ceil(bottom - first.getBoundingClientRect().top) + "px";
+        } else {
+          // 一人分でも収まらない長文は、名前から下へ読めるようにする。
+          latest = rows.scrollTop + last.top - area.top;
+        }
+      }
+      rows.scrollTop = follow ? latest : saved;
+      const scrollable = rows.scrollHeight > rows.clientHeight;
+      const needsFocus = scrollable && rows.tabIndex < 0;
+      rows.tabIndex = scrollable ? 0 : -1;
+      if (needsFocus) rows.focus({ preventScroll: true });
+      onScroll();
     };
     fit();
-    if (rows.tabIndex === 0) rows.focus({ preventScroll: true });
-    rows.onscroll = () => { follow = rows.scrollHeight - rows.scrollTop - rows.clientHeight < 2; };
+    rows.onscroll = onScroll;
     if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(fit);
-      observer.observe(rows);
+      observer.observe(frame.root);
+      for (const line of rows.children) observer.observe(line);
     }
   }
 }
@@ -310,7 +362,7 @@ async function play(rival, lines, ready) {
     }
     complete();
     clearTimeout(timer);
-    showSheet(frame, id === "vn-log" ? log : null, schedule);
+    showSheet(frame, id === "vn-log" ? log : null, schedule, text.textContent);
   }
   function schedule() {
     clearTimeout(timer);
@@ -367,7 +419,7 @@ async function play(rival, lines, ready) {
     next.hidden = true;
     const start = performance.now();
     function tick() {
-      const shown = 1 + Math.floor((performance.now() - start) / [46, 26, 12][speed.text]);
+      const shown = typedCount(start);
       if (shown >= length) return complete();
       write(html, shown);
       typing = requestAnimationFrame(tick);

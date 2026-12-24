@@ -79,13 +79,22 @@
   padding: 4cqw;
 }
 .sv-plain-card strong { color: var(--yellow); font-size: 6cqw; }
+.sv-album {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  max-height: calc(96cqw + max(44px, 6.45cqh) + 1.65cqh);
+  margin-top: auto;
+  gap: max(12px, 1.65cqh);
+}
 .sv-preview {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   max-height: 93cqw;
   margin-inline: -1.5cqw;
   position: relative;
-  margin-top: auto;
   display: grid;
   container-type: size;
   place-items: center;
@@ -94,8 +103,55 @@
   display: block;
   width: 100cqmin;
   height: 100cqmin;
-  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--night), 1cqw 1.4cqw 0 4px var(--night);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--night), 3px 4px 0 4px var(--night);
 }
+#versus .sv-photo { cursor: zoom-in; }
+#versus .sv-photo:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.sv-editions {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+}
+#versus .sv-enlarge {
+  display: grid;
+  place-content: center;
+  height: max(44px, 6.45cqh);
+  width: max(44px, 12cqw);
+  color: var(--foil);
+  background: #20103b;
+  border-bottom: 2px solid #a16de4;
+  clip-path: var(--menu-cut);
+}
+.sv-enlarge svg { width: 24px; height: 24px; }
+.sv-card-zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr));
+  gap: max(9px, 2cqh) 2cqw;
+  padding: max(env(safe-area-inset-top), 2cqh) 2cqw max(env(safe-area-inset-bottom), 2cqh);
+  background: #130920;
+}
+.sv-print-frame {
+  grid-column: 1 / -1;
+  container-type: size;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+.sv-print-frame canvas {
+  flex: none;
+  margin: auto;
+  width: 100cqmin;
+  height: 100cqmin;
+}
+.sv-print-frame[data-detail] canvas { width: 160cqw; height: 160cqw; }
+.sv-print-frame:focus-visible { outline: 2px solid var(--foil); }
+#versus .sv-card-zoom .sv-back { grid-area: 2 / 1; }
+#versus .sv-card-zoom .sv-go { display: flex; align-items: center; justify-content: center; gap: .4em; }
+#versus .sv-card-zoom .sv-go::after { content: none; }
 .sv-designs, .sv-export, .sv-card-tools {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -109,8 +165,8 @@
   letter-spacing: 0;
 }
 .sv-designs {
+  flex: 1;
   gap: 1cqw;
-  margin-top: 1.8cqw;
 }
 #versus .sv-designs button {
   position: relative;
@@ -400,9 +456,24 @@
   #versus section.sv-card { gap: .65cqh; padding-top: max(env(safe-area-inset-top), 1cqh); }
   .sv-card header { margin-bottom: 4px; padding-block: 0; }
   .sv-card-tools { padding-top: .35cqh; }
-  .sv-designs { margin-top: 2.1cqw; }
+  .sv-album { gap: 10px; }
+}
+/* Xの上下バーで画面が短いときは、カードの横に見本を綴じる。 */
+@media (height < 560px) and (aspect-ratio > 5/8) {
+  :root[data-vs-size="x"] #versus:has(> .sv-card):not(:has(.sv-record)) {
+    --vt-width: min(100vw, calc(.82 * var(--sv-height)));
+  }
+}
+@container versus (height < 560px) and (aspect-ratio > 5/8) {
+  .sv-album { flex-direction: row; margin: 3px -2cqw 6px; gap: 11px; }
+  .sv-preview { margin: 0; }
+  .sv-editions, .sv-designs { display: flex; flex-direction: column; gap: 2px; }
+  .sv-editions { align-self: center; width: max(49px, 16cqw); }
+  .sv-designs, #versus .sv-enlarge { width: 100%; }
 }
 @container versus (height < 560px) {
+  #versus .sv-card .sv-designs button { flex-direction: column; width: 100%; font-size: 12px; gap: .1em; }
+  #versus .sv-card h1 { font-size: min(8.8cqw, 5.9cqh); }
   .sv-card h1 img { width: 1.6em; }
   #versus .sv-earned { font-size: max(11px, 4cqw); }
   .sv-earned span:first-child { display: none; }
