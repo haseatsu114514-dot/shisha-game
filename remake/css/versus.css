@@ -63,52 +63,107 @@
   overflow: hidden;
   width: 100%;
   height: 100%;
-  background: linear-gradient(165deg, #0000 30%, #041227 87%), url("../img/ui/character_intros/graphic/bg_hajime.webp") 25% 20% / auto 100%;
+  background: var(--screentone), var(--burst);
   font-family: "Suien Title", var(--font);
   outline: none;
+  --foot: max(1.3cqh, env(safe-area-inset-bottom));
+  --start: max(10.2cqh, calc(var(--foot) + 49px));
+  --tag: calc(var(--start) + 10.2cqh);
 }
 .sv-title::before, .sv-title::after { position: absolute; content: ""; inset: 0; }
 .sv-title::before {
-  background: repeating-linear-gradient(123deg, transparent 0 6px, #0002 6px 9px), var(--red);
-  clip-path: polygon(0 72%, 100% 35%, 70% 49%, 100% 41%, 100% 60%, 0 87%, 24% 78%, 0 83%);
+  background: var(--menu-smoke) 47% 72% / 162% 84% no-repeat;
+}
+.sv-title::after {
+  top: calc(100% - var(--tag) - 5cqh);
+  background: linear-gradient(115deg, var(--night) 54%, #351661 54.2% 60%, transparent 60.2% 73%, #281343 73.1%),
+    var(--vt-halftone), var(--violet);
+  clip-path: polygon(0 16%,100% 0,100% 100%,0 100%);
+}
+.sv-display {
+  position: absolute;
+  inset: max(19%, env(safe-area-inset-top)) 0 calc(var(--tag) + 2%);
+  isolation: isolate;
 }
 .sv-sun {
   position: absolute;
-  width: 93%;
+  width: min(90%, 45cqh);
   aspect-ratio: 1;
-  top: min(11%, max(5%, calc(75% - 69cqw)));
-  left: 4%;
-  border: 1.6cqw solid #fff2b1;
+  left: 50%;
+  top: 49%;
+  translate: -50% -50%;
+  background: var(--menu-mark), #ffea8f;
   border-radius: 50%;
-  box-shadow: 0 0 0 1.2cqw #11223a, 0 0 0 1.5cqw #ffe0a2;
-  background: radial-gradient(#ffe09a 20%, transparent 28%) 0 0/6px 6px, #fff4d3;
+  border: 1.4cqw solid #fff6ce;
+  box-shadow: 0 0 0 1.2cqw #ffb032, 0 0 0 1.5cqw #fffdeb;
 }
-.sv-hero {
-  width: min(142cqw, 71cqh);
+/* 本編の提供台と同じ正射影（rigProjection("pro")、ファンネルと保温系の組み合わせ）。 */
+.sv-rig {
   position: absolute;
-  left: 45%;
-  transform: translateX(-50%);
-  bottom: 25%;
-  filter: drop-shadow(4px 1px 0 #182f55);
+  left: 50%;
+  translate: -50%;
+  height: 90%;
+  bottom: 0;
+  aspect-ratio: .632;
+  rotate: 7deg;
+  filter: drop-shadow(-.65cqw -.35cqw white) drop-shadow(.65cqw .45cqw white) drop-shadow(1.55cqw 1.45cqw #32115d);
 }
-.sv-title::after {
-  background: linear-gradient(transparent 52%, #03152b55 65%, #041327 75%),
-    url("../img/ui/character_intros/graphic/bg_hajime.webp") 0 100% / auto 34% no-repeat;
-  mask-image: linear-gradient(transparent 60%, black 73%);
+.sv-rig img { position: absolute; width: 100%; left: 0; top: 0; }
+.sv-rig img + img {
+  height: 28.29%;
+  width: auto;
+  left: 50%;
+  top: 10.72%;
+  transform: translate(-50%, -50%);
 }
+.sv-rig img:last-child { height: 23.76%; translate: 0 -9.63%; }
+.sv-pack {
+  position: absolute;
+  width: min(38cqw,19cqh);
+  filter: drop-shadow(-.6cqw -.5cqw white) drop-shadow(.6cqw .5cqw white) drop-shadow(1.2cqw 1cqw #32115d);
+}
+.sv-peach { left: -2%; bottom: 29%; rotate: -18deg; }
+.sv-lemon { left: 6%; bottom: 8%; rotate: -9deg; }
+.sv-berry { right: -1%; bottom: 11%; rotate: 17deg; }
+.sv-display::before {
+  content: "";
+  position: absolute;
+  width: 35%;
+  height: 38%;
+  left: 23%;
+  top: 0;
+  background: var(--vt-smoke-mark) center / contain no-repeat;
+  filter: brightness(3) drop-shadow(.5cqw .8cqw #ffc552);
+  transform: rotate(45deg);
+  opacity: .85;
+}
+.sv-display::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  left: 74%;
+  height: 9cqw;
+  width: 8cqw;
+  background: white;
+  clip-path: polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-display::after { animation: sv-glint 2.6s ease-in-out infinite; }
+}
+@keyframes sv-glint { 0%, 55%, 100% { scale: .45; } 78% { scale: 1; rotate: 20deg; } }
 .sv-title-mark {
   position: absolute;
-  z-index: 1;
-  left: 6%;
-  bottom: 24%;
-  width: 88%;
+  left: 50%;
+  translate: -50%;
+  top: max(2.8%, env(safe-area-inset-top));
+  width: min(88cqw,42cqh);
   transform: rotate(-8deg) skew(-10deg);
   text-align: left;
-  filter: drop-shadow(0 .8cqw #070913) drop-shadow(0 .2cqw #fff3c9);
+  filter: drop-shadow(0 .8cqw #240833) drop-shadow(0 .35cqw #fff3c9);
 }
 .sv-title-mark ruby {
   color: #fff7db;
-  font-size: 29cqw;
+  font-size: min(29cqw,13.85cqh);
   font-weight: 900;
   line-height: 1.1;
   letter-spacing: -.095em;
@@ -117,7 +172,7 @@
   text-shadow: 0 .038em #ffd375, 0 .08em #a40b35;
 }
 .sv-title-mark rt {
-  font-size: 5.5cqw;
+  font-size: min(5.5cqw,2.62cqh);
   letter-spacing: .4em;
   color: var(--yellow);
   text-shadow: none;
@@ -125,34 +180,49 @@
   paint-order: stroke;
 }
 .sv-title-mark img { position: absolute; width: 65%; right: -8%; bottom: -23%; transform: skew(9deg); }
-.sv-start {
+.sv-catch, .sv-start {
+  position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: absolute;
-  inset: auto 0 max(12%, calc(env(safe-area-inset-bottom) + 50px));
-  font-size: 5.5cqw;
-  letter-spacing: .12em;
-  font-weight: 900;
   z-index: 1;
-  text-shadow: 0 2px #061735, 0 0 2cqw #87d8ff88;
+  color: var(--night);
+  font-weight: 900;
+}
+.sv-catch {
+  bottom: var(--tag);
+  left: 11%;
+  right: 11%;
+  padding: .26em 0;
+  font-size: 5.65cqw;
+  letter-spacing: .07em;
+  transform: rotate(-4deg);
+  background: var(--menu-mark), var(--paper);
+  clip-path: polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);
+}
+.sv-start {
+  bottom: var(--start);
+  left: 7%;
+  right: 7%;
+  height: 8.2cqh;
+  font: italic 900 5.9cqw/1 "DejaVu Sans",var(--font);
+  letter-spacing: .035em;
+  background: var(--yellow);
+  border-bottom: .9cqw solid #ffac29;
+  clip-path: var(--menu-cut);
 }
 .sv-start small {
   font: 900 max(13px,4cqw)/1.35 var(--font);
   letter-spacing: 0;
-  color: var(--yellow);
   margin-left: .85em;
 }
-.sv-start::before, .sv-start::after {
+.sv-start::after {
   content: "";
-  width: 12cqw;
-  height: .65em;
-  margin: 0 3cqw;
-  background: currentColor;
-  color: var(--yellow);
-  clip-path: polygon(0 44%, 72% 44%, 72% 0, 100% 50%, 72% 100%, 72% 56%, 0 56%);
+  position: absolute;
+  right: 7%;
+  border: .35em solid transparent;
+  border-left: .56em solid var(--night);
 }
-.sv-start::after { scale: -1 1; }
 
 /* 4店を2行2列に並べ、上下左右で選ぶ。勝負の丸ボタンと十字キーは本編と同じ面・押し込み。 */
 .sv-select header, .sv-exp { display: flex; align-items: center; justify-content: space-between; }
@@ -609,7 +679,7 @@
 .sv-result footer { display: grid; gap: 1cqh; }
 @media (prefers-reduced-motion: no-preference) {
   .sv-title-mark, .sv-winner h1 { animation: sv-stamp .34s ease-out; }
-  .sv-start { animation: sv-pulse 1.5s ease-in-out infinite alternate; }
+  .sv-start::after { animation: sv-pulse .72s ease-in-out infinite alternate; }
   .sv-rival[aria-pressed="true"]::after { animation: sv-cursor .6s steps(2) infinite alternate; }
   .sv-cleared.latest { animation: sv-stamp .34s .18s ease-out backwards; }
   .is-final::before { animation: sv-dim .36s .35s ease-out backwards; }
@@ -621,7 +691,7 @@
 }
 @keyframes sv-dim { from { opacity: 0; } }
 @keyframes sv-stamp { from { scale: 1.45; opacity: .4; } 65% { scale: .95; } }
-@keyframes sv-pulse { to { opacity: .82; } }
+@keyframes sv-pulse { to { translate: 22%; } }
 @keyframes sv-appear { from { translate: 0 -3cqw; opacity: 0; } }
 /* 裏で縦の作業台が起動しても、空のパッドに操作・フォーカスを渡さない。 */
 .versus:has(#versus:not([hidden])) :is(.vt-shell, #viewport) { visibility: hidden; }
@@ -636,18 +706,18 @@
   align-items: center;
   justify-content: center;
   font-size: max(13px,3.5cqw);
-  color: #c0d5e7;
+  color: #f7f0ff;
 }
-.sv-size span { padding-right: 1em; }
+
 #versus .sv-size button {
   isolation: isolate;
-  min-width: 5em;
+  min-width: 23cqw;
   min-height: 44px;
   margin-left: 2px;
   position: relative;
   font-size: max(14px,3.7cqw);
   font-weight: 900;
-  color: #c0d5e7;
+  color: #f7f0ff;
 }
 .sv-size button::before {
   content: "";
@@ -655,14 +725,60 @@
   z-index: -1;
   inset: 6px 0;
   transform: skew(-12deg);
-  background: #142847;
-  border-block: 1px solid #7994b7;
+  background: var(--violet);
+  border-block: 1px solid #bd91ff;
 }
 #versus .sv-size button[aria-pressed="true"] { color: var(--night); }
 .sv-size button[aria-pressed="true"]::before {
   background: var(--yellow);
   border-color: #fff2b8 #ffad28 #e18217;
 }
+
+#versus .sv-size .sv-full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  min-width: 33cqw;
+  padding-inline: 2cqw;
+  margin-left: 4cqw;
+}
+.sv-full svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.5; }
+#versus .sv-full[aria-haspopup="dialog"] svg { display: none; }
+.sv-size .sv-full::before { background: var(--night); border-color: #be9fff; }
+#versus .sv-size .sv-full[hidden] { display: none; }
+.sv-browser {
+  width: min(90vw, 390px);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 1.25em;
+  background: #fffef9;
+  color: #211236;
+  font: 700 15px/1.6 var(--font);
+  border: 3px solid #6032b5;
+  box-shadow: 5px 6px #211236;
+}
+.sv-browser::backdrop { background: #170a2cc4; }
+.sv-browser h2 { font-size: 1.24em; margin: 0; color: #6032b5; }
+.sv-browser p { margin: .6em 0; }
+.sv-browser p:last-of-type { font-size: .85em; }
+.sv-browser :is(a, button, input) {
+  display: block;
+  width: 100%;
+  margin-top: .55em;
+  padding: .55em;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  background: #eee5ff;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.sv-browser a { background: #ffe477; }
+.sv-browser input[hidden] { display: none; }
+.sv-browser input { user-select: text; }
+.sv-browser form button { background: #6032b5; color: white; }
 
 /* 店ごとの内装の上で、組み上がった器と熱の違いを見比べる。 */
 .versus:not(:has(.sv-title)) #build-tag { display: none; }

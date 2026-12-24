@@ -48,7 +48,7 @@ function resumeLabel() {
   const start = title.querySelector(".sv-start");
   start.textContent = label;
   if (!clear && progress.xp) start.append(el("small", "撃破 " + progress.defeated.length + " / " + RIVALS.length));
-  title.setAttribute("aria-label", "水煙VS　" + start.textContent);
+  title.setAttribute("aria-label", "水煙VS　" + title.querySelector(".sv-catch").textContent + "　" + start.textContent);
 }
 resumeLabel();
 window.addEventListener("storage", resumeLabel);
