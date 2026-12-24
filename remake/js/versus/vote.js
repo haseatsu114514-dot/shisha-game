@@ -48,6 +48,7 @@ export function voteBroadcast(rival, match) {
         // 最後の投票先と勝者が違う場合や、同票のときに片方だけ光らせない。
         dialog.dataset.pick = side;
         const headline = runoff ? "同票" : won ? "勝利" : "敗北";
+        const held = ballots.filter(vote => !vote.winner).length;
         const tally = (id, votes) => el("div", { role: "img", "aria-label": name(id) + " " + votes + "票" }, [
           el("b", String(votes)), el("span", name(id)),
         ]);
@@ -57,6 +58,7 @@ export function voteBroadcast(rival, match) {
             el("strong", headline),
             el("div.sv-vote-total", [
               tally("hajime", playerVotes), el("i", { "aria-hidden": "true" }), tally(rival.id, rivalVotes),
+              held > 0 && el("small.sv-vote-hold", "見送り " + held + "票"),
             ]),
           ]),
         ]);

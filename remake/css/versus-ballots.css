@@ -304,13 +304,14 @@
   text-shadow: .025em .065em #da1247, .04em .11em #200730;
 }
 .sv-vote-total {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 11cqw 1fr;
   margin-top: min(5.5cqw,3cqh);
   align-items: start;
 }
 .sv-vote-total div { --color: var(--p1); }
-.sv-vote-total div:last-child { --color: var(--p2); }
+.sv-vote-total div:last-of-type { --color: var(--p2); }
 .sv-vote-total b {
   display: block;
   font: italic 900 min(20cqw,10.8cqh)/1 "DejaVu Sans",sans-serif;
@@ -335,7 +336,17 @@
   font-size: max(12px,4.8cqw);
   clip-path: polygon(0 0,100% 0,94% 100%,0 100%);
 }
-.sv-vote-total div:last-child span { clip-path: polygon(6% 0,100% 0,100% 100%,0 100%); }
+.sv-vote-total div:last-of-type span { clip-path: polygon(6% 0,100% 0,100% 100%,0 100%); }
+/* 見送りは得票と同じ段の中央へ。票の有無で両者の位置は変えない。 */
+.sv-vote-total:has(.sv-vote-hold) i { margin-top: min(7.3cqw,3.8cqh); }
+.sv-vote-hold {
+  position: absolute;
+  top: min(12.6cqw,7cqh);
+  left: 50%;
+  translate: -50%;
+  font-size: max(13px,4.4cqw);
+  text-shadow: 0 .1em var(--ink);
+}
 @media (prefers-reduced-motion: no-preference) {
   .sv-ballots .ballot-cell.available { animation: sv-mint .55s ease-out; }
   .sv-ballots .ballot-comment:not(.pending) .ballot-glass { animation: vt-ballot-rise .24s ease-out; }
