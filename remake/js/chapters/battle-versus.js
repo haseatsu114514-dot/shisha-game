@@ -196,7 +196,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
   const duel = ids.length === 2 ? ids : null;
-  // 専用曲は150 BPM。16分音符（100ms）を単位に、顔合わせ、紋章、最後の和音へつなぐ。
+  // 大会曲の150 BPMを基準にした演出。一対一も同じ8秒で、立ち絵は5.8秒に合わせる。
   const title = chapter && tournamentTitle(chapter);
   const reveal = 800, gate = 3900, impact = 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
