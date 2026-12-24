@@ -5,7 +5,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 import { FINAL, RIVALS, FLAVORS, shortFlavor, freshProgress, loadProgress, saveProgress, level, levelGain,
-  nextOpponent, completeMatch } from "./rules.js";
+  nextOpponent, completeMatch, SSS_SCORE } from "./rules.js";
 
 const root = document.getElementById("versus");
 let progress = loadProgress();
@@ -223,14 +223,17 @@ async function battle(rival, retry = false) {
 }
 
 function result(rival, match, prev, saved) {
-  const { won, runoff, score, playerVotes, rivalVotes, burnt } = match;
+  const { won, runoff, score, grade, playerVotes, rivalVotes, burnt } = match;
   const next = nextOpponent(progress);
   const up = level(prev) < level(progress.xp);
+  const favorites = rival.judges.filter(guest => guest.flavor);
+  const matched = favorites.every(guest => match.mix[guest.flavor] >= 2);
   const hint = won ? (!next ? "最後の一台をカードに残そう" : next.id === FINAL.id
     ? "最後の相手が現れた！　4人の味を持っていこう" : hasFlavor(next)
       ? [next.name + "の店では", el("span", shortFlavor(next.weakness) + "を2g以上入れてみよう")]
       : "次は別の店の常連の話を聞いてみよう")
-    : burnt ? "次は温度を上げすぎず、虹の中を狙おう" : rival.id === FINAL.id
+    : burnt ? "次は温度を上げすぎず、虹の中を狙おう"
+    : matched ? "味は合ってる！ 炭は白く光った瞬間に、吸い出しは虹を狙おう" : rival.id === FINAL.id
       ? "4人からもらった味を、それぞれ2g以上入れよう" : hasFlavor(rival)
         ? shortFlavor(rival.weakness) + "を2g以上。あとは作り手の腕しだい" : rival.judges[2].preference + "が得意な店に挑むのも手だ";
   const winner = won ? "hajime" : rival.id;
@@ -241,7 +244,14 @@ function result(rival, match, prev, saved) {
     el("div.sv-score", [
       el("span", "はじめ"), el("b", playerVotes + " − " + rivalVotes), el("span", rival.name),
     ]),
-    el("p.sv-quality", (runoff ? "決選ルーレット　／　" : "") + (burnt ? "焦げてしまった…" : "一台の出来　" + Number(score.toFixed(1)) + "点")),
+    el("div.sv-quality", [
+      runoff && el("small", "決選ルーレット"),
+      burnt ? "焦げてしまった…" : el("span", [
+        "一台の出来　", el("b", Number(score.toFixed(1)) + "点"),
+        grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
+      ]),
+      !burnt && el("img", { src: `img/ui/craft-rank/rank-${grade}.webp`, alt: "ランク " + grade }),
+    ]),
     won && el("strong.sv-prize", rival.reward
       ? [FLAVORS[rival.reward], el("span", "を手に入れた！")] : "全員撃破！"),
     el("div.sv-exp", [
