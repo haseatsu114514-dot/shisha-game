@@ -9,6 +9,16 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-24 ココタンをトングうさぎに差し替える（CCT01〜03）
+
+オーナー「このB2でいく　スロットとか立ち絵とか差し替え必要なとこは直して　口調はまたどうするか考えるからイシューへ」。候補は `asset_sources/portraits/cocotan-usagi-20261223/`、採用した絵は `asset_sources/portraits/cocotan-usagi/`。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| CCT01 | ✅ 本PR | **見た目をB2「片耳たれ・丸い目」へ** → ツッパリ版（リーゼント・赤サングラス）をやめ、炭ばさみの耳が生えた角炭のうさぎにした。耳にピンクは使わない。立ち絵9表情、登場カットイン、スロットの図柄・ランプ・初回説明・スロノート・リーチ、顔アイコン、LIME、ロード漫画3話、プリクラの柄、ドット絵、公式サイトを差し替えた |
+| CCT02 | ✅ 本PR | **残っていた旧名** → 公式サイト・ガムシナモンの説明・審査員向け資料の「パッキー」を「ココタン」にした |
+| CCT03 | 📥 決定待ち（#6055） | **口調** → 今回は変えていない。「オレ」「〜だぜッ！」のままにするかを #6055 で決める |
+
 ## 2026-12-24 本編から「去年の大会」を無くす（APL01）
 
 オーナー「去年の大会って設定は無くす 本編から そもそもあんまり大事じゃないし」

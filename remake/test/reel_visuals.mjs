@@ -181,9 +181,9 @@ try {
   for (const id of ["seven", "bar"]) {
     check(getComputedStyle(document.querySelector(`.sym-${id}`)).backgroundImage.includes("symbols-premium.webp"), `${id}の新しい図柄が反映されていない`);
   }
-  hotFace.src = "img/sprites/characters/pakki/chr_pakki_excited.webp";
+  hotFace.src = "img/ui/pakki-slot/symbol-cocotan.webp";
   await hotFace.decode();
-  check(hotFace.naturalWidth === 896 && hotFace.naturalHeight === 1200, "ココタン図柄の切り出し元の寸法が変わった");
+  check(hotFace.naturalWidth === 324 && hotFace.naturalHeight === 400, "ココタン図柄の元の寸法が変わった");
   checkReelSymbols(smallReels());
   for (const node of document.querySelectorAll(".sym")) {
     const art = node.getBoundingClientRect(), cell = node.parentElement.getBoundingClientRect();
