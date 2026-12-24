@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#421b80">
   <meta name="suien-build" content="dev" data-built="">
-  <title>水煙VS｜シーシャバーサス</title>
-  <meta property="og:title" content="水煙VS｜シーシャバーサス">
+  <title>水煙VS（シーシャバーサス）</title>
+  <meta property="og:title" content="水煙VS（シーシャバーサス）">
   <meta property="og:description" content="シーシャ屋の店主4人と一台勝負。常連のひとことを頼りに、あの店の味を持ち込もう。">
   <meta property="og:image" content="https://haseatsu114514-dot.github.io/shisha-game/remake/img/ui/character_intros/graphic/bg_hajime.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -65,6 +65,9 @@
       <img src="img/ui/served/tanukish_lid.webp" alt="">
     </span>
   </template>
+  <template id="poster-coals">
+    <span class="sv-embers"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </template>
   <template id="poster-fruit">
     <img class="sv-pack sv-peach" src="img/shop/af-master/peach.webp" alt="">
     <img class="sv-pack sv-lemon" src="img/shop/af-master/lemon.webp" alt="">
@@ -92,22 +95,37 @@
     </span>
   </template>
   <main id="versus">
-    <button type="button" class="sv-title" aria-label="水煙VS　シーシャを作って勝負！　スタート">
+    <button type="button" class="sv-title" aria-label="水煙VS（シーシャバーサス）　シーシャを作って勝負！　スタート">
       <span class="sv-display" aria-hidden="true"></span>
-      <img class="sv-title-mark" src="img/ui/versus/logo.svg" alt="水煙VS　シーシャバーサス" fetchpriority="high">
+      <span class="sv-title-mark">
+        <img src="img/ui/versus/logo.svg" alt="水煙VS（シーシャバーサス）" fetchpriority="high">
+      </span>
       <span class="sv-catch">シーシャを作って勝負！</span>
       <span class="sv-start">TAP TO START</span>
     </button>
-    <div class="sv-size" role="group" aria-label="表示サイズ">
-      <button type="button" data-size="x" aria-pressed="true">X用</button>
-      <button type="button" data-size="normal" aria-pressed="false">通常</button>
+    <div class="sv-size">
+      <button type="button" class="sv-settings" aria-label="表示設定" aria-haspopup="dialog" title="表示設定">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 2-.4 2.5-2.3 1.3-2.5-.7L2 9l1.9 1.8v2.4L2 15l2.3 3.9 2.5-.7 2.3 1.3.4 2.5h5l.4-2.5 2.3-1.3 2.5.7L22 15l-1.9-1.8v-2.4L22 9l-2.3-3.9-2.5.7-2.3-1.3-.4-2.5Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+      </button>
       <button type="button" class="sv-full" aria-haspopup="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
-        <span>全画面</span>
+        <span>全画面にする</span>
       </button>
     </div>
     <noscript>水煙VSを遊ぶには JavaScript が必要です。</noscript>
   </main>
+  <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
+    <h2 id="sv-sizing-title">表示設定</h2>
+    <button type="button" data-size="x" aria-pressed="true">
+      画面に合わせる
+      <small>Xなどのアプリ内で、見える範囲に収めます。</small>
+    </button>
+    <button type="button" data-size="normal" aria-pressed="false">
+      本編サイズ
+      <small>本編と同じ縦横比で表示します。</small>
+    </button>
+    <form method="dialog"><button>閉じる</button></form>
+  </dialog>
   <dialog class="sv-browser" aria-labelledby="sv-browser-title">
     <h2 id="sv-browser-title">画面を広く使うには</h2>
     <p>ここでは全画面にできません。アプリの「…」からブラウザで開くか、URLをコピーしてください。</p>
@@ -137,18 +155,27 @@
       showPoster("rig");
       showPoster("fruit");
     } else {
-      titleButton.dataset.poster = poster === "table" ? "table" : "counter";
+      titleButton.dataset.poster = poster === "counter" ? "counter" : "table";
       titleButton.classList.add("sv-play");
       showPoster("play");
       showPoster("rig");
+      if (titleButton.dataset.poster === "table") {
+        display.querySelector(".sv-rig").prepend(document.getElementById("poster-coals").content);
+      }
       titleButton.querySelector(".sv-catch").textContent = "配合、炭焼き、吸い出し。シーシャを作って勝負！";
     }
 
     // ページの版を確認中でも、表示サイズだけはすぐ変えられるようにする。
-    const sizeButtons = document.querySelectorAll(".sv-size [data-size]");
+    const sizing = document.querySelector(".sv-sizing");
+    const sizeButtons = sizing.querySelectorAll("[data-size]");
+    document.querySelector(".sv-settings").onclick = () => {
+      sizing.showModal();
+      sizing.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    };
     for (const button of sizeButtons) button.addEventListener("click", () => {
       document.documentElement.dataset.vsSize = button.dataset.size;
       for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option === button));
+      sizing.close();
     });
     // 対応するブラウザでは、版の確認を待たずに最初のタップで全画面にする。
     // 自分で解除した人は、スタートを押しても全画面に戻さない。
@@ -162,7 +189,7 @@
     let autoExpand = !standalone;
     full.hidden = standalone;
     function updateFull() {
-      full.querySelector("span").textContent = expanded() ? "全画面解除" : supported ? "全画面" : "ブラウザで開く";
+      full.querySelector("span").textContent = expanded() ? "全画面を解除" : supported ? "全画面にする" : "ブラウザで開く";
       if (supported) full.setAttribute("aria-pressed", String(!!expanded()));
       else full.setAttribute("aria-haspopup", "dialog");
       if (expanded()) autoExpand = false;

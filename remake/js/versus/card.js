@@ -14,10 +14,11 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
   const summary = rows.map(r => r.name + formatFlavorCardGrams(r.grams)).join("、");
+  const title = "水煙VS（シーシャバーサス）";
   const time = formatPlayTime(progress.elapsedMs);
-  const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join(" → ");
+  const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join("→");
   const canvas = el("canvas", { width: 1080, height: 1080, role: "img",
-    "aria-label": "全員撃破　" + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
+    "aria-label": title + "　全員撃破　" + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
   const message = "左から撃破順";
   const status = el("p", { role: "status", text: message });
   const section = el("section.sv-card", [
@@ -77,8 +78,8 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle) {
   const save = el("button.sv-back", { type: "button" }, [mark("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"), "画像を保存"]);
   const share = el("button.sv-go", { type: "button" }, [mark("M12 15V3M7 8l5-5 5 5M6 12H4v9h16v-9h-2"), "Xに投稿"]);
   const text = buildShareText({
-    lead: ["全員撃破！" + (progress.elapsedMs == null ? "" : "　クリアタイム " + time), order,
-      "勝利の一台は " + summary].join("\n"),
+    lead: ["#" + title + "全員撃破！" + (progress.elapsedMs == null ? "" : " クリアタイム " + time),
+      order, "勝利の一台 " + summary].join("\n"),
     hashtag: "#水煙VS", url: new URL("versus.html", SHARE_GAME_URL).href,
   });
   // 画像しか渡せない端末でも、共有前に本文を用意できる。操作なしにクリップボードを上書きしない。

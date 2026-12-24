@@ -60,7 +60,7 @@ function resumeLabel() {
   const start = title.querySelector(".sv-start");
   start.textContent = label;
   if (!clear && progress.xp) start.append(el("small", "撃破 " + progress.defeated.length + " / " + RIVALS.length));
-  title.setAttribute("aria-label", "水煙VS　" + title.querySelector(".sv-catch").textContent + "　" + start.textContent);
+  title.setAttribute("aria-label", "水煙VS（シーシャバーサス）　" + title.querySelector(".sv-catch").textContent + "　" + start.textContent);
 }
 resumeLabel();
 window.addEventListener("storage", resumeLabel);
@@ -88,10 +88,9 @@ function resize() {
 }
 resize();
 window.visualViewport?.addEventListener("resize", resize);
-for (const button of root.querySelectorAll("[data-size]")) button.onclick = () => {
-  sound("cursor");
-  title.focus({ preventScroll: true });
-};
+document.querySelector(".sv-sizing").addEventListener("click", event => {
+  if (event.target.closest("[data-size]")) sound("cursor");
+});
 installPressFeel(root);
 
 let chatterTimer;

@@ -1,3 +1,4 @@
+.sv-title-mark img { display: block; width: 100%; }
 /* 4店の色と店主で、一台を囲む。 */
 .sv-title[data-poster="rivals"] .sv-display {
   inset-inline: 0;
@@ -333,20 +334,63 @@
   font-size: 5.6cqw;
 }
 #versus .sv-play[data-poster="table"] {
+  --pipe-height: min(152cqw, calc(var(--stage) * .925 - env(safe-area-inset-top)));
   background: linear-gradient(36deg, #39206b, #942a99 65%, #53217f);
 }
 .sv-play[data-poster="table"] .sv-scenes {
-  transform: rotate(9deg);
-  opacity: .44;
+  rotate: 9deg;
+  transform: none;
+  opacity: .47;
 }
 .sv-play[data-poster="table"] .sv-display::after {
-  background: linear-gradient(#180727ba,transparent 42%,#18072755 58%,#14091ffa 88%),
-    radial-gradient(ellipse at center, #ed9957 4%,transparent 73%);
+  background: radial-gradient(ellipse 48% 2.2% at 50% calc(var(--stage) * .962), #130920de 36%, transparent 94%),
+    linear-gradient(#180727aa,transparent 42%,#18072733 58%,#14091ffa 87%),
+    radial-gradient(ellipse at 52% 42%, #ffa352 3%,transparent 69%);
 }
 .sv-play[data-poster="table"] .sv-rig {
-  height: min(152cqw, calc(var(--stage) * .925 - env(safe-area-inset-top)));
+  height: var(--pipe-height);
 }
-.sv-play[data-poster="table"] .sv-title-mark { top: calc(var(--stage) * .553 - var(--mark-width) * .24); }
+/* 炭火のカウンター。火の位置を台に固定し、画面の高さが変わっても煙の根元を離さない。 */
+.sv-play[data-poster="table"] .sv-title-mark {
+  top: calc(var(--stage) * .529 - var(--mark-width) * .265);
+  filter: drop-shadow(0 1.1cqw .65cqw #2307298c);
+}
+.sv-play[data-poster="table"] .sv-display::before {
+  height: min(63cqw, 34cqh);
+  top: auto;
+  bottom: calc(100% - var(--stage) * .99 + var(--pipe-height) * .77);
+}
+.sv-embers {
+  position: absolute;
+  left: 50%;
+  top: -1.92%;
+  width: 15%;
+  height: 3.1%;
+  translate: -50%;
+  rotate: 13deg;
+}
+.sv-embers::before {
+  content: "";
+  position: absolute;
+  inset: -360% -155%;
+  background: radial-gradient(ellipse, #ffb339da, #ff642580 24%, transparent 68%);
+}
+.sv-play[data-poster="table"] .sv-rig::after {
+  content: "";
+  position: absolute;
+  inset: -1.92% 42.6% auto;
+  height: 2.42%;
+  rotate: 15deg;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 55% 98%, #ffcc68e0, #ff5a2699 44%, transparent 74%);
+}
+.sv-play[data-poster="table"] .sv-start {
+  background: linear-gradient(115deg, #fff48b, #ffe571 56%, #ffcd39);
+  border-top: 1px solid #fff6bf;
+  letter-spacing: .05em;
+}
+.sv-play[data-poster="table"]:active .sv-start { scale: .96; }
+
 
 @media (prefers-reduced-motion: no-preference) {
   .sv-play .sv-display::before {
@@ -355,3 +399,88 @@
   }
 }
 @keyframes sv-smoke { to { transform: scale(1.12) skewX(-7deg); opacity: .32; } }
+
+/* すぐ押せるまま一台に寄る。ロゴの着地後に照りを走らせ、待機中は炭と煙を動かす。 */
+@media (prefers-reduced-motion: no-preference) {
+  .sv-play[data-poster="table"] .sv-scenes { animation: sv-counter-pan 16s ease-in-out infinite alternate; }
+  .sv-play[data-poster="table"] .sv-rig {
+    transform-origin: 50% 92%;
+    animation: sv-counter-rig .78s cubic-bezier(.19,.82,.22,1) both;
+  }
+  .sv-play[data-poster="table"] .sv-rig::after,
+  .sv-embers::before { animation: sv-coal 2.85s ease-in-out infinite alternate; }
+  .sv-embers::after {
+    content: "";
+    position: absolute;
+    left: -110%;
+    bottom: 0;
+    width: 320%;
+    aspect-ratio: 1.3;
+    transform-origin: center bottom;
+    background: url("../img/ui/making/smoke_thick.webp") center bottom / 100% 100% no-repeat;
+    animation: sv-vapor 4.6s -1.2s ease-out infinite;
+  }
+  .sv-embers i {
+    --drift: 7cqw;
+    position: absolute;
+    width: max(2px,.62cqw);
+    height: 1.1cqw;
+    left: 22%;
+    top: 55%;
+    background: #ffed9e;
+    box-shadow: 0 0 .9cqw .25cqw #ff7926;
+    border-radius: 60%;
+    animation: sv-ember 2.4s ease-out infinite;
+  }
+  .sv-embers i:nth-child(2) { left: 63%; --drift: -10cqw; animation-delay: -1.3s; }
+  .sv-embers i:nth-child(3) { left: 87%; --drift: 11cqw; animation-duration: 3s; animation-delay: -2s; }
+  .sv-embers i:nth-child(4) { left: 9%; --drift: -15cqw; animation-delay: -.7s; }
+  .sv-embers i:nth-child(5) { left: 90%; --drift: 3cqw; animation-delay: -1.6s; }
+  .sv-embers i:nth-child(6) { left: 21%; --drift: -5cqw; animation-duration: 3.4s; animation-delay: -1s; }
+  .sv-play[data-poster="table"] .sv-title-mark { animation: sv-counter-mark .64s cubic-bezier(.19,.72,.38,1) both; }
+  .sv-play[data-poster="table"] .sv-title-mark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(111deg, transparent 42%, #fff4b869 46%, #fff 49%, transparent 49.5% 50%, #fff8 51%, transparent 54%) 100% 0 / 290% 100%;
+    mask: url("../img/ui/versus/logo.svg") center / contain no-repeat;
+    animation: sv-polish 5.4s .43s ease-out infinite;
+  }
+  .sv-play[data-poster="table"] .sv-title-mark::after {
+    content: "";
+    position: absolute;
+    width: 11%;
+    aspect-ratio: 1;
+    right: 17%;
+    top: 12%;
+    clip-path: polygon(50% 0,56% 42%,100% 50%,56% 57%,50% 100%,43% 57%,0 50%,43% 42%);
+    background: #fffce1;
+    animation: sv-point 5.4s .43s ease-out infinite both;
+  }
+  .sv-play[data-poster="table"] .sv-start { animation: sv-counter-start .4s .25s ease-out both; }
+}
+@keyframes sv-counter-pan { from { translate: -1% -1%; } to { translate: 1.2% 3%; } }
+@keyframes sv-counter-rig { from { transform: scale(.89); } }
+@keyframes sv-coal { 0%, 41% { opacity: .6; } 19%, 76% { opacity: 1; } 100% { opacity: .76; } }
+@keyframes sv-vapor {
+  0% { opacity: 0; transform: rotate(-12deg) scale(.45); }
+  38% { opacity: .68; }
+  100% { opacity: 0; transform: translate(-18%,-52%) rotate(-25deg) scale(1.23); }
+}
+@keyframes sv-ember {
+  0% { transform: translate(0,0) scale(.55); opacity: 0; }
+  22% { opacity: 1; }
+  72%, 100% { transform: translate(var(--drift), -25cqw) rotate(125deg) scale(.35); opacity: 0; }
+}
+@keyframes sv-counter-mark {
+  0% { transform: translate(-35%,7%) scale(1.27); opacity: .18; }
+  46% { transform: translate(1%,-1%) scale(.95); opacity: 1; }
+  69% { transform: scale(1.028); }
+  100% { transform: none; }
+}
+@keyframes sv-polish { 0% { background-position: 100% 0; } 17%, 100% { background-position: 0 0; } }
+@keyframes sv-point {
+  0%, 7%, 23%, 100% { transform: scale(0); }
+  11% { transform: scale(1) rotate(16deg); }
+}
+@keyframes sv-counter-start { from { translate: 0 2cqh; opacity: .45; } }
