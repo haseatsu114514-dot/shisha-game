@@ -164,7 +164,7 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   assert.equal(ring({ smokeRings: 3, doubleRing: true }), 2, "何度決めても双煙リングは1点まで");
 }
 
-// 香りの記憶: 名前をつけた一台が名前で並び、同じ配合の「家の試作」とは重ねない
+// レシピ帳: 名前をつけた一台が名前で並び、同じ配合の「家の試作」とは重ねない
 {
   const s = core.newGame(), mix = { orange: 8, mint: 4 };
   growth.ensureGrowth(s).nodes = ["K02"];
@@ -173,10 +173,10 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   assert.deepEqual(recall(), [`家の試作 DAY ${s.day}`]);
   own.addOwnRecipe(s, { name: "帰り道", mix });
   assert.deepEqual(recall(), ["帰り道"]);
-  assert.deepEqual(growthRecallOptions(s, F, ["orange"]), [], "使えない葉の一杯は出さない");
+  assert.deepEqual(growthRecallOptions(s, F, ["orange"]), [], "使えない葉の一台は出さない");
 }
 
-// 家の試作は、名前の有無に関わらず銘柄と量を持ち、直近の3件だけを残す。香りの記憶には、今使える葉だけの配合が並ぶ
+// 家の試作は、名前の有無に関わらず銘柄と量を持ち、直近の3件だけを残す。レシピ帳には、今使える葉だけの配合が並ぶ
 {
   const s = core.newGame(), trials = () => homeTrials(s, F), recall = allowed => growthRecallOptions(s, F, allowed);
   const first = { mint: 2, lemon: 10 };
@@ -186,7 +186,11 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   }
   assert.deepEqual(trials().map(t => t.day), [5, 4, 3]);
   assert.deepEqual(trials()[1].mix, first);
-  assert.deepEqual(recall(["mint", "lemon"]), [], "香りの記憶（K02）を持っていなければ出ない");
+  const { growthRules } = await import("../js/core/growth-mode.js");
+  growthRules.mode = "board";
+  assert.deepEqual(recall(["mint", "lemon"]), [], "旧盤はK02未習得なら出ない");
+  growthRules.mode = "level";
+  assert.deepEqual(recall(["mint", "lemon"]).map(o => o.mix), [first], "本編では習得前からレシピ帳を使える");
   growth.ensureGrowth(s).nodes = ["K02"];
   s.flavors = ["mint", "lemon"];
   assert.deepEqual(recall(["mint", "lemon"]).map(o => o.mix), [first], "サンプルレシピは並ばない");
@@ -197,7 +201,36 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   assert.deepEqual(trials(), []);
 }
 
-// メモ魔（K24）: 名前をつけた一杯と同じ葉の一台は、その一杯に点と前回との差を残す。ほかは「名前のない一台」
+// 技を選ばずに配合する。前回と同じ銘柄なら順番や分量を変えても有効。
+{
+  const s = core.newGame();
+  const { rememberGrowthMix } = await import("../js/core/growth-memory.js");
+  const g = growth.ensureGrowth(s);
+  rememberGrowthMix(s, { lemon: 8, mint: 4 });
+  const judge = (mix, more) => evaluateMix({ mode: "practice", mix, equip: {}, ...more });
+  const varied = { mint: 6, lemon: 6 };
+  assert.equal(judge(varied).score, 90);
+  g.nodes = ["K02"];
+  assert.equal(judge(varied).score, 92);
+  assert.equal(judge(varied, { mode: "tutorial" }).score, 90);
+  assert.equal(judge({ lemon: 8, cool_mint: 4 }).score, 90);
+  assert.equal(judge({ lemon: 4, mint: 4, orange: 4 }).score, 90);
+  assert.equal(judge({ mint: 12 }).score, 90);
+  assert.equal(judge(varied, { previousLeaves: [] }).score, 90, "再集計時にも制作開始時の履歴を使う");
+  const masteryAtStart = { mint: 60 };
+  g.nodes = ["M-S2"];
+  assert.equal(judge({ mint: 12, lemon: 0 }, { masteryAtStart }).score, 94);
+  assert.equal(judge({ mint: 12 }, { masteryAtStart, mode: "tutorial" }).score, 90);
+  assert.equal(judge(varied, { masteryAtStart, singleStyle: true }).score, 90);
+  const { steamDamageMult } = await import("../js/craft/flavor-life.js");
+  const extra = seconds => steamDamageMult({ mode: "practice", steamSeconds: seconds });
+  assert.equal(extra(600), 1.5);
+  g.nodes = ["K18"];
+  assert.deepEqual([480, 540, 600].map(extra), [1, 1.125, 1.25]);
+  assert.equal(steamDamageMult({ mode: "tutorial", steamSeconds: 600 }), 1.5);
+}
+
+// ブレンドノート（K24）: 名前をつけた一杯と同じ葉の一台は、その一杯に点と前回との差を残す。ほかは「名前のない一台」
 {
   const s = core.newGame();
   growth.ensureGrowth(s).nodes = ["K24"];

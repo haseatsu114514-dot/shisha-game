@@ -5,6 +5,7 @@ import { elapsedMinutes, tournamentFormat } from "./tournament-format.js";
 // （mix_life のグラム加重平均）で 3〜5枚（0.5刻み）に変わる。葉の大きさの並び（sizes）が正で、
 // hp・burn・steps は dmg と sizes から導く派生値として同期する（syncLeaf）。
 // 半葉は最初に傷む側へ置き、最後の葉は必ず通常葉（失敗点 = 総容量 3N−2 が保たれる）。
+import { levelGrowth } from "../core/growth-mode.js";
 import { growthPerks, growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
 import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
@@ -211,8 +212,9 @@ export function steamDamageMult(cs) {
   const seconds = steamSecondsOf(cs);
   const { longSteamFrom: from, longSteamTo: to, longSteamMult: mult } = LEAF_DAMAGE;
   if (seconds <= from) return 1;
-  if (seconds >= to) return mult;
-  return 1 + (mult - 1) * (seconds - from) / (to - from);
+  const extra = (mult - 1) * Math.min(1, (seconds - from) / (to - from));
+  const soften = cs?.mode !== "tutorial" && levelGrowth() && growthSkill(state, "K18");
+  return 1 + extra * (soften ? .5 : 1);
 }
 
 /** 過吸い1回あたりのダメージ量。耐久度は開始枚数（容量）で効くため、ここでは割らない（二重定義の回避）。長い蒸らしほど大きい。 */

@@ -124,6 +124,8 @@ await suite("portrait_live_scenes", async check => {
       const { state } = await import("./js/core/state.js");
       const { newSession, openBench } = await import("./js/craft/session.js");
       const { runSteamDodge } = await import("./js/craft/steam.js");
+      // アタックボタンを使っていた旧授業の操作を検査する。
+      (await import("./js/core/growth-mode.js")).growthRules.mode = "board";
       state.flags._sumi_attack_learned = true;
       state.stats.guts = 90;
       const cs = newSession("practice");
@@ -334,16 +336,17 @@ await suite("portrait_live_scenes", async check => {
     await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-five-tables.png` });
   }, options);
 
-  await check("floor-delicious-lie", async page => {
+  for (const legacy of [false, true]) await check(legacy ? "floor-delicious-lie-legacy" : "floor-delicious-lie", async page => {
     await start(page, { chapter: 3 });
     const floor = button(page, "vt-floor");
-    await page.evaluate(async () => {
+    await page.evaluate(async legacy => {
       const { state } = await import("./js/core/state.js");
       const { growthFloorPerks } = await import("./js/core/growth-effects.js");
       const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      if (legacy) (await import("./js/core/growth-mode.js")).growthRules.mode = "board";
       state.growth = { ...state.growth, nodes: ["M-B1", "M-B3", "M-B7"] };
       void runTonariFloor({ seed: 7, chapter: 3, level: 2, floorPerks: growthFloorPerks(state) });
-    });
+    }, legacy);
     await floorOpen(page);
     assert.deepEqual(await floor.locator(".fl-perks li span").allTextContents(), ["呼び込み上手", "おいしい嘘", "入りやすい店"]);
     await floorAct(page, "fl-start");
@@ -359,16 +362,24 @@ await suite("portrait_live_scenes", async check => {
     const table = floor.locator('.fl-table[data-need="order"]').first();
     const lie = floor.getByRole("button", { name: "おいしい嘘" });
     await table.tap();
-    await lie.tap();
-    assert.equal(await lie.getAttribute("aria-pressed"), "true");
-    await floorAct(page, "fl-back");
-    await table.tap();
-    assert.equal(await lie.getAttribute("aria-pressed"), "false");
-    await lie.tap();
+    if (legacy) {
+      await lie.tap();
+      assert.equal(await lie.getAttribute("aria-pressed"), "true");
+      await floorAct(page, "fl-back");
+      await table.tap();
+      assert.equal(await lie.getAttribute("aria-pressed"), "false");
+      await lie.tap();
+    } else assert.ok(await lie.isHidden(), "レベル制は注文に操作を増やさない");
     await floorAct(page, "fl-pick", 1); // ○、技は温存
     await table.tap();
-    await lie.tap();
+    if (legacy) await lie.tap();
+    else assert.ok(await lie.isHidden());
     await floorAct(page, "fl-pick", 0); // ×を○に
+    if (!legacy) {
+      assert.equal(await page.evaluate(() => floorScene.repGain), 1, "仕込み中は温存");
+      await page.evaluate(() => floorScene.advance(13));
+      assert.match(await floor.locator(".fl-notice").innerText(), /× → ○/);
+    }
     assert.match(await floor.locator(".fl-notice").innerText(), /おいしい嘘/);
     assert.equal(await page.evaluate(() => floorScene.repGain), 2);
     await table.tap();

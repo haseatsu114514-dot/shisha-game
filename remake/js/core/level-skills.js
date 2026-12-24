@@ -14,6 +14,9 @@ const skillById = new Map([...SKILLS, ...LESSONS].map(item => [item.id, item]));
 // 終盤は習得したその場で何が変わるかまで示す。K08の会心強化はLv.99から。
 const rewards = {
   K15: { short: "ジャストの中央2割で会心。工程点＋1.5（上限＋3）" },
+  "M-S1": { name: "居合い", short: "蒸らしで前方に雑念の結晶が近づくと、自動で斬り払う" },
+  K02: { short: "前回と同じ組み合わせで配合点＋2。葉は2種類以上、分量は自由" },
+  K18: { name: "余熱の勘", short: "8分を超える蒸らしで増える葉の傷みを半減" },
   K24: { name: "ブレンドノート", short: "配合と点を記録。★3以上と混ぜると★1の味の熟練度の伸びが1.5倍" },
   K06: { name: "返し風", short: "リフレッシュ＋1回。一度に雑念を3つ消すと最後の1回も通常の範囲に" },
   K21: { name: "双煙リング", short: "吸い出しのジャストで大会の総合＋0.5点。2連続で＋1点に" },
@@ -23,7 +26,7 @@ const rewards = {
   K09: { name: "香りの継承", short: "熟練度の伸びが1.2倍。★5の味の取り分を一緒に混ぜた味に分ける" },
   K11: { short: "熱管理で交換する炭の焼け具合が1段上がる" },
   K12: { short: "大会の一台だけ体調を1段良く扱う" },
-  K22: { short: "雑念を3つ続けて消すと、3秒間ほかの雑念が遅くなる" },
+  K22: { short: "被弾せずに結晶を3つ斬るごとに、3秒間ほかの雑念が遅くなる" },
   K08: { name: "無我の境地", short: "会心の範囲が2倍。吸いすぎ・熱すぎの疲れも25%軽減" },
 };
 const levelSkills = techniques.map(([level, id]) => ({ ...skillById.get(id), ...rewards[id], level }));
@@ -115,7 +118,17 @@ export function levelRewards(from, to, g) {
 }
 
 // 旧仕様の「対戦に勝つ」も交流★5に統一。師匠の技はLv、クリア報酬は従来通り。
-const personal = LESSONS.filter(l => l.rival || l.need === 5);
+// 交流の技も、普段の動作で発動する条件を通知・育成タブで共有する。
+const automaticLessons = {
+  "M-S2": "葉を1種類だけ使うと、熟練度に応じて配合点が最大4点上がる。",
+  "M-S4": "上げ吸いをしてもまだぬるいとき、適温の下限を超えない範囲で少しだけ温度を補う。",
+  "M-B3": "店番で最初の△か×を、味の紹介で○に変える。1営業に1回、おかわりは対象外。",
+  "M-W7": "前方の結晶にサメが自動で噛みつく。左右にも届き、被弾せずに3つ砕くごとに周りの雑念も消す。",
+};
+const personal = LESSONS.filter(l => l.rival || l.need === 5).map(lesson => {
+  const text = automaticLessons[lesson.id];
+  return text ? { ...lesson, short: text, text } : lesson;
+});
 export const personalSkill = who => personal.find(l => l.who === who);
 
 export function syncLevelSkills(g, s, affinityLevelIn) {

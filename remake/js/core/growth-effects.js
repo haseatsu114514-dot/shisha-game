@@ -148,7 +148,7 @@ export function growthFloorPerks(s) {
     floorRead: growthSkill(s, "K30"),
     ...(growthLesson(s, "M-B1") ? { calling: LESSON_TUNING.callingChance } : {}),
     ...(growthLesson(s, "M-B7") ? { welcoming: true } : {}),
-    ...(growthLesson(s, "M-B3") ? { deliciousLie: true } : {}),
+    ...(growthLesson(s, "M-B3") ? { deliciousLie: true, ...(levelGrowth() ? { autoDeliciousLie: true } : {}) } : {}),
   };
 }
 

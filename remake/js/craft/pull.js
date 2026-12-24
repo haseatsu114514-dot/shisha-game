@@ -141,10 +141,13 @@ const MODES = {
   },
 };
 
+// あげはの技。上げ吸いでもまだぬるい一口だけ、温度計の4%まで補う。
+const coldPullBoost = cs => levelGrowth() && cs.mode !== "tutorial" && growthLesson(state, "M-S4") ? .04 : 0;
+
 /** 最も強い上げ吸いを葉に負担がかからない回数まで行っても、まだ適温に届かないか。 */
 export function hasStartupShortfall(cs, startTemp) {
   const up = ZONES.find(zone => zone.id === "up");
-  const rise = heatDelta(cs, up.justDelta + PULL_TUNING.sideBias);
+  const rise = heatDelta(cs, up.justDelta + PULL_TUNING.sideBias) + coldPullBoost(cs);
   const safe = MODES.pull.safe + makerMixProfile(cs).safePullsBonus;
   return startTemp + rise * safe < temperatureBands(cs).ideal[0];
 }
@@ -306,7 +309,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
 
   // 針・目盛り・温度は一台につき一組。縦はその値を直接描き、従来のパネルはテスト用の舞台だけで作る。
   const design = runawayDesign();
-  const canDeep = mode.store === "pull" && !tutorial && growthLesson(state, "M-S4");
+  const coldBoost = mode.store === "pull" ? coldPullBoost(cs) : 0;
+  const canDeep = !levelGrowth() && mode.store === "pull" && !tutorial && growthLesson(state, "M-S4");
   const sourceThermo = direct ? null : buildThermometer({ cs, attackGuide: attacking, coldLimit: mode.drift ? COLD_OUT : null, height: 360, width: 64 });
   const thermometer = {
     mode: "live", bowl: cs.equip?.bowl, bands, temp: T, goal: "", target: null, marks: null,
@@ -322,11 +326,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     },
   };
   const step = {
-    id: "pull", care: mode.drift, criticalRatio: criticalRatio(state, tutorial), thermometer, rigBonus, steamHits, design, canDeep,
+    id: "pull", care: mode.drift, criticalRatio: criticalRatio(state, tutorial), thermometer, rigBonus, steamHits, design,
     min: mode.min, limit: MAX_PULLS, safeLimit, serveLabel: serveBtnLabel, cellCount, edges: [zones[0].to, zones[1].to],
     pos: 0, completed: 0, canPull: false, canServe: false, cue: false, draw: "", drawStatus: "",
     word: "", tone: "", rainbowStops: [], platinumStops: [], runawayCells: [],
-    pull: () => doPull(), deep: () => doPull(.83, true), serve: () => finish(),
+    pull: () => doPull(), deep: canDeep ? () => doPull(.83, true) : null, serve: () => finish(),
   };
   if (!mode.drift) panel.craftStep = step;
   function buildPullPanel(thermometer) {
@@ -861,6 +865,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const min = Math.max(side === "low" ? outerLow : insideHigh, heat >= 0 ? from : 0);
       const max = Math.min(side === "low" ? insideLow : outerHigh, heat <= 0 ? from : 1);
       if (min <= max) return clamp(temp, min, max);
+    }
+    // 予測と実際の着地点で同じ補助を使う。虹・白金の吸着を優先し、葉が傷む一口は傷み後の適温で止める。
+    if (coldBoost && temp < targetBands.ideal[0] && actionAt(at).z.id === "up" && !runawayCells?.includes(cellIndexAt(at))) {
+      return Math.min(temp + coldBoost, targetBands.ideal[0]);
     }
     if (!isRainbowTemperature(temp, targetBands)) return temp;
     // 虹色の目盛りを外した一口が虹に届きそうなら、近い側の適温へ戻す。

@@ -3,6 +3,7 @@ import { careRounds } from "../craft/tournament-format.js";
 import { ownRecipes, ownRecipeWithLeaves, sameMix } from "./own-recipes.js";
 import { HOME_GRAMS } from "../craft/mix-ratio.js";
 import { growthEnabled, ensureGrowth } from "./growth.js";
+import { levelGrowth } from "./growth-mode.js";
 import { growthSkill } from "./growth-effects.js";
 
 const object = value => value && typeof value === "object" && !Array.isArray(value);
@@ -12,6 +13,8 @@ export const noteGrowthCraftOwner = (cs, s) => {
 };
 export const cleanRememberedMix = mix => Object.fromEntries(Object.entries(object(mix) ? mix : {})
   .filter(([id, grams]) => id && Number.isFinite(grams) && grams > 0 && grams <= 100));
+
+export const previousMixLeaves = s => Object.keys(cleanRememberedMix(s?.growth?.memory?.lastMix));
 
 function memory(s) {
   const g = ensureGrowth(s);
@@ -69,7 +72,8 @@ export function rememberHomeTrial(s, mix, flavors) {
 
 /** 自分の試作と、名前をつけた一台。サンプルレシピは出さない（従う見本ではないので、制作の画面へ持ち込まない・RCE08）。goldenの値は読まない。 */
 export function growthRecallOptions(s, flavors, allowed) {
-  if (!growthSkill(s, "K02")) return [];
+  // レシピ帳からの呼び出しは、記録があれば最初から使える。習得による操作の追加はない。
+  if (!levelGrowth() && !growthSkill(s, "K02")) return [];
   const available = mix => Object.keys(mix).length && Object.keys(mix).every(id => allowed.includes(id));
   const last = cleanRememberedMix(s.growth?.memory?.lastMix), options = [];
   if (available(last)) options.push({ id: "last", name: "前回の配合", mix: last });

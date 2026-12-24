@@ -271,7 +271,7 @@ export const pullView = {
         el("b", { text: `針の往復時間＋${step.rigBonus}%` }),
       );
       buttons = [action("stop", step.pull, step.limit, "mouthpiece")];
-      if (step.canDeep) buttons.push(action("deep", step.deep, 0));
+      if (step.deep) buttons.push(action("deep", step.deep, 0));
       buttons.push(action("serve", step.serve, step.min, "serve"));
       actions.replaceChildren(...buttons.map(item => item.button));
       Object.assign(gauge.dataset, { downEnd: step.edges[0], keepEnd: step.edges[1], cellCount: step.cellCount });

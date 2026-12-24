@@ -65,6 +65,23 @@ export function steamHeartRadius(focus = 1) {
     - heartHitRadius(0, focus) * (growthPerks(state)?.dodge || 0) / 100;
 }
 
+// 旧授業の手動操作だけが使う。レベル制ではボタンもロックの表示も作らない。
+function makeAttackControl(directCraft) {
+  const slashRing = el("i.recharge-ring");
+  const slashArt = directCraft ? null : el("span", { html: SLASH_ART });
+  const slashCharge = el("span.action-recharge");
+  const slashCount = el("span.slash-count", { text: "×0" });
+  const slashGrowth = el("span.slash-growth", [slashCount]);
+  const slashFeedback = el("span.slash-feedback", { role: "status", "aria-live": "polite", "aria-atomic": "true", dataset: { test: "slash-feedback" } });
+  const slashLock = el("span.slash-lock", { text: "🔒", "aria-hidden": "true", dataset: { test: "slash-lock" } });
+  const slashBtn = el("button.btn.dodge-action.dodge-slash", { disabled: true, "aria-keyshortcuts": "Z", title: "Z／ボタンで前方へアタック", dataset: { test: "dodge-slash", uses: "0" } }, [
+    el("span.refresh-emblem", { "aria-hidden": "true" }, [slashArt, slashRing, slashCharge, slashGrowth, slashLock]),
+    el("span.refresh-copy", { text: "アタック" }),
+  ]);
+  const slashControl = el("div.slash-control", [slashBtn, slashFeedback]);
+  return { slashControl, slashBtn, slashArt, slashRing, slashCharge, slashCount, slashFeedback, slashLock };
+}
+
 export async function runSteamDodge(cs) {
   const owner = state;
   await waitBenchReady(cs, "steam");
@@ -95,7 +112,14 @@ export async function runSteamDodge(cs) {
     return;
   }
   const dodgeHelp = "雑念を避けよう。被弾するたび作り全体の評価に効く蒸らし点が下がり、次の吸い出しに暴走マスが増える。蒸らし後の温度は被弾では変わらない。";
-  const attackHelp = hasAttackTraining(state.flags)
+  const levels = levelGrowth();
+  const trained = hasAttackTraining(state.flags);
+  const shark = (levels || trained) && growthLesson(state, "M-W7");
+  const iai = levels && (trained || growthLesson(state, "M-S1") || shark);
+  const manualAttack = !levels;
+  const attackHelp = iai && !tutorial
+    ? (shark ? "サメが前方の結晶に自動で噛みつく。被弾せずに3つ砕くごとに、周りの雑念も消す。" : "前方の結晶は「居合い」で自動的に斬り払う。被弾せずに斬り続けると、刃が広がる。")
+    : manualAttack && trained
     ? "アタックはZ／ボタンで上側の前方を斬る。移動中も向きは変わらない。コンボが3・6になると刃が水色→紫→金に変わり、範囲が広がって再使用も早くなる。小さな物体弾も斬れる。空振り・リフレッシュでは維持し、被弾で途切れる。次の蒸らしでは0から始まる。"
     : "";
   const panel = stepPanel("steam", "蒸らし", dodgeHelp + attackHelp, { brief: "" });
@@ -118,18 +142,8 @@ export async function runSteamDodge(cs) {
   const refreshCopy = el("span.refresh-copy", { text: "リフレッシュ" });
   refreshBtn.append(el("span.refresh-emblem", { "aria-hidden": "true" }, [controlArt("steam_refresh_simple.png"), refreshRing, refreshCharge]),
     refreshCopy);
-  const slashRing = el("i.recharge-ring");
-  const slashArt = panel.directCraft ? null : el("span", { html: SLASH_ART });
-  const slashCharge = el("span.action-recharge");
-  const slashCount = el("span.slash-count", { text: "×0" });
-  const slashGrowth = el("span.slash-growth", [slashCount]);
-  const slashFeedback = el("span.slash-feedback", { role: "status", "aria-live": "polite", "aria-atomic": "true", dataset: { test: "slash-feedback" } });
-  const slashLock = el("span.slash-lock", { text: "🔒", "aria-hidden": "true", dataset: { test: "slash-lock" } });
-  const slashBtn = el("button.btn.dodge-action.dodge-slash", { disabled: true, "aria-keyshortcuts": "Z", title: "Z／ボタンで前方へアタック", dataset: { test: "dodge-slash", uses: "0" } }, [
-    el("span.refresh-emblem", { "aria-hidden": "true" }, [slashArt, slashRing, slashCharge, slashGrowth, slashLock]),
-    el("span.refresh-copy", { text: "アタック" }),
-  ]);
-  const slashControl = el("div.slash-control", [slashBtn, slashFeedback]);
+  const { slashControl, slashBtn, slashArt, slashRing, slashCharge, slashCount, slashFeedback, slashLock }
+    = manualAttack ? makeAttackControl(panel.directCraft) : {};
   const precisionState = el("span.precision-state", { text: "オフ", "aria-hidden": "true" });
   const precisionBtn = el("button.btn.dodge-action.dodge-precision", { disabled: true, "aria-pressed": "false", "aria-keyshortcuts": "Shift", title: "Shiftで精密モードを切り替える", dataset: { test: "dodge-precision" } }, [
     el("span.refresh-emblem", { "aria-hidden": "true" }, [controlArt("steam_precision_simple.png")]),
@@ -187,7 +201,6 @@ export async function runSteamDodge(cs) {
   let returnWind = false;
   let wordsCut = 0, totalWordsCut = 0, maxCombo = 0, slashCooldown = SLASH_RECHARGE_SECONDS;
   let afterglowUntil = 0, afterglows = 0, sharkPulses = 0;
-  const shark = hasAttackTraining(state.flags) && growthLesson(state,"M-W7");
   let warmingUp = false;
   let running = false, precise = false, time = 0, nextSpawn = 0.8, nextWave = firstWave;
   const beat = pace.waveEvery / 8;
@@ -431,6 +444,7 @@ export async function runSteamDodge(cs) {
   };
   let slashLabelState = null;
   const slashLabel = () => {
+    if (!slashBtn) return;
     const remaining = Math.max(0, slashReadyAt - time);
     const hasRemaining = remaining > 0;
     const cooling = running && hasRemaining;
@@ -490,7 +504,7 @@ export async function runSteamDodge(cs) {
     const cleared = clearBullets(radius);
     // 一度に3つ消すと、最後の追加分も通常の範囲へ。使い切ったら次の補充には持ち越さない。
     if (!refreshes) returnWind = false;
-    else if (extraRefresh && !tutorial && cleared.length >= 3 && levelGrowth()) returnWind = true;
+    else if (extraRefresh && !tutorial && cleared.length >= 3 && levels) returnWind = true;
     pressAction(refreshBtn, true);
     world.dissolve(time, cleared, hx, hy, "refresh");
     recordClear(cleared.length);
@@ -516,11 +530,16 @@ export async function runSteamDodge(cs) {
   listen(refreshBtn, "pointerdown", (e) => { e.preventDefault(); refresh(); });
   // キーボードや支援技術による click でも使える（pointerdown と重ねて消費しない）。
   listen(refreshBtn, "click", (e) => { if (e.detail === 0) refresh(); });
+  const angle = slashAngle("u");
+  const inReach = b => slashTouchesBullet(b, hx, hy, angle, slashProfile(wordsCut).reach, shark ? Math.PI / 2 : undefined);
+  // 居合いは画面内の前方の結晶だけに反応する。後ろから白丸に重なっただけでは発動しない。
+  const target = b => b.type === "crystal" && b.y + b.h / 2 <= hy && b.y + b.h > 0
+    && b.x + b.w > 0 && b.x < W && inReach(b);
   const slash = () => {
-    if (!running || !hasAttackTraining(state.flags) || time < slashReadyAt) return;
-    const direction = "u", angle = slashAngle(direction);
+    if (!running || time < slashReadyAt) return;
+    if (iai ? !bullets.some(target) : !hasAttackTraining(state.flags)) return;
     const before = slashProfile(wordsCut);
-    const cleared = removeBullets(b => slashTouchesBullet(b, hx, hy, angle, before.reach, shark ? Math.PI / 2 : undefined));
+    const cleared = removeBullets(inReach);
     let cutWords = 0;
     for (let i = 0; i < cleared.length; i++) if (cleared[i].type === "crystal") cutWords++;
     const pulse = shark && Math.floor((wordsCut + cutWords) / 3) > Math.floor(wordsCut / 3);
@@ -542,12 +561,14 @@ export async function runSteamDodge(cs) {
     const after = slashProfile(wordsCut);
     slashCooldown = after.recharge;
     slashesUsed++; slashReadyAt = time + slashCooldown;
-    slashBtn.dataset.uses = String(slashesUsed); slashBtn.dataset.direction = direction;
-    slashBtn.dataset.lastCut = String(cleared.length);
     const hit = cleared.length > 0;
-    slashFeedback.dataset.hit = String(hit);
-    slashFeedback.textContent = cleared.length ? `${cleared.length}個${shark?"噛んだ":"斬った"}${pulse?"・大きく噛みついた！":after.tier > before.tier ? "・強化！" : ""}` : "空振り";
-    pressAction(slashBtn, hit);
+    if (slashBtn) {
+      slashBtn.dataset.uses = String(slashesUsed); slashBtn.dataset.direction = "u";
+      slashBtn.dataset.lastCut = String(cleared.length);
+      slashFeedback.dataset.hit = String(hit);
+      slashFeedback.textContent = cleared.length ? `${cleared.length}個${shark?"噛んだ":"斬った"}${pulse?"・大きく噛みついた！":after.tier > before.tier ? "・強化！" : ""}` : "空振り";
+      pressAction(slashBtn, hit);
+    }
     world.dissolve(time, cleared, hx, hy, "slash");
     recordClear(cleared.length);
     const reach = before.reach * (pulse ? LESSON_TUNING.sharkRadius : 1);
@@ -579,8 +600,10 @@ export async function runSteamDodge(cs) {
     SE.steamSlash(hit, after.tier);
     slashLabel();
   };
-  listen(slashBtn, "pointerdown", e => { e.preventDefault(); slash(); });
-  listen(slashBtn, "click", e => { if (e.detail === 0) slash(); });
+  if (slashBtn) {
+    listen(slashBtn, "pointerdown", e => { e.preventDefault(); slash(); });
+    listen(slashBtn, "click", e => { if (e.detail === 0) slash(); });
+  }
   const direction = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d", a: "l", d: "r", w: "u", s: "d", A: "l", D: "r", W: "u", S: "d" };
   const unkey = keys(Object.fromEntries([
     ...Object.entries(direction).map(([key, value]) => [key, () => { if (running || warmingUp) keysDown.add(value); }]),
@@ -588,8 +611,7 @@ export async function runSteamDodge(cs) {
     [" ", (e) => { if (!e.repeat) refresh(); }],
     ["x", (e) => { if (!e.repeat) refresh(); }],
     ["X", (e) => { if (!e.repeat) refresh(); }],
-    ["z", (e) => { if (!e.repeat) slash(); }],
-    ["Z", (e) => { if (!e.repeat) slash(); }],
+    ...(manualAttack ? ["z", "Z"].map(key => [key, e => { if (!e.repeat) slash(); }]) : []),
   ]), { actionSpace: true });
   listen(window, "keyup", (e) => keysDown.delete(direction[e.key]));
 
@@ -780,7 +802,7 @@ export async function runSteamDodge(cs) {
       let last = gameClock.now();
       const pressedPads = new Set();
       const pollAttackPad = enabled => {
-        if (!hasAttackTraining(state.flags)) return;
+        if (!manualAttack || !hasAttackTraining(state.flags)) return;
         const pads = navigator.getGamepads?.();
         if (!pads) return;
         for (let i = 0; i < pads.length; i++) {
@@ -821,6 +843,8 @@ export async function runSteamDodge(cs) {
           nextTemperaturePaint = time + temperatureInterval;
         }
         moveInput(dt);
+        // 刃の判定は今見えている位置で一度だけ。出現・移動・接触の処理中に弾を抜かない。
+        if (iai && !tutorial) slash();
         if (time >= nextWave && time < dur - 2) {
           const opening = nextWave === 0 && patternDuration >= 2 * pace.waveEvery;
           const kind = opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
@@ -916,7 +940,7 @@ export async function runSteamDodge(cs) {
             rankScore = settleGrowthPhase(state, { ...cs, growthPhases: { ...cs.growthPhases } }, "steam", { score: steamScore() });
             publishRank(false, true);
             wordsCut = 0;
-            slashFeedback.textContent = "被弾。コンボが途切れた";
+            if (slashFeedback) slashFeedback.textContent = "被弾。コンボが途切れた";
             slashLabel();
             syncMental(mental.hit(time, hits));
             reactAudience(cs, "miss");

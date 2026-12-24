@@ -71,7 +71,7 @@ class Node {
 }
 
 const FRAME_MS = 16;
-async function harness({ noWobble = false, lessons = [], auto = null, tournament = false, direct = false } = {}) {
+async function harness({ noWobble = false, lessons = [], auto = null, tournament = false, direct = false, legacyBoard = false } = {}) {
   let now = 1000, frameId = 0, panel;
   const frames = new Map(), metrics = { results: 0, temperature: null, pullHeat: [], coalsUsed: 0 };
   const context = vm.createContext({
@@ -128,7 +128,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
         metrics.coalsUsed += picks.length;
         return { supplied: 0 };
       } },
-    "../core/growth-mode.js": { levelGrowth: () => true },
+    "../core/growth-mode.js": { levelGrowth: () => !legacyBoard },
     "../core/growth-effects.js": { criticalRatio: () => 0, growthPerks: () => null, growthFeature: () => false, useGrowthInsurance: () => false,
       growthSkill: () => false, growthLesson: (_s, id) => lessons.includes(id), growthCritical: () => false,
       settleGrowthPhase: (s, cs, key, result) => result?.score, LESSON_TUNING, SKILL_TUNING: {} },
@@ -153,7 +153,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
     throw Error(`Native pull fixture did not reach the requested state: ${JSON.stringify({ now, frames: frames.size, button: find("pull-stop")?.disabled, pos: panel.querySelector(".pg-needle").dataset.pos, choosing: !!find("care-coal-0") })}`);
   };
   return {
-    metrics, zones: mod.namespace.ZONES,
+    metrics, zones: mod.namespace.ZONES, shortfall: mod.namespace.hasStartupShortfall,
     async runAuto(cs, round = 0) {
       metrics.rank = [];
       metrics.drawing = [];
@@ -166,6 +166,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
     },
     async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull, skipPull = false } = {}) {
       metrics.pullHeat = [];
+      metrics.forecasts = [];
       metrics.rank = [];
       metrics.drawing = [];
       const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
@@ -200,6 +201,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
       for (const target of positions) {
         await until(() => !find("pull-stop").disabled && Math.abs(Number(panel.querySelector(".pg-needle").dataset.pos) / 100 - target) < .015);
         const before = metrics.temperature;
+        metrics.forecasts.push(metrics.preview);
         find("pull-stop").emit("pointerdown");
         await until(() => !panel.querySelector(".pull-play").dataset.draw);
         metrics.pullHeat.push(metrics.temperature - before);
@@ -534,7 +536,29 @@ for (const grade of ["raw", "just"]) {
   });
 }
 
-const assisted = await harness({ lessons: ["M-S4", "M-B3"] });
+// あげはの技は通常の上げ吸いだけに効く。予告・着地・採点に同じ温度を使う。
+{
+  const plain = await harness(), ageha = await harness({ lessons: ["M-S4"] });
+  const { ideal, center } = model.temperatureBands(fresh(480));
+  const first = async (h, start, at = .86) => {
+    const cs = fresh(480);
+    cs.steam.temp = start;
+    await h.run(cs, 0, [at, .5], 0, { beforePull(find) { assert(!find("pull-deep")); } });
+    const temp = start + h.metrics.pullHeat[0];
+    assert(Math.abs(temp - h.metrics.forecasts[0]) < 1e-9);
+    assert.equal(h.metrics.rank[0].pull.temp, h.metrics.forecasts[0]);
+    return temp;
+  };
+  const normal = await first(plain, .1);
+  assert(Math.abs(await first(ageha, .1) - normal - .04) < 1e-9);
+  assert.equal(await first(ageha, ideal[0] - (normal - .1) - .01), ideal[0]);
+  for (const [temp, at] of [[.25, .69], [.25, .15], [ideal[0], .86], [center, .5]]) {
+    assert.equal(await first(ageha, temp, at), await first(plain, temp, at));
+  }
+  const cs = fresh(480), start = ideal[0] - 3 * conditions.heatDelta(cs, .175) - .06;
+  assert(plain.shortfall(cs, start) && !ageha.shortfall(cs, start));
+}
+const assisted = await harness({ lessons: ["M-S4", "M-B3"], legacyBoard: true });
 const practice = fresh(480);
 practice.mix = { coconut: 12 };
 Object.assign(practice, { retryAssist: true, retryAssistLevel: 2 });

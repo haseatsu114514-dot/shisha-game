@@ -572,6 +572,7 @@ export function runTonariFloor({
           case "shuffle": SE.whoosh(); log(`ミックスを入れ替える（${seconds(e.ticks)}秒かかる）`); break;
           case "shuffleDone": SE.select(); log("新しいミックスが並んだ", "good"); break;
           case "serve": {
+            if (e.deliciousLie) showBanner("おいしい嘘", `${e.tableId}卓　味の紹介で気分に合う一台に！`);
             const [text, kind, mark] = POP[e.grade] || POP.good;
             // 流れ: ◎を続けて出すと、言葉が「2連続！」「3連続！」に変わり、音が一段ずつ上がる
             const chained = e.grade === "best" && e.streak >= 2;

@@ -208,7 +208,7 @@ export const mixView = {
           for (const source of [live.reuse, live.single]) if (source) tools.append(option(source));
           if (live.recall.length) {
             tools.append(el("details.vtc-mix-recall", [
-              el("summary", { text: "香りの記憶" }), el("div", live.recall.map(option)),
+              el("summary", { text: "レシピ帳" }), el("div", live.recall.map(option)),
             ]));
           }
           tools.hidden = !tools.childElementCount;

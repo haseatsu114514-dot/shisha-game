@@ -285,6 +285,7 @@ function floorPerksOf(perks) {
     ...(perks?.feverEncore === true ? { feverEncore: true } : {}),
     floorRead: perks?.floorRead === true,
     deliciousLie: perks?.deliciousLie === true,
+    ...(perks?.autoDeliciousLie === true ? { autoDeliciousLie: true } : {}),
   };
 }
 /** シャッフルにかかる刻み（店舗の長さ × 仕事が早い。最低1刻み）。 */
@@ -534,8 +535,12 @@ function serve(s, table) {
   const v = venueOf(s);
   const r = rulesOf(s);
   const guest = guestAt(s, table);
-  const result = evaluateMix(table.mix, guest.order, guest, r, table.make.deliciousLie);
   const refill = table.refill;
+  // 同時に仕込んだ場合も、実際に出した順で最初の△・×を一度だけ助ける。おかわりは対象外。
+  const originalRating = s.floorPerks?.autoDeliciousLie && !refill ? rateMix(table.mix, guest.order) : null;
+  const introduced = canIntroduceMix(s, originalRating);
+  if (introduced) s.deliciousLieUsed = true;
+  const result = evaluateMix(table.mix, guest.order, guest, r, introduced || table.make.deliciousLie);
   const stay = refill ? r.top : STAY[guest.stay];
   // 注文を待たせた分だけ、最初の満足が下がる
   const grace = orderWait(s) / 3;
@@ -572,7 +577,8 @@ function serve(s, table) {
   if (result.grade === "best") gain(s, FEVER.best + FEVER.streakStep * Math.min(FEVER.streakCap, s.streak - 1));
   else if (result.grade === "good") gain(s, FEVER.good);
   else if (result.grade === "fair") gain(s, FEVER.fair);
-  note(s, { type: "serve", tableId: table.id, guestId: guest.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill, ...(fav ? { fav: true } : {}) });
+  note(s, { type: "serve", tableId: table.id, guestId: guest.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill,
+    ...(introduced ? { deliciousLie: true, originalRating } : {}), ...(fav ? { fav: true } : {}) });
   if (s.floorPerks?.feverEncore && !s.feverEncore && s.streak === 3) {
     if (s.feverLeft > 0) extendFever(s);
     else s.feverEncore = "ready";
@@ -778,7 +784,7 @@ export function floorAct(state, action) {
       Object.assign(table, { phase: "prep", waited: s.t - table.since, since: s.t, mix: action.mix, make: { left: time, total: time, active }, line: "" },
         refill ? {} : { bill: { charge: 0, shisha: 0, drink: 0, top: 0 }, drinks: guest.party });
       const rating = rateMix(action.mix, guest.order);
-      const introduced = action.deliciousLie === true && canIntroduceMix(s, rating);
+      const introduced = !s.floorPerks?.autoDeliciousLie && action.deliciousLie === true && canIntroduceMix(s, rating);
       if (introduced) {
         s.deliciousLieUsed = true;
         table.make.deliciousLie = true; // 仕込み中の一台だけに効かせる。おかわりには持ち越さない。

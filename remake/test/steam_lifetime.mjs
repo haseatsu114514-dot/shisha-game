@@ -11,11 +11,12 @@ const mentalSource = await readFile(new URL('../js/craft/mental.js', import.meta
 const patterns = await import('../js/craft/steam-patterns.js');
 const flights = await import('../js/craft/steam-flights.js');
 const mind = await import('../js/craft/steam-mind.js');
+const slash = await import('../js/craft/steam-slash.js');
 const dodgeField = await import('../js/craft/dodge-field.js');
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const flush = async () => { for (let n = 0; n < 16; n++) await Promise.resolve(); };
 
-async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], recoveryBonus = 0, refreshRadius = 90, onDraw } = {}) {
+async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], levels = true, recoveryBonus = 0, refreshRadius = 90, onDraw } = {}) {
   const ready = deferred(), help = deferred(), countdown = deferred(), sleeps = [], frames = new Map();
   const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [], rank: [], firing: [] };
   const nodes = new Map();
@@ -49,8 +50,8 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   const imports = {
     './effect-visual.js': { effectVisible: () => false, effectBadge: () => null, effectLine: () => null },
     '../core/state.js': { state: owner },
-    '../core/growth-mode.js': { levelGrowth: () => true },
-    '../core/growth-effects.js': { useGrowthInsurance: () => false, growthCritical: () => false, settleGrowthPhase: (_s,_cs,_key,result) => result?.score, growthPerks: () => null, growthSkill: (_state, skill) => skills.includes(skill), growthFeature: () => false, steamRecoveryBonus: () => recoveryBonus, growthLesson: (_state, lesson) => lessons.includes(lesson), LESSON_TUNING: {}, growthCraftCondition: (_s,_m,c) => c, SKILL_TUNING: {} },
+    '../core/growth-mode.js': { levelGrowth: () => levels },
+    '../core/growth-effects.js': { useGrowthInsurance: () => false, growthCritical: () => false, settleGrowthPhase: (_s,_cs,_key,result) => result?.score, growthPerks: () => null, growthSkill: (_state, skill) => skills.includes(skill), growthFeature: () => false, steamRecoveryBonus: () => recoveryBonus, growthLesson: (_state, lesson) => lessons.includes(lesson), LESSON_TUNING: { sharkRadius: 1.5 }, growthCraftCondition: (_s,_m,c) => c, SKILL_TUNING: { afterglowSeconds: 3, afterglowSpeed: .65 } },
     // 変化時だけ書く部品（#3500）。偽の要素では、書く側の挙動をそのまま写す。
     '../core/dom-write.js': { setText: (node, text) => { node.textContent = text; }, setAttr: (node, name, value) => node.setAttribute(name, value),
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
@@ -72,7 +73,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     './steam-art.js': { buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (time, x, y, bullets, warning, level, graze, lightEffects) => { metrics.cursor = [x, y]; onDraw?.(time, bullets, warning, lightEffects); }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: { crystal: '', coal: '', clock: '', smoke: '' } },
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
-    './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildCrystalCutFx: noop },
+    './steam-slash.js': { ...slash, buildSharkFx: () => new Node(), buildSlashFx: () => new Node(), buildCrystalCutFx: () => new Node() },
     './steam-heart.js': { HEART_SIZE: 28, heartHitRadius: () => 5, heartTouchesBullet: () => {
       const hit = nextBulletHits;
       nextBulletHits = false;
@@ -207,8 +208,8 @@ test('only sustained slow frames reduce decorative effects while the wave contin
   h.replaceState(); h.advanceFrame(0); await h.run;
 });
 
-test('unlearned attack announces the lesson on its disabled button', async () => {
-  const h = await harness();
+test('legacy attack announces the lesson, level skills cut only in-range crystals without a button', async () => {
+  const h = await harness({ levels: false });
   h.ready.resolve(); await flush();
   const attack = [...h.nodes.values()].find(node => node.dataset.test === 'dodge-slash');
   assert.equal(attack.disabled, true);
@@ -217,6 +218,41 @@ test('unlearned attack announces the lesson on its disabled button', async () =>
   assert.doesNotMatch(h.metrics.hint, /アタック|コンボ/);
   h.help.resolve(false);
   await h.run;
+  for (const lesson of [null, 'M-S1', 'M-W7']) {
+    let bullets;
+    const run = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 3 },
+      lessons: [lesson], skills: ['K22'], onDraw: (_time, live) => { bullets = live; } });
+    await run.startCountdown(); run.countdown.resolve(); await flush();
+    assert(![...run.nodes.values()].some(node => node.dataset.test === 'dodge-slash'));
+    assert.doesNotMatch(run.metrics.hint, /アタック|コンボ/);
+    // 実際の結晶を後方に置いても発動しない。サメちゃんは先取りでも真横まで届く。
+    while (run.frames.size && !(bullets?.filter(b => b.type === 'crystal').length >= 4)) run.advanceFrame(50);
+    const [x, y] = run.metrics.cursor;
+    const crystals = bullets.filter(b => b.type === 'crystal').slice(0, 4);
+    assert.equal(crystals.length, 4);
+    for (const b of bullets) { b.x = x; b.y = y + 50; }
+    run.advanceFrame(0);
+    assert.equal(run.cs.steamLive.bulletsCleared, 0);
+    for (const b of crystals.slice(0, 3)) {
+      b.x = lesson === 'M-W7' ? x + 55 : x;
+      b.y = lesson === 'M-W7' ? y - b.h / 2 : y - 60;
+    }
+    run.advanceFrame(0);
+    if (lesson === 'M-S1') {
+      assert.equal(run.cs.steamLive.bulletsCleared, 3);
+      crystals[3].y = y - 60;
+      run.advanceFrame(50);
+      assert.equal(run.cs.steamLive.bulletsCleared, 3, 'the next crystal waits for recharge');
+    }
+    while (run.frames.size) run.advanceFrame(50);
+    await flush();
+    const steam = run.cs.steam;
+    assert.equal(steam.slashesUsed > 0, !!lesson);
+    assert(steam.slashesUsed <= steam.wordsCut, 'no empty strikes');
+    assert.equal(steam.afterglows > 0, !!lesson);
+    assert.equal(steam.sharkPulses > 0, lesson === 'M-W7');
+    run.sleeps[0].resolve(); await run.run;
+  }
 });
 
 for (const invalidation of ['state', 'bench', 'step']) test(`countdown rejects stale ${invalidation} before starting or scoring`, async () => {

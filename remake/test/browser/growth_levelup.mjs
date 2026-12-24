@@ -311,6 +311,7 @@ await suite("growth-levelup", async (runCheck) => {
     assert.deepEqual(await page.evaluate(()=>[partyCore.state.day,partyCore.state.slot]),[44,0]);
   },{viewport:{width:591,height:1280}});
   await check("LOAD-during-deep-pull-keeps-new-owner",async(page)=>{
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async()=>{
       window.ownerCore=await import("./js/core/state.js");const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);
@@ -456,9 +457,11 @@ await suite("growth-levelup", async (runCheck) => {
       window.singleCs=session.newSession("rehearsal");singleCs.practiceKind="midcheck";session.openBench(singleCs);
       window.singleRun=(await import("./js/craft/steps.js")).stepMix(singleCs);
     });
-    await page.locator(t("mix-single-style")).click();await assertFits(page,t("mix-single-style"));
+    await page.locator(t("mix-plus-double_apple")).waitFor();
+    assert.equal(await page.locator(t("mix-single-style")).count(),0,"単体でも選択ボタンは増えない");
     for(let i=0;i<11;i++)await page.locator(t("mix-plus-double_apple")).click();
-    await page.locator(t("mix-plus-mint")).click();assert.equal(await page.locator(t("mix-ok")).isDisabled(),true);
+    await page.locator(t("mix-plus-mint")).click();
+    assert.equal(await page.locator(t("mix-ok")).isEnabled(),true,"単体からミックスへそのまま変更できる");
     await page.locator(t("mix-minus-mint")).click();await page.locator(t("mix-plus-double_apple")).click();assert.equal(await page.locator(t("mix-ok")).isEnabled(),true);
     await page.locator(t("mix-ok")).click();
     const result=await page.evaluate(async()=>{await singleRun;return {mix:singleCs.mix,score:singleCs.mixInfo.score,style:singleCs.singleStyle};});
@@ -496,6 +499,7 @@ await suite("growth-levelup", async (runCheck) => {
   },{viewport:{width:591,height:1280}});
 
   await check("zero-steam-and-deep-pull-lesson",async(page)=>{
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async()=>{
       // 晴れの日の上昇量を測る。雨の熱の入り方を抽選で混ぜない。

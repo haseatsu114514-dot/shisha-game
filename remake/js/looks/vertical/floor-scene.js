@@ -808,6 +808,11 @@ export class FloorScene {
         case "shuffle": this.se("card", "reload"); this.log(`ミックスをリロードする（${seconds(e.ticks)}秒かかる）`); break;
         case "shuffleDone": this.se("select", "done"); this.log("新しいミックスが並んだ"); this.adamApply(); break;
         case "serve": {
+          if (e.deliciousLie) {
+            // 注文時に△はすでに評判＋1。○になった差だけを足す。
+            this.addRep(e.tableId, this.repFor(e.rating) - this.repFor(e.originalRating));
+            this.notice("おいしい嘘", `${e.tableId}卓　${RATE_MARK[e.originalRating]} → ○　味の紹介で気分に合う一台に！`);
+          }
           voice("ひと口目", e.line);
           this.se(e.grade === "best" ? "perfect" : e.grade === "good" ? "good" : e.grade === "fair" ? "click" : "miss",
             e.grade === "best" ? "serveBest" : e.grade === "good" ? "serveGood" : e.grade === "fair" ? "serveFair" : "serveOff");
@@ -1013,7 +1018,7 @@ export class FloorScene {
     const browse = !panel && !order && !this.coach && this.voices.some(otherLine);
     const kind = panel ? (panel.kind === "care" ? "care" : "mix") : browse && !this.showHand ? "voices" : "info";
     const list = kind === "info" || kind === "mix" ? floorHand(s, order) : [];
-    const offerLie = kind === "mix" && list.some(mix => canIntroduceMix(s, mix.rating));
+    const offerLie = kind === "mix" && !s.floorPerks?.autoDeliciousLie && list.some(mix => canIntroduceMix(s, mix.rating));
     this.noMatch = !!order && list.every((mix) => mix.rating === "none");
     let key, html, sub = "";
     if (kind === "voices") {
@@ -1434,7 +1439,7 @@ export class FloorScene {
     if (this.band) return true;
     if (act === "fl-back") this.leavePanel();
     else if (act === "fl-view") { this.showHand = !this.showHand; this.syncDeck(); }
-    else if (act === "fl-lie" && this.mode === "panel" && this.panel.kind === "order") {
+    else if (act === "fl-lie" && !hit.hidden && this.mode === "panel" && this.panel.kind === "order") {
       this.panel.deliciousLie = !this.panel.deliciousLie;
       this.se("select");
       this.syncDeck();
@@ -1647,7 +1652,7 @@ export class FloorScene {
     const { esc, REMAKE_IMG } = this.kit;
     const rows = [
       p.calling && [perkIcon("charm"), NODE_BY_ID["M-B1"].name, this.repStart >= REP_RARE ? "手当・常連客↑" : "手当アップ"],
-      p.deliciousLie && [perkIcon("floorMatch"), NODE_BY_ID["M-B3"].name, "△・×を○に1回"],
+      p.deliciousLie && [perkIcon("floorMatch"), NODE_BY_ID["M-B3"].name, p.autoDeliciousLie ? "△×→○ 1回" : "△・×を○に1回"],
       p.welcoming && [perkIcon("floorRare"), NODE_BY_ID["M-B7"].name, "客足＋1"],
       p.shuffleScale < 1 && [`skill_K27`, NODE_BY_ID.K27.name, `リロード${seconds(floorVenueShuffleTime(this.s))}秒`],
       p.commission && [`skill_K28`, NODE_BY_ID.K28.name, `歩合${floorVenueCommissionPercent(this.venue, p.commission)}%`],

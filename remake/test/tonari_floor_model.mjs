@@ -400,6 +400,38 @@ test("おいしい嘘は選んだ△・×だけを○に。1シフト1回、待�
   }
 });
 
+test("おいしい嘘は最初に提供した△・×だけ自動で○に。おかわりと仕込み中には消費しない", () => {
+  const floorPerks = growthFloorPerks({ growth: { nodes: ["M-B3"] } });
+  const order = (s, tableId, mix) => act(s, { type: "order", tableId, mix });
+  const serve = (s, id) => until(s, x => at(x, id).phase === "enjoy");
+  for (const [venue, chapter] of [["tonari", 1], ["mukai", 3], ["dubai", 4]]) {
+    const s = floorTick(createFloorNight({ venue, chapter, seed: 7, level: 2, night: "full", floorPerks }), 12);
+    s.hand = ["lemonmint", "mint", "sakuratea", "jasminepeach"];
+    for (const id of [1, 2]) wishOf(s, id).wish = "fruit";
+    for (const mix of ["lemonmint", "jasminepeach"]) {
+      const good = serve(order(s, 1, mix), 1);
+      assert.equal(at(good, 1).rating, rateMix(mix, wishOf(s, 1)), "◎・○はそのまま");
+      assert.ok(!good.deliciousLieUsed);
+    }
+    // 最初に注文した二種より、後で頼まれた単品が先に仕上がる。
+    const first = order(s, 1, "sakuratea");
+    assert.deepEqual(first, act(s, { type: "order", tableId: 1, mix: "sakuratea", deliciousLie: true }));
+    assert.ok(!first.deliciousLieUsed);
+    const early = serve(order(first, 2, "mint"), 2);
+    assert.equal(early.deliciousLieUsed, true);
+    assert.equal(early.log.find(e => e.type === "serve" && e.deliciousLie).originalRating, "fair");
+    assert.equal(at(early, 2).rating, "good");
+    assert.equal(at(serve(early, 1), 1).rating, "none", "二度目の提供では発動しない");
+    Object.assign(at(s, 1), { refill: true, bill: at(first, 1).bill });
+    const refill = serve(order(order(s, 1, "mint"), 2, "sakuratea"), 1);
+    assert.equal(at(refill, 1).rating, "fair");
+    assert.ok(!refill.deliciousLieUsed);
+    const next = serve(refill, 2);
+    assert.equal(at(next, 2).rating, "good", "次に出した初回注文の×に発動");
+    assert.equal(next.counts.fav, 0);
+  }
+});
+
 test("来店と注文待ち: 客は自分で座る。注文を聞かないと、怒って帰ってファンが減る", () => {
   let s = createFloorNight({ seed: 7, level: 1 });
   assert.equal(floorTap(s, 1), "none");

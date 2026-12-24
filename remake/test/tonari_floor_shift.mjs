@@ -139,6 +139,7 @@ async function floorBoundary(mode) {
   const invited = calls.slice(-60);
   const { calling, welcoming, deliciousLie } = invited[0].floorPerks;
   assert.deepEqual([calling, welcoming, deliciousLie], [5, true, true]);
+  assert.equal(invited[0].floorPerks.autoDeliciousLie, true);
   assert.ok(invited.filter(c => c.visitor).length > trained.filter(c => c.visitor).length, "みんとは来店補正に重ねて顔なじみを招く");
   assert.ok(invited.every((c, i) => trained[i].visitor ? c.visitor === trained[i].visitor : !c.visitor || ["tsumugi", "minto"].includes(c.visitor)));
   // 第2章ではなるは来ない（店を休んで修行に出ている）。面識と好感度がそろえば、アダムは来る

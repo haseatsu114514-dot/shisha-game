@@ -10,7 +10,8 @@ import { STARTER_EQUIPMENT, state } from "../core/state.js";
 import { step, earnRecipeDiscovery } from "../core/stats.js";
 import { growthFeature, growthLesson, growthSkill, settleGrowthPhase, LESSON_TUNING } from "../core/growth-effects.js";
 import { sameMix, soulRecipe } from "../core/own-recipes.js";
-import { rememberGrowthMix, growthRecallOptions } from "../core/growth-memory.js";
+import { levelGrowth } from "../core/growth-mode.js";
+import { rememberGrowthMix, growthRecallOptions, previousMixLeaves } from "../core/growth-memory.js";
 import { effectVisible, effectBadge } from "./effect-visual.js";
 import { canSeeGoldenShort } from "../core/stat-step-tables.js";
 import { craftStageEnabled } from "./stage-layout.js";
@@ -267,8 +268,19 @@ export function evaluateMix(cs, owner = state) {
   if (total > 0 && growthLesson(state, "M-S6") && flavorFamilyGrams(mix, "blueberry") / total >= .2) {
     score += LESSON_TUNING.mix; notes.push("ブルーベリーに帰る。全体の2割以上を使った");
   }
-  if (ids.length === 1 && cs.singleStyle === true && growthLesson(state,"M-S2")) {
-    const mastery = mixMasteryProfile(cs.masteryAtStart ? {flavorMastery:cs.masteryAtStart} : state,mix,DB.flavorById);
+  const levels = levelGrowth();
+  const automatic = levels && cs.mode !== "tutorial" && cs.practiceScope !== "care";
+  if (automatic && ids.length >= 2 && growthSkill(owner, "K02")) {
+    // 一台の途中で「前回の配合」が更新されても、自分自身と比較しない。
+    const previous = cs.previousLeaves ?? previousMixLeaves(owner);
+    if (ids.length === previous.length && previous.every(id => mix[id] > 0)) {
+      score += 2;
+      notes.push("香りの記憶。前回と同じ葉で配合点＋2");
+    }
+  }
+  const singleStyle = ids.length === 1 && (levels ? automatic : cs.singleStyle === true) && growthLesson(owner, "M-S2");
+  if (singleStyle) {
+    const mastery = mixMasteryProfile(cs.masteryAtStart ? {flavorMastery:cs.masteryAtStart} : owner,mix,DB.flavorById);
     score += mastery.progress * LESSON_TUNING.single;
     notes.push("単体の美学。使い慣れた葉の深みで勝負する");
   }
@@ -297,6 +309,7 @@ export function evaluateMix(cs, owner = state) {
   if (golden?.level === "hit") notes.push(`黄金比（${goldenLabel(recipe)}）`);
   return {
     ...signature,
+    ...(automatic && singleStyle ? { singleStyle: true } : {}),
     golden: golden?.level || null, goldenShort: golden?.short || null,
     score: clamp(Math.round(score), 25, 100), total, recipe, notes, regOk, profile: prof,
     count: ids.length, intensity: prof.assertiveness || 5, cooling: prof.cooling || 0, maker,
@@ -387,7 +400,13 @@ export async function stepMix(cs) {
     redraw();
   }) : null;
   if (baseButton) baseButton.id = base.id;
-  const single = cs.mode !== "tutorial" && growthLesson(state, "M-S2") ? control("mix-single-style", "単体で勝負", () => {
+  // 旧保存に「単体で勝負」の選択が残っていても、2種目を足す操作を妨げない。
+  const levels = levelGrowth();
+  if (levels) {
+    delete cs.singleStyle;
+    if (growthSkill(owner, "K02")) cs.previousLeaves ??= previousMixLeaves(owner);
+  }
+  const single = !levels && cs.mode !== "tutorial" && growthLesson(state, "M-S2") ? control("mix-single-style", "単体で勝負", () => {
     cs.singleStyle = !cs.singleStyle;
     SE.select();
     redraw();
@@ -538,6 +557,7 @@ export async function stepMix(cs) {
   cs.mix = confirmedMix;
   if (consumes) for (const [id, g] of Object.entries(cs.mix)) if (!supplied(id)) addFlavorStock(id, -g);
   cs.mixInfo = evaluateMix(cs);
+  if (cs.mixInfo.singleStyle) cs.singleStyle = true;
   settleGrowthPhase(state, cs, "mix", cs.mixInfo, cs.mixInfo.golden === "hit");
   refreshBench();
   if (cs.mode !== "tutorial") rememberGrowthMix(state, cs.mix);
@@ -714,7 +734,7 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
     el("div.mix-side", [vessel, taste, lifePreview, waterNote]),
     // 見出しをまとめて1要素にし、一覧の子の数（行数に応じた配置の切り替え）を変えない。
     el(cs.orderFlavorIds ? "div.mix-list.mix-list-supplied" : "div.mix-list", [el("div.mix-list-head", [reuse, singleStyle,
-      recall.length ? el("details.mix-recall", [el("summary", { text: "香りの記憶" }),
+      recall.length ? el("details.mix-recall", [el("summary", { text: "レシピ帳" }),
         el("div.chips", recall.map(option => el("button.btn.ghost.small", {
           text: option.label, dataset: { test: option.test }, onclick: option.run,
         }))),
@@ -769,7 +789,7 @@ export async function stepPack(cs) {
   const selected = lighten && autoSkill() ? options[0] : options.find(o => o.value === cs.pack) || options[1];
   // 選択肢の副文と下の注記は、スマホでは画面に出さず「?」で読む（#2862・ミニゲーム共通のUI方針）。PCは画面にも残す。
   const notes = ["葉の量はそのまま。詰め方を見比べよう"];
-  if (growthSkill(state, "K18")) notes.push("デンスパックは中まで熱が届くのに時間がかかる。蒸らしを少し長く取ろう");
+  if (!levelGrowth() && growthSkill(state, "K18")) notes.push("デンスパックは中まで熱が届くのに時間がかかる。蒸らしを少し長く取ろう");
   if (panel.directCraft) panel.addGuideExtra([...options.map(o => ({ label: o.label, text: o.surface })), ...notes]);
   else benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [
     el("ul", options.map(o => el("li", [el("b", { text: o.label }), el("span", { text: o.surface })]))),
