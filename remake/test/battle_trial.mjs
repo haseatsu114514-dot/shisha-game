@@ -225,6 +225,10 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(stats(120), { sense: 60, guts: 20, technique: 20, insight: 20 });
   assert.equal(level(960), 9);
   assert.deepEqual(stats(960), { sense: 100, guts: 100, technique: 100, insight: 100 });
+  const { retryTip } = await import("../js/versus/craft.js");
+  assert.match(retryTip({ holes: { score: 55 }, pull: { score: 0 } }), /提供/);
+  assert.match(retryTip({ holes: { score: 0, skipped: true }, heat: { score: 55 } }), /炭/);
+  assert.equal(retryTip({ steam: { score: 65 }, pull: { score: 90 } }), undefined);
   const { rivalCraftScore } = await import("../js/craft/score.js");
   const served = { holes: { score: 70 }, heat: { score: 50 }, careHistory: [] };
   assert.equal(rivalCraftScore(served, { craftQuality: 90 }), 70);

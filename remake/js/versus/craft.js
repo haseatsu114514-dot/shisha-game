@@ -6,6 +6,23 @@ import { imgFileUrl } from "../core/img-file.js";
 import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
+import { evaluationOf } from "../craft/feedback.js";
+
+// 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
+export function retryTip(cs) {
+  const tips = {
+    holes: "ひし形で針を押し、金色で離そう",
+    heat: "炭は白く光った順に取ろう",
+    steam: "囲まれる前にリフレッシュを使おう",
+    pull: "温度計が虹に入ったら提供しよう",
+  };
+  const weak = Object.keys(tips).filter(id => {
+    const step = cs[id];
+    return !step?.skipped && Number.isFinite(step?.score) && evaluationOf(step.score).kind === "bad";
+  });
+  weak.sort((a, b) => cs[a].score - cs[b].score);
+  return tips[weak[0]];
+}
 
 function coachFor(first, retry, final) {
   const mixTip = first ? "好きな味を合わせて、ちょうど12gですッ！"
@@ -27,21 +44,21 @@ function coachFor(first, retry, final) {
       ["summary", first ? "常連さんのひとことが、次の配合のヒントですよ〜♪" : mixTip],
     ]),
     pack: lesson(first ? "詰め方に迷ったら、ノーマルですッ！" : "詰め方で吸い心地が変わるぞ", [
-      ["bowl", "葉を入れる器のことを、ハガルって言うんですッ！"],
-      ["cards", "ふんわり詰めると軽く、密にすると重くなりますよ〜♪"],
+      ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
+      ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
     ]),
     holes: lesson(first ? "針と目印が重なったら押して、金色で離しますッ！" : "目印で押して金色で離そう", [
-      [["cards", "foil"], "まずは穴の配置を選びますッ！ 穴が多いほど軽く吸えます"],
-      ["foil", "針の先が、光るひし形に重なったら押しますよ〜♪"],
-      ["poke", "金色で離しましょうッ！ 押す長さをそろえるのがコツです"],
+      [["cards", "foil"], first ? "まずは穴の配置を選びますッ！ 穴が多いほど軽く吸えます" : "まずは配置を選ぼう。穴が多いほど軽く吸える"],
+      ["foil", first ? "針の先が、光るひし形に重なったら押しますよ〜♪" : "針の先が光るひし形と重なったら押そう"],
+      ["poke", first ? "金色で離しましょうッ！ 押す長さをそろえるのがコツです" : "金色で離す。押す長さをそろえよう"],
     ]),
     heat: lesson(first ? "白く光ったらタッチですッ！" : "白く光った炭をタッチしよう", [
       ["coal", first ? "炭が白く光った瞬間に、タッチですッ！" : "白く光った瞬間にタッチしよう"],
       ["coals", first ? "早すぎても遅すぎてもダメ。三つとも焼きますよ〜♪" : "三つとも、光った順に取ろう"],
     ]),
     timer: lesson(first ? "下のボタンで時間を選んでスタートですッ！" : "温度計を見て蒸らし時間を決めよう", [
-      ["presets", "下のボタンで蒸らし時間を選べます。迷ったら5分ですッ！"],
-      ["thermo", "長く蒸らすほど熱が入ります。温度計をよく見てくださいね〜♪"],
+      ["presets", first ? "下のボタンで蒸らし時間を選べます。迷ったら5分ですッ！" : "下のボタンで蒸らし時間を選ぼう"],
+      ["thermo", first ? "長く蒸らすほど熱が入ります。温度計をよく見てくださいね〜♪" : "長く蒸らすほど熱が入る。温度計が目安だ"],
     ]),
     steam: lesson(first ? "ハートの白い丸を守ってくださいッ！" : "ハートの白い丸を守ろう", [
       ["core", first ? "ハートの白い丸に、雑念を当てないでくださいね〜♪" : "白い丸に雑念が当たると減点だ"],
@@ -90,7 +107,7 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, final = f
   try {
     if (!await makeToServing(cs)) throw new Error("Versus craft interrupted");
     return {
-      mix: cs.mix, failed: cs.failed,
+      mix: cs.mix, failed: cs.failed, tip: retryTip(cs),
       score: rivalCraftScore(cs, cs.failed ? null : computeShisha(cs), [cs.steam, cs.pull]),
     };
   } finally {
