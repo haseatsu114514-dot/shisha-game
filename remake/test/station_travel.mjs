@@ -67,18 +67,20 @@ const mocks = {
   "daily/next-map.js": { mapArtFor: () => [] },
 };
 const modules = new Map();
-async function moduleAt(id) {
-  if (modules.has(id)) return modules.get(id);
-  let m;
-  if (mocks[id]) m = new vm.SyntheticModule(Object.keys(mocks[id]), function () {
+// 部品は1つずつしか作らず、つなぐのは入口（load）の1回だけ。つなぎ終わる前の部品を渡すと、ファイルを読み終える順番しだいで落ちる
+const moduleAt = (id) => modules.get(id) ?? modules.set(id, createModule(id)).get(id);
+async function createModule(id) {
+  if (mocks[id]) return new vm.SyntheticModule(Object.keys(mocks[id]), function () {
     for (const [k, v] of Object.entries(mocks[id])) this.setExport(k, v);
   }, { context, identifier: id });
-  else m = new vm.SourceTextModule(await fs.readFile(path.join(rootPath, id), "utf8"), { context, identifier: id });
-  modules.set(id, m);
-  await m.link((spec, parent) => moduleAt(path.posix.normalize(path.posix.join(path.posix.dirname(parent.identifier), spec))));
-  return m;
+  return new vm.SourceTextModule(await fs.readFile(path.join(rootPath, id), "utf8"), { context, identifier: id });
 }
-async function load(id) { const m = await moduleAt(id); if (m.status !== "evaluated") await m.evaluate(); return m.namespace; }
+async function load(id) {
+  const m = await moduleAt(id);
+  if (m.status === "unlinked") await m.link((spec, parent) => moduleAt(path.posix.normalize(path.posix.join(path.posix.dirname(parent.identifier), spec))));
+  if (m.status !== "evaluated") await m.evaluate();
+  return m.namespace;
+}
 const core = await load("core/state.js"), travel = await load("daily/station-travel.js"), map = await load("daily/map.js");
 const regions = [{ id: "home", label: "地元・大須／栄", spots: [] }, { id: "widehanga", label: "隣町・柚ヶ谷", spots: [] }];
 const fresh = (money = 1000) => {
