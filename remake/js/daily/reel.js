@@ -1,4 +1,4 @@
-// MOKUMOKUココタン — 謎のマスコット「ココタン」のスロット（日常リール）。
+// ポワッとココタン — 謎のマスコット「ココタン」のスロット（日常リール）。
 // 仕様の正典は docs/spec/pakki_slot_spec.md。
 // 旧成長の報酬は通常1Pの育成に合わせ、REG16/BIG24/フリーズ36P（2026-10-08 PF24）。
 // 新成長が有効なら、能力Pの代わりに当たり役の経験値（core/growth.js）を入れる。
@@ -160,7 +160,7 @@ const rescueActive = (st) => st.count >= RESCUE.minSpins && (st.bonusCount || 0)
 // 30回転そろうまでは何もしない。期待値（30×10.6%≒3.2回）に対し、当たり2回なら×1.25、1回以下なら×1.5。
 // 生涯の裏確変（×2.5）とは掛け合わせず、大きい方だけを使う。ジャグ連（×1.5）は従来どおり別に効く。
 const SLUMP = { window: 30, steps: [{ maxHits: 1, mult: 1.5 }, { maxHits: 2, mult: 1.25 }] };
-/** 直近の当たり記録（1=プカ, 0=それ以外）を窓の長さにそろえる。旧セーブ・壊れた値は空から数え直す */
+/** 直近の当たり記録（1=当たり, 0=それ以外）を窓の長さにそろえる。旧セーブ・壊れた値は空から数え直す */
 function recentWindow(recent) {
   return Array.isArray(recent) ? recent.filter((v) => v === 0 || v === 1).slice(-SLUMP.window) : [];
 }
@@ -512,7 +512,7 @@ function commitSpinSeries(actionXp) {
   const target = pickTarget();
   const expMode = growthEnabled();
   for (const r of spinSeries(reel, { chapterFirst, reset })) {
-    // 同じハマりで一度だけ。再遊技も1回転として数え、プカした回転では加算しない。
+    // 同じハマりで一度だけ。再遊技も1回転として数え、当たった回転では加算しない。
     if (r.games === SETTING_DRY_SPELL_SPINS && !isPekaRoll(r.role, r.overlap)) {
       reel.settingDrySpells = (reel.settingDrySpells || 0) + 1;
     }
@@ -763,12 +763,14 @@ function pakkiFace(cls = "") {
   const f = faceIconUrl("pakki");
   return f ? el(`img.rw-face${cls}`, { src: f, alt: "" }) : el(`span.rw-face.txt${cls}`, { text: "ぷ" });
 }
+// 当たりのランプ。黒い炭の顔に、火が入ってオレンジになった同じ顔を重ねておき、点灯で「ポワッ」と切り替える。
+const lampFaces = () => [pakkiFace(), el("span.rw-face-lit", { "aria-hidden": "true" })];
 
 // 小筐体と拡大筐体は同じ部品を使い、CSSの倍率だけで大きさを変える。
 function cabinetParts(lamp, machine) {
   return [
     el("span.rw-wings", { "aria-hidden": "true" }),
-    el("div.rw-lamp-wrap", [el("span.rw-lamp-rays"), el("span.rw-halo"), lamp]),
+    el("div.rw-lamp-wrap", [el("span.rw-lamp-rays"), el("span.rw-halo"), el("span.rw-powa"), lamp]),
     el("span.rw-lever-arm", { "aria-hidden": "true" }, [el("span.rw-lever-pivot")]),
     machine,
     el("div.rw-rail", { "aria-hidden": "true" }, STRIPS.map(() => el("i"))),
@@ -776,7 +778,7 @@ function cabinetParts(lamp, machine) {
 }
 
 function buildWidget() {
-  const lamp = el("button.rw-lamp", { title: "MOKUMOKUココタン（タップでスロットノート）", dataset: { test: "reel-lamp" } }, [pakkiFace()]);
+  const lamp = el("button.rw-lamp", { title: "ポワッとココタン（タップでスロットノート）", dataset: { test: "reel-lamp" } }, lampFaces());
   const machine = el("div.rw-machine");
   machine.innerHTML = STRIPS.map((strip) =>
     `<div class="rw-reel"><div class="rw-strip" style="--loop:${-CELL * strip.length}px">${strip.concat(strip, strip).map((s) => `<div class="rw-cell">${SYM[s]()}</div>`).join("")}</div></div>`).join("");
@@ -848,8 +850,9 @@ function pick(pool) {
   return c;
 }
 // 短い当選反応だけを未見優先にする。抽選用の乱数は使わない。
-const WIN_LINES = ["ぷぷぷっ！ 光った！", "プカッ！ 光ったよ！", "ほら、光った！", "ぷぷっ、来た来た！"];
-const REN_LINES = ["また光った！", "さっき光ったばかりなのに！", "ついてる、今！"];
+// 「ポワッ」は当たりの時だけ言う合言葉。ハズレや予告の台詞には使わない。
+const WIN_LINES = ["ポワッ！ 当たりだよ！", "ポワッ！ 光ったよ！", "ポワッ！ ぷぷぷっ！", "ポワッ！ 来た来た！"];
+const REN_LINES = ["ポワッ！ また光った！", "ポワッ！ まだ光るよ！", "ポワッ！ ついてるね！"];
 function pickFresh(pool, key) {
   if (!pool.length) return "";
   const seenLines = state.reel.seenLines || (state.reel.seenLines = {});
@@ -866,6 +869,8 @@ function pickFresh(pool, key) {
   if (!seen.includes(index)) seen.push(index);
   return pool[index];
 }
+// ポワッと膨らんで落ち着き（0.8秒。reel.css の rw-powa-*）、点滅が一度見えるまで待つ。
+const POWA_MS = 1250;
 function lampOn(result, fast = false) {
   if (!alive()) return;
   const pattern = lampPatternFor(result, state.reel.seed);
@@ -1185,7 +1190,7 @@ async function afterStop(r, fast, pres, owner) {
       }
       if (r.overlap) {
         await sleep(fast ? 0 : 600);
-        return peka(r, fast, "チェリーで光った！？", owner);
+        return peka(r, fast, "チェリーでポワッ！", owner);
       }
       announce(r);
       await sleep(fast ? 60 : cherry ? 700 : 800);
@@ -1199,7 +1204,7 @@ async function afterStop(r, fast, pres, owner) {
         SE.pugo();
         await sleep(650);
       }
-      return peka(r, fast, "ぷぷぷぷぷ！！", owner);
+      return peka(r, fast, "ポワワワワッ！！", owner);
     case "reg":
     case "big":
       // 後告知: 同期点灯／リーチ目を見せる間／従来の一拍。
@@ -1216,8 +1221,8 @@ async function presentPreAnnounce(r) {
   const owner = state;
   const lampStartedAt = performance.now();
   lampOn(r);
-  bubble("先プカッ！", 0);
-  await sleep(900);
+  bubble("先ポワッ！", 0, "powa");
+  await sleep(POWA_MS);
   if (state !== owner) return;
   await new Promise((done) => settleBonus({ result: r, done, owner, lampStartedAt, mode: "pre" }, false));
 }
@@ -1237,6 +1242,7 @@ async function presentStopLock(r, owner, reels) {
   host.classList.remove("stop-lights-locked");
   if (state !== owner) return;
   lampOn(r);
+  bubble("ポワッ！", 0, "powa");
   for (const i of [1, 2]) {
     await sleep(580);
     if (state !== owner) return;
@@ -1248,16 +1254,16 @@ async function presentStopLock(r, owner, reels) {
   if (state === owner) await new Promise((done) => settleBonus({ result: r, owner, done, mode: "landed" }, false));
 }
 
-// プカッ（完全告知）。光ったら少し見せてから自動で揃える（タップは早送り）
+// ポワッ（完全告知）。光ったら少し見せてから自動で揃える（タップは早送り）
 function peka(r, fast, line, owner) {
   if (state !== owner) return;
   return new Promise((done) => {
     lampOn(r, fast);
-    bubble(line, 0);
+    bubble(line, 0, "powa");
     const waiting = { result: r, done, owner };
     bonusWait = waiting;
     if (fast) return settleBonus(waiting, true);
-    setTimeout(() => { if (bonusWait === waiting) settleBonus(waiting, false); }, 750);
+    setTimeout(() => { if (bonusWait === waiting) settleBonus(waiting, false); }, POWA_MS);
   });
 }
 
@@ -1404,13 +1410,13 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     return el("div.rc-reel", [st]);
   });
   const strips3 = reels.map((r) => r.firstChild);
-  const aim = el("div.rc-aim", { text: mode === "pre" ? "先プカ！　このまま赤7を狙え──" : mode === "post" ? "プカッ！　もう1回転、赤7を狙え──" : "" });
+  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ポワッ！　このまま赤7を狙え──" : mode === "post" ? "ポワッ！　もう1回転、赤7を狙え──" : "" });
   const bonus = result.role === "freeze" ? "freeze" : isBig ? "big" : "reg";
   const labelText = el("span.rc-label-text", { text: "BONUS" });
   const label = el("div.rc-label", [labelText]);
   if (portrait) label.insertAdjacentHTML("beforeend", bonusEmblem(bonus));
   if (bonus === "freeze") label.classList.add("rc-freeze-label");
-  const lamp = el("div.rw-lamp.rc-lamp.lit", [pakkiFace()]);
+  const lamp = el("div.rw-lamp.rc-lamp.lit", lampFaces());
   // 小筐体で始めた点滅の続きから、揃え演出のランプを再生する。
   const lampDelay = lampStartedAt == null ? 0 : lampStartedAt - performance.now();
   if (diagonal) reels.push(el("span.rc-diagonal-line", { "aria-hidden": "true" }));
@@ -1572,7 +1578,8 @@ async function presentReverse(r, owner, reels) {
     state.reel.shown = line;
     host.classList.remove("reverse-spin");
     lampOn(r);
-    await sleep(640);
+    bubble("ポワッ！", 0, "powa");
+    await sleep(POWA_MS);
     if (state === owner) await new Promise((done) => settleBonus({ result: r, owner, done, mode: "landed" }, false));
   } finally {
     host.classList.remove("reels-locked", "reverse-spin");
@@ -1695,7 +1702,7 @@ export function noteSummary(reel) {
 const LEGACY_REWARD_GUIDE = { head: "ハズレでも", body: "能力は少し伸びる。天井で必ず当たる" };
 const EXP_REWARD_GUIDE = { head: "その行動の報酬", body: "チェリー・ベル・ボーナスで経験値アップ。ハズレ・リプレイはなし" };
 export const GUIDE = [
-  { head: "光ったら当たり", body: "ココタンが光ればボーナス！", art: "lamp" },
+  { head: "ポワッと光ったら当たり", body: "体がオレンジに光ればボーナス！ 点滅しても当たりだよ", art: "lamp" },
   { head: "BIG", body: "7・7・7", art: ["seven", "seven", "seven"] },
   { head: "REG", body: "7・7・BAR", art: ["seven", "seven", "bar"] },
   { head: "次ゲーム予告", body: "色文字が出たら、次のゲームの当たりに期待！", art: "cue" },
@@ -1710,7 +1717,7 @@ export function guideTiles() {
   return growthEnabled() ? GUIDE.map((g) => g === LEGACY_REWARD_GUIDE ? EXP_REWARD_GUIDE : g) : GUIDE;
 }
 const DETAIL_GUIDE = [
-  { head: "先プカと後プカ", body: "レバーと同時に光る先プカ、止まってから光る後プカがあるよ" },
+  { head: "先ポワと後ポワ", body: "レバーと同時に光る先ポワ、止まってから光る後ポワがあるよ" },
   { head: "揃え直し", body: "光ったあとのもうひと回転は精算用。新しい抽選ではないよ" },
   { head: "天井の気配", body: "長く光らなくても、必ず当たる天井があるよ。近づくとココタンがそわそわ" },
   { head: "ヒントの読み方", body: "「いち、さん、ご」は奇数、「に、よん、ろく」は偶数。元気なだけでは高設定とは限らないよ" },
@@ -1720,7 +1727,7 @@ const CUE_JA = { blue: "青", green: "緑", red: "赤" };
 /** ラミネートの遊技説明のようなカード */
 function guideCard(tiles = guideTiles()) {
   const art = (g) => {
-    if (g.art === "lamp") return el("span.rn-art.lamp", [pakkiFace()]);
+    if (g.art === "lamp") return el("span.rn-art.lamp", lampFaces());
     if (g.art === "cue") return el("span.rn-art.cue", CUE_ORDER.map((c) => el(`i.cue-chip.cue-${c}`, { text: CUE_JA[c] })));
     if (Array.isArray(g.art)) return el("span.rn-art.syms", g.art.map((id) => el("span.rn-sym", { html: SYM[id]() })));
     return null;
@@ -2002,17 +2009,19 @@ function showIntro({ review = false } = {}) {
       type: "button", dataset: { test: "reel-intro-next" },
     });
     const panel = el("div.ri-panel", [
-      el("div.ri-top", [el("b", "MOKUMOKU COCOTAN"), steps]),
+      el("div.ri-top", [el("b", "POWATTO COCOTAN"), steps]),
       el("div.ri-hero", [
-        el("div.ri-logo", [el("span", "ココタン"), el("span", "スロット")]),
+        el("div.ri-logo", [el("span", "ポワッと"), el("span", "ココタン")]),
         el("div.ri-mascot", { "aria-hidden": "true" }),
-        el("div.ri-lamp", { "aria-hidden": "true" }, [el("span.rw-wings"), el("span.rw-halo"), pakkiFace()]),
+        el("div.ri-lamp", { "aria-hidden": "true" }, [
+          el("span.rw-wings"), el("span.rw-halo"), el("span.rw-powa"), el("div.ri-lamp-face", lampFaces()), el("b.ri-powa", "ポワッ！"),
+        ]),
       ]),
       el("div.ri-paper", [title, text, diagram, tip]),
       next,
     ]);
     const box = el("div.reel-intro", {
-      role: "dialog", "aria-modal": "true", "aria-label": "MOKUMOKUココタンの説明", dataset: { test: "reel-intro" },
+      role: "dialog", "aria-modal": "true", "aria-label": "ポワッとココタンの説明", dataset: { test: "reel-intro" },
     }, [panel]);
     const close = (read) => {
       if (closed) return;
@@ -2038,15 +2047,15 @@ function showIntro({ review = false } = {}) {
       const bonus = i === 1;
       panel.classList.toggle("is-bonus", bonus);
       steps.textContent = bonus ? "02 / 02" : "01 / 02";
-      title.textContent = bonus ? "ボクが光ったらボーナス！" : "自由行動のあとに自動で回転！";
+      title.textContent = bonus ? "ポワッと光ったら当たり！" : "自由行動のあとに自動で回転！";
       text.textContent = bonus
-        ? "体力を使う自由行動で、スロットが勝手に1回転。記録はメニューの「スロノート」で見られるよ！"
+        ? "体がポワッとオレンジに光ったらボーナス！ 点滅しても当たりだよ。"
         : review ? "ボクはココタン！ 体力を使って行動したら、あとはボクにまかせてね！"
-          : "ボクはココタン！ C.STATION公式アプリ『MOKUMOKUココタン』、インストール完了〜！";
+          : "ボクはココタン！ C.STATION公式アプリ『ポワッとココタン』、インストール完了〜！";
       diagram.replaceChildren(introIllustration(bonus, expMode));
-      tip.textContent = bonus
-        ? expMode ? "ベルやチェリーでも経験値がもらえるよ！" : "ハズレでも能力は少し伸びるよ！"
-        : "止めるのもボクにおまかせ。見ててね！";
+      tip.replaceChildren(...(bonus
+        ? [expMode ? "ベルやチェリーでも経験値がもらえるよ！" : "ハズレでも能力は少し伸びるよ！", "記録はメニューの「スロノート」へ！"]
+        : ["止めるのもボクにおまかせ。見ててね！"]).map(line => el("div", line)));
       const trial = owner.flags._pakki_first_spin_pending && !owner.reel.count && !owner.reel.pending.length;
       next.textContent = !bonus ? "次へ" : review ? "ノートへ戻る" : trial ? "体力を使わずに1回まわす" : "説明を閉じる";
     };

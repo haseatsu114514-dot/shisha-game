@@ -100,7 +100,7 @@ async function receiptToIntro(page, touch) {
   assert.fail('Actual C.STATION receipt did not reach installation intro');
 }
 async function readIntro(page, touch, keyboard = false, twice = false) {
-  const intro = page.getByRole('dialog', { name: 'MOKUMOKUココタンの説明' });
+  const intro = page.getByRole('dialog', { name: 'ポワッとココタンの説明' });
   await intro.waitFor();
   const next = intro.locator('[data-test="reel-intro-next"]');
   assert(await next.evaluate(b => b === document.activeElement));
@@ -121,8 +121,9 @@ async function readIntro(page, touch, keyboard = false, twice = false) {
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
   } else await next.click();
-  assert.equal(await intro.locator('.ri-title').innerText(), 'ボクが光ったらボーナス！');
-  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*勝手に1回転.*メニューの「スロノート」で見られるよ！/);
+  assert.equal(await intro.locator('.ri-title').innerText(), 'ポワッと光ったら当たり！');
+  assert.match(await intro.locator('.ri-text').innerText(), /ポワッとオレンジに光ったらボーナス！.*点滅しても当たり/);
+  assert.match(await intro.locator('.ri-tip').innerText(), /メニューの「スロノート」へ！/);
   assert.equal(await page.evaluate(async () =>
     (await import('./js/core/state.js')).state.reel.count), countBefore,
   'Drew before the explanation finished');
@@ -267,7 +268,7 @@ await suite('reel-registration-load', async check => {
     assert.deepEqual(await guide.locator('b').allTextContents(), ['大会', '公式アプリ', '昼と夜', '配達']);
     const descriptions = await guide.locator('p').allTextContents();
     assert.equal(descriptions[0].split("（大会支給）").length - 1, 1);
-    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /MOKUMOKUココタン.*自動で1回転/, /昼と夜に1回ずつ.*シフトの日は一日店番/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
+    for (const [i, pattern] of [/DAY14.*レモン.*2g以上/, /ポワッとココタン.*自動で1回転.*ポワッと光ったら当たり/, /昼と夜に1回ずつ.*シフトの日は一日店番/, /PEPPERMINT.*EDEN.*tonari/].entries()) {
       assert.match(descriptions[i], pattern);
     }
     const beforeRules = await snapshot(page);

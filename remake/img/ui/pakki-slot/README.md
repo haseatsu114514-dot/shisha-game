@@ -37,4 +37,6 @@ Use case: stylized-concept. Asset type: raster bezel frame asset for a 2D slot m
 
 ## 縦画面の夜景とパッキー
 
-銀紫の `puff-wings.svg` は、同じリポジトリ内の #5451（8a4d4a3）から流用。初回説明には本編の立ち絵 `remake/img/sprites/characters/pakki/chr_pakki_excited.webp` を使う。
+銀紫の `powa-wings.svg` は、同じリポジトリ内の #5451（8a4d4a3）の羽飾りから流用し、文字を「PUFF!」から「ポワッ!」に替えたもの（2026-12-24。字形は Noto Sans JP Black の輪郭、OFL）。
+
+`lamp-cocotan-lit.webp` は当たりで光ったココタン。顔アイコンの原画（`asset_sources/portraits/cocotan-usagi/icon.png`）の黒い炭の面だけをオレンジにしたもので、`face_pakki` とぴったり重なる。書き出しは同じフォルダの `assemble.py` の `lit()`。初回説明には本編の立ち絵 `remake/img/sprites/characters/pakki/chr_pakki_excited.webp` を使う。

@@ -32,6 +32,39 @@ def round_icon(im, size=256):
     r = round(np.sqrt(((pts - c) ** 2).sum(1)).max() * 1.01); o = Image.new("RGBA", (2 * r, 2 * r))
     o.paste(im, (r - round(c[0]), r - round(c[1]))); return o.resize((size, size), Image.LANCZOS)
 
+def lit(im):
+    """当たりのランプ用。黒い炭の面だけを、火の入ったオレンジにする（輪郭・目・口・ほお・トング・蝶タイは元の画素のまま）。"""
+    a = np.asarray(im.convert("RGBA")).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]; v = a[..., :3].max(2)
+    lab, n = nd.label((v > 26) & (v < 92) & (v - a[..., :3].min(2) < 16) & (a[..., 3] > 200))
+    size = nd.sum(np.ones_like(lab), lab, range(1, n + 1)); yc = np.array([c[0] for c in nd.center_of_mass(lab > 0, lab, range(1, n + 1))])
+    body = np.isin(lab, [i + 1 for i in range(n) if size[i] > 700 and yc[i] > im.height * .36 and not _in_ear(lab == i + 1, im)])
+    y, x = np.where(body); top, bot, cx = y.min(), y.max(), (x.min() + x.max()) / 2; w = x.max() - x.min()
+    Y, X = np.mgrid[:im.height, :im.width]; t = np.clip((Y - top) / (bot - top), 0, 1)
+    stops = np.array([[224, 62, 10], [255, 100, 12], [255, 138, 24], [255, 184, 64]], float)
+    base = np.stack([np.interp(t, [0, .35, .7, 1], stops[:, c]) for c in range(3)], -1)
+    core = np.exp(-(((X - cx) / (w * .42)) ** 2 + ((t - .62) / .42) ** 2))[..., None]; base = base * (1 - .3 * core) + np.array([255, 214, 112]) * .3 * core
+    k = np.clip((v - 6) / 38, 0, 1)[..., None]; shine = np.clip((v - 50) / 30, 0, 1)[..., None] * .35
+    near = nd.binary_dilation(body, iterations=4) & (v < 92) & (v - a[..., :3].min(2) < 30); out = a.copy()
+    out[..., :3] = np.where(near[..., None], np.array([46, 10, 4]) * (1 - k) + (base * (1 - shine) + 255 * shine) * k, a[..., :3])
+    crack = (r > 150) & (g > 45) & (b < 90) & (r - b > 110) & nd.binary_dilation(body, iterations=22) & (Y < bot) & ~_bow(a)
+    glow = lambda c: (lambda q: np.array([255, 196, 66]) * (1 - q) + np.array([255, 250, 206]) * q)(np.clip((c[..., 1:2] - 45) / 150, 0, 1))
+    out[..., :3] = np.where(crack[..., None], glow(a), out[..., :3])
+    # 炭の面と、ひび・ほおの境目の1〜2画素は、炭の割合だけをオレンジに置き換える（黒い点を残さない）
+    edge = nd.binary_dilation(body, iterations=6) & (nd.minimum_filter(v, 5) > 24) & ~_bow(a) & (a[..., 3] > 200)
+    m = np.clip((r - 46) / np.maximum(nd.maximum_filter(np.where(edge | crack, r, 0), 9) - 46, 40), 0, 1)[..., None]
+    pure = np.clip((a[..., :3] - (1 - m) * 46) / np.maximum(m, .05), 0, 255); pure = np.where((pure[..., 2:3] < 100) & (pure[..., :1] > 120), glow(pure), pure)
+    out[..., :3] = np.where((edge & ~body)[..., None], pure * m + base * (1 - m), out[..., :3])
+    return Image.fromarray(np.clip(out, 0, 255).round().astype("uint8"))
+
+def _in_ear(m, im):
+    """垂れ耳の溝は炭ではない（右上の端にある）。"""
+    y, x = np.where(m); return x.mean() > im.width * .72 and y.mean() < im.height * .56
+
+def _bow(a):
+    """蝶タイの赤と留め具の金は塗り替えない。"""
+    Y, X = np.mgrid[:a.shape[0], :a.shape[1]]; h, w = a.shape[:2]
+    return (Y > h * .765) & (X < w * .62) | (Y < h * .40)
+
 def before(rel, rev="17b0e5a2"):
     """差し替え前のコマ（ツッパリ版）を git の履歴から読む。LFS のポインタなら実体にする。"""
     raw = subprocess.run(["git", "show", f"{rev}:{rel}"], cwd=ROOT, capture_output=True, check=True).stdout
@@ -60,4 +93,5 @@ if __name__ == "__main__":
     s = clean(HERE / "symbol.png"); s = s.crop(s.getbbox()); s.thumbnail((400, 400), Image.LANCZOS)
     webp(s, IMG / "ui/pakki-slot/symbol-cocotan.webp")
     round_icon(clean(HERE / "icon.png")).save(ROOT / "assets/ui/lime/pakki-a.png", optimize=True)
+    webp(round_icon(lit(clean(HERE / "icon.png")), 480), IMG / "ui/pakki-slot/lamp-cocotan-lit.webp")
     for k in json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))["comics"]: comic(k)

@@ -1,5 +1,5 @@
 /* ============================================================
-   MOKUMOKUパッキー（日常スロット）— マップ左下のミニ筐体
+   ポワッとココタン（日常スロット）— マップ左下のミニ筐体
    見た目は旧版 web/css/reel.css を踏襲（ランプ・光条・レバー・溜め・カットイン）
    ============================================================ */
 .reel-widget {
@@ -85,12 +85,29 @@
 .rw-face { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .rw-face.txt { display: grid; place-items: center; color: var(--gold); font-weight: 800; font-size: calc(20px * var(--slot-scale, 1)); }
 .rw-lamp .rw-face { opacity: .7; image-rendering: auto; transition: opacity 0.2s; }
+/* 当たりの合図「ポワッ」。黒い炭に火が入り、体がオレンジに変わる。光っている間は、点滅や虹色でも体はオレンジのまま。 */
+.rw-face-lit {
+  position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none;
+  background: url("../img/ui/pakki-slot/lamp-cocotan-lit.webp") center / contain no-repeat;
+}
+/* 顔のうしろから、やわらかい橙の光が一度だけ膨らむ。 */
+.rw-powa {
+  position: absolute; inset: -88%; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, #fff6cf 0 18%, #ffbd57e6 34%, #ff7a1f99 56%, #ff5a1038 78%, transparent);
+}
 .rw-lamp.lit {
   border-color: #ffe27a;
   background: radial-gradient(circle at 35% 30%, #ffdf7e, #c98a2a 75%);
   box-shadow: 0 0 8px 2px rgba(255, 220, 90, 0.75), 0 0 30px 8px rgba(255, 160, 60, 0.45);
-  animation: rw-peka-pop 0.5s cubic-bezier(0.2, 2.4, 0.4, 1);
+  animation: rw-powa-swell .8s var(--powa-delay, 0s) both;
 }
+.rw-lamp.lit .rw-face-lit {
+  opacity: 1;
+  animation: rw-powa-ember .8s var(--powa-delay, 0s) both, rw-powa-breathe .55s ease-in-out calc(.8s + var(--powa-delay, 0s)) infinite alternate;
+}
+.lamp-lit .rw-powa { animation: rw-powa-bloom .95s var(--powa-delay, 0s) both; }
+/* 揃え画面は点灯したあとの続き。暗い炭へ戻さず、いちばん明るい所から落ち着かせる。 */
+.rc-machine { --powa-delay: -.26s; }
 .rw-lamp.lit::before,
 .reel-widget.lamp-premium .rw-lamp.lit::after {
   content: "";
@@ -102,12 +119,12 @@
 }
 .rw-lamp.lit::before {
   background: radial-gradient(circle at 35% 30%, #fff3c0, #e8a93e 75%);
-  animation: rw-opacity-alt 0.55s ease-in-out infinite alternate;
+  animation: rw-opacity-alt 0.55s ease-in-out calc(.8s + var(--powa-delay, 0s)) infinite alternate;
 }
 .reel-widget.lamp-lit .rw-lamp-wrap::before,
 .rc-machine.lamp-lit .rw-lamp-wrap::before {
   box-shadow: 0 0 16px 6px rgba(255, 235, 140, 0.95), 0 0 46px 16px rgba(255, 170, 70, 0.6);
-  animation: rw-opacity-alt 0.55s ease-in-out infinite alternate;
+  animation: rw-opacity-alt 0.55s ease-in-out calc(.8s + var(--powa-delay, 0s)) infinite alternate;
 }
 .rw-lamp.lit .rw-face { opacity: 1; }
 .reel-widget.lamp-premium .rw-lamp.lit {
@@ -129,7 +146,22 @@
 @keyframes rw-opacity-pulse { 50% { opacity: 1; } }
 @keyframes rw-rainbow-b { 0%, 16%, 58%, 100% { opacity: 0; } 33% { opacity: 1; } }
 @keyframes rw-rainbow-g { 0%, 42%, 90%, 100% { opacity: 0; } 66% { opacity: 1; } }
-@keyframes rw-peka-pop { 0% { transform: scale(0.72); } 55% { transform: scale(1.22); } 100% { transform: scale(1); } }
+/* 0.26秒でふわっと膨らみ、残りの時間でゆっくり落ち着く。 */
+@keyframes rw-powa-swell {
+  0% { transform: scale(.94); filter: brightness(.35); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  32% { transform: scale(1.2); filter: brightness(1.22); animation-timing-function: cubic-bezier(.4, 0, .3, 1); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes rw-powa-ember {
+  0% { opacity: 0; animation-timing-function: ease-in; }
+  28%, 100% { opacity: 1; }
+}
+@keyframes rw-powa-breathe { to { filter: brightness(1.16) saturate(1.08); } }
+@keyframes rw-powa-bloom {
+  0% { opacity: 0; transform: scale(.34); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  30% { opacity: 1; transform: scale(1); animation-timing-function: ease-out; }
+  100% { opacity: 0; transform: scale(1.24); }
+}
 /* GOGOランプ風の光条 */
 .rw-lamp-rays {
   position: absolute;
@@ -368,7 +400,7 @@
   left: -11%;
   width: 122%;
   aspect-ratio: 360 / 112;
-  background: url("../img/ui/pakki-slot/puff-wings.svg") center / contain no-repeat;
+  background: url("../img/ui/pakki-slot/powa-wings.svg") center / contain no-repeat;
   filter: drop-shadow(0 2px 1px #250520);
   pointer-events: none;
 }
@@ -487,6 +519,7 @@
 }
 .rw-bubble::after { content: ""; position: absolute; left: 60px; bottom: -5px; margin-left: -4px; border: 5px solid transparent; border-top-color: #fff; border-bottom: none; }
 .rw-bubble.show { opacity: 1; transform: scale(1); }
+.rw-bubble.powa { color: #c63d00; font-weight: 900; }
 .rw-bubble.hot { color: #fff; background: #ff3d3d; box-shadow: 0 0 12px rgba(255, 90, 90, 0.85); }
 .rw-bubble.hot::after { border-top-color: #ff3d3d; }
 
@@ -556,6 +589,8 @@
   .rw-lamp.lit,
   .rw-lamp.lit::before,
   .rw-lamp.lit::after,
+  .rw-lamp.lit .rw-face-lit,
+  .lamp-lit .rw-powa,
   .rw-lamp-wrap::before,
   .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp-rays,
   .lamp-lit[data-lamp-pattern]:where(:not([data-lamp-pattern="gold"]), :root[data-look="vertical"] #stage *) .rw-lamp-wrap::before,
@@ -757,7 +792,14 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
   width: min(210px, 31%); aspect-ratio: 1;
 }
 .ri-lamp .rw-wings { width: 282%; left: -91%; top: 9%; }
-.ri-lamp .rw-face { image-rendering: auto; border: 6px solid #fcf6ab; border-radius: 50%; background: #ffcf48; box-shadow: 0 0 45px 15px #fff6aa; }
+.ri-lamp-face { position: relative; width: 100%; height: 100%; overflow: hidden; border: 6px solid #fcf6ab; border-radius: 50%; background: #ffcf48; box-shadow: 0 0 45px 15px #fff6aa; }
+.ri-lamp-face .rw-face { image-rendering: auto; }
+.ri-lamp-face .rw-face-lit { opacity: 1; }
+.ri-powa {
+  position: absolute; left: 50%; bottom: 84%; translate: 34% 0; rotate: 9deg; white-space: nowrap;
+  font: 900 54px/1 var(--font); letter-spacing: -.06em; color: #ff6a13; paint-order: stroke fill; -webkit-text-stroke: 12px #fffdf0;
+  filter: drop-shadow(3px 5px 0 var(--ri-ink));
+}
 .ri-paper {
   position: relative; margin-top: -14px; padding: 36px 24px 24px;
   color: var(--ri-ink); background: var(--ri-paper);
@@ -790,11 +832,20 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
 #stage .ri-panel .ri-next:active { translate: 0 5px; box-shadow: none; }
 @media (prefers-reduced-motion: no-preference) {
   .ri-mascot, .ri-lamp { animation: ri-pop .42s cubic-bezier(.18,1.5,.46,1); }
+  /* 見本のランプは「黒い炭 → ポワッ → オレンジ」をくり返して見せる。 */
+  .ri-lamp-face { animation: ri-powa-swell 2.6s .3s infinite both; }
+  .ri-lamp-face .rw-face-lit { animation: ri-powa-ember 2.6s .3s infinite both; }
+  .ri-lamp .rw-powa { animation: ri-powa-bloom 2.6s .3s infinite both; }
+  .ri-powa { animation: ri-powa-word 2.6s .3s infinite both; }
   .ri-icon { animation: ri-land .32s ease-out both; }
   .ri-icon:nth-child(2) { animation-delay: .1s; }
   .ri-icon:nth-child(3) { animation-delay: .2s; }
 }
 @keyframes ri-pop { from { opacity: 0; transform: translateY(18%) scale(.7); } }
+@keyframes ri-powa-swell { 0%, 16%, 100% { transform: scale(.96); filter: brightness(.62); box-shadow: 0 0 0 0 #fff6aa00; } 26% { transform: scale(1.14); filter: brightness(1.15); } 44%, 90% { transform: scale(1); filter: none; box-shadow: 0 0 45px 15px #fff6aa; } }
+@keyframes ri-powa-ember { 0%, 16%, 100% { opacity: 0; } 25%, 90% { opacity: 1; } }
+@keyframes ri-powa-bloom { 0%, 16% { opacity: 0; transform: scale(.34); } 26% { opacity: 1; transform: scale(1); } 52%, 100% { opacity: 0; transform: scale(1.24); } }
+@keyframes ri-powa-word { 0%, 17%, 100% { opacity: 0; scale: .4; } 27% { opacity: 1; scale: 1.18; } 36%, 90% { opacity: 1; scale: 1; } }
 @keyframes ri-land { from { opacity: 0; transform: translateY(-14px); } 70% { transform: translateY(4px); } }
 /* ---- 夜の行動のあと: その場でスロットを見せる（翌朝に持ち越さない） ---- */
 .reel-night {
@@ -954,6 +1005,8 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
 .rn-tile-head { grid-area: head; font-weight: 900; letter-spacing: .04em; color: #ad3721; }
 .rn-tile-body { grid-area: body; line-height: 1.4; }
 .rn-art { grid-area: art; display: flex; align-items: center; gap: 4px; }
+.rn-art.lamp { position: relative; }
+.rn-art.lamp .rw-face-lit { opacity: 1; }
 .rn-art.lamp .rw-face { width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c0, #e8a93e 75%); box-shadow: 0 0 10px 3px #ffc850cc; }
 .rn-art.syms { padding: 2px 4px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #0003; }
 .rn-sym { display: grid; place-items: center; width: calc(26px * var(--slot-scale)); height: calc(26px * var(--slot-scale)); }

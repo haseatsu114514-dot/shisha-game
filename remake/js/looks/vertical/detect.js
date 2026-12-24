@@ -84,7 +84,7 @@ function topLayer(stage, rect, px, py, own) {
   return top ? layerOf(top, stage) : null;
 }
 
-// MOKUMOKUパッキー（地図の上のスロット）が回っている・しゃべっている間は、現行の画面で見せる。
+// ポワッとココタン（地図の上のスロット）が回っている・しゃべっている間は、現行の画面で見せる。
 let reelSig = "", reelChangedAt = 0;
 function reelBusy(map, now) {
   const widget = map.querySelector(".reel-widget");

@@ -1452,7 +1452,7 @@ export const SE = {
   coalSnip: () => { noise({ dur: 0.04, vol: 0.02, filter: 4000 }); tone({ freq: 700, to: 200, type: "triangle", dur: 0.05, vol: 0.005 }); },
   coalPlace: () => tone({ freq: 280, to: 160, type: "triangle", dur: .08, vol: .025 }),
   foilPunch: () => noise({ dur: .06, vol: .02, filter: 4200, q: .6 }),
-  // PUFF!PUFF!パッキー専用。レバーの二段の爪音から、停止ごとに高くなる打音へ。
+  // ポワッとココタン専用。レバーの二段の爪音から、停止ごとに高くなる打音へ。
   slotPowerLoss: () => {
     if (!seEnabled() || rotateHeld) return;
     noise({ filter: 2600, sweepTo: 430, dur: .075, vol: .3 });

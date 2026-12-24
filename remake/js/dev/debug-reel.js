@@ -194,7 +194,7 @@ export async function openDebugReel(host, signal) {
   // 縦画面では本編の夜のスロットと同じ場面（reel）として縦の舞台に載せる（looks/vertical/live-stage.js）。
   const screen = el("section.dbg-reel-screen", { dataset: { test: "debug-reel-screen", portraitLive: "reel" }, "aria-label": "ココタンスロット（デバッグ試遊）" }, [
     el("header.dbg-reel-head", [
-      el("h2", { text: "MOKUMOKUココタン（デバッグ試遊）" }),
+      el("h2", { text: "ポワッとココタン（デバッグ試遊）" }),
       el("p.dbg-reel-sub", { text: "使い捨ての状態で動作します。本編の状態・セーブには触れず、閉じると破棄されます。" }),
       statsEl,
     ]),
