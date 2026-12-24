@@ -1,12 +1,37 @@
-@import url("look-vertical-sheet.css");
-@import url("look-vertical-home.css");
-@import url("look-vertical-kuji.css");
-@import url("look-vertical-ink.css");
 /* 縦画面「煙の舞台」（C案・js/looks/vertical.js）。様式「縦画面」で読み込む（index.html の styles-look-vertical）。
+   タイトルの前に待つのはこのファイルだけ。シート・家シーシャ・くじ・墨の見た目（look-vertical-sheet/home/kuji/ink.css）は、このファイルの前に差し込む（styles-look-vertical-parts）。
    寸法は試作 remake/previews/portrait-stage/style.css と同じ比。試作の 1rem を、ここでは --u（スマホの幅 39 で 1 単位）と書く。
    縦専用では共通の層を非描画にし、テロップは CSS の組版幅で改ページする。
    外枠のクラスはすべて vt- で始めて、本編の CSS とぶつからないようにする。 */
 
+/* 縦画面の共通色。紫のインク、生成りの紙、炭火の琥珀。
+   先に開くタイトルも使うので、後から届くファイル（look-vertical-ink.css など）へ移さない（#6012）。 */
+:root[data-vt="on"], .vt-shell, .vt-affinity-layer {
+  --vt-plum: #211236;
+  --vt-violet: #6032b5;
+  --vt-paper: #fffef9;
+  --vt-amber: #ffb032;
+  --vt-gold: #ffe477;
+  --vt-heart: #ff578a;
+  --vt-arrive: cubic-bezier(.22,.62,.25,1);
+  --vt-settle: cubic-bezier(.24,.68,.32,1.08);
+  --vt-release: cubic-bezier(.24,.7,.32,1.16);
+}
+/* 手帳の作り。頭の帯・見出しの帯・切り口・紙・英字の書体を、手帳のほかの画面でも同じ値で使う。
+   記録の画面（.gal-overlay）は縮めて映す舞台の中なので、点の大きさ（--dot）だけを画面の1pxへ合わせて作り直す。 */
+:root[data-vt="on"] { --dot: 1px; }
+:root[data-vt="on"], #stage[data-portrait-scene="gallery"] .gal-overlay {
+  --vt-poster: "DejaVu Sans", "Arial Black", Arial, sans-serif;
+  --vt-band: var(--vt-halftone), linear-gradient(113deg, #47227d, #1a092f 34% 55%, #9657fe 55.2% 56%, #4b1e91 56.2% 66%, #180932 66.2%);
+  --vt-bar: linear-gradient(112deg, #32135d, #4c1f9e 68%, #6128bda8 68% 76%, #895af9 76% 77%, #6027bb 77%), var(--vt-halftone), #9754ff;
+  --vt-cut: polygon(6% 4%, 100% 0, 94% 95%, 0 100%);
+  --vt-slab: polygon(1em 5%, 100% 0, calc(100% - 1em) 95%, 0 100%);
+  --vt-tab: polygon(12% 6%, 100% 0, 93% 96%, 0 100%);
+  --vt-halftone: radial-gradient(#11071f77 calc(1.45 * var(--dot)), transparent calc(1.7 * var(--dot))) 0 0 / calc(5 * var(--dot)) calc(5 * var(--dot));
+  --vt-grain: radial-gradient(#38177121 var(--dot), transparent calc(1.3 * var(--dot))) 0 0 / calc(5 * var(--dot)) calc(5 * var(--dot));
+  --vt-page: linear-gradient(117deg, transparent 73%, #8456e90a 73.2% 78%, transparent 78.2%),
+    linear-gradient(#fffef9ed, #f5edffde), var(--vt-paper) url("../img/ui/paper/panel.webp") center / auto 114%;
+}
 :root[data-vt="on"] {
   --title-night: #100c1c;
   --vt-smoke-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Cpath fill='%23ffe477' stroke='none' d='M9 33C-3 13 27 17 16 2C35 15 3 18 9 33ZM16 29C11 19 29 17 24 9C36 21 14 19 16 29Z'/%3E%3C/svg%3E");
@@ -493,6 +518,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-dpad[data-press="right"] { transform: var(--vt-tilt) rotateX(0deg) rotateY(9deg) scale(.985); }
 
 .vt-dpad { position: absolute; left: calc(2.2 * var(--u)); top: var(--pad-top); width: var(--ring); height: var(--ring); border-radius: 50%; overflow: hidden; background: url("../img/ui/vertical/pad-ring.webp") center / 100% 100% no-repeat; }
+/* 起動中は読み込み画面の下で見えないので、パッドの絵（64KB）はタイトルの後に読む（js/looks/vertical.js の PAD_ART・#6012）。 */
+body[data-screen="boot"] :is(.vt-dpad, .vt-a) { background-image: none; }
 .vt-dpad.idle { opacity: 0.5; }
 .vt-dp { position: absolute; inset: 0; color: #ffffff4d; transition: background 0.12s; }
 .vt-dp-up { clip-path: polygon(50% 50%, 1% 0, 99% 0); } .vt-dp-down { clip-path: polygon(50% 50%, 1% 100%, 99% 100%); }

@@ -18,8 +18,8 @@
 @font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Bold.woff2?v=20261222") format("woff2"); font-weight: 600 900; font-display: block; }
 @font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Supp-Medium.woff2?v=20261222") format("woff2"); font-weight: 100 599; font-display: block; unicode-range: U+0131,U+2252; }
 @font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Supp-Bold.woff2?v=20261222") format("woff2"); font-weight: 600 900; font-display: block; unicode-range: U+0131,U+2252; }
-@font-face { font-family: "Suien Title"; src: url("../fonts/Title-Medium.woff2?v=20261224") format("woff2"); font-weight: 100 599; font-display: block; }
-@font-face { font-family: "Suien Title"; src: url("../fonts/Title-Bold.woff2?v=20261224") format("woff2"); font-weight: 600 900; font-display: block; }
+@font-face { font-family: "Suien Title"; src: url("../fonts/Title-Medium.woff2?v=20261224b") format("woff2"); font-weight: 100 599; font-display: block; }
+@font-face { font-family: "Suien Title"; src: url("../fonts/Title-Bold.woff2?v=20261224b") format("woff2"); font-weight: 600 900; font-display: block; }
 /* HUDの日付・時間帯などのドット書体（DotGothic16・SIL OFL）。廃止した予告のCSSから移した。 */
 @font-face { font-family: "Suien Dot"; src: url("../../assets/fonts/DotGothic16-Regular.woff2?v=20261122") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
 /* フレーバーカードのペン字手書き書体（Klee One SemiBold・SIL OFL 1.1・remake/fonts/ に同梱）。カード表示時のみ読み込む。 */
@@ -93,11 +93,16 @@ html, body {
 .dr-caption, .axe-bar-division-note, .trpg-tutorial-panel > p, .trpg-object-label, .trpg-object-detail {
   text-wrap: balance;
 }
+/* 起動画面とタイトルは、要る字だけの軽い書体で描く（無い字だけ本文用で補う。tools/build_font.py の --title）。
+   タイトルから開く設定などの小窓は、太さを使い分けるので本文用のままにする。 */
 body[data-screen="boot"],
-body[data-screen="title"] :is(#boot, .loading-gate, .title, #rotate-hint) {
+body[data-screen="title"] :is(#boot, .loading-gate.has-flavor, .title, #rotate-hint, .vt-shell:is([data-scene="title"], [data-scene="cover"])) {
   --font: "Suien Title", "Suien Gothic", sans-serif;
   font-family: var(--font);
 }
+/* body の行の高さを決めるだけでも本文用の書体（計1MB）を取りに行き、裏で読む本編と回線を取り合う（#6012）。 */
+body[data-screen="title"] { font-family: "Suien Title", "Suien Gothic", sans-serif; }
+body[data-screen="title"] #viewport { font-family: var(--font); }
 button { font: inherit; color: inherit; }
 
 /* フォーム部品の文字は実寸 16px 以上（iOS は 16px 未満の select / input に触れると画面を拡大する・#2852）。

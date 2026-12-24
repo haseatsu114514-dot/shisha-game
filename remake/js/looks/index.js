@@ -11,7 +11,7 @@ const loaded = new Map();
 let installed = false;
 let revision = 0;
 
-async function apply(look) {
+async function apply(look, options) {
   const mine = ++revision;
   document.documentElement.toggleAttribute("data-vt-pending", look === "vertical" && !loaded.has(look));
   for (const [id, mod] of loaded) if (id !== look) mod.setActive(false);
@@ -25,15 +25,21 @@ async function apply(look) {
     }
   }
   // 読み込みを待つ間に別の様式へ切り替わっていたら、古いほうは出さない。
-  if (mine === revision) return loaded.get(look).setActive(true);
+  if (mine === revision) return loaded.get(look).setActive(true, options);
 }
 
-/** 起動時に一度呼ぶ（core/look.js の initLook の後）。 */
-export function installLooks() {
+/** タイトルの後に使う場面を読む（installLooks に titleFirst を渡した起動の続き）。失敗したら、呼び直すと取り直す。 */
+export const loadLookScenes = async () => { await loaded.get(currentLook())?.loadScenes?.(); };
+
+/**
+ * 起動時に一度呼ぶ（core/look.js の initLook の後）。
+ * titleFirst: タイトルに要る部品だけを待つ。残りは呼び出し側が loadLookScenes で読む。
+ */
+export function installLooks(options) {
   if (installed) return;
   installed = true;
   document.addEventListener(LOOK_EVENT, (event) => apply(event.detail.look));
   // 回帰用の画面だけは、あとで Neo へ即時に切り替える。起動ゲートで揃えておく。
-  const ready = apply(currentLook());
+  const ready = apply(currentLook(), options);
   return defaultLook() === BASE_LOOK ? Promise.all([ready, withMinigameStyles("look-neo")]) : ready;
 }

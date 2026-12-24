@@ -9,8 +9,8 @@
 <!-- 最初の画面（タイトル）に必要なものだけ先読みする。本文フォント（font-display: block のため
      届くまで文字が出ない）と、起動画面の背景・ロゴ。公開時は stamp_deploy が起動 JS を
      js-<版>/bundle/main.js に差し替えて先読みする（#3552）。手元と検査は正本のモジュールを読む。 -->
-<link rel="preload" as="font" type="font/woff2" href="fonts/Title-Medium.woff2?v=20261224" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="fonts/Title-Bold.woff2?v=20261224" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/Title-Medium.woff2?v=20261224b" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/Title-Bold.woff2?v=20261224b" crossorigin>
 <!-- 起動画面の背景とロゴ（css/loading.css の --loading-backdrop-art / --loading-logo。タイトル背景より先に取り始める） -->
 <link rel="preload" as="image" href="img/ui/loading/flavor-night.webp" fetchpriority="high">
 <link rel="preload" as="image" href="img/ui/ui_title_logo_rich.webp">
@@ -89,29 +89,41 @@
     <link href="css/tetsuko-theme.css" rel="stylesheet">
     <link href="css/tetsuko-portrait.css" rel="stylesheet">
   </template>
-  <!-- 場面別CSSも元のカスケード位置で展開する。bundles.json が正本。 -->
-  <link rel="stylesheet" href="css/bundle-venue.css">
+  <!-- 場面別CSSも元のカスケード位置で展開する。bundles.json が正本。
+       styles-game-* は本編の共通CSS。起動画面とタイトルでは使わないので、タイトルの後に読む（main.js の loadRest・#6012）。 -->
+  <template id="styles-game-venue"><link rel="stylesheet" href="css/bundle-venue.css"></template>
   <template id="styles-trpg"><link rel="stylesheet" href="css/bundle-trpg.css"></template>
-  <link rel="stylesheet" href="css/bundle-1.css">
+  <template id="styles-game-1"><link rel="stylesheet" href="css/bundle-1.css"></template>
   <template id="styles-ch3"><link rel="stylesheet" href="css/bundle-ch3.css"></template>
-  <link rel="stylesheet" href="css/bundle-craft-base.css">
+  <template id="styles-game-craft"><link rel="stylesheet" href="css/bundle-craft-base.css"></template>
   <template id="styles-craft"><link rel="stylesheet" href="css/bundle-craft.css"></template>
-  <link rel="stylesheet" href="css/bundle-daily.css">
+  <template id="styles-game-daily"><link rel="stylesheet" href="css/bundle-daily.css"></template>
   <template id="styles-craft-effects"><link rel="stylesheet" href="css/bundle-craft-effects.css"></template>
-  <link rel="stylesheet" href="css/bundle-tournament-base.css">
+  <template id="styles-game-tournament"><link rel="stylesheet" href="css/bundle-tournament-base.css"></template>
   <template id="styles-tournament"><link rel="stylesheet" href="css/bundle-tournament.css"></template>
-  <link rel="stylesheet" href="css/bundle-motions.css">
-  <link rel="stylesheet" href="css/motions/bundle.css">
-  <link rel="stylesheet" href="css/vn/bundle.css">
-  <link rel="stylesheet" href="css/bundle-ui.css">
+  <template id="styles-game-ui">
+    <link rel="stylesheet" href="css/bundle-motions.css">
+    <link rel="stylesheet" href="css/motions/bundle.css">
+    <link rel="stylesheet" href="css/vn/bundle.css">
+    <link rel="stylesheet" href="css/bundle-ui.css">
+  </template>
   <template id="styles-craft-paper"><link rel="stylesheet" href="css/bundle-craft-paper.css"></template>
-  <link rel="stylesheet" href="css/bundle-layout.css">
+  <template id="styles-game-layout"><link rel="stylesheet" href="css/bundle-layout.css"></template>
   <template id="styles-craft-stage"><link rel="stylesheet" href="css/bundle-craft-stage.css"></template>
   <link rel="stylesheet" href="css/bundle-side.css">
   <template id="styles-look-neo"><link rel="stylesheet" href="css/bundle-neo.css"></template>
   <link rel="stylesheet" href="css/bundle-2.css">
-  <!-- 様式「縦画面」（煙の舞台）を縦持ちとPCで使う時、この位置で有効にする（js/looks/vertical.js） -->
-  <template id="styles-look-vertical"><link href="css/vertical-spotlight.css" rel="stylesheet"><link href="css/look-vertical.css" rel="stylesheet"><link href="css/ember-board.css" rel="stylesheet"><link href="css/ember-board-ignite.css" rel="stylesheet"></template>
+  <!-- 様式「縦画面」（煙の舞台）を縦持ちとPCで使う時、この位置で有効にする（js/looks/vertical.js）。
+       タイトルの前に待つのは styles-look-vertical だけ。ほかはタイトルの後に読み、この並びの優先順で効かせる（#6012）。 -->
+  <template id="styles-look-vertical-parts">
+    <link href="css/vertical-spotlight.css" rel="stylesheet">
+    <link href="css/look-vertical-sheet.css" rel="stylesheet">
+    <link href="css/look-vertical-home.css" rel="stylesheet">
+    <link href="css/look-vertical-kuji.css" rel="stylesheet">
+    <link href="css/look-vertical-ink.css" rel="stylesheet">
+  </template>
+  <template id="styles-look-vertical"><link href="css/look-vertical.css" rel="stylesheet"></template>
+  <template id="styles-look-vertical-board"><link href="css/ember-board.css" rel="stylesheet"><link href="css/ember-board-ignite.css" rel="stylesheet"></template>
   <template id="styles-craft-vertical"><link href="css/look-vertical-craft.css" rel="stylesheet"></template>
   <template id="styles-look-vertical-live"><link href="css/look-vertical-live.css" rel="stylesheet"><link href="css/look-vertical-continue.css" rel="stylesheet"><link href="css/look-vertical-tournament.css" rel="stylesheet"><link href="css/look-vertical-result.css" rel="stylesheet"></template>
 <style>

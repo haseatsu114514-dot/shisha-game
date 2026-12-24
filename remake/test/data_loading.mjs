@@ -62,16 +62,16 @@ const all = await loader(async (url, options) => {
   } };
 });
 const progress = [];
-let manifestReceived = false;
 // manifest読込前のPNG経路でも、旧版の顔画像キャッシュを使わない。
 assert.equal(all.img("sprites/characters/ageha/chr_ageha_sad.png"), "../assets/sprites/characters/ageha/chr_ageha_sad.png?v=portrait-standard-20261102");
-await all.loadAll((p) => progress.push(p), (manifest) => {
-  assert.equal(requests[0], "data/manifest.json", "Start fetching the title manifest in the first batch");
-  assert.equal(all.DB.manifest, manifest);
-  assert(progress.length < bootFiles, "The title art can start loading before the other boot data is complete");
-  manifestReceived = true;
-});
-assert(manifestReceived);
+// タイトルは要る分だけで開き、続く loadAll は残りだけを読む（#6012）。
+await all.loadTitleData();
+assert.deepEqual(requests, ["data/manifest.json", "data/gallery.json"], "The title waits for two files only");
+assert(all.DB.manifest.webp.length && all.DB.gallery);
+await all.loadTitleData({ bonds: true });
+assert.deepEqual(requests.slice(2), ["../data/characters.json", "../data/relationship_digests.json"], "The memories row adds only its own data");
+assert(all.DB.characters.tsumugi && all.DB.relationshipDigests.digests.length);
+await all.loadAll((p) => progress.push(p));
 // The restored catalog keeps the saved vanilla ID and the lottery reward aligned.
 const vanilla = all.DB.flavorById.vanilla;
 assert.equal(vanilla.maker, "af");
@@ -269,6 +269,23 @@ for (const [file, method, dialogue] of [
   assert.equal(attempts, 2);
   assert(retry.DB.dialogues[dialogue]);
   assert.equal(retry.DB.loverEventsLoaded, file === "lover_events");
+}
+
+// 起動データは、失敗した1本だけを次の呼び出しで取り直す。読めた分は取り直さない（#6012）。
+{
+  const urls = [], broken = new Set(["data/gallery.json", "../data/recipes.json"]);
+  const partial = await loader(async (url) => {
+    urls.push(url);
+    return broken.delete(url) ? { ok: false, status: 503 } : fixtureFetch(url);
+  });
+  await assert.rejects(partial.loadTitleData(), /gallery\.json: HTTP 503/);
+  await partial.loadTitleData();
+  assert.deepEqual(urls, ["data/manifest.json", "data/gallery.json", "data/gallery.json"]);
+  await assert.rejects(partial.loadAll(), /recipes\.json: HTTP 503/);
+  assert.equal(partial.DB.recipes.length, 0, "A failed load publishes no story data");
+  await partial.loadAll();
+  assert.equal(urls.length, bootFiles + 2, "Only the two failed files are requested twice");
+  assert(partial.DB.recipes.length && partial.DB.dialogues.remake_midcheck);
 }
 
 // 後段読みの失敗はキャッシュせず、次の呼び出しで再試行できる。

@@ -2703,7 +2703,7 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "お面屋の前、赤い提灯の下に、浴衣の女の人が立っていた。手には綿あめが二本"
+          "text": "お面屋へ戻ると、赤い提灯の下に、浴衣の女の人が立っていた。手には綿あめが二本"
         },
         {
           "speaker": "tsumugi",
@@ -2727,7 +2727,7 @@
           "speaker": "samechan",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "お面の下は、ふつうの女の子じゃったな"
+          "text": "正体は、ふつうの女の子じゃったな"
         },
         {
           "speaker": "hajime",
@@ -2950,7 +2950,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "つむぎのGM、静かで、絵本を読んでもらってるみたいだった"
+          "text": "つむぎちゃんのGM、静かで、絵本を読んでもらってるみたいだった"
         },
         {
           "speaker": "tsumugi",

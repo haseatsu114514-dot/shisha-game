@@ -9,28 +9,15 @@ import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
 import { bodyAxis } from "./body-axis.js";
+import { dialogueBackgroundOptions } from "./dialogue-background.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
-import { dialogueView, dialogueControls, dialogueReplies, tapAdvance, CHOICE_KEY_GUARD_MS, activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
+import { dialogueView, dialogueControls, dialogueReplies, tapAdvance, CHOICE_KEY_GUARD_MS, activeDialogueId, activeSpeaker } from "../../vn/engine.js";
 import { createTypedHtml } from "../../vn/typed-html.js";
 import { showShishaDiagram } from "../../vn/shisha-diagram.js";
 import { phraseChunks } from "../../vn/text.js";
 import { SE } from "../../core/audio.js";
 
 const DEFAULT_ACC = "#c3b0ff";
-const TOURNAMENT_STAGE_OPENERS = new Set([
-  "ch1_tournament_served",
-  "tournament_craft_1_serve",
-  "ch1_tournament_r3_end",
-  "remake_round4_end",
-  "ch2_tournament_entrance",
-]);
-
-export function dialogueBackgroundOptions() {
-  const dialogueId = activeDialogueId();
-  // 会場へ入った所（第2章）と、提供・二回の調整の直後は、場面を開く行で立ち絵を外し、舞台の四台を見せる。
-  const wideTournamentStage = TOURNAMENT_STAGE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
-  return { dialogueId, wideTournamentStage };
-}
 
 /** 人物の色（登場カットインの色を少し明るくした物）。会話の名前の線・送りの印・返事の光に使う。 */
 export function accentOf(id) {

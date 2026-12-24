@@ -199,7 +199,10 @@ const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s =>
 // タイトル・メニュー・保存の音を先に読む（#3500 D-1）。
 const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "chapterCall", "loadingReady",
   "card", "save"];
-let seWarm = null;
+let seWarm = null, seWarmAfter = null;
+
+/** 操作音のほかの録音SEの先読みを、この読み込みが済むまで待たせる（本編の読み込みと回線を取り合わない・#6012）。 */
+export function holdSeWarm(until) { seWarmAfter = until; }
 
 /** 録音SEを全部、今すぐ読む（音の確認ページ・検査用）。全部読めたら true。 */
 export function preloadSe() {
@@ -218,6 +221,7 @@ function warmSe() {
   const rest = allSeFiles().filter(file => !first.includes(file));
   const idle = () => typeof requestIdleCallback === "function" ? new Promise(resolve => requestIdleCallback(resolve, { timeout: 1000 })) : null;
   seWarm = Promise.all(first.map(loadSeBuffer)).then(async () => {
+    await seWarmAfter;
     for (const file of rest) {
       if (seBuffers.has(file)) continue;
       await idle();

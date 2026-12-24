@@ -90,14 +90,24 @@ def build_title_fonts():
     1字でも足りないと、起動中に本文用の Bold（700KB台）を丸ごと取りに行く（#6012）。
     紹介文（loading-flavors.js）を足したら作り直す。ロード漫画の書体は本文用なので入れない。
     コメントだけの字は入れない。未収録の文字は CSS で元の同書体へ戻る。
+    Bold は、この2画面で使う太さ（700）だけにする。Medium を使うのは読み込みの案内（.loading-status）と失敗の知らせだけ。
     """
-    paths = ["index.html", "js/scenes/title.js", "js/scenes/saves.js", "js/core/loading.js",
-             "js/core/loading-flavors.js", "js/core/loading-flavor-view.js",
-             "js/looks/vertical/title.js", "js/core/chapter-clock.js"]
-    text = "".join(shown_text((OUT.parent / rel).read_text(encoding="utf-8")) for rel in paths)
-    codes = set(map(ord, text)) | set(range(32, 127)) | set(range(0x3041, 0x3100))
-    for weight, _ in WEIGHTS:
-        subset_font(OUT / f"NotoSansJP-{weight}.woff2", codes, OUT / f"Title-{weight}.woff2")
+    boot = ["index.html", "js/core/loading.js"]
+    title = ["js/scenes/title.js", "js/scenes/saves.js", "js/core/loading-flavors.js", "js/core/loading-flavor-view.js",
+             "js/looks/vertical/title.js", "js/core/chapter-clock.js", "js/main.js"]
+    texts = lambda paths: "".join(shown_text((OUT.parent / rel).read_text(encoding="utf-8")) for rel in paths)
+    medium = set(map(ord, texts(boot))) | set(range(32, 127))
+    subset_font(OUT / "NotoSansJP-Medium.woff2", medium, OUT / "Title-Medium.woff2")
+    bold = medium | set(map(ord, texts(title))) | set(range(0x3041, 0x3100))
+    fixed = OUT / ".title-700.ttf"
+    try:
+        font = TTFont(str(OUT / "NotoSansJP-Bold.woff2"))
+        font.flavor = None
+        instantiateVariableFont(font, {"wght": 700}, inplace=True)
+        font.save(str(fixed))
+        subset_font(fixed, bold, OUT / "Title-Bold.woff2")
+    finally:
+        fixed.unlink(missing_ok=True)
 
 
 def main():
