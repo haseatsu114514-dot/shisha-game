@@ -74,7 +74,7 @@
   position: absolute;
   width: 93%;
   aspect-ratio: 1;
-  top: 11%;
+  top: min(11%, max(5%, calc(75% - 69cqw)));
   left: 4%;
   border: 1.6cqw solid #fff2b1;
   border-radius: 50%;
@@ -82,7 +82,7 @@
   background: radial-gradient(#ffe09a 20%, transparent 28%) 0 0/6px 6px, #fff4d3;
 }
 .sv-hero {
-  width: min(142cqw, 86cqh);
+  width: min(142cqw, 71cqh);
   position: absolute;
   left: 45%;
   transform: translateX(-50%);
@@ -134,6 +134,12 @@
   font-weight: 900;
   z-index: 1;
   text-shadow: 0 2px #061735, 0 0 2cqw #87d8ff88;
+}
+.sv-start small {
+  font: 900 max(13px,4cqw)/1.35 var(--font);
+  letter-spacing: 0;
+  color: var(--yellow);
+  margin-left: .85em;
 }
 .sv-start::before, .sv-start::after {
   content: "";
@@ -363,6 +369,26 @@
 .sv-hint small { display: block; font-size: max(12px,3.4cqw); color: #9bdeff; }
 .sv-hint p { min-height: 2.8em; }
 .sv-hint strong { grid-column: 1/-1; text-align: center; color: var(--yellow); }
+.sv-reward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5.25cqh;
+  font-size: max(12px,4.05cqw);
+  background: linear-gradient(90deg,transparent,#57351e88 20% 80%,transparent);
+  white-space: nowrap;
+}
+.sv-reward > span:first-child {
+  font-size: max(12px,3.4cqw);
+  color: var(--paper);
+  font-weight: 700;
+}
+.sv-box {
+  width: 10cqw;
+  display: grid;
+  place-content: center;
+  flex: none;
+}
 .sv-icon { display: grid; align-self: center; overflow: hidden; aspect-ratio: 1; border: 1px solid #bde7ff; border-radius: 50%; background: #132f4e; }
 .sv-icon img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .versus img.vs-regular,
@@ -543,7 +569,7 @@
 }
 @keyframes sv-dim { from { opacity: 0; } }
 @keyframes sv-stamp { from { scale: 1.45; opacity: .4; } 65% { scale: .95; } }
-@keyframes sv-pulse { to { opacity: .66; } }
+@keyframes sv-pulse { to { opacity: .82; } }
 @keyframes sv-appear { from { translate: 0 -3cqw; opacity: 0; } }
 /* 裏で縦の作業台が起動しても、空のパッドに操作・フォーカスを渡さない。 */
 .versus:has(#versus:not([hidden])) :is(.vt-shell, #viewport) { visibility: hidden; }
@@ -561,8 +587,30 @@
   color: #c0d5e7;
 }
 .sv-size span { padding-right: 1em; }
-#versus .sv-size button { min-width: 4.5em; min-height: 44px; }
-#versus .sv-size button[aria-pressed="true"] { color: var(--yellow); text-decoration: underline; text-underline-offset: .4em; }
+#versus .sv-size button {
+  isolation: isolate;
+  min-width: 5em;
+  min-height: 44px;
+  margin-left: 2px;
+  position: relative;
+  font-size: max(14px,3.7cqw);
+  font-weight: 900;
+  color: #c0d5e7;
+}
+.sv-size button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0;
+  transform: skew(-12deg);
+  background: #142847;
+  border-block: 1px solid #7994b7;
+}
+#versus .sv-size button[aria-pressed="true"] { color: var(--night); }
+.sv-size button[aria-pressed="true"]::before {
+  background: var(--yellow);
+  border-color: #fff2b8 #ffad28 #e18217;
+}
 
 /* 店ごとの内装の上で、組み上がった器と熱の違いを見比べる。 */
 .versus:not(:has(.sv-title)) #build-tag { display: none; }

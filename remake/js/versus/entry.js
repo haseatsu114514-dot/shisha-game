@@ -40,7 +40,24 @@ function sound(name) {
   effect.play().catch(() => {}); // 消音や再生制限で選択を止めない。
 }
 const title = root.querySelector(".sv-title");
-title.onclick = () => { sound("confirm"); choose(); };
+function resumeLabel() {
+  if (!title.isConnected || title.dataset.start === "pending") return;
+  progress = loadProgress();
+  const clear = progress.defeated.includes(FINAL.id);
+  const label = clear ? "記念カードを見る" : progress.xp ? "つづきから" : "TAP TO START";
+  const start = title.querySelector(".sv-start");
+  start.textContent = label;
+  if (!clear && progress.xp) start.append(el("small", "撃破 " + progress.defeated.length + " / " + RIVALS.length));
+  title.setAttribute("aria-label", "水煙VS　" + start.textContent);
+}
+resumeLabel();
+window.addEventListener("storage", resumeLabel);
+title.onclick = () => {
+  window.removeEventListener("storage", resumeLabel);
+  progress = loadProgress();
+  sound("confirm");
+  choose();
+};
 title.focus({ preventScroll: true });
 
 // Xのアプリ内では上下のバーで見える高さが変わる。表示設定はこのページ内だけで使う。
@@ -51,11 +68,8 @@ function resize() {
 }
 resize();
 window.visualViewport?.addEventListener("resize", resize);
-const sizes = root.querySelectorAll("[data-size]");
-for (const button of sizes) button.onclick = () => {
+for (const button of root.querySelectorAll("[data-size]")) button.onclick = () => {
   sound("cursor");
-  html.dataset.vsSize = button.dataset.size;
-  for (const option of sizes) option.setAttribute("aria-pressed", String(button === option));
   title.focus({ preventScroll: true });
 };
 installPressFeel(root);
@@ -143,14 +157,22 @@ function choose() {
       return;
     }
     const guest = rival.judges[2];
+    const box = el("span.sv-box", { "aria-hidden": "true" });
     hint.replaceChildren(
       el("div.sv-icon", [cards.get(rival.id).guest]),
       el("div", [
         el("small", "常連・" + guest.name),
         el("p", rival.hint),
       ]),
-      el("strong", "勝利報酬　" + FLAVORS[rival.reward]),
+      el("strong.sv-reward", [el("span", "勝利報酬"), box, FLAVORS[rival.reward]]),
     );
+    // 箱の読み込みを待たずに選択できる。札を替えるたびに同じ画像を作り直さない。
+    const slot = cards.get(rival.id);
+    prepare().then(game => {
+      if (!box.isConnected) return;
+      slot.box ??= game.flavorPackageArt(rival.reward, 5.25, { unit: "cqh", fallback: () => el("span") });
+      box.append(slot.box);
+    }).catch(() => {}); // 通信エラーでも報酬名を残し、対戦開始時に案内する。
   }
   select(selected, false);
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [

@@ -73,6 +73,12 @@
   </div></div>
   <div id="rotate-hint"><div>スマホは縦向きでお楽しみください</div></div>
   <script>
+    // ページの版を確認中でも、表示サイズだけはすぐ変えられるようにする。
+    const sizeButtons = document.querySelectorAll(".sv-size button");
+    for (const button of sizeButtons) button.addEventListener("click", () => {
+      document.documentElement.dataset.vsSize = button.dataset.size;
+      for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option === button));
+    });
     // 公開版の更新確認中に押されたスタートも、読み込みが済み次第受け付ける。
     document.querySelector(".sv-title").onclick = event => {
       event.currentTarget.dataset.start = "pending";
