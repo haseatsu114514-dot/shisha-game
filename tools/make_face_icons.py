@@ -56,8 +56,8 @@ KMEANS = 4
 #   abs: 画像全体に対する顔中心 cx/cy と辺 side の比で指定する
 DEFAULT = {"f": 0.20, "dx": 0.0, "dy": 0.0}
 TUNE = {
-    # ココタン。横に張り出すリーゼントの先に引っ張られないよう、炭の顔と蝶タイを中心にする。
-    "pakki":   {"f": 0.84, "dx": -0.13, "dy": 0.04},
+    # ココタン。立ち絵から切り抜く時（作業台の実況の顔など）の枠。トングの耳の先から蝶タイまでを入れる。丸い顔アイコンは ICON_ART から作る。
+    "pakki":   {"abs": True, "cx": 0.518, "cy": 0.4875, "side": 0.715},
     # Issue #3789: 後ろで高く結い上げたポニーテールに HEAD_ROOM が反応して枠が引き上がり、俯き構図と相まって
     # 他キャラより目の位置が沈むため、頭頂余白引き上げを抑止し icon_box 基準で実測差分 dy=+0.07 だけ目線を揃える
     "hiyori":  {"dy": 0.07, "allow_cut": True},
@@ -74,6 +74,9 @@ STYLE_TUNE = {
 # 別衣装のアイコン: 出力名 → (キャラのフォルダ, 表情)。
 # minto_private = 本名「栞」を聞いた後の私的な場面（LIME・恋人の絆）で使う私服の顔
 EXTRA = {"minto_private": ("minto", "ura_normal")}
+# 立ち絵から切り抜かず、専用の絵で作るアイコン。ココタンは耳が長く、全身から切り抜くと小さい表示で顔が潰れるので、
+# 耳を短く描いた頭だけの絵（LIME のアイコンと共通・原画は asset_sources/portraits/cocotan-usagi/icon.png）を使う。
+ICON_ART = {"pakki": REPO_ROOT / "assets" / "ui" / "lime" / "pakki-a.png"}
 # 頭部重心を取るスライス（bbox上端からコンテンツ高さのこの比率まで）
 HEAD_SLICE = 0.14
 # 円形アイコンで頭が切れないよう、上に持たせる余白（辺に対する比）
@@ -166,7 +169,7 @@ def face_box(char_id: str, im: Image.Image, style: str = CLASSIC, *, align_icon_
 
 def make_icon(char_id: str, src: Path, style: str = CLASSIC) -> Image.Image | None:
     im = Image.open(src).convert("RGBA")
-    box = face_box(char_id, im, style)
+    box = (0, 0, im.width) if char_id in ICON_ART else face_box(char_id, im, style)
     if box is None:
         return None
     x0, y0, side = box
@@ -432,6 +435,7 @@ def main() -> int:
                 elif entry.get("blob") != sprite_blob(src):
                     stale.append(label)
                     continue
+            src = ICON_ART.get(cid, src)
             icon = make_icon(cid, src, style)
             if icon is None:
                 print(f"skip {label} (empty bbox)")

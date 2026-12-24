@@ -1,6 +1,6 @@
 # ココタンスロットの図柄
 
-小筐体と拡大盤のココタン（内部ID `pakki`）は、`remake/img/sprites/characters/pakki/chr_pakki_excited.webp` の熱が入った顔。`remake/css/reel.css` の `.sym-pakki` で白煙のリーゼントから赤い蝶タイまでを表示する。上のランプは通常の顔アイコンを使う。
+小筐体と拡大盤のココタン（内部ID `pakki`）は、頭だけの専用の絵 `symbol-cocotan.webp`（324×400）。小さくても顔が読めるようトングの耳を短く描き、下から赤く熱を入れてある。原画と書き出しは `asset_sources/portraits/cocotan-usagi/`。表示は `remake/css/reel.css` の `.sym-pakki`。スロノートの見出しとリーチのカットインも同じ絵。上のランプは通常の顔アイコンを使う。
 
 赤7・BARは `symbols-premium.webp`、ベル・チェリー・水滴・煙は `symbols.webp` を参照する。ブランクは中段右の薄紫の煙を使い、17px、不透明度62%で表示する。画像に残る炭3個と旧マスコットの図柄は使わない。
 
@@ -37,4 +37,4 @@ Use case: stylized-concept. Asset type: raster bezel frame asset for a 2D slot m
 
 ## 縦画面の夜景とパッキー
 
-銀紫の `puff-wings.svg` は、同じリポジトリ内の #5451（8a4d4a3）から流用。初回説明、スロノート、リーチのカットインには本編の目が見える立ち絵 `remake/img/sprites/characters/pakki/chr_pakki_excited.webp` を使う。
+銀紫の `puff-wings.svg` は、同じリポジトリ内の #5451（8a4d4a3）から流用。初回説明には本編の立ち絵 `remake/img/sprites/characters/pakki/chr_pakki_excited.webp` を使う。
