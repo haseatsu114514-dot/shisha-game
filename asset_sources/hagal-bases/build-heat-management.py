@@ -105,9 +105,10 @@ def extrude_outline(outline, bottom, top):
 
 
 def perforate(part, collection, holes):
+    """Cut elliptical ports. An optional sixth value gives a leaf its lateral lean."""
     vertices, faces = [], []
     sides = 64
-    for center, axis, length, width, height in holes:
+    for center, axis, length, width, height, *leaf in holes:
         direction = Vector(axis).normalized()
         helper = Vector((0, 0, 1)) if abs(direction.z) < .88 else Vector((0, 1, 0))
         u = helper.cross(direction).normalized()
@@ -117,7 +118,11 @@ def perforate(part, collection, holes):
             pivot = Vector(center) + direction * (cap * length / 2)
             for step in range(sides):
                 angle = TAU * step / sides
-                vertices.append(pivot + u * (width * math.cos(angle)) + v * (height * math.sin(angle)))
+                x, y = math.cos(angle), math.sin(angle)
+                if leaf:
+                    # Pinch the two ends of the vent and lean it around the drum.
+                    x = x * (.38 + .62 * abs(x)) + leaf[0] * y
+                vertices.append(pivot + u * (width * x) + v * (height * y))
         faces.append(tuple(start + i for i in reversed(range(sides))))
         faces.append(tuple(start + sides + i for i in range(sides)))
         for i in range(sides):
@@ -198,15 +203,48 @@ def tanuki_mark(collection):
     stroke("口", [(0,-.31),(0,-.39)], .031)
 
 
-def tanukish_side_vents():
-    yield from rim_slots(3.72, 1.88, 24, .143, .143)
-    # Leave a clear panel in the two rows that cross the maker's mark.
-    front = TANUKI_FRONT - TANUKI_GRIP_ANGLE
-    for z, clearance in ((2.63,.36), (3.38,.46)):
-        for i in range(24):
-            a = front + clearance + i * (TAU - 2 * clearance) / 23
-            x, y = math.cos(a), math.sin(a)
-            yield ((3.72*x, 3.72*y, z), (x, y, 0), .88, .143, .143)
+def tanukish_side_vents(radius, z, front, bracket=None):
+    """One pierced band for both the shop model and the deeper serving sleeve."""
+    scale = radius / 3.72
+    for i in range(18):
+        # Leave two pitches clear for the crest, and keep the handle rivets solid.
+        a = front + (i + 1.5) * TAU / 20
+        if bracket is not None and math.cos(a - bracket) > .94:
+            continue
+        x, y = math.cos(a), math.sin(a)
+        yield ((radius*x, radius*y, z), (x, y, 0), .88, .205*scale, .64*scale, 1.45)
+        for side in (-1, 1):
+            b = a - side * .058
+            u, v = math.cos(b), math.sin(b)
+            yield ((radius*u, radius*v, z + side*.77*scale), (u, v, 0), .88, .13*scale, .13*scale)
+
+
+def tail_grip(name, collection, grip, *, root, length, z, span, depth):
+    """Flattened tail with a pair of finger grooves and a turned-up tip."""
+    profile = [
+        (0,.64,.72,0),(.07,.86,.93,0),(.19,.93,1,-.06),(.44,.78,.75,-.34),
+        (.57,.84,.76,-.43),(.63,.90,.82,-.42),(.65,.81,.73,-.41),(.67,.94,.86,-.39),
+        (.72,.98,.91,-.32),(.74,.87,.80,-.28),(.76,1,.94,-.22),(.82,1,1,-.04),
+        (.90,.89,.96,.33),(.96,.61,.75,.63),(.99,.29,.41,.76),(1,.09,.13,.78),
+    ]
+    verts, faces = [], []
+    sides = 32
+    for fraction, width, thickness, rise in profile:
+        x = root + length * fraction
+        for j in range(sides):
+            angle = TAU * j / sides
+            verts.append((x, span * width * math.cos(angle),
+                          z + depth * (rise + thickness * math.sin(angle))))
+    for row in range(len(profile)-1):
+        for j in range(sides):
+            i = row*sides+j
+            k = row*sides+(j+1)%sides
+            faces.append((i,k,k+sides,i+sides))
+    faces.extend([tuple(reversed(range(sides))),tuple(range(len(verts)-sides,len(verts)))])
+    handle = mesh_object(name, verts, faces, collection, grip)
+    for poly in handle.data.polygons:
+        poly.use_smooth = True
+    return handle
 
 
 def position_tanukish_grip(body, mount, handle):
@@ -225,7 +263,9 @@ def tanukish(collection, steel, grip):
         (.002,.12),(2.48,.12),(2.94,.09),(3.26,.035),(3.47,.0),(3.56,-.035),
         (3.59,-.15),(3.60,-.57),(3.64,-.66),(3.73,-.70),(3.84,-.68),
         (3.92,-.59),(3.91,-.38),(3.86,-.20),(3.82,.05),(3.81,.29),
-        (3.81,3.69),(3.80,4.04),(3.76,4.18),(3.70,4.22),(3.63,4.21),
+        (3.81,1.05),(3.76,1.10),(3.76,1.17),(3.81,1.22),
+        (3.81,3.69),(3.81,3.93),(3.93,4.01),(3.96,4.10),(3.91,4.19),
+        (3.82,4.22),(3.63,4.21),
         (3.58,4.15),(3.57,4.05),(3.59,3.69),(3.60,.50),(3.54,.36),
         (3.29,.25),(2.96,.23),(2.50,.26),(.002,.27),
     ], collection, steel)
@@ -233,7 +273,7 @@ def tanukish(collection, steel, grip):
         x, _, z = vertex.co
         rim_weight = max(0, min(1, (z - 3.30) / .74))
         vertex.co.z += (1.91 + .86 * x / 3.80) * rim_weight
-    holes = [*tanukish_side_vents(),
+    holes = [*tanukish_side_vents(3.72, 2.81, TANUKI_FRONT - TANUKI_GRIP_ANGLE),
              *flat_holes(1.12, .18, 8, .078, .60),
              *flat_holes(2.32, .18, 12, .078, .65, .015),
              *flat_holes(0, .18, 1, .27, .60)]
@@ -244,24 +284,8 @@ def tanukish(collection, steel, grip):
         (.30,3.46),(.28,3.29),(.30,1.70),(.32,.24),
     ], collection, steel)
     mount = rounded_block("取っ手の金具", (4.04,0,3.0), (.76,.55,.27), .12, collection, steel)
-    profile = [(3.99,.29,.18,3.03),(4.20,.40,.23,3.03),(4.68,.44,.25,3.02),
-               (5.70,.41,.21,2.97),(6.55,.32,.16,2.96),(6.91,.29,.15,3.01),
-               (7.18,.29,.21,3.13),(7.31,.22,.19,3.20),(7.37,.11,.10,3.21)]
-    verts, faces = [], []
-    sides = 32
-    for x, width, thickness, z in profile:
-        for j in range(sides):
-            angle = TAU * j / sides
-            verts.append((x, width * math.cos(angle), z + thickness * math.sin(angle)))
-    for row in range(len(profile)-1):
-        for j in range(sides):
-            i = row*sides+j
-            k = row*sides+(j+1)%sides
-            faces.append((i,k,k+sides,i+sides))
-    faces.extend([tuple(reversed(range(sides))),tuple(range(len(verts)-sides,len(verts)))])
-    handle = mesh_object("タヌキッシュ｜シリコンの持ち手", verts, faces, collection, grip)
-    for poly in handle.data.polygons:
-        poly.use_smooth = True
+    handle = tail_grip("タヌキッシュ｜シリコンの持ち手", collection, grip,
+                       root=3.99, length=3.38, z=3.03, span=.54, depth=.29)
     position_tanukish_grip(body, mount, handle)
     tanuki_mark(collection)
 
@@ -370,22 +394,25 @@ def flame_vents(lid, collection, *, phase=.075, width=1, depth=1):
     cut_vents(lid, mesh_object("アマバースト用の炎形カッター", vertices, faces, collection))
 
 
-def curved_lid_vents(lid, collection):
+# Keep the ports, cast shoulder and centre plate aligned around the handle.
+LOTOS_PHASE = .21
+
+
+def petal_vents(lid, collection):
     vertices, faces = [], []
-    for index in range(3):
-        start_angle = .40 + index * TAU / 3
+    for index in range(6):
+        angle = LOTOS_PHASE + index * TAU / 6
+        radial = Vector((math.cos(angle), math.sin(angle)))
+        tangent = Vector((-radial.y, radial.x))
+        inner, outer, width = (1.34, 2.43, .32) if index % 2 else (.96, 2.67, .53)
         left_edge, right_edge = [], []
         for step in range(29):
             ratio = step / 28
-            radius = 1.22 + 1.31 * ratio
-            angle = start_angle + .99 * ratio
-            radial = Vector((math.cos(angle), math.sin(angle)))
-            tangent = Vector((-radial.y, radial.x))
-            normal = (radius * .99 * radial - 1.31 * tangent).normalized()
-            center = radius * radial
-            half_width = .035 + .34 * math.sin(math.pi * ratio) ** .72
-            left_edge.append(center - half_width * normal)
-            right_edge.append(center + half_width * normal)
+            radius = inner + (outer - inner) * ratio
+            center = radius * radial + .14 * math.sin(math.pi * ratio) * tangent
+            half_width = .024 + width * math.sin(math.pi * ratio) ** .69 * (1.19 - .46 * ratio)
+            left_edge.append(center + half_width * tangent)
+            right_edge.append(center - half_width * tangent)
         outline = right_edge + left_edge[::-1]
         cut_vertices, cut_faces = extrude_outline(outline, 2.25, 3.60)
         faces.extend(tuple(len(vertices) + point for point in face) for face in cut_faces)
@@ -399,7 +426,9 @@ def lotos(collection, alloy, grip):
         (3.65,1.07),(3.58,1.86),(3.53,1.94),(3.43,1.94),(3.38,1.86),
         (3.42,.51),(3.36,.37),(.002,.30),
     ], collection, alloy)
-    perforate(belly, collection, list(rim_slots(3.65, .38, 6, .48, .115, .04)))
+    holes = [*rim_slots(3.65, .38, 6, .36, .13, .031),
+             *rim_slots(3.65, .38, 6, .16, .13, .062)]
+    perforate(belly, collection, holes)
     lid = turn("ロートス｜羽根形の通気口と円形の蓋", [
         (3.36,1.79),(3.55,1.86),(3.63,1.97),(3.63,2.20),(3.58,2.38),
         (3.41,2.56),(3.25,2.74),(3.11,2.83),(2.96,2.86),(2.90,2.91),
@@ -407,11 +436,23 @@ def lotos(collection, alloy, grip):
         (.002,3.17),(.002,2.97),(1.03,2.97),(1.68,2.96),(2.34,2.90),
         (2.70,2.83),(3.03,2.65),(3.26,2.42),(3.36,2.18),
     ], collection, alloy)
-    curved_lid_vents(lid, collection)
-    turn("ロートス｜中央の調整プレート", [
-        (.002,3.14),(.62,3.14),(.71,3.19),(.72,3.26),(.68,3.32),
-        (.51,3.35),(.18,3.35),(.002,3.35),
+    # Flute only the shoulder. The sliding joint and the seat of the trim
+    # must remain circular when the lid is removed for the coal change.
+    for vertex in lid.data.vertices:
+        x, y, z = vertex.co
+        if 2.2 < z < 2.86 and math.hypot(x, y) > 3:
+            weight = math.sin(math.pi * (z - 2.2) / .66)
+            lobe = math.cos(6 * (math.atan2(y, x) - LOTOS_PHASE))
+            vertex.co.xy *= 1 + .057 * weight * lobe
+            vertex.co.z += .092 * weight * lobe
+    petal_vents(lid, collection)
+    cap = turn("ロートス｜中央の調整プレート", [
+        (.002,3.14),(.65,3.14),(.77,3.19),(.77,3.27),(.68,3.36),
+        (.40,3.36),(.33,3.29),(.002,3.29),
     ], collection, alloy)
+    for vertex in cap.data.vertices:
+        x, y, _ = vertex.co
+        vertex.co.xy *= 1 + .075 * math.cos(6 * (math.atan2(y, x) - LOTOS_PHASE))
     rounded_block("調整ハンドルの芯", (3.48,.21,2.29), (.92,.47,.27), .12, collection, alloy)
     rounded_block("調整ハンドル", (4.39,.29,2.30), (1.80,.63,.35), .17, collection, grip, .13)
 

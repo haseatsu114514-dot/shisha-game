@@ -2,6 +2,7 @@
 RIG_BLEND=1 blender -b -P asset_sources/blender-rigs/heads.py -- /tmp/heads [model ...]
 完成品用の器は通常の折り返しと、深いリッド用（-deep）の2種。シリコンには巻かない。
 denoise.py で仕上げて remake/img/ui/served/ に保存 (WebP 94、method 6。-open / -lid / シリコンの -deep は 92)。
+タヌキッシュ系とロートス系は RIG_DENOISE=1 で描画。WebP 90、-open / -lid は 89、どちらも method 6。
 調整の炭替えで使う部品は拡大の俯瞰だけを描く。ロートスとアマバーストは -open（蓋を外した受け皿）と
 -lid（蓋だけ）、リッドは -open（炭の無い筒）、シリコンは -deep（リッドを外すと見えるアルミ）。
 炭はゲーム側で1個ずつ載せる。
