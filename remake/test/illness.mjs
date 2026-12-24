@@ -29,7 +29,8 @@ const values = {
   "ramune.js": { giveRamune, RAMUNE },
   "growth-respec.js": { syncRespecOpportunity() {}, closeRespecOpportunity() {} },
   "growth-chapter-notice.js": { takeChapterBoardNotice: () => null, chapterBoardCards: () => [], respecMapNotice: () => "", takeRespecCloseWarning: () => "" }, // 章はじめの盤の知らせ（#1801 C10）。この検査では盤が無効
-  "growth-mode.js": { growthEnabled: () => false, GROWTH_BOARD: false, PREVIEW_KEY: "suien_growth_preview" },
+  "growth-mode.js": { growthEnabled: () => false, levelTrial: () => false, GROWTH_BOARD: false, PREVIEW_KEY: "suien_growth_preview" },
+  "level-skills.js": { syncLevelSkills() {} },
   "growth-effects.js": { shishaStamina: (_, delta) => delta, useGrowthInsurance: () => false, growthCritical: () => false, settleGrowthPhase: (_s,_cs,_key,result) => result?.score, growthPerks: () => null, bodyStaminaBonuses: () => null, growthSkill: () => false, growthFeature: () => false, growthLesson: () => false, LESSON_TUNING: {}, growthCraftCondition: (_s,_m,c) => c, SKILL_TUNING: {} },
   "flavor-mastery.js": { masteryHooks: { multiplier: () => 1 } },
   "city-guests.js": { cityGuestAtShop: () => null, visitCityGuestAtShop: async () => false },

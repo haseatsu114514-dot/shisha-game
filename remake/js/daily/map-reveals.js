@@ -26,7 +26,7 @@ export function startSpotReveal({ pop, settle = () => {}, done, delay = 650, dur
 }
 
 export function spotRevealNotice(spot) {
-  if (spot.boardOnly) return "観音堂で心得の盤を開ける";
+  if (spot.boardOnly) return spot.mapSummary || "観音堂で心得の盤を開ける";
   const guide = { cafe: "なる", kannon: "アダム", choizap: "みんと", c_station: "なる", axe_bar: "スミ", rojiura_cinema: "サメちゃん" }[spot.id];
   return guide ? `${guide}から聞いた${spot.label}に行けるようになった` : `${spot.label}に行けるようになった`;
 }

@@ -11,7 +11,7 @@ import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
 import { toolColors } from "../looks/vertical/tool-colors.js";
 import { BOND_MOUTHPIECES, equipSkin, equipHandleSkin, ownsBondPair } from "../core/tool-skins.js";
 import { shopGuideEl } from "./shop-guide.js";
-import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
+import { layers, modal, heartRow, statBadge, ghostOut, toast } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { emit } from "../core/bus.js";
 import { DB, displayName, faceIconUrl } from "../core/data.js";
@@ -23,6 +23,8 @@ import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { homeTrials } from "../core/growth-memory.js";
+import { levelTrial } from "../core/growth-mode.js";
+import { levelSkills, personalSkill, basicAtLevel } from "../core/level-skills.js";
 import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
@@ -184,6 +186,7 @@ export async function openMenu({ tab = "agenda", canSave = () => true, current =
 
 async function runAction(action, { canSave, current, leave }) {
   // タイトルへ戻る前の保存は安全な場面だけに限る（#638）。
+  if (action === "title" && levelTrial()) { location.replace(location.pathname); return; }
   if (action === "title") await returnToTitle({ canSave, current, leave });
 }
 
@@ -484,7 +487,8 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       show(target, { focus: true });
     };
 
-    const awardCount = unclaimedAwardCount();
+    const awardCount = levelTrial() ? 0 : unclaimedAwardCount();
+    const awards = () => levelTrial() ? toast("育成の試遊中はアワードを受け取れません。") : choose("awards");
     const cycle = cycleBadgeText(state);
     if (sheet) {
       sheet.status = [["メニュー", cycle].filter(Boolean).join("\n"), ""];
@@ -495,7 +499,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         })),
         { id: "tab-awards", label: MENU_AWARDS.label, badge: awardCount ? String(Math.min(awardCount, 99)) : "",
           name: awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
-          run: () => choose("awards") },
+          run: awards },
         ...(owner.reel?.installed ? [{ id: "tab-reel", label: "スロノート", run: () => choose("reel") }] : []),
         { id: "tab-config", label: MENU_CONFIG.label, run: () => choose("config") },
         { id: "close", label: "閉じる", run: close },
@@ -524,7 +528,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     const awardsButton = el("button.dm-tab.dm-awards", {
       type: "button", title: awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
       "aria-label": awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
-      dataset: { tab: MENU_AWARDS.id, test: "menu-awards" }, onclick: () => choose(MENU_AWARDS.id),
+      dataset: { tab: MENU_AWARDS.id, test: "menu-awards" }, onclick: awards,
     }, [
       el("span.dm-icon", { text: MENU_AWARDS.icon, "aria-hidden": "true" }), el("span.dm-label", { text: MENU_AWARDS.label }),
       awardCount ? el("em.dm-badge", { text: awardCount > 99 ? "99" : String(awardCount), "aria-hidden": "true", dataset: { test: "menu-awards-badge" } }) : null,
@@ -682,11 +686,12 @@ function loadout(seen, goToItems) {
 // ---------------------------------------------------------------- 育成
 
 function menuBoardAvailable() {
-  return growthEnabled() && state.phase === "daily" &&
+  return !levelTrial() && growthEnabled() && state.phase === "daily" &&
     (state.chapter > 1 || state.flags?._kannon_growth_intro_done);
 }
 
 function statusTab(openBoard, seen) {
+  if (levelTrial()) return levelStatus(seen);
   // 行をタップした時だけ、何に効くかをここに出す（タップの案内は「?」へ）
   const note = el("p.dm-note", { hidden: true, id: "dm-ability-effect" });
   const select = (row, text) => {
@@ -711,6 +716,67 @@ function statusTab(openBoard, seen) {
   ];
 }
 
+function levelMeter(gauge, left) {
+  return el("section.dm-card.dm-level", { dataset: { test: "menu-level" } }, [
+    el("div.dm-level-line", [el("span.dm-lv", [el("small", { text: "レベル" }), el("b", { text: String(gauge.level) })]), el("span.dm-level-left", { text: left })]),
+    el("i.dm-gauge.dm-exp", { "aria-hidden": "true" }, [el("b.today", { style: { width: pct(gauge.now) } }), el("b.settled", { style: { width: pct(gauge.settled) } })]),
+  ]);
+}
+
+// 今の手帳に次の技と交流の成果を載せる。ここで選択・支払い・確定は行わない。
+function levelStatus(seen) {
+  const g = state.growth;
+  const gauge = gaugeAt(g.level, g.settledXp, g.xp);
+  const next = levelSkills.find(skill => skill.level > g.level);
+  const basic = basicAtLevel(g.level + 1);
+  const known = levelSkills.filter(skill => g.nodes.includes(skill.id)).reverse();
+  const friends = STATUS_PEOPLE.filter(id => {
+    const skill = personalSkill(id);
+    return state.met[id] && skill && (!skill.revealFlag || state.flags[skill.revealFlag] || g.nodes.includes(skill.id));
+  }).sort((a, b) => affinityLevel(b) - affinityLevel(a));
+  const detail = (subject, text) => el("div.dm-perk", [el("b", { text: subject }), el("span", { text })]);
+  const group = (title, key, items, open = false) => menuDetails("details.dm-reading-key",
+    el("summary.dm-btn", { text: title }), seen, key, items, open);
+  return [
+    ...tabHeading("レベルとスキル", ["レベルが上がると能力が伸び、スキルを自動で覚えます。",
+      "ライバルの技は交流が★5になると覚えます。対戦の勝敗は問いません。"], "status"),
+    levelMeter(gauge, gauge.max ? "最高レベル" : `次のレベルまで 経験値 ${gauge.left}`),
+    next ? detail(`次の習得　Lv.${next.level}　${next.name}`, next.short) : null,
+    basic && next?.level !== g.level + 1 ? detail(`Lv.${g.level + 1}　${basic.name}アップ`, basic.short) : null,
+    friends.length ? group("交流★5で覚える技", "friends", () => [
+      el("section.dm-card.dm-people", { role: "list" }, friends.map(id => lessonRow(id, g))),
+    ], true) : null,
+    group(`レベルで覚えた技　${known.length}`, "known", () => known.map(skill =>
+      detail(`Lv.${skill.level}　${skill.name}`, skill.short))),
+    group("能力の詳細", "perks", () => BOARD_KEYS.map(key => {
+      const text = perkTotals(key, new Set(g.nodes)).filter(p => p.sum).map(p => p.text).join("・");
+      return detail(BOARD_JA[key], text || BOARD_WHERE[key]);
+    })),
+  ];
+}
+
+// 人間関係タブと同じ顔つきの行。効果だけその場で開く。
+function lessonRow(id, g) {
+  const skill = personalSkill(id);
+  const rank = g.nodes.includes(skill.id) ? "習得済み" : `★${affinityLevel(id)} / 5`;
+  const detail = el("div.dm-person-detail", { id: `dm-lesson-${id}`, hidden: true }, [
+    el("p.dm-hint", { text: skill.text || skill.short }),
+  ]);
+  const row = el("button.dm-person", {
+    type: "button", "aria-expanded": "false", "aria-controls": detail.id,
+    onclick: () => {
+      detail.hidden = !detail.hidden;
+      row.setAttribute("aria-expanded", String(!detail.hidden));
+    },
+  }, [
+    el("img.dm-face", { src: faceIconUrl(id), alt: "" }),
+    el("span.dm-strong.dm-name", { text: displayName(id, state) }),
+    el("span.dm-person-status", { text: skill.name }),
+    el("span.dm-chip.lime", { text: rank }),
+  ]);
+  return el("div.dm-person-item", { role: "listitem" }, [row, detail]);
+}
+
 /** 心得の盤を使う時（SPEC 6.1）: Lv と EXP、火種、才能・感覚・理論の横ゲージ。三角・五角形のグラフは出さない（DUI03・04） */
 function growthCards(select, openBoard, seen) {
   const g = state.growth && typeof state.growth === "object" ? state.growth : null; // 見るだけ。無ければ作らない
@@ -721,10 +787,7 @@ function growthCards(select, openBoard, seen) {
   const focus = { body: "体力と交流", sense: "火加減と呼吸", wisdom: "葉の扱い" };
   return [
     el("div.dm-grid.dm-grid-2", [
-      el("section.dm-card.dm-level", { dataset: { test: "menu-level" } }, [
-        el("div.dm-level-line", [el("span.dm-lv", [el("small", { text: "レベル" }), el("b", { text: String(gauge.level) })]), el("span.dm-level-left", { text: left })]),
-        el("i.dm-gauge.dm-exp", { "aria-hidden": "true" }, [el("b.today", { style: { width: pct(gauge.now) } }), el("b.settled", { style: { width: pct(gauge.settled) } })]),
-      ]),
+      levelMeter(gauge, left),
       el("section.dm-card.dm-hidane", { dataset: { test: "menu-hidane" } }, [
         el("div.dm-hidane-line", [el("span.dm-strong", { text: openBoard ? "使える火種" : "火種" }), el("b.dm-big.dm-amber", { text: String(hidane) })]),
       ]),
@@ -1065,6 +1128,6 @@ function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
 function leaveRow(choose, saveOk, saveRule) {
   return el("div.dm-leave", { dataset: { test: "menu-leave" } }, [
     saveOk ? null : el("p.dm-note", { dataset: { test: "menu-save-note" }, text: saveRule || "タイトルへ戻ると、最後のオートセーブから再開します。" }),
-    el("button.dm-btn.dm-sys", { type: "button", text: saveOk ? "セーブしてタイトルへ" : "タイトルへ戻る", dataset: { test: "menu-title" }, onclick: () => choose("title") }),
+    el("button.dm-btn.dm-sys", { type: "button", text: levelTrial() ? "試遊を終えてタイトルへ" : saveOk ? "セーブしてタイトルへ" : "タイトルへ戻る", dataset: { test: "menu-title" }, onclick: () => choose("title") }),
   ]);
 }

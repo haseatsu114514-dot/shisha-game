@@ -12,6 +12,7 @@ import { TRAIN_ICON_SVG } from "../core/train-icon.js";
 import { renderSceneArt, sceneArtUrls } from "../core/scene-art.js";
 import { state, save, timeOfDay } from "../core/state.js";
 import { growthEnabled, hidaneTotal, readyLessons, nextFreshness, firstVisitExp } from "../core/growth.js";
+import { levelTrial } from "../core/growth-mode.js";
 import { SE } from "../core/audio.js";
 import { allSpots, SPOT_PREVIEW, isUnlocked, hasNewEvent, spotDetailLabel, hasChapterTwoVisitContinuation } from "./spots.js";
 import { updateHud } from "./hud.js";
@@ -52,6 +53,7 @@ function playPreviewId(id, category) {
 function destinationType(spot, locked, known) {
   if (locked) return "locked";
   if (!known && spot.unknownLabel) return "unknown";
+  if (spot.boardOnly && levelTrial()) return "temple";
   if (spot.boardOnly || spot.reflect || spot.place === "shrine" || spot.place === "mosque") return "board";
   if (spot.catering) return "work";
   if (spot.destinationType) return spot.destinationType;

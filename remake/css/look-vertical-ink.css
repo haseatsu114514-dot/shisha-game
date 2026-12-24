@@ -115,6 +115,9 @@
   font: italic 900 max(12px, 1.2 * var(--u))/1.2 var(--poster); letter-spacing: -.04em;
 }
 .vt-fire-reward small { font-size: max(12px, 1.3 * var(--u)); text-align: center; text-wrap: balance; }
+.vt-fire-reward .vt-skill-name { display: grid; gap: .2em; }
+.vt-fire-reward .vt-skill-name span { color: var(--vt-paper); }
+.vt-fire-reward .vt-skill-name b { font-size: max(12px, calc(1.55 * var(--u))); }
 @media (max-width: 360px), (max-height: 610px) {
   .vt-fire-reward strong { font: italic 700 12px/1.15 var(--font); letter-spacing: -.03em; }
 }
@@ -175,6 +178,10 @@
 .vt-affinity-card .vt-ink-name { font-size: calc(1.78 * var(--u)); padding-left: .25em; }
 .vt-affinity-card .vt-points { background: #ffb7d0; font-size: calc(1.31 * var(--u)); white-space: nowrap; }
 .vt-affinity-card.special .vt-points { background: var(--gold); }
+.vt-affinity-card[data-skill] .vt-points {
+  max-width: calc(13 * var(--u)); white-space: normal; text-align: center; text-wrap: balance;
+  font-size: max(12px, calc(1.31 * var(--u)));
+}
 .vt-ink-meter .vt-affinity-hearts { gap: calc(.27 * var(--u)); }
 .vt-ink-meter .vt-affinity-heart::before { background: #76567d; }
 .vt-ink-meter .vt-affinity-heart { filter: drop-shadow(0 .1em #5e193b); }

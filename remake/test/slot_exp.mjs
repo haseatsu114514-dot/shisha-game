@@ -287,4 +287,30 @@ for (let seed = 1; seed <= 200; seed++) {
 const avg = total / 200;
 assert.ok(avg > 400 && avg < 650, `1章30回転の平均 ${avg}`);
 
+// 盤なしの試遊は別起動。スロットで複数Lvを越えた直後、交流では無料のLIMEでも即習得する。
+modules.clear();
+Object.assign(context, { location: { search: "?trial=skills" }, URLSearchParams });
+const trial = await load(new URL("core/growth.js", root));
+await trial.link((spec, parent) => load(new URL(spec, parent.identifier)));
+await trial.evaluate();
+const trialGrowth = trial.namespace, trialStats = ns("core/stats.js");
+const player = ns("core/state.js").newGame();
+trialGrowth.awardSlotExp("freeze", { actionXp: 675 });
+assert.equal(player.growth.level, 10);
+assert(player.growth.nodes.includes("K15") && player.growth.nodes.includes("K24"));
+assert.equal(player.flags._sumi_attack_learned, true);
+const xpBefore = player.growth.xp;
+for (const { who, id } of ns("core/growth-board-data.js").LESSONS.filter(l => l.rival || l.need === 5)) {
+  player.met[who] = true;
+  player.affinity[who] = trialStats.AFFINITY_RANK_PTS[5] - 1;
+  assert(!player.growth.nodes.includes(id), who);
+  trialStats.gainAffinity(who, 5, { source: "lime", onGain() {} });
+  assert(player.growth.learned.includes(id), `${who} は対戦なしで♥5になった時点で習得`);
+}
+trialGrowth.settleGrowth();
+assert.equal(player.growth.xp, xpBefore);
+assert.equal(player.growth.earned, 0);
+assert.deepEqual(plain(player.growth.hidane), { any: 0, body: 0, sense: 0, wisdom: 0 });
+for (const ids of [player.growth.nodes, player.growth.learned]) assert.equal(new Set(ids).size, ids.length);
+
 console.log(`[slot exp] PASS: same-action multipliers, all roles/overlaps/replay, mode switch, save/load and legacy migration, EXP cap, level-ups, fixed stat target, legacy avg ${Math.round(avg)}/30 spins`);

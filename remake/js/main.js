@@ -36,11 +36,12 @@ import { craftTest } from "./craft/test-controls.js";
 import { showTitle, setTitlePreparation } from "./scenes/title.js";
 import { pickTitleArt, prepareTitleArt } from "./scenes/title-art.js";
 import { setGrowthPreview, growthEnabled, gainExp, ensureGrowth, openGrowthBoard } from "./core/growth.js";
+import { levelTrial } from "./core/growth-mode.js";
 installNoZoom(); // ダブルタップとピンチによる拡大を止める（#2826・#5383）
 installPcMode(); // PCモードの判定（#4867）: <html data-pc data-input>
 installDoubleTapGuard(); // ダブルタップ拡大の保険（#2852）。no-zoom が入っていれば __suienNoZoom を見て自動で何もしない
-enableSeenLinePersistence(); // 既読SKIPの記録は本編でだけ端末に残す
-enableLogReload();
+if (!levelTrial()) enableSeenLinePersistence(); // 既読SKIPの記録は本編でだけ端末に残す
+if (!levelTrial()) enableLogReload();
 // デバッグ用の道具（URL に ?debug=1 で左下に「DBG」・?debug=0 で消す。速さ・シーシャ作りの自動など）。
 // リリース前に、この1行・下の mountDebugTools・remake/js/dev/ のフォルダを消す（remake/README.md「デバッグ用の道具」）
 try { const q = new URLSearchParams(location.search).get("debug"); if (q !== null) localStorage.setItem("suien_debug", q === "1" ? "1" : "0"); } catch {}
@@ -51,7 +52,7 @@ export const LEGACY_TITLE_LAYOUT_KEY = "suien_title_layout";
 export { fadeRecoveryBgm };
 
 export function resumeAfterUpdate({ request = false } = {}) {
-  const canResume = state && document.body.dataset.screen !== "title" &&
+  const canResume = !levelTrial() && state && document.body.dataset.screen !== "title" &&
     new URLSearchParams(location.search).get("trial") !== "trpg" && !!peekSave()?.day;
   if (canResume && request) {
     // 寝る時のオートセーブで書かずにおいたその日の途中の区切りを書いてから読み直す（#4716 OPF01）。プレイヤーが選ばない読み直しで進み具合を失わない
@@ -138,7 +139,7 @@ export async function boot() {
     ? { flavors: LOADING_FLAVORS, fixed: true, onProceed: unlockAudio, onGesture: unlockAudio }
     : { context: "boot", chapter: 1 };
   const trialMode = new URLSearchParams(location.search).get("trial");
-  const titleNext = !peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach";
+  const titleNext = !levelTrial() && !peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach";
   const titleFirst = titleNext && opensTitleFirst();
   let titleArt, titleReady;
   if (titleFirst) loadBehindTitle(new Promise(resolve => { titleReady = resolve; }));
@@ -183,7 +184,7 @@ export async function boot() {
     if (state?.chapter === 1 || state?.chapter === 2) void loadDeferredDialogues().catch(() => {});
   });
   // ゲーム中にロードした直後は、タイトルを飛ばしてそのデータから再開する
-  const resumeRequested = consumeResumeOnBoot();
+  const resumeRequested = !levelTrial() && consumeResumeOnBoot();
   let trial;
   if (resumeRequested && load()) {
     // 起動直後の解説を閉じた後は #boot の見張りも終わっている。
@@ -193,6 +194,9 @@ export async function boot() {
       throw error;
     });
     chapter.resumeGame();
+  }
+  else if (levelTrial()) {
+    trial = (await import("./daily/level-trial.js")).openLevelTrial();
   }
   // TRPGの試遊（TRF21）: ?trial=trpg で、タイトルの代わりに本編と同じボドゲカフェを使い捨ての状態で開く。
   // セーブは読み書きしない。「タイトルへ戻る」でふだんのタイトルへ。
@@ -225,7 +229,10 @@ export async function boot() {
   $("#boot").classList.add("done");
   setTimeout(() => $("#boot")?.remove(), 700);
   if (trial) {
-    trial.finished.finally(() => { showTitle(titleArt); warmUp(); });
+    trial.finished.finally(() => {
+      if (levelTrial()) { location.replace(location.pathname); return; }
+      showTitle(titleArt); warmUp();
+    });
   } else if (!titleFirst) warmUp();
 }
 

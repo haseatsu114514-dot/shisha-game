@@ -38,6 +38,7 @@ import { floorVenueShuffleTime, floorFeverTargets, pickNight } from "../../daily
 import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
+import { levelTrial } from "../../core/growth-mode.js";
 import { growthFloorPerks } from "../../core/growth-effects.js";
 import { MOB_ART, assignMobPortraits, floorGuestVisit, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
 
@@ -1650,7 +1651,8 @@ export class FloorScene {
       p.floorTop && [perkIcon("floorTop"), SQUARE_PERKS.sense.perks.floorTop.name, `おかわり＋${p.floorTop}`],
     ].filter(Boolean);
     if (!rows.length) return "";
-    return `<div class="fl-perks" aria-label="効いている心得の盤"><small>心得の盤</small>
+    const label = levelTrial() ? "習得スキル" : "心得の盤";
+    return `<div class="fl-perks" aria-label="効いている${label}"><small>${label}</small>
       <ul>${rows.map(([icon, name, text]) => `<li><img src="${REMAKE_IMG}ui/growth_board/icons/${icon}.webp" alt=""><span>${esc(name)}</span><b>${esc(text)}</b></li>`).join("")}</ul></div>`;
   }
 

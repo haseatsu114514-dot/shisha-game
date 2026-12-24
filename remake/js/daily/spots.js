@@ -3,6 +3,7 @@
 import { state, save, markMet } from "../core/state.js";
 import { giveRamune, RAMUNE } from "../core/ramune.js";
 import { EXP, gainExp, growthEnabled, hidaneTotal } from "../core/growth.js";
+import { levelTrial } from "../core/growth-mode.js";
 import { refreshPlaceCue } from "../core/transitions.js";
 import { DB } from "../core/data.js";
 import { earnStat, gainAffinity, visitAffinity, addStamina, addMoney, affinityLevel, releaseAffinity, AFFINITY_RANK_PTS, setStoryAffinityCap, ensureAffinityLevel } from "../core/stats.js";
@@ -83,7 +84,8 @@ export const SPOTS = [
     first: "ch1_kannon_visit", bg: "bg_kannon_day",
     pool: ["kannon_cat", "kannon_pigeons", "kannon_sweep", "kannon_incense", "kannon_steps", "kannon_banners", "kannon_adam", "kannon_oldman"],
     nightPool: ["venue_kannon_night", "venue_kannon_night_c", "venue_kannon_night_b", "venue_kannon_night_d"],
-    desc: "心得の盤に火種を灯せる。境内では小話も読める。" },
+    get mapSummary() { return levelTrial() ? "境内の小話を読める。時間消費なし" : ""; },
+    get desc() { return this.mapSummary || "心得の盤に火種を灯せる。境内では小話も読める。"; } },
   { id: "choizap", kind: "spot", label: "サクッとジム", area: "ジム", x: 20, y: 24, theme: "gym", glyph: "筋", requiresMet: "minto", stat: "charm", stamina: -8,
     first: "ch1_choizap_first", bg: "bg_choizap",
     pool: ["choizap_lesson", "choizap_scenery", "choizap_mirror", "choizap_dumbbell", "choizap_stretch", "choizap_posture", "choizap_oldman", "choizap_minto"],

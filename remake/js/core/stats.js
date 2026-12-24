@@ -363,7 +363,13 @@ export const visitAffinity = (kind, s = state) => (s?.chapter >= 5 ? SLOW_VISIT_
 const affinityBatch = new Map();
 let affinityBatchTimer = null;
 
+// 無料の会話やLIMEで到達する場合も、♥5の習得は通知やEXPを待たずに反映する。
+function syncMaxHeart(payload) {
+  if (!payload.bond && payload.levelUp && payload.level === 5) expHooks?.maxHeart?.();
+}
+
 function queueAffinityGain(payload, view, dialogueEnd) {
+  syncMaxHeart(payload);
   // 自由行動の中で段が上がった分だけ経験値にする（LIME・強制イベントでは入らない。SPEC 1.1・X4）
   if (earningAction?.owner === state && expHooks?.enabled()) expHooks.affinity(payload.id, rankOf(payload.pts) - rankOf(payload.prevPts));
   if (!view) {
@@ -433,6 +439,7 @@ function reportAffinityGain(opts, payload, carryBefore, carryAfter, cap) {
   const view = { from, to, delta: to - from, audible: !inline && !(opts.source === "lime" && payload.levelUp) };
   if (inline) {
     if (view.delta <= 1e-9) return;
+    syncMaxHeart(payload);
     const owner = state;
     opts.onGain(view.delta, {
       payload, view,

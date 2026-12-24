@@ -2,7 +2,8 @@
 // 地図で行き先を選んでいる時に、今の進み具合をAUTOへ書く・前のセーブから読み直す。
 // オートセーブは寝て日付が変わる時に入る（core/state.js の useBedtimeSaves）。ここで書けばその日の途中も残せる。
 import { el } from "../../core/util.js";
-import { modal } from "../../core/ui.js";
+import { levelTrial } from "../../core/growth-mode.js";
+import { modal, toast } from "../../core/ui.js";
 import { peekSave, requestResumeOnBoot, saveNow } from "../../core/state.js";
 import { saveHeadline } from "../../scenes/saves.js";
 
@@ -33,6 +34,7 @@ function loadPrompt(last) {
 /** 地図の「セーブ」札から開く。セーブ・ロード・閉じる。 */
 export async function openMapSave() {
   if (busy || !canSaveHere()) return;
+  if (levelTrial()) return toast("育成の試遊中はセーブ・ロードできません。");
   busy = true;
   try {
     let note = "";

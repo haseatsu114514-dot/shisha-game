@@ -105,7 +105,7 @@ ${strip(ramune)}
 ${strip(await read("../js/core/tool-skins.js"))}
 ${strip(await read("../js/looks/vertical/hose-preview.js"))}
 // 初回特典は実際の受取判定を使う。上限・レベルアップと周回の検査は growth_levelup.mjs。
-const MAX_LEVEL = 99, BOARD_TOTAL = 222, growthEnabled = () => true;
+const MAX_LEVEL = 99, BOARD_TOTAL = 222, growthEnabled = () => true, levelTrial = () => false;
 const ensureGrowth = () => state.growth ||= { level:1, xp:0, earned:0, hidane:{any:0}, rewards:{} };
 function gainExp(n) { state.growth.xp += n; return n; }
 ${growthFn("giveColored")}

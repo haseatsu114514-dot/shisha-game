@@ -15,6 +15,7 @@ import { RAMUNE, giveRamune } from "../core/ramune.js";
 import { TOOL_SKINS, MOUTHPIECES, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
+import { levelTrial } from "../core/growth-mode.js";
 import { SE } from "../core/audio.js";
 import { portraitMotion } from "../core/motion-frame.js";
 import { addFlavorStock, FLAVOR_BOX_GRAMS, forSale } from "./shop.js";
@@ -311,7 +312,7 @@ function showLineup(g, box, initial) {
         bonus.fire && `火種 ×${bonus.fire}`, bonus.xp && `基本経験値 ${bonus.xp}`,
       ].filter(Boolean).join("　") || "育成上限に到達";
       items.unshift(el(`div.kuji-first-b${bonus.received ? ".is-claimed" : ""}`, [
-        el("img.kuji-fire", { src: "img/ui/growth_board/hidane_any.webp", alt: "" }),
+        levelTrial() ? el("small", { text: "EXP" }) : el("img.kuji-fire", { src: "img/ui/growth_board/hidane_any.webp", alt: "" }),
         el("b", { text: "初回特典" }), el("span", { text: status }),
       ]));
     }
@@ -517,7 +518,7 @@ function openKujiGuide({ g, box }) {
     lines.push(paragraph(`このくじでB賞を引くたびに、景品と一緒にマウスピースが1つもらえる。全${g.bMouthpieces.length}種類、各1回まで。持ち物の「シーシャ用品」で見た目だけを変えられる。`));
   }
   if (box.lastOne?.type === "skin") lines.push(paragraph(`最後の1玉を引くと、ラストワン賞の限定スキンがもらえる。もう持っている時は、代替金${yen2(box.lastOne.sell || 0)}に替わる。`));
-  if (firstBOffer(g)) lines.push(paragraph("この店で初めてB賞を引くと、火種1つと基本経験値20がもらえる。補充や周回をまたいでも、各店で一度だけ。"));
+  if (firstBOffer(g)) lines.push(paragraph(`この店で初めてB賞を引くと、${levelTrial() ? "" : "火種1つと"}基本経験値20がもらえる。補充や周回をまたいでも、各店で一度だけ。`));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
   for (const rank of RANKS.slice(1)) {
     const names = box.prizes.filter(p => p.rank === rank)

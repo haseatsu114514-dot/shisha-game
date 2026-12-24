@@ -1,9 +1,26 @@
 // 縦の舞台で好感度と同じ空き帯に出す。保存済みの獲得結果だけを受け取る。
 import { el } from "../../core/util.js";
 import { SE } from "../../core/audio.js";
+import { levelTrial } from "../../core/growth-mode.js";
+import { basicAtLevel, skillsAtLevel } from "../../core/level-skills.js";
 import { bump, calmFx, flyHidane, hidaneIcon, igniteOn, reducedMotion } from "../../daily/growth-fx.js";
 
-function levelArt({ from, to, milestone, fires, capped }) {
+// 経験値をまとめて受け取った時は、途中のレベルで覚えた技も拾う。
+function levelSkills(notice) {
+  const names = [];
+  for (let level = notice.from + 1; level <= notice.to; level++) {
+    for (const skill of skillsAtLevel(level)) names.push(skill.name);
+  }
+  const list = names.join("・");
+  const text = list ? `「${list}」を習得` : basicAtLevel(notice.to)?.short || "";
+  const learned = list.length > 15 ? `${names[0]} ほか${names.length - 1}件` : list;
+  const summary = learned
+    ? el("small.vt-skill-name", [el("span", { text: "スキル習得" }), el("b", { text: learned })])
+    : text ? el("small", { text }) : null;
+  return { ...notice, fires: [], capped: false, text, summary };
+}
+
+function levelArt({ from, to, milestone, fires, capped, summary }) {
   const title = el("strong.vt-ink-title", [..."LEVEL UP!!"].map((letter, i) =>
     el("i", { text: letter === " " ? "\u00a0" : letter, style: { "--i": i } })));
   const rewards = fires.map(({ kind, n }, i) =>
@@ -20,6 +37,7 @@ function levelArt({ from, to, milestone, fires, capped }) {
     el("div.vt-fire-reward", [
       milestone && fires.length ? el("strong", { text: "SPECIAL BONUS" }) : null,
       ...rewards,
+      summary,
       !fires.length && capped ? el("small", { text: "火種は受け取り済み" }) : null,
     ]),
   ];
@@ -73,6 +91,7 @@ function flyToMenu(card, fires) {
 
 export function playRewardCard(host, notice, { onEnd }) {
   const level = notice.kind === "level";
+  if (level && levelTrial()) notice = levelSkills(notice);
   const special = level ? notice.milestone : notice.level === notice.total;
   const label = level
     ? `レベルアップ Lv.${notice.from} → Lv.${notice.to} ${notice.text || (notice.capped ? "火種は受け取り済み" : "")}`
@@ -98,7 +117,7 @@ export function playRewardCard(host, notice, { onEnd }) {
     if (event.animationName === "vt-ink-land" && !calmFx() && (level || !event.target.nextElementSibling?.classList.contains("new"))) {
       igniteOn(card, event.target, { color: "#ffbb45", big: special });
     }
-    if (event.animationName === "vt-fire-launch" && level) flyToMenu(card, notice.fires);
+    if (event.animationName === "vt-fire-launch" && level && notice.fires.length) flyToMenu(card, notice.fires);
     if (event.target === card && event.animationName === "vt-ink-end") {
       card.remove();
       onEnd();
