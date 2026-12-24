@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080f23">
+  <meta name="theme-color" content="#421b80">
   <meta name="suien-build" content="dev" data-built="">
   <title>水煙VS｜シーシャバーサス</title>
   <meta property="og:title" content="水煙VS｜シーシャバーサス">
@@ -11,6 +11,11 @@
   <meta property="og:image" content="https://haseatsu114514-dot.github.io/shisha-game/remake/img/ui/character_intros/graphic/bg_hajime.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../icon.svg">
+  <link rel="manifest" href="versus.webmanifest">
+  <link rel="apple-touch-icon" href="pwa-icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="水煙VS">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/Title-Bold.woff2?v=20261224">
   <link rel="stylesheet" href="css/base.css">
   <template id="styles-versus">
@@ -47,34 +52,143 @@
   <link rel="stylesheet" href="css/look-vertical.css">
   <link rel="stylesheet" href="css/versus-card.css">
   <link rel="stylesheet" href="css/versus.css">
+  <link rel="stylesheet" href="css/versus-title.css">
 </head>
 <body class="versus craft-stage">
+  <template id="poster-mix">
+    <span class="sv-mix-scale"><img src="img/ui/making/bowl_packed_phunnel_airy.webp" alt=""></span>
+  </template>
+  <template id="poster-rivals">
+    <span class="sv-sides">
+      <span><img alt="" src="img/ui/character_intros/graphic/naru.webp"></span>
+      <span><img alt="" src="img/ui/character_intros/graphic/ageha.webp"></span>
+      <span><img alt="" src="img/ui/character_intros/graphic/adam.webp"></span>
+      <span><img alt="" src="img/ui/character_intros/graphic/minto-vertical.webp"></span>
+    </span>
+  </template>
   <main id="versus">
-    <button type="button" class="sv-title" aria-label="水煙VS　スタート">
-      <span class="sv-sun"></span>
-      <img class="sv-hero" src="img/ui/character_intros/graphic/hajime.webp" alt="" fetchpriority="high">
+    <button type="button" class="sv-title" aria-label="水煙VS　シーシャを作って勝負！　スタート">
+      <span class="sv-display" aria-hidden="true">
+        <span class="sv-sun"></span>
+        <span class="sv-rig">
+          <img src="img/ui/served/served_pro.webp" alt="" fetchpriority="high">
+          <img src="img/ui/served/hagal_80beat-deep.webp" alt="">
+          <img src="img/ui/served/tanukish_lid.webp" alt="">
+        </span>
+        <img class="sv-pack sv-peach" src="img/shop/af-master/peach.webp" alt="">
+        <img class="sv-pack sv-lemon" src="img/shop/af-master/lemon.webp" alt="">
+        <img class="sv-pack sv-berry" src="img/shop/af-master/blueberry.webp" alt="">
+      </span>
       <span class="sv-title-mark">
         <ruby>水煙<rt>シーシャ</rt></ruby>
         <img src="img/ui/tournament-show/vs-clash.svg" alt="VS">
       </span>
+      <span class="sv-catch">シーシャを作って勝負！</span>
       <span class="sv-start">TAP TO START</span>
     </button>
     <div class="sv-size" role="group" aria-label="表示サイズ">
-      <span>表示サイズ</span>
       <button type="button" data-size="x" aria-pressed="true">X用</button>
       <button type="button" data-size="normal" aria-pressed="false">通常</button>
+      <button type="button" class="sv-full" aria-haspopup="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        <span>全画面</span>
+      </button>
     </div>
     <noscript>水煙VSを遊ぶには JavaScript が必要です。</noscript>
   </main>
+  <dialog class="sv-browser" aria-labelledby="sv-browser-title">
+    <h2 id="sv-browser-title">画面を広く使うには</h2>
+    <p>ここでは全画面にできません。アプリの「…」からブラウザで開くか、URLをコピーしてください。</p>
+    <p>iPhoneはSafariで「ホーム画面に追加」すると、広い画面で遊べます。</p>
+    <p>別のブラウザには戦績が引き継がれない場合があります。</p>
+    <a target="_blank" rel="noopener noreferrer">ブラウザで開く ↗</a>
+    <button type="button" class="sv-copy-url">URLをコピー</button>
+    <input type="url" aria-label="ゲームのURL" readonly hidden>
+    <form method="dialog"><button>閉じる</button></form>
+  </dialog>
   <div id="viewport"><div id="backdrop" aria-hidden="true"></div><div id="stage">
     <div id="bg"></div><div id="screen"></div><div id="vn"></div><div id="hud"></div>
     <div id="fx"></div><div id="toasts"></div><div id="banners"></div>
     <div id="wipe"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="modal"></div>
   </div></div>
-  <div id="rotate-hint"><div>スマホは縦向きでお楽しみください</div></div>
+  <div id="rotate-hint"><div class="portrait-required" role="status">縦向きにしてください</div></div>
   <script>
+    // タイトルの比較用。選んだ案の絵だけを先に配置し、ゲーム側の状態には残さない。
+    const titleButton = document.querySelector(".sv-title");
+    const poster = new URLSearchParams(location.search).get("title");
+    if (["mix", "rivals", "lounge"].includes(poster)) {
+      titleButton.dataset.poster = poster;
+      const art = document.getElementById("poster-" + poster)?.content;
+      const display = titleButton.querySelector(".sv-display");
+      if (art) display.prepend(art);
+      if (poster === "mix") display.querySelector(".sv-sun").remove();
+    }
+
+    // ページの版を確認中でも、表示サイズだけはすぐ変えられるようにする。
+    const sizeButtons = document.querySelectorAll(".sv-size [data-size]");
+    for (const button of sizeButtons) button.addEventListener("click", () => {
+      document.documentElement.dataset.vsSize = button.dataset.size;
+      for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option === button));
+    });
+    // 対応するブラウザでは、版の確認を待たずに最初のタップで全画面にする。
+    // 自分で解除した人は、スタートを押しても全画面に戻さない。
+    const page = document.documentElement;
+    const full = document.querySelector(".sv-full");
+    const browserSheet = document.querySelector(".sv-browser");
+    const request = page.requestFullscreen || page.webkitRequestFullscreen;
+    const supported = request && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
+    const expanded = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+    let autoExpand = !standalone;
+    full.hidden = standalone;
+    function updateFull() {
+      full.querySelector("span").textContent = expanded() ? "全画面解除" : supported ? "全画面" : "ブラウザで開く";
+      if (supported) full.setAttribute("aria-pressed", String(!!expanded()));
+      else full.setAttribute("aria-haspopup", "dialog");
+      if (expanded()) autoExpand = false;
+    }
+    function showBrowser() {
+      if (browserSheet.open) return;
+      const url = new URL(location.href);
+      url.searchParams.delete("v");
+      const input = browserSheet.querySelector("input");
+      input.hidden = true;
+      input.value = browserSheet.querySelector("a").href = url.href;
+      const copy = browserSheet.querySelector(".sv-copy-url");
+      copy.textContent = "URLをコピー";
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(url.href);
+          copy.textContent = "コピーしました";
+        } catch {
+          input.hidden = false;
+          input.focus();
+          input.select();
+        }
+      };
+      browserSheet.showModal();
+    }
+    async function expand() {
+      autoExpand = false;
+      if (!supported) return showBrowser();
+      try { await request.call(page); }
+      catch { showBrowser(); }
+    }
+    full.onclick = () => {
+      if (!expanded()) return expand();
+      autoExpand = false;
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+    };
+    document.addEventListener("fullscreenchange", updateFull);
+    document.addEventListener("webkitfullscreenchange", updateFull);
+    document.addEventListener("webkitfullscreenerror", showBrowser);
+    updateFull();
+    titleButton.addEventListener("click", event => {
+      if (event.isTrusted && autoExpand && supported && !expanded()) expand();
+    });
+
     // 公開版の更新確認中に押されたスタートも、読み込みが済み次第受け付ける。
-    document.querySelector(".sv-title").onclick = event => {
+    titleButton.onclick = event => {
       event.currentTarget.dataset.start = "pending";
       event.currentTarget.querySelector(".sv-start").textContent = "LOADING…";
     };

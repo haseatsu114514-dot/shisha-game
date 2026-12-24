@@ -1,28 +1,52 @@
 /* 勝った一台をそのまま、保存する解像度と同じ縦横比で見せる。 */
-#versus section.sv-card { gap: 1.2cqh; }
+#versus section.sv-card {
+  --heart: #ff578a;
+  gap: 1.2cqh;
+  padding-inline: 4cqw;
+  background: linear-gradient(166deg, transparent 55%, #35185b 55.1% 68%, #291444 68.1%),
+    var(--screentone), var(--burst);
+}
 .sv-card header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   line-height: 1.12;
   text-align: right;
-  padding-bottom: 1.4cqh;
-  border-bottom: 2px solid var(--yellow);
+}
+.sv-card svg {
+  display: block;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 #versus .sv-card h1 {
+  display: flex;
+  align-items: center;
+  gap: .14em;
   color: var(--yellow);
-  font: 900 8.7cqw/1.25 "Suien Title", var(--font);
-  transform: skew(-9deg);
-  text-shadow: .08em .1em #ac1233;
+  font: 900 8.25cqw/1.25 "Suien Title", var(--font);
+  white-space: nowrap;
+  transform: skew(-9deg) rotate(-3deg);
+  filter: drop-shadow(.055em .06em var(--heart)) drop-shadow(.05em .06em var(--night));
+}
+.sv-card header div {
+  padding: .7cqh 3cqw .7cqh 6cqw;
+  overflow-wrap: anywhere;
+  clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+  background: var(--night);
 }
 .sv-card header small {
   display: block;
-  color: #93dfff;
+  color: var(--yellow);
   font-size: max(12px, 3.5cqw);
-  letter-spacing: .1em;
+  letter-spacing: .02em;
 }
 .sv-card header b {
-  font-size: 6.6cqw;
+  font-size: clamp(14px, calc(44cqw / var(--digits)), 6.6cqw);
   font-style: italic;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -30,34 +54,53 @@
 .sv-preview {
   flex: 1;
   min-height: 0;
+  max-height: 92cqw;
+  margin-top: auto;
   display: grid;
   container-type: size;
   place-items: center;
 }
+#versus .sv-card [role="status"] { margin-bottom: auto; }
 .sv-preview canvas {
   display: block;
   width: 100cqmin;
   height: 100cqmin;
-  box-shadow: 0 0 0 1px #fff1d4, 0 1cqh 3cqh #010510c9;
+  box-shadow: 0 0 0 2px var(--paper), .9cqw 1.1cqw 0 2px var(--night);
 }
-.sv-designs { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.6cqw; }
-#versus .sv-designs button {
+.sv-designs, .sv-export, .sv-card-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6cqw;
+}
+.sv-designs { grid-template-columns: repeat(3, 1fr); }
+#versus .sv-card :is(.sv-designs, .sv-export) button, #versus :is(.sv-copy, .sv-card-reset) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .45em;
-  color: var(--paper);
-  font-size: max(15px,4.3cqw);
-  min-height: max(44px,6.6cqh);
-  border-block: 2px solid #7590a9;
-  background: #0b192c;
+  gap: .35em;
+  min-height: 44px;
+  letter-spacing: 0;
+}
+#versus .sv-designs button {
+  position: relative;
+  isolation: isolate;
+  font-size: max(15px, 4.3cqw);
+  height: 6.6cqh;
+}
+.sv-designs button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5% 0;
+  background: var(--night);
+  clip-path: var(--menu-cut);
 }
 #versus .sv-designs button[aria-pressed="true"] {
-  background: var(--yellow);
   color: var(--night);
-  border-color: #fff1c1;
   font-weight: 900;
+  filter: drop-shadow(1px 2px var(--paper)) drop-shadow(1px 2px var(--night));
 }
+.sv-designs button[aria-pressed="true"]::before { inset: 0; background: var(--yellow); }
 .sv-designs i {
   width: 1.1em;
   height: 1.35em;
@@ -66,21 +109,38 @@
   transform: skew(-9deg);
 }
 #versus .sv-card p {
-  display: grid;
-  align-content: center;
-  font-size: max(13px, 3.65cqw);
-  min-height: 2.85em;
-  color: var(--yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: max(13px, 3.75cqw);
+  min-height: 2.5em;
+  color: var(--paper);
+  text-shadow: 1px 1px var(--night);
   text-wrap: balance;
 }
-#versus .sv-card a { display: block; color: var(--paper); }
-.sv-export { display: grid; grid-template-columns: 43fr 57fr; gap: 1.6cqw; }
-#versus .sv-card-reset {
-  min-height: 44px;
+#versus .sv-card a {
+  margin-left: .9em;
+  color: var(--yellow);
+  line-height: 44px;
+}
+.sv-card textarea {
+  width: 55%;
+  margin-left: .6em;
+  padding: 4px 8px;
+  resize: none;
+  font: 700 16px var(--font);
+  color: var(--night);
+  background: var(--paper);
+  -webkit-user-select: text;
+  user-select: text;
+}
+#versus .sv-export .sv-go::after { content: none; }
+#versus :is(.sv-card-reset, .sv-copy) {
   text-decoration: underline;
   text-underline-offset: .27em;
-  font-size: max(15px, 4.2cqw);
+  font-size: max(14px, 4cqw);
 }
+.sv-card-tools { border-top: 1px solid #dac4ff80; }
 .sv-reset {
   display: grid;
   align-content: center;
@@ -88,9 +148,13 @@
   position: absolute;
   inset: 0;
   padding-inline: 10cqw;
-  background: #061024f5;
+  background: linear-gradient(120deg, #211236fd, #32135df5);
 }
 #versus .sv-reset p { font-size: max(17px,5cqw); }
+@container versus (height < 560px) {
+  #versus section.sv-card { gap: .65cqh; padding-block: 1.6cqh; }
+  #versus .sv-card [role="status"] { min-height: 2em; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .sv-card h1 { animation: sv-stamp .34s ease-out; }
   .sv-preview { animation: sv-appear .32s ease-out; }

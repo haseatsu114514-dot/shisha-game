@@ -56,7 +56,7 @@ function coachFor(first, retry, final) {
       ["coal", first ? "炭が白く光った瞬間に、タッチですッ！" : "白く光った瞬間にタッチしよう"],
       ["coals", first ? "早すぎても遅すぎてもダメ。三つとも焼きますよ〜♪" : "三つとも、光った順に取ろう"],
     ]),
-    timer: lesson(first ? "下のボタンで時間を選んでスタートですッ！" : "温度計を見て蒸らし時間を決めよう", [
+    timer: lesson(first ? "3分以上でスタートですッ！ 迷ったら5分ですよ〜♪" : "温度計を見て蒸らし時間を決めよう", [
       ["presets", first ? "下のボタンで蒸らし時間を選べます。迷ったら5分ですッ！" : "下のボタンで蒸らし時間を選ぼう"],
       ["thermo", first ? "長く蒸らすほど熱が入ります。温度計をよく見てくださいね〜♪" : "長く蒸らすほど熱が入る。温度計が目安だ"],
     ]),
@@ -75,11 +75,18 @@ function coachFor(first, retry, final) {
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
     hint(id, step) {
       if (id === "holes" && step?.phase === "choose") return first ? "迷ったら真ん中の「普通」を選びましょうッ！" : "穴が多いほど軽く、少ないほど重くなるぞ";
+      // 時計はゲーム内の時間。実際に雑念をよける秒数は本編タイマーの案内を使う。
+      if (id === "timer" && step?.main && !step.disabled.start) {
+        return step.main + (first ? "「スタート」で開始ですッ！" : "温度の目安も見ておこう");
+      }
       if (id === "pull" && step) {
+        // 右端の赤枠は暴走マス。温める側の色と取り違えないようにする。
+        if (!step.drawStatus && step.completed < step.limit && !step.rainbowStops?.length && ["cool", "cold"].includes(step.tone)) {
+          return first ? "右のオレンジで「吸う」ですッ！" : "右のオレンジで吸って温めよう";
+        }
         if (!first) return null; // 2戦目からは温度・残り回数に応じた本編の案内。
-        if (step.canServe && (step.tone === "optimal" || !step.canPull)) return "今ですッ！ 「提供する」を押しましょう";
+        if (step.canServe && (["optimal", "platinum"].includes(step.tone) || !step.canPull)) return "今ですッ！ 「提供する」を押しましょう";
         if (step.rainbowStops?.length) return "虹の目盛りで「吸う」ですよ〜♪";
-        if (["cool", "cold"].includes(step.tone)) return "右の赤で温めましょうッ！";
         if (["hot", "danger"].includes(step.tone)) return "左の青で冷ましましょうッ！";
       }
       return lessonHelp[id]?.brief;
