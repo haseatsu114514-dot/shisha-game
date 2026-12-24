@@ -3,9 +3,12 @@ import { el } from "../core/util.js";
 import { buildFlavorCardData, formatFlavorCardGrams } from "../craft/flavor-card.js";
 import { buildShareText, exportFilename, IMAGE_DOWNLOAD_STARTED, saveCanvasImage,
   shareCanvasImage, SHARE_GAME_URL } from "../core/share-image.js";
-import { FINAL, RIVALS, FLAVORS } from "./rules.js";
+import { FINAL, RIVALS, FLAVORS, shortFlavor } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
 import { DESIGNS, prepareCard, printCard } from "./card-art.js";
+import { titleRecord } from "./epithet.js";
+import { VS_HOSE, VS_PHRASE } from "../core/versus-gift.js";
+import { hosePreview } from "../looks/vertical/hose-preview.js";
 
 const mark = path => el("span", { "aria-hidden": "true",
   html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
@@ -16,11 +19,30 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const summary = rows.map(r => r.name + formatFlavorCardGrams(r.grams)).join("、");
   const title = "水煙VS（シーシャバーサス）";
   const time = formatPlayTime(progress.elapsedMs);
+  const { name: earned, reason, ranked, grams, favorites } = titleRecord(progress);
   const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join("→");
   const canvas = el("canvas", { width: 1080, height: 1080, role: "img",
-    "aria-label": title + "　全員撃破　" + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
-  const message = "左から撃破順";
-  const status = el("p", { role: "status", text: message });
+    "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
+  const message = "称号「" + earned + "」";
+  const badge = el("button.sv-earned", { type: "button", "aria-label": message + "　由来を見る", onclick: () => {
+    sound("cursor");
+    openSheet(badge, el("div.sv-gift.sv-record", { role: "dialog", "aria-label": "称号の由来", "aria-modal": "true" }, [
+      el("small", "クリアタイム　" + time), el("strong", earned),
+      el("div.sv-ticket", [el("small", reason),
+        ranked.length > 0 && el("ol", ranked.map(id => el("li", {
+          class: favorites.includes(id) ? "favorite" : "",
+          style: { "--amount": (100 * grams[id] / grams[ranked[0]]) + "%" },
+        }, [shortFlavor(id), el("b", grams[id] + "g")])))]),
+      ranked.length > 0 && el("small", "タイムと使った葉の量で称号が変わる！"),
+    ]));
+  } }, [message, mark("M12 11v6M12 7v.5M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0")]);
+  const status = el("p", { role: "status" }, [badge]);
+  let restore;
+  function notify(text) {
+    clearTimeout(restore);
+    status.textContent = text;
+    restore = setTimeout(() => status.replaceChildren(badge), 3500);
+  }
   const section = el("section.sv-card", [
     el("header", [el("h1", [mark("M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 15v5m-4 0h8"), "全員撃破！"]),
       el("div", [el("small", "CLEAR TIME"), el("b", { text: time, style: { "--digits": time.length } })])]),
@@ -47,8 +69,37 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   } }, [
     el("img", { src: "../promo/img/logo-s.webp", alt: "水煙前線 -EN:CODE-",
       onerror: e => { e.currentTarget.hidden = true; } }),
-    mark("M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14"), "おまけ",
+    "おまけ",
   ]);
+  // 合言葉を開く操作は共有と独立。記念画像・投稿文には含めない。
+  const bonus = el("button.sv-gift-open", { type: "button", onclick: () => {
+    sound("confirm");
+    const word = el("b.sv-phrase", VS_PHRASE);
+    const copyWord = el("button.sv-go", { type: "button", text: "あいことばをコピー", onclick: async () => {
+      try {
+        await navigator.clipboard.writeText(VS_PHRASE);
+        copyWord.textContent = "コピーしました";
+      } catch {
+        if (!word.isConnected) return;
+        const range = document.createRange();
+        range.selectNodeContents(word);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
+        copyWord.textContent = "長押しでコピー";
+      }
+    } });
+    openSheet(bonus, el("div.sv-gift", { role: "dialog", "aria-label": "クリア特典", "aria-modal": "true" }, [
+      el("strong", "水煙VS　クリア特典"),
+      el("div.sv-gift-prize", [
+        el("span", { html: hosePreview(VS_HOSE) }),
+        el("b", "ホース限定色「" + VS_HOSE.name + "」"),
+      ]),
+      el("div.sv-ticket", [el("small", "本編で使えるあいことば"), word]),
+      el("div.sv-gift-help", ["『水煙前線』リリース後に", el("br"), "メニュー → アワードで入力！"]),
+      copyWord,
+    ]));
+  } }, [mark("M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C2 8 5 0 9 3Q11 4 12 8C22 8 19 0 15 3Q13 4 12 8"), "クリア特典"]);
+  const extras = el("div.sv-extras", [preview, bonus]);
   const restart = el("button.sv-card-reset", { type: "button", onclick: () => {
     sound("cursor");
     const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
@@ -67,7 +118,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     function select(index) {
       printCard(canvas, rows, progress, art, index);
       [...selector.children].forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
-      status.textContent = message;
+      status.replaceChildren(badge);
     }
     DESIGNS.forEach(({ name, base, accent, band }, i) => {
       selector.append(el("button", {
@@ -78,7 +129,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     select(0);
   } catch {
     // Canvas非対応や旧版に配合がない場合も、記録を読んで次の周回に進める。
-    section.append(el("p", order), el("p", summary || "配合の記録がありません"), preview,
+    section.append(badge, el("p", order), el("p", summary || "配合の記録がありません"), extras,
       el("div.sv-card-tools", [home, restart]));
     return section;
   }
@@ -87,7 +138,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const share = el("button.sv-go", { type: "button" }, [mark("M12 15V3M7 8l5-5 5 5M6 12H4v9h16v-9h-2"), "Xに投稿"]);
   const text = buildShareText({
     lead: ["#" + title + "全員撃破！" + (progress.elapsedMs == null ? "" : " クリアタイム " + time),
-      order, "勝利の一台 " + summary].join("\n"),
+      message, order, "勝利の一台 " + summary].join("\n"),
     hashtag: "#水煙VS", url: new URL("versus.html", SHARE_GAME_URL).href,
   });
   // 画像しか渡せない端末でも、共有前に本文を用意できる。操作なしにクリップボードを上書きしない。
@@ -95,7 +146,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     sound("cursor");
     try {
       await navigator.clipboard.writeText(text);
-      status.textContent = "投稿文をコピーしました";
+      notify("投稿文をコピーしました");
     } catch {
       if (!copy.isConnected || copy.disabled || copy.closest("[inert]")) return;
       const body = el("textarea", { readonly: true, "aria-label": "投稿文", text });
@@ -113,31 +164,34 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   } }, [mark("M8 8h12v13H8zM4 16V3h12"), "投稿文をコピー"]);
   async function exportCard(post) {
     sound("confirm");
+    clearTimeout(restore);
+    status.replaceChildren(badge);
     share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = true;
-    selector.inert = preview.disabled = true;
+    selector.inert = extras.inert = badge.disabled = true;
     try {
       const options = { filename: exportFilename("suien-vs"), text };
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
-      if (result.method === "download") status.textContent = IMAGE_DOWNLOAD_STARTED;
-      if (result.method === "web-share") {
-        status.textContent = result.withText ? message : "共有は画像のみ。投稿文は下からコピー";
+      if (result.method === "download") notify(IMAGE_DOWNLOAD_STARTED);
+      if (result.method === "web-share" && !result.withText) {
+        notify("共有は画像のみ。投稿文は下からコピー");
       }
       if (result.method === "fallback") {
-        status.textContent = "保存した画像を添付";
+        notify("保存した画像を添付");
+        if (!result.popupOpened) clearTimeout(restore); // 手動で開くリンクは残す。
         if (!result.popupOpened) status.append(el("a", {
           href: result.intentUrl, target: "_blank", rel: "noopener noreferrer", text: "Xで開く",
         }));
       }
     } catch {
-      status.textContent = "画像を書き出せませんでした。もう一度お試しください";
+      notify("画像を書き出せませんでした。もう一度お試しください");
     } finally {
       share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = false;
-      selector.inert = preview.disabled = false;
+      selector.inert = extras.inert = badge.disabled = false;
     }
   }
   save.onclick = () => exportCard(false);
   share.onclick = () => exportCard(true);
-  section.append(el("div.sv-preview", [canvas]), status, selector, el("div.sv-export", [save, share]), preview,
+  section.append(el("div.sv-preview", [canvas]), status, selector, el("div.sv-export", [save, share]), extras,
     el("div.sv-card-tools", [home, copy, restart]));
   return section;
 }

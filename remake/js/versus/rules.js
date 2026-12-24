@@ -164,18 +164,24 @@ export function judge(rival, progress, { score, failed, mix }) {
 }
 
 export function freshProgress(clears = 0) {
-  return { xp: 0, defeated: [], flavors: [...STARTERS], clears, mix: {}, elapsedMs: 0 };
+  return { xp: 0, defeated: [], flavors: [...STARTERS], clears, mix: {}, gramsUsed: {}, elapsedMs: 0 };
 }
 
 export function completeMatch(progress, rival, won, mix) {
   const final = rival.id === FINAL.id;
   if (progress.defeated.includes(rival.id) || (final && progress.defeated.length < 4)) return progress;
+  // 負けた一台にもその人の好みが出る。途中で中断した配合や再表示は足さない。
+  const gramsUsed = { ...progress.gramsUsed };
+  for (const id of progress.flavors) {
+    const grams = count(mix[id]);
+    if (grams) gramsUsed[id] = (gramsUsed[id] ?? 0) + grams;
+  }
   return {
     xp: progress.xp + (won ? WIN_XP : LOSS_XP),
     defeated: won ? [...progress.defeated, rival.id] : progress.defeated,
     flavors: won && rival.reward ? [...progress.flavors, rival.reward] : progress.flavors,
     clears: progress.clears + (won && final ? 1 : 0),
-    mix: { ...mix },
+    mix: { ...mix }, gramsUsed,
     elapsedMs: progress.elapsedMs,
   };
 }
@@ -204,7 +210,14 @@ export function loadProgress(unavailable = freshProgress()) {
     // 計測開始前から続く周回は、途中からの時間をクリアタイムとして扱わない。
     const elapsedMs = Number.isSafeInteger(data.elapsedMs) && data.elapsedMs >= 0
       ? data.elapsedMs : defeated.length || data.xp ? null : 0;
-    return { xp: count(data.xp), defeated, flavors, clears: count(data.clears), mix: total === 12 ? mix : {}, elapsedMs };
+    const lastMix = total === 12 ? mix : {};
+    // 集計前のセーブは、残っている最後の一台から数え始める。
+    const gramsUsed = {};
+    for (const id of flavors) {
+      const grams = count(data.gramsUsed?.[id]) || lastMix[id];
+      if (grams) gramsUsed[id] = grams;
+    }
+    return { xp: count(data.xp), defeated, flavors, clears: count(data.clears), mix: lastMix, gramsUsed, elapsedMs };
   } catch {
     return freshProgress();
   }

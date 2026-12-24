@@ -60,7 +60,12 @@
   container-type: size;
   place-items: center;
 }
-#versus .sv-card [role="status"] { margin-bottom: auto; }
+#versus .sv-card [role="status"] {
+  margin-bottom: auto;
+  font-size: max(14px, 4.55cqw);
+  color: var(--yellow);
+  font-weight: 900;
+}
 .sv-preview canvas {
   display: block;
   width: 100cqmin;
@@ -124,7 +129,12 @@
   line-height: 44px;
 }
 #versus :is(.sv-export, .sv-copy-panel) .sv-go::after { content: none; }
-#versus .sv-card .sv-replay-promo {
+.sv-extras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6cqw;
+}
+#versus .sv-extras button {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -137,8 +147,12 @@
   font-size: clamp(12px,4.35cqw,18px);
   white-space: nowrap;
 }
-.sv-replay-promo img { width: 28%; margin-right: 3%; }
-.sv-replay-promo svg { color: var(--yellow); }
+.sv-replay-promo img { width: 40%; }
+.sv-extras svg { color: var(--yellow); }
+#versus .sv-extras .sv-gift-open {
+  background: linear-gradient(112deg, #581053 20%, #a12c74 74%, #721961);
+  border-color: #ffbadd;
+}
 .sv-card-tools {
   border-top: 1px solid #dac4ff80;
   padding-top: .6cqh;
@@ -150,7 +164,7 @@
   gap: .24em;
 }
 .sv-card-tools svg { color: var(--yellow); }
-.sv-reset, .sv-copy-panel {
+.sv-reset, .sv-copy-panel, .sv-gift {
   display: grid;
   align-content: center;
   gap: 2cqh;
@@ -158,6 +172,79 @@
   inset: 0;
   padding-inline: 10cqw;
   background: linear-gradient(120deg, #211236fd, #32135df5);
+}
+.sv-gift {
+  z-index: 1;
+  background: var(--screentone), radial-gradient(ellipse at top, #7332be, #24133f 72%);
+  font-size: max(14px, 4.65cqw);
+}
+.sv-gift strong {
+  font-size: 1.33em;
+  color: var(--yellow);
+  transform: skew(-8deg);
+  text-shadow: .08em .08em #a11f51;
+}
+.sv-gift-prize {
+  padding: 1cqh 0;
+  color: var(--night);
+  background: radial-gradient(#dbcbf0 1px, transparent 1.5px) 0 0/5px 5px, #fffaff;
+  box-shadow: 0 .22em #a278ee;
+}
+.sv-gift-prize svg {
+  width: 62%;
+  height: min(19cqw,12.5cqh);
+  margin: 0 auto .45em;
+  stroke: none;
+  fill: initial;
+}
+.sv-ticket {
+  padding: .65em 0;
+  background: #211236;
+  border-block: 1px dashed #dbbfff;
+}
+.sv-phrase {
+  display: block;
+  font-size: 1.7em;
+  letter-spacing: .05em;
+  color: var(--yellow);
+  -webkit-user-select: text;
+  user-select: all;
+}
+#versus .sv-gift .sv-go { font-size: max(15px,4.6cqw); }
+#versus .sv-gift .sv-go::after { content: none; }
+.sv-gift-help { font-size: .91em; line-height: 1.6; }
+#versus .sv-earned {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--yellow);
+  gap: .25em;
+  white-space: nowrap;
+}
+.sv-record { padding-inline: 6cqw; }
+.sv-record strong { font-size: 1.42em; white-space: nowrap; }
+.sv-record ol {
+  list-style: none;
+  overflow: auto;
+  max-height: 41cqh;
+  padding: 0;
+  margin: .7em 4cqw 0;
+}
+.sv-record li {
+  display: flex;
+  justify-content: space-between;
+  margin-block: .25em;
+  padding: .3em .6em;
+  background: linear-gradient(90deg, #683cb2 var(--amount), #402164 var(--amount));
+  font-variant-numeric: tabular-nums;
+}
+.sv-record li.favorite { background: var(--yellow); color: var(--night); }
+.sv-record ol:has(li:nth-child(7)) li {
+  font-size: max(12px, min(4.4cqw, 2.22cqh));
+  line-height: 1.3;
+  padding-block: .08em;
+  margin-block: .12em;
 }
 #versus .sv-reset p { font-size: max(17px,5cqw); }
 .sv-copy-panel {

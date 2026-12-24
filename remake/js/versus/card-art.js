@@ -6,6 +6,7 @@ import { graphicIntro } from "../vn/intro-graphic.js";
 import { generatedFlavorArt } from "../daily/shop-product-art.js";
 import { FINAL, RIVALS, FLAVORS, level } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
+import { epithet } from "./epithet.js";
 
 export const DESIGNS = [
   { name: "激闘", base: "#6032b5", type: "#fffef9", accent: "#ffe477", band: "#ff578a", paper: "#fffef9", ink: "#211236" },
@@ -51,7 +52,8 @@ export async function prepareCard(defeated, rows) {
   return { portraits, boxes };
 }
 
-export function printCard(canvas, rows, { defeated, xp, elapsedMs }, { portraits, boxes }, design) {
+export function printCard(canvas, rows, progress, { portraits, boxes }, design) {
+  const { defeated, xp, elapsedMs } = progress;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
   const { base, type, accent, band, paper, ink } = DESIGNS[design];
@@ -92,8 +94,10 @@ export function printCard(canvas, rows, { defeated, xp, elapsedMs }, { portraits
     ctx.shadowBlur = 22;
     ctx.shadowColor = "#ff4aad";
   }
-  if (!cafe) text("ALL CLEAR!", 1045, 137, 96, neon ? "#a11aa8" : ink, "right", 588);
-  text(cafe ? "全 員 撃 破" : "ALL CLEAR!", 1038, 128, cafe ? 82 : 96, accent, "right", 588);
+  text(cafe ? "全 員 撃 破" : "ALL CLEAR!", 1040, 61, 43, type, "right");
+  const earned = epithet(progress);
+  if (!cafe) text(earned, 1044, 153, 74, neon ? "#a11aa8" : ink, "right", 592);
+  text(earned, 1039, 147, 74, accent, "right", 592);
   ctx.restore();
 
   // 五人を左から撃破順に。絵が届かなかったときも最後の名前は伏せる。
