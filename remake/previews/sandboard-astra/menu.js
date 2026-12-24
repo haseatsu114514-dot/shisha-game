@@ -13,6 +13,7 @@ export function clock(t) {
 
 const btn = (id, text, cls = "") => `<button class="slab ${cls}" data-do="${id}"><span>${text}</span></button>`;
 const start = (id, text) => btn(id, text + icon("right") + icon("right"), "primary");
+const helpButton = () => btn("help", icon("book") + "遊び方");
 export const soundButton = muted => `<button class="audio" aria-label="${muted ? "音を出す" : "消音"}" data-do="sound">${icon(muted ? "mute" : "sound")}</button>`;
 
 // 選んだ段の案内と、ヌールにもう一度話しかけたときの滑り方のコツ。
@@ -86,7 +87,7 @@ export function menu({ naru, muted, tiers, cleared, naruSlot, embedded }) {
       </button>`;
     }).join("")}</div>
     ${start("race", '<b class="challenge"></b>')}
-    <div class="pair">${btn("practice", icon("flag") + "練習")}${btn("help", icon("book") + "遊び方")}</div>
+    <div class="pair">${btn("practice", icon("flag") + "練習")}${helpButton()}</div>
   </div>`;
 }
 
@@ -96,9 +97,9 @@ export function panel(title, sub, body) {
 export function pause({ muted, reduced, embedded }) {
   return panel("一時停止", "PAUSED", `
     <div class="prefs">${soundButton(muted)}<button data-do="motion" aria-pressed="${reduced}">演出軽減　${reduced ? "ON" : "OFF"}</button></div>
-    ${start("resume", "再開する")}${btn("retry", "最初から")}${btn("home", "メニューへ")}${embedded ? btn("exit", "砂丘を下りる") : ""}`);
+    ${start("resume", "再開する")}${helpButton()}${btn("retry", "最初から")}${btn("home", "メニューへ")}${embedded ? btn("exit", "砂丘を下りる") : ""}`);
 }
-export function guide(locked, state) {
+export function guide(locked, state, fromPause = false) {
   const hint = locked ? "誰が来るか、気になる？<br>私に勝ったら紹介するね！"
     : "私より先にゴールしてね！" + (state.embedded ? "" : "<br>中級か上級で勝てば次の相手だよ。");
   // 本編（embedded）では段と隠しレースの開き方を書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）
@@ -115,7 +116,7 @@ export function guide(locked, state) {
     ${locked ? (condition ? `<p>${condition}</p>` : "") : lessons}
     ${state.tierNotes?.hard ? "<p>上級の初クリアで火種がもらえます。</p>" : ""}
     ${state.legacyBest ? `<p>旧コースの記録 ${number(state.legacyBest.score)}点 ／ ${state.legacyBest.rank}</p>` : ""}
-    </div>${btn("home", "戻る", "primary")}`);
+    </div>${fromPause ? btn("back-to-pause", "一時停止に戻る", "primary") : btn("home", "戻る", "primary")}`);
 }
 
 export function results(r, record, unlocked, pinned, stats, state, awardNote) {
