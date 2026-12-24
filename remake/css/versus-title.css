@@ -417,6 +417,17 @@
 }
 .sv-play[data-poster="table"]:active .sv-start { scale: .96; }
 
+/* 短い縦画面ではルビと遊び方を大きくする。安全域で台が縮んでも皿とボトルの間に収める。 */
+@container versus (height < 630px) and (aspect-ratio > 5/8) {
+  #versus .sv-play[data-poster="table"] {
+    --mark-width: min(94cqw, calc((100cqh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .57));
+  }
+  .sv-play[data-poster="table"] .sv-title-mark {
+    top: calc(var(--stage) * .548 + env(safe-area-inset-top) * .452 - var(--mark-width) * .265);
+  }
+  .sv-play[data-poster="table"] .sv-catch { font-size: max(13px,min(4.32cqw,2.95cqh)); letter-spacing: .04em; }
+  .sv-play[data-poster="table"] .sv-start { font-size: min(5.65cqw,4cqh); }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .sv-play .sv-display::before {

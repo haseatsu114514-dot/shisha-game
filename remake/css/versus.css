@@ -8,6 +8,12 @@
 }
 :root[data-vs-size="x"] .vt-shell { --shell-h: min(var(--sv-height), calc(92 * var(--u))); }
 :root[data-vs-size="x"] :is(.vs-story,.judge-ballot) { max-height: var(--sv-height); }
+/* Xの上下バーで縦が短いときだけ入口を広げる。カットイン以降は本編の幅へ戻す。 */
+@media (height < 630px) and (aspect-ratio > 5/8) {
+  :root[data-vs-size="x"] #versus:has(> :is(.sv-title[data-poster="table"],.sv-select)) {
+    --vt-width: min(100vw, calc(var(--sv-height) * .725));
+  }
+}
 .versus { background: #160d26; }
 #versus {
   --paper: #fffef9;
@@ -549,7 +555,7 @@
 @container versus (width < 300px) {
   #versus .sv-comment { grid-template-columns: 16% 1fr auto; column-gap: 1.9cqw; padding-inline: 2.2cqw; }
 }
-@container versus (width < 340px) {
+@container versus (width < 340px) and (aspect-ratio <= 5/8) {
   .sv-comment .sv-dots::before { display: none; }
 }
 .sv-line { grid-column: 2/-1; min-height: 2.8em; text-wrap: pretty; }
@@ -622,6 +628,35 @@
   .sv-box { animation: sv-box-in .25s ease-out; }
 }
 @keyframes sv-box-in { from { opacity: 0; rotate: -23deg; translate: -2cqw 0; } }
+
+/* 横長になった枠は左に表情、右に名札を置く。顔の寸法は .sv-face 基準。 */
+@container versus (height < 630px) and (aspect-ratio > 5/8) {
+  #versus .sv-select { padding-inline: 4cqw; gap: 1.4cqh; }
+  .sv-select header { margin-inline: -4cqw; height: max(37px,8cqh); }
+  .sv-pad { --ring: min(33cqw, max(86px,20cqh)); }
+  #versus .sv-comment { grid-template-columns: 16% 1fr auto; column-gap: 2.1cqw; padding: 1.25cqw 2.2cqw; }
+  .sv-reward { grid-template-columns: 21% 1fr; }
+  .sv-box { scale: .79; translate: 0 -7%; }
+  .sv-rival[aria-pressed="true"]::before { font-size: 14px; top: -1.8cqw; left: -2.55cqw; }
+  .sv-label {
+    background: linear-gradient(163deg, transparent 45%, #180c29 45.5%);
+    padding-bottom: .4cqh;
+  }
+  .sv-label small { font-size: max(11px,2.55cqh); padding-right: .39em; line-height: 1.24; text-align: right; }
+  .sv-label b {
+    max-width: 76%;
+    padding: .06em 1.03em .1em;
+    margin: 0 -.06em .14em auto;
+    transform: rotate(-6deg) skew(-7deg);
+    font-size: max(14px,3.5cqh);
+  }
+  .sv-select:not(.is-final) [data-rival="naru"] .sv-portrait { width: min(254cqw,410cqh); --center: 35%; --crop: -6.2%; }
+  .sv-select:not(.is-final) [data-rival="ageha"] .sv-portrait { width: min(213cqw,334cqh); --center: 29%; --crop: -17.4%; }
+  .sv-select:not(.is-final) [data-rival="adam"] .sv-portrait { width: min(250cqw,402cqh); --center: 31%; --crop: -5.75%; }
+  .sv-select:not(.is-final) [data-rival="minto"] .sv-portrait { width: min(215cqw,348cqh); --center: 34%; --crop: -6.8%; }
+  .sv-select:not(.is-final) .sv-shop-seal { width: 48%; right: -7%; top: -15%; }
+  .sv-select:not(.is-final) .sv-cleared { left: 34%; top: 45%; font-size: min(6cqw,4.15cqh); }
+}
 
 .versus img.vs-regular,
 .versus [data-test="rival-ballots"] :is(.ballot-bust, .ballot-progress) img[src*="/mob/"] {
