@@ -3,6 +3,8 @@
 オーナーが画像を作るための依頼文と見本です。依頼は [Issue #6040](https://github.com/haseatsu114514-dot/shisha-game/issues/6040)、決定は `docs/owner_requests.md` の AIU34〜AIU39。
 見本 `ref/*.png` は、今の箱（`remake/img/shop/<メーカー>/<見本>.webp`、512px・透過）を1024pxにし、濃いピンク（#FF00FF）の背景に置いたもの。箱の位置は元の絵と同じなので、できた絵は縮めるだけで同じ枠に入る。
 
+受け取った原画は `generated/*.png`（1024×1024、背景 `#FF00FF`）。背景を抜き、512×512 の WebP にして `remake/img/shop/` へ置いた（Issue #6040）。
+
 | # | フレーバー | 箱 | 買える店 |
 |---|---|---|---|
 | 1 | レモングラス | フワリ・黒い袋 | 1章・地元 |

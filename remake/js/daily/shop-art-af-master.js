@@ -2,7 +2,7 @@
 // box (the AH lemon package, generated with Nano Banana 3 in Flow and approved by
 // the owner) so angle, size and position are identical across the whole maker.
 // Every entry shares the same measured window: box [104, 51, 306, 408] on 512x512.
-const art = id => ({ url: new URL(`../../img/shop/af-master/${id}.webp`, import.meta.url).href, size: [512, 512], box: [104, 51, 306, 408] });
+const art = (id, box = [104, 51, 306, 408]) => ({ url: new URL(`../../img/shop/af-master/${id}.webp`, import.meta.url).href, size: [512, 512], box });
 
 export const AF_MASTER_ART = {
   "lemon": art("lemon"),
@@ -28,4 +28,6 @@ export const AF_MASTER_ART = {
   "banana": art("banana"),
   "cardamom": art("cardamom"),
   "chocolate": art("chocolate"),
+  "chamomile": art("chamomile", [105, 51, 305, 408]),
+  "geki_mint": art("geki_mint", [105, 51, 305, 408]),
 };
