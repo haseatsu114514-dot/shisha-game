@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja" data-look="vertical">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="suien-build" content="dev" data-built="">
+  <meta name="theme-color" content="#110d26">
+  <title>あなたをシーシャフレーバーに例えるなら？｜水煙前線</title>
+  <meta name="description" content="夜の街をめぐる全20問、結果は30種類。選んだ答えと迷った時間から、あなたをシーシャの香りに例えます。">
+  <meta property="og:title" content="あなたをシーシャフレーバーに例えるなら？">
+  <meta property="og:description" content="全20問、約2分。選んだ答えと迷った時間から、あなたらしい香りを診断。">
+  <meta property="og:image" content="https://haseatsu114514-dot.github.io/shisha-game/remake/img/shop/flavors.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://haseatsu114514-dot.github.io/shisha-game/remake/flavor-quiz.html">
+  <link rel="icon" href="favicon-32.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/flavor-quiz.css">
+</head>
+<body>
+  <svg class="sky" aria-hidden="true" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <path id="spark" d="M0-12Q1-1 8 0Q1 1 0 12Q-1 1-8 0Q-1-1 0-12Z"/>
+      <pattern id="stars" width="283" height="317" patternUnits="userSpaceOnUse" fill="#fff1bc">
+        <path d="M15 96h1m54 82h1m29-165h1m-60 219h1m34 22h1m153-171h1m27 67h1M100 102h1m16 2h1m88 193h1M22 10h1m105 176h1m134 75h1m-104-204h1m-130 55h1m201 102h1M131 288h1m36-72h1" stroke="#ffe8da" stroke-linecap="round" opacity=".55"/>
+        <circle cx="120" cy="47" r="1.3"/><circle cx="191" cy="241" r="1.2"/>
+        <use href="#spark" transform="translate(24 165) scale(.45)"/>
+        <use href="#spark" transform="translate(171 81) scale(.28)"/>
+        <use href="#spark" transform="translate(261 286) scale(.35)"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#stars)"/>
+    <symbol id="moon" viewBox="0 0 120 50">
+      <path d="M67 5a17 17 0 1 0 11 24A20 20 0 1 1 67 5" fill="currentColor"/>
+      <use href="#spark" transform="translate(68 18) scale(.8)"/>
+      <use href="#spark" transform="translate(24 24) scale(.6)"/>
+      <use href="#spark" transform="translate(96 24) scale(.6)"/>
+      <circle cx="11" cy="24" r="1.5"/><circle cx="109" cy="24" r="1.5"/>
+    </symbol>
+  </svg>
+  <main>
+    <section id="intro">
+      <div class="crest" aria-hidden="true"><svg><use href="#moon"/></svg></div>
+      <h1 tabindex="-1"><span>あなたを</span><br>シーシャフレーバー<small>に</small><br><em>例えるなら？</em></h1>
+      <div class="deck">
+        <a target="_blank" rel="noopener noreferrer"></a>
+        <a target="_blank" rel="noopener noreferrer"></a>
+        <a target="_blank" rel="noopener noreferrer"></a>
+        <svg viewBox="0 0 360 248" aria-hidden="true">
+          <use href="#spark" x="53" y="46"/><use href="#spark" x="304" y="210"/>
+          <use href="#spark" transform="translate(312 53) scale(.7)"/><use href="#spark" transform="translate(47 228) scale(.55)"/>
+        </svg>
+      </div>
+      <p class="credit">写真出典　Dr.Shisha（各商品へのリンク）</p>
+      <p class="lead">あなたの答えと、迷った時間で<br>30種類の中から似合う香りを診断。</p>
+      <p class="meta">全20問　<span>✦</span>　約2分　<span>✦</span>　時間制限なし</p>
+      <button id="start" class="primary" disabled>診断をはじめる</button>
+      <noscript>診断にはJavaScriptが必要です。</noscript>
+    </section>
+
+    <section id="question" hidden>
+      <header>
+        <button id="back">戻る</button>
+        <span id="progress"></span>
+      </header>
+      <div id="steps" aria-hidden="true"></div>
+      <div class="crest" aria-hidden="true"><svg><use href="#moon"/></svg></div>
+      <h2 id="prompt" tabindex="-1" aria-describedby="progress"></h2>
+      <div id="choices"></div>
+    </section>
+
+    <section id="result" hidden>
+      <p class="kicker">あなたをシーシャフレーバーに例えるなら</p>
+      <h2 id="name" tabindex="-1"></h2>
+      <div class="reading">
+        <a id="product" target="_blank" rel="noopener noreferrer">
+          <span id="package"></span>
+          <span id="brand"></span>
+          <small id="source"></small>
+        </a>
+        <div><h3 id="title"></h3><p id="story"></p></div>
+      </div>
+      <div class="timing"><strong id="pace"></strong><p id="reflection"></p></div>
+      <div class="actions">
+        <a id="tweet" aria-label="Xでシェア" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h6l14 20h-6zM2 22 10.5 12.5M13.5 9.5 20 2"/></svg>でシェア</a>
+        <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></svg>端末でシェア</button>
+        <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/></svg>結果をコピー</button>
+        <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>画像を保存</button>
+      </div>
+      <p class="share-hint">Xには保存したイラストを添付できます。</p>
+      <p id="status" role="status"></p>
+      <textarea id="manual" aria-label="コピー用の診断結果" rows="5" readonly hidden></textarea>
+      <a id="versus" target="_blank" rel="noopener noreferrer" href="../promo/">
+        <span class="vs-cast" aria-hidden="true">
+          <img src="../promo/img/chara/adam-graphic.webp" alt="" loading="lazy">
+          <img src="../promo/img/chara/ageha-graphic.webp" alt="" loading="lazy">
+        </span>
+        <span class="vs-copy">4人の店主と勝負！<strong>水煙<i>VS</i></strong><b id="vs-link">公開準備中｜公式サイト</b></span>
+      </a>
+      <button id="again">もう一度診断する</button>
+    </section>
+    <p class="notice">商品リンクは20歳以上の方が対象です。</p>
+  </main>
+  <script src="js/page-boot.js" data-page="js/flavor-quiz/page.js"></script>
+</body>
+</html>
