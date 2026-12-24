@@ -8,9 +8,9 @@ import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
   .map(id => EQUIPMENT_STYLES.find(style => style.bowl === id));
 const tips = {
-  silicone_bowl: "熱がゆっくり入る。初めてならこれ！",
-  hagal_80beat: "温まったら、なかなか冷めない。",
-  suyaki_hagal: "ひと吸いで温度が上がりやすい。",
+  silicone_bowl: "熱がゆっくり入る。\n初めてならこれ！",
+  hagal_80beat: "温まったら、\nなかなか冷めない。",
+  suyaki_hagal: "ひと吸いで\n温度が上がりやすい。",
 };
 
 let last = 0;

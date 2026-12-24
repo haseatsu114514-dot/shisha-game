@@ -146,7 +146,7 @@ function choose(withTrailer = false) {
     if (!faces.has(guest.id)) faces.set(guest.id, preload(judgePortrait(guest), guest.visitor ? "sv-guest" : "vs-regular"));
     comment.replaceChildren(
       el("span.sv-icon", [faces.get(guest.id)]),
-      el("small", (guest.visitor ? "ゲスト・" : "常連・") + guest.name),
+      el("small", [el("b", guest.visitor ? "ゲスト" : "常連"), guest.name]),
       el("span.sv-dots", { "aria-hidden": "true" }, selected.judges.map((_, i) => el(i === index ? "i.now" : "i"))),
       el("span.sv-line", guest.comment),
     );
@@ -211,13 +211,13 @@ function choose(withTrailer = false) {
     }
     const box = el("span.sv-box", { "aria-hidden": "true" });
     hint.replaceChildren(comment,
-      el("strong.sv-reward", [el("span", "勝利報酬"), box, FLAVORS[rival.reward]]),
+      el("strong.sv-reward", [box, el("span", "勝利報酬"), el("b", FLAVORS[rival.reward])]),
     );
     // 箱の読み込みを待たずに選択できる。札を替えるたびに同じ画像を作り直さない。
     const slot = cards.get(rival.id);
     prepare().then(game => {
       if (!box.isConnected) return;
-      slot.box ??= game.flavorPackageArt(rival.reward, 5.25, { unit: "cqh", fallback: () => el("span") });
+      slot.box ??= game.flavorPackageArt(rival.reward, 12.8, { unit: "cqw", fallback: () => el("span") });
       box.append(slot.box);
     }).catch(() => {}); // 通信エラーでも報酬名を残し、対戦開始時に案内する。
   }
@@ -329,11 +329,16 @@ function scorePanel(rival, match, game, reviewing) {
   const { ballots, playerVotes, rivalVotes, runoff, failed, score } = match;
   const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
   const quality = failure || "一台の出来　" + Number(score.toFixed(1)) + "点";
-  const tally = playerVotes + " − " + rivalVotes;
+  // 得票欄は開票時と同じく、はじめが黄・相手がピンク。同票の決選結果は票数に加えない。
+  const totals = () => el("span.sv-totals", { class: rival.id === FINAL.id ? "is-doctor" : "" }, [
+    el("span", "はじめ"),
+    el("b", [el("span", String(playerVotes)), " − ", el("span", String(rivalVotes))]),
+    el("span", rival.name),
+  ]);
   const panel = el("button.sv-score", {
     type: "button", "aria-haspopup": "dialog", onclick: openReport,
   }, [
-    el("span", "はじめ"), el("b", tally), el("span", rival.name),
+    totals(),
     el("span.sv-quality", [runoff && el("span", "決選ルーレット"), quality]),
     el("strong", "投票を見る"),
   ]);
@@ -356,7 +361,7 @@ function scorePanel(rival, match, game, reviewing) {
       panel.focus({ preventScroll: true });
       reviewing(false);
     } }, [
-      el("header", [el("span", "はじめ"), el("b", tally), el("span", rival.name)]),
+      el("header", [totals()]),
       list, action("結果に戻る", () => report.close(), "sv-back"),
     ]);
     panel.parentElement.append(report);
@@ -412,8 +417,8 @@ function result(rival, match, prev, saved, game, still) {
     ]),
     scorePanel(rival, match, game, reviewing),
     won && rival.reward && el("div.sv-prize", [
-      game.flavorPackageArt(rival.reward, 55, { fallback: () => document.createDocumentFragment() }),
-      el("div", [el("small", rival.name + "の得意な味を手に入れた！"), el("strong", FLAVORS[rival.reward])]),
+      game.flavorPackageArt(rival.reward, 19, { unit: "cqw", fallback: () => document.createDocumentFragment() }),
+      el("div", [el("small", rival.name + "の得意な味を獲得！"), el("strong", FLAVORS[rival.reward])]),
     ]),
     clear && el("div.sv-prize.sv-time", [
       el("strong", "全員撃破！"), el("div", [el("small", "クリアタイム"), el("b", formatPlayTime(progress.elapsedMs))]),
@@ -424,7 +429,7 @@ function result(rival, match, prev, saved, game, still) {
       el("div.sv-meter", { "aria-hidden": "true", style: { "--from": fill(prev), "--to": fill(progress.xp) } }, [el("i")]),
       el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "あと" + (100 - progress.xp % 100) + "でレベルアップ"),
     ]),
-    help && el("p.sv-help", help === 2 ? "再挑戦　針がぐっと遅くなり、炭も取りやすい" : "再挑戦　針が少し遅くなり、炭も取りやすい"),
+    help && el("p.sv-help", [el("b", "再挑戦"), help === 2 ? "針がぐっと遅くなり、炭も取りやすい" : "針が少し遅くなり、炭も取りやすい"]),
     el("p.sv-tip", nextTip(rival, match)),
     !saved && el("small", "この端末では進行を保存できません"),
     el("footer", won ? [action(clear ? "おまけ" : "次の相手へ", proceed)] :
