@@ -2582,6 +2582,11 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   & .s-cycle-options .s-cfg-row .s-cycle-note { margin-top: 2px; }
   & .s-cycle-options .s-cycle-note br { display: none; }
   & .s-cycle-options > .s-cycle-note { margin-top: calc(.6 * var(--u)); padding: .6em .9em; border-left: 3px solid #9678d0; background: #efe7ff; }
+  /* 背の低い画面では行を詰め、書体が届く前の広い字でも1画面に収める。 */
+  @container vtshell (min-aspect-ratio: 39 / 71) {
+    & .s-cycle-options .s-cfg-row { min-height: 48px; padding-block: 3px; }
+    & .s-cycle-options .s-cycle-note { line-height: 1.4; }
+  }
 
   /* 引き継ぎ: 今のセーブの帯、目的ごとの白い札。 */
   & .s-xfer-help { gap: calc(1.3 * var(--u)); }
