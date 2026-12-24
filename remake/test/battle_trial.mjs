@@ -281,6 +281,76 @@ for (const routeVersion of [1, 3]) {
     mix: { vanilla: 3, mint: 3, mango: 3, double_apple: 3 },
   });
   assert.deepEqual(loadProgress(), cleared);
+
+  // タイトル、非表示の区間、クリア後を除外。再読込は途中の試合を捨て、計測だけ引き継ぐ。
+  const { createPlayTimer, formatPlayTime } = await import("../js/versus/timer.js");
+  let clock = 10000, run = freshProgress();
+  const page = Object.assign(new EventTarget(), {
+    document: new EventTarget(), performance: { now: () => clock },
+  });
+  const visible = shown => {
+    page.document.hidden = !shown;
+    page.document.dispatchEvent(new Event("visibilitychange"));
+  };
+  const timer = createPlayTimer(() => run, page);
+  saveProgress(run);
+  visible(false);
+  visible(true);
+  clock += 5000;
+  timer.start();
+  clock += 2200;
+  visible(false);
+  clock += 30000;
+  page.dispatchEvent(new Event("pagehide"));
+  run = loadProgress();
+  assert.equal(run.elapsedMs, 2200);
+  page.dispatchEvent(new Event("pageshow"));
+  clock += 30000;
+  visible(true);
+  clock += 800;
+  timer.start();
+  clock += 5000;
+  run = completeMatch(run, RIVALS[0], false, plain);
+  timer.checkpoint();
+  saveProgress(run);
+  clock += 1250;
+  page.dispatchEvent(new Event("pagehide"));
+  run = loadProgress();
+  assert.equal(run.elapsedMs, 9250);
+  page.dispatchEvent(new Event("pageshow"));
+  for (const rival of [...RIVALS, FINAL]) {
+    clock += 12000;
+    run = completeMatch(run, rival, true, plain);
+    timer.checkpoint();
+    saveProgress(run);
+  }
+  clock += 15000;
+  visible(false);
+  visible(true);
+  clock += 3000;
+  timer.checkpoint();
+  assert.equal(run.elapsedMs, 69250);
+  assert.equal(formatPlayTime(loadProgress().elapsedMs), "01:09");
+  assert.equal(formatPlayTime(3600000), "1:00:00");
+  saveProgress({ ...run, elapsedMs: undefined });
+  run = loadProgress();
+  assert.equal(formatPlayTime(run.elapsedMs), "記録なし");
+  saveProgress({ ...lost, elapsedMs: undefined });
+  run = loadProgress();
+  timer.start();
+  clock += 10000;
+  run = completeMatch(run, RIVALS[0], true, plain);
+  timer.checkpoint();
+  assert.equal(run.elapsedMs, null);
+  run = freshProgress(cleared.clears);
+  timer.start();
+  clock += 1567;
+  timer.checkpoint();
+  assert.equal(run.elapsedMs, 1567);
+  const otherTab = completeMatch(run, RIVALS[1], true, plain);
+  saveProgress(otherTab);
+  visible(false);
+  assert.deepEqual(loadProgress(), otherTab);
   assert.equal(localStorage.getItem(core.SAVE_KEY), before);
 }
 

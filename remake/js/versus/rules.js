@@ -1,13 +1,14 @@
-// 水煙VS。進行は本編の state と切り離し、対戦が終わったところでだけ保存する。
+// 水煙VS。進行とプレイ時間は本編の state と切り離す。対戦の途中経過は残さない。
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 
 export const FLAVORS = {
   blueberry: "ブルーベリー", lemon: "レモン", peach: "ピーチ",
+  cola: "コーラ", rose: "ローズ", chocolate: "チョコレート",
   vanilla: "バニラ", white_gummy_bear: "しろくまグミ（パイナップル）", double_apple: "ダブルアップル", mint: "ミント",
 };
 // 小さな棚や顔札には商品名だけを出し、報酬やカードでは味も明記する。
 export const shortFlavor = id => FLAVORS[id].split("（")[0];
-const STARTERS = ["blueberry", "lemon", "peach"];
+const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate"];
 const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
 const guests = MOB_ART.tonari;
 
@@ -38,7 +39,7 @@ export const RIVALS = [
     weakness: "vanilla", reward: "white_gummy_bear",
     hint: "フルーツにさ、アイスのせたくない？",
     judges: [
-      [guests["walkers-a"][0], "いつものフルーツ", "フルーツじゃないのに、負けた気分。", "やっぱり、ここのフルーツが好き。"],
+      [guests["walkers-a"][0], "いつものフルーツ", "いつもと違うのに、負けた気分。", "やっぱり、ここのフルーツが好き。"],
       [guests["talkers-a"][1], "作り手の腕", "手つきに、物語があったね。", "店長さんの勢いに、持っていかれた。"],
       [guests["talkers-b"][1], "アイスみたいな味", "アイスはないけど、これも好き！", "うーん、アイスのせてほしかったな。", "え、これもうパフェじゃん！"],
     ],
@@ -46,11 +47,11 @@ export const RIVALS = [
   shop({
     id: "adam", name: "アダム", shop: "EDEN", bg: "bg_eden_shop",
     weakness: "white_gummy_bear", reward: "double_apple",
-    hint: "りんご以外の果物も、あるんですよね……？",
+    hint: "りんご以外も吸いたいです。パインとか……",
     judges: [
       [guests.elder[1], "いつものりんご", "りんごじゃないのに、いいの？ いいわね。", "ここへ来たら、りんごでしょう。"],
       [guests["walkers-b"][0], "作り手の腕", "炭の扱い、文句なし。", "店長の一台、隙がなかった。"],
-      [guests.reader[0], "りんご以外の果物", "果物じゃないけど、新しい一ページ。", "りんご以外の果物、まぼろしなのかな。", "あ、パイナップル。りんご以外もあったんですね。"],
+      [guests.reader[0], "パインの香り", "パインじゃないけど、新しい一ページ。", "パインの香り、まぼろしなのかな。", "あ、パイナップル。りんご以外もあったんですね。"],
     ],
   }),
   shop({
@@ -130,7 +131,7 @@ export function judge(rival, progress, { heat, steam, pull, burnt, mix }) {
 }
 
 export function freshProgress(clears = 0) {
-  return { xp: 0, defeated: [], flavors: [...STARTERS], clears, mix: {} };
+  return { xp: 0, defeated: [], flavors: [...STARTERS], clears, mix: {}, elapsedMs: 0 };
 }
 
 export function completeMatch(progress, rival, won, mix) {
@@ -142,6 +143,7 @@ export function completeMatch(progress, rival, won, mix) {
     flavors: won && rival.reward ? [...progress.flavors, rival.reward] : progress.flavors,
     clears: progress.clears + (won && final ? 1 : 0),
     mix: { ...mix },
+    elapsedMs: progress.elapsedMs,
   };
 }
 
@@ -163,7 +165,10 @@ export function loadProgress() {
       if (grams) mix[id] = grams;
     }
     const total = Object.values(mix).reduce((sum, g) => sum + g, 0);
-    return { xp: count(data.xp), defeated, flavors, clears: count(data.clears), mix: total === 12 ? mix : {} };
+    // 計測開始前から続く周回は、途中からの時間をクリアタイムとして扱わない。
+    const elapsedMs = Number.isSafeInteger(data.elapsedMs) && data.elapsedMs >= 0
+      ? data.elapsedMs : defeated.length || data.xp ? null : 0;
+    return { xp: count(data.xp), defeated, flavors, clears: count(data.clears), mix: total === 12 ? mix : {}, elapsedMs };
   } catch {
     return freshProgress();
   }
