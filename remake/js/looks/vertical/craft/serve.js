@@ -3,8 +3,7 @@ import { el } from "../../../core/util.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { state } from "../../../core/state.js";
 import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
-import { servingGear, ZOOM_LENS } from "./serve-gear.js";
-import { servedArt, rigProjection } from "../../../craft/served-art.js";
+import { servingGear, servingModel, ZOOM_LENS } from "./serve-gear.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
@@ -14,15 +13,7 @@ export function prepareServing(cs) {
   if (!cs || cs.mode === "drill") return null;
   const name = rigModelName(cs) || "c_station";
   const equipment = servingGear(name, cs);
-  const bowl = equipment.bowl.front(), hms = equipment.hms.front();
-  const body = el("img.vtc-serve-body", {
-    src: servedArt("served_" + name), alt: "完成したシーシャ台", draggable: "false",
-  });
-  const { height, width, center, size } = rigProjection(name);
-  const model = el("span.vtc-serve-model", { style: {
-    "--aspect": width / 1000, "--head-center": center / 10 + "%", "--head-size": size / 10 + "%",
-    "--zoom": height / 23,
-  } }, [body, bowl, hms]);
+  const { model, body, bowl, hms } = servingModel(name, equipment);
   if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
   mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
   const photo = el("span.vtc-serve-photo", [model]);

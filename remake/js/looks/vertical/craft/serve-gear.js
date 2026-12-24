@@ -1,6 +1,6 @@
 // 大会の提供と家シーシャの拡大。正面と俯瞰で同じ台・炭・装備を使う。
 import { el } from "../../../core/util.js";
-import { servedArt, servedLayout, servedPart, swapArt } from "../../../craft/served-art.js";
+import { rigProjection, servedArt, servedLayout, servedPart, swapArt } from "../../../craft/served-art.js";
 
 export const ZOOM_LENS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path d="M10 7v6"/></svg>';
 
@@ -54,6 +54,20 @@ export function servingGear(name, cs) {
     bowl, hms, label: `${bowl.name} × ${hms.name}`,
     inspect(photo) { detail ||= loadDetail(name, bowl, hms, photo); },
   };
+}
+
+// 正面の一台。提供時と、優勝した一台を振り返る時で部品の位置・大きさを揃える。
+export function servingModel(name, equipment) {
+  const bowl = equipment.bowl.front(), hms = equipment.hms.front();
+  const body = el("img.vtc-serve-body", {
+    src: servedArt("served_" + name), alt: "完成したシーシャ台", draggable: "false",
+  });
+  const { height, width, center, size } = rigProjection(name);
+  const model = el("span.vtc-serve-model", { style: {
+    "--aspect": width / 1000, "--head-center": center / 10 + "%", "--head-size": size / 10 + "%",
+    "--zoom": height / 23,
+  } }, [body, bowl, hms]);
+  return { model, body, bowl, hms };
 }
 
 // 調整の炭替え。蓋を外した器の、炭を置く所。単位cmは asset_sources/blender-rigs/heat.py の charcoal() と同じ。
