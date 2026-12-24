@@ -6,6 +6,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
+import { DEFAULT_HOLE_TEMPLATE } from "../craft/holes_templates.js";
 import { evaluationOf } from "../craft/feedback.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
@@ -34,9 +35,9 @@ function coachFor(first, retry, final) {
     return { brief, steps, detail: steps.map(s => s.say).join("。") };
   }
   const lessonHelp = {
-    water: lesson(first ? "点線の間まで「注ぐ」！ 多ければ「こぼす」ですッ！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
+    water: lesson(first ? "点線の間で指を離す！ 多ければ「こぼす」ですッ！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
-      ["band", first ? "迷ったら、真ん中の「普通」を狙いましょう♪" : "水が多いほど吸い心地は重くなる"],
+      ["band", first ? "黄色い点線の間が適量です。迷ったら真ん中の「普通」で♪" : "水が多いほど吸い心地は重くなる"],
     ]),
     mix: lesson(mixTip, [
       ["shelf", first ? "まずは味ですッ！ 棚の葉を押すと1g入ります" : "棚の葉を押すと1g入る"],
@@ -74,7 +75,15 @@ function coachFor(first, retry, final) {
     name: first ? "ココタン" : "はじめ",
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
     hint(id, step) {
-      if (id === "holes" && step?.phase === "choose") return first ? "迷ったら真ん中の「普通」を選びましょうッ！" : "穴が多いほど軽く、少ないほど重くなるぞ";
+      // 選び直したときは標準の札を勧め続けず、予想の見方を伝える。
+      if (first && id === "pack" && step?.selected && step.selected.value !== "normal") {
+        return "白い点が今の吸い感、金の輪が詰めた後ですッ！";
+      }
+      if (id === "holes" && step?.phase === "choose") {
+        if (!first) return "穴が多いほど軽く、少ないほど重くなるぞ";
+        return step.selected?.template.id === DEFAULT_HOLE_TEMPLATE
+          ? "迷ったら真ん中の「普通」を選びましょうッ！" : "金の輪が穴をあけた後の吸い感ですよ〜♪";
+      }
       // 時計はゲーム内の時間。実際に雑念をよける秒数は本編タイマーの案内を使う。
       if (id === "timer" && step?.main && !step.disabled.start) {
         return step.main + (first ? "「スタート」で開始ですッ！" : "温度の目安も見ておこう");

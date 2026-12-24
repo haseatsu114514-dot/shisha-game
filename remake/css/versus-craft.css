@@ -132,3 +132,51 @@
   color: #60426b;
   font-size: max(12px, calc(1.45 * var(--u)));
 }
+
+/* 公式台の点線の中間（540×800 上の y=433.5）。水面を見たまま離せるようにする。 */
+.vtc-water-pic .vtc-bottle::after {
+  content: "目安" / "";
+  position: absolute;
+  top: 54.19%;
+  left: 79%;
+  translate: 0 -50%;
+  padding: .32em .75em .32em 1.3em;
+  color: #25102a;
+  background: #ffe477;
+  font: 900 max(14px, calc(1.72 * var(--u)))/1.25 var(--font);
+  white-space: nowrap;
+  clip-path: polygon(0 50%, .85em 0, 100% 0, calc(100% - .18em) 100%, .85em 100%);
+  pointer-events: none;
+}
+.vtc-water-pic:has(.vtc-suction[data-out=""]) .vtc-bottle::after {
+  content: "適量" / "";
+  color: white;
+  background: #6027a0;
+}
+.vtc-water-pic.pouring:has(.vtc-suction[data-out=""]) .vtc-bottle::after {
+  content: "離す！" / "";
+}
+.vtc-water-pic:has(.vtc-suction[data-out="high"]) .vtc-bottle::after {
+  content: "多い" / "";
+  color: white;
+  background: #ac1942;
+}
+.vtc-water-pic.draining .vtc-bottle::after { visibility: hidden; }
+
+/* 説明中はスポットライトの内側に矢印だけを残す。 */
+.vtc:has(.vtc-tut[data-target="band"]:not([hidden])) .vtc-bottle::after {
+  content: "";
+  padding: 0;
+  width: 14%;
+  height: 7%;
+  clip-path: polygon(0 50%, 55% 0, 55% 32%, 100% 32%, 100% 68%, 55% 68%, 55% 100%);
+}
+
+/* 予想が現在と同じ位置でも白い点と金の輪を見分けられるよう、目盛りの上下に分ける。 */
+.vtc > .vtc-draw-wide[data-forecast]:not([data-forecast=""]) {
+  grid-template-rows: auto 25px auto;
+  line-height: 1.15;
+}
+.vtc > .vtc-draw-wide[data-forecast]:not([data-forecast=""]) .draw-gauge-now { top: -3px; }
+.vtc > .vtc-draw-wide .draw-gauge-preview { top: 8px; width: 11px; height: 11px; border-style: solid; }
+.vtc .draw-gauge-key-next::before { border: 2px solid currentColor; width: 10px; height: 10px; }
