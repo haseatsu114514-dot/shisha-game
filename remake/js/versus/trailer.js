@@ -23,8 +23,12 @@ const cuts = [
     lead: "「甘い葉は、真ん中から攻めると先に焦げるんだ", title: "だから外からじわっと追い込む」",
   },
   {
-    id: "growth", backdrop: "world/map-day", scene: ["gameplay/city-day", "img/ui/versus/levels"],
-    lead: "街を巡って経験値をため、レベルアップ。", title: "なると仲を深めて「配合の勘」を習得！",
+    id: "growth", backdrop: "world/map-day", scene: ["gameplay/city-day"],
+    skills: [
+      { at: "Lv.20", name: "双煙リング", effect: "吸い出しのジャストで評価UP", icon: "img/ui/growth_board/icons/skill_K21" },
+      { at: "なる 交流★5", name: "配合の勘", effect: "家で新しい配合を試すと熟練度UP", icon: "img/ui/face_icons/new/face_naru" },
+    ],
+    lead: "街を巡って経験値をため、レベルアップ。", title: "仲を深めたライバルからも技を習得！",
   },
   {
     id: "minto", backdrop: "world/shop-peppermint", shots: ["img/cgs/portrait/cg_minto_casual"],
@@ -74,6 +78,13 @@ function panel(file, line) {
   return cell;
 }
 
+// 本編のレベル制の例。手帳の縮小画像では読めない習得条件と技名を、予告の字幕と同じ大きさで出す。
+function skillsPreview(skills) {
+  return el("div.sv-skills", skills.map(({ at, name, effect, icon }) => el("div.sv-learn", [
+    still(icon, "sv-skill-icon"), el("span", at), el("b", name), el("small", effect),
+  ])));
+}
+
 function compose(cut) {
   return el("div.sv-frame", { dataset: { cut: cut.id } }, [
     still(cut.backdrop, "sv-film-bg"),
@@ -83,10 +94,7 @@ function compose(cut) {
     cut.scene && el("div.sv-showcase", [
       el("div.sv-setting", [still(cut.scene[0], "sv-setting-art")]),
       cut.id === "growth" && still("chara/naru-stand", "sv-teacher"),
-      el("div.sv-closeup", [
-        still(cut.scene[1], "sv-detail"),
-        cut.id === "growth" && still(cut.scene[1], "sv-bond"),
-      ]),
+      cut.skills ? skillsPreview(cut.skills) : el("div.sv-closeup", [still(cut.scene[1], "sv-detail")]),
     ]),
     ...(cut.shots || []).map(file => still(file, "sv-print")),
     cut.reply && el("div.sv-reaction", [still("img/ui/face_icons/new/face_hajime", "sv-reaction-face"), cut.reply]),
@@ -263,7 +271,13 @@ export function trailer(done, sound, canvas, timed) {
     notice.hidden = at !== 0;
     info.hidden = cut.id !== "encode";
     copy.dataset.cut = cut.id;
-    copy.replaceChildren(el("p", cut.lead), el("h2", cut.title));
+    const title = el("h2", cut.title);
+    // 絵の部分は読み上げ対象外。見出しで技と習得条件を一緒に伝える。
+    if (cut.skills) {
+      const examples = cut.skills.map(skill => skill.at + "で" + skill.name);
+      title.setAttribute("aria-label", [cut.title, ...examples].join("　"));
+    }
+    copy.replaceChildren(el("p", cut.lead), title);
     if (!at && document.activeElement === back) forward.focus({ preventScroll: true });
     back.disabled = at === 0;
     forward.textContent = at === cuts.length - 1 ? "クリア特典へ" : "次へ";
