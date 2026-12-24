@@ -3,10 +3,11 @@
 // 進行・天気の抽選には触れない（渡した保存を読むだけ）。
 import { bgUrl } from "../core/data.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { warmInBackground } from "../core/loading-prefetch.js";
+import { needNow, warmInBackground } from "../core/loading-prefetch.js";
 import { portraitOnly } from "../core/portrait-mode.js";
 import { state } from "../core/state.js";
 import { imageReady } from "../core/ui.js";
+import { loadVnFonts } from "../core/vn-fonts.js";
 import { osuStationMapFile, tallMapUrl } from "./map-art.js";
 import { weatherFor } from "./weather.js";
 
@@ -33,4 +34,11 @@ export function mapArtFor(save, { day = save?.day, slot = save?.slot, region = s
 export function warmMapArt() {
   const owner = state;
   return warmInBackground(mapArtFor(owner).map(url => () => imageReady(url, null)), { isCurrent: () => state === owner });
+}
+
+/** すぐ次に開く地図の字と絵を読み始める（セーブからの再開で、ロード画面を見ている間）。届くまで、ほかの先読みと曲は始めない。 */
+export function loadMapArt() {
+  needNow(loadVnFonts());
+  const [art] = mapArtFor(state); // 外枠のぼかしの絵は、地図が開いてから
+  if (art) void imageReady(art, null, { now: true });
 }

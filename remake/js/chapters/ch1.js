@@ -27,7 +27,7 @@ import { awardTournamentExp, awardChapterClearExp } from "../core/growth.js";
 import { playBgm, preloadBgm, stopBgm, SE } from "../core/audio.js";
 import { play, hooks } from "../vn/engine.js";
 import { runDaily } from "../daily/calendar.js";
-import { warmMapArt } from "../daily/next-map.js";
+import { loadMapArt, warmMapArt } from "../daily/next-map.js";
 import { openMenu } from "../daily/menu.js";
 import { syncNightQueue, runNightPlan, finishDeferredNights } from "../daily/night-events.js";
 import { initHud, showHud, daysLeft } from "../daily/hud.js";
@@ -270,6 +270,8 @@ export async function resumeGame() {
   // タイトルの #screen を残したまま、会話より先に出るモーダル（今日の注文・初回ココタン・受け取り）が重なると
   // ぼかした背後にタイトルが透ける。新規開始（openingPart）と同じく、再開の入口で先に片付ける。
   clearScreen();
+  // ロード画面を見ている間に、このあと開く地図を読み始める。タイトルで読み終えていれば何もしない（#6012）
+  if (state.phase === "daily") loadMapArt();
   if (state.chapter === 2) return resumeChapterModule(() => import("./ch2.js"), m => m.resumeChapterTwo(), "第2章の街へ戻っています…");
   if (state.chapter === 3) return resumeChapterModule(() => import("./ch3.js"), m => m.resumeChapterThree(), "第3章へ戻っています…");
   if (state.chapter === 4) return resumeChapterModule(() => import("./ch4.js"), m => m.resumeChapterFour(), "第4章へ戻っています…");

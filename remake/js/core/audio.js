@@ -2491,7 +2491,9 @@ export function playBgm(key, { resumeFading = false } = {}) {
       synthStop = startSynth(SYNTH_FALLBACK[key]);
       return; // 音源を待っている間に、20秒のカウントだけ進ませない。
     }
-    const a = prepared?.audio || (packed ? new Audio() : new Audio(url));
+    // MP3も、いま要る絵が届いてから取り始める。取り始めると、ブラウザが先の方まで一度に読み、絵と回線を分け合う（#6012）。
+    const turn = !prepared && !packed && line && !["title", "bgm_continue_urgent"].includes(key) ? afterSceneArt(BGM_LINE_WAIT_MS) : null;
+    const a = prepared?.audio || (packed || turn ? new Audio() : new Audio(url));
     a.preload = "auto";
     a.muted = bgmSilences > 0;
     a.loop = true;
@@ -2552,6 +2554,12 @@ export function playBgm(key, { resumeFading = false } = {}) {
         retryOnGesture();
         if (SYNTH_FALLBACK[key]) synthStop = startSynth(SYNTH_FALLBACK[key]);
         console.warn("[BGM] Could not load game audio", key, error);
+      });
+    } else if (turn) {
+      turn.then(() => {
+        if (currentEl !== a) return;
+        a.src = url;
+        start();
       });
     } else start();
   } else if (SYNTH_FALLBACK[key]) {
