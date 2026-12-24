@@ -2,10 +2,11 @@
 import { config, state } from "../core/state.js";
 import { maxStamina } from "../core/stats.js";
 import { retireScreen } from "../core/ui.js";
+import { faceIconUrl } from "../core/data.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { mountCraftMusic } from "../core/audio.js";
 import { createRankMusic } from "../craft/rank-music.js";
-import { versusGrade } from "./rules.js";
+import { FINAL, RIVALS, shortFlavor, versusGrade } from "./rules.js";
 import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
@@ -25,6 +26,64 @@ export function retryTip(cs) {
   });
   weak.sort((a, b) => cs[a].score - cs[b].score);
   return tips[weak[0]];
+}
+
+const ASIDES = {
+  naru: {
+    mix: name => `${name}か。……ちょっとメモ取っていいか？`,
+    favorite: "ミントか。あいつ、もうこっち見てるぞ",
+    just: "全部、俺と同時かよ。やるな",
+    early: "その炭、俺ならもうちょい待つぜ",
+    late: "灰が白いな。ひと振りしとけよ",
+  },
+  ageha: {
+    mix: name => `${name}だ！　うち、一口目予約っ♪`,
+    favorite: "バニラだ！　アイス残しとけばよかった！",
+    just: "ピカッ、パッ！　ハジメっち、今のもっかい！",
+    early: "えっ、もう取るの？　うちまだだよ！",
+    late: "ハジメっち、炭ちっちゃくなってない？",
+  },
+  adam: {
+    mix: name => `${name}か。俺のりんごと勝負だ`,
+    favorite: "パイナップルか。半分は正解だ",
+    just: "……見事だ。炭に文句はない",
+    early: "まだ黒いな。炭にも食べ頃がある",
+    late: "待ちすぎだ。りんごと違って、熟さんぞ",
+  },
+  minto: {
+    mix: name => `${name}を指名？　見る目あるね♡`,
+    favorite: "ダブルアップル？　ふたりも指名したの？♡",
+    just: "炭のこと、ずっと見てたね。次はみんとね♡",
+    early: "もう待てなかったの？　せっかちさん♡",
+    late: "みんとなら、そんなに待たせないよ？♡",
+  },
+  dr_charcoal: {
+    mix: name => `${name}か。熱の入り方、測っていい？`,
+    favorite: "四人の味が揃ったね。……全員、前のめりだ",
+    just: "今の手つき、うちの機械に教えてくれない？",
+    early: "そこで取るのか。芯の温度を知りたいな",
+    late: "縮んだぶん、何グラムだろう。量っていい？",
+  },
+};
+
+function rivalAside(id, step, { mix, heat }) {
+  const rival = id === FINAL.id ? FINAL : RIVALS.find(r => r.id === id);
+  const lines = ASIDES[id];
+  if (!rival || !lines) return null;
+  const face = faceIconUrl(id, null, { style: "new" });
+  if (!face) return null;
+  if (step === "mix") {
+    const [main] = Object.keys(mix || {}).filter(key => mix[key] > 0).sort((a, b) => mix[b] - mix[a]);
+    if (!main) return null;
+    // 常連や博士戦の四人の好みは、投票と同じ2gから。
+    const favorite = rival.judges.filter(guest => guest.flavor).every(guest => mix[guest.flavor] >= 2);
+    const text = favorite ? lines.favorite : lines.mix(shortFlavor(main));
+    return { step: "pack", name: rival.name, face, text };
+  }
+  if (step !== "heat" || !heat?.picks?.length) return null;
+  const early = heat.picks.some(pick => ["raw", "early", "pre"].includes(pick));
+  const text = heat.picks.every(pick => pick === "just") ? lines.just : early ? lines.early : lines.late;
+  return { step: "timer", name: rival.name, face, text };
 }
 
 function coachFor(first, retry, final) {
@@ -112,7 +171,13 @@ export async function runVersusCraft({ rivalId, flavorIds, stats, first, retry, 
   // 穴、炭、蒸らしのうち終了した工程だけで次の曲を決める。完成品質と吸い出しは結果に加える。
   const updateMusic = () => music.setGrade(versusGrade(rivalCraftScore(cs, null, [cs.steam])));
   try {
-    if (!await makeToServing(cs, { onScored: updateMusic })) throw new Error("Versus craft interrupted");
+    // 一台につき一度だけ抽選。配合と炭焼きに各2割、残りはいつもの案内だけ。
+    const roll = Math.random();
+    const asideStep = roll < .2 ? "mix" : roll < .4 ? "heat" : null;
+    const onStep = step => {
+      if (step === asideStep) cs.rivalAside = rivalAside(rivalId, step, cs);
+    };
+    if (!await makeToServing(cs, { onScored: updateMusic, onStep })) throw new Error("Versus craft interrupted");
     return {
       mix: cs.mix, failed: cs.failed, tip: retryTip(cs),
       score: rivalCraftScore(cs, cs.failed ? null : computeShisha(cs), [cs.steam, cs.pull]),

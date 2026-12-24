@@ -170,7 +170,7 @@ function overture(cast, title) {
   ]);
 }
 
-export const playDuel = (rival, canStart) => playBattleVersus(["hajime", rival], null, null, canStart);
+export const playDuel = (rival, canStart, options) => playBattleVersus(["hajime", rival], null, null, canStart, options);
 
 // 本編のなる戦と地図の一台勝負。保存済みの勝敗だけを読み、引き分け・提供失敗では従来の講評へ。
 export async function playDuelResult(rival, match, current) {
@@ -191,7 +191,7 @@ export async function playDuelResult(rival, match, current) {
   }
 }
 
-export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true) {
+export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true, { clearCalls = false } = {}) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
@@ -208,7 +208,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
-  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel });
+  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel, clearCalls });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
     // 個人紋が揃わない対戦は、これまで通り中央に共通紋を一つだけ出す。

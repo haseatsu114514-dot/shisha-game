@@ -5,7 +5,8 @@ import { initLayers } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { initSideArea } from "../core/side-area.js";
 import { installRotateGuard } from "../core/rotate-guard.js";
-import { unlockAudio } from "../core/audio.js";
+import { preloadVersusAudio, unlockAudio } from "../core/audio.js";
+import { showMoves } from "../craft/tournament-show.js";
 import { setActive } from "../looks/vertical.js";
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
@@ -44,12 +45,14 @@ export async function init() {
 
 export async function fight(rival, progress, retry, sound) {
   unlockAudio({ warm: false });
+  // 対戦前の会話中にこの二人の音だけを読む。スキップや再戦を待たせない。
+  if (!retry && showMoves()) void preloadVersusAudio(null, { rushOnly: true, duel: ["hajime", rival.id], clearCalls: true });
   const first = progress.xp === 0;
   const learning = !progress.defeated.length;
   state.flavors = [...progress.flavors];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
   if (!retry) await intro(rival, { first });
-  await playDuel(rival.id);
+  await playDuel(rival.id, undefined, { clearCalls: true });
   const equipment = await chooseEquipment(rival, first, sound);
   const craft = await runVersusCraft({
     rivalId: rival.id, equipment, assistLevel: assistLevel(progress),

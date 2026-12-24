@@ -1880,7 +1880,8 @@ function versusIntro(chapter, { duel, rushOnly }) {
 export function preloadVersusAudio(chapter, options = {}) {
   const cues = options.rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
   const files = [];
-  if (seEnabled() && !rotateHeld) {
+  // 水煙VSは会話に入った直後、AudioContext の復帰中でも先読みを始める。
+  if ((options.clearCalls ? seAllowed() : seEnabled()) && !rotateHeld) {
     const intro = versusIntro(chapter, options);
     files.push(...cues.map(versusFile));
     if (intro.length) files.push(...intro, ...BATTLE_START);
@@ -1911,6 +1912,14 @@ export function createVersusAudio(chapter, options = {}) {
     if (voice) voices.push(voice);
     return voice;
   }
+  // 水煙VS。声の高さと拍はそのまま、次の言葉に被る反響だけ早めに引く。
+  // 博士のような長い名前は音源の長さに合わせて語尾まで残す。
+  function call(file, gain, at, next) {
+    const voice = play(file, gain, 1, seBus, at);
+    if (!voice || !options.clearCalls) return;
+    const tail = Math.min(voice.source.buffer.duration - .42, next - at - .12);
+    voice.output.gain.setTargetAtTime(0, at + Math.max(0, tail), .055);
+  }
   return {
     ready,
     start() {
@@ -1923,27 +1932,32 @@ export function createVersusAudio(chapter, options = {}) {
     },
     announce(impact = 5.8) {
       if (announced || startedAt == null || !active() || !intro.length) return false;
-      if (!intro.every(file => seBuffers.has(file))) return false;
+      const namesReady = intro.every(file => seBuffers.has(file));
+      if (!namesReady && !options.clearCalls) return false;
       // 1秒の主旋律から、顔のアップで二人を2拍ごとに呼ぶ。
       const first = Math.max(ctx.currentTime, startedAt + 1);
       const interval = .8;
       const tail = options.duel ? .2 : .42;
-      const seconds = (intro.length - 1) * interval + seBuffers.get(intro.at(-1)).duration - tail;
+      const seconds = namesReady ? (intro.length - 1) * interval + seBuffers.get(intro.at(-1)).duration - tail : 0;
       const battle = startedAt + impact - 1.36;
       // 幕が大幅に遅れて両方が入らない場合、一対一は開始の合図、大会は大会名を優先する。
       const fits = first + seconds <= battle;
-      if (fits || !options.duel) {
-        score?.duck(first, seconds, options.duel ? .68 : .6);
-        intro.forEach((file, i) => play(file, i === 1 ? .84 : 1, 1, seBus, first + interval * i));
+      if (namesReady && (fits || !options.duel)) {
+        score?.duck(first, seconds, options.clearCalls ? .52 : options.duel ? .68 : .6);
+        intro.forEach((file, i) => {
+          const at = first + interval * i;
+          call(file, i === 1 ? .84 : 1, at, i + 1 < intro.length ? at + interval : battle);
+        });
         announced = true;
       }
 
       // Battle の強勢を4.6秒、Start の母音を立ち絵が現れる最後の一打に合わせる。
-      if ((fits || options.duel) && BATTLE_START.every(file => seBuffers.has(file))) {
+      const inTime = !options.clearCalls || battle >= ctx.currentTime;
+      if (inTime && (fits || options.duel) && BATTLE_START.every(file => seBuffers.has(file))) {
         const times = [battle, startedAt + impact - .2];
         BATTLE_START.forEach((file, i) => {
-          score?.duck(times[i], seBuffers.get(file).duration - .42, .6);
-          play(file, 1, 1, seBus, times[i]);
+          score?.duck(times[i], seBuffers.get(file).duration - .42, options.clearCalls ? .46 : .6);
+          call(file, options.clearCalls && i === 1 ? 1.08 : 1, times[i], times[i + 1] ?? Infinity);
         });
         announced = true;
       }
