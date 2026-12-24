@@ -215,7 +215,7 @@ imageReady.isReady = (url) => {
 // スロットのランプ・通知）も同じ（GUI20・21）。起動時に並行して読み、手放さずに置いておく。
 const LOUNGE_ART = ["panel", "map-pin", "heart", "reward-clean", "gauge-frame", "gauge-fill"].map((n) => `img/ui/lounge/${n}.webp`);
 const SLOT_ART = [
-  ...["symbols", "symbols-premium", "bezel"].map((n) => `img/ui/pakki-slot/${n}.webp`),
+  ...["symbols", "symbols-premium", "symbol-cocotan", "bezel"].map((n) => `img/ui/pakki-slot/${n}.webp`),
   "img/sprites/characters/pakki/chr_pakki_excited.webp",
 ];
 // 紙とラベンダー（既定のUI・DUI08）の板と札、全画面MENUの紙（DUI03）。会話枠は uiThemeFrame で別に読む。

@@ -711,9 +711,9 @@ export const SETTING_HINTS = [
   { id: "even", w: (s) => (s % 2 ? 0 : 22), lines: ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"] },
   { id: "low", w: (s) => (s <= 2 ? 14 : s <= 4 ? 7 : 3), lines: ["今日はのんびりいこ〜", "ふぁ〜、ねむねむ……", "ゆっくりでいいよね〜"] },
   { id: "high", w: (s) => (s >= 5 ? 14 : s >= 3 ? 7 : 3), lines: ["ぷぷっ、なんだか調子いい！", "体が軽いぞっ", "キミ、ツイてるかもね♪"] },
-  { id: "ge2", w: (s) => (s >= 2 ? 4 : 0), lines: ["オレ、今日は目が冴えてるぜ！"] },             // 設定2以上確定
-  { id: "ge4", w: (s) => (s >= 4 ? 4 : 0), lines: ["今日のオレ、ちょっと本気かもよ？"] },         // 設定4以上確定
-  { id: "six", w: (s) => (s === 6 ? 5 : 0), lines: ["……今日は、オレにまかせな。"] },             // 設定6確定
+  { id: "ge2", w: (s) => (s >= 2 ? 4 : 0), lines: ["ボク、今日はねぼすけじゃないよ！"] },             // 設定2以上確定
+  { id: "ge4", w: (s) => (s >= 4 ? 4 : 0), lines: ["今日のボク、ちょっと本気かも？"] },         // 設定4以上確定
+  { id: "six", w: (s) => (s === 6 ? 5 : 0), lines: ["……今日は、ボクにまかせて。"] },             // 設定6確定
 ];
 export function settingHint(setting) {
   if (!Number.isInteger(setting) || !SETTINGS[setting]) return SETTING_HINTS[0].lines[0];
@@ -848,8 +848,8 @@ function pick(pool) {
   return c;
 }
 // 短い当選反応だけを未見優先にする。抽選用の乱数は使わない。
-const WIN_LINES = ["ぷぷぷっ！ 光ったぜ！", "プカッ！ 光った！", "ほら、見たかッ！", "ぷぷっ、来た来た！"];
-const REN_LINES = ["また光ったぜ！", "さっき光ったばっかだぞ！？", "キミ、ノッてるぜ！"];
+const WIN_LINES = ["ぷぷぷっ！ 光った！", "プカッ！ 光ったよ！", "ほら、光った！", "ぷぷっ、来た来た！"];
+const REN_LINES = ["また光った！", "さっき光ったばかりなのに！", "ついてる、今！"];
 function pickFresh(pool, key) {
   if (!pool.length) return "";
   const seenLines = state.reel.seenLines || (state.reel.seenLines = {});
@@ -993,7 +993,7 @@ async function presentSettingChange({ skipAnimation = false } = {}) {
   if (!alive()) return;
   widget.classList.add("setting-change");
   SE.reelWin();
-  bubble("ぷぷぷっ！ 設定を引き直したぜ♪", 0, "setting");
+  bubble("ぷぷっ！ 設定を引き直したよ♪", 0, "setting");
   if (!await waitForReel(owner, 1500) || !alive()) return;
   SE.puka();
   bubble(hint, 2400, "setting");
@@ -1089,8 +1089,8 @@ async function presentSpin(r, fast) {
 // 文字色予告の台詞。色で期待度が分かるよう、色ごとに口調の熱さをそろえる
 const CUE_LINES = {
   blue: ["ん？ 次……？", "おや？", "ぷ？", "なにか来る？"],
-  green: ["次、きてるかも……！", "…この感じ……", "ちょっと期待だぜ！", "ぷぷ……次……？"],
-  red: ["次、アツいかも！", "燃えてきたぜ……！", "チャンスかもッ！", "これは……！"],
+  green: ["次、きてるかも……！", "…この感じ……", "ちょっと期待して！", "ぷぷ……次……？"],
+  red: ["次、アツいかも！", "ドキドキしてきた……！", "チャンスかもっ！", "これは……！"],
 };
 const CUE_SE = { red: () => SE.puka() };
 // 緑以上の予告が外れたとき
@@ -1101,33 +1101,33 @@ function benefitLine(r) {
   // 経験値の結果は保存済みの実増加を使う。
   if (typeof r.xp === "number") {
     if (r.actionXp === 0) return "今回はおまけなし！";
-    if (!(r.xp > 0)) return "もう成長のてっぺんだぜ！";
-    return r.xp >= 200 ? "どーんと育ったぜッ！" : r.xp >= 90 ? "ぐーんと育ったぜ！" : "ちょいと育ったな！";
+    if (!(r.xp > 0)) return "もう成長のてっぺんだよ！";
+    return r.xp >= 200 ? "どーんと育ったね！" : r.xp >= 90 ? "ぐーんと育ったね！" : "すこし育ったね！";
   }
   const amt = r.exp >= 6 ? "ぐーんと" : r.exp >= 4 ? "かなり" : r.exp >= 2 ? "ちょっと" : "少し";
   return r.target ? `【${STAT_JA[r.target]}】が${amt}上がった！` : `${amt}上がった！`;
 }
 const CEILING_HINTS = {
-  far: ["……近いかも？", "そろそろ？", "…来そう", "気配がする……", "んん？", "オレの勘が……"],
-  near: ["もうすぐ……！？", "近いぜ……！", "ピクッ……！", "あと少し……？", "うずうず……！", "そろそろかなっ？"],
+  far: ["……近いかも？", "そろそろ？", "…来そう", "気配がする……", "んん？", "ボクの勘が……"],
+  near: ["もうすぐ……！？", "近い……！", "ピクッ……！", "あと少し……？", "うずうず……！", "そろそろかなっ？"],
   soon: ["次っ……！？", "来るかもっ！", "いつ光っても……！", "ビンビンくる……！", "うおっ、もう！", "ためてためて……！"],
 };
-// ココタンの人格＝ごきげんな大会MC。たまに毒を吐く。
+// ココタンの人格＝かわいい見た目で他人事、たまに毒、基本ごきげん
 const FUN_MISS = [
-  "はずれ〜♪", "ぷぷぷっ、ノーカン！", "むむ、惜しい", "力ためてるぜ！ たぶん", "オレ、ウソもつくぜ♪",
-  "やる気は満タン！", "次に期待だぜ♪", "知ってた（嘘）", "オレのせいかよ〜？",
-  "煙、いい色だぜ", "まばたきした？", "今のは練習！", "宇宙を感じる……", "ぷかぷか〜", "ぐぬぬ",
-  "……はっ、寝てた", "ノーコメントで！", "むむむ", "ぼちぼち〜", "外れの音も、好きだぜ",
-  "ふー、ねむい", "鼻がムズムズ", "おっと", "んっ、今の見た？", "へいきへいき", "オレは元気だぜ！",
-  "もういっちょ！", "ぷっぷくぷー", "なんでもないぜ", "むにゃ……", "しゃきーん",
-  "腹へった〜", "次こそ次こそ", "オレを信じるかい？", "うーん、地味", "運も仕込みのうち！",
-  "ぼー……", "…来るかと思った", "ふっかーつ！", "そういう日もあるぜ", "夢は次回に持ち越し！",
-  "けむに巻かれたな♪", "キミ、真剣な顔だぜ〜", "光る予定は未定！", "ハズレも実力のうち♪",
+  "はずれ〜♪", "ぷぷっ、ノーカン！", "むむ、惜しい", "今、力ためてる！たぶん", "ボクはウソつくよ♪",
+  "やる気は満タン！", "次に期待してね♪", "知ってた（嘘）", "ボクのせいじゃないよ？",
+  "煙、いい色〜", "まばたきした？", "今のは練習！", "宇宙を感じる……", "ぷかぷか〜", "ぐぬぬ",
+  "……はっ、寝てた", "ノーコメントで！", "むむむ", "ぼちぼち〜", "外れの音も、わりと好き",
+  "ふー、ねむい", "鼻がムズムズ", "おっと", "んっ、今の見た？", "へいきへいき", "ボクは元気〜",
+  "もういっちょ！", "ぷっぷくぷー", "なんでもないよ", "むにゃ……", "しゃきーん",
+  "おなかすいた", "次こそ次こそ", "ボクを信じて？", "うーん、地味", "運も仕込みのうち！",
+  "ぼー……", "…来るかと思った", "ふっかーつ！", "そういう日もある", "夢は次回に持ち越し！",
+  "けむに巻かれたね♪", "回すキミの顔、真剣〜", "光る予定は未定！", "ハズレも実力のうち♪",
 ];
 const RARE_MISS = [
-  "たまにはオレの話も聞きなよ♪", "（小声）誰が作ったんだろ、これ", "スミさん、さっき笑ってたぜ？",
-  "今、いい匂いした。気のせい？", "案外いいコンビだな、オレたち", "キミの煙、オレは好きだぜ",
-  "オレ、夜はどこで寝てると思う？", "光る瞬間は、オレにも見えないんだぜ",
+  "ねえ、たまにはボクの話も♪", "（小声）誰が作ったんだろ、これ", "スミさん、さっき笑ってたよ？",
+  "今、いい匂いした。気のせい？", "案外いいコンビかもね", "キミの煙、ボク好きだよ",
+  "ボク、夜はどこで寝てると思う？", "光る瞬間はね、ボクにも見えないんだ",
 ];
 const bonusName = (r) => (r.role === "big" || r.overlap === "big" ? "ビッグボーナス" : r.role === "rare" ? "プレミア" : "レギュラーボーナス");
 
@@ -1145,7 +1145,7 @@ async function afterStop(r, fast, pres, owner) {
           const reel = state.reel, host = widget;
           if (alive() && !reel.learned?.ceiling) {
             await sleep(1500);
-            await learnOnce("ceiling", "天井まで行けば必ず光るぜ！", reel, host);
+            await learnOnce("ceiling", "天井まで行けば必ず光るよ！", reel, host);
           }
         } else if (Math.random() < 0.04) bubble(pick(RARE_MISS), 2200);
         else bubble(pick(FUN_MISS), 1400);
@@ -1158,7 +1158,7 @@ async function afterStop(r, fast, pres, owner) {
       bubble("リプレイ成立！", 0);
       setTimeout(() => widget?.classList.remove("flash-blue"), 520);
       await sleep(1050);
-      bubble("もう1回転、行くぜッ！", 1000); SE.puka();
+      bubble("……もう1回転！", 1000); SE.puka();
       await sleep(650);
       return;
     case "cherry":
@@ -1195,7 +1195,7 @@ async function afterStop(r, fast, pres, owner) {
       if (!fast) {
         const pakki = isPakkiLine(r.stops);
         flashStoppedSymbols(r, pakki);
-        bubble(pakki ? "オレが揃ったぜ！" : "中段チェリーッ！", 650);
+        bubble(pakki ? "ココタンが揃った！" : "中段チェリーッ！", 650);
         SE.pugo();
         await sleep(650);
       }
@@ -1296,7 +1296,7 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
           }, 1000);
           if (b.zone && !reel.learned?.zone && !await waitForReel(owner, 3000)) return;
         }
-        if (b.zone) await learnOnce("zone", "ココタンタイムは当たりやすいぜ！", reel, host);
+        if (b.zone) await learnOnce("zone", "ココタンタイムは当たりやすいよ！", reel, host);
       }
     } catch (e) {
       console.warn("[reel] bonus finish", e);
@@ -1595,7 +1595,7 @@ async function presentFreeze(r, owner, reels) {
   } finally {
     restoreBgm();
     if (state === owner) {
-      bubble("フリーズ！ すげえの引いたぜッ！", 3000);
+      bubble("フリーズ！ すごいの引いたね！", 3000);
       announce(r);
     }
   }
@@ -2038,15 +2038,15 @@ function showIntro({ review = false } = {}) {
       const bonus = i === 1;
       panel.classList.toggle("is-bonus", bonus);
       steps.textContent = bonus ? "02 / 02" : "01 / 02";
-      title.textContent = bonus ? "オレが光ったらボーナス！" : "自由行動のあとに自動で回転！";
+      title.textContent = bonus ? "ボクが光ったらボーナス！" : "自由行動のあとに自動で回転！";
       text.textContent = bonus
-        ? "体力を使う自由行動で、スロットが勝手に1回転！ 記録はメニューの「スロノート」で見られるぜ！"
-        : review ? "オレはココタン！ 体力を使って行動したら、あとはオレの出番だぜ！"
-          : "オレはココタン！ C.STATION公式アプリ『MOKUMOKUココタン』、インストール完了だぜッ！";
+        ? "体力を使う自由行動で、スロットが勝手に1回転。記録はメニューの「スロノート」で見られるよ！"
+        : review ? "ボクはココタン！ 体力を使って行動したら、あとはボクにまかせてね！"
+          : "ボクはココタン！ C.STATION公式アプリ『MOKUMOKUココタン』、インストール完了〜！";
       diagram.replaceChildren(introIllustration(bonus, expMode));
       tip.textContent = bonus
-        ? expMode ? "ベルやチェリーでも経験値がもらえるぜ！" : "ハズレでも能力は少し伸びるぜ！"
-        : "止めるのもオレにまかせな。見てろよッ！";
+        ? expMode ? "ベルやチェリーでも経験値がもらえるよ！" : "ハズレでも能力は少し伸びるよ！"
+        : "止めるのもボクにおまかせ。見ててね！";
       const trial = owner.flags._pakki_first_spin_pending && !owner.reel.count && !owner.reel.pending.length;
       next.textContent = !bonus ? "次へ" : review ? "ノートへ戻る" : trial ? "体力を使わずに1回まわす" : "説明を閉じる";
     };
