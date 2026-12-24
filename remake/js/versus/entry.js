@@ -4,7 +4,7 @@ import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
-import { judgePortrait } from "./guests.js";
+import { judgePortrait, selectionPortrait } from "./guests.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, assistLevel } from "./rules.js";
 
@@ -12,9 +12,6 @@ const root = document.getElementById("versus");
 let progress = loadProgress();
 const timer = createPlayTimer(() => progress);
 const art = id => graphicIntro(id, "vertical-poster");
-// 店を選ぶときは会話と同じ表情、決定のカットインは本編のポスター。
-const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink" };
-const selectionPortrait = id => `img/sprites/character_variants/new/handdrawn/${id}/chr_${id}_${expressions[id]}.webp`;
 // タイトルの裏で選択画面の絵をデコードする。表示時にもその要素を使い、再読込を避ける。
 function preload(src, cls) {
   const image = el("img." + cls, { src, alt: "" });
