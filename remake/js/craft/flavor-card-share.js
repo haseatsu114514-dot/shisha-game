@@ -5,7 +5,10 @@ import { DB } from "../core/data.js";
 import { modal } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { STORE_LOGOS, storeLogoUrl } from "../core/store-logos.js";
-import { IMAGE_DOWNLOAD_STARTED, buildShareText, exportFilename, loadImage, saveCanvasImage, shareCanvasImage } from "../core/share-image.js";
+import {
+  IMAGE_DOWNLOAD_STARTED, X_IMAGE_HINT, buildShareText, canShareImageFile, dataUrlToBlob,
+  exportFilename, loadImage, saveImageBlob, shareImageBlob, shareImageOnX,
+} from "../core/share-image.js";
 import { state } from "../core/state.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { FLAVOR_CARD_TEMPLATES, buildFlavorCardData, flavorCardGameDay, formatFlavorCardGrams, formatFlavorRowLabel, renderFlavorCard } from "./flavor-card.js";
@@ -98,7 +101,7 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
   const { art, png } = await ready;
   // 見本の絵・選んだ型・案内の文・書き出し中のボタンはここに持つ。縦だけの時は横の部品を作らず、
   // 縦のシート（looks/vertical/sheet-mirror.js の formNodes）がこの値を読んで描く（#5702）。
-  let src = png, said = "", template = FLAVOR_CARD_TEMPLATES[0].id;
+  let src = png, blob = dataUrlToBlob(png), said = "", template = FLAVOR_CARD_TEMPLATES[0].id;
   let busy = null;
   let parts = null;
   const paint = () => {
@@ -113,17 +116,24 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
     template = id;
     renderFlavorCard(canvas, data, { template, ...art });
     src = canvas.toDataURL("image/png");
+    blob = dataUrlToBlob(src);
     paint();
   };
   const filename = () => exportFilename("suien-flavor-card");
+  const text = buildShareText({ lead: flavorCardShareLead({ event, milestone }) });
+  const native = typeof File === "function" && canShareImageFile(new File([blob], filename(), { type: blob.type }), { text }).supported;
   const actions = [
-    { id: "save", label: "画像を保存", act: async () => { await saveCanvasImage(canvas, { filename: filename() }); return IMAGE_DOWNLOAD_STARTED; } },
-    { id: "share", label: "Xで共有", act: async () => {
-      const result = await shareCanvasImage(canvas, { filename: filename(), text: buildShareText({ lead: flavorCardShareLead({ event, milestone }) }) });
-      return result.method === "fallback" ? `${IMAGE_DOWNLOAD_STARTED}。Xの投稿画面で画像を添えてください`
+    { id: "save", label: "画像を保存", act: () => { saveImageBlob(blob, filename()); return IMAGE_DOWNLOAD_STARTED; } },
+    native && { id: "share", label: "シェア", act: async () => {
+      const result = await shareImageBlob(blob, { filename: filename(), text });
+      return result.method === "fallback" ? X_IMAGE_HINT
         : result.method === "cancelled" ? "" : "共有しました";
     } },
-  ];
+    { id: "x", label: "Xで共有", act: () => {
+      shareImageOnX(blob, { filename: filename(), text });
+      return X_IMAGE_HINT;
+    } },
+  ].filter(Boolean);
   const run = ({ id, act }) => async () => {
     if (busy) return;
     busy = id;

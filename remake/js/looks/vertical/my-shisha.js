@@ -3,8 +3,8 @@ import { el } from "../../core/util.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { RIG_SKINS, ownsSkin } from "../../core/tool-skins.js";
 import {
-  IMAGE_DOWNLOAD_STARTED, buildShareText, canShareImageFile, canvasToBlob,
-  exportFilename, loadImage, saveImageBlob, shareImageBlob,
+  IMAGE_DOWNLOAD_STARTED, X_IMAGE_HINT, buildShareText, canShareImageFile, canvasToBlob,
+  exportFilename, loadImage, saveImageBlob, shareImageBlob, shareImageOnX,
 } from "../../core/share-image.js";
 import { LOCATIONS, SWATCH_COLS, photoKit, photoProps, paintPhoto } from "./shisha-photo.js";
 
@@ -36,17 +36,15 @@ export function myShisha(owner, back) {
   const status = el("div.vt-ms-status", { role: "status", dataset: test("status") });
   const retry = el("button", { type: "button", text: "もう一度撮る", hidden: true, onclick: render });
   const loading = el("span", { text: "撮影中…" });
-  const save = el("button.vt-ms-save", { type: "button", dataset: test("save"), onclick: () => send(false) }, [
+  const save = el("button.vt-ms-save", { type: "button", dataset: test("save"), onclick: () => send("save") }, [
     glyph('<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'), "画像を保存",
   ]);
-  const shareLabel = el("span", "シェア");
-  const share = el("button.vt-ms-share", { type: "button", dataset: test("share"), onclick: () => send(true) }, [
-    glyph('<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/>'), shareLabel,
-  ]);
+  const share = el("button.vt-ms-share", { type: "button", dataset: test("share"), hidden: true, text: "シェア", onclick: () => send("share") });
+  const post = el("button.vt-ms-x", { type: "button", dataset: test("x"), text: "Xで共有", onclick: () => send("x") });
   const available = LOCATIONS.filter(theme => !theme.skin || ownsSkin(owner, theme.skin));
   let theme = available.find(scene => scene.skin === kit.skin) ?? available[0];
   let labels = true, busy = false, version = 0;
-  let props, blob, text, native;
+  let props, blob, text;
   const count = `${available.length}/${LOCATIONS.length}`;
   const sceneName = el("b", { "aria-live": "polite" });
   const preview = el("i");
@@ -73,7 +71,7 @@ export function myShisha(owner, back) {
     el("div.vt-ms-view", [viewport, loading, retry]),
     el("div.vt-ms-scenes", { role: "group", "aria-label": "撮影背景" }, scenes),
     status,
-    el("div.vt-ms-actions", [save, share]),
+    el("div.vt-ms-actions", [save, share, post]),
   ]);
 
   const picker = el("section.vt-ms-picker", { "aria-label": "撮影背景", onkeydown: event => {
@@ -121,13 +119,13 @@ export function myShisha(owner, back) {
   }
 
   function updateButtons() {
-    save.disabled = share.disabled = busy || !blob;
+    save.disabled = post.disabled = share.disabled = busy || !blob;
     for (const control of [toggle, ...scenes]) control.disabled = busy;
   }
 
   function hint() {
     const action = viewport.classList.contains("zoom") ? "タップで全体に戻す" : "写真をタップで拡大";
-    return native ? action : action + "　／　Xには保存した画像を添付";
+    return action + "　／　Xには保存した画像を添付";
   }
 
   // ピンポイントで見たい装飾をタップしたら、そこを中心にスクロールできる。原画は変えない。
@@ -170,8 +168,7 @@ export function myShisha(owner, back) {
       if (ticket !== version) return;
       blob = png;
       text = buildShareText({ lead: labels ? `マイシーシャ「${kit.name}」　${kit.parts[0][1]}` : "マイシーシャ" });
-      native = typeof File === "function" && canShareImageFile(new File([png], "shisha.png", { type: png.type }), { text }).supported;
-      shareLabel.textContent = native ? "シェア" : "Xでシェア";
+      share.hidden = typeof File !== "function" || !canShareImageFile(new File([png], "shisha.png", { type: png.type }), { text }).supported;
       status.textContent = hint();
     } catch {
       if (ticket !== version) return;
@@ -186,16 +183,19 @@ export function myShisha(owner, back) {
     }
   }
 
-  async function send(sharing) {
+  async function send(action) {
     if (busy || !blob || !root.isConnected) return;
     busy = true;
     updateButtons();
     const filename = exportFilename("suien-my-shisha");
     try {
-      if (sharing) {
+      if (action === "x") {
+        shareImageOnX(blob, { filename, text });
+        status.textContent = X_IMAGE_HINT;
+      } else if (action === "share") {
         const result = await shareImageBlob(blob, { filename, text });
         if (result.method === "cancelled") status.textContent = hint();
-        if (result.method === "fallback") status.textContent = "画像の保存を開始しました。Xの投稿に添付してください";
+        if (result.method === "fallback") status.textContent = X_IMAGE_HINT;
         if (result.method === "web-share") status.textContent = "共有先に画像を渡しました";
       } else {
         saveImageBlob(blob, filename);

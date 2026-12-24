@@ -263,7 +263,10 @@
 }
 .vt-sheet-pane .s-fc-ingredient > :last-child { color: var(--r-gold); font-weight: 700; white-space: nowrap; }
 .vt-sheet-pane .s-fc-row { display: flex; flex-direction: row; gap: calc(var(--d) * 4); }
-.vt-sheet-pane .s-fc-row > .rs-btn { flex: 1 1 0; min-width: 0; justify-content: center; align-items: center; text-align: center; }
+.vt-shell .vt-sheet-host .vt-sheet-pane .s-fc-row > .rs-btn {
+  flex: 1 1 0; min-width: 0; min-height: max(44px, calc(4.4 * var(--u)));
+  justify-content: center; align-items: center; text-align: center;
+}
 .vt-sheet-pane .s-fc-row > .rs-btn[aria-pressed="true"] { border-color: var(--r-gold); color: var(--r-gold); }
 .vt-sheet-pane .s-cfg-seg > .rs-btn { flex: 1 1 0; justify-content: center; }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-save-slot { flex-direction: column; align-items: stretch; width: 100%; }
@@ -1389,8 +1392,10 @@
 }
 .vt-ms-actions {
   grid-template-columns: 1fr 1fr; padding-bottom: 10px;
+  &:has(.vt-ms-share:not([hidden])) { grid-template-columns: 1.15fr .88fr 1fr; }
   & button { min-height: clamp(48px, calc(6.4 * var(--u)), 75px); display: flex; align-items: center; justify-content: center; gap: 6px; clip-path: var(--menu-cut); font-size: 16px; font-weight: 900; }
   & svg { display: block; }
-  & .vt-ms-save { color: #2a1443; background: #f5eeff; }
-  & .vt-ms-share { color: #291236; background: linear-gradient(175deg,#ffe985 86%,#ffad44 86.4%); }
+  & button[hidden], &:has(.vt-ms-share:not([hidden])) svg { display: none; }
+  & .vt-ms-save, & .vt-ms-share { color: #2a1443; background: #f5eeff; }
+  & .vt-ms-x { color: #291236; background: linear-gradient(175deg,#ffe985 86%,#ffad44 86.4%); }
 }
