@@ -36,7 +36,7 @@ function coachFor(first, retry, final) {
     return { brief, steps, detail: steps.map(s => s.say).join("。") };
   }
   const lessonHelp = {
-    water: lesson(first ? "点線の間で指を離す！ 多ければ「こぼす」ですッ！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
+    water: lesson(first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
       ["band", first ? "黄色い点線の間が適量です。右の目盛りの「普通」を狙ってみましょう♪" : "水が多いほど吸い心地は重くなる"],
     ]),
