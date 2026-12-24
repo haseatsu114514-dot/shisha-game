@@ -153,6 +153,16 @@
   background: #ff5995;
   clip-path: polygon(60% 0, 100% 0, 100% 100%, 43% 100%);
 }
+.sv-cuts b {
+  position: absolute;
+  top: 43%;
+  left: 23%;
+  translate: -50%;
+  white-space: nowrap;
+  color: #220b34;
+  font: 900 5.5cqw/1 "Suien Title",var(--font);
+}
+.sv-cuts > div + div b { left: 77%; }
 .sv-cuts img {
   position: absolute;
   height: min(123%,116cqw);

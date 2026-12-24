@@ -13,7 +13,11 @@ export function voteBroadcast(rival, match) {
     // 両者の絵は対戦登場時と共通。開票中に用意しておき、結果は全員のコメントのあと。
     const cuts = ["hajime", rival.id].map(id => {
       const { portrait } = graphicIntro(id, "vertical-poster");
-      return el("div", [el("img", { src: portrait, alt: "", decoding: "async" })]);
+      // カットインは短いので、表示してからのデコードを避ける。未着時も名前で対決を見せる。
+      const pane = el("div", [el("b", name(id))]);
+      const image = el("img", { src: portrait, alt: "" });
+      image.decode().then(() => pane.replaceChildren(image)).catch(() => {});
+      return pane;
     });
     return {
       present() {
