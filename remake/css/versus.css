@@ -687,7 +687,7 @@
 }
 .sv-report li + li { margin-top: 1.5cqw; }
 .sv-report .sv-icon { width: 100%; border: 1px solid var(--ink); }
-.sv-report li b { color: var(--ink); font-size: max(13px, 3.85cqw); word-break: keep-all; }
+.sv-report li b { color: var(--ink); font-size: max(13px, 3.85cqw); }
 .sv-report strong {
   padding: .15em .65em;
   white-space: nowrap;
