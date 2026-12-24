@@ -217,7 +217,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     const present = (rows, { page, loadout = null } = {}) => {
       if (!sheet) { panel.replaceChildren(...rows); return; }
       const [cover, vitals] = active === "agenda" ? summary() : [];
-      const leave = !page && !loadout && leaveRow(choose, saveOk, saveRule);
+      const leave = !page && !loadout && leaveRow(choose, saveOk, saveRule, cover ? writingDesk(seen) : null);
       sheet.head = cover ? [{ built: [cover] }] : [];
       sheet.body = [{ built: [vitals, ...rows, leave].filter(Boolean) }];
       sheet.loadout = loadout;
@@ -468,7 +468,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         SE.uiDecide?.();
         seen.shisha = true;
         show("items", { focus: true });
-      }), portraitOnly() ? writingDesk(seen) : null];
+      })];
     };
 
     const onKey = (e) => {
@@ -678,13 +678,14 @@ function agenda(seen) {
 }
 
 // 主人公の机に大会のパスと旅先の記念品が増える。既存の章番号だけを参照する。
+// 手帳が1画面に収まるよう、たたんでいる間は「タイトルへ戻る」と同じ段に並べる（縦だけ）。
 function writingDesk(seen) {
   const phase = state.chapter >= 5 ? 3 : state.chapter >= 2 ? 2 : 1;
   const heading = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-desk" } }, [
     el("img.dm-agenda-art", { src: imgFileUrl("atelier/journal.webp"), alt: "" }),
     el("span", { text: "自室の机" }),
   ]);
-  return menuDetails("details.dm-card.dm-agenda", heading, seen, "desk", () => [
+  return menuDetails("details.dm-card.dm-desk", heading, seen, "desk", () => [
     renderObject("desk-" + phase, "はじめの机"),
   ]);
 }
@@ -1197,10 +1198,11 @@ function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
 // ---------------------------------------------------------------- タイトルへ戻る
 
 /** タブ・設定から離した「タイトルへ戻る」（#4871）。オートセーブは寝て日付が変わる時（#4716 OPF01）。
- *  セーブできない場面だけ、戻るとどこから再開するかを添える。 */
-function leaveRow(choose, saveOk, saveRule) {
+ *  セーブできない場面だけ、戻るとどこから再開するかを添える。手帳では左に「自室の机」が並ぶ。 */
+function leaveRow(choose, saveOk, saveRule, desk = null) {
   return el("div.dm-leave", { dataset: { test: "menu-leave" } }, [
     saveOk ? null : el("p.dm-note", { dataset: { test: "menu-save-note" }, text: saveRule || "タイトルへ戻ると、最後のオートセーブから再開します。" }),
+    desk,
     el("button.dm-btn.dm-sys", { type: "button", text: saveOk ? "セーブしてタイトルへ" : "タイトルへ戻る", dataset: { test: "menu-title" }, onclick: () => choose("title") }),
   ]);
 }

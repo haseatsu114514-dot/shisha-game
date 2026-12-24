@@ -282,6 +282,7 @@ jq '[.dialogues[].dialogue_id]' data/dialogue/ch1_main.json
 | `playtest-feedback` | 初見プレイヤーになりきったプレイ感想（退屈ポイント・ゲーム性・テンポ。修正はしない） |
 | `codex-image-prompt` | 画像の新規生成・修正をCodexに頼むためのプロンプト作成（種類別正本の参照・焼き込み禁止・組み込み手順） |
 | `suno-bgm-prompt` | 新規BGMのSuno AI用プロンプト作成と受け取り後の組み込み（キー命名・BGM_FILES・75秒制約） |
+| [`x-qa`](../.claude/skills/x-qa/SKILL.md) | オーナーが **「一問一答」** と言ったら使う。Xに貼る一問一答カードの文面・画像・投稿本文を作る（本編には触れない） |
 
 ---
 
