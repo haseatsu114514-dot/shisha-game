@@ -1,4 +1,4 @@
-// 水煙VSの短い掛け合い。話者、本文、表情の順。常連は店ごとの三人目（別の味を待っている人）。
+// 水煙VSの短い掛け合い。話者、本文、表情の順。guestは各店のゲスト席、regularは別の味を待つ常連。
 import { bgUrl, realName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { loadVnFonts } from "../core/vn-fonts.js";
@@ -20,7 +20,7 @@ const scenes = {
       ["regular", "なるさん、私の好きな味も覚えてる？"],
       ["naru", "おう。いつもの甘いやつだろ？", "smile"],
       ["regular", "正解。……でも今日は、スーッとするのがいいな"],
-      ["hajime", "じゃあ、今日は俺に作らせてください"],
+      ["guest"],
     ],
     win: [
       ["naru", "……負けた。もう一口くれよ、どこで差がついた？", "surprise"],
@@ -37,6 +37,7 @@ const scenes = {
       ["regular", "アイスいいなあ。いつものフルーツにのせたい"],
       ["ageha", "だって！ ハジメっち、ふたつね♪", "smile"],
       ["hajime", "もう俺が負けてる"],
+      ["guest"],
       ["regular", "シーシャの味の話だよ？"],
     ],
     win: [
@@ -54,6 +55,7 @@ const scenes = {
       ["adam", "……来たな、はじめ。煙には、二種類ある", "serious"],
       ["hajime", "ダブルアップルと、それ以外ですよね"],
       ["adam", "先に言うな", "surprise"],
+      ["guest"],
       ["regular", "じゃあ今日は、それ以外で。南国の果物とか……"],
       ["adam", "ダブルアップルだ", "intense"],
       ["regular", "りんごですよね、それ"],
@@ -61,10 +63,7 @@ const scenes = {
     ],
     win: [
       ["adam", "参った。りんごの負けではない、俺の負けだ", "serious"],
-      // 年齢の注意はスキップでも切り離されないよう、はじめの返事を同じコマに出す。
-      ["adam", "持っていけ。良い子にも悪い子にも、ダブルアップルだ", "smile", "ここ、二十歳からの店ですよ"],
-      ["adam", "大人も、誰かの子だ"],
-      ["hajime", "……ちょっと、いい話みたいになってる"],
+      ["adam", "持っていけ。次はお前が、ダブルアップルを勝たせろ", "smile"],
     ],
     loss: [
       ["adam", "悪くない。だが、りんごが足りん", "serious"],
@@ -79,6 +78,7 @@ const scenes = {
       ["hiyori", "そんなに冷えたら、私、消えちゃうかも……", "sad"],
       ["minto", "ひよりさん、奥の席にあったかい紅茶、置いといたよ♡", "smile"],
       ["hiyori", "ミルクもお願い。……そっちは二倍で", "smile"],
+      ["guest"],
       ["regular", "私の一台、ミントはいつもの量で頼むよ"],
     ],
     win: [
@@ -119,18 +119,21 @@ export async function prepareIntro(rival) {
   const [speaker, , face] = scenes[rival.id].intro[0];
   const bg = backdrop(rival);
   const pose = actor(speaker, face, rival);
-  const portrait = pose.matches("img") ? pose : pose.querySelector("img");
   opening = { id: rival.id, bg, pose };
   // 演出を飛ばした場合も通信不良で画面を止めず、届いた絵から表示する。
   let timer;
   await Promise.race([
-    Promise.allSettled([bg.decode?.(), portrait.decode?.(), loadVnFonts()]),
+    Promise.allSettled([bg.decode?.(), pose.decode?.(), loadVnFonts()]),
     new Promise(resolve => { timer = setTimeout(resolve, 1800); }),
   ]).finally(() => clearTimeout(timer));
 }
 
 export function intro(rival, { first }) {
-  const lines = scenes[rival.id].intro.slice();
+  const lines = scenes[rival.id].intro.map(line => {
+    if (line[0] !== "guest") return line;
+    const guest = rival.judges[1];
+    return [guest.id, guest.intro, guest.face];
+  });
   if (first) lines.push(
     ["pakki", "はじめての勝負ですねッ！ 作り方は、ボクが教えますよ〜♪", "smile"],
     ["pakki", "水入れから吸い出しまで、一緒にやりましょうッ！", "excited"],
@@ -145,7 +148,7 @@ export function intro(rival, { first }) {
 
 export function beforeVote(rival) {
   return play(rival, [
-    ["pakki", "できあがりですッ！ あとは、常連さんが選びますよ〜♪", "smile"],
+    ["pakki", "できあがりですッ！ いよいよ審査員の投票ですよ〜♪", "smile"],
     ["pakki", "票が多いほうの勝ちですッ！", "excited"],
   ]);
 }
@@ -160,26 +163,38 @@ export function outro(rival, { won, first }) {
   return play(rival, lines);
 }
 
+// 博士の結果画面でだけ読み込む。カードをタイトルから開き直しても再生しない。
+export function prepareChristmas() {
+  const bg = el("img.vt-bgimg.vs-christmas", { src: "img/ui/versus/christmas.webp", alt: "" });
+  const loaded = bg.decode().then(() => true, () => false);
+  return async () => {
+    // おまけの通信失敗で記念カードに進めなくなるのを防ぐ。
+    let timer;
+    const ready = await Promise.race([
+      loaded, new Promise(resolve => { timer = setTimeout(resolve, 1500, false); }),
+    ]).finally(() => clearTimeout(timer));
+    if (!ready) return;
+    return play({ shop: "EDEN　クリスマスの夜" }, [
+      ["adam", "待たせたな。メリークリスマスだ、はじめ"],
+      // 年齢の注意がスキップで切り離されないように、同じコマで返す。
+      ["adam", "良い子にも悪い子にも、ダブルアップルだ", null, "ここ、二十歳からの店ですよ"],
+      ["adam", "大人も、誰かの子だ"],
+    ], { bg, still: true });
+  };
+}
+
 // 日常の会話と同じ立ち位置（vertical/talk.js）。足元を画面高の138%、身長を118%基準にする。
 function actor(speaker, face, rival) {
   // はじめの視点で進める。自分の台詞では直前の相手を画面に残す。
   if (speaker === "hajime") return null;
   if (speaker === "regular") return el("img.vt-actor.vs-regular", { src: mobUrl(rival.judges[2].idle), alt: "" });
   const info = portraitInfo(speaker, face);
-  const img = el("img", { src: info.src, alt: "" });
-  // EDENだけ、同じ立ち絵に帽子を重ねる。呼吸・表情差分の動きにも一緒についていく。
-  const santa = rival.id === "adam" && speaker === "adam" && info.style === "new";
-  const pose = santa ? el("span.vs-santa", { dataset: { face: info.face } }, [img]) : img;
-  pose.classList.add("vt-actor");
-  pose.dataset.id = speaker;
+  const pose = el("img.vt-actor", { src: info.src, alt: "", dataset: { id: speaker } });
   if (speaker !== "pakki") {
     const height = 118 * (1 + (info.scale - 1) * .6) / info.h;
     pose.style.height = height + "%";
     pose.style.top = 138 - height * (1 - info.b) + "%";
-    img.onload = () => {
-      pose.style.setProperty("--axis", -bodyAxis(img, info.ax) * 100 + "%");
-      if (santa) pose.append(el("i.vs-santa-cap", { "aria-hidden": "true" }, [el("i")]));
-    };
+    pose.onload = () => pose.style.setProperty("--axis", -bodyAxis(pose, info.ax) * 100 + "%");
   }
   return pose;
 }
@@ -226,8 +241,8 @@ function showSheet(frame, log, resume) {
 }
 
 async function play(rival, lines, ready) {
-  const regular = rival.judges[2];
-  const cast = lines.map(([speaker, , face], i) => i === 0 && ready ? ready.pose : actor(speaker, face, rival));
+  const cast = ready?.still ? [] :
+    lines.map(([speaker, , face], i) => i === 0 && ready ? ready.pose : actor(speaker, face, rival));
   const frame = createFrame({ a: advance, tapPicture: advance, tapTelop: advance, chip });
   const actors = el("div.vt-actors.vs-story-stage");
   const name = el("div.vt-name");
@@ -244,7 +259,7 @@ async function play(rival, lines, ready) {
   frame.buttonA.autofocus = true;
   frame.picture.dataset.kind = "stage";
   frame.picture.append(bg);
-  if (rival.id === "adam") frame.picture.append(el("span.vs-story-lights", { "aria-hidden": "true" }));
+  if (ready?.still) frame.setAccent(accentOf(lines[0][0]));
   frame.picture.append(actors);
   frame.telop.classList.add("vs-story-lines");
   frame.telop.append(name, glass);
@@ -294,7 +309,7 @@ async function play(rival, lines, ready) {
       if (++i === lines.length) return dialog.close();
       const [speaker, line, face, answer] = lines[i];
       // VSでは本編の面識にかかわらず店での呼び名を使う。腹話術の間は王様が話す。
-      const label = speaker === "regular" ? regular.name
+      const label = speaker === "regular" ? rival.judges[2].name
         : speaker === "samechan" && face === "ventriloquism" ? "コロちゃん" : realName(speaker);
       const thought = line.startsWith("（");
       const current = actors.lastElementChild;

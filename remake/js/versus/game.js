@@ -1,5 +1,5 @@
 // 単体ページでは本編の起動・設定・セーブを経由しない。
-import { DB, useManifest } from "../core/data.js";
+import { DB, useManifest, faceIconUrl } from "../core/data.js";
 import { enterEphemeralState, newState, state } from "../core/state.js";
 import { initLayers } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
@@ -9,13 +9,14 @@ import { unlockAudio } from "../core/audio.js";
 import { setActive } from "../looks/vertical.js";
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
-import { graphicIntro } from "../vn/intro-graphic.js";
+import { judgePortrait } from "./guests.js";
+import { bustOf } from "../craft/tournament-show.js";
 import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel } from "./rules.js";
 import { intro, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 
-export { prepareIntro } from "./story.js";
+export { prepareIntro, prepareChristmas } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
 export async function init() {
@@ -62,13 +63,26 @@ export async function fight(rival, progress, retry, sound) {
   return { ...votes, mix: craft.mix, failed: craft.failed, tip: craft.tip, won, runoff };
 }
 
+// 開票中の顔札と、結果から読み返す票で同じ絵を使う。
+export const ballotIcon = (rival, guest) =>
+  rival.id === FINAL.id ? faceIconUrl(guest.id) : judgePortrait(guest);
+
 export async function announce(rival, match, first) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
   const final = rival.id === FINAL.id;
   if (first) await beforeVote(rival);
+  const seats = new Map(rival.judges.map(guest => [guest.id, guest]));
   await showRivalBallots(rival.id, match, {
     bg: rival.bg, isCurrent, autoAdvanceMs: 2350,
-    panel: final ? { noun: "店主", portrait: id => graphicIntro(id, "vertical-poster").portrait } : null,
+    panel: {
+      noun: final ? "店主" : "審査員",
+      portrait: id => ballotIcon(rival, seats.get(id)),
+      // 右上は顔札、投票中は大会と同じ目の位置で立ち絵を見せる。常連だけ影のまま。
+      bustOf: (id, options) => {
+        const guest = seats.get(id);
+        if (final || guest.visitor) return bustOf(id, { ...options, face: guest.face });
+      },
+    },
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
   await outro(rival, { won: match.won, first });

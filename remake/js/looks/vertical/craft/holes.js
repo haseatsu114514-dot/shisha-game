@@ -29,9 +29,17 @@ const HOLES_ICON = '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="7.3" r=
 const fixed = (v) => (Number.isFinite(v) ? v : 0).toFixed(1);
 /** 押している長さ（本編の深さ）→ 「刺す」の色（浅い＝白・ちょうどいい＝金・深すぎ＝赤） */
 const ZONES = { shallow: "under", small: "good", wide: "over", large: "over" };
-// 本編が配置を出す前（初回の説明の間）に見せる点の数（本編の既定の配置 DEFAULT_HOLE_TEMPLATE の穴の数）
-const PREVIEW_HOLES = ringsForTemplate(HOLE_TEMPLATES.find((item) => item.id === DEFAULT_HOLE_TEMPLATE) || HOLE_TEMPLATES[0])
-  .reduce((sum, ring) => sum + ring.targets, 0);
+// 配置の札と説明中の見本は同じ点列から描く。実際の穴と針の状態には触れない。
+function patternPoints(template) {
+  return ringsForTemplate(template).flatMap(({ r, targets }, ring) => Array.from({ length: targets }, (_, i) => {
+    const a = i * 2 * Math.PI / targets - Math.PI / 2;
+    return { x: 100 * r * Math.cos(a), y: 100 * r * Math.sin(a), current: ring === 0 };
+  }));
+}
+const preview = patternPoints(HOLE_TEMPLATES.find(item => item.id === DEFAULT_HOLE_TEMPLATE) || HOLE_TEMPLATES[0]);
+// 針の持ち手がアルミからはみ出さない左上の一穴に、輪が重なる瞬間を見せる。
+const sample = preview.find(dot => dot.current && dot.x < 0 && dot.y < -1);
+if (sample) sample.next = true;
 const MISSED = { MISS: "押し遅れ", EARLY: "早すぎる", LATE: "遅すぎる" };
 const LENGTH = { shallow: "短すぎる", small: "ぴったり", wide: "少し長い", large: "長すぎる" };
 // 本編の説明（チュートリアルの初回と「？」）。この文の時は段を分けて、指す所を決める
@@ -45,10 +53,8 @@ const aimOf = ({ label, say }) => label ? AIM_BY_LABEL[label] || "foil" : AIM.fi
 /** テンプレートの札の小さな絵（本編のテンプレートのリングと穴の数から。箔の丸に点） */
 function patternSvg(id) {
   const template = HOLE_TEMPLATES.find((item) => item.id === id);
-  const dots = template ? ringsForTemplate(template).flatMap(({ r, targets }) => Array.from({ length: targets }, (_, i) => {
-    const a = 2 * Math.PI * i / targets - Math.PI / 2;
-    return `<circle cx="${(24 + 19 * r * Math.cos(a)).toFixed(2)}" cy="${(24 + 19 * r * Math.sin(a)).toFixed(2)}" r="1.3"/>`;
-  })).join("") : "";
+  const dots = template ? patternPoints(template).map(({ x, y }) =>
+    `<circle cx="${(24 + .19 * x).toFixed(2)}" cy="${(24 + .19 * y).toFixed(2)}" r="1.3"/>`).join("") : "";
   return `<svg class="vtc-ht-mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="vtc-ht-disc" cx="24" cy="24" r="21"/>${dots}</svg>`;
 }
 
@@ -129,6 +135,16 @@ export const holesView = {
     };
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 
+    function paintPoke(level, fill, zone) {
+      const levelValue = level.toFixed(3), fillValue = fill.toFixed(3);
+      if (poke.style.getPropertyValue("--level") !== levelValue) poke.style.setProperty("--level", levelValue);
+      if (poke.style.getPropertyValue("--fill") !== fillValue) poke.style.setProperty("--fill", fillValue);
+      if (poke.dataset.zone !== zone) {
+        poke.dataset.zone = zone;
+        verb.textContent = zone === "good" || zone === "over" ? "離す" : "刺す";
+      }
+    }
+
     function renderCursor(snapshot) {
       if (!panel || phase !== "punch" || !pic.isConnected) return;
       const now = performance.now();
@@ -161,13 +177,7 @@ export const holesView = {
       const t = pressing ? (depth === "shallow" ? Math.min(1, (now - pressedAt) / (PRESS.shallow * 1000)) : 1) : 0;
       const level = pressing ? 1 - (1 - t) ** 2 : 0;
       const fill = pressing ? snapshot.pressed : 0;
-      const levelValue = level.toFixed(3), fillValue = fill.toFixed(3);
-      if (poke.style.getPropertyValue("--level") !== levelValue) poke.style.setProperty("--level", levelValue);
-      if (poke.style.getPropertyValue("--fill") !== fillValue) poke.style.setProperty("--fill", fillValue);
-      if (poke.dataset.zone !== zone) {
-        poke.dataset.zone = zone;
-        verb.textContent = zone === "good" || zone === "over" ? "離す" : "刺す";
-      }
+      paintPoke(level, fill, zone);
       if (poke.classList.contains("live-press") !== pressing) poke.classList.toggle("live-press", pressing);
       const growR = pressing ? (depth === "shallow" ? HOLE_R.shallow * level : HOLE_R[depth] || HOLE_R.small) : 0;
       attr(grow, "r", growR.toFixed(2));
@@ -311,6 +321,12 @@ export const holesView = {
     return {
       pic, ctrl,
       spots: { foil, poke, count, cards, start, next },
+      guideStep(step) {
+        // 針を合わせる説明の間は「刺す」。指を離す段でだけ、押し切った金色にする。
+        if (phase !== "idle") return;
+        const release = step?.target === "poke";
+        paintPoke(release ? 1 : 0, 0, release ? "good" : "");
+      },
       coach: () => panel?.craftStep?.coach || ({
         choose: "穴が多いほど軽く、少ないほど重くなるぞ。",
         next: "次はもう一つ内側の目印を狙え。",
@@ -343,8 +359,15 @@ export const holesView = {
           return;
         }
         if (!active) {
-          // 初回の説明では、配置を選ぶ前も既定の穴数と「刺す」を見せる。
-          drawCount([], PREVIEW_HOLES);
+          // 初回の説明中だけ、押す位置と離すときの色を実際の部品で示す。
+          if (explaining && !step) {
+            drawFoil({ markers: preview, holes: [] });
+            if (sample) {
+              attr(needle, "transform", `translate(${fixed(sample.x)} ${fixed(sample.y)})`);
+              needle.style.display = "";
+            }
+          }
+          drawCount([], preview.length);
           poke.disabled = !explaining;
           return;
         }

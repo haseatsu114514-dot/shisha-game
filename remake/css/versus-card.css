@@ -73,7 +73,7 @@
   gap: 1.6cqw;
 }
 .sv-designs { grid-template-columns: repeat(3, 1fr); }
-#versus .sv-card :is(.sv-designs, .sv-export) button, #versus :is(.sv-copy, .sv-card-reset) {
+#versus .sv-card :is(.sv-designs, .sv-export, .sv-card-tools) button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,25 +123,19 @@
   color: var(--yellow);
   line-height: 44px;
 }
-.sv-card textarea {
-  width: 55%;
-  margin-left: .6em;
-  padding: 4px 8px;
-  resize: none;
-  font: 700 16px var(--font);
-  color: var(--night);
-  background: var(--paper);
-  -webkit-user-select: text;
-  user-select: text;
+#versus :is(.sv-export, .sv-copy-panel) .sv-go::after { content: none; }
+.sv-card-tools {
+  border-top: 1px solid #dac4ff80;
+  padding-top: .6cqh;
 }
-#versus .sv-export .sv-go::after { content: none; }
-#versus :is(.sv-card-reset, .sv-copy) {
-  text-decoration: underline;
-  text-underline-offset: .27em;
-  font-size: max(14px, 4cqw);
+.sv-card-tools:has(.sv-copy) { grid-template-columns: 5.5fr 7fr 6fr; }
+#versus .sv-card .sv-card-tools button {
+  flex-direction: column;
+  font-size: clamp(12px,4.15cqw,17px);
+  gap: .24em;
 }
-.sv-card-tools { border-top: 1px solid #dac4ff80; }
-.sv-reset {
+.sv-card-tools svg { color: var(--yellow); }
+.sv-reset, .sv-copy-panel {
   display: grid;
   align-content: center;
   gap: 2cqh;
@@ -151,6 +145,23 @@
   background: linear-gradient(120deg, #211236fd, #32135df5);
 }
 #versus .sv-reset p { font-size: max(17px,5cqw); }
+.sv-copy-panel {
+  padding: max(4cqh, env(safe-area-inset-top)) 5cqw max(4cqh, env(safe-area-inset-bottom));
+  grid-template-rows: auto minmax(0, 338px) auto auto;
+}
+#versus .sv-copy-panel p { font-size: max(15px,4.6cqw); }
+.sv-copy-panel textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: .7em;
+  resize: none;
+  font: 700 16px/1.45 var(--font);
+  color: var(--night);
+  background: var(--paper);
+  -webkit-user-select: text;
+  user-select: text;
+}
 @container versus (height < 560px) {
   #versus section.sv-card { gap: .65cqh; padding-block: 1.6cqh; }
   #versus .sv-card [role="status"] { min-height: 2em; }
