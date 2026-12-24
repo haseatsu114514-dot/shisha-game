@@ -280,8 +280,11 @@ async function battle(rival, retry = false) {
     const saved = await timer.save(next);
     if (saved === null) return changedElsewhere();
     progress = next;
+    // 投票と勝利の会話の間に、倒した相手の一枚だけを用意する。
+    const still = match.won && victoryImage(rival.id);
     await game.announce(rival, match, first);
-    result(rival, match, prev, saved, game.flavorPackageArt);
+    if (still) await showVictory(rival, still);
+    result(rival, match, prev, saved, game.flavorPackageArt, still);
   } catch (error) { failed(error); }
 }
 
@@ -298,7 +301,7 @@ function nextTip(rival, { won, failed, tip }) {
   return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
 }
 
-function result(rival, match, prev, saved, packageArt) {
+function result(rival, match, prev, saved, packageArt, still) {
   const { won, runoff, score, playerVotes, rivalVotes, failed } = match;
   const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
   const lv = level(progress.xp);
@@ -335,6 +338,23 @@ function result(rival, match, prev, saved, packageArt) {
       [action("もう一回", () => battle(rival, true)),
         action(progress.defeated.length >= RIVALS.length - 1 ? "選択画面に戻る" : "相手を変える", choose, "sv-back")]),
   ]);
+  // 連打で見送ったときや、会話後に届いた一枚もここから見返せる。
+  if (still) {
+    const offer = () => {
+      if (!still.naturalWidth) return;
+      const review = action("スチル", async () => {
+        screen.inert = true;
+        await showVictory(rival, still, true);
+        screen.inert = false;
+        review.focus({ preventScroll: true });
+      }, "sv-review");
+      review.setAttribute("aria-label", rival.name + "のスチルをもう一度見る");
+      review.style.setProperty("--picture", 'url("' + still.src + '")');
+      screen.querySelector(".sv-winner").append(review);
+    };
+    if (still.complete) offer();
+    else still.addEventListener("load", offer, { once: true });
+  }
   show(screen);
   screen.querySelector(".sv-go").focus({ preventScroll: true });
 }
@@ -350,6 +370,37 @@ async function finish() {
       choose();
     }, sound));
   } catch (error) { failed(error); }
+}
+
+function victoryImage(id) {
+  const src = id === "naru" || id === "adam"
+    ? `img/cgs/portrait/cg_bond_${id}.webp`
+    : `img/ui/versus/victory/${id}.webp`;
+  return preload(src, "sv-victory-art");
+}
+
+async function showVictory(rival, still, replay = false) {
+  // 会話を飛ばしたときは少しだけ待つ。読み込めなければ、そのまま報酬画面へ。
+  if (!still.complete) await new Promise(resolve => {
+    const timeout = setTimeout(resolve, 400);
+    still.onload = still.onerror = () => { clearTimeout(timeout); resolve(); };
+  });
+  if (!still.complete || !still.naturalWidth) return;
+  const screen = el("button.sv-victory", {
+    type: "button", dataset: { rival: rival.id }, "aria-label": rival.name + "を撃破　結果へ",
+    onkeydown(event) {
+      if (event.repeat && event.key === "Enter") event.preventDefault();
+      if (!event.repeat && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "z") this.click();
+    },
+  }, [
+    still, el("strong.sv-cleared", [el("span", rival.name), "撃破"]), el("small", "結果へ"),
+  ]);
+  if (replay) root.append(screen);
+  else show(screen);
+  screen.focus({ preventScroll: true });
+  await new Promise(resolve => { screen.onclick = resolve; });
+  screen.remove();
+  sound("confirm");
 }
 
 // 入口を描いてから裏で準備。失敗表示は対戦を始める時だけにする。
