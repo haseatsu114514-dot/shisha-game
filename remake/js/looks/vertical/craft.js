@@ -190,6 +190,7 @@ export function createCraftScene(frame) {
   const liveGuide = () => bench?.craftGuide;
   const spotlight = createSpotlight({
     face: SUMI_FACE,
+    onStep: step => view?.guideStep?.(step),
     pick: (target) => typeof target === "function" ? (view ? target(view) : null)
       : target === "pic" ? view?.pic : target === "ctrl" ? view?.ctrl : target === "thermo" ? thermo.root : target === "draw" ? drawGauge : view?.spots?.[target],
     onClose: () => {

@@ -76,20 +76,36 @@ export const RIVALS = rivalsForRound(0);
 
 const byId = id => RIVALS.find(rival => rival.id === id);
 
-function owner(id, threshold, hit, win, lose) {
+function owner(id, threshold, lines) {
   const rival = byId(id);
   return { id, name: rival.name, idle: id, flavor: rival.reward, preference: rival.shop,
-    threshold, color: COLORS[RIVALS.indexOf(rival)], hit, win, lose };
+    threshold, color: COLORS[RIVALS.indexOf(rival)], ...lines };
 }
 
 export const FINAL = {
   id: "dr_charcoal", name: "チャコール博士", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day",
   weakness: null, reward: null, hint: "君が使ってきた道具。それ作ったの、俺だもん",
   judges: [
-    owner("naru", -4, "バニラ、ちゃんと生きてんな。", "甘さは控えめか。お前の勝ちだ。", "悪い。博士の数字に殴られた。"),
-    owner("ageha", -1, "しろくまグミいた！ パインの味！", "いつもと違うけど、好き！", "ごめん、博士のほうがズボーってした！"),
-    owner("minto", 2, "みんとのミント、一番前にいたよね？♡", "それで勝つの、ずるーい♡", "はじめくん、指名し忘れてない？"),
-    owner("adam", 5, "ダブルアップルは、裏切らん。", "……ふむ。認めよう。", "りんごがあれば、な。"),
+    owner("naru", -4, {
+      hit: "バニラ、ちゃんと生きてんな", win: "甘さは控えめか。お前の勝ちだ", lose: "悪い。博士の数字に殴られた",
+      draw: "どっちも、もう一口吸いたくなる", hitLoss: "甘さは好みだ。けど、博士のが一枚上だな",
+      cold: "冷めたな。お前、もう一台いけるだろ", leaf: "香り、飛んだな。惜しいぞ", burnt: "焦げたな。攻めたのは分かるよ",
+    }),
+    owner("ageha", -1, {
+      hit: "しろくまグミいた！ パインの味！", win: "いつもと違うけど、好き！", lose: "ごめん、博士のほうがズボーってした！",
+      draw: "えー！ うち、両方がいい！", hitLoss: "パイン好きだけど、今日は博士！",
+      cold: "ハジメっち、冷めちゃってるよー！", leaf: "あれっ、香り、どこいった？", burnt: "んー、焦げてる。次も、うちに吸わせて！",
+    }),
+    owner("minto", 2, {
+      hit: "みんとのミント、一番前にいたよね？♡", win: "それで勝つの、ずるーい♡", lose: "はじめくん、指名し忘れてない？",
+      draw: "ふたりとも指名しちゃダメ？♡", hitLoss: "ミントで釣る気だったでしょ？♡",
+      cold: "冷めちゃった。みんと、待ちすぎた？", leaf: "香り、先に帰っちゃったね", burnt: "焦げちゃったね。みんとも、やるよ",
+    }),
+    owner("adam", 5, {
+      hit: "ダブルアップルは、裏切らん", win: "……ふむ。認めよう", lose: "りんごがあれば、な",
+      draw: "……一票では、足りんな", hitLoss: "りんごはいい。だが、博士に一票だ",
+      cold: "冷めたか。熱は、博士の勝ちだ", leaf: "……香りは待ってくれん", burnt: "焦がした数なら、まだ俺が上だ",
+    }),
   ],
 };
 
@@ -140,13 +156,14 @@ export function judge(rival, progress, { score, failed, mix }) {
     const hit = likes(guest);
     const threshold = hit ? (final ? guest.threshold - 4 : -8) : guest.threshold;
     const winner = gap >= threshold ? "hajime" : gap > threshold - 4 ? null : rival.id;
-    const line = failed && guest.visitor ? guest.lose
+    const line = failed && rival.id === FINAL.id ? guest[failed] ?? guest.lose
+      : failed && guest.visitor ? guest.lose
       : failed === "cold" ? "冷めちゃってたね。温かいうちにもう一台！"
       : failed === "leaf" ? "香りが抜けちゃってたね。もう少し早く吸いたかったな。"
       : failed === "burnt" ? "焦げちゃってたね。また来てよ。"
       : !winner ? guest.draw ?? "どっちもいいね。今日は選べないな。"
       : winner === "hajime" ? (hit ? guest.hit : guest.win)
-      : hit ? "この味は好き。一台としては、向こうかな。" : guest.lose;
+      : hit ? guest.hitLoss ?? "この味は好き。一台としては、向こうかな。" : guest.lose;
     return { ...guest, winner, line };
   });
   // 同票なら演出側で一度だけ決選する。見送りを得票に置き換えない。
