@@ -1,20 +1,9 @@
-/* 水煙前線 / 縦画面の共通色。紫のインク、生成りの紙、炭火の琥珀。 */
-.vt-shell, .vt-affinity-layer {
-  --vt-plum: #211236;
-  --vt-violet: #6032b5;
-  --vt-paper: #fffef9;
-  --vt-amber: #ffb032;
-  --vt-gold: #ffe477;
-  --vt-heart: #ff578a;
-  --vt-arrive: cubic-bezier(.22,.62,.25,1);
-  --vt-settle: cubic-bezier(.24,.68,.32,1.08);
-  --vt-release: cubic-bezier(.24,.7,.32,1.16);
-}
+/* 墨の見た目。色・帯・切り口・紙・英字の書体などの共通の値は look-vertical.css の先頭にある。 */
 :is(.vt-ink-card, .vt-shell[data-sheet="menu"], .vtc-intro) {
   --ink: var(--vt-plum);
   --ember: var(--vt-amber);
   --dots: radial-gradient(#ffffff2b .8px, transparent 1.1px) 0 0 / 4px 4px;
-  --poster: "DejaVu Sans", "Arial Black", Arial, sans-serif;
+  --poster: var(--vt-poster);
 }
 
 /* 札の時計を読み込み中に止める。会話中は下端を台詞のすぐ上に合わせる。 */
@@ -199,9 +188,7 @@
 @keyframes vt-fire-launch { from { opacity: .99; } }
 
 /* 見出しに差し込む写真・小箱・はじめのカット。本文の高さは変えない。 */
-.vt-shell[data-notebook] .vt-hud {
-  background: var(--vt-halftone), linear-gradient(113deg, #47227d, #1a092f 34% 55%, #9657fe 55.2% 56%, #4b1e91 56.2% 66%, #180932 66.2%);
-}
+.vt-shell[data-notebook] .vt-hud { background: var(--vt-band); }
 .vt-shell[data-notebook] .vt-hud:has(.vt-index-art) .vt-where b {
   position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
 }

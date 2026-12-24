@@ -61,7 +61,7 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     const source = game[f.id];
     assert.ok(source, `${f.id}: 本編にあるフレーバー`);
     assert.ok(source.competition_legal !== false && source.serve_legal !== false && !source.not_for_sale, `${f.id}: 大会で使える`);
-    assert.equal(f.family, f.id === "black_tea" ? "deep" : wishOfCategory[source.category], `${f.id}: 属性は本編の系統（${source.category}）から`);
+    assert.equal(f.family, source.attribute ?? wishOfCategory[source.category], `${f.id}: 属性は本編の系統（${source.category}）から`);
     assert.equal(f.chapter, source.chapter_min ?? 1, `${f.id}: 出回る章は本編と同じ`);
     assert.ok(source.name.endsWith(f.label) || f.label.length <= 5, `${f.id}: 呼び名は短い`);
     // （）に出す名前は、本編のフレーバー名からメーカー名を除いたもの（わたあめ＝コットンキャンディ など、呼び名と違う物もそのまま出す）

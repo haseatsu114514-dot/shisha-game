@@ -11,6 +11,7 @@ import { layers, imageReady } from "../core/ui.js";
 import { makingUrl } from "../core/data.js";
 import { hooks } from "../vn/engine.js";
 import { SE } from "../core/audio.js";
+import { lineFree } from "../core/loading-prefetch.js";
 
 export const COLD_OPEN_ART = {
   still: "cold_open_still.png",  // 引き: 博士の後ろ姿とモニター（仮スチル）
@@ -30,12 +31,19 @@ const SHOT_SOUND = {
   plume: () => SE.crowd(1.6),
 };
 
-const img = src => el("img", { src, alt: "", decoding: "async" });
-
 export function mountColdOpen() {
-  const hand = makingUrl("hajime_craft_heat.png");
   const art = Object.fromEntries(Object.entries(COLD_OPEN_ART).map(([key, name]) => [key, makingUrl(name)]));
-  const cut = key => el(`div.co-cut.co-cut-${key}`, art[key] ? [img(art[key])] : []);
+  const hand = art.tongs && art.face ? null : makingUrl("hajime_craft_heat.png");
+  // 最初の行で見えるのは引きの絵だけ。録画のカットは、最初の行に要る物（引きの絵と書体）が届いてから読む（#6012）。
+  // 縦画面の複製には frame.js の mirrorBackground が、後から入った src を写す。
+  const later = [];
+  const img = src => el("img", { src, alt: "", decoding: "async" });
+  const lateImg = src => {
+    const node = el("img", { alt: "", decoding: "async" });
+    later.push(() => { node.src = src; return imageReady(src, 15000, { keep: true, now: true }); });
+    return node;
+  };
+  const cut = key => el(`div.co-cut.co-cut-${key}`, art[key] ? [lateImg(art[key])] : []);
   const scene = el("div.cold-open.bg-img.show", {
     dataset: { shot: "room", test: "cold-open", art: Object.keys(art).filter(key => art[key]).join(" ") },
     "aria-hidden": "true",
@@ -46,7 +54,7 @@ export function mountColdOpen() {
       el("div.co-feed", [
         el("div.co-light"),
         // 絵が無い間の代わり（作業台の手の絵）。トングのカットがあれば CSS で隠す
-        el("div.co-hand-close", hand ? [img(hand)] : []),
+        el("div.co-hand-close", hand ? [lateImg(hand)] : []),
         el("div.co-ember"),
         cut("tongs"), cut("face"), cut("back"),
         el("div.co-learn"),
@@ -59,7 +67,8 @@ export function mountColdOpen() {
   ]);
   layers.bg.append(scene);
   delete layers.bg.dataset.tone; // 開幕の絵には時間帯の色を付けない（以前の #bg の最後の絵で判定していた時と同じ）
-  const ready = Promise.all([hand, ...Object.values(art)].filter(Boolean).map(url => imageReady(url, 15000, { keep: true })));
+  const first = imageReady(art.still, 15000, { keep: true, now: true });
+  const ready = first.then(() => lineFree()).then(() => Promise.all(later.map(load => load())));
   const previous = hooks.onLine;
   const onLine = (id, line) => {
     previous?.(id, line);

@@ -10,4 +10,6 @@ export const FORCEFECT_ART = {
   "death_by_ice": art("death_by_ice", [108, 176, 298, 282]),
   "sakura": art("sakura", [107, 176, 300, 283]),
   "mountain_mist": art("mountain_mist", [107, 175, 300, 284]),
+  "dulce": art("dulce", [108, 175, 298, 283]),
+  "blue_haven": art("blue_haven", [107, 174, 300, 284]),
 };

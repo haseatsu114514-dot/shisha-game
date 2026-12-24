@@ -92,12 +92,11 @@ function rewardIcon({ kind, flavorId, amount, image }) {
   return hidaneIcon(kind);
 }
 
+// 報酬は絵と中身だけを見せる。「報酬：」は読み上げにだけ残す。
 function awardRewardLine(items, concealed) {
   if (concealed) return el("span.gal-award-reward", { text: "報酬：？？？" });
-  return el("span.gal-award-reward", ["報酬：", ...items.flatMap((item, index) => [
-    index ? "・" : null,
-    el("span.gal-award-reward-item", [rewardIcon(item), item.text]),
-  ])]);
+  return el("span.gal-award-reward", [el("span.sr-only", { text: "報酬：" }),
+    ...items.map(item => el("span.gal-award-reward-item", [rewardIcon(item), item.text]))]);
 }
 
 export function galleryAwardsPanel(entries = awardEntries(), {
@@ -127,7 +126,9 @@ export function galleryAwardsPanel(entries = awardEntries(), {
     const hasReward = rewards.length > 0;
     const pending = e.earned && hasReward && !e.claimed;
     const claimed = e.earned && hasReward && e.claimed;
-    const status = !e.earned ? "・未獲得" : pending ? "・未受け取り" : "";
+    const status = !e.earned ? el("span.sr-only", { text: "未獲得" })
+      : pending ? el("span.gal-award-state", { text: "未受取" })
+      : claimed ? el("span.gal-award-claimed", { "aria-label": "受け取り済み", title: "受け取り済み", role: "img", text: "✓", dataset: { test: "gal-award-claimed-" + e.id } }) : null;
     const condition = stranger ? "まだ出会っていない人のアワード。"
       : stage === "concealed" ? "？？？"
       : stage === "hint" ? e.locked || `第${e.chapter}章の物語を進める。` : e.condition;
@@ -137,11 +138,11 @@ export function galleryAwardsPanel(entries = awardEntries(), {
           // 伏せ・ヒントでは汎用の「？」。隠しアワードは条件段階でも獲得まで絵を伏せる。
           awardArt(e, "gal-award-icon", { lazy: true, secret: hide }),
           el("span.gal-award-body", [
-            el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }),
-            el("span.gal-award-tier", [tier.label + status,
-              claimed ? el("span.gal-award-claimed", { text: "受け取り済み", dataset: { test: "gal-award-claimed-" + e.id } }) : null,
+            el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }), status,
+            el("span.gal-award-facts", [
+              el("span.gal-award-tier", [el("img", { src: tier.cup, alt: "", loading: "lazy", decoding: "async" }), tier.label]),
+              hasReward ? awardRewardLine(rewards, stage === "concealed") : null,
             ]),
-            hasReward ? awardRewardLine(rewards, stage === "concealed") : null,
           ]),
         ]),
         el("div.gal-award-detail-body", [
@@ -161,7 +162,7 @@ export function galleryAwardsPanel(entries = awardEntries(), {
   const ready = onClaim ? claimableAwardIds(entries) : [];
   return el("section.gal-awards", { "aria-label": "アワード", dataset: { test: "gallery-awards" } }, [
     el("div.gal-award-summary", [
-      el("strong", { text: `アワード ${stats.earned} / ${stats.total}（${stats.rate}%）` }), tiers,
+      el("strong", { "aria-label": `アワード ${stats.earned} / ${stats.total}` }, [el("b", { text: String(stats.earned) }), ` / ${stats.total}`]), tiers,
       ready.length ? el("button.gal-award-claim.gal-award-claim-all", { type: "button", text: `まとめて受け取る（${ready.length}）`,
         dataset: { test: "gal-award-claim-all" }, onclick: () => onClaim(ready) }) : null,
     ]),
@@ -183,7 +184,7 @@ export function openAwards() {
   return new Promise(resolve => {
     let closed = false, busy = false;
     const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "awards-close" }, onclick: () => close() });
-    const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", { text: "AWARDS" }), closeButton])]);
+    const box = el("div.gal.gal-awards-menu", [el("div.gal-head", [el("h2", [el("b", { text: "AWARDS" }), el("small", { text: "アワード" })]), closeButton])]);
     const overlay = el("div.gal-overlay", { dataset: { test: "awards-menu" } }, [box]);
     let panel = null;
     const draw = (focusAwardId = null) => {
@@ -228,7 +229,6 @@ const GALLERY_ICONS = {
   purikura: "M9 2H23V30H9Z M9 11H23M9 20H23 M16 9L13 6Q13 3 16 5Q19 3 19 6Z M14 15H18M16 13V17 M14 25H18",
   awards: "M8 4H24V11Q24 19 16 21Q8 19 8 11Z M8 7H3Q3 16 10 16 M24 7H29Q29 16 22 16 M16 21V27M10 28H22",
   character: "M22 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0 M5 28Q5 20 16 20Q27 20 27 28Z",
-  close: "M7 7L25 25M7 25L25 7",
   prev: "M20 6L10 16L20 26", next: "M12 6L22 16L12 26",
 };
 function galleryIcon(name) {
@@ -250,8 +250,8 @@ function lockedGalleryGroups(items) {
     }
     const summary = el("summary", [
       el("i.gal-lock-art", { "aria-hidden": "true" }, [galleryIcon(kind)]),
-      el("span.gal-lock-label", [el("strong", { text: name }), el("small", { text: "解放のヒント" })]),
-      el("span.gal-lock-count", { text: `未解放 ${locked.length}枚` }),
+      el("strong.gal-lock-label", { text: name }),
+      el("span.gal-lock-count", { text: `${locked.length}枚` }),
     ]);
     const rows = Array.from(hints, ([hint, count]) => el("li", [
       el("span", { text: hint }), el("b", { text: `×${count}` }),
@@ -261,7 +261,7 @@ function lockedGalleryGroups(items) {
       if (e.target.open) e.target.scrollIntoView({ block: "nearest" });
     } }, [summary, el("ul", rows)]));
   }
-  return groups;
+  return groups.length ? [el("h3.gal-heading", { text: "未解放のヒント" }), ...groups] : groups;
 }
 
 export function openGallery() {
@@ -273,7 +273,6 @@ export function openGallery() {
   saves.forEach(value => scanAwards(value));
   const awards = awardEntries();
   const knownPeople = awardKnownCharacters(saves);
-  const awardCount = awardStats(awards);
   const progress = readGalleryProgress();
   const entries = galleryEntries(DB.manifest, progress, seen());
   const stats = galleryStats(entries);
@@ -327,8 +326,8 @@ export function openGallery() {
     const viewer = el("div.gal-viewer", { role: "dialog", "aria-modal": "true", "aria-label": "作品の閲覧", onclick: e => {
       if (content.contains(e.target)) closeViewer();
     } }, [tools, content, nav]);
-    const closeButton = el("button.gal-close", { dataset: { test: "gallery-close" }, onclick: () => close() }, [galleryIcon("close"), "閉じる"]);
-    const tabs = el("div.gal-tabs", { role: "tablist", "aria-label": "コレクションの種類" }, GALLERY_TABS.map(([kind, name]) =>
+    const closeButton = el("button.gal-close", { text: "閉じる", dataset: { test: "gallery-close" }, onclick: () => close() });
+    const tabs = el("div.gal-tabs.gal-album-tabs", { role: "tablist", "aria-label": "コレクションの種類" }, GALLERY_TABS.map(([kind, name]) =>
       el("button.gal-tab", { role: "tab", id: "gallery-tab-" + kind, "aria-controls": "gallery-items",
         dataset: { kind, test: "gallery-tab-" + kind }, onclick: () => { tab = kind; render(); SE.select(); } },
       [name, " ", el("small")])));
@@ -339,7 +338,7 @@ export function openGallery() {
       dataset: { view: id, test: "gallery-view-" + id }, onclick: () => setView(id) },
     [galleryIcon(id === "works" ? "still" : "awards"), text]);
     const viewSwitch = el("div.gal-switch", { role: "group", "aria-label": "表示する記録" }, [
-      switchButton("works", "作品"), switchButton("awards", `アワード ${awardCount.earned}/${awardCount.total}`),
+      switchButton("works", "作品"), switchButton("awards", "アワード"),
     ]);
     function setView(id) {
       if (view === id) return;
@@ -351,7 +350,7 @@ export function openGallery() {
       SE.select();
     }
     const box = el("div.gal", { role: "dialog", "aria-modal": "true", "aria-label": "ギャラリー" }, [
-      el("div.gal-head", [el("h2", ["GALLERY", el("small", { text: "ギャラリー" })]), closeButton]), viewSwitch, ...works,
+      el("div.gal-head", [el("h2", [el("b", { text: "GALLERY" }), el("small", { text: "ギャラリー" })]), closeButton]), viewSwitch, ...works,
     ]);
     const overlay = el("div.gal-overlay.gal-album", [box, viewer]);
     function closeViewer() {
@@ -487,7 +486,7 @@ export function openGallery() {
       characterLabel.textContent = CHAR_LABELS[char] || "キャラ別";
       characters.classList.toggle("filtered", Boolean(char));
       const current = stats.byChar[char] || stats;
-      rate.textContent = `収集率 ${current.rate}%`;
+      rate.replaceChildren("収集率 ", el("b", { text: `${current.rate}%` }));
       fraction.textContent = `スチル ${current.unlocked} / ${current.total}`;
       meter.style.setProperty("--rate", current.rate + "%");
       const filtered = entries.filter(entry => {

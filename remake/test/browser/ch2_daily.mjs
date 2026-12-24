@@ -401,7 +401,7 @@ await suite('ch2-daily',async check=>{
   });
 
   await check('morning-city-choice-and-reserved-return-money', async page => {
-    await setup(page, { money: 1950 });
+    await setup(page, { money: 2100 });
     await page.evaluate(() => { __remake.state.flags._kumicho_sento_introduced = true; });
     await page.locator(t('ch2-morning-city')).waitFor();
     assert.equal(await page.locator(t('ch2-morning-repeat')).count(), 0);
@@ -411,7 +411,7 @@ await suite('ch2-daily',async check=>{
     await page.locator(t('ch2-morning-city')).click();
     await page.locator('.map[data-region="widehanga"]').waitFor();
     assert((await page.evaluate(() => window.__dailyTrace)).includes('ch2_commute_morning_regulars'));
-    let v = await value(page); assert.equal(v.money, 1750); assert.equal(v.slot, 0);
+    let v = await value(page); assert.equal(v.money, 1900); assert.equal(v.slot, 0);
     await go(page, 'ch2_shop'); await page.locator(t('buy-strawberry')).click();
     await page.locator(t('shop-checkout')).click();
     assert.equal((await value(page)).money, 200);

@@ -84,6 +84,19 @@ async function loadMidRead(page) {
   await resumeAfterRoll(page);
 }
 
+// 役職は全て残し、同じ名前の間には別のクレジットを挟む。静止画でも同じまとまりで出す。
+async function checkStaffGroups(page) {
+  const staff = page.locator(".staff-roll-credit");
+  assert.deepEqual(await staff.evaluateAll(groups => groups.map(group =>
+    [...group.querySelectorAll(".staff-roll-role")].map(role => role.textContent))), [
+    ["企画・監督", "シナリオ", "キャラクター原案"],
+    ["グラフィック", "演出", "選曲・サウンド"],
+    ["プログラム", "制作"],
+  ]);
+  assert.deepEqual(await staff.locator(".staff-roll-name").allTextContents(), ["あつき", "あつき", "あつき"]);
+  assert.equal(await page.locator(".staff-roll-credit + .staff-roll-credit").count(), 0);
+}
+
 await suite("staff-roll", async check => {
   await check("first-roll-follows-the-chapter-end-radar-and-returns-to-title", async page => {
     await seed(page);
@@ -372,6 +385,7 @@ await suite("staff-roll", async check => {
         void playStaffRoll();
       });
       const pages = page.locator('#stage[data-portrait-scene="ending"] .staff-roll[data-mode="pages"]');
+      await checkStaffGroups(page);
       const result = await pages.evaluate(async host => {
         await new Promise(requestAnimationFrame);
         await document.fonts.ready;
@@ -404,18 +418,28 @@ await suite("staff-roll", async check => {
     // 名前はすべて「あつき」。あつきの役職に「作曲」は無く、他の作者の曲は「使用楽曲」の欄に作者と配布元つきで並ぶ。
     const text = await page.locator(dt("staff-roll")).textContent();
     assert(text.includes("水煙前線 -EN:CODE-") && text.includes("Thank you for playing"), text);
-    const roles = await page.locator(".staff-roll-credit .staff-roll-role").allTextContents();
-    assert(roles.length >= 6 && !roles.some(role => role.includes("作曲")), `No 作曲 role for あつき: ${roles}`);
-    assert.deepEqual(await page.locator(".staff-roll-credit .staff-roll-name").allTextContents(), roles.map(() => "あつき"));
+    await checkStaffGroups(page);
     assert.equal(await page.locator(".staff-roll-music .staff-roll-role").textContent(), "使用楽曲");
     assert.deepEqual(await page.locator(".staff-roll-source").allTextContents(), ["音楽：魔王魂", "音楽：甘茶の音楽工房", "音楽：OpenGameArt.org（CC0）", "音楽：Kevin MacLeod（incompetech.com）– Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"]);
     assert.deepEqual(await page.locator(".staff-roll-song-credit").allTextContents(),
       ["作曲 秋山裕和（H/MIX GALLERY）", "作曲 shimtone（OpenTracks）", "作曲 オオヒラセイジ（OpenTracks）", "作曲 Napi（M-ART）",
-        "作曲 魔王魂（魔王魂）", "作曲 魔王魂（魔王魂）", "作曲 魔王魂（魔王魂）", "作曲 甘茶（甘茶の音楽工房）",
+        "作曲 魔王魂", "作曲 甘茶（甘茶の音楽工房）",
         "作曲 Kevin MacLeod（incompetech.com・CC BY 4.0）", "音楽：BGMer – https://bgmer.net/",
-        ...["Eldritch Grim", "Aureolus_Omicron", "congusbongus", "TAD", "controllerhead", "yd", "Kistol", "northivanastan", "Bobjt", "Aureolus_Omicron",
-            "omfgdude", "Umplix", "Kistol", "MintoDog", "yd", "Spring Spring", "Centurion_of_war", "tebruno99", "Pro Sensory"]
+        ...["Eldritch Grim", "Aureolus_Omicron", "congusbongus", "TAD", "controllerhead", "yd", "Kistol", "northivanastan", "Bobjt",
+            "omfgdude", "Umplix", "MintoDog", "Spring Spring", "Centurion_of_war", "tebruno99", "Pro Sensory"]
           .map(name => `作曲 ${name}（OpenGameArt・CC0）`)]);
+    // 同じ作者の曲をまとめても、すべての曲名が正しい名義と同じ組に残る。
+    const songs = await page.locator(".staff-roll-song").evaluateAll(groups => groups.map(group => [
+      group.querySelector(".staff-roll-song-credit").textContent,
+      ...[...group.querySelectorAll(".staff-roll-song-title")].map(title => title.textContent),
+    ]));
+    assert.equal(await page.locator(".staff-roll-song-title").count(), 29);
+    assert.deepEqual(songs.filter(group => group.length > 2), [
+      ["作曲 魔王魂", "「民族12 アラブの商人」", "「民族08 ピラミッド アレンジ版」", "「民族05」"],
+      ["作曲 Aureolus_Omicron（OpenGameArt・CC0）", "「musicbox2_cute_tune」", "「musicbox1_spooky_waltz」"],
+      ["作曲 yd（OpenGameArt・CC0）", "「Space Music: Out There」", "「Desert theme」"],
+      ["作曲 Kistol（OpenGameArt・CC0）", "「Hot Springs Town」", "「Daisy」"],
+    ]);
     assert.equal(await page.locator(".staff-roll-sound").textContent(), "効果音：ポケットサウンド – https://pocket-se.info/");
     assert.deepEqual(await page.locator(".staff-roll-sound-main p").allTextContents(),
       ["効果音（本編UI・場面転換）：Kenney – Interface Sounds / Music Jingles（CC0） – https://kenney.nl/",

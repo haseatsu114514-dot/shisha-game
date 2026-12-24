@@ -398,7 +398,7 @@ await suite("save-transfer", async run => {
       await page.locator('[data-test="vt-title-save-transfer"]').click();
       const hub = page.locator("[data-test=sheet-save-transfer]");
       await hub.waitFor();
-      assert.deepEqual(await hub.locator(".s-xfer-section .rs-h4").allTextContents(), ["引き継ぎコード（機種変更・データ削除に）", "ファイルでバックアップ"]);
+      assert.deepEqual(await hub.locator(".s-xfer-section .rs-h4").allTextContents(), ["引き継ぎコード機種変更・データ削除に", "ファイルでバックアップ"]);
       for (const id of ["transfer-code-issue", "transfer-code-import", "save-export", "save-import", "save-transfer-help"]) assert.equal(await hub.locator(`[data-test="sheet-${id}"]`).count(), 1, id);
       await assertSizes(page, '[data-test="sheet-save-transfer"] button');
       await page.locator('[data-test="sheet-save-transfer-help"]').click();

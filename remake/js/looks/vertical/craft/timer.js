@@ -1,6 +1,6 @@
 // 縦画面の作る場面: 蒸らし時間を決めるタイマー（試作の timer・VPL105・VPL127〜VPL130）。上の絵＝縦長のキッチンタイマー（液晶の数字と
-// 4つの物理ボタンを重ねる。数字は絵に焼き込まない）、右＝蒸らし後の温度の目安（温度計の針と幅）。
-// 手元は早見の 3分・5分・8分、その下に＋1分・＋10秒・リセット、右にスタート。
+// 4つの物理ボタンを重ねる。数字は絵に焼き込まない）、右＝蒸らし後の温度の目安（温度計の針と幅）、下＝早見の 3分・5分・8分 とリセット、
+// いちばん下＝分（＋1分）・秒（＋10秒）・スタート。
 // 本編の runSteamTimer から時間・操作・目安の幅・雑念回避の長さを直接受け取る。
 // 時間の刻み・上限・最短・目安の計算は本編のまま（ここでは数えない）。
 // 工程の初回の説明（本編はタイマーを出す前に開く）の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無いので押しても何も起きない）。
@@ -76,14 +76,14 @@ export const timerView = {
     const pic = el("div.vtc-timer-pic", [stage, shorten]);
     const presets = presetMinutes.map((m) => el("button.vtc-preset", { type: "button", text: `${m}分`, dataset: { key: `p${m}`, test: `vt-timer-preset-${m}` } }));
     const presetReset = el("button.vtc-preset.reset", { type: "button", text: "リセット", dataset: { key: "reset", test: "vt-timer-preset-reset" } });
-    const presetRow = el("div.vtc-presets", presets);
-    const keyButton = (key, text, label = text) => el(`button.vtc-ok.vtc-t-${key}`, {
-      type: "button", text, "aria-label": label, dataset: { key, test: `vt-timer-${key}` },
-    });
-    const tMin = keyButton("min", "＋1分", "1分足す");
-    const tSec = keyButton("sec", "＋10秒", "10秒足す");
-    const tStart = keyButton("start", "スタート");
-    const ctrl = el("div.vtc-timer-ctrl", [presetRow, tMin, tSec, presetReset, tStart]);
+    const presetRow = el("div.vtc-presets", [...presets, presetReset]);
+    const round = (key, label, text, lab) => el(`button.vtc-ok.vtc-t-${key}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-timer-${key}` } }, [
+      el("span.vtc-ok-t", { text }), lab ? el("small.vtc-lab", { text: lab }) : null,
+    ]);
+    const tMin = round("min", "1分足す", "分", "＋1分");
+    const tSec = round("sec", "10秒足す", "秒", "＋10秒");
+    const tStart = round("start", "スタート", "スタート");
+    const ctrl = el("div.vtc-timer-ctrl", [presetRow, tMin, tSec, tStart]);
 
     const hitMotion = new Map();
     /** 押した印（絵の物理ボタンが一瞬沈む）。下の段の分・秒・スタート・リセットも同じボタンを押したことにする */
@@ -112,7 +112,7 @@ export const timerView = {
 
     return {
       pic, ctrl,
-      spots: { timer: ktimer, lcd, dial: [tMin, tSec], presets: presetRow, set: [presetRow, tMin, tSec, presetReset], start: tStart },
+      spots: { timer: ktimer, lcd, dial: [tMin, tSec], presets: presetRow, set: [presetRow, tMin, tSec], start: tStart },
       // 大会とリハーサルは、本編も練習の決まった時間を案内しない（craft/session.js の explainStepOnce）。
       // 雨の日は、湿気で熱が入りにくい（RNY02。蒸らし後の温度が晴れの日より低い）ので、長めに蒸らすよう言う
       coach: (bench) => {

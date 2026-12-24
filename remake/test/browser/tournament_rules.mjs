@@ -54,7 +54,7 @@ await suite("tournament-rules", async check => {
     assert.doesNotMatch(rules.legacyJudging, /2・3・2・3点/);
     assert.match(rules.second, /ストロベリー.*4g以上/s);
     assert.match(rules.second, /課題の葉は大会が用意/);
-    assert.match(rules.third, /ドバジ チョコレート.*4g以上.*大会支給/s);
+    assert.match(rules.third, /AH チョコレート.*4g以上.*大会支給/s);
     assert(!/私物持ち込み/.test(rules.third), "No brought-in wording once the challenge leaf is supplied");
     assert.match(rules.first, /審査員3人が各10点.*どこで何点入れるかは審査員次第.*比較票.*その回までに仕上げた工程/);
     for (const sheet of [rules.midFourth]) {

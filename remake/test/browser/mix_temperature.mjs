@@ -100,7 +100,8 @@ await suite("mix-temperature", async check => {
     await button("select-afsahr_strawberry").waitFor();
     assert.deepEqual(await shelf.evaluateAll(nodes => nodes.map(n => n.dataset.test.slice("vt-mix-select-".length)).sort()),
       ["afsahr_strawberry", "double_apple", "mint", "strawberry"]);
-    assert.equal(await button("ok").innerText(), "ストロベリーをあと4g");
+    assert(await button("ok").isDisabled());
+    assert.match(await page.locator('[data-test="vt-craft-coach"] .vtc-say').innerText(), /^ストロベリー4g以上、合計/);
     // #5956（オーナー決定 2026-12-22）: 棚タップが最初の1gを入れるため、＋の回数は目標から1回引く。
     for (const [id, grams] of [["afsahr_strawberry", 3], ["double_apple", 10]]) {
       await button("select-" + id).tap();
@@ -152,12 +153,10 @@ await suite("mix-temperature", async check => {
     await tile("white_gummy_bear").click();
     assert.equal(await tile("death_by_ice").isVisible(), false);
     // #5956: 棚タップで1g入るため、ここでの＋は不要（旧仕様ではタップは選択のみだった）。
-    await selector("craft-coach").filter({ hasText: "低温向きの葉で緑の帯が広がった" }).waitFor();
+    // 決めるまでは足りない分を、量がそろったら熱の合わせ方を一言で出す（AIU32）。
     const coach = selector("craft-coach");
-    assert.equal(await coach.getAttribute("aria-expanded"), "false");
-    await coach.locator("img").click();
+    await coach.filter({ hasText: "あと11gで決定できる" }).waitFor();
     assert.equal(await coach.getAttribute("aria-expanded"), "true");
-    await coach.locator(".vtc-say-text").waitFor();
     await flavorTab("fresh").tap();
     await tile("death_by_ice").click();
     assert.equal(await tile("white_gummy_bear").isVisible(), false);
@@ -169,6 +168,7 @@ await suite("mix-temperature", async check => {
     await flavorTab("sweet").tap();
     await tile("white_gummy_bear").click();
     for (let i = 0; i < 7; i++) await plus("white_gummy_bear").click();
+    await coach.filter({ hasText: "低温向きの葉で緑の帯が広がった" }).waitFor();
     await selector("mix-ok").click();
     assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 9, death_by_ice: 1, mint: 2 });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
@@ -289,12 +289,12 @@ await suite("mix-temperature", async check => {
     await check(`recipe-and-width-comparison-${name}`, async page => {
       await prepare(page, "drill");
       await page.evaluate(() => {
-        QA.core.state.flavors.push("mint", "nightside_earlgrey", "peach");
-        Object.assign(QA.core.state.flavorStock, { mint: 24, nightside_earlgrey: 24, peach: 24 });
+        QA.core.state.flavors.push("mint", "nightside_earlgrey", "melon");
+        Object.assign(QA.core.state.flavorStock, { mint: 24, nightside_earlgrey: 24, melon: 24 });
       });
       const rows = [];
       for (const [id, mix] of [["basic", { double_apple: 9, mint: 3 }], ["peaky", { nightside_earlgrey: 12 }],
-        ["peaky-dobaj", { nightside_earlgrey: 9, peach: 3 }]]) {
+        ["peaky-dobaj", { nightside_earlgrey: 9, melon: 3 }]]) {
         await page.evaluate(async () => {
           QA.cs = QA.session.newSession("drill"); QA.cs.staffPractice = true;
           await QA.session.openBench(QA.cs).ready;
@@ -341,13 +341,13 @@ await suite("mix-temperature", async check => {
         const gauge = QA.thermometer.buildMixTemperatureGauge(QA.cs);
         QA.session.stepPanel("pull", "幅変更の確認").append(meter.root, gauge.root);
         const read = () => { meter.update(.54); const b = gauge.updateBands(); return { ...b, meter: { ...meter.root.dataset }, gauge: { ...gauge.root.dataset } }; };
-        const a = read(); QA.cs.mix = { peach: 12 }; const b = read();
+        const a = read(); QA.cs.mix = { melon: 12 }; const b = read();
         QA.cs.equip.charcoal = "cube_charcoal"; const c = read();
         return [a, b, c];
       });
       near(changed[0].center, .767);
-      near(changed[1].center, .54 * .95 + .055);
-      near(changed[2].center, .54 * .95 + .055);
+      near(changed[1].center, .54 * .86 + .055);
+      near(changed[2].center, .54 * .86 + .055);
       for (const row of changed) {
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }
@@ -484,7 +484,7 @@ await suite("mix-temperature", async check => {
       const base = { equip: {}, mix: { mint: 12 }, pull: { score: 80, temp: hot, pulls: 2, over: true } };
       const mintRisk = score.computeShisha(base).burnRisk;
       const mintCenterRisk = score.computeShisha({ ...base, pull: { ...base.pull, temp: .648, over: false } }).burnRisk;
-      const afMix = { cotton_candy: 12 }, afBands = conditions.temperatureBands({ mix: afMix, equip: base.equip });
+      const afMix = { white_rose: 12 }, afBands = conditions.temperatureBands({ mix: afMix, equip: base.equip });
       const afBase = { ...base, mix: afMix, pull: { ...base.pull, temp: afBands.ideal[1] + .01, over: false } };
       const afRisk = score.computeShisha(afBase).burnRisk;
       const afCenterRisk = score.computeShisha({ ...afBase, pull: { ...afBase.pull, temp: afBands.center } }).burnRisk;

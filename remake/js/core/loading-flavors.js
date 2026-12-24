@@ -7,6 +7,8 @@ const packageFor = (maker, folder, shape) => (id, name, first, second) => ({
 
 const ah = packageFor("アルファーヘブン", "af-master", "box");
 const dobaj = packageFor("ドバジ", "dobaj", "angled-box");
+// 右下に影が焼き込まれていないドバジの箱。影を隠す切り抜き（loading.css）を使うと、箱の角が欠ける。
+const dobajClean = (...args) => ({ ...dobaj(...args), clean: true });
 const afsahr = packageFor("アフサール", "afsahr", "box");
 const forcefect = packageFor("フォースフェクタ", "forcefect", "tin");
 const fuwari = packageFor("フワリ", "fuwari", "pouch");
@@ -81,6 +83,12 @@ export const LOADING_FLAVORS = [
   ah("chocolate", "チョコレート",
     "甘さの奥に、カカオのほろ苦さ。",
     "ビスケットと重なると焼き菓子風に。"),
+  ah("chamomile", "カモミール",
+    "林檎に似た、やわらかな甘さ。",
+    "ほかの香りを穏やかに落ち着ける。"),
+  ah("geki_mint", "激ミント",
+    "ほのかな甘さのあと、",
+    "いちばん強い清涼感が鼻まで抜ける。"),
 
   dobaj("cola", "コーラ",
     "炭酸がなくても、香りはコーラ。",
@@ -88,7 +96,7 @@ export const LOADING_FLAVORS = [
   dobaj("cassis", "カシス",
     "カシスは、フランス語で黒すぐり。",
     "濃い甘みを紅茶の渋みで締める人も。"),
-  dobaj("white_musk", "ホワイトムスク",
+  dobajClean("white_musk", "ホワイトムスク",
     "白い花を思わせる、やわらかな香り。",
     "煙が消えたあとも、かすかに残ります。"),
   dobaj("dragonfruit", "ドラゴンフルーツ",
@@ -133,6 +141,9 @@ export const LOADING_FLAVORS = [
   dobaj("biscuit", "ビスケット",
     "焼けた小麦に、じゅわっとバター。",
     "紅茶に合わせると香ばしさが際立つ。"),
+  dobajClean("flower_mix", "フラワーミックス",
+    "薔薇や茉莉花を束ねたような、",
+    "甘く濃い花の香りが長く残る。"),
 
   afsahr("raspberry", "ラズベリー",
     "ラズベリーは木苺の仲間。",
@@ -170,6 +181,15 @@ export const LOADING_FLAVORS = [
   afsahr("spring_water", "スプリングウォーター",
     "英語で「湧き水」を意味する名前。",
     "香水のように華やかで、後味は爽やか。"),
+  afsahr("panrazna", "パンラズナ",
+    "キンマの葉の、青い香り。",
+    "甘いスパイスと涼しさが重なる。"),
+  afsahr("pomegranate", "ザクロ",
+    "赤い粒をつぶしたような、",
+    "甘酸っぱさに、かすかな渋み。"),
+  afsahr("dubai_chocolate", "ドバイチョコ",
+    "厚いチョコの中のピスタチオ。",
+    "細い焼き生地の香ばしさも。"),
 
   forcefect("peppermint_shake", "ペパーミントシェーク",
     "ミントの冷たさにミルクのような甘み。",
@@ -183,6 +203,12 @@ export const LOADING_FLAVORS = [
   forcefect("mountain_mist", "マウンテンミスト",
     "レモンの酸味に、ライムの青い香り。",
     "じっくり熱を入れると二口目まで香る。"),
+  forcefect("dulce", "ドゥルセ",
+    "ミルクを煮詰めた、とろりとした甘さ。",
+    "キャラメルより、苦みが少ない。"),
+  forcefect("blue_haven", "ブルーヘイヴン",
+    "完熟ブルーベリーの、濃い甘さ。",
+    "酸味は少なく、なめらかに残る。"),
 
   fuwari("white_gummy_bear", "しろくまグミ",
     "白いくまのグミを思わせる甘さ。",
@@ -193,4 +219,7 @@ export const LOADING_FLAVORS = [
   fuwari("pistachio", "ピスタチオ",
     "殻を割ると香る、あの青いナッツ。",
     "蜂蜜とビスケットで、焼き菓子風に。"),
+  fuwari("lemongrass", "レモングラス",
+    "レモンに似た、青い草の香り。",
+    "奥から、かすかな生姜の刺激も。"),
 ];

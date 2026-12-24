@@ -98,7 +98,7 @@ await suite('flavor-mastery',async check=>{
   assert.match(await image.getAttribute('src'),/\/img\/shop\/afsahr\/spring_water\.webp$/);
   await row.screenshot({path:`.codex/artifacts/remake-browser/spring-water-product-${touch?'touch':'pc'}.png`});
   await page.locator('[data-test="buy-spring_water"]').click();await page.locator('[data-test="shop-checkout"]').click();
-  assert.deepEqual(await page.evaluate(()=>({stock:SW.core.state.flavorStock.spring_water,money:SW.core.state.money})),{stock:50,money:30000 - 1750}); // 初期所持金から商品の代金を引く。
+  assert.deepEqual(await page.evaluate(()=>({stock:SW.core.state.flavorStock.spring_water,money:SW.core.state.money})),{stock:50,money:30000 - 1700}); // 初期所持金から商品の代金を引く。
   await page.locator('[data-test="shop-leave"]').click();
   const result=await page.evaluate(async()=>{
    const vn=await import('./js/vn/engine.js');vn.vnTest.turbo=true;

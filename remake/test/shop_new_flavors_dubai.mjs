@@ -12,7 +12,7 @@ const flavors = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', im
 DB.flavorById = Object.fromEntries(flavors.map(f => [f.id, f]));
 DB.recipes = [];
 const { SHOP_FLAVORS, DUBAI_FLAVORS, releasedFlavor } = await import('../js/daily/shop.js');
-const { WIDEHANGA_FLAVORS, TOKYO_FLAVORS, DUBAI_SHOP_NAME } = await import('../js/daily/shop-catalogs.js');
+const { WIDEHANGA_FLAVORS, TOKYO_FLAVORS, DUBAI_LOCAL_FLAVORS, DUBAI_SHOP_NAME } = await import('../js/daily/shop-catalogs.js');
 const { isTournamentFlavorLegal } = await import('../js/craft/steps.js');
 
 // 発売章: みんとの新作の材料は第1章、柚ヶ谷の新入荷は第2章、東京の新入荷は第3章。
@@ -35,9 +35,14 @@ for (const [list, chapter] of [[SHOP_FLAVORS.filter(id => !(id in RELEASE)), 1],
   for (const id of list) assert(releasedFlavor(id, chapter), `${id} は第${chapter}章の店頭に残る`);
 }
 
-// ドバイ店: 日本の各店で扱ってきた葉を全部、重複なしで。第4章では全品が発売済み。
+// ドバイ店: 現地で初めて買える葉と、日本の各店で扱ってきた葉を全部、重複なしで。第4章では全品が発売済み。
 assert.equal(DUBAI_SHOP_NAME, 'Dr.fookah ドバイ店');
-const everyShop = new Set([...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS]);
+const japanShops = new Set([...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS]);
+for (const id of DUBAI_LOCAL_FLAVORS) {
+  assert(!japanShops.has(id), `${id} は日本の店に並ばない`);
+  assert.equal(releasedFlavor(id, 3), false, `${id} は第3章まで買えない`);
+}
+const everyShop = new Set([...DUBAI_LOCAL_FLAVORS, ...japanShops]);
 assert(SHOP_FLAVORS.includes('strawberry') && WIDEHANGA_FLAVORS.includes('strawberry'), '市販のAH苺は地元と柚ヶ谷で買える');
 for (const id of ['afsahr_strawberry', 'dobaj_double_apple', 'absal_double_apple', 'dobaj_mint', 'absal_mint']) {
   assert(!everyShop.has(id) && !DUBAI_FLAVORS.includes(id), `${id} はどの店にも並ばない`);
