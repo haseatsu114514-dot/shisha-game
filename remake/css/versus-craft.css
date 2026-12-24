@@ -610,29 +610,121 @@
   background-color: #ff8e7a;
   box-shadow: none;
 }
-.vtc-dodge-layouts { padding-block: 0; }
-.vtc-dodge-layouts button {
-  font-size: max(11px, calc(1.42 * var(--u)));
-  min-width: max(64px, calc(8 * var(--u)));
+/* スティックと2つのキーを実際の配置と同じ向きで見せる。 */
+.vtc-dodge-layouts {
+  padding: 0;
+  gap: 2px;
+  border: 0;
+  border-radius: .55em;
+  background: #281b3a;
+  box-shadow: inset 0 0 0 1px #a379b0;
 }
+.vtc-dodge-layouts button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  min-width: max(74px, calc(10.5 * var(--u)));
+  padding: 0 .5em;
+  border-radius: .42em;
+  color: #e4d8f2;
+  font-size: max(12px, calc(1.5 * var(--u)));
+}
+.vtc-dodge-layouts button::before {
+  content: "";
+  width: 1.23em;
+  height: 1em;
+  background:
+    radial-gradient(circle at 30% 50%, currentColor 28%, transparent 31%),
+    radial-gradient(circle at 81% 26%, currentColor 12%, transparent 15%),
+    radial-gradient(circle at 81% 74%, currentColor 12%, transparent 15%);
+}
+.vtc-dodge-layouts [data-layout="mirror"]::before { transform: scaleX(-1); }
+.vtc[data-step="dodge"] .vtc-dodge-input .vtc-dodge-layouts button[aria-pressed="true"] {
+  color: #2d173a;
+  background: linear-gradient(#ffe3a1, #ffc466);
+  box-shadow: inset 0 -2px #da8c40;
+}
+
+/* 精密のオン表示は照準を避け、スティック側の肩に置く。 */
+.vtc-dodge-input .dodge-precision .refresh-copy { font-size: max(13px, calc(1.58 * var(--u))); }
+.vtc-dodge-input .dodge-precision .precision-state {
+  inset: 8% 75% auto auto;
+  padding: .16em .44em .21em;
+  border-radius: .36em;
+  white-space: nowrap;
+  font-size: max(11px, calc(1.34 * var(--u)));
+}
+.vtc-dodge-input[data-layout="mirror"] .dodge-precision .precision-state { left: 75%; right: auto; }
 .vtc-dodge-input .dodge-refresh .refresh-copy {
-  font-size: max(9px, calc(1.24 * var(--u)));
+  font-size: max(12px, calc(1.3 * var(--u)));
+  white-space: nowrap;
+}
+@container vtshell (width < 340px) {
+  .vtc-dodge-input .dodge-refresh .refresh-copy {
+    top: 68%;
+    right: 2%;
+    padding: .19em .36em;
+    background: #10212a;
+    box-shadow: inset 0 0 0 1px #6a938d;
+    border-radius: .28em;
+    letter-spacing: -.06em;
+  }
+  .vtc-dodge-input[data-layout="mirror"] .dodge-refresh .refresh-copy { left: 2%; right: auto; }
+  .vtc-dodge-input .dodge-precision .vtc-dodge-icon svg { top: 35%; width: 41%; }
 }
 .vtc[data-step="dodge"] .vtc-help {
   width: max(38px, calc(4.8 * var(--u)));
   height: calc(4.2 * var(--u));
   bottom: calc(var(--dodge-end) - 4.7 * var(--u));
   font-size: max(14px, calc(1.8 * var(--u)));
-  border-radius: 3em;
+  border-radius: .42em;
 }
 /* 縦が短い時も盤や精密ボタンにかからない幅で押下領域を取る。 */
 .vtc[data-step="dodge"] .vtc-help::after,
 .vtc-dodge-layouts button::after {
   content: "";
   position: absolute;
-  inset: -.4em 0;
+  inset: calc(-.37 * var(--u)) 0;
 }
-.vtc-dodge-layouts button { position: relative; }
+
+/* 終了時は2つの時計を外し、心境と被弾数を残す。使い終わった操作盤の位置で内訳を読む。 */
+.vtc[data-step="dodge"][data-verdict] :is(.sv-dodge-time, .sv-steam-clock, .vtc-body) { display: none; }
+.vtc[data-step="dodge"][data-verdict] .vtc-dodge-status { grid-template-columns: 60% 40%; }
+.vtc[data-step="dodge"][data-verdict] .sv-dodge-face::before { background-size: 102% auto, 4px 4px, 100% 100%; }
+.vtc[data-step="dodge"][data-verdict] .vtc-dodge-arena .dodge { opacity: .76; }
+.vtc[data-step="dodge"][data-verdict] .vtc-dodge-arena .dodge::before { display: none; }
+.vtc[data-step="dodge"][data-verdict] .dodge-world-layers { --focus-y: 52%; }
+.vtc[data-step="dodge"][data-verdict] .dodge-hajime-bg { opacity: .75; }
+.vtc[data-step="dodge"][data-verdict] .vtc-dodge-outcome {
+  top: 84%;
+  height: auto;
+  aspect-ratio: auto;
+  max-width: none;
+  background: none;
+  text-shadow: 0 1px 4px #000;
+  font-size: max(22px, calc(3.8 * var(--u)));
+}
+.vtc[data-step="dodge"] .vtc-result[data-report="steam"] {
+  bottom: calc(var(--low) + var(--safe-b) + 1.8 * var(--u));
+}
+.vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-score-value { font-size: clamp(41px, calc(8 * var(--u)), 88px); }
+.vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-card { gap: calc(1.5 * var(--u)); }
+.vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-stats {
+  grid-row: 3;
+  padding-block: max(9px, calc(1.6 * var(--u)));
+  border-block: 1px solid #5f427b;
+  background: #241630;
+}
+.vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-stats > div {
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  gap: .6em;
+}
+.vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-stats > div + div { border-left: 1px solid #9165aa; }
+.vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-stats dd { font-size: max(20px, calc(2.8 * var(--u))); color: #ffdf86; }
 
 /* 吸い出し。回数は工程の横、吸う・提供は同じ高さに固定。2行の案内も操作に重ねない。 */
 .vtc[data-step="pull"]:not([data-result]) {
