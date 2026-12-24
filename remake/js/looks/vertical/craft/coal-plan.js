@@ -13,7 +13,7 @@ function coalPlan() {
   ctrl.classList.add("vtc-coal-plan");
   const choices = el("div.vtc-coal-choices", { role: "group", "aria-label": "焼く炭の数" });
   let panel, step, charcoal, count = 3;
-  const confirm = el("button", { type: "button", text: "焼く", disabled: true,
+  const confirm = el("button.vtc-cta", { type: "button", text: "焼く", disabled: true,
     dataset: { test: "vt-coal-confirm" }, onclick: () => {
       if (step && panel.isConnected && panel.craftStep === step && !panel.closest("[inert]")) step.select(step.preview);
     } });
