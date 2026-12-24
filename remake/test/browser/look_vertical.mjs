@@ -6233,7 +6233,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await countdown.waitFor();
     const rect = await countdown.boundingBox(), viewport = page.viewportSize();
     assert(Math.abs(rect.x + rect.width / 2 - viewport.width / 2) < 1);
-    assert(Math.abs(rect.y + rect.height / 2 - viewport.height / 2) < 1);
+    assert(Math.abs(rect.y + rect.height / 2 - viewport.height * 0.7) < 1);
     // 説明中の仮の炭が消え、本編の炭を写したコンロに火が入るまで待つ。
     await page.locator(".vtc-stove.on .vtc-coal").first().waitFor({ timeout: 15000 });
     await assertStageParked(page);

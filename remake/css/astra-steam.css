@@ -14,9 +14,6 @@
   inset: var(--astra-top) calc(1.2 * var(--u)) var(--u);
   overflow: visible;
 }
-.vtc[data-step="dodge"] .vtc-count {
-  top: calc((var(--astra-top) + 100% - var(--astra-end)) / 2 - 3.25 * var(--u));
-}
 
 /* 残り時間は本編の時計の文字を読みやすい書体で表示する。 */
 .vtc[data-step="dodge"] .astra-status {

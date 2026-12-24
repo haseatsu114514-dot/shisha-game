@@ -1262,7 +1262,7 @@ await suite("tonari-floor", async (check) => {
     // 推し（ダブルアップル）の入った一台を、たまたま出すと、その人の喜ぶ一言で返ってくる（#5048）
     await api((a) => { a.state().hand[0] = "applemint"; a.act({ type: "order", tableId: 3, mix: "applemint" }); });
     await page.evaluate(() => C.until("s.tables[2].phase === 'enjoy'", [3]));
-    assert.deepEqual(await api((a) => { const x = a.state().tables[2]; return [x.grade, x.line]; }), ["best", "……林檎だ。宇宙が、ここにある"]);
+    assert.deepEqual(await api((a) => { const x = a.state().tables[2]; return [x.grade, x.line]; }), ["best", "……ダブルアップルだ。宇宙が、ここにある"]);
     // 炭が尽きても、慣れている来店客からは炭の頼みが来ない。水の頼みと個別台詞は出る
     await api((a) => {
       const s = a.state(), table = s.tables[2];

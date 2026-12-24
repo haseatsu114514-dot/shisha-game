@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja" data-look="vertical">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="suien-build" content="dev" data-built="">
+  <meta name="theme-color" content="#091220">
+  <title>シーシャミックス診断｜水煙前線</title>
+  <meta name="description" content="お店で何を頼むか迷ったら。シーシャ屋での過ごし方や日常の選択から、今夜の気分と好みに合うミックスを3つ提案します。">
+  <meta property="og:title" content="シーシャミックス診断｜水煙前線">
+  <meta property="og:description" content="10問で、今日の気分に合うミックスを3つ提案。お店で見せられる注文メモ付き。">
+  <meta property="og:image" content="https://haseatsu114514-dot.github.io/shisha-game/remake/img/shop/flavors.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://haseatsu114514-dot.github.io/shisha-game/remake/mix-quiz.html">
+  <link rel="icon" href="favicon-32.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/flavor-quiz.css">
+  <link rel="stylesheet" href="css/mix-quiz.css">
+</head>
+<body>
+  <main>
+    <section id="quiz">
+      <div class="lounge">
+        <div class="banner">
+          <a class="game-logo" href="../promo/" target="_blank" rel="noopener noreferrer" aria-label="水煙前線の公式サイトを開く">
+            <img src="../promo/img/logo-s.webp" alt="水煙前線 -EN:CODE-" width="640" height="213">
+          </a>
+          <h1><span>シーシャ</span>ミックス<b>診断</b></h1>
+        </div>
+      </div>
+      <p id="lead">10問で、今夜の気分に合うミックスを3つ。</p>
+      <div class="meter">
+        <span id="count"></span>
+        <div id="steps" aria-hidden="true"></div>
+      </div>
+      <h2 id="ask" tabindex="-1" aria-describedby="count lead">読み込み中…</h2>
+      <div id="options"></div>
+      <button id="back" hidden>ひとつ戻る</button>
+      <noscript>診断にはJavaScriptが必要です。</noscript>
+    </section>
+    <section id="result" hidden>
+      <p class="kicker">シーシャミックス診断</p>
+      <h2 tabindex="-1"></h2>
+      <p id="evidence"></p>
+      <p id="thought"></p>
+      <h3>今夜のおすすめ3選</h3>
+      <p id="summary"></p>
+      <p class="guide">選ぶとお店で見せる注文メモが開きます。</p>
+      <div id="mixes"></div>
+      <nav>
+        <button id="change">ひとつ戻る</button>
+        <button id="again">はじめから診断する</button>
+      </nav>
+      <a href="flavor-quiz.html">あなたをフレーバーに例えるなら？ ›</a>
+    </section>
+    <section id="order" hidden>
+      <p class="kicker">お店で見せる注文メモ</p>
+      <div id="picture"></div>
+      <h2 tabindex="-1"></h2>
+      <div id="recipe"></div>
+      <p id="request"></p>
+      <p class="guide">配合は目安です。お店にある銘柄に合わせて<br>スタッフの方とご相談ください。</p>
+      <button class="primary" id="copy">注文メモをコピー</button>
+      <p id="status" role="status"></p>
+      <textarea id="manual" aria-label="コピー用の注文メモ" rows="4" readonly hidden></textarea>
+      <button id="compare">3つの候補に戻る</button>
+    </section>
+    <p class="notice">この診断は20歳以上の方が対象です。</p>
+  </main>
+  <script src="js/page-boot.js" data-page="js/mix-quiz/page.js"></script>
+</body>
+</html>

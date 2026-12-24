@@ -11,6 +11,14 @@ const coalWindow = {
   flare_amaburst: "ellipse(3.7% 1.5% at 48% 32.6%)",
 };
 
+// 着色済みの器に同じ画像の炭だけを重ねる。席の照明は両方に残す。
+function glowingCoals(image, clipPath) {
+  image.style.filter = "";
+  image.style.clipPath = clipPath;
+  image.style.maskImage = "linear-gradient(transparent 10%, black 20%)";
+  return image;
+}
+
 function component(type, cs) {
   const part = servedPart(type, cs.equip);
   const { filter, scale, rise } = part;
@@ -32,13 +40,7 @@ function component(type, cs) {
 async function loadDetail(name, bowl, hms, photo) {
   const tray = el("img.vtc-serve-tray", { src: servedArt("tray_" + name), alt: "", draggable: "false" });
   const layers = [tray, bowl.detail(), hms.detail()];
-  if (hms.coals) {
-    const coals = hms.detail();
-    coals.style.filter = "";
-    coals.style.clipPath = hms.coals;
-    coals.style.maskImage = "linear-gradient(transparent 10%, black 20%)";
-    layers.push(coals);
-  }
+  if (hms.coals) layers.push(glowingCoals(hms.detail(), hms.coals));
   try {
     await Promise.all(layers.map(layer => layer.decode()));
   } catch {
@@ -88,8 +90,12 @@ export function swapGear(name, cs) {
   // 絵の形で抜いた面を重ね、暗い席の影と明かり（左奥の紫・炭入れの橙）を道具に当てる
   const image = (cls, art, tint = "") => {
     const src = servedArt(art), style = { maskImage: `url("${src}")`, webkitMaskImage: `url("${src}")` };
+    // 炭が画像に入っているのは戻したリッドだけ。取り外した蓋や空の筒には重ねない。
+    const coals = sleeve && art === closed && tint && coalWindow[hms.art];
     return el("span.vtc-care-part." + cls, [
-      el("img", { src, alt: "", draggable: "false", style: tint ? { "--tint": tint } : {} }), el("i.shade", { style }), el("i.light", { style }),
+      el("img", { src, alt: "", draggable: "false", style: tint ? { "--tint": tint } : {} }),
+      coals ? glowingCoals(el("img", { src, alt: "", draggable: "false" }), coals) : null,
+      el("i.shade", { style }), el("i.light", { style }),
     ]);
   };
   const { rim, mouth } = bed;

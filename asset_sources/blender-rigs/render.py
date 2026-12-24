@@ -364,7 +364,7 @@ def bottle(style, h, tint, metal, dark, accent, *, open_mouth=False):
         if style == "wood":
             for z, r in [(2.6, 10), (3.3, 10.3), (4.12, 10.32)]:
                 rim(z, r, 0.16, foot)
-        if not clear:
+        if not clear and style != "series":
             # Twisted gold threads follow the ribs from the heel to the neck.
             for j in range(8):
                 a = tau * j / 8

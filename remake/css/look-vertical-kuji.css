@@ -932,9 +932,11 @@
 }
 .vt-sheet-pane .s-kuji-skin.s-is-next { border-color: #ffda74; background: #623249; color: #ffe493; }
 .vt-sheet-pane .s-kuji-skin-art svg { width: 100%; filter: drop-shadow(1px 2px 1px #1d0a28); }
+.vt-sheet-pane .s-kuji-skin-backdrop { grid-column: 1 / -1; text-align: center; }
 .vt-sheet-pane .s-kuji-first-s .s-kuji-ramune-art { width: 3.8em; height: 3.4em; object-fit: contain; }
 .vt-sheet-pane :is(.s-kuji-ramune-copy, .s-kuji-skin-copy) { gap: .15em; line-height: 1.4; }
-.vt-sheet-pane :is(.s-kuji-ramune-copy, .s-kuji-skin-copy) > :last-child {
+.vt-sheet-pane :is(.s-kuji-ramune-copy, .s-kuji-skin-copy) > :last-child,
+.vt-sheet-pane .s-kuji-skin-backdrop {
   font-weight: 600;
   font-size: max(11px, 1.26 * var(--u));
   color: #fff6e4;

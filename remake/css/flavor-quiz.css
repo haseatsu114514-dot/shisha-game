@@ -22,6 +22,7 @@ html, body {
   color: var(--cream);
 }
 body {
+  position: relative;
   container-type: normal;
   text-align: center;
   min-height: 100svh;
@@ -41,10 +42,12 @@ body {
 main {
   width: min(100%, 480px);
   margin: auto;
-  padding: 0 var(--gutter) max(18px, env(safe-area-inset-bottom));
+  padding: 0 var(--gutter) calc(24px + env(safe-area-inset-bottom));
   min-height: 100svh;
   background: linear-gradient(180deg, var(--night) 49%, #0e1c31 79%, #0a1423);
 }
+/* 短い画面でも公開版の名札が診断や年齢の案内に重ならないよう、ページ末尾に置く。 */
+#build-tag { position: absolute !important; }
 [hidden] { display: none !important; }
 p, h1, h2, h3 { margin: 0; }
 h1, h2, h3 { font: 700 24px/1.48 var(--oracle); text-wrap: balance; }
@@ -182,6 +185,7 @@ h1 em::after { transform: scaleX(-1); }
 .deck img { object-fit: contain; }
 .credit, .notice, .share-hint { font-size: 12px; font-weight: 700; line-height: 1.6; color: #bacada; }
 .notice { margin-top: 6px; }
+.mix-link { color: var(--gold-hi); font-size: 14px; }
 body:has(#question:not([hidden])) .notice { display: none; }
 .share-hint { margin-top: 10px; text-wrap: balance; }
 

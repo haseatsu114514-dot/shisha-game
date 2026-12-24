@@ -5,6 +5,7 @@
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { STAT_KEYS, cleanCoalStock, cleanRamuneStock } from "./state.js";
 import { SUMI_RIG } from "./home-rig-pick.js";
+import { rememberRigFinish } from "./tool-skins.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
 const clone = (v) => structuredClone(v);
@@ -573,7 +574,7 @@ export const FLAG_EXACT_RULES = [
   ["_intro_salaryman", "person"], // 鉄仮面さんの登場カットイン。第1章の講座の後の通り名の場面を流すか（chapters/ch1.js・#4716 OPF06）
   ["_kuji_seen", "ui"],
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
-  ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色、B賞と交流のマウスピースの所持・選択。
+  ["_kuji_tool_skins", "unlock"], // 台の外観、ホース・トングの色、B賞と交流のマウスピースの所持・選択。
   ["_kuji_handle_skin", "unlock"], // ラストワンのハンドルスキンの所持・選択。
   ["_kuji_last_one_retro_v1", "unlock"], // 黒宵スキンの遡及付与を一度だけにする印。周回で消えると降格賞品が別入手経路になる。
   ["_kumicho_sento_introduced", "person"],
@@ -1028,5 +1029,7 @@ export function buildCarryPackage(s) {
   data.flags = Object.fromEntries(Object.entries(s?.flags ?? {})
     .filter(([name, v]) => !!v && flagVerdict(name) === "carry")
     .map(([name, v]) => [name, clone(v)]));
+  // 装備を引き継がない場合や限定台も、解放した外観は残す。元の所持品・flags は変更しない。
+  for (const id of Array.isArray(s?.owned) ? s.owned : []) rememberRigFinish(data.flags, id);
   return data;
 }

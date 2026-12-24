@@ -4,7 +4,7 @@ hmd-amaboost-onBowl, coal-inHmd-glow の各01。縮尺は stand-russian-03。
 人物　なし
 場面　提供直前の完成品
 台　　render.py と同じ。ハガルの口は受け皿から標準9.16cm、80beatは10.46cm
-HMD　 タヌキッシュ系はオーナー提供写真に合わせた深い筒と下向きの平たい把手。ロートスは鋳肌と羽根穴、アマバーストは炎形の通気口3つと炎形の取手2つ
+HMD　 タヌキッシュ系はアルミを巻いた器にかぶせる深い筒に巻き縁と葉形の穴。ロートス系は六弁の鋳造蓋と花びら形の穴。シリコンには直載せ。アマバーストは炎形の通気口3つと炎形の取手2つ
 炭　　各ヒーマネ内の灰をまとった炭3個（開いたリッドは4個置きも描く）。隙間だけ赤熱。煙・炎なし
 ホース 本体の右ポートから奥を回り手前のハンドルへ（台の層）
 吸い口 チップなし
@@ -19,7 +19,7 @@ from pathlib import Path
 import bpy
 from burst import dome
 from mathutils import Matrix
-from render import band, cable, finish, mesh, mount, rgb, rim
+from render import band, cable, finish, mount, rgb, rim
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hagal-bases"))
 parts = import_module("build-heat-management")
@@ -216,21 +216,9 @@ def handle(metal, dark):
                         .095, bpy.context.collection, metal, a)
     for side in (-1, 1):
         mount(band(0, .115, .08, metal, "鋲"), at(4.75, .749*side, 1.68), (cos(a), sin(a), 0))
-    profile = [(4.55,.56,.28,2.05),(4.84,.69,.33,2.05),(5.21,.76,.37,2.04),(6.06,.79,.37,1.97),
-               (7.2,.71,.29,1.89),(8.47,.59,.20,1.86),(9.19,.51,.18,1.91),(9.64,.46,.19,2.05),
-               (9.97,.41,.17,2.17),(10.18,.36,.12,2.18),(10.26,.30,.05,2.13)]
-    verts, faces = [], []
-    n = 32
-    for i, (r, w, thickness, z) in enumerate(profile):
-        for j in range(n):
-            angle = tau * j / n
-            verts.append(at(r, 1.21*w*cos(angle), z + thickness*sin(angle)))
-            if i:
-                p = (i - 1)*n + j
-                q = (i - 1)*n + (j + 1) % n
-                faces.append((p, q, q+n, p+n))
-    faces.extend([tuple(reversed(range(n))), tuple(range(len(verts)-n, len(verts)))])
-    mesh("耐熱ゴムの平たい持ち手", verts, faces, dark)
+    tab = parts.tail_grip("耐熱ゴムの平たい持ち手", bpy.context.collection, dark,
+                          root=4.55, length=5.71, z=2.05, span=.94, depth=.38)
+    tab.rotation_euler.z = a
 
 
 def sleeve(name, metal, trim):
@@ -240,20 +228,16 @@ def sleeve(name, metal, trim):
         (.01,.04),(4.35,.04),(4.40,-.04),(4.40,-2.87),(4.42,-3.01),(4.49,-3.08),
         (4.57,-3.08),(4.635,-3.02),(4.64,-2.94),(4.59,-2.86),(4.56,-2.78),
         (4.56,-2.46),(4.53,-2.39),(4.53,-2.29),(4.56,-2.25),
-        (4.56,3.61),(4.56,5.65),(4.55,5.73),(4.50,5.79),(4.42,5.79),(4.37,5.75),
+        (4.56,-.43),(4.50,-.37),(4.50,-.29),(4.56,-.23),
+        (4.56,3.61),(4.56,5.45),(4.70,5.55),(4.74,5.65),(4.68,5.75),
+        (4.57,5.79),(4.42,5.79),(4.37,5.75),
         (4.36,5.66),(4.36,3.61),(4.36,.38),(4.30,.26),(.01,.26),
     ], bpy.context.collection, metal)
     for v in shell.data.vertices:
         x, y, z = v.co
         if z > 5:
             v.co.z += -.236*x + .072*y
-    holes = []
-    for row, z in enumerate((.58, 1.53, 2.48)):
-        for j in range(25):
-            a = (j + .5 * (row % 2)) * tau/25 - pi/2
-            if row and (abs(cos(a)) < .24 and sin(a) < 0 or cos(a + .64) > .968):
-                continue
-            holes.append(((4.46*cos(a), 4.46*sin(a), z), (cos(a), sin(a), 0), .86, .155, .155))
+    holes = parts.tanukish_side_vents(4.46, 1.69, -pi/2, bracket=-.64)
     parts.perforate(shell, bpy.context.collection, holes)
     parts.darken_inner_wall(shell)
     rim(-2.35, 4.526, .045, trim)
@@ -263,11 +247,8 @@ def sleeve(name, metal, trim):
     rubber = parts.material("使い込んだゴム", (.016,.015,.02), .025, .69, .054)
     handle(metal, rubber)
     if name == "crown_lid":
-        def emblem(points, width):
+        for points, width in parts.CROWN_EMBLEM:
             cable("冠の刻印", [(4.573*sin(x/4.56), -4.573*cos(x/4.56), 1.93+z) for x, z in points], width, trim)
-        emblem([(-.87,.47),(-.38,.18),(0,.88),(.38,.18),(.87,.47),(.54,-.44),(-.54,-.44),(-.87,.47)], .058)
-        emblem([(-.49,-.65),(.49,-.65)], .05)
-        emblem([(0,.22),(.14,-.06),(0,-.29),(-.14,-.06),(0,.22)], .037)
     else:
         parts.tanuki_mark(bpy.context.collection)
         for ob in bpy.context.scene.objects:

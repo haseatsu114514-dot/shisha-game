@@ -48,6 +48,12 @@ try {
     assert(apart(openBox, saveBox) && apart(openBox, nextBox), `${name}: card button does not cover save/next`);
     await page.screenshot({ path: `${shots}/flavor-card-result-${name}.png` });
 
+    // 小窓を開く時点で端末の共有機能の有無からボタンを決める。
+    await page.evaluate(() => {
+      window.shared = [];
+      navigator.canShare = data => Array.isArray(data.files) && data.files[0] instanceof File;
+      navigator.share = async data => { window.shared.push({ type: data.files[0].type, name: data.files[0].name, size: data.files[0].size, text: data.text }); };
+    });
     await open.click();
     await page.locator('[data-test="flavor-card"], [data-test="sheet-flavor-card"]').first().waitFor({ state: "attached", timeout: 15000 });
     await page.waitForTimeout(300);
@@ -75,11 +81,6 @@ try {
     await fc("status").filter({ hasText: "画像のダウンロードを開始しました" }).waitFor();
 
     // 本命: Web Share API に画像ファイルと共有文を渡す。
-    await page.evaluate(() => {
-      window.shared = [];
-      navigator.canShare = data => Array.isArray(data.files) && data.files[0] instanceof File;
-      navigator.share = async data => { window.shared.push({ type: data.files[0].type, name: data.files[0].name, size: data.files[0].size, text: data.text }); };
-    });
     await fc("share").first().click();
     await page.waitForFunction(() => window.shared.length === 1);
     const shared = await page.evaluate(() => window.shared[0]);

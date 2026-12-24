@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-24 11:42 UTC",
+ "generated": "2026-12-24 12:46 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -3200,7 +3200,7 @@
   ],
   "lotos_hagal_set.png": [
    0.207,
-   0.0599,
+   0.0625,
    0.8112,
    0.8906,
    1.0
@@ -3269,8 +3269,8 @@
    1.2496
   ],
   "tanukish_lid_set.png": [
-   0.207,
-   0.0378,
+   0.2044,
+   0.0312,
    0.8542,
    0.8828,
    1.0
