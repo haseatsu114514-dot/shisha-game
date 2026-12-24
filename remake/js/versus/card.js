@@ -7,6 +7,9 @@ import { FINAL, RIVALS, FLAVORS } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
 import { DESIGNS, prepareCard, printCard } from "./card-art.js";
 
+const mark = path => el("span", { "aria-hidden": "true",
+  html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
+
 export async function showCard(progress, onRestart, sound = () => {}) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
@@ -15,17 +18,18 @@ export async function showCard(progress, onRestart, sound = () => {}) {
   const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join(" → ");
   const canvas = el("canvas", { width: 1080, height: 1080, role: "img",
     "aria-label": "全員撃破　" + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
-  const message = "左から撃破順。絵柄を選んで保存しよう";
+  const message = "左から撃破順";
   const status = el("p", { role: "status", text: message });
   const section = el("section.sv-card", [
-    el("header", [el("h1", "全員撃破！"), el("div", [el("small", "CLEAR TIME"), el("b", time)])]),
+    el("header", [el("h1", [mark("M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 15v5m-4 0h8"), "全員撃破！"]),
+      el("div", [el("small", "CLEAR TIME"), el("b", { text: time, style: { "--digits": time.length } })])]),
   ]);
-  const restart = el("button.sv-card-reset", { type: "button", text: "最初から遊ぶ", onclick: () => {
+  const restart = el("button.sv-card-reset", { type: "button", onclick: () => {
     sound("cursor");
     for (const item of section.children) item.inert = true;
     section.append(confirm);
     back.focus({ preventScroll: true });
-  } });
+  } }, [mark("M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"), "最初から遊ぶ"]);
   const back = el("button.sv-back", { type: "button", text: "戻る", onclick: () => {
     confirm.remove();
     for (const item of section.children) item.inert = false;
@@ -34,7 +38,10 @@ export async function showCard(progress, onRestart, sound = () => {}) {
   const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true",
     onkeydown: event => { if (event.key === "Escape") back.click(); } }, [
     el("p", "今のカードを消して、最初から遊びますか？"),
-    el("button.sv-go", { type: "button", text: "最初から遊ぶ", onclick: onRestart }), back,
+    el("button.sv-go", { type: "button", text: "最初から遊ぶ", onclick: () => {
+      confirm.inert = true; // 保存が終わるまで、周回を重ねて開始しない。
+      onRestart();
+    } }), back,
   ]);
   const selector = el("div.sv-designs", { role: "group", "aria-label": "フレーバーカードの絵柄" });
   try {
@@ -58,36 +65,53 @@ export async function showCard(progress, onRestart, sound = () => {}) {
     return section;
   }
 
-  const save = el("button.sv-back", { type: "button", text: "画像を保存" });
-  const share = el("button.sv-go", { type: "button", text: "Xに投稿" });
+  const save = el("button.sv-back", { type: "button" }, [mark("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"), "画像を保存"]);
+  const share = el("button.sv-go", { type: "button" }, [mark("M12 15V3M7 8l5-5 5 5M6 12H4v9h16v-9h-2"), "Xに投稿"]);
   const text = buildShareText({
     lead: ["全員撃破！" + (progress.elapsedMs == null ? "" : "　クリアタイム " + time), order,
       "勝利の一台は " + summary].join("\n"),
     hashtag: "#水煙VS", url: new URL("versus.html", SHARE_GAME_URL).href,
   });
+  // 画像しか渡せない端末でも、共有前に本文を用意できる。操作なしにクリップボードを上書きしない。
+  const copy = el("button.sv-copy", { type: "button", onclick: async () => {
+    sound("cursor");
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = "投稿文をコピーしました";
+    } catch {
+      const body = el("textarea", { readonly: true, rows: 1, "aria-label": "投稿文", text });
+      status.replaceChildren("選択してコピー", body);
+      body.focus({ preventScroll: true });
+      body.select();
+    }
+  } }, [mark("M8 8h12v13H8zM4 16V3h12"), "投稿文をコピー"]);
   async function exportCard(post) {
     sound("confirm");
-    share.disabled = save.disabled = restart.disabled = true;
+    share.disabled = save.disabled = copy.disabled = restart.disabled = true;
     selector.inert = true;
     try {
       const options = { filename: exportFilename("suien-vs"), text };
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
       if (result.method === "download") status.textContent = IMAGE_DOWNLOAD_STARTED;
+      if (result.method === "web-share") {
+        status.textContent = result.withText ? message : "共有は画像のみ。投稿文は下からコピー";
+      }
       if (result.method === "fallback") {
-        status.textContent = "保存した画像を投稿に添付してください";
+        status.textContent = "保存した画像を添付";
         if (!result.popupOpened) status.append(el("a", {
-          href: result.intentUrl, target: "_blank", rel: "noopener noreferrer", text: "投稿画面を開く",
+          href: result.intentUrl, target: "_blank", rel: "noopener noreferrer", text: "Xで開く",
         }));
       }
     } catch {
       status.textContent = "画像を書き出せませんでした。もう一度お試しください";
     } finally {
-      share.disabled = save.disabled = restart.disabled = false;
+      share.disabled = save.disabled = copy.disabled = restart.disabled = false;
       selector.inert = false;
     }
   }
   save.onclick = () => exportCard(false);
   share.onclick = () => exportCard(true);
-  section.append(el("div.sv-preview", [canvas]), selector, status, el("div.sv-export", [save, share]), restart);
+  section.append(el("div.sv-preview", [canvas]), status, selector, el("div.sv-export", [save, share]),
+    el("div.sv-card-tools", [copy, restart]));
   return section;
 }
