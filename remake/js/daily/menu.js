@@ -9,7 +9,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
 import { toolColors } from "../looks/vertical/tool-colors.js";
-import { BOND_MOUTHPIECES, equipSkin, equipHandleSkin, ownsBondPair } from "../core/tool-skins.js";
+import { BOND_MOUTHPIECES, equipSkin, equipHandleSkin, equipSeries, ownsBondPair } from "../core/tool-skins.js";
 import { shopGuideEl } from "./shop-guide.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
@@ -429,8 +429,10 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     };
 
     const changeColor = (tool, id) => {
-      const applied = tool === "handle" ? equipHandleSkin(owner, id) : equipSkin(owner, tool, id);
-      if (state !== owner || !root.isConnected || !applied) return false;
+      if (state !== owner || !root.isConnected) return false;
+      const applied = tool === "series" ? equipSeries(owner, id)
+        : tool === "handle" ? equipHandleSkin(owner, id) : equipSkin(owner, tool, id);
+      if (!applied) return false;
       SE.select();
       if (saveOk) save();
       return true;

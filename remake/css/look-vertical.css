@@ -2260,7 +2260,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   color: inherit; background: transparent; border: 2px solid transparent; border-radius: 5px;
   font: inherit; font-size: 12px;
 }
-.vt-skin-option i {
+.vt-skin-option i, .vt-series-choices i {
   width: 22px; height: 22px; border-radius: 50%;
   background: radial-gradient(ellipse at 33% 25%, white 5%, var(--light) 8%, var(--base) 34%, var(--dark) 73%, var(--light) 92%);
   box-shadow: inset 0 0 0 1px #21184044, 0 2px 2px #29105025;
@@ -2271,21 +2271,60 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   content: ""; position: absolute; top: 2px; right: 2px; width: 8px; height: 5px;
   box-sizing: border-box; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg);
 }
-/* トングは先端の形まで見比べられるよう、装備中の一本を横幅いっぱいに見せる。 */
-.vt-tongs .vt-skin-sample {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 0 9px; padding: 7px 10px; border: none;
+/* セットの試着と、道具別に選んだ一本を同じ照明の下で見せる。 */
+.vt-series-sample, :is(.vt-tongs, .vt-hoses) .vt-skin-sample {
+  padding: 7px 10px; border: none; color: white;
   background: linear-gradient(113deg, #653bb433 18%, transparent 18.3% 81%, #794bdd33 81.3% 85%, transparent 85.3%),
     radial-gradient(ellipse at 52% 72%, #5d3c8b, #271449 62%, #190d30);
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+.vt-tool-series .vt-series-choices {
+  display: flex; gap: 2px; margin: 6px 0 4px;
+  & button {
+    flex: 1; max-width: 86px; min-width: 0; min-height: 44px; padding: 2px;
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    font: inherit; font-size: 13px; color: inherit; background: var(--wash);
+    border: 2px solid transparent; border-radius: 4px;
+  }
+  & button[aria-pressed="true"] { background: var(--highlight); border-color: currentColor; }
+  & i { width: 20px; height: 16px; border-radius: 2px 8px; }
+}
+.vt-series-parts {
+  list-style: none; margin: 5px 0; padding: 0; font-size: 15px;
+  & li {
+    display: grid; grid-template-columns: 40% 1fr auto; align-items: center; gap: 8px;
+    min-height: 51px; border-top: 1px solid #ebdaff40;
+  }
+  & small { display: block; color: #e1d2fa; font-size: 12px; }
+  & span { padding: 2px 5px; border-radius: 3px; font-size: 12px; background: #e6dbff25; }
+  & [data-status="missing"] span { color: #ded1ed; background: none; }
+  & [data-status="equipped"] span { color: var(--plum); background: var(--highlight); }
+}
+.vt-series-art {
+  position: relative; display: grid; place-items: center; height: 46px;
+  background: radial-gradient(ellipse, #e4d6ff73, transparent 72%);
+  & > * { filter: drop-shadow(0 3px 3px #0e052db3); }
+  & svg { width: 100%; height: 100%; }
+  & img:not(.vt-tong-preview) { height: 75px; rotate: 82deg; position: absolute; }
+}
+.vt-tool-series .vt-series-apply {
+  width: 100%; min-height: 44px; padding-inline: 8%; text-align: center;
+  background: var(--highlight); color: var(--plum); clip-path: var(--menu-cut);
+  &:disabled { background: #ffffff16; color: var(--paper); cursor: default; }
+  &:focus-visible { background: white; }
+}
+:is(.vt-tongs, .vt-hoses) .vt-skin-sample {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 0 9px;
   & b { padding: .15em .9em; background: var(--menu-ink); color: white; clip-path: var(--menu-cut); }
   & [aria-live] { color: white; font-size: 18px; letter-spacing: .08em; }
-  & .vt-tong-equipped { color: var(--highlight); font-size: 13px; }
+  & .vt-skin-equipped { color: var(--highlight); font-size: 13px; }
   & .vt-skin-art {
     grid-column: 1 / -1; width: 100%; max-width: 355px; margin: auto; aspect-ratio: 1280 / 456;
     background: radial-gradient(ellipse, color-mix(in srgb, var(--glow) 36%, transparent), transparent 70%);
   }
-  & img { display: block; filter: drop-shadow(0 5px 3px #0e052db3); }
+  & :is(img, svg) { display: block; height: 100%; filter: drop-shadow(0 5px 3px #0e052db3); }
 }
+.vt-hoses .vt-skin-sample .vt-skin-art { max-width: 290px; aspect-ratio: 1050 / 420; }
 .vt-tong-options {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 6px;
   & .vt-skin-option {

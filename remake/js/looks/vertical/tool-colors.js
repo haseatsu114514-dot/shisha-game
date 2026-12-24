@@ -7,6 +7,7 @@ import {
 } from "../../core/tool-skins.js";
 import { hosePreview } from "./hose-preview.js";
 import { tongPreview } from "./craft/heat-tongs.js";
+import { toolSeries } from "./tool-series.js";
 
 export function toolColors(owner, apply) {
   const palette = Object.values(TOOL_SKINS);
@@ -19,6 +20,13 @@ export function toolColors(owner, apply) {
   const tips = [...prizes, ...gifts];
   const handles = Object.values(HANDLE_SKINS).filter(skin => ownsHandleSkin(owner, skin.id));
   if (!colors.length && !tips.length && !handles.length) return null;
+
+  const refreshRows = [];
+  const series = toolSeries(owner, id => {
+    if (!apply("series", id)) return;
+    refreshRows.forEach(refresh => refresh());
+    series.refresh();
+  });
 
   function row(tool, label, preview) {
     const mouthpiece = tool === "mouthpiece";
@@ -36,7 +44,10 @@ export function toolColors(owner, apply) {
         type: "button", "aria-label": label + "・" + title,
         dataset: { test: `skin-${tool}-${id ?? "default"}` },
         onclick: () => {
-          if (skin !== currentOf() && apply(tool, id)) refresh();
+          if (skin !== currentOf() && apply(tool, id)) {
+            refresh();
+            series?.refresh();
+          }
         },
       }, [swatch(tool, skin), title]);
     });
@@ -48,10 +59,11 @@ export function toolColors(owner, apply) {
         if (current) art.append(swatch(tool, current));
       } else {
         art.innerHTML = preview(current);
-        if (tongs) art.style.setProperty("--glow", current?.light ?? "#e6efff");
+        art.style.setProperty("--glow", current?.light ?? "#e6efff");
       }
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i] === current)));
     }
+    refreshRows.push(refresh);
     refresh();
     const group = { role: "group", "aria-label": label };
     if (mouthpiece) {
@@ -75,9 +87,9 @@ export function toolColors(owner, apply) {
         el("div.vt-mouthpiece-options", buttons.slice(1)),
       ]);
     }
-    return el(tongs ? "div.vt-skin-row.vt-tongs" : "div.vt-skin-row", group, [
+    return el(tongs ? "div.vt-skin-row.vt-tongs" : "div.vt-skin-row.vt-hoses", group, [
       el("div.vt-skin-sample", [
-        el("b", { text: label }), name, tongs && el("span.vt-tong-equipped", { text: "装備中" }), art,
+        el("b", { text: label }), name, el("span.vt-skin-equipped", { text: "装備中" }), art,
       ]),
       el(tongs ? "div.vt-tong-options" : "div.vt-skin-options", buttons),
     ]);
@@ -86,8 +98,9 @@ export function toolColors(owner, apply) {
   return el("section.vt-skins", { dataset: { test: "menu-skins" } }, [
     el("div.vt-skins-head", [
       el("b", { text: "着せ替え" }),
-      colors.length ? el("span", { text: `A賞限定色　${colors.length} / ${palette.length}` }) : null,
+      colors.length ? el("span", { text: `限定色　${colors.length} / ${palette.length}` }) : null,
     ]),
+    series?.root,
     hoseColors.length ? row("hose", "ホース", hosePreview) : null,
     tongColors.length ? row("tongs", "トング", tongPreview) : null,
     tips.length ? row("mouthpiece", "マウスピース") : null,

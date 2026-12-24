@@ -198,3 +198,37 @@ export function ownsAnySkin(state, id) {
 export function claimAnySkin(state, id) {
   return Object.hasOwn(HANDLE_SKINS, id ?? "") ? claimHandleSkin(state, id) : claimSkin(state, id);
 }
+
+// シリーズは既存の見た目の組み合わせ。所持・装備の記録は道具ごとにだけ持つ。
+export const TOOL_SERIES = Object.freeze([
+  { id: "lilac", name: "夜藤", tongs: "lilac", hose: "lilac", mouthpiece: "mirage" },
+  { id: "azure", name: "宵藍", tongs: "azure", hose: "azure", mouthpiece: "seigaiha" },
+  { id: "ruby", name: "紅玉", tongs: "ruby", hose: "ruby", mouthpiece: "regalia" },
+  { id: "aurora", name: "極光", tongs: "aurora", hose: "aurora", mouthpiece: "spectrum" },
+  { id: "cyan", name: "孔雀", tongs: "cyan", hose: "cyan", mouthpiece: "peacock" },
+  { id: "kokusho", name: "黒宵", tongs: "kokugen", hose: "koei", mouthpiece: "gensho", handle: "yoikan" },
+]);
+
+export function seriesParts(state, series) {
+  const tools = ["tongs", "hose", "mouthpiece"];
+  if (series.handle) tools.push("handle");
+  return tools.map(tool => {
+    const id = series[tool];
+    const skin = tool === "handle" ? HANDLE_SKINS[id] : skinsFor(tool)[id];
+    const current = tool === "handle" ? equippedHandleSkin(state) : equippedSkin(state, tool);
+    return { tool, skin, owned: ownsAnySkin(state, id), equipped: current === skin };
+  });
+}
+
+export function equipSeries(state, id) {
+  const series = TOOL_SERIES.find(entry => entry.id === id);
+  if (!series) return false;
+  // 未入手の部位やシリーズ外の部位は、別のシリーズや交流の贈り物を着けていても維持する。
+  const parts = seriesParts(state, series).filter(part => part.owned);
+  if (parts.length < 2 || parts.every(part => part.equipped)) return false;
+  for (const { tool, skin } of parts) {
+    if (tool === "handle") equipHandleSkin(state, skin.id);
+    else equipSkin(state, tool, skin.id);
+  }
+  return true;
+}

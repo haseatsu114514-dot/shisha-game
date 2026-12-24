@@ -11,6 +11,75 @@ function surfaceColors(skin) {
   return `<feComponentTransfer>${channels.join("")}</feComponentTransfer>`;
 }
 
+// 20px径のホースの正面。金属の帯は筒に沿って明暗をつけ、記章は中央に一つだけ刻む。
+const INLAY = {
+  lilac: `<path d="M3-10A9 9 0 1 0 7 4Q-5 6 3-10M4-7L6-3L9-2L6 0L4 4L3 0L0-2L3-3Z"/>`,
+  azure: `<path d="M-12 6Q-7-3-2 0Q4 4 12-6V0Q6 9-1 5Q-5 2-12 10Z"/>
+    <circle cy="-7" r="4.2" fill="#fff9f0"/>`,
+  ruby: `<path d="M0-14L9 0L0 14L-9 0Z"/><path fill="#ef164b" d="M0-9L5 0L0 9L-5 0Z"/>
+    <path fill="#ffd0d8" d="M0-9L-5 0H0Z"/>`,
+  aurora: `<path fill="#aafff5" d="M-6 13Q-8-3 7-13L3-4L8-6L2 2L6 1Z"/>
+    <path fill="#7744d6" d="M-6 13L3-5L-3 11Z"/>`,
+  cyan: `<path d="M0-14C-27 18 27 18 0-14Z"/><ellipse cy="1" rx="5.6" ry="7.6" fill="#0ce6cc"/>
+    <ellipse cy="2" rx="3.8" ry="5" fill="#181369"/>`,
+  koei: `<path d="M-12-10H12V-6H-12ZM-12 6H12V10H-12Z"/>
+    <path fill="#8c9cab" d="M-12-3H12V3H-12Z"/>`,
+};
+
+// 管の中ほどは口金より細い箔（asset_sources/hose-designs/foil.py）。透ける柄は元の陰影を残す。
+const FOIL = {
+  lilac: `<path fill="#fff2ff" d="M0-14Q1-2 10 0Q1 1 0 14Q-1 1-10 0Q-1-2 0-14Z
+    M-4-26L-2-21L2-20L-2-18L-4-13L-5-18L-9-20L-5-21Z"/><circle cx="4" cy="19" r="2.6" fill="#fff"/>`,
+  azure: `<path d="M-13-7C-4 3 4-17 13-7M-13 1C-4 11 4-9 13 1M-13 9C-4 19 4-1 13 9"
+    stroke="#bdfcff" stroke-width="4" fill="none"/>`,
+  aurora: `<path d="M-12-16L12-4M-12-6L12 6M-12 4L12 16" stroke="#e1fcff" stroke-width="4"/>`,
+};
+
+// 金具の上には描かない。卓上では Blender の透過ホースそのもの、手元では原画の輪郭で切り抜く。
+function inlay(id, skin, placements, scale = 1, portrait = false) {
+  const mark = INLAY[skin.id];
+  if (!mark || !placements) return "";
+  const warm = ["ruby", "cyan", "koei"].includes(skin.id);
+  const metal = warm ? ["#794627", "#fff0ad", "#da8a35"] : ["#455578", "#ffffff", "#a2cdfa"];
+  const enamel = ["ruby", "koei"].includes(skin.id) ? "#13111c" : skin.dark;
+  const clip = portrait ? `clip-path="url(#${id}-clip)"` : `mask="url(#${id}-alpha)"`;
+  return `<defs>
+    ${portrait ? "" : `<mask id="${id}-alpha" mask-type="alpha"><use href="#${id}-tube"/></mask>`}
+    <linearGradient id="${id}-trim" gradientUnits="userSpaceOnUse" x1="-10" x2="10">
+      <stop stop-color="${metal[0]}"/><stop offset=".32" stop-color="${metal[1]}"/>
+      <stop offset=".76" stop-color="${metal[2]}"/><stop offset="1" stop-color="${metal[0]}"/>
+    </linearGradient>
+    <g id="${id}-band" fill="url(#${id}-trim)">
+      <rect x="-13" y="-23" width="26" height="46" fill="${enamel}"/>
+      <rect x="-13" y="-23" width="26" height="46" opacity=".18"/>
+      <path d="M-13-23Q0-20 13-23V-16Q0-13-13-16ZM-13 16Q0 19 13 16V23Q0 26-13 23Z"/>
+      ${mark}
+    </g>
+    ${skin.id === "aurora" ? `<linearGradient id="${id}-iris" x2="0" y2="1">
+      <stop stop-color="#d960ff"/><stop offset=".36" stop-color="#605aff"/>
+      <stop offset=".68" stop-color="#01ffe0"/><stop offset="1" stop-color="#ea85ff"/>
+    </linearGradient>` : ""}
+    </defs>
+    <g ${clip}>
+      ${skin.id === "aurora" ? `<rect y="${portrait ? 630 : 440}" width="100%" height="570" fill="url(#${id}-iris)" opacity=".57"/>` : ""}
+      ${placements.map(([x, y, angle], i) => `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">
+        ${i === 1 && FOIL[skin.id] ? FOIL[skin.id] : `<use href="#${id}-band"/>`}</g>`).join("")}
+    </g>`;
+}
+
+// hose_masks.py の高さ1000pxの正面図で、右ポート、垂れ下がる弧、手前の継ぎ手の順。手持ちの図では継ぎ手が画面外。
+const DESK_BANDS = {
+  pro: [[447,460,-92], [560,645,1], [153,954,-87]],
+  tabletop: [[623,542,-108], [785,657,2], [192,937,-88]],
+  stand_stainless: [[441,554,-108], [552,663,1], [161,956,-87]],
+  stand_walnut: [[447,549,-108], [561,663,2], [155,954,-87]],
+  stand_custom: [[451,550,-108], [567,662,2], [151,953,-87]],
+};
+const PORTRAIT_BANDS = {
+  hold: [[627,690,-21], [668,854,-11], [699,1040,-11]],
+  rest: [[703,718,-20], [739,882,-9], [752,1060,0]],
+};
+
 function rigLayer(body, width) {
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   layer.setAttribute("aria-hidden", "true");
@@ -30,7 +99,8 @@ export function colorHose(body, model, skin, held = false) {
   // 特注台は限定色もポート・ガラス・ホースが同形。卓上と手持ちで手前の曲がり方だけが異なる。
   const shape = model.startsWith("stand_custom_") ? "stand_custom" : model;
   const url = servedArt(`hose_${held ? "held" : "served"}_${shape}`);
-  const { width } = rigProjection(shape);
+  const { width, px } = rigProjection(shape);
+  const bands = DESK_BANDS[shape];
   const id = `hose-color-${++nextId}`;
   const layer = rigLayer(body, width);
   layer.dataset.hoseSkin = skin.id;
@@ -38,7 +108,8 @@ export function colorHose(body, model, skin, held = false) {
     <defs><filter id="${id}" color-interpolation-filters="sRGB">
       ${surfaceColors(skin)}
     </filter></defs>
-    <image width="${width}" height="1000" filter="url(#${id})" href="${url}"/>`;
+    <image id="${id}-tube" width="${width}" height="1000" filter="url(#${id})" href="${url}"/>
+    ${inlay(id, skin, held ? bands?.slice(0, 2) : bands, 1.66 * px / 20)}`;
   body.after(layer);
 }
 
@@ -99,7 +170,8 @@ export function portraitHose(image, pose, skin) {
         ${surfaceColors(skin)}
       </filter>
     </defs>
-    <image width="798" height="1200" clip-path="url(#${id}-clip)" filter="url(#${id})"/>`;
+    <image width="798" height="1200" clip-path="url(#${id}-clip)" filter="url(#${id})"/>
+    ${inlay(id, skin, PORTRAIT_BANDS[pose], 1, true)}`;
   layer.querySelector("image").setAttribute("href", image.src);
   return layer;
 }

@@ -4,7 +4,7 @@ import { portraitOnly, sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
-import { equippedSkin } from "../../core/tool-skins.js";
+import { equippedHandleSkin, equippedSkin } from "../../core/tool-skins.js";
 import { syncRainSound } from "../../core/ui.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
 import { masteryLevel } from "../../core/flavor-mastery.js";
@@ -140,7 +140,8 @@ export function createHomeScene(frame) {
     const url = sceneBg(HOME_SHISHA_BG, "night").url || "";
     const hose = equippedSkin(state, "hose");
     const tip = equippedSkin(state, "mouthpiece");
-    const sig = [url, hose?.id, tip?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
+    const handle = equippedHandleSkin(state);
+    const sig = [url, hose?.id, tip?.id, handle?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
@@ -149,7 +150,7 @@ export function createHomeScene(frame) {
       lightHomeRig(rig, false, hose);
       addHomeWindowRain(rig.ownerSVGElement);
       const name = rigModelName({ mode: "home", equip: { rig: rig.dataset.homeRig } });
-      mountDeskMouthpiece(rig.querySelector("image[data-held]"), name, tip);
+      mountDeskMouthpiece(rig.querySelector("image[data-held]"), name, tip, handle);
       gear = servingGear(name, { equip: state.equip });
       gearName.textContent = gear.label;
       // 切替前の画像が遅れて届いても今の装備に重ねない。
