@@ -131,7 +131,7 @@ export function intro(rival, { first }) {
   const lines = scenes[rival.id].intro.slice();
   if (first) lines.push(
     ["pakki", "はじめての勝負ですねッ！ 作り方は、ボクが教えますよ〜♪", "smile"],
-    ["pakki", "4つだけ覚えれば、もう一台できちゃいますッ！", "excited"],
+    ["pakki", "水入れから吸い出しまで、一緒にやりましょうッ！", "excited"],
   );
   const ready = opening?.id === rival.id ? opening : null;
   opening = null;

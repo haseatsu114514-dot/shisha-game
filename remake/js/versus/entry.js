@@ -230,18 +230,21 @@ async function battle(rival, retry = false) {
   } catch (error) { failed(error); }
 }
 
-function nextTip(rival, { won, burnt }) {
+function nextTip(rival, { won, failed }) {
   if (won) {
     if (rival.id === FINAL.id) return "勝利の一台をカードに残そう";
     if (progress.defeated.length === RIVALS.length) return "4店撃破！　最後の相手が現れた！";
     return "次はどの店に、この味を持ち込もう？";
   }
-  if (burnt) return "次は温度を上げすぎず、虹の中を狙おう";
+  if (failed === "cold") return "次は右の赤で温度を上げて、虹の中を狙おう";
+  if (failed === "leaf") return "葉の香りが残っているうちに提供しよう";
+  if (failed === "burnt") return "次は温度を上げすぎず、虹の中を狙おう";
   return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
 }
 
 function result(rival, match, prev, saved, packageArt) {
-  const { won, runoff, score, playerVotes, rivalVotes, burnt } = match;
+  const { won, runoff, score, playerVotes, rivalVotes, failed } = match;
+  const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
   const lv = level(progress.xp);
   const up = level(prev) < lv;
   const help = !won && assistLevel(progress);
@@ -255,7 +258,7 @@ function result(rival, match, prev, saved, packageArt) {
     el("div.sv-score", [
       el("span", "はじめ"), el("b", playerVotes + " − " + rivalVotes), el("span", rival.name),
     ]),
-    el("p.sv-quality", (runoff ? "決選ルーレット　／　" : "") + (burnt ? "焦げてしまった…" : "一台の出来　" + Number(score.toFixed(1)) + "点")),
+    el("p.sv-quality", (runoff ? "決選ルーレット　／　" : "") + (failure || "一台の出来　" + Number(score.toFixed(1)) + "点")),
     won && rival.reward && el("div.sv-prize", [
       packageArt(rival.reward, 55, { fallback: () => document.createDocumentFragment() }),
       el("div", [el("small", rival.name + "の得意な味を手に入れた！"), el("strong", FLAVORS[rival.reward])]),

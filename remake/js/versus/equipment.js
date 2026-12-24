@@ -36,7 +36,7 @@ export function chooseEquipment(rival, first, sound) {
   }
   select(index);
   return new Promise(resolve => {
-    const go = el("button.sv-go", { type: "button", text: "この機材で配合へ", onclick: () => {
+    const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
       sound("confirm");
       const { bowl, hms } = kits[index];
       last = index;

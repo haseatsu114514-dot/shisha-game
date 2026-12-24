@@ -52,7 +52,7 @@ export const RIVALS = [
     judges: [
       [guests.elder[1], "いつものりんご", "りんごじゃないのに、いいの？ いいわね。", "ここへ来たら、りんごでしょう。"],
       [guests["walkers-b"][0], "作り手の腕", "炭の扱い、文句なし。", "店長の一台、隙がなかった。"],
-      [guests.reader[0], "南国の果物", "これはこれで、新しい一ページ。", "南国の香り、まぼろしなのかな。", "あ、パイナップル。りんご以外もあったんですね。"],
+      [guests.reader[0], "南国の果物", "これはこれで、新しい一ページ。", "南国の香り、まぼろしなのかな。", "パイナップルだ。りんご以外もあったんですね。"],
     ],
   }),
   shop({
@@ -87,7 +87,7 @@ export const FINAL = {
 };
 
 const UPGRADES = [
-  ["sense", "炭を取れる時間が、少し長くなった"],
+  ["sense", "センスアップ！　炭焼きの判定にボーナス"],
   ["guts", "雑念に、少し当たりにくくなった"],
   ["technique", "針の動きが、少しゆっくりになった"],
   ["insight", "蒸らしの雑念が、少し減った"],
@@ -118,14 +118,16 @@ export function nextOpponent({ defeated }) {
 
 export const strength = ({ defeated }) => defeated.length < 4 ? 62 + defeated.length * 4 : 80;
 
-export function judge(rival, progress, { heat, steam, pull, burnt, mix }) {
-  const score = burnt ? 0 : (2 * heat + steam + 2 * pull) / 5;
+export function judge(rival, progress, { score, failed, mix }) {
+  if (failed) score = 0;
   const gap = score - strength(progress);
   const ballots = rival.judges.map(guest => {
     const hit = guest.flavor && mix[guest.flavor] >= 2;
     const threshold = hit ? (rival.id === FINAL.id ? -6 : -8) : guest.threshold;
     const winner = gap >= threshold ? "hajime" : gap > threshold - 4 ? null : rival.id;
-    const line = burnt ? "焦げちゃってたね。また来てよ。"
+    const line = failed === "cold" ? "冷めちゃってたね。温かいうちにもう一台！"
+      : failed === "leaf" ? "香りが抜けちゃってたね。もう少し早く吸いたかったな。"
+      : failed === "burnt" ? "焦げちゃってたね。また来てよ。"
       : !winner ? "どっちもいいね。今日は選べないな。"
       : winner === "hajime" ? (hit ? guest.hit : guest.win)
       : hit ? "この味は好き。一台としては、向こうかな。" : guest.lose;

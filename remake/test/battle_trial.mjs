@@ -211,7 +211,7 @@ for (const routeVersion of [1, 3]) {
   const { RIVALS, FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
     level, stats, strength, nextOpponent, judge, assistLevel } = await import("../js/versus/rules.js");
   const before = localStorage.getItem(core.SAVE_KEY);
-  const cup = (score, mix) => ({ heat: score, steam: score, pull: score, mix });
+  const cup = (score, mix) => ({ score, mix });
   const plain = { lemon: 12 };
   const all = { vanilla: 3, mint: 3, white_gummy_bear: 3, double_apple: 3 };
   const start = freshProgress();
@@ -225,7 +225,9 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(stats(120), { sense: 60, guts: 20, technique: 20, insight: 20 });
   assert.equal(level(960), 9);
   assert.deepEqual(stats(960), { sense: 100, guts: 100, technique: 100, insight: 100 });
-  assert.equal(judge(RIVALS[0], lost, { heat: 70, steam: 40, pull: 90, mix: plain }).score, 72);
+  const { rivalCraftScore } = await import("../js/craft/score.js");
+  const served = { holes: { score: 70 }, heat: { score: 50 }, careHistory: [] };
+  assert.equal(rivalCraftScore(served, { craftQuality: 90 }), 70);
 
   // 補助はこの周の累計1敗・6敗で強くなる。店を替えても続き、勝利の経験値は数えない。
   const undefeated = RIVALS.reduce((p, rival) => completeMatch(p, rival, true, plain), start);
@@ -256,7 +258,9 @@ for (const routeVersion of [1, 3]) {
     assert.deepEqual(votes(62, two), [target.id, target.id, "hajime"]);
     assert.equal(votes(58, two)[2], "hajime");
     assert.equal(votes(57, two)[2], null);
-    assert.equal(judge(target, won, { ...cup(100, two), burnt: true }).rivalVotes, 3);
+    for (const failed of ["burnt", "cold", "leaf"]) {
+      assert.equal(judge(target, won, { ...cup(100, two), failed }).rivalVotes, 3);
+    }
   }
 
   function play(progress, remaining) {

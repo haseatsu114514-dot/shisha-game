@@ -151,6 +151,14 @@ export function computeShisha(cs) {
   };
 }
 
+// 一台勝負では実際に終えた工程だけで平均する。水煙VSは提供で終了し、調整2回を含まない。
+export function rivalCraftScore(cs, shisha) {
+  if (cs.failed) return 0;
+  const parts = [cs.holes?.score, cs.heat?.score, shisha?.craftQuality,
+    cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score].filter(Number.isFinite);
+  return parts.length ? parts.reduce((sum, score) => sum + score, 0) / parts.length : 0;
+}
+
 /** ヴォルク「Точность」。提供・調整を終えた時の記録で判定し、グレープの王道と重なる分は半分にする。 */
 export function volkStepBonus(cs, result, grape = grapeReceptionBonus(state, cs, DB.flavorById)) {
   if (cs?.mode !== "tournament" || !cs.pullDone || cs.failed || cs.pull?.failed

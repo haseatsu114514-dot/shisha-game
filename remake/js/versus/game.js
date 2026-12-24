@@ -59,7 +59,7 @@ export async function fight(rival, progress, retry, sound) {
   const votes = judge(rival, progress, craft);
   const runoff = votes.playerVotes === votes.rivalVotes;
   const won = runoff ? Math.random() < .5 : votes.playerVotes > votes.rivalVotes;
-  return { ...votes, mix: craft.mix, burnt: craft.burnt, won, runoff };
+  return { ...votes, mix: craft.mix, failed: craft.failed, won, runoff };
 }
 
 export async function announce(rival, match, first) {

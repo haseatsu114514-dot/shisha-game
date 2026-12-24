@@ -3,14 +3,9 @@ import { config, state } from "../core/state.js";
 import { maxStamina } from "../core/stats.js";
 import { retireScreen } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { newSession, openBench } from "../craft/session.js";
-import { WATER } from "../craft/water.js";
-import { stepMix } from "../craft/steps.js";
-import { runHeat } from "../craft/heat.js";
-import { runSteamDodge } from "../craft/steam.js";
-import { runPull } from "../craft/pull.js";
-
-const STEPS = [["mix", "MIX"], ["heat", "HEAT"], ["steam", "STEAM"], ["pull", "PULL"]];
+import { newSession } from "../craft/session.js";
+import { makeToServing } from "../craft/practice.js";
+import { computeShisha, rivalCraftScore } from "../craft/score.js";
 
 function coachFor(first, retry, final) {
   const mixTip = first ? "好きな味を合わせて、ちょうど12gですッ！"
@@ -22,14 +17,31 @@ function coachFor(first, retry, final) {
     return { brief, steps, detail: steps.map(s => s.say).join("。") };
   }
   const lessonHelp = {
+    water: lesson(first ? "「注ぐ」を長押しして、目盛りで離しましょうッ！" : "長押しで注いで、吸い心地を決めよう", [
+      ["hold", first ? "「注ぐ」を長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
+      ["band", first ? "迷ったら、真ん中の「普通」を狙いましょう♪" : "水が多いほど吸い心地は重くなる"],
+    ]),
     mix: lesson(mixTip, [
       ["shelf", first ? "まずは味ですッ！ 棚の葉を押すと1g入ります" : "棚の葉を押すと1g入る"],
       ["selected", first ? "＋と−で、合計12gにしてくださいね〜♪" : "＋と−で合計12gにしよう"],
       ["summary", first ? "常連さんのひとことが、次の配合のヒントですよ〜♪" : mixTip],
     ]),
+    pack: lesson(first ? "詰め方に迷ったら、ノーマルですッ！" : "詰め方で吸い心地が変わるぞ", [
+      ["bowl", "葉を入れる器のことを、ハガルって言うんですッ！"],
+      ["cards", "ふんわり詰めると軽く、密にすると重くなりますよ〜♪"],
+    ]),
+    holes: lesson(first ? "針と目印が重なったら押して、金色で離しますッ！" : "目印で押して金色で離そう", [
+      [["cards", "foil"], "まずは穴の配置を選びますッ！ 穴が多いほど軽く吸えます"],
+      ["foil", "針の先が、光るひし形に重なったら押しますよ〜♪"],
+      ["poke", "金色で離しましょうッ！ 押す長さをそろえるのがコツです"],
+    ]),
     heat: lesson(first ? "白く光ったらタッチですッ！" : "白く光った炭をタッチしよう", [
       ["coal", first ? "炭が白く光った瞬間に、タッチですッ！" : "白く光った瞬間にタッチしよう"],
       ["coals", first ? "早すぎても遅すぎてもダメ。三つとも焼きますよ〜♪" : "三つとも、光った順に取ろう"],
+    ]),
+    timer: lesson(first ? "下のボタンで時間を選んでスタートですッ！" : "温度計を見て蒸らし時間を決めよう", [
+      ["presets", "下のボタンで蒸らし時間を選べます。迷ったら5分ですッ！"],
+      ["thermo", "長く蒸らすほど熱が入ります。温度計をよく見てくださいね〜♪"],
     ]),
     steam: lesson(first ? "ハートの白い丸を守ってくださいッ！" : "ハートの白い丸を守ろう", [
       ["core", first ? "ハートの白い丸に、雑念を当てないでくださいね〜♪" : "白い丸に雑念が当たると減点だ"],
@@ -45,6 +57,7 @@ function coachFor(first, retry, final) {
     name: first ? "ココタン" : "はじめ",
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
     hint(id, step) {
+      if (id === "holes" && step?.phase === "choose") return first ? "迷ったら真ん中の「普通」を選びましょうッ！" : "穴が多いほど軽く、少ないほど重くなるぞ";
       if (id === "pull" && step) {
         if (!first) return null; // 2戦目からは温度・残り回数に応じた本編の案内。
         if (step.canServe && (step.tone === "optimal" || !step.canPull)) return "今ですッ！ 「提供する」を押しましょう";
@@ -63,6 +76,8 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, final = f
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
   config.statEffectColors = false;
+  // stepSetup が装備を検査する。VSの一時データに限り選んだ一式を貸し出す。
+  state.owned = [...new Set([...state.owned, equipment.bowl, equipment.hms])];
   const cs = newSession(first ? "tutorial" : "practice");
   Object.assign(cs.equip, equipment);
   Object.assign(cs, {
@@ -71,18 +86,13 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, final = f
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds],
     ...coachFor(first, retry, final),
-    water: WATER.neutral, pack: "normal", place: "triangle",
-    holes: { total: 24, outer: 24, middle: 0, outerEven: 1 },
-    steamSeconds: 8 * 60,
   });
   try {
-    const bench = openBench(cs, { steps: STEPS });
-    await bench.ready;
-    await stepMix(cs);
-    await runHeat(cs);
-    await runSteamDodge(cs);
-    await runPull(cs);
-    return { mix: cs.mix, heat: cs.heat.score, steam: cs.steam.score, pull: cs.pull.score, burnt: !!cs.burnt };
+    if (!await makeToServing(cs)) throw new Error("Versus craft interrupted");
+    return {
+      mix: cs.mix, failed: cs.failed,
+      score: rivalCraftScore(cs, cs.failed ? null : computeShisha(cs)),
+    };
   } finally {
     retireScreen();
   }
