@@ -4,6 +4,7 @@ import { migratePersonLessons } from "./growth-lessons.js";
 import { readCycleMeta } from "./cycle-meta.js";
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { SUMI_RIG, closeSumiRigLoan } from "./home-rig-pick.js";
+import { rememberRigFinish } from "./tool-skins.js";
 import { maxStamina } from "./stats.js";
 import { syncRespecOpportunity } from "./growth-respec.js";
 import { growthEnabled, levelGrowth } from "./growth-mode.js";
@@ -65,6 +66,10 @@ export function startNextCycle(pkg, options = {}) {
   next.kujiTickets = Math.min(KUJI_TICKET_HARD_MAX, tickets + legacy); // 換算分（#4775）は新規獲得の上限で切り捨てない
   // flags はパッケージ側で carry 判定済みなので、グループ選択によらず適用する。
   if (Object.hasOwn(pkg, "flags")) next.flags = structuredClone(pkg.flags);
+  // 旧パッケージは外観を別に記録していない。持ち物の引き継ぎを外しても、元の所持品から外観だけを補う。
+  for (const id of Array.isArray(pkg.owned) ? pkg.owned : []) {
+    if (typeof id === "string") rememberRigFinish(next.flags, id);
+  }
   // KJ05: くじ限定の台と第5章の限定台くじの箱は、どう作ったパッケージから始めても持ち越さない。
   if (Array.isArray(next.owned)) {
     // 旧版の引き継ぎに借りた卓上台があっても持ち越さない。自分の台を持ち越した場合は貸出不要。

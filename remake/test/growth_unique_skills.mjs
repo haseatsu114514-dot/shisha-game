@@ -94,12 +94,27 @@ assert.match(kujiSource, /order: luckyOrder\(shuffle\(order\), g\.prizes, growth
     const high = p => KUJI_HIGH.has(p.rank);
     const count = list => list.reduce((n, p) => n + p.count, 0);
     const size = count(box.prizes), half = Math.floor(size / 2), upper = count(box.prizes.filter(high));
+    const payout = p => refund(p, box.price) + (p.bonusTickets ?? 0) * KUJI_TICKET_YEN;
+    const cost = half * box.price;
+    if (box.limited) {
+      // 第5章はセットを含めS・Aが17玉。B・Cを先頭に集め、交換先が尽きても玉が増減しないことを確認する。
+      const order = box.prizes.flatMap((p, i) => Array(p.count).fill(i))
+        .sort((a, b) => Number(high(box.prizes[a])) - Number(high(box.prizes[b])));
+      const before = counts(order);
+      const moved = luckyOrder(order, box.prizes, true, 1, () => 0);
+      assert.deepEqual(counts(moved), before, `${id}: 重複を含め各景品の玉数を維持する`);
+      assert.equal(moved.slice(0, half).filter(i => high(box.prizes[i])).length, Math.min(upper, half));
+      // 交換先が足りない場合も、還元額の高い順に前半を埋めた上限で全ての並びを検査できる。
+      const maximum = moved.map(i => payout(box.prizes[i])).sort((a, b) => b - a)
+        .slice(0, half).reduce((sum, yen) => sum + yen, 0);
+      assert(maximum < cost, `${id}: 前半の全重複時の最大還元額${maximum}円が支払額${cost}円未満`);
+      continue;
+    }
     assert(upper <= half, `${id}: S・A全玉が前半に収まり、交換先が足りなくならない`);
     // S・Aはもともと前半にいるか、後半から確率 rate で移る。残りの枠は他の玉に均等に割り当たる。
     const pHigh = (half + (size - half) * rate) / size;
     const pLow = (half - upper * pHigh) / (size - upper);
-    const expected = box.prizes.reduce((sum, p) => sum + p.count * (refund(p, box.price) + (p.bonusTickets ?? 0) * KUJI_TICKET_YEN) * (high(p) ? pHigh : pLow), 0);
-    const cost = half * box.price;
+    const expected = box.prizes.reduce((sum, p) => sum + p.count * payout(p) * (high(p) ? pHigh : pLow), 0);
     assert(expected < cost, `${id}: くじ運あり・前半の全重複時の期待還元率 ${(100 * expected / cost).toFixed(2)}% が100%未満`);
   }
 }

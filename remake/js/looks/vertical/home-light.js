@@ -21,8 +21,8 @@ export function addHomeWindowRain(art) {
 
 // Blender の正面図（高さ1000）の水面の中心、管先、水面の半径、左端のホースの高さと太さ。
 const GLASS = {
-  home_rig_set: [767, 803, 118, 923, 34],
-  home_rig_pro: [770, 796, 76, 947, 23],
+  tabletop: [767, 803, 118, 923, 34],
+  pro: [770, 796, 76, 947, 23],
   stand_stainless: [779, 805, 108, 952, 22],
   stand_walnut: [777, 803, 69, 949, 23],
   stand_custom: [778, 804, 98, 946, 24],
@@ -57,9 +57,8 @@ function layMat(rig, id) {
 export function lightHomeRig(rig, held, hose) {
   const head = rig.querySelector('image[data-slot="hms"]');
   if (!head) return;
-  const model = rig.dataset.homeRig;
-  const stem = { home_rig_set: "tabletop", home_rig_pro: "pro" }[model] || model;
-  colorHose(rig.querySelector("image[data-held]"), stem, hose, held);
+  const model = rig.dataset.rigModel;
+  colorHose(rig.querySelector("image[data-held]"), model, hose, held);
   const [surface, tip, radius] = GLASS[model] || GLASS.stand_custom;
   const center = rig.viewBox.baseVal.width / 2;
   // 縦の画面と会話の背景は切替時に共存する。塗りの参照先を分ける。
@@ -81,12 +80,12 @@ export function lightHomeRig(rig, held, hose) {
     }
     layMat(rig, id);
     // ボトルが着くところだけ濃い影を敷く。
-    const contact = model === "home_rig_set" ? 931 : 951;
+    const contact = model === "tabletop" ? 931 : 951;
     rig.insertAdjacentHTML("afterbegin", `<ellipse cx="${center}" cy="${contact}" rx="${radius * 1.65}"
       ry="34" fill="url(#${shadow.id})"/>`);
   }
   // 卓上台の軸とサッシが一本に見えないよう窓辺をずらす。机との接点を基準に引き、ランプも残す。
-  if (model === "home_rig_set") {
+  if (model === "tabletop") {
     art.querySelector(":scope > image").setAttribute("transform",
       `translate(${held ? 674 : 713} 500) scale(${held ? .94 : .84}) translate(-640 -500)`);
   }
@@ -117,7 +116,7 @@ export function lightHomeRig(rig, held, hose) {
 
 // 手持ち版の画像の左端から手前へ。ホースの太さを1として、机から垂れる曲線を描く。
 function extendHose(rig, tabletop, hose) {
-  const [, , , center, diameter] = GLASS[rig.dataset.homeRig] || GLASS.stand_custom;
+  const [, , , center, diameter] = GLASS[rig.dataset.rigModel] || GLASS.stand_custom;
   const box = rig.viewBox.baseVal;
   const unit = rig.width.baseVal.value / box.width;
   const x = rig.x.baseVal.value, y = rig.y.baseVal.value + (center - box.y) * unit;
@@ -141,7 +140,7 @@ function extendHose(rig, tabletop, hose) {
 // 台を右、煙が抜ける窓を正面に収める。
 export function frameHeldRig(rig, host, hose) {
   const art = rig.ownerSVGElement;
-  const tabletop = rig.dataset.homeRig === "home_rig_set";
+  const tabletop = rig.dataset.rigModel === "tabletop";
   const height = tabletop ? 478 : art.viewBox.baseVal.height * 1.12;
   const width = height * host.clientWidth / host.clientHeight;
   const half = rig.width.baseVal.value / 2;

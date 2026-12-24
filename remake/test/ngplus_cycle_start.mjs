@@ -445,6 +445,26 @@ growth.setGrowthPreview(false);
   assert(!("kujiFree" in oldNext), "昔の無料券の形は残さない");
   assert.equal(startNextCycle({ ...oldPkg, kujiFree: { g1000: 2 } }, { fromCycle: 1, groups: { items: false } }).kujiTickets, 0);
 }
+
+// 外観の記録がなかった旧パッケージ。現物を持ち越さなくても、所持品に残る分だけ外観を解放する。
+{
+  const legacy = {
+    owned: [...initial.owned, "stand_walnut", "ruby_straight", "home_rig_set"],
+    equip: { ...initial.equip, rig: "stand_stainless" }, // 所持品にない装備履歴からは復元しない
+    flags: { _kuji_tool_skins: { unlocked: { lilac: true }, hose: "lilac" } },
+  };
+  const before = structuredClone(legacy);
+  for (const items of [false, true]) {
+    startNextCycle(legacy, { fromCycle: 1, groups: { items } });
+    const saved = core.load();
+    assert.deepEqual(saved.flags._kuji_tool_skins, {
+      unlocked: { lilac: true, stand_walnut: true, shitsuya: true }, hose: "lilac",
+    });
+    assert.deepEqual(saved.owned, items ? [...initial.owned, "stand_walnut", "ruby_straight"] : initial.owned);
+    assert.deepEqual(saved.equip, initial.equip);
+    assert.deepEqual(legacy, before, "元の引き継ぎデータには書き込まない");
+  }
+}
 console.log("lit person squares NG+: PASS (legacy unconsulted lessons become learned, effects kept across cycles without hearts, no consult)");
 
 // #5593: v16の同じ保存を直接読む場合と、以前に作った引き継ぎデータから始める場合。

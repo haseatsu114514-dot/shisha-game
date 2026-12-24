@@ -229,7 +229,7 @@ export function createCraftScene(frame) {
   const result = el("div.vtc-result", { hidden: true, role: "dialog", "aria-label": "工程の結果", dataset: { test: "vt-craft-result" } }, [
     el("div.vtc-result-card", [el("div.vtc-result-head", [resultMark, resultTitle, scoreBadge]), resultStats, resultLines, resultNext]),
   ]);
-  // 始まりの 3・2・1・GO!（本編の .countdown）を工程別の空き領域に写す
+  // 始まりの 3・2・1・GO!（本編の .countdown）を全工程共通の位置（下部中央・#6099）に写す
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
   const comments = el("div.vtc-comments", { "aria-hidden": "true" });
   const mirroredComments = new Map();
@@ -519,7 +519,8 @@ export function createCraftScene(frame) {
     count.textContent = text;
     count.classList.toggle("go", /GO/.test(text));
     countMotion?.cancel();
-    if (text) countMotion = count.animate([{ transform: "scale(1.6)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    // 位置決めの translate(-50%, -50%) を保ったまま拡大する（CSS の .vtc-count が中央基準）
+    if (text) countMotion = count.animate([{ transform: "translate(-50%, -50%) scale(1.6)", opacity: 0 }, { transform: "translate(-50%, -50%) scale(1)", opacity: 1 }],
       { duration: 450, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
   }
 

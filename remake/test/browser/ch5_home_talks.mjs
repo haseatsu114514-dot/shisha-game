@@ -255,7 +255,7 @@ await suite("ch5-home-talks", async check => {
     let state = await get(page);
     assert.equal(state.flags._ch5.read.ch5_free_eden_adam, true);
     assert.notEqual(state.flags._talk_seen_ch5_adam_shop, true, "Adam's talk waits for the next visit");
-    assert.doesNotMatch(await logText(page), /世界一の同志も吸った林檎/);
+    assert.doesNotMatch(await logText(page), /世界一の同志も吸ったダブルアップル/);
     // 同じ店は一日一度。夜は家で休んで、次の日の昼に。
     await visit(page, "rest");
     await mapReady(page, { day: 52, slot: 0 });
@@ -265,7 +265,7 @@ await suite("ch5-home-talks", async check => {
     await mapReady(page, { day: 52, slot: 1 });
     state = await get(page);
     const text = await logText(page);
-    assert.match(text, /世界一の同志も吸った林檎/, "Adam's Chapter 5 talk");
+    assert.match(text, /世界一の同志も吸ったダブルアップル/, "Adam's Chapter 5 talk");
     assert.match(text, /吸う奴の今日も見る/);
     assert.doesNotMatch(text, /二つのダブルアップル|ラベルの違うタッパーを二つ/, "the free scene is not replayed");
     assert.equal(state.flags._talk_seen_ch5_adam_shop, true);

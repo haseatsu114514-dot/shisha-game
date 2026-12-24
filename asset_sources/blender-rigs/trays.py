@@ -132,6 +132,14 @@ def render(name, folder):
     wear(z, name, metal, dark, accent)
     rig.stem(style, neck, z, metal, dark, accent)
     rig.tray(z, style, metal, dark, accent)
+    prepare_closeup(scene, z, style, metal, dark, accent)
+    scene.render.filepath = str(folder / f"tray_{name}.png")
+    if os.getenv("RIG_BLEND"):
+        bpy.ops.wm.save_as_mainfile(filepath=str(folder / f"tray_{name}.blend"), compress=True)
+    bpy.ops.render.render(write_still=True)
+
+
+def prepare_closeup(scene, z, style, metal, dark, accent):
     # Only the part below the bowl's foot can be seen in this layer.
     bpy.data.objects.remove(scene.objects["Grommet"], do_unlink=True)
     rig.lathe("Sleeve", [(z + 1, 1.31), (z + 1.3, 1.31), (z + 1.56, 1.23), (z + 1.6, .9),
@@ -186,13 +194,9 @@ def render(name, folder):
         strip.rotation_euler = (Vector((0, 0, z)) - strip.location).to_track_quat("-Z", "Y").to_euler()
         strip.data.shape, strip.data.size, strip.data.size_y = "RECTANGLE", width, length
         strip.data.energy, strip.data.color = power, rig.rgb(color)[:3]
-    scene.render.filepath = str(folder / f"tray_{name}.png")
     for ob in scene.objects:
         if ob.type == "LIGHT":
             ob.data.energy *= .53
-    if os.getenv("RIG_BLEND"):
-        bpy.ops.wm.save_as_mainfile(filepath=str(folder / f"tray_{name}.blend"), compress=True)
-    bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":

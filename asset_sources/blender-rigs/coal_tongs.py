@@ -1,36 +1,27 @@
-"""炭焼き立ち絵用。リポジトリのルートで Blender 4.3+ と Node を使用。
-blender -b -t 4 --python-exit-code 1 -P asset_sources/blender-rigs/coal_tongs.py -- remake/img/ui/vertical-craft
-末尾に silver kokugen 等を付けると指定色のみ。元絵 craft-coal-hajime.webp の
-左上が (0,0)。1px = 1mm とし、指と重なる柄も含めて透過 WebP に描画する。
+"""標準の銀トング。Blender 4.3+ で立ち絵と着せ替え用の全体像を生成する。
+blender -b -t 4 --python-exit-code 1 -P asset_sources/blender-rigs/coal_tongs.py -- remake/img/ui/vertical-craft [silver]
+元絵 craft-coal-hajime.webp の左上が (0,0)。1px = 1mm。
+装備スキンは ../tong-designs/render.py で生成する。
 """
 
-import json
-import subprocess
+import os
 import sys
-from math import pi, sin
+from math import pi, radians, sin
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
 
 
-def palettes():
-    script = """import { paletteSkinsFor } from './remake/js/core/tool-skins.js';
-                console.log(JSON.stringify(paletteSkinsFor('tongs')));"""
-    skins = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", script]))
-    silver = dict(base="#bab2b0", light="#fff5ed", dark="#5a484a")
-    return {"silver": silver, **{skin["id"]: skin for skin in skins}}
-
-
 def point(x, y, z):
     return Vector(((x - 400) * .001, (600 - y) * .001, z * .001))
 
 
-def studio():
+def studio(held):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 48
+    scene.cycles.samples = 48 if held else int(os.getenv("SAMPLES", "48"))
     scene.cycles.use_denoising = False
     scene.cycles.max_bounces = 3
     scene.view_settings.view_transform = "Standard"
@@ -38,18 +29,24 @@ def studio():
     scene.world.color = (.32, .28, .31)
     render = scene.render
     render.film_transparent = True
-    render.resolution_x, render.resolution_y, render.resolution_percentage = 800, 1200, 100
+    render.resolution_percentage = 100
     render.image_settings.file_format = "WEBP"
     render.image_settings.color_mode = "RGBA"
     render.image_settings.quality = 100
-    # 余白を切り捨てず、サンプリングだけ手元に限定。
-    render.use_border = True
-    render.border_min_x, render.border_max_x = .08, .6
-    render.border_min_y, render.border_max_y = .14, .29
-    bpy.ops.object.camera_add(location=point(400, 600, 1000))
+    if held:
+        # 余白を切り捨てず、サンプリングだけ手元に限定。
+        render.resolution_x, render.resolution_y = 800, 1200
+        render.use_border = True
+        render.border_min_x, render.border_max_x = .08, .6
+        render.border_min_y, render.border_max_y = .14, .29
+        bpy.ops.object.camera_add(location=point(400, 600, 1000))
+    else:
+        # 同じ原型を水平に見せる。柄の吊り輪からスプーンの先までを画角に収める。
+        render.resolution_x, render.resolution_y = 1280, 456
+        bpy.ops.object.camera_add(location=point(271, 954, 1000), rotation=(0, 0, radians(10)))
     scene.camera = bpy.context.object
     scene.camera.data.type = "ORTHO"
-    scene.camera.data.ortho_scale = 1.2
+    scene.camera.data.ortho_scale = 1.2 if held else .412
 
     def strip(x, y, z, width, height, power, tint):
         bpy.ops.object.light_add(type="AREA", location=point(x, y, z))
@@ -61,7 +58,7 @@ def studio():
 
     strip(280, 705, 275, .62, .095, .66, (1, .97, .94))
     strip(350, 960, 320, .075, .44, .235, (.96, .94, 1))
-    strip(435, 1170, 170, .55, .075, .41, (1, .56, .32))
+    strip(435, 1170, 170, .55, .075, .41, (1, .56, .32) if held else (.79, .88, 1))
     return scene
 
 
@@ -132,7 +129,7 @@ def arm(profile, side, materials):
     obj.modifiers.new("Round scallops", "SUBSURF").render_levels = 2
 
 
-def model(materials):
+def model(materials, held):
     arm(UPPER, 1, materials)
     arm(LOWER, -1, materials)
     bpy.ops.mesh.primitive_torus_add(location=point(98, 998, 0), major_radius=.011,
@@ -141,6 +138,8 @@ def model(materials):
     ring.name = "Hanging loop"
     ring.data.materials.append(materials[0])
     bpy.ops.object.shade_smooth()
+    if not held:
+        return
     # 指のすぐ下に落ちる影だけを焼き込む。指そのものは元の立ち絵の別レイヤー。
     bpy.ops.mesh.primitive_cube_add(location=point(160, 974, 22), rotation=(0, 0, .34))
     hand = bpy.context.object
@@ -151,13 +150,32 @@ def model(materials):
     paint(hand.active_material, "#271812")
 
 
-scene = studio()
-materials = [metal(name) for name in ("base", "light", "dark")]
-model(materials)
-out, *selected = sys.argv[sys.argv.index("--") + 1:]
-colors = palettes()
-for key in selected or colors:
-    for mat in materials:
-        paint(mat, colors[key][mat.name])
-    scene.render.filepath = str(Path(out).resolve() / f"craft-coal-tongs-{key}.webp")
+def silver(held):
+    materials = [metal(name) for name in ("base", "light", "dark")]
+    model(materials, held)
+    # 炭焼きにはコンロの反射、全体像には青みのある白色光。
+    colors = ("#bab2b0", "#fff5ed", "#5a484a") if held else ("#b1bcc9", "#f4faff", "#40495e")
+    for mat, color in zip(materials, colors):
+        paint(mat, color)
+
+
+def render(target, held):
+    scene = studio(held)
+    silver(held)
+    if not held and os.getenv("BLEND_OUT"):
+        source = Path(os.environ["BLEND_OUT"]).resolve()
+        source.mkdir(parents=True, exist_ok=True)
+        scene.render.filepath = "//silver.webp"
+        bpy.ops.wm.save_as_mainfile(filepath=str(source / "silver.blend"), compress=True)
+    scene.render.filepath = str(target)
     bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    out, *selected = sys.argv[sys.argv.index("--") + 1:]
+    if set(selected) - {"silver"}:
+        raise SystemExit("装備スキンは asset_sources/tong-designs/render.py で生成してください")
+    folder = Path(out).resolve()
+    render(folder / "craft-coal-tongs-silver.webp", held=True)
+    images = folder.parents[1] if folder.parts[-2:] == ("ui", "vertical-craft") else folder
+    render(images / "tongs/silver.webp", held=False)

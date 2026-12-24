@@ -11,7 +11,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
 import { toolColors } from "../looks/vertical/tool-colors.js";
-import { BOND_MOUTHPIECES, equipSkin, equipHandleSkin, ownsBondPair } from "../core/tool-skins.js";
+import { BOND_MOUTHPIECES, equipSkin, equipHandleSkin, equipSeries, ownsBondPair } from "../core/tool-skins.js";
 import { shopGuideEl } from "./shop-guide.js";
 import { layers, modal, heartRow, statBadge, ghostOut, toast } from "../core/ui.js";
 import { SE } from "../core/audio.js";
@@ -35,7 +35,7 @@ import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { coalChipText } from "../core/coal-stock.js";
-import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, SUMI_RIG } from "../core/home-rig-pick.js";
+import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, rigChoices, rigStageName, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails, recipeRatioText, recipeLeafName, ownRecipeDetails, ownRatioText, craftMemoRows, recipeTag } from "./status.js";
@@ -214,22 +214,28 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
 
     // 縦専用のときは #modal に空の目印だけを置く。タブ・戻る操作もキーから直接呼ぶ。
     const sheet = vertical ? { tall: false, head: [], body: [], foot: [], status: [], keys: [] } : null;
-    const present = (rows, { page, loadout = null } = {}) => {
+    const present = (rows, { page, loadout = null, full = false } = {}) => {
       if (!sheet) { panel.replaceChildren(...rows); return; }
       const [cover, vitals] = active === "agenda" ? summary() : [];
       const leave = !page && !loadout && leaveRow(choose, saveOk, saveRule, cover ? writingDesk(seen) : null);
       sheet.head = cover ? [{ built: [cover] }] : [];
       sheet.body = [{ built: [vitals, ...rows, leave].filter(Boolean) }];
       sheet.loadout = loadout;
+      sheet.full = full;
       sheet.identity = loadout || page || active;
       sheet.restoreFocus = null;
       sheet.status[1] = MENU_TABS.find(t => t.id === active).label;
       for (const key of sheet.keys) if (key.pressed != null) key.pressed = key.id === `tab-${active}`;
       root.dataset.tab = active;
     };
+    // 縦の手帳の部品は sheet- 付き。専用画面のボタンはそのまま載せている。
+    const control = (container, name) => {
+      const id = CSS.escape(name);
+      return container?.querySelector(`:is([data-test="sheet-${id}"], [data-test="${id}"]):not([hidden] *)`);
+    };
     const focusItem = (name, confirmed = false) => {
       const focus = container => {
-        const target = container.querySelector(`[data-test="${vertical ? "sheet-" : ""}${CSS.escape(name)}"]`);
+        const target = control(container, name);
         if (confirmed) target?.classList.add(vertical ? "s-dm-confirmed" : "dm-confirmed");
         target?.focus({ preventScroll: true });
       };
@@ -326,6 +332,34 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       focusItem("recipe-back");
     };
 
+    const openMyShisha = async ({ currentTarget: button }) => {
+      const list = sheet.body;
+      const current = () => state === owner && root.isConnected && button.isConnected && sheet.body === list;
+      if (button.disabled || !current()) return;
+      const position = rememberPosition();
+      button.disabled = true;
+      SE.uiDecide?.();
+      try {
+        const { myShisha } = await import("../looks/vertical/my-shisha.js");
+        if (!current()) return;
+        const view = myShisha(owner, () => {
+          if (state !== owner || !root.isConnected || !view.isConnected || sheet.identity !== "my-shisha") return;
+          SE.cancel();
+          show("items");
+          restorePosition(position);
+          focusItem("my-shisha-open");
+        });
+        present([view], { page: "my-shisha", full: true });
+        restorePosition();
+        focusItem("my-shisha-close");
+      } catch (error) {
+        if (!current()) return;
+        console.error(error);
+        button.disabled = false;
+        toast("マイシーシャを開けませんでした。もう一度お試しください。", { kind: "warn" });
+      }
+    };
+
     const openGear = async type => {
       const listPosition = rememberPosition();
       const list = sheet?.body;
@@ -365,7 +399,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       };
       if (type === "rig") {
         const current = equippedRigId(owner);
-        const choices = ownedRigIds(owner.owned).map(id => {
+        const choices = rigChoices(owner).map(id => {
           const item = DB.equipById[id];
           const info = rigPerformance(id);
           return {
@@ -382,7 +416,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
           el("button.opt", { type: "button", dataset: { test: `opt-${item.id}` }, onclick: select }, [
             art(), badge ? el("span.opt-badge", { text: badge }) : null,
             el("b", { text: item.name }),
-            el("span.equipment-family", { text: `${rigPerformance(item.id).label}　／　家での熟練度 ＋${homeRigXp(item.id)}` }),
+            el("span.equipment-family", { text: `${rigStageName(item.id)}　／　家での熟練度 ＋${homeRigXp(item.id)}` }),
             el("small", { text: desc }),
           ]));
         host.append(el("div.opt-grid", options));
@@ -448,8 +482,11 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     };
 
     const changeColor = (tool, id) => {
-      const applied = tool === "handle" ? equipHandleSkin(owner, id) : equipSkin(owner, tool, id);
-      if (state !== owner || !root.isConnected || !applied) return false;
+      if (state !== owner || !root.isConnected) return false;
+      const applied = tool === "series" ? equipSeries(owner, id)
+        : tool === "handle" ? equipHandleSkin(owner, id) : equipSkin(owner, tool, id);
+      if (!applied) return false;
+      if (tool === "rig" || tool === "series") emit("hud");
       SE.select();
       if (saveOk) save();
       return true;
@@ -461,7 +498,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (id === "items") {
         const recipe = seen.recipe && (ownRecipes(state, DB.flavorById).find(r => r.id === seen.recipe)
           || knownSamples(state, DB.recipes, DB.flavorById).find(r => r.id === seen.recipe));
-        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen, changeColor,
+        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, openMyShisha, seen, changeColor,
           (mix, day) => choose({ own: "keep", mix, day }));
       }
       return [openBoard ? boardShortcut(openBoard) : null, agenda(seen), loadout(seen, () => {
@@ -482,8 +519,8 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         const body = sheet ? document.querySelector('.vt-sheet-pane[data-kind="menu"] .rs-body') : root;
         const help = body?.querySelector(sheet ? '.s-dm-help[aria-expanded="true"]' : '.dm-help[aria-expanded="true"]');
         if (help && e.key === "Escape") { help.click(); return; }
-        const control = id => body?.querySelector(`[data-test="${sheet ? "sheet-" : ""}${id}"]:not([hidden] *)`);
-        const back = control("setup-compare-close") || control("recipe-back") || control("menu-gear-back");
+        const back = control(body, "my-shisha-close") || control(body, "setup-compare-close")
+          || control(body, "recipe-back") || control(body, "menu-gear-back");
         if (back && e.key === "Escape") { back.click(); return; }
         close();
         return;
@@ -1123,7 +1160,7 @@ function recipeBook(seen, openRecipe, card) {
 }
 
 // チェキ・プリは持ち物に出さず、ギャラリーで見る（#4871 オーナー決定 2026-12-06）。取得記録（state.keepsakes）はそのまま
-function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
+function itemsTab(openRecipe, openGear, openMyShisha, seen, changeColor, keepTrial) {
   // 在庫のあるフレーバーを先に。0g（使い切った・熟練度だけ残っている）は下の「在庫なし」にまとめる（#4871）
   const known = [...new Set([...ownedFlavorIds(), ...Object.keys(state.flavorMastery || {})])].map((id) => DB.flavorById[id]).filter(Boolean);
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
@@ -1156,6 +1193,14 @@ function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
   return [
     el("div.dm-col.dm-items", [
       group("shisha", "シーシャ用品", `葉 ${flavors.length}種`, () => [
+        portraitOnly() ? dom("button.vt-my-shisha-open", {
+          type: "button", dataset: { test: "my-shisha-open" }, onclick: openMyShisha,
+          html: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">'
+            + '<path d="M4 6.5h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>',
+        }, [
+          dom("span", [dom("b", "マイシーシャ"), dom("small", "今の装備を撮影・シェア")]),
+          dom("i", { "aria-hidden": "true", text: "›" }),
+        ]) : null,
         card(format ? `装備　大会規定 ${format.grams}g` : "装備", equipmentContents(openGear, seen), "menu-equipment"),
         portraitOnly() ? toolColors(state, changeColor) : null,
         card("フレーバー", [

@@ -138,10 +138,11 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
     const { openPurikuraStudio } = await import("../daily/purikura-studio.js");
     if (!live()) return false;
     const nameFor = id => displayName(id === "minto" ? "oneesan" : id, state);
+    const photo = purikuraDoodleSource(cg, people, nameFor);
     const doodle = await openPurikuraStudio({
       title, signal, owned: state.owned, agehaStarter: mode === "pair",
       partnerName: mode === "guest" ? nameFor(people[1]) : "",
-      photo: purikuraDoodleSource(cg, people, nameFor),
+      photo,
       renderPhoto: drawn => purikuraPhoto(cg, people, mode, nameFor, { doodle: drawn }),
       autoLabel: mode === "solo" ? "おまかせに戻す" : "あげはにおまかせ",
       receiveLabel: `受け取る（${REVISIT_FEE}円）`, fee: REVISIT_FEE,
@@ -153,6 +154,8 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
     if (ryuji && !buyKeepsake("ryuji_purikura")) return false;
     addMoney(-REVISIT_FEE);
     const history = state.flags._ageha_purikura_history ||= [];
+    // 職人プリの旧記録は立ち絵の2コマに描いたもの。新しい4コマに描いた時だけ印を付ける。
+    if (photo?.fourPanel && doodle) doodle.fourPanel = true;
     history.push({ chapter: state.chapter, day: state.day, chapterDay: chapterDay(state), slot: state.slot, people, mode, ...(cg ? { cg } : {}), ...(doodle ? { doodle } : {}) });
   }
   state.flags._ageha_purikura_offer = stamp;

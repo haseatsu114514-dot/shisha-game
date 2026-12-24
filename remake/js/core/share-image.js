@@ -5,6 +5,7 @@
 export const IMAGE_DOWNLOAD_STARTED = "画像のダウンロードを開始しました";
 export const SHARE_GAME_URL = "https://haseatsu114514-dot.github.io/shisha-game/remake/";
 export const SHARE_HASHTAG = "#水煙前線";
+export const X_IMAGE_HINT = "保存した画像をXの投稿画面で添付してください";
 const X_INTENT_BASE = "https://twitter.com/intent/tweet";
 const XLINK_NS = "http://www.w3.org/1999/xlink";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -19,14 +20,15 @@ export function buildShareText({ lead = "", hashtag = SHARE_HASHTAG, url = SHARE
   const tag = String(hashtag || "").trim();
   const link = String(url || "").trim();
   if (head) parts.push(head);
-  if (tag && !head.includes(tag)) parts.push(tag);
+  if (tag && !head.split(/[^#\p{L}\p{M}\p{N}_]+/u).includes(tag)) parts.push(tag);
   if (link && !head.includes(link)) parts.push(link);
   return parts.join("\n");
 }
 
-/** X（旧 Twitter）の投稿画面 URL を返す。 */
+/** 本文だけを渡された場合も、Xには必ず独立したゲームのタグを含める。 */
 export function buildXIntentUrl(text = buildShareText()) {
-  return `${X_INTENT_BASE}?text=${encodeURIComponent(String(text ?? ""))}`;
+  const tagged = buildShareText({ lead: text, url: "" });
+  return `${X_INTENT_BASE}?text=${encodeURIComponent(tagged)}`;
 }
 
 /** 保存用のファイル名（例: suien-purikura-20261205-041230.png）。 */
@@ -112,6 +114,17 @@ export function saveImageBlob(blob, filename = exportFilename(), deps = {}) {
   return { ok: true, method: "download", filename };
 }
 
+/** Xの投稿画面は画像を受け取れない。タップ中に画像を保存し、タグ付きの下書きを開く。 */
+export function shareImageOnX(blob, {
+  filename = exportFilename(), text = buildShareText(),
+  windowRef = globalThis.window, documentRef, urlApi,
+} = {}) {
+  const intentUrl = buildXIntentUrl(text);
+  downloadBlob(blob, filename, { documentRef, urlApi });
+  const popup = windowRef?.open?.(intentUrl, "_blank", "noopener,noreferrer");
+  return { ok: true, method: "x", filename, intentUrl, popupOpened: popup != null };
+}
+
 /**
  * 画像 Blob を共有する。
  * - 本命: Web Share API（navigator.share に画像 File を渡す。canShare で事前判定）。
@@ -145,16 +158,8 @@ export async function shareImageBlob(blob, {
       // 共有の実行に失敗した環境は、保存＋X投稿画面のフォールバックへ倒す。
     }
   }
-  downloadBlob(blob, filename, { documentRef, urlApi });
-  const intentUrl = buildXIntentUrl(shareText);
-  const popup = windowRef?.open?.(intentUrl, "_blank", "noopener,noreferrer");
-  return {
-    ok: true,
-    method: "fallback",
-    filename,
-    intentUrl,
-    popupOpened: popup !== null && popup !== undefined,
-  };
+  const result = shareImageOnX(blob, { filename, text: shareText, windowRef, documentRef, urlApi });
+  return { ...result, method: "fallback" };
 }
 
 /** Canvas を PNG 化して保存する。 */

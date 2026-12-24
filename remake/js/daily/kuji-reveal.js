@@ -7,7 +7,8 @@ import { el, sleep } from "../core/util.js";
 import { layers, toast } from "../core/ui.js";
 import { SE, createKujiAudio } from "../core/audio.js";
 import { RAMUNE } from "../core/ramune.js";
-import { TOOL_SKINS, MOUTHPIECES } from "../core/tool-skins.js";
+import { rigStageName } from "../core/home-rig-pick.js";
+import { TOOL_SKINS, RIG_SKINS, rigBackdropName } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { vnTest } from "../vn/engine.js";
 import { prizeArt } from "./kuji-prize-art.js";
@@ -22,6 +23,12 @@ const isTop = (rank) => rank === "S" || rank === "LAST";
 const rankWord = (prize) => (prize.rank === "LAST" ? "ラストワン賞" : `${prize.rank}賞`);
 const prizeName = (prize) => (prize.rank === "LAST" ? prize.name.replace(/^ラストワン賞・/, "") : prize.name);
 const bonusExp = (xp) => `経験値 +${xp}`;
+// A賞では台本体と限定色を同時に引き、背景が二つ増えることもある。
+function photoReward(prize, short = false) {
+  const names = [prize.rigSkin, prize.aSkin].map(rigBackdropName).filter(Boolean);
+  if (!names.length) return "";
+  return short ? `背景 ${names.join("・")}` : `撮影背景「${names.join("」「")}」解放`;
+}
 const ORDER = ["LAST", "S", "A", "B", "C"];
 const bestRank = (results) => ORDER.find((r) => results.some((p) => p.rank === r)) || "C";
 
@@ -79,8 +86,10 @@ function prizeCard(prize, short = false) {
   const first = prize.firstB;
   const ramune = RAMUNE[prize.firstSRamune];
   const skin = TOOL_SKINS[prize.aSkin];
-  const tip = MOUTHPIECES[prize.bMouthpiece];
   const dupe = isDupe(prize);
+  const rig = !short && !dupe && rigStageName(prize.equipId);
+  const rigSkin = RIG_SKINS[prize.rigSkin];
+  const photo = photoReward(prize, short);
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
     el("div.kj-art", { "aria-hidden": "true" }, [
@@ -90,6 +99,8 @@ function prizeCard(prize, short = false) {
       el("div.kuji-rank", { text: rankWord(prize) }),
       el("div.kuji-name", nameParts(prizeName(prize))),
       ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
+      rig ? el("div.kuji-hidane.kuji-rig-reward", { text: rigSkin ? `${rig} ＋ 台のスキン` : rig }) : null,
+      rigSkin && !rigSkin.finish ? el("div.kuji-hidane.kuji-rig-reward", { text: `台の外観「${rigSkin.name}」` }) : null,
       prize.lastOneXp ? el("div.kuji-hidane", { text: bonusExp(prize.lastOneXp) }) : null,
       ramune ? el("div.kuji-hidane.kuji-first-s", [
         short ? null : el("img", { src: ramune.image, alt: "" }),
@@ -103,13 +114,7 @@ function prizeCard(prize, short = false) {
           el("div", { text: "持ち物で着せ替え" }),
         ]),
       ]) : null,
-      tip ? el("div.kuji-hidane.kuji-mouthpiece-reward", { "aria-label": `マウスピース「${tip.name}」` }, [
-        el("img", { src: tip.image, alt: "" }),
-        short ? el("div", [el("div.kuji-mouthpiece-label", { text: "マウスピース" }), tip.name]) : el("div", [
-          el("b", { text: `マウスピース「${tip.name}」` }),
-          el("div", { text: "持ち物で着せ替え" }),
-        ]),
-      ]) : null,
+      photo ? el("div.kuji-hidane.kuji-photo-reward", { text: photo }) : null,
       first ? el("div.kuji-hidane.kuji-first-b", [
         short ? null : el("b", { text: "初回特典" }),
         el("span", { text: bonusExp(first.xp) }),
@@ -226,7 +231,8 @@ export function reveal(prize, extras = [], machine = {}) {
       if (skip) for (const ex of extras) {
         await sleep(500);
         const text = isDupe(ex) ? `「${ex.name}」は${ex.dupText}` : `「${ex.name}」を手に入れた！`;
-        toast(ex.lastOneXp ? `${text} ${bonusExp(ex.lastOneXp)}` : text, { kind: "good" });
+        const rig = RIG_SKINS[ex.rigSkin];
+        toast([text, rig && `台の外観「${rig.name}」`, photoReward(ex), ex.lastOneXp && bonusExp(ex.lastOneXp)].filter(Boolean).join(" "), { kind: "good" });
       }
     };
     ov.onclick = () => {

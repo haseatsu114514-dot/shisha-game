@@ -223,9 +223,12 @@ for (const schema of [14, SCHEMA]) for (const [label, patch, grant] of [
 // 貸出より先に自分の台を得ても、初夜と中間準備で新たに借りない。最後の自前の台を売っても復活しない。
 {
   const { sellEquipment } = await import("../js/daily/shop.js");
+  const { equipSkin, equippedSkin, ownsSkin } = await import("../js/core/tool-skins.js");
   const s = newGame();
   s.day = 2;
+  assert.equal(equipSkin(s, "rig", "stand_stainless"), false, "未入手の台の仕上げは選べない");
   s.owned.push("stand_stainless");
+  assert.equal(equipSkin(s, "rig", "stand_stainless"), true);
   await rig.giveEarlyHomeRig();
   assert(!s.owned.includes(rig.SUMI_RIG));
   assert.equal(s.flags._sumi_rig_received_day, undefined);
@@ -233,6 +236,11 @@ for (const schema of [14, SCHEMA]) for (const [label, patch, grant] of [
   s.flags._ev_midcheck = true;
   saveGame();
   const restored = loadGame();
+  assert(!restored.owned.includes("stand_stainless"));
+  assert.equal(equippedSkin(restored, "rig").id, "stand_stainless", "台を売っても外観は残る");
+  assert(equipSkin(restored, "rig", null));
+  assert(ownsSkin(restored, "stand_stainless"));
+  assert.equal(equippedSkin(restored, "rig"), null);
   assert.equal(await rig.giveSumiRig(), false);
   assert.equal(restored.flags._sumi_rig_returned, true);
   assert.equal(rig.homeRig(), null);
@@ -466,7 +474,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     // 炭は消耗品（COAL01）: 家シーシャは3個。足りない夜の知らせと、確認に出す残りの個数は本物の在庫を読む
     homeShishaCoalShort: home.homeShishaCoalShort, HOME_SHISHA_COALS: coal.HOME_SHISHA_COALS,
     homeCharcoal: coal.homeCharcoal, coalStock: coal.coalStock,
-    homeRigFile: (await import("../js/core/scene-art.js")).homeRigFile, img: path => path,
+    homeRigImage: (await import("../js/core/scene-art.js")).homeRigImage,
     homeShishaDialogue: home.homeShishaDialogue, tasteDistant: home.tasteDistant,
     flavorStock: shop.flavorStock, staminaAfter: stats.staminaAfter, maxStamina: stats.maxStamina, conditionForRatio,
     el: (tag, attrs = {}, children = []) => ({ tag, ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),

@@ -1,3 +1,4 @@
+import { ownsSkin, rememberRigFinish, rigBackdropName } from "../core/tool-skins.js";
 import { coalShape } from "../craft/coals.js";
 import { equipmentBaseArt, equipmentFamilyName, equipmentFinish, equipmentStyle } from "../craft/equipment-style.js";
 import { storeLogo, STORE_LOGOS, storeLogoUrl } from "../core/store-logos.js";
@@ -63,6 +64,7 @@ export function releasedFlavor(id, chapter = state?.chapter) {
 const CAT_LABEL = { fruit: "フルーティ", sweet: "スイート", fresh: "刺激", deep: "リラックス" };
 const flavorFamily = flavorAttribute;
 const TYPE_LABEL = { bowl: "ボウル", hms: "HMD", charcoal: "炭", homeware: "シーシャ台" };
+const newShopBackdrop = item => item.type === "homeware" && !ownsSkin(state, item.id) && rigBackdropName(item.id);
 export { RIO_AWAY_DAY };
 
 // フレーバーは1箱50g（旧版 N3）。買う＝在庫+50g。自宅の試作・店への持ち込み・大会の課題以外の葉で減る（課題フレーバーは大会が支給＝減らない）
@@ -118,6 +120,7 @@ export function sellEquipment(id) {
   // 最後の台を手放しても卓上台を借り直さない。
   if (e.type === "homeware") closeSumiRigLoan(state);
   state.owned = state.owned.filter((x) => x !== id);
+  rememberRigFinish(state.flags, id);
   addMoney(e.sell_price);
   return true;
 }
@@ -136,8 +139,17 @@ const FLAVOR_BOXES = {
 const BOWL_ART = {
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png", suyaki_hagal: "bowl_empty_clay.png",
 };
+// 金七宝や金縁まで描いた機種は、ショップ・装備・くじでもそのままの色を使う。
+const renderedHmd = item => item?.type === "hms" && SHOP_EQUIPMENT_ART[item.base || item.art || item.id];
+export function equipmentArtFilter(item) {
+  // 宵藍リッドなどの限定色は元の機種の刻印を残して着色する。
+  if (rokuroShape(item?.id) || (renderedHmd(item) && !item.base)) return;
+  return equipmentFinish(item);
+}
 export function equipmentArtwork(item) {
   if (!item) return null;
+  const hmd = renderedHmd(item);
+  if (hmd) return hmd;
   if (item.type === "charcoal") return SHOP_EQUIPMENT_ART[coalShape(item.id) + "_charcoal"];
   if (item.id === "home_rig_pro" || item.id === "home_rig_set") {
     const { file, crop, size } = item.id === "home_rig_pro" ? TOURNAMENT_STAND : TABLETOP_STAND;
@@ -151,7 +163,7 @@ export function equipmentArtwork(item) {
 }
 function productArt(item, flavor, size = 66, generated = flavor ? generatedFlavorArt(item.id) : equipmentArtwork(item), vertical = false) {
   const box = flavor ? FLAVOR_BOXES[item.id] : null;
-  const finish = flavor || rokuroShape(item.id) ? null : equipmentFinish(item);
+  const finish = flavor ? null : equipmentArtFilter(item);
   if (vertical) {
     const missing = () => document.createDocumentFragment();
     const botanical = () => {
@@ -411,6 +423,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const detail = (item, flavor) => {
       if (!live()) return;
       const rig = item.type === "homeware";
+      const backdrop = rig && rigBackdropName(item.id);
       const format = item.type === "bowl" && formatForChapter(state.chapter);
       const currentId = rig ? equippedRigId(state) : state.equip[item.type];
       const current = !flavor && (!rig || isOwnedRig(state, currentId)) && DB.equipById[currentId];
@@ -427,6 +440,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
         current ? el("p.shop-current", { text: `${rig && !state.equip.rig ? "自動選択" : "装備中"}：${current.name}${current.capacity ? `（通常${current.capacity}g）` : ""}` }) : null,
+        backdrop ? el("p", { text: `台のスキンと「マイシーシャ」の撮影背景「${backdrop}」${ownsSkin(state, item.id) ? "は解放済み" : "付き"}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || ""), el: guide })
           : equipmentGuide(item, current?.id, undefined, guide),
       ]), options: [{ label: "一覧に戻る", value: null, primary: true, test: "shop-detail-close" }] });
@@ -453,7 +467,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         // 持っていない葉・炭（0）は is-zero。縦画面の札では、持っている時だけ絵の隅に所持の札を出す
         el(`span.shop-stock${held === 0 ? ".is-zero" : ""}`, flavor ? [el("small", { text: "所持" }), el("span", { text: `${flavorStock(item.id)}g` })]
           : boxed(item) ? [el("small", { text: "所持" }), el("span", { text: `${coalStock(item.id)}個`, dataset: { test: `coal-stock-${item.id}` } })]
-          : [el("small", { text: equipmentFamilyName(item) || TYPE_LABEL[item.type] })]),
+          : [el("small", { text: newShopBackdrop(item) ? "台＋撮影背景" : equipmentFamilyName(item) || TYPE_LABEL[item.type] })]),
         el(`span.shop-price${expenseBox ? ".expense" : ""}`, { text: expenseBox ? "経費・1箱無料" : priceText(price) }),
         owned ? el("span.shop-owned", { text: Object.values(state.equip).includes(item.id) ? "装備中" : "所持済み" }) : quantityPicker(item, flavor),
       ]);
@@ -555,6 +569,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       if (!rows.length) return;
       if (firstErrand && rows.some(r => !r.flavor || r.item.id !== errand)) { refuseOtherPurchase(); return; }
       if (purchaseBudget(cart.get(errand) || 0) < total) { SE.error(); toast("お金が足りない", { kind: "warn" }); render(); return; }
+      const backgrounds = rows.map(({ item }) => newShopBackdrop(item)).filter(Boolean);
       // 非同期処理を挟まず、支払いと全商品の反映を終えてから一度保存する。
       addMoney(-total);
       for (const { item, flavor, quantity, free } of rows) {
@@ -576,6 +591,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           stamp: firstErrand && errandReady(),
         },
       });
+      if (backgrounds.length) toast(`マイシーシャの撮影背景「${backgrounds.join("」「")}」を解放`, { kind: "good", ms: 3600 });
       if (returned) toast(SUMI_RIG_RETURN_NOTICE, { ms: 3200 });
       render();
     }
