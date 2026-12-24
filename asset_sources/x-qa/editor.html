@@ -45,7 +45,7 @@ details{margin:0 0 16px}summary{cursor:pointer;margin:0 0 12px;color:var(--cream
 <select id="ideas" aria-label="追加の投稿案"></select>
 <label for="question">質問 <small>　改行はそのまま反映・最大2行</small></label>
 <textarea id="question" rows="2" placeholder="質問を入力"></textarea>
-<label for="answer">回答 <small>　改行はそのまま反映・最大3行</small></label>
+<label for="answer">回答 <small>　改行はそのまま反映・最大3行。*ここ*のように囲むと赤字</small></label>
 <textarea id="answer" rows="3" placeholder="回答を入力"></textarea>
 <label for="art">挿絵</label>
 <select id="art"></select>
@@ -192,7 +192,7 @@ const extra = [
     ["H01", "ノベルゲームですか？", "作者いわく、RPGです。\n武器はトングです。\n（やればわかる）"],
     ["H02", "フーカー○イズみたいな\nゲームですか？", "シーシャしか合ってません。\nどちらかというと、\n○が如くとかペ○ソナです。"],
     ["H01-H02", "ノベルゲームですか？", "作者いわく、RPGです。\n武器はトングです。", "フーカー○イズみたいな\nゲームですか？", "シーシャしか合ってません。\n近いのは○が如くとかペ○ソナ。", "hero", "venn"],
-    ["H03", "彼女は作れますか？", "8人作ったテスターへ\n修羅場実装しました"],
+    ["H03", "ゲーム内で彼女は作れますか？", "8人作ったテスターへ\n*修羅場*実装しました"],
     ["H04", "選択肢を選んで進むゲーム？", "選択肢もあります。\nそれより、炭。\nもう灰です。"],
     ["H05", "どの辺がRPGなんですか？", "レベルを上げて、\n斧を投げます。\nシーシャ屋の話です。"]
   ]]
@@ -229,10 +229,13 @@ function paste(key,x,y,w,h){
   ctx.drawImage(image,x+(w-image.width*k)/2,y+(h-image.height*k)/2,image.width*k,image.height*k);
 }
 const serif='"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif';
+// 回答の *ここ* は赤で書く
+const red=/\*([^*\n]+)\*/g;
+const plain=t=>t.replace(red,"$1");
 function typeset(lines,maxSize,width,weight){
   for(let s=maxSize;s>=40;s--){
     ctx.font=weight+' '+s+'px '+serif;
-    if(lines.every(t=>ctx.measureText(t).width<=width)) return s;
+    if(lines.every(t=>ctx.measureText(plain(t)).width<=width)) return s;
   }
   return 0;
 }
@@ -256,7 +259,14 @@ function block({qlines,lines,qs,size,gap},top){
   qlines.forEach((line,i)=>ctx.fillText(line,LEFT+92,top+(i+.5)*qs*1.36));
   const first=top+qlines.length*qs*1.36+gap;
   ctx.font="900 "+size+"px "+serif;
-  lines.forEach((line,i)=>ctx.fillText(line,LEFT,first+(i+.5)*size*1.42));
+  lines.forEach((line,i)=>{
+    let x=LEFT;
+    line.split(red).forEach((part,k)=>{
+      ctx.fillStyle=k%2?"#d93a2b":ink;
+      ctx.fillText(part,x,first+(i+.5)*size*1.42);
+      x+=ctx.measureText(part).width;
+    });
+  });
 }
 function draw(item,towelLines,q2,a2){
   ctx.save();
@@ -289,7 +299,7 @@ async function render(){
   $("save").disabled=true;
   notice.textContent="";
   $("alt").value=description+[item.art,...(two?[item.art2]:[])].map(key=>arts[key]?.[2]||"").join("")
-    +"\n質問「"+oneLine(q)+"」\n回答「"+a+"」"+(two?"\n質問「"+oneLine(q2)+"」\n回答「"+a2+"」":"");
+    +"\n質問「"+oneLine(q)+"」\n回答「"+plain(a)+"」"+(two?"\n質問「"+oneLine(q2)+"」\n回答「"+plain(a2)+"」":"");
   canvas.setAttribute("aria-label",$("alt").value);
   try{
     await ready;
