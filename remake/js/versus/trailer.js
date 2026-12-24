@@ -3,7 +3,7 @@ import { el } from "../core/util.js";
 import { cupPreview } from "../chapters/battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { RIVALS } from "./rules.js";
-import { VS_SKINS, VS_BLACK_SKINS, VS_PHRASE, VS_SET_NAME, VS_RAMUNE_ID } from "../core/versus-gift.js";
+import { VS_SKINS, VS_BLACK_SKINS, VS_PHRASE, VS_SET_NAME, VS_RAMUNE_IDS } from "../core/versus-gift.js";
 import { RAMUNE } from "../core/ramune.js";
 import { rigPreview } from "../looks/vertical/rig-preview.js";
 import { tongPreview } from "../looks/vertical/tong-preview.js";
@@ -160,7 +160,6 @@ export function trailer(done, sound, canvas, timed) {
       forward.focus({ preventScroll: true });
     });
     const finish = button("film-next", "記念カードへ", done);
-    const extra = RAMUNE[VS_RAMUNE_ID];
     const tools = {
       rig: ["台", (skin, set) => rigPreview(skin, set.find(item => item.tool === "hose"))],
       hose: ["ホース", hosePreview],
@@ -237,7 +236,11 @@ export function trailer(done, sound, canvas, timed) {
         el("span.sv-magnify", "タップで拡大"),
       ]),
       el("div.sv-gift-extra", [
-        el("b", "＋"), el("img", { src: extra.image, alt: "" }), extra.name, el("small", "×1"),
+        el("b", "＋"),
+        el("div.sv-ramune", VS_RAMUNE_IDS.map(id => {
+          const { image, name } = RAMUNE[id];
+          return el("span", [el("img", { src: image, alt: "" }), name, el("small", "×1")]);
+        })),
         still("img/sprites/character_variants/new/pakki/chr_pakki_excited", "sv-gift-host"),
       ]),
       el("div.sv-ticket", [
