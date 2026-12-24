@@ -18,13 +18,13 @@ const REGION_MAPS = {
   dubai: (time) => bgUrl(time === "night" ? "bg_dubai_map_dusk" : "bg_dubai_map"),
 };
 
-/** その保存の、その日・その時間帯に縦の地図が使う絵（地図の絵と、外枠のぼかしの絵）。縦画面でない時や、街が分からない時は空。 */
+/** その保存の、その日・その時間帯に縦の地図が使う絵。縦画面でない時や、街が分からない時は空。 */
 export function mapArtFor(save, { day = save?.day, slot = save?.slot, region = save?.flags?._ch2_region || "home" } = {}) {
   if (!save || !portraitOnly()) return [];
   const time = slot >= 1 ? "night" : "day";
   if (region !== "home") {
     const wide = REGION_MAPS[region]?.(time);
-    return wide ? [tallMapUrl(wide), wide] : [];
+    return wide ? [tallMapUrl(wide)] : [];
   }
   const file = osuStationMapFile(bgUrl(`bg_osu_map_${time}`), time, weatherFor(save, day));
   return file ? [imgFileUrl(file)] : [];
@@ -39,6 +39,5 @@ export function warmMapArt() {
 /** すぐ次に開く地図の字と絵を読み始める（セーブからの再開で、ロード画面を見ている間）。届くまで、ほかの先読みと曲は始めない。 */
 export function loadMapArt() {
   needNow(loadVnFonts());
-  const [art] = mapArtFor(state); // 外枠のぼかしの絵は、地図が開いてから
-  if (art) void imageReady(art, null, { now: true });
+  for (const art of mapArtFor(state)) void imageReady(art, null, { now: true });
 }
