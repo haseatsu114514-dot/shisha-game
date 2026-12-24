@@ -127,7 +127,7 @@ export function colorHose(body, model, skin, held = false) {
 }
 
 // 卓上は全台とも hose.py の同じハンドル。10°俯瞰の正射影で、銀軸にかぶせるゴム下端を基点にする。
-export function mountDeskMouthpiece(body, model, skin, handleSkin = null) {
+export function mountDeskMouthpiece(body, model, skin, handleSkin = null, { forExport = false } = {}) {
   if ((!skin && !handleSkin?.desk) || !body) return;
   const { width, tray, px } = rigProjection(model);
   const tilt = Math.PI / 18;
@@ -147,13 +147,16 @@ export function mountDeskMouthpiece(body, model, skin, handleSkin = null) {
   if (skin) {
     layer.dataset.mouthpieceSkin = skin.id;
     const tip = place(skin.rest);
-    tip.addEventListener("load", () => {
+    const clipOriginal = () => {
       // 細い意匠の隙間から旧い吸い口がのぞかないよう、読み込めた時だけ元絵の右下を隠す。
-      if (!layer.parentNode) return;
+      if (!forExport && !layer.parentNode) return;
       const left = (x + 1.5 * px) / width * 100;
       const top = (y - .8 * px) / 10;
       body.style.clipPath = `polygon(0 0,100% 0,100% ${top}%,${left}% ${top}%,${left}% 100%,0 100%) fill-box`;
-    }, { once: true });
+    };
+    // 写真は全素材の読込成功後にだけ書き出す。画面外のSVGのloadイベントには依存しない。
+    if (forExport) clipOriginal();
+    else tip.addEventListener("load", clipOriginal, { once: true });
     layer.append(tip);
   }
   // ハンドルスキンはグリップ帯だけのレイヤーを同じ変形で重ねる（マウスピース未装着でも出す）。

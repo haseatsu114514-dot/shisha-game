@@ -33,7 +33,7 @@ export function createSheetScene(frame) {
     // 十字キーと丸ボタンの段を置かず、その分の高さで商品の札を2列に並べる。売り場の札は写しの見出しの下に出る（sheet-mirror.js）
     const fullShop = inner.kind === "shop" ? !!document.querySelector("#screen > section.shop-paper:not(.shop-entry):not(.done)")
       : inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box.shop-dialog");
-    const fullMenu = inner.pane.hasAttribute("data-loadout");
+    const fullMenu = inner.pane.hasAttribute("data-menu-full");
     frame.root.dataset.layout = inner.kind === "lime" || fullModal || fullShop || fullMenu ? "full" : "";
     // 商品の説明の小窓も、売り場と同じ生成りの紙と紫の色で出す（look-vertical-sheet.css の data-tone="shop"）
     // 周回の引き継ぎ（scenes/title.js）は、縦だけの時は横の小窓に中身が無いので、縦のシートの中身で見分ける（#5702）
@@ -71,8 +71,8 @@ export function createSheetScene(frame) {
       if (body) body.scrollBy({ top: (dir === "up" ? -1 : 1) * body.clientHeight * 0.6, behavior: "smooth" });
     },
     a() {
-      const equip = host.querySelector(".vt-loadout-ok");
-      if (equip) equip.click();
+      const action = host.querySelector('.vt-loadout-ok, [data-test="my-shisha-close"]');
+      if (action) action.click();
       else keys.find((key) => key.id === "close")?.run?.();
     },
     chip(id) {
