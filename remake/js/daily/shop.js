@@ -135,8 +135,17 @@ const FLAVOR_BOXES = {
 const BOWL_ART = {
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png", suyaki_hagal: "bowl_empty_clay.png",
 };
+// 金七宝や金縁まで描いた機種は、ショップ・装備・くじでもそのままの色を使う。
+const renderedHmd = item => item?.type === "hms" && SHOP_EQUIPMENT_ART[item.base || item.art || item.id];
+export function equipmentArtFilter(item) {
+  // 宵藍リッドなどの限定色は元の機種の刻印を残して着色する。
+  if (rokuroShape(item?.id) || (renderedHmd(item) && !item.base)) return;
+  return equipmentFinish(item);
+}
 export function equipmentArtwork(item) {
   if (!item) return null;
+  const hmd = renderedHmd(item);
+  if (hmd) return hmd;
   if (item.type === "charcoal") return SHOP_EQUIPMENT_ART[coalShape(item.id) + "_charcoal"];
   if (item.id === "home_rig_pro" || item.id === "home_rig_set") {
     const { file, crop, size } = item.id === "home_rig_pro" ? TOURNAMENT_STAND : TABLETOP_STAND;
@@ -150,7 +159,7 @@ export function equipmentArtwork(item) {
 }
 function productArt(item, flavor, size = 66, generated = flavor ? generatedFlavorArt(item.id) : equipmentArtwork(item), vertical = false) {
   const box = flavor ? FLAVOR_BOXES[item.id] : null;
-  const finish = flavor || rokuroShape(item.id) ? null : equipmentFinish(item);
+  const finish = flavor ? null : equipmentArtFilter(item);
   if (vertical) {
     const missing = () => document.createDocumentFragment();
     const botanical = () => {

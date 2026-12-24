@@ -171,6 +171,13 @@ def flat_holes(radius, z, count, width, depth, offset=0):
 TANUKI_FRONT = math.atan2(-19, 4.4)
 TANUKI_GRIP_ANGLE = math.radians(32)
 
+# The shop and serving drums carry the same crown in place of the tanuki.
+CROWN_EMBLEM = (
+    ([(-.87,.47),(-.38,.18),(0,.88),(.38,.18),(.87,.47),(.54,-.44),(-.54,-.44),(-.87,.47)], .058),
+    ([(-.49,-.65),(.49,-.65)], .05),
+    ([(0,.22),(.14,-.06),(0,-.29),(-.14,-.06),(0,.22)], .037),
+)
+
 
 def tanuki_mark(collection):
     ink = material("たぬき印｜白の焼付け", (.94,.94,.94), 0, .46, 0)

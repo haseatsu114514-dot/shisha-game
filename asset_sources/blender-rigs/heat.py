@@ -247,11 +247,8 @@ def sleeve(name, metal, trim):
     rubber = parts.material("使い込んだゴム", (.016,.015,.02), .025, .69, .054)
     handle(metal, rubber)
     if name == "crown_lid":
-        def emblem(points, width):
+        for points, width in parts.CROWN_EMBLEM:
             cable("冠の刻印", [(4.573*sin(x/4.56), -4.573*cos(x/4.56), 1.93+z) for x, z in points], width, trim)
-        emblem([(-.87,.47),(-.38,.18),(0,.88),(.38,.18),(.87,.47),(.54,-.44),(-.54,-.44),(-.87,.47)], .058)
-        emblem([(-.49,-.65),(.49,-.65)], .05)
-        emblem([(0,.22),(.14,-.06),(0,-.29),(-.14,-.06),(0,.22)], .037)
     else:
         parts.tanuki_mark(bpy.context.collection)
         for ob in bpy.context.scene.objects:
