@@ -1,4 +1,4 @@
-// 水煙VSの短い掛け合い。話者、本文、表情の順。常連は店ごとの三人目（別の味を待っている人）。
+// 水煙VSの短い掛け合い。話者、本文、表情の順。guestは各店のゲスト席、regularは別の味を待つ常連。
 import { bgUrl, realName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { loadVnFonts } from "../core/vn-fonts.js";
@@ -20,7 +20,7 @@ const scenes = {
       ["regular", "なるさん、私の好きな味も覚えてる？"],
       ["naru", "おう。いつもの甘いやつだろ？", "smile"],
       ["regular", "正解。……でも今日は、スーッとするのがいいな"],
-      ["hajime", "じゃあ、今日は俺に作らせてください"],
+      ["guest"],
     ],
     win: [
       ["naru", "……負けた。もう一口くれよ、どこで差がついた？", "surprise"],
@@ -37,6 +37,7 @@ const scenes = {
       ["regular", "アイスいいなあ。いつものフルーツにのせたい"],
       ["ageha", "だって！ ハジメっち、ふたつね♪", "smile"],
       ["hajime", "もう俺が負けてる"],
+      ["guest"],
       ["regular", "シーシャの味の話だよ？"],
     ],
     win: [
@@ -54,6 +55,7 @@ const scenes = {
       ["adam", "……来たな、はじめ。煙には、二種類ある", "serious"],
       ["hajime", "ダブルアップルと、それ以外ですよね"],
       ["adam", "先に言うな", "surprise"],
+      ["guest"],
       ["regular", "じゃあ今日は、それ以外で。南国の果物とか……"],
       ["adam", "ダブルアップルだ", "intense"],
       ["regular", "りんごですよね、それ"],
@@ -76,6 +78,7 @@ const scenes = {
       ["hiyori", "そんなに冷えたら、私、消えちゃうかも……", "sad"],
       ["minto", "ひよりさん、奥の席にあったかい紅茶、置いといたよ♡", "smile"],
       ["hiyori", "ミルクもお願い。……そっちは二倍で", "smile"],
+      ["guest"],
       ["regular", "私の一台、ミントはいつもの量で頼むよ"],
     ],
     win: [
@@ -126,7 +129,11 @@ export async function prepareIntro(rival) {
 }
 
 export function intro(rival, { first }) {
-  const lines = scenes[rival.id].intro.slice();
+  const lines = scenes[rival.id].intro.map(line => {
+    if (line[0] !== "guest") return line;
+    const guest = rival.judges[1];
+    return [guest.id, guest.intro, guest.face];
+  });
   if (first) lines.push(
     ["pakki", "はじめての勝負ですねッ！ 作り方は、ボクが教えますよ〜♪", "smile"],
     ["pakki", "水入れから吸い出しまで、一緒にやりましょうッ！", "excited"],
@@ -141,7 +148,7 @@ export function intro(rival, { first }) {
 
 export function beforeVote(rival) {
   return play(rival, [
-    ["pakki", "できあがりですッ！ あとは、常連さんが選びますよ〜♪", "smile"],
+    ["pakki", "できあがりですッ！ いよいよ審査員の投票ですよ〜♪", "smile"],
     ["pakki", "票が多いほうの勝ちですッ！", "excited"],
   ]);
 }

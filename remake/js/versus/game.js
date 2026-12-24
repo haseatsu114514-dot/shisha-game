@@ -9,6 +9,7 @@ import { unlockAudio } from "../core/audio.js";
 import { setActive } from "../looks/vertical.js";
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
+import { judgePortrait } from "./guests.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
 import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel } from "./rules.js";
 import { intro, beforeVote, outro } from "./story.js";
@@ -66,9 +67,11 @@ export async function announce(rival, match, first) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
   const final = rival.id === FINAL.id;
   if (first) await beforeVote(rival);
+  const portraits = new Map(rival.judges.map(guest => [guest.id,
+    final ? graphicIntro(guest.id, "vertical-poster").portrait : judgePortrait(guest)]));
   await showRivalBallots(rival.id, match, {
     bg: rival.bg, isCurrent, autoAdvanceMs: 2350,
-    panel: final ? { noun: "店主", portrait: id => graphicIntro(id, "vertical-poster").portrait } : null,
+    panel: { noun: final ? "店主" : "審査員", portrait: id => portraits.get(id) },
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
   await outro(rival, { won: match.won, first });
