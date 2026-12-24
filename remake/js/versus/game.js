@@ -10,7 +10,7 @@ import { setActive } from "../looks/vertical.js";
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
-import { FLAVORS, FINAL, RIVALS, judge, stats } from "./rules.js";
+import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats } from "./rules.js";
 import { intro, beforeVote, outro } from "./story.js";
 import { runVersusCraft } from "./craft.js";
 
@@ -24,7 +24,7 @@ export async function init() {
     }));
   const byId = rows => Object.fromEntries(rows.map(row => [row.id, row]));
   const flavors = leaves.flavors.filter(f => FLAVORS[f.id])
-    .map(f => ({ ...f, name: FLAVORS[f.id], short_name: FLAVORS[f.id] }));
+    .map(f => ({ ...f, name: shortFlavor(f.id), short_name: shortFlavor(f.id) }));
   Object.assign(DB, { flavors, flavorById: byId(flavors), equipment: gear.equipment,
     equipById: byId(gear.equipment), recipes: blends.recipes, characters: byId(cast), broadcast });
   useManifest(manifest);

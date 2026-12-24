@@ -213,7 +213,7 @@ for (const routeVersion of [1, 3]) {
   const before = localStorage.getItem(core.SAVE_KEY);
   const cup = (score, mix) => ({ heat: score, steam: score, pull: score, mix });
   const plain = { lemon: 12 };
-  const all = { vanilla: 3, mint: 3, mango: 3, double_apple: 3 };
+  const all = { vanilla: 3, mint: 3, white_gummy_bear: 3, double_apple: 3 };
   const start = freshProgress();
   assert.deepEqual(loadProgress(), start);
   assert.deepEqual(completeMatch(start, FINAL, true, all), start);
@@ -271,6 +271,16 @@ for (const routeVersion of [1, 3]) {
     assert.deepEqual(freshProgress(cleared.clears), { ...start, clears: 1 });
   }
   play(lost, RIVALS);
+
+  // 旧報酬が配合されたクリア記録でも、カードと全員撃破の進行を失わない。
+  const cleared = loadProgress();
+  assert.deepEqual(cleared.mix, all);
+  saveProgress({
+    ...cleared,
+    flavors: cleared.flavors.map(id => id === "white_gummy_bear" ? "mango" : id),
+    mix: { vanilla: 3, mint: 3, mango: 3, double_apple: 3 },
+  });
+  assert.deepEqual(loadProgress(), cleared);
   assert.equal(localStorage.getItem(core.SAVE_KEY), before);
 }
 

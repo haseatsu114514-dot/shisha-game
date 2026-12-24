@@ -74,7 +74,11 @@ async function printCard(canvas, rows, { defeated, xp }) {
     const row = rows[i];
     rect(x, y + 20, width, 3, "#c3b9a6");
     if (!row) continue;
-    text(row.name, x, y, 52, INK, "left", width - 100);
+    const note = row.name.indexOf("（");
+    if (split && note > 0) {
+      text(row.name.slice(0, note), x, y - 29, 43, INK, "left", width - 100);
+      text(row.name.slice(note), x, y + 9, 36, INK, "left", width - 100);
+    } else text(row.name, x, y, 52, INK, "left", width - 100);
     text(formatFlavorCardGrams(row.grams), x + width, y, 50, INK, "right");
   }
 }

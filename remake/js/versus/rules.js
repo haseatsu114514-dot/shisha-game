@@ -3,8 +3,10 @@ import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 
 export const FLAVORS = {
   blueberry: "ブルーベリー", lemon: "レモン", peach: "ピーチ",
-  vanilla: "バニラ", mango: "マンゴー", double_apple: "ダブルアップル", mint: "ミント",
+  vanilla: "バニラ", white_gummy_bear: "しろくまグミ（パイナップル）", double_apple: "ダブルアップル", mint: "ミント",
 };
+// 小さな棚や顔札には商品名だけを出し、報酬やカードでは味も明記する。
+export const shortFlavor = id => FLAVORS[id].split("（")[0];
 const STARTERS = ["blueberry", "lemon", "peach"];
 const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
 const guests = MOB_ART.tonari;
@@ -33,7 +35,7 @@ export const RIVALS = [
   }),
   shop({
     id: "ageha", name: "あげは", shop: "MELTY PUFF", bg: "bg_ageha_shop",
-    weakness: "vanilla", reward: "mango",
+    weakness: "vanilla", reward: "white_gummy_bear",
     hint: "フルーツにさ、アイスのせたくない？",
     judges: [
       [guests["walkers-a"][0], "いつものフルーツ", "フルーツじゃないのに、負けた気分。", "やっぱり、ここのフルーツが好き。"],
@@ -43,12 +45,12 @@ export const RIVALS = [
   }),
   shop({
     id: "adam", name: "アダム", shop: "EDEN", bg: "bg_eden_shop",
-    weakness: "mango", reward: "double_apple",
+    weakness: "white_gummy_bear", reward: "double_apple",
     hint: "りんご以外の果物も、あるんですよね……？",
     judges: [
       [guests.elder[1], "いつものりんご", "りんごじゃないのに、いいの？ いいわね。", "ここへ来たら、りんごでしょう。"],
       [guests["walkers-b"][0], "作り手の腕", "炭の扱い、文句なし。", "店長の一台、隙がなかった。"],
-      [guests.reader[0], "りんご以外の果物", "果物じゃないけど、新しい一ページ。", "りんご以外の果物、まぼろしなのかな。", "あったんですね、りんご以外の果物。"],
+      [guests.reader[0], "りんご以外の果物", "果物じゃないけど、新しい一ページ。", "りんご以外の果物、まぼろしなのかな。", "あ、パイナップル。りんご以外もあったんですね。"],
     ],
   }),
   shop({
@@ -67,7 +69,7 @@ const byId = id => RIVALS.find(rival => rival.id === id);
 
 function owner(id, hit, win, lose) {
   const rival = byId(id);
-  return { id, name: rival.name, idle: id, flavor: rival.reward, preference: FLAVORS[rival.reward],
+  return { id, name: rival.name, idle: id, flavor: rival.reward, preference: shortFlavor(rival.reward),
     threshold: 2, color: COLORS[RIVALS.indexOf(rival)], hit, win, lose };
 }
 
@@ -76,7 +78,7 @@ export const FINAL = {
   weakness: null, reward: null, hint: "君が使ってきた道具。それ作ったの、俺だもん",
   judges: [
     owner("naru", "バニラ、ちゃんと生きてんな。", "バニラはねえけど、お前の勝ちだ。", "悪い。博士の数字に殴られた。"),
-    owner("ageha", "マンゴーいた！ えらい！", "マンゴーいないけど、好き！", "ごめん、博士のほうがズボーってした！"),
+    owner("ageha", "しろくまグミいた！ パインの味！", "しろくまグミいないけど、好き！", "ごめん、博士のほうがズボーってした！"),
     owner("minto", "みんとのミント、一番前にいたよね？♡", "ミントなしで勝つの、ずるーい♡", "はじめくん、指名し忘れてない？"),
     owner("adam", "ダブルアップルは、裏切らん。", "りんごは無い。だが、認めよう。", "りんごがあれば、な。"),
   ],
@@ -156,7 +158,8 @@ export function loadProgress() {
     if (defeated.length === 4 && data.defeated.includes(FINAL.id)) defeated.push(FINAL.id);
     const mix = {};
     for (const id of flavors) {
-      const grams = count(data.mix?.[id]);
+      // あげはの旧報酬で作った記念カードも、配合量を保ったまま読み替える。
+      const grams = count(data.mix?.[id] ?? (id === "white_gummy_bear" ? data.mix?.mango : undefined));
       if (grams) mix[id] = grams;
     }
     const total = Object.values(mix).reduce((sum, g) => sum + g, 0);

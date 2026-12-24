@@ -235,8 +235,10 @@
 .sv-label b, .sv-label small { display: block; }
 .sv-label b { font-size: min(5.8cqw,3.2cqh); font-weight: 900; transform: skew(-6deg); }
 .sv-label small { font-size: max(12px,3.25cqw); color: var(--accent); }
-.sv-rival:disabled :is(.sv-face,.sv-label) { opacity: .5; filter: grayscale(.9); }
-.sv-cleared, .sv-effective {
+.sv-rival[data-cleared="true"] :is(.sv-face,.sv-label) {
+  filter: grayscale(.85) brightness(.52);
+}
+.sv-effective {
   position: absolute;
   color: var(--night);
   background: var(--yellow);
@@ -247,14 +249,20 @@
   font-weight: 900;
 }
 .sv-cleared {
-  top: 34%;
-  left: -3%;
-  right: -3%;
-  rotate: -11deg;
-  font-size: 5.5cqw;
-  border-block: 2px solid;
-  background: #a71032e8;
-  color: #fff4d0;
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  translate: -50% -50%;
+  rotate: -13deg;
+  padding: .18em .34em;
+  font: 900 7.4cqw/1.05 "Suien Title", var(--font);
+  white-space: nowrap;
+  color: #fff5d9;
+  background: #bc0f25e8;
+  border: .12em double;
+  outline: .07em solid #af0b25;
+  box-shadow: 0 .13em .24em #0009;
+  text-shadow: 0 .05em #4c0511;
 }
 .sv-pad {
   position: relative;
@@ -273,23 +281,82 @@
 .sv-player { width: 21cqw; aspect-ratio: 1; position: relative; border-radius: 50%; border: 2px solid #e1cc96; overflow: hidden; background: #27487e; }
 .sv-player img { width: 205%; position: absolute; left: -65%; top: -2%; }
 .sv-player[data-side="left"] { transform: scaleX(-1); }
-.sv-final {
-  position: relative;
-  overflow: hidden;
+.sv-tally {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6%;
-  font-size: max(12px,3.4cqw);
-  background: #090b17;
-  color: #b1bdd5;
+  gap: 2cqw;
+  padding: 0 3cqw;
   height: 4.8cqh;
   border: 1px solid #677997;
+  background: #090b17;
+  font-size: max(13px,3.7cqw);
 }
-.sv-final small { font: inherit; letter-spacing: .1em; }
-.sv-final b { font-size: 4.5cqw; }
-.sv-final.open { padding-left: 20%; height: 6.8cqh; background: #8b122c; color: #fff; border-color: var(--yellow); }
-.sv-final img { position: absolute; top: -2cqw; left: -3cqw; width: 35cqw; }
+.sv-tally span { margin-right: 2cqw; }
+.sv-tally i { flex: 1; height: 1.45cqh; transform: skewX(-22deg); background: #293451; }
+.sv-tally .won { background: var(--yellow); box-shadow: 0 0 1.4cqw #fc952b88; }
+
+/* 4店の撃破印を残して選択画面を暗くし、中央に最後の相手を出す。 */
+.sv-select.is-final::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(#02061833, #01041385 42%, #01041363 68%, #03051533);
+}
+.is-final .sv-grid { max-height: none; }
+.is-final .sv-label { opacity: 0; }
+.is-final .sv-grid .sv-rival:nth-child(n+3) .sv-cleared {
+  left: 19%;
+  top: 50%;
+  writing-mode: vertical-rl;
+  padding: .34em .16em;
+  rotate: -8deg;
+}
+.is-final .sv-grid .sv-rival:nth-child(4) .sv-cleared { left: 81%; rotate: 8deg; }
+.is-final :is(.sv-hint, .sv-pad) { z-index: 2; }
+.is-final .sv-hint { grid-template-columns: 1fr; text-align: center; }
+.is-final .sv-hint p { min-height: 0; text-wrap: balance; }
+#versus .sv-final {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(52cqw, 29cqh);
+  height: min(60cqw, 29cqh);
+  border: 1.2cqw ridge #ffe278;
+  background: #152442 var(--scene) center / cover;
+  box-shadow: 0 0 0 .6cqw #a84b13, 0 0 0 1cqw #ffe7a2, 0 0 7cqw #ffbf4240, 0 0 12cqw #000;
+}
+.sv-final img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.sv-final span {
+  position: absolute;
+  top: -.8em;
+  left: -9%;
+  right: -9%;
+  padding: .1em 0;
+  font: italic 900 min(9cqw,4.8cqh)/1 var(--font);
+  color: #fff2a8;
+  background: linear-gradient(#e62b33, #910522);
+  letter-spacing: .09em;
+  text-shadow: .06em .08em #3a0516;
+  clip-path: polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%);
+}
+.sv-final b {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 9% 0 3%;
+  background: linear-gradient(transparent, #09091cf7 46%);
+  font-size: min(5.6cqw,3cqh);
+  font-weight: 900;
+  color: #fff;
+}
 .sv-hint {
   display: grid;
   grid-template-columns: 20% 1fr;
@@ -440,6 +507,7 @@
 .sv-score b { font-size: 8cqw; line-height: 1; }
 .sv-quality { color: #c5d4ed; }
 .sv-prize { font-size: 5.1cqw; color: var(--yellow); background: #0005; padding: .45em 0; }
+.sv-prize span, .sv-tip span { display: inline-block; }
 .sv-exp { flex-wrap: wrap; gap: .5em; }
 .sv-exp progress { appearance: none; width: 100%; height: .5em; accent-color: var(--yellow); }
 .sv-exp progress::-webkit-progress-bar { background: #2e4260; }
@@ -451,11 +519,15 @@
   .sv-title-mark, .sv-winner h1 { animation: sv-stamp .34s ease-out; }
   .sv-start { animation: sv-pulse 1.5s ease-in-out infinite alternate; }
   .sv-rival[aria-pressed="true"]::after { animation: sv-cursor .6s steps(2) infinite alternate; }
+  .sv-cleared.latest { animation: sv-stamp .34s .18s ease-out backwards; }
+  .is-final::before { animation: sv-dim .36s .35s ease-out backwards; }
+  .sv-final { animation: sv-stamp .42s .55s ease-out backwards; }
   .sv-rival { animation: sv-appear .25s ease-out backwards; }
   .sv-rival:nth-child(even) { animation-delay: .07s; }
   .sv-portrait { transition: scale .16s ease-out; transform-origin: 0 25%; }
   .sv-rival[aria-pressed="true"] .sv-portrait { scale: 1.06; }
 }
+@keyframes sv-dim { from { opacity: 0; } }
 @keyframes sv-stamp { from { scale: 1.45; opacity: .4; } 65% { scale: .95; } }
 @keyframes sv-pulse { to { opacity: .66; } }
 @keyframes sv-appear { from { translate: 0 -3cqw; opacity: 0; } }
