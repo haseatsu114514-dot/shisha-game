@@ -14,7 +14,7 @@
 @container vtshell (max-aspect-ratio: 39 / 80) {
   .vtc[data-step="mix"] { --cp: calc(32 * var(--u)); }
 }
-.vtc[data-step="mix"] :is(.vtc-leaf, .vtc-vs-flavor, .vtc-mix-summary, .vtc-mix-list button, .vtc-mix-ok) {
+.vtc[data-step="mix"] :is(.vtc-leaf, .vtc-vs-flavor, .vtc-mix-ok) {
   font-size: max(12px, calc(1.36 * var(--u)));
   font-weight: 700;
 }
@@ -27,28 +27,7 @@
 /* 5列のときは「ブルー／ベリー」「チョコ／レート」と区切る。 */
 .vtc[data-step="mix"] .vtc-leaves:has(.vtc-leaf:nth-child(9)) .vtc-leaf-name:not(:has(span)) { max-width: 3em; }
 .vtc[data-step="mix"] .vtc-vs-flavor { text-align: left; }
-.vtc[data-step="mix"] .vtc-mix-target b { font-weight: 700; }
 .vtc[data-step="mix"] .vtc-say { font-size: max(12px, calc(1.45 * var(--u))); }
-@container vtshell (min-aspect-ratio: 39 / 76) {
-  .vtc[data-step="mix"] .vtc-scale { left: 23%; width: 45%; }
-  .vtc[data-step="mix"] .vtc-mix-summary {
-    left: 46%; right: calc(6.3 * var(--u)); bottom: calc(100% + 9 * var(--u));
-    max-height: calc(100cqh - var(--cp) - var(--safe-b) - var(--mix-top) - 14.5 * var(--u));
-  }
-  .vtc[data-step="mix"] .vtc-mix-list button { padding-inline: .23em; letter-spacing: -.05em; }
-  .vtc[data-step="mix"] .vtc-mix-list button::before { display: none; }
-
-  /* 5種以上の内訳は工程名と案内の間を使い、320×568でも7行まで見せる。 */
-  .vtc[data-step="mix"] .vtc-mix-summary:has(button:nth-child(5 of button:not([hidden]))) {
-    bottom: calc(100% + 7.2 * var(--u));
-    max-height: calc(100cqh - var(--cp) - var(--safe-b) - var(--mix-top) - 10.8 * var(--u));
-    padding-block: 2px;
-    gap: 2px;
-    & .vtc-mix-target { gap: 0; line-height: 1.25; }
-    & .vtc-mix-list { gap: 2px; }
-    & .vtc-mix-list button { min-height: max(24px, calc(2.95 * var(--u))); padding-block: 0; }
-  }
-}
 
 /* 背の低い画面ではタイマーの白い縁と下の案内を離す。 */
 @container vtshell (min-aspect-ratio: 39 / 76) {
@@ -131,4 +110,5 @@
   border-color: transparent;
   color: #60426b;
   font-size: max(12px, calc(1.45 * var(--u)));
+  &::before, &::after { content: none; }
 }

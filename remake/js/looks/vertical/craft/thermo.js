@@ -8,13 +8,12 @@ import { el } from "../../../core/util.js";
 import { setFlag } from "../../../core/dom-write.js";
 import { THERMO_RAINBOW_FILL, thermoPlatinumMark, thermoGradient, buildGlaze, thermometerWord } from "../../../craft/thermometer.js";
 import { IDEAL, DANGER_TEMP, nearRainbowSide } from "../../../craft/temperature-model.js";
-import { TOOL_SHAPES } from "../pictograms.js";
 
 // 低温側だけ目盛りを伸ばし、店頭のAH単品の平均中心（約0.595）を管の下から約65%に置く。
 // 適温以上の表示位置は (温度 + 0.16) / 1.16。判定と加熱量は変えない。
 const COLD_EXTENSION = .16;
 
-const FLAME = TOOL_SHAPES.flame;
+const FLAME = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
 
 /** icon: 絵記号の SVG を返す関数（craft.js の craftIcon）。 */
 /** 近い行き先の数字が重ならないように、選んだ数字（大きい）から上下へ離す量（px）。目盛りの線は動かさない。 */

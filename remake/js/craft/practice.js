@@ -31,7 +31,7 @@ function practiceCareReview(cs, round) {
 }
 
 // 日常の一台勝負と水煙VSが同じ手順で提供する。調整・練習の記録は呼び出し側だけで行う。
-export async function makeToServing(cs, { adjustments = false, checkCurrent = () => {}, onStep, review } = {}) {
+export async function makeToServing(cs, { adjustments = false, checkCurrent = () => {}, onStep, onScored, review } = {}) {
   openBench(cs, { steps: adjustments ? CRAFT_STEPS : CRAFT_STEPS.filter(([id]) => !id.startsWith("care")) });
   await waitBenchReady(cs);
   checkCurrent();
@@ -48,15 +48,18 @@ export async function makeToServing(cs, { adjustments = false, checkCurrent = ()
   checkCurrent();
   await runHoles(cs);
   checkCurrent();
+  onScored?.();
   await stepPlace(cs);
   checkCurrent();
   await runHeat(cs);
   checkCurrent();
+  onScored?.();
   onStep?.("heat", cs);
   await stepSteamTime(cs);
   checkCurrent();
   await runSteamDodge(cs);
   checkCurrent();
+  onScored?.();
   await runPull(cs, { review });
   checkCurrent();
   onStep?.("pull", cs);

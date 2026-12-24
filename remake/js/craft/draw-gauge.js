@@ -14,9 +14,6 @@ export function createDrawGauge() {
     el("span.draw-gauge-track", { "aria-hidden": "true" }, [
       el("i.draw-gauge-now"), el("i.draw-gauge-preview"),
     ]),
-    el("span.draw-gauge-key", { "aria-hidden": "true" }, [
-      el("span.draw-gauge-key-now", "現在"), el("span.draw-gauge-key-next", "予想"),
-    ]),
   ]);
 }
 
