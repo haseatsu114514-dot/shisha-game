@@ -63,8 +63,9 @@ const LOGO_ALIASES = Object.freeze({
   ch3_tokyo_kumogama: "kumogama", ch5_tokyo_kumogama: "kumogama",
   ch4_dubai_festa: "ch4_festa", ch4_dubai_shop: "shop",
   ch5_dubai_shop: "shop", // 第5章のドバイの Dr.fookah ドバイ店（SLG04）
-  // カフェ・ランタン・路地裏のカフェ（SLG02・SLG03）: 第4章の旧「自由行動」カード（ch4_<場所>）と第5章の路地裏のカフェも同じ絵
-  ch4_center_cafe: "ch4_dubai_cafe", ch4_alley_cafe: "ch4_dubai_alley", ch5_dubai_alley: "ch4_dubai_alley",
+  // カフェ・ランタン・路地裏のカフェ（SLG02・SLG03）: 第4章の旧「自由行動」カードと第5章の再訪も同じ絵
+  ch4_center_cafe: "ch4_dubai_cafe", ch5_dubai_cafe: "ch4_dubai_cafe",
+  ch4_alley_cafe: "ch4_dubai_alley", ch5_dubai_alley: "ch4_dubai_alley",
   ch4_dubai_tour_desk: "ch4_dubai_oasis", ch5_dubai_noor_desk: "ch4_dubai_oasis",
 });
 const logoKey = (id) => Object.hasOwn(LOGO_ALIASES, id) ? LOGO_ALIASES[id] : id;
