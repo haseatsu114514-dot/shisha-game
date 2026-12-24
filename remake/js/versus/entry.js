@@ -41,7 +41,11 @@ function sound(name) {
 }
 const title = root.querySelector(".sv-title");
 const sizes = root.querySelector(".sv-size");
+let cardAtTitle;
 function returnToTitle() {
+  // 選んだ絵柄と印刷済みの画像を、このタイトル滞在中だけ持つ。
+  const sheet = root.querySelector(".sv-card");
+  if (sheet?.querySelector("canvas")) cardAtTitle = { sheet, progress };
   // 要素と同じページを使い続け、全画面と表示設定、保存不可の端末での手元の記録を保つ。
   show(title, sizes);
   resumeLabel();
@@ -65,6 +69,13 @@ title.onclick = () => {
   delete title.dataset.start;
   if (!timer.sync()) progress = loadProgress();
   sound("confirm");
+  const previous = cardAtTitle;
+  cardAtTitle = null;
+  if (previous?.progress === progress) {
+    show(previous.sheet);
+    previous.sheet.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    return;
+  }
   choose();
 };
 title.focus({ preventScroll: true });
