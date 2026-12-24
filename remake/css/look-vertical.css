@@ -1,8 +1,5 @@
-@import url("look-vertical-sheet.css");
-@import url("look-vertical-home.css");
-@import url("look-vertical-kuji.css");
-@import url("look-vertical-ink.css");
 /* 縦画面「煙の舞台」（C案・js/looks/vertical.js）。様式「縦画面」で読み込む（index.html の styles-look-vertical）。
+   タイトルの前に待つのはこのファイルだけ。シート・家シーシャ・くじ・墨の見た目（look-vertical-sheet/home/kuji/ink.css）は、このファイルの前に差し込む（styles-look-vertical-parts）。
    寸法は試作 remake/previews/portrait-stage/style.css と同じ比。試作の 1rem を、ここでは --u（スマホの幅 39 で 1 単位）と書く。
    縦専用では共通の層を非描画にし、テロップは CSS の組版幅で改ページする。
    外枠のクラスはすべて vt- で始めて、本編の CSS とぶつからないようにする。 */
@@ -499,6 +496,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-dpad[data-press="right"] { transform: var(--vt-tilt) rotateX(0deg) rotateY(9deg) scale(.985); }
 
 .vt-dpad { position: absolute; left: calc(2.2 * var(--u)); top: var(--pad-top); width: var(--ring); height: var(--ring); border-radius: 50%; overflow: hidden; background: url("../img/ui/vertical/pad-ring.webp") center / 100% 100% no-repeat; }
+/* 起動中は読み込み画面の下で見えないので、パッドの絵（64KB）はタイトルの後に読む（js/looks/vertical.js の PAD_ART・#6012）。 */
+body[data-screen="boot"] :is(.vt-dpad, .vt-a) { background-image: none; }
 .vt-dpad.idle { opacity: 0.5; }
 .vt-dp { position: absolute; inset: 0; color: #ffffff4d; transition: background 0.12s; }
 .vt-dp-up { clip-path: polygon(50% 50%, 1% 0, 99% 0); } .vt-dp-down { clip-path: polygon(50% 50%, 1% 100%, 99% 100%); }

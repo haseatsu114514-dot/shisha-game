@@ -134,27 +134,53 @@ export const loadVenueArrivals = dialogueLoader(VENUE_ARRIVAL_DIALOGUE_FILE);
 export const loadConfessionDialogue = dialogueLoader("confession", () => { DB.confessionDialogueLoaded = true; });
 export const loadLoverEvents = dialogueLoader("lover_events", () => { DB.loverEventsLoaded = true; });
 
-export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
+const BOOT_FILES = new Map([
+  ["manifest", "data/manifest.json"],
+  ["characters", `${ROOT}data/characters.json`],
+  ["relationshipMemories", `${ROOT}data/relationship_memories.json`],
+  ["relationshipDigests", `${ROOT}data/relationship_digests.json`],
+  ["flavors", `${ROOT}data/flavors.json`],
+  ["equipment", `${ROOT}data/equipment.json`],
+  ["lime", `${ROOT}data/lime_messages.json`],
+  ["recipes", `${ROOT}data/recipes.json`],
+  ["kuji", `${ROOT}data/kuji.json`],
+  ["lover", "data/lover.json"],
+  ["friends", "data/friends.json"],
+  ["casualLime", "data/casual_lime.json"],
+  ["statusTexts", "data/status_texts.json"],
+  ["broadcast", "data/broadcast.json"],
+  ["gallery", "data/gallery.json"],
+  ["choiceHints", "data/choice-hints.json"],
+  ...DIALOGUE_FILES.map((f) => [`dlg:${f}`, `${ROOT}data/dialogue/${f}.json`]),
+]);
+// 取得中・取得済みの起動データ。DB へ入れ終えるまで持ち、loadTitleData で読んだ分を loadAll が取り直さないようにする。
+const bootRequests = new Map();
+function bootData(key) {
+  if (!bootRequests.has(key)) {
+    const request = getJSON(BOOT_FILES.get(key));
+    bootRequests.set(key, request);
+    request.catch(() => bootRequests.delete(key)); // 失敗した分だけ、次の呼び出しで取り直す
+  }
+  return bootRequests.get(key);
+}
+
+const addCharacters = (characters) => { for (const c of characters) DB.characters[c.id] = c; };
+const digestsFrom = (raw) => ({ digests: Array.isArray(raw?.digests) ? raw.digests : [] });
+
+/** タイトルの行を出すのに要る分だけを先に読む（#6012）。bonds: 「交流の記録」の行がある（相手の名前と、記録の見出しも要る）。残りは loadAll。 */
+export async function loadTitleData({ bonds = false } = {}) {
+  const [manifest, gallery, characters, digests] = await Promise.all(
+    ["manifest", "gallery", ...(bonds ? ["characters", "relationshipDigests"] : [])].map(bootData));
+  useManifest(manifest);
+  DB.gallery = gallery;
+  if (!bonds) return;
+  addCharacters(characters);
+  DB.relationshipDigests = digestsFrom(digests);
+}
+
+export async function loadAll(onProgress = () => {}) {
   globalThis.performance?.setResourceTimingBufferSize?.(1000);
-  const jobs = [
-    ["manifest", "data/manifest.json"], // タイトル絵の取得を、初回のデータ取得から並行して進める。
-    ["characters", `${ROOT}data/characters.json`],
-    ["relationshipMemories", `${ROOT}data/relationship_memories.json`],
-    ["relationshipDigests", `${ROOT}data/relationship_digests.json`],
-    ["flavors", `${ROOT}data/flavors.json`],
-    ["equipment", `${ROOT}data/equipment.json`],
-    ["lime", `${ROOT}data/lime_messages.json`],
-    ["recipes", `${ROOT}data/recipes.json`],
-    ["kuji", `${ROOT}data/kuji.json`],
-    ["lover", "data/lover.json"],
-    ["friends", "data/friends.json"],
-    ["casualLime", "data/casual_lime.json"],
-    ["statusTexts", "data/status_texts.json"],
-    ["broadcast", "data/broadcast.json"],
-    ["gallery", "data/gallery.json"],
-    ["choiceHints", "data/choice-hints.json"],
-    ...DIALOGUE_FILES.map((f) => [`dlg:${f}`, `${ROOT}data/dialogue/${f}.json`]),
-  ];
+  const jobs = [...BOOT_FILES.keys()];
   let done = 0, next = 0, failed = false;
   const results = [];
   // 同時に JSON_CONCURRENCY 本まで（公開側は HTTP/2、手元のプレビューサーバーもスレッド型なので 8 本でも溢れない。#3552 の波状取得対策）。
@@ -163,15 +189,9 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   const worker = async () => {
     while (!failed && next < jobs.length) {
       const i = next++;
-      const [key, path] = jobs[i];
+      const key = jobs[i];
       try {
-        const data = await getJSON(path);
-        results[i] = [key, data];
-        // タイトル絵は manifest だけで選べる。残りの台本を待つ間に先に取り始める。
-        if (key === "manifest") {
-          useManifest(data); // WebP 対応表もそろえてからタイトル絵の URL を作る。
-          onManifest(data);
-        }
+        results[i] = [key, await bootData(key)];
       } catch (error) {
         failed = true;
         throw error;
@@ -182,11 +202,12 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   await Promise.all(Array.from({ length: Math.min(JSON_CONCURRENCY, jobs.length) }, worker));
   const raw = Object.fromEntries(results);
 
-  for (const c of raw.characters) DB.characters[c.id] = c;
+  bootRequests.clear();
+  addCharacters(raw.characters);
   DB.samechan = raw["dlg:samechan"] || {};
   DB.hiyori = raw["dlg:hiyori"] || {};
   DB.relationshipMemories = Object.fromEntries(raw.relationshipMemories.memories.map((m) => [m.id, m]));
-  DB.relationshipDigests = { digests: Array.isArray(raw.relationshipDigests?.digests) ? raw.relationshipDigests.digests : [] };
+  DB.relationshipDigests = digestsFrom(raw.relationshipDigests);
   DB.flavors = raw.flavors.flavors.filter((f) => (f.leaf || "blond") === "blond"); // はじめはブロンドのみ（正史）
   DB.flavorById = Object.fromEntries(raw.flavors.flavors.map((f) => [f.id, f]));
   DB.equipment = raw.equipment.equipment;
@@ -201,9 +222,8 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.statusTexts = raw.statusTexts;
   DB.broadcast = raw.broadcast;
   DB.choiceHints = raw.choiceHints;
-  DB.manifest = raw.manifest;
+  useManifest(raw.manifest);
   DB.gallery = raw.gallery;
-  WEBP = new Set(DB.manifest.webp || []);
   for (const [key, v] of Object.entries(raw)) {
     if (!key.startsWith("dlg:")) continue;
     for (const d of v.dialogues || []) DB.dialogues[d.dialogue_id] = d;
