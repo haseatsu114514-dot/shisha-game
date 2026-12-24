@@ -1,5 +1,4 @@
-import { addBackgroundDetail, backgroundDetail } from "./background-details.js";
-import { renderObject } from "../../core/atelier.js";
+import { addBackgroundDetail, backgroundDetail, tonariRoom } from "./background-details.js";
 // 縦画面「煙の舞台」（C案）の外枠。土台は上画面6：下画面4（VPN09）。上画面＝絵（背景・立ち絵・地図・盤）と、その下端に重ねる
 // テロップ・札・返事。下画面＝補助ボタンの段と輪の十字キー・丸ボタンで、どの場面でも同じ位置に置く（指を置いたまま遊べるように）。
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
@@ -258,6 +257,12 @@ export function createFrame(handlers) {
 
   /** 場面の切り替えで、前の場面が残した物を片付ける。 */
   function reset() {
+    // 各画面が保持する空の背景枠に、前の場面の画像や動画を残さない。
+    const bg = picture.querySelector(":scope > .vt-bg[data-sig]");
+    if (bg) {
+      bg.replaceChildren();
+      delete bg.dataset.sig;
+    }
     picture.replaceChildren();
     telop.replaceChildren();
     over.replaceChildren();
@@ -350,7 +355,7 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
       copy.classList.remove("bg-img");
       copy.classList.add("vt-opening");
       host.replaceChildren(copy);
-      if (kind === "tonari-opening") host.append(renderObject("tonari-dusk"));
+      if (kind === "tonari-opening") host.append(tonariRoom("tonari-dusk"));
       host.dataset.sig = kind;
     }
     const copy = host.firstElementChild;
@@ -427,7 +432,7 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
   }
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
-  if (interior) layer.append(renderObject(interior));
+  if (interior) layer.append(tonariRoom(interior));
   if (detail) addBackgroundDetail(layer, detail, artX, focusY, node.dataset.sceneBg);
   host.replaceChildren(layer);
   if (showRain && art && node.dataset.sceneBg === "bg_home_shisha_night.png") {

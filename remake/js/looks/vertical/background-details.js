@@ -1,4 +1,5 @@
 // 背景原画の座標で置く、透過の前景。元の絵には描き込まず、場面の間だけ読み込む。
+import { renderObject } from "../../core/atelier.js";
 import { el } from "../../core/util.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { addShopLights, hasShopLights } from "./shop-lights.js";
@@ -35,6 +36,13 @@ function behindHomeRig(svg, key) {
   svg.querySelector("image").after(image);
 }
 
+// tonari は元の横絵の上に縦の店内画を読み込む。光もこの絵の中で拡大・縮小する。
+export function tonariRoom(id) {
+  const room = renderObject(id);
+  addBackgroundDetail(room, "lights", 50, 34, "tonari");
+  return room;
+}
+
 export function addBackgroundDetail(layer, key, focusX, focusY, file) {
   const svg = layer.querySelector("svg.scene-art");
   if (svg && key.startsWith("home-")) return behindHomeRig(svg, key);
@@ -58,7 +66,7 @@ export function addBackgroundDetail(layer, key, focusX, focusY, file) {
     return box;
   };
   if (key.startsWith("home-")) piece(key, home);
-  else if (key === "disco") piece(key, [512, 36, 256, 256], "mirrorball");
+  else if (key === "disco") piece(key, [576, 68, 128, 160], "mirrorball");
   else if (key.startsWith("cloth-")) piece(key, [528, 52, 912, 536]);
   else if (key.startsWith("dials-")) {
     const rain = key.endsWith("-rain");
@@ -71,8 +79,8 @@ export function addBackgroundDetail(layer, key, focusX, focusY, file) {
   } else if (shop?.rect && key !== "lights") {
     const rect = focusX > 75 && shop.windowRect ? shop.windowRect : shop.rect;
     piece("shops/" + key, rect, shop.kind);
-    if (key === "shark-night") piece("shops/shark-paper", [964, 476, 88, 144], "notice");
+    if (key === "shark-night") piece("shops/shark-paper", [976, 478, 64, 136], "notice");
   }
-  addShopLights(file, piece);
+  if (key !== "mukai-outage") addShopLights(file, piece, key);
   layer.append(plane);
 }

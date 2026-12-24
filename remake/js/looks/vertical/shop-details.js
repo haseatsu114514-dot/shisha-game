@@ -7,6 +7,19 @@ const studio = { size: large, rect: [710, 169, 128, 96], windowRect: [1077, 169,
 const cafe = { size: portrait, rect: [140, 620, 104, 76] };
 const sign = { size: wide, rect: [680, 48, 480, 320] };
 export const shopLayout = {
+  tonari: { size: [630, 1120] },
+  "bg_mukai_shop.png": { size: small },
+  "bg_mukai_shop_day.png": { size: wide },
+  "bg_ch2_rei_entry.png": { size: small },
+  "bg_ch2_kumicho_entry.png": { size: small },
+  "bg_yuzugaya_trpg.png": { size: small },
+  "bg_fookah_showroom.png": { size: portrait },
+  "bg_fookah_tokyo.png": { size: wide },
+  "bg_fookah_dubai.png": { size: wide },
+  "bg_ageha_cafe_day.png": { size: wide },
+  "bg_axe_lounge_night.png": { size: wide },
+  "bg_dubai_souq_day.png": { size: small },
+  "bg_dubai_street_night.png": { size: small },
   "bg_steve_shop.png": { size: large },
   "bg_steve_shop_day.png": { size: wide },
   "bg_hideaway.png": { size: wide },
@@ -39,6 +52,15 @@ function parcel(state, fresh) {
 
 export function shopDetail(file, { dialogueId: id, line, prop }, state) {
   switch (file) {
+    case "bg_mukai_shop.png":
+    case "bg_mukai_shop_day.png": {
+      if (id !== "ch3_mukai_breaker") return "lights";
+      // 昼に読む場合は chapterThreeWorkDialogue が先頭に回想の一行を挿入する。
+      const at = line - (state.slot === 0 ? 1 : 0);
+      if (at >= 2 && at < 19) return "mukai-outage";
+      return at >= 29 ? "mukai-dim" : "lights";
+    }
+    case "bg_yuzugaya_trpg.png": return id === "trpg_night_lamp" ? "table-night" : "lights";
     case "peppermint.png": return "flowers";
     case "kemurikusa.png": return id === "ch1_naru_first" && line >= 18 ? "cookies" : "";
     case "bg_ageha_shop.png":

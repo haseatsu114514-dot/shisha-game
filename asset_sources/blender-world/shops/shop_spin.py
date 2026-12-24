@@ -3,6 +3,7 @@
   python shop_spin.py --target shark --backgrounds /path/to/remake/img/backgrounds
   blender -b -t 2 --python shop_spin.py -- --target all --backgrounds /path/to/remake/img/backgrounds
 Sugar bowl: [140,620,104,76] on portrait cafe backgrounds. Rendered at 2x.
+Door notice: raw frames at [964,476,88,144], packed cells at [976,478,64,136].
 ImageMagick 7 is used for lossless packing and optional placement proofs.
 The original paper is sampled from bg_shishark_preparing_night.webp for its typography,
 then packed into the blend file. No audio or background frames are included in WebP sheets.
@@ -261,7 +262,7 @@ def save(id):
     bpy.ops.wm.save_as_mainfile(filepath=str(HOME / "blend" / (id + ".blend")), compress=True)
 
 
-def bake(id, n=1):
+def bake(id, n=1, crop=None):
     files = []
     for f in range(1, (1 if args.proof else n) + 1):
         out = HOME / "raw" / ("%s-%02d.png" % (id, f))
@@ -269,7 +270,10 @@ def bake(id, n=1):
         s.frame_set(f)
         s.render.filepath = str(out)
         bpy.ops.render.render(write_still=True)
-    magick(*files, "+append", "-define", "webp:lossless=true", HOME / "web" / (id + ".webp"))
+    # Keep the raw frames intact for placement proofs. Every cell uses the same crop.
+    trim = ["-crop", crop, "+repage"] if crop else []
+    pack = ["-define", "webp:exact=true", "-define", "webp:method=6", "-quality", "100"] if crop else []
+    magick(*files, *trim, "+append", "-define", "webp:lossless=true", *pack, HOME / "web" / (id + ".webp"))
 
 
 def proof(id, items):
@@ -797,7 +801,7 @@ def shark():
     s.camera.data.ortho_scale = 1.44
     s.cycles.samples = 28
     s.cycles.use_denoising = True
-    bake("shark-paper", 24)
+    bake("shark-paper", 24, crop="64x136+12+2")
     proof(
         "shishark_preparing_night", [("shark-night", 680, 48, 480, 320), ("shark-paper", 964, 476, 88, 144)]
     )

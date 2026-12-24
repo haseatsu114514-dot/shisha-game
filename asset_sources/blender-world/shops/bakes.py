@@ -185,7 +185,7 @@ def init(tag):
     s.render.engine = "CYCLES"
     s.render.threads_mode = "FIXED"
     s.render.threads = 2
-    s.render.resolution_x = int(os.getenv("WIDTH", "216" if tag == "cookies" else "640"))
+    s.render.resolution_x = int(os.getenv("WIDTH", "216" if tag == "cookies" else "320"))
     s.render.resolution_y = round(s.render.resolution_x * 2 / 3)
     s.render.resolution_percentage = 100
     s.render.image_settings.file_format = "WEBP"

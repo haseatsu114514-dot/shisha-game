@@ -285,6 +285,32 @@ def lantern():
     lamp("Warm spill", "POINT", (0, 0.53, -0.025), "ff8121", 7, 0.45)
 
 
+def rail_spot():
+    # An adjustable low-voltage track light. The lens is at frame centre,
+    # leaving room below for a pool on the curtain or the back of a shelf.
+    start("spot", 15, 4.1)
+    shell = finish("Blackened brass", "140f0e", metal=0.86, rough=0.24)
+    turn(
+        "Barrel",
+        shell,
+        [(0.49, -0.032), (0.565, -0.045), (0.58, 0), (0.58, 1.12), (0.53, 1.2), (0.002, 1.2)],
+    )
+    turn(
+        "Baffle",
+        finish("Brushed gold", "d28227", 0.42, 0.72),
+        [(0.494, -0.03), (0.47, 0), (0.443, 0.057), (0.34, 0.146), (0.002, 0.19)],
+    )
+    turn(
+        "Plano convex lens",
+        finish("Warm lens", "ffdb92", 2.42, 0.1, 0.22),
+        [(0.001, -0.077), (0.17, -0.068), (0.322, -0.05), (0.464, -0.021), (0.464, 0.048), (0.001, 0.056)],
+    )
+    lamp("Rim light", "POINT", (0, 0.57, -0.06), "ff9e49", 2.35, 0.39)
+    beam = lamp("Curtain light", "SPOT", (0, 0.04, -0.09), "ffb167", 192, 0.16, (0, 0.83, -2.7))
+    beam.spot_size = 0.74
+    beam.spot_blend = 0.92
+
+
 def led(tint, name):
     start(name, 6)
     lens = finish("Lenses", tint, 3.5, 0.18)
@@ -306,6 +332,7 @@ for model in [
     tungsten,
     opal,
     shade,
+    rail_spot,
     lantern,
     lambda: led("3fbeff", "aqua"),
     lambda: led("ad53ff", "violet"),

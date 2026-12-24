@@ -3437,7 +3437,7 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-s
 }
 .vt-opening:not([data-shot="room"], [data-shot="lamps"], [data-shot="empty"]) + .atelier-shot { display: none; }
 /* 話者にピントを移す。会話中の寄りカットや人がいない店内にはかけない。 */
-.vt-pic:has(.vt-actors:not([hidden]) > .vt-actor:not(.leave)) .vt-bg .atelier-image {
+.vt-pic:has(.vt-actors:not([hidden]) > .vt-actor:not(.leave)) .vt-bg .atelier-shot {
   filter: blur(calc(.18 * var(--u))) brightness(.88) saturate(.92);
   transform: scale(1.026);
 }
@@ -3460,7 +3460,7 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-s
   border-radius: 5px; pointer-events: none; overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vt-bg .atelier-image { transition: filter .38s ease, transform .38s ease; }
+  body:not(.reduce-shake) .vt-bg .atelier-shot { transition: filter .38s ease, transform .38s ease; }
   body:not(.reduce-shake) .vt-pic > .atelier-shot[data-ready="yes"] { animation: atelier-in .24s ease-out both; }
   body:not(.reduce-shake) .ballot-stage > .atelier-shot { animation: atelier-entry 1.32s ease both; }
 }
@@ -3468,7 +3468,7 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-s
 @keyframes atelier-entry { 0%, 100% { opacity: 0 } 18%, 67% { opacity: 1 } }
 
 /* 縦の切り抜きと同じ大きさ・位置で、背景の一部だけを描く。立ち絵と雨はその上。 */
-.vt-bgimg:has(> .vt-detail) { container-type: size; overflow: clip; }
+:is(.vt-bgimg, .atelier-shot):has(> .vt-detail) { container-type: size; overflow: clip; }
 .vt-detail {
   /* translate で重ね順を分けると電球の光が原画に届かない。 */
   --w: max(100cqw, 100cqh * var(--ratio));
@@ -3498,6 +3498,9 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-s
   background: radial-gradient(ellipse closest-side, rgb(var(--tint) / .47),
     rgb(var(--tint) / .36) 23%, rgb(var(--tint) / .12) 53%, transparent);
 }
+.vt-detail .lamp-spot::after { inset: 42% 32% 27%; }
+.vt-detail[data-detail="mukai-outage"] { background: #030618d9; }
+.vt-detail[data-detail="mukai-dim"] { background: #10102061; }
 .vt-detail .lamp-opal { --tint: 255 185 111; }
 .vt-detail .lamp-lantern { --tint: 255 150 55; }
 .vt-detail .lamp-reflector::after { inset: 43% 3% 9%; }

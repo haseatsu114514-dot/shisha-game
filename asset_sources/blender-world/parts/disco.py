@@ -3,8 +3,9 @@
     python disco.py --reference /path/to/bg_club_seam.webp
 Use ImageMagick 7 'magick' to pack the rendered RGBA cells and create the optional proof.
 No source illustration or sound is used for the animation. The reference is read only
-by the optional final proof composite. 24 x 256px cells; 16 fps; 22.5 degrees/cycle.
-For the 1280 x 720 background the sheet cell starts at x=512, y=36.
+by the optional final proof composite. 24 cells at 16 fps; 22.5 degrees/cycle.
+Raw frames are 256×256 at (512, 36) on the 1280×720 background.
+The packed cells omit transparent borders and are 128×160 at (576, 68).
 """
 
 from pathlib import Path
@@ -416,7 +417,6 @@ def flare_track(name, x, y, angle, c, max_length, phase):
     o = node(name, mesh)
     o.visible_shadow = False
     # The pane nearest the light when the flare reaches its peak.
-    axis = Vector((x, y))
     key = Matrix.Rotation(tau * phase / 16, 3, "Z")
 
     def score(pt):
@@ -523,7 +523,9 @@ if not proof:
     subprocess.run(
         ["magick"]
         + [str(frames / ("%04d.png" % i)) for i in nums]
-        + ["+append", "-define", "webp:lossless=true", str(home / "disco.webp")],
+        + ["-crop", "128x160+64+32", "+repage", "+append"]
+        + ["-define", "webp:lossless=true", "-define", "webp:exact=true"]
+        + ["-define", "webp:method=6", "-quality", "100", str(home / "disco.webp")],
         check=True,
     )
 if "--reference" in sys.argv:
