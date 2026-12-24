@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """背景の台帳（data/background_catalog.json）を扱う。規格の説明は docs/background_standard.md。
 
-assets/backgrounds/ の1枚ごとに、場所・時間帯・天候・画素数・明るさ・git上の版を記録する。
+assets/backgrounds/ の各画像と remake/img/backgrounds/ のドバイ地図・橙須の高架駅地図について、
+場所・時間帯・天候・画素数・明るさ・git上の版を記録する。
 比較図（同じ場所の昼・夜・曇りを1行に並べる）はこの記録と実画像から作る。
 
     python3 tools/background_catalog.py sync             # 画像を測って台帳に足す・更新する（画像が要る）
@@ -23,8 +24,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "background_catalog.json"
-REMAKE_BACKGROUNDS = {"bg_dubai_map.webp", "bg_dubai_map_dusk.webp", "bg_dubai_map_tall_day.webp", "bg_dubai_map_tall_dusk.webp"}
-BG_DIR = ROOT / "assets" / "backgrounds"
+REMAKE_BACKGROUNDS = {
+    "bg_dubai_map.webp", "bg_dubai_map_dusk.webp", "bg_dubai_map_tall_day.webp", "bg_dubai_map_tall_dusk.webp",
+} | {
+    f"bg_osu_map_tall_station_{sky}{time}.webp"
+    for sky in ("", "overcast_", "rain_") for time in ("day", "night")
+}
 SHEET_DIR = ROOT / "asset_sources" / "reference-sheets" / "backgrounds"
 TIME_WORDS = ("day", "night", "dusk", "morning", "evening")
 TIME_ORDER = {"morning": 0, "day": 1, "dusk": 2, "evening": 3, "night": 4, "": 5}
@@ -164,7 +169,7 @@ def cmd_sync() -> int:
         if m is None:
             skipped += 1
             if not e.get("size"):
-                print(f"WARN: {name}: 画像の実体が無い（git lfs pull --include='assets/backgrounds/{name}'）")
+                print(f"WARN: {name}: 画像の実体が無い（git lfs pull --include='{background_path(name)}'）")
             continue
         if e.get("blob") != blob or e.get("size") != m["size"]:
             updated += 1
@@ -233,7 +238,7 @@ def cmd_sheet(out_dir: Path) -> int:
                 x = GAP + (j % cols) * (TW + GAP)
                 if j and j % cols == 0:
                     y += TH + LABEL + GAP
-                path = BG_DIR / name
+                path = ROOT / background_path(name)
                 if path.exists() and path.stat().st_size >= 400:
                     t = Image.open(path).convert("RGB")
                     t.thumbnail((TW, TH))
@@ -244,7 +249,8 @@ def cmd_sheet(out_dir: Path) -> int:
                 st, _ = status(e, spec)
                 color = {"ok": (160, 220, 160), "accepted": (200, 200, 140), "warn": (240, 150, 120)}[st]
                 tag = ("★基準 " if name in anchors else "") + name
-                d.text((x, y + TH + 4), tag[:40], font=font, fill=(236, 238, 242))
+                d.text((x, y + TH + 4), tag, font=font if font.getlength(tag) <= TW else font.font_variant(size=16),
+                       fill=(236, 238, 242))
                 label = {"ok": "規格内", "accepted": "規格外・容認", "warn": "規格外"}[st]
                 d.text((x, y + TH + 26), f"{'x'.join(map(str, e.get('size', [])))}  輝度{e.get('luma', '—')}  {label}", font=font, fill=color)
             y += TH + LABEL + GAP
