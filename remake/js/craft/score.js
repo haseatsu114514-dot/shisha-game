@@ -151,11 +151,11 @@ export function computeShisha(cs) {
   };
 }
 
-// 一台勝負では実際に終えた工程だけで平均する。水煙VSは提供で終了し、調整2回を含まない。
-export function rivalCraftScore(cs, shisha) {
+// 一台勝負では仕上げの2工程も採点する。本編は調整2回、水煙VSは蒸らしと吸い出し。
+export function rivalCraftScore(cs, shisha, finish = cs.careHistory) {
   if (cs.failed) return 0;
   const parts = [cs.holes?.score, cs.heat?.score, shisha?.craftQuality,
-    cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score].filter(Number.isFinite);
+    finish?.[0]?.score, finish?.[1]?.score].filter(Number.isFinite);
   return parts.length ? parts.reduce((sum, score) => sum + score, 0) / parts.length : 0;
 }
 

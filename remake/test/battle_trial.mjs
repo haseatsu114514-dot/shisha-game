@@ -228,6 +228,12 @@ for (const routeVersion of [1, 3]) {
   const { rivalCraftScore } = await import("../js/craft/score.js");
   const served = { holes: { score: 70 }, heat: { score: 50 }, careHistory: [] };
   assert.equal(rivalCraftScore(served, { craftQuality: 90 }), 70);
+  // 調整のない決勝でも、ぬるいままの提供と適温での提供で票が分かれる。
+  const end = { holes: { score: 90 }, heat: { score: 100 }, steam: { score: 100 } };
+  const finish = pull => rivalCraftScore(end, { craftQuality: 68 }, [end.steam, { score: pull }]);
+  const finals = { defeated: RIVALS.map(r => r.id) };
+  assert.equal(judge(FINAL, finals, cup(finish(0), plain)).rivalVotes, 4);
+  assert.equal(judge(FINAL, finals, cup(finish(100), plain)).playerVotes, 4);
 
   // 補助はこの周の累計1敗・6敗で強くなる。店を替えても続き、勝利の経験値は数えない。
   const undefeated = RIVALS.reduce((p, rival) => completeMatch(p, rival, true, plain), start);

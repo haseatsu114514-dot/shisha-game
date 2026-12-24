@@ -91,7 +91,7 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, final = f
     if (!await makeToServing(cs)) throw new Error("Versus craft interrupted");
     return {
       mix: cs.mix, failed: cs.failed,
-      score: rivalCraftScore(cs, cs.failed ? null : computeShisha(cs)),
+      score: rivalCraftScore(cs, cs.failed ? null : computeShisha(cs), [cs.steam, cs.pull]),
     };
   } finally {
     retireScreen();
