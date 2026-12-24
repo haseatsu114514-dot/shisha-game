@@ -26,7 +26,7 @@ export const scenes = [
     scene: "hose", lead: "「お待たせしました。お味みてください」",
     prompt: "ひと口目、心の声は？",
     choices: [
-      pick("explore", "tea", "えっ、この二つって合うんだ"),
+      pick("explore", "tea", "この二つ、こんなに合うんだ"),
       pick("rest", "dessert", "そうそう、これが欲しかった"),
       pick("talk", "fruit", "ねえ、何味か当ててみて"),
       pick("reset", "citrus", "あー、生き返る……"),
