@@ -61,11 +61,20 @@ const still = (file, cls) => el("img." + cls, {
   },
 });
 
+// 手送りで追いついたときも、別の人の台詞だけが背景に浮かばないよう絵と一緒に出す。
+function panel(file, line) {
+  const image = still(file, "sv-panel-art");
+  const cell = el("div", [image]);
+  const showLine = () => { if (line) cell.append(el("span", line)); };
+  if (image.decode) image.decode().then(showLine, () => {});
+  else image.addEventListener("load", showLine, { once: true });
+  return cell;
+}
+
 function compose(cut) {
   return el("div.sv-frame", { dataset: { cut: cut.id } }, [
     still(cut.backdrop, "sv-film-bg"),
-    cut.panels && el("div.sv-panels", cut.panels.map((file, i) =>
-      el("div", [still(file, "sv-panel-art"), cut.lines && el("span", cut.lines[i])]))),
+    cut.panels && el("div.sv-panels", cut.panels.map((file, i) => panel(file, cut.lines?.[i]))),
     cut.id === "encode" && el("div.sv-ensemble", ["adam", "naru", "ageha", "minto", "hajime"]
       .map(id => still("chara/" + id + "-stand", "sv-cast-" + id))),
     ...(cut.shots || []).map(file => still(file, "sv-print")),
