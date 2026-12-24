@@ -340,9 +340,9 @@ for (const routeVersion of [1, 3]) {
   clock += 800;
   timer.start();
   clock += 5000;
-  run = completeMatch(run, RIVALS[0], false, plain);
-  timer.checkpoint();
-  saveProgress(run);
+  const afterLoss = completeMatch(run, RIVALS[0], false, plain);
+  assert.equal(await timer.save(afterLoss), true);
+  run = afterLoss;
   clock += 1250;
   page.dispatchEvent(new Event("pagehide"));
   run = loadProgress();
@@ -350,9 +350,9 @@ for (const routeVersion of [1, 3]) {
   page.dispatchEvent(new Event("pageshow"));
   for (const rival of [...RIVALS, FINAL]) {
     clock += 12000;
-    run = completeMatch(run, rival, true, plain);
-    timer.checkpoint();
-    saveProgress(run);
+    const next = completeMatch(run, rival, true, plain);
+    assert.equal(await timer.save(next), true);
+    run = next;
   }
   clock += 15000;
   visible(false);
@@ -369,10 +369,15 @@ for (const routeVersion of [1, 3]) {
   run = loadProgress();
   timer.start();
   clock += 10000;
-  run = completeMatch(run, RIVALS[0], true, plain);
-  timer.checkpoint();
+  const legacyWin = completeMatch(run, RIVALS[0], true, plain);
+  assert.equal(await timer.save(legacyWin), true);
+  run = loadProgress();
   assert.equal(run.elapsedMs, null);
-  run = freshProgress(cleared.clears);
+  saveProgress(cleared);
+  run = loadProgress();
+  const restart = freshProgress(cleared.clears);
+  assert.equal(await timer.save(restart), true);
+  run = restart;
   timer.start();
   clock += 1567;
   timer.checkpoint();
@@ -381,6 +386,58 @@ for (const routeVersion of [1, 3]) {
   saveProgress(otherTab);
   visible(false);
   assert.deepEqual(loadProgress(), otherTab);
+  visible(true);
+  assert.equal(timer.sync(), false);
+  assert.equal(await timer.save(completeMatch(run, RIVALS[0], false, plain)), null);
+  assert.deepEqual(loadProgress(), otherTab, "古いタブの敗戦で別のタブの勝利を消さない");
+
+  // 同じ進行なら長い方の時間を引き継ぐ。復帰時に別のタブで見た時間を二重に足さない。
+  run = loadProgress();
+  timer.start();
+  clock += 2000;
+  saveProgress({ ...run, elapsedMs: 5000 });
+  assert(timer.sync());
+  assert.equal(run.elapsedMs, 5000);
+  clock += 1000;
+  visible(false);
+  assert.equal(loadProgress().elapsedMs, 6000);
+  saveProgress({ ...run, elapsedMs: 8000 });
+  clock += 8000;
+  visible(true);
+  clock += 500;
+  const next = completeMatch(run, RIVALS[0], true, plain);
+  assert.equal(await timer.save(next), true);
+  run = next;
+  assert.equal(loadProgress().elapsedMs, 8500);
+
+  // 別のタブですでに次の周回に入ったら、古いカードの「最初から」でも戻さない。
+  saveProgress(cleared);
+  run = loadProgress();
+  const newCycle = completeMatch(freshProgress(cleared.clears), RIVALS[2], true, plain);
+  saveProgress(newCycle);
+  assert.equal(await timer.save(freshProgress(run.clears)), null);
+  assert.deepEqual(loadProgress(), newCycle);
+
+  // 保存拒否中の敗戦も手元では有効。読み書きが戻ったら、同じ周回なら保存を再開する。
+  run = loadProgress();
+  timer.start();
+  const storage = globalThis.localStorage;
+  const denied = () => { throw new Error("Storage disabled"); };
+  try {
+    globalThis.localStorage = { getItem: storage.getItem, setItem: denied };
+    const retry = completeMatch(run, RIVALS[0], false, plain);
+    assert.equal(await timer.save(retry), false);
+    run = retry;
+    assert(timer.sync());
+    globalThis.localStorage = { getItem: denied, setItem: denied };
+    assert.deepEqual(loadProgress(), freshProgress());
+    assert(timer.sync());
+    const victory = completeMatch(run, RIVALS[0], true, plain);
+    assert.equal(await timer.save(victory), false);
+    run = victory;
+  } finally { globalThis.localStorage = storage; }
+  visible(false);
+  assert.deepEqual(loadProgress(), run);
   assert.equal(localStorage.getItem(core.SAVE_KEY), before);
 }
 

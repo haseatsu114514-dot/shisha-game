@@ -5,7 +5,7 @@ import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
-import { FINAL, RIVALS, FLAVORS, freshProgress, loadProgress, saveProgress, level, levelGain,
+import { FINAL, RIVALS, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, assistLevel } from "./rules.js";
 
 const root = document.getElementById("versus");
@@ -105,6 +105,7 @@ function finalCard() {
 }
 
 function choose() {
+  if (!timer.sync()) return changedElsewhere();
   let selected = nextOpponent(progress);
   if (!selected) return finish();
   timer.start();
@@ -207,6 +208,12 @@ function failed(error) {
     action("読み直す", () => location.reload())]));
 }
 
+function changedElsewhere() {
+  const reload = action("最新の記録を開く", () => location.reload());
+  show(el("section.sv-error", [el("p", "別の画面で勝負が進みました"), reload]));
+  reload.focus({ preventScroll: true });
+}
+
 // 店主が飛び込んでから店へ。演出中も本体の読込を続け、タップで先へ進める。
 function entrance(rival) {
   const final = rival.id === FINAL.id;
@@ -232,6 +239,7 @@ function entrance(rival) {
 
 async function battle(rival, retry = false) {
   try {
+    if (!timer.sync()) return changedElsewhere();
     root.querySelectorAll("button").forEach(button => { button.disabled = true; });
     const pending = prepare().then(async game => {
       if (!retry) await game.prepareIntro(rival);
@@ -244,9 +252,10 @@ async function battle(rival, retry = false) {
     const first = progress.xp === 0;
     const match = await game.fight(rival, progress, retry, sound);
     const prev = progress.xp;
-    progress = completeMatch(progress, rival, match.won, match.mix);
-    timer.checkpoint();
-    const saved = saveProgress(progress);
+    const next = completeMatch(progress, rival, match.won, match.mix);
+    const saved = await timer.save(next);
+    if (saved === null) return changedElsewhere();
+    progress = next;
     await game.announce(rival, match, first);
     result(rival, match, prev, saved, game.flavorPackageArt);
   } catch (error) { failed(error); }
@@ -310,9 +319,10 @@ async function finish() {
   try {
     show(el("div.sv-wait", { role: "status", text: "勝利の一台をカードに印刷中…" }));
     const { showCard } = await import("./card.js");
-    show(await showCard(progress, () => {
-      progress = freshProgress(progress.clears);
-      saveProgress(progress);
+    show(await showCard(progress, async () => {
+      const next = freshProgress(progress.clears);
+      if (await timer.save(next) === null) return changedElsewhere();
+      progress = next;
       choose();
     }, sound));
   } catch (error) { failed(error); }

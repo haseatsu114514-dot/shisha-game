@@ -156,12 +156,15 @@ export function completeMatch(progress, rival, won, mix) {
   };
 }
 
-const KEY = "suien_versus_v1";
+export const PROGRESS_KEY = "suien_versus_v1";
 const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
 
-export function loadProgress() {
+// 別タブとの照合では、保存を読めない端末と、記録のない新しい周回を区別する。
+export function loadProgress(unavailable = freshProgress()) {
+  let raw;
+  try { raw = localStorage.getItem(PROGRESS_KEY); } catch { return unavailable; }
   try {
-    const data = JSON.parse(localStorage.getItem(KEY));
+    const data = JSON.parse(raw);
     if (!Array.isArray(data?.defeated)) return freshProgress();
     // 破損した記録でも、報酬の重複や博士の早期解禁を避ける。味は撃破順から復元できる。
     const defeated = [...new Set(data.defeated)].filter(byId);
@@ -185,7 +188,7 @@ export function loadProgress() {
 
 export function saveProgress(progress) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(progress));
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
     return true;
   } catch {
     return false; // 保存を拒否する端末でも、対戦側の進行はそのまま使う。
