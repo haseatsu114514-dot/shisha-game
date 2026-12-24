@@ -1,22 +1,33 @@
-/* 水煙VSの棚は最大7種類。勝ち取った葉も一目で選べるよう、横送りせず2段に収める。 */
+/* 初期6種に勝ち取った葉を加えて最大10種。箱も名前も横送りせず2段で選べる。 */
 .vtc[data-step="mix"] .vtc-mix-controls { grid-template-rows: minmax(0,1fr) auto; }
 .vtc[data-step="mix"] :is(.vtc-genres, .vtc-mix-arrow, .vtc-leaf-tags) { display: none; }
 .vtc[data-step="mix"] .vtc-leaves[data-overflow] {
   grid-auto-flow: row;
-  grid-template-columns: repeat(4, minmax(0,1fr));
+  grid-template-columns: repeat(var(--vs-columns, 3), minmax(0,1fr));
   grid-auto-rows: minmax(0,1fr);
   --shelf-gap: calc(.3 * var(--u));
-  --package-height: 65%;
+  --package-height: 76%;
 }
-.vtc[data-step="mix"]:has(.vtc-leaf:nth-child(5)) { --cp: calc(28.2 * var(--u)); }
+.vtc-leaves:has(.vtc-leaf:nth-child(7)) { --vs-columns: 4; }
+.vtc-leaves:has(.vtc-leaf:nth-child(9)) { --vs-columns: 5; }
+.vtc[data-step="mix"] { --cp: calc(28.2 * var(--u)); }
+@container vtshell (max-aspect-ratio: 39 / 80) {
+  .vtc[data-step="mix"] { --cp: calc(32 * var(--u)); }
+}
 .vtc[data-step="mix"] :is(.vtc-leaf, .vtc-vs-flavor, .vtc-mix-summary, .vtc-mix-list button, .vtc-mix-ok) {
   font-size: max(12px, calc(1.36 * var(--u)));
   font-weight: 700;
 }
-.vtc[data-step="mix"] .vtc-leaf { padding-inline: 0; }
+.vtc[data-step="mix"] .vtc-leaf { padding: calc(.6 * var(--u)) 0 calc(.45 * var(--u)); }
+.vtc[data-step="mix"] .vtc-leaf-grams { top: 2px; }
 .vtc[data-step="mix"] .vtc-leaf-name { letter-spacing: -.04em; line-height: 1.25; }
 .vtc-leaf-name span { display: inline-block; }
+/* 名前が2行になる棚でも箱の大きさと位置を揃える。 */
+.vtc-leaves:has(.vtc-leaf:nth-child(7)) .vtc-leaf-name { min-height: 2.5em; align-content: center; }
+/* 5列のときは「ブルー／ベリー」「チョコ／レート」と区切る。 */
+.vtc[data-step="mix"] .vtc-leaves:has(.vtc-leaf:nth-child(9)) .vtc-leaf-name:not(:has(span)) { max-width: 3em; }
 .vtc[data-step="mix"] .vtc-vs-flavor { text-align: left; }
+.vtc[data-step="mix"] .vtc-mix-target b { font-weight: 700; }
 @container vtshell (min-aspect-ratio: 39 / 76) {
   .vtc[data-step="mix"] .vtc-scale { left: 23%; width: 45%; }
   .vtc[data-step="mix"] .vtc-mix-summary {
@@ -25,19 +36,49 @@
   }
   .vtc[data-step="mix"] .vtc-mix-list button { padding-inline: .23em; letter-spacing: -.05em; }
   .vtc[data-step="mix"] .vtc-mix-list button::before { display: none; }
+
+  /* 5種以上の内訳は工程名と案内の間を使い、320×568でも7行まで見せる。 */
+  .vtc[data-step="mix"] .vtc-mix-summary:has(button:nth-child(5 of button:not([hidden]))) {
+    bottom: calc(100% + 7.2 * var(--u));
+    max-height: calc(100cqh - var(--cp) - var(--safe-b) - var(--mix-top) - 10.8 * var(--u));
+    padding-block: 2px;
+    gap: 2px;
+    & .vtc-mix-target { gap: 0; line-height: 1.25; }
+    & .vtc-mix-list { gap: 2px; }
+    & .vtc-mix-list button { min-height: max(24px, calc(2.95 * var(--u))); padding-block: 0; }
+  }
 }
-.vtc-leaf[data-effective] { border-color: #64e6d9; }
-.vtc-leaf[data-effective]::before {
-  content: "2gで有利";
-  position: absolute;
-  top: 2px; left: 2px;
-  padding: .18em .14em;
-  border-radius: .34em;
-  font-size: max(12px, calc(1.24 * var(--u)));
+
+/* 初回説明は右側を「次へ」→「やってみる」の順に押せるようにする。 */
+.vtc .vtc-tut-text.small { font-size: max(12px, .88em); }
+.vtc .vtc-tut-next {
+  width: auto;
+  height: auto;
+  min-height: max(32px, calc(4 * var(--u)));
+  padding: 0 1.8em 0 1.1em;
+  border-radius: 2em;
+  background: var(--acc);
+  color: var(--deep);
+  font-size: max(14px, calc(1.7 * var(--u)));
   font-weight: 700;
-  background: #0d4f54;
-  color: #affff0;
-  z-index: 1;
+  white-space: nowrap;
 }
-.vtc-leaf[data-active]::before { content: "✓ 有利"; background: #85ffdb; color: #063238; }
-.vtc-tut-next:not([hidden]) + .vtc-tut-go { order: -1; margin-right: auto; background: transparent; border-color: transparent; color: var(--acc); }
+.vtc .vtc-tut-next::after { content: attr(aria-label); }
+.vtc .vtc-tut-next::before {
+  left: auto;
+  right: .85em;
+  margin: -.26em 0 0;
+  border-color: currentColor;
+  transform: rotate(-45deg);
+  animation: none;
+}
+.vtc-tut-next:not([hidden]) + .vtc-tut-go {
+  order: -1;
+  margin-right: auto;
+  padding-inline: .4em;
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  color: #e2d9e9;
+  font-size: max(12px, calc(1.45 * var(--u)));
+}

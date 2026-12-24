@@ -1,113 +1,74 @@
-// 博士に勝った配合と、実際に撃破した順番を一枚にする。本編の紙のカードは6行までなので、7種類入る別の版面を使う。
+// 博士に勝った配合、撃破順、1周のタイムを同じ一枚に残す。
 import { el } from "../core/util.js";
 import { buildFlavorCardData, formatFlavorCardGrams } from "../craft/flavor-card.js";
-import { buildShareText, exportFilename, IMAGE_DOWNLOAD_STARTED, loadImage, saveCanvasImage,
+import { buildShareText, exportFilename, IMAGE_DOWNLOAD_STARTED, saveCanvasImage,
   shareCanvasImage, SHARE_GAME_URL } from "../core/share-image.js";
-import { graphicIntro } from "../vn/intro-graphic.js";
-import { FINAL, RIVALS, FLAVORS, level } from "./rules.js";
+import { FINAL, RIVALS, FLAVORS } from "./rules.js";
+import { formatPlayTime } from "./timer.js";
+import { DESIGNS, prepareCard, printCard } from "./card-art.js";
 
-const INK = "#091728";
-const PAPER = "#fff8e4";
-const GOLD = "#ffdb54";
-const COLORS = { naru: GOLD, ageha: "#ff6daa", minto: "#69f2b7", adam: "#fc5b51", dr_charcoal: "#81c8ff" };
-
-async function printCard(canvas, rows, { defeated, xp }) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas unavailable");
-  // クリア後の再訪ではタイトル用のフォントしか読み込んでいないことがある。
-  const [portraits] = await Promise.all([
-    Promise.all(defeated.map(id => loadImage(graphicIntro(id, "vertical-poster").portrait, { timeoutMs: 4000 }).catch(() => null))),
-    Promise.race([
-      document.fonts?.load('900 52px "Suien Gothic"', "水煙VS").catch(() => {}),
-      new Promise(resolve => setTimeout(resolve, 4000)),
-    ]),
-  ]);
-  const text = (s, x, y, size, color, align = "left", max = 1080) => {
-    ctx.font = '900 ' + size + 'px "Suien Gothic", sans-serif';
-    ctx.textAlign = align;
-    ctx.fillStyle = color;
-    ctx.fillText(s, x, y, max);
-  };
-  const rect = (x, y, w, h, color) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, h);
-  };
-
-  rect(0, 0, 1080, 1080, PAPER);
-  rect(0, 0, 1080, 560, INK);
-  ctx.save();
-  ctx.transform(1, 0, -.15, 1, 22, 0);
-  text("シ ー シ ャ", 55, 53, 38, GOLD);
-  text("水煙VS", 42, 154, 109, PAPER);
-  text("ALL CLEAR!", 1040, 137, 92, GOLD, "right");
-  ctx.restore();
-
-  // 五つのカットを斜めに並べる。回線が切れたときも名前と配合を残す。
-  defeated.forEach((id, i) => {
-    const x = i * 216;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(i ? x + 34 : 0, 190);
-    ctx.lineTo(i === 4 ? 1080 : x + 242, 190);
-    ctx.lineTo(i === 4 ? 1080 : x + 178, 565);
-    ctx.lineTo(i ? x - 30 : 0, 565);
-    ctx.clip();
-    rect(0, 190, 1080, 380, COLORS[id]);
-    if (portraits[i]) {
-      const size = id === "dr_charcoal" ? 454 : 540;
-      ctx.drawImage(portraits[i], x + 120 - size / 2, 198, size, size);
-    } else {
-      const rival = [...RIVALS, FINAL].find(r => r.id === id);
-      text(rival.name, x + 108, 385, 48, INK, "center", 177);
-    }
-    ctx.restore();
-  });
-  rect(0, 556, 1080, 112, "#c41638");
-  text("博士に勝った一台", 52, 631, 56, PAPER);
-  text("はじめ  Lv." + level(xp), 1028, 630, 50, PAPER, "right");
-
-  const split = rows.length > 4;
-  const width = split ? 460 : 970;
-  for (let i = 0; i < (split ? 8 : 4); i++) {
-    const x = i < 4 ? 55 : 565;
-    const y = 749 + (i % 4) * 94;
-    const row = rows[i];
-    rect(x, y + 20, width, 3, "#c3b9a6");
-    if (!row) continue;
-    const note = row.name.indexOf("（");
-    if (split && note > 0) {
-      text(row.name.slice(0, note), x, y - 29, 43, INK, "left", width - 100);
-      text(row.name.slice(note), x, y + 9, 36, INK, "left", width - 100);
-    } else text(row.name, x, y, 52, INK, "left", width - 100);
-    text(formatFlavorCardGrams(row.grams), x + width, y, 50, INK, "right");
-  }
-}
-
-export async function showCard(progress, onRestart) {
+export async function showCard(progress, onRestart, sound = () => {}) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
   const summary = rows.map(r => r.name + formatFlavorCardGrams(r.grams)).join("、");
-  const canvas = el("canvas", { width: 1080, height: 1080, role: "img", "aria-label": "博士に勝った一台　" + summary });
-  const status = el("p", { role: "status", text: "左から、撃破した順に並んでいます" });
-  const section = el("section.sv-card", [el("h1", "記念フレーバーカード")]);
-  const restart = el("button.sv-card-reset", { type: "button", text: "最初から遊ぶ", onclick: onRestart });
+  const time = formatPlayTime(progress.elapsedMs);
+  const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join(" → ");
+  const canvas = el("canvas", { width: 1080, height: 1080, role: "img",
+    "aria-label": "全員撃破　" + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
+  const message = "左から撃破順。絵柄を選んで保存しよう";
+  const status = el("p", { role: "status", text: message });
+  const section = el("section.sv-card", [
+    el("header", [el("h1", "全員撃破！"), el("div", [el("small", "CLEAR TIME"), el("b", time)])]),
+  ]);
+  const restart = el("button.sv-card-reset", { type: "button", text: "最初から遊ぶ", onclick: () => {
+    sound("cursor");
+    for (const item of section.children) item.inert = true;
+    section.append(confirm);
+    back.focus({ preventScroll: true });
+  } });
+  const back = el("button.sv-back", { type: "button", text: "戻る", onclick: () => {
+    confirm.remove();
+    for (const item of section.children) item.inert = false;
+    restart.focus({ preventScroll: true });
+  } });
+  const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true",
+    onkeydown: event => { if (event.key === "Escape") back.click(); } }, [
+    el("p", "今のカードを消して、最初から遊びますか？"),
+    el("button.sv-go", { type: "button", text: "最初から遊ぶ", onclick: onRestart }), back,
+  ]);
+  const selector = el("div.sv-designs", { role: "group", "aria-label": "フレーバーカードの絵柄" });
   try {
     if (!rows.length) throw new Error("No mix");
-    await printCard(canvas, rows, progress);
+    const art = await prepareCard(progress.defeated, rows);
+    function select(index) {
+      printCard(canvas, rows, progress, art, index);
+      [...selector.children].forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+      status.textContent = message;
+    }
+    DESIGNS.forEach(({ name, base, accent, band }, i) => {
+      selector.append(el("button", {
+        type: "button", style: { "--bg": base, "--fg": accent, "--stripe": band },
+        onclick: () => { sound("cursor"); select(i); },
+      }, [el("i"), name]));
+    });
+    select(0);
   } catch {
-    // 画像を作れない端末でも、次の周回に進める。
-    section.append(el("p", summary || "配合の記録がありません"), restart);
+    // Canvas非対応や旧版に配合がない場合も、記録を読んで次の周回に進める。
+    section.append(el("p", order), el("p", summary || "配合の記録がありません"), restart);
     return section;
   }
 
   const save = el("button.sv-back", { type: "button", text: "画像を保存" });
-  const share = el("button.sv-go", { type: "button", text: "カードをXに投稿" });
+  const share = el("button.sv-go", { type: "button", text: "Xに投稿" });
   const text = buildShareText({
-    lead: "チャコール博士に勝利！ 私の一台は" + summary + "。",
+    lead: ["全員撃破！" + (progress.elapsedMs == null ? "" : "　クリアタイム " + time), order,
+      "勝利の一台は " + summary].join("\n"),
     hashtag: "#水煙VS", url: new URL("versus.html", SHARE_GAME_URL).href,
   });
   async function exportCard(post) {
-    share.disabled = save.disabled = true;
+    sound("confirm");
+    share.disabled = save.disabled = restart.disabled = true;
+    selector.inert = true;
     try {
       const options = { filename: exportFilename("suien-vs"), text };
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
@@ -121,11 +82,12 @@ export async function showCard(progress, onRestart) {
     } catch {
       status.textContent = "画像を書き出せませんでした。もう一度お試しください";
     } finally {
-      share.disabled = save.disabled = false;
+      share.disabled = save.disabled = restart.disabled = false;
+      selector.inert = false;
     }
   }
   save.onclick = () => exportCard(false);
   share.onclick = () => exportCard(true);
-  section.append(canvas, status, save, share, restart);
+  section.append(el("div.sv-preview", [canvas]), selector, status, el("div.sv-export", [save, share]), restart);
   return section;
 }

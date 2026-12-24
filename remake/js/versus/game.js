@@ -10,9 +10,13 @@ import { setActive } from "../looks/vertical.js";
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
-import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats } from "./rules.js";
+import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel } from "./rules.js";
 import { intro, beforeVote, outro } from "./story.js";
+import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
+
+export { prepareIntro } from "./story.js";
+export { flavorPackageArt } from "../daily/shop-product-art.js";
 
 export async function init() {
   const [leaves, gear, blends, cast, manifest, broadcast] = await Promise.all(
@@ -38,23 +42,24 @@ export async function init() {
   await setActive(true);
 }
 
-export async function fight(rival, progress, retry) {
+export async function fight(rival, progress, retry, sound) {
   unlockAudio({ warm: false });
   const first = progress.xp === 0;
   const learning = !progress.defeated.length;
   state.flavors = [...progress.flavors];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
-  if (!retry) await intro(rival, { first, hasWeakness: state.flavors.includes(rival.weakness) });
+  if (!retry) await intro(rival, { first });
   await playDuel(rival.id);
+  const equipment = await chooseEquipment(rival, first, sound);
   const craft = await runVersusCraft({
-    rivalId: rival.id,
+    rivalId: rival.id, equipment, assistLevel: assistLevel(progress),
     flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
-    effectiveIds: rival.judges.map(guest => guest.flavor).filter(Boolean),
+    final: rival.id === FINAL.id,
   });
   const votes = judge(rival, progress, craft);
   const runoff = votes.playerVotes === votes.rivalVotes;
   const won = runoff ? Math.random() < .5 : votes.playerVotes > votes.rivalVotes;
-  return { ...votes, mix: craft.mix, burnt: craft.burnt, won, runoff };
+  return { ...votes, mix: craft.mix, failed: craft.failed, won, runoff };
 }
 
 export async function announce(rival, match, first) {

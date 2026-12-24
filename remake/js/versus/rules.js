@@ -1,14 +1,16 @@
-// 水煙VS。進行は本編の state と切り離し、対戦が終わったところでだけ保存する。
-import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
+// 水煙VS。進行とプレイ時間は本編の state と切り離す。対戦の途中経過は残さない。
 import { craftRankProgress } from "../craft/rank-hud.js";
+import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
+import { retryAssistLevelFor } from "../craft/retry-assist-level.js";
 
 export const FLAVORS = {
   blueberry: "ブルーベリー", lemon: "レモン", peach: "ピーチ",
+  cola: "コーラ", rose: "ローズ", chocolate: "チョコレート",
   vanilla: "バニラ", white_gummy_bear: "しろくまグミ（パイナップル）", double_apple: "ダブルアップル", mint: "ミント",
 };
 // 小さな棚や顔札には商品名だけを出し、報酬やカードでは味も明記する。
 export const shortFlavor = id => FLAVORS[id].split("（")[0];
-const STARTERS = ["blueberry", "lemon", "peach"];
+const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate"];
 const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
 const guests = MOB_ART.tonari;
 
@@ -39,7 +41,7 @@ export const RIVALS = [
     weakness: "vanilla", reward: "white_gummy_bear",
     hint: "フルーツにさ、アイスのせたくない？",
     judges: [
-      [guests["walkers-a"][0], "いつものフルーツ", "フルーツじゃないのに、負けた気分。", "やっぱり、ここのフルーツが好き。"],
+      [guests["walkers-a"][0], "いつものフルーツ", "いつもと違うのに、負けた気分。", "やっぱり、ここのフルーツが好き。"],
       [guests["talkers-a"][1], "作り手の腕", "手つきに、物語があったね。", "店長さんの勢いに、持っていかれた。"],
       [guests["talkers-b"][1], "アイスみたいな味", "アイスはないけど、これも好き！", "うーん、アイスのせてほしかったな。", "え、これもうパフェじゃん！"],
     ],
@@ -47,11 +49,11 @@ export const RIVALS = [
   shop({
     id: "adam", name: "アダム", shop: "EDEN", bg: "bg_eden_shop",
     weakness: "white_gummy_bear", reward: "double_apple",
-    hint: "りんご以外の果物も、あるんですよね……？",
+    hint: "りんご以外も吸いたいです。南国の果物とか……",
     judges: [
       [guests.elder[1], "いつものりんご", "りんごじゃないのに、いいの？ いいわね。", "ここへ来たら、りんごでしょう。"],
       [guests["walkers-b"][0], "作り手の腕", "炭の扱い、文句なし。", "店長の一台、隙がなかった。"],
-      [guests.reader[0], "りんご以外の果物", "果物じゃないけど、新しい一ページ。", "りんご以外の果物、まぼろしなのかな。", "あ、パイナップル。りんご以外もあったんですね。"],
+      [guests.reader[0], "南国の果物", "これはこれで、新しい一ページ。", "南国の香り、まぼろしなのかな。", "パイナップルだ。りんご以外もあったんですね。"],
     ],
   }),
   shop({
@@ -70,7 +72,7 @@ const byId = id => RIVALS.find(rival => rival.id === id);
 
 function owner(id, threshold, hit, win, lose) {
   const rival = byId(id);
-  return { id, name: rival.name, idle: id, flavor: rival.reward, preference: shortFlavor(rival.reward),
+  return { id, name: rival.name, idle: id, flavor: rival.reward, preference: rival.shop,
     threshold, color: COLORS[RIVALS.indexOf(rival)], hit, win, lose };
 }
 
@@ -78,15 +80,15 @@ export const FINAL = {
   id: "dr_charcoal", name: "チャコール博士", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day",
   weakness: null, reward: null, hint: "君が使ってきた道具。それ作ったの、俺だもん",
   judges: [
-    owner("naru", -4, "バニラ、ちゃんと生きてんな。", "バニラはねえけど、お前の勝ちだ。", "悪い。博士の数字に殴られた。"),
-    owner("ageha", -1, "しろくまグミいた！ パインの味！", "しろくまグミいないけど、好き！", "ごめん、博士のほうがズボーってした！"),
-    owner("minto", 2, "みんとのミント、一番前にいたよね？♡", "ミントなしで勝つの、ずるーい♡", "はじめくん、指名し忘れてない？"),
-    owner("adam", 5, "ダブルアップルは、裏切らん。", "りんごは無い。だが、認めよう。", "りんごがあれば、な。"),
+    owner("naru", -4, "バニラ、ちゃんと生きてんな。", "甘さは控えめか。お前の勝ちだ。", "悪い。博士の数字に殴られた。"),
+    owner("ageha", -1, "しろくまグミいた！ パインの味！", "いつもと違うけど、好き！", "ごめん、博士のほうがズボーってした！"),
+    owner("minto", 2, "みんとのミント、一番前にいたよね？♡", "それで勝つの、ずるーい♡", "はじめくん、指名し忘れてない？"),
+    owner("adam", 5, "ダブルアップルは、裏切らん。", "……ふむ。認めよう。", "りんごがあれば、な。"),
   ],
 };
 
 const UPGRADES = [
-  ["sense", "炭と吸い出しの合図が、少し長くなった"],
+  ["sense", "センスアップ！　炭焼きの判定にボーナス"],
   ["guts", "雑念に、少し当たりにくくなった"],
   ["technique", "針の動きが、少しゆっくりになった"],
   ["insight", "蒸らしの雑念が、少し減った"],
@@ -95,29 +97,35 @@ const UPGRADES = [
 export const level = xp => Math.min(9, 1 + Math.floor(xp / 100));
 export const levelGain = xp => UPGRADES[(level(xp) - 2) % UPGRADES.length]?.[1] ?? "";
 
+const WIN_XP = 100, LOSS_XP = 60;
+
+// 同じ周では各相手に一度だけ勝てる。勝利分を除けば以前の記録からも敗戦数を復元できる。
+export function assistLevel(progress) {
+  const lossXp = progress.xp - progress.defeated.length * WIN_XP;
+  return retryAssistLevelFor(lossXp / LOSS_XP);
+}
+
 export function stats(xp) {
   const result = { sense: 20, guts: 20, technique: 20, insight: 20 };
   for (let i = 0; i < level(xp) - 1; i++) result[UPGRADES[i % UPGRADES.length][0]] += 40;
   return result;
 }
 
-export function nextOpponent({ defeated, flavors }) {
-  const open = RIVALS.filter(rival => !defeated.includes(rival.id));
-  if (!open.length) return defeated.includes(FINAL.id) ? null : FINAL;
-  // 直前の戦利品が効く店を優先し、すでに倒していれば他の手持ちから選ぶ。
-  return open.find(rival => rival.weakness === flavors.at(-1))
-    ?? open.find(rival => flavors.includes(rival.weakness)) ?? open[0];
+// 選択時のカーソルは常に左上から。所持している葉から相性が分からないようにする。
+export function nextOpponent({ defeated }) {
+  if (defeated.includes(FINAL.id)) return null;
+  return RIVALS.find(r => !defeated.includes(r.id)) ?? FINAL;
 }
 
-export const strength = ({ defeated }) => [62, 68, 73, 78, 88][Math.min(4, defeated.length)];
+export const strength = ({ defeated }) => [66, 72, 77, 81, 89][Math.min(4, defeated.length)];
 
-// 水煙VSは調整なし。炭・蒸らし・吸い出しの腕だけで評価し、味の好みは投票にだけ効かせる。
-export const SSS_SCORE = 96;
-const VS_FLOORS = [0, 50, 65, 80, 90, 93, SSS_SCORE];
+// 水煙VSは調整なし。仕上がりの点で評価し、味の好みは投票にだけ効かせる。
+export const SSS_SCORE = 93;
+const VS_FLOORS = [0, 50, 65, 80, 87, 90, SSS_SCORE];
 export const versusGrade = score => craftRankProgress(score, VS_FLOORS).grade;
 
-export function judge(rival, progress, { heat, steam, pull, burnt, mix }) {
-  const score = burnt ? 0 : (2 * heat + steam + 2 * pull) / 5;
+export function judge(rival, progress, { score, failed, mix }) {
+  if (failed) score = 0;
   const final = rival.id === FINAL.id;
   const likes = guest => guest.flavor && mix[guest.flavor] >= 2;
   // 博士戦は店主ごとに基準をずらし、持ち込んだ味1種につき全員に1点、本人にさらに4点。
@@ -126,7 +134,9 @@ export function judge(rival, progress, { heat, steam, pull, burnt, mix }) {
     const hit = likes(guest);
     const threshold = hit ? (final ? guest.threshold - 4 : -8) : guest.threshold;
     const winner = gap >= threshold ? "hajime" : gap > threshold - 4 ? null : rival.id;
-    const line = burnt ? "焦げちゃってたね。また来てよ。"
+    const line = failed === "cold" ? "冷めちゃってたね。温かいうちにもう一台！"
+      : failed === "leaf" ? "香りが抜けちゃってたね。もう少し早く吸いたかったな。"
+      : failed === "burnt" ? "焦げちゃってたね。また来てよ。"
       : !winner ? "どっちもいいね。今日は選べないな。"
       : winner === "hajime" ? (hit ? guest.hit : guest.win)
       : hit ? "この味は好き。一台としては、向こうかな。" : guest.lose;
@@ -139,18 +149,19 @@ export function judge(rival, progress, { heat, steam, pull, burnt, mix }) {
 }
 
 export function freshProgress(clears = 0) {
-  return { xp: 0, defeated: [], flavors: [...STARTERS], clears, mix: {} };
+  return { xp: 0, defeated: [], flavors: [...STARTERS], clears, mix: {}, elapsedMs: 0 };
 }
 
 export function completeMatch(progress, rival, won, mix) {
   const final = rival.id === FINAL.id;
   if (progress.defeated.includes(rival.id) || (final && progress.defeated.length < 4)) return progress;
   return {
-    xp: progress.xp + (won ? 100 : 60),
+    xp: progress.xp + (won ? WIN_XP : LOSS_XP),
     defeated: won ? [...progress.defeated, rival.id] : progress.defeated,
     flavors: won && rival.reward ? [...progress.flavors, rival.reward] : progress.flavors,
     clears: progress.clears + (won && final ? 1 : 0),
     mix: { ...mix },
+    elapsedMs: progress.elapsedMs,
   };
 }
 
@@ -172,7 +183,10 @@ export function loadProgress() {
       if (grams) mix[id] = grams;
     }
     const total = Object.values(mix).reduce((sum, g) => sum + g, 0);
-    return { xp: count(data.xp), defeated, flavors, clears: count(data.clears), mix: total === 12 ? mix : {} };
+    // 計測開始前から続く周回は、途中からの時間をクリアタイムとして扱わない。
+    const elapsedMs = Number.isSafeInteger(data.elapsedMs) && data.elapsedMs >= 0
+      ? data.elapsedMs : defeated.length || data.xp ? null : 0;
+    return { xp: count(data.xp), defeated, flavors, clears: count(data.clears), mix: total === 12 ? mix : {}, elapsedMs };
   } catch {
     return freshProgress();
   }
