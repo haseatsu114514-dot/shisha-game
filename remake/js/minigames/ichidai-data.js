@@ -11,8 +11,8 @@ export const KINDS = Object.freeze({
 // t=味値 lo〜hi=適温 j=ジャスト s=焦げライン（99は焦げない） pair=相性の系統
 export const FLAVORS = Object.freeze([
   { id: "lemon", name: "レモン", brand: "アルファーヘブン", kind: "fruit", t: 2, lo: 4, hi: 6, j: [4, 5, 6], s: 8, pair: "cool", ab: "【表情】適温のどこでもジャスト。" },
-  { id: "peach", name: "ピーチ", brand: "ドバジ", kind: "fruit", t: 3, lo: 3, hi: 5, j: [4], s: 6, pair: "floral", ab: "【やわらか】脇役のとき、下側のズレを適温として扱う。" },
-  { id: "mango", name: "マンゴー", brand: "ドバジ", kind: "fruit", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "sweet", ab: "" },
+  { id: "peach", name: "ピーチ", brand: "アルファーヘブン", kind: "fruit", t: 3, lo: 3, hi: 5, j: [4], s: 6, pair: "floral", ab: "【やわらか】脇役のとき、下側のズレを適温として扱う。" },
+  { id: "mango", name: "マンゴー", brand: "アルファーヘブン", kind: "fruit", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "sweet", ab: "" },
   { id: "blueberry", name: "ブルーベリー", brand: "アルファーヘブン", kind: "fruit", t: 3, lo: 4, hi: 6, j: [5], s: 7, pair: "cool", ab: "" },
   { id: "mint", name: "ミント", brand: "アルファーヘブン", kind: "cool", t: 2, lo: 3, hi: 6, j: [4, 5], s: 9, pair: "fruit", ab: "【クッション】脇役のとき、主役の焦げラインを+1する。" },
   { id: "ice_grape", name: "アイスグレープ", brand: "アルファーヘブン", kind: "cool", t: 3, lo: 3, hi: 5, j: [4], s: 7, pair: "sweet", ab: "" },
@@ -20,15 +20,15 @@ export const FLAVORS = Object.freeze([
   { id: "death_by_ice", name: "デスバイフロスト", brand: "フォースフェクタ", kind: "cool", t: 4, lo: 6, hi: 8, j: [8], s: 9, pair: "none", ab: "【強烈】1枚でもボウルにあれば、枚数に関係なく主役になる。" },
   { id: "double_apple", name: "ダブルアップル", brand: "アルファーヘブン", kind: "spice", t: 3, lo: 6, hi: 8, j: [7], s: 10, pair: "none", ab: "【原点】ボウルがこの葉だけなら、適温の一口+1。" },
   { id: "cinnamon", name: "シナモン", brand: "アルファーヘブン", kind: "spice", t: 3, lo: 6, hi: 8, j: [7], s: 99, pair: "sweet", ab: "【耐熱】焦げない。" },
-  { id: "cardamom", name: "カルダモン", brand: "アフサール", kind: "spice", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "floral", ab: "" },
+  { id: "cardamom", name: "カルダモン", brand: "アルファーヘブン", kind: "spice", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "floral", ab: "" },
   { id: "black_tea", name: "ブラックティー", brand: "アフサール", kind: "spice", t: 3, lo: 5, hi: 7, j: [6], s: 9, pair: "fruit", ab: "【下支え】脇役のとき、濃厚の条件が「8枚以上」になる。" },
-  { id: "rose", name: "ローズ", brand: "アフサール", kind: "floral", t: 4, lo: 3, hi: 4, j: [4], s: 5, pair: "fruit", ab: "" },
-  { id: "lavender", name: "ラベンダー", brand: "アルファーヘブン", kind: "floral", t: 3, lo: 3, hi: 5, j: [4], s: 7, pair: "sweet", ab: "【鎮静】ボウルに2枚以上あれば、相手のカードで自分の炭と判定熱は変わらない。" },
+  { id: "rose", name: "ローズ", brand: "アルファーヘブン", kind: "floral", t: 4, lo: 3, hi: 4, j: [4], s: 5, pair: "fruit", ab: "" },
+  { id: "lavender", name: "ラベンダー", brand: "ドバジ", kind: "floral", t: 3, lo: 3, hi: 5, j: [4], s: 7, pair: "sweet", ab: "【鎮静】ボウルに2枚以上あれば、相手のカードで自分の炭と判定熱は変わらない。" },
   { id: "jasmine", name: "ジャスミン", brand: "アフサール", kind: "floral", t: 3, lo: 4, hi: 6, j: [5], s: 7, pair: "fruit", ab: "【余韻】ボウルに2枚以上あれば、各セッション最後の一口+1。" },
   { id: "spring_water", name: "スプリングウォーター", brand: "アフサール", kind: "floral", t: 1, lo: 2, hi: 8, j: [], s: 10, pair: "none", ab: "【つなぎ】ほかの葉があるかぎり主役にならない。脇役のとき、主役の相性を必ず満たす。" },
   { id: "vanilla", name: "バニラ", brand: "アルファーヘブン", kind: "sweet", t: 3, lo: 5, hi: 7, j: [6], s: 8, pair: "spice", ab: "【NG：ミント】ミントと2枚ずつ以上重なると、ミックスと相性の加点なし。" },
   { id: "white_gummy_bear", name: "しろくまグミ", brand: "フワリ", kind: "sweet", t: 3, lo: 4, hi: 6, j: [5], s: 8, pair: "fruit", ab: "" },
-  { id: "chocolate", name: "チョコレート", brand: "ドバジ", kind: "sweet", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "cool", ab: "" },
+  { id: "chocolate", name: "チョコレート", brand: "アルファーヘブン", kind: "sweet", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "cool", ab: "" },
   { id: "coffee", name: "コーヒー", brand: "ドバジ", kind: "sweet", t: 4, lo: 7, hi: 8, j: [8], s: 9, pair: "sweet", ab: "" },
 ]);
 

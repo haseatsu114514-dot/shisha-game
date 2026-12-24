@@ -461,7 +461,7 @@ console.log("PASS 龍の煙: 初回提供・習得・回数・試し吸い・調
 
 // E06: 補正後の合計上げ幅を制限する。安全回数（Dobajの+1を含む）は変えない。
 const { skippedFoilResult } = await import("../js/craft/holes_logic.js");
-for (const flavor of ["lemon", "coconut"]) for (const foil of [false, true]) for (const rainy of [false, true]) {
+for (const flavor of ["lemon", "cappuccino"]) for (const foil of [false, true]) for (const rainy of [false, true]) {
   const h = await harness(), cs = fresh(480);
   cs.mix = { [flavor]: 12 };
   cs.environment.rainy = rainy;
@@ -471,7 +471,7 @@ for (const flavor of ["lemon", "coconut"]) for (const foil of [false, true]) for
   } else cs.holes = skippedFoilResult();
   const previous = model.temperatureBands(cs).ideal[0] + .04;
   cs.pull = { temp: previous };
-  const safe = flavor === "coconut" ? 3 : 2;
+  const safe = flavor === "cappuccino" ? 3 : 2;
   await h.run(cs, 1, Array(safe).fill(.82), 0);
   assert.equal(cs.care.pulls, safe);
   assert(Math.abs(cs.leaf.dmg - safe * life.LEAF_DAMAGE.careSip * life.leafDamagePerPull(cs)) < 1e-9, "Safe pulls, including Dobaj's bonus, wear the leaf once each");
@@ -480,7 +480,7 @@ for (const flavor of ["lemon", "coconut"]) for (const foil of [false, true]) for
 }
 // Unsafe upper pulls cannot bypass the cap. Each care round receives a fresh budget.
 for (const positions of [Array(5).fill(.82), [.82, .82, .17, .82, .82]]) {
-  const h = await harness(), cs = fresh(480); cs.mix = { coconut: 12 };
+  const h = await harness(), cs = fresh(480); cs.mix = { cappuccino: 12 };
   cs.holes = skippedFoilResult(); cs.pull = { temp: .60 };
   await h.run(cs, 1, positions, 0);
   assert.equal(cs.care.pulls, 5, "The existing five-pull limit is unchanged");
@@ -496,7 +496,7 @@ console.log("PASS E06: no-coal cumulative safe/unsafe upper pulls, Dobaj bonus, 
 // 揺らぎのみ固定して実吸引の加算を直接計測。下げても正の予算は戻らず、補正後で上限が掛かる。
 for (const charcoal of ["flat_charcoal", "cube_charcoal"]) {
   const h = await harness({ noWobble: true }), cs = fresh(480);
-  cs.mix = { coconut: 12 }; cs.holes = skippedFoilResult();
+  cs.mix = { cappuccino: 12 }; cs.holes = skippedFoilResult();
   cs.equip.charcoal = charcoal; cs.pull = { temp: .60 };
   await h.run(cs, 1, [.82, .82, .17, .82, .82], 0);
   const positive = h.metrics.pullHeat.filter(heat => heat > 0).reduce((a, b) => a + b, 0);
@@ -537,7 +537,7 @@ for (const grade of ["raw", "just"]) {
 
 const assisted = await harness({ lessons: ["M-S4", "M-B3"] });
 const practice = fresh(480);
-practice.mix = { coconut: 12 };
+practice.mix = { cappuccino: 12 };
 Object.assign(practice, { retryAssist: true, retryAssistLevel: 2 });
 await assisted.run(practice, 0, [.5, .5], 0, { beforePull(find, panel) {
   const play = panel.querySelector(".pull-play");

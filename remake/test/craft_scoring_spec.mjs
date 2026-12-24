@@ -74,17 +74,17 @@ for (const f of flavors) {
 // 修正対象12商品の所属・温度帯幅・単社加算の回帰テスト
 const candidateMakers = {
   vanilla: "af",
-  coconut: "dobaj",
-  mango: "dobaj",
-  rose: "afsahr",
-  peach: "dobaj",
+  coconut: "af",
+  mango: "af",
+  rose: "af",
+  peach: "af",
   melon: "dobaj",
-  banana: "dobaj",
+  banana: "af",
   lychee: "afsahr",
   peppermint_shake: "forcefect",
   cinnamon: "af",
   clove: "afsahr",
-  basil: "afsahr",
+  basil: "dobaj",
 };
 for (const [fid, expected] of Object.entries(candidateMakers)) {
   assert.equal(DB.flavorById[fid].maker, expected, `Candidate ${fid} maker != ${expected}`);
@@ -141,8 +141,8 @@ assert(!revivesWithdrawnPipeCopy(DB.equipById.hagal_80beat));
 // 2. メーカー6社・加算天井（単社時は主要5社が +2.50、初心者安定枠のドバジが +0.80）
 const sampleByMaker = {
   af: ["double_apple", 2.5],
-  dobaj: ["chocolate", 0.8],
-  afsahr: ["rose", 2.5],
+  dobaj: ["cappuccino", 0.8],
+  afsahr: ["jasmine", 2.5],
   forcefect: ["peppermint_shake", 2.5],
   nightside: ["nightside_earlgrey", 2.5],
   fuwari: ["white_gummy_bear", 2.5],
@@ -160,7 +160,7 @@ for (const [maker, [fid, expectedDelta]] of Object.entries(sampleByMaker)) {
 // ケースA: AF 6g (+2.50) + ドバジ 6g (+0.80) -> 2社（synergyScale: 0.90）
 // qualityCeilingDelta = (0.5 * 2.50 + 0.5 * 0.80) * 0.90 = 1.485
 const afDobaj = makerMixProfile({
-  mix: { double_apple: 6, chocolate: 6 },
+  mix: { double_apple: 6, cappuccino: 6 },
   equip: { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" },
 });
 assert.equal(afDobaj.makerCount, 2);
@@ -227,7 +227,7 @@ assert.equal(Math.round(rawDiff * 10) / 10, 1.7);
 
 // 混合時（AF 6g + ドバジ 6g）の computeShisha 実測値検証
 // 加重平均天井 delta = 1.485 なので、主要5社単独(+2.500)との差は 2.500 - 1.485 = 1.015
-const shishaAfDobaj = computeShisha({ ...baseCraftState, mix: { double_apple: 6, chocolate: 6 } });
+const shishaAfDobaj = computeShisha({ ...baseCraftState, mix: { double_apple: 6, cappuccino: 6 } });
 const mixDiff = Math.round((shishaResults.af.craftQualityRaw - shishaAfDobaj.craftQualityRaw) * 1000) / 1000;
 assert.equal(mixDiff, 1.015, `Mix diff between AF and AF+Dobaj (${mixDiff}) != 1.015`);
 
@@ -235,7 +235,7 @@ assert.equal(mixDiff, 1.015, `Mix diff between AF and AF+Dobaj (${mixDiff}) != 1
 // ① MAKER_SPECS と ガイド表示（幅1.18倍、safePullsBonus: 1）
 assert.equal(MAKER_SPECS.dobaj.widthFactor, 1.18);
 assert.equal(MAKER_SPECS.dobaj.safePullsBonus, 1);
-const dobajGuide = flavorThermalGuide(DB.flavorById.chocolate);
+const dobajGuide = flavorThermalGuide(DB.flavorById.cappuccino);
 assert.match(dobajGuide.widthLabel, /^広め（×1\.18・初心者でも適温に収めやすい）$/);
 assert.match(dobajGuide.traitLabel, /高耐久（吸引許容4回・焦げリスク半減）/);
 
@@ -243,14 +243,14 @@ assert.match(dobajGuide.traitLabel, /高耐久（吸引許容4回・焦げリス
 // 主要5社（AF等）: safePulls=3 なので4回目で +5、過熱で +12 の計 +17 burnRisk加算
 // ドバジ: safePulls=4 なので4回目でも +0、過熱加算も半減(12 * 0.5 = 6)の計 +6 burnRisk加算（差分 11pt）
 const afBeginner = computeShisha({ ...baseCraftState, mix: { double_apple: 12 }, pull: { score: 50, pulls: 4, over: true } });
-const dobajBeginner = computeShisha({ ...baseCraftState, mix: { chocolate: 12 }, pull: { score: 50, pulls: 4, over: true } });
+const dobajBeginner = computeShisha({ ...baseCraftState, mix: { cappuccino: 12 }, pull: { score: 50, pulls: 4, over: true } });
 assert.equal(afBeginner.burnRisk - dobajBeginner.burnRisk, 11, `AF beginner burnRisk (${afBeginner.burnRisk}) - Dobaj (${dobajBeginner.burnRisk}) != 11`);
 
 // 49/50/51% keeps the existing rounded pull allowance and proportionate overheating reduction.
 const { temperatureBands, temperatureFitness } = await import("../js/craft/temperature-model.js");
 const { pullResult, OVER_PULL_PENALTY } = await import("../js/craft/conditions.js");
 for (const ratio of [.49, .5, .51]) {
-  const cs = { ...baseCraftState, mix: { double_apple: 12 * (1 - ratio), chocolate: 12 * ratio } };
+  const cs = { ...baseCraftState, mix: { double_apple: 12 * (1 - ratio), cappuccino: 12 * ratio } };
   const bands = temperatureBands(cs), profile = makerMixProfile(cs), safe = ratio < .5 ? 3 : 4;
   assert.equal(profile.safePullsBonus, safe - 3);
   assert.equal(pullResult(bands.center, 4, 0, bands, safe).score, ratio < .5 ? 100 - OVER_PULL_PENALTY : 100);
@@ -262,7 +262,7 @@ for (const ratio of [.49, .5, .51]) {
   assert.equal(profile.qualityCeilingDelta, Math.round(((1 - ratio) * 2.5 + ratio * .8) * .9 * 1000) / 1000);
 }
 // Saturated attributes and final integer rounding retain their original semantics; no Dobaj 85 cap.
-const strong = { ...baseCraftState, mix: { chocolate: 12 }, mixInfo: { score: 100, intensity: 10, total: 30 },
+const strong = { ...baseCraftState, mix: { cappuccino: 12 }, mixInfo: { score: 100, intensity: 10, total: 30 },
   holes: { total: 24, outerEven: 1, innerExcess: 0, inner: 0, minimumComplete: true },
   heat: { heatPower: 100, heatStability: 100, burnRisk: 0, aromaRetention: 100 },
   steam: { seconds: 540, hits: 0, score: 100 }, care: { score: 100 }, pack: "firm",

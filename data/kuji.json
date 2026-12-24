@@ -243,7 +243,7 @@
         },
         {
           "rank": "C",
-          "name": "AH ラベンダー（お試し5g）",
+          "name": "ドバジ ラベンダー（お試し5g）",
           "type": "flavor",
           "flavorId": "lavender",
           "grams": 5,
@@ -266,7 +266,7 @@
       "extraB": [
         {
           "rank": "B",
-          "name": "AH ラズベリー（20g）",
+          "name": "アフサール ラズベリー（20g）",
           "type": "flavor",
           "flavorId": "raspberry",
           "grams": 20,
@@ -276,7 +276,7 @@
         },
         {
           "rank": "B",
-          "name": "AH コーラ（20g）",
+          "name": "ドバジ コーラ（20g）",
           "type": "flavor",
           "flavorId": "cola",
           "grams": 20,
@@ -286,7 +286,7 @@
         },
         {
           "rank": "B",
-          "name": "ドバジ マンゴー（20g）",
+          "name": "AH マンゴー（20g）",
           "type": "flavor",
           "flavorId": "mango",
           "grams": 20,
@@ -415,7 +415,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "アフサール ジャスミン・アフサール ローズ・アフサール ブラックティーを各15g。手持ちの葉に加わる。",
+          "desc": "アフサール ジャスミン・AH ローズ・アフサール ブラックティーを各15g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "jasmine",
@@ -437,7 +437,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "AH ドラゴンフルーツ・AH キウイ・ドバジ パッションフルーツを各15g。手持ちの葉に加わる。",
+          "desc": "ドバジ ドラゴンフルーツ・AH キウイ・ドバジ パッションフルーツを各15g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "dragonfruit",
@@ -525,7 +525,7 @@
         },
         {
           "rank": "C",
-          "name": "アフサール ローズ（10g）",
+          "name": "AH ローズ（10g）",
           "type": "flavor",
           "flavorId": "rose",
           "grams": 10,
@@ -584,7 +584,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "AH ブルーベリーミント・AH カシス・アフサール スプリングウォーターを各15g。手持ちの葉に加わる。",
+          "desc": "AH ブルーベリーミント・ドバジ カシス・アフサール スプリングウォーターを各15g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "blueberry_mint",
@@ -709,7 +709,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "AH ピスタチオ・ドバジ チョコレート・ドバジ ビスケットを各40g。手持ちの葉に加わる。",
+          "desc": "フワリ ピスタチオ・AH チョコレート・ドバジ ビスケットを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "pistachio",
@@ -781,7 +781,7 @@
         },
         {
           "rank": "C",
-          "name": "ドバジ チョコレート（20g）",
+          "name": "AH チョコレート（20g）",
           "type": "flavor",
           "flavorId": "chocolate",
           "grams": 20,
@@ -811,7 +811,7 @@
         },
         {
           "rank": "C",
-          "name": "AH ピスタチオ（20g）",
+          "name": "フワリ ピスタチオ（20g）",
           "type": "flavor",
           "flavorId": "pistachio",
           "grams": 20,
@@ -930,7 +930,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "ドバジ チョコレート・AH クールミント・ドバジ ビスケットを各40g。手持ちの葉に加わる。",
+          "desc": "AH チョコレート・AH クールミント・ドバジ ビスケットを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "chocolate",
@@ -1041,7 +1041,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "アフサール ライチ・アフサール カルダモン・アフサール ハニー・アフサール ローズを各40g。手持ちの葉に加わる。",
+          "desc": "アフサール ライチ・AH カルダモン・ドバジ ハニー・AH ローズを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "lychee",
@@ -1067,7 +1067,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "ナイトサイド アールグレイ・アフサール ブラックティー・ドバジ ピーチ・AH レモンを各40g。手持ちの葉に加わる。",
+          "desc": "ナイトサイド アールグレイ・アフサール ブラックティー・AH ピーチ・AH レモンを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "nightside_earlgrey_release",
@@ -1093,7 +1093,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "ドバジ マンゴー・ドバジ パッションフルーツ・ドバジ ココナッツ・AH パイナップルを各40g。手持ちの葉に加わる。",
+          "desc": "AH マンゴー・ドバジ パッションフルーツ・AH ココナッツ・AH パイナップルを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "mango",
@@ -1119,7 +1119,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "ドバジ キャラメル・ドバジ ビスケット・ドバジ チョコレート・AH バニラを各40g。手持ちの葉に加わる。",
+          "desc": "ドバジ キャラメル・ドバジ ビスケット・AH チョコレート・AH バニラを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "caramel",
@@ -1171,7 +1171,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "アフサール ジャスミン・AH 桜・アフサール ローズ・AH ホワイトムスクを各40g。手持ちの葉に加わる。",
+          "desc": "アフサール ジャスミン・フォースフェクタ 桜・AH ローズ・ドバジ ホワイトムスクを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "jasmine",
@@ -1223,7 +1223,7 @@
         },
         {
           "rank": "C",
-          "name": "アフサール ローズ（30g）",
+          "name": "AH ローズ（30g）",
           "type": "flavor",
           "flavorId": "rose",
           "grams": 30,
@@ -1243,7 +1243,7 @@
         },
         {
           "rank": "C",
-          "name": "ドバジ マンゴー（30g）",
+          "name": "AH マンゴー（30g）",
           "type": "flavor",
           "flavorId": "mango",
           "grams": 30,
@@ -1273,7 +1273,7 @@
         },
         {
           "rank": "C",
-          "name": "ドバジ ココナッツ（30g）",
+          "name": "AH ココナッツ（30g）",
           "type": "flavor",
           "flavorId": "coconut",
           "grams": 30,
@@ -1283,7 +1283,7 @@
         },
         {
           "rank": "C",
-          "name": "ドバジ チョコレート（30g）",
+          "name": "AH チョコレート（30g）",
           "type": "flavor",
           "flavorId": "chocolate",
           "grams": 30,
@@ -1293,7 +1293,7 @@
         },
         {
           "rank": "C",
-          "name": "ドバジ ピーチ（30g）",
+          "name": "AH ピーチ（30g）",
           "type": "flavor",
           "flavorId": "peach",
           "grams": 30,
@@ -1303,7 +1303,7 @@
         },
         {
           "rank": "C",
-          "name": "アフサール カルダモン（30g）",
+          "name": "AH カルダモン（30g）",
           "type": "flavor",
           "flavorId": "cardamom",
           "grams": 30,
@@ -1330,7 +1330,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "ドバジ カプチーノ・アフサール カルダモン・ドバジ ミルク・AH シナモンを各40g。手持ちの葉に加わる。",
+          "desc": "ドバジ カプチーノ・AH カルダモン・ドバジ ミルク・AH シナモンを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "cappuccino",
@@ -1356,7 +1356,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "フワリ しろくまグミ・フワリ あかくまグミ・AH ラズベリー・アフサール レッドチェリーを各40g。手持ちの葉に加わる。",
+          "desc": "フワリ しろくまグミ・フワリ あかくまグミ・アフサール ラズベリー・アフサール レッドチェリーを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "white_gummy_bear",
@@ -1382,7 +1382,7 @@
           "type": "flavor",
           "sell": 0,
           "count": 1,
-          "desc": "AH グレープフルーツ・アフサール ハニー・AH オレンジ・AH ライムを各40g。手持ちの葉に加わる。",
+          "desc": "AH グレープフルーツ・ドバジ ハニー・AH オレンジ・AH ライムを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "grapefruit",
@@ -1554,7 +1554,7 @@
           "sell": 0,
           "bonusTickets": 20,
           "count": 1,
-          "desc": "アフサール ハニー・アフサール ライチ・ドバジ ココナッツ・ドバジ マンゴー・ドバジ ピーチを各60g。手持ちの葉に加わる。",
+          "desc": "ドバジ ハニー・アフサール ライチ・AH ココナッツ・AH マンゴー・AH ピーチを各60g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "honey",
@@ -1585,7 +1585,7 @@
           "sell": 0,
           "bonusTickets": 20,
           "count": 1,
-          "desc": "AH バニラ・ドバジ バナナ・ドバジ メロン・AH ストロベリー・AH ブルーベリーを各60g。手持ちの葉に加わる。",
+          "desc": "AH バニラ・AH バナナ・ドバジ メロン・AH ストロベリー・AH ブルーベリーを各60g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "vanilla",
@@ -1616,7 +1616,7 @@
           "sell": 0,
           "bonusTickets": 20,
           "count": 1,
-          "desc": "アフサール ローズ・AH ラズベリー・AH グレープ・ドバジ ピーチ・アフサール ライチを各60g。手持ちの葉に加わる。",
+          "desc": "AH ローズ・アフサール ラズベリー・AH グレープ・AH ピーチ・アフサール ライチを各60g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "rose",
@@ -1662,7 +1662,7 @@
         },
         {
           "rank": "C",
-          "name": "アフサール ローズ（50g）",
+          "name": "AH ローズ（50g）",
           "type": "flavor",
           "flavorId": "rose",
           "grams": 50,
@@ -1672,7 +1672,7 @@
         },
         {
           "rank": "C",
-          "name": "ドバジ バナナ（50g）",
+          "name": "AH バナナ（50g）",
           "type": "flavor",
           "flavorId": "banana",
           "grams": 50,
@@ -1692,7 +1692,7 @@
         },
         {
           "rank": "C",
-          "name": "ドバジ ココナッツ（50g）",
+          "name": "AH ココナッツ（50g）",
           "type": "flavor",
           "flavorId": "coconut",
           "grams": 50,
@@ -1702,7 +1702,7 @@
         },
         {
           "rank": "C",
-          "name": "ドバジ マンゴー（50g）",
+          "name": "AH マンゴー（50g）",
           "type": "flavor",
           "flavorId": "mango",
           "grams": 50,
@@ -1712,7 +1712,7 @@
         },
         {
           "rank": "C",
-          "name": "ドバジ ピーチ（50g）",
+          "name": "AH ピーチ（50g）",
           "type": "flavor",
           "flavorId": "peach",
           "grams": 50,
@@ -1722,7 +1722,7 @@
         },
         {
           "rank": "C",
-          "name": "アフサール カルダモン（50g）",
+          "name": "AH カルダモン（50g）",
           "type": "flavor",
           "flavorId": "cardamom",
           "grams": 50,
@@ -1732,7 +1732,7 @@
         },
         {
           "rank": "C",
-          "name": "アフサール ハニー（50g）",
+          "name": "ドバジ ハニー（50g）",
           "type": "flavor",
           "flavorId": "honey",
           "grams": 50,
@@ -1760,7 +1760,7 @@
           "sell": 0,
           "bonusTickets": 20,
           "count": 1,
-          "desc": "AH コーラ・AH レモン・AH バニラ・アフサール カルダモン・アフサール ハニーを各60g。手持ちの葉に加わる。",
+          "desc": "ドバジ コーラ・AH レモン・AH バニラ・AH カルダモン・ドバジ ハニーを各60g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "cola",
@@ -1791,7 +1791,7 @@
           "sell": 0,
           "bonusTickets": 20,
           "count": 1,
-          "desc": "AH ラベンダー・フワリ レモングラス・ドバジ ピーチ・アフサール ローズ・アフサール ライチを各60g。手持ちの葉に加わる。",
+          "desc": "ドバジ ラベンダー・フワリ レモングラス・AH ピーチ・AH ローズ・アフサール ライチを各60g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "lavender",

@@ -58,12 +58,12 @@
     },
     {
       "id": "cola",
-      "name": "アルファーヘブン コーラ",
-      "short_name": "AH コーラ",
+      "name": "ドバジ コーラ",
+      "short_name": "ドバジ コーラ",
       "category": "sweet",
       "price": 1700,
       "description": "博士が好む、スパイスと柑橘の効いたコーラの香り。",
-      "heat_tolerance": 1.05,
+      "heat_tolerance": 1.11,
       "chapter_min": 1,
       "leaf": "blond",
       "stats": {
@@ -81,13 +81,13 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
-      "mix_life": 1.0
+      "maker": "dobaj",
+      "mix_life": 1.1
     },
     {
       "id": "raspberry",
-      "name": "アルファーヘブン ラズベリー",
-      "short_name": "AH ラズベリー",
+      "name": "アフサール ラズベリー",
+      "short_name": "アフサール ラズベリー",
       "category": "fruit",
       "price": 1700,
       "description": "輪郭のある甘酸っぱいラズベリー。",
@@ -109,17 +109,17 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
-      "mix_life": 1.06
+      "maker": "afsahr",
+      "mix_life": 1.2
     },
     {
       "id": "cassis",
-      "name": "アルファーヘブン カシス",
-      "short_name": "AH カシス",
+      "name": "ドバジ カシス",
+      "short_name": "ドバジ カシス",
       "category": "fruit",
       "price": 1700,
       "description": "黒すぐりの深い甘酸っぱさ。ベリーの濃さがミックスの底を支える。",
-      "heat_tolerance": 0.95,
+      "heat_tolerance": 1.01,
       "chapter_min": 1,
       "leaf": "blond",
       "stats": {
@@ -137,17 +137,17 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
-      "mix_life": 1.0
+      "maker": "dobaj",
+      "mix_life": 1.1
     },
     {
       "id": "pistachio",
-      "name": "アルファーヘブン ピスタチオ",
-      "short_name": "AH ピスタチオ",
+      "name": "フワリ ピスタチオ",
+      "short_name": "フワリ ピスタチオ",
       "category": "sweet",
       "price": 1700,
       "description": "エミルの好むナッツ系。青い香ばしさと穏やかな甘さ。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 0.6,
       "chapter_min": 3,
       "leaf": "blond",
       "stats": {
@@ -165,8 +165,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
-      "mix_life": 1.03
+      "maker": "fuwari",
+      "mix_life": 1.11
     },
     {
       "id": "gum_cinnamon",
@@ -198,8 +198,8 @@
     },
     {
       "id": "bombshell",
-      "name": "アルファーヘブン ヒノキ",
-      "short_name": "AH ヒノキ",
+      "name": "アフサール ヒノキ",
+      "short_name": "アフサール ヒノキ",
       "category": "spice",
       "attribute": "deep",
       "price": 1700,
@@ -222,17 +222,17 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
+      "maker": "afsahr",
       "mix_life": 1.0
     },
     {
       "id": "white_musk",
-      "name": "アルファーヘブン ホワイトムスク",
-      "short_name": "AH ホワイトムスク",
+      "name": "ドバジ ホワイトムスク",
+      "short_name": "ドバジ ホワイトムスク",
       "category": "floral",
       "price": 1700,
       "description": "白い花とやわらかな余韻をもつ香り。中東の香水でも親しまれている。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 0.96,
       "chapter_min": 4,
       "leaf": "blond",
       "stats": {
@@ -250,8 +250,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
-      "mix_life": 1.06
+      "maker": "dobaj",
+      "mix_life": 1.2
     },
     {
       "id": "dark_earlgrey",
@@ -284,8 +284,8 @@
     },
     {
       "id": "siga",
-      "name": "アルファーヘブン シーガ",
-      "short_name": "AH シーガ",
+      "name": "アフサール シーガ",
+      "short_name": "アフサール シーガ",
       "category": "spice",
       "price": 1700,
       "description": "千翠が好む葉巻系の重いダークリーフ。主人公は制作しない。",
@@ -310,8 +310,8 @@
         "nicotine": 8
       },
       "ng_flavors": [],
-      "maker": "af",
-      "mix_life": 1.06
+      "maker": "afsahr",
+      "mix_life": 1.2
     },
     {
       "id": "nightside_blast_mint",
@@ -562,12 +562,12 @@
     },
     {
       "id": "coconut",
-      "name": "ドバジ ココナッツ",
-      "short_name": "ドバジ ココナッツ",
+      "name": "アルファーヘブン ココナッツ",
+      "short_name": "AH ココナッツ",
       "category": "fruit",
       "price": 1700,
-      "description": "ドバジのココナッツ。甘い余韻が長く、重心を下げたいミックスで強い。",
-      "heat_tolerance": 0.905,
+      "description": "アルファーヘブンのココナッツ。甘い余韻が長く、重心を下げたいミックスで強い。",
+      "heat_tolerance": 0.85,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -584,17 +584,17 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "dobaj",
-      "mix_life": 1.15
+      "maker": "af",
+      "mix_life": 1.03
     },
     {
       "id": "mango",
-      "name": "ドバジ マンゴー",
-      "short_name": "ドバジ マンゴー",
+      "name": "アルファーヘブン マンゴー",
+      "short_name": "AH マンゴー",
       "category": "fruit",
       "price": 1700,
-      "description": "ドバジのマンゴー。トロピカルな甘みが一口目から広がり、果実系ミックスの華になる。",
-      "heat_tolerance": 1.0,
+      "description": "アルファーヘブンのマンゴー。トロピカルな甘みが一口目から広がり、果実系ミックスの華になる。",
+      "heat_tolerance": 0.95,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -611,8 +611,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "dobaj",
-      "mix_life": 1.1
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "nightside_earlgrey",
@@ -707,8 +707,8 @@
     },
     {
       "id": "rose",
-      "name": "アフサール ローズ",
-      "short_name": "アフサール ローズ",
+      "name": "アルファーヘブン ローズ",
+      "short_name": "AH ローズ",
       "category": "floral",
       "price": 1700,
       "description": "Dr.fookah入荷の限定フローラル。華やかな薔薇の含み香で、余韻を伸ばす一台に化ける。扱いは少し気難しい。",
@@ -732,18 +732,18 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "afsahr",
-      "mix_life": 0.9
+      "maker": "af",
+      "mix_life": 0.97
     },
     {
       "id": "peach",
-      "name": "ドバジ ピーチ",
-      "short_name": "ドバジ ピーチ",
+      "name": "アルファーヘブン ピーチ",
+      "short_name": "AH ピーチ",
       "category": "fruit",
       "price": 1700,
-      "description": "ドバジのピーチ。やわらかな桃の甘みが広がり、ミックスに丸みを足してくれる。",
-      "heat_tolerance": 0.95,
-      "mix_life": 1.0,
+      "description": "アルファーヘブンのピーチ。やわらかな桃の甘みが広がり、ミックスに丸みを足してくれる。",
+      "heat_tolerance": 0.9,
+      "mix_life": 0.94,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -760,7 +760,7 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "dobaj",
+      "maker": "af",
       "thermal_expression": {
         "quality": "focused",
         "low_label": "桃のやわらかな甘み",
@@ -917,12 +917,12 @@
     },
     {
       "id": "dragonfruit",
-      "name": "アルファーヘブン ドラゴンフルーツ",
-      "short_name": "AH ドラゴンフルーツ",
+      "name": "ドバジ ドラゴンフルーツ",
+      "short_name": "ドバジ ドラゴンフルーツ",
       "category": "fruit",
       "price": 1700,
       "description": "Dr.fookah入荷の希少枠。見た目に反して穏やかな甘みで、個性的なミックスの核になる。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 0.96,
       "requires_flag": "_flavor_dragonfruit",
       "unlockable": true,
       "chapter_min": 2,
@@ -942,8 +942,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
-      "mix_life": 0.97
+      "maker": "dobaj",
+      "mix_life": 1.05
     },
     {
       "id": "kiwi",
@@ -1001,13 +1001,13 @@
     },
     {
       "id": "banana",
-      "name": "ドバジ バナナ",
-      "short_name": "ドバジ バナナ",
+      "name": "アルファーヘブン バナナ",
+      "short_name": "AH バナナ",
       "category": "fruit",
       "price": 1700,
-      "description": "ドバジのバナナ。クリーミーな甘さと重めの煙で、甘系の土台として優秀。",
-      "heat_tolerance": 0.86,
-      "mix_life": 1.0,
+      "description": "アルファーヘブンのバナナ。クリーミーな甘さと重めの煙で、甘系の土台として優秀。",
+      "heat_tolerance": 0.8,
+      "mix_life": 0.94,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -1024,7 +1024,7 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "af"
     },
     {
       "id": "lychee",
@@ -1318,8 +1318,8 @@
     },
     {
       "id": "cardamom",
-      "name": "アフサール カルダモン",
-      "short_name": "アフサール カルダモン",
+      "name": "アルファーヘブン カルダモン",
+      "short_name": "AH カルダモン",
       "category": "spice",
       "price": 1700,
       "description": "Dr.fookah入荷のスパイス枠。エキゾチックな香気が煙に深みを与え、チャイ系ミックスの要。",
@@ -1343,8 +1343,8 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "afsahr",
-      "mix_life": 1.1
+      "maker": "af",
+      "mix_life": 1.03
     },
     {
       "id": "cinnamon",
@@ -1403,12 +1403,12 @@
     },
     {
       "id": "basil",
-      "name": "アフサール バジル",
-      "short_name": "アフサール バジル",
+      "name": "ドバジ バジル",
+      "short_name": "ドバジ バジル",
       "category": "spice",
       "price": 1700,
       "description": "Dr.fookah入荷のハーブスパイス枠。青い爽やかさとスパイスが同居する異色の一品。",
-      "heat_tolerance": 1.0,
+      "heat_tolerance": 1.06,
       "requires_flag": "_flavor_basil",
       "unlockable": true,
       "chapter_min": 2,
@@ -1428,8 +1428,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "afsahr",
-      "mix_life": 1.0
+      "maker": "dobaj",
+      "mix_life": 1.1
     },
     {
       "id": "nutmeg",
@@ -1520,12 +1520,12 @@
     },
     {
       "id": "lavender",
-      "name": "アルファーヘブン ラベンダー",
-      "short_name": "AH ラベンダー",
+      "name": "ドバジ ラベンダー",
+      "short_name": "ドバジ ラベンダー",
       "category": "floral",
       "price": 1700,
       "description": "Dr.fookah入荷のフローラル枠。リラックスを誘うハーブの香りが煙にやさしい余韻を残す。",
-      "heat_tolerance": 0.85,
+      "heat_tolerance": 0.91,
       "requires_flag": "_flavor_lavender",
       "unlockable": true,
       "chapter_min": 1,
@@ -1545,8 +1545,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
-      "mix_life": 0.97
+      "maker": "dobaj",
+      "mix_life": 1.0
     },
     {
       "id": "jasmine",
@@ -1607,13 +1607,13 @@
     },
     {
       "id": "sakura",
-      "name": "アルファーヘブン 桜",
-      "short_name": "AH 桜",
+      "name": "フォースフェクタ 桜",
+      "short_name": "フォースフェクタ 桜",
       "category": "floral",
       "price": 1700,
       "description": "Dr.fookah入荷の和フローラル枠。桜餅を思わせる甘く儚い香りが、日本らしい一台を作り出す。",
-      "heat_tolerance": 0.85,
-      "mix_life": 0.94,
+      "heat_tolerance": 0.6,
+      "mix_life": 0.81,
       "requires_flag": "_flavor_sakura",
       "unlockable": true,
       "chapter_min": 2,
@@ -1633,7 +1633,7 @@
         "nicotine": 2
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "forcefect"
     },
     {
       "id": "lily",
@@ -1752,12 +1752,12 @@
     },
     {
       "id": "chocolate",
-      "name": "ドバジ チョコレート",
-      "short_name": "ドバジ チョコレート",
+      "name": "アルファーヘブン チョコレート",
+      "short_name": "AH チョコレート",
       "category": "sweet",
       "price": 1700,
-      "description": "ドバジのチョコレート。甘くビターな香りが煙を重厚に仕上げ、デザートミックスの王道。",
-      "heat_tolerance": 0.91,
+      "description": "アルファーヘブンのチョコレート。甘くビターな香りが煙を重厚に仕上げ、デザートミックスの王道。",
+      "heat_tolerance": 0.85,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -1774,8 +1774,8 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "dobaj",
-      "mix_life": 1.1
+      "maker": "af",
+      "mix_life": 1.05
     },
     {
       "id": "dark_chocolate",
@@ -1837,12 +1837,12 @@
     },
     {
       "id": "cotton_candy",
-      "name": "アルファーヘブン コットンキャンディ",
-      "short_name": "AH コットンキャンディ",
+      "name": "ドバジ コットンキャンディ",
+      "short_name": "ドバジ コットンキャンディ",
       "category": "sweet",
       "price": 1700,
-      "description": "アルファーヘブンのコットンキャンディ。綿菓子のふわっとした甘さが軽い煙に乗り、万人受けする。",
-      "heat_tolerance": 0.8,
+      "description": "ドバジのコットンキャンディ。綿菓子のふわっとした甘さが軽い煙に乗り、万人受けする。",
+      "heat_tolerance": 0.86,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -1859,8 +1859,8 @@
         "nicotine": 2
       },
       "ng_flavors": [],
-      "maker": "af",
-      "mix_life": 0.94
+      "maker": "dobaj",
+      "mix_life": 1.0
     },
     {
       "id": "mountain_mist",
@@ -1892,12 +1892,12 @@
     },
     {
       "id": "popcorn",
-      "name": "アルファーヘブン ポップコーン",
-      "short_name": "AH ポップコーン",
+      "name": "ドバジ ポップコーン",
+      "short_name": "ドバジ ポップコーン",
       "category": "sweet",
       "price": 1700,
       "description": "Dr.fookah入荷の変わり種スイーツ枠。香ばしさと甘さが交錯し、個性的なミックスに化ける。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 0.96,
       "requires_flag": "_flavor_popcorn",
       "unlockable": true,
       "chapter_min": 2,
@@ -1917,7 +1917,7 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af",
+      "maker": "dobaj",
       "mix_life": 1.0
     },
     {
@@ -2209,12 +2209,12 @@
     },
     {
       "id": "honey",
-      "name": "アフサール ハニー",
-      "short_name": "アフサール ハニー",
+      "name": "ドバジ ハニー",
+      "short_name": "ドバジ ハニー",
       "category": "sweet",
       "price": 1700,
-      "description": "アフサールのハニー。蜂蜜のとろりとした甘さが、柑橘や紅茶の角をやわらげる。",
-      "heat_tolerance": 0.85,
+      "description": "ドバジのハニー。蜂蜜のとろりとした甘さが、柑橘や紅茶の角をやわらげる。",
+      "heat_tolerance": 0.91,
       "chapter_min": 1,
       "leaf": "blond",
       "stats": {
@@ -2232,8 +2232,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "afsahr",
-      "mix_life": 0.8
+      "maker": "dobaj",
+      "mix_life": 1.0
     },
     {
       "id": "milk",

@@ -294,8 +294,16 @@ export function legacyFreeTickets(free) {
 }
 
 // くじの景品とLIMEの本文は、受け取った時点の商品名をセーブに持つ。
-const currentFlavorText = text => text.replace(/\bAF(?= )/g, "AH")
-  .replace(/(?:ドバジ|アフサール) (ミント|ダブルアップル)/g, "AH $1");
+// メーカーは箱の絵に合わせた（2026-12-24 AIU41）。
+const LEAF_MAKER_TEXT = [
+  [/(?:ドバジ|アフサール) (ミント|ダブルアップル)/g, "AH $1"],
+  [/(?:AH|ドバジ|アフサール) (コーラ|カシス|ホワイトムスク|ドラゴンフルーツ|バジル|ラベンダー|コットンキャンディ|ポップコーン|ハニー)/g, "ドバジ $1"],
+  [/(?:AH|ドバジ|アフサール) (ラズベリー|ヒノキ|シーガ)/g, "アフサール $1"],
+  [/(?:AH|ドバジ|アフサール) (ピスタチオ)/g, "フワリ $1"],
+  [/(?:AH|ドバジ|アフサール) (ココナッツ|マンゴー|ローズ|ピーチ|バナナ|カルダモン|チョコレート)/g, "AH $1"],
+  [/(?:AH|ドバジ|アフサール) (桜)/g, "フォースフェクタ $1"],
+];
+const currentFlavorText = text => LEAF_MAKER_TEXT.reduce((now, [from, to]) => now.replace(from, to), text.replace(/\bAF(?= )/g, "AH"));
 
 const currentLeaf = id => typeof id === "string" && Object.hasOwn(RETIRED_FLAVOR_IDS, id) ? RETIRED_FLAVOR_IDS[id] : id;
 // 手持ちと配合のグラム数は足す。熟練度は同じ系統で共有していたので高い方だけ残す。

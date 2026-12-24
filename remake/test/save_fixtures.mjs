@@ -79,10 +79,14 @@ const legacy = core.newState();
 const oldMint = JSON.parse(fs.readFileSync(new URL('./fixtures/kuji-legacy.json', import.meta.url))).grades.g500.prizes
   .find(prize => prize.flavorId === 'mint');
 legacy.kuji.g500 = { prizes: [{ ...oldMint, desc: 'AF ミントの葉。' }], order: [0, 0], drawn: 1, price: 500 };
+// メーカーを箱に合わせた葉（AIU41）は、引きかけの箱の商品名も今の名前になる。
+const madeBy = desc => ({ type: 'flavor', flavors: [{ id: 'rose', grams: 15 }], desc });
+legacy.kuji.g3000 = { prizes: [madeBy('アフサール ジャスミン・アフサール ローズ・AH ピスタチオ・AH 桜を各15g。')], order: [0], drawn: 0, price: 3000 };
 legacy.inbox = [{ id: 'lime_fookah_promo_1', read: true, msg: { sender: 'rio', messages: [{ text: '『AF グレープ』' }] } }];
 files.set(core.SAVE_KEY, JSON.stringify(legacy));
 const loaded = core.load();
 assert.deepEqual(loaded.kuji.g500, { ...legacy.kuji.g500, prizes: [{ ...oldMint, name: 'AH ミント（お試し3g）', desc: 'AH ミントの葉。' }] });
+assert.deepEqual(loaded.kuji.g3000.prizes, [madeBy('アフサール ジャスミン・AH ローズ・フワリ ピスタチオ・フォースフェクタ 桜を各15g。')]);
 assert.equal(loaded.inbox[0].msg.messages[0].text, '『AH グレープ』');
 assert.equal(loaded.inbox[0].read, true);
 

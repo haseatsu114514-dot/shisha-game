@@ -36,15 +36,15 @@ import { flavorFeatureCard, flavorTags, mixForecastCard, equipmentUse, equipment
 import { equipmentPreview } from "./equipment-preview.js";
 import { waterComfort } from "./water.js";
 
-// 章ごとの課題。第1章レモン・第2章の新作苺・第3章ドバジ チョコレート。
+// 章ごとの課題。第1章レモン・第2章の新作苺・第3章AH チョコレート。
 // オーナー決定（2026-10-28 13:29）：課題フレーバーは大会が当日 supply で用意し、本番中は無制限に使える。
 // 私物在庫は減らさず持ち越しもしない。熟練度は事前の練習でのみ上がるので、買って練習した方が有利。
 export const REGULATION = {
   1: { flavor: "lemon", supply: "lemon", min: 2, label: "課題フレーバー「レモン」を2g以上（大会支給）" },
   // 課題の判定は系統キー。苺の表示と支給には試煙会のアフサールの新作を使う。
   2: { flavor: "strawberry", supply: "afsahr_strawberry", min: 4, label: "課題フレーバー「ストロベリー」を4g以上" },
-  // オーナー決定 10/28：ドバジ・4g以上・大会支給。チョコは通常（chocolate）。
-  3: { flavor: "chocolate", supply: "chocolate", min: 4, label: "課題フレーバー「ドバジ チョコレート」を4g以上（大会支給）" },
+  // オーナー決定 10/28：4g以上・大会支給。チョコは通常（chocolate）。メーカーは箱に合わせてAH（AIU41）。
+  3: { flavor: "chocolate", supply: "chocolate", min: 4, label: "課題フレーバー「AH チョコレート」を4g以上（大会支給）" },
   // 第5章 SHISHA-9000 戦（brand/story_and_structure.md「同じ葉で二本」）。runner の候補制限に加え、単体12gを判定する。
   5: { flavor: "double_apple", supply: "double_apple", min: 12, exact: 12, label: "課題「ダブルアップル単体12g」（主催支給）" },
 };
