@@ -39,7 +39,9 @@ export function createSheetScene(frame) {
     host.dataset.tone = fullShop && inner.kind === "modal" ? "shop" : "";
     // 設定・引き継ぎ・次の周回は、手帳と同じ頭の帯と紙で出す（look-vertical.css の data-page）。中身は縦のシートにだけある（#5702）
     const page = !fullModal ? "" : inner.pane.querySelector(".s-cycle-options") ? "loop" : inner.pane.querySelector(".s-cfg") ? "config"
-      : document.querySelector("#modal.show .xfer-box") ? "data" : "";
+      : document.querySelector("#modal.show .xfer-box") ? "data"
+      : document.querySelector("#modal.show .rule-sheet-modal") ? "rules"
+      : document.querySelector("#modal.show .flavor-card-modal") ? "card" : "";
     if (page) frame.root.dataset.page = page; else delete frame.root.dataset.page;
     // 「閉じる」は丸ボタンに任せる（補助ボタンの段には並べない）
     frame.setChips(keys.filter((key) => key.id !== "close").map((key) => ({
