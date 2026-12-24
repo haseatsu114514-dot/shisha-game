@@ -582,10 +582,12 @@ export function createCraftScene(frame) {
   }
   function syncCoach() {
     const cs = sessionAtBench(bench);
-    const rival = cs?.practiceKind === "rival_battle" && cs.rivalAside;
-    // 一台勝負の相手は確定直後だけ。調整では、お客さん・審査員が入った時に一声かける（care.js の aside）。
-    const aside = rival && rival.step === viewDef.id && (viewDef === packView || (viewDef === careView && cs.careRound === 1 && view.fresh?.()))
-      ? rival : view.aside?.();
+    // 確定直後の選択中だけ。水煙VSは詰め・蒸らし時間、本編の一台勝負は詰め・最初の調整。
+    const rival = cs?.rivalAside;
+    const showRival = rival?.step === viewDef.id && (cs.practiceKind === "versus"
+      ? panel.craftStep && (viewDef === packView || viewDef === timerView)
+      : cs.practiceKind === "rival_battle" && (viewDef === packView || (viewDef === careView && cs.careRound === 1 && view.fresh?.())));
+    const aside = showRival ? rival : view.aside?.();
     let speaker = null;
     // 素材待ちや初回説明の時間は、一言を読む時間に含めない。
     if (aside && intro.hidden && spotlight.root.hidden && result.hidden && !bench.inert) {

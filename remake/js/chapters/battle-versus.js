@@ -211,7 +211,7 @@ export function cupPreview(players, still) {
   return node;
 }
 
-export const playDuel = (rival, canStart) => playBattleVersus(["hajime", rival], null, null, canStart);
+export const playDuel = (rival, canStart, options) => playBattleVersus(["hajime", rival], null, null, canStart, options);
 
 // 本編のなる戦と地図の一台勝負。保存済みの勝敗だけを読み、引き分け・提供失敗では従来の講評へ。
 export async function playDuelResult(rival, match, current) {
@@ -232,7 +232,7 @@ export async function playDuelResult(rival, match, current) {
   }
 }
 
-export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true) {
+export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true, { clearCalls = false } = {}) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
@@ -248,7 +248,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
-  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel });
+  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel, clearCalls });
   const { node, canvas } = versusStage(cast, mode, intro, duration);
   const events = new AbortController();
   const timers = [];
@@ -297,7 +297,10 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         if (still) return;
 
         audio.start();
-        if (duel || title) later(async () => {
+        // 水煙VSは描画が遅い端末でも博士の名前が最後まで入るよう、曲と同じ時計で先に予約する。
+        // 1秒後の発声より前にスキップした場合も finally の stop で取り消せる。
+        if (duel && clearCalls) audio.announce(impact / 1000);
+        else if (duel || title) later(async () => {
           await Promise.allSettled(shutter.getAnimations().map(a => a.finished));
           if (events.signal.aborted || !intro.isConnected || !canStart()) return;
           if (performance.now() - started >= gate || (title && !title.card.isConnected)) return;
