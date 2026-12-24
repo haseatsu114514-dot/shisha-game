@@ -106,12 +106,12 @@ async function run({ failure = null, abandon = false, invalidate = false, resume
       trace.push("pull"); value.stamina -= 4;
       if (invalidate) { current = false; return true; }
       if (abandon) return false;
-      cs.pull = { score: quality, temp: .54, pulls: 2 }; cs.pullDone = true;
+      cs.pull = { score: quality, temp: .38, pulls: 2 }; cs.pullDone = true;
       if (failure === "pull") cs.failed = "burnt";
       return true;
     },
     runCare: async (cs, { round }) => {
-      trace.push(`care${round}`); cs.careHistory[round - 1] = { score: quality, temp: .54, coals: 1 };
+      trace.push(`care${round}`); cs.careHistory[round - 1] = { score: quality, temp: .38, coals: 1 };
       if (failure === `care${round}`) cs.failed = "cold";
     },
   };
@@ -299,11 +299,11 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
 // 2026-11-02「なるを強くする」: ふつうの出来の一台では、提供後・調整1回目の票でなるが先頭に立ち、最後の票で逆転する。
 // 掛け合いには、直前に見せた途中順位と同じ並び（はじめの順位と先頭）を渡す。強い一台では先頭ははじめのまま。
 {
-  const average = await run({ quality: 89, rulesVersion: 1 });
+  const average = await run({ quality: 89.75, rulesVersion: 1 });
   const legacyStrong = await run({ rulesVersion: 1 });
   const currentStrong = await run({ quality: 100, midVotes: true });
   // 審査員4人の試合でも、なるの中盤のリードから最後の票で逆転する一台がある。
-  const currentContested = await run({ quality: 93.125, midVotes: true });
+  const currentContested = await run({ quality: 93.375, midVotes: true });
   assert.equal(currentContested.result.win, true);
   assert(legacyStrong.trace.includes("story:interlude1:1"), "Legacy strong crafts keep the original story context");
   assert.equal(currentStrong.result.win, true);

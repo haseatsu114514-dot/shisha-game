@@ -1,34 +1,31 @@
-// スタッフロール（#517）。第5章のフィナーレを読み終えたあとに流し、終わったらタイトルへ戻る。
+// スタッフロール（#517）。第5章のフィナーレを読み終えたあとに流す。後日談・リザルトへの進行は ch5.js が担当。
 // 決定（2026-10-30）: 縦に流れる文字＋BGM。初回は飛ばせず、2回目からは飛ばせる。
-// オーナー指定（2026-11-02）: 名前はすべて「あつき」。役職だけを並べる。
+// 同じ名前を連続で流さない。担当を冒頭・音響・制作の三か所に分ける。
 // 「2回目」は端末の設定（config.staffRollSeen）で覚えるので、新しく始め直した周回でも飛ばせる。
 import { el, sleep } from "../core/util.js";
 import { showScreen } from "../core/ui.js";
 import { playBgm, stopBgm } from "../core/audio.js";
-import { config, saveConfig } from "../core/state.js";
+import { config, saveConfig, state } from "../core/state.js";
 import { FLOOR_EXTRAS } from "../daily/floor-extras.js";
 
-// 専用曲（スタッフロール用の、1回で終わる曲）ができたら、このキーだけ差し替える。今はタイトル曲を仮に当てる。
-export const STAFF_ROLL_BGM = "title";
-export const STAFF_ROLL_MS = 60000; // 流れる時間（最後の一行が画面の真ん中に止まるまで）
-const HOLD_MS = 3500; // 最後の一行を止めて見せる時間
+import { STORY_BGM } from "../core/story-audio.js";
+import { imgFileUrl } from "../core/img-file.js";
+import { staffRollFilm, ROLL_SECONDS } from "./staff-roll-film.js";
+
+export const STAFF_ROLL_BGM = STORY_BGM.staffRoll;
+export const STAFF_ROLL_MS = ROLL_SECONDS * 1000;
+const HOLD_MS = 4800;
 const FADE_MS = 1200;
 
 export const STAFF_ROLL_TITLE = "水煙前線 -EN:CODE-";
-// クレジットのデータ（ここだけ直せば画面に出る）。上から順に流れる。
-// ゲームには他の作者の曲も入っているので、あつきの音楽の役職は「作曲」と書かない（曲は下の「使用楽曲」）。
-export const STAFF_CREDITS = Object.freeze([
-  { role: "企画・監督", name: "あつき" },
-  { role: "シナリオ", name: "あつき" },
-  { role: "キャラクターデザイン", name: "あつき" },
-  { role: "グラフィック", name: "あつき" },
-  { role: "選曲・サウンド", name: "あつき" },
-  { role: "演出", name: "あつき" },
-  { role: "プログラム", name: "あつき" },
-  { role: "制作", name: "あつき" },
-].map(credit => Object.freeze(credit)));
+// 1組につき名前は一度だけ。各行の役職は横に並べる。「作曲」は下の使用楽曲で各作者に付ける。
+export const STAFF_CREDITS = Object.freeze({
+  story: { lines: [["企画・監督", "シナリオ"], ["キャラクター原案"]], name: "あつき" },
+  direction: { lines: [["グラフィック", "演出"], ["選曲・サウンド"]], name: "あつき" },
+  production: { lines: [["プログラム", "制作"]], name: "あつき" },
+});
 
-// 使用楽曲（他の作者の曲）。オーナー指定（2026-11-02）で、あつきの役職のあとに欄を作る。
+// 使用楽曲（他の作者の曲）。
 // 根拠は asset_sources/music/README.md と confirmed-tournament-bgm-20261009.md（両配布元とも表記の形の指定は無い）。
 // 配布元・作曲者が記録に無い曲は仮の文言を入れずに出さない。確かめたら1行足せば出る。
 export const STAFF_MUSIC = Object.freeze([
@@ -172,52 +169,104 @@ function creditBlock(kind, heading, lines) {
   ]);
 }
 
-function sections(reduced) {
-  // 掲載を希望した人のクレジット表記だけを使う。来店時の名前では補わない。
-  const names = Object.values(FLOOR_EXTRAS).map(({ credit }) => typeof credit === "string" ? credit.trim() : "").filter(Boolean);
-  const extras = [];
-  const perPage = reduced ? 6 : names.length;
-  for (let i = 0; i < names.length; i += perPage) {
-    extras.push(creditBlock("extras", "エキストラ協力", names.slice(i, i + perPage)));
+function staffCredit({ lines, name }) {
+  return el("section.staff-roll-credit", [
+    ...lines.map(roles => el("div.staff-roll-duties", roles.map(role => el("p.staff-roll-role", role)))),
+    el("p.staff-roll-name", name),
+  ]);
+}
+
+function songCredits() {
+  // 作曲者と配布元の両方が同じ曲だけをまとめる。個別に表記指定や編集の注記がある曲は独立させる。
+  const groups = [];
+  for (const song of STAFF_MUSIC) {
+    const { composer, source, license, edit, url } = song;
+    const shared = composer && !license && !edit && !url;
+    const group = shared && groups.find(g => g.shared && g.composer === composer && g.source === source);
+    if (group) group.titles.push(song.title);
+    else groups.push({ ...song, shared, titles: [song.title] });
+  }
+  return groups.map(({ titles, composer, source, license, edit, url }) => {
+    const credit = !composer ? `音楽：${source}` : composer === source ? `作曲 ${composer}` : `作曲 ${composer}（${source}）`;
+    return el("div.staff-roll-song", [
+      ...titles.map(title => el("p.staff-roll-song-title", `「${title}」`)),
+      el("p.staff-roll-song-credit", credit),
+      license && el("p.staff-roll-source", license),
+      edit && el("p.staff-roll-edit", edit),
+      url && el("p.staff-roll-url", url),
+    ]);
+  });
+}
+
+// 出演承認済みの名簿から、本人が希望した掲載名だけを登録順に読む。
+// 今周回の来店履歴には依存せず、掲載名がない人のゲーム内名は使わない。
+function extraCredits(reduced) {
+  const names = Object.values(FLOOR_EXTRAS)
+    .map(({ credit }) => typeof credit === "string" ? credit.trim() : "").filter(Boolean);
+  const rows = [];
+  for (let i = 0; i < names.length;) {
+    const row = [names[i++]];
+    // 縦画面の片列には全角8字まで。長い名義と端数は一人で中央に置く。
+    if (i < names.length && row[0].length <= 8 && names[i].length <= 8) row.push(names[i++]);
+    rows.push(row);
   }
 
+  const blocks = [];
+  for (let i = 0; i < rows.length;) {
+    // 通常は一続き。静止画では最後の一人だけで改ページしないよう、残りを最大4行ずつに分ける。
+    const left = rows.length - i;
+    const count = reduced ? Math.ceil(left / Math.ceil(left / 4)) : left;
+    const page = [];
+    let lines = 0;
+    while (page.length < count) {
+      const row = rows[i];
+      const height = Math.ceil(row[0].length / 16);
+      if (reduced && page.length && lines + height > 7) break;
+      lines += height;
+      page.push(el("div.staff-roll-extra-row", row.map(name => el("p", name))));
+      i++;
+    }
+    blocks.push(el("section.staff-roll-extras", [
+      el("p.staff-roll-no", "エキストラ出演"),
+      ...page,
+    ]));
+  }
+  return blocks;
+}
+
+function sections(reduced) {
   // 動き軽減時は曲名と作者を一緒に区切る。長い一覧を1枚にすると上下が見切れる。
   function pages(spec, children, count) {
     if (!reduced) return [el(spec, children)];
     const groups = [];
-    let page = [];
+    let page = [], used = 0;
     for (const entry of children) {
       // ライセンス表記・編集内容・配布元URLを含む曲は単独のページにする。
       const full = entry.querySelector(".staff-roll-url");
-      if (page.length && (full || page.length === count)) {
+      // まとめた曲も曲数分の高さを取る。曲名と作者の間では改ページしない。
+      const size = entry.querySelectorAll(".staff-roll-song-title").length || 1;
+      if (page.length && (full || used + size > count)) {
         groups.push(el(spec, page));
         page = [];
+        used = 0;
       }
       if (full) groups.push(el(spec, [entry]));
-      else page.push(entry);
+      else { page.push(entry); used += size; }
     }
     if (page.length) groups.push(el(spec, page));
     return groups;
   }
   return [
-    el("section.staff-roll-title", [el("h1", { text: STAFF_ROLL_TITLE })]),
-    ...STAFF_CREDITS.map(({ role, name }) => el("section.staff-roll-credit", [
-      el("p.staff-roll-role", { text: role }),
-      el("p.staff-roll-name", { text: name }),
-    ])),
+    staffCredit(STAFF_CREDITS.story),
+    creditBlock("theme", "エンディングテーマ", ["Smoke Drifts Home", "音楽生成　OpenAI Sound"]),
     ...pages("section.staff-roll-music", [
       el("p.staff-roll-role", { text: "使用楽曲" }),
       el("p.staff-roll-source", { text: "音楽：魔王魂" }),
       el("p.staff-roll-source", { text: "音楽：甘茶の音楽工房" }),
       el("p.staff-roll-source", { text: "音楽：OpenGameArt.org（CC0）" }),
-      ...STAFF_MUSIC.map(({ title, composer, source, license, edit, url }) => el("div.staff-roll-song", [
-        el("p.staff-roll-song-title", { text: `「${title}」` }),
-        el("p.staff-roll-song-credit", { text: composer ? `作曲 ${composer}（${source}）` : `音楽：${source}` }),
-        license && el("p.staff-roll-source", { text: license }),
-        edit && el("p.staff-roll-edit", { text: edit }),
-        url && el("p.staff-roll-url", { text: url }),
-      ])),
+      ...songCredits(),
     ], 4),
+    staffCredit(STAFF_CREDITS.direction),
     ...DJ_CREDITS.map(([heading, ...songs]) => creditBlock("dj", heading, songs)),
     creditBlock("duel", "一対一の開幕曲「火花」", ["音楽生成　OpenAI Sound"]),
     creditBlock("samples", "大会開幕曲「針が落ちる」の楽器音源（CC0）", VS_SAMPLES),
@@ -235,10 +284,11 @@ function sections(reduced) {
     el("section.staff-roll-sound-camel", STAFF_SOUND_CAMEL.map(text => el("p", { text }))),
     el("section.staff-roll-sound-desert", STAFF_SOUND_DESERT.map(text => el("p", { text }))),
     el("section.staff-roll-sound-axe", STAFF_SOUND_AXE.map(text => el("p", { text }))),
+    staffCredit(STAFF_CREDITS.production),
     // 第1〜4章の縦マップ（#4888・#4890・#4917）。https://x.ai/legal/brand-guidelines
     creditBlock("images", "街の地図など一部の画像", ["Created with Grok"]),
     ...pages("section.staff-roll-licenses", STAFF_LICENSES.map(text => el("p", { text })), 2),
-    ...extras,
+    ...extraCredits(reduced),
     el("section.staff-roll-closing", [el("p", { text: STAFF_ROLL_CLOSING })]),
   ].filter(Boolean);
 }
@@ -252,7 +302,24 @@ function sections(reduced) {
 export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = staffRollSkippable() } = {}) {
   const reduced = reducedMotion();
   const parts = sections(reduced);
+  const logo = el("img", { src: imgFileUrl("ui/ui_title_logo_rich.webp"), alt: "", onload: () => logo.classList.add("loaded") });
+  const title = el("header.staff-roll-title", [
+    el("h1", [logo, el("span", { text: STAFF_ROLL_TITLE })]),
+    el("span.staff-roll-rule", { text: "STAFF ROLL" }),
+  ]);
+  // つむぎの黒板と、スミさんから預かった店の鍵。最後の一行はスクロールから外して残す。
+  const closing = parts.pop();
+  closing.prepend(
+    el("span.staff-roll-welcome", { text: "はじめての方も、どうぞ" }),
+    el("div.staff-roll-key", { "aria-hidden": "true", html: `
+      <svg viewBox="0 0 168 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+        <circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="13" stroke-width="1.5"/>
+        <path d="M42 20h116v8h-5v12h-8v-6h-9v6h-9V28H42M51 15h7v18h-7zM65 18v12"/>
+      </svg>` }),
+  );
+  const { film, draw, pages } = staffRollFilm(reduced, state, parts);
   const track = el("div.staff-roll-track", parts);
+  const view = el("div.staff-roll-view", [track]);
   let skip = null;
   const skipped = new Promise(resolve => { skip = resolve; });
   const button = skippable
@@ -261,7 +328,7 @@ export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = st
   const host = el("main.staff-roll", {
     dataset: { test: "staff-roll", mode: reduced ? "pages" : "scroll", skippable: skippable ? "yes" : "no" },
     "aria-label": "スタッフロール",
-  }, [el("div.staff-roll-view", [track]), button]);
+  }, [film, view, title, closing, button]);
   const onKey = event => {
     if (!skippable || !["Escape", "Enter", " "].includes(event.key)) return;
     event.preventDefault();
@@ -270,43 +337,72 @@ export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = st
   showScreen("staff-roll", host);
   playBgm(STAFF_ROLL_BGM);
   window.addEventListener("keydown", onKey);
-  const hold = durationMs >= STAFF_ROLL_MS ? HOLD_MS : Math.round(durationMs * 0.1);
-  let animation = null;
-  let timer = null;
+  // 画像の切り替え、文字、最後の一行を一つの時計で進める。音を切っていても同じ尺で終わる。
+  const full = durationMs >= STAFF_ROLL_MS;
+  const hold = full ? HOLD_MS : Math.round(durationMs * 0.1);
+  let height = 0, distance = 0;
+  // 縦画面の準備、フォントの確定、画面サイズ変更で変わる。非表示中の高さ0を固定しない。
+  const slip = film.querySelector(".staff-roll-slip");
+  const resize = new ResizeObserver(() => {
+    height = view.clientHeight;
+    distance = height + track.offsetHeight;
+    // 長い器の名前や炭の内訳が改行されたら、紙の傾きも含めて上の絵に収める。
+    if (slip?.offsetHeight) {
+      const tilted = slip.offsetHeight + slip.offsetWidth * Math.sin(4 * Math.PI / 180);
+      slip.style.scale = Math.min(1, .95 * slip.parentElement.clientHeight / tilted);
+    }
+  });
+  resize.observe(view);
+  resize.observe(track);
+  if (slip) resize.observe(slip);
+  let page = null;
+  const start = performance.now();
+  function paint(time) {
+    draw(time);
+    if (reduced) {
+      const index = Math.floor((time - 6) / 96 * pages.length);
+      const current = time < 6 ? title : time >= 102 ? closing : pages[index];
+      if (current !== page && current.isConnected) {
+        page?.classList.remove("on");
+        current.classList.add("on");
+        page = current;
+      }
+      return;
+    }
+    title.style.opacity = Math.min(1, time / 1.6, Math.max(0, 6 - time));
+    closing.style.opacity = Math.max(0, (time - 103) / 3);
+    const progress = Math.max(0, Math.min(1, (time - 5) / 97));
+    track.style.transform = `translate3d(0,${height - distance * progress}px,0)`;
+  }
+  let handle, timer;
+  const tick = () => {
+    const progress = Math.min(1, (performance.now() - start) / Math.max(1, durationMs));
+    paint(progress * ROLL_SECONDS);
+    if (progress < 1) handle = requestAnimationFrame(tick);
+  };
   try {
-    await new Promise(requestAnimationFrame);
-    const run = reduced ? showPages(parts, durationMs, ms => (timer = ms)) : scroll(host, track, parts.at(-1), durationMs, a => (animation = a));
-    const result = await Promise.race([run.then(() => sleep(hold)).then(() => false), skipped]);
+    tick();
+    // 描画の停止や音源の読み込み失敗でクリア記録が止まらないよう、完了は別途保証する。
+    const finished = new Promise(resolve => {
+      timer = setTimeout(() => {
+        cancelAnimationFrame(handle);
+        paint(ROLL_SECONDS);
+        timer = setTimeout(() => resolve(false), hold);
+      }, durationMs);
+    });
+    const result = await Promise.race([finished, skipped]);
+    cancelAnimationFrame(handle);
+    clearTimeout(timer);
     config.staffRollSeen = true;
     saveConfig();
     host.classList.add("ending");
     stopBgm(FADE_MS / 1000);
-    await sleep(durationMs >= STAFF_ROLL_MS ? FADE_MS : 0);
-    return { skipped: result === true };
+    if (full) await sleep(FADE_MS);
+    return { skipped: result };
   } finally {
     window.removeEventListener("keydown", onKey);
-    animation?.cancel();
-    if (timer) clearTimeout(timer.id);
+    resize.disconnect();
+    cancelAnimationFrame(handle);
+    clearTimeout(timer);
   }
 }
-
-/** 下から上へ流し、最後の一行を画面の真ん中で止める。アニメーションが止まっても時間で必ず進める。 */
-function scroll(host, track, last, durationMs, keep) {
-  const view = host.clientHeight || 720;
-  const end = view / 2 - (last.offsetTop + last.offsetHeight / 2);
-  const animation = track.animate([{ transform: `translateY(${view}px)` }, { transform: `translateY(${end}px)` }],
-    { duration: durationMs, easing: "linear", fill: "forwards" });
-  keep(animation);
-  return Promise.race([animation.finished.catch(() => {}), sleep(durationMs + 500)]);
-}
-
-/** 動きを減らす設定: 動かさずに1枚ずつ入れ替える（最後の一行で止まる）。 */
-async function showPages(parts, durationMs, keep) {
-  const each = Math.max(1, Math.floor(durationMs / parts.length));
-  for (const [index, part] of parts.entries()) {
-    parts.forEach(other => other.classList.toggle("on", other === part));
-    if (index < parts.length - 1) await new Promise(resolve => keep({ id: setTimeout(resolve, each) }));
-  }
-}
-
-

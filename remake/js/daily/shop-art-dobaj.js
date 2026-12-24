@@ -22,4 +22,5 @@ export const DOBAJ_ART = {
   "milk": art("milk", [104, 51, 306, 408]),
   "passion_fruit": art("passion_fruit", [104, 51, 306, 408]),
   "biscuit": art("biscuit", [104, 51, 306, 408]),
+  "flower_mix": art("flower_mix", [105, 51, 304, 410]),
 };

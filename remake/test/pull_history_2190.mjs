@@ -109,7 +109,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
     "./attack-band.js": attackBand,
     // シーシャ作りの版（CRN16）は本物を使う。この一台は版を持たないのでリニューアル
     "../core/craft-version.js": { ...craftVersion },
-    "./flavor-life.js": life, "./coals.js": coals, "./temperature-model.js": model,
+    "./flavor-life.js": life, "./coals.js": coals, "./coal-capacity.js": await import("../js/craft/coal-capacity.js"), "./temperature-model.js": model,
     "./mix-impression.js": await import("../js/craft/mix-impression.js"),
     "./flavor-guide.js": { actualExpressionCard: () => "Recorded expression" },
     "./clock.js": { createCraftClock: () => ({ now: () => now, paused: false, dispose: noop }) },
@@ -368,10 +368,12 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   assert.deepEqual(rounds.map(result => result.pulls), extra ? [2, 1, 3] : [2, 1, 1]);
   assert(rounds.every(result => result.inZone && !result.failed), "Every result is a recorded thermal success");
   assert(rounds.every(result => Number.isFinite(result.impression?.sourness)), "Each actual stage keeps its own lemon impression");
+  // 2026-12-23 オーナー「葉っぱの持ちも少し気にする必要あるバランスに」: 調整は安全な口数でも一口ごとに葉が減る。提供の吸い出しは減らない。
+  const sip = life.LEAF_DAMAGE.careSip * life.leafDamagePerPull(cs), careSips = rounds.filter(result => result !== restored.pull).reduce((sum, result) => sum + result.pulls, 0);
   assert.equal(h.metrics.results, 3);
   assert.match(judgeComment(restored), /提供も2回の調整も、いい温度だった/);
   if (extra) {
-    assert.equal(restored.leaf.dmg, 13 / 16, "Only the real third care pull adds leaf damage");
+    assert.equal(restored.leaf.dmg, careSips * sip + 13 / 16, "The third care pull adds the over-pull damage");
     assert(restored.leaf.hp > 0);
     assert(model.isIdealTemperature(restored.pull.temp, before));
     assert(!model.isIdealTemperature(restored.pull.temp, after), "Later real leaf damage narrows the historical serving band");
@@ -391,8 +393,8 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
     depleted.careHistory[1].pulls = 1;
     assert.match(improvementOf(depleted), /調整2回目で葉が尽きた/);
   } else {
-    assert.equal(restored.leaf.dmg, 0, "Safe rounds cannot create leaf wear, even after ten minutes of steaming");
-    assert.deepEqual(after.ideal, before.ideal);
+    assert.equal(restored.leaf.dmg, careSips * sip, "Only the care sips wear the leaf in safe rounds");
+    assert(after.ideal[1] - after.ideal[0] < before.ideal[1] - before.ideal[0], "The worn leaf narrows the ideal band");
     assert.match(improvementOf(restored), /同じ手順でもう一台作り、今回の仕上がりを再現/);
   }
   assert.equal(JSON.stringify(restored), snapshot, "Reviewing the saved history does not change results");
@@ -459,7 +461,7 @@ console.log("PASS 龍の煙: 初回提供・習得・回数・試し吸い・調
 
 // E06: 補正後の合計上げ幅を制限する。安全回数（Dobajの+1を含む）は変えない。
 const { skippedFoilResult } = await import("../js/craft/holes_logic.js");
-for (const flavor of ["lemon", "coconut"]) for (const foil of [false, true]) for (const rainy of [false, true]) {
+for (const flavor of ["lemon", "cappuccino"]) for (const foil of [false, true]) for (const rainy of [false, true]) {
   const h = await harness(), cs = fresh(480);
   cs.mix = { [flavor]: 12 };
   cs.environment.rainy = rainy;
@@ -469,20 +471,20 @@ for (const flavor of ["lemon", "coconut"]) for (const foil of [false, true]) for
   } else cs.holes = skippedFoilResult();
   const previous = model.temperatureBands(cs).ideal[0] + .04;
   cs.pull = { temp: previous };
-  const safe = flavor === "coconut" ? 3 : 2;
+  const safe = flavor === "cappuccino" ? 3 : 2;
   await h.run(cs, 1, Array(safe).fill(.82), 0);
   assert.equal(cs.care.pulls, safe);
-  assert.equal(cs.leaf.dmg, 0, "Existing safe pulls, including Dobaj's bonus, remain harmless");
+  assert(Math.abs(cs.leaf.dmg - safe * life.LEAF_DAMAGE.careSip * life.leafDamagePerPull(cs)) < 1e-9, "Safe pulls, including Dobaj's bonus, wear the leaf once each");
   assert(cs.care.temp - cs.care.startTemp <= .05, "Safe upper-just pulls stay within the total care heat budget");
   assert(cs.care.temp < previous - .02, "No replacement coals: safe pulls cannot recover the previous temperature");
 }
 // Unsafe upper pulls cannot bypass the cap. Each care round receives a fresh budget.
 for (const positions of [Array(5).fill(.82), [.82, .82, .17, .82, .82]]) {
-  const h = await harness(), cs = fresh(480); cs.mix = { coconut: 12 };
+  const h = await harness(), cs = fresh(480); cs.mix = { cappuccino: 12 };
   cs.holes = skippedFoilResult(); cs.pull = { temp: .60 };
   await h.run(cs, 1, positions, 0);
   assert.equal(cs.care.pulls, 5, "The existing five-pull limit is unchanged");
-  assert.equal(cs.leaf.dmg, 2 * 13 / 16, "Only pulls beyond Dobaj's safe three damage the leaf");
+  assert.equal(cs.leaf.dmg, (5 * life.LEAF_DAMAGE.careSip + 2) * 13 / 16, "Pulls beyond Dobaj's safe three add the over-pull damage");
   assert(cs.care.temp - cs.care.startTemp <= .05, "Over-pulling or lowering first cannot increase the positive heat budget");
   const previous = cs.care.temp;
   await h.run(cs, 2, [.82], 0);
@@ -494,7 +496,7 @@ console.log("PASS E06: no-coal cumulative safe/unsafe upper pulls, Dobaj bonus, 
 // 揺らぎのみ固定して実吸引の加算を直接計測。下げても正の予算は戻らず、補正後で上限が掛かる。
 for (const charcoal of ["flat_charcoal", "cube_charcoal"]) {
   const h = await harness({ noWobble: true }), cs = fresh(480);
-  cs.mix = { coconut: 12 }; cs.holes = skippedFoilResult();
+  cs.mix = { cappuccino: 12 }; cs.holes = skippedFoilResult();
   cs.equip.charcoal = charcoal; cs.pull = { temp: .60 };
   await h.run(cs, 1, [.82, .82, .17, .82, .82], 0);
   const positive = h.metrics.pullHeat.filter(heat => heat > 0).reduce((a, b) => a + b, 0);
@@ -535,7 +537,7 @@ for (const grade of ["raw", "just"]) {
 
 const assisted = await harness({ lessons: ["M-S4", "M-B3"] });
 const practice = fresh(480);
-practice.mix = { coconut: 12 };
+practice.mix = { cappuccino: 12 };
 Object.assign(practice, { retryAssist: true, retryAssistLevel: 2 });
 await assisted.run(practice, 0, [.5, .5], 0, { beforePull(find, panel) {
   const play = panel.querySelector(".pull-play");

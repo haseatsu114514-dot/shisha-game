@@ -1280,7 +1280,21 @@
         "remake/js/core/ui.js",
         "remake/js/core/module-loading.js"
       ],
-      "run": ["node remake/test/browser/loading_gate.mjs", "node remake/test/browser/loading_craft.mjs", "node remake/test/browser/loading_game.mjs"]
+      "parts": [
+        {
+          "id": "loading-gate-comic",
+          "estimatedMinutes": 1.7,
+          "run": [
+            "node remake/test/browser/loading_gate.mjs",
+            "node remake/test/browser/loading_craft.mjs"
+          ]
+        },
+        {
+          "id": "loading-gate-game",
+          "estimatedMinutes": 0.9,
+          "run": ["node remake/test/browser/loading_game.mjs"]
+        }
+      ]
     },
     {
       "id": "slim-deploy",
@@ -2145,8 +2159,17 @@
         "remake/test/ch2_progress.mjs",
         "remake/test/ch2_followups.mjs"
       ],
-      "run": [
-        "node remake/test/browser/ch2_daily.mjs"
+      "parts": [
+        {
+          "id": "ch2-daily-1",
+          "estimatedMinutes": 5,
+          "run": ["node remake/test/browser/ch2_daily.mjs --part=1/2"]
+        },
+        {
+          "id": "ch2-daily-2",
+          "estimatedMinutes": 3.1,
+          "run": ["node remake/test/browser/ch2_daily.mjs --part=2/2"]
+        }
       ],
       "sparse": [
         "/asset_sources/shisha-hardware-reference/skin-candidates-issue374/candidates.json"
@@ -2157,7 +2180,6 @@
       "title": "Chapter 2 browser suite ch2_story",
       "kind": "browser",
       "weight": 3.8,
-      "estimatedMinutes": 8.5,
       "timeout": 10,
       "paths": [
         "remake/chapter2-preview.html",
@@ -2209,9 +2231,20 @@
         "remake/test/ch2_followups.mjs",
         "remake/test/browser/story_canon.mjs"
       ],
-      "run": [
-        "node remake/test/browser/ch2_story.mjs",
-        "node remake/test/browser/story_canon.mjs"
+      "parts": [
+        {
+          "id": "ch2-story-1",
+          "estimatedMinutes": 3.6,
+          "run": ["node remake/test/browser/ch2_story.mjs --part=1/2"]
+        },
+        {
+          "id": "ch2-story-2",
+          "estimatedMinutes": 5,
+          "run": [
+            "node remake/test/browser/ch2_story.mjs --part=2/2",
+            "node remake/test/browser/story_canon.mjs"
+          ]
+        }
       ],
       "sparse": [
         "/asset_sources/shisha-hardware-reference/skin-candidates-issue374/candidates.json"
@@ -2505,7 +2538,6 @@
       "title": "Chapter 5 full playthrough on one save",
       "kind": "browser",
       "weight": 5,
-      "estimatedMinutes": 11,
       "timeout": 15,
       "paths": [
         "remake/js/chapters/ch5*.js",
@@ -2530,8 +2562,17 @@
         "data/dialogue/ch3_club.json",
         "remake/test/browser/ch5_full_flow.mjs"
       ],
-      "run": [
-        "node remake/test/browser/ch5_full_flow.mjs"
+      "parts": [
+        {
+          "id": "ch5-full-flow-1",
+          "estimatedMinutes": 5.8,
+          "run": ["node remake/test/browser/ch5_full_flow.mjs --part=1/2"]
+        },
+        {
+          "id": "ch5-full-flow-2",
+          "estimatedMinutes": 6.6,
+          "run": ["node remake/test/browser/ch5_full_flow.mjs --part=2/2"]
+        }
       ]
     },
     {
@@ -2812,7 +2853,6 @@
       "title": "Chapter 3 Tokyo days on the shared daily loop (VOL03)",
       "kind": "browser",
       "weight": 0.8,
-      "estimatedMinutes": 7.5,
       "timeout": 8,
       "paths": [
         "remake/js/chapters/ch3-tokyo-daily.js",
@@ -2835,7 +2875,18 @@
         "remake/css/tetsuko-theme.css",
         "remake/test/browser/ch3_tokyo_daily.mjs"
       ],
-      "run": ["node remake/test/browser/ch3_tokyo_daily.mjs"]
+      "parts": [
+        {
+          "id": "ch3-tokyo-daily-1",
+          "estimatedMinutes": 4,
+          "run": ["node remake/test/browser/ch3_tokyo_daily.mjs --part=1/2"]
+        },
+        {
+          "id": "ch3-tokyo-daily-2",
+          "estimatedMinutes": 3.2,
+          "run": ["node remake/test/browser/ch3_tokyo_daily.mjs --part=2/2"]
+        }
+      ]
     },
     {
       "id": "tetsuko-theme",
@@ -2876,7 +2927,6 @@
       "title": "Tetsuko Time feel: her wish bubble, petting zones, pounce and catch, the joy hearts and their peak, and just watching counts (spec section 10)",
       "kind": "browser",
       "weight": 0.2,
-      "estimatedMinutes": 3.5,
       "timeout": 5,
       "paths": [
         "remake/js/minigames/tetsuko-time.js",
@@ -2890,8 +2940,17 @@
         "remake/css/tetsuko-portrait.css",
         "remake/test/browser/tetsuko_feel.mjs"
       ],
-      "run": [
-        "node remake/test/browser/tetsuko_feel.mjs"
+      "parts": [
+        {
+          "id": "tetsuko-feel-1",
+          "estimatedMinutes": 1.6,
+          "run": ["node remake/test/browser/tetsuko_feel.mjs --part=1/2"]
+        },
+        {
+          "id": "tetsuko-feel-2",
+          "estimatedMinutes": 2,
+          "run": ["node remake/test/browser/tetsuko_feel.mjs --part=2/2"]
+        }
       ]
     },
     {
@@ -3140,7 +3199,6 @@
       "title": "Heat feedback and craft progress",
       "kind": "browser",
       "weight": 3,
-      "estimatedMinutes": 8.5,
       "timeout": 10,
       "paths": [
         "remake/js/craft/heat*.js",
@@ -3161,12 +3219,24 @@
         "remake/test/browser/coal_training.mjs",
         "remake/test/browser/heat_advice.mjs"
       ],
-      "run": [
-        "node remake/test/craft_templates_timing.mjs",
-        "node remake/test/heat_feedback.mjs",
-        "ARTIFACT_DIR=.codex/artifacts/heat-feedback/progress node remake/test/browser/craft_progress.mjs",
-        "node remake/test/browser/coal_training.mjs",
-        "node remake/test/browser/heat_advice.mjs"
+      "parts": [
+        {
+          "id": "heat-feedback-heat",
+          "estimatedMinutes": 4.7,
+          "run": [
+            "node remake/test/craft_templates_timing.mjs",
+            "node remake/test/heat_feedback.mjs",
+            "ARTIFACT_DIR=.codex/artifacts/heat-feedback/progress node remake/test/browser/craft_progress.mjs"
+          ]
+        },
+        {
+          "id": "heat-feedback-coal",
+          "estimatedMinutes": 3.8,
+          "run": [
+            "node remake/test/browser/coal_training.mjs",
+            "node remake/test/browser/heat_advice.mjs"
+          ]
+        }
       ],
       "env": {
         "SHOTS": ".codex/artifacts/heat-feedback"
@@ -3785,7 +3855,7 @@
         "remake/css/base.css",
         "remake/css/ui-art.css",
         "remake/css/ui-inner.css",
-        "remake/fonts/NotoSansJP-Medium.woff2",
+        "remake/fonts/NotoSansJP-Core.woff2",
         "remake/fonts/NotoSansJP-Bold.woff2",
         "remake/test/text_wrap.mjs",
         "remake/test/natural_wrap*",
@@ -5013,6 +5083,7 @@
         "remake/img/ui/vn-calm/**",
         "remake/img/ui/blue-preview/**",
         "remake/fonts/ZenOldMincho-Blue-Regular.woff2",
+        "remake/fonts/ZenOldMincho-Poem.woff2",
         "remake/css/vn-lounge.css",
         "remake/js/vn/name-fit.js",
         "remake/js/core/ui-theme.js",
@@ -5151,7 +5222,6 @@
     },
     {
       "id": "recent-intros",
-      "independentCommands": true,
       "title": "New cast introduction artwork and first-encounter state",
       "kind": "browser",
       "weight": 4,
@@ -5168,11 +5238,22 @@
         "remake/test/intro_art.mjs",
         "remake/test/intro_cutin.mjs"
       ],
-      "run": [
-        "node remake/test/browser/recent_intros.mjs",
-        "node remake/test/browser/salaryman_intro.mjs",
-        "node remake/test/intro_art.mjs",
-        "node remake/test/intro_cutin.mjs"
+      "parts": [
+        {
+          "id": "recent-intros-cast",
+          "estimatedMinutes": 2.2,
+          "run": [
+            "node remake/test/browser/recent_intros.mjs",
+            "node remake/test/browser/salaryman_intro.mjs",
+            "node remake/test/intro_art.mjs"
+          ],
+          "independentCommands": true
+        },
+        {
+          "id": "recent-intros-cutin",
+          "estimatedMinutes": 2.5,
+          "run": ["node remake/test/intro_cutin.mjs"]
+        }
       ],
       "sparse": [
         "/asset_sources/backgrounds/osu-sakae-map-remaster-v1/"
@@ -5812,13 +5893,23 @@
       "parts": [
         {
           "id": "look-vertical-1",
-          "estimatedMinutes": 8,
-          "run": ["node remake/test/browser/look_vertical.mjs --part=1/2"]
+          "estimatedMinutes": 4.5,
+          "run": ["node remake/test/browser/look_vertical.mjs --part=1/4"]
         },
         {
           "id": "look-vertical-2",
-          "estimatedMinutes": 8,
-          "run": ["node remake/test/browser/look_vertical.mjs --part=2/2"]
+          "estimatedMinutes": 4.5,
+          "run": ["node remake/test/browser/look_vertical.mjs --part=2/4"]
+        },
+        {
+          "id": "look-vertical-3",
+          "estimatedMinutes": 4.5,
+          "run": ["node remake/test/browser/look_vertical.mjs --part=3/4"]
+        },
+        {
+          "id": "look-vertical-4",
+          "estimatedMinutes": 5.5,
+          "run": ["node remake/test/browser/look_vertical.mjs --part=4/4"]
         }
       ]
     },

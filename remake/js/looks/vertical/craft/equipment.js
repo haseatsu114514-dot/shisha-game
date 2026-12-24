@@ -16,7 +16,7 @@ const tips = {
   rokuro_tsutsu: "熱がこもって早く温まる。上がりすぎたら早めに戻そう。",
   rokuro_wan: "示温釉の色で、蒸らし温度がいちばん読みやすい。",
   rokuro_hira: "ひと口で熱が大きく動き、すぐ冷める。小さく吸って合わせよう。",
-  lotos_hagal: "炭を直接載せて通気を選べる。アルミを張ると穴あけが加わる。",
+  lotos_hagal: "中に炭を入れ、蓋で熱を加減する。アルミを張ると穴あけが加わる。",
   tanukish_lid: "適温の幅が広く、熱が安定しやすい。通常容量20gのストレートハガルには使えない。",
   winkwink_hagal: "交換した炭が遅れて効き、温かさが続く。少し早めに交換しよう。",
   amaburst_hms: "一口で熱が動く。高温へ早く届くので、狙いに届いたらキープしよう。",
@@ -111,7 +111,7 @@ export function mixHeatPlan(cs) {
   if (!usesCraftEquipment(cs) || (cs.mode === "tournament" && cs.chapter === 2)) return "";
   const bands = temperatureBands(cs);
   if (!bands.selected) return "";
-  if (bands.delicateShare > 0) return "低温向きの葉で緑の帯が広がった。中央より低めで提供すると香りが伸びる。";
+  if (bands.delicateShare > 0) return "低温向きの葉で緑の帯が広がった。低めで出すと香りが伸びる。";
   const pref = heatPreference(bands.t);
   if (pref === "高温") return "緑の帯は高め。先に熱を入れて、緑に届いたらキープしよう。";
   if (pref === "低温") return "緑の帯は低め。上げ吸いを重ねる前に温度を見よう。";

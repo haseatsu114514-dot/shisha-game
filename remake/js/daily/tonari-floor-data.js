@@ -52,7 +52,7 @@ const FULL_NAMES = Object.freeze({
   cotton_candy: "コットン｜キャンディ", hazelnut: "ヘーゼル｜ナッツ", white_gummy_bear: "しろくま｜グミ", double_apple: "ダブル｜アップル",
   dragonfruit: "ドラゴン｜フルーツ", red_gummy_bear: "あかくま｜グミ", spring_water: "スプリング｜ウォーター",
   black_tea: "ブラック｜ティー", absal_earlgrey: "アール｜グレイ", white_musk: "ホワイト｜ムスク", sakura: "桜",
-  mountain_mist: "マウンテン｜ミスト", nightside_blast_mint: "ブラスト｜ミント",
+  mountain_mist: "マウンテン｜ミスト", dubai_chocolate: "ドバイ｜チョコ", nightside_blast_mint: "ブラスト｜ミント",
 });
 const flavor = (id, label, family, also = [], chapter = 1) => {
   const parts = Object.freeze((FULL_NAMES[id] || label).split("｜"));
@@ -86,11 +86,13 @@ export const FLAVORS = Object.freeze(Object.fromEntries([
   // 花・茶葉（リラックス）。ブラックティーの本編カテゴリは spice。
   flavor("black_tea", "ティー", "deep"), flavor("absal_earlgrey", "アールグレイ", "deep", ["fresh"]),
   flavor("rose", "ローズ", "deep"), flavor("jasmine", "ジャスミン", "deep"), flavor("lavender", "ラベンダー", "deep"), flavor("chamomile", "カモミール", "deep"),
-  flavor("white_musk", "ムスク", "deep"), flavor("sakura", "サクラ", "deep", [], 2),
+  flavor("white_musk", "ムスク", "deep", [], 4), flavor("sakura", "サクラ", "deep", [], 2),
   // 第3章以降で出回るフレーバー（東京 mukai・ドバイの店番で棚に加わる。第1・2章の並びには影響しない）
   flavor("lime", "ライム", "fruit", ["fresh"], 3), flavor("biscuit", "ビスケット", "sweet", [], 3),
   flavor("pistachio", "ピスタチオ", "sweet", ["deep"], 3), flavor("mountain_mist", "マウンテンミスト", "fruit", ["fresh"], 3),
   flavor("nightside_blast_mint", "ブラストミント", "fresh", [], 3),
+  // 第4章からの現地の葉（AIU35。ホワイトムスクは上の「花・茶葉」に置く）
+  flavor("clove", "クローブ", "fresh", [], 4), flavor("pomegranate", "ザクロ", "fruit", [], 4), flavor("dubai_chocolate", "ドバイチョコ", "sweet", [], 4),
 ].map((f) => [f.id, f])));
 
 // ミックスの一覧（店で出せる一台）。営業中は、この中から HAND_SIZE 個が並び、選んで出す。出すと次の一つが補充され、シャッフルで全部を入れ替えられる。
@@ -150,7 +152,7 @@ export const MIXES = Object.freeze(Object.fromEntries([
   mix("cottonrose", ["cotton_candy", "rose"]), mix("redgummy", ["red_gummy_bear"]),
   mix("gummypine", ["white_gummy_bear", "pineapple"]),
   // ---- 花・お茶・スパイスを使う定番 ----
-  mix("rosejasmine", ["rose", "jasmine"]), mix("muskrose", ["white_musk", "rose"]), mix("rosetea", ["rose", "black_tea"]),
+  mix("rosejasmine", ["rose", "jasmine"]), mix("lavenderrose", ["lavender", "rose"]), mix("rosetea", ["rose", "black_tea"]),
   mix("jasminetea", ["jasmine", "black_tea"]), mix("cardamomtea", ["cardamom", "black_tea"]), mix("gingertea", ["ginger", "black_tea"]),
   mix("apple", ["double_apple"]), mix("cinnamonapple", ["cinnamon", "double_apple"], "シナモン｜スパイス"),
   mix("cinnamonorange", ["cinnamon", "orange"]), mix("jasminepeach", ["jasmine", "peach"]),
@@ -159,9 +161,9 @@ export const MIXES = Object.freeze(Object.fromEntries([
   mix("chamomilehoney", ["chamomile", "honey"]), mix("cardamomhoney", ["cardamom", "honey"]),
   mix("earlgrey", ["absal_earlgrey"]), mix("lavenderlemon", ["lavender", "lemon"]),
   mix("milktea", ["absal_earlgrey", "milk"], "ミルク｜ティー", ["milk", "absal_earlgrey"]), mix("sakurapeach", ["sakura", "peach"]),
-  mix("muskjasmine", ["white_musk", "jasmine"]), mix("chamomiletea", ["chamomile", "black_tea"]),
+  mix("chamomilejasmine", ["chamomile", "jasmine"]), mix("chamomiletea", ["chamomile", "black_tea"]),
   mix("honeytea", ["honey", "black_tea"]), mix("vanillatea", ["vanilla", "black_tea"]),
-  mix("muskvanilla", ["white_musk", "vanilla"]), mix("cardamomearlgrey", ["absal_earlgrey", "cardamom"], "スパイス｜紅茶", ["cardamom", "absal_earlgrey"]),
+  mix("lavendervanilla", ["lavender", "vanilla"]), mix("cardamomearlgrey", ["absal_earlgrey", "cardamom"], "スパイス｜紅茶", ["cardamom", "absal_earlgrey"]),
   mix("earlgreyorange", ["absal_earlgrey", "orange"], "オレンジ｜ティー", ["orange", "absal_earlgrey"]), mix("chamomilepeach", ["chamomile", "peach"]),
   mix("sakurajasmine", ["sakura", "jasmine"]), mix("springlychee", ["spring_water", "lychee"], "スプリング｜ライチ"),
   mix("sakuratea", ["sakura", "absal_earlgrey"], "サクラ｜ティー"), mix("chamomilemilk", ["chamomile", "milk"]),
@@ -202,6 +204,10 @@ export const MIXES = Object.freeze(Object.fromEntries([
   mix("pistachiohoney", ["pistachio", "honey", "milk"], "ピスタチオ｜ハニー"),
   mix("limeginger", ["lime", "ginger", "honey"], "ライム｜ジンジャー"),
   mix("earllime", ["absal_earlgrey", "lime", "honey"], "アール｜ライム"),
+  // ---- 第4章以降のミックス（ドバイの現地の葉・AIU35） ----
+  mix("muskrose", ["white_musk", "rose"]), mix("muskjasmine", ["white_musk", "jasmine"]), mix("muskvanilla", ["white_musk", "vanilla"]),
+  mix("orangeclove", ["orange", "clove"]), mix("clovetea", ["clove", "black_tea"]),
+  mix("pomegranaterose", ["pomegranate", "rose"]), mix("dubaichocolate", ["dubai_chocolate"]),
 ].map((m) => [m.id, m])));
 /** ミックスが出回る章（材料のいちばん遅い章）。 */
 export const mixChapter = (id) => Math.max(...MIXES[id].flavors.map((f) => FLAVORS[f].chapter));

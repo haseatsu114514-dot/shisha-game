@@ -5,6 +5,7 @@
 // HUD は TOKYO、地図は東京。帰り道の地元向けの一言は出ない。
 import assert from "node:assert/strict";
 import { baseURL, checkMapActionLayout, pickMapPin, suite } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -68,6 +69,7 @@ async function seed(page, extraFlags = {}) {
 }
 
 await suite("ch3-tokyo-daily", async check => {
+  check = onlyPart(check);
   for (const mode of ["customer", "work"]) await check(`vertical-mukai-${mode}`, async page => {
     await seed(page, { _vertical_map_tutorial_done: true, _award_tutorial: 4,
       _ch3_opening_read: true, _ch3_registration_read: true, _ch3_rules_read: true, _intro_mukai_master: true, _intro_mashiro: true });

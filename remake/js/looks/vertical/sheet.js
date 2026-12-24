@@ -36,9 +36,13 @@ export function createSheetScene(frame) {
     const fullMenu = inner.pane.hasAttribute("data-loadout");
     frame.root.dataset.layout = inner.kind === "lime" || fullModal || fullShop || fullMenu ? "full" : "";
     // 商品の説明の小窓も、売り場と同じ生成りの紙と紫の色で出す（look-vertical-sheet.css の data-tone="shop"）
-    // 周回の引き継ぎ（scenes/title.js）は、縦だけの時は横の小窓に中身が無いので、縦のシートの中身で見分ける（#5702）
-    const transfer = fullModal && (document.querySelector("#modal.show :is(.xfer-handoff-menu, .cycle-options)") || inner.pane.querySelector(".s-cycle-options"));
-    host.dataset.tone = transfer ? "transfer" : fullShop && inner.kind === "modal" ? "shop" : "";
+    host.dataset.tone = fullShop && inner.kind === "modal" ? "shop" : "";
+    // 設定・引き継ぎ・次の周回は、手帳と同じ頭の帯と紙で出す（look-vertical.css の data-page）。中身は縦のシートにだけある（#5702）
+    const page = !fullModal ? "" : inner.pane.querySelector(".s-cycle-options") ? "loop" : inner.pane.querySelector(".s-cfg") ? "config"
+      : document.querySelector("#modal.show .xfer-box") ? "data"
+      : document.querySelector("#modal.show .rule-sheet-modal") ? "rules"
+      : document.querySelector("#modal.show .flavor-card-modal") ? "card" : "";
+    if (page) frame.root.dataset.page = page; else delete frame.root.dataset.page;
     // 「閉じる」は丸ボタンに任せる（補助ボタンの段には並べない）
     frame.setChips(keys.filter((key) => key.id !== "close").map((key) => ({
       id: key.id, icon: ICON_OF[key.id] || (key.id.startsWith("tab-") ? "dots" : key.id.startsWith("shop-") ? "list" : "dots"),
@@ -62,7 +66,7 @@ export function createSheetScene(frame) {
       inner.pane.hidden = false;
       inner.enter();
     },
-    leave() { syncNotebook(frame, inner.pane, ""); awardTutorial(frame).hide("menu"); inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; delete host.dataset.tone; frame.root.dataset.layout = ""; keys = []; },
+    leave() { syncNotebook(frame, inner.pane, ""); awardTutorial(frame).hide("menu"); inner.leave(); inner.pane.hidden = true; delete frame.root.dataset.sheet; delete frame.root.dataset.page; delete host.dataset.tone; frame.root.dataset.layout = ""; keys = []; },
     sync,
     syncAffinity: inner.syncAffinity,
     clearAffinity: inner.clearAffinity,

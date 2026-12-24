@@ -78,6 +78,14 @@ async function waitForNeeded(until, music) {
   }
 }
 
+/** 急がない物（ずっと後の場面の絵・全部入りの書体）を読む前に呼ぶ。いま要る読み込みが無い時が、少し続くまで待つ。 */
+export async function lineQuiet(ms = 500) {
+  do {
+    await lineFree();
+    await new Promise(resolve => setTimeout(resolve, ms));
+  } while (lineFree());
+}
+
 /** Resolves with a decoded Image. Retaining it in the bounded queue avoids a second decode. */
 export function prepareImage(src, { timeoutMs = 8000, signal } = {}) {
   return new Promise((resolve, reject) => {
