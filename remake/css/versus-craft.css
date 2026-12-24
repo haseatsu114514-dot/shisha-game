@@ -205,10 +205,6 @@
 }
 
 .vtc[data-step="pack"] .vtc-pack-ok { font-size: max(12px, calc(1.4 * var(--u))); }
-.vtc[data-step="pull"] .vtc-say { font-size: max(12px, calc(1.41 * var(--u))); }
-.vtc[data-step="pull"] .vtc-pull-life::before { font-size: max(12px, calc(1.3 * var(--u))); }
-.vtc[data-step="pull"] .vtc-pull-status { font-size: max(12px, calc(1.38 * var(--u))); }
-.vtc[data-step="pull"] .vtc-pull-count { font-size: max(12px, calc(1.27 * var(--u))); }
 
 /* 炎やアルミの明暗にかかわらず、初回説明と作業中のひとことを同じ配色で読めるように。 */
 .vtc[data-step] .vtc-coach .vtc-say, .vtc .vtc-tut-card {
@@ -230,12 +226,6 @@
 .vtc .vtc-coach img, .vtc .vtc-tut-coach > img {
   background: #ffe4a1;
   box-shadow: 0 0 0 1.5px #fff8e9, 0 0 0 3px #733c92, 0 3px 6px #190a27a6;
-}
-/* 吸い出しの解説は温度表示とボタンの間の一行分だけを使う。 */
-.vtc[data-step="pull"] .vtc-coach .vtc-say {
-  margin-inline: .25em;
-  border-radius: .5em;
-  box-shadow: 0 0 0 .16em #fff8e9, 0 0 0 .25em #733c92;
 }
 .vtc .vtc-tut-dots i { background: #cfbbd5; }
 .vtc .vtc-tut-dots i.done { background: #9972ac; }
@@ -435,3 +425,111 @@
   inset: -.4em 0;
 }
 .vtc-dodge-layouts button { position: relative; }
+
+/* 吸い出し。回数は工程の横、吸う・提供は同じ高さに固定。2行の案内も操作に重ねない。 */
+.vtc[data-step="pull"]:not([data-result]) {
+  --pull-key: max(48px, calc(5.8 * var(--u)));
+  --pull-drop: calc(1.6 * var(--u));
+  --pull-speech: max(39px, calc(4.15 * var(--u)));
+  --pull-strip: calc(var(--pull-key) + var(--pull-drop) + var(--u));
+  --pull-readout: calc(var(--pull-strip) + var(--pull-speech) + .6 * var(--u));
+  --pull-base: calc(var(--pull-readout) + max(32px, 4.2 * var(--u)));
+}
+.vtc[data-step="pull"]:not([data-result]) .vtc-pull-count {
+  top: calc(var(--cp) - var(--pull-space));
+  bottom: auto;
+  left: auto;
+  right: calc(1.5 * var(--u));
+  width: calc(13 * var(--u));
+  font-size: max(12px, calc(1.45 * var(--u)));
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: center;
+  height: auto;
+  gap: calc(.55 * var(--u)) calc(1.2 * var(--u));
+  color: #ffe2a0;
+}
+.vtc-pull-count b {
+  font: italic 900 max(18px,calc(2.55 * var(--u)))/1 "Suien Poster", var(--font);
+}
+.vtc-pull-count .vtc-pull-pips {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 3px;
+  margin-inline: 1px;
+  transform: skew(-15deg);
+}
+.vtc-pull-count .vtc-pull-pips i {
+  flex: 1;
+  height: max(5px, calc(.63 * var(--u)));
+  background: #40334b;
+  border: 1px solid #948899;
+}
+.vtc-pull-count .vtc-pull-pips i.on { background: #ffd576; border-color: #ffebc3; }
+.vtc-pull-count.leaf-risk .vtc-pull-pips .on + i:not(.on) { border-color: #ff8369; background: #872d41; }
+.vtc[data-step="pull"]:not([data-result]) .vtc-pull-life { padding-top: max(17px, calc(2.1 * var(--u))); }
+.vtc[data-step="pull"] .vtc-pull-life::before { font-size: max(12px, calc(1.3 * var(--u))); }
+.vtc[data-step="pull"] .vtc-pull-life .flavor-leaf {
+  width: max(11px, calc(1.65 * var(--u)));
+  height: max(11px, calc(1.65 * var(--u)));
+}
+.vtc[data-step="pull"] .vtc-pull-legend { font-size: max(11px, calc(1.45 * var(--u))); }
+.vtc[data-step="pull"] .vtc-pull-status {
+  bottom: var(--pull-readout);
+  font-size: max(12px, calc(1.48 * var(--u)));
+}
+.vtc[data-step="pull"] .vtc-pull-status strong { font-size: max(13px, calc(2 * var(--u))); }
+.vtc-pull-target.leaf-risk { color: #ffad99; }
+.vtc[data-step="pull"]:not([data-result]) .vtc-telop {
+  bottom: calc(var(--safe-b) + var(--pull-strip));
+  height: var(--pull-speech);
+}
+.vtc[data-step="pull"] .vtc-coach {
+  gap: calc(.85 * var(--u));
+  padding-right: max(36px, calc(4.7 * var(--u)));
+}
+.vtc[data-step="pull"] .vtc-coach img {
+  width: max(25px, calc(3.55 * var(--u)));
+  height: max(25px, calc(3.55 * var(--u)));
+}
+.vtc[data-step="pull"] .vtc-help {
+  bottom: 0;
+  width: max(30px, calc(3.7 * var(--u)));
+  height: 100%;
+  font-size: max(14px, calc(1.8 * var(--u)));
+}
+.vtc[data-step="pull"] .vtc-coach .vtc-say {
+  flex: 1;
+  margin-inline: .25em;
+  padding-block: .14em;
+  font-size: max(12px, calc(1.41 * var(--u)));
+  border-radius: .5em;
+  box-shadow: 0 0 0 .16em #fff8e9, 0 0 0 .25em #733c92;
+}
+.vtc[data-step="pull"] .vtc-pull-actions {
+  position: absolute;
+  inset: auto calc(1.45 * var(--u)) var(--pull-drop);
+  height: var(--pull-key);
+  display: grid;
+  grid-template-columns: 1.17fr 1fr;
+  gap: calc(1.15 * var(--u));
+}
+.vtc[data-step="pull"] .vtc-pull-actions :is([data-test="vt-pull-stop"], [data-test="vt-pull-serve"]) {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5em;
+  font-size: max(15px, calc(1.98 * var(--u)));
+  letter-spacing: .05em;
+}
+.vtc-pull-actions [data-test="vt-pull-serve"] .vtc-pull-icon { display: block; width: 1.22em; }
+.vtc-pull-actions [data-test="vt-pull-serve"]:disabled { opacity: .65; }
+@container vtshell (width < 290px) {
+  .vtc[data-step="pull"]:not([data-result]) .vtc-pull-status { inset-inline: calc(1.25 * var(--u)); letter-spacing: -.035em; }
+  .vtc[data-step="pull"]:not([data-result]) .vtc-telop { inset-inline: calc(1.4 * var(--u)); }
+}
