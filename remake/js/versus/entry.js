@@ -334,18 +334,27 @@ function nextTip(rival, { won, failed, tip }) {
     if (progress.defeated.length === RIVALS.length) return "4店撃破！　最後の相手が現れた！";
     return "次はどの店に、この味を持ち込もう？";
   }
-  if (failed === "cold") return "右のオレンジで虹まで温めよう";
-  if (failed === "leaf") return "葉の香りが残っているうちに提供しよう";
-  if (failed === "burnt") return "次は温度を上げすぎず、虹の中を狙おう";
+  if (failed === "cold") return "右のオレンジで「吸う」";
+  if (failed === "leaf") return "赤い葉が残るうちに提供";
+  if (failed === "burnt") return "熱い時は左の青で「吸う」";
   if (tip) return tip;
   return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
+}
+
+// 吸い出しの針をどちらで止めるか、実際のダイヤルと同じ色と向きで示す。
+function retryGuide(failure, advice) {
+  const cause = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failure];
+  const icon = failure === "leaf"
+    ? el("img", { src: "img/ui/making/ui_mockup_flavor_leaf.webp", alt: "" })
+    : el("span.sv-retry-dial", { "aria-hidden": "true" }, [el("i")]);
+  return el("div.sv-retry", { dataset: { cause: failure } }, [
+    icon, el("small", cause), el("p.sv-tip", advice),
+  ]);
 }
 
 // その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
 function scorePanel(rival, match, game, reviewing) {
   const { ballots, playerVotes, rivalVotes, runoff, failed, score } = match;
-  const failure = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failed];
-  const quality = failure || el("b", Number(score.toFixed(1)) + "点");
   // 得票欄は開票時と同じく、はじめが黄・相手がピンク。同票の決選結果は票数に加えない。
   const totals = () => el("span.sv-totals", { class: rival.id === FINAL.id ? "is-doctor" : "" }, [
     el("span", "はじめ"),
@@ -366,7 +375,7 @@ function scorePanel(rival, match, game, reviewing) {
     totals(),
     el("span.sv-voters", seats.map(({ vote, face, verdict, pick }) =>
       el("span", { dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
-    el("span.sv-quality", [!failure && el("span", "一台の出来"), quality]),
+    !failed && el("span.sv-quality", [el("span", "一台の出来"), el("b", Number(score.toFixed(1)) + "点")]),
     el("strong", "投票の内訳"),
   ]);
   function openReport() {
@@ -442,6 +451,7 @@ function result(rival, match, prev, saved, game, still) {
     choose(clear);
   }
   const fill = xp => Math.min(1, xp / 800);
+  const advice = nextTip(rival, match);
   const screen = el("section.sv-result", { dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       el("img", { src: art(winner).portrait, alt: "" }),
@@ -467,8 +477,10 @@ function result(rival, match, prev, saved, game, still) {
       }, [el("i")]),
       el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "あと" + (100 - progress.xp % 100) + "でレベルアップ"),
     ]),
-    help && el("p.sv-help", [el("b", "再挑戦"), help === 2 ? "針がぐっと遅くなり、炭も取りやすい" : "針が少し遅くなり、炭も取りやすい"]),
-    el("p.sv-tip", nextTip(rival, match)),
+    match.failed && retryGuide(match.failed, advice),
+    help && el("p.sv-help", [el("b", "再挑戦"), "針が", help === 2 ? "ぐっと" : "少し",
+      match.failed ? "遅く、炭も取りやすい" : "遅くなり、炭も取りやすい"]),
+    !match.failed && el("p.sv-tip", advice),
     !saved && el("small", "この端末では進行を保存できません"),
     el("footer", won ? [action(clear ? "おまけ" : "次の相手へ", proceed)] :
       [action("もう一回", () => battle(rival, true)),
