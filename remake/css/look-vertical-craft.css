@@ -614,25 +614,26 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-heat-pic, .vtc-coal-up { position: absolute; inset: 0; }
 .vtc[data-step="heat"] .vtc-say { font-size: calc(1.52 * var(--u)); letter-spacing: 0; }
 /* はじめ（背景なしの人物）。コンロが点くと、下から熱の明かりが差す */
-/* 枠は絵（800×1200）の中で人物の写る範囲（x 118..666・y 20..1200）に合わせる。絵自体は従来の大きさ・位置のまま枠からはみ出して描き、
-   スポットライトが抜く所＝見えている人物にする。--hw は絵の幅（人物の幅はその 548/800、人物の左は絵の左から 118/800、上は 20/1200） */
-.vtc-coal-hero { --hw: min(calc(100 * var(--u)), calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.89)); position: absolute; left: calc(50% - 2.9 * var(--u) - var(--hw) * 0.01); top: calc(2.0 * var(--u) + var(--hw) * 0.025); width: calc(var(--hw) * 0.685); aspect-ratio: 548 / 1180; transform: translateX(-50%);
+/* 左袖は画面端まで描く。説明の枠はスポットライトの余白を取り、人物（原画の x 0..662）の見える範囲に合わせる。 */
+.vtc-coal-hero { --hw: min(110cqw, calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.84)); --inset: calc(.7 * var(--u));
+  position: absolute; left: var(--inset); top: calc(2.5 * var(--u)); width: calc(var(--hw) * 662 / 800 - var(--inset)); height: min(calc(var(--hw) * 1.5), calc(100% - 2.5 * var(--u)));
   filter: drop-shadow(0 var(--u) calc(1.5 * var(--u)) #09060bd9); pointer-events: none; }
-.vtc-coal-hero > :is(img, i) { position: absolute; left: calc(var(--hw) * -0.1475); top: calc(var(--hw) * -0.025); width: var(--hw); aspect-ratio: 2 / 3; max-width: none; height: auto; }
-.vtc-coal-hero > img { filter: url(#vtc-coal-edge) brightness(.86); }
-.vtc-coal-up.on .vtc-coal-hero > img { filter: url(#vtc-coal-edge) brightness(.96); }
-.vtc-coal-light, .vtc-coal-glint { opacity: 0; mix-blend-mode: screen; -webkit-mask: var(--portrait) center / contain no-repeat; mask: var(--portrait) center / contain no-repeat; }
-/* 立ち絵は一枚のまま。あごの下と袖口に弱い反射、手と金属の縁に強い反射を入れる。 */
+.vtc-coal-hero > :is(img, i) { position: absolute; left: calc(-1 * var(--inset)); top: 0; width: var(--hw); aspect-ratio: 2 / 3; max-width: none; height: auto; }
+.vtc-coal-up.on .vtc-coal-hero { --coal-brightness: .96; }
+.vtc-coal-base { filter: url(#vtc-coal-edge) brightness(var(--coal-brightness, .86)); }
+.vtc-coal-tongs, .vtc-coal-fingers { filter: brightness(var(--coal-brightness, .86)); }
+.vtc-coal-light, .vtc-coal-glint { opacity: 0; mix-blend-mode: screen; -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; }
 .vtc-coal-light { background:
   radial-gradient(ellipse 15% 10% at 57% 25%, #ff904766, transparent),
   radial-gradient(ellipse 32% 24% at 21% 72%, #ff5d1299, transparent),
   radial-gradient(ellipse 45% 22% at 46% 81%, #ffad45cc, #ff551a70 46%, transparent); }
 .vtc-coal-up.on .vtc-coal-light { opacity: .86; }
-.vtc-coal-glint { clip-path: polygon(40% 71%, 59% 81%, 57% 83%, 41% 76%); background: linear-gradient(110deg, transparent 40%, #ffd492 48%, #fff 50%, transparent 53%) 100% 0 / 250% 100%; }
+.vtc-coal-glint { background: linear-gradient(110deg, transparent 40%, #ffd492 48%, #fff 50%, transparent 53%) 100% 0 / 250% 100%; }
 .vtc-heat-pic { background: radial-gradient(ellipse at 48% 37%, transparent 20%, #160f22a1 92%); }
 .vtc-heat-glow, .vtc-heat-reflection, .vtc-rising-sparks {
   position: absolute; z-index: 1; inset: 34% 0 0; mix-blend-mode: screen; opacity: 0; pointer-events: none; }
-.vtc-heat-glow { background: radial-gradient(ellipse 72% 80% at 46% 105%, #ff8b36b0, #fa421437 55%, transparent 86%);
+/* 背景の赤熱は人物の後ろに置き、黒弦などの金属を一様に赤く染めない。 */
+.vtc-heat-glow { z-index: auto; background: radial-gradient(ellipse 72% 80% at 46% 105%, #ff8b36b0, #fa421437 55%, transparent 86%);
   transition: opacity .55s; }
 .vtc-coal-up.on .vtc-heat-glow { opacity: .9; }
 .vtc-heat-reflection { background: radial-gradient(ellipse 61% 86% at var(--source) 103%, #ffeaabbf, #ff8d3c61 48%, transparent 90%); }

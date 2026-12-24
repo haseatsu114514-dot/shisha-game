@@ -6241,13 +6241,19 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator("#screen .heat, #screen .coal, #screen .coal-carrier-view").count(), 0);
     const first = await page.evaluate(() => ({
       shell: document.querySelectorAll(".vtc-coal").length, live: document.querySelector("#screen .bench-panel").craftStep.coals.length,
-      stove: document.querySelector(".vtc-stove > img").getAttribute("src"), hero: document.querySelector(".vtc-coal-hero > img").getAttribute("src"),
+      stove: document.querySelector(".vtc-stove > img").getAttribute("src"),
       now: document.querySelector('[data-test="vt-craft-steps"] li.now')?.dataset.step, coach: document.querySelector(".vtc-say-text").textContent,
     }));
     assert(first.shell > 0 && first.shell === first.live, `one coal per coal of the game ${JSON.stringify(first)}`);
-    assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("previews/portrait-stage/img/craft-coal-hajime.webp"), JSON.stringify(first));
+    assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp"), JSON.stringify(first));
+    const hero = await page.locator(".vtc-coal-hero > img:visible").evaluateAll(async images => {
+      await Promise.all(images.map(img => img.decode()));
+      return images.map(img => img.currentSrc);
+    });
+    assert.deepEqual(hero, [
+      "craft-coal-hajime-base.webp", "craft-coal-tongs-azure.webp", "craft-coal-hajime-fingers.webp",
+    ].map(file => new URL(`img/ui/vertical-craft/${file}`, page.url()).href), "equipped tongs sit between Hajime and his fingers");
     assert.equal(first.now, "heat");
-    assert.equal(await page.locator(".vtc-coal-finish").getAttribute("data-skin"), "azure");
     assert.equal(first.coach, "炭がフラッシュしたらタッチしろ");
     assert.equal(await page.locator(".vtc-coal-up.on .vtc-rising-sparks i").first().evaluate(n => getComputedStyle(n).animationName), "vtc-float-ember");
     // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
