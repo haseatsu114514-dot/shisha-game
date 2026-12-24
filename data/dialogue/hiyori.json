@@ -2327,7 +2327,7 @@
     },
     {
       "dialogue_id": "hiyori_peach_talk",
-      "comment": "♥4の段階会話（#2025）兼ひよりの味の会話。好み＝ドバジ ピーチ（characters.json favorite_flavor、贈り物の桃のモチーフ）。♥3の質問の後、tonariで一度だけ。大会・章に触れず、どの時期に読んでも成立する文面。はじめ自身の味覚には触れない（第2章の味覚の不調と矛盾させない）。",
+      "comment": "♥4の段階会話（#2025）兼ひよりの味の会話。好み＝AH ピーチ（characters.json favorite_flavor、贈り物の桃のモチーフ）。♥3の質問の後、tonariで一度だけ。大会・章に触れず、どの時期に読んでも成立する文面。はじめ自身の味覚には触れない（第2章の味覚の不調と矛盾させない）。",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_tonari_inside.png",
         "private_scene": true,

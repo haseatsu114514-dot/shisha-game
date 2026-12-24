@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { suite, assertFits } from './support.mjs';
+import { onlyPart } from './part.mjs';
 import { travelToCity, stationFares, recordReturnFare } from './station_helpers.mjs';
 const evidence = (process.env.COMPARISON_DIR || fileURLToPath(new URL('../../../docs/qa/ch2-daily/', import.meta.url))).replace(/\/?$/, '/');
 fs.mkdirSync(evidence, { recursive: true });
@@ -125,6 +126,7 @@ async function reloadSave(page) {
 async function capture(page,file) { await page.waitForTimeout(700); await page.screenshot({path:evidence+file}); }
 
 await suite('ch2-daily',async check=>{
+  check=onlyPart(check);
   // #1045 B02: DAY8の柚ヶ谷。実際のスポットと地図を使い、画像失敗でも入店できる。
   for (const failImage of [false, true]) await check(`boardgame-preview-${failImage ? 'failed' : 'normal'}`, async page => {
     let imageRequests = 0;
@@ -401,7 +403,7 @@ await suite('ch2-daily',async check=>{
   });
 
   await check('morning-city-choice-and-reserved-return-money', async page => {
-    await setup(page, { money: 1950 });
+    await setup(page, { money: 2100 });
     await page.evaluate(() => { __remake.state.flags._kumicho_sento_introduced = true; });
     await page.locator(t('ch2-morning-city')).waitFor();
     assert.equal(await page.locator(t('ch2-morning-repeat')).count(), 0);
@@ -411,7 +413,7 @@ await suite('ch2-daily',async check=>{
     await page.locator(t('ch2-morning-city')).click();
     await page.locator('.map[data-region="widehanga"]').waitFor();
     assert((await page.evaluate(() => window.__dailyTrace)).includes('ch2_commute_morning_regulars'));
-    let v = await value(page); assert.equal(v.money, 1750); assert.equal(v.slot, 0);
+    let v = await value(page); assert.equal(v.money, 1900); assert.equal(v.slot, 0);
     await go(page, 'ch2_shop'); await page.locator(t('buy-strawberry')).click();
     await page.locator(t('shop-checkout')).click();
     assert.equal((await value(page)).money, 200);

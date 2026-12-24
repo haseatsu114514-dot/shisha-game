@@ -488,6 +488,8 @@ await suite("ch4-dubai-daily", async check => {
     await page.locator(dt("vt-work")).waitFor();
     const before = await get(page);
     if (mode === "work") {
+      // 幅 320 の「カフェ・ランタン」は余りが 1px 弱。店名の書体が届く前は代わりの書体で組まれ、その間だけ「…」が付く。
+      await page.evaluate(() => document.fonts.ready);
       await checkMapActionLayout(page, "cafe-lantern", "vt-work");
       assert.equal(before.money, 2999);
       assert(await page.locator(dt("vt-a")).isDisabled(), "所持金不足の日は客として入店できない");

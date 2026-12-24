@@ -108,7 +108,7 @@ async function check(name, run) {
 
 await check('chapter 3 lover LIME comes from lover.json without date invitations, once per message', async f => {
   const s = f.chapterThree(['mashiro']);
-  // ましろは東京に住むので、第3章からは地元のデートに誘ってこない（IR16）。入口はそもそも誘いを出さない。
+  // ましろは東京に住むので、どの章でも地元のデートに誘ってこない（IR16）。入口はそもそも誘いを出さない。
   assert.equal(f.romance.loverMessages().some(m => m.type === 'invitation'), false);
   assert.match(fs.readFileSync(path.join(root, 'chapters/lover-entry.js'), 'utf8'), /loverMessages\(\{ invitations: false, home \}\)/);
   const due = f.entry.pendingLoverLime();
@@ -465,9 +465,23 @@ await check('chapter 5 at home: date invitations, the date bond and the next mil
   assert(s.lovePts.tsumugi > 9, 'The date deepens the private bond');
   assert.equal(s.lastDate.tsumugi, 80);
   assert(s.loverEventsSeen.includes('lover_tsumugi_lv1'));
-  // 第1・2章の東京在住でない保存（旧来のUI検査）では、ましろも地元のデートに誘う。
-  s.chapter = 2;
-  assert.equal(f.romance.hometownDateOpen('mashiro'), true);
+});
+
+await check('Mashiro never offers or accepts a hometown date, including in old saves', async f => {
+  for (const chapter of [1, 2, 3, 4, 5]) {
+    f.chapterAt(chapter, ['mashiro'], { day: 8, flags: { _ch2_region: 'home' } });
+    assert.equal(f.romance.hometownDateOpen('mashiro'), false);
+    same(f.romance.loverMessages().filter(m => m.type === 'invitation'), []);
+    assert.equal(f.romance.manualDateInvite('mashiro'), null);
+  }
+  const s = f.core.state;
+  s.inbox.push({ id: 'old', msg: { type: 'invitation', sender: 'mashiro', accept_event: 'date_mashiro' } },
+    { id: 'tokyo', msg: { type: 'invitation', sender: 'mashiro', accept_event: 'tournament_date_mashiro' } });
+  s.pendingInvite = { event: 'date_mashiro', sender: 'mashiro', day: s.day, slot: 1 };
+  f.core.save(); f.core.load();
+  assert.equal(f.core.state.pendingInvite, null);
+  same(f.core.state.inbox.map(i => i.replyState), ['expired', 'waiting']);
+  same(f.core.state.lovers, ['mashiro']);
 });
 
 await check('a date never precedes the first milestone (Lv1) (#4440 B-B15)', async f => {

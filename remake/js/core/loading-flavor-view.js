@@ -47,7 +47,7 @@ export async function prepareFlavor(flavors = LOADING_FLAVORS, options) {
   image.className = "loading-package";
   image.alt = ""; // 同じ名前を見出しでもう一度読ませない。
   const content = el("article.loading-flavor", { "aria-label": "フレーバー解説" }, [
-    el("div.loading-still", { "data-shape": item.shape }, [image]),
+    el("div.loading-still", { "data-shape": item.shape, "data-clean": item.clean ? "" : null }, [image]),
     el("p.loading-flavor-maker", { text: item.maker }),
     el("h2.loading-flavor-name", { text: item.name }),
     el("p.loading-flavor-note", item.lines.map(text => el("span", { text }))),

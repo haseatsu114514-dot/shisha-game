@@ -35,7 +35,7 @@ export function openRelationshipDigests(owner = state) {
     })) : [];
     const nav = tabs.length ? el("nav.gal-tabs.gal-digest-tabs", { "aria-label": "相手で絞る" }, tabs) : null;
     const dialog = el("div.gal.gal-awards-menu.gal-digest-book", { role: "dialog", "aria-modal": "true", "aria-label": "交流の記録" }, [
-      el("div.gal-head", [el("h2", { text: "交流の記録" }), count, closeButton]), nav, body,
+      el("div.gal-head", [el("h2", [el("b", { text: "BONDS" }), el("span", [el("small", { text: "交流の記録" }), count])]), closeButton]), nav, body,
     ].filter(Boolean));
     const overlay = el("div.gal-overlay", { dataset: { test: "relationship-digests" } }, [dialog]);
 

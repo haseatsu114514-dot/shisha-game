@@ -1,3 +1,4 @@
+import { motionOK, renderObject } from "../core/atelier.js";
 import { lastBallot } from "./tournament-format.js";
 // 縦画面の投票中継。票は確定済みの差分を読むだけで、集計と保存は大会側が所有する。
 // 見せ方（#4695）: 文字と数字で説明せず、絵で読ませる。
@@ -274,6 +275,11 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     const color = colorOf(judge);
     const spent = to.reduce((sum, gift) => sum + gift.points, 0);
     const from = takeFromPurse(spent);
+    if (index === 0 && spent && motion && !regulars && chapter === 1 && motionOK()) {
+      const ballot = renderObject("vote");
+      stage.append(ballot);
+      setTimeout(() => ballot.remove(), 1350);
+    }
     purse.dataset.left = String(remainingOf(judge) - spent);
     purse.querySelector(".ballot-hold").hidden = spent > 0 || remainingOf(judge) === 0;
     let k = 0;

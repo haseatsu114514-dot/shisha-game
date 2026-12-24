@@ -1,7 +1,7 @@
 // 炭の上面の傾きに合わせて左手前と右奥を挟む。奥の腕は奥行きの分だけ短く見える。
 import { state } from "../../../core/state.js";
 import { equippedSkin } from "../../../core/tool-skins.js";
-import { el } from "../../../core/util.js";
+import { imgFileUrl } from "../../../core/img-file.js";
 
 let nextId = 0;
 // 一本の板を曲げた柄から肩と歯までを滑らかにつなぐ。輪郭の始点 (16, 165) が歯先。
@@ -67,17 +67,14 @@ export function tongPreview(skin) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 80" aria-hidden="true">${tongArt(skin)}</svg>`;
 }
 
-// 立ち絵で手に持つトング。指に隠れる部分と腕の隙間を避けて金属の色だけを替える。
-export function heldTongFinish() {
-  const skin = equippedSkin(state, "tongs");
-  if (!skin) return null;
-  return el("i.vtc-coal-finish", { "aria-hidden": "true", dataset: { skin: skin.id },
-    style: { mixBlendMode: "color", color: skin.base },
-    html: `<svg viewBox="0 0 800 1200" fill="currentColor" style="display:block;width:100%">
-      <path d="M254 833 Q232 828 233 846 Q234 864 254 872 V855 Q229 847 239 837 Q244 833 254 835Z
-        M327 861 Q361 882 393 900 Q423 919 466 976 Q416 941 393 928 L327 879Z
-        M328 891 Q348 899 361 910 L454 991 Q405 971 380 954 Q347 932 331 911Z"/>
-    </svg>` });
+// 先読みと立ち絵で、装備中の一本だけを下地・指と一緒に使う。
+export function coalHeroArt() {
+  const id = equippedSkin(state, "tongs")?.id ?? "silver";
+  return {
+    base: imgFileUrl("ui/vertical-craft/craft-coal-hajime-base.webp"),
+    tongs: imgFileUrl(`ui/vertical-craft/craft-coal-tongs-${id}.webp`),
+    fingers: imgFileUrl("ui/vertical-craft/craft-coal-hajime-fingers.webp"),
+  };
 }
 
 export function grabCoal(button) {

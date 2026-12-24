@@ -16,3 +16,8 @@ export function groupShopFlavors(items) {
   }
   return [...groups.values()].flat();
 }
+
+// 属性は4属性が正（#5331・#5048）。flavors.json の category 5値は内部データのまま残し、店と配合の棚の表示・絞り込みはここで束ねる。
+// 茶葉や木の香りのように、category はスパイスでも香りはリラックスの葉は attribute で決める（AIU37）。
+const CATEGORY_ATTRIBUTE = { fruit: "fruit", sweet: "sweet", cooling: "fresh", spice: "fresh", floral: "deep" };
+export const flavorAttribute = (flavor) => flavor?.attribute || CATEGORY_ATTRIBUTE[flavor?.category];

@@ -315,9 +315,9 @@ await suite("kuji-gacha", async check => {
     assert.match(await lid.innerText(), /定価 ¥26,000/);
     await tap(page, "sheet-kuji-catalog-B");
     const bundle = item("ピスタチオ菓子 3種セット");
-    assert.match(await bundle.innerText(), /合計120g・¥4,120相当/);
+    assert.match(await bundle.innerText(), /合計120g・¥4,080相当/);
     assert.match(await bundle.innerText(), /残り\s*1\/1/);
-    assert.match(await bundle.innerText(), /ピスタチオ・ドバジ チョコレート・ドバジ ビスケット/);
+    assert.match(await bundle.innerText(), /ピスタチオ・AH チョコレート・ドバジ ビスケット/);
     assert.equal(await item("3種セット").count(), 3);
     await tap(page, "sheet-kuji-catalog-C");
     // 切替前のB賞セットの内訳にも「AH ライム」がある。C賞の明細に替わってから単品を確認する。

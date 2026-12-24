@@ -110,6 +110,7 @@ async function start(practice, retry = false) {
 }
 function run() {
   mode = "play";
+  play.inert = false;
   screen.hidden = true;
   screen.replaceChildren();
   last = performance.now();
@@ -119,6 +120,7 @@ function interrupt() {
   if (mode !== "play") return;
   if (g.finished) return end();
   sound.pause();
+  play.inert = true;
   show("pause",pause(state));
 }
 function finish() {
@@ -236,6 +238,7 @@ window.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || (e.code === "Escape" && e.repeat)) return;
   if (e.code === "Escape") {
     if (mode === "play") interrupt();
+    else if (mode === "pause-guide") show("pause",pause(state));
     else if (mode === "pause") { sound.resume(); run(); }
     else home();
   } else if (mode === "play" && keys[e.code]) {
@@ -250,7 +253,7 @@ window.addEventListener("resize",() => {
   if (world && g) { world.resize(); render(); }
 });
 window.addEventListener("pagehide",() => { interrupt(); sound.pause(); });
-window.addEventListener("pageshow",() => { if (mode !== "pause") sound.resume(); });
+window.addEventListener("pageshow",() => { if (mode !== "pause" && mode !== "pause-guide") sound.resume(); });
 stage.addEventListener("click",e => {
   const key = e.target.closest("[data-key]")?.dataset.key;
   if (e.detail === 0 && key) {
@@ -281,7 +284,12 @@ stage.addEventListener("click",e => {
     case "tip":
     case "intro": brief(screen, state.level, action); break;
     case "tier-lock": brief(screen, button.dataset.level, "locked"); break;
-    case "help": show("guide",guide(false,state)); break;
+    case "help": {
+      const fromPause = mode === "pause";
+      show(fromPause ? "pause-guide" : "guide",guide(false,state,fromPause));
+      break;
+    }
+    case "back-to-pause": show("pause",pause(state)); break;
     case "resume": sound.resume(); run(); break;
     case "sound":
     case "motion":

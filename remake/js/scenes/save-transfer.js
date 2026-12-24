@@ -51,7 +51,8 @@ function transferSettings(source, { strict = false } = {}) {
 // 設定画面の上、またはタイトルから開く。閉じる時はこの小窓の層だけを外す。
 
 /**
- * options: { label, value, primary?, dismiss?, test?, keep?: () => void, disabled?: () => boolean }。keep は閉じずに動かす。
+ * options: { label, value, primary?, dismiss?, test?, keep?: () => void, disabled?: () => boolean, back? }。keep は閉じずに動かす。
+ *          back は、縦のシートで右上の「←」に置く戻るボタン。
  * body: 本文（文字・要素、または要素を作る関数）。
  * sheet: 縦だけの時は横の部品（見出し・本文・ボタン）を作らず、この関数が返す中身の木を縦のシートに描く
  *        （looks/vertical/sheet-mirror.js の formNodes・#5702）。disabled は縦のシートだけが読む（横は呼ぶ側がボタンを切り替える）。
@@ -76,7 +77,7 @@ function modal({ title, body, sheet = null, inputs = [], options, className = ""
       }))),
     ]);
     if (direct) box.verticalSheet = { title, tree: sheet(), actionClass: "xfer-action", focusTest,
-      actions: options.map((o) => ({ label: o.label, test: o.test, primary: !!o.primary, disabled: o.disabled, run: () => choose(o) })) };
+      actions: options.map((o) => ({ label: o.label, test: o.test, primary: !!o.primary, back: o.back, disabled: o.disabled, run: () => choose(o) })) };
     const backdrop = el("div.modal-backdrop");
     const layer = layers.modal.classList.contains("show") ? el("div.xfer-layer", [backdrop, box]) : null;
     const nodes = layer ? [layer] : [backdrop, box];
@@ -371,7 +372,7 @@ async function openExport({ asCode = false } = {}) {
       options: [
         ...candidates.map((c, i) => ({ label: `${c.label}　${progressLabel(c.s)}`, value: c, primary: i === 0,
           test: c.key === SAVE_KEY ? "export-pick-auto" : `export-pick-legacy-${c.key}` })),
-        { label: "やめる", value: null, test: "export-pick-cancel" },
+        { label: "やめる", value: null, test: "export-pick-cancel", back: true },
       ] });
     if (!picked) return;
     entry = picked;
@@ -447,7 +448,7 @@ async function openExportDialog(entry, { skipped, asCode }) {
     ] }),
     options: [
       ...(asCode ? [copyOption] : [fileOption, copyOption]),
-      { label: "閉じる", value: false, test: "export-close" },
+      { label: "閉じる", value: false, test: "export-close", back: true },
     ] });
 }
 
@@ -524,7 +525,7 @@ async function openImport({ asCode = false } = {}) {
     inputs: file ? [file] : [],
     options: [
       { label: "内容を確認", value: "go", primary: true, test: "import-go", disabled: () => reading || !typed.trim() },
-      { label: "やめる", value: false, test: "import-cancel" },
+      { label: "やめる", value: false, test: "import-cancel", back: true },
     ] });
   syncButton();
   const choice = await prompt;
@@ -546,7 +547,7 @@ async function openImportWith(text) {
       options: [
         ...candidates.map((c, i) => ({ label: `${c.sourceLabel}　${progressLabel(c.s)}`, value: c, primary: i === 0,
           test: c.sourceKey === SAVE_KEY ? "import-pick-auto" : `import-pick-legacy-${c.sourceKey}` })),
-        { label: "やめる", value: null, test: "import-pick-cancel" },
+        { label: "やめる", value: null, test: "import-pick-cancel", back: true },
       ] });
     if (!picked) return;
     entry = picked;
@@ -620,7 +621,7 @@ export async function openSaveTransfer({ onlineAction, recoveryAction, previousA
       : SAVE_SLOTS.some(slot => readSlotRaw(slot.key) !== null) ? "読み取れるセーブがありません" : "この端末にセーブはありません";
   // ボタン: [文字, 検査名, 押した時, 押せない]
   const sections = [
-    { test: "save-transfer-code", title: "引き継ぎコード", purpose: "（機種変更・データ削除に）",
+    { test: "save-transfer-code", title: "引き継ぎコード", purpose: "機種変更・データ削除に",
       lead: "元の端末でコピーし、移動先で貼り付けます。設定も引き継げます。", buttons: [
         ["今のセーブをコピー", "transfer-code-issue", () => openExport({ asCode: true }), !canExport],
         ["コピーしたセーブを読み込む", "transfer-code-import", () => openImport({ asCode: true })],
@@ -643,7 +644,7 @@ export async function openSaveTransfer({ onlineAction, recoveryAction, previousA
       ...(canExport ? [el("p.xfer-status", { text: backup, dataset: { test: "backup-status" } })] : []),
       ...(recoveryLead ? [el("p.xfer-lead", { text: recoveryLead })] : []),
       ...sections.map((part) => el("div.xfer-section", { dataset: { test: part.test } }, [
-        el("h4.cfg-heading", part.purpose ? [part.title, el("span.xfer-purpose", { text: part.purpose })] : part.title),
+        el("h4.cfg-heading", part.purpose ? [part.title, el("span.xfer-purpose", { text: `（${part.purpose}）` })] : part.title),
         el("p.xfer-lead", { text: part.lead }),
         el("span.xfer-btns", part.buttons.map(button)),
       ])),
@@ -651,12 +652,12 @@ export async function openSaveTransfer({ onlineAction, recoveryAction, previousA
     ]),
     // 縦のシートの写しは、元の .xfer-status に読み上げの印（role="status"）を付けていた
     sheet: () => ({ tag: "div", cls: "xfer-help xfer-hub", test: "save-transfer", children: [
-      { tag: "p", cls: "xfer-summary", test: "save-transfer-summary", text: summary },
-      canExport && { tag: "p", cls: "xfer-status", role: "status", test: "backup-status", text: backup },
+      { tag: "p", cls: "xfer-summary", test: "save-transfer-summary", children: [{ tag: "span", text: summary },
+        canExport && { tag: "span", cls: "xfer-stamp", role: "status", test: "backup-status", text: backup }] },
       recoveryLead && { tag: "p", cls: "xfer-lead", text: recoveryLead },
       ...sections.map((part) => ({ tag: "div", cls: "xfer-section", test: part.test, children: [
-        { tag: "h4", cls: "cfg-heading", children: [part.title, part.purpose && { tag: "span", cls: "xfer-purpose", text: part.purpose }] },
-        { tag: "p", cls: "xfer-lead", text: part.lead },
+        // 使い方と、設定が入るかどうかは、押した先の小窓に出る。ここは目的と操作だけを並べる
+        { tag: "h4", cls: "cfg-heading", children: [{ tag: "b", text: part.title }, part.purpose && { tag: "span", cls: "xfer-purpose", text: part.purpose }] },
         { tag: "span", cls: "xfer-btns", row: true, children: part.buttons.map(buttonTree) },
       ] })),
       buttonTree(helpButton),
@@ -667,7 +668,7 @@ export async function openSaveTransfer({ onlineAction, recoveryAction, previousA
       ...(retryAction ? [{ label: "オンライン接続を再確認", value: "reload", test: "backup-refresh" }] : []),
       ...(previousAction ? [{ label: "置き換える前の記録", value: "previous", test: "backup-previous" }] : []),
       ...(onlineAction ? [{ label: "オンラインのセーブを確認", value: "online", test: "cloud-save" }] : []),
-      { label: "閉じる", value: null, test: "transfer-code-close" },
+      { label: "閉じる", value: null, test: "transfer-code-close", back: true },
     ] });
   // クラウド保存はタイトル上に他の小窓がないときだけ開ける。
   if (choice === "reload") return retryAction();

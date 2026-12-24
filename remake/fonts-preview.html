@@ -8,8 +8,7 @@
      登録名・ファイル・太さは remake/css/base.css・craft.css・intro.css・vn-composition.css・vn-lounge.css の @font-face と同じ。
      同梱の書体はゲームで使う字だけに絞ってあるので、見本の文は収録済みの字で書く。保存データは触らない。 -->
 <style>
-  @font-face { font-family: "Suien Gothic"; src: url("fonts/NotoSansJP-Medium.woff2?v=20261222") format("woff2"); font-weight: 100 599; font-display: block; }
-  @font-face { font-family: "Suien Gothic"; src: url("fonts/NotoSansJP-Bold.woff2?v=20261222") format("woff2"); font-weight: 600 900; font-display: block; }
+  @font-face { font-family: "Suien Gothic"; src: url("fonts/NotoSansJP-Bold.woff2?v=20261222") format("woff2"); font-weight: 100 900; font-display: block; }
   @font-face { font-family: "Suien Title"; src: url("fonts/Title-Medium.woff2?v=20261224") format("woff2"); font-weight: 100 599; font-display: block; }
   @font-face { font-family: "Suien Title"; src: url("fonts/Title-Bold.woff2?v=20261224") format("woff2"); font-weight: 600 900; font-display: block; }
   @font-face { font-family: "Suien Name"; src: url("fonts/ZenOldMincho-Name-Bold.woff2?v=20261222") format("woff2"); font-weight: 700; font-display: block; }
@@ -80,9 +79,9 @@
       <div><span>中字 500</span><p style="font-family: var(--font); font-weight: 500">軽くする 普通 重くする 0123456789</p></div>
     </div>
     <dl>
-      <dt>元のフォント</dt><dd>Noto Sans JP（Medium／Bold）</dd>
-      <dt>ファイル</dt><dd>remake/fonts/NotoSansJP-Medium.woff2・NotoSansJP-Bold.woff2（ı と ≒ は補完ファイル NotoSansJP-Supp-*）</dd>
-      <dt>太さ</dt><dd>599以下の指定は600に固定。600〜900の指定はその太さで表示</dd>
+      <dt>元のフォント</dt><dd>Noto Sans JP（太さ600〜900の可変）</dd>
+      <dt>ファイル</dt><dd>remake/fonts/NotoSansJP-Core.woff2（先に読む、最初の場面と地図の字）・NotoSansJP-Bold.woff2（全部入り）（ı と ≒ は補完ファイル NotoSansJP-Supp-Bold）</dd>
+      <dt>太さ</dt><dd>599以下の指定は600で表示。600〜900の指定はその太さで表示</dd>
       <dt>使う場所</dt><dd>会話・LIME・ボタン・札・数字・金額など、ほぼ全部（CSSの var(--font)）</dd>
     </dl>
     <p class="note"><span class="ng">中字（500）</span>は会話・LIMEなど白く大きな読み物の本文だけ。ボタン・札・注記は<span class="ok">太字（700）</span>（2026-12-09「細字はNG」）。</p>
@@ -109,7 +108,7 @@
     <p class="sample small" style="font-family: 'Suien Name', serif; font-weight: 700">第一章　水煙前線　0123456789</p>
     <dl>
       <dt>元のフォント</dt><dd>Zen Old Mincho Bold</dd>
-      <dt>ファイル</dt><dd>remake/fonts/ZenOldMincho-Name-Bold.woff2</dd>
+      <dt>ファイル</dt><dd>remake/fonts/ZenOldMincho-Name-Core.woff2（先に読む、最初の場面と地図の字）・ZenOldMincho-Name-Bold.woff2（全部入り）</dd>
       <dt>太さ</dt><dd>700だけ</dd>
       <dt>使う場所</dt><dd>会話の名前札・LIMEの名前・日付の切り替え・大会の結果と審査員評・縦の制作画面の見出し（完成・結果）・ホームの合計</dd>
     </dl>
@@ -120,7 +119,7 @@
     <p class="sample" style="font-family: 'Suien Blue Mincho', serif; font-weight: 400; font-size: 22px">本来 出会わぬ ものたちが<br>一台の 煙で 落ち合う</p>
     <dl>
       <dt>元のフォント</dt><dd>Zen Old Mincho Regular</dd>
-      <dt>ファイル</dt><dd>remake/fonts/ZenOldMincho-Blue-Regular.woff2</dd>
+      <dt>ファイル</dt><dd>remake/fonts/ZenOldMincho-Poem.woff2（詩に出る字）・ZenOldMincho-Blue-Regular.woff2（全部入り）</dd>
       <dt>太さ</dt><dd>400だけ</dd>
       <dt>使う場所</dt><dd>章の始まりの詩（章タイトルの前の巻頭ポエム）</dd>
     </dl>

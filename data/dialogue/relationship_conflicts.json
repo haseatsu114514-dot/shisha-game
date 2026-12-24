@@ -772,7 +772,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "サメちゃんはコロちゃんをはめた右手を、膝に下ろした。"
+          "text": "サメちゃんはコロちゃんを膝に下ろした。"
         },
         {
           "speaker": "samechan",
@@ -783,7 +783,7 @@
         {
           "speaker": "samechan",
           "face": "serious",
-          "text": "……ひどいのじゃ。目が、止まらぬのじゃ"
+          "text": "……ひどいのじゃ。涙が、止まらぬのじゃ"
         },
         {
           "type": "condition",
