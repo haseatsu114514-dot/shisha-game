@@ -73,6 +73,9 @@ export const hasStoreLogo = (id) => Object.hasOwn(STORE_LOGOS, logoKey(id));
 const logoImageUrl = ({ file, ext = "png" }) => new URL(`../../../assets/ui/store_logos/${file}.${ext}`, import.meta.url).href;
 export const storeLogoUrl = (id) => hasStoreLogo(id)
   ? logoImageUrl(STORE_LOGOS[logoKey(id)]) : null;
+/** 縦の地図の看板に使う絵（看板専用の絵があればそちら）。 */
+export const storeLogoPinUrl = (id) => hasStoreLogo(id)
+  ? logoImageUrl(STORE_LOGOS[logoKey(id)].pinArt || STORE_LOGOS[logoKey(id)]) : null;
 export const allStoreLogoUrls = () => Object.values(STORE_LOGOS).flatMap(logo =>
   logo.pinArt ? [logoImageUrl(logo), logoImageUrl(logo.pinArt)] : [logoImageUrl(logo)]);
 

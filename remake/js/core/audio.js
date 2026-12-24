@@ -199,10 +199,12 @@ const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s =>
 // タイトル・メニュー・保存の音を先に読む（#3500 D-1）。
 const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "chapterCall", "loadingReady",
   "card", "save"];
-let seWarm = null, seWarmAfter = null;
+let seWarm = null;
 
-/** 操作音のほかの録音SEの先読みを、この読み込みが済むまで待たせる（本編の読み込みと回線を取り合わない・#6012）。 */
-export function holdSeWarm(until) { seWarmAfter = until; }
+// 回線の順番（core/loading-prefetch.js の lineFree・needNow）。main.js が渡す。
+// 録音SEの先読みは、いま要る読み込みが無くなってから1本ずつ。曲は絵の後に取り、録音SEより先に読む（#6012）。
+let line = null;
+export function shareLine(order) { line = order; }
 
 /** 録音SEを全部、今すぐ読む（音の確認ページ・検査用）。全部読めたら true。 */
 export function preloadSe() {
@@ -221,10 +223,10 @@ function warmSe() {
   const rest = allSeFiles().filter(file => !first.includes(file));
   const idle = () => typeof requestIdleCallback === "function" ? new Promise(resolve => requestIdleCallback(resolve, { timeout: 1000 })) : null;
   seWarm = Promise.all(first.map(loadSeBuffer)).then(async () => {
-    await seWarmAfter;
     for (const file of rest) {
       if (seBuffers.has(file)) continue;
       await idle();
+      await line?.lineFree();
       await loadSeBuffer(file);
     }
   }).finally(() => { seWarm = null; });
@@ -2264,19 +2266,45 @@ async function decryptPackedAudio(raw) {
   await packedCryptoKey, bytes.subarray(PACKED_MAGIC.length + 12));
 }
 
+const BGM_LINE_WAIT_MS = 8000; // 曲が絵を待つ上限。絵が遅い回線でも、無音のままにはしない
+const BGM_STALL_MS = 8000;
+
+// 打ち切るのは、データが届かなくなった通信だけ。全体で8秒と決めると、2〜3MBの曲が届ききらない回線では
+// 操作のたびに最初から取り直し、曲は鳴らないまま、絵や台本の回線をふさぎ続けていた（#6012）。
+async function fetchPacked(url) {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  let timer;
+  const arm = () => {
+    globalThis.clearTimeout?.(timer);
+    timer = globalThis.setTimeout?.(() => controller?.abort(), BGM_STALL_MS);
+  };
+  try {
+    arm();
+    const response = await fetch(url, { signal: controller?.signal, priority: "low" });
+    if (!response.ok) throw new Error(`BGM HTTP ${response.status}`);
+    const reader = response.body?.getReader?.();
+    if (!reader) return await response.arrayBuffer();
+    const parts = [];
+    for (;;) {
+      arm();
+      const { done, value } = await reader.read();
+      if (done) return await new Blob(parts).arrayBuffer();
+      parts.push(value);
+    }
+  } finally { globalThis.clearTimeout?.(timer); }
+}
+
 function bgmSource(url) {
   if (!url.endsWith(".bgm")) return Promise.resolve(url);
   if (!packedSources.has(url)) {
     const source = (async () => {
-      const controller = typeof AbortController === "function" ? new AbortController() : null;
-      const timer = globalThis.setTimeout?.(() => controller?.abort(), 8000);
-      let response, raw;
-      try {
-        response = await fetch(url, controller ? { signal: controller.signal } : undefined);
-        if (!response.ok) throw new Error(`BGM HTTP ${response.status}`);
-        raw = await response.arrayBuffer();
-      } finally { globalThis.clearTimeout?.(timer); }
-      const audio = await decryptPackedAudio(raw);
+      if (line) {
+        await new Promise(resolve => setTimeout(resolve, 100)); // 場面は曲を頼んだ直後に絵を頼む。順番はその後に見る
+        await line.lineFree(BGM_LINE_WAIT_MS, { music: true });
+      }
+      const received = fetchPacked(url);
+      line?.needNow(received, { music: true });
+      const audio = await decryptPackedAudio(await received);
       return URL.createObjectURL(new Blob([audio], { type: "audio/mpeg" }));
     })();
     packedSources.set(url, source);

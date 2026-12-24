@@ -38,6 +38,13 @@ export function rainyFor(s, day = s?.day) {
   return !inDryRegion(s, day) && rollsRain(s.weatherSeed, day);
 }
 
+/** 渡したセーブの、その日の空模様（読むだけ。weatherOf と同じ決まり）。次に開く地図の絵を先に選ぶ時に使う。 */
+export function weatherFor(s, day = s?.day) {
+  if (!s || !day || s.phase === "tournament") return null;
+  if (rainyFor(s, day)) return "rain";
+  return day >= 2 && s.weatherSeed != null && !rollsRain(s.weatherSeed, day) && rollsCloud(s.weatherSeed, day) ? "cloud" : "sun";
+}
+
 /**
  * DAYカードに出す天気（CI109）。雨は isRainy のまま。雨でない日の約3割を「くもり」として見せるだけで、
  * くもりは会話・給料・制作を変えず、専用の曇天画がある背景だけ切り替える。DAY1 は晴れ。大会中は null。

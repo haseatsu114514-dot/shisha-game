@@ -190,7 +190,7 @@ function recoveryHarness() {
   const fx = { append(node) { nodes.add(node); added.push(node); } };
   const el = (spec, attrs) => ({ spec, ...attrs, remove() { nodes.delete(this); } });
   // The automated default keeps the small notices.
-  const context = vm.createContext({ withLoadingNotice, layers: { fx }, el, useSceneLoadingComics: () => false,
+  const context = vm.createContext({ withLoadingNotice, needNow: load => load, layers: { fx }, el, useSceneLoadingComics: () => false,
     portraitOnly: () => false, openPortraitCover,
     running: { assetWait: new AbortController() }, setTimeout, clearTimeout });
   vm.runInContext(uiSource.slice(uiStart, uiEnd).replaceAll('export ', '')

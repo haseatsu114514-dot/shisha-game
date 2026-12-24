@@ -27,6 +27,7 @@ import { awardTournamentExp, awardChapterClearExp } from "../core/growth.js";
 import { playBgm, preloadBgm, stopBgm, SE } from "../core/audio.js";
 import { play, hooks } from "../vn/engine.js";
 import { runDaily } from "../daily/calendar.js";
+import { warmMapArt } from "../daily/next-map.js";
 import { openMenu } from "../daily/menu.js";
 import { syncNightQueue, runNightPlan, finishDeferredNights } from "../daily/night-events.js";
 import { initHud, showHud, daysLeft } from "../daily/hud.js";
@@ -224,6 +225,8 @@ async function openingPart() {
     save();
   }
   if (await tutorial(progress) === false) return false;
+  // 仕事帰りの会話の間に、このあと初めて開く地図の絵を読んでおく（#6012）
+  void warmMapArt();
   if (!progress.oneesanDone) {
     if (legacyLesson) await play("ch1_tutorial_oneesan", { bg: TONARI });
     else if (await serveFirstBrew(progress) === false) return false;
