@@ -121,12 +121,33 @@
   text-indent: .14em;
   color: var(--roll-gold);
 }
+.staff-roll-track .staff-roll-credit { margin-block: 24px; }
+.staff-roll-duties { display: flex; justify-content: center; align-items: center; line-height: 1.65; }
+.staff-roll-duties .staff-roll-role + .staff-roll-role::before {
+  content: "";
+  display: inline-block;
+  height: .85em;
+  margin: 0 22px 0 18px;
+  vertical-align: -.04em;
+  border-left: 1px solid #f5ce8899;
+}
 .staff-roll .staff-roll-name {
-  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 13px;
   font: 700 45px/1.45 var(--roll-serif);
   letter-spacing: .18em;
   text-indent: .18em;
 }
+.staff-roll-name::before, .staff-roll-name::after {
+  content: "";
+  width: 75px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--roll-gold));
+}
+.staff-roll-name::after { transform: rotate(180deg); }
 .staff-roll-theme p:nth-child(2) { color: var(--roll-pearl); font: 700 42px/1.35 var(--roll-serif); }
 .staff-roll-music { display: flex; flex-direction: column; align-items: center; gap: 28px; }
 .staff-roll-music > * { max-width: 100%; }
@@ -204,6 +225,7 @@
   translate: -50% -50%;
   opacity: 0;
 }
+.staff-roll[data-mode="pages"] .staff-roll-credit { margin: 0; }
 .staff-roll[data-mode="pages"] .staff-roll-music { gap: 16px; }
 .staff-roll[data-mode="pages"] .on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {

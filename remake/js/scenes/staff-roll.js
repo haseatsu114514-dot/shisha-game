@@ -1,6 +1,6 @@
 // スタッフロール（#517）。第5章のフィナーレを読み終えたあとに流す。後日談・リザルトへの進行は ch5.js が担当。
 // 決定（2026-10-30）: 縦に流れる文字＋BGM。初回は飛ばせず、2回目からは飛ばせる。
-// オーナー指定（2026-11-02）: 名前はすべて「あつき」。役職だけを並べる。
+// 同じ名前を連続で流さない。担当を冒頭・音響・制作の三か所に分ける。
 // 「2回目」は端末の設定（config.staffRollSeen）で覚えるので、新しく始め直した周回でも飛ばせる。
 import { el, sleep } from "../core/util.js";
 import { showScreen } from "../core/ui.js";
@@ -17,20 +17,14 @@ const HOLD_MS = 4800;
 const FADE_MS = 1200;
 
 export const STAFF_ROLL_TITLE = "水煙前線 -EN:CODE-";
-// クレジットのデータ（ここだけ直せば画面に出る）。上から順に流れる。
-// ゲームには他の作者の曲も入っているので、あつきの音楽の役職は「作曲」と書かない（曲は下の「使用楽曲」）。
-export const STAFF_CREDITS = Object.freeze([
-  { role: "企画・監督", name: "あつき" },
-  { role: "シナリオ", name: "あつき" },
-  { role: "キャラクター原案", name: "あつき" },
-  { role: "グラフィック", name: "あつき" },
-  { role: "選曲・サウンド", name: "あつき" },
-  { role: "演出", name: "あつき" },
-  { role: "プログラム", name: "あつき" },
-  { role: "制作", name: "あつき" },
-].map(credit => Object.freeze(credit)));
+// 1組につき名前は一度だけ。各行の役職は横に並べる。「作曲」は下の使用楽曲で各作者に付ける。
+export const STAFF_CREDITS = Object.freeze({
+  story: { lines: [["企画・監督", "シナリオ"], ["キャラクター原案"]], name: "あつき" },
+  direction: { lines: [["グラフィック", "演出"], ["選曲・サウンド"]], name: "あつき" },
+  production: { lines: [["プログラム", "制作"]], name: "あつき" },
+});
 
-// 使用楽曲（他の作者の曲）。オーナー指定（2026-11-02）で、あつきの役職のあとに欄を作る。
+// 使用楽曲（他の作者の曲）。
 // 根拠は asset_sources/music/README.md と confirmed-tournament-bgm-20261009.md（両配布元とも表記の形の指定は無い）。
 // 配布元・作曲者が記録に無い曲は仮の文言を入れずに出さない。確かめたら1行足せば出る。
 export const STAFF_MUSIC = Object.freeze([
@@ -174,44 +168,68 @@ function creditBlock(kind, heading, lines) {
   ]);
 }
 
+function staffCredit({ lines, name }) {
+  return el("section.staff-roll-credit", [
+    ...lines.map(roles => el("div.staff-roll-duties", roles.map(role => el("p.staff-roll-role", role)))),
+    el("p.staff-roll-name", name),
+  ]);
+}
+
+function songCredits() {
+  // 作曲者と配布元の両方が同じ曲だけをまとめる。個別に表記指定や編集の注記がある曲は独立させる。
+  const groups = [];
+  for (const song of STAFF_MUSIC) {
+    const { composer, source, license, edit, url } = song;
+    const shared = composer && !license && !edit && !url;
+    const group = shared && groups.find(g => g.shared && g.composer === composer && g.source === source);
+    if (group) group.titles.push(song.title);
+    else groups.push({ ...song, shared, titles: [song.title] });
+  }
+  return groups.map(({ titles, composer, source, license, edit, url }) => {
+    const credit = !composer ? `音楽：${source}` : composer === source ? `作曲 ${composer}` : `作曲 ${composer}（${source}）`;
+    return el("div.staff-roll-song", [
+      ...titles.map(title => el("p.staff-roll-song-title", `「${title}」`)),
+      el("p.staff-roll-song-credit", credit),
+      license && el("p.staff-roll-source", license),
+      edit && el("p.staff-roll-edit", edit),
+      url && el("p.staff-roll-url", url),
+    ]);
+  });
+}
+
 function sections(reduced) {
   // 動き軽減時は曲名と作者を一緒に区切る。長い一覧を1枚にすると上下が見切れる。
   function pages(spec, children, count) {
     if (!reduced) return [el(spec, children)];
     const groups = [];
-    let page = [];
+    let page = [], used = 0;
     for (const entry of children) {
       // ライセンス表記・編集内容・配布元URLを含む曲は単独のページにする。
       const full = entry.querySelector(".staff-roll-url");
-      if (page.length && (full || page.length === count)) {
+      // まとめた曲も曲数分の高さを取る。曲名と作者の間では改ページしない。
+      const size = entry.querySelectorAll(".staff-roll-song-title").length || 1;
+      if (page.length && (full || used + size > count)) {
         groups.push(el(spec, page));
         page = [];
+        used = 0;
       }
       if (full) groups.push(el(spec, [entry]));
-      else page.push(entry);
+      else { page.push(entry); used += size; }
     }
     if (page.length) groups.push(el(spec, page));
     return groups;
   }
   return [
-    ...STAFF_CREDITS.map(({ role, name }) => el("section.staff-roll-credit", [
-      el("p.staff-roll-role", { text: role }),
-      el("p.staff-roll-name", { text: name }),
-    ])),
+    staffCredit(STAFF_CREDITS.story),
     creditBlock("theme", "エンディングテーマ", ["Smoke Drifts Home", "音楽生成　OpenAI Sound"]),
     ...pages("section.staff-roll-music", [
       el("p.staff-roll-role", { text: "使用楽曲" }),
       el("p.staff-roll-source", { text: "音楽：魔王魂" }),
       el("p.staff-roll-source", { text: "音楽：甘茶の音楽工房" }),
       el("p.staff-roll-source", { text: "音楽：OpenGameArt.org（CC0）" }),
-      ...STAFF_MUSIC.map(({ title, composer, source, license, edit, url }) => el("div.staff-roll-song", [
-        el("p.staff-roll-song-title", { text: `「${title}」` }),
-        el("p.staff-roll-song-credit", { text: composer ? `作曲 ${composer}（${source}）` : `音楽：${source}` }),
-        license && el("p.staff-roll-source", { text: license }),
-        edit && el("p.staff-roll-edit", { text: edit }),
-        url && el("p.staff-roll-url", { text: url }),
-      ])),
+      ...songCredits(),
     ], 4),
+    staffCredit(STAFF_CREDITS.direction),
     ...DJ_CREDITS.map(([heading, ...songs]) => creditBlock("dj", heading, songs)),
     creditBlock("duel", "一対一の開幕曲「火花」", ["音楽生成　OpenAI Sound"]),
     creditBlock("samples", "大会開幕曲「針が落ちる」の楽器音源（CC0）", VS_SAMPLES),
@@ -229,6 +247,7 @@ function sections(reduced) {
     el("section.staff-roll-sound-camel", STAFF_SOUND_CAMEL.map(text => el("p", { text }))),
     el("section.staff-roll-sound-desert", STAFF_SOUND_DESERT.map(text => el("p", { text }))),
     el("section.staff-roll-sound-axe", STAFF_SOUND_AXE.map(text => el("p", { text }))),
+    staffCredit(STAFF_CREDITS.production),
     // 第1〜4章の縦マップ（#4888・#4890・#4917）。https://x.ai/legal/brand-guidelines
     creditBlock("images", "街の地図など一部の画像", ["Created with Grok"]),
     ...pages("section.staff-roll-licenses", STAFF_LICENSES.map(text => el("p", { text })), 2),
