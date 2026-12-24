@@ -46,8 +46,8 @@ const craft = (score = 96) => ({ chapter: 4, mode: "tournament", mix: { sakura: 
   mixInfo: { total: 12, score, intensity: 5 }, pack: "normal", place: "triangle", steamSeconds: 480,
   holes: { score, outerEven: 1, total: 24, minimumComplete: true, innerExcess: 0 },
   heat: { score, heatPower: 85, heatStability: 100, burnRisk: 0, aromaRetention: 100 },
-  steam: { score }, pull: { score, temp: .54, pulls: 2 }, pullDone: true,
-  careHistory: [{ score, temp: .54, coals: 1 }, { score, temp: .54, coals: 2 }],
+  steam: { score }, pull: { score, temp: .42, pulls: 2 }, pullDone: true,
+  careHistory: [{ score, temp: .42, coals: 1 }, { score, temp: .42, coals: 2 }],
   stats: { craftQuality: score }, servedQuality: score, total: 0 });
 // 入場の読了と制作開始は別の保存地点。票は指定工程の確定時だけ増える。
 {

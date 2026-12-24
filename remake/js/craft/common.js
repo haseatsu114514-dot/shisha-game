@@ -44,7 +44,7 @@ export const skill = {
 };
 
 /** 工程の結果カード。自動操作中は少し待って勝手に閉じる */
-export function resultCard(panel, { title, lines = [], summary = [], advice = "", report = null, button = "次へ", holdUntilExit = false }) {
+export function resultCard(panel, { title, lines = [], summary = [], advice = "", report = null, brief = null, button = "次へ", holdUntilExit = false }) {
   const { evaluation, hasAudience, precision } = presentBenchResult(panel, title, advice);
   if (precision) summary = [...summary, precision];
   // 結果を読むとき、直前の判定文字を重ねない。
@@ -52,7 +52,7 @@ export function resultCard(panel, { title, lines = [], summary = [], advice = ""
   return new Promise(resolve => {
     let card, btn;
     const result = panel.craftResult = {
-      title, button, precision, report, lines, summary, mark: hasAudience ? null : evaluation, disabled: false,
+      title, button, precision, report, lines, summary, brief, mark: hasAudience ? null : evaluation, disabled: false,
       confirm() {
         if (result.disabled || btn?.disabled || panel.craftResult !== result) return;
         result.disabled = true;

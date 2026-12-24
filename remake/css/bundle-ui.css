@@ -1995,8 +1995,6 @@ html:root[data-ui-theme="paper"] .cfg-modal .cfg-row input[type="range"]::-moz-r
 
 /* ===== css/craft-landscape.css ===== */
 /* body:not(:root)／.title:not(:root) は、DS風の廃止（横画面一本化）で外した :not(.game-ds)／:not([data-layout="ds"]) と同じ詳細度を保つための置き換え。 */
-/* 「現在」「予想」の凡例は縦画面の目盛り専用。 */
-.bench-right > .draw-feel-gauge > .draw-gauge-key { display: none; }
 
 /* スマホ横持ち専用。stage倍率とPC設計は保持。
    setupは現行機材gridがある場合だけ。水入れ/FOIL/HEAT等は対象外。
@@ -2227,13 +2225,11 @@ body:not(:root) .bench[data-step="mix"] .mix-vessel-art { top: auto; height: 332
 }
 .gal-award-detail[open] > .gal-award-toggle { background: #ffffff08; }
 .gal-award-detail[open] > .gal-award-toggle::after { margin-top: .3em; transform: rotate(225deg); }
-.gal-award-toggle > .gal-award-icon,
-#stage[data-portrait-scene] .gal-award-toggle > .gal-award-icon {
+.gal-award-toggle > .gal-award-icon {
   width: var(--award-art-size);
   height: var(--award-art-size);
 }
 .gal-award-toggle .gal-award-body { gap: 2px; }
-.gal-award-toggle .gal-award-tier > .gal-award-claimed { margin: 0 0 0 .5em; font-size: inherit; }
 .gal-award-detail-body {
   display: grid;
   gap: 6px;
@@ -2249,14 +2245,3 @@ body:not(:root) .bench[data-step="mix"] .mix-vessel-art { top: auto; height: 332
   vertical-align: -.16em;
 }
 .gal-award-reward-icon { object-fit: contain; }
-
-#stage[data-portrait-scene] .gal-awards .gal-award {
-  contain-intrinsic-size: auto 104px;
-  padding: 0;
-}
-#stage[data-portrait-scene] .gal-award-toggle {
-  --award-art-size: 66px;
-  gap: 12px;
-  padding: 10px 14px;
-}
-#stage[data-portrait-scene] .gal-award-detail-body { padding: 12px 14px 16px; }

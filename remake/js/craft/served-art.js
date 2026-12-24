@@ -37,16 +37,16 @@ export function servedLayout({ art, shape }, cs) {
   return layout === "flat3" ? art : `${art}-${layout}`;
 }
 
-/** 調整の炭替えで重ねる俯瞰の絵。open＝蓋を外した受け皿（リッド系は炭の無い筒）、closed＝戻した時の絵。 */
+/** 調整の炭替えで重ねる俯瞰の絵。open＝蓋を外した受け皿（リッド系は炭の無い筒）、closed＝受け皿へ戻す蓋（リッド系は筒のまま）。 */
 export function swapArt(name, cs) {
   const bowl = servedPart("bowl", cs?.equip), hms = servedPart("hms", cs?.equip);
   const sleeve = hms.shape === "tanukish_lid";
   return {
     bowl, hms, sleeve,
     tray: "tray_" + name,
-    // シリコンはふだんアルミを見せないが、リッドを外している間は張ってある面が見える。
+    // シリコンはふだんアルミを見せないが、リッドの下には首元で折り返したアルミを張る。
     base: `detail_${bowl.art}${sleeve && !bowl.art.endsWith("-deep") ? "-deep" : ""}`,
     open: `detail_${hms.art}-open`,
-    closed: "detail_" + (sleeve ? servedLayout(hms, cs || {}) : hms.art + "-lid"),
+    closed: `detail_${hms.art}-${sleeve ? "open" : "lid"}`,
   };
 }

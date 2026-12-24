@@ -240,7 +240,7 @@ export const pullView = {
       const activate = () => {
         if (button.isConnected && !button.disabled && !button.closest("[inert]") && panel.craftStep === step) run();
       };
-      const button = el("button.vtc-bench-button", { type: "button", dataset: { test: "vt-pull-" + kind },
+      const button = el(`button.vtc-bench-button${kind === "stop" ? ".vtc-cta" : ""}`, { type: "button", dataset: { test: "vt-pull-" + kind },
         onclick: event => { if (!timed || event.detail === 0) activate(); } });
       // 判定はタップを離す前、指を置いた瞬間。キーボードと支援技術は click で同じ操作を行う。
       if (timed) button.addEventListener("pointerdown", event => {
@@ -335,10 +335,12 @@ export const pullView = {
             setClass(button, "gold-finish", canServe && tone === "platinum");
             setClass(button, "rainbow-finish", canServe && tone === "optimal");
           }
-          // もう一口で葉を消耗するときだけ、吸う操作のそばに印を出す。提供の合図は残す。
-          const risk = !serve && canPull && completed + 1 > step.safeLimit;
-          setClass(button, "leaf-risk", risk);
-          setAttr(button, "aria-label", text + (dots.children.length ? " " + completed + "口" : "") + (risk ? "、次の一口で葉が傷みます" : ""));
+          // 次の一口で葉を消耗するときだけ、吸う操作のそばに印を出す。提供の合図は残す。
+          // 調整は一口ごとに減り、安全な口数を超えると倍（−2）になる。
+          const wear = !serve && canPull && step.nextWear() > 0, over = completed + 1 > step.safeLimit, risk = wear && over;
+          setClass(button, "leaf-risk", wear);
+          setClass(button, "double", risk && care);
+          setAttr(button, "aria-label", text + (dots.children.length ? " " + completed + "口" : "") + (risk ? "、次の一口で葉が傷みます" : wear ? "、次の一口で葉が減ります" : ""));
           if (shownCount !== completed) {
             for (let i = 0; i < dots.children.length; i++) setClass(dots.children[i], "on", i < completed);
           }

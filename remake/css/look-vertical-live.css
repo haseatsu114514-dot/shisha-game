@@ -27,201 +27,272 @@
 #stage[data-portrait-scene] .result-next { width: 100%; }
 #stage[data-portrait-scene] .staff-roll-track { padding-inline: 32px; }
 #stage[data-portrait-scene] .staff-roll-skip { min-height: 64px; }
-#stage[data-portrait-scene] .gal { width: 100%; height: 100%; max-height: none; padding: 30px 20px; }
-#stage[data-portrait-scene] .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-/* 常連図鑑の右列の幅は保ち、スクロール位置と矢印だけを外側の余白に出す。 */
-#stage[data-portrait-scene] .gal-guest-grid { margin-right: -18px; padding-right: 24px; scrollbar-width: none; }
-#stage[data-portrait-scene] :is(.gal-guest-card b, .gal-guest-count) { font-size: 24px; font-weight: 700; }
-#stage[data-portrait-scene] .gal-viewer-tools { justify-content: center; }
-#stage[data-portrait-scene] :is(.gal-tab,.gal-close,.gal-caption,.gal-viewer-tools .btn) { font-size: 22px; }
-#stage[data-portrait-scene] .gal-characters { max-height: 15%; overflow: auto; }
+/* ───────── 手帳から続く記録（ギャラリー・アワード・常連図鑑・交流の記録） ─────────
+   頭の帯・右上の戻る紙・黄のタブ・斜めの見出し・左が紫の白い札を、手帳と同じ部品で組む。
+   幅640の舞台の中なので、手帳と同じ単位（--u ＝ 幅の1/39）と、画面の1px（--dot）で書く。 */
+#stage[data-portrait-scene="gallery"] .gal-overlay {
+  --u: calc(640px / 39); --dot: calc(1px / var(--k, 1));
+  --page-head: max(calc(48 * var(--dot)), calc(.0735 * var(--stage-h)));
+  --safe-t: calc(env(safe-area-inset-top, 0px) / var(--k, 1)); --safe-b: calc(env(safe-area-inset-bottom, 0px) / var(--k, 1));
+  --hairline: #d4c3ea; --wash: #efe7ff; --dim: #584379; --index: #291349; --edge: calc(1.7 * var(--u));
+  --t-s: max(calc(12 * var(--dot)), calc(1.3 * var(--u))); --t-m: max(calc(14 * var(--dot)), calc(1.55 * var(--u))); --t-l: max(calc(15 * var(--dot)), calc(1.7 * var(--u)));
+  --lift: calc(2 * var(--dot)) calc(3 * var(--dot)) var(--hairline);
+  display: block; background: var(--vt-paper); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  color: var(--vt-plum); font: 500 var(--t-m)/1.6 var(--font); font-variant-numeric: tabular-nums;
 
-/* タイトルから開くアルバム。日常メニューのアワードと来店帳には適用しない。 */
-#stage[data-portrait-scene] .gal-album {
-  --album-ink: #fff6ed;
-  --album-dim: #c9bdd5;
-  --album-gold: var(--title-gold);
-  --album-line: var(--title-line);
-  --album-night: var(--title-night);
-  --album-light: linear-gradient(110deg, #ffedbf, #f3bd7b);
-  color: var(--album-ink);
-  background: var(--album-night);
-  font-family: var(--font);
-  font-variant-numeric: tabular-nums;
+  & .gal {
+    position: relative; isolation: isolate; width: 100%; height: 100%; max-height: none; padding: 0; overflow: clip;
+    border: 0; border-radius: 0; box-shadow: none; background: var(--vt-page); color: inherit;
+  }
+  & .gal::before {
+    content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--vt-grain);
+    mask-image: linear-gradient(125deg, #0008, transparent 25% 62%, #000);
+  }
+  & :is(button, summary):focus-visible, & .gal-characters:focus-within { outline: calc(2 * var(--dot)) solid var(--vt-violet); outline-offset: calc(2 * var(--dot)); }
 
-  .gal {
-    border: none; border-radius: 0; padding: max(12px, env(safe-area-inset-top)) 24px 0;
-    background:
-      radial-gradient(ellipse 92% 300px at 12% 0, #a457343b, transparent),
-      linear-gradient(180deg, #100b1b1a 0, #100b1b59 100px, #160f21 290px, transparent 100%),
-      var(--common-pattern) center -42px / auto no-repeat,
-      radial-gradient(ellipse at 85% 88%, #38213899, transparent 55%), var(--album-night);
-    color: inherit;
+  /* 頭の帯と、右上の戻る紙 */
+  & .gal-head {
+    position: relative; flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--u); margin: 0;
+    min-height: calc(var(--page-head) + var(--safe-t)); padding: var(--safe-t) 27% 0 4%;
+    background: var(--vt-band); border-bottom: calc(2 * var(--dot)) solid white;
   }
-  .gal-icon { flex: none; width: 34px; height: 34px; }
-  .gal-head { align-items: center; min-height: clamp(116px, 11%, 158px); margin: 0; }
-  .gal-head h2 {
-    color: var(--album-ink); font: 700 52px/1.14 "Suien Title Mincho", Georgia, serif;
-    letter-spacing: .095em; text-shadow: 0 2px 12px #140a18;
+  & .gal-head h2 { display: flex; align-items: center; gap: var(--u); min-width: 0; margin: 0; color: white; letter-spacing: 0; text-shadow: none; }
+  & .gal-head h2 b {
+    padding-left: .87em; background: var(--vt-smoke-mark) left center / .8em auto no-repeat;
+    font: italic 900 calc(3 * var(--u))/1 var(--vt-poster); letter-spacing: -.065em;
+    text-shadow: calc(2 * var(--dot)) calc(2 * var(--dot)) #9364f5; transform: skewX(-4deg) rotate(-3deg);
   }
-  .gal-head h2 small {
-    display: flex; align-items: center; gap: 14px; margin-top: 6px;
-    font: 700 22px/1.35 var(--font); letter-spacing: .22em; color: var(--album-gold);
+  & .gal-digest-book .gal-head h2 b { font-size: calc(2.6 * var(--u)); }
+  & .gal-head h2 :is(small, .gal-guest-count) { display: block; font: 700 var(--t-s)/1.3 var(--font); white-space: nowrap; }
+  & .gal-guest-count { color: var(--vt-gold); }
+  & .gal-close, & .gal-viewer-tools > [data-test="gallery-viewer-close"] {
+    position: absolute; isolation: isolate; right: 3%; top: var(--safe-t); display: flex; flex-flow: row nowrap; align-items: center; justify-content: center; gap: .4em; white-space: nowrap;
+    min-width: 0; min-height: calc(44 * var(--dot)); height: var(--page-head); margin: 0; padding: 0 1.3em; color: var(--vt-plum);
+    background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(calc(2 * var(--dot)) calc(3 * var(--dot)) #8552ef);
+    font: 700 max(calc(12 * var(--dot)), calc(1.34 * var(--u)))/1 var(--font); letter-spacing: .02em; cursor: pointer;
+    &::before { content: "←" / ""; }
+    &::after { content: ""; position: absolute; z-index: -1; inset: calc(50% - 1.2em) 0; background: var(--vt-paper); clip-path: polygon(8% 0, 100% 5%, 92% 100%, 0 94%); }
   }
-  .gal-head h2 small::after { content: ""; flex: 1; height: 18px; background: var(--title-filigree); }
-  .gal-close, .gal-characters, .gal-reset, .gal-viewer :is(.btn, button) {
-    display: inline-flex; gap: 8px; align-items: center; justify-content: center;
-    min-height: 88px; padding: 10px 20px; border-radius: 8px;
-    border: 1px solid var(--album-line); background: #191426cf;
-    color: var(--album-ink); font: 700 24px/1.4 var(--font); cursor: pointer;
+
+  /* 濃紫の帯に、選んだ所だけ黄の紙 */
+  & .gal-switch, & .gal-guest-book .gal-tabs, & .gal-digest-tabs {
+    flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 0; margin: 0; padding: 0 2%;
+    height: max(calc(48 * var(--dot)), calc(.066 * var(--stage-h))); overflow: clip visible;
+    background: linear-gradient(110deg, transparent 55%, #ffffff0a 55.2% 80%, transparent 80.2%), var(--index);
   }
-  .gal-close { padding-inline: 13px 19px; }
-  .gal-close .gal-icon, .gal-characters .gal-icon, .gal-viewer-nav .gal-icon { color: var(--album-gold); }
-  .gal-switch {
-    flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
-    margin: 0;
+  & .gal-digest-tabs { overflow: auto hidden; scrollbar-width: none; padding-block: calc(3 * var(--dot)) calc(5 * var(--dot)); }
+  & :is(.gal-switch button, .gal-guest-book .gal-tab, .gal-digest-tabs .gal-tab) {
+    position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: .5em; min-width: 0; min-height: 0; height: 100%;
+    padding: 0 .95em; border: 0; border-radius: 0; background: none; color: white; font: 700 var(--t-m)/1.2 var(--font); letter-spacing: 0; white-space: nowrap;
+    &[aria-pressed="true"] {
+      z-index: 1; color: var(--vt-plum); filter: drop-shadow(calc(-2 * var(--dot)) 0 white) drop-shadow(calc(2 * var(--dot)) 0 white) drop-shadow(var(--dot) calc(3 * var(--dot)) var(--vt-plum));
+    }
+    &[aria-pressed="true"]::before {
+      content: ""; position: absolute; z-index: -1; inset: -4% 1% -5%; background: linear-gradient(var(--vt-gold) calc(100% - 4 * var(--dot)), var(--vt-amber) 0); clip-path: var(--vt-tab);
+    }
   }
-  .gal-switch button {
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-    min-height: 88px; padding: 0; border: none; border-radius: 0; color: var(--album-dim);
-    background: none; font-size: 25px; font-weight: 700;
+  & .gal-switch button { font-size: var(--t-l); }
+  & .gal-guest-book .gal-tab { flex: none; padding: 0 .5em; font-size: max(calc(13 * var(--dot)), calc(1.45 * var(--u))); }
+  & .gal-digest-tabs .gal-tab[aria-pressed="true"]::before { inset: 0; }
+  & .gal-icon { flex: none; width: 1.5em; height: 1.5em; stroke-width: 2.2; }
+
+  /* 見出しと、黄の札 */
+  & .gal-heading, & .gal-award-section, & .gal-bonds-label, & .gal-digest-part h3 {
+    width: fit-content; margin: 0; padding: .16em 1.2em .18em .85em; border-radius: 0; color: white; background: var(--vt-bar); clip-path: var(--vt-cut);
+    font: 700 var(--t-l)/1.45 var(--font); letter-spacing: .04em;
   }
-  .gal-switch button[aria-pressed="true"] {
-    color: #ffe7ae; background: var(--title-selection); text-shadow: 0 1px 4px #060312;
+  & .gal-award-claim {
+    justify-self: stretch; min-height: calc(46 * var(--dot)); margin: 0; padding: .3em 1.2em; border: 0; border-radius: 0; color: var(--vt-plum);
+    background: linear-gradient(var(--vt-gold) calc(100% - 5 * var(--dot)), var(--vt-amber) 0); clip-path: var(--vt-slab); box-shadow: none; font: 700 var(--t-l)/1.35 var(--font);
+    &:disabled { color: #9a8bb0; background: #eee7f6; }
   }
-  .gal-collection {
-    flex: none; align-items: center; justify-content: space-between;
-    gap: 8px 18px; padding: 18px 0; font-size: 22px; color: var(--album-dim);
+  & :is(.gal-digest-back, .gal-reset) {
+    justify-self: center; min-height: calc(46 * var(--dot)); margin: 0; padding: .3em 1.6em; border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot));
+    color: var(--vt-plum); background: white; box-shadow: var(--lift); font: 700 var(--t-m)/1.35 var(--font);
   }
-  .gal-progress { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 10px; flex: 1 1 340px; }
-  .gal-rate, .gal-complete { color: var(--album-gold); font-size: 26px; }
-  .gal-progress span { text-align: right; }
-  .gal-meter {
-    grid-column: 1 / -1; height: 8px; border-radius: 8px;
-    background: var(--album-light) 0 0 / var(--rate) 100% no-repeat, #554456;
+
+  /* スクロールする紙面 */
+  & :is(.gal-grid, .gal-awards, .gal-digest-body) {
+    flex: 1 1 auto; min-height: 0; margin: 0; padding: calc(1.6 * var(--u)) var(--edge) calc(2 * var(--u) + var(--safe-b)); gap: calc(1.1 * var(--u));
+    overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
   }
-  .gal-characters { position: relative; margin: 0; max-height: none; padding-inline: 13px 18px; min-width: 192px; }
-  .gal-characters::after, .gal-grid summary::after {
-    content: ""; width: 12px; height: 12px; margin: 0 2px 6px 5px;
-    border: solid var(--album-gold); border-width: 0 3px 3px 0; transform: rotate(45deg);
+  & .gal-empty { grid-column: 1 / -1; margin: 0; padding: .55em .9em; border-left: calc(3 * var(--dot)) solid #9678d0; background: var(--wash); color: var(--dim); font-size: var(--t-m); }
+
+  /* ギャラリー: 集めた割合と、種類の札 */
+  & .gal-collection { flex: none; flex-wrap: nowrap; align-items: center; gap: calc(1.6 * var(--u)); padding: calc(1.3 * var(--u)) var(--edge) calc(1.1 * var(--u)); }
+  & .gal-progress { flex: 1; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: calc(.3 * var(--u)) var(--u); }
+  & .gal-rate { grid-column: 1 / -1; color: inherit; font: 700 var(--t-m)/1.2 var(--font); white-space: nowrap; }
+  & .gal-rate b { color: var(--vt-violet); font: italic 900 1.5em/1 var(--vt-poster); }
+  /* 件数は下の種類の札にも出るので、読み上げにだけ残す。 */
+  & .gal-progress span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  & .gal-meter { grid-column: 1 / -1; height: var(--u); transform: skewX(-14deg); background: linear-gradient(var(--vt-violet) 0 0) 0 0 / var(--rate) 100% no-repeat, #e3d8f5; }
+  & .gal-characters {
+    position: relative; flex: none; flex-wrap: nowrap; align-items: center; gap: .45em; min-height: calc(44 * var(--dot)); max-height: none; margin: 0; padding: 0 .9em; overflow: visible;
+    border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; box-shadow: var(--lift); color: inherit; font: 700 var(--t-m)/1.2 var(--font); cursor: pointer;
+    & .gal-icon { color: var(--vt-violet); }
+    & select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    &.filtered { color: var(--vt-violet); border-color: #a990db; background: var(--wash); }
   }
-  .gal-characters select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .gal-characters.filtered { border-color: var(--album-gold); color: var(--album-gold); }
-  .gal-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; padding: 0 0 18px; overflow: visible; }
-  .gal-tab {
-    border-radius: 8px; border-color: var(--album-line); padding: 8px 0;
-    min-height: 96px; font-size: 24px; font-weight: 700; line-height: 1.4;
-    color: var(--album-ink); background: #211829;
+  & :is(.gal-characters, .gal-grid summary, .gal-award-toggle)::after {
+    content: ""; flex: none; justify-self: center; width: calc(8 * var(--dot)); height: calc(8 * var(--dot)); margin: 0 calc(3 * var(--dot)) calc(5 * var(--dot)); transform: rotate(45deg);
+    border: solid var(--vt-violet); border-width: 0 calc(2 * var(--dot)) calc(2 * var(--dot)) 0;
   }
-  .gal-tab small { display: block; color: var(--album-dim); }
-  .gal-tab[aria-selected="true"] {
-    border-color: var(--album-gold); background: var(--title-bronze); color: #fff0c6;
-    box-shadow: inset 0 0 15px #eaa25633;
+  & details[open] > summary::after { transform: translateY(calc(4 * var(--dot))) rotate(225deg); }
+  & .gal-complete, & .gal-complete-notice { color: var(--vt-violet); font-weight: 700; }
+  & .gal-album-tabs { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(.55 * var(--u)); padding: 0 calc(var(--edge) + .3 * var(--u)) calc(.4 * var(--u)); overflow: visible; }
+  & .gal-album-tabs .gal-tab {
+    position: relative; isolation: isolate; min-height: calc(44 * var(--dot)); padding: .3em 0; border: 0; border-radius: 0; background: none; color: inherit; font: 700 max(calc(12 * var(--dot)), calc(1.4 * var(--u)))/1.25 var(--font);
+    &::before { content: ""; position: absolute; z-index: -1; inset: 0; transform: skewX(-9deg); border: var(--dot) solid var(--hairline); background: white; box-shadow: var(--lift); }
+    & small { display: block; color: var(--dim); font: 700 var(--t-s)/1.2 var(--font); }
+    &[aria-selected="true"] { color: white; & small { color: var(--vt-gold); } &::before { border-color: var(--vt-violet); background: var(--vt-violet); } }
   }
-  .gal-tab[aria-selected="true"] small { color: inherit; }
-  .gal-grid, .gal-awards {
-    /* 縦画面共通のスクロール位置表示は、札と重ならないよう右端の余白に出す。 */
-    gap: 16px; margin-right: -23px; padding: 4px 23px max(24px, env(safe-area-inset-bottom)) 0;
-    overscroll-behavior: contain; scrollbar-width: none;
+
+  /* 作品は、白いふちの写真 */
+  & .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; align-content: start; }
+  & .gal-cell {
+    display: flex; flex-direction: column; height: auto; aspect-ratio: auto; padding: calc(.55 * var(--u)) calc(.55 * var(--u)) 0; overflow: hidden;
+    border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; box-shadow: var(--lift); color: inherit;
   }
-  .gal-awards { padding-top: 20px; }
-  .gal-award-summary, .gal-award-section {
-    background: linear-gradient(105deg, #45302c, #211829 70%); border: 1px solid var(--album-line);
+  & .gal-cell:only-of-type { grid-column: 1 / -1; justify-self: center; }
+  & .gal-cell:only-of-type:not([data-kind="still"]) { width: 60%; }
+  & .gal-cell > :is(img, .gal-media-symbol, .gal-photo-thumb) { width: 100%; aspect-ratio: 16 / 9; height: auto; }
+  & .gal-cell:not([data-kind="still"]) > :is(img, .gal-media-symbol, .gal-photo-thumb:not(.gal-doodle-thumb)) { aspect-ratio: 3 / 4; }
+  & .gal-cell .gal-doodle-thumb { max-width: 79%; aspect-ratio: 640 / 1080; }
+  & .gal-media-symbol { display: grid; place-items: center; background: var(--wash); color: var(--dim); }
+  & .gal-caption { position: static; width: 100%; padding: .55em .2em .6em; background: none; color: inherit; font: 700 var(--t-s)/1.35 var(--font); overflow-wrap: anywhere; }
+  /* 空のアルバムには未解放の作品を使わず、街と喫茶店の写真を重ねる。1枚でもあれば説明ごと出さない。 */
+  & .gal-grid:has(.gal-cell) .gal-note { display: none; }
+  & .gal-note {
+    grid-column: 1 / -1; position: relative; display: grid; align-content: center; min-height: calc(10.5 * var(--u)); margin: 0; padding: 0 0 0 39%; color: inherit; font-size: var(--t-m); word-break: auto-phrase;
+    & span { display: block; color: var(--dim); font-size: var(--t-s); }
+    &::before, &::after {
+      content: ""; position: absolute; top: 50%; left: 2%; width: calc(9.2 * var(--u)); height: calc(7 * var(--u)); border: solid white; border-width: calc(.4 * var(--u)) calc(.4 * var(--u)) calc(1.2 * var(--u));
+      background: center / cover url("../img/backgrounds/bg_street_night.webp"); box-shadow: calc(2 * var(--dot)) calc(3 * var(--dot)) #2112364d; transform: translateY(-58%) rotate(-11deg);
+    }
+    &::after { left: 9%; transform: translateY(-42%) rotate(7deg); background-image: url("../img/backgrounds/bg_cafe_night.webp"); }
   }
-  .gal-award-summary strong, .gal-award-section { color: var(--album-gold); }
-  .gal-award { background: linear-gradient(110deg, #362130, #191323); }
-  .gal-award.locked { background: #17111fee; border-color: #f6ce8c38; }
-  .gal-award.locked :is(.gal-award-tier, .gal-award-cond) { color: var(--album-dim); }
-  .gal-award-tiers span, .gal-award-tier, .gal-award-cond, .gal-award-reward, .gal-award-claim-note { font-size: 24px; }
-  .gal-grid { align-items: start; }
-  .gal-cell {
-    display: flex; flex-direction: column; height: auto; aspect-ratio: auto;
-    border: 1px solid var(--album-line); border-radius: 12px;
-    background: linear-gradient(#100e1b 70%, #271e34); box-shadow: 0 6px 14px #06030b77;
+
+  /* 未解放のヒントとルート記録は、手帳の持ち物と同じ紫の帯 */
+  & .gal-grid .gal-heading { grid-column: 1 / -1; margin-top: calc(.5 * var(--u)); }
+  & :is(.gal-lock-group, .gal-route-records) { grid-column: 1 / -1; border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; box-shadow: var(--lift); }
+  & :is(.gal-lock-group, .gal-route-records) summary {
+    display: flex; align-items: center; gap: calc(1.2 * var(--u)); min-height: calc(5.6 * var(--u)); padding: 0 calc(1.2 * var(--u)); color: white; background: var(--vt-bar); list-style: none; cursor: pointer; font: 700 var(--t-l)/1.3 var(--font);
+    &::-webkit-details-marker { display: none; }
+    &::after { border-color: var(--vt-gold); }
   }
-  .gal-cell:only-of-type { grid-column: 1 / -1; justify-self: center; }
-  .gal-cell:only-of-type:not([data-kind="still"]) { width: 60%; }
-  .gal-cell > :is(img, .gal-media-symbol, .gal-photo-thumb) { width: 100%; aspect-ratio: 16 / 9; height: auto; }
-  .gal-cell:not([data-kind="still"]) > :is(img, .gal-media-symbol, .gal-photo-thumb:not(.gal-doodle-thumb)) { aspect-ratio: 3 / 4; }
-  .gal-cell .gal-doodle-thumb { max-width: 79%; aspect-ratio: 640 / 1080; }
-  .gal-caption {
-    position: relative; width: 100%; padding: 12px 8px; font-size: 23px; line-height: 1.4;
-    background: #241a30; color: var(--album-ink); overflow-wrap: anywhere;
+  & .gal-lock-art { display: grid; place-items: center; width: calc(3.8 * var(--u)); height: calc(3.8 * var(--u)); color: var(--vt-violet); background: white; box-shadow: calc(1 * var(--dot)) calc(2 * var(--dot)) #1a092f; rotate: -6deg; }
+  & .gal-lock-art .gal-icon { width: 78%; height: 78%; stroke-width: 1.7; }
+  & .gal-lock-label { flex: 1; }
+  & .gal-lock-count { padding: .2em .8em; color: var(--vt-plum); background: var(--vt-gold); clip-path: var(--vt-cut); font: 700 var(--t-s)/1.4 var(--font); }
+  & .gal-lock-group ul { list-style: none; margin: 0; padding: .3em calc(1.4 * var(--u)); }
+  & :is(.gal-lock-group li, .gal-route-record) { display: flex; justify-content: space-between; align-items: baseline; gap: var(--u); margin: 0; padding: .55em 0; font-size: var(--t-m); line-height: 1.5; }
+  & .gal-lock-group li b { color: var(--vt-violet); }
+  & .gal-lock-group li + li, & .gal-route-record + .gal-route-record { border-top: var(--dot) solid var(--hairline); }
+  & .gal-route-records summary { justify-content: space-between; min-height: calc(4.6 * var(--u)); }
+  & .gal-route-records .gal-route-record { flex-wrap: wrap; padding-inline: calc(1.4 * var(--u)); & p { margin: 0; color: var(--dim); font-size: var(--t-s); } }
+
+  /* 作品を開いた時は、絵のまわりだけ暗い紫 */
+  & .gal-viewer { color: white; background: radial-gradient(ellipse at 80% 0, #3a1c63, #120a22 62%); }
+  & .gal-viewer-tools {
+    position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--u); min-height: calc(var(--page-head) + var(--safe-t)); padding: var(--safe-t) 4% 0; background: var(--vt-band); border-bottom: calc(2 * var(--dot)) solid white; color: white;
+    & strong { flex: 1 1 100%; display: flex; align-items: center; min-height: var(--page-head); padding-right: 37%; color: white; font: 700 var(--t-l)/1.35 var(--font); }
+    & > :is(.btn, span):not([data-test="gallery-viewer-close"]) { margin-bottom: var(--u); }
   }
-  .gal-note, .gal-empty {
-    grid-column: 1 / -1; margin: 10px 0 0; padding: 15px;
-    color: var(--album-dim); font-size: 22px; text-align: center; line-height: 1.65;
+  & .gal-viewer-tools .btn:not([data-test="gallery-viewer-close"]) {
+    min-height: calc(44 * var(--dot)); padding: 0 .75em; border: 0; border-radius: 0; box-shadow: none; color: var(--vt-plum); background: var(--vt-gold); clip-path: var(--vt-cut); font: 700 var(--t-m)/1.2 var(--font);
+    &:disabled { color: #ffffff8c; background: #ffffff24; }
   }
-  /* 空のアルバムには未解放の作品を使わず、街と喫茶店の風景を重ねる。 */
-  .gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note {
-    position: relative; display: grid; align-content: center;
-    min-height: clamp(182px, calc(var(--stage-h) - 952px), 294px); padding: 8px 0 8px 245px;
-    margin: 0; text-align: left; font-size: 24px; color: var(--album-ink);
-    background: radial-gradient(ellipse at 20% 50%, #b85b652c, transparent 62%);
+  & .gal-viewer-content { touch-action: pan-y pinch-zoom; }
+  & .gal-viewer-nav {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0; padding: 0 0 var(--safe-b); border-top: calc(2 * var(--dot)) solid white; background: var(--index); color: var(--vt-gold); font: italic 900 var(--t-l)/1 var(--vt-poster);
+    &[hidden] { display: none; }
+    & button { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: max(calc(50 * var(--dot)), calc(.075 * var(--stage-h))); padding: 0; border: 0; border-radius: 0; background: none; color: white; font: 700 var(--t-m)/1 var(--font); cursor: pointer; }
+    & .gal-icon { color: var(--vt-gold); }
   }
-  :is(.gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note)::before,
-  :is(.gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note)::after {
-    content: ""; position: absolute; top: 50%; left: 24px; width: 143px; height: 110px;
-    border: solid #f3e7d2; border-width: 6px 6px 20px;
-    background: center / cover url("../img/backgrounds/bg_street_night.webp");
-    box-shadow: 0 8px 17px #03010899; transform: translateY(-59%) rotate(-13deg);
+
+  /* アワード: 左の紫に絵、右に名前と報酬 */
+  & .gal-awards { --award-bronze: #8d4a1c; --award-silver: #55617c; --award-gold: #8a6100; --award-platinum: #6a44b8; display: grid; align-content: start; }
+  & .gal-award-summary {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--u); padding: calc(1.2 * var(--u)) calc(1.35 * var(--u)); border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; color: inherit;
+    & strong { color: inherit; font: 700 var(--t-l)/1 var(--font); letter-spacing: 0; white-space: nowrap; & b { color: var(--vt-violet); font: italic 900 calc(3.1 * var(--u))/1 var(--vt-poster); } }
+    & .gal-award-claim { flex: 1 1 100%; }
   }
-  :is(.gal-empty, .gal-grid:not(:has(.gal-cell)) .gal-note)::after {
-    left: 65px; transform: translateY(-41%) rotate(9deg); background-image: url("../img/backgrounds/bg_cafe_night.webp");
+  & .gal-award-tiers { display: flex; flex-wrap: nowrap; gap: calc(1.1 * var(--u)); & span { gap: .25em; color: inherit; font: 700 var(--t-s)/1 var(--font); } & img { width: 1.6em; height: 1.6em; } }
+  & .gal-award-section { margin-top: calc(.5 * var(--u)); }
+  & .gal-award-list { grid-template-columns: minmax(0, 1fr); gap: calc(.8 * var(--u)); }
+  & .gal-award {
+    --mark: calc(6.3 * var(--u)); contain-intrinsic-size: auto calc(6.6 * var(--u)); padding: 0; border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); box-shadow: var(--lift);
+    background: linear-gradient(106deg, var(--vt-violet) var(--mark), white calc(var(--mark) + var(--dot)));
+    &.locked { background: linear-gradient(106deg, #a996cd var(--mark), #f7f2fd calc(var(--mark) + var(--dot))); }
   }
-  .gal-reset { grid-column: 1 / -1; justify-self: center; }
-  .gal-lock-group, .gal-route-records {
-    grid-column: 1 / -1; color: var(--album-ink);
-    background: linear-gradient(105deg, #31222c, #1b1424 68%);
-    border-block: 1px solid var(--album-line);
+  & .gal-award-toggle {
+    --award-art-size: calc(4.8 * var(--u)); grid-template-columns: var(--award-art-size) minmax(0, 1fr) auto; gap: var(--u); min-height: calc(6.4 * var(--u)); padding: calc(.6 * var(--u)) calc(1.1 * var(--u)) calc(.6 * var(--u)) calc(.7 * var(--u));
+    &::after { margin-top: 0; }
+    & > .gal-award-icon { width: var(--award-art-size); height: var(--award-art-size); }
+    & .gal-award-body { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15em .5em; padding-left: calc(.9 * var(--u)); }
   }
-  .gal-lock-group[open], .gal-route-records[open] {
-    background: linear-gradient(110deg, #402831, #1b1424 68%);
-    border-color: var(--album-gold);
+  & .gal-award-detail[open] > .gal-award-toggle { background: none; }
+  & .gal-award-name { color: inherit; font: 700 max(calc(14 * var(--dot)), calc(1.6 * var(--u)))/1.35 var(--font); }
+  & .gal-award-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .1em .9em; font: 700 var(--t-s)/1.45 var(--font); }
+  & .gal-award-tier { display: inline-flex; align-items: center; gap: .2em; color: var(--award-c); font: inherit; letter-spacing: 0; & img { width: 1.35em; height: 1.35em; object-fit: contain; } }
+  & .gal-award-reward { display: contents; color: inherit; font: inherit; }
+  & .gal-award-reward-item > :is(.gal-award-reward-icon, .hidane-icon, .shop-product-art) { width: 1.3em; height: 1.3em; vertical-align: -.28em; }
+  & .gal-award[data-stage="concealed"] .gal-award-reward { display: none; }
+  & .gal-award-state { padding: .2em .8em; background: var(--vt-gold); clip-path: var(--vt-cut); font: 700 var(--t-s)/1.4 var(--font); white-space: nowrap; }
+  & .gal-award-claimed { margin: 0; color: #27805f; font: 900 var(--t-l)/1 var(--font); &::before { content: none; } }
+  & .gal-award.locked :is(.gal-award-name, .gal-award-facts) { color: var(--dim); }
+  & .gal-award.locked .gal-award-tier { color: var(--award-c); }
+  & .award-art-secret { color: #ffffffa6; font-size: calc(2.2 * var(--u)); }
+  & .gal-award-detail-body { gap: calc(.9 * var(--u)); padding: calc(1 * var(--u)) calc(1.35 * var(--u)) calc(1.2 * var(--u)); border-top: var(--dot) solid var(--hairline); background: white; }
+  & .gal-award-cond, & .gal-award.locked .gal-award-cond { color: inherit; font-size: var(--t-m); line-height: 1.6; word-break: auto-phrase; }
+  & .gal-award-claim-note { margin: 0; color: var(--dim); font-size: var(--t-s); }
+
+  /* 常連図鑑: 顔を3人ずつ */
+  & .gal-guest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(.9 * var(--u)); }
+  & .gal-guest-card {
+    gap: calc(.5 * var(--u)); min-height: calc(11.2 * var(--u)); padding: calc(1 * var(--u)) calc(.3 * var(--u)) calc(.7 * var(--u)); border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); box-shadow: var(--lift);
+    background: linear-gradient(172deg, var(--vt-violet) 41%, white 41.4%);
+    & img, & .gal-guest-placeholder { width: calc(7.2 * var(--u)); background: #f3e9d6; box-shadow: 0 0 0 calc(.18 * var(--u)) white; }
+    & b { font: 700 var(--t-s)/1.3 var(--font); }
+    &[data-seen="false"] { align-content: center; background: #f4eefb; box-shadow: none; }
+    & .gal-guest-placeholder { color: #a996cd; background: white; box-shadow: none; font: italic 900 calc(3 * var(--u))/1 var(--vt-poster); }
   }
-  :is(.gal-route-records, .gal-lock-group) summary {
-    display: flex; align-items: center; gap: 20px; min-height: clamp(128px, calc(var(--stage-h) * .119), 164px);
-    padding: 14px 24px; cursor: pointer; list-style: none; font-size: 26px;
+
+  /* 交流の記録: 手帳の人間関係と同じ、左が紫の札 */
+  & .gal-digest-list { gap: calc(.8 * var(--u)); }
+  & .gal-digest-row {
+    grid-template-columns: calc(4.6 * var(--u)) minmax(0, 1fr) auto; gap: calc(1.7 * var(--u)); min-height: calc(6.2 * var(--u)); padding: calc(.7 * var(--u)) calc(1.2 * var(--u)) calc(.7 * var(--u)) calc(.9 * var(--u)); color: inherit;
+    border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); box-shadow: var(--lift); background: linear-gradient(106deg, var(--vt-violet) calc(6.3 * var(--u)), white calc(6.3 * var(--u) + var(--dot)));
   }
-  summary::-webkit-details-marker { display: none; }
-  .gal-grid details[open] > summary::after { transform: translateY(6px) rotate(225deg); }
-  .gal-lock-art {
-    display: grid; place-items: center; width: 84px; height: 84px; color: var(--album-gold);
-    background: radial-gradient(closest-side, color-mix(in srgb, currentColor 15%, transparent), transparent);
+  & .gal-digest-row.is-head { grid-template-columns: calc(4.6 * var(--u)) minmax(0, 1fr); padding: calc(.7 * var(--u)) calc(1.2 * var(--u)); border: 0; color: white; background: var(--vt-bar); }
+  & .gal-digest-face { width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); background: #f3e9d6; box-shadow: 0 0 0 calc(.18 * var(--u)) white; }
+  & .gal-digest-face.ph { color: var(--vt-violet); font: 700 var(--t-l)/1 var(--font); }
+  & .gal-digest-title { color: inherit; font: 700 var(--t-l)/1.35 var(--font); }
+  & .gal-digest-meta small { color: var(--dim); font: 500 var(--t-s)/1.4 var(--font); }
+  & .is-head .gal-digest-meta small { color: #e4d8f6; }
+  & .gal-digest-latest { padding: .2em .9em; border-radius: 0; color: var(--vt-plum); background: var(--vt-gold); clip-path: var(--vt-cut); font: 700 var(--t-s)/1.4 var(--font); }
+  & .gal-digest-detail { gap: calc(1.4 * var(--u)); }
+  /* 見出しの札は紙の上端に半分重ねる。余白は紙の側に持たせ、文の高さは文だけにする。 */
+  & .gal-digest-part { margin-top: calc(1.5 * var(--u)); padding: 0 var(--u) calc(.9 * var(--u)); border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; }
+  & .gal-digest-part h3 { position: relative; margin: calc(-1.5 * var(--u)) 0 calc(.55 * var(--u)) calc(-1 * var(--u) - var(--dot)); font-size: var(--t-m); }
+  & .gal-digest-part p, & .gal-bonds-parts dd { margin: 0; color: inherit; font: 500 max(calc(14 * var(--dot)), calc(1.58 * var(--u)))/1.6 var(--font); }
+  & .gal-digest-back { margin-top: calc(.4 * var(--u)); }
+
+  /* タイトルから見る、前回の1件と好感度 */
+  & .gal-bonds .gal-digest-body { display: grid; align-content: start; }
+  & .gal-bonds .gal-bonds-label { margin-bottom: calc(.8 * var(--u)); }
+  & .gal-bonds-last { padding: 0; border: 0; border-radius: 0; background: none; }
+  & .gal-bonds-parts { padding: var(--u); border: var(--dot) solid var(--hairline); border-top: 0; background: white; box-shadow: var(--lift); }
+  & .gal-bonds-parts dt { color: var(--vt-violet); font: 700 var(--t-s)/1.5 var(--font); }
+  & .gal-bonds-parts dd:not(:last-child) { margin-bottom: calc(.6 * var(--u)); }
+  & .gal-bonds-list { gap: calc(.8 * var(--u)); }
+  & .gal-bonds-person {
+    grid-template-columns: calc(3.6 * var(--u)) minmax(0, 1fr); column-gap: calc(1.5 * var(--u)); padding: calc(.6 * var(--u)) calc(.7 * var(--u)); border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); box-shadow: var(--lift);
+    background: linear-gradient(106deg, var(--vt-violet) calc(4.8 * var(--u)), white calc(4.8 * var(--u) + var(--dot)));
+    & .gal-digest-face { width: calc(3.6 * var(--u)); height: calc(3.6 * var(--u)); }
   }
-  .gal-lock-art .gal-icon { width: 66px; height: 66px; stroke-width: 1.4; filter: drop-shadow(0 2px 3px #0c0418); }
-  .gal-lock-group:is([data-kind="cheki"], [data-kind="purikura"]) .gal-lock-art { transform: rotate(-9deg); }
-  .gal-lock-label { display: grid; gap: 5px; }
-  .gal-lock-label strong { font-size: 28px; letter-spacing: .055em; }
-  .gal-lock-label small, .gal-lock-count { font-size: 23px; color: var(--album-dim); }
-  .gal-lock-count { color: var(--album-gold); margin-left: auto; }
-  .gal-lock-group ul { list-style: none; margin: 0 24px 14px; padding: 0; border-top: 1px solid #ffffff24; }
-  .gal-lock-group li, .gal-route-record {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
-    padding: 14px 8px; font-size: 23px;
-  }
-  .gal-lock-group li + li, .gal-route-record { border-top: 1px solid #ffffff17; }
-  .gal-lock-group li b { color: var(--album-gold); }
-  .gal-route-records summary { min-height: 80px; justify-content: space-between; }
-  .gal-route-record { flex-wrap: wrap; margin-inline: 22px; }
-  .gal-route-record p { margin: 0; color: var(--album-dim); }
-  .gal-viewer { color: var(--album-ink); background: radial-gradient(ellipse at top right, #2e1b36, #0c0913 65%); }
-  .gal-viewer-tools, .gal-viewer-nav {
-    display: flex; align-items: center; gap: 14px; padding: 20px; background: #191224c9;
-    border-bottom: 1px solid var(--album-line); color: inherit; font-size: 24px;
-  }
-  .gal-viewer-tools { padding-top: max(24px, env(safe-area-inset-top)); }
-  .gal-viewer-tools strong { flex: 1 1 250px; font-size: 27px; color: var(--album-ink); }
-  .gal-viewer-tools:has(> :nth-child(3)) strong { flex-basis: 100%; }
-  .gal-viewer-nav {
-    padding-bottom: max(24px, env(safe-area-inset-bottom)); border: solid var(--album-line);
-    border-width: 1px 0 0; justify-content: space-between; color: var(--album-gold);
-  }
-  .gal-viewer-nav[hidden] { display: none; }
-  .gal-viewer-nav button { min-height: 88px; }
-  .gal-viewer-content { touch-action: pan-y pinch-zoom; }
-  :is(button, summary):focus-visible, .gal-characters:focus-within { outline: 4px solid #ffdfa2; outline-offset: -4px; }
-  :is(button:not(:disabled), summary):active { filter: brightness(1.2); }
+  & .gal-bonds-name { color: inherit; font: 700 var(--t-m)/1.3 var(--font); }
+  & .gal-bonds-hearts { color: #b7a6cc; font-size: var(--t-m); & i.on { color: var(--vt-heart); } &.is-lover i.on { color: var(--vt-amber); text-shadow: 0 calc(1.5 * var(--dot)) #b4561a; } }
 }
 
 #stage[data-portrait-scene] :is(.ri-panel,.rn-panel) { width: calc(100% - 32px); max-height: calc(100% - 48px); overflow: auto; }
