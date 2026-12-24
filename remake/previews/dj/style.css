@@ -1,6 +1,6 @@
 /* SEAM. One upright booth, even in a wide window. All dimensions follow the booth,
    including the compact game frame and the full-size standalone page. */
-@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Medium.woff2") format("woff2");font-weight:100 599;font-display:swap}
+@font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");font-weight:100 599;font-display:swap}
 @font-face{font-family:"Suien Gothic";src:url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");font-weight:600 900;font-display:swap}
 :root {
   color-scheme:dark; color:#f5f5ff; background:#08070c;

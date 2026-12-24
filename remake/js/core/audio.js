@@ -2294,14 +2294,17 @@ async function fetchPacked(url) {
   } finally { globalThis.clearTimeout?.(timer); }
 }
 
+async function afterSceneArt(ms) {
+  if (!line) return;
+  await new Promise(resolve => setTimeout(resolve, 100)); // 場面は曲を頼んだ直後に絵を頼む。順番はその後に見る
+  await line.lineFree(ms, { music: true });
+}
+
 function bgmSource(url) {
   if (!url.endsWith(".bgm")) return Promise.resolve(url);
   if (!packedSources.has(url)) {
     const source = (async () => {
-      if (line) {
-        await new Promise(resolve => setTimeout(resolve, 100)); // 場面は曲を頼んだ直後に絵を頼む。順番はその後に見る
-        await line.lineFree(BGM_LINE_WAIT_MS, { music: true });
-      }
+      await afterSceneArt(BGM_LINE_WAIT_MS);
       const received = fetchPacked(url);
       line?.needNow(received, { music: true });
       const audio = await decryptPackedAudio(await received);
@@ -2414,7 +2417,9 @@ export function preloadBgm(key) {
     entry.audio.addEventListener("canplay", loadedTrack);
     entry.audio.addEventListener("error", failedTrack);
     const timer = setTimeout(failedTrack, 8000); // 通信・復号・メディア準備の合計上限
-    bgmSource(url).then(source => {
+    // MP3も場面の絵と書体の後に取り始める（1曲1〜4MBを、ブラウザが先の方まで一度に読むため。#6012）。待つのは上の8秒に収まる間だけ。
+    const turn = key === "title" || !line || url.endsWith(".bgm") ? null : afterSceneArt(5000);
+    (turn ? turn.then(() => bgmSource(url)) : bgmSource(url)).then(source => {
       if (settled) return; // タイムアウト/破棄後の遅い完了を再生へ持ち越さない。
       packedInUse.add(source);
       entry.audio.src = source;
@@ -2486,7 +2491,9 @@ export function playBgm(key, { resumeFading = false } = {}) {
       synthStop = startSynth(SYNTH_FALLBACK[key]);
       return; // 音源を待っている間に、20秒のカウントだけ進ませない。
     }
-    const a = prepared?.audio || (packed ? new Audio() : new Audio(url));
+    // MP3も、いま要る絵が届いてから取り始める。取り始めると、ブラウザが先の方まで一度に読み、絵と回線を分け合う（#6012）。
+    const turn = !prepared && !packed && line && !["title", "bgm_continue_urgent"].includes(key) ? afterSceneArt(BGM_LINE_WAIT_MS) : null;
+    const a = prepared?.audio || (packed || turn ? new Audio() : new Audio(url));
     a.preload = "auto";
     a.muted = bgmSilences > 0;
     a.loop = key !== "bgm_staff_roll";
@@ -2552,6 +2559,12 @@ export function playBgm(key, { resumeFading = false } = {}) {
         if (SYNTH_FALLBACK[key]) synthStop = startSynth(SYNTH_FALLBACK[key]);
         console.warn("[BGM] Could not load game audio", key, error);
       });
+    } else if (turn) {
+      turn.then(() => {
+        if (currentEl !== a) return;
+        a.src = url;
+        start();
+      });
     } else start();
   } else if (SYNTH_FALLBACK[key]) {
     synthStop = startSynth(SYNTH_FALLBACK[key]);
@@ -2611,7 +2624,8 @@ export function stopBgm(fadeSec = 0.8, { cancelDownload = false } = {}) {
       a.pause();
       releasePacked(a.src);
       // pause() alone can keep downloading a multi-MB track during the next scene.
-      if (cancelDownload && a.networkState === a.NETWORK_LOADING && a.src && !a.src.startsWith("blob:")) {
+      // The title track (4.5MB) is never needed by the scene that follows it.
+      if ((cancelDownload || key === "title") && a.networkState === 2 /* NETWORK_LOADING */ && a.src && !a.src.startsWith("blob:")) {
         a.removeAttribute("src");
         a.load();
       }
