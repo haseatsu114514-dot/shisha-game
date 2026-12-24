@@ -48,20 +48,24 @@ export function voteBroadcast(rival, match) {
         // 最後の投票先と勝者が違う場合や、同票のときに片方だけ光らせない。
         dialog.dataset.pick = side;
         const headline = runoff ? "同票" : won ? "勝利" : "敗北";
-        const caption = runoff ? "決選ルーレットへ" : (won ? "はじめ" : rival.name) + "の勝ち";
+        const tally = (id, votes) => el("div", { role: "img", "aria-label": name(id) + " " + votes + "票" }, [
+          el("b", String(votes)), el("span", name(id)),
+        ]);
         const banner = el("div.sv-verdict", { dataset: { side }, role: "status" }, [
           el("div.sv-cuts", { "aria-hidden": "true" }, cuts),
           el("div.sv-call", [
             el("strong", headline),
-            el("div", [el("b", String(playerVotes)), " − ", el("b", String(rivalVotes))]),
-            el("span", caption),
+            el("div.sv-vote-total", [
+              tally("hajime", playerVotes), el("i", { "aria-hidden": "true" }), tally(rival.id, rivalVotes),
+            ]),
           ]),
         ]);
-        comment.hidden = true;
-        stage.append(banner);
+        // 途中経過はここでしまい、顔と同じ左右に最終票だけを出す。下の操作札は動かさない。
+        dialog.querySelector(".ballot-board").hidden = true;
+        stage.replaceChildren(banner);
         if (!runoff && won) SE.crowd(1.25);
         else SE.whoosh();
-        return { label: runoff ? "決選へ" : "講評へ", duration: 1550 };
+        return { label: runoff ? "決選ルーレットへ" : "講評へ", duration: 1550 };
       },
     };
   };
