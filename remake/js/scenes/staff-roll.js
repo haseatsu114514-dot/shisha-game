@@ -22,7 +22,7 @@ export const STAFF_ROLL_TITLE = "水煙前線 -EN:CODE-";
 export const STAFF_CREDITS = Object.freeze([
   { role: "企画・監督", name: "あつき" },
   { role: "シナリオ", name: "あつき" },
-  { role: "キャラクターデザイン", name: "あつき" },
+  { role: "キャラクター原案", name: "あつき" },
   { role: "グラフィック", name: "あつき" },
   { role: "選曲・サウンド", name: "あつき" },
   { role: "演出", name: "あつき" },
