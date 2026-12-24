@@ -128,10 +128,10 @@
   inset: 0;
   z-index: 2;
   display: grid;
-  grid-template: minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr));
-  gap: max(9px, 2cqh) 2cqw;
+  grid-template: minmax(0, 1fr) auto / minmax(0,1fr) auto minmax(0,1fr);
+  gap: max(8px, 1.6cqh) 1.4cqw;
   padding: max(env(safe-area-inset-top), 2cqh) 2cqw max(env(safe-area-inset-bottom), 2cqh);
-  background: #130920;
+  background: var(--screentone), #190d2b;
 }
 .sv-print-frame {
   grid-column: 1 / -1;
@@ -149,9 +149,42 @@
 }
 .sv-print-frame[data-detail] canvas { width: 160cqw; height: 160cqw; }
 .sv-print-frame:focus-visible { outline: 2px solid var(--foil); }
-#versus .sv-card-zoom .sv-back { grid-area: 2 / 1; }
-#versus .sv-card-zoom .sv-go { display: flex; align-items: center; justify-content: center; gap: .4em; }
+#versus .sv-card-zoom .sv-back {
+  grid-column: 1;
+  grid-row: -2;
+  background: #371866;
+  color: white;
+  border-color: #a67bf0 #613998 #613998;
+}
+#versus .sv-card-zoom .sv-go {
+  grid-column: 3;
+  grid-row: -2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25em;
+  font-size: max(14px, 4.2cqw);
+  letter-spacing: 0;
+}
 #versus .sv-card-zoom .sv-go::after { content: none; }
+#versus .sv-card-zoom [hidden] { display: none; }
+#versus .sv-locator {
+  position: relative;
+  grid-area: 2 / 2;
+  width: max(44px, min(8cqh,16cqw));
+  aspect-ratio: 1;
+  cursor: crosshair;
+  overflow: hidden;
+  outline: 1px solid var(--foil);
+}
+.sv-locator canvas { display: block; width: 100%; }
+.sv-locator i {
+  position: absolute;
+  outline: 2px solid var(--foil);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 90px #0e032cca;
+}
+#versus .sv-locator:focus-visible { outline: 3px solid white; outline-offset: 1px; }
 .sv-designs, .sv-export, .sv-card-tools {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -467,12 +500,12 @@
 @container versus (height < 560px) and (aspect-ratio > 5/8) {
   .sv-album { flex-direction: row; margin: 3px -2cqw 6px; gap: 11px; }
   .sv-preview { margin: 0; }
-  .sv-editions, .sv-designs { display: flex; flex-direction: column; gap: 2px; }
+  .sv-editions, .sv-editions .sv-designs { display: flex; flex-direction: column; gap: 2px; }
   .sv-editions { align-self: center; width: max(49px, 16cqw); }
-  .sv-designs, #versus .sv-enlarge { width: 100%; }
+  .sv-editions .sv-designs, #versus .sv-enlarge { width: 100%; }
 }
 @container versus (height < 560px) {
-  #versus .sv-card .sv-designs button { flex-direction: column; width: 100%; font-size: 12px; gap: .1em; }
+  #versus .sv-editions .sv-designs button { flex-direction: column; width: 100%; font-size: 12px; gap: .1em; }
   #versus .sv-card h1 { font-size: min(8.8cqw, 5.9cqh); }
   .sv-card h1 img { width: 1.6em; }
   #versus .sv-earned { font-size: max(11px, 4cqw); }
@@ -490,6 +523,30 @@
     gap: .1em;
   }
   #versus .sv-export .sv-copy { grid-column: auto; }
+}
+/* 全体を表示している間だけ絵柄を差し替える。小さい画面でも印刷面積を減らさない。 */
+.sv-card-zoom .sv-designs {
+  grid-area: 2 / 2;
+  align-self: center;
+  grid-template-columns: repeat(3, max(44px, 16cqw));
+  gap: .7cqw;
+}
+#versus .sv-card-zoom .sv-designs button { font-size: max(13px,3.9cqw); }
+.sv-card-zoom .sv-designs i { display: none; }
+@container versus (width < 302px) {
+  #versus .sv-card-zoom .sv-go span { display: none; }
+}
+@container versus (aspect-ratio < 7/10) and (height >= 540px) {
+  .sv-card-zoom:has(.sv-designs:not([hidden])) {
+    grid-template-rows: minmax(0,1fr) auto auto;
+    grid-template-columns: 1fr 0 1fr;
+  }
+  .sv-card-zoom .sv-designs {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1cqw;
+  }
+  .sv-card-zoom .sv-designs i { display: block; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sv-card h1 { animation: sv-stamp .34s ease-out; }

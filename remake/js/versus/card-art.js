@@ -28,7 +28,9 @@ function silhouette(portrait) {
   return shadow;
 }
 
-export async function prepareCard(defeated, rows) {
+export async function prepareCard(defeated, rows, earned) {
+  // 本文用のフォントは文字範囲ごとに別ファイル。称号の漢字と数字も最初の印刷に間に合わせる。
+  const letters = ["水煙VS 全員撃破 勝利の一台 はじめ 0123456789g", earned, ...rows.map(row => row.name)].join(" ");
   // 本編と同じ商品の切り抜きを使う。5種以上の二段組では、箱の代わりに文字の幅を確保。
   const [boxes, portraits, rivals, logo, face] = await Promise.all([
     Promise.all((rows.length <= 4 ? rows : []).map(async row => {
@@ -50,7 +52,7 @@ export async function prepareCard(defeated, rows) {
     loadImage("img/ui/versus/logo.svg", { timeoutMs: 4000 }).catch(() => null),
     loadImage("img/ui/face_icons/new/face_hajime.webp", { timeoutMs: 4000 }).catch(() => null),
     Promise.race([
-      document.fonts?.load('900 52px "Suien Gothic"', "水煙VS").catch(() => {}),
+      document.fonts?.load('900 52px "Suien Gothic"', letters).catch(() => {}),
       new Promise(resolve => setTimeout(resolve, 4000)),
     ]),
   ]);
