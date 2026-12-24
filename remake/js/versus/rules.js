@@ -14,11 +14,12 @@ const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
 const guests = MOB_ART.tonari;
 
 // いつもの味派、腕だけで決める人、店主と違う味を待つ人の順。最後の人が会話にも登場する。
-function shop({ weakness, judges, ...rival }) {
+function shop({ weakness, judges, chatter, ...rival }) {
   return {
     ...rival, weakness,
     judges: judges.map(([guest, preference, win, lose, hit], seat) => ({
       ...guest, preference, win, lose, hit, color: COLORS[seat],
+      comment: seat === 2 ? rival.hint : chatter[seat],
       flavor: seat === 2 ? weakness : null, threshold: [8, 0, 4][seat],
     })),
   };
@@ -28,6 +29,7 @@ export const RIVALS = [
   shop({
     id: "naru", name: "なる", shop: "KEMURIYA", bg: "kemurikusa",
     weakness: "mint", reward: "vanilla",
+    chatter: ["なるさんの勝負？　ここ、最前列だよね？", "今日は定時で上がって正解だったな。"],
     hint: "甘いのは毎日吸ってる。たまには、スーッとしたい",
     judges: [
       [guests["friends-b"][0], "いつもの甘さ", "甘くないのに、また吸いたくなる。", "やっぱり、いつもの甘いのが好き。"],
@@ -38,6 +40,7 @@ export const RIVALS = [
   shop({
     id: "ageha", name: "あげは", shop: "MELTY PUFF", bg: "bg_ageha_shop",
     weakness: "vanilla", reward: "white_gummy_bear",
+    chatter: ["あげはちゃん、もう勝った顔してる！", "勝負の話はね、負けた方から聞くんだ。"],
     hint: "フルーツにさ、アイスのせたくない？",
     judges: [
       [guests["walkers-a"][0], "いつものフルーツ", "いつもと違うのに、負けた気分。", "やっぱり、ここのフルーツが好き。"],
@@ -48,6 +51,7 @@ export const RIVALS = [
   shop({
     id: "adam", name: "アダム", shop: "EDEN", bg: "bg_eden_shop",
     weakness: "white_gummy_bear", reward: "double_apple",
+    chatter: ["店長が笑ったら教えて。見逃しそうで。", "今の、笑ったうちに入る？"],
     hint: "りんご以外も吸いたいです。南国の果物とか……",
     judges: [
       [guests.elder[1], "いつものりんご", "りんごじゃないのに、いいの？ いいわね。", "ここへ来たら、りんごでしょう。"],
@@ -58,6 +62,7 @@ export const RIVALS = [
   shop({
     id: "minto", name: "みんと", shop: "PEPPERMINT", bg: "peppermint",
     weakness: "double_apple", reward: "mint",
+    chatter: ["手、振ってくれた！　今の私だよね？", "今のは私にだと思うがね。"],
     hint: "涼しいのもいいが、今日は濃いのが吸いたい",
     judges: [
       [guests.first[0], "いつもの涼しさ", "涼しくないのに、目が覚めた。", "やっぱり、いつもの涼しいのがいい。"],

@@ -208,7 +208,7 @@ for (const routeVersion of [1, 3]) {
 
 // 水煙VSの一台勝負は本編の保存と独立。敗戦、再開、全順路、博士戦と周回の境目を通す。
 {
-  const { RIVALS, FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
+  const { FLAVORS, RIVALS, FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
     level, stats, strength, nextOpponent, judge, assistLevel } = await import("../js/versus/rules.js");
   const before = localStorage.getItem(core.SAVE_KEY);
   const cup = (score, mix) => ({ score, mix });
@@ -255,6 +255,10 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(judge(RIVALS[1], assisted, cup(65, plain)), judge(RIVALS[1], unassisted, cup(65, plain)));
 
   for (const rival of RIVALS) {
+    const comments = rival.judges.map(guest => guest.comment);
+    assert.equal(new Set(comments).size, 3);
+    assert(comments.every(line => line && !line.includes(FLAVORS[rival.weakness])));
+    assert.equal(comments.filter(line => line === rival.hint).length, 1);
     const won = completeMatch(lost, rival, true, plain);
     assert.equal(won.xp, 160);
     assert.equal(nextOpponent(won), RIVALS.find(r => r !== rival));
