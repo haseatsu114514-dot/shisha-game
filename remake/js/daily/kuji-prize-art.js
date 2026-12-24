@@ -2,8 +2,7 @@
 // 絵が無い景品（小物・絵が未制作の台）は、賞の色のリボンを掛けた箱（景品の包み）にする。
 import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
-import { equipmentFinish } from "../craft/equipment-style.js";
-import { equipmentArtwork, flavorPackageArt } from "./shop.js";
+import { equipmentArtFilter, equipmentArtwork, flavorPackageArt } from "./shop.js";
 import { shopEl, shopCrop } from "./shop-elements.js";
 import { generatedFlavorArt } from "./shop-product-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
@@ -120,7 +119,7 @@ export function prizeArt(prize, size = 220, sheet = false) {
     const item = DB.equipById?.[prize.equipId || prize.coalId];
     const art = COAL_BOX_ART[prize.equipId] || equipmentArtwork(item);
     if (!art) return giftBox(make);
-    const finish = equipmentFinish(item);
+    const finish = equipmentArtFilter(item);
     if (sheet) return shopCrop("span.kj-art-img", art, size, { filter: finish, fallback: () => giftBox(make) });
     const frame = windowImg(art.url, art.box, art.size, size);
     if (finish) frame.style.filter = finish;

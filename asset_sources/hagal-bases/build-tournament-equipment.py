@@ -65,30 +65,45 @@ def band(name, radius, z, thickness, height, group, mat):
     )
 
 
-def shop_finish(key, name, source_name, gold, blue):
+def crown_mark(group, trim):
+    for outline, width in hmd["CROWN_EMBLEM"]:
+        curve = bpy.data.curves.new("冠の刻印", "CURVE")
+        curve.dimensions = "3D"
+        curve.bevel_depth, curve.bevel_resolution = width, 3
+        line = curve.splines.new("POLY")
+        line.points.add(len(outline) - 1)
+        for point, (x, z) in zip(line.points, outline):
+            angle = hmd["TANUKI_FRONT"] + x / 4.56
+            point.co = (3.83 * math.cos(angle), 3.83 * math.sin(angle), 3.19 + z, 1)
+        curve.materials.append(trim)
+        group.objects.link(bpy.data.objects.new("冠の刻印", curve))
+
+
+def shop_finish(key, name, source_name, metal, trim):
     if name in bpy.data.scenes:
         return bpy.data.scenes[name]
     base = bpy.data.scenes[source_name]
+    sleeve = source_name.startswith("08 ")
     scene = studio(
         name,
-        (1.64, 0, 2.83) if key == "winkwink_hagal" else (0.68, 0, 1.49),
+        (1.64, 0, 2.83) if sleeve else (0.68, 0, 1.49),
         base.camera.data.ortho_scale,
-        0.57 if key == "winkwink_hagal" else 0.78,
+        0.57 if sleeve else 0.78,
     )
     group = part_group(scene, name + "・部品")
     for original in base.collection.children[0].objects:
+        if key == "crown_lid" and original.name.startswith("たぬき印"):
+            continue
         obj = original.copy()
         group.objects.link(obj)
         if obj.active_material.node_tree.nodes.get("Principled BSDF").inputs["Metallic"].default_value > 0.5:
             obj.material_slots[0].link = "OBJECT"
-            obj.material_slots[0].material = (
-                gold if key == "winkwink_hagal" or "プレート" in original.name else blue
-            )
-    enamel = material("七宝｜夜藍", (0.024, 0.068, 0.101), 0.73, 0.26, 0)
+            obj.material_slots[0].material = trim if "プレート" in original.name else metal
     if key == "winkwink_hagal":
+        enamel = material("七宝｜夜藍", (0.024, 0.068, 0.101), 0.73, 0.26, 0)
         band("紺七宝の帯", 3.833, 0.57, 0.045, 0.34, group, enamel)
         for z in (0.53, 0.92):
-            band("帯の金線", 3.848, z, 0.06, 0.055, group, gold)
+            band("帯の金線", 3.848, z, 0.06, 0.055, group, trim)
         for i in range(16):
             a = i * TAU / 16
             tile = hmd["rounded_block"](
@@ -97,13 +112,33 @@ def shop_finish(key, name, source_name, gold, blue):
                 (0.04, 0.19, 0.19),
                 0.021,
                 group,
-                gold,
+                trim,
             )
             tile.rotation_euler = (math.pi / 4, 0, a)
+    elif key == "crown_lid":
+        crown_mark(group, trim)
+        for z in (.55, .76):
+            band("金環", 3.84, z, .055, .07, group, trim)
     else:
-        band("下胴の金縁", 3.744, 0.62, 0.12, 0.095, group, gold)
-        band("蓋の金縁", 3.636, 2.12, 0.06, 0.073, group, gold)
+        band("下胴の縁", 3.744, 0.62, 0.12, 0.095, group, trim)
+        band("蓋の縁", 3.636, 2.12, 0.06, 0.073, group, trim)
     return scene
+
+
+def hmd_finishes(gold, steel):
+    blue = material("群青の陽極酸化仕上げ", (0.11, 0.24, 0.34), 0.81, 0.265, 0.002)
+    brass = material("金環の黄銅", (.78, .38, .075), .91, .265, .001)
+    rim = material("金環の磨き縁", (.98, .76, .37), .87, .21, .001)
+    jade = material("極光の青緑", (.048, .42, .44), .78, .31, .002)
+    satin = material("試作機の梨地", (.63, .72, .84), .74, .35, .002)
+    for key, name, base, metal, trim in (
+        ("winkwink_hagal", "14 ビッグタヌキッシュ｜金七宝", "08 タヌキッシュ｜単体", gold, gold),
+        ("lotos_plus", "15 ロートスプラス｜群青金縁", "10 ロートス｜単体", blue, gold),
+        ("crown_lid", "19 金環リッド", "08 タヌキッシュ｜単体", brass, rim),
+        ("aurora_lotos", "20 極光ロートス", "10 ロートス｜単体", jade, steel),
+        ("dr_kemuri_proto_hmd", "21 博士の試作HMD", "10 ロートス｜単体", satin, steel),
+    ):
+        yield key, shop_finish(key, name, base, metal, trim)
 
 
 def clear_glass():
@@ -505,15 +540,9 @@ def starter_silicone():
 def main(out):
     out.mkdir(parents=True, exist_ok=True)
     gold = material("大会の金象嵌", (0.70, 0.39, 0.095), 0.88, 0.29, 0.001)
-    blue = material("群青の陽極酸化仕上げ", (0.11, 0.24, 0.34), 0.81, 0.265, 0.002)
     steel = material("大会台の磨き銀", (0.67, 0.69, 0.71), 0.94, 0.285, 0.001)
     starter_silicone()
-    jobs = []
-    for key, name, base in (
-        ("winkwink_hagal", "14 ビッグタヌキッシュ｜金七宝", "08 タヌキッシュ｜単体"),
-        ("lotos_plus", "15 ロートスプラス｜群青金縁", "10 ロートス｜単体"),
-    ):
-        jobs.append((key, shop_finish(key, name, base, gold, blue)))
+    jobs = list(hmd_finishes(gold, steel))
     stand_name = "16 大会公式モデル"
     if stand_name in bpy.data.scenes:
         stand = bpy.data.scenes[stand_name]
