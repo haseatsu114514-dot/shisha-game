@@ -1,4 +1,12 @@
 /* 初期6種に勝ち取った葉を加えて最大10種。箱も名前も横送りせず2段で選べる。 */
+/* 背が低いときだけ左右の余白を棚に使う。工程名や器の縦寸法は本編の単位のまま。 */
+@media (height < 630px) and (aspect-ratio > 39/69) {
+  :root[data-vs-size] .vt-shell:has(.vtc[data-step="mix"]) {
+    --mix-width: min(100vw, calc(.79 * var(--sv-height)));
+    width: var(--mix-width);
+    margin-left: calc(-.5 * var(--mix-width));
+  }
+}
 .vtc[data-step="mix"] .vtc-mix-controls { grid-template-rows: minmax(0,1fr) auto; }
 .vtc[data-step="mix"] :is(.vtc-genres, .vtc-mix-arrow, .vtc-leaf-tags) { display: none; }
 .vtc[data-step="mix"] .vtc-leaves[data-overflow] {
@@ -22,9 +30,13 @@
   font-weight: 700;
 }
 .vtc[data-step="mix"] .vtc-leaf { padding: calc(.6 * var(--u)) 0 calc(.45 * var(--u)); }
-.vtc[data-step="mix"] .vtc-leaf-grams { top: 2px; }
+.vtc[data-step="mix"] .vtc-leaf-grams {
+  top: 2px;
+  box-shadow: 0 0 0 1px #2e1839, 0 2px 3px #190b22a8;
+}
+.vtc[data-step="mix"] .vtc-leaf[aria-pressed="true"] .vtc-leaf-grams { background: #ffe477; }
 .vtc[data-step="mix"] .vtc-leaf-name { letter-spacing: -.04em; line-height: 1.25; }
-.vtc-leaf-name span { display: inline-block; }
+.vtc-leaf-name span { display: inline-block; white-space: nowrap; }
 /* 名前が2行になる棚でも箱の大きさと位置を揃える。 */
 .vtc-leaves:has(.vtc-leaf:nth-child(7)) .vtc-leaf-name { min-height: 2.5em; align-content: center; }
 /* 5列のときは「ブルー／ベリー」「チョコ／レート」と区切る。 */
@@ -45,11 +57,14 @@
   background: transparent;
 }
 .vtc[data-step="mix"] .vtc-mix-selected button:not(:first-child) {
-  width: calc(5 * var(--u));
-  height: calc(5 * var(--u));
+  width: max(39px, calc(5 * var(--u)));
+  height: max(39px, calc(5 * var(--u)));
+  border-color: #d2b1e0;
+  font-size: max(19px, calc(2.3 * var(--u)));
 }
+.vtc[data-step="mix"] .vtc-mix-selected > b { font-size: max(14px, calc(1.8 * var(--u))); }
 .vtc[data-step="mix"] .vtc-mix-ok {
-  min-height: calc(5.1 * var(--u));
+  min-height: max(39px, calc(5.1 * var(--u)));
   border: 1px solid #ffe7af;
   border-radius: calc(1.2 * var(--u));
   background: linear-gradient(#ffde9b, #eeae5b);
@@ -79,10 +94,12 @@
 .vtc-mix-shelf .vtc-leaves { padding-block: 0 4px; }
 .vtc-mix-shelf .vtc-leaf { background: transparent; border: 0; border-radius: 0; gap: calc(.26 * var(--u)); }
 .vtc-mix-shelf .vtc-leaf[aria-pressed="true"] {
-  color: #ffdf9c;
+  color: #ffe477;
+  border-radius: .6em;
   background:
-    linear-gradient(#ffe5a6, #ffe5a6) center bottom / 100% 2px no-repeat,
-    radial-gradient(ellipse at 50% 100%, #c4833659, transparent 72%);
+    linear-gradient(#ffe477, #ffe477) center bottom / 100% 3px no-repeat,
+    radial-gradient(ellipse at 50% 40%, #a770faab, #462071b3 72%);
+  box-shadow: inset 0 0 0 1px #ffe477;
 }
 .vtc-mix-shelf .fr-package { filter: drop-shadow(0 2px 2px #0703119e); }
 .vtc-mix-shelf .vtc-leaf[aria-pressed="true"] .fr-package {
@@ -144,25 +161,39 @@
 .vtc[data-step="mix"] .vtc-mix-list button[aria-pressed="true"]:not(.vtc-base) {
   border-color: #ffe477;
   background: #59218c;
+  box-shadow: inset 0 -2px #ffe477;
 }
 .vtc[data-step="mix"] .vtc-mix-list b { color: #fff4c7; margin: 0; }
 .vtc[data-step="mix"] .vtc-scale { left: 41%; bottom: calc(16.3 * var(--u)); width: min(65%,calc(.7 * var(--mix-room))); }
 .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 8px), calc(var(--mix-room) / 325px)); }
+.vtc-mix-short { display: none; }
 .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) {
   --entries: 5;
-  --packet: grid;
-}
-.vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) button:has(.fr-package) > span:not(.fr-package) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  & button {
+    flex-direction: column;
+    gap: 1px;
+    padding: 0;
+    line-height: 1.05;
+    letter-spacing: -.04em;
+  }
+  & .vtc-mix-short {
+    display: block;
+    font-size: max(12px, calc(1.25 * var(--u)));
+    white-space: nowrap;
+  }
+  /* 省略しても正式名は読み上げ対象のまま。 */
+  & .vtc-mix-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 .vtc[data-step="mix"] .vtc-mix-list button .fr-package {
-  display: var(--packet, none);
+  display: none;
   width: auto;
-  height: max(18px, calc(2.7 * var(--u)));
+  height: max(17px, calc(2.6 * var(--u)));
 }
 @container vtshell (min-aspect-ratio: 39 / 76) {
   .vtc[data-step="mix"] .vtc-scale { left: 23%; width: 45%; bottom: calc(7.5 * var(--u)); }
@@ -176,11 +207,44 @@
   .vtc[data-step="mix"] .vtc-scale-digits { font-size: max(12px, calc(1.46 * var(--u))); }
   .vtc[data-step="mix"] .vtc-mix-target { flex-direction: column-reverse; gap: 0; line-height: 1.25; text-align: center; }
   .vtc[data-step="mix"] .vtc-mix-summary { bottom: calc(100% + 8 * var(--u)); }
-  .vtc[data-step="mix"] .vtc-mix-list button span:not(.fr-package) { overflow-wrap: anywhere; text-wrap: balance; }
+  .vtc[data-step="mix"] .vtc-mix-list button > span:not(.fr-package) { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+  .vtc[data-step="mix"] .vtc-mix-list button b { white-space: nowrap; }
   .vtc[data-step="mix"] .vtc-mix-caption { text-wrap: balance; }
   .vtc[data-step="mix"] .vtc-mix-list { --entries: 1; }
   .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) { --entries: 2; }
   .vtc[data-step="mix"] .vtc-mix-list button { min-height: max(24px,calc(3.5 * var(--u))); letter-spacing: -.05em; gap: .22em; }
+}
+
+@container vtshell (height < 535px) {
+  .vtc[data-step="mix"] .vtc-leaf { padding-block: 2px 4px; }
+  .vtc[data-step="mix"] .vtc-leaves .vtc-leaf-name { line-height: 1.1; min-height: 2.2em; align-content: center; }
+  .vtc[data-step="mix"] .vtc-mix-summary { bottom: calc(100% + max(53px, 8 * var(--u))); }
+  .vtc[data-step="mix"] .vtc-mix-footer { grid-template-columns: minmax(0, 1fr) max(76px, calc(10 * var(--u))); }
+  .vtc[data-step="mix"] .vtc-mix-selected strong { line-height: 1.24; text-wrap: balance; }
+}
+@container vtshell (min-aspect-ratio: 63 / 100) {
+  .vtc[data-step="mix"] .vtc-scale { width: min(40%, calc(19.4 * var(--u))); left: 20.5%; }
+  .vtc[data-step="mix"] .vtc-mix-summary { left: 41%; }
+  .vtc[data-step="mix"] .vtc-mix-target {
+    flex-flow: row wrap-reverse;
+    justify-content: space-evenly;
+    column-gap: .2em;
+    letter-spacing: -.05em;
+    text-wrap: balance;
+  }
+  .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) button {
+    flex-direction: row;
+    gap: .22em;
+    min-height: clamp(25px, 5.8cqh, 38px);
+  }
+  .vtc[data-step="mix"] .vtc-mix-footer { grid-template-columns: minmax(0, 1fr) max(90px, calc(12 * var(--u))); }
+  .vtc[data-step="mix"] .vtc-mix-selected { gap: calc(.7 * var(--u)); }
+  .vtc[data-step="mix"] .vtc-leaf-grams { right: 4px; }
+  .vtc[data-step="mix"] .vtc-help { width: 28px; height: 28px; font-size: 15px; }
+  .vtc[data-step="mix"] .vtc-coach { padding-right: 36px; }
+}
+@container vtshell (min-aspect-ratio: 63 / 100) and (min-width: 374px) {
+  .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) button .fr-package { display: grid; }
 }
 
 /* 背の低い画面ではタイマーの白い縁と下の案内を離す。 */
