@@ -5,7 +5,8 @@ import { audienceFor } from "./audience.js";
 import { craftContext } from "./context.js";
 import { rigPerformance } from "./rig-performance.js";
 import { state } from "../core/state.js";
-import { growthPerks, growthFeature, useGrowthInsurance, growthSkill, growthLesson, growthCritical, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
+import { levelGrowth } from "../core/growth-mode.js";
+import { criticalRatio, growthPerks, growthFeature, useGrowthInsurance, growthSkill, growthLesson, growthCritical, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 // 吸い出し（CLAUDE.md: 最低2回・3回までは無傷・それ以上は葉が痩せる。やめ時は自分で選ぶ）
 // 左右に振れる針を止めた位置で、上げ吸い／キープ／下げ吸い。中央の細い帯が「ジャスト」。
 // 熱管理（大会のR3・調整）も同じ針のゲーム。「炭を何個替える？」で個数を選び、交換した炭で温度が戻ってから、
@@ -290,6 +291,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const conditions = craftConditions(cs);
   ensureFlavorLife(cs);
   setBenchLeaf(cs);
+  let lastRing = false, doubleRing = false;
   let pulls = 0, justs = 0, criticals = 0, smokeRings = 0, failed = null, coals = null;
   // 吐く瞬間に龍を見せる。もう一口吸うと条件から外れ、最初の提供を確定するまで加点しない。
   const dragonReady = () => mode.store === "pull" && !!context.serving && !tutorial && cs.mode !== "drill"
@@ -320,7 +322,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     },
   };
   const step = {
-    id: "pull", care: mode.drift, thermometer, rigBonus, steamHits, design, canDeep,
+    id: "pull", care: mode.drift, criticalRatio: criticalRatio(state, tutorial), thermometer, rigBonus, steamHits, design, canDeep,
     min: mode.min, limit: MAX_PULLS, safeLimit, serveLabel: serveBtnLabel, cellCount, edges: [zones[0].to, zones[1].to],
     pos: 0, completed: 0, canPull: false, canServe: false, cue: false, draw: "", drawStatus: "",
     word: "", tone: "", rainbowStops: [], platinumStops: [], runawayCells: [],
@@ -930,7 +932,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const { z, delta } = action;
     const isJust = !runawayLanding && action.isJust;
     const [justFrom, justTo] = justBounds(z);
-    const timing = mode.drift || rainbowLanding ? landed : at;
+    // 会心の金帯はタップした位置で判定。虹・調整でのセル中央への吸着は通常のジャストと温度にだけ効く。
+    const timing = !levelGrowth() && (mode.drift || rainbowLanding) ? landed : at;
     const critical = isJust && growthCritical(state, timing - (justFrom + justTo) / 2, justTo - justFrom, { tutorial });
     drawing = true;
     step.lessonAdvice = "";
@@ -1059,7 +1062,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
           : idealNow && !isIdealTemperature(before, bands) ? "perfect" : closer ? "good" : null;
         if (kind) impact(host, kind, { at: pointer, zoomNode: sourceThermo?.root, pauseOnly: direct, color: rainbowNow ? "#f6dcaf" : "#b48cff" });
       }
-      if (isJust && mode.store === "pull" && !tutorial && growthSkill(state,"K21")) {
+      // 2連続を一度でも達成すれば、その後に外しても一台の記録は残る。調整の口数とはつなげない。
+      const ringHit = isJust && mode.store === "pull" && !tutorial && growthSkill(state, "K21");
+      const twin = ringHit && lastRing && levelGrowth() && !autoSkill();
+      lastRing = ringHit;
+      if (twin) doubleRing = true;
+      if (ringHit) {
         smokeRings++;
         if (!direct) {
           const ring = el("i", { "aria-hidden": "true", dataset: { test: "pull-smoke-ring" }, style: {
@@ -1094,7 +1102,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       emit("pull-exhale", {
         temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS, tone,
         leafWear: tournamentFormat(cs) && mode.drift ? leafDamageRatio(cs.leaf) : 0,
-        dragonSmoke: dragonReady(),
+        dragonSmoke: dragonReady(), critical, rings: twin ? 2 : ringHit ? 1 : 0,
       });
       if (!mode.drift && !deep && !runawayLanding) {
         rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
@@ -1457,7 +1465,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
 
   let { inZone, optimal, attackBand, attack, score, thermal } = evaluatePull();
   const tasteCard = actualExpressionCard(cs, T);
-  cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, ...(doubleRing ? { doubleRing } : {}), coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
   cs[mode.store].manualJusts = auto ? 0 : justs;
   if (cs.tastingVersion === 1) cs[mode.store].thermal = thermal;
   if (!mode.drift) {

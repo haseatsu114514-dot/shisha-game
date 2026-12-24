@@ -33,8 +33,8 @@ export function rememberGrowthCraft(s, cs, flavors) {
     || owners.has(cs) && owners.get(cs) !== s || cs.careHistory?.length !== careRounds(cs) || !Number.isFinite(cs.total) || cs.growthMemoRecorded) return false;
   const mix = cleanRememberedMix(cs.mix);
   if (!Object.keys(mix).length) return false;
-  // 名前をつけた一杯（オリジナルレシピ）と同じ葉で作った一台は、その一杯のメモに残す（量は制作の器ごとに違う）
-  const m = memory(s), id = ownRecipeWithLeaves(s, mix, flavors)?.id || "_free";
+  // 名前をつけた一台（オリジナルレシピ）と同じ葉で作った一台は、その一台のメモに残す（量は制作の器ごとに違う）
+  const m = memory(s), id = cs.mixInfo?.soulId || ownRecipeWithLeaves(s, mix, flavors)?.id || "_free";
   const previous = Object.hasOwn(m.crafts, id) ? m.crafts[id] : null;
   Object.defineProperty(m.crafts, id, { configurable: true, enumerable: true, writable: true,
     value: { mix, total: cs.total, previousTotal: Number.isFinite(previous?.total) ? previous.total : null,
@@ -67,17 +67,21 @@ export function rememberHomeTrial(s, mix, flavors) {
   memory(s).homeTrials = [{ day: s.day, mix: { ...mix } }, ...previous].slice(0, 3);
 }
 
-/** 自分の試作と、名前をつけた一杯。サンプルレシピは出さない（従う見本ではないので、制作の画面へ持ち込まない・RCE08）。goldenの値は読まない。 */
+/** 自分の試作と、名前をつけた一台。サンプルレシピは出さない（従う見本ではないので、制作の画面へ持ち込まない・RCE08）。goldenの値は読まない。 */
 export function growthRecallOptions(s, flavors, allowed) {
   if (!growthSkill(s, "K02")) return [];
   const available = mix => Object.keys(mix).length && Object.keys(mix).every(id => allowed.includes(id));
   const last = cleanRememberedMix(s.growth?.memory?.lastMix), options = [];
   if (available(last)) options.push({ id: "last", name: "前回の配合", mix: last });
-  // 名前をつけた一杯は、名前の方だけを出す
+  // 名前をつけた一台は、名前の方だけを出す
   const own = ownRecipes(s, flavors).reverse();
   for (const [index, { day, mix }] of homeTrials(s, flavors).entries()) {
     if (available(mix) && !sameMix(mix, last) && !own.some(entry => sameMix(entry.mix, mix))) options.push({ id: `home-${index}`, name: `家の試作 DAY ${day}`, mix });
   }
-  for (const { id, name, mix } of own) if (available(mix)) options.push({ id, name, mix });
+  for (const { id, name, mix, soul } of own) {
+    if (!available(mix)) continue;
+    if (soul) options.unshift({ id, name: `魂の一台「${name}」`, mix });
+    else options.push({ id, name, mix });
+  }
   return options;
 }

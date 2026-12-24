@@ -18,6 +18,8 @@ import { weightedGuest } from "./floor-guest-draw.js";
 export const FLOOR_TABLE_COUNT = TONARI_RULES.tableCount;
 /** 1刻みの実時間（ミリ秒）。画面の時計と検査で同じ値を使う。 */
 export const FLOOR_TICK_MS = 500;
+export const FLOOR_ENCORE_SECONDS = 5;
+const ENCORE_TICKS = FLOOR_ENCORE_SECONDS * 1000 / FLOOR_TICK_MS;
 
 // 既定（tonari）の長さ・係数。実際の営業中は state の店舗定義と章（floorVenueRules。序盤の tonari はゆるめる・#5048）を読む。
 const T = TONARI_RULES;
@@ -271,7 +273,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
 
 /**
  * 営業に持ち込む習得スキルと能力の効果（保存できる値だけ）。floorMatch／floorTop＝レベルによる能力補正（#4255）。
- * shuffleScale／commission／feverTables／floorRead＝店番のスキル（仕事が早い・売り上手・波に乗る・フロアを読む。SBD157）。
+ * shuffleScale／commission／feverTables・feverEncore／floorRead＝仕事が早い・売り上手・アンコール・フロアを読む。
  */
 function floorPerksOf(perks) {
   const scale = Number(perks?.shuffleScale);
@@ -280,6 +282,7 @@ function floorPerksOf(perks) {
     shuffleScale: scale > 0 && scale <= 1 ? scale : 1,
     commission: Math.max(0, Number(perks?.commission) || 0),
     feverTables: Math.max(0, Math.floor(Number(perks?.feverTables) || 0)),
+    ...(perks?.feverEncore === true ? { feverEncore: true } : {}),
     floorRead: perks?.floorRead === true,
     deliciousLie: perks?.deliciousLie === true,
   };
@@ -468,6 +471,15 @@ function settle(s, table, { by = "hajime", left = false } = {}) {
   return { mood, stage: stage.id, fans, total: billTotal(bill) };
 }
 
+// ◎3連続で一営業に一度。通常時は次の発動を待ち、発動中ならその回の末尾に無料の5秒を足す。
+function extendFever(s) {
+  s.feverEncore = "active";
+  s.feverSpan += ENCORE_TICKS;
+  s.feverLeft += ENCORE_TICKS;
+  // 再開時の残りも同じだけ伸ばし、すでに使った長さを変えない。
+  if (s.feverResume) s.feverResume += ENCORE_TICKS;
+}
+
 // 使った刻みの分だけ、終わった後の居心地に上乗せする。途中で切り上げたら、止めていた頼みも再開する。
 // 居心地の上乗せは、その回の長さ（feverSpan）に対する使用割合で効く（満タンの長い回でも、最後まで使えば満額）。
 function endFever(s, { resume = false } = {}) {
@@ -483,6 +495,7 @@ function endFever(s, { resume = false } = {}) {
   }
   s.feverResume = resume ? s.feverLeft : 0;
   s.feverSpanResume = resume ? span : 0; // 再開した時に、その回の長さと消費総量を引き継ぐ
+  if (!resume && s.feverEncore === "active") s.feverEncore = "used";
   s.feverSpan = 0;
   s.feverLeft = 0;
   if (!used) s.fevers -= 1;
@@ -560,6 +573,11 @@ function serve(s, table) {
   else if (result.grade === "good") gain(s, FEVER.good);
   else if (result.grade === "fair") gain(s, FEVER.fair);
   note(s, { type: "serve", tableId: table.id, guestId: guest.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill, ...(fav ? { fav: true } : {}) });
+  if (s.floorPerks?.feverEncore && !s.feverEncore && s.streak === 3) {
+    if (s.feverLeft > 0) extendFever(s);
+    else s.feverEncore = "ready";
+    note(s, { type: "feverEncore", active: s.feverEncore === "active" });
+  }
 }
 
 function addDrink(s, table, why) {
@@ -578,11 +596,11 @@ function tickOnce(s) {
   if (s.shuffleAt && s.t === s.shuffleAt) note(s, { type: "shuffleDone" }); // 入れ替えが済んで、新しいミックスが並んだ
   const feverOn = s.feverLeft > 0;
   if (feverOn) {
-    // その回の総刻み数（feverSpan）に対して、消費するゲージ総量（cost × span/fever）も比例させる。
-    // 端数は累計で丸め、途中で止めても過剰に残らず、最後まで使えばその回の分をちょうど消費する。
+    // 通常分を従来の速さで使い、アンコールの延長中はゲージを使わない。
     const span = s.feverSpan > 0 ? s.feverSpan : r.fever; // 古い状態（feverSpan 無し）は1回分として扱う
-    const totalCost = FEVER.cost * span / r.fever;
-    const costAt = (ticks) => Math.ceil(totalCost * ticks / span);
+    const paidSpan = s.feverEncore === "active" ? span - ENCORE_TICKS : span;
+    const totalCost = FEVER.cost * paidSpan / r.fever;
+    const costAt = (ticks) => Math.ceil(totalCost * Math.min(ticks, paidSpan) / paidSpan);
     const used = span - s.feverLeft;
     s.fever -= costAt(used + 1) - costAt(used);
   }
@@ -856,6 +874,7 @@ export function floorAct(state, action) {
         : s.fever >= FEVER.max ? r.fever * (FEVER.max / FEVER.cost) : r.fever;
       s.feverSpan = span;
       s.feverLeft = s.feverResume || span;
+      if (s.feverEncore === "ready") extendFever(s);
       s.fevers += 1;
       note(s, { type: "feverStart", tables: targets.map((x) => x.id) });
       break;

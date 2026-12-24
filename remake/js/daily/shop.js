@@ -243,7 +243,7 @@ export async function openShop(opts = {}) {
       await modal({ title: "レシピ帳", className: "shop-dialog", ...guideLines([
         "葉を手に入れるたび、サンプルレシピが5つ載る。",
         "使っても使わなくても、評価には関係ない。",
-        "自分で組んだ一杯は、オリジナルレシピとして残せる。",
+        "自分で組んだ一台は、オリジナルレシピとして残せる。",
       ]), options: [{ label: "買い物へ", value: true, primary: true, test: "recipe-sample-guide-go" }] });
       if (state !== owner) return new Promise(() => {});
     }

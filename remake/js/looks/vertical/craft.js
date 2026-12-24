@@ -61,6 +61,14 @@ import { timerView } from "./craft/timer.js";
  */
 const VIEWS = [waterView, mixView, packView, holesView, coalCountView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
 
+function momentumNote(cs, step) {
+  const { growthPhaseBonus: bonus, growthNextBonus: next } = cs?.[step] ?? {};
+  if (cs?.failed || !Number.isFinite(next) || !(bonus > 0 || next > 0)) return "";
+  const gained = bonus > 0 ? `　＋${Number(bonus.toFixed(2))}点` : "";
+  const forecast = next > 0 ? `　次の工程は最大＋${next}点` : "";
+  return `継ぎ火${gained}${forecast}`;
+}
+
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
 const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"]; // 本編の制作ランク（craft/rank-hud.js の CRAFT_GRADES）。絵は img/ui/craft-rank/
@@ -430,8 +438,11 @@ export function createCraftScene(frame) {
     const { report, summary, title, mark, button: next, disabled, precision } = card;
     const lines = report ? [report.note, precision].filter(Boolean)
       : summary.length ? summary.filter(Boolean) : card.lines.map(line => typeof line === "string" ? line : textOf(line)).filter(Boolean).slice(0, 3);
+    const cs = sessionAtBench(bench);
+    const momentum = momentumNote(cs, panel.dataset.step);
+    if (momentum) lines.push(momentum);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
-      const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
+      const aroma = cs && bowlAromaBonus(cs);
       if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
     }
     const evaluation = mark?.mark || "";
@@ -440,9 +451,8 @@ export function createCraftScene(frame) {
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
     if (shownResult?.card !== card) {
       result.querySelector(".vtc-serve")?.remove();
-      const cs = servingArt && sessionAtBench(bench);
       // 失敗時にも pullDone が立つ。調整中や失敗の結果には完成演出を重ねない。
-      if (cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
+      if (servingArt && cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
         result.prepend(servingScene(cs, servingArt, title === "提供"));
       }
       const served = !!result.querySelector(".vtc-serve");
@@ -452,7 +462,7 @@ export function createCraftScene(frame) {
     }
     shownResult = { card, title, evaluation, next, disabled, lines };
     setData(result, "step", panel.dataset.step || "");
-    result.toggleAttribute("data-failed", !!sessionAtBench(bench)?.failed);
+    result.toggleAttribute("data-failed", !!cs?.failed);
     const scored = !!report;
     if (scored) {
       result.dataset.report = panel.dataset.step;
@@ -471,7 +481,7 @@ export function createCraftScene(frame) {
     resultMark.hidden = scored || !mark;
     resultMark.dataset.tone = mark?.tone || "";
     if (mark) resultMark.setAttribute("aria-label", mark.label || ""); else resultMark.removeAttribute("aria-label");
-    resultLines.replaceChildren(...lines.map((text) => el(report && text === precision ? "p.vtc-precision" : "p", { text })));
+    resultLines.replaceChildren(...lines.map((text) => el((report && text === precision) || text === momentum ? "p.vtc-precision" : "p", { text })));
     resultNext.textContent = next || "次へ";
     resultNext.disabled = disabled;
     fitResult();

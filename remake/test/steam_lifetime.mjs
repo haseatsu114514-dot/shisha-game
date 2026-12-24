@@ -49,6 +49,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   const imports = {
     './effect-visual.js': { effectVisible: () => false, effectBadge: () => null, effectLine: () => null },
     '../core/state.js': { state: owner },
+    '../core/growth-mode.js': { levelGrowth: () => true },
     '../core/growth-effects.js': { useGrowthInsurance: () => false, growthCritical: () => false, settleGrowthPhase: (_s,_cs,_key,result) => result?.score, growthPerks: () => null, growthSkill: (_state, skill) => skills.includes(skill), growthFeature: () => false, steamRecoveryBonus: () => recoveryBonus, growthLesson: (_state, lesson) => lessons.includes(lesson), LESSON_TUNING: {}, growthCraftCondition: (_s,_m,c) => c, SKILL_TUNING: {} },
     // 変化時だけ書く部品（#3500）。偽の要素では、書く側の挙動をそのまま写す。
     '../core/dom-write.js': { setText: (node, text) => { node.textContent = text; }, setAttr: (node, name, value) => node.setAttribute(name, value),
@@ -300,10 +301,11 @@ test('damage protection lasts for active play time and the board extension costs
   assert(Math.abs(progress[0] - progress[1]) < 1e-6);
 });
 
-test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge still takes eight seconds', async () => {
-  for (const skills of [[], ['K06']]) {
+test('Kumicho adds a full refresh, Festa can trigger K06, recharge resets the bonus after eight seconds', async () => {
+  for (const [skills, firstClear] of [[[], 2], [['K06'], 2], [['K06'], 3]]) {
+    let bullets;
     const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 3, steamSeconds: 300 },
-      lessons: ['M-W4', 'M-S5', 'M-B6'], skills });
+      lessons: ['M-W4', 'M-S5', 'M-B6'], skills, onDraw: (_time, live) => { bullets = live; } });
     await h.startCountdown(); h.countdown.resolve(); await flush();
     const refresh = [...h.nodes.values()].find(n => n.dataset.test === 'dodge-refresh');
     const stock = String(2 + skills.length);
@@ -314,6 +316,8 @@ test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge st
     assert.equal(refresh.dataset.remaining, stock, 'hits must not spend a charge');
     h.key('x');
     assert.equal(h.cs.festaRefreshUsed, true);
+    assert(h.cs.steamLive.bulletsCleared >= 3);
+    assert.equal(refresh.dataset.returnWind, String(skills.length > 0));
     assert.equal(h.metrics.reach, Math.hypot(784, 414));
     assert.equal(refresh.disabled, false);
     assert.equal(refresh.dataset.cooldown, '0.0');
@@ -321,9 +325,9 @@ test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge st
     h.key('x');
     assert.equal(h.metrics.reach, 90, 'Kumicho adds a normal, full-radius refresh');
     if (skills.length) {
-      assert.match(refresh.attrs['aria-label'], /最後の1回は半分/);
+      assert.match(refresh.attrs['aria-label'], /返し風で最後の1回も通常/);
       h.key('x');
-      assert.equal(h.metrics.reach, 45);
+      assert.equal(h.metrics.reach, 90);
     }
     h.key('x');
     assert.equal(refresh.dataset.remaining, '0');
@@ -332,12 +336,29 @@ test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge st
     assert.equal(refresh.disabled, true);
     h.advanceFrame(50); h.advanceFrame(50);
     assert.equal(refresh.dataset.remaining, stock);
+    assert.equal(refresh.dataset.returnWind, 'false');
     assert.equal(refresh.disabled, false);
-    h.key('x');
+    // 補充後に2個ずつ消しても返し風は発動しない。3個同時なら最後も半径90に戻る。
+    const clear = (count, distance) => {
+      assert(bullets.length >= count);
+      const [x, y] = h.metrics.cursor;
+      bullets.forEach((b, i) => { b.x = x + (i < count ? distance : 150); b.y = y; });
+      const before = h.cs.steamLive.bulletsCleared;
+      h.key('x');
+      return h.cs.steamLive.bulletsCleared - before;
+    };
+    assert.equal(clear(firstClear, 30), firstClear);
     assert.equal(h.metrics.reach, 90, 'the recharged stock does not repeat Festa');
+    if (skills.length) {
+      assert.equal(clear(2, 30), 2);
+      const boosted = firstClear === 3;
+      assert.match(refresh.attrs['aria-label'], boosted ? /返し風/ : /最後の1回は半分/);
+      assert.equal(clear(1, 70), Number(boosted));
+      assert.equal(h.metrics.reach, boosted ? 90 : 45);
+    }
     while (h.frames.size) h.advanceFrame(50);
     await flush();
-    assert.equal(h.cs.steam.refreshesUsed, Number(stock) + 1);
+    assert.equal(h.cs.steam.refreshesUsed, Number(stock) + (skills.length ? 3 : 1));
     h.sleeps[0].resolve(); await h.run;
   }
 });

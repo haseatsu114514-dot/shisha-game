@@ -9,7 +9,7 @@ import { STAMINA_CONDITIONS } from "./condition.js";
 
 /** 調整用の初期値。通常マスの百分率とは別に重ねる（SPEC 2.5）。 */
 export const SKILL_TUNING = Object.freeze({ sleep: .1, first: .2, mastery: .2, leaf: .2, holesSeconds: 6, strain: .75,
-  forecastRead: .15, bargain: .1, critical: 1.5, criticalCap: 3, momentum: 2, smokeRing: .5, afterglowSeconds: 3, afterglowSpeed: .65,
+  forecastRead: .15, bargain: .1, critical: 1.5, criticalCap: 3, momentum: 2, chainedMomentum: 3, smokeRing: .5, doubleRing: 1, afterglowSeconds: 3, afterglowSpeed: .65,
   // SBD154: 聞き上手＝通いの小会話の好感度に足す点、くじ運＝後ろ半分の上の賞が前半へ移る確率
   listen: 2, kujiLuck: .2,
   // SBD157（店番）: 仕事が早い＝シャッフルにかかる刻みに掛ける割合（2秒→1秒）、売り上手＝歩合に足すポイント、波に乗る＝フィーバーが広がる卓の数に足す数
@@ -144,6 +144,7 @@ export function growthFloorPerks(s) {
     shuffleScale: growthSkill(s, "K27") ? SKILL_TUNING.quickShuffle : 1,
     commission: growthSkill(s, "K28") ? SKILL_TUNING.commission : 0,
     feverTables: growthSkill(s, "K29") ? SKILL_TUNING.feverTables : 0,
+    ...(levelGrowth() && growthSkill(s, "K29") ? { feverEncore: true } : {}),
     floorRead: growthSkill(s, "K30"),
     ...(growthLesson(s, "M-B1") ? { calling: LESSON_TUNING.callingChance } : {}),
     ...(growthLesson(s, "M-B7") ? { welcoming: true } : {}),
@@ -163,13 +164,17 @@ export function bodyStaminaBonuses(s) {
 }
 
 /** 会心はジャスト帯の中央2割。Lv.99の奥義で中央4割まで広がる。自動落下・教材・加点上限はそのまま。 */
+export function criticalRatio(s, tutorial = false) {
+  if (tutorial || !growthSkill(s, "K15")) return 0;
+  return levelGrowth() && s?.growth?.level >= MAX_LEVEL && growthSkill(s, "K08") ? .4 : .2;
+}
 export function growthCritical(s, error, width, { tutorial = false, automatic = false } = {}) {
-  const halfWidth = levelGrowth() && s?.growth?.level >= MAX_LEVEL && growthSkill(s, "K08") ? .2 : .1;
-  return !tutorial && !automatic && growthSkill(s, "K15") && Number.isFinite(error)
-    && Number.isFinite(width) && width > 0 && Math.abs(error) <= width * halfWidth + 1e-9;
+  const ratio = criticalRatio(s, tutorial);
+  return !automatic && ratio > 0 && Number.isFinite(error)
+    && Number.isFinite(width) && width > 0 && Math.abs(error) <= width * ratio / 2 + 1e-9;
 }
 
-/** 一つ前の確定工程の手応えだけを読む。基礎点を一台へ保存し、再評価・LOADで積み増さない。 */
+/** 継ぎ火は直前の連続2工程まで。基礎点から採点し直し、再評価・LOADで積み増さない。 */
 export function settleGrowthPhase(s, cs, key, result, precise = false) {
   if (!growthSkill(s,"K16") || cs.mode !== "tournament" || !result || !Number.isFinite(result.score)) return result?.score;
   const sequence = ["mix", ...(cs.holes?.skipped ? [] : ["holes"]), "heat", "steam", "pull", ...Array.from({ length: careRounds(cs) }, (_, i) => `care${i + 1}`)];
@@ -177,13 +182,20 @@ export function settleGrowthPhase(s, cs, key, result, precise = false) {
   if (index < 0) return result.score;
   const base = Number.isFinite(result.growthBaseScore) ? result.growthBaseScore : result.score;
   cs.growthPhases ??= {};
-  const previous = cs.growthPhases[sequence[index-1]];
-  const bonus = !result.failed && base > 0 && previous?.precise === true ? SKILL_TUNING.momentum : 0;
+  const levels = levelGrowth();
+  const previous = cs.growthPhases[sequence[index - 1]]?.precise === true;
+  const chained = levels && cs.growthPhases[sequence[index - 2]]?.precise === true;
+  const valid = !result.failed && !cs.failed && base > 0;
+  const hit = valid && !!precise;
+  const points = valid && previous ? (chained ? SKILL_TUNING.chainedMomentum : SKILL_TUNING.momentum) : 0;
+  const bonus = levels ? Math.min(points, Math.max(0, 100 - base)) : points;
+  if (levels) result.growthNextBonus = hit && index + 1 < sequence.length
+    ? (previous ? SKILL_TUNING.chainedMomentum : SKILL_TUNING.momentum) : 0;
   result.growthBaseScore = base;
   result.growthPhaseBonus = bonus;
   result.score = Math.min(100, Math.max(0, base + bonus));
   if (Object.hasOwn(result,"grade")) result.grade = result.score >= 90 ? "S" : result.score >= 80 ? "A" : result.score >= 65 ? "B" : result.score >= 50 ? "C" : "D";
-  cs.growthPhases[key] = { precise: !result.failed && !!precise, base, bonus, score: result.score };
+  cs.growthPhases[key] = { precise: hit, base, bonus, score: result.score };
   return result.score;
 }
 

@@ -308,7 +308,7 @@ export const mixView = {
         showMixAmount(vessel, cs, total, cap, 145);
         setText(grams, `${rule.fixed ? total : total.toFixed(1)}g`);
         setFlag(ok, "disabled", live.disabled);
-        setText(ok, mixAction(rule, !live.disabled));
+        setText(ok, live.soul ? "魂の一台で決定" : mixAction(rule, !live.disabled));
         setAttr(ok, "title", live.confirmLabel);
       },
     };

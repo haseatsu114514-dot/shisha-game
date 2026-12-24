@@ -16,6 +16,7 @@ import { castRivalBallots } from "./rival-ballot.js";
 import { battleBeatenThisCycle } from "./battle-trial.js";
 import { craftTest } from "../craft/test-controls.js";
 import { computeShisha } from "../craft/score.js";
+import { practiceScore } from "../craft/practice-score.js";
 import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
 import { NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
 
@@ -27,8 +28,6 @@ export const RIVAL_BATTLE_BASE = Object.freeze({
   sheikh: 92, master_hookah: 92, dr_charcoal: 91,
 });
 export const RIVAL_BATTLE_EXP = 50; // 勝利の経験値（#5239「そこそこ」）
-
-const avg = (...values) => { const f = values.filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : 0; };
 
 // 第1章のなるは、最初に挑む相手。DAY7の強さのまま、負けた後の挑み直しでも変えない（#5938）。
 const firstRival = (who, s) => who === "naru" && (s?.chapter || 1) === 1;
@@ -58,7 +57,7 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
   if (baseline == null) return null;
   if (!cs || cs.failed) return { result: "lose", score: 0, baseline, failed: true };
   // 基準点と制作点を整数に丸めると、1レベル上がっただけで多くの票が一斉に動く。
-  const score = avg(cs.holes?.score, cs.heat?.score, shisha?.craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score);
+  const score = practiceScore(cs, shisha?.craftQuality, 2);
   const steady = firstRival(who, s);
   const vote = castRivalBallots({ who, cs, shisha, score: steady ? Math.round(score) : score, baseline,
     margin: NARU_MATCH_DRAW_MARGIN, state: s, steady });

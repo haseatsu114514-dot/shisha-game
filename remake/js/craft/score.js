@@ -8,6 +8,8 @@ import { clamp } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { state } from "../core/state.js";
 import { growthPerks, growthSkill, growthLesson, precisionBonuses, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
+import { levelGrowth } from "../core/growth-mode.js";
+import { soulBonus } from "../core/recipe-book.js";
 import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
 import { cumulativeRankScore, cumulativeRankFloors, guardedRankValue, careOperated, expireCareStartGuard } from "./cumulative-rank.js";
@@ -172,12 +174,19 @@ export function bonusOf(cs = null) {
     b += LESSON_TUNING.dragonFinish;
     notes.push(`龍の煙 +${LESSON_TUNING.dragonFinish}`);
   }
+  const soul = soulBonus(cs);
+  if (soul) { b += soul; notes.push(`魂の一台「${cs.mixInfo.soulName}」 +${soul}`); }
   const grape = grapeReceptionBonus(state, cs, DB.flavorById);
   if (grape) { b += grape; notes.push(`グレープの王道・受け止め +${grape.toFixed(1)}`); }
   const volk = [cs?.pull, ...care]
     .reduce((sum, result) => sum + volkStepBonus(cs, result, grape), 0);
   if (volk) { b += Math.round(volk * 10) / 10; notes.push(`Точность +${volk.toFixed(1)}`); }
-  if (cs?.mode === "tournament" && !cs.failed && cs.pullDone && cs.pull?.smokeRings > 0 && growthSkill(state,"K21")) { b += SKILL_TUNING.smokeRing; notes.push("スモークリングの余韻"); }
+  if (cs?.mode === "tournament" && !cs.failed && cs.pullDone && !cs.pull?.failed && cs.pull?.smokeRings > 0 && growthSkill(state, "K21")) {
+    const twin = levelGrowth() && cs.pull.doubleRing && cs.pull.smokeRings >= 2;
+    const points = twin ? SKILL_TUNING.doubleRing : SKILL_TUNING.smokeRing;
+    b += points;
+    notes.push(`${twin ? "双煙リング" : "煙の輪"} +${points}`);
+  }
   let impression = cs?.mode === "tournament" ? growthPerks(state)?.stage || 0 : 0;
   if (cs && cs.mode !== "tutorial" && !cs.failed) {
     // 葉を守った: 吸い出し・調整で葉を傷めすぎず、赤い葉が残っているほど総合に足す（2026-12-11 オーナー）
@@ -189,7 +198,7 @@ export function bonusOf(cs = null) {
     // 手動成功が重なるほど、第一印象の上積みを緩やかにする。単独ならそのまま、全取得時は2点＋0.6点。
     impression = Math.round(impression * (1 - (precision + crimson) * LESSON_TUNING.stageOverlap) * 10) / 10;
   }
-  if (impression > 0) { b += impression; notes.push(`盤の第一印象 +${impression.toFixed(1)}`); }
+  if (impression > 0) { b += impression; notes.push(`${levelGrowth() ? "" : "盤の"}第一印象 +${impression.toFixed(1)}`); }
   // この2記録は第1章の準備。後章の旧セーブに残っていても、その章の加点にはしない。
   if ((cs?.chapter ?? state?.chapter) === 1 && careKept) {
     if (state?.rehearsal === "great") { b += 3; notes.push("前日リハーサルの手応え"); }

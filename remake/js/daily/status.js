@@ -288,7 +288,7 @@ function giftNote(e, create = el) {
   ]);
 }
 
-/** 才能「メモ魔」（K24）の記録。名前をつけた一杯はその ID、ほかは "_free"。 */
+/** 才能「メモ魔」（K24）の記録。名前をつけた一台はその ID、ほかは "_free"。 */
 export function craftMemoRows(id, create = el) {
   const memo = growthCraftMemo(state, id);
   if (!memo) return [];
@@ -312,7 +312,7 @@ export function recipeRatioText(recipe, ratio = recipe.ratio) {
 /** 名前の横の小さな札。「サンプル」か「オリジナル」（RCE07）。 */
 export const recipeTag = (recipe, create = el) => create(`small.recipe-kind-tag${recipe.mix ? ".own" : ""}`, { text: recipeKindTag(!!recipe.mix), dataset: { test: "recipe-kind" } });
 
-/** 自分で組んで名前をつけた一杯の詳しい所（RCP01）。銘柄と量をそのまま書く。 */
+/** 自分で組んで名前をつけた一台の詳しい所（RCP01）。銘柄と量をそのまま書く。 */
 export function ownRecipeDetails(entry, create = el) {
   const leaves = Object.entries(entry.mix).map(([id, g]) => `${DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id} ${g}g`);
   return create("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
@@ -320,7 +320,7 @@ export function ownRecipeDetails(entry, create = el) {
     create("div.recipe-detail-text", [
       create("p", { text: `材料：${leaves.join(" ／ ")}` }),
       create("p", { text: `割合の目安：${ownRatioText(entry)}`, dataset: { test: "recipe-ratio" } }),
-      create("p.st-note", { text: "自分で組んで名前をつけたオリジナルレシピ。家で同じ葉から作り直せる。" }),
+      create("p.st-note", { text: "家で同じ葉から作り直せる。" }),
       ...craftMemoRows(entry.id, create),
       entry.day ? create("p", { text: `記帳日：DAY ${entry.day}` }) : null,
     ]),

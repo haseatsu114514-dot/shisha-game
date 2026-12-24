@@ -128,7 +128,8 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
         metrics.coalsUsed += picks.length;
         return { supplied: 0 };
       } },
-    "../core/growth-effects.js": { growthPerks: () => null, growthFeature: () => false, useGrowthInsurance: () => false,
+    "../core/growth-mode.js": { levelGrowth: () => true },
+    "../core/growth-effects.js": { criticalRatio: () => 0, growthPerks: () => null, growthFeature: () => false, useGrowthInsurance: () => false,
       growthSkill: () => false, growthLesson: (_s, id) => lessons.includes(id), growthCritical: () => false,
       settleGrowthPhase: (s, cs, key, result) => result?.score, LESSON_TUNING, SKILL_TUNING: {} },
   };

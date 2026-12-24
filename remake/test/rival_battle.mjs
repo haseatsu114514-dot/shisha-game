@@ -71,6 +71,19 @@ assert.equal(M.judgeRivalBattle({ failed: true }, null, "naru", atLevel(5, 2)).r
 assert.equal(M.judgeRivalBattle(null, null, "naru", atLevel(5, 2)).result, "lose");
 assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLevel(5)), null);
 
+// 記録用の総合点を持っていても、魂の一台の＋1は一台勝負の平均に一度だけ。
+{
+  const soul = { ...craft(77), mode: "rehearsal", total: 99, pullDone: true, mixInfo: { soulName: "夕風" } };
+  const judge = (changes = {}, score = 77) => M.judgeRivalBattle({ ...soul, ...changes }, { craftQuality: score }, "naru", atLevel(20));
+  assert.equal(judge().result, "win");
+  assert.equal(judge().score, 78);
+  assert.equal(judge(craft(100), 100).score, 100);
+  for (const changes of [{ pullDone: false }, { pull: { failed: true } }, { mode: "tutorial" }]) assert.equal(judge(changes).score, 77);
+  assert.equal(judge({ failed: "burnt" }).score, 0);
+  const { judgeNaruMatch } = await import("../js/chapters/naru-match.js");
+  assert.equal(judgeNaruMatch(soul, { craftQuality: 77 }).result, "win");
+}
+
 // 第1章のなる（#5938）: 工程の平均が78点以上なら必ず勝ち、70点以下なら必ず負け。好みは票の割れ方にだけ効く。
 {
   const seen = new Set();

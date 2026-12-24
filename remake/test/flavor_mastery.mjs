@@ -411,3 +411,49 @@ console.log('PASS #1924: every bowl, exact 12g boundary, single leaf, zero entri
  assert.equal(resizeMix(Object.fromEntries(Array.from({length:11},(_,i)=>[i,1])),10),null);
 }
 console.log('PASS tournament exact grams, integer weights, free supply, recipe resizing');
+
+// レベルで覚える配合の技。熟練度の素の補正はLv.8/9で＋6%、Lv.59/60で＋24%。
+{
+ const { gainExp, totalExpFor } = await import('../js/core/growth.js');
+ const player = (level, xp) => {
+  const p = core.newGame();
+  gainExp(totalExpFor(level), {silent:true});
+  assert.equal(p.growth.level,level);
+  p.flavorMastery = xp;
+  return p;
+ };
+ const gain = (p,mix,options) => gainFlavorExperience(p,mix,6,DB.flavorById,options);
+ for (const [level,delta] of [[8,3.18],[9,4.77]]) {
+  const p = player(level,{mint:18});
+  const gains = gain(p,{mint:3,cool_mint:3,lemon:6});
+  assert.deepEqual(gains.map(g=>g.delta),[3.18,delta],'★3の同系統をまとめ、★1だけにブレンドノート');
+ }
+ for (const mix of [{mint:6,lemon:6},{lemon:6,mint:6}]) {
+  const p = player(9,{mint:17});
+  gain(p,mix);
+  assert.deepEqual(p.flavorMastery,{mint:20.18,lemon:3.18},'今回★3になった味はまだ教えない');
+ }
+ const blend = {mint:5,cool_mint:4,lemon:2,orange:1};
+ const before = player(59,{mint:60,lemon:6});
+ gain(before,blend);
+ assert.deepEqual(before.flavorMastery,{mint:60,lemon:7.24,orange:.93},'香りの継承を覚えるまでは★5の取り分を移さない');
+ for (const mix of [blend,Object.fromEntries(Object.entries(blend).reverse())]) {
+  const p = player(60,{mint:60,lemon:6,orange:5});
+  const gains = gainBattleMastery(p,mix,DB.flavorById);
+  assert.deepEqual(p.flavorMastery,{mint:60,lemon:8.381,orange:6.786},'勝利の2.4を1.2倍して2対1で分け、★1だけさらに1.5倍');
+  assert.deepEqual(gains.find(g=>g.id==='orange'),{id:'orange',before:1,level:2,delta:1.786});
+ }
+ const capped = player(60,{mint:60,lemon:59.9,orange:6});
+ assert.deepEqual(gain(capped,blend).map(g=>g.delta),[0,.1,2.976],'今回★5に届いた分の端数は回さない');
+ assert.deepEqual(gain(capped,{cool_mint:4,lemon:8}).map(g=>g.delta),[0,0]);
+ const plain = player(60,{mint:60});
+ assert.equal(gain(plain,{mint:6,lemon:6},{growth:false})[1].delta,3);
+ const lesson = {dialogue_id:'mix_story',metadata:{flavor_lesson:{mint:1,orange:1}}};
+ assert.equal(learnFlavorStory(plain,lesson,DB.flavorById)[1].delta,8.928,'会話は従来の熟練度倍率だけ');
+ assert.deepEqual(learnFlavorStory(plain,lesson,DB.flavorById),[]);
+ const { growthRules } = await import('../js/core/growth-mode.js');
+ growthRules.mode = 'board';
+ assert.equal(gain(plain,{mint:6,grape:6})[1].delta,3.6,'旧盤の配合は従来の1.2倍だけ');
+ growthRules.mode = 'level';
+}
+console.log('PASS ブレンドノート・香りの継承の習得前後、同系統、配合順、上限と会話');

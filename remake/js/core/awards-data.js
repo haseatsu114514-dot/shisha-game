@@ -136,7 +136,7 @@ export const AWARDS = Object.freeze([
   award("no_shuffle", "silver", "unique", "手札のままで", "本編の tonari の店番を、リロード0回・来客1組以上・怒って帰った組0組で精算する。"),
   award("purikura_book", "bronze", "unique", "プリ帳に空きなし", "「ひとり」「あげはと」「ゲストと」のプリクラを1枚ずつ受け取る。",
     { chapter: 2, revealPhase: "daily", locked: "写真を3通りの撮り方で1枚ずつ受け取る。" }),
-  award("recipe_return", "bronze", "unique", "名前のある一杯", "家で組んだ一杯に名前をつけて、オリジナルレシピに残す。"),
+  award("recipe_return", "bronze", "unique", "名前のある一台", "家で組んだ一台に名前をつけて、オリジナルレシピに残す。"),
   award("holiday_short", "bronze", "unique", "休日が足りない", "一つのセーブで、斧投げ・DJ・ラクダレース・サンドボードの初級をすべてクリアする。",
     { chapter: 4, revealPhase: "daily", locked: "一つのセーブで、遊びの初級をクリアしていく。" }),
   award("one_flavor", "silver", "unique", "この味ひと筋", "好きなフレーバー1系統の熟練度を★5にする。"),

@@ -109,7 +109,7 @@ const VIEWS = [
 function expectedReward(chapter, short) {
   const to = (short === 20 ? { 2: 21, 3: 22, 4: 22, 5: 22 } : { 2: 18, 3: 18, 4: 19, 5: 19 })[chapter];
   const stats = (to - short + 1 - 2) * 2;
-  const label = stats ? `能力${stats}項目上昇　技2つ習得` : "スモークリングを習得　空模様を習得";
+  const label = stats ? `能力${stats}項目上昇　技2つ習得` : "双煙リングを習得　空模様を習得";
   return { to, label: `LEVEL UP Lv.${to}　${label}`, xp: Math.round(CLEAR_EXP[chapter] * 1.025) };
 }
 

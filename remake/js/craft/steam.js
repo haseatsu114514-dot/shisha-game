@@ -8,6 +8,7 @@ import { createCraftClock } from "./clock.js";
 import { countdown } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { tier01, step } from "../core/stats.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { growthPerks, growthSkill, growthFeature, steamRecoveryBonus, growthLesson, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { REFRESH_RADII, REFRESH_LABELS, refreshRestoresMental } from "../core/stat-step-tables.js";
 import { stepPanel, refreshBench, reactAudience, setPlayerMental, setBenchTemperature, setBenchRankProgress, scoreStep, waitBenchReady, explainTutorialStep, benchRoot } from "./session.js";
@@ -43,15 +44,13 @@ export const STEAM_TUNING = { hitPenalty: 14, invulnerable: 1.2, speed: 290, pre
 // 無傷の経過点は従来通り、被弾ごとに0.9秒だけ加算を休む。無敵の強化で評価を下げない。
 const RANK_HIT_PAUSE = .9;
 // dodge枠は784×414px。根性1段の半径90pxから10段の画面全体まで広がる。
-// SB01: 基本1回、組長の「サウナでととのう」で基本2回。根性★4（内部値61〜・7段）と★5（81〜・9段）で1回ずつ増え、盤のK06の1回と合算する。
+// SB01: 基本1回、組長の「サウナでととのう」で基本2回。根性★4（内部値61〜・7段）と★5（81〜・9段）で1回ずつ増え、返し風の1回と合算する。
 // 第1章は根性の上限48なので★では増えない。回数が多すぎればバランス再測定で調整する（オーナー仮判断・合算案）。
 export function refreshStock() {
   const guts = step("guts"); // 7段＝★4（61〜）、9段＝★5（81〜）
   const base = growthLesson(state, "M-W4") ? 2 : 1;
   return base + (guts >= 7 ? 1 : 0) + (guts >= 9 ? 1 : 0) + (growthSkill(state, "K06") ? 1 : 0);
 }
-/** K06で増えた1回は範囲が半分。合算時は最後の1回がその分（根性★で増えた分は全範囲）。 */
-const halfLastRefresh = (stock) => stock > 1 && growthSkill(state, "K06");
 // メンタル回復はどれか1つで効く（重ねても増えない）。盤の右のパネルがそれを知らせる（growth-board-data.js の OVERLAPS）。判定を変えたらそちらも直す
 export function refreshEffect(cs = null) {
   const level = step("guts");
@@ -73,6 +72,7 @@ export async function runSteamDodge(cs) {
   if (state !== owner || !root) return;
   SE.coalPlace();
   const stock = refreshStock();
+  const extraRefresh = growthSkill(state, "K06");
   const effect = refreshEffect(cs);
   const tutorial = cs.mode === "tutorial";
   const eased = tutorial || cs.retryAssist;
@@ -184,6 +184,7 @@ export async function runSteamDodge(cs) {
   };
   const renewal = renewalCraft(cs);
   let refreshesUsed = 0, refreshReadyAt = 0, slashesUsed = 0, slashReadyAt = 0;
+  let returnWind = false;
   let wordsCut = 0, totalWordsCut = 0, maxCombo = 0, slashCooldown = SLASH_RECHARGE_SECONDS;
   let afterglowUntil = 0, afterglows = 0, sharkPulses = 0;
   const shark = hasAttackTraining(state.flags) && growthLesson(state,"M-W7");
@@ -413,13 +414,17 @@ export async function runSteamDodge(cs) {
     if (!textChanged) return;
     if (stockChanged) {
       setData(refreshBtn, "remaining", refreshes);
-      setText(refreshCopy, !portrait && stock > 1 ? `リフレッシュ ×${refreshes}` : "リフレッシュ");
+      setData(refreshBtn, "returnWind", returnWind);
+      const name = returnWind ? "返し風" : "リフレッシュ";
+      setText(refreshCopy, !portrait && stock > 1 ? `${name} ×${refreshes}` : name);
     }
     const cooldownText = rounded.toFixed(1);
     setData(refreshBtn, "cooldown", cooldownText);
     setData(refreshBtn, "cooling", cooling);
     setText(refreshCharge, cooling ? `${cooldownText}秒` : "");
-    const label = `リフレッシュ。${effect.label}の雑念を消す${halfLastRefresh(stock) && refreshes === 1 ? `。${stock === 2 ? "2回目" : "最後の1回"}は半分の範囲` : ""}`;
+    const bonus = returnWind ? "。返し風で最後の1回も通常の範囲"
+      : extraRefresh && refreshes === 1 ? `。${stock === 2 ? "2回目" : "最後の1回"}は半分の範囲` : "";
+    const label = `リフレッシュ。${effect.label}の雑念を消す${bonus}`;
     const uses = stock > 1 ? `。残り${refreshes}回` : "";
     setAttr(refreshBtn, "aria-label", `${label}${uses}。${!running ? "操作停止中" : hasRemaining ? `再使用まで${cooldownText}秒` : "使用可能"}`);
     setFlag(refreshBtn, "disabled", !running || hasRemaining);
@@ -480,9 +485,12 @@ export async function runSteamDodge(cs) {
     refreshes--; refreshesUsed++; refreshReadyAt = time + REFRESH_RECHARGE_SECONDS;
     const festa = growthLesson(state, "M-B6") && !cs.festaRefreshUsed;
     if (festa) cs.festaRefreshUsed = true;
-    const radius = festa ? Infinity : halfLastRefresh(stock) && refreshes === 0
+    const radius = festa ? Infinity : extraRefresh && !returnWind && refreshes === 0
       ? (Number.isFinite(effect.radius) ? effect.radius : Math.hypot(W, H)) / 2 : effect.radius;
     const cleared = clearBullets(radius);
+    // 一度に3つ消すと、最後の追加分も通常の範囲へ。使い切ったら次の補充には持ち越さない。
+    if (!refreshes) returnWind = false;
+    else if (extraRefresh && !tutorial && cleared.length >= 3 && levelGrowth()) returnWind = true;
     pressAction(refreshBtn, true);
     world.dissolve(time, cleared, hx, hy, "refresh");
     recordClear(cleared.length);

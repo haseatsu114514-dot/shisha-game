@@ -1,6 +1,7 @@
 // ?trial=skills : 通常の地図・会話・育成タブで、次の一回の交流から習得を試せる状態。
 import { enterEphemeralState, newState } from "../core/state.js";
 import { ensureGrowth, totalExpFor, MAX_LEVEL } from "../core/growth.js";
+import { addOwnRecipe, setSoulRecipe } from "../core/own-recipes.js";
 import { AFFINITY_RANK_PTS } from "../core/stats.js";
 import { clearScreen } from "../core/ui.js";
 import { setupHooks, NIGHT_EVENTS } from "../chapters/ch1.js";
@@ -28,7 +29,17 @@ export function openLevelTrial() {
   const g = ensureGrowth(s);
   g.firsts.people = friends;
   // &level=49 や &level=98 で次の節目の直前から試せる。通常の進行や保存には持ち込まない。
-  const level = Number(new URLSearchParams(location.search).get("level"));
+  const query = new URLSearchParams(location.search);
+  const level = Number(query.get("level"));
+  const book = query.get("book") === "soul";
+  if (book) {
+    // この試遊だけの持ち物。配合の切り替えと大会の規定量への換算をすぐ試せる。
+    s.flavors = ["lemon", "mint", "double_apple"];
+    s.flavorStock = { lemon: 50, mint: 50, double_apple: 50 };
+    addOwnRecipe(s, { name: "夜更けの林檎", mix: { double_apple: 8, lemon: 4 } });
+    const entry = addOwnRecipe(s, { name: "宵待ちレモン", mix: { lemon: 8, mint: 4 } });
+    setSoulRecipe(s, entry.id);
+  }
   g.level = Number.isInteger(level) && level >= 1 && level <= MAX_LEVEL ? level : 3;
   g.xp = g.settledXp = g.level === MAX_LEVEL ? totalExpFor(MAX_LEVEL) : totalExpFor(g.level + 1) - 10;
   ensureGrowth(s);
@@ -40,7 +51,7 @@ export function openLevelTrial() {
     mapOptions: () => ({ onShown: () => {
       if (!first) return;
       first = false;
-      void openMenu({ tab: "status" });
+      void openMenu({ tab: book ? "items" : "status", recipes: book });
     } }),
   }).finally(restore);
   return { finished };

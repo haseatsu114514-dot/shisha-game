@@ -7,7 +7,7 @@ import { state, save } from "./state.js";
 import { emit, on } from "./bus.js";
 import { setExpHooks, recordActionExp, affinityLevel, affinityLevelIn, AFFINITY_RANK_PTS } from "./stats.js";
 import { BOARD_KEYS, BOARD_PREFIX, BOARD_SHAPES, STAT_SQUARES, SKILLS, STAT_UPGRADES, LESSONS, LESSON_COST, CHAR_TYPE, PLAY_REWARDS, KUJI_LAST_ONE_GIFT, BOARD_NODE_IDS } from "./growth-board-data.js";
-import { growthEnabled, levelSystem, levelTrial, PREVIEW_KEY } from "./growth-mode.js";
+import { growthEnabled, levelGrowth, levelSystem, levelTrial, PREVIEW_KEY } from "./growth-mode.js";
 import { syncLevelSkills, migratedSkills, skillIdAt, REVIEW_EXP } from "./level-skills.js";
 import { growthPerks, bodyStaminaBonuses, growthSkill, growthLesson, SKILL_TUNING, LESSON_TUNING } from "./growth-effects.js";
 import { masteryHooks } from "./flavor-mastery.js";
@@ -1016,6 +1016,7 @@ setExpHooks({ enabled: growthEnabled, hold: holdExpChip, action: awardActionExp,
     * (growthLesson(s, "M-S3") && s.flags?._home_lavender_sleep === `${s.chapter || 1}:${s.day}` ? 1 + LESSON_TUNING.lavenderSleep : 1) });
 masteryHooks.multiplier = s => (1 + (growthPerks(s)?.tongue || 0) / 100)
   * (growthSkill(s, "K09") ? 1 + SKILL_TUNING.mastery : 1);
+masteryHooks.blend = s => levelGrowth() ? { note: growthSkill(s, "K24"), inherit: growthSkill(s, "K09") } : null;
 
 // ロード直後、HUDや次の行動より先に習得済みの技をそろえる。
 on("state-replaced", () => {

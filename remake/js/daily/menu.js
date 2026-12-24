@@ -38,7 +38,7 @@ import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
 import { tierFx, STATUS_PEOPLE, giftNote, recipeDetails, recipeRatioText, recipeLeafName, ownRecipeDetails, ownRatioText, craftMemoRows, recipeTag } from "./status.js";
 import { knownSamples, sampleBook } from "../core/recipe-book.js";
-import { ownRecipes, sameMix } from "../core/own-recipes.js";
+import { ownRecipes, sameMix, setSoulRecipe } from "../core/own-recipes.js";
 import { keepOwnRecipe, renameOwn, removeOwn } from "./own-recipe.js";
 import { unclaimedAwardCount } from "../core/awards.js";
 import { chapterPlanner } from "./planner.js";
@@ -113,19 +113,20 @@ const pips = (n, total, label) => portraitOnly() ? menuPips(n, total, label) : e
 /**
  * 全画面MENUを開き、閉じるか選んだ操作が終わるまで待つ。戻り値は選んだ操作（閉じただけなら null）。
  * @param o.tab 最初に開くタブ（agenda / people / items / status）。指定がなければ手帳を開く
+ * @param o.recipes 持ち物タブでレシピ帳を開いておく
  * @param o.canSave () => boolean。タイトルへ戻る前の保存ができる時か（日常では地図で行き先を選んでいる時）
  * @param o.current () => boolean。開いた場面がまだ続いているか（違えば操作を走らせない）
  * @param o.leave () => void。タイトルへ戻るときに再読み込みする直前の後片付け
  * @param o.saveRule セーブできる場面と再開地点の説明
  */
-export async function openMenu({ tab = "agenda", canSave = () => true, current = () => true, leave = () => {}, saveRule = "" } = {}) {
+export async function openMenu({ tab = "agenda", recipes = false, canSave = () => true, current = () => true, leave = () => {}, saveRule = "" } = {}) {
   if (busy || !state || !layers.modal) return null;
   busy = true;
   const owner = state;
   const stillCurrent = () => state === owner && current();
   try {
     SE.uiDecide?.();
-    const seen = { tab: MENU_TABS.some((t) => t.id === tab) ? tab : "agenda" };
+    const seen = { tab: MENU_TABS.some((t) => t.id === tab) ? tab : "agenda", recipes };
     for (;;) {
       const action = await showMenu(seen.tab, { saveOk: !!canSave(), saveRule, seen });
       if (!action || !stillCurrent()) return null;
@@ -162,7 +163,7 @@ export async function openMenu({ tab = "agenda", canSave = () => true, current =
         if (!stillCurrent()) return action;
         continue;
       }
-      // 自分の一杯（RCP01）: 名前をつける・変える・外す。閉じたらレシピ帳へ戻る
+      // 自分の一台（RCP01）: 名前をつける・変える・外す。閉じたらレシピ帳へ戻る
       if (action.own) {
         const done = action.own === "keep" ? await keepOwnRecipe(action.mix, { day: action.day })
           : action.own === "rename" ? await renameOwn(action.id) : await removeOwn(action.id);
@@ -300,7 +301,21 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (!recipe.mix) return el("div.dm-recipe", [back, recipeDetails(recipe, el)]);
       const act = (own, text) => el("button.dm-btn", { type: "button", text, dataset: { test: `own-recipe-${own}` },
         onclick: () => choose({ own, id: recipe.id }) });
+      // 詳細を開いたまま選び直せる。保存できない場面では、ほかのレシピ編集と同じく次の保存を待つ。
+      const soul = el("button.dm-btn.dm-soul", { type: "button", dataset: { test: "own-recipe-soul" }, onclick: () => {
+        if (state !== owner || !root.isConnected || !setSoulRecipe(owner, recipe.soul ? null : recipe.id)) return;
+        SE.select();
+        recipe.soul = !recipe.soul;
+        showSoul();
+        if (saveOk) save();
+      } });
+      const showSoul = () => {
+        soul.textContent = recipe.soul ? "魂の一台を解除" : "魂の一台にする";
+        soul.setAttribute("aria-pressed", String(!!recipe.soul));
+      };
+      showSoul();
       return el("div.dm-recipe", [back, ownRecipeDetails(recipe, el),
+        el("div.dm-soul-choice", [soul, el("p.dm-note", { text: "同じ配合で仕上げると総合＋1点。選べるのは一台だけ。" })]),
         el("div.dm-own-actions", [act("rename", "名前を変える"), act("remove", "レシピ帳から外す")])]);
     };
     const openRecipe = (id) => {
@@ -723,14 +738,14 @@ function levelMeter(gauge, left) {
   ]);
 }
 
-// Lv.50以降は、次のレベルと次に狙える技を一緒に見せる。
+// 次のレベルと次に狙える技を一緒に見せる。
 function growthForecast(level, g, learned = false) {
   const { skills, stats, extras, reviews } = levelRewards(level - 1, level, g);
   const review = reviews?.[0];
   const skill = skills[0] || review;
   if (!skill && !stats.length) return null;
   const info = review ? `経験値＋${REVIEW_EXP}` : skill?.short || extras.map(extra => extra.short).join("・");
-  const icon = skill && level >= 50 ? (level === MAX_LEVEL ? "peak" : `skill_${skill.id}`) : null;
+  const icon = !skill ? null : level === MAX_LEVEL ? "peak" : skill.id === "M-S1" ? "perk_dodge" : `skill_${skill.id}`;
   return el(icon ? "div.dm-forecast.dm-milestone" : "div.dm-forecast", [
     el("b.dm-at-level", { text: `Lv.${level}` }),
     el("div.dm-reward-info", [
@@ -744,7 +759,7 @@ function growthForecast(level, g, learned = false) {
 
 function levelOutlook({ level, max }, g) {
   if (max) return el("div.dm-perk.dm-forecasts", [growthForecast(level, g, true)]);
-  const next = level >= 50 ? nextLevelSkill(level) : null;
+  const next = nextLevelSkill(level);
   const second = next && next.level > level + 1 ? next.level : level + 2;
   return el("div.dm-perk.dm-forecasts", [growthForecast(level + 1, g), growthForecast(second, g)]);
 }
@@ -1051,12 +1066,15 @@ function recipeBook(seen, openRecipe, card) {
   const row = r => el("button.dm-recipe-row", {
     type: "button", dataset: { recipe: r.id, test: `recipe-${r.id}` },
     onclick: () => { SE.click(); openRecipe(r.id); },
-  }, [el("b", { text: r.name }), el("small.dm-recipe-ratio", [recipeTag(r, el), r.mix ? ownRatioText(r) : recipeRatioText(r)])]);
+  }, [
+    el("b", [r.name, r.mix && r.soul ? el("small.recipe-kind-tag.soul", { text: "★ 魂の一台" }) : null]),
+    el("small.dm-recipe-ratio", [recipeTag(r, el), r.mix ? ownRatioText(r) : recipeRatioText(r)]),
+  ]);
   const own = ownRecipes(state, DB.flavorById).reverse();
   const groups = sampleBook(state, DB.recipes, DB.flavorById).reverse();
   const cards = () => [
     card("オリジナルレシピ", [own.length ? el("div.dm-recipe-list", own.map(row))
-      : el("p.dm-empty", { text: "家で組んだ一杯に名前をつけると、ここに載る。" })], "menu-own-recipes"),
+      : el("p.dm-empty", { text: "家で組んだ一台に名前をつけると、ここに載る。" })], "menu-own-recipes"),
     card("サンプルレシピ", [
       el("p.dm-note", { text: "葉を手に入れると、その葉の5つが載る。使わなくても、評価は変わらない。" }),
       ...groups.map(({ leaf, recipes }) => menuDetails("details.dm-leaf-samples",
@@ -1098,7 +1116,7 @@ function itemsTab(openRecipe, openGear, seen, changeColor, keepTrial) {
   const gear = [...new Set(state.owned || [])].map((id) => HOBBY_GEAR[id]).filter(Boolean);
   const ramune = ownedRamune(state);
   const toolsCount = gear.length + ramune.length;
-  // 名前をつけた一杯は「オリジナルレシピ」に並ぶので、試作の方には出さない
+  // 名前をつけた一台は「オリジナルレシピ」に並ぶので、試作の方には出さない
   const own = ownRecipes(state, DB.flavorById);
   const trials = homeTrials(state, DB.flavorById).filter(({ mix }) => !own.some(entry => sameMix(entry.mix, mix)));
   const format = formatForChapter(state.chapter);

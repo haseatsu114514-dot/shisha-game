@@ -9,6 +9,7 @@
 import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
 import { shishaStamina } from "../core/growth-effects.js";
+import { practiceScore } from "../craft/practice-score.js";
 import { addStamina } from "../core/stats.js";
 import { modal } from "../core/ui.js";
 import { play } from "../vn/engine.js";
@@ -37,11 +38,10 @@ export function craftPrepDue(value = state) {
     && CH2_CRAFT_PREP_IDS.filter(id => id.startsWith(`ch2_prep_${prep.id}_`)).every(id => DB.dialogues[id]?.lines?.length)) || null;
 }
 
-const average = (...values) => { const f = values.filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : 0; };
 /** 穴・炭・完成品・調整2回の平均。 */
 export function rehearsalGrade(cs, computeShisha) {
   if (!cs || cs.failed) return "burnt";
-  const score = average(cs.holes?.score, cs.heat?.score, computeShisha(cs).craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score);
+  const score = practiceScore(cs, computeShisha(cs).craftQuality, 2);
   return score >= 85 ? "great" : score >= 68 ? "good" : "rough";
 }
 

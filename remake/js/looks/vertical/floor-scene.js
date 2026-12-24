@@ -24,7 +24,7 @@ import {
   createFloorNight, createFloorTutorial, floorTick, floorAct, floorTap, floorTutorialCue, floorHint, floorResult,
   floorUrgency, floorWaitLeft, floorTendDue, floorHand, canIntroduceMix, floorShuffleLeft, floorTimeLeft, floorStage,
   floorFeverReady, floorOutlook, floorPlan, floorCallLine, floorDusk, floorBill, mixName, mixFlavorNames, mixIsSingle,
-  floorFeverMax, floorFeverCost, floorRainNight, FLOOR_TICK_MS,
+  floorFeverMax, floorFeverCost, floorRainNight, FLOOR_TICK_MS, FLOOR_ENCORE_SECONDS,
 } from "../../daily/tonari-floor-model.js";
 import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE, UNUSUAL_GUESTS } from "../../daily/tonari-floor-data.js";
 import { floorVenue } from "../../daily/floor-venues.js";
@@ -860,6 +860,12 @@ export class FloorScene {
           }
           break;
         case "feverReady": this.se("twinkle", "serveGood"); this.log("フィーバーが使えます"); break;
+        case "feverEncore": {
+          const text = `${e.active ? "" : "次の"}フィーバー＋${FLOOR_ENCORE_SECONDS}秒`;
+          this.notice("◎3連続！ アンコール", text);
+          this.log(`アンコール！ ${text}`);
+          break;
+        }
         case "feverStart": this.feverSalesAt = s.sales; this.phone.feverBgm?.(true); break;
         case "feverEnd":
           this.phone.feverBgm?.(false);
@@ -1296,11 +1302,12 @@ export class FloorScene {
     const progress = on ? s.feverLeft / (s.feverSpan || this.rules.fever) : s.fever / floorFeverMax;
     chip.querySelector(".fl-fever-fill").style.transform = `scaleX(${progress})`;
     const gain = Math.max(0, s.sales - this.feverSalesAt);
-    chip.querySelector("b").textContent = "フィーバー";
+    const encore = on && s.feverEncore === "active" && seconds(s.feverLeft) <= FLOOR_ENCORE_SECONDS;
+    chip.querySelector("b").textContent = encore ? "アンコール" : "フィーバー";
     const stocks = Math.floor(s.fever / floorFeverCost);
     chip.querySelector("small").textContent = on ? `あと${seconds(s.feverLeft)}秒` : !usable && ready ? "待機" : ready ? `×${stocks}` : `${Math.floor(s.fever)}/${floorFeverCost}`;
-    chip.setAttribute("aria-label", on ? `フィーバー中、あと${seconds(s.feverLeft)}秒、発動中の売上は${yen(gain)}`
-      : `${ready ? "フィーバーを使う" : "フィーバー"}、ゲージ残り${Math.round(progress * 100)}％`);
+    chip.setAttribute("aria-label", on ? `${encore ? "アンコール" : "フィーバー"}中、あと${seconds(s.feverLeft)}秒、発動中の売上は${yen(gain)}`
+      : `${ready ? "フィーバーを使う" : "フィーバー"}、ゲージ残り${Math.round(progress * 100)}％${s.feverEncore === "ready" ? `、次は${FLOOR_ENCORE_SECONDS}秒延長` : ""}`);
   }
 
   /** 売上の数字は、増えた分だけ回って上がる。 */
@@ -1408,7 +1415,8 @@ export class FloorScene {
     if (this.s.done) return;
     // 突入の演出: 時間を止めて、帯を出す
     const targets = this.s.tables.filter((t) => t.fever).map((t) => `${t.id}卓`);
-    this.cutin("FEVER TIME!", `${targets.join("・")}が最高の居心地！`, "fever");
+    const sub = this.s.feverEncore === "active" ? `${targets.join("・")}　アンコール＋${FLOOR_ENCORE_SECONDS}秒` : `${targets.join("・")}が最高の居心地！`;
+    this.cutin("FEVER TIME!", sub, "fever");
     this.log("フィーバー！");
   }
 
@@ -1643,7 +1651,9 @@ export class FloorScene {
       p.welcoming && [perkIcon("floorRare"), NODE_BY_ID["M-B7"].name, "客足＋1"],
       p.shuffleScale < 1 && [`skill_K27`, NODE_BY_ID.K27.name, `リロード${seconds(floorVenueShuffleTime(this.s))}秒`],
       p.commission && [`skill_K28`, NODE_BY_ID.K28.name, `歩合${floorVenueCommissionPercent(this.venue, p.commission)}%`],
-      p.feverTables && [`skill_K29`, NODE_BY_ID.K29.name, `フィーバー${floorFeverTargets(this.s)}卓`],
+      p.feverTables && (p.feverEncore
+        ? ["skill_K29", "アンコール", `${floorFeverTargets(this.s)}卓・◎3連＋${FLOOR_ENCORE_SECONDS}秒`]
+        : ["skill_K29", NODE_BY_ID.K29.name, `フィーバー${floorFeverTargets(this.s)}卓`]),
       p.floorRead && [`skill_K30`, NODE_BY_ID.K30.name, "ほかの卓の注文も"],
       p.floorRare && [perkIcon("floorRare"), SQUARE_PERKS.body.perks.floorRare.name, `レア客＋${p.floorRare}pt`],
       p.floorMatch && [perkIcon("floorMatch"), SQUARE_PERKS.wisdom.perks.floorMatch.name, `注文一致＋${p.floorMatch}pt`],

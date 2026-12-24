@@ -18,7 +18,7 @@ import { sideSlot, releaseSideSlot } from "../core/side-area.js";
 import {
   createFloorNight, floorTick, floorAct, floorTap, floorOrderTarget, floorHint, floorResult, floorUrgency, floorWaitLeft,
   floorStayLeft, floorCoalLeft, floorTendDue, floorMaking, floorHand, floorShuffleLeft, floorTimeLeft, floorStage, floorBill, floorFeverReady,
-  mixName, mixNameParts, mixFlavorParts, mixFullName, floorOutlook, floorPlan, floorFeverMax, floorFeverCost, floorFeverLength, FLOOR_TICK_MS,
+  mixName, mixNameParts, mixFlavorParts, mixFullName, floorOutlook, floorPlan, floorFeverMax, floorFeverCost, floorFeverLength, FLOOR_TICK_MS, FLOOR_ENCORE_SECONDS,
   floorCallLine, floorDusk, createFloorTutorial, floorTutorialCue, floorVenueShuffleTime,
 } from "./tonari-floor-model.js";
 import {
@@ -613,6 +613,12 @@ export function runTonariFloor({
             if (e.line) say(e.tableId, e.line, e.fans > 1 ? "good" : "");
             break;
           case "feverReady": SE.jingle(); log("フィーバーが使えます", "good"); break;
+          case "feverEncore": {
+            const text = `${e.active ? "" : "次の"}フィーバー＋${FLOOR_ENCORE_SECONDS}秒`;
+            showBanner("◎3連続！ アンコール", text);
+            log(`アンコール！ ${text}`, "good");
+            break;
+          }
           case "feverStart": SE.just(); SE.whoosh(); flashNow("fever"); break;
           case "feverEnd": endFever(); break;
           default: break;

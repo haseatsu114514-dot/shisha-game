@@ -9,6 +9,7 @@ import { toast, modal } from "../core/ui.js";
 import { STARTER_EQUIPMENT, state } from "../core/state.js";
 import { step, earnRecipeDiscovery } from "../core/stats.js";
 import { growthFeature, growthLesson, growthSkill, settleGrowthPhase, LESSON_TUNING } from "../core/growth-effects.js";
+import { sameMix, soulRecipe } from "../core/own-recipes.js";
 import { rememberGrowthMix, growthRecallOptions } from "../core/growth-memory.js";
 import { effectVisible, effectBadge } from "./effect-visual.js";
 import { canSeeGoldenShort } from "../core/stat-step-tables.js";
@@ -253,7 +254,7 @@ export const goldenLabel = (recipe) => Object.entries(recipe?.golden || {}).map(
 export const MIX_BASE_SCORE = 90;
 
 /** 配合の基礎点は一律。大会の課題と黄金比は、品質とは別に判定する。recipe は黄金比に届いた一台だけ。 */
-export function evaluateMix(cs) {
+export function evaluateMix(cs, owner = state) {
   const mix = Object.fromEntries(Object.entries(cs.mix).filter(([, g]) => Number.isFinite(g) && g > 0));
   const ids = Object.keys(mix);
   const total = ids.reduce((s, id) => s + mix[id], 0);
@@ -278,6 +279,10 @@ export function evaluateMix(cs) {
   const regOk = competitionLegal && weightOk && (!reg || (reg.exact != null
     ? ids.length === 1 && total === reg.exact && flavorFamilyGrams(mix, reg.flavor) === reg.exact
     : flavorFamilyGrams(mix, reg.flavor) >= reg.min));
+  // 呼び出しても手で量っても同じ判定。大会の端数処理は呼び出しとそろえ、配合決定時の銘を残す。
+  const soul = regOk && total > 0 && cs.mode !== "tutorial" && soulRecipe(owner, DB.flavorById);
+  const target = soul && (format ? resizeMix(soul.mix, format.grams) : soul.mix);
+  const signature = target && sameMix(target, mix) ? { soulId: soul.id, soulName: soul.name } : null;
   // 味の傾向（重さ平均）
   const prof = {};
   for (const id of ids) {
@@ -291,6 +296,7 @@ export function evaluateMix(cs) {
   const recipe = golden?.level === "hit" ? candidate : null;
   if (golden?.level === "hit") notes.push(`黄金比（${goldenLabel(recipe)}）`);
   return {
+    ...signature,
     golden: golden?.level || null, goldenShort: golden?.short || null,
     score: clamp(Math.round(score), 25, 100), total, recipe, notes, regOk, profile: prof,
     count: ids.length, intensity: prof.assertiveness || 5, cooling: prof.cooling || 0, maker,
@@ -458,6 +464,7 @@ export async function stepMix(cs) {
     const weightOk = total >= minimum && total <= cap && (reg?.exact == null || total === reg.exact);
     const singleOk = !single || !cs.singleStyle || Object.values(cs.mix).filter(g => g > 0).length === 1;
     model.disabled = !(weightOk && info.regOk && singleOk);
+    model.soul = !model.disabled && !!info.soulName;
     if (single) single.pressed = !!cs.singleStyle;
     rule.total = total;
     rule.singleConflict = !singleOk && total > 0;
