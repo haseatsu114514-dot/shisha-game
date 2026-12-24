@@ -1,6 +1,6 @@
 """Handmade shop counter props for EN:CODE. Blender 4.3 with OIDN.
 Run python bakes.py with bpy==4.3.0 or blender -b -P bakes.py.
-Optional asset names after -- e.g. -- cookies gummies pizza-open
+Optional asset names after -- e.g. -- cookies gummies
 All foreground scenes use original geometry. No backdrop is needed.
 """
 
@@ -185,7 +185,7 @@ def init(tag):
     s.render.engine = "CYCLES"
     s.render.threads_mode = "FIXED"
     s.render.threads = 2
-    s.render.resolution_x = int(os.getenv("WIDTH", "640"))
+    s.render.resolution_x = int(os.getenv("WIDTH", "216" if tag == "cookies" else "640"))
     s.render.resolution_y = round(s.render.resolution_x * 2 / 3)
     s.render.resolution_percentage = 100
     s.render.image_settings.file_format = "WEBP"
@@ -193,7 +193,7 @@ def init(tag):
     s.render.image_settings.quality = 94
     s.render.film_transparent = True
     s.cycles.use_denoising = True
-    s.cycles.samples = int(os.getenv("SPP", "9" if tag == "pizza" else "14"))
+    s.cycles.samples = int(os.getenv("SPP", "14"))
     s.cycles.max_bounces = 4
     s.cycles.diffuse_bounces = 2
     s.cycles.glossy_bounces = 2
@@ -206,9 +206,8 @@ def init(tag):
     s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.31, 0.174, 0.11, 1)
 
     scale, ang, tz, ratio = {
-        "cookies": (2.58, 12.7, 0.215, 2 / 3),
+        "cookies": (2.68, 7.5, 0.15, 2 / 3),
         "gummies": (3.5, 4.6, 1.37, 1.3),
-        "pizza": (2.42, 6.8, 0.94, 1),
     }[tag]
     s.render.resolution_y = round(s.render.resolution_x * ratio)
     W = scale / max(1, ratio)
@@ -229,19 +228,15 @@ def init(tag):
         light((0.8, -0.3, -2.1), 19, "ff7e93", 1.6)
         s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.4, 0.07, 0.123, 1)
         s.cycles.transparent_max_bounces = 18
-    elif tag == "pizza":
-        s.view_settings.exposure = -1.63
-        light((-2.72, -1.94, 3.74), 412, "ffe9d1", 2.19)
-        light((1.61, 2.73, 3.6), 553, "ffc480", 1.98)
-        light((1.75, -3, 1.13), 104, "fff6e7", 2.14)
-        light((-1.57, 0.96, 1.67), 68, "ffe7ca", 0.7)
-        light((0.32, -0.64, -1.34), 12, "ffa855", 2.02)
-    else:
-        light((-3.62, -2.18, 4.34), 498, "ffdfba", 2.18)
-        light((1.46, 2.53, 3.3), 610, "ffbd75", 1.26)
-        light((1.57, -3, 0.86), 62, "ffe9d2", 2.24)
-        light((-1.5, 1.1, 1.84), 76, "fff4e8", 0.64)
-        light((0.46, -0.87, -1.61), 8, "ffae6a", 2)
+    elif tag == "cookies":
+        # A small side light and a nearby pendant meet on the far booth.
+        s.view_settings.look = "AgX - High Contrast"
+        s.view_settings.exposure = -1.52
+        s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.48, 0.186, 0.071, 1)
+        light((-3.46, -0.83, 3.25), 363, "fff4d2", 3.51)
+        light((0.76, 0.84, 2.95), 313, "ffc97f", 1.44)
+        light((1.1, -1, 0.77), 17, "ffcc95", 2.76)
+        light((-0.38, -0.55, -1.1), 7, "ffac55", 1.92)
     contact(tag)
 
 
@@ -261,12 +256,11 @@ def contact(tag):
 
     shade = (0.084, 0.014, 0.004)
     glaze = (2.97, 1.203, 0.43)
-    if tag == "pizza":
-        shadow = halo(0.003, -0.09, 1.036, 1.164, 22) * 0.91 + halo(0.03, -0.081, 1.055, 1.303, 12) * 0.42
-        reflection = halo(-0.08, -1.17, 0.73, 0.245) * 0.07
-    elif tag == "cookies":
-        shadow = halo(0.005, 0, 0.54, 0.55) * 1.81 + halo(0.21, 0.14, 0.57, 0.65) * 0.55
-        reflection = halo(-0.09, -0.68, 0.55, 0.26) * 0.42
+    if tag == "cookies":
+        # An elliptical contact edge and a wider shadow away from the window.
+        shade = (0.132, 0.026, 0.009)
+        shadow = halo(0.001, -0.046, 0.753, 0.786, 4) * 0.95 + halo(0.203, -0.131, 0.794, 0.96) * 0.57
+        reflection = halo(-0.24, -0.84, 0.6, 0.31) * 0.167
     else:
         shadow = halo(0.012, 0.035, 0.71, 0.77, 6) * 0.81 + halo(0.24, 0.04, 0.56, 0.92) * 0.31
         reflection = halo(-0.06, -1.07, 0.68, 0.48, 4) * 0.39
@@ -290,54 +284,52 @@ def contact(tag):
     over = tree.nodes.new("CompositorNodeAlphaOver")
     tree.links.new(penumbra.outputs["Image"], over.inputs[1])
     tree.links.new(raw.outputs["Image"], over.inputs[2])
-    tree.links.new(over.outputs[0], tree.nodes.new("CompositorNodeComposite").inputs["Image"])
+    foreground = over.outputs[0]
+    if tag == "cookies":
+        # Match the distant upholstery's edge softness at a 72-pixel placement.
+        blur = tree.nodes.new("CompositorNodeBlur")
+        blur.filter_type = "GAUSS"
+        blur.size_x = blur.size_y = max(1, round(w / 106))
+        tree.links.new(foreground, blur.inputs[0])
+        foreground = blur.outputs[0]
+    tree.links.new(foreground, tree.nodes.new("CompositorNodeComposite").inputs["Image"])
 
 
 def cookies():
-    china = mat("Speckled ivory", "e2d3b3", 0.26, "ffffed", 71, 0.0016, coat=0.41)
-    stripe = mat("Roasted coffee stripe", "4e2517", 0.27, coat=0.34)
-    gold = mat("Gilt edge", "d8963a", 0.27, metal=0.51)
+    china = mat("Muted buttercream glaze", "e3d6c4", 0.33, "f6e7cd", 3, 0.001, coat=0.17)
+    edgeglaze = mat("Handpainted russet lip", "92451c", 0.39)
     lathe(
         china,
         [
-            (0, 0.034),
-            (0.42, 0.034),
-            (0.45, 0.006),
-            (0.52, 0.006),
-            (0.537, 0.032),
-            (0.62, 0.044),
-            (0.79, 0.089),
-            (0.985, 0.16),
-            (1, 0.176),
-            (0.998, 0.195),
-            (0.988, 0.204),
-            (0.963, 0.207),
-            (0.858, 0.166),
-            (0.76, 0.13),
-            (0.65, 0.103),
-            (0.54, 0.092),
-            (0, 0.092),
+            (0, 0.019),
+            (0.55, 0.019),
+            (0.59, 0.002),
+            (0.667, 0.002),
+            (0.686, 0.013),
+            (0.744, 0.028),
+            (0.843, 0.054),
+            (0.978, 0.096),
+            (1, 0.113),
+            (0.999, 0.131),
+            (0.977, 0.137),
+            (0.877, 0.11),
+            (0.744, 0.077),
+            (0.611, 0.062),
+            (0, 0.061),
         ],
-        n=140,
+        n=100,
     )
-    circle(gold, 0.999, 0.194, 0.009)
-    circle(stripe, 0.946, 0.2, 0.012)
-    circle(stripe, 0.897, 0.183, 0.005)
-    for j in range(96):
-        a = tau * j / 96
-        bulb(gold, (0.921 * cos(a), 0.921 * sin(a), 0.193), (0.009, 0.012, 0.003), rot=(0, 0, a))
-    dough = mat("Shortbread", "ac4714", 0.62, "ffcd74", 18, 0.025)
-    edge = mat("Caramelised sugar", "672211", 0.52, "c97324", 14, 0.016)
-    flour = mat("Crumb", "deb164", 0.71, "ffe2a6", 24, 0.025)
-    chips = [
-        mat("Chocolate dark", "260e09", 0.38, "512610", 6, 0.009),
-        mat("Chocolate milk", "4c2111", 0.34, "783213", 6, 0.009),
-    ]
-    nut = mat("Toasted almonds", "c88242", 0.54, "ffebbb", 11, 0.01)
+    circle(edgeglaze, 0.996, 0.109, 0.014)
+    circle(edgeglaze, 0.928, 0.124, 0.008)
+    dough = mat("Butter biscuit", "ae5527", 0.61, "edab61", 4, 0.005)
+    edge = mat("Caramel edges", "6f2e10", 0.62, "b65f28", 5, 0.004)
+    flour = mat("Almond crumble", "ffdea2", 0.58)
+    chips = [mat("Chocolate", "5a2919", 0.55), mat("Milk chocolate", "7d371d", 0.52)]
+    nut = mat("Toasted hazelnut", "e3ac63", 0.53)
 
     def biscuit(p, rot, broken=False):
         with Set("Biscuit", p, rot):
-            n = 84
+            n = 54
             start = 0
             end = tau if not broken else pi
             profiles = [
@@ -390,25 +382,25 @@ def cookies():
                             k = i * 51 + j
                             f.append((k - 52, k - 51, k, k - 1))
                 mesh(dough, v, f)
-                for i in range(56):
+                for i in range(11):
                     x = rr(-0.292, 0.291)
                     z = rr(0.018, 0.102 - 0.033 * (x / 0.32) ** 4)
                     t = rr(0.009, 0.022)
                     bulb(
                         ch([flour, dough, dough, flour, edge]), (x, -0.022, z), (t * 1.2, t, t * 0.82), n=6
                     )
-                for i in range(6):
+                for i in range(2):
                     x = rr(-0.291, 0.291)
                     z = rr(0.038, 0.079)
                     block(ch(chips), (x, -0.019, z), (0.041, 0.032, 0.037), 0.009, (0.247, 0.85, -0.125))
-            for _ in range(38 if broken else 71):
+            for _ in range(5 if broken else 9):
                 a = rr(start, end)
                 r = 0.282 * math.sqrt(rr(0, 1))
                 x = r * cos(a)
                 y = r * sin(a)
                 z = 0.126 - 0.017 * (r / 0.3) ** 2
-                t = rr(0.014, 0.038)
-                if _ < 12:
+                t = rr(0.021, 0.044)
+                if _ < 6:
                     block(
                         ch(chips + [nut]),
                         (x, y, z),
@@ -425,22 +417,21 @@ def cookies():
                         n=7,
                     )
 
-    biscuit((-0.32, 0.19, 0.104), (0, 0.069, -0.92))
-    biscuit((-0.362, 0.164, 0.224), (0.01, 0.098, 0.48))
-    biscuit((-0.381, 0.082, 0.357), (0.147, 0.102, 0.37))
-    biscuit((0.247, 0.295, 0.098), (0, 0.062, -0.1))
-    biscuit((0.332, 0.176, 0.218), (0.23, 0.11, -0.4))
-    biscuit((0.172, -0.278, 0.152), (0.46, 0.19, -0.56))
-    biscuit((-0.264, -0.58, 0.159), (0.186, -0.14, -0.12), True)
-    for j in range(76):
-        a = rr(-2.6, -0.06)
-        r = rr(0.56, 0.828)
-        t = rr(0.004, 0.023)
-        z = 0.102 + max(0, r - 0.66) * 0.296
+    biscuit((-0.302, 0.176, 0.065), (0.019, 0.031, -0.756))
+    biscuit((-0.322, 0.122, 0.188), (0.069, 0.125, 0.692))
+    biscuit((-0.274, 0.101, 0.314), (0.144, 0.052, -0.274))
+    biscuit((0.341, 0.152, 0.073), (0.019, -0.063, 0.251))
+    biscuit((0.146, -0.233, 0.133), (0.299, 0.13, -0.76))
+    biscuit((-0.301, -0.527, 0.097), (0.121, -0.035, -0.157), True)
+    for j in range(8):
+        a = rr(-1.63, -0.35)
+        r = rr(0.58, 0.822)
+        t = rr(0.009, 0.022)
+        z = 0.062 + max(0, r - 0.612) * 0.208
         bulb(
             ch([flour, edge, dough, chips[0]]),
-            (r * cos(a), r * sin(a), z + t * 0.23),
-            (1.44 * t, t, t * 0.87),
+            (r * cos(a), r * sin(a), z + t * 0.38),
+            (t * 1.42, t, t * 0.87),
             rot=(0, 0, rr(-3, 3)),
             n=6,
         )
@@ -453,8 +444,6 @@ def render(name):
         cookies()
     if tag == "gummies":
         gummies()
-    if tag == "pizza":
-        pizza(name)
     s.render.filepath = str(P / (name + ".webp"))
     if not os.getenv("PROOF"):
         for a in bpy.context.screen.areas:
@@ -636,329 +625,6 @@ def gummies():
         bulb(white, (x, y, z), (size * 2.61, 0.004, 0.003))
 
 
-def lettering(m, text, p, size, rot=O):
-    d = bpy.data.curves.new(text, "FONT")
-    d.materials.append(m)
-    d.body = text
-    d.align_x = "CENTER"
-    d.align_y = "CENTER"
-    d.size = size
-    d.extrude = 0.0012
-    d.bevel_depth = 0.0008
-    return ob(text, d, p, rot)
-
-
-def pizza(name):
-    closed = name.endswith("closed")
-    empty = name.endswith("empty")
-    paper = mat("Folded kraft", "966438", 0.61, "b7834a", 122, 0.00024)
-    card = mat("White-lined board", "c49a62", 0.63, "f7d48f", 161, 0.0003)
-    red = mat("Woodcut red", "811111", 0.69, "bf3523", 24, 0.001)
-    black = mat("Toasted brown", "391a12", 0.67)
-    seam = mat("Fold lines", "723817", 0.68, "ac6938", 32, 0.002)
-    dust = mat("Grease mark", "904616", 0.46, "cc8445", 9, 0.00033)
-    oil = mat("Chili oil", "c3440b", 0.27, "e2900d", 4, 0.003, coat=0.36)
-    stain = mat("Olive oil stain", "bd854f", 0.47, "e9bb79", 42, 0.00016)
-    crumbs = mat("Semolina", "db772c", 0.54, "ffd286", 12, 0.0017)
-    with Set("Corrugated box", O, (0, 0, -0.015)):
-        block(paper, O, (2, 2, 0.03))
-        for side in (-1, 1):
-            block(paper, (side * 0.996, 0, 0.098), (0.023, 2, 0.2))
-            block(card, (side * 0.974, -0.045, 0.097), (0.026, 1.81, 0.191))
-            block(seam, (side * 0.986, -0.047, 0.193), (0.011, 1.79, 0.006))
-            with Set("Folded front and back flaps") as flap:
-                if side == -1:
-                    flap.scale.z = 0.702
-                block(paper, (0, side * 0.994, 0.098), (2, 0.027, 0.2))
-                block(card, (0, side * 0.971, 0.092), (1.97, 0.026, 0.18))
-                block(seam, (0, side * 0.982, 0.185), (1.972, 0.01, 0.006))
-            with Set("Flexographic border") as line:
-                line.scale.z = 0.702
-                for k in range(9):
-                    for j in range(3):
-                        a = 0.528 + 0.053 * k
-                        if (k + j) % 2 == 0:
-                            block(red, (side * a, -1.008, 0.04 + 0.052 * j), (0.053, 0.003, 0.052), 0.001)
-                block(red, (side * 0.29, -1.009, 0.104), (0.433, 0.005, 0.132), 0.006)
-                for z in (0.027, 0.178):
-                    block(card, (side * 0.452, -1.009, z), (1.046, 0.003, 0.006), 0.001)
-        block(red, (0, -1.01, 0.073), (0.282, 0.004, 0.093), 0.002)
-        lettering(card, "S M O K E   &   G L O R Y", (0, -1.014, 0.073), 0.077, (X, 0, 0))
-        block(card, (0, 0, 0.018), (1.92, 1.92, 0.009))
-        for i in range(7):
-            t = -0.815 + 0.277 * i
-            for k in (-1, 1):
-                block(seam, (k * 0.966, t, 0.194), (0.011, 0.102, 0.009), 0.001)
-        # A few grease pools and crumbs remain on the paper after serving.
-        for idx, (cx, cy, rx, ry) in enumerate(
-            [
-                (-0.58, 0.29, 0.205, 0.13),
-                (-0.35, 0.55, 0.196, 0.15),
-                (-0.416, 0.41, 0.15, 0.22),
-                (0.43, 0.61, 0.26, 0.12),
-                (0.61, 0.38, 0.158, 0.125),
-                (0.065, 0.237, 0.187, 0.178),
-                (-0.32, -0.341, 0.098, 0.194),
-                (0.68, -0.137, 0.148, 0.192),
-                (0.531, -0.216, 0.131, 0.122),
-            ]
-        ):
-            pts = []
-            for j in range(61):
-                a = tau * j / 61
-                r = 1.0 + 0.14 * sin(4 * a + idx) + 0.16 * cos(3 * a + idx * 1.9) + rr(-0.149, 0.128)
-                pts.append((cx + r * rx * cos(a), cy + r * ry * sin(a), 0.023 + idx * 0.0001))
-            mesh(stain, pts, [list(range(len(pts)))])
-            for _ in range(8):
-                a = rr(-pi, pi)
-                r = rr(0.69, 1.18)
-                t = rr(0.008, 0.043)
-                bulb(
-                    ch([stain, stain, stain, dust]),
-                    (cx + r * rx * cos(a), cy + r * ry * sin(a), 0.0245),
-                    (t, t * rr(0.34, 1), 0.0009),
-                    n=10,
-                )
-        for _ in range(32):
-            x = rr(-0.784, 0.798)
-            y = rr(-0.396, 0.919)
-            t = rr(0.004, 0.024)
-            bulb(
-                ch([crumbs, red, crumbs, crumbs, dust]),
-                (x, y, 0.023 + t * 0.42),
-                (t * 1.31, t * 0.89, t * 0.67),
-                rot=(0, 0, rr(-1.57, 1.57)),
-                n=8,
-            )
-        with Set("Folding lid", (0, 1, 0.208), (-math.radians(0 if closed else 134), 0, 0)):
-            block(paper, (0, -1, 0), (2.038, 2.029, 0.023))
-            for side in (-1, 1):
-                block(card, (side * 1.011, -1, -0.07), (0.021, 1.786, 0.126))
-                block(seam, (side * 1.011, -1, -0.136), (0.012, 1.78, 0.009))
-                for j in range(16):
-                    if j % 2 == 0:
-                        block(red, (side * 0.891, -0.21 - 0.104 * j, 0.013), (0.096, 0.097, 0.004), 0.003)
-                    else:
-                        block(red, (side * 0.792, -0.21 - 0.104 * j, 0.013), (0.096, 0.097, 0.004), 0.003)
-            block(paper, (0, -2.005, -0.036), (1.966, 0.016, 0.075))
-            block(seam, (0, -2.014, -0.071), (1.927, 0.009, 0.007))
-            for j in range(2):
-                curve(
-                    red,
-                    [
-                        (
-                            (0.688 + j * 0.022) * cos(tau * i / 88),
-                            -1 + (0.69 + j * 0.022) * sin(tau * i / 88),
-                            0.014,
-                        )
-                        for i in range(88)
-                    ],
-                    0.007,
-                    True,
-                )
-            lettering(red, "SMOKE", (0, -0.68, 0.014), 0.282)
-            lettering(red, "&", (0, -0.97, 0.014), 0.237)
-            lettering(red, "GLORY", (0, -1.272, 0.014), 0.292)
-            # Condensation and pizza steam left on the lining.
-            for j in range(12):
-                r = 0.672 + rr(-0.11, 0.084)
-                a = tau * j / 12
-                sz = rr(0.054, 0.138)
-                bulb(dust, (cos(a) * r, -1 + sin(a) * r, -0.012), (sz, sz * 0.63, 0.001), (0, 0, a - X))
-            for j in range(194):
-                r = 0.812 * math.sqrt(rr(0, 1))
-                a = rr(-pi, pi)
-                t = rr(0.002, 0.015)
-                bulb(
-                    ch([dust, oil, dust, seam]),
-                    (r * cos(a), -1 + r * sin(a), -0.013),
-                    (t, t * 1.56, 0.0025),
-                    n=6,
-                )
-            for j in (-1, 1):
-                for k in (-1, 1):
-                    bulb(black, (0.846 * j, -1 + k * 0.747, -0.013), (0.057, 0.031, 0.003))
-            # A two-colour stamp inside the lid echoes the brick vault of the shop.
-            with Set("Brick oven stamp", (0, -1.083, -0.016), (pi, 0, -0.065)):
-                for k, (r, t) in enumerate([(0.473, 0.008), (0.495, 0.003)]):
-                    circle(red, r, 0, t)
-                for i in range(42):
-                    a = tau * i / 42
-                    bulb(red, (0.444 * cos(a), 0.444 * sin(a), 0), (0.008, 0.008, 0.0015), n=8)
-                for k in range(11):
-                    a1 = k * pi / 11 + 0.011
-                    a2 = (k + 1) * pi / 11 - 0.011
-                    mesh(
-                        red,
-                        [
-                            (r * cos(a), 0.035 + r * sin(a), 0)
-                            for r, a in [(0.188, a1), (0.275, a1), (0.275, a2), (0.188, a2)]
-                        ],
-                        [(0, 1, 2, 3)],
-                    )
-                block(red, (0, 0.01, 0), (0.68, 0.022, 0.002), 0.001)
-                for i in range(3):
-                    x = (i - 1) * 0.078
-                    mesh(
-                        red,
-                        [
-                            (x + dx, 0.019 + z * (1.43 if i == 1 else 0.85), 0)
-                            for dx, z in [
-                                (-0.034, 0.012),
-                                (-0.038, 0.043),
-                                (0.004, 0.113),
-                                (-0.002, 0.067),
-                                (0.033, 0.036),
-                                (0.022, 0.01),
-                            ]
-                        ],
-                        [list(range(6))],
-                    )
-                lettering(red, "SMOKE & GLORY", (0, -0.091, 0), 0.091)
-                for i in (-1, 1):
-                    block(red, (i * 0.196, -0.207, 0), (0.146, 0.009, 0.002), 0.001)
-                lettering(red, "* * *", (0, -0.224, 0), 0.112)
-            for j in range(89):
-                block(seam, (-0.86 + j * 0.0194, -2.014, -0.071), (0.007, 0.008, 0.016), 0.002)
-        if closed or empty:
-            return
-        crust = mat("Oven-baked crust", "994516", 0.51, "ffbe54", 18, 0.022)
-        cheese = mat("Bubbling mozzarella", "efa635", 0.27, "fff4c6", 9, 0.012, coat=0.39)
-        sauce = mat("San Marzano", "9a1a03", 0.24, "ec4516", 9, 0.008, coat=0.43)
-        cured = mat("Spicy salami", "8f1b0d", 0.24, "df461c", 15, 0.005, coat=0.44)
-        leaf = mat("Genovese basil", "2c550e", 0.36, "88b12a", 5, 0.004, coat=0.41)
-        scorch = mat("Wood fired char", "38130a", 0.55, "7a2a07", 7, 0.001)
-        for j in range(8):
-            a = tau * j / 8 - X
-            rot = (0, 0, a)
-            p = (0.014 * cos(a), 0.014 * sin(a), 0.028)
-            if j == 0:
-                p = (0.031, -0.14, 0.069)
-                rot = (0.022, -0.103, a + 0.067)
-            with Set("Slice %d" % (j + 1), p, rot):
-                v = []
-                f = []
-                n = 30
-                profiles = [
-                    (0.018, 0),
-                    (0.55, 0),
-                    (0.83, 0.002),
-                    (0.893, 0.018),
-                    (0.926, 0.067),
-                    (0.924, 0.121),
-                    (0.897, 0.152),
-                    (0.862, 0.166),
-                    (0.807, 0.159),
-                    (0.773, 0.134),
-                    (0.728, 0.086),
-                    (0.586, 0.072),
-                    (0.012, 0.049),
-                ]
-                for i, (r, z) in enumerate(profiles):
-                    for k in range(n + 1):
-                        b = 0.382 * (2 * k / n - 1)
-                        r2 = r * (1 + 0.019 * cos(11 * b + j) + 0.011 * sin(25 * b + j) + rr(-0.005, 0.005))
-                        v.append(
-                            (
-                                r2 * cos(b),
-                                r2 * sin(b),
-                                z + (rr(-0.012, 0.014) + 0.017 * cos(12 * b + j)) * r**2,
-                            )
-                        )
-                        if i and k:
-                            m = i * (n + 1) + k
-                            f.append((m - n - 2, m - n - 1, m, m - 1))
-                f.extend([tuple(range(0, len(v), n + 1)), tuple(reversed(range(n, len(v), n + 1)))])
-                mesh(crust, v, f)
-                for i in range(49):
-                    b = rr(-0.349, 0.349)
-                    r = rr(0.793, 0.945)
-                    z = rr(0.09, 0.167)
-                    if r > 0.905:
-                        z = rr(0.066, 0.118)
-                    if r < 0.884:
-                        z = rr(0.151, 0.167)
-                    t = rr(0.003, 0.029)
-                    bulb(
-                        ch([scorch, scorch, crust, crumbs]),
-                        (r * cos(b), r * sin(b), z),
-                        (t, 0.782 * t, 0.676 * t),
-                        n=8,
-                    )
-                for i, (m, r, z) in enumerate([(sauce, 0.812, 0.091), (cheese, 0.736, 0.112)]):
-                    v = []
-                    f = []
-                    for k in range(14):
-                        for h in range(17):
-                            b = 0.38 * (h / 8 - 1)
-                            d = ((k + 0.24) / 13.24) * r + rr(-0.008, 0.008)
-                            v.append((d * cos(b), d * sin(b), z + rr(-0.013, 0.013) + 0.015 * k / 13))
-                            if k and h:
-                                l = k * 17 + h
-                                f.append((l - 18, l - 1, l, l - 17))
-                    mesh(m, v, f)
-                for k in range(38):
-                    b = rr(-0.36, 0.36)
-                    d = 0.747 * math.sqrt(rr(0.03, 1))
-                    t = rr(0.027, 0.075)
-                    bulb(
-                        ch([cheese, cheese, sauce, oil, cheese]),
-                        (d * cos(b), d * sin(b), 0.132),
-                        (t, t * 0.91, 0.033),
-                        n=10,
-                    )
-                for d, b in [(0.372, 0.021), (0.632, -0.174), (0.632, 0.185)]:
-                    p = (d * cos(b), d * sin(b), 0.156)
-                    with Set("Pepperoni", p, (rr(-0.231, 0.231), rr(-0.184, 0.184), b)):
-                        lathe(
-                            cured,
-                            [
-                                (0, -0.012),
-                                (0.086, -0.012),
-                                (0.098, -0.003),
-                                (0.092, 0.019),
-                                (0.079, 0.016),
-                                (0.045, 0.006),
-                                (0, 0.006),
-                            ],
-                            n=27,
-                            warp=lambda t: 0.034 * sin(7 * t),
-                        )
-                        for i in range(16):
-                            x = rr(-0.068, 0.068)
-                            y = rr(-0.068, 0.068)
-                            if x * x + y * y < 0.0067:
-                                bulb(
-                                    ch([cheese, oil, oil, cured, scorch]),
-                                    (x, y, 0.009 + (x * x + y * y) * 0.88),
-                                    (0.009, 0.007, 0.004),
-                                    n=7,
-                                )
-                b = rr(-0.23, 0.23)
-                d = rr(0.393, 0.66)
-                with Set("Fresh basil", (d * cos(b), d * sin(b), 0.165), (0, 0, rr(-3, 3))):
-                    for j in range(2):
-                        bulb(
-                            leaf,
-                            ((j - 0.5) * 0.095, 0, 0.021),
-                            (0.093, 0.044, 0.013),
-                            (rr(-0.9, 0.9), 0.39 if j else -0.34, j * 0.827),
-                        )
-        for i in range(6):
-            curve(
-                cheese,
-                [
-                    (
-                        -0.07 + i * 0.031 + 0.014 * sin(u * 0.31),
-                        -0.039 - u * 0.014,
-                        0.067 + 0.044 * (u / 20) ** 2 + 0.009 * sin(0.53 * u + i),
-                    )
-                    for u in range(21)
-                ],
-                rr(0.005, 0.012),
-            )
-
-
 names = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-for name in names or ["cookies", "gummies", "pizza-closed", "pizza-open", "pizza-empty"]:
+for name in names or ["cookies", "gummies"]:
     render(name)

@@ -429,16 +429,16 @@ def eden_wall():
     setup("eden", 342, 152, 3, pi / 2)
     root = obj("Enamel over carved pearwood", None, (0, 0, 0))
     root.scale = (UNIT,) * 3
-    gold = mat("Water gilding", "edb044", 0.33, 0.654, grain=11)
-    pale = mat("Shell", "efca83", 0.511, 0.235, grain=14)
+    gold = mat("Water gilding", "ca913e", 0.48, 0.59, grain=11)
+    pale = mat("Shell", "d6ab6a", 0.511, 0.235, grain=14)
     bronze = mat("Bronze", "9c5d23", 0.387, 0.675, grain=8)
     wood = mat("Dark walnut", "532310", 0.54, grain=17)
     carved = mat("Hand rubbed walnut", "693019", 0.53, grain=9)
     canvas = mat("Oil on linen", "28101c", 0.77, grain=37)
     board = mat("Billiard enamel", "11352b", 0.578, grain=24)
-    red = mat("Red apple", "b70a11", 0.421, grain=14)
-    green = mat("Green apple", "7ca011", 0.421, grain=22)
-    flesh = mat("Apple flesh", "fff0b1", 0.593, grain=25)
+    red = mat("Red apple", "9c1814", 0.421, grain=14)
+    green = mat("Green apple", "6a8618", 0.421, grain=22)
+    flesh = mat("Apple flesh", "eccf91", 0.593, grain=25)
     seed = mat("Pip", "3c140a", 0.441)
     olive = mat("Viridian", "44632a", 0.48, grain=8)
     pin = mat("Paint fleck", "fff4c1", 0.257)
@@ -540,9 +540,10 @@ def eden_wall():
                 )
 
     for k, (x, y, w, h, a) in enumerate(
-        [(395, 387, 61.2, 71.2, 0.657), (465, 382, 62.5, 76.3, -0.455), (535, 386, 61.1, 72, -0.716)]
+        [(422, 388, 61.2, 71.2, 0.657), (499, 381, 62.5, 76.3, -0.455), (576, 386, 61.1, 72, -0.716)]
     ):
         g = local(("Crimson", "Section", "Orchard")[k], x, y, a)
+        g.scale = (0.86, 0.86, 0.86)
         box("Pearwood panel", g, 0, 0, 1.13, w, h, 2.13, wood, 0.88)
         box("Linen", g, 0, 0, 2.24, w - 12, h - 12, 0.74, canvas if k != 0 else board, 0.33)
         border(g, w, h, 2.92, 4.214, carved)
@@ -600,81 +601,6 @@ def eden_wall():
         box("Brass plate", g, 0, -h / 2 + 4.41, 5.81, 11.55, 3.14, 0.836, gold)
         for j in range(k + 1):
             box("Number", g, 1.53 * (j - k / 2), -h / 2 + 4.382, 6.27, 0.633, 1.886, 0.234, wood, 0.099)
-    g = local("Wall menu", 608, 399, 0.127)
-    box("Menu panel", g, 0, 0, 1.394, 68.2, 58.1, 2.61, wood)
-    box("Enamel face", g, 0, 0, 2.685, 64.7, 54.57, 0.67, board)
-    border(g, 68.1, 58, 3, 2.805, carved)
-    border(g, 65.7, 55.6, 4.274, 1.151, gold, 0.235)
-    border(g, 61.6, 51.5, 3.212, 0.413, pale, 0.12)
-    serif = Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf")
-    font = bpy.data.fonts.load(str(serif)) if serif.is_file() else None
-
-    def label(t, x, y, size, m):
-        c = bpy.data.curves.new(t, "FONT")
-        c.body = t
-        c.space_character = 1.18 if t == "Blueberry" else 1.0
-        if font:
-            c.font = font
-        c.size = size
-        c.align_x = "CENTER"
-        c.align_y = "CENTER"
-        c.extrude = 0.083
-        c.resolution_u = 4
-        return obj(t, c, (x, y, 3.495), g, m)
-
-    label("E D E N", 0, 18.824, 10.36, pale)
-    for j in [-1, 1]:
-        ellipsoid("Gem", g, (22.87 * j, 18.876, 3.62), 1.42, 1.42, 0.697, gold)
-        box("Rule", g, 0, 13.69 * j, 3.13, 53.71, 0.46, 0.167, bronze, 0.069)
-    berry = mat("Blueberry", "6383d1", 0.36)
-    mango = mat("Mango", "fcc32c", 0.429)
-    pitaya = mat("Pitaya", "e6447c", 0.367)
-    for i, t in enumerate(["Double Apple", "Blueberry", "Pitaya", "Mango"]):
-        y = 8.61 - i * 8.916
-        label(t, 2.18, y, 6.637, pale)
-        if i == 0:
-            for j in (-1, 1):
-                ellipsoid(
-                    "Apple icon",
-                    g,
-                    (-23 + 1.61 * j, y, 3.945),
-                    2.365,
-                    2.814,
-                    0.637,
-                    green if j == 1 else red,
-                )
-        if i == 1:
-            for j in range(3):
-                ellipsoid(
-                    "Berry",
-                    g,
-                    (-23 + 1.731 * cos(j * 2.094), y + 1.65 * sin(j * 2.094), 3.956),
-                    1.831,
-                    1.838,
-                    0.824,
-                    berry,
-                )
-        if i >= 2:
-            ellipsoid(
-                "Tropical fruit",
-                g,
-                (-23, y, 3.733),
-                3.051,
-                2.258,
-                0.883,
-                pitaya if i == 2 else mango,
-                0.741,
-            )
-        ellipsoid("Leaf", g, (-20.93, y + 2.636, 3.799), 1.861, 0.942, 0.693, olive, 0.461)
-        ellipsoid("Stud", g, (25.43, y, 3.525), 0.934, 0.917, 0.55, gold)
-    labels = [o for o in S.objects if o.type == "FONT"]
-    for o in labels:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = labels[0]
-    bpy.ops.object.convert(target="CURVE")
-    for f in list(bpy.data.fonts):
-        if f.filepath and not f.users:
-            bpy.data.fonts.remove(f)
     for m in [canvas, board, flesh, green, red]:
         m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.245
     S.world.color = (0.146, 0.119, 0.088)

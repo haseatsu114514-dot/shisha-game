@@ -260,38 +260,24 @@ def kiln():
 
 
 def flowers():
-    camera((0, 0, 7.6), 25, 0.135, 320, 320)
+    camera((0, 0, 7.6), 25, 0.115, 320, 320)
     softbox("Shopfront", (17, -17, 18), (0, 0, 5), 4300, (8, 15), "ffebd8")
     softbox("Pendant", (-7, -3, 26), (0, 0, 8), 4300, (6, 6), "ffcf98")
     softbox("Pastry case", (-17, 9, 15), (0, 0, 8), 3600, (3, 12), "ffe2bc")
     softbox("Backlight", (18, 5, 16), (0, 0, 8), 3100, (3, 13), "e8fffa")
     green = mat("Sage", "255345", 0.6, 0, "5c964f", 4, 0.045)
     gold = mat("Thin gilt lip", "ce9145", 0.24, 0.8)
-    mint = mat("Mint glaze", "488f83", 0.19, 0, "c4ded3", 4, 0.058, (3, 3, 0.55), coat=0.4)
-    cream = mat("Porcelain", "f8dfc5", 0.36, coat=0.34)
+    mint = mat("Mint glaze", "568c7c", 0.19, 0, "bed6c2", 4, 0.058, (3, 3, 0.55), coat=0.4)
     peach = mat("Peach", "eb775e", 0.47, 0, "ffe4c7", 3, 0.071)
     raspberry = mat("Pink", "b0294c", 0.48, 0, "ff97a6", 3, 0.061)
     vanilla = mat("Vanilla", "efba82", 0.5, 0, "fff6e7", 3, 0.032)
     yellow = mat("Nectar", "d98021", 0.6)
     dark = mat("Sepal", "5c6128", 0.62)
-    for i in range(8):
-        sm = mat("Stone bounce", "683829", alpha=0.084)
-        ball("On marble", (-0.2 - 0.22 * i, 0.3, 0.01), (5.4 + i * 0.77, 5.4 + i * 0.36, 0.046), sm)
-    lathe(
-        "Saucer",
-        [
-            (0.01, 0.08),
-            (4, 0.08),
-            (4.53, 0.19),
-            (5.67, 0.62),
-            (5.67, 0.79),
-            (5.48, 0.84),
-            (4, 0.38),
-            (0.01, 0.39),
-        ],
-        cream,
-    )
-    lathe("Saucer gilt", [(5.62, 0.58), (5.73, 0.61), (5.73, 0.76), (5.62, 0.8)], gold)
+    # The foot sits on the marble. Match its footprint and the soft light from the right.
+    for i in range(5):
+        sm = mat("Warm contact", "884c36", alpha=0.071)
+        ball("On marble", (-0.15 - 0.46 * i, 0.12, 0.365), (3.1 + i * 0.85, 3.05 + i * 0.64, 0.033), sm)
+    softbox("Stone bounce", (0, -10, 1), (0, 0, 2), 308, (16, 5), "ffdfbb")
     # Turned bud vase with gently fluted sides.
     body = lathe(
         "Fluted stoneware",
@@ -398,11 +384,6 @@ def flowers():
             ball(
                 "Anther", (0.25 * r * cos(a), 0.25 * r * sin(a), 0.28), (0.087, 0.09, 0.11), vanilla
             ).parent = head
-    for x, y, r in [(6.42, -1.83, 0.6), (7.84, -0.64, -0.25)]:
-        ball(
-            "Shadow", (x - 0.13, y, 0.015), (1.14, 0.55, 0.052), mat("Petal shadow", "703122", alpha=0.42)
-        ).rotation_euler.z = r
-        ball("Fallen petal", (x, y, 0.2), (1.03, 0.48, 0.18), raspberry).rotation_euler.z = r
     save("peppermint-flowers")
     render("flowers")
 

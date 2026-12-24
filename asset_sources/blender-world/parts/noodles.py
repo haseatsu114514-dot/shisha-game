@@ -3,8 +3,8 @@
 Official Blender 4.3 with OpenImageDenoise or Python 3.11 and bpy==4.3.0.
 Run python noodles.py or blender -b --python noodles.py. Optional names follow -- .
 The counter artwork is not part of the render. Plate positions in its 1672x941 grid:
-noodles / noodles-empty             (546, 532, 420, 280)
-noodles-side / noodles-side-empty   (860, 570, 366, 244)
+noodles / noodles-empty             (543, 540, 288, 192)
+noodles-side / noodles-side-empty   (835, 560, 306, 204)
 """
 
 import bpy, sys, os, math, random
@@ -26,7 +26,7 @@ s = bpy.context.scene
 s.render.engine = "CYCLES"
 s.render.threads_mode = "FIXED"
 s.render.threads = 2
-s.render.resolution_x = int(os.getenv("WIDTH", "756"))
+s.render.resolution_x = int(os.getenv("WIDTH", "540"))
 s.render.resolution_y = round(s.render.resolution_x * 2 / 3)
 s.render.resolution_percentage = 100
 s.render.image_settings.file_format = "WEBP"
@@ -34,14 +34,14 @@ s.render.image_settings.color_mode = "RGBA"
 s.render.image_settings.quality = 94
 s.render.film_transparent = True
 s.cycles.use_denoising = True
-s.cycles.samples = int(os.getenv("SPP", "8"))
+s.cycles.samples = int(os.getenv("SPP", "12"))
 s.cycles.max_bounces = 4
 s.cycles.diffuse_bounces = 2
 s.cycles.glossy_bounces = 2
 s.cycles.sample_clamp_indirect = 3.5
 s.view_settings.view_transform = "AgX"
-s.view_settings.look = "AgX - High Contrast"
-s.view_settings.exposure = -1.44
+s.view_settings.look = "AgX - Medium High Contrast"
+s.view_settings.exposure = -1.62
 s.world = bpy.data.worlds.new("Room")
 s.world.use_nodes = True
 s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.31, 0.174, 0.11, 1)
@@ -188,13 +188,13 @@ def light(p, watts, c, size, target=(0, 0, 0.43)):
 cam = ob("Counter", bpy.data.cameras.new("Counter"))
 cam.data.type = "ORTHO"
 cam.data.ortho_scale = 3.5
-cam.location = (0, -8, 0.42 + 8 * math.tan(math.radians(21.3)))
+cam.location = (0, -8, 0.42 + 8 * math.tan(math.radians(13.25)))
 cam.rotation_euler = (V((0, 0, 0.42)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 s.camera = cam
-light((-3.62, -2.18, 4.34), 678, "ffdfba", 2.38)
-light((1.46, 2.53, 3.3), 492, "ffca88", 1.48)
-light((1.57, -3, 0.86), 79, "ffe9d2", 2.24)
-light((-1.5, 1.1, 1.84), 72, "fff4e8", 0.64)
+light((-3.62, -2.18, 4.34), 612, "ffd293", 3.55)
+light((1.46, 2.53, 3.3), 514, "ffc87b", 2.39)
+light((1.57, -3, 0.86), 62, "ffd7b1", 2.24)
+light((-1.5, 1.1, 1.84), 60, "ffe3c0", 0.64)
 light((0.46, -0.87, -1.61), 9, "ffae6a", 2.0)
 porcelain = mat("Ivory glaze", "dcc5ae", 0.215, "ffefda", 22, 0.00083, coat=0.37)
 red = mat("Rouge slip", "8a1717", 0.3, "cc3d20", 21, 0.0015, coat=0.33)
@@ -235,7 +235,7 @@ def contact():
     h = s.render.resolution_y
     y, x = np.mgrid[0:h, 0:w].astype("float32")
     x = (x + 0.5 - w / 2) * 3.5 / w
-    y = ((y + 0.5 - h / 2) * 3.5 / w + 0.42 * cos(math.radians(21.3))) / sin(math.radians(21.3))
+    y = ((y + 0.5 - h / 2) * 3.5 / w + 0.42 * cos(math.radians(13.25))) / sin(math.radians(13.25))
     layer = bpy.data.images.new("Counter falloff", w, h, alpha=True, float_buffer=True)
     layer.alpha_mode = "PREMUL"
 
@@ -244,15 +244,15 @@ def contact():
 
     contact = halo(0.007, 0.02, 0.444, 0.392)
     shadow = np.clip(
-        contact * 1.18 + halo(0.13, 0.073, 0.731, 0.502) * 0.43 + halo(0.46, 0.216, 0.518, 0.401) * 0.46,
+        contact * 1.18 + halo(0.13, 0.073, 0.875, 0.625) * 0.49 + halo(0.46, 0.216, 0.582, 0.468) * 0.36,
         0,
         1,
     )
-    reflection = halo(-0.028, -0.487, 0.415, 0.241) * 0.345 + halo(-0.241, -0.572, 0.199, 0.287) * 0.124
+    reflection = halo(-0.028, -0.601, 0.505, 0.323) * 0.224 + halo(-0.241, -0.572, 0.199, 0.287) * 0.124
     reflection *= 0.93 + 0.07 * np.sin(y * 63 + x * 1.21)
     alpha = shadow + (1 - shadow) * reflection
     a = np.zeros((h, w, 4), np.float32)
-    for k, (shade, glaze) in enumerate(zip([0.147, 0.034, 0.014], [2.97, 1.203, 0.43])):
+    for k, (shade, glaze) in enumerate(zip([0.103, 0.024, 0.011], [2.97, 1.203, 0.43])):
         a[:, :, k] = shade * shadow + glaze * reflection * (1 - shadow)
     a[:, :, 3] = alpha
     layer.pixels.foreach_set(a.reshape(-1))
@@ -700,9 +700,9 @@ def configure(second, finished):
     toggle(served, not finished)
     toggle(renge, not finished)
     toggle(empty, finished)
-    served.rotation_euler.z = -0.371 if second else 0
-    renge.rotation_euler.z = 0.129 if second else 0
-    empty.rotation_euler.z = 0.228 if second else 0
+    served.rotation_euler.z = -1.86 if second else 0.14
+    renge.rotation_euler.z = 2.52 if second else 0.14
+    empty.rotation_euler.z = -0.42 if second else 0.09
 
 
 def build(name):
