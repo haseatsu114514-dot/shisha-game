@@ -3,6 +3,8 @@ import { el } from "../core/util.js";
 import { cupPreview } from "../chapters/battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { RIVALS } from "./rules.js";
+import { VS_HOSE, VS_PHRASE } from "../core/versus-gift.js";
+import { hosePreview } from "../looks/vertical/hose-preview.js";
 
 const cuts = [
   {
@@ -92,9 +94,10 @@ function cardNotice(canvas, timed) {
       ctx.drawImage(canvas, 0, 0, thumb.width, thumb.height);
       note.append(thumb);
     }
-    note.append(el("span", ["最後に", el("b", timed ? "クリアタイム" : "撃破順"), "入りの記念カード！"]));
+    note.append(el("span", [el("b", "最後にクリア特典をゲット！"),
+      timed ? "クリアタイム入りの記念カードも！" : "撃破順入りの記念カードも！"]));
   } else {
-    note.append(timed ? "最後にクリアタイムと撃破順を表示" : "最後に全員の撃破順を表示");
+    note.append(el("span", [el("b", "最後にクリア特典をゲット！"), timed ? "クリアタイムと撃破順も発表！" : "全員の撃破順も発表！"]));
   }
   return note;
 }
@@ -117,7 +120,7 @@ export function trailer(done, sound, canvas, timed) {
     onclick: () => { sound("cursor"); handler(); } });
   const back = button("film-prev", "前へ", () => display(at - 1));
   const forward = button("film-next", "次へ", () => display(at + 1));
-  const exit = button("film-skip", "とばす", done);
+  const exit = button("film-skip", "とばす", reward);
   const info = el("div.sv-film-info", [
     el("div.sv-genre", [el("b", "無料ブラウザゲーム"), "シーシャバトルRPG"]),
     el("strong", ["2027年初頭", el("small", "リリース予定")]),
@@ -127,9 +130,56 @@ export function trailer(done, sound, canvas, timed) {
       el("span", ["制作期間", el("b", "11か月")]),
     ]),
   ]);
-  player.append(
+  const pages = [
     el("div.sv-film-top", [still("logo-s", "sv-film-logo"), el("span", "本編予告"), exit]), track, visual,
-    copy, notice, info, el("div.sv-film-nav", [back, counter, forward]));
+    copy, notice, info, el("div.sv-film-nav", [back, counter, forward])];
+  player.append(...pages);
+
+  // 予告をとばしても特典は見逃さない。ここ以外にあいことばを載せない。
+  function reward() {
+    const word = el("b.sv-phrase", VS_PHRASE);
+    const copyWord = button("phrase-copy", "コピー", async () => {
+      try {
+        await navigator.clipboard.writeText(VS_PHRASE);
+        copyWord.textContent = "コピー済";
+      } catch {
+        if (!word.isConnected) return;
+        const range = document.createRange();
+        range.selectNodeContents(word);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        copyWord.textContent = "長押し";
+      }
+    });
+    const resume = button("film-prev", "戻る", () => {
+      player.replaceChildren(...pages);
+      forward.focus({ preventScroll: true });
+    });
+    const finish = button("film-next", "記念カードへ", done);
+    const prize = el("div.sv-gift", [
+      el("div.sv-gift-scene", [
+        still("world/shop-tonari", "sv-gift-shop"),
+        el("h2", [el("small", "水煙VS"), "クリア特典"]),
+        still("img/sprites/character_variants/new/pakki/chr_pakki_excited", "sv-gift-host"),
+        el("div.sv-gift-prize", [
+          el("span", { html: hosePreview(VS_HOSE) }),
+          el("strong", [el("small", "ホース限定色"), VS_HOSE.name]),
+        ]),
+      ]),
+      el("div.sv-ticket", [
+        el("small", "本編で使えるあいことば"),
+        el("div", [word, copyWord]),
+      ]),
+      el("div.sv-gift-help", [
+        still("logo-s", "sv-gift-logo"),
+        el("p", ["リリース後に本編の", el("br"), el("b", "メニュー → アワード"), "で入力！"]),
+      ]),
+      el("div.sv-film-nav", [resume, finish]),
+    ]);
+    player.replaceChildren(prize);
+    finish.focus({ preventScroll: true });
+  }
 
   function opening() {
     const rivals = ["naru", "adam", "minto"].map(id => RIVALS.find(r => r.id === id));
@@ -137,7 +187,7 @@ export function trailer(done, sound, canvas, timed) {
   }
   function display(index) {
     if (index < 0) return;
-    if (index === cuts.length) return done();
+    if (index === cuts.length) return reward();
     at = index;
     const cut = cuts[at];
     const frame = nextFrame?.dataset.cut === cut.id ? nextFrame : compose(cut);
@@ -155,13 +205,19 @@ export function trailer(done, sound, canvas, timed) {
     copy.replaceChildren(el("p", cut.lead), el("h2", cut.title));
     if (!at && document.activeElement === back) forward.focus({ preventScroll: true });
     back.disabled = at === 0;
-    forward.textContent = at === cuts.length - 1 ? "記念カードへ" : "次へ";
+    forward.textContent = at === cuts.length - 1 ? "クリア特典へ" : "次へ";
     counter.textContent = (at + 1) + " / " + cuts.length;
     [...track.children].forEach((item, i) => item.classList.toggle("seen", i <= at));
   }
   player.onkeydown = event => {
-    if (event.repeat && ["Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+    if (event.repeat && ["Escape", "Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
       event.preventDefault();
+      return;
+    }
+    const gift = player.querySelector(".sv-gift");
+    if (gift) {
+      if (event.key === "ArrowLeft") gift.querySelector(".sv-film-prev").click();
+      if (event.key === "Escape" || event.key === "ArrowRight") gift.querySelector(".sv-film-next").click();
       return;
     }
     if (event.key === "Escape") exit.click();
