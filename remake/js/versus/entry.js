@@ -267,7 +267,7 @@ function nextTip(rival, { won, failed, tip }) {
     if (progress.defeated.length === RIVALS.length) return "4店撃破！　最後の相手が現れた！";
     return "次はどの店に、この味を持ち込もう？";
   }
-  if (failed === "cold") return "次は右の赤で温度を上げて、虹の中を狙おう";
+  if (failed === "cold") return "右のオレンジで虹まで温めよう";
   if (failed === "leaf") return "葉の香りが残っているうちに提供しよう";
   if (failed === "burnt") return "次は温度を上げすぎず、虹の中を狙おう";
   if (tip) return tip;

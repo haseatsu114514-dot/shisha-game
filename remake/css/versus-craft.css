@@ -28,6 +28,7 @@
 .vtc[data-step="mix"] .vtc-leaves:has(.vtc-leaf:nth-child(9)) .vtc-leaf-name:not(:has(span)) { max-width: 3em; }
 .vtc[data-step="mix"] .vtc-vs-flavor { text-align: left; }
 .vtc[data-step="mix"] .vtc-mix-target b { font-weight: 700; }
+.vtc[data-step="mix"] .vtc-say { font-size: max(12px, calc(1.45 * var(--u))); }
 @container vtshell (min-aspect-ratio: 39 / 76) {
   .vtc[data-step="mix"] .vtc-scale { left: 23%; width: 45%; }
   .vtc[data-step="mix"] .vtc-mix-summary {
@@ -48,6 +49,20 @@
     & .vtc-mix-list button { min-height: max(24px, calc(2.95 * var(--u))); padding-block: 0; }
   }
 }
+
+/* 背の低い画面ではタイマーの白い縁と下の案内を離す。 */
+@container vtshell (min-aspect-ratio: 39 / 76) {
+  .vtc[data-step="timer"] .vtc-timer { translate: 0 calc(-1.8 * var(--u)); }
+}
+/* タイマーの絵に合わせたインライン指定にも、読み取れる下限を設ける。 */
+.vtc-kt-reset { font-size: max(12px, 5cqw) !important; }
+.vtc-kt-start { font-size: max(12px, 4.6cqw) !important; }
+
+.vtc[data-step="pack"] .vtc-pack-ok { font-size: max(12px, calc(1.4 * var(--u))); }
+.vtc[data-step="pull"] .vtc-say { font-size: max(12px, calc(1.41 * var(--u))); }
+.vtc[data-step="pull"] .vtc-pull-life::before { font-size: max(12px, calc(1.3 * var(--u))); }
+.vtc[data-step="pull"] .vtc-pull-status { font-size: max(12px, calc(1.38 * var(--u))); }
+.vtc[data-step="pull"] .vtc-pull-count { font-size: max(12px, calc(1.27 * var(--u))); }
 
 /* 初回説明は右側を「次へ」→「やってみる」の順に押せるようにする。 */
 .vtc .vtc-tut-text.small { font-size: max(12px, .88em); }

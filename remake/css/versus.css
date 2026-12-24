@@ -396,7 +396,7 @@
   background: transparent;
   box-shadow: none;
   border: 0;
-  filter: brightness(0) saturate(100%) invert(30%) sepia(92%) saturate(933%) hue-rotate(181deg) brightness(84%) drop-shadow(0 -1px 1px #98ecff);
+  filter: brightness(0) saturate(100%) invert(27%) sepia(69%) saturate(3260%) hue-rotate(246deg) brightness(81%) drop-shadow(0 -1px 1px #eadbff);
 }
 .versus [data-test="rival-ballots"] .ballot-bust img[src*="/mob/"] {
   border-radius: 0;

@@ -33,6 +33,11 @@
   transition-property: opacity;
 }
 .vs-story .vt-actor.vs-regular.hush:not(.leave) { opacity: .86; }
+.vs-story .vt-chips {
+  /* 小さい画面でも上下の余白を使い、パッドの位置を保ったままタップしやすくする。 */
+  --chip-h: max(calc(4.3 * var(--u)), min(44px, calc(var(--chips-h) - 8px)));
+  --chip-pad-top: calc((var(--chips-h) - var(--chip-h)) / 2);
+}
 .vs-story .vt-chip {
   font-size: max(12px, calc(1.1 * var(--u)));
   letter-spacing: 0;
@@ -46,18 +51,27 @@
 .vs-story-reply b { color: var(--gold-hi); margin-right: .7em; }
 .vs-story .vt-sheet {
   position: fixed;
-  inset: 0;
+  inset: env(safe-area-inset-top, 0px) 0 calc(100dvh - var(--sv-height) + var(--safe-b));
   width: calc(36 * var(--u));
   max-width: none;
-  max-height: calc(58 * var(--u));
+  max-height: min(calc(74 * var(--u)), calc(var(--sv-height) - env(safe-area-inset-top, 0px) - var(--safe-b) - 3 * var(--u)));
   padding: 0;
   color: #fff;
   font: 700 max(15px, calc(1.6 * var(--u)))/1.6 var(--font);
 }
 .vs-story .vt-sheet::backdrop { background: #06040a77; }
 .vs-story .vt-sheet header button { font-size: 14px; min-height: 40px; }
-.vs-story .vt-rows { padding: calc(1.8 * var(--u)); }
-.vs-story .vt-rows p { margin: 0 0 1em; }
+.vs-story .vt-rows {
+  padding: calc(1.8 * var(--u));
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui) transparent;
+  overscroll-behavior: contain;
+}
+.vs-story .vt-rows::-webkit-scrollbar { display: block; width: 5px; }
+.vs-story .vt-rows::-webkit-scrollbar-thumb { background: var(--ui); border-radius: 5px; }
+.vs-story .vt-rows:focus-visible { outline: 1px solid #c3b0ff66; outline-offset: -1px; }
+.vs-story .vt-rows p { margin: 0; line-height: 1.5; }
+.vs-story .vt-rows p + p { margin-top: .5em; }
 .vs-story .vt-rows b { display: block; color: var(--gold-hi); }
 .vs-speeds { margin: .5em 0 1em; display: flex; gap: .5em; }
 .vs-speeds .vt-chip { min-height: 44px; max-width: none; font-size: 14px; }
