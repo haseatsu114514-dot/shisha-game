@@ -200,9 +200,9 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--scene) center top / cover no-repeat;
 }
-.sv-face img {
+.sv-scene { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.sv-portrait {
   position: absolute;
   width: min(68cqw, 31cqh);
   top: 0;
@@ -210,7 +210,7 @@
   transform: translateX(-50%);
   filter: drop-shadow(.65cqw .4cqw 0 #000);
 }
-.sv-rival[data-rival="naru"] img, .sv-rival[data-rival="adam"] img { width: min(78cqw,36cqh); }
+.sv-rival:is([data-rival="naru"],[data-rival="adam"]) .sv-portrait { width: min(78cqw,36cqh); }
 .sv-rival[aria-pressed="true"]::after {
   --corner: linear-gradient(#fff79c 0 0);
   content: "";
@@ -453,8 +453,8 @@
   .sv-rival[aria-pressed="true"]::after { animation: sv-cursor .6s steps(2) infinite alternate; }
   .sv-rival { animation: sv-appear .25s ease-out backwards; }
   .sv-rival:nth-child(even) { animation-delay: .07s; }
-  .sv-rival img { transition: scale .16s ease-out; transform-origin: 0 25%; }
-  .sv-rival[aria-pressed="true"] img { scale: 1.06; }
+  .sv-portrait { transition: scale .16s ease-out; transform-origin: 0 25%; }
+  .sv-rival[aria-pressed="true"] .sv-portrait { scale: 1.06; }
 }
 @keyframes sv-stamp { from { scale: 1.45; opacity: .4; } 65% { scale: .95; } }
 @keyframes sv-pulse { to { opacity: .66; } }

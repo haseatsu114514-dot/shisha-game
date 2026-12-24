@@ -10,6 +10,19 @@ import { FINAL, RIVALS, FLAVORS, freshProgress, loadProgress, saveProgress, leve
 const root = document.getElementById("versus");
 let progress = loadProgress();
 const art = id => graphicIntro(id, "vertical-poster");
+// タイトルの裏で選択画面の絵をデコードする。表示時にもその要素を使い、再読込を避ける。
+function preload(src, cls) {
+  const image = el("img." + cls, { src, alt: "" });
+  image.decode?.().catch(() => {}); // 未完了でも選択はでき、画像は届き次第表示する。
+  return image;
+}
+const cards = new Map(RIVALS.map(rival => {
+  const { portrait, background } = art(rival.id);
+  return [rival.id, {
+    face: el("span.sv-face", [preload(background, "sv-scene"), preload(portrait, "sv-portrait")]),
+    guest: preload(mobUrl(rival.judges[2].idle), "vs-regular"),
+  }];
+}));
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
 const hasFlavor = rival => progress.flavors.includes(rival.weakness);
@@ -55,10 +68,9 @@ function card(rival, select) {
   const cleared = progress.defeated.includes(rival.id);
   const button = el("button.sv-rival", {
     type: "button", dataset: { rival: rival.id }, disabled: cleared,
-    style: { "--scene": `url("${new URL(art(rival.id).background, document.baseURI)}")` },
     onclick: () => select(rival),
   }, [
-    el("span.sv-face", [el("img", { src: art(rival.id).portrait, alt: "" })]),
+    cards.get(rival.id).face,
     el("span.sv-label", [el("b", rival.name), el("small", rival.shop)]),
     cleared ? el("strong.sv-cleared", "撃破") :
       hasFlavor(rival) && el("strong.sv-effective", FLAVORS[rival.weakness] + "が効く"),
@@ -109,10 +121,8 @@ function choose() {
     for (const button of grid.children) button.setAttribute("aria-pressed", String(button.dataset.rival === rival.id));
     const guest = rival.judges[2];
     hint.replaceChildren(
-      el("div.sv-icon", [el("img", {
-        class: final ? "sv-doctor" : "vs-regular", alt: "",
-        src: final ? art(rival.id).portrait : mobUrl(guest.idle),
-      })]),
+      el("div.sv-icon", [final ? el("img.sv-doctor", { src: art(rival.id).portrait, alt: "" })
+        : cards.get(rival.id).guest]),
       el("div", [
         el("small", final ? rival.name : "常連・" + guest.name),
         el("p", rival.hint),
@@ -239,9 +249,5 @@ async function finish() {
 }
 
 // 入口を描いてから裏で準備。失敗表示は対戦を始める時だけにする。
-for (const rival of RIVALS) {
-  const { portrait, background } = art(rival.id);
-  for (const url of [portrait, background, mobUrl(rival.judges[2].idle)]) new Image().src = url;
-}
 if (title.dataset.start === "pending") title.click();
 requestAnimationFrame(() => prepare().catch(() => {}));
