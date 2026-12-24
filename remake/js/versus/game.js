@@ -12,7 +12,11 @@ import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
 import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats } from "./rules.js";
 import { intro, beforeVote, outro } from "./story.js";
+import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
+
+export { prepareIntro } from "./story.js";
+export { flavorPackageArt } from "../daily/shop-product-art.js";
 
 export async function init() {
   const [leaves, gear, blends, cast, manifest, broadcast] = await Promise.all(
@@ -38,7 +42,7 @@ export async function init() {
   await setActive(true);
 }
 
-export async function fight(rival, progress, retry) {
+export async function fight(rival, progress, retry, sound) {
   unlockAudio({ warm: false });
   const first = progress.xp === 0;
   const learning = !progress.defeated.length;
@@ -46,7 +50,9 @@ export async function fight(rival, progress, retry) {
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
   if (!retry) await intro(rival, { first, hasWeakness: state.flavors.includes(rival.weakness) });
   await playDuel(rival.id);
+  const equipment = await chooseEquipment(rival, first, sound);
   const craft = await runVersusCraft({
+    equipment,
     flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
     effectiveIds: rival.judges.map(guest => guest.flavor).filter(Boolean),
   });

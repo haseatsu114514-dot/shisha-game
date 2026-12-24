@@ -60,12 +60,13 @@ function coachFor(first, retry, effectiveIds) {
   return { lessonCoach, lessonHelp };
 }
 
-export async function runVersusCraft({ flavorIds, stats, first, retry, effectiveIds = [] }) {
+export async function runVersusCraft({ flavorIds, stats, first, retry, effectiveIds = [], equipment }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
   config.statEffectColors = false;
   const cs = newSession(first ? "tutorial" : "practice");
+  Object.assign(cs.equip, equipment);
   const effective = effectiveIds.filter(id => flavorIds.includes(id));
   Object.assign(cs, {
     practiceKind: "versus", audienceIds: [],
