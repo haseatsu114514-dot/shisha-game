@@ -1,6 +1,7 @@
 // 着せ替え済みの一台を撮影する。背景と装備名の表示はこの画面だけの設定。
 import { el } from "../../core/util.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { RIG_SKINS, ownsSkin } from "../../core/tool-skins.js";
 import {
   IMAGE_DOWNLOAD_STARTED, buildShareText, canShareImageFile, canvasToBlob,
   exportFilename, loadImage, saveImageBlob, shareImageBlob,
@@ -10,6 +11,14 @@ import { LOCATIONS, photoKit, photoProps, paintPhoto } from "./shisha-photo.js";
 const test = id => ({ test: "my-shisha-" + id });
 const glyph = path => el("span", { "aria-hidden": "true", html:
   `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${path}</svg>` });
+
+function thumbnail({ image, tile }) {
+  return {
+    backgroundImage: `url("${imgFileUrl(image)}")`,
+    backgroundSize: tile == null ? "cover" : "204% 204%",
+    backgroundPosition: tile == null ? "center" : `${tile % 2 ? 99 : 1}% ${tile < 2 ? 1 : 99}%`,
+  };
+}
 
 export function myShisha(owner, back) {
   const kit = photoKit(owner);
@@ -32,21 +41,31 @@ export function myShisha(owner, back) {
   const share = el("button.vt-ms-share", { type: "button", dataset: test("share"), onclick: () => send(true) }, [
     glyph('<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/>'), shareLabel,
   ]);
-  let location = 0, labels = true, busy = false, version = 0;
+  const available = LOCATIONS.filter(theme => !theme.skin || ownsSkin(owner, theme.skin));
+  let theme = available.find(scene => scene.skin === kit.skin) ?? available[0];
+  let labels = true, busy = false, version = 0;
   let props, blob, text, native;
-  const scenes = LOCATIONS.map(({ name, image }, i) => el("button", {
-    type: "button", dataset: test("theme-" + i),
-    style: { backgroundImage: `linear-gradient(#100b1e48,#100b1ec7),url("${imgFileUrl(image)}")` },
-    onclick: () => {
-      if (!busy && location !== i) { location = i; render(); }
-    },
-  }, [name]));
+  const count = `${available.length}/${LOCATIONS.length}`;
+  const sceneName = el("b", { "aria-live": "polite" });
+  const preview = el("i");
+  const gallery = el("button.vt-ms-gallery", { type: "button", dataset: test("gallery"), onclick: openGallery }, [
+    preview, el("span", [el("small", "背景　" + count), sceneName]),
+    glyph('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>'),
+    "一覧",
+  ]);
+  function arrow(id, label, step) {
+    return el("button", { type: "button", dataset: test(id), "aria-label": label, onclick: () => {
+      const index = (available.indexOf(theme) + step + available.length) % available.length;
+      choose(available[index]);
+    } }, [glyph(step < 0 ? '<path d="m15 5-7 7 7 7"/>' : '<path d="m9 5 7 7-7 7"/>')]);
+  }
+  const scenes = [arrow("prev", "前の背景", -1), gallery, arrow("next", "次の背景", 1)];
   const toggle = el("button.vt-ms-labels", { type: "button", dataset: test("labels"), onclick: () => {
     if (!busy) { labels = !labels; render(); }
   } }, [el("i", { "aria-hidden": "true" }), "装備名"]);
   const root = el("section.vt-my-shisha", { dataset: { test: "my-shisha" }, "aria-label": "マイシーシャ" }, [
     el("div.vt-ms-head", [
-      el("button", { type: "button", dataset: test("close"), onclick: back }, ["‹ 持ち物"]),
+      el("button", { type: "button", dataset: test("close"), onclick: () => picker.isConnected ? closeGallery() : back() }, ["‹ 持ち物"]),
       el("b", "マイシーシャ"), toggle,
     ]),
     el("div.vt-ms-view", [viewport, loading, retry]),
@@ -54,6 +73,50 @@ export function myShisha(owner, back) {
     status,
     el("div.vt-ms-actions", [save, share]),
   ]);
+
+  const picker = el("section.vt-ms-picker", { "aria-label": "撮影背景", onkeydown: event => {
+    if (event.key === "Escape") { event.stopPropagation(); closeGallery(); }
+  } });
+  function closeGallery() {
+    picker.remove();
+    root.removeAttribute("data-picking");
+    gallery.focus({ preventScroll: true });
+  }
+
+  function choose(scene) {
+    if (busy || !available.includes(scene)) return;
+    if (picker.isConnected) closeGallery();
+    if (theme === scene) return;
+    theme = scene;
+    render();
+  }
+
+  function openGallery() {
+    const close = el("button", { type: "button", dataset: test("gallery-close"), onclick: closeGallery }, ["‹ 撮影へ"]);
+    const cards = LOCATIONS.map((scene, i) => {
+      const skin = RIG_SKINS[scene.skin];
+      const locked = !available.includes(scene);
+      return el("button", {
+        type: "button", dataset: test("theme-" + i), disabled: locked,
+        "aria-pressed": String(scene === theme), onclick: () => choose(scene),
+      }, [
+        el("i", { style: thumbnail(scene) }), el("b", scene.name),
+        locked ? el("small", [glyph('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'), skin.shortName ?? skin.name]) : null,
+      ]);
+    });
+    const locked = cards.filter(card => card.disabled);
+    picker.replaceChildren(
+      el("div.vt-ms-head", [close, el("b", "撮影背景"), el("strong", count)]),
+      el("div.vt-ms-catalog", [
+        el("div.vt-ms-grid", cards.filter(card => !card.disabled)),
+        locked.length ? el("h3", "台のスキンを入手すると解放") : null,
+        locked.length ? el("div.vt-ms-grid", locked) : null,
+      ]),
+    );
+    root.setAttribute("data-picking", "");
+    root.append(picker);
+    close.focus({ preventScroll: true });
+  }
 
   function updateButtons() {
     save.disabled = share.disabled = busy || !blob;
@@ -84,11 +147,11 @@ export function myShisha(owner, back) {
   // 連打で古い背景の読み込みやPNGの変換が後から終わっても、最後の選択だけを渡す。
   async function render() {
     const ticket = ++version;
-    const theme = LOCATIONS[location];
     viewport.classList.remove("zoom");
     card.setAttribute("aria-pressed", "false");
     toggle.setAttribute("aria-pressed", String(labels));
-    scenes.forEach((button, i) => button.setAttribute("aria-pressed", String(location === i)));
+    sceneName.textContent = theme.name;
+    Object.assign(preview.style, thumbnail(theme));
     retry.hidden = true;
     loading.hidden = false;
     status.textContent = "";

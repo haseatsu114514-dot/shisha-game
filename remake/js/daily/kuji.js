@@ -12,7 +12,7 @@ import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { RAMUNE, giveRamune } from "../core/ramune.js";
-import { TOOL_SKINS, RIG_SKINS, MOUTHPIECES, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
+import { TOOL_SKINS, RIG_SKINS, MOUTHPIECES, rigBackdropName, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
 import { SE } from "../core/audio.js";
@@ -142,7 +142,7 @@ function grantLastOne(g, box, price) {
   }
   // 旧所持者の判定があるため、機材を所持品へ追加する前に外観を記録する。
   const skin = lo.equipId === "ruby_straight" && claimAnySkin(state, "shitsuya");
-  const award = skin ? { ...lo, desc: lo.desc + ` 台の外観「${skin.name}」も手に入れた。` } : lo;
+  const award = skin ? { ...lo, rigSkin: skin.id } : lo;
   const extras = [withDupe(award, grant(lo, price))];
   const current = DB.kuji.grades[g.id]?.lastOne;
   if (current?.type === "skin" && claimAnySkin(state, current.skinId)) extras.push({ ...current });
@@ -257,6 +257,7 @@ function showLineup(g, box, initial) {
         ? `${coal ? "1箱" : "定価"} ${yen2(gear.buy_price)}` : flavorValueText(p);
       const each = p.flavors?.length && p.flavors.every(f => f.grams === p.flavors[0].grams) && p.name.includes(`各${p.flavors[0].grams}g`);
       const finish = RIG_SKINS[gear?.id];
+      const backdrop = finish?.finish && rigBackdropName(gear.id);
       const contents = finish?.finish ? `${rigStageName(gear.id)} ＋ ${gear.kuji_only ? "限定" : ""}スキン「${finish.name}」`
         : gear ? equipmentUse(gear).use
         : p.flavors?.map(({ id, grams }) => {
@@ -270,6 +271,7 @@ function showLineup(g, box, initial) {
         el("div.kuji-catalog-copy", [
           el(sheet ? "span.kuji-catalog-name" : "b.kuji-catalog-name", { text: p.name }),
           contents ? el("small.kuji-catalog-contents", { text: contents }) : null,
+          backdrop ? el("small.kuji-catalog-contents", { text: `撮影背景「${backdrop}」${ownsSkin(state, gear.id) ? "解放済み" : ""}` }) : null,
           el("div.kuji-catalog-meta", [
             kind ? el("span.kuji-catalog-kind", { text: kind }) : null,
             price ? el("span.kuji-catalog-price", { text: price }) : null,
@@ -301,12 +303,14 @@ function showLineup(g, box, initial) {
         ...skins.map((id, i) => {
           const skin = tips ? MOUTHPIECES[id] : TOOL_SKINS[id];
           const received = ownsSkin(state, id);
+          const backdrop = !tips && rigBackdropName(id);
           return el(`div.kuji-skin${received ? ".is-claimed" : skin === next ? ".is-next" : ""}`, [
             tips ? el("img.kuji-mouthpiece-art", { src: skin.image, alt: "" }) : el("span.kuji-skin-art", { html: hosePreview(skin) }),
             el("div.kuji-skin-copy", [
               el("b", { text: skin.name }),
               el("small", { text: received ? "受取済み" : skin === next ? `次の${rank}賞` : `${rank}賞${i + 1}回目` }),
             ]),
+            backdrop ? el("small.kuji-skin-backdrop", { text: `撮影背景「${backdrop}」` }) : null,
           ]);
         }),
       ]));
@@ -524,6 +528,9 @@ function openKujiGuide({ g, box }) {
     const tools = g.aSkins.every(id => RIG_SKINS[id]) ? "ホースとトング、台の外観" : "ホースとトング";
     lines.push(paragraph(`このくじでA賞を引くと、${names}の順に限定色が1色ずつもらえる。各色一度だけ。持ち物の「シーシャ用品」で${tools}を別々に着せ替えられる。性能は変わらない。`));
   }
+  if (box.prizes.some(p => rigBackdropName(p.equipId)) || g.aSkins?.some(rigBackdropName)) {
+    lines.push(paragraph("台のスキンを手に入れると、専用の撮影背景も使える。持ち物の「シーシャ用品」から「マイシーシャ」を開いて、好きな台と組み合わせよう。"));
+  }
   if (g.bMouthpieces?.length) {
     lines.push(paragraph(`このくじでB賞を引くたびに、景品と一緒にマウスピースが1つもらえる。全${g.bMouthpieces.length}種類、各1回まで。持ち物の「シーシャ用品」で見た目だけを変えられる。`));
   }
@@ -683,10 +690,13 @@ function takeTicket(g, box, pay = "money") {
     box.emptyCycle = state.cycle ?? 1;
   }
   // 箱の控えには触らず、実際に受け取れた券の枚数だけ結果の札にも渡す。
+  // 台の外観は売却・周回後も残る。現物が所持品に入る前に初回かどうかを確かめる。
+  const newFinish = prize.type === "stand" && prize.equipId && !ownsSkin(state, prize.equipId);
   const item = withDupe(prize, grant(prize, price));
   let shown = prize.bonusTickets
     ? { ...item, bonusReceived: grantKujiTickets(prize.bonusTickets, "kuji_bonus") }
     : item;
+  if (newFinish) shown = { ...shown, rigSkin: prize.equipId };
   // 初回特典は台の所持とは別に記録する。限定台は3種類のうち最初の1台だけ。
   const ramune = prize.rank === "S" && RAMUNE[g.firstSRamune];
   if (ramune && !state.flags._kuji_s_ramune?.[g.id]) {

@@ -26,24 +26,48 @@ export const TOOL_SERIES = Object.freeze([
   { id: "kokusho", name: "黒宵", rig: "shitsuya", tongs: "kokugen", hose: "koei", mouthpiece: "gensho", handle: "yoikan" },
 ]);
 
+// 撮影背景は4枚で1組。左上・右上・左下・右下の順に0〜3。
+const rigScene = (name, sheet, tile, glow, tint) => ({ name, image: "ui/my-shisha/" + sheet + ".webp", tile, glow, tint });
+
 // 台の仕上げもスキンとして使える。外観IDは現物のIDと揃え、台の装備欄とは別に保存する。
 const rigFinishes = [
-  ["home_rig_pro", "公式"], ["stand_stainless", "ステンレス", "ステン"], ["stand_walnut", "くるみ"],
-  ["stand_custom", "特注"],
-  ...[["melty", "MELTY PUFF", "MELTY"], ["tosu", "橙須"], ["engraved", "逢縁"]]
-    .map(([finish, ...labels]) => ["stand_custom_" + finish, ...labels]),
-].map(([id, name, shortName]) => {
+  ["home_rig_pro", "公式", rigScene("星の頂点", "studio", 0, "#ffda8c", "#2c1a61")],
+  ["stand_stainless", "ステンレス", rigScene("氷晶回廊", "studio", 1, "#a2e7ff", "#184374"), "ステン"],
+  ["stand_walnut", "くるみ", rigScene("琥珀書庫", "studio", 2, "#ffc579", "#552416")],
+  ["stand_custom", "特注", rigScene("星時計", "studio", 3, "#ffe590", "#1d2864")],
+  ...[
+    ["melty", "MELTY PUFF", rigScene("綿あめ雲", "festival", 0, "#ffd3e6", "#8a4167"), "MELTY"],
+    ["tosu", "橙須", rigScene("灯籠流し", "festival", 1, "#ffb45c", "#57264d")],
+    ["engraved", "逢縁", rigScene("花結び", "festival", 2, "#ffdfb6", "#8a313f")],
+  ].map(([finish, ...labels]) => ["stand_custom_" + finish, ...labels]),
+].map(([id, name, backdrop, shortName]) => {
   const model = id === "home_rig_pro" ? "pro" : id;
-  return { id, name, shortName, model, finish: true, image: "img/ui/scene_props/shisha_home_" + model + ".webp" };
+  return { id, name, shortName, backdrop, model, finish: true, image: "img/ui/scene_props/shisha_home_" + model + ".webp" };
 });
+const seriesBackdrops = {
+  shitsuya: rigScene("緋の月", "festival", 3, "#ff826e", "#570813"),
+  lilac: rigScene("月下藤", "night", 0, "#e3c2ff", "#4b236d"),
+  azure: rigScene("海月の海", "night", 1, "#83f2ff", "#052a61"),
+  ruby: rigScene("薔薇の宮", "night", 2, "#ffa1bc", "#630f39"),
+  aurora: rigScene("極北の空", "night", 3, "#75ffe4", "#143474"),
+  cyan: rigScene("孔雀庭園", "journey", 0, "#ffdf82", "#075358"),
+  peach: rigScene("花吹雪", "journey", 1, "#ffbbd5", "#673c6f"),
+  lime: rigScene("竹の小径", "journey", 2, "#ddff9d", "#13493a"),
+  gold: rigScene("銀河砂丘", "journey", 3, "#ffd36f", "#412950"),
+};
 const seriesRigs = TOOL_SERIES.map(({ rig: id }) => {
   const model = "stand_custom_" + id;
   const name = id === "shitsuya" ? "漆夜" : TOOL_SKINS[id].name;
-  return { id, name, model, image: "img/ui/served/bare_" + model + ".webp" };
+  return { id, name, backdrop: seriesBackdrops[id], model, image: "img/ui/served/bare_" + model + ".webp" };
 });
 export const RIG_SKINS = Object.freeze(Object.fromEntries(
   [...rigFinishes, ...seriesRigs].map(skin => [skin.id, skin]),
 ));
+
+// 撮影背景は台のスキンと同じ所持記録を使う。単品の道具には付けない。
+export function rigBackdropName(id) {
+  return RIG_SKINS[id]?.backdrop?.name ?? null;
+}
 
 const mouthpieceNames = {
   lagoon: "潮のリボン",

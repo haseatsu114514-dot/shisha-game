@@ -10,6 +10,10 @@ export const LOCATIONS = [
   { name: "晴れ舞台", image: "ui/awards/showcase-bg.webp", glow: "#ffc882", tint: "#2c173d", blur: 0 },
   { name: "tonari", image: "backgrounds/bg_tonari_inside_night.webp", glow: "#ffb366", tint: "#381a1e", blur: 10 },
   { name: "夕凪", image: "backgrounds/bg_dubai_beach_dusk.webp", glow: "#ffdba2", tint: "#402544", blur: 4 },
+  { name: "ネオン", image: "backgrounds/bg_club_seam.webp", glow: "#c1baff", tint: "#382260", blur: 3 },
+  { name: "水の都", image: "backgrounds/bg_dubai_festa.webp", glow: "#ffe28d", tint: "#164453", blur: 4 },
+  { name: "紅葉橋", image: "backgrounds/bg_tokyo_benten_day.webp", glow: "#ffbe69", tint: "#6a2b1a", blur: 4 },
+  ...Object.values(RIG_SKINS).map(skin => ({ ...skin.backdrop, skin: skin.id })),
 ];
 
 export function photoKit(owner) {
@@ -18,7 +22,7 @@ export function photoKit(owner) {
   const tongs = equippedSkin(owner, "tongs");
   const gear = slot => DB.equipById[owner.equip[slot]]?.name ?? "標準";
   return {
-    name: skin.name, tongs: tongs?.id ?? "silver",
+    name: skin.name, skin: skin.id, tongs: tongs?.id ?? "silver",
     parts: [
       ["本体", rigStageName(rig)], ["ホース", equippedSkin(owner, "hose")?.name ?? "標準"],
       ["ハガル", gear("bowl")], ["ハンドル", equippedHandleSkin(owner)?.name ?? "標準"],
@@ -56,8 +60,38 @@ function pool(ctx, x, y, rx, ry, color) {
   ctx.restore();
 }
 
+// 専用背景はガラスの卓に景色が映り込む。画像の境界を少し避けて隣の絵がにじまないようにする。
+function glassStage(ctx, theme, image, floor, edge) {
+  const horizon = floor - 136;
+  const half = image.width / 2;
+  const x = (theme.tile % 2) * half + 4, y = Math.floor(theme.tile / 2) * half + 4;
+  const height = Math.max(horizon, 930);
+  const top = (horizon - height) * 0.4;
+  ctx.save();
+  ctx.filter = "blur(2px)";
+  ctx.drawImage(image, x, y, half - 8, half - 8, -6, top - 6, 1092, height + 12);
+  ctx.restore();
+  ctx.fillStyle = gradient(ctx, 0, horizon, "#0b0619bb", theme.tint + "25", theme.tint + "14", theme.tint + "55");
+  ctx.fillRect(0, 0, 1080, horizon);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, horizon, 1080, edge - horizon);
+  ctx.clip();
+  ctx.translate(0, horizon);
+  ctx.scale(1, -0.73);
+  ctx.filter = "blur(12px)";
+  ctx.drawImage(image, x, y, half - 8, half - 8, -6, top - horizon - 6, 1092, height + 12);
+  ctx.restore();
+  ctx.fillStyle = gradient(ctx, horizon, edge, theme.tint + "87", "#0c081bcc", "#0b0617ed");
+  ctx.fillRect(0, horizon, 1080, edge - horizon);
+  ctx.fillStyle = theme.glow + "98";
+  ctx.fillRect(0, horizon, 1080, 2);
+  pool(ctx, 540, floor, 550, 159, theme.glow + "78");
+}
+
 // 景色を奥にぼかす。卓面の奥行きに合わせてトングの角度・接地影も縮める。
 function stage(ctx, theme, background, desk, floor, edge) {
+  if (theme.skin) return glassStage(ctx, theme, background, floor, edge);
   const horizon = floor - 185;
   const k = Math.max(1080 / background.width, horizon / background.height);
   const w = background.width * k, h = background.height * k;
