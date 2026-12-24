@@ -821,29 +821,35 @@
   .sv-kit[aria-pressed="true"] .sv-kit-art { scale: 1.1; }
 }
 
-/* 勝利の一枚。表情と手元を空け、撃破印と送りの合図だけを下端に置く。 */
+/* 倒れた姿と足元の小物まで見せる。撃破印は絵の下端から余白にかけて押す。 */
 #versus .sv-victory {
-  --foot: max(4cqh, env(safe-area-inset-bottom));
+  --foot: max(3cqh, calc(env(safe-area-inset-bottom) + 4px));
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  background: var(--night);
+  display: flex;
+  align-items: flex-start;
+  background: #180b21;
 }
-.sv-victory-art { width: 100%; height: 100%; display: block; object-fit: cover; }
-.sv-victory::before {
-  content: "";
-  position: absolute;
-  inset: 77% 0 0;
-  background: linear-gradient(transparent, #180b21ba);
+.sv-victory-art {
+  width: 100%;
+  height: calc(100% - var(--foot) - 6cqw);
+  object-fit: cover;
+  mask-image: linear-gradient(black 94%, transparent);
 }
+/* 縦長の画面でも、床についた手、髪飾り、りんご、ミントを残す。 */
+.sv-victory[data-rival="naru"] .sv-victory-art { object-position: 18% center; }
+.sv-victory[data-rival="ageha"] .sv-victory-art { object-position: 71% center; }
+.sv-victory[data-rival="adam"] .sv-victory-art { object-position: 42% center; }
+.sv-victory[data-rival="minto"] .sv-victory-art { object-position: 10% center; }
 .sv-victory .sv-cleared {
   top: auto;
   left: 5cqw;
   bottom: var(--foot);
   translate: none;
-  rotate: -5deg;
-  font-size: max(16px, 5.5cqw);
+  rotate: -7deg;
+  font-size: max(16px, 6cqw);
 }
 .sv-victory .sv-cleared span { font-size: .78em; margin-right: .5em; }
 .sv-victory small {

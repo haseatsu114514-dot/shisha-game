@@ -281,7 +281,7 @@ async function battle(rival, retry = false) {
     if (saved === null) return changedElsewhere();
     progress = next;
     // 投票と勝利の会話の間に、倒した相手の一枚だけを用意する。
-    const still = match.won && victoryImage(rival.id);
+    const still = match.won && preload(`img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
     await game.announce(rival, match, first);
     if (still) await showVictory(rival, still);
     result(rival, match, prev, saved, game.flavorPackageArt, still);
@@ -370,13 +370,6 @@ async function finish() {
       choose();
     }, sound));
   } catch (error) { failed(error); }
-}
-
-function victoryImage(id) {
-  const src = id === "naru" || id === "adam"
-    ? `img/cgs/portrait/cg_bond_${id}.webp`
-    : `img/ui/versus/victory/${id}.webp`;
-  return preload(src, "sv-victory-art");
 }
 
 async function showVictory(rival, still, replay = false) {
