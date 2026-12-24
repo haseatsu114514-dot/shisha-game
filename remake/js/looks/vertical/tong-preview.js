@@ -4,6 +4,7 @@ import { fourShopInlay } from "./hose-preview.js";
 let nextId = 0;
 // 一本の板を曲げた柄から肩と歯までを滑らかにつなぐ。輪郭の始点 (16, 165) が歯先。
 function arm(id, near, skin, preview) {
+  const black = skin?.finish === "黒";
   const inset = near ? skin?.base ?? "#d4c4cc" : skin?.dark ?? "#918794";
   return `<g transform="scale(${near ? "-1 1" : preview ? "1 1" : "1 .75"})">
     <g class="vtc-tong-jaw" data-side="${near ? "near" : "far"}">
@@ -17,8 +18,8 @@ function arm(id, near, skin, preview) {
       <path fill="#32293d" d="M11 121 L17 161 19 114 16 135Z"/>
       <path fill="#ffeddf" d="M19 106 L17 159 17 132Z"/>
       ${skin?.moonlight ? `<g transform="rotate(-4 10 60)">
-        <rect x="6.6" y="46" width="7.4" height="72" rx="3.7" fill="#f8f2e9" stroke="#684f47" stroke-width=".95"/>
-        <path d="M8.2 51V111" stroke="#fffef9" fill="none"/>
+        <rect x="6.6" y="46" width="7.4" height="72" rx="1.5" fill="${black ? "#26252a" : "#f8f2e9"}" stroke="${black ? "#f3d18f" : "#ad814f"}" stroke-width="1.25"/>
+        <path d="M8.2 51V111" stroke="${black ? "#524e50" : "#fffef9"}" fill="none"/>
         ${near ? fourShopInlay(skin, "translate(10.3 82) rotate(90) scale(.91 .62)") : ""}
       </g>` : `<g transform="rotate(-4 10 60)">
         <rect x="7" y="54" width="6.5" height="66" rx="3.25" fill="${skin?.dark ?? "#493f50"}" stroke="${skin?.light ?? "#fffbff"}" stroke-width="1.2"/>
@@ -37,7 +38,7 @@ export function tongArt(skin, gripY) {
   return `<defs>
     <linearGradient id="${id}" x1="0" y1=".3" x2="1" y2=".28">
       <stop stop-color="${skin?.dark ?? "#3b3141"}"/><stop offset=".19" stop-color="${skin?.base ?? "#9c909f"}"/>
-      <stop offset=".36" stop-color="#fffbff"/><stop offset=".56" stop-color="${skin?.base ?? "#e0d6e2"}"/>
+      <stop offset=".36" stop-color="${skin?.finish === "黒" ? "#9c9794" : "#fffbff"}"/><stop offset=".56" stop-color="${skin?.base ?? "#e0d6e2"}"/>
       <stop offset=".76" stop-color="${skin?.dark ?? "#777082"}"/><stop offset=".95" stop-color="${skin?.light ?? "#ffeff7"}"/>
       <stop offset="1" stop-color="${skin?.base ?? "#776e7b"}"/>
     </linearGradient>
@@ -59,7 +60,7 @@ export function tongArt(skin, gripY) {
         d="M-11 21 C-11 5 -19 0 -9 -13 L-8 -25 Q0 -28 8 -25 L9 -13 C19 0 11 5 11 21"/>
       <path fill="#fff9fa" d="M-7 -23 Q0 -25 7 -23 L7 -20 Q0 -22 -7 -20Z M-9 -10 Q-15 0 -9 14 L-8 31 Q-8 16 -11 3 Q-12 -2 -9 -10Z"/>
       <path fill="${skin?.dark ?? "#4c404d"}" d="M-8 -19 L8 -21 8 -17 -8 -16Z M-2 12 L0 24 2 30 3 14Z"/>
-      <circle r="7" fill="none" stroke="#fff5fc" stroke-width="1.1"/>
+      <circle r="7" fill="none" stroke="${skin?.moonlight ? "#edc986" : "#fff5fc"}" stroke-width="1.1"/>
       <path d="M-7 0A7 7 0 0 1 7 0" fill="none" stroke="#413648" stroke-width="1.6"/>
     </g>
   </g>`;

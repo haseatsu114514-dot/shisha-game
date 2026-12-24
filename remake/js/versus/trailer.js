@@ -3,7 +3,7 @@ import { el } from "../core/util.js";
 import { cupPreview } from "../chapters/battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { RIVALS } from "./rules.js";
-import { VS_HOSE, VS_TONGS, VS_RIG, VS_PHRASE, VS_SET_NAME, VS_RAMUNE_ID } from "../core/versus-gift.js";
+import { VS_SKINS, VS_BLACK_SKINS, VS_PHRASE, VS_SET_NAME, VS_RAMUNE_ID } from "../core/versus-gift.js";
 import { RAMUNE } from "../core/ramune.js";
 import { rigPreview } from "../looks/vertical/rig-preview.js";
 import { tongPreview } from "../looks/vertical/tong-preview.js";
@@ -161,33 +161,53 @@ export function trailer(done, sound, canvas, timed) {
     });
     const finish = button("film-next", "記念カードへ", done);
     const extra = RAMUNE[VS_RAMUNE_ID];
-    const items = [
-      ["台", VS_RIG, rigPreview], ["ホース", VS_HOSE, hosePreview], ["トング", VS_TONGS, tongPreview],
-    ];
-    const displayItem = (index, zoom = false) => {
-      const [tool, skin, preview] = items[index];
-      const art = el("span", { html: preview(skin) });
-      const label = el("strong", [el("small", tool), skin.name]);
-      const cls = "sv-gift-" + skin.tool;
-      if (zoom) return el("div." + cls, [art, label]);
-      return el("button." + cls, { type: "button", "aria-label": tool + "「" + skin.name + "」を拡大",
-        onclick: e => inspect(index, e.currentTarget) }, [art, label]);
+    const tools = {
+      rig: ["台", (skin, set) => rigPreview(skin, set.find(item => item.tool === "hose"))],
+      hose: ["ホース", hosePreview],
+      tongs: ["トング", tongPreview],
     };
-    function inspect(index, trigger) {
+    const finishes = [VS_SKINS, VS_BLACK_SKINS];
+    function displayItem(index, color, zoom = false) {
+      const set = finishes[color];
+      const skin = set[index];
+      const [tool, preview] = tools[skin.tool];
+      const art = el("span", { html: preview(skin, set) });
+      const cls = "sv-gift-" + skin.tool;
+      if (zoom) return el("div." + cls, [art, el("strong", [el("small", tool), skin.name])]);
+      return el("button." + cls, {
+        type: "button", "aria-label": skin.finish + "の" + tool + "「" + skin.name + "」を拡大",
+        onclick: e => inspect(index, color, e.currentTarget),
+      }, [art]);
+    }
+    function inspect(index, color, trigger) {
       sound("confirm");
-      const item = el("div.sv-showpiece", { "aria-live": "polite" }, [displayItem(index, true)]);
+      const item = el("div.sv-showpiece", { "aria-live": "polite" });
       const close = button("film-next", "閉じる", () => {
         player.replaceChildren(prize);
         trigger.focus({ preventScroll: true });
       });
+      // 拡大したまま色だけを替え、前後に送ったときもその色で見せる。
+      const choices = finishes.map(([rig], i) => button("finish", rig.finish, () => {
+        if (i === color) return;
+        color = i;
+        show();
+      }));
+      function show() {
+        item.dataset.finish = finishes[color][0].finish;
+        item.replaceChildren(displayItem(index, color, true));
+        choices.forEach((option, i) => option.setAttribute("aria-pressed", String(color === i)));
+      }
       function turn(step) {
-        index = (index + items.length + step) % items.length;
-        item.replaceChildren(displayItem(index, true));
+        const size = finishes[color].length;
+        index = (index + size + step) % size;
+        show();
       }
       const left = button("film-prev", "前", () => turn(-1));
       const right = button("film-next", "次", () => turn(1));
       const view = el("div.sv-inspect", { role: "group", "aria-label": VS_SET_NAME + "のスキン" }, [
-        el("h2", VS_SET_NAME), item, el("div.sv-film-nav", [left, close, right]),
+        el("h2", VS_SET_NAME), item,
+        el("div.sv-finishes", { role: "group", "aria-label": "色の切り替え" }, choices),
+        el("div.sv-film-nav", [left, close, right]),
       ]);
       view.onkeydown = event => {
         event.stopPropagation();
@@ -199,6 +219,7 @@ export function trailer(done, sound, canvas, timed) {
         if (event.key === "ArrowRight") right.click();
         if (event.key === "Escape") close.click();
       };
+      show();
       player.replaceChildren(view);
       close.focus({ preventScroll: true });
     }
@@ -206,8 +227,13 @@ export function trailer(done, sound, canvas, timed) {
     const prize = el("div.sv-gift", [
       el("div.sv-gift-scene", [
         still("world/shop-tonari", "sv-gift-shop"),
-        el("h2", [el("small", "水煙VS　クリア限定"), el("strong", VS_SET_NAME), el("span", "スキンセット")]),
-        displayItem(0), displayItem(1), displayItem(2),
+        el("h2", [
+          el("small", ["水煙VS ", el("br"), "クリア限定"]),
+          el("strong", VS_SET_NAME),
+          el("span", ["スキンセット", el("b", "白・黒　各3点")]),
+        ]),
+        ...finishes.map((set, i) => el("div.sv-collection", { dataset: { finish: set[0].finish } },
+          set.map((_, index) => displayItem(index, i)))),
         el("span.sv-magnify", "タップで拡大"),
       ]),
       el("div.sv-gift-extra", [

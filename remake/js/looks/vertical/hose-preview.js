@@ -1,10 +1,8 @@
-// 4店を表す小さな金の星。指先やホースの細い面に合わせて原寸60×12以内に収める。
+// 4店を表す刻み。軸・ホース・トングで帯の太さと向きを変える。
 export function fourShopInlay(skin, transform) {
   if (!skin?.moonlight) return "";
-  return `<g transform="${transform}" fill="#bf9057" stroke="#815e3e" stroke-width=".45">
-    <path d="M-23-4.5 Q-22-1-19 0Q-22 1-23 4.5Q-24 1-27 0Q-24-1-23-4.5Z
-      M7-4.5 Q8-1 11 0Q8 1 7 4.5Q6 1 3 0Q6-1 7-4.5Z"/>
-    <circle cx="-8" r="1.95"/><circle cx="22" r="1.95"/>
+  return `<g transform="${transform}" fill="none" stroke="${skin.finish === "黒" ? "#efcd90" : "#a67b4f"}">
+    <path d="M-13 5-9-5M-6 5-2-5M1 5 5-5M8 5 12-5" stroke-width="2.7"/>
   </g>`;
 }
 
@@ -17,12 +15,13 @@ export function surfaceColors(skin) {
   return `<feComponentTransfer>${channels.join("")}</feComponentTransfer>`;
 }
 
-// 持ち物と景品の色見本。1本のシリコンホースを巻き、手前に銀のハンドルを寝かせる。
+// 持ち物と景品の色見本。1本のシリコンホースを巻き、手前にハンドルを寝かせる。
 let hoseSerial = 0;
 export function hosePreview(skin) {
   const id = "hose-metal-" + ++hoseSerial;
   const { light, base, dark } = skin || { light: "#888093", base: "#443c50", dark: "#181425" };
   const pearl = skin?.moonlight;
+  const black = skin?.finish === "黒";
   const tube = "M23 30C48 3 113 -2 120 14C126 32 31 54 27 33C24 18 108 -2 124 15Q130 24 101 31";
   return `<svg viewBox="0 0 134 55" aria-hidden="true">
     <defs>
@@ -47,9 +46,9 @@ export function hosePreview(skin) {
       <path transform="translate(24 29) rotate(-40)" d="M0 -5V5L-16 3V-3Z"/>
       <g transform="translate(101 31) rotate(-13)">
         <path d="M1 -5V5L-69 4L-74 3H-92V-3H-74L-69 -4Z"/>
-        ${pearl ? `<rect x="-64" y="-4.8" width="55" height="9.6" rx="1.2" fill="#ede6dd" stroke="#9a7758"/>
-        <path d="M-63-3H-10" stroke="#fffef8" stroke-width="2"/>
-        <path d="M-67-4V4M-6-5V5" stroke="#4e4041" stroke-width="1.7"/>
+        ${pearl ? `<rect x="-64" y="-4.8" width="55" height="9.6" rx="1.2" fill="${black ? "#27262a" : "#ede6dd"}" stroke="#bb905d"/>
+        <path d="M-63-3H-10" stroke="${black ? "#47444a" : "#fffef8"}" stroke-width="2"/>
+        <path d="M-67-4V4M-6-5V5" stroke="${black ? "#edd4a0" : "#4e4041"}" stroke-width="1.7"/>
         ${fourShopInlay(skin, "translate(-37 0) scale(.72)")}` : `<path d="M-64 -5H-10V5H-64Z" fill="#342e43"/>
         <path d="M-61 -2H-12" stroke="#776d87" stroke-width="2"/>
         <path d="M-67 -4V4M-6 -5V5" stroke-width="3" stroke="#e5e2ef"/>`}
