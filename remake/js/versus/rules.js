@@ -1,5 +1,6 @@
 // 水煙VS。進行とプレイ時間は本編の state と切り離す。対戦の途中経過は残さない。
 import { craftRankProgress } from "../craft/rank-hud.js";
+import { visitingJudge } from "./guests.js";
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 import { retryAssistLevelFor } from "../craft/retry-assist-level.js";
 
@@ -14,64 +15,64 @@ const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate"];
 const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
 const guests = MOB_ART.tonari;
 
-// いつもの味派、腕だけで決める人、店主と違う味を待つ人の順。最後の人が会話にも登場する。
-function shop({ weakness, judges, chatter, ...rival }) {
+// 中央のゲストは味の相性に左右されない。いつもの味を頼む人と、別の味を待つ人は固定。
+function shop({ weakness, judges, chatter, ...rival }, clears) {
+  const [[loyal, usual, loyalWin, loyalLose], [regular, wish, win, lose, hit]] = judges;
   return {
     ...rival, weakness,
-    judges: judges.map(([guest, preference, win, lose, hit], seat) => ({
-      ...guest, preference, win, lose, hit, color: COLORS[seat],
-      comment: seat === 2 ? rival.hint : chatter[seat],
-      flavor: seat === 2 ? weakness : null, threshold: [8, 0, 4][seat],
-    })),
+    judges: [
+      { ...loyal, preference: usual, win: loyalWin, lose: loyalLose, color: COLORS[0], comment: chatter, flavor: null, threshold: 8 },
+      { ...visitingJudge(rival.id, clears), color: COLORS[1] },
+      { ...regular, preference: wish, win, lose, hit, color: COLORS[2], comment: rival.hint, flavor: weakness, threshold: 4 },
+    ],
   };
 }
 
-export const RIVALS = [
-  shop({
+const shops = [
+  {
     id: "naru", name: "なる", shop: "KEMURIYA", bg: "kemurikusa",
     weakness: "mint", reward: "vanilla",
-    chatter: ["なるさんの勝負？　ここ、最前列だよね？", "今日は定時で上がって正解だったな。"],
+    chatter: "なるさんの勝負？　ここ、最前列だよね？",
     hint: "甘いのは毎日吸ってる。たまには、スーッとしたい",
     judges: [
       [guests["friends-b"][0], "いつもの甘さ", "甘くないのに、また吸いたくなる。", "やっぱり、いつもの甘いのが好き。"],
-      [guests.worker[0], "作り手の腕", "炭を上げる頃合いが見事だった。", "今日は、なるさんの手が冴えてた。"],
       [guests["train-b"][1], "スーッとする味", "スーッとはしない。でも、うまい。", "スーッとするの、どこかにないかな。", "スーッとした。これを待ってた。"],
     ],
-  }),
-  shop({
+  },
+  {
     id: "ageha", name: "あげは", shop: "MELTY PUFF", bg: "bg_ageha_shop",
     weakness: "vanilla", reward: "white_gummy_bear",
-    chatter: ["あげはちゃん、もう勝った顔してる！", "勝負の話はね、負けた方から聞くんだ。"],
+    chatter: "あげはちゃん、もう勝った顔してる！",
     hint: "フルーツにさ、アイスのせたくない？",
     judges: [
       [guests["walkers-a"][0], "いつものフルーツ", "いつもと違うのに、負けた気分。", "やっぱり、ここのフルーツが好き。"],
-      [guests["talkers-a"][1], "作り手の腕", "手つきに、物語があったね。", "店長さんの勢いに、持っていかれた。"],
       [guests["talkers-b"][1], "アイスみたいな味", "アイスはないけど、これも好き！", "うーん、アイスのせてほしかったな。", "え、これもうパフェじゃん！"],
     ],
-  }),
-  shop({
+  },
+  {
     id: "adam", name: "アダム", shop: "EDEN", bg: "bg_eden_shop",
     weakness: "white_gummy_bear", reward: "double_apple",
-    chatter: ["店長が笑ったら教えて。見逃しそうで。", "今の、笑ったうちに入る？"],
+    chatter: "店長が笑ったら教えて。見逃しそうで。",
     hint: "りんご以外も吸いたいです。南国の果物とか……",
     judges: [
       [guests.elder[1], "いつものりんご", "りんごじゃないのに、いいの？ いいわね。", "ここへ来たら、りんごでしょう。"],
-      [guests["walkers-b"][0], "作り手の腕", "炭の扱い、文句なし。", "店長の一台、隙がなかった。"],
       [guests.reader[0], "南国の果物", "これはこれで、新しい一ページ。", "南国の香り、まぼろしなのかな。", "パイナップルだ。りんご以外もあったんですね。"],
     ],
-  }),
-  shop({
+  },
+  {
     id: "minto", name: "みんと", shop: "PEPPERMINT", bg: "peppermint",
     weakness: "double_apple", reward: "mint",
-    chatter: ["手、振ってくれた！　今の私だよね？", "今のは私にだと思うがね。"],
+    chatter: "手、振ってくれた！　今の私だよね？",
     hint: "涼しいのもいいが、今日は濃いのが吸いたい",
     judges: [
       [guests.first[0], "いつもの涼しさ", "涼しくないのに、目が覚めた。", "やっぱり、いつもの涼しいのがいい。"],
-      [guests.nose[1], "作り手の腕", "いい手だ。火の加減で分かる。", "みんとちゃん、腕も本物だねえ。"],
       [guests.elder[0], "濃い味", "濃くはない。だが、腕がいい。", "もっとこう、濃いのはないのかい。", "濃いねえ。これが吸いたかった。"],
     ],
-  }),
+  },
 ];
+
+export const rivalsForRound = clears => shops.map(row => shop(row, clears));
+export const RIVALS = rivalsForRound(0);
 
 const byId = id => RIVALS.find(rival => rival.id === id);
 
@@ -117,9 +118,9 @@ export function stats(xp) {
 }
 
 // 選択時のカーソルは常に左上から。所持している葉から相性が分からないようにする。
-export function nextOpponent({ defeated }) {
+export function nextOpponent({ defeated }, rivals = RIVALS) {
   if (defeated.includes(FINAL.id)) return null;
-  return RIVALS.find(r => !defeated.includes(r.id)) ?? FINAL;
+  return rivals.find(r => !defeated.includes(r.id)) ?? FINAL;
 }
 
 export const strength = ({ defeated }) => [66, 72, 77, 81, 89][Math.min(4, defeated.length)];
@@ -139,10 +140,11 @@ export function judge(rival, progress, { score, failed, mix }) {
     const hit = likes(guest);
     const threshold = hit ? (final ? guest.threshold - 4 : -8) : guest.threshold;
     const winner = gap >= threshold ? "hajime" : gap > threshold - 4 ? null : rival.id;
-    const line = failed === "cold" ? "冷めちゃってたね。温かいうちにもう一台！"
+    const line = failed && guest.visitor ? guest.lose
+      : failed === "cold" ? "冷めちゃってたね。温かいうちにもう一台！"
       : failed === "leaf" ? "香りが抜けちゃってたね。もう少し早く吸いたかったな。"
       : failed === "burnt" ? "焦げちゃってたね。また来てよ。"
-      : !winner ? "どっちもいいね。今日は選べないな。"
+      : !winner ? guest.draw ?? "どっちもいいね。今日は選べないな。"
       : winner === "hajime" ? (hit ? guest.hit : guest.win)
       : hit ? "この味は好き。一台としては、向こうかな。" : guest.lose;
     return { ...guest, winner, line };
