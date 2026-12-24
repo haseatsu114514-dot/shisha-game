@@ -5,15 +5,13 @@ import { retireScreen } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { mountCraftMusic } from "../core/audio.js";
 import { createRankMusic } from "../craft/rank-music.js";
-import { craftRankProgress } from "../craft/rank-hud.js";
-import { cumulativeRankFloors } from "../craft/cumulative-rank.js";
 import { newSession, openBench } from "../craft/session.js";
 import { WATER } from "../craft/water.js";
 import { stepMix } from "../craft/steps.js";
 import { runHeat } from "../craft/heat.js";
 import { runSteamDodge } from "../craft/steam.js";
 import { runPull } from "../craft/pull.js";
-import { FLAVORS } from "./rules.js";
+import { FLAVORS, versusGrade } from "./rules.js";
 
 const STEPS = [["mix", "MIX"], ["heat", "HEAT"], ["steam", "STEAM"], ["pull", "PULL"]];
 
@@ -85,15 +83,13 @@ export async function runVersusCraft({ rivalId, flavorIds, stats, first, retry, 
     const bench = openBench(cs, { steps: STEPS });
     const music = createRankMusic({ openingUrl: `../assets/audio/craft/themes/${rivalId}.mp3` });
     bench.releaseMusic = mountCraftMusic(music);
-    // 水煙VSではランクを表示しない。投票と同じ重み（炭2・蒸らし1・吸い出し2）で
-    // 完了した工程だけを平均し、次の工程の曲を決める。吸い出し後は投票へ移る。
-    const floors = cumulativeRankFloors(cs);
+    // 結果と同じ重みとランクで完了した工程だけを評価する。吸い出し後は投票へ移る。
     await bench.ready;
     await stepMix(cs);
     await runHeat(cs);
-    music.setGrade(craftRankProgress(cs.heat.score, floors).grade);
+    music.setGrade(versusGrade(cs.heat.score));
     await runSteamDodge(cs);
-    music.setGrade(craftRankProgress((2 * cs.heat.score + cs.steam.score) / 3, floors).grade);
+    music.setGrade(versusGrade((2 * cs.heat.score + cs.steam.score) / 3));
     await runPull(cs);
     return { mix: cs.mix, heat: cs.heat.score, steam: cs.steam.score, pull: cs.pull.score, burnt: !!cs.burnt };
   } finally {
