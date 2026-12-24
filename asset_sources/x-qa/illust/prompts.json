@@ -12,12 +12,6 @@
   ],
   "prompt": "A Venn diagram: two large hand-drawn circles, side by side, overlapping in the middle. The left circle area and the right circle area are completely empty. Inside the overlapping lens in the middle stands one single small hookah, copied from the reference image in structure (low metal heat-management cup on top, bowl, wide tray, thin vertical stem, glass base with a little water at the bottom, exactly one hose from the side port ending in a straight handle). The hookah is small and fits fully inside the lens. The circle on the right is drawn in red, the circle on the left in black."
  },
- "hearts": {
-  "refs": [
-   "hajime"
-  ],
-  "prompt": "The young man in the reference image (black cap with a small smoke mark, messy black hair, black zip hoodie), drawn as a simple cartoon about three heads tall, sitting cross-legged and staring at the smartphone in both hands with a blank face and one drop of sweat. Above him float exactly eight chat bubbles arranged in two loose rows of four, and every bubble contains one red heart and nothing else. The hearts are the only red."
- },
  "ash": {
   "refs": [],
   "prompt": "Seen from slightly above: a round electric coil burner. On it sit three small plain cube charcoals. The left and middle cubes are intact with thin red glowing cracks. The right cube has collapsed into a small sad heap of ash. From the upper right, a pair of long metal tongs held by one hand in a black hoodie sleeve arrives too late, open, hovering over the ash heap. No flames, no smoke."
@@ -39,5 +33,17 @@
   ],
   "size": "1536x864",
   "prompt": "Only black brush-pen lines on plain white, no red at all, no grey. A Japanese tenugui hand-towel pattern: shisha tools scattered evenly over the whole picture at different tilted angles, none overlapping, similar visual size, generous gaps, some cut off by the edges. The tools, each repeated a few times: a complete hookah as in the reference (small low metal cup on a slim bowl, wide tray, thin stem, glass base, exactly one hose ending in a straight handle); a ceramic bowl with a slim neck; a low round metal heat-management cup with a side handle; a pair of long metal charcoal tongs; three cube charcoals; a coiled hose with a straight handle; a small clear lidded tub of tobacco leaf; a small mouthpiece tip. Simple, slightly wobbly line drawings, few details."
+ },
+ "seiza2": {
+  "refs": [
+   "hajime"
+  ],
+  "prompt": "The young man in the reference image (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall, kneeling upright in formal Japanese seiza, seen from the front: knees together, both hands placed flat on his thighs, back straight, head slightly lowered, blank face, several drops of cold sweat. His smartphone lies on the floor in front of his knees. Above him float exactly eight chat bubbles arranged in two loose rows of four, all pointing down at him, and every bubble contains one red manga anger mark (the cross-shaped popping vein symbol) and nothing else. The anger marks are the only red."
+ },
+ "seiza8": {
+  "refs": [
+   "hajime"
+  ],
+  "prompt": "The young man in the reference image (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall, kneeling upright in formal Japanese seiza, seen from the front: knees together, both hands placed flat on his thighs, back straight, head slightly lowered, blank face, several drops of cold sweat. His smartphone lies on the floor in front of his knees. Above him float exactly eight chat bubbles arranged in two loose rows of four, all pointing down at him. The first bubble at the top left contains one red heart. Each of the other seven bubbles contains one red manga anger mark (the cross-shaped popping vein symbol). Nothing else is in the bubbles. The heart and the anger marks are the only red."
  }
 }

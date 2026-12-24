@@ -5,7 +5,7 @@ raw/<名前>_*.png の最新 → <名前>.webp（墨・赤・切り抜き用の�
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from scipy import ndimage as nd
 
 HERE = Path(__file__).resolve().parent
@@ -13,9 +13,10 @@ INK, RED, PAPER = (27, 23, 34), (217, 58, 43), (255, 255, 255)
 # 原画のおかしな所を白く消す（多角形・原寸の座標）
 ERASE = {
     "ash": [[(884, 262), (905, 243), (922, 262), (968, 258), (968, 365), (884, 365)]],  # 袖口から垂れた紐
+    "seiza2": [[(0, 0), (1024, 0), (1024, 216), (0, 216)], [(0, 216), (318, 216), (318, 405), (0, 405)], [(700, 216), (1024, 216), (1024, 405), (700, 405)], [(640, 356), (1024, 356), (1024, 420), (640, 420)]],  # 吹き出しを2つだけ残す
 }
 BACKS = {"pattern"}
-CLOSE = {"hearts": 34}  # 線の切れ目をまたいで台紙をつなぐ幅（既定は15）
+CLOSE = {"seiza8": 34, "seiza2": 34}  # 線の切れ目をまたいで台紙をつなぐ幅（既定は15）
 
 
 def step(x, a, b):
@@ -28,6 +29,8 @@ def plate(key):
     im = base.convert("RGB"); d = ImageDraw.Draw(im)
     for poly in ERASE.get(key, []):
         d.polygon(poly, fill="white")
+    if key not in BACKS:
+        im = ImageOps.expand(im, 40, "white")  # 端に寄った絵でも台紙の縁を残す
     a = np.asarray(im).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     red = step(r - np.maximum(g, b), 60, 130)
     ink = step(255 - r, 135, 175) * (1 - red)
