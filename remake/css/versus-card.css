@@ -118,12 +118,27 @@
   text-shadow: 1px 1px var(--night);
   text-wrap: balance;
 }
-#versus .sv-card a {
+#versus .sv-card [role="status"] a {
   margin-left: .9em;
   color: var(--yellow);
   line-height: 44px;
 }
 #versus :is(.sv-export, .sv-copy-panel) .sv-go::after { content: none; }
+#versus .sv-card .sv-replay-promo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .35em;
+  min-height: 44px;
+  height: 6.6cqh;
+  background: linear-gradient(112deg, #211236 35%, #552489 35.2%, #432075);
+  border-block: 1px solid #d9b3fc;
+  clip-path: polygon(4% 0,100% 0,96% 100%,0 100%);
+  font-size: clamp(12px,4.35cqw,18px);
+  white-space: nowrap;
+}
+.sv-replay-promo img { width: 28%; margin-right: 3%; }
+.sv-replay-promo svg { color: var(--yellow); fill: currentColor; }
 .sv-card-tools {
   border-top: 1px solid #dac4ff80;
   padding-top: .6cqh;
@@ -162,9 +177,15 @@
   -webkit-user-select: text;
   user-select: text;
 }
-@container versus (height < 560px) {
-  #versus section.sv-card { gap: .65cqh; padding-block: 1.6cqh; }
-  #versus .sv-card [role="status"] { min-height: 2em; }
+@container versus (height < 680px) {
+  #versus section.sv-card {
+    gap: .6cqh;
+    padding-block: max(env(safe-area-inset-top), 1.2cqh) max(env(safe-area-inset-bottom), 1.4cqh);
+  }
+  #versus .sv-card [role="status"] { min-height: 1.8em; }
+  .sv-card header { margin-bottom: 3px; }
+  .sv-card header div { padding-block: .35cqh; }
+  .sv-card-tools { padding-top: .35cqh; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sv-card h1 { animation: sv-stamp .34s ease-out; }

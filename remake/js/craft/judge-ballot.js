@@ -123,6 +123,8 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   // 第1〜4章の会場は縦長の絵。高さで合わせると左右が空くので、幅いっぱいに敷く。
   if (!regulars && chapter <= 4) dialog.style.setProperty("--venue-size", "100% auto");
   host.append(dialog);
+  // 一台勝負の専用演出。投票の進行と早送りはこの中継だけで管理する。
+  const broadcast = regulars?.broadcast?.({ dialog, stage, comment });
 
   function paintScore(lane) {
     lane.number.textContent = String(lane.score);
@@ -247,6 +249,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   /** 一言の後に押す札。票が飛んでいる間も同じ文字を薄く出し、押すと早送りになる。 */
   function nextLabel() {
     if (index < gifts.length - 1) return { text: `次の${noun}へ`, kind: "next" };
+    if (broadcast) return { text: "開票結果へ", kind: "last" };
     if (regulars) return { text: "講評へ", kind: "last" };
     return { text: chapter === 1 && round === finalRound ? "最後の1点へ" : "集計へ", kind: "last" };
   }
@@ -254,6 +257,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     clearTimeout(commentTimer);
     if (phase === "done") return;
     phase = "comment";
+    broadcast?.reveal(index);
     comment.classList.remove("pending");
     const { text, kind } = nextLabel();
     setStep(text);
@@ -265,6 +269,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     clearTimeout(voteTimer);
     if (phase !== "portrait") return;
     phase = "vote";
+    const seat = index;
     const { judge, to } = gifts[index];
     const color = colorOf(judge);
     const spent = to.reduce((sum, gift) => sum + gift.points, 0);
@@ -292,7 +297,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     }
     if (spent) SE.stamp?.();
     await Promise.all(landings);
-    if (phase !== "vote") return;
+    if (phase !== "vote" || seat !== index) return;
     const moved = spent || index === gifts.length - 1 ? reorder() : false;
     commentTimer = setTimeout(showComment, motion ? (moved ? 520 : 260) : 0);
   }
@@ -300,6 +305,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   function present() {
     const { judge, to } = gifts[index];
     phase = "portrait";
+    broadcast?.present();
     dialog.style.setProperty("--ink-accent", colorOf(judge));
     dialog.dataset.judge = judge;
     progress.setAttribute("aria-label", `${noun} ${index + 1}人目、全${gifts.length}人`);
@@ -350,8 +356,14 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     clearTimeout(commentTimer);
     if (phase === "portrait") { showVotes(); return; }
     if (phase === "vote") { hurry(); settleVotes(); return; }
-    if (++index === gifts.length) finish();
-    else present();
+    if (phase === "verdict") { finish(); return; }
+    if (phase !== "comment") return;
+    if (++index < gifts.length) { present(); return; }
+    if (!broadcast) { finish(); return; }
+    phase = "verdict";
+    const { label, duration } = broadcast.verdict();
+    setStep(label);
+    commentTimer = setTimeout(finish, duration);
   }
   /** 早送り: この審査員の票を全部入れた状態にそろえて、一言を出す。 */
   function settleVotes() {

@@ -698,7 +698,7 @@
 }
 .sv-report li + li { margin-top: 1.5cqw; }
 .sv-report .sv-icon { width: 100%; border: 1px solid var(--ink); }
-.sv-report li b { color: var(--ink); font-size: max(13px, 3.85cqw); word-break: keep-all; }
+.sv-report li b { color: var(--ink); font-size: max(13px, 3.85cqw); }
 .sv-report strong {
   padding: .15em .65em;
   white-space: nowrap;
@@ -766,56 +766,83 @@
 .versus:has(#versus:not([hidden])) :is(.vt-shell, #viewport):not(.vs-story *) { visibility: hidden; }
 
 #versus .sv-title:focus-visible { outline: none; }
-.sv-size {
+/* 画面全体で始める操作と、表示領域の調整を分ける。 */
+#versus .sv-size button {
   position: absolute;
-  bottom: max(1.3cqh, calc(env(safe-area-inset-bottom) + 7px));
-  left: 0;
-  right: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: max(13px,3.5cqw);
-  color: #f7f0ff;
-}
-
-#versus .sv-size button {
-  isolation: isolate;
-  min-width: 23cqw;
-  min-height: 44px;
-  margin-left: 2px;
-  position: relative;
-  font-size: max(14px,3.7cqw);
+  height: 44px;
+  color: #fff8ff;
+  font-size: max(14px,3.95cqw);
   font-weight: 900;
-  color: #f7f0ff;
+  gap: .55em;
+}
+#versus .sv-settings {
+  top: max(1.6cqh, env(safe-area-inset-top));
+  right: max(2.7cqw, env(safe-area-inset-right));
+  width: 44px;
 }
 .sv-size button::before {
   content: "";
   position: absolute;
+  inset: 4px 0;
   z-index: -1;
-  inset: 6px 0;
   transform: skew(-12deg);
-  background: var(--violet);
-  border-block: 1px solid #bd91ff;
+  background: #2c144bd9;
+  border-block: 1px solid #bf9cef;
 }
-#versus .sv-size button[aria-pressed="true"] { color: var(--night); }
-.sv-size button[aria-pressed="true"]::before {
-  background: var(--yellow);
-  border-color: #fff2b8 #ffad28 #e18217;
+.sv-size .sv-settings::before {
+  inset: 3px;
+  border: 1px solid #f4dbff87;
+  border-radius: 50%;
+  transform: none;
 }
-
-#versus .sv-size .sv-full {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .4em;
-  min-width: 33cqw;
-  padding-inline: 2cqw;
-  margin-left: 4cqw;
+.sv-size svg { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+#versus .sv-full {
+  bottom: max(1.5cqh, calc(env(safe-area-inset-bottom) + 9px));
+  left: 50%;
+  translate: -50%;
+  min-width: 54cqw;
+  padding-inline: 4cqw;
+  white-space: nowrap;
 }
-.sv-full svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.5; }
-#versus .sv-full[aria-haspopup="dialog"] svg { display: none; }
-.sv-size .sv-full::before { background: var(--night); border-color: #be9fff; }
+.sv-full[aria-haspopup="dialog"] svg { display: none; }
+.sv-size button:active, .sv-sizing button:active { scale: .96; }
 #versus .sv-size .sv-full[hidden] { display: none; }
+
+.sv-sizing {
+  width: min(90vw, 375px);
+  max-height: 90dvh;
+  padding: 16px;
+  margin: auto;
+  font: 900 17px/1.4 var(--font);
+  color: #fff;
+  background: var(--menu-mark), linear-gradient(140deg,#652eaf,#2e1454 68%);
+  border: 2px solid #cfb6ff;
+  box-shadow: 5px 6px #150621;
+}
+.sv-sizing::backdrop { background: #120825cc; }
+.sv-sizing h2 { font-size: 1.25em; margin: 0; color: #ffe477; transform: skew(-8deg); }
+.sv-sizing button {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: .68em .85em;
+  margin-top: .8em;
+  font: inherit;
+  background: #251337;
+  color: #fff;
+  text-align: left;
+  border: 1px solid #a97de8;
+  cursor: pointer;
+}
+.sv-sizing button[aria-pressed="true"] { background: #ffe477; border-color: #fff3b0; color: #211236; }
+.sv-sizing button[aria-pressed="true"]::before { content: "✓ "; }
+.sv-sizing button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sv-sizing small { display: block; margin-top: .3em; font-size: 14px; font-weight: 700; }
+.sv-sizing form button { text-align: center; background: #efe4ff; color: #211236; clip-path: var(--menu-cut); }
 .sv-browser {
   width: min(90vw, 390px);
   max-height: 90dvh;

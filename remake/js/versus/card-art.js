@@ -78,13 +78,16 @@ export function printCard(canvas, rows, { defeated, xp, elapsedMs }, { portraits
     for (let y = 0; y < 180; y += 30) rect(0, y, 1080, 2, "#713084");
   } else if (!cafe) {
     ctx.transform(1, 0, -.52, 1, 0, 0);
-    for (let x = 360; x < 1200; x += 25) rect(x, 0, 7, 180, "#8456e9");
+    for (let x = 435; x < 1200; x += 25) rect(x, 0, 7, 180, "#8456e9");
   }
   ctx.restore();
   ctx.save();
   if (!cafe) ctx.transform(1, 0, -.14, 1, 15, 0);
-  text("シ ー シ ャ", 54, 52, 37, accent);
-  text("水煙VS", 45, 149, 106, type);
+  // 漢字と英字で幅が異なるので、読みをそれぞれの中央に揃える。
+  text("シーシャ", 146, 56, 40, accent, "center", 172);
+  text("バーサス", 330, 56, 40, accent, "center", 163);
+  text("水煙", 146, 152, 102, type, "center", 208);
+  text("VS", 330, 152, 112, type, "center", 150);
   if (neon) {
     ctx.shadowBlur = 22;
     ctx.shadowColor = "#ff4aad";

@@ -43,6 +43,43 @@
 .vtc[data-step="pull"] .vtc-pull-status { font-size: max(12px, calc(1.38 * var(--u))); }
 .vtc[data-step="pull"] .vtc-pull-count { font-size: max(12px, calc(1.27 * var(--u))); }
 
+/* 炎やアルミの明暗にかかわらず、初回説明と作業中のひとことを同じ配色で読めるように。 */
+.vtc .vtc-coach .vtc-say, .vtc .vtc-tut-card {
+  background: #fff8e9;
+  border-color: #fff;
+  border-radius: 1em 1em 1em .3em;
+  color: #291437;
+  text-shadow: none;
+  box-shadow: 0 0 0 2px #733c92, 0 3px 0 1px #35183e, 0 5px 10px #14091f55;
+}
+.vtc .vtc-tut-say { color: inherit; }
+@container vtshell (max-height: 535px) {
+  .vtc[data-step] .vtc-say, .vtc .vtc-tut-say, .vtc .vtc-tut-go { font-size: 12px; }
+}
+.vtc .vtc-keyword, .vtc .vtc-tut-label {
+  color: #94133f;
+}
+.vtc .vtc-keyword { background: linear-gradient(transparent 73%, #ffdfac 73%); }
+.vtc .vtc-coach img, .vtc .vtc-tut-coach > img {
+  background: #ffe4a1;
+  box-shadow: 0 0 0 1.5px #fff8e9, 0 0 0 3px #733c92, 0 3px 6px #190a27a6;
+}
+/* 吸い出しの解説は温度表示とボタンの間の一行分だけを使う。 */
+.vtc[data-step="pull"] .vtc-coach .vtc-say {
+  margin-inline: .25em;
+  border-radius: .5em;
+  box-shadow: 0 0 0 .16em #fff8e9, 0 0 0 .25em #733c92;
+}
+.vtc .vtc-tut-dots i { background: #cfbbd5; }
+.vtc .vtc-tut-dots i.done { background: #9972ac; }
+.vtc .vtc-tut-dots i.on { background: #862472; box-shadow: none; }
+.vtc .vtc-tut-next, .vtc .vtc-tut-go {
+  color: white;
+  border-color: #662794;
+  background: #682898;
+  box-shadow: 0 2px #391456;
+}
+
 /* 初回説明は右側を「次へ」→「やってみる」の順に押せるようにする。 */
 .vtc .vtc-tut-text.small { font-size: max(12px, .88em); }
 .vtc .vtc-tut-next {
@@ -51,8 +88,6 @@
   min-height: max(32px, calc(4 * var(--u)));
   padding: 0 1.8em 0 1.1em;
   border-radius: 2em;
-  background: var(--acc);
-  color: var(--deep);
   font-size: max(14px, calc(1.7 * var(--u)));
   font-weight: 700;
   white-space: nowrap;
@@ -73,7 +108,7 @@
   background: transparent;
   box-shadow: none;
   border-color: transparent;
-  color: #e2d9e9;
+  color: #60426b;
   font-size: max(12px, calc(1.45 * var(--u)));
   &::before, &::after { content: none; }
 }

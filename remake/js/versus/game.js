@@ -10,6 +10,7 @@ import { showMoves } from "../craft/tournament-show.js";
 import { setActive } from "../looks/vertical.js";
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
+import { voteBroadcast } from "./vote.js";
 import { judgePortrait } from "./guests.js";
 import { bustOf } from "../craft/tournament-show.js";
 import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel } from "./rules.js";
@@ -78,6 +79,7 @@ export async function announce(rival, match, first) {
   await showRivalBallots(rival.id, match, {
     bg: rival.bg, isCurrent, autoAdvanceMs: 2350,
     panel: {
+      broadcast: voteBroadcast(rival, match),
       noun: final ? "店主" : "審査員",
       portrait: id => ballotIcon(rival, seats.get(id)),
       // 右上は顔札、投票中は大会と同じ目の位置で立ち絵を見せる。常連だけ影のまま。
