@@ -116,13 +116,14 @@ export function galleryEntries(manifest, catalog, progress, seen) {
     title: labels[id] || "物語のスチル " + (i + 1), unlocked: got.has(id),
   }));
   // 自分でらくがきした写真（VPO22）は、その絵の項目で、いちばん新しい落書きを重ねて見せる（おまかせの絵にも切り替えられる）
+  // 神崎との職人プリは、背景抜き版の追加後も旧版の立ち絵で作った分を含め撮影ごとに残す。
+  const separateDoodle = p => p.doodle && (p.cg === "cg_ryuji_purikura" || !purikuraKey(p.cg));
   for (const p of progress.purikura) {
-    const entry = p.doodle && purikuraKey(p.cg) ? entries.find(e => e.id === p.cg) : null;
+    const entry = p.doodle && !separateDoodle(p) ? entries.find(e => e.id === p.cg) : null;
     if (entry) entry.doodle = p.doodle;
   }
-  // 抜いたCGのない相手の自作プリは、立ち絵で組んだ2コマを撮影ごとに表示する。
   const pictured = new Set(entries.map(e => e.id));
-  progress.purikura.filter(p => p.design || p.doodle && !purikuraKey(p.cg) || !(p.cg && pictured.has(p.cg))).forEach(p => entries.push({
+  progress.purikura.filter(p => p.design || separateDoodle(p) || !(p.cg && pictured.has(p.cg))).forEach(p => entries.push({
     id: purikuraId(p), kind: "purikura", photo: p, unlocked: true,
     title: "第" + p.chapter + "章・DAY" + (p.chapterDay ?? p.day) + (p.slot === 0 ? " 昼" : " 夜") + "のプリクラ",
   }));

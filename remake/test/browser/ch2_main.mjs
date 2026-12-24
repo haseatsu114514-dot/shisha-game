@@ -463,7 +463,8 @@ await suite('ch2-main', async check => {
     await page.locator('[data-test="pks-start"]').tap();
     await page.locator('[data-test="pks-shoot"]').tap();
     const layer = page.locator('[data-test="pks-layer"]');
-    await layer.locator('xpath=..').locator('.pkd-portraits').waitFor();
+    const craftsman = 'img[src="img/cgs/purikura-key/cg_ryuji_purikura.webp"]';
+    await layer.locator('xpath=..').locator(craftsman).waitFor();
     await page.locator('[data-test="pks-tab-stamp"]').click();
     await page.locator('[data-test="pks-stamp-coal"]').click();
     await page.locator('[data-test="pks-tab-pen"]').click();
@@ -473,7 +474,7 @@ await suite('ch2-main', async check => {
     await page.mouse.move(box.x + box.width * .7, box.y + box.height * .55, { steps: 5 });
     await page.mouse.up();
     await page.locator('[data-test="pks-done"]').click();
-    await page.locator('[data-test="purikura-photo"][data-doodle="own"] .pkd-portraits').waitFor();
+    await page.locator('[data-test="purikura-photo"][data-doodle="own"]').locator(craftsman).waitFor();
     await page.locator('[data-test="purikura-receive"]').click();
     await page.waitForFunction(() => window.__photoDone);
     let v = await page.evaluate(() => structuredClone(__remake.state));
@@ -482,11 +483,19 @@ await suite('ch2-main', async check => {
     assert.deepEqual(guestPhoto.people, ['hajime', 'kumicho']);
     assert.deepEqual(guestPhoto.doodle.items.map(item => item.id), ['star', 'coal'], '相手が貼った星とプレイヤーのスタンプを一緒に持ち帰る');
     assert.equal(guestPhoto.doodle.strokes.length, 1);
+    assert.equal(guestPhoto.doodle.fourPanel, true);
     assert(await page.evaluate(async () => {
       const { readGalleryProgress } = await import('./js/core/gallery-progress.js');
       const { galleryEntries } = await import('./js/core/gallery-catalog.js');
       const entries = galleryEntries({ cgs: ['cg_ryuji_purikura.png'] }, [], readGalleryProgress(), []);
-      return entries.some(e => e.photo?.cg === 'cg_ryuji_purikura' && e.photo.doodle?.strokes.length === 1);
+      const saved = entries.find(e => e.photo?.cg === 'cg_ryuji_purikura')?.photo;
+      if (saved?.doodle?.strokes.length !== 1) return false;
+      const { printedPurikura } = await import('./js/core/purikura-photo.js');
+      const print = photo => printedPurikura(photo, id => id);
+      const legacy = structuredClone(saved);
+      delete legacy.doodle.fourPanel;
+      return !!print(saved).querySelector('img[src="img/cgs/purikura-key/cg_ryuji_purikura.webp"]')
+        && !!print(legacy).querySelector('.pkd-portraits');
     }));
     assert.equal(v.money, 12345 - 400); assert.equal(v.stamina, 80); assert.equal(v.slot, 0);
     const trace = await page.evaluate(() => window.__photoTrace);

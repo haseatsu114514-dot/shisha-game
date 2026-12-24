@@ -36,6 +36,7 @@ const MUSIC = ["bgm_purikura", "bgm_purikura_b", "bgm_purikura_d"];
 const DOODLE_SECONDS = 120; // らくがきタイムの残り時間（0 になっても終わらせず「延長サービス」にする）
 const TARGETS = [{ id: "both", label: "2コマとも" }, { id: "top", label: "上のコマ" }, { id: "bottom", label: "下のコマ" }];
 const VIEWS = [{ id: "top", label: "1枚目" }, { id: "bottom", label: "2枚目" }, { id: "whole", label: "全体" }];
+const ROW_LABELS = { both: "4コマとも", top: "上の段", bottom: "下の段", whole: "全体" };
 const DRAW_ZOOM = 1.25;
 const UNDO_MAX = 40;
 const sound = (name) => { try { SE[name]?.(); } catch { /* 音が出せなくても描ける */ } };
@@ -144,7 +145,7 @@ export function openPurikuraStudio({
     }, "pks-views", "pks-view", ({ id, label }) => el("span.pks-frame-label", [
       id === "whole" ? icon("M5 2h14v20H5z M5 12h14") :
         el("span.pks-snap", { "aria-hidden": "true", style: cropStyle(id) }, [purikuraDoodleImage(photo, "")]),
-      label,
+      photo.fourPanel ? ROW_LABELS[id] : label,
     ]));
     viewRow.setAttribute("aria-label", "写真の表示範囲");
     const stampExample = (id) => itemNode({ t: "stamp", id, x: 0, y: 0, s: 1, r: 0, c: stampColor });
@@ -164,8 +165,9 @@ export function openPurikuraStudio({
       toolPanels.scrollTop = 0;
     }, "pks-cats", "pks-stamp-cat");
     pick.cat.setAttribute("aria-label", "スタンプの種類");
-    // 背景: どのコマに敷くか（2コマとも・上・下）と、柄の札
-    const targetRow = choices(TARGETS, () => target, (id) => { target = id; showView(id === "both" ? "whole" : id); }, "pks-targets", "pks-bg-target");
+    // 職人プリは左右2コマずつ、段ごとに背景を選ぶ。
+    const targetRow = choices(TARGETS, () => target, (id) => { target = id; showView(id === "both" ? "whole" : id); },
+      "pks-targets", "pks-bg-target", ({ id, label }) => photo.fourPanel ? ROW_LABELS[id] : label);
     targetRow.setAttribute("aria-label", "背景を変えるコマ");
     const bgButtons = DOODLE_BGS.map((b) => el("button.pks-bg", { type: "button", "aria-label": b.label, role: "radio", dataset: { id: b.id, test: `pks-bg-${b.id}` },
       onclick: () => setBg(b.id) }, [bgSwatch(b.id), el("span", { text: b.label })]));
@@ -491,7 +493,7 @@ export function openPurikuraStudio({
         text: "文字を置いたら、指で好きなところへ",
         stamp: "コマ全体を見ながら\nスタンプを動かせるよ",
         bg: "上と下で違う背景にもできるよ",
-        rig: "下のコマにシーシャ台を飾ろう",
+        rig: photo.fourPanel ? "下の段にシーシャ台を飾ろう" : "下のコマにシーシャ台を飾ろう",
       })[tab];
     }
 

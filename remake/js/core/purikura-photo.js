@@ -153,5 +153,7 @@ export function printedPurikura(photo, nameFor) {
       if (design?.v === 1 && Array.isArray(design.marks)) return sheet(photo, design, nameFor);
     } catch { /* 古い記録・読めない落書きは元の写真で表示。 */ }
   }
-  return purikuraPhoto(photo.cg, photo.people, photo.mode, nameFor, { doodle: photo.doodle });
+  // 旧版の職人プリは落書きの位置がずれないように、撮影時と同じ立ち絵に重ねる。
+  const legacy = photo.cg === "cg_ryuji_purikura" && photo.doodle && !photo.doodle.fourPanel;
+  return purikuraPhoto(legacy ? null : photo.cg, photo.people, photo.mode, nameFor, { doodle: photo.doodle });
 }
