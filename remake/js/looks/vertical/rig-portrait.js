@@ -74,5 +74,6 @@ export async function rigPortrait(owner) {
   const out = canvas(width * SCALE, (1000 - top) * SCALE);
   const ctx = out.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(await loadImage(svgToDataUrl(scene, out.width, out.height)), 0, 0);
-  return crop(ctx);
+  // 切り抜き後も撮影時の縮尺を保ち、卓上の小物を同じ縮尺で並べる。
+  return { rig: crop(ctx), pixelsPerCm: px * SCALE };
 }

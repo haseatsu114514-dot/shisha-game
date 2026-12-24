@@ -29,13 +29,13 @@ export function photoKit(owner) {
 }
 
 export async function photoProps(owner, kit) {
-  const [rig, tongs, desk, logo] = await Promise.all([
+  const [portrait, tongs, desk, logo] = await Promise.all([
     rigPortrait(owner), loadImage(imgFileUrl(`tongs/${kit.tongs}.webp`)),
     loadImage(imgFileUrl("ui/home-lab/desk.webp")),
     loadImage(imgFileUrl("ui/ui_title_logo_rich.webp")).catch(() => null),
     document.fonts?.ready,
   ]);
-  return { rig, tongs, desk, logo };
+  return { ...portrait, tongs, desk, logo };
 }
 
 function gradient(ctx, top, bottom, ...colors) {
@@ -118,7 +118,7 @@ function caption(ctx, kit, logo, accent, edge) {
   });
 }
 
-export function paintPhoto(canvas, kit, { rig, tongs, desk, logo }, theme, background, labels) {
+export function paintPhoto(canvas, kit, { rig, pixelsPerCm, tongs, desk, logo }, theme, background, labels) {
   const ctx = canvas.getContext("2d");
   const edge = labels ? 1102 : 1350;
   const floor = edge - 192;
@@ -135,11 +135,16 @@ export function paintPhoto(canvas, kit, { rig, tongs, desk, logo }, theme, backg
   ctx.shadowOffsetY = 9;
   ctx.drawImage(rig, 540 - w / 2, floor - h, w, h);
   ctx.save();
-  ctx.translate(594, floor + 111);
+  // tong-designs/render.py の撮影幅（余白込み）。銀も全長約24cm、紅玉は革ひも込み。
+  const frameCm = kit.tongs === "ruby" ? 29 : 25.9;
+  const tongWidth = frameCm * pixelsPerCm * h / rig.height;
+  const tongHeight = tongWidth * tongs.height / tongs.width * 0.6; // 卓上の奥行き方向を短縮
+  ctx.translate(540, floor + 108);
   ctx.rotate(-0.078);
   ctx.shadowColor = "#090411d9";
-  ctx.shadowBlur = 11;
-  ctx.drawImage(tongs, -278, -58, 556, 116);
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 4;
+  ctx.drawImage(tongs, -tongWidth / 2, -tongHeight / 2, tongWidth, tongHeight);
   ctx.restore();
   ctx.shadowColor = "transparent";
   if (labels) caption(ctx, kit, logo, theme.glow, edge);
