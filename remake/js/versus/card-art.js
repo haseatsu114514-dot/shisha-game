@@ -1,4 +1,4 @@
-// 3枚とも、顔・撃破順・タイム・配合は共通。絵柄を替えても画像を再取得しない。
+// 3枚とも撃破順・タイム・配合は共通。絵柄を替えても画像を再取得しない。
 import { el } from "../core/util.js";
 import { formatFlavorCardGrams } from "../craft/flavor-card.js";
 import { loadImage } from "../core/share-image.js";
@@ -7,6 +7,7 @@ import { generatedFlavorArt } from "../daily/shop-product-art.js";
 import { FINAL, RIVALS, FLAVORS, level } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
 import { epithet } from "./epithet.js";
+import { selectionPortrait } from "./guests.js";
 
 export const DESIGNS = [
   { name: "激闘", base: "#6029be", type: "#fffef9", accent: "#ffe477", band: "#ff5483", paper: "#fff8ea", ink: "#211236" },
@@ -29,7 +30,7 @@ function silhouette(portrait) {
 
 export async function prepareCard(defeated, rows) {
   // 本編と同じ商品の切り抜きを使う。5種以上の二段組では、箱の代わりに文字の幅を確保。
-  const [boxes, portraits, logo, face] = await Promise.all([
+  const [boxes, portraits, rivals, logo, face] = await Promise.all([
     Promise.all((rows.length <= 4 ? rows : []).map(async row => {
       const id = Object.keys(FLAVORS).find(key => FLAVORS[key] === row.name);
       const art = generatedFlavorArt(id);
@@ -44,6 +45,8 @@ export async function prepareCard(defeated, rows) {
         return id === FINAL.id ? silhouette(image) : image;
       } catch { return null; }
     })),
+    Promise.all(defeated.map(id => id === FINAL.id ? null :
+      loadImage(selectionPortrait(id), { timeoutMs: 4000 }).catch(() => null))),
     loadImage("img/ui/versus/logo.svg", { timeoutMs: 4000 }).catch(() => null),
     loadImage("img/ui/face_icons/new/face_hajime.webp", { timeoutMs: 4000 }).catch(() => null),
     Promise.race([
@@ -51,10 +54,16 @@ export async function prepareCard(defeated, rows) {
       new Promise(resolve => setTimeout(resolve, 4000)),
     ]),
   ]);
-  return { portraits, boxes, logo, face };
+  return { portraits, rivals, boxes, logo, face };
 }
 
-export function printCard(canvas, rows, progress, { portraits, boxes, logo, face }, design) {
+// 全身絵の中の両目の中心と描画幅。札の上端の撃破順、下端の印の間に表情を収める。
+const eyeLine = {
+  naru: [.475, .145, 988], ageha: [.512, .281, 896],
+  adam: [.472, .144, 1008], minto: [.465, .17, 938],
+};
+
+export function printCard(canvas, rows, progress, { portraits, rivals, boxes, logo, face }, design) {
   const { defeated, xp, elapsedMs } = progress;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
@@ -153,10 +162,25 @@ export function printCard(canvas, rows, progress, { portraits, boxes, logo, face
       ctx.fill();
     }
     if (neon) for (let y = 183; y < 540; y += 8) rect(0, y, 1080, 3, "#220d3855");
-    const size = cafe ? 400 : secret ? 454 : 524;
-    if (portraits[i]) ctx.drawImage(portraits[i], x + (secret ? 128 : 120) - size / 2, cafe ? 212 : 189, size, size);
-    if (secret) text("？？？", x + 110, 376, 70, portraits[i] ? "#ffe477" : "#211236", "center", 168);
-    else if (!portraits[i]) text(RIVALS.find(r => r.id === id).name, x + 108, 360, 46, "#211236", "center", 185);
+    if (!secret && !neon && rivals[i]) {
+      const [cx, cy, width] = eyeLine[id];
+      const w = cafe ? width * .81 : width;
+      const h = w * rivals[i].naturalHeight / rivals[i].naturalWidth;
+      ctx.drawImage(rivals[i], x + 108 - cx * w, (cafe ? 331 : 316) - cy * h, w, h);
+    } else if (portraits[i]) {
+      const size = cafe ? 400 : secret ? 454 : 524;
+      if (secret && neon) {
+        ctx.shadowColor = "#fea5ff";
+        ctx.shadowBlur = 14;
+      }
+      ctx.drawImage(portraits[i], x + (secret ? 128 : 120) - size / 2, cafe ? 212 : 189, size, size);
+    } else if (!secret) {
+      text(RIVALS.find(r => r.id === id).name, x + 108, 360, 46, "#211236", "center", 185);
+    }
+    if (secret) {
+      ctx.shadowBlur = 0;
+      text("？？？", x + 110, 366, 70, portraits[i] ? "#ffe477" : "#211236", "center", 168);
+    }
     ctx.restore();
     ctx.save();
     // クリアした順番を写真の隅に焼き込む。
@@ -170,7 +194,7 @@ export function printCard(canvas, rows, progress, { portraits, boxes, logo, face
     ctx.restore();
     ctx.save();
     ctx.translate(x + (neon || cafe || i === 0 ? 108 : 90), 479);
-    ctx.rotate(i % 2 ? -.115 : -.185);
+    ctx.rotate(i % 2 ? -.115 : -.155);
     rect(-84, -41, 173, 95, "#200d31");
     rect(-84, -46, 168, 92, gradient(0, -46, 0, 92, "#ee2d46", "#a60626"));
     outline(-78, -41, 156, 82, "#fff6de", 4);
@@ -239,8 +263,9 @@ export function printCard(canvas, rows, progress, { portraits, boxes, logo, face
     const bar = cafe ? "#a3222c" : neon ? accent : base;
     if (!split) {
       const bottom = y + step * .41;
-      rect(x + gap, bottom, w - gap, 10, rule);
-      rect(x + gap, bottom, (w - gap) * grams / 12, 10, bar);
+      // はかりの目盛りに合わせ、棒を一グラムずつ区切る。
+      const gram = (w - gap) / 12;
+      for (let n = 0; n < 12; n++) rect(x + gap + gram * n, bottom, gram - 4, 11, n < grams ? bar : rule);
     } else rect(x, y + step * .46, w, 2, rule);
     const left = x + gap;
     const width = w - gap - (split ? 90 : 178);
