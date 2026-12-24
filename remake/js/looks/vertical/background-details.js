@@ -16,6 +16,7 @@ export function backgroundDetail(file, url, scene, state) {
     case "bg_home_day.png": return "home-day";
     case "bg_home_night.png": return "home-night";
     case "bg_club_seam.png": return "disco";
+    case "bg_station_walk_night.png": return "passing-car";
     case "bg_ramen_counter_night.png": return finishedMeal ? "noodles-empty" : "noodles";
     case "bg_volk_shop.png":
     case "bg_volk_shop_day.png": {
@@ -53,20 +54,29 @@ export function addBackgroundDetail(layer, key, focusX, focusY, file) {
     style: { "--ratio": w / h, "--x": focusX / 100, "--y": focusY / 100 },
   });
   const percent = (offset, size) => (offset / size * 100) + "%";
-  const piece = (name, [x, y, width, height], kind = "") => {
-    const box = el("span", {
+  const place = (tag, [x, y, width, height], kind) => {
+    const box = el(tag, {
       class: kind,
       style: { left: percent(x, w), top: percent(y, h), width: percent(width, w), height: percent(height, h) },
     });
+    plane.append(box);
+    return box;
+  };
+  const piece = (name, rect, kind = "") => {
+    const box = place("span", rect, kind);
     box.append(el("img", {
       alt: "", src: src(name), draggable: "false",
       onload: () => { box.dataset.loaded = "yes"; }, onerror: () => box.remove(),
     }));
-    plane.append(box);
     return box;
   };
   if (key.startsWith("home-")) piece(key, home);
-  else if (key === "disco") piece(key, [576, 68, 128, 160], "mirrorball");
+  else if (key === "passing-car") {
+    // 横断歩道から奥・手前のシャッターへ。街灯、看板、間の柱は照らさない。
+    place("i", [1003, 515, 201, 56], "headlight road");
+    place("i", [777, 410, 71, 193], "headlight far-shutter");
+    place("i", [580, 389, 134, 273], "headlight near-shutter");
+  } else if (key === "disco") piece(key, [576, 68, 128, 160], "mirrorball");
   else if (key.startsWith("cloth-")) piece(key, [528, 52, 912, 536]);
   else if (key.startsWith("dials-")) {
     const rain = key.endsWith("-rain");
@@ -78,7 +88,14 @@ export function addBackgroundDetail(layer, key, focusX, focusY, file) {
     piece(key, [543, 540, 288, 192], hot ? "hot-bowl" : "");
   } else if (shop?.rect && key !== "lights") {
     const rect = focusX > 75 && shop.windowRect ? shop.windowRect : shop.rect;
-    piece("shops/" + key, rect, shop.kind);
+    const item = piece("shops/" + key, rect, shop.kind);
+    if (key.startsWith("enmaku-")) {
+      // 昼夕、水やり前後とも同じ画像の一番上の葉だけを別に揺らす。
+      item.classList.add("window-plant");
+      const leaf = item.firstElementChild.cloneNode(false);
+      leaf.classList.add("top-leaf");
+      item.append(leaf);
+    }
     if (key === "shark-night") piece("shops/shark-paper", [976, 478, 64, 136], "notice");
   }
   if (key !== "mukai-outage") addShopLights(file, piece, key);

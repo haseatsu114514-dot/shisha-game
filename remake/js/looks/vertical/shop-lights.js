@@ -1,13 +1,13 @@
-// 原画の発光面を測った中心 x, y、発光部の幅（px）、店ごとの光の強さ。
+// 原画の発光面を測った中心 x, y、発光部の幅（px）、店ごとの光の強さ、光を受ける面（指定時のみ）。
 // 取付金具や模様は描き足さず、原画の光源に合わせる。
 const sign = [["opal", 815, 277, 17, .44], ["opal", 1076, 223, 17, .39]];
 const lights = {
-  // tonari の縦絵は昼・夕・夜・雨で同じカメラ。色ガラス越しの芯だけを照らす。
+  // tonari の縦絵は昼・夕・夜・雨で同じカメラ。色ガラス越しの灯りを奥の漆喰にも映す。
   tonari: [
-    ["opal", 160, 150, 62, .38], ["opal", 331, 57, 51, .29],
-    ["opal", 478, 188, 41, .35], ["opal", 358, 284, 22, .38], ["opal", 73, 306, 18, .33],
+    ["opal", 160, 150, 62, .38, "plaster"], ["opal", 331, 57, 51, .29],
+    ["opal", 478, 188, 41, .35, "window-side"], ["opal", 358, 284, 22, .38], ["opal", 73, 306, 18, .33],
   ],
-  "bg_mukai_shop.png": [["opal", 770, 75, 8, .62]],
+  "bg_mukai_shop.png": [["opal", 770, 75, 8, .62, "stairs"]],
   "bg_mukai_shop_day.png": [["opal", 1006, 100, 10, .42]],
   "bg_ch2_rei_entry.png": [
     ["spot", 634, 71, 9, .70], ["spot", 714, 74, 10, .79],
@@ -96,6 +96,7 @@ export function addShopLights(file, piece, key) {
   lights[file].forEach(([model, x, y, width, power, area], i) => {
     const size = width * field[model];
     const bulb = piece("lamps/" + model, [x - size / 2, y - size / 2, size, size], "lamp lamp-" + model);
+    if (area) bulb.dataset.spill = area;
     const period = file === "bg_club_seam.png" ? 3.8 : 4.8 + (x % 13) * .13;
     bulb.style.setProperty("--power", key === "table-night" && area === "table" ? power * 1.35 : power);
     bulb.style.setProperty("--period", period + "s");

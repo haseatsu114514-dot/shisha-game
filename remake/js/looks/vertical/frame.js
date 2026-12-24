@@ -441,6 +441,10 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
     const rain = weather.cloneNode(true);
     rain.removeAttribute("id");
     rain.classList.add("vt-weather");
+    // 縦の店内画と外窓の大きな2店だけ、既存の雨粒の一部をガラスに沿って流す。
+    if (interior || /^(?:bg_cafe_(?:overcast_)?(?:day|night)|bg_mukai_shop)\.png$/.test(node.dataset.sceneBg)) {
+      rain.classList.add("dripping-glass");
+    }
     // 窓は原画の座標。背景と同じ切り抜き位置で、画面外にある窓も枠ごと隠す。
     if (weather.dataset.mode === "indoor" || rain.querySelector(".weather-ground")) {
       rain.style.setProperty("--glass-x", `${focusX}%`);
