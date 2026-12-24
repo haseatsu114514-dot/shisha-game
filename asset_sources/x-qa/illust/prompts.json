@@ -1,0 +1,41 @@
+{
+ "_style": "Style: a small spot illustration drawn by hand for a neighbourhood shop's printed slip. Black felt-tip brush pen on plain white paper, plus exactly one flat spot colour, pure red (#e02020), used sparingly. Confident uneven line weight, slightly wobbly, lines that do not always close, a few dry-brush ends. Solid flat black fills. NO grey, NO gradients, NO soft shading, NO highlights or shine, NO cross-hatching texture, NO glow, NO sparkles, NO background scenery, NO frame. Few details, lots of empty white, deadpan dry humour like a Japanese four-panel newspaper cartoon. The whole subject fits inside the picture with a white margin on every side. No text, letters, numbers, logos or signatures.",
+ "hero": {
+  "refs": [
+   "hajime"
+  ],
+  "prompt": "The young man in the reference image (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall, standing in the pose of a role-playing-game hero. In his raised right hand, long metal charcoal tongs held up like a sword. On his left forearm, a plain round metal hookah ash tray (a flat round dish with one small hole in the centre) held like a shield. His face is completely serious and unimpressed. A short red cape is tied over the hoodie; the cape is the only red."
+ },
+ "venn": {
+  "refs": [
+   "hookah"
+  ],
+  "prompt": "A Venn diagram: two large hand-drawn circles, side by side, overlapping in the middle. The left circle area and the right circle area are completely empty. Inside the overlapping lens in the middle stands one single small hookah, copied from the reference image in structure (low metal heat-management cup on top, bowl, wide tray, thin vertical stem, glass base with a little water at the bottom, exactly one hose from the side port ending in a straight handle). The hookah is small and fits fully inside the lens. The circle on the right is drawn in red, the circle on the left in black."
+ },
+ "hearts": {
+  "refs": [
+   "hajime"
+  ],
+  "prompt": "The young man in the reference image (black cap with a small smoke mark, messy black hair, black zip hoodie), drawn as a simple cartoon about three heads tall, sitting cross-legged and staring at the smartphone in both hands with a blank face and one drop of sweat. Above him float exactly eight chat bubbles arranged in two loose rows of four, and every bubble contains one red heart and nothing else. The hearts are the only red."
+ },
+ "ash": {
+  "refs": [],
+  "prompt": "Seen from slightly above: a round electric coil burner. On it sit three small plain cube charcoals. The left and middle cubes are intact with thin red glowing cracks. The right cube has collapsed into a small sad heap of ash. From the upper right, a pair of long metal tongs held by one hand in a black hoodie sleeve arrives too late, open, hovering over the ash heap. No flames, no smoke."
+ },
+ "axe": {
+  "refs": [],
+  "prompt": "A throwing axe with a wooden handle stuck firmly in the exact centre of a round target painted on a square board of vertical wooden planks. The target has three simple rings and a red centre. The axe blade is buried in the red centre and the handle hangs down at a slight angle. Nothing else."
+ },
+ "window": {
+  "refs": [],
+  "size": "1536x864",
+  "prompt": "Wide empty interior drawn only with black brush-pen lines on white, no red at all: a small bar at night seen straight on. On the right two thirds, one big plain window with a simple wooden frame; outside it a few low tiled roofs, one utility pole with wires, and long sparse slanted rain strokes. On the left, one shelf with four plain glass jars. Along the bottom edge, an empty wooden counter as a few long horizontal strokes. No people, no lamp, no plants, no objects on the counter. Mostly line, very few black fills, a lot of empty white."
+ },
+ "hookah": {
+  "refs": [
+   "hookah"
+  ],
+  "size": "1024x1536",
+  "prompt": "One single hookah standing upright, copied in structure and proportions from the reference image: a small low metal heat-management cup with a short side handle on top, a slim ceramic bowl under it, a wide thin metal tray, a long straight vertical stem, a small side port and a small valve above the glass, a clear conical glass base with a little water at the bottom, exactly one hose leaving the side port, hanging down with gravity and lying on the ground in front, ending in a straight rigid handle. Keep the bowl and cup small compared with the whole. Black line and flat black only; the only red is the narrow band where the hose joins the port."
+ }
+}

@@ -5,16 +5,19 @@ const fs = require('node:fs'), path = require('node:path');
 const uri = f => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, f)).toString('base64');
 const logo = 'data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '../../../promo/img/logo.webp')).toString('base64');
 const bg = uri('../background.png');
+// 共通背景の右下のロゴは、スマホ画面の下でにじむので塗りつぶし、別に置く
+const plain = `linear-gradient(#1d1830,#1d1830) 1370px 826px/230px 74px no-repeat,url(${bg}) 0 0/1600px 900px`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1600px;height:900px;overflow:hidden;background:#070b14;color:#fffbf1;font-family:"Yu Mincho","Noto Serif CJK JP",serif;position:relative}
-.bg{position:absolute;inset:0;background:url(${bg}) 0 0/1600px 900px}`;
+.bg{position:absolute;inset:0;background:${plain}}`;
 const card = `<style>${css}
-.right{position:absolute;inset:0;background:url(${bg}) 0 0/1600px 900px;filter:blur(14px) brightness(.55);-webkit-mask:linear-gradient(90deg,transparent 680px,#000 860px)}
+.right{position:absolute;inset:0;background:${plain};filter:blur(14px) brightness(.55);-webkit-mask:linear-gradient(90deg,transparent 680px,#000 860px)}
 .q{position:absolute;left:112px;top:150px;font:italic 100px/1 Georgia,serif;color:#f0cf9e}
 .qt{position:absolute;left:214px;top:158px;font-size:60px;line-height:1.5;white-space:nowrap}
 .a{position:absolute;left:132px;top:440px;font-size:64px;line-height:1.6;white-space:nowrap;color:#f1f3f6}
-.qt,.a,.q{text-shadow:0 0 14px #030a15}
+.qt,.a,.q{text-shadow:0 0 16px #1d1830}.qt,.a{font-weight:700}.qt{color:#ffe3b5}
+.mark{position:absolute;left:112px;top:832px;width:150px}
 .ph{position:absolute;width:368px;height:796px;top:52px;border-radius:26px;overflow:hidden;border:3px solid #f0cf9e55;box-shadow:0 18px 50px #000a}.ph img{width:100%;display:block}</style>
-<div class=bg></div><div class=right></div><div class=q>Q</div><div class=qt>シーシャは<br>どこから作れるの？</div><div class=a>ろくろを回す<br>ところからです。</div>
+<div class=bg></div><div class=right></div><div class=q>Q</div><div class=qt>シーシャは<br>どこから作れるの？</div><div class=a>ろくろを回す<br>ところからです。</div><img class=mark src="${logo}">
 <div class=ph style="left:800px"><img src="${uri('shots/00-intro.png')}"></div><div class=ph style="left:1188px"><img src="${uri('shots/01-center.png')}"></div>`;
 // [画像, 題, 画面の切り出し位置 x,y,幅（390px幅の画面での値）]
 const steps = [['01-center', '芯出し', 0, 222, 390], ['02-open', 'くぼみ', 0, 222, 390], ['03b-pull', '挽き上げ', 114, 226, 276], ['04-shape', '形', 0, 209, 390],
