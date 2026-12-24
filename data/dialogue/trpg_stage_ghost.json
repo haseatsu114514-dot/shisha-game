@@ -2552,7 +2552,7 @@
     "tagline": "夜明けまでに、幕をきちんと下ろす。",
     "image": "../../img/backgrounds/trpg_stage-ghost_room.webp",
     "choiceArt": {"src": "../../img/ui/trpg/choices-stage-ghost.webp", "rowCount": 5, "rows": {"staging": 0, "prop": 1, "curtain": 2, "tactic": 3, "hypotheses": 4}},
-    "sceneAlt": "閉館した劇場。舞台の幕、楽屋の鏡、照明室、客席の最前列、台本の棚、劇場の掲示。空の舞台に淡い人影。",
+    "sceneAlt": "閉館した劇場。舞台の幕、楽屋の鏡、照明室、客席の最前列、台本の棚、劇場の掲示。空の舞台に淡い光が差している。",
     "location": "港坂 / 閉館した劇場「月灯座」",
     "atmosphere": "赤い幕。三百の空席。夜明けまで、あと少し。",
     "coverHeading": "誰もいない舞台に、今夜も幕が上がる。",
@@ -2620,7 +2620,7 @@
       },
       "ending": {
         "kicker": "カーテンコールのあと",
-        "title": "幕が下りた",
+        "title": "夜が明けた",
         "description": "夜明けの劇場に、静けさが戻った。さて、今夜の舞台の感想は？"
       }
     },
@@ -2681,7 +2681,7 @@
     },
     "prepare": {
       "title": "幕を下ろす舞台を整える",
-      "hint": "宣言した座員の能力で判定。見立てが合えば、さらに＋4。",
+      "hint": "宣言した座員の能力で判定。見立てが合えば、さらに＋5。",
       "success": "trpg_stage_ghost_prepare_success",
       "mixed": "trpg_stage_ghost_prepare_mixed",
       "trouble": "trpg_stage_ghost_prepare_trouble",
@@ -2718,7 +2718,7 @@
     },
     "serve": {
       "title": "最後の一場で、幕を下ろす",
-      "hint": "宣言した座員の能力で判定。どの出目でも、幕を下ろして結末へ進みます。",
+      "hint": "宣言した座員の能力で判定。どの出目でも結末へ進みます。",
       "success": "trpg_stage_ghost_serve_success",
       "mixed": "trpg_stage_ghost_serve_mixed",
       "trouble": "trpg_stage_ghost_serve_trouble",

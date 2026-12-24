@@ -355,7 +355,7 @@
       {
         "id": "practice",
         "label": "一緒に試験の練習をする",
-        "description": "明日の課題を、ここで一緒にやってみる。",
+        "description": "今日の課題を、ここで一緒にやってみる。",
         "response": "trpg_fading_familiar_choice_call_practice"
       },
       {
@@ -1818,7 +1818,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "一緒に練習しよう。明日の試験は、ひとりじゃないって"
+          "text": "一緒に練習しよう。今日の試験は、ひとりじゃないって"
         }
       ]
     },
@@ -1912,13 +1912,13 @@
           "speaker": "hiyori",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちは手すりのそばで、明日の課題をやってみせる。小さな灯りを、一つ"
+          "text": "{pc}たちは手すりのそばで、今日の課題をやってみせる。小さな灯りを、一つ"
         },
         {
           "speaker": "hiyori",
           "role": "メル／物語",
           "face": "normal",
-          "text": "モヤ、返したりしないよ。落ちても、ずっと一緒。だから明日は一緒に受けよう"
+          "text": "モヤ、返したりしないよ。落ちても、ずっと一緒。だから今日は一緒に受けよう"
         },
         {
           "speaker": "hiyori",
@@ -1942,7 +1942,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "明日の試験、二人なら大丈夫そうだ"
+          "text": "今日の試験、二人なら大丈夫そうだ"
         }
       ]
     },
