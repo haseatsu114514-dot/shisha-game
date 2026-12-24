@@ -3,7 +3,7 @@
 // 抽選・お金・保存の中身は kuji_purchase.mjs と shop_ui.mjs が見る。ここでは見せ方と、当たった機材を装備するまでの操作を確かめる。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
-import { MOUTHPIECES } from "../../js/core/tool-skins.js";
+import { MOUTHPIECES, TOOL_SKINS } from "../../js/core/tool-skins.js";
 
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
@@ -27,6 +27,7 @@ const stack = (page, grade, front, drawn = 0) => page.evaluate(([grade, front, d
   for (const key of front) {
     const at = pool.findIndex(i => {
       const p = box.prizes[i];
+      if (key.startsWith("skin-")) return p.skinId === key.slice(5);
       if (key === "B") return p.rank === "B"; // 本店のB賞は単品で、C賞と同じ葉もある
       return (p.equipId || p.flavorId || p.rank) === key;
     });
@@ -160,7 +161,7 @@ await suite("kuji-gacha", async check => {
       if (rank !== "S") await card.locator(".s-kuji-lineup-art img").first().waitFor();
       if (rank === "B" || rank === "C") {
         const label = card.locator(".s-kuji-prize-names");
-        assert.equal(await label.textContent(), rank === "B" ? "5種から1つ\n20g" : "12種から1つ\nお試し5g");
+        assert.equal(await label.textContent(), rank === "B" ? "5種から1つ\n20g" : "スキン4玉\n葉5g・炭2玉");
       }
       await card.tap();
       const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
@@ -174,11 +175,13 @@ await suite("kuji-gacha", async check => {
         await amber.locator(".s-kuji-lineup-art img").waitFor();
         assert.doesNotMatch(await catalog.innerText(), /詰め合わせ/);
       }
-      for (const { name, count: total, flavorId } of expected) {
+      for (const { name, count: total, flavorId, skinId, mouthpieceId, coalId } of expected) {
         const item = items.filter({ has: page.getByText(name, { exact: true }) });
         assert.match(await item.innerText(), new RegExp(`残り\\s*${total}/${total}`));
         const art = item.locator(".s-kuji-lineup-art");
-        await art.locator(flavorId ? "img" : ":is(img, .s-kj-gift)").first().waitFor();
+        const selector = TOOL_SKINS[skinId] ? "svg" : flavorId || coalId || skinId ? "img" : ":is(img, .s-kj-gift)";
+        await art.locator(selector).first().waitFor();
+        if (mouthpieceId) await art.locator("img").first().waitFor();
       }
       assert(!(await catalog.innerText()).includes(secret));
       const next = rank === "S" ? "C" : "S";
@@ -209,7 +212,8 @@ await suite("kuji-gacha", async check => {
       const { growth, ramuneStock } = G.core.state;
       return [growth.xp, growth.hidane.any, ramuneStock];
     });
-    // 同じ周回のまま4店を巡る。第5章の本店に置き換わる限定台くじは対象外。
+    // 5種類のくじを同じセーブで巡る。B賞でマウスピースが増えず、C賞の単品をすべて装備できる。
+    const unlocked = {};
     for (const [chapter, branch, grade] of [[1, "home", "g1000"], [2, "widehanga", "g3000"], [3, "tokyo", "g5000"],
       [4, "dubai", "g10000"], [5, "home", "g20000"]]) {
       await page.evaluate(([chapter, branch]) => {
@@ -221,12 +225,11 @@ await suite("kuji-gacha", async check => {
       const [xp, hidane, ramune] = await status();
       const catalog = page.locator(".vt-sheet-pane .s-kuji-first-b");
       const tips = page.locator(".vt-sheet-pane .s-kuji-mouthpieces");
-      const ids = await page.evaluate(async grade => (await import("./js/core/data.js")).DB.kuji.grades[grade].bMouthpieces, grade);
+      const singles = await page.evaluate(grade => G.core.state.kuji[grade].prizes
+        .filter(p => p.rank === "C" && p.type === "skin").map(p => p.skinId), grade);
       await tap(page, draw + "-lineup-B");
       await page.locator(".s-kuji-catalog.s-rank-B").waitFor();
-      assert.equal(await tips.locator("img").count(), ids.length);
-      await tips.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
-      assert((await tips.locator(".s-is-next").innerText()).includes(MOUTHPIECES[ids[0]].name));
+      assert.equal(await tips.count(), 0);
       if (limited) assert.equal(await catalog.count(), 0);
       else {
         const note = await catalog.innerText();
@@ -249,9 +252,8 @@ await suite("kuji-gacha", async check => {
         await page.locator(multi ? ".kuji-multi-panel.kj-complete" : ".kuji-card.reveal.rank-B").waitFor();
         const cards = page.locator(".kuji-card.rank-B");
         assert.equal(await cards.count(), multi ? 2 : 1);
-        const rewards = await cards.locator(".kuji-mouthpiece-reward").allTextContents();
-        assert.equal(rewards.length, multi ? 2 : 1);
-        rewards.forEach((text, n) => assert(text.includes(MOUTHPIECES[ids[i + n]].name), text));
+        assert.equal(await cards.locator(".kuji-mouthpiece-reward").count(), 0);
+        assert.deepEqual((await saved(page)).flags._kuji_tool_skins?.unlocked || {}, unlocked);
         const first = !limited && i === 0;
         assert.equal(await page.locator(".kuji-card .kuji-first-b").count(), first ? 1 : 0, grade);
         if (first) {
@@ -269,14 +271,28 @@ await suite("kuji-gacha", async check => {
         if (first) {
           await tap(page, draw + "-lineup-B");
           assert.match(await catalog.innerText(), /受け取り済み/);
-          assert.equal(await tips.locator(".s-is-claimed").count(), multi ? 2 : 1);
+          assert.equal(await tips.count(), 0);
           await tap(page, "sheet-kuji-lineup-close");
         }
+      }
+      if (!limited) {
+        await stack(page, grade, singles.map(id => "skin-" + id), multi ? 3 : 2);
+        for (let n = multi ? 3 : 1; n < singles.length; n++) await tap(page, draw + "-more");
+        await tap(page, draw);
+        await tap(page, "kuji-skip");
+        await page.locator(".kuji-multi-panel.kj-complete").waitFor();
+        assert.equal(await page.locator(".kuji-card.rank-C").count(), singles.length);
+        for (const id of singles) {
+          assert(!unlocked[id], '単品は全店で1玉ずつ');
+          unlocked[id] = true;
+        }
+        assert.deepEqual((await saved(page)).flags._kuji_tool_skins.unlocked, unlocked);
+        await page.locator(".kj-done").tap();
       }
       await tap(page, "sheet-shop-leave");
       await page.evaluate(() => G.done);
     }
-    // A賞を引く前から、入手したB賞だけで着せ替えられる。
+    // A賞を引く前から、C賞の単品だけで着せ替えられる。
     await page.evaluate(async () => {
       void (await import("./js/daily/menu.js")).openMenu({ tab: "items", canSave: () => true });
     });
@@ -284,11 +300,15 @@ await suite("kuji-gacha", async check => {
     if (await group.getAttribute("aria-expanded") !== "true") await group.tap();
     const selected = () => page.locator(".vt-mouthpieces [aria-pressed=true]").getAttribute("data-test");
     assert.equal(await selected(), "skin-mouthpiece-default");
-    assert.equal(await page.locator(".vt-mouthpiece-options button").count(), 9);
-    await tap(page, "skin-mouthpiece-lagoon");
-    assert.equal(await selected(), "skin-mouthpiece-lagoon");
+    assert.equal(await page.locator(".vt-mouthpiece-options button").count(), 7);
+    for (const id of Object.keys(unlocked).filter(id => MOUTHPIECES[id])) {
+      await tap(page, "skin-mouthpiece-" + id);
+      assert.equal(await selected(), "skin-mouthpiece-" + id);
+    }
+    await tap(page, "skin-mouthpiece-taffy");
+    assert.equal(await selected(), "skin-mouthpiece-taffy");
     await page.evaluate(() => G.core.flushPendingSave());
-    assert.equal((await saved(page)).flags._kuji_tool_skins.mouthpiece, "lagoon");
+    assert.equal((await saved(page)).flags._kuji_tool_skins.mouthpiece, "taffy");
     await tap(page, "skin-mouthpiece-default");
     assert.equal(await selected(), "skin-mouthpiece-default");
   }, { ...portrait, pageEntry: portrait.pageEntry + "&verticalOnly=1" });
@@ -371,34 +391,36 @@ await suite("kuji-gacha", async check => {
       G.done = openShop({ direct: true, branch: "tokyo" });
     });
     await tap(page, "sheet-shop-tab-kuji");
-    const skinOffer = page.locator(".s-kuji-skin-offer");
-    const skins = page.locator(".vt-sheet-pane .s-kuji-skins");
-    async function openSkins() {
+    const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog.s-rank-A");
+    const sets = catalog.locator(".s-kuji-catalog-item").filter({ has: page.locator(".s-kj-skin") });
+    await stack(page, "g5000", ["moon_phunnel", "skin-azure", "crown_lid", "skin-lime"]);
+    for (const [i, name] of ["月白ファンネル", "宵藍セット", "金環リッド", "若草と黄蜂セット"].entries()) {
       await tap(page, "sheet-kuji-g5000-lineup-A");
-      await skins.locator("svg").first().waitFor();
-    }
-    await stack(page, "g5000", ["moon_phunnel", "crown_lid"]);
-    for (const [i, color] of ["宵藍", "若草"].entries()) {
-      assert.equal(await skinOffer.innerText(), "スキン付き");
-      await openSkins();
-      assert.match(await skins.innerText(), /ホースとトング.*宵藍.*若草/s);
-      assert.equal(await skins.locator("svg").count(), 2);
-      assert.equal(await skins.locator(".s-is-claimed").count(), i);
-      assert.match(await skins.locator(".s-is-next").innerText(), new RegExp(color + ".*次のA賞", "s"));
+      await sets.first().waitFor();
+      assert.equal(await sets.count(), 4);
+      assert.equal(await sets.locator("svg").count(), 8);
+      assert.match(await catalog.innerText(), /宵藍セット.*波千鳥.*若草と黄蜂セット.*黄蜂/s);
+      assert.equal(await sets.evaluateAll(rows => rows.filter(row => row.classList.contains("s-is-out")).length), Math.floor(i / 2));
+      assert.equal(await catalog.locator(".s-kuji-skins").count(), 0);
       await tap(page, "sheet-kuji-lineup-close");
       await tap(page, "sheet-kuji-g5000");
       await tap(page, "kuji-skip");
       const win = page.locator(".kuji-card.reveal.rank-A");
       await win.locator(".kj-art-img img").waitFor();
-      assert.match(await win.innerText(), i ? /金環リッド/ : /月白ファンネル/);
-      assert.match(await win.locator(".kuji-skin-reward").innerText(), new RegExp(color + ".*持ち物", "s"));
+      assert.equal(await win.locator(".kuji-name").textContent(), name);
+      assert.equal(await win.locator(".kuji-skin-reward").count(), 0, "機材とセットは別の玉");
+      const state = await saved(page);
+      assert.deepEqual(state.flags._kuji_tool_skins?.unlocked || {}, i === 0 ? {} : i < 3
+        ? { azure: true, seigaiha: true }
+        : { azure: true, seigaiha: true, lime: true, torque: true });
+      assert.equal(state.owned.includes("moon_phunnel"), true);
+      assert.equal(state.owned.includes("crown_lid"), i >= 2);
       await tap(page, "kuji-close");
     }
-    await openSkins();
-    assert.equal(await skins.locator(".s-is-claimed").count(), 2);
-    assert.equal(await skins.locator(".s-is-next").count(), 0);
+    await tap(page, "sheet-kuji-g5000-lineup-A");
+    await sets.first().waitFor();
+    assert.equal(await catalog.locator(".s-kuji-catalog-item.s-is-out .s-kj-skin").count(), 2);
     await tap(page, "sheet-kuji-lineup-close");
-    assert.equal(await skinOffer.count(), 0);
     await tap(page, "sheet-shop-leave");
     await page.evaluate(async () => {
       await G.done;
@@ -410,7 +432,7 @@ await suite("kuji-gacha", async check => {
     const pressed = test => page.locator(`[data-test="${test}"]`).getAttribute("aria-pressed");
     assert.equal(await pressed("skin-hose-default"), "true");
     assert.equal(await pressed("skin-tongs-default"), "true");
-    assert.equal(await page.locator(".vt-skins .vt-skin-option").count(), 6, "標準と所持色だけを並べる");
+    assert.equal(await page.locator(".vt-skins .vt-skin-option").count(), 9, "ホース・トング・マウスピースの標準と所持分だけを並べる");
     await tap(page, "skin-hose-azure");
     assert.equal(await pressed("skin-hose-azure"), "true");
     assert.equal(await pressed("skin-tongs-default"), "true");
@@ -421,8 +443,8 @@ await suite("kuji-gacha", async check => {
     assert.equal(await pressed("skin-tongs-lime"), "true");
     await page.evaluate(() => G.core.flushPendingSave());
     const state = await saved(page);
-    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true, lime: true }, hose: null, tongs: "lime" });
-    assert.deepEqual([state.money, state.kuji.g5000.drawn], [44000, 2]);
+    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true, seigaiha: true, lime: true, torque: true }, hose: null, tongs: "lime" });
+    assert.deepEqual([state.money, state.kuji.g5000.drawn], [38000, 4]);
   }, { ...portrait, pageEntry: portrait.pageEntry + "&verticalOnly=1", viewport: { width: 320, height: 568 } });
 
   await check("kuji-first-s-reward", async page => {

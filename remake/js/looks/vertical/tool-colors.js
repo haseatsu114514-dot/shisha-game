@@ -54,7 +54,7 @@ export function toolColors(owner, apply) {
     const group = { role: "group", "aria-label": label };
     if (mouthpiece) {
       return el("div.vt-skin-row.vt-mouthpieces", group, [
-        el("div.vt-skins-head", [label, prizes.length ? el("span", { text: `B賞　${prizes.length} / ${pieces.length}` }) : null]),
+        el("div.vt-skins-head", [label, prizes.length ? el("span", { text: `くじ　${prizes.length} / ${pieces.length}` }) : null]),
         el("div.vt-skin-sample", [buttons[0], art, name]),
         prizes.length ? el("div.vt-mouthpiece-options", buttons.slice(1, 1 + prizes.length)) : null,
         gifts.length ? el("div.vt-skins-head.vt-gift-heading", ["交流の贈り物", el("span", { text: `${gifts.length}本` })]) : null,
@@ -82,7 +82,7 @@ export function toolColors(owner, apply) {
   return el("section.vt-skins", { dataset: { test: "menu-skins" } }, [
     el("div.vt-skins-head", [
       el("b", { text: "着せ替え" }),
-      colors.length ? el("span", { text: `A賞限定色　${colors.length} / ${palette.length}` }) : null,
+      colors.length ? el("span", { text: `限定色　${colors.length} / ${palette.length}` }) : null,
     ]),
     hoseColors.length ? row("hose", "ホース", hosePreview) : null,
     tongColors.length ? row("tongs", "トング", tongPreview) : null,
