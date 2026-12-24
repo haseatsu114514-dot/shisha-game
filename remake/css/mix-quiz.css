@@ -1,0 +1,161 @@
+/* フレーバー診断と同じ窓辺で、最初の質問から選べるようにする。 */
+.lounge {
+  height: clamp(176px, 32svh, min(75vw, 340px));
+  display: flex;
+  align-items: center;
+  padding-top: env(safe-area-inset-top);
+  background-position: center, center, 78% 25%;
+  background-size: auto, auto, cover;
+}
+.banner {
+  width: 64%;
+  font-size: min(9vw, 43px);
+  text-shadow: 0 2px 6px #020614, 0 0 26px #091220;
+}
+.banner .game-logo { width: 3.5em; margin-bottom: .48em; }
+.banner h1 { line-height: 1.35; }
+.banner h1 span { font-size: .8em; letter-spacing: .12em; }
+.banner h1 b { color: var(--gold-hi); font-weight: inherit; }
+#lead, #summary {
+  font-weight: 700;
+  line-height: 1.6;
+  font-size: clamp(14px, 3.9vw, 17px);
+  text-wrap: balance;
+}
+#lead { margin-top: 4px; }
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: clamp(14px, 2.7svh, 30px) auto 8px;
+  color: var(--gold-hi);
+  font-size: 15px;
+  font-weight: 800;
+}
+#steps { flex: 1; gap: 6px; margin: 0; }
+#ask { font-size: clamp(21px, 6vw, 28px); margin-bottom: clamp(14px, 2.2svh, 26px); }
+#options, #mixes { display: grid; gap: clamp(10px, 1.5svh, 16px); }
+.pick {
+  position: relative;
+  justify-content: start;
+  width: 100%;
+  padding: 6px 28px 6px 8px;
+  gap: min(4vw, 20px);
+  text-align: left;
+  min-height: clamp(66px, 10svh, 94px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(110deg, #263650, #122136);
+  background:
+    radial-gradient(ellipse 50% 160% at 9% 96%, color-mix(in srgb, var(--tint) 23%, transparent), transparent),
+    linear-gradient(110deg, #1e2e48, #122136);
+  box-shadow: inset 0 1px 0 #ffffff12, 0 5px 16px #02091466;
+}
+.pick::after {
+  content: "";
+  position: absolute;
+  right: 5%;
+  width: 8px;
+  height: 8px;
+  border: solid var(--gold-hi);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.pick strong { font-size: clamp(17px, 4.8vw, 22px); line-height: 1.45; }
+.pick small { display: block; margin-top: 3px; font-size: clamp(13px, 3.5vw, 15px); color: #d1ddee; }
+.pick.picked { border-color: var(--gold-hi); background: #63472c; }
+.art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(76px, min(25vw, 12.5svh), 115px);
+  filter: drop-shadow(0 4px 5px #05091788);
+}
+.art > span {
+  position: relative;
+  grid-area: 1/1;
+  width: 70%;
+  overflow: hidden;
+}
+.art img { position: absolute; pointer-events: none; }
+.art > span:first-child:not(:only-child) { justify-self: start; transform: translateY(-5%) rotate(-8deg); }
+.art > span:nth-child(2) { justify-self: end; width: 57%; transform: translateY(11%) rotate(8deg); }
+.art > span:nth-child(3) { width: 42%; transform: translate(8%, 37%); }
+#back, #compare { margin: 12px auto 0; color: var(--gold-hi); font-size: 15px; }
+.notice { margin-top: clamp(12px, 2.4svh, 24px); }
+
+:is(#order, #result) h2 { font-size: clamp(23px, 7vw, 32px); margin-block: 6px 12px; }
+#result h2 span { color: var(--gold-hi); margin-left: .25em; }
+#summary { color: #ffdfa4; font-size: clamp(13px, 3.9vw, 16px); }
+.guide { font-size: clamp(13px, 3.5vw, 15px); font-weight: 700; line-height: 1.7; color: #cedcec; margin: 15px auto; text-wrap: balance; }
+#mixes .pick { padding: 12px 10% 12px 8px; min-height: 132px; gap: 12px; }
+#mixes .pick > span:last-child { flex: 1; }
+#mixes strong { font-size: clamp(16px, 4.35vw, 20px); text-wrap: balance; }
+#mixes .art { width: min(24vw, 112px); }
+.parts { display: grid; gap: 2px; margin-top: 5px; }
+.parts span { display: flex; justify-content: space-between; font-size: 14px; color: #dce8fd; }
+.parts b { margin-left: 4px; color: var(--gold-hi); }
+nav { display: flex; gap: 10px; margin-block: 20px 8px; }
+nav button { border: 1px solid var(--line); border-radius: 24px; font-size: 14px; }
+#change { flex: 2; }
+#again { flex: 3; margin: 0; text-decoration: none; background: var(--brass); color: #2c1b0a; font-size: 14px; }
+#result > a { font-size: 14px; color: var(--gold-hi); }
+
+#order { padding-top: max(24px, env(safe-area-inset-top)); }
+#picture {
+  display: grid;
+  place-items: center;
+  margin: 12px calc(-1 * var(--gutter));
+  min-height: clamp(115px, 22svh, 225px);
+  background: radial-gradient(closest-side, #465973b0, transparent), var(--wisps) center / 130% auto no-repeat;
+}
+#picture .art { width: min(60vw, 28svh, 260px); }
+#recipe, #request { user-select: text; -webkit-user-select: text; }
+#recipe { padding: 6px 6%; background: #122137; border: 1px solid var(--line); border-radius: 14px; }
+#recipe div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: clamp(17px, 4.8vw, 21px);
+  margin: 12px 0;
+}
+#recipe b { color: var(--tint); }
+#recipe div::after {
+  content: "";
+  margin-top: 7px;
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--tint) var(--amount), #fff2 var(--amount));
+}
+#request { white-space: pre-line; margin: 18px 0 0; font-size: 17px; font-weight: 700; line-height: 1.65; text-wrap: balance; }
+#copy { margin-top: 24px; }
+@media (max-height: 690px) {
+  .lounge { height: 28svh; min-height: 141px; }
+  .banner { font-size: min(8.5vw, 5svh); }
+  .banner .game-logo { margin-bottom: .1em; }
+  #lead { margin-top: 0; }
+  .meter { margin: 8px 0 4px; }
+  #ask { margin-bottom: 9px; }
+  #options, #mixes { gap: 8px; }
+  .pick { min-height: 58px; padding-block: 4px; gap: 8px; }
+  .pick small { margin-top: 0; }
+  .art { width: min(23vw, 82px); }
+  .notice { margin-top: 9px; }
+  #result, #order { padding-top: max(12px, env(safe-area-inset-top)); }
+  :is(#order, #result) h2 { margin-block: 3px 6px; }
+  #mixes .pick { min-height: 90px; padding-block: 6px; gap: 7px; }
+  #mixes .art { width: min(21vw, 94px); }
+  #mixes strong { font-size: 15px; }
+  .parts { gap: 0; margin-top: 2px; }
+  .parts span { font-size: 13px; }
+  #recipe div { margin: 8px 0; }
+  #recipe div::after { margin-top: 4px; }
+  #request { margin-top: 10px; font-size: 16px; }
+  #copy { margin-top: 15px; }
+  #compare { margin-top: 6px; }
+  #picture { min-height: 80px; margin-block: 6px; }
+  #picture .art { width: 130px; }
+  .guide, nav { margin-block: 8px; }
+}
