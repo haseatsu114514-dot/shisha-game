@@ -21,6 +21,7 @@ async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',c
  const ports={
   temperatureBands:()=>({ideal:[.4,.7]}),isIdealTemperature:t=>t>=.4&&t<=.7,prepareFlavorStock:async()=>{},warmBenchEntry:()=>{},giveSumiRig:async()=>{await boundary('giveSumiRig');return false},toast:()=>{},masteryDay:()=>7,growthSkill:()=>false,gainFlavorExperience:()=>[],gainBattleMastery:()=>[],notifyMastery:()=>{},computeShisha:()=>({craftQuality:80}),
   // なるとの一台勝負（daily/rival-battle.js）は実物。常連の票と経験値だけを受け取る。
+  rivalCraftScore:(_cs,shisha)=>shisha.craftQuality,
   castRivalBallots:({score,baseline})=>({result:score>=baseline+4?'win':'lose',ballots:[],counts:{hajime:3,rival:0,abstain:0},runoff:false}),
   showRivalBallots:async()=>true,gainExp:n=>{exp.push(n);return n},realName:id=>id,faceIconUrl:()=>'',tasteDistant:()=>false,craftTest:{auto:true},
   isRainbowTemperature:()=>false,nearRainbowSide:()=>false,growthLesson:()=>false,precisionBonuses:()=>({crimson:0}),
