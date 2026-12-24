@@ -12,6 +12,7 @@ Pages はファイルを10分キャッシュさせ、スマホは開いたまま
 - CSS の woff2 と HTML のフォント先読みには、版ではなくフォントの中身のハッシュ ?v=<16桁の16進>
   を付ける。中身が変わらなければ公開しても URL が同じなので、取り直さずにキャッシュを使える
   （remake/sw.js もこの形の woff2 は素通しにする。#4610）
+- css/ のコメントと余分な空白を除く（規則・値・並び順は変えない。手元の正本は読める形のまま。#6012）
 - index.html の <meta name="suien-build"> に版と公開日時を書く（タイトル画面の右下に出す）
 - remake/build.json に版と公開日時を書く。起動時とタブへ戻ったときにキャッシュなしで読み、
   開いている版が古ければ新しい版へ読み直す（index.html の起動スクリプト）
@@ -72,6 +73,17 @@ def version_asset_refs(text: str, base: str, remake: Path, build: str) -> str:
     return re.sub(r'href="([^"]+)"', lambda m: f'href="{versioned(m.group(1))}"', text)
 
 
+CSS_TRIM = re.compile(
+    r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|url\(\s*[^"'\s)][^)]*\))"""  # 文字列と引用符なしの url() はそのまま
+    r"|(?<=[\w)%])/\*.*?\*/(?=[\w(#.-])"  # 語と語の間のコメントは、つながらないよう印だけ残す
+    r"|((?:\s|/\*.*?\*/)+)", re.S)
+
+
+def trim_css(text: str) -> str:
+    """コメントと連続する空白だけを除く。CSS の転送量の3割強が説明文で、起動を待たせていた（#6012）。"""
+    return CSS_TRIM.sub(lambda m: m[1] or ((" " if re.sub(r"/\*.*?\*/", "", m[2], flags=re.S) else "") if m[2] else "/**/"), text)
+
+
 def stamp(site: Path, build: str, built_at: str) -> None:
     remake = site / "remake"
     index = remake / "index.html"
@@ -89,7 +101,7 @@ def stamp(site: Path, build: str, built_at: str) -> None:
     html = replace_required(html, r'import\("\./js/core/loading-flavor-view\.js"\)', f'import("./{js_dir}/core/loading-flavor-view.js")', "起動用の解説")
     # 公開版だけバンドルを先読みする（手元の index は正本のモジュールを読むので preload しない）
     preload = f'<link rel="modulepreload" href="{js_dir}/bundle/main.js">\n'
-    anchor = '<link rel="preload" as="image" href="img/backgrounds/bg_title.webp">'
+    anchor = '<link rel="preload" as="image" href="img/ui/ui_title_logo_rich.webp">'
     if preload.strip() not in html:
         if anchor not in html:
             sys.exit("stamp_deploy: 本体の modulepreload を付ける場所が無い")
@@ -118,6 +130,8 @@ def stamp(site: Path, build: str, built_at: str) -> None:
     for css in styles:
         text = css.read_text(encoding="utf-8")
         new = version_asset_refs(text, css.parent.relative_to(remake).as_posix(), remake, build)
+        if css.is_relative_to(remake / "css"):
+            new = trim_css(new)
         if new != text:
             css.write_text(new, encoding="utf-8")
 

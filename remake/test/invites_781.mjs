@@ -99,7 +99,7 @@ for(const firstHint of [false,true]) {
  state.inbox=[chosen,competitor,expired,completed,{id:'chat',day:4,msg:{type:'chat'},done:false}];
  let hint, choice='later';const choosing={...replyUi,choose:async(choices,text)=>{hint=text;assert(!competitor.done,'notice appears before automatic reply');return choice==='later'?choices.find(c=>c.later):choices.find(c=>c.go);}};
  await historyPhone.runItem(chosen,choosing,[]);
- assert(hint.includes('ほかの返事待ちの誘い1件に、自動で断りの返信を送る'));
+ assert(hint.includes('ほかの誘い1件は自動で断る'));
  assert.equal(competitor.done,false);assert.equal(state.pendingInvite,undefined);
  // Closing/deferring is harmless; a later acceptance still uses the same set.
  choice='accept';await historyPhone.runItem(chosen,choosing,[]);
@@ -144,7 +144,7 @@ for(const firstHint of [false,true]) {
 reset();const multi=makeInvite('multi'), a=makeInvite('a'), b=makeInvite('b'), unavailable=makeInvite('unavailable');
 state.inbox=[multi,a,b,unavailable];unavailable.msg.closed_on=6;let multiHint;
 await historyPhone.runItem(multi,{...replyUi,choose:async(choices,hint)=>{multiHint=hint;return choices.find(c=>c.go);}},[]);
-assert(multiHint.includes('誘い2件に、自動で断り'));assert.equal(a.result,'conflict_declined');assert.equal(b.result,'conflict_declined');assert.equal(unavailable.done,false);
+assert(multiHint.includes('誘い2件は自動で断る'));assert.equal(a.result,'conflict_declined');assert.equal(b.result,'conflict_declined');assert.equal(unavailable.done,false);
 reset();const declined=makeInvite('declined'), remains=makeInvite('remains');state.inbox=[declined,remains];
 await historyPhone.runItem(declined,{...replyUi,choose:async choices=>choices.find(c=>c.go===false)},[]);
 assert.equal(declined.result,'declined');assert.equal(remains.done,false);assert.equal(state.pendingInvite,undefined);
@@ -152,10 +152,10 @@ reset();const closed=makeInvite('closed'), untouched=makeInvite('untouched');sta
 await historyPhone.runItem(closed,{...replyUi,choose:async()=>null},[]);assert.equal(JSON.stringify(state),beforeClose,'closing without a choice does not send replies');
 reset();const solo=makeInvite('solo');state.inbox=[solo];let soloHint;
 await historyPhone.runItem(solo,{...replyUi,choose:async(_,hint)=>{soloHint=hint;return null;}},[]);
-assert(!soloHint.includes('自動で断り'),'no warning without affected invitations');
+assert(!soloHint.includes('自動で断'),'no warning without affected invitations');
 reset();const forced=makeInvite('forced'), other=makeInvite('other');state.inbox=[forced,other];let forcedHint;
 await historyPhone.runItem(forced,{...replyUi,choose:async(choices,hint)=>{forcedHint=hint;return choices.find(c=>c.go);}},[],{forced:true});
-assert(!forcedHint.includes('自動で断り'));assert.equal(other.done,false);assert.equal(state.pendingInvite,undefined,'forced flow still does not reserve or decline');
+assert(!forcedHint.includes('自動で断'));assert.equal(other.done,false);assert.equal(state.pendingInvite,undefined,'forced flow still does not reserve or decline');
 reset();state.inbox=[{id:'chat',day:4,msg:{id:'chat',sender:'minto',type:'chat',messages:['hello']},read:true,done:true,log:[]}];
 const flush=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};
 let closePrepared=false;const session=phone.openLime({beforeClose:async()=>{assert(layers.modal.classList.contains('show'));closePrepared=true;}});await flush();assert(layers.modal.querySelectorAll('.lcr-tag').some(n=>n.text==='雑談'));

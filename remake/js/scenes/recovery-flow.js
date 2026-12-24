@@ -35,7 +35,7 @@ export async function runRecovery({ action, config, readLocal, current, notify }
   const token = backupStatus().token;
   if (!api || !current()) return;
   if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1" && !active) {
-    return notify("Google に接続中です。別の復旧カードを使う場合は、オンラインのセーブを確認してからログアウトしてください。");
+    return notify("Google に接続中です。別の復旧カードを使うなら、オンラインのセーブを確認してからログアウトしてください。");
   }
   const unchanged = async () => {
     const now = await readLocal();
@@ -52,7 +52,7 @@ export async function runRecovery({ action, config, readLocal, current, notify }
   if (action === "create" || action === "offer") {
     if (active || !local) throw conflict();
     const accepted = action === "offer" ? await offerRecoveryCard() :
-      await confirm("セーブデータを守ろう", "カードを1枚撮影し、保存完了を確認してください。その後もサーバーに進行を自動保存します。カードは他の人に見せないでください。", "復旧カードを作る", "card-confirm-create");
+      await confirm("セーブデータを守ろう", "カードを1枚撮影し、保存できたか確認してください。その後の進行もサーバーに自動保存します。カードは他の人に見せないでください。", "復旧カードを作る", "card-confirm-create");
     if (!accepted) return;
     await unchanged();
     const card = newSecret();
@@ -74,7 +74,7 @@ export async function runRecovery({ action, config, readLocal, current, notify }
   if (!card || !current()) return;
   const stored = await api("read", { card });
   if (!current()) return;
-  if (active && active.id !== stored.id) return notify("別のカードに接続中です。今のカードと混ざらないよう、別のブラウザで読み込んでください。");
+  if (active && active.id !== stored.id) return notify("別のカードに接続中です。混ざらないよう、別のブラウザで読み込んでください。");
   const chosen = await chooseVersion(stored);
   if (!chosen || !current()) return;
   const before = local ? "この端末の" + saveHeadline(local.slots[0].s) + "を退避して置き換えます。" : "";
@@ -87,7 +87,7 @@ export async function runRecovery({ action, config, readLocal, current, notify }
     .catch(() => { throw new Error("card-rotate-unconfirmed"); });
   if (result.id !== stored.id || result.revision !== stored.revision) throw conflict();
   await unchanged();
-  if (!applySlots(chosen.slots)) return notify("端末に保存できませんでした。空き容量を確認し、新しいカードでもう一度お試しください。");
+  if (!applySlots(chosen.slots)) return notify("端末に保存できませんでした。空き容量を確かめて、新しいカードで試してください。");
   bindDevice(config, result, device, stored.digest);
   const pending = pendingBackup(true);
   const restored = await readLocal();

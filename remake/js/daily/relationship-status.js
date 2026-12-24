@@ -224,7 +224,7 @@ export function relationshipStatus(id) {
       : state.finales?.[id] ? "相手との大切な交流を見届けた。"
       : id === "hiyori" && !bondFinale(id)?.gift ? "ひよりとの交流を続けよう。関係の続きは、これからの物語で。"
       : id === "hiyori" && !hiyoriFinaleReady() ? (state.chapter === 5 ? HIYORI_CH5_SEAT + "、まだ聞いていない話の続きを読める。"
-        : "まだ聞いていないひよりの話を進めよう。斧投げや仕事の話を見届けてから、次の節目へ。")
+        : "まだ聞いていないひよりの話がある。斧投げや仕事の話の後に、次の節目へ。")
       : id === "ageha" ? (lv >= 5 && (state.chapter === 2 || beforeTokyoDeparture()) ? finaleHint(id) : "")
       : lv >= 5 ? finaleHint(id)
       : ""; // ♥5までの道のりと贈り物の説明は全体ガイドにまとめ、各人の行では直近の思い出を前に出す

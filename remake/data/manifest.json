@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-22 21:47 UTC",
+ "generated": "2026-12-24 00:01 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -177,10 +177,11 @@
     "smoke",
     "surprise"
    ],
-   "h": 0.72,
-   "b": 0.0333,
-   "ax": 0.4733,
-   "aspect": 0.7467
+   "h": 0.8308,
+   "b": 0.0258,
+   "ax": 0.5115,
+   "aspect": 0.7467,
+   "anchor": "body"
   },
   "rio": {
    "faces": [
@@ -676,7 +677,6 @@
   "cg_ch5_noor_dawn.png",
   "cg_ch5_samechan_credits.png",
   "cg_ch5_shisha_9000.png",
-  "cg_ch5_tsumugi_serves_hajime.png",
   "cg_ending_tonari_night.png",
   "cg_hiyori_confession.png",
   "cg_mashiro_confession.png",
@@ -1700,50 +1700,50 @@
    "shadow": "#3a1905",
    "background": "ui/character_intros/pakki.png",
    "frames": {
-    "evil": {
-     "width": 580.741,
-     "left": -36.836,
-     "top": -91.852
-    },
-    "smoke": {
-     "width": 580.741,
-     "left": -38.7,
-     "top": -91.852
-    },
     "normal": {
-     "width": 580.741,
-     "left": -39.018,
-     "top": -91.852
+     "width": 508.369,
+     "left": 120.638,
+     "top": 1.844
     },
     "surprise": {
-     "width": 580.741,
-     "left": -45.27,
-     "top": -91.852
-    },
-    "angry": {
-     "width": 580.741,
-     "left": -44.47,
-     "top": -91.852
-    },
-    "smile": {
-     "width": 580.741,
-     "left": -65.786,
-     "top": -91.852
-    },
-    "excited": {
-     "width": 580.741,
-     "left": -50.087,
-     "top": -91.852
+     "width": 507.341,
+     "left": 44.139,
+     "top": 2.609
     },
     "rainbow": {
-     "width": 580.741,
-     "left": -29.678,
-     "top": -91.852
+     "width": 507.854,
+     "left": 96.486,
+     "top": 1.943
+    },
+    "angry": {
+     "width": 507.341,
+     "left": 121.211,
+     "top": 2.042
     },
     "blaze": {
-     "width": 580.741,
-     "left": -31.072,
-     "top": -91.852
+     "width": 503.775,
+     "left": 96.49,
+     "top": 2.731
+    },
+    "excited": {
+     "width": 506.828,
+     "left": 120.05,
+     "top": 2.707
+    },
+    "smile": {
+     "width": 507.854,
+     "left": 120.73,
+     "top": 1.943
+    },
+    "evil": {
+     "width": 507.854,
+     "left": 120.834,
+     "top": 1.943
+    },
+    "smoke": {
+     "width": 506.828,
+     "left": 121.546,
+     "top": 2.707
     }
    }
   },
@@ -3534,7 +3534,6 @@
   "cgs/cg_ch5_noor_dawn.png",
   "cgs/cg_ch5_samechan_credits.png",
   "cgs/cg_ch5_shisha_9000.png",
-  "cgs/cg_ch5_tsumugi_serves_hajime.png",
   "cgs/cg_ending_tonari_night.png",
   "cgs/cg_hiyori_confession.png",
   "cgs/cg_mashiro_confession.png",
@@ -5114,10 +5113,11 @@
      "smoke",
      "surprise"
     ],
-    "h": 0.72,
+    "h": 0.8225,
     "b": 0.0333,
-    "ax": 0.4733,
-    "aspect": 0.7467
+    "ax": 0.5115,
+    "aspect": 0.7467,
+    "anchor": "body"
    },
    "sai": {
     "faces": [
@@ -6027,9 +6027,9 @@
    },
    "pakki": {
     "box": [
-     95,
-     267,
-     725
+     35,
+     148,
+     858
     ]
    },
    "regulara": {
@@ -6540,9 +6540,9 @@
    },
    "pakki": {
     "box": [
-     95,
-     267,
-     725
+     35,
+     148,
+     858
     ]
    },
    "regulara": {

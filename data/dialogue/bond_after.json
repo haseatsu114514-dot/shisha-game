@@ -421,7 +421,7 @@
         {"speaker": "hajime", "face": "surprise", "text": "本当にやるんですか！？"},
         {"speaker": "adam", "face": "normal", "text": "第一問。道具を洗ったあと、棚に戻すのはいつだ"},
         {"speaker": "hajime", "face": "normal", "text": "中まで、しっかり乾いてからです"},
-        {"speaker": "adam", "face": "serious", "text": "…第二問。手入れが済んだら、最後に何をする"},
+        {"speaker": "adam", "face": "serious", "text": "……第二問。手入れが済んだら、最後に何をする"},
         {"speaker": "hajime", "face": "normal", "text": "次の一台を決めます。七頁目の最後に、そう書いてあります"},
         {"speaker": "adam", "face": "smile", "text": "満点だ。では、第十三頁を読み上げよう"},
         {"speaker": "", "face": "", "text": "アダムが黒板に一行だけ書いた。「同志と詰める日は、炭を一つ多めに起こすこと」。"},
@@ -929,7 +929,7 @@
         {"speaker": "", "face": "", "text": "メモをテーブルに広げると、サメちゃんが身を乗り出した。"},
         {"speaker": "samechan", "face": "normal", "text": "……柑橘と、何かの花じゃな。それから、ほんの少しだけ、スプリングウォーター"},
         {"speaker": "hajime", "face": "smile", "text": "はい。一回だけ、真似してみたんです"},
-        {"speaker": "samechan", "face": "surprise", "text": "…わしの好きな葉を、家でも覚えておったのか…。お主、ずるいのじゃ"},
+        {"speaker": "samechan", "face": "surprise", "text": "……わしの好きな葉を、家でも覚えておったのか……。お主、ずるいのじゃ"},
         {"speaker": "samechan", "face": "ventriloquism", "text": "側近、耳まで赤いのである", "voice": "korochan"},
         {"speaker": "samechan", "face": "serious", "text": "……それは、言わんでよいのじゃ"}
       ]
@@ -1357,7 +1357,7 @@
         {"speaker": "", "face": "", "text": "洞吹に背を向けて葉を詰める。茶を先に、柑橘を最後に。いつもと逆の順番だ。"},
         {"speaker": "ayatori", "face": "serious", "text": "……先に茶。柑橘が、最後に追いかけてくる"},
         {"speaker": "ayatori", "face": "normal", "text": "柑橘から来ると思ってた。外れ"},
-        {"speaker": "ayatori", "face": "smile", "text": "今日は僕が、答えを外したね。…ノートに書いとく。君の欄に"}
+        {"speaker": "ayatori", "face": "smile", "text": "今日は僕が、答えを外したね。……ノートに書いとく。君の欄に"}
       ]
     },
     {
@@ -1639,12 +1639,12 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第4章ドバイの龍々水煙館（ch4-dubai-daily.js の小会話の代わり）。はじめは「王煙楼さん」と敬語、王煙楼は「私」「君」で短く落ち着いて話す。シェイクとの師弟には触れない。一本目は締めくくりの日本で席を一つ空けておく約束の続き（日本まで待たずに）。贈られたマウスピースを持っている時だけ。相手の息を見て合わせる（character_profiles）。",
       "lines": [
         {"speaker": "", "face": "", "text": "龍々水煙館のカウンターに、紅茶色の小さな急須をかたどったマウスピースを置いた。"},
-        {"speaker": "master_hookah", "face": "surprise", "text": "…もう持ってきたのか。日本で、と言ったのに"},
+        {"speaker": "master_hookah", "face": "surprise", "text": "……もう持ってきたのか。日本で、と言ったのに"},
         {"speaker": "hajime", "face": "smile", "text": "日本まで、待てませんでした"},
         {"speaker": "", "face": "", "text": "ライチを詰めて、炭を置く前に、王煙楼の息を一度だけ見た。"},
         {"speaker": "", "face": "", "text": "急いでいない、ゆっくりした息だった。"},
         {"speaker": "master_hookah", "face": "normal", "text": "……私の息に、合わせたね"},
-        {"speaker": "master_hookah", "face": "smile", "text": "静かな一台だ。…ゆっくり、茶を淹れたくなる"},
+        {"speaker": "master_hookah", "face": "smile", "text": "静かな一台だ。……ゆっくり、茶を淹れたくなる"},
         {"speaker": "hajime", "face": "normal", "text": "日本に寄った時も、また吸ってください"},
         {"speaker": "master_hookah", "face": "smile", "text": "ああ。その時は、私が火種を立てよう"}
       ]

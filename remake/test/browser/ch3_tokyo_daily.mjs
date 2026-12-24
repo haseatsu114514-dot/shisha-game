@@ -142,7 +142,7 @@ await suite("ch3-tokyo-daily", async check => {
     await page.locator(dt("hud-phone")).click();
     await page.locator(dt("lime-shortcut-tokyo_contacts")).click();
     await page.locator(".lime-title", { hasText: "地元との連絡" }).waitFor({ timeout: 30000 });
-    assert.match(await page.locator(dt("lime-contact-guide")).innerText(), /届いた話はトーク.*電話印/);
+    assert.match(await page.locator(dt("lime-contact-guide")).innerText(), /届いた話はトーク.*相談は☎「地元との連絡」から/);
     assert.match(await page.locator(".lime-empty").innerText(), /連絡先を交換した恋人や地元の友人/);
     await page.locator(dt("phone-close")).last().click();
     await tokyoMap(page, { day: 33 });

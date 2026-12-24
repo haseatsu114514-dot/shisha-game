@@ -13,7 +13,7 @@ export const CHAR_LABELS = {
 const cgChars = Object.fromEntries(Object.entries({
   ageha: ["cg_ageha_sofa_epilogue", "cg_ageha_first_purikura", "cg_ch2_ageha_purikura_strip", "cg_ageha_confession", "cg_ch2_ageha_lesson", "cg_ch2_ageha_white_bear"],
   minto: ["cg_minto_casual", "cg_minto_cheki", "cg_minto_confession", "cg_minto_first_cheki", ...ALL_MINTO_CHEKIS.map(c => c.cg)],
-  tsumugi: ["cg_ch1_tsumugi_heart_art", "cg_tsumugi_confession", "cg_ch5_tsumugi_serves_hajime"],
+  tsumugi: ["cg_ch1_tsumugi_heart_art", "cg_tsumugi_confession"],
   naru: ["cg_naru_after_hours", "cg_naru_last_chance"],
   rio: ["cg_rio_confession"],
   mashiro: ["cg_mashiro_tea_epilogue", "cg_ch3_childhood_offered_hand", "cg_mashiro_double_apple", "cg_mashiro_confession"],
@@ -71,7 +71,6 @@ const labels = {
   cg_ageha_sofa_epilogue: "白いクマの休日",
   cg_mashiro_tea_epilogue: "道具を置いた二人",
   cg_ch5_samechan_credits: "最後の背びれ",
-  cg_ch5_tsumugi_serves_hajime: "最初は、ゆっくりどうぞ",
   cg_ch5_cocreation_notes: "数字の隣に味の言葉",
   cg_ch4_festa_welcome: "FESTAの椅子と水",
   cg_ch4_sheikh_reveal: "四つ目の台",

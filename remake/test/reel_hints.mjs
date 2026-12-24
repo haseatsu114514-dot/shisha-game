@@ -434,7 +434,7 @@ assert.equal(reel.changeSetting, undefined);
 // ココタンの旧台詞は現在の口調で表示し、同じ示唆をもう一度聞いても種類を増やさない。
 {
   const machine = core.newGame().reel;
-  const old = ["ボク、今日はねぼすけじゃないよ！", "今日のボク、ちょっと本気かも？", "……今日は、ボクにまかせて。"];
+  const old = ["オレ、今日は目が冴えてるぜ！", "今日のオレ、ちょっと本気かもよ？", "……今日は、オレにまかせな。"];
   const updated = ["ge2", "ge4", "six"].map(id => kind(id).lines[0]);
   Object.assign(machine, { setting: 6, settingDraws: 2, note: {
     hints: old.map((text, i) => ({ text, period: i ? 1 : 2 })), lastHint: old[0], heard: [...old],

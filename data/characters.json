@@ -90,7 +90,7 @@
     "growth_stats": {
       "primary": "技術",
       "secondary": "根性",
-      "notes": "前年に県大会で敗退。今季は地元大会ではじめに敗れ、通常の県・全国には出場しない。第2章の対峙後は店を長期休業して修行へ。通常ルートと並行する独立シリーズ、ラストチャンス予選に挑み、第3章DAY7の地域大会を通過。はじめの全国大会と同日の代表決定大会で優勝し、日本第二代表になる。各大会は一試合。"
+      "notes": "第1章の地元大会ではじめに敗れ、通常の県・全国には出場しない。第2章の対峙後は店を長期休業して修行へ。通常ルートと並行する独立シリーズ、ラストチャンス予選に挑み、第3章DAY7の地域大会を通過。はじめの全国大会と同日の代表決定大会で優勝し、日本第二代表になる。各大会は一試合。"
     },
     "visual_concepts": [
       "23 year old slim japanese man, warm golden amber eyes, short tousled silver-ash hair with an asymmetric long fringe, small silver ear piercing, open black stand-collar bomber jacket with white shoulder and sleeve panels, plain black t-shirt, two fine silver chains, black cargo trousers with hip chain, chunky white sneakers, quiet earned confidence and a warm honest smile",
@@ -720,22 +720,23 @@
     "nationality": "Japan",
     "affiliation": "大会MC（マスコット）",
     "play_style": "N/A",
-    "description": "シーシャ大会の名物MC兼マスコット。実況・進行を一手に担う。一人称は「オレ」。語尾に「〜ぜ」「〜だぜッ！」をよく付ける。常にハイテンションで喋り倒すが、本当に美味いシーシャが出た時だけ沈黙し、煙が虹色になるという伝説を持つ。笑い声は「ぷぷぷっ！」。",
-    "background_secret": "出自・過去・正体は謎のままとし、設定しない。丁寧な呼びかけから一転、遠慮のない煽りで会場をかき回す大会MC兼マスコット。いつも上から目線でもっともらしく語るが、その根拠も正体も決して明かさない。",
+    "description": "シーシャ大会の名物MC兼マスコット。実況・進行を一手に担う。常にハイテンションで喋り倒すが、本当に美味いシーシャが出た時だけ沈黙し、煙が虹色になるという伝説を持つ。笑い声は「ぷぷぷっ！」。",
+    "background_secret": "出自・過去・正体は謎のままとし、設定しない。慇懃な口調と遠慮のない煽りで会場をかき回す大会MC兼マスコット。いつも上から目線でもっともらしく語るが、その根拠も正体も決して明かさない。",
     "favorite_flavor": "ガムシナモン",
     "specialty_flavor": "N/A",
+    "spriteAnchor": "body",
     "growth_stats": {
       "primary": "魅力",
       "secondary": "洞察",
       "notes": "ただの盛り上げ役として振る舞っていたが、はじめの全てを肯定するようなプレイを見て、いつの間にか参加者へのイジリが減り、敗者の魅力を引き出すような温かい実況スタイルに変わっていた。"
     },
     "visual_concepts": [
-      "Cocotan, a shisha tournament MC shaped like a square coconut charcoal briquette with glowing orange edges, a swept white smoke pompadour ending in one curl, red cat-eye sunglasses, a red bow tie, white gloves, pointed black shoes and a gold microphone",
-      "A mischievous rockabilly showman with a wide grin and short cartoon limbs, bold ink outlines and halftone shading. Only an exceptional shisha leaves him speechless, his glasses slipping and his smoke pompadour turning rainbow colors."
+      "Cocotan, a cute rabbit mascot and shisha tournament MC whose head-and-body is one smooth black coconut charcoal cube with rounded corners and thin glowing orange edges. His two long ears are the arms of one pair of bare silver steel charcoal tongs joined by a gold rivet, one ear standing up and the other flopping down, with saw teeth and one dark grey slot each, never pink. Large round black eyes, small pink blush, a red bow tie, white gloves, chunky white shoes and a short gold microphone",
+      "A cheeky, cheerful showman with short cartoon limbs, thick dark outlines and flat cel shading. When the commentary heats up the charcoal glows red-orange from below. Only an exceptional shisha leaves him speechless, the microphone lowered while rainbow smoke rises between his ears."
     ],
     "intro_cutin": {
       "title": "大会名物MC兼マスコット",
-      "line": "ぷぷぷっ！／会場は満席御礼だぜッ！",
+      "line": "ぷぷぷっ！／会場は満席御礼ッ！",
       "face": "smile",
       "color": "#ff3fa4",
       "motion": "bounce"
@@ -933,7 +934,7 @@
     "growth_stats": {
       "primary": "N/A",
       "secondary": "N/A",
-      "notes": "餌をあげたり撫でたりするとプレイヤーの気持ちが少し回復する癒やし枠。猫なので成長しない。"
+      "notes": "餌をあげたり撫でたりすると、気持ちが少し回復する。猫なので成長しない。"
     },
     "visual_concepts": [
       "brown and white scottish fold cat, sitting with back against the wall (scottish fold sit / suko-zuwari), very relaxed and lazy aura, resting near the back door of a shisha cafe"

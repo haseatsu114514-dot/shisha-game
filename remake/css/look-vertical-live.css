@@ -668,9 +668,9 @@
   box-shadow: 0 12px 0 #170729;
 }
 .rc-pakki::before {
-  content: ""; position: absolute; top: 0; left: 44%; width: 43%; height: 100%;
-  background: url("../img/sprites/characters/pakki/chr_pakki_excited.webp") center 47% / 100% auto no-repeat;
-  transform-origin: center 62%; filter: drop-shadow(-7px 2px 0 #170729);
+  content: ""; position: absolute; top: 0; left: 52%; width: 36%; height: 100%;
+  background: url("../img/ui/pakki-slot/symbol-cocotan.webp") center 82% / auto 134% no-repeat;
+  transform-origin: 42% 62%; filter: drop-shadow(-7px 2px 0 #170729);
 }
 .rc-pakki span {
   position: absolute; left: 17%; top: 33%; rotate: -4deg; color: #ffdc4e;

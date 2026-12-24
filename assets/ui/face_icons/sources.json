@@ -100,9 +100,9 @@
   "webp": "548847c3a0e8f92d2420033fd171dfdb8351774b"
  },
  "face_pakki.png": {
-  "sprite": "assets/sprites/characters/pakki/chr_pakki_normal.png",
-  "blob": "ac8dbce63b45afbefa520a4baf3d2cbf5c68d69c",
-  "webp": "b9f9ba00341dbd5c813a2a97eda0b20601d9f829"
+  "sprite": "assets/ui/lime/pakki-a.png",
+  "blob": "7fc517a9c677ed8a7e3740abd3b30bee01239d85",
+  "webp": "5bedeb8ae95b4d39e81fd398237f00e77c80852e"
  },
  "face_regulara.png": {
   "sprite": "assets/sprites/characters/regulara/chr_regulara_normal.png",
@@ -285,9 +285,9 @@
   "webp": "ae3db4825e32ad9816b628053ab4435ca3c00fe1"
  },
  "new/face_pakki.png": {
-  "sprite": "assets/sprites/character_variants/new/pakki/chr_pakki_normal.png",
-  "blob": "b0dd6d68047549725313943f3a8ce24186b7b491",
-  "webp": "b9f9ba00341dbd5c813a2a97eda0b20601d9f829"
+  "sprite": "assets/ui/lime/pakki-a.png",
+  "blob": "7fc517a9c677ed8a7e3740abd3b30bee01239d85",
+  "webp": "5bedeb8ae95b4d39e81fd398237f00e77c80852e"
  },
  "new/face_regulara.png": {
   "sprite": "assets/sprites/character_variants/new/regulara/chr_regulara_normal.png",

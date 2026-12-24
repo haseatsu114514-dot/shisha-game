@@ -661,7 +661,7 @@
           {
             "speaker": "old_man",
             "face": "",
-            "text": "今回のSMOKE CROWN CUP、本命は去年勝ったKEMURIYAのなるだ"
+            "text": "今回のSMOKE CROWN CUP、本命はKEMURIYAのなるだ"
           },
           {
             "speaker": "old_man",
@@ -859,12 +859,12 @@
         {
           "speaker": "old_man",
           "face": "",
-          "text": "ところでSMOKE CROWN CUP、去年の優勝はKEMURIYAのなるだよ。県じゃ負けたけどな"
+          "text": "作る腕なら、KEMURIYAのなるもすごいぞ。あいつの一台は、ホースを置けなくなるんだ"
         },
         {
           "speaker": "old_man",
           "face": "",
-          "text": "あいつの一台、審査員に「もう一口吸いたい」って思わせたんだ。吸い終わってもホースをなかなか置かなくてさ。俺、客席から見てたんだ"
+          "text": "吸い終わっても、なかなか返したくなくてさ。俺、閉店まで粘ったことがあるよ"
         },
         {
           "type": "condition",
@@ -902,7 +902,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "（審査員がホースを離さない一台……。どんな味だったんだろう）"
+            "text": "（ホースを置けなくなる一台、か……。俺も、そういうのを作りたい）"
           }
         ],
         "thought_after": [
@@ -2967,17 +2967,17 @@
           {
             "speaker": "pakki",
             "face": "smile",
-            "text": "おっと、そこのキミィ！ その顔、出場者だなッ？"
+            "text": "おっと、そこの君ィ！ その顔は出場者だねッ？"
           },
           {
             "speaker": "pakki",
             "face": "normal",
-            "text": "4台ぜんぶの見せ場を拾う。それがオレの仕事だぜッ！ ぷぷぷっ！"
+            "text": "MCはね、4台ぜんぶの見せ場を拾うのが仕事！ ぷぷぷっ！"
           },
           {
             "speaker": "pakki",
             "face": "evil",
-            "text": "つまりキミの手元も、ぜーんぶ実況しちゃうぜ〜♪"
+            "text": "つまり君の手元は、ぜーんぶ実況されると思ってねッ！"
           },
           {
             "speaker": "hajime",
@@ -2999,7 +2999,7 @@
           {
             "speaker": "pakki",
             "face": "smile",
-            "text": "おっと、そこのキミィ！ 今日はのんびりしてるなッ！"
+            "text": "おっと、そこの君ィ！ 今日はゆっくりしてるねッ！"
           },
           {
             "speaker": "hajime",
@@ -3009,7 +3009,7 @@
           {
             "speaker": "pakki",
             "face": "normal",
-            "text": "オレの商売道具だぜッ！ キミもトングは磨くだろ？ ぷぷぷっ！"
+            "text": "商売道具だからねッ！ 君もトングは磨くでしょ？ ぷぷぷっ！"
           },
           {
             "speaker": "hajime",

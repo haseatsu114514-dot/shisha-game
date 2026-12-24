@@ -497,7 +497,7 @@ function openKujiGuide({ g, box }) {
   const tickets = kujiTicketsPerDraw(box.price ?? g.price);
   const paragraph = (text, cls) => ({ tag: "p", text, cls });
   const lines = [
-    paragraph("ガラガラを1回まわすと玉が1つ出て、玉の色で賞が決まる。上に残りの玉の数と当たる物が書いてある。くじは1階で昼夜とも引ける。置いてあるくじは店ごとに1種類で、ほかの街の Dr.fookah には別のくじがある。"),
+    paragraph("ガラガラを1回まわすと玉が1つ出て、色で賞が決まる。残りの玉の数と賞品は上に出ている。くじは1階で、昼も夜も引ける。店ごとに1種類で、ほかの街の Dr.fookah には別のくじがある。"),
   ];
   if (g.limited) {
     const stands = box.prizes.filter(p => p.rank === "S").map(p => p.name);

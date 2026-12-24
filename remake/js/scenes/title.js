@@ -343,7 +343,7 @@ export function showTitle(preparedArt = null) {
         if (!chapter) { leaving = false; refresh(); return; }
         const now = peekResumeSaveEntry();
         if (now?.key !== saved?.key || now?.raw !== saved?.raw) {
-          toast("別のタブでオートセーブが更新されました。内容を確認してから、もう一度選んでください。", { kind: "warn" });
+          toast("別のタブでオートセーブが更新されました。内容を確認して、選び直してください。", { kind: "warn" });
           leaving = false;
           refresh();
           return;

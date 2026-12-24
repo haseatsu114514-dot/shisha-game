@@ -308,7 +308,7 @@ async function renderCompanionChoice(owner) {
   };
   const lovers = overseasCompanionCandidates(state);
   card(owner, "companion", "出発前・同行の選択",
-    lovers.length ? "ドバイへ一緒に行く恋人を、1人まで選べる。選ばなかった恋人も、別の便で応援に来られる。"
+    lovers.length ? "ドバイへ一緒に行ける恋人は1人まで。ほかの恋人も、別の便で応援に来られる。"
       : "今回は、一緒に行く恋人はいない。",
     [...lovers.map(id => button(owner, displayName(id, state, { context: "private" }), `companion-${id}`, choose(id))),
       button(owner, "同行なし", "companion-none", choose(null), !lovers.length)],
@@ -530,7 +530,7 @@ async function renderEve(owner) {
           if (!await readAndCommit(owner, evening.scene)) return;
           await renderStage(owner);
         })),
-    ], dusk ? "夕方を過ごしても、明日の大会には影響しません。前夜祭が始まると、夕方の時間は終わります。" : "", next.id);
+    ], dusk ? "夕方を過ごしても、明日の大会には影響しません。前夜祭が始まると終わります。" : "", next.id);
 }
 
 /**
@@ -833,7 +833,7 @@ function renderComplete(owner) {
 }
 
 function renderError(owner, error) {
-  card(owner, "error", "第4章を再開できませんでした", "通信と保存地点を確認して、もう一度お試しください。読み終えた場面から再開できます。", [
+  card(owner, "error", "第4章を再開できませんでした", "通信と保存地点を確認してください。読み終えた場面から再開できます。", [
     button(owner, "もう一度読み込む", "retry", chapterRetryAction(error, () => state.chapter === 4 ? resumeChapterFour() : beginChapterFour()), true),
     ...chapterRecoveryActions(error, owner, button, chapterFourProgress),
   ]);

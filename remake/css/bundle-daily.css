@@ -313,14 +313,12 @@
 .sym-replay { --sprite-x: 484; --sprite-y: 469; --sprite-width: 283; --sprite-height: 361; --sprite-max: 361; }
 /* ブランクは symbols.webp の中段右にある薄紫の煙。 */
 .sym-smoke { --symbol-size: 17px; --sprite-x: 856; --sprite-y: 456; --sprite-width: 364; --sprite-height: 378; --sprite-max: 378; opacity: 0.62; filter: grayscale(.35); }
-/* 熱の入った実況の立ち絵（896×1200）から、白煙のリーゼントと赤熱した角炭を切り出す。
-   蝶タイの左右に足が入らないようにする。ランプは従来の通常顔。 */
+/* 下から赤く熱の入ったココタンの頭だけの絵。小さくても顔が読めるよう、トングの耳を短く描いてある。ランプは通常の顔。 */
 .sym-pakki {
-  --symbol-size: 24px;
-  --sprite-x: 48; --sprite-y: 288; --sprite-width: 768; --sprite-height: 680; --sprite-max: 768;
-  background-image: url("../img/sprites/characters/pakki/chr_pakki_excited.webp");
-  background-size: calc(896 * var(--art-scale)) calc(1200 * var(--art-scale));
-  clip-path: polygon(0 0, 100% 0, 100% 94%, 57% 94%, 57% 100%, 43% 100%, 43% 94%, 22% 94%, 22% 90%, 0 90%);
+  --symbol-size: 25px;
+  --sprite-x: 0; --sprite-y: 0; --sprite-width: 324; --sprite-height: 400; --sprite-max: 400;
+  background-image: url("../img/ui/pakki-slot/symbol-cocotan.webp");
+  background-size: 100% 100%;
 }
 /* 小役とプレミアの停止目を短く強調する。ランプの告知とは独立。 */
 .rw-cell.is-winning:has(> .sym-cherry) { --hit-color: #f474a4; }
@@ -738,8 +736,8 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
   text-shadow: 151px -7px #fff9db, 442px 24px #ffe375, 237px 214px #fff9db;
 }
 .ri-mascot {
-  position: absolute; inset: -22% -4% -68% 36%;
-  background: url("../img/sprites/characters/pakki/chr_pakki_excited.webp") center 29% / 100% auto no-repeat;
+  position: absolute; inset: -22% -3% -28% 30%;
+  background: url("../img/sprites/characters/pakki/chr_pakki_excited.webp") right / contain no-repeat;
   filter: drop-shadow(6px 4px 0 var(--ri-ink));
 }
 .ri-logo {
@@ -851,7 +849,7 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px;
   padding: 22px 20px 0;
   background:
-    url("../img/sprites/characters/pakki/chr_pakki_excited.webp") 64% -73px / 247px auto no-repeat,
+    url("../img/ui/pakki-slot/symbol-cocotan.webp") 61% 7px / auto 128px no-repeat,
     radial-gradient(#26144730 1px, transparent 2px) 0 0 / 7px 7px,
     linear-gradient(114deg, #d6b3ff 0 42%, var(--rn-violet) 42.3% 70%, #5822a8 70.3%);
 }

@@ -1,6 +1,7 @@
 // 縦タイトル。個人絵を見せ、下端にロゴとメニューを置く。
 import { getVerticalTitle } from "../../scenes/title.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { imageReady } from "../../core/ui.js";
 import { el } from "../../core/util.js";
 import { svg } from "../../core/transition-kit.js";
 import { textOf, cssUrl } from "./frame.js";
@@ -17,7 +18,10 @@ const ICONS = {
 };
 
 export function createTitleScene(frame) {
-  const bg = el("img.vt-tt-bg", { alt: "", draggable: "false", src: imgFileUrl("backgrounds/bg_title.webp") });
+  // 個人絵の後ろに隠れるので、個人絵が間に合わない時だけ読む（起動の通信を空ける。#6012）
+  const bgUrl = imgFileUrl("backgrounds/bg_title.webp");
+  const bg = el("img.vt-tt-bg", { alt: "", draggable: "false" });
+  const showBg = () => { if (!bg.src) bg.src = bgUrl; };
   const art = el("img.vt-tt-art", { alt: "", draggable: "false" });
   const pic = el("button.vt-tt-pic", {
     type: "button", disabled: true, "aria-label": "次のタイトルアートを表示",
@@ -164,6 +168,7 @@ export function createTitleScene(frame) {
   }
 
   logo.addEventListener("error", () => { logo.hidden = true; });
+  art.addEventListener("error", showBg);
   function sync() {
     // 外枠の定期確認では、データが変わった時だけ縦タイトルを更新する。
     const next = getVerticalTitle();
@@ -176,7 +181,8 @@ export function createTitleScene(frame) {
     pic.disabled = !title.canChangeArt;
     const url = title.artUrl;
     if (url && url !== artUrl) { artUrl = url; art.src = url; }
-    frame.setAmbient(url || bg.src);
+    if (!imageReady.isReady(url)) showBg();
+    frame.setAmbient(url || bgUrl);
     if (title.logo && logo.getAttribute("src") !== title.logo) {
       logo.src = title.logo;
       logo.hidden = false;

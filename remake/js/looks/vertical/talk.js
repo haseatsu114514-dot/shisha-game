@@ -150,16 +150,17 @@ export function createTalkScene(frame, refresh) {
       const art = view ? img : source;
       const aspect = art.naturalWidth / art.naturalHeight || 896 / 1200;
       const scale = 1 + (c.scale - 1) * 0.6;
-      // ココタンは角炭全体が顔。靴先だけを本文枠の上端に重ね、手を広げても収まる幅で寄る。
+      // ココタンは角炭全体が顔。靴先だけを本文枠の上端に重ね、たれた耳の先と広げた手が画面に収まる幅まで寄る。
       const pakki = id === "pakki";
       const baseline = pakki ? h - glass.offsetHeight + w * 0.025 : feet;
-      const visibleH = pakki ? Math.min(w * 0.95, baseline - w * 0.16) : body * scale;
+      const visibleH = pakki ? Math.min(w * 1.06, baseline - w * 0.16) : body * scale;
       const imgH = visibleH / c.h;
       const imgW = imgH * aspect;
       const head = baseline - visibleH;
       const top = head - (1 - c.b - c.h) * imgH;
       const flipped = !view && (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform));
-      const axis = bodyAxis(art, c.ax);
+      // 長い耳と手のポーズで測った中心が動くので、ココタンは全表情で共通の中心（目録の ax）を使う。
+      const axis = pakki ? c.ax : bodyAxis(art, c.ax);
       const ax = flipped ? 1 - axis : axis;
       img.dataset.face = face;
       img.classList.toggle("flip", flipped);

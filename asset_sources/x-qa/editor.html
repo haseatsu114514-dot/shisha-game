@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水煙前線の一問一答</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#40383c;--cream:#ffdbb2;--muted:#bcb0af}
+body{margin:0;background:#151318;color:#f9f4ec;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1420px;margin:auto;padding:28px 4vw 52px}
+header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;gap:20px}
+h1{margin:0;font:500 23px "Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.14em}
+header img{width:134px}
+nav{margin:24px 0}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(335px,30%);gap:30px}
+canvas{width:100%;display:block;background:#080709;box-shadow:0 12px 32px #0005}
+button,input,textarea,select{border:1px solid #574a4d;border-radius:6px;color:inherit;font:inherit;background:#211d23;padding:9px 14px;min-width:0}
+button{cursor:pointer}
+button:hover{border-color:var(--cream)}
+button[aria-pressed=true]{color:var(--cream);background:#392c2b;border-color:#a4866b}
+button:disabled{opacity:.45;cursor:default}
+label{display:block;font-weight:600;margin:0 0 6px}
+input,textarea,select{width:100%;font-size:16px;margin:0 0 16px}
+textarea{resize:vertical;display:block}
+textarea[readonly]{color:#e7dedd;font-size:14px;margin:0}
+.row{justify-content:space-between;margin:14px 0 6px}
+.row button{font-size:14px;padding:5px 12px}
+button.primary{background:var(--cream);color:#271d1b;padding:12px 24px;font-size:16px;font-weight:bold;width:100%}
+small,.help,output{font-size:13px;color:var(--muted)}
+output{display:block;margin:8px 0;min-height:22px;color:#ffc5a6}
+@media(max-width:880px){section{grid-template-columns:1fr;gap:8px}main{padding:16px 4vw}header{gap:12px}header img{width:108px}h1{font-size:19px}nav{gap:6px;margin:14px 0}nav button{font-size:14px;padding:5px 9px}canvas{position:sticky;top:0;z-index:1}section>div:first-child{display:contents}.help{margin:0 0 10px}}
+</style>
+<main>
+<header><img id="logo" alt="水煙前線" src="../../promo/img/logo.webp"><h1>一問一答</h1></header>
+<nav aria-label="投稿案"></nav>
+<section>
+<div>
+<canvas width="1600" height="900" aria-label="画像のプレビュー" role="img"></canvas>
+<p class="help">1600 × 900 px　／　案ごとに編集中の内容を保持します。ページを閉じるとリセットされます。</p>
+</div>
+<div>
+<label for="ideas">追加の投稿案 <small>　7ジャンル・70案</small></label>
+<select id="ideas" aria-label="追加の投稿案"></select>
+<label for="question">質問</label>
+<input id="question" placeholder="質問を入力">
+<label for="answer">回答 <small>　改行はそのまま反映・最大3行</small></label>
+<textarea id="answer" rows="3" placeholder="回答を入力"></textarea>
+<button class="primary" id="save" disabled>PNGを保存</button>
+<output aria-live="polite"></output>
+<div class="row"><label for="post">投稿本文</label><button data-copy="post">本文をコピー</button></div>
+<textarea id="post" readonly rows="4"></textarea>
+<div class="row"><label for="alt">代替テキスト</label><button data-copy="alt">ALTをコピー</button></div>
+<textarea id="alt" readonly rows="5"></textarea>
+</div>
+</section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
+const notice = document.querySelector("output");
+const description = "『水煙前線』。雨の窓辺にシーシャが一台。ガラスのボトルに店の灯りが映っている。";
+const cases = [
+  ["01-award","二股","二股はできますか？","はい。\n記念に、表彰いたします。"],
+  ["02-minto","指名","指名しないと誰が来ますか？","みんとです。\n指名しても、みんとです。"],
+  ["03-tsumugi","スケッチ","つむぎは何を描いてるの？","同じカウンターを、五十三枚。\n隅には必ず、はじめの手。"],
+  ["04-mc","実況","大会で一番の褒め言葉は？","あれだけ喋っていた実況が、\n黙ります。"],
+  ["05-adam","品切れ","桃はありますか？","在庫切れだ。\nダブルアップルならある"],
+  ["06-naru","逆質問","苺味、作れますか？","ショートケーキの上の苺？\nそれとも、ジャムの中の苺？"],
+  ["new","新規","",""]
+].map(([file,title,q,a])=>({file,title,q,a}));
+const extra = [
+  ["A　そこまでゲームにしたの？", [
+    ["A01", "シーシャはどこから作れるの？", "ろくろを回すところからです。"],
+    ["A02", "水を入れるムービー、長くない？", "指を離してください。\nもうあふれてます。"],
+    ["A03", "雨の日に何か起きますか？", "熱が入りにくくなります。\nシーシャのゲームなので。"],
+    ["A04", "好感度MAXで何がもらえる？", "あの子が大事に育てた、\n香りの染みた素焼きのハガル。"],
+    ["A05", "なんで家シーシャできないの？", "葉はあります。台もあります。\n炭が、あと１個足りません。"],
+    ["A06", "このゲーム、何と戦うの？", "大会では全国のシーシャ職人と。\n蒸らし中は、己の雑念と。"],
+    ["A07", "フレーバーのデータは何種類？", "６社、84銘柄です。\nダブルアップルだけで３社分。"],
+    ["A08", "シーシャを出したら終わり？", "大会では、出したその一台を\nあと２回、調整してもらいます。"],
+    ["A09", "このHP、誰のですか？", "葉っぱです。\n大事にしてあげてください。"],
+    ["A10", "音ゲー要素はありますか？", "アルミに穴をあけていたら、\nコンボがつながりました。"]
+  ]],
+  ["B　作り手が気になるところ", [
+    ["B01", "同じ24穴なら同じですか？", "外周に24ですか？\n外に12、中に12ですか？"],
+    ["B02", "穴の大きさも選べますか？", "押している長さで変わります。\n……もう離して大丈夫です。"],
+    ["B03", "穴あけが始まりません。", "ロートスをお使いですね。\nそもそもアルミを張ってません。"],
+    ["B04", "軽めで、って水を減らせばいい？", "その前にひとつ。\nなぜデンスパックを？"],
+    ["B05", "デンスパック、選べる？", "はい。ぎゅっと詰めると、\n熱が入りにくい分、葉が持ちます。"],
+    ["B06", "炭、ちょっと早く取ってもいい？", "黒い面、残ってますよ。\nゲームの方でも見てますよ。"],
+    ["B07", "蒸らしは５分か８分の二択？", "間をとって６分30秒も、\n気が変わって６分40秒も。"],
+    ["B08", "炭替え、何個まで選べる？", "４個まで。\nちなみに、０個も選べます。"],
+    ["B09", "炭を全部替えたら回復しますか？", "温度は戻ります。\n急に上げると葉が傷みます。"],
+    ["B10", "最初の炭焼き、失敗したら？", "交換用の炭まで、\n同じ焼き加減です。"]
+  ]],
+  ["C　フレーバー沼", [
+    ["C01", "ダブルアップルって何味？", "初めての人「何これ」\n常連さん「これこれ」"],
+    ["C02", "ミント、ありますか？", "はい。\nどこのミントですか？"],
+    ["C03", "りんごが好きです。おすすめは？", "ダブルアップルの説明を\n先にさせてください。"],
+    ["C04", "甘いミントってありますか？", "あります。うちのゲームには\nほろ苦いミントもあります。"],
+    ["C05", "変わった味もありますか？", "ヒノキとホワイトムスクと\nポップコーン。全部、葉です。"],
+    ["C06", "グミ味まで入れたんですか？", "白いくまの方ですか？\n赤いくまの方ですか？"],
+    ["C07", "1gでそんなに変わる？", "その1g、\nカルダモンですけど大丈夫？"],
+    ["C08", "隠し味は何ですか？", "ローズです。\n隠れてくれませんでした。"],
+    ["C09", "ダブルアップルは何種類？", "ゲームで使えるのは３銘柄。\nアダムの店の棚には、約10種。"],
+    ["C10", "紅茶を頼んだら聞き返されました。", "「ドリンクの方で、\n合ってますよね？」"]
+  ]],
+  ["D　カウンターの向こう側", [
+    ["D01", "一番難しいオーダーは？", "「前に作ってくれたやつ」\nせめて、季節だけでも。"],
+    ["D02", "「おまかせ」で頼んでもいい？", "もちろんです。\n苦手なものだけ、先にこっそり。"],
+    ["D03", "おまかせのはずでは？", "「あ、それは昨日吸った」\n「あ、それも昨日吸った」"],
+    ["D04", "「甘すぎない甘い系」って伝わる？", "伝わります。\n「ケーキのスポンジだけ」も。"],
+    ["D05", "常連になると何か変わる？", "名前を覚えられるより先に、\nミント抜きで覚えられます。"],
+    ["D06", "「いつもの」で通じる？", "お連れ様がいる日の方の\n「いつもの」ですね？"],
+    ["D07", "「さっぱり系で」って言ったのに。", "柑橘のさっぱりと、\nスースーのさっぱりがありまして。"],
+    ["D08", "今日のミックス、誰が作ったの？", "その質問が来た瞬間、\n作った人の耳がよくなります。"],
+    ["D09", "店員さん同士で何を話してる？", "「あの卓、炭見た？」\n「今、俺も聞こうと思ってた」"],
+    ["D10", "作り手が一番うれしい一言は？", "「今日も、前のやつで」\n……メモが残っていれば。"]
+  ]],
+  ["E　家シーシャと常連のあるある", [
+    ["E01", "家シーシャで節約できますか？", "最初の１台を買ったときは、\nそう思ってました。"],
+    ["E02", "家にシーシャ台、何台ある？", "すぐ使えるやつだけでいい？"],
+    ["E03", "葉っぱ、あとどれくらいある？", "タッパーは閉まらないのに、\n作りたい味だけ切れてます。"],
+    ["E04", "シーシャ用の棚を買ったんですか？", "いえ、もともと本棚でした。"],
+    ["E05", "家シーシャのラスボスは？", "洗うときに気づく、\n蛇口の下に入らないボトル。"],
+    ["E06", "最高の配合、メモしましたか？", "はい。「ピーチ多め、あと適当」\nと、昨日の私が。"],
+    ["E07", "マウスピース、忘れたんですか？", "いつも入れてる方のバッグを、\n今日は持ってきてません。"],
+    ["E08", "「ちょっとだけ寄る」って何分？", "炭替えのたびに、\n時計を見てはいるんです。"],
+    ["E09", "シーシャ屋で仕事は捗りますか？", "パソコンは開きました。\n隣の席の配合が気になります。"],
+    ["E10", "職業病だなと思う瞬間は？", "別の店でトングの音がすると、\n一瞬、自分の卓を探します。"]
+  ]],
+  ["F　ゲームの細部と逆質問", [
+    ["F01", "店で働いて、家に帰ったら？", "自分の葉を12g量って、\nさっきの配合の反省会です。"],
+    ["F02", "レシピを外したら失敗？", "家で惜しい配合を作ると、\n「もう少し何を足すか」が\n研究ノートに残ります。"],
+    ["F03", "装備に相性はありますか？", "20gのストレートには、\n大きい方のタヌキッシュリッドを。"],
+    ["F04", "自作ハガル、すぐ使えますか？", "ゲーム内で一晩お待ちください。\nいま、窯に入ってます。"],
+    ["F05", "葉っぱにも熟練度があるの？", "はい。買ったばかりの頃は、\n説明を読んでもざっくりです。"],
+    ["F06", "大会に炭を忘れたら失格ですか？", "会場で支給されます。\n家の方がシビアです。"],
+    ["F07", "大会のお題はレモン2g以上。", "レモンを主役にしますか？\nそれとも2gで止めますか？"],
+    ["F08", "お題の苺、あと何を合わせる？", "ミルクでいちごオレにするか、\nバジルで攻めるか。"],
+    ["F09", "炭替えのあと、必ず一口吸う？", "大会ではそのまま戻せます。\nあなたなら、どうしますか？"],
+    ["F10", "ダブルアップルに何を足す？", "「何も足さない」派の方も、\n一票でお願いします。"]
+  ]],
+  ["G　界隈の人にだけ通じる話", [
+    ["G01", "店はどうやって決めてる？", "「今日どこ行く？」の返事が\n「今日、誰いる？」です。"],
+    ["G02", "なぜ同じ葉を３回も嗅ぐの？", "タッパーに名前を書かなかった\n自分を信じきれなくて。"],
+    ["G03", "これ、何の香りかわかる？", "今のところ、さっき嗅いだ\nカルダモンしかわかりません。"],
+    ["G04", "ミントの「ちょっと」って何g？", "この質問だけ、全スタッフに\n別々の部屋で答えてほしい。"],
+    ["G05", "シーシャ屋さんの休日は？", "別のお店のカウンターで、\n炭の置き方を見ています。"],
+    ["G06", "本当にダブルアップル専用？", "空っぽのハガルを嗅ぐと、\n話が早いです。"],
+    ["G07", "「なんか今日、軽くない？」", "吸いの話をしていた人と、\nキックの話をしていた人。\nここまで会話が成立しています。"],
+    ["G08", "あの高そうな花瓶、どこの？", "母からも同じ質問が来ました。"],
+    ["G09", "同業者だとバレた理由は？", "注文の前に、\n「あのボウル、何g入ります？」"],
+    ["G10", "経験者と一緒に遊ぶと？", "隣から「もう出していい」\n後ろから「まだ早い」"]
+  ]]
+];
+const rainWindow=new Image();
+rainWindow.src="../../remake/img/backgrounds/bg_title.webp";
+const ready=Promise.all([rainWindow.decode(),$("logo").decode()]);
+function fade(x1,y1,x2,y2,stops){
+  const g=ctx.createLinearGradient(x1,y1,x2,y2);
+  for(const [pos,color] of stops) g.addColorStop(pos,color);
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,1600,900);
+}
+function background(){
+  ctx.drawImage(rainWindow,0,0,1600,900);
+  fade(0,0,1600,0,[[0,"#080f1b99"],[.37,"#080f1b4a"],[.55,"#080f1b99"],[.7,"#080f1b24"],[1,"#080f1b21"]]);
+  const logo=$("logo");
+  ctx.globalAlpha=.77;
+  ctx.drawImage(logo,130,749,204,204*logo.height/logo.width);
+  ctx.globalAlpha=1;
+}
+const serif='"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif';
+function typeset(lines,maxSize,width){
+  for(let s=maxSize;s>=48;s--){
+    ctx.font='400 '+s+'px '+serif;
+    if(lines.every(t=>ctx.measureText(t).width<=width)) return s;
+  }
+  return 0;
+}
+function write(text,x,y){
+  ctx.fillText(text,x,y);
+  ctx.save();
+  ctx.shadowBlur=0;
+  ctx.lineWidth=1.1;
+  ctx.strokeStyle=ctx.fillStyle;
+  ctx.strokeText(text,x,y);
+  ctx.restore();
+}
+function draw(q,lines){
+  ctx.save();
+  background();
+  ctx.textBaseline="middle";
+  ctx.shadowBlur=14; ctx.shadowColor="#030a15";
+  ctx.fillStyle="#f0cf9e";
+  ctx.font="italic 100px Georgia,'Times New Roman',serif";
+  if(q) ctx.fillText("Q",123,254);
+  ctx.fillStyle="#fffbf1";
+  const qs=typeset([q],70,890);
+  if(qs) write(q,228,262);
+  ctx.fillStyle="#f1f3f6";
+  const size=typeset(lines,64,935);
+  if(size) lines.forEach((line,i)=>write(line,137,518+(i-(lines.length-1)/2)*size*1.57));
+  ctx.restore();
+  return qs && size;
+}
+let selected=0, version=0;
+async function render(){
+  const token=++version;
+  const item=cases[selected];
+  const q=item.q.trim(), a=item.a.trim(), lines=a.split("\n");
+  $("save").disabled=true;
+  notice.textContent="";
+  $("alt").value=description+"\n質問「"+q+"」\n回答「"+a+"」";
+  canvas.setAttribute("aria-label",$("alt").value);
+  try{
+    await ready;
+    if(token!==version) return;
+    const fits=draw(q,lines.slice(0,3));
+    if(!q||!a) notice.textContent="質問と回答を入力してください。";
+    else if(!fits||lines.length>3) notice.textContent="質問は1行、回答は3行以内で、1行を短くしてください。";
+    else $("save").disabled=false;
+  }catch(error){
+    if(token!==version) return;
+    ctx.clearRect(0,0,1600,900);
+    notice.textContent="背景を読み込めません。配布用のHTMLを使ってください。";
+    console.error(error);
+  }
+}
+const primaryCount=cases.length;
+function select(i){
+  selected=i;
+  $("ideas").value = i < primaryCount ? "" : String(i);
+  document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+  $("question").value=cases[i].q; $("answer").value=cases[i].a;
+  render();
+}
+cases.forEach((item,i)=>{
+  const button=document.createElement("button");
+  button.textContent=item.file==="new" ? "＋ 新規" : item.file.slice(0,2)+"　"+item.title;
+  button.onclick=()=>select(i);
+  document.querySelector("nav").append(button);
+});
+const picker=$("ideas");
+picker.add(new Option("番号・質問から選ぶ",""));
+picker.options[0].disabled=true;
+for(const [name,items] of extra){
+  const group=document.createElement("optgroup");
+  group.label=name;
+  for(const [file,q,a] of items){
+    group.append(new Option(file+"　"+q,String(cases.length)));
+    cases.push({file,q,a});
+  }
+  picker.append(group);
+}
+picker.onchange=()=>select(Number(picker.value));
+$("post").value="水煙前線です。\nご質問にお答えします。\n\n#水煙前線";
+$("question").oninput=$("answer").oninput=()=>{
+  Object.assign(cases[selected],{q:$("question").value,a:$("answer").value});
+  render();
+};
+$("save").onclick=()=>{
+  const link=document.createElement("a");
+  link.download="suien-"+cases[selected].file+".png";
+  link.href=canvas.toDataURL("image/png");
+  link.click();
+};
+document.querySelectorAll("[data-copy]").forEach(button=>button.onclick=async()=>{
+  const field=$(button.dataset.copy);
+  try{
+    await navigator.clipboard.writeText(field.value);
+    const label=button.textContent;
+    button.disabled=true;
+    button.textContent="コピーしました";
+    setTimeout(()=>{button.textContent=label;button.disabled=false;},1300);
+  }catch{
+    field.focus(); field.select();
+    notice.textContent="選択したテキストをコピーしてください。";
+  }
+});
+select(0);
+</script>
+</html>
