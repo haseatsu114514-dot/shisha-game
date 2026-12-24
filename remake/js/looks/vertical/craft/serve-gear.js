@@ -56,8 +56,8 @@ export function servingGear(name, cs) {
   };
 }
 
-// 調整の炭替え。蓋を外した器の、炭を置く面の高さ（cm）。炭の置き方は care-coals.js。
-// リッド系は筒をかぶせたまま替える。外すとアルミの上の直炭に見える（2026-12-23 オーナー「直炭はゲーム内に入れたくない」）。
+// 調整の炭替え。蓋を外した器の、炭を置く所。単位cmは asset_sources/blender-rigs/heat.py の charcoal() と同じ。
+// 炭の置き方は care-coals.js。リッド系は筒をかぶせたまま替える。外すとアルミの上の直炭に見える（2026-12-23 オーナー「直炭はゲーム内に入れたくない」）。
 const BEDS = {
   lotos_hagal: { floor: 9.49, rim: { z: 11.14, r: 3.16 } },
   amaburst_hms: { floor: 9.49, rim: { z: 9.98, r: 3.71 } },
