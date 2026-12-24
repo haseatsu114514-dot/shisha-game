@@ -1,3 +1,4 @@
+import { useLegacyBoard } from './browser/legacy-board.mjs';
 import { installSteamGeometry } from './browser/steam_geometry.mjs';
 // 8秒リチャージ式の範囲消去、初期の回復なし、成長による範囲・1段階回復、根性★とK06で増えるストック（SB01）。
 // PC／横持ちタッチ。BASE_URL=<プレビューURL> node remake/test/steam_refresh.mjs （SHOTS=<フォルダ>）
@@ -18,6 +19,19 @@ async function checkRefresh(name, viewport, mobile) {
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/');
   await page.waitForSelector('[data-test="title-new"]');
+  const levelStocks = await page.evaluate(async () => {
+    const core = await import('./js/core/state.js'), growth = await import('./js/core/growth.js');
+    const steam = await import('./js/craft/steam.js');
+    return [17, 18].map(level => {
+      const s = core.newGame();
+      s.stats.guts = 100;
+      s.growth = { ...growth.newGrowth(), level, xp: growth.totalExpFor(level) };
+      growth.ensureGrowth();
+      return steam.refreshStock();
+    });
+  });
+  assert.deepEqual(levelStocks, [1, 2], '旧根性を重ねず、Lv.18で返し風の1回が増える');
+  await useLegacyBoard(page); // 旧根性の10段と盤のK06の組み合わせ。
   await page.evaluate(async()=>{
     const core=await import('./js/core/state.js'), steam=await import('./js/craft/steam.js'),session=await import('./js/craft/session.js');
     core.newGame(); window.T={core,steam,session};
@@ -84,6 +98,11 @@ async function checkRefresh(name, viewport, mobile) {
   const medium=await page.evaluate(()=>new Promise((resolve,reject)=>{
     const deadline=performance.now()+8000;
     const box = document.querySelector('.dodge');
+    // 冒頭の左右対称な結晶列の左側へ寄る。中央で待つと、後続のランダムな弾幕次第で
+    // 次の射出直前に近距離と中距離の弾がそろわず、消去範囲を比べられない。
+    const area = box.getBoundingClientRect();
+    box.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse',
+      clientX: area.left + area.width * .3, clientY: area.top + area.height * .5 }));
     let lastPair = 0, pairPeriod = 0;
     const pairs = new MutationObserver(list => {
       const crystals = list.filter(m => m.target === box)

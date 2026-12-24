@@ -194,6 +194,7 @@ await suite("growth-levelup", async (runCheck) => {
     assert.equal(await page.locator(BLOCKING).count(),0);
   });
   await check("minto-sales-through-real-shift",async(page)=>{
+    await useLegacyBoard(page); // 旧根性100の軽減と、みんとのマスの有無を比較する。
     await setupDaily(page);await page.emulateMedia({reducedMotion:"reduce"});
     await page.evaluate(async()=>{
       window.mintoCore=await import("./js/core/state.js");window.mintoGrowth=await import("./js/core/growth.js");

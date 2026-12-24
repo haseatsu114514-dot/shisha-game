@@ -1039,11 +1039,16 @@ masteryHooks.multiplier = s => (1 + (growthPerks(s)?.tongue || 0) / 100)
 masteryHooks.blend = s => levelGrowth() ? { note: growthSkill(s, "K24"), inherit: growthSkill(s, "K09") } : null;
 
 // ロード直後、HUDや次の行動より先に習得済みの技をそろえる。
-on("state-replaced", () => {
-  if (!levelSystem() || !growthEnabled() || !state) return;
+function restoreLevelProgress(owner) {
+  if (!levelGrowth() || !owner) return;
   // 新規開始では最初の獲得まで記録を作らない。旧保存は交流だけが残っている場合も復元する。
-  if (state.growth || state.lovers?.length ||
-      Object.values(state.affinity || {}).some(pts => pts >= AFFINITY_RANK_PTS[5])) ensureGrowth();
+  if (owner.growth || owner.lovers?.length ||
+      Object.values(owner.affinity || {}).some(pts => pts >= AFFINITY_RANK_PTS[5])) ensureGrowth(owner);
+}
+on("state-replaced", () => restoreLevelProgress(state));
+on("prepare-save", owner => {
+  // 日常保存では成長記録のない場合だけ補い、獲得途中の経験値や技に触れない。
+  if (owner !== state || !owner.growth) restoreLevelProgress(owner);
 });
 
 // 確定した遊びの認定をその場で精算。上限後も称号は通知し、架空の+1は出さない。

@@ -31,10 +31,12 @@ await suite('hiyori-gate', async check => {
     await check(`${label}-gate-rescue-save`, async page => {
       await setup(page);
       const results = await page.evaluate(async () => {
+        const { ensureGrowth, totalExpFor } = await import('./js/core/growth.js');
         const rows = [];
         for (const start of [30, 33, 47, 66]) {
           let s = H.fresh(); s.affinity.hiyori = start;
-          s.stats.charm = 100;
+          // 交流補正＋20%は Lv.60 のもの。旧魅力の値は加算しない。
+          Object.assign(ensureGrowth(), { level: 60, xp: totalExpFor(60), settledXp: totalExpFor(60) });
           for (let n = 0; n < 20; n++) H.stats.gainAffinity('hiyori', 10);
           const locked = s.affinity.hiyori, held = s.flags._hiyori_affinity_waiting_pts || 0, carry = s.affinityCarry.hiyori;
           H.core.save(); H.core.load(); s = H.core.state;

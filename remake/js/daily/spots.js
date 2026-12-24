@@ -543,9 +543,10 @@ export function visitedToday(spotId) {
 
 export function isUnlocked(spot) {
   if (spot.boardOnly) {
-    // 初回の本筋より先に盤の説明を始めない。導入済み・旧セーブでは火種を使い切っても入口を残す。
+    // DAY3の本筋で案内を受けるまでは隠す。案内済みの周回と旧盤から移行した保存では入口を残す。
     if (state.chapter === 1 && state.day < 3 && !state.flags._kannon_growth_intro_done) return false;
-    if (levelGrowth() || state.flags._kannon_growth_intro_done || state.flags._delivery_adam_done || state.growth?.earned > 0 || hidaneTotal() > 0) return true;
+    if (levelGrowth() && (state.chapter > 1 || state.day > 3 || state.flags._ch1_day3_kannon_done || state.growth?.legacySkills)) return true;
+    if (state.flags._kannon_growth_intro_done || state.flags._delivery_adam_done || state.growth?.earned > 0 || hidaneTotal() > 0) return true;
   }
   if (spot.id === "rojiura_cinema") return cinemaDiscovered(state);
   if (spot.id === "axe_bar" && !axeBarDiscovered(state)) return false;

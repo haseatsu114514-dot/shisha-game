@@ -888,6 +888,8 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
       lastComplementedAutosaveRaw = oldRaw;
     }
   } catch { /* 旧記録の補完失敗で現在の保存を妨げない */ }
+  // 手動枠からの復帰でも、現在のプレイに切り替える前に移行後の内容を AUTO に書く。
+  emit("prepare-save", target);
   recordGalleryProgress(target);
   // アワード（#4619）。いま遊んでいる state だけ獲得を知らせる。判定の失敗で保存を止めない。
   try { scanAwards(target, { notify: target === state, seeds: awardSeeds }); } catch { /* 記録できなくても遊べる */ }
