@@ -1,4 +1,5 @@
 // 水煙VS。進行とプレイ時間は本編の state と切り離す。対戦の途中経過は残さない。
+import { craftRankProgress } from "../craft/rank-hud.js";
 import { visitingJudge } from "./guests.js";
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 import { retryAssistLevelFor } from "../craft/retry-assist-level.js";
@@ -75,32 +76,32 @@ export const RIVALS = rivalsForRound(0);
 
 const byId = id => RIVALS.find(rival => rival.id === id);
 
-function owner(id, lines) {
+function owner(id, threshold, lines) {
   const rival = byId(id);
   return { id, name: rival.name, idle: id, flavor: rival.reward, preference: rival.shop,
-    threshold: 2, color: COLORS[RIVALS.indexOf(rival)], ...lines };
+    threshold, color: COLORS[RIVALS.indexOf(rival)], ...lines };
 }
 
 export const FINAL = {
   id: "dr_charcoal", name: "チャコール博士", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day",
   weakness: null, reward: null, hint: "君が使ってきた道具。それ作ったの、俺だもん",
   judges: [
-    owner("naru", {
+    owner("naru", -4, {
       hit: "バニラ、ちゃんと生きてんな", win: "甘さは控えめか。お前の勝ちだ", lose: "悪い。博士の数字に殴られた",
       draw: "どっちも、もう一口吸いたくなる", hitLoss: "甘さは好みだ。けど、博士のが一枚上だな",
       cold: "冷めたな。お前、もう一台いけるだろ", leaf: "香り、飛んだな。惜しいぞ", burnt: "焦げたな。攻めたのは分かるよ",
     }),
-    owner("ageha", {
+    owner("ageha", -1, {
       hit: "しろくまグミいた！ パインの味！", win: "いつもと違うけど、好き！", lose: "ごめん、博士のほうがズボーってした！",
       draw: "えー！ うち、両方がいい！", hitLoss: "パイン好きだけど、今日は博士！",
       cold: "ハジメっち、冷めちゃってるよー！", leaf: "あれっ、香り、どこいった？", burnt: "んー、焦げてる。次も、うちに吸わせて！",
     }),
-    owner("minto", {
+    owner("minto", 2, {
       hit: "みんとのミント、一番前にいたよね？♡", win: "それで勝つの、ずるーい♡", lose: "はじめくん、指名し忘れてない？",
       draw: "ふたりとも指名しちゃダメ？♡", hitLoss: "ミントで釣る気だったでしょ？♡",
       cold: "冷めちゃった。みんと、待ちすぎた？", leaf: "香り、先に帰っちゃったね", burnt: "焦げちゃったね。みんとも、やるよ",
     }),
-    owner("adam", {
+    owner("adam", 5, {
       hit: "ダブルアップルは、裏切らん", win: "……ふむ。認めよう", lose: "ダブルアップルがあれば、な",
       draw: "……一票では、足りんな", hitLoss: "ダブルアップルはいい。だが、博士に一票だ",
       cold: "冷めたか。熱は、博士の勝ちだ", leaf: "……香りは待ってくれん", burnt: "焦がした数なら、まだ俺が上だ",
@@ -138,14 +139,22 @@ export function nextOpponent({ defeated }, rivals = RIVALS) {
   return rivals.find(r => !defeated.includes(r.id)) ?? FINAL;
 }
 
-export const strength = ({ defeated }) => defeated.length < 4 ? 62 + defeated.length * 4 : 80;
+export const strength = ({ defeated }) => [66, 72, 77, 81, 89][Math.min(4, defeated.length)];
+
+// 水煙VSは調整なし。仕上がりの点で評価し、味の好みは投票にだけ効かせる。
+export const SSS_SCORE = 93;
+const VS_FLOORS = [0, 50, 65, 80, 87, 90, SSS_SCORE];
+export const versusGrade = score => craftRankProgress(score, VS_FLOORS).grade;
 
 export function judge(rival, progress, { score, failed, mix }) {
   if (failed) score = 0;
-  const gap = score - strength(progress);
+  const final = rival.id === FINAL.id;
+  const likes = guest => guest.flavor && mix[guest.flavor] >= 2;
+  // 博士戦は店主ごとに基準をずらし、持ち込んだ味1種につき全員に1点、本人にさらに4点。
+  const gap = score - strength(progress) + (final ? rival.judges.filter(likes).length : 0);
   const ballots = rival.judges.map(guest => {
-    const hit = guest.flavor && mix[guest.flavor] >= 2;
-    const threshold = hit ? (rival.id === FINAL.id ? -6 : -8) : guest.threshold;
+    const hit = likes(guest);
+    const threshold = hit ? (final ? guest.threshold - 4 : -8) : guest.threshold;
     const winner = gap >= threshold ? "hajime" : gap > threshold - 4 ? null : rival.id;
     const line = failed && rival.id === FINAL.id ? guest[failed] ?? guest.lose
       : failed && guest.visitor ? guest.lose
@@ -158,7 +167,7 @@ export function judge(rival, progress, { score, failed, mix }) {
     return { ...guest, winner, line };
   });
   // 同票なら演出側で一度だけ決選する。見送りを得票に置き換えない。
-  return { score, ballots,
+  return { score, grade: versusGrade(score), ballots,
     playerVotes: ballots.filter(v => v.winner === "hajime").length,
     rivalVotes: ballots.filter(v => v.winner === rival.id).length };
 }

@@ -21,7 +21,6 @@ async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',c
  const ports={
   temperatureBands:()=>({ideal:[.4,.7]}),isIdealTemperature:t=>t>=.4&&t<=.7,prepareFlavorStock:async()=>{},warmBenchEntry:()=>{},giveSumiRig:async()=>{await boundary('giveSumiRig');return false},toast:()=>{},masteryDay:()=>7,growthSkill:()=>false,gainFlavorExperience:()=>[],gainBattleMastery:()=>[],notifyMastery:()=>{},computeShisha:()=>({craftQuality:80}),
   // なるとの一台勝負（daily/rival-battle.js）は実物。常連の票と経験値だけを受け取る。
-  rivalCraftScore:(_cs,shisha)=>shisha.craftQuality,
   castRivalBallots:({score,baseline})=>({result:score>=baseline+4?'win':'lose',ballots:[],counts:{hajime:3,rival:0,abstain:0},runoff:false}),
   showRivalBallots:async()=>true,gainExp:n=>{exp.push(n);return n},realName:id=>id,faceIconUrl:()=>'',tasteDistant:()=>false,craftTest:{auto:true},
   isRainbowTemperature:()=>false,nearRainbowSide:()=>false,growthLesson:()=>false,precisionBonuses:()=>({crimson:0}),
@@ -48,6 +47,10 @@ async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',c
   const key=ref.identifier+'->'+id;if(synth.has(key))return synth.get(key);
   const names=[...code(ref.identifier).matchAll(/(?:import|const)\s*\{([^}]+)\}\s*(?:from|=\s*await\s+import\()\s*["']([^"']+)["']/g)].filter(m=>m[2]===spec).flatMap(m=>m[1].split(',').map(x=>x.trim().split(/\s+as\s+/)[0]));
   const m=new vm.SyntheticModule([...new Set(names)],function(){for(const n of new Set(names))this.setExport(n,ports[n]??(()=>{throw Error('Unexpected controlled port '+n)}))},{identifier:key,context});synth.set(key,m);return m}
+ // 採点は共通の実装を使い、完成品質だけをテストの固定値にする。
+ const score=module('craft/score.js');
+ await score.link(link);await score.evaluate();
+ ports.rivalCraftScore=score.namespace.rivalCraftScore;
  const chapter=module('chapters/ch1.js');await chapter.link(link);await chapter.evaluate();stateModule=modules.get('core/state.js');const core=stateModule.namespace;
  core.newGame();Object.assign(current(),{phase:'daily',day,slot:2,stamina:80,money:18000,flavorStock:{double_apple:50},best:{heat:1},met:{sumi:true}});current().flags._tsumugi_contest_progress=true;
  if(route!=='first')current().flags._craft_practice_runs=[{day:route==='retry'?3:1,kind:route==='retry'?'practice':'tutorial',scope:'full',success:route!=='retry',served:route!=='retry',adjustments:0,mix:{double_apple:12},scores:{},careScores:[]}];

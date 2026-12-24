@@ -6,7 +6,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgePortrait, selectionPortrait } from "./guests.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
-  nextOpponent, completeMatch, assistLevel } from "./rules.js";
+  nextOpponent, completeMatch, assistLevel, SSS_SCORE } from "./rules.js";
 
 const root = document.getElementById("versus");
 let progress = loadProgress();
@@ -369,7 +369,15 @@ function rematchNote(rival, voice, game, advice) {
 
 // その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
 function scorePanel(rival, match, game, reviewing, voice) {
-  const { ballots, playerVotes, rivalVotes, runoff, failed, score } = match;
+  const { ballots, playerVotes, rivalVotes, runoff, failed, score, grade } = match;
+  const quality = !failed && el("span.sv-quality", [
+    el("span", "一台の出来"),
+    el("b", [
+      Number(score.toFixed(1)) + "点",
+      el("img", { src: `img/ui/craft-rank/rank-${grade}.webp`, alt: "ランク " + grade }),
+    ]),
+    grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
+  ]);
   // 得票欄は開票時と同じく、はじめが黄・相手がピンク。同票の決選結果は票数に加えない。
   const totals = () => el("span.sv-totals", { class: rival.id === FINAL.id ? "is-doctor" : "" }, [
     el("span", "はじめ"),
@@ -390,7 +398,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
     totals(),
     el("span.sv-voters", seats.map(({ vote, face, verdict, pick }) =>
       el("span", { class: vote === voice ? "sv-echo" : "", dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
-    !failed && el("span.sv-quality", [el("span", "一台の出来"), el("b", Number(score.toFixed(1)) + "点")]),
+    quality,
     el("strong", "投票の内訳"),
   ]);
   function openReport() {

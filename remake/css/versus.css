@@ -877,7 +877,17 @@
 .sv-score .sv-totals { grid-column: 1 / -1; }
 .sv-quality { font-size: max(12px, 3.75cqw); line-height: 1.24; text-wrap: balance; }
 .sv-quality span { display: block; font-size: max(12px,3.34cqw); color: #eddffc; }
-.sv-quality b { font-size: max(14px,4.65cqw); font-weight: 900; font-variant-numeric: tabular-nums; }
+.sv-quality b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  font-size: max(14px,4.65cqw);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.sv-quality img { width: 10cqw; height: 8cqw; object-fit: contain; }
+.sv-quality small { display: block; color: var(--yellow); font-size: max(12px, 3.4cqw); }
 .sv-voters {
   display: flex;
   gap: 1.35cqw;
@@ -1349,7 +1359,7 @@
   transform-origin: left;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sv-title-mark, .sv-winner h1 { animation: sv-stamp .34s ease-out; }
+  .sv-title-mark, .sv-winner h1, .sv-quality img { animation: sv-stamp .34s ease-out; }
   .sv-start::after { animation: sv-pulse .72s ease-in-out infinite alternate; }
   .sv-rival[aria-pressed="true"]::after { animation: sv-cursor .6s steps(2) infinite alternate; }
   .sv-select:not(.is-final) .sv-rival { animation: sv-appear .25s ease-out backwards; }
