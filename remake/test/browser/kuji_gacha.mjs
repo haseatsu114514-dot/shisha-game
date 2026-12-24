@@ -406,7 +406,13 @@ await suite("kuji-gacha", async check => {
       await tap(page, "sheet-kuji-g5000");
       await tap(page, "kuji-skip");
       const win = page.locator(".kuji-card.reveal.rank-A");
-      await win.locator(".kj-art-img img").waitFor();
+      if (i % 2) {
+        // 台の外観と吸い口を一枚の札で見せるセット。
+        await win.locator('.kj-art-img img[src*="/served/"]').waitFor();
+        await win.locator('.kj-art-img img[src*="/mouthpieces/"]').waitFor();
+      } else {
+        await win.locator(".kj-art-img img").waitFor();
+      }
       assert.equal(await win.locator(".kuji-name").textContent(), name);
       assert.equal(await win.locator(".kuji-skin-reward").count(), 0, "機材とセットは別の玉");
       const state = await saved(page);

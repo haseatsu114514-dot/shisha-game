@@ -621,7 +621,13 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-coal-hero > :is(img, i) { position: absolute; left: calc(-1 * var(--inset)); top: 0; width: var(--hw); aspect-ratio: 2 / 3; max-width: none; height: auto; }
 .vtc-coal-up.on .vtc-coal-hero { --coal-brightness: .96; }
 .vtc-coal-base { filter: url(#vtc-coal-edge) brightness(var(--coal-brightness, .86)); }
-.vtc-coal-tongs, .vtc-coal-fingers { filter: brightness(var(--coal-brightness, .86)); }
+.vtc-coal-fingers { filter: brightness(var(--coal-brightness, .86)); }
+.vtc-coal-tongs { filter: var(--tong-tint,) brightness(var(--coal-brightness, .86)) drop-shadow(0 1px 1px #1b0a13bb) drop-shadow(1px 3px 2px #230c1273); }
+/* 握った指の縁から落ちる影を金属の上だけに残す。 */
+.vtc-coal-shade {
+  -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat;
+  background: radial-gradient(ellipse 11% 6% at 20% 81%, #200919a6 65%, transparent 100%);
+}
 .vtc-coal-light, .vtc-coal-glint { opacity: 0; mix-blend-mode: screen; -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; }
 .vtc-coal-light { background:
   radial-gradient(ellipse 15% 10% at 57% 25%, #ff904766, transparent),
@@ -800,6 +806,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-coal-tong { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
   z-index: 2; filter: drop-shadow(0 2px 2px #19091099); }
 .vtc-tong-jaw { transform-origin: 0 0; }
+.vtc-tong-jaw[data-side="far"] image { filter: brightness(.76); }
 .vtc-coal.taken { z-index: 2; }
 /* 接触までは炭を動かさず、両側を挟んだ後に同じ軸で持ち上げる。 */
 @keyframes vtc-coal-take {

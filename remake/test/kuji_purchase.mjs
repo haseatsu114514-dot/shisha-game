@@ -135,6 +135,9 @@ function addFlavorStock(id, grams) {
 ${strip(coalStock)}
 ${strip(ramune)}
 ${strip(await read("../js/core/tool-skins.js"))}
+// このページはモジュールの URL を持たないので、ホースの画像だけページ基準にする。
+const imgFileUrl = rel => "img/" + rel;
+${strip(await read("../js/looks/vertical/tool-art.js"))}
 ${strip(await read("../js/looks/vertical/hose-preview.js"))}
 // 初回特典は実際の受取判定を使う。上限・レベルアップと周回の検査は growth_levelup.mjs。
 const MAX_LEVEL = 99, BOARD_TOTAL = 222, growthEnabled = () => true;
@@ -444,6 +447,18 @@ try {
     assert.deepEqual(await run("K.snapshot()"),before,`${action}: stale purchase rejected`);
   }
   console.log("PASS detached / retired / repainted / changed day, box, drawn, save");
+  {
+    const before = await run("K.prepare({grade:'g20000',chapter:5,last:true,money:100000})");
+    await run("K.click(); K.finish()");
+    const after = await run("K.snapshot()");
+    assert.equal(after.saves, 1);
+    const { state } = await run("K.load()");
+    assert.equal(state.money, before.state.money - 20000);
+    assert.ok(state.owned.includes("ruby_straight"), "紅玉ストレートも残す");
+    assert.equal(state.flags._kuji_tool_skins.unlocked.shitsuya, true, "機材とは別に漆夜の取得を保存");
+    assert.equal(equippedSkin(state, "rig"), null, "入手だけでは着替えない");
+  }
+
   const beforeLast = await run("K.prepare({last:true})");
   await run("K.click(); K.burst()");
   const last = await run("K.snapshot()");

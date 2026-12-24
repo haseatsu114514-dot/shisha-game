@@ -37,6 +37,59 @@ export const TOOL_SKINS = Object.freeze({
   koei: { id: "koei", name: "鋼影", tool: "hose", light: "#626d78", base: "#20262d", dark: "#090d12" },
 });
 
+// 同じ限定色の道具は所持を共有する。黒宵は各地のラストワン賞で部位ごとに集める。
+const colorSeries = [
+  ["lilac", "mirage"], ["azure", "seigaiha"], ["ruby", "regalia"], ["aurora", "spectrum"],
+  ["cyan", "peacock"], ["peach", "papillon"], ["lime", "bamboo"], ["gold", "eclipse"],
+].map(([id, mouthpiece]) => ({ id, name: TOOL_SKINS[id].name, rig: id, hose: id, tongs: id, mouthpiece }));
+
+export const TOOL_SERIES = Object.freeze([
+  ...colorSeries,
+  { id: "kokusho", name: "黒宵", rig: "shitsuya", tongs: "kokugen", hose: "koei", mouthpiece: "gensho", handle: "yoikan" },
+]);
+
+const rigScene = (name, material, accent, light = false) => ({ name, material, accent, light });
+
+// 台の仕上げもスキンとして使える。外観IDは現物のIDと揃え、台の装備欄とは別に保存する。
+const rigFinishes = [
+  ["home_rig_pro", "公式", rigScene("金砂紙", "mica", "#ffd182")],
+  ["stand_stainless", "ステンレス", rigScene("銀磨き", "steel", "#dff5ff", true), "ステン"],
+  ["stand_walnut", "くるみ", rigScene("胡桃材", "walnut", "#efbd8d")],
+  ["stand_custom", "特注", rigScene("緑青", "verdigris", "#8ed9c9")],
+  ...[
+    ["melty", "MELTY PUFF", rigScene("桜貝", "shell", "#ffdae7", true), "MELTY"],
+    ["tosu", "橙須", rigScene("赤銅", "copper", "#ffc191")],
+    ["engraved", "逢縁", rigScene("金霞", "gilt", "#f8dbac", true)],
+  ].map(([finish, ...labels]) => ["stand_custom_" + finish, ...labels]),
+].map(([id, name, backdrop, shortName]) => {
+  const model = id === "home_rig_pro" ? "pro" : id;
+  return { id, name, shortName, backdrop, model, finish: true, image: "img/ui/scene_props/shisha_home_" + model + ".webp" };
+});
+const seriesBackdrops = {
+  shitsuya: rigScene("黒漆", "lacquer", "#f4b2a2"),
+  lilac: rigScene("藤絹", "silk", "#e3cef8"),
+  azure: rigScene("藍染", "indigo", "#b3cefa"),
+  ruby: rigScene("紅別珍", "velvet", "#ffb8bf"),
+  aurora: rigScene("青螺鈿", "nacre", "#a3e8df"),
+  cyan: rigScene("青硝子", "glass", "#9de3de"),
+  peach: rigScene("桜和紙", "paper", "#ffceda", true),
+  lime: rigScene("若竹", "bamboo", "#ceebbd"),
+  gold: rigScene("真鍮", "brass", "#fbe1a8"),
+};
+const seriesRigs = TOOL_SERIES.map(({ rig: id }) => {
+  const model = "stand_custom_" + id;
+  const name = id === "shitsuya" ? "漆夜" : TOOL_SKINS[id].name;
+  return { id, name, backdrop: seriesBackdrops[id], model, image: "img/ui/served/bare_" + model + ".webp" };
+});
+export const RIG_SKINS = Object.freeze(Object.fromEntries(
+  [...rigFinishes, ...seriesRigs].map(skin => [skin.id, skin]),
+));
+
+// 撮影背景は台のスキンと同じ所持記録を使う。単品の道具には付けない。
+export function rigBackdropName(id) {
+  return RIG_SKINS[id]?.backdrop?.name ?? null;
+}
+
 const mouthpieceNames = {
   lagoon: "潮のリボン",
   soda: "桃色ソーダ",
@@ -109,9 +162,11 @@ const allTips = { ...MOUTHPIECES };
 for (const pair of Object.values(BOND_MOUTHPIECES)) {
   for (const tip of pair) allTips[tip.id] = tip;
 }
-const allSkins = { ...TOOL_SKINS, ...allTips };
+// 限定色はホース・トングと同じ報酬なので、取得時は色データを返す。
+const allSkins = { ...RIG_SKINS, ...TOOL_SKINS, ...allTips };
 const knownSkin = id => typeof id === "string" && Object.hasOwn(allSkins, id);
 function skinsFor(tool) {
+  if (tool === "rig") return RIG_SKINS;
   if (tool === "hose" || tool === "tongs") {
     // 道具専用色（tool 持ち）はその道具のカタログにだけ入れる。
     return Object.fromEntries(Object.entries(TOOL_SKINS).filter(([, skin]) => !skin.tool || skin.tool === tool));
@@ -129,6 +184,10 @@ const legacyId = from => from === "kuraudo" ? "rei" : from === "ayatori" ? "saku
 export function ownsSkin(state, id) {
   if (!knownSkin(id)) return false;
   if (state?.flags?._kuji_tool_skins?.unlocked?.[id] === true) return true;
+  // 旧セーブでも所持している台の仕上げをすべて選べる。
+  if (RIG_SKINS[id]?.finish) return !!state?.owned?.includes(id);
+  // 更新前に限定台くじのラストワン賞を受け取った人も、漆夜を使える。
+  if (id === "shitsuya") return !!state?.owned?.includes("ruby_straight");
   // 以前の贈り物を受け取った人も使える。所持中・装備中のハガルはそのまま。
   const from = allSkins[id].from;
   if (!from) return false;
@@ -161,8 +220,14 @@ function skinInventory(state) {
 export function claimSkin(state, id) {
   if (!knownSkin(id) || ownsSkin(state, id)) return null;
   const skins = skinInventory(state);
-  skins.unlocked[id] = true;
+  (skins.unlocked ??= {})[id] = true;
   return allSkins[id];
+}
+
+// 売却・周回時には現物がなくても使えるよう、所持品を参照せず外観の解放だけを記録する。
+export function rememberRigFinish(flags, itemId) {
+  if (RIG_SKINS[itemId]?.finish) claimSkin({ flags }, itemId);
+  if (itemId === "ruby_straight") claimSkin({ flags }, "shitsuya");
 }
 
 export function equippedSkin(state, tool) {
@@ -215,4 +280,29 @@ export function ownsAnySkin(state, id) {
 
 export function claimAnySkin(state, id) {
   return Object.hasOwn(HANDLE_SKINS, id ?? "") ? claimHandleSkin(state, id) : claimSkin(state, id);
+}
+
+// シリーズは既存の見た目の組み合わせ。所持・装備の記録は道具ごとにだけ持つ。
+export function seriesParts(state, series) {
+  const tools = ["rig", "tongs", "hose", "mouthpiece"];
+  if (series.handle) tools.push("handle");
+  return tools.map(tool => {
+    const id = series[tool];
+    const skin = tool === "handle" ? HANDLE_SKINS[id] : skinsFor(tool)[id];
+    const current = tool === "handle" ? equippedHandleSkin(state) : equippedSkin(state, tool);
+    return { tool, skin, owned: ownsAnySkin(state, id), equipped: current === skin };
+  });
+}
+
+export function equipSeries(state, id) {
+  const series = TOOL_SERIES.find(entry => entry.id === id);
+  if (!series) return false;
+  // 未入手の部位やシリーズ外の部位は、別のシリーズや交流の贈り物を着けていても維持する。
+  const parts = seriesParts(state, series).filter(part => part.owned);
+  if (parts.length < 2 || parts.every(part => part.equipped)) return false;
+  for (const { tool, skin } of parts) {
+    if (tool === "handle") equipHandleSkin(state, skin.id);
+    else equipSkin(state, tool, skin.id);
+  }
+  return true;
 }

@@ -4,6 +4,26 @@ import { CUSTOM_STANDS } from "./rules.js";
 
 export const SUMI_RIG = "home_rig_set";   // ミャア 卓上台（試作の熟練度経験値6）
 export const PRO_RIG = "home_rig_pro";    // 大会公式モデルの台（試作の熟練度経験値7.5・くじの景品）
+
+// 大会公式台を起点に、第二世代は得意な工程を選び、第三世代で両方を補う。
+// くじの限定仕上げは同じ第三世代。所持・売買・周回の判定には現物のIDを使う。
+export const RIG_STAGES = Object.freeze([
+  { id: PRO_RIG, stage: 1, label: "公式" },
+  { id: "stand_stainless", stage: 2, label: "吸い出し" },
+  { id: "stand_walnut", stage: 2, label: "水入れ" },
+  { id: "stand_custom", stage: 3, label: "両立" },
+]);
+
+export function rigStage(id) {
+  const base = CUSTOM_STANDS.includes(id) ? "stand_custom" : id;
+  return RIG_STAGES.find(rig => rig.id === base) ?? null;
+}
+
+export function rigStageName(id) {
+  const rig = rigStage(id);
+  return rig ? ["", "Ⅰ", "Ⅱ", "Ⅲ"][rig.stage] + "型・" + rig.label : "";
+}
+
 // データの読込前でも、旧セーブの装備とミャアの返却を判定できるようにする。
 const FALLBACK_XP = new Map([
   [SUMI_RIG, 6], [PRO_RIG, 7.5], ["stand_stainless", 7], ["stand_walnut", 8],
@@ -37,6 +57,16 @@ export function pickHomeRigId(owned = [], equipped) {
 /** 自前の台がないとき、大会では公式モデルが支給される。所持品には加えない。 */
 export function equippedRigId(s) {
   return pickHomeRigId(ownedRigIds(s?.owned), s?.equip?.rig) || PRO_RIG;
+}
+
+/** 本体の選択肢は同じ性能を一つにまとめる。装備中の現物、通常仕上げ、取得順の順で代表を選ぶ。 */
+export function rigChoices(s) {
+  const owned = ownedRigIds(s?.owned);
+  const current = equippedRigId(s);
+  return RIG_STAGES.map(stage => {
+    if (owned.includes(current) && rigStage(current) === stage) return current;
+    return owned.includes(stage.id) ? stage.id : owned.find(id => rigStage(id) === stage);
+  }).filter(Boolean);
 }
 
 /** 自分の台が先に手に入った場合も、以後は売却してもスミさんの台を借りない。

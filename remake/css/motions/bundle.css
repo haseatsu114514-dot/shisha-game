@@ -775,10 +775,17 @@ body.reduce-shake .vt-kj .kuji-card::after { animation: none; }
 .vt-kj .kuji-short .kuji-mouthpiece-reward { gap: .4em; font-size: 27px; line-height: 1.16; }
 .vt-kj .kuji-short .kuji-mouthpiece-label { color: var(--kj-letter); }
 .kuji-short .kuji-mouthpiece-reward img { width: .85em; height: 2.25em; }
+/* 漆夜と撮影背景は、横長のラストワン賞の下段に並べる。 */
+.vt-kj .kuji-short.rank-LAST:has(.kuji-photo-reward) .kj-body {
+  display: grid; grid-template-columns: max-content 1fr; column-gap: 20px;
+}
 /* 高さに余裕のない画面で札が9枚以上のときは、画像と品名を一行にして初回特典やくじ券も収める。 */
 @media (min-aspect-ratio: 1/2) {
   .kuji-multi-cards:has(> :nth-child(9)) .kuji-mouthpiece-label { display: none; }
   .kuji-multi-cards:has(> :nth-child(9)) .kuji-mouthpiece-reward img { height: 1.54em; }
+  .vt-kj .kuji-multi-cards[data-n="11"]:has(.kuji-photo-reward) .kuji-short { min-height: 128px; }
+  .vt-kj .kuji-multi-cards[data-n="11"]:has(.kuji-photo-reward) .kuji-short .kj-body { row-gap: 0; }
+  .vt-kj .kuji-multi-cards[data-n="11"]:has(.kuji-photo-reward) .kuji-short :is(.kuji-hidane, .kuji-name) { line-height: 1.12; }
 }
 @media (max-aspect-ratio: 1/2) {
   .vt-kj .kuji-multi-cards:is([data-n="11"], :has(.kuji-mouthpiece-reward)) .kuji-short .kj-body { padding-block: 10px; }
