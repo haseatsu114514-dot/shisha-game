@@ -350,27 +350,25 @@
 @keyframes sv-develop { from { opacity: 0; transform: translateY(1.5cqh) scale(.97); } }
 @keyframes sv-dialogue { from { opacity: 0; translate: 0 .8cqh; } }
 
-/* おまけの最終面。店のカウンターからココタンと実物の色見本が飛び出す。 */
-.sv-gift {
+/* おまけの最終面。完成した台と、それぞれ着せ替えられる道具を一緒に見せる。 */
+.sv-gift, .sv-inspect {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   isolation: isolate;
-  padding: 0 4.5cqw max(env(safe-area-inset-bottom), 1.8cqh);
-  background: linear-gradient(166deg,transparent 49%,#33145e 49.15% 62%,#1e0e36 62.15%),var(--screentone),var(--burst);
+  padding: 0 4.5cqw max(env(safe-area-inset-bottom), 1.7cqh);
+  background: var(--screentone), #1d0c33;
 }
 .sv-gift-scene {
   position: relative;
   isolation: isolate;
   flex: 1;
   min-height: 0;
-  margin: 0 -4.5cqw;
-  overflow: clip;
-  padding-top: env(safe-area-inset-top);
+  margin: env(safe-area-inset-top) -4.5cqw 0;
   container-type: size;
 }
-.sv-gift-shop, .sv-gift-scene::before {
+.sv-gift-shop, .sv-gift-scene::before, .sv-gift-scene::after {
   position: absolute;
   z-index: -2;
   inset: 0;
@@ -382,103 +380,172 @@
 .sv-gift-scene::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(#200c3cdb, #41205f40 54%, #28114b 99%),var(--screentone);
+  background: radial-gradient(ellipse at 24% 62%, #ffbc4788, transparent 46%),
+    linear-gradient(113deg,#30104c60 3%,#280f47de 57%,#140927e8 95%),var(--screentone);
 }
 .sv-gift-scene::after {
   content: "";
-  position: absolute;
-  inset: 5% 0 0;
   z-index: -1;
   background: var(--menu-smoke) 30% 52%/140% 98% no-repeat;
-  opacity: .38;
+  opacity: .16;
 }
 .sv-gift-scene h2 {
   position: absolute;
-  top: max(env(safe-area-inset-top), 6%);
-  left: 5%;
+  z-index: 1;
+  top: 4%;
+  right: 1.5%;
+  width: 57%;
   margin: 0;
-  text-align: left;
-  transform: rotate(-7deg) skew(-7deg);
-  color: #ffe477;
-  font: 900 min(11.8cqw,12.8cqh)/1.15 "Suien Title",var(--font);
-  text-shadow: .05em .08em #bc1546;
-  filter: drop-shadow(0 .1em #201236);
-  -webkit-text-stroke: .11em #201236;
-  paint-order: stroke fill;
-}
-.sv-gift-scene h2 small {
-  display: block;
-  color: white;
-  font-size: .55em;
-  text-shadow: .06em .08em #7634ce;
-}
-.sv-gift-host {
-  position: absolute;
-  height: min(77cqh,95cqw);
-  right: -15%;
-  bottom: 8%;
-  transform: rotate(9deg);
-  filter: drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(1px -2px white) drop-shadow(0 5px #210e3b);
-}
-.sv-gift-prize {
-  position: absolute;
-  width: min(59cqw, 79cqh);
-  height: min(59cqw, 79cqh);
-  top: 58%;
-  left: 33.8%;
-  translate: -50% -50%;
-  transform: rotate(-7deg);
-  display: grid;
-  place-content: center;
-}
-.sv-gift-prize::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 50%;
-  background: var(--menu-mark),#ffdf78;
-  box-shadow: 0 0 0 4px white, 0 0 0 6px #4e1e86, 0 8px #321352;
-}
-.sv-gift-prize svg {
-  display: block;
-  width: min(62cqw, 90cqh);
-  transform: translateY(-8%) rotate(-7deg);
-  filter: drop-shadow(1px 3px #fff) drop-shadow(-1px -2px #fff) drop-shadow(0 6px 2px #77444180);
-}
-.sv-gift-prize strong {
-  position: absolute;
-  bottom: -3%;
-  left: 1%;
-  right: -2%;
-  transform: rotate(4deg);
-  background: #2a124c;
+  transform: rotate(-5deg) skew(-8deg);
+  font: 900 min(12.5cqw,14.6cqh)/1.16 "Suien Title",var(--font);
   color: var(--yellow);
-  padding: .2em .48em;
-  clip-path: var(--menu-cut);
-  font: 900 min(8.2cqw, 10cqh)/1.12 "Suien Title", var(--font);
+  filter: drop-shadow(.04em .06em #15092c);
+  pointer-events: none;
 }
-.sv-gift-prize small {
+.sv-gift-scene h2 small, .sv-gift-scene h2 span { display: block; font-size: .4em; }
+.sv-gift-scene h2 small {
+  color: #321143;
+  width: max-content;
+  padding: .14em .95em;
+  margin: auto;
+  background: var(--paper);
+  clip-path: var(--menu-cut);
+  font-size: max(12px,.34em);
+}
+.sv-gift-scene h2 strong, .sv-inspect h2 {
+  color: #ffea8b;
+  text-shadow: .04em .065em #ac1646;
+  -webkit-text-stroke: .13em #211236;
+  paint-order: stroke fill;
+  font-weight: 900;
+}
+.sv-gift-scene h2 span {
+  letter-spacing: .14em;
+  margin-top: .18em;
+  color: white;
+  text-shadow: .05em .1em #8134c9;
+}
+#versus .sv-gift-scene button, .sv-showpiece > div {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.sv-gift-rig { inset: 3% 52% 8% 1.5%; }
+.sv-gift-hose { inset: 34% 2% 38% 48%; }
+.sv-gift-tongs { inset: 62% 2% 11% 48%; }
+.sv-gift-scene button span, .sv-showpiece span {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.sv-gift-scene svg, .sv-showpiece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 1px #100521) drop-shadow(0 0 5px #ffda923f);
+}
+.sv-gift-scene .sv-gift-rig span { max-height: 88cqw; margin-bottom: -.7cqw; }
+@container (aspect-ratio < 1/1) {
+  .sv-gift-scene .sv-gift-rig svg { transform: scale(1.05); }
+}
+.sv-gift-scene .sv-gift-hose span { max-height: 21cqw; }
+.sv-gift-scene .sv-gift-tongs span { max-height: 25cqw; }
+.sv-gift-scene button span { overflow: hidden; }
+.sv-gift-scene button { overflow: clip; }
+.sv-gift-scene button strong, .sv-showpiece strong {
+  white-space: nowrap;
+  font: 900 min(6cqw,6.3cqh)/1.1 "Suien Title",var(--font);
+  color: var(--yellow);
+  padding: .1em .85em .18em;
+  background: linear-gradient(110deg,#5b2289,#231033 82%);
+  border-block: 1px solid #ffda88;
+  clip-path: var(--menu-cut);
+  transform: rotate(-3deg);
+}
+.sv-gift-scene button small, .sv-showpiece small {
+  font: 700 max(12px,.65em)/1.18 var(--font);
   margin-right: .45em;
   color: white;
-  font: 900 max(12px, min(4cqw, 5cqh))/1.2 var(--font);
 }
+.sv-gift-scene .sv-gift-hose svg { transform: rotate(-3deg); }
+.sv-gift-scene .sv-gift-tongs svg { transform: rotate(-10deg); }
+.sv-magnify {
+  position: absolute;
+  bottom: 1.7%;
+  right: 26%;
+  font-size: max(11px,min(3.7cqw,4cqh));
+  color: #fff8d6;
+  text-shadow: 0 1px 2px #150924;
+}
+.sv-magnify::before {
+  content: "＋";
+  display: inline-block;
+  border-radius: 50%;
+  border: 1.5px solid;
+  line-height: 1;
+  margin-right: .3em;
+}
+.sv-gift-extra {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 39px;
+  height: 7.5cqh;
+  margin: 0 -4.5cqw;
+  padding: 0 4cqw;
+  gap: 2cqw;
+  background: var(--menu-mark),linear-gradient(113deg,#5723ae,#763bbc 84%,#381b71 84.2%);
+  border-top: 2px solid #ffdf86;
+  font-size: max(14px,4.8cqw);
+  text-shadow: 1px 2px #281047;
+}
+.sv-gift-extra b { color: var(--yellow); font-size: 1.28em; }
+.sv-gift-extra img:first-of-type { height: 85%; rotate: -8deg; }
+.sv-gift-host {
+  position: absolute;
+  height: 166%;
+  right: 1%;
+  bottom: -32%;
+  transform: rotate(14deg);
+  filter: drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 -2px white);
+}
+.sv-inspect {
+  background: var(--screentone),radial-gradient(ellipse,#783d9a,#1b0a2c 75%);
+  padding-top: max(env(safe-area-inset-top), 2cqh);
+}
+.sv-inspect h2 {
+  font: 900 10cqw/1.2 "Suien Title",var(--font);
+  margin: 0;
+  transform: skew(-9deg) rotate(-4deg);
+}
+.sv-showpiece { position: relative; flex: 1; }
+.sv-showpiece > div { inset: 2% 0 4%; }
+.sv-showpiece .sv-gift-rig span { width: 108%; }
+.sv-showpiece :is(.sv-gift-hose,.sv-gift-tongs) span { flex: none; height: 78%; width: 120%; }
+.sv-showpiece .sv-gift-hose svg { transform: rotate(-32deg); }
+.sv-showpiece .sv-gift-tongs svg { transform: rotate(-48deg); }
+.sv-showpiece strong { font-size: 8cqw; }
+#versus .sv-inspect button:last-child { width: 27%; color: white; background: var(--violet); border: 0; }
+.sv-inspect .sv-film-next:nth-child(2)::after { content: none; }
 .sv-ticket {
-  padding: 1.35cqh 3cqw 1.8cqh;
+  padding: 1cqh 2cqw 1.25cqh;
   color: #321455;
   background: linear-gradient(111deg,#fffaf1 62%,transparent 62.2%),var(--menu-mark),#f8edff;
   border-top: 2px solid #ffefa0;
   box-shadow: 0 .7cqw #ab78ed, 0 1.6cqw #100822;
 }
-.sv-gift .sv-ticket { margin-top: -3.6cqh; position: relative; }
+.sv-gift .sv-ticket { position: relative; }
 .sv-ticket > small {
   font-size: max(13px,4.1cqw);
   font-weight: 900;
   color: #6530b4;
 }
 .sv-gift .sv-ticket div {
-  margin-top: .75cqh;
-  padding-top: 1.2cqh;
+  margin-top: .5cqh;
+  padding-top: .8cqh;
   border-top: 2px dashed #c2a7d5;
   display: flex;
   align-items: center;
@@ -486,7 +553,7 @@
   gap: 2cqw;
 }
 .sv-phrase {
-  font: 900 7.3cqw/1.3 var(--font);
+  font: 900 6.15cqw/1.3 var(--font);
   color: #2b114b;
   -webkit-user-select: all;
   user-select: all;
@@ -498,14 +565,14 @@
   font-size: max(13px, 4cqw);
   font-weight: 900;
   color: white;
-  width: 26cqw;
+  width: 22cqw;
 }
 .sv-gift-help {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 3.3cqw;
-  padding: 3cqh 0 2cqh;
+  padding: 2.5cqh 0 1.25cqh;
   font-size: max(12px, 3.8cqw);
   line-height: 1.65;
   text-align: left;
@@ -519,7 +586,10 @@
 #versus .sv-gift .sv-film-next { width: 66%; font-size: max(16px,5cqw); }
 @media (prefers-reduced-motion: no-preference) {
   .sv-gift-host { animation: sv-host .36s cubic-bezier(.14,.87,.43,1.22) both; }
-  .sv-gift-prize { animation: sv-stamp .32s .12s ease-out both; }
+  .sv-gift-scene h2 { animation: sv-stamp .34s ease-out both; }
+  .sv-gift-scene button, .sv-showpiece > div { animation: sv-dialogue .28s ease-out both; }
+  .sv-gift-scene .sv-gift-hose { animation-delay: .09s; }
+  .sv-gift-scene .sv-gift-tongs { animation-delay: .16s; }
   .sv-gift .sv-ticket { animation: sv-dialogue .2s .24s ease-out both; }
 }
 @keyframes sv-host { from { translate: 70% 28%; opacity: .3; } }

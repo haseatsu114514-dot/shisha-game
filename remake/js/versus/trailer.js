@@ -3,7 +3,10 @@ import { el } from "../core/util.js";
 import { cupPreview } from "../chapters/battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { RIVALS } from "./rules.js";
-import { VS_HOSE, VS_PHRASE } from "../core/versus-gift.js";
+import { VS_HOSE, VS_TONGS, VS_RIG, VS_PHRASE, VS_SET_NAME, VS_RAMUNE_ID } from "../core/versus-gift.js";
+import { RAMUNE } from "../core/ramune.js";
+import { rigPreview } from "../looks/vertical/rig-preview.js";
+import { tongPreview } from "../looks/vertical/tong-preview.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 
 const cuts = [
@@ -157,15 +160,59 @@ export function trailer(done, sound, canvas, timed) {
       forward.focus({ preventScroll: true });
     });
     const finish = button("film-next", "記念カードへ", done);
+    const extra = RAMUNE[VS_RAMUNE_ID];
+    const items = [
+      ["台", VS_RIG, rigPreview], ["ホース", VS_HOSE, hosePreview], ["トング", VS_TONGS, tongPreview],
+    ];
+    const displayItem = (index, zoom = false) => {
+      const [tool, skin, preview] = items[index];
+      const art = el("span", { html: preview(skin) });
+      const label = el("strong", [el("small", tool), skin.name]);
+      const cls = "sv-gift-" + skin.tool;
+      if (zoom) return el("div." + cls, [art, label]);
+      return el("button." + cls, { type: "button", "aria-label": tool + "「" + skin.name + "」を拡大",
+        onclick: e => inspect(index, e.currentTarget) }, [art, label]);
+    };
+    function inspect(index, trigger) {
+      sound("confirm");
+      const item = el("div.sv-showpiece", { "aria-live": "polite" }, [displayItem(index, true)]);
+      const close = button("film-next", "閉じる", () => {
+        player.replaceChildren(prize);
+        trigger.focus({ preventScroll: true });
+      });
+      function turn(step) {
+        index = (index + items.length + step) % items.length;
+        item.replaceChildren(displayItem(index, true));
+      }
+      const left = button("film-prev", "前", () => turn(-1));
+      const right = button("film-next", "次", () => turn(1));
+      const view = el("div.sv-inspect", { role: "group", "aria-label": VS_SET_NAME + "のスキン" }, [
+        el("h2", VS_SET_NAME), item, el("div.sv-film-nav", [left, close, right]),
+      ]);
+      view.onkeydown = event => {
+        event.stopPropagation();
+        if (event.repeat && ["Escape", "Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+          event.preventDefault();
+          return;
+        }
+        if (event.key === "ArrowLeft") left.click();
+        if (event.key === "ArrowRight") right.click();
+        if (event.key === "Escape") close.click();
+      };
+      player.replaceChildren(view);
+      close.focus({ preventScroll: true });
+    }
+
     const prize = el("div.sv-gift", [
       el("div.sv-gift-scene", [
         still("world/shop-tonari", "sv-gift-shop"),
-        el("h2", [el("small", "水煙VS"), "クリア特典"]),
+        el("h2", [el("small", "水煙VS　クリア限定"), el("strong", VS_SET_NAME), el("span", "スキンセット")]),
+        displayItem(0), displayItem(1), displayItem(2),
+        el("span.sv-magnify", "タップで拡大"),
+      ]),
+      el("div.sv-gift-extra", [
+        el("b", "＋"), el("img", { src: extra.image, alt: "" }), extra.name, el("small", "×1"),
         still("img/sprites/character_variants/new/pakki/chr_pakki_excited", "sv-gift-host"),
-        el("div.sv-gift-prize", [
-          el("span", { html: hosePreview(VS_HOSE) }),
-          el("strong", [el("small", "ホース限定色"), VS_HOSE.name]),
-        ]),
       ]),
       el("div.sv-ticket", [
         el("small", "本編で使えるあいことば"),

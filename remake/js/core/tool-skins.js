@@ -15,6 +15,26 @@ export const TOOL_SKINS = Object.freeze({
   koei: { id: "koei", name: "鋼影", tool: "hose", light: "#626d78", base: "#20262d", dark: "#090d12" },
 });
 
+// なる、あげは、みんと、アダム。台・ホース・トングに各店の色を一石ずつ入れる。
+const vsGems = Object.freeze(["#ffcf37", "#ff62b6", "#3cf4bc", "#ff5144"]);
+export const VS_RIG = Object.freeze({
+  id: "raimei", name: "雷鳴", tool: "rig", gems: vsGems,
+  light: "#ffefb5", base: "#7d3ec4", dark: "#201335",
+});
+export const VS_HOSE = Object.freeze({
+  id: "shiden", name: "紫電", tool: "hose", gems: vsGems,
+  light: "#efccff", base: "#8540d2", dark: "#221236",
+});
+export const VS_TONGS = Object.freeze({
+  id: "issen", name: "一閃", tool: "tongs", portrait: "gold", gems: vsGems,
+  light: "#fff6c5", base: "#eda943", dark: "#451764",
+});
+export const VS_SKINS = Object.freeze([VS_RIG, VS_HOSE, VS_TONGS]);
+
+// 水煙VSの記念色はあいことばでのみ解放。くじの景品・収集数には含めない。
+const toolColors = { ...TOOL_SKINS, [VS_HOSE.id]: VS_HOSE, [VS_TONGS.id]: VS_TONGS };
+const rigColors = { [VS_RIG.id]: VS_RIG };
+
 const mouthpieceNames = {
   lagoon: "潮のリボン",
   soda: "桃色ソーダ",
@@ -87,12 +107,13 @@ const allTips = { ...MOUTHPIECES };
 for (const pair of Object.values(BOND_MOUTHPIECES)) {
   for (const tip of pair) allTips[tip.id] = tip;
 }
-const allSkins = { ...TOOL_SKINS, ...allTips };
+const allSkins = { ...toolColors, ...rigColors, ...allTips };
 const knownSkin = id => typeof id === "string" && Object.hasOwn(allSkins, id);
 function skinsFor(tool) {
+  if (tool === "rig") return rigColors;
   if (tool === "hose" || tool === "tongs") {
     // 道具専用色（tool 持ち）はその道具のカタログにだけ入れる。
-    return Object.fromEntries(Object.entries(TOOL_SKINS).filter(([, skin]) => !skin.tool || skin.tool === tool));
+    return Object.fromEntries(Object.entries(toolColors).filter(([, skin]) => !skin.tool || skin.tool === tool));
   }
   return tool === "mouthpiece" ? allTips : null;
 }
