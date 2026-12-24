@@ -2704,7 +2704,7 @@
     },
     "prepare": {
       "title": "人形たちを迎える支度をする",
-      "hint": "宣言した客人の能力で判定。見立てが合えば、さらに＋4。",
+      "hint": "宣言した客人の能力で判定。見立てが合えば、さらに＋5。",
       "success": "trpg_doll_requiem_prepare_success",
       "mixed": "trpg_doll_requiem_prepare_mixed",
       "trouble": "trpg_doll_requiem_prepare_trouble",

@@ -2796,7 +2796,7 @@
     },
     "prepare": {
       "title": "ピコと一台を支度する",
-      "hint": "宣言した夜番の能力で判定。見立てが合えば、さらに＋4。",
+      "hint": "宣言した夜番の能力で判定。見立てが合えば、さらに＋5。",
       "success": "trpg_smoke_robot_prepare_success",
       "mixed": "trpg_smoke_robot_prepare_mixed",
       "trouble": "trpg_smoke_robot_prepare_trouble",
