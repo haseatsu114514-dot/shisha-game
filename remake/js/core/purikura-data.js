@@ -1,4 +1,4 @@
-import { PURIKURA_KEY_PANELS } from "./purikura-key-data.js";
+import { PURIKURA_KEY_PANELS, PURIKURA_FRAME_SPLITS } from "./purikura-key-data.js";
 // MELTY PUFF のプリクラの写真（PFC18・#3941）。画面を持たない定義だけを置く（撮影・ギャラリーが共通で読む）。
 // 撮るたびに、撮った相手の写真のうち、まだ撮っていないものから1枚（そろった後は同じ相手の写真からもう一度）。
 // with: "solo"（一人）／"ageha"（あげはと撮る）／居合わせた相手の id。
@@ -52,12 +52,6 @@ export const PURIKURA_PHOTOS = Object.freeze([
 /** ギャラリーの人物の札（core/gallery-catalog.js の CHAR_LABELS にある人だけ。ほかは「その他」） */
 export const PURIKURA_CHAR = Object.freeze({ minto: "minto", ageha: "ageha", tsumugi: "tsumugi", rio: "rio" });
 
-// 背景抜きの領域ではなく、原画の実際のコマ間で切る必要があるもの。
-const PURIKURA_FRAME_SPLITS = Object.freeze({
-  cg_purikura_ageha_gyarupi: 551, // 上の絵の末端は549px、白い仕切りの中で切る。
-  cg_purikura_ageha_half_heart: 561, // 540px付近にも透過があり、下の絵の開始と誤検出される。
-});
-
 /**
  * プリ機のグリーンバックで抜いた写真（VPO22・VPO24。asset_sources/purikura-greenback-20261128/。2026-11-28 オーナー
  * 「文字が入ってない版のそのプリにする／再生成してもいい／背景選んだりプリクラらしさも入れたい」）。落書きを消してコマの背景を抜いた絵と、
@@ -66,4 +60,5 @@ const PURIKURA_FRAME_SPLITS = Object.freeze({
  */
 export const purikuraKey = (cg) => (cg && Object.hasOwn(PURIKURA_KEY_PANELS, cg)
   ? { url: `img/cgs/purikura-key/${cg}.webp`, panels: PURIKURA_KEY_PANELS[cg],
+    fourPanel: cg === "cg_ryuji_purikura",
     splitY: PURIKURA_FRAME_SPLITS[cg] ?? PURIKURA_KEY_PANELS[cg][1]?.[1] } : null);
