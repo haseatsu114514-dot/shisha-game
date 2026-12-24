@@ -6,6 +6,7 @@ import { el, sleep } from "../core/util.js";
 import { showScreen } from "../core/ui.js";
 import { playBgm, stopBgm } from "../core/audio.js";
 import { config, saveConfig, state } from "../core/state.js";
+import { FLOOR_EXTRAS } from "../daily/floor-extras.js";
 
 import { STORY_BGM } from "../core/story-audio.js";
 import { imgFileUrl } from "../core/img-file.js";
@@ -198,6 +199,14 @@ function songCredits() {
 }
 
 function sections(reduced) {
+  // 掲載を希望した人のクレジット表記だけを使う。来店時の名前では補わない。
+  const names = Object.values(FLOOR_EXTRAS).map(({ credit }) => typeof credit === "string" ? credit.trim() : "").filter(Boolean);
+  const extras = [];
+  const perPage = reduced ? 6 : names.length;
+  for (let i = 0; i < names.length; i += perPage) {
+    extras.push(creditBlock("extras", "エキストラ協力", names.slice(i, i + perPage)));
+  }
+
   // 動き軽減時は曲名と作者を一緒に区切る。長い一覧を1枚にすると上下が見切れる。
   function pages(spec, children, count) {
     if (!reduced) return [el(spec, children)];
@@ -251,6 +260,7 @@ function sections(reduced) {
     // 第1〜4章の縦マップ（#4888・#4890・#4917）。https://x.ai/legal/brand-guidelines
     creditBlock("images", "街の地図など一部の画像", ["Created with Grok"]),
     ...pages("section.staff-roll-licenses", STAFF_LICENSES.map(text => el("p", { text })), 2),
+    ...extras,
     el("section.staff-roll-closing", [el("p", { text: STAFF_ROLL_CLOSING })]),
   ].filter(Boolean);
 }

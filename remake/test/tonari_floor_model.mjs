@@ -18,6 +18,7 @@ import { FAVORITE_FLAVORS } from "../js/core/awards-data.js";
 import { playFloorBot, bestMix, floorBotAction } from "./tonari_floor_bot.mjs";
 import { CHAT_COMMON, CHAT_TONARI, CHAT_MUKAI, CHAT_DUBAI, CHAT_STAFF, CHAT_SPEAKERS, VISITOR_CHATS } from "../js/daily/floor-chats.js";
 import { floorSmallTalk } from "../js/daily/floor-small-talk.js";
+import { FLOOR_EXTRAS } from "../js/daily/floor-extras.js";
 import { FLOOR_VENUES, floorVenueRules } from "../js/daily/floor-venues.js";
 import { OVERSEAS_HEROINES } from "../js/core/overseas-companion.js";
 import { MOB_ART, assignMobPortraits, mobPortrait } from "../previews/portrait-stage/mob-art.mjs";
@@ -234,8 +235,8 @@ test("同じ種なら同じ一晩。操作も経過も元の state を書き換�
     assert.deepEqual(Object.keys(g.order), ["wish", "quote"]);
     assert.ok(WISH_IDS.includes(g.order.wish) && g.order.quote.length <= 24 && !g.order.quote.endsWith("。"), g.order.quote);
     assert.ok(!labels.some((label) => g.order.quote.includes(label)), `名指ししない: ${g.order.quote}`);
-    const unusual = UNUSUAL_GUESTS[g.art];
-    if (unusual) assert.equal(g.order.quote, unusual.wants[g.order.wish]);
+    const profile = FLOOR_EXTRAS[g.extraId] ?? UNUSUAL_GUESTS[g.art];
+    if (profile) assert.equal(g.order.quote, profile.wants[g.order.wish]);
     else assert.ok(WISHES.find((w) => w.id === g.order.wish).say.includes(g.order.quote));
     seen.add(g.order.wish);
   }
@@ -263,7 +264,7 @@ test("縦画面の一般客は店ごとに30の顔があり、全種類に顔が
 
 test("同じ顔を引いた一般客は後から来た人だけ同じ客種の別の顔にする。退店しても会話の顔は固定", () => {
   const seen = {};
-  const start = createFloorNight({ seed: 3, level: 2, daytime: true, dusk: true, seenGuests: seen,
+  const start = createFloorNight({ seed: 3, level: 2, daytime: true, dusk: true, seenGuests: seen, extraGuestLimit: 0,
     venue: { id: "tonari", rules: { seatPick: "random", handSize: 4 } } });
   const s = floorTick(start, 12);
   assert.equal(s.night, "newcomers");
@@ -309,14 +310,48 @@ test("同じ客種の顔が尽きた時だけ同じ店の別の顔を使う。�
   assert.equal(portraits.size, 0);
 });
 
-test("顔の濃いモブは、慣れた営業で一人だけ普通の客に交ざる", () => {
+// 常連図鑑はセーブ枠をまたいで固定IDと名前を保存する。公開分を追加した時も、記録と注文に使えるか検査する。
+for (const [id, guest] of Object.entries(FLOOR_EXTRAS)) test(`国内の店番の登録内容 ${id}`, () => {
+  assert.match(id, /^extra_[a-z0-9_-]{1,65}$/);
+  assert.ok(guest.name.trim() && guest.name.length <= 40);
+  assert.ok(Object.keys(guest).every(key => ["approved", "name", "credit", "portrait", "wants", "lines", "favFlavors"].includes(key)));
+  assert.equal(guest.approved, true);
+  if (guest.credit != null) assert.ok(guest.credit.trim());
+  if (guest.portrait != null) assert.equal(typeof guest.portrait, "boolean");
+  for (const wish of WISH_IDS) {
+    const line = guest.wants[wish];
+    assert.ok(line.trim() && line.length <= 24 && !line.endsWith("。"), wish);
+    assert.ok(!Object.values(FLAVORS).some(f => line.includes(f.label)), wish);
+  }
+  assert.ok(guest.lines.best.trim() && guest.lines.bye.trim());
+  for (const flavor of guest.favFlavors) assert.ok(Object.hasOwn(FLAVORS, flavor), flavor);
+});
+
+test("変わった客と国内のエキストラは、慣れた営業で一人ずつ普通の客に交ざる", () => {
   for (const [venue, chapter] of [["tonari", 1], ["mukai", 3], ["dubai", 4]]) {
     const seen = new Set();
     let nightsWithUnusualGuest = 0;
+    let nightsWithExtra = 0;
     for (let seed = 1; seed <= 120; seed++) {
       const opts = { venue, chapter, seed, night: "usual" };
       const usual = createFloorNight({ ...opts, level: 1 });
       const varied = createFloorNight({ ...opts, level: 2 });
+      assert.ok(Object.values(usual.guests).every((g) => !g.extraId));
+      const extras = Object.values(varied.guests).filter((g) => g.extraId);
+      assert.ok(extras.length <= 1, venue);
+      for (const guest of extras) {
+        nightsWithExtra++;
+        const profile = FLOOR_EXTRAS[guest.extraId];
+        const base = usual.guests[guest.id];
+        assert.ok(guest.id !== "g1" && guest.id !== "g3" && !guest.pair && !guest.charId);
+        assert.deepEqual(guest, { ...base, extraId: guest.extraId, name: profile.name,
+          order: { ...base.order, quote: profile.wants[base.order.wish] } });
+        assert.equal(floorSmallTalk(varied, guest, "bye"), "");
+        for (const override of [{ chapter: 4 }, { venue: "dubai" }, { venue: "other" }, { extraGuestLimit: 1 }]) {
+          const excluded = createFloorNight({ ...opts, level: 2, ...override });
+          assert.ok(Object.values(excluded.guests).every((g) => !g.extraId));
+        }
+      }
       const rare = Object.values(varied.guests).filter((g) => UNUSUAL_GUESTS[g.art]);
       assert.ok(rare.length <= 1, venue);
       assert.deepEqual(varied.hand, usual.hand, "客の見た目でミックスが変わらない");
@@ -336,9 +371,11 @@ test("顔の濃いモブは、慣れた営業で一人だけ普通の客に交�
       );
     }
     assert.ok(nightsWithUnusualGuest >= 10 && nightsWithUnusualGuest <= 45, venue);
+    if (venue === "dubai" || !Object.keys(FLOOR_EXTRAS).length) assert.equal(nightsWithExtra, 0);
+    else assert.ok(nightsWithExtra > 0 && nightsWithExtra < 120, venue);
     assert.deepEqual([...seen].sort(), Object.keys(UNUSUAL_GUESTS).sort());
   }
-  assert.ok(Object.values(createFloorTutorial().guests).every((g) => !UNUSUAL_GUESTS[g.art]));
+  assert.ok(Object.values(createFloorTutorial().guests).every((g) => !g.extraId && !UNUSUAL_GUESTS[g.art]));
 });
 
 test("入りやすい店は短時間の一人客を足し、変わった客の上乗せは図鑑の空きだけ", () => {
@@ -1346,7 +1383,7 @@ test("昼から夜まで通しの店番（TFL62）: 営業の半ばで日が暮�
   for (const [id, g] of Object.entries(span.guests)) {
     const kind = GUESTS[g.kind];
     const regularName = Array.isArray(kind.name) ? kind.name[g.arrive >= span.dusk ? 1 : 0] : kind.name;
-    const name = UNUSUAL_GUESTS[g.art]?.name ?? regularName;
+    const name = FLOOR_EXTRAS[g.extraId]?.name ?? UNUSUAL_GUESTS[g.art]?.name ?? regularName;
     assert.equal(g.name, name, id);
     assert.deepEqual(g.order, day.guests[id].order);
   }

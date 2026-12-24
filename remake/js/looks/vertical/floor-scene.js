@@ -39,7 +39,7 @@ import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
 import { growthFloorPerks } from "../../core/growth-effects.js";
-import { MOB_ART, assignMobPortraits, floorGuestVisit, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
+import { MOB_ART, assignMobPortraits, floorGuestVisit, isFloorExtra, floorExtraImage, mobUrl, unusualMobUrl } from "../../../previews/portrait-stage/mob-art.mjs";
 
 
 const WISH = Object.fromEntries(WISHES.map((w) => [w.id, w]));
@@ -339,7 +339,8 @@ export class FloorScene {
     // 昼から夜まで通しの店（tonari・ドバイ）は、営業の半ばで日が暮れる。夜だけの店（mukai）は、はじめから夜
     const night = this.nightOnly();
     // rainy＝雨の日（雨の会話を出す。雨の営業は、それだけで雨の日）
-    const s = createFloorNight({ venue, seed, level: opts.level, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
+    // 出演者の席は通常の n 人から選び、評判が届かず保留になる追加枠には入れない。
+    const s = createFloorNight({ venue, seed, level: opts.level, extraGuestLimit: n, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
       rainy: !!main?.rainy, night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
     // 通常の n 人の次が評判の枠。千翠会長の追加客は別枠なので、評判が低くても来る。
     const ids = Object.keys(s.guests), extras = ids.slice(n, n + extra.length);
@@ -916,6 +917,7 @@ export class FloorScene {
    *  （営業の種・客の ID で選ぶので、同じ客はずっと同じ顔）。作り直した絵が無い種類は、本編の絵。 */
   guestImg(guest) {
     if (guest.charId) return `<img src="${this.guestFace(guest.charId)}" alt="">`;
+    if (isFloorExtra(this.venue.id, guest)) return `<img src="${this.kit.esc(floorExtraImage(guest.extraId))}" alt="">`;
     const key = guest.art || guest.kind;
     const unusual = unusualMobUrl(key);
     if (unusual) return `<img src="${unusual}" alt="">`;
