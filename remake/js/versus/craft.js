@@ -42,7 +42,7 @@ function coachFor(first, retry, final) {
     mix: lesson(mixTip, [
       ["shelf", first ? "まずは味ですッ！ 棚の葉を押すと1g入ります" : "棚の葉を押すと1g入る"],
       ["selected", first ? "＋と−で、合計12gにしてくださいね〜♪" : "＋と−で合計12gにしよう"],
-      ["summary", first ? "常連さんのひとことが、次の配合のヒントですよ〜♪" : mixTip],
+      ["summary", first ? "内訳を押すと葉を選べます。常連さんの一言もヒントですッ！" : mixTip],
     ]),
     pack: lesson(first ? "詰め方に迷ったら、ノーマルですッ！" : "詰め方で吸い心地が変わるぞ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],

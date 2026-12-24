@@ -246,6 +246,8 @@ export const mixView = {
             const count = el("b");
             const entry = el("button", { type: "button", hidden: true, "aria-pressed": "false",
               dataset: { test: "vt-mix-entry-" + id }, style: { "--leaf": color } }, [el("span", { text: name }), count]);
+            // 水煙VSは5種以上で内訳を棚と同じ絵に切り替える。読み上げ用の銘柄名は残す。
+            if (versus) entry.prepend(pack.cloneNode(true));
             const item = { id, families, tile, info, minus, plus, row, badge, amount: el("b"),
               entry, count, segment, limit: row.limit };
             entry.onclick = () => {
