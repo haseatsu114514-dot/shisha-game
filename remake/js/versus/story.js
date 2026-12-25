@@ -15,9 +15,9 @@ const scenes = {
   naru: {
     intro: [
       ["naru", "はじめ、勝負の前にサメちゃんの隣、ひと席空けてくれ", "smile"],
-      ["samechan", "ん？　わしは一人じゃぞ？", "surprise"],
-      ["naru", "右手の王様、こないだ尾びれぶつけてたろ"],
-      ["samechan", "うむ。今日は存分に振れるな", "ventriloquism"],
+      ["samechan", "うむ。右手の、コロちゃんの席じゃな", "smile"],
+      ["samechan", "余の席である。尾びれを振れる広さにせよ", "ventriloquism"],
+      ["samechan", "審査のほうは、ふたりで一票じゃぞ", "smile"],
       ["regular", "なるさん、私の好きな味も覚えてる？"],
       ["naru", "おう。いつもの甘いやつだろ？", "smile"],
       ["regular", "正解。……でも今日は、スーッとするのがいいな"],

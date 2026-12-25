@@ -32,12 +32,12 @@ const cuts = [
   },
   {
     id: "minto", backdrop: "world/shop-peppermint", shots: ["img/cgs/portrait/cg_minto_casual"],
-    lead: "待ち合わせに来たのは、私服のみんと。", title: "「……外だと、こういう感じなの。」",
+    lead: "待ち合わせに来たのは、私服のみんと。", title: "「……外だと、こういう感じなの」",
   },
   {
     id: "date", backdrop: "img/cgs/portrait/cg_bond_minto",
     panels: ["img/cgs/portrait/cg_ageha_lover_aan", "img/cgs/portrait/cg_samechan_lover_cinema", "img/cgs/portrait/cg_hiyori_lover_shoulder"],
-    lines: ["あーん", "……見るでない。", "肩、五分だけ貸して"],
+    lines: ["あーん", "……見るでない", "肩、五分だけ貸して"],
     lead: "映画館やカフェで、ふたりきりの時間を。", title: "仲のいい友達から、恋人にも。",
   },
   {
