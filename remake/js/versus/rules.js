@@ -279,10 +279,11 @@ export function judge(rival, progress, craft) {
       : winner === "hajime" ? (treat ? "treat" : value - around < need ? "swayed" : pleased ? "hit" : "win")
       : spoiled ? "spoiled" : pleased ? "hitLoss" : "lose";
     // 内訳には三つとも出す。出来は、好みも好物も全部合わせても届かない点なら×。好物に当たった票は、味の代わりに「好物」と明かす。
+    // 博士の合格点は満点より上なので、吸い感が合えば足りる点から◎にする。三つとも◎なら、必ず票が入る。
     const most = FEEL[0] + TASTE.best + treatOf(guest) + (isGift(guest) ? 0 : TREAT.around);
     const mark = (points, good, fair) => points >= good ? "◎" : points >= fair ? "△" : "×";
     const marks = [
-      ["出来", mark(work, need, need - most)],
+      ["出来", mark(work, Math.min(need, FINAL_LINE - FEEL[0]), need - most)],
       ["吸い感", mark(feel, FEEL[0], 0)],
       treat && taste >= 0 ? ["好物", "◎"] : ["味", mark(taste, 0, -8)],
     ];
