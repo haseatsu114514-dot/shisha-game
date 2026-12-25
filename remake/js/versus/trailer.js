@@ -148,6 +148,7 @@ function cardNotice(canvas, timed) {
 export function trailer(done, sound, canvas, timed) {
   let at = 0, nextFrame, cupReady = false, holdTimer, hitTimer;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  void document.fonts?.load('700 20px "Suien Reel"', "物語").catch(() => {}); // 前置きの一行目から明朝で出す
   // タイトルから直接カードを開いたときも、対戦に必要なスタイルだけを読み込む。
   withMinigameStyles("versus-cup", null, () => { cupReady = true; }, 12000)?.catch(() => {});
   const visual = el("div.sv-film", { "aria-hidden": "true", onclick: () => {

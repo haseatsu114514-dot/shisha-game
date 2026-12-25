@@ -521,12 +521,12 @@
     }
     & i:first-of-type {
       --face: url("../img/ui/character_intros/graphic/minto-vertical.webp");
-      --wall: url("../img/ui/character_intros/graphic/bg_minto.webp");
+      --wall: url("../img/ui/versus/wall-minto.webp");
       --when: 2.2s;
     }
     & i:nth-of-type(2) {
       --face: url("../img/ui/character_intros/graphic/naru.webp");
-      --wall: url("../img/ui/character_intros/graphic/bg_naru.webp");
+      --wall: url("../img/ui/versus/wall-naru.webp");
       --when: 7.7s;
     }
     & i:last-of-type {

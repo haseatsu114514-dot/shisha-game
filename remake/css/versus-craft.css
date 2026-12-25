@@ -1003,6 +1003,9 @@
   35% { stroke: #fffdf4; stroke-width: 4.4; }
 }
 
+/* 本文の書体に無い飾りは端末の書体で描く。書体の指定が残ると、無い字を探して全部入り（約720KB）を読みに行く。 */
+.vtc .vtc-cta::before, .vtc .vtc-cta::after, .dodge-slash .slash-lock { font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
+
 /* 吸い感の狙い（looks/vertical/craft/draw-wants.js）。目盛りの三つの区間に、その吸い感が好きな審査員を人の印で並べる。
    店主びいきの常連は薄くし、票を取りに行ける相手と見分ける。 */
 .vtc-wants { display: inline-flex; justify-content: center; gap: 1px; }
