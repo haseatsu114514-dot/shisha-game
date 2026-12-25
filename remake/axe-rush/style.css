@@ -1285,8 +1285,15 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle at var(--blue-x) var(--blue-y), transparent 5%, #073c5766 13%, #071328ae 53%, transparent 78%);
     animation: rush-call 1.1s both;
+    /* Dim the wood only; the square canvas is a little larger than the board (AXV05). */
+    &:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: inset(var(--edge));
+      background: radial-gradient(circle at var(--blue-x) var(--blue-y), transparent 5%, #073c5766 13%, #071328ae 53%, transparent 78%);
+    }
     svg { height: auto; }
     .pin {
       position: absolute;

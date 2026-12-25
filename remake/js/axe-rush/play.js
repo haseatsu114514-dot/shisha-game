@@ -244,7 +244,7 @@ export class Play {
   showCall(cue) {
     this.$(".game-callout")?.remove();
     this.sound.play("call");
-    announce(this.$(".board"), cue, this.board.position(this.target));
+    announce(this.$(".board"), cue, this.board.position(this.target), this.board.edge());
     this.callTimer = setTimeout(() => this.clearCall(), 1160);
   }
   declare(id) {

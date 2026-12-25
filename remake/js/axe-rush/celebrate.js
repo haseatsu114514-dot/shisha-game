@@ -143,13 +143,14 @@ export function celebrate(burst, shot, heat, reduced) {
 
 // The cue is anchored to the selected blue. Keep the lettering on the
 // opposite half of the board so the player can still tap that same spot.
-export function announce(board, cue, { left, top }) {
+export function announce(board, cue, { left, top }, edge) {
   const el = document.createElement("span");
   el.className = "declaration";
   el.dataset.killId = cue.target;
   el.setAttribute("aria-hidden", "true");
   el.style.setProperty("--blue-x", left + "%");
   el.style.setProperty("--blue-y", top + "%");
+  el.style.setProperty("--edge", edge);
   el.style.setProperty("--banner-y", top < 50 ? "63%" : "37%");
   el.innerHTML = `
     <svg class="pin" viewBox="-52 -52 104 104" fill="none">

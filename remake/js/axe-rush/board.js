@@ -297,6 +297,11 @@ export class Board {
   position({ x, y }) {
     return { left: 50 + (x * R * 100) / 390, top: 50 + (y * R * 100) / 390 };
   }
+  /** Where the lit wood ends inside the square canvas, as clip-path insets. */
+  edge() {
+    const { left, top } = this.position({ x: BOARD.right, y: BOARD.bottom });
+    return `${100 - top}% ${100 - left}%`;
+  }
   tappedKill(x, y) {
     const box = this.surface.getBoundingClientRect();
     // Keep a finger-sized tap area even with the lanes in view.
