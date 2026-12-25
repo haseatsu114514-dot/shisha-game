@@ -17,7 +17,7 @@ import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel } from "
 import { intro, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
-import { bgm } from "./bgm.js";
+import { bgm, initVersusBgm } from "./bgm.js";
 import { judgePanel } from "./introduction.js";
 import { showVersusJudges } from "../craft/judge-guide.js";
 
@@ -26,7 +26,8 @@ export const showJudges = rival => showVersusJudges(judgePanel(rival));
 export { prepareIntro, prepareChristmas } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
-export async function init() {
+export async function init(earlyAudio = null) {
+  initVersusBgm(earlyAudio);
   const [leaves, gear, blends, cast, manifest, broadcast] = await Promise.all(
     ["flavors", "equipment", "recipes", "characters", "manifest", "broadcast"].map(async name => {
       const base = ["manifest", "broadcast"].includes(name) ? "data/" : "../data/";
