@@ -334,7 +334,7 @@ html, body { overscroll-behavior: none; }
 .sv-backup { width: min(174cqw,168cqh); --crop: -2%; }
 .sv-rival[data-rival="naru"] .sv-portrait { --center: 52%; width: min(375cqw,290cqh); }
 .sv-rival[data-rival="ageha"] .sv-portrait { --crop: -16.4%; --center: 45%; width: min(320cqw,259cqh); }
-.sv-rival[data-rival="adam"] .sv-portrait { --center: 50%; width: min(374cqw,296cqh); }
+.sv-rival[data-rival="adam"] .sv-portrait { --center: 60%; width: min(374cqw,296cqh); }
 .sv-rival[data-rival="minto"] .sv-portrait { --crop: -6.6%; --center: 55%; }
 
 /* 低い画面では店名の高さを先に確保し、顔をその上に収める。 */
@@ -486,16 +486,13 @@ html, body { overscroll-behavior: none; }
   width: min(52cqw, 29cqh);
   height: min(61cqw, 28cqh, 53%);
   border: .8cqw solid #ffdf77;
-  background: #331553 var(--scene) center / cover;
+  background: var(--night);
   box-shadow: 0 0 0 .6cqw #a84b13, 0 0 0 1cqw #ffe7a2, 0 0 7cqw #ffbf4240, 0 0 12cqw #000;
 }
-.sv-final img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-.sv-final span {
+.sv-final .sv-face { background: #63d2ff; }
+.sv-final .sv-scene { object-position: 82% center; }
+.sv-final .sv-portrait { left: 50%; --crop: -2.2%; width: min(350cqw, 285cqh); transform: translate(-40%, var(--crop)); }
+.sv-final .sv-final-badge {
   position: absolute;
   top: -.8em;
   left: -9%;

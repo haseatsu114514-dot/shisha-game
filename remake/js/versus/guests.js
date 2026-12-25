@@ -3,11 +3,15 @@
 // feel＝吸い感の好み、taste＝属性の好き度、look＝よく見る工程と重み（1〜3）。
 // feel と taste は票にも審査員データにもこの値をそのまま使う。look は票にだけ効く隠しステータス。
 // 好みは本編の人物設定に合わせる（data/characters.json）。マキとサイは本編に味の設定が無く、水煙VSで決めた。
+import { characterArtStem } from "../core/portrait-resolver.js";
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 
 // 選択画面と記念カードは、会話でも見せる表情をそろえる。
-const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink" };
-export const selectionPortrait = id => `img/sprites/character_variants/new/handdrawn/${id}/chr_${id}_${expressions[id]}.webp`;
+const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink", dr_charcoal: "serious" };
+export const selectionPortrait = id => {
+  const stem = characterArtStem(id);
+  return `img/sprites/character_variants/new/handdrawn/${stem}/chr_${stem}_${expressions[id]}.webp`;
+};
 
 const visitors = {
   naru: [
@@ -22,6 +26,13 @@ const visitors = {
       intro: "はじめ、肩の力抜きな！ いつもどおりだよ！", face: "smile",
       win: "そうそう、その手首だよ！", lose: "あの手つき、うちでも投げてほしいねえ", draw: "どっちもいい腕してるねえ！",
       feel: "重い", taste: { fresh: "好き", sweet: "苦手" }, look: { holes: 3 },
+    },
+    {
+      id: "samechan", name: "サメちゃん", comment: "わしとコロちゃんで、一票じゃ",
+      intro: "今日はわしとコロちゃんで、一票じゃ", face: "smile",
+      win: "ホースを置いても、まだ香るのじゃ", lose: "なるの甘さ、王がホースを離さぬのじゃ",
+      draw: "わしとコロちゃんで、票が割れたのじゃ",
+      feel: "軽い", taste: { deep: "大好き", fresh: "苦手" }, look: { pull: 2 },
     },
   ],
   ageha: [
@@ -65,24 +76,17 @@ const visitors = {
       win: "二口目のほうが軽い。グッド", lose: "ミント、まだいる。しかも軽い", draw: "もう一口ずつ。両方だ",
       feel: "軽い", taste: { fruit: "大好き", fresh: "好き" }, look: { pull: 3 },
     },
+    {
+      id: "hiyori", name: "ひより", comment: "儚い女には、甘い果物が似合うと思わない？",
+      intro: "儚い女には、甘い果物が似合うと思わない？", face: "smile",
+      win: "消える前に、もうひと口。……ふた口", lose: "涼しい煙に、消えていきたい……なんてね",
+      draw: "どちらも選べない……儚い女のさだめ、だね",
+      feel: "普通", taste: { fruit: "大好き", deep: "好き" }, look: { quality: 2 },
+    },
   ],
 };
 
-// 会話に出てくる店の客も、四人目の審査員として一票を持つ。
-const residents = {
-  naru: {
-    id: "samechan", name: "サメちゃん", comment: "わしとコロちゃんで、一票じゃ", face: "smile",
-    win: "ホースを置いても、まだ香るのじゃ", lose: "なるの甘さ、王がホースを離さぬのじゃ",
-    draw: "わしとコロちゃんで、票が割れたのじゃ",
-    feel: "軽い", taste: { deep: "大好き", fresh: "苦手" }, look: { pull: 2 },
-  },
-  minto: {
-    id: "hiyori", name: "ひより", comment: "儚い女には、甘い果物が似合うと思わない？", face: "smile",
-    win: "消える前に、もうひと口。……ふた口", lose: "涼しい煙に、消えていきたい……なんてね",
-    draw: "どちらも選べない……儚い女のさだめ、だね",
-    feel: "普通", taste: { fruit: "大好き", deep: "好き" }, look: { quality: 2 },
-  },
-};
+const residents = {};
 
 const seated = guest => ({ ...guest, visitor: true, flavor: null });
 export const visitingJudge = (shop, clears) =>
