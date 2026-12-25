@@ -264,13 +264,14 @@
 
 /* 対戦と仕込みの実画面を、メニューと同じ紫の奥に沈める。 */
 #versus .sv-play {
-  --start: max(10.3cqh, calc(var(--foot) + 50px));
+  --start: calc(var(--foot) + max(50px, 6.4cqh));
   --stage: calc(100% - var(--start) - 9cqh);
   --mark-top: max(2.2cqh, env(safe-area-inset-top));
   --mark-width: min(98cqw, 49cqh);
   background: linear-gradient(135deg, #53229c 5%, #914cf4 41%, #7d38c0 59%, #432166 87%);
   isolation: isolate;
 }
+#versus:has(.sv-full[hidden]) .sv-play { --start: calc(var(--sv-notes-reserve) + 12px); }
 .sv-play::before, .sv-play::after { content: none; }
 .sv-play .sv-display { inset: 0; }
 .sv-play .sv-catch { display: none; }
