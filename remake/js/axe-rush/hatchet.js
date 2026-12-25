@@ -3,13 +3,15 @@
 const rad = Math.PI / 180;
 const lens = 540;
 const hub = [0, 16, -30];
-const side = -1.12;
+const side = -.6;
+// Seen from behind a rival, the edge leads into the lane.
+const away = .5;
 export const gripPose = { x: 155, y: 216, angle: -.26, size: 360 };
 
 // Side view at the point where the fingers cross the handle. The same
 // vertex indices, colours and size ratios are used in all three views.
-function gripSpace([x, y, z]) {
-  const cos = Math.cos(side), sin = Math.sin(side);
+function gripSpace([x, y, z], yaw = side) {
+  const cos = Math.cos(yaw), sin = Math.sin(yaw);
   return [x * cos + (z + 38) * sin, y - 66, (z + 38) * cos - x * sin];
 }
 function closeUp(x, y, depth) {
@@ -21,6 +23,9 @@ function closeUp(x, y, depth) {
 export function inHand(vertex) {
   return closeUp(...gripSpace(vertex));
 }
+
+// The title shows the whole silhouette instead of a throwing grip.
+export const inProfile = vertex => closeUp(...gripSpace(vertex, -1.12));
 
 // Map the hand's local origin and rotation onto the flight canvas just once
 // at release. This also covers the smaller lesson view and partial swipes.
@@ -54,7 +59,7 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
   const rest = shot.stuck ? -0.065 + residual * 0.31 : residual;
   const pitch = rest + (shot.rotation * rad + residual - rest) * u + recoil * 0.085 - fall * 1.85;
   const finalYaw = Math.atan(x / lens) - .41;
-  const rotate = rotation(pitch, side * u + finalYaw * travel + recoil * .055);
+  const rotate = rotation(pitch, (opponent ? away : side) * u + finalYaw * travel + recoil * .055);
 
   // Tumble around the centre of mass in flight. At impact the pivot becomes
   // the strike itself, even for glancing hits and during the final oscillation.
@@ -92,7 +97,7 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
     const scale = lens / (lens + z);
     const p = { x: (dx + a) * scale, y: (dy + b) * scale, z };
     if (near) {
-      const { x: vx, y: vy } = inHand(vertex);
+      const { x: vx, y: vy } = closeUp(...gripSpace(vertex, away));
       p.x += (camera.a * vx + camera.c * vy + camera.e - p.x) * near;
       p.y += (camera.b * vx + camera.d * vy + camera.f - p.y) * near;
     }

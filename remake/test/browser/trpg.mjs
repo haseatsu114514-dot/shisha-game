@@ -118,16 +118,16 @@ async function finish(page, choices) {
   await hit(page, '[data-test="trpg-serve-open"]');
   await checkRoll(page, { support: "tsumugi" });
 }
-// 劇場の中の「スキルを使う？」: 仲間の顔と技、「＋7 · 連携札1枚」、見込みは「成功 約A% → B%」（使わない時 → 使った時）、「使わずに振る（約A%）」。
+// 劇場の中の「スキルを使う？」: 仲間の顔と技、「＋7 · 連携札1枚」、見込みは「成功＋ひと手間 約A% → B%」（使わない時 → 使った時）、「使わずに振る（約A%）」。
 const aidChoice = page => async kind => {
   if (kind !== "aid") return;
   assert.equal((await page.locator(".trpg-rs-choose-prompt").innerText()).trim(), "スキルを使う？");
   const card = page.locator('[data-test="trpg-show-support"]');
-  const odds = await card.locator(".trpg-rs-pick-odds").innerText(), [, plain, aided] = /^成功 約(\d+)(?:〜\d+)?% → (\d+)/.exec(odds) || [];
+  const odds = await card.locator(".trpg-rs-pick-odds").innerText(), [, plain, aided] = /^成功＋ひと手間 約(\d+)(?:〜\d+)?% → (\d+)/.exec(odds) || [];
   assert(plain && Number(aided) > Number(plain), "The aid raises the odds: " + odds);
   assert.match(await card.innerText(), /SKILL[\s\S]*の「[^」]+」[\s\S]*＋7 · 連携札1枚/);
   assert.equal(await card.locator(".trpg-rs-pick-face img").count(), 1, "The companion's face is on the card");
-  assert.equal((await page.locator('[data-test="trpg-show-nosupport"]').innerText()).replace(/\s+/g, ""), "使わずに振る（約" + odds.split(" → ")[0].replace("成功 約", "") + "）");
+  assert.equal((await page.locator('[data-test="trpg-show-nosupport"]').innerText()).replace(/\s+/g, ""), "使わずに振る（約" + odds.split(" → ")[0].replace("成功＋ひと手間 約", "") + "）");
 };
 async function fits(page) {
   const clips = await page.locator("button:not([hidden]), .trpg-speech p, .trpg-spot span, .trpg-object-label, .trpg-object-detail").evaluateAll(nodes => {
@@ -339,8 +339,8 @@ try {
       const hostBounds = await host.boundingBox(), choices = await page.locator(".trpg-hypothesis-stage .trpg-choice-cards").boundingBox();
       assert(hostBounds.y + hostBounds.height <= choices.y, "The portrait leaves all three cards unobstructed");
       const look = page.locator('[data-test="trpg-search"]');
-      assert.equal(await look.textContent(), "じっくり調べる観察 ＋3 · 1回 · 成功 約29%", "The search card shows its own observation roll, without momentum or aid");
-      assert.match(await look.getAttribute("aria-label"), /フィンの観察で判定。一度だけ。成功 約\d+%で違う見立てが2つ、ひと手間 約\d+%で1つ分かる/);
+      assert.equal(await look.textContent(), "じっくり調べる観察 ＋3 · 1回 · 成功＋ひと手間 約74%", "The search card shows its own observation roll, without momentum or aid");
+      assert.match(await look.getAttribute("aria-label"), /フィンの観察で判定。一度だけ。成功＋ひと手間 約\d+%。成功 約\d+%で違う見立てが2つ、ひと手間 約\d+%で1つ分かる/);
       assert(await inStage('[data-test="trpg-search"]'), "The card stays on the stage");
       await hit(page, '[data-test="trpg-search"]');
       const found = (await snap()).search;

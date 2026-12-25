@@ -448,7 +448,7 @@ await suite("portrait-games", async check => {
     await vis('[data-test="trpg-roll"]').tap();
     const support = vis('[data-test="trpg-show-support"]');
     await support.waitFor({ timeout: 10000 });
-    assert.match(await support.innerText(), /成功 約\d+%.*→.*\d+%/s, "the card shows the odds without and with the aid");
+    assert.match(await support.innerText(), /成功＋ひと手間 約\d+%.*→.*\d+%/s, "the card shows the odds without and with the aid");
     assert.equal((await page.locator(".trpg-rs-choose-prompt").innerText()).trim(), "スキルを使う？");
     assert.doesNotMatch(await page.locator(".trpg-roll-show").innerText(), /切り札/, "the show says スキル, not 切り札");
     await boxesInside(page, ['[data-test="trpg-show-support"]', '[data-test="trpg-show-nosupport"]'], { tap: 44 });

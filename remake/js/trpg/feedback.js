@@ -43,11 +43,20 @@ export function checkForecast(scenario, state, kind, { support = false, approach
   };
 }
 
-/** 宣言する時点の成功率。見立てで変わる卓だけ、的中した場合の数字も並べる。 */
+/** 画面に大きく出す見込み（TRF45）: 帯の金（成功）と緑（ひと手間）を足した数字。帯の長さと同じ足し方にする。 */
+export const CHANCE_LABEL = "成功＋ひと手間";
+export const passChance = odds => Math.min(100, odds.success + odds.mixed);
+/** 見立てで変わる判定は「約A〜B%」。見立ての正誤は振るまで分からないので、外れた時と合った時の両方を並べる。 */
+export function chanceRange({ odds, bestOdds, potentialBonus }) {
+  const low = passChance(odds), high = passChance(bestOdds);
+  return Math.min(low, high) + (potentialBonus ? "〜" + Math.max(low, high) : "") + "%";
+}
+
+/** 宣言する時点の見込み。見立てで変わる卓だけ、的中した場合の数字も並べる。 */
 export function declarationChanceLabels({ odds, bestOdds, potentialBonus }) {
   return {
-    success: "成功 約" + odds.success + "%",
-    insight: potentialBonus ? "的中時 約" + bestOdds.success + "%" : null,
+    success: CHANCE_LABEL + " 約" + passChance(odds) + "%",
+    insight: potentialBonus ? "的中時 約" + passChance(bestOdds) + "%" : null,
   };
 }
 
