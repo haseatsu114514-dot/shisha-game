@@ -97,7 +97,7 @@ const scenes = {
   },
   dr_charcoal: {
     intro: [
-      ["dr_charcoal", "やあ、逢縁くん。四人ぶんの勝負、全部見せてもらったよ", "smile"],
+      ["dr_charcoal", "やあ、はじめくん。四人ぶんの勝負、全部見せてもらったよ", "smile"],
       ["naru", "俺らも見に来たぜ。票は、甘くねえからな", "serious"],
       ["ageha", "うちのときの味、覚えてるよね？", "smile"],
       ["minto", "みんとが先でしょ♡", "wink"],
@@ -106,7 +106,7 @@ const scenes = {
       ["dr_charcoal", "ちなみに、その道具。それ作ったの、俺だもん"],
     ],
     win: [
-      ["dr_charcoal", "私の負けだ。いい熱だったよ、逢縁くん", "smile"],
+      ["dr_charcoal", "私の負けだ。いい熱だったよ、はじめくん", "smile"],
       ["dr_charcoal", "今の一台、もう一度最初から測らせてくれないか", "serious"],
       ["hajime", "今日はもう、閉店です"],
     ],
