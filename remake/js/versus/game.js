@@ -44,7 +44,7 @@ export async function init() {
   await setActive(true);
 }
 
-export async function fight(rival, progress, retry, sound) {
+export async function fight(rival, progress, retry, sound, onPause) {
   unlockAudio({ warm: false });
   const first = progress.xp === 0;
   const learning = !progress.defeated.length;
@@ -52,8 +52,9 @@ export async function fight(rival, progress, retry, sound) {
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
   if (!retry) await intro(rival, { first });
   await playDuel(rival.id);
-  const equipment = await chooseEquipment(rival, first, sound);
+  const equipment = await chooseEquipment(rival, first, sound, onPause);
   const craft = await runVersusCraft({
+    rival, sound, onPause,
     equipment, assistLevel: assistLevel(progress),
     flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
     final: rival.id === FINAL.id,

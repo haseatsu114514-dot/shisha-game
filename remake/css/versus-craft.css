@@ -1013,3 +1013,106 @@
 @keyframes sv-foil-finish {
   35% { stroke: #fffdf4; stroke-width: 4.4; }
 }
+
+/* 作りパート中に審査員の好みを一時停止つきで開くボタン。工程バーのすぐ下に置き、右上のランク・温度計と被らない。 */
+.vt-shell > .sv-judges-peek {
+  position: absolute;
+  z-index: 9;
+  left: max(var(--u), env(safe-area-inset-left, 0px));
+  top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 4.05 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(.42 * var(--u));
+  height: max(29px, calc(3.15 * var(--u)));
+  padding: 0 calc(1.05 * var(--u)) 0 calc(.8 * var(--u));
+  border: 1.5px solid #ffe477;
+  border-radius: 4px 12px 12px 4px;
+  background: linear-gradient(105deg, #2d164df2, #180b2be8);
+  color: #fff9ea;
+  font: 900 max(12px, calc(1.36 * var(--u)))/1 var(--font);
+  letter-spacing: .04em;
+  box-shadow: 0 2px 8px #070312b8, inset 0 1px #fff4c445;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.vt-shell > .sv-judges-peek::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+.vt-shell > .sv-judges-peek:focus-visible { outline: 2px solid #ffe477; outline-offset: 2px; }
+.vt-shell > .sv-judges-peek:active { filter: brightness(1.2); }
+.sv-peek-icon {
+  display: grid;
+  place-items: center;
+  width: max(15px, calc(1.85 * var(--u)));
+  height: max(15px, calc(1.85 * var(--u)));
+  color: #ffe477;
+}
+.sv-peek-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 作業外・初回スポットライト・カウントダウン・結果表示中は隠して誤操作を防ぐ。 */
+.vt-shell:not([data-scene="craft"]) > .sv-judges-peek,
+.vt-shell:has(.vtc:not([data-step])) > .sv-judges-peek,
+.vt-shell:has(.vtc[data-tut="on"]) > .sv-judges-peek,
+.vt-shell:has(.vtc[data-result="on"]) > .sv-judges-peek,
+.vt-shell:has(.vtc[data-verdict="on"]) > .sv-judges-peek,
+.vt-shell:has(.vtc > .vtc-count:not([hidden])) > .sv-judges-peek {
+  display: none;
+}
+/* 詰め方・穴あけは工程バーが少し高いので下端を合わせる。 */
+.vt-shell:has(.vtc:is([data-step="pack"], [data-step="holes"])) > .sv-judges-peek {
+  top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + max(26px, 3.6 * var(--u)) + .55 * var(--u));
+}
+/* 吸い出しは左の「葉の持ち」の上に収める。 */
+.vt-shell:has(.vtc[data-step="pull"]) > .sv-judges-peek {
+  top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 3.85 * var(--u));
+  height: max(27px, calc(2.9 * var(--u)));
+}
+/* 雑念回避は上部を状態バーが使うため、操作切替と「？」の間の同じ段に並べる。 */
+.vt-shell:has(.vtc[data-step="dodge"]) > .sv-judges-peek {
+  --cp-std: calc(30 * var(--u));
+  --low: calc(1.6 * var(--u));
+  --action-size: min(10.5 * var(--u), var(--cp-std) * .39);
+  --dodge-end: calc(var(--safe-b) + var(--low) + 2 * var(--action-size) + 5.8 * var(--u));
+  top: auto;
+  left: auto;
+  right: calc(max(38px, 4.8 * var(--u)) + 2.1 * var(--u));
+  bottom: calc(var(--dodge-end) - 4.7 * var(--u));
+  height: calc(4.2 * var(--u));
+  border-radius: .48em;
+}
+@container vtshell (min-aspect-ratio: 39 / 80) {
+  .vt-shell:has(.vtc[data-step="dodge"]) > .sv-judges-peek {
+    --cp-std: calc(26.6 * var(--u));
+    --low: calc(1.2 * var(--u));
+  }
+}
+@container vtshell (min-aspect-ratio: 39 / 71) {
+  .vt-shell:has(.vtc[data-step="dodge"]) > .sv-judges-peek {
+    --cp-std: calc(24 * var(--u));
+    --low: calc(1 * var(--u));
+  }
+}
+/* 短い画面の蒸らし時間（左に早見列）と穴あけ（左に吸い感）では工程バーの右隣へ退避。 */
+@container vtshell (height < 540px) {
+  .vt-shell:has(.vtc[data-step="timer"]) > .sv-judges-peek {
+    top: max(var(--u), env(safe-area-inset-top, 0px));
+    left: calc(max(var(--u), env(safe-area-inset-left, 0px)) + max(144px, 19 * var(--u)) + .8 * var(--u));
+    height: calc(3.4 * var(--u));
+  }
+}
+@container vtshell (aspect-ratio > .69) {
+  .vt-shell:has(.vtc[data-step="holes"]) > .sv-judges-peek {
+    top: max(var(--u), env(safe-area-inset-top, 0px));
+    left: calc(max(var(--u), env(safe-area-inset-left, 0px)) + min(calc(19 * var(--u)), 44%) + .8 * var(--u));
+    height: max(26px, calc(3.6 * var(--u)));
+  }
+}

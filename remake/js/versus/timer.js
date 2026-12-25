@@ -10,12 +10,24 @@ export function formatPlayTime(ms) {
 }
 
 export function createPlayTimer(current, page = window) {
-  let playing = false, since = null;
+  let playing = false, since = null, held = false;
   // 保存できなかった間は、端末に最後に残った進行を照合の起点にする。
   let unsavedBase = null;
   const now = () => Math.floor(page.performance.now());
   function resume() {
-    if (playing && since === null && !page.document.hidden && sync()) since = now();
+    if (playing && !held && since === null && !page.document.hidden && sync()) since = now();
+  }
+  function setPaused(paused) {
+    const next = !!paused;
+    if (held === next) return;
+    if (next) {
+      checkpoint();
+      since = null;
+      held = true;
+    } else {
+      held = false;
+      resume();
+    }
   }
   function start() {
     const progress = current();
@@ -79,5 +91,5 @@ export function createPlayTimer(current, page = window) {
   page.document.addEventListener("visibilitychange", () => page.document.hidden ? pause() : resume());
   page.addEventListener("pagehide", pause);
   page.addEventListener("pageshow", resume);
-  return { start, checkpoint, sync, save };
+  return { start, checkpoint, sync, save, setPaused };
 }

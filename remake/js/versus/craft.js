@@ -9,6 +9,7 @@ import { computeShisha, rivalCraftScore } from "../craft/score.js";
 import { DEFAULT_HOLE_TEMPLATE } from "../craft/holes_templates.js";
 import { evaluationOf } from "../craft/feedback.js";
 import { heatPreference } from "../craft/temperature-model.js";
+import { mountCraftJudgesPeek } from "./judges.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
 export function retryTip(cs) {
@@ -121,7 +122,7 @@ function coachFor(first, retry, final) {
   return { lessonCoach, lessonHelp };
 }
 
-export async function runVersusCraft({ flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0 }) {
+export async function runVersusCraft({ rival, sound, onPause, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0 }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -137,6 +138,7 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, final = f
     orderFlavorIds: [...flavorIds],
     ...coachFor(first, retry, final),
   });
+  const unmountPeek = rival ? mountCraftJudgesPeek(rival, { sound, onPause }) : null;
   try {
     if (!await makeToServing(cs)) throw new Error("Versus craft interrupted");
     return {
@@ -144,6 +146,7 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, final = f
       score: rivalCraftScore(cs, cs.failed ? null : computeShisha(cs), [cs.steam, cs.pull]),
     };
   } finally {
+    unmountPeek?.();
     retireScreen();
   }
 }

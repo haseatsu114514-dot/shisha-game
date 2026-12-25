@@ -4,7 +4,8 @@ import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
-import { judgePortrait, selectionPortrait } from "./guests.js";
+import { selectionPortrait } from "./guests.js";
+import { defaultJudgeSeat, judgeEntries } from "./judges.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, assistLevel, SSS_SCORE } from "./rules.js";
 
@@ -147,28 +148,36 @@ function choose(withTrailer = false) {
       el(progress.defeated.includes(rival.id) ? "i.done" : "i"))),
   ]);
   const hint = el("div.sv-hint");
+  const judgeStrip = el("div.sv-judge-strip", { role: "group", "aria-label": "審査員の好み" });
   const comment = el("button.sv-comment", { type: "button", onclick: nextComment });
-  let index = 0;
-  function speak() {
-    // 最初にゲストを出し、常連ふたりの話に一つだけヒントを混ぜる。
-    const seat = (index + 1) % selected.judges.length;
-    const guest = selected.judges[seat];
-    const faces = cards.get(selected.id).guests;
-    if (!faces.has(guest.id)) faces.set(guest.id, preload(judgePortrait(guest), guest.visitor ? "sv-guest" : "vs-regular"));
+  const judgePanel = el("div.sv-judge-panel", [judgeStrip, comment]);
+  let seat = 0;
+  let currentEntries = [];
+  function showJudge(nextSeat) {
+    if (!currentEntries.length) return;
+    seat = ((nextSeat % currentEntries.length) + currentEntries.length) % currentEntries.length;
+    const entry = currentEntries[seat];
+    for (const chip of judgeStrip.children) {
+      chip.setAttribute("aria-pressed", String(Number(chip.dataset.seat) === seat));
+    }
+    comment.dataset.seat = String(seat);
+    comment.style.setProperty("--judge-color", entry.color);
     comment.replaceChildren(
-      el("span.sv-icon", [faces.get(guest.id)]),
-      el("small", [el("b", guest.visitor ? "ゲスト" : "常連"), guest.name]),
-      el("span.sv-dots", { "aria-hidden": "true" }, selected.judges.map((_, i) => el(i === index ? "i.now" : "i"))),
-      el("span.sv-line", guest.comment),
+      el("small", [el("b", entry.role), entry.name]),
+      el("span.sv-next-judge", { "aria-hidden": "true", text: "次へ" }),
+      el("span.sv-line", entry.comment),
     );
-    comment.setAttribute("aria-label", guest.name + "「" + guest.comment + "」 次の審査員の話を聞く");
-    index = (index + 1) % selected.judges.length;
+    comment.setAttribute("aria-label",
+      entry.name + "（" + entry.preference + "）「" + entry.comment + "」 次の審査員の話を聞く");
   }
-  function nextComment() {
+  function pickJudge(nextSeat) {
     // 手で読み始めたら、別の店に移るまで自動では送らない。
     clearInterval(chatterTimer);
     sound("cursor");
-    speak();
+    showJudge(nextSeat);
+  }
+  function nextComment() {
+    pickJudge(seat + 1);
   }
   const go = el("button.vt-a.hot", {
     type: "button", "aria-label": "勝負する", onclick: () => battle(selected),
@@ -203,23 +212,51 @@ function choose(withTrailer = false) {
     menu.dataset.selected = rival.id;
     go.setAttribute("aria-label", rival.name + "と勝負する");
     for (const button of grid.children) button.setAttribute("aria-pressed", String(button.dataset.rival === rival.id));
+    currentEntries = judgeEntries(rival);
     if (final) {
-      hint.replaceChildren(el("p", rival.hint), el("strong.sv-judges", [
-        "審査員", ...rival.judges.map(({ id, name }) => el("span", [
-          el("img", { src: `img/ui/face_icons/new/face_${id}.webp`, alt: name }),
-        ])),
-      ]));
+      hint.replaceChildren(
+        el("p.sv-final-hint", rival.hint),
+        el("div.sv-final-judges", [
+          el("span.sv-judges-title", "審査員"),
+          el("div.sv-judge-strip.is-final-judges", currentEntries.map(entry =>
+            el("div.sv-judge-chip.is-owner", { style: { "--judge-color": entry.color } }, [
+              el("span.sv-icon", [el("img", { src: entry.portrait, alt: "", class: "sv-guest" })]),
+              el("b.sv-owner-name", entry.name),
+              el("small.sv-judge-pref", entry.preference),
+            ]))),
+        ]),
+      );
       return;
     }
-    index = 0;
-    speak();
+    const faces = cards.get(rival.id).guests;
+    judgeStrip.replaceChildren(...currentEntries.map((entry, i) => {
+      if (!faces.has(entry.id)) faces.set(entry.id, preload(entry.portrait, entry.silhouette ? "vs-regular" : "sv-guest"));
+      return el("button.sv-judge-chip", {
+        type: "button",
+        dataset: { seat: String(i), role: entry.visitor ? "guest" : "regular" },
+        style: { "--judge-color": entry.color },
+        "aria-pressed": "false",
+        "aria-label": [entry.role, entry.name, entry.preference].filter(Boolean).join(" "),
+        onclick: () => pickJudge(i),
+      }, [
+        el("span.sv-judge-who", [
+          el("span.sv-icon", [faces.get(entry.id)]),
+          el("span.sv-judge-tag", [
+            el("b", entry.role),
+            entry.visitor && el("small", entry.name),
+          ]),
+        ]),
+        el("strong.sv-judge-pref", entry.preference),
+      ]);
+    }));
+    showJudge(defaultJudgeSeat(rival));
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       chatterTimer = setInterval(() => {
-        if (!document.hidden && document.activeElement !== comment) speak();
+        if (!document.hidden && !judgePanel.contains(document.activeElement)) showJudge(seat + 1);
       }, 4500);
     }
     const box = el("span.sv-box", { "aria-hidden": "true" });
-    hint.replaceChildren(comment,
+    hint.replaceChildren(judgePanel,
       el("strong.sv-reward", [
         box, el("span", [el("i", "勝利報酬"), rival.name + "の得意な味"]),
         el("b", FLAVORS[rival.reward]),
@@ -310,7 +347,7 @@ async function battle(rival, retry = false) {
     const [game] = await Promise.all([pending, opening]).finally(() => clearTimeout(wait));
     root.hidden = true;
     const first = progress.xp === 0;
-    const match = await game.fight(rival, progress, retry, sound);
+    const match = await game.fight(rival, progress, retry, sound, timer.setPaused);
     const prev = progress.xp;
     const next = completeMatch(progress, rival, match.won, match.mix);
     const saved = await timer.save(next);

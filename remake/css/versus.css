@@ -515,18 +515,149 @@
   display: grid;
   align-items: center;
   gap: .65cqh;
-  font-size: max(14px,4cqw);
+  font-size: max(13px,3.6cqw);
 }
+/* 審査員3人の好みを横並びで見せ、選んだ1人の一言を下段に出す。 */
+.sv-judge-panel {
+  display: grid;
+  gap: 0;
+  box-shadow: .8cqw .95cqw var(--night);
+}
+.sv-judge-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8cqw;
+  padding: 1.1cqw 1.1cqw 0;
+  background: #22103b;
+}
+#versus .sv-judge-chip {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: .65cqw;
+  align-items: center;
+  padding: 1.25cqw 1.2cqw 1.4cqw;
+  text-align: left;
+  background: #331a57;
+  color: var(--paper);
+  border-top: .65cqw solid var(--judge-color, var(--yellow));
+  border-inline: 1px solid #ffffff24;
+  transition: background .14s ease-out, color .14s ease-out;
+}
+#versus .sv-judge-chip[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--night);
+  border-inline-color: var(--paper);
+}
+#versus .sv-judge-chip[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -.7cqw;
+  width: 2.2cqw;
+  height: 1.2cqw;
+  translate: -50% 0;
+  background: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  z-index: 1;
+}
+.sv-judge-who {
+  display: flex;
+  align-items: center;
+  gap: 1.1cqw;
+  min-width: 0;
+}
+.sv-judge-chip .sv-icon {
+  grid-row: auto;
+  flex: none;
+  width: max(22px, 6.4cqw);
+  height: max(22px, 6.4cqw);
+  border: 1.5px solid var(--judge-color, #dfd2ff);
+  background: var(--menu-mark), #e8dcff;
+}
+.sv-judge-tag {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+.sv-judge-tag b {
+  justify-self: start;
+  padding: .08em .45em;
+  font-size: max(10px, 2.65cqw);
+  font-weight: 900;
+  color: var(--night);
+  background: var(--judge-color, var(--yellow));
+  clip-path: var(--menu-cut);
+  white-space: nowrap;
+}
+.sv-judge-tag small {
+  margin-top: .16em;
+  font-size: max(10px, 2.7cqw);
+  font-weight: 800;
+  color: #f3e9ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sv-judge-chip[aria-pressed="true"] .sv-judge-tag small { color: #51258e; }
+.sv-judge-chip .sv-judge-pref {
+  display: block;
+  font-size: max(11.5px, 3.15cqw);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  color: #fff8de;
+  text-wrap: balance;
+}
+.sv-judge-chip[aria-pressed="true"] .sv-judge-pref { color: var(--night); }
+
+/* 決勝（博士戦）は店主4人の顔・名前・店名を並べる。 */
+.sv-final-hint { font-size: max(13px, 3.6cqw); text-wrap: balance; }
+.sv-final-judges { display: grid; gap: .6cqh; }
+.sv-judges-title {
+  justify-self: center;
+  padding: .1em .9em;
+  font-size: max(11px, 3cqw);
+  font-weight: 900;
+  letter-spacing: .08em;
+  color: var(--night);
+  background: var(--yellow);
+  clip-path: var(--menu-cut);
+}
+.sv-judge-strip.is-final-judges {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 1.1cqw;
+  box-shadow: .6cqw .75cqw var(--night);
+}
+.sv-judge-chip.is-owner {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: .5cqw;
+  padding: 1.2cqw .7cqw;
+  background: #331a57;
+  color: var(--paper);
+  border-top: .65cqw solid var(--judge-color, var(--yellow));
+}
+.sv-judge-chip.is-owner .sv-icon { width: max(26px, 8cqw); height: max(26px, 8cqw); }
+.sv-owner-name { font-size: max(12px, 3.3cqw); line-height: 1.1; color: white; }
+.sv-judge-chip.is-owner .sv-judge-pref {
+  font-size: max(9.5px, 2.45cqw);
+  letter-spacing: -.04em;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
 #versus .sv-comment {
   display: grid;
-  grid-template-columns: 18% 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: .1em 3cqw;
-  padding: 1.55cqw 2.8cqw;
-  background: linear-gradient(115deg, #fffef9 64%, #f9f5ffe0 64.1%), var(--menu-mark), #cdadff;
+  gap: .18em 2cqw;
+  padding: 1.4cqw 2.4cqw 1.45cqw;
+  background: linear-gradient(115deg, #fffef9 68%, #f4edffe6 68.1%), var(--menu-mark), #cdadff;
   color: var(--night);
   text-align: left;
-  box-shadow: .8cqw .95cqw var(--night);
+  border-top: 2px solid var(--judge-color, var(--violet));
 }
 #versus .sv-comment:focus-visible { outline-color: var(--violet); }
 .sv-comment small {
@@ -534,31 +665,45 @@
   align-items: center;
   gap: .38em;
   color: var(--violet);
-  font-size: max(12px,3.55cqw);
+  font-size: max(12px,3.3cqw);
+  min-width: 0;
 }
 .sv-comment small b {
+  flex: none;
   color: var(--paper);
   background: var(--violet);
-  padding: .08em .62em;
+  padding: .08em .58em;
   clip-path: var(--menu-cut);
-  font-size: max(12px,3.1cqw);
+  font-size: max(11px,2.95cqw);
 }
-.sv-comment .sv-dots i { order: -1; }
-.sv-comment .sv-dots::before {
-  content: "次へ";
-  margin-left: .4em;
-  font-size: max(12px,3.1cqw);
+.sv-next-judge {
+  display: inline-flex;
+  align-items: center;
+  gap: .28em;
+  font-size: max(11px, 3cqw);
+  font-weight: 900;
   color: var(--violet);
+  white-space: nowrap;
+}
+.sv-next-judge::after {
+  content: "";
+  border: .32em solid transparent;
+  border-left: .52em solid var(--violet);
+  border-right: none;
 }
 
 /* 低いアプリ内表示でも、審査員の長い一言まで2行で読み、相手の札が動かないようにする。 */
 @container versus (width < 300px) {
-  #versus .sv-comment { grid-template-columns: 16% 1fr auto; column-gap: 1.9cqw; padding-inline: 2.2cqw; }
+  #versus .sv-comment { padding-inline: 2cqw; }
+  .sv-judge-chip .sv-judge-pref { font-size: 11px; letter-spacing: -.06em; }
 }
-@container versus (width < 340px) and (aspect-ratio <= 5/8) {
-  .sv-comment .sv-dots::before { display: none; }
+.sv-line {
+  grid-column: 1 / -1;
+  min-height: 2.55em;
+  font-size: max(12.5px, 3.55cqw);
+  line-height: 1.3;
+  text-wrap: pretty;
 }
-.sv-line { grid-column: 2/-1; min-height: 2.8em; text-wrap: pretty; }
 .sv-icon {
   grid-row: span 2;
   display: grid;
@@ -568,17 +713,7 @@
   background: var(--menu-mark), #dfd2ff;
 }
 .sv-icon img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
-.sv-dots { display: flex; gap: 1cqw; align-items: center; }
-.sv-dots i { width: 2.2cqw; height: 2.2cqw; background: #ccb6f1; border-radius: 50%; }
-.sv-dots i.now { background: var(--violet); }
-.sv-dots::after {
-  content: "";
-  margin-left: .35em;
-  border: .35em solid transparent;
-  border-left: .55em solid var(--violet);
-  border-right: none;
-}
-.sv-hint strong { color: var(--yellow); }
+.sv-hint strong:not(.sv-judge-pref) { color: var(--yellow); }
 .sv-select:not(.is-final) .sv-hint { gap: 0; }
 .sv-comment .sv-line { align-content: center; }
 .sv-reward {
@@ -634,7 +769,11 @@
   #versus .sv-select { padding-inline: 4cqw; gap: 1.4cqh; }
   .sv-select header { margin-inline: -4cqw; height: max(37px,8cqh); }
   .sv-pad { --ring: min(33cqw, max(86px,20cqh)); }
-  #versus .sv-comment { grid-template-columns: 16% 1fr auto; column-gap: 2.1cqw; padding: 1.25cqw 2.2cqw; }
+  #versus .sv-comment { padding: 1.1cqw 2cqw; }
+  .sv-line { min-height: 2.35em; font-size: max(12px, 3.2cqw); }
+  #versus .sv-judge-chip { padding: .9cqw 1cqw 1cqw; gap: .4cqw; }
+  .sv-judge-chip .sv-icon { width: 20px; height: 20px; }
+  .sv-judge-chip .sv-judge-pref { font-size: max(11px, 2.95cqw); }
   .sv-reward { grid-template-columns: 21% 1fr; }
   .sv-box { scale: .79; translate: 0 -7%; }
   .sv-rival[aria-pressed="true"]::before { font-size: 14px; top: -1.8cqw; left: -2.55cqw; }
@@ -1611,9 +1750,28 @@
   background: linear-gradient(#10091a9c, #28132455 32%, #271041ec 78%), var(--shop) center / cover;
   gap: min(2.6cqh,5cqw);
 }
-.sv-gear header { transform: skew(-9deg); text-shadow: .08em .1em #11071f; }
+.sv-gear header { position: relative; transform: skew(-9deg); text-shadow: .08em .1em #11071f; }
 .sv-gear header small { font-weight: 900; font-size: max(12px,3.8cqw); letter-spacing: .18em; color: var(--yellow); }
 .sv-gear h1 { font: 900 min(9cqw,5.6cqh)/1.2 "Suien Title", var(--font); }
+#versus .sv-gear-judges {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  transform: skew(9deg);
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  min-height: 36px;
+  padding: .25em .75em;
+  font: 900 max(12px, 3.3cqw)/1.1 var(--font);
+  color: var(--night);
+  background: var(--yellow);
+  border: 2px solid var(--paper);
+  box-shadow: .4cqw .5cqw var(--night);
+  clip-path: var(--menu-cut);
+}
+#versus .sv-gear-judges::after { content: "▶"; font-size: .72em; }
 .sv-kit-stage {
   position: relative;
   container: gear-stage / size;
@@ -1841,4 +1999,178 @@
   height: 1.45em;
   z-index: -1;
   background: var(--paper);
+}
+
+/* 対戦中（機材選び・作りパート）に開く審査員の好みシート。作業台の前面に重ねて一時停止する。 */
+.sv-judges-sheet {
+  --paper: #fffef9;
+  --night: #211236;
+  --violet: #6032b5;
+  --yellow: #ffe477;
+  --top: max(env(safe-area-inset-top), 10px);
+  --bottom: max(env(safe-area-inset-bottom), 10px);
+  inset: var(--top) 0 calc(100dvh - var(--sv-height, 100dvh) + var(--bottom));
+  width: min(94vw, 372px);
+  max-width: none;
+  max-height: calc(var(--sv-height, 100dvh) - var(--top) - var(--bottom));
+  margin: auto;
+  padding: 0;
+  border: 3px solid var(--paper);
+  background: var(--violet);
+  color: var(--paper);
+  font: 700 14px/1.4 var(--font);
+  box-shadow: 0 12px 36px #060114b8;
+  overflow: hidden;
+}
+.sv-judges-sheet::backdrop { background: #0e041ad8; }
+.sv-judges-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: inherit;
+  padding: 0 10px 12px;
+}
+.sv-judges-card header {
+  flex: none;
+  margin-inline: -10px;
+  padding: 10px 14px 9px;
+  background: linear-gradient(115deg, #3c1874, #1b0c31 60%, #2b124d);
+  border-bottom: 3px solid var(--yellow);
+}
+.sv-judges-heading small {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: var(--yellow);
+}
+.sv-judges-heading h2 {
+  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 900 18px/1.2 var(--font);
+  color: white;
+}
+.sv-paused-tag {
+  flex: none;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--night);
+  background: var(--yellow);
+  clip-path: var(--menu-cut);
+}
+.sv-judges-hint {
+  flex: none;
+  margin: 0;
+  padding: 6px 10px;
+  background: #271145;
+  border-left: 4px solid var(--yellow);
+  color: #fff7dd;
+  font-size: 13px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.sv-judges-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sv-judges-list li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 5px 10px;
+  align-items: center;
+  padding: 9px 10px;
+  background: linear-gradient(112deg, #f0e7ff 17%, var(--paper) 17.3%);
+  border-left: 5px solid var(--judge-color, var(--yellow));
+  color: var(--night);
+  text-align: left;
+  box-shadow: 0 2px 0 #1f0d3699;
+}
+.sv-judges-list .sv-icon {
+  grid-row: auto;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--judge-color, var(--violet));
+  background: var(--menu-mark), #e8dcff;
+}
+.sv-judge-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  min-width: 0;
+}
+.sv-judge-meta small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #4f258a;
+}
+.sv-judge-meta small b {
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--paper);
+  background: var(--violet);
+  clip-path: var(--menu-cut);
+}
+.sv-judges-list li[data-role="guest"] .sv-judge-meta small b {
+  color: var(--night);
+  background: var(--judge-color, #86dcd0);
+}
+.sv-judge-pref-tag {
+  padding: 2px 8px;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--night);
+  background: var(--yellow);
+  border-radius: 4px;
+  box-shadow: inset 0 -2px #eab949;
+}
+.sv-judge-quote {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 4px;
+  border-top: 1px dashed #d3c2ee;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #24133a;
+  text-wrap: pretty;
+}
+.sv-judges-close {
+  flex: none;
+  appearance: none;
+  border: 0;
+  width: 100%;
+  min-height: 44px;
+  font: 900 16px/1.2 var(--font);
+  letter-spacing: .06em;
+  color: var(--night);
+  background: var(--yellow);
+  border-block: 2px solid #fff7cd #ffb032;
+  clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sv-judges-close:focus-visible { outline: 3px solid white; outline-offset: -4px; }
+.sv-judges-close:active { filter: brightness(1.1); }
+@media (max-height: 600px) {
+  .sv-judges-card { gap: 7px; padding: 0 8px 9px; }
+  .sv-judges-card header { margin-inline: -8px; padding: 7px 10px; }
+  .sv-judges-list { gap: 6px; }
+  .sv-judges-list li { grid-template-columns: 40px minmax(0, 1fr); padding: 7px 8px; gap: 4px 8px; }
+  .sv-judges-list .sv-icon { width: 40px; height: 40px; }
+  .sv-judge-quote { font-size: 12.5px; }
 }
