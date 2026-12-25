@@ -1,3 +1,4 @@
+import "./legacy-board.mjs";
 import assert from "node:assert/strict";
 globalThis.document = { addEventListener() {} }; globalThis.window = {};
 const stored = new Map();
@@ -321,6 +322,31 @@ assert.equal(effects.settleGrowthPhase(core.state,phaseCs,"heat",{score:80},true
 assert.equal(effects.settleGrowthPhase(core.state,phaseCs,"steam",{score:99},true),100);
 assert.equal(effects.settleGrowthPhase(core.state,phaseCs,"pull",{score:0,failed:true},true),0);
 assert.equal(effects.settleGrowthPhase(core.state,phaseCs,"care1",{score:80},false),80,"失敗は次の会心を作らない");
+{
+  const {growthRules} = await import("../js/core/growth-mode.js");
+  const cup = {mode:"tournament",holes:{skipped:true},tournamentFormat:{rounds:2}};
+  const settle = (step, result, hit = true) => effects.settleGrowthPhase(core.state,cup,step,result,hit);
+  settle("mix",{score:80});
+  assert.equal(settle("heat",{score:80}),82,"穴あけを飛ばすと配合の次が炭焼き");
+  assert.equal(settle("steam",{score:80}),82,"旧版は連続でも2点");
+  growthRules.mode = "level";
+  try {
+    const steam = {score:80};
+    assert.equal(settle("steam",steam),83,"配合と炭焼きの連続成功");
+    assert.equal(steam.growthNextBonus,3);
+    assert.equal(settle("steam",JSON.parse(JSON.stringify(steam))),83,"継ぎ火を再読込で重ねない");
+    const pull = {score:99};
+    assert.equal(settle("pull",pull),100);
+    assert.equal(pull.growthPhaseBonus,1,"満点までに入った分だけ表示");
+    assert.equal(settle("care1",{score:80}),83,"3工程以上の連続成功でも3点");
+    const last = {score:80};
+    assert.equal(settle("care2",last),83);
+    assert.equal(last.growthNextBonus,0,"最終調整の先を予告しない");
+    assert.equal(settle("pull",{score:0,failed:true}),0);
+    assert.equal(settle("care1",{score:80}),80,"失敗で連続成功は途切れる");
+    assert.equal(settle("care2",{score:80}),82,"直前だけ成功なら2点");
+  } finally { growthRules.mode = "board"; }
+}
 const rehearsal={mode:"rehearsal"}, rehearsalRes={score:80};effects.settleGrowthPhase(core.state,rehearsal,"heat",rehearsalRes,true);
 assert.deepEqual(rehearsalRes,{score:80});assert.deepEqual(rehearsal,{mode:"rehearsal"});
 const ringCs={mode:"tournament",chapter:2,pullDone:true,pull:{smokeRings:3}};

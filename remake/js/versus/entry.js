@@ -6,11 +6,12 @@ import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgePortrait, selectionPortrait } from "./guests.js";
-import { judgeEntries, openJudgesSheet } from "./judges.js";
+import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt } from "./cast.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, assistLevel, SSS_SCORE } from "./rules.js";
+import { VS_OFFICIAL_X_URL } from "./links.js";
 
 const root = document.getElementById("versus");
 let progress = loadProgress();
@@ -66,13 +67,16 @@ function music(name) {
 }
 const title = root.querySelector(".sv-title");
 const sizes = root.querySelector(".sv-size");
+const titleNotes = root.querySelector(".sv-title-notes");
+const officialX = titleNotes?.querySelector(".sv-official-x");
+if (officialX) officialX.href = VS_OFFICIAL_X_URL;
 let cardAtTitle;
 function returnToTitle() {
   // 選んだ絵柄と印刷済みの画像を、このタイトル滞在中だけ持つ。
   const sheet = root.querySelector(".sv-card");
   if (sheet?.querySelector("canvas")) cardAtTitle = { sheet, progress };
   // 要素と同じページを使い続け、全画面と表示設定、保存不可の端末での手元の記録を保つ。
-  show(title, sizes);
+  show(...[title, sizes, titleNotes].filter(Boolean));
   resumeLabel();
   window.addEventListener("storage", resumeLabel);
   title.focus({ preventScroll: true });
@@ -189,9 +193,12 @@ function choose(withTrailer = false) {
     comment.setAttribute("aria-label",
       entry.role + "（" + entry.preference + "）「" + entry.comment + "」 次の審査員の話を聞く");
   }
-  const judges = judgesButton(event => {
+  const judges = judgesButton(async () => {
     clearInterval(chatterTimer);
-    openJudgesSheet(selected, { sound, trigger: judges, keyboard: event.detail === 0 });
+    sound("cursor");
+    await openJudgeSheet(selected).closed;
+    sound("confirm");
+    judges.focus({ preventScroll: true });
   });
   function pickJudge(nextSeat) {
     // 手で読み始めたら、別の店に移るまで自動では送らない。
@@ -589,7 +596,7 @@ function result(rival, match, prev, saved, game) {
         "aria-valuemin": 1, "aria-valuemax": 9, "aria-valuenow": lv,
         style: { "--from": fill(prev), "--to": fill(progress.xp) },
       }, [el("i")]),
-      el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "あと" + (100 - progress.xp % 100) + "でレベルアップ"),
+      el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで、経験値あと" + (100 - progress.xp % 100)),
     ]),
     !won && (match.failed ? retryGuide(match.failed, advice) : rematchNote(rival, voice, game, advice)),
     help && el("p.sv-help", [el("b", "再挑戦"), "針が", help === 2 ? "ぐっと" : "少し", "遅く、炭も取りやすい"]),

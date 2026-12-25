@@ -25,9 +25,9 @@ async function visit(page, pin) {
   await page.locator(dt("map-go")).click();
 }
 
-async function seed(page, { region = "home", met = {}, read = {}, affinity = {}, flags = {}, romanceChoices = {}, finales = {} } = {}) {
+async function seed(page, { level = 1, region = "home", met = {}, read = {}, affinity = {}, flags = {}, romanceChoices = {}, finales = {} } = {}) {
   page.setDefaultTimeout(30000);
-  await page.evaluate(async ({ region, met, read, affinity, flags, romanceChoices, finales }) => {
+  await page.evaluate(async ({ level, region, met, read, affinity, flags, romanceChoices, finales }) => {
     const core = await import("./js/core/state.js");
     const value = core.newGame();
     Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 50000, stamina: 100,
@@ -42,10 +42,15 @@ async function seed(page, { region = "home", met = {}, read = {}, affinity = {},
     Object.assign(value.affinity, affinity);
     Object.assign(value.romanceChoices, romanceChoices);
     Object.assign(value.finales, finales);
+    if (level > 1) {
+      // Lv.60 は好感度＋20%。通いの5点は 5 × 1.2 × 0.85 = 5.1 の整数分が入る。
+      const { ensureGrowth, totalExpFor } = await import("./js/core/growth.js");
+      Object.assign(ensureGrowth(), { level, xp: totalExpFor(level), settledXp: totalExpFor(level) });
+    }
     value.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     core.saveConfig(); core.save();
-  }, { region, met, read, affinity, flags, romanceChoices, finales });
+  }, { level, region, met, read, affinity, flags, romanceChoices, finales });
   await page.reload();
   const portrait = new URL(page.url()).searchParams.get("look") === "vertical";
   await page.locator(dt(portrait ? "vt-title-continue" : "title-continue")).click();
@@ -169,7 +174,7 @@ await suite("ch5-home-talks", async check => {
   });
 
   await check("yuzugaya-kanzaki-aftermath-and-kuraudo-talk-read-once", async page => {
-    await seed(page, { met: { kumicho: true, kuraudo: true }, affinity: { kumicho: 30, kuraudo: 30 } });
+    await seed(page, { level: 60, met: { kumicho: true, kuraudo: true }, affinity: { kumicho: 30, kuraudo: 30 } });
     await mapReady(page, { day: 51, slot: 0 });
     await travelToCity(page, "widehanga");
     // 1. 昼の侠煙堂: 第2章の後日談（世界大会の後の版）を一度だけ。代金・好感度は第5章の通いと同じ。
@@ -242,7 +247,7 @@ await suite("ch5-home-talks", async check => {
   });
 
   await check("eden-adam-talk-follows-the-free-scene", async page => {
-    await seed(page, { met: { adam: true }, affinity: { adam: 30 } });
+    await seed(page, { level: 60, met: { adam: true }, affinity: { adam: 30 } });
     await mapReady(page, { day: 51, slot: 0 });
     // 1. 最初のEDENは、第5章の任意場面「二つのダブルアップル」（代金なし・既存）。
     await visit(page, "adam");

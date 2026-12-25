@@ -3,7 +3,7 @@
 //   - サンプルレシピ: 葉（系統）ごとに決まった5件（2種ミックス3つ＋3種ミックス2つ。data/recipes.json の leaf）。
 //     その葉を一度でも手に入れると、5件とも静かに載る。通知・発見・会話での入手は無く、採点・経験値・講評にも関わらない。
 //     何が載るかは手に入れた葉の記録（flavors・flavorStock）だけで決まるので、レシピ側の保存は持たない。
-//   - オリジナルレシピ: 自分で組んで名前をつけた一杯（ownRecipes・RCP01）。
+//   - オリジナルレシピ: 自分で組んで名前をつけた一台（ownRecipes・RCP01）。
 // ほかの部品を読まない（読込の core/state.js が通る）。
 export const SAMPLES_PER_LEAF = 5;
 export const isSample = recipe => !!recipe?.leaf;
@@ -26,7 +26,7 @@ export function sampleBook(save, recipes = [], flavorById = {}) {
 /** 載っているサンプルを一列で。 */
 export const knownSamples = (save, recipes, flavorById) => sampleBook(save, recipes, flavorById).flatMap(group => group.recipes);
 
-// 自分で組んで名前をつけた一杯（RCP01）の保存の形。足す・並べる・名前を変えるは core/own-recipes.js。
+// 自分で組んで名前をつけた一台（RCP01）の保存の形。足す・並べる・名前を変えるは core/own-recipes.js。
 // 読込（core/state.js）が通るので、ほかの部品を読まないここに置く。
 export const OWN_NAME_MAX = 16;
 const OWN_MIX_GRAMS = 12; // craft/mix-ratio.js の HOME_GRAMS と同じ（own_recipes.mjs が照合する）
@@ -46,12 +46,21 @@ export const isOwnMix = mix => !!mix && typeof mix === "object" && !Array.isArra
 /** ロード時の整理。壊れた件だけ落とし、残りの順と中身は変えない。 */
 export function sanitizeOwnRecipes(raw) {
   const seen = new Set(), out = [];
+  let soulChosen = false;
   for (const entry of Array.isArray(raw) ? raw : []) {
     const name = cleanOwnName(entry?.name);
     if (!name || typeof entry.id !== "string" || !/^own_\d+$/.test(entry.id) || seen.has(entry.id) || !isOwnMix(entry.mix)) continue;
     seen.add(entry.id);
-    out.push({ id: entry.id, name, mix: { ...entry.mix },
-      day: Number.isInteger(entry.day) && entry.day > 0 ? entry.day : null });
+    const recipe = { id: entry.id, name, mix: { ...entry.mix },
+      day: Number.isInteger(entry.day) && entry.day > 0 ? entry.day : null };
+    if (entry.soul === true && !soulChosen) {
+      recipe.soul = true;
+      soulChosen = true;
+    }
+    out.push(recipe);
   }
   return out.slice(0, OWN_RECIPE_MAX);
 }
+
+// 魂の一台は配合確定時の記録で判定。成功した一台の総合点にだけ加える。
+export const soulBonus = cs => cs?.mixInfo?.soulName && cs.pullDone && !cs.failed && !cs.pull?.failed && cs.mode !== "tutorial" ? 1 : 0;

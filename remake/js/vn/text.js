@@ -128,11 +128,11 @@ function boundaryInfo(tokens, limit, layout) {
     if (chunks.length && chunks.at(-1)[1] >= range[0]) chunks.at(-1)[1] = range[1];
     else chunks.push(range);
   }
-  // 「#みんと色」のようなハッシュタグは一語として扱う
-  const hashtags = [...plain.matchAll(/[#＃][^\s　、。！？]+/g)].map(m => [m.index, m.index + m[0].length]);
+  // 「#みんと色」のようなハッシュタグと、辞書に無い「吸い感」「吸い心地」は一語として扱う
+  const terms = [...plain.matchAll(/[#＃][^\s　、。！？]+|吸い(?:感|心地)/g)].map(m => [m.index, m.index + m[0].length]);
   const fits = value => widthOf(value) <= limit &&
     !(layout.measure && layout.maxWidth > 0 && layout.measure(value) > layout.maxWidth);
-  const ranges = [...wordRanges, ...hashtags].map(r => [...r, "inside-word"]).concat(chunks.map(r => [...r, "connected-chunk"]));
+  const ranges = [...wordRanges, ...terms].map(r => [...r, "inside-word"]).concat(chunks.map(r => [...r, "connected-chunk"]));
   const protectedAt = new Map();
   // 一度だけ測定。各境界から全文や全範囲を再走査しない。
   const byOffset = new Map();

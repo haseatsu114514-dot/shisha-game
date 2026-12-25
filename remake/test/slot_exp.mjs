@@ -152,7 +152,7 @@ for (const preview of [false, true]) for (const [role, overlap] of cases) {
       assert.equal(r.got, 0);
       assert.equal(r.target, undefined);
     }
-    assert.equal(core.state.growth?.earned || 0, growth.levelForExp(expectedXp) >= 2 ? growth.HIDANE_PER_LEVEL : 0, "火種は経験値によるレベルアップ分");
+    assert.equal(core.state.growth?.earned || 0, 0, "スロットでも火種を発行しない");
   } else {
     assert.equal(core.state.growth, undefined);
     const gained = Object.values(core.state.stats).reduce((a, b) => a + b, 0)
@@ -223,7 +223,8 @@ assert.equal(big.xp, 210);
 assert.equal(g.today.learned.pakki_slot, big.xp);
 assert.equal(levels.length, 1);
 assert.equal(g.level, growth.levelForExp(g.xp));
-assert.ok(g.hidane.any > beforeHidane);
+assert.equal(g.hidane.any, beforeHidane, "確定済みの精算でも火種が増えない");
+assert.equal(g.level, 2);
 reel.applyReward(big);
 assert.equal(levels.length, 1);
 growth.setGrowthPreview(true);
@@ -286,5 +287,197 @@ for (let seed = 1; seed <= 200; seed++) {
 }
 const avg = total / 200;
 assert.ok(avg > 400 && avg < 650, `1章30回転の平均 ${avg}`);
+
+// 通常起動。旧Lv.20の進捗半分、配分した能力と先取りした技、交流と未使用の火種を持つ保存。
+const old = core.newGame();
+Object.assign(old.stats, { technique: 80, sense: 60, guts: 90, charm: 70, insight: 100 });
+const oldStats = plain(old.stats);
+old.growth = { xp: 4900, level: 20, boardVersion: 17, nodes: ["B1","K17","K08","M-B4"],
+  hidane: { any: 6, body: 3 }, earned: 36, paid: { B1: { any: 1 } }, respec: { status: "open" } };
+old.affinity.adam = ns("core/stats.js").AFFINITY_RANK_PTS[5];
+core.save(); assert(core.load());
+const upgraded = core.state.growth;
+assert.equal(upgraded.level, 20);
+assert.deepEqual(plain(core.state.stats), oldStats, "移行元の5能力は記録を壊さない");
+for (const key of Object.keys(oldStats)) {
+  assert.equal(ns("core/stats.js").step(key), 1);
+  assert.equal(ns("core/stats.js").tier01(key), 0, "旧能力の補正をレベルに重ねない");
+}
+assert.equal(upgraded.xp, growth.totalExpFor(20) + growth.expToNext(20) / 2);
+assert.equal(upgraded.earned, 0);
+assert.equal(upgraded.respec, null);
+assert(!upgraded.nodes.includes("B1") && ["K17", "K08", "M-B4", "M-S2", "K21"].every(id => upgraded.nodes.includes(id)));
+assert(!ns("core/growth-effects.js").growthCritical(core.state, 15, 100), "旧K08はLv.99まで会心幅を変えない");
+assert.equal(ns("core/level-skills.js").knownLevelSkills(upgraded).find(skill => skill.id === "K08").name, "疲れ知らず");
+const savedXp = upgraded.xp;
+core.save(); assert(core.load()); assert.equal(core.state.growth.xp, savedXp, "移行は1回だけ");
+const migrated = core.state.growth;
+migrated.level = 43;
+migrated.xp = growth.totalExpFor(44) - 1;
+growth.gainExp(1, { silent: true });
+assert.equal(migrated.xp, growth.totalExpFor(44) + 100);
+growth.settleGrowth();
+assert.equal(migrated.today.learned.review, 100, "先取り済みの技を復習した時だけ一度加算");
+for (let level = 1; level < 99; level++) {
+  const next = growth.totalExpFor(level) + growth.expToNext(level);
+  assert.equal(growth.totalExpFor(level + 1), next);
+  assert.equal(growth.levelForExp(next - 1), level);
+  assert.equal(growth.levelForExp(next), level + 1);
+}
+assert.equal(growth.levelForExp(growth.totalExpFor(99) + 1), 99);
+ns("core/growth-mode.js").growthRules.mode = "board";
+const { growthCritical: boardCritical } = ns("core/growth-effects.js");
+modules.clear();
+// 旧試遊リンク・旧端末設定の組み合わせでも、本編の成長規則を使う。
+context.localStorage.setItem("suien_growth_preview", "0");
+Object.assign(context, { location: { search: "?growth=0&trial=skills" }, URLSearchParams });
+const trial = await load(new URL("core/growth.js", root));
+await trial.link((spec, parent) => load(new URL(spec, parent.identifier)));
+await trial.evaluate();
+const trialGrowth = trial.namespace, trialStats = ns("core/stats.js");
+const { levelRewards, nextLevelSkill } = ns("core/level-skills.js");
+const { growthPerks, growthFeature, growthCritical, useGrowthInsurance } = ns("core/growth-effects.js");
+const gradual = ns("core/state.js").newGame();
+assert.equal(trialGrowth.growthEnabled(), true);
+assert.equal(trialGrowth.ensureGrowth(gradual).level, 1);
+const milestones = { 50: "K16", 60: "K09", 70: "K11", 80: "K12", 90: "K22", 99: "K08" };
+const counts = { ...growthPerks(gradual) };
+assert.equal(Object.keys(counts).length, 17);
+assert(Object.values(counts).every(value => value === 0));
+for (let lv = 2; lv <= trialGrowth.MAX_LEVEL; lv++) {
+  const { skills, stats } = levelRewards(lv - 1, lv);
+  assert(skills.length === 1 && !stats.length || !skills.length && stats.length === 2, `Lv.${lv}は技1つか能力2つ`);
+  if (lv >= 50) assert.equal(skills[0]?.id, milestones[lv], `Lv.${lv}の節目の技`);
+  if (lv === 99) assert.equal(skills[0].name, "無我の境地");
+  const before = growthPerks(gradual), max = trialStats.maxStamina(), stamina = gradual.stamina;
+  trialGrowth.gainExp(trialGrowth.totalExpFor(lv) - gradual.growth.xp, { silent: true });
+  assert.equal(gradual.growth.level, lv);
+  if (skills.length) assert(gradual.growth.nodes.includes(skills[0].id));
+  assert.equal(growthFeature(gradual, "insurance"), lv >= 40);
+  if (lv === 40) {
+    assert.deepEqual([skills[0].id, skills[0].name], ["K10", "本番の心得"]);
+    const craft = { mode: "tournament" };
+    assert(useGrowthInsurance(gradual, craft, "burnt"));
+    assert(!useGrowthInsurance(gradual, craft, "leaf"), "保険は大会の一台で一度だけ");
+  }
+  if (lv === 50) assert.equal(gradual.growth.nodes.length, 25);
+  if (lv >= 5) {
+    const edge = lv === 99 ? 20 : 10;
+    assert(growthCritical(gradual, -edge, 100), `Lv.${lv}の会心範囲内`);
+    assert(!growthCritical(gradual, edge + 1, 100), `Lv.${lv}の会心範囲外`);
+  }
+  const after = growthPerks(gradual);
+  const increased = Object.keys(counts).filter(key => after[key] > before[key]);
+  assert.deepEqual(increased.sort(), Array.from(stats, item => item.key).sort(), `Lv.${lv}の予告と実効値`);
+  if (lv === 98) assert.deepEqual(increased, ["heat", "pull"]);
+  for (const key of increased) counts[key]++;
+  const ranks = Object.values(counts);
+  assert(Math.max(...ranks) - Math.min(...ranks) <= 1, `Lv.${lv}時点で伸びの偏りは1回以内`);
+  assert.equal(growthFeature(gradual, "omen"), counts.heat >= 2);
+  if (lv === 4) {
+    assert.equal(trialStats.maxStamina() - max, 12);
+    assert.equal(gradual.stamina, stamina, "上限だけ増え、現在の体力は回復しない");
+    assert.equal(after.pull - before.pull, 7, "吸い出しのジャスト帯＋7%");
+    assert(!gradual.growth.nodes.includes("K15"));
+  }
+  if (lv === 5) {
+    assert.equal(skills[0].name, "会心の一服");
+    assert(gradual.growth.nodes.includes("K15"));
+  }
+}
+const allRewards = levelRewards(1, trialGrowth.MAX_LEVEL);
+assert(Object.values(counts).every(n => n === 8), "全17項目が8回ずつ成長");
+assert.equal(allRewards.stats.length, 17);
+assert.equal(allRewards.skills.length, 30);
+assert.equal(gradual.growth.nodes.length, 30);
+assert.equal(new Set(gradual.growth.nodes).size, 30);
+for (const opts of [{ tutorial: true }, { automatic: true }]) assert(!growthCritical(gradual, 0, 100, opts));
+assert(boardCritical(gradual, 10, 100) && !boardCritical(gradual, 11, 100), "移行前の盤ではK08取得済みでも中央2割");
+const instant = ns("core/state.js").newGame();
+trialGrowth.gainExp(trialGrowth.totalExpFor(trialGrowth.MAX_LEVEL), { silent: true });
+assert.equal(trialGrowth.gainExp(1000, { silent: true }), 0, "上限後は経験値が増えない");
+assert.equal(nextLevelSkill(instant.growth.level), undefined);
+assert.equal(instant.growth.milestones.at(-1), 99);
+assert(growthCritical(instant, 20, 100), "飛び級でも無我の境地が有効");
+assert.deepEqual(growthPerks(instant), growthPerks(gradual));
+assert.deepEqual([...instant.growth.nodes].sort(), [...gradual.growth.nodes].sort(), "飛び級でも同じ能力・技を一度ずつ獲得");
+
+const player = ns("core/state.js").newGame();
+trialGrowth.awardSlotExp("freeze", { actionXp: 675 });
+assert.equal(player.growth.level, 10);
+assert(player.growth.nodes.includes("K15") && player.growth.nodes.includes("K24"));
+assert.equal(player.flags._sumi_attack_learned, true);
+const xpBefore = player.growth.xp;
+for (const { who, id } of ns("core/growth-board-data.js").LESSONS.filter(l => l.rival || l.need === 5)) {
+  player.met[who] = true;
+  player.affinity[who] = trialStats.AFFINITY_RANK_PTS[5] - 1;
+  assert(!player.growth.nodes.includes(id), who);
+  trialStats.gainAffinity(who, 5, { source: "lime", onGain() {} });
+  assert(player.growth.learned.includes(id), `${who} は対戦なしで♥5になった時点で習得`);
+}
+trialGrowth.settleGrowth();
+assert.equal(player.growth.xp, xpBefore);
+assert.equal(player.growth.earned, 0);
+assert.deepEqual(plain(player.growth.hidane), { any: 0, body: 0, sense: 0, wisdom: 0 });
+for (const ids of [player.growth.nodes, player.growth.learned]) assert.equal(new Set(ids).size, ids.length);
+
+// 遊びの達成済み記録を一括精算。章倍率なし、各条件につき一度だけ。
+const { recordTierClear, TIER_GAMES } = ns("core/play-tiers.js");
+const { PLAY_MASTERY, recordPlayMastery } = ns("core/play-mastery.js");
+const games = ns("core/state.js").newGame(), gameGrowth = trialGrowth.ensureGrowth(games);
+Object.assign(games, { chapter: 5, dj: { bestRank: "A" } });
+recordPlayMastery(games, "dj", { set: 1, rank: "A" }, "set1");
+assert.equal(gameGrowth.xp, 60);
+recordPlayMastery(games, "dj", { set: 2, rank: "A" }, "set2");
+assert.equal(gameGrowth.xp, 60 + 90, "2セット目は達人分だけ");
+games.flags._ch4_camel = { plays: 1 };
+recordPlayMastery(games, "camel", { completed: true }, "race1");
+assert.equal(gameGrowth.xp, 210, "達人の進捗が変わらない初完走も即時精算");
+games.desert = { bestRank: "A" };
+games.trpg = { cleared: { "mist-kingdom": { stars: 3 } } };
+Object.assign(games.flags, { _axe_bar_records: { league: { best: { total: 62, maximum: 100 } } },
+  _tetsuko_time: { affection: 100 } });
+gameGrowth.playMastery = Object.fromEntries(Object.keys(PLAY_MASTERY).map(id => [id, { done: true }]));
+gameGrowth.playTiers = Object.fromEntries(Object.keys(TIER_GAMES).map(id => [id, { cleared: ["easy", "normal", "hard"] }]));
+trialGrowth.settleGrowth();
+const gameXp = 6 * 60 + 6 * 90 + 7 * 120;
+assert.equal(gameGrowth.today.learned.minigame, gameXp);
+assert.equal(gameGrowth.level, trialGrowth.levelForExp(gameXp));
+assert(gameGrowth.nodes.includes("K15"));
+assert.equal(Object.keys(gameGrowth.rewards).length, 19);
+trialGrowth.settleGrowth();
+assert.equal(gameGrowth.xp, gameXp);
+assert.equal(gameGrowth.earned, 0);
+
+// 実際の段クリアはその場で反映。獲得経験値の補正は効き、スロットの元手にはならない。
+const pottery = ns("core/state.js").newGame();
+trialGrowth.gainExp(trialGrowth.totalExpFor(50), { silent: true });
+pottery.chapter = 3;
+recordTierClear(pottery, "rokuro", "normal");
+const potteryXp = pottery.growth.xp;
+assert.equal(potteryXp, trialGrowth.totalExpFor(50));
+const potteryAction = await trialStats.paidAction(() => recordTierClear(pottery, "rokuro", "hard"));
+assert.equal(potteryAction.xp, 0);
+assert.equal(pottery.growth.xp - potteryXp, Math.round(120 * (1 + growthPerks(pottery).exp / 100)));
+assert.equal(pottery.growth.rewards["rokuro-hard"], true);
+const capped = ns("core/state.js").newGame();
+trialGrowth.gainExp(trialGrowth.totalExpFor(99) - 5, { silent: true });
+recordTierClear(capped, "rokuro", "hard");
+recordTierClear(capped, "axe", "hard");
+assert.equal(capped.growth.xp, trialGrowth.totalExpFor(99));
+assert.equal(capped.growth.today.learned.minigame, 5, "残り5EXPだけ受領し、上限後は加算なし");
+assert.equal(capped.growth.rewards["axe-hard"], true);
+
+// growthView は表示専用。章変更や♥5後の参照だけで state.growth / flags / owned を書き換えない。
+const readonly = ns("core/state.js").newGame();
+readonly.chapter = 3;
+trialGrowth.ensureGrowth(readonly);
+readonly.chapter = 5;
+readonly.affinity.steve = trialStats.AFFINITY_RANK_PTS[5];
+const beforeView = JSON.stringify(readonly);
+const viewed = trialGrowth.growthView(readonly);
+assert.equal(viewed.chapterStart.chapter, 5);
+assert(viewed.nodes.includes("M-S5"));
+assert.equal(JSON.stringify(readonly), beforeView, "growthView は参照元の状態を変更しない");
 
 console.log(`[slot exp] PASS: same-action multipliers, all roles/overlaps/replay, mode switch, save/load and legacy migration, EXP cap, level-ups, fixed stat target, legacy avg ${Math.round(avg)}/30 spins`);

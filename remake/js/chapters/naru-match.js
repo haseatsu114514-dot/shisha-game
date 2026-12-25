@@ -5,6 +5,7 @@
 //   なるの一台は操作しないので、「基礎が異常に堅い」を数値にした固定の基準点と比べる。
 // 費用・在庫・好感度・本大会の審査員と票には触れない。結果は講評の分かれ道にだけ使う。
 import { temperatureBands, isIdealTemperature } from "../craft/temperature-model.js";
+import { practiceScore } from "../craft/practice-score.js";
 
 // なる側の基準点。total はリハーサルの good 境界（68）より少し上、heat は堅い熱の芯。
 export const NARU_MATCH_BASELINE = Object.freeze({ total: 74, heat: 80 });
@@ -24,14 +25,11 @@ export function naruDuelOpen(s) {
 /** 自分から挑んだ最初の勝負と講評を終えた。負けていれば、店での約束を待たずにまた挑める。 */
 export const naruDuelDone = s => !!s?.flags?._ch1_mid?.duel && !!s.flags._ch1_mid.feedbackRead;
 
-const avg = (...values) => { const f = values.filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : 0; };
-
 // 実制作から勝敗と講評の材料を決める。保存してLOAD後も同じ講評を出すため、純粋な値だけ返す。
 // shisha は呼び出し側の computeShisha(cs)（仕上がりの点）。
 export function judgeNaruMatch(cs, shisha = null) {
   if (!cs || cs.failed) return { result: "lose", score: 0, heat: "failed", served: "unknown", failed: true };
-  const quality = shisha?.craftQuality;
-  const score = Math.round(avg(cs.holes?.score, cs.heat?.score, quality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score));
+  const score = Math.round(practiceScore(cs, shisha?.craftQuality, 2));
   const diff = score - NARU_MATCH_BASELINE.total;
   const result = diff >= NARU_MATCH_DRAW_MARGIN ? "win" : diff <= -NARU_MATCH_DRAW_MARGIN ? "lose" : "draw";
   const heat = Number.isFinite(cs.heat?.score) && cs.heat.score >= NARU_MATCH_BASELINE.heat ? "hajime" : "naru";

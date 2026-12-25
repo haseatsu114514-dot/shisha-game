@@ -449,6 +449,7 @@ await suite("home-shisha", async check => {
         const core = await import("./js/core/state.js"), s = core.newGame();
         Object.assign(s, { phase: "daily", day: 8, slot: 2, stamina: 80 });
         s.stats = { technique: 20, sense: 12, guts: 30, charm: 14, insight: 25 };
+        (await import("./js/core/growth.js")).ensureGrowth();
         s.statXp = {}; s.flavorStock = { lemon: 20, mint: 20 };
         s.flags._ev_midcheck = true;
         core.config.bgmVolume = 0; core.config.voiceBlip = false;
@@ -492,8 +493,8 @@ await suite("home-shisha", async check => {
       await page.evaluate(() => { __remake.vnTest.turbo = true; });
       await hit("vt-home-mix-ok"); await page.waitForFunction(() => homeDone === true);
       const after = await snapshot(page);
-      // 体力-24は根性で軽くなる。根性30＝10段の3段目（STATUS-P1）で -22.67 → 80から57。
-      assert.deepEqual(after, { ...before, flavorStock: { ...before.flavorStock, lemon: 11, mint: 17 }, stamina: 57, statXp: {} });
+      // レベル制では記録に残った旧根性の軽減を重ねず、ロードの前後で同じ24を消費する。
+      assert.deepEqual(after, { ...before, flavorStock: { ...before.flavorStock, lemon: 11, mint: 17 }, stamina: 56, statXp: {} });
       await page.evaluate(async () => {
         const core = await import("./js/core/state.js"); core.load(); core.save(); core.load();
         window.repeatOffer = (await import("./js/daily/home-shisha.js")).homeShishaOffer();
@@ -534,7 +535,7 @@ await suite("home-shisha", async check => {
       await checkLeaf(page, "lemon", 9, 2);
       await checkLeaf(page, "lime", 3, 7);
       await hit("vt-home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
-      assert.deepEqual(await snapshot(page), { ...after, flavorStock: { ...after.flavorStock, lemon: 2, lime: 7 }, stamina: 34,
+      assert.deepEqual(await snapshot(page), { ...after, flavorStock: { ...after.flavorStock, lemon: 2, lime: 7 }, stamina: 32,
         stats: before.stats, statXp: {} });
     }, options);
   }

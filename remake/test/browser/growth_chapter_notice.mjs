@@ -1,6 +1,4 @@
-// 章が変わった時の心得の盤の知らせ（SPEC 6.3・11章・5.2。#1801 C10）: 本物の runDaily で、第2章の最初の朝に
-// 「今なら盤を組み直せる」のカードを出し、地図の右下の案内に組み直しの期限を添える（上の帯はピンと重なるので使わない）。
-// 盤は章で閉じないので（SBD159・2026-12-04）、「盤に新しいスキルがNつ」のカードは出さない。一度だけ出すこと・旧セーブ・周回は node の growth_chapter_notice.mjs で見る。
+// 旧盤で遊んだ第1章の保存を移行し、第2章の朝に盤の組み直しを案内しないことを本物の runDaily で確認。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
@@ -13,6 +11,8 @@ async function setup(page) {
       map: await import("./js/daily/map.js"), vn: await import("./js/vn/engine.js") };
     R.ch1.setupHooks(); R.vn.vnTest.turbo = true; R.vn.vnTest.choose = () => 0;
     // 第1章の盤を少し灯した保存を、第2章の最初の日常の朝へ進める（冒頭の強制イベントの後）
+    const { growthRules } = await import("./js/core/growth-mode.js");
+    growthRules.mode = "board";
     const s = R.core.newGame();
     Object.assign(s, { phase: "daily", day: 3, slot: 0, stamina: 100 });
     Object.assign(s.flags, { _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true, _lime_opened: true, _lime_tut: 1 });
@@ -20,7 +20,14 @@ async function setup(page) {
     g.hidane.any = 20;
     R.board.commitPending(R.board.pathTo("B1", new Set(g.nodes)).path);
     g.chapterNotice = { key: `${s.cycleId || `cycle:${s.cycle || 1}`}:1`, ring: 1 };
-    s.chapter = 2; s.day = 17;
+    const level = 12;
+    g.level = level;
+    g.xp = g.settledXp = R.growth.totalExpFor(level);
+    R.core.save();
+    growthRules.mode = "level";
+    R.core.load();
+    R.core.state.chapter = 2; R.core.state.day = 17;
+    R.growth.ensureGrowth();
     R.run = () => { R.failure = null; R.promise = R.calendar.runDaily({ nightEvents: {}, untilDay: 30 }).catch(e => R.failure = e.stack); };
   });
 }
@@ -31,18 +38,16 @@ await suite("growth-chapter-notice", async check => {
   for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) await check(`ch2-first-morning-${label}`, async page => {
     await setup(page);
     await page.evaluate(() => R.run());
-    await page.locator(".gain-card", { hasText: "今なら盤を組み直せる" }).waitFor();
-    assert.equal(await page.locator(".gain-card", { hasText: "盤に新しいスキルが" }).count(), 0, "章で増えるスキルの知らせは無い");
     const map = page.locator(".map:not(.done)");
-    const reminder = map.locator('[data-test="map-reminder"]');
-    await reminder.waitFor();
-    assert.equal(await reminder.textContent(), "心得の盤の組み直しは、最初の行動まで");
-    assert.equal(await map.locator(".map-notice:not(.map-unlock-notice):not(:empty)").count(), 0, "上の帯は使わない");
-    // 案内の枠からはみ出さない
-    const fits = await reminder.evaluate(n => { const a = n.getBoundingClientRect(), b = n.closest(".map-info").getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.bottom <= b.bottom + 1; });
-    assert(fits, "組み直しの一言が右下の案内に収まる");
+    await map.waitFor();
     await failure(page);
-    const saved = await page.evaluate(() => R.core.state.growth.chapterNotice);
-    assert.equal(saved.ring, 2, "知らせた章の範囲を残す");
+    assert.equal(await page.locator(".gain-card", { hasText: /組み直せる|盤に新しい/ }).count(), 0);
+    assert.doesNotMatch(await map.innerText(), /組み直し|火種|心得の盤/);
+    assert.equal(await page.locator('[data-test="hud-hidane"]').isVisible(), false);
+    const saved = await page.evaluate(() => {
+      const g = R.core.state.growth;
+      return [g.level, g.chapterStart.level, g.chapterStart.chapter, g.respec, R.growth.hidaneTotal(), g.nodes.includes("K04")];
+    });
+    assert.deepEqual(saved, [12, 12, 2, null, 0, true], "移行したレベル・習得技を維持し、新章の基準を記録");
   }, options);
 });

@@ -139,7 +139,7 @@ function build(viewport) {
     el("div.side-pad.top", [
       button("config", "設定", [el("span", { text: "設定" })]),
       button("lime", "LIME", [el("span.side-lime", { text: "LIME" }), el("em.side-badge", { hidden: true })]),
-      button("menu", "MENU", [el("i.side-bars"), el("span", { text: "MENU" }), el("em.side-badge.fire", { hidden: true }), el("i.side-dot", { hidden: true })]),
+      button("menu", "MENU", [el("i.side-bars"), el("span", { text: "MENU" }), el("i.side-dot", { hidden: true })]),
       // シーシャ作りの間（PHN19）: 作業台の「?」（操作の説明）と大会の手応え。上の帯を工程だけにする
       button("help", "操作の説明", [el("span.side-help", { text: "?" })]),
       button("reception", "ここまでの審査員の手応え", [el("span", { text: "手応え" })]),
@@ -311,7 +311,6 @@ function syncPads() {
         setAttr(pads.lime, "aria-label", lime.getAttribute("aria-label") || "LIME");
       }
       if (live.menu) {
-        setBadge(pads.menu.querySelector(".side-badge"), menu.querySelector(".hidane-badge:not([hidden])")?.textContent.trim() || "");
         const dot = pads.menu.querySelector(".side-dot"), gain = !!menu.querySelector(".hud-gain");
         if (dot.hidden === gain) dot.hidden = !gain;
       }

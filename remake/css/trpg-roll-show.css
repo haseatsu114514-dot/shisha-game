@@ -458,7 +458,8 @@ html:root .trpg-root .trpg-roll-show .trpg-rs-pick-copy > small { display: flex;
 html:root .trpg-root .trpg-roll-show .trpg-rs-pick-copy > small > b { flex: none; padding: 2px 10px; border-radius: 8px; font-size: 20px; line-height: 1.2; color: #031a16; background: #5fe0c4; }
 html:root .trpg-root .trpg-roll-show .trpg-rs-pick-copy > strong { font-size: 30px; font-weight: 900; line-height: 1.25; color: #fff8e6; }
 html:root .trpg-root .trpg-roll-show .trpg-rs-pick-odds { grid-column: 2; justify-self: start; padding: 4px 14px; border-radius: 12px; font-size: 24px; font-weight: 900; line-height: 1.2; color: #2a1b0c;
-  background: linear-gradient(180deg, #fff1c8, #e7c26f); text-align: center; white-space: nowrap; }
+  background: linear-gradient(180deg, #fff1c8, #e7c26f); text-align: center; }
+html:root .trpg-root .trpg-roll-show .trpg-rs-pick-odds > span { white-space: nowrap; }
 html:root .trpg-root .trpg-roll-show .trpg-rs-keep { align-self: stretch; min-width: 0; min-height: 148px; margin-top: 0; padding: 8px 18px; box-sizing: border-box; border: 2px solid #d2ae6699; border-radius: 22px;
   background: #061416d9; color: #f3ead6; font-family: inherit; font-size: 24px; font-weight: 700; text-wrap: balance; cursor: pointer; box-shadow: 0 8px 20px #000a; }
 html:root .trpg-root .trpg-roll-show .trpg-rs-keep:hover, html:root .trpg-root .trpg-roll-show .trpg-rs-keep:focus-visible { border-color: #f2dca6; background: #0c2224f0; outline: none; }

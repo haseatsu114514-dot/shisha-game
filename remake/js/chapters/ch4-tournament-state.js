@@ -21,8 +21,11 @@ export const CH4_RULES_VERSION = 5;
 // 最終投票で相手全員の出来に足す点。水位・試喫を含む第4章の初戦は約3割を目安にする。
 // 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH4_FINAL_RIVAL_SHIFT = 1.4;
-// 20g・60分の初戦は measure 各1,000回で通常 .261／イージー .606。旧保存は試合開始時の補正を保つ。
-const tastingRivalShift = craft => tournamentFormat(craft) ? .7 : 1.2;
+// 世界大会の熟練度加点を抑えた分、相手の補正も小さくする。開始済みの試合は従来通り。
+function tastingRivalShift(craft) {
+  if (!tournamentFormat(craft)) return 1.2;
+  return craft.levelFinal ? .25 : .7;
+}
 // 世界大会では元の工程別の実力を4割残す（なるの中盤、シェイクの終盤）。
 export const CH4_RIVAL_FORM_SHARE = 0.6;
 // 穴・熱・提供・初回調整・後半の調整・最終総合。博士は火と、調整後の煙の安定を重く見る。

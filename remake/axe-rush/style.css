@@ -739,15 +739,7 @@
       display: block;
       max-width: none;
     }
-    &[data-id="maki"] img { transform: scaleX(-1); }
-    /* Selection uses the original portrait with just the sleeve replaced. */
-    &.featured[data-id="maki"]:has(.swing:not([hidden])) img {
-      z-index: 1;
-      clip-path: polygon(0 0, 64% 0, 62% 15%, 59% 21%, 61% 25%, 63.7% 31%, 63.7% 37%, 100% 37%, 100% 100%, 0 100%);
-    }
-    &.featured[data-id="adam"] img {
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 27% 100%, 38% 36%, 37% 30%, 32% 25%, 0 21%);
-    }
+    &[data-id="maki"]:not([data-pose="windup"]) img { transform: scaleX(-1); }
     &[data-view="back"] img { display: none; }
   }
   .hajime { left: 22%; top: 4%; }
@@ -1461,6 +1453,7 @@
   }
   .burst svg {
     display: block;
+    text-shadow: none;
     width: 100%;
     height: auto;
     overflow: visible;

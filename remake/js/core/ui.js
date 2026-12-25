@@ -1064,6 +1064,8 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
  */
 export async function countdown(host = layers.fx, { short } = {}) {
   const bench = globalThis.document?.querySelector?.(".bench:not(.done)");
+  // 水煙VSはパートの見出しを先に見せる（versus/part-call.js）。本編はそのまま数える。
+  if (bench?.beforeCraftCount) await bench.beforeCraftCount();
   const seen = Number(bench?.dataset.countdowns || 0);
   if (bench) bench.dataset.countdowns = String(seen + 1);
   const renewal = bench?.dataset.craftVersion !== "sakurai";

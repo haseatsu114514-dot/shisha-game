@@ -7,12 +7,6 @@ import { GENRES } from "../core/flavor-genres.js";
 import { judgePortrait } from "./guests.js";
 import { FINAL, likingOf } from "./rules.js";
 
-const PEEK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true">'
-  + '<circle cx="12" cy="7.5" r="3"/><path d="M6.5 19.5a5.5 5.5 0 0 1 11 0"/>'
-  + '<circle cx="5.2" cy="10" r="2.2"/><path d="M1.8 19.5a3.7 3.7 0 0 1 4.8-3.4"/>'
-  + '<circle cx="18.8" cy="10" r="2.2"/><path d="M22.2 19.5a3.7 3.7 0 0 0-4.8-3.4"/>'
-  + '</svg>';
-
 /** 選択画面の顔札とひとこと。 */
 export function judgeEntries(rival) {
   return rival.judges.map(guest => ({
@@ -46,126 +40,29 @@ function judgeTable(judges) {
   ]);
 }
 
-let activeSheet = null;
-
-/** 審査員データを開く。作りパート中は作業台とタイマーを一時停止する。 */
-export function openJudgesSheet(rival, { sound, onPause, pauseBench = false, trigger = null, keyboard = false } = {}) {
-  if (!rival || activeSheet?.open) return null;
-  sound?.("cursor");
-
-  const bench = pauseBench ? document.querySelector("#screen > .bench:not(.done)") : null;
-  const panel = bench?.querySelector(".bench-panel") || null;
-  const prevInert = panel ? panel.inert : false;
-  const prevHelpPaused = bench?.dataset.helpPaused;
-  const prevVersusPaused = bench?.dataset.versusPaused;
-
-  if (bench) {
-    bench.dataset.versusPaused = "true";
-    bench.dataset.helpPaused = "true";
-    bench.dispatchEvent(new Event("versuspausechange"));
-  }
-  if (panel) panel.inert = true;
-  if (pauseBench) {
-    document.activeElement?.blur?.();
-    window.dispatchEvent(new Event("blur"));
-  }
-  onPause?.(true);
-
-  const closeButton = el("button.sv-judges-close", {
-    type: "button", text: pauseBench ? "作業に戻る" : "閉じる",
-    onclick: () => { sound?.("confirm"); dialog.close(); },
-  });
+/** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
+export function openJudgeSheet(rival, { working = false } = {}) {
+  const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる", onclick: () => dialog.close() });
   const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.name + "戦の審査員データ" }, [el("div", [
     el("header", [
       el("h2", "審査員データ"),
-      pauseBench ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
+      working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
     judgeTable(rival.judges),
-    el("footer", [closeButton]),
+    el("footer", [close]),
   ])]);
-
-  // 背景（backdrop）タップでも閉じられるようにする。カード内のタップは通さない。
-  dialog.addEventListener("click", event => {
-    if (event.target === dialog) {
-      sound?.("cursor");
-      dialog.close();
-    }
-  });
+  // 札の外を押しても閉じる。中を押した分は通さない。
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener("keydown", event => {
-    event.stopPropagation();
+    event.stopPropagation(); // 作業台や選択画面のキー操作へ渡さない
     if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
   });
-
-  let closed = false;
-  function cleanup() {
-    if (closed) return;
-    closed = true;
-    if (activeSheet === dialog) activeSheet = null;
+  const closed = new Promise(resolve => dialog.addEventListener("close", () => {
     dialog.remove();
-    if (panel?.isConnected) panel.inert = prevInert;
-    if (bench?.isConnected) {
-      if (prevHelpPaused === undefined) delete bench.dataset.helpPaused;
-      else bench.dataset.helpPaused = prevHelpPaused;
-      if (prevVersusPaused === undefined) delete bench.dataset.versusPaused;
-      else bench.dataset.versusPaused = prevVersusPaused;
-      bench.dispatchEvent(new Event("versuspausechange"));
-    }
-    onPause?.(false);
-    // キーボード操作で開いた時だけトリガーへ戻す。ポインタ操作ではスペース誤爆を防ぐ。
-    if (keyboard && trigger?.isConnected) trigger.focus({ preventScroll: true });
-    else document.activeElement?.blur?.();
-  }
-  dialog.addEventListener("close", cleanup, { once: true });
-
-  activeSheet = dialog;
+    resolve();
+  }, { once: true }));
   document.body.append(dialog);
   dialog.showModal();
-  closeButton.focus({ preventScroll: true });
-
-  return {
-    dialog,
-    close() {
-      if (dialog.open) dialog.close();
-      else cleanup();
-    },
-  };
-}
-
-/** 作りパート中に審査員データを開くボタンを外枠（.vt-shell）へ装着する。 */
-export function mountCraftJudgesPeek(rival, { sound, onPause } = {}) {
-  const host = document.querySelector(".vt-shell");
-  if (!host || !rival) return () => {};
-  host.querySelectorAll(".sv-judges-peek").forEach(node => node.remove());
-
-  let sheet = null;
-  const button = el("button.sv-judges-peek", {
-    type: "button",
-    "aria-label": "審査員データを見る（一時停止）",
-    "aria-haspopup": "dialog",
-    dataset: { test: "vs-judges-peek", rival: rival.id },
-  }, [
-    el("span.sv-peek-icon", { html: PEEK_ICON }),
-    el("span", "審査員"),
-  ]);
-  button.addEventListener("pointerdown", event => {
-    // 作業台側（カウントダウンのスキップや操作盤）へ押下を漏らさない。
-    event.stopPropagation();
-  });
-  button.addEventListener("click", event => {
-    event.stopPropagation();
-    const vtc = host.querySelector(".vtc");
-    if (!vtc || vtc.dataset.tut === "on" || vtc.dataset.result === "on" || vtc.dataset.verdict === "on") return;
-    const count = vtc.querySelector(":scope > .vtc-count");
-    if (count && !count.hidden) return;
-    sheet = openJudgesSheet(rival, {
-      sound, onPause, pauseBench: true, trigger: button, keyboard: event.detail === 0,
-    });
-  });
-
-  host.append(button);
-  return () => {
-    sheet?.close();
-    sheet = null;
-    button.remove();
-  };
+  close.focus({ preventScroll: true });
+  return { closed, close: () => dialog.close() };
 }

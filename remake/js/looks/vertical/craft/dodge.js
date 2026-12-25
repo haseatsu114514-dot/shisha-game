@@ -202,8 +202,9 @@ export const dodgeView = {
           board.append(progress);
           icons.push(progress);
           for (const [selector, tool] of [[".dodge-precision","slow"], [".dodge-refresh","bomb"], [".dodge-slash","attack"]]) {
-            const icon = el("span.vtc-dodge-icon", { html: portraitTools[tool], "aria-hidden": "true" });
             const button = controls.querySelector(selector);
+            if (!button) continue; // 居合いは自動。旧授業の手動アタックだけにボタンがある。
+            const icon = el("span.vtc-dodge-icon", { html: portraitTools[tool], "aria-hidden": "true" });
             // 元のテーマの長方形ボタン装飾は、元の作業台に戻す時に復元する。
             const skin = ["btn", "primary"].filter(name => button.classList.contains(name));
             button.classList.remove(...skin);

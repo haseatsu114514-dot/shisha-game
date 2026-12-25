@@ -374,6 +374,8 @@ await suite("save-load", async check => {
     assert.deepEqual(s.flavorStock, { double_apple: 50, lemon: 50 });
     assert.deepEqual(s.statXp, { technique: 0.5, sense: 0.5, guts: 0.5, charm: 0.5, insight: 0.5 });
     assert.deepEqual(s.lovers, ["mashiro"]); assert.equal(s.lovePts.mashiro, 4);
+    assert.equal(s.growth.levelVersion, 1);
+    assert(s.growth.learned.includes("M-B5"), "旧セーブの恋人の特技もAUTO書き込み前に復元する");
     assert.deepEqual(s.romance, {}); assert.deepEqual(s.relationshipMemories, []);
     assert(s.reel.installed); assert.equal(s.reel.seed, 4321);
     assert(result.automaticSourcePreserved && result.manualSourcePreserved);

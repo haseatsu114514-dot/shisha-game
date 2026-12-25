@@ -35,11 +35,11 @@ import { createIsolatedEventPlayer } from "./core/dev-isolated-player.js";
 import { craftTest } from "./craft/test-controls.js";
 import { showTitle, setTitlePreparation } from "./scenes/title.js";
 import { pickTitleArt, prepareTitleArt } from "./scenes/title-art.js";
-import { setGrowthPreview, growthEnabled, gainExp, ensureGrowth, openGrowthBoard } from "./core/growth.js";
+import { gainExp, growthView } from "./core/growth.js";
 installNoZoom(); // ダブルタップとピンチによる拡大を止める（#2826・#5383）
 installPcMode(); // PCモードの判定（#4867）: <html data-pc data-input>
 installDoubleTapGuard(); // ダブルタップ拡大の保険（#2852）。no-zoom が入っていれば __suienNoZoom を見て自動で何もしない
-enableSeenLinePersistence(); // 既読SKIPの記録は本編でだけ端末に残す
+enableSeenLinePersistence();
 enableLogReload();
 // デバッグ用の道具（URL に ?debug=1 で左下に「DBG」・?debug=0 で消す。速さ・シーシャ作りの自動など）。
 // リリース前に、この1行・下の mountDebugTools・remake/js/dev/ のフォルダを消す（remake/README.md「デバッグ用の道具」）
@@ -115,8 +115,6 @@ export async function boot() {
   initSideArea({ stage: $("#stage"), advance: tapAdvance });
   // 設定「揺れ・閃光を減らす」を CSS からも見えるようにする（場面の演出の閃光を省く・#2688 F11）
   document.body.classList.toggle("reduce-shake", !!cfg.reduceShake);
-  const growthParam = new URLSearchParams(location.search).get("growth");
-  if (growthParam === "1" || growthParam === "0") setGrowthPreview(growthParam === "1");
   shareLine({ lineFree, needNow }); // 効果音・曲の読み込みは、いま要る絵や台本に回線を譲る
   // 自動再生制限: 最初の操作で音を解禁（以後も操作のたびに保険で呼ぶ・軽い）
   window.addEventListener("pointerdown", unlockAudio);
@@ -155,7 +153,8 @@ export async function boot() {
     // 起動の見張り（index.html の30秒）より先に時間切れの印を付けないよう、こちらの待ちは30秒にする。
     const logo = imgFileUrl("ui/ui_title_logo_rich.webp");
     const art = pickTitleArt();
-    const images = [imageReady(logo, 30000), imageReady(art.url, 30000)];
+    // 画面に出すまで手放さない（keep）。手放すと、解説を読んでいる間に片づけられ、タイトルを開く時に読み直していた。
+    const images = [logo, art.url].map(url => imageReady(url, 30000, { keep: true }));
     const parts = [fonts, lookReady, loadTitleData({ bonds: !!peekResumeSaveEntry()?.data?.relationshipDigests?.length })];
     if (titleFirst) {
       let done = 0;
@@ -225,7 +224,9 @@ export async function boot() {
   $("#boot").classList.add("done");
   setTimeout(() => $("#boot")?.remove(), 700);
   if (trial) {
-    trial.finished.finally(() => { showTitle(titleArt); warmUp(); });
+    trial.finished.finally(() => {
+      showTitle(titleArt); warmUp();
+    });
   } else if (!titleFirst) warmUp();
 }
 
@@ -311,16 +312,10 @@ window.__remake = {
   },
   // 開発用ジャンプ（コンソールから: __remake.dev.tournament() など）。※今のセーブを上書きする
   dev: {
-    // 経験値・レベル・火種（心得の盤 第二弾・未公開）をこの端末だけ有効にする。URLの ?growth=1 / ?growth=0 でも切り替わる
-    growth(on) {
-      if (on !== undefined) setGrowthPreview(!!on);
-      return growthEnabled() && state ? { ...ensureGrowth() } : growthEnabled();
-    },
-    // 経験値を足す（寝ると精算される）。例: __remake.dev.addExp(400)
+    // 成長の確認のみ。表示中のゲームの育成方式は変更しない。
+    growth() { return state ? structuredClone(growthView()) : null; },
+    // 経験値を足す（その場で習得）。例: __remake.dev.addExp(400)
     addExp(n = 200) { return gainExp(n); },
-    // 心得の盤を開く（?growth=1 のときだけ）。火種が無ければ addHidane で足す
-    board() { return openGrowthBoard(); },
-    addHidane(n = 5, kind = "any") { const g = ensureGrowth(); g.hidane[kind] = (g.hidane[kind] || 0) + n; return { ...g.hidane }; },
     // マップ→場所の移動トランジションの比較用（zoom / lights / pin / steps / walk / door / noren / walkdoor。本編の既定は帰宅が lights、ほかは zoom）。URLの ?move=pin でも切り替わる
     async moveStyle(style) {
       const moves = await import("./core/transition-moves.js");

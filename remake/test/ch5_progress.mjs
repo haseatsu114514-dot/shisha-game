@@ -484,6 +484,36 @@ for (let tenths = 0; tenths <= 1000; tenths++) {
 }
 assert.equal(chapterFiveSecondCupVotes(100, true), chapterFiveSecondCupVotes(0));
 
+// 通常のレベル制では入場時だけ新しい観客投票を選ぶ。試合途中の旧保存は同じ点でも旧判定。
+for (const [category, threshold] of [["steady", 95.5], ["recovered", 97.5], ["offband", 99.5], ["unknown", 95.5]]) {
+  for (const [total, expected] of [[threshold - 2.1, "loss"], [threshold - 2, "tie"], [threshold - .1, "tie"], [threshold, "win"], [100, "win"]]) {
+    const match = toScheduled();
+    match.growth = { levelVersion: 1, level: 50 };
+    assert(beginChapterFiveMatch(match));
+    for (const id of [CH5_MATCH_SCENES.arrival, CH5_MATCH_SCENES.firstCup, CH5_MATCH_SCENES.beforeSecond])
+      assert(completeChapterFiveScene(match, id));
+    const loaded = JSON.parse(JSON.stringify(match));
+    assert(recordChapterFiveSecondCup(loaded, { total, category }));
+    assert.equal(chapterFiveMatchOutcome(loaded), expected, `${category} ${total}`);
+    assert.deepEqual(chapterFiveVoteTally(loaded).first, CH5_FIRST_CUP_VOTES);
+    roundTrip(loaded);
+  }
+}
+{
+  const oldMatch = toBeforeSecond();
+  oldMatch.growth = { levelVersion: 1, level: 50 };
+  assert(recordChapterFiveSecondCup(oldMatch, { total: 85, category: "steady" }));
+  assert.equal(chapterFiveMatchOutcome(oldMatch), "win", "入場後の移行で判定を変えない");
+}
+{
+  const oldMatch = toBeforeSecond();
+  oldMatch.flags._ch5.levelAudienceVote = 2;
+  const resumed = JSON.parse(JSON.stringify(oldMatch));
+  assert(recordChapterFiveSecondCup(resumed, { total: 95, category: "offband" }));
+  assert.equal(chapterFiveMatchOutcome(resumed), "win", "旧レベル制で入場済みなら適温外でも従来の票を維持する");
+  roundTrip(resumed);
+}
+
 // U5: 入場後の制作途中は章別 SAVE に残らない。読込後も未制作で、二本目を記録できる。
 {
   const enteredMatch = toBeforeSecond();

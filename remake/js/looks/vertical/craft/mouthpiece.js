@@ -44,18 +44,18 @@ function backLayer(g, hold, length) {
   if (!hold) return;
   // Rejoin the jaw and jacket contours behind the narrower replacement tips.
   paint(g, "M-15 15.2 L-15 1 Q-12 -4 -9.5 -4.5 L8 -4.3 Q16 -3 16 4 L16 16.6 Z",
-    ramp(g,[0,-4,0,16],[[0,"#f6cbb5"],[1,"#f5cdb6"]]));
+    ramp(g,[0,-4,0,16],[[0,"#f8cab2"],[1,"#f7ccb3"]]));
   paint(g, "M-20.5 3.7 Q-14 2.7 -8 6 L-6 15 L-14.4 15 Q-14 7 -20.5 3.7",
-    ramp(g,[-18,0,-7,1],[[0,"#d6a48930"],[.38,"#d5a58af0"],[1,"#d09c80"]]));
+    ramp(g,[-18,0,-7,1],[[0,"#cb8f7930"],[.38,"#c9917af0"],[1,"#c2856f"]]));
   paint(g, "M-15.6 15.8 Q0 16.4 16.6 16.9", "#120b10", 2.6);
-  paint(g, "M-15 30.3 L5 "+(length+4)+" H-15 Z", "#28242a");
+  paint(g, "M-15 30.3 L5 "+(length+4)+" H-15 Z", "#181519");
   paint(g, "M-15 30.2 L5 "+(length+4), "#10090d", 2.8);
 }
 
 function lipLayer(g) {
   // The rim enters the mouth. The lip line and the edge of the cheek are in front.
   paint(g,"M-10.5 -4.9 L-4 -3.5 L8.2 -3.8 Q8.2 -.4 6 .9 Q3 2.25 -1 2.05 Q-6.1 1.6 -10.5 -4.9",
-    ramp(g,[0,-3,0,2.5],[[0,"#f6cbb5"],[.62,"#f3c7ad"],[1,"#dc9c84"]]));
+    ramp(g,[0,-3,0,2.5],[[0,"#f8cab2"],[.62,"#f5c4a8"],[1,"#d48573"]]));
   paint(g, "M-13.7 -8.9 C-9.6 -5.8 -6.8 .1 -1.1 1 Q3.2 1.5 8.7 -1 C6.2 .4 3.6 3 -1.55 2.8 Q-7.5 2.3 -13.7 -8.9",
     ramp(g,[-10,0,8,0],[[0,"#280f0f"],[.55,"#30141a"],[1,"#60211760"]]));
 }

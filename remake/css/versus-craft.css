@@ -205,11 +205,6 @@
     --top-work: calc(100cqh - var(--mix-top) - var(--cp) - var(--safe-b) - var(--summary-bottom));
     --mix-left: min(40%, calc(100% - 6.6 * var(--u) - 145px));
   }
-  .vtc[data-step="mix"] .vtc-steps {
-    width: min(calc(18.5 * var(--u)), calc(var(--mix-left) - 1.6 * var(--u)));
-    height: max(21px, calc(3.2 * var(--u)));
-  }
-  .vtc[data-step="mix"] .vtc-steps b { font-size: max(12px, calc(1.5 * var(--u))); }
   .vtc[data-step="mix"] .vtc-mix-summary {
     left: var(--mix-left);
     right: calc(6.6 * var(--u));
@@ -260,7 +255,6 @@
     --mix-left: calc(100% - 6.6 * var(--u) - max(148px, 45%));
     --cp: calc(27.5 * var(--u));
   }
-  .vtc[data-step="mix"] .vtc-steps { width: min(calc(18 * var(--u)), calc(var(--mix-left) - 1.5 * var(--u))); }
   .vtc[data-step="mix"] .vtc-mix-summary { height: var(--top-work); grid-template-rows: auto minmax(0, 1fr); }
   .vtc[data-step="mix"] .vtc-mix-target {
     position: absolute;
@@ -303,8 +297,6 @@
   --preset-h: max(40px, calc(5.2 * var(--u)));
   --cp: calc(var(--low) + var(--ok) + var(--preset-h) + 2.2 * var(--u));
 }
-.vtc[data-step="timer"] .vtc-steps { width: max(144px, calc(19 * var(--u))); }
-.vtc[data-step="timer"] .vtc-steps b { font-size: max(12px, calc(1.5 * var(--u))); }
 .vtc[data-step="timer"] .vtc-timer {
   top: var(--timer-top);
   bottom: calc(var(--timer-tip) - var(--band));
@@ -379,8 +371,7 @@
   .vtc[data-step="timer"] .vtc-preset { max-height: 54px; }
 }
 
-/* 詰め方の札は断面で見比べる。上には装備中のハガルと実際の葉を残す。 */
-.vtc[data-step="pack"] { --choice-gap: max(3px, .48 * var(--u)) var(--u); }
+/* 詰め方の札は本編と同じもの（装備中のハガルと実際の葉）。ここでは上の器の置き場所だけを決める。 */
 .vtc[data-step="pack"] .vtc-pack-pic {
   top: calc(var(--draw-top) + 51px);
   bottom: max(41px, 4.6 * var(--u));
@@ -393,26 +384,6 @@
   zoom: min(calc(var(--u) / 7.25px), calc((100cqh - var(--safe-b) - var(--cp) - var(--coach-gap) - var(--band) - var(--draw-top) - 94px) / 220px));
 }
 .vtc[data-step="pack"] .vtc-veil { top: 45%; opacity: .68; }
-.vtc[data-step="pack"] .vtc-card-vessel {
-  height: calc(var(--card-h) - max(44px, 6.7 * var(--u)));
-  max-width: 100%;
-  aspect-ratio: 5 / 3;
-  background: url("../img/ui/versus/packing.svg") center / 300% 100% no-repeat;
-}
-.vtc[data-step="pack"] .vtc-card-vessel > .pack-vessel-art { display: none; }
-.vtc[data-step="pack"] [data-value="fluffy"] .vtc-card-vessel { background-position-x: left; }
-.vtc[data-step="pack"] [data-value="firm"] .vtc-card-vessel { background-position-x: right; }
-.vtc[data-step="pack"] .vtc-pack .vtc-card b {
-  font-size: max(13px, calc(1.6 * var(--u)));
-  letter-spacing: -.035em;
-  line-height: 1.1;
-}
-.vtc[data-step="pack"] .vtc-card[aria-pressed="true"] .vtc-heat { color: #913111; }
-.vtc[data-step="pack"] .vtc-card[aria-pressed="true"] .vtc-dens i {
-  box-shadow: inset 0 0 0 1px #683529;
-}
-.vtc[data-step="pack"] .vtc-card[aria-pressed="true"] .vtc-dens i.on { background: #411736; }
-.vtc[data-step="pack"] .vtc-pack .vtc-card .vtc-dens i { width: max(5px, .72 * var(--u)); height: max(5px, .72 * var(--u)); }
 .vtc[data-step="pack"] .vtc-help::after { content: ""; position: absolute; inset: -6px; }
 .vtc[data-step="pack"] .vtc-pack-ok { font-size: max(12px, calc(1.4 * var(--u))); }
 @container vtshell (width < 280px) {
@@ -485,7 +456,6 @@
 }
 
 /* 水入れ。短い画面でも丸い操作盤に絵・操作・長押しの3段を確保する。 */
-.vtc[data-step="water"] .vtc-steps b { font-size: max(12px, calc(1.5 * var(--u))); }
 .vtc[data-step="water"] .vtc-coach { padding-right: max(36px, calc(4.2 * var(--u))); }
 .vtc[data-step="water"] .vtc-help {
   width: max(28px, calc(3.2 * var(--u)));
@@ -884,8 +854,7 @@
   .vtc[data-step="pull"]:not([data-result]) .vtc-telop { inset-inline: calc(1.4 * var(--u)); }
 }
 
-/* 右上は本編と同じ制作ランク。吸い感も本編と同じ小さい札で、工程のすぐ下に置く。 */
-.vtc:is([data-step="pack"], [data-step="holes"]) .vtc-steps b { font-size: max(12px, calc(1.5 * var(--u))); }
+/* 右上は本編と同じ制作ランク。吸い感も本編と同じ小さい札で、上段のすぐ下に置く。 */
 .vtc[data-step="holes"] .vtc-foil-marks .vtc-todo {
   r: 2.85px;
   fill: #472352;
@@ -906,9 +875,8 @@
   line-height: 1.42;
   padding: .35em .5em;
 }
-.vtc[data-step="pack"] .vtc-pack .vtc-card,
 .vtc[data-step="holes"] .vtc-ht-card {
-  gap: var(--choice-gap, 2px);
+  gap: 2px;
   color: #fff7df;
   border: none;
   border-radius: 0;
@@ -916,7 +884,6 @@
   box-shadow: inset 0 3px #905cba, inset 0 -3px #23132d;
   clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
 }
-.vtc[data-step="pack"] .vtc-pack .vtc-card[aria-pressed="true"],
 .vtc[data-step="holes"] .vtc-ht-card[aria-pressed="true"] {
   background: #ffdf78;
   box-shadow: inset 0 3px #fff3c1, inset 0 -3px #dc8942;
@@ -972,7 +939,7 @@
 @container vtshell (width < 292px) {
   .vtc[data-step="holes"] .vtc-coach .vtc-say { letter-spacing: -.015em; line-height: 1.35; }
 }
-/* 背が低い時は左に工程と吸い感、右にアルミ。最小表示でも針の動く面を確保。 */
+/* 背が低い時は左に吸い感、右にアルミ。最小表示でも針の動く面を確保。 */
 @media (height < 535px) and (aspect-ratio > 39/69) {
   :root[data-vs-size] .vt-shell:has(.vtc[data-step="holes"]) {
     --holes-width: min(100vw, calc(.79 * var(--sv-height)));
@@ -1006,139 +973,125 @@
   35% { stroke: #fffdf4; stroke-width: 4.4; }
 }
 
-/* 作りパート中に審査員の好みを一時停止つきで開くボタン。工程バーのすぐ下に置き、右上のランク・温度計と被らない。
-   --peek-base は、工程バーに重ねて出る相手の一言（.vs-foe-say）の下端。 */
-.vt-shell > .sv-judges-peek {
-  --peek-base: calc(max(var(--u), env(safe-area-inset-top, 0px)) + max(41px, 4.6 * var(--u)));
-  position: absolute;
-  z-index: 9;
-  left: max(var(--u), env(safe-area-inset-left, 0px));
-  top: var(--peek-base);
-  display: inline-flex;
-  align-items: center;
-  gap: calc(.42 * var(--u));
-  height: max(29px, calc(3.15 * var(--u)));
-  padding: 0 calc(1.05 * var(--u)) 0 calc(.8 * var(--u));
-  border: 1.5px solid #ffe477;
-  border-radius: 4px 12px 12px 4px;
-  background: linear-gradient(105deg, #2d164df2, #180b2be8);
-  color: #fff9ea;
-  font: 900 max(12px, calc(1.36 * var(--u)))/1 var(--font);
-  letter-spacing: .04em;
-  box-shadow: 0 2px 8px #070312b8, inset 0 1px #fff4c445;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.vt-shell > .sv-judges-peek::after {
-  content: "";
-  position: absolute;
-  inset: -6px -4px;
-}
-.vt-shell > .sv-judges-peek:focus-visible { outline: 2px solid #ffe477; outline-offset: 2px; }
-.vt-shell > .sv-judges-peek:active { filter: brightness(1.2); }
-.sv-peek-icon {
-  display: grid;
-  place-items: center;
-  width: max(15px, calc(1.85 * var(--u)));
-  height: max(15px, calc(1.85 * var(--u)));
-  color: #ffe477;
-}
-.sv-peek-icon svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* 作業外・初回スポットライト・カウントダウン・結果表示中は隠して誤操作を防ぐ。 */
-.vt-shell:not([data-scene="craft"]) > .sv-judges-peek,
-.vt-shell:has(.vtc:not([data-step])) > .sv-judges-peek,
-.vt-shell:has(.vtc[data-tut="on"]) > .sv-judges-peek,
-.vt-shell:has(.vtc[data-result="on"]) > .sv-judges-peek,
-.vt-shell:has(.vtc[data-verdict="on"]) > .sv-judges-peek,
-.vt-shell:has(.vtc > .vtc-count:not([hidden])) > .sv-judges-peek {
-  display: none;
-}
-/* 詰め方・穴あけは同じ場所に吸い感の目盛りがあるので、その下へ下げる。 */
-.vt-shell:has(.vtc:is([data-step="pack"], [data-step="holes"])) > .sv-judges-peek { top: calc(var(--peek-base) + 64px); }
-/* 吸い出しは左の「葉の持ち」と口数の下。 */
-.vt-shell:has(.vtc[data-step="pull"]) > .sv-judges-peek {
-  top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 8.2 * var(--u) + max(62px, 8.5 * var(--u)) + 4px);
-  height: max(27px, calc(2.9 * var(--u)));
-}
-/* 雑念回避は上部を状態バーが使うため、操作切替と「？」の間の同じ段に並べる。 */
-.vt-shell:has(.vtc[data-step="dodge"]) > .sv-judges-peek {
-  --cp-std: calc(30 * var(--u));
-  --low: calc(1.6 * var(--u));
-  --action-size: min(10.5 * var(--u), var(--cp-std) * .39);
-  --dodge-end: calc(var(--safe-b) + var(--low) + 2 * var(--action-size) + 5.8 * var(--u));
-  top: auto;
-  left: auto;
-  right: calc(max(38px, 4.8 * var(--u)) + 2.1 * var(--u));
-  bottom: calc(var(--dodge-end) - 4.7 * var(--u));
-  height: calc(4.2 * var(--u));
-  border-radius: .48em;
-}
-@container vtshell (min-aspect-ratio: 39 / 80) {
-  .vt-shell:has(.vtc[data-step="dodge"]) > .sv-judges-peek {
-    --cp-std: calc(26.6 * var(--u));
-    --low: calc(1.2 * var(--u));
-  }
-}
-@container vtshell (min-aspect-ratio: 39 / 71) {
-  .vt-shell:has(.vtc[data-step="dodge"]) > .sv-judges-peek {
-    --cp-std: calc(24 * var(--u));
-    --low: calc(1 * var(--u));
-  }
-}
-/* 短い画面。蒸らし時間は左が早見列、右上が相手の札で空きが無いので出さない。穴あけは下げた吸い感の目盛りに合わせる。 */
-@container vtshell (height < 540px) {
-  .vt-shell:has(.vtc[data-step="timer"]) > .sv-judges-peek { display: none; }
-}
-@container vtshell (aspect-ratio > .69) {
-  .vt-shell:has(.vtc[data-step="holes"]) > .sv-judges-peek { top: calc(var(--peek-base) + max(26px, 3.6 * var(--u)) + var(--u) + 64px); }
-}
-
 /* 本文の書体に無い飾りは端末の書体で描く。書体の指定が残ると、無い字を探して全部入り（約720KB）を読みに行く。 */
 .vtc .vtc-cta::before, .vtc .vtc-cta::after, .dodge-slash .slash-lock { font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
 
-/* 作業中の相手（versus/opponent.js）。工程の並びと制作ランクの間は、どの工程でも空いている。
-   一言は工程の並びにだけ重ね、作っている絵・ゲージ・温度計は隠さない。 */
-.vs-foe { position: absolute; z-index: 6; pointer-events: none; inset: max(var(--u), env(safe-area-inset-top, 0px)) auto auto var(--draw-gauge-left); }
-.vs-foe-seat { position: absolute; left: calc(19.5 * var(--u)); top: calc(-.3 * var(--u)); width: calc(6.6 * var(--u)); }
-.vs-foe-card {
-  aspect-ratio: 3 / 2; padding: calc(.18 * var(--u)); background: var(--foe);
-  clip-path: polygon(11% 0, 100% 0, 89% 100%, 0 100%);
+/* 作業中の上段（versus/opponent.js）: 相手の顔｜相手のコメント欄｜審査員ボタン。制作ランクの手前までの1段で、どの工程でも同じ場所。
+   工程の並び（.vtc-steps）は常には出さず、パートが変わる時だけ見出し（.vs-part）で見せる。 */
+.vtc-steps { display: none; }
+.vtc { --draw-top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 5 * var(--u)); } /* 吸い感の札は、上段（高さ 4.4u）から少し離す */
+.vs-foe {
+  position: absolute; z-index: 9; pointer-events: none; display: flex; align-items: stretch; gap: calc(.4 * var(--u));
+  left: var(--draw-gauge-left); top: max(var(--u), env(safe-area-inset-top, 0px));
+  width: calc(26.1 * var(--u)); height: calc(4.4 * var(--u));
 }
+.vs-judges {
+  position: relative; flex: none; align-self: center; width: max(40px, 4.4 * var(--u)); aspect-ratio: 1; margin-left: calc(.5 * var(--u));
+  appearance: none; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; cursor: pointer; touch-action: manipulation;
+}
+.vs-judges-face {
+  position: absolute; inset: 0; display: grid; justify-items: center; align-content: start; padding-top: max(4px, .45 * var(--u)); border-radius: 50%;
+  background: radial-gradient(circle at 38% 26%, #fffbe2, #ffdf5e 46%, #f0a91f); box-shadow: inset 0 0 0 1.5px #fff3b0, 0 0 0 2px #2a1540, 0 4px 8px #070312b8;
+}
+.vs-judges svg { width: max(20px, 2.2 * var(--u)); fill: none; stroke: #2a1540; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vs-judges b {
+  position: absolute; left: 50%; bottom: -2px; translate: -50% 0; padding: 1px 3px 2px; border-radius: 4px; white-space: nowrap;
+  font: 900 12px/1.1 var(--font); letter-spacing: -.03em; color: #ffe477; background: #2a1540;
+}
+.vs-judges::after { content: ""; position: absolute; inset: calc(-1 * var(--u)) calc(-.4 * var(--u)) -8px; } /* 指で押せる広さ */
+.vs-judges:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.vs-judges:active .vs-judges-face { translate: 0 2px; }
+.vtc:has(> .vtc-count:not([hidden])) .vs-judges { opacity: .5; }
+@media (prefers-reduced-motion: no-preference) {
+  /* 一度押すまで、時々プルッと動く。押せない 3・2・1 と、よけるのに集中する蒸らしの間は動かさない。 */
+  body:not(.reduce-shake) .vtc:not([data-step="dodge"], :has(> .vtc-count:not([hidden]))) .vs-judges[data-new] .vs-judges-face { animation: vs-judges-wiggle 3.4s 1.2s ease-in-out infinite; }
+}
+@keyframes vs-judges-wiggle {
+  0%, 16%, 100% { transform: none; }
+  3% { transform: rotate(-8deg) scale(1.08); }
+  6% { transform: rotate(7deg) scale(1.08); }
+  9% { transform: rotate(-5deg) scale(1.05); }
+  12% { transform: rotate(3deg); }
+}
+/* 相手の一言は次の一言まで残す。出た直後（data-fresh）だけ明るい吹き出しにして目を引く。 */
+.vs-foe-say {
+  flex: 1; min-width: 0; box-sizing: border-box; margin: 0; padding: 0 5px 0 10px; display: grid; align-content: center;
+  color: #efe6ff; background: #170c28d6;
+  clip-path: polygon(5px 0, 100% 0, 100% 100%, 5px 100%, 5px 66%, 0 50%, 5px 34%);
+  font: 700 max(12px, 1.3 * var(--u))/1.38 var(--font); letter-spacing: -.02em; text-wrap: balance; transition: color .3s, background-color .3s;
+}
+.vs-foe-say:empty::before { content: "……"; }
+.vs-foe-say[data-fresh] { color: #22152f; background: #fffaf0; transition: none; }
+.vs-foe-seat { flex: none; width: calc(4.6 * var(--u)); }
+/* 幅の狭い端末では顔と余白を詰め、12pxの一言を2行に収める。 */
+@container vtshell (width < 350px) {
+  .vs-foe { gap: 2px; width: calc(26.5 * var(--u)); }
+  .vs-foe-seat { width: 30px; }
+  .vs-foe-say { padding: 0 2px 0 7px; letter-spacing: -.045em; }
+}
+/* 背が低くて幅も取れない時は、顔より一言を優先する。 */
+@container vtshell (width < 310px) {
+  .vs-foe-seat { display: none; }
+}
+/* 背の低い配合は内訳が画面の上端から始まる。審査員ボタンだけ残す（配合の間は相手の一言も無い）。 */
+@container vtshell (max-height: 535px) and (min-aspect-ratio: 39 / 76) {
+  .vtc[data-step="mix"] :is(.vs-foe-say, .vs-foe-seat) { display: none; }
+}
+.vs-foe-card { height: 100%; box-sizing: border-box; padding: calc(.18 * var(--u)); background: var(--foe); clip-path: polygon(11% 0, 100% 0, 89% 100%, 0 100%); }
 .vs-foe-face { position: relative; height: 100%; overflow: hidden; background: #241a33; clip-path: inherit; }
 .vs-foe-face > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }
-.vs-foe-seat > b {
-  position: absolute; right: 0; top: calc(100% - .35em); min-width: 3.4em; padding: 0 .35em; box-sizing: border-box;
-  font: 700 max(12px, 1.2 * var(--u))/1.4 var(--font); text-align: center; white-space: nowrap; color: #fff; background: #130c1ff2;
-  border-bottom: 2px solid var(--foe);
-}
-.vtc[data-step="dodge"] .vs-foe-seat > b { display: none; } /* 雑念の数と重ねない */
-.vs-foe-say {
-  position: absolute; left: 0; top: 0; box-sizing: border-box; width: calc(19 * var(--u)); min-height: calc(4.4 * var(--u)); margin: 0;
-  display: grid; align-content: center; padding: .28em 1em .32em .6em; color: #22152f; background: #fffaf0;
-  font: 700 max(12px, 1.32 * var(--u))/1.38 var(--font); text-wrap: balance;
-  border-left: calc(.3 * var(--u)) solid var(--foe); clip-path: polygon(0 0, 95% 0, 95% 34%, 100% 50%, 95% 66%, 95% 100%, 0 100%);
-}
-/* 背の低い画面は横も狭い。札を少し右へ寄せ、一言を2行に収める。配合の間は内訳が画面の上端から始まるので札を出さない。 */
-@container vtshell (max-height: 535px) {
-  .vtc[data-step="mix"] .vs-foe-seat { display: none; }
-  .vs-foe-seat { left: calc(20.7 * var(--u)); width: calc(5.8 * var(--u)); }
-  .vs-foe-say { width: calc(20.4 * var(--u)); padding-inline: .3em .75em; letter-spacing: -.05em; }
-}
 @media (prefers-reduced-motion: no-preference) {
   .vs-foe-card { animation: vs-foe-breathe 3.6s ease-in-out infinite; }
   .vs-foe-card[data-react="nod"] { animation: vs-foe-nod .32s ease-out; }
   .vs-foe-card[data-react="startle"] { animation: vs-foe-startle .42s cubic-bezier(.2, 1.3, .4, 1); }
-  .vs-foe-say { animation: vs-foe-talk .2s ease-out; transform-origin: 100% 50%; }
+  .vs-foe-say[data-fresh] { animation: vs-foe-talk .2s ease-out; transform-origin: 0 50%; }
 }
 @keyframes vs-foe-breathe { 50% { transform: translateY(1px); } }
 @keyframes vs-foe-nod { 40% { transform: translateY(calc(.35 * var(--u))); } }
 @keyframes vs-foe-startle { 0% { transform: scale(1.28); filter: brightness(1.7); } }
 @keyframes vs-foe-talk { from { opacity: 0; transform: scaleX(.86); } }
+
+/* パートが変わる時の見出し（versus/part-call.js）。SHISHA MAKE START と同じ墨の帯。上段は隠さず、下の操作も止めない。 */
+.vs-part { position: absolute; z-index: 28; pointer-events: none; inset: 0; overflow: hidden; }
+.vs-part-band {
+  position: absolute; isolation: isolate; left: -6%; right: -6%; top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 8.4 * var(--u)); rotate: -4deg;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: calc(1 * var(--u)) calc(1.2 * var(--u));
+  padding: calc(1.7 * var(--u)) calc(6% + 1.8 * var(--u)) calc(1.5 * var(--u)); color: #fffbec;
+}
+.vs-part-band::before, .vs-part-band::after { content: ""; position: absolute; z-index: -2; inset: calc(-.8 * var(--u)) 0; }
+.vs-part-band::before {
+  background: linear-gradient(112deg, #b895ff 18%, #fff5cc 18.3% 28%, #ffb528 28.2% 79%, #fff48c 79.3%);
+  clip-path: polygon(0 9%, 52% 4%, 100% 0, 97% 79%, 100% 96%, 16% 92%, 0 100%);
+}
+.vs-part-band::after {
+  z-index: -1; inset: 0;
+  background: radial-gradient(#ffffff2b .8px, transparent 1.1px) 0 0 / 4px 4px, linear-gradient(117deg, #471b8f 15%, #130820 15.2% 85%, #522591 85.3%);
+}
+.vs-part-no {
+  padding: .22em .7em .2em .55em; color: #180c2c; background: #ffce48; clip-path: polygon(1% 0, 100% 3%, 95% 46%, 99% 42%, 94% 100%, 4% 95%);
+  font: italic 900 calc(2.5 * var(--u))/1 "Suien Poster", var(--font); letter-spacing: .02em; white-space: nowrap;
+}
+.vs-part-name { font: 900 calc(4.6 * var(--u))/1.1 var(--font); letter-spacing: .04em; white-space: nowrap; text-shadow: .04em .05em #170c30, .075em .085em #a666ff; }
+.vs-part-line { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0; list-style: none; }
+.vs-part-line li {
+  position: relative; display: grid; place-items: center; width: calc(2.9 * var(--u)); aspect-ratio: 1; border-radius: 50%;
+  color: #b9a4d8; background: #2a1744; box-shadow: inset 0 0 0 1px #8f74b8;
+}
+.vs-part-line li + li::before { content: ""; position: absolute; right: 100%; width: calc(1.9 * var(--u)); height: 2px; background: #8f74b8; }
+.vs-part-line svg { width: 66%; height: 66%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vs-part-line .done { color: #ffd98a; background: #5a3a12; box-shadow: inset 0 0 0 1px #ffb032; }
+.vs-part-line :is(.done, .now) + li::before, .vs-part-line .done::before, .vs-part-line .now::before { background: #ffb032; }
+.vs-part-line .now + li::before { background: #8f74b8; }
+.vs-part-line .now { z-index: 1; scale: 1.42; color: #180c2c; background: #ffe477; box-shadow: 0 0 0 2px #180c2c, 0 0 calc(1.2 * var(--u)) #ffce48; }
+@media (prefers-reduced-motion: no-preference) {
+  .vs-part-band { animation: vs-part-in .34s var(--vt-settle) both; }
+  .vs-part-no { animation: vs-part-tag .28s var(--vt-settle) .2s backwards; }
+  .vs-part-name { animation: vs-part-word .3s var(--vt-settle) .24s backwards; }
+  .vs-part-line .now { animation: vs-part-now .3s var(--vt-settle) .4s backwards; }
+  .vs-part[data-leaving] .vs-part-band { animation: vs-part-out .2s cubic-bezier(.48, 0, .74, .4) both; }
+}
+@keyframes vs-part-in { from { transform: translateX(105%); } }
+@keyframes vs-part-tag { from { opacity: 0; transform: translateX(-60%); } }
+@keyframes vs-part-word { from { opacity: 0; transform: scale(1.7); } }
+@keyframes vs-part-now { from { scale: 1; background: #2a1744; } }
+@keyframes vs-part-out { to { transform: translateX(-105%); } }

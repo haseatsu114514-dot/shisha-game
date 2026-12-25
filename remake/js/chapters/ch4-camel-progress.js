@@ -13,7 +13,7 @@ import { recordTierClear } from "../core/play-tiers.js";
 // - 「昼の行動を使う」は value.slot で判定・確定する（0＝昼）。今の5日構成では slot を 1 にするだけで、
 //   14日化で runDaily に乗るときは camelRaceDestination()/visitCamelRace() をそのまま行き先と performSpot に渡せる。
 // - 育成の報酬は現行の仕様に合わせる: 初回完走だけ paidAction の経験値（core/growth.js の自由行動1回分）と、
-//   心得の盤の「遊びのご褒美」（growth-board-data.js PLAY_REWARDS camel-finish・寝る前の精算で火種1つ）。
+//   「遊びのご褒美」の経験値（growth-board-data.js の PLAY_REWARDS camel-finish）。
 //   能力値を直接足す旧方式（技術+1 等）は使わない。再プレイは記録（自己ベスト）だけで報酬は増えない。
 // - 大会（シェイクの正体・勝敗）には触れない。失敗しても進行に影響しない。
 
@@ -104,7 +104,7 @@ export function camelRaceRecord(value) {
 /**
  * 出走できる大会。全ミニゲーム共通の段の決まり（core/play-tiers.js・#4195 M-35）: 練習と入門（初級）は最初から、
  * 標準（中級）は入門の3位以内、上級は標準の3位以内（中級のクリア）で開く。前は上級が標準の中級認定で開いていた。
- * 中級認定（称号・火種）は別の目標のまま。一度走った大会は閉じない。
+ * 中級認定（称号・経験値）は別の目標のまま。一度走った大会は閉じない。
  */
 export function availableCamelCups(value) {
   const { cups } = camelRaceRecord(value);
@@ -237,7 +237,7 @@ export function recordCamelRaceResult(value, run, runs = 1) {
   if (newBest) camel.best = entry;
   camel.lastPlayDay = value.day;
   if (camel.stage < CAMEL_STAGES.unlocked) camel.stage = CAMEL_STAGES.unlocked;
-  // 三段階（#3779）: 入門・標準・上級大会の3位以内が、その段のクリア。上級を初めてクリアすると火種1つ（growth が精算）。
+  // 三段階（#3779）: 入門・標準・上級大会の3位以内が、その段のクリア。上級を初めてクリアすると経験値（growth が精算）。
   // 達人の記録（精算を呼ぶ）より先に確定する
   const tier = camelCupTier(cup);
   if (tier && camelCupQualified(run)) recordTierClear(value, "camel", tier);

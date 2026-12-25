@@ -6,7 +6,7 @@ import { initLayers } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { initSideArea } from "../core/side-area.js";
 import { installRotateGuard } from "../core/rotate-guard.js";
-import { unlockAudio } from "../core/audio.js";
+import { loadSeBuffer, unlockAudio } from "../core/audio.js";
 import { setActive } from "../looks/vertical.js";
 import "../looks/vertical/scenes.js"; // 必ず使う。作業台と同じ1本に入れ、初戦の前の往復を減らす。
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
@@ -19,6 +19,7 @@ import { intro, meetCoach, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { bgm, initVersusBgm } from "./bgm.js";
+import { createJudgeData } from "./judge-data.js";
 
 export { bgm };
 export { prepareIntro } from "./story.js";
@@ -59,15 +60,23 @@ export async function fight(rival, progress, retry, sound, onPause) {
   if (!retry) await intro(rival);
   await playDuel(rival.id);
   bgm("craft");
-  const equipment = await chooseEquipment(rival, first, sound, onPause);
-  // 二周目の初戦でも作り方は教えるが、もう知っている相手なので名乗らない。
-  if (first && !progress.clears) await meetCoach(rival);
-  const craft = await runVersusCraft({
-    rival, sound, onPause, again: retry,
-    equipment, assistLevel: assistLevel(progress), stage: steamStage(progress),
-    flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
-    final: rival.id === FINAL.id,
-  });
+  // SHISHA MAKE START の風切りと打音。機材を選んでいる間に読んでおく。
+  for (const file of ["ui_whoosh.wav", "axe_throw/cue_drum.wav"]) loadSeBuffer(file);
+  const judges = createJudgeData(rival, { sound, onPause });
+  let craft;
+  try {
+    const equipment = await chooseEquipment(rival, first, sound, judges);
+    // 二周目の初戦でも作り方は教えるが、もう知っている相手なので名乗らない。
+    if (first && !progress.clears) await meetCoach(rival);
+    craft = await runVersusCraft({
+      rival, judges, again: retry,
+      equipment, assistLevel: assistLevel(progress), stage: steamStage(progress),
+      flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
+      final: rival.id === FINAL.id,
+    });
+  } finally {
+    judges.dispose();
+  }
   const votes = judge(rival, progress, craft);
   const runoff = votes.playerVotes === votes.rivalVotes;
   const won = runoff ? Math.random() < .5 : votes.playerVotes > votes.rivalVotes;

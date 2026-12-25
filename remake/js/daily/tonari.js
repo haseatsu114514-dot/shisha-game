@@ -275,7 +275,7 @@ async function baitoShift({ called, story, owner, signal }) {
   if (!current()) return false;
   if (callingBonus && !await read("baito_minto_calling", { bg: TONARI_BG })) return false;
   const { bonus, total: allowances } = getAllowances();
-  // 売り上手（心得の盤のスキル K28。SBD157）: 歩合の率に足す（営業の精算と同じ値。盤の仕事が早いは SBD157 でシャッフルの速さへ移した）
+  // 売り上手（スキル K28。SBD157）: 歩合の率に足す（営業の精算と同じ値。仕事が早いは SBD157 でシャッフルの速さへ移した）
   const commissionBonus = floorNight.commissionBonus || 0;
   const pay = floorShiftPay(owner.chapter, floorNight.sales, allowances, commissionBonus);
   await shiftClose();
@@ -479,7 +479,7 @@ async function afterShiftSumiTalk(owner, signal) {
   return true;
 }
 
-export function chooseDrill({ title = "自主練", lead = "苦手な工程を反復しよう。能力値は増えません。", recommended = null, allowBack = false } = {}) {
+export function chooseDrill({ title = "自主練", lead = "苦手な工程を選んで、自己ベストの更新を目指そう。", recommended = null, allowBack = false } = {}) {
   return new Promise((resolve) => {
     let settled = false;
     const pick = value => {

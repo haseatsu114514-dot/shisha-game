@@ -15,7 +15,8 @@ import { growthLesson, precisionBonuses } from "../core/growth-effects.js";
 import { castRivalBallots } from "./rival-ballot.js";
 import { battleBeatenThisCycle } from "./battle-trial.js";
 import { craftTest } from "../craft/test-controls.js";
-import { computeShisha, rivalCraftScore } from "../craft/score.js";
+import { computeShisha } from "../craft/score.js";
+import { practiceScore } from "../craft/practice-score.js";
 import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
 import { NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
 
@@ -56,7 +57,7 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
   if (baseline == null) return null;
   if (!cs || cs.failed) return { result: "lose", score: 0, baseline, failed: true };
   // 基準点と制作点を整数に丸めると、1レベル上がっただけで多くの票が一斉に動く。
-  const score = rivalCraftScore(cs, shisha);
+  const score = practiceScore(cs, shisha?.craftQuality, 2);
   const steady = firstRival(who, s);
   const vote = castRivalBallots({ who, cs, shisha, score: steady ? Math.round(score) : score, baseline,
     margin: NARU_MATCH_DRAW_MARGIN, state: s, steady });
@@ -246,3 +247,4 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null, onDecid
   }
   return match;
 }
+

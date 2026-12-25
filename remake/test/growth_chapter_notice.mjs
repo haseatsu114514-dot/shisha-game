@@ -1,3 +1,4 @@
+import "./legacy-board.mjs";
 // 章が変わった時の心得の盤の知らせ（SPEC 6.3「章が変わった」・11章の章はじめの再案内・5.2 の地図の一言。#1801 C10）。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

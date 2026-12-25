@@ -44,7 +44,7 @@ const NONE = Object.freeze({ kind: "none" }), GAP = Object.freeze({ kind: "gap" 
 
 /** 画面の一番上の層（top layer）に開いた <dialog>（第3章の東京の地図など）。自分の作りで縦持ちにも並ぶので、そのまま見せる。 */
 export function topDialog() {
-  // 水煙VSの審査員チラ見シートは縦の作業台を保ったまま上に重ねて一時停止する。
+  // 水煙VSの審査員データは、縦の作業台を保ったまま上に重ねて一時停止する。
   const modals = Array.from(document.querySelectorAll("dialog[open]:not(.sv-judges-sheet)")).filter(dialog => {
     try { return dialog.matches(":modal"); } catch { return true; }
   });

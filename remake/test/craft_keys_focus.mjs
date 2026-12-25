@@ -91,14 +91,15 @@ const { keys } = commonMod.namespace;
 
 // steam の入力接続区間を関数本体として評価する。running は true に固定、refresh/slash は記録port。
 const steamFactory = new vm.Script(
-  `(function (running, keysDown, refresh, slash, keys, listen, window) {\n${steamSlice}\nreturn { unkey, direction };\n})`,
+  `(function (running, keysDown, refresh, slash, keys, listen, window, manualAttack) {\n${steamSlice}\nreturn { unkey, direction };\n})`,
   { filename: "steam-main.js(input-slice)" },
 ).runInContext(ctx);
 
 const calls = { refresh: 0, slash: 0, enter: 0 };
 const keysDown = new Set();
 const listen = (target, type, fn) => target.addEventListener(type, fn);
-const { unkey } = steamFactory(true, keysDown, () => calls.refresh++, () => calls.slash++, keys, listen, windowStub);
+const connect = manualAttack => steamFactory(true, keysDown, () => calls.refresh++, () => calls.slash++, keys, listen, windowStub, manualAttack);
+const { unkey } = connect(false);
 // Enter は steam の map に無いため、同じ実 keys() に通過確認用の map を別登録する。
 const removeEnterProbe = keys({ Enter: () => calls.enter++ });
 
@@ -184,6 +185,21 @@ check({ context: "remove-steam", probe: "enter-probe-remains" }, calls.enter, 1)
 removeEnterProbe();
 dispatchKey("keydown", "Enter", body);
 check({ context: "remove-enter-probe", probe: "no-second-call" }, calls.enter, 1);
+
+// 旧授業だけZキーを使う。居合いはキーを横取りせず、どちらもXでリフレッシュできる。
+for (const manual of [true, false]) {
+  const context = manual ? "legacy-attack" : "level-iai";
+  const connected = connect(manual);
+  for (const key of ["z", "Z", "x", "X"]) {
+    reset(false, body);
+    const ev = dispatchKey("keydown", key, body);
+    const refresh = key.toLowerCase() === "x";
+    check({ context, key, probe: "slash" }, calls.slash, Number(!refresh && manual));
+    check({ context, key, probe: "refresh" }, calls.refresh, Number(refresh));
+    check({ context, key, probe: "prevented" }, ev.prevented, refresh || manual);
+  }
+  connected.unkey();
+}
 
 // 既存の呼び出しはopt-inしない限り、操作ボタンのSpaceを横取りしない。
 const removeDefaultProbe = keys({ " ": () => calls.refresh++ });

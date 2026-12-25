@@ -2,7 +2,7 @@ import { notifyMastery, notifyPracticeLemon } from "../core/mastery-notice.js";
 import { gainFlavorExperience, masteryLabel } from "../core/flavor-mastery.js";
 // 寝る前の一服（家シーシャ・#638 オーナー依頼）。昼と夜に行動したうえでの“ちょい足し”で、行動の枠は使わない。
 // 一日の終わり（帰宅のあと・就寝の前）に聞く。自分の葉を12g決めたら、あとは短い場面が進む。
-// くつろいで好きに組む場（HSN04）: 組み合わせて味の特徴を覚え、気に入った一杯はオリジナルレシピに残せる（RCP01）。
+// くつろいで好きに組む場（HSN04）: 組み合わせて味の特徴を覚え、気に入った一台はオリジナルレシピに残せる（RCP01）。
 // サンプルレシピと同じ配合になっても、発見や気づきは出さない（RCE08。正解に着いたように見せない）。
 // 育つのは配合したフレーバーの熟練度だけ。ステータスは増えず、基本の消費体力は24。
 import { homeRigImage } from "../core/scene-art.js";
@@ -92,7 +92,7 @@ export function homeShishaOffer(s = state, { eve = false, coals = true } = {}) {
 /** 炭だけが足りなくて家シーシャができない夜か（その夜に一度だけ知らせる） */
 export const homeShishaCoalShort = (s = state, { eve = false } = {}) => !homeShishaOffer(s, { eve }) && !!homeShishaOffer(s, { eve, coals: false });
 
-/** なる「配合の勘」（M-W3）: 自分で2種類以上を組んだ、最近の試作にも名前をつけた一杯にも無い配合の夜か。レシピ帳どおりの夜は数えない。 */
+/** なる「配合の勘」（M-W3）: 自分で2種類以上を組んだ、最近の試作にも名前をつけた一台にも無い配合の夜か。レシピ帳どおりの夜は数えない。 */
 const freshMixNight = (mix, s, { fromBook, again }) => growthLesson(s, "M-W3") && !fromBook && !again
   && Object.keys(mix).length >= 2 && !ownRecipeOf(s, mix, DB.flavorById);
 /** 一晩に育つ熟練度の元。台ごとの値に、雨の夜（RNY02）と新しい配合の夜（M-W3）の倍率を掛ける。 */
@@ -118,15 +118,15 @@ export function applyHomeShisha(mix, rig, s = state, { grantMastery = true, from
   if (s.slot >= 1 && growthLesson(s, "M-S3") && entries.some(([id]) => DB.flavorById[id]?.category === "floral")) {
     s.flags._home_lavender_sleep = dayKey(s);
   }
-  const info = evaluateMix({ mode: "home", mix, equip: { bowl: s.equip?.bowl || "silicone_bowl" } });
+  const info = evaluateMix({ mode: "home", mix, equip: { bowl: s.equip?.bowl || "silicone_bowl" } }, s);
   const taste = tasteOf(info);
   return { info, taste, masteryGains, freshBonus, coals, mix: { ...mix }, again };
 }
 
 /**
- * 吸い終わった後に、名前をつけて残すか聞く一杯か（RCP01）。自分で2種類以上を組んだ、まだ名前の無い一杯だけ。
+ * 吸い終わった後に、名前をつけて残すか聞く一台か（RCP01）。自分で2種類以上を組んだ、まだ名前の無い一台だけ。
  * レシピ帳どおりに作った夜・もう残してある配合・少し前にも試した同じ配合（一度聞いている）・味が遠い間は聞かない。
- * 自分で組んだ一杯が、たまたまサンプルレシピと同じでも、ふつうに聞く（どちらが元かは言わない）。
+ * 自分で組んだ一台が、たまたまサンプルレシピと同じでも、ふつうに聞く（どちらが元かは言わない）。
  * 聞かない時も、MENU のレシピ帳の「家の試作」からいつでも名前をつけられる。
  */
 export function asksOwnName(result, s = state, { fromBook = false } = {}) {
@@ -323,8 +323,11 @@ function homeOptions() {
   const options = homeTrials(state, DB.flavorById).filter(inStock)
     .map(({ day, mix }, index) => ({ name: `家の試作 DAY ${day}`, id: `trial-${index}`, mix, trial: true }))
     .filter(({ mix }) => !own.some(entry => sameMix(entry.mix, mix)));
-  // 自分で名前をつけた一杯。銘柄もそのまま戻す
-  options.push(...own.filter(inStock).map(({ id, name, mix }) => ({ id, name, mix, own: true })));
+  // 自分で名前をつけた一台。銘柄もそのまま戻す
+  for (const { id, name, mix, soul } of own.filter(inStock)) {
+    if (soul) options.unshift({ id, name, mix, own: true, soul });
+    else options.push({ id, name, mix, own: true });
+  }
   for (const r of knownSamples(state, DB.recipes, DB.flavorById)) {
     const mix = recipeMix(r, { owned });
     if (mix) options.push({ name: r.name, id: r.id, golden: r.golden, mix });

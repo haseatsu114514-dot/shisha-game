@@ -625,6 +625,8 @@ export function beginChapterFiveMatch(value) {
   if (progress.part !== "scheduled") return false;
   progress.part = "match";
   progress.closeAudienceVote = true;
+  // 会場に入った時の基準で固定。入場済みの保存を読み込んでも判定は変えない。
+  if (value.growth?.levelVersion) progress.levelAudienceVote = CH5_LEVEL_VOTE_VERSION;
   value.flags._ch5_match_started = true;
   value.phase = "tournament";
   return true;
@@ -635,6 +637,9 @@ export function beginChapterFiveMatch(value) {
 // 挙手する。二本の合計票で勝敗を決める。審査員の採点や恋愛人数の加点は持ち込まない。
 // 一本目は台本で確定する固定票（実制作なし）。二本目だけ、はじめが実際に作った一台の出来で挙手が動く。
 export const CH5_AUDIENCE = 40;
+export const CH5_LEVEL_VOTE_VERSION = 3;
+// 版2で熟練度の直接加点を半減。投票規則が変わっても、入場済みの一台には当時の倍率を使う。
+export const chapterFiveReducedMastery = version => version === 2 || version === CH5_LEVEL_VOTE_VERSION;
 export const CH5_FIRST_CUP_VOTES = Object.freeze({ hajime: 19, machine: 21 });
 // 9000 も吸う速さに合わせて調整するので、どれだけ良い一台でも二本目の挙手は一方的にならない。
 const SECOND_CUP_VOTES = Object.freeze({ min: 4, max: 26 });
@@ -642,11 +647,22 @@ const SECOND_CUP_CATEGORIES = Object.freeze(["steady", "recovered", "offband", "
 
 /**
  * 二本目の出来（finalize の総合 0〜100）→ はじめへの挙手数。
- * 総合85以上で一本目の差を返し、合計で上回る（83以上85未満は同数）。提供できなかった一台は最少。
+ * 版3は提供から最後まで適温なら95.5で逆転。途中で外して戻せば1票、最後が適温外なら2票ぶん厳しくなる。
+ * 技を覚えた時期や現在のレベルを見て相手を強くしない。提供できなかった一台は最少。
  */
-export function chapterFiveSecondCupVotes(total, failed = false, closeAudienceVote = true) {
+export function chapterFiveSecondCupVotes(total, failed = false, closeAudienceVote = true, levelAudienceVote = false, category = "unknown") {
   if (failed || !Number.isFinite(total)) total = 0;
-  const votes = Math.round((Math.max(0, Math.min(100, total)) - 58) / 2) + 8;
+  // 記録のない一台には温度の乱れを仮定しない。旧決戦は入場時の基準を維持する。
+  let winScore = 85;
+  if (levelAudienceVote === true) winScore = 93;
+  if (levelAudienceVote === 2) winScore = 95;
+  if (levelAudienceVote === CH5_LEVEL_VOTE_VERSION) {
+    winScore = 95.5;
+    if (category === "recovered") winScore += 2;
+    if (category === "offband") winScore += 4;
+  }
+  // 21票で合計同数。逆転ラインを含め、2点ごとに1票。
+  const votes = CH5_FIRST_CUP_VOTES.machine + 1 + Math.floor((Math.max(0, Math.min(100, total)) - winScore) / 2);
   const original = Math.max(SECOND_CUP_VOTES.min, Math.min(SECOND_CUP_VOTES.max, votes));
   if (!closeAudienceVote) return original; // 入場済みの旧セーブは元の換算で二本目を作る。
   // 一本目の2票差を返す21票を中心に、開いた差は3票につき1票ぶん縮める。
@@ -709,7 +725,7 @@ export function recordChapterFiveSecondCup(value, { total, category, failed = fa
   const score = failed ? 0 : Math.round(Math.max(0, Math.min(100, Number(total))) * 10) / 10;
   const kind = failed ? "failed" : category;
   if (!Number.isFinite(score) || !SECOND_CUP_CATEGORIES.includes(kind)) return false;
-  const hajime = chapterFiveSecondCupVotes(score, failed, progress.closeAudienceVote === true);
+  const hajime = chapterFiveSecondCupVotes(score, failed, progress.closeAudienceVote === true, progress.levelAudienceVote, kind);
   progress.secondCup = { total: score, category: kind, votes: { hajime, machine: CH5_AUDIENCE - hajime } };
   // 結果カードの「今回よかったこと／次に変える一つ」。旧保存には無いので任意（#1909）。
   const lines = Array.isArray(review) ? review.filter(text => typeof text === "string" && text).slice(0, 2) : [];

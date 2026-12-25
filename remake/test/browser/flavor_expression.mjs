@@ -61,7 +61,7 @@ async function feature(page, closeTest, { level = 1 } = {}) {
     assert.match(await card.locator('[data-test="flavor-next"]').innerText(), /ひととおり分かった/);
     assert.doesNotMatch(all, /熟練度★3で分かる/);
     assert.match(await card.locator('[data-test="flavor-life"]').textContent(), /^葉の持ち：/);
-    assert.match(await card.locator('[data-test="flavor-effect"]').textContent(), /香り \+6\.0・大会点 \+8\.0/);
+    assert.match(await card.locator('[data-test="flavor-effect"]').textContent(), /この葉だけで作ると、香りと大会での評価が大きく上がる/);
   }
   assert.match(text, /品質点ではありません/);
   assert.equal(await card.locator(".flavor-guide-more").evaluate(node => node.open), false, "Long explanations start collapsed");

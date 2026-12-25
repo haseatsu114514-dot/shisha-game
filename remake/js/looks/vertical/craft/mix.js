@@ -212,6 +212,7 @@ export const mixView = {
     return { pic, ctrl, spots,
       leave() { resize.disconnect(); holds.forEach(h => h.end()); },
       coach(bench) {
+        if (panel?.craftStep?.soul) return "魂の一台で決定できるぞ";
         if (swapping) {
           if (rows.length === 1 || sessionAtBench(bench).singleStyle) return "このまま決められるぞ";
           return chosen?.id === baseSource.id ? "ほかの葉と1gずつ交換できるぞ" : "＋で1g交換　−で戻す";
@@ -249,7 +250,7 @@ export const mixView = {
           for (const source of [live.reuse, live.single]) if (source) tools.append(option(source));
           if (live.recall.length) {
             tools.append(el("details.vtc-mix-recall", [
-              el("summary", { text: "香りの記憶" }), el("div", live.recall.map(option)),
+              el("summary", { text: "レシピ帳" }), el("div", live.recall.map(option)),
             ]));
           }
           tools.hidden = !tools.childElementCount;
@@ -338,6 +339,7 @@ export const mixView = {
         showMixAmount(vessel, cs, total, cap, 145);
         setText(grams, `${rule.fixed ? total : total.toFixed(1)}g`);
         setFlag(ok, "disabled", live.disabled);
+        setAttr(ok, "aria-label", live.soul ? "魂の一台で決定" : "決定");
         setAttr(ok, "title", live.confirmLabel);
       },
     };

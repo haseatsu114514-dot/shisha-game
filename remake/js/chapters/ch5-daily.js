@@ -241,13 +241,13 @@ export const chapterFiveTokyoSpots = () => [
     && (!spot.gym || !!state.flags._gym_member) && (!spot.night || state.slot >= 1) && reflectable(spot)),
   chapterFiveDubaiPin(),
 ];
-/** ドバイの行き先（モスクは灯せる火種がある時だけ）。 */
+/** ドバイの行き先。 */
 // シェイクの屋敷・中庭の太陽は、新しい段階の会話か締めくくりがある時に「！」（chapters/ch5-dubai.js の dubaiBondHasNew）。
 export const chapterFiveDubaiSpots = () => [...DUBAI_SPOTS.filter(reflectable).map(dubaiMapSpot),
   ...chapterFiveDubaiLeisureSpots()];
 // ドバイにラクダレース（第4章で走っていなければ店先から）・カフェ・オアシス（締めくくりまで）・「ヌールと砂丘へ」（誘われていれば）も出す
 // （chapters/ch5-dubai.js の chapterFiveDubaiLeisureSpots）。
-// 内省の場所（東京の池の弁天堂・ドバイのモスク）は、心得の盤で灯せる火種がある時だけ地図に出す（第3・4章と同じ）。
+// 池の弁天堂・モスクへの寄り道は第3・4章と同じ条件で表示する。
 const reflectable = spot => !spot.reflect || canReflect(state);
 
 /** 柚ヶ谷の支店（第2章の「県大会向け」の説明は使わない）。 */

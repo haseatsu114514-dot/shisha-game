@@ -152,7 +152,7 @@ export const scenes = {
   },
   dr_charcoal: {
     intro: [
-      ["dr_charcoal", "やあ、逢縁くん。四人ぶんの勝負、全部見せてもらったよ", "smile"],
+      ["dr_charcoal", "やあ、はじめくん。四人ぶんの勝負、全部見せてもらったよ", "smile"],
       ["naru", "俺らも見に来たぜ。票は、甘くねえからな", "serious"],
       ["ageha", "うちのときの味、覚えてるよね？", "smile"],
       ["minto", "みんとが先でしょ♡", "wink"],
@@ -172,7 +172,7 @@ export const scenes = {
       ["hajime", "はい。……お願いします、博士"],
     ],
     win: [
-      ["dr_charcoal", "私の負けだ。いい熱だったよ、逢縁くん", "smile"],
+      ["dr_charcoal", "私の負けだ。いい熱だったよ、はじめくん", "smile"],
       ["naru", "よっしゃあ！ ……って、俺も負けた側だったわ", "excited"],
       ["ageha", "ハジメっち、最強じゃん！ アイス、全員ぶんね！", "smile"],
       ["hajime", "勝ったのに……？"],

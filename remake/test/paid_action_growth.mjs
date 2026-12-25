@@ -15,9 +15,8 @@ try {
   await page.goto(process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
   await page.waitForSelector('[data-test="title-new"]');
   const report = await page.evaluate(async () => {
-    // 旧しくみ（体力を使った行動で1能力1P・UX12/13）の検査。通常プレイの既定は心得の盤（SBD97）で、行動の経験値は
-    // growth_levelup.mjs が受け持つ。?growth=0 と同じ印でこの端末を旧しくみにする
-    localStorage.setItem("suien_growth_preview", "0");
+    // 旧5能力で体力を使った行動ごとに1能力1Pが入るか検査する。
+    (await import("./js/core/growth.js")).setGrowthPreview(false);
     // バイトは店番（フロア営業・TFL62）になった。ここはシフトを通り過ぎるだけなので、support.mjs と同じく店番はすぐ早じまいにする
     // （付けないと doBaito() が店番の画面で操作を待ち続け、この検査が止まる）
     localStorage.setItem("suien_floor", "instant");

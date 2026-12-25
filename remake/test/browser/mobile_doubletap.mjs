@@ -146,15 +146,8 @@ try {
       });
     }
     await page.evaluate(async () => { void window.__remake.dev.drill("steam"); });
-    // dev.drill restarts from a new game, wiping save flags. The slash attack is a
-    // learned skill (#712) whose button stays disabled while unlearned, so grant the
-    // flag once the dodge UI exists; the label refresh at game start re-reads it.
-    await page.locator('[data-test="dodge-slash"]').waitFor({ state: "attached", timeout: 20000 });
-    await page.evaluate(async () => {
-      const core = await import("./js/core/state.js");
-      core.state.flags._sumi_attack_learned = true;
-    });
-    await page.locator('[data-test="dodge-slash"]:not(:disabled)').waitFor({ state: "visible", timeout: 20000 });
+    // レベル制の居合いは自動。開始と同時に有効になるリフレッシュを待つ。
+    await page.locator('[data-test="dodge-refresh"]:not(:disabled)').waitFor({ state: "visible", timeout: 20000 });
     const pad = page.locator('[data-test="dodge-pad"]');
     assert.equal(await pad.evaluate(el => getComputedStyle(el).touchAction), "none");
     const heartBefore = await page.locator(".dodge-heart").evaluate(el => el.style.transform);

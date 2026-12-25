@@ -90,7 +90,7 @@
   position: absolute; left: calc(18px + var(--helper-face) / 2); bottom: 4px; translate: -50% 0;
   box-shadow: 0 0 0 2px #0e332d;
 }
-#stage .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-pick { position: relative; grid-template-columns: var(--helper-face) minmax(0, 1fr); padding: 12px 18px; gap: 6px 20px; }
+#stage .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-pick { position: relative; grid-template-columns: var(--helper-face) minmax(0, 1fr); padding: 12px 18px; gap: 12px 20px; }
 #stage .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-pick-face { width: var(--helper-face); height: var(--helper-face); }
 #stage .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-pick-copy small { font-size: 27px; line-height: 1.25; white-space: normal; }
 #stage .trpg-root .trpg-roll-show.trpg-rs-choosing .trpg-rs-keep {

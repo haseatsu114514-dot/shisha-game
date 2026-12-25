@@ -42,7 +42,7 @@ const values = {
   "bus.js": { emit() {}, on: () => () => {} },
   "awards.js": { grantAward() {} }, // アワード（#4619）の記録はこの検査の外（test/awards.mjs）
   "gallery-progress.js": { readGalleryProgress: () => ({ floorGuests: {} }) },
-  "growth-mode.js": { growthEnabled: () => false },
+  "growth-mode.js": { growthEnabled: () => false, levelGrowth: () => false, levelTrial: () => false },
   "growth.js": { EXP: { tutorial: 10 }, gainExp: () => 0, growthEnabled: () => false, hidaneTotal: () => 0, readyLessons: () => [], consultLessons: async () => [] },
   "growth-effects.js": { shishaStamina: (_, delta) => delta, growthPerks: () => null, callingSalesBonus: (_, condition) => calling ? Math.round(1000 * condition.bonusRate) : 0, growthFloorPerks: () => null },
   "reel.js": { installReel() {} },
