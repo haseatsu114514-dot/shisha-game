@@ -306,13 +306,16 @@ export const pullView = {
         return step?.lessonAdvice || advice || step?.rainbowTip || bench.craftHint || "";
       },
       thermo: () => step?.thermometer,
+      // 提供の結果を出すのと同時に煙を消す。次の確認まで待つと、提供画面に1コマ重なる。
+      showResult() {
+        if (layer && !step?.care && panel?.craftResult) clearPlume();
+      },
       sync(next) {
         panel = next;
         if (!panel.craftStep) return;
         if (step !== panel.craftStep) bind(panel.craftStep);
         const { care, completed, limit, min, canServe, canPull, serveLabel, tone, draw } = step;
         const remaining = min - completed;
-        if (layer && !care && panel.craftResult) clearPlume();
         showDial();
         if (step.showLeaves) renderPullLeaves(life, cs.leaf);
         setText(countNum, `${completed} / ${limit}`);

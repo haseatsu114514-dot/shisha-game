@@ -139,7 +139,8 @@ await suite("title-arts", async (check) => {
       assert.equal(await displayedArt(page), previous);
     }
     assert.deepEqual(await storageSnapshot(page), before, "Title selection changed saved progress");
-  }, portrait);
+    // 初めて開いた時は、起動の途中で Service Worker が受け持ちを始め、それより前に読んだ絵を取り直す。枚数を数えるので止める。
+  }, { ...portrait, serviceWorkers: "block" });
 
   await check("portraits-and-save-changes", async page => {
     const files = await portraitFiles(page);
