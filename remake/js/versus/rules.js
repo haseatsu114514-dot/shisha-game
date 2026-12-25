@@ -73,7 +73,7 @@ const shops = [
       { person: guests["talkers-b"][1], alias: "まだ迷ってる", flavor: "vanilla", comment: "コンビニのアイス、五分悩んで、結局いつもの白いやつ",
         feel: "普通", taste: { sweet: "大好き", fresh: "好き" },
         treat: "バニラだ！ 五分悩んだ答え、ここにあった！", hit: "え、これもうパフェじゃん！ 迷わず一票！",
-        win: "迷ってたのに、気づいたら入れてた！", lose: "うーん……今日は、あげはちゃんにしとく！" },
+        win: "迷ってたのに、気づいたら入れてた！", lose: "うーん……今日は、あっちにしとく！" },
       { person: guests["friends-a"][0], alias: "充電2%", flavor: "blueberry", comment: "画面の見すぎで、目がしょぼしょぼ。目にいいやつ、お願い！",
         feel: "軽い", taste: { fruit: "好き", deep: "苦手" },
         treat: "ブルーベリー！ 画面、はっきり見えてきた！", hit: "フルーツ、映える！ 充電、3%に増えた気がする！",
