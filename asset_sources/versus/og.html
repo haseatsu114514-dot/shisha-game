@@ -1,50 +1,95 @@
 <!doctype html>
 <!-- 水煙VSをXなどに貼ったときの画像（1200×630）。ゲーム内の絵と、実際のプレイ画面（screen-*.webp）だけで組む。
+     背景の窓の傾き・炭火の光・煙は、タイトル画面（css/versus-title.css の data-poster="table"）に合わせている。
      リポジトリのルートを配信し、この画面をそのまま撮って remake/img/ui/versus/og.jpg に書き出す。
-     Xは左下にページ名を重ねるので、左下の角（下から約90px）に文字を置かない。 -->
+     Xは左下にページ名の札を重ねるので、下から約120pxには隠れても困らない紋だけを置く。
+     店主の絵を差し替えたら heads.json を測り直して、もう一度撮る（顔の大きさは自動でそろう）。 -->
 <html lang="ja"><meta charset="utf-8"><title>水煙VS 共有画像</title>
 <style>
-@font-face { font-family: Title; src: url(../../remake/fonts/NotoSansJP-Bold.woff2); }
+@font-face { font-family: Suien; src: url(../../remake/fonts/NotoSansJP-Bold.woff2); font-weight: 100 900; }
 * { box-sizing: border-box; margin: 0; }
-body { width: 1200px; height: 630px; overflow: hidden; position: relative; isolation: isolate; color: #fffef9; font: 900 40px/1.2 Title, sans-serif;
-  background: radial-gradient(#ffffff1c 1.6px, transparent 2px) 0 0 / 9px 9px, linear-gradient(118deg, #211236 30%, #54219c 78%, #7a35dc); }
-/* 左：店主4人の登場カットインを薄く敷く。顔はロゴの上に出す。 */
-.rivals { position: absolute; inset: -6px auto -6px -60px; width: 670px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; transform: skewX(-7deg); background: #ffe47788; }
-.rivals span { position: relative; overflow: hidden; background: #1a0d2c; }
-.rivals span::before { content: ""; position: absolute; inset: 0 -60px; transform: skewX(7deg); background: var(--wall) var(--at, center) / cover; opacity: .55; }
-.rivals img { position: absolute; width: var(--w); top: var(--y); left: var(--x); transform: skewX(7deg) translateX(-50%); }
-.rivals::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#2d126059, #2d1260b8 34%, #1a0d2cd0 66%, #1a0d2c99); }
-/* 右：プレイ画面（葉選び・炭焼き・穴あけ／吸い出し・勝利）を薄く敷き、手前の一台を目立たせる。 */
-.play { position: absolute; inset: -6px -60px -6px 588px; border-left: 11px solid #ffe477; display: grid; grid-template: repeat(6, 1fr) / 1fr 1.08fr; gap: 6px; transform: skewX(-7deg); background: #ffe47788; }
-.play i { position: relative; overflow: hidden; background: #1a0d2c; grid-row: span 2; }
-.play i.tall { grid-row: span 4; }
-.play i::before { content: ""; position: absolute; inset: 0 -50px; transform: skewX(7deg); background: var(--shot) var(--x) var(--y) / var(--w) auto no-repeat; }
-.play::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 210px 400px at 47% 50%, #c9a6ff66, transparent), linear-gradient(#3a167a8c, #3a167a8c); }
-.smoke { position: absolute; filter: brightness(1.5) contrast(1.1); }
-.rig { position: absolute; height: 600px; aspect-ratio: .632; left: 678px; top: 20px; filter: drop-shadow(-4px -3px white) drop-shadow(4px 3px white) drop-shadow(9px 9px #1a0d2c); }
+body { --yellow: #ffe571; --night: #14091f; width: 1200px; height: 630px; overflow: hidden; position: relative; isolation: isolate; color: #fff9ea; font-family: Suien, sans-serif; background: linear-gradient(36deg, #39206b, #942a99 65%, #53217f); }
+body > * { position: absolute; }
+
+/* 窓。画面の中心を原点に、まとめて傾ける。 */
+.grid { left: 600px; top: 315px; rotate: 9deg; }
+.grid > * { position: absolute; overflow: hidden; }
+.screens > i { background: var(--shot) var(--x) var(--y) / var(--w) auto no-repeat #1a0d2c; outline: 2px solid #d9a4f0; filter: brightness(var(--b, 1.15)); }
+.screens { opacity: .78; }
+.rivals > span { background: var(--night); }
+.rivals .wall { position: absolute; inset: 0; background: var(--wall) center / cover; opacity: .5; }
+.rivals .flat { position: absolute; rotate: -9deg; transform-origin: 0 0; }
+.rivals img { position: absolute; }
+.slash { background: linear-gradient(#fff6b8, var(--yellow) 45%, #ffb62c); box-shadow: 0 0 26px #ffb62c99; }
+
+/* 光は炭から落とす。台のすぐ後ろだけ窓を沈めて、銀の台を浮かせる。 */
+.dusk { inset: 0; background:
+  radial-gradient(ellipse 330px 240px at 866px 44px, #ff9a4e9c, #ff7a3a40 45%, transparent 76%),
+  radial-gradient(ellipse 165px 350px at 866px 350px, #230a3ef2 12%, #2a0d45a8 52%, transparent 84%),
+  linear-gradient(#180727a6, transparent 24% 80%, #14091f80); }
+.ink { inset: 0; background: linear-gradient(#2d126040, #240f4a9c 25%, #160a26e8 44%, #160a26f2); clip-path: polygon(0 0, 643px 0, 543px 100%, 0 100%); }
+
+.rig { --rim: #fff6e4; height: 582px; aspect-ratio: .632; left: 678px; top: 36px;
+  filter: drop-shadow(2px 0 var(--rim)) drop-shadow(-2px 0 var(--rim)) drop-shadow(0 2px var(--rim)) drop-shadow(0 -2px var(--rim)) drop-shadow(0 0 8px #1d0833) drop-shadow(0 14px 18px #1d0833); }
 .rig img { position: absolute; width: 100%; left: 0; top: 0; }
 .rig img + img { height: 28.29%; width: auto; left: 50%; top: 10.72%; transform: translate(-50%, -50%); }
-.rig img:last-child { height: 23.76%; translate: 0 -9.63%; }
-.logo { position: absolute; left: 24px; top: 142px; width: 500px; filter: drop-shadow(0 8px 0 #12081f); }
-.what { position: absolute; left: 38px; top: 414px; padding: 8px 24px 10px; color: #211236; background: #ffe477; font-size: 47px; transform: skewX(-9deg); white-space: nowrap; box-shadow: 8px 8px #12081f; }
-.what b { display: block; transform: skewX(9deg); }
-.how { position: absolute; left: 34px; top: 502px; font-size: 27px; font-feature-settings: "palt"; text-shadow: 0 3px #12081f, 0 0 12px #12081f; white-space: nowrap; }
+.rig img:last-of-type { height: 23.76%; translate: 0 -9.63%; }
+.rig::after { content: ""; position: absolute; inset: -1.92% 42.6% auto; height: 2.42%; rotate: 15deg; border-radius: 50%; background: radial-gradient(ellipse at 55% 98%, #ffcc68, #ff5a26b0 44%, transparent 74%); }
+.fire { width: 340px; height: 230px; left: 866px; top: 40px; translate: -50% -50%; background: radial-gradient(ellipse, #ffc04dd0, #ff642570 26%, transparent 66%); mix-blend-mode: screen; }
+.fire.coal { width: 260px; height: 220px; left: 716px; top: 288px; background: radial-gradient(ellipse, #fff3c0 4%, #ffbe58c0 20%, #ff6a2850 46%, transparent 70%); }
+.smoke { filter: blur(1.8px) brightness(1.3); }
+
+.logo { left: 24px; top: 124px; width: 494px; filter: drop-shadow(0 7px 5px #0d0418cc); }
+.what { left: 34px; top: 394px; height: 68px; padding: 0 30px 0 32px; display: grid; place-items: center; white-space: nowrap; font-size: 45px; font-weight: 900; letter-spacing: .02em; color: #241038; background: linear-gradient(115deg, #fff7a8, #ffe571 56%, #ffc93a); clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+.how { left: 32px; top: 471px; white-space: nowrap; font-size: 28px; font-weight: 900; font-feature-settings: "palt"; letter-spacing: .02em; text-shadow: 0 2px #12081f, 0 0 14px #12081f; }
+.how b { color: var(--yellow); font-weight: inherit; }
+/* 4店の紋。Xでは題名の札に隠れてよい所に置く。 */
+.shops { left: 34px; top: 532px; width: 470px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.shops i { height: 60px; background: linear-gradient(#ffe9a6, #d8962c); mask: var(--crest) center / contain no-repeat; opacity: .5; }
 </style>
-<div class="rivals">
-  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_naru.webp);--at:0 0;--w:600px;--x:67%;--y:2px"><img src="../../remake/img/ui/character_intros/graphic/naru.webp"></span>
-  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_ageha.webp);--at:10% 0;--w:470px;--x:54%;--y:-34px"><img src="../../remake/img/ui/character_intros/graphic/ageha.webp"></span>
-  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_adam.webp);--w:540px;--x:56%;--y:2px"><img src="../../remake/img/ui/character_intros/graphic/adam.webp"></span>
-  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_minto.webp);--at:10% 0;--w:500px;--x:50%;--y:-14px"><img src="../../remake/img/ui/character_intros/graphic/minto.webp"></span>
+<div class="grid screens">
+  <i style="left:22px;top:-352px;width:226px;height:200px;--shot:url(screen-mix.webp);--w:276px;--x:4px;--y:-342px;--b:1.5"></i>
+  <i style="left:22px;top:-146px;width:226px;height:176px;--shot:url(screen-coal.webp);--w:330px;--x:-128px;--y:-500px;--b:1.25"></i>
+  <i style="left:22px;top:36px;width:214px;height:166px;--shot:url(screen-poke.webp);--w:300px;--x:-34px;--y:-110px"></i>
+  <i style="left:22px;top:208px;width:214px;height:150px;--shot:url(screen-mix.webp);--w:190px;--x:-12px;--y:-28px;--b:1.9"></i>
+  <i style="left:254px;top:-442px;width:400px;height:232px;--shot:url(screen-pull.webp);--w:400px;--x:2px;--y:-96px;--b:1.3"></i>
+  <i style="left:254px;top:-204px;width:182px;height:168px;--shot:url(screen-coal.webp);--w:400px;--x:10px;--y:-174px;--b:1.4"></i>
+  <i style="left:442px;top:-204px;width:220px;height:168px;--shot:url(screen-select.webp);--w:330px;--x:-166px;--y:-262px;--b:1.05"></i>
+  <i style="left:242px;top:-30px;width:430px;height:196px;--shot:url(screen-win.webp);--w:286px;--x:128px;--y:-322px;--b:1.2"></i>
+  <i style="left:242px;top:172px;width:430px;height:180px;--shot:url(screen-vote.webp);--w:380px;--x:164px;--y:-498px;--b:1.25"></i>
 </div>
-<div class="play">
-  <i style="--shot:url(screen-mix.webp);--w:318px;--x:26px;--y:-412px"></i>
-  <i class="tall" style="--shot:url(screen-pull.webp);--w:330px;--x:70px;--y:-52px"></i>
-  <i style="--shot:url(screen-coal.webp);--w:330px;--x:6px;--y:-476px"></i>
-  <i style="--shot:url(screen-poke.webp);--w:330px;--x:-12px;--y:-100px"></i>
-  <i style="--shot:url(screen-win.webp);--w:250px;--x:128px;--y:-300px"></i>
-</div>
-<img class="smoke" src="../../remake/img/ui/making/smoke_thick.webp" style="width:640px;left:580px;top:-150px;opacity:.75">
+<div class="grid rivals"></div>
+<div class="ink"></div>
+<div class="dusk"></div>
+<div class="grid"><b class="slash" style="left:4px;top:-420px;width:11px;height:840px"></b></div>
+<img class="smoke" src="../../remake/img/ui/making/smoke_thick.webp" style="width:800px;left:486px;top:-262px;opacity:.62">
+<div class="fire"></div>
+<div class="fire coal"></div>
 <div class="rig"><img src="../../remake/img/ui/served/served_pro.webp"><img src="../../remake/img/ui/served/hagal_80beat-deep.webp"><img src="../../remake/img/ui/served/tanukish_lid.webp"></div>
 <img class="logo" src="../../remake/img/ui/versus/logo.svg">
-<p class="what"><b>シーシャ対戦ゲーム</b></p>
-<p class="how">最高の一台で、ライバル店を撃破せよ！</p>
+<p class="what">シーシャ対戦ゲーム</p>
+<div class="shops"><i style="--crest:url(../../remake/img/ui/character_intros/crests/naru.svg)"></i><i style="--crest:url(../../remake/img/ui/character_intros/crests/ageha.svg)"></i><i style="--crest:url(../../remake/img/ui/character_intros/crests/adam.svg)"></i><i style="--crest:url(../../remake/img/ui/character_intros/crests/minto.svg)"></i></div>
+<p class="how">最高の一台で、<b>ライバル店を撃破せよ！</b></p>
+<script type="module">
+// 店主4人。頭の実測値（heads.json＝[頭頂y, 顎y, 顔の中心x]）で、顔の大きさと口元の高さをそろえる。
+const heads = await (await fetch("../character-intros/graphic-20261031/heads.json")).json();
+const art = "../../remake/img/ui/character_intros/graphic/";
+const rad = Math.PI / 180 * 9, cos = Math.cos(rad), sin = Math.sin(rad);
+const HEAD = 162, CHIN = 138, TOP = -430, WIDTH = 157, GAP = 5;
+["naru", "ageha", "adam", "minto"].forEach((id, k) => {
+  const left = 0 - (4 - k) * (WIDTH + GAP) + GAP, [top, chin, center] = heads[id];
+  const cell = document.createElement("span");
+  cell.style.cssText = `left:${left}px;top:${TOP}px;width:${WIDTH}px;height:860px`;
+  cell.innerHTML = `<div class="wall" style="--wall:url(${art}bg_${id}.webp)"></div><div class="flat"><img src="${art}${id}.webp"></div>`;
+  // 窓の中に、傾いていない画面座標を作り直す。
+  const flat = cell.querySelector(".flat"), img = cell.querySelector("img");
+  flat.style.left = -600 * cos - 315 * sin - left + "px";
+  flat.style.top = 600 * sin - 315 * cos - TOP + "px";
+  const size = HEAD / (chin - top) * 1024, y = CHIN - 60;
+  const mid = left + WIDTH / 2, x = 600 + mid * cos - (y - 315 - mid * sin) / cos * sin;
+  img.style.cssText = `width:${size}px;left:${x - center / 1024 * size}px;top:${CHIN - chin / 1024 * size}px`;
+  document.querySelector(".rivals").append(cell);
+});
+await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+document.documentElement.dataset.ready = "1";
+</script>
