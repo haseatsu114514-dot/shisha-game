@@ -155,7 +155,8 @@ export async function boot() {
     // 起動の見張り（index.html の30秒）より先に時間切れの印を付けないよう、こちらの待ちは30秒にする。
     const logo = imgFileUrl("ui/ui_title_logo_rich.webp");
     const art = pickTitleArt();
-    const images = [imageReady(logo, 30000), imageReady(art.url, 30000)];
+    // 画面に出すまで手放さない（keep）。手放すと、解説を読んでいる間に片づけられ、タイトルを開く時に読み直していた。
+    const images = [logo, art.url].map(url => imageReady(url, 30000, { keep: true }));
     const parts = [fonts, lookReady, loadTitleData({ bonds: !!peekResumeSaveEntry()?.data?.relationshipDigests?.length })];
     if (titleFirst) {
       let done = 0;

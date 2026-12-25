@@ -366,7 +366,8 @@ await suite("ch1-tournament", async check => {
 
       const versus = page.locator('.entrance.battle-vs');
       if (await versus.isVisible()) await versus.click({ timeout: Math.max(1, deadline - Date.now()) });
-      const water = page.locator('.bench [data-test="water-confirm"]');
+      // 一度押した水入れは、配合へ移るまで押せない姿で残る。それをもう一度押しに行かない。
+      const water = page.locator('.bench [data-test="water-confirm"]:enabled');
       if (await water.isVisible()) {
         await water.click({ timeout: Math.max(1, deadline - Date.now()) });
         const accept = page.locator('[data-test="water-empty-accept"]');
