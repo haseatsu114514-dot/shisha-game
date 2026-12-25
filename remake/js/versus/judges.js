@@ -1,8 +1,11 @@
-// 審査員の好み一覧と、対戦中（機材選び・作りパート）の一時停止つきチラ見シート。
-// 文言は rules.js / guests.js の既存データ（preference / comment / hint）のみを使う。
+// 審査員データ。対戦相手を選ぶ画面・機材を選ぶ画面・作りパート（一時停止つき）の、どこから開いても同じ一枚を見せる。
+// 載せるのは、票の計算（rules.js の appraise）に使う「吸い感」と「四つの味の好き度」だけ（2026-12-25 オーナー）。
+// 審査員を横に並べ、同じ味を全員ぶん見比べられるようにする。何人いてもスクロールなしで収める。
 import { el } from "../core/util.js";
+import { DRAW_LEVELS } from "../core/judge-preferences.js";
+import { GENRES } from "../core/flavor-genres.js";
 import { judgePortrait } from "./guests.js";
-import { FINAL } from "./rules.js";
+import { FINAL, likingOf } from "./rules.js";
 
 const PEEK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true">'
   + '<circle cx="12" cy="7.5" r="3"/><path d="M6.5 19.5a5.5 5.5 0 0 1 11 0"/>'
@@ -10,45 +13,46 @@ const PEEK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true">'
   + '<circle cx="18.8" cy="10" r="2.2"/><path d="M22.2 19.5a3.7 3.7 0 0 0-4.8-3.4"/>'
   + '</svg>';
 
-/** 選択画面・チラ見シート共通で使う審査員表示データ。味の内部ID（flavor）は出さない。 */
+/** 選択画面の顔札とひとこと。 */
 export function judgeEntries(rival) {
-  const final = rival?.id === FINAL.id;
-  return (rival?.judges || []).map(guest => ({
-    id: guest.id,
-    name: guest.name,
-    role: final ? "店主" : guest.visitor ? "ゲスト" : "常連",
-    visitor: !!guest.visitor,
-    final,
-    preference: guest.preference || "",
-    comment: guest.comment || "",
-    color: guest.color || "#f4c684",
-    portrait: final ? `img/ui/face_icons/new/face_${guest.id}.webp` : judgePortrait(guest),
-    silhouette: !final && !guest.visitor,
+  return rival.judges.map(guest => ({
+    id: guest.id, role: guest.code, name: guest.name, preference: guest.preference, comment: guest.comment,
+    color: guest.color, portrait: judgePortrait(guest),
   }));
 }
 
-/** 最初に表示する審査員席。通常戦はヒント（別の味を待つ常連）を優先し、即座に判断材料を見せる。 */
-export function defaultJudgeSeat(rival) {
-  const judges = rival?.judges || [];
-  const hinted = judges.findIndex(guest => guest.comment && guest.comment === rival.hint);
-  return hinted >= 0 ? hinted : 0;
-}
+// 本編の審査員紹介と同じ4段階と印。
+const LIKING = [["苦手", "▼"], ["ふつう", ""], ["好き", "♥"], ["大好き", "♥"]];
+const steps = (count, lit) => el("span.sv-steps", { "aria-hidden": "true" }, Array.from({ length: count }, (_, i) => el(lit(i) ? "i.on" : "i")));
 
-function judgeFace(entry) {
-  return el("span.sv-icon", [
-    el("img", { src: entry.portrait, alt: "", class: entry.silhouette ? "vs-regular" : "sv-guest" }),
+function judgeTable(judges) {
+  const row = (label, cells, props = {}) => el("tr", props, [el("th", { scope: "row" }, label), ...cells]);
+  return el("table", [
+    el("thead", [el("tr", [el("td"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
+      el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.code ? "shadow" : "" })]),
+      el("b", guest.code ?? guest.name), guest.alias && el("small", guest.alias),
+    ]))])]),
+    el("tbody", [
+      row("吸い感", judges.map(guest => el("td", { dataset: { level: "好き" } }, [
+        el("b", "♥" + guest.feel), steps(DRAW_LEVELS.length, i => DRAW_LEVELS[i] === guest.feel),
+      ])), { class: "sv-feel" }),
+      ...Object.entries(GENRES).map(([id, { label, color, icon }]) => row([
+        el("i", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${icon}</svg>` }), label,
+      ], judges.map(guest => {
+        const level = likingOf(guest, id), at = LIKING.findIndex(([name]) => name === level);
+        return el("td", { dataset: { level } }, [el("b", LIKING[at][1] + level), steps(LIKING.length, i => i <= at)]);
+      }), { style: { "--taste": color } })),
+    ]),
   ]);
 }
 
 let activeSheet = null;
 
-/** 審査員の好みをモーダルで表示する。作りパート中は作業台とタイマーを一時停止する。 */
+/** 審査員データを開く。作りパート中は作業台とタイマーを一時停止する。 */
 export function openJudgesSheet(rival, { sound, onPause, pauseBench = false, trigger = null, keyboard = false } = {}) {
   if (!rival || activeSheet?.open) return null;
   sound?.("cursor");
 
-  const entries = judgeEntries(rival);
-  const final = rival.id === FINAL.id;
   const bench = pauseBench ? document.querySelector("#screen > .bench:not(.done)") : null;
   const panel = bench?.querySelector(".bench-panel") || null;
   const prevInert = panel ? panel.inert : false;
@@ -67,44 +71,18 @@ export function openJudgesSheet(rival, { sound, onPause, pauseBench = false, tri
   }
   onPause?.(true);
 
-  const list = el("ol.sv-judges-list", entries.map(entry =>
-    el("li", {
-      dataset: { role: entry.final ? "owner" : entry.visitor ? "guest" : "regular" },
-      style: { "--judge-color": entry.color },
-    }, [
-      judgeFace(entry),
-      el("div.sv-judge-meta", [
-        el("small", [el("b", entry.role), entry.name]),
-        entry.preference && el("strong.sv-judge-pref-tag", entry.preference),
-      ]),
-      entry.comment && el("p.sv-judge-quote", entry.comment),
-    ])));
-
-  const closeLabel = pauseBench ? "作業に戻る" : "閉じる";
-  const closeButton = el("button.sv-back.sv-judges-close", {
-    type: "button", text: closeLabel,
+  const closeButton = el("button.sv-judges-close", {
+    type: "button", text: pauseBench ? "作業に戻る" : "閉じる",
     onclick: () => { sound?.("confirm"); dialog.close(); },
   });
-
-  const card = el("div.sv-judges-card", [
+  const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.name + "戦の審査員データ" }, [el("div", [
     el("header", [
-      el("div.sv-judges-heading", [
-        el("small", rival.shop + "　" + rival.name),
-        el("h2", [
-          "審査員の好み",
-          pauseBench && el("span.sv-paused-tag", "一時停止中"),
-        ]),
-      ]),
+      el("h2", "審査員データ"),
+      pauseBench ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
-    final && rival.hint && el("p.sv-judges-hint", rival.hint),
-    list,
-    closeButton,
-  ]);
-
-  const dialog = el("dialog.sv-judges-sheet", {
-    dataset: { rival: rival.id, final: String(final) },
-    "aria-label": rival.name + "戦の審査員の好み",
-  }, [card]);
+    judgeTable(rival.judges),
+    el("footer", [closeButton]),
+  ])]);
 
   // 背景（backdrop）タップでも閉じられるようにする。カード内のタップは通さない。
   dialog.addEventListener("click", event => {
@@ -162,7 +140,7 @@ export function mountCraftJudgesPeek(rival, { sound, onPause } = {}) {
   let sheet = null;
   const button = el("button.sv-judges-peek", {
     type: "button",
-    "aria-label": "審査員の好みを見る（一時停止）",
+    "aria-label": "審査員データを見る（一時停止）",
     "aria-haspopup": "dialog",
     dataset: { test: "vs-judges-peek", rival: rival.id },
   }, [

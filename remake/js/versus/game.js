@@ -1,5 +1,6 @@
 // 単体ページでは本編の起動・設定・セーブを経由しない。
 import { DB, useManifest, faceIconUrl } from "../core/data.js";
+import { el } from "../core/util.js";
 import { enterEphemeralState, newState, state } from "../core/state.js";
 import { initLayers } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
@@ -11,18 +12,15 @@ import "../looks/vertical/scenes.js"; // 必ず使う。作業台と同じ1本�
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { voteBroadcast } from "./vote.js";
-import { judgePortrait } from "./guests.js";
+import { judgePortrait, regularArt } from "./guests.js";
 import { bustOf } from "../craft/tournament-show.js";
 import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel, steamStage } from "./rules.js";
-import { intro, beforeVote, outro } from "./story.js";
+import { intro, meetCoach, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { bgm, initVersusBgm } from "./bgm.js";
-import { judgePanel } from "./introduction.js";
-import { showVersusJudges } from "../craft/judge-guide.js";
 
 export { bgm };
-export const showJudges = rival => showVersusJudges(judgePanel(rival));
 export { prepareIntro } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
@@ -58,10 +56,12 @@ export async function fight(rival, progress, retry, sound, onPause) {
   state.flavors = [...progress.flavors];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
   bgm(rival.id === FINAL.id ? "lab" : "shop");
-  if (!retry) await intro(rival, { first });
+  if (!retry) await intro(rival);
   await playDuel(rival.id);
   bgm("craft");
   const equipment = await chooseEquipment(rival, first, sound, onPause);
+  // 二周目の初戦でも作り方は教えるが、もう知っている相手なので名乗らない。
+  if (first && !progress.clears) await meetCoach(rival);
   const craft = await runVersusCraft({
     rival, sound, onPause, again: retry,
     equipment, assistLevel: assistLevel(progress), stage: steamStage(progress),
@@ -78,6 +78,18 @@ export async function fight(rival, progress, retry, sound, onPause) {
 export const ballotIcon = (rival, guest) =>
   rival.id === FINAL.id ? faceIconUrl(guest.id) : judgePortrait(guest);
 
+// 名前のある審査員（bustOf の closeup）と同じ目の位置・同じ顔の大きさに、常連の全身の絵を置く。
+function regularBust(guest, { cls }) {
+  const { src, eye: [x, y], unit } = regularArt(guest);
+  return el("span.ts-bust" + cls, { "aria-hidden": "true", dataset: { who: guest.id } }, [
+    el("img", { src, alt: "", decoding: "async", draggable: "false", style: {
+      width: `calc(var(--ballot-face, min(39cqw, 38cqh)) * ${896 / unit})`,
+      left: "var(--ballot-eye-x, 50%)", top: "var(--ballot-eye-y, 35%)",
+      transform: `translate(${-100 * x / 896}%, ${-100 * y / 1200}%)`,
+    } }),
+  ]);
+}
+
 export async function announce(rival, match, first) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
   const final = rival.id === FINAL.id;
@@ -90,10 +102,10 @@ export async function announce(rival, match, first) {
       broadcast: voteBroadcast(rival, match),
       noun: final ? "店主" : "審査員",
       portrait: id => ballotIcon(rival, seats.get(id)),
-      // 右上は顔札、投票中は大会と同じ目の位置で立ち絵を見せる。常連だけ影のまま。
+      // 右上は顔札、投票中は大会と同じ目の位置で立ち絵を見せる。
       bustOf: (id, options) => {
         const guest = seats.get(id);
-        if (final || guest.visitor) return bustOf(id, { ...options, face: guest.face });
+        return guest.code ? regularBust(guest, options) : bustOf(id, options);
       },
     },
   });

@@ -57,7 +57,7 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .lineup-facts { grid-area: facts; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 .lineup-fact { display: grid; padding: 3px 8px 4px; border-radius: 3px; background: var(--ink-deep); }
 .lineup-fact small { color: var(--muted); font-size: 12px; font-weight: 700; }
-.lineup-fact b { color: var(--accent); font-size: 15px; line-height: 1.3; word-break: auto-phrase; }
+.lineup-fact b { color: var(--accent); font-size: 15px; line-height: 1.3; }
 /* 立ち絵は顔の記録で置く: 目（--eye-x / --eye-y）を枠の同じ点に、顔の大きさを枠に対して同じ割合に
    （--portrait-scale は絵の幅÷顔の大きさ）。一覧の顔枠とカードで、全員の目の高さと顔の大きさがそろう。 */
 .portrait { max-width: none; transform: translate(calc(-1 * var(--eye-x, 50%)), calc(-1 * var(--eye-y, 17%))); }
@@ -67,11 +67,6 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
   background: radial-gradient(circle at 50% 38%, #3c6566, #1a3236 72%); box-shadow: inset 0 0 0 1px #ffffff1c;
 }
 .avatar .portrait { position: absolute; left: 50%; top: 46%; width: calc(38% * var(--portrait-scale, 7.6)); }
-/* 水煙VSの常連は、投票や会話と同じ影の絵を枠いっぱいに置く。 */
-.portrait.regular { transform: none; }
-.lineup-row .portrait.regular, .judge-card .portrait.regular { filter: brightness(0) invert(64%) sepia(12%) saturate(780%) hue-rotate(118deg); }
-.avatar .portrait.regular { left: 0; top: 6%; width: 100%; }
-.card-hero > .portrait.regular { top: 4%; width: auto; height: 80%; translate: -50% 0; animation: none; }
 .guest-silhouette {
   display: grid; place-items: center; width: 100%; height: 100%; color: var(--gold);
   font: 700 28px/1 SuienName, Suien, serif; background: repeating-linear-gradient(135deg, #1a3236 0 6px, #213d41 6px 12px);
@@ -134,8 +129,6 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .choices.indifferent b { color: var(--ivory); font-size: 14px; }
 .choices.indifferent small { color: var(--muted); font-size: 12px; font-weight: 700; }
 .choices.pending b { color: var(--gold); font-size: 14px; }
-.choices.wish { display: flex; align-items: center; min-height: 30px; padding: 4px 9px; border-radius: 3px; background: var(--ink-deep); }
-.choices.wish b { min-height: 0; padding: 0; border: 0; background: none; color: var(--gold); font-size: 14px; white-space: normal; }
 @container (min-width: 340px) {
   .key-row { grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; gap: 6px; }
 }

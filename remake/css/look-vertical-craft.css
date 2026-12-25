@@ -2083,8 +2083,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   }
 }
 
-/* 吸い感の狙い（craft/draw-wants.js）。大会と水煙VSで、目盛りの三つの区間に、その吸い感が好きな審査員を人の印で並べる。
-   水煙VSの店主びいきの常連は薄くし、票を取りに行ける相手と見分ける。 */
+/* 吸い感の狙い（craft/draw-wants.js）。大会と水煙VSで、目盛りの三つの区間に、その吸い感が好きな審査員を人の印で並べる。 */
 .vtc:has(> .draw-feel-gauge > .vtc-want-row) { --draw-wants: 14px; }
 .vtc-wants { display: inline-flex; justify-content: center; gap: 1px; }
 .vtc-wants i {
@@ -2092,7 +2091,6 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Ccircle cx='5' cy='3.2' r='2.7'/%3E%3Cpath d='M.4 12c0-3.400 2-5.200 4.600-5.200s4.600 1.800 4.600 5.200z'/%3E%3C/svg%3E");
   -webkit-mask: var(--person) center / contain no-repeat; mask: var(--person) center / contain no-repeat;
 }
-.vtc-wants i[data-seat="loyal"] { background: #a99cc0; }
 .vtc > .draw-feel-gauge:has(.vtc-want-row) { grid-template: "title value" auto "track track" 25px "wants wants" 14px / auto 1fr; padding-bottom: 4px; }
 .vtc-want-row { grid-area: wants; display: grid; grid-template-columns: repeat(3, 1fr); }
 .vtc-suction-row:has(> .vtc-wants > i) > .vtc-suction-name { translate: 0 -.42em; }

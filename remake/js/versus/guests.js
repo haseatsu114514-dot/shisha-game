@@ -1,7 +1,9 @@
-// 各店の二番席。勝負をやり直しても同じ人で、一周ごとに次の人へ。
-// 追加するときは店の配列に一人加える。顔アイコンと会話立ち絵は本編と共用。
-// feel＝吸い感の好み、taste＝属性の好き度、look＝よく見る工程と重み（1〜3）。票にも対戦前の紹介にも、この値だけを使う。
-// 好きな葉と見る工程は本編の人物設定に合わせる（data/characters.json）。
+// 会話に顔を出すゲスト（本編の人物）と、名前のない常連の影絵。審査をするのは、店の常連だけ（rules.js）。
+// ゲストは勝負をやり直しても同じ人で、一周ごとに次の人へ。
+// 一周目は、はじめの店（tonari）の関係者だけ。初めて遊ぶ人にも、なぜ来ているのかが分かるようにする。
+// who＝名前に添える肩書き。はじめか、その店とのつながりを一言で。puppet＝腹話術（表情 ventriloquism）の間に話している相棒。
+// talk＝対戦前の会話でその人が来ている回だけ入る掛け合い、cheer＝はじめが勝った後のひとこと（どちらも話者・本文・表情。script.js の ["guest"] に入る）。
+// 次の行が常連のひとことになる店では、画面に店主が残るように店主の台詞で終える。
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 
 // 選択画面と記念カードは、会話でも見せる表情をそろえる。
@@ -11,83 +13,142 @@ export const selectionPortrait = id => `img/sprites/character_variants/new/handd
 const visitors = {
   naru: [
     {
-      id: "sumi", name: "スミさん", comment: "今日は俺が、あいつの一台を待つ番だ",
-      intro: "俺の顔より、炭を見ろよ", face: "smile",
-      win: "よく待ったな、はじめ。いい火だ", lose: "あの甘さ、最後まで焦がさねえか", draw: "ふたりとも、いい火だな",
-      feel: "普通", taste: { fresh: "好き" }, look: { heat: 3 },
+      id: "sumi", name: "スミさん", who: "はじめの師匠",
+      talk: [
+        ["naru", "おいはじめ。なんで客席に、お前の師匠がいるんだよ", "surprise"],
+        ["sumi", "ただの客だ。口は出さねえ。……はじめ、肩の力抜け", "smile"],
+        ["naru", "もう出してるじゃねえか", "surprise"],
+        ["hajime", "スミさん、うちの店は……？"],
+        ["sumi", "閉めてきた。店主も見習いも、ここにいるからな", "smile"],
+      ],
+      cheer: [
+        ["sumi", "いい火だった。……なる、うちの見習いに負けた気分はどうだ", "smile"],
+        ["naru", "スミさん、いちばん嬉しそうな顔してるぞ", "smile"],
+      ],
     },
     {
-      id: "maki", name: "斧崎マキ", comment: "あたしは手首を見るよ。斧もシーシャもね",
-      intro: "はじめ、肩の力抜きな！ いつもどおりだよ！", face: "smile",
-      win: "そうそう、その手首だよ！", lose: "あの手つき、うちでも投げてほしいねえ", draw: "どっちもいい腕してるねえ！",
-      feel: "重い", look: { holes: 3 },
+      id: "samechan", name: "サメちゃん", who: "シーシャ屋SHISHARKの店主",
+      puppet: { name: "コロちゃん", who: "サメちゃんの相棒" },
+      talk: [
+        ["samechan", "なる、開店の準備を見てもろうた礼じゃ。今日は応援に来たのじゃ", "smile"],
+        ["naru", "おう、好きなとこ座れよ。……コロちゃんも一席いるのか？", "surprise"],
+        ["samechan", "余の席である。尾びれを振れる広さにせよ", "ventriloquism"],
+        ["a", "そこ、最前列なのに……どうぞ、王様"],
+      ],
+      cheer: [
+        ["samechan", "負けた台も、褒めてつかわす。甘かったぞ", "ventriloquism"],
+        ["naru", "……王様に慰められてるよ、俺", "sad"],
+      ],
+    },
+    {
+      id: "maki", name: "斧崎マキ", who: "斧投げBarの店主",
+      talk: [
+        ["maki", "はじめ、肩の力抜きな！ うちで斧投げるときと同じだよ！", "smile"],
+        ["a", "斧……？"],
+        ["hajime", "斧投げBarの店主さんです。今日は、投げません"],
+        ["naru", "ここ、俺の店だよな。俺の応援はねえのか？", "surprise"],
+        ["maki", "あるよ！ なるは、まず手首だね！", "excited"],
+      ],
+      cheer: [
+        ["maki", "ふたりとも、いい手首だったよ！ 次は斧で勝負しな！", "excited"],
+        ["naru", "……それなら、俺が勝てるのか？", "surprise"],
+      ],
     },
   ],
   ageha: [
     {
-      id: "tsumugi", name: "つむぎ", comment: "……手元、描いてもいいですか",
-      intro: "……もう描いちゃいました。アイス、ふたつ", face: "normal",
-      win: "……おいしくて。描く手、止まりました", lose: "……店長さんの、もう一口いいですか", draw: "……どっちにも、丸つけちゃった",
-      feel: "軽い", taste: { deep: "大好き" }, look: { holes: 2 },
+      id: "tsumugi", name: "つむぎ", who: "はじめの店の常連",
+      talk: [
+        ["tsumugi", "……お店に行ったら、はじめさん、いなかったので", "normal"],
+        ["hajime", "つむぎちゃん！？ うちの常連さんが、なんでここに"],
+        ["tsumugi", "……手元、描きに来ました。負けたところも、ちゃんと", "smile"],
+      ],
+      cheer: [["tsumugi", "……アイス、もう描いてあります。三段で", "smile"]],
     },
     {
-      id: "sai", name: "六角サイ", comment: "一票だけで、よろしいんですね？",
-      intro: "おや。もう勝敗がついたんですか？", face: "smile",
-      win: "お見事。もう一局いかがです？", lose: "店長のあの一手、読めませんでした", draw: "引き分けで、もう一局",
-      feel: "普通", look: { steam: 3 },
+      id: "sai", name: "六角サイ", who: "ボドゲカフェの店長",
+      talk: [
+        ["sai", "おや。もう勝敗がついたんですか？", "smile"],
+        ["hajime", "ついてません。……サイさん、ボドゲカフェは？"],
+        ["sai", "お休みにしました。勝負ごとは、見逃せませんので", "smile"],
+      ],
+      cheer: [["sai", "おや。では、アイスは店長のおごりですね", "smile"]],
     },
   ],
   adam: [
     {
-      id: "mashiro", name: "ましろ", comment: "僕、目ぇ閉じてるけど、起きてるよぉ",
-      intro: "今の、夢の中でも聞いたよぉ", face: "normal",
-      win: "はじめくんの、もうひと口ほしいなぁ", lose: "ふふ。ダブルアップル、あとからもう一回来た", draw: "両方もうひと口、だめぇ？",
-      feel: "重い", taste: { deep: "大好き" }, look: { pull: 2 },
+      id: "mashiro", name: "ましろ", who: "東京の姉妹店の店員",
+      talk: [
+        ["mashiro", "ふぁ……。今の、夢の中でも聞いたよぉ", "normal"],
+        ["hajime", "ましろちゃん！？ 東京の姉妹店から、わざわざ？"],
+        ["mashiro", "電車で寝てたら、着いちゃったぁ", "smile"],
+        ["adam", "……夢の俺も、間違ってはいないな", "serious"],
+      ],
+      cheer: [["mashiro", "……ふぁ。びっくりして、目ぇ覚めちゃったよぉ", "surprise"]],
     },
     {
-      id: "kumicho", name: "神崎竜二", comment: "今日は客でさ。トングは遠くへ頼みやすぜ",
-      intro: "総督。俺も今、言いかけやした", face: "smile",
-      win: "おう、スジの通った煙でさ", lose: "総督。このダブルアップルにゃ参りやした", draw: "甲乙つけがてえ。勘弁してくだせえ",
-      feel: "軽い", taste: { fruit: "好き" }, look: { heat: 2, holes: 1 },
+      id: "kumicho", name: "神崎竜二", who: "シーシャ屋・侠煙堂の店主",
+      talk: [
+        ["kumicho", "総督。俺も今、言いかけやした", "smile"],
+        ["adam", "……お前まで、先に言うな", "surprise"],
+        ["hajime", "（神崎さん、自分の店があるのに、ここの常連なのか……）"],
+      ],
+      cheer: [["kumicho", "総督に認めさせるたぁ、大したもんでさ、あんちゃん", "smug"]],
     },
   ],
   minto: [
     {
-      id: "rio", name: "凛想", comment: "今日は私がモルモット、か",
-      intro: "ふふっ。商売上手ね、みんとちゃん", face: "smile",
-      win: "その配合、私にだけ教えて？", lose: "ここのミント、吐いたあとがいいの", draw: "ふたりとも、うちで働かない？",
-      feel: "普通", taste: { fruit: "好き" }, look: { quality: 3 },
+      id: "hiyori", name: "ひより", who: "はじめの店の元スタッフ",
+      talk: [
+        ["hiyori", "そんなに冷えたら、私、消えちゃうかも……", "sad"],
+        ["minto", "ひよりさんには、あったかい紅茶ね♡", "smile"],
+        ["hiyori", "ミルクもお願い。……そっちは二倍で", "smile"],
+        ["hajime", "（うちの店の先輩、今日も儚い……のか？）"],
+      ],
+      cheer: [["hiyori", "私も、もうひと口だけ。……消えるのは、そのあとで", "smile"]],
     },
     {
-      id: "steve", name: "スティーブ", comment: "ハジメ。俺は二口目で決める",
-      intro: "俺の紅茶はストレートで頼む", face: "smile",
-      win: "二口目のほうが軽い。グッド", lose: "ミント、まだいる。しかも軽い", draw: "もう一口ずつ。両方だ",
-      feel: "軽い", taste: { fruit: "好き" }, look: { pull: 3 },
+      id: "rio", name: "凛想", who: "フレーバーの仕入れ先",
+      talk: [
+        ["rio", "ふふっ。商売上手ね、みんとちゃん", "smile"],
+        ["minto", "りおちゃーん♡ ミントの仕入れも、二倍でお願い♡", "wink"],
+        ["rio", "注文、確かに。……モルモットくんは、新作の試し吸いもね", "smile"],
+        ["hajime", "（仕入れ先の人に、また試される……）"],
+      ],
+      cheer: [["rio", "おかわり、私にも。……これは、仕事じゃなくてね", "smile"]],
+    },
+    {
+      id: "steve", name: "スティーブ", who: "東京のシーシャ屋の店主",
+      talk: [
+        ["steve", "ヘイ、ハジメ。東京から、二口目を吸いに来た", "smile"],
+        ["minto", "スティーブさん、まずは一口目からね♡", "smile"],
+        ["steve", "ノー、ノー。本番は二口目だ。俺の店でもそう言ってる", "smile"],
+        ["hajime", "（ミント二倍の、二口目……？）"],
+      ],
+      cheer: [["steve", "ヘイ、まだ片づけるな。俺の二口目が残ってる", "smile"]],
     },
   ],
 };
 
-// 会話に出てくる店の客も、四人目の審査員として一票を持つ。
-const residents = {
-  naru: {
-    id: "samechan", name: "サメちゃん", comment: "わしとコロちゃんで、一票じゃ", face: "smile",
-    win: "ホースを置いても、まだ香るのじゃ", lose: "なるの甘さ、王がホースを離さぬのじゃ",
-    draw: "わしとコロちゃんで、票が割れたのじゃ",
-    feel: "軽い", taste: { deep: "大好き", fresh: "苦手" }, look: { pull: 2 },
-  },
-  minto: {
-    id: "hiyori", name: "ひより", comment: "儚い女には、甘い果物が似合うと思わない？", face: "smile",
-    win: "消える前に、もうひと口。……ふた口", lose: "涼しい煙に、消えていきたい……なんてね",
-    draw: "どちらも選べない……儚い女のさだめ、だね",
-    feel: "普通", taste: { fruit: "大好き", deep: "好き" }, look: { quality: 2 },
-  },
+export const visitorOf = (shop, clears) => visitors[shop][clears % visitors[shop].length];
+
+// 名前のない常連は、どこでも影絵で見せる。投票の大写しと審査員紹介で、顔の大きさと目の高さを名前のある人とそろえるため、
+// 頬の中央・目の高さ（eye）と顔の大きさ（unit）を持つ。manifest の faceFrames と同じ測り方（影絵と一緒に、tools/make_face_icons.py --shadows が値を出す）。
+const REGULAR_FRAMES = {
+  "tonari-friends-b-1": { eye: [490, 214], unit: 118.6 },
+  "tonari-train-b-2": { eye: [464, 141], unit: 103.5 },
+  "tonari-walkers-a-1": { eye: [469, 167], unit: 122.7 },
+  "tonari-talkers-b-2": { eye: [479, 234], unit: 115.2 },
+  "tonari-elder-2": { eye: [449, 149], unit: 106.4 },
+  "tonari-reader-1": { eye: [465, 204], unit: 120.2 },
+  "tonari-first-1": { eye: [468, 226], unit: 119.1 },
+  "tonari-elder-1": { eye: [456, 138], unit: 104.3 },
+  "tonari-train-a-1": { eye: [427, 160], unit: 122.7 },
+  "tonari-friends-a-1": { eye: [428, 228], unit: 119.1 },
+  "tonari-friends-a-2": { eye: [440, 138], unit: 104.3 },
+  "tonari-students-b-1": { eye: [432, 142], unit: 103.5 },
 };
-
-const seated = guest => ({ ...guest, visitor: true, preference: "作り手の腕", flavor: null });
-export const visitingJudge = (shop, clears) =>
-  ({ ...seated(visitors[shop][clears % visitors[shop].length]), seat: "guest" });
-export const residentJudge = shop => residents[shop] && { ...seated(residents[shop]), seat: "resident" };
-
-export const judgePortrait = guest => guest.visitor
-  ? `img/ui/face_icons/new/face_${guest.id}.webp`
-  : mobUrl(guest.idle);
+const shadow = name => mobUrl(`../shadow/${name}.webp`);
+export const regularArt = guest => ({ src: shadow(guest.id + "-body"), ...REGULAR_FRAMES[guest.id] });
+/** 丸い札（選択画面・LOG・投票・結果）。常連は影、博士戦の店主は顔。 */
+export const judgePortrait = guest => guest.code ? shadow(guest.id) : `img/ui/face_icons/new/face_${guest.id}.webp`;

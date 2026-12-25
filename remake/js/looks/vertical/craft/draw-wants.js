@@ -1,5 +1,5 @@
 // 吸い感の目盛りに添える「その吸い感が好きな審査員」の人の印（#6113 の13）。
-// [軽い, 普通, 重い] の席の並びを使う。水煙VSは cs.drawWants で渡し、"loyal"（店主びいきの常連）の印を薄くする。
+// [軽い, 普通, 重い] の席の並びを使う。水煙VSは cs.drawWants で渡す。
 // 本編は大会の本番だけ、審査席の顔ぶれから引く。店頭のタブレットと本戦の紹介で見せる好みと同じもので、セーブには書かない。
 import { el } from "../../../core/util.js";
 import { state } from "../../../core/state.js";
@@ -16,7 +16,7 @@ export function drawWantsOf(cs) {
   return panels.get(cs);
 }
 
-export const wantMarks = seats => el("span.vtc-wants", { "aria-hidden": "true" }, seats.map(seat => el("i", { dataset: { seat } })));
+export const wantMarks = seats => el("span.vtc-wants", { "aria-hidden": "true" }, seats.map(() => el("i")));
 
 /** 横の目盛り（詰め方・穴あけ）の下に、三つの区間とそろえて並べる。 */
 export function syncWantRow(gauge, wants) {

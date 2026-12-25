@@ -63,14 +63,8 @@ export function chooseEquipment(rival, first, sound, onPause) {
   select(index);
   return new Promise(resolve => {
     const peek = judgesButton(event => {
-      sheet = openJudgesSheet(rival, {
-        sound, onPause, pauseBench: false, trigger: peek, keyboard: event?.detail === 0,
-      });
+      sheet = openJudgesSheet(rival, { sound, onPause, trigger: peek, keyboard: event.detail === 0 });
     });
-    peek.classList.add("sv-gear-judges");
-    peek.setAttribute("aria-label", "審査員の好みを見る");
-    peek.setAttribute("aria-haspopup", "dialog");
-    peek.dataset.test = "vs-gear-judges";
     const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
       sheet?.close();
       sound("confirm");
