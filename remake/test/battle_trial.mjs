@@ -270,8 +270,8 @@ for (const routeVersion of [1, 3]) {
 
   for (const rival of RIVALS) {
     const comments = rival.judges.map(guest => guest.comment);
-    // ひよりは、会話に出る店の四人目の審査員（サメちゃんはゲスト席へ移行済み）。
-    assert.equal(rival.judges.length, rival.id === "minto" ? 4 : 3);
+    // 審査員は全店3人（店主＋ゲスト＋常連）。サメちゃん・ひよりは本編登場キャラのためゲスト席へ移行済み。
+    assert.equal(rival.judges.length, 3);
     assert.equal(new Set(comments).size, rival.judges.length);
     assert(comments.every(line => line && !line.includes(FLAVORS[rival.weakness])));
     assert.equal(comments.filter(line => line === rival.hint).length, 1);
@@ -490,6 +490,9 @@ for (const routeVersion of [1, 3]) {
   // なるの二番席ゲストはスミさん→斧崎マキ→サメちゃんの順で周回交代し、一周中は固定。
   assert.deepEqual([0, 1, 2, 3].map(c => rivalsForRound(c)[0].judges[1].id), ["sumi", "maki", "samechan", "sumi"]);
   assert.deepEqual([0, 1, 2, 3].map(c => judgeEntries(rivalsForRound(c)[0])[1].role), ["ゲスト", "ゲスト", "ゲスト", "ゲスト"]);
+  // みんとの二番席ゲストは凛想→スティーブ→ひよりの順で周回交代する（ひよりも本編登場キャラのためゲスト席）。
+  assert.deepEqual([0, 1, 2, 3].map(c => rivalsForRound(c)[3].judges[1].id), ["rio", "steve", "hiyori", "rio"]);
+  assert.deepEqual([0, 1, 2, 3].map(c => judgeEntries(rivalsForRound(c)[3])[1].role), ["ゲスト", "ゲスト", "ゲスト", "ゲスト"]);
   const finalEntries = judgeEntries(FINAL);
   assert.equal(finalEntries.length, 4);
   assert(finalEntries.every(e => e.role === "店主" && !e.silhouette && e.preference && e.portrait.includes(`face_${e.id}.webp`)));

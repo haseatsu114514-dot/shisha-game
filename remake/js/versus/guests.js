@@ -75,18 +75,17 @@ const visitors = {
       win: "二口目のほうが軽い。グッド", lose: "ミント、まだいる。しかも軽い", draw: "もう一口ずつ。両方だ",
       feel: "軽い", taste: { fruit: "好き" }, look: { pull: 3 },
     },
+    {
+      id: "hiyori", name: "ひより", comment: "儚い女には、甘い果物が似合うと思わない？",
+      intro: "儚い女には、甘い果物が似合うと思わない？", face: "smile",
+      win: "消える前に、もうひと口。……ふた口", lose: "涼しい煙に、消えていきたい……なんてね",
+      draw: "どちらも選べない……儚い女のさだめ、だね",
+      feel: "普通", taste: { fruit: "大好き", deep: "好き" }, look: { quality: 2 },
+    },
   ],
 };
 
-// 会話に出てくる店の客も、四人目の審査員として一票を持つ。
-const residents = {
-  minto: {
-    id: "hiyori", name: "ひより", comment: "儚い女には、甘い果物が似合うと思わない？", face: "smile",
-    win: "消える前に、もうひと口。……ふた口", lose: "涼しい煙に、消えていきたい……なんてね",
-    draw: "どちらも選べない……儚い女のさだめ、だね",
-    feel: "普通", taste: { fruit: "大好き", deep: "好き" }, look: { quality: 2 },
-  },
-};
+const residents = {};
 
 const seated = guest => ({ ...guest, visitor: true, preference: "作り手の腕", flavor: null });
 export const visitingJudge = (shop, clears) =>
