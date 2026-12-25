@@ -170,15 +170,20 @@ export async function runSteamDodge(cs) {
   mental.root.style.contain = "layout style";
   box.append(world.root, vignette, mental.root, heart);
   const controls = el("div.dodge-controls", [refreshBtn, slashControl, precisionBtn, pad]);
+  let steamPlay = null;
   // 弾・時計・操作パッドはゲームの更新対象そのものを使う。説明から戻っても同じ盤を再び置ける。
   if (panel.directCraft) panel.craftStep = {
     id: "dodge", board: box, clock: clock.root, controls,
     // 蒸らし時計と同じ進行を使い、ポーズ・速度補正中も雑念回避の残り秒数を一致させる。
     get dodgeSecondsLeft() { return cs.steam ? 0 : Math.max(0, Math.ceil(dur - time)); },
   };
-  else panel.append(el("div.steam", [
-    el("div.steam-play", [clock.root, box]), controls, thermometer.root,
-  ]));
+  else {
+    steamPlay = el("div.steam-play", [clock.root, box]);
+    steamPlay.dataset.mental = initialMind;
+    panel.append(el("div.steam", [
+      steamPlay, controls, thermometer.root,
+    ]));
+  }
 
   const steveTimer = !tutorial && growthLesson(state, "M-S5");
   const patternDuration = steamDodgeSeconds(cs, seconds);
@@ -237,8 +242,22 @@ export async function runSteamDodge(cs) {
     shownMental = level;
     setPlayerMental(cs, level);
     setData(box, "mental", level);
+    if (steamPlay) setData(steamPlay, "mental", level);
     const idx = MIND_LEVELS.indexOf(level);
     if (idx > peakMindIndex) { peakMindIndex = idx; peakMind = level; }
+  };
+  let shownHasObjects = false;
+  const syncHasObjects = () => {
+    let has = false;
+    for (let i = 0; i < bullets.length; i++) {
+      const b = bullets[i];
+      if (b.type === "laser" || b.type === "light-bar") continue;
+      if (!b.flight || (b.flight.mounted && !b.flight.detached)) { has = true; break; }
+    }
+    if (has !== shownHasObjects) {
+      shownHasObjects = has;
+      box.classList.toggle("dodge-has-objects", has);
+    }
   };
   // 出現時にレイアウトを読まず、実際のテーマの弾の寸法を開始前にまとめて測る。
   const measureBullets = () => {
@@ -377,6 +396,7 @@ export async function runSteamDodge(cs) {
     if (!running) return;
     precise = !precise;
     precisionBtn.setAttribute("aria-pressed", String(precise));
+    box.closest?.(".vtc")?.classList.toggle("vtc-dodge-precision", precise);
     precisionState.textContent = precise ? "オン" : "オフ";
     SE.click();
   };
@@ -390,6 +410,7 @@ export async function runSteamDodge(cs) {
       const b = bullets[i];
       if (touches(b)) { cleared.push(b); recycleBullet(b); removeAt(bullets, i); }
     }
+    syncHasObjects();
     return cleared;
   };
   const clearBullets = (radius = Infinity) => {
@@ -400,6 +421,7 @@ export async function runSteamDodge(cs) {
       const cleared = bullets.slice();
       for (let i = bullets.length - 1; i >= 0; i--) recycleBullet(bullets[i]);
       bullets.length = 0;
+      syncHasObjects();
       return cleared;
     }
     const r2 = radius * radius;
@@ -487,6 +509,8 @@ export async function runSteamDodge(cs) {
     setFlag(slashBtn, "disabled", !learned || !running || hasRemaining);
     if (metaChanged) {
       setData(slashBtn, "locked", !learned);
+      slashControl.classList.toggle("dodge-slash-locked", !learned);
+      controls.closest?.(".vtc-dodge-input")?.classList.toggle("dodge-slash-locked", !learned);
       setFlag(slashLock, "hidden", learned);
       setAttr(slashBtn, "title", learned ? "Z／ボタン／標準ゲームパッド下ボタンでアタック" : ATTACK_LOCK_REASON);
       setData(slashBtn, "cutWords", wordsCut);
@@ -802,6 +826,7 @@ export async function runSteamDodge(cs) {
     SE.prepareSteam();
     measureBullets();
     box.classList.add("dodge-active");
+    box.closest?.(".vtc")?.classList.add("vtc-dodge-active");
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
     publishRank();
     const auto = autoSkill();
@@ -965,7 +990,12 @@ export async function runSteamDodge(cs) {
             recycleBullet(b); removeAt(bullets, i);
           }
         }
-        if (inv !== shownInv) { shownInv = inv; heart.classList.toggle("shield", inv); }
+        syncHasObjects();
+        if (inv !== shownInv) {
+          shownInv = inv;
+          heart.classList.toggle("shield", inv);
+          box.closest?.(".vtc")?.classList.toggle("vtc-dodge-shield", inv);
+        }
         const dim = inv && !reduceMotion && Math.floor((time - lastHit) / .16) % 2 === 1;
         if (dim !== shownDim) { shownDim = dim; heart.classList.toggle("shield-dim", dim); }
         const earnedGraze = !inv && grazesThisFrame > 0;
@@ -1019,7 +1049,8 @@ export async function runSteamDodge(cs) {
     transients.forEach(recycleFx);
     transients.length = 0;
     world.draw(time + 1, hx, hy);
-    heart.classList.remove("shield", "shield-dim"); box.classList.remove("dodge-intro", "dodge-active");
+    heart.classList.remove("shield", "shield-dim"); box.classList.remove("dodge-intro", "dodge-active", "dodge-has-objects");
+    box.closest?.(".vtc")?.classList.remove("vtc-dodge-active", "vtc-dodge-shield");
     setPlayerMental(cs, "steady");
     if (!isCurrent() && panel.dataset.step === "steam") {
       root.craftGuide.open = false;
