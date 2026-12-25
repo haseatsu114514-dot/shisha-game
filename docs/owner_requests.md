@@ -9,6 +9,13 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-25 本編の寄り道とミニゲームの紹介記事（SNS06〜07）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| SNS06 | ✅ 本PR | **「水煙前線本編のミニゲームの紹介記事を書いて欲しい。スクショも見どころのを載せて」。「何でシーシャのゲームなのに」という内容が多いのは、日常パートの寄り道と息抜き、遠征先での観光感、ライバルとTRPGの卓を囲むような場面でキャラを好きになってもらうのが狙い** → 原稿 `promo/articles/yorimichi/article.md` と、貼り付け用の画像11枚。三つの狙いを柱にした。画面は全部、実際のゲームから撮ったもの。遠征先とライバルの卓はオーナーの指定なので、東京とドバイの場面も載せた。人物の正体・結末・斧投げの隠し相手は書かない。 |
+| SNS07 | ✅ 本PR（出すのは #6097 が本編に入ってから） | **「ミニゲームに加えて寄り道要素を紹介する記事にしよう。プリクラとか合言葉とかも含めて」** → 斧投げ・サメ映画・プリクラ・DJ・陶芸・てつこ・ラクダレース・砂丘・TRPG・合言葉を並べた。合言葉の答えは書かない。合言葉の画面は、まだ本編に入っていない #6097 の版で撮った。 |
+
 ## 2026-12-25 水煙VSの実プレイ所見（VSF01〜、#6113）
 
 | ID | 状態 | オーナー要望・対応 |
