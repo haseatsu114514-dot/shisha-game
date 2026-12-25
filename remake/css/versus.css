@@ -2249,3 +2249,22 @@ html, body { overscroll-behavior: none; }
   .sv-judges-sheet header { padding-block: 6px 5px; }
   .sv-judges-sheet thead b { font-size: 16px; }
 }
+
+/* 表示が水量0%の間だけ、決定も押せるまま金色を「注ぐ」に移す。 */
+.versus .vtc-water-ctrl[data-empty] {
+  .vtc-w-pour:enabled {
+    background: radial-gradient(ellipse at 44% 18%, #ffebbd, #f6c379 55%, #d49a50 80%);
+    box-shadow: inset 0 0 0 2px #ffe1af, inset 0 0 0 5px #ac733f, inset 0 0 0 6px #fff4ca,
+      inset 0 -8px 8px #813b1469, 0 4px #6e4224, var(--vt-pad-shadow);
+    &::before { content: none; }
+    :is(.vtc-tool, .vtc-lab, .vtc-long) { color: #301c14; text-shadow: 0 1px #fff7cc; }
+    .vtc-tool { filter: drop-shadow(0 1px #fff7cc); }
+  }
+  .vtc-w-ok:enabled {
+    background: url("../img/ui/vertical/pad-button.webp") center / 100% 100% no-repeat;
+    box-shadow: var(--vt-pad-shadow);
+    &::before { content: ""; }
+    .vtc-ok-t { color: white; text-shadow: 0 2px 5px #0b0812; }
+    & ~ .vtc-water-amount { color: #ffe0a1; }
+  }
+}
