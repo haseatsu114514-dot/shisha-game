@@ -1866,6 +1866,10 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   touch-action: none;
   pointer-events: auto;
 }
+/* 見た目より一回り広く受け、縁の少し外から滑らせても動かせるようにする。 */
+.vtc-dodge-input .dodge-pad::before { content: ""; position: absolute; inset: -7%; border-radius: 50%; }
+/* 盤と操作盤の余白から始まった指も、ページのスクロールに渡さない。 */
+.vtc[data-step="dodge"]:not([data-verdict], [data-result]) :is(.vtc-pic, .vtc-pic *, .vtc-dodge-input, .vtc-dodge-input *) { touch-action: none; }
 .vtc-dodge-input .dodge-pad > span { display: none; }
 .vtc-dodge-input .dodge-knob {
   position: absolute;

@@ -89,6 +89,21 @@ function padLayouts(ctrl, persist) {
 }
 
 /**
+ * 雑念をよけている間は、指の動きをブラウザに渡さない（ページのスクロール・引っ張って更新・画面端からの「戻る」）。
+ * スティックの少し外から滑らせても、途中で操作が切れない。説明・結果・ダイアログは今までどおり送れる。
+ */
+function holdPage(areas) {
+  const stop = new AbortController();
+  const listen = (target, type, free) => target.addEventListener(type, event => {
+    if (event.cancelable && !event.target.closest?.(free)) event.preventDefault();
+  }, { passive: false, signal: stop.signal });
+  listen(document, "touchmove", "dialog, .vtc-tut, .vtc-result");
+  // ボタンのクリックは残し、盤と操作盤の余白から始まる指だけを最初から受け取る。
+  for (const area of areas) listen(area, "touchstart", "button, a, .steam-warmup, .vtc-tut, .vtc-result");
+  return () => stop.abort();
+}
+
+/**
  * 盤を置く枠（.vtc-dodge-arena）の縦横比。本編が盤の寸法を決める時（工程の部品を出す前）に読むので、その時の作る場面は前の工程の形か、
  * まだ出ていない。雑念よけの形の作る場面を見えないまま外枠（作る場面は外枠いっぱい）に置いて、同じ CSS で枠を測る。縦の外枠が無い時は 1（正方形）。
  */
@@ -134,7 +149,7 @@ export const dodgeView = {
     padLayouts(ctrl, cs?.practiceKind !== "versus");
     const spots = { field: pic, controls: ctrl };
     let resize, source, board, sourceBench;
-    const restores = [], icons = [];
+    const restores = [holdPage([pic, ctrl])], icons = [];
     function move(node, parent) {
       if (!node.parentNode) {
         parent.append(node);
