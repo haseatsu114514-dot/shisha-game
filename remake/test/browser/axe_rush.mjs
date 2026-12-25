@@ -340,7 +340,7 @@ await suite('axe-rush', async check => {
       const ready = await grip.boundingBox();
       assert(ready && ready.height > 0 && ready.y < viewport.height);
       const rest = await handle(page).boundingBox();
-      assert.match(await handle(page).innerText(), /ここから上へスワイプ/);
+      assert.match(await handle(page).innerText(), /上へスワイプして投げる/);
       await assertFits(page, '[data-test="axe-pull-handle"]');
       assert.equal(await cue.innerText(), '照準固定');
       const cdp = await page.context().newCDPSession(page);
