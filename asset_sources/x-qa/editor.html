@@ -318,7 +318,7 @@ function draw(item,towelLines,q2,a2){
     const b=measure(item.q.trim(),item.a.trim()), end=46+b.height+128;
     slip(50,46,1500,b.height+128);
     block(b,46+64);
-    paste(artNow(item),60,end-26,1480,1360-end);
+    paste(artNow(item),60,end+22,1480,1360-end-46);  // 紙と絵は重ねない
     ctx.restore();
     return b.qs&&b.size && end<900;
   }
