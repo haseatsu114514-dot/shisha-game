@@ -270,8 +270,8 @@ for (const routeVersion of [1, 3]) {
 
   for (const rival of RIVALS) {
     const comments = rival.judges.map(guest => guest.comment);
-    // サメちゃんとひよりは、会話に出る店の四人目の審査員。
-    assert.equal(rival.judges.length, ["naru", "minto"].includes(rival.id) ? 4 : 3);
+    // ひよりは、会話に出る店の四人目の審査員（サメちゃんはゲスト席へ移行済み）。
+    assert.equal(rival.judges.length, rival.id === "minto" ? 4 : 3);
     assert.equal(new Set(comments).size, rival.judges.length);
     assert(comments.every(line => line && !line.includes(FLAVORS[rival.weakness])));
     assert.equal(comments.filter(line => line === rival.hint).length, 1);
@@ -471,7 +471,7 @@ for (const routeVersion of [1, 3]) {
   // 審査員の好み表示データ（通常4店・周回ゲスト・博士戦）と、チラ見中の一時停止（プレイ時間・作業台時計）。
   const { judgeEntries, defaultJudgeSeat } = await import("../js/versus/judges.js");
   const { rivalsForRound } = await import("../js/versus/rules.js");
-  for (const clears of [0, 1]) {
+  for (const clears of [0, 1, 2, 3]) {
     for (const rival of rivalsForRound(clears)) {
       const entries = judgeEntries(rival);
       assert.equal(entries.length, rival.judges.length);
@@ -480,11 +480,16 @@ for (const routeVersion of [1, 3]) {
       assert(entries.every(e => e.preference && e.comment && e.portrait));
       assert(entries.every(e => !e.preference.includes(FLAVORS[rival.weakness]) && !e.comment.includes(FLAVORS[rival.weakness])));
       assert.equal(entries[1].preference, "作り手の腕");
+      assert.equal(entries[1].role, "ゲスト");
+      assert(rival.judges[1].intro, `${rival.id} round ${clears} guest has intro`);
       const seat = defaultJudgeSeat(rival);
       assert.equal(seat, 2);
       assert.equal(entries[seat].comment, rival.hint);
     }
   }
+  // なるの二番席ゲストはスミさん→斧崎マキ→サメちゃんの順で周回交代し、一周中は固定。
+  assert.deepEqual([0, 1, 2, 3].map(c => rivalsForRound(c)[0].judges[1].id), ["sumi", "maki", "samechan", "sumi"]);
+  assert.deepEqual([0, 1, 2, 3].map(c => judgeEntries(rivalsForRound(c)[0])[1].role), ["ゲスト", "ゲスト", "ゲスト", "ゲスト"]);
   const finalEntries = judgeEntries(FINAL);
   assert.equal(finalEntries.length, 4);
   assert(finalEntries.every(e => e.role === "店主" && !e.silhouette && e.preference && e.portrait.includes(`face_${e.id}.webp`)));
