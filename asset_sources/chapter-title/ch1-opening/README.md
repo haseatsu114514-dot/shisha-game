@@ -14,6 +14,6 @@
 
 ## 素材と表示
 
-現行の立ち絵4点を参照して OpenAI ImageGen で制作。生成指示と参照元は [prompts.json](prompts.json)、原画は [originals](originals/) に収録。各原画を ImageMagick の `-resize 1024x1024 -quality 85` で WebP に変換した。本編の対象は `remake/img/ui/chapters/ch1-title-square.webp` の1点。
+現行の立ち絵4点を参照して OpenAI ImageGen で制作。生成指示と参照元は [prompts.json](prompts.json)、採用したB案の原画は [originals/B.png](originals/B.png) に、[選定時の全5案](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/chapter-title/ch1-opening/originals)は整理前の版にある。各原画を ImageMagick の `-resize 1024x1024 -quality 85` で WebP に変換した。本編の対象は `remake/img/ui/chapters/ch1-title-square.webp` の1点。
 
 縦画面の確認では、ブラウザ内でこの画像のリクエストだけを各案に差し替え、`playCh1Title()` を再生した。画面写真と動画は 390×844。320×568 でも表示を確認した。動画は A〜E の順に各4.8秒の画面収録をつなぎ、章頭の効果音 `assets/audio/se/cue/chapter_call.wav` を各案の冒頭に合わせている。
