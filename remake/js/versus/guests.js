@@ -4,11 +4,15 @@
 // who＝名前に添える肩書き。はじめか、その店とのつながりを一言で。puppet＝腹話術（表情 ventriloquism）の間に話している相棒。
 // talk＝対戦前の会話でその人が来ている回だけ入る掛け合い、cheer＝はじめが勝った後のひとこと（どちらも話者・本文・表情。script.js の ["guest"] に入る）。
 // 次の行が常連のひとことになる店では、画面に店主が残るように店主の台詞で終える。
+import { characterArtStem } from "../core/portrait-resolver.js";
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 
 // 選択画面と記念カードは、会話でも見せる表情をそろえる。
-const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink" };
-export const selectionPortrait = id => `img/sprites/character_variants/new/handdrawn/${id}/chr_${id}_${expressions[id]}.webp`;
+const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink", dr_charcoal: "serious" };
+export const selectionPortrait = id => {
+  const stem = characterArtStem(id);
+  return `img/sprites/character_variants/new/handdrawn/${stem}/chr_${stem}_${expressions[id]}.webp`;
+};
 
 const visitors = {
   naru: [

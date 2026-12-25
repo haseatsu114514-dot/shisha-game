@@ -321,7 +321,7 @@ html, body { overscroll-behavior: none; }
   right: -10%;
   opacity: .72;
 }
-/* 本編の全身絵を、四人とも真ん中に、同じ目の高さ・同じ顔の大きさで置く。--room は名札の上に残る高さ。
+/* 本編の全身絵を、博士まで五人とも真ん中に、同じ目の高さ・同じ顔の大きさで置く。--room は名札の上に残る高さ。
    --eye-x / --eye-y は絵の中の目の位置、--zoom は絵の幅÷顔の大きさ（どちらも data/manifest.json の faceFrames から）。 */
 .sv-portrait {
   --room: calc(100cqh - 48px);
@@ -337,6 +337,7 @@ html, body { overscroll-behavior: none; }
 .sv-rival[data-rival="ageha"] { --zoom: 7.55; --eye-x: 53.6%; --eye-y: 27.9%; }
 .sv-rival[data-rival="adam"] { --zoom: 7.44; --eye-x: 48.2%; --eye-y: 14.2%; }
 .sv-rival[data-rival="minto"] { --zoom: 7.28; --eye-x: 46.9%; --eye-y: 16.5%; }
+.sv-final { --zoom: 7.9; --eye-x: 43.8%; --eye-y: 14.3%; }
 .sv-rival[aria-pressed="false"][data-cleared="false"] .sv-scene { opacity: .28; }
 .sv-rival[aria-pressed="true"]::after {
   --corner: linear-gradient(#fff79c 0 0);
@@ -478,16 +479,12 @@ html, body { overscroll-behavior: none; }
   width: min(52cqw, 29cqh);
   height: min(61cqw, 28cqh, 53%);
   border: .8cqw solid #ffdf77;
-  background: #331553 var(--scene) center / cover;
+  background: var(--night);
   box-shadow: 0 0 0 .6cqw #a84b13, 0 0 0 1cqw #ffe7a2, 0 0 7cqw #ffbf4240, 0 0 12cqw #000;
 }
-.sv-final img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-.sv-final span {
+.sv-final .sv-face { background: #63d2ff; }
+.sv-final .sv-scene { object-position: 82% center; }
+.sv-final .sv-final-badge {
   position: absolute;
   top: -.8em;
   left: -9%;

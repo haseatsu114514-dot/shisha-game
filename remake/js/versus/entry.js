@@ -28,20 +28,20 @@ function preload(src, cls) {
   image.decode?.().catch(() => {}); // 未完了でも選択はでき、画像は届き次第表示する。
   return image;
 }
-const cards = new Map(RIVALS.map(rival => {
-  const { id } = rival;
+function faceOf(id) {
   const owner = preload(selectionPortrait(id), "sv-portrait");
   owner.addEventListener("error", () => {
     owner.className = "sv-backup";
     owner.src = art(id).portrait;
   }, { once: true });
-  return [rival.id, {
-    face: el("span.sv-face", [
-      preload(art(id).background, "sv-scene"), preload(characterCrest(id), "sv-shop-seal"), owner,
-    ]),
-    guests: new Map(rival.judges.map(guest => [guest.id, preload(judgePortrait(guest), "sv-guest")])),
-  }];
-}));
+  return el("span.sv-face", [
+    preload(art(id).background, "sv-scene"), preload(characterCrest(id), "sv-shop-seal"), owner,
+  ]);
+}
+const cards = new Map(RIVALS.map(rival => [rival.id, {
+  face: faceOf(rival.id),
+  guests: new Map(rival.judges.map(guest => [guest.id, preload(judgePortrait(guest), "sv-guest")])),
+}]));
 const seatName = ({ code }) => code ?? "店主";
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
@@ -144,13 +144,11 @@ function card(rival, select) {
 }
 
 function finalCard() {
-  const poster = art(FINAL.id);
   return el("button.sv-final", {
-    type: "button", "aria-label": FINAL.name + "に挑む", onclick: () => battle(FINAL),
-    style: { "--scene": `url("${new URL(poster.background, document.baseURI)}")` },
+    type: "button", dataset: { rival: FINAL.id }, "aria-label": FINAL.name + "に挑む", onclick: () => battle(FINAL),
   }, [
-    el("img", { src: poster.portrait, alt: "" }),
-    el("span", "FINAL"),
+    faceOf(FINAL.id),
+    el("span.sv-final-badge", "FINAL"),
     el("b", FINAL.name),
   ]);
 }
