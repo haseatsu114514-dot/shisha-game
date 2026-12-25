@@ -1089,8 +1089,14 @@ await suite("growth-levelup", async (runCheck) => {
       await board.waitFor();
       assert.equal(await board.getAttribute("data-mode"), "light");
       assert.match(await page.locator(t("board-place")).innerText(), /観音堂で内省/);
-      await tap(t(`board-node-${ids.first}`)); await tap(t(`board-node-${ids.first}`));
-      await tap(t(`board-node-${ids.far}`)); await tap(t(`board-node-${ids.far}`));
+      // 開いた時（0.32秒後）と灯した時の光が消えてから押す。端の光は盤を動かせる範囲を広げていて、消えた時に盤が戻る。その瞬間に押すと、隣のマスに当たる
+      const calm = () => page.waitForFunction(() => !document.querySelector(".gb-fx > *, .gfx-fly, .gfx-pop"));
+      await page.waitForTimeout(400); await calm();
+      for (const id of [ids.first, ids.far]) {
+        const node = t(`board-node-${id}`);
+        await tap(node); await tap(node);
+        await page.locator(`${node}.ignite-hit`).waitFor(); await calm();
+      }
       const pend = await page.evaluate(() => __remake.state.growth.nodes.length);
       assert.equal(pend, 2, "道を1マスずつ灯す");
       assert.equal(await page.locator('[data-status="pending"]').count(), 0, "仮置きは無い");

@@ -29,6 +29,21 @@ const gone = (page) => cutIn(page).waitFor({ state: "detached", timeout: 15000 }
 const fires = (page) => page.locator(`${t("levelup-rewards")} .lvup-fire`).evaluateAll((nodes) => nodes.map((n) => [n.className.match(/k-(\w+)/)[1], n.querySelector("b").textContent]));
 /** 画面に見えている文字（読み上げ用の文を除く）。絵と数だけにした画面で、文が戻っていないことを見る */
 const visibleText = (page, sel) => page.locator(sel).evaluate((node) => { const copy = node.cloneNode(true); copy.querySelectorAll(".lu-sr, .gb-sr").forEach((n) => n.remove()); return copy.textContent.replace(/\s+/g, ""); });
+/** 盤の上に出てすぐ消える飾り（昇る札・光の輪・カットイン）を、出た瞬間に書き留める。後から読みに行くと、遅い機械では消えている */
+const watchFx = (page) => page.evaluate((board) => {
+  window.fxSeen = [];
+  new MutationObserver((list) => {
+    for (const { target, addedNodes } of list) for (const node of addedNodes) {
+      const kind = ["gfx-pop", "gfx-ring", "gfx-cutin"].find((name) => node.classList?.contains(name));
+      if (kind) window.fxSeen.push({ kind, onBoard: target.matches(".gb-fx"), text: node.innerText });
+    }
+  }).observe(document.querySelector(board), { childList: true, subtree: true });
+}, t("growth-board"));
+/** 灯したマスに火が入り、盤の光が全部消えるまで待つ。端の光は盤を動かせる範囲を広げていて、消えた時に盤が戻る。待たずに次を押すと、隣のマスに当たる */
+const fxDone = async (page, node) => {
+  await page.locator(`${node}.ignite-hit`).waitFor();
+  await page.waitForFunction(() => !document.querySelector(".gb-fx > *, .gfx-fly, .gfx-pop"));
+};
 
 await suite("growth-fx", async (check) => {
   for (const [label, options] of [
@@ -166,6 +181,7 @@ await suite("growth-fx", async (check) => {
       });
       const board = page.locator(t("growth-board"));
       await page.locator(`${t("growth-board")}[data-art]`).waitFor();
+      await watchFx(page);
       // 近くのスキル: 3つまで。まだ分からない人のマスは出さない
       await page.locator(t("board-node-K07")).evaluate((node) => node.blur());
       await tap(t("board-tab-sense"));
@@ -240,19 +256,24 @@ await suite("growth-fx", async (check) => {
       await tap(t(near));
       await page.locator(`${t(near)}.s-unlocked`).waitFor();
       assert.equal(await page.evaluate(async (id) => (await import("./js/core/state.js")).peekSave()?.growth?.nodes?.includes(id) ?? null, nearId), true, "選んだマスをもう一度押すと灯り、その場で保存される");
-      await page.locator(".gb-fx .gfx-pop").first().waitFor({ state: "attached" });
-      const popText = await page.locator(".gb-fx .gfx-pop").first().innerText();
+      await fxDone(page, t(near));
+      const pops = await page.evaluate(() => window.fxSeen.filter((fx) => fx.kind === "gfx-pop"));
+      const popText = pops.find((fx) => fx.onBoard)?.text || "";
       assert(popText.trim().length > 0 && !/\d/.test(popText), `マスから獲得の名前が昇る（数字は出さない。2026-12-13 の改修）: ${popText}`);
-      assert.match(await page.locator(`${t("growth-board")} > .gfx-pop`).first().innerText(), /^−1$/, "財布から払った数が昇る");
+      assert.match(pops.find((fx) => !fx.onBoard)?.text || "", /^−1$/, "財布から払った数が昇る");
       const face = await page.locator(`${t(near)} .gb-face`).evaluate((node) => { const cs = getComputedStyle(node); return { bg: cs.backgroundColor, glow: cs.boxShadow }; });
       assert(face.glow !== "none", `灯したマスは火の入った面: ${JSON.stringify(face)}`);
       assert.equal(await page.locator(".gb-path.pending").count(), 0, "組み直しの外では、仮置きの道は出ない");
       assert.equal(await page.locator(t("board-reset")).count(), 0, "「取り消す」は無い");
-      await page.waitForFunction(() => !document.querySelector(".gfx-fly, .gfx-pop"));
 
       // 空気を読むまで、道を1マスずつ灯す: 火種が飛び、盤の中に光が出る。道のマスはその場で灯る
-      for (const id of ["B3", "B6", "B9", "BG1", "K07"]) { await tap(t(`board-node-${id}`)); await tap(t(`board-node-${id}`)); }
-      await page.locator(".gb-fx .gfx-ring").first().waitFor({ state: "attached" });
+      await page.evaluate(() => { window.fxSeen = []; });
+      for (const id of ["B3", "B6", "B9", "BG1", "K07"]) {
+        const node = t(`board-node-${id}`);
+        await tap(node); await tap(node);
+        await fxDone(page, node);
+      }
+      assert(await page.evaluate(() => window.fxSeen.some((fx) => fx.kind === "gfx-ring" && fx.onBoard)), "盤の中に光の輪が出る");
       // 「空気を読む」は v14（SBD149）で色のマスのすぐ隣: 能力3＋色のマス1＋スキル1
       for (const id of ["B3", "B6", "B9", "BG1", "K07"]) assert.equal(await page.locator(`${t(`board-node-${id}`)}.s-unlocked`).count(), 1, `紋から K07 まで5マス（${id}）`);
       assert.match(await page.locator(t("board-wallet")).innerText(), /火種\s*11[\s\S]*紅火\s*1/, "先の1マスと合わせて火種9・紅火1を払う");
@@ -261,6 +282,8 @@ await suite("growth-fx", async (check) => {
       // 閉じる: 保存は灯した時に済んでいる。まとめの札（この盤で灯した数と増えた能力。押すと先へ。SBD136）、
       // 続けてスキル・色のマス・金のマスをカットインで出し、押すと次へ進む
       assert.equal(await page.locator(t("board-decide")).innerText(), "閉じる");
+      // まとめの札は、押さなくても1.7秒で先へ進む。確かめている途中で進まないよう、押すまで待たせる
+      await page.evaluate(async () => { (await import("./js/daily/growth-fx.js")).FX.bannerMs = 60000; });
       await tap(t("board-decide"));
       const banner = page.locator(t("board-commit-banner"));
       await banner.waitFor();
@@ -271,17 +294,17 @@ await suite("growth-fx", async (check) => {
       assert.equal(await banner.locator(".gfx-banner-row .gfx-banner-gauge").count(), rows.length, "増えた能力は横棒ゲージで見せる（数字は出さない）");
       await assertFits(page, ".gfx-banner");
       await banner.dispatchEvent("pointerdown");
+      // カットインも、押さなくても1枚1.15秒で次へ進む。文は出た瞬間に書き留めた物で確かめ、押して進むことは続けて押して確かめる
       const cutin = page.locator(t("board-cutin"));
       await cutin.waitFor();
-      assert.match(await cutin.innerText(), /SKILL[\s\S]*空気を読む[\s\S]*1\/3/);
       await assertFits(page, ".gfx-cutin");
-      await cutin.dispatchEvent("pointerdown");
-      await page.waitForFunction(() => /色のマス/.test(document.querySelector('[data-test="board-cutin"]')?.textContent || ""));
-      assert.match(await cutin.innerText(), /紅火で灯した[\s\S]*2\/3/);
-      await cutin.dispatchEvent("pointerdown");
-      await page.waitForFunction(() => /金のマス/.test(document.querySelector('[data-test="board-cutin"]')?.textContent || ""));
-      assert.match(await cutin.innerText(), /人懐こい/);
-      await cutin.dispatchEvent("pointerdown");
+      await page.evaluate((veil) => { for (let i = 0; i < 3; i++) document.querySelector(veil)?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true })); }, t("board-cutin"));
+      assert.equal(await cutin.count(), 0, "押すと次へ進み、最後まで押すと閉じる");
+      const cards = await page.evaluate(() => window.fxSeen.filter((fx) => fx.kind === "gfx-cutin").map((fx) => fx.text));
+      assert.equal(cards.length, 3);
+      assert.match(cards[0], /SKILL[\s\S]*空気を読む[\s\S]*1\/3/);
+      assert.match(cards[1], /色のマス[\s\S]*紅火で灯した[\s\S]*2\/3/);
+      assert.match(cards[2], /金のマス[\s\S]*人懐こい/);
       await board.waitFor({ state: "detached" });
       const result = await page.evaluate(async () => ({ lit: (await window.boardDone).map((n) => n.id), g: __remake.state.growth }));
       assert.equal(result.lit.length, 6, "この盤で灯した6マス（先の1マス＋空気を読むまでの5マス）");
