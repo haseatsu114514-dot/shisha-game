@@ -267,6 +267,7 @@
   height: 56%;
   transform: skewY(-8deg);
   overflow: hidden;
+  container: cuts / size;
   background: #270a40;
   box-shadow: 0 -1.3cqw #fff5ba,0 -2.6cqw #290e37,0 1.3cqw #28092e,0 2.1cqw var(--tone);
 }
@@ -291,18 +292,17 @@
   font: 900 5.5cqw/1 "Suien Title",var(--font);
 }
 .sv-cuts > div + div b { left: 77%; }
+/* 向かい合う二人の頭の大きさと高さをそろえる。 */
 .sv-cuts img {
-  position: absolute;
-  height: min(123%,124cqw);
-  left: 25%;
-  top: -2%;
-  translate: -50%;
+  --head: min(49cqw,44cqh);
+  --at-x: 26%;
+  --at-y: 28%;
   transform: skewY(8deg);
   filter: drop-shadow(.7cqw 0 white);
-  --entry: -80%;
+  --entry: -30%;
 }
 .sv-cuts > div + div img {
-  left: 76%;
+  --at-x: 77%;
   transform: skewY(8deg) scaleX(-1);
 }
 [data-side="player"] .sv-cuts > div + div img, [data-side="rival"] .sv-cuts > div:first-child img {
@@ -377,7 +377,7 @@
   .sv-slip { animation: sv-cast .32s cubic-bezier(.14,.78,.3,1) both; }
   .sv-verdict { animation: sv-split .19s ease-out both; }
   .sv-cuts img { animation: sv-face-in .38s ease-out both; }
-  .sv-cuts > div + div img { --entry: -20%; }
+  .sv-cuts > div + div img { --entry: 30%; }
   /* 判が落ちる瞬間、勝者側の絵だけひと筋光る。決選前は両者とも光らせない。 */
   [data-side="player"] .sv-cuts > div:first-child::after,
   [data-side="rival"] .sv-cuts > div:last-child::after {

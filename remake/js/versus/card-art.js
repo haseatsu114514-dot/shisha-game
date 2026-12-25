@@ -2,7 +2,7 @@
 import { el } from "../core/util.js";
 import { formatFlavorCardGrams } from "../craft/flavor-card.js";
 import { loadImage } from "../core/share-image.js";
-import { graphicIntro } from "../vn/intro-graphic.js";
+import { graphicIntro, headOf } from "../vn/intro-graphic.js";
 import { generatedFlavorArt } from "../daily/shop-product-art.js";
 import { FINAL, RIVALS, FLAVORS, level } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
@@ -168,12 +168,16 @@ export function printCard(canvas, rows, progress, { portraits, rivals, boxes, lo
       const h = w * rivals[i].naturalHeight / rivals[i].naturalWidth;
       ctx.drawImage(rivals[i], x + 108 - cx * w, (cafe ? 331 : 316) - cy * h, w, h);
     } else if (portraits[i]) {
-      const size = cafe ? 400 : secret ? 454 : 524;
+      // 顔の大きさは五人でそろえる。伏せた最後の一人だけは、影が窓に収まる大きさのまま。
+      const image = portraits[i], [headX, headY, height] = headOf(id);
+      const width = secret ? (cafe ? 400 : 454) : 100 * (cafe ? 142 : 185) / height;
       if (secret && neon) {
         ctx.shadowColor = "#fea5ff";
         ctx.shadowBlur = 14;
       }
-      ctx.drawImage(portraits[i], x + (secret ? 128 : 120) - size / 2, cafe ? 212 : 189, size, size);
+      const left = secret ? x + 128 - width / 2 : x + 114 - width * headX / 100;
+      const top = secret ? (cafe ? 212 : 189) : 318 - width * headY / 100;
+      ctx.drawImage(image, left, top, width, width * image.height / image.width);
     } else if (!secret) {
       text(RIVALS.find(r => r.id === id).name, x + 108, 360, 46, "#211236", "center", 185);
     }

@@ -23,15 +23,13 @@
 .sv-sides span:nth-child(3) { --accent: #e52f41; }
 .sv-sides span:nth-child(4) { --accent: #29c999; }
 .sv-sides img {
-  position: absolute;
-  top: 0;
-  left: 35%;
-  width: min(99cqw,49cqh);
-  translate: -50%;
+  --head: min(32cqw,15.5cqh);
+  --at-x: 30%;
+  --at-y: 10.7cqh;
   transform: skewY(5deg);
   filter: drop-shadow(-.6cqw 0 white);
 }
-.sv-sides :nth-child(even) img { left: 66%; width: min(94cqw,44cqh); }
+.sv-sides :nth-child(even) img { --at-x: 70%; }
 .sv-title[data-poster="rivals"] .sv-sun {
   height: 106%;
   width: 31%;
@@ -294,6 +292,8 @@
   object-fit: cover;
   filter: grayscale(.33);
 }
+/* 炭は、火受けの右に手前の一個が見える位置へ寄せる。 */
+.sv-scenes :nth-child(2) img { object-position: 23% center; filter: brightness(1.35); }
 .sv-scenes :nth-child(5) img { object-position: 50% 28%; }
 .sv-scenes :nth-child(6) img { object-position: 58% center; }
 .sv-play .sv-display::after {
@@ -516,21 +516,24 @@
     & > span:nth-child(5)::after { background-position: center 30%; }
     & > span:nth-child(6) { --shot: url("../img/ui/versus/kits.webp"); --when: 10.4s; }
     & i {
-      background: var(--face) 30% 8cqh / 118% auto no-repeat, var(--wall) center / cover;
+      /* 頭の高さと中心をそろえる。--x・--y・--h は vn/intro-graphic.js の HEADS と同じ実測値。 */
+      --w: calc(2700cqw / var(--h));
+      background: var(--face) calc(28cqw - var(--w) * var(--x) / 100) calc(16.5cqh - var(--w) * var(--y) / 100) / var(--w) auto no-repeat,
+        var(--wall) center / cover;
       animation-name: sv-guest;
     }
     & i:first-of-type {
-      --face: url("../img/ui/character_intros/graphic/minto-vertical.webp");
+      --face: url("../img/ui/character_intros/graphic/minto-vertical.webp"); --x: 51.5; --y: 31.5; --h: 41.5;
       --wall: url("../img/ui/versus/wall-minto.webp");
       --when: 2.2s;
     }
     & i:nth-of-type(2) {
-      --face: url("../img/ui/character_intros/graphic/naru.webp");
+      --face: url("../img/ui/character_intros/graphic/naru.webp"); --x: 47; --y: 19; --h: 30;
       --wall: url("../img/ui/versus/wall-naru.webp");
       --when: 7.7s;
     }
     & i:last-of-type {
-      --face: url("../img/ui/character_intros/graphic/adam.webp");
+      --face: url("../img/ui/character_intros/graphic/adam.webp"); --x: 49; --y: 20.8; --h: 30.5;
       --wall: url("../img/ui/character_intros/graphic/bg_adam.webp");
       animation-name: sv-last-guest;
       --when: 13.2s;

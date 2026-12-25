@@ -43,6 +43,7 @@ VERTICAL_FOCUS_X = {
     "emil": 537,
     "hajime": 509,
     "hiyori": 460,
+    "minto": 496,  # 差し出した手の親指まで画面に入れる
     "naru": 490,
     "noor": 496,
     "rei": 532,

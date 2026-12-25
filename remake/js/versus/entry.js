@@ -6,6 +6,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgePortrait, selectionPortrait } from "./guests.js";
 import { judgesButton } from "./judges-button.js";
+import { castArt } from "./cast.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, assistLevel, SSS_SCORE } from "./rules.js";
 
@@ -312,7 +313,6 @@ function entrance(rival) {
   const card = root.querySelector(final ? ".sv-final" : `.sv-rival[data-rival="${rival.id}"]`)?.getBoundingClientRect();
   const page = root.getBoundingClientRect();
   const from = card && [card.top - page.top, page.right - card.right, page.bottom - card.bottom, card.left - page.left];
-  const figure = cls => el("img." + cls, { src: poster.portrait, alt: "" });
   let order = 0;
   const lines = final ? ["チャコール", "博士"] : [rival.name];
   const stage = el("button.sv-stage", {
@@ -325,7 +325,7 @@ function entrance(rival) {
   }, [
     el("span.sv-rush"),
     el("span.sv-tape", Array.from({ length: 8 }, () => el("i", rival.shop))),
-    figure("sv-boss"),
+    castArt(rival.id, ".sv-boss"),
     el("span.sv-floor"),
     el("span.sv-no", [el("small", final ? "FINAL" : "STAGE"), el("b", final ? "BOSS" : "0" + (progress.defeated.length + 1))]),
     el("span.sv-name", [
@@ -334,7 +334,7 @@ function entrance(rival) {
         [...line].map(letter => el("i", { text: letter, style: { "--i": order++ } })))),
     ]),
     el("span.sv-alias", [el("small", rival.shop), el("strong", rival.title)]),
-    el("span.sv-eyes", [figure("sv-eyes-art")]),
+    el("span.sv-eyes", [castArt(rival.id, ".sv-eyes-art")]),
     el("span.sv-flash"),
   ]);
   // 札が広がりきるまでは、後ろに選択画面を残す。
@@ -479,10 +479,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
       reviewing(false);
     } }, [
       el("header", [
-        el("div.sv-report-face", [el("img", { src: art("hajime").portrait, alt: "" })]),
-        el("div.sv-report-face", { dataset: { rival: rival.id } }, [
-          el("img", { src: art(rival.id).portrait, alt: "" }),
-        ]),
+        ...["hajime", rival.id].map(id => el("div.sv-report-face", [castArt(id)])),
         el("h2", "投票の内訳"), totals(),
       ]),
       runoff && el("p.sv-runoff", [
@@ -534,7 +531,8 @@ function result(rival, match, prev, saved, game, still) {
   const voice = rematchVoice(rival, match);
   const screen = el("section.sv-result", { class: clear ? "sv-all-clear" : "", dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
-      el("img", { src: clear ? "img/ui/conversation_cutin/hajime_resolve.webp" : art(winner).portrait, alt: "" }),
+      won ? el("img", { src: clear ? "img/ui/conversation_cutin/hajime_resolve.webp" : art(winner).portrait, alt: "" })
+        : castArt(rival.id),
       el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
       el("h1", [match.runoff && el("small", "決選ルーレット"), clear ? "全員撃破！" : won ? "勝利" : "敗北"]),
     ]),
