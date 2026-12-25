@@ -9,7 +9,7 @@ const context = vm.createContext({ console, Math, Map, Set, JSON, Date,
   localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,String(v)), removeItem: k => storage.delete(k) },
 });
 const mocks = {
-  "core/stats.js": { affinityLevel: () => 0, AFFINITY_RANK_PTS: [0, 9, 20, 33, 48, 66], maxStamina: () => 100, setExpHooks() {}, recordActionExp() {} },
+  "core/stats.js": { affinityLevel: () => 0, affinityLevelIn: () => 0, AFFINITY_RANK_PTS: [0, 9, 20, 33, 48, 66], maxStamina: () => 100, setExpHooks() {}, recordActionExp() {} },
   "core/data.js": { DB: { recipes: [] }, sceneBg: (ref, time) => ({ url: `${ref}_${time}`, tint: null }) },
   "core/ui.js": {
     modal: async ({ options }) => { menus.push(Array.from(options, option => option.test)); modalHook?.(); return choice; },
@@ -50,6 +50,44 @@ function setup() {
   return s;
 }
 const resources = s => plain({ day:s.day, slot:s.slot, stamina:s.stamina, stats:s.stats, reel:s.reel, growth:s.growth });
+const { growthRules } = await ns("core/growth-mode.js");
+{
+  const player = setup();
+  const before = resources(player);
+  assert.equal(await growth.reflectAtSpot("kannon", { direct: true, onExit: () => { player.flags._ch1_day3_kannon_done = true; } }), true);
+  assert.deepEqual(scenes, ["kannon_growth_intro"]);
+  assert.equal(cards.length, 1);
+  assert.match(cards[0].main, /レベルアップ/);
+  assert.match(cards[0].sub, /交流★5/);
+  assert.deepEqual(resources(player), before);
+  core.load();
+  assert.equal(core.state.flags._ch1_day3_kannon_done, true);
+  assert.equal(core.state.flags._kannon_growth_intro_done, true);
+  choice = "courtyard";
+  assert.equal(await growth.reflectAtSpot("kannon", { courtyard: { why: "" } }), "courtyard");
+  choice = false;
+  assert.equal(await growth.reflectAtSpot("kannon", { courtyard: { why: "今日は訪問済み" } }), false);
+  assert.deepEqual(menus, [["kannon-visit", "kannon-back"], ["kannon-back"]]);
+  assert.equal(await growth.reflectAtSpot("kannon"), true);
+  assert.deepEqual(scenes, ["kannon_growth_intro", "reflect_kannon"]);
+  assert.equal(await growth.openGrowthBoard(), null);
+  assert.deepEqual(opened, []);
+  assert.equal(cards.length, 1);
+}
+for (const mode of ["cancel", "load"]) {
+  const player = setup();
+  core.save();
+  sceneHook = id => {
+    if (mode === "load") core.load();
+    return { id, visited: [id], cancelled: mode === "cancel" };
+  };
+  assert.equal(await growth.reflectAtSpot("kannon", { direct: true, onExit: () => assert.fail(mode) }), false);
+  assert.equal(player.flags._kannon_growth_intro_done, undefined);
+  assert.deepEqual(cards, []);
+}
+console.log("[kannon level] PASS: DAY3 intro and saved completion, courtyard, prayer, cancellation and LOAD without a board");
+// 移行前の保存で使われる盤の互換性も引き続き検証する。
+growthRules.mode = "board";
 let s = setup(), before = resources(s);
 assert.equal(await growth.reflectAtSpot("kannon"),true);
 assert.deepEqual(scenes,["kannon_growth_intro"]);

@@ -6,7 +6,8 @@ import { usesFoil } from "./holes_logic.js";
 export const CUMULATIVE_FLOORS = Object.freeze([0, 12, 34, 68, 88.5, 95.5, 98]);
 // 第1章の標準操作ではBも出る。Sの境目で「A以下」全体の割合を決める。
 const CHAPTER_ONE_FLOORS = Object.freeze([0, 12, 34, 82, 88.9, 95.5, 98]);
-export const cumulativeRankFloors = cs => cs.chapter === 1 ? CHAPTER_ONE_FLOORS : CUMULATIVE_FLOORS;
+// 水煙VSは結果画面と同じ境目と配点を、一台の rankModel として渡す（versus/rank.js）。
+export const cumulativeRankFloors = cs => cs.rankModel ? cs.rankModel.floors : cs.chapter === 1 ? CHAPTER_ONE_FLOORS : CUMULATIVE_FLOORS;
 const WEIGHTS = { water: 8, holes: 12, heat: 18, steam: 14, pull: 16, care1: 13, care2: 13, care3: 13 };
 
 // ヌール「もう一回！」。点は戻さず、守った段の下限と使った工程だけを一台に覚える。
@@ -109,12 +110,14 @@ export function cumulativeRankMeasured(cs, live = null) {
 
 /** 工程ごとの得点（重み付き）と、その工程を満点で終えた時の得点。合計の割り方は cumulativeRankScore と同じ。 */
 function cumulativeRankParts(cs, flavors, live = null) {
+  if (cs.rankModel) return cs.rankModel.parts(cs, live);
   const steps = new Set(cs.rankSteps);
   if (steps.has("setup")) steps.add("water");
   const mastery = cs.mixInfo ? mixMasteryProfile({ flavorMastery: cs.masteryAtStart }, cs.mix, flavors).progress : 0;
-  const board = Math.min(1, (cs.rankBoardNodes || 0) / 40);
+  // Lv.50で基本の練度が揃う。旧セーブの制作途中だけ、保存済みの当時の採点条件を残す。
+  const training = cs.rankLevel ? Math.min(1, (cs.rankLevel - 1) / 49) : Math.min(1, (cs.rankBoardNodes || 0) / 40);
   // 水を入れた後の配合確定で既得点を再計算しない。熟練度は配合以降に効く。
-  const practiced = Math.min(8, 5 * board + 6 * mastery);
+  const practiced = Math.min(8, 5 * training + 6 * mastery);
   const water = cs.waterRankPreview ?? cs.waterResult;
   const missesWaterLine = !water?.drawFeel && (water?.zone === "low" || water?.zone === "high");
   const heat = cs.heatLive ?? cs.heat;
@@ -181,7 +184,7 @@ function cumulativeRankParts(cs, flavors, live = null) {
     if (key === "holes" && (cs.holes?.skipped || !usesFoil(cs))) continue;
     possible += weight;
     const quality = Number.isFinite(scores[key]) ? Math.min(100, Math.max(0, scores[key])) : 0;
-    const growth = key === "water" ? 5 * board : practiced;
+    const growth = key === "water" ? 5 * training : practiced;
     // 育成分はその工程を高精度に仕上げた時に得る。
     earned[key] = weight * (.92 * quality + growth * Math.max(0, (quality - 75) / 25)) / 100 + (bonusByStep[key] || 0) - (loss[key] || 0) * scale;
     best[key] = weight * (92 + growth) / 100 + (BEST_BONUS[key] || 0);

@@ -88,6 +88,10 @@ try {
   const pace = await page.evaluate(async () => {
     const { fresh, stats, spots, pick } = window.T;
     const out = [];
+    // 旧5能力の魅力ごとに端数の繰り越しを比べる間だけ、★5到達でレベル制に移行させない。
+    const { growthRules } = await import("./js/core/growth-mode.js");
+    const mode = growthRules.mode;
+    growthRules.mode = "board";
     for (const charm of [10, 30, 50, 70, 90]) { // ★1〜★5
       for (const [pts, times] of [[1, 100], [2, 100], [5, 40], [10, 10]]) {
         const state = fresh();
@@ -98,6 +102,7 @@ try {
         out.push({ charm, pts, times, got: state.affinity.naru, legacy: Math.round(pts * mult) * times, carry: state.affinityCarry.naru });
       }
     }
+    growthRules.mode = mode;
     // 恋人の絆: 私的な場面でだけ、従来の半分
     let state = fresh({ lovers: ["tsumugi"], loveLevel: { tsumugi: 1 }, lovePts: { tsumugi: 9 } });
     await stats.prepareLoveAffinity(["tsumugi"]);

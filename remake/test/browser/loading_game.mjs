@@ -195,12 +195,13 @@ for (const [label, options] of screens) {
   } });
 }
 // #boot から本編に渡す前後を別々に測る。絵が移動した後の空枠を測ってもずれは分からない。
+// 小数のまま比べる。整数に丸めると、ちょうど .5 の所にある説明文（パソコンの幅で68品中5品）が、0.02px の差で 1px ずれて見える。
 const stack = root => root.evaluate(node => {
   const parts = [".loading-logo", ".loading-card", ".loading-package", ".loading-flavor-name", ".loading-flavor-note",
     ".loading-bar", ".loading-status", ".loading-proceed"];
   return Object.fromEntries(parts.map(selector => {
     const { left, top, width, height } = node.querySelector(selector).getBoundingClientRect();
-    return [selector, [left, top, width, height].map(Math.round)];
+    return [selector, [left, top, width, height]];
   }));
 });
 for (const [label, options] of [...screens, ["small-phone", { viewport: { width: 320, height: 568 }, touch: true }]]) {
@@ -217,7 +218,11 @@ for (const [label, options] of [...screens, ["small-phone", { viewport: { width:
     const gate = page.locator(".loading-gate.has-flavor.is-ready");
     await gate.waitFor();
     assert.equal(await checkFlavor(gate), id, "The loading screen keeps the same package and text");
-    assert.deepEqual(await stack(gate), before, "The loading screen takes over at the same place");
+    const after = await stack(gate);
+    for (const [part, box] of Object.entries(before)) {
+      assert(box.every((value, i) => Math.abs(value - after[part][i]) < .1),
+        `The loading screen takes over at the same place: ${part} ${box} → ${after[part]}`);
+    }
     await page.keyboard.press("Space");
     await page.locator(titleButton).waitFor();
   }, { mode: "always", holdGame: true, ...options });

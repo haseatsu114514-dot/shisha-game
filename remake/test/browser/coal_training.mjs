@@ -55,10 +55,13 @@ try {
     });
     page.setDefaultTimeout(20000);
     page.on("pageerror", e => errors.push(e.message));
-    // スミさんの♥2の炭の授業は旧しくみ（?growth=0）の口。通常プレイではシフト後に好感度不問で習える。
+    // 旧URLを開いても、本編はレベル制のまま。
     await page.goto(origin + "/remake/?growth=0");
     await page.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
+    assert.equal(await page.evaluate(async () => (await import("./js/core/growth-mode.js")).levelGrowth()), true);
     await page.evaluate(async () => {
+      // スミさん♥2の炭の授業は旧5能力専用。通常プレイではシフト後に好感度不問で習える。
+      (await import("./js/core/growth.js")).setGrowthPreview(false);
       const core = await import("./js/core/state.js"); core.newGame();
       window.Q = { core, vn: await import("./js/vn/engine.js"), tonari: await import("./js/daily/tonari.js"),
         lesson: await import("./js/daily/coal-lesson.js"), session: await import("./js/craft/session.js"),
@@ -126,7 +129,9 @@ try {
       Q.vn.vnTest.turbo = true;
       const old = oldKuji.grades.g500;
       const order = old.prizes.flatMap((p, i) => Array(p.count).fill(i));
-      const hose = old.prizes.findIndex(p => p.name.includes("ホース"));
+      // 旧箱の売れるホースと、補充後のC賞に入るホース用スキンを区別する。
+      Q.isLegacyHose = p => p.type === "goods" && p.name.includes("ホース");
+      const hose = old.prizes.findIndex(Q.isLegacyHose);
       const index = order.indexOf(hose); [order[0], order[index]] = [order[index], order[0]];
       // price: the box keeps the price it was created with (KJ17). A box without it that was never drawn is swapped for the current box.
       Q.core.state.kuji.g1000 = { version: 2, price: 1000, order, drawn: 0, emptyDay: null, prizes: structuredClone(old.prizes), lastOne: structuredClone(old.lastOne) };
@@ -139,7 +144,7 @@ try {
     await page.locator(".kuji-card.reveal").waitFor();
     await page.locator('[data-test="kuji-reveal"]').click();
     assert.equal(await page.evaluate(() => Q.core.state.goods.length), 2);
-    assert.equal(await page.evaluate(() => Q.core.state.kuji.g1000.prizes.some(p => p.name.includes("ホース"))), true);
+    assert.equal(await page.evaluate(() => Q.core.state.kuji.g1000.prizes.some(Q.isLegacyHose)), true);
     await page.evaluate(() => {
       const b = Q.core.state.kuji.g1000; b.drawn = b.order.length; b.emptyDay = Q.core.state.day;
       Q.core.state.day += 2; Q.kujiRender();
@@ -160,7 +165,7 @@ try {
     }, mintGrams);
     assert.equal(mintFound, true, `補充した箱にミント${mintGrams}gの賞がある`);
     assert.equal(await page.evaluate(() => Q.core.state.kuji.g1000.order.length), 40);
-    assert.equal(await page.evaluate(() => Q.core.state.kuji.g1000.prizes.some(p => p.name.includes("ホース"))), false);
+    assert.equal(await page.evaluate(() => Q.core.state.kuji.g1000.prizes.some(Q.isLegacyHose)), false);
     await page.locator('[data-test="kuji-g1000"]').click();
     await page.locator(".kuji-card.reveal").waitFor();
     await page.locator('[data-test="kuji-reveal"]').click();

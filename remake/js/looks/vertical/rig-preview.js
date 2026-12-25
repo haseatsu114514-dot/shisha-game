@@ -1,6 +1,7 @@
 // 高さ1000の正面原画に重ねる蒔絵。台の形、口金、ハガルの位置は変えない。
 import { imgFileUrl } from "../../core/img-file.js";
-import { fourShopInlay, surfaceColors } from "./hose-preview.js";
+import { fourShopInlay } from "./hose-preview.js";
+import { surfaceColors } from "./tool-art.js";
 
 let serial = 0;
 // 軸の中央と太さ、ボトルの最大半径・上端・底の高さ。特注台の絵違いは同じ輪郭。

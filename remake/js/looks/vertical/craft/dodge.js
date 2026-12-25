@@ -64,12 +64,13 @@ function lights(pic, stage) {
 }
 
 // 盤と入力要素は作り直さずに配置（標準／左右反転）だけを変える。本編の設定・セーブからは独立。
-function padLayouts(ctrl) {
+function padLayouts(ctrl, persist) {
   const buttons = PAD_LAYOUTS.map(([id, text]) => el("button", {
     type: "button", text, dataset: { layout: id },
     onclick() {
       if (ctrl.querySelector(".dodge-pad.held")) return;
       select(id);
+      if (!persist) return;
       try { localStorage.setItem(PAD_LAYOUT_KEY, id); } catch { /* 保存不可でもこの一台では使える */ }
     },
   }));
@@ -80,9 +81,26 @@ function padLayouts(ctrl) {
     }
   }
   let saved;
-  try { saved = localStorage.getItem(PAD_LAYOUT_KEY); } catch { /* 初期配置を使う */ }
+  if (persist) {
+    try { saved = localStorage.getItem(PAD_LAYOUT_KEY); } catch { /* 初期配置を使う */ }
+  }
   select(saved);
   ctrl.append(el("div.vtc-dodge-layouts", { role: "group", "aria-label": "操作パッドの配置" }, buttons));
+}
+
+/**
+ * 雑念をよけている間は、指の動きをブラウザに渡さない（ページのスクロール・引っ張って更新・画面端からの「戻る」）。
+ * スティックの少し外から滑らせても、途中で操作が切れない。説明・結果・ダイアログは今までどおり送れる。
+ */
+function holdPage(areas) {
+  const stop = new AbortController();
+  const listen = (target, type, free) => target.addEventListener(type, event => {
+    if (event.cancelable && !event.target.closest?.(free)) event.preventDefault();
+  }, { passive: false, signal: stop.signal });
+  listen(document, "touchmove", "dialog, .vtc-tut, .vtc-result");
+  // ボタンのクリックは残し、盤と操作盤の余白から始まる指だけを最初から受け取る。
+  for (const area of areas) listen(area, "touchstart", "button, a, .steam-warmup, .vtc-tut, .vtc-result");
+  return () => stop.abort();
 }
 
 /**
@@ -111,20 +129,27 @@ export const dodgeView = {
     ...lines.map(say => ({ say, target: GUIDE_SPOTS.find(([word]) => say.includes(word))?.[1] ?? "field" })),
     ...extras.map(line => ({ target: "controls", ...line })),
   ],
-  create() {
+  create({ cs }) {
     const outcome = el("strong.vtc-dodge-outcome", { hidden: true });
     const sky = dial();
     const mind = el("b"), hits = el("b");
-    const time = el("div", [el("small", "残り時間")]);
-    const status = el("div.vtc-dodge-status", [
+    const versus = cs?.practiceKind === "versus";
+    const time = el(versus ? "div.sv-steam-clock" : "div", [el("small", versus ? "蒸らし" : "残り時間")]);
+    const left = versus ? el("b") : null;
+    const status = el("div.vtc-dodge-status", versus ? [
+      el("div.sv-dodge-face", [el("small", "心境"), mind]),
+      el("div.sv-dodge-time", [el("small", "雑念回避"), left, el("span", "秒")]),
+      el("div.sv-dodge-hits", [el("small", "被弾"), hits, el("span", "回")]),
+      time,
+    ] : [
       el("div", [el("small", "心境"), mind]), time, el("div", [el("small", "被弾"), hits]),
     ]);
     const pic = el("div.vtc-dodge-arena", [outcome, status]);
     const ctrl = el("div.vtc-dodge-input");
-    padLayouts(ctrl);
+    padLayouts(ctrl, cs?.practiceKind !== "versus");
     const spots = { field: pic, controls: ctrl };
     let resize, source, board, sourceBench;
-    const restores = [], icons = [];
+    const restores = [holdPage([pic, ctrl])], icons = [];
     function move(node, parent) {
       if (!node.parentNode) {
         parent.append(node);
@@ -177,8 +202,9 @@ export const dodgeView = {
           board.append(progress);
           icons.push(progress);
           for (const [selector, tool] of [[".dodge-precision","slow"], [".dodge-refresh","bomb"], [".dodge-slash","attack"]]) {
-            const icon = el("span.vtc-dodge-icon", { html: portraitTools[tool], "aria-hidden": "true" });
             const button = controls.querySelector(selector);
+            if (!button) continue; // 居合いは自動。旧授業の手動アタックだけにボタンがある。
+            const icon = el("span.vtc-dodge-icon", { html: portraitTools[tool], "aria-hidden": "true" });
             // 元のテーマの長方形ボタン装飾は、元の作業台に戻す時に復元する。
             const skin = ["btn", "primary"].filter(name => button.classList.contains(name));
             button.classList.remove(...skin);
@@ -204,7 +230,12 @@ export const dodgeView = {
           const level = board.dataset.mental;
           setData(mind, "level", level);
           setText(mind, MIND_LABELS[level] ?? "");
-          setText(hits, (cs?.steamLive?.hits ?? cs?.steam?.hits ?? 0) + " 回");
+          const count = cs?.steamLive?.hits ?? cs?.steam?.hits ?? 0;
+          setText(hits, versus ? String(count) : count + " 回");
+          if (versus) {
+            setData(status, "level", level);
+            setText(left, String(direct?.dodgeSecondsLeft ?? 0).padStart(2, "0"));
+          }
         }
       },
       leave() {

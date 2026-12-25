@@ -324,6 +324,5 @@ for (const cancellation of ["abort", "cancelled", "load"]) {
   assert.equal(selected.growth.xp,135,"東京の施設 X1=45・初場所=60・固有場面=30");
   assert.deepEqual(selected.growth.firsts.places,["tokyo:gym"]);
   const once=copy(selected);assert.equal(await visit(window.id),false);assert.deepEqual(selected,once);
-  storage.delete("suien_growth_preview");
 }
 console.log("PASS: Tokyo membership, one finite action, reservations, shared gym stamina cap, once-only real stamina/growth, rest, interruption and LOAD boundaries");

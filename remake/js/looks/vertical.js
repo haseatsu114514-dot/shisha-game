@@ -44,7 +44,7 @@ const PAD_ART = ["pad-ring", "pad-button"].map(name => imgFileUrl(`ui/vertical/$
 export function loadScenes() {
   return loadingScenes ??= Promise.all([
     import("./vertical/scenes.js"),
-    withMinigameStyles(["look-vertical-parts", "look-vertical-board", "look-vertical-live"]),
+    withMinigameStyles(["look-vertical-parts", "look-vertical-live"]),
     ...PAD_ART.map(url => imageReady(url, 15000, { keep: true })),
   ]).then(([module]) => {
     later = module;
@@ -184,12 +184,21 @@ function start() {
     dirty = detectSoon = true;
     wake();
   }
-  function addScenes() {
-    Object.assign(scenes, later.createScenes(frame, () => { dirty = true; wake(); }));
+  // 旧保存を再現する検査で盤を開いた時だけ、専用の描画とスタイルを読む。
+  async function syncLegacyBoard() {
+    if (later.boardOpen() && !scenes.board) {
+      const [board] = await Promise.all([import("./vertical/board.js"), withMinigameStyles("look-vertical-board")]);
+      if (stopped || !later.boardOpen()) return;
+      scenes.board ??= board.createBoardScene(frame);
+    }
     invalidateScene();
   }
+  function addScenes() {
+    Object.assign(scenes, later.createScenes(frame, () => { dirty = true; wake(); }));
+    void syncLegacyBoard();
+  }
   const offHud = on("vertical-hud", invalidateScene);
-  const offBoard = on("vertical-board", invalidateScene);
+  const offBoard = on("vertical-board", syncLegacyBoard);
   const offCover = on("portraitCover", invalidateScene);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
   const offReward = on("vertical-reward", notice => affinity.enqueueReward(notice));

@@ -19,10 +19,6 @@ async function hit(page, id) {
 async function setup(page, { chapter = 1, day = chapter === 1 ? 5 : 16, slot = chapter === 1 ? 1 : 0, money = 12000, club = false, clubIds = ["hiyori"], run = true, lessonDone = true } = {}) {
   page.setDefaultTimeout(20000);
   await page.evaluate(async ({ chapter, day, slot, money, club, clubIds, run, lessonDone }) => {
-    // 施設の直接成長（#784: 斧投げBarは根性に2P）を見るため、この端末を旧しくみにする。
-    // 心得の盤（SBD97・91e0463f0 で通常プレイの既定を true に）では施設は火種になり能力を書き換えない。
-    // 盤側の挙動は spot_encounters.mjs / paid_action_growth.mjs が受け持つ。
-    localStorage.setItem("suien_growth_preview", "0");
     const core = await import("./js/core/state.js"), s = core.newGame();
     s.flags._kuraudo_trpg_introduced = true; s.flags._axe_bar_legacy_access = true; // #577: 既存店舗の精算・取消回帰は互換保存として維持
     if (lessonDone) s.flags._axe_lesson_done = true; // AXR08: 初回の店主レッスンは first-play の検査で扱う
@@ -60,7 +56,7 @@ const withoutHostIntros = met => Object.fromEntries(Object.entries(met || {}).fi
 async function value(page) {
   return page.evaluate(hosts => {
     const s = spotCore.state;
-    return structuredClone({ money: s.money, stamina: s.stamina, day: s.day, slot: s.slot, stats: s.stats, affinity: s.affinity,
+    return structuredClone({ money: s.money, stamina: s.stamina, day: s.day, slot: s.slot, stats: s.stats, xp: s.growth?.xp ?? 0, affinity: s.affinity,
       story: s.story, met: Object.fromEntries(Object.entries(s.met).filter(([id]) => !hosts.includes(id))), reel: s.reel, records: s.flags._axe_bar_records || null,
       axeVisited: s.visitedDay.axe_bar || null, trpg: s.trpg,
       hiyoriFlags: Object.fromEntries(Object.entries(s.flags).filter(([key]) => key.includes("hiyori"))),
@@ -275,7 +271,9 @@ await suite("play-spots", async runCheck => {
     await hit(page, "axe-bar-back"); await page.locator(".vt-map").waitFor();
     const after = await value(page);
     assert.equal(after.money, before.money - 3000); assert.equal(after.stamina, before.stamina - 10 + 14, "Night play is followed by one sleep recovery");
-    assert.equal(after.day, 6); assert.equal(after.slot, 0); assert.equal(after.axeVisited, 5); assert.equal(after.stats.guts, before.stats.guts + 2, "#784: the axe bar grows guts by 2P like other facilities");
+    assert.equal(after.day, 6); assert.equal(after.slot, 0); assert.equal(after.axeVisited, 5);
+    assert.deepEqual(after.stats, before.stats);
+    assert(after.xp - before.xp >= 70, "first axe visit earns action and first-visit EXP");
     assert.equal(after.records[mode].plays, 1); assert.equal(after.records[mode].last.throws.length, count);
     assert.equal(after.records[mode].last.total, after.records[mode].last.throws.reduce((sum, shot) => sum + shot.score, 0));
     assert.deepEqual(after.records[mode].best, after.records[mode].last);
@@ -319,7 +317,7 @@ await suite("play-spots", async runCheck => {
       { tier: "easy", name: "初級", lock: null, disabled: false, pressed: false },
       { tier: "normal", name: "中級", lock: null, disabled: false, pressed: true },
       { tier: "hard", name: "上級", lock: null, disabled: true, pressed: false }]);
-    assert.equal(await page.locator(t("axe-bar-tier-line")).textContent(), "初級✓ 中級— 上級— · 上級クリアで火種1");
+    assert.equal(await page.locator(t("axe-bar-tier-line")).textContent(), "初級✓ 中級— 上級— · 上級初クリアで経験値");
     await hit(page, "axe-bar-tier-easy");
     assert.deepEqual((await tierRow(page)).map(row => row.pressed), [true, false, false]);
     assert.equal(await page.locator(t("axe-bar-division-note")).textContent(), "どこを何度狙ってもいい");
@@ -345,7 +343,7 @@ await suite("play-spots", async runCheck => {
         { tier: "normal", name: "中級", lock: null, disabled: true, pressed: false },
         { tier: "hard", name: "上級", lock: null, disabled: true, pressed: false }]);
       assert.equal(await page.locator(".axe-bar-division-label").textContent(), "10投の難しさ");
-      assert.equal(await page.locator(t("axe-bar-tier-line")).textContent(), "初級— 中級— 上級— · 上級クリアで火種1");
+      assert.equal(await page.locator(t("axe-bar-tier-line")).textContent(), "初級— 中級— 上級— · 上級初クリアで経験値");
       // 専門用語（WATL・部門の名前）と開き方は、メニューのどこにも出さない（2026-12-19 オーナー）
       assert.doesNotMatch(await page.locator(t("axe-bar-menu")).innerText(), /WATL|レク|アマ|プロ|クリアで開く|段の外|段の条件/);
       await capture(page, label + "-axe-tiers");

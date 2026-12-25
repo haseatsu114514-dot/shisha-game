@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { suite, assertFits } from './support.mjs';
+import { onlyPart } from './part.mjs';
 import { travelToCity, stationFares, recordReturnFare } from './station_helpers.mjs';
 const evidence = (process.env.COMPARISON_DIR || fileURLToPath(new URL('../../../docs/qa/ch2-daily/', import.meta.url))).replace(/\/?$/, '/');
 fs.mkdirSync(evidence, { recursive: true });
 const t = name => `[data-test="${name}"]`;
 const map = '[data-destination-selection]:not(.done)';
-async function setup(page, { money = 36000, unknown = false, reel = false, guest = null, stamina = 100, weatherSeed = 7, morning = null, flags = {} } = {}) {
+async function setup(page, { money = 36000, unknown = false, reel = false, guest = null, stamina = 100, weatherSeed = 7, morning = null, flags = {}, level = 1 } = {}) {
   page.setDefaultTimeout(30000);
-  const seeded = await page.evaluate(async ({ money, unknown, reel, guest, stamina, weatherSeed, morning, flags }) => {
+  const seeded = await page.evaluate(async ({ money, unknown, reel, guest, stamina, weatherSeed, morning, flags, level }) => {
     const core = await import('./js/core/state.js');
     const value = core.newGame();
     // These map-flow cases start the morning after a recent shift; the optional shift invite has its own coverage.
@@ -18,6 +19,11 @@ async function setup(page, { money = 36000, unknown = false, reel = false, guest
       _ch2_city_visit_c_station: true, _lime_tut: 1, _lime_opened: true,
       _hiyori_meeting_done: true, _hiyori_message_delivered: true, ...flags };
     value.stats = { technique: 31, sense: 31, guts: 31, charm: 31, insight: 31 };
+    if (level > 1) {
+      const { ensureGrowth, totalExpFor } = await import('./js/core/growth.js');
+      Object.assign(ensureGrowth(), { level, xp: totalExpFor(level), settledXp: totalExpFor(level) });
+      ensureGrowth(); // レベルに応じた技も取得済みにする。
+    }
     value.flavorStock = { mint: 21.5, double_apple: 6 }; value.keepsakes = ['qa_old_keepsake'];
     value.relationshipMemories = ['qa_old_memory']; value.loverSince = { minto: 10 }; value.lastDate = { minto: 13 };
     value.met = { hajime: true, sumi: true, naru: true, adam: true, minto: true, tsumugi: true,
@@ -60,7 +66,7 @@ async function setup(page, { money = 36000, unknown = false, reel = false, guest
     const before = structuredClone(value);
     void (await import('./js/chapters/ch2.js')).resumeChapterTwo();
     return before;
-  }, { money, unknown, reel, guest, stamina, weatherSeed, morning, flags });
+  }, { money, unknown, reel, guest, stamina, weatherSeed, morning, flags, level });
   await page.locator(`${t('ch2-morning-home')}, ${t('ch2-main-error')}`).first().waitFor();
   return seeded;
 }
@@ -125,6 +131,7 @@ async function reloadSave(page) {
 async function capture(page,file) { await page.waitForTimeout(700); await page.screenshot({path:evidence+file}); }
 
 await suite('ch2-daily',async check=>{
+  check=onlyPart(check);
   // #1045 B02: DAY8の柚ヶ谷。実際のスポットと地図を使い、画像失敗でも入店できる。
   for (const failImage of [false, true]) await check(`boardgame-preview-${failImage ? 'failed' : 'normal'}`, async page => {
     let imageRequests = 0;
@@ -232,7 +239,7 @@ await suite('ch2-daily',async check=>{
   }, { reducedMotion: 'reduce' });
   await check('next-day-region-switch-and-autosave',async page=>{
     await setup(page,{reel:true}); await begin(page);
-    let v=await value(page); assert.equal(v.day,16); assert.equal(v.slot,0); assert.equal(v.stamina,114); // 根性31＝4段（10段表 GUTS_STAMINA_BONUS）
+    let v=await value(page); assert.equal(v.day,16); assert.equal(v.slot,0); assert.equal(v.stamina,100); // Lv.1の体力上限。旧保存の根性31は加算しない。
     assert.match(await page.locator('.dc-day').textContent(),/^2\/14$/); assert.doesNotMatch(await page.locator('.dc-row').allTextContents().then(a=>a.join(' ')),/あと\d+日/, '大会までの残り日数は左上カードに出さない（#3033）');
     await capture(page,'day2-home.png'); await wide(page);
     await assertFits(page,'.spot-pin');
@@ -269,12 +276,13 @@ await suite('ch2-daily',async check=>{
     const slots=await page.evaluate(()=>[1,2,3].map(i=>JSON.parse(localStorage.getItem(`suien_remake_slot${i}`)).money));assert.deepEqual(slots,[1001,1002,1003]);
   });
   await check('paid-city-talk-repeat-and-contact',async page=>{
-    await setup(page);await begin(page);await wide(page);await act(page,'ch2_ageha');
-    let v=await value(page);assert.equal(v.money,33000-stationFares(page));assert.equal(v.slot,1);assert.equal(v.stamina,99); // 根性31＝4段の体力から
+    // Lv.14の「聞き上手」と好感度＋5%で、4日連続で段階が上がる条件を整える。
+    const initial = await setup(page,{level:14});await begin(page);await wide(page);await act(page,'ch2_ageha');
+    let v=await value(page);assert.equal(v.money,33000-stationFares(page));assert.equal(v.slot,1);assert.equal(v.stamina,96); // 上限112から訪問で16消費。
     assert.equal(v.flags._ch2_talks.ageha,1);assert.equal(v.visits.ageha,1);assert(v.contacts.includes('ageha'));
-    // 旧しくみ（?growth=0）は通常の2P（旧4P報酬ではない）。心得の盤（通常プレイの既定・SBD97）は経験値で、能力は書き換えない
+    // レベル制の通いは経験値を得て、旧能力値は書き換えない。
     const board=await page.evaluate(async()=>(await import('./js/core/growth-mode.js')).growthEnabled());
-    if(board){assert.equal(Object.values(v.stats).reduce((a,b)=>a+b,0),155);assert((v.growth?.xp||0)>0,'The paid talk earns EXP');}
+    if(board){assert.equal(Object.values(v.stats).reduce((a,b)=>a+b,0),155);assert(v.growth.xp>initial.growth.xp,'The paid talk earns EXP');}
     else assert.equal(Object.values(v.stats).reduce((a,b)=>a+b,0),157); // 2 normal points, not old 4-point amounts
     await settled(page);await page.locator(t('pin-ch2_ageha')).click();assert.match(await page.locator('.map-info').getAttribute('aria-label'),/今日はもう行った/);
     assert.equal(await page.locator(t('map-go')).count(),0);
@@ -306,7 +314,8 @@ await suite('ch2-daily',async check=>{
     // あげはの欄には、両日とも「通いの発見」13と好感度の段階上昇38が入る。完読分は別欄。
     if (board) {
       assert.equal(v.growth.today.learned.ageha, 38 + 13 + 38, '3回目は基本EXP満額（30×1.25）');
-      assert.equal(v.growth.today.learned['scene:remake_ch2_ageha_gyaru'], 25);
+      // 完読は初回＋20%とレベルの獲得経験値＋2.5%（20×1.25×1.2×1.025）。
+      assert.equal(v.growth.today.learned['scene:remake_ch2_ageha_gyaru'], 31);
     }
     await travelToCity(page,'home');await act(page,'rest');
     await wide(page);await act(page,'ch2_ageha',{confirmReducedExp:board});v=await value(page);
@@ -317,9 +326,9 @@ await suite('ch2-daily',async check=>{
     assert.deepEqual((await page.evaluate(()=>window.__dailyTrace)).filter(id => scenes.includes(id)), scenes);
     if (board) {
       assert.deepEqual(v.growth.fresh.recent.filter(visit => visit.key === 'ageha').map(visit => visit.day), [16, 17, 18, 19]);
-      assert.equal(v.growth.today.learned.ageha, 30 + 13 + 38, '4回目は基本EXPだけ80%（30×0.8×1.25）');
-      assert.equal(v.growth.today.learned['scene:remake_ch2_ageha_newcomer'], 25);
-      assert.equal(v.growth.today.learned['scene:ch2_ageha_bond_question'], 25);
+      assert.equal(v.growth.today.learned.ageha, 31 + 13 + 38, '4回目は基本EXPだけ80%（30×0.8×1.25×1.025）');
+      assert.equal(v.growth.today.learned['scene:remake_ch2_ageha_newcomer'], 31);
+      assert.equal(v.growth.today.learned['scene:ch2_ageha_bond_question'], 31);
     }
   });
   await check('installed-reel-preserves-draw-on-reload',async page=>{

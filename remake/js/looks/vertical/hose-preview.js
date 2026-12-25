@@ -1,3 +1,6 @@
+// 持ち物とくじで同じホースを表示。継ぎ手の先は標準ハンドル、マウスピースなし。
+import { imgFileUrl } from "../../core/img-file.js";
+import { toolImage, toolTint } from "./tool-art.js";
 // 4店を表す刻み。軸・ホース・トングで帯の太さと向きを変える。
 export function fourShopInlay(skin, transform) {
   if (!skin?.moonlight) return "";
@@ -16,8 +19,9 @@ export function surfaceColors(skin) {
 }
 
 // 持ち物と景品の色見本。1本のシリコンホースを巻き、手前にハンドルを寝かせる。
+// 水煙VS「月あかり」のホースには淡金と4店の刻みを載せる。
 let hoseSerial = 0;
-export function hosePreview(skin) {
+function moonlightHosePreview(skin) {
   const id = "hose-metal-" + ++hoseSerial;
   const { light, base, dark } = skin || { light: "#888093", base: "#443c50", dark: "#181425" };
   const pearl = skin?.moonlight;
@@ -25,10 +29,10 @@ export function hosePreview(skin) {
   const tube = "M23 30C48 3 113 -2 120 14C126 32 31 54 27 33C24 18 108 -2 124 15Q130 24 101 31";
   return `<svg viewBox="0 0 134 55" aria-hidden="true">
     <defs>
-      <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-        <stop stop-color="#605574"/><stop offset=".26" stop-color="#fff"/>
-        <stop offset=".58" stop-color="#b7afc6"/><stop offset=".8" stop-color="#514765"/>
-        <stop offset="1" stop-color="#eee9fb"/>
+      <linearGradient id="${id}-gold" x2="0" y2="1">
+        <stop stop-color="#896448"/><stop offset=".15" stop-color="#e2bf94"/>
+        <stop offset=".32" stop-color="#fff9df"/><stop offset=".63" stop-color="#c59a6b"/>
+        <stop offset=".87" stop-color="#90705d"/><stop offset="1" stop-color="#f5e6d1"/>
       </linearGradient>
       ${pearl ? `<linearGradient id="${id}-gold" x2="0" y2="1">
         <stop stop-color="#896448"/><stop offset=".15" stop-color="#e2bf94"/>
@@ -55,4 +59,11 @@ export function hosePreview(skin) {
       </g>
     </g>
   </svg>`;
+}
+
+export function hosePreview(skin) {
+  if (skin?.moonlight) return moonlightHosePreview(skin);
+  const tint = toolTint(skin);
+  const model = skin && !tint ? skin.id : "standard";
+  return toolImage(imgFileUrl(`hoses/${model}.webp`), 1050, 420, tint);
 }

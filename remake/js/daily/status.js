@@ -13,7 +13,9 @@ import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from 
 import { KEEPSAKES } from "../core/keepsakes.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { knownSamples, recipeKindTag } from "../core/recipe-book.js";
-import { growthEnabled, growthView } from "../core/growth.js";
+import { MAX_LEVEL, growthEnabled, growthView } from "../core/growth.js";
+import { levelGrowth } from "../core/growth-mode.js";
+import { knownLevelSkills, levelSkillCount, personalSkill } from "../core/level-skills.js";
 import { growthCraftMemo } from "../core/growth-memory.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, statRatio, perkTotals } from "../core/growth-board.js";
 import { ownRatio } from "../core/own-recipes.js";
@@ -80,12 +82,34 @@ export function boardTriangle(ratios, size = 340, baseline = null) {
   return svg;
 }
 
-/**
- * 章末の「この章で伸びたもの」。淡い面が章のはじめ、明るい面がいま。
- * 心得の盤（通常プレイの既定・SBD97）は才能・感覚・理論の三角（章のはじめの盤は growth.chapterStart）、旧しくみは5能力のレーダー。
- */
+/** 章のはじめと現在の実績。技の数には引き継いだ分も含める。 */
+function levelChart(g) {
+  const start = g.chapterStart || g;
+  const friends = PEOPLE.map(personalSkill).filter(Boolean);
+  const friendCount = data => friends.filter(skill => data.nodes.includes(skill.id)).length;
+  const rows = [
+    ["レベル", start.level || 1, g.level, MAX_LEVEL],
+    ["レベルで覚えた技", knownLevelSkills(start).length, knownLevelSkills(g).length, levelSkillCount],
+    ["交流で覚えた技", friendCount(start), friendCount(g), friends.length],
+  ];
+  const svg = svgEl("svg", { viewBox: "0 0 280 280", class: "radar", "data-test": "level-chart",
+    role: "img", "aria-label": rows.map(([name, a, b]) => `${name} ${a} → ${b}`).join("、") });
+  rows.forEach(([name, before, now, max], i) => {
+    const y = 48 + i * 80;
+    const label = svgEl("text", { x: 10, y, class: "radar-label" });
+    label.textContent = name;
+    const count = svgEl("text", { x: 270, y, class: "radar-label", "text-anchor": "end" });
+    count.textContent = `${before} → ${now}`;
+    const bar = (width, fill) => svgEl("rect", { x: 10, y: y + 13, width, height: 14, rx: 5, fill });
+    svg.append(label, count, bar(260, "#ffffff17"), bar(260 * now / max, "var(--gold-hi)"), bar(260 * before / max, "#8b91b3"));
+  });
+  return svg;
+}
+
+/** 章末の「この章で伸びたもの」。淡い面が章のはじめ、明るい面がいま。 */
 export function chapterGrowthChart(s = state, size = 300) {
   if (!growthEnabled()) return radar(s.stats, s.statsAtChapterStart || s.stats, size);
+  if (levelGrowth()) return levelChart(growthView(s));
   const g = growthView(s), ratios = (ids) => Object.fromEntries(BOARD_KEYS.map((k) => [k, statRatio(k, new Set(ids))]));
   return boardTriangle(ratios(g.nodes), size, ratios(g.chapterStart?.nodes || g.nodes));
 }
@@ -173,6 +197,10 @@ export function tierFx(k) {
 }
 
 function meTab() {
+  if (levelGrowth()) return el("div.st-me", [
+    el("div.st-radar", [chapterGrowthChart()]),
+    el("div.st-side", [el("p.st-note", { text: "章のはじめからの成長。次の習得はメニューの「育成」で確認できる。" })]),
+  ]);
   if (growthEnabled()) return boardMeTab();
   const note = el("p.st-note", { text: "淡い面は章のはじめ、明るい面が今の自分。" });
   const rows = STAT_KEYS.map((k) => {
@@ -260,7 +288,7 @@ function giftNote(e, create = el) {
   ]);
 }
 
-/** 才能「メモ魔」（K24）の記録。名前をつけた一杯はその ID、ほかは "_free"。 */
+/** 才能「メモ魔」（K24）の記録。名前をつけた一台はその ID、ほかは "_free"。 */
 export function craftMemoRows(id, create = el) {
   const memo = growthCraftMemo(state, id);
   if (!memo) return [];
@@ -284,7 +312,7 @@ export function recipeRatioText(recipe, ratio = recipe.ratio) {
 /** 名前の横の小さな札。「サンプル」か「オリジナル」（RCE07）。 */
 export const recipeTag = (recipe, create = el) => create(`small.recipe-kind-tag${recipe.mix ? ".own" : ""}`, { text: recipeKindTag(!!recipe.mix), dataset: { test: "recipe-kind" } });
 
-/** 自分で組んで名前をつけた一杯の詳しい所（RCP01）。銘柄と量をそのまま書く。 */
+/** 自分で組んで名前をつけた一台の詳しい所（RCP01）。銘柄と量をそのまま書く。 */
 export function ownRecipeDetails(entry, create = el) {
   const leaves = Object.entries(entry.mix).map(([id, g]) => `${DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id} ${g}g`);
   return create("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
@@ -292,7 +320,7 @@ export function ownRecipeDetails(entry, create = el) {
     create("div.recipe-detail-text", [
       create("p", { text: `材料：${leaves.join(" ／ ")}` }),
       create("p", { text: `割合の目安：${ownRatioText(entry)}`, dataset: { test: "recipe-ratio" } }),
-      create("p.st-note", { text: "自分で組んで名前をつけたオリジナルレシピ。家で同じ葉から作り直せる。" }),
+      create("p.st-note", { text: "家で同じ葉から作り直せる。" }),
       ...craftMemoRows(entry.id, create),
       entry.day ? create("p", { text: `記帳日：DAY ${entry.day}` }) : null,
     ]),

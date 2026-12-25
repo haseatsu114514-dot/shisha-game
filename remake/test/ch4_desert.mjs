@@ -218,7 +218,7 @@ test("three tiers: a win clears its tier; easy runs never count toward the best,
   assert.deepEqual([desertRecords(value).bestRank, desertRecords(value).best.score, desertRecords(value).wins], ["A", 8800, 1]);
   // なるとの勝負は段の外（勝ってもクリアにしない）
   assert.deepEqual(recordDesertResult(value, { ...result(9300, "A"), race: { won: true, gap: 0.6, who: "naru" } }).tierAdded, []);
-  // 上級で勝つ: 上級クリア（火種の精算は growth.js。ここでは記録だけ）
+  // 上級で勝つ: 上級クリア（経験値の精算は growth.js。ここでは記録だけ）
   const hardWin = recordDesertResult(value, { ...result(12000, "A"), race: { won: true, gap: 0.2, who: "noor" }, tier: "hard" });
   assert.deepEqual([hardWin.tier, hardWin.tierAdded, hardWin.firstWin], ["hard", ["hard"], false]);
   assert.deepEqual(tiers(), ["easy", "normal", "hard"]);
@@ -248,8 +248,8 @@ test("display bests migrate by opponent and tier without changing the reward rec
   assert.equal(desertRecords(value).bestRank, "S");
 });
 
-// growth.js が聞いている本編と同じ並び: 中級の初勝利は達人認定の精算（旧保存の取り込み）に飲まれず「中級クリア」を知らせ、上級の初勝利で火種1つ（一度だけ）
-test("three tiers with the growth board listening: the first middle-tier win still reports its clear, and the first hard win pays one white fire once", async () => {
+// growth.js が聞いている本編と同じ並び: 中級の初勝利は達人認定の精算（旧保存の取り込み）に飲まれず「中級クリア」を知らせ、上級の初勝利で経験値（一度だけ）
+test("three tiers with the growth system listening: the first middle-tier win still reports its clear, and the first hard win pays XP once", async () => {
   const storage = new Map();
   globalThis.localStorage ??= { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) };
   const core = await import("../js/core/state.js");
@@ -263,14 +263,15 @@ test("three tiers with the growth board listening: the first middle-tier win sti
   const normal = run("normal", true);
   assert.deepEqual([normal.tierAdded, normal.firstWin], [["normal"], true], "the mastery settle does not swallow the first middle-tier clear");
   assert.equal(masteryRecord(s, "desert").done, true);
-  const start = g.earned;
+  const start = g.xp;
   assert.deepEqual(run("hard", false).tierAdded, [], "a loss on hard clears nothing");
   assert.deepEqual(run("hard", true).tierAdded, ["hard"]);
   assert.equal(g.rewards["desert-hard"], true);
-  assert.equal(g.earned - start, 1, "one white fire for the first hard clear");
+  assert.equal(g.xp - start, 120, "first hard clear XP");
+  assert.equal(g.earned, 0);
   assert.deepEqual(run("hard", true).tierAdded, []);
   growth.settleGrowth();
-  assert.equal(g.earned - start, 1, "never twice");
+  assert.equal(g.xp - start, 120, "never twice");
 });
 
 test("old-route map destinations: the café before the invitation, the dunes after, with the day-use rule and the fee in the text", () => {

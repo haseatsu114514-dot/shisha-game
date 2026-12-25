@@ -33,13 +33,15 @@ export function createSheetScene(frame) {
     // 十字キーと丸ボタンの段を置かず、その分の高さで商品の札を2列に並べる。売り場の札は写しの見出しの下に出る（sheet-mirror.js）
     const fullShop = inner.kind === "shop" ? !!document.querySelector("#screen > section.shop-paper:not(.shop-entry):not(.done)")
       : inner.kind === "modal" && !!document.querySelector("#modal.show .modal-box.shop-dialog");
-    const fullMenu = inner.pane.hasAttribute("data-loadout");
+    const fullMenu = inner.pane.hasAttribute("data-menu-full");
     frame.root.dataset.layout = inner.kind === "lime" || fullModal || fullShop || fullMenu ? "full" : "";
     // 商品の説明の小窓も、売り場と同じ生成りの紙と紫の色で出す（look-vertical-sheet.css の data-tone="shop"）
     host.dataset.tone = fullShop && inner.kind === "modal" ? "shop" : "";
     // 設定・引き継ぎ・次の周回は、手帳と同じ頭の帯と紙で出す（look-vertical.css の data-page）。中身は縦のシートにだけある（#5702）
     const page = !fullModal ? "" : inner.pane.querySelector(".s-cycle-options") ? "loop" : inner.pane.querySelector(".s-cfg") ? "config"
-      : document.querySelector("#modal.show .xfer-box") ? "data" : "";
+      : document.querySelector("#modal.show .xfer-box") ? "data"
+      : document.querySelector("#modal.show .rule-sheet-modal") ? "rules"
+      : document.querySelector("#modal.show .flavor-card-modal") ? "card" : "";
     if (page) frame.root.dataset.page = page; else delete frame.root.dataset.page;
     // 「閉じる」は丸ボタンに任せる（補助ボタンの段には並べない）
     frame.setChips(keys.filter((key) => key.id !== "close").map((key) => ({
@@ -73,8 +75,8 @@ export function createSheetScene(frame) {
       if (body) body.scrollBy({ top: (dir === "up" ? -1 : 1) * body.clientHeight * 0.6, behavior: "smooth" });
     },
     a() {
-      const equip = host.querySelector(".vt-loadout-ok");
-      if (equip) equip.click();
+      const action = host.querySelector('.vt-loadout-ok, [data-test="my-shisha-close"]');
+      if (action) action.click();
       else keys.find((key) => key.id === "close")?.run?.();
     },
     chip(id) {

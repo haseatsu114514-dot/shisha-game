@@ -7,6 +7,10 @@
 本物のプリ機と同じく、人物の後ろをグリーンバックにして抜き、背景はゲームの中で選ぶ（js/core/purikura-doodle.js の DOODLE_BGS）。
 コマの外の枠（上下の柄の帯・コマの間の線）はそのまま残す。「あげはにおまかせ」は今の絵（落書き入り）のまま。
 
+#5999 の26枚は originals に背景を抜いた透過WebPを保存（左右の余白は除去済み）。
+職人プリは originals/ryuji_purikura.webp と purikura-key/cg_ryuji_purikura.webp。上下の段をそれぞれ1コマとして測る。
+以下の gen / adopt は従来のグリーンバック素材用。コマの位置だけ測り直す場合は panels を使う。
+
 入力の写真（640×1080）を左右に 40px ずつ広げた 720×1080（2:3）にして渡し、1024×1536 で受け取って、元の幅の所を切り出して 640×1080 に戻す。
 キーはコードに書かない。環境変数 OPENAI_API_KEY があれば付ける（クラウド環境ではプロキシが付ける）。
 
@@ -156,25 +160,60 @@ def key_out(im, screen="green"):
     return Image.fromarray(np.dstack([r, g, b, alpha * 255]).astype(np.uint8), "RGBA")
 
 
-def panel_rects(rgba):
+# #5999 で差し替えた写真は印刷された仕切りの位置を実測。人物が端を覆うと、透過領域からは境界が分からない。
+# 背景の計測と編集時の切り分けで同じ y 座標を使う。再採用時は仕切りの位置も確認する。
+FRAME_SPLITS = {
+    "cg_purikura_ageha_bikkuri": 560,
+    "cg_purikura_ageha_gyarupi": 551,
+    "cg_purikura_ageha_half_heart": 561,
+    "cg_purikura_ageha_henkao": 564,
+    "cg_purikura_ageha_lover_backhug": 547,
+    "cg_purikura_ageha_lover_chu": 554,
+    "cg_purikura_ageha_lover_heart": 538,
+    "cg_purikura_ageha_lover_odeko": 546,
+    "cg_purikura_ageha_mori": 547,
+    "cg_purikura_ageha_senaka": 577,
+    "cg_purikura_hiyori_lover_ude": 565,
+    "cg_purikura_hiyori_naisho": 573,
+    "cg_purikura_hiyori_otsukare": 552,
+    "cg_purikura_kumicho_kinen": 593,
+    "cg_purikura_kumicho_trio": 566,
+    "cg_purikura_minto_p105": 545,
+    "cg_purikura_minto_p57": 560,
+    "cg_purikura_minto_p58": 535,
+    "cg_purikura_minto_p59": 532,
+    "cg_purikura_minto_p87": 573,
+    "cg_purikura_solo_ageha_kanshu": 531,
+    "cg_purikura_solo_first": 541,
+    "cg_purikura_solo_kiai": 555,
+    "cg_purikura_solo_morisugi": 573,
+    "cg_purikura_solo_yubiheart": 541,
+    "cg_ryuji_purikura": 539,
+}
+
+
+def panel_rects(rgba, split=None):
     """透明な所（コマの背景）の、上のコマ・下のコマの外接矩形 [x, y, w, h]。
-    写真の真ん中あたり（y 300〜780）で透明が一番少ない行（コマの間の線）で上下に分ける。外接矩形が枠にはみ出しても、枠の絵が隠す"""
+    仕切りの実測値がなければ、写真の中央付近（y 300〜780）で透明が一番少ない行で上下に分ける。"""
     import numpy as np
     alpha = np.asarray(rgba)[..., 3]
     clear = alpha < 128
-    count = clear.sum(axis=1).astype(float)
-    smooth = np.convolve(count, np.ones(9) / 9, mode="same")
-    lo, hi = 300, 780
-    band = smooth[lo:hi]
-    low = np.where(band <= band.min() + 1)[0]
-    split = lo + int(low[np.argmin(np.abs(low + lo - 540))])  # 一番少ない行のうち、真ん中に近いもの
+    # 仕切りを確定した絵は、髪や指の間の細い隙間にも背景を敷く。
+    min_pixels = 1 if split is not None else 3
+    if split is None:
+        count = clear.sum(axis=1).astype(float)
+        smooth = np.convolve(count, np.ones(9) / 9, mode="same")
+        lo, hi = 300, 780
+        band = smooth[lo:hi]
+        low = np.where(band <= band.min() + 1)[0]
+        split = lo + int(low[np.argmin(np.abs(low + lo - 540))])  # 一番少ない行のうち、真ん中に近いもの
     out = []
     for y0, y1 in ((0, split), (split, clear.shape[0])):
         part = clear[y0:y1]
-        rows = np.where(part.sum(axis=1) >= 3)[0]
+        rows = np.where(part.sum(axis=1) >= min_pixels)[0]
         if not len(rows):
             continue
-        cols = np.where(part[rows[0] : rows[-1] + 1].sum(axis=0) >= 3)[0]
+        cols = np.where(part[rows[0] : rows[-1] + 1].sum(axis=0) >= min_pixels)[0]
         out.append([int(cols[0]), int(y0 + rows[0]), int(cols[-1] - cols[0] + 1), int(rows[-1] - rows[0] + 1)])
     return out
 
@@ -182,13 +221,18 @@ def panel_rects(rgba):
 def write_panels():
     from PIL import Image
     data = {}
-    for p in sorted(KEY_OUT.glob("cg_purikura_*.webp")):
-        data[p.stem] = panel_rects(Image.open(p).convert("RGBA"))
+    # 初回の神崎との職人プリだけ別名。左右2枚ずつ、上下の段ごとに背景を選ぶ。
+    for p in sorted(KEY_OUT.glob("*.webp")):
+        if not (p.stem.startswith("cg_purikura_") or p.stem == "cg_ryuji_purikura"):
+            continue
+        data[p.stem] = panel_rects(Image.open(p).convert("RGBA"), FRAME_SPLITS.get(p.stem))
+    splits = ",\n".join(f"  {k}: {FRAME_SPLITS[k]}" for k in data if k in FRAME_SPLITS)
     lines = ",\n".join(f'  {k}: {json.dumps(v)}' for k, v in data.items())
     PANELS_JS.write_text(
-        "// プリクラの写真のグリーンバック版（img/cgs/purikura-key/）の、背景を抜いたコマの位置 [x, y, 幅, 高さ]（写真の画素 640×1080）。\n"
+        "// プリクラの写真の背景抜き版（img/cgs/purikura-key/）の、背景を抜いたコマの位置 [x, y, 幅, 高さ]（写真の画素 640×1080）。\n"
         "// 生成: asset_sources/purikura-greenback-20261128/generate.py（adopt・panels）。手で書き換えない。\n"
-        f"export const PURIKURA_KEY_PANELS = Object.freeze({{\n{lines},\n}});\n", encoding="utf-8")
+        f"export const PURIKURA_KEY_PANELS = Object.freeze({{\n{lines},\n}});\n\n"
+        f"export const PURIKURA_FRAME_SPLITS = Object.freeze({{\n{splits},\n}});\n", encoding="utf-8")
     print(PANELS_JS, len(data))
 
 
@@ -200,7 +244,7 @@ def adopt(pid, tag):
     KEY_OUT.mkdir(parents=True, exist_ok=True)
     Image.open(src).convert("RGB").save(HERE / "originals" / f"{pid}.webp", "WEBP", quality=95, method=6)
     keyed.save(KEY_OUT / f"cg_purikura_{pid}.webp", "WEBP", quality=88, alpha_quality=100, method=6)
-    rects = panel_rects(keyed)
+    rects = panel_rects(keyed, FRAME_SPLITS.get(f"cg_purikura_{pid}"))
     print("adopted", pid, tag, keyed.size, rects)
     if len(rects) != 2:
         print(f"!! {pid}: コマが2つに分かれない（{rects}）。絵を見て確かめる", file=sys.stderr)

@@ -24,10 +24,10 @@ export const RACE = Object.freeze({
 // 段の「クリア」は、その大会で3位以内（camelCupQualified）。解放は全ミニゲーム共通（ひとつ下の段のクリア・#4195 M-35）:
 // 入門3位以内で標準、標準3位以内で上級（前は標準の中級認定で上級）。中級認定は称号・火種の別の目標。
 export const CAMEL_CUPS = Object.freeze([
-  { id: "practice", name: "練習レース", length: 1000, rivalBoost: 0.17, note: "操作を練習できる。初回完走でご褒美がもらえる" },
+  { id: "practice", name: "練習レース", length: 1000, rivalBoost: 0.17, note: "操作を練習できる。初回完走でご褒美がもらえる", xpNote: "操作を練習できる。初回完走で経験値" },
   { id: "rookie", tier: "easy", name: "入門大会", length: 700, rivalBoost: -0.93, note: "3位以内で標準大会へ" },
   { id: "standard", tier: "normal", name: "標準大会", length: 1000, rivalBoost: 0.17, note: "3位以内で上級大会へ。さらに声かけ・スタミナ各20点以上・連打1回以内で中級認定" },
-  { id: "expert", tier: "hard", name: "上級大会", length: 1300, rivalBoost: 0.46, note: "3位以内で上級クリア（火種1）。1位・S・連打なしで称号" },
+  { id: "expert", tier: "hard", name: "上級大会", length: 1300, rivalBoost: 0.46, note: "3位以内で上級クリア（火種1）。1位・S・連打なしで称号", xpNote: "3位以内で上級クリア（初回は経験値）。1位・S・連打なしで称号" },
 ].map(cup => Object.freeze(cup)));
 export const camelCup = id => CAMEL_CUPS.find(cup => cup.id === id) || CAMEL_CUPS[0];
 /** その大会の段（練習は null）。 */

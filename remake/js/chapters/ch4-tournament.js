@@ -2,6 +2,7 @@
 import { state, save } from "../core/state.js";
 import { DB, loadTournamentCraftDialogue } from "../core/data.js";
 import { awardTournamentExp } from "../core/growth.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { gainBattleMastery } from "../core/flavor-mastery.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { maxStamina } from "../core/stats.js";
@@ -58,6 +59,7 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
     if (assisted === null) return false;
     applyAssistRecovery(state, assisted, maxStamina());
     const cs = newSession("tournament");
+    cs.levelFinal = levelGrowth();
     cs.audienceIds = [...CH4_JUDGES];
     cs.retryAssist = assisted === true;
     cs.retryAssistLevel = chosenAssistLevel(retry); // 選んだ段を今回の一台だけに適用する（WIN13）

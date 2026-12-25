@@ -187,6 +187,11 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
   function mirror(src) {
     if (src.nodeType === Node.TEXT_NODE) return textNode(src);
     if (src.nodeType !== Node.ELEMENT_NODE) return null;
+    // くじのスキンは画像と道具のSVGを重ねた見本。1枚の画像として切り抜くと道具が消える。
+    if (src.kujiSkinPreview) {
+      if (!cache.has(src)) cache.set(src, src.kujiSkinPreview());
+      return cache.get(src);
+    }
     const spec = describe(src);
     if (!spec) return null;
     let node = cache.get(src);
@@ -755,7 +760,7 @@ export function createSheetMirror(shell) {
       region.hidden = !list.length;
     };
     setRegion(head, parts.head);
-    pane.toggleAttribute("data-loadout", !!parts.loadout);
+    pane.toggleAttribute("data-menu-full", !!(parts.loadout || parts.full));
     if (parts.loadout) {
       const grid = parts.loadout;
       if (!loadouts.has(grid)) loadouts.set(grid, createLoadout(grid, mirror.mirror));
@@ -937,8 +942,12 @@ export function createSheetMirror(shell) {
       render(parts, { fresh, stick: !!parts.stick });
       if (fresh) syncTransferDialog(sheet.model);
       if (fresh && sheet.root.verticalMenu) {
-        body.scrollTop = parts.scroll || 0;
-        parts.restoreFocus?.(body);
+        // 全画面から手帳へ戻るときは、sheet.js が外枠を縮めてからでないと送れる距離が足りない。
+        queueMicrotask(() => {
+          if (live !== sheet.root || identity !== parts.identity) return;
+          body.scrollTop = parts.scroll || 0;
+          parts.restoreFocus?.(body);
+        });
       } else if (fresh && kind === "menu") {
         const panel = sheet.root.querySelector(".dm-panel");
         body.scrollTop = Number(panel?.dataset.portraitScroll) || 0;
@@ -974,7 +983,7 @@ export function createSheetMirror(shell) {
       mirror.reset();
       if (pane.parentElement !== shell.bottom) shell.bottom.append(pane);
       pane.style.cssText = "";
-      delete pane.dataset.kind; delete pane.dataset.tall; delete pane.dataset.loadout;
+      delete pane.dataset.kind; delete pane.dataset.tall; delete pane.dataset.menuFull;
       live = null; identity = null; kind = "";
     },
     get kind() { return kind; },

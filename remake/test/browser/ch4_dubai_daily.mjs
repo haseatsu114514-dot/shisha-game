@@ -22,7 +22,7 @@ const dubaiMap = (page, { day, slot } = {}) => page.waitForFunction(([day, slot]
   const s = window.__remake?.state;
   return s && (day === undefined || s.day === day) && (slot === undefined || s.slot === slot)
     && document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show")
-    // 新しく出た行き先（心得の盤の火種があるとモスク）のお披露目の間はピンを押せないので、終わるのを待つ
+    // 新しく出た行き先（モスクなど）のお披露目の間はピンを押せないので、終わるのを待つ
     && !document.querySelector(".map[data-revealing]");
 }, [day, slot], { timeout: 60000 });
 async function go(page, pin) {
@@ -488,6 +488,8 @@ await suite("ch4-dubai-daily", async check => {
     await page.locator(dt("vt-work")).waitFor();
     const before = await get(page);
     if (mode === "work") {
+      // 幅 320 の「カフェ・ランタン」は余りが 1px 弱。店名の書体が届く前は代わりの書体で組まれ、その間だけ「…」が付く。
+      await page.evaluate(() => document.fonts.ready);
       await checkMapActionLayout(page, "cafe-lantern", "vt-work");
       assert.equal(before.money, 2999);
       assert(await page.locator(dt("vt-a")).isDisabled(), "所持金不足の日は客として入店できない");
@@ -605,7 +607,7 @@ await suite("ch4-dubai-daily", async check => {
     const nightMore = "客の入りは、日付が変わるころまで途切れないらしい。店員が、空いた席を探して回っている。";
     assert(lines.includes(nightLine) && lines.includes(nightMore), "The first night is the short night scene");
     assert(lines.includes("マルハバ。前と同じ、窓際のお席でよろしいですか"), "The staff greets with marhaba");
-    assert(state.growth?.read?.includes("ch4_dubai_night_center_cafe"), "The first night counts as a spot scene (growth board)");
+    assert(state.growth?.read?.includes("ch4_dubai_night_center_cafe"), "The first night counts as a spot scene (level progression)");
     // 翌日の昼のクリーク沿い（夜ほど休まらない）
     const max = await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina());
     const before = state.stamina;

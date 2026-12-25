@@ -11,6 +11,7 @@
 import assert from "node:assert/strict";
 import { finishCountdown } from "./foil_input.mjs";
 import { suite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 import { arm, seedChapterTwoDaily, seedChapterTwoDelivery, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -217,15 +218,10 @@ const manual = (page) => page.evaluate(async () => {
 const typed = (page) => page.waitForFunction(() => document.querySelector(
   ':root[data-vt-only="on"] .vt-shell[data-scene="vn"] :is(.vt-next:not([hidden]), .vt-choices:not([hidden]) > .vt-choice), #vn .vn-next.show, #vn .vn-choices.show'));
 
-// CIは growth_levelup と同じく登録順で二分する。直接実行時は従来通り全件。
-const part = process.argv.find(arg => arg.startsWith("--part="))?.slice(7);
-if (part !== undefined && !["1/2", "2/2"].includes(part)) throw new Error("Use --part=1/2 or --part=2/2");
-const suiteName = part ? `look_vertical_${part[0]}` : "look_vertical";
-await suite(suiteName, async (runCheck) => {
-  let index = 0;
-  const check = (...args) => {
-    if (!part || index++ % 2 === Number(part[0]) - 1) return runCheck(...args);
-  };
+// CIは登録順で組に分ける（--part=1/4・part.mjs）。直接実行時は全件。組ごとに記録の名前を変える
+const part = process.argv.find(arg => arg.startsWith("--part="))?.match(/\d+/)?.[0];
+await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
+  check = onlyPart(check);
   await check("exhibition-audience-vote-details-and-next", async page => {
     await seedChapterFive(page);
     await page.evaluate(async () => {
@@ -2074,7 +2070,7 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-chip-wide")).click();
     await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
-    for (const [id, label] of [["shop", "ショップ"], ["kannon", "育成"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
+    for (const [id, label] of [["shop", "ショップ"], ["kannon", "参拝"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
       await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
@@ -2270,11 +2266,10 @@ await suite(suiteName, async (runCheck) => {
   await check("notebook-growth-and-mastery", async page => {
     await setupDaily(page);
     await page.evaluate(async () => {
-      const { ensureGrowth } = await import("./js/core/growth.js");
-      const { boardNodes, isCoreStat } = await import("./js/core/growth-board-layout.js");
-      ensureGrowth().nodes = boardNodes("body").filter(isCoreStat).slice(0, 12).map(n => n.id);
+      const { ensureGrowth, totalExpFor } = await import("./js/core/growth.js");
+      Object.assign(ensureGrowth(), { xp: totalExpFor(4), settledXp: totalExpFor(4), level: 4 });
       const observer = new MutationObserver(records => {
-        const row = records.find(r => r.target.matches(".s-dm-count"));
+        const row = records.find(r => r.target.matches(".s-dm-lv > :last-child"));
         if (!row) return;
         window.rollingStat = row.target.textContent;
         observer.disconnect();
@@ -2295,11 +2290,14 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(".vt-index-art img").first().waitFor();
     await tab("items").tap();
     await tab("status").tap();
+    await page.locator(t("sheet-menu-level")).waitFor();
+    const stats = page.locator(".vt-shell .s-dm-lv > :last-child");
+    assert.equal(await stats.count(), 1);
+    assert.equal(await page.locator(".vt-shell .s-dm-forecast").count(), 2);
     await page.locator(".vt-ember-portrait").waitFor();
-    const stats = page.locator(".vt-shell .s-dm-board-row .s-dm-count");
-    assert.equal(await stats.count(), 3);
+    assert.equal(await page.locator(".s-dm-board-row, .s-dm-hidane").count(), 0);
     await page.waitForFunction(() => !document.querySelector(".vt-shell [data-rolling]"));
-    assert.match(await page.evaluate(() => window.rollingStat), /^12 \//);
+    assert.equal(await page.evaluate(() => window.rollingStat), "4");
     assert.equal(await stats.first().textContent(), await page.evaluate(() => window.rollingStat), "数値の演出で読み上げる確定値は変わらない");
     await tab("agenda").tap();
     await page.locator(t("sheet-menu-cover")).waitFor();
@@ -2330,7 +2328,7 @@ await suite(suiteName, async (runCheck) => {
     await waitScene(page, "map");
     await page.evaluate(async () => {
       const { gainExp, totalExpFor } = await import("./js/core/growth.js");
-      gainExp(totalExpFor(10), { silent: true });
+      gainExp(totalExpFor(10) - totalExpFor(4), { silent: true });
     });
     await page.waitForFunction(() => rewardLog.length === 3 && !document.querySelector(".vt-reward"), null, { timeout: 15000 });
     const rows = await page.evaluate(() => rewardLog);
@@ -2342,7 +2340,8 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(rows[1].slice(2, 4), ["★★★★★", "mint"]);
     assert.match(rows[0][1], /熟練度アップ \+2/);
     assert.match(rows[1][1], /熟練度アップ \+1/);
-    assert.match(rows[2][1], /Lv\.1 → Lv\.10.*火種/);
+    assert.match(rows[2][1], /Lv\.4 → Lv\.10.*習得/);
+    assert.doesNotMatch(rows[2][1], /火種|心得の盤/);
     assert.doesNotMatch(JSON.stringify(rows), /葉の持ち|熱の合わせ方|適温|分かった/);
     assert(rows.every(row => row[5] === "none" && row[6] === 1));
     await assertStageParked(page);
@@ -2398,6 +2397,8 @@ await suite(suiteName, async (runCheck) => {
       const { newGame, save, SAVE_KEY } = await import("./js/core/state.js");
       const s = newGame();
       Object.assign(s, { phase: "daily", day: 5, stamina: 60 });
+      const { ensureGrowth, totalExpFor } = await import("./js/core/growth.js");
+      Object.assign(ensureGrowth(), { xp: totalExpFor(4), settledXp: totalExpFor(4), level: 4 });
       s.pendingInvite = { day: 6, slot: 0, sender: "sumi", event: "__sumi_baito__" };
       s.owned.push("suyaki_hagal", "kumogama_phunnel", "suyaki_minto");
       save({ force: true, quiet: true });
@@ -2511,14 +2512,16 @@ await suite(suiteName, async (runCheck) => {
     await body.locator(".s-dm-equip-catalog").first().waitFor();
     assert.equal(await body.locator(".s-dm-equip-type").count(), 6);
     await tab("status").tap();
-    await menu("board-wisdom").tap();
-    const note = await body.locator(".s-dm-board > .s-dm-note").boundingBox();
+    await menu("level").waitFor();
+    assert.equal(await menu("board-wisdom").count(), 0);
+    assert.equal(await body.locator(".s-dm-attribute").count(), 4);
+    const note = await body.locator(".s-dm-attribute .s-dm-reward-info").first().boundingBox();
     const statusArea = await body.boundingBox();
-    assert(note.y >= statusArea.y && note.y + note.height <= statusArea.y + statusArea.height + 1, "選んだ能力の直後に説明が見える");
-    await menu("board-wisdom").tap();
+    assert(note.y >= statusArea.y && note.y + note.height <= statusArea.y + statusArea.height + 1, "能力の説明が見える");
     await menu("perks").tap();
-    await body.locator(".s-dm-perk").first().waitFor();
-    assert.equal(await body.locator(".s-dm-perk").count(), 3);
+    assert.equal(await menu("perks").getAttribute("aria-expanded"), "false");
+    await menu("known").tap();
+    assert.match(await body.innerText(), /Lv\.3/);
     assert(await body.evaluate(el => el.scrollWidth <= el.clientWidth));
     await pressA(page);
     await page.locator(".dmenu").waitFor({ state: "detached" });
@@ -3433,6 +3436,8 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, pageEntry: entry });
 
   await check("menu-board-shortcut", async page => {
+    // 移行元の盤で保存した時の操作・反映も回帰検証する。
+    await page.evaluate(async () => { (await import("./js/core/growth-mode.js")).growthRules.mode = "board"; });
     await setupDaily(page);
     const shortcut = page.locator(t("sheet-menu-board"));
     await page.locator(t("vt-chip-menu")).tap();
@@ -3483,6 +3488,8 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("menu-relationship-and-board-return", async page => {
+    // 移行元の盤で保存した時の操作・反映も回帰検証する。
+    await page.evaluate(async () => { (await import("./js/core/growth-mode.js")).growthRules.mode = "board"; });
     await setupDaily(page);
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
@@ -3506,6 +3513,8 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry });
 
   await check("growth-board-with-pad", async (page) => {
+    // 移行元の盤で保存した時の操作・反映も回帰検証する。
+    await page.evaluate(async () => { (await import("./js/core/growth-mode.js")).growthRules.mode = "board"; });
     await setupDaily(page);
     const home = await assertPadHome(page, "map");
     await page.evaluate(async () => {
@@ -4907,7 +4916,7 @@ await suite(suiteName, async (runCheck) => {
     await serve.tap();
     await page.locator(t("vt-craft-serve")).waitFor();
     assert.equal(await page.locator(".vtc-serve-dragon, .vtc-pull-smoke canvas").count(), 0);
-    assert.match(await page.locator(".vtc-result-lines").innerText(), /龍の煙.*\+0\.6/);
+    assert.match(await page.locator(".vtc-result-lines").innerText(), /龍の煙で総合評価が少し上昇/);
     assert.equal(await page.evaluate(() => window.vtCraft.pull.pulls), 2);
     await assertStageParked(page);
     await page.locator(t("vt-craft-result-next")).tap();
@@ -5529,26 +5538,29 @@ await suite(suiteName, async (runCheck) => {
       return { spread: Math.max(...ys) - Math.min(...ys), offset: Math.abs(ys.reduce((a, b) => a + b, 0) / ys.length - level),
         angle: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
     });
-    // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く
-    const stable = await page.evaluate(async () => {
+    // 離した直後は注いだ水の揺れが残る。数秒のうちに、まっすぐ（0°）・水平・水量どおりの高さに落ち着く。
+    // 揺れの残りは、見た目が 1 秒近く変わらないまま、止まる時に最後の 0.1 だけ動くことがある。
+    // 短い静けさで「止まった」と決めず、続けて 1.5 秒変わらなくなるまで見て、最後に形が変わった時刻を測る。
+    // 水面の計算は 1 コマで最大 0.05 秒しか進まないので、時間も同じ数え方をする（コマ落ちの間を、落ち着くのが遅いと数えない）。
+    const settled = await page.evaluate(async () => {
       const wave = document.querySelector(".vtc-w-surf");
       const glass = document.querySelector(".vtc-glass");
-      // 波が一瞬だけ水平に見えることがある。形が続けて変わらなくなってから測る。
-      let previous, unchangedSince = performance.now();
-      const deadline = unchangedSince + 4500;
-      while (performance.now() < deadline) {
+      const deadline = performance.now() + 15000;
+      let previous, last = performance.now(), time = 0, changed = 0;
+      while (time - changed < 1500 && last < deadline) {
         await new Promise(requestAnimationFrame);
         const now = performance.now();
+        time += Math.min(50, now - last);
+        last = now;
         const path = wave.getAttribute("d");
         const ys = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
         const angle = parseFloat(glass.style.transform.slice(7));
-        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) unchangedSince = now;
-        if (now - unchangedSince >= 250) return true;
+        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) changed = time;
         previous = path;
       }
-      return false;
+      return { ms: Math.round(changed), still: Math.round(time - changed) };
     });
-    assert(stable, "the straight bottle and its level surface settle within 4.5 seconds");
+    assert(settled.still >= 1500 && settled.ms < 4500, `the straight bottle and its level surface settle within 4.5 seconds: ${JSON.stringify(settled)}`);
     const rest = await surface();
     assert(rest.spread < 0.05 && rest.offset < 0.1 && rest.angle === 0, `straight bottle, level surface: ${JSON.stringify(rest)}`);
     await page.waitForTimeout(600);
@@ -6234,7 +6246,7 @@ await suite(suiteName, async (runCheck) => {
     await countdown.waitFor();
     const rect = await countdown.boundingBox(), viewport = page.viewportSize();
     assert(Math.abs(rect.x + rect.width / 2 - viewport.width / 2) < 1);
-    assert(Math.abs(rect.y + rect.height / 2 - viewport.height / 2) < 1);
+    assert(Math.abs(rect.y + rect.height / 2 - viewport.height * 0.7) < 1);
     // 説明中の仮の炭が消え、本編の炭を写したコンロに火が入るまで待つ。
     await page.locator(".vtc-stove.on .vtc-coal").first().waitFor({ timeout: 15000 });
     await assertStageParked(page);
@@ -7069,7 +7081,7 @@ await suite(suiteName, async (runCheck) => {
     await setupDaily(page, { day: 8, allMapSpots: true, registered: true, recentVisits: true });
     const card = page.locator(t("vt-dest"));
     const heights = [];
-    for (const [id, text] of [["kannon", "心得の盤"], ["choizap", "運動で体力がつく"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
+    for (const [id, text] of [["kannon", "境内の小話"], ["choizap", "運動で体力がつく"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
       const pin = page.locator(`.vt-pin[data-spot="${id}"]`);
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);

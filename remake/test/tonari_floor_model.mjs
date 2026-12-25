@@ -15,6 +15,7 @@ import {
   TUTORIAL, CALL_MISS, FLOOR_NIGHT_MAX, VISITOR_FAVORITES,
 } from "../js/daily/tonari-floor-data.js";
 import { FAVORITE_FLAVORS } from "../js/core/awards-data.js";
+import { growthFloorPerks } from "../js/core/growth-effects.js";
 import { playFloorBot, bestMix, floorBotAction } from "./tonari_floor_bot.mjs";
 import { CHAT_COMMON, CHAT_TONARI, CHAT_MUKAI, CHAT_DUBAI, CHAT_STAFF, CHAT_SPEAKERS, VISITOR_CHATS } from "../js/daily/floor-chats.js";
 import { floorSmallTalk } from "../js/daily/floor-small-talk.js";
@@ -433,6 +434,38 @@ test("おいしい嘘は選んだ△・×だけを○に。1シフト1回、待�
     assert.equal(mood, evaluateMix("jasminepeach", { wish: "fruit" }).mood - late);
     assert.deepEqual(floorBill(sold, 1), floorBill(serve(off), 1));
     assert.equal(order(used, "jasminepeach", true, 2).log[0].rating, "none", "一台目の仕込み中でも二度は使えない");
+  }
+});
+
+test("おいしい嘘は最初に提供した△・×だけ自動で○に。おかわりと仕込み中には消費しない", () => {
+  const floorPerks = growthFloorPerks({ growth: { nodes: ["M-B3"] } });
+  const order = (s, tableId, mix) => act(s, { type: "order", tableId, mix });
+  const serve = (s, id) => until(s, x => at(x, id).phase === "enjoy");
+  for (const [venue, chapter] of [["tonari", 1], ["mukai", 3], ["dubai", 4]]) {
+    const s = floorTick(createFloorNight({ venue, chapter, seed: 7, level: 2, night: "full", floorPerks }), 12);
+    s.hand = ["lemonmint", "mint", "sakuratea", "jasminepeach"];
+    for (const id of [1, 2]) wishOf(s, id).wish = "fruit";
+    for (const mix of ["lemonmint", "jasminepeach"]) {
+      const good = serve(order(s, 1, mix), 1);
+      assert.equal(at(good, 1).rating, rateMix(mix, wishOf(s, 1)), "◎・○はそのまま");
+      assert.ok(!good.deliciousLieUsed);
+    }
+    // 最初に注文した二種より、後で頼まれた単品が先に仕上がる。
+    const first = order(s, 1, "sakuratea");
+    assert.deepEqual(first, act(s, { type: "order", tableId: 1, mix: "sakuratea", deliciousLie: true }));
+    assert.ok(!first.deliciousLieUsed);
+    const early = serve(order(first, 2, "mint"), 2);
+    assert.equal(early.deliciousLieUsed, true);
+    assert.equal(early.log.find(e => e.type === "serve" && e.deliciousLie).originalRating, "fair");
+    assert.equal(at(early, 2).rating, "good");
+    assert.equal(at(serve(early, 1), 1).rating, "none", "二度目の提供では発動しない");
+    Object.assign(at(s, 1), { refill: true, bill: at(first, 1).bill });
+    const refill = serve(order(order(s, 1, "mint"), 2, "sakuratea"), 1);
+    assert.equal(at(refill, 1).rating, "fair");
+    assert.ok(!refill.deliciousLieUsed);
+    const next = serve(refill, 2);
+    assert.equal(at(next, 2).rating, "good", "次に出した初回注文の×に発動");
+    assert.equal(next.counts.fav, 0);
   }
 });
 
@@ -1294,6 +1327,62 @@ test("盤の波に乗る: フィーバーが、くつろいでいる卓の3つ�
   assert.equal(wave.tables.filter((x) => x.fever).length, 3);
   assert.deepEqual(wave.log[0].tables.slice(0, 2), plain.log[0].tables, "広がる順は同じ（足した1卓が後ろに付く）");
   assert.ok(wave.tables.filter((x) => x.fever).every((x) => x.mood === 100));
+});
+
+test("アンコールは◎3連続で発動中か次のフィーバーを5秒延長。3卓とゲージ消費はそのまま、一営業一度だけ", () => {
+  const trained = growthFloorPerks({ growth: { level: 34, nodes: ["K29"] } });
+  // 一組目と二組目を同時に仕込み、三組目の提供を待つ間にフィーバーを発動することもできる。
+  function twoBest(floorPerks, last = "best", venue = "tonari") {
+    let s = createFloorNight({ seed: 5, level: 2, night: "full", floorPerks, venue });
+    s.upcoming = s.upcoming.slice(0, 3);
+    for (let id = 1; id <= 3; id++) {
+      s = until(s, x => floorTap(x, id) === "order");
+      const { wish } = wishOf(s, id);
+      const mix = Object.keys(MIXES).find(key => mixRatings(key)[wish] === (id === 3 ? last : "best"));
+      s.hand[0] = mix;
+      s = act(s, { type: "order", tableId: id, mix });
+    }
+    return until(s, x => x.streak === 2);
+  }
+  const third = s => until(s, x => at(x, 3).phase === "enjoy");
+  const start = (s, fever) => act({ ...s, fever }, { type: "fever" });
+  for (const perks of [null, { feverTables: 1 }]) {
+    const plain = third(twoBest(perks));
+    assert.equal(plain.streak, 3);
+    assert.equal(plain.feverEncore, undefined, "未習得と旧盤の波に乗るには付かない");
+    assert.equal(start(plain, 100).feverLeft, 30);
+  }
+  assert.equal(third(twoBest(trained, "good")).feverEncore, undefined, "○では発動しない");
+  for (const venue of ["tonari", "mukai", "dubai"]) {
+    const two = twoBest(trained, "best", venue);
+    assert.equal(two.feverEncore, undefined);
+    const ready = third(two);
+    assert.equal(ready.feverEncore, "ready");
+    assert.equal(ready.log.filter(e => e.type === "feverEncore" && !e.active).length, 1);
+    assert.equal(floorAct(ready, { type: "fever" }), ready, "ゲージ不足なら予約を保つ");
+    for (const [gauge, span] of [[100, 30], [300, 90]]) {
+      const on = start(ready, gauge);
+      assert.equal(on.tables.filter(t => t.fever).length, 3);
+      assert.equal(on.feverLeft, span + 10);
+      const tail = floorTick(on, span);
+      assert.deepEqual([tail.feverLeft, tail.fever], [10, 0]);
+      const end = floorTick(tail, 10);
+      assert.deepEqual([end.feverLeft, end.fever, end.feverEncore], [0, 0, "used"]);
+      assert.equal(start(end, 100).feverLeft, 30, "次の回には持ち越さない");
+      const again = third({ ...two, feverEncore: end.feverEncore });
+      assert.equal(again.streak, 3);
+      assert.equal(again.feverEncore, "used", "再び◎3連続でも、一営業に二度は付かない");
+    }
+    const active = third(start(two, 100));
+    assert.equal(active.log.filter(e => e.type === "feverEncore" && e.active).length, 1);
+    assert.equal(active.feverLeft, 40 - (active.t - two.t));
+    const last = third({ ...start(two, 100), feverLeft: active.t - two.t });
+    assert.equal(last.feverLeft, 10, "切れる刻みに◎3連続を達成しても延長できる");
+    const paused = act(active, { type: "feverStop" });
+    const resumed = act(paused, { type: "fever" });
+    assert.equal(resumed.feverLeft, active.feverLeft, "再開しても延長を重ねない");
+    assert.equal(floorTick(resumed, resumed.feverLeft).fever, 20, "三台目の◎で増えたゲージは残る");
+  }
 });
 
 test("盤のフロアを読む: シャッフルが、注文を待つほかの卓の気分にも合う一台を引き寄せる", () => {

@@ -1,6 +1,7 @@
 // Paper notifications and board interaction use the production UI on desktop and touch.
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { legacyBoardSuite } from "./legacy-board.mjs";
+import { assertFits } from "./support.mjs";
 
 // Reward cards have a flat opaque paper background; reject unmeasured layers.
 async function cardContrasts(page) {
@@ -24,7 +25,7 @@ async function cardContrasts(page) {
   });
 }
 
-await suite("board-notification-visibility", async check => {
+await legacyBoardSuite("board-notification-visibility", async check => {
   for (const touch of [false, true]) {
     await check(touch ? "touch" : "desktop", async page => {
       // 2枚のコントラストを同じ表示時刻で測る。低速な環境で測定の途中に退場させない。

@@ -1,4 +1,6 @@
 // 第4章ドバイの宿の試作。進行判定と講評の分岐は画面に依存しない。
+import { practiceScore } from "../craft/practice-score.js";
+
 export const INN_TRIAL_FLAG = "_ch4_inn_trial";
 export const INN_TRIAL_IDS = Object.freeze(["ch4_inn_trial_intro", "ch4_inn_trial_good", "ch4_inn_trial_rough", "ch4_inn_trial_failed"]);
 
@@ -14,7 +16,5 @@ export function innTrialDue(value) {
 /** 第1章の中間講評と同じ平均68を境にする。制作失敗は独立した講評へ。 */
 export function innTrialResult(cs, craftQuality = null) {
   if (cs?.failed) return "failed";
-  const scores = [cs?.holes?.score, cs?.heat?.score, craftQuality].filter(Number.isFinite);
-  const average = scores.reduce((sum, score) => sum + score, 0) / Math.max(1, scores.length);
-  return average >= 68 ? "good" : "rough";
+  return practiceScore(cs, craftQuality, 0) >= 68 ? "good" : "rough";
 }

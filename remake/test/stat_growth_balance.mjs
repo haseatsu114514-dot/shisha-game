@@ -8,9 +8,7 @@ const root = new URL("../js/", import.meta.url);
 let rng = () => .5;
 const math = Object.create(Math); math.random = () => rng();
 const storage = new Map();
-// 旧しくみ（行動で能力が直接伸びる）の成長モデル。通常プレイの盤の釣り合いは growth_board.mjs（1周目で3盤とも7割）と measure.mjs --board。
-// ?growth=0 と同じ印で旧モードに固定する
-storage.set("suien_growth_preview", "0");
+// 旧しくみ（行動で能力が直接伸びる）の成長モデル。
 const context = vm.createContext({ Math: math, Map, Set, console, setTimeout: () => 0, clearTimeout() {},
   localStorage: { setItem: (k,v) => storage.set(k,v), getItem: k => storage.get(k) || null } });
 const noop = () => {};
@@ -35,6 +33,7 @@ function load(url) {
 const reelModule = load(new URL("daily/reel.js", root));
 await reelModule.link((spec, referencing) => load(new URL(spec, referencing.identifier)));
 await reelModule.evaluate();
+modules.get(new URL("core/growth.js",root).href).namespace.setGrowthPreview(false);
 const reel = reelModule.namespace;
 const core = modules.get(new URL("core/state.js",root).href).namespace;
 const stats = modules.get(new URL("core/stats.js",root).href).namespace;

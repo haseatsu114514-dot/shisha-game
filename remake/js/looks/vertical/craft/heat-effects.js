@@ -1,7 +1,8 @@
 // 炭焼きの縦画面専用。判定時刻や入力を止めず、確定した結果だけを演出する。
+import { el } from "../../../core/util.js";
 import { state } from "../../../core/state.js";
 import { equippedSkin } from "../../../core/tool-skins.js";
-import { el } from "../../../core/util.js";
+import { surfaceColors, toolTint } from "../tool-art.js";
 import { fourShopInlay } from "../hose-preview.js";
 import { coalHeroArt, grabCoal } from "./heat-tongs.js";
 import { lightLayer, coalLight } from "./hit-lights.js";
@@ -28,20 +29,25 @@ function tongInlay(skin) {
 export function coalHero() {
   const skin = equippedSkin(state, "tongs");
   const art = coalHeroArt(skin);
+  const tint = toolTint(skin);
   // 切り抜きの薄い霞を落として毛先のアンチエイリアスは残す。原画・他の工程には触れない。
   const defs = el("span", { "aria-hidden": "true", html: `<svg width="0" height="0" style="position:absolute">
     <defs><filter id="vtc-coal-edge"><feComponentTransfer>
       <feFuncA type="linear" slope="1.24" intercept="-.24"/>
-    </feComponentTransfer></filter></defs></svg>` });
-  const layer = name => el(`img.vtc-coal-${name}`, { src: art[name], alt: "", draggable: "false" });
+    </feComponentTransfer></filter>
+    ${tint ? `<filter id="vtc-coal-paint" color-interpolation-filters="sRGB">${surfaceColors(tint)}</filter>` : ""}
+    </defs></svg>` });
+  // 体だけは、左袖の外の線まで入る横長の絵（848×1200。左の48pxが描き足した余白）。
+  const wide = src => src === art.base ? ".wide" : "";
+  const layer = name => el(`img.vtc-coal-${name}${wide(art[name])}`, { src: art[name], alt: "", draggable: "false" });
   const tongs = layer("tongs");
-  if (skin?.finish === "白") tongs.style.filter = "brightness(var(--coal-brightness, .86)) saturate(.54) brightness(1.12)";
-  const light = (effect, src) => el(`i.vtc-coal-${effect}`, { style: { "--mask": `url("${src}")` } });
+  if (skin?.finish === "白") tongs.style.filter = `${tint ? "url(#vtc-coal-paint) " : ""}brightness(var(--coal-brightness, .86)) saturate(.54) brightness(1.12)`;
+  const light = (effect, src) => el(`i.vtc-coal-${effect}${wide(src)}`, { style: { "--mask": `url("${src}")` } });
   // 手首から指先まで同じ火の照り返しを入れ、指の下の金属だけを光らせる。
-  return el("div.vtc-coal-hero", [
+  return el("div.vtc-coal-hero", { style: tint ? { "--tong-tint": "url(#vtc-coal-paint)" } : {} }, [
     defs,
     layer("base"), light("light", art.base),
-    tongs, skin?.moonlight && tongInlay(skin), light("glint", art.tongs),
+    tongs, skin?.moonlight && tongInlay(skin), light("glint", art.tongs), light("shade", art.tongs),
     layer("fingers"), light("light", art.fingers),
   ]);
 }

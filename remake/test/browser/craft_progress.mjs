@@ -1,6 +1,7 @@
 // 提供成功/失敗、同じ調整セルへの2回の実プレイ、単工程のヘッダー。
 import assert from "node:assert/strict";
 import { suite, assertFits, storageSnapshot } from "./support.mjs";
+import { useLegacyBoard } from "./legacy-board.mjs";
 import { assertCraftProgress } from "./craft_progress_assertions.mjs";
 
 const labels = ["パッキング", "炭焼き", "蒸らし", "吸い出し", "提供", "調整"];
@@ -120,6 +121,8 @@ await suite("craft-progress", async check => {
     ["compact-touch", { width: 740, height: 320 }, true, "reduce"],
   ]) {
     await check(`${name}-steam-guide`, async page => {
+      const legacy = name === "compact-touch";
+      if (legacy) await useLegacyBoard(page);
       await page.evaluate(async () => {
         const core = await import("./js/core/state.js"); core.newGame();
         const session = await import("./js/craft/session.js");
@@ -150,7 +153,7 @@ await suite("craft-progress", async check => {
       if (mobile) await close.tap(); else await page.keyboard.press("Enter");
       await page.waitForFunction(() => document.activeElement?.matches(".bench-guide summary"));
       await page.waitForFunction(() => guideStarts === 1);
-      // #3815: 「リフレッシュ」「アタック」「精密 オフ」の名前は、札の下の銅の縁に乗らずガラスの内側に収まる（PC・横持ちとも）。
+      // #3815: 「リフレッシュ」「精密 オフ」と旧版の「アタック」はガラスの内側に収まる。
       const copies = await page.locator(".dodge-controls").evaluate(controls => {
         const stage = document.getElementById("stage"), k = stage.getBoundingClientRect().width / stage.offsetWidth;
         return [...controls.querySelectorAll(".dodge-action")].map(button => {
@@ -159,12 +162,13 @@ await suite("craft-progress", async check => {
           return { name: copy.textContent, bottom: +((b.bottom - c.bottom) / k).toFixed(1), left: +((c.left - b.left) / k).toFixed(1), right: +((b.right - c.right) / k).toFixed(1) };
         });
       });
-      assert.equal(copies.length, 3);
+      assert.equal(copies.length, legacy ? 3 : 2);
+      if (!legacy) assert.equal(await page.locator('[data-test="dodge-slash"]').count(), 0, "居合いの習得前もアタックボタンを増やさない");
       assert(copies.every(copy => copy.bottom >= 16 && copy.left >= 6 && copy.right >= 6), `Action names stay inside the glass: ${JSON.stringify(copies)}`);
       await page.waitForFunction(() => !document.querySelector('[data-test="dodge-precision"]')?.disabled);
       if (mobile) {
         await assertFits(page, '.dodge-action, .precision-state');
-        assert(await page.locator('[data-test="dodge-slash"]').isDisabled(), "Locked attack stays disabled");
+        if (legacy) assert(await page.locator('[data-test="dodge-slash"]').isDisabled(), "Locked attack stays disabled");
         const precision = page.locator('[data-test="dodge-precision"]');
         await precision.tap();
         assert.equal(await precision.getAttribute('aria-pressed'), 'true');

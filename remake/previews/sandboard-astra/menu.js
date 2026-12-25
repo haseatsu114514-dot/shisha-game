@@ -114,7 +114,7 @@ export function guide(locked, state, fromPause = false) {
     <div class="guide">
     <div><img src="${face("noor")}" alt="ヌール"><b>${hint}</b></div>
     ${locked ? (condition ? `<p>${condition}</p>` : "") : lessons}
-    ${state.tierNotes?.hard ? "<p>上級の初クリアで火種がもらえます。</p>" : ""}
+    ${state.tierNotes?.hard ? "<p>上級の初クリアで経験値がもらえます。</p>" : ""}
     ${state.legacyBest ? `<p>旧コースの記録 ${number(state.legacyBest.score)}点 ／ ${state.legacyBest.rank}</p>` : ""}
     </div>${fromPause ? btn("back-to-pause", "一時停止に戻る", "primary") : btn("home", "戻る", "primary")}`);
 }

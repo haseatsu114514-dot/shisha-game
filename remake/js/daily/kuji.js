@@ -4,7 +4,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 // 引いた直後に保存するので、結果を見てからのロードでは変わらない。
 import { yen, shuffle } from "../core/util.js";
 import { DB, displayName } from "../core/data.js";
-import { closeSumiRigLoan, SUMI_RIG_RETURN_NOTICE } from "../core/home-rig-pick.js";
+import { closeSumiRigLoan, rigStageName, SUMI_RIG_RETURN_NOTICE } from "../core/home-rig-pick.js";
 import { layers, modal, toast } from "../core/ui.js";
 import { shopEl as el, shopDialog } from "./shop-elements.js";
 import { portraitOnly } from "../core/portrait-mode.js";
@@ -12,18 +12,18 @@ import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { RAMUNE, giveRamune } from "../core/ramune.js";
-import { TOOL_SKINS, MOUTHPIECES, claimSkin, nextToolSkin, nextMouthpiece, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
+import { TOOL_SKINS, RIG_SKINS, MOUTHPIECES, rigBackdropName, claimSkin, nextToolSkin, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
 import { SE } from "../core/audio.js";
 import { portraitMotion } from "../core/motion-frame.js";
 import { addFlavorStock, FLAVOR_BOX_GRAMS, forSale } from "./shop.js";
 import { equipmentUse } from "../craft/flavor-guide.js";
-import { isCoal, addCoalBoxes } from "../core/coal-stock.js";
+import { isCoal, addCoalBoxes, addCoalPieces } from "../core/coal-stock.js";
 import { RIO_AWAY_DAY, KUJI_TICKET_MAX, SHOP_TICKET_YEN, kujiTicketsPerDraw } from "../core/rules.js";
 import { kujiTickets, grantKujiTickets, spendKujiTickets } from "./kuji-tickets.js";
 import { nameParts, reveal, revealMany } from "./kuji-reveal.js";
-import { prizeArt } from "./kuji-prize-art.js";
+import { prizeArt, skinSetDescription } from "./kuji-prize-art.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { kujiBallUrl } from "../motions/kuji-art.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
@@ -52,6 +52,41 @@ function newBox(grade, rotation) {
     version: DB.kuji.meta.version, rotation, prizes: structuredClone(g.prizes), lastOne: structuredClone(g.lastOne) };
 }
 
+// v13〜15の箱は共通の景品を同じ位置に残す。セットは旧配色・旧ランクでも柄で照合し、B賞は補充時の顔ぶれを使う。
+// 旧C賞の余ったマウスピースはC賞の単品と炭へ、葉の重複分は新しいA賞へ振り替える。
+function migrateSkinPrizes(box, grade) {
+  const prizes = rotateB(grade, box.rotation).prizes;
+  if (box.order.length !== grade.boxSize) return false;
+  const key = p => p.mouthpieceId ? "set:" + p.mouthpieceId
+    : [p.rank, p.type, p.equipId || p.skinId || p.coalId || p.flavorId || p.name].join(":");
+  const indices = new Map(prizes.map((p, i) => [key(p), i]));
+  const left = prizes.map(p => p.count);
+  const order = box.order.slice();
+  const newAwards = [];
+  const replacements = [];
+  for (const [pos, index] of box.order.entries()) {
+    const old = box.prizes[index];
+    const i = indices.get(key(old));
+    if (left[i]) {
+      order[pos] = i;
+      left[i]--;
+    } else if (old.flavorId) newAwards.push(pos);
+    else replacements.push(pos);
+  }
+  // 先に旧機材と旧単品の枠を同じ賞で埋め、追加のA賞だけを葉の枠に回す。
+  for (const pos of [...replacements, ...newAwards]) {
+    const rank = box.prizes[box.order[pos]].type === "skin" ? "C" : "A";
+    const i = prizes.findIndex((p, n) => left[n] && p.rank === rank);
+    if (i < 0) return false;
+    order[pos] = i;
+    left[i]--;
+  }
+  box.order = order;
+  box.prizes = structuredClone(prizes);
+  box.version = 16;
+  return true;
+}
+
 /** 箱の状態。引き切ってから refillDays 経ったら新しい箱に入れ替わる */
 function boxOf(g) {
   let b = state.kuji[g.id];
@@ -68,9 +103,14 @@ function boxOf(g) {
   // 引き途中なら、その箱の景品と当時の値段（priceWas）のまま引き切る（安くなった値段で前の中身を引いて、お金が増えないように）。
   // もっと古い箱（景品の控えを持たない12枚・20枚の箱）は今までどおりそのまま残し、値段だけ当時のものにする
   if (b && b.price == null && b.prizes && g.priceWas && b.drawn === 0) b = null;
+  if (b?.version >= 13 && b.version < 16 && b.prizes && migrateSkinPrizes(b, g)) save();
   // 未開封の旧版を入れ替える。v9で値段が戻った限定台くじは1万円の旧箱も対象。
   // （引き途中なら、その箱の景品のまま引き切る）。景品の控えを後から付けた古い箱（version 1）はそのまま
-  if (b && (b.price === g.price || g.limited) && b.prizes && b.drawn === 0 && b.version >= 2 && b.version < (DB.kuji.meta?.version || 0)) b = null;
+  if (b && (b.price === g.price || g.limited) && b.prizes && b.drawn === 0 && b.version >= 2 && b.version < (DB.kuji.meta?.version || 0)) {
+    // 補充済みならB賞はその回の顔ぶれを保つ。
+    if (Number.isSafeInteger(b.rotation) && b.rotation >= 0) rotation = b.rotation;
+    b = null;
+  }
   if (!b) { b = state.kuji[g.id] = newBox(g, rotation); save(); }
   if (b.price == null) { b.price = g.priceWas || g.price; save(); }
   if (!b.prizes) {
@@ -85,11 +125,51 @@ function boxOf(g) {
 
 const duplicateCash = (gear, prize) => gear && !gear.unsellable && gear.sell_price > 0 ? gear.sell_price : Math.round((prize.sell || 0) * 0.5);
 
+// セットの玉がなかった旧箱だけ、引き切るまで機材に従来の限定色が付く。
+const usesLegacyABonus = box => box.version < 13;
+
+// 旧版のB賞や別の店で手に入れたスキンも同じ所持記録で判定する。
+const isSkinSet = p => p.type === "skin" && p.rank === "A";
+const skinPrizeIds = p => p.mouthpieceId ? [p.skinId, p.mouthpieceId] : [p.skinId];
+const missingSkins = p => skinPrizeIds(p).filter(id => !ownsSkin(state, id));
+
+function skinPrizeStatus(p, remaining) {
+  const missing = missingSkins(p);
+  if (!missing.length) return remaining ? `所持済み・フラット炭${p.dupeCoal}個に交換` : "所持済み";
+  if (!remaining || !p.mouthpieceId || missing.length !== 1) return "";
+  const skin = TOOL_SKINS[missing[0]] || MOUTHPIECES[missing[0]];
+  return `未所持の「${skin.name}」を獲得`;
+}
+
+function grantSkinPrize(prize) {
+  const missing = missingSkins(prize);
+  if (!missing.length) {
+    const n = addCoalPieces("flat_charcoal", prize.dupeCoal);
+    return {
+      dupText: n ? `所持済みのため、フラット炭を${n}個受け取った` : "所持済み。フラット炭の在庫は上限です",
+      dupShort: n ? `炭+${n}` : "炭上限",
+    };
+  }
+  for (const id of missing) claimSkin(state, id);
+  if (prize.mouthpieceId && missing.length === 1) {
+    const id = missing[0];
+    const name = TOOL_SKINS[id] ? `限定色「${TOOL_SKINS[id].name}」` : `マウスピース「${MOUTHPIECES[id].name}」`;
+    return { desc: `${name}を手に入れ、セットが揃った。` };
+  }
+  return null;
+}
+
 /** 景品を実体化。goods は売れる小物、flavor は手持ちに加わる、台・機材（equipId）は持ち物に入る、consumable（旧箱）は演出のみ。
  * 機材は同じ物を二つ持てないので、持っている物が当たったら中古買い取りの額をお金で渡す（非売品で買い取りの無い台は景品評価の半額）。
  * くじ限定の台（kuji_only・KJ05）は売れないので、持っていたらお金ではなく、そのくじ1回分のくじ券（限定台くじの新箱は40枚・GCH25）に替える（上限を超える分は渡さない）。
- * 戻り値はその時に渡した額か { dupTicket: 枚数 }（持っていなかった・機材でない景品は null） */
+ * 戻り値は渡した額か、券の枚数やスキンの受取内容など札への追記。追記がなければ null。 */
 function grant(prize, price = 0) {
+  if ((prize.rank === "A" || prize.rank === "C") && prize.type === "skin") return grantSkinPrize(prize);
+  if (prize.type === "coal") {
+    const n = addCoalPieces(prize.coalId, prize.pieces);
+    if (n === prize.pieces) return null;
+    return { desc: n ? `在庫の上限まで${n}個受け取った。` : "炭の在庫は上限です。" };
+  }
   // 炭は消耗品（COAL01）。何度当たっても箱（boxes・無ければ1箱）が在庫に加わる
   if (prize.equipId && isCoal(prize.equipId)) {
     addCoalBoxes(prize.equipId, Number.isInteger(prize.boxes) && prize.boxes > 0 ? prize.boxes : 1);
@@ -125,7 +205,7 @@ const noted = (prize) => prize.dupCash == null && prize.dupTicket == null ? priz
 
 /** ラストワン賞の付与。新箱はスキン（NIGHTSIDE「黒宵」）、引き途中の旧箱は従来の装備＋経過措置で新スキンも併せて渡す。
  * スキンは二つ持てないので、取得済みなら代替金（旧ラストワンの売値と同額）を渡す。経過措置分に代替金は出さない。
- * 限定台くじの台は現行の装備ラストワンのまま（スキン化は未決定）。 */
+ * 限定台くじは、従来の紅玉ストレートに台の外観「漆夜」を添える。 */
 function grantLastOne(g, box, price) {
   const lo = box.lastOne;
   if (!lo || box.lastOneGranted) return [];
@@ -140,7 +220,10 @@ function grantLastOne(g, box, price) {
     claimAnySkin(state, lo.skinId);
     return [{ ...lo }];
   }
-  const extras = [withDupe(lo, grant(lo, price))];
+  // 旧所持者の判定があるため、機材を所持品へ追加する前に外観を記録する。
+  const skin = lo.equipId === "ruby_straight" && claimAnySkin(state, "shitsuya");
+  const award = skin ? { ...lo, rigSkin: skin.id } : lo;
+  const extras = [withDupe(award, grant(lo, price))];
   const current = DB.kuji.grades[g.id]?.lastOne;
   if (current?.type === "skin" && claimAnySkin(state, current.skinId)) extras.push({ ...current });
   return extras;
@@ -200,8 +283,11 @@ function shortPrizes(list, rest) {
     return [{ key: "sets", name: `${set.length}種セット 各${set[0].grams}g`, out: list.every(({ i }) => !rest[i]) }];
   }
   // 同じ量の葉（1種ずつ）は「お試しの葉 5g」（10g以下）か「各種フレーバー 50g」のように量で1つにまとめる（GCH28: 高いくじほど量が多い）
-  const kind = ({ p }) => p.type === "flavor" && p.flavorId ? `leaf:${p.grams ?? 50}` : p.type === "equip" ? "equip" : "";
-  const label = (k) => k === "equip" ? "各種機材" : Number(k.slice(5)) <= 10 ? `お試しの葉 ${k.slice(5)}g` : `各種フレーバー ${k.slice(5)}g`;
+  const kind = ({ p }) => p.type === "skin" ? (isSkinSet(p) ? "set" : "single")
+    : p.type === "coal" ? "coal"
+    : p.type === "flavor" && p.flavorId ? `leaf:${p.grams ?? 50}` : p.type === "equip" ? "equip" : "";
+  const labels = { equip: "各種機材", set: "スキンセット", single: "単品スキン", coal: "炭" };
+  const label = (k) => labels[k] || (Number(k.slice(5)) <= 10 ? `お試しの葉 ${k.slice(5)}g` : `各種フレーバー ${k.slice(5)}g`);
   const groups = [];
   for (const item of list) {
     const k = kind(item), many = k && list.filter((x) => kind(x) === k).length > 1;
@@ -247,13 +333,20 @@ function showLineup(g, box, initial) {
     SE.select();
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(ranks[i] === rank)));
     catalog.className = sheet ? `rs-blk rs-col s-kuji-catalog s-rank-${rank}` : `kuji-catalog rank-${rank}`;
-    const list = rankItems(box, rank).sort((a, b) => Number(!!b.kind) - Number(!!a.kind));
+    // A賞は4組のセットのすぐ下で、ハガルの容量や特性を見比べられるようにまとめる。
+    const priority = ({ p, gear, kind }) => isSkinSet(p) ? 3 : gear?.type === "bowl" ? 2
+      : Number(!!kind || p.type === "skin" || p.type === "coal");
+    const list = rankItems(box, rank).sort((a, b) => priority(b) - priority(a));
     const items = list.map(({ p, i, gear, kind }) => {
+      const skinInfo = p.type === "skin" && skinPrizeStatus(p, rest[i]);
       const coal = isCoal(p.equipId);
       const price = gear && forSale(gear, state.chapter) && gear.buy_price > 0
         ? `${coal ? "1箱" : "定価"} ${yen2(gear.buy_price)}` : flavorValueText(p);
       const each = p.flavors?.length && p.flavors.every(f => f.grams === p.flavors[0].grams) && p.name.includes(`各${p.flavors[0].grams}g`);
-      const contents = gear ? equipmentUse(gear).use
+      const finish = RIG_SKINS[gear?.id];
+      const backdrop = finish?.finish && rigBackdropName(gear.id);
+      const contents = finish?.finish ? `${rigStageName(gear.id)} ＋ ${gear.kuji_only ? "限定" : ""}スキン「${finish.name}」`
+        : gear ? equipmentUse(gear).use
         : p.flavors?.map(({ id, grams }) => {
           const name = (DB.flavorById[id]?.name || id).replace(/^アルファーヘブン /, "AH ");
           return each ? name : `${name} ${grams}g`;
@@ -264,13 +357,17 @@ function showLineup(g, box, initial) {
         el("span.kuji-lineup-art", [prizeArt(p, 96, sheet)]),
         el("div.kuji-catalog-copy", [
           el(sheet ? "span.kuji-catalog-name" : "b.kuji-catalog-name", { text: p.name }),
+          p.type === "skin" ? el("small.kuji-catalog-contents", { text: isSkinSet(p) ? skinSetDescription(p) : p.desc }) : null,
+          p.type === "coal" ? el("small.kuji-catalog-contents", { text: p.desc }) : null,
           contents ? el("small.kuji-catalog-contents", { text: contents }) : null,
+          backdrop ? el("small.kuji-catalog-contents", { text: `撮影背景「${backdrop}」${ownsSkin(state, gear.id) ? "解放済み" : ""}` }) : null,
           el("div.kuji-catalog-meta", [
             kind ? el("span.kuji-catalog-kind", { text: kind }) : null,
             price ? el("span.kuji-catalog-price", { text: price }) : null,
             el("span.kuji-catalog-left", { text: `残り ${rest[i]}/${p.count}` }),
           ]),
           p.bonusTickets ? el("span.kuji-catalog-owned", { text: `くじ券${p.bonusTickets}枚付き` }) : null,
+          skinInfo ? el("span.kuji-catalog-owned", { text: skinInfo }) : null,
           owned ? el("span.kuji-catalog-owned", { text: cash ? `所持済み・当選で${yen2(cash)}` : "所持済み" }) : null,
         ]),
       ]);
@@ -286,32 +383,32 @@ function showLineup(g, box, initial) {
         ]),
       ]));
     }
-    const skins = rank === "A" ? g.aSkins : rank === "B" ? g.bMouthpieces : null;
+    const skins = rank === "A" && usesLegacyABonus(box) && g.aSkins;
     if (skins?.length) {
-      const tips = rank === "B";
-      const next = tips ? nextMouthpiece(state, g) : nextToolSkin(state, g);
-      items.unshift(el(tips ? "div.kuji-mouthpieces" : "div.kuji-skins", [
-        el("b", { text: tips ? "B賞限定　マウスピースの着せ替え" : "A賞限定　ホースとトングのスキン" }),
-        ...skins.map((id, i) => {
-          const skin = tips ? MOUTHPIECES[id] : TOOL_SKINS[id];
+      const tools = skins.every(id => RIG_SKINS[id]) ? "ホースとトング、台" : "ホースとトング";
+      const next = nextToolSkin(state, g);
+      items.unshift(el("div.kuji-skins", [
+        el("b", { text: `A賞特典　${tools}のスキン` }),
+        ...skins.map(id => {
+          const skin = TOOL_SKINS[id];
           const received = ownsSkin(state, id);
+          const backdrop = rigBackdropName(id);
           return el(`div.kuji-skin${received ? ".is-claimed" : skin === next ? ".is-next" : ""}`, [
-            tips ? el("img.kuji-mouthpiece-art", { src: skin.image, alt: "" }) : el("span.kuji-skin-art", { html: hosePreview(skin) }),
+            el("span.kuji-skin-art", { html: hosePreview(skin) }),
             el("div.kuji-skin-copy", [
               el("b", { text: skin.name }),
-              el("small", { text: received ? "受取済み" : skin === next ? `次の${rank}賞` : `${rank}賞${i + 1}回目` }),
+              el("small", { text: received ? "受取済み" : skin === next ? `次の${rank}賞` : "未所持" }),
             ]),
+            backdrop ? el("small.kuji-skin-backdrop", { text: `撮影背景「${backdrop}」` }) : null,
           ]);
         }),
       ]));
     }
     const bonus = rank === "B" && firstBOffer(g);
     if (bonus) {
-      const status = bonus.received ? "受け取り済み" : [
-        bonus.fire && `火種 ×${bonus.fire}`, bonus.xp && `基本経験値 ${bonus.xp}`,
-      ].filter(Boolean).join("　") || "育成上限に到達";
+      const status = bonus.received ? "受け取り済み" : bonus.xp ? `基本経験値 ${bonus.xp}` : "レベル上限に到達";
       items.unshift(el(`div.kuji-first-b${bonus.received ? ".is-claimed" : ""}`, [
-        el("img.kuji-fire", { src: "img/ui/growth_board/hidane_any.webp", alt: "" }),
+        el("small", { text: "EXP" }),
         el("b", { text: "初回特典" }), el("span", { text: status }),
       ]));
     }
@@ -329,12 +426,25 @@ function lineupCard(g, box, rank, list, rest, names, header) {
   const pool = available.length ? available : list;
   const gear = pool.filter(item => item.kind);
   const set = pool[0].p.flavors;
-  const samples = gear.length ? gear.slice(0, 2) : pool.slice(0, set ? 1 : 3);
+  const skins = pool.filter(({ p }) => p.type === "skin");
+  const leaves = pool.filter(({ p }) => p.flavorId);
+  const coal = pool.filter(({ p }) => p.type === "coal");
+  const equipment = pool.filter(({ p }) => p.equipId);
+  const bowl = equipment.find(item => item.gear?.type === "bowl");
+  const samples = skins.length ? [skins[0], bowl || equipment[0] || leaves[0] || coal[0] || skins[1]].filter(Boolean)
+    : gear.length ? gear.slice(0, 2) : pool.slice(0, set ? 1 : 3);
   const groups = available.length ? names.filter(n => !n.out) : names;
   const first = groups[0].name;
   // 表紙は2行。詰め合わせの内訳、機材の正式名などは明細で読む。
   const grams = groups.length === 1 && groups[0].key.startsWith("leaf:") ? pool[0].p.grams ?? 50 : 0;
-  const label = groups[0].key === "sets" ? `${set.length}種セット\n各${set[0].grams}g・${pool.length}通り`
+  const countBalls = items => items.reduce((n, { i, p }) => n + (available.length ? rest[i] : p.count), 0);
+  const skinCount = countBalls(skins);
+  const label = rank === "A" && skins.length ? (equipment.length
+    ? `機材${countBalls(equipment)}玉\nスキン${skinCount}組` : `スキンセット\n残り${skinCount}組`)
+    : coal.length ? [skins.length && `スキン${skinCount}玉`, [leaves.length && `葉${leaves[0].p.grams}g`, `炭${countBalls(coal)}玉`].filter(Boolean).join("・")].filter(Boolean).join("\n")
+    : skins.length && leaves.length ? `スキン${skinCount}玉\n葉${leaves.length}種・${leaves[0].p.grams}g`
+    : skins.length ? `単品スキン\n残り${skinCount}玉`
+    : groups[0].key === "sets" ? `${set.length}種セット\n各${set[0].grams}g・${pool.length}通り`
     : grams ? `${pool.length > 1 ? pool.length + "種から1つ" : "残り1種"}\n${grams <= 10 ? "お試し" : ""}${grams}g`
     : gear.length && pool.length > 1 ? [...new Set(gear.map(item => item.kind))].join("・") + (gear.length < pool.length ? "\nほか" : "")
     : groups.length === 1 ? first
@@ -342,20 +452,14 @@ function lineupCard(g, box, rank, list, rest, names, header) {
     .replace(/（(\d+g)）$/, "\n$1")
     : samples[0].p.type === "stand" ? "シーシャ台・機材"
     : `${first.replace(/（.*$/, "")} ほか`;
-  const skin = rank === "A" && available.length && nextToolSkin(state, g);
-  const tip = rank === "B" && available.length && nextMouthpiece(state, g);
+  const skin = rank === "A" && usesLegacyABonus(box) && available.length && nextToolSkin(state, g);
   const art = p => prizeArt(p, 72, portraitMotion() && portraitOnly());
   return el("button.kuji-lineup", {
     dataset: { test: `kuji-${g.id}-lineup-${rank}` },
     onclick: () => showLineup(g, box, rank),
   }, [
     ...header,
-    el("span.kuji-lineup-art", tip ? [
-      art(samples[0].p),
-      el("span.kuji-mouthpiece-offer", { "aria-label": `マウスピース「${tip.name}」付き` }, [
-        "＋", el("img.kuji-mouthpiece-art", { src: tip.image, alt: "" }),
-      ]),
-    ] : samples.map(({ p }) => art(p))),
+    el("span.kuji-lineup-art", samples.map(({ p }) => art(p))),
     skin ? el("span.kuji-prize-names", [
       "機材ほか",
       el("span.kuji-skin-offer", { text: "スキン付き", style: { "--tone": skin.base } }),
@@ -501,7 +605,11 @@ function openKujiGuide({ g, box }) {
   ];
   if (g.limited) {
     const stands = box.prizes.filter(p => p.rank === "S").map(p => p.name);
-    lines.push(paragraph(`S賞（くじ限定の台。店では売っていない）: ${stands.join("・")}`));
+    lines.push(paragraph(`S賞はⅢ型の特注台と限定スキンのセット。仕上げは${stands.join("・")}の3種類。`));
+  }
+  if (box.prizes.some(p => p.type === "stand")) {
+    lines.push(paragraph("第1章の大会公式台がⅠ型。Ⅱ型は吸い出しと水入れのどちらかに特化し、Ⅲ型は両方を助ける。手に入れた型から自由に選べる。"));
+    lines.push(paragraph("台が当たると、その外観も手に入る。持ち物の「着せ替え」で好きな台にスキンを付けよう。性能は本体で決まる。"));
   }
   if (g.extraB?.length) lines.push(paragraph(`最後の1玉を引くと、${DB.kuji.meta.refillDays}日後に新しい箱が届く。B賞の一部はそのたびに入れ替わる。`));
   const ramune = RAMUNE[g.firstSRamune];
@@ -509,15 +617,24 @@ function openKujiGuide({ g, box }) {
     const target = g.limited ? "限定台3種のうち、最初の1台" : "この店で初めて引いたS賞";
     lines.push(paragraph(`${target}に「${ramune.name}」が1個付く。箱が補充されても、周回しても一度だけ。`));
   }
-  if (g.aSkins?.length) {
+  const sets = box.prizes.filter(isSkinSet);
+  if (sets.length) {
+    lines.push(paragraph(`A賞はハガルなどの機材かスキンセットのどちらか1点。セットは${sets.map(p => p.name).join("、")}。一部を持っていれば残りが手に入り、すべて所持済みならフラット炭${sets[0].dupeCoal}個に替わる。`));
+  } else if (usesLegacyABonus(box) && g.aSkins?.length) {
     const names = g.aSkins.map(id => `「${TOOL_SKINS[id].name}」`).join("、");
-    lines.push(paragraph(`このくじでA賞を引くと、${names}の順に限定色が1色ずつもらえる。各色一度だけ。持ち物の「シーシャ用品」でホースとトングを別々に着せ替えられる。性能は変わらない。`));
+    const tools = g.aSkins.every(id => RIG_SKINS[id]) ? "ホースとトング、台の外観" : "ホースとトング";
+    lines.push(paragraph(`このくじでA賞を引くと、${names}の順に限定色が1色ずつもらえる。各色一度だけ。持ち物の「シーシャ用品」で${tools}を別々に着せ替えられる。性能は変わらない。`));
   }
-  if (g.bMouthpieces?.length) {
-    lines.push(paragraph(`このくじでB賞を引くたびに、景品と一緒にマウスピースが1つもらえる。全${g.bMouthpieces.length}種類、各1回まで。持ち物の「シーシャ用品」で見た目だけを変えられる。`));
+  if (box.prizes.some(p => rigBackdropName(p.equipId)) || g.aSkins?.some(rigBackdropName)) {
+    lines.push(paragraph("台のスキンを手に入れると、専用の撮影背景も使える。持ち物の「シーシャ用品」から「マイシーシャ」を開いて、好きな台と組み合わせよう。"));
+  }
+  const skinPrize = box.prizes.find(p => p.rank === "C" && p.type === "skin");
+  if (skinPrize) {
+    lines.push(paragraph(`C賞はフレーバー、炭の小分け、マウスピース・ホース・トングの単品スキン。持っているスキンが当たったら、代わりにフラット炭が${skinPrize.dupeCoal}個もらえる。`));
   }
   if (box.lastOne?.type === "skin") lines.push(paragraph(`最後の1玉を引くと、ラストワン賞の限定スキンがもらえる。もう持っている時は、代替金${yen2(box.lastOne.sell || 0)}に替わる。`));
-  if (firstBOffer(g)) lines.push(paragraph("この店で初めてB賞を引くと、火種1つと基本経験値20がもらえる。補充や周回をまたいでも、各店で一度だけ。"));
+  const firstB = firstBOffer(g);
+  if (firstB?.xp) lines.push(paragraph(`この店で初めてB賞を引くと、基本経験値${firstB.xp}がもらえる。補充や周回をまたいでも、各店で一度だけ。`));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
   for (const rank of RANKS.slice(1)) {
     const names = box.prizes.filter(p => p.rank === rank)
@@ -664,7 +781,8 @@ function takeTicket(g, box, pay = "money") {
     if (spendableMoney(state) < price) return;
     addMoney(-price);
   }
-  const prize = box.prizes[box.order[box.drawn]];
+  const ticket = box.prizes[box.order[box.drawn]];
+  const prize = isSkinSet(ticket) ? { ...ticket, desc: skinSetDescription(ticket) } : ticket;
   box.drawn += 1;
   const last = box.drawn >= box.order.length;
   if (last) {
@@ -672,10 +790,13 @@ function takeTicket(g, box, pay = "money") {
     box.emptyCycle = state.cycle ?? 1;
   }
   // 箱の控えには触らず、実際に受け取れた券の枚数だけ結果の札にも渡す。
+  // 台の外観は売却・周回後も残る。現物が所持品に入る前に初回かどうかを確かめる。
+  const newFinish = prize.type === "stand" && prize.equipId && !ownsSkin(state, prize.equipId);
   const item = withDupe(prize, grant(prize, price));
   let shown = prize.bonusTickets
     ? { ...item, bonusReceived: grantKujiTickets(prize.bonusTickets, "kuji_bonus") }
     : item;
+  if (newFinish) shown = { ...shown, rigSkin: prize.equipId };
   // 初回特典は台の所持とは別に記録する。限定台は3種類のうち最初の1台だけ。
   const ramune = prize.rank === "S" && RAMUNE[g.firstSRamune];
   if (ramune && !state.flags._kuji_s_ramune?.[g.id]) {
@@ -683,14 +804,12 @@ function takeTicket(g, box, pay = "money") {
     (state.flags._kuji_s_ramune ??= {})[g.id] = true;
     shown = { ...shown, firstSRamune: ramune.id };
   }
-  const skin = prize.rank === "A" && nextToolSkin(state, g);
+  const skin = prize.rank === "A" && usesLegacyABonus(box) && nextToolSkin(state, g);
   if (skin && claimSkin(state, skin.id)) shown = { ...shown, aSkin: skin.id };
-  const tip = prize.rank === "B" && nextMouthpiece(state, g);
-  if (tip && claimSkin(state, tip.id)) shown = { ...shown, bMouthpiece: tip.id };
   const extras = last && box.lastOne ? grantLastOne(g, box, price) : [];
   if (last) {
     const gift = settleGrowth()?.claimed.find(({ grade }) => grade === g.id);
-    if (gift && extras.length) extras[0] = { ...extras[0], hidane: gift.parts };
+    if (gift?.xp && extras.length) extras[0] = { ...extras[0], lastOneXp: gift.xp };
   }
   // 経験値の精算でもラストワン賞を拾うため、最後の玉なら先にそちらを確定する。
   const firstB = prize.rank === "B" && !g.limited && claimFirstB(g);

@@ -36,10 +36,6 @@
 }
 .ap-active[data-result] .ap-sky { display: none; }
 .ap-active .vtc-pull-smoke canvas { filter: blur(calc(.45 * var(--u))); opacity: .8; }
-.ap-active:not([data-result]) .vtc-count {
-  top: calc(var(--ap-inset) + 12 * var(--u)); left: 0; width: calc(12 * var(--u));
-  height: calc(6 * var(--u)); font-size: calc(5.2 * var(--u)); transform-origin: center;
-}
 .ap-active:not([data-result]) .vtc-thermo {
   top: calc(var(--ap-inset) + 9.6 * var(--u));
   --th-room: calc(var(--ap-space) - var(--cp) - 8.9 * var(--u));

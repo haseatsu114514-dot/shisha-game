@@ -1,4 +1,5 @@
-// 経験値ゲージ → 寝る前のレベルアップ → 火種の印を実DOMで確かめる（GROWTH_BOARD の裏。?growth=1 で有効）。
+// 本編のレベル習得と保存を確認する。盤自体の回帰検査だけ旧仕様を指定。
+import { useLegacyBoard } from "./legacy-board.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, baseURL, assertFits } from "./support.mjs";
@@ -47,10 +48,10 @@ await suite("growth-levelup", async (runCheck) => {
     // 止めて見せるレベルアップは出さない（SBD108・SBD122）。古いセーブのレベルにしていない分は、章の入口の夜に上がって保存される
     await page.locator(t("ch5-scene")).waitFor({timeout:30000});assert.equal(await page.locator(BLOCKING).count(),0);
     assert.deepEqual(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem(entryFiveCore.SAVE_KEY));return{chapter:s.chapter,day:s.day,level:s.growth.level,fire:s.growth.hidane.any,xp:s.growth.xp};}),
-      {chapter:5,day:61,level:2,fire:2,xp:260});
+      {chapter:5,day:61,level:2,fire:0,xp:260});
     await page.evaluate(async()=>{if(!entryFiveCore.loadFromSlot(entryFiveCore.SAVE_KEY))throw new Error("entry autosave");void (await import("./js/chapters/ch5.js")).resumeChapterFive();});
     await page.locator(t("ch5-scene")).waitFor();assert.equal(await page.locator(BLOCKING).count(),0);
-    assert.deepEqual(await page.evaluate(()=>({xp:entryFiveCore.state.growth.xp,fire:entryFiveCore.state.growth.hidane.any})),{xp:260,fire:2});
+    assert.deepEqual(await page.evaluate(()=>({xp:entryFiveCore.state.growth.xp,fire:entryFiveCore.state.growth.hidane.any})),{xp:260,fire:0});
   });
   await check("chapter-five-finale-settles-and-Kannon-stays-free",async(page)=>{
     await setupDaily(page);await page.emulateMedia({reducedMotion:"reduce"});
@@ -73,7 +74,7 @@ await suite("growth-levelup", async (runCheck) => {
       (await import("./js/vn/engine.js")).vnTest.turbo=true;
       void (await import("./js/chapters/ch5.js")).resumeChapterFive();
     });
-    // 章クリアの経験値はその場でレベルと火種になる（止めて見せる画面は無い）。観音堂で振り返ると、そのまま盤が開く
+    // 章クリアの経験値で技と体力が伸びる。参拝は何も消費しない。
     await page.locator(t("ch5-continue")).click();
     const completed = page.locator(t("ch5-complete"));
     const finaleText = page.locator("#vn.active .vn-text");
@@ -84,21 +85,18 @@ await suite("growth-levelup", async (runCheck) => {
     await completed.waitFor();
     assert.equal(await page.locator(BLOCKING).count(),0);
     assert.deepEqual(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem(finalCore.SAVE_KEY));return{cleared:s.flags._ch5_cleared,level:s.growth.level,fire:s.growth.hidane.any,xp:s.growth.xp};}),
-      {cleared:true,level:7,fire:12,xp:1360});
+      {cleared:true,level:7,fire:0,xp:1360});
     await assertFits(page,t("ch5-reflect"));await page.locator(t("ch5-reflect")).click();
-    await page.locator(t("kannon-reflect")).waitFor();assert.equal(await page.locator(t("kannon-visit")).count(),0);
-    await page.locator(t("kannon-reflect")).click();await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor({timeout:30000});
-    assert.equal(await page.locator(BLOCKING).count(),0,"内省は 場面 → 盤。レベルアップをまとめて見せる画面は挟まない");
-    await page.locator(t("board-node-B1")).click();await page.locator(t("board-light")).click();await page.locator(t("board-decide")).click();
-    await page.locator(t("growth-board")).waitFor({state:"detached"});await page.locator(t("ch5-complete")).waitFor();
+    await page.locator(t("ch5-complete")).waitFor();
+    assert.equal(await page.locator(BLOCKING + ', [data-test="growth-board"], [data-test="kannon-reflect"]').count(),0);
     const result=await page.evaluate(async()=>{
       const s=finalCore.state;finalCore.saveToSlot("final-growth-proof");finalCore.loadFromSlot("final-growth-proof");
       return{same:s.day===finalBefore.day&&s.slot===finalBefore.slot&&s.stamina===finalBefore.stamina&&s.money===finalBefore.money
         &&JSON.stringify(s.stats)===finalBefore.stats&&JSON.stringify(s.reel)===finalBefore.reel,
-        fire:finalCore.state.growth.hidane.any,node:finalCore.state.growth.nodes.includes("B1"),xp:finalCore.state.growth.xp,
+        fire:finalCore.state.growth.hidane.any,skills:["K04","K15","M-S1"].every(id=>finalCore.state.growth.nodes.includes(id)),xp:finalCore.state.growth.xp,
         maximum:(await import("./js/core/stats.js")).maxStamina()-finalBefore.maximum,intro:finalCore.state.flags._kannon_growth_intro_done};
     });
-    assert(result.same&&result.node&&result.intro);assert.equal(result.fire,11);assert.equal(result.xp,1360);assert.equal(result.maximum,12,"B1 の最大体力 +12（近くの帯×2・1マス＋6。SBD111・SBD162）");
+    assert(result.same && result.skills);assert.equal(result.fire,0);assert.equal(result.xp,1360);assert.equal(result.maximum,12,"Lv.4で体力上限が伸びる");
     await page.evaluate(async()=>{void (await import("./js/chapters/ch5.js")).resumeChapterFive();});
     await page.locator(t("ch5-complete")).waitFor();assert.equal(await page.locator(BLOCKING).count(),0);
   });
@@ -182,7 +180,7 @@ await suite("growth-levelup", async (runCheck) => {
       return{day:s.day,slot:s.slot,stamina:s.stamina,money:s.money,level:s.growth.level,fire:s.growth.hidane.any,
         saved:saved.growth.level===s.growth.level&&saved.growth.hidane.any===s.growth.hidane.any,before:nightBefore};
     });
-    assert(settled.saved);assert.equal(settled.level,2);assert.equal(settled.fire,2);
+    assert(settled.saved);assert.equal(settled.level,2);assert.equal(settled.fire,0);
     assert.equal(settled.day,settled.before.day+1);assert.equal(settled.slot,0);
     assert.equal(settled.stamina,settled.before.stamina);assert.equal(settled.money,settled.before.money);
     assert.deepEqual(await page.evaluate(()=>nightCore.state.growth.today),{xp:0,learned:{},gifts:[]},"今日の覚えは夜に空にする（ためておく報告は無い）");
@@ -192,10 +190,11 @@ await suite("growth-levelup", async (runCheck) => {
       window.tokyoNight=(await import("./js/chapters/ch3.js")).resumeChapterThree();
     });
     await page.locator(t("ch3-intro-free")).waitFor();
-    assert.deepEqual(await page.evaluate(()=>({level:nightCore.state.growth.level,fire:nightCore.state.growth.hidane.any})),{level:2,fire:2});
+    assert.deepEqual(await page.evaluate(()=>({level:nightCore.state.growth.level,fire:nightCore.state.growth.hidane.any})),{level:2,fire:0});
     assert.equal(await page.locator(BLOCKING).count(),0);
   });
   await check("minto-sales-through-real-shift",async(page)=>{
+    await useLegacyBoard(page); // 旧根性100の軽減と、みんとのマスの有無を比較する。
     await setupDaily(page);await page.emulateMedia({reducedMotion:"reduce"});
     await page.evaluate(async()=>{
       window.mintoCore=await import("./js/core/state.js");window.mintoGrowth=await import("./js/core/growth.js");
@@ -313,6 +312,7 @@ await suite("growth-levelup", async (runCheck) => {
     assert.deepEqual(await page.evaluate(()=>[partyCore.state.day,partyCore.state.slot]),[44,0]);
   },{viewport:{width:591,height:1280}});
   await check("LOAD-during-deep-pull-keeps-new-owner",async(page)=>{
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async()=>{
       window.ownerCore=await import("./js/core/state.js");const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);
@@ -355,6 +355,7 @@ await suite("growth-levelup", async (runCheck) => {
   },{viewport:{width:591,height:1280}});
 
   await check("learned-pull-options-and-omen-fit",async(page)=>{
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async()=>{
       const growth=await import("./js/core/growth.js"),{NODES}=await import("./js/core/growth-board-layout.js");growth.setGrowthPreview(true);
@@ -408,6 +409,7 @@ await suite("growth-levelup", async (runCheck) => {
   },{viewport:{width:390,height:844}});
 
   await check("K20-stat-replacement-keeps-save-and-fire",async(page)=>{
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async()=>{
       const core=await import("./js/core/state.js"),growth=await import("./js/core/growth.js"),b=await import("./js/core/growth-board.js");
@@ -427,6 +429,7 @@ await suite("growth-levelup", async (runCheck) => {
   },{viewport:{width:591,height:1280}});
 
   await check("tournament-insurance-only-once",async(page)=>{
+    await useLegacyBoard(page);
     await setupDaily(page);
     for(const enabled of [false,true]){
       await page.evaluate(async(enabled)=>{
@@ -455,9 +458,11 @@ await suite("growth-levelup", async (runCheck) => {
       window.singleCs=session.newSession("rehearsal");singleCs.practiceKind="midcheck";session.openBench(singleCs);
       window.singleRun=(await import("./js/craft/steps.js")).stepMix(singleCs);
     });
-    await page.locator(t("mix-single-style")).click();await assertFits(page,t("mix-single-style"));
+    await page.locator(t("mix-plus-double_apple")).waitFor();
+    assert.equal(await page.locator(t("mix-single-style")).count(),0,"単体でも選択ボタンは増えない");
     for(let i=0;i<11;i++)await page.locator(t("mix-plus-double_apple")).click();
-    await page.locator(t("mix-plus-mint")).click();assert.equal(await page.locator(t("mix-ok")).isDisabled(),true);
+    await page.locator(t("mix-plus-mint")).click();
+    assert.equal(await page.locator(t("mix-ok")).isEnabled(),true,"単体からミックスへそのまま変更できる");
     await page.locator(t("mix-minus-mint")).click();await page.locator(t("mix-plus-double_apple")).click();assert.equal(await page.locator(t("mix-ok")).isEnabled(),true);
     await page.locator(t("mix-ok")).click();
     const result=await page.evaluate(async()=>{await singleRun;return {mix:singleCs.mix,score:singleCs.mixInfo.score,style:singleCs.singleStyle};});
@@ -488,13 +493,14 @@ await suite("growth-levelup", async (runCheck) => {
     assert.deepEqual(result,{score:88.5,base:86.5,criticals:1,accuracy:85,bonus:2});
     assert.deepEqual(await page.evaluate(async()=>(await import("./js/craft/score.js")).bonusOf(phaseCs).notes),
       ["キルショット +0.1","紅炎 +0.4"],"手動の会心もEXCELLENT一個分。GOODには加点しない");
-    assert.match(await page.locator(t("step-summary")).innerText(),/総合　キルショット \+0\.1・紅炎 \+0\.4/);
+    assert.match(await page.locator(t("step-summary")).innerText(),/キルショット・紅炎で総合評価が少し上昇/);
     await assertFits(page,t("judge-reception"));await page.locator(t("judge-reception")).click();
     await page.locator("#modal.show").waitFor();assert.match(await page.locator(".modal-body").innerText(),/炭焼き.*博士|炭焼き.*ケムリ/);
     await page.locator(".modal-actions button").click();await page.locator(t("step-next")).click();await page.evaluate(async()=>await phaseRun);
   },{viewport:{width:591,height:1280}});
 
   await check("zero-steam-and-deep-pull-lesson",async(page)=>{
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async()=>{
       // 晴れの日の上昇量を測る。雨の熱の入り方を抽選で混ぜない。
@@ -730,7 +736,8 @@ await suite("growth-levelup", async (runCheck) => {
   });
 
   await check("fire-keeper-tong-coals", async (page) => {
-    // #2213: 交換では炭焼きを挟まず、焼いておいた炭をトングで持ってくる。K11 はその焼け具合を1段よくする（案1）。
+    await useLegacyBoard(page);
+    // 旧盤 #2213: 交換では炭焼きを挟まず、焼いておいた炭をトングで持ってくる。K11 はその焼け具合を1段よくする（案1）。
     await setupDaily(page);
     await page.evaluate(async()=>{
       window.skillCore=await import("./js/core/state.js");window.skillGrowth=await import("./js/core/growth.js");
@@ -862,6 +869,7 @@ await suite("growth-levelup", async (runCheck) => {
     ["portrait", { viewport: { width: 591, height: 1280 } }],
   ]) {
     await check(`${label}-reflection-entry`, async (page) => {
+      await useLegacyBoard(page);
       const tap = async (sel) => {
         const node = page.locator(sel).first();
         await node.scrollIntoViewIfNeeded();
@@ -977,6 +985,7 @@ await suite("growth-levelup", async (runCheck) => {
     ["portrait", { viewport: { width: 591, height: 1280 } }], // スマホ縦は横向きの案内になるため窓の縦長で見る
   ]) {
     await check(`${label}-gauge-chip-night`, async (page) => {
+      await useLegacyBoard(page);
       const tap = (sel) => !options.hasTouch ? page.locator(sel).click() : page.locator(sel).tap();
       await setupDaily(page);
       const exp = page.locator(t("hud-exp"));
@@ -1054,6 +1063,7 @@ await suite("growth-levelup", async (runCheck) => {
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
   ]) {
     await check(`${label}-board-from-levelup`, async (page) => {
+      await useLegacyBoard(page);
       const tap = (sel) => !options.hasTouch ? page.locator(sel).click() : page.locator(sel).tap();
       await setupDaily(page);
       // レベルが上がったその場で火種は手持ちに入る（SBD108・SBD122）。閲覧用の入口から開く
@@ -1089,8 +1099,14 @@ await suite("growth-levelup", async (runCheck) => {
       await board.waitFor();
       assert.equal(await board.getAttribute("data-mode"), "light");
       assert.match(await page.locator(t("board-place")).innerText(), /観音堂で内省/);
-      await tap(t(`board-node-${ids.first}`)); await tap(t(`board-node-${ids.first}`));
-      await tap(t(`board-node-${ids.far}`)); await tap(t(`board-node-${ids.far}`));
+      // 開いた時（0.32秒後）と灯した時の光が消えてから押す。端の光は盤を動かせる範囲を広げていて、消えた時に盤が戻る。その瞬間に押すと、隣のマスに当たる
+      const calm = () => page.waitForFunction(() => !document.querySelector(".gb-fx > *, .gfx-fly, .gfx-pop"));
+      await page.waitForTimeout(400); await calm();
+      for (const id of [ids.first, ids.far]) {
+        const node = t(`board-node-${id}`);
+        await tap(node); await tap(node);
+        await page.locator(`${node}.ignite-hit`).waitFor(); await calm();
+      }
       const pend = await page.evaluate(() => __remake.state.growth.nodes.length);
       assert.equal(pend, 2, "道を1マスずつ灯す");
       assert.equal(await page.locator('[data-status="pending"]').count(), 0, "仮置きは無い");
@@ -1110,6 +1126,7 @@ await suite("growth-levelup", async (runCheck) => {
 
   // 大会前夜の内省（SPEC 2.8・#1690）: 火種が残っていれば一度だけ、場面のあと灯せる盤が開く
   await check("eve-reflection-once", async (page) => {
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async () => {
       (await import("./js/vn/engine.js")).vnTest.turbo = true;
@@ -1128,6 +1145,7 @@ await suite("growth-levelup", async (runCheck) => {
 
   // 盤は章で閉じない（SBD159・2026-12-04）: 第1章でも章の鍵のマスは無く、章が進んでも「結界が解けた」は出さない。ご褒美だけの夜は短い帯（SBD39・40）
   await check("chapter-seal-and-gifts", async (page) => {
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async () => { (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 2; void (await import("./js/core/growth.js")).openGrowthBoard(); });
     const board = page.locator(t("growth-board"));
@@ -1170,6 +1188,7 @@ await suite("growth-levelup", async (runCheck) => {
   // 人のマス（SBD163）: 盤で灯したその場で身につき、機能が開く。好感度0のスミさんでも同じ。相談の会話は出さず、時間・体力は動かさない
   for (const id of ["M-S1"]) {
     await check(`sumi-${id}-lit-learns-at-once`, async (page) => {
+      await useLegacyBoard(page);
       await setupDaily(page);
       const result = await page.evaluate(async (id) => {
         const core = await import("./js/core/state.js");
@@ -1198,6 +1217,7 @@ await suite("growth-levelup", async (runCheck) => {
   }
   // 章末の「この章で伸びたもの」（SBD97）: 盤モードは才能・感覚・理論の三角。章のはじめの盤が淡い面、灯した分だけ明るい面が広がる
   await check("chapter-end-board-chart", async (page) => {
+    await useLegacyBoard(page);
     await setupDaily(page);
     const result = await page.evaluate(async () => {
       const g = (await import("./js/core/growth.js")).ensureGrowth();
@@ -1228,6 +1248,7 @@ await suite("growth-levelup", async (runCheck) => {
   });
   // 大会前夜の内省の場所は今いる地域で決まる（地元＝観音堂、東京＝池の弁天堂（id は tokyo_shrine のまま）、柚ヶ谷＝宿の窓辺）
   await check("eve-place-by-region", async (page) => {
+    await useLegacyBoard(page);
     await setupDaily(page);
     const places = await page.evaluate(async () => {
       const { evePlaceFor } = await import("./js/daily/calendar.js");
@@ -1238,6 +1259,7 @@ await suite("growth-levelup", async (runCheck) => {
   // ドバイのモスク（SPEC 2.8・SBD97）: 第4章のドバイの地図（日常ループ・版2）の「風の回廊モスク」から見学して振り返ると、
   // 灯せる盤が開く。時間・体力・お金は使わない
   await check("dubai-mosque-lights-board", async (page) => {
+    await useLegacyBoard(page);
     page.setDefaultTimeout(30000);
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"), progress = await import("./js/chapters/ch4-progress.js");
@@ -1257,7 +1279,7 @@ await suite("growth-levelup", async (runCheck) => {
       (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 3;
       core.save();
     });
-    await page.reload(); await page.locator(t("title-continue")).click();
+    await page.reload(); await useLegacyBoard(page); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
 
     // 到着と宿の場面を送り、ドバイの地図まで（この検査は成長の操作を自分で行う）
@@ -1290,6 +1312,7 @@ await suite("growth-levelup", async (runCheck) => {
   // 第5章で東京・ドバイに泊まっている間も、池の弁天堂（IR26）・風の回廊モスクで盤を開ける（SBD97。2026-11-02）。
   // 灯せる火種がある時だけ地図に出て、灯しても時間・体力・お金は変わらない。火種を使い切ると地図から消える。
   await check("chapter-five-tokyo-shrine-and-dubai-mosque", async (page) => {
+    await useLegacyBoard(page);
     page.setDefaultTimeout(30000);
     const seed = (region) => page.evaluate(async (region) => {
       const core = await import("./js/core/state.js");
@@ -1311,7 +1334,7 @@ await suite("growth-levelup", async (runCheck) => {
     }, region);
     const open = async (region, pin, place) => {
       await seed(region);
-      await page.reload(); await page.locator(t("title-continue")).click();
+      await page.reload(); await useLegacyBoard(page); await page.locator(t("title-continue")).click();
       await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
 
       await page.locator(`.map:not(.done)[data-region="${region}"] ${t(`pin-${pin}`)}`).waitFor({ timeout: 60000 });
@@ -1520,6 +1543,7 @@ await suite("growth-levelup", async (runCheck) => {
     }
   }, { viewport: { width: 1331, height: 760 } });
   await check("perk-totals-no-numbers", async (page) => {
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async () => {
       const g = (await import("./js/core/growth.js")).ensureGrowth();
@@ -1550,6 +1574,7 @@ await suite("growth-levelup", async (runCheck) => {
   }, { viewport: { width: 1331, height: 760 } });
   // 段はなくした（SBD63）: 盤の札は「n/25」（極みは SBD162 で無くした）、右のパネルは恩恵の横棒、ステータス画面は三角のグラフ
   await check("no-steps-graph", async (page) => {
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async () => {
       const g = (await import("./js/core/growth.js")).ensureGrowth();
@@ -1569,6 +1594,7 @@ await suite("growth-levelup", async (runCheck) => {
   }, { viewport: { width: 1331, height: 760 } });
   // 人のマスは灯したら身につく（SBD163）: 右のパネルは「灯して身についた」で、相談・LIME で聞く入口は無い
   await check("lesson-lit-is-learned", async (page) => {
+    await useLegacyBoard(page);
     await setupDaily(page);
     await page.evaluate(async () => {
       const g = await import("./js/core/growth.js");
@@ -1586,6 +1612,7 @@ await suite("growth-levelup", async (runCheck) => {
   for (const [label, viewport] of [["pc", { width: 1280, height: 720 }], ["touch", { width: 844, height: 390 }]]) {
     // 旧セーブの「灯したが相談がまだ」の人のマスは、次の周でも身についたまま（SBD163）。♥が0に戻っても効き、相談は出ない
     await check(`legacy-lit-lesson-cycle-${label}`, async page => {
+      await useLegacyBoard(page);
       await setupDaily(page);
       await page.emulateMedia({ reducedMotion: "reduce" });
       const consult = await page.evaluate(async () => {
@@ -1640,6 +1667,7 @@ await suite("growth-levelup", async (runCheck) => {
   });
   // 人のマスは灯したその場で身につく（SBD163）ので、シフト上がりの「スミさんに相談する」は出ない
   await check("tonari-shift-menu-has-no-lesson-consult", async page => {
+    await useLegacyBoard(page);
     await setupDaily(page);
     const lit = await page.evaluate(async () => {
       window.shiftCore = await import("./js/core/state.js");
@@ -1709,6 +1737,7 @@ await suite("growth-levelup", async (runCheck) => {
   });
   for (const [label, viewport] of [["pc", { width: 1280, height: 720 }], ["touch", { width: 844, height: 390 }]]) {
     await check(`respec-${label}-draft-restore-LOAD-and-commit`, async page => {
+      await useLegacyBoard(page);
       await setupDaily(page); await page.emulateMedia({ reducedMotion: "reduce" });
       await page.evaluate(async () => {
         window.respecCore = await import("./js/core/state.js");

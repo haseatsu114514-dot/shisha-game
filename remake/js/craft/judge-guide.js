@@ -1,6 +1,6 @@
 import { el } from "../core/util.js";
 import { storeLogo } from "../core/store-logos.js";
-import { TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "../core/judge-preferences.js";
+import { TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats, tournamentSeats } from "../core/judge-preferences.js";
 import { tournamentFinished } from "../core/story-context.js";
 import { portraitStyle } from "../core/portrait-style.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
@@ -14,13 +14,6 @@ function cardPortraitStyle() {
 const TABLET_BODY = new URL("../../img/ui/transitions/c-station-tablet/tablet.webp", import.meta.url).href;
 // 点灯の段取り（ms）。初回は消灯した画面からロゴが灯るまでを見せ、再訪は短く点ける。
 const BOOT = { first: { dark: 520, logo: 1250 }, again: { dark: 140, logo: 520 } };
-
-function tournamentSeats(chapter, state) {
-  const votes = chapter === 2 ? state?.flags?._ch2_tournament?.votes
-    : chapter === 3 ? state?.flags?._ch3_tournament?.votes : chapter === 4 ? state?.flags?._ch4?.match?.votes : null;
-  const saved = Object.keys(votes || {});
-  return saved.length ? saved : TOURNAMENT_PANELS[chapter].seats;
-}
 
 /** 消灯した表示面 → C.STATION のロゴが点灯 → 審査員一覧。表示面と同じ位置に重ね、一覧が読み込めてから退く。 */
 function bootScreen(frame, timing) {
@@ -44,14 +37,15 @@ function bootScreen(frame, timing) {
   return screen;
 }
 
-function openJudgeGuide(chapter, seats, { rules, signal, boot, focus }) {
+function openJudgeGuide(chapter, seats, { rules, signal, boot, focus, versus }) {
   if (signal?.aborted) return Promise.resolve();
   const tablet = !!rules;
   const title = tablet ? "C.STATION 店頭タブレット" : "審査員紹介";
   const source = new URL("../../judge-introduction-preview.html", import.meta.url);
-  source.search = new URLSearchParams({ chapter, seats: seats.join(","), portrait: cardPortraitStyle(),
+  source.search = versus ? "view=versus&portrait=latest" : new URLSearchParams({ chapter, seats: seats.join(","), portrait: cardPortraitStyle(),
     view: tablet ? "tablet" : "screen", ...(focus ? { focus } : {}) });
   const frame = el("iframe", { title, src: source.href });
+  if (versus) frame.judgePanel = versus; // 紹介のページが読み始める時に受け取る。
   const view = tablet ? el("div.station-tablet-device", [
     el("img", { src: TABLET_BODY, alt: "", draggable: "false" }), frame, boot ? bootScreen(frame, boot) : null,
   ]) : frame;
@@ -59,7 +53,7 @@ function openJudgeGuide(chapter, seats, { rules, signal, boot, focus }) {
   const kind = tablet ? "station-judge-tablet" : "judge-intro-screen";
   const dialog = el(`dialog.judge-guide.${kind}`, { "aria-label": title }, [
     view,
-    el("button.judge-guide-close", { type: "button", text: tablet ? "閉じる" : "続ける", onclick: close,
+    el("button.judge-guide-close", { type: "button", text: tablet || versus ? "閉じる" : "続ける", onclick: close,
       dataset: { test: `close-${kind}` } }),
   ]);
   frame.addEventListener("load", () => {
@@ -110,3 +104,6 @@ export function showJudgeIntroduction(state, id, signal) {
   const seats = tournamentSeats(chapter, state);
   return openJudgeGuide(chapter, seats, { signal, focus: seats.includes(id) ? id : null });
 }
+
+/** 水煙VSの対戦前の審査員紹介。本戦と同じ一覧とカードに、その一戦の審査員を並べる。 */
+export const showVersusJudges = panel => openJudgeGuide(null, panel.seats, { versus: panel });

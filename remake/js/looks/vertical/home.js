@@ -4,7 +4,7 @@ import { portraitOnly, sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
-import { equippedSkin } from "../../core/tool-skins.js";
+import { equippedHandleSkin, equippedSkin } from "../../core/tool-skins.js";
 import { syncRainSound } from "../../core/ui.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
 import { masteryLevel } from "../../core/flavor-mastery.js";
@@ -12,11 +12,10 @@ import { flavorColor, showMixAmount } from "../../craft/art.js";
 import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
 import { recipeKindTag } from "../../core/recipe-book.js";
-import { ownRecipeWithLeaves } from "../../core/own-recipes.js";
+import { ownRecipeWithLeaves, sameMix, soulRecipe } from "../../core/own-recipes.js";
 import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
-import { rigModelName } from "./craft/rig-model.js";
 import { mountDeskMouthpiece } from "./craft/hose.js";
 import { addHomeWindowRain, lightHomeRig } from "./home-light.js";
 import { icon } from "./frame.js";
@@ -25,10 +24,12 @@ const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><p
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 
 /**
- * 葉を詰める段の頁の切れ端: 今の葉が、名前をつけた一杯（オリジナルレシピ）と同じなら書く（無ければ ""）。
+ * 葉を詰める段の頁の切れ端: 今の葉が、名前をつけた一台（オリジナルレシピ）と同じなら書く（無ければ ""）。
  * サンプルレシピとの一致は知らせない。自分で組んでいる途中に、従う見本があるように見せないため（RCE08）。
  */
 function mixMemo(mix) {
+  const soul = soulRecipe(state, DB.flavorById);
+  if (soul && sameMix(soul.mix, mix)) return `魂の一台「${soul.name}」`;
   const own = Object.keys(mix).length > 1 && ownRecipeWithLeaves(state, mix, DB.flavorById);
   return own ? `オリジナル「${own.name}」と同じ葉` : "";
 }
@@ -141,7 +142,9 @@ export function createHomeScene(frame) {
     const finish = equippedSkin(state, "rig");
     const hose = equippedSkin(state, "hose");
     const tip = equippedSkin(state, "mouthpiece");
-    const sig = [url, finish?.id, hose?.id, tip?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
+    const handle = equippedHandleSkin(state);
+    const skin = equippedSkin(state, "rig");
+    const sig = [url, finish?.id, hose?.id, tip?.id, handle?.id, skin?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
@@ -149,8 +152,8 @@ export function createHomeScene(frame) {
     if (rig) {
       lightHomeRig(rig, false, hose, finish);
       addHomeWindowRain(rig.ownerSVGElement);
-      const name = rigModelName({ mode: "home", equip: { rig: rig.dataset.homeRig } });
-      mountDeskMouthpiece(rig.querySelector("image[data-held]"), name, tip);
+      const name = rig.dataset.rigModel;
+      mountDeskMouthpiece(rig.querySelector("image[data-held]"), name, tip, handle);
       gear = servingGear(name, { equip: state.equip });
       gearName.textContent = gear.label;
       // 切替前の画像が遅れて届いても今の装備に重ねない。
@@ -282,7 +285,7 @@ export function createHomeScene(frame) {
       const recipe = model.home.entries.find(r => `home-recipe-${r.id}` === test);
       button.classList.add("vth-recipe");
       const mix = recipe.mix;
-      button.replaceChildren(...[el("b", [label, recipe.trial ? null : el(`small.vth-recipe-kind${recipe.own ? ".own" : ""}`, { text: recipeKindTag(recipe.own) })]), el("span.vth-recipe-leaves", Object.entries(mix || {}).map(([id, grams]) =>
+      button.replaceChildren(...[el("b", [label, recipe.trial ? null : el(`small.vth-recipe-kind${recipe.own ? ".own" : ""}`, { text: recipe.soul ? "魂の一台" : recipeKindTag(recipe.own) })]), el("span.vth-recipe-leaves", Object.entries(mix || {}).map(([id, grams]) =>
         el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: recipe.trial || recipe.own ? DB.flavorById[id].short_name || DB.flavorById[id].name : leafName(id) }), el("b", `${grams}g`)]))),
       recipe?.golden ? el("small.vth-golden", { text: "黄金比" }) : null].filter(Boolean));
       return button;

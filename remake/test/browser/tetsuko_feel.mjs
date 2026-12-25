@@ -5,7 +5,7 @@
 // - ごきげんとなかよし（§12・2026-11-27）: 画面のハートは、その日のごきげん（来るたびに始めから。上がり下がりする。枠は、なかよしの段で3〜5つ）。
 //   枠がいっぱいになると「とっておき」（切り上げにはしない）。付き合ってくれる回数（丸）を使い切ると「今日はこれぐらいにしておこう。」と切り上げ、
 //   帰りの札（今日のハート → なかよしの肉球）が出る。節目なら、おみやげ。なかよし（肉球5つ）は来訪をまたいで溜まり、
-//   火種の節目（肉球3つ・5つ）に届いた確定で "tetsuko-hearts" を知らせる。
+//   経験値の節目（肉球3つ・5つ）に届いた確定で "tetsuko-hearts" を知らせる。
 // - 今日の気分は、入口の姿で分かる。ハートが3つあると撮らせてくれる。気を許した段階でハートが4つあると、膝に乗ってくる（膝ごと描いた一枚絵）。
 // - 触らずに眺めているだけでも、隣で見守ったことになる（「そっと見守る」「止める」のボタンは無い）
 // 本編の入口・確定（回復12・来訪1回）は ch3_tokyo_daily.mjs、専用テーマと基本画面の文字は tetsuko_theme.mjs が見る。
@@ -14,6 +14,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { baseURL, suite } from "./support.mjs";
+import { onlyPart } from "./part.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 // 心の声は肉球3つから、その日と回数で一つ選ぶ（tetsuko-voice.js）。文末に。は付かない。
@@ -191,6 +192,7 @@ async function leaveAndSettle(page) {
 const standard = { width: 390, height: 844 };
 const small = { width: 320, height: 568 };
 await suite("tetsuko-feel", async run => {
+  run = onlyPart(run);
   const check = (label, body, options = {}) => run(label, body, {
     pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',
     viewport: standard, hasTouch: true, isMobile: true, ...options,
@@ -907,9 +909,9 @@ await suite("tetsuko-feel", async run => {
     await card.waitFor();
     assert.equal(await screen.getAttribute("data-ended"), "leave");
     assert.deepEqual([await card.getAttribute("data-hearts"), await card.getAttribute("data-gain"), await card.getAttribute("data-level"), await card.getAttribute("data-full")], ["3", "7", "5", "true"]);
-    assert.equal(await card.getAttribute("data-embers"), "100", "Reaching five paws shows the white ember on the card");
+    assert.equal(await card.getAttribute("data-embers"), "100", "Reaching five paws shows the reward on the card");
     await get("result-ember-100").waitFor({ timeout: 10000 });
-    assert.match(await get("result-ember-100").innerText(), /火種/);
+    assert.equal(await get("result-ember-100").innerText(), "経験値");
     await page.waitForFunction(() => window.__tetsukoResult, null, { timeout: 30000 });
     const first = await page.evaluate(async () => {
       const time = await import("./js/minigames/tetsuko-time.js");

@@ -55,7 +55,7 @@ export const timerView = {
     ];
     return [...lines.map((say) => ({ target: "ctrl", say })), ...extra];
   },
-  create({ sync, presetMinutes = steamPresets() }) {
+  create({ sync, cs, presetMinutes = steamPresets() }) {
     let panel = null, sig = "", started = false, seconds = 0;
     let shownDigits = "";
     const lcd = el("output.vtc-lcd", { "aria-live": "polite", dataset: { test: "vt-timer-lcd" },
@@ -64,9 +64,11 @@ export const timerView = {
     const digitGroups = [...lcd.querySelectorAll("g")];
     const keys = {};
     for (const [id, [x, y, w, h, fs]] of Object.entries(KTIMER.keys)) {
+      // 水煙VSは押すとすぐ雑念回避へ進む。実機の「ストップ」は使わない。
+      const captions = id === "start" && cs?.practiceKind === "versus" ? ["スタート"] : KEY_TEXT[id];
       keys[id] = el(`button.vtc-kt.vtc-kt-${id}`, { type: "button", dataset: { key: id, test: `vt-timer-key-${id}` },
         style: { left: pc(x), top: pc(y), width: pc(w), height: pc(h), fontSize: `${fs}cqw` } },
-        KEY_TEXT[id].flatMap((line, i) => (i ? [el("br"), line] : [line])));
+        captions.flatMap((line, i) => (i ? [el("br"), line] : [line])));
     }
     const ktimer = el("div.vtc-ktimer", { style: { "--ar": String(KTIMER.ar[0] / KTIMER.ar[1]), aspectRatio: `${KTIMER.ar[0]} / ${KTIMER.ar[1]}` } }, [
       el("img", { src: `${ART}ui-ktimer-tall.webp`, alt: "", draggable: "false" }), lcd, ...Object.values(keys),

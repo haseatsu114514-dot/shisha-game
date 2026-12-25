@@ -442,10 +442,10 @@ await suite("craft-materials", async check => {
   for (const [device, touch, options] of [["pc", false, {}], ["touch", true,
     { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`demo-decode-error-${device}`, async page => {
-      // Hold the invalid response until keyboard focus is on the native video controls.
-      const { promise: waitForError, resolve: releaseError } = Promise.withResolvers();
+      // Hold each invalid response until the keyboard checks reach the point where the video fails.
+      let videoError = Promise.withResolvers();
       await page.route("**/media/demo-pull.mp4", async route => {
-        await waitForError;
+        await videoError.promise;
         await route.fulfill({ contentType: "video/mp4", body: "invalid video fixture" });
       });
       await setupPullDemo(page);
@@ -460,7 +460,7 @@ await suite("craft-materials", async check => {
         await page.keyboard.press("Tab");
         assert.equal(await video.evaluate(node => node === document.activeElement), true);
       } finally {
-        releaseError();
+        videoError.resolve();
       }
       await page.waitForFunction(() => document.querySelector(".bench-demo-stage")?.hidden);
       const summary = sheet.locator(".bench-demo-instructions summary");
@@ -498,9 +498,18 @@ await suite("craft-materials", async check => {
       assert.equal(await page.locator(".bench-guide").evaluate(n => n.open), true);
       assert.equal(await page.locator(".bench-panel").evaluate(n => n.inert), true);
       // Reopen through the real help entry; skipping remains available after another error.
+      // ブラウザの再生ボタンは、動画が壊れると error の数ミリ秒前にフォーカスを失う。読み込み中の一周が終わってから失敗させる。
+      videoError = Promise.withResolvers();
       await click(page, ".bench-guide .bench-demo-link", touch);
       await sheet.waitFor();
-      await demoKeyboardLoop(page);
+      try {
+        await demoKeyboardLoop(page);
+      } finally {
+        videoError.resolve();
+      }
+      await page.waitForFunction(() => document.querySelector(".bench-demo-stage")?.hidden);
+      assert.equal(await sheet.evaluate(node => node.contains(document.activeElement)), true,
+        "focus stays in the demo when the reopened video fails");
       await click(page, ".bench-demo-skip", touch);
       await sheet.waitFor({ state: "detached" });
       assert.equal(await page.locator(".bench-demo-link").evaluate(n => n === document.activeElement), true);

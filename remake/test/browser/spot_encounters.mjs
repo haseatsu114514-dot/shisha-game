@@ -81,7 +81,7 @@ await suite("spot-encounters", async check => {
         rows.push({ trace: E.trace, lines: E.lines(), cost: money - E.core.state.money, grown, xp: (E.core.state.growth?.xp || 0) - xp,
           firstAffinity: E.core.state.affinity.uezono || 0 });
       }
-      return { rows, notes: Object.keys(E.core.state.flags).filter(key => /^_(note_idea|cafe_recall)_/.test(key)), board: (await import("./js/core/growth-mode.js")).growthEnabled(), unchanged: before === E.relationship(), met: E.core.state.met.uezono,
+      return { rows, notes: Object.keys(E.core.state.flags).filter(key => /^_(note_idea|cafe_recall)_/.test(key)), levelGrowth: (await import("./js/core/growth-mode.js")).growthEnabled(), unchanged: before === E.relationship(), met: E.core.state.met.uezono,
         seen: E.core.state.flags._spot_seen_cafe_uezono_break };
     });
     assert(r.unchanged && r.met && r.seen);
@@ -96,8 +96,8 @@ await suite("spot-encounters", async check => {
     for (const n of [2, 4, 6, 7]) assert(!/naru|uezono|master/.test(r.rows[n].trace[0]));
     assert(r.rows.every(row => row.cost === 800));
     // #784: 好感度の上がらない施設は、旧しくみ（?growth=0）では主な能力（喫茶はセンス）1つに2P。
-    // 心得の盤（通常プレイの既定・SBD97）では経験値になり、能力は書き換えない
-    if (r.board) for (const row of r.rows) { assert.deepEqual(row.grown, [], JSON.stringify(row)); assert(row.xp > 0, JSON.stringify(row)); }
+    // レベル制では経験値になり、能力は書き換えない
+    if (r.levelGrowth) for (const row of r.rows) { assert.deepEqual(row.grown, [], JSON.stringify(row)); assert(row.xp > 0, JSON.stringify(row)); }
     else for (const row of r.rows) assert.deepEqual(row.grown, [["sense", 2]], JSON.stringify(row));
   });
 
@@ -110,12 +110,12 @@ await suite("spot-encounters", async check => {
       return { growth: E.spots.facilityGrowth(spot), cafe: E.spots.facilityGrowth(E.spots.spotById("cafe")),
         tonari: E.spots.facilityGrowth(E.spots.spotById("tonari")),
         grown: Object.entries(E.core.state.stats).filter(([key, value]) => value > before[key]).map(([key, value]) => [key, value - before[key]]),
-        board: (await import("./js/core/growth-mode.js")).growthEnabled() };
+        levelGrowth: (await import("./js/core/growth-mode.js")).growthEnabled() };
     });
     assert.deepEqual(r.growth, { budget: 1, points: 2, primary: null });
     assert.deepEqual(r.cafe, { budget: 1, points: 2, primary: "sense" });
     assert.deepEqual(r.tonari, {});
-    assert.deepEqual(r.grown, r.board ? [] : [["guts", 2]], "旧しくみは根性に2P、心得の盤は能力を書き換えない");
+    assert.deepEqual(r.grown, r.levelGrowth ? [] : [["guts", 2]], "旧しくみは根性に2P、レベル制は旧能力を書き換えない");
   });
 
   await run("kannon-rain-defers-and-legacy-visits-do-not-fake-seen", async page => {
@@ -371,12 +371,12 @@ await suite("spot-encounters", async check => {
   });
 
   for (const [platform, options] of [["pc", {}], ["touch", touch]]) {
-    await run(`${platform}-kannon-map-opens-only-the-board-without-rewards`, async page => {
+    await run(`${platform}-kannon-map-opens-courtyard-without-rewards`, async page => {
       await setup(page);
       await page.evaluate(async () => {
         const s = E.core.state;
         (await import("./js/core/growth.js")).setGrowthPreview(true);
-        s.spotVisits = { kannon: 1 }; // 旧版で通常訪問を終えた保存でも盤へは入れる
+        s.spotVisits = { kannon: 1 }; // 旧版で通常訪問を終えた保存。今日は小話を読み終えた状態。
         s.visitedDay.kannon = s.day;
         s.flags._kannon_growth_intro_done = true;
         E.kannonState = () => {
@@ -394,16 +394,15 @@ await suite("spot-encounters", async check => {
       const map = ".map:not(.done)";
       await press(`${map} [data-spot="kannon"]`);
       await press('[data-test="map-go"]');
-      await page.locator('[data-test="kannon-reflect"]').waitFor();
-      assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(), ["盤を開く", "戻る"]);
+      await page.locator('[data-test="kannon-back"]').waitFor();
+      assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(), ["戻る"]);
       await assertFits(page, "#modal.show .modal-actions button");
-      await press('[data-test="kannon-reflect"]');
-      await page.locator('[data-test="growth-board"][data-mode="light"]').waitFor();
-      await press('[data-test="board-close"]');
+      assert.equal(await page.locator('[data-test="kannon-reflect"], [data-test="growth-board"]').count(), 0);
+      await press('[data-test="kannon-back"]');
       await page.locator(map).waitFor();
       const result = await page.evaluate(() => ({ before: E.before, after: E.kannonState(), trace: E.trace, error: E.error }));
       assert.equal(result.error, undefined);
-      assert.deepEqual(result.trace, [], "盤専用の入口から、以前の施設会話には入らない");
+      assert.deepEqual(result.trace, [], "一度訪ねた日は前の施設会話に入らない");
       assert.deepEqual(result.after, result.before);
       // 境内の小話もコマ・報酬なし。既存の会話と訪問記録は保つ。
       await page.evaluate(() => {
@@ -419,7 +418,7 @@ await suite("spot-encounters", async check => {
       assert.deepEqual(courtyard, { ...result.before, visits: 2, seen: true, picked: true, trace: courtyard.trace });
       await press(`${map} [data-spot="kannon"]`);
       await press('[data-test="map-go"]');
-      await page.locator('[data-test="kannon-reflect"]').waitFor();
+      await page.locator('[data-test="kannon-back"]').waitFor();
       assert.equal(await page.locator('[data-test="kannon-visit"]').count(), 0, "小話は1日1回");
       await press('[data-test="kannon-back"]');
       await page.locator(map).waitFor();
@@ -467,7 +466,7 @@ await suite("spot-encounters", async check => {
       assert.equal(r.error, undefined); assert(r.unchanged && r.seen);
       assert.equal(r.cost, ex.spot === "cafe" ? 800 : 0);
       assert.equal(r.stamina, ex.spot === "choizap" ? -8 : 30);
-      // #784: 旧しくみ（?growth=0）は喫茶こはく・ジムの主な能力に2P。心得の盤（通常プレイの既定・SBD97）は経験値
+      // #784: 旧しくみ（?growth=0）は喫茶こはく・ジムの主な能力に2P。レベル制は経験値
       if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled())) {
         assert.equal(r.gain, 0); assert(r.xp > 0, JSON.stringify(r));
       } else assert.equal(r.gain, 2);

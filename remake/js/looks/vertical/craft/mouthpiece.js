@@ -60,6 +60,37 @@ function lipLayer(g) {
     ramp(g,[-10,0,8,0],[[0,"#280f0f"],[.55,"#30141a"],[1,"#60211760"]]));
 }
 
+// 宵環の艶黒と真鍮の帯。標準の吸い口でも、交換用と同じ位置に帯を重ねる。
+function drawGrip(g, start, height) {
+  g.fillStyle = ramp(g,[-16,0,16,0],[
+    [0,"#101014"],[.3,"#2e2e34"],[.5,"#4a4a52"],[.7,"#26262c"],[1,"#0b0b0e"]
+  ]);
+  g.fillRect(-22,start,44,height);
+  g.fillStyle = ramp(g,[0,start+13,0,start+18],[[0,"#6d5626"],[.35,"#c4a46e"],[.6,"#997747"],[1,"#57431f"]]);
+  g.fillRect(-22,start+13,44,5);
+}
+
+// 標準の吸い口は元絵を残し、銀色の筒の内側だけを小さなレイヤーで覆う。
+function mountGrip(pic, name, handleSkin) {
+  const { joint } = poses[name];
+  const { cosine, sine } = mountGeometry(poses[name]);
+  const layer = makeCanvas(192, 192);
+  layer.setAttribute("aria-hidden", "true");
+  layer.dataset.handleSkin = handleSkin.id;
+  // 原寸96px四方を2倍で描く。継ぎ目を左上から16pxの位置に置く。
+  Object.assign(layer.style, {
+    left: (joint[0] - 16) / 798 * 100 + "%", top: (joint[1] - 16) / 1200 * 100 + "%",
+    width: 96 / 798 * 100 + "%", height: 96 / 1200 * 100 + "%",
+  });
+  const g = layer.getContext("2d");
+  g.setTransform(2*cosine,-2*sine,2*sine,2*cosine,32,32);
+  g.clip(new Path2D(name === "hold"
+    ? "M-10.5 4 Q0 -5 10.3 4 V67 Q0 59 -10.5 67 Z"
+    : "M-11.5 4.5 Q0 -5.5 11.5 4.5 V74 Q0 65 -11.5 74 Z"));
+  drawGrip(g, -0.5, 75);
+  pic.querySelector("." + name + " > img").after(layer);
+}
+
 // Ink the silhouette once, then lay down a single color pass. This keeps bright
 // facets separate from the outline, including the open space in the orbital design.
 function coloredTip(img, geometry, hold, handleSkin) {
@@ -84,16 +115,7 @@ function coloredTip(img, geometry, hold, handleSkin) {
   g.globalAlpha = 1;
   g.fillStyle = ramp(g,[0,length,0,length+4.2],[[0,"#100b14d0"],[1,"#180f1a00"]]);
   g.fillRect(-21,length,42,4.2);
-  if (handleSkin) {
-    // ハンドルスキン装着時だけ、グリップ部をその見た目（宵環: 艶黒＋真鍮リング）で描き直す。
-    g.globalAlpha = 1;
-    g.fillStyle = ramp(g,[-16,0,16,0],[
-      [0,"#101014"],[.3,"#2e2e34"],[.5,"#4a4a52"],[.7,"#26262c"],[1,"#0b0b0e"]
-    ]);
-    g.fillRect(-22,length,44,55);
-    g.fillStyle = ramp(g,[0,length+13,0,length+18],[[0,"#6d5626"],[.35,"#c4a46e"],[.6,"#997747"],[1,"#57431f"]]);
-    g.fillRect(-22,length+13,44,5);
-  }
+  if (handleSkin) drawGrip(g, length, 55);
   g.fillStyle = ramp(g,[-16,0,15,0],[
     [0,"#24121d80"],[.26,"#36203140"],[.57,"#f5d1b417"],[.83,"#fff2e715"],[1,"#33182848"]]);
   g.fillRect(-21,-7,42,length+7);
@@ -177,7 +199,10 @@ function preparePose(pic, name, tip, skin, handleSkin) {
 }
 
 export function mountMouthpiece(pic, skin, handleSkin = null) {
-  if (!skin) return;
+  if (!skin) {
+    if (handleSkin) for (const name of Object.keys(poses)) mountGrip(pic, name, handleSkin);
+    return;
+  }
   let disposed = false, observer;
   const ready = Object.keys(poses).map(async name => {
     const tip = new Image();

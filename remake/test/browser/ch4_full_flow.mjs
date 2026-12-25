@@ -536,15 +536,21 @@ await suite("ch4-full-flow", async check => {
     assert.match(await page.locator(dt("ch4-complete")).innerText(), /出発前に選んだ桜は20g、配合の100%/,
       "chapterFourRecap must show the chosen plan and actual blend");
 
-    // 章開始時と現在の実能力を、第1章と同じ二面のレーダーで比較する。
-    assert.equal(await page.locator(`${dt("ch4-growth")} .radar-base`).count(), 1);
-    assert.equal(await page.locator(`${dt("ch4-growth")} .radar-now`).count(), 1);
-    // 旧しくみ（?growth=0）は行動で5能力が伸びるので面が広がる。心得の盤（通常プレイの既定・SBD97）は盤の三角で、
-    // この通しでは盤に灯していないので面は章のはじめと同じ（灯した時の広がりは growth_levelup.mjs が確かめる）
-    if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled())) {
-      assert.equal(await page.locator(`${dt("ch4-growth")} [data-test="board-radar"]`).count(), 1, "The chapter end shows the board triangle");
-    } else assert.notEqual(await page.locator(`${dt("ch4-growth")} .radar-base`).getAttribute("points"),
-      await page.locator(`${dt("ch4-growth")} .radar-now`).getAttribute("points"));
+    // 第4章開始時との比較。レベル制はレベル・通常技・交流技、旧方式は5能力を表示する。
+    if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).levelGrowth())) {
+      const chart = page.locator(`${dt("ch4-growth")} [data-test="level-chart"]`);
+      assert.equal(await chart.count(), 1);
+      const { chapterStart, level } = (await get(page)).growth;
+      const counts = [...(await chart.getAttribute("aria-label")).matchAll(/(\d+) → (\d+)/g)].map(([, before, now]) => [Number(before), Number(now)]);
+      assert.equal(counts.length, 3);
+      assert.deepEqual(counts[0], [chapterStart.level, level]);
+      assert(counts.every(([before, now]) => before <= now), "level and skill totals cannot decrease");
+    } else {
+      assert.equal(await page.locator(`${dt("ch4-growth")} .radar-base`).count(), 1);
+      assert.equal(await page.locator(`${dt("ch4-growth")} .radar-now`).count(), 1);
+      assert.notEqual(await page.locator(`${dt("ch4-growth")} .radar-base`).getAttribute("points"),
+        await page.locator(`${dt("ch4-growth")} .radar-now`).getAttribute("points"));
+    }
     assert.match(await page.locator(dt("ch4-growth")).innerText(), /章のはじめ/);
 
     // 7. 最終state

@@ -4,7 +4,7 @@
 // 閉じると開く前に焦点があった所に戻る。K13「声援」は ✦「弾消しで回復」と同じ効き目なので、持っていれば「重ねても増えない」と出す。
 // PC（1280×720）とスマホ横（844×390・タッチ）。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { legacyBoardSuite } from "./legacy-board.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
 const shot = (name) => `/tmp/board-focus-${name}.png`;
@@ -44,7 +44,7 @@ async function expectFocus(page, test, label) {
   return f;
 }
 
-await suite("board-focus", async (check) => {
+await legacyBoardSuite("board-focus", async (check) => {
   for (const touch of [false, true]) {
     const label = touch ? "touch" : "desktop";
     await check(`${label}-board-keyboard`, async (page) => {

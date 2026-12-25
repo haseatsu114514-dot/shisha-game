@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const [root='.',out=null,...opts]=process.argv.slice(2);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const dialogues=Object.fromEntries(JSON.parse(fs.readFileSync(`${root}/data/dialogue/remake_ch1.json`)).dialogues.map(d=>[d.dialogue_id,d]));
-const real=new Set(['core/recipe-book.js','chapters/ch1.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','craft/practice.js','craft/tournament-format.js','craft/practice-history.js','daily/night-events.js','chapters/naru-match.js','daily/rival-battle.js','daily/battle-trial.js']);
+const real=new Set(['core/recipe-book.js','chapters/ch1.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','craft/practice.js','craft/tournament-format.js','craft/practice-history.js','craft/practice-score.js','daily/night-events.js','chapters/naru-match.js','daily/rival-battle.js','daily/battle-trial.js']);
 const ticks=async()=>{for(let i=0;i<8;i++)await Promise.resolve()};
 async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',craftMode='success',storageWritable=true,day=3}={}){
  const modules=new Map(),synth=new Map(),memory=new Map(),writes=[],entries=[],choiceScenes=[],steps=[],exp=[],sessions=[],retired=[],ownerNumbers=new WeakMap();
@@ -47,6 +47,10 @@ async function harness({route='first',holdAt=null,breakAt=null,broken='cancel',c
   const key=ref.identifier+'->'+id;if(synth.has(key))return synth.get(key);
   const names=[...code(ref.identifier).matchAll(/(?:import|const)\s*\{([^}]+)\}\s*(?:from|=\s*await\s+import\()\s*["']([^"']+)["']/g)].filter(m=>m[2]===spec).flatMap(m=>m[1].split(',').map(x=>x.trim().split(/\s+as\s+/)[0]));
   const m=new vm.SyntheticModule([...new Set(names)],function(){for(const n of new Set(names))this.setExport(n,ports[n]??(()=>{throw Error('Unexpected controlled port '+n)}))},{identifier:key,context});synth.set(key,m);return m}
+ // 採点は共通の実装を使い、完成品質だけをテストの固定値にする。
+ const score=module('craft/score.js');
+ await score.link(link);await score.evaluate();
+ ports.rivalCraftScore=score.namespace.rivalCraftScore;
  const chapter=module('chapters/ch1.js');await chapter.link(link);await chapter.evaluate();stateModule=modules.get('core/state.js');const core=stateModule.namespace;
  core.newGame();Object.assign(current(),{phase:'daily',day,slot:2,stamina:80,money:18000,flavorStock:{double_apple:50},best:{heat:1},met:{sumi:true}});current().flags._tsumugi_contest_progress=true;
  if(route!=='first')current().flags._craft_practice_runs=[{day:route==='retry'?3:1,kind:route==='retry'?'practice':'tutorial',scope:'full',success:route!=='retry',served:route!=='retry',adjustments:0,mix:{double_apple:12},scores:{},careScores:[]}];

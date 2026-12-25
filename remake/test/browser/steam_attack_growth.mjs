@@ -43,6 +43,8 @@ try {
     await page.waitForSelector('[data-test="title-new"]');
     await page.evaluate(async({afterglow,shark})=>{
       window.captureGlow=afterglow;window.captureShark=shark;
+      // 旧授業の手動操作（空振り・連打・照準）を検査する。レベル制では居合いに置き換わる。
+      (await import('./js/core/growth-mode.js')).growthRules.mode = 'board';
       const core=await import('./js/core/state.js');core.newGame();core.state.flags._sumi_attack_learned=true;core.state.stamina=80;
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(afterglow||shark);if(afterglow)growth.ensureGrowth().nodes=["K22"];if(shark)Object.assign(growth.ensureGrowth(),{nodes:["M-W7"],learned:["M-W7"]});
       window.session=await import('./js/craft/session.js');window.steam=await import('./js/craft/steam.js');

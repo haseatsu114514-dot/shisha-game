@@ -1,4 +1,4 @@
-// DJ を本編から開く部品（DJS10）: 結果の検査・記録・セット解放・東京の地図の行き先・SBD39 の火種・セーブ往復。
+// DJ を本編から開く部品（DJS10）: 結果の検査・記録・セット解放・東京の地図の行き先・初回経験値・セーブ往復。
 import assert from "node:assert/strict";
 globalThis.document ||= { addEventListener() {} };
 globalThis.window ||= {};
@@ -188,7 +188,7 @@ check("talks after a set (SPC26): first A, then a regular's request on the 3rd s
   assert.equal(talk(both, [msg(3, "A", 80)]), "ch3_club_last_set");
   assert.equal(dj.djTalkAfterSet(null), null);
 });
-check("SBD39: an A (or S) best gives one sense ember at bedtime, once; B does not", () => {
+check("the first A or S best awards 60 EXP, B does not", () => {
   const s = { chapter: 3, flags: {}, trpg: { cleared: {} }, kuji: {} };
   const g = growth.newGrowth();
   dj.recordDjResult(s, msg(1, "B", 70));
@@ -196,10 +196,11 @@ check("SBD39: an A (or S) best gives one sense ember at bedtime, once; B does no
   dj.recordDjResult(s, msg(2, "A", 80));
   const got = growth.claimPlayRewards(g, s);
   assert.equal(got.length, 1); assert.equal(got[0].label, "DJで Aランク"); assert.equal(g.rewards["dj-a"], true);
+  assert.equal(got[0].xp, 60);
   assert.deepEqual(growth.claimPlayRewards(g, s), [], "only once");
   const g2 = growth.newGrowth(), s2 = {}; dj.recordDjResult(s2, msg(1, "S", 95)); assert.equal(growth.claimPlayRewards(g2, { ...s2, flags: {}, kuji: {} }).length, 1);
 });
-check("three tiers (#3779): SET 1/2/3 are easy/normal/hard, B or better clears, the top tier gives one white fire once", () => {
+check("three tiers (#3779): SET 1/2/3 are easy/normal/hard, B or better clears, the top tier gives 120 EXP once", () => {
   assert.deepEqual(dj.DJ_SETS.map(set => set.tier), ["easy", "normal", "hard"]);
   assert.deepEqual(dj.DJ_SETS.map(dj.djSetNote), ["判定は広め", "判定は標準", "判定は狭め"], "omit the tier name when already displayed separately");
   const s = { chapter: 3, flags: {}, trpg: { cleared: {} }, kuji: {} };
@@ -209,7 +210,8 @@ check("three tiers (#3779): SET 1/2/3 are easy/normal/hard, B or better clears, 
   assert(!growth.claimPlayRewards(g, s).some(row => row.label === "DJ 上級クリア"));
   assert.deepEqual(dj.recordDjResult(s, msg(3, "B", 56)).tiers, ["normal", "hard"], "a harder clear also clears the tiers below");
   const got = growth.claimPlayRewards(g, s).find(row => row.label === "DJ 上級クリア");
-  assert.deepEqual(got.parts, [{ kind: "any", n: 1 }]);
+  assert.equal(got.xp, 120);
+  assert.equal(g.xp, 120);
   assert.equal(g.rewards["dj-hard"], true);
   assert.deepEqual(dj.recordDjResult(s, msg(3, "S", 95)).tiers, []);
   assert(!growth.claimPlayRewards(g, s).some(row => row.label === "DJ 上級クリア"), "only once");

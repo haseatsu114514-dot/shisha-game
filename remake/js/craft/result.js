@@ -27,6 +27,11 @@ import { tournamentResultReason } from "./tournament-result-reason.js";
 import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfetti, sparkBurst, bustOf, flyToken,
   localPoint, showMoves, showMode, resultSplash } from "./tournament-show.js";
 
+// 採点記録や旧セーブには内訳の数値を残し、表示では末尾の加点だけを言葉にする。
+function effectLabel(note) {
+  return note.replace(/ \+(\d+(?:\.\d+)?)$/, (_, amount) => Number(amount) >= 2 ? "（大きく上昇）" : "（少し上昇）");
+}
+
 export const CONTESTANTS = ["naru", "adam", "minto", "hajime"];
 const RIVAL_COLOR = { naru: "#f0d8a0", adam: "#c9463a", minto: "#7fe0c2" };
 /** 第2章以降のライバルの台の色（名前で決めていない人は、並びの順に） */
@@ -277,7 +282,7 @@ function sakuraiBoard(p, index) {
     : "次は2回目の調整。なるは崩れず、最後はみんとが攻めてくる";
   return {
     sub: `この回は${info.parts}だけで決まる · ${allocation} · 全員に基礎票1点`,
-    feed: [`はじめの評価（この回）: ${mine}${p.attacks?.[index] ? `（攻めの帯 +${SAKURAI.attackBonus}）` : ""}`, next ? nextNote : ""].filter(Boolean),
+    feed: [`はじめの評価（この回）: ${mine}${p.attacks?.[index] ? "（攻めの帯で大きく上昇）" : ""}`, next ? nextNote : ""].filter(Boolean),
     extra: (judge) => {
       const pick = picks[judge];
       return [
@@ -587,7 +592,7 @@ export async function resultTable(cs, rank, attempt = null) {
       // 学びに当たる項目（次に変える一つ・今回よかったこと）は審査員の講評より先に置き、枠が収まらなくても最初から見える（#3554）。
       goodPointOf(cs) ? el("small.rt-good-point", { text: goodPointOf(cs), dataset: { test: "result-good-point" } }) : null,
       el("small.rt-next-tip", { text: improvementOf(cs) }),
-      cs.bonusNotes?.length ? el("small", { text: `効いたもの: ${cs.bonusNotes.join("・")}` }) : null,
+      cs.bonusNotes?.length ? el("small", { text: `効いたもの　${cs.bonusNotes.map(effectLabel).join("・")}` }) : null,
       el("small.rt-judge-comment", { text: `上園「${judgeComment(cs)}」` }),
       el("div.rt-deductions", JUDGES.map(judge => el("small.rt-judge-deduction", { text: `${judgeName(judge.id)}：${judgeDeductionReason(cs, judge.id).text}`, dataset: { judge: judge.id } }))),
       actionsInFooter ? null : save,

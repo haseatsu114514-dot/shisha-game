@@ -12,6 +12,7 @@
 // 工程ごとの画面は looks/vertical/craft/<工程>.js に分け、下の登録表（VIEWS）から呼ぶ。登録の無い工程（まだ縦にしていない工程）では
 //   live-stage.js が本編の要素を縦に配置する。
 import { SE } from "../../core/audio.js";
+import { SKILL_TUNING } from "../../core/growth-effects.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { lineQuiet } from "../../core/loading-prefetch.js";
 import { el } from "../../core/util.js";
@@ -24,6 +25,7 @@ import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
+import { drawWantsOf, syncWantRow } from "./craft/draw-wants.js";
 import { createThermo } from "./craft/thermo.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { showSpeechLines, createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
@@ -59,6 +61,15 @@ import { timerView } from "./craft/timer.js";
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
 const VIEWS = [waterView, mixView, packView, holesView, coalCountView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
+
+function momentumNote(cs, step) {
+  const { growthPhaseBonus: bonus, growthNextBonus: next } = cs?.[step] ?? {};
+  if (cs?.failed || !Number.isFinite(next) || !(bonus > 0 || next > 0)) return "";
+  const boost = value => value >= SKILL_TUNING.chainedMomentum ? "大きく上昇" : "少し上昇";
+  const gained = bonus > 0 ? `評価が${boost(bonus)}` : "";
+  const forecast = next > 0 ? `次の工程${gained ? "も" : "の評価が"}${boost(next)}` : "";
+  return ["継ぎ火", gained, forecast].filter(Boolean).join("　");
+}
 
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
@@ -201,6 +212,7 @@ export function createCraftScene(frame) {
   const liveGuide = () => bench?.craftGuide;
   const spotlight = createSpotlight({
     face: SUMI_FACE,
+    onStep: step => view?.guideStep?.(step),
     pick: (target) => typeof target === "function" ? (view ? target(view) : null)
       : target === "pic" ? view?.pic : target === "ctrl" ? view?.ctrl : target === "thermo" ? thermo.root : target === "draw" ? drawGauge : view?.spots?.[target],
     onClose: () => {
@@ -219,7 +231,7 @@ export function createCraftScene(frame) {
   const result = el("div.vtc-result", { hidden: true, role: "dialog", "aria-label": "工程の結果", dataset: { test: "vt-craft-result" } }, [
     el("div.vtc-result-card", [el("div.vtc-result-head", [resultMark, resultTitle, scoreBadge]), resultStats, resultLines, resultNext]),
   ]);
-  // 始まりの 3・2・1・GO!（本編の .countdown）を工程別の空き領域に写す
+  // 始まりの 3・2・1・GO!（本編の .countdown）を全工程共通の位置（下部中央・#6099）に写す
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
   const comments = el("div.vtc-comments", { "aria-hidden": "true" });
   const mirroredComments = new Map();
@@ -252,7 +264,7 @@ export function createCraftScene(frame) {
   let stepSig = "", rankSig = "", countSig = "", coachText = null;
   let shownAside = null, asideUntil = 0;
   let shownResult, shownGuide;
-  let servingArt;
+  let servingArt, opponent = null;
   let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG, sync };
@@ -415,7 +427,10 @@ export function createCraftScene(frame) {
       return;
     }
     shownGuide = { id: viewDef.id, guide };
-    spotlight.open(shownGuide, tutorialSteps(viewDef, guide));
+    const cs = sessionAtBench(bench);
+    // 水入れと機材は setup、時間設定と弾幕は steam を共有する。個別の案内を優先。
+    const steps = (cs?.lessonHelp?.[viewDef.id] ?? cs?.lessonHelp?.[viewDef.step])?.steps ?? tutorialSteps(viewDef, guide);
+    spotlight.open(shownGuide, steps, cs?.lessonCoach);
   }
 
   function clearResult() {
@@ -443,9 +458,17 @@ export function createCraftScene(frame) {
     const { report, summary, title, mark, button: next, disabled, precision } = card;
     const lines = report ? [report.note, precision].filter(Boolean)
       : card.brief ? [...card.brief] : summary.length ? summary.filter(Boolean) : card.lines.map(line => typeof line === "string" ? line : textOf(line)).filter(Boolean).slice(0, 3);
+    const cs = sessionAtBench(bench);
+    const momentum = momentumNote(cs, panel.dataset.step);
+    if (momentum) lines.push(momentum);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
-      const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
-      if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+      const aroma = cs && bowlAromaBonus(cs);
+      if (aroma >= .05) {
+        const delicate = equipSpecOf(cs.equip.bowl)?.aroma === "delicate";
+        lines.push(delicate
+          ? `低めの温度で葉の香りが${aroma >= 2 ? "大きく" : "少し"}開いた`
+          : `最初の調整まで香りが${aroma >= 2 ? "しっかり" : "少し"}残った`);
+      }
     }
     const evaluation = mark?.mark || "";
     setFlag(result, "hidden", false);
@@ -454,9 +477,8 @@ export function createCraftScene(frame) {
     if (shownResult?.card !== card) {
       thermo.sync(view?.thermo?.(bench) || null); // 調整の道のり（調整前 → 今）を温度計に描く
       result.querySelector(".vtc-serve")?.remove();
-      const cs = servingArt && sessionAtBench(bench);
       // 失敗時にも pullDone が立つ。調整中や失敗の結果には完成演出を重ねない。
-      if (cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
+      if (servingArt && cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
         result.prepend(servingScene(cs, servingArt, title === "提供"));
       }
       const served = !!result.querySelector(".vtc-serve");
@@ -466,7 +488,7 @@ export function createCraftScene(frame) {
     }
     shownResult = { card, title, evaluation, next, disabled, lines };
     setData(result, "step", panel.dataset.step || "");
-    result.toggleAttribute("data-failed", !!sessionAtBench(bench)?.failed);
+    result.toggleAttribute("data-failed", !!cs?.failed);
     const scored = !!report;
     if (scored) {
       result.dataset.report = panel.dataset.step;
@@ -485,7 +507,7 @@ export function createCraftScene(frame) {
     resultMark.hidden = scored || !mark;
     resultMark.dataset.tone = mark?.tone || "";
     if (mark) resultMark.setAttribute("aria-label", mark.label || ""); else resultMark.removeAttribute("aria-label");
-    resultLines.replaceChildren(...lines.map((text) => el(report && text === precision ? "p.vtc-precision" : "p", { text })));
+    resultLines.replaceChildren(...lines.map((text) => el((report && text === precision) || text === momentum ? "p.vtc-precision" : "p", { text })));
     resultNext.textContent = next || "次へ";
     resultNext.disabled = disabled;
     fitResult();
@@ -502,7 +524,8 @@ export function createCraftScene(frame) {
     count.textContent = text;
     count.classList.toggle("go", /GO/.test(text));
     countMotion?.cancel();
-    if (text) countMotion = count.animate([{ transform: "scale(1.6)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    // 位置決めの translate(-50%, -50%) を保ったまま拡大する（CSS の .vtc-count が中央基準）
+    if (text) countMotion = count.animate([{ transform: "translate(-50%, -50%) scale(1.6)", opacity: 0 }, { transform: "translate(-50%, -50%) scale(1)", opacity: 1 }],
       { duration: 450, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
   }
 
@@ -528,7 +551,7 @@ export function createCraftScene(frame) {
     if (panel?.dataset.step === "care") { if (!intro.hidden) hideIntro(); return; }
     const cs = bench && sessionAtBench(bench);
     // 単独の工程で、すでに制限時間のカウントが出ている時はそちらを優先する。
-    if (!cs || panel?.dataset.lightBriefing === "true") return;
+    if (!cs || cs.practiceKind === "versus" || panel?.dataset.lightBriefing === "true") return;
     if (!count.hidden || !result.hidden) { introducedSessions.add(cs); if (!intro.hidden) hideIntro(); return; }
     if (introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
@@ -592,7 +615,8 @@ export function createCraftScene(frame) {
       }
       if (now < asideUntil) speaker = aside;
     }
-    const say = speaker?.text ?? view.coach(bench);
+    speaker ??= cs?.lessonCoach;
+    const say = speaker?.text ?? speaker?.hint?.(cs?.lessonHelp?.[viewDef.id] ? viewDef.id : viewDef.step, panel.craftStep) ?? view.coach(bench);
     if (say === coachText) return;
     // 詰め方と穴を刺す間は、初回説明の後も普段の一言を顔に畳み、実際の課題だけを開く。配合は、決めるのに足りない分を一言で出す（AIU32）。
     // 同じ台詞の間は顔を押した時の開閉を維持する。
@@ -606,6 +630,17 @@ export function createCraftScene(frame) {
     setAttr(coach, "aria-label", speaker ? `${speaker.name}の一言　${say}` : "スミさんの一言");
     coachText = say;
     fitCoach();
+  }
+  // 水煙VSの相手の札（versus/opponent.js）。説明と結果より奥、工程の並びより手前に一枚だけ置く。
+  function syncOpponent() {
+    const next = sessionAtBench(bench)?.opponent || null;
+    if (next !== opponent) {
+      opponent?.root.remove();
+      opponent = next;
+      if (next) count.before(next.root);
+    }
+    opponent?.sync({ step: viewDef.id, grade: rankGrade, hits: bench.craftRank?.hit,
+      quiet: !spotlight.root.hidden || !count.hidden || !result.hidden || bench.inert });
   }
   // カウントの終了・結果・ランクは、次の定期描画を待つと最初の入力が先に届く。
   function disconnectBench() {
@@ -639,6 +674,7 @@ export function createCraftScene(frame) {
     syncRank();
     view.sync(panel, bench);
     setData(drawGauge, "order", sessionAtBench(bench)?.orderDraw || "");
+    syncWantRow(drawGauge, drawWantsOf(sessionAtBench(bench)));
     thermo.sync(view.thermo?.(bench) || null);
     const draw = panel.drawGauge;
     const source = draw ? null : bench.querySelector(".draw-feel-gauge");
@@ -654,6 +690,7 @@ export function createCraftScene(frame) {
     syncGuide();
     syncIntro();
     syncCoach();
+    syncOpponent();
     syncWeather();
   }
 

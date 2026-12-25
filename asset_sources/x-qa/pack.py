@@ -18,6 +18,6 @@ def embed(match):
 
 if __name__ == "__main__":
     source = (ROOT / "editor.html").read_text(encoding="utf-8")
-    html = re.sub(r"\.\./\.\./[\w./-]+\.webp", embed, source)
+    html = re.sub(r"(?:\.\./\.\.|illust)/[\w./-]+\.webp", embed, source)
     with ZipFile(ROOT / "suien-qa.zip", "w", ZIP_DEFLATED) as archive:
         archive.writestr(NAME, html)

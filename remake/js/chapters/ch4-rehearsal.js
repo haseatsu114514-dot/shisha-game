@@ -1,4 +1,5 @@
 // 第4章DAY12の前日リハーサル。制作結果と講評の進行を宿試作とは別に記録する。
+import { practiceScore } from "../craft/practice-score.js";
 
 export const REHEARSAL_FLAG = "_ch4_rehearsal";
 export const REHEARSAL_IDS = Object.freeze([
@@ -17,8 +18,6 @@ export function rehearsalDue(value) {
 /** 穴・炭・完成品と各回の調整を講評する。 */
 export function rehearsalResult(cs, computeShisha) {
   if (!cs || cs.failed) return "burnt";
-  const scores = [cs.holes?.score, cs.heat?.score, computeShisha(cs).craftQuality,
-    ...(cs.careHistory || []).map(care => care?.score)].filter(Number.isFinite);
-  const average = scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0;
-  return average >= 85 ? "great" : average >= 68 ? "good" : "rough";
+  const score = practiceScore(cs, computeShisha(cs).craftQuality);
+  return score >= 85 ? "great" : score >= 68 ? "good" : "rough";
 }

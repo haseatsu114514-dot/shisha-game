@@ -1144,14 +1144,14 @@ await suite("desert-ride", async check => {
     assert.equal(value.desert.runs, 3); assert.equal(value.desert.bestRank, "S"); assert.equal(value.flags._ch4_desert.outings, 1);
     assert.equal(value.desert.wins, 1);
     assert.match(await result(), /NEW BEST!/);
-    // 上級を初めてクリアすると火種1つ（各ゲーム一度だけ・growth.js が精算）
-    const earned = value.growth.earned;
+    // 上級を初めてクリアすると経験値（各ゲーム一度だけ・growth.js が精算）
+    const beforeHard = value.growth;
     await action("home").click();
     assert.equal(await level("extra").getAttribute("data-do"), "locked");
     assert.equal((await level("extra").innerText()).trim(), "???");
     await level("extra").click();
     const guide = await frame.locator(".guide").innerText();
-    assert.match(guide, /上級の初クリアで火種/);
+    assert.match(guide, /上級の初クリアで経験値/);
     // 隠しレースの開き方は書かない（2026-12-19 オーナー「解放条件とか書かなくていい」）。ヌールの台詞だけ
     assert.doesNotMatch(guide, /隠しレース|ヌールに勝つと/);
     assert.match(guide, /私に勝ったら紹介するね/);
@@ -1162,12 +1162,14 @@ await suite("desert-ride", async check => {
     assert.match(await speech.innerText(), /ブースト/);
     await finish("race", "expert");
     assert.match(await frame.locator(".panel > small").innerText(), /上級/);
-    assert.match(await result(), /サンドボードの上級をクリア！ 火種が1つ届く。/);
+    assert.match(await result(), /サンドボードの上級をクリア！/);
     assert.match(await result(), /なるとの勝負が解放された/);
     value = await get(page);
     assert.deepEqual(value.growth.playTiers.desert.cleared, ["easy", "normal", "hard"]);
     assert.equal(value.growth.rewards["desert-hard"], true);
-    assert.equal(value.growth.earned - earned, 1, "one white fire for the top tier");
+    assert.equal(value.growth.earned, beforeHard.earned);
+    const extra = await page.evaluate(async level => (await import("./js/core/level-skills.js")).levelPerks(level).exp, beforeHard.level);
+    assert.equal(value.growth.xp - beforeHard.xp, Math.round(120 * (1 + extra / 100)), "first hard clear respects the XP bonus");
     assert.equal(value.desert.runs, 4); assert.equal(value.desert.wins, 2, "a hard win counts like a middle-tier win");
     // 初めて勝った日は、夕日の前に旗の下で短く話す
     await page.evaluate(async () => {

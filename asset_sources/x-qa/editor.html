@@ -29,6 +29,7 @@ textarea[readonly]{color:#e7dedd;font-size:14px;margin:0}
 button.primary{background:var(--cream);color:#271d1b;padding:12px 24px;font-size:16px;font-weight:bold;width:100%}
 small,.help,output{font-size:13px;color:var(--muted)}
 output{display:block;margin:8px 0;min-height:22px;color:#ffc5a6}
+details{margin:0 0 16px}summary{cursor:pointer;margin:0 0 12px;color:var(--cream)}
 @media(max-width:880px){section{grid-template-columns:1fr;gap:8px}main{padding:16px 4vw}header{gap:12px}header img{width:108px}h1{font-size:19px}nav{gap:6px;margin:14px 0}nav button{font-size:14px;padding:5px 9px}canvas{position:sticky;top:0;z-index:1}section>div:first-child{display:contents}.help{margin:0 0 10px}}
 </style>
 <main>
@@ -40,12 +41,23 @@ output{display:block;margin:8px 0;min-height:22px;color:#ffc5a6}
 <p class="help">1600 × 900 px　／　案ごとに編集中の内容を保持します。ページを閉じるとリセットされます。</p>
 </div>
 <div>
-<label for="ideas">追加の投稿案 <small>　7ジャンル・70案</small></label>
+<label for="ideas">追加の投稿案</label>
 <select id="ideas" aria-label="追加の投稿案"></select>
-<label for="question">質問</label>
-<input id="question" placeholder="質問を入力">
-<label for="answer">回答 <small>　改行はそのまま反映・最大3行</small></label>
+<label for="question">質問 <small>　改行はそのまま反映・最大2行</small></label>
+<textarea id="question" rows="2" placeholder="質問を入力"></textarea>
+<label for="answer">回答 <small>　改行はそのまま反映・最大3行。*ここ*のように囲むと赤字。※で始まる行は小さい注釈になります</small></label>
 <textarea id="answer" rows="3" placeholder="回答を入力"></textarea>
+<label for="art">挿絵</label>
+<select id="art"></select>
+<details id="second"><summary>2問目を足して1枚にまとめる</summary>
+<label for="question2">2問目の質問</label>
+<textarea id="question2" rows="2"></textarea>
+<label for="answer2">2問目の回答</label>
+<textarea id="answer2" rows="3"></textarea>
+<label for="art2">2問目の挿絵</label>
+<select id="art2"></select>
+</details>
+<input type="file" id="own" accept="image/*" hidden>
 <button class="primary" id="save" disabled>PNGを保存</button>
 <output aria-live="polite"></output>
 <div class="row"><label for="post">投稿本文</label><button data-copy="post">本文をコピー</button></div>
@@ -60,16 +72,39 @@ output{display:block;margin:8px 0;min-height:22px;color:#ffc5a6}
 const $ = id => document.getElementById(id);
 const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
 const notice = document.querySelector("output");
-const description = "『水煙前線』。雨の窓辺にシーシャが一台。ガラスのボトルに店の灯りが映っている。";
+const description = "『水煙前線』。シーシャの道具を散らした紫の手ぬぐい柄に、質問を書いた白い紙が貼ってある。";
+// 挿絵［名前, 画像, 代替テキスト］。原画と作り方は illust/
+const arts = {
+  hookah: ["シーシャ", "illust/hookah.webp", "手前にシーシャが一台。"],
+  hero: ["トングと受け皿の勇者", "illust/hero.webp", "赤いマントの主人公が、炭のトングを剣、受け皿を盾にして構えている。"],
+  venn: ["二つの円とシーシャ", "illust/venn.webp", "二つの円が重なる所に、シーシャが一台だけ描いてある。"],
+  seiza8: ["正座（8人）", "illust/seiza8.webp", "冷や汗をかいて正座する主人公。頭の上の吹き出しは八つ。七つは怒りマークで、ひとつだけハート。"],
+  seiza2: ["正座（2人）", "illust/seiza2.webp", "冷や汗をかいて正座する主人公。頭の上に、怒りマークの吹き出しが二つ。"],
+  ash: ["灰になった炭", "illust/ash.webp", "電熱器に炭が三つ。ひとつは灰の山になり、トングが間に合っていない。"],
+  axe: ["的に刺さった斧", "illust/axe.webp", "的の真ん中に斧が刺さっている。"]
+};
+// カードごとの投稿本文（無ければ共通の文）
+const postOf = {
+  H01: "ちなみに盾は、灰の受け皿です。",
+  H02: "よく間違われるので、先に言っておきます。",
+  "H01-H02": "よく間違われるので、先に言っておきます。",
+  "01-award": "しなくてもクリアできます。",
+  H03: "制裁です。\n（シーシャ屋が舞台のRPGです）",
+  H04: "炭は待ってくれません。",
+  H05: "嘘は言ってません。",
+  H06: "どっちのゲームも好きです。",
+  H07: "番外編から先に出ました。"
+};
+const artOf = {"01-award": "seiza2", B10: "ash", H01: "hero", H02: "venn", H03: "seiza8", H04: "ash", H05: "axe", H07: "hero"};
 const cases = [
-  ["01-award","二股","二股はできますか？","はい。\n記念に、表彰いたします。"],
+  ["01-award","二股","二股はできますか？","はい。\n記念に、表彰いたします。\n不名誉な賞です。"],
   ["02-minto","指名","指名しないと誰が来ますか？","みんとです。\n指名しても、みんとです。"],
   ["03-tsumugi","スケッチ","つむぎは何を描いてるの？","同じカウンターを、五十三枚。\n隅には必ず、はじめの手。"],
   ["04-mc","実況","大会で一番の褒め言葉は？","あれだけ喋っていた実況が、\n黙ります。"],
   ["05-adam","品切れ","桃はありますか？","在庫切れだ。\nダブルアップルならある"],
   ["06-naru","逆質問","苺味、作れますか？","ショートケーキの上の苺？\nそれとも、ジャムの中の苺？"],
   ["new","新規","",""]
-].map(([file,title,q,a])=>({file,title,q,a}));
+].map(([file,title,q,a])=>({file,title,q,a,art:artOf[file]||"hookah",q2:"",a2:"",art2:"hookah"}));
 const extra = [
   ["A　そこまでゲームにしたの？", [
     ["A01", "シーシャはどこから作れるの？", "ろくろを回すところからです。"],
@@ -78,7 +113,7 @@ const extra = [
     ["A04", "好感度MAXで何がもらえる？", "あの子が大事に育てた、\n香りの染みた素焼きのハガル。"],
     ["A05", "なんで家シーシャできないの？", "葉はあります。台もあります。\n炭が、あと１個足りません。"],
     ["A06", "このゲーム、何と戦うの？", "大会では全国のシーシャ職人と。\n蒸らし中は、己の雑念と。"],
-    ["A07", "フレーバーのデータは何種類？", "６社、84銘柄です。\nダブルアップルだけで３社分。"],
+    ["A07", "フレーバーのデータは何種類？", "85種類あります。\n選ぶのはあなたではなく、\n所持金です。"],
     ["A08", "シーシャを出したら終わり？", "大会では、出したその一台を\nあと２回、調整してもらいます。"],
     ["A09", "このHP、誰のですか？", "葉っぱです。\n大事にしてあげてください。"],
     ["A10", "音ゲー要素はありますか？", "アルミに穴をあけていたら、\nコンボがつながりました。"]
@@ -104,7 +139,7 @@ const extra = [
     ["C06", "グミ味まで入れたんですか？", "白いくまの方ですか？\n赤いくまの方ですか？"],
     ["C07", "1gでそんなに変わる？", "その1g、\nカルダモンですけど大丈夫？"],
     ["C08", "隠し味は何ですか？", "ローズです。\n隠れてくれませんでした。"],
-    ["C09", "ダブルアップルは何種類？", "ゲームで使えるのは３銘柄。\nアダムの店の棚には、約10種。"],
+    ["C09", "ダブルアップルは何種類？", "使えるのは１種類です。\nアダムの前では、\n内緒にしてください。"],
     ["C10", "紅茶を頼んだら聞き返されました。", "「ドリンクの方で、\n合ってますよね？」"]
   ]],
   ["D　カウンターの向こう側", [
@@ -133,7 +168,7 @@ const extra = [
   ]],
   ["F　ゲームの細部と逆質問", [
     ["F01", "店で働いて、家に帰ったら？", "自分の葉を12g量って、\nさっきの配合の反省会です。"],
-    ["F02", "レシピを外したら失敗？", "家で惜しい配合を作ると、\n「もう少し何を足すか」が\n研究ノートに残ります。"],
+    ["F02", "レシピを外したら失敗？", "お客さんはレシピ表を\n見てません。"],
     ["F03", "装備に相性はありますか？", "20gのストレートには、\n大きい方のタヌキッシュリッドを。"],
     ["F04", "自作ハガル、すぐ使えますか？", "ゲーム内で一晩お待ちください。\nいま、窯に入ってます。"],
     ["F05", "葉っぱにも熟練度があるの？", "はい。買ったばかりの頃は、\n説明を読んでもざっくりです。"],
@@ -154,74 +189,139 @@ const extra = [
     ["G08", "あの高そうな花瓶、どこの？", "母からも同じ質問が来ました。"],
     ["G09", "同業者だとバレた理由は？", "注文の前に、\n「あのボウル、何g入ります？」"],
     ["G10", "経験者と一緒に遊ぶと？", "隣から「もう出していい」\n後ろから「まだ早い」"]
+  ]],
+  ["H　どんなゲーム？", [
+    ["H01", "ノベルゲームですか？", "作者いわく、RPGです。\n武器はトングです。\n（やればわかる）"],
+    ["H02", "フーカー○イズみたいな\nゲームですか？", "シーシャしか合ってません。\nどちらかというと、\n○が如くとかペ○ソナです。"],
+    ["H01-H02", "ノベルゲームですか？", "作者いわく、RPGです。\n武器はトングです。", "フーカー○イズみたいな\nゲームですか？", "シーシャしか合ってません。\n近いのは○が如くとかペ○ソナ。", "hero", "venn"],
+    ["H03", "ゲーム内で彼女は作れますか？", "8人作ったテスターへ\n*修羅場*、実装しました！"],
+    ["H04", "選択肢を選んで進むゲーム？", "選択肢もあります。\nそれより、炭。\nもう灰です。"],
+    ["H05", "どの辺がRPGなんですか？", "レベルを上げて、\n斧を投げます。\nシーシャ屋の話です。"],
+    ["H06", "ノベルゲームですか？", "フーカー○イズだと思った？\n残念！*○が如く*でした\n※どっちのゲームも好きですよ"],
+    ["H07", "続編はまたできるんですか？", "続編より先に、\n*番外編*が出ました。"]
   ]]
 ];
-const rainWindow=new Image();
-rainWindow.src="../../remake/img/backgrounds/bg_title.webp";
-const ready=Promise.all([rainWindow.decode(),$("logo").decode()]);
-function fade(x1,y1,x2,y2,stops){
-  const g=ctx.createLinearGradient(x1,y1,x2,y2);
-  for(const [pos,color] of stops) g.addColorStop(pos,color);
-  ctx.fillStyle=g;
-  ctx.fillRect(0,0,1600,900);
-}
-function background(){
-  ctx.drawImage(rainWindow,0,0,1600,900);
-  fade(0,0,1600,0,[[0,"#080f1b99"],[.37,"#080f1b4a"],[.55,"#080f1b99"],[.7,"#080f1b24"],[1,"#080f1b21"]]);
-  const logo=$("logo");
-  ctx.globalAlpha=.77;
-  ctx.drawImage(logo,130,749,204,204*logo.height/logo.width);
+const load=src=>{const image=new Image(); image.src=src; return image.decode().then(()=>image);};
+const pictures={};
+const towel=load("illust/pattern.webp");
+const ready=Promise.all([towel,$("logo").decode(),...Object.entries(arts).map(async([key,art])=>{pictures[key]=await load(art[1]);})]);
+function background(towelLines){
+  ctx.fillStyle="#2b2152"; ctx.fillRect(0,0,1600,900);
+  ctx.globalAlpha=.34;
+  ctx.drawImage(towelLines,0,0,1600,900);
   ctx.globalAlpha=1;
+  const logo=$("logo");
+  ctx.drawImage(logo,1384,836,150,150*logo.height/logo.width);
+}
+// はさみで切ったように縁が少し揺れた紙
+function slip(x,y,w,h){
+  let seed=7;
+  const sway=()=>{seed=seed*16807%2147483647; return (seed/2147483647-.5)*9;};
+  const edge=(n,x1,y1,x2,y2)=>{for(let i=0;i<n;i++) ctx.lineTo(x1+(x2-x1)*i/n+(y1===y2?0:sway()),y1+(y2-y1)*i/n+(y1===y2?sway():0));};
+  const n=Math.max(4,Math.round(h/62));
+  ctx.beginPath();
+  edge(15,x,y,x+w,y); edge(n,x+w,y,x+w,y+h); edge(15,x+w,y+h,x,y+h); edge(n,x,y+h,x,y);
+  ctx.closePath();
+  ctx.fillStyle="#fff";
+  ctx.fill();
+}
+// 切り抜いた挿絵を、箱の中央に収まる大きさで置く
+function paste(key,x,y,w,h){
+  const image=pictures[key];
+  if(!image) return;
+  const k=Math.min(w/image.width,h/image.height);
+  ctx.drawImage(image,x+(w-image.width*k)/2,y+(h-image.height*k)/2,image.width*k,image.height*k);
 }
 const serif='"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif';
-function typeset(lines,maxSize,width){
-  for(let s=maxSize;s>=48;s--){
-    ctx.font='400 '+s+'px '+serif;
-    if(lines.every(t=>ctx.measureText(t).width<=width)) return s;
+// 回答の *ここ* は赤で書く
+const red=/\*([^*\n]+)\*/g;
+const plain=t=>t.replace(red,"$1");
+function typeset(lines,maxSize,width,weight){
+  for(let s=maxSize;s>=40;s--){
+    ctx.font=weight+' '+s+'px '+serif;
+    if(lines.every(t=>ctx.measureText(plain(t)).width<=width)) return s;
   }
   return 0;
 }
-function write(text,x,y){
-  ctx.fillText(text,x,y);
-  ctx.save();
-  ctx.shadowBlur=0;
-  ctx.lineWidth=1.1;
-  ctx.strokeStyle=ctx.fillStyle;
-  ctx.strokeText(text,x,y);
-  ctx.restore();
+const oneLine=q=>q.replace(/\n/g,"");
+const ink="#1b1722";
+// 1問分の寸法を先に決める。two は2問を1枚にまとめる時
+function measure(q,a,two){
+  const qlines=q.split("\n").slice(0,2), all=a.split("\n").slice(0,3);
+  const lines=all.filter(t=>!t.startsWith("※")), notes=all.filter(t=>t.startsWith("※"));
+  const qs=typeset(qlines,two?52:58,WIDTH-92,600);
+  const size=typeset(lines,two?62:lines.length+notes.length>2?68:76,WIDTH,900);
+  const gap=two?16:44;
+  const noteSize=Math.max(24,Math.round(size*.42));
+  const height=qlines.length*qs*1.36+gap+lines.length*size*1.42+(notes.length?size*.3+notes.length*noteSize*1.5:0);
+  return {qlines,lines,notes,qs,size,noteSize,gap,height};
 }
-function draw(q,lines){
+const LEFT=104, WIDTH=842;
+function block({qlines,lines,notes,qs,size,noteSize,gap},top){
+  ctx.fillStyle="#d93a2b";
+  ctx.font="italic "+qs*1.75+"px Georgia,'Times New Roman',serif";
+  if(qlines[0]) ctx.fillText("Q",LEFT-6,top+qs*.6);
+  ctx.fillStyle=ink;
+  ctx.font="600 "+qs+"px "+serif;
+  qlines.forEach((line,i)=>ctx.fillText(line,LEFT+92,top+(i+.5)*qs*1.36));
+  const first=top+qlines.length*qs*1.36+gap;
+  ctx.font="900 "+size+"px "+serif;
+  lines.forEach((line,i)=>{
+    let x=LEFT;
+    line.split(red).forEach((part,k)=>{
+      ctx.fillStyle=k%2?"#d93a2b":ink;
+      ctx.fillText(part,x,first+(i+.5)*size*1.42);
+      x+=ctx.measureText(part).width;
+    });
+  });
+  // ※で始まる行は、小さい注釈として下に添える
+  if(notes && notes.length){
+    ctx.font="600 "+noteSize+"px "+serif;
+    ctx.fillStyle="#7a7191";
+    notes.forEach((line,i)=>ctx.fillText(line,LEFT,first+lines.length*size*1.42+size*.3+(i+.5)*noteSize*1.5));
+  }
+}
+function draw(item,towelLines,q2,a2){
   ctx.save();
-  background();
+  background(towelLines);
   ctx.textBaseline="middle";
-  ctx.shadowBlur=14; ctx.shadowColor="#030a15";
-  ctx.fillStyle="#f0cf9e";
-  ctx.font="italic 100px Georgia,'Times New Roman',serif";
-  if(q) ctx.fillText("Q",123,254);
-  ctx.fillStyle="#fffbf1";
-  const qs=typeset([q],70,890);
-  if(qs) write(q,228,262);
-  ctx.fillStyle="#f1f3f6";
-  const size=typeset(lines,64,935);
-  if(size) lines.forEach((line,i)=>write(line,137,518+(i-(lines.length-1)/2)*size*1.57));
+  const two=!!(q2||a2), pad=two?40:58, gap=two?40:0;
+  const blocks=[measure(item.q.trim(),item.a.trim(),two)];
+  if(two) blocks.push(measure(q2,a2,two));
+  if(two){ // 2問の字の大きさをそろえる
+    const size=Math.min(...blocks.map(b=>b.size)), qs=Math.min(...blocks.map(b=>b.qs));
+    for(const b of blocks) Object.assign(b,{size,qs,noteSize:Math.max(24,Math.round(size*.42)),height:b.qlines.length*qs*1.36+b.gap+b.lines.length*size*1.42+(b.notes.length?size*.3+b.notes.length*Math.max(24,Math.round(size*.42))*1.5:0)});
+  }
+  const height=blocks.reduce((sum,b)=>sum+b.height,0)+gap, top=436-height/2;
+  slip(48,top-pad,WIDTH+112,height+pad*2);
+  let y=top;
+  for(const b of blocks){ block(b,y); y+=b.height+gap; }
+  if(two){
+    paste(item.art,1096,30,400,404);
+    paste(item.art2,1024,450,536,374);
+  }else paste(item.art,1024,50,536,772);
   ctx.restore();
-  return qs && size;
+  return blocks.every(b=>b.qs&&b.size) && height+pad*2<860;
 }
 let selected=0, version=0;
 async function render(){
   const token=++version;
   const item=cases[selected];
-  const q=item.q.trim(), a=item.a.trim(), lines=a.split("\n");
+  const [q,a,q2,a2]=[item.q,item.a,item.q2,item.a2].map(t=>t.trim());
+  const two=!!(q2||a2);
   $("save").disabled=true;
   notice.textContent="";
-  $("alt").value=description+"\n質問「"+q+"」\n回答「"+a+"」";
+  $("alt").value=description+[item.art,...(two?[item.art2]:[])].map(key=>arts[key]?.[2]||"").join("")
+    +"\n質問「"+oneLine(q)+"」\n回答「"+plain(a)+"」"+(two?"\n質問「"+oneLine(q2)+"」\n回答「"+plain(a2)+"」":"");
   canvas.setAttribute("aria-label",$("alt").value);
   try{
     await ready;
+    const towelLines=await towel;
     if(token!==version) return;
-    const fits=draw(q,lines.slice(0,3));
-    if(!q||!a) notice.textContent="質問と回答を入力してください。";
-    else if(!fits||lines.length>3) notice.textContent="質問は1行、回答は3行以内で、1行を短くしてください。";
+    const fits=draw(item,towelLines,q2,a2);
+    const rows=t=>t.split("\n").length;
+    if(!q||!a||(two&&(!q2||!a2))) notice.textContent="質問と回答を入力してください。";
+    else if(!fits||rows(a)>3||rows(a2)>3||rows(q)>2||rows(q2)>2) notice.textContent="質問は2行以内、回答は3行以内で、1行を短くしてください。";
     else $("save").disabled=false;
   }catch(error){
     if(token!==version) return;
@@ -235,7 +335,15 @@ function select(i){
   selected=i;
   $("ideas").value = i < primaryCount ? "" : String(i);
   document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
-  $("question").value=cases[i].q; $("answer").value=cases[i].a;
+  const item=cases[i];
+  $("question").value=item.q; $("answer").value=item.a;
+  $("question2").value=item.q2; $("answer2").value=item.a2;
+  $("post").value=(postOf[item.file]||"水煙前線です。\nご質問にお答えします。")+"\n\n#水煙前線";
+  $("second").open=!!(item.q2||item.a2);
+  for(const id of ["art","art2"]){
+    $(id).replaceChildren(...Object.entries(arts).map(([key,art])=>new Option(art[0],key)),new Option("なし",""),new Option("自分の画像を選ぶ…","own"));
+    $(id).value=item[id];
+  }
   render();
 }
 cases.forEach((item,i)=>{
@@ -250,17 +358,33 @@ picker.options[0].disabled=true;
 for(const [name,items] of extra){
   const group=document.createElement("optgroup");
   group.label=name;
-  for(const [file,q,a] of items){
-    group.append(new Option(file+"　"+q,String(cases.length)));
-    cases.push({file,q,a});
+  for(const [file,q,a,q2="",a2="",art=artOf[file]||"hookah",art2="hookah"] of items){
+    group.append(new Option(file+"　"+(q2?"2問まとめ　":"")+oneLine(q),String(cases.length)));
+    cases.push({file,q,a,art,q2,a2,art2});
   }
   picker.append(group);
 }
 picker.onchange=()=>select(Number(picker.value));
-$("post").value="水煙前線です。\nご質問にお答えします。\n\n#水煙前線";
-$("question").oninput=$("answer").oninput=()=>{
-  Object.assign(cases[selected],{q:$("question").value,a:$("answer").value});
+$("question").oninput=$("answer").oninput=$("question2").oninput=$("answer2").oninput=()=>{
+  Object.assign(cases[selected],{q:$("question").value,a:$("answer").value,q2:$("question2").value,a2:$("answer2").value});
   render();
+};
+let target="art";
+$("art").onchange=$("art2").onchange=event=>{
+  target=event.target.id;
+  if(event.target.value==="own"){ event.target.value=cases[selected][target]; $("own").value=""; $("own").click(); return; }
+  cases[selected][target]=event.target.value;
+  render();
+};
+$("own").onchange=async()=>{
+  const file=$("own").files[0];
+  if(!file) return;
+  const key="own"+Object.keys(arts).length;
+  try{ pictures[key]=await load(URL.createObjectURL(file)); }
+  catch{ notice.textContent="この画像は読み込めません。"; return; }
+  arts[key]=[file.name,"",""];
+  cases[selected][target]=key;
+  select(selected);
 };
 $("save").onclick=()=>{
   const link=document.createElement("a");

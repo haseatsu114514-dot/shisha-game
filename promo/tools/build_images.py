@@ -419,10 +419,19 @@ def sync_html() -> None:
             parts.append(f"--gfade:{100 - frame['fade']}%")
         if frame.get("right"):
             parts.append(f"--gright:{frame['right']}%")
+        elif reaches_right_edge(PROMO / f"img/chara/{cid}-graphic.webp"):
+            parts.append("--gright:88%")  # 絵の右端まで届く髪や袖を、縦の線で切らずに薄く消す
         return f'<article class="cast" id="cast-{cid}" data-cast="{cid}" style="{";".join(parts)}"'
 
     html = re.sub(r'<article class="cast" id="cast-(\w+)" data-cast="\w+" style="([^"]*)"', place, html)
     page.write_text(version_media(html), encoding="utf-8")
+
+
+def reaches_right_edge(path: Path) -> bool:
+    """人物の絵が、画像の右端まで描かれているか。"""
+    with Image.open(path) as image:
+        alpha = image.convert("RGBA").getchannel("A")
+    return alpha.crop((alpha.width - 3, 0, alpha.width, alpha.height)).getextrema()[1] > 128
 
 
 def version_media(html: str) -> str:

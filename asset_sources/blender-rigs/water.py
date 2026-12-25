@@ -29,6 +29,12 @@ def open_bottle(name, folder):
     brushed(metal, h, polished=style == "lotus")
     rig.bottle(style, h, tint, metal, dark, accent, open_mouth=True)
 
+    prepare_opening(scene, style, h, tint, metal, dark, accent)
+    scene.render.filepath = str(folder / (name + ".png"))
+    bpy.ops.render.render(write_still=True)
+
+
+def prepare_opening(scene, style, h, tint, metal, dark, accent):
     # Keep the centre transparent enough to read the waterline through coloured glass.
     tree = bpy.data.materials["Crystal"].node_tree
     facing = next(n for n in tree.nodes if n.type == "LAYER_WEIGHT")
@@ -68,8 +74,6 @@ def open_bottle(name, folder):
     if style == "lotus":
         from tabletop import window_light
         window_light(scene)
-    scene.render.filepath = str(folder / (name + ".png"))
-    bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":

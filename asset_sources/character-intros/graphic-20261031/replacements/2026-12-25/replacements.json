@@ -1,0 +1,16 @@
+[
+  {
+    "id": "minto",
+    "kind": "portrait",
+    "source": "minto.png",
+    "applied": true,
+    "background_color": "透過",
+    "top": 0,
+    "left": 0,
+    "right": 0,
+    "warnings": [
+      "人物が左の端で切れています",
+      "人物が右の端で切れています"
+    ]
+  }
+]

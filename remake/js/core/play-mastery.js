@@ -81,6 +81,7 @@ export function recordPlayMastery(s, game, result, token) {
   syncPlayMastery(s);
   const now = masteryRecord(s, game);
   if (progress(now) !== was) emit('play-mastery', { state: s, game, newly: !before && now.done });
+  else emit('play-result', { state: s, game });
   return true;
 }
 export function masteryLine(s, game) {

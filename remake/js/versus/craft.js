@@ -1,0 +1,175 @@
+// 本編の作業台を一台だけ借りる。審査・報酬と保存は水煙VS側で行う。
+import { config, state } from "../core/state.js";
+import { maxStamina } from "../core/stats.js";
+import { retireScreen } from "../core/ui.js";
+import { imgFileUrl } from "../core/img-file.js";
+import { newSession } from "../craft/session.js";
+import { makeToServing } from "../craft/practice.js";
+import { computeShisha, rivalCraftScore } from "../craft/score.js";
+import { evaluationOf } from "../craft/feedback.js";
+import { heatPreference } from "../craft/temperature-model.js";
+import { assistEffect } from "../craft/retry-assist-level.js";
+import { drawFeel, drawLabel, drawResistance } from "../craft/draw-feel.js";
+import { DRAW_LEVELS } from "../core/judge-preferences.js";
+import { versusRank } from "./rank.js";
+import { createOpponent } from "./opponent.js";
+import { mountCraftJudgesPeek } from "./judges.js";
+
+// 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
+export function retryTip(cs) {
+  const tips = {
+    holes: "ひし形で針を押し、金色で離そう",
+    heat: "炭は白く光った順に取ろう",
+    steam: "囲まれる前にリフレッシュを使おう",
+    pull: "温度計が虹に入ったら提供しよう",
+  };
+  const weak = Object.keys(tips).filter(id => {
+    const step = cs[id];
+    return !step?.skipped && Number.isFinite(step?.score) && evaluationOf(step.score).kind === "bad";
+  });
+  weak.sort((a, b) => cs[a].score - cs[b].score);
+  return tips[weak[0]];
+}
+
+// 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
+function coachFor(cs, { first, retry, final }) {
+  const fans = label => {
+    const seats = cs.drawWants[DRAW_LEVELS.indexOf(label)];
+    const open = seats.filter(seat => seat !== "loyal").length; // 店主びいきの常連は、好みが合ってもほとんど動かない
+    if (open) return first ? `この吸い感が好きな審査員は${open}人です♪` : `この吸い感が好きな審査員は${open}人だ`;
+    if (seats.length) return first ? "店主びいきの常連さん向け♪" : "店主びいきの常連向けだな";
+    return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
+  };
+  const mixTip = first ? "好きな味を合わせて、ちょうど12gですッ！"
+    : final ? "あの4人なら、どんな一台を待ってるかな" : "常連さん、どんな味が吸いたいって言ってたっけ";
+  function lesson(brief, instructions) {
+    const lines = retry ? [[instructions[0][0], brief]] : instructions;
+    const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
+      : { target, say, skippable: true, startLabel: "とばす" });
+    return { brief, steps, detail: steps.map(s => s.say).join("。") };
+  }
+  const lessonHelp = {
+    water: lesson(first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
+      ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
+      ["band", first ? "黄色い点線の間が適量です♪ 多いほど吸い感が重くなりますッ！" : "水が多いほど吸い感は重くなる"],
+      ["suction", first ? "人の印は、その吸い感が好きな審査員ですよ〜♪" : "人の印は、その吸い感が好きな審査員だ"],
+    ]),
+    mix: lesson(mixTip, [
+      ["shelf", first ? "葉を押すと1g！ 入れた量は葉の右上に出ますッ！" : "葉を押すと1g。入れた量は右上の数字だ"],
+      ["selected", first ? "＋と−で、合計12gにしてくださいね〜♪" : "＋と−で合計12gにしよう"],
+      ["summary", first ? "内訳を押すと葉を選べます。常連さんの一言もヒントですッ！" : mixTip],
+    ]),
+    pack: lesson(first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
+      ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
+      ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
+    ]),
+    holes: lesson(first ? "針と目印が重なったら押して、金色で離しますッ！" : "ひし形で押して金色で離そう", [
+      [["cards", "foil"], first ? "穴の数でも吸い感が変わります。多いほど軽いんですッ！" : "まずは配置を選ぼう。穴が多いほど軽く吸える"],
+      ["foil", first ? "針の輪がひし形に重なったら「刺す」を長押しですッ！" : "針の輪がひし形に重なったら押そう"],
+      ["poke", first ? "ボタンが金色になったら離してくださいね〜♪" : "金色で離す。押す長さをそろえよう"],
+    ]),
+    heat: lesson(first ? "白く光ったらタッチですッ！" : "白く光った炭をタッチしよう", [
+      ["coal", first ? "炭が白く光った瞬間に、タッチですッ！" : "白く光った瞬間にタッチしよう"],
+      ["coals", first ? "早すぎても遅すぎてもダメ。三つとも焼きますよ〜♪" : "三つとも、光った順に取ろう"],
+    ]),
+    timer: lesson(first ? "3分・5分・8分から選んで開始ですッ！ 迷ったら5分ですよ〜♪" : "温度計を見て蒸らし時間を決めよう", [
+      ["presets", first ? "3分・5分・8分から選べます。迷ったら5分ですッ！" : "3分・5分・8分から蒸らし時間を選ぼう"],
+      ["thermo", first ? "長く蒸らすほど熱が入ります。温度計をよく見てくださいね〜♪" : "長く蒸らすほど熱が入る。温度計が目安だ"],
+    ]),
+    steam: lesson(first ? "ハートの白い丸を守ってくださいッ！" : "ハートの白い丸を守ろう", [
+      ["core", first ? "ハートの白い丸に、雑念を当てないでくださいね〜♪" : "白い丸に雑念が当たると減点だ"],
+      ["pad", first ? "スティックを指で動かして、よけるんですッ！" : "スティックを動かしてよけよう"],
+    ]),
+    pull: lesson(first ? "「吸う」で針を止めて、虹を狙いますッ！" : "「吸う」で針を止めて、虹を狙おう", [
+      ["gauge", first ? "最後は吸い出しですッ！ 「吸う」で針を止めます" : "「吸う」で針を止めよう"],
+      ["thermo", first ? "左で止めると冷めて、右で温まりますよ〜♪" : "左で冷めて、右で温まる。虹が目標だ"],
+      ["ctrl", first ? "2口吸ったら、虹に合わせて「提供する」ですッ！" : "2口以上吸って、虹に合わせたら提供しよう"],
+    ]),
+  };
+  const lessonCoach = {
+    name: first ? "ココタン" : "はじめ",
+    face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
+    hint(id, step) {
+      if (id === "mix" && step?.rule?.total > 0) {
+        const left = step.rule.minimum - step.rule.total;
+        if (left > 0) return first ? `あと${left}gで決定できますッ！` : null;
+        if (first) return "ぴったり12g！ 「決定」ですッ！";
+        // 2段の棚でもはかりを隠さないよう、本編と同じ温度の目安を短く伝える。
+        if (step.bands?.delicateShare > 0) return "低めで出すと香りが伸びるぞ";
+        const pref = heatPreference(step.bands?.t);
+        if (pref === "高温") return "緑の帯は高め。先に熱を入れよう";
+        if (pref === "低温") return "緑の帯は低め。温めすぎに注意だ";
+        return "緑の帯は中ほど。一口ずつ合わせよう";
+      }
+      if (id === "pack" && step?.selected) {
+        const now = drawLabel(drawResistance({ ...cs, pack: step.selected.value, holes: null }));
+        return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」。穴でもう一度動かせるぞ`;
+      }
+      if (id === "holes" && step?.phase === "choose") {
+        const [, done] = step.draw?.split("：") ?? [];
+        if (done) return first ? `仕上がりは「${done}」ですッ！ ${fans(done)}` : `仕上がりは「${done}」。${fans(done)}`;
+      }
+      if (id === "holes" && step?.phase === "punch") {
+        if (step.next === "next") return first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
+        if (step.next === "done") return first ? "全部あきました！ 出来はどうかな〜？" : "よし、穴のそろい具合を見よう";
+        if (step.holes?.length && !step.ring?.filled) return first ? "次のひし形は内側ですよ〜♪" : "内側のひし形に針を合わせよう";
+      }
+      // 時計はゲーム内の時間。実際に雑念をよける秒数は本編タイマーの案内を使う。
+      if (id === "timer" && step?.main && !step.disabled.start) {
+        return step.main + (first ? "「スタート」ですッ！" : "温度の目安も見ておこう");
+      }
+      if (id === "pull" && step) {
+        // 右端の赤枠は暴走マス。温める側の色と取り違えないようにする。
+        if (!step.drawStatus && step.completed < step.limit && !step.rainbowStops?.length && ["cool", "cold"].includes(step.tone)) {
+          return first ? "右のオレンジで「吸う」ですッ！" : "右のオレンジで吸って温めよう";
+        }
+        if (!first) return null; // 2戦目からは温度・残り回数に応じた本編の案内。
+        if (step.canServe && (["optimal", "platinum"].includes(step.tone) || !step.canPull)) return "今ですッ！ 「提供する」を押しましょう";
+        if (step.rainbowStops?.length) return "虹の目盛りで「吸う」ですよ〜♪";
+        if (["hot", "danger"].includes(step.tone)) return "左の青で冷ましましょうッ！";
+      }
+      return lessonHelp[id]?.brief;
+    },
+  };
+  return { lessonCoach, lessonHelp };
+}
+
+export async function runVersusCraft({ rival, again = false, sound, onPause, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage }) {
+  // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
+  Object.assign(state.stats, stats);
+  state.stamina = maxStamina();
+  config.statEffectColors = false;
+  // stepSetup が装備を検査する。VSの一時データに限り選んだ一式を貸し出す。
+  state.owned = [...new Set([...state.owned, equipment.bowl, equipment.hms])];
+  const cs = newSession(first ? "tutorial" : "practice");
+  Object.assign(cs.equip, equipment);
+  Object.assign(cs, {
+    practiceKind: "versus", audienceIds: [], stage,
+    retryAssist: assistLevel > 0, retryAssistLevel: assistLevel,
+    previewDuel: !final, previewCup: final,
+    orderFlavorIds: [...flavorIds],
+    rankModel: versusRank(craft => computeShisha(craft).craftQuality),
+    drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ seat }) => seat)),
+  });
+  Object.assign(cs, coachFor(cs, { first, retry, final }));
+  const opponent = cs.opponent = createOpponent(rival, again);
+  const unmountPeek = rival ? mountCraftJudgesPeek(rival, { sound, onPause }) : null;
+  try {
+    if (!await makeToServing(cs, { onStep: (step, craft) => opponent.react(step, craft) })) throw new Error("Versus craft interrupted");
+    const shisha = cs.failed ? null : computeShisha(cs);
+    const score = rivalCraftScore(cs, shisha, [cs.steam, cs.pull]);
+    // 再挑戦の補助。本編と同じく、減点の一部を審査でだけ大目に見る（出来の点とランクはそのまま）。
+    const { reliefRate, reliefCap } = assistEffect(cs);
+    return {
+      mix: cs.mix, failed: cs.failed, tip: retryTip(cs),
+      score, relief: Math.min(reliefCap, (100 - score) * reliefRate),
+      // 審査員ごとの好みと見る工程に使う。
+      feel: shisha && drawFeel(cs),
+      parts: shisha && { holes: cs.holes.score, heat: cs.heat.score, quality: shisha.craftQuality, steam: cs.steam.score, pull: cs.pull.score },
+    };
+  } finally {
+    unmountPeek?.();
+    opponent.dispose();
+    retireScreen();
+  }
+}

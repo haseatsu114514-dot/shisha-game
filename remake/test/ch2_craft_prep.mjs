@@ -15,6 +15,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
 let state, played, picks, practice, drills, stamina, guard = true, playMode = "ok";
 const context = vm.createContext({ console });
 const exportsOf = {
+  "../craft/practice-score.js": await import("../js/craft/practice-score.js"),
   "../core/growth-effects.js": { shishaStamina: (await import("../js/core/growth-effects.js")).shishaStamina },
   "../core/state.js": { state: undefined },
   "../core/data.js": { DB },
@@ -103,7 +104,8 @@ setup(7); picks = ["full"]; practiceResult = { cancelled: true };
 assert.equal((await offer()).used, false); assert.equal(state.flags._ch2_prep_midcheck_done, undefined);
 
 // 最後の通し: 本番と同じ一台（課題の苺・主催支給は作業台の規則・調整2回）。第1章のリハーサルと同じ物差しで講評
-const grades = [[{ pullDone: true, holes: { score: 90 }, heat: { score: 90 }, quality: 90, careHistory: [{ score: 90 }, { score: 90 }] }, "great"],
+const grades = [[{ ...grades0(84), mixInfo: { soulName: "夕風" } }, "great"],
+  [{ pullDone: true, holes: { score: 90 }, heat: { score: 90 }, quality: 90, careHistory: [{ score: 90 }, { score: 90 }] }, "great"],
   [{ pullDone: true, holes: { score: 70 }, heat: { score: 70 }, quality: 70, careHistory: [{ score: 70 }, { score: 70 }] }, "good"],
   [{ pullDone: true, holes: { score: 40 }, heat: { score: 40 }, quality: 40, careHistory: [{ score: 40 }, { score: 40 }] }, "rough"],
   [{ pullDone: true, failed: "burnt" }, "burnt"]];

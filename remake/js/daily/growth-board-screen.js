@@ -12,7 +12,7 @@ import { SE, createGrowthBoardAudio } from "../core/audio.js";
 import { emit, on } from "../core/bus.js";
 import { state, save } from "../core/state.js";
 import { canRespec, prepareRespec, commitRespec } from "../core/growth-respec.js";
-import { growthEnabled } from "../core/growth-mode.js";
+import { growthEnabled, levelSystem } from "../core/growth-mode.js";
 import { grantStarterHidane, tutorialPending, startBoardTutorial, STARTER_FLAG, TUTORIAL_FLAG } from "./growth-board-tutorial.js";
 import { reducedMotion, igniteAt, runAlongPath, flyHidane, bump, commitCutIn, emberField, HIDANE_COLOR,
   FX, flashAt, ringPulse, popGain, popOn, popIn, kick, edgeFlash, commitBanner } from "./growth-fx.js";
@@ -126,6 +126,7 @@ export { boardControl } from "./growth-board-session.js";
 
 /** 盤を開き、閉じるまで待つ。onExit は確定内容と同じ保存境界で呼ぶ。戻り値=確定したマス。 */
 export function openBoard({ place = null, board: initialBoard = null, onExit = null } = {}) {
+  if (levelSystem() || !growthEnabled()) return Promise.resolve(null);
   if (boardSession.current) return boardSession.current.done;
   if (!Object.hasOwn(PLACE_JA, place)) place = null;
   // 閉じたら焦点を返す所（MENU のボタンなど。#1801 U4）
@@ -1057,7 +1058,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     const returnFocus = inBoard(document.activeElement) || !document.activeElement || document.activeElement === document.body;
     root?.remove();
     boardSession.current = null;
-    if (direct) emit("vertical-board");
+    emit("vertical-board");
     if (returnFocus && opener !== document.body && opener?.isConnected) opener.focus?.({ preventScroll: true });
     if (owner === state && committed.length) {
       emit("hud");
@@ -1199,7 +1200,8 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
         if (!direct && !finishing && !inBoard(document.activeElement)) focusHome();
       } });
   }
-  if (direct) { emit("vertical-board"); return done; }
+  emit("vertical-board");
+  if (direct) return done;
   // 焦点を盤の中へ（案内があればその「次へ」、無ければ今の盤の札）
   focusHome();
   // 盤の絵が届いたら描き直す。読み終えた印（data-art）は、描き直しの後に触る検査が待つのに使う。

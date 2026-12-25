@@ -43,7 +43,7 @@ LINK_ONLY_KEYS = {
 }
 TEXT_SUFFIXES = {".js", ".mjs", ".css", ".html", ".json"}
 SKIP_TEXT = {"remake/data/manifest.json"}
-DEV_ONLY = ["remake/test", "remake/tools"]
+DEV_ONLY = ["remake/test", "remake/tools", "remake/previews/ember-board"]
 LITERAL = re.compile(r'`[^`]*`|"[^"\n]*"|\'[^\'\n]*\'|url\(\s*[^\'")\s][^)]*\)')
 
 

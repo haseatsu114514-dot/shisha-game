@@ -55,6 +55,7 @@ import { runCare } from "../craft/care.js";
 import { buildGameOver, warmGameOver } from "./gameover.js";
 import { captureEntryResources, restoreEntryResources, applyAssistRecovery } from "./tournament-resources.js";
 import { runFullPractice, CRAFT_STEPS, recordPractice } from "../craft/practice.js";
+import { practiceScore } from "../craft/practice-score.js";
 import { basicsExperienced, fullPracticeToday, careExperienced, recommendedDrill } from "../craft/practice-history.js";
 import { prepareFlavorStock } from "../daily/preparation.js";
 import { chooseDrill } from "../daily/tonari.js";
@@ -495,7 +496,7 @@ async function lastNight() {
     if (progress.choice !== "drill" || progress.practiceDone || progress.drill) break;
     // 直近の通し練習でいちばん低かった工程をおすすめし、反復の効き目を先に伝える（#2091）。
     const drill = await chooseDrill({ allowBack: true, recommended: recommendedDrill(),
-      lead: "苦手な工程を反復しよう。★1つ以上で終えると、明日の一台に少し効きます。能力値は増えません。" });
+      lead: "今夜の練習で★1以上を取って、明日の大会で調整を決めると、総合評価が少し上がります。" });
     requireCurrent();
     if (owner.flags._ch1_eve !== progress) throw new DOMException("Tournament eve selection changed", "AbortError");
     if (drill !== null) { progress.drill = drill; save(); break; }
@@ -628,7 +629,7 @@ async function midPreparation() {
     if (cs.failed) progress.midBranch = null;
     else {
       const shisha = computeShisha(cs);
-      const score = avgScore(cs.holes.score, cs.heat.score, shisha.craftQuality, ...(cs.careHistory || []).map(care => care?.score));
+      const score = practiceScore(cs, shisha.craftQuality);
       // リハーサルの good / rough 境界で中間講評を二択に分ける。
       progress.midBranch = score >= 68 ? "mid_good" : "mid_rough";
     }
@@ -812,7 +813,7 @@ async function rehearsal(progress = null) {
       result = "burnt";
     } else {
       const shisha = computeShisha(cs);
-      const score = avgScore(cs.holes.score, cs.heat.score, shisha.craftQuality, ...(cs.careHistory || []).map(care => care?.score));
+      const score = practiceScore(cs, shisha.craftQuality);
       result = state.rehearsal = score >= 85 ? "great" : score >= 68 ? "good" : "rough";
     }
     if (progress) {

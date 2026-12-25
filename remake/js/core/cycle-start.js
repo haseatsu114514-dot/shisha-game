@@ -4,9 +4,10 @@ import { migratePersonLessons } from "./growth-lessons.js";
 import { readCycleMeta } from "./cycle-meta.js";
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { SUMI_RIG, closeSumiRigLoan } from "./home-rig-pick.js";
+import { rememberRigFinish } from "./tool-skins.js";
 import { maxStamina } from "./stats.js";
 import { syncRespecOpportunity } from "./growth-respec.js";
-import { growthEnabled } from "./growth-mode.js";
+import { growthEnabled, levelGrowth } from "./growth-mode.js";
 import { NODES, BOARD_TOTAL_COST } from "./growth-board-layout.js";
 
 // §3.5: 自己ベスト best は知識・記録系として knowledge に含める。
@@ -65,6 +66,10 @@ export function startNextCycle(pkg, options = {}) {
   next.kujiTickets = Math.min(KUJI_TICKET_HARD_MAX, tickets + legacy); // 換算分（#4775）は新規獲得の上限で切り捨てない
   // flags はパッケージ側で carry 判定済みなので、グループ選択によらず適用する。
   if (Object.hasOwn(pkg, "flags")) next.flags = structuredClone(pkg.flags);
+  // 旧パッケージは外観を別に記録していない。持ち物の引き継ぎを外しても、元の所持品から外観だけを補う。
+  for (const id of Array.isArray(pkg.owned) ? pkg.owned : []) {
+    if (typeof id === "string") rememberRigFinish(next.flags, id);
+  }
   // KJ05: くじ限定の台と第5章の限定台くじの箱は、どう作ったパッケージから始めても持ち越さない。
   if (Array.isArray(next.owned)) {
     // 旧版の引き継ぎに借りた卓上台があっても持ち越さない。自分の台を持ち越した場合は貸出不要。
@@ -90,13 +95,15 @@ export function startNextCycle(pkg, options = {}) {
   next.statsAtChapterStart = structuredClone(next.cycleStartStats);
   // 盤の成長は旧5能力に表れない。持ち込んだマスの火種の割合をここで固定し、
   // 周回中にマスを灯したり、組み直したりしても相手の強さは変えない。
-  if (growthEnabled() && Array.isArray(next.growth?.nodes)) {
+  if (!levelGrowth() && growthEnabled() && Array.isArray(next.growth?.nodes)) {
     const lit = new Set(next.growth.nodes);
     const cost = NODES.reduce((sum, node) => sum + (lit.has(node.id) ? node.cost : 0), 0);
     next.carryOptions.startBoardRatio = cost / BOARD_TOTAL_COST;
   }
   setState(next);
-  if (next.growth?.respec) syncRespecOpportunity(next.growth, next);
+  // 前の周から持ち込んだレベルで固定。今回の周で上げた分で対戦相手が強くなることはない。
+  if (levelGrowth() && groups.stats && next.growth) next.carryOptions.startLevel = next.growth?.level || 1;
+  if (!levelGrowth() && next.growth?.respec) syncRespecOpportunity(next.growth, next);
   // §3.4-4: maxStamina はグローバル state の根性を読むため、差し替えの後で計算する。
   next.stamina = maxStamina();
 

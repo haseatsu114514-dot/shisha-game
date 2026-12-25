@@ -2,7 +2,6 @@
 // 口金の穴から順に胴、内底をなぞる。透明なガラスの厚みと台座を水の外に残す。
 import { CUSTOM_STANDS } from "../../../core/rules.js";
 import { rigCrest, rigGradients } from "../rig-preview.js";
-
 const profiles = {
   pro: {
     // 銀台は肉厚の底と黒い飾り帯の上で水が止まる。
@@ -38,7 +37,8 @@ const profiles = {
 };
 
 export function waterBottle(model) {
-  const profile = profiles[CUSTOM_STANDS.includes(model) ? "stand_custom" : model];
+  // 特注台の限定色と台スキンは同じ内壁・口金を使う。
+  const profile = profiles[model?.startsWith("stand_custom_") ? "stand_custom" : model];
   if (!profile) return null;
   const { half, mouth, radius, top, visibleBase = 655 } = profile;
   const left = half.map(([r, y]) => `${270 - r} ${y}`);

@@ -92,9 +92,9 @@ export const TOKYO_SPOTS = Object.freeze([
   spot({ id: "ch5_tokyo_club", charId: "yoru", label: "クラブSEAM", area: "路地の地下", x: 86, y: 50, theme: "stadium", glyph: "♪", night: true,
     unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる。",
     preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ。" }),
-  // 心得の盤の内省（SPEC 2.8）: 第3章と同じ池の弁天堂（IR26）。灯せる火種がある時だけ地図に出す（ch5-daily.js）。時間は使わない。
+  // 第3章と同じ池の弁天堂。参拝は時間を使わない。
   spot({ id: "ch5_tokyo_shrine", reflect: "tokyo_shrine", label: "池の弁天堂", area: "公園の池", x: 91, y: 73, theme: "rest", glyph: "弁",
-    preview: "bg_tokyo_benten", desc: "池に浮かぶ小さなお堂。学んだことを火にして、心得の盤に灯す（時間は使わない）。" }),
+    preview: "bg_tokyo_benten", desc: "池に浮かぶ小さなお堂に手を合わせる。時間は使わない。" }),
   // 帰りも東京店から出る配送便（地図の絵は配送便のアイコン #3022。新幹線の駅の絵は使わない）。
   // ピンの位置は、駅の絵だった頃（y: 20）と同じ所に見えるよう少し下げたもの。
   spot({ id: HOME_ID, label: "地元へ帰る（配送便）", area: "Dr.fookah 東京店の帰りの便", x: 40, y: 28, theme: "rest", glyph: "便", preview: "bg_street",

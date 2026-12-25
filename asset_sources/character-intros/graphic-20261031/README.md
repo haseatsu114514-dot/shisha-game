@@ -15,10 +15,12 @@ SHISHA-9000 は正式normalの立ち絵を優先し、ゲームではこのフ�
 
 ## 差し替え手順（ポーズ違いなど・Codex 向け）
 
-1. 原画を用意する。正方形・人物は胸〜腰から上・**背景は人物に使わない単色（マゼンタ #FF00FF か鮮やかなピンク／緑）**。黒背景は髪や服と区別できないので不可。目は髪で隠す。画風の見本は `owner_originals/samechan.png`・`ageha_v1.png`・`rin.png`、指示文は `portrait_prompt.txt`。
+1. 原画を用意する。正方形・人物は胸〜腰から上・**背景は人物に使わない単色（マゼンタ #FF00FF か鮮やかなピンク／緑）**。黒背景は髪や服と区別できないので不可。背景が透過のPNGは、そのまま使える（2026-12-25〜）。目は髪で隠す。画風の見本は `owner_originals/samechan.png`・`ageha_v1.png`・`rin.png`、指示文は `portrait_prompt.txt`。
 2. リポジトリ直下で `python3 tools/intro_graphic_import.py <id> <原画.png>` を実行する（背景なら `--background`）。
    - 背景色は外周から自動で読み取って抜き、上の隙間が出ないよう切り出し、`remake/img/ui/character_intros/graphic/<id>.webp` を上書きする。
    - 原画・確認画像（緑の上に重ねたもの）・記録は `replacements/<日付>/` に保存される。「左／右の端で切れています」の警告が出たら、引いた構図で描き直す。
    - 先に見るだけなら `--dry-run`。
 3. 人物を差し替えたら、`heads.json` のその人物の `[頭頂のy, 顎のy, 顔の中心のx]`（ゲーム用 webp 1024×1024 上の値。頭頂は髪の量・帽子・フードを除いた頭の上端）を測り直し、`python3 tools/intro_graphic_frames.py` を実行する。全員の頭がほぼ同じ大きさ（画面で約280px）になる配置が `intro-graphic.js` の `FRAME_OVERRIDES` に書き出される（2026-11-02 オーナー「みんな似たような拡大率で」）。手で直さない。パッキーは全身で見せるので対象外。
+   - みんとだけは縦画面用の絵が別にある。通常版を差し替えたら、先に `vertical/build_minto.py` で `minto-vertical.webp` を作り直す（角の先を補う形は今の原画に合わせてあるので、絵が替わったら座標も直す）。
+   - 一対一の顔合わせと水煙VSは、`remake/js/vn/intro-graphic.js` の `HEADS`（原画の幅を100とした、頭の中心X・中心Y・頭頂から顎までの高さ）で顔の大きさをそろえる。載っている人を差し替えたら測り直し、同じ値を持つ水煙VSのタイトル（`remake/versus.html` の `poster-rivals` と `remake/css/versus-title.css` の `--x --y --h`）も直す。
 4. 確認: `node remake/test/intro_cutin.mjs`（`SHOTS=<フォルダ>` で全員の画面を保存）。新しいキャラを足すときは `PORTRAITS` にIDを足してから。

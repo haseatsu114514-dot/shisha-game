@@ -5,6 +5,7 @@ import { imgFileUrl } from "../../../core/img-file.js";
 import { state } from "../../../core/state.js";
 import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
 import { servingGear, servingModel, ZOOM_LENS } from "./serve-gear.js";
+import { soulBonus } from "../../../core/recipe-book.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
@@ -63,11 +64,21 @@ const arch = `<svg viewBox="0 0 300 450" fill="none" stroke="currentColor" aria-
 
 export function servingScene(cs, image, serving) {
   const blend = servedMixWords(cs);
+  const soul = cs.mixInfo?.soulName;
+  const signature = cs.mode !== "home" && soulBonus(cs) > 0;
+  const ring = cs.mode === "tournament" && cs.pull?.smokeRings
+    ? cs.pull.doubleRing ? "双煙リング" : "煙の輪"
+    : "";
+  const effect = ring
+    ? `${ring}${signature ? "も決まり、" : "で"}総合評価が${signature || cs.pull.doubleRing ? "さらに" : "少し"}上昇`
+    : signature ? "総合評価が少し上昇" : "";
   const glints = [[18, 25], [79, 17], [25, 65], [68, 44], [87, 75], [34, 8], [12, 50], [73, 86]];
   return el("section.vtc-serve", { dataset: { test: "vt-craft-serve" } }, [
     el("div.vtc-serve-title", [
       el("small", { text: serving ? "SHISHA SERVED" : "SHISHA COMPLETE", "aria-hidden": "true" }),
-      el("strong", serving ? "シーシャ提供" : "シーシャ完成"),
+      el("strong", soul ? "魂の一台" : serving ? "シーシャ提供" : "シーシャ完成"),
+      soul ? el("b.vtc-serve-soul", { text: `「${soul}」` }) : null,
+      effect ? el("span.vtc-serve-skill", { text: effect }) : null,
     ]),
     el("div.vtc-serve-stage", [
       el("div.vtc-serve-arch", { html: arch }),
@@ -77,6 +88,6 @@ export function servingScene(cs, image, serving) {
         style: { left: x + "%", top: y + "%", "--lag": (i * 137) + "ms", "--size": (i % 3 + 1) },
       })),
     ]),
-    (serving && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
+    (serving && cs.practiceKind !== "versus" && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
   ]);
 }

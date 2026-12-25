@@ -5,6 +5,7 @@
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { STAT_KEYS, cleanCoalStock, cleanRamuneStock } from "./state.js";
 import { SUMI_RIG } from "./home-rig-pick.js";
+import { rememberRigFinish } from "./tool-skins.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
 const clone = (v) => structuredClone(v);
@@ -59,7 +60,7 @@ export const STATE_KEY_RULES = {
   relationshipMemories: { verdict: "reset", note: "§2.2" },
   relationshipDigests: { verdict: "reset", note: "§2.2。交流の思い出と同じく周回で消す（#5332）" },
   trpg: { verdict: "conditional", note: "在庫・所持・クリア・シフトは引き継ぐ。部活（club）は加入が人物イベント依存のためリセット（§2.1）" },
-  ownRecipes: { verdict: "carry", note: "オリジナルレシピ（自分で組んで名前をつけた一杯・RCP01）。サンプルレシピは、引き継いだ葉（flavors）で決まる" },
+  ownRecipes: { verdict: "carry", note: "オリジナルレシピ（自分で組んで名前をつけた一台・RCP01）。サンプルレシピは、引き継いだ葉（flavors）で決まる" },
   keepsakes: { verdict: "conditional", note: "人物由来（撮影・贈答）はリセット。それ以外は引き継ぐ（§2.1）" },
   best: { verdict: "carry", note: "練習ドリルの自己ベスト（§2.1）" },
   rehearsal: { verdict: "reset", note: "§2.1" },
@@ -574,7 +575,7 @@ export const FLAG_EXACT_RULES = [
   ["_kuji_seen", "ui"],
   ["_gift_claims", "unlock"], // 侠煙堂の合言葉。消耗品を使い切った後や次の周回でも再配布しない。
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
-  ["_kuji_tool_skins", "unlock"], // A賞のホース・トング色、B賞と交流のマウスピースの所持・選択。
+  ["_kuji_tool_skins", "unlock"], // 台の外観、ホース・トングの色、B賞と交流のマウスピースの所持・選択。
   ["_kuji_handle_skin", "unlock"], // ラストワンのハンドルスキンの所持・選択。
   ["_kuji_last_one_retro_v1", "unlock"], // 黒宵スキンの遡及付与を一度だけにする印。周回で消えると降格賞品が別入手経路になる。
   ["_kumicho_sento_introduced", "person"],
@@ -1029,5 +1030,7 @@ export function buildCarryPackage(s) {
   data.flags = Object.fromEntries(Object.entries(s?.flags ?? {})
     .filter(([name, v]) => !!v && flagVerdict(name) === "carry")
     .map(([name, v]) => [name, clone(v)]));
+  // 装備を引き継がない場合や限定台も、解放した外観は残す。元の所持品・flags は変更しない。
+  for (const id of Array.isArray(s?.owned) ? s.owned : []) rememberRigFinish(data.flags, id);
   return data;
 }

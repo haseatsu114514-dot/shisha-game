@@ -69,15 +69,17 @@ assert(recordDesertResult(adapter,ride));
 assert.equal(masteryRecord(adapter,'desert').count,1,'first committed A counts once, including old-best import');
 assert(recordDesertResult(adapter,{...ride,score:101}));
 assert.equal(masteryRecord(adapter,'desert').count,2);
-// Real settlement + save/load + NG+: recognition is independent of actual awarded fire.
-core.setState(s);const g=growth.ensureGrowth();const before=g.earned;growth.settleGrowth();
-assert.equal(g.earned-before,4,'three master gifts plus the existing DJ A gift');
-core.save();core.load();const paid=core.state.growth.earned;growth.settleGrowth();assert.equal(core.state.growth.earned,paid);
-const pkg=buildCarryPackage(core.state);const next=Object.assign(core.newState(),pkg,{cycle:2});core.setState(next);growth.settleGrowth();assert.equal(next.growth.earned,paid);
+// Real settlement + save/load + NG+: recognition is independent of actual awarded XP.
+core.setState(s);const g=growth.ensureGrowth();const before=g.xp;growth.settleGrowth();
+assert.equal(g.xp-before,3*90+60,'three mastery bonuses and the first DJ A');
+assert.equal(g.today.learned.minigame,330);
+core.save();core.load();const paid=core.state.growth.xp;growth.settleGrowth();assert.equal(core.state.growth.xp,paid);
+const pkg=buildCarryPackage(core.state);const next=Object.assign(core.newState(),pkg,{cycle:2});core.setState(next);growth.settleGrowth();assert.equal(next.growth.xp,paid);
 assert(masteryRecord(next,'dj').done);assert(masteryRecord(next,'trpg').done);
-const capped=core.newState();core.setState(capped);const cg=growth.ensureGrowth();cg.earned=growth.BOARD_TOTAL;cg.hidane.any=growth.BOARD_TOTAL;
-const gifts=[];const off=on('hidane-gift',x=>gifts.push(x));recordPlayMastery(capped,'axe',axe(.8),'cap');off();
-assert(masteryRecord(capped,'axe').done);assert(cg.rewards['axe-master']);assert.equal(cg.earned,growth.BOARD_TOTAL);assert.equal(gifts.length,0);
+const capped=core.newState();core.setState(capped);const cg=growth.ensureGrowth();
+growth.gainExp(growth.totalExpFor(growth.MAX_LEVEL),{silent:true});
+const gifts=[];const off=on('vertical-reward',x=>gifts.push(x));recordPlayMastery(capped,'axe',axe(.8),'cap');off();
+assert(masteryRecord(capped,'axe').done);assert(cg.rewards['axe-master']);assert.equal(cg.xp,growth.totalExpFor(growth.MAX_LEVEL));assert.equal(gifts.length,0);
 // Daily paid actions: failed/free actions cannot get the chapter-five practice bonus.
 core.setState(core.newState());Object.assign(core.state,{chapter:5,phase:'daily',day:80,slot:0});core.state.flags._ch5={};
 const daily=growth.ensureGrowth();daily.firsts={people:['sumi'],places:['tonari']};

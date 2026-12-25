@@ -73,10 +73,10 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   const people = Object.fromEntries(JSON.parse(fs.readFileSync(new URL("../../data/characters.json", import.meta.url), "utf8")).map(c => [c.id, c]));
   const kujiGrades = JSON.parse(fs.readFileSync(new URL("../../data/kuji.json", import.meta.url), "utf8")).grades;
   assert.equal(D.KUJI_TICKET_SET, 3);
-  // 恋愛・人との絆のアワードは、お金やくじではなく経験値と火種のセット（2026-12-03 AWD21）
+  // 恋愛・絆のアワードは経験値のみ
   for (const id of D.ROMANCE_AWARDS) {
     const r = D.AWARD_BY_ID[id].reward;
-    assert(r.exp > 0 && r.any > 0 && !r.money && !r.kuji && !r.flavors, `${id}: 経験値と火種のセット`);
+    assert.deepEqual(r, { exp: { first_lover: 250, lovers_2: 400, bonds_all: 3650 }[id] }, `${id}: 経験値のみ`);
   }
   assert.deepEqual([...D.ROMANCE_AWARDS].sort(), ["bonds_all", "first_lover", "lovers_2"]);
   assert.deepEqual(D.AWARDS.filter(a => a.reward.kuji).map(a => a.id).sort(),
@@ -84,7 +84,7 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   for (const a of D.AWARDS) {
     const r = a.reward;
     assert(Object.keys(r).length > 0, `${a.id}: has a reward`);
-    for (const key of Object.keys(r)) assert(["money", "exp", "any", "body", "sense", "wisdom", "flavors", "kuji", "purikuraStamps", "ramune"].includes(key), `${a.id}: reward ${key}`);
+    for (const key of Object.keys(r)) assert(["money", "exp", "flavors", "kuji", "purikuraStamps", "ramune"].includes(key), `${a.id}: reward ${key}`);
     if (a.kind !== "character") assert.equal(r.purikuraStamps, undefined, `${a.id}: プリクラスタンプは絆の報酬`);
     // くじ券: 報酬の一つとして一部だけ。枚数は、どこかの（限定台くじ以外の）くじを3回引ける分（1枚500円分・GCH25）
     if ("kuji" in r) {
@@ -559,10 +559,10 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   DB.kuji = JSON.parse(fs.readFileSync(new URL("../../data/kuji.json", import.meta.url), "utf8"));
   const R = await import("../js/core/award-rewards.js");
   assert.match(fs.readFileSync(new URL("../js/daily/shop.js", import.meta.url), "utf8"), new RegExp(`FLAVOR_BOX_GRAMS = ${R.REWARD_BOX_GRAMS};`), "1箱のグラムは店と同じ");
-  assert.equal(R.rewardText({ any: 1, body: 1 }), "火種1・紅火1");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.lovers_2.reward), "火種1・経験値350");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.all_awards.reward), "火種5・賞金 500,000円");
-  assert.equal(R.rewardText(D.AWARD_BY_ID.bonds_all.reward), "火種3・経験値3,500");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.trpg_finale.reward), "経験値50");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.lovers_2.reward), "経験値400");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.all_awards.reward), "経験値250・賞金 500,000円");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.bonds_all.reward), "経験値3,650");
   assert.match(R.rewardText(D.AWARD_BY_ID.bond_sumi.reward), /^プリクラスタンプ2個・.*カルダモン1箱$/);
   const s = core.newState();
   Object.assign(s, { day: 3, chapter: 1, money: 1000 });
@@ -571,7 +571,7 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   A.grantAwards(["first_shift", "smoke_three_stars", "bond_steve", "recipe_return", "holiday_short", "slot_first", "kuji_lastone"], { notify: false });
   assert.deepEqual([...R.unlockedPurikuraStampIds()], [], "未受け取りのスタンプは解放されない");
   assert.equal(A.unclaimedAwardCount(), 7);
-  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "火種3・賞金 300,000円・くじ券30枚");
+  assert.equal(R.rewardText(D.AWARD_BY_ID.platinum.reward), "経験値150・賞金 300,000円・くじ券30枚");
   // お金
   assert.equal(await R.claimAward("first_shift"), "賞金 5,000円");
   // くじ券（どのくじにも使える枚数・GCH25）。くじ売り場と同じ部品（kuji-tickets.js）で渡す
@@ -581,10 +581,12 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.equal(core.state.money, 6000);
   assert.equal(await R.claimAward("first_shift"), null, "二度は受け取れない");
   assert.deepEqual(R.claimStatus("first_shift"), { ok: false, reason: "受け取り済み" });
-  // 火種2と経験値
-  const fireBefore = core.state.growth?.hidane?.any || 0;
-  assert.equal(await R.claimAward("smoke_three_stars"), "火種2");
-  assert.equal(core.state.growth.hidane.any - fireBefore, 2);
+  // 以前は火種だけだった報酬も、実際の受け取りと表示は経験値に統一する。
+  const craftBefore = core.state.growth?.xp || 0;
+  assert.equal(await R.claimAward("smoke_three_stars"), "経験値100");
+  assert.equal(core.state.growth.xp - craftBefore, 100);
+  assert.equal(core.state.growth.hidane.any, 0);
+  assert.equal(await R.claimAward("smoke_three_stars"), null);
   const xpBefore = core.state.growth.xp;
   assert.equal(await R.claimAward("recipe_return"), "経験値150");
   assert.equal(await R.claimAward("slot_first"), "くじ券3枚");
@@ -611,7 +613,9 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.equal(A.unclaimedAwardCount(), 0);
   A.grantAwards(["no_shuffle", "three_shops"], { notify: false });
   const shopRewardMoneyBefore = core.state.money;
-  assert.equal(await R.claimAward("no_shuffle"), "翠火1・すごいラムネ1個");
+  const comboXp = core.state.growth.xp;
+  assert.equal(await R.claimAward("no_shuffle"), "経験値50・すごいラムネ1個");
+  assert.equal(core.state.growth.xp - comboXp, 50, "第3章でも章倍率をかけず、追加特典も渡す");
   // main の賞金表記と、ラムネ追加の報酬を両方保つ。
   assert.equal(await R.claimAward("three_shops"), "賞金 30,000円・とてもすごいラムネ1個");
   assert.equal(core.state.money, shopRewardMoneyBefore + 30000);
@@ -641,10 +645,30 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert.equal(core.state.kujiTickets, 0);
   assert(!Object.hasOwn(A.readAwards().claimed, "platinum"));
   core.state.money = MAX_MONEY - 300000;
-  assert.equal(await R.claimAward("platinum"), "火種3・賞金 300,000円・くじ券30枚");
+  assert.equal(await R.claimAward("platinum"), "経験値150・賞金 300,000円・くじ券30枚");
   assert.equal(core.state.money, MAX_MONEY);
   assert.equal(core.state.kujiTickets, 30);
   assert.equal(await R.claimAward("platinum"), null);
+}
+
+// 上限までの実際の取得量を返す。経験値だけのアワードを上限で消費せず、ほかの特典は受け取れる。
+{
+  reset();
+  const R = await import("../js/core/award-rewards.js");
+  const { ensureGrowth, MAX_LEVEL, totalExpFor } = await import("../js/core/growth.js");
+  core.setState(Object.assign(core.newState(), { day: 5, chapter: 5 }), null);
+  const g = ensureGrowth();
+  const xp = totalExpFor(MAX_LEVEL) - 3;
+  Object.assign(g, { level: MAX_LEVEL - 1, xp, settledXp: xp });
+  A.grantAwards(["craft_ss", "trpg_finale", "no_shuffle"], { notify: false });
+  assert.equal(await R.claimAward("craft_ss"), "経験値3");
+  assert.equal(g.level, MAX_LEVEL);
+  assert.equal(g.xp, totalExpFor(MAX_LEVEL));
+  assert.equal(await R.claimAward("trpg_finale"), null);
+  assert(!Object.hasOwn(A.readAwards().claimed, "trpg_finale"));
+  assert.equal(await R.claimAward("no_shuffle"), "すごいラムネ1個");
+  assert.equal(await R.claimAward("no_shuffle"), null);
+  assert.equal(core.state.ramuneStock.sugoi_ramune, 1);
 }
 
 // 受け取り済みの旧記録も、引っ越しや周回の後にそのままスタンプを解放する。
