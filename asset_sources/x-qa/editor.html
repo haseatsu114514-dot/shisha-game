@@ -85,8 +85,10 @@ const arts = {
   axe: ["的に刺さった斧", "illust/axe.webp", "的の真ん中に斧が刺さっている。"],
   "onna-no-kan": ["ぼかした修羅場", "illust/onna-no-kan.webp", "ゲームの場面の写真。炎の前で、怒った女性が斧を振り上げている。全体がぼかしてある。"],
   lime: ["返しそびれたLIME", "illust/lime.webp", "ゲーム内のトーク画面。「最近あんま会えてなくね？」「こんど、ちゃんと話したいことあんだけど」「……ノリじゃないやつ」と届き、最後に「返しそびれた」と表示されている。"],
-  "lime-close": ["返しそびれたLIME（寄り）", "illust/lime-close.webp", "ゲーム内のトーク画面。「ハジメっち」「こんど、ちゃんと話したいことあんだけど」「……ノリじゃないやつ」と届き、最後に「返しそびれた」と表示されている。"],
+  "lime-pair": ["放っておいたLIME（2枚並び）", "illust/lime-pair.webp", "ゲーム内のトーク画面が2枚。左は8日目で「ハジメっち〜、最近あんま会えてなくね？」「……ま、いそがしいか！がんばれ〜」。右は昨日で「ハジメっち」「こんど、ちゃんと話したいことあんだけど」「……ノリじゃないやつ」と届き、「返しそびれた」と表示されている。"],
   lineup: ["5人の集合写真", "illust/lineup.webp", "集合写真。サメのフードの女性、黒髪の魔女、笑顔のギャル、無表情でタブレットを抱えた女性。真ん中に、サングラスの組長が腕を組んで立っている。"],
+  crowd: ["9人の集合写真（影が後ろ）", "illust/crowd.webp", "集合写真。サメのフードの女性、黒髪の魔女、笑顔のギャル、無表情でタブレットを抱えた女性。真ん中に、サングラスの組長が腕を組んで立っている。後ろに、顔が「？」の黒い影が4人。"],
+  "crowd-side": ["9人の集合写真（影が左右）", "illust/crowd-side.webp", "集合写真。サメのフードの女性、黒髪の魔女、笑顔のギャル、無表情でタブレットを抱えた女性。真ん中に、サングラスの組長が腕を組んで立っている。左右に、顔が「？」の黒い影が2人ずつ。"],
   torishirabe: ["取り調べとカツ丼", "illust/torishirabe.webp", "取り調べ室の机で、主人公が冷や汗をかいて目をそらしている。机には赤い電気スタンドとカツ丼、証拠品のように並んだ赤いハートが8個。"]
 };
 // カードごとの投稿本文（無ければ共通の文）
@@ -105,9 +107,9 @@ const postOf = {
   H10: "組長はヒロインではありません。",
   H11: "カツ丼はおごりです。"
 };
-const artOf = {"01-award": "seiza2", B10: "ash", H01: "hero", H02: "venn", H03: "seiza8", H04: "ash", H05: "axe", H07: "hero", H08: "onna-no-kan", H09: "lime", H10: "lineup", H11: "torishirabe"};
+const artOf = {"01-award": "seiza2", B10: "ash", H01: "hero", H02: "venn", H03: "seiza8", H04: "ash", H05: "axe", H07: "hero", H08: "onna-no-kan", H09: "lime", H10: "crowd", H11: "torishirabe"};
 // 複数枚用のとき、文字が読める寄りの絵に替える
-const artTall = {H09: "lime-close"};
+const artTall = {H09: "lime-pair", H10: "crowd-side"};
 const artNow = item => $("tall").checked && artTall[item.file] || item.art;
 const cases = [
   ["01-award","二股","二股はできますか？","はい。\n記念に、表彰いたします。\n不名誉な賞です。"],
@@ -214,7 +216,7 @@ const extra = [
     ["H07", "続編はまたできるんですか？", "続編より先に、\n*番外編*が出ました。"],
     ["H08", "二股してもバレませんか？", "安心してください。\n*女の勘*、実装しました！"],
     ["H09", "彼女に返信しないと\nどうなりますか？", "*現実と同じ*です。"],
-    ["H10", "普通のヒロインはいますか？", "サメと、魔女と、ギャル、\nヤンデレ、あと組長がいます。\n*普通*は在庫切れです。"],
+    ["H10", "普通のヒロインはいますか？", "サメ、魔女、ギャル、ヤンデレなど\n8人と、あと組長がいます。\n*普通*は在庫切れです。"],
     ["H11", "作者から質問いいですか？", "なんで*8人*も\n作ったんですか？"]
   ]]
 ];
@@ -318,7 +320,11 @@ function draw(item,towelLines,q2,a2){
     const b=measure(item.q.trim(),item.a.trim()), end=46+b.height+128;
     slip(50,46,1500,b.height+128);
     block(b,46+64);
-    paste(artNow(item),60,end+22,1480,1360-end-46);  // 紙と絵は重ねない
+    // 絵は、紙にも右下のロゴにも重ねない。横に広い絵は、ロゴの上か左の、大きく置ける方へ
+    const key=artNow(item), image=pictures[key], y=end+22, fit=([w,h])=>image?Math.min(w/image.width,h/image.height):0;
+    let box=[1480,1336-y];
+    if(image && 800+image.width*fit(box)/2>1290) box=[[1480,1252-y],[1230,1336-y]].sort((a,b)=>fit(b)-fit(a))[0];
+    paste(key,60,y,...box);
     ctx.restore();
     return b.qs&&b.size && end<900;
   }

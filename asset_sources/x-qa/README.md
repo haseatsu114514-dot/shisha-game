@@ -56,4 +56,4 @@ H01〜H05は[カードごとの本文](IDEAS.md)を使う（編集用HTMLにも�
 
 `pack.py` が素材を内蔵したHTMLをZIPにまとめる（export.cjs が自動で呼ぶ）。配布用にはこのZIPを使う。元のeditor.htmlを直接開くとブラウザのローカルファイル制限で画像を保存できない場合がある。原稿やレイアウトを更新したら `node asset_sources/x-qa/export.cjs` で、ZIP・出力済みの全PNG・背景・ALT.md をまとめて書き直す（番号を付けるとその分だけ）。ろくろの2枚は build.cjs で書き直す。
 
-挿絵を足すときは [prompts.json](illust/prompts.json) に場面を書き、`illust` の中で `python3 gen.py <名前>`（原画を `raw/` に保存）→ `python3 plate.py <名前>`（墨と赤の2版に分け、台紙を付けて切り抜く）。できた絵を editor.html の `arts` に足す。本編のスチルや画面は [photo.py](illust/photo.py) で白い縁の写真にする（ぼかしも指定できる）。シーシャが写る絵は [画像生成の必須手順](../../docs/shisha_reference.md#4-画像生成の必須手順機材の形と構造) で確認する。
+挿絵を足すときは [prompts.json](illust/prompts.json) に場面を書き、`illust` の中で `python3 gen.py <名前>`（原画を `raw/` に保存）→ `python3 plate.py <名前>`（墨と赤の2版に分け、台紙を付けて切り抜く）。できた絵を editor.html の `arts` に足す。本編のスチルや画面は [photo.py](illust/photo.py) で白い縁の写真にする（ぼかしも、2枚並べも指定できる）。まだ見せない人物は [crowd.py](illust/crowd.py) で立ち絵の影にして足す。シーシャが写る絵は [画像生成の必須手順](../../docs/shisha_reference.md#4-画像生成の必須手順機材の形と構造) で確認する。

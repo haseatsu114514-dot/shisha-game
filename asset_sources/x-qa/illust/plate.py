@@ -16,6 +16,7 @@ ERASE = {
     "seiza2": [[(0, 0), (1024, 0), (1024, 216), (0, 216)], [(0, 216), (318, 216), (318, 405), (0, 405)], [(700, 216), (1024, 216), (1024, 405), (700, 405)], [(640, 356), (1024, 356), (1024, 420), (640, 420)]],  # 吹き出しを2つだけ残す
 }
 BACKS = {"pattern"}
+FINE = {"lineup"}  # 口などの細い線まで残す（ゴミ粒として落とさない）
 CLOSE = {"seiza8": 34, "seiza2": 34}  # 線の切れ目をまたいで台紙をつなぐ幅（既定は15）
 
 
@@ -37,9 +38,13 @@ def plate(key):
     if key in BACKS:
         ink = np.maximum(ink, red)
         return Image.fromarray(np.dstack([np.full(ink.shape + (3,), 255), ink * 255]).astype("uint8"), "RGBA")
-    mark = nd.binary_opening((ink + red) > .5, iterations=1)
+    fine = key in FINE
+    if fine:
+        ink = step(255 - r, 70, 130) * (1 - red)
+    mark = (ink + red) > .5
+    mark = mark if fine else nd.binary_opening(mark, iterations=1)
     lab, n = nd.label(nd.binary_dilation(mark, iterations=6))   # 紙のゴミ粒を落とす
-    size = nd.sum(mark, lab, range(1, n + 1)); keep = np.isin(lab, [i + 1 for i, s in enumerate(size) if s > 150])
+    size = nd.sum(mark, lab, range(1, n + 1)); keep = np.isin(lab, [i + 1 for i, s in enumerate(size) if s > (25 if fine else 150)])
     ink, red = ink * keep, red * keep
     wide = CLOSE.get(key, 15)
     solid = nd.binary_fill_holes(nd.distance_transform_edt(~(mark & keep)) < wide)
