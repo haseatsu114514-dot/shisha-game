@@ -12,14 +12,20 @@ P = json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))
 
 
 def ref(name):
-    if name != "hookah":  # 立ち絵。"minto" は通常の顔、"tsumugi_yandere" のように表情も選べる
+    if name.startswith("raw:"):  # 前に描いた原画（構図を保って直すとき）
+        im = Image.open(HERE / "raw" / f"{name[4:]}.png")
+    elif name != "hookah":  # 立ち絵。"minto" は通常の顔、"tsumugi_yandere" のように表情も選べる。末尾に @face で顔の拡大
+        name, _, near = name.partition("@")
         who, _, face = name.partition("_")
         im = Image.open(ROOT / f"assets/sprites/character_variants/new/{who}/chr_{who}_{face or 'normal'}.png").convert("RGBA")
         base = Image.new("RGBA", im.size, "white"); base.alpha_composite(im); im = base
+        if near:
+            x0, y0, x1, _ = im.convert("L").point(lambda v: 255 * (v < 250)).getbbox(); c = (x0 + x1) // 2
+            im = im.crop((c - 170, y0 - 20, c + 170, y0 + 320)).resize((1020, 1020), Image.LANCZOS)
     else:  # タイトル背景に写っている、採用済みの一台
         im = Image.open(ROOT / "remake/img/backgrounds/bg_title.webp").resize((1600, 900)).crop((880, 30, 1540, 840))
     buf = io.BytesIO(); im.convert("RGB").save(buf, "PNG")
-    return ("image[]", (name + ".png", buf.getvalue(), "image/png"))
+    return ("image[]", (name.replace(":", "_") + ".png", buf.getvalue(), "image/png"))
 
 
 def one(key):
