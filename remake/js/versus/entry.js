@@ -1,5 +1,6 @@
 // タイトルと選択画面は、作業台や会話のデータが届く前から操作できる。
 import { createPlayTimer, formatPlayTime } from "./timer.js";
+import { createEarlyAudioUnlock } from "./audio-prime.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
@@ -54,6 +55,8 @@ function sound(name) {
   effect.play().catch(() => {}); // 消音や再生制限で選択を止めない。
 }
 // 曲は作業台と一緒に届く。まだなら、届いたときに今の画面の曲から始める。
+// タイトルの最初のタップで iOS Safari の自動再生制限を同期的に解禁し、読込完了後に引き渡す。
+const earlyAudio = createEarlyAudioUnlock();
 let scene, bgm;
 function music(name) {
   scene = name;
@@ -285,7 +288,7 @@ function prepare() {
   const src = window.SUIEN_BUILD === "dev" ? "./game.js" : "../bundle/versus.js";
   return ready ??= Promise.all([import(src), withMinigameStyles(["versus", "versus-cup"], null, undefined, 25000)])
     .then(async ([game]) => {
-      await game.init();
+      await game.init(earlyAudio.handoff());
       bgm = game.bgm;
       if (scene) bgm(scene);
       return game;
