@@ -47,6 +47,7 @@ function dialFaceHtml() {
       <path d="${dialTicks(4, 16, 38)}" opacity=".35"/>
     </g>
     <path class="vtc-pull-just" fill="none" stroke-width="2" stroke="#fff3cf"/>
+    <path class="vtc-pull-critical" fill="none" stroke-width="4" stroke="#ffb435"/>
     <path class="vtc-pull-draw" fill="none" stroke-width="1.5" stroke-linecap="round" stroke="#ffd18a" pathLength="1" d="${dialArc(51)}"/>
     <text x="100" y="78" text-anchor="middle" font-size="8.4" fill="#f1ddbd" stroke="#212035" stroke-width="2" paint-order="stroke">キープ</text>
   </svg>`;
@@ -68,12 +69,14 @@ const DIAL_GLASS = `<svg viewBox="${DIAL_BOX}" class="vtc-pull-glass" aria-hidde
 // 本編が目盛りを差し替えた時だけ、虹の中心に印を追加。位置や幅の再判定は行わない。
 function decorateMeter(meter, step, gauge) {
   meter.setAttribute("viewBox", DIAL_BOX);
-  const just = step.bounds.flatMap((from, i, bounds) => {
+  const arcs = ratio => step.bounds.flatMap((from, i, bounds) => {
     if (i % 2) return [];
     const to = bounds[i + 1];
-    return `M${dialXY(from, 58.5)}A58.5 58.5 0 0 1 ${dialXY(to, 58.5)}`;
+    const inset = (to - from) * (1 - ratio) / 2;
+    return `M${dialXY(from + inset, 58.5)}A58.5 58.5 0 0 1 ${dialXY(to - inset, 58.5)}`;
   });
-  gauge.querySelector(".vtc-pull-just")?.setAttribute("d", just.join(""));
+  gauge.querySelector(".vtc-pull-just")?.setAttribute("d", arcs(1).join(""));
+  gauge.querySelector(".vtc-pull-critical")?.setAttribute("d", step.criticalRatio ? arcs(step.criticalRatio).join("") : "");
   const aim = gauge.querySelector(".vtc-pull-aim");
   if (!aim) return;
   const [stop] = step.rainbowStops;
@@ -127,9 +130,12 @@ export const pullView = {
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
     const statusWord = el("strong"), statusTarget = el("span.vtc-pull-target");
-    const status = el("div.vtc-pull-status", [el("span", "温度"), statusWord, statusTarget]);
+    const omen = el("strong", { dataset: { tone: "danger", test: "vt-pull-omen" } });
+    const showOmen = word => setText(omen, word ? "→ " + word : "");
+    const status = el("div.vtc-pull-status", [el("span", "温度"), statusWord, omen, statusTarget]);
     const countNum = el("b");
-    const countBox = el("div.vtc-pull-count", ["吸った回数", countNum]);
+    const countLabel = el("span", { role: "status", text: "吸った回数" });
+    const countBox = el("div.vtc-pull-count", [countLabel, countNum]);
     let shownBounds, shownStops, shownCount;
     let alertKey = "", alertTimers = [], advice = "";
     const setClass = (node, name, on) => {
@@ -178,6 +184,7 @@ export const pullView = {
       lights.show(anchor, width, duration, paint, originY);
     }
     function inhale(detail) {
+      setText(countLabel, "吸った回数");
       if (detail?.tone) {
         const rainbow = detail.tone === "optimal";
         // DIAL_BOX の回転中心 (100,100) は左上から (101,102)。
@@ -192,6 +199,9 @@ export const pullView = {
     function exhale(detail) {
       clearPlume();
       const fullPlume = panel?.dataset.step === "pull";
+      // 演出軽減時にも、次の一口まで今回の手応えを残す。残りの口数・提供の案内はそのまま。
+      const ring = detail.rings === 2 ? "双煙" : detail.rings ? "煙の輪" : "";
+      setText(countLabel, [detail.critical && "会心", ring].filter(Boolean).join("・") || "吸った回数");
       if (document.hidden) return;
       // 一つの工程の中で同じ帯の音を繰り返さず、より良い帯に入ると鳴らす。
       const cue = FINISH_CUES[detail.tone];
@@ -255,6 +265,7 @@ export const pullView = {
     }
     function bind(next) {
       step = next;
+      setText(countLabel, "吸った回数");
       setData(ctrl, "care", String(step.care));
       if (!step.care) document.addEventListener("visibilitychange", leaveHiddenPull);
       rig.hidden = !step.rigBonus;
@@ -268,12 +279,14 @@ export const pullView = {
         countBox.replaceChildren("口数", countNum, buttons[0].dots);
         shownCount = undefined;
       }
-      if (step.canDeep) buttons.push(action("deep", step.deep, 0));
+      if (step.deep) buttons.push(action("deep", step.deep, 0));
       buttons.push(action("serve", step.serve, step.min, "serve"));
       actions.replaceChildren(...buttons.map(item => item.button));
       Object.assign(gauge.dataset, { downEnd: step.edges[0], keepEnd: step.edges[1], cellCount: step.cellCount });
-      // 針だけは本編の時計で毎フレーム直接動かす。
+      // 針と、その位置で止めたときの予兆は本編の時計で直接動かす。
       step.move = rotatePointer;
+      step.onOmen = showOmen;
+      showOmen(step.omen);
       step.emit = emit;
       rotatePointer(step.pos);
     }
@@ -300,19 +313,23 @@ export const pullView = {
         clearPlume();
         document.removeEventListener("visibilitychange", leaveHiddenPull);
         if (step?.move === rotatePointer) step.move = null;
+        if (step?.onOmen === showOmen) step.onOmen = null;
         if (step?.emit === emit) step.emit = null;
       },
       coach(bench) {
         return step?.lessonAdvice || advice || step?.rainbowTip || bench.craftHint || "";
       },
       thermo: () => step?.thermometer,
+      // 提供の結果を出すのと同時に煙を消す。次の確認まで待つと、提供画面に1コマ重なる。
+      showResult() {
+        if (layer && !step?.care && panel?.craftResult) clearPlume();
+      },
       sync(next) {
         panel = next;
         if (!panel.craftStep) return;
         if (step !== panel.craftStep) bind(panel.craftStep);
         const { care, completed, limit, min, canServe, canPull, serveLabel, tone, draw } = step;
         const remaining = min - completed;
-        if (layer && !care && panel.craftResult) clearPlume();
         showDial();
         if (step.showLeaves) renderPullLeaves(life, cs.leaf);
         setText(countNum, `${completed} / ${limit}`);

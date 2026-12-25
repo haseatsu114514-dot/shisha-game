@@ -71,7 +71,7 @@ class Node {
 }
 
 const FRAME_MS = 16;
-async function harness({ noWobble = false, lessons = [], auto = null, tournament = false, direct = false } = {}) {
+async function harness({ noWobble = false, lessons = [], skills = [], auto = null, tournament = false, direct = false, legacyBoard = false } = {}) {
   let now = 1000, frameId = 0, panel;
   const frames = new Map(), metrics = { results: 0, temperature: null, pullHeat: [], coalsUsed: 0 };
   const context = vm.createContext({
@@ -128,8 +128,9 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
         metrics.coalsUsed += picks.length;
         return { supplied: 0 };
       } },
-    "../core/growth-effects.js": { growthPerks: () => null, growthFeature: () => false, useGrowthInsurance: () => false,
-      growthSkill: () => false, growthLesson: (_s, id) => lessons.includes(id), growthCritical: () => false,
+    "../core/growth-mode.js": { levelGrowth: () => !legacyBoard },
+    "../core/growth-effects.js": { criticalRatio: () => 0, growthPerks: () => null, growthFeature: () => false, useGrowthInsurance: () => false,
+      growthSkill: (_s, id) => skills.includes(id), growthLesson: (_s, id) => lessons.includes(id), growthCritical: () => false,
       settleGrowthPhase: (s, cs, key, result) => result?.score, LESSON_TUNING, SKILL_TUNING: {} },
   };
   const source = fs.readFileSync(new URL("../js/craft/pull.js", import.meta.url), "utf8");
@@ -152,7 +153,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
     throw Error(`Native pull fixture did not reach the requested state: ${JSON.stringify({ now, frames: frames.size, button: find("pull-stop")?.disabled, pos: panel.querySelector(".pg-needle").dataset.pos, choosing: !!find("care-coal-0") })}`);
   };
   return {
-    metrics, zones: mod.namespace.ZONES,
+    metrics, zones: mod.namespace.ZONES, shortfall: mod.namespace.hasStartupShortfall,
     async runAuto(cs, round = 0) {
       metrics.rank = [];
       metrics.drawing = [];
@@ -165,6 +166,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
     },
     async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull, skipPull = false } = {}) {
       metrics.pullHeat = [];
+      metrics.forecasts = [];
       metrics.rank = [];
       metrics.drawing = [];
       const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
@@ -199,6 +201,7 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
       for (const target of positions) {
         await until(() => !find("pull-stop").disabled && Math.abs(Number(panel.querySelector(".pg-needle").dataset.pos) / 100 - target) < .015);
         const before = metrics.temperature;
+        metrics.forecasts.push(metrics.preview);
         find("pull-stop").emit("pointerdown");
         await until(() => !panel.querySelector(".pull-play").dataset.draw);
         metrics.pullHeat.push(metrics.temperature - before);
@@ -294,23 +297,28 @@ console.log("PASS burn automation: six wide-hole Chapter 3 cases, including four
 }
 
 // 同じ炭と器なら、針を止めるまでの同じ2秒間に落ちる熱は難易度に左右されない。
-for (const count of [0, 2]) {
+for (const count of [0, 2, 4]) {
   const samples = [];
-  for (const level of [0, 1, 2]) {
-    const h = await harness({ tournament: true, noWobble: true });
+  for (const [level, skills] of [[0, []], [1, []], [2, []], [0, ["K11"]]]) {
+    const h = await harness({ tournament: true, noWobble: true, skills });
     const cs = Object.assign(fresh(480), { mode: "tournament", chapter: 1, pull: { temp: .5 }, pullDone: true,
       retryAssist: level > 0, retryAssistLevel: level });
+    if (count === 4) cs.heat = { picks: ["pre", "pre", "pre"] };
     await h.run(cs, 1, [.5], count, {
       async beforePull(_find, _panel, advance) {
         const start = h.metrics.temperature;
         await advance(2000);
         assert(h.metrics.temperature < start, "試し吸いの待機中も冷える");
-        samples.push([start, h.metrics.temperature]);
+        samples.push([start, h.metrics.temperature, cs.leaf.dmg]);
       },
     });
   }
   assert.deepEqual(samples[1], samples[0], "イージーでも冷え方は同じ");
   assert.deepEqual(samples[2], samples[0], "ベリーイージーでも冷え方は同じ");
+  const [start, end, damage] = samples[0], [kept, cooled, reduced] = samples[3];
+  assert.equal(kept, start, "火の番で交換直後の温度は上がらない");
+  assert(Math.abs(kept - cooled - (start - end) * (count ? .8 : 1)) < 1e-10, "交換した時だけ冷えを2割抑える");
+  if (count === 4) assert(damage > 0 && reduced === damage / 2, "一度に替えたときの葉の傷みは半分");
 }
 
 // #4884: 全章の大会は2回の調整を維持し、各回の吸いは任意。同じ温度・葉・在庫の実計算を通す。
@@ -535,7 +543,29 @@ for (const grade of ["raw", "just"]) {
   });
 }
 
-const assisted = await harness({ lessons: ["M-S4", "M-B3"] });
+// あげはの技は通常の上げ吸いだけに効く。予告・着地・採点に同じ温度を使う。
+{
+  const plain = await harness(), ageha = await harness({ lessons: ["M-S4"] });
+  const { ideal, center } = model.temperatureBands(fresh(480));
+  const first = async (h, start, at = .86) => {
+    const cs = fresh(480);
+    cs.steam.temp = start;
+    await h.run(cs, 0, [at, .5], 0, { beforePull(find) { assert(!find("pull-deep")); } });
+    const temp = start + h.metrics.pullHeat[0];
+    assert(Math.abs(temp - h.metrics.forecasts[0]) < 1e-9);
+    assert.equal(h.metrics.rank[0].pull.temp, h.metrics.forecasts[0]);
+    return temp;
+  };
+  const normal = await first(plain, .1);
+  assert(Math.abs(await first(ageha, .1) - normal - .04) < 1e-9);
+  assert.equal(await first(ageha, ideal[0] - (normal - .1) - .01), ideal[0]);
+  for (const [temp, at] of [[.25, .69], [.25, .15], [ideal[0], .86], [center, .5]]) {
+    assert.equal(await first(ageha, temp, at), await first(plain, temp, at));
+  }
+  const cs = fresh(480), start = ideal[0] - 3 * conditions.heatDelta(cs, .175) - .06;
+  assert(plain.shortfall(cs, start) && !ageha.shortfall(cs, start));
+}
+const assisted = await harness({ lessons: ["M-S4", "M-B3"], legacyBoard: true });
 const practice = fresh(480);
 practice.mix = { cappuccino: 12 };
 Object.assign(practice, { retryAssist: true, retryAssistLevel: 2 });

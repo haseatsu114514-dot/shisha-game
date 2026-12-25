@@ -13,7 +13,7 @@ import { drawFeel, drawLabel, drawResistance } from "../craft/draw-feel.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { versusRank } from "./rank.js";
 import { createOpponent } from "./opponent.js";
-import { mountCraftJudgesPeek } from "./judges.js";
+import { createPartCall } from "./part-call.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
 export function retryTip(cs) {
@@ -36,9 +36,9 @@ function coachFor(cs, { first, retry, final }) {
   const fans = label => {
     const seats = cs.drawWants[DRAW_LEVELS.indexOf(label)];
     const open = seats.filter(seat => seat !== "loyal").length; // 店主びいきの常連は、好みが合ってもほとんど動かない
-    if (open) return first ? `好きな審査員は${open}人です♪` : `好きな審査員が${open}人だ`;
+    if (open) return first ? `この吸い感が好きな審査員は${open}人です♪` : `この吸い感が好きな審査員は${open}人だ`;
     if (seats.length) return first ? "店主びいきの常連さん向け♪" : "店主びいきの常連向けだな";
-    return first ? "好きな審査員はいませんね〜" : "好きな審査員はいないな";
+    return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
   const mixTip = first ? "好きな味を合わせて、ちょうど12gですッ！"
     : final ? "あの4人なら、どんな一台を待ってるかな" : "常連さん、どんな味が吸いたいって言ってたっけ";
@@ -51,7 +51,7 @@ function coachFor(cs, { first, retry, final }) {
   const lessonHelp = {
     water: lesson(first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
-      ["band", first ? "黄色い点線の間が適量です♪ 多いほど吸い感が重くなりますッ！" : "水が多いほど吸い心地は重くなる"],
+      ["band", first ? "黄色い点線の間が適量です♪ 多いほど吸い感が重くなりますッ！" : "水が多いほど吸い感は重くなる"],
       ["suction", first ? "人の印は、その吸い感が好きな審査員ですよ〜♪" : "人の印は、その吸い感が好きな審査員だ"],
     ]),
     mix: lesson(mixTip, [
@@ -63,16 +63,16 @@ function coachFor(cs, { first, retry, final }) {
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
       ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
     ]),
-    holes: lesson(first ? "針と目印が重なったら押して、金色で離しますッ！" : "目印で押して金色で離そう", [
-      [["cards", "foil"], first ? "穴の数で吸い心地が変わります。多いほど軽いんですッ！" : "まずは配置を選ぼう。穴が多いほど軽く吸える"],
-      ["foil", first ? "針の輪がひし形に重なったら「刺す」を長押しですッ！" : "針の先が光るひし形と重なったら押そう"],
+    holes: lesson(first ? "針と目印が重なったら押して、金色で離しますッ！" : "ひし形で押して金色で離そう", [
+      [["cards", "foil"], first ? "穴の数でも吸い感が変わります。多いほど軽いんですッ！" : "まずは配置を選ぼう。穴が多いほど軽く吸える"],
+      ["foil", first ? "針の輪がひし形に重なったら「刺す」を長押しですッ！" : "針の輪がひし形に重なったら押そう"],
       ["poke", first ? "ボタンが金色になったら離してくださいね〜♪" : "金色で離す。押す長さをそろえよう"],
     ]),
     heat: lesson(first ? "白く光ったらタッチですッ！" : "白く光った炭をタッチしよう", [
       ["coal", first ? "炭が白く光った瞬間に、タッチですッ！" : "白く光った瞬間にタッチしよう"],
       ["coals", first ? "早すぎても遅すぎてもダメ。三つとも焼きますよ〜♪" : "三つとも、光った順に取ろう"],
     ]),
-    timer: lesson(first ? "3分以上で開始ですッ！ 迷ったら5分ですよ〜♪" : "温度計を見て蒸らし時間を決めよう", [
+    timer: lesson(first ? "3分・5分・8分から選んで開始ですッ！ 迷ったら5分ですよ〜♪" : "温度計を見て蒸らし時間を決めよう", [
       ["presets", first ? "3分・5分・8分から選べます。迷ったら5分ですッ！" : "3分・5分・8分から蒸らし時間を選ぼう"],
       ["thermo", first ? "長く蒸らすほど熱が入ります。温度計をよく見てくださいね〜♪" : "長く蒸らすほど熱が入る。温度計が目安だ"],
     ]),
@@ -134,7 +134,7 @@ function coachFor(cs, { first, retry, final }) {
   return { lessonCoach, lessonHelp };
 }
 
-export async function runVersusCraft({ rival, again = false, sound, onPause, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -152,8 +152,9 @@ export async function runVersusCraft({ rival, again = false, sound, onPause, fla
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ seat }) => seat)),
   });
   Object.assign(cs, coachFor(cs, { first, retry, final }));
-  const opponent = cs.opponent = createOpponent(rival, again);
-  const unmountPeek = rival ? mountCraftJudgesPeek(rival, { sound, onPause }) : null;
+  // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
+  const opponent = cs.opponent = createOpponent(rival, again, judges.button);
+  const partCall = cs.partCall = createPartCall();
   try {
     if (!await makeToServing(cs, { onStep: (step, craft) => opponent.react(step, craft) })) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);
@@ -168,8 +169,8 @@ export async function runVersusCraft({ rival, again = false, sound, onPause, fla
       parts: shisha && { holes: cs.holes.score, heat: cs.heat.score, quality: shisha.craftQuality, steam: cs.steam.score, pull: cs.pull.score },
     };
   } finally {
-    unmountPeek?.();
     opponent.dispose();
+    partCall.dispose();
     retireScreen();
   }
 }

@@ -10,7 +10,6 @@ import { RAMUNE } from "../core/ramune.js";
 import { rigStageName } from "../core/home-rig-pick.js";
 import { TOOL_SKINS, RIG_SKINS, rigBackdropName } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
-import { HIDANE_NAME } from "../core/growth-board-data.js";
 import { vnTest } from "../vn/engine.js";
 import { prizeArt } from "./kuji-prize-art.js";
 import { portraitMotion, mountMotion, frameOf } from "../core/motion-frame.js";
@@ -23,7 +22,7 @@ const stillOnly = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)"
 const isTop = (rank) => rank === "S" || rank === "LAST";
 const rankWord = (prize) => (prize.rank === "LAST" ? "ラストワン賞" : `${prize.rank}賞`);
 const prizeName = (prize) => (prize.rank === "LAST" ? prize.name.replace(/^ラストワン賞・/, "") : prize.name);
-const hidaneText = (prize) => prize.hidane?.map(({ kind, n }) => `${HIDANE_NAME[kind]} +${n}`).join("・") || "";
+const bonusExp = (xp) => `経験値 +${xp}`;
 // A賞では台本体と限定色を同時に引き、背景が二つ増えることもある。
 function photoReward(prize, short = false) {
   const names = [prize.rigSkin, prize.aSkin].map(rigBackdropName).filter(Boolean);
@@ -102,7 +101,7 @@ function prizeCard(prize, short = false) {
       ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
       rig ? el("div.kuji-hidane.kuji-rig-reward", { text: rigSkin ? `${rig} ＋ 台のスキン` : rig }) : null,
       rigSkin && !rigSkin.finish ? el("div.kuji-hidane.kuji-rig-reward", { text: `台の外観「${rigSkin.name}」` }) : null,
-      prize.hidane ? el("div.kuji-hidane", { text: hidaneText(prize) }) : null,
+      prize.lastOneXp ? el("div.kuji-hidane", { text: bonusExp(prize.lastOneXp) }) : null,
       ramune ? el("div.kuji-hidane.kuji-first-s", [
         short ? null : el("img", { src: ramune.image, alt: "" }),
         short ? null : el("b", { text: "初回特典" }),
@@ -118,8 +117,7 @@ function prizeCard(prize, short = false) {
       photo ? el("div.kuji-hidane.kuji-photo-reward", { text: photo }) : null,
       first ? el("div.kuji-hidane.kuji-first-b", [
         short ? null : el("b", { text: "初回特典" }),
-        first.fire ? el("span", { text: `火種 +${first.fire}` }) : null,
-        first.xp ? el("span", { text: `経験値 +${first.xp}` }) : null,
+        el("span", { text: bonusExp(first.xp) }),
       ]) : null,
       tickets ? el("div.kuji-hidane.kuji-bonus", { text: tickets }) : null,
       // 小さい札の重複は「同」バッジと買い取り額（限定の台はくじ券）だけにして、文字を詰めない（#2835）
@@ -234,7 +232,7 @@ export function reveal(prize, extras = [], machine = {}) {
         await sleep(500);
         const text = isDupe(ex) ? `「${ex.name}」は${ex.dupText}` : `「${ex.name}」を手に入れた！`;
         const rig = RIG_SKINS[ex.rigSkin];
-        toast([text, rig && `台の外観「${rig.name}」`, photoReward(ex), hidaneText(ex)].filter(Boolean).join(" "), { kind: "good" });
+        toast([text, rig && `台の外観「${rig.name}」`, photoReward(ex), ex.lastOneXp && bonusExp(ex.lastOneXp)].filter(Boolean).join(" "), { kind: "good" });
       }
     };
     ov.onclick = () => {

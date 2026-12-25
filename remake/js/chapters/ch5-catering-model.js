@@ -34,7 +34,7 @@ export const CATERING_STAMINA = -14;
 /** くじ券の枚数。ぴったり／合う／外した。 */
 export const CATERING_TICKETS = Object.freeze({ best: 10, ok: 5, off: 0 });
 /** 地元の地図のピンの位置（左下の境内の手前。ほかの行き先・右下の案内の枠と重ならない）。 */
-export const CATERING_PIN = Object.freeze({ x: 22, y: 86 });
+export const CATERING_PIN = Object.freeze({ x: 22, y: 91 });
 
 const option = (label, mix, fit) => Object.freeze({ label, mix: Object.freeze(mix), fit });
 const request = fields => Object.freeze({ ...fields, delegatedPayout: Math.floor(fields.payout / 2),

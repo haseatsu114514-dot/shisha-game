@@ -120,7 +120,7 @@ await suite("dj-club", async check => {
     assert.deepEqual(posters.map(p => p.name), ["MIRROR BALL　House / Disco", "HEAT WAVE　EDM / House", "RUSH　Techno / Trance", "AFTERGLOW　Synthwave / Breaks"]);
     assert.equal(new Set(posters.map(p => p.src)).size, 4);
     assert(posters.every(p => p.width >= 100), "each flyer is visible at a readable size");
-    assert.equal(await page.locator(t("dj-tiers")).innerText(), "初級— 中級— 上級— · 上級クリアで火種1");
+    assert.equal(await page.locator(t("dj-tiers")).innerText(), "初級— 中級— 上級— · 上級初クリアで経験値");
     const after = await page.evaluate(async () => {
       const dj = await import("./js/minigames/dj.js"), p = await import("./js/chapters/ch3-progress.js");
       return dj.djNightChoices(window.__remake.state, p.chapterThreeFreeTime(window.__remake.state))[0].label;
@@ -158,6 +158,8 @@ await suite("dj-club", async check => {
     value = await get(page);
     assert.deepEqual(value.dj.sets[1].best, { rank: "A", total: 84, floor: 90, chapter: 3, day: before.day }); assert.equal(value.dj.sets[1].plays, 1); assert.equal(value.dj.bestRank, "A");
     assert.equal(value.dj.sets[2].plays, 0, "a result for another set is ignored");
+    assert.equal(value.growth.rewards["dj-a"], true);
+    assert.equal(value.growth.today.learned.minigame, 60, "the first A grants 60 EXP in chapter 3");
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save") || "null")?.dj?.bestRank);
     assert.equal(saved, "A", "recorded to the autosave");
 

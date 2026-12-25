@@ -397,8 +397,8 @@
         },
         {
           "type": "condition",
-          "stat": "insight",
-          "threshold": 30,
+          "condition_type": "level",
+          "threshold": 10,
           "next_true": "insight_high",
           "next_false": "insight_low"
         },

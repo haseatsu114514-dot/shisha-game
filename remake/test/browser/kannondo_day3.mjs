@@ -33,10 +33,11 @@ async function fixture(page, { day = 3, slot = 0, weatherSeed = 4, earned = 0, f
     s.contacts.push("tsumugi");
     if (finished) {
       Object.assign(s.flags, { _board_starter_given: true, _board_tutorial_done: true, _kannon_growth_intro_done: true });
-      (s.visitedDay ||= {}).kannon = day; // 旧式の訪問を終えていても盤専用の入口は開く
+      (s.visitedDay ||= {}).kannon = day; // 境内の小話を読み終えた旧保存。
     }
     if (day >= 4) Object.assign(s.flags, { _tsumugi_contest_progress: true, _ev_first_practice: true });
     Object.assign(growth.ensureGrowth(), { earned, starterAccounted: finished });
+    if (finished) delete s.growth.levelVersion;
     Object.assign(core.config, { textSpeed: 4, seVolume: 0, bgmVolume: 0, voiceBlip: false }, config);
     core.saveConfig(); core.save();
     (await import("./js/scenes/title.js")).showTitle();
@@ -48,7 +49,7 @@ async function load(page, press) {
 
 }
 
-async function readLinesToBoard(page, press) {
+async function readIntro(page, press) {
   await page.locator(intro).filter({ hasText: /観音堂/ }).waitFor();
   // 新しい行の立ち絵が用意できるまで、前の本文が残る。▼が消えた時点で送りを受け付けたと見なし、次の行を飛ばさない。
   for (const line of [/観音堂まで来た/, /本当に勝てますかね/, /情けねえ顔してんな/, /大事なことの前/, /煙の匂いがしない/, /よみがえった/, /もう一度出すなら/]) {
@@ -69,7 +70,9 @@ async function readLinesToBoard(page, press) {
       }
     }
   }
-  await page.locator(board).waitFor();
+  await page.locator(map).waitFor();
+  assert.equal(await page.locator(board).count(), 0);
+  assert.equal(await page.locator(t("board-tutorial")).count(), 0);
 }
 
 async function snapshot(page, saved = false) {
@@ -91,36 +94,13 @@ async function displayedTemple(page, expectation) {
   }, expectation.source);
 }
 
-async function useTutorial(page, press, label) {
-  const lesson = page.locator(t("board-tutorial"));
-  await lesson.waitFor();
-  await page.locator(`${board}[data-art]`).waitFor();
-  await assertFits(page, ".gb-tutorial-bubble, " + t("board-tutorial-next"));
-  await screenshot(page, `day3-${label}-tutorial.png`);
-  for (let i = 0; i < 4; i++) await press(t("board-tutorial-next"));
-  assert.match(await lesson.textContent(), /光っているマスを押す/);
-  const eligible = await page.locator(".gb-node.s-available").first().getAttribute("data-test");
-  await press(t(eligible));
-  await page.locator(".gb-tutorial-bubble h3").filter({ hasText: /^灯す$/ }).waitFor();
-  await assertFits(page, ".gb-tutorial-bubble, .gb-light");
-  await screenshot(page, `day3-${label}-light.png`);
-  await press(t("board-light"));
-  // 灯すとその場で確定して保存する（SBD168）。案内は 続けて灯す・右のパネル・絵つきの見方
-  await page.locator(`${t(eligible)}[data-status="unlocked"]`).waitFor();
-  for (let i = 0; i < 2; i++) await press(t("board-tutorial-next"));
-  await press(t("board-tutorial-done"));
-  await press(t("board-decide"));
-  // Lighting saved the node; the close boundary saves the visit.
-  await page.locator(map).waitFor();
-  return eligible.replace(/^board-node-/, "");
-}
-
 async function openVisit(page, press, courtyard = true) {
   await press(t("pin-kannon"));
   await press(t("map-go"));
-  await page.locator(t("kannon-reflect")).waitFor();
+  await page.locator(t("kannon-back")).waitFor();
+  assert.equal(await page.locator(t("kannon-reflect")).count(), 0);
   assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(),
-    courtyard ? ["盤を開く", "境内の小話を読む", "戻る"] : ["盤を開く", "戻る"]);
+    courtyard ? ["境内の小話を読む", "戻る"] : ["戻る"]);
 }
 
 await suite("kannondo-day3", async (check) => {
@@ -137,28 +117,10 @@ await suite("kannondo-day3", async (check) => {
       assert.equal(await page.locator(map).count(), 0, "No free-action map before the first visit");
       await displayedTemple(page, testScene);
       await screenshot(page, `day3-${label}-day-arrival.png`);
-      await readLinesToBoard(page, press);
-      const grant = await snapshot(page, true);
-      assert.equal(grant.intro, true);
-      assert.equal(grant.starter, true);
-      assert.equal(grant.taught, false);
-      assert.equal(grant.done, false);
-      // 最初の火種は「手元が3つになるまで」（SBD153。前は6つ）
-      assert.equal(grant.earned, 3);
-      assert.equal(grant.fire, 3);
-
-      // Real document reload during the board instructions: grant is checkpointed,
-      // the lesson remains pending, and no second trip/second reward is finalized.
-      await page.reload();
-      await load(page, press);
-      await page.locator(board).waitFor();
-      await displayedTemple(page, testScene);
-      assert.equal(await page.locator(intro).count(), 0, "Completed introduction is not replayed");
-      assert.deepEqual(await snapshot(page, true), grant);
-      const node = await useTutorial(page, press, label);
+      await readIntro(page, press);
       const after = await snapshot(page, true);
-      assert.deepEqual(after, { ...start, fire: 2, earned: 3, nodes: [node], starter: true, taught: true, intro: true, done: true });
-
+      assert.deepEqual(after, { ...start, intro: true, done: true }, "説明のあとにそのまま地図へ。行動・体力・経験値はそのまま");
+      assert.equal(await page.locator(t("hud-hidane")).isVisible(), false);
       await press(t("hud-menu"));
       await page.locator(t("menu-close")).waitFor();
       await press(t("menu-close"));
@@ -167,7 +129,7 @@ await suite("kannondo-day3", async (check) => {
       await press(t("phone-close"));
       await openVisit(page, press);
       await displayedTemple(page, testScene);
-      await assertFits(page, ".modal-box, " + t("kannon-reflect") + ", " + t("kannon-back"));
+      await assertFits(page, ".modal-box, " + t("kannon-visit") + ", " + t("kannon-back"));
       await screenshot(page, `day3-${label}-return-choices.png`);
       if (options.hasTouch) await press(t("kannon-back")); else await page.keyboard.press("Escape");
       await page.locator(map).waitFor();
@@ -181,7 +143,7 @@ await suite("kannondo-day3", async (check) => {
     }, options);
   }
 
-  await check("old-night-save-can-open-an-empty-board-and-return", async (page) => {
+  await check("old-night-save-after-courtyard-can-return", async (page) => {
     const press = click(page, false);
     await fixture(page, { slot: 1, earned: 6, finished: true });
     const old = await snapshot(page, true);
@@ -190,38 +152,30 @@ await suite("kannondo-day3", async (check) => {
     await openVisit(page, press, false);
     await displayedTemple(page, nightScene);
     await screenshot(page, "old-save-pc-night-arrival.png");
-    await press(t("kannon-reflect"));
-    await page.locator(board).waitFor();
+    assert.equal(await page.locator(board).count(), 0);
     assert.equal(await page.locator(t("board-tutorial")).count(), 0);
     await page.keyboard.press("Escape");
     await page.locator(map).waitFor();
-    assert.deepEqual(await snapshot(page, true), old);
+    assert.deepEqual(await snapshot(page, true), { ...old, earned: 0 }, "旧残高を廃止して夜の行動を保持");
     assert.equal(await page.locator(t("pin-tonari")).count(), 1);
     assert.equal(await page.locator(t("pin-shop")).count(), 1);
   });
 
-  await check("day3-rain-and-escape-offer-unfinished-tutorial-on-revisit", async (page) => {
+  await check("day3-rain-and-escape-no-tutorial-on-revisit", async (page) => {
     const press = click(page, false);
     // 雨の初訪問と再訪では、雨天差分がある現行（非ドット）背景を検証する。
     await fixture(page, { weatherSeed: 5, config: { dotBackgrounds: false } });
     await load(page, press);
     await displayedTemple(page, rainScene);
-    await readLinesToBoard(page, press);
-    await page.keyboard.press("Escape");
-    await page.locator(map).waitFor();
+    await readIntro(page, press);
     const left = await snapshot(page, true);
-    assert(left.done && left.starter && !left.taught);
-    assert.equal(left.fire, 3);
+    assert(left.done && left.intro && !left.starter && !left.taught);
+    assert.equal(left.fire, 0);
     await openVisit(page, press);
     await displayedTemple(page, rainScene);
-    await press(t("kannon-reflect"));
-    await page.locator(t("board-tutorial")).waitFor();
-    await press(t("board-tutorial-next"));
-    assert.doesNotMatch(await page.locator(t("board-tutorial")).textContent(), /渡しておく/);
-    await press(t("board-tutorial-skip"));
-    await press(t("board-close"));
+    await page.keyboard.press("Escape");
     await page.locator(map).waitFor();
-    assert.deepEqual(await snapshot(page, true), { ...left, taught: true });
+    assert.deepEqual(await snapshot(page, true), left);
   });
 
   await check("day4-old-save-goes-straight-to-normal-map", async (page) => {
@@ -236,7 +190,7 @@ await suite("kannondo-day3", async (check) => {
     assert.equal(await page.locator(t("kannon-reflect")).count(), 0);
   });
 
-  await check("day2-rest-leads-to-day3-board-and-keeps-day3-night-story", async (page) => {
+  await check("day2-rest-leads-to-day3-temple-and-keeps-day3-night-story", async (page) => {
     const press = click(page, false);
     await fixture(page, { day: 2, slot: 1 });
     // Within a real game loop: the existing VN helper reads the neighboring
@@ -257,10 +211,11 @@ await suite("kannondo-day3", async (check) => {
     await press(t("pin-rest")); await press(t("map-go"));
     const home = page.locator(t("home-shisha-skip"));
     // 休息・卓上台の受領とお披露目・夜明け・観音堂導入を通る。本編の複数場面に単一画面の10秒を流用しない。
-    await home.or(page.locator(board)).first().waitFor({ timeout: 30000 });
+    const day3 = page.locator(map).filter({ has: page.locator(t("pin-kannon")) });
+    await page.waitForFunction(() => document.querySelector('[data-test="home-shisha-skip"]') || sceneTrace.includes("kannon_growth_intro"), null, { timeout: 60000 });
     if (await home.isVisible()) await home.click();
-    await page.locator(board).waitFor();
-    await displayedTemple(page, testScene);
+    await day3.waitFor({ timeout: 30000 });
+    assert.equal(await page.locator(board).count(), 0);
     const trace = await page.evaluate(() => sceneTrace.slice());
     const rest = trace.findIndex(id => id.startsWith("remake_rest"));
     const gift = trace.indexOf("ch1_sumi_home_rig");
@@ -269,8 +224,6 @@ await suite("kannondo-day3", async (check) => {
     assert(rest >= 0 && rest < gift && gift < show && show < arrival, JSON.stringify(trace));
     assert.equal((await snapshot(page)).day, 3);
     assert.equal((await snapshot(page)).slot, 0);
-    await press(t("board-tutorial-skip"));
-    await press(t("board-close"));
     await page.locator(map).waitFor();
     assert.equal((await snapshot(page, true)).done, true);
     assert.equal((await snapshot(page, true)).slot, 0);

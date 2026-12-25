@@ -122,10 +122,13 @@ function beforeFiveFree(){
   for(const scene of p5.CH5_PROLOGUE)p5.completeChapterFiveScene(s,scene.id);
   return s;
 }
-function beforeFiveCup(){
+function beforeFiveEntry(){
   const s=beforeFiveFree();
   p5.completeChapterFiveScene(s,"ch5_unrecorded_day");p5.recordChapterFiveScheduleDecision(s,"decide");
-  p5.completeChapterFiveScene(s,"ch5_schedule_contact");p5.beginChapterFiveMatch(s);
+  p5.completeChapterFiveScene(s,"ch5_schedule_contact");return s;
+}
+function beforeFiveCup(){
+  const s=beforeFiveEntry();p5.beginChapterFiveMatch(s);
   for(const key of ["arrival","firstCup","beforeSecond"])p5.completeChapterFiveScene(s,p5.CH5_MATCH_SCENES[key]);
   return s;
 }
@@ -140,7 +143,42 @@ function beforeFiveClear(){
 core.newGame();
 const r3=await runner("ch3-aftermath",p3,["renderStage"]);
 const r4=await runner("ch4",p4,["readAndCommit","visit"]);
-const r5=await runner("ch5",p5,["readAndCommit","craftSecondCup"]);
+const r5=await runner("ch5",p5,["readAndCommit","startMatch","craftSecondCup"]);
+// 入場で決戦に間に合う。日程を決めただけの間、入場直後の再読込、再戦では重複しない。
+{
+  const { levelPerks }=await import("../js/core/level-skills.js");
+  const expected=base=>Math.round(base*2*(1+levelPerks(core.state.growth.level).exp/100));
+  const s=beforeFiveEntry();
+  Object.assign(s.growth,{level:47,xp:growth.totalExpFor(47)});
+  r5.use(s);
+  assert.equal(growth.awardFinalPreparationExp(),0);
+  const before=s.growth.xp,prep=expected(1100);
+  await r5.module.startMatch(r5.owner);
+  const saved=r5.saves[0];
+  assert.equal(saved.flags._ch5.part,"match");
+  assert.equal(saved.growth.xp,before+prep);
+  assert(saved.growth.nodes.includes("K16"),"制作前のセーブで継ぎ火まで習得済み");
+  r5.use(saved);
+  assert.equal(growth.awardFinalPreparationExp(),0);
+  const second=expected(120);
+  assert.equal(growth.awardTournamentExp(2),second,"出場分は入場時に受け取り済み");
+  assert.equal(growth.awardTournamentExp(2),0);
+  const difference=expected(80);
+  assert.equal(growth.awardTournamentExp(1),difference);
+  const breadth=expected(80);
+  assert.equal(growth.awardChapterClearExp(),breadth,"基本分は入場時に受け取り済み");
+  assert.equal(growth.awardChapterClearExp(),0);
+  assert.equal(growth.awardFinalPreparationExp(),0);
+  const { buildCarryPackage }=await import("../js/core/carry.js");
+  const carry=buildCarryPackage(core.state).growth;
+  assert.equal(carry.tournamentXp[5],undefined,"次の周回に入場報酬の受取記録を持ち越さない");
+  assert.equal(carry.xp,core.state.growth.xp);
+}
+{
+  const s=fresh(1);s.cycle=2;s.growth.chapterLog={};core.setState(s);
+  assert.equal(growth.awardChapterClearExp(),750,"2周目から第1〜4章の初クリアに上乗せ");
+  assert.equal(growth.awardChapterClearExp(),0);
+}
 for(const [chapter,r,seed,id] of [[3,r3,beforeThreeClear,"ch3_ageha_reunion"],
   [4,r4,beforeFourClear,p4.CH4_RESOLUTION.at(-1).id],[5,r5,beforeFiveClear,"ending_daily_smoke"]]){
   const invoke=async()=>{
@@ -155,7 +193,7 @@ for(const [chapter,r,seed,id] of [[3,r3,beforeThreeClear,"ch3_ageha_reunion"],
       const learned = (chapter===5?r.nightBefore:core.state).growth.today.learned;
       assert.equal(learned.chapter_clear,Math.round(600*growth.CHAPTER_MULT[chapter]));
       assert.equal(learned.chapter_breadth,Math.round(80*growth.CHAPTER_MULT[chapter]));
-      if(chapter===5){assert.equal(core.state.growth.level,7);assert.equal(core.state.growth.hidane.any,12);}
+      if(chapter===5){assert.equal(core.state.growth.level,7);assert.equal(core.state.growth.hidane.any,0);}
       assert.equal(r.saves[0].growth.xp,core.state.growth.xp,"XP must be in the same checkpoint save");
       const checkpoint=JSON.stringify(core.state.growth);assert.equal(growth.awardChapterClearExp(),0);
       assert.equal(JSON.stringify(core.state.growth),checkpoint,"reload/redraw cannot stack a clear reward");
@@ -171,15 +209,26 @@ const abortedCraft={mode:"tournament",chapter:5,total:100,pullDone:true,careHist
 r5.use(beforeFiveCup(),{craft:abortedCraft,swap:true});await r5.module.craftSecondCup(r5.owner);
 assert(r5.replacement);assert.equal(JSON.stringify(core.state),r5.replacement);assert.equal(r5.saves.length,0);
 
-for(const [total,failed,expectedBase] of [[100,false,200],[20,false,120],[84,false,120],[100,true,120]]){
+// 入場時の規則を使う。旧決戦と、レベル版の旧基準で入場済みの決戦も維持する。
+for(const [total,failed,outcome,version] of [
+  [100,false,"win"],[20,false,"loss"],[93.4,false,"loss"],[93.5,false,"tie"],[95.4,false,"tie"],[95.5,false,"win"],[100,true,"loss"],
+  [92.9,false,"loss",2],[93,false,"tie",2],[94.9,false,"tie",2],[95,false,"win",2],
+  [84,false,"tie",0],[92,false,"tie",1],[93,false,"win",1],
+]){
+  const expectedBase = outcome === "win" ? 200 : 120;
   const craft={mode:"tournament",chapter:5,total,failed,pullDone:!failed,careHistory:[],
     heat:{score:100},steam:{score:90},holes:{score:80},stats:{craftQuality:70}};
-  r5.use(beforeFiveCup(),{craft});await r5.module.craftSecondCup(r5.owner);
-  if(total===84)assert.equal(p5.chapterFiveMatchOutcome(core.state),"tie","existing tied votes must stay tied");
+  const match = beforeFiveCup();
+  if(version===0)delete match.flags._ch5.levelAudienceVote;
+  if(version===1)match.flags._ch5.levelAudienceVote=true;
+  if(version===2)match.flags._ch5.levelAudienceVote=2;
+  r5.use(match,{craft});await r5.module.craftSecondCup(r5.owner);
+  assert.equal(p5.chapterFiveMatchOutcome(core.state),outcome,`total=${total}, vote=${version??"current"}`);
+  assert.equal(craft.levelFinal,version===undefined||version===2,"入場時の投票規則と熟練度の扱いは同じ版で固定する");
   assert.equal(core.state.growth.tournamentXp[5].entered,true);
   assert.equal(core.state.growth.tournamentXp[5].rankBase,expectedBase);
   assert.equal(core.state.growth.xp,(100+expectedBase)*2);
-  assert.equal(!!core.state.growth.tournamentXp[5].gifted,!failed);
+  assert.equal(!!core.state.growth.tournamentXp[5].gifted,false);
   assert.equal(r5.saves[0].growth.xp,core.state.growth.xp);
   const before=JSON.stringify(core.state.growth);growth.awardTournamentExp(expectedBase===200?1:2,craft);
   assert.equal(JSON.stringify(core.state.growth),before,"tournament retry cannot repeat XP or colored fire");
@@ -200,7 +249,7 @@ for(const [total,failed,expectedBase] of [[100,false,200],[20,false,120],[84,fal
   assert.equal(core.state.growth.xp,40);assert.deepEqual(core.state.growth.fresh.counts,{});
   assert(core.state.growth.read.includes(id));
 }
-console.log("PASS: actual chapter 3/4/5 runner commit boundaries save clear/breadth XP once; cancellation/off preserve old stats; chapter 5 real outcome records participation/rank/fire once; optional and spot XP preserve existing action/time contracts (controlled VN/UI/craft input)");
+console.log("PASS: actual chapter 3/4/5 runner commit boundaries save clear/breadth XP once; cancellation/off preserve old stats; chapter 5 real outcome records participation/rank XP once; optional and spot XP preserve existing action/time contracts (controlled VN/UI/craft input)");
 
 // 章の時計を読む共通境界。旧セーブ初表示・再表示・巻戻しでは夜を作らない。
 {

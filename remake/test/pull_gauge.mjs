@@ -43,7 +43,12 @@ for (const [fromCell, width] of [[8, 1], [14, 2]]) {
   assert.equal(landingAt((fromCell + width + .5) / 31), stopPosition((fromCell + width + .5) / 31));
 }
 assert.match(source, /center: \(left\.cell\.from \+ right\.cell\.to\) \/ 2/, "2目盛りの虹も範囲全体の中心を使う");
-assert.match(source, /const timing = mode\.drift \|\| rainbowLanding \? landed : at;/, "虹では会心判定も中心位置を使う");
+const timing = read(/const timing = [^;\n]+;/);
+for (const level of [false, true]) for (const drift of [false, true]) for (const rainbowLanding of [false, true]) {
+  const at = .47, landed = .5;
+  const actual = vm.runInNewContext(`${timing}\ntiming`, { levelGrowth: () => level, mode: { drift }, rainbowLanding, landed, at });
+  assert.equal(actual, level ? at : drift || rainbowLanding ? landed : at, "会心はタップ位置。旧盤の虹と調整だけは吸着後の位置");
+}
 assert.match(source, /if \(snapNeedle\) \{\s+const snapped = await animateDraw\(\{ duration: 220,[\s\S]*?update: progress => moveNeedle\(at \+ \(landed - at\) \* progress\)/,
   "虹の停止位置から中心まで針をアニメーションさせる");
 console.log("PASS: 虹の中心確定と針の吸着、両方向の単調な火力");

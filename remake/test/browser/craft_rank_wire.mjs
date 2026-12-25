@@ -163,7 +163,7 @@ await suite('craft-rank-wire', async check => {
     });
     for (const [grade, score] of [['B', 70], ['S', 94], ['SS', 98], ['SSS', 100], ['B', 70]]) {
       const change = await page.evaluate(score => {
-        T.cs.rankBoardNodes = 40;
+        T.cs.rankLevel = 50; // 基本の練度が満点になるレベル。
         T.cs.mix = { mint: 12 }; T.cs.masteryAtStart = { mint: 60 };
         T.cs.foilOptIn = true;
         T.cs.mixInfo = { regOk: true }; T.cs.waterResult = { score };

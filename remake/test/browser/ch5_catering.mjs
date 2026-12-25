@@ -105,7 +105,7 @@ await suite("ch5-catering", async check => {
 
   for (const fit of ["best", "ok"]) await check(`request-accept-then-serve-${fit}`, async page => {
     // 地元の店の行き先がそろった地図で、ピンの重なりも見る（昼の会・夜の会の両方）
-    await seed(page, { seedValue: fit === "best" ? 0 : 3, met: { naru: true, adam: true, minto: true } });
+    await seed(page, { seedValue: fit === "best" ? 0 : 3, met: { naru: true, adam: true, minto: true }, flags: { _kannon_growth_intro_done: true } });
     await mapReady(page, { day: 51, slot: 0 });
     const { requests, job, stamina } = await model(page);
     let state = await get(page);

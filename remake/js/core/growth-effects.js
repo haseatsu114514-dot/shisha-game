@@ -1,13 +1,15 @@
 // 通常のマス・色の台座の実効値。仮置きは含めず、確定した有効なIDを一度だけ数える。
 import { careRecords, careRounds } from "../craft/tournament-format.js";
-import { growthEnabled } from "./growth-mode.js";
+import { growthEnabled, levelGrowth } from "./growth-mode.js";
+import { MAX_LEVEL } from "./rules.js";
+import { levelFeature, levelPerks } from "./level-skills.js";
 import { NODE_BY_ID, isCoreStat } from "./growth-board-layout.js";
 import { STAT_SQUARES, SQUARE_PERKS, PERK_TIERS, GATE_TIER, NOTABLES, SKILLS, LESSONS, FEATURES } from "./growth-board-data.js";
 import { STAMINA_CONDITIONS } from "./condition.js";
 
 /** 調整用の初期値。通常マスの百分率とは別に重ねる（SPEC 2.5）。 */
 export const SKILL_TUNING = Object.freeze({ sleep: .1, first: .2, mastery: .2, leaf: .2, holesSeconds: 6, strain: .75,
-  forecastRead: .15, bargain: .1, critical: 1.5, criticalCap: 3, momentum: 2, smokeRing: .5, afterglowSeconds: 3, afterglowSpeed: .65,
+  forecastRead: .15, bargain: .1, critical: 1.5, criticalCap: 3, momentum: 2, chainedMomentum: 3, smokeRing: .5, doubleRing: 1, afterglowSeconds: 3, afterglowSpeed: .65,
   // SBD154: 聞き上手＝通いの小会話の好感度に足す点、くじ運＝後ろ半分の上の賞が前半へ移る確率
   listen: 2, kujiLuck: .2,
   // SBD157（店番）: 仕事が早い＝シャッフルにかかる刻みに掛ける割合（2秒→1秒）、売り上手＝歩合に足すポイント、波に乗る＝フィーバーが広がる卓の数に足す数
@@ -63,8 +65,15 @@ export function growthChoiceIndex(s, dialogueId, line, hints, optional = false) 
 }
 
 /** 機能付きの通常マス。旧能力由来の解放は各使用箇所のOR条件で保持する。 */
-export const growthFeature = (s, key) => growthEnabled() && Array.isArray(s?.growth?.nodes)
-  && s.growth.nodes.some(id => typeof id === "string" && Object.hasOwn(NODE_BY_ID, id) && NODE_BY_ID[id].feature === key);
+export function growthFeature(s, key) {
+  if (levelGrowth()) {
+    // 「本番の心得」は、縦画面でも大会の一台に一度だけ保険が効く。
+    if (key === "insurance") return growthSkill(s, "K10");
+    return levelFeature(s?.growth?.level, key);
+  }
+  return growthEnabled() && Array.isArray(s?.growth?.nodes)
+    && s.growth.nodes.some(id => typeof id === "string" && Object.hasOwn(NODE_BY_ID, id) && NODE_BY_ID[id].feature === key);
+}
 
 export const steamRecoveryBonus = s => growthFeature(s, "steamRecovery") ? FEATURES.steamRecovery.bonus : 0;
 
@@ -114,7 +123,10 @@ export function boardPerks(nodes = []) {
 }
 
 /** 旧能力の保存値は保持し、確定済みの盤の恩恵を各使用箇所で加算する。 */
-export const growthPerks = s => growthEnabled() ? boardPerks(s?.growth?.nodes) : null;
+export function growthPerks(s) {
+  if (levelGrowth()) return levelPerks(s?.growth?.level);
+  return growthEnabled() ? boardPerks(s?.growth?.nodes) : null;
+}
 
 /**
  * 店番（フロア営業）に渡す盤の効き目（SBD157）。能力のマスの恩恵（レア客・トップ替え・注文の読み）に、店番のスキルの効き目を足した形。
@@ -132,16 +144,17 @@ export function growthFloorPerks(s) {
     shuffleScale: growthSkill(s, "K27") ? SKILL_TUNING.quickShuffle : 1,
     commission: growthSkill(s, "K28") ? SKILL_TUNING.commission : 0,
     feverTables: growthSkill(s, "K29") ? SKILL_TUNING.feverTables : 0,
+    ...(levelGrowth() && growthSkill(s, "K29") ? { feverEncore: true } : {}),
     floorRead: growthSkill(s, "K30"),
     ...(growthLesson(s, "M-B1") ? { calling: LESSON_TUNING.callingChance } : {}),
     ...(growthLesson(s, "M-B7") ? { welcoming: true } : {}),
-    ...(growthLesson(s, "M-B3") ? { deliciousLie: true } : {}),
+    ...(growthLesson(s, "M-B3") ? { deliciousLie: true, ...(levelGrowth() ? { autoDeliciousLie: true } : {}) } : {}),
   };
 }
 
 /** 才能盤の能力マスの進み具合。台座・追加マス・仮置きは数えない。 */
 export function bodyStaminaBonuses(s) {
-  if (!growthEnabled() || !Array.isArray(s?.growth?.nodes)) return null;
+  if (levelGrowth() || !growthEnabled() || !Array.isArray(s?.growth?.nodes)) return null;
   const filled = new Set(s.growth.nodes.filter(id => {
     const node = NODE_BY_ID[id];
     return isCoreStat(node) && node.board === "body";
@@ -150,13 +163,18 @@ export function bodyStaminaBonuses(s) {
   return { base: Math.floor(15 * progress), discount: .15 * progress };
 }
 
-/** 会心は実際のジャスト帯の中央2割。自動落下・教材・無効な時刻は対象にしない。 */
+/** 会心はジャスト帯の中央2割。Lv.99の奥義で中央4割まで広がる。自動落下・教材・加点上限はそのまま。 */
+export function criticalRatio(s, tutorial = false) {
+  if (tutorial || !growthSkill(s, "K15")) return 0;
+  return levelGrowth() && s?.growth?.level >= MAX_LEVEL && growthSkill(s, "K08") ? .4 : .2;
+}
 export function growthCritical(s, error, width, { tutorial = false, automatic = false } = {}) {
-  return !tutorial && !automatic && growthSkill(s,"K15") && Number.isFinite(error)
-    && Number.isFinite(width) && width > 0 && Math.abs(error) <= width * .1 + 1e-9;
+  const ratio = criticalRatio(s, tutorial);
+  return !automatic && ratio > 0 && Number.isFinite(error)
+    && Number.isFinite(width) && width > 0 && Math.abs(error) <= width * ratio / 2 + 1e-9;
 }
 
-/** 一つ前の確定工程の手応えだけを読む。基礎点を一台へ保存し、再評価・LOADで積み増さない。 */
+/** 継ぎ火は直前の連続2工程まで。基礎点から採点し直し、再評価・LOADで積み増さない。 */
 export function settleGrowthPhase(s, cs, key, result, precise = false) {
   if (!growthSkill(s,"K16") || cs.mode !== "tournament" || !result || !Number.isFinite(result.score)) return result?.score;
   const sequence = ["mix", ...(cs.holes?.skipped ? [] : ["holes"]), "heat", "steam", "pull", ...Array.from({ length: careRounds(cs) }, (_, i) => `care${i + 1}`)];
@@ -164,13 +182,20 @@ export function settleGrowthPhase(s, cs, key, result, precise = false) {
   if (index < 0) return result.score;
   const base = Number.isFinite(result.growthBaseScore) ? result.growthBaseScore : result.score;
   cs.growthPhases ??= {};
-  const previous = cs.growthPhases[sequence[index-1]];
-  const bonus = !result.failed && base > 0 && previous?.precise === true ? SKILL_TUNING.momentum : 0;
+  const levels = levelGrowth();
+  const previous = cs.growthPhases[sequence[index - 1]]?.precise === true;
+  const chained = levels && cs.growthPhases[sequence[index - 2]]?.precise === true;
+  const valid = !result.failed && !cs.failed && base > 0;
+  const hit = valid && !!precise;
+  const points = valid && previous ? (chained ? SKILL_TUNING.chainedMomentum : SKILL_TUNING.momentum) : 0;
+  const bonus = levels ? Math.min(points, Math.max(0, 100 - base)) : points;
+  if (levels) result.growthNextBonus = hit && index + 1 < sequence.length
+    ? (previous ? SKILL_TUNING.chainedMomentum : SKILL_TUNING.momentum) : 0;
   result.growthBaseScore = base;
   result.growthPhaseBonus = bonus;
   result.score = Math.min(100, Math.max(0, base + bonus));
   if (Object.hasOwn(result,"grade")) result.grade = result.score >= 90 ? "S" : result.score >= 80 ? "A" : result.score >= 65 ? "B" : result.score >= 50 ? "C" : "D";
-  cs.growthPhases[key] = { precise: !result.failed && !!precise, base, bonus, score: result.score };
+  cs.growthPhases[key] = { precise: hit, base, bonus, score: result.score };
   return result.score;
 }
 

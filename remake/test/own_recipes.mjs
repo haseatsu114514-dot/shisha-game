@@ -1,5 +1,5 @@
-// 自分で組んだ一杯に名前をつけて、レシピ帳に残す（RCP01・#5265）: 名前の整え方・保存と壊れた件・書いた順・聞く条件・
-// 香りの記憶・メモ魔・周回・葉の改名。採点・経験値には関わらない。
+// 自分で組んだ一台に名前をつけて、レシピ帳に残す（RCP01・#5265）: 名前の整え方・保存と壊れた件・書いた順・聞く条件・
+// 魂の一台の選択・香りの記憶・メモ魔・周回・葉の改名。
 import assert from "node:assert/strict";
 import fs from "node:fs";
 globalThis.document = { addEventListener() {}, querySelector() { return null; } };
@@ -14,6 +14,7 @@ const own = await import("../js/core/own-recipes.js");
 const { asksOwnName, recipeMix } = await import("../js/daily/home-shisha.js");
 const { plainOwnName, ownMixText } = await import("../js/daily/own-recipe.js");
 const { evaluateMix } = await import("../js/craft/steps.js");
+const { bonusOf } = await import("../js/craft/score.js");
 const { growthCraftMemo, growthRecallOptions, homeTrials, rememberGrowthCraft, rememberHomeTrial } = await import("../js/core/growth-memory.js");
 const growth = await import("../js/core/growth.js");
 const { buildCarryPackage } = await import("../js/core/carry.js");
@@ -56,9 +57,36 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   assert.equal(own.addOwnRecipe(core.state, { name: "三杯目", mix: { lemon: 4, mint: 8 } }).id, "own_2");
 }
 
+// 魂の一台の印は、名前の変更・保存・周回に追従する。一台を選び直すと旧レシピには印が残らない。
+{
+  const s = core.newGame();
+  const first = own.addOwnRecipe(s, { name: "帰り道", mix: { orange: 8, mint: 4 } });
+  assert.equal(own.soulRecipe(s, F), null);
+  assert.equal(own.setSoulRecipe(s, first.id), true);
+  const next = own.addOwnRecipe(s, { name: "月明かり", mix: { mint: 5, lemon: 7 } });
+  for (const id of [undefined, "", "own_999", DB.recipes[0].id]) assert.equal(own.setSoulRecipe(s, id), false);
+  assert.equal(own.soulRecipe(s, F).id, first.id);
+  assert.equal(own.setSoulRecipe(s, next.id), true);
+  assert.equal(Object.hasOwn(s.ownRecipes[0], "soul"), false);
+  own.renameOwnRecipe(s, next.id, "三日月");
+  core.save(); core.load();
+  const loaded = core.state;
+  assert.deepEqual(own.soulRecipe(loaded, F), { ...next, name: "三日月", soul: true });
+  assert.deepEqual(own.soulRecipe(buildCarryPackage(loaded), F), own.soulRecipe(loaded, F));
+  assert.equal(own.setSoulRecipe(loaded, null), true);
+  assert.equal(own.soulRecipe(loaded, F), null);
+  assert.equal(own.setSoulRecipe(loaded, first.id), true);
+  own.removeOwnRecipe(loaded, first.id);
+  assert.equal(own.soulRecipe(loaded, F), null);
+}
+
 // 壊れた保存は、その件だけ落とす。無い葉の件は保存に残し、画面には出さない
 {
   const ok = { id: "own_3", name: "残る", mix: { mint: 12 }, day: 2 };
+  const selected = { ...ok, soul: true }, other = { ...ok, id: "own_4", mix: { lemon: 12 } };
+  assert.deepEqual(own.sanitizeOwnRecipes([{ ...selected, name: "" }, selected, { ...other, soul: true }]), [selected, other]);
+  for (const soul of [false, 1, "true", null]) assert.deepEqual(own.sanitizeOwnRecipes([{ ...ok, soul }]), [ok]);
+  assert.equal(own.soulRecipe({ ownRecipes: [{ ...selected, mix: { gone_leaf: 12 } }] }, F), null);
   assert.deepEqual(own.sanitizeOwnRecipes([null, 5, { ...ok, id: "x" }, { ...ok, name: "" }, { ...ok, mix: { mint: 11 } }, { ...ok, mix: { mint: 12.5 } }, { ...ok, after: 3 }, ok]), [ok], "前の版の並び順の値（after）は落とす");
   for (const broken of [undefined, null, {}, "x"]) assert.deepEqual(own.sanitizeOwnRecipes(broken), []);
   assert.deepEqual(own.ownRecipes({ ownRecipes: [{ ...ok, mix: { gone_leaf: 12 } }] }, F), []);
@@ -101,7 +129,42 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   assert.equal(own.ownRecipeWithLeaves(s, { orange: 1, mint: 1, lemon: 1 }, F), null);
 }
 
-// 香りの記憶: 名前をつけた一杯が名前で並び、同じ配合の「家の試作」とは重ねない
+// 「魂の一台」だけが完成時に総合＋1。材料の順や、決定後の選び直し・再評価には左右されない。
+{
+  const s = core.newGame(), mix = { lemon: 8, mint: 4 };
+  const chosen = own.addOwnRecipe(s, { name: "宵待ちレモン", mix });
+  own.addOwnRecipe(s, { name: "月と林檎", mix: { double_apple: 8, mint: 4 } });
+  const session = { mode: "tournament", chapter: 1, equip: {}, pullDone: true, pull: {} };
+  const judge = (mix, extra = {}) => evaluateMix({ ...session, mix, ...extra });
+  assert.equal(judge(mix).soulName, undefined);
+  own.setSoulRecipe(s, chosen.id);
+  const info = judge({ mint: 4, lemon: 8, orange: 0 });
+  assert.equal(info.soulName, chosen.name);
+  assert.equal(info.score, 90, "配合点そのものは動かさない");
+  assert.equal(judge({ mint: 5, lemon: 7 }).soulName, undefined);
+  assert.equal(judge(mix, { mode: "tutorial" }).soulName, undefined);
+  assert.equal(judge(mix, { tournamentFormat: { grams: 10 } }).soulName, undefined);
+  for (const [grams, lemon] of [[10, 7], [15, 10], [20, 13]]) {
+    const resized = judge({ lemon, mint: grams - lemon }, { tournamentFormat: { grams } });
+    assert.equal(resized.soulId, chosen.id, `${grams}gの規定量で端数まで再現`);
+  }
+  const craft = { ...session, mix, mixInfo: info };
+  const bonus = cs => bonusOf(cs).bonus - bonusOf({ ...cs, mixInfo: {} }).bonus;
+  assert.equal(bonus(craft), 1);
+  assert.equal(bonus({ ...craft, pullDone: false }), 0);
+  assert.equal(bonus({ ...craft, failed: "burnt" }), 0);
+  assert.equal(bonus({ ...craft, pull: { failed: "cold" } }), 0);
+  growth.ensureGrowth(s).nodes = ["K02", "K21"];
+  assert.equal(growthRecallOptions(s, F, ["mint", "lemon", "double_apple"])[0].id, chosen.id);
+  own.setSoulRecipe(s, null);
+  assert.equal(judge(mix).soulName, undefined);
+  assert.equal(bonus(JSON.parse(JSON.stringify(craft))), 1, "確定した配合をロードしても一度だけ");
+  const ring = pull => bonusOf({ ...craft, pull }).bonus - bonusOf(session).bonus;
+  assert.equal(ring({ smokeRings: 3 }), 1.5, "離れたジャストは一重");
+  assert.equal(ring({ smokeRings: 3, doubleRing: true }), 2, "何度決めても双煙リングは1点まで");
+}
+
+// レシピ帳: 名前をつけた一台が名前で並び、同じ配合の「家の試作」とは重ねない
 {
   const s = core.newGame(), mix = { orange: 8, mint: 4 };
   growth.ensureGrowth(s).nodes = ["K02"];
@@ -110,10 +173,10 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   assert.deepEqual(recall(), [`家の試作 DAY ${s.day}`]);
   own.addOwnRecipe(s, { name: "帰り道", mix });
   assert.deepEqual(recall(), ["帰り道"]);
-  assert.deepEqual(growthRecallOptions(s, F, ["orange"]), [], "使えない葉の一杯は出さない");
+  assert.deepEqual(growthRecallOptions(s, F, ["orange"]), [], "使えない葉の一台は出さない");
 }
 
-// 家の試作は、名前の有無に関わらず銘柄と量を持ち、直近の3件だけを残す。香りの記憶には、今使える葉だけの配合が並ぶ
+// 家の試作は、名前の有無に関わらず銘柄と量を持ち、直近の3件だけを残す。レシピ帳には、今使える葉だけの配合が並ぶ
 {
   const s = core.newGame(), trials = () => homeTrials(s, F), recall = allowed => growthRecallOptions(s, F, allowed);
   const first = { mint: 2, lemon: 10 };
@@ -123,7 +186,11 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   }
   assert.deepEqual(trials().map(t => t.day), [5, 4, 3]);
   assert.deepEqual(trials()[1].mix, first);
-  assert.deepEqual(recall(["mint", "lemon"]), [], "香りの記憶（K02）を持っていなければ出ない");
+  const { growthRules } = await import("../js/core/growth-mode.js");
+  growthRules.mode = "board";
+  assert.deepEqual(recall(["mint", "lemon"]), [], "旧盤はK02未習得なら出ない");
+  growthRules.mode = "level";
+  assert.deepEqual(recall(["mint", "lemon"]).map(o => o.mix), [first], "本編では習得前からレシピ帳を使える");
   growth.ensureGrowth(s).nodes = ["K02"];
   s.flavors = ["mint", "lemon"];
   assert.deepEqual(recall(["mint", "lemon"]).map(o => o.mix), [first], "サンプルレシピは並ばない");
@@ -134,7 +201,36 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
   assert.deepEqual(trials(), []);
 }
 
-// メモ魔（K24）: 名前をつけた一杯と同じ葉の一台は、その一杯に点と前回との差を残す。ほかは「名前のない一台」
+// 技を選ばずに配合する。前回と同じ銘柄なら順番や分量を変えても有効。
+{
+  const s = core.newGame();
+  const { rememberGrowthMix } = await import("../js/core/growth-memory.js");
+  const g = growth.ensureGrowth(s);
+  rememberGrowthMix(s, { lemon: 8, mint: 4 });
+  const judge = (mix, more) => evaluateMix({ mode: "practice", mix, equip: {}, ...more });
+  const varied = { mint: 6, lemon: 6 };
+  assert.equal(judge(varied).score, 90);
+  g.nodes = ["K02"];
+  assert.equal(judge(varied).score, 92);
+  assert.equal(judge(varied, { mode: "tutorial" }).score, 90);
+  assert.equal(judge({ lemon: 8, cool_mint: 4 }).score, 90);
+  assert.equal(judge({ lemon: 4, mint: 4, orange: 4 }).score, 90);
+  assert.equal(judge({ mint: 12 }).score, 90);
+  assert.equal(judge(varied, { previousLeaves: [] }).score, 90, "再集計時にも制作開始時の履歴を使う");
+  const masteryAtStart = { mint: 60 };
+  g.nodes = ["M-S2"];
+  assert.equal(judge({ mint: 12, lemon: 0 }, { masteryAtStart }).score, 94);
+  assert.equal(judge({ mint: 12 }, { masteryAtStart, mode: "tutorial" }).score, 90);
+  assert.equal(judge(varied, { masteryAtStart, singleStyle: true }).score, 90);
+  const { steamDamageMult } = await import("../js/craft/flavor-life.js");
+  const extra = seconds => steamDamageMult({ mode: "practice", steamSeconds: seconds });
+  assert.equal(extra(600), 1.5);
+  g.nodes = ["K18"];
+  assert.deepEqual([480, 540, 600].map(extra), [1, 1.125, 1.25]);
+  assert.equal(steamDamageMult({ mode: "tutorial", steamSeconds: 600 }), 1.5);
+}
+
+// ブレンドノート（K24）: 名前をつけた一杯と同じ葉の一台は、その一杯に点と前回との差を残す。ほかは「名前のない一台」
 {
   const s = core.newGame();
   growth.ensureGrowth(s).nodes = ["K24"];
@@ -164,4 +260,4 @@ assert.deepEqual([HOME_GRAMS - 1, HOME_GRAMS, HOME_GRAMS + 1].map(g => isOwnMix(
     assert.deepEqual(s.ownRecipes[0].mix, { lemon: 4, [newId]: 8 });
   }
 }
-console.log("[own recipes] PASS: names, save/load, broken entries, when to ask, scoring untouched, recall, craft memo, NG+ carry, leaf migration");
+console.log("[own recipes] PASS: names, save/load, broken entries, when to ask, signature scoring, recall, craft memo, NG+ carry, leaf migration");

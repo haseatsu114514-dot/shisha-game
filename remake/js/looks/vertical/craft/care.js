@@ -57,10 +57,11 @@ export const careView = {
         if (!care) return "";
         const { phase, selected, locked } = care;
         if (phase === "pull") return care.inside ? `${care.reach}。戻せば葉が残る` : `${care.reach}。吸うと葉が減る`;
-        if (care.hit) return "葉が傷んだ。替えるなら少しずつだ";
+        if (care.hit) return care.steadyFire ? "火の番で葉の傷みを半分に抑えたぞ" : "葉が傷んだ。替えるなら少しずつだ";
         const moved = care.lid && care.lid.on !== care.lid.was;
         if (locked && !selected && !moved) return "そのままだと、熱は落ちていくぞ";
         if (locked && !selected) return care.lid.on ? "蓋で熱がこもるのを待て" : "熱が逃げるのを待て";
+        if (care.steadyFire && !care.supplied) return "火の番で熱が長持ちするぞ";
         if (phase !== "coals") return care.supplied ? `足りない${care.supplied}個は支給の炭だ` : care.fireKeeper ? "焼けのいい炭を選んだな" : "熱が戻るのを待て";
         if (!selected) return !moved ? care.ask : care.lid.on ? "蓋をつけると、炭1個分ほど上がる" : "蓋がないと、炭1個分ほど下がる";
         return hurts(selected) ? "葉を守るなら数を減らせ" : nextHurts() ? "あと1個替えると葉が傷むぞ" : "金の印が交換後の温度だ";

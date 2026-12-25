@@ -110,7 +110,7 @@ for (const chapter of [4, 5]) {
     runner.namespace.card(active, "second-cup", "二台目", "票", [action]);
     assert.equal(calls.at(-1).root.children.at(-1).children[0].props.dataset.test, "ch5-continue");
   }
-  // 第5章は初回スタッフロールの前後を両方確認する。盤の入口は標準の操作の後ろに並ぶ。
+  // 第5章は初回スタッフロールの前後を両方確認する。観音堂への参拝は標準の操作の後ろに並ぶ。
   for (const direct of [false, true]) for (const pending of chapter === 4 ? [false] : [true, false]) {
     context.document.documentElement.dataset.vtOnly = direct ? "on" : "";
     calls.length = 0;
@@ -121,7 +121,7 @@ for (const chapter of [4, 5]) {
       chapter === 4 ? ["button.btn.primary", "ch4-chapter-five", "第5章へ進む"]
         : ["button.btn.primary", "ch5-complete-credits", pending ? "スタッフロールへ" : "スタッフロールを見る"],
       ...(!pending ? [["button.btn", `ch${chapter}-complete-title`, "タイトルへ"]] : []),
-      ...(chapter === 5 ? [["button.btn", "ch5-reflect", "観音堂で盤を開く（時間は進まない）"]] : []),
+      ...(chapter === 5 ? [["button.btn", "ch5-reflect", "観音堂に参拝する（時間は進まない）"]] : []),
     ]);
     if (!pending) {
       await actions[1].props.onclick();

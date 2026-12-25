@@ -79,9 +79,9 @@ export const DUBAI_SPOTS = Object.freeze([
     preview: "bg_fookah_dubai", desc: "現地の葉と、日本で出た葉がそろう（時間は使わない）。" }),
   spot({ id: "ch5_dubai_guest", label: "客間", area: "シェイクの屋敷の二階", x: 8, y: 60, theme: "rest", glyph: "休", preview: RESIDENCE_BG,
     stamina: 55, desc: "屋敷の客間で休む。体力が大きく戻る。" }),
-  // 心得の盤の内省（SPEC 2.8）: 第4章と同じ風の回廊モスク。灯せる火種がある時だけ地図に出す（ch5-daily.js）。時間は使わない。
+  // 第4章と同じ風の回廊モスク。見学は時間を使わない。
   spot({ ...DUBAI_MAP_PLACES.mosque, id: "ch5_dubai_mosque", reflect: "dubai_mosque", area: "見学の回廊", theme: "rest", glyph: "回",
-    preview: "bg_dubai_map", desc: "案内付きで見学し、中庭の回廊で振り返る（昼だけ・時間は使わない）。" }),
+    preview: "bg_dubai_map", desc: "昼に案内人と中庭の回廊を歩く。時間は使わない。" }),
   spot({ id: "ch5_dubai_home", label: "東京へ帰る（飛行機）", area: "ドバイ国際空港", x: 88, y: 42, theme: "rest", glyph: "空", preview: "bg_dubai_airport_day",
     desc: "迎えの車で空港へ。帰りの切符で東京に戻る・1行動。東京から橙須へは配送便で帰れる。" }),
 ]);

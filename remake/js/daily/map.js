@@ -12,6 +12,7 @@ import { TRAIN_ICON_SVG } from "../core/train-icon.js";
 import { renderSceneArt, sceneArtUrls } from "../core/scene-art.js";
 import { state, save, timeOfDay } from "../core/state.js";
 import { growthEnabled, hidaneTotal, readyLessons, nextFreshness, firstVisitExp } from "../core/growth.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { SE } from "../core/audio.js";
 import { allSpots, SPOT_PREVIEW, isUnlocked, hasNewEvent, spotDetailLabel, hasChapterTwoVisitContinuation } from "./spots.js";
 import { updateHud } from "./hud.js";
@@ -52,7 +53,10 @@ function playPreviewId(id, category) {
 function destinationType(spot, locked, known) {
   if (locked) return "locked";
   if (!known && spot.unknownLabel) return "unknown";
-  if (spot.boardOnly || spot.reflect || spot.place === "shrine" || spot.place === "mosque") return "board";
+  if (spot.boardOnly || spot.reflect || spot.place === "shrine" || spot.place === "mosque") {
+    if (!levelGrowth()) return "board";
+    return spot.place === "mosque" || spot.reflect === "dubai_mosque" ? "mosque" : "temple";
+  }
   if (spot.catering) return "work";
   if (spot.destinationType) return spot.destinationType;
   if (spot.kind === "axe" || spot.kind === "trpg") return "game";
@@ -817,7 +821,8 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
       const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${!logo && hasFacilityIcon(s.id, s.facilityIcon) ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
         style: { left: `${s.x}%`, top: `${s.y}%` },
         ...(objective ? { "data-objective": objective.label, "data-objective-order": objective.order } : {}),
-        dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: category, storeSign: !!logo || activitySign },
+        dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: category,
+          summary: locked ? "" : s.mapSummary || "", storeSign: !!logo || activitySign },
         ...(activity ? { "data-activity": activity, "data-new-activity": String(fresh) } : {}),
         "aria-label": pinLabel(people),
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),

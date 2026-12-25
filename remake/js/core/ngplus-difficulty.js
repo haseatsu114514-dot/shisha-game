@@ -12,9 +12,11 @@ export function carryIndex(stats) {
   return Math.max(0, Math.min(1, (sum - S0) / (SMAX - S0))) ** CARRY_GAMMA;
 }
 
-/** 旧5能力と心得の盤の大きい方を採る。開始時の盤の記録がない旧セーブは従来通り。 */
+/** レベルを引き継いだ周は開始時の成長分だけを反映。進行中の旧セーブは開始当時の強さを維持。 */
 export function difficultyForRun(value, { cycle = 1, carryStats = false } = {}) {
   if (!(cycle > 1 && carryStats === true)) return 0;
+  const level = value?.carryOptions?.startLevel;
+  if (Number.isInteger(level) && level >= 1) return Math.max(carryIndex(value?.cycleStartStats), Math.min(1, (level - 1) / 98));
   const board = value?.carryOptions?.startBoardRatio;
   return Math.max(carryIndex(value?.cycleStartStats), Number.isFinite(board) && board <= 1 ? board : 0);
 }

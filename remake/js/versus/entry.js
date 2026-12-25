@@ -41,7 +41,7 @@ const cards = new Map(RIVALS.map(rival => {
     guests: new Map(),
   }];
 }));
-const seatName = ({ seat, visitor }) => seat === "owner" ? "店主" : visitor ? "ゲスト" : "常連";
+const seatName = ({ seat, visitor }) => seat === "owner" ? "店主" : seat === "resident" ? "店の客" : visitor ? "ゲスト" : "常連";
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
 // 作業台の読込中から鳴らせるよう、選択画面の3音だけを先に用意する。
@@ -598,7 +598,7 @@ function result(rival, match, prev, saved, game, still) {
         "aria-valuemin": 1, "aria-valuemax": 9, "aria-valuenow": lv,
         style: { "--from": fill(prev), "--to": fill(progress.xp) },
       }, [el("i")]),
-      el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "あと" + (100 - progress.xp % 100) + "でレベルアップ"),
+      el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで、経験値あと" + (100 - progress.xp % 100)),
     ]),
     !won && (match.failed ? retryGuide(match.failed, advice) : rematchNote(rival, voice, game, advice)),
     help && el("p.sv-help", [el("b", "再挑戦"), "針が", help === 2 ? "ぐっと" : "少し", "遅く、炭も取りやすい"]),

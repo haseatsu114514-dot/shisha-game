@@ -1,9 +1,41 @@
 // 縦の舞台で好感度と同じ空き帯に出す。保存済みの獲得結果だけを受け取る。
 import { el } from "../../core/util.js";
 import { SE } from "../../core/audio.js";
+import { imgFileUrl } from "../../core/img-file.js";
+import { MAX_LEVEL } from "../../core/rules.js";
+import { levelGrowth } from "../../core/growth-mode.js";
+import { state } from "../../core/state.js";
+import { levelRewards, REVIEW_EXP } from "../../core/level-skills.js";
 import { bump, calmFx, flyHidane, hidaneIcon, igniteOn, reducedMotion } from "../../daily/growth-fx.js";
 
-function levelArt({ from, to, milestone, fires, capped }) {
+// 飛び級や連続した通知でも、途中のステータス上昇と習得を一緒に知らせる。
+function levelReward(notice) {
+  const { skills, stats, extras, reviews } = levelRewards(notice.from, notice.to, state?.growth);
+  const labels = stats.map(s => s.label);
+  const text = [...labels, ...reviews.map(s => `${s.name}を復習、経験値＋${REVIEW_EXP}`), ...skills.map(s => `「${s.name}」を習得`), ...extras.map(e => e.short)].join("、");
+  const growth = `能力${stats.length}項目アップ`;
+  const learned = skills.length === 1 ? skills[0].name : `スキル${skills.length}件習得`;
+  let title, reward;
+  if (notice.to === MAX_LEVEL && skills.length) {
+    title = "奥義習得";
+    reward = skills.at(-1).name;
+  } else if (skills.length) {
+    title = stats.length ? growth : "スキル習得";
+    reward = learned;
+  } else if (reviews.length) {
+    title = "技を復習";
+    reward = `経験値＋${reviews.length * REVIEW_EXP}`;
+  } else if (labels.length === 2) {
+    [title, reward] = labels;
+  } else {
+    title = "ステータスUP";
+    reward = growth;
+  }
+  const summary = el("small.vt-skill-name", [el("span", { text: title }), el("b", { text: reward })]);
+  return { ...notice, fires: [], capped: false, text, summary };
+}
+
+function levelArt({ from, to, milestone, fires, capped, summary }) {
   const title = el("strong.vt-ink-title", [..."LEVEL UP!!"].map((letter, i) =>
     el("i", { text: letter === " " ? "\u00a0" : letter, style: { "--i": i } })));
   const rewards = fires.map(({ kind, n }, i) =>
@@ -20,6 +52,7 @@ function levelArt({ from, to, milestone, fires, capped }) {
     el("div.vt-fire-reward", [
       milestone && fires.length ? el("strong", { text: "SPECIAL BONUS" }) : null,
       ...rewards,
+      summary,
       !fires.length && capped ? el("small", { text: "火種は受け取り済み" }) : null,
     ]),
   ];
@@ -38,6 +71,13 @@ export function meterBand({ art, title, name, label, meter }) {
       meter,
     ]),
   ]);
+}
+
+function minigameBand({ name, xp }) {
+  return meterBand({
+    art: el("img.vt-exp-icon", { src: imgFileUrl("ui/awards/reward-exp-gold.webp"), alt: "" }),
+    title: "BONUS!!", name, label: `経験値 ＋${xp}`,
+  });
 }
 
 function masteryBand({ name, level, before, total, delta, packageArt }) {
@@ -73,14 +113,17 @@ function flyToMenu(card, fires) {
 
 export function playRewardCard(host, notice, { onEnd }) {
   const level = notice.kind === "level";
-  const special = level ? notice.milestone : notice.level === notice.total;
+  if (level && levelGrowth()) notice = levelReward(notice);
+  const minigame = notice.kind === "minigame";
+  const special = level ? notice.milestone : !minigame && notice.level === notice.total;
   const label = level
     ? `レベルアップ Lv.${notice.from} → Lv.${notice.to} ${notice.text || (notice.capped ? "火種は受け取り済み" : "")}`
+    : minigame ? `${notice.text}　経験値 ＋${notice.xp}`
     : `${notice.name} 熟練度アップ ${notice.delta > 0 ? "+" + notice.delta : ""} 星${notice.level} / ${notice.total}${special ? " 最大" : ""}`;
   const card = el("div.vt-reward.vt-ink-card", {
     class: special ? "special" : "", role: "status", "aria-label": label,
     dataset: { test: `vt-${notice.kind}-reward`, kind: notice.kind },
-  }, [level ? el("div.vt-ink-band", { "aria-hidden": "true" }, levelArt(notice)) : masteryBand(notice)]);
+  }, [level ? el("div.vt-ink-band", { "aria-hidden": "true" }, levelArt(notice)) : minigame ? minigameBand(notice) : masteryBand(notice)]);
   // 数字か最初の新しい星が出た時に一度だけ鳴らす。覆いの裏で音だけを先に進めない。
   let sounded = false;
   const sound = () => {
@@ -98,7 +141,7 @@ export function playRewardCard(host, notice, { onEnd }) {
     if (event.animationName === "vt-ink-land" && !calmFx() && (level || !event.target.nextElementSibling?.classList.contains("new"))) {
       igniteOn(card, event.target, { color: "#ffbb45", big: special });
     }
-    if (event.animationName === "vt-fire-launch" && level) flyToMenu(card, notice.fires);
+    if (event.animationName === "vt-fire-launch" && level && notice.fires.length) flyToMenu(card, notice.fires);
     if (event.target === card && event.animationName === "vt-ink-end") {
       card.remove();
       onEnd();

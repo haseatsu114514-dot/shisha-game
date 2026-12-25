@@ -5,6 +5,7 @@ import { DB } from "../core/data.js";
 import { state } from "../core/state.js";
 import { mixMasteryProfile } from "../core/flavor-mastery.js";
 import { steamSecondsOf, steamHeatFor } from "./steam-time.js";
+import { hasResidualHeatSense } from "./flavor-life.js";
 import { foilHeatProfile } from "./holes_logic.js";
 import { steamClimate } from "./steam-climate.js";
 import { heatPowerFromPicks } from "./heat_logic.js";
@@ -29,7 +30,8 @@ export function temperatureAfterSteam(cs, seconds, variation = 0) {
   const chosen = steamSecondsOf(cs), elapsed = clamp(seconds ?? chosen, 0, chosen);
   const { warmup } = foilHeatProfile(cs.holes);
   const coal = coalWarmth(cs);
-  const power = coal.power * coal.steamFactor * handlingFactor(cs, "steamRate") * temperatureBands(cs).steamRate;
+  const bands = temperatureBands(cs);
+  const power = coal.power * coal.steamFactor * handlingFactor(cs, "steamRate") * bands.steamRate;
   const heatPower = cs.heat?.heatPower ?? heatPowerFromPicks(cs.heat?.picks);
   const burn = clamp(.7 + heatPower / 100 * .6, .65, 1.3);
   const pack = cs.pack === "firm" ? .85 : cs.pack === "fluffy" ? 1.08 : 1;
@@ -40,7 +42,10 @@ export function temperatureAfterSteam(cs, seconds, variation = 0) {
   const gain = (steamHeatFor(elapsed) + .14) * 1.6 * power * burn * pack * load * warmup * climate.transfer * transfer;
   // 上限は漸近的に近づけ、4個や10分でも途中で温度が張り付かない。
   const available = STEAM_LIMIT - start;
-  return clamp(start + available * (1 - Math.exp(-Math.max(0, gain + jitter * elapsed / 600) / available)), .04, STEAM_LIMIT);
+  const temp = clamp(start + available * (1 - Math.exp(-Math.max(0, gain + jitter * elapsed / 600) / available)), .04, STEAM_LIMIT);
+  if (!hasResidualHeatSense(cs)) return temp;
+  // 余熱の勘。3分まで徐々に、適温の中心とのずれを1割緩める（温度計の3％分まで）。
+  return temp + clamp((bands.center - temp) * .1, -.03, .03) * Math.min(1, elapsed / 180);
 }
 
 /** 洞察で部分的に読んだ炭の状態から粗い範囲を描く。実温度をこの範囲へ制限しない。 */

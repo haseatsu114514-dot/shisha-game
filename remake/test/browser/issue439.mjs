@@ -88,11 +88,10 @@ await suite("issue439", async (check) => {
       await press('[data-test="map-go"]');
       const board = await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled());
       if (board) {
-        await page.locator('[data-test="kannon-reflect"]').waitFor();
-        assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(), ["盤を開く", "境内の小話を読む", "戻る"]);
-        await press('[data-test="kannon-reflect"]');
-        await page.locator('[data-test="growth-board"][data-mode="light"]').waitFor();
-        await press('[data-test="board-close"]');
+        await page.locator('[data-test="kannon-visit"]').waitFor();
+        assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(), ["境内の小話を読む", "戻る"]);
+        assert.equal(await page.locator('[data-test="kannon-reflect"],[data-test="growth-board"]').count(), 0);
+        await press('[data-test="kannon-back"]');
         await page.locator("#screen .map:not(.done)").waitFor();
         assert.deepEqual(await page.evaluate(() => I.facilityState()), await page.evaluate(() => I.beforeFacility));
       } else {

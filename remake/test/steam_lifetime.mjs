@@ -11,11 +11,12 @@ const mentalSource = await readFile(new URL('../js/craft/mental.js', import.meta
 const patterns = await import('../js/craft/steam-patterns.js');
 const flights = await import('../js/craft/steam-flights.js');
 const mind = await import('../js/craft/steam-mind.js');
+const slash = await import('../js/craft/steam-slash.js');
 const dodgeField = await import('../js/craft/dodge-field.js');
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const flush = async () => { for (let n = 0; n < 16; n++) await Promise.resolve(); };
 
-async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], recoveryBonus = 0, refreshRadius = 90, onDraw } = {}) {
+async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], levels = true, recoveryBonus = 0, refreshRadius = 90, onDraw } = {}) {
   const ready = deferred(), help = deferred(), countdown = deferred(), sleeps = [], frames = new Map();
   const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [], rank: [], firing: [] };
   const nodes = new Map();
@@ -49,7 +50,8 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   const imports = {
     './effect-visual.js': { effectVisible: () => false, effectBadge: () => null, effectLine: () => null },
     '../core/state.js': { state: owner },
-    '../core/growth-effects.js': { useGrowthInsurance: () => false, growthCritical: () => false, settleGrowthPhase: (_s,_cs,_key,result) => result?.score, growthPerks: () => null, growthSkill: (_state, skill) => skills.includes(skill), growthFeature: () => false, steamRecoveryBonus: () => recoveryBonus, growthLesson: (_state, lesson) => lessons.includes(lesson), LESSON_TUNING: {}, growthCraftCondition: (_s,_m,c) => c, SKILL_TUNING: {} },
+    '../core/growth-mode.js': { levelGrowth: () => levels },
+    '../core/growth-effects.js': { useGrowthInsurance: () => false, growthCritical: () => false, settleGrowthPhase: (_s,_cs,_key,result) => result?.score, growthPerks: () => null, growthSkill: (_state, skill) => skills.includes(skill), growthFeature: () => false, steamRecoveryBonus: () => recoveryBonus, growthLesson: (_state, lesson) => lessons.includes(lesson), LESSON_TUNING: { sharkRadius: 1.5 }, growthCraftCondition: (_s,_m,c) => c, SKILL_TUNING: { afterglowSeconds: 3, afterglowSpeed: .65 } },
     // 変化時だけ書く部品（#3500）。偽の要素では、書く側の挙動をそのまま写す。
     '../core/dom-write.js': { setText: (node, text) => { node.textContent = text; }, setAttr: (node, name, value) => node.setAttribute(name, value),
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
@@ -71,7 +73,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     './steam-art.js': { buildSteamWorld: (_w, _h, level) => { metrics.worldInitial = level; return { root: new Node(), draw: (time, x, y, bullets, warning, level, graze, lightEffects) => { metrics.cursor = [x, y]; onDraw?.(time, bullets, warning, lightEffects); }, dissolve: noop }; }, HEART_ART: '', BULLET_ART: { crystal: '', coal: '', clock: '', smoke: '' } },
     '../core/data.js': { makingUrl: () => '' },
     '../core/condition.js': { craftCondition: () => ({ focus: 1 }) },
-    './steam-slash.js': { buildSharkFx: () => {throw Error('unlearned shark');}, sharkPulseTouchesBullet:()=>false, SLASH_ART: '', SLASH_RECHARGE_SECONDS: 1, slashProfile: () => ({ reach: 1, recharge: 1, tier: 1 }), slashAngle: noop, slashTouchesBullet: noop, buildSlashFx: noop, buildCrystalCutFx: noop },
+    './steam-slash.js': { ...slash, buildSharkFx: () => new Node(), buildSlashFx: () => new Node(), buildCrystalCutFx: () => new Node() },
     './steam-heart.js': { HEART_SIZE: 28, heartHitRadius: () => 5, heartTouchesBullet: () => {
       const hit = nextBulletHits;
       nextBulletHits = false;
@@ -206,8 +208,8 @@ test('only sustained slow frames reduce decorative effects while the wave contin
   h.replaceState(); h.advanceFrame(0); await h.run;
 });
 
-test('unlearned attack announces the lesson on its disabled button', async () => {
-  const h = await harness();
+test('legacy attack announces the lesson, level skills cut only in-range crystals without a button', async () => {
+  const h = await harness({ levels: false });
   h.ready.resolve(); await flush();
   const attack = [...h.nodes.values()].find(node => node.dataset.test === 'dodge-slash');
   assert.equal(attack.disabled, true);
@@ -216,6 +218,41 @@ test('unlearned attack announces the lesson on its disabled button', async () =>
   assert.doesNotMatch(h.metrics.hint, /アタック|コンボ/);
   h.help.resolve(false);
   await h.run;
+  for (const lesson of [null, 'M-S1', 'M-W7']) {
+    let bullets;
+    const run = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 3 },
+      lessons: [lesson], skills: ['K22'], onDraw: (_time, live) => { bullets = live; } });
+    await run.startCountdown(); run.countdown.resolve(); await flush();
+    assert(![...run.nodes.values()].some(node => node.dataset.test === 'dodge-slash'));
+    assert.doesNotMatch(run.metrics.hint, /アタック|コンボ/);
+    // 実際の結晶を後方に置いても発動しない。サメちゃんは先取りでも真横まで届く。
+    while (run.frames.size && !(bullets?.filter(b => b.type === 'crystal').length >= 4)) run.advanceFrame(50);
+    const [x, y] = run.metrics.cursor;
+    const crystals = bullets.filter(b => b.type === 'crystal').slice(0, 4);
+    assert.equal(crystals.length, 4);
+    for (const b of bullets) { b.x = x; b.y = y + 50; }
+    run.advanceFrame(0);
+    assert.equal(run.cs.steamLive.bulletsCleared, 0);
+    for (const b of crystals.slice(0, 3)) {
+      b.x = lesson === 'M-W7' ? x + 55 : x;
+      b.y = lesson === 'M-W7' ? y - b.h / 2 : y - 60;
+    }
+    run.advanceFrame(0);
+    if (lesson === 'M-S1') {
+      assert.equal(run.cs.steamLive.bulletsCleared, 3);
+      crystals[3].y = y - 60;
+      run.advanceFrame(50);
+      assert.equal(run.cs.steamLive.bulletsCleared, 3, 'the next crystal waits for recharge');
+    }
+    while (run.frames.size) run.advanceFrame(50);
+    await flush();
+    const steam = run.cs.steam;
+    assert.equal(steam.slashesUsed > 0, !!lesson);
+    assert(steam.slashesUsed <= steam.wordsCut, 'no empty strikes');
+    assert.equal(steam.afterglows > 0, !!lesson);
+    assert.equal(steam.sharkPulses > 0, lesson === 'M-W7');
+    run.sleeps[0].resolve(); await run.run;
+  }
 });
 
 for (const invalidation of ['state', 'bench', 'step']) test(`countdown rejects stale ${invalidation} before starting or scoring`, async () => {
@@ -271,6 +308,26 @@ test('collision publishes the settled score at the last displayed progress in bo
   }
 });
 
+test('声援は大会の初回の集中減点だけを半減し、実被弾数と無敵表示は残す', async () => {
+  for (const [mode, levels, saved] of [['tournament', true, 7], ['practice', true, 0], ['tournament', false, 0]]) {
+    const h = await harness({ manual: true, paused: false, levels, skills: ['K13'], craft: { mode, chapter: 3, steamSeconds: 300 } });
+    await h.startCountdown(); h.countdown.resolve(); await flush();
+    assert.equal(h.metrics.rank.at(-1).score, 100);
+    for (const count of [1, 2]) {
+      for (let i = 0; i < 40; i++) h.advanceFrame(50);
+      h.hitNextBullet(); h.advanceFrame(50);
+      assert.equal(h.cs.steamLive.hits, count);
+      assert.equal(h.metrics.rank.at(-1).score, 100 - h.tuning.hitPenalty * count + saved);
+      assert.ok(h.nodes.get('div.dodge-heart').classList.contains('shield'));
+    }
+    while (h.frames.size) h.advanceFrame(50);
+    await flush();
+    assert.equal(h.cs.steam.hits, 2);
+    assert.equal(h.cs.steam.score, 100 - h.tuning.hitPenalty * 2 + saved);
+    h.sleeps[0].resolve(); await h.run;
+  }
+});
+
 test('damage protection lasts for active play time and the board extension costs no rank progress', async () => {
   const progress = [];
   for (const recoveryBonus of [0, .3]) {
@@ -300,10 +357,11 @@ test('damage protection lasts for active play time and the board extension costs
   assert(Math.abs(progress[0] - progress[1]) < 1e-6);
 });
 
-test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge still takes eight seconds', async () => {
-  for (const skills of [[], ['K06']]) {
+test('Kumicho adds a full refresh, Festa can trigger K06, recharge resets the bonus after eight seconds', async () => {
+  for (const [skills, firstClear] of [[[], 2], [['K06'], 2], [['K06'], 3]]) {
+    let bullets;
     const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 3, steamSeconds: 300 },
-      lessons: ['M-W4', 'M-S5', 'M-B6'], skills });
+      lessons: ['M-W4', 'M-S5', 'M-B6'], skills, onDraw: (_time, live) => { bullets = live; } });
     await h.startCountdown(); h.countdown.resolve(); await flush();
     const refresh = [...h.nodes.values()].find(n => n.dataset.test === 'dodge-refresh');
     const stock = String(2 + skills.length);
@@ -314,6 +372,8 @@ test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge st
     assert.equal(refresh.dataset.remaining, stock, 'hits must not spend a charge');
     h.key('x');
     assert.equal(h.cs.festaRefreshUsed, true);
+    assert(h.cs.steamLive.bulletsCleared >= 3);
+    assert.equal(refresh.dataset.returnWind, String(skills.length > 0));
     assert.equal(h.metrics.reach, Math.hypot(784, 414));
     assert.equal(refresh.disabled, false);
     assert.equal(refresh.dataset.cooldown, '0.0');
@@ -321,9 +381,9 @@ test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge st
     h.key('x');
     assert.equal(h.metrics.reach, 90, 'Kumicho adds a normal, full-radius refresh');
     if (skills.length) {
-      assert.match(refresh.attrs['aria-label'], /最後の1回は半分/);
+      assert.match(refresh.attrs['aria-label'], /返し風で最後の1回も通常/);
       h.key('x');
-      assert.equal(h.metrics.reach, 45);
+      assert.equal(h.metrics.reach, 90);
     }
     h.key('x');
     assert.equal(refresh.dataset.remaining, '0');
@@ -332,12 +392,29 @@ test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge st
     assert.equal(refresh.disabled, true);
     h.advanceFrame(50); h.advanceFrame(50);
     assert.equal(refresh.dataset.remaining, stock);
+    assert.equal(refresh.dataset.returnWind, 'false');
     assert.equal(refresh.disabled, false);
-    h.key('x');
+    // 補充後に2個ずつ消しても返し風は発動しない。3個同時なら最後も半径90に戻る。
+    const clear = (count, distance) => {
+      assert(bullets.length >= count);
+      const [x, y] = h.metrics.cursor;
+      bullets.forEach((b, i) => { b.x = x + (i < count ? distance : 150); b.y = y; });
+      const before = h.cs.steamLive.bulletsCleared;
+      h.key('x');
+      return h.cs.steamLive.bulletsCleared - before;
+    };
+    assert.equal(clear(firstClear, 30), firstClear);
     assert.equal(h.metrics.reach, 90, 'the recharged stock does not repeat Festa');
+    if (skills.length) {
+      assert.equal(clear(2, 30), 2);
+      const boosted = firstClear === 3;
+      assert.match(refresh.attrs['aria-label'], boosted ? /返し風/ : /最後の1回は半分/);
+      assert.equal(clear(1, 70), Number(boosted));
+      assert.equal(h.metrics.reach, boosted ? 90 : 45);
+    }
     while (h.frames.size) h.advanceFrame(50);
     await flush();
-    assert.equal(h.cs.steam.refreshesUsed, Number(stock) + 1);
+    assert.equal(h.cs.steam.refreshesUsed, Number(stock) + (skills.length ? 3 : 1));
     h.sleeps[0].resolve(); await h.run;
   }
 });

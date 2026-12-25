@@ -878,8 +878,9 @@ await suite('ch2-tournament',async check=>{
     assert.equal(after.flags._ch2_tournament.retryAssist,false);assert.equal(after.flags._ch2_tournament.retryAssistLevel,0);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
   // #590: 3敗目の再挑戦で第1章と同じ救済。選んだ挑戦だけ現在の最大体力へ、断れば大会開始時の体力。
+  // レベル制では旧5能力の根性を体調基準へ重ねないため（基準100）、不調(red: <=25%)の開始体力は25で再現する。
   for(const assist of [true,false]) await check(`third-loss-retry-assist-${assist?'yes':'no'}`,async page=>{
-    const entry={flavorStock:{double_apple:40,mint:12},stamina:30,equip:null,recipes:{},stats:{technique:42,sense:42,guts:42,charm:42,insight:42}};
+    const entry={flavorStock:{double_apple:40,mint:12},stamina:25,equip:null,recipes:{},stats:{technique:42,sense:42,guts:42,charm:42,insight:42}};
     await seed(page,{stage:'defeat',auto:null,progress:{attempts:3,losses:2,lastLossAttempt:2,failure:'burnt',entry}});
     await page.evaluate(async e=>{const c=await import('./js/core/state.js');e.equip=structuredClone(c.state.equip);c.state.flags._ch2_tournament.entry=e;c.save();},entry);
     await page.locator(t('defeat')).waitFor();await page.locator(t('retry')).click();
@@ -891,8 +892,8 @@ await suite('ch2-tournament',async check=>{
     await page.waitForFunction(()=>window.__remake?.state?.flags?._ch2_tournament?.attempts===4);
     s=await get(page);
     const max=await page.evaluate(async()=>(await import('./js/core/stats.js')).maxStamina());
-    assert.equal(s.stamina,assist?max:30,'assist recovers to the current maximum; declining keeps the entry stamina');
-    assert.equal(s.flags._ch2_tournament.entry.stamina,30,'the entry snapshot is not rewritten');
+    assert.equal(s.stamina,assist?max:25,'assist recovers to the current maximum; declining keeps the entry stamina');
+    assert.equal(s.flags._ch2_tournament.entry.stamina,25,'the entry snapshot is not rewritten');
     assert.equal(s.flags._ch2_tournament.craft.retryAssist,assist);
     assert.equal(s.flags._ch2_tournament.craft.condition.health,assist?'green':'red',
       'The craft condition must reflect the recovered starting stamina');
@@ -1022,9 +1023,8 @@ await suite('ch2-tournament',async check=>{
       scene.id === 'ch3_mukai_intro' ? [scene.id, 'ch3_delivery_offer', 'ch3_delivery_ayatori',
         'ch3_delivery_steve', 'ch3_delivery_volk', 'ch3_delivery_return']
         : scene.id === 'ch3_ayatori_mukai_visit' ? [scene.id, 'ch3_ayatori_mukai_served']
-        // 大会前夜は、灯せる火種が残っていれば内省が強制で差し込まれる（SPEC 2.8・#1690）。
-        // この導入の流れでは前夜の時点で火種が残るため、導入→場所の場面の順で必ず再生される（#3650）
-        : scene.id === 'ch3_tournament_eve' ? [scene.id, 'reflect_eve', 'reflect_tokyo_shrine'] : [scene.id]));
+        // 大会前夜の本編からは参拝へ強制移動しない。
+        : [scene.id]));
     for (const who of ['ayatori', 'steve', 'volk']) assert.equal(s.flags[`_ch3_delivery_${who}`], true);
     assert.equal(await page.getByText(/全国大会・優勝|第三章・完/).count(),0,'The introduction cannot award a national win');
     for(const key of ['money','stats','flavorStock','lovers','loverSince','keepsakes','tournament'])

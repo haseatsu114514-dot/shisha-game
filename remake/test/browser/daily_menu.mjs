@@ -33,8 +33,10 @@ async function setup(page, { growth = false } = {}) {
     s.owned.push("suyaki_minto");
     s.relationshipMemories = ["sumi_heat"];
     if (growth) {
-      const g = (await import("./js/core/growth.js")).ensureGrowth(s);
-      Object.assign(g, { xp: 520, level: 3, settledXp: 480, hidane: { any: 2 }, nodes: ["B1", "B2", "S1"] });
+      const { ensureGrowth, totalExpFor } = await import("./js/core/growth.js");
+      const g = ensureGrowth(s);
+      Object.assign(g, { xp: totalExpFor(3), level: 3, settledXp: totalExpFor(3) });
+      s.flags._kannon_growth_intro_done = true;
     }
     core.save(); core.load();
     (await import("./js/chapters/ch1.js")).setupHooks();
@@ -140,7 +142,7 @@ await suite("daily-menu", async (check) => {
     await menu("person-sumi").tap();
     await menu("person-detail-sumi").waitFor();
     await page.keyboard.press("4");
-    await checkPage("status", "perks");
+    await checkPage("status", "level");
     await page.keyboard.press("q");
     // 未発見でも持ち物にレシピ帳の入口があり、用品と並べて最初から見える。
     await checkPage("items", "group-recipes");
@@ -309,26 +311,25 @@ await suite("daily-menu", async (check) => {
     assert.equal(await page.evaluate(() => window.menuError || null), null);
   });
 
-  await check("pc-growth-board-entry", async (page) => {
+  await check("pc-level-growth-entry", async (page) => {
     await setup(page, { growth: true });
-    // 未使用の火種の印は MENU の右上（五角形のボタンは無い）
-    const badge = page.locator(`${t("hud-menu")} ${t("hud-hidane")}`);
-    await badge.waitFor();
-    assert.equal(await badge.innerText(), "2");
-    assert.match(await page.locator(t("hud-menu")).getAttribute("aria-label"), /火種 2/);
+    assert.equal(await page.locator(t("hud-hidane")).isVisible(), false);
+    assert.doesNotMatch(await page.locator(t("hud-menu")).getAttribute("aria-label"), /火種/);
     await page.locator(t("hud-menu")).click();
     await page.locator(".dmenu").waitFor();
     await settle(page);
+    assert.equal(await page.locator(t("menu-board")).count(), 0);
+    const before = await progress(page);
     await page.locator(t("menu-tab-status")).click();
-    assert.match(await page.locator(t("menu-level")).innerText(), /レベル\s*3[\s\S]*経験値 110/);
-    assert.match(await page.locator(t("menu-hidane")).innerText(), /火種\s*2/);
-    assert.match(await page.locator(t("menu-board-body")).innerText(), /才能[\s\S]*2 \/ 25/);
-    assert.equal(await page.locator(".dmenu svg, .dmenu .radar").count(), 0, "no triangle graph (DUI03)");
+    assert.match(await page.locator(t("menu-level")).innerText(), /レベル\s*3[\s\S]*経験値/);
+    assert.equal(await page.locator(t("menu-hidane")).count(), 0);
+    assert.doesNotMatch(await page.locator(".dmenu").innerText(), /心得の盤|火種|才能|感覚|理論/);
+    assert.equal(await page.locator(".dm-forecast").count(), 2);
+    assert.equal(await page.locator(".dmenu .radar").count(), 0);
     await assertLayout(page, "pc-growth");
     await page.screenshot({ path: path.join(out, "daily-menu-pc-growth-status.png") });
-    const before = await progress(page);
-    assert.equal(await page.locator(t("menu-board")).count(), 0);
-    await page.locator(t("menu-board-body")).click();
+    await page.locator(t("menu-known")).click();
+    assert.match(await page.locator(".dmenu").innerText(), /Lv\.3/);
     assert.equal(await page.locator(t("growth-board")).count(), 0);
     await page.locator(t("menu-close")).click();
     await page.locator(".dmenu").waitFor({ state: "detached" });

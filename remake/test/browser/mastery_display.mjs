@@ -110,9 +110,9 @@ await suite('mastery-display', async check => {
    assert(await page.locator('[data-test="mix-ok"]').isEnabled());
    assert.deepEqual(await page.evaluate(()=>masteryMix.core.state.flavorMastery),{lemon:xp},'Viewing stars and SAVE/LOAD preserve fractional internal XP');
   }
-  for (const [xp,mix,expected,level] of [
-   [{lemon:60,mint:36},{lemon:9,mint:3},'★★★★☆ · 大会 +7.5',4.75],
-   [{lemon:60,mint:60,double_apple:60},{lemon:9,mint:2,double_apple:1},'★★★★★ MAX · 大会 +8.0',4.999999999999999],
+  for (const [xp,mix,expected,level,bonus] of [
+   [{lemon:60,mint:36},{lemon:9,mint:3},'★★★★☆ · 大会の評価が大きく上昇',4.75,7.5],
+   [{lemon:60,mint:60,double_apple:60},{lemon:9,mint:2,double_apple:1},'★★★★★ MAX · 大会の評価が大きく上昇',4.999999999999999,8],
   ]) {
    await page.evaluate(async xp=>{
     const core=await import('./js/core/state.js'), session=await import('./js/craft/session.js');
@@ -127,8 +127,10 @@ await suite('mastery-display', async check => {
    },xp);
    for (const [id,grams] of Object.entries(mix)) for(let i=0;i<grams;i++) await page.locator(`[data-test="mix-plus-${id}"]`).click();
    const summary=await forecastSummary(page);
-   assert.equal(await summary.innerText(),`熟練 ${expected}`,'Weighted mastery shows completed stages, including MAX despite floating-point error; tournament points stay numeric');
-   assert.equal(await page.evaluate(()=>masteryMix.m.mixMasteryProfile(masteryMix.core.state,masteryMix.cs.mix,masteryMix.DB.flavorById).level),level,'Star formatting preserves the weighted calculation');
+   assert.equal(await summary.innerText(),`熟練 ${expected}`,'Weighted mastery shows completed stages, including MAX despite floating-point error; the bonus is described in words');
+   const profile=await page.evaluate(()=>masteryMix.m.mixMasteryProfile(masteryMix.core.state,masteryMix.cs.mix,masteryMix.DB.flavorById));
+   assert.equal(profile.level,level,'Star formatting preserves the weighted calculation');
+   assert.equal(Number(profile.bonus.toFixed(1)),bonus,'The actual tournament bonus stays the same');
    await summary.scrollIntoViewIfNeeded();
    await assertFits(page,'[data-test="mix-mastery-summary"]:visible');
    await page.locator('[data-test="mix-ok"]').scrollIntoViewIfNeeded();await assertFits(page,'[data-test="mix-ok"]');

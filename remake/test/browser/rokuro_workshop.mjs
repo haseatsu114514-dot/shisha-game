@@ -313,7 +313,7 @@ await suite("rokuro-workshop", async check => {
     assert(gear.art.width > 0 && gear.art.height > 0, "The workshop bowl image decodes successfully");
   }, phone);
 
-  await check("上級を初めてクリアして窯に入れると火種1つ", async page => {
+  await check("上級を初めてクリアして窯に入れると120 EXP", async page => {
     await turbo(page);
     await page.route("**/previews/rokuro/index.html?*", route => {
       const url = new URL(route.request().url());
@@ -360,7 +360,8 @@ await suite("rokuro-workshop", async check => {
     assert.match(inspected.src, /blender-hagal-wan_phunnel\.webp/);
     assert(inspected.mask && inspected.mask !== "none", "葉面から中央の突起を除く");
     assert.deepEqual(s.growth.playTiers.rokuro, { cleared: ["easy", "normal", "hard"], last: "hard" });
-    assert.equal(s.growth.rewards["rokuro-hard"], true, "上級クリアの火種");
+    assert.equal(s.growth.rewards["rokuro-hard"], true, "上級クリアの記録");
+    assert.equal(s.growth.today.learned.minigame, 120);
     assert.equal(s.money, 0);
   }, phone);
 

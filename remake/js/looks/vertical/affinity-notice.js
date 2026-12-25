@@ -2,6 +2,8 @@ import { meterBand, playRewardCard } from "./reward-notice.js";
 import { reducedMotion } from "../../daily/growth-fx.js";
 import { SE } from "../../core/audio.js";
 import { el } from "../../core/util.js";
+import { levelGrowth } from "../../core/growth-mode.js";
+import { personalSkill } from "../../core/level-skills.js";
 
 function caption({ kind, level, levelUp, delta, hearts }) {
   if (kind === "relationship") return "恋人になった";
@@ -46,13 +48,15 @@ export function playAffinityCard(host, notice, { compact = false, onEnd } = {}) 
   const portrait = el("span.vt-affinity-face", { "aria-hidden": "true" }, [
     face ? el("img", { src: face, alt: "", draggable: "false" }) : [...name][0],
   ]);
-  const message = caption(notice);
+  const skill = kind === "affinity" && levelUp && level === 5 && levelGrowth() ? personalSkill(notice.id) : null;
+  const message = skill ? `${skill.name}を習得` : caption(notice);
   const special = kind === "relationship" || (kind === "affinity" && levelUp && level === notice.hearts.to.length);
   // LIMEの短い通知は会話の幅に合わせ、段階が上がった場合は本編に戻ってから大きく出す。
   const card = el("div.vt-affinity-card", {
     role: "status", class: compact ? "compact" : special ? "vt-ink-card special" : "vt-ink-card",
-    "aria-label": `${name} ${message}${kind === "affinity" && !levelUp ? ` 好感度 ♥${level}` : ""}`,
+    "aria-label": `${name} ${message}${kind === "affinity" && (!levelUp || skill) ? ` 好感度 ♥${level}` : ""}`,
     dataset: { test: compact ? "vt-lime-affinity" : "vt-affinity", kind, rank: String(!!levelUp),
+      ...(skill ? { skill: skill.id } : {}),
       ...(kind === "bond" ? { light: delta >= 3 ? "wide" : "small" } : {}) },
   }, compact ? [
     portrait,
@@ -63,7 +67,7 @@ export function playAffinityCard(host, notice, { compact = false, onEnd } = {}) 
     row,
   ] : [meterBand({
     art: portrait, title: affinityTitle(notice), name, meter: row,
-    label: kind === "affinity" && levelUp ? `好感度 ♥${level}` : message,
+    label: !skill && kind === "affinity" && levelUp ? `好感度 ♥${level}` : message,
   })]);
   let chime = bell;
   const ring = () => {
