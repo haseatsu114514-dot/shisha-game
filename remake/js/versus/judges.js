@@ -16,7 +16,7 @@ export function judgeEntries(rival) {
   return (rival?.judges || []).map(guest => ({
     id: guest.id,
     name: guest.name,
-    role: final ? "店主" : guest.visitor ? "ゲスト" : "常連",
+    role: final ? "店主" : guest.seat === "resident" ? "店の客" : guest.visitor ? "ゲスト" : "常連",
     visitor: !!guest.visitor,
     final,
     preference: guest.preference || "",

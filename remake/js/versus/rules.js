@@ -69,7 +69,7 @@ const shops = [
   {
     id: "adam", name: "アダム", title: "ダブルアップルの伝道師", shop: "EDEN", bg: "bg_eden_shop",
     weakness: "white_gummy_bear", reward: "double_apple",
-    chatter: "店長が笑ったら教えて。見逃しそうで。",
+    chatter: "店長が笑ったら教えて。見逃しそうで",
     hint: "ダブルアップルの次は、南国の果物を……",
     judges: [
       [guests.elder[1], "ダブルアップル",
@@ -135,7 +135,7 @@ export const FINAL = {
 };
 
 const UPGRADES = [
-  ["sense", "センスアップ！ 炭焼きの判定にボーナス"],
+  ["sense", "ジャストの幅が、少し広がった"],
   ["guts", "雑念に、少し当たりにくくなった"],
   ["technique", "針の動きが、少しゆっくりになった"],
   ["insight", "蒸らしの雑念が、少し減った"],
