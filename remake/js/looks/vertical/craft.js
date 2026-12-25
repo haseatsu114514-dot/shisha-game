@@ -253,7 +253,7 @@ export function createCraftScene(frame) {
   let stepSig = "", rankSig = "", countSig = "", coachText = null;
   let shownAside = null, asideUntil = 0;
   let shownResult, shownGuide;
-  let servingArt;
+  let servingArt, opponent = null;
   let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG, sync };
@@ -613,6 +613,17 @@ export function createCraftScene(frame) {
     coachText = say;
     fitCoach();
   }
+  // 水煙VSの相手の札（versus/opponent.js）。説明と結果より奥、工程の並びより手前に一枚だけ置く。
+  function syncOpponent() {
+    const next = sessionAtBench(bench)?.opponent || null;
+    if (next !== opponent) {
+      opponent?.root.remove();
+      opponent = next;
+      if (next) count.before(next.root);
+    }
+    opponent?.sync({ step: viewDef.id, grade: rankGrade, hits: bench.craftRank?.hit,
+      quiet: !spotlight.root.hidden || !count.hidden || !result.hidden || bench.inert });
+  }
   // カウントの終了・結果・ランクは、次の定期描画を待つと最初の入力が先に届く。
   function disconnectBench() {
     if (bench?.onCraftCount === syncCount) delete bench.onCraftCount;
@@ -660,6 +671,7 @@ export function createCraftScene(frame) {
     syncGuide();
     syncIntro();
     syncCoach();
+    syncOpponent();
     syncWeather();
   }
 

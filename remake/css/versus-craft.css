@@ -1002,3 +1002,36 @@
 @keyframes sv-foil-finish {
   35% { stroke: #fffdf4; stroke-width: 4.4; }
 }
+
+/* 作業中の相手（versus/opponent.js）。工程の並びと制作ランクの間は、どの工程でも空いている。
+   一言は工程の並びにだけ重ね、作っている絵・ゲージ・温度計は隠さない。 */
+.vs-foe { position: absolute; z-index: 6; pointer-events: none; inset: max(var(--u), env(safe-area-inset-top, 0px)) auto auto var(--draw-gauge-left); }
+.vs-foe-seat { position: absolute; left: calc(19.5 * var(--u)); top: calc(-.3 * var(--u)); width: calc(6.6 * var(--u)); }
+.vs-foe-card {
+  aspect-ratio: 3 / 2; padding: calc(.18 * var(--u)); background: var(--foe);
+  clip-path: polygon(11% 0, 100% 0, 89% 100%, 0 100%);
+}
+.vs-foe-face { position: relative; height: 100%; overflow: hidden; background: #241a33; clip-path: inherit; }
+.vs-foe-face > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }
+.vs-foe-seat > b {
+  position: absolute; right: 0; top: calc(100% - .35em); min-width: 3.4em; padding: 0 .35em; box-sizing: border-box;
+  font: 700 max(12px, 1.2 * var(--u))/1.4 var(--font); text-align: center; white-space: nowrap; color: #fff; background: #130c1ff2;
+  border-bottom: 2px solid var(--foe);
+}
+.vtc[data-step="dodge"] .vs-foe-seat > b { display: none; } /* 雑念の数と重ねない */
+.vs-foe-say {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; width: calc(19 * var(--u)); min-height: calc(4.4 * var(--u)); margin: 0;
+  display: grid; align-content: center; padding: .28em 1em .32em .6em; color: #22152f; background: #fffaf0;
+  font: 700 max(12px, 1.32 * var(--u))/1.38 var(--font); text-wrap: balance;
+  border-left: calc(.3 * var(--u)) solid var(--foe); clip-path: polygon(0 0, 95% 0, 95% 34%, 100% 50%, 95% 66%, 95% 100%, 0 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vs-foe-card { animation: vs-foe-breathe 3.6s ease-in-out infinite; }
+  .vs-foe-card[data-react="nod"] { animation: vs-foe-nod .32s ease-out; }
+  .vs-foe-card[data-react="startle"] { animation: vs-foe-startle .42s cubic-bezier(.2, 1.3, .4, 1); }
+  .vs-foe-say { animation: vs-foe-talk .2s ease-out; transform-origin: 100% 50%; }
+}
+@keyframes vs-foe-breathe { 50% { transform: translateY(1px); } }
+@keyframes vs-foe-nod { 40% { transform: translateY(calc(.35 * var(--u))); } }
+@keyframes vs-foe-startle { 0% { transform: scale(1.28); filter: brightness(1.7); } }
+@keyframes vs-foe-talk { from { opacity: 0; transform: scaleX(.86); } }
