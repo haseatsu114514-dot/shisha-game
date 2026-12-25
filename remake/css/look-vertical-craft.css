@@ -614,11 +614,12 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-heat-pic, .vtc-coal-up { position: absolute; inset: 0; }
 .vtc[data-step="heat"] .vtc-say { font-size: calc(1.52 * var(--u)); letter-spacing: 0; }
 /* はじめ（背景なしの人物）。コンロが点くと、下から熱の明かりが差す */
-/* 左袖は画面端まで描く。説明の枠はスポットライトの余白を取り、人物（原画の x 0..662）の見える範囲に合わせる。 */
-.vtc-coal-hero { --hw: min(110cqw, calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.84)); --inset: calc(.7 * var(--u));
-  position: absolute; left: var(--inset); top: calc(2.5 * var(--u)); width: calc(var(--hw) * 662 / 800 - var(--inset)); height: min(calc(var(--hw) * 1.5), calc(100% - 2.5 * var(--u)));
+/* 両袖とトングが入る位置で、頭から胴をコンロの中央に寄せる。説明の枠は人物（原画の x 0..662）の見える範囲に合わせる。 */
+.vtc-coal-hero { --hw: min(103cqw, calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.79));
+  position: absolute; left: calc(50% - .405 * var(--hw)); top: calc(3.5 * var(--u)); width: calc(var(--hw) * 662 / 800); height: min(calc(var(--hw) * 1.5), calc(100% - 2.5 * var(--u)));
   filter: drop-shadow(0 var(--u) calc(1.5 * var(--u)) #09060bd9); pointer-events: none; }
-.vtc-coal-hero > :is(img, i) { position: absolute; left: calc(-1 * var(--inset)); top: 0; width: var(--hw); aspect-ratio: 2 / 3; max-width: none; height: auto; }
+.vtc-coal-hero > :is(img, i) { position: absolute; left: 0; top: 0; width: var(--hw); aspect-ratio: 2 / 3; max-width: none; height: auto; }
+.vtc-coal-hero > .wide { left: calc(-.06 * var(--hw)); width: calc(1.06 * var(--hw)); aspect-ratio: 848 / 1200; }
 .vtc-coal-up.on .vtc-coal-hero { --coal-brightness: .96; }
 .vtc-coal-base { filter: url(#vtc-coal-edge) brightness(var(--coal-brightness, .86)); }
 .vtc-coal-fingers { filter: brightness(var(--coal-brightness, .86)); }

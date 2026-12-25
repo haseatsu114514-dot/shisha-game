@@ -718,82 +718,189 @@ html, body { overscroll-behavior: none; }
 #versus button:active:not(:disabled) { filter: brightness(1.35); }
 .sv-wait { position: absolute; inset: auto 0 0; padding: 5cqh; background: var(--night); text-align: center; }
 
-/* 選択した店の紋と店主が飛び込む。0.5秒の着地音で影から色に切り替える。 */
+/* 店主の登場。札が開く(0〜.24s) → 目元の寄り(.14〜.5s) → 着地音と同時に全身と名前(.5s〜)。 */
 #versus .sv-stage {
+  --slant: 13cqw;
+  --floor: 61cqh;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--night);
+  background: #120720;
   font-weight: 900;
   text-align: center;
   outline: none;
 }
-.sv-rush, .sv-rush::before, .sv-rush::after { position: absolute; inset: 0; }
-.sv-rush {
-  background: linear-gradient(#20093b 3%, transparent 32% 66%, #20093b 94%), var(--scene) center / cover;
-}
+.sv-stage > * { position: absolute; }
+/* 店の絵の上に、店主へ向かう集中線。 */
+.sv-rush { inset: 0; background: var(--scene) center 30% / cover; }
 .sv-rush::before {
   content: "";
-  background: repeating-linear-gradient(0deg, #2b104a73 0 1px, transparent 1px 4px);
-}
-.sv-rush::after {
-  content: "";
-  background: repeating-linear-gradient(90deg, transparent 0 10cqw, var(--accent) 20cqw 41cqw, transparent 65cqw 85cqw);
-  mask: repeating-linear-gradient(#000 0 1px, transparent 1px 3cqw, #000 3cqw 3.7cqw, transparent 3.7cqw 10cqw);
-  transform: skewY(-6deg);
-  opacity: .67;
-}
-.sv-stage img {
   position: absolute;
+  inset: -30%;
+  background: repeating-conic-gradient(from 3deg at 50% 41%, #14062ae0 0 2.2deg, transparent 2.9deg 7deg, #14062ab8 7.6deg 8.8deg, transparent 9.4deg 15deg);
+  mask: radial-gradient(ellipse 48% 36% at 50% 41%, transparent 62%, #000 100%);
+}
+/* 店名の帯。店主の後ろを流れ続ける。 */
+.sv-tape {
+  top: 33cqh;
+  left: -6cqw;
+  display: flex;
+  rotate: -9deg;
+  transform-origin: 0 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 .9cqw #120720;
+  white-space: nowrap;
+}
+.sv-tape i {
+  padding: .06em .32em .1em;
+  font: italic 900 12.5cqw/1.12 "DejaVu Sans", var(--font);
+  letter-spacing: -.03em;
+  color: #180a2b;
+}
+.sv-tape i:nth-child(even) { color: transparent; -webkit-text-stroke: .3cqw #180a2b; }
+.sv-stage .sv-boss {
   left: 50%;
-  top: 17%;
+  top: 7cqh;
   translate: -50%;
-  width: min(148cqw, 76cqh);
-  filter: drop-shadow(1.5cqw .4cqw #050919);
-  mask-image: linear-gradient(black 62%,transparent 90%);
+  width: max(134cqw, 62cqh);
+  transform-origin: 50% 38%;
+  filter: drop-shadow(-1.1cqw 0 var(--accent)) drop-shadow(1.6cqw .8cqw #120720);
+}
+/* 下の三分の一は斜めの床。名前の置き場所にする。 */
+.sv-floor {
+  inset: var(--floor) 0 0;
+  background: radial-gradient(#ffffff1c .42cqw, transparent .5cqw) 0 0 / 2.3cqw 2.3cqw, linear-gradient(172deg, #2b1050, #120720 58%);
+  clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+}
+.sv-floor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  clip-path: polygon(0 var(--slant), 100% 0, 100% 1.5cqw, 0 calc(var(--slant) + 3.1cqw));
 }
 .sv-stage .sv-no {
-  position: absolute;
-  inset: 8% 0 auto;
-  letter-spacing: .22em;
-  font-size: 6cqw;
-  text-shadow: .08em .1em #031423;
-  color: var(--accent);
-  transform: skewX(-12deg);
+  left: 4.5cqw;
+  top: max(3.4cqh, env(safe-area-inset-top) + 1cqh);
+  display: flex;
+  align-items: baseline;
+  gap: 1.6cqw;
+  padding: .7cqw 4.6cqw .9cqw 2.6cqw;
+  background: #120720;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3.4cqw) 100%, 0 100%);
+  font-style: italic;
+  color: white;
 }
-.sv-name {
-  position: absolute;
-  inset: auto -6% 15%;
-  transform: rotate(-6deg);
-  background: linear-gradient(90deg, transparent, #220a3d 12% 88%, transparent);
-  border-block: 1cqw solid var(--accent);
-  box-shadow: 0 .6cqw #180d2a, 0 -1.5cqw #180d2a;
-  line-height: 1.18;
-  padding: 2cqh 0;
+.sv-no small { font: italic 900 4.6cqw/1.2 "DejaVu Sans", var(--font); letter-spacing: .06em; }
+.sv-no b { font: italic 900 9.6cqw/1 "DejaVu Sans", var(--font); color: var(--accent); }
+.sv-stage .sv-name {
+  left: 50%;
+  top: calc(var(--floor) - 1.5cqh);
+  width: 100%;
+  translate: -50%;
+  rotate: -7deg;
+  display: grid;
+  justify-items: center;
 }
+.sv-name > img { position: absolute; z-index: -1; top: 50%; left: 50%; translate: -50% -50%; width: 58cqw; opacity: .2; }
 .sv-name b {
-  display: block;
-  font: 900 15cqw/1.2 "Suien Title", var(--font);
-  text-shadow: 0 .06em 0 #d84536;
+  display: flex;
+  justify-content: center;
+  font: 900 min(calc(90cqw / var(--n)), 19cqh)/1.02 "Suien Title", var(--font);
+  color: #fffdf6;
+  -webkit-text-stroke: .13em #120720;
+  paint-order: stroke;
+  filter: drop-shadow(.06em .07em 0 var(--accent));
 }
-.sv-stage[data-rival="dr_charcoal"] b { font-size: 11cqw; }
-.sv-name small { color: var(--accent); letter-spacing: .12em; font-size: 6cqw; font-style: italic; }
+.sv-name i { font-style: normal; display: block; }
+.sv-stage[data-rival="dr_charcoal"] .sv-name { top: calc(var(--floor) - 3cqh); }
+.sv-stage[data-rival="dr_charcoal"] .sv-name b:last-child { font-size: min(27cqw, 14cqh); margin-top: -.14em; }
+.sv-alias {
+  left: 0;
+  right: 0;
+  bottom: max(8cqh, env(safe-area-inset-bottom) + 3cqh);
+  display: grid;
+  justify-items: center;
+  gap: .7cqh;
+  color: white;
+}
+.sv-alias small { font: italic 900 4.5cqw/1.2 "DejaVu Sans", var(--font); letter-spacing: .1em; color: var(--accent); }
+.sv-alias strong {
+  padding: .22em 1.3em .28em;
+  font: 900 min(7.2cqw, 4cqh)/1.3 var(--font);
+  color: #180a2b;
+  background: #fffdf6;
+  clip-path: polygon(.6em 0, 100% 0, calc(100% - .6em) 100%, 0 100%);
+}
+/* 目元だけの帯。ここで一拍ためる。 */
+.sv-eyes {
+  left: -12%;
+  top: 34cqh;
+  width: 124%;
+  height: 21cqh;
+  overflow: hidden;
+  rotate: -9deg;
+  background: var(--accent);
+  border-block: 1.1cqw solid white;
+  visibility: hidden;
+}
+.sv-eyes-art { position: absolute; left: 50%; top: 50%; width: 330cqw; translate: -50% -27%; filter: drop-shadow(1.4cqw 0 #120720); }
+.sv-stage[data-rival="ageha"] .sv-eyes-art { translate: -50% -34%; }
+.sv-stage[data-rival="dr_charcoal"] .sv-eyes-art { translate: -50% -36%; }
+.sv-stage[data-rival="minto"] .sv-eyes-art { translate: -46% -31%; }
+.sv-flash { inset: 0; background: white; opacity: 0; pointer-events: none; }
+/* 低いアプリ内表示では床を下げ、顔と名前の間を詰める。 */
+@container versus (aspect-ratio > 39/72) {
+  #versus .sv-stage { --floor: 62cqh; --slant: 10cqw; }
+  .sv-stage .sv-boss { top: 2cqh; width: 71cqh; }
+  .sv-tape { top: 28cqh; }
+  .sv-alias { bottom: 3.5cqh; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .sv-rush { animation: sv-open .32s ease-out both; }
-  .sv-rush::after { animation: sv-lines .35s linear infinite; }
-  .sv-stage img { animation: sv-land .72s ease-out both; }
-  .sv-name { animation: sv-name .36s .42s ease-out both; }
+  #versus .sv-stage { animation: boss-open .24s cubic-bezier(.7,0,.16,1) both, boss-quake .26s .5s linear; }
+  .sv-rush { animation: boss-dim .5s step-end both; }
+  .sv-rush::before { animation: boss-ray .16s 6 steps(2) .5s both; }
+  .sv-tape { animation: boss-tape-in .34s .6s cubic-bezier(.1,.9,.2,1) both, boss-tape 9s .6s linear infinite; }
+  .sv-stage .sv-boss { animation: boss-land .3s .5s cubic-bezier(.12,.86,.25,1) both, boss-push 4s .8s ease-out both; }
+  .sv-floor { animation: boss-floor .24s .5s cubic-bezier(.1,.9,.2,1) both; }
+  .sv-name > img { animation: boss-late .3s .9s both; }
+  .sv-name i { animation: boss-stamp .2s calc(.6s + var(--i) * .065s) cubic-bezier(.2,.8,.3,1.25) both; }
+  .sv-stage .sv-no { animation: boss-side .26s .72s cubic-bezier(.1,.9,.2,1) both; }
+  .sv-alias small { animation: boss-late .2s .98s both; }
+  .sv-alias strong { animation: boss-wipe .26s 1.02s cubic-bezier(.1,.9,.2,1) both; }
+  .sv-eyes { animation: boss-eyes .37s .14s both; }
+  .sv-eyes-art { animation: boss-gaze .37s .14s linear both; }
+  .sv-flash { animation: boss-flash .26s .49s ease-out; }
+  .sv-stage.leave { animation: boss-leave .2s cubic-bezier(.6,0,.9,.5) both !important; }
 }
-@keyframes sv-open { from { clip-path: inset(50% 0); } to { clip-path: inset(0); } }
-@keyframes sv-lines { to { background-position-x: -85cqw; } }
-@keyframes sv-land {
-  0%, 24% { transform: translateX(95%); filter: brightness(0); }
-  64% { transform: translateX(-3%); filter: brightness(0); }
-  70% { transform: scale(1.05); filter: brightness(1.8); }
+@keyframes boss-open { from { clip-path: inset(var(--from)); } to { clip-path: inset(0); } }
+@keyframes boss-dim { from { filter: brightness(.34) saturate(.6); } }
+@keyframes boss-ray { to { transform: rotate(3.5deg) scale(1.06); } }
+@keyframes boss-tape-in { from { clip-path: inset(-2cqw 100% -2cqw 0); } to { clip-path: inset(-2cqw 0); } }
+@keyframes boss-tape { to { transform: translateX(-100cqw); } }
+@keyframes boss-land { from { transform: scale(1.62); opacity: 0; } 12% { opacity: 1; filter: brightness(2.4); } 60% { transform: scale(.985); } }
+@keyframes boss-push { to { scale: 1.055; } }
+@keyframes boss-floor { from { transform: translateY(100%); } }
+@keyframes boss-late { from { opacity: 0; } }
+@keyframes boss-stamp { from { transform: scale(2.7) rotate(9deg); opacity: 0; } 40% { opacity: 1; } }
+@keyframes boss-side { from { transform: translateX(-120%); } }
+@keyframes boss-wipe { from { transform: translateX(110cqw) skewX(-24deg); } }
+@keyframes boss-eyes {
+  0% { visibility: visible; transform: scaleY(0); }
+  24% { transform: scaleY(1); }
+  84% { transform: scaleY(1); opacity: 1; }
+  99% { visibility: visible; transform: scaleY(4.6); opacity: 0; }
+  100% { visibility: hidden; opacity: 0; }
 }
-@keyframes sv-name { from { translate: -110%; } 72% { translate: 3%; } }
+@keyframes boss-gaze { from { transform: translateX(16cqw); } to { transform: translateX(-9cqw); } }
+@keyframes boss-flash { from { opacity: .85; } to { opacity: 0; } }
+@keyframes boss-quake {
+  20% { transform: translate(-1.6cqw, 1.1cqh); } 40% { transform: translate(1.3cqw, -.8cqh); }
+  60% { transform: translate(-.8cqw, .5cqh); } 80% { transform: translate(.4cqw, -.2cqh); }
+}
+@keyframes boss-leave { to { clip-path: polygon(0 -20%, 100% -40%, 100% -20%, 0 0); } }
 
 /* 勝ち負け・票と、次の対戦に残るもの。 */
 #versus .sv-result {
