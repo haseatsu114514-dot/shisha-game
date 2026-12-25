@@ -136,6 +136,12 @@ async function buildTo(dir) {
     outfile: path.join(dir, "astra.js"),
   });
   if (trial.warnings.length) throw new Error("制作試遊のビルド時に警告が出ました");
+  // 水煙VSの選択画面を先に出し、重い作業台と審査の依存はまとめて裏で読む。
+  const versus = await esbuild.build({
+    ...options, entryPoints: [path.join(REMAKE, "js/versus/game.js")], splitting: false,
+    outfile: path.join(dir, "versus.js"),
+  });
+  if (versus.warnings.length) throw new Error("水煙VSのビルド時に警告が出ました");
   return { files: fs.readdirSync(dir), result, initial };
 }
 

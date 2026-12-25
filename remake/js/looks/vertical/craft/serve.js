@@ -76,6 +76,6 @@ export function servingScene(cs, image, serving) {
         style: { left: x + "%", top: y + "%", "--lag": (i * 137) + "ms", "--size": (i % 3 + 1) },
       })),
     ]),
-    (serving && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
+    (serving && cs.practiceKind !== "versus" && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
   ]);
 }

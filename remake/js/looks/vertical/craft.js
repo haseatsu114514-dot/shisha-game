@@ -201,6 +201,7 @@ export function createCraftScene(frame) {
   const liveGuide = () => bench?.craftGuide;
   const spotlight = createSpotlight({
     face: SUMI_FACE,
+    onStep: step => view?.guideStep?.(step),
     pick: (target) => typeof target === "function" ? (view ? target(view) : null)
       : target === "pic" ? view?.pic : target === "ctrl" ? view?.ctrl : target === "thermo" ? thermo.root : target === "draw" ? drawGauge : view?.spots?.[target],
     onClose: () => {
@@ -415,7 +416,10 @@ export function createCraftScene(frame) {
       return;
     }
     shownGuide = { id: viewDef.id, guide };
-    spotlight.open(shownGuide, tutorialSteps(viewDef, guide));
+    const cs = sessionAtBench(bench);
+    // 水入れと機材は setup、時間設定と弾幕は steam を共有する。個別の案内を優先。
+    const steps = (cs?.lessonHelp?.[viewDef.id] ?? cs?.lessonHelp?.[viewDef.step])?.steps ?? tutorialSteps(viewDef, guide);
+    spotlight.open(shownGuide, steps, cs?.lessonCoach);
   }
 
   function clearResult() {
@@ -529,7 +533,7 @@ export function createCraftScene(frame) {
     if (panel?.dataset.step === "care") { if (!intro.hidden) hideIntro(); return; }
     const cs = bench && sessionAtBench(bench);
     // 単独の工程で、すでに制限時間のカウントが出ている時はそちらを優先する。
-    if (!cs || panel?.dataset.lightBriefing === "true") return;
+    if (!cs || cs.practiceKind === "versus" || panel?.dataset.lightBriefing === "true") return;
     if (!count.hidden || !result.hidden) { introducedSessions.add(cs); if (!intro.hidden) hideIntro(); return; }
     if (introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
@@ -593,7 +597,8 @@ export function createCraftScene(frame) {
       }
       if (now < asideUntil) speaker = aside;
     }
-    const say = speaker?.text ?? view.coach(bench);
+    speaker ??= cs?.lessonCoach;
+    const say = speaker?.text ?? speaker?.hint?.(cs?.lessonHelp?.[viewDef.id] ? viewDef.id : viewDef.step, panel.craftStep) ?? view.coach(bench);
     if (say === coachText) return;
     // 詰め方と穴を刺す間は、初回説明の後も普段の一言を顔に畳み、実際の課題だけを開く。配合は、決めるのに足りない分を一言で出す（AIU32）。
     // 同じ台詞の間は顔を押した時の開閉を維持する。

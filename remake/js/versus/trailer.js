@@ -1,0 +1,304 @@
+// 水煙VSはもしもの勝負。本編の見どころはスチルと開幕演出で見せ、章データやセーブは開かない。
+import { el } from "../core/util.js";
+import { cupPreview } from "../chapters/battle-versus.js";
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
+import { RIVALS } from "./rules.js";
+import { VS_PHRASE, VS_RIG_SKINS, VS_RAMUNE } from "../core/versus-gift.js";
+import { RAMUNE } from "../core/ramune.js";
+import { rigPreview } from "../looks/vertical/rig-preview.js";
+
+const cuts = [
+  {
+    id: "smoke", backdrop: "story/tonari-night-s",
+    panels: ["img/ui/making/cold_open_tongs", "img/ui/making/cold_open_face", "img/ui/making/cold_open_back"],
+    lead: "『水煙VS』のシーシャ作りと対戦が進化！", title: "シーシャバトルRPG",
+  },
+  {
+    id: "sumi", backdrop: "story/tonari-night-s", shots: ["gallery/sumi-training"],
+    lead: "バイト歴3か月。地元大会まで、あと2週間。", title: "「はじめ。大会出ろ」",
+    reply: "「え、俺が、大会にですか？」",
+  },
+  {
+    id: "lesson", backdrop: "world/shop-kemurikusa", shots: ["img/cgs/portrait/cg_bond_naru"],
+    lead: "「甘い葉は、真ん中から攻めると先に焦げるんだ", title: "だから外からじわっと追い込む」",
+  },
+  {
+    id: "growth", backdrop: "world/map-day", scene: ["gameplay/city-day"],
+    skills: [
+      { at: "Lv.20", name: "双煙リング", effect: "吸い出しのジャストで評価UP", icon: "img/ui/growth_board/icons/skill_K21" },
+      { at: "なる 交流★5", name: "配合の勘", effect: "家で新しい配合を試すと熟練度UP", icon: "img/ui/face_icons/new/face_naru" },
+    ],
+    lead: "街を巡って経験値をため、レベルアップ。", title: "仲を深めたライバルからも技を習得！",
+  },
+  {
+    id: "minto", backdrop: "world/shop-peppermint", shots: ["img/cgs/portrait/cg_minto_casual"],
+    lead: "待ち合わせに来たのは、私服のみんと。", title: "「……外だと、こういう感じなの。」",
+  },
+  {
+    id: "date", backdrop: "img/cgs/portrait/cg_bond_minto",
+    panels: ["img/cgs/portrait/cg_ageha_lover_aan", "img/cgs/portrait/cg_samechan_lover_cinema", "img/cgs/portrait/cg_hiyori_lover_shoulder"],
+    lines: ["あーん", "……見るでない。", "肩、五分だけ貸して"],
+    lead: "映画館やカフェで、ふたりきりの時間を。", title: "仲のいい友達から、恋人にも。",
+  },
+  {
+    id: "craft", backdrop: "world/shop-tonari", scene: ["gameplay/finished-shisha", "img/ui/versus/care"],
+    lead: "本編は、提供したあとの火加減も勝負。", title: "炭をいくつ替える？",
+  },
+  {
+    id: "rival", backdrop: "world/shop-kemurikusa",
+    shots: ["chara/naru-stand", "img/ui/conversation_cutin/hajime_resolve"],
+    lead: "「手の内は、もう全部見せた。\nそれでも俺が勝つ」", title: "「──望むところです」",
+  },
+  {
+    id: "contest", backdrop: "gameplay/first-contest-s",
+    lead: "地元大会のお題は「レモンを2g以上」。", title: "同じお題で、4人対戦！",
+  },
+  {
+    id: "encode", backdrop: "story/tonari-night-s", shots: ["logo-s"],
+    lead: "地元を勝ち抜き、東京、そしてドバイへ。", title: "目指せ、シーシャの世界王者！",
+  },
+];
+
+const still = (file, cls) => el("img." + cls, {
+  src: (file.startsWith("img/") ? file : "../promo/img/" + file) + ".webp",
+  alt: "", decoding: "async",
+  onerror: e => {
+    if (file === "logo-s") e.currentTarget.replaceWith(el("span." + cls, "水煙前線"));
+    else e.currentTarget.hidden = true;
+  },
+});
+
+// 手送りで追いついたときも、別の人の台詞だけが背景に浮かばないよう絵と一緒に出す。
+function panel(file, line) {
+  const image = still(file, "sv-panel-art");
+  const cell = el("div", [image]);
+  const showLine = () => { if (line) cell.append(el("span", line)); };
+  if (image.decode) image.decode().then(showLine, () => {});
+  else image.addEventListener("load", showLine, { once: true });
+  return cell;
+}
+
+// 本編のレベル制の例。手帳の縮小画像では読めない習得条件と技名を、予告の字幕と同じ大きさで出す。
+function skillsPreview(skills) {
+  return el("div.sv-skills", skills.map(({ at, name, effect, icon }) => el("div.sv-learn", [
+    still(icon, "sv-skill-icon"), el("span", at), el("b", name), el("small", effect),
+  ])));
+}
+
+function compose(cut) {
+  return el("div.sv-frame", { dataset: { cut: cut.id } }, [
+    still(cut.backdrop, "sv-film-bg"),
+    cut.panels && el("div.sv-panels", cut.panels.map((file, i) => panel(file, cut.lines?.[i]))),
+    cut.id === "encode" && el("div.sv-ensemble", ["adam", "naru", "ageha", "minto", "hajime"]
+      .map(id => still("chara/" + id + "-stand", "sv-cast-" + id))),
+    cut.scene && el("div.sv-showcase", [
+      el("div.sv-setting", [still(cut.scene[0], "sv-setting-art")]),
+      cut.id === "growth" && still("chara/naru-stand", "sv-teacher"),
+      cut.skills ? skillsPreview(cut.skills) : el("div.sv-closeup", [still(cut.scene[1], "sv-detail")]),
+    ]),
+    ...(cut.shots || []).map(file => still(file, "sv-print")),
+    cut.reply && el("div.sv-reaction", [still("img/ui/face_icons/new/face_hajime", "sv-reaction-face"), cut.reply]),
+  ]);
+}
+
+// 印刷済みの一枚を縮小して見せる。カード本体は戻った時も同じ絵柄・記録を保つ。
+function cardNotice(canvas, timed) {
+  const note = el("div.sv-card-notice");
+  if (canvas) {
+    const thumb = el("canvas", { width: 144, height: 144, "aria-hidden": "true" });
+    const ctx = thumb.getContext("2d");
+    if (ctx) {
+      ctx.drawImage(canvas, 0, 0, thumb.width, thumb.height);
+      note.append(thumb);
+    }
+    note.append(el("span", [el("b", "最後にクリア特典をゲット！"),
+      timed ? "クリアタイム入りの記念カードも！" : "撃破順入りの記念カードも！"]));
+  } else {
+    note.append(el("span", [el("b", "最後にクリア特典をゲット！"), timed ? "クリアタイムと撃破順も発表！" : "全員の撃破順も発表！"]));
+  }
+  return note;
+}
+
+export function trailer(done, sound, canvas, timed) {
+  let at = 0, nextFrame, cupReady = false;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  // タイトルから直接カードを開いたときも、対戦に必要なスタイルだけを読み込む。
+  withMinigameStyles("versus-cup", null, () => { cupReady = true; }, 12000)?.catch(() => {});
+  const visual = el("div.sv-film", { "aria-hidden": "true", onclick: () => {
+    forward.focus({ preventScroll: true });
+    forward.click();
+  } });
+  const copy = el("div.sv-caption", { "aria-live": "polite", "aria-atomic": "true" });
+  const track = el("div.sv-track", { "aria-hidden": "true" }, cuts.map(() => el("i")));
+  const counter = el("b.sv-page-number");
+  const notice = cardNotice(canvas, timed);
+  const player = el("section.sv-promo", { "aria-label": "水煙前線 -EN:CODE- 本編予告" });
+  const button = (cls, label, handler) => el("button.sv-" + cls, { type: "button", text: label,
+    onclick: () => { sound("cursor"); handler(); } });
+  const back = button("film-prev", "前へ", () => display(at - 1));
+  const forward = button("film-next", "次へ", () => display(at + 1));
+  const exit = button("film-skip", "とばす", reward);
+  const info = el("div.sv-film-info", [
+    el("div.sv-genre", [el("b", "無料ブラウザゲーム"), "シーシャバトルRPG"]),
+    el("strong", ["2027年初頭", el("small", "リリース予定")]),
+    el("div.sv-runtime", [
+      el("span", ["想定プレイ時間", el("b", "5時間")]),
+      el("span", ["登場キャラ", el("b", "30人以上")]),
+      el("span", ["制作期間", el("b", "11か月")]),
+    ]),
+  ]);
+  const pages = [
+    el("div.sv-film-top", [still("logo-s", "sv-film-logo"), el("span", "本編予告"), exit]), track, visual,
+    copy, notice, info, el("div.sv-film-nav", [back, counter, forward])];
+  player.append(...pages);
+
+  // 予告をとばしても特典は見逃さない。ここ以外に合言葉を載せない。
+  function reward() {
+    const word = el("b.sv-phrase", VS_PHRASE);
+    const copyWord = button("phrase-copy", "コピー", async () => {
+      try {
+        await navigator.clipboard.writeText(VS_PHRASE);
+        copyWord.textContent = "コピー済";
+      } catch {
+        if (!word.isConnected) return;
+        const range = document.createRange();
+        range.selectNodeContents(word);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        copyWord.textContent = "長押し";
+      }
+    });
+    const resume = button("film-prev", "戻る", () => {
+      player.replaceChildren(...pages);
+      forward.focus({ preventScroll: true });
+    });
+    const finish = button("film-next", "記念カードへ", done);
+    const rigName = VS_RIG_SKINS[0].name;
+    const ramune = RAMUNE[VS_RAMUNE.id];
+    const art = skin => el("span", { html: rigPreview(skin) });
+
+    function inspect(selected, trigger) {
+      sound("confirm");
+      const item = el("div.sv-showpiece", { "aria-live": "polite" });
+      const close = button("film-next", "閉じる", () => {
+        player.replaceChildren(prize);
+        trigger.focus({ preventScroll: true });
+      });
+      const choices = VS_RIG_SKINS.map(skin => button("finish", skin.finish, () => show(skin)));
+      function show(skin) {
+        if (item.dataset.finish === skin.finish) return;
+        item.dataset.finish = skin.finish;
+        item.replaceChildren(el("div", [
+          art(skin), el("strong", [el("small", "台スキン"), skin.name + "・" + skin.finish]),
+        ]));
+        choices.forEach((option, i) => option.setAttribute("aria-pressed", String(VS_RIG_SKINS[i] === skin)));
+      }
+      const view = el("div.sv-inspect", { role: "group", "aria-label": rigName + "の拡大表示" }, [
+        el("h2", "水煙VS クリア限定"), item,
+        el("div.sv-finishes", { role: "group", "aria-label": "色の切り替え" }, choices),
+        el("div.sv-film-nav", [close]),
+      ]);
+      view.onkeydown = event => {
+        event.stopPropagation();
+        if (event.repeat && ["Escape", "Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+          event.preventDefault();
+          return;
+        }
+        if (event.key === "ArrowLeft") choices[0].click();
+        if (event.key === "ArrowRight") choices[1].click();
+        if (event.key === "Escape") close.click();
+      };
+      show(selected);
+      player.replaceChildren(view);
+      close.focus({ preventScroll: true });
+    }
+
+    const prize = el("div.sv-gift", [
+      el("div.sv-gift-scene", [
+        still("world/shop-tonari", "sv-gift-shop"),
+        el("h2", [
+          el("small", ["水煙VS ", el("br"), "クリア限定"]),
+          el("strong", rigName),
+          el("span", ["台スキン", el("b", "白・黒 2色")]),
+        ]),
+        ...VS_RIG_SKINS.map(skin => el("button.sv-gift-rig", {
+          type: "button", "aria-label": skin.finish + "の台「" + skin.name + "」を拡大",
+          dataset: { finish: skin.finish },
+          onclick: e => inspect(skin, e.currentTarget),
+        }, [art(skin)])),
+        el("span.sv-magnify", "タップで拡大"),
+      ]),
+      el("div.sv-gift-extra", [
+        el("b", "＋"),
+        el("div.sv-ramune", [
+          el("img", { src: ramune.image, alt: "" }), ramune.name, el("small", "×" + VS_RAMUNE.count),
+        ]),
+        still("img/sprites/character_variants/new/pakki/chr_pakki_excited", "sv-gift-host"),
+      ]),
+      el("div.sv-ticket", [
+        el("small", "本編で使える合言葉"),
+        el("div", [word, copyWord]),
+      ]),
+      el("div.sv-gift-help", [
+        still("logo-s", "sv-gift-logo"),
+        el("p", ["本編で", el("b", "2章から解放"), "される", el("br"), "合言葉と引き換えに貰える！"]),
+      ]),
+      el("div.sv-film-nav", [resume, finish]),
+    ]);
+    player.replaceChildren(prize);
+    finish.focus({ preventScroll: true });
+  }
+
+  function opening() {
+    const rivals = ["naru", "adam", "minto"].map(id => RIVALS.find(r => r.id === id));
+    return cupPreview([{ id: "hajime", name: "はじめ" }, ...rivals], reduced.matches);
+  }
+  function display(index) {
+    if (index < 0) return;
+    if (index === cuts.length) return reward();
+    at = index;
+    const cut = cuts[at];
+    const frame = nextFrame?.dataset.cut === cut.id ? nextFrame : compose(cut);
+    frame.inert = true;
+    if (cut.id === "contest" && !frame.querySelector(".battle-vs")) {
+      frame.append(cupReady ? opening() : still("gameplay/first-contest", "sv-print"));
+    }
+    visual.replaceChildren(frame);
+    // 再生待ちを挟まず、次のページの絵だけを先読みする。
+    nextFrame = cuts[index + 1] && compose(cuts[index + 1]);
+    if (cupReady && nextFrame?.dataset.cut === "contest") nextFrame.append(opening());
+    notice.hidden = at !== 0;
+    info.hidden = cut.id !== "encode";
+    copy.dataset.cut = cut.id;
+    const title = el("h2", cut.title);
+    // 絵の部分は読み上げ対象外。見出しで技と習得条件を一緒に伝える。
+    if (cut.skills) {
+      const examples = cut.skills.map(skill => skill.at + "で" + skill.name);
+      title.setAttribute("aria-label", [cut.title, ...examples].join("　"));
+    }
+    copy.replaceChildren(el("p", cut.lead), title);
+    if (!at && document.activeElement === back) forward.focus({ preventScroll: true });
+    back.disabled = at === 0;
+    forward.textContent = at === cuts.length - 1 ? "クリア特典へ" : "次へ";
+    counter.textContent = (at + 1) + " / " + cuts.length;
+    [...track.children].forEach((item, i) => item.classList.toggle("seen", i <= at));
+  }
+  player.onkeydown = event => {
+    if (event.repeat && ["Escape", "Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+      event.preventDefault();
+      return;
+    }
+    const gift = player.querySelector(".sv-gift");
+    if (gift) {
+      if (event.key === "ArrowLeft") gift.querySelector(".sv-film-prev").click();
+      if (event.key === "Escape" || event.key === "ArrowRight") gift.querySelector(".sv-film-next").click();
+      return;
+    }
+    if (event.key === "Escape") exit.click();
+    if (event.key === "ArrowLeft") back.click();
+    if (event.key === "ArrowRight") forward.click();
+  };
+  display(0);
+  return player;
+}

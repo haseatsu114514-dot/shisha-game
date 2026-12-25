@@ -23,8 +23,8 @@ const SHOPS = {
   ayatori: "ch3_enmaku", steve: "ch3_steve", volk: "ch3_volk",
   master_hookah: "ch4_dubai_longlong",
 };
-// 東京の店は看板の和名。シェイクは店章を付けず、9000には研究室の紋を付ける。
-const LABELS = { volk: "鉄の煙", sheikh: "無所属", shisha_9000: "SMOKE LAB" };
+// 東京の店は看板の和名。シェイクは店章を付けず、博士と9000には共通の研究室の紋を付ける。
+const LABELS = { volk: "鉄の煙", sheikh: "無所属", dr_charcoal: "SMOKE LAB", shisha_9000: "SMOKE LAB" };
 
 // VS の顔合わせ用。原画の幅を100とした [頭の中心X, 中心Y, 頭頂〜顎の高さ]。
 // 帽子・髪飾り・ひげは高さに含めない。縦長のみんとも Y は幅基準で測る。
@@ -48,14 +48,13 @@ const SEAMS = [
 ];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
-function fighter(id, tint) {
+function fighter(id, tint, name = id === "master_hookah" ? "王 煙楼" : realName(id)) {
   const art = graphicIntro(id, "vertical-poster");
   const crest = characterCrest(id);
   const shop = SHOPS[id];
-  const name = id === "master_hookah" ? "王 煙楼" : realName(id);
   const label = LABELS[id] || STORE_LOGOS[shop]?.name;
   const emblem = shop ? storeLogo(shop, { width: 74, height: 56, mapPin: true })
-    : id === "shisha_9000" && el("i.vs-insignia", { text: "SL" });
+    : label === "SMOKE LAB" && el("i.vs-insignia", { text: "SL" });
   const affiliation = label && el("div.vs-affiliation", [
     emblem ? el("span.vs-shield", { "aria-hidden": "true" }, [emblem]) : null,
     el("span.vs-shop", { text: label }),
@@ -170,6 +169,48 @@ function overture(cast, title) {
   ]);
 }
 
+const reveal = 800, gate = 3900, impact = 5800;
+
+// 表示と試合の進行を分離。予告では同じ顔合わせを使い、入力や音声・セーブを扱わない。
+function versusStage(cast, mode, intro, duration) {
+  const still = mode === "still";
+  const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
+  const node = el("div.entrance.battle-vs", {
+    // 個人紋が揃わない対戦は、これまで通り中央に共通紋を一つだけ出す。
+    dataset: { mode, count: cast.length, emblems: cast.every(p => p.crest) ? "players" : "common" },
+    tabindex: "-1",
+    style: {
+      "--reveal": `${reveal}ms`, "--gate": `${gate}ms`, "--impact": `${impact}ms`, "--exit": `${duration - 400}ms`,
+    },
+  }, [
+    ...cast.map(p => p.panel), canvas,
+    el("div.vs-mark", [
+      el("div.vs-emblem", { "aria-hidden": "true" }, [
+        el("img.vs-scrolls", { src: SCROLLS, alt: "", onerror: e => e.currentTarget.remove() }),
+        el("img.vs-medallion", { src: MEDALLION, alt: "", onerror: e => e.currentTarget.remove() }),
+      ]),
+      el("div.vs-type", [
+        el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
+      ]),
+    ]),
+    !still && el("div.vs-call", { text: "対戦開始" }),
+    intro,
+    !still && el("div.vs-cross", { "aria-hidden": "true" }),
+  ]);
+  return { node, canvas };
+}
+
+export function cupPreview(players, still) {
+  const cast = players.map(({ id, name }, i) => fighter(id, CUP_COLORS[i], name));
+  const { node, canvas } = versusStage(cast, still ? "still" : "full", still ? null : overture(cast), 8000);
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    discharge(ctx, true, CUP_COLORS);
+  }
+  return node;
+}
+
 export const playDuel = (rival, canStart) => playBattleVersus(["hajime", rival], null, null, canStart);
 
 // 本編のなる戦と地図の一台勝負。保存済みの勝敗だけを読み、引き分け・提供失敗では従来の講評へ。
@@ -198,7 +239,6 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const duel = ids.length === 2 ? ids : null;
   // 大会曲の150 BPMを基準にした演出。一対一も同じ8秒で、立ち絵は5.8秒に合わせる。
   const title = chapter && tournamentTitle(chapter);
-  const reveal = 800, gate = 3900, impact = 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : 8000;
   const colors = four ? CUP_COLORS : DUEL_COLORS;
@@ -209,29 +249,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel });
-  const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
-  const node = el("div.entrance.battle-vs", {
-    // 個人紋が揃わない対戦は、これまで通り中央に共通紋を一つだけ出す。
-    dataset: { mode, count: ids.length, emblems: cast.every(p => p.crest) ? "players" : "common" },
-    tabindex: "-1",
-    style: {
-      "--reveal": `${reveal}ms`, "--gate": `${gate}ms`, "--impact": `${impact}ms`, "--exit": `${duration - 400}ms`,
-    },
-  }, [
-    ...cast.map(p => p.panel), canvas,
-    el("div.vs-mark", [
-      el("div.vs-emblem", { "aria-hidden": "true" }, [
-        el("img.vs-scrolls", { src: SCROLLS, alt: "", onerror: e => e.currentTarget.remove() }),
-        el("img.vs-medallion", { src: MEDALLION, alt: "", onerror: e => e.currentTarget.remove() }),
-      ]),
-      el("div.vs-type", [
-        el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
-      ]),
-    ]),
-    !still && el("div.vs-call", { text: "対戦開始" }),
-    intro,
-    !still && el("div.vs-cross", { "aria-hidden": "true" }),
-  ]);
+  const { node, canvas } = versusStage(cast, mode, intro, duration);
   const events = new AbortController();
   const timers = [];
   let resize, removal;

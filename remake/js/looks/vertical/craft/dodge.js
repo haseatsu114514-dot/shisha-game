@@ -64,12 +64,13 @@ function lights(pic, stage) {
 }
 
 // 盤と入力要素は作り直さずに配置（標準／左右反転）だけを変える。本編の設定・セーブからは独立。
-function padLayouts(ctrl) {
+function padLayouts(ctrl, persist) {
   const buttons = PAD_LAYOUTS.map(([id, text]) => el("button", {
     type: "button", text, dataset: { layout: id },
     onclick() {
       if (ctrl.querySelector(".dodge-pad.held")) return;
       select(id);
+      if (!persist) return;
       try { localStorage.setItem(PAD_LAYOUT_KEY, id); } catch { /* 保存不可でもこの一台では使える */ }
     },
   }));
@@ -80,7 +81,9 @@ function padLayouts(ctrl) {
     }
   }
   let saved;
-  try { saved = localStorage.getItem(PAD_LAYOUT_KEY); } catch { /* 初期配置を使う */ }
+  if (persist) {
+    try { saved = localStorage.getItem(PAD_LAYOUT_KEY); } catch { /* 初期配置を使う */ }
+  }
   select(saved);
   ctrl.append(el("div.vtc-dodge-layouts", { role: "group", "aria-label": "操作パッドの配置" }, buttons));
 }
@@ -111,17 +114,24 @@ export const dodgeView = {
     ...lines.map(say => ({ say, target: GUIDE_SPOTS.find(([word]) => say.includes(word))?.[1] ?? "field" })),
     ...extras.map(line => ({ target: "controls", ...line })),
   ],
-  create() {
+  create({ cs }) {
     const outcome = el("strong.vtc-dodge-outcome", { hidden: true });
     const sky = dial();
     const mind = el("b"), hits = el("b");
-    const time = el("div", [el("small", "残り時間")]);
-    const status = el("div.vtc-dodge-status", [
+    const versus = cs?.practiceKind === "versus";
+    const time = el(versus ? "div.sv-steam-clock" : "div", [el("small", versus ? "蒸らし" : "残り時間")]);
+    const left = versus ? el("b") : null;
+    const status = el("div.vtc-dodge-status", versus ? [
+      el("div.sv-dodge-face", [el("small", "心境"), mind]),
+      el("div.sv-dodge-time", [el("small", "雑念回避"), left, el("span", "秒")]),
+      el("div.sv-dodge-hits", [el("small", "被弾"), hits, el("span", "回")]),
+      time,
+    ] : [
       el("div", [el("small", "心境"), mind]), time, el("div", [el("small", "被弾"), hits]),
     ]);
     const pic = el("div.vtc-dodge-arena", [outcome, status]);
     const ctrl = el("div.vtc-dodge-input");
-    padLayouts(ctrl);
+    padLayouts(ctrl, cs?.practiceKind !== "versus");
     const spots = { field: pic, controls: ctrl };
     let resize, source, board, sourceBench;
     const restores = [], icons = [];
@@ -204,7 +214,12 @@ export const dodgeView = {
           const level = board.dataset.mental;
           setData(mind, "level", level);
           setText(mind, MIND_LABELS[level] ?? "");
-          setText(hits, (cs?.steamLive?.hits ?? cs?.steam?.hits ?? 0) + " 回");
+          const count = cs?.steamLive?.hits ?? cs?.steam?.hits ?? 0;
+          setText(hits, versus ? String(count) : count + " 回");
+          if (versus) {
+            setData(status, "level", level);
+            setText(left, String(direct?.dodgeSecondsLeft ?? 0).padStart(2, "0"));
+          }
         }
       },
       leave() {

@@ -1,0 +1,252 @@
+/* 日常と共通の縦画面。外側は本編や作業台に入力を渡さないための透明なモーダル。 */
+.vs-story {
+  position: fixed;
+  inset: 0;
+  width: var(--vt-width);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.vs-story::backdrop { background: #000; }
+.vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
+.vs-story .vs-christmas { object-position: center 24%; }
+/* 全画面の解除などで、表示中のページが組版時より狭くなっても読めるようにする。 */
+.vs-story-lines .vt-text { white-space: pre-line; }
+.vs-story .vt-actor {
+  left: 50%;
+  transform: translateX(var(--axis, -50%)) scale(1.03);
+}
+/* 冒頭はすぐ見せ、話者が交代するときだけ二人を同じフレームで入れ替える。 */
+@starting-style {
+  .vs-story .vt-actor.leave + .vt-actor { opacity: 0; }
+}
+.vs-story .vt-actor[data-id="pakki"] {
+  bottom: calc(9 * var(--u));
+  height: min(calc((100% - 16 * var(--u)) / .8225), calc(49 * var(--u)));
+}
+.vs-story .vt-actor.vs-regular {
+  /* 常連の素材は肩まで。胸元を台詞の枠に合わせ、店主より大きく迫らないようにする。 */
+  bottom: calc(10.6 * var(--u));
+  height: min(calc(100% - 20 * var(--u)), calc(31 * var(--u)));
+  transition-property: opacity;
+}
+.vs-story .vt-actor.vs-regular.hush:not(.leave) { opacity: .86; }
+.vs-story .vt-chips {
+  /* 小さい画面でも上下の余白を使い、パッドの位置を保ったままタップしやすくする。 */
+  --chip-h: max(calc(4.3 * var(--u)), min(44px, calc(var(--chips-h) - 8px)));
+  --chip-pad-top: calc((var(--chips-h) - var(--chip-h)) / 2);
+}
+.vs-story .vt-chip {
+  font-size: max(12px, calc(1.1 * var(--u)));
+  letter-spacing: 0;
+}
+/* 小さな画面では台詞欄とパッドの間だけをタップ範囲に足す。 */
+.vs-story .vt-chips .vt-chip::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: min(44px, calc(var(--chips-h) + 2px));
+  transform: translateY(calc(-50% + 1px));
+}
+.vs-story-reply:not(:empty) {
+  margin-top: .35em;
+  font-size: calc(1.86 * var(--u));
+  font-weight: 700;
+  text-wrap: balance;
+}
+.vs-story-reply b { color: var(--gold-hi); margin-right: .7em; }
+/* 会話中に開く手帳。短い画面では左右の余白も使い、話者の顔と台詞を一緒に見せる。 */
+.vs-story .vt-sheet {
+  --available: calc(var(--sv-height) - env(safe-area-inset-top) - var(--safe-b));
+  --edge: clamp(9px, 1.6 * var(--u), 18px);
+  position: fixed;
+  inset: env(safe-area-inset-top) 0 calc(100dvh - var(--sv-height) + var(--safe-b));
+  width: min(93vw, max(302px, 36 * var(--u)));
+  max-width: none;
+  max-height: min(calc(74 * var(--u)), calc(var(--available) - 2 * var(--edge)));
+  padding: 0;
+  color: var(--vt-plum);
+  font: 700 max(15px, calc(1.6 * var(--u)))/1.5 var(--font);
+  background: linear-gradient(115deg, transparent 72%, #854be809 72.1% 78%, transparent 78.1%),
+    linear-gradient(var(--vt-paper), #f6f0ff);
+  border: 2px solid var(--vt-plum);
+  border-radius: 0;
+  box-shadow: 0 0 0 2px var(--vt-paper), 0 6px var(--vt-plum), 0 12px 22px #13072766;
+}
+/* 短いログと速度設定は台詞欄に重ね、背景の立ち絵の目元を空ける。 */
+.vs-story .vt-sheet:has(.vs-log-line:last-child:nth-child(-n+2)) {
+  margin-bottom: clamp(var(--edge), (var(--available) - 400px) * .48, var(--available) * .24);
+}
+.vs-story .vt-sheet:has(.vs-sample) {
+  margin-bottom: clamp(var(--edge), (var(--available) - 450px) * .52, var(--available) * .24);
+}
+.vs-story .vt-sheet::backdrop { background: linear-gradient(#15062233 24%, #11051cc9 86%); }
+.vs-story .vt-sheet header {
+  flex: none;
+  gap: .44em;
+  padding: 3px var(--edge);
+  color: white;
+  background: var(--vt-bar);
+  border-bottom: 3px solid var(--vt-gold);
+  font: 900 max(18px, 2 * var(--u))/1.4 var(--font);
+  letter-spacing: .05em;
+}
+.vs-story .vt-sheet .vt-ic { display: block; width: 1.2em; height: 1.2em; }
+.vs-story .vt-sheet header > i { color: var(--vt-gold); }
+.vs-story .vt-sheet[data-earlier] header span::after {
+  content: "↑ 上に続く";
+  margin-left: .6em;
+  font: 700 12px/1 var(--font);
+  letter-spacing: 0;
+  color: var(--vt-gold);
+  white-space: nowrap;
+}
+.vs-story .vt-sheet header button {
+  display: flex;
+  align-items: center;
+  gap: .24em;
+  padding-inline: .88em;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  font: 900 14px/1 var(--font);
+  background: var(--vt-paper);
+  color: var(--vt-plum);
+  clip-path: var(--vt-cut);
+}
+.vs-story .vt-sheet button:active { transform: scale(.97); }
+.vs-story .vt-sheet button:focus-visible { outline: 2px solid var(--vt-violet); outline-offset: -5px; }
+.vs-story .vt-rows {
+  padding: var(--edge);
+  scrollbar-width: thin;
+  scrollbar-color: var(--vt-violet) transparent;
+  overscroll-behavior: contain;
+}
+.vs-story .vt-rows::-webkit-scrollbar { display: block; width: 5px; }
+.vs-story .vt-rows::-webkit-scrollbar-thumb { background: var(--vt-violet); }
+.vs-story .vt-rows:focus-visible { outline: 2px solid #6032b533; outline-offset: -2px; }
+.vs-story .vs-log-line {
+  --face: clamp(42px, 5.1 * var(--u), 58px);
+  position: relative;
+  padding-left: calc(var(--face) + .65em);
+  min-height: var(--face);
+  margin: 0;
+  text-wrap: pretty;
+}
+.vs-story .vs-log-line + p { margin-top: .45em; padding-top: .45em; border-top: 1px solid #d7c5ed; }
+.vs-story .vs-log-face {
+  position: absolute;
+  left: 0;
+  width: var(--face);
+  aspect-ratio: 1;
+  background: var(--vt-grain), color-mix(in srgb, var(--speaker) 66%, white);
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px var(--vt-plum), 0 2px var(--vt-plum);
+  border-radius: 50%;
+  overflow: hidden;
+}
+.vs-story .vs-log-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.vs-story .vs-log-line b {
+  display: block;
+  width: fit-content;
+  font-weight: 900;
+  line-height: 1.35;
+  margin-bottom: .13em;
+  padding-inline: .12em .4em;
+  background: linear-gradient(transparent 57%, var(--speaker) 57% 90%, transparent 90%);
+}
+.vs-story .vt-sheet .vs-sample {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: .55em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.vs-sample b {
+  display: grid;
+  justify-items: center;
+  gap: .12em;
+  margin-right: .75em;
+  padding-right: .75em;
+  border-right: 1px solid #c7b3e6;
+  font: 900 12px/1.3 var(--font);
+  color: var(--vt-violet);
+}
+.vs-speed-setting + .vs-speed-setting { margin-top: .65em; }
+.vs-speed-setting b { display: flex; align-items: center; gap: .4em; font-weight: 900; }
+.vs-speed-setting i { color: var(--vt-violet); }
+.vs-speeds { margin-top: .36em; display: flex; gap: .28em; }
+.vs-story .vt-sheet .vs-speeds .vt-chip {
+  min-height: 46px;
+  max-width: none;
+  /* 連続で試したときもチェックと選択色は同じ瞬間に切り替える。 */
+  transition-property: translate, scale;
+  font: 900 max(14px, 1.45 * var(--u))/1.2 var(--font);
+  background: #e8ddff;
+  border: 0;
+  border-radius: 0;
+  color: var(--vt-plum);
+  clip-path: var(--vt-cut);
+}
+.vs-story .vt-sheet .vs-speeds [aria-pressed="true"] { background: var(--vt-gold); }
+@media (max-height: 500px) {
+  .vs-story .vt-sheet:has(.vs-sample) .vt-rows { padding-block: 6px; }
+  .vs-story .vt-sheet .vs-sample { margin-bottom: .22em; }
+  .vs-speed-setting + .vs-speed-setting { margin-top: .35em; }
+  .vs-story .vt-sheet .vs-speeds .vt-chip { min-height: 44px; }
+}
+.vs-speeds .vt-chip[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  background: var(--vt-plum);
+  clip-path: polygon(0 38%, 18% 20%, 41% 43%, 83% 0, 100% 18%, 41% 81%);
+}
+
+/* 投票。EDENだけ縦長の背景なので、会話と同じように左右の余白を埋める。 */
+.versus [data-test="rival-ballots"]:has([data-contestant="adam"]) { --venue-size: cover; }
+
+/* 博士戦は二人の名前に上段を使い、得票数はゲージの隣へ。 */
+.versus .ballot-lanes:has([data-contestant="dr_charcoal"]) .ballot-lane {
+  grid-template-columns: var(--face) minmax(0, 1fr) auto;
+  gap: calc(.3 * var(--u)) calc(.7 * var(--u));
+}
+.versus .ballot-lanes:has([data-contestant="dr_charcoal"]) .ballot-contestant-name {
+  grid-column: 2 / -1;
+  padding-right: 0;
+}
+.versus .ballot-lanes:has([data-contestant="dr_charcoal"]) .ballot-score {
+  grid-area: 2 / 3;
+  align-self: center;
+}
+.versus .ballot-lanes:has([data-contestant="dr_charcoal"]) .ballot-gauge { align-self: center; }
+
+/* 顔札の丸い枠を拡大せず、本編の中継と同じ立ち絵を店内に直接重ねる。 */
+.versus [data-test="rival-ballots"] .ballot-hero .ts-bust { padding: 0; }
+.versus [data-test="rival-ballots"] .ts-bust:not(.fallback) img {
+  position: absolute;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.versus [data-test="rival-ballots"] .ballot-hero:has(.ts-bust)::after {
+  background: linear-gradient(0deg, #120c1d, #120c1dbd 17%, transparent 43%);
+}

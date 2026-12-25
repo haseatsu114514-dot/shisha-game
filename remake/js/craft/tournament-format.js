@@ -18,7 +18,8 @@ export function applyTournamentFormat(cs, chapter = cs.chapter) {
 
 export const tournamentFormat = cs => cs?.tournamentFormat ?? null;
 export const careRounds = cs => tournamentFormat(cs)?.rounds ?? 2;
-export const bowlCapacity = (cs, fallback) => tournamentFormat(cs)?.grams ?? fallback;
+// 水煙VSはどの器も12g。大会専用の葉の耐久補正・調整回数は使わない。
+export const bowlCapacity = (cs, fallback) => cs?.practiceKind === "versus" ? 12 : tournamentFormat(cs)?.grams ?? fallback;
 export function elapsedMinutes(cs, round) {
   const format = tournamentFormat(cs);
   return format ? Math.round(format.minutes * Math.min(format.rounds, Math.max(0, round)) / format.rounds) : 15 * round;

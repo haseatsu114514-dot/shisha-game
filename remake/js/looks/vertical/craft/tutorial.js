@@ -204,7 +204,7 @@ export function createSpotlight({ face, pick, onClose, onStep }) {
     example.replaceChildren(...(step?.image ? [el("img", step.image)] : []));
     dots.replaceChildren(...steps.map((_, n) => el(`i${n === index ? ".on" : n < index ? ".done" : ""}`)));
     next.hidden = last;
-    go.hidden = !last;
+    go.hidden = !last && !step?.skippable;
     go.textContent = step?.startLabel || "やってみる";
     root.dataset.index = String(index + 1);
     root.dataset.count = String(steps.length);
@@ -248,8 +248,12 @@ export function createSpotlight({ face, pick, onClose, onStep }) {
     root,
     get showing() { return !root.hidden; },
     /** 段を出す。同じ説明（nextKey）が開いたままなら、今の段のまま置き直すだけ。 */
-    open(nextKey, nextSteps) {
+    open(nextKey, nextSteps, speaker = null) {
       if (!root.hidden && nextKey === key) { place(); return; }
+      if (speaker) {
+        if (face) coach.querySelector("img").src = speaker.face;
+        root.setAttribute("aria-label", `${speaker.name}の説明`);
+      }
       key = nextKey; steps = nextSteps; placed = ""; fitted = ""; fittedLine = "";
       const first = root.hidden;
       root.hidden = false;

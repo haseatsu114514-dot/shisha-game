@@ -34,7 +34,7 @@ export const COLD_OUT = 0.06;
 const mixEntries = mix => Object.entries(mix ?? {}).filter(([, g]) => Number.isFinite(g) && g > 0);
 
 // 道具を持ち込む制作。店番・固定教材の熱の進み方はそれぞれの遊びに任せる。
-export const usesCraftEquipment = cs => ["tournament", "rehearsal", "practice"].includes(cs?.mode);
+export const usesCraftEquipment = cs => cs?.practiceKind === "versus" || ["tournament", "rehearsal", "practice"].includes(cs?.mode);
 
 export const heatPreference = t => Number.isFinite(t) && t > 0 && t <= .95 ? "低温" : t >= 1.15 ? "高温" : "中温";
 
