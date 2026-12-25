@@ -12,8 +12,9 @@ P = json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))
 
 
 def ref(name):
-    if name == "hajime":
-        im = Image.open(ROOT / "assets/sprites/character_variants/new/hajime/chr_hajime_normal.png").convert("RGBA")
+    if name != "hookah":  # 立ち絵。"minto" は通常の顔、"tsumugi_yandere" のように表情も選べる
+        who, _, face = name.partition("_")
+        im = Image.open(ROOT / f"assets/sprites/character_variants/new/{who}/chr_{who}_{face or 'normal'}.png").convert("RGBA")
         base = Image.new("RGBA", im.size, "white"); base.alpha_composite(im); im = base
     else:  # タイトル背景に写っている、採用済みの一台
         im = Image.open(ROOT / "remake/img/backgrounds/bg_title.webp").resize((1600, 900)).crop((880, 30, 1540, 840))

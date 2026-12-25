@@ -45,5 +45,21 @@
    "hajime"
   ],
   "prompt": "The young man in the reference image (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall, kneeling upright in formal Japanese seiza, seen from the front: knees together, both hands placed flat on his thighs, back straight, head slightly lowered, blank face, several drops of cold sweat. His smartphone lies on the floor in front of his knees. Above him float exactly eight chat bubbles arranged in two loose rows of four, all pointing down at him. The first bubble at the top left contains one red heart. Each of the other seven bubbles contains one red manga anger mark (the cross-shaped popping vein symbol). Nothing else is in the bubbles. The heart and the anger marks are the only red."
+ },
+ "lineup": {
+  "refs": [
+   "samechan_smile",
+   "rio_smug",
+   "ageha_smile",
+   "tsumugi_yandere",
+   "kumicho_serious"
+  ],
+  "prompt": "A formal commemorative group photo of exactly five people, standing close together, waist-up, all facing us, each one clearly recognisable from the five reference images. Back row, left to right: (reference 2) the languid woman with long wavy black hair, open white shirt over a black top, a knowing half-smile with eyes closed; (reference 5) in the exact centre and tallest, the stern middle-aged man with swept-back greying hair, sunglasses, moustache, pale double-breasted suit and tie, arms folded; (reference 3) the cheerful girl with big wavy twin tails held by two small bear ornaments, leopard-print jacket, laughing and making a peace sign. Front row: left, (reference 1) the girl in a shark hood with dorsal fin, laughing, a shark hand puppet with a little crown on her right hand; right, (reference 4) the short girl with bobbed dark hair and a cardigan, hugging a cracked tablet, staring straight at us with empty dark eyes and no expression. The comedy is that the stern man stands in the middle as if it were perfectly normal. Clear white gaps between the figures. Red only on the man's tie, the front-right girl's cardigan and the inside of the shark puppet's mouth. Modest clothing, simple flat shapes."
+ },
+ "torishirabe": {
+  "refs": [
+   "hajime"
+  ],
+  "prompt": "A police interrogation scene from an old television drama. The young man of the reference image (black cap with a small smoke mark, messy black hair, black zip hoodie) sits behind a plain small desk, facing us, shoulders hunched, hands on his knees, sweating, eyes looking away to the side. On the desk: a bent-neck desk lamp with a red shade, its light aimed at his face, and in front of him a large steaming bowl of katsudon (sliced breaded pork cutlet with egg on rice) with chopsticks laid across it. In the foreground on the desk, a neat row of exactly eight small red paper hearts, lined up like evidence. Red only on the lampshade and the eight hearts."
  }
 }
