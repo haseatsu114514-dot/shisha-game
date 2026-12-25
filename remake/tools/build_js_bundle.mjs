@@ -67,18 +67,18 @@ const options = {
 // esbuild shares startup code with later chapters by extracting small files. Ship the
 // startup tree in one request. Later imports re-export its live bindings (including
 // mutable game state) from main.js, so opening a chapter never starts a second game.
-async function packInitial(dir, outputs, initial) {
-  const entry = path.relative(REMAKE, path.join(dir, "main.js"));
-  const exports = ['export * from "./main.js";'];
+async function packInitial(dir, outputs, initial, name, required) {
+  const entry = path.relative(REMAKE, path.join(dir, name));
+  const exports = [`export * from "./${name}";`];
   const facades = new Map();
   let id = 0;
   for (const file of initial) {
     if (file === entry) continue;
-    const names = outputs[file].exports.map(name => ({ name, alias: `shared${id++}` }));
-    const fromChunk = names.map(({ name, alias }) => `${name} as ${alias}`);
-    const fromEntry = names.map(({ name, alias }) => `${alias} as ${name}`);
+    const names = outputs[file].exports.map(original => ({ original, alias: `shared${id++}` }));
+    const fromChunk = names.map(({ original, alias }) => `${original} as ${alias}`);
+    const fromEntry = names.map(({ original, alias }) => `${alias} as ${original}`);
     exports.push(`export { ${fromChunk.join(",")} } from "./${path.basename(file)}";`);
-    facades.set(file, `export { ${fromEntry.join(",")} } from "./main.js";\n`);
+    facades.set(file, `export { ${fromEntry.join(",")} } from "./${name}";\n`);
   }
   const packed = await esbuild.build({
     ...options, entryPoints: [], splitting: false, write: false, metafile: true,
@@ -89,11 +89,11 @@ async function packInitial(dir, outputs, initial) {
   });
   const [output] = packed.outputFiles;
   const meta = Object.values(packed.metafile.outputs)[0];
-  if (packed.warnings.length || !meta.exports.includes("boot") || meta.imports.some(dep =>
+  if (packed.warnings.length || !meta.exports.includes(required) || meta.imports.some(dep =>
     dep.kind !== "dynamic-import" || !fs.existsSync(path.join(dir, dep.path)))) {
-    throw new Error("起動バンドルの export または遅延チャンクへの参照が不正です");
+    throw new Error(`${name} の export または遅延チャンクへの参照が不正です`);
   }
-  fs.writeFileSync(path.join(dir, "main.js"), output.contents);
+  fs.writeFileSync(path.join(dir, name), output.contents);
   for (const [file, code] of facades) fs.writeFileSync(path.resolve(REMAKE, file), code);
 
   // Inline the re-export in its static callers, otherwise entering a chapter
@@ -114,11 +114,8 @@ async function packInitial(dir, outputs, initial) {
   if (linked.warnings.length) throw new Error("遅延チャンクの結合時に警告が出ました");
 }
 
-async function buildTo(dir) {
-  fs.rmSync(dir, { recursive: true, force: true });
-  fs.mkdirSync(dir, { recursive: true });
-  const result = await esbuild.build({ ...options, outdir: dir, metafile: true });
-  const outputs = result.metafile.outputs;
+// 入口と、そこから静的に読むチャンクを1本にまとめる。動的 import の先は必要になるまで取らない。
+async function packEntry(dir, outputs, name, required) {
   const initial = new Set();
   function visit(file) {
     if (initial.has(file)) return;
@@ -127,8 +124,16 @@ async function buildTo(dir) {
       if (dependency.kind !== "dynamic-import") visit(dependency.path);
     }
   }
-  visit(path.relative(REMAKE, path.join(dir, "main.js")));
-  await packInitial(dir, outputs, initial);
+  visit(path.relative(REMAKE, path.join(dir, name)));
+  await packInitial(dir, outputs, initial, name, required);
+  return initial;
+}
+
+async function buildTo(dir) {
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const result = await esbuild.build({ ...options, outdir: dir, metafile: true });
+  const initial = await packEntry(dir, result.metafile.outputs, "main.js", "boot");
   // #5193 縦画面の制作試遊。共通の採点・温度系を個別に取得しないよう試遊分だけ別にまとめる。
   // 本編のエントリーとチャンク、起動時の依存は変えない。
   const trial = await esbuild.build({
@@ -136,12 +141,14 @@ async function buildTo(dir) {
     outfile: path.join(dir, "astra.js"),
   });
   if (trial.warnings.length) throw new Error("制作試遊のビルド時に警告が出ました");
-  // 水煙VSの選択画面を先に出し、重い作業台と審査の依存はまとめて裏で読む。
+  // 水煙VSの選択画面を先に出し、重い作業台と審査の依存は1本にまとめて裏で読む。
+  // 対戦では開かない本編の章・ミニゲーム・店番は、本編と同じように別のチャンクへ分ける（1本だと圧縮後で2倍以上になる・#6113）。
   const versus = await esbuild.build({
-    ...options, entryPoints: [path.join(REMAKE, "js/versus/game.js")], splitting: false,
-    outfile: path.join(dir, "versus.js"),
+    ...options, entryPoints: { versus: path.join(REMAKE, "js/versus/game.js") },
+    outdir: dir, chunkNames: "vs-[hash]", metafile: true,
   });
   if (versus.warnings.length) throw new Error("水煙VSのビルド時に警告が出ました");
+  await packEntry(dir, versus.metafile.outputs, "versus.js", "fight");
   return { files: fs.readdirSync(dir), result, initial };
 }
 
