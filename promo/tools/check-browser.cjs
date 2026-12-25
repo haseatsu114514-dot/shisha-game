@@ -169,7 +169,7 @@ const sizes = [
       assert.equal(await page.locator("#illustrations").evaluate((details) => details.open), true);
       await page.locator(".illustrated-shelf .shot").first().click();
       await dialog.locator("img").evaluate((img) => img.decode());
-      assert.match(await dialog.locator(".lightbox-count").textContent(), /^1 \/ 12$/);
+      assert.match(await dialog.locator(".lightbox-count").textContent(), /^1 \/ 11$/);
       await dialog.locator(".lightbox-close").click();
 
       const hero = await page.locator(".hero .kv.is-on").evaluate((img) => img.currentSrc.split("/").pop());
