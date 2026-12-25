@@ -93,7 +93,7 @@
   clip-path: polygon(2cqw 0,100% 0,calc(100% - 2cqw) 100%,0 100%);
 }
 .sv-ballots .ballot-name::after { display: none; }
-/* 常連の札は「常連A（フルーツ隊長）」まで入る大きさに、名前のある人よりひと回り小さくする。 */
+/* 常連の札は「常連A（ひとり応援団）」まで入る大きさに、名前のある人よりひと回り小さくする。 */
 .sv-ballots[data-seat="regular"] .ballot-name b { font-size: 4.5cqw; }
 .sv-ballots[data-seat="regular"] .ballot-name small { padding-inline: 3.6cqw 2.6cqw; }
 .sv-ballots .ballot-comment.pending .ballot-glass { display: block; visibility: hidden; }
