@@ -1566,7 +1566,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   line-height: 1.15;
   pointer-events: none;
 }
-.vtc[data-step="dodge"]:has(.vtc-rank-light[data-grade^="SS"]) .vtc-dodge-status {
+.vtc[data-step="dodge"].vtc-rank-ss .vtc-dodge-status {
   background: linear-gradient(transparent, #100f27b8 22% 85%, #100f2733);
   text-shadow: 0 1px 3px #090719;
 }
@@ -1727,7 +1727,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   border-radius: 50%;
   border: 1.6px solid #fff4cdab;
 }
-.vtc[data-step="dodge"]:has(.dodge-precision[aria-pressed="true"]) .dodge-heart::before {
+.vtc[data-step="dodge"].vtc-dodge-precision .dodge-heart::before {
   outline: 2px solid #89efda;
   outline-offset: 5px;
 }
@@ -1807,18 +1807,18 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   --offset: calc(.7 * var(--u));
 }
 /* 2つの時は親指を斜めに動かせるよう、精密を内側へ寄せる。 */
-.vtc-dodge-input:has(.dodge-slash[data-locked="true"]) {
+.vtc-dodge-input.dodge-slash-locked {
   --diameter: calc(10.5 * var(--u));
   --spread: calc(4.85 * var(--u));
   --offset: var(--side);
 }
-.vtc-dodge-input:has(.dodge-slash[data-locked="true"]) .dodge-precision {
+.vtc-dodge-input.dodge-slash-locked .dodge-precision {
   --offset: calc(8 * var(--u));
 }
 /* 反転しても上の配置切替と下の画面端の両方に余白を残す。 */
 @container vtshell (min-aspect-ratio: 39 / 71) {
   .vtc-dodge-input { --diameter: calc(9.5 * var(--u)); --spread: calc(5.05 * var(--u)); }
-  .vtc-dodge-input:has(.dodge-slash[data-locked="true"]) { --spread: calc(4.55 * var(--u)); }
+  .vtc-dodge-input.dodge-slash-locked { --spread: calc(4.55 * var(--u)); }
 }
 .vtc-dodge-layouts {
   position: absolute;
@@ -1928,7 +1928,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-dodge-input .dodge-action:active:not(:disabled) { filter: brightness(1.35); }
 .vtc-dodge-input[data-layout="mirror"] .dodge-pad { right: var(--side); left: auto; }
 .vtc-dodge-input[data-layout="mirror"] .dodge-action { left: var(--offset); right: auto; }
-.vtc-dodge-input .slash-control:has([data-locked="true"]) { display: none; }
+.vtc-dodge-input .slash-control.dodge-slash-locked { display: none; }
 .vtc-dodge-input .dodge-action .refresh-emblem { display: none; }
 .vtc-dodge-input .dodge-action:disabled { opacity: .68; }
 .vtc-dodge-input .dodge-action[data-cooling="true"] { opacity: 1; }
@@ -2287,7 +2287,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc[data-verdict][data-step="dodge"] .vtc-body { opacity: .45; }
 .vtc[data-verdict] .vtc-dodge-time { visibility: hidden; }
 .vtc[data-verdict] .vtc-dodge-arena .dodge { opacity: .38; }
-.vtc:has(.vtc-dodge-outcome:not([hidden])) :is(.dodge-heart, .dodge-object, .dodge-line) { visibility: hidden; }
+.vtc.vtc-dodge-outcome-shown :is(.dodge-heart, .dodge-object, .dodge-line) { visibility: hidden; }
 .vtc-result[data-report="steam"] .vtc-result-score-value { font-size: clamp(44px, calc(8 * var(--u)), 88px); }
 /* 短い画面は点を小さくして、盤の中心の言葉との間を空ける。 */
 @media (max-height: 620px) { .vtc-result[data-report="steam"] .vtc-result-score-value { font-size: 34px; } }
@@ -2569,18 +2569,18 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 }
 
 /* 雑念回避。開始後も利き手の変更は可能。精密中は指元と芯の輪を同じ色に。 */
-.vtc[data-step="dodge"]:has(.dodge-active) .vtc-dodge-layouts button[aria-pressed="true"] {
+.vtc[data-step="dodge"].vtc-dodge-active .vtc-dodge-layouts button[aria-pressed="true"] {
   background: #312530;
   color: #ffdfaa;
   box-shadow: inset 0 0 0 1px #e6bb7f;
 }
-.vtc[data-step="dodge"] .dodge-active:has(.dodge-object) .vtc-dodge-dial { opacity: .16; }
+.vtc[data-step="dodge"] .dodge-active.dodge-has-objects .vtc-dodge-dial { opacity: .16; }
 .vtc[data-step="dodge"] .dodge-precision[aria-pressed="true"] {
   --ink: #89efda;
   --enamel: #214f58;
   box-shadow: 0 0 0 calc(.25 * var(--u)) var(--ink), 0 0 var(--u) #89efda77, var(--vt-pad-shadow);
 }
-.vtc-dodge-arena:has(.dodge-heart.shield) .vtc-dodge-status > div:last-child b {
+.vtc[data-step="dodge"].vtc-dodge-shield .vtc-dodge-status > div:last-child b {
   color: #ffab97;
   text-shadow: 0 0 .7em #ff603780;
 }

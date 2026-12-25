@@ -621,10 +621,10 @@
 }
 .sv-dodge-time small { color: #fff6dc; }
 .sv-dodge-hits b { color: white; text-shadow: 0 .04em #79568b; }
-.vtc-dodge-arena:has(.dodge-heart.shield) .sv-dodge-hits :is(small,b,span) { color: #ff997e; }
-.vtc-dodge-arena:has(.dodge-heart.shield) .vtc-dodge-status { border-block-color: #ff796c; }
-.vtc-dodge-arena:has(.dodge-heart.shield) .sv-dodge-face { background-color: #ff9876; }
-.vtc-dodge-arena:has(.dodge-heart.shield) .vtc-dodge-time i {
+.vtc[data-step="dodge"].vtc-dodge-shield .sv-dodge-hits :is(small,b,span) { color: #ff997e; }
+.vtc[data-step="dodge"].vtc-dodge-shield .vtc-dodge-status { border-block-color: #ff796c; }
+.vtc[data-step="dodge"].vtc-dodge-shield .sv-dodge-face { background-color: #ff9876; }
+.vtc[data-step="dodge"].vtc-dodge-shield .vtc-dodge-time i {
   background-color: #ff8e7a;
   box-shadow: none;
 }

@@ -148,7 +148,8 @@ export const dodgeView = {
     const ctrl = el("div.vtc-dodge-input");
     padLayouts(ctrl, cs?.practiceKind !== "versus");
     const spots = { field: pic, controls: ctrl };
-    let resize, source, board, sourceBench;
+    let resize, source, board, sourceBench, vtc;
+    const vtcRoot = () => (vtc?.isConnected ? vtc : (vtc = pic.closest(".vtc")));
     const restores = [holdPage([pic, ctrl])], icons = [];
     function move(node, parent) {
       if (!node.parentNode) {
@@ -171,6 +172,7 @@ export const dodgeView = {
         outcome.textContent = text;
         outcome.hidden = !text;
         outcome.dataset.calm = String(Number(report?.score) === 100);
+        vtcRoot()?.classList.toggle("vtc-dodge-outcome-shown", !!text);
       },
       sync(panel, bench) {
         const direct = panel.craftStep;
@@ -194,6 +196,17 @@ export const dodgeView = {
           spots.pad = controls.querySelector(".dodge-pad");
           spots.precision = controls.querySelector(".dodge-precision");
           spots.refresh = controls.querySelector(".dodge-refresh");
+          const host = vtcRoot();
+          if (host) {
+            host.classList.toggle("vtc-dodge-active", board.classList.contains("dodge-active"));
+            host.classList.toggle("vtc-dodge-precision", spots.precision?.getAttribute("aria-pressed") === "true");
+            host.classList.toggle("vtc-dodge-shield", !!board.querySelector(".dodge-heart.shield"));
+            host.classList.toggle("vtc-dodge-outcome-shown", !outcome.hidden);
+          }
+          const slashBtn = controls.querySelector(".dodge-slash");
+          const slashLocked = slashBtn?.dataset.locked === "true";
+          ctrl.classList.toggle("dodge-slash-locked", slashLocked);
+          slashBtn?.closest(".slash-control")?.classList.toggle("dodge-slash-locked", slashLocked);
           const arrows = el("i.vtc-dodge-arrows", { "aria-hidden": "true" },
             ["▲","▶","▼","◀"].map(mark => el("i", { text: mark })));
           spots.pad.append(arrows);
@@ -240,6 +253,7 @@ export const dodgeView = {
       },
       leave() {
         resize?.disconnect();
+        (vtc || pic.closest(".vtc"))?.classList.remove("vtc-dodge-active", "vtc-dodge-precision", "vtc-dodge-shield", "vtc-dodge-outcome-shown");
         sourceBench?.removeAttribute("data-portrait-dodge");
         board?.style.removeProperty("transform");
         icons.forEach(n => n.remove());
