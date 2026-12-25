@@ -9,6 +9,7 @@ import { formatHtml, visibleLength } from "../vn/text.js";
 import { createTypedHtml } from "../vn/typed-html.js";
 import { bodyAxis } from "../looks/vertical/body-axis.js";
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
+import { bgmLevel, setBgmLevel } from "./bgm.js";
 
 const scenes = {
   naru: {
@@ -203,20 +204,19 @@ function actor(speaker, face, rival) {
 const speed = { text: 1, auto: 1 };
 const typedCount = start => 1 + Math.floor((performance.now() - start) / [46, 26, 12][speed.text]);
 
-function speedSetting(label, key, preview) {
+function setting(label, mark, values, current, change) {
   const row = el("div.vs-speeds", { role: "group", "aria-label": label });
-  ["ゆっくり", "ふつう", "はやい"].forEach((value, i) => row.append(el("button.vt-chip", {
-    type: "button", text: value, "aria-pressed": String(speed[key] === i),
+  values.forEach((value, i) => row.append(el("button.vt-chip", {
+    type: "button", text: value, "aria-pressed": String(current === i),
     onclick() {
-      speed[key] = i;
+      change(i);
       for (const button of row.children) button.setAttribute("aria-pressed", String(button === this));
-      preview?.();
     },
   })));
-  return el("div.vs-speed-setting", [
-    el("b", [el("i", { html: icon(key === "text" ? "speed" : "auto") }), label]), row,
-  ]);
+  return el("div.vs-speed-setting", [el("b", [el("i", { html: icon(mark) }), label]), row]);
 }
+const speedSetting = (label, key, mark, preview) =>
+  setting(label, mark, ["ゆっくり", "ふつう", "はやい"], speed[key], i => { speed[key] = i; preview?.(); });
 
 // 表示中のページだけで試す。未表示の文字の幅も残し、途中で改行位置やボタンが動かないようにする。
 function speedSample(line) {
@@ -258,7 +258,8 @@ function showSheet(frame, log, resume, line) {
   const sample = log ? null : speedSample(line);
   const rows = el("div.vt-rows", log
     ? log.map(logLine)
-    : [sample.button, speedSetting("文字速度", "text", sample.preview), speedSetting("AUTOの速度", "auto")]);
+    : [sample.button, speedSetting("文字速度", "text", "speed", sample.preview), speedSetting("AUTOの速度", "auto", "auto"),
+      setting("音楽", "note", ["なし", "小さめ", "ふつう"], bgmLevel(), setBgmLevel)]);
   const sheet = el("dialog.vt-sheet", { "aria-label": title }, [
     el("header", [el("i", { html: icon(log ? "log" : "gear") }), el("span", title),
       el("button", { onclick: () => sheet.close() }, [el("i", { html: icon("close") }), "閉じる"])]), rows,

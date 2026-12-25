@@ -16,7 +16,9 @@ import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel } from "
 import { intro, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
+import { bgm } from "./bgm.js";
 
+export { bgm };
 export { prepareIntro, prepareChristmas } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
@@ -50,8 +52,10 @@ export async function fight(rival, progress, retry, sound) {
   const learning = !progress.defeated.length;
   state.flavors = [...progress.flavors];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
+  bgm(rival.id === FINAL.id ? "lab" : "shop");
   if (!retry) await intro(rival, { first });
   await playDuel(rival.id);
+  bgm("craft");
   const equipment = await chooseEquipment(rival, first, sound);
   const craft = await runVersusCraft({
     equipment, assistLevel: assistLevel(progress),
@@ -71,6 +75,7 @@ export const ballotIcon = (rival, guest) =>
 export async function announce(rival, match, first) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
   const final = rival.id === FINAL.id;
+  bgm("vote");
   if (first) await beforeVote(rival);
   const seats = new Map(rival.judges.map(guest => [guest.id, guest]));
   await showRivalBallots(rival.id, match, {
@@ -87,5 +92,6 @@ export async function announce(rival, match, first) {
     },
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
+  bgm(final && match.won ? "clear" : "result");
   await outro(rival, { won: match.won, first });
 }

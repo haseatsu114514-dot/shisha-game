@@ -46,6 +46,12 @@ function sound(name) {
   effect.currentTime = 0;
   effect.play().catch(() => {}); // 消音や再生制限で選択を止めない。
 }
+// 曲は作業台と一緒に届く。まだなら、届いたときに今の画面の曲から始める。
+let scene, bgm;
+function music(name) {
+  scene = name;
+  bgm?.(name);
+}
 const title = root.querySelector(".sv-title");
 const sizes = root.querySelector(".sv-size");
 let cardAtTitle;
@@ -79,6 +85,7 @@ title.onclick = () => {
   const previous = cardAtTitle;
   cardAtTitle = null;
   if (previous?.progress === progress) {
+    music("clear");
     show(previous.sheet);
     previous.sheet.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
     return;
@@ -137,6 +144,7 @@ function choose(withTrailer = false) {
   const rivals = rivalsForRound(progress.clears);
   let selected = nextOpponent(progress, rivals);
   if (!selected) return finish(withTrailer);
+  music("select");
   timer.start();
   const final = selected.id === FINAL.id;
   const grid = el("div.sv-grid", rivals.map(rival => card(rival, select)));
@@ -259,7 +267,12 @@ let ready;
 function prepare() {
   const src = window.SUIEN_BUILD === "dev" ? "./game.js" : "../bundle/versus.js";
   return ready ??= Promise.all([import(src), withMinigameStyles(["versus", "versus-cup"], null, undefined, 25000)])
-    .then(async ([game]) => { await game.init(); return game; });
+    .then(async ([game]) => {
+      await game.init();
+      bgm = game.bgm;
+      if (scene) bgm(scene);
+      return game;
+    });
 }
 
 function failed(error) {
@@ -543,6 +556,7 @@ function result(rival, match, prev, saved, game, still) {
 }
 
 async function finish(withTrailer) {
+  music("clear");
   try {
     show(el("div.sv-wait", { role: "status", text: "勝利の一台をカードに印刷中…" }));
     const { showCard } = await import("./card.js");
