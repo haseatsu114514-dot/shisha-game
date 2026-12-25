@@ -183,25 +183,25 @@
     "file": "first-contest.webp",
     "thumb": "first-contest-s.webp",
     "title": "大会の開幕",
-    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_build": "7e1af4bc4ce3e3f1e22609a331b01cd74f9afedc",
     "source_size": [
       780,
       1688
     ],
-    "source_sha256": "44b37dc8ac4c606d2eaea073af816355d2628ad30a5c43d5fe24593891edd6a9",
+    "source_sha256": "ff854a8382491b69b2cfd19e8fb7c06e1e0e369efc53819ba99857940d59b4fb",
     "chapter": 1,
     "route": "第1章・SMOKE CROWN CUP / 入場後のVS",
     "screen": "interlude",
     "webp": {
       "first-contest.webp": {
-        "sha256": "8d3f0485498780e3dbb45a66087b09134069f61de84907396301f2145d5c2c66",
+        "sha256": "4e7d479020bdeb985941e2a810a1beb94a85d7d623e8a26cff5e566064e4d6dd",
         "size": [
           700,
           1515
         ]
       },
       "first-contest-s.webp": {
-        "sha256": "98b93c337712981bd21050fa692a7d8371040baff5ef43daf3788be60815c0c6",
+        "sha256": "9f73a1118324a587334eb58b989a564117bf9b745a18a61b37ea83e1e9d18550",
         "size": [
           320,
           693
