@@ -2,7 +2,7 @@
 import { craftRankProgress } from "../craft/rank-hud.js";
 import { residentJudge, visitingJudge } from "./guests.js";
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
-import { retryAssistLevelFor } from "../craft/retry-assist-level.js";
+import { RETRY_ASSIST_MAX_LEVEL, retryAssistLevelFor } from "../craft/retry-assist-level.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 
 export const FLAVORS = {
@@ -111,22 +111,22 @@ export const FINAL = {
   id: "dr_charcoal", name: "チャコール博士", title: "シーシャ機材発明家", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day",
   weakness: null, reward: null, hint: "君が使ってきた道具。それ作ったの、俺だもん",
   judges: [
-    owner("naru", 91, { feel: "普通", look: { quality: 2 } }, {
+    owner("naru", 96, { feel: "普通", look: { quality: 2 } }, {
       hit: "バニラ、ちゃんと生きてんな", win: "甘さは控えめか。お前の勝ちだ", lose: "悪い。博士の数字に殴られた",
       draw: "どっちも、もう一口吸いたくなる", hitLoss: "甘さは好みだ。けど、博士のが一枚上だな",
       cold: "冷めたな。お前、もう一台いけるだろ", leaf: "香り、飛んだな。惜しいぞ", burnt: "焦げたな。攻めたのは分かるよ",
     }),
-    owner("ageha", 93, { feel: "軽い", look: { pull: 2 } }, {
+    owner("ageha", 98, { feel: "軽い", look: { pull: 2 } }, {
       hit: "しろくまグミいた！ パインの味！", win: "いつもと違うけど、好き！", lose: "ごめん、博士のほうがズボーってした！",
       draw: "えー！ うち、両方がいい！", hitLoss: "パイン好きだけど、今日は博士！",
       cold: "ハジメっち、冷めちゃってるよー！", leaf: "あれっ、香り、どこいった？", burnt: "んー、焦げてる。次も、うちに吸わせて！",
     }),
-    owner("minto", 95, { feel: "軽い", look: { steam: 2 } }, {
+    owner("minto", 99, { feel: "軽い", look: { steam: 2 } }, {
       hit: "みんとのミント、一番前にいたよね？♡", win: "それで勝つの、ずるーい♡", lose: "はじめくん、指名し忘れてない？",
       draw: "ふたりとも指名しちゃダメ？♡", hitLoss: "ミントで釣る気だったでしょ？♡",
       cold: "冷めちゃった。みんと、待ちすぎた？", leaf: "香り、先に帰っちゃったね", burnt: "焦げちゃったね。みんとも、やるよ",
     }),
-    owner("adam", 97, { feel: "重い", look: { heat: 2 } }, {
+    owner("adam", 98, { feel: "重い", look: { heat: 2 } }, {
       hit: "ダブルアップルは、裏切らん", win: "……ふむ。認めよう", lose: "ダブルアップルがあれば、な",
       draw: "……一票では、足りんな", hitLoss: "ダブルアップルはいい。だが、博士に一票だ",
       cold: "冷めたか。熱は、博士の勝ちだ", leaf: "……香りは待ってくれん", burnt: "焦がした数なら、まだ俺が上だ",
@@ -145,11 +145,13 @@ export const level = xp => Math.min(9, 1 + Math.floor(xp / 100));
 export const levelGain = xp => UPGRADES[(level(xp) - 2) % UPGRADES.length]?.[1] ?? "";
 
 const WIN_XP = 100, LOSS_XP = 60;
+const STRONG_ASSIST = 4; // 本編は6敗から。短い連戦なので、早めにいちばんやさしい補助へ切り替える
 
 // 同じ周では各相手に一度だけ勝てる。勝利分を除けば以前の記録からも敗戦数を復元できる。
 export function assistLevel(progress) {
   const lossXp = progress.xp - progress.defeated.length * WIN_XP;
-  return retryAssistLevelFor(lossXp / LOSS_XP);
+  const losses = lossXp / LOSS_XP;
+  return losses >= STRONG_ASSIST ? RETRY_ASSIST_MAX_LEVEL : retryAssistLevelFor(losses);
 }
 
 export function stats(xp) {
@@ -167,12 +169,21 @@ export function nextOpponent({ defeated }, rivals = RIVALS) {
 // 票が入る点。撃破した人数で相手の腕が上がり、席ごとに厳しさが違う。
 // 常連（いつもの味）はほとんど店主に入れる。残りの票を好みで取りに行く。
 const LINES = [
-  { resident: 67, guest: 71, wish: 75, loyal: 99 },
-  { resident: 77, guest: 80, wish: 85, loyal: 99 },
-  { resident: 83, guest: 87, wish: 91, loyal: 98 },
-  { resident: 88, guest: 92, wish: 96, loyal: 98 },
+  { resident: 68, guest: 72, wish: 76, loyal: 99 },
+  { resident: 81, guest: 85, wish: 91, loyal: 99 },
+  { resident: 87, guest: 91, wish: 97, loyal: 100 },
+  { resident: 92, guest: 96, wish: 102, loyal: 100 },
 ];
-const lineFor = (guest, { defeated }) => guest.line ?? LINES[Math.min(3, defeated.length)][guest.seat];
+// 三人の店は、常連を除く二票がどちらも要る。四人の店と勝ちやすさが離れないように下げる。
+const THREE_SEATS = 3;
+function lineFor(guest, { defeated }, seats) {
+  if (guest.line) return guest.line;
+  return LINES[Math.min(3, defeated.length)][guest.seat] - (seats === 3 && guest.seat !== "loyal" ? THREE_SEATS : 0);
+}
+
+// 蒸らしの雑念も、撃破した人数で一段ずつ激しくなる（craft/steam-patterns.js の STEAM_STAGES）。
+const STEAM_STAGE = ["practice", "local", "prefectural", "national", "world"];
+export const steamStage = ({ defeated }) => STEAM_STAGE[Math.min(4, defeated.length)];
 
 // 水煙VSは調整なし。仕上がりの点で評価し、味の好みは投票にだけ効かせる。
 export const SSS_SCORE = 93;
@@ -185,7 +196,7 @@ const TASTED = 4; // 12gのうち、これだけ入れば属性の好みに届�
 export const PARTS = ["holes", "heat", "quality", "steam", "pull"];
 
 /** 好みの分の加減点。内訳にも同じ理由を出す。 */
-export function appraise(guest, { score, parts, feel, mix }) {
+export function appraise(guest, { score, parts, feel, mix, relief = 0 }) {
   const reasons = [];
   const add = (label, points) => { if (points) reasons.push({ label, points }); return points; };
   let points = 0;
@@ -208,7 +219,7 @@ export function appraise(guest, { score, parts, feel, mix }) {
     const seen = PARTS.reduce((sum, id, i) => sum + of(id) * weights[i], 0) / weights.reduce((a, b) => a + b);
     points += seen - mean;
   }
-  return { value: score + points, reasons };
+  return { value: score + relief + points, reasons };
 }
 
 export function judge(rival, progress, craft) {
@@ -217,7 +228,7 @@ export function judge(rival, progress, craft) {
   const ballots = rival.judges.map(guest => {
     const { value, reasons } = failed ? { value: 0, reasons: [] } : appraise(guest, { ...craft, score });
     const hit = reasons.some(({ label }) => ["待っていた味", "好きな味"].includes(label));
-    const need = lineFor(guest, progress);
+    const need = lineFor(guest, progress, rival.judges.length);
     const winner = value >= need ? "hajime" : value > need - 3 ? null : rival.id;
     const line = failed && rival.id === FINAL.id ? guest[failed] ?? guest.lose
       : failed && guest.visitor ? guest.lose

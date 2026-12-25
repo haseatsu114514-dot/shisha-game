@@ -721,6 +721,18 @@ html, body { overscroll-behavior: none; }
 #versus button:active:not(:disabled) { filter: brightness(1.35); }
 .sv-wait { position: absolute; inset: auto 0 0; padding: 5cqh; background: var(--night); text-align: center; }
 
+/* 人物絵。寄り方が一枚ずつ違うので、置く側は頭の高さ（--head）と中心（--at-x・--at-y）だけを決める。
+   絵の大きさは、原画の幅を100とした頭の中心と高さの実測値（--x・--y・--h。versus/cast.js）から出す。 */
+.sv-cast {
+  --w: calc(var(--head) * 100 / var(--h));
+  position: absolute;
+  width: var(--w);
+  max-width: none;
+  left: calc(var(--at-x) - var(--w) * var(--x) / 100);
+  top: calc(var(--at-y) - var(--w) * var(--y) / 100);
+  transform-origin: calc(var(--x) * 1%) calc(var(--w) * var(--y) / 100);
+}
+
 /* 店主の登場。札が開く(0〜.24s) → 目元の寄り(.14〜.5s) → 着地音と同時に全身と名前(.5s〜)。 */
 #versus .sv-stage {
   --slant: 13cqw;
@@ -764,11 +776,11 @@ html, body { overscroll-behavior: none; }
 }
 .sv-tape i:nth-child(even) { color: transparent; -webkit-text-stroke: .3cqw #180a2b; }
 .sv-stage .sv-boss {
-  left: 50%;
-  top: 7cqh;
-  translate: -50%;
-  width: max(134cqw, 62cqh);
-  transform-origin: 50% 38%;
+  --head: max(49.5cqw, 22.8cqh);
+  --at-x: 50%;
+  --at-y: 23.5cqh;
+  /* 寄りの絵は斜めの床の低い側まで届かない。切れ目を見せずに消す。 */
+  mask-image: linear-gradient(#000 88%, transparent);
   filter: drop-shadow(-1.1cqw 0 var(--accent)) drop-shadow(1.6cqw .8cqw #120720);
 }
 /* 下の三分の一は斜めの床。名前の置き場所にする。 */
@@ -849,15 +861,12 @@ html, body { overscroll-behavior: none; }
   border-block: 1.1cqw solid white;
   visibility: hidden;
 }
-.sv-eyes-art { position: absolute; left: 50%; top: 50%; width: 330cqw; translate: -50% -27%; filter: drop-shadow(1.4cqw 0 #120720); }
-.sv-stage[data-rival="ageha"] .sv-eyes-art { translate: -50% -34%; }
-.sv-stage[data-rival="dr_charcoal"] .sv-eyes-art { translate: -50% -36%; }
-.sv-stage[data-rival="minto"] .sv-eyes-art { translate: -46% -31%; }
+.sv-eyes-art { --head: 105cqw; --at-x: 50%; --at-y: calc(50% - 25cqw); filter: drop-shadow(1.4cqw 0 #120720); }
 .sv-flash { inset: 0; background: white; opacity: 0; pointer-events: none; }
 /* 低いアプリ内表示では床を下げ、顔と名前の間を詰める。 */
 @container versus (aspect-ratio > 39/72) {
   #versus .sv-stage { --floor: 62cqh; --slant: 10cqw; }
-  .sv-stage .sv-boss { top: 2cqh; width: 71cqh; }
+  .sv-stage .sv-boss { --at-y: 19cqh; }
   .sv-tape { top: 28cqh; }
   .sv-alias { bottom: 3.5cqh; }
 }
@@ -927,7 +936,13 @@ html, body { overscroll-behavior: none; }
   container: winner / size;
   background: var(--menu-smoke) center / cover, var(--screentone), var(--burst);
 }
-.sv-result[data-result="win"] .sv-winner > img { top: auto; bottom: -52%; left: 43%; }
+.sv-result[data-result="win"] .sv-winner > img {
+  height: 152%;
+  object-fit: contain;
+  bottom: -52%;
+  left: 43%;
+  transform: translateX(-50%);
+}
 .sv-result[data-result="win"] .sv-winner h1 { font-size: min(21cqw, 23cqh); }
 .sv-shop {
   position: absolute;
@@ -945,9 +960,11 @@ html, body { overscroll-behavior: none; }
 }
 .sv-shop img { width: 7.4cqw; }
 .sv-winner > img {
+  --head: max(48cqw, 27cqh);
+  --at-x: 50%;
+  --at-y: calc(36% + env(safe-area-inset-top) / 2);
+  position: absolute;
   filter: drop-shadow(-.6cqw 0 white) drop-shadow(1.3cqw .4cqw #22083d);
-  height: 152%; object-fit: contain;
-  position: absolute; top: env(safe-area-inset-top); left: 47%; transform: translateX(-50%);
 }
 .sv-winner h1 {
   position: absolute;
@@ -1105,19 +1122,7 @@ html, body { overscroll-behavior: none; }
   z-index: -1;
 }
 .sv-report-face + .sv-report-face { left: auto; right: 0; scale: -1 1; background: var(--opponent); }
-.sv-report-face img {
-  position: absolute;
-  width: 162%;
-  max-width: none;
-  left: 39%;
-  top: 36%;
-  translate: -50% -36%;
-}
-.sv-report-face[data-rival] img { left: 47%; }
-.sv-report-face[data-rival="dr_charcoal"] img { translate: -50% -43%; }
-.sv-report-face[data-rival="ageha"] img { translate: -50% -35%; }
-.sv-report-face[data-rival="naru"] img { translate: -50% -24%; }
-.sv-report-face[data-rival="adam"] img { translate: -50% -28%; }
+.sv-report-face img { --head: 20cqw; --at-x: 46%; --at-y: 16%; }
 .sv-report .sv-totals { grid-template-columns: 1fr 33% 1fr; }
 .sv-report .sv-totals > span {
   background: var(--night);
@@ -1526,8 +1531,8 @@ html, body { overscroll-behavior: none; }
 @keyframes sv-stamp { from { scale: 1.45; opacity: .4; } 65% { scale: .95; } }
 @keyframes sv-pulse { to { translate: 22%; } }
 @keyframes sv-appear { from { translate: 0 -3cqw; opacity: 0; } }
-/* 裏の作業台だけ隠す。結果画面から開いたおまけの会話パッドは手前で使う。 */
-.versus:has(#versus:not([hidden])) :is(.vt-shell, #viewport):not(.vs-story *) { visibility: hidden; }
+/* 選択・結果などを出している間は、裏の作業台を隠す。 */
+.versus:has(#versus:not([hidden])) :is(.vt-shell, #viewport) { visibility: hidden; }
 
 #versus .sv-title:focus-visible { outline: none; }
 /* 画面全体で始める操作と、表示領域の調整を分ける。 */

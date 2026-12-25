@@ -8,6 +8,7 @@ import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
 import { evaluationOf } from "../craft/feedback.js";
 import { heatPreference } from "../craft/temperature-model.js";
+import { assistEffect } from "../craft/retry-assist-level.js";
 import { drawFeel, drawLabel, drawResistance } from "../craft/draw-feel.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { versusRank } from "./rank.js";
@@ -132,7 +133,7 @@ function coachFor(cs, { first, retry, final }) {
   return { lessonCoach, lessonHelp };
 }
 
-export async function runVersusCraft({ rival, again = false, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0 }) {
+export async function runVersusCraft({ rival, again = false, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -142,7 +143,7 @@ export async function runVersusCraft({ rival, again = false, flavorIds, stats, f
   const cs = newSession(first ? "tutorial" : "practice");
   Object.assign(cs.equip, equipment);
   Object.assign(cs, {
-    practiceKind: "versus", audienceIds: [],
+    practiceKind: "versus", audienceIds: [], stage,
     retryAssist: assistLevel > 0, retryAssistLevel: assistLevel,
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds],
@@ -154,9 +155,12 @@ export async function runVersusCraft({ rival, again = false, flavorIds, stats, f
   try {
     if (!await makeToServing(cs, { onStep: (step, craft) => opponent.react(step, craft) })) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);
+    const score = rivalCraftScore(cs, shisha, [cs.steam, cs.pull]);
+    // 再挑戦の補助。本編と同じく、減点の一部を審査でだけ大目に見る（出来の点とランクはそのまま）。
+    const { reliefRate, reliefCap } = assistEffect(cs);
     return {
       mix: cs.mix, failed: cs.failed, tip: retryTip(cs),
-      score: rivalCraftScore(cs, shisha, [cs.steam, cs.pull]),
+      score, relief: Math.min(reliefCap, (100 - score) * reliefRate),
       // 審査員ごとの好みと見る工程に使う。
       feel: shisha && drawFeel(cs),
       parts: shisha && { holes: cs.holes.score, heat: cs.heat.score, quality: shisha.craftQuality, steam: cs.steam.score, pull: cs.pull.score },

@@ -13,7 +13,7 @@ import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { voteBroadcast } from "./vote.js";
 import { judgePortrait } from "./guests.js";
 import { bustOf } from "../craft/tournament-show.js";
-import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel } from "./rules.js";
+import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel, steamStage } from "./rules.js";
 import { intro, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
@@ -23,7 +23,7 @@ import { showVersusJudges } from "../craft/judge-guide.js";
 
 export { bgm };
 export const showJudges = rival => showVersusJudges(judgePanel(rival));
-export { prepareIntro, prepareChristmas } from "./story.js";
+export { prepareIntro } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
 export async function init(earlyAudio = null) {
@@ -63,7 +63,7 @@ export async function fight(rival, progress, retry, sound) {
   bgm("craft");
   const equipment = await chooseEquipment(rival, first, sound, showJudges);
   const craft = await runVersusCraft({
-    rival, again: retry, equipment, assistLevel: assistLevel(progress),
+    rival, again: retry, equipment, assistLevel: assistLevel(progress), stage: steamStage(progress),
     flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
     final: rival.id === FINAL.id,
   });

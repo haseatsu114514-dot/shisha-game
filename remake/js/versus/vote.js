@@ -1,7 +1,7 @@
 // 一台勝負の投票札と最後のカットイン。確定した票を読み、決選の勝者はルーレットまで伏せる。
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
-import { graphicIntro } from "../vn/intro-graphic.js";
+import { castArt } from "./cast.js";
 
 export function voteBroadcast(rival, match) {
   const { ballots, won, runoff, playerVotes, rivalVotes } = match;
@@ -17,10 +17,9 @@ export function voteBroadcast(rival, match) {
     let current = 0;
     // 両者の絵は対戦登場時と共通。開票中に用意しておき、結果は全員のコメントのあと。
     const cuts = ["hajime", rival.id].map(id => {
-      const { portrait } = graphicIntro(id, "vertical-poster");
       // カットインは短いので、表示してからのデコードを避ける。未着時も名前で対決を見せる。
       const pane = el("div", [el("b", name(id))]);
-      const image = el("img", { src: portrait, alt: "" });
+      const image = castArt(id);
       image.decode().then(() => pane.replaceChildren(image)).catch(() => {});
       return pane;
     });
