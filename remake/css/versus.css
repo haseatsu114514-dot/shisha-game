@@ -754,8 +754,9 @@ html, body { overscroll-behavior: none; }
   border-left: .55em solid var(--night);
   border-right: none;
 }
-#versus .is-final .sv-judges-open { clip-path: polygon(2.6cqw 0,100% 0,calc(100% - 2.6cqw) 100%,0 100%); padding-inline: 5.4cqw 6.4cqw; }
-.is-final .sv-judges-open::after { right: 4cqw; }
+/* 博士戦は報酬の札が無く、ボタンが横いっぱいになる。1行で真ん中に置く。 */
+#versus .is-final .sv-judges-open { grid-auto-flow: column; place-content: center; font-size: max(14px,4.3cqw); clip-path: polygon(2.6cqw 0,100% 0,calc(100% - 2.6cqw) 100%,0 100%); }
+.is-final .sv-judges-open::after { right: 4cqw; bottom: calc(50% - .34em); }
 @container versus (width < 285px) {
   .sv-reward i { margin-right: .42em; }
   .sv-select h1 { font-size: 6.2cqw; }
