@@ -9,14 +9,15 @@ import { formatHtml, visibleLength } from "../vn/text.js";
 import { createTypedHtml } from "../vn/typed-html.js";
 import { bodyAxis } from "../looks/vertical/body-axis.js";
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
+import { bgmLevel, setBgmLevel } from "./bgm.js";
 
 const scenes = {
   naru: {
     intro: [
       ["naru", "はじめ、勝負の前にサメちゃんの隣、ひと席空けてくれ", "smile"],
-      ["samechan", "ん？　わしは一人じゃぞ？", "surprise"],
-      ["naru", "右手の王様、こないだ尾びれぶつけてたろ"],
-      ["samechan", "うむ。今日は存分に振れるな", "ventriloquism"],
+      ["samechan", "うむ。右手の、コロちゃんの席じゃな", "smile"],
+      ["samechan", "余の席である。尾びれを振れる広さにせよ", "ventriloquism"],
+      ["samechan", "審査のほうは、ふたりで一票じゃぞ", "smile"],
       ["regular", "なるさん、私の好きな味も覚えてる？"],
       ["naru", "おう。いつもの甘いやつだろ？", "smile"],
       ["regular", "正解。……でも今日は、スーッとするのがいいな"],
@@ -163,26 +164,6 @@ export function outro(rival, { won, first }) {
   return play(rival, lines);
 }
 
-// 博士の結果画面でだけ読み込む。カードをタイトルから開き直しても再生しない。
-export function prepareChristmas() {
-  const bg = el("img.vt-bgimg.vs-christmas", { src: "img/ui/versus/christmas.webp", alt: "" });
-  const loaded = bg.decode().then(() => true, () => false);
-  return async () => {
-    // おまけの通信失敗で記念カードに進めなくなるのを防ぐ。
-    let timer;
-    const ready = await Promise.race([
-      loaded, new Promise(resolve => { timer = setTimeout(resolve, 1500, false); }),
-    ]).finally(() => clearTimeout(timer));
-    if (!ready) return;
-    return play({ shop: "EDEN　クリスマスの夜" }, [
-      ["adam", "待たせたな。メリークリスマスだ、はじめ"],
-      // 年齢の注意がスキップで切り離されないように、同じコマで返す。
-      ["adam", "良い子にも悪い子にも、ダブルアップルだ", null, "ここ、二十歳からの店ですよ"],
-      ["adam", "大人も、誰かの子だ"],
-    ], { bg, still: true });
-  };
-}
-
 // 日常の会話と同じ立ち位置（vertical/talk.js）。足元を画面高の138%、身長を118%基準にする。
 function actor(speaker, face, rival) {
   // はじめの視点で進める。自分の台詞では直前の相手を画面に残す。
@@ -203,20 +184,19 @@ function actor(speaker, face, rival) {
 const speed = { text: 1, auto: 1 };
 const typedCount = start => 1 + Math.floor((performance.now() - start) / [46, 26, 12][speed.text]);
 
-function speedSetting(label, key, preview) {
+function setting(label, mark, values, current, change) {
   const row = el("div.vs-speeds", { role: "group", "aria-label": label });
-  ["ゆっくり", "ふつう", "はやい"].forEach((value, i) => row.append(el("button.vt-chip", {
-    type: "button", text: value, "aria-pressed": String(speed[key] === i),
+  values.forEach((value, i) => row.append(el("button.vt-chip", {
+    type: "button", text: value, "aria-pressed": String(current === i),
     onclick() {
-      speed[key] = i;
+      change(i);
       for (const button of row.children) button.setAttribute("aria-pressed", String(button === this));
-      preview?.();
     },
   })));
-  return el("div.vs-speed-setting", [
-    el("b", [el("i", { html: icon(key === "text" ? "speed" : "auto") }), label]), row,
-  ]);
+  return el("div.vs-speed-setting", [el("b", [el("i", { html: icon(mark) }), label]), row]);
 }
+const speedSetting = (label, key, mark, preview) =>
+  setting(label, mark, ["ゆっくり", "ふつう", "はやい"], speed[key], i => { speed[key] = i; preview?.(); });
 
 // 表示中のページだけで試す。未表示の文字の幅も残し、途中で改行位置やボタンが動かないようにする。
 function speedSample(line) {
@@ -258,7 +238,8 @@ function showSheet(frame, log, resume, line) {
   const sample = log ? null : speedSample(line);
   const rows = el("div.vt-rows", log
     ? log.map(logLine)
-    : [sample.button, speedSetting("文字速度", "text", sample.preview), speedSetting("AUTOの速度", "auto")]);
+    : [sample.button, speedSetting("文字速度", "text", "speed", sample.preview), speedSetting("AUTOの速度", "auto", "auto"),
+      setting("音楽", "note", ["なし", "小さめ", "ふつう"], bgmLevel(), setBgmLevel)]);
   const sheet = el("dialog.vt-sheet", { "aria-label": title }, [
     el("header", [el("i", { html: icon(log ? "log" : "gear") }), el("span", title),
       el("button", { onclick: () => sheet.close() }, [el("i", { html: icon("close") }), "閉じる"])]), rows,
@@ -316,16 +297,14 @@ function showSheet(frame, log, resume, line) {
 }
 
 async function play(rival, lines, ready) {
-  const cast = ready?.still ? [] :
-    lines.map(([speaker, , face], i) => i === 0 && ready ? ready.pose : actor(speaker, face, rival));
+  const cast = lines.map(([speaker, , face], i) => i === 0 && ready ? ready.pose : actor(speaker, face, rival));
   const frame = createFrame({ a: advance, tapPicture: advance, tapTelop: advance, chip });
   const actors = el("div.vt-actors.vs-story-stage");
   const name = el("div.vt-name");
   const text = el("p.vt-text", { "aria-live": "polite" });
   const write = createTypedHtml(text);
-  const reply = el("div.vs-story-reply");
   const next = el("i.vt-next", { "aria-hidden": "true" });
-  const glass = el("div.vt-glass", [text, reply, next]);
+  const glass = el("div.vt-glass", [text, next]);
   const bg = ready?.bg || backdrop(rival);
   frame.setAmbient(bg.src);
   frame.setHud("place", { place: rival.shop });
@@ -334,7 +313,6 @@ async function play(rival, lines, ready) {
   frame.buttonA.autofocus = true;
   frame.picture.dataset.kind = "stage";
   frame.picture.append(bg);
-  if (ready?.still) frame.setAccent(accentOf(lines[0][0]));
   frame.picture.append(actors);
   frame.telop.classList.add("vs-story-lines");
   frame.telop.append(name, glass);
@@ -382,7 +360,7 @@ async function play(rival, lines, ready) {
   function render() {
     if (!pages.length) {
       if (++i === lines.length) return dialog.close();
-      const [speaker, line, face, answer] = lines[i];
+      const [speaker, line, face] = lines[i];
       // VSでは本編の面識にかかわらず店での呼び名を使う。腹話術の間は王様が話す。
       const label = speaker === "regular" ? rival.judges[2].name
         : speaker === "samechan" && face === "ventriloquism" ? "コロちゃん" : realName(speaker);
@@ -407,11 +385,6 @@ async function play(rival, lines, ready) {
       name.append(el("b", label));
       glass.dataset.kind = thought ? "thought" : "say";
       log.push({ name: label, line, speaker, silhouette: speaker === "regular" ? incoming?.src : null });
-      reply.replaceChildren();
-      if (answer) {
-        reply.append(el("b", "はじめ"), answer);
-        log.push({ name: "はじめ", line: answer, speaker: "hajime" });
-      }
       pages = dialoguePages(line, "", text);
     }
     html = formatHtml(pages.shift().text);

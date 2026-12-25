@@ -241,11 +241,14 @@
   }
   .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 11px), calc((var(--top-work) - 4 * var(--u)) / 295px)); }
   .vtc[data-step="mix"] .vtc-scale-digits { font-size: max(12px, calc(1.46 * var(--u))); left: 27%; width: 40%; letter-spacing: -.06em; }
-  .vtc[data-step="mix"] > .vtc-thermo { --gauge-top: calc(var(--mix-top) + var(--u)); height: calc(var(--top-work) - var(--u)); }
+  /* 右上の制作ランクの下から始める。 */
+  .vtc[data-step="mix"] > .vtc-thermo { --gauge-top: calc(var(--mix-top) + 9.4 * var(--u)); height: calc(var(--top-work) - 9.4 * var(--u)); }
   .vtc[data-step="mix"] .vtc-mix-footer { grid-template-columns: minmax(0, 1fr) max(86px, calc(10 * var(--u))); }
 }
 /* 10種類で5段になるときも、右を全て内訳に使えるよう規定量は左のはかりへ。 */
 @container vtshell (max-height: 535px) and (min-aspect-ratio: 39 / 76) {
+  /* 配合は採点しない工程。内訳が画面の上端まで要る高さでは、その間だけランクを休ませる。 */
+  .vtc[data-step="mix"] .vtc-rank { visibility: hidden; }
   .vtc[data-step="mix"] .vtc-leaf { padding-block: 2px 4px; }
   .vtc[data-step="mix"] .vtc-leaves .vtc-leaf-name { line-height: 1.1; min-height: 2.2em; align-content: center; }
   .vtc[data-step="mix"] .vtc-mix-selected strong { line-height: 1.24; text-wrap: balance; }
@@ -306,7 +309,7 @@
 }
 .vtc[data-step="timer"] > .vtc-thermo {
   --th-note: max(21px, 2.6 * var(--u));
-  top: calc(var(--timer-top) + var(--u));
+  top: calc(var(--timer-top) + 4.6 * var(--u)); /* 右上の制作ランクの下 */
   bottom: calc(var(--cp) + var(--safe-b) + var(--timer-tip) + 1.5 * var(--u));
   height: auto;
 }
@@ -533,6 +536,10 @@
 .vtc-water-pic:has(.vtc-suction[data-out=""]) .vtc-bottle::after { background: #fff; }
 .vtc-water-pic:has(.vtc-suction[data-out="high"]) .vtc-bottle::after { background: #ff5270; }
 .vtc-water-pic.draining .vtc-bottle::after { visibility: hidden; }
+/* 対戦中はボトルと右上のランクを主役にし、縦の吸い感ゲージは本編の約8割に抑える。 */
+.vtc-suction { --sc-h: clamp(104px, calc(.66 * var(--bw)), 164px); --sc-w: max(13px, calc(1.4 * var(--u))); padding: 6px 8px; }
+.vtc-suction-title { font-size: max(12px, calc(1.35 * var(--u))); }
+.vtc-suction-name { font-size: max(13px, calc(1.4 * var(--u))); }
 /* 本編の「少ない」と同じ欄で離すタイミングを示す。 */
 .vtc-suction[data-out=""] .vtc-suction-scale::after {
   content: "適量" / "";
@@ -555,10 +562,11 @@
 .vtc > .draw-feel-gauge[data-forecast]:not([data-forecast=""]) .draw-gauge-now { top: -3px; }
 .vtc > .draw-feel-gauge .draw-gauge-preview { top: 8px; width: 11px; height: 11px; border-style: solid; }
 
-/* 雑念回避。上段は台の時計、下段はプレイヤーの時間。弾の通り道には何も重ねない。 */
+/* 雑念回避。左の帯はプレイヤーの時間、右上のランクの下は台の時計。弾の通り道には何も重ねない。 */
 .vtc[data-step="dodge"] .vtc-dodge-status {
+  right: calc(11.2 * var(--u));
   height: calc(9.9 * var(--u));
-  grid-template-columns: 46% 31% 23%;
+  grid-template-columns: 43% 34% 23%;
   background: #231337;
   border-block: 1px solid #7e5295;
   bottom: calc(100% + .7 * var(--u));
@@ -571,11 +579,12 @@
 .vtc-dodge-status[data-level="shaken"] { --mood: #ff9476; }
 .vtc-dodge-status > .sv-steam-clock {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 2.1 * var(--u));
-  display: flex;
-  align-items: center;
-  gap: calc(.75 * var(--u));
+  left: calc(100% + .6 * var(--u));
+  bottom: 0;
+  width: calc(10.6 * var(--u));
+  display: grid;
+  justify-items: center;
+  gap: calc(.3 * var(--u));
 }
 .vtc-dodge-status small {
   font-size: max(10px, calc(1.42 * var(--u)));
@@ -632,7 +641,7 @@
 }
 .sv-dodge-time { margin-left: -12%; }
 .sv-dodge-time b, .sv-dodge-hits b {
-  font: italic 900 calc(6.9 * var(--u))/.9 "Suien Poster",var(--font);
+  font: italic 900 calc(5.2 * var(--u))/.95 "Suien Poster",var(--font);
   padding-right: .08em;
   color: #ffdf78;
   text-shadow: 0 .04em #a95231;
@@ -765,7 +774,7 @@
 .vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-stats > div + div { border-left: 1px solid #9165aa; }
 .vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-stats dd { font-size: max(20px, calc(2.8 * var(--u))); color: #ffdf86; }
 
-/* 吸い出し。回数は工程の横、吸う・提供は同じ高さに固定。2行の案内も操作に重ねない。 */
+/* 吸い出し。口数は葉の持ちの下、吸う・提供は同じ高さに固定。2行の案内も操作に重ねない。 */
 .vtc[data-step="pull"]:not([data-result]) {
   --pull-key: max(48px, calc(5.8 * var(--u)));
   --pull-drop: calc(1.6 * var(--u));
@@ -775,11 +784,10 @@
   --pull-base: calc(var(--pull-readout) + max(32px, 4.2 * var(--u)));
 }
 .vtc[data-step="pull"]:not([data-result]) .vtc-pull-count {
-  top: calc(var(--cp) - var(--pull-space));
+  top: calc(var(--cp) + 7.2 * var(--u) - var(--pull-space) + max(34px, 4.6 * var(--u)));
   bottom: auto;
-  left: auto;
-  right: calc(1.5 * var(--u));
-  width: calc(13 * var(--u));
+  width: max(66px, calc(8.8 * var(--u)));
+  white-space: nowrap;
   font-size: max(12px, calc(1.45 * var(--u)));
   grid-template-columns: auto auto;
   justify-content: space-between;
@@ -789,7 +797,7 @@
   color: #ffe2a0;
 }
 .vtc-pull-count b {
-  font: italic 900 max(18px,calc(2.55 * var(--u)))/1 "Suien Poster", var(--font);
+  font: italic 900 max(16px,calc(2.1 * var(--u)))/1 "Suien Poster", var(--font);
 }
 .vtc-pull-count .vtc-pull-pips {
   display: flex;
@@ -873,27 +881,8 @@
   .vtc[data-step="pull"]:not([data-result]) .vtc-telop { inset-inline: calc(1.4 * var(--u)); }
 }
 
-/* 詰め方から穴あけまで、工程と吸い感は上辺の同じ位置で読む。 */
-.vtc:is([data-step="pack"], [data-step="holes"]):not([data-result]) {
-  --draw-top: max(var(--u), env(safe-area-inset-top, 0px));
-}
-.vtc:is([data-step="pack"], [data-step="holes"]) .vtc-steps {
-  width: min(calc(19 * var(--u)), 44%);
-  height: max(26px, calc(3.6 * var(--u)));
-}
+/* 右上は本編と同じ制作ランク。吸い感も本編と同じ小さい札で、工程のすぐ下に置く。 */
 .vtc:is([data-step="pack"], [data-step="holes"]) .vtc-steps b { font-size: max(12px, calc(1.5 * var(--u))); }
-.vtc:is([data-step="pack"], [data-step="holes"]) > .draw-feel-gauge {
-  right: var(--draw-gauge-left);
-  left: auto;
-  width: min(51%, max(133px, calc(17 * var(--u))));
-  padding-inline: max(5px, calc(.75 * var(--u)));
-  column-gap: 3px;
-}
-.vtc[data-step="holes"]:not([data-result]):has(> .draw-feel-gauge) .vtc-foil {
-  bottom: calc(5.6 * var(--u));
-  width: calc(33 * var(--u));
-  max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - var(--draw-top) - 57px - 5.6 * var(--u));
-}
 .vtc[data-step="holes"] .vtc-foil-marks .vtc-todo {
   r: 2.85px;
   fill: #472352;
@@ -1116,3 +1105,53 @@
     height: max(26px, calc(3.6 * var(--u)));
   }
 }
+
+/* 本文の書体に無い飾りは端末の書体で描く。書体の指定が残ると、無い字を探して全部入り（約720KB）を読みに行く。 */
+.vtc .vtc-cta::before, .vtc .vtc-cta::after, .dodge-slash .slash-lock { font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
+
+/* 吸い感の狙い（looks/vertical/craft/draw-wants.js）。目盛りの三つの区間に、その吸い感が好きな審査員を人の印で並べる。
+   店主びいきの常連は薄くし、票を取りに行ける相手と見分ける。 */
+.vtc-wants { display: inline-flex; justify-content: center; gap: 1px; }
+.vtc-wants i {
+  width: 10px; height: 12px; background: #ffe48f;
+  --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Ccircle cx='5' cy='3.2' r='2.7'/%3E%3Cpath d='M.4 12c0-3.400 2-5.200 4.600-5.200s4.600 1.800 4.600 5.200z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--person) center / contain no-repeat; mask: var(--person) center / contain no-repeat;
+}
+.vtc-wants i[data-seat="loyal"] { background: #a99cc0; }
+.vtc > .draw-feel-gauge:has(.vtc-want-row) { grid-template: "title value" auto "track track" 25px "wants wants" 14px / auto 1fr; padding-bottom: 4px; }
+.vtc-want-row { grid-area: wants; display: grid; grid-template-columns: repeat(3, 1fr); }
+.vtc-suction-row:has(> .vtc-wants > i) > .vtc-suction-name { translate: 0 -.42em; }
+.vtc-suction-row > .vtc-wants { position: absolute; right: .38em; top: calc(50% + .3em); }
+
+/* 作業中の相手（versus/opponent.js）。工程の並びと制作ランクの間は、どの工程でも空いている。
+   一言は工程の並びにだけ重ね、作っている絵・ゲージ・温度計は隠さない。 */
+.vs-foe { position: absolute; z-index: 6; pointer-events: none; inset: max(var(--u), env(safe-area-inset-top, 0px)) auto auto var(--draw-gauge-left); }
+.vs-foe-seat { position: absolute; left: calc(19.5 * var(--u)); top: calc(-.3 * var(--u)); width: calc(6.6 * var(--u)); }
+.vs-foe-card {
+  aspect-ratio: 3 / 2; padding: calc(.18 * var(--u)); background: var(--foe);
+  clip-path: polygon(11% 0, 100% 0, 89% 100%, 0 100%);
+}
+.vs-foe-face { position: relative; height: 100%; overflow: hidden; background: #241a33; clip-path: inherit; }
+.vs-foe-face > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }
+.vs-foe-seat > b {
+  position: absolute; right: 0; top: calc(100% - .35em); min-width: 3.4em; padding: 0 .35em; box-sizing: border-box;
+  font: 700 max(12px, 1.2 * var(--u))/1.4 var(--font); text-align: center; white-space: nowrap; color: #fff; background: #130c1ff2;
+  border-bottom: 2px solid var(--foe);
+}
+.vtc[data-step="dodge"] .vs-foe-seat > b { display: none; } /* 雑念の数と重ねない */
+.vs-foe-say {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; width: calc(19 * var(--u)); min-height: calc(4.4 * var(--u)); margin: 0;
+  display: grid; align-content: center; padding: .28em 1em .32em .6em; color: #22152f; background: #fffaf0;
+  font: 700 max(12px, 1.32 * var(--u))/1.38 var(--font); text-wrap: balance;
+  border-left: calc(.3 * var(--u)) solid var(--foe); clip-path: polygon(0 0, 95% 0, 95% 34%, 100% 50%, 95% 66%, 95% 100%, 0 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vs-foe-card { animation: vs-foe-breathe 3.6s ease-in-out infinite; }
+  .vs-foe-card[data-react="nod"] { animation: vs-foe-nod .32s ease-out; }
+  .vs-foe-card[data-react="startle"] { animation: vs-foe-startle .42s cubic-bezier(.2, 1.3, .4, 1); }
+  .vs-foe-say { animation: vs-foe-talk .2s ease-out; transform-origin: 100% 50%; }
+}
+@keyframes vs-foe-breathe { 50% { transform: translateY(1px); } }
+@keyframes vs-foe-nod { 40% { transform: translateY(calc(.35 * var(--u))); } }
+@keyframes vs-foe-startle { 0% { transform: scale(1.28); filter: brightness(1.7); } }
+@keyframes vs-foe-talk { from { opacity: 0; transform: scaleX(.86); } }

@@ -1,5 +1,10 @@
 /* 水煙VS。対戦ポスターの墨、各店の差し色と赤い斜線を入口にも使う。 */
+/* 本文の小さい書体に無い、水煙VSの字だけ（remake/tools/build_font.py --versus）。全部入りを読まずに最後まで遊べる。 */
+@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Versus.woff2?v=20261225") format("woff2"); font-weight: 100 900; font-display: block; unicode-range: U+B1,U+422,U+43D-43E,U+441-442,U+447,U+44C,U+4E01,U+4E09,U+4E21,U+4E26,U+4E38,U+4E45,U+4E59,U+4E94,U+4ECB,U+4EFB,U+4F1D,U+4F4D-4F4E,U+4F59,U+4F9B,U+4FA1,U+500D,U+5019,U+5024,U+504F,U+5074,U+50AC,U+50B7,U+50CD,U+50D5,U+511A,U+5171,U+5177-5178,U+51B7,U+5203,U+5217,U+5224,U+5236-5237,U+5272,U+529F,U+52D8,U+5316-5317,U+5357-5358,U+539A,U+53CB-53CE,U+53E5,U+53EF,U+53F7,U+541B,U+5451,U+5468,U+5473,U+547C,U+54C1,U+5589,U+565B,U+56DB,U+56F0,U+56F2,U+56FA,U+5747,U+578B,U+57CB,U+5805,U+58F2,U+58FA,U+591A,U+592E,U+5973,U+59CB,U+5B09,U+5B88-5B89,U+5BB5,U+5BB9,U+5BC2,U+5BC6,U+5BE7,U+5BE9,U+5BF8,U+5C04,U+5C3D-5C3E,U+5C40,U+5C5E,U+5D29,U+5DE1,U+5E2B,U+5E2F,U+5E45,U+5E73,U+5F15,U+5F31,U+5F37,U+5F3E,U+5F71,U+5F79,U+5F84,U+5FAE,U+5FB4,U+5FD8-5FD9,U+5FDC,U+5FF5,U+601D,U+602A,U+6094,U+60DC,U+614B-614C,U+6163,U+61B6,U+6226,U+624D,U+6253,U+6255,U+6271,U+6291,U+629C,U+629E,U+62BC,U+62E0,U+6311,U+631F,U+6357,U+63A1,U+63A7,U+63C3,U+63CF-63D0,U+63DB,U+63FA,U+6483,U+64CD,U+653B,U+6557,U+6559,U+6570,U+65AC,U+65E7,U+661F,U+666E,U+66B4,U+66FF,U+6709,U+671B,U+671F,U+672B,U+6750,U+6797,U+679A,U+67C4,U+67F1,U+67FB,U+683C,U+6843,U+68B0,U+68D2,U+68DA,U+6975,U+697D,U+6A19,U+6A8E,U+6B32,U+6B63,U+6B73,U+6BB4,U+6BCE,U+6D45,U+6D78,U+6DBC,U+6DFB,U+6E29,U+6E2C,U+6E80,U+6F14,U+6FC0,U+6FC3,U+7070,U+708E,U+7126,U+71BE,U+71C3,U+7206,U+7279,U+72B6,U+72D9,U+72ED,U+7372,U+7387,U+751F,U+7532-7533,U+7565,U+767A,U+7684,U+76DB,U+7763,U+77E2,U+77ED,U+7834,U+793E,U+7968,U+79C1,U+79F0,U+7A0B,U+7A3F,U+7A4F,U+7A74,U+7AEF,U+7AF6,U+7B49,U+7BA1,U+7BC4,U+7CBE,U+7CFB,U+7D05,U+7D20,U+7D2B,U+7D30,U+7D39,U+7D50,U+7D5E,U+7D76,U+7D99,U+7DAD,U+7DCF,U+7DD1-7DD2,U+7E26,U+7E2E,U+7E3E,U+8010,U+8017,U+8077,U+80A9,U+80FD,U+820C,U+821E,U+82AF,U+82FA,U+83D3,U+843D,U+84B8,U+84CB,U+8587,U+8594,U+8679,U+88AB,U+88D5,U+88DC,U+8996,U+89E6,U+8A00,U+8A33,U+8A55,U+8A73,U+8A9E,U+8AAC,U+8AB2,U+8ACB,U+8AD6,U+8B1B,U+8B58,U+8C61,U+8CB0,U+8CB8,U+8D70,U+8D77,U+8D8A,U+8E0F,U+8EAB,U+8EE2,U+8EFD,U+8F09,U+8F2A,U+8FF7,U+9003,U+901F,U+9045,U+9060,U+9069,U+907F,U+90ED,U+916C,U+91C9,U+91CD,U+91E3,U+9583,U+95C7,U+95D8,U+964D,U+9694,U+9699,U+96A0,U+96E3,U+96EA,U+975E,U+97FB,U+97FF,U+9805-9806,U+984C,U+9858,U+985E,U+98DF,U+9996,U+9A0E,U+9A13,U+9A5A,U+9EC4,U+9F3B,U+9F8D; }
+@font-face { font-family: "Suien Name"; src: url("../fonts/ZenOldMincho-Versus.woff2?v=20261225") format("woff2"); font-weight: 700; font-display: block; unicode-range: U+4E21,U+4F1D,U+4F9B,U+4FFA,U+5177,U+51B7,U+5217,U+5224,U+5357,U+53E3,U+540D,U+541B,U+5473,U+597D,U+59CB,U+5BFE,U+5C5E,U+5E2B,U+5F53,U+5FD8,U+5FF5,U+60AA,U+60DC,U+6226,U+624D,U+629C,U+6307,U+63A7,U+63D0,U+653B,U+6559,U+6570,U+666E,U+6750,U+679A,U+679C,U+6BB4,U+6BCE,U+6DBC,U+6E1B,U+6E29,U+6FC3,U+7126,U+71B1,U+751F,U+7565,U+767A,U+7968,U+79C1,U+79D2,U+7B11,U+7CFB,U+82E6,U+83D3,U+84B8,U+899A,U+8AD6,U+8EFD,U+9003,U+901A,U+91CD,U+91E3,U+9854; }
 @keyframes sv-cursor { to { transform: scale(.966); } }
+/* 単体ページは1画面で完結する。遊んでいる指で引っ張って更新・ページ送りが起きないようにする。 */
+html, body { overscroll-behavior: none; }
 :root[data-vs-size] { --vt-width: min(100vw, 59.09dvh); --sv-height: 100dvh; }
 /* Xでは実際に見える範囲に合わせ、下端のタップ余白を残す。通常は本編と同じ寸法。 */
 :root[data-vs-size="x"] {
@@ -467,7 +472,7 @@
 .is-final .sv-hint { grid-template-columns: 1fr; text-align: center; }
 .is-final .sv-hint p { min-height: 0; font-size: max(13px,3.65cqw); text-wrap: balance; }
 .sv-judges { display: flex; align-items: center; justify-content: center; gap: 1.65cqw; }
-.sv-judges span { width: min(9cqw,5cqh); aspect-ratio: 1; display: block; overflow: hidden; border-radius: 50%; border: 1px solid #ffe8a6; background: #552f80; }
+.sv-judges > span { width: min(9cqw,5cqh); aspect-ratio: 1; display: block; overflow: hidden; border-radius: 50%; border: 1px solid #ffe8a6; background: #552f80; }
 .sv-judges img { width: 100%; }
 .sv-help { font-size: max(12px,3.55cqw); color: var(--yellow); }
 #versus .sv-result[data-result="lose"] { gap: 1.25cqh; }
@@ -602,7 +607,7 @@
 .sv-judge-chip[aria-pressed="true"] .sv-judge-tag small { color: #51258e; }
 .sv-judge-chip .sv-judge-pref {
   display: block;
-  font-size: max(11.5px, 3.15cqw);
+  font-size: max(12px, 3.15cqw);
   font-weight: 900;
   line-height: 1.2;
   letter-spacing: -.04em;
@@ -695,7 +700,7 @@
 /* 低いアプリ内表示でも、審査員の長い一言まで2行で読み、相手の札が動かないようにする。 */
 @container versus (width < 300px) {
   #versus .sv-comment { padding-inline: 2cqw; }
-  .sv-judge-chip .sv-judge-pref { font-size: 11px; letter-spacing: -.06em; }
+  .sv-judge-chip .sv-judge-pref { font-size: 12px; letter-spacing: -.06em; }
 }
 .sv-line {
   grid-column: 1 / -1;
@@ -743,9 +748,35 @@
   font: 900 max(12px,4.6cqw)/1.36 var(--font);
   white-space: nowrap;
 }
-.sv-select[data-selected="ageha"] .sv-reward b { font-size: max(12px,4.02cqw); }
+/* 勝利報酬の右に、審査員の紹介への入口を置く。 */
+.sv-stakes { display: grid; grid-template-columns: minmax(0,1fr) auto; background: #211236; box-shadow: .8cqw .95cqw var(--night); }
+.sv-stakes .sv-reward { box-shadow: none; }
+#versus .sv-judges-open {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: 44px;
+  padding: 0 4.6cqw 0 5cqw;
+  position: relative;
+  font: 900 max(12px,3.3cqw)/1.25 var(--font);
+  text-align: left;
+  color: var(--night);
+  background: var(--yellow);
+  clip-path: polygon(2.6cqw 0,100% 0,100% 100%,0 100%);
+}
+.sv-judges-open b { font-size: max(14px,4.3cqw); }
+.sv-judges-open::after {
+  content: "";
+  position: absolute;
+  right: 2.2cqw;
+  bottom: 26%;
+  border: .34em solid transparent;
+  border-left: .55em solid var(--night);
+  border-right: none;
+}
+#versus .is-final .sv-judges-open { clip-path: polygon(2.6cqw 0,100% 0,calc(100% - 2.6cqw) 100%,0 100%); padding-inline: 5.4cqw 6.4cqw; }
+.is-final .sv-judges-open::after { right: 4cqw; }
 @container versus (width < 285px) {
-  .sv-select[data-selected="ageha"] .sv-reward b { letter-spacing: -.045em; }
   .sv-reward i { margin-right: .42em; }
   .sv-select h1 { font-size: 6.2cqw; }
   .sv-tally { column-gap: .15em; }
@@ -773,7 +804,7 @@
   .sv-line { min-height: 2.35em; font-size: max(12px, 3.2cqw); }
   #versus .sv-judge-chip { padding: .9cqw 1cqw 1cqw; gap: .4cqw; }
   .sv-judge-chip .sv-icon { width: 20px; height: 20px; }
-  .sv-judge-chip .sv-judge-pref { font-size: max(11px, 2.95cqw); }
+  .sv-judge-chip .sv-judge-pref { font-size: max(12px, 2.95cqw); }
   .sv-reward { grid-template-columns: 21% 1fr; }
   .sv-box { scale: .79; translate: 0 -7%; }
   .sv-rival[aria-pressed="true"]::before { font-size: 14px; top: -1.8cqw; left: -2.55cqw; }
@@ -829,82 +860,198 @@
 #versus button:active:not(:disabled) { filter: brightness(1.35); }
 .sv-wait { position: absolute; inset: auto 0 0; padding: 5cqh; background: var(--night); text-align: center; }
 
-/* 選択した店の紋と店主が飛び込む。0.5秒の着地音で影から色に切り替える。 */
+/* 人物絵。寄り方が一枚ずつ違うので、置く側は頭の高さ（--head）と中心（--at-x・--at-y）だけを決める。
+   絵の大きさは、原画の幅を100とした頭の中心と高さの実測値（--x・--y・--h。versus/cast.js）から出す。 */
+.sv-cast {
+  --w: calc(var(--head) * 100 / var(--h));
+  position: absolute;
+  width: var(--w);
+  max-width: none;
+  left: calc(var(--at-x) - var(--w) * var(--x) / 100);
+  top: calc(var(--at-y) - var(--w) * var(--y) / 100);
+  transform-origin: calc(var(--x) * 1%) calc(var(--w) * var(--y) / 100);
+}
+
+/* 店主の登場。札が開く(0〜.24s) → 目元の寄り(.14〜.5s) → 着地音と同時に全身と名前(.5s〜)。 */
 #versus .sv-stage {
+  --slant: 13cqw;
+  --floor: 61cqh;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--night);
+  background: #120720;
   font-weight: 900;
   text-align: center;
   outline: none;
 }
-.sv-rush, .sv-rush::before, .sv-rush::after { position: absolute; inset: 0; }
-.sv-rush {
-  background: linear-gradient(#20093b 3%, transparent 32% 66%, #20093b 94%), var(--scene) center / cover;
-}
+.sv-stage > * { position: absolute; }
+/* 店の絵の上に、店主へ向かう集中線。 */
+.sv-rush { inset: 0; background: var(--scene) center 30% / cover; }
 .sv-rush::before {
   content: "";
-  background: repeating-linear-gradient(0deg, #2b104a73 0 1px, transparent 1px 4px);
-}
-.sv-rush::after {
-  content: "";
-  background: repeating-linear-gradient(90deg, transparent 0 10cqw, var(--accent) 20cqw 41cqw, transparent 65cqw 85cqw);
-  mask: repeating-linear-gradient(#000 0 1px, transparent 1px 3cqw, #000 3cqw 3.7cqw, transparent 3.7cqw 10cqw);
-  transform: skewY(-6deg);
-  opacity: .67;
-}
-.sv-stage img {
   position: absolute;
-  left: 50%;
-  top: 17%;
-  translate: -50%;
-  width: min(148cqw, 76cqh);
-  filter: drop-shadow(1.5cqw .4cqw #050919);
-  mask-image: linear-gradient(black 62%,transparent 90%);
+  inset: -30%;
+  background: repeating-conic-gradient(from 3deg at 50% 41%, #14062ae0 0 2.2deg, transparent 2.9deg 7deg, #14062ab8 7.6deg 8.8deg, transparent 9.4deg 15deg);
+  mask: radial-gradient(ellipse 48% 36% at 50% 41%, transparent 62%, #000 100%);
+}
+/* 店名の帯。店主の後ろを流れ続ける。 */
+.sv-tape {
+  top: 33cqh;
+  left: -6cqw;
+  display: flex;
+  rotate: -9deg;
+  transform-origin: 0 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 .9cqw #120720;
+  white-space: nowrap;
+}
+.sv-tape i {
+  padding: .06em .32em .1em;
+  font: italic 900 12.5cqw/1.12 "DejaVu Sans", var(--font);
+  letter-spacing: -.03em;
+  color: #180a2b;
+}
+.sv-tape i:nth-child(even) { color: transparent; -webkit-text-stroke: .3cqw #180a2b; }
+.sv-stage .sv-boss {
+  --head: max(49.5cqw, 22.8cqh);
+  --at-x: 50%;
+  --at-y: 23.5cqh;
+  /* 寄りの絵は斜めの床の低い側まで届かない。切れ目を見せずに消す。 */
+  mask-image: linear-gradient(#000 88%, transparent);
+  filter: drop-shadow(-1.1cqw 0 var(--accent)) drop-shadow(1.6cqw .8cqw #120720);
+}
+/* 下の三分の一は斜めの床。名前の置き場所にする。 */
+.sv-floor {
+  inset: var(--floor) 0 0;
+  background: radial-gradient(#ffffff1c .42cqw, transparent .5cqw) 0 0 / 2.3cqw 2.3cqw, linear-gradient(172deg, #2b1050, #120720 58%);
+  clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+}
+.sv-floor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  clip-path: polygon(0 var(--slant), 100% 0, 100% 1.5cqw, 0 calc(var(--slant) + 3.1cqw));
 }
 .sv-stage .sv-no {
-  position: absolute;
-  inset: 8% 0 auto;
-  letter-spacing: .22em;
-  font-size: 6cqw;
-  text-shadow: .08em .1em #031423;
-  color: var(--accent);
-  transform: skewX(-12deg);
+  left: 4.5cqw;
+  top: max(3.4cqh, env(safe-area-inset-top) + 1cqh);
+  display: flex;
+  align-items: baseline;
+  gap: 1.6cqw;
+  padding: .7cqw 4.6cqw .9cqw 2.6cqw;
+  background: #120720;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3.4cqw) 100%, 0 100%);
+  font-style: italic;
+  color: white;
 }
-.sv-name {
-  position: absolute;
-  inset: auto -6% 15%;
-  transform: rotate(-6deg);
-  background: linear-gradient(90deg, transparent, #220a3d 12% 88%, transparent);
-  border-block: 1cqw solid var(--accent);
-  box-shadow: 0 .6cqw #180d2a, 0 -1.5cqw #180d2a;
-  line-height: 1.18;
-  padding: 2cqh 0;
+.sv-no small { font: italic 900 4.6cqw/1.2 "DejaVu Sans", var(--font); letter-spacing: .06em; }
+.sv-no b { font: italic 900 9.6cqw/1 "DejaVu Sans", var(--font); color: var(--accent); }
+.sv-stage .sv-name {
+  left: 50%;
+  top: calc(var(--floor) - 1.5cqh);
+  width: 100%;
+  translate: -50%;
+  rotate: -7deg;
+  display: grid;
+  justify-items: center;
 }
+.sv-name > img { position: absolute; z-index: -1; top: 50%; left: 50%; translate: -50% -50%; width: 58cqw; opacity: .2; }
 .sv-name b {
-  display: block;
-  font: 900 15cqw/1.2 "Suien Title", var(--font);
-  text-shadow: 0 .06em 0 #d84536;
+  display: flex;
+  justify-content: center;
+  font: 900 min(calc(90cqw / var(--n)), 19cqh)/1.02 "Suien Title", var(--font);
+  color: #fffdf6;
+  -webkit-text-stroke: .13em #120720;
+  paint-order: stroke;
+  filter: drop-shadow(.06em .07em 0 var(--accent));
 }
-.sv-stage[data-rival="dr_charcoal"] b { font-size: 11cqw; }
-.sv-name small { color: var(--accent); letter-spacing: .12em; font-size: 6cqw; font-style: italic; }
+.sv-name i { font-style: normal; display: block; }
+.sv-stage[data-rival="dr_charcoal"] .sv-name { top: calc(var(--floor) - 3cqh); }
+.sv-stage[data-rival="dr_charcoal"] .sv-name b:last-child { font-size: min(27cqw, 14cqh); margin-top: -.14em; }
+.sv-alias {
+  left: 0;
+  right: 0;
+  bottom: max(8cqh, env(safe-area-inset-bottom) + 3cqh);
+  display: grid;
+  justify-items: center;
+  gap: .7cqh;
+  color: white;
+}
+.sv-alias small { font: italic 900 4.5cqw/1.2 "DejaVu Sans", var(--font); letter-spacing: .1em; color: var(--accent); }
+.sv-alias strong {
+  padding: .22em 1.3em .28em;
+  font: 900 min(7.2cqw, 4cqh)/1.3 var(--font);
+  color: #180a2b;
+  background: #fffdf6;
+  clip-path: polygon(.6em 0, 100% 0, calc(100% - .6em) 100%, 0 100%);
+}
+/* 目元だけの帯。ここで一拍ためる。 */
+.sv-eyes {
+  left: -12%;
+  top: 34cqh;
+  width: 124%;
+  height: 21cqh;
+  overflow: hidden;
+  rotate: -9deg;
+  background: var(--accent);
+  border-block: 1.1cqw solid white;
+  visibility: hidden;
+}
+.sv-eyes-art { --head: 105cqw; --at-x: 50%; --at-y: calc(50% - 25cqw); filter: drop-shadow(1.4cqw 0 #120720); }
+.sv-flash { inset: 0; background: white; opacity: 0; pointer-events: none; }
+/* 低いアプリ内表示では床を下げ、顔と名前の間を詰める。 */
+@container versus (aspect-ratio > 39/72) {
+  #versus .sv-stage { --floor: 62cqh; --slant: 10cqw; }
+  .sv-stage .sv-boss { --at-y: 19cqh; }
+  .sv-tape { top: 28cqh; }
+  .sv-alias { bottom: 3.5cqh; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .sv-rush { animation: sv-open .32s ease-out both; }
-  .sv-rush::after { animation: sv-lines .35s linear infinite; }
-  .sv-stage img { animation: sv-land .72s ease-out both; }
-  .sv-name { animation: sv-name .36s .42s ease-out both; }
+  #versus .sv-stage { animation: boss-open .24s cubic-bezier(.7,0,.16,1) both, boss-quake .26s .5s linear; }
+  .sv-rush { animation: boss-dim .5s step-end both; }
+  .sv-rush::before { animation: boss-ray .16s 6 steps(2) .5s both; }
+  .sv-tape { animation: boss-tape-in .34s .6s cubic-bezier(.1,.9,.2,1) both, boss-tape 9s .6s linear infinite; }
+  .sv-stage .sv-boss { animation: boss-land .3s .5s cubic-bezier(.12,.86,.25,1) both, boss-push 4s .8s ease-out both; }
+  .sv-floor { animation: boss-floor .24s .5s cubic-bezier(.1,.9,.2,1) both; }
+  .sv-name > img { animation: boss-late .3s .9s both; }
+  .sv-name i { animation: boss-stamp .2s calc(.6s + var(--i) * .065s) cubic-bezier(.2,.8,.3,1.25) both; }
+  .sv-stage .sv-no { animation: boss-side .26s .72s cubic-bezier(.1,.9,.2,1) both; }
+  .sv-alias small { animation: boss-late .2s .98s both; }
+  .sv-alias strong { animation: boss-wipe .26s 1.02s cubic-bezier(.1,.9,.2,1) both; }
+  .sv-eyes { animation: boss-eyes .37s .14s both; }
+  .sv-eyes-art { animation: boss-gaze .37s .14s linear both; }
+  .sv-flash { animation: boss-flash .26s .49s ease-out; }
+  .sv-stage.leave { animation: boss-leave .2s cubic-bezier(.6,0,.9,.5) both !important; }
 }
-@keyframes sv-open { from { clip-path: inset(50% 0); } to { clip-path: inset(0); } }
-@keyframes sv-lines { to { background-position-x: -85cqw; } }
-@keyframes sv-land {
-  0%, 24% { transform: translateX(95%); filter: brightness(0); }
-  64% { transform: translateX(-3%); filter: brightness(0); }
-  70% { transform: scale(1.05); filter: brightness(1.8); }
+@keyframes boss-open { from { clip-path: inset(var(--from)); } to { clip-path: inset(0); } }
+@keyframes boss-dim { from { filter: brightness(.34) saturate(.6); } }
+@keyframes boss-ray { to { transform: rotate(3.5deg) scale(1.06); } }
+@keyframes boss-tape-in { from { clip-path: inset(-2cqw 100% -2cqw 0); } to { clip-path: inset(-2cqw 0); } }
+@keyframes boss-tape { to { transform: translateX(-100cqw); } }
+@keyframes boss-land { from { transform: scale(1.62); opacity: 0; } 12% { opacity: 1; filter: brightness(2.4); } 60% { transform: scale(.985); } }
+@keyframes boss-push { to { scale: 1.055; } }
+@keyframes boss-floor { from { transform: translateY(100%); } }
+@keyframes boss-late { from { opacity: 0; } }
+@keyframes boss-stamp { from { transform: scale(2.7) rotate(9deg); opacity: 0; } 40% { opacity: 1; } }
+@keyframes boss-side { from { transform: translateX(-120%); } }
+@keyframes boss-wipe { from { transform: translateX(110cqw) skewX(-24deg); } }
+@keyframes boss-eyes {
+  0% { visibility: visible; transform: scaleY(0); }
+  24% { transform: scaleY(1); }
+  84% { transform: scaleY(1); opacity: 1; }
+  99% { visibility: visible; transform: scaleY(4.6); opacity: 0; }
+  100% { visibility: hidden; opacity: 0; }
 }
-@keyframes sv-name { from { translate: -110%; } 72% { translate: 3%; } }
+@keyframes boss-gaze { from { transform: translateX(16cqw); } to { transform: translateX(-9cqw); } }
+@keyframes boss-flash { from { opacity: .85; } to { opacity: 0; } }
+@keyframes boss-quake {
+  20% { transform: translate(-1.6cqw, 1.1cqh); } 40% { transform: translate(1.3cqw, -.8cqh); }
+  60% { transform: translate(-.8cqw, .5cqh); } 80% { transform: translate(.4cqw, -.2cqh); }
+}
+@keyframes boss-leave { to { clip-path: polygon(0 -20%, 100% -40%, 100% -20%, 0 0); } }
 
 /* 勝ち負け・票と、次の対戦に残るもの。 */
 #versus .sv-result {
@@ -928,7 +1075,13 @@
   container: winner / size;
   background: var(--menu-smoke) center / cover, var(--screentone), var(--burst);
 }
-.sv-result[data-result="win"] .sv-winner > img { top: auto; bottom: -52%; left: 43%; }
+.sv-result[data-result="win"] .sv-winner > img {
+  height: 152%;
+  object-fit: contain;
+  bottom: -52%;
+  left: 43%;
+  transform: translateX(-50%);
+}
 .sv-result[data-result="win"] .sv-winner h1 { font-size: min(21cqw, 23cqh); }
 .sv-shop {
   position: absolute;
@@ -946,9 +1099,11 @@
 }
 .sv-shop img { width: 7.4cqw; }
 .sv-winner > img {
+  --head: max(48cqw, 27cqh);
+  --at-x: 50%;
+  --at-y: calc(36% + env(safe-area-inset-top) / 2);
+  position: absolute;
   filter: drop-shadow(-.6cqw 0 white) drop-shadow(1.3cqw .4cqw #22083d);
-  height: 152%; object-fit: contain;
-  position: absolute; top: env(safe-area-inset-top); left: 47%; transform: translateX(-50%);
 }
 .sv-winner h1 {
   position: absolute;
@@ -1106,19 +1261,7 @@
   z-index: -1;
 }
 .sv-report-face + .sv-report-face { left: auto; right: 0; scale: -1 1; background: var(--opponent); }
-.sv-report-face img {
-  position: absolute;
-  width: 162%;
-  max-width: none;
-  left: 39%;
-  top: 36%;
-  translate: -50% -36%;
-}
-.sv-report-face[data-rival] img { left: 47%; }
-.sv-report-face[data-rival="dr_charcoal"] img { translate: -50% -43%; }
-.sv-report-face[data-rival="ageha"] img { translate: -50% -35%; }
-.sv-report-face[data-rival="naru"] img { translate: -50% -24%; }
-.sv-report-face[data-rival="adam"] img { translate: -50% -28%; }
+.sv-report-face img { --head: 20cqw; --at-x: 46%; --at-y: 16%; }
 .sv-report .sv-totals { grid-template-columns: 1fr 33% 1fr; }
 .sv-report .sv-totals > span {
   background: var(--night);
@@ -1189,6 +1332,10 @@
 }
 .sv-report [data-pick="hold"] strong { background: #493860; color: #f4eaff; }
 .sv-report li p { grid-column: 2 / -1; text-wrap: pretty; }
+/* 票に効いた好み。◎は加点、×は減点。 */
+.sv-reasons { display: flex; flex-wrap: wrap; gap: .3em .5em; margin-top: .2em; }
+.sv-reasons i { padding: .08em .5em; font: 800 12px/1.4 var(--font); color: #5c269a; background: #eadfff; }
+.sv-reasons i.minus { color: #8f1d38; background: #ffdfe4; }
 .sv-prize {
   display: flex;
   align-items: center;
@@ -1523,8 +1670,8 @@
 @keyframes sv-stamp { from { scale: 1.45; opacity: .4; } 65% { scale: .95; } }
 @keyframes sv-pulse { to { translate: 22%; } }
 @keyframes sv-appear { from { translate: 0 -3cqw; opacity: 0; } }
-/* 裏の作業台だけ隠す。結果画面から開いたおまけの会話パッドは手前で使う。 */
-.versus:has(#versus:not([hidden])) :is(.vt-shell, #viewport):not(.vs-story *) { visibility: hidden; }
+/* 選択・結果などを出している間は、裏の作業台を隠す。 */
+.versus:has(#versus:not([hidden])) :is(.vt-shell, #viewport) { visibility: hidden; }
 
 #versus .sv-title:focus-visible { outline: none; }
 /* 画面全体で始める操作と、表示領域の調整を分ける。 */
@@ -1894,6 +2041,8 @@
   background: var(--night);
   clip-path: polygon(12% 49%,20% 36%,33% 54%,57% 16%,66% 28%,34% 81%);
 }
+.sv-gear header { position: relative; }
+#versus .sv-gear header .sv-judges-open { position: absolute; right: -5cqw; bottom: 0; }
 .sv-gear-tip {
   display: grid;
   grid-template-columns: 16% 1fr;
@@ -2041,7 +2190,7 @@
   display: block;
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: .06em;
+  letter-spacing: .02em;
   color: var(--yellow);
 }
 .sv-judges-heading h2 {
@@ -2056,7 +2205,7 @@
 .sv-paused-tag {
   flex: none;
   padding: 2px 9px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   color: var(--night);
   background: var(--yellow);
@@ -2119,7 +2268,7 @@
 }
 .sv-judge-meta small b {
   padding: 1px 7px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   color: var(--paper);
   background: var(--violet);

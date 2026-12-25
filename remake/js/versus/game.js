@@ -7,20 +7,27 @@ import { initSideArea } from "../core/side-area.js";
 import { installRotateGuard } from "../core/rotate-guard.js";
 import { unlockAudio } from "../core/audio.js";
 import { setActive } from "../looks/vertical.js";
+import "../looks/vertical/scenes.js"; // 必ず使う。作業台と同じ1本に入れ、初戦の前の往復を減らす。
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { voteBroadcast } from "./vote.js";
 import { judgePortrait } from "./guests.js";
 import { bustOf } from "../craft/tournament-show.js";
-import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel } from "./rules.js";
+import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel, steamStage } from "./rules.js";
 import { intro, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
+import { bgm, initVersusBgm } from "./bgm.js";
+import { judgePanel } from "./introduction.js";
+import { showVersusJudges } from "../craft/judge-guide.js";
 
-export { prepareIntro, prepareChristmas } from "./story.js";
+export { bgm };
+export const showJudges = rival => showVersusJudges(judgePanel(rival));
+export { prepareIntro } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
-export async function init() {
+export async function init(earlyAudio = null) {
+  initVersusBgm(earlyAudio);
   const [leaves, gear, blends, cast, manifest, broadcast] = await Promise.all(
     ["flavors", "equipment", "recipes", "characters", "manifest", "broadcast"].map(async name => {
       const base = ["manifest", "broadcast"].includes(name) ? "data/" : "../data/";
@@ -50,12 +57,14 @@ export async function fight(rival, progress, retry, sound, onPause) {
   const learning = !progress.defeated.length;
   state.flavors = [...progress.flavors];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
+  bgm(rival.id === FINAL.id ? "lab" : "shop");
   if (!retry) await intro(rival, { first });
   await playDuel(rival.id);
+  bgm("craft");
   const equipment = await chooseEquipment(rival, first, sound, onPause);
   const craft = await runVersusCraft({
-    rival, sound, onPause,
-    equipment, assistLevel: assistLevel(progress),
+    rival, sound, onPause, again: retry,
+    equipment, assistLevel: assistLevel(progress), stage: steamStage(progress),
     flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
     final: rival.id === FINAL.id,
   });
@@ -72,6 +81,7 @@ export const ballotIcon = (rival, guest) =>
 export async function announce(rival, match, first) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
   const final = rival.id === FINAL.id;
+  bgm("vote");
   if (first) await beforeVote(rival);
   const seats = new Map(rival.judges.map(guest => [guest.id, guest]));
   await showRivalBallots(rival.id, match, {
@@ -88,5 +98,6 @@ export async function announce(rival, match, first) {
     },
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
+  bgm(final && match.won ? "clear" : "result");
   await outro(rival, { won: match.won, first });
 }

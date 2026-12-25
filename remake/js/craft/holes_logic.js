@@ -2,10 +2,12 @@
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+// r はアルミの半径に対する輪の位置。折り込んだ縁から離し、葉の上に収まるよう内側へ寄せる（2026-12-25 オーナー・#6113）。
+// 位置は見た目と狙う場所だけで、採点・熱・吸い感には使わない。
 export const RINGS = [
-  { id: "outer", label: "外周", r: 0.8, targets: 12, weight: 0.5, role: "熱の広がり・安定感" },
-  { id: "middle", label: "中周", r: 0.54, targets: 12, weight: 0.3, role: "中ほどへ熱を届ける" },
-  { id: "inner", label: "内周", r: 0.27, targets: 0, weight: 0.2, role: "中心寄りにも空気を通す" },
+  { id: "outer", label: "外周", r: 0.69, targets: 12, weight: 0.5, role: "熱の広がり・安定感" },
+  { id: "middle", label: "中周", r: 0.47, targets: 12, weight: 0.3, role: "中ほどへ熱を届ける" },
+  { id: "inner", label: "内周", r: 0.25, targets: 0, weight: 0.2, role: "中心寄りにも空気を通す" },
 ];
 // アルミを使わないHMD（ロートス型）。ボウルに直接のせるので、アルミ張り＋穴あけをしない。
 export const FOIL_FREE_HMS = ["lotos_hagal", "lotos_plus", "aurora_lotos"];

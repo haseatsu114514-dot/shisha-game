@@ -14,7 +14,6 @@
 }
 .vs-story::backdrop { background: #000; }
 .vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
-.vs-story .vs-christmas { object-position: center 24%; }
 /* 全画面の解除などで、表示中のページが組版時より狭くなっても読めるようにする。 */
 .vs-story-lines .vt-text { white-space: pre-line; }
 .vs-story .vt-actor {
@@ -54,13 +53,6 @@
   height: min(44px, calc(var(--chips-h) + 2px));
   transform: translateY(calc(-50% + 1px));
 }
-.vs-story-reply:not(:empty) {
-  margin-top: .35em;
-  font-size: calc(1.86 * var(--u));
-  font-weight: 700;
-  text-wrap: balance;
-}
-.vs-story-reply b { color: var(--gold-hi); margin-right: .7em; }
 /* 会話中に開く手帳。短い画面では左右の余白も使い、話者の顔と台詞を一緒に見せる。 */
 .vs-story .vt-sheet {
   --available: calc(var(--sv-height) - env(safe-area-inset-top) - var(--safe-b));

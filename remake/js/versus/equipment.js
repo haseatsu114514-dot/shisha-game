@@ -6,6 +6,7 @@ import { makingArtwork } from "../core/making-art.js";
 import { mountedBowlArtFile } from "../craft/art.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
 import { openJudgesSheet } from "./judges.js";
+import { judgesButton } from "./judges-button.js";
 
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
   .map(id => EQUIPMENT_STYLES.find(style => style.bowl === id));
@@ -61,16 +62,15 @@ export function chooseEquipment(rival, first, sound, onPause) {
   }
   select(index);
   return new Promise(resolve => {
-    const peek = el("button.sv-gear-judges", {
-      type: "button", text: "審査員",
-      "aria-label": "審査員の好みを見る", "aria-haspopup": "dialog",
-      dataset: { test: "vs-gear-judges" },
-      onclick: event => {
-        sheet = openJudgesSheet(rival, {
-          sound, onPause, pauseBench: false, trigger: peek, keyboard: event.detail === 0,
-        });
-      },
+    const peek = judgesButton(event => {
+      sheet = openJudgesSheet(rival, {
+        sound, onPause, pauseBench: false, trigger: peek, keyboard: event?.detail === 0,
+      });
     });
+    peek.classList.add("sv-gear-judges");
+    peek.setAttribute("aria-label", "審査員の好みを見る");
+    peek.setAttribute("aria-haspopup", "dialog");
+    peek.dataset.test = "vs-gear-judges";
     const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
       sheet?.close();
       sound("confirm");

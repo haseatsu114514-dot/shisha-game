@@ -255,7 +255,7 @@ assert.equal(visualHoles.length, 24); assert.equal(visualHoles.at(-1).dots.lengt
 assert.equal(seCalls.filter(id => id === "foilPunch").length, 24, "each real hole has one quiet material sound");
 assert.equal(seCalls.filter(id => id === "perfect").length, 1, "a ring gets one closing sound");
 assert(!seCalls.includes("good") && !seCalls.includes("miss"), "per-hole judgement sounds do not cover the material sound");
-assert(Math.abs(visualHoles[0].target[0] - .8) < 1e-9); assert(Math.abs(visualHoles[0].target[1]) < 1e-9);
+assert(Math.abs(visualHoles[0].target[0] - logic.RINGS[0].r) < 1e-9); assert(Math.abs(visualHoles[0].target[1]) < 1e-9);
 // 完成後の連打で余分な穴や自動送りを増やさない。
 const stampCount = stamps.length; for (let i = 0; i < 5; i++) fire("hole-punch", "pointerdown"); assert.equal(stamps.length, stampCount); assert.equal(delayed.length, 1);
 assert.equal(visualHoles.length, 24, "Disabled input added a visual hole");

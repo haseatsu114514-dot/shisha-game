@@ -17,6 +17,7 @@ import { rigModelName } from "./rig-model.js";
 import { waterReflections } from "./water-reflections.js";
 import { bottleLiquid, spillStream } from "./water-tilt.js";
 import { waterBottle } from "./water-bottle.js";
+import { wantMarks } from "./draw-wants.js";
 import { speech } from "./tutorial.js";
 
 const ART = imgFileUrl("ui/vertical-craft/");
@@ -114,8 +115,9 @@ export const waterView = {
       el("b.vtc-suction-title", { text: "吸い感" }),
       el("div.vtc-suction-scale", [
         el("div.vtc-suction-bands", [
-          ...SCALE_BANDS.map(([band, name]) => el("div.vtc-suction-row", { dataset: { band } }, [
+          ...SCALE_BANDS.map(([band, name], i) => el("div.vtc-suction-row", { dataset: { band } }, [
             el("i.vtc-suction-seg", { dataset: { band } }), el("span.vtc-suction-name", { dataset: { band }, text: name }),
+            cs?.drawWants && wantMarks(cs.drawWants[2 - i]),
           ])),
           el("i.vtc-suction-now"),
         ]),
