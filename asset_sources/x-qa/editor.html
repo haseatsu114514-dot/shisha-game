@@ -104,9 +104,10 @@ const postOf = {
   H08: "何が起きるかは、ぼかしておきます。",
   H09: "返しそびれました。",
   H10: "組長はヒロインではありません。",
+  H12: "作りすぎにはご注意ください。\n（シーシャ屋が舞台のRPGです）",
   H11: "カツ丼はおごりです。"
 };
-const artOf = {"01-award": "seiza2", B10: "ash", H01: "hero", H02: "venn", H03: "seiza8", H04: "ash", H05: "axe", H07: "hero", H08: "onna-no-kan", H09: "lime", H10: "crowd", H11: "torishirabe"};
+const artOf = {"01-award": "seiza2", B10: "ash", H01: "hero", H02: "venn", H03: "seiza8", H04: "ash", H05: "axe", H07: "hero", H08: "onna-no-kan", H09: "lime", H10: "crowd", H11: "torishirabe", H12: "seiza8"};
 // 複数枚用のとき、文字が読める寄りの絵に替える
 const artTall = {H09: "lime-pair"};
 const artNow = item => $("tall").checked && artTall[item.file] || item.art;
@@ -216,7 +217,8 @@ const extra = [
     ["H08", "二股してもバレませんか？", "安心してください。\n*女の勘*、実装しました！"],
     ["H09", "彼女に返信しないと\nどうなりますか？", "*現実と同じ*です。"],
     ["H10", "普通のヒロインはいますか？", "サメと、魔女と、ギャル、\nヤンデレ、あと組長がいます。\n*普通*は在庫切れです。"],
-    ["H11", "作者から質問いいですか？", "なんで*8人*も\n作ったんですか？"]
+    ["H11", "作者から質問いいですか？", "なんで*8人*も\n作ったんですか？"],
+    ["H12", "ゲーム内で彼女は作れますか？", "*はい！*"]
   ]]
 ];
 const load=src=>{const image=new Image(); image.src=src; return image.decode().then(()=>image);};
@@ -270,7 +272,8 @@ function measure(q,a,two){
   const qlines=q.split("\n").slice(0,2), all=a.split("\n").slice(0,3);
   const lines=all.filter(t=>!t.startsWith("※")), notes=all.filter(t=>t.startsWith("※"));
   const qs=typeset(qlines,two?52:form.q,WIDTH-form.indent,600);
-  const size=typeset(lines,two?62:form.a[+(lines.length+notes.length>2)],WIDTH,900);
+  const short=plain(a).length<=5;  // 「はい！」のような一言は大きく
+  const size=typeset(lines,two?62:form.a[+(lines.length+notes.length>2)]*(short?1.5:1),WIDTH,900);
   const gap=two?16:form.gap;
   const noteSize=Math.max(24,Math.round(size*.42));
   const height=qlines.length*qs*1.36+gap+lines.length*size*1.42+(notes.length?size*.3+notes.length*noteSize*1.5:0);
