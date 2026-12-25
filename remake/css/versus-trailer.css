@@ -531,7 +531,7 @@
 .sv-frame[data-cut="climax"]::after { background: linear-gradient(#0d071680, transparent 22%, transparent 55%, #160e24 94%); }
 #versus .sv-caption[data-cut="climax"] p, .sv-caption[data-cut="climax"] h2 { font: 700 min(8.6cqw,5.2cqh)/1.35 "Suien Reel",var(--font); letter-spacing: 0; }
 /* 台詞は二行とも同じ明朝で、ひと続きに読ませる。 */
-#versus .sv-caption:is([data-cut="lesson"], [data-cut="rival"]) p { font-family: "Suien Reel",var(--font); letter-spacing: 0; }
+#versus .sv-caption:is([data-cut="lesson"], [data-cut="rival"]) p { font-family: "Suien Reel",var(--font); }
 /* 絵を先に見せ、言葉は場面ごとの間を置いて出す。送る操作はいつでも受ける。 */
 .sv-caption { --lead: .45s; --title: .95s; }
 .sv-caption[data-cut="preface"] { --title: .5s; --lead: 1.5s; }
