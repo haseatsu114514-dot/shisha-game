@@ -39,7 +39,7 @@ function coachFor(cs, { first, retry, final, judges }) {
     return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
   const mixTip = first ? "「審査員」で好みを見て、合わせますッ！"
-    : final ? "あの4人なら、どんな一台を待ってるかな" : "葉を選ぶ前に、審査員の好みを見ておこう";
+    : final ? "甘い派も刺激派も、うなずく一台にしよう" : "葉を選ぶ前に、審査員の好みを見ておこう";
   function lesson(brief, instructions) {
     const lines = retry ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }

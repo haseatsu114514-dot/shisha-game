@@ -5,14 +5,18 @@ import { el } from "../core/util.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { judgePortrait } from "./guests.js";
-import { FINAL, likingOf } from "./rules.js";
+import { FINAL, favoriteTaste, likingOf } from "./rules.js";
 
-/** 選択画面の顔札とひとこと。 */
+/** 選択画面の顔札とひとこと。好みはいちばん好きな味だけを「フルーティ大好き」の形で出し、博士戦は「甘い派・刺激派」で分ける。 */
 export function judgeEntries(rival) {
-  return rival.judges.map(guest => ({
-    id: guest.id, role: guest.code, name: guest.name, preference: guest.preference, comment: guest.comment,
-    color: guest.color, portrait: judgePortrait(guest),
-  }));
+  return rival.judges.map(guest => {
+    const taste = favoriteTaste(guest);
+    return {
+      id: guest.id, role: guest.code, name: guest.name, comment: guest.comment,
+      preference: guest.camp ?? GENRES[taste].label + guest.taste[taste], taste: GENRES[taste].color,
+      color: guest.color, portrait: judgePortrait(guest),
+    };
+  });
 }
 
 // 本編の審査員紹介と同じ4段階と印。
@@ -24,7 +28,7 @@ function judgeTable(judges) {
   return el("table", [
     el("thead", [el("tr", [el("td"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
       el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.code ? "shadow" : "" })]),
-      el("b", guest.code ?? guest.name), guest.alias && el("small", guest.alias),
+      el("b", guest.code ?? guest.name), el("small", guest.alias ?? guest.camp),
     ]))])]),
     el("tbody", [
       row("吸い感", judges.map(guest => el("td", { dataset: { level: "好き" } }, [

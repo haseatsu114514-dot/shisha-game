@@ -247,7 +247,7 @@ function choose(withTrailer = false) {
         el("div.sv-final-judges", [
           el("span.sv-judges-title", "審査員"),
           el("div.sv-judge-strip.is-final-judges", currentEntries.map(entry =>
-            el("div.sv-judge-chip.is-owner", { style: { "--judge-color": entry.color } }, [
+            el("div.sv-judge-chip.is-owner", { style: { "--judge-color": entry.color, "--taste": entry.taste } }, [
               el("span.sv-icon", [el("img", { src: entry.portrait, alt: "", class: "sv-guest" })]),
               el("b.sv-owner-name", entry.name),
               el("small.sv-judge-pref", entry.preference),
@@ -270,7 +270,8 @@ function choose(withTrailer = false) {
         el("span.sv-icon", [faces.get(entry.id)]),
         el("b.sv-judge-tag", entry.role),
       ]),
-      el("strong.sv-judge-pref", entry.preference),
+      // いちばん細い画面でだけ、「リラックス／大好き」と味の名前の後ろで折れる。
+      el("strong.sv-judge-pref", entry.preference.split(/(?=大好き$)|(?<!大)(?=好き$)/).flatMap(part => [part, el("wbr")])),
     ])));
     showJudge(0);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -464,7 +465,7 @@ function rematchNote(rival, voice, game, advice) {
 
 // 票を決めた三つ（出来・吸い感・味）を、審査員ごとに印で見せる。
 const marksOf = ({ marks }) => marks.length > 0 && el("span.sv-marks", marks.map(([label, mark]) =>
-  el("i", { dataset: { mark } }, [label, el("b", mark)])));
+  el("i", { dataset: { mark, label } }, [label, el("b", mark)])));
 
 // その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
 function scorePanel(rival, match, game, reviewing, voice) {

@@ -26,6 +26,10 @@ const guests = MOB_ART.tonari;
 // 店主の味方はいない。三人とも同じ点で票が入り、違うのは吸い感（feel）と味（taste）の好みだけ。taste に無い味は「ふつう」。
 // どの店も、同じ味が好きな二人（A・C）と、別の味が大好きな一人（B）。その味は店ごとに違い、前の店で勝った配合は次の店では通らない。
 // 二人に合わせれば勝てて、三人とも合わせられれば完全勝利。審査員データを見て、葉を選び直してもらう。
+// flavor は隠しステータスの好物。審査員データには出さず、comment と会話（script.js）で匂わせるだけにする。
+//   味の名前は言わない。身近な物からすぐ味が浮かぶ、やさしいなぞなぞにする（「スーッとしたい」では答えそのもの、「心が落ち着く」では難しすぎた）。
+//   A・C は初めから持っている葉、B はよその店主からもらう葉。左上から順に回ると、もらった葉が次の店の B に刺さる。
+// treat＝好物で入れた票、hit＝好きな味で入れた票、win＝味は違っても入れた票、spoiled＝苦手な味で落とした票のひとこと。
 // visitor はその回に店へ来ている本編の人物。会話に出るだけで、審査はしない。
 function shop({ judges, ...rival }, clears) {
   return {
@@ -42,63 +46,75 @@ const shops = [
   {
     id: "naru", name: "なる", title: "お菓子系の理論派店主", shop: "KEMURIYA", bg: "kemurikusa", reward: "vanilla",
     judges: [
-      { person: guests["friends-b"][0], alias: "最前列", preference: "甘い味", comment: "最前列で、甘いのを待ってるね！",
+      { person: guests["friends-b"][0], alias: "最前列", flavor: "chocolate", comment: "バレンタインの売り場も、最前列に並ぶよ。……自分用に",
         feel: "重い", taste: { sweet: "大好き", deep: "苦手" },
-        hit: "甘くておいしい！ 最前列にいてよかった", win: "好みとは違うのに、また吸いたくなる", lose: "なるさんの甘さのほうが、好みだったな",
+        treat: "チョコだ！ 二月まで、待てなかったんだよね", hit: "甘くておいしい！ 最前列にいてよかった",
+        win: "好みとは違うのに、また吸いたくなる", lose: "なるさんの台のほうが、また並びたくなるな",
         spoiled: "落ち着きすぎて、最前列で寝るところだった" },
-      { person: guests["train-b"][1], alias: "甘党休業中", preference: "スーッとする味", comment: "甘いのは毎日吸ってる。たまには、スーッとしたい",
+      { person: guests["train-b"][1], alias: "歯医者帰り", flavor: "mint", comment: "歯みがきしたあとの、口の中が好き。風が吹いてるみたいで",
         feel: "普通", taste: { fresh: "大好き" },
-        hit: "スーッとした。これを待ってた", win: "思ってたのと違う。でも、うまい", lose: "スーッとするの、どこかにないかな" },
-      { person: guests["train-a"][0], alias: "グラム警察", preference: "正確な甘さ", comment: "甘さは、グラムどおりが一番です。果物は、果汁のぶん重さが狂います",
+        treat: "ミントだ！ 口の中の風、これこれ！", hit: "口の中に、風が吹いた。これは効くなあ",
+        win: "思ってたのと違う。でも、うまい", lose: "今日は、口の中の風がやんだままだな" },
+      { person: guests["train-a"][0], alias: "グラム警察", flavor: "cola", comment: "黒くてしゅわしゅわのが好きです。骨は溶けていません。異常なし",
         feel: "重い", taste: { sweet: "大好き", fresh: "好き", fruit: "苦手" },
-        hit: "甘さが、グラムどおり出ています。異常なし", win: "この仕上がり、見逃せません。もう一口", lose: "仕上がりは、なるさんが正確でした",
+        treat: "コーラでしたか。骨にも仕上がりにも、異常なしです", hit: "甘さが、グラムどおり出ています。異常なし",
+        win: "この仕上がり、見逃せません。もう一口", lose: "仕上がりは、なるさんが正確でした",
         spoiled: "果汁のぶん、重さが合いません。……調べ直しです" },
     ],
   },
   {
     id: "ageha", name: "あげは", title: "バイブスの天才", shop: "MELTY PUFF", bg: "bg_ageha_shop", reward: "white_gummy_bear",
     judges: [
-      { person: guests["walkers-a"][0], alias: "フルーツ隊長", preference: "フルーツの味", comment: "フルーツ、待ってるぞ！ 隊長として！",
+      { person: guests["walkers-a"][0], alias: "ひとり応援団", flavor: "peach", comment: "昔話の、どんぶらこって流れてくるやつが大好きだ！",
         feel: "軽い", taste: { fruit: "大好き", fresh: "苦手" },
-        hit: "フルーツだ！ この一台に、敬礼！", win: "隊の規則にはない味だ。でも、うまい！", lose: "フルーツは、あげはちゃんのが好みだな",
-        spoiled: "スースーする！ 隊長、寒いのは苦手なんだ……" },
-      { person: guests["talkers-b"][1], alias: "アイス待ち", preference: "アイスっぽい味", comment: "フルーツにさ、アイスのせたくない？",
+        treat: "ピーチだ！ フレー、フレー、はじめくん！", hit: "フルーツだ！ この一台に、エールを送るぞ！",
+        win: "応援歌にはない味だ。でも、うまい！", lose: "今日のエールは、あげはちゃんに送るぞ！",
+        spoiled: "スースーする！ 声が、裏返っちゃうよ……" },
+      { person: guests["talkers-b"][1], alias: "まだ迷ってる", flavor: "vanilla", comment: "コンビニのアイス、五分悩んで、結局いつもの白いやつ",
         feel: "普通", taste: { sweet: "大好き", fresh: "好き" },
-        hit: "え、これもうパフェじゃん！", win: "アイスはないけど、これも好き！", lose: "うーん、アイスのせてほしかったな" },
-      { person: guests["friends-a"][0], alias: "充電2%", preference: "映えるフルーツ", comment: "映えるフルーツで、お願い！ まったりすると、スマホも私も寝ちゃう！",
+        treat: "バニラだ！ 五分悩んだ答え、ここにあった！", hit: "え、これもうパフェじゃん！ 迷わず一票！",
+        win: "迷ってたのに、気づいたら入れてた！", lose: "うーん……今日は、あげはちゃんにしとく！" },
+      { person: guests["friends-a"][0], alias: "充電2%", flavor: "blueberry", comment: "画面の見すぎで、目がしょぼしょぼ。目にいいやつ、お願い！",
         feel: "軽い", taste: { fruit: "好き", deep: "苦手" },
-        hit: "フルーツ、映える！ 充電、3%に増えた気がする！", win: "煙、画面からはみ出した！ 最高！", lose: "あげはちゃんの煙のほうが、でっかく撮れた！",
+        treat: "ブルーベリー！ 画面、はっきり見えてきた！", hit: "フルーツ、映える！ 充電、3%に増えた気がする！",
+        win: "煙、画面からはみ出した！ 最高！", lose: "あげはちゃんの煙のほうが、でっかく撮れた！",
         spoiled: "まったりしすぎて、スマホが先に寝ちゃった！" },
     ],
   },
   {
     id: "adam", name: "アダム", title: "ダブルアップルの伝道師", shop: "EDEN", bg: "bg_eden_shop", reward: "double_apple",
     judges: [
-      { person: guests.elder[1], alias: "質問係", preference: "落ち着く香り", comment: "質問です。心が落ち着く一台、ありますか？",
+      { person: guests.elder[1], alias: "質問係", flavor: "rose", comment: "質問です。花屋さんの前って、つい足が止まりませんか？",
         feel: "重い", taste: { deep: "大好き", sweet: "苦手" },
-        hit: "質問です。これ、おかわりできますか？", win: "質問がなくなりました。おいしいです", lose: "落ち着くのは、総督のほうでした",
+        treat: "質問です。このローズ、おかわりできますか？",
+        win: "質問がなくなりました。おいしいです", lose: "質問です。総督の台、もう一台ありますか？",
         spoiled: "質問です。……これは、デザートですか？" },
-      { person: guests.reader[0], alias: "心は南国", preference: "南国の果物", comment: "ダブルアップルの次は、南国の果物を……",
+      { person: guests.reader[0], alias: "読書のふり", flavor: "white_gummy_bear", comment: "酢豚に入ってる、あの果物。うれしい派なんです",
         feel: "普通", taste: { fruit: "大好き", sweet: "好き" },
-        hit: "果物だ。ダブルアップル以外も、あったんですね", win: "これはこれで、新しい一ページ", lose: "南国の香り、まぼろしなのかな" },
-      { person: guests["friends-a"][1], alias: "炭しか見ない", preference: "炭がはかどる味", comment: "落ち着く味だと、炭をじっと見られる。果物は、つい焼きたくなる",
+        treat: "パイナップルだ！ ……あ、読書のふり、ばれました？", hit: "果物の香りだ。本を閉じて、吸っていました",
+        win: "これはこれで、新しい一ページ", lose: "あれが出てくるのは、次の巻なのかな" },
+      { person: guests["friends-a"][1], alias: "炭しか見ない", flavor: "rose", comment: "赤くなった炭って、花束に見えるよな",
         feel: "重い", taste: { deep: "大好き", fresh: "好き", fruit: "苦手" },
-        hit: "落ち着く味だ。炭が、よく見える", win: "いい炭だった。……味？ うまいよ", lose: "炭は、総督のほうが落ち着いてた",
+        treat: "ローズか。炭の花束に、よく似合う",
+        win: "いい炭だった。……味？ うまいよ", lose: "炭は、総督のほうが落ち着いてた",
         spoiled: "果物の香りで、もう焼くことしか考えられなかった" },
     ],
   },
   {
     id: "minto", name: "みんと", title: "人気No.1キャスト", shop: "PEPPERMINT", bg: "peppermint", reward: "mint",
     judges: [
-      { person: guests.first[0], alias: "目が合った", preference: "さっぱりした果物", comment: "さっぱりした果物がいいな。あ、今、目が合った",
+      { person: guests.first[0], alias: "目が合った", flavor: "lemon", comment: "すっぱいと、片目つぶっちゃうの。……今のウインク、見てた？",
         feel: "軽い", taste: { fresh: "大好き", fruit: "好き" },
-        hit: "さっぱりしてて、好き！ ……今、目が合った？", win: "さっぱりじゃないのに、目が離せない", lose: "さっぱりなら、みんとちゃんのが好みかな" },
-      { person: guests.elder[0], alias: "帽子が迷子", preference: "落ち着く味", comment: "帽子を探して、くたびれてね。落ち着くのが吸いたい",
+        treat: "レモン、大好き！ ……今、私のために選んだ？", hit: "さっぱりしてて、好き！ ……今、目が合った？",
+        win: "いつもの味じゃないのに、目が離せない", lose: "ごめん。今、みんとちゃんと目が合っちゃった" },
+      { person: guests.elder[0], alias: "帽子が迷子", flavor: "double_apple", comment: "白雪姫がかじったやつを、毎日二個。元気のもとだよ",
         feel: "普通", taste: { deep: "大好き" },
-        hit: "落ち着くねえ。帽子は、明日探そう", win: "落ち着きはしない。だが、腕がいい", lose: "もっとこう、落ち着くのはないのかい" },
-      { person: guests["students-b"][0], alias: "延長四回目", preference: "口直しの味", comment: "四回目の延長です。甘いものを頼みすぎたので、スーッとしたいです",
+        treat: "ダブルアップルか。帽子より先に、いいものが見つかったねえ", hit: "落ち着くねえ。帽子は、明日探そう",
+        win: "落ち着きはしない。だが、腕がいい", lose: "今日の二個目が、まだなんだがね" },
+      { person: guests["students-b"][0], alias: "延長四回目", flavor: "lemon", comment: "唐揚げに、勝手にしぼる派です。……ごめんなさい",
         feel: "軽い", taste: { fresh: "大好き", sweet: "苦手" },
-        hit: "スーッとしました。五回目も、いけそうです", win: "待ったぶんだけ、おいしい。延長して正解でした", lose: "スーッとするのは、みんとちゃんのが好みでした",
+        treat: "レモンですね。勝手にしぼっても、怒られませんでした", hit: "スーッとしました。五回目も、いけそうです",
+        win: "待ったぶんだけ、おいしい。延長して正解でした", lose: "五回目は、みんとちゃんの台で延長します",
         spoiled: "甘いのは、さっきの延長で食べ過ぎました。……ごめんなさい" },
     ],
   },
@@ -109,36 +125,37 @@ export const RIVALS = rivalsForRound(0);
 
 const byId = id => RIVALS.find(rival => rival.id === id);
 
-// 店主の hit・hitLoss は自分の味（flavor）の名前を言うので、その葉が入った一台にだけ使う。
-function owner(id, line, traits, lines) {
+// 博士戦の審査員は、四人の店主。甘い派と刺激派の二人ずつで、片方だけに合わせると2対2の決選になる（2026-12-25 オーナー「好みがバラバラすぎて混乱しそう」）。
+// 吸い感は全員「普通」、苦手な味は無し。好物（flavor）は、自分がはじめに渡した葉。四人ぶん揃えるのが、いちばん確かな一台。
+// treat・hitLoss は自分の味の名前を言うので、その葉が入った一台にだけ使う。
+const FINAL_LINE = 103;
+function owner(id, camp, taste, lines) {
   const rival = byId(id);
-  return { id, name: rival.name, who: rival.who, idle: id, flavor: rival.reward, preference: rival.shop,
-    line, color: COLORS[RIVALS.indexOf(rival)], ...traits, ...lines };
+  return { id, name: rival.name, who: rival.who, idle: id, flavor: rival.reward, camp,
+    line: FINAL_LINE, color: COLORS[RIVALS.indexOf(rival)], feel: "普通", taste, ...lines };
 }
 
 export const FINAL = {
   id: "dr_charcoal", name: "チャコール博士", title: "シーシャ機材発明家", who: "シーシャ機材の発明家", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day",
   reward: null, hint: "君が使ってきた道具。それ作ったの、俺だもん",
   judges: [
-    owner("naru", 96, { feel: "普通", taste: { sweet: "大好き" } }, {
-      hit: "バニラ、ちゃんと生きてんな", win: "バニラなしで、これかよ。お前の勝ちだ", lose: "悪い。博士の数字に殴られた",
+    owner("naru", "甘い派", { sweet: "大好き" }, {
+      treat: "バニラ、ちゃんと生きてんな", win: "バニラなしで、これかよ。お前の勝ちだ", lose: "悪い。博士の数字に殴られた",
       draw: "どっちも、もう一口吸いたくなる", hitLoss: "甘さは好みだ。けど、博士のが一枚上だな",
       cold: "冷めたな。お前、もう一台いけるだろ", leaf: "香り、飛んだな。惜しいぞ", burnt: "焦げたな。攻めたのは分かるよ",
     }),
-    owner("ageha", 97, { feel: "軽い", taste: { fruit: "大好き", sweet: "好き", deep: "苦手" } }, {
-      hit: "しろくまグミいた！ パインの味！", win: "いつもと違うけど、好き！", lose: "ごめん、博士のほうがズボーってした！",
+    owner("ageha", "甘い派", { sweet: "大好き", fruit: "好き" }, {
+      treat: "しろくまグミいた！ パインの味！", win: "いつもと違うけど、好き！", lose: "ごめん、博士のほうがズボーってした！",
       draw: "えー！ うち、両方がいい！", hitLoss: "パイン好きだけど、今日は博士！",
-      spoiled: "まったりしすぎ！ うち、寝ちゃうとこだった！",
       cold: "ハジメっち、冷めちゃってるよー！", leaf: "あれっ、香り、どこいった？", burnt: "んー、焦げてる。次も、うちに吸わせて！",
     }),
-    owner("minto", 98, { feel: "軽い", taste: { fresh: "大好き", deep: "苦手" } }, {
-      hit: "みんとのミント、一番前にいたよね？♡", win: "それで勝つの、ずるーい♡", lose: "はじめくん、指名し忘れてない？",
+    owner("minto", "刺激派", { fresh: "大好き" }, {
+      treat: "みんとのミント、一番前にいたよね？♡", win: "それで勝つの、ずるーい♡", lose: "はじめくん、指名し忘れてない？",
       draw: "ふたりとも指名しちゃダメ？♡", hitLoss: "ミントで釣る気だったでしょ？♡",
-      spoiled: "落ち着いちゃダメ♡ みんとに、ドキドキして？",
       cold: "冷めちゃった。みんと、待ちすぎた？", leaf: "香り、先に帰っちゃったね", burnt: "焦げちゃったね。みんとも、やるよ",
     }),
-    owner("adam", 97, { feel: "重い", taste: { fresh: "大好き", fruit: "好き" } }, {
-      hit: "ダブルアップルは、裏切らん", win: "……ふむ。認めよう", lose: "ダブルアップルがあれば、な",
+    owner("adam", "刺激派", { fresh: "大好き", fruit: "好き" }, {
+      treat: "ダブルアップルは、裏切らん", win: "……ふむ。認めよう", lose: "ダブルアップルがあれば、な",
       draw: "……一票では、足りんな", hitLoss: "ダブルアップルはいい。だが、博士に一票だ",
       cold: "冷めたか。熱は、博士の勝ちだ", leaf: "……香りは待ってくれん", burnt: "焦がした数なら、まだ俺が上だ",
     }),
@@ -178,7 +195,7 @@ export function nextOpponent({ defeated }, rivals = RIVALS) {
 }
 
 // 票が入る点。撃破した人数で相手の腕が上がり、そのぶん高くなる。同じ店の三人は同じ点。
-const LINES = [72, 85, 90, 94];
+const LINES = [74, 86, 91, 95];
 const lineFor = (guest, { defeated }) => guest.line ?? LINES[Math.min(3, defeated.length)];
 
 // 蒸らしの雑念も、撃破した人数で一段ずつ激しくなる（craft/steam-patterns.js の STEAM_STAGES）。
@@ -197,7 +214,16 @@ export const versusGrade = score => craftRankProgress(Math.round(score * 10) / 1
 const LIKING = { 大好き: 2, 好き: 1, ふつう: 0, 苦手: -2 };
 const FEEL = [5, 0, -5]; // 好みと同じ・ひとつ違い・正反対
 const TASTE = { best: 5, worst: -20, slope: 25, even: .7 }; // 平均が even で差し引きゼロ
+// 隠しステータスの好物が 2g から入った時の上乗せ。初めから持っている葉（starter）は、本人に少しだけ。
+// ボスからもらった葉（gift）は、ほかの味がどうでも本人の味が満点になる。店の常連には強く刺さり、隣の二人もつられる（around）。
+// gift は、吸い感がひとつ違っても本人が先に喜ぶ大きさにする（つられた人だけが票を入れないように）。博士戦の店主（owner）は控えめ。
+const TREAT = { grams: 2, starter: 2, gift: 9, owner: 4, around: 3 };
+const treated = (guest, mix) => mix[guest.flavor] >= TREAT.grams;
+const isGift = guest => !STARTERS.includes(guest.flavor);
+const treatOf = guest => !isGift(guest) ? TREAT.starter : guest.code ? TREAT.gift : TREAT.owner;
 export const likingOf = (guest, taste) => guest.taste[taste] ?? "ふつう";
+/** いちばん好きな味。 */
+export const favoriteTaste = guest => ["大好き", "好き"].flatMap(level => Object.keys(guest.taste).filter(id => guest.taste[id] === level))[0];
 
 /** 一台に占める四つの味の割合。 */
 function tasteShare(mix) {
@@ -209,21 +235,25 @@ function tasteShare(mix) {
   return share;
 }
 
-/** 一人の採点。味の割合も返し、票のひとことを同じ中身から選ぶ。 */
+/** 一人の採点。味の割合と好物の有無も返し、票のひとことを同じ中身から選ぶ。 */
 function appraise(guest, { score, feel, mix, relief = 0 }) {
   const share = tasteShare(mix);
   const liked = Object.keys(share).reduce((sum, taste) => sum + share[taste] * LIKING[likingOf(guest, taste)], 0);
+  const treat = treated(guest, mix), gift = treat && isGift(guest);
   return {
-    share, work: score + relief,
+    share, treat, work: score + relief,
     feel: FEEL[Math.abs(DRAW_LEVELS.indexOf(feel) - DRAW_LEVELS.indexOf(guest.feel))],
-    taste: Math.max(TASTE.worst, Math.min(TASTE.best, TASTE.slope * (liked - TASTE.even))),
+    taste: gift ? TASTE.best : Math.max(TASTE.worst, Math.min(TASTE.best, TASTE.slope * (liked - TASTE.even))),
+    bonus: treat ? treatOf(guest) : 0,
   };
 }
 
 // 店の三人がどこでも使うひとこと。隣どうしで同じことを言わないよう、常連A・B・Cで変える。
+// swayed＝隣の人の好物につられて入れた票。
 const SHARED = {
+  swayed: ["隣があんまり喜ぶから、つられて入れちゃった", "隣のうれしそうな顔で、決まりだね", "隣の人の顔を見たら、もう一口ほしくなった"],
   draw: ["どっちもいいな。今日は選べない", "うーん、これは決められない", "いい勝負だった。一票は、しまっておくよ"],
-  hitLoss: ["好きな味だった。でも、一票はあっちに", "待ってた味だ。でも、今日は向こうかな", "味は好み。でも、仕上がりは向こうだった"],
+  hitLoss: ["好きな味だった。でも、一票はあっちに", "待ってた味だ。でも、今日は向こうかな", "味は好み。でも、出来は向こうが上かな"],
   cold: ["冷めちゃってたね。温かいうちにもう一台！", "うーん、ぬるい。熱いのを待ってたのに", "温度が落ちてた。もう少し早ければ"],
   leaf: ["香りが抜けちゃってたね。もう少し早く吸いたかったな", "香り、どこかへ行っちゃったみたい", "葉が先に疲れてた。出すのが遅かったね"],
   burnt: ["焦げちゃってたね。また来てよ", "うーん、にがい。焦げる前に呼んで", "これは焦げてる。熱の入れすぎだね"],
@@ -232,23 +262,30 @@ const SHARED = {
 export function judge(rival, progress, craft) {
   const { failed, mix } = craft;
   const score = failed ? 0 : craft.score;
+  // もらった葉が誰かの好物なら、その店がわく。博士戦の店主たちは、隣につられない。
+  const lively = rival.id !== FINAL.id && !failed && rival.judges.some(guest => isGift(guest) && treated(guest, mix));
   const ballots = rival.judges.map((guest, i) => {
-    const say = mood => guest[mood] ?? SHARED[mood][i];
+    const say = mood => guest[mood] ?? SHARED[mood]?.[i] ?? guest.win;
     if (failed) return { ...guest, winner: rival.id, line: say(failed), marks: [] };
     const need = lineFor(guest, progress);
-    const { work, feel, taste, share } = appraise(guest, { ...craft, score });
-    const value = work + feel + taste;
+    const { work, feel, taste, bonus, share, treat } = appraise(guest, { ...craft, score });
+    const around = lively && !(treat && isGift(guest)) ? TREAT.around : 0;
+    const value = work + feel + taste + bonus + around;
     const winner = value >= need ? "hajime" : value > need - 3 ? null : rival.id;
-    // ひとことは、いちばん好きな味がはっきり出ていれば hit、苦手な味で票を落としたら spoiled。
-    const tastes = level => Object.keys(guest.taste).filter(id => guest.taste[id] === level);
-    const [favorite] = [...tastes("大好き"), ...tastes("好き")];
-    const pleased = guest.flavor ? mix[guest.flavor] >= 2 : taste >= 0 && share[favorite] >= 1 / 3;
-    const spoiled = taste < 0 && tastes("苦手").some(id => share[id] >= 1 / 6);
-    const mood = !winner ? "draw" : winner === "hajime" ? (pleased ? "hit" : "win")
+    // 店主は、自分の葉が入った時だけ好みが当たったと言う。常連は、いちばん好きな味がはっきり出ていればいい。
+    const pleased = treat || (guest.code && taste >= 0 && share[favoriteTaste(guest)] >= 1 / 3);
+    const spoiled = taste < 0 && Object.keys(guest.taste).some(id => guest.taste[id] === "苦手" && share[id] >= 1 / 6);
+    const mood = !winner ? "draw"
+      : winner === "hajime" ? (treat ? "treat" : value - around < need ? "swayed" : pleased ? "hit" : "win")
       : spoiled ? "spoiled" : pleased ? "hitLoss" : "lose";
-    // 内訳には三つとも出す。出来は、好みが合っても届かない点なら×。
-    const mark = (points, good, bad) => points >= good ? "◎" : points <= bad ? "×" : "△";
-    const marks = [["出来", mark(work, need, need - FEEL[0] - TASTE.best)], ["吸い感", mark(feel, FEEL[0], FEEL[2])], ["味", mark(taste, 0, -8)]];
+    // 内訳には三つとも出す。出来は、好みも好物も全部合わせても届かない点なら×。好物に当たった票は、味の代わりに「好物」と明かす。
+    const most = FEEL[0] + TASTE.best + treatOf(guest) + (isGift(guest) ? 0 : TREAT.around);
+    const mark = (points, good, fair) => points >= good ? "◎" : points >= fair ? "△" : "×";
+    const marks = [
+      ["出来", mark(work, need, need - most)],
+      ["吸い感", mark(feel, FEEL[0], 0)],
+      treat && taste >= 0 ? ["好物", "◎"] : ["味", mark(taste, 0, -8)],
+    ];
     return { ...guest, winner, line: say(mood), marks };
   });
   // 同票なら演出側で一度だけ決選する。見送りを得票に置き換えない。
