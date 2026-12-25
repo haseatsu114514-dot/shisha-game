@@ -5,12 +5,6 @@ import { el } from "../core/util.js";
 import { versusJudgeGuide } from "../craft/judge-guide.js";
 import { judgePanel } from "./introduction.js";
 
-const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true">'
-  + '<circle cx="12" cy="7.5" r="3"/><path d="M6.5 19.5a5.5 5.5 0 0 1 11 0"/>'
-  + '<circle cx="5.2" cy="10" r="2.2"/><path d="M1.8 19.5a3.7 3.7 0 0 1 4.8-3.4"/>'
-  + '<circle cx="18.8" cy="10" r="2.2"/><path d="M22.2 19.5a3.7 3.7 0 0 0-4.8-3.4"/>'
-  + '</svg>';
-
 /** 作業台と時計を止める。戻り値を呼ぶと、止める前の状態へ戻す。 */
 function pauseBench(bench) {
   const panel = bench.querySelector(".bench-panel");
@@ -58,16 +52,17 @@ export function createJudgeData(rival, { sound, onPause } = {}) {
     else document.activeElement?.blur?.();
   }
 
-  // 作業中の上段の左端に置く小さいボタン（opponent.js）。押した指は作業台の操作へ渡さない。
+  // 作業中の上段の左端に置く小さいボタン（opponent.js）。押せば見られるとわかるよう、対戦前の「審査員の好み」（judges-button.js）と同じ黄色い札にする。
+  // 押した指は作業台の操作へ渡さない。
   const button = el("button.vs-judges", {
-    type: "button", "aria-label": "審査員データを見る（一時停止）", "aria-haspopup": "dialog", dataset: { test: "vs-judges" },
+    type: "button", "aria-label": "審査員情報を見る（一時停止）", "aria-haspopup": "dialog", dataset: { test: "vs-judges" },
     onpointerdown: event => event.stopPropagation(),
     onclick: event => {
       event.stopPropagation();
       // 3・2・1 は止められないので、数え終わるまで待ってもらう。
       if (!button.closest(".vtc")?.querySelector(":scope > .vtc-count:not([hidden])")) show(event);
     },
-  }, [el("span.vs-judges-icon", { html: ICON }), el("b", "審査員")]);
+  }, [el("span", "審査員"), el("b", "情報")]);
 
   return {
     button, show,
