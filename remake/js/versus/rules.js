@@ -36,9 +36,10 @@ function shop({ weakness, judges, chatter, ...rival }, clears) {
   };
 }
 
+// title は登場演出の二つ名。本編の登場紹介（characters.json の intro_cutin）と同じ呼び名を使う。
 const shops = [
   {
-    id: "naru", name: "なる", shop: "KEMURIYA", bg: "kemurikusa",
+    id: "naru", name: "なる", title: "お菓子系の理論派店主", shop: "KEMURIYA", bg: "kemurikusa",
     weakness: "mint", reward: "vanilla",
     chatter: "なるさんの勝負？ ここ、最前列だよね？",
     hint: "甘いのは毎日吸ってる。たまには、スーッとしたい",
@@ -52,7 +53,7 @@ const shops = [
     ],
   },
   {
-    id: "ageha", name: "あげは", shop: "MELTY PUFF", bg: "bg_ageha_shop",
+    id: "ageha", name: "あげは", title: "バイブスの天才", shop: "MELTY PUFF", bg: "bg_ageha_shop",
     weakness: "vanilla", reward: "white_gummy_bear",
     chatter: "あげはちゃん、もう勝った顔してる！",
     hint: "フルーツにさ、アイスのせたくない？",
@@ -66,7 +67,7 @@ const shops = [
     ],
   },
   {
-    id: "adam", name: "アダム", shop: "EDEN", bg: "bg_eden_shop",
+    id: "adam", name: "アダム", title: "ダブルアップルの伝道師", shop: "EDEN", bg: "bg_eden_shop",
     weakness: "white_gummy_bear", reward: "double_apple",
     chatter: "店長が笑ったら教えて。見逃しそうで。",
     hint: "ダブルアップルの次は、南国の果物を……",
@@ -80,7 +81,7 @@ const shops = [
     ],
   },
   {
-    id: "minto", name: "みんと", shop: "PEPPERMINT", bg: "peppermint",
+    id: "minto", name: "みんと", title: "人気No.1キャスト", shop: "PEPPERMINT", bg: "peppermint",
     weakness: "double_apple", reward: "mint",
     chatter: "手、振ってくれた！ 今の私だよね？",
     hint: "涼しいのもいいが、今日は濃いのが吸いたい",
@@ -107,7 +108,7 @@ function owner(id, line, traits, lines) {
 }
 
 export const FINAL = {
-  id: "dr_charcoal", name: "チャコール博士", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day",
+  id: "dr_charcoal", name: "チャコール博士", title: "シーシャ機材発明家", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day",
   weakness: null, reward: null, hint: "君が使ってきた道具。それ作ったの、俺だもん",
   judges: [
     owner("naru", 91, { feel: "普通", look: { quality: 2 } }, {

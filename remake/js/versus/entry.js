@@ -299,27 +299,58 @@ function changedElsewhere() {
   reload.focus({ preventScroll: true });
 }
 
-// 店主が飛び込んでから店へ。演出中も本体の読込を続け、タップで先へ進める。
+// 選んだ札がそのまま広がり、目元の寄り → 名乗り、の順で店主が立ちはだかる。演出中も本体の読込を続け、タップで先へ進める。
 function entrance(rival) {
   const final = rival.id === FINAL.id;
   const poster = art(rival.id);
+  // 札のあった場所から画面いっぱいへ開く。
+  const card = root.querySelector(final ? ".sv-final" : `.sv-rival[data-rival="${rival.id}"]`)?.getBoundingClientRect();
+  const page = root.getBoundingClientRect();
+  const from = card && [card.top - page.top, page.right - card.right, page.bottom - card.bottom, card.left - page.left];
+  const figure = cls => el("img." + cls, { src: poster.portrait, alt: "" });
+  let order = 0;
+  const lines = final ? ["チャコール", "博士"] : [rival.name];
   const stage = el("button.sv-stage", {
     type: "button", dataset: { rival: rival.id },
-    style: { "--scene": `url("${new URL(poster.background, document.baseURI)}")` },
-    "aria-label": rival.shop + "　" + rival.name + "　演出をとばす",
+    style: {
+      "--scene": `url("${new URL(poster.background, document.baseURI)}")`,
+      "--from": from ? from.map(v => Math.max(0, v) + "px").join(" ") : "50% 0",
+    },
+    "aria-label": rival.shop + "　" + rival.title + "　" + rival.name + "　演出をとばす",
   }, [
     el("span.sv-rush"),
-    el("span.sv-no", final ? "FINAL STAGE" : "STAGE 0" + (progress.defeated.length + 1)),
-    el("img", { src: poster.portrait, alt: "" }),
-    el("span.sv-name", [el("small", rival.shop), el("b", rival.name)]),
+    el("span.sv-tape", Array.from({ length: 8 }, () => el("i", rival.shop))),
+    figure("sv-boss"),
+    el("span.sv-floor"),
+    el("span.sv-no", [el("small", final ? "FINAL" : "STAGE"), el("b", final ? "BOSS" : "0" + (progress.defeated.length + 1))]),
+    el("span.sv-name", [
+      el("img", { src: characterCrest(rival.id), alt: "" }),
+      ...lines.map(line => el("b", { style: { "--n": Math.max(2.4, line.length) } },
+        [...line].map(letter => el("i", { text: letter, style: { "--i": order++ } })))),
+    ]),
+    el("span.sv-alias", [el("small", rival.shop), el("strong", rival.title)]),
+    el("span.sv-eyes", [figure("sv-eyes-art")]),
+    el("span.sv-flash"),
   ]);
-  show(stage);
+  // 札が広がりきるまでは、後ろに選択画面を残す。
+  clearInterval(chatterTimer);
+  const behind = [...root.children];
+  root.append(stage);
+  setTimeout(() => behind.forEach(node => node.remove()), 260);
   sound("enter");
   stage.focus({ preventScroll: true });
   return new Promise(resolve => {
-    const timer = setTimeout(resolve, matchMedia("(prefers-reduced-motion: reduce)").matches ? 950 : 2150);
+    const timer = setTimeout(resolve, calm() ? 950 : 2350);
     stage.onclick = () => { clearTimeout(timer); resolve(); };
   });
+}
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// 幕を引いてから店の会話へ渡す。
+async function curtain() {
+  const stage = root.querySelector(".sv-stage");
+  if (!stage || calm()) return;
+  stage.classList.add("leave");
+  await new Promise(resolve => setTimeout(resolve, 200));
 }
 
 async function battle(rival, retry = false) {
@@ -331,8 +362,9 @@ async function battle(rival, retry = false) {
       return game;
     });
     const opening = retry ? Promise.resolve() : entrance(rival);
-    const wait = setTimeout(() => root.append(el("div.sv-wait", { role: "status", text: "勝負の準備中…" })), retry ? 180 : 2200);
+    const wait = setTimeout(() => root.append(el("div.sv-wait", { role: "status", text: "勝負の準備中…" })), retry ? 180 : 2400);
     const [game] = await Promise.all([pending, opening]).finally(() => clearTimeout(wait));
+    await curtain();
     root.hidden = true;
     const first = progress.xp === 0;
     const match = await game.fight(rival, progress, retry, sound);
