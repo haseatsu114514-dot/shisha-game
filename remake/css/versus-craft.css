@@ -368,8 +368,7 @@
   .vtc[data-step="timer"] .vtc-preset { max-height: 54px; }
 }
 
-/* 詰め方の札は断面で見比べる。上には装備中のハガルと実際の葉を残す。 */
-.vtc[data-step="pack"] { --choice-gap: max(3px, .48 * var(--u)) var(--u); }
+/* 詰め方の札は本編と同じもの（装備中のハガルと実際の葉）。ここでは上の器の置き場所だけを決める。 */
 .vtc[data-step="pack"] .vtc-pack-pic {
   top: calc(var(--draw-top) + 51px);
   bottom: max(41px, 4.6 * var(--u));
@@ -382,26 +381,6 @@
   zoom: min(calc(var(--u) / 7.25px), calc((100cqh - var(--safe-b) - var(--cp) - var(--coach-gap) - var(--band) - var(--draw-top) - 94px) / 220px));
 }
 .vtc[data-step="pack"] .vtc-veil { top: 45%; opacity: .68; }
-.vtc[data-step="pack"] .vtc-card-vessel {
-  height: calc(var(--card-h) - max(44px, 6.7 * var(--u)));
-  max-width: 100%;
-  aspect-ratio: 5 / 3;
-  background: url("../img/ui/versus/packing.svg") center / 300% 100% no-repeat;
-}
-.vtc[data-step="pack"] .vtc-card-vessel > .pack-vessel-art { display: none; }
-.vtc[data-step="pack"] [data-value="fluffy"] .vtc-card-vessel { background-position-x: left; }
-.vtc[data-step="pack"] [data-value="firm"] .vtc-card-vessel { background-position-x: right; }
-.vtc[data-step="pack"] .vtc-pack .vtc-card b {
-  font-size: max(13px, calc(1.6 * var(--u)));
-  letter-spacing: -.035em;
-  line-height: 1.1;
-}
-.vtc[data-step="pack"] .vtc-card[aria-pressed="true"] .vtc-heat { color: #913111; }
-.vtc[data-step="pack"] .vtc-card[aria-pressed="true"] .vtc-dens i {
-  box-shadow: inset 0 0 0 1px #683529;
-}
-.vtc[data-step="pack"] .vtc-card[aria-pressed="true"] .vtc-dens i.on { background: #411736; }
-.vtc[data-step="pack"] .vtc-pack .vtc-card .vtc-dens i { width: max(5px, .72 * var(--u)); height: max(5px, .72 * var(--u)); }
 .vtc[data-step="pack"] .vtc-help::after { content: ""; position: absolute; inset: -6px; }
 .vtc[data-step="pack"] .vtc-pack-ok { font-size: max(12px, calc(1.4 * var(--u))); }
 @container vtshell (width < 280px) {
@@ -893,9 +872,8 @@
   line-height: 1.42;
   padding: .35em .5em;
 }
-.vtc[data-step="pack"] .vtc-pack .vtc-card,
 .vtc[data-step="holes"] .vtc-ht-card {
-  gap: var(--choice-gap, 2px);
+  gap: 2px;
   color: #fff7df;
   border: none;
   border-radius: 0;
@@ -903,7 +881,6 @@
   box-shadow: inset 0 3px #905cba, inset 0 -3px #23132d;
   clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
 }
-.vtc[data-step="pack"] .vtc-pack .vtc-card[aria-pressed="true"],
 .vtc[data-step="holes"] .vtc-ht-card[aria-pressed="true"] {
   background: #ffdf78;
   box-shadow: inset 0 3px #fff3c1, inset 0 -3px #dc8942;
