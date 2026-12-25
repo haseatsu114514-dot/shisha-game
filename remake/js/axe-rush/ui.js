@@ -1,6 +1,6 @@
 import { houseMesh } from "./board.js";
 import { drawBack } from "./arms.js";
-import { drawHatchet, inHand } from "./hatchet.js";
+import { drawHatchet, inProfile } from "./hatchet.js";
 import { COMPANIONS } from "../minigames/axe-companions.js";
 
 // Maki is a rival in AXE RUSH, never a spectator in solo practice.
@@ -63,7 +63,7 @@ export function drawCover(canvas) {
   c.translate(78, 215);
   c.rotate(.48);
   c.scale(1.03, 1.03);
-  drawHatchet(c, houseMesh, inHand, 0);
+  drawHatchet(c, houseMesh, inProfile, 0);
 }
 
 export function setPose(frame, pose) {

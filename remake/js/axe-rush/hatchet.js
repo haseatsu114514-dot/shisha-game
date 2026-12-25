@@ -3,7 +3,7 @@
 const rad = Math.PI / 180;
 const lens = 540;
 const hub = [0, 16, -30];
-const side = -1.12;
+const side = -.6;
 // Seen from behind a rival, the edge leads into the lane.
 const away = .5;
 export const gripPose = { x: 155, y: 216, angle: -.26, size: 360 };
@@ -23,6 +23,9 @@ function closeUp(x, y, depth) {
 export function inHand(vertex) {
   return closeUp(...gripSpace(vertex));
 }
+
+// The title shows the whole silhouette instead of a throwing grip.
+export const inProfile = vertex => closeUp(...gripSpace(vertex, -1.12));
 
 // Map the hand's local origin and rotation onto the flight canvas just once
 // at release. This also covers the smaller lesson view and partial swipes.
