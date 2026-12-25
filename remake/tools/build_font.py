@@ -153,15 +153,20 @@ def css_ranges(codes, invert=False):
     return ",".join(f"U+{a:X}" if a == b else f"U+{a:X}-{b:X}" for a, b in runs)
 
 
-def set_unicode_range(css_name, family, font_file, ranges):
-    """CSS の @font-face（family と font_file が合う1つ）の unicode-range を書き替える。"""
-    path = OUT.parent / "css" / css_name
-    css = path.read_text(encoding="utf-8")
-    hits = [m for m in re.finditer(r"@font-face\s*\{[^}]*\}", css) if family in m[0] and f"/{font_file}?" in m[0]]
-    if len(hits) != 1:
-        raise SystemExit(f"{css_name}: {family} の {font_file} の @font-face が {len(hits)} 個ある")
-    rule = re.sub(r"unicode-range:[^;]*;", f"unicode-range: {ranges};", hits[0][0])
-    path.write_text(css[:hits[0].start()] + rule + css[hits[0].end():], encoding="utf-8")
+# 審査員データ（ゲームの中の枠に出す別ページ）も、同じファイルを同じ割り当てで使う。
+JUDGE_PAGE = "judge-introduction-preview.css"
+
+
+def set_unicode_range(css_names, family, font_file, ranges):
+    """CSS の @font-face（family と font_file が合う、各ファイルに1つ）の unicode-range を書き替える。"""
+    for css_name in css_names:
+        path = OUT.parent / "css" / css_name
+        css = path.read_text(encoding="utf-8")
+        hits = [m for m in re.finditer(r"@font-face\s*\{[^}]*\}", css) if family in m[0] and f"/{font_file}?" in m[0]]
+        if len(hits) != 1:
+            raise SystemExit(f"{css_name}: {family} の {font_file} の @font-face が {len(hits)} 個ある")
+        rule = re.sub(r"unicode-range:[^;]*;", f"unicode-range: {ranges};", hits[0][0])
+        path.write_text(css[:hits[0].start()] + rule + css[hits[0].end():], encoding="utf-8")
 
 
 def build_core_fonts():
@@ -179,17 +184,17 @@ def build_core_fonts():
     poems = json_text([[line.get("text") for line in lines] for name, lines in scenes.items() if name.startswith("poem_ch")])
     names = "".join(c["name"] for c in json.loads((ROOT / "data" / "characters.json").read_text(encoding="utf-8")))
     jobs = [
-        ("base.css", "Suien Gothic", "NotoSansJP-Bold.woff2", "NotoSansJP-Core.woff2", names + opening + read(SCREEN_SOURCES)),
-        ("vn-lounge.css", "Suien Name", "ZenOldMincho-Name-Bold.woff2", "ZenOldMincho-Name-Core.woff2", names + read(MAP_SOURCES)),
-        ("vn-composition.css", "Suien Blue Mincho", "ZenOldMincho-Blue-Regular.woff2", "ZenOldMincho-Poem.woff2",
+        (("base.css", JUDGE_PAGE), "Suien Gothic", "NotoSansJP-Bold.woff2", "NotoSansJP-Core.woff2", names + opening + read(SCREEN_SOURCES)),
+        (("vn-lounge.css", JUDGE_PAGE), "Suien Name", "ZenOldMincho-Name-Bold.woff2", "ZenOldMincho-Name-Core.woff2", names + read(MAP_SOURCES)),
+        (("vn-composition.css",), "Suien Blue Mincho", "ZenOldMincho-Blue-Regular.woff2", "ZenOldMincho-Poem.woff2",
          poems + "日当合計円"),  # 給料袋の合計（tonari-floor.css）
     ]
-    for css_name, family, whole, core, text in jobs:
+    for css_names, family, whole, core, text in jobs:
         available = set(TTFont(str(OUT / whole)).getBestCmap())
         codes = (set(map(ord, text)) | KANA_AND_SIGNS) & available
         subset_font(OUT / whole, codes, OUT / core)
-        set_unicode_range(css_name, family, whole, css_ranges(codes, invert=True))
-        set_unicode_range(css_name, family, core, css_ranges(codes))
+        set_unicode_range(css_names, family, whole, css_ranges(codes, invert=True))
+        set_unicode_range(css_names, family, core, css_ranges(codes))
         print(f"{core}: {len(codes)} 字 {(OUT / core).stat().st_size // 1024} KB")
 
 
@@ -200,7 +205,7 @@ VERSUS_SOURCES = [
         "session", "steps", "holes", "heat", "common", "practice", "feedback", "rank-hud", "cumulative-rank", "pull", "judge-guide",
         "tournament-show", "bench-ui", "water-view", "steam", "equipment-style")),
 ]
-# 名前の明朝（Suien Name）で出すのは、開幕と決着の名乗り・作業台の数字まわりだけ。
+# 名前の明朝（Suien Name）で出すのは、開幕と決着の名乗り・作業台の数字まわり・審査員データの名前と見出しだけ。
 VERSUS_SERIF_SOURCES = ["js/versus/rules.js", "js/chapters/battle-versus.js"]
 
 
@@ -216,12 +221,15 @@ def build_versus_fonts():
     codes = (set(map(ord, files(VERSUS_SOURCES))) & set(TTFont(str(whole)).getBestCmap())
              - set(TTFont(str(OUT / "NotoSansJP-Core.woff2")).getBestCmap()))
     subset_font(whole, codes, OUT / "NotoSansJP-Versus.woff2")
-    set_unicode_range("versus.css", "Suien Gothic", "NotoSansJP-Versus.woff2", css_ranges(codes))
+    set_unicode_range(("versus.css", JUDGE_PAGE), "Suien Gothic", "NotoSansJP-Versus.woff2", css_ranges(codes))
     serif = OUT / "ZenOldMincho-Name-Bold.woff2"
-    names = ((set(map(ord, files(VERSUS_SERIF_SOURCES) + "秒提供")) & set(TTFont(str(serif)).getBestCmap()))
+    # 審査席に座るのは、店番の客（tonari）と guests.js の人。
+    judges = (files(["previews/portrait-stage/mob-art.mjs"]).split("tonari: portraits", 1)[1].split("}),", 1)[0]
+              + "".join(re.findall(r'name: "([^"]+)"', files(["js/versus/guests.js"]))) + "属性の好き度技術の重み")
+    names = ((set(map(ord, files(VERSUS_SERIF_SOURCES) + judges + "秒提供")) & set(TTFont(str(serif)).getBestCmap()))
              - set(TTFont(str(OUT / "ZenOldMincho-Name-Core.woff2")).getBestCmap()))
     subset_font(serif, names, OUT / "ZenOldMincho-Versus.woff2")
-    set_unicode_range("versus.css", "Suien Name", "ZenOldMincho-Versus.woff2", css_ranges(names))
+    set_unicode_range(("versus.css", JUDGE_PAGE), "Suien Name", "ZenOldMincho-Versus.woff2", css_ranges(names))
     reel = (set(map(ord, files(["js/versus/trailer.js"]))) | set(range(0x20, 0x7F))) & set(TTFont(str(serif)).getBestCmap())
     subset_font(serif, reel, OUT / "ZenOldMincho-Reel.woff2")
     for name, count in (("NotoSansJP-Versus.woff2", len(codes)), ("ZenOldMincho-Versus.woff2", len(names)),

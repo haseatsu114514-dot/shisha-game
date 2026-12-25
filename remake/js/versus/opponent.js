@@ -1,20 +1,20 @@
-// 作業中も同じ卓にいる相手（#6113 の10）。工程の並びとランクの間に小さな顔札を置き、こちらの出来に表情と短い一言で応える。
-// 操作は受けず、工程も止めない。相手の出来や進みの速さは数字にしない（勝敗は投票で決まるため、優劣の予告に見せない）。
-// 台詞の土台は #6078（選曲待ち）の「作業中のライバルの一言」。
+// 作業中の上段（#6113 の10）。左から「審査員」のボタン・相手のコメント欄・相手の顔。どの工程でも同じ場所に置く。
+// 工程の名前と進み具合は、パートが変わる時だけ出す（part-call.js）。
+// 相手は、こちらの出来に表情と短い一言で応える。操作は受けず、工程も止めない。
+// 相手の出来や進みの速さは出さない（勝敗は投票で決まるため、優劣の予告に見せない）。台詞の土台は #6078（選曲待ち）の「作業中のライバルの一言」。
 import { el } from "../core/util.js";
 import { faceFrame, faceIconUrl, portraitInfo } from "../core/data.js";
 import { accentOf } from "../looks/vertical/talk.js";
 import { shortFlavor } from "./rules.js";
 
-const LABELS = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", dodge: "蒸らし", pull: "吸い出し" };
 const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"];
-// 一言は約2.8秒。水入れ・配合の後・炭焼きの後・吸い出しの、一戦で最大4回だけ。針を刺す間と雑念をよける間は話さない。
+// 一言は水入れ・配合の後・炭焼きの後・吸い出しの、一戦で最大4回だけ。針を刺す間と雑念をよける間は話さない。
+// 出てから約2.8秒は明るい吹き出しで目を引き、その後は静かな色にして次の一言まで残す。
 const TALK_MS = 2800, FACE_MS = 1700, FACE_GAP = 3200;
+const FACE_RATIO = 44 / 46; // 顔の枠の縦÷横（css/versus-craft.css の .vs-foe-seat）
 
-// lag: こちらが次の工程へ進んでから、相手の札が追いつくまで。手の早さの違いだけを見せる。
 const FOES = {
   naru: {
-    lag: 900,
     open: ["先に始めてるぜ。手は抜かねえからな", "よし、いつもの手順でいくか"],
     mix: name => `${name}か。……メモ取っていいか？`,
     favorite: "ミントか。あいつ、もうこっち見てるぞ",
@@ -24,7 +24,6 @@ const FOES = {
     last: ["いい匂いさせてんな。でも、勝つのは俺だ", "こっちも仕上げだ。最後まで抜くなよ"],
   },
   ageha: {
-    lag: 0,
     open: ["もう決めちゃった！ うち、今日はこれ♪", "見ててよ！ 今日のうち、絶好調だから♪"],
     mix: name => `${name}だ！ 一口目、うちが予約っ♪`,
     favorite: "それバニラでしょ？ アイスとっとけばー！",
@@ -34,7 +33,6 @@ const FOES = {
     last: ["その煙きれい！ でも、うちだって負けない！", "こっちもラスト！ 絶対負けないからね！"],
   },
   adam: {
-    lag: 2600,
     open: ["俺の葉は、もう決まっている", "炭を起こす前から、勝負は始まっている"],
     mix: name => name === "ダブルアップル" ? "……分かっているな、はじめ" : `${name}か。俺はダブルアップルだ`,
     favorite: "パイナップルか。半分は正解だ",
@@ -44,7 +42,6 @@ const FOES = {
     last: ["ここからだ。香りは、最後の一口で決まる", "急ぐな。ダブルアップルは逃げん"],
   },
   minto: {
-    lag: 1500,
     open: ["みんとの手元、見ちゃだめだよ？♡", "今日も本気のミント、作っちゃうね♡"],
     mix: name => `${name}を指名？ 見る目あるね♡`,
     favorite: "ダブルアップル？ ふたりも指名したの？♡",
@@ -54,7 +51,6 @@ const FOES = {
     last: ["最後まで、みんとのこと意識しててね♡", "みんとの一台、もう仕上がるよ♡"],
   },
   dr_charcoal: {
-    lag: 1900,
     open: ["さて、炭から選ぼうか。いい音だ", "計測開始。……ああ、こっちの話だよ"],
     mix: name => `${name}か。熱の入り方、測っていい？`,
     favorite: "四人の味が揃ったね。みんな、前のめりだ",
@@ -83,18 +79,18 @@ function expression(id, face, ratio) {
   return node;
 }
 
-export function createOpponent(rival, again = false) {
+/** judges は左端に置く「審査員」のボタン（judge-data.js）。 */
+export function createOpponent(rival, again = false, judges = null) {
   const lines = FOES[rival.id];
-  const faces = ["surprise", "smile"].map(face => expression(rival.id, face, 2 / 3)).filter(Boolean);
-  const label = el("b");
+  const faces = ["surprise", "smile"].map(face => expression(rival.id, face, FACE_RATIO)).filter(Boolean);
   const card = el("div.vs-foe-card", [el("div.vs-foe-face", [el("img", { src: faceIconUrl(rival.id), alt: "" }), ...faces])]);
-  const talk = el("p.vs-foe-say", { hidden: true, "aria-live": "polite" });
+  const talk = el("p.vs-foe-say", { "aria-live": "polite", dataset: { test: "vs-foe-say" } });
   const root = el("div.vs-foe", { style: { "--foe": accentOf(rival.id) } }, [
-    el("div.vs-foe-seat", { role: "img", "aria-label": `対戦相手の${rival.name}` }, [card, label]), talk,
+    judges, talk, el("div.vs-foe-seat", { role: "img", "aria-label": `対戦相手の${rival.name}` }, [card]),
   ]);
   const pick = pair => pair[again ? 1 : 0];
-  let step = "", grade = "", hits, pending = null, lastFace = -Infinity, seated = false;
-  let faceTimer, talkTimer, labelTimer;
+  let step = "", grade = "", hits, pending = null, lastFace = -Infinity;
+  let faceTimer, talkTimer;
 
   function show(face, mark) {
     clearTimeout(faceTimer);
@@ -106,21 +102,14 @@ export function createOpponent(rival, again = false) {
     lastFace = performance.now();
     faceTimer = setTimeout(show, FACE_MS);
   }
-  function hush() {
+  const settle = () => { delete talk.dataset.fresh; };
+  function say(text) {
     clearTimeout(talkTimer);
-    talk.hidden = true;
-  }
-  function follow() {
-    clearTimeout(labelTimer);
-    const text = LABELS[step];
-    if (!text || label.textContent === text) return;
-    const change = () => {
-      label.textContent = text;
-      if (seated) label.animate?.([{ transform: "translateY(45%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
-      seated = true;
-    };
-    if (seated) labelTimer = setTimeout(change, lines.lag);
-    else change();
+    settle();
+    talk.textContent = text;
+    void talk.offsetWidth; // 前の一言が明るいうちに次が来ても、動きを頭から
+    talk.dataset.fresh = "";
+    talkTimer = setTimeout(settle, TALK_MS);
   }
 
   return {
@@ -140,32 +129,28 @@ export function createOpponent(rival, again = false) {
         pending = { step: "timer", text: just ? lines.just : early ? lines.early : lines.late, face: just ? "surprise" : "smile" };
       }
     },
-    /** 作業台の描き替えごとに呼ばれる。quiet は説明・数え・結果の札が出ている間。 */
+    /** 作業台の描き替えごとに呼ばれる。quiet は始まりの演出・パートの見出し・説明・数え・結果の札が出ている間。 */
     sync(now) {
       if (now.step !== step) {
         step = now.step;
-        hush();
         if (step === "water") pending = { step, text: pick(lines.open), face: "smile" };
         if (step === "pull") pending = { step, text: pick(lines.last), face: "smile" };
         if (pending?.step !== step) pending = null;
-        follow();
       }
       // 好調（A以上への昇格）には目を見張り、雑念に当たった時は少し笑う。小さな増減には動じない。
       const rose = grade && GRADES.indexOf(now.grade) > GRADES.indexOf(grade) && GRADES.indexOf(now.grade) >= 3;
       const hit = hits !== undefined && now.hits > hits;
       grade = now.grade;
       hits = now.hits;
-      if ((rose || hit) && talk.hidden && performance.now() - lastFace > FACE_GAP) show(rose ? "surprise" : "smile", rose ? "startle" : "nod");
+      if ((rose || hit) && talk.dataset.fresh === undefined && performance.now() - lastFace > FACE_GAP) show(rose ? "surprise" : "smile", rose ? "startle" : "nod");
       if (!pending || now.quiet) return;
       const { text, face } = pending;
       pending = null;
-      talk.textContent = text;
-      talk.hidden = false;
+      say(text);
       show(face, face === "surprise" ? "startle" : "nod");
-      talkTimer = setTimeout(hush, TALK_MS);
     },
     dispose() {
-      for (const timer of [faceTimer, talkTimer, labelTimer]) clearTimeout(timer);
+      for (const timer of [faceTimer, talkTimer]) clearTimeout(timer);
       root.remove();
     },
   };

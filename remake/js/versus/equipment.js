@@ -5,7 +5,6 @@ import { imgFileUrl } from "../core/img-file.js";
 import { makingArtwork } from "../core/making-art.js";
 import { mountedBowlArtFile } from "../craft/art.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
-import { openJudgesSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
@@ -33,10 +32,10 @@ function kitArt(equip) {
 }
 
 let last = 0;
-export function chooseEquipment(rival, first, sound, onPause) {
+/** judges は、この一戦の審査員データ（judge-data.js）。 */
+export function chooseEquipment(rival, first, sound, judges) {
   const root = document.getElementById("versus");
   let index = first ? 0 : last;
-  let sheet = null;
   const samples = kits.map(kit => el("div.sv-kit-show", [
     el("div.sv-kit-preview", [kitArt(kit)]),
     el("div.sv-kit-details", [
@@ -62,17 +61,9 @@ export function chooseEquipment(rival, first, sound, onPause) {
   }
   select(index);
   return new Promise(resolve => {
-    const peek = judgesButton(event => {
-      sheet = openJudgesSheet(rival, {
-        sound, onPause, pauseBench: false, trigger: peek, keyboard: event?.detail === 0,
-      });
-    });
-    peek.classList.add("sv-gear-judges");
-    peek.setAttribute("aria-label", "審査員の好みを見る");
-    peek.setAttribute("aria-haspopup", "dialog");
+    const peek = judgesButton(judges.show);
     peek.dataset.test = "vs-gear-judges";
     const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
-      sheet?.close();
       sound("confirm");
       const { bowl, hms } = kits[index];
       last = index;
