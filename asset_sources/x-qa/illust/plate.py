@@ -16,7 +16,7 @@ ERASE = {
     "seiza2": [[(0, 0), (1024, 0), (1024, 216), (0, 216)], [(0, 216), (318, 216), (318, 405), (0, 405)], [(700, 216), (1024, 216), (1024, 405), (700, 405)], [(640, 356), (1024, 356), (1024, 420), (640, 420)]],  # 吹き出しを2つだけ残す
 }
 BACKS = {"pattern"}
-FINE = {"lineup", "straw", "aiaigasa", "orochi"}  # 口などの細い線まで残す（ゴミ粒として落とさない）
+FINE = {"lineup": 70, "orochi": 70, "tsumugi-straw": 70, "tsumugi-kata": 115}  # 口などの細い線まで残す（数字は、墨とみなす濃さの下限。灰色のむらが残る絵は上げる）
 CLOSE = {"seiza8": 34, "seiza2": 34}  # 線の切れ目をまたいで台紙をつなぐ幅（既定は15）
 
 
@@ -40,7 +40,7 @@ def plate(key):
         return Image.fromarray(np.dstack([np.full(ink.shape + (3,), 255), ink * 255]).astype("uint8"), "RGBA")
     fine = key in FINE
     if fine:
-        ink = step(255 - r, 70, 130) * (1 - red)
+        ink = step(255 - r, FINE[key], FINE[key] + 60) * (1 - red)
     mark = (ink + red) > .5
     mark = mark if fine else nd.binary_opening(mark, iterations=1)
     lab, n = nd.label(nd.binary_dilation(mark, iterations=6))   # 紙のゴミ粒を落とす

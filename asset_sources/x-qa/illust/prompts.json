@@ -62,23 +62,22 @@
   ],
   "prompt": "A police interrogation scene from an old television drama. The young man of the reference image (black cap with a small smoke mark, messy black hair, black zip hoodie) sits behind a plain small desk, facing us, shoulders hunched, hands on his knees, sweating, eyes looking away to the side. On the desk: a bent-neck desk lamp with a red shade, its light aimed at his face, and in front of him a large steaming bowl of katsudon (sliced breaded pork cutlet with egg on rice) with chopsticks laid across it. In the foreground on the desk, a neat row of exactly eight small red paper hearts, lined up like evidence. Red only on the lampshade and the eight hearts."
  },
- "straw": {
-  "refs": [
-   "hajime",
-   "ageha_smile",
-   "tsumugi_yandere"
-  ],
-  "prompt": "A corny old-fashioned date. At a tiny round cafe table, the young man of reference 1 (messy black hair, black cap with a small steam mark, black zip hoodie with white drawstrings) on the left and the cheerful girl of reference 2 (big wavy twin tails held by two small bear ornaments, leopard-print jacket) on the right lean in towards each other, cheeks almost touching, both sipping from ONE tall glass of soda through one red heart-shaped double straw. He is blissfully happy, eyes shut in arcs, blushing. She is laughing with her eyes shut. Directly behind them, over the back of the next seat, rises only the top half of a third face: the short girl of reference 3 with bobbed dark hair, blank wide-open dark eyes staring at him without any expression, her fingertips on the seat back. Neither of the two has noticed her. Exactly three people. Red only on the heart-shaped straw. The table leg and the shoes of the couple are visible."
- },
- "aiaigasa": {
-  "refs": [
-   "hajime",
-   "ageha_smile"
-  ],
-  "prompt": "Two people sharing one umbrella, walking towards us side by side in the rain, full figure: the young man of reference 1 (messy black hair, black cap with a small steam mark, black zip hoodie with white drawstrings) holds the umbrella, tilting it completely over the girl, so that his own far shoulder and arm stick out into the rain and are dripping wet, water running off his cap; he beams with a huge happy grin and does not care at all. Next to him, dry and snug, the cheerful girl of reference 2 (big wavy twin tails held by two small bear ornaments, leopard-print jacket), holding on to his arm with both hands and laughing. On the very tip of the plain white umbrella sits one big red heart, like the love-umbrella doodle Japanese schoolchildren draw on blackboards. A few short thick rain strokes, a small puddle under his shoes only. Exactly two people. Red only on the heart. Modest clothing."
- },
  "orochi": {
   "refs": [],
   "prompt": "A cute, harmless mascot version of Yamata no Orochi, the eight-headed serpent of Japanese myth, like a soft plush toy sold at a shrine. One chubby round body like a rice cake with a stubby curled tail sits at the bottom. From it rise EXACTLY EIGHT short soft necks spread like a fan, four leaning left and four leaning right, all clearly separated and easy to count. Each neck ends in the same small round snake face: two simple dot eyes, a tiny smile, a tiny forked tongue, no teeth, no human features at all. Every one of the eight wears a tiny black baseball cap with a small white steam mark. Each head shyly holds one small red heart in its mouth: eight heads, eight caps, eight hearts. White body with a few simple scale marks. Nothing scary, nothing realistic, adorable and a little silly. Red only on the eight hearts."
+ },
+ "tsumugi-straw": {
+  "refs": [
+   "hajime",
+   "tsumugi_mouthsmile"
+  ],
+  "prompt": "A shy cafe date. At a tiny round cafe table, the young man of reference 1 (messy black hair, black cap with a small steam mark, black zip hoodie with white drawstrings, black cargo trousers) on the left and the quiet, shy short girl of reference 2 (dark shoulder-length layered hair with a straight fringe, sleepy half-open eyes, loose oversized cardigan over a pale top, long skirt) on the right lean towards each other, foreheads almost touching, sharing ONE tall glass of soda through one red heart-shaped double straw. He is grinning with happiness, eyes shut in arcs, blushing. She looks down at the straw with a small bashful smile and blushing cheeks, both her hands hidden in her long cardigan sleeves around the glass. Exactly two people, nobody else anywhere. The mood is tender, quiet and sweet, a real couple who are happy together; nothing ominous. Clearly drawn eyes and mouths on both faces. Modest clothing. Red only on the heart-shaped straw. Table leg and shoes visible."
+ },
+ "tsumugi-kata": {
+  "refs": [
+   "hajime",
+   "tsumugi_mouthsmile"
+  ],
+  "prompt": "The young man of reference 1 (messy black hair, black cap with a small steam mark, black zip hoodie with white drawstrings, black cargo trousers) and the quiet, shy short girl of reference 2 (dark shoulder-length layered hair with a straight fringe, sleepy half-open eyes, loose oversized cardigan over a pale top, long skirt) sit close side by side on a small two-seat sofa, facing us, full figure. She leans her head on his shoulder with her eyes closed and a small contented smile, blushing, and holds an open sketchbook on her lap turned towards us: on its page is her simple child-like drawing of his face with the cap, and one red heart. He sits bolt upright, trying not to move so as not to disturb her, blushing, with a huge goofy happy grin. Exactly two people, nobody else anywhere. The mood is tender, quiet and sweet, a real couple who are happy together; nothing ominous. Clearly drawn eyes and mouths on both faces. Modest clothing. Red only on the heart in the sketchbook."
  }
 }
