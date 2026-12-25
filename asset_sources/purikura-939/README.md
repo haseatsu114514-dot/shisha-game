@@ -16,7 +16,7 @@
 
 3案すべて640×1080・不透明。指定3語各1回、顔・服、文字の端切れなしを実画素確認。実Chromiumで3案×PC／横タッチの6ケースを確認し、`qa/retro/` に画面と測定結果を保存。左右URL一致・画像デコード・切断・終了後のDOM解放・pageerrorなし。再現は `SHOTS=/tmp/purikura947-retro node asset_sources/purikura-939/qa/capture-retro.cjs`。既存VM検査へ3案の選択と左右一致を追加し成功。通常quickも7群成功。
 
-以下はv3/v4制作時の履歴。`qa/` 直下は旧稿の画面、現行3案は `qa/retro/` を参照。
+以下はv3/v4制作時の履歴。`qa/` 直下の旧稿の画面は整理済み。現行3案は `qa/retro/` を参照。
 
 あげはのギャル友の回で、同じ絵を2枚並べて中央を切るための1列分。
 完成版は `assets/cgs/cg_ch2_ageha_purikura_strip.png`、表示用は `remake/img/cgs/cg_ch2_ageha_purikura_strip.webp`。

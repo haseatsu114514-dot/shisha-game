@@ -384,9 +384,15 @@ def call(files, prompt, args, tag, mask=None):
         return f"NG {tag}: {r.status_code} {r.text[:400]}"
     raw = base64.b64decode(r.json()["data"][0]["b64_json"])
     out = ROOT / "originals"; out.mkdir(exist_ok=True)
-    n = len(sorted(out.glob(f"{tag}_[0-9][0-9].png"))) + 1
+    # 不採用の画像を整理した後も、制作記録にある番号は再利用しない。
+    log = out / "log.jsonl"
+    history = log.read_text(encoding="utf-8") if log.exists() else ""
+    n = 1
     while True:  # 同時に仕上がった候補が同じ番号を取り合わないよう、新規作成でだけ書く
         dest = out / f"{tag}_{n:02d}.png"
+        if f'"{dest.name}"' in history:
+            n += 1
+            continue
         try:
             with open(dest, "xb") as f:
                 f.write(raw)
@@ -397,7 +403,7 @@ def call(files, prompt, args, tag, mask=None):
            "size": args.size, "endpoint": "images/edits", "inputs": [f[1][0] for f in files] + (["mask.png"] if mask else []),
            "prompt": prompt,
            "seconds": round(time.time() - t0, 1)}
-    with open(out / "log.jsonl", "a", encoding="utf-8") as f:
+    with log.open("a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     return f"OK {dest.name} {rec['seconds']}s"
 
