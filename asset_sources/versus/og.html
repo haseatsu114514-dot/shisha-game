@@ -1,50 +1,47 @@
 <!doctype html>
-<!-- 水煙VSをXなどに貼ったときの画像（1200×630）。ゲーム内の絵だけで組む。
+<!-- 水煙VSをXなどに貼ったときの画像（1200×630）。ゲーム内の絵と、実際のプレイ画面（screen-*.webp）だけで組む。
      リポジトリのルートを配信し、この画面をそのまま撮って remake/img/ui/versus/og.jpg に書き出す。
-     Xは左下にページ名を重ねるので、左下の角に文字を置かない。 -->
+     Xは左下にページ名を重ねるので、左下の角（下から約90px）に文字を置かない。 -->
 <html lang="ja"><meta charset="utf-8"><title>水煙VS 共有画像</title>
 <style>
 @font-face { font-family: Title; src: url(../../remake/fonts/NotoSansJP-Bold.woff2); }
 * { box-sizing: border-box; margin: 0; }
-body { width: 1200px; height: 630px; overflow: hidden; position: relative; isolation: isolate; color: #fffef9; font: 900 40px/1.2 Title, sans-serif; background: #1a0d2c; }
-/* 左：一台ができるまでの5場面（水・蒸らし／葉・炭・吸い出し）を薄く敷く。下の段は文字の下に見せる。 */
-.scenes { position: absolute; inset: -6px auto -6px -72px; width: 690px; display: grid; grid-template: 262px 1fr / repeat(6, 1fr); gap: 5px; transform: skewX(-7deg); background: #ffe47766; }
-.scenes i { grid-column: span 2; position: relative; overflow: hidden; background: #2b1250; }
-.scenes i:nth-child(-n+2) { grid-column: span 3; }
-.scenes i::before { content: ""; position: absolute; inset: -12px -40px; transform: skewX(7deg); background: var(--shot) var(--at, center) / var(--size, cover) no-repeat; filter: brightness(var(--b, 1.25)); opacity: .62; }
-.scenes i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#4a1f94aa, #3a167a55); }
-.shade { position: absolute; inset: 0 auto 0 0; width: 600px; background: linear-gradient(#1a0d2c33, #1a0d2c99 55%, #1a0d2c88 66%, transparent 78%); clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
-/* 右：店主の登場カットイン。人物も背景も、対戦前に出る絵と同じもの。 */
-.rivals { position: absolute; inset: -10px -60px -10px 560px; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 9px; transform: skewX(-7deg); background: #fffef9; border-left: 10px solid #ffe477; }
-.rivals span { position: relative; overflow: hidden; background: #120820; }
-.rivals span::before { content: ""; position: absolute; inset: -10px -50px; transform: skewX(7deg); background: var(--wall) var(--at, center) / cover; }
+body { width: 1200px; height: 630px; overflow: hidden; position: relative; isolation: isolate; color: #fffef9; font: 900 40px/1.2 Title, sans-serif;
+  background: radial-gradient(#ffffff1c 1.6px, transparent 2px) 0 0 / 9px 9px, linear-gradient(118deg, #211236 30%, #54219c 78%, #7a35dc); }
+/* 左：店主4人の登場カットインを薄く敷く。顔はロゴの上に出す。 */
+.rivals { position: absolute; inset: -6px auto -6px -60px; width: 670px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; transform: skewX(-7deg); background: #ffe47788; }
+.rivals span { position: relative; overflow: hidden; background: #1a0d2c; }
+.rivals span::before { content: ""; position: absolute; inset: 0 -60px; transform: skewX(7deg); background: var(--wall) var(--at, center) / cover; opacity: .55; }
 .rivals img { position: absolute; width: var(--w); top: var(--y); left: var(--x); transform: skewX(7deg) translateX(-50%); }
+.rivals::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#2d126059, #2d1260b8 34%, #1a0d2cd0 66%, #1a0d2c99); }
+/* 右：プレイ画面（炭焼き・吸い出し・勝利）。 */
+.play { position: absolute; inset: 0 0 0 560px; overflow: hidden; clip-path: polygon(77px 0, 100% 0, 100% 100%, 0 100%); }
+.play img { position: absolute; width: var(--w, 268px); top: var(--y); left: var(--x); rotate: 7deg; border-radius: 20px; border: 5px solid #fffef9; box-shadow: 0 0 0 4px #1a0d2c, -14px 14px 0 #1a0d2c99; }
+.edge { position: absolute; left: 592px; top: -10px; width: 11px; height: 650px; background: #ffe477; transform: skewX(-7deg); }
 .smoke { position: absolute; filter: brightness(1.5) contrast(1.1); }
-.rig { position: absolute; height: 600px; aspect-ratio: .632; left: 690px; top: 20px; filter: drop-shadow(-4px -3px white) drop-shadow(4px 3px white) drop-shadow(9px 9px #1a0d2c); }
+.rig { position: absolute; height: 600px; aspect-ratio: .632; left: 530px; top: 20px; filter: drop-shadow(-4px -3px white) drop-shadow(4px 3px white) drop-shadow(9px 9px #1a0d2c); }
 .rig img { position: absolute; width: 100%; left: 0; top: 0; }
 .rig img + img { height: 28.29%; width: auto; left: 50%; top: 10.72%; transform: translate(-50%, -50%); }
 .rig img:last-child { height: 23.76%; translate: 0 -9.63%; }
-.logo { position: absolute; left: 30px; top: 18px; width: 500px; filter: drop-shadow(0 8px 0 #12081f); }
-.what { position: absolute; left: 40px; top: 304px; padding: 10px 24px 12px; color: #211236; background: #ffe477; font-size: 49px; transform: skewX(-9deg); white-space: nowrap; box-shadow: 8px 8px #12081f; }
+.logo { position: absolute; left: 24px; top: 142px; width: 500px; filter: drop-shadow(0 8px 0 #12081f); }
+.what { position: absolute; left: 38px; top: 414px; padding: 8px 24px 10px; color: #211236; background: #ffe477; font-size: 47px; transform: skewX(-9deg); white-space: nowrap; box-shadow: 8px 8px #12081f; }
 .what b { display: block; transform: skewX(9deg); }
-.how { position: absolute; left: 38px; top: 400px; font-size: 29px; text-shadow: 0 3px #12081f, 0 0 12px #12081f; white-space: nowrap; }
+.how { position: absolute; left: 34px; top: 502px; font-size: 27px; font-feature-settings: "palt"; text-shadow: 0 3px #12081f, 0 0 12px #12081f; white-space: nowrap; }
 </style>
-<div class="scenes">
-  <i style="--shot:url(../../remake/img/ui/versus/pour.webp);--size:470px;--at:34% 22%"></i>
-  <i style="--shot:url(../../remake/img/ui/versus/steam-time.webp);--size:300px;--at:108px 142px"></i>
-  <i style="--shot:url(../../remake/img/ui/versus/mix.webp);--size:236px;--at:66px 178px;--b:2.1"></i>
-  <i style="--shot:url(../../remake/img/ui/versus/heat.webp);--size:440px;--at:52% 122%;--b:1.4"></i>
-  <i style="--shot:url(../../remake/img/ui/making/cold_open_face.webp);--size:450px;--at:46% 112%;--b:1.6"></i>
-</div>
-<div class="shade"></div>
 <div class="rivals">
-  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_naru.webp);--at:0 50%;--w:560px;--x:38%;--y:0px"><img src="../../remake/img/ui/character_intros/graphic/naru.webp"></span>
-  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_ageha.webp);--w:430px;--x:54%;--y:0px"><img src="../../remake/img/ui/character_intros/graphic/ageha.webp"></span>
-  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_adam.webp);--at:center 12%;--w:560px;--x:36%;--y:0px"><img src="../../remake/img/ui/character_intros/graphic/adam.webp"></span>
-  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_minto.webp);--w:470px;--x:57%;--y:0px"><img src="../../remake/img/ui/character_intros/graphic/minto.webp"></span>
+  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_naru.webp);--at:0 0;--w:600px;--x:67%;--y:2px"><img src="../../remake/img/ui/character_intros/graphic/naru.webp"></span>
+  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_ageha.webp);--at:10% 0;--w:470px;--x:54%;--y:-34px"><img src="../../remake/img/ui/character_intros/graphic/ageha.webp"></span>
+  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_adam.webp);--w:540px;--x:56%;--y:2px"><img src="../../remake/img/ui/character_intros/graphic/adam.webp"></span>
+  <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_minto.webp);--at:10% 0;--w:500px;--x:50%;--y:-14px"><img src="../../remake/img/ui/character_intros/graphic/minto.webp"></span>
 </div>
-<img class="smoke" src="../../remake/img/ui/making/smoke_thick.webp" style="width:620px;left:590px;top:-150px;opacity:.7">
+<div class="play">
+  <img src="screen-coal.webp" style="--w:290px;--x:52px;--y:-118px">
+  <img src="screen-pull.webp" style="--x:234px;--y:22px">
+  <img src="screen-win.webp" style="--w:262px;--x:368px;--y:40px">
+</div>
+<i class="edge"></i>
+<img class="smoke" src="../../remake/img/ui/making/smoke_thick.webp" style="width:560px;left:470px;top:-130px;opacity:.7">
 <div class="rig"><img src="../../remake/img/ui/served/served_pro.webp"><img src="../../remake/img/ui/served/hagal_80beat-deep.webp"><img src="../../remake/img/ui/served/tanukish_lid.webp"></div>
 <img class="logo" src="../../remake/img/ui/versus/logo.svg">
 <p class="what"><b>シーシャ対戦ゲーム</b></p>
-<p class="how">一台を作って、4人の店主と勝負！</p>
+<p class="how">最高の一台で、ライバル店を撃破せよ！</p>
