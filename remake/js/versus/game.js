@@ -62,7 +62,7 @@ export async function fight(rival, progress, retry, sound) {
   bgm("craft");
   const equipment = await chooseEquipment(rival, first, sound, showJudges);
   const craft = await runVersusCraft({
-    equipment, assistLevel: assistLevel(progress),
+    rival, again: retry, equipment, assistLevel: assistLevel(progress),
     flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
     final: rival.id === FINAL.id,
   });

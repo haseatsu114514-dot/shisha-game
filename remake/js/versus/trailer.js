@@ -7,7 +7,13 @@ import { VS_PHRASE, VS_RIG_SKINS, VS_RAMUNE } from "../core/versus-gift.js";
 import { RAMUNE } from "../core/ramune.js";
 import { rigPreview } from "../looks/vertical/rig-preview.js";
 
+// 一枚ずつ手で送る。各場面の中では、絵を見せてから言葉を出す（間は css/versus-trailer.css の --lead・--title）。
 const cuts = [
+  // 前置き。VSの続きではなく、制作中の別の作品の予告だと先に伝える（#6113 の15）。
+  {
+    id: "preface", backdrop: "img/ui/making/cold_open_back",
+    title: "『水煙VS』の先に\n広がる物語。", lead: "ここから流れるのは、いま制作中の本編\n『水煙前線 -EN:CODE-』の予告です",
+  },
   {
     id: "smoke", backdrop: "story/tonari-night-s",
     panels: ["img/ui/making/cold_open_tongs", "img/ui/making/cold_open_face", "img/ui/making/cold_open_back"],
@@ -31,7 +37,8 @@ const cuts = [
     lead: "街を巡って経験値をため、レベルアップ。", title: "仲を深めたライバルからも技を習得！",
   },
   {
-    id: "minto", backdrop: "world/shop-peppermint", shots: ["img/cgs/portrait/cg_minto_casual"],
+    // 対戦で見慣れた姿から、同じ顔の位置で私服の一枚へ切り替える。
+    id: "minto", backdrop: "world/shop-peppermint", known: ["chara/minto-bg-m", "chara/minto-stand"], shots: ["img/cgs/portrait/cg_minto_casual"],
     lead: "待ち合わせに来たのは、私服のみんと。", title: "「……外だと、こういう感じなの」",
   },
   {
@@ -54,6 +61,12 @@ const cuts = [
     lead: "地元大会のお題は「レモンを2g以上」。", title: "同じお題で、4人対戦！",
   },
   {
+    // 昼から夜へ畳みかけ、暗転のあと一枚だけを長く見せる。明るい順に並べ、明滅はさせない。
+    id: "climax", backdrop: "hero/kv-town-tall",
+    burst: ["hiyori", "naru", "adam", "samechan", "ageha", "minto", "tsumugi", "rio", "sumi"].map(id => "img/ui/versus/reel/" + id),
+    lead: "勝負はついた。", title: "物語は、ここからだ。",
+  },
+  {
     id: "encode", backdrop: "story/tonari-night-s", shots: ["logo-s"],
     lead: "地元を勝ち抜き、東京、そしてドバイへ。", title: "目指せ、シーシャの世界王者！",
   },
@@ -67,6 +80,17 @@ const still = (file, cls) => el("img." + cls, {
     else e.currentTarget.hidden = true;
   },
 });
+
+// 畳みかける一枚ごとの長さ（秒）。だんだん速くして、終わりの暗転へつなぐ。
+const BURST = [.55, .45, .38, .32, .28, .25, .22, .2, .2];
+// 言葉を叩きつける・割り込む・暗転が明ける瞬間（ミリ秒）。店主の登場と同じ音を使い、着地の0.5秒前から鳴らす。
+const HITS = { sumi: 1750, rival: 2250, climax: 3300 };
+const burst = files => el("div.sv-burst", files.map((file, i) => {
+  const image = still(file, "sv-burst-art");
+  image.style.setProperty("--at", BURST.slice(0, i).reduce((a, b) => a + b, 0).toFixed(2) + "s");
+  image.style.setProperty("--for", BURST[i] + "s");
+  return image;
+}));
 
 // 手送りで追いついたときも、別の人の台詞だけが背景に浮かばないよう絵と一緒に出す。
 function panel(file, line) {
@@ -97,6 +121,8 @@ function compose(cut) {
       cut.skills ? skillsPreview(cut.skills) : el("div.sv-closeup", [still(cut.scene[1], "sv-detail")]),
     ]),
     ...(cut.shots || []).map(file => still(file, "sv-print")),
+    cut.known && el("div.sv-known", [still(cut.known[0], "sv-known-bg"), still(cut.known[1], "sv-known-art")]),
+    cut.burst && burst(cut.burst),
     cut.reply && el("div.sv-reaction", [still("img/ui/face_icons/new/face_hajime", "sv-reaction-face"), cut.reply]),
   ]);
 }
@@ -120,8 +146,9 @@ function cardNotice(canvas, timed) {
 }
 
 export function trailer(done, sound, canvas, timed) {
-  let at = 0, nextFrame, cupReady = false;
+  let at = 0, nextFrame, cupReady = false, holdTimer, hitTimer;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  void document.fonts?.load('700 20px "Suien Reel"', "物語").catch(() => {}); // 前置きの一行目から明朝で出す
   // タイトルから直接カードを開いたときも、対戦に必要なスタイルだけを読み込む。
   withMinigameStyles("versus-cup", null, () => { cupReady = true; }, 12000)?.catch(() => {});
   const visual = el("div.sv-film", { "aria-hidden": "true", onclick: () => {
@@ -129,7 +156,7 @@ export function trailer(done, sound, canvas, timed) {
     forward.click();
   } });
   const copy = el("div.sv-caption", { "aria-live": "polite", "aria-atomic": "true" });
-  const track = el("div.sv-track", { "aria-hidden": "true" }, cuts.map(() => el("i")));
+  const track = el("div.sv-track", { "aria-hidden": "true" }, cuts.slice(1).map(() => el("i")));
   const counter = el("b.sv-page-number");
   const notice = cardNotice(canvas, timed);
   const player = el("section.sv-promo", { "aria-label": "水煙前線 -EN:CODE- 本編予告" });
@@ -264,7 +291,27 @@ export function trailer(done, sound, canvas, timed) {
     if (cut.id === "contest" && !frame.querySelector(".battle-vs")) {
       frame.append(cupReady ? opening() : still("gameplay/first-contest", "sv-print"));
     }
+    player.dataset.cut = cut.id;
+    clearTimeout(holdTimer);
+    clearTimeout(hitTimer);
+    delete player.dataset.hold;
+    const cue = () => {
+      if (HITS[cut.id] && !reduced.matches) hitTimer = setTimeout(() => { if (frame.isConnected) sound("enter"); }, HITS[cut.id] - 500);
+    };
     visual.replaceChildren(frame);
+    // 畳みかける場面だけは、絵がそろうまで動きを始めない。届かなくても1.5秒で進める。
+    if (cut.burst) {
+      const go = () => {
+        if (cuts[at] !== cut || !("hold" in player.dataset)) return;
+        delete player.dataset.hold;
+        cue();
+      };
+      player.dataset.hold = "";
+      holdTimer = setTimeout(go, 1500);
+      Promise.allSettled([...frame.querySelectorAll("img")].map(image => image.decode())).then(go);
+    } else cue();
+    // 次の一枚に加え、枚数の多い場面は三つ前から読んでおく。
+    for (const file of cuts[index + 3]?.burst || []) still(file, "sv-burst-art");
     // 再生待ちを挟まず、次のページの絵だけを先読みする。
     nextFrame = cuts[index + 1] && compose(cuts[index + 1]);
     if (cupReady && nextFrame?.dataset.cut === "contest") nextFrame.append(opening());
@@ -277,12 +324,13 @@ export function trailer(done, sound, canvas, timed) {
       const examples = cut.skills.map(skill => skill.at + "で" + skill.name);
       title.setAttribute("aria-label", [cut.title, ...examples].join("　"));
     }
-    copy.replaceChildren(el("p", cut.lead), title);
+    const preface = cut.id === "preface";
+    copy.replaceChildren(...(preface ? [title, el("p", cut.lead), el("b.sv-reel-tag", "本編・制作中　予告映像")] : [el("p", cut.lead), title]));
     if (!at && document.activeElement === back) forward.focus({ preventScroll: true });
     back.disabled = at === 0;
-    forward.textContent = at === cuts.length - 1 ? "クリア特典へ" : "次へ";
-    counter.textContent = (at + 1) + " / " + cuts.length;
-    [...track.children].forEach((item, i) => item.classList.toggle("seen", i <= at));
+    forward.textContent = preface ? "予告を見る" : at === cuts.length - 1 ? "クリア特典へ" : "次へ";
+    counter.textContent = preface ? "" : at + " / " + (cuts.length - 1);
+    [...track.children].forEach((item, i) => item.classList.toggle("seen", i < at));
   }
   player.onkeydown = event => {
     if (event.repeat && ["Escape", "Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
