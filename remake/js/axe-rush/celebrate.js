@@ -19,16 +19,18 @@ const letters = {
   P: "M0 0H24L30 6V24L24 30H11V44H0Z M11 10V20H19V10Z",
   C: "M6 0H29V10H11V34H29V44H6L0 38V6Z",
 };
+// Read at a glance (AXV04): one light fill per word on a near-black board, with
+// open gaps between the letters. The colour of the hit lives in the frame.
 function lettering(text, x, y, width, height, fill) {
   let w = 0;
   const paths = Array.from(text, (letter) => {
     const left = w;
-    w += { I: 16, L: 28, M: 39, " ": 8 }[letter] || 34;
+    w += { I: 19, L: 32, M: 43, " ": 11 }[letter] || 38;
     return letter === " " ? "" : `<path transform="translate(${left} 0)" d="${letters[letter]}"/>`;
   }).join("");
-  return `<g transform="translate(${x} ${y}) scale(${width / (w - 3)} ${height / 44}) skewX(-8)" fill-rule="evenodd" stroke-linejoin="round">
-    <g transform="translate(0 3)" stroke="#100e12" stroke-width="5">${paths}</g>
-    <g fill="${fill}" stroke="#140c0a" stroke-width="2" paint-order="stroke">${paths}</g></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${width / (w - 7)} ${height / 44}) skewX(-8)" fill-rule="evenodd" stroke-linejoin="round">
+    <g transform="translate(0 2)" fill="#0b0605" stroke="#0b0605" stroke-width="6">${paths}</g>
+    <g fill="${fill}">${paths}</g></g>`;
 }
 const rivet = (x, y) =>
   `<g transform="translate(${x} ${y})"><circle r="3.3" fill="#100905"/><circle cy="-1" r="2.5" fill="#d99551"/><path d="M-2 -1L1 -3" stroke="#fff3be"/></g>`;
@@ -87,35 +89,39 @@ export function celebrate(burst, shot, heat, reduced) {
   const scoreText = score ? "+" + score : "";
   const combo = heat >= 2;
   const color = kill ? "#44faff" : bull ? "#ff632b" : five ? "#ffe546" : "#ffba42";
-  const span = kill ? 215 : bull ? 140 : label ? 118 : 34;
-  const scale = kill ? 1 : bull ? 0.96 : five ? 0.86 : 0.71;
-  const left = kill ? 0 : bull ? 38 : five ? 50 : label ? 78 : 104;
+  // Keep the word clear of the axe or medal on its left and the score on its right.
+  const wordAt = kill ? 70 : bull ? 60 : five ? 62 : 66;
+  const word = kill ? 208 : bull ? 122 : five ? 104 : 112;
+  const span = !label ? 34 : score ? wordAt + word - 34 : word + 12;
+  const scale = kill ? 0.95 : bull ? 0.98 : five ? 0.94 : 0.84;
+  const left = 180 - (span + (score ? 135 : 99)) / 2;
   burst.hidden = false;
   burst.className = "burst " + kind + (landing.y < 0 ? " low" : "") + (reduced ? " still" : "");
   burst.setAttribute("aria-label", [label, scoreText, combo ? heat + " COMBO" : ""].filter(Boolean).join(" "));
   burst.innerHTML = `<svg viewBox="0 0 360 122" aria-hidden="true">
     <defs>
       <linearGradient id="rush-steel" x2="0" y2="1"><stop stop-color="#fffde6"/><stop offset=".48" stop-color="#9aabb6"/><stop offset=".5" stop-color="#526277"/><stop offset="1" stop-color="#ced1c6"/></linearGradient>
-      <linearGradient id="rush-edge" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#fffbe4"/><stop offset=".48" stop-color="${color}"/><stop offset="1" stop-color="${kill ? "#00bdeb" : bull ? "#e9140c" : "#ffac22"}"/></linearGradient>
+      <linearGradient id="rush-edge" x2="0" y2="1"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="${kill ? "#b4f6ff" : bull ? "#ffe0b0" : "#fff0a0"}"/></linearGradient>
       <linearGradient id="rush-gold" x2=".3" y2="1"><stop stop-color="#fff8ac"/><stop offset=".45" stop-color="#ffc632"/><stop offset="1" stop-color="#ef6509"/></linearGradient>
+      <linearGradient id="rush-brass" x2="0" y2="1"><stop stop-color="#fff6b8"/><stop offset="1" stop-color="#ffcb3d"/></linearGradient>
     </defs>
     <g transform="translate(180 45) scale(${scale}) translate(-180 -45)">
     <g class="rush-plank" transform="translate(${left} 0)">
       ${bull || five ? crest(bull) : ""}
       <path d="M2 46L54 47L3 9L109 32L84 17L${span + 122} 5L${span + 85} 22L${span + 142} 17L${span + 95} 42L${span + 123} 59L164 66L9 86L56 57Z" fill="${color}" stroke="#160f0d" stroke-width="3"/>
-      <path d="M28 15L${span + 99} 12L${span + 90} 71L16 78L30 64L11 66L23 52L11 48L30 44L18 31L37 35Z" fill="#4e2111" stroke="#160c08" stroke-width="6"/>
-      <path d="M25 20L${span + 85} 15M29 47L${span + 85} 41M39 70L${span + 78} 64" stroke="#a45522" stroke-width="6"/>
+      <path d="M28 15L${span + 99} 12L${span + 90} 71L16 78L30 64L11 66L23 52L11 48L30 44L18 31L37 35Z" fill="#26110c" stroke="#160c08" stroke-width="6"/>
+      <path d="M25 20L${span + 85} 15M29 47L${span + 85} 41M39 70L${span + 78} 64" stroke="#351a11" stroke-width="6"/>
       <path d="M27 15L${span + 90} 12M28 74L${span + 79} 68" stroke="#ffbc60" stroke-width="2"/>
-      <path d="M39 42L168 37M109 68L${span + 78} 63M94 24L192 20M48 31L126 26" stroke="#2e140e" stroke-width="2"/>
+      <path d="M39 42L168 37M109 68L${span + 78} 63M94 24L192 20M48 31L126 26" stroke="#190a07" stroke-width="2"/>
       ${bull || five ? `<g transform="translate(26 41)"><g class="rush-crest">${bull ? bullMedal : starMedal}</g></g>` : blade}
-      ${label ? lettering(label, 53, 21, span, 42, score ? "url(#rush-edge)" : "#efd6bd") : ""}
+      ${label ? lettering(label, wordAt, 22, word, 40, score ? "url(#rush-edge)" : "#efd6bd") : ""}
       ${
         score
           ? `<g class="rush-score" transform="translate(${label ? span + 50 : 56} 0)">
         <path d="M14 5H72L85 18V60L72 76H10L-2 62V21Z" stroke="#20100c" stroke-width="6" fill="url(#rush-steel)"/>
-        <path d="M16 10H69L78 20V58L68 69H13L3 59V24Z" fill="url(#rush-gold)" stroke="#512713" stroke-width="3"/>
-        <text x="39" y="57" text-anchor="middle" font-size="49" font-weight="1000" font-style="italic" font-family="Arial, sans-serif" letter-spacing="-3" stroke="#431b0e" stroke-width="2" fill="#311509">${scoreText}</text>
-        <path class="rush-glint" d="M71 -9L75 4L89 6L76 10L73 24L69 11L55 8L68 4Z" fill="#fffef0"/>
+        <path d="M16 10H69L78 20V58L68 69H13L3 59V24Z" fill="url(#rush-brass)" stroke="#512713" stroke-width="3"/>
+        <text x="39" y="58" text-anchor="middle" font-size="53" font-weight="900" font-style="italic" font-family="Arial, sans-serif" letter-spacing="-1" fill="#1a0a05">${scoreText}</text>
+        <path class="rush-glint" d="M80 -14L83 -4L94 -2L84 1L82 12L79 2L68 0L78 -4Z" fill="#fffef0"/>
       </g>`
           : ""
       }
@@ -124,11 +130,11 @@ export function celebrate(burst, shot, heat, reduced) {
     ${
       combo
         ? `<g class="rush-chain">
-      <path d="M115 75H245L237 109L121 113Z" fill="#19181e" stroke="#100a07" stroke-width="5"/>
-      <path d="M116 76H242L235 107L121 110Z" fill="#35251f" stroke="#ef9c37" stroke-width="2"/>
-      ${rivet(125, 91)}${rivet(232, 90)}
-      <text x="148" y="103" text-anchor="middle" fill="#ffbb38" font-family="Arial,sans-serif" font-size="31" font-weight="1000" font-style="italic">${heat}</text>
-      ${lettering("COMBO", 166, 82, 60, 19, "#fff2bd")}
+      <path d="M103 75H257L249 111L109 115Z" fill="#19181e" stroke="#100a07" stroke-width="5"/>
+      <path d="M104 76H254L247 109L109 112Z" fill="#26150f" stroke="#ef9c37" stroke-width="2"/>
+      ${rivet(112, 92)}${rivet(246, 91)}
+      <text x="156" y="106" text-anchor="end" fill="#ffd24d" font-family="Arial,sans-serif" font-size="34" font-weight="900" font-style="italic">${heat}</text>
+      ${lettering("COMBO", 164, 83, 72, 21, "#fff")}
     </g>`
         : ""
     }
@@ -155,8 +161,7 @@ export function announce(board, cue, { left, top }) {
       <svg viewBox="0 0 390 110">
         <defs>
           <linearGradient id="call-ice" x2="0" y2="1">
-            <stop stop-color="#fff"/><stop offset=".43" stop-color="#d9ffff"/>
-            <stop offset=".48" stop-color="#43faff"/><stop offset="1" stop-color="#009cfd"/>
+            <stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#b4f6ff"/>
           </linearGradient>
         </defs>
         <path fill="#13c5f9" d="M0 30L149 6H377L337 30L390 58L291 66L230 86L4 79L49 60Z"/>

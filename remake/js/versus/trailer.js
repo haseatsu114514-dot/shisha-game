@@ -3,6 +3,7 @@ import { el } from "../core/util.js";
 import { cupPreview } from "../chapters/battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { RIVALS } from "./rules.js";
+import { VS_OFFICIAL_SITE_URL, VS_OFFICIAL_X_URL } from "./links.js";
 import { VS_PHRASE, VS_RIG_SKINS, VS_RAMUNE } from "../core/versus-gift.js";
 import { RAMUNE } from "../core/ramune.js";
 import { rigPreview } from "../looks/vertical/rig-preview.js";
@@ -165,6 +166,10 @@ export function trailer(done, sound, canvas, timed) {
   const back = button("film-prev", "前へ", () => display(at - 1));
   const forward = button("film-next", "次へ", () => display(at + 1));
   const exit = button("film-skip", "とばす", reward);
+  const externalIcon = () => el("span.sv-ext-icon", {
+    "aria-hidden": "true",
+    html: '<svg viewBox="0 0 24 24"><path d="M12 4H3v17h17v-9M10 14 21 3M14 3h7v7"/></svg>',
+  });
   const info = el("div.sv-film-info", [
     el("div.sv-genre", [el("b", "無料ブラウザゲーム"), "シーシャバトルRPG"]),
     el("strong", ["2027年初頭", el("small", "リリース予定")]),
@@ -172,6 +177,14 @@ export function trailer(done, sound, canvas, timed) {
       el("span", ["想定プレイ時間", el("b", "5時間")]),
       el("span", ["登場キャラ", el("b", "30人以上")]),
       el("span", ["制作期間", el("b", "11か月")]),
+    ]),
+    el("div.sv-official-links", [
+      el("a.sv-official-link", {
+        href: VS_OFFICIAL_SITE_URL, target: "_blank", rel: "noopener noreferrer",
+      }, [el("span", "公式サイト"), externalIcon()]),
+      el("a.sv-official-link", {
+        href: VS_OFFICIAL_X_URL, target: "_blank", rel: "noopener noreferrer",
+      }, [el("span", "公式X"), externalIcon()]),
     ]),
   ]);
   const pages = [
@@ -266,6 +279,7 @@ export function trailer(done, sound, canvas, timed) {
       el("div.sv-ticket", [
         el("small", "本編で使える合言葉"),
         el("div", [word, copyWord]),
+        el("p.sv-ticket-note", "合言葉はスクリーンショットやメモで大切に保管してください"),
       ]),
       el("div.sv-gift-help", [
         still("logo-s", "sv-gift-logo"),

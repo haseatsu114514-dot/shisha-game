@@ -716,7 +716,8 @@ export function showRollChoice(host, opts) {
       el("small", [el("b", { text: "SKILL" }), (choice.owner || "") + "の「" + (choice.name || "") + "」"]),
       el("strong", { text: choice.text }),
     ]),
-    el("em.trpg-rs-pick-odds", { text: choice.odds || "" }),
+    // 何の見込みか／数字。幅の出る「約84〜93% → 98〜100%」が1行に入らない札だけ、この境目で2段にする（TRF45）
+    el("em.trpg-rs-pick-odds", (choice.odds || "").split(/ (.*)/).filter(Boolean).flatMap((text, i) => i ? [" ", el("span", { text })] : [el("span", { text })])),
   ]));
   const keep = el("button.trpg-rs-keep", { type: "button", dataset: { test: opts.keep?.test || "trpg-show-keep" }, onclick: finish(() => opts.onKeep()) }, [opts.keep?.text || "このまま"]);
   // 札の数で、縦の卓の顔の大きさを合わせる（trpg-check.css）。

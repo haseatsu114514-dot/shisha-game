@@ -94,10 +94,6 @@ function keyRow(label, options, selected, mark) {
   ]);
 }
 
-const wishRow = ([label, text]) => el("div.key-row", [
-  el("span.key-label", label), el("span.choices.wish", [el("b", text)]),
-]);
-
 function panelHeading(title, legend) {
   return el("header.panel-heading", [el("h4", title), legend ? el("span.legend", legend) : null]);
 }
@@ -162,33 +158,30 @@ function judgeCard(id, index, total) {
   return el("article.judge-card", { style: { "--accent": judge.accent }, dataset: { judge: id } }, [
     el("header.card-hero", [
       portrait(id), seatLabel(index, total),
-      el("div.nameplate", [el("span.specialty", [glyph(judge.icon), el("b", judge.type)]),
+      el("div.nameplate", [judge.type && el("span.specialty", [glyph(judge.icon), el("b", judge.type)]),
         el("h3.card-name", { tabindex: "-1", text: judge.name }), el("p.card-role", judge.role)]),
     ]),
     el("section.card-keys", { "aria-label": "試喫の好み" }, [
       keyRow("吸い感の好み", DRAW_LEVELS, tuning.draw, "♥"),
-      versus ? judge.wish && wishRow(judge.wish) : keyRow("重視する時点", TASTING_TIMES, TASTING_TIMES[tuning.round - 1], "◆"),
+      !versus && keyRow("重視する時点", TASTING_TIMES, TASTING_TIMES[tuning.round - 1], "◆"),
     ]),
-    // 待っている味が一つに決まっている人は、属性の一覧を出さない（「全属性不問」と読み違えないように）。
-    !(judge.wish && !judge.taste) && tastes(judge), criteria(judge),
+    tastes(judge), judge.criteria && criteria(judge),
   ]);
 }
 
 const fact = (label, ...values) => el("span.lineup-fact", [el("small", label), ...values.map(value =>
   typeof value === "string" ? el("b", value) : value)]);
 
-/** 水煙VSの1行。作業の途中でも開くので、票が動く好みはカードを開かずに全部読めるようにする。 */
-function versusFacts({ draw, wish, taste, criteria }) {
-  const likes = WISHES.filter(({ id }) => taste?.[id]).map(({ id, label, color }) =>
-    el("b.lineup-taste", { style: { "--ink": color }, dataset: { affinity: taste[id] } }, [
-      glyph(icons[id], "row-icon"), label, el("em", taste[id]),
-    ]));
-  return [
-    fact("吸い感", draw ?? "不問"),
-    fact(wish?.[0] ?? "属性の好み", ...wish ? [wish[1]] : likes.length ? [] : ["不問"], ...likes),
-    fact("よく見る工程", criteria.map(([name]) => name).join("・")),
-  ];
-}
+/** 水煙VSの1行。作業の途中でも開くので、吸い感と味の好みはカードを開かずに全部読めるようにする。 */
+const versusFacts = ({ draw, taste }) => [
+  fact("吸い感", draw),
+  fact("味の好み", ...Object.entries(taste).map(([id, affinity]) => {
+    const { label, color } = WISHES.find(wish => wish.id === id);
+    return el("b.lineup-taste", { style: { "--ink": color }, dataset: { affinity } }, [
+      glyph(icons[id], "row-icon"), label, el("em", affinity),
+    ]);
+  })),
+];
 
 /** 一覧の1行。顔・氏名・肩書きと、すぐ読みたい項目だけを載せる。 */
 function lineupRow(id, open) {

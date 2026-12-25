@@ -11,6 +11,7 @@ import { judgesButton } from "./judges-button.js";
 import { castArt } from "./cast.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, assistLevel, SSS_SCORE } from "./rules.js";
+import { VS_OFFICIAL_X_URL } from "./links.js";
 
 const root = document.getElementById("versus");
 let progress = loadProgress();
@@ -63,13 +64,16 @@ function music(name) {
 }
 const title = root.querySelector(".sv-title");
 const sizes = root.querySelector(".sv-size");
+const titleNotes = root.querySelector(".sv-title-notes");
+const officialX = titleNotes?.querySelector(".sv-official-x");
+if (officialX) officialX.href = VS_OFFICIAL_X_URL;
 let cardAtTitle;
 function returnToTitle() {
   // 選んだ絵柄と印刷済みの画像を、このタイトル滞在中だけ持つ。
   const sheet = root.querySelector(".sv-card");
   if (sheet?.querySelector("canvas")) cardAtTitle = { sheet, progress };
   // 要素と同じページを使い続け、全画面と表示設定、保存不可の端末での手元の記録を保つ。
-  show(title, sizes);
+  show(...[title, sizes, titleNotes].filter(Boolean));
   resumeLabel();
   window.addEventListener("storage", resumeLabel);
   title.focus({ preventScroll: true });

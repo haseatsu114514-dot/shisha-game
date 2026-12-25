@@ -1306,6 +1306,13 @@
           "text": "王煙楼の目が、俺の指先で止まった。口元は穏やかなのに、目だけが笑っていない。"
         },
         {
+          "type": "condition",
+          "condition_type": "met",
+          "char_id": "master_hookah",
+          "next_true": "wang_first_words_met",
+          "next_false": "wang_first_words_new"
+        },
+        {
           "speaker": "master_hookah",
           "face": "serious",
           "text": "明日、その手が一度でも急いだら、私はそこを取りに行く"
@@ -1541,6 +1548,110 @@
           {
             "type": "set_flag",
             "flag": "_ch4_wang_honest"
+          }
+        ],
+        "wang_first_words_new": [
+          {
+            "speaker": "master_hookah",
+            "face": "serious",
+            "text": "君、シーシャは作れるのかね？"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "はい。俺、地方大会を勝ち上がって、明日の世界大会に出ます"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "serious",
+            "text": "普段はどこの店で作っている"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "日本のtonariっていう店です"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "まだ見習いですけど"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "親指で人差し指の爪をこすりながら、俺は王煙楼の返事を待った。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "王煙楼が小さくうなずいた。ふっと、口から息が抜けた。"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "serious",
+            "text": "今、君は息を止めて、私の顔色をうかがっていたね"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "serious",
+            "text": "私がうなずいて、やっと息を吐いた"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "作れるか、と聞かれたのに。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "俺は勝った話をして、この人に認めてもらおうとしてた。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "爪をこする指が、さっきより速くなっていた。"
+          }
+        ],
+        "wang_first_words_met": [
+          {
+            "speaker": "master_hookah",
+            "face": "serious",
+            "text": "また会ったね。今日は客ではないんだね"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "はい。俺、地方大会を勝ち上がって、明日の世界大会に出ます"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "王煙楼がうなずいた途端、俺の口から息が抜けた。"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "serious",
+            "text": "大会の話をし終えて、君は息を止めた"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "serious",
+            "text": "私の顔を見て、私がうなずくまで待っていたね"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "客じゃない、と言われただけだ。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "俺、わざわざ勝った話までして、どんな返事を期待してたんだ。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "親指が、人差し指の爪をせわしなくこすっていた。"
           }
         ]
       },
@@ -2268,6 +2379,31 @@
           "speaker": "master_hookah",
           "face": "smile",
           "text": "今がいちばん、悔しいからね"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "シェイクが小さく息をのんだ。ほんの一瞬、王者の顔が弟子の顔に戻った。"
+        },
+        {
+          "speaker": "sheikh",
+          "face": "normal",
+          "text": "先生、トングの握り方からでも、やり直すんですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "serious",
+          "text": "シーシャは武術だと言ったはずだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "シェイクはすっと背筋を伸ばし、顎を引いた。"
+        },
+        {
+          "speaker": "sheikh",
+          "face": "normal",
+          "text": "はい、先生"
         },
         {
           "speaker": "",

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { rerollOdds } from "../../js/trpg/feedback.js";
+import { outcomeOf } from "../../js/trpg/session.js";
 
 /** 本編の縦画面で、通常幅はマウス、小さいスマホはタッチで操作する。 */
 export function trpgCafeOptions(baseURL, label) {
@@ -99,7 +100,8 @@ export async function assertTrpgRerolls(page, inShow = true) {
     const text = await page.locator(`[data-test="${prefix}${i}"]`).innerText();
     assert(text.includes(`${i + 1}個目（${dice[i]}）を振り直す`), text);
     const odds = rerollOdds(dice, bonus, i);
-    assert(text.includes(odds.success ? `成功 約${odds.success}%` : `ひと手間以上 約${odds.mixed}%`), text);
+    // 今より良くなる見込み: ひと手間からは成功だけ、思わぬ出来事からは成功＋ひと手間（TRF45）。
+    assert(text.includes(outcomeOf(dice, bonus).grade === "mixed" ? `成功 約${odds.success}%` : `成功＋ひと手間 約${Math.min(100, odds.success + odds.mixed)}%`), text);
   }
   return tests;
 }
