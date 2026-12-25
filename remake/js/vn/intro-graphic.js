@@ -42,7 +42,7 @@ const FRAME_OVERRIDES = {
   mashiro: {width: 831, left: -135, top: 0, right: 93.2, vertical: {width: 72.35, left: -15.54, top: 1.46}},
   master_hookah: {width: 856, left: -154, top: -30, right: 92.8, vertical: {width: 74.51, left: -17.24, top: -1.49}},
   meguru: {width: 751, left: -85, top: -19, right: 96.6, vertical: {width: 65.34, left: -11.26, top: -0.23}},
-  minto: {width: 755, left: -109, top: -2, right: 99.3, vertical: {width: 65.68, left: -13.34, top: 0.91}},
+  minto: {width: 697, left: -91, top: -17, fade: 14, vertical: {width: 55.59, left: -7.43, top: 1.32}},
   mukai_master: {width: 1024, left: -200, top: -108, right: 82.0, vertical: {width: 78.35, left: -21.44, top: -8.28}},
   naru: {width: 831, left: -109, top: 0, right: 90.1, vertical: {width: 88.0, left: -22.61, top: -0.0}},
   noor: {width: 688, left: -48, top: -5, fade: 14, vertical: {width: 62.5, left: -10.77, top: 0.56}},
@@ -63,6 +63,17 @@ const FRAME_OVERRIDES = {
   yoru: {width: 799, left: -148, top: 3, right: 98.7, vertical: {width: 69.53, left: -16.76, top: 0.12}},
 };
 // FRAMES:END
+
+// 一対一の顔合わせと水煙VSで、顔の大きさをそろえる実測値。原画の幅を100とした [頭の中心X, 中心Y, 頭頂〜顎の高さ]。
+// 帽子・髪飾り・ひげと、ふくらんだ髪は高さに含めない。縦長のみんとも Y は幅基準で測る。
+// 登場ポスター側の「手・衣装まで入れる」ための倍率や下端の補正はここには掛けない。
+const HEADS = {
+  hajime: [56, 26, 42], naru: [47, 19, 30], adam: [49, 20.8, 30.5], minto: [51.5, 31.5, 41.5],
+  ageha: [52, 26.8, 35.5], kumicho: [51, 23, 39], kuraudo: [52, 14.5, 23],
+  ayatori: [50, 24.5, 35], steve: [54, 17.5, 24], volk: [56.5, 17.8, 26.5],
+  master_hookah: [50, 23.8, 30.5], sheikh: [49, 22.8, 22.5], shisha_9000: [54, 26, 41.5],
+};
+export const headOf = id => HEADS[id] || [50, 25, 40];
 
 /** 頭の大きさをそろえた配置があるか（テスト用） */
 export const hasScaledFrame = (id) => Object.hasOwn(FRAME_OVERRIDES, characterArtStem(id));

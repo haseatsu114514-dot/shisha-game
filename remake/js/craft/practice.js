@@ -30,6 +30,39 @@ function practiceCareReview(cs, round) {
   return improvementOf({ ...cs, careHistory });
 }
 
+// 日常の一台勝負と水煙VSが同じ手順で提供する。調整・練習の記録は呼び出し側だけで行う。
+export async function makeToServing(cs, { adjustments = false, checkCurrent = () => {}, onStep, review } = {}) {
+  openBench(cs, { steps: adjustments ? CRAFT_STEPS : CRAFT_STEPS.filter(([id]) => !id.startsWith("care")) });
+  await waitBenchReady(cs);
+  checkCurrent();
+  await stepSetup(cs);
+  checkCurrent();
+  await stepWater(cs);
+  checkCurrent();
+  const confirmed = await stepMix(cs);
+  checkCurrent();
+  if (confirmed === false) return false;
+  if (cs.practiceSpent) notifyPracticeLemon(state, cs.practiceSpent.own);
+  onStep?.("mix", cs);
+  await stepPack(cs);
+  checkCurrent();
+  await runHoles(cs);
+  checkCurrent();
+  await stepPlace(cs);
+  checkCurrent();
+  await runHeat(cs);
+  checkCurrent();
+  onStep?.("heat", cs);
+  await stepSteamTime(cs);
+  checkCurrent();
+  await runSteamDodge(cs);
+  checkCurrent();
+  await runPull(cs, { review });
+  checkCurrent();
+  onStep?.("pull", cs);
+  return true;
+}
+
 export async function runFullPractice({ coached = false, adjustments = true, kind = "practice", orderId = kind, staffPractice = false, isCurrent = null, note = null, onStep = null } = {}) {
   // 呼出し元が指定した制作だけを中断判定する。既存の自由練習等は従来どおり。
   const owner = state;
@@ -48,37 +81,14 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
   if (!coached) cs.preparation = { previous: owner.flags._craft_last_preparation?.[preparationKey] };
   if (staffPractice) { cs.eventTitle = "PRACTICE"; cs.eventNote = "まかないで練習"; }
   if (note) cs.eventNote = note;
-  openBench(cs, { steps: adjustments ? CRAFT_STEPS : CRAFT_STEPS.filter(([id]) => !id.startsWith("care")) });
-  await waitBenchReady(cs);
-  checkCurrent();
-  await stepSetup(cs);
-  checkCurrent();
-  await stepWater(cs);
-  checkCurrent();
-  const confirmed = await stepMix(cs);
-  checkCurrent();
-  if (confirmed === false) {
+  const served = await makeToServing(cs, {
+    adjustments, checkCurrent, onStep,
+    review: () => !adjustments || cs.failed ? improvementOf(cs) : "",
+  });
+  if (!served) {
     retireScreen();
     return null;
   }
-  if (cs.practiceSpent) notifyPracticeLemon(owner, cs.practiceSpent.own);
-  onStep?.("mix", cs);
-  await stepPack(cs);
-  checkCurrent();
-  await runHoles(cs);
-  checkCurrent();
-  await stepPlace(cs);
-  checkCurrent();
-  await runHeat(cs);
-  checkCurrent();
-  onStep?.("heat", cs);
-  await stepSteamTime(cs);
-  checkCurrent();
-  await runSteamDodge(cs);
-  checkCurrent();
-  await runPull(cs, { review: () => !adjustments || cs.failed ? improvementOf(cs) : "" });
-  checkCurrent();
-  onStep?.("pull", cs);
   if (adjustments) for (let round = 1; round <= careRounds(cs); round++) {
     if (cs.failed) break;
     await runCare(cs, { round, review: () => practiceCareReview(cs, round) });

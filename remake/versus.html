@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ja" data-look="vertical" data-vs-size="x">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#421b80">
+  <meta name="suien-build" content="dev" data-built="">
+  <title>水煙VS（シーシャバーサス）</title>
+  <meta property="og:title" content="水煙VS（シーシャバーサス）">
+  <meta property="og:description" content="シーシャ屋の店主4人と一台勝負。常連のひとことを頼りに、あの店の味を持ち込もう。">
+  <meta property="og:image" content="https://haseatsu114514-dot.github.io/shisha-game/remake/img/ui/versus/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="水煙VS　シーシャ対戦ゲーム。ライバル店を撃破せよ！　無料ブラウザゲーム、想定プレイ時間15〜30分">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="水煙VS">
+  <link rel="icon" href="../icon.svg">
+  <link rel="manifest" href="versus.webmanifest">
+  <link rel="apple-touch-icon" href="pwa-icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="水煙VS">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/Title-Bold.woff2?v=20261224">
+  <link rel="stylesheet" href="css/base.css">
+  <template id="styles-versus">
+    <link rel="stylesheet" href="css/vn.css">
+    <link rel="stylesheet" href="css/vn-lounge.css">
+    <link rel="stylesheet" href="css/bundle-craft-base.css">
+    <link rel="stylesheet" href="css/bundle-craft.css">
+    <link rel="stylesheet" href="css/ui-art.css">
+    <link rel="stylesheet" href="css/ui-inner.css">
+    <link rel="stylesheet" href="css/bundle-craft-effects.css">
+    <link rel="stylesheet" href="css/bundle-tournament-base.css">
+    <link rel="stylesheet" href="css/motions.css">
+    <link rel="stylesheet" href="css/result.css">
+    <link rel="stylesheet" href="css/ui-paper.css">
+    <link rel="stylesheet" href="css/craft-landscape.css">
+    <link rel="stylesheet" href="css/flavor-guide.css">
+    <link rel="stylesheet" href="css/bundle-craft-paper.css">
+    <link rel="stylesheet" href="css/bundle-layout.css">
+    <link rel="stylesheet" href="css/bundle-craft-stage.css">
+    <link rel="stylesheet" href="css/side-area.css">
+    <link rel="stylesheet" href="css/loading.css">
+    <link rel="stylesheet" href="css/look-vertical-sheet.css">
+    <link rel="stylesheet" href="css/look-vertical-home.css">
+    <link rel="stylesheet" href="css/look-vertical-kuji.css">
+    <link rel="stylesheet" href="css/look-vertical-ink.css">
+    <link rel="stylesheet" href="css/look-vertical-craft.css">
+    <link rel="stylesheet" href="css/look-vertical-live.css">
+    <link rel="stylesheet" href="css/look-vertical-tournament.css">
+    <link rel="stylesheet" href="css/look-vertical-result.css">
+    <link rel="stylesheet" href="css/versus-story.css">
+    <link rel="stylesheet" href="css/versus-ballots.css">
+    <link rel="stylesheet" href="css/versus-craft.css">
+  </template>
+  <template id="styles-versus-cup">
+    <link rel="stylesheet" href="css/bundle-tournament.css">
+  </template>
+  <link rel="stylesheet" href="css/look-vertical.css">
+  <link rel="stylesheet" href="css/versus-card.css">
+  <link rel="stylesheet" href="css/versus-trailer.css">
+  <link rel="stylesheet" href="css/versus.css">
+  <link rel="stylesheet" href="css/versus-title.css">
+</head>
+<body class="versus craft-stage">
+  <template id="poster-shisha">
+    <span class="sv-sun"></span>
+  </template>
+  <template id="poster-rig">
+    <span class="sv-rig">
+      <img src="img/ui/served/served_pro.webp" alt="" fetchpriority="high">
+      <img src="img/ui/served/hagal_80beat-deep.webp" alt="">
+      <img src="img/ui/served/tanukish_lid.webp" alt="">
+    </span>
+  </template>
+  <template id="poster-coals">
+    <span class="sv-embers"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </template>
+  <template id="poster-fruit">
+    <img class="sv-pack sv-peach" src="img/shop/af-master/peach.webp" alt="">
+    <img class="sv-pack sv-lemon" src="img/shop/af-master/lemon.webp" alt="">
+    <img class="sv-pack sv-berry" src="img/shop/af-master/blueberry.webp" alt="">
+  </template>
+  <template id="poster-mix">
+    <span class="sv-mix-scale"><img src="img/ui/making/bowl_packed_phunnel_airy.webp" alt=""></span>
+  </template>
+  <template id="poster-rivals">
+    <span class="sv-sides">
+      <span><img class="sv-cast" style="--x:47;--y:19;--h:30" alt="" src="img/ui/character_intros/graphic/naru.webp"></span>
+      <span><img class="sv-cast" style="--x:52;--y:26.8;--h:35.5" alt="" src="img/ui/character_intros/graphic/ageha.webp"></span>
+      <span><img class="sv-cast" style="--x:49;--y:20.8;--h:30.5" alt="" src="img/ui/character_intros/graphic/adam.webp"></span>
+      <span><img class="sv-cast" style="--x:51.5;--y:31.5;--h:41.5" alt="" src="img/ui/character_intros/graphic/minto-vertical.webp"></span>
+    </span>
+  </template>
+  <template id="poster-play">
+    <span class="sv-scenes">
+      <span><img src="img/ui/versus/ageha-stage.webp" alt=""><i></i><i></i><i></i></span>
+      <span><img src="img/ui/versus/heat.webp" alt=""></span>
+      <span><img src="img/ui/versus/mix.webp" alt=""></span>
+      <span><img src="img/ui/versus/pour.webp" alt=""></span>
+      <span><img src="img/ui/versus/pull.webp" alt=""></span>
+      <span><img src="img/ui/versus/flavors.webp" alt=""></span>
+    </span>
+  </template>
+  <main id="versus">
+    <button type="button" class="sv-title" aria-label="水煙VS（シーシャバーサス）　シーシャを使ってライバル戦へ挑め！　スタート">
+      <span class="sv-display" aria-hidden="true"></span>
+      <span class="sv-title-mark">
+        <img src="img/ui/versus/logo.svg" alt="水煙VS（シーシャバーサス）" fetchpriority="high">
+      </span>
+      <span class="sv-catch">シーシャを使ってライバル戦へ挑め！</span>
+      <span class="sv-start">TAP TO START</span>
+    </button>
+    <div class="sv-size">
+      <button type="button" class="sv-settings" aria-label="表示設定" aria-haspopup="dialog" title="表示設定">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 2-.4 2.5-2.3 1.3-2.5-.7L2 9l1.9 1.8v2.4L2 15l2.3 3.9 2.5-.7 2.3 1.3.4 2.5h5l.4-2.5 2.3-1.3 2.5.7L22 15l-1.9-1.8v-2.4L22 9l-2.3-3.9-2.5.7-2.3-1.3-.4-2.5Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+      </button>
+      <button type="button" class="sv-full" aria-haspopup="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        <span>全画面にする</span>
+      </button>
+    </div>
+    <noscript>水煙VSを遊ぶには JavaScript が必要です。</noscript>
+  </main>
+  <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
+    <h2 id="sv-sizing-title">表示設定</h2>
+    <button type="button" data-size="x" aria-pressed="true">
+      <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M5 9h30M5 47h30M17 51h6M13 23l7-7 7 7M13 33l7 7 7-7M20 17v22"/></svg>
+      <span>画面に合わせる<small>Xなどのアプリ内で遊ぶときに</small></span>
+    </button>
+    <button type="button" data-size="normal" aria-pressed="false">
+      <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M17 51h6M9 13h22v30H9zM13 23v-6h6m2 22h6v-6"/></svg>
+      <span>本編サイズ<small>本編と同じ縦横比で遊ぶ</small></span>
+    </button>
+    <form method="dialog"><button>閉じる</button></form>
+  </dialog>
+  <dialog class="sv-browser" aria-labelledby="sv-browser-title" aria-describedby="sv-browser-warning">
+    <h2 id="sv-browser-title">全画面で遊ぶには</h2>
+    <form method="dialog"><button aria-label="閉じる" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button></form>
+    <div class="sv-browser-tip">
+      <svg viewBox="0 0 48 56" aria-hidden="true"><rect x="3" y="2" width="31" height="52" rx="5"/><path d="M14 8h9M14 48h9"/><path d="M18 35 40 13M26 13h14v14" class="sv-out-arrow"/></svg>
+      <div>ここでは全画面にできません。<p>アプリの「…」からもブラウザで開けます。</p>
+        <p class="sv-iphone-tip" hidden>Safariの共有メニューから「ホーム画面に追加」を選べます。</p>
+      </div>
+    </div>
+    <p id="sv-browser-warning">ブラウザを変えると、戦績を引き継げない場合があります。</p>
+    <a target="_blank" rel="noopener noreferrer">ブラウザで開く
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H3v17h17v-9M10 14 21 3M14 3h7v7"/></svg>
+    </a>
+    <button type="button" class="sv-copy-url" aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17H3V3h12v3M9 9h12v12H9Z"/></svg>
+      <span>URLをコピー</span>
+    </button>
+    <label class="sv-manual-url" hidden>長押しでURLをコピー
+      <input type="url" readonly>
+    </label>
+    <button type="button" class="sv-stay">このまま遊ぶ</button>
+  </dialog>
+  <div id="viewport"><div id="backdrop" aria-hidden="true"></div><div id="stage">
+    <div id="bg"></div><div id="screen"></div><div id="vn"></div><div id="hud"></div>
+    <div id="fx"></div><div id="toasts"></div><div id="banners"></div>
+    <div id="wipe"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="modal"></div>
+  </div></div>
+  <div id="rotate-hint"><div class="portrait-required" role="status">縦向きにしてください</div></div>
+  <script>
+    // タイトルの比較用。選んだ案の絵だけを先に配置し、ゲーム側の状態には残さない。
+    const titleButton = document.querySelector(".sv-title");
+    const poster = new URLSearchParams(location.search).get("title");
+    const display = titleButton.querySelector(".sv-display");
+    const showPoster = name => display.append(document.getElementById("poster-" + name).content);
+    if (["shisha", "mix", "rivals", "lounge"].includes(poster)) {
+      titleButton.dataset.poster = poster;
+      if (poster === "mix" || poster === "rivals") showPoster(poster);
+      if (poster !== "mix") showPoster("shisha");
+      showPoster("rig");
+      showPoster("fruit");
+    } else {
+      titleButton.dataset.poster = poster === "counter" ? "counter" : "table";
+      titleButton.classList.add("sv-play");
+      showPoster("play");
+      showPoster("rig");
+      if (titleButton.dataset.poster === "table") {
+        display.querySelector(".sv-rig").prepend(document.getElementById("poster-coals").content);
+      }
+      titleButton.querySelector(".sv-catch").textContent = "シーシャを使ってライバル戦へ挑め！";
+    }
+
+    // ページの版を確認中でも、表示サイズだけはすぐ変えられるようにする。
+    const sizing = document.querySelector(".sv-sizing");
+    const sizeButtons = sizing.querySelectorAll("[data-size]");
+    document.querySelector(".sv-settings").onclick = () => {
+      sizing.showModal();
+      sizing.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    };
+    for (const button of sizeButtons) button.addEventListener("click", () => {
+      document.documentElement.dataset.vsSize = button.dataset.size;
+      for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option === button));
+      sizing.close();
+    });
+    // 対応するブラウザでは、版の確認を待たずに最初のタップで全画面にする。
+    // 自分で解除した人は、スタートを押しても全画面に戻さない。
+    const page = document.documentElement;
+    const full = document.querySelector(".sv-full");
+    const browserSheet = document.querySelector(".sv-browser");
+    const request = page.requestFullscreen || page.webkitRequestFullscreen;
+    const supported = request && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
+    const expanded = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+    let autoExpand = !standalone;
+    full.hidden = standalone;
+    function updateFull() {
+      full.querySelector("span").textContent = expanded() ? "全画面を解除" : supported ? "全画面にする" : "ブラウザで開く";
+      if (supported) full.setAttribute("aria-pressed", String(!!expanded()));
+      else full.setAttribute("aria-haspopup", "dialog");
+      if (expanded()) autoExpand = false;
+    }
+    const stay = browserSheet.querySelector(".sv-stay");
+    stay.onclick = () => {
+      browserSheet.close();
+      // 開始タップでの全画面化に失敗した場合はすでに選択画面へ進んでいる。
+      if (titleButton.isConnected && !titleButton.dataset.start) titleButton.click();
+    };
+    browserSheet.querySelector(".sv-iphone-tip").hidden = !/iPhone|iPod/.test(navigator.userAgent);
+    function showBrowser() {
+      if (browserSheet.open) return;
+      const url = new URL(location.href);
+      url.searchParams.delete("v");
+      const manual = browserSheet.querySelector(".sv-manual-url");
+      const input = manual.querySelector("input");
+      manual.hidden = true;
+      input.value = browserSheet.querySelector("a").href = url.href;
+      const copy = browserSheet.querySelector(".sv-copy-url");
+      copy.hidden = false;
+      const label = copy.querySelector("span");
+      label.textContent = "URLをコピー";
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(url.href);
+          label.textContent = "コピーしました";
+        } catch {
+          if (!browserSheet.open) return;
+          copy.hidden = true;
+          manual.hidden = false;
+          input.focus();
+          input.select();
+        }
+      };
+      browserSheet.showModal();
+    }
+    async function expand() {
+      autoExpand = false;
+      if (!supported) return showBrowser();
+      try { await request.call(page); }
+      catch { showBrowser(); }
+    }
+    full.onclick = () => {
+      if (!expanded()) return expand();
+      autoExpand = false;
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+    };
+    document.addEventListener("fullscreenchange", updateFull);
+    document.addEventListener("webkitfullscreenchange", updateFull);
+    document.addEventListener("webkitfullscreenerror", showBrowser);
+    updateFull();
+    titleButton.addEventListener("click", event => {
+      if (event.isTrusted && autoExpand && supported && !expanded()) expand();
+    });
+
+    // 公開版の更新確認中に押されたスタートも、読み込みが済み次第受け付ける。
+    titleButton.onclick = event => {
+      event.currentTarget.dataset.start = "pending";
+      event.currentTarget.querySelector(".sv-start").textContent = "LOADING…";
+    };
+  </script>
+  <script src="js/page-boot.js" data-page="js/versus/entry.js"></script>
+</body>
+</html>

@@ -304,7 +304,7 @@ export function evaluateMix(cs, owner = state) {
   }
   cs.leafProperties?.accent(mix, DB.flavorById, prof);
   const maker = makerMixProfile(cs);
-  const candidate = cs.mode !== "tutorial" ? goldenRecipeFor(ids) : null;
+  const candidate = cs.mode !== "tutorial" && cs.practiceKind !== "versus" ? goldenRecipeFor(ids) : null;
   const golden = candidate ? goldenRatioOf(candidate, mix) : null;
   const recipe = golden?.level === "hit" ? candidate : null;
   if (golden?.level === "hit") notes.push(`黄金比（${goldenLabel(recipe)}）`);

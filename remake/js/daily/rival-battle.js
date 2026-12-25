@@ -247,3 +247,4 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null, onDecid
   }
   return match;
 }
+

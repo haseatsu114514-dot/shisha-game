@@ -1,0 +1,579 @@
+.sv-title-mark img { display: block; width: 100%; }
+/* 4店の色と店主で、一台を囲む。 */
+.sv-title[data-poster="rivals"] .sv-display {
+  inset-inline: 0;
+  background: var(--night);
+  transform: skewY(-5deg);
+  box-shadow: 0 -1.5cqw var(--paper), 0 2cqw var(--yellow);
+}
+.sv-sides {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 1.4cqw;
+}
+.sv-sides span {
+  position: relative;
+  background: var(--screentone), var(--accent);
+  overflow: hidden;
+}
+.sv-sides span:nth-child(1) { --accent: #ffbc14; }
+.sv-sides span:nth-child(2) { --accent: #ff5799; }
+.sv-sides span:nth-child(3) { --accent: #e52f41; }
+.sv-sides span:nth-child(4) { --accent: #29c999; }
+.sv-sides img {
+  --head: min(32cqw,15.5cqh);
+  --at-x: 30%;
+  --at-y: 10.7cqh;
+  transform: skewY(5deg);
+  filter: drop-shadow(-.6cqw 0 white);
+}
+.sv-sides :nth-child(even) img { --at-x: 70%; }
+.sv-title[data-poster="rivals"] .sv-sun {
+  height: 106%;
+  width: 31%;
+  background: var(--screentone), var(--burst);
+  border: 1cqw solid #fffefa;
+  border-radius: 0;
+  box-shadow: 0 0 0 1.5cqw var(--night);
+  transform: skewX(-8deg);
+}
+.sv-title[data-poster="rivals"] .sv-rig {
+  height: 86%;
+  bottom: 5%;
+  translate: -54%;
+}
+.sv-title[data-poster="rivals"] .sv-display::before,
+.sv-title[data-poster="rivals"] .sv-pack { display: none; }
+.sv-title[data-poster="rivals"] .sv-display::after { left: 55%; top: 16%; }
+.sv-title[data-poster="rivals"] .sv-catch {
+  background: #ce153a;
+  color: var(--paper);
+  text-shadow: 1px 2px #33113d;
+}
+
+/* 作業台。量った12gと完成した一台を並べる。 */
+/* 配合台。手前は本編の12gのはかり、奥は提供台の完成形。 */
+#versus .sv-title[data-poster="mix"] {
+  --menu-rays: #aa76f9 0deg 7deg, #8851dd 7.1deg 13deg;
+  --burst: repeating-conic-gradient(from 26deg at 72% 47%, var(--menu-rays));
+  --sticker: drop-shadow(-.52cqw -.32cqw white) drop-shadow(.52cqw .45cqw white) drop-shadow(.8cqw 1cqw #32115d);
+  background: linear-gradient(#5a18b78c,transparent 32%,#f478f744 60%),var(--screentone),var(--burst);
+}
+.sv-title[data-poster="mix"]::before {
+  inset: 0 -25% 31%;
+  background: var(--menu-smoke) center bottom / 110% 78% no-repeat;
+}
+.sv-title[data-poster="mix"]::after {
+  top: calc(100% - var(--tag) - 3cqh);
+  background: var(--menu-mark),linear-gradient(122deg,#482284,#33135a 62%);
+}
+.sv-title[data-poster="mix"] .sv-display {
+  inset: max(22%,env(safe-area-inset-top)) 0 calc(var(--tag) + 2%);
+}
+.sv-title[data-poster="mix"] .sv-display::before {
+  inset: 56% -30% -25%;
+  width: auto;
+  height: auto;
+  z-index: -1;
+  filter: none;
+  opacity: 1;
+  transform: rotate(-5deg);
+  border-top: 1.2cqw solid #fff7ce;
+  box-shadow: 0 -1cqw #ffb931,0 -2.4cqw #ff4fa9;
+  background: linear-gradient(119deg,#f826b711, #40104e22),url("../img/ui/making/bench_base.webp") center 47% / 155% 180%;
+}
+.sv-title[data-poster="mix"] .sv-rig {
+  height: min(84%, 105cqw);
+  bottom: 11%;
+  left: 69%;
+  rotate: 6deg;
+  filter: var(--sticker);
+}
+.sv-title[data-poster="mix"] .sv-pack {
+  filter: var(--sticker);
+  width: min(38cqw, 20cqh);
+  bottom: 44%;
+  left: 0;
+}
+.sv-title[data-poster="mix"] .sv-peach { rotate: -22deg; }
+.sv-title[data-poster="mix"] .sv-berry { left: 26%; bottom: 45%; rotate: 16deg; }
+.sv-title[data-poster="mix"] .sv-lemon { left: 13%; bottom: 54%; rotate: -5deg; z-index: 1; }
+.sv-title[data-poster="mix"] .sv-mix-scale {
+  position: absolute;
+  z-index: 2;
+  left: 7%;
+  width: min(46cqw, 22cqh);
+  aspect-ratio: 720 / 525;
+  bottom: 8%;
+  rotate: -5deg;
+  background: url("../previews/portrait-stage/img/ui-scale.webp") center / contain no-repeat;
+  filter: var(--sticker);
+}
+.sv-title[data-poster="mix"] .sv-mix-scale img {
+  position: absolute;
+  filter: brightness(1.4) drop-shadow(0 .5cqw 1cqw #fff6cb66);
+  width: 77%;
+  left: 11.5%;
+  bottom: 28%;
+}
+.sv-title[data-poster="mix"] .sv-mix-scale::after {
+  content: "12.0g";
+  position: absolute;
+  inset: 82% 37% 4% 30%;
+  color: #92ffbb;
+  font: bold max(12px,min(4.2cqw,2cqh))/1 monospace;
+  display: grid;
+  place-items: center;
+}
+.sv-title[data-poster="mix"] .sv-title-mark { z-index: 3; }
+.sv-title[data-poster="mix"] .sv-catch {
+  left: 5%;
+  right: 5%;
+  font-size: 6.25cqw;
+  bottom: calc(var(--tag) - .6cqh);
+  background: var(--menu-mark),#fff9f4;
+}
+.sv-title[data-poster="mix"] .sv-start {
+  background: linear-gradient(118deg, #fffaad, #ffe574 48%, #ffd247);
+}
+.sv-title[data-poster="mix"] .sv-display::after,
+.sv-title[data-poster="mix"] .sv-mix-scale::before {
+  content: "";
+  position: absolute;
+  top: 6%;
+  left: 5%;
+  width: 11cqw;
+  height: 14cqw;
+  background: #fff591;
+  clip-path: polygon(50% 0,60% 35%,70% 43%,100% 50%,69% 58%,60% 65%,50% 100%,40% 65%,30% 57%,0 50%,30% 43%,40% 35%);
+}
+.sv-title[data-poster="mix"] .sv-mix-scale::before {
+  width: 7cqw;
+  height: 9cqw;
+  top: -13%;
+  left: 75%;
+}
+.sv-title[data-poster="mix"] .sv-rig::before {
+  content: "";
+  position: absolute;
+  top: 10%;
+  right: 14%;
+  width: 9cqw;
+  height: 11cqw;
+  background: #fff5aa;
+  clip-path: polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);
+}
+
+/* D 夜のラウンジ。店の奥のランプから手前の一台へ。 */
+#versus .sv-title[data-poster="lounge"] {
+  --ink: #160b20;
+  --start: max(10.5cqh, calc(var(--foot) + 50px));
+  background: var(--ink);
+  isolation: isolate;
+}
+.sv-title[data-poster="lounge"]::before {
+  inset: -2% -3% 26%;
+  background:
+    linear-gradient(#270b35eb, #3b164b88 25%, #5f20512a 50%, #531d4a58 74%, #201124cc),
+    url("../img/backgrounds/bg_eden_shop.webp") center 43% / cover;
+  filter: blur(1.4px) saturate(1.17);
+}
+.sv-title[data-poster="lounge"]::after {
+  inset: 0;
+  pointer-events: none;
+  clip-path: none;
+  background:
+    radial-gradient(ellipse at center, transparent 48%, #14071b6b 80%, #150921e6),
+    linear-gradient(transparent 70%, var(--ink) 81%);
+}
+.sv-title[data-poster="lounge"] .sv-display {
+  inset: max(26%,calc(env(safe-area-inset-top) + 22%)) 0 calc(var(--start) + 12%);
+}
+.sv-title[data-poster="lounge"] .sv-display::before {
+  inset: -30% -15% auto;
+  width: auto;
+  filter: none;
+  height: 57%;
+  transform: none;
+  transform-origin: center bottom;
+  background: url("../img/ui/making/smoke_thick.webp") center / auto 100% no-repeat;
+  opacity: .62;
+}
+.sv-title[data-poster="lounge"] .sv-display::after { content: none; }
+.sv-title[data-poster="lounge"] .sv-sun {
+  inset: 83% -25% auto;
+  width: auto;
+  height: 50%;
+  aspect-ratio: auto;
+  translate: none;
+  border: 0;
+  border-top: 1px solid #eba967;
+  border-radius: 50% 50% 0 0;
+  background:
+    radial-gradient(ellipse 26% 18% at 50% 32%, #140517ed 48%, transparent 90%),
+    repeating-linear-gradient(177deg, transparent 0 3px, #3b112d44 4px 5px),
+    radial-gradient(ellipse 54% 57% at 48% 5%, #fbb76d, #8c3e43 38%, #321432 87%);
+  box-shadow: inset 0 4px 10px #ffe0a83d, 0 -4px 15px #16041e88;
+}
+.sv-title[data-poster="lounge"] .sv-rig {
+  bottom: 0;
+  height: 93%;
+  rotate: none;
+  filter: drop-shadow(1px -1px 1px #ffda9b) drop-shadow(0 3px 4px #27081d) drop-shadow(0 0 19px #ffd5935c);
+}
+.sv-title[data-poster="lounge"] .sv-pack { display: none; }
+.sv-title[data-poster="lounge"] .sv-title-mark { z-index: 1; }
+.sv-title[data-poster="lounge"] .sv-catch {
+  inset: max(20.3cqh,calc(env(safe-area-inset-top) + 17cqh)) 0 auto;
+  padding: 0;
+  color: #fff3db;
+  font-size: 4.6cqw;
+  letter-spacing: .17em;
+  transform: none;
+  background: none;
+  clip-path: none;
+  text-shadow: 0 2px 4px #12051e,0 0 8px #210a22;
+}
+.sv-title[data-poster="lounge"] .sv-start {
+  color: #fff7dd;
+  font: 700 5.9cqw/1 "Suien Title Mincho",var(--font);
+  letter-spacing: .14em;
+  height: max(44px,7.7cqh);
+  left: 5%;
+  right: 5%;
+  background: url("../img/ui/title/selection.svg") center/100% 100% no-repeat;
+  filter: drop-shadow(0 0 10px #ffc35142);
+  border: 0;
+  clip-path: none;
+}
+.sv-title[data-poster="lounge"] .sv-start::after { content:none; }
+.sv-title[data-poster="lounge"] .sv-start::before {
+  content: "";
+  position: absolute;
+  bottom: 109%;
+  width: 58%;
+  aspect-ratio: 300/28;
+  background: url("../img/ui/title/filigree.svg") center/contain no-repeat;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sv-title[data-poster="lounge"] .sv-display::before { animation: lounge-drift 7s ease-in-out infinite alternate; }
+}
+@keyframes lounge-drift { to { opacity: .84; transform: scale(1.15) skewX(-8deg); } }
+
+/* 対戦と仕込みの実画面を、メニューと同じ紫の奥に沈める。 */
+#versus .sv-play {
+  --start: max(10.3cqh, calc(var(--foot) + 50px));
+  --stage: calc(100% - var(--start) - 9cqh);
+  --mark-top: max(2.2cqh, env(safe-area-inset-top));
+  --mark-width: min(98cqw, 49cqh);
+  background: linear-gradient(135deg, #53229c 5%, #914cf4 41%, #7d38c0 59%, #432166 87%);
+  isolation: isolate;
+}
+.sv-play::before, .sv-play::after { content: none; }
+.sv-play .sv-display { inset: 0; }
+.sv-play .sv-catch { display: none; }
+.sv-scenes {
+  position: absolute;
+  inset: -11% -13% 5%;
+  display: grid;
+  grid-template: 31fr 32fr 37fr / 50fr 50fr;
+  gap: .76cqw;
+  background: #b578db;
+  transform: rotate(-10deg);
+  opacity: .41;
+}
+.sv-scenes > span { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.sv-scenes img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(.33);
+}
+/* 炭は、火受けの右に手前の一個が見える位置へ寄せる。 */
+.sv-scenes :nth-child(2) img { object-position: 23% center; filter: brightness(1.35); }
+.sv-scenes :nth-child(5) img { object-position: 50% 28%; }
+.sv-scenes :nth-child(6) img { object-position: 58% center; }
+.sv-play .sv-display::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  animation: none;
+  clip-path: none;
+  background: linear-gradient(#2f104e57,transparent 39%,#5a2d9622 59%,#210e42 88%,#1c0b35),
+    radial-gradient(ellipse 50% 46% at 50% 42%, #bd88ff, transparent),var(--menu-mark);
+}
+.sv-play .sv-display::before {
+  width: 104%;
+  height: 41%;
+  top: -6%;
+  left: -2%;
+  filter: blur(1px);
+  opacity: .53;
+  z-index: 1;
+  transform: none;
+  background: url("../img/ui/making/smoke_thick.webp") center bottom / auto 100% no-repeat;
+}
+.sv-play .sv-rig {
+  bottom: calc(100% - var(--stage) * .99);
+  height: min(126cqw, calc(var(--stage) * .99 - var(--mark-top) - var(--mark-width) * .49));
+  z-index: 1;
+  rotate: 0deg;
+  filter: drop-shadow(0 .5cqw .6cqw #1f0b3c) drop-shadow(0 3cqw 3cqw #341056);
+}
+.sv-play .sv-title-mark {
+  top: var(--mark-top);
+  filter: drop-shadow(.3cqw 1cqw .7cqw #39064866);
+  width: var(--mark-width);
+}
+.sv-play .sv-start {
+  left: 10%;
+  right: 10%;
+  height: max(42px,7.5cqh);
+  font-size: 5.6cqw;
+}
+#versus .sv-play[data-poster="table"] {
+  --stage: calc(100% - var(--start) - max(42px,7.5cqh) - max(25px,4.8cqh));
+  --pipe-height: min(152cqw, calc(var(--stage) * .925 - env(safe-area-inset-top)));
+  background: linear-gradient(36deg, #39206b, #942a99 65%, #53217f);
+}
+.sv-play[data-poster="table"] .sv-catch {
+  display: flex;
+  inset: auto 1% calc(var(--start) + max(42px,7.5cqh) + max(6px,1.25cqh));
+  padding: 0;
+  font-size: max(12px,min(4.15cqw,2.35cqh));
+  white-space: nowrap;
+  line-height: 1.25;
+  letter-spacing: .045em;
+  transform: none;
+  color: #fff5de;
+  text-shadow: 0 2px #1b0629;
+  background: none;
+  clip-path: none;
+}
+.sv-play[data-poster="table"] .sv-catch::before,
+.sv-play[data-poster="table"] .sv-catch::after {
+  content: "";
+  width: 5.3cqw;
+  height: .68em;
+  margin-inline: .5em;
+  background: var(--yellow);
+  clip-path: polygon(0 37%, 66% 37%, 100% 0, 85% 66%, 48% 66%, 18% 100%, 31% 62%);
+}
+.sv-play[data-poster="table"] .sv-catch::after { scale: -1 1; }
+.sv-play[data-poster="table"] .sv-scenes {
+  rotate: 9deg;
+  transform: none;
+  opacity: .47;
+}
+.sv-play[data-poster="table"] .sv-display::after {
+  background: radial-gradient(ellipse 48% 2.2% at 50% calc(var(--stage) * .962), #130920de 36%, transparent 94%),
+    linear-gradient(#180727aa,transparent 42%,#18072733 58%,#14091ffa 87%),
+    radial-gradient(ellipse at 52% 42%, #ffa352 3%,transparent 69%);
+}
+.sv-play[data-poster="table"] .sv-rig {
+  height: var(--pipe-height);
+}
+/* 炭火のカウンター。火の位置を台に固定し、画面の高さが変わっても煙の根元を離さない。 */
+.sv-play[data-poster="table"] .sv-title-mark {
+  top: calc(var(--stage) * .529 - var(--mark-width) * .265);
+  filter: drop-shadow(0 1.1cqw .65cqw #2307298c);
+}
+.sv-play[data-poster="table"] .sv-display::before {
+  height: min(63cqw, 34cqh);
+  top: auto;
+  bottom: calc(100% - var(--stage) * .99 + var(--pipe-height) * .77);
+}
+.sv-embers {
+  position: absolute;
+  left: 50%;
+  top: -1.92%;
+  width: 15%;
+  height: 3.1%;
+  translate: -50%;
+  rotate: 13deg;
+}
+.sv-embers::before {
+  content: "";
+  position: absolute;
+  inset: -360% -155%;
+  background: radial-gradient(ellipse, #ffb339da, #ff642580 24%, transparent 68%);
+}
+.sv-play[data-poster="table"] .sv-rig::after {
+  content: "";
+  position: absolute;
+  inset: -1.92% 42.6% auto;
+  height: 2.42%;
+  rotate: 15deg;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 55% 98%, #ffcc68e0, #ff5a2699 44%, transparent 74%);
+}
+.sv-play[data-poster="table"] .sv-start {
+  background: linear-gradient(115deg, #fff48b, #ffe571 56%, #ffcd39);
+  border-top: 1px solid #fff6bf;
+  letter-spacing: .05em;
+}
+.sv-play[data-poster="table"]:active .sv-start { scale: .96; }
+
+/* 短い縦画面ではルビと遊び方を大きくする。安全域で台が縮んでも皿とボトルの間に収める。 */
+@container versus (height < 630px) and (aspect-ratio > 5/8) {
+  #versus .sv-play[data-poster="table"] {
+    --mark-width: min(94cqw, calc((100cqh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .57));
+  }
+  .sv-play[data-poster="table"] .sv-title-mark {
+    top: calc(var(--stage) * .548 + env(safe-area-inset-top) * .452 - var(--mark-width) * .265);
+  }
+  .sv-play[data-poster="table"] .sv-catch { font-size: max(13px,min(4.32cqw,2.95cqh)); letter-spacing: .04em; }
+  .sv-play[data-poster="table"] .sv-start { font-size: min(5.65cqw,4cqh); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sv-play .sv-display::before {
+    transform-origin: center bottom;
+    animation: sv-smoke 6.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes sv-smoke { to { transform: scale(1.12) skewX(-7deg); opacity: .32; } }
+
+/* すぐ押せるまま一台に寄る。ロゴの着地後に照りを走らせ、待機中は炭と煙を動かす。 */
+@media (prefers-reduced-motion: no-preference) {
+  .sv-play[data-poster="table"] .sv-scenes { animation: sv-counter-pan 16s ease-in-out infinite alternate; }
+  .sv-play[data-poster="table"] .sv-rig {
+    transform-origin: 50% 92%;
+    animation: sv-counter-rig .78s cubic-bezier(.19,.82,.22,1) both;
+  }
+  .sv-play[data-poster="table"] .sv-rig::after,
+  .sv-embers::before { animation: sv-coal 2.85s ease-in-out infinite alternate; }
+  .sv-embers::after {
+    content: "";
+    position: absolute;
+    left: -110%;
+    bottom: 0;
+    width: 320%;
+    aspect-ratio: 1.3;
+    transform-origin: center bottom;
+    background: url("../img/ui/making/smoke_thick.webp") center bottom / 100% 100% no-repeat;
+    animation: sv-vapor 4.6s -1.2s ease-out infinite;
+  }
+  .sv-embers i {
+    --drift: 7cqw;
+    position: absolute;
+    width: max(2px,.62cqw);
+    height: 1.1cqw;
+    left: 22%;
+    top: 55%;
+    background: #ffed9e;
+    box-shadow: 0 0 .9cqw .25cqw #ff7926;
+    border-radius: 60%;
+    animation: sv-ember 2.4s ease-out infinite;
+  }
+  .sv-embers i:nth-child(2) { left: 63%; --drift: -10cqw; animation-delay: -1.3s; }
+  .sv-embers i:nth-child(3) { left: 87%; --drift: 11cqw; animation-duration: 3s; animation-delay: -2s; }
+  .sv-embers i:nth-child(4) { left: 9%; --drift: -15cqw; animation-delay: -.7s; }
+  .sv-embers i:nth-child(5) { left: 90%; --drift: 3cqw; animation-delay: -1.6s; }
+  .sv-embers i:nth-child(6) { left: 21%; --drift: -5cqw; animation-duration: 3.4s; animation-delay: -1s; }
+  .sv-play[data-poster="table"] .sv-title-mark { animation: sv-counter-mark .64s cubic-bezier(.19,.72,.38,1) both; }
+  .sv-play[data-poster="table"] .sv-title-mark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(111deg, transparent 42%, #fff4b869 46%, #fff 49%, transparent 49.5% 50%, #fff8 51%, transparent 54%) 100% 0 / 290% 100%;
+    mask: url("../img/ui/versus/logo.svg") center / contain no-repeat;
+    animation: sv-polish 5.4s .43s ease-out infinite;
+  }
+  .sv-play[data-poster="table"] .sv-title-mark::after {
+    content: "";
+    position: absolute;
+    width: 11%;
+    aspect-ratio: 1;
+    right: 17%;
+    top: 12%;
+    clip-path: polygon(50% 0,56% 42%,100% 50%,56% 57%,50% 100%,43% 57%,0 50%,43% 42%);
+    background: #fffce1;
+    animation: sv-point 5.4s .43s ease-out infinite both;
+  }
+  .sv-play[data-poster="table"] .sv-start { animation: sv-counter-start .4s .25s ease-out both; }
+}
+/* 六つの窓を一枚ずつ入れ替える。店主は選択画面と同じ絵を使い、仕込みの実画面は
+   背後に残したまま重ねる。タイトルを外すとアニメーションも止まる。 */
+@media (prefers-reduced-motion: no-preference) {
+  .sv-play[data-poster="table"] .sv-scenes {
+    & i, & > span:not(:first-child)::after {
+      position: absolute;
+      inset: 0;
+      background: var(--shot) center / cover no-repeat;
+      opacity: 0;
+      filter: grayscale(.33);
+      animation: sv-swap 22s var(--when) ease-in-out infinite;
+    }
+    & > span:not(:first-child)::after { content: ""; }
+    & > span:nth-child(2) { --shot: url("../img/ui/versus/steam-time.webp"); --when: 6.2s; }
+    & > span:nth-child(3) { --shot: url("../img/ui/versus/foil.webp"); --when: 5s; }
+    & > span:nth-child(4) { --shot: url("../img/ui/versus/packed.webp"); --when: 9s; }
+    & > span:nth-child(5) { --shot: url("../img/ui/versus/tasting.webp"); --when: 3.7s; }
+    & > span:nth-child(5)::after { background-position: center 30%; }
+    & > span:nth-child(6) { --shot: url("../img/ui/versus/kits.webp"); --when: 10.4s; }
+    & i {
+      /* 頭の高さと中心をそろえる。--x・--y・--h は vn/intro-graphic.js の HEADS と同じ実測値。 */
+      --w: calc(2700cqw / var(--h));
+      background: var(--face) calc(28cqw - var(--w) * var(--x) / 100) calc(16.5cqh - var(--w) * var(--y) / 100) / var(--w) auto no-repeat,
+        var(--wall) center / cover;
+      animation-name: sv-guest;
+    }
+    & i:first-of-type {
+      --face: url("../img/ui/character_intros/graphic/minto-vertical.webp"); --x: 51.5; --y: 31.5; --h: 41.5;
+      --wall: url("../img/ui/versus/wall-minto.webp");
+      --when: 2.2s;
+    }
+    & i:nth-of-type(2) {
+      --face: url("../img/ui/character_intros/graphic/naru.webp"); --x: 47; --y: 19; --h: 30;
+      --wall: url("../img/ui/versus/wall-naru.webp");
+      --when: 7.7s;
+    }
+    & i:last-of-type {
+      --face: url("../img/ui/character_intros/graphic/adam.webp"); --x: 49; --y: 20.8; --h: 30.5;
+      --wall: url("../img/ui/character_intros/graphic/bg_adam.webp");
+      animation-name: sv-last-guest;
+      --when: 13.2s;
+    }
+  }
+}
+@keyframes sv-guest {
+  0%, 32% { opacity: 0; }
+  6%, 31% { opacity: 1; }
+}
+@keyframes sv-last-guest {
+  0%, 31% { opacity: 0; }
+  6%, 25% { opacity: 1; }
+}
+@keyframes sv-swap {
+  0%, 56% { opacity: 0; }
+  6%, 50% { opacity: 1; }
+}
+@keyframes sv-counter-pan { from { translate: -1% -1%; } to { translate: 1.2% 3%; } }
+@keyframes sv-counter-rig { from { transform: scale(.89); } }
+@keyframes sv-coal { 0%, 41% { opacity: .6; } 19%, 76% { opacity: 1; } 100% { opacity: .76; } }
+@keyframes sv-vapor {
+  0% { opacity: 0; transform: rotate(-12deg) scale(.45); }
+  38% { opacity: .68; }
+  100% { opacity: 0; transform: translate(-18%,-52%) rotate(-25deg) scale(1.23); }
+}
+@keyframes sv-ember {
+  0% { transform: translate(0,0) scale(.55); opacity: 0; }
+  22% { opacity: 1; }
+  72%, 100% { transform: translate(var(--drift), -25cqw) rotate(125deg) scale(.35); opacity: 0; }
+}
+@keyframes sv-counter-mark {
+  0% { transform: translate(-35%,7%) scale(1.27); opacity: .18; }
+  46% { transform: translate(1%,-1%) scale(.95); opacity: 1; }
+  69% { transform: scale(1.028); }
+  100% { transform: none; }
+}
+@keyframes sv-polish { 0% { background-position: 100% 0; } 17%, 100% { background-position: 0 0; } }
+@keyframes sv-point {
+  0%, 7%, 23%, 100% { transform: scale(0); }
+  11% { transform: scale(1) rotate(16deg); }
+}
+@keyframes sv-counter-start { from { translate: 0 2cqh; opacity: .45; } }

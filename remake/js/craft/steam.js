@@ -171,7 +171,11 @@ export async function runSteamDodge(cs) {
   box.append(world.root, vignette, mental.root, heart);
   const controls = el("div.dodge-controls", [refreshBtn, slashControl, precisionBtn, pad]);
   // 弾・時計・操作パッドはゲームの更新対象そのものを使う。説明から戻っても同じ盤を再び置ける。
-  if (panel.directCraft) panel.craftStep = { id: "dodge", board: box, clock: clock.root, controls };
+  if (panel.directCraft) panel.craftStep = {
+    id: "dodge", board: box, clock: clock.root, controls,
+    // 蒸らし時計と同じ進行を使い、ポーズ・速度補正中も雑念回避の残り秒数を一致させる。
+    get dodgeSecondsLeft() { return cs.steam ? 0 : Math.max(0, Math.ceil(dur - time)); },
+  };
   else panel.append(el("div.steam", [
     el("div.steam-play", [clock.root, box]), controls, thermometer.root,
   ]));

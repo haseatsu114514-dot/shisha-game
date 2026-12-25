@@ -11,6 +11,7 @@
 
 起動用の部分書体だけを作り直す: python3 remake/tools/build_font.py --title
 最初の場面と地図の部分書体だけを作り直す: python3 remake/tools/build_font.py --core
+水煙VSの部分書体だけを作り直す: python3 remake/tools/build_font.py --versus
   （CSS の unicode-range も書き直すので、続けて build_css_bundles.py を流す）
 
 収録する文字 = 同梱済みサブセットが持っていた字種（安全集合として引き継ぐ）
@@ -192,6 +193,42 @@ def build_core_fonts():
         print(f"{core}: {len(codes)} 字 {(OUT / core).stat().st_size // 1024} KB")
 
 
+# 水煙VS（versus.html）で最初の会話から結果までに出る字の元。本編と共用の作業台・投票・審査員紹介を含む。
+VERSUS_SOURCES = [
+    "versus.html", "js/versus/*.js", "js/looks/vertical/craft/*.js", "js/daily/rival-vote-show.js", "js/chapters/battle-versus.js",
+    "js/judge-introduction-preview.js", *(f"js/craft/{name}.js" for name in (
+        "session", "steps", "holes", "heat", "common", "practice", "feedback", "rank-hud", "cumulative-rank", "pull", "judge-guide",
+        "tournament-show", "bench-ui", "water-view", "steam", "equipment-style")),
+]
+# 名前の明朝（Suien Name）で出すのは、開幕と決着の名乗り・作業台の数字まわりだけ。
+VERSUS_SERIF_SOURCES = ["js/versus/rules.js", "js/chapters/battle-versus.js"]
+
+
+def build_versus_fonts():
+    """水煙VS用。小さい書体（Core）に無い字だけを足す書体と、予告の見出しの明朝。
+
+    Core に無い字がタイトルに1つでもあると、全部入り（約720KB）を最初に読んでいた（#6113 の9）。
+    ここに無い字も、出る時に全部入りから読むので欠けない。台詞を足したら作り直すと、また読まずに済む。
+    """
+    files = lambda patterns: "".join(shown_text(path.read_text(encoding="utf-8"))
+                                     for pattern in patterns for path in sorted(OUT.parent.glob(pattern)))
+    whole = OUT / "NotoSansJP-Bold.woff2"
+    codes = (set(map(ord, files(VERSUS_SOURCES))) & set(TTFont(str(whole)).getBestCmap())
+             - set(TTFont(str(OUT / "NotoSansJP-Core.woff2")).getBestCmap()))
+    subset_font(whole, codes, OUT / "NotoSansJP-Versus.woff2")
+    set_unicode_range("versus.css", "Suien Gothic", "NotoSansJP-Versus.woff2", css_ranges(codes))
+    serif = OUT / "ZenOldMincho-Name-Bold.woff2"
+    names = ((set(map(ord, files(VERSUS_SERIF_SOURCES) + "秒提供")) & set(TTFont(str(serif)).getBestCmap()))
+             - set(TTFont(str(OUT / "ZenOldMincho-Name-Core.woff2")).getBestCmap()))
+    subset_font(serif, names, OUT / "ZenOldMincho-Versus.woff2")
+    set_unicode_range("versus.css", "Suien Name", "ZenOldMincho-Versus.woff2", css_ranges(names))
+    reel = (set(map(ord, files(["js/versus/trailer.js"]))) | set(range(0x20, 0x7F))) & set(TTFont(str(serif)).getBestCmap())
+    subset_font(serif, reel, OUT / "ZenOldMincho-Reel.woff2")
+    for name, count in (("NotoSansJP-Versus.woff2", len(codes)), ("ZenOldMincho-Versus.woff2", len(names)),
+                        ("ZenOldMincho-Reel.woff2", len(reel))):
+        print(f"{name}: {count} 字 {(OUT / name).stat().st_size // 1024} KB")
+
+
 def main():
     src = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     base_unicodes = {ord(c) for c in used_chars()} | set(SUPPLEMENT)
@@ -242,10 +279,12 @@ def main():
 
 
 if __name__ == "__main__":
-    only = sys.argv[1] if sys.argv[1:] in (["--title"], ["--core"]) else ""
+    only = sys.argv[1] if sys.argv[1:] in (["--title"], ["--core"], ["--versus"]) else ""
     if not only:
         main()
-    if only != "--core":
+    if only in ("", "--title"):
         build_title_fonts()
-    if only != "--title":
+    if only in ("", "--core"):
         build_core_fonts()
+    if only in ("", "--versus"):  # Core に無い字を選ぶので最後に
+        build_versus_fonts()

@@ -6,8 +6,8 @@
   python3 tools/intro_graphic_import.py adam 原画.png --background # 背景
   python3 tools/intro_graphic_import.py adam 原画.png --dry-run    # 確認画像だけ作る
 
-人物の原画は、単色の背景（マゼンタ・ピンク・緑など。黒は髪や服と区別できないので不可）で描かれた正方形の絵。
-背景色は外周から自動で読み取り、色の距離で抜く。人物の上端の少し上から正方形に切り出し、
+人物の原画は正方形の絵。背景は透過（切り抜き済みのPNG）か、人物に使わない単色（マゼンタ・ピンク・緑など。黒は髪や服と区別できないので不可）。
+透過ならその切り抜きをそのまま使い、単色なら外周から背景色を読み取って色の距離で抜く。人物の上端の少し上から正方形に切り出し、
 1024×1024 の webp にする。左右の端で人物が切れている場合は警告する。
 背景は 16:9 に切り出して 1672×941 の webp にする。
 
@@ -64,9 +64,21 @@ def key_out(rgb):
     return np.dstack([out, alpha * 255]).clip(0, 255).astype("uint8"), alpha, bg
 
 
+def cut_out(source):
+    """切り抜き済みの透過PNG。外側に薄く残る光と、人物の中のわずかな透けを取り除く"""
+    out = np.array(source.convert("RGBA")).astype(float)
+    alpha = np.clip((out[..., 3] - 16) / (240 - 16), 0, 1)
+    out[..., 3] = alpha * 255
+    out[alpha == 0] = 0
+    return out.round().astype("uint8"), alpha
+
+
 def portrait(path, dry):
-    rgb = np.array(Image.open(path).convert("RGB"))
-    rgba, alpha, bg = key_out(rgb)
+    source = Image.open(path)
+    if "A" in source.getbands() and source.getchannel("A").getextrema()[0] < 16:
+        (rgba, alpha), bg = cut_out(source), []
+    else:
+        rgba, alpha, bg = key_out(np.array(source.convert("RGB")))
     fg = alpha > 0.5
     h, w = fg.shape
     rows, cols = np.where(fg.sum(1) > 5)[0], np.where(fg.sum(0) > 5)[0]
@@ -82,7 +94,7 @@ def portrait(path, dry):
     top0 = max(0, min(top - int(side * 0.02), h - side))
     x0 = max(0, min((w - side) // 2, left, w - side))
     image = Image.fromarray(rgba).crop((x0, top0, x0 + side, top0 + side)).resize((1024, 1024), Image.LANCZOS)
-    return image, {"background_color": [round(v) for v in bg], "top": top, "left": left, "right": right, "warnings": warnings}
+    return image, {"background_color": [round(v) for v in bg] or "透過", "top": top, "left": left, "right": right, "warnings": warnings}
 
 
 def background(path):

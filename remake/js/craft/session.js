@@ -555,6 +555,8 @@ export async function explainTutorialStep(cs, id, panelId = id) {
 const stepIntroOff = () => { try { return globalThis.localStorage?.getItem("suien_step_intro") === "off"; } catch { return false; } };
 
 export async function explainStepOnce(cs, id, panelId = id, { hasRegulation = false } = {}) {
+  // 単体ページの説明は一台ごとに完結させ、本編の既読設定を読み書きしない。
+  if (cs.practiceKind === "versus") return explainTutorialStep(cs, id, panelId);
   const b = bench, owner = state;
   const current = () => bench === b && state === owner && benchRoot(cs) === b?.root && b.panel.dataset.step === panelId;
   if (!current()) return false;

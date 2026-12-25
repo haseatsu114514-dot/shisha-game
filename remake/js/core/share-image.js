@@ -20,14 +20,15 @@ export function buildShareText({ lead = "", hashtag = SHARE_HASHTAG, url = SHARE
   const tag = String(hashtag || "").trim();
   const link = String(url || "").trim();
   if (head) parts.push(head);
-  if (tag && !head.split(/[^#\p{L}\p{M}\p{N}_]+/u).includes(tag)) parts.push(tag);
+  if (tag && !head.split(/\s+/).includes(tag)) parts.push(tag);
   if (link && !head.includes(link)) parts.push(link);
   return parts.join("\n");
 }
 
 /** 本文だけを渡された場合も、Xには必ず独立したゲームのタグを含める。 */
-export function buildXIntentUrl(text = buildShareText()) {
-  const tagged = buildShareText({ lead: text, url: "" });
+export function buildXIntentUrl(text, hashtag = SHARE_HASHTAG) {
+  const lead = text === undefined ? buildShareText({ hashtag }) : text;
+  const tagged = buildShareText({ lead, hashtag, url: "" });
   return `${X_INTENT_BASE}?text=${encodeURIComponent(tagged)}`;
 }
 
@@ -116,10 +117,10 @@ export function saveImageBlob(blob, filename = exportFilename(), deps = {}) {
 
 /** Xの投稿画面は画像を受け取れない。タップ中に画像を保存し、タグ付きの下書きを開く。 */
 export function shareImageOnX(blob, {
-  filename = exportFilename(), text = buildShareText(),
+  filename = exportFilename(), hashtag = SHARE_HASHTAG, text = buildShareText({ hashtag }),
   windowRef = globalThis.window, documentRef, urlApi,
 } = {}) {
-  const intentUrl = buildXIntentUrl(text);
+  const intentUrl = buildXIntentUrl(text, hashtag);
   downloadBlob(blob, filename, { documentRef, urlApi });
   const popup = windowRef?.open?.(intentUrl, "_blank", "noopener,noreferrer");
   return { ok: true, method: "x", filename, intentUrl, popupOpened: popup != null };
@@ -133,7 +134,8 @@ export function shareImageOnX(blob, {
  */
 export async function shareImageBlob(blob, {
   filename = exportFilename(),
-  text = buildShareText(),
+  hashtag = SHARE_HASHTAG,
+  text = buildShareText({ hashtag }),
   navigatorRef = globalThis.navigator,
   windowRef = globalThis.window,
   documentRef = globalThis.document,
@@ -141,7 +143,7 @@ export async function shareImageBlob(blob, {
   fileCtor = globalThis.File,
 } = {}) {
   if (!blob) throw new Error("Blob unavailable");
-  const shareText = String(text || buildShareText());
+  const shareText = String(text || buildShareText({ hashtag }));
   const file = typeof fileCtor === "function"
     ? new fileCtor([blob], filename, { type: blob.type || "image/png" })
     : null;
@@ -158,7 +160,7 @@ export async function shareImageBlob(blob, {
       // 共有の実行に失敗した環境は、保存＋X投稿画面のフォールバックへ倒す。
     }
   }
-  const result = shareImageOnX(blob, { filename, text: shareText, windowRef, documentRef, urlApi });
+  const result = shareImageOnX(blob, { filename, text: shareText, hashtag, windowRef, documentRef, urlApi });
   return { ...result, method: "fallback" };
 }
 
@@ -171,13 +173,14 @@ export async function saveCanvasImage(canvas, { filename = exportFilename(), typ
 /** Canvas を PNG 化して共有する（本命 Web Share API／フォールバック 保存＋X投稿画面）。 */
 export async function shareCanvasImage(canvas, {
   filename = exportFilename(),
-  text = buildShareText(),
+  hashtag = SHARE_HASHTAG,
+  text = buildShareText({ hashtag }),
   type = "image/png",
   quality,
   ...deps
 } = {}) {
   const blob = await canvasToBlob(canvas, type, quality);
-  return shareImageBlob(blob, { filename, text, ...deps });
+  return shareImageBlob(blob, { filename, text, hashtag, ...deps });
 }
 
 /** 画像 URL を読み込み、デコード済みの Image を返す。 */

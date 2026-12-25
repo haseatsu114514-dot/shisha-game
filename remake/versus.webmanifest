@@ -1,0 +1,13 @@
+{
+  "name": "水煙VS（シーシャバーサス）",
+  "short_name": "水煙VS",
+  "start_url": "./versus.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#211236",
+  "theme_color": "#421b80",
+  "icons": [
+    { "src": "pwa-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "pwa-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

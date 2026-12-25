@@ -153,6 +153,14 @@ export function computeShisha(cs) {
   };
 }
 
+// 一台勝負では仕上げの2工程も採点する。本編は調整2回、水煙VSは蒸らしと吸い出し。
+export function rivalCraftScore(cs, shisha, finish = cs.careHistory) {
+  if (cs.failed) return 0;
+  const parts = [cs.holes?.score, cs.heat?.score, shisha?.craftQuality,
+    finish?.[0]?.score, finish?.[1]?.score].filter(Number.isFinite);
+  return parts.length ? parts.reduce((sum, score) => sum + score, 0) / parts.length : 0;
+}
+
 /** ヴォルク「Точность」。提供・調整を終えた時の記録で判定し、グレープの王道と重なる分は半分にする。 */
 export function volkStepBonus(cs, result, grape = grapeReceptionBonus(state, cs, DB.flavorById)) {
   if (cs?.mode !== "tournament" || !cs.pullDone || cs.failed || cs.pull?.failed

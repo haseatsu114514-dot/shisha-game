@@ -583,15 +583,18 @@ document.addEventListener?.("rotateguardchange", () => {
   rotateHeld = document.documentElement?.dataset?.rotateGuard === "true";
   if (master) master.gain.value = rotateHeld ? 0 : 1;
   syncRain();
-  if (rotateHeld) { stopActiveSe(); currentEl?.pause(); resetBgmTempo(); }
-  else if (currentEl && !bgmPaused) currentEl.play().catch(() => {});
+  if (rotateHeld) {
+    stopActiveSe();
+    if (currentEl && (currentEl !== reusableBgmEl || reusableTrackActive)) currentEl.pause();
+    resetBgmTempo();
+  } else if (currentEl && (currentEl !== reusableBgmEl || reusableTrackActive) && !bgmPaused) {
+    currentEl.play().catch(() => {});
+  }
 });
 
-function ensureCtx() {
-  if (ctx) return ctx;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
-  ctx = new AC();
+function attachCtx(audioCtx) {
+  if (ctx || !audioCtx) return ctx;
+  ctx = audioCtx;
   ctx.addEventListener?.("statechange", syncPulls);
   ctx.addEventListener?.("statechange", syncRain);
   master = ctx.createGain();
@@ -606,6 +609,62 @@ function ensureCtx() {
   return ctx;
 }
 
+function ensureCtx() {
+  if (ctx) return ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  return AC ? attachCtx(new AC()) : null;
+}
+
+/** 事前解禁済みの AudioContext・再利用する Audio 要素を引き継ぐ（水煙VSの iOS Safari 対策。本編は未使用）。 */
+export function adoptBgmPlayer({ context = null, element = null, unlocked = false } = {}) {
+  if (context && !ctx) attachCtx(context);
+  if (element && !reusableBgmEl) reusableBgmEl = element;
+  if (unlocked || ctx?.state === "running") audioUnlocked = true;
+}
+
+/**
+ * ユーザージェスチャ内で同期的に AudioContext と BGM 要素を解禁・再試行する（水煙VS用・本編は未使用）。
+ * resume() の Promise 完了を待たず、ジェスチャの呼び出しスタック内で play() / priming を実行する。
+ */
+export function syncUnlockBgm({ media = true, prime = null } = {}) {
+  audioUnlocked = true;
+  const c = ensureCtx();
+  if (c && (c.state === "suspended" || c.state === "interrupted")) {
+    try {
+      if (typeof c.createBuffer === "function" && typeof c.createBufferSource === "function") {
+        const source = c.createBufferSource();
+        source.buffer = c.createBuffer(1, 1, c.sampleRate || 44100);
+        source.connect(c.destination);
+        source.start(0);
+      }
+    } catch { /* 制限環境では resume のみに任せる */ }
+  }
+  if (media && reusableBgmEl) {
+    if (currentEl === reusableBgmEl && reusableTrackActive) {
+      const k = currentKey;
+      const a = currentEl;
+      const seq = bgmPlaySeq;
+      const needsPlay = (pendingBgm === k || a.paused) && !a.ended && !!a.src;
+      if (needsPlay && bgmEnabled() && !bgmPaused && !rotateHeld && !document.hidden) {
+        if (pendingBgm === k) pendingBgm = null;
+        if (a.volume === 0 && !elFades.has(a)) a.volume = bgmLevel(k);
+        const p = a.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            if (currentEl === a && currentKey === k && bgmPlaySeq === seq) pendingBgm = k;
+          });
+        }
+      }
+    } else if (!currentEl && pendingBgm && bgmEnabled()) {
+      playBgm(pendingBgm);
+      if (!reusableTrackActive) prime?.(reusableBgmEl);
+    } else {
+      prime?.(reusableBgmEl);
+    }
+  }
+  unlockAudio({ warm: false });
+}
+
 /** ユーザー操作で音を解禁し、OSによる中断から同じ曲・位置へ復帰する。warm: false で本編SEの先読みを省く。 */
 export function unlockAudio(options) {
   audioUnlocked = true;
@@ -617,16 +676,18 @@ export function unlockAudio(options) {
     // stop/scene changes during unlock must not revive an old title request.
     if (pendingBgm && bgmEnabled()) {
       const k = pendingBgm;
-      if (k === currentKey && currentEl) {
+      if (k === currentKey && currentEl && (currentEl !== reusableBgmEl || reusableTrackActive)) {
         pendingBgm = null;
         // play() の拒否は読み込み失敗ではない。次の操作でも同じ曲・位置を使う。
         const a = currentEl;
+        const seq = bgmPlaySeq;
         if (!bgmPaused && !rotateHeld && !document.hidden) a.play().catch(() => {
-          if (currentEl === a && currentKey === k) pendingBgm = k;
+          if (currentEl === a && currentKey === k && bgmPlaySeq === seq) pendingBgm = k;
         });
       } else playBgm(k);
     }
-    else if (currentEl?.paused && currentEl.src && currentEl.readyState >= 2
+    else if (currentEl?.paused && (currentEl !== reusableBgmEl || reusableTrackActive)
+      && currentEl.src && currentEl.readyState >= 2
       && !bgmPaused && !rotateHeld && !document.hidden) {
       // iOSの割込などで要素だけ止まることがある。同じキーのplayBgmは重複を
       // 防ぐため再生し直さないので、次の操作でこの要素をその位置から再開する。
@@ -645,7 +706,7 @@ export function applyVolumes() {
   if (versusScore) versusScore.output.gain.value = muted ? 0 : config.bgmVolume * versusHeadroom();
   bgmBus?.gain.cancelScheduledValues?.(ctx.currentTime);
   if (bgmBus) bgmBus.gain.value = muted || bgmPaused || bgmSilences ? 0 : config.bgmVolume * bgmDuck;
-  if (currentEl) currentEl.volume = bgmLevel(currentKey);
+  if (currentEl && (currentEl !== reusableBgmEl || reusableTrackActive)) currentEl.volume = bgmLevel(currentKey);
   // 曲の切替後もフェード中の旧曲は鳴っている。無音設定を即座に反映し、
   // 予約済みのフレームが音量を戻さないようフェードごと終了する。
   if (muted || !(Number(config.bgmVolume) > 0)) {
@@ -654,6 +715,7 @@ export function applyVolumes() {
       a.volume = 0;
       a.pause();
       releasePacked(a.src);
+      if (a === reusableBgmEl) reusableTrackActive = false;
       retiringBgm.delete(a);
     }
   }
@@ -2112,6 +2174,10 @@ export function createContinueAudio({ enabled = true } = {}) {
 
 let currentKey = null;
 let currentEl = null;
+let reusableBgmEl = null;
+let reusableTrackActive = false;
+let reusableCleanup = null;
+let bgmPlaySeq = 0;
 const retiringBgm = new Map(); // 再生要素 → 曲のキー
 let synthStop = null;
 let pendingBgm = null;
@@ -2459,8 +2525,10 @@ export function playBgm(key, { resumeFading = false } = {}) {
   // 無音の新しい曲は、設定を戻したときにだけ取りに行く。すでに鳴った曲は applyVolumes が位置を保つ。
   if (!bgmEnabled()) { pendingBgm = key; currentKey = null; return; }
   const c = ensureCtx();
+  const url = key === CRAFT_MIX ? null : bgmUrl(key);
+  const allowReuseBeforeCtx = !!(reusableBgmEl && audioUnlocked && url);
   // タイトル曲は起動中に先読みしても、最初の操作までは再生しない。
-  if ((key === "title" && !audioUnlocked) || !c || c.state === "suspended" || c.state === "interrupted") { pendingBgm = key; currentKey = null; return; }
+  if ((key === "title" && !audioUnlocked) || (!allowReuseBeforeCtx && (!c || c.state === "suspended" || c.state === "interrupted"))) { pendingBgm = key; currentKey = null; return; }
   if (key === CRAFT_MIX) {
     const stop = craftScore.start(c, bgmBus, BGM_GAIN.bgm_tournament_craft, () => {
       if (synthStop === stop) playBgm("bgm_tournament_craft");
@@ -2477,11 +2545,12 @@ export function playBgm(key, { resumeFading = false } = {}) {
     fadeEl(previous, () => bgmLevel(key), 600);
     return;
   }
-  const url = bgmUrl(key);
   if (url) {
     const packed = url.endsWith(".bgm");
-    const cached = preparedBgm.get(url);
-    const prepared = key === "bgm_continue_urgent" && preparedContinue?.url === url ? preparedContinue
+    const reuse = !!reusableBgmEl && key !== "bgm_continue_urgent";
+    const cached = reuse ? null : preparedBgm.get(url);
+    const prepared = reuse ? null
+      : key === "bgm_continue_urgent" && preparedContinue?.url === url ? preparedContinue
       : cached || null;
     if (cached) preparedBgm.delete(url);
     if (prepared && prepared === preparedContinue) preparedContinue = null;
@@ -2493,21 +2562,36 @@ export function playBgm(key, { resumeFading = false } = {}) {
     }
     // MP3も、いま要る絵が届いてから取り始める。取り始めると、ブラウザが先の方まで一度に読み、絵と回線を分け合う（#6012）。
     const turn = !prepared && !packed && line && !["title", "bgm_continue_urgent"].includes(key) ? afterSceneArt(BGM_LINE_WAIT_MS) : null;
-    const a = prepared?.audio || (packed || turn ? new Audio() : new Audio(url));
-    a.preload = "auto";
-    a.muted = bgmSilences > 0;
-    a.loop = key !== "bgm_staff_roll";
-    // スタッフロールの曲は一度だけ。自然終了後のタップや画面回転で先頭から再開しない。
-    if (!a.loop) a.addEventListener("ended", () => {
-      if (currentEl === a) stopBgm(0);
-    }, { once: true });
-    a.volume = 0;
-    resetBgmTempo();
-    a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1; // EMGコールの速度補正
-    a.preservesPitch = keepBgmPitch(key);
+    const seq = ++bgmPlaySeq;
+    const a = reuse ? reusableBgmEl : (prepared?.audio || (packed || turn ? new Audio() : new Audio(url)));
+    if (reuse) {
+      reusableCleanup?.();
+      reusableCleanup = null;
+      if (reusableTrackActive) {
+        elFades.get(a)?.(false);
+        retiringBgm.delete(a);
+        const prevSrc = a.src;
+        a.pause();
+        reusableTrackActive = false;
+        releasePacked(prevSrc);
+      }
+    } else {
+      a.preload = "auto";
+      a.muted = bgmSilences > 0;
+      a.loop = key !== "bgm_staff_roll";
+      // スタッフロールの曲は一度だけ。自然終了後のタップや画面回転で先頭から再開しない。
+      if (!a.loop) a.addEventListener("ended", () => {
+        if (currentEl === a && bgmPlaySeq === seq) stopBgm(0);
+      }, { once: true });
+      a.volume = 0;
+      resetBgmTempo();
+      a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1; // EMGコールの速度補正
+      a.preservesPitch = keepBgmPitch(key);
+    }
     currentEl = a;
+    const isCurrent = () => currentEl === a && bgmPlaySeq === seq;
     const fallBackContinue = () => {
-      if (currentEl !== a || key !== "bgm_continue_urgent") return false;
+      if (!isCurrent() || key !== "bgm_continue_urgent") return false;
       currentEl = null;
       a.pause();
       releasePacked(a.src);
@@ -2515,22 +2599,59 @@ export function playBgm(key, { resumeFading = false } = {}) {
       return true;
     };
     const retryOnGesture = () => {
-      if (currentEl !== a) return;
+      if (!isCurrent()) return;
       currentEl = null;
-      a.pause();
-      releasePacked(a.src);
+      if (reuse) {
+        reusableCleanup?.();
+        reusableCleanup = null;
+        if (reusableTrackActive) {
+          const prevSrc = a.src;
+          a.pause();
+          reusableTrackActive = false;
+          releasePacked(prevSrc);
+        }
+      } else {
+        a.pause();
+        releasePacked(a.src);
+      }
       pendingBgm = key;
     };
-    a.addEventListener("error", () => { if (!fallBackContinue()) retryOnGesture(); }, { once: true });
+    const onError = () => { if (isCurrent() && !fallBackContinue()) retryOnGesture(); };
+    const onEnded = () => { if (isCurrent()) stopBgm(0); };
+    a.addEventListener("error", onError, { once: true });
+    if (reuse) {
+      if (key === "bgm_staff_roll") a.addEventListener("ended", onEnded, { once: true });
+      reusableCleanup = () => {
+        a.removeEventListener?.("error", onError);
+        if (key === "bgm_staff_roll") a.removeEventListener?.("ended", onEnded);
+      };
+    }
     const start = () => {
-      if (currentEl !== a) return; // 読み込み中に別曲へ移った場合、古い曲を鳴らさない。
+      if (!isCurrent()) return; // 読み込み中に別曲へ移った場合、古い曲を鳴らさない。
       if (rotateHeld) { a.volume = bgmLevel(key); return; } // 回転ガード中に替わった曲は、横に戻した時に鳴らし始める
       a.play().catch(() => {
-        if (!fallBackContinue() && currentEl === a) {
+        if (!fallBackContinue() && isCurrent()) {
           pendingBgm = key;
         }
       });
       fadeEl(a, () => bgmLevel(key), key === "bgm_continue_urgent" ? 160 : 1200);
+    };
+    const assignReuse = (sourceUrl) => {
+      if (!isCurrent()) return;
+      elFades.get(a)?.(false);
+      retiringBgm.delete(a);
+      const prevSrc = reusableTrackActive ? a.src : "";
+      a.preload = "auto";
+      a.muted = bgmSilences > 0;
+      a.loop = key !== "bgm_staff_roll";
+      a.volume = 0;
+      resetBgmTempo();
+      a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1;
+      a.preservesPitch = keepBgmPitch(key);
+      a.src = sourceUrl;
+      reusableTrackActive = true;
+      if (prevSrc && prevSrc !== sourceUrl) releasePacked(prevSrc);
+      start();
     };
     if (cached && !cached.loaded && key === "title" && !packed) {
       // MP3は取得の途中でも同じ要素で再生を予約できる。canplay が操作を待つ端末にも対応する。
@@ -2539,7 +2660,7 @@ export function playBgm(key, { resumeFading = false } = {}) {
     } else if (cached && !cached.loaded) {
       // 先読み中に再生要求が追いついても同じ要素を引き継ぐ。完了前に曲を替えたら破棄。
       cached.ready.then(ready => {
-        if (currentEl !== a) { discardPrepared(cached); return; }
+        if (!isCurrent()) { discardPrepared(cached); return; }
         if (ready) start();
         else {
           retryOnGesture();
@@ -2549,23 +2670,24 @@ export function playBgm(key, { resumeFading = false } = {}) {
     } else if (prepared) start();
     else if (packed) {
       bgmSource(url).then((source) => {
-        if (currentEl !== a) return;
+        if (!isCurrent()) return;
         packedInUse.add(source); // 止まるまで Blob を解放しない
-        a.src = source;
-        start();
+        if (reuse) assignReuse(source);
+        else { a.src = source; start(); }
       }, (error) => {
-        if (currentEl !== a) return;
+        if (!isCurrent()) return;
         retryOnGesture();
         if (SYNTH_FALLBACK[key]) synthStop = startSynth(SYNTH_FALLBACK[key]);
         console.warn("[BGM] Could not load game audio", key, error);
       });
     } else if (turn) {
       turn.then(() => {
-        if (currentEl !== a) return;
-        a.src = url;
-        start();
+        if (!isCurrent()) return;
+        if (reuse) assignReuse(url);
+        else { a.src = url; start(); }
       });
-    } else start();
+    } else if (reuse) assignReuse(url);
+    else start();
   } else if (SYNTH_FALLBACK[key]) {
     synthStop = startSynth(SYNTH_FALLBACK[key]);
   }
@@ -2577,7 +2699,7 @@ export function silenceBgm({ ui = false } = {}) {
   if (ui && ++uiSilences === 1) {
     for (const voice of seVoices) if (isUiSe(voice.file)) voice.stop();
   }
-  if (currentEl) currentEl.muted = true;
+  if (currentEl && (currentEl !== reusableBgmEl || reusableTrackActive)) currentEl.muted = true;
   for (const a of retiringBgm.keys()) a.muted = true;
   bgmBus?.gain.cancelScheduledValues?.(ctx.currentTime);
   if (bgmBus) bgmBus.gain.value = 0;
@@ -2587,7 +2709,7 @@ export function silenceBgm({ ui = false } = {}) {
     released = true;
     if (ui) uiSilences--;
     if (--bgmSilences) return;
-    if (currentEl) currentEl.muted = false;
+    if (currentEl && (currentEl !== reusableBgmEl || reusableTrackActive)) currentEl.muted = false;
     for (const a of retiringBgm.keys()) a.muted = false;
     bgmBus?.gain.cancelScheduledValues?.(ctx.currentTime);
     if (bgmBus) bgmBus.gain.value = config.mute || config.muted || bgmPaused ? 0 : config.bgmVolume * bgmDuck;
@@ -2601,7 +2723,7 @@ export function silenceBgm({ ui = false } = {}) {
 export function duckBgm(level = 1, ms = 150) {
   if (bgmDuck === level) return;
   bgmDuck = level;
-  if (currentEl) fadeEl(currentEl, () => bgmLevel(currentKey), ms);
+  if (currentEl && (currentEl !== reusableBgmEl || reusableTrackActive)) fadeEl(currentEl, () => bgmLevel(currentKey), ms);
   if (bgmBus) {
     const target = config.mute || config.muted || bgmPaused || bgmSilences ? 0 : config.bgmVolume * level;
     bgmBus.gain.cancelScheduledValues?.(ctx.currentTime);
@@ -2612,25 +2734,42 @@ export function duckBgm(level = 1, ms = 150) {
 
 export function stopBgm(fadeSec = 0.8, { cancelDownload = false } = {}) {
   versusScore?.stop();
+  const stopSeq = ++bgmPlaySeq;
   const key = currentKey;
   currentKey = null;
   pendingBgm = null;
   if (currentEl) {
     const a = currentEl;
     currentEl = null;
-    retiringBgm.set(a, key);
-    fadeEl(a, 0, fadeSec * 1000).then((finished) => {
-      if (!finished) return;
-      a.pause();
-      releasePacked(a.src);
-      // pause() alone can keep downloading a multi-MB track during the next scene.
-      // The title track (4.5MB) is never needed by the scene that follows it.
-      if ((cancelDownload || key === "title") && a.networkState === 2 /* NETWORK_LOADING */ && a.src && !a.src.startsWith("blob:")) {
-        a.removeAttribute("src");
-        a.load();
+    if (a === reusableBgmEl) {
+      reusableCleanup?.();
+      reusableCleanup = null;
+      if (reusableTrackActive) {
+        retiringBgm.set(a, key);
+        fadeEl(a, 0, fadeSec * 1000).then((finished) => {
+          if (!finished || bgmPlaySeq !== stopSeq) return;
+          const prevSrc = a.src;
+          a.pause();
+          reusableTrackActive = false;
+          releasePacked(prevSrc);
+          retiringBgm.delete(a);
+        });
       }
-      retiringBgm.delete(a);
-    });
+    } else {
+      retiringBgm.set(a, key);
+      fadeEl(a, 0, fadeSec * 1000).then((finished) => {
+        if (!finished) return;
+        a.pause();
+        releasePacked(a.src);
+        // pause() alone can keep downloading a multi-MB track during the next scene.
+        // The title track (4.5MB) is never needed by the scene that follows it.
+        if ((cancelDownload || key === "title") && a.networkState === 2 /* NETWORK_LOADING */ && a.src && !a.src.startsWith("blob:")) {
+          a.removeAttribute("src");
+          a.load();
+        }
+        retiringBgm.delete(a);
+      });
+    }
   }
   if (synthStop) { synthStop(fadeSec); synthStop = null; }
   bgmDuck = 1;

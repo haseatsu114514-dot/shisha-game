@@ -101,6 +101,7 @@ export const pullView = {
     ...extras.map(line => ({ target: "gauge", ...line })),
   ],
   create({ cs } = {}) {
+    const versus = cs?.practiceKind === "versus";
     const art = new URL("previews/portrait-stage/img/", document.baseURI);
     const skin = equippedSkin(state, "hose");
     function portrait(pose, file) {
@@ -273,6 +274,11 @@ export const pullView = {
         el("b", { text: `針の往復時間＋${step.rigBonus}%` }),
       );
       buttons = [action("stop", step.pull, step.limit, "mouthpiece")];
+      // VSは口数の目盛りを上に置き、下段を2つの操作だけに使う。吸うボタンと同じ目盛りを移す。
+      if (versus) {
+        countBox.replaceChildren("口数", countNum, buttons[0].dots);
+        shownCount = undefined;
+      }
       if (step.deep) buttons.push(action("deep", step.deep, 0));
       buttons.push(action("serve", step.serve, step.min, "serve"));
       actions.replaceChildren(...buttons.map(item => item.button));
@@ -326,9 +332,16 @@ export const pullView = {
         setText(countNum, `${completed} / ${limit}`);
         setText(statusWord, step.word);
         setData(statusWord, "tone", tone);
-        const ready = !care && canServe && (tone === "platinum" || tone === "optimal");
+        const ready = !care && canServe && (tone === "platinum" || tone === "optimal" || (versus && !canPull));
+        const wearNext = canPull && step.nextWear() > 0;
         setClass(statusTarget, "ready", ready);
-        setText(statusTarget, ready ? "提供できます" : remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`);
+        const target = ready ? "提供できます" : remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`;
+        const warn = versus && wearNext && !ready;
+        setText(statusTarget, warn ? "次の一口で葉が減る" : target);
+        if (versus) {
+          setClass(statusTarget, "leaf-risk", warn);
+          setClass(countBox, "leaf-risk", wearNext);
+        }
         setData(ctrl, "draw", draw);
         if (step.lessonAdvice) advice = "";
         else if (step.drawStatus) advice = step.drawStatus;
@@ -351,7 +364,7 @@ export const pullView = {
           }
           // 次の一口で葉を消耗するときだけ、吸う操作のそばに印を出す。提供の合図は残す。
           // 調整は一口ごとに減り、安全な口数を超えると倍（−2）になる。
-          const wear = !serve && canPull && step.nextWear() > 0, over = completed + 1 > step.safeLimit, risk = wear && over;
+          const wear = !serve && wearNext, over = completed + 1 > step.safeLimit, risk = wear && over;
           setClass(button, "leaf-risk", wear);
           setClass(button, "double", risk && care);
           setAttr(button, "aria-label", text + (dots.children.length ? " " + completed + "口" : "") + (risk ? "、次の一口で葉が傷みます" : wear ? "、次の一口で葉が減ります" : ""));

@@ -18,8 +18,10 @@ export function coalHero() {
     </feComponentTransfer></filter>
     ${tint ? `<filter id="vtc-coal-paint" color-interpolation-filters="sRGB">${surfaceColors(tint)}</filter>` : ""}
     </defs></svg>` });
-  const layer = name => el(`img.vtc-coal-${name}`, { src: art[name], alt: "", draggable: "false" });
-  const light = (effect, src) => el(`i.vtc-coal-${effect}`, { style: { "--mask": `url("${src}")` } });
+  // 体だけは、左袖の外の線まで入る横長の絵（848×1200。左の48pxが描き足した余白）。
+  const wide = src => src === art.base ? ".wide" : "";
+  const layer = name => el(`img.vtc-coal-${name}${wide(art[name])}`, { src: art[name], alt: "", draggable: "false" });
+  const light = (effect, src) => el(`i.vtc-coal-${effect}${wide(src)}`, { style: { "--mask": `url("${src}")` } });
   // 手首から指先まで同じ火の照り返しを入れ、指の下の金属だけを光らせる。
   return el("div.vtc-coal-hero", { style: tint ? { "--tong-tint": "url(#vtc-coal-paint)" } : {} }, [
     defs,
