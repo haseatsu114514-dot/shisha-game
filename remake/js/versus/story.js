@@ -137,16 +137,27 @@ function logLine({ name, note, line, icon, tint }) {
   ]);
 }
 
+// 境目の線や顔の端だけが覗く発言は、表示範囲に含めない。
+function visibleRange(rows, lines) {
+  const area = rows.getBoundingClientRect();
+  const minimum = Math.min(parseFloat(getComputedStyle(rows).lineHeight), area.height / 3);
+  const first = lines.findIndex(item => item.getBoundingClientRect().bottom > area.top + minimum) + 1;
+  const last = lines.findLastIndex(item => item.getBoundingClientRect().top < area.bottom - minimum * 1.5) + 1;
+  return (first === last ? first : first + "–" + last) + " / " + lines.length;
+}
+
 function showSheet(frame, log, resume, line) {
   const title = log ? "会話ログ" : "会話の設定";
   const sample = log ? null : speedSample(line);
+  const range = log && el("small.vs-log-range");
+  const jump = log && el("button.vs-log-jump", { type: "button", hidden: true });
   const rows = el("div.vt-rows", log
     ? log.map(logLine)
     : [sample.button, speedSetting("文字速度", "text", "speed", sample.preview), speedSetting("AUTOの速度", "auto", "auto"),
       setting("音楽", "note", ["なし", "小さめ", "ふつう"], bgmLevel(), setBgmLevel)]);
   const sheet = el("dialog.vt-sheet", { "aria-label": title }, [
-    el("header", [el("i", { html: icon(log ? "log" : "gear") }), el("span", title),
-      el("button", { onclick: () => sheet.close() }, [el("i", { html: icon("close") }), "閉じる"])]), rows,
+    el("header", [el("i", { html: icon(log ? "log" : "gear") }), el("span", [title, range]),
+      el("button", { onclick: () => sheet.close() }, [el("i", { html: icon("close") }), "閉じる"]), jump]), rows,
   ]);
   let observer;
   sheet.onclose = () => {
@@ -161,12 +172,28 @@ function showSheet(frame, log, resume, line) {
   sheet.showModal();
   if (sample && !matchMedia("(prefers-reduced-motion: reduce)").matches) sample.preview();
   if (log) {
-    // 末尾から丸ごと入る発言を数え、上端が顔と話者名から始まる高さにする。
+    const lines = [...rows.children];
     let follow = true;
     const onScroll = () => {
       follow = rows.scrollHeight - rows.scrollTop - rows.clientHeight < 2;
-      sheet.toggleAttribute("data-earlier", rows.scrollTop > 1);
+      const earlier = rows.scrollTop > 1;
+      sheet.toggleAttribute("data-earlier", earlier);
+      jump.hidden = !earlier && follow;
+      if (jump.hidden) {
+        range.textContent = "";
+        return;
+      }
+      const text = (earlier ? "↑ " : "") + visibleRange(rows, lines) + (follow ? "" : " ↓");
+      if (range.textContent !== text) range.textContent = text;
+      const action = follow ? "先頭へ" : "最新へ";
+      if (jump.textContent !== action) jump.textContent = action;
     };
+    jump.onclick = () => {
+      rows.scrollTop = follow ? 0 : rows.scrollHeight;
+      rows.focus({ preventScroll: true });
+      onScroll();
+    };
+    // 末尾から丸ごと入る発言を数え、上端が顔と話者名から始まる高さにする。
     const fit = () => {
       const saved = rows.scrollTop;
       rows.style.maxHeight = "";
@@ -175,7 +202,7 @@ function showSheet(frame, log, resume, line) {
         const area = rows.getBoundingClientRect();
         const last = rows.lastElementChild.getBoundingClientRect();
         const bottom = last.bottom + parseFloat(getComputedStyle(rows).paddingBottom);
-        const first = [...rows.children].find(line => bottom - line.getBoundingClientRect().top <= area.height);
+        const first = lines.find(line => bottom - line.getBoundingClientRect().top <= area.height);
         if (first) {
           rows.style.maxHeight = Math.ceil(bottom - first.getBoundingClientRect().top) + "px";
         } else {
@@ -195,7 +222,10 @@ function showSheet(frame, log, resume, line) {
     if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(fit);
       observer.observe(frame.root);
-      for (const line of rows.children) observer.observe(line);
+      // Xの上下バーや端末の安全域だけが変わると、外枠は同じ大きさでも絵の高さが変わる。
+      observer.observe(frame.picture);
+      observer.observe(sheet.firstElementChild);
+      for (const line of lines) observer.observe(line);
     }
   }
 }
