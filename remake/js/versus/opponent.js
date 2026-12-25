@@ -1,4 +1,4 @@
-// 作業中の上段（#6113 の10）。左から「審査員」のボタン・相手のコメント欄・相手の顔。どの工程でも同じ場所に置く。
+// 作業中の上段（#6113 の10）。左から相手の顔・相手のコメント欄・「審査員」のボタン。どの工程でも同じ場所に置く。
 // 工程の名前と進み具合は、パートが変わる時だけ出す（part-call.js）。
 // 相手は、こちらの出来に表情と短い一言で応える。操作は受けず、工程も止めない。
 // 相手の出来や進みの速さは出さない（勝敗は投票で決まるため、優劣の予告に見せない）。台詞の土台は #6078（選曲待ち）の「作業中のライバルの一言」。
@@ -79,14 +79,14 @@ function expression(id, face, ratio) {
   return node;
 }
 
-/** judges は左端に置く「審査員」のボタン（judge-data.js）。 */
+/** judges は右端に置く「審査員」のボタン（judge-data.js）。 */
 export function createOpponent(rival, again = false, judges = null) {
   const lines = FOES[rival.id];
   const faces = ["surprise", "smile"].map(face => expression(rival.id, face, FACE_RATIO)).filter(Boolean);
   const card = el("div.vs-foe-card", [el("div.vs-foe-face", [el("img", { src: faceIconUrl(rival.id), alt: "" }), ...faces])]);
   const talk = el("p.vs-foe-say", { "aria-live": "polite", dataset: { test: "vs-foe-say" } });
   const root = el("div.vs-foe", { style: { "--foe": accentOf(rival.id) } }, [
-    judges, talk, el("div.vs-foe-seat", { role: "img", "aria-label": `対戦相手の${rival.name}` }, [card]),
+    el("div.vs-foe-seat", { role: "img", "aria-label": `対戦相手の${rival.name}` }, [card]), talk, judges,
   ]);
   const pick = pair => pair[again ? 1 : 0];
   let step = "", grade = "", hits, pending = null, lastFace = -Infinity;

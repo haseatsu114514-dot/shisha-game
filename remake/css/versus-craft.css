@@ -996,7 +996,7 @@
 /* 本文の書体に無い飾りは端末の書体で描く。書体の指定が残ると、無い字を探して全部入り（約720KB）を読みに行く。 */
 .vtc .vtc-cta::before, .vtc .vtc-cta::after, .dodge-slash .slash-lock { font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
 
-/* 作業中の上段（versus/opponent.js）: 審査員ボタン｜相手のコメント欄｜相手の顔。制作ランクの手前までの1段で、どの工程でも同じ場所。
+/* 作業中の上段（versus/opponent.js）: 相手の顔｜相手のコメント欄｜審査員ボタン。制作ランクの手前までの1段で、どの工程でも同じ場所。
    工程の並び（.vtc-steps）は常には出さず、パートが変わる時だけ見出し（.vs-part）で見せる。 */
 .vtc-steps { display: none; }
 .vtc { --draw-top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 5 * var(--u)); } /* 吸い感の札は、上段（高さ 4.4u）から少し離す */
@@ -1006,23 +1006,38 @@
   width: calc(26.1 * var(--u)); height: calc(4.4 * var(--u));
 }
 .vs-judges {
-  position: relative; flex: none; width: max(40px, 4.4 * var(--u)); padding: 0; pointer-events: auto; cursor: pointer; touch-action: manipulation;
-  appearance: none; display: grid; place-content: center; justify-items: start; border: 0; border-radius: 4px 9px 9px 4px;
-  color: #180c2c; background: linear-gradient(#fff0a0, #ffd23f); box-shadow: inset 0 1px #fffbe0, 0 3px #a8650f, 0 4px 8px #070312b8;
-  font: 900 max(12px, 1.3 * var(--u))/1.3 var(--font); letter-spacing: -.04em; white-space: nowrap;
+  position: relative; flex: none; align-self: center; width: max(40px, 4.4 * var(--u)); aspect-ratio: 1; margin-left: calc(.5 * var(--u));
+  appearance: none; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; cursor: pointer; touch-action: manipulation;
 }
-/* 「情報 ▶」。▶ は字ではなく形で描く（小さい書体に無い）。 */
-.vs-judges b { display: flex; align-items: center; gap: .2em; }
-.vs-judges b::after { content: ""; border: .32em solid transparent; border-left: .52em solid; border-right: 0; }
-.vs-judges::after { content: ""; position: absolute; inset: calc(-1 * var(--u)) calc(-.4 * var(--u)) -8px calc(-1 * var(--u)); } /* 指で押せる広さ */
-.vs-judges:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.vs-judges:active { translate: 0 2px; box-shadow: inset 0 1px #fffbe0, 0 1px #a8650f; }
+.vs-judges-face {
+  position: absolute; inset: 0; display: grid; justify-items: center; align-content: start; padding-top: max(4px, .45 * var(--u)); border-radius: 50%;
+  background: radial-gradient(circle at 38% 26%, #fffbe2, #ffdf5e 46%, #f0a91f); box-shadow: inset 0 0 0 1.5px #fff3b0, 0 0 0 2px #2a1540, 0 4px 8px #070312b8;
+}
+.vs-judges svg { width: max(20px, 2.2 * var(--u)); fill: none; stroke: #2a1540; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vs-judges b {
+  position: absolute; left: 50%; bottom: -2px; translate: -50% 0; padding: 1px 3px 2px; border-radius: 4px; white-space: nowrap;
+  font: 900 12px/1.1 var(--font); letter-spacing: -.03em; color: #ffe477; background: #2a1540;
+}
+.vs-judges::after { content: ""; position: absolute; inset: calc(-1 * var(--u)) calc(-.4 * var(--u)) -8px; } /* 指で押せる広さ */
+.vs-judges:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.vs-judges:active .vs-judges-face { translate: 0 2px; }
 .vtc:has(> .vtc-count:not([hidden])) .vs-judges { opacity: .5; }
+@media (prefers-reduced-motion: no-preference) {
+  /* 一度押すまで、時々プルッと動く。押せない 3・2・1 と、よけるのに集中する蒸らしの間は動かさない。 */
+  body:not(.reduce-shake) .vtc:not([data-step="dodge"], :has(> .vtc-count:not([hidden]))) .vs-judges[data-new] .vs-judges-face { animation: vs-judges-wiggle 3.4s 1.2s ease-in-out infinite; }
+}
+@keyframes vs-judges-wiggle {
+  0%, 16%, 100% { transform: none; }
+  3% { transform: rotate(-8deg) scale(1.08); }
+  6% { transform: rotate(7deg) scale(1.08); }
+  9% { transform: rotate(-5deg) scale(1.05); }
+  12% { transform: rotate(3deg); }
+}
 /* 相手の一言は次の一言まで残す。出た直後（data-fresh）だけ明るい吹き出しにして目を引く。 */
 .vs-foe-say {
-  flex: 1; min-width: 0; box-sizing: border-box; margin: 0; padding: 0 7px 0 5px; display: grid; align-content: center;
-  color: #efe6ff; background: #170c28d6; border-left: calc(.3 * var(--u)) solid var(--foe);
-  clip-path: polygon(0 0, calc(100% - 5px) 0, calc(100% - 5px) 34%, 100% 50%, calc(100% - 5px) 66%, calc(100% - 5px) 100%, 0 100%);
+  flex: 1; min-width: 0; box-sizing: border-box; margin: 0; padding: 0 5px 0 10px; display: grid; align-content: center;
+  color: #efe6ff; background: #170c28d6;
+  clip-path: polygon(5px 0, 100% 0, 100% 100%, 5px 100%, 5px 66%, 0 50%, 5px 34%);
   font: 700 max(12px, 1.3 * var(--u))/1.38 var(--font); letter-spacing: -.02em; text-wrap: balance; transition: color .3s, background-color .3s;
 }
 .vs-foe-say:empty::before { content: "……"; }
@@ -1032,7 +1047,7 @@
 @container vtshell (width < 350px) {
   .vs-foe { gap: 2px; width: calc(26.5 * var(--u)); }
   .vs-foe-seat { width: 30px; }
-  .vs-foe-say { padding: 0 6px 0 3px; letter-spacing: -.045em; }
+  .vs-foe-say { padding: 0 2px 0 7px; letter-spacing: -.045em; }
 }
 /* 背が低くて幅も取れない時は、顔より一言を優先する。 */
 @container vtshell (width < 310px) {
@@ -1049,7 +1064,7 @@
   .vs-foe-card { animation: vs-foe-breathe 3.6s ease-in-out infinite; }
   .vs-foe-card[data-react="nod"] { animation: vs-foe-nod .32s ease-out; }
   .vs-foe-card[data-react="startle"] { animation: vs-foe-startle .42s cubic-bezier(.2, 1.3, .4, 1); }
-  .vs-foe-say[data-fresh] { animation: vs-foe-talk .2s ease-out; transform-origin: 100% 50%; }
+  .vs-foe-say[data-fresh] { animation: vs-foe-talk .2s ease-out; transform-origin: 0 50%; }
 }
 @keyframes vs-foe-breathe { 50% { transform: translateY(1px); } }
 @keyframes vs-foe-nod { 40% { transform: translateY(calc(.35 * var(--u))); } }
