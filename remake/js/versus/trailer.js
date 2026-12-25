@@ -185,7 +185,7 @@ export function trailer(done, sound, canvas, timed) {
     const copyWord = button("phrase-copy", "コピー", async () => {
       try {
         await navigator.clipboard.writeText(VS_PHRASE);
-        copyWord.textContent = "コピー済";
+        copyWord.textContent = "コピー済み";
       } catch {
         if (!word.isConnected) return;
         const range = document.createRange();
@@ -269,7 +269,7 @@ export function trailer(done, sound, canvas, timed) {
       ]),
       el("div.sv-gift-help", [
         still("logo-s", "sv-gift-logo"),
-        el("p", ["本編で", el("b", "2章から解放"), "される", el("br"), "合言葉と引き換えに貰える！"]),
+        el("p", ["本編の", el("b", "2章から"), "、この合言葉で", el("br"), "受け取れる！"]),
       ]),
       el("div.sv-film-nav", [resume, finish]),
     ]);
