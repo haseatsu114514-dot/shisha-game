@@ -49,6 +49,9 @@
 .sv-ballots .ballot-progress li[data-pick="rival"]::after { background: var(--p2); transform: scaleX(-1); }
 .sv-ballots .ballot-progress li[data-pick="hold"]::after { background: white; clip-path: inset(35% 6%); }
 
+/* 名前のある人は、影の常連と頭の大きさと目の高さをそろえ、胸から上まで見せる。 */
+.sv-ballots .ballot-bust { --ballot-face: min(31cqw, 30cqh); --ballot-eye-y: 40%; }
+
 /* 一台勝負だけ、一人一票の金貨を手元から得票欄へ飛ばす。 */
 .sv-ballots .ballot-purse { top: calc(9 * var(--u) + env(safe-area-inset-top)); }
 .sv-ballots .ballot-tank {
