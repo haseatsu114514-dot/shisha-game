@@ -24,6 +24,7 @@ import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
+import { syncWantRow } from "./craft/draw-wants.js";
 import { createThermo } from "./craft/thermo.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { showSpeechLines, createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
@@ -656,6 +657,7 @@ export function createCraftScene(frame) {
     syncRank();
     view.sync(panel, bench);
     setData(drawGauge, "order", sessionAtBench(bench)?.orderDraw || "");
+    syncWantRow(drawGauge, sessionAtBench(bench)?.drawWants);
     thermo.sync(view.thermo?.(bench) || null);
     const draw = panel.drawGauge;
     const source = draw ? null : bench.querySelector(".draw-feel-gauge");

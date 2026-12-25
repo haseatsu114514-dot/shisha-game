@@ -1003,6 +1003,20 @@
   35% { stroke: #fffdf4; stroke-width: 4.4; }
 }
 
+/* 吸い感の狙い（looks/vertical/craft/draw-wants.js）。目盛りの三つの区間に、その吸い感が好きな審査員を人の印で並べる。
+   店主びいきの常連は薄くし、票を取りに行ける相手と見分ける。 */
+.vtc-wants { display: inline-flex; justify-content: center; gap: 1px; }
+.vtc-wants i {
+  width: 10px; height: 12px; background: #ffe48f;
+  --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Ccircle cx='5' cy='3.2' r='2.7'/%3E%3Cpath d='M.4 12c0-3.400 2-5.200 4.600-5.200s4.600 1.800 4.600 5.200z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--person) center / contain no-repeat; mask: var(--person) center / contain no-repeat;
+}
+.vtc-wants i[data-seat="loyal"] { background: #a99cc0; }
+.vtc > .draw-feel-gauge:has(.vtc-want-row) { grid-template: "title value" auto "track track" 25px "wants wants" 14px / auto 1fr; padding-bottom: 4px; }
+.vtc-want-row { grid-area: wants; display: grid; grid-template-columns: repeat(3, 1fr); }
+.vtc-suction-row:has(> .vtc-wants > i) > .vtc-suction-name { translate: 0 -.42em; }
+.vtc-suction-row > .vtc-wants { position: absolute; right: .38em; top: calc(50% + .3em); }
+
 /* 作業中の相手（versus/opponent.js）。工程の並びと制作ランクの間は、どの工程でも空いている。
    一言は工程の並びにだけ重ね、作っている絵・ゲージ・温度計は隠さない。 */
 .vs-foe { position: absolute; z-index: 6; pointer-events: none; inset: max(var(--u), env(safe-area-inset-top, 0px)) auto auto var(--draw-gauge-left); }
