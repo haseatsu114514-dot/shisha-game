@@ -1,6 +1,6 @@
 /* クリア後だけ開く、縦の手送り予告。上半分の絵と下の台詞、送りの操作は別々に保つ。 */
 /* 予告の言葉だけの明朝（Zen Old Mincho。remake/tools/build_font.py --versus）。 */
-@font-face { font-family: "Suien Reel"; src: url("../fonts/ZenOldMincho-Reel.woff2?v=20261225") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Suien Reel"; src: url("../fonts/ZenOldMincho-Reel.woff2?v=20261226") format("woff2"); font-weight: 700; font-display: swap; }
 #versus section.sv-promo {
   position: relative;
   isolation: isolate;
