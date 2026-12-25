@@ -12,7 +12,12 @@ import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, le
 const root = document.getElementById("versus");
 let progress = loadProgress();
 const timer = createPlayTimer(() => progress);
-const art = id => graphicIntro(id, "vertical-poster");
+// 背景は縦の画面に映る中央だけを切り出した物を使う（元の横長の絵は、4分の3が画面の外だった。#6113 の9）。
+const TALL_WALLS = new Set(["naru", "ageha", "minto"]);
+const art = id => {
+  const poster = graphicIntro(id, "vertical-poster");
+  return TALL_WALLS.has(id) ? { ...poster, background: `img/ui/versus/wall-${id}.webp` } : poster;
+};
 // タイトルの裏で選択画面の絵をデコードする。表示時にもその要素を使い、再読込を避ける。
 function preload(src, cls) {
   const image = el("img." + cls, { src, alt: "" });

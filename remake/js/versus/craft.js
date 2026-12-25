@@ -6,11 +6,12 @@ import { imgFileUrl } from "../core/img-file.js";
 import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
-import { DEFAULT_HOLE_TEMPLATE } from "../craft/holes_templates.js";
 import { evaluationOf } from "../craft/feedback.js";
 import { heatPreference } from "../craft/temperature-model.js";
-import { drawFeel } from "../craft/draw-feel.js";
+import { drawFeel, drawLabel, drawResistance } from "../craft/draw-feel.js";
+import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { versusRank } from "./rank.js";
+import { createOpponent } from "./opponent.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
 export function retryTip(cs) {
@@ -28,7 +29,15 @@ export function retryTip(cs) {
   return tips[weak[0]];
 }
 
-function coachFor(first, retry, final) {
+// 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
+function coachFor(cs, { first, retry, final }) {
+  const fans = label => {
+    const seats = cs.drawWants[DRAW_LEVELS.indexOf(label)];
+    const open = seats.filter(seat => seat !== "loyal").length; // 店主びいきの常連は、好みが合ってもほとんど動かない
+    if (open) return first ? `好きな審査員は${open}人です♪` : `好きな審査員が${open}人だ`;
+    if (seats.length) return first ? "店主びいきの常連さん向け♪" : "店主びいきの常連向けだな";
+    return first ? "好きな審査員はいませんね〜" : "好きな審査員はいないな";
+  };
   const mixTip = first ? "好きな味を合わせて、ちょうど12gですッ！"
     : final ? "あの4人なら、どんな一台を待ってるかな" : "常連さん、どんな味が吸いたいって言ってたっけ";
   function lesson(brief, instructions) {
@@ -40,14 +49,15 @@ function coachFor(first, retry, final) {
   const lessonHelp = {
     water: lesson(first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
-      ["band", first ? "黄色い点線の間が適量です。右の目盛りの「普通」を狙ってみましょう♪" : "水が多いほど吸い心地は重くなる"],
+      ["band", first ? "黄色い点線の間が適量です♪ 多いほど吸い感が重くなりますッ！" : "水が多いほど吸い心地は重くなる"],
+      ["suction", first ? "人の印は、その吸い感が好きな審査員ですよ〜♪" : "人の印は、その吸い感が好きな審査員だ"],
     ]),
     mix: lesson(mixTip, [
       ["shelf", first ? "葉を押すと1g！ 入れた量は葉の右上に出ますッ！" : "葉を押すと1g。入れた量は右上の数字だ"],
       ["selected", first ? "＋と−で、合計12gにしてくださいね〜♪" : "＋と−で合計12gにしよう"],
       ["summary", first ? "内訳を押すと葉を選べます。常連さんの一言もヒントですッ！" : mixTip],
     ]),
-    pack: lesson(first ? "詰め方に迷ったら、ノーマルですッ！" : "詰め方で吸い心地が変わるぞ", [
+    pack: lesson(first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
       ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
     ]),
@@ -89,14 +99,13 @@ function coachFor(first, retry, final) {
         if (pref === "低温") return "緑の帯は低め。温めすぎに注意だ";
         return "緑の帯は中ほど。一口ずつ合わせよう";
       }
-      // 選び直したときは標準の札を勧め続けず、予想の見方を伝える。
-      if (first && id === "pack" && step?.selected && step.selected.value !== "normal") {
-        return "白い点が今の吸い感、金の輪が詰めた後ですッ！";
+      if (id === "pack" && step?.selected) {
+        const now = drawLabel(drawResistance({ ...cs, pack: step.selected.value, holes: null }));
+        return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」。穴でもう一度動かせるぞ`;
       }
       if (id === "holes" && step?.phase === "choose") {
-        if (!first) return "穴が多いほど軽く、少ないほど重くなるぞ";
-        return step.selected?.template.id === DEFAULT_HOLE_TEMPLATE
-          ? "迷ったら真ん中の「普通」を選びましょうッ！" : "金の輪が穴をあけた後の吸い感ですよ〜♪";
+        const [, done] = step.draw?.split("：") ?? [];
+        if (done) return first ? `仕上がりは「${done}」ですッ！ ${fans(done)}` : `仕上がりは「${done}」。${fans(done)}`;
       }
       if (id === "holes" && step?.phase === "punch") {
         if (step.next === "next") return first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
@@ -123,7 +132,7 @@ function coachFor(first, retry, final) {
   return { lessonCoach, lessonHelp };
 }
 
-export async function runVersusCraft({ flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0 }) {
+export async function runVersusCraft({ rival, again = false, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0 }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -138,10 +147,12 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, final = f
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds],
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
-    ...coachFor(first, retry, final),
+    drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ seat }) => seat)),
   });
+  Object.assign(cs, coachFor(cs, { first, retry, final }));
+  const opponent = cs.opponent = createOpponent(rival, again);
   try {
-    if (!await makeToServing(cs)) throw new Error("Versus craft interrupted");
+    if (!await makeToServing(cs, { onStep: (step, craft) => opponent.react(step, craft) })) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);
     return {
       mix: cs.mix, failed: cs.failed, tip: retryTip(cs),
@@ -151,6 +162,7 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, final = f
       parts: shisha && { holes: cs.holes.score, heat: cs.heat.score, quality: shisha.craftQuality, steam: cs.steam.score, pull: cs.pull.score },
     };
   } finally {
+    opponent.dispose();
     retireScreen();
   }
 }
