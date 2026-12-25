@@ -1,5 +1,7 @@
 /* 水煙VS。対戦ポスターの墨、各店の差し色と赤い斜線を入口にも使う。 */
 @keyframes sv-cursor { to { transform: scale(.966); } }
+/* 単体ページは1画面で完結する。遊んでいる指で引っ張って更新・ページ送りが起きないようにする。 */
+html, body { overscroll-behavior: none; }
 :root[data-vs-size] { --vt-width: min(100vw, 59.09dvh); --sv-height: 100dvh; }
 /* Xでは実際に見える範囲に合わせ、下端のタップ余白を残す。通常は本編と同じ寸法。 */
 :root[data-vs-size="x"] {

@@ -9,6 +9,7 @@ import { computeShisha, rivalCraftScore } from "../craft/score.js";
 import { DEFAULT_HOLE_TEMPLATE } from "../craft/holes_templates.js";
 import { evaluationOf } from "../craft/feedback.js";
 import { heatPreference } from "../craft/temperature-model.js";
+import { versusRank } from "./rank.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
 export function retryTip(cs) {
@@ -135,6 +136,7 @@ export async function runVersusCraft({ flavorIds, stats, first, retry, final = f
     retryAssist: assistLevel > 0, retryAssistLevel: assistLevel,
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds],
+    rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     ...coachFor(first, retry, final),
   });
   try {

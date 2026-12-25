@@ -143,8 +143,9 @@ export const strength = ({ defeated }) => [66, 72, 77, 81, 89][Math.min(4, defea
 
 // 水煙VSは調整なし。仕上がりの点で評価し、味の好みは投票にだけ効かせる。
 export const SSS_SCORE = 93;
-const VS_FLOORS = [0, 50, 65, 80, 87, 90, SSS_SCORE];
-export const versusGrade = score => craftRankProgress(score, VS_FLOORS).grade;
+export const VS_FLOORS = Object.freeze([0, 50, 65, 80, 87, 90, SSS_SCORE]);
+// 画面に出す小数1桁でランクを決め、「93点なのにSS」にならないようにする。
+export const versusGrade = score => craftRankProgress(Math.round(score * 10) / 10, VS_FLOORS).grade;
 
 export function judge(rival, progress, { score, failed, mix }) {
   if (failed) score = 0;

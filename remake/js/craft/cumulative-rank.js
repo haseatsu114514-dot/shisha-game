@@ -6,7 +6,8 @@ import { usesFoil } from "./holes_logic.js";
 export const CUMULATIVE_FLOORS = Object.freeze([0, 12, 34, 68, 88.5, 95.5, 98]);
 // 第1章の標準操作ではBも出る。Sの境目で「A以下」全体の割合を決める。
 const CHAPTER_ONE_FLOORS = Object.freeze([0, 12, 34, 82, 88.9, 95.5, 98]);
-export const cumulativeRankFloors = cs => cs.chapter === 1 ? CHAPTER_ONE_FLOORS : CUMULATIVE_FLOORS;
+// 水煙VSは結果画面と同じ境目と配点を、一台の rankModel として渡す（versus/rank.js）。
+export const cumulativeRankFloors = cs => cs.rankModel ? cs.rankModel.floors : cs.chapter === 1 ? CHAPTER_ONE_FLOORS : CUMULATIVE_FLOORS;
 const WEIGHTS = { water: 8, holes: 12, heat: 18, steam: 14, pull: 16, care1: 13, care2: 13, care3: 13 };
 
 // ヌール「もう一回！」。点は戻さず、守った段の下限と使った工程だけを一台に覚える。
@@ -109,6 +110,7 @@ export function cumulativeRankMeasured(cs, live = null) {
 
 /** 工程ごとの得点（重み付き）と、その工程を満点で終えた時の得点。合計の割り方は cumulativeRankScore と同じ。 */
 function cumulativeRankParts(cs, flavors, live = null) {
+  if (cs.rankModel) return cs.rankModel.parts(cs, live);
   const steps = new Set(cs.rankSteps);
   if (steps.has("setup")) steps.add("water");
   const mastery = cs.mixInfo ? mixMasteryProfile({ flavorMastery: cs.masteryAtStart }, cs.mix, flavors).progress : 0;
