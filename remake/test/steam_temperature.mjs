@@ -1,7 +1,9 @@
 // 蒸らしの温度が途中で頭打ちにならないこと、天候・粗い目安・一台の揺らぎと集中の独立性。
 // node remake/test/steam_temperature.mjs（ブラウザ不要）
 import assert from 'node:assert/strict';
-import { temperatureAfterSteam, steamTemperatureRange, pullFocusFromSteam, STEAM_LIMIT, OPTIMAL } from '../js/craft/conditions.js';
+import { temperatureAfterSteam, temperatureBands, steamTemperatureRange, pullFocusFromSteam, STEAM_LIMIT, OPTIMAL } from '../js/craft/conditions.js';
+import { newGame } from '../js/core/state.js';
+import { growthRules } from '../js/core/growth-mode.js';
 import { evaluateCoalTiming, heatPowerFromPicks } from '../js/craft/heat_logic.js';
 import { steamEnvironment, steamForecastProfile } from '../js/craft/steam-climate.js';
 
@@ -105,3 +107,29 @@ for (const place of ['triangle', 'four']) for (const charcoal of ['flat_charcoal
 assert(finish({ ...base, place: 'four' }) > finish({ ...base, place: 'triangle' }));
 assert(finish({ ...base, equip: { charcoal: 'cube_charcoal' } }) > finish({ ...base, equip: { charcoal: 'flat_charcoal' } }));
 console.log('[steam temperature] PASS: unchanged elapsed-time curve, late warming and meaningful coal count/shape balance');
+
+// 余熱の勘は3・5・8分でも効き、冷たい一台には熱を足し、熱い一台では抑える。
+{
+  const s = newGame();
+  s.growth = { level: 23, nodes: [] };
+  const cold = { ...base, mode: 'practice', steamSeconds: 600 };
+  const hot = { ...cold, mode: 'tournament', heat: { heatPower: 100 }, place: 'four', pack: 'fluffy',
+    equip: { charcoal: 'cube_charcoal' }, environment: { rainy: false, ambientC: 38 } };
+  const curve = cs => [0, 180, 300, 480, 600].map(t => temperatureAfterSteam(cs, t));
+  const before = curve(cold), high = curve(hot);
+  const tutorial = { ...cold, mode: 'tutorial' }, lesson = curve(tutorial);
+  const forecast = steamTemperatureRange(cold, 480);
+  s.growth.nodes.push('K18');
+  const after = curve(cold), center = temperatureBands(hot).center;
+  assert.equal(before[0], after[0]);
+  assert(after.slice(1).every((value, i) => value > before[i + 1] && value <= before[i + 1] + .03 && value > after[i]));
+  assert.equal(curve(hot)[3], high[3] + (center - high[3]) * .1);
+  assert(high[3] > center);
+  assert.equal(after[2], finish({ ...cold, steamSeconds: 300 }));
+  assert(steamTemperatureRange(cold, 480).low > forecast.low);
+  assert.deepEqual(curve(tutorial), lesson);
+  growthRules.mode = 'board';
+  assert.deepEqual(curve(cold), before);
+  growthRules.mode = 'level';
+}
+console.log('[steam temperature] PASS: residual heat moderates both cold and hot steams, preserving tutorial and board rules');

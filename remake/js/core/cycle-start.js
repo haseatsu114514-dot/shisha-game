@@ -7,7 +7,7 @@ import { SUMI_RIG, closeSumiRigLoan } from "./home-rig-pick.js";
 import { rememberRigFinish } from "./tool-skins.js";
 import { maxStamina } from "./stats.js";
 import { syncRespecOpportunity } from "./growth-respec.js";
-import { growthEnabled } from "./growth-mode.js";
+import { growthEnabled, levelGrowth } from "./growth-mode.js";
 import { NODES, BOARD_TOTAL_COST } from "./growth-board-layout.js";
 
 // §3.5: 自己ベスト best は知識・記録系として knowledge に含める。
@@ -95,13 +95,15 @@ export function startNextCycle(pkg, options = {}) {
   next.statsAtChapterStart = structuredClone(next.cycleStartStats);
   // 盤の成長は旧5能力に表れない。持ち込んだマスの火種の割合をここで固定し、
   // 周回中にマスを灯したり、組み直したりしても相手の強さは変えない。
-  if (growthEnabled() && Array.isArray(next.growth?.nodes)) {
+  if (!levelGrowth() && growthEnabled() && Array.isArray(next.growth?.nodes)) {
     const lit = new Set(next.growth.nodes);
     const cost = NODES.reduce((sum, node) => sum + (lit.has(node.id) ? node.cost : 0), 0);
     next.carryOptions.startBoardRatio = cost / BOARD_TOTAL_COST;
   }
   setState(next);
-  if (next.growth?.respec) syncRespecOpportunity(next.growth, next);
+  // 前の周から持ち込んだレベルで固定。今回の周で上げた分で対戦相手が強くなることはない。
+  if (levelGrowth() && groups.stats && next.growth) next.carryOptions.startLevel = next.growth?.level || 1;
+  if (!levelGrowth() && next.growth?.respec) syncRespecOpportunity(next.growth, next);
   // §3.4-4: maxStamina はグローバル state の根性を読むため、差し替えの後で計算する。
   next.stamina = maxStamina();
 

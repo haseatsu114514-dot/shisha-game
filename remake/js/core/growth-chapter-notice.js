@@ -4,7 +4,7 @@
 // - 旧セーブを初めて読んだ章では出さない（組み直しの機会と同じく、初読だけで知らせを作らない）。
 // - DOM に触れない。カードの中身を返すだけで、出すのは日常の側（daily/calendar.js）。
 import { NODE_BY_ID } from "./growth-board-layout.js";
-import { growthEnabled } from "./growth-mode.js";
+import { growthEnabled, levelGrowth } from "./growth-mode.js";
 import { ensureGrowth } from "./growth.js";
 import { ringsOpen } from "./growth-board.js";
 import { canRespec, cycleOf } from "./growth-respec.js";
@@ -21,7 +21,7 @@ const respecWorthwhile = (g, s) => canRespec(g, s) && g.nodes.some(id => NODE_BY
  * 戻り値: { respec: 組み直せるか }
  */
 export function takeChapterBoardNotice(s) {
-  if (!growthEnabled() || !s?.growth || s.phase !== "daily") return null;
+  if (levelGrowth() || !growthEnabled() || !s?.growth || s.phase !== "daily") return null;
   const g = ensureGrowth(s);
   const key = noticeKey(s), ring = ringsOpen(s);
   if (!validNotice(g.chapterNotice)) { g.chapterNotice = { key, ring }; return null; }
@@ -42,7 +42,7 @@ export function chapterBoardCards(notice) {
 
 /** 地図の右下の案内に添える一言（5.2 の帯の代わり。上の帯はピンと重なる）。組み直しが開いている間だけ */
 export function respecMapNotice(s) {
-  if (!growthEnabled() || !s?.growth) return "";
+  if (levelGrowth() || !growthEnabled() || !s?.growth) return "";
   return respecWorthwhile(ensureGrowth(s), s) ? "心得の盤の組み直しは、最初の行動まで" : "";
 }
 

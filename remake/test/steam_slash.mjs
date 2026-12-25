@@ -32,6 +32,8 @@ try {
     await page.goto(process.env.BASE_URL||'http://127.0.0.1:8123/remake/');
     await page.waitForSelector('[data-test="title-new"]');
     await page.evaluate(async()=>{
+      // 旧授業のボタン操作と当たり判定。レベル制の自動斬りは steam_lifetime.mjs で確認する。
+      (await import('./js/core/growth-mode.js')).growthRules.mode = 'board';
       const core=await import('./js/core/state.js');core.newGame();core.state.flags._sumi_attack_learned=true;core.state.stamina=80;
       core.state.stats.guts=10;core.state.stats.insight=10;
       const session=await import('./js/craft/session.js'),steam=await import('./js/craft/steam.js');

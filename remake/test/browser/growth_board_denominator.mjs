@@ -5,7 +5,7 @@
 // boardNodes の数え直しに戻す）を見逃さないよう、実際に描いた文字列の分母が三表示とも statTotal(k) に
 // 等しいことを、火種の進み具合が違う二つの盤の状態で確かめる。テストだけの追加でゲーム本体は変えない。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { legacyBoardSuite } from "./legacy-board.mjs";
 
 // 盤の状態を用意して、三つの画面を本物の入口で描き、各盤の分母（"/" の後ろの数）と
 // 期待値 statTotal(k) を読み出す。lit は各盤で先に灯しておく能力のマスの数（進み具合）。
@@ -91,7 +91,7 @@ async function checkState(page, lit) {
   return r;
 }
 
-await suite("growth-board-denominator", async (check) => {
+await legacyBoardSuite("growth-board-denominator", async (check) => {
   await check("fresh-game-shares-one-denominator", async (page) => {
     await checkState(page, 0);
   });

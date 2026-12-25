@@ -1975,6 +1975,15 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   font-size: calc(.134 * var(--diameter));
   letter-spacing: -.075em;
 }
+.vtc-dodge-input .dodge-refresh[data-return-wind="true"] {
+  --ink: #bdfff0;
+  --enamel: #118279;
+  box-shadow: 0 0 0 calc(.25 * var(--u)) var(--ink), 0 0 var(--u) #58ffce99, var(--vt-pad-shadow);
+}
+.vtc-dodge-input .dodge-refresh[data-return-wind="true"] .refresh-copy {
+  font-size: calc(1.55 * var(--u));
+  letter-spacing: .02em;
+}
 .vtc-dodge-input .dodge-precision[aria-pressed="true"] {
   --enamel: #12708d;
   --ink: #baffff;
@@ -2237,7 +2246,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-result-stats dt { flex: 1; }
 .vtc-result-stats dd { order: 1; min-width: 4.6em; margin: 0; text-align: right; font-size: clamp(16px, calc(2 * var(--u)), 22px); font-weight: 800; color: #fbf1ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vtc-result-score[hidden], .vtc-result-stats[hidden] { display: none; }
-.vtc-result[data-report] .vtc-precision { font-weight: 700; letter-spacing: .01em; color: var(--result-accent); }
+.vtc-result .vtc-precision { font-weight: 700; letter-spacing: .01em; color: var(--result-accent, #ffd18a); }
 
 .vtc-dodge-outcome {
   /* 星盤（.vtc-dodge-dial）と同じ中心・同じ大きさに置く。輪は星盤のものだけを見せ、言葉はその内側に収める。 */
@@ -2338,6 +2347,11 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   text-indent: .08em; letter-spacing: .08em; color: transparent; background: linear-gradient(#ffce71, #fffce2 40%, #ffdb86 77%, #fdad53);
   background-clip: text; filter: drop-shadow(0 2px #6a3425) drop-shadow(0 0 .35em #fa87305c);
 }
+.vtc-serve-soul, .vtc-serve-skill {
+  display: block; max-width: 94cqw; font: 700 min(4.35cqw, 2.4cqh)/1.5 var(--mincho); color: #fff6de;
+  overflow-wrap: anywhere;
+}
+.vtc-serve-skill { font: 700 min(3.7cqw, 2cqh)/1.55 var(--gothic); color: #ffd685; }
 .vtc-serve-stage {
   position: relative; isolation: isolate; width: 100%; min-height: 0; container-type: size;
   background: radial-gradient(ellipse 52% 62% at center, #ffcb8766, #fa8f3633 62%, transparent);

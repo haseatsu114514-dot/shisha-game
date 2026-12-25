@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 const state = {}, DB = { dialogues: {} }, played = [];
-let prompts = 0, reels = 0, growthOn = false;
+let prompts = 0, reels = 0, growthOn = false, levels = false;
 let cancelled = false, shown, timers = new Map(), clock = 0, nextTimer = 0;
 const schedule = (fn, ms) => { const id = ++nextTimer; timers.set(id, { fn, at: clock + ms }); return id; };
 const cancel = id => timers.delete(id);
@@ -27,6 +27,7 @@ class Node {
 const el=(spec, attrs={}, children=[]) => new Node(spec,attrs,children);
 const noop=()=>{};
 const overrides = {
+ 'growth-mode.js': { levelGrowth:()=>growthOn && levels },
  'growth.js': { growthEnabled:()=>growthOn, hidaneTotal:()=>Object.values(state.growth?.hidane || {}).reduce((n,v)=>n+v,0) },
  'station-travel.js': { stationDestinations:()=>[] },
  'reel.js': { mountReel:()=>{reels++;} },
@@ -82,6 +83,16 @@ reset({spotVisits:{kannon:1}});assert(access.spotVisible(kannon),'legacy visit s
 // At or after DAY3, an older save without an earned total still honors its colored wallet.
 reset({day:3,growth:{earned:0,hidane:{sense:1}}});growthOn=true;
 assert(access.spotVisible(kannon),'legacy wallet and colored gifts count');
+levels=true;
+reset({day:3,growth:{levelVersion:1}});
+assert(!access.spotVisible(kannon),'a new DAY3 map waits for the temple introduction');
+state.flags._kannon_growth_intro_done=true;
+assert(access.spotVisible(kannon),'the introduction reveals the temple');
+reset({day:3,growth:{levelVersion:1,legacySkills:[]}});
+assert(access.spotVisible(kannon),'migrated access survives even without remaining fire seeds or skills');
+reset({day:4});
+assert(access.spotVisible(kannon),'saves past DAY3 need no new introduction');
+levels=false;
 growthOn=false;
 reset({story:{naru:2},flags:{_spot_guide_naru:true}});
 assert.equal(spots.isUnlocked(cafe),false,'count/autonomous visit is not an introduction');

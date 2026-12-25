@@ -40,3 +40,22 @@ for (const [chapter, target, easyTarget] of [[1, .6, .8], [2, .5, .75], [3, .4, 
 assert(Math.abs(simulate(1, 0, "sakurai") - .6) < .08);
 assert(Math.abs(simulate(1, 1, "sakurai") - .8) < .07);
 console.log("PASS: normal and easy progression, both Chapter 1 styles, close wins and losses");
+
+// 本編の各大会直前の標準レベル（level-progression.mjs）。過去の比較用プロフィールとは別に習得済みの効果を通す。
+let previousLevelRate = 1;
+for (const [chapter, level, target] of [[1, 10, .65], [2, 21, .55], [3, 30, .45], [4, 41, .4], [5, 55, .6]]) {
+  const data = execFileSync(process.execPath, [measure, "--chapter", String(chapter), "--levels", String(level),
+    "--craft-ranks", "--n", "150", "--seed", "1"]);
+  const { rows } = JSON.parse(data);
+  const rate = operation => {
+    const row = rows.find(r => r.operation === operation && r.id === "Lv" + level);
+    return row.wins / row.n;
+  };
+  const normal = rate("mid");
+  assert(Math.abs(normal - target) < .1, `第${chapter}章 Lv.${level} の勝率 ${normal}`);
+  assert.equal(rate("perfect"), 1);
+  assert(rate("poor") < .2, "ミスを重ねても自動で勝てる状態にしない");
+  if (chapter < 5) assert(normal < previousLevelRate, "大会の手応えを章ごとに上げる");
+  previousLevelRate = normal;
+}
+console.log("PASS: level skills at all four tournaments and the exhibition");

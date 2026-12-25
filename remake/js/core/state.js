@@ -131,7 +131,7 @@ export function newState() {
     relationshipMemories: [],   // 読んだ交流だけを残す。人数・恋愛・大会の加点には使わない
     relationshipDigests: [],    // 読み終えた好感度イベントのダイジェスト（読んだ順。{id, chapter, when}。#5332）
     trpg: { stock: [], owned: [], cleared: {}, shifts: [], club: { founded: null, members: {} } },
-    ownRecipes: [],            // 自分で組んで名前をつけた一杯（オリジナルレシピ。書いた順。{id, name, mix, day}。core/own-recipes.js・RCP01）
+    ownRecipes: [],            // 自分で組んで名前をつけた一台（オリジナルレシピ。書いた順。{id, name, mix, day, soul?}。core/own-recipes.js・RCP01）
     keepsakes: [],             // 購入・入手した記念品のID（売却しない）
     best: {},                  // 練習ドリルの自己ベスト（0..2）
     rehearsal: null,           // 前日リハーサルの出来（great/good/rough）
@@ -546,7 +546,7 @@ function migrate(s) {
     : [];
   // ダイジェストの記録も、読んだものだけ。導入前の保存は空から始め、既読・好感度から補わない（#5332）。
   s.relationshipDigests = sanitizeRelationshipDigests(s.relationshipDigests);
-  // 自分の一杯（RCP01）。導入前の保存は空から始め、家の試作から補わない。
+  // 自分の一台（RCP01）。導入前の保存は空から始め、家の試作から補わない。
   s.ownRecipes = sanitizeOwnRecipes(s.ownRecipes);
   // グラム在庫の導入前のセーブ: 持っていたフレーバーは1箱（50g）ぶんとして引き継ぐ
   if (!s.flavorStock) {
@@ -888,6 +888,8 @@ function writeSave(target = state, { manualLoad = false, expectedRaw = autoBaseR
       lastComplementedAutosaveRaw = oldRaw;
     }
   } catch { /* 旧記録の補完失敗で現在の保存を妨げない */ }
+  // 手動枠からの復帰でも、現在のプレイに切り替える前に移行後の内容を AUTO に書く。
+  emit("prepare-save", target);
   recordGalleryProgress(target);
   // アワード（#4619）。いま遊んでいる state だけ獲得を知らせる。判定の失敗で保存を止めない。
   try { scanAwards(target, { notify: target === state, seeds: awardSeeds }); } catch { /* 記録できなくても遊べる */ }

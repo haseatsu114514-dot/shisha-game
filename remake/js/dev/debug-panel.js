@@ -17,7 +17,7 @@ import { advanceToChapterFour, chapterFourProgress } from "../chapters/ch4-progr
 import { advanceToChapterFive, chapterFiveProgress } from "../chapters/ch5-progress.js";
 import { craftVersionFrom } from "../core/craft-version.js";
 import { craftTest } from "../craft/session.js";
-import { growthEnabled, gainExp, ensureGrowth } from "../core/growth.js";
+import { growthEnabled, gainExp } from "../core/growth.js";
 import { emit } from "../core/bus.js";
 import { refreshPortraits, refreshSceneBg } from "../vn/engine.js";
 import { installTimeWarp, setSpeed, getSpeed, SPEEDS, realTime } from "./time-warp.js";
@@ -213,7 +213,6 @@ export function mountDebugPanel() {
     action("体力を満タン", "debug-stamina", () => addStamina(maxStamina() - (state.stamina || 0))),
     action("お金＋10万円", "debug-money", () => addMoney(100000)),
     action("経験値＋200", "debug-exp", () => { if (growthEnabled()) gainExp(200); }),
-    action("火種＋6", "debug-hidane", () => { if (growthEnabled()) { const g = ensureGrowth(); g.hidane.any = (g.hidane.any || 0) + 6; } }),
   ]);
   const message = el("div", { className: "dbg-note", role: "status", dataset: { test: "debug-message" } });
   const run = task => { try { task(); message.textContent = "反映しました"; status.textContent = stateText(); } catch (error) { message.textContent = error.message; } };

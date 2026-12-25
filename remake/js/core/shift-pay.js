@@ -32,7 +32,7 @@ const FLOOR_SHIFT_BASE = Object.freeze([8000, 10000, 18000, 21000, 24000]);
 export const FLOOR_COMMISSION_PERCENT = 10;
 export const floorShiftBasePay = (chapter = 1) => FLOOR_SHIFT_BASE[Math.min(chapter, FLOOR_SHIFT_BASE.length) - 1] ?? FLOOR_SHIFT_BASE[0];
 
-/** 歩合の率（%）。bonus＝心得の盤の「売り上手」（K28。SBD157）で足すポイント。 */
+/** 歩合の率（%）。bonus＝スキル「売り上手」（K28。SBD157）で足すポイント。 */
 export const floorCommissionPercent = (bonus = 0) => FLOOR_COMMISSION_PERCENT + Math.max(0, Number(bonus) || 0);
 
 export function shiftPayBreakdown({ base, commission, allowances }) {

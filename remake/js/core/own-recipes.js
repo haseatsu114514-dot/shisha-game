@@ -1,6 +1,6 @@
-// 自分で組んで、名前をつけた一杯（RCP01・2026-12-22 オーナー「自分で組みたい人の邪魔をしないか心配」→ #5265）。
+// 自分で組んで、名前をつけた一台（RCP01・2026-12-22 オーナー「自分で組みたい人の邪魔をしないか心配」→ #5265）。
 // 画面では「オリジナルレシピ」。サンプルレシピ（data/recipes.json）とは別に、書いた順で残す。
-// 銘柄と量（12g）をそのまま持つ。採点・発見・経験値には関わらない。件数は画面に出さない。DOM も state も読まない。
+// 銘柄と量（12g）をそのまま持つ。「魂の一台」に選んだ一件だけに印を残す。DOM も state も読まない。
 import { cleanOwnName, isOwnMix, OWN_RECIPE_MAX, sanitizeOwnRecipes } from "./recipe-book.js";
 
 export { cleanOwnName, OWN_NAME_MAX, OWN_RECIPE_MAX, sanitizeOwnRecipes } from "./recipe-book.js";
@@ -13,12 +13,27 @@ const sameLeaves = (a, b) => Object.keys(a).length === Object.keys(b).length && 
 export const ownRecipes = (s, flavors) => sanitizeOwnRecipes(s?.ownRecipes)
   .filter(entry => Object.keys(entry.mix).every(id => Object.hasOwn(flavors, id)));
 
-/** 同じ銘柄・同じ量の一杯。 */
+/** 選んだ「魂の一台」。まだ選んでいない時・今の版に無い葉を使う時は null。 */
+export const soulRecipe = (s, flavors) => ownRecipes(s, flavors).find(entry => entry.soul) || null;
+
+/** 自分の一台を一つだけ選ぶ。解除は null。見つからない ID では今の印を動かさない。 */
+export function setSoulRecipe(s, id) {
+  if (!Array.isArray(s?.ownRecipes)) return false;
+  const list = sanitizeOwnRecipes(s.ownRecipes);
+  const selected = list.find(entry => entry.id === id);
+  if (id !== null && !selected) return false;
+  for (const entry of list) delete entry.soul;
+  if (selected) selected.soul = true;
+  s.ownRecipes = list;
+  return true;
+}
+
+/** 同じ銘柄・同じ量の一台。 */
 export const ownRecipeOf = (s, mix, flavors) => ownRecipes(s, flavors).find(entry => sameMix(entry.mix, mix)) || null;
-/** 量は違っても、同じ葉だけで組んだ一杯（新しい方）。 */
+/** 量は違っても、同じ葉だけで組んだ一台（新しい方）。 */
 export const ownRecipeWithLeaves = (s, mix, flavors) => ownRecipes(s, flavors).reverse().find(entry => sameLeaves(entry.mix, mix)) || null;
 
-/** 名前をつけて残す（保存を変える）。同じ一杯がもうある・上限・葉や量が12gに合わない時は null。 */
+/** 名前をつけて残す（保存を変える）。同じ一台がもうある・上限・葉や量が12gに合わない時は null。 */
 export function addOwnRecipe(s, { name, mix, day = s?.day } = {}) {
   const label = cleanOwnName(name);
   if (!s || !label || !isOwnMix(mix)) return null;

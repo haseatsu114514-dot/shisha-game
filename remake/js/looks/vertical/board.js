@@ -43,9 +43,6 @@ function stepFrom(from, dir) {
 const whoName = (who) => (who === "sumi" ? "スミさん" : displayName(who, state));
 const STATUS_WORD = { unlocked: "灯してある", pending: "組み直しで灯した", sealed: "まだ灯せない", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
 
-/** 本編の盤が開いているか。 */
-export const boardOpen = () => !!boardControl();
-
 export function createBoardScene(frame) {
   const root = el("section.vb.eb-board.eb-main", { "aria-label": "心得の盤", role: "dialog", "aria-modal": "true", tabIndex: -1, dataset: { test: "vt-board" } });
   // 読めた画像だけ見せる。読み込み中と失敗時は画像の代わりに文字を残す。

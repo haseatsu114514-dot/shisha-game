@@ -1,6 +1,7 @@
 // 第3章の回復後に置く試作（#1654）。洞吹・スティーブから聞いたことを、mukaiの作業台で一度ずつ確かめる。
 // DOMを持たない進行判定。再生・制作・保存は ch3-trials.js が担う。
 import { chapterThreeScenes, chapterThreeProgress } from "./ch3-progress.js";
+import { practiceScore } from "../craft/practice-score.js";
 
 // after=この必須場面を読み終えてから。scope=full は調整なしの通し制作、care は提供後の調整2回だけ。
 export const CH3_TRIALS = Object.freeze([
@@ -49,7 +50,7 @@ export function trialResult(trial, cs, craftQuality = null) {
   if (!cs || cs.failed) return "failed";
   const care = (cs.careHistory || []).filter(Boolean).map(result => result.score);
   const score = trial.scope === "care" ? average(care)
-    : average([cs.holes?.score, cs.heat?.score, craftQuality]);
+    : practiceScore(cs, craftQuality, 0);
   return score >= TRIAL_GOOD_SCORE ? "good" : "rough";
 }
 

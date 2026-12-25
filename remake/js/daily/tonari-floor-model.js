@@ -19,6 +19,8 @@ import { FLOOR_EXTRAS, isExtraVenue } from "./floor-extras.js";
 export const FLOOR_TABLE_COUNT = TONARI_RULES.tableCount;
 /** 1刻みの実時間（ミリ秒）。画面の時計と検査で同じ値を使う。 */
 export const FLOOR_TICK_MS = 500;
+export const FLOOR_ENCORE_SECONDS = 5;
+const ENCORE_TICKS = FLOOR_ENCORE_SECONDS * 1000 / FLOOR_TICK_MS;
 
 // 既定（tonari）の長さ・係数。実際の営業中は state の店舗定義と章（floorVenueRules。序盤の tonari はゆるめる・#5048）を読む。
 const T = TONARI_RULES;
@@ -296,8 +298,8 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
 }
 
 /**
- * 営業に持ち込む心得の盤の効き目（保存できる値だけ）。floorMatch／floorTop＝能力のマスの恩恵（#4255）。
- * shuffleScale／commission／feverTables／floorRead＝店番のスキル（仕事が早い・売り上手・波に乗る・フロアを読む。SBD157）。
+ * 営業に持ち込む習得スキルと能力の効果（保存できる値だけ）。floorMatch／floorTop＝レベルによる能力補正（#4255）。
+ * shuffleScale／commission／feverTables・feverEncore／floorRead＝仕事が早い・売り上手・アンコール・フロアを読む。
  */
 function floorPerksOf(perks) {
   const scale = Number(perks?.shuffleScale);
@@ -306,8 +308,10 @@ function floorPerksOf(perks) {
     shuffleScale: scale > 0 && scale <= 1 ? scale : 1,
     commission: Math.max(0, Number(perks?.commission) || 0),
     feverTables: Math.max(0, Math.floor(Number(perks?.feverTables) || 0)),
+    ...(perks?.feverEncore === true ? { feverEncore: true } : {}),
     floorRead: perks?.floorRead === true,
     deliciousLie: perks?.deliciousLie === true,
+    ...(perks?.autoDeliciousLie === true ? { autoDeliciousLie: true } : {}),
   };
 }
 /** シャッフルにかかる刻み（店舗の長さ × 仕事が早い。最低1刻み）。 */
@@ -494,6 +498,15 @@ function settle(s, table, { by = "hajime", left = false } = {}) {
   return { mood, stage: stage.id, fans, total: billTotal(bill) };
 }
 
+// ◎3連続で一営業に一度。通常時は次の発動を待ち、発動中ならその回の末尾に無料の5秒を足す。
+function extendFever(s) {
+  s.feverEncore = "active";
+  s.feverSpan += ENCORE_TICKS;
+  s.feverLeft += ENCORE_TICKS;
+  // 再開時の残りも同じだけ伸ばし、すでに使った長さを変えない。
+  if (s.feverResume) s.feverResume += ENCORE_TICKS;
+}
+
 // 使った刻みの分だけ、終わった後の居心地に上乗せする。途中で切り上げたら、止めていた頼みも再開する。
 // 居心地の上乗せは、その回の長さ（feverSpan）に対する使用割合で効く（満タンの長い回でも、最後まで使えば満額）。
 function endFever(s, { resume = false } = {}) {
@@ -509,6 +522,7 @@ function endFever(s, { resume = false } = {}) {
   }
   s.feverResume = resume ? s.feverLeft : 0;
   s.feverSpanResume = resume ? span : 0; // 再開した時に、その回の長さと消費総量を引き継ぐ
+  if (!resume && s.feverEncore === "active") s.feverEncore = "used";
   s.feverSpan = 0;
   s.feverLeft = 0;
   if (!used) s.fevers -= 1;
@@ -547,8 +561,12 @@ function serve(s, table) {
   const v = venueOf(s);
   const r = rulesOf(s);
   const guest = guestAt(s, table);
-  const result = evaluateMix(table.mix, guest.order, guest, r, table.make.deliciousLie);
   const refill = table.refill;
+  // 同時に仕込んだ場合も、実際に出した順で最初の△・×を一度だけ助ける。おかわりは対象外。
+  const originalRating = s.floorPerks?.autoDeliciousLie && !refill ? rateMix(table.mix, guest.order) : null;
+  const introduced = canIntroduceMix(s, originalRating);
+  if (introduced) s.deliciousLieUsed = true;
+  const result = evaluateMix(table.mix, guest.order, guest, r, introduced || table.make.deliciousLie);
   const stay = refill ? r.top : STAY[guest.stay];
   // 注文を待たせた分だけ、最初の満足が下がる
   const grace = orderWait(s) / 3;
@@ -585,7 +603,13 @@ function serve(s, table) {
   if (result.grade === "best") gain(s, FEVER.best + FEVER.streakStep * Math.min(FEVER.streakCap, s.streak - 1));
   else if (result.grade === "good") gain(s, FEVER.good);
   else if (result.grade === "fair") gain(s, FEVER.fair);
-  note(s, { type: "serve", tableId: table.id, guestId: guest.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill, ...(fav ? { fav: true } : {}) });
+  note(s, { type: "serve", tableId: table.id, guestId: guest.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill,
+    ...(introduced ? { deliciousLie: true, originalRating } : {}), ...(fav ? { fav: true } : {}) });
+  if (s.floorPerks?.feverEncore && !s.feverEncore && s.streak === 3) {
+    if (s.feverLeft > 0) extendFever(s);
+    else s.feverEncore = "ready";
+    note(s, { type: "feverEncore", active: s.feverEncore === "active" });
+  }
 }
 
 function addDrink(s, table, why) {
@@ -604,11 +628,11 @@ function tickOnce(s) {
   if (s.shuffleAt && s.t === s.shuffleAt) note(s, { type: "shuffleDone" }); // 入れ替えが済んで、新しいミックスが並んだ
   const feverOn = s.feverLeft > 0;
   if (feverOn) {
-    // その回の総刻み数（feverSpan）に対して、消費するゲージ総量（cost × span/fever）も比例させる。
-    // 端数は累計で丸め、途中で止めても過剰に残らず、最後まで使えばその回の分をちょうど消費する。
+    // 通常分を従来の速さで使い、アンコールの延長中はゲージを使わない。
     const span = s.feverSpan > 0 ? s.feverSpan : r.fever; // 古い状態（feverSpan 無し）は1回分として扱う
-    const totalCost = FEVER.cost * span / r.fever;
-    const costAt = (ticks) => Math.ceil(totalCost * ticks / span);
+    const paidSpan = s.feverEncore === "active" ? span - ENCORE_TICKS : span;
+    const totalCost = FEVER.cost * paidSpan / r.fever;
+    const costAt = (ticks) => Math.ceil(totalCost * Math.min(ticks, paidSpan) / paidSpan);
     const used = span - s.feverLeft;
     s.fever -= costAt(used + 1) - costAt(used);
   }
@@ -786,7 +810,7 @@ export function floorAct(state, action) {
       Object.assign(table, { phase: "prep", waited: s.t - table.since, since: s.t, mix: action.mix, make: { left: time, total: time, active }, line: "" },
         refill ? {} : { bill: { charge: 0, shisha: 0, drink: 0, top: 0 }, drinks: guest.party });
       const rating = rateMix(action.mix, guest.order);
-      const introduced = action.deliciousLie === true && canIntroduceMix(s, rating);
+      const introduced = !s.floorPerks?.autoDeliciousLie && action.deliciousLie === true && canIntroduceMix(s, rating);
       if (introduced) {
         s.deliciousLieUsed = true;
         table.make.deliciousLie = true; // 仕込み中の一台だけに効かせる。おかわりには持ち越さない。
@@ -882,6 +906,7 @@ export function floorAct(state, action) {
         : s.fever >= FEVER.max ? r.fever * (FEVER.max / FEVER.cost) : r.fever;
       s.feverSpan = span;
       s.feverLeft = s.feverResume || span;
+      if (s.feverEncore === "ready") extendFever(s);
       s.fevers += 1;
       note(s, { type: "feverStart", tables: targets.map((x) => x.id) });
       break;
@@ -1117,9 +1142,9 @@ export const floorLastCall = T.lastCall;
 export const floorSlots = T.slots;
 export const floorVenueTableCount = (s) => rulesOf(s).tableCount;
 export const floorVenueSlots = (s) => rulesOf(s).slots;
-/** その営業のシャッフルにかかる刻み（店舗の長さに、心得の盤の「仕事が早い」を掛けたもの）。 */
+/** その営業のシャッフルにかかる刻み（店舗の長さに、スキル「仕事が早い」を掛けたもの）。 */
 export const floorVenueShuffleTime = (s) => shuffleTicksOf(s);
-/** その営業でフィーバーが広がる卓の数（店舗の数に、心得の盤の「波に乗る」を足したもの）。 */
+/** その営業でフィーバーが広がる卓の数（店舗の数に、スキル「波に乗る」を足したもの）。 */
 export const floorFeverTargets = (s) => feverTargetsOf(s);
 export const floorVenueFeverLength = (s) => rulesOf(s).fever;
 export const floorVenueLastCall = (s) => rulesOf(s).lastCall;

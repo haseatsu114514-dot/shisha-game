@@ -1,4 +1,4 @@
-// #3938: the chapter 2-5 completion cards (「第N章・完」) keep the chapter-clear level-up / hidane plate off
+// #3938: the chapter 2-5 completion cards (「第N章・完」) keep the chapter-clear level-up plate off
 // their text, growth radar and buttons, like the chapter 1 clear screen (#3945). Each case keeps the HUD
 // subscribed as in uninterrupted play and awards the real chapter-clear EXP; later notices must use the same space.
 import assert from "node:assert/strict";
@@ -51,7 +51,6 @@ async function openLastStep(page, chapter, level) {
     }
     s.stats = { technique: 60, sense: 60, guts: 60, charm: 60, insight: 60 };
     for (const who of people) s.flags[`_intro_${who}`] = true;
-    s.flags._hidane_stock_notice = true;
     Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
     g.setGrowthPreview(true);
     const board = g.ensureGrowth(), xp = g.totalExpFor(level) - 1;
@@ -60,7 +59,7 @@ async function openLastStep(page, chapter, level) {
     core.save();
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
     initHud({}); // as in uninterrupted play, the daily HUD is still subscribed to level-ups
-    const before = { xp, white: board.hidane.any, red: board.hidane.body };
+    const before = { xp };
     if (chapter === 2) void (await import("./js/chapters/ch2-tournament.js")).runChapterTwoTournament();
     else if (chapter === 3) void (await import("./js/chapters/ch3-aftermath.js")).runChapterThreeAftermath();
     else if (chapter === 4) void (await import("./js/chapters/ch4.js")).resumeChapterFour();
@@ -106,13 +105,12 @@ const VIEWS = [
   ["740", { viewport: { width: 740, height: 320 }, hasTouch: true, isMobile: true }, 20, true],
   ["pc-reduce", { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" }, 20, false],
 ];
-// The plate combines all levels gained, including the extra white and red fires at Lv.20.
+// Lv.15・19の獲得経験値補正を含む。実際に上がった全レベルの能力・技の合計を検査する。
 function expectedReward(chapter, short) {
-  const to = (short === 20 ? { 2: 22, 3: 22, 4: 23, 5: 23 } : { 2: 18, 3: 19, 4: 19, 5: 20 })[chapter];
-  const red = to >= 20 ? 1 : 0;
-  const white = (to - (short - 1)) * 2 + red;
-  const label = `LEVEL UP Lv.${to}　火種 ＋${white}${red ? "　紅火 ＋1" : ""}`;
-  return { to, white, red, label, fires: red ? [`×${white}`, "×1"] : [`×${white}`] };
+  const to = (short === 20 ? { 2: 21, 3: 22, 4: 22, 5: 22 } : { 2: 18, 3: 18, 4: 19, 5: 19 })[chapter];
+  const stats = (to - short + 1 - 2) * 2;
+  const label = stats ? `能力${stats}項目上昇　技2つ習得` : "双煙リングを習得　空模様を習得";
+  return { to, label: `LEVEL UP Lv.${to}　${label}`, xp: Math.round(CLEAR_EXP[chapter] * 1.025) };
 }
 
 await suite("chapter-clear-levelup-3938", async check => {
@@ -135,32 +133,31 @@ await suite("chapter-clear-levelup-3938", async check => {
       const level = page.locator(`.lvup.show[data-kind="level"][data-from="${short - 1}"][data-to="${reward.to}"]`);
       await level.waitFor();
       assert.equal(await level.getAttribute("aria-label"), reward.label);
-      assert.deepEqual(await level.locator(".lvup-fire b").allTextContents(), reward.fires);
+      assert.equal(await level.locator(".lvup-fire").count(), 0);
+      assert.equal(await card.locator(dt("level-chart")).count(), 1);
       await unobscured(level);
       if (options.reducedMotion === "reduce") {
         assert.equal(await level.evaluate(n => n.classList.contains("still") && getComputedStyle(n).animationName === "none"), true);
       }
-      // Check the chapter-scaled 600 EXP (these saves log no breadth) and every level’s hidane.
+      // Check chapter EXP, its growth bonus and a zero balance for every old currency.
       const after = await page.evaluate(async chapter => {
         const { state } = await import("./js/core/state.js");
         return { phase: state.phase, level: state.growth.level, cleared: state.growth.cleared.includes(chapter),
           xp: state.growth.xp, white: state.growth.hidane.any, red: state.growth.hidane.body };
       }, chapter);
-      assert.deepEqual(after, { phase: "cleared", level: reward.to, cleared: true, xp: before.xp + CLEAR_EXP[chapter],
-        white: before.white + reward.white, red: before.red + reward.red });
+      assert.deepEqual(after, { phase: "cleared", level: reward.to, cleared: true, xp: before.xp + reward.xp,
+        white: 0, red: 0 });
       if (later) {
-        // A later notification uses the same space even if all four kinds wrap, or the plate says why there is none.
+        // 旧通知が届いても火種は表示しない。その次の技の習得も同じ枠に収まる。
         await page.evaluate(async () => (await import("./js/daily/levelup.js")).showHidaneGift({
           label: "大会で優勝", parts: ["any", "body", "sense", "wisdom"].map(kind => ({ kind, n: 2 })),
         }));
-        const gift = page.locator('.lvup.show[data-kind="gift"]'); await gift.waitFor();
-        assert.equal(await gift.locator(".lvup-fire").count(), 4);
-        await unobscured(gift);
         await page.evaluate(async () => (await import("./js/daily/levelup.js")).showLevelUp({
           from: 88, to: 90, milestone: true, capped: true,
         }));
         const cap = page.locator('.lvup.show[data-to="90"]'); await cap.waitFor();
-        assert.equal(await cap.locator(".lvup-none").textContent(), "火種は受け取り済み");
+        assert.equal(await cap.locator(".lvup-none").textContent(), "能力2項目上昇　技1つ習得");
+        assert.equal(await page.locator('.lvup[data-kind="gift"], .lvup-fire').count(), 0);
         await unobscured(cap);
         // Only the plate's own light and particles (direct children of #fx) are hidden here; the growth board
         // opened over this card from MENU (or chapter 5's Kannon-do) keeps the light in its own layer.

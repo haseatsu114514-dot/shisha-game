@@ -1,6 +1,6 @@
 // 斧投げBarの10投の三段階（#3779・daily/axe-bar-tiers.js と core/play-tiers.js）:
 // 段＝部門（初級 レク・中級 アマ・上級 プロ）。クリアはその部門の10投で、初級は B・中級と上級は A ランク以上だけ。
-// 3投練習・中断・対戦・レッスンは数えない。閉じた段は開かない・上級の火種は一度だけ・旧保存の取り込み（play-tiers.js の LEGACY.axe）。
+// 3投練習・中断・対戦・レッスンは数えない。閉じた段は開かない・上級の経験値は一度だけ・旧保存の取り込み（play-tiers.js の LEGACY.axe）。
 import assert from "node:assert/strict";
 const storage = new Map();
 globalThis.localStorage = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) };
@@ -76,25 +76,25 @@ assert.equal(axeTierClear(null), null);
   assert.deepEqual(tally(league("am", 35)), [], "中級の B では上級は開かない");
   assert.deepEqual(tally(league("am", A_LINE)), ["normal"]);
   assert.deepEqual(T.openTiers(s, "axe"), ["easy", "normal", "hard"]);
-  assert.equal(T.tierLine(s, "axe"), "初級✓ 中級✓ 上級— · 上級クリアで火種1");
+  assert.equal(T.tierLine(s, "axe"), "初級✓ 中級✓ 上級— · 上級初クリアで経験値");
 }
 
-// 上級（プロの10投で A 以上）を初めてクリアしたら火種1つ。もう一度クリアしても、保存／読込でも二度は渡さない
+// 上級（プロの10投で A 以上）を初めてクリアしたら120 EXP。もう一度クリアしても、保存／読込でも二度は渡さない
 {
   const s = core.newState();
   core.setState(s);
   const g = growth.ensureGrowth();
-  const start = g.earned;
+  const start = g.xp;
   T.recordTierClear(s, "axe", axeTierClear(league("am", A_LINE)));
-  assert.equal(g.earned, start, "中級では火種は出ない");
+  assert.equal(g.xp, start, "中級では上級の経験値は出ない");
   assert.equal(axeTierClear(league("pro", B_LINE)), null);
   assert.deepEqual(T.recordTierClear(s, "axe", axeTierClear(league("pro", A_LINE))), ["hard"]);
-  assert.equal(g.earned - start, 1);
+  assert.equal(g.xp - start, 120);
   assert(g.rewards["axe-hard"]);
-  assert.match(T.tierUnlockNote("axe", ["hard"]), /斧投げの上級をクリア！ 火種が1つ届く/);
+  assert.equal(T.tierUnlockNote("axe", ["hard"]), "斧投げの上級をクリア！");
   assert.deepEqual(T.recordTierClear(s, "axe", axeTierClear(league("pro", 64))), []);
   core.save(); core.load(); growth.settleGrowth();
-  assert.equal(core.state.growth.earned - start, 1, "二度は渡さない");
+  assert.equal(core.state.growth.xp - start, 120, "二度は渡さない");
 }
 
 // 旧保存の取り込み（core/play-tiers.js の LEGACY.axe）: Bar の10投（records.league）の自己ベスト・前回のうち、
@@ -126,7 +126,7 @@ assert.deepEqual(axeTierBests({ plays: 1, best: entry(null, 60), last: entry(nul
   const g = growth.newGrowth();
   assert(!growth.claimPlayRewards(g, s).some(row => row.label === "斧投げで Aランク"), "3投練習の A では渡さない");
   s.flags._axe_bar_records.league = { plays: 1, best: entry("am", A_LINE) };
-  assert(growth.claimPlayRewards(g, s).some(row => row.label === "斧投げで Aランク"), "10投の A で渡す");
+  assert(growth.claimPlayRewards(g, s).some(row => row.label === "斧投げで Aランク" && row.xp === 60), "10投の A で渡す");
   const old = withRecords({ classic: { plays: 3, best: entry(null, 70, 100) } });
   assert(growth.claimPlayRewards(growth.newGrowth(), old).some(row => row.label === "斧投げで Aランク"), "旧保存の10投の記録は数える");
 }

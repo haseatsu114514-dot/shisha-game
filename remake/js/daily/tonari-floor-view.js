@@ -18,7 +18,7 @@ import { sideSlot, releaseSideSlot } from "../core/side-area.js";
 import {
   createFloorNight, floorTick, floorAct, floorTap, floorOrderTarget, floorHint, floorResult, floorUrgency, floorWaitLeft,
   floorStayLeft, floorCoalLeft, floorTendDue, floorMaking, floorHand, floorShuffleLeft, floorTimeLeft, floorStage, floorBill, floorFeverReady,
-  mixName, mixNameParts, mixFlavorParts, mixFullName, floorOutlook, floorPlan, floorFeverMax, floorFeverCost, floorFeverLength, FLOOR_TICK_MS,
+  mixName, mixNameParts, mixFlavorParts, mixFullName, floorOutlook, floorPlan, floorFeverMax, floorFeverCost, floorFeverLength, FLOOR_TICK_MS, FLOOR_ENCORE_SECONDS,
   floorCallLine, floorDusk, createFloorTutorial, floorTutorialCue, floorVenueShuffleTime,
 } from "./tonari-floor-model.js";
 import {
@@ -184,7 +184,7 @@ export function runTonariFloor({
   const shishaArt = artUrl(props?.shisha);
   const daytime = !night;
   let state = tutorial ? createFloorTutorial({ chapter, daytime }) : openNight();
-  // シャッフルにかかる刻み（店舗の長さ。心得の盤の「仕事が早い」で短くなる。SBD157）
+  // シャッフルにかかる刻み（店舗の長さ。スキル「仕事が早い」で短くなる。SBD157）
   const venueShuffle = floorVenueShuffleTime(state);
   const plan = floorPlan(state);
   // 客の絵は、どこでも「丸の中の顔」（全身は描かない）。本編の人物は顔アイコン
@@ -572,6 +572,7 @@ export function runTonariFloor({
           case "shuffle": SE.whoosh(); log(`ミックスを入れ替える（${seconds(e.ticks)}秒かかる）`); break;
           case "shuffleDone": SE.select(); log("新しいミックスが並んだ", "good"); break;
           case "serve": {
+            if (e.deliciousLie) showBanner("おいしい嘘", `${e.tableId}卓　味の紹介で気分に合う一台に！`);
             const [text, kind, mark] = POP[e.grade] || POP.good;
             // 流れ: ◎を続けて出すと、言葉が「2連続！」「3連続！」に変わり、音が一段ずつ上がる
             const chained = e.grade === "best" && e.streak >= 2;
@@ -613,6 +614,12 @@ export function runTonariFloor({
             if (e.line) say(e.tableId, e.line, e.fans > 1 ? "good" : "");
             break;
           case "feverReady": SE.jingle(); log("フィーバーが使えます", "good"); break;
+          case "feverEncore": {
+            const text = `${e.active ? "" : "次の"}フィーバー＋${FLOOR_ENCORE_SECONDS}秒`;
+            showBanner("◎3連続！ アンコール", text);
+            log(`アンコール！ ${text}`, "good");
+            break;
+          }
           case "feverStart": SE.just(); SE.whoosh(); flashNow("fever"); break;
           case "feverEnd": endFever(); break;
           default: break;

@@ -1,4 +1,5 @@
 /** SPEC 8.2: offline Chapter 1 tournament sampler. Run with `node remake/tools/balance/measure.mjs --board --n 200 --seed 1`.
+ * `--levels 1,9,20` runs the live automatic builds with the same loadout, mastery and seeds.
  * `--votes sakurai` scores the same plays with the trial Sakurai-style votes (SKR04); `--aim attack` makes the player aim
  * the serve and each adjustment at the attack band (same input error), so overshooting costs points as in the game.
  * `--chapter 2` plays the same operation model in the Chapter 2 prefectural final (supplied strawberry and mint)
@@ -33,6 +34,8 @@ const option = (name, fallback) => {
 };
 const samples = option('--n', 1000);
 const textOption = (name, fallback) => { const index = process.argv.indexOf(name); return index < 0 ? fallback : process.argv[index + 1]; };
+const levels = textOption('--levels', '').split(',').filter(Boolean).map(Number);
+assert(levels.every(n => Number.isInteger(n) && n >= 1 && n <= 99) && !(levels.length && boardMode));
 const voteStyle = textOption('--votes', 'classic');
 const aim = textOption('--aim', 'center');
 assert(['classic', 'sakurai'].includes(voteStyle), '--votes must be classic or sakurai');
@@ -85,6 +88,9 @@ const keys = ['technique','sense','guts','charm','insight'];
 const profiles = { C1:[1,1,1,1,1], C2:[3,3,2,2,3], C3:[5,5,1,1,4], C4:[5,5,2,1,5], C3cap4:[4,4,1,1,4] };
 const growth = await import('../../js/core/growth.js');
 const board = await import('../../js/core/growth-board.js');
+const { growthRules } = await import('../../js/core/growth-mode.js');
+const { growthCritical, SKILL_TUNING, settleGrowthPhase } = await import('../../js/core/growth-effects.js');
+if (boardMode) growthRules.mode = 'board';
 const steam = await import('../../js/craft/steam.js');
 const { steamDodgeSeconds } = await import('../../js/craft/steam-time.js');
 const { drawRivalForm } = await import('../../js/chapters/tournament-ballot.js');
@@ -94,6 +100,7 @@ const mixImpression = await import('../../js/craft/mix-impression.js');
 const ch2Votes = await import('../../js/chapters/ch2-tournament-state.js');
 const ch3Votes = await import('../../js/chapters/ch3-tournament-state.js');
 const ch4State = await import('../../js/chapters/ch4-tournament-state.js');
+const { naruTastingCategory } = await import('../../js/craft/naru-tasting.js');
 const ch5Votes = chapter===5 ? await import('../../js/chapters/ch5-progress.js') : null;
 const { formatForChapter, careRounds, bowlCapacity, lastBallot } = await import('../../js/craft/tournament-format.js');
 // 途中投票を使う旧保存は従来の12g・調整2回。第5章の単体12gは独自の規定。
@@ -103,6 +110,14 @@ const { WATER, evaluateWater } = await import('../../js/craft/water.js');
 // Central Chapter 1 model before tournament/clear/breadth rewards: about Lv.9, 16 fire.
 // These are deterministic examples of legal allocations, not an optimized build search.
 const boardBuilds = {};
+for (const level of levels) {
+  const s = stateModule.setState({ cycle: 1, chapter, flags: {}, affinity: {}, owned: [] });
+  const g = growth.ensureGrowth(s);
+  g.level = level;
+  g.xp = g.settledXp = growth.totalExpFor(level);
+  boardBuilds['Lv'+level] = structuredClone(growth.ensureGrowth(s));
+  profiles['Lv'+level] = profiles.C1;
+}
 if (boardMode) {
   growth.setGrowthPreview(true);
   for (const [id, focus, targets] of [['D0',null,[]],['DB','body',['K03']],['DS','sense',['K06']],['DW','wisdom',['K01']],['DM',null,['K06','K01']]]) {
@@ -170,7 +185,7 @@ export const hasSkill = (scenario, id) => scenario.skills?.includes(id) === true
 function setup(profile, build = null) {
   const playStats=Object.fromEntries(keys.map((k,i)=>[k,profile[i]*10]));
   const state=stateModule.setState({cycle:1,chapter,day:14,stats:{...playStats},flags:{_last_night:'sleep_early'},owned:['silicone_bowl','lotos_hagal','flat_charcoal'],goods:[],stamina:100,flavorMastery:{},rehearsal:null});
-  if(build) state.growth=structuredClone(build);
+  if(build && !levels.length) state.growth=structuredClone(build);
   // 第2章も第1章と同じ練習量（課題の葉 Lv.2・ミント Lv.1）とし、章の差は相手と課題の葉だけにする。
   const task={ 1:'lemon', 2:'afsahr_strawberry', 3:'chocolate', 4:'peach', 5:'double_apple' }[chapter];
   if (chapter===4) state.flags._ch4_strategy='peach';
@@ -182,8 +197,10 @@ function setup(profile, build = null) {
   mastery.gainFlavorExperience(state,mix,2,DB.flavorById);
   assert.equal(mastery.masteryLevel(state,task,DB.flavorById),2);
   if(chapter!==5) assert.equal(mastery.masteryLevel(state,'mint',DB.flavorById),1);
+  if (levels.length) state.growth = structuredClone(build); // 固定の熟練度で、試合中の差だけを比べる
   return {mode:'tournament',chapter,condition:condition.STAMINA_CONDITIONS.green,
     ...(chapter<=4?{tastingVersion:1}:{}),
+    levelFinal: levels.length > 0 && chapter >= 4,
     ...(format?{tournamentFormat:{...format}}:{}),
     ...(chapter===5?{craftVersion:'sakurai',orderFlavorIds:['double_apple'],water:WATER.neutral}:{}),
     equip:{bowl:'silicone_bowl',hms:'lotos_hagal',charcoal:'flat_charcoal'},
@@ -205,7 +222,8 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
   const rounds=careRounds(cs);
   if (rankBalance) {
     cs.rankSteps = ['setup','mix','holes','heat','steam','pull',...Array.from({length:rounds},(_,i)=>'care'+(i+1))];
-    cs.rankBoardNodes = boardBuilds[id]?.nodes.length || 0;
+    if (levels.length) cs.rankLevel = boardBuilds[id].level;
+    else cs.rankBoardNodes = boardBuilds[id]?.nodes.length || 0;
   }
   // 本編で水入れがある第1〜4章は、通常の勝率計測でも水位と吸い心地を採点する。
   // 水位の誤差は別の乱数列にして、他の操作の誤差を変えない。
@@ -230,6 +248,11 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     return heat.evaluateCoalTiming(tj+justSeconds/2+error,tj,justSeconds);
   });
   cs.heat=heatResult(timings);
+  if (levels.length) {
+    const criticals = timings.filter(t => growthCritical(stateModule.state, t.errorSeconds, justSeconds)).length;
+    cs.heat.score = Math.min(100, cs.heat.score + Math.min(criticals * SKILL_TUNING.critical, SKILL_TUNING.criticalCap));
+    settleGrowthPhase(stateModule.state, cs, "heat", cs.heat, cs.heat.just > 0);
+  }
   if (rankBalance) cs.heat.timings = timings;
   const radius=steam.steamHeartRadius(cs.condition.focus);
   const spawn=0.46*(1+0.25*statsModule.tier01('insight'))*cs.condition.focus;
@@ -239,7 +262,8 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     const distance=clamp(cfg.nearMissMean+cfg.nearMissSigma*normal(rng),0,12);
     if(present && heart.heartTouchesBullet({x:distance,y:-1,w:1,h:2},0,0,radius)) hits++;
   }
-  cs.steam={seconds:360,min:6,hits,score:clamp(100-hits*steam.STEAM_TUNING.hitPenalty,0,100),temp:conditions.temperatureAfterSteam(cs,360,cs.steamVariation)};
+  cs.steam={seconds:360,min:6,hits,score:steam.steamScoreFor(cs,hits),temp:conditions.temperatureAfterSteam(cs,360,cs.steamVariation)};
+  if (levels.length) settleGrowthPhase(stateModule.state, cs, "steam", cs.steam, hits === 0);
   if (rankBalance) cs.steam.unhitFraction = clamp(1 - hits * steam.STEAM_TUNING.invulnerable / steamDodgeSeconds(cs, 360), 0, 1);
   const finishThermal=round=>{
     const residual=cfg.temperatureSigma*normal(rng);
@@ -260,6 +284,8 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     if(range){result.attack=attackBand.inAttackRange(temp,range);if(result.attack)result.score=Math.max(result.score,attackBand.attackScore(pulls,safe));}
     // ジャストの頻度はこのモデルでは推定しない。ringOn の提供時だけ煙の輪を1回記録する。
     if (id === "ringOn" && round === 0) result.smokeRings = 1;
+    // 終点温度のモデルには個々の吸い出し時刻がない。吸い出し後の会心や煙の輪は加算しない。
+    if (levels.length) settleGrowthPhase(stateModule.state, cs, round ? "care"+round : "pull", result);
     const impression=mixImpression.captureImpression(cs,result);
     if(impression) result.impression=impression;
     return result;
@@ -285,7 +311,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     cs.careHistory=[finishThermal(1),finishThermal(2)];
     score.finalize(cs);
     const { CH5_AUDIENCE, CH5_FIRST_CUP_VOTES, chapterFiveSecondCupVotes }=ch5Votes;
-    const second=chapterFiveSecondCupVotes(cs.total);
+    const second=chapterFiveSecondCupVotes(cs.total, cs.failed, true, levels.length ? ch5Votes.CH5_LEVEL_VOTE_VERSION : false, naruTastingCategory(cs));
     const hajime={id:'hajime',points:CH5_FIRST_CUP_VOTES.hajime+second};
     const machine={id:'machine',points:CH5_FIRST_CUP_VOTES.machine+CH5_AUDIENCE-second};
     const won=hajime.points>machine.points;
@@ -380,7 +406,7 @@ if (process.argv.includes('--calibrate-poor')) {
   }
 } else {
   const profile=textOption('--profile', '');
-  const available=boardMode?Object.keys(boardBuilds):process.argv.includes('--star')?['C2','C3']:['C1','C2','C3','C4','C3cap4'];
+  const available=(levels.length || boardMode)?Object.keys(boardBuilds):process.argv.includes('--star')?['C2','C3']:['C1','C2','C3','C4','C3cap4'];
   assert(!profile || available.includes(profile), 'unknown profile: '+profile);
   const selected=profile?[profile]:available;
   const all=[];
@@ -408,7 +434,7 @@ if (process.argv.includes('--calibrate-poor')) {
       ...(chapter===5?{ties:rows.filter(row=>row.tied).length,scoreSha256:sha(rows.map(row=>row.total))}:{}),
       sha256:sha(rows),repeatSha256:sha(again)});
   }
-  console.log(JSON.stringify({tierMode:mode,seedStart,samples,chapter,...(assistLevel?{assistLevel}:{}),ranking:chapter>1?`ch${chapter}-votes`:voteStyle==='sakurai'?`ch1-votes-sakurai-v3/aim-${aim}`:'ch1-votes-v2',model:boardMode
+  console.log(JSON.stringify({tierMode:mode,seedStart,samples,chapter,...(assistLevel?{assistLevel}:{}),ranking:chapter>1?`ch${chapter}-votes`:voteStyle==='sakurai'?`ch1-votes-sakurai-v3/aim-${aim}`:'ch1-votes-v2',model:levels.length ? "automatic level skills, fixed mastery, simulated inputs, no manual refresh or pull timing bonus" : boardMode
     ? 'gaussian-input-approximation; legal Lv9/16-fire examples; excludes manual refresh, replacement coal, fatigue and skill input decisions; not integrated acceptance'
     : 'gaussian-input-approximation; legacy-stats-only; no growth-board acceptance',
     ...(boardMode?{builds:Object.fromEntries(Object.entries(boardBuilds).map(([id,g])=>[id,{nodes:g.nodes,remaining:growth.hidaneTotal(g)}]))}:{}),

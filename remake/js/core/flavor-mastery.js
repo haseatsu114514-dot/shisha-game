@@ -1,6 +1,6 @@
 // 味の系統ごとの熟練度。ミントとクールミントなどは経験を共有する。
-// growth.jsが有効な時の倍率を登録する。状態のロードから盤やUIへ依存を逆流させない。
-export const masteryHooks = { multiplier: () => 1 };
+// growth.js が熟練度の倍率と配合の技を登録する。状態のロードから育成やUIへ依存を逆流させない。
+export const masteryHooks = { multiplier: () => 1, blend: () => null };
 export const MASTERY_THRESHOLDS = [0, 6, 18, 36, 60];
 // その★で新しく分かる葉の情報（★1は買ったばかり。札の中身は craft/flavor-knowledge.js・2026-12-04 FMI01〜03）
 export const MASTERY_UNLOCKS = Object.freeze({
@@ -34,21 +34,33 @@ export function masteryLabel(s, id, flavors = {}) {
   const level = masteryLevel(s, id, flavors);
   return `熟練度 ${"★".repeat(level)}${"☆".repeat(5 - level)}${level === 5 ? " MAX" : ""}`;
 }
-export function gainFlavorExperience(s, mix, budget, flavors = {}, { growth = true } = {}) {
+export function gainFlavorExperience(s, mix, budget, flavors = {}, { growth = true, story = false } = {}) {
   const valid = Object.entries(mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0);
   const total = valid.reduce((sum, [, g]) => sum + g, 0);
   if (!total || !Number.isFinite(budget) || budget <= 0) return [];
   if (growth) budget *= masteryHooks.multiplier(s);
-  const families = {};
-  for (const [id, g] of valid) { const f = flavorFamily(id, flavors); families[f] = (families[f] || 0) + g; }
+  // 同系統の銘柄をまとめ、全ての判定に加算前の★を使う。今回★3・★5になった味は次の一台から。
+  const families = new Map();
+  for (const [id, grams] of valid) {
+    const family = flavorFamily(id, flavors);
+    families.set(family, (families.get(family) || 0) + grams);
+  }
+  const parts = Array.from(families, ([id, grams]) => ({ id, grams, before: masteryLevel(s, id), xp: masteryXp(s, id) }));
+  const skills = growth && !story ? masteryHooks.blend(s) : null;
+  const note = skills?.note && parts.some(part => part.before >= 3);
+  // ★5の取り分の半分までを残りの葉に配合比で分ける。受け取りは元の取り分まで。
+  // 1gの葉が総取りせず、同系統の分割や並び順でも結果を変えない。
+  const mastered = skills?.inherit ? parts.reduce((sum, part) => sum + (part.before === 5 ? part.grams : 0), 0) : 0;
+  const learning = total - mastered;
+  const transfer = learning > 0 ? Math.min(1, mastered / 2 / learning) : 0;
   s.flavorMastery ||= {};
-  return Object.entries(families).map(([id, g]) => {
-    const before = masteryLevel(s, id, flavors);
-    const xp = masteryXp(s, id, flavors);
-    s.flavorMastery[id] = Math.min(MASTERY_MAX_XP, Math.round((xp + budget * g / total) * 1000) / 1000);
+  return parts.map(({ id, grams, before, xp }) => {
+    const share = xp === MASTERY_MAX_XP ? 0 : budget * grams / total * (1 + transfer);
+    const gain = note && before === 1 ? share * 1.5 : share;
+    s.flavorMastery[id] = Math.min(MASTERY_MAX_XP, Math.round((xp + gain) * 1000) / 1000);
     // 配分、心得の倍率、上限を反映した実際の加算分。通知では再計算しない。
     const delta = Math.round((s.flavorMastery[id] - xp) * 1000) / 1000;
-    return { id, before, level: masteryLevel(s, id, flavors), delta };
+    return { id, before, level: masteryLevel(s, id), delta };
   });
 }
 export const BATTLE_MASTERY_PER_GRAM = 0.2;
@@ -78,17 +90,17 @@ export function learnFlavorStory(s, dialogue, flavors = {}, options = {}) {
   const lesson = dialogue?.metadata?.flavor_lesson;
   const key = dialogue?.dialogue_id;
   if (!key || !lesson || s.flavorLessons?.includes(key)) return [];
+  const grant = mix => gainFlavorExperience(s, mix, 12, flavors, { ...options, story: true });
   // 旧セーブの補完では当時の配合を使い、今の会話で味が変わった場合は台本の配合を使う。
   const former = FOURTH_FLAVOR_LESSONS[key]?.filter(([, mix]) => Object.keys(mix).every(id => Object.hasOwn(lesson, id)));
   if (former?.length) {
     const received = s.flavorLessons || [];
-    const gains = former.filter(([id]) => !received.includes(id))
-      .flatMap(([, mix]) => gainFlavorExperience(s, mix, 12, flavors, options));
+    const gains = former.filter(([id]) => !received.includes(id)).flatMap(([, mix]) => grant(mix));
     (s.flavorLessons ||= []).push(key);
     return gains;
   }
   (s.flavorLessons ||= []).push(key);
-  return gainFlavorExperience(s, lesson, 12, flavors, options);
+  return grant(lesson);
 }
 // ゲーム内の調整値。使い慣れた葉ほど予測と仕上げが安定する（葉の情報も熟練度で分かっていく・craft/flavor-knowledge.js）。
 // 配合の重さで平均するため、熟練した葉を少量足しても一杯全体の効果にはならない。

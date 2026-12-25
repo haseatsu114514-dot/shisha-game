@@ -1,3 +1,4 @@
+import "./legacy-board.mjs";
 // 心得の盤のデータと規則（SPEC 第2版 2.2〜2.6・2.9・1.9・3.1）。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

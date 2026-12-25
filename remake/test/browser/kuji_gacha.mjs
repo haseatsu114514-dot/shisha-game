@@ -233,8 +233,8 @@ await suite("kuji-gacha", async check => {
       if (limited) assert.equal(await catalog.count(), 0);
       else {
         const note = await catalog.innerText();
-        for (const word of ["初回", "火種", "経験値"]) assert(note.includes(word), `${grade}: ${note}`);
-        assert.doesNotMatch(note, /受け取り済み/);
+        for (const word of ["初回", "基本経験値", "40"]) assert(note.includes(word), `${grade}: ${note}`);
+        assert.doesNotMatch(note, /受け取り済み|火種/);
       }
       await tap(page, "sheet-kuji-lineup-close");
       assert.deepEqual(await status(), [xp, hidane, ramune], `${grade}: 詳細を開いただけでは受け取らない`);
@@ -258,8 +258,8 @@ await suite("kuji-gacha", async check => {
         assert.equal(await page.locator(".kuji-card .kuji-first-b").count(), first ? 1 : 0, grade);
         if (first) {
           const reward = await cards.first().locator(".kuji-first-b").innerText();
-          assert.match(reward, /経験値\s*\+20/);
-          assert.match(reward, /火種\s*\+1/);
+          assert.match(reward, /経験値\s*\+40/);
+          assert.doesNotMatch(reward, /火種/);
         }
         if (multi) {
           const lime = page.locator(".kuji-card.rank-C");
@@ -267,7 +267,7 @@ await suite("kuji-gacha", async check => {
           assert.doesNotMatch(await lime.innerText(), /ラムネ/);
           await page.locator(".kj-done").tap();
         } else await tap(page, "kuji-close");
-        assert.deepEqual(await status(), [xp + (limited ? 0 : 20), hidane + (limited ? 0 : 1), ramune], grade);
+        assert.deepEqual(await status(), [xp + (limited ? 0 : 40), hidane, ramune], grade);
         if (first) {
           await tap(page, draw + "-lineup-B");
           assert.match(await catalog.innerText(), /受け取り済み/);

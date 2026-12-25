@@ -12,6 +12,7 @@
 // 工程ごとの画面は looks/vertical/craft/<工程>.js に分け、下の登録表（VIEWS）から呼ぶ。登録の無い工程（まだ縦にしていない工程）では
 //   live-stage.js が本編の要素を縦に配置する。
 import { SE } from "../../core/audio.js";
+import { SKILL_TUNING } from "../../core/growth-effects.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { lineQuiet } from "../../core/loading-prefetch.js";
 import { el } from "../../core/util.js";
@@ -60,6 +61,15 @@ import { timerView } from "./craft/timer.js";
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
 const VIEWS = [waterView, mixView, packView, holesView, coalCountView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
+
+function momentumNote(cs, step) {
+  const { growthPhaseBonus: bonus, growthNextBonus: next } = cs?.[step] ?? {};
+  if (cs?.failed || !Number.isFinite(next) || !(bonus > 0 || next > 0)) return "";
+  const boost = value => value >= SKILL_TUNING.chainedMomentum ? "大きく上昇" : "少し上昇";
+  const gained = bonus > 0 ? `評価が${boost(bonus)}` : "";
+  const forecast = next > 0 ? `次の工程${gained ? "も" : "の評価が"}${boost(next)}` : "";
+  return ["継ぎ火", gained, forecast].filter(Boolean).join("　");
+}
 
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
@@ -448,9 +458,17 @@ export function createCraftScene(frame) {
     const { report, summary, title, mark, button: next, disabled, precision } = card;
     const lines = report ? [report.note, precision].filter(Boolean)
       : card.brief ? [...card.brief] : summary.length ? summary.filter(Boolean) : card.lines.map(line => typeof line === "string" ? line : textOf(line)).filter(Boolean).slice(0, 3);
+    const cs = sessionAtBench(bench);
+    const momentum = momentumNote(cs, panel.dataset.step);
+    if (momentum) lines.push(momentum);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
-      const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
-      if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+      const aroma = cs && bowlAromaBonus(cs);
+      if (aroma >= .05) {
+        const delicate = equipSpecOf(cs.equip.bowl)?.aroma === "delicate";
+        lines.push(delicate
+          ? `低めの温度で葉の香りが${aroma >= 2 ? "大きく" : "少し"}開いた`
+          : `最初の調整まで香りが${aroma >= 2 ? "しっかり" : "少し"}残った`);
+      }
     }
     const evaluation = mark?.mark || "";
     setFlag(result, "hidden", false);
@@ -459,9 +477,8 @@ export function createCraftScene(frame) {
     if (shownResult?.card !== card) {
       thermo.sync(view?.thermo?.(bench) || null); // 調整の道のり（調整前 → 今）を温度計に描く
       result.querySelector(".vtc-serve")?.remove();
-      const cs = servingArt && sessionAtBench(bench);
       // 失敗時にも pullDone が立つ。調整中や失敗の結果には完成演出を重ねない。
-      if (cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
+      if (servingArt && cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
         result.prepend(servingScene(cs, servingArt, title === "提供"));
       }
       const served = !!result.querySelector(".vtc-serve");
@@ -471,7 +488,7 @@ export function createCraftScene(frame) {
     }
     shownResult = { card, title, evaluation, next, disabled, lines };
     setData(result, "step", panel.dataset.step || "");
-    result.toggleAttribute("data-failed", !!sessionAtBench(bench)?.failed);
+    result.toggleAttribute("data-failed", !!cs?.failed);
     const scored = !!report;
     if (scored) {
       result.dataset.report = panel.dataset.step;
@@ -490,7 +507,7 @@ export function createCraftScene(frame) {
     resultMark.hidden = scored || !mark;
     resultMark.dataset.tone = mark?.tone || "";
     if (mark) resultMark.setAttribute("aria-label", mark.label || ""); else resultMark.removeAttribute("aria-label");
-    resultLines.replaceChildren(...lines.map((text) => el(report && text === precision ? "p.vtc-precision" : "p", { text })));
+    resultLines.replaceChildren(...lines.map((text) => el((report && text === precision) || text === momentum ? "p.vtc-precision" : "p", { text })));
     resultNext.textContent = next || "次へ";
     resultNext.disabled = disabled;
     fitResult();

@@ -187,9 +187,17 @@ const max = { ...rank, level: 5, hearts: { from: [100, 100, 100, 100, 65], to: f
 globalThis.matchMedia = () => ({ matches: true });
 const maxCard = playAffinityCard(host, max);
 assert.equal(readBand(maxCard).title, "AFFINITY MAX!!");
-assert.equal(readBand(maxCard).label, "好感度 ♥5");
+assert.equal(maxCard.dataset.skill, "M-W3");
+assert.equal(readBand(maxCard).label, "配合の勘を習得");
+assert.equal(maxCard.attributes.get("aria-label"), `${max.name} 配合の勘を習得 好感度 ♥5`);
 assert.deepEqual(bells, ["rank", "rank"], "動きを減らしても段階の音が鳴る");
 maxCard.finish("vt-ink-end");
+const sumi = affinityNoticeModel({ id: "sumi", level: 5, levelUp: true, prevPts: 65, pts: 66 });
+const sumiCard = playAffinityCard(host, sumi);
+assert.equal(readBand(sumiCard).title, "AFFINITY MAX!!");
+assert.equal(sumiCard.dataset.skill, undefined);
+assert.equal(readBand(sumiCard).label, "好感度 ♥5");
+sumiCard.finish("vt-ink-end");
 const smallCard = playAffinityCard(host, { ...ordinary, bell: true });
 smallCard.finish("vt-ink-end");
 assert.deepEqual(bells, ["rank", "rank", "single"]);

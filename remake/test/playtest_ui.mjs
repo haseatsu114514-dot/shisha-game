@@ -31,14 +31,12 @@ try {
   await page.evaluate(() => { T.stats.addStamina(-60); T.stats.addStamina(20); });
   value = await levels(); assert.equal(value.hud, "30%"); assert.equal(value.cards, 0);
   assert.equal(value.cards, 0); assert.equal(value.hudHealth, "yellow");
-  // 最大体力が伸びるとゲージの割合が下がる。旧しくみ（?growth=0）は根性の段、心得の盤（通常プレイの既定・SBD97）は体力のマス
-  const board = await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled());
-  await page.evaluate(async (board) => {
-    if (!board) { T.core.state.stats.guts = 20; T.stats.gainStat("guts", 1); return; }
-    const g = (await import("./js/core/growth.js")).ensureGrowth(); g.nodes.push("B1"); // 最大体力 ＋10（100→110。近くの帯×2・SBD111。基準は SBD160 で4→5）
-    (await import("./js/core/bus.js")).emit("hud");
-  }, board);
-  const grownHud = "27%"; // 盤（30/110。SBD160 で体力のマスが＋10）も旧しくみも27%
+  // Lv.4で最大体力だけが12増え、現在の体力は30のまま。保存をまたいでも同じ割合になる。
+  await page.evaluate(async () => {
+    const growth = await import("./js/core/growth.js");
+    growth.gainExp(growth.totalExpFor(4), { silent: true });
+  });
+  const grownHud = "27%"; // 30 / 112
   value = await levels(); assert.equal(value.hud, grownHud); assert.equal(value.cards, 0);
   await page.evaluate(() => { T.core.save(); T.core.newGame(); });
   assert.equal((await levels()).cards, 0, "New game kept the old recovery notice");
@@ -47,7 +45,7 @@ try {
   await page.evaluate(() => T.ui.bannersIdle());
   await page.evaluate(() => {
     T.core.state.stats.guts = 10; T.core.state.stamina = 10;
-    if (T.core.state.growth) T.core.state.growth.nodes = []; // 盤の体力のマスも外して最大体力100に戻す
+    delete T.core.state.growth; // Lv.1の最大体力100に戻す
     for (let i = 0; i < 3; i++) T.ui.banner(`通知 ${i}`);
     T.stats.addStamina(50); T.stats.addStamina(-40);
   });

@@ -117,12 +117,11 @@ const toast = text => notices.push(text), SE = new Proxy({}, {get: () => () => {
 const skinSetDescription = p => p.desc;
 const createKujiAudio = () => SE; // 購入検査ではくじ専用の play・stop も無音にする
 const kujiBallUrl = () => ''; // 当たる物の一覧の賞の玉の絵（GCH22）も対象外
-const HIDANE_NAME = {body: '紅火'};
 function settleGrowth() {
   settlements++;
   const box = state.kuji.g1000;
-  const claimed = box?.emptyDay === state.day ? [{grade:'g1000', parts:[{kind:'body', n:1}]}] : [];
-  return {claimed}; // 火種を決める処理は growth_levelup.mjs で実物を検査する
+  const claimed = box?.emptyDay === state.day ? [{grade:'g1000', xp:60, parts:[]}] : [];
+  return {claimed}; // 初回の経験値を決める処理は growth_levelup.mjs で実物を検査する
 }
 const growthSkill = () => false, SKILL_TUNING = {kujiLuck:.2}; // 心得の盤のスキル「くじ運」（K26）は灯していない扱い。効き目は growth_unique_skills.mjs が見る
 ${strip(await read("../js/daily/kuji-luck.js"))}
@@ -140,7 +139,7 @@ const imgFileUrl = rel => "img/" + rel;
 ${strip(await read("../js/looks/vertical/tool-art.js"))}
 ${strip(await read("../js/looks/vertical/hose-preview.js"))}
 // 初回特典は実際の受取判定を使う。上限・レベルアップと周回の検査は growth_levelup.mjs。
-const MAX_LEVEL = 99, BOARD_TOTAL = 222, growthEnabled = () => true;
+const MAX_LEVEL = 99, BOARD_TOTAL = 222, growthEnabled = () => true, levelTrial = () => false, levelSystem = () => true;
 const ensureGrowth = () => state.growth ||= { level:1, xp:0, earned:0, hidane:{any:0}, rewards:{} };
 function gainExp(n) { state.growth.xp += n; return n; }
 ${growthFn("giveColored")}
@@ -470,7 +469,7 @@ try {
   assert.equal(last.state.owned.filter(id=>id==='nightside_premier_hagal').length,0, "旧ラストワン装備は新箱では出ない");
   assert.equal(last.flavorGrants,1); assert.equal(last.saves,1); assert.equal(last.settlements,1);
   await run("K.finish()");
-  assert.match((await run("K.snapshot()")).notices.join(" "), /(?<!火種 )紅火 \+1/);
+  assert.match((await run("K.snapshot()")).notices.join(" "), /経験値 \+60/);
   const loaded = await run("K.load()");
   assert.deepEqual(loaded.state,last.state,"real SAVE/LOAD preserves charged ticket and both prizes");
   await run("K.forceOld()");
@@ -697,10 +696,11 @@ try {
       assert(!ownsSkin(bought.state, tip.id), "機材とB賞の葉だけではマウスピースは増えない");
       assert(!cards.some(text => text.includes(tip.name)));
     }
-    assert.equal(cards.filter(t => t.includes("火種 +1") && t.includes("経験値 +20")).length, count === 10 ? 1 : 0);
+    assert.equal(cards.filter(t => t.includes("経験値 +40")).length, count === 10 ? 1 : 0);
+    assert.doesNotMatch(cards.join(" "), /火種|紅火/);
     if (count === 10) {
-      assert.equal(bought.state.growth.hidane.any, 1, "B賞3つでも火種は1つ");
-      assert.equal(bought.state.growth.xp, 20);
+      assert.equal(bought.state.growth.hidane.any, 0);
+      assert.equal(bought.state.growth.xp, 40, "B賞3つでも経験値は一度だけ");
     }
     await run("K.finishBatch()");
     const finished = await run("K.snapshot()");
@@ -717,7 +717,7 @@ try {
   assert.equal(lastBatch.saves, 1);
   const batchCards = await run("K.batchResults()");
   assert.equal(batchCards.length, 4, "last-one appears beside three tickets");
-  assert.match(batchCards.at(-1), /(?<!火種 )紅火 \+1/);
+  assert.match(batchCards.at(-1), /経験値 \+60/);
   console.log("PASS 5/10 batch charge, immediate saves, last-one result and load");
   // v9: 値段を記録済みの旧箱も、未開封なら価格・内訳を一緒に更新。引きかけなら当時の券と景品のまま。
   {
@@ -1034,7 +1034,8 @@ try {
     const cards = await run("K.batch('g1000',6); K.batchResults()");
     assert.match(cards[0], /A賞.*夜藤セット/);
     assert.match(cards[1], /A賞.*80beatハガル/);
-    assert.match(cards[2], /B賞.*火種 \+1.*経験値 \+20/);
+    assert.match(cards[2], /B賞.*経験値 \+40/);
+    assert.doesNotMatch(cards[2], /火種/);
     assert.match(cards[3], /C賞.*苺ミルク.*炭\+3/);
     assert.match(cards[5], /A賞.*白桃ソーダセット.*炭\+6/);
     await run("K.finishBatch(); picked.delete('g1000')");

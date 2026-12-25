@@ -33,7 +33,7 @@ function smokeByTemp(t, b, { x, y, color, danger }) {
 // 煙の輪（本編 craft/fx.js の RING と同じ: 口元から右へ吹いた縦長の輪）
 const SMOKE_RING = { radius: .03, size: .012, squash: [.55, 1], grow: .03, drift: .085, rise: .05, life: 1.7 };
 
-export function portraitBreath(temp, bands, { x, y, color, last, danger, fullPlume = false, leafWear = 0 }) {
+export function portraitBreath(temp, bands, { x, y, color, last, danger, fullPlume = false, leafWear = 0, rings = 0, critical = false }) {
   const { quality, nice, heat, breaths: raw } = smokeByTemp(temp, bands, { x, y, color, danger });
   // 本編のはじめは横向き（煙は顔の前へ出る）。縦の絵は正面向きなので、口元から少し右下へ吐き、顔の外へ出てから昇らせる（目元にかけない）。
   // 横への広がりは、いい煙ほど細くまとめ、熱すぎる煙は荒れたまま散らす
@@ -61,7 +61,13 @@ export function portraitBreath(temp, bands, { x, y, color, last, danger, fullPlu
       spread: lerp(stream.spread, 0.49, strength),
     };
   });
-  if (last && quality === "best") breaths.push(...ringBreath({ ...SMOKE_RING, x: x + .035, y: y - .012, colors: [smokeTint(color, .08)], delay: 1.9 }));
+  // 吸い出しのジャスト。口元を出た白い輪を、少し遅れて金の輪が追いかける。
+  if (fullPlume && rings) {
+    const ring = { ...SMOKE_RING, x: x + .07, y: y - .025, drift: .28, rise: .09, grow: .046 };
+    const gold = [smokeTint("#ffb335", .7)];
+    breaths.push(...ringBreath({ ...ring, radius: .07, size: .018, delay: .06, colors: critical ? gold : [smokeTint(color, .08)] }));
+    if (rings === 2) breaths.push(...ringBreath({ ...ring, radius: .055, size: .015, delay: .43, colors: critical ? [smokeTint(color, .08)] : gold }));
+  } else if (last && quality === "best") breaths.push(...ringBreath({ ...SMOKE_RING, x: x + .035, y: y - .012, colors: [smokeTint(color, .08)], delay: 1.9 }));
   return { quality, nice, heat, strength, breaths };
 }
 
