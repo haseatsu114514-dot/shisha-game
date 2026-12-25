@@ -14,12 +14,14 @@ body { width: 1200px; height: 630px; overflow: hidden; position: relative; isola
 .rivals span::before { content: ""; position: absolute; inset: 0 -60px; transform: skewX(7deg); background: var(--wall) var(--at, center) / cover; opacity: .55; }
 .rivals img { position: absolute; width: var(--w); top: var(--y); left: var(--x); transform: skewX(7deg) translateX(-50%); }
 .rivals::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#2d126059, #2d1260b8 34%, #1a0d2cd0 66%, #1a0d2c99); }
-/* 右：プレイ画面（炭焼き・吸い出し・勝利）。 */
-.play { position: absolute; inset: 0 0 0 560px; overflow: hidden; clip-path: polygon(77px 0, 100% 0, 100% 100%, 0 100%); }
-.play img { position: absolute; width: var(--w, 268px); top: var(--y); left: var(--x); rotate: 7deg; border-radius: 20px; border: 5px solid #fffef9; box-shadow: 0 0 0 4px #1a0d2c, -14px 14px 0 #1a0d2c99; }
-.edge { position: absolute; left: 592px; top: -10px; width: 11px; height: 650px; background: #ffe477; transform: skewX(-7deg); }
+/* 右：プレイ画面（葉選び・炭焼き・穴あけ／吸い出し・勝利）を薄く敷き、手前の一台を目立たせる。 */
+.play { position: absolute; inset: -6px -60px -6px 588px; border-left: 11px solid #ffe477; display: grid; grid-template: repeat(6, 1fr) / 1fr 1.08fr; gap: 6px; transform: skewX(-7deg); background: #ffe47788; }
+.play i { position: relative; overflow: hidden; background: #1a0d2c; grid-row: span 2; }
+.play i.tall { grid-row: span 4; }
+.play i::before { content: ""; position: absolute; inset: 0 -50px; transform: skewX(7deg); background: var(--shot) var(--x) var(--y) / var(--w) auto no-repeat; }
+.play::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 210px 400px at 47% 50%, #c9a6ff66, transparent), linear-gradient(#3a167a8c, #3a167a8c); }
 .smoke { position: absolute; filter: brightness(1.5) contrast(1.1); }
-.rig { position: absolute; height: 600px; aspect-ratio: .632; left: 530px; top: 20px; filter: drop-shadow(-4px -3px white) drop-shadow(4px 3px white) drop-shadow(9px 9px #1a0d2c); }
+.rig { position: absolute; height: 600px; aspect-ratio: .632; left: 678px; top: 20px; filter: drop-shadow(-4px -3px white) drop-shadow(4px 3px white) drop-shadow(9px 9px #1a0d2c); }
 .rig img { position: absolute; width: 100%; left: 0; top: 0; }
 .rig img + img { height: 28.29%; width: auto; left: 50%; top: 10.72%; transform: translate(-50%, -50%); }
 .rig img:last-child { height: 23.76%; translate: 0 -9.63%; }
@@ -35,12 +37,13 @@ body { width: 1200px; height: 630px; overflow: hidden; position: relative; isola
   <span style="--wall:url(../../remake/img/ui/character_intros/graphic/bg_minto.webp);--at:10% 0;--w:500px;--x:50%;--y:-14px"><img src="../../remake/img/ui/character_intros/graphic/minto.webp"></span>
 </div>
 <div class="play">
-  <img src="screen-coal.webp" style="--w:290px;--x:52px;--y:-118px">
-  <img src="screen-pull.webp" style="--x:234px;--y:22px">
-  <img src="screen-win.webp" style="--w:262px;--x:368px;--y:40px">
+  <i style="--shot:url(screen-mix.webp);--w:318px;--x:26px;--y:-412px"></i>
+  <i class="tall" style="--shot:url(screen-pull.webp);--w:330px;--x:70px;--y:-52px"></i>
+  <i style="--shot:url(screen-coal.webp);--w:330px;--x:6px;--y:-476px"></i>
+  <i style="--shot:url(screen-poke.webp);--w:330px;--x:-12px;--y:-100px"></i>
+  <i style="--shot:url(screen-win.webp);--w:250px;--x:128px;--y:-300px"></i>
 </div>
-<i class="edge"></i>
-<img class="smoke" src="../../remake/img/ui/making/smoke_thick.webp" style="width:560px;left:470px;top:-130px;opacity:.7">
+<img class="smoke" src="../../remake/img/ui/making/smoke_thick.webp" style="width:640px;left:580px;top:-150px;opacity:.75">
 <div class="rig"><img src="../../remake/img/ui/served/served_pro.webp"><img src="../../remake/img/ui/served/hagal_80beat-deep.webp"><img src="../../remake/img/ui/served/tanukish_lid.webp"></div>
 <img class="logo" src="../../remake/img/ui/versus/logo.svg">
 <p class="what"><b>シーシャ対戦ゲーム</b></p>
