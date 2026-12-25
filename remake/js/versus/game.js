@@ -7,6 +7,7 @@ import { initSideArea } from "../core/side-area.js";
 import { installRotateGuard } from "../core/rotate-guard.js";
 import { unlockAudio } from "../core/audio.js";
 import { setActive } from "../looks/vertical.js";
+import "../looks/vertical/scenes.js"; // 必ず使う。作業台と同じ1本に入れ、初戦の前の往復を減らす。
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { voteBroadcast } from "./vote.js";
