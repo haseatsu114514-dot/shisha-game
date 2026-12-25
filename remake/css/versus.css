@@ -1416,8 +1416,8 @@ html, body { overscroll-behavior: none; }
 @keyframes sv-stamp { from { scale: 1.45; opacity: .4; } 65% { scale: .95; } }
 @keyframes sv-pulse { to { translate: 22%; } }
 @keyframes sv-appear { from { translate: 0 -3cqw; opacity: 0; } }
-/* 裏の作業台だけ隠す。結果画面から開いたおまけの会話パッドは手前で使う。 */
-.versus:has(#versus:not([hidden])) :is(.vt-shell, #viewport):not(.vs-story *) { visibility: hidden; }
+/* 選択・結果などを出している間は、裏の作業台を隠す。 */
+.versus:has(#versus:not([hidden])) :is(.vt-shell, #viewport) { visibility: hidden; }
 
 #versus .sv-title:focus-visible { outline: none; }
 /* 画面全体で始める操作と、表示領域の調整を分ける。 */

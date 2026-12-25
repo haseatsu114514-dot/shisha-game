@@ -467,7 +467,6 @@ function result(rival, match, prev, saved, game, still) {
   const help = !won && assistLevel(progress);
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === FINAL.id;
-  const bonus = clear && game.prepareChristmas();
   // 最後の結果だけ、ボタンの下の線が尽きたらおまけへ。見返した直後は改めて8秒取る。
   const bar = clear && el("i.sv-bonus-time", { "aria-hidden": "true" });
   let countdown;
@@ -488,15 +487,9 @@ function result(rival, match, prev, saved, game, still) {
     if (document.hidden) countdown.pause();
     else if (countdown.playState === "paused") countdown.play();
   }
-  async function proceed() {
-    if (screen.inert) return;
-    screen.inert = true;
+  function proceed() {
     document.removeEventListener("visibilitychange", visibility);
     countdown?.cancel();
-    if (bonus) {
-      try { await bonus(); }
-      catch (error) { console.warn("クリスマスのおまけを表示できませんでした", error); }
-    }
     choose(clear);
   }
   const fill = xp => Math.min(1, xp / 800);

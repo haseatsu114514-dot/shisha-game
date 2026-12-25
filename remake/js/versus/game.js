@@ -23,7 +23,7 @@ import { showVersusJudges } from "../craft/judge-guide.js";
 
 export { bgm };
 export const showJudges = rival => showVersusJudges(judgePanel(rival));
-export { prepareIntro, prepareChristmas } from "./story.js";
+export { prepareIntro } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
 export async function init() {

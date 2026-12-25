@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- 水煙VSをXなどに貼ったときの画像（1200×630）。ゲーム内の絵だけで組む。
+     リポジトリのルートを配信し、この画面をそのまま撮って remake/img/ui/versus/og.jpg に書き出す。
+     Xは左下にページ名を重ねるので、左下の角に文字を置かない。 -->
+<html lang="ja"><meta charset="utf-8"><title>水煙VS 共有画像</title>
+<style>
+@font-face { font-family: Title; src: url(../../remake/fonts/NotoSansJP-Bold.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: #fffef9; font: 900 40px/1.2 Title, sans-serif;
+  background: radial-gradient(#ffffff1c 1.6px, transparent 2px) 0 0 / 9px 9px, linear-gradient(118deg, #211236 30%, #54219c 78%, #7a35dc); }
+.rivals { position: absolute; inset: 0 0 0 500px; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 10px; transform: skewX(-7deg); transform-origin: bottom; background: #211236; border-left: 12px solid #ffe477; }
+.rivals span { position: relative; overflow: hidden; background: radial-gradient(#36156742 1.6px, transparent 2px) 0 0 / 9px 9px, var(--c); }
+.rivals img { position: absolute; width: var(--w, 640px); top: var(--y, -8px); left: var(--x); transform: skewX(7deg) translateX(-50%); }
+.smoke { position: absolute; filter: brightness(1.5) contrast(1.1); }
+.rig { position: absolute; height: 600px; aspect-ratio: .632; left: 672px; top: 22px;
+  filter: drop-shadow(-4px -3px white) drop-shadow(4px 3px white) drop-shadow(9px 9px #32115d); }
+.rig img { position: absolute; width: 100%; left: 0; top: 0; }
+.rig img + img { height: 28.29%; width: auto; left: 50%; top: 10.72%; transform: translate(-50%, -50%); }
+.rig img:last-child { height: 23.76%; translate: 0 -9.63%; }
+.logo { position: absolute; left: 20px; top: 42px; width: 536px; filter: drop-shadow(0 8px 0 #12081f); }
+.what { position: absolute; left: 40px; top: 372px; padding: 12px 24px 14px; color: #211236; background: #ffe477; font-size: 49px; transform: skewX(-9deg); white-space: nowrap; box-shadow: 8px 8px #12081f; }
+.what b { display: block; transform: skewX(9deg); }
+.how { position: absolute; left: 42px; top: 478px; font-size: 29px; text-shadow: 0 3px #12081f; white-space: nowrap; }
+</style>
+<div class="rivals">
+  <span style="--c:#ffbc14;--x:32%"><img src="../../remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_smile.webp"></span>
+  <span style="--c:#ff5799;--x:66%;--y:-62px;--w:600px"><img src="../../remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_normal.webp"></span>
+  <span style="--c:#e52f41;--x:31%"><img src="../../remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_serious.webp"></span>
+  <span style="--c:#29c999;--x:73%"><img src="../../remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_wink.webp"></span>
+</div>
+<img class="smoke" src="../../remake/img/ui/making/smoke_thick.webp" style="width:900px;left:430px;top:-190px">
+<img class="smoke" src="../../remake/img/ui/making/smoke_thick.webp" style="width:760px;left:520px;top:-60px;scale:-1 1;opacity:.8">
+<div class="rig"><img src="../../remake/img/ui/served/served_pro.webp"><img src="../../remake/img/ui/served/hagal_80beat-deep.webp"><img src="../../remake/img/ui/served/tanukish_lid.webp"></div>
+<img class="logo" src="../../remake/img/ui/versus/logo.svg">
+<p class="what"><b>シーシャ対戦ゲーム</b></p>
+<p class="how">一台を作って、4人の店主と勝負！</p>
