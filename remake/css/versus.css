@@ -826,7 +826,7 @@ html, body { overscroll-behavior: none; }
   .sv-select header, .sv-roster, .sv-judge-panel, .sv-final-hint, .is-final-judges { grid-column: 1 / -1; }
   .sv-select header { height: 100%; margin-bottom: 0; }
   .sv-select h1 { font-size: 5.8cqw; }
-  .sv-rival[aria-pressed="true"]::before { font-size: 11px; padding-inline: .36em .62em; }
+  .sv-rival[aria-pressed="true"]::before { font-size: 12px; padding-inline: .36em .62em; }
   .sv-select .sv-hint, .sv-final-judges, .sv-select .sv-pad { display: contents; }
   .sv-pad .vt-dpad, .sv-player span, .sv-judges-title { display: none; }
   .sv-pad .sv-player { position: absolute; top: 5px; left: 56%; width: 16cqw; }
@@ -842,8 +842,7 @@ html, body { overscroll-behavior: none; }
   .sv-final b { font-size: 13px; }
 }
 @container versus (width < 315px) {
-  .sv-judge-chip:not(.is-owner) .sv-judge-pref { font-size: 11px; letter-spacing: -.07em; }
-  .sv-label small { font-size: 10px; }
+  .sv-label small { font-size: 12px; letter-spacing: -.04em; }
   .sv-label b { padding-inline: .4em; }
 }
 @container versus (width < 285px) and (height < 461px) {
@@ -851,7 +850,7 @@ html, body { overscroll-behavior: none; }
   .sv-judge-tag { padding-inline: .27em; }
   .sv-stakes .sv-reward { grid-template-columns: 1fr; background: #211236; padding-left: 1.25cqw; }
   .sv-stakes .sv-box { display: none; }
-  .sv-reward > span:nth-child(2) { font-size: 11px; }
+  .sv-reward > span:nth-child(2) { font-size: 12px; }
   .sv-label small { display: none; }
   .sv-select h1 { font-size: 5.25cqw; }
 }
