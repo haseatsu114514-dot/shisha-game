@@ -1003,12 +1003,14 @@
   35% { stroke: #fffdf4; stroke-width: 4.4; }
 }
 
-/* 作りパート中に審査員の好みを一時停止つきで開くボタン。工程バーのすぐ下に置き、右上のランク・温度計と被らない。 */
+/* 作りパート中に審査員の好みを一時停止つきで開くボタン。工程バーのすぐ下に置き、右上のランク・温度計と被らない。
+   --peek-base は、工程バーに重ねて出る相手の一言（.vs-foe-say）の下端。 */
 .vt-shell > .sv-judges-peek {
+  --peek-base: calc(max(var(--u), env(safe-area-inset-top, 0px)) + max(41px, 4.6 * var(--u)));
   position: absolute;
   z-index: 9;
   left: max(var(--u), env(safe-area-inset-left, 0px));
-  top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 4.05 * var(--u));
+  top: var(--peek-base);
   display: inline-flex;
   align-items: center;
   gap: calc(.42 * var(--u));
@@ -1056,13 +1058,11 @@
 .vt-shell:has(.vtc > .vtc-count:not([hidden])) > .sv-judges-peek {
   display: none;
 }
-/* 詰め方・穴あけは工程バーが少し高いので下端を合わせる。 */
-.vt-shell:has(.vtc:is([data-step="pack"], [data-step="holes"])) > .sv-judges-peek {
-  top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + max(26px, 3.6 * var(--u)) + .55 * var(--u));
-}
-/* 吸い出しは左の「葉の持ち」の上に収める。 */
+/* 詰め方・穴あけは同じ場所に吸い感の目盛りがあるので、その下へ下げる。 */
+.vt-shell:has(.vtc:is([data-step="pack"], [data-step="holes"])) > .sv-judges-peek { top: calc(var(--peek-base) + 64px); }
+/* 吸い出しは左の「葉の持ち」と口数の下。 */
 .vt-shell:has(.vtc[data-step="pull"]) > .sv-judges-peek {
-  top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 3.85 * var(--u));
+  top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 8.2 * var(--u) + max(62px, 8.5 * var(--u)) + 4px);
   height: max(27px, calc(2.9 * var(--u)));
 }
 /* 雑念回避は上部を状態バーが使うため、操作切替と「？」の間の同じ段に並べる。 */
@@ -1090,38 +1090,16 @@
     --low: calc(1 * var(--u));
   }
 }
-/* 短い画面の蒸らし時間（左に早見列）と穴あけ（左に吸い感）では工程バーの右隣へ退避。 */
+/* 短い画面。蒸らし時間は左が早見列、右上が相手の札で空きが無いので出さない。穴あけは下げた吸い感の目盛りに合わせる。 */
 @container vtshell (height < 540px) {
-  .vt-shell:has(.vtc[data-step="timer"]) > .sv-judges-peek {
-    top: max(var(--u), env(safe-area-inset-top, 0px));
-    left: calc(max(var(--u), env(safe-area-inset-left, 0px)) + max(144px, 19 * var(--u)) + .8 * var(--u));
-    height: calc(3.4 * var(--u));
-  }
+  .vt-shell:has(.vtc[data-step="timer"]) > .sv-judges-peek { display: none; }
 }
 @container vtshell (aspect-ratio > .69) {
-  .vt-shell:has(.vtc[data-step="holes"]) > .sv-judges-peek {
-    top: max(var(--u), env(safe-area-inset-top, 0px));
-    left: calc(max(var(--u), env(safe-area-inset-left, 0px)) + min(calc(19 * var(--u)), 44%) + .8 * var(--u));
-    height: max(26px, calc(3.6 * var(--u)));
-  }
+  .vt-shell:has(.vtc[data-step="holes"]) > .sv-judges-peek { top: calc(var(--peek-base) + max(26px, 3.6 * var(--u)) + var(--u) + 64px); }
 }
 
 /* 本文の書体に無い飾りは端末の書体で描く。書体の指定が残ると、無い字を探して全部入り（約720KB）を読みに行く。 */
 .vtc .vtc-cta::before, .vtc .vtc-cta::after, .dodge-slash .slash-lock { font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
-
-/* 吸い感の狙い（looks/vertical/craft/draw-wants.js）。目盛りの三つの区間に、その吸い感が好きな審査員を人の印で並べる。
-   店主びいきの常連は薄くし、票を取りに行ける相手と見分ける。 */
-.vtc-wants { display: inline-flex; justify-content: center; gap: 1px; }
-.vtc-wants i {
-  width: 10px; height: 12px; background: #ffe48f;
-  --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Ccircle cx='5' cy='3.2' r='2.7'/%3E%3Cpath d='M.4 12c0-3.400 2-5.200 4.600-5.200s4.600 1.800 4.600 5.200z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--person) center / contain no-repeat; mask: var(--person) center / contain no-repeat;
-}
-.vtc-wants i[data-seat="loyal"] { background: #a99cc0; }
-.vtc > .draw-feel-gauge:has(.vtc-want-row) { grid-template: "title value" auto "track track" 25px "wants wants" 14px / auto 1fr; padding-bottom: 4px; }
-.vtc-want-row { grid-area: wants; display: grid; grid-template-columns: repeat(3, 1fr); }
-.vtc-suction-row:has(> .vtc-wants > i) > .vtc-suction-name { translate: 0 -.42em; }
-.vtc-suction-row > .vtc-wants { position: absolute; right: .38em; top: calc(50% + .3em); }
 
 /* 作業中の相手（versus/opponent.js）。工程の並びと制作ランクの間は、どの工程でも空いている。
    一言は工程の並びにだけ重ね、作っている絵・ゲージ・温度計は隠さない。 */
@@ -1144,6 +1122,12 @@
   display: grid; align-content: center; padding: .28em 1em .32em .6em; color: #22152f; background: #fffaf0;
   font: 700 max(12px, 1.32 * var(--u))/1.38 var(--font); text-wrap: balance;
   border-left: calc(.3 * var(--u)) solid var(--foe); clip-path: polygon(0 0, 95% 0, 95% 34%, 100% 50%, 95% 66%, 95% 100%, 0 100%);
+}
+/* 背の低い画面は横も狭い。札を少し右へ寄せ、一言を2行に収める。配合の間は内訳が画面の上端から始まるので札を出さない。 */
+@container vtshell (max-height: 535px) {
+  .vtc[data-step="mix"] .vs-foe-seat { display: none; }
+  .vs-foe-seat { left: calc(20.7 * var(--u)); width: calc(5.8 * var(--u)); }
+  .vs-foe-say { width: calc(20.4 * var(--u)); padding-inline: .3em .75em; letter-spacing: -.05em; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .vs-foe-card { animation: vs-foe-breathe 3.6s ease-in-out infinite; }

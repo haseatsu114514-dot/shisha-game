@@ -17,7 +17,7 @@ import { rigModelName } from "./rig-model.js";
 import { waterReflections } from "./water-reflections.js";
 import { bottleLiquid, spillStream } from "./water-tilt.js";
 import { waterBottle } from "./water-bottle.js";
-import { wantMarks } from "./draw-wants.js";
+import { drawWantsOf, wantMarks } from "./draw-wants.js";
 import { speech } from "./tutorial.js";
 
 const ART = imgFileUrl("ui/vertical-craft/");
@@ -111,13 +111,14 @@ export const waterView = {
     const spillStatus = el("span.vtc-water-loss", { hidden: true, "aria-hidden": "true" });
     // 吸い感の目盛り。読み上げは絵の aria-label（吸い感　〇〇）が受け持つ
     const outTag = el("small.vtc-suction-out", { hidden: true });
+    const wants = drawWantsOf(cs);
     const scale = el("div.vtc-suction", { "aria-hidden": "true", dataset: { test: "vt-water-suction", zone: "short", out: "" } }, [
       el("b.vtc-suction-title", { text: "吸い感" }),
       el("div.vtc-suction-scale", [
         el("div.vtc-suction-bands", [
           ...SCALE_BANDS.map(([band, name], i) => el("div.vtc-suction-row", { dataset: { band } }, [
             el("i.vtc-suction-seg", { dataset: { band } }), el("span.vtc-suction-name", { dataset: { band }, text: name }),
-            cs?.drawWants && wantMarks(cs.drawWants[2 - i]),
+            wants && wantMarks(wants[2 - i]),
           ])),
           el("i.vtc-suction-now"),
         ]),
@@ -349,7 +350,8 @@ export const waterView = {
     return {
       pic, ctrl,
       spots: { bottle, waterStart: [bottle, scale], suction: scale, band: [bottle, scale], hold: [drain, pour], ok },
-      coach: bench => (direct ? direct.reading.coach : bench.querySelector(".water-coach")?.textContent) || "黄色い点線の間で、狙った吸い感になったら離せ",
+      coach: bench => (direct ? direct.reading.coach : bench.querySelector(".water-coach")?.textContent) 
+        || (wants ? "人の印は、その吸い感が好きな審査員だ。狙って離せ" : "黄色い点線の間で、狙った吸い感になったら離せ"),
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
         const sourceChanged = panel !== livePanel || !liveStep?.isConnected;
