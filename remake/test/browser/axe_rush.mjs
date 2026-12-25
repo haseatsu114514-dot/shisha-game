@@ -10,8 +10,8 @@ const handle = page => page.locator('[data-test="axe-pull-handle"]');
 // 本編の立ち絵（896×1200）での顔の中心。ポーズによって頭の位置が違う。
 const faces = {
   player: { ready: ['serious', 472, 196], cheer: ['excited', 488, 196], surprise: ['surprise', 472, 196], watch: ['normal', 472, 196] },
-  hiyori: { watch: ['axe_normal', 500, 294], cheer: ['axe_laugh', 500, 294], surprise: ['surprise', 508, 294], windup: ['axe_shout', 454, 286] },
-  maki: { watch: ['normal', 468, 164], cheer: ['smile', 468, 164], surprise: ['surprise', 468, 164], windup: ['excited', 468, 164] },
+  hiyori: { watch: ['axe_normal', 500, 294], cheer: ['axe_laugh', 500, 294], surprise: ['surprise', 508, 294], windup: ['ready', 454, 286] },
+  maki: { watch: ['normal', 468, 164], cheer: ['smile', 468, 164], surprise: ['surprise', 468, 164], windup: ['ready', 428, 164] },
   adam: { watch: ['intense', 428, 172] },
 };
 
@@ -43,13 +43,15 @@ async function assertPose(field, character, pose, selector) {
     return { src: img.currentSrc, overflow: getComputedStyle(frame).overflow,
       visible: cx > 0 && cx < innerWidth && cy > 0 && cy < innerHeight,
       width: box.width, height: box.height, x: (cx - box.x) / box.width, y: (cy - box.y) / box.height };
-  }, [character === 'maki' ? 896 - x : x, y]);
-  assert(new URL(info.src).pathname.endsWith(`/chr_${player ? 'hajime' : character}_${face}.webp`), info.src);
+  }, [character === 'maki' && pose !== 'windup' ? 896 - x : x, y]);
+  // 相手選びの構えは、手と斧を一体で描いた専用の絵を使う。
+  const file = pose === 'windup' ? `/axe-rush/${character}-ready.webp` : `/chr_${player ? 'hajime' : character}_${face}.webp`;
+  assert(new URL(info.src).pathname.endsWith(file), info.src);
   assert(['clip', 'hidden'].includes(info.overflow));
   assert(info.visible && Math.abs(info.width - info.height) < 1, JSON.stringify(info));
   assert(info.x > .1 && info.x < .9 && info.y > .08 && info.y < .55,
     `${character} ${pose}: ${JSON.stringify(info)}`);
-  if (pose === 'windup') await assertDrawn(sprite.locator('canvas.swing'));
+  if (pose === 'windup') assert(await sprite.locator('canvas.swing').isHidden());
 }
 
 // page.clock advances the game independently of the CSS camera transition.

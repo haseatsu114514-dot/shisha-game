@@ -1,5 +1,5 @@
 import { houseMesh } from "./board.js";
-import { drawBack, drawFeatured } from "./arms.js";
+import { drawBack } from "./arms.js";
 import { drawHatchet, inHand } from "./hatchet.js";
 import { COMPANIONS } from "../minigames/axe-companions.js";
 
@@ -45,15 +45,15 @@ const castArt = {
   },
   maki: {
     crop: [208, 42, 451], watch: "normal", cheer: "smile", surprise: "surprise",
-    windup: "excited", windupCrop: [91, 16, 545],
+    windupCrop: [91, 16, 545],
   },
   hiyori: {
     crop: [266, 123, 444], watch: "axe_normal", cheer: "axe_laugh", surprise: "surprise",
-    windup: "axe_shout", windupCrop: [155, 80, 515],
+    windupCrop: [62, 80, 515],
   },
   adam: {
     crop: [207, 43, 450], watch: "intense", cheer: "smile", surprise: "surprise",
-    windup: "normal", windupCrop: [55, 11, 545],
+    windupCrop: [55, 11, 545],
   },
 };
 
@@ -76,12 +76,13 @@ export function setPose(frame, pose) {
   if (back) {
     frame.style.removeProperty("visibility");
     canvas.hidden = false;
-    drawBack(canvas, id, pose, houseMesh);
+    drawBack(canvas, id, pose);
     return;
   }
-  const crop = pose === "windup" ? art.windupCrop : art.crop;
-  const [x, y, size] = crop;
-  const src = portrait(id, art[pose]);
+  // The lineup art has the axe drawn in the raised hand.
+  const ready = pose === "windup";
+  const [x, y, size] = ready ? art.windupCrop : art.crop;
+  const src = ready ? new URL("../../axe-rush/" + id + "-ready.webp", import.meta.url).href : portrait(id, art[pose]);
   if (img.src !== src) {
     // Never show a prop or a detached arm while waiting for the portrait.
     img.onload = () => frame.style.removeProperty("visibility");
@@ -91,9 +92,7 @@ export function setPose(frame, pose) {
   img.style.width = 100 * 896 / size + "%";
   img.style.left = -100 * x / size + "%";
   img.style.top = -100 * y / size + "%";
-  if (!canvas) return;
-  canvas.hidden = pose !== "windup";
-  if (!canvas.hidden) drawFeatured(canvas, id, crop, houseMesh);
+  if (canvas) canvas.hidden = true;
 }
 
 export const rivalPose = (id, pose, role) =>
