@@ -611,18 +611,20 @@ export function createCraftScene(frame) {
     if (next) count.before(next.root);
     return next;
   }
+  /** 審査員データを開いている間（versus/judge-data.js）。見出しと一言は、裏で済ませず閉じてから出す。 */
+  const readingJudges = () => bench.dataset.versusPaused === "true";
   // 上段の審査員ボタンと相手のコメント欄。説明と結果の札より奥に置く。
   function syncOpponent() {
     opponent = adopt(opponent, sessionAtBench(bench)?.opponent);
     opponent?.sync({ step: viewDef.id, grade: rankGrade, hits: bench.craftRank?.hit,
-      quiet: !intro.hidden || partCall?.busy || !spotlight.root.hidden || !count.hidden || !result.hidden || bench.inert });
+      quiet: !intro.hidden || partCall?.busy || !spotlight.root.hidden || !count.hidden || !result.hidden || bench.inert || readingJudges() });
   }
   // パートが変わった時の見出し。始まりの演出が去ってから出し、数えは見出しが去るまで待たせる。
   function syncPartCall() {
     partCall = adopt(partCall, sessionAtBench(bench)?.partCall);
     if (!partCall) return;
     partCall.onLeave = () => { if (root.isConnected) sync(); }; // 説明と相手の一言を、見出しが引くのと入れ替わりに出す
-    partCall.sync(viewDef.id, !intro.hidden);
+    partCall.sync(viewDef.id, !intro.hidden || readingJudges());
     // 工程が替わる一瞬は縦の画面が外れる。数えはその間に始まるので、外れても残しておく。
     const { over } = partCall, live = bench;
     live.beforeCraftCount ??= () => over(live);

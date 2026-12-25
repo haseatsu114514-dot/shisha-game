@@ -49,7 +49,8 @@ export function createPartCall() {
   function press(event) {
     if (event.repeat) return;
     held = !root.hidden;
-    if (held && performance.now() - shownAt > MIN_MS) leave();
+    // 「審査員」を押した時は引かない。先に数えが始まると、そのボタンが効かなくなる。
+    if (held && performance.now() - shownAt > MIN_MS && !event.target.closest?.(".vs-judges")) leave();
   }
   // 見出しの間に触れた指で、入れ替わりに出る説明まで進めない（離した時の click は説明の方へ届く）。
   function click(event) {
@@ -76,7 +77,7 @@ export function createPartCall() {
     onLeave: null,
     /** 見出しを待っているか、出している間。 */
     get busy() { return busy(); },
-    /** 作業台の描き替えごとに呼ばれる。hold は始まりの演出が出ている間。 */
+    /** 作業台の描き替えごとに呼ばれる。hold は始まりの演出か審査員データが出ている間。 */
     sync(next, hold) {
       const at = PARTS.findIndex(([id]) => id === next);
       if (next !== step) {
