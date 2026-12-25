@@ -110,6 +110,26 @@
             "text": "王煙楼だ。この店の主をしている"
           },
           {
+            "speaker": "master_hookah",
+            "face": "normal",
+            "text": "君、シーシャは作れるのかね？"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "えっ？　あ、はい"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺、シーシャの店で働いてます"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "でも、どうして分かったんですか？"
+          },
+          {
             "type": "condition",
             "condition_type": "flag",
             "flag": "_ch2_city_visit_c_station",
@@ -977,6 +997,26 @@
           "speaker": "master_hookah",
           "text": "最初の日は、水を一杯飲んでも、まだ息が速かった",
           "face": "normal"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "今日は、吸い終えても息がゆっくりだ"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "手も、もう先を急がない"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "シーシャは武術だと言ったはずだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "俺は膝の上で手を止めたまま、静かに息を吐いた。"
         },
         {
           "speaker": "",
