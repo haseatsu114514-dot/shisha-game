@@ -20,7 +20,7 @@
 7. `python3 regen.py export day_11.png night_08.png` … `assets/backgrounds/bg_osu_map_{day,night}.png` へ（当時は 1920x1080。今は 2560x1440）。
    続けて `python3 remake/tools/build_images.py`（webp）と `python3 tools/background_catalog.py sync`
 
-各回のプロンプト・入力・所要時間は `originals/log.jsonl`。
+各回のプロンプト・入力・所要時間は `originals/log.jsonl`。採用した地図とその制作に使った下絵を残し、不採用案と比較用の別案36枚を整理した。以下は制作当時の記録で、削除した画像のファイル名も含む。再生成時は記録済みの番号を飛ばす。
 
 ## 採用（2048x1152 の段階。最終の採用は下の「画風とサイズ」）
 
