@@ -1900,25 +1900,6 @@ html, body { overscroll-behavior: none; }
 .sv-gear header { position: relative; transform: skew(-9deg); text-shadow: .08em .1em #11071f; }
 .sv-gear header small { font-weight: 900; font-size: max(12px,3.8cqw); letter-spacing: .18em; color: var(--yellow); }
 .sv-gear h1 { font: 900 min(9cqw,5.6cqh)/1.2 "Suien Title", var(--font); }
-#versus .sv-gear-judges {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  translate: 0 -50%;
-  transform: skew(9deg);
-  display: inline-flex;
-  align-items: center;
-  gap: .3em;
-  min-height: 36px;
-  padding: .25em .75em;
-  font: 900 max(12px, 3.3cqw)/1.1 var(--font);
-  color: var(--night);
-  background: var(--yellow);
-  border: 2px solid var(--paper);
-  box-shadow: .4cqw .5cqw var(--night);
-  clip-path: var(--menu-cut);
-}
-#versus .sv-gear-judges::after { content: "▶"; font-size: .72em; }
 .sv-kit-stage {
   position: relative;
   container: gear-stage / size;
