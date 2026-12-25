@@ -294,8 +294,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   }
   // レッスンも大会と同じ暫定ランクを表示。配合だけの接客と、前工程を補う単工程ドリルは総合を捏造しない。
   const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2", "care3"].includes(id));
-  // 水煙VSは一台勝負の投票で決める。本編の総合ランクは併記しない。
-  if (cs.mode !== "drill" && cs.practiceKind !== "versus" && (cs.mode !== "tutorial" || rankedLesson)) {
+  if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true, direct });
     root.craftRank = bench.rankHud.state;
     const query = globalThis.location?.search;
