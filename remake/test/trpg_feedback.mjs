@@ -207,9 +207,10 @@ test("visible declaration percentages count successful rolls on the chosen sheet
       assert.equal(labels.insight === null, hypothesis === null);
       const shown = matched ? forecast.bestOdds : forecast.odds;
       for (const grade of Object.keys(counts)) assert.equal(shown[grade], Math.round(counts[grade] / 4));
-      const percent = shown.success + "%";
+      // TRF45（オーナー決定）: 大きく出す数字は、帯の金（成功）と緑（ひと手間）の合計。
+      const percent = Math.min(100, shown.success + shown.mixed) + "%";
       if (hypothesis === "scent") assert.equal(labels.insight, "的中時 約" + percent);
-      else assert.equal(labels.success, "成功 約" + percent);
+      else assert.equal(labels.success, "成功＋ひと手間 約" + percent);
     }
   }
   assert.equal(declarationChanceLabels(checkForecast(shark, {}, "listen")).insight, null);

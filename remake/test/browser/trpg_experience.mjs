@@ -130,12 +130,15 @@ async function forecast(page, supported = false, conditional = false) {
 // 劇場の中の「スキルを使う？」に出る見込み: 窓の見通しと同じ計算で、使わない時と使った時（＋7）の成功。見立ての正誤は振るまで分からないので「〜」の幅。
 async function aidOddsOf(page, conditional = false) {
   const base = await declaredBase(page) + (await state(page)).momentum * 4;
-  const success = extra => {
-    let count = 0;
-    for (let a = 1; a <= 20; a++) for (let b = 1; b <= 20; b++) if (a === 20 || b === 20 || a + b + base + extra >= 30) count++;
-    return Math.round(count / 4);
+  // 大きく出す見込みは、帯の金（成功）と緑（ひと手間）の合計（TRF45）。
+  const chance = extra => {
+    let success = 0, mixed = 0;
+    for (let a = 1; a <= 20; a++) for (let b = 1; b <= 20; b++) {
+      if (a === 20 || b === 20 || a + b + base + extra >= 30) success++; else if (a + b + base + extra >= 19) mixed++;
+    }
+    return Math.min(100, Math.round(success / 4) + Math.round(mixed / 4));
   };
-  const pct = aid => { const lo = success(aid), hi = success(aid + (conditional ? 5 : 0)); return Math.min(lo, hi) + (conditional ? "〜" + Math.max(lo, hi) : "") + "%"; };
+  const pct = aid => { const lo = chance(aid), hi = chance(aid + (conditional ? 5 : 0)); return Math.min(lo, hi) + (conditional ? "〜" + Math.max(lo, hi) : "") + "%"; };
   return { plain: pct(0), aided: pct(7) };
 }
 async function roll(page, { trap = false, support = null, aidOdds = null, keyboard = false } = {}) {
@@ -163,7 +166,7 @@ async function roll(page, { trap = false, support = null, aidOdds = null, keyboa
     assert.equal((await page.locator(".trpg-rs-choose-prompt").innerText()).trim(), "スキルを使う？");
     const card = control(page, "trpg-show-support");
     assert.match(await card.innerText(), /[+＋]\s*7[\s\S]*札\s*1/);
-    assert.equal(await card.locator(".trpg-rs-pick-odds").innerText(), "成功 約" + aidOdds.plain + " → " + aidOdds.aided, "The show's aid odds match the forecast");
+    assert.equal(await card.locator(".trpg-rs-pick-odds").innerText(), "成功＋ひと手間 約" + aidOdds.plain + " → " + aidOdds.aided, "The show's aid odds match the forecast");
     assert.equal((await control(page, "trpg-show-nosupport").innerText()).replace(/\s+/g, ""), "使わずに振る（約" + aidOdds.plain + "）");
   } });
   const announcement = page.locator('.trpg-dice-total[role="status"]');
@@ -519,12 +522,12 @@ async function shark(page, correct) {
   const result = (await state(page)).pending;
   // The aid card was selected after declaring. Compare the declaration as it was offered.
   const unaided = result.bonus - 7;
-  let successes = 0;
+  let successes = 0, mixes = 0;
   for (let a = 1; a <= 20; a++) for (let b = 1; b <= 20; b++) {
-    if (a === 20 || b === 20 || a + b + unaided >= 30) successes++;
+    if (a === 20 || b === 20 || a + b + unaided >= 30) successes++; else if (a + b + unaided >= 19) mixes++;
   }
-  const percent = Math.round(successes / 4) + "%";
-  assert.equal(correct ? shown[1] : shown[0], (correct ? "的中時 約" : "成功 約") + percent);
+  const percent = Math.min(100, Math.round(successes / 4) + Math.round(mixes / 4)) + "%";
+  assert.equal(correct ? shown[1] : shown[0], (correct ? "的中時 約" : "成功＋ひと手間 約") + percent);
   assert.equal((await state(page)).pending.bonus, (correct ? 15 : 10) + (await state(page)).pending.momentum * 4,
     "The actual insight bonus is applied only when its hypothesis matches");
   await settle(page);

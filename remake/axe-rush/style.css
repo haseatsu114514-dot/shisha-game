@@ -1453,6 +1453,7 @@
   }
   .burst svg {
     display: block;
+    text-shadow: none;
     width: 100%;
     height: auto;
     overflow: visible;

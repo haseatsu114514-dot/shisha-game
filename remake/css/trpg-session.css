@@ -230,7 +230,8 @@
 }
 #stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-copy > small { margin-top: 10px; color: #724b21; }
 #stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > b[data-stat],
-#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > small { margin: 0 0 10px; }
+#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > small { margin: 8px 0 10px; }
+#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > small:is([data-test="trpg-choice-insight"], [data-test="trpg-choice-aid"]) { margin: 0 0 8px; }
 #stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-modal-body { overflow: visible; }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next:hover:not(:disabled) { background: var(--tt-brass-plate-hover); }
 @media (prefers-reduced-motion: no-preference) {
