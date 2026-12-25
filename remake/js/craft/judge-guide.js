@@ -1,6 +1,6 @@
 import { el } from "../core/util.js";
 import { storeLogo } from "../core/store-logos.js";
-import { TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "../core/judge-preferences.js";
+import { TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats, tournamentSeats } from "../core/judge-preferences.js";
 import { tournamentFinished } from "../core/story-context.js";
 import { portraitStyle } from "../core/portrait-style.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
@@ -14,13 +14,6 @@ function cardPortraitStyle() {
 const TABLET_BODY = new URL("../../img/ui/transitions/c-station-tablet/tablet.webp", import.meta.url).href;
 // 点灯の段取り（ms）。初回は消灯した画面からロゴが灯るまでを見せ、再訪は短く点ける。
 const BOOT = { first: { dark: 520, logo: 1250 }, again: { dark: 140, logo: 520 } };
-
-function tournamentSeats(chapter, state) {
-  const votes = chapter === 2 ? state?.flags?._ch2_tournament?.votes
-    : chapter === 3 ? state?.flags?._ch3_tournament?.votes : chapter === 4 ? state?.flags?._ch4?.match?.votes : null;
-  const saved = Object.keys(votes || {});
-  return saved.length ? saved : TOURNAMENT_PANELS[chapter].seats;
-}
 
 /** 消灯した表示面 → C.STATION のロゴが点灯 → 審査員一覧。表示面と同じ位置に重ね、一覧が読み込めてから退く。 */
 function bootScreen(frame, timing) {

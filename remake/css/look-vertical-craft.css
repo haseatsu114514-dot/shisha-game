@@ -2068,12 +2068,12 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 }
 .vtc > .draw-feel-gauge[data-order="普通"] { --order-left: 34%; }
 .vtc > .draw-feel-gauge[data-order="重い"] { --order-left: 68%; }
-.vtc:has(> .draw-feel-gauge:not([hidden])) > .vtc-weather { top: calc(var(--draw-top) + 42px); }
+.vtc:has(> .draw-feel-gauge:not([hidden])) > .vtc-weather { top: calc(var(--draw-top) + 42px + var(--draw-wants, 0px)); }
 
 .vtc-holes-ctrl[data-phase="punch"] .vtc-hole-count { left: calc(.65 * var(--u)); }
 /* 縦が短い時やセーフエリアが広い時だけ箔を収める。刺し始めても盤の寸法は変えない。 */
 .vtc:has(> .draw-feel-gauge:not([hidden])) .vtc-foil {
-  max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - 5 * var(--u) - var(--draw-top) - 41px);
+  max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - 5 * var(--u) - var(--draw-top) - 41px - var(--draw-wants, 0px));
 }
 
 /* 背の低い画面でも、詰め方の予想がハガルの縁に重ならないよう下に余白を取る。 */
@@ -2082,6 +2082,21 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
     top: calc(50% + 4.1 * var(--u)); transform: translate(-50%, -50%) scale(.9);
   }
 }
+
+/* 吸い感の狙い（craft/draw-wants.js）。大会と水煙VSで、目盛りの三つの区間に、その吸い感が好きな審査員を人の印で並べる。
+   水煙VSの店主びいきの常連は薄くし、票を取りに行ける相手と見分ける。 */
+.vtc:has(> .draw-feel-gauge > .vtc-want-row) { --draw-wants: 14px; }
+.vtc-wants { display: inline-flex; justify-content: center; gap: 1px; }
+.vtc-wants i {
+  width: 10px; height: 12px; background: #ffe48f;
+  --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Ccircle cx='5' cy='3.2' r='2.7'/%3E%3Cpath d='M.4 12c0-3.400 2-5.200 4.600-5.200s4.600 1.800 4.600 5.200z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--person) center / contain no-repeat; mask: var(--person) center / contain no-repeat;
+}
+.vtc-wants i[data-seat="loyal"] { background: #a99cc0; }
+.vtc > .draw-feel-gauge:has(.vtc-want-row) { grid-template: "title value" auto "track track" 25px "wants wants" 14px / auto 1fr; padding-bottom: 4px; }
+.vtc-want-row { grid-area: wants; display: grid; grid-template-columns: repeat(3, 1fr); }
+.vtc-suction-row:has(> .vtc-wants > i) > .vtc-suction-name { translate: 0 -.42em; }
+.vtc-suction-row > .vtc-wants { position: absolute; right: .38em; top: calc(50% + .3em); }
 
 /* 吸い感の3段。上下の灰線は適量の境界、黄枠は注文の吸い感。2026-12-19 の形（AIU40）。 */
 .vtc-suction { --sc-h: clamp(108px, calc(0.84 * var(--bw)), 212px); --sc-w: max(15px, calc(1.7 * var(--u)));
