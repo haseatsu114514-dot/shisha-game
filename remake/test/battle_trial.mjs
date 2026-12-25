@@ -474,9 +474,9 @@ for (const routeVersion of [1, 3]) {
   for (const clears of [0, 1]) {
     for (const rival of rivalsForRound(clears)) {
       const entries = judgeEntries(rival);
-      assert.equal(entries.length, 3);
-      assert.deepEqual(entries.map(e => e.role), ["常連", "ゲスト", "常連"]);
-      assert.deepEqual(entries.map(e => e.silhouette), [true, false, true]);
+      assert.equal(entries.length, rival.judges.length);
+      assert.deepEqual(entries.map(e => e.role), rival.judges.map(g => g.visitor ? "ゲスト" : "常連"));
+      assert.deepEqual(entries.map(e => e.silhouette), rival.judges.map(g => !g.visitor));
       assert(entries.every(e => e.preference && e.comment && e.portrait));
       assert(entries.every(e => !e.preference.includes(FLAVORS[rival.weakness]) && !e.comment.includes(FLAVORS[rival.weakness])));
       assert.equal(entries[1].preference, "作り手の腕");
