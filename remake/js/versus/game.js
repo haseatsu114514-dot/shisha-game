@@ -17,8 +17,11 @@ import { intro, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { bgm } from "./bgm.js";
+import { judgePanel } from "./introduction.js";
+import { showVersusJudges } from "../craft/judge-guide.js";
 
 export { bgm };
+export const showJudges = rival => showVersusJudges(judgePanel(rival));
 export { prepareIntro, prepareChristmas } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
@@ -56,7 +59,7 @@ export async function fight(rival, progress, retry, sound) {
   if (!retry) await intro(rival, { first });
   await playDuel(rival.id);
   bgm("craft");
-  const equipment = await chooseEquipment(rival, first, sound);
+  const equipment = await chooseEquipment(rival, first, sound, showJudges);
   const craft = await runVersusCraft({
     equipment, assistLevel: assistLevel(progress),
     flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,

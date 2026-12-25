@@ -5,6 +5,7 @@ import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgePortrait, selectionPortrait } from "./guests.js";
+import { judgesButton } from "./judges-button.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, assistLevel, SSS_SCORE } from "./rules.js";
 
@@ -32,6 +33,7 @@ const cards = new Map(RIVALS.map(rival => {
     guests: new Map(),
   }];
 }));
+const seatName = ({ seat, visitor }) => seat === "owner" ? "店主" : visitor ? "ゲスト" : "常連";
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
 // 作業台の読込中から鳴らせるよう、選択画面の3音だけを先に用意する。
@@ -158,20 +160,28 @@ function choose(withTrailer = false) {
   const comment = el("button.sv-comment", { type: "button", onclick: nextComment });
   let index = 0;
   function speak() {
-    // 最初にゲストを出し、常連ふたりの話に一つだけヒントを混ぜる。
+    // 最初にゲストを出し、続く話に一つだけヒントを混ぜる。
     const seat = (index + 1) % selected.judges.length;
     const guest = selected.judges[seat];
     const faces = cards.get(selected.id).guests;
     if (!faces.has(guest.id)) faces.set(guest.id, preload(judgePortrait(guest), guest.visitor ? "sv-guest" : "vs-regular"));
     comment.replaceChildren(
       el("span.sv-icon", [faces.get(guest.id)]),
-      el("small", [el("b", guest.visitor ? "ゲスト" : "常連"), guest.name]),
+      el("small", [el("b", seatName(guest)), guest.name]),
       el("span.sv-dots", { "aria-hidden": "true" }, selected.judges.map((_, i) => el(i === index ? "i.now" : "i"))),
       el("span.sv-line", guest.comment),
     );
     comment.setAttribute("aria-label", guest.name + "「" + guest.comment + "」 次の審査員の話を聞く");
     index = (index + 1) % selected.judges.length;
   }
+  async function introduce() {
+    clearInterval(chatterTimer);
+    sound("cursor");
+    const { showJudges } = await prepare();
+    await showJudges(selected);
+    if (menu.isConnected) judges.focus({ preventScroll: true });
+  }
+  const judges = judgesButton(() => introduce().catch(failed));
   function nextComment() {
     // 手で読み始めたら、別の店に移るまで自動では送らない。
     clearInterval(chatterTimer);
@@ -212,10 +222,10 @@ function choose(withTrailer = false) {
     go.setAttribute("aria-label", rival.name + "と勝負する");
     for (const button of grid.children) button.setAttribute("aria-pressed", String(button.dataset.rival === rival.id));
     if (final) {
-      hint.replaceChildren(el("p", rival.hint), el("strong.sv-judges", [
-        "審査員", ...rival.judges.map(({ id, name }) => el("span", [
+      hint.replaceChildren(el("p", rival.hint), el("div.sv-judges", [
+        ...rival.judges.map(({ id, name }) => el("span", [
           el("img", { src: `img/ui/face_icons/new/face_${id}.webp`, alt: name }),
-        ])),
+        ])), judges,
       ]));
       return;
     }
@@ -227,12 +237,14 @@ function choose(withTrailer = false) {
       }, 4500);
     }
     const box = el("span.sv-box", { "aria-hidden": "true" });
-    hint.replaceChildren(comment,
+    // 商品名だけでは味が分からない葉は、味のほうを添える。
+    const [reward, taste] = FLAVORS[rival.reward].split(/[（）]/);
+    hint.replaceChildren(comment, el("div.sv-stakes", [
       el("strong.sv-reward", [
-        box, el("span", [el("i", "勝利報酬"), rival.name + "の得意な味"]),
-        el("b", FLAVORS[rival.reward]),
-      ]),
-    );
+        box, el("span", [el("i", "勝利報酬"), taste ? taste + "味" : rival.name + "の得意な味"]),
+        el("b", reward),
+      ]), judges,
+    ]));
     // 箱の読み込みを待たずに選択できる。札を替えるたびに同じ画像を作り直さない。
     const slot = cards.get(rival.id);
     // 本番は対戦用の束に入っている同じ描画関数を使い、商品データを二重に取らない。
@@ -341,7 +353,7 @@ function nextTip(rival, { won, failed, tip }) {
   if (won) {
     if (rival.id === FINAL.id) return progress.elapsedMs == null
       ? "最後に勝利の一台を記念カードに！" : "最後にクリアタイム入りの記念カード！";
-    if (progress.defeated.length === RIVALS.length) return "4店撃破！　最後の相手が現れた！";
+    if (progress.defeated.length === RIVALS.length) return "4店撃破！ 最後の相手が現れた！";
     return "次はどの店に、この味を持ち込もう？";
   }
   if (failed === "cold") return "右のオレンジで「吸う」";
@@ -372,7 +384,7 @@ function rematchVoice(rival, { won, failed, ballots, tip }) {
 
 function rematchNote(rival, voice, game, advice) {
   const src = voice ? game.ballotIcon(rival, voice) : "img/ui/face_icons/new/face_pakki.webp";
-  const role = !voice ? "次の一台" : rival.id === FINAL.id ? "店主" : voice.visitor ? "ゲスト" : "常連";
+  const role = !voice ? "次の一台" : seatName(voice);
   return el("div.sv-rematch", [
     el("span.sv-icon", [el("img", { src, alt: "", class: src.includes("/mob/") ? "vs-regular" : "" })]),
     el("small", [el("b", role), voice?.name]),
@@ -421,7 +433,8 @@ function scorePanel(rival, match, game, reviewing, voice) {
         el("span.sv-icon", [face()]),
         el("b", vote.name),
         el("strong", pick === FINAL.id ? "博士に1票" : verdict),
-        el("p", vote.line),
+        el("p", [vote.line, vote.reasons.length > 0 && el("span.sv-reasons", vote.reasons.map(({ label, points }) =>
+          el(points > 0 ? "i.plus" : "i.minus", label + (points > 0 ? " ◎" : " ×"))))]),
       ])));
     const report = el("dialog.sv-report", { "aria-label": "投票の内訳", onclose: () => {
       report.remove();

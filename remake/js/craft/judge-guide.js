@@ -44,14 +44,15 @@ function bootScreen(frame, timing) {
   return screen;
 }
 
-function openJudgeGuide(chapter, seats, { rules, signal, boot, focus }) {
+function openJudgeGuide(chapter, seats, { rules, signal, boot, focus, versus }) {
   if (signal?.aborted) return Promise.resolve();
   const tablet = !!rules;
   const title = tablet ? "C.STATION 店頭タブレット" : "審査員紹介";
   const source = new URL("../../judge-introduction-preview.html", import.meta.url);
-  source.search = new URLSearchParams({ chapter, seats: seats.join(","), portrait: cardPortraitStyle(),
+  source.search = versus ? "view=versus&portrait=latest" : new URLSearchParams({ chapter, seats: seats.join(","), portrait: cardPortraitStyle(),
     view: tablet ? "tablet" : "screen", ...(focus ? { focus } : {}) });
   const frame = el("iframe", { title, src: source.href });
+  if (versus) frame.judgePanel = versus; // 紹介のページが読み始める時に受け取る。
   const view = tablet ? el("div.station-tablet-device", [
     el("img", { src: TABLET_BODY, alt: "", draggable: "false" }), frame, boot ? bootScreen(frame, boot) : null,
   ]) : frame;
@@ -59,7 +60,7 @@ function openJudgeGuide(chapter, seats, { rules, signal, boot, focus }) {
   const kind = tablet ? "station-judge-tablet" : "judge-intro-screen";
   const dialog = el(`dialog.judge-guide.${kind}`, { "aria-label": title }, [
     view,
-    el("button.judge-guide-close", { type: "button", text: tablet ? "閉じる" : "続ける", onclick: close,
+    el("button.judge-guide-close", { type: "button", text: tablet || versus ? "閉じる" : "続ける", onclick: close,
       dataset: { test: `close-${kind}` } }),
   ]);
   frame.addEventListener("load", () => {
@@ -110,3 +111,6 @@ export function showJudgeIntroduction(state, id, signal) {
   const seats = tournamentSeats(chapter, state);
   return openJudgeGuide(chapter, seats, { signal, focus: seats.includes(id) ? id : null });
 }
+
+/** 水煙VSの対戦前の審査員紹介。本戦と同じ一覧とカードに、その一戦の審査員を並べる。 */
+export const showVersusJudges = panel => openJudgeGuide(null, panel.seats, { versus: panel });
