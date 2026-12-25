@@ -51,7 +51,7 @@ export async function init(earlyAudio = null) {
   await setActive(true);
 }
 
-export async function fight(rival, progress, retry, sound) {
+export async function fight(rival, progress, retry, sound, onPause) {
   unlockAudio({ warm: false });
   const first = progress.xp === 0;
   const learning = !progress.defeated.length;
@@ -61,9 +61,10 @@ export async function fight(rival, progress, retry, sound) {
   if (!retry) await intro(rival, { first });
   await playDuel(rival.id);
   bgm("craft");
-  const equipment = await chooseEquipment(rival, first, sound, showJudges);
+  const equipment = await chooseEquipment(rival, first, sound, onPause);
   const craft = await runVersusCraft({
-    rival, again: retry, equipment, assistLevel: assistLevel(progress), stage: steamStage(progress),
+    rival, sound, onPause, again: retry,
+    equipment, assistLevel: assistLevel(progress), stage: steamStage(progress),
     flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
     final: rival.id === FINAL.id,
   });

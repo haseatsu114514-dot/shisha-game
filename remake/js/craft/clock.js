@@ -3,7 +3,8 @@ export function createCraftClock(panel, doc = globalThis.document) {
   const bench = panel.closest?.(".bench");
   const guide = bench?.craftGuide ?? bench?.querySelector(".bench-guide");
   let last = performance.now(), elapsed = 0;
-  const isPaused = () => !!guide?.open || bench?.dataset.demoPaused === "true" || !!doc?.hidden
+  const isPaused = () => !!guide?.open || bench?.dataset.demoPaused === "true"
+    || bench?.dataset.versusPaused === "true" || !!doc?.hidden
     || doc?.documentElement?.dataset?.rotateGuard === "true";
   let wasPaused = isPaused();
   const listeners = [];
@@ -19,11 +20,12 @@ export function createCraftClock(panel, doc = globalThis.document) {
   };
   const now = () => sync();
   guide?.addEventListener("toggle", sync);
+  bench?.addEventListener?.("versuspausechange", sync);
   doc?.addEventListener("visibilitychange", sync);
   doc?.addEventListener("rotateguardchange", sync);
   const demoObserver = bench && typeof MutationObserver === "function"
     ? new MutationObserver(sync) : null;
-  demoObserver?.observe(bench, { attributes: true, attributeFilter: ["data-demo-paused"] });
+  demoObserver?.observe(bench, { attributes: true, attributeFilter: ["data-demo-paused", "data-versus-paused"] });
   return {
     now,
     get paused() { return isPaused(); },
@@ -36,6 +38,7 @@ export function createCraftClock(panel, doc = globalThis.document) {
     },
     dispose() {
       guide?.removeEventListener("toggle", sync);
+      bench?.removeEventListener?.("versuspausechange", sync);
       doc?.removeEventListener("visibilitychange", sync);
       doc?.removeEventListener("rotateguardchange", sync);
       demoObserver?.disconnect();

@@ -467,6 +467,74 @@ for (const routeVersion of [1, 3]) {
   visible(false);
   assert.deepEqual(loadProgress(), run);
   assert.equal(localStorage.getItem(core.SAVE_KEY), before);
+
+  // 審査員の好み表示データ（通常4店・周回ゲスト・博士戦）と、チラ見中の一時停止（プレイ時間・作業台時計）。
+  const { judgeEntries, defaultJudgeSeat } = await import("../js/versus/judges.js");
+  const { rivalsForRound } = await import("../js/versus/rules.js");
+  for (const clears of [0, 1]) {
+    for (const rival of rivalsForRound(clears)) {
+      const entries = judgeEntries(rival);
+      assert.equal(entries.length, rival.judges.length);
+      assert.deepEqual(entries.map(e => e.role), rival.judges.map(g => g.visitor ? "ゲスト" : "常連"));
+      assert.deepEqual(entries.map(e => e.silhouette), rival.judges.map(g => !g.visitor));
+      assert(entries.every(e => e.preference && e.comment && e.portrait));
+      assert(entries.every(e => !e.preference.includes(FLAVORS[rival.weakness]) && !e.comment.includes(FLAVORS[rival.weakness])));
+      assert.equal(entries[1].preference, "作り手の腕");
+      const seat = defaultJudgeSeat(rival);
+      assert.equal(seat, 2);
+      assert.equal(entries[seat].comment, rival.hint);
+    }
+  }
+  const finalEntries = judgeEntries(FINAL);
+  assert.equal(finalEntries.length, 4);
+  assert(finalEntries.every(e => e.role === "店主" && !e.silhouette && e.preference && e.portrait.includes(`face_${e.id}.webp`)));
+  assert.equal(defaultJudgeSeat(FINAL), 0);
+
+  // プレイ時間のタイマーはチラ見中（setPaused(true)）の経過を足さず、非表示復帰でも再開しない。
+  let peekClock = 1000, peekRun = freshProgress();
+  saveProgress(peekRun);
+  const peekPage = Object.assign(new EventTarget(), {
+    document: new EventTarget(), performance: { now: () => peekClock },
+  });
+  const peekTimer = createPlayTimer(() => peekRun, peekPage);
+  peekTimer.start();
+  peekClock += 3000;
+  peekTimer.setPaused(true);
+  assert.equal(peekRun.elapsedMs, 3000);
+  peekClock += 9000;
+  peekPage.document.hidden = true;
+  peekPage.document.dispatchEvent(new Event("visibilitychange"));
+  peekPage.document.hidden = false;
+  peekPage.document.dispatchEvent(new Event("visibilitychange"));
+  peekClock += 4000;
+  peekTimer.checkpoint();
+  assert.equal(peekRun.elapsedMs, 3000, "チラ見中・タブ復帰中も時間は進まない");
+  peekTimer.setPaused(false);
+  peekClock += 2500;
+  peekTimer.checkpoint();
+  assert.equal(peekRun.elapsedMs, 5500, "閉じた後から計測を再開する");
+
+  // 作業台の時計も data-versus-paused / versuspausechange で即座に一時停止・再開する。
+  const { createCraftClock } = await import("../js/craft/clock.js");
+  const fakeBench = Object.assign(new EventTarget(), { dataset: {}, querySelector: () => null });
+  const fakePanel = { closest: () => fakeBench };
+  const fakeDoc = Object.assign(new EventTarget(), { hidden: false, documentElement: { dataset: {} } });
+  const craftClock = createCraftClock(fakePanel, fakeDoc);
+  const pauses = [];
+  craftClock.onPauseChange(paused => pauses.push(paused));
+  assert.equal(craftClock.paused, false);
+  const tBefore = craftClock.now();
+  fakeBench.dataset.versusPaused = "true";
+  fakeBench.dispatchEvent(new Event("versuspausechange"));
+  assert.equal(craftClock.paused, true);
+  assert.deepEqual(pauses, [true]);
+  const tPaused = craftClock.now();
+  assert(tPaused >= tBefore);
+  delete fakeBench.dataset.versusPaused;
+  fakeBench.dispatchEvent(new Event("versuspausechange"));
+  assert.equal(craftClock.paused, false);
+  assert.deepEqual(pauses, [true, false]);
+  craftClock.dispose();
 }
 
 console.log("battle_trial: ok");

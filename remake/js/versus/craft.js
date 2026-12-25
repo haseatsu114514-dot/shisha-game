@@ -13,6 +13,7 @@ import { drawFeel, drawLabel, drawResistance } from "../craft/draw-feel.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { versusRank } from "./rank.js";
 import { createOpponent } from "./opponent.js";
+import { mountCraftJudgesPeek } from "./judges.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
 export function retryTip(cs) {
@@ -133,7 +134,7 @@ function coachFor(cs, { first, retry, final }) {
   return { lessonCoach, lessonHelp };
 }
 
-export async function runVersusCraft({ rival, again = false, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage }) {
+export async function runVersusCraft({ rival, again = false, sound, onPause, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -152,6 +153,7 @@ export async function runVersusCraft({ rival, again = false, flavorIds, stats, f
   });
   Object.assign(cs, coachFor(cs, { first, retry, final }));
   const opponent = cs.opponent = createOpponent(rival, again);
+  const unmountPeek = rival ? mountCraftJudgesPeek(rival, { sound, onPause }) : null;
   try {
     if (!await makeToServing(cs, { onStep: (step, craft) => opponent.react(step, craft) })) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);
@@ -166,6 +168,7 @@ export async function runVersusCraft({ rival, again = false, flavorIds, stats, f
       parts: shisha && { holes: cs.holes.score, heat: cs.heat.score, quality: shisha.craftQuality, steam: cs.steam.score, pull: cs.pull.score },
     };
   } finally {
+    unmountPeek?.();
     opponent.dispose();
     retireScreen();
   }
