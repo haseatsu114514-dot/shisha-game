@@ -91,7 +91,7 @@ const shops = [
         spoiled: "質問です。……これは、デザートですか？" },
       { person: guests.reader[0], alias: "読書のふり", flavor: "white_gummy_bear", comment: "酢豚に入ってる、あの果物。うれしい派なんです",
         feel: "普通", taste: { fruit: "大好き", sweet: "好き" },
-        treat: "パイナップルだ！ ……あ、読書のふり、ばれました？", hit: "果物の香りだ。本を閉じて、吸っていました",
+        treat: "パイナップルだ！ ……読書のふり、ばれました？", hit: "果物の香りだ。本を閉じて、吸っていました",
         win: "これはこれで、新しい一ページ", lose: "あれが出てくるのは、次の巻なのかな" },
       { person: guests["friends-a"][1], alias: "炭しか見ない", flavor: "rose", comment: "赤くなった炭って、花束に見えるよな",
         feel: "重い", taste: { deep: "大好き", fresh: "好き", fruit: "苦手" },
