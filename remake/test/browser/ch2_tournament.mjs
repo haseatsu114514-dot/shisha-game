@@ -878,8 +878,9 @@ await suite('ch2-tournament',async check=>{
     assert.equal(after.flags._ch2_tournament.retryAssist,false);assert.equal(after.flags._ch2_tournament.retryAssistLevel,0);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{});
   // #590: 3敗目の再挑戦で第1章と同じ救済。選んだ挑戦だけ現在の最大体力へ、断れば大会開始時の体力。
+  // レベル制では旧5能力の根性を体調基準へ重ねないため（基準100）、不調(red: <=25%)の開始体力は25で再現する。
   for(const assist of [true,false]) await check(`third-loss-retry-assist-${assist?'yes':'no'}`,async page=>{
-    const entry={flavorStock:{double_apple:40,mint:12},stamina:30,equip:null,recipes:{},stats:{technique:42,sense:42,guts:42,charm:42,insight:42}};
+    const entry={flavorStock:{double_apple:40,mint:12},stamina:25,equip:null,recipes:{},stats:{technique:42,sense:42,guts:42,charm:42,insight:42}};
     await seed(page,{stage:'defeat',auto:null,progress:{attempts:3,losses:2,lastLossAttempt:2,failure:'burnt',entry}});
     await page.evaluate(async e=>{const c=await import('./js/core/state.js');e.equip=structuredClone(c.state.equip);c.state.flags._ch2_tournament.entry=e;c.save();},entry);
     await page.locator(t('defeat')).waitFor();await page.locator(t('retry')).click();
@@ -891,8 +892,8 @@ await suite('ch2-tournament',async check=>{
     await page.waitForFunction(()=>window.__remake?.state?.flags?._ch2_tournament?.attempts===4);
     s=await get(page);
     const max=await page.evaluate(async()=>(await import('./js/core/stats.js')).maxStamina());
-    assert.equal(s.stamina,assist?max:30,'assist recovers to the current maximum; declining keeps the entry stamina');
-    assert.equal(s.flags._ch2_tournament.entry.stamina,30,'the entry snapshot is not rewritten');
+    assert.equal(s.stamina,assist?max:25,'assist recovers to the current maximum; declining keeps the entry stamina');
+    assert.equal(s.flags._ch2_tournament.entry.stamina,25,'the entry snapshot is not rewritten');
     assert.equal(s.flags._ch2_tournament.craft.retryAssist,assist);
     assert.equal(s.flags._ch2_tournament.craft.condition.health,assist?'green':'red',
       'The craft condition must reflect the recovered starting stamina');

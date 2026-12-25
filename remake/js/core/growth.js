@@ -339,11 +339,29 @@ const lessonHeartReady = (lesson, s) => !(s.cycle > 1) || !lesson.need
   || (s.lovers || []).includes(lesson.who)
   || (s.affinity?.[lesson.who] || 0) >= AFFINITY_RANK_PTS[lesson.need];
 
+function clonePlain(value) {
+  if (Array.isArray(value)) return value.map(clonePlain);
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = clonePlain(v);
+    return out;
+  }
+  return value;
+}
+
 /**
  * 表示だけの読み口（ステータス・HUD・メニュー）。成長データがまだ無ければ作らず、切り離した空のものを返す。
- * 画面を開いただけでセーブの中身を変えないため（盤を通常プレイで有効にした時に見つかった。SBD97）。
+ * 成長データがある場合も複製を通して正規化し、画面を開いただけでセーブの中身を変えない（SBD97）。
  */
-export const growthView = (s = state) => s?.growth && typeof s.growth === "object" && !Array.isArray(s.growth) ? ensureGrowth(s) : newGrowth();
+export function growthView(s = state) {
+  if (!s?.growth || typeof s.growth !== "object" || Array.isArray(s.growth)) return newGrowth();
+  return ensureGrowth({
+    ...s,
+    growth: clonePlain(s.growth),
+    flags: s.flags && typeof s.flags === "object" && !Array.isArray(s.flags) ? { ...s.flags } : s.flags,
+    owned: Array.isArray(s.owned) ? [...s.owned] : s.owned,
+  });
+}
 
 /** 灯していて、今の周でも相談できる未習得の授業（その人の分）。場面のある授業だけ */
 export function readyLessons(who, s = state) {

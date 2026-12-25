@@ -468,4 +468,16 @@ assert.equal(capped.growth.xp, trialGrowth.totalExpFor(99));
 assert.equal(capped.growth.today.learned.minigame, 5, "残り5EXPだけ受領し、上限後は加算なし");
 assert.equal(capped.growth.rewards["axe-hard"], true);
 
+// growthView は表示専用。章変更や♥5後の参照だけで state.growth / flags / owned を書き換えない。
+const readonly = ns("core/state.js").newGame();
+readonly.chapter = 3;
+trialGrowth.ensureGrowth(readonly);
+readonly.chapter = 5;
+readonly.affinity.steve = trialStats.AFFINITY_RANK_PTS[5];
+const beforeView = JSON.stringify(readonly);
+const viewed = trialGrowth.growthView(readonly);
+assert.equal(viewed.chapterStart.chapter, 5);
+assert(viewed.nodes.includes("M-S5"));
+assert.equal(JSON.stringify(readonly), beforeView, "growthView は参照元の状態を変更しない");
+
 console.log(`[slot exp] PASS: same-action multipliers, all roles/overlaps/replay, mode switch, save/load and legacy migration, EXP cap, level-ups, fixed stat target, legacy avg ${Math.round(avg)}/30 spins`);
