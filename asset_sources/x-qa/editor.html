@@ -38,7 +38,8 @@ details{margin:0 0 16px}summary{cursor:pointer;margin:0 0 12px;color:var(--cream
 <section>
 <div>
 <canvas width="1600" height="900" aria-label="画像のプレビュー" role="img"></canvas>
-<p class="help">1600 × 900 px　／　案ごとに編集中の内容を保持します。ページを閉じるとリセットされます。</p>
+<label><input type="checkbox" id="tall"> 複数枚の投稿用にする（1600 × 1360。Xのめくる表示で切れない形）</label>
+<p class="help">案ごとに編集中の内容を保持します。ページを閉じるとリセットされます。</p>
 </div>
 <div>
 <label for="ideas">追加の投稿案</label>
@@ -84,6 +85,7 @@ const arts = {
   axe: ["的に刺さった斧", "illust/axe.webp", "的の真ん中に斧が刺さっている。"],
   "onna-no-kan": ["ぼかした修羅場", "illust/onna-no-kan.webp", "ゲームの場面の写真。炎の前で、怒った女性が斧を振り上げている。全体がぼかしてある。"],
   lime: ["返しそびれたLIME", "illust/lime.webp", "ゲーム内のトーク画面。「最近あんま会えてなくね？」「こんど、ちゃんと話したいことあんだけど」「……ノリじゃないやつ」と届き、最後に「返しそびれた」と表示されている。"],
+  "lime-close": ["返しそびれたLIME（寄り）", "illust/lime-close.webp", "ゲーム内のトーク画面。「ハジメっち」「こんど、ちゃんと話したいことあんだけど」「……ノリじゃないやつ」と届き、最後に「返しそびれた」と表示されている。"],
   lineup: ["5人の集合写真", "illust/lineup.webp", "集合写真。サメのフードの女性、黒髪の魔女、笑顔のギャル、無表情でタブレットを抱えた女性。真ん中に、サングラスの組長が腕を組んで立っている。"],
   torishirabe: ["取り調べとカツ丼", "illust/torishirabe.webp", "取り調べ室の机で、主人公が冷や汗をかいて目をそらしている。机には赤い電気スタンドとカツ丼、証拠品のように並んだ赤いハートが8個。"]
 };
@@ -104,6 +106,9 @@ const postOf = {
   H11: "カツ丼はおごりです。"
 };
 const artOf = {"01-award": "seiza2", B10: "ash", H01: "hero", H02: "venn", H03: "seiza8", H04: "ash", H05: "axe", H07: "hero", H08: "onna-no-kan", H09: "lime", H10: "lineup", H11: "torishirabe"};
+// 複数枚用のとき、文字が読める寄りの絵に替える
+const artTall = {H09: "lime-close"};
+const artNow = item => $("tall").checked && artTall[item.file] || item.art;
 const cases = [
   ["01-award","二股","二股はできますか？","はい。\n記念に、表彰いたします。\n不名誉な賞です。"],
   ["02-minto","指名","指名しないと誰が来ますか？","みんとです。\n指名しても、みんとです。"],
@@ -218,12 +223,14 @@ const pictures={};
 const towel=load("illust/pattern.webp");
 const ready=Promise.all([towel,$("logo").decode(),...Object.entries(arts).map(async([key,art])=>{pictures[key]=await load(art[1]);})]);
 function background(towelLines){
-  ctx.fillStyle="#2b2152"; ctx.fillRect(0,0,1600,900);
+  ctx.fillStyle="#2b2152"; ctx.fillRect(0,0,1600,canvas.height);
   ctx.globalAlpha=.34;
-  ctx.drawImage(towelLines,0,0,1600,900);
+  const k=canvas.height/900;
+  ctx.drawImage(towelLines,800-800*k,0,1600*k,900*k);
   ctx.globalAlpha=1;
   const logo=$("logo");
-  ctx.drawImage(logo,1384,836,150,150*logo.height/logo.width);
+  const w=150*k;
+  ctx.drawImage(logo,1534-w,canvas.height-64*k,w,w*logo.height/logo.width);
 }
 // はさみで切ったように縁が少し揺れた紙
 function slip(x,y,w,h){
@@ -261,21 +268,29 @@ const ink="#1b1722";
 function measure(q,a,two){
   const qlines=q.split("\n").slice(0,2), all=a.split("\n").slice(0,3);
   const lines=all.filter(t=>!t.startsWith("※")), notes=all.filter(t=>t.startsWith("※"));
-  const qs=typeset(qlines,two?52:58,WIDTH-92,600);
-  const size=typeset(lines,two?62:lines.length+notes.length>2?68:76,WIDTH,900);
-  const gap=two?16:44;
+  const qs=typeset(qlines,two?52:form.q,WIDTH-form.indent,600);
+  const size=typeset(lines,two?62:form.a[+(lines.length+notes.length>2)],WIDTH,900);
+  const gap=two?16:form.gap;
   const noteSize=Math.max(24,Math.round(size*.42));
   const height=qlines.length*qs*1.36+gap+lines.length*size*1.42+(notes.length?size*.3+notes.length*noteSize*1.5:0);
   return {qlines,lines,notes,qs,size,noteSize,gap,height};
 }
-const LEFT=104, WIDTH=842;
+// 文字の置き場所と最大の大きさ。複数枚用は紙を上いっぱいに広げ、絵を下に置く
+const FORM={wide:{left:104,width:842,q:58,indent:92,a:[76,68],gap:44},tall:{left:112,width:1376,q:88,indent:140,a:[128,108],gap:52}};
+let {left:LEFT,width:WIDTH}=FORM.wide, form=FORM.wide;
+function shape(two){
+  $("tall").disabled=two;
+  const tall=$("tall").checked&&!two;
+  form=tall?FORM.tall:FORM.wide; LEFT=form.left; WIDTH=form.width;
+  canvas.height=tall?1360:900;
+}
 function block({qlines,lines,notes,qs,size,noteSize,gap},top){
   ctx.fillStyle="#d93a2b";
   ctx.font="italic "+qs*1.75+"px Georgia,'Times New Roman',serif";
   if(qlines[0]) ctx.fillText("Q",LEFT-6,top+qs*.6);
   ctx.fillStyle=ink;
   ctx.font="600 "+qs+"px "+serif;
-  qlines.forEach((line,i)=>ctx.fillText(line,LEFT+92,top+(i+.5)*qs*1.36));
+  qlines.forEach((line,i)=>ctx.fillText(line,LEFT+form.indent,top+(i+.5)*qs*1.36));
   const first=top+qlines.length*qs*1.36+gap;
   ctx.font="900 "+size+"px "+serif;
   lines.forEach((line,i)=>{
@@ -294,10 +309,20 @@ function block({qlines,lines,notes,qs,size,noteSize,gap},top){
   }
 }
 function draw(item,towelLines,q2,a2){
+  const two=!!(q2||a2);
+  shape(two);
   ctx.save();
   background(towelLines);
   ctx.textBaseline="middle";
-  const two=!!(q2||a2), pad=two?40:58, gap=two?40:0;
+  if(form===FORM.tall){
+    const b=measure(item.q.trim(),item.a.trim()), end=46+b.height+128;
+    slip(50,46,1500,b.height+128);
+    block(b,46+64);
+    paste(artNow(item),60,end-26,1480,1360-end);
+    ctx.restore();
+    return b.qs&&b.size && end<900;
+  }
+  const pad=two?40:58, gap=two?40:0;
   const blocks=[measure(item.q.trim(),item.a.trim(),two)];
   if(two) blocks.push(measure(q2,a2,two));
   if(two){ // 2問の字の大きさをそろえる
@@ -323,7 +348,7 @@ async function render(){
   const two=!!(q2||a2);
   $("save").disabled=true;
   notice.textContent="";
-  $("alt").value=description+[item.art,...(two?[item.art2]:[])].map(key=>arts[key]?.[2]||"").join("")
+  $("alt").value=description+[two?item.art:artNow(item),...(two?[item.art2]:[])].map(key=>arts[key]?.[2]||"").join("")
     +"\n質問「"+oneLine(q)+"」\n回答「"+plain(a)+"」"+(two?"\n質問「"+oneLine(q2)+"」\n回答「"+plain(a2)+"」":"");
   canvas.setAttribute("aria-label",$("alt").value);
   try{
@@ -337,7 +362,7 @@ async function render(){
     else $("save").disabled=false;
   }catch(error){
     if(token!==version) return;
-    ctx.clearRect(0,0,1600,900);
+    ctx.clearRect(0,0,1600,canvas.height);
     notice.textContent="背景を読み込めません。配布用のHTMLを使ってください。";
     console.error(error);
   }
@@ -381,6 +406,7 @@ $("question").oninput=$("answer").oninput=$("question2").oninput=$("answer2").on
   Object.assign(cases[selected],{q:$("question").value,a:$("answer").value,q2:$("question2").value,a2:$("answer2").value});
   render();
 };
+$("tall").onchange=()=>render();
 let target="art";
 $("art").onchange=$("art2").onchange=event=>{
   target=event.target.id;
@@ -400,7 +426,7 @@ $("own").onchange=async()=>{
 };
 $("save").onclick=()=>{
   const link=document.createElement("a");
-  link.download="suien-"+cases[selected].file+".png";
+  link.download="suien-"+cases[selected].file+(form===FORM.tall?"-multi":"")+".png";
   link.href=canvas.toDataURL("image/png");
   link.click();
 };

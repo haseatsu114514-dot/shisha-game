@@ -1,5 +1,5 @@
 // editor.html を suien-qa.zip にまとめ直し、その画面で画像を書き出して、ALT.md も更新する。リポジトリのルートで
-// node asset_sources/x-qa/export.cjs 01-award H01 …（番号なしなら、cards と picks にある全部）
+// node asset_sources/x-qa/export.cjs 01-award H01 …（番号なしなら、cards と picks にある全部。H01-multi のように書くと複数枚の投稿用）
 const { chromium } = require('playwright');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -20,7 +20,8 @@ const save = (f, url) => fs.writeFileSync(here(f), Buffer.from(url.split(',')[1]
   await page.goto('file://' + path.join(dir, 'suien-qa.html'));
   for (const id of ids) {
     const { png, alt, post } = await page.evaluate(async id => {
-      const i = cases.findIndex(c => c.file === id);
+      document.getElementById('tall').checked = id.endsWith('-multi');
+      const i = cases.findIndex(c => c.file === id.replace('-multi', ''));
       if (i < 0) throw Error(id + ' がありません');
       select(i); await render();
       if (document.getElementById('save').disabled) throw Error(id + ' ' + notice.textContent);
@@ -37,7 +38,7 @@ const save = (f, url) => fs.writeFileSync(here(f), Buffer.from(url.split(',')[1]
     }
     if (process.argv[2]) console.log(`${here(file)}\n\n【投稿本文】\n${post}\n\n【代替テキスト】\n${alt}\n`);
   }
-  if (!process.argv[2]) save('background.png', await page.evaluate(async () => { ctx.save(); background(await towel); ctx.restore(); return canvas.toDataURL('image/png'); }));
+  if (!process.argv[2]) save('background.png', await page.evaluate(async () => { document.getElementById('tall').checked = false; shape(false); ctx.save(); background(await towel); ctx.restore(); return canvas.toDataURL('image/png'); }));
   fs.writeFileSync(here('ALT.md'), alts);
   await browser.close();
   fs.rmSync(dir, { recursive: true });

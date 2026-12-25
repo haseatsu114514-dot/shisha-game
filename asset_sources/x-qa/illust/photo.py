@@ -8,6 +8,7 @@ ROOT = HERE.parents[2]
 # 名前: (元の画像, 切り抜く範囲, 出来上がりの幅, ぼかしの強さ, 傾き)
 PHOTO = {
     "onna-no-kan": (ROOT / "remake/img/cgs/portrait/cg_ch5_shuraba_hiyori.webp", (0, 40, 720, 940), 900, 15, -3),  # 本編のネタバレになるのでぼかす
+    "lime-close": (HERE / "raw/lime_01.png", (0, 800, 940, 1610), 1100, 0, 2),
     "lime": (HERE / "raw/lime_01.png", (0, 0, 1170, 1660), 900, 0, 2.5),
 }
 for k in sys.argv[1:]:
