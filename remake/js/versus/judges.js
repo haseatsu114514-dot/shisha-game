@@ -1,6 +1,6 @@
-// 選択画面に並べる審査員。文言は rules.js / guests.js の既存データ（preference / comment / hint）のみを使う。
+// 選択画面に並べる審査員。好みは投票と同じ taste から作り、会話は rules.js / guests.js の comment / hint を使う。
 import { judgePortrait } from "./guests.js";
-import { FINAL } from "./rules.js";
+import { FINAL, favoriteTaste } from "./rules.js";
 
 /** 選択画面で使う審査員表示データ。味の内部ID（flavor）は出さない。 */
 export function judgeEntries(rival) {
@@ -11,7 +11,7 @@ export function judgeEntries(rival) {
     role: final ? "店主" : guest.seat === "resident" ? "店の客" : guest.visitor ? "ゲスト" : "常連",
     visitor: !!guest.visitor,
     final,
-    preference: guest.preference || "",
+    preference: final ? guest.shop : favoriteTaste(guest),
     comment: guest.comment || "",
     color: guest.color || "#f4c684",
     portrait: final ? `img/ui/face_icons/new/face_${guest.id}.webp` : judgePortrait(guest),

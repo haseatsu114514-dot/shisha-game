@@ -32,7 +32,7 @@ export function retryTip(cs) {
 }
 
 // 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
-function coachFor(cs, { first, retry, final }) {
+function coachFor(cs, { first, retry, final, judges }) {
   const fans = label => {
     const seats = cs.drawWants[DRAW_LEVELS.indexOf(label)];
     const open = seats.filter(seat => seat !== "loyal").length; // 店主びいきの常連は、好みが合ってもほとんど動かない
@@ -50,14 +50,15 @@ function coachFor(cs, { first, retry, final }) {
   }
   const lessonHelp = {
     water: lesson(first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
-      ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
       ["band", first ? "黄色い点線の間が適量です♪ 多いほど吸い感が重くなりますッ！" : "水が多いほど吸い感は重くなる"],
       ["suction", first ? "人の印は、その吸い感が好きな審査員ですよ〜♪" : "人の印は、その吸い感が好きな審査員だ"],
+      [() => judges.button, first ? "審査員の好みを見たい時は、ここですッ！" : "審査員の好みは、ここでいつでも見られる"],
+      ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
     ]),
     mix: lesson(mixTip, [
       ["shelf", first ? "葉を押すと1g！ 入れた量は葉の右上に出ますッ！" : "葉を押すと1g。入れた量は右上の数字だ"],
       ["selected", first ? "＋と−で、合計12gにしてくださいね〜♪" : "＋と−で合計12gにしよう"],
-      ["summary", first ? "内訳を押すと葉を選べます。常連さんの一言もヒントですッ！" : mixTip],
+      ["summary", first ? "内訳を押すと葉を選べます。味の好みは「審査員」で見られますッ！" : mixTip],
     ]),
     pack: lesson(first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
@@ -151,7 +152,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ seat }) => seat)),
   });
-  Object.assign(cs, coachFor(cs, { first, retry, final }));
+  Object.assign(cs, coachFor(cs, { first, retry, final, judges }));
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
   const opponent = cs.opponent = createOpponent(rival, again, judges.button);
   const partCall = cs.partCall = createPartCall();
