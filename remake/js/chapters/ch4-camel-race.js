@@ -67,8 +67,10 @@ export async function visitCamelRace({ read, signal = null, isCurrent = () => tr
     return { completed: true, ...recorded, result };
   }, { consumed: outcome => outcome.firstClear === true, exp: { key: "camel_race", place: "camel_track", person: "faris" } });
   if (!outcome.completed) return { used: false, exerted: false };
-  const { best } = outcome.result;
-  if (outcome.firstClear) toast(`初めてレースを走り切った。${best.rank}位・スコア ${best.total}（${best.grade}）。`, { kind: "good" });
+  const { best, runs } = outcome.result;
+  if (outcome.firstClear && runs.length > 1) {
+    toast(`初完走！ ${runs.indexOf(best) + 1}走目の${best.rank}着・${best.total}点（${best.grade}）が全${runs.length}走のベスト！`, { kind: "good" });
+  } else if (outcome.firstClear) toast(`初めてレースを走り切った。${best.rank}位・スコア ${best.total}（${best.grade}）。`, { kind: "good" });
   else if (outcome.newBest) toast(`自己ベスト更新！ スコア ${best.total}（${best.grade}・${best.rank}位）`, { kind: "good" });
   if (!isCurrent() || state !== value) return { used: true, exerted: true, slotsUsed: 0 };
   // 結果の会話。読み切れなくても記録・消費は済んでいる（二重に付かない）。

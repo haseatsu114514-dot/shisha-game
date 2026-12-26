@@ -1,8 +1,8 @@
 // 絆は今の周回の完走数から求める。本編の経験値・認定とは独立。
 export const skills = [
-  { id: "breath", name: "深呼吸", plays: 1, effect: "スタミナが20以下で12回復", call: "深呼吸！ スタミナ回復" },
-  { id: "grit", name: "負けん気", plays: 3, effect: "競り負けた直後に強く加速", call: "負けん気！ 追い上げろ！" },
-  { id: "wind", name: "追い風", plays: 6, effect: "ラストスパートの開始時に加速", call: "追い風！ ラストスパート！" },
+  { id: "breath", name: "深呼吸", plays: 1, effect: "スタミナが20以下で12回復", call: "深呼吸！ スタミナ＋12" },
+  { id: "grit", name: "負けん気", plays: 3, effect: "競り負けた直後に強く加速", call: "負けん気！ 一気に加速" },
+  { id: "wind", name: "追い風", plays: 6, effect: "ラストスパートの開始時に加速", call: "追い風！ さらに加速" },
 ];
 
 export const medals = [
