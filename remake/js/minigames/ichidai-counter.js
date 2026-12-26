@@ -18,19 +18,27 @@ export function tasting(judge, mix) {
 export function counter(panel, { stock, mix, support }, hero) {
   const deck = [...COMMON, ...LEADERS[hero].extras];
   const s = supports[support];
+  const shelf = stock.map(id => {
+    const remaining = stock.filter(k => k !== id);
+    const limit = panel.reduce((sum,j) => sum + Math.max(...tasteCurve(j,remaining)),0);
+    const used = mix.includes(id);
+    const action = used ? CARDS[id].name+"を外す" : CARDS[id].name+"は選択外";
+    return btn("omit-"+id,card(id)+`<span>${tastes[id].map(k=>marks[k]).join("・")}　${used?"配合中":"未使用"}</span>
+      <b>${used?"外すと":"現在"} ${limit}点</b>`,"",
+      `aria-label="${action}　${names(remaining)}で味の上限${limit}点" aria-pressed="${!used}"`);
+  }).join("");
   return `<div class="counter">
+    <h3>外す葉を選ぶ <small>残る2種の味の上限（5組）</small></h3>
+    <div class="shelf">${shelf}</div>
+    <h3>専属サポート <small>一人を選んで効果を確認</small></h3>
+    <div class="choices">${Object.keys(supports).filter(k=>fits(k,mix)).map(k=>btn("staff-"+k,face(k)+`<span>${CARDS[k].name}</span>`,"choice",`aria-pressed="${k===support}"`)).join("")}</div>
+    ${mix.filter(id => !deck.includes(id)).map(id => `<p class="no-leaf">${CARDS[hero].name}の山に${CARDS[id].name}札なし。味と専属は有効。</p>`).join("")}
     <h3>常連の採点 <small>◎ 大好き　○ 好き　× 苦手</small></h3>
     <div class="tastings">
       <div class="aroma-row"><small>2枚目の熱 → 味の点</small>${heatLabels}</div>
       ${panel.map(j => `<div class="aroma-row"><span><b>${j.alias}</b>　${j.feel}<br>${preference(j)}</span>
         ${cells(tasteCurve(j,mix))}</div>`).join("")}
     </div>
-    <h3>等量ミックス <small>外す葉をタップ</small></h3>
-    <div class="shelf">${stock.map(id => btn("omit-"+id,card(id)+`<span>${tastes[id].map(k=>marks[k]).join("・")}　${mix.includes(id)?"配合中":"未使用"}</span>`,"",`aria-pressed="${mix.includes(id)}"`)).join("")}</div>
-    <p>片方だけ適温なら香りは3対1。ほかは半々。</p>
-    ${mix.filter(id => !deck.includes(id)).map(id => `<p class="no-leaf">${CARDS[hero].name}の山に${CARDS[id].name}札なし。味と専属は有効。</p>`).join("")}
-    <h3>専属サポート <small>一人を選んで効果を確認</small></h3>
-    <div class="choices">${Object.keys(supports).filter(k=>fits(k,mix)).map(k=>btn("staff-"+k,face(k)+`<span>${CARDS[k].name}</span>`,"choice",`aria-pressed="${k===support}"`)).join("")}</div>
     </div><div class="confirm-mix">
     <div class="contract" aria-live="polite">${card(support)}<div><b>${CARDS[support].name} ・ ${s.title}</b><br>${names(mix)}　各組1回<br>${s.text}</div></div>
     ${btn("accept","この一台に決定","royal broad")}</div>`;

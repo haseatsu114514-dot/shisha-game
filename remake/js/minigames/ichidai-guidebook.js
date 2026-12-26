@@ -32,6 +32,7 @@ function win(host, open) {
     <p>シーシャは<b>1人1台</b>。注文に合わせて自分の熱を調整し、2枚目で常連の好みを狙おう。</p>
     <details><summary>試合前の仕込み</summary>
       <p>タイトルの「配合と専属を選ぶ」で常連5人の好みを確認。棚の3種から外す葉をタップし、残る2種を半分ずつ配合する。相手と同じ配合も選べる。</p>
+      <p>「外すと」の点は残った2種で常連5人から取れる味の最高点の合計。実際は手札と熱で変わる。片方だけ適温なら香りは3対1、ほかは半々。</p>
       <p>その葉を得意とする<b>専属サポート</b>を1人選ぼう。仕込み画面で顔をタップすると、得意技の条件と点数を確認できる。</p>
       <p>配合と専属は5組を通して固定。対戦中に別の葉の札を出しても配合は変わらない。注文をタップすると、両者の仕込みと次の注文を確認できる。</p>
     </details>
@@ -102,6 +103,26 @@ function heat(host) {
   update();
 }
 
+function echo(host) {
+  const ids = ["hajime", "tsumugi", "minto"];
+  host.innerHTML = `<h3>相手の1枚目の熱を追おう</h3>
+    <p>相手が先攻。1枚目の後は<b>熱4</b>、2枚目の後は熱3。追熱の目標は最初の<b>熱4</b>のまま。</p>
+    <div class="gb-demo">
+      <strong>自分の2枚目。熱3のままどの札を出す？</strong>
+      <div class="gb-row gb-lineup">${ids.map(id => button(id, sample(id)+CARDS[id].name)).join("")}</div>
+      <div class="gb-report" role="status">札を選ぶと仕上げの熱がわかります</div>
+    </div>
+    <p>卓の<b>◆</b>は追熱できる仕上げの熱。出す前のつまみに札の熱変化を足して考えよう。</p>
+    <p>相手の1枚目が技なら追熱は封じられます。専属のサメちゃんなら突破できます。</p>`;
+  for (const id of ids) find(host,id).onclick = () => {
+    select(host,id);
+    const c = CARDS[id], after = 3+c.delta;
+    const advice = after === 4 ? "初手の熱4と一致！　追熱＋2点"
+      : after === 3 ? "相手の今の熱と同じ。初手の熱4を狙おう" : "冷えすぎ。熱を1上げる札を選ぼう";
+    host.querySelector(".gb-report").innerHTML = `<b>熱3 → ${c.name} → 仕上げ${after}</b>${advice}`;
+  };
+}
+
 function points(host) {
   const blends = Object.values(CARDS).filter(c => c.partner);
   const options = ["mint", "vanilla", "ice_hose"];
@@ -147,10 +168,10 @@ function points(host) {
 }
 
 export function guidebook(host) {
-  const pages = { win, heat, points };
+  const pages = { win, heat, echo, points };
   host.innerHTML = `<div class="gb">
     <div class="gb-row" role="group" aria-label="遊び方の項目">
-      ${button("win", "勝ち方")}${button("heat", "熱の練習")}${button("points", "得点")}
+      ${button("win", "勝ち方")}${button("heat", "熱の練習")}${button("echo", "追熱")}${button("points", "得点")}
     </div><div class="gb-page"></div></div>`;
   function open(key) {
     select(host, key);

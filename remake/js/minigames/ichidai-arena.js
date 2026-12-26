@@ -48,8 +48,10 @@ function editOrder(name) {
     return;
   }
   const scroll = panel.querySelector(".counter")?.scrollTop ?? 0;
+  const focus = panel.querySelector("button:focus-visible")?.dataset.test;
   modal("一台を仕込む", counter(setup.panel,order,setup.hero));
   panel.querySelector(".counter").scrollTop = scroll;
+  if (focus) panel.querySelector(`[data-test="${focus}"]`)?.focus({ preventScroll:true });
 }
 let table, resume, muted = false, hints = true, music = false;
 try { muted = Boolean(JSON.parse(localStorage.getItem("suien_remake_config"))?.mute); } catch { /* 保存不可でも遊べる */ }

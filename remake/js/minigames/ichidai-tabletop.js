@@ -1,5 +1,5 @@
 import { names, preference, tasting } from "./ichidai-counter.js";
-import { recap } from "./ichidai-review.js";
+import { recap, study } from "./ichidai-review.js";
 import { supports } from "./ichidai-panel.js";
 import { CARDS, createMatch, heats, nextRound, preview, rankedPreviews, act, choose, blocksEcho, echoTarget } from "./ichidai-blend.js";
 import { calmFlash } from "../core/transition-kit.js";
@@ -23,7 +23,14 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function render() {
     if (signal.aborted || finished || intro) return;
+    const key = scene.querySelector(".held:focus-visible, .adjust:focus-visible")?.dataset.test.slice(5);
     scene.innerHTML = board(g,{heat,index,busy,hints:showHints(),focus});
+    if (key && !busy && !panel.open) {
+      const button = node(key);
+      // 調整の端では選択中の札へ、未選択なら戻せる側のつまみへ。
+      const fallback = index !== null ? "hand-"+index : key === "cool" ? "warm" : "cool";
+      (button?.disabled ? node(fallback) : button)?.focus({preventScroll:true});
+    }
   }
   function point(el) {
     const r = el.getBoundingClientRect(), a = root.getBoundingClientRect();
@@ -65,7 +72,9 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function cancel() {
     if (intro) { begin(); return true; }
-    if (busy || finished || (index === null && heat === me.heat)) return false;
+    const dragging = !!drag;
+    if (dragging) { suppress = true; stopDrag(); }
+    if (busy || finished || (index === null && heat === me.heat)) return dragging;
     index = null;
     heat = me.heat;
     render();
@@ -87,10 +96,19 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function click(key) {
     if (key === "vs") return begin();
-    if (finished && key === "recap") return modal("勝負の内訳", recap(g,history,playLine));
+    if (finished && (key === "recap" || key === "study-back")) {
+      modal("勝負の内訳", recap(g,history,playLine));
+      if (key === "study-back") panel.querySelector('[data-test="ichi-study"]').focus({preventScroll:true});
+      return;
+    }
+    if (finished && key === "study") {
+      modal("2枚目の試し打ち", '<div class="study"></div>');
+      return study(panel.querySelector(".study"),g.orders,history);
+    }
     if (key === "log" || key === "receipt") return log(key === "receipt");
     if (key === "pile") {
-      const remaining = [...new Set(me.deck)].sort((a,b) => CARDS[a].lo-CARDS[b].lo);
+      const remaining = [...new Set(me.deck)].sort((a,b) => CARDS[a].lo-CARDS[b].lo ||
+        CARDS[a].hi-CARDS[b].hi || a.localeCompare(b));
       return modal(`残りの山札　${me.deck.length}枚`, `<p>適温が低い順</p><div class="timeline">${remaining.map(id =>
         `<p>${suitMark(CARDS[id].suit)}　${range(CARDS[id])}　${CARDS[id].name} ×${me.deck.filter(k => k === id).length}</p>`).join("")}</div>`);
     }
@@ -212,11 +230,15 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
       note = "技で相手の追熱を封じた";
     }
     // 補充する前の自分の2手目だけを比較。相手の手札や次の補充は参照しない。
-    const best = !r.side && p.plays.length ? rankedPreviews(g,move.heat)[0] : null;
+    const trial = !r.side && p.plays.length ? {
+      hand:p.hand.slice(), index:move.index, options:rankedPreviews(g,move.heat),
+      blocked:blocksEcho(CARDS[other.plays[0].id],p.recipe),
+    } : null;
+    const best = trial?.options[0];
     const alternative = best && best.points > r.points ? best : null;
     const played = act(g,move);
     played.note = note;
-    history.push({...played, round:g.round, alternative});
+    history.push({...played, round:g.round, alternative, trial});
     heat = me.heat;
     focus = null;
     render();
@@ -262,15 +284,20 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function aimed(e) { return document.elementFromPoint(e.clientX,e.clientY)?.closest(".seat.target"); }
   root.addEventListener("pointerdown", e => {
+    if (drag || !e.isPrimary || e.button !== 0) return;
     suppress = false;
-    if (!e.isPrimary || e.button !== 0 || busy || panel.open || g.review || finished) return;
-    const key = e.target.closest("button")?.dataset.test;
+    if (busy || panel.open || g.review || finished) return;
+    const button = e.target.closest("button"), key = button?.dataset.test;
     if (!key?.startsWith("ichi-hand-")) return;
     const i = +key.split("-").at(-1);
-    if (preview(g,{index:i,heat})) drag = {index:i,x:e.clientX,y:e.clientY};
+    if (!preview(g,{index:i,heat})) return;
+    // 閾値を超える前も画面外での解放を受け取る。タップは元の札に届ける。
+    button.setPointerCapture(e.pointerId);
+    drag = {id:e.pointerId,index:i,x:e.clientX,y:e.clientY};
   }, opts);
   root.addEventListener("pointermove", e => {
-    if (!drag || !e.isPrimary) return;
+    if (e.pointerId !== drag?.id) return;
+    if (panel.open || busy || (e.pointerType === "mouse" && !(e.buttons & 1))) return cancel();
     if (!drag.el) {
       if (Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10) return;
       root.setPointerCapture(e.pointerId);
@@ -285,15 +312,19 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     drag.over?.classList.add("aim");
   },opts);
   root.addEventListener("pointerup", e => {
-    if (!drag || !e.isPrimary) return;
+    if (e.pointerId !== drag?.id) return;
+    if (panel.open || busy) return cancel();
     const moving = drag.el, target = aimed(e);
     stopDrag();
     if (!moving) return;
     suppress = true;
     if (target) play(); else cancel();
   },opts);
-  root.addEventListener("pointercancel",() => { if (drag?.el) cancel(); stopDrag(); },opts);
-  root.addEventListener("click", e => { if (suppress && e.detail) { e.preventDefault(); suppress=false; } },{capture:true,signal});
+  root.addEventListener("pointercancel", e => { if (e.pointerId === drag?.id) cancel(); },opts);
+  window.addEventListener("blur", () => { if (drag) cancel(); },opts);
+  root.addEventListener("click", e => {
+    if (drag || (suppress && e.detail)) { e.preventDefault(); suppress=false; }
+  },{capture:true,signal});
   return { click, cancel, refresh: render, destroy() {
     controller.abort();
     clearTimeout(intro);

@@ -179,7 +179,7 @@ export function preview(g, move) {
 
 // 手番ガイドと対戦後の振り返りの両方で、今の手札で確定できる得点だけを比較する。
 export function rankedPreviews(g, heat) {
-  return moves(g).map(m => preview(g,m)).sort((a,b) =>
+  return moves(g).map(m => ({ ...preview(g,m), index:m.index })).sort((a,b) =>
     b.points - a.points || Math.abs(a.heat-heat) - Math.abs(b.heat-heat));
 }
 

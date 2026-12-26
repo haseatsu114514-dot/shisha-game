@@ -118,8 +118,8 @@ function tip(g, heat, legal, index, r, hints, target, options) {
         ? `追熱なしでも${route(best)}で＋${best.points}点`
         : `${route(best)} → 仕上げ${best.after}　＋${best.points}点`;
     }
-    const status = target ? `仕上げ${target}で追熱＋2` : blocked ? "相手の技で追熱不可" : "追熱には届きません";
-    return `<div class="cue" role="status"><strong>あなたの手番　${second ? "2枚目　"+status : "1枚目"}</strong>
+    const status = target ? `相手の初手と同じ熱${target}で追熱＋2` : blocked ? "相手の技で追熱不可" : "追熱には届きません";
+    return `<div class="cue" role="status"><strong>${second ? "2枚目　"+status : "あなたの手番　1枚目"}</strong>
       ${hints || !any ? `<span>${copy}</span>` : ""}</div>`;
   }
   const c = CARDS[me.hand[index]];
@@ -199,16 +199,22 @@ function tasteHint(g, options) {
   return "味＋"+best+" 熱"+bands.join("・");
 }
 
-function guestTip(g, options, hints) {
+function guestTip(g, options, hints, heat) {
   const me = g.players[0], id = me.recipe.support;
   const {judge} = g.orders[g.round-1];
+  const second = me.plays.length === 1;
   const example = options.find(o => o.support === 2) || options.find(o => o.support);
+  const best = options[0];
+  const showingMove = second && hints && options.some(o => o.heat === heat);
   let info = supportHint(id);
   if (me.plays.some(r => r.support)) info = "発動済";
+  else if (showingMove && best.support) info = `上の${best.points}点に専属＋${best.support}を含む`;
+  else if (showingMove && example) info = "別の手で専属点あり";
   else if (example && hints) info = `${route(example)}＋${example.support}`;
   else if (me.plays.length && id === "sumi") info = "調整±2は1枚目のみ";
   else if (me.plays.length && !example && options.length) info = "今回は専属点なし";
-  return btn("guest", `${face(id)}<span>${judge.alias}　${judge.feel}　${tasteHint(g, options)}
+  const taste = showingMove ? `この手の味 ${best.taste}点` : tasteHint(g, options);
+  return btn("guest", `${face(id)}<span>${judge.alias}　${judge.feel}　${taste}
     <br>${CARDS[id].name}　${info}</span>${icon("next")}`, "panel-tip");
 }
 
@@ -219,7 +225,7 @@ export function board(g, { heat, index, busy, hints, focus }) {
   const target = playing ? echoTarget(g, index) : null;
   const options = playing ? rankedPreviews(g, heat) : [];
   const footer = index === null
-    ? guestTip(g,options,hints)
+    ? guestTip(g,options,hints,heat)
     : btn("cancel", icon("close"), "coin", 'aria-label="選択を取り消す"') +
       btn("commit", r ? `この札を出す　＋${r.points}点` : "適温外", "royal", r ? "" : "disabled");
   return `<section class="duel" ${test("board")} data-turn="${g.turn}" data-round="${g.round}"
