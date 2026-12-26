@@ -484,7 +484,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       { target: petSpot, text: "頭やあごをなでてみてねぇ。長押しすると、好きな場所を教えてくれるかも" },
       { target: dockButtons.play, text: "じゃらしは指で動かせるよ。先っぽを追いかけてくるの" },
       { target: joyBar, text: "ハートは今日のごきげん。吹き出しをそのまま押しても応えられるよぉ" },
-      { target: turnBar, text: "「ふれあい」は残りの回数だよ。下の遊びを3つそろえると、ハイタッチできるの" },
+      { target: () => [turnBar, today.ticket], text: "「ふれあい」は残りの回数だよ。左上の札に肉球を3つ集めると、ハイタッチできるの" },
       { target: shot, text: `「ほか」を開いてね。ハートが${PHOTO_HEARTS}つあれば撮影できるよぉ` },
       { target: bookButton, text: "しぐさはてつこ手帳に、会った猫は猫図鑑に残るよ" },
       { target: joyBar, text: "帰る時のハートが多いほど、てつこちゃんと仲良くなれるよぉ" },
@@ -736,7 +736,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           delete host.dataset.guideTools;
           showRareArrival();
           noteInput();
-          if (session.stage === 0 && !session.turns) {
+          if (session.stage === 0 && !session.turns && !session.wish) {
             ghost.hidden = reduced;
             showLine("ましろ", "「はじめくんも、頭をそっとなでてみて？」");
           }
@@ -829,7 +829,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       turnBar.dataset.left = String(left);
       turnBar.dataset.low = String(left <= 2 && !session.ended);
       turnBar.setAttribute("aria-label", `あと ${left} 回`);
-      remaining.textContent = `あと${left}回`;
+      remaining.textContent = host.dataset.ended === "turns" ? "おしまい" : `あと${left}回`;
       // 写真: しぐさが見えていて、ごきげんが良い時（ハート PHOTO_HEARTS 以上）に撮れる（まだ撮っていないしぐさは光る）。
       // しぐさは見えているのに撮らせてくれない時は、要るハートの数を札に出す（押すと、顔をそむける）。
       const gathering = session.yard.gathering;
@@ -931,6 +931,9 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       clearTimeout(wishTimer);
       wish.disabled = !want || leaving || wrapping;
       if (want) {
+        // てつこの合図が出たら、なでる見本と二つの指示を同時に出さない。
+        clearTimeout(ghostTimer);
+        ghost.hidden = true;
         wish.hidden = false;
         wish.innerHTML = icon(WISH_ICON[want.kind] || "dots");
         // 猫が画面の左寄り（ベンチ）にいる時は、頭の右上に出す（左上の題の札とハートに重ねない）。
@@ -1215,7 +1218,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const heartLabel = outcome.capUp ? `次から上限${outcome.nextCap}つ` : "今日のごきげん";
       const bondLabel = outcome.levelUp && BOND_TURN_LEVELS.includes(outcome.level) ? "次からふれあい＋1回"
         : outcome.levelUp && outcome.level === TETSUKO_VOICE_LEVEL ? "次から心の声が聞ける"
-        : outcome.after === JOY_MAX ? "なかよし満タン" : "なかよし";
+        : outcome.after === JOY_MAX ? "なかよし満タン" : `なかよし　次の肉球まで${BOND_STEP - outcome.after % BOND_STEP}`;
       const shownAt = Date.now();
       const card = el("button.tt-result", { type: "button", "aria-label": `${note} ${heartLabel}。ハート ${outcome.hearts}。${bondLabel}。なかよし ${outcome.gain > 0 ? `+${outcome.gain}` : "そのまま"}`,
         dataset: { test: "tetsuko-result", hearts: String(outcome.hearts), gain: String(outcome.gain), level: String(outcome.level), up: String(outcome.levelUp),
@@ -1274,7 +1277,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (!today.mark(reaction)) return;
       if (today.ready) SE.pon?.();
     }
-    let pausedNodes = [];
+    let pausedNodes = [], fivePlayed = false;
     function openPlaySheet() {
       if (done || leaving || panel || pouncing || tutorial?.showing || (wrapping && !today.ready)) return;
       noteInput();
@@ -1286,9 +1289,13 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       pausedNodes = [...host.children].filter(n => n !== playSheet && !n.inert);
       for (const node of pausedNodes) node.inert = true;
       playSheet.setAttribute("aria-label", today.ready ? "てつことハイタッチ" : "今日の遊び");
-      playSheet.replaceChildren(today.ready ? highFive({ el, session, reduced, SE, close: closePlaySheet }) : today.page());
+      playSheet.replaceChildren(today.ready ? highFive({
+        el, session, reduced, SE, close: closePlaySheet, onComplete: () => { fivePlayed = true; },
+      }) : today.page());
       playSheet.hidden = false;
-      playSheet.querySelector('[data-test="tetsuko-five-paw"], .tt-game-line:enabled')?.focus({ preventScroll: true });
+      const first = playSheet.querySelector('.tt-game-line[data-asked="true"]')
+        || playSheet.querySelector('[data-test="tetsuko-five-paw"], .tt-game-line:enabled');
+      first?.focus({ preventScroll: true });
       SE.click?.();
     }
     function closePlaySheet() {
@@ -1983,6 +1990,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const photo = session.album.find(entry => entry.moment === pick.id);
       const known = pick.id === BLACK_CAT_PHOTO.id ? !!photo : session.found.includes(pick.id);
       const clue = clues.get(pick.id);
+      const keyClue = !bondPick && (clue || clues.values().next().value);
       const aside = known && bookThought(bondLevel(bondNow), pick.id, photo);
       const print = photo && prints.get(pick.id);
       const viewPrint = event => {
@@ -2024,6 +2032,10 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
             peaks > 0 ? el("span.tt-book-joy", { dataset: { test: "tetsuko-book-joy" } }, [el("i.tt-book-heart", { "aria-hidden": "true", html: HEART_SVG }), `ごきげん　${peaks}回`]) : null]), guestCard]),
           el("div.tt-cards", cards)]),
         el("div.tt-page.right", [detail]),
+        keyClue ? el("p.tt-clue-key", [
+          el("i.tt-clue", { "aria-hidden": "true", html: icon(WISH_ICON[keyClue.kind]) }),
+          "印つき＝今日探せるしぐさ",
+        ]) : null,
       ]), close);
     }
     // -- あそびかた（「？」）: 開いている間は自律行動を止める。Esc・閉じるで戻る。
@@ -2140,6 +2152,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       finish();
     }
     function finishFarewellAfter(ms) {
+      // 最後の一手でそろっても、初めてのハイタッチは急かさない。「帰る」と結果札はそのまま使える。
+      if (host.dataset.ended === "turns" && today.ready && !fivePlayed) return;
       const until = Date.now() + ms;
       if (until <= farewellUntil) return;
       farewellUntil = until;
@@ -2209,7 +2223,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       renderJoy();
       // 通いはじめの人には、なでる手の手本を少しだけ見せる（触ると消える）。
       if (!reduced && session.sessions < 2) ghostTimer = setTimeout(() => {
-        if (!done && !yard.dataset.opening && !tutorial?.showing && Date.now() - lastInputAt >= GHOST_MS - 50) ghost.hidden = false;
+        if (!done && !session.wish && !yard.dataset.opening && !tutorial?.showing && Date.now() - lastInputAt >= GHOST_MS - 50) ghost.hidden = false;
       }, GHOST_MS);
       lastInputAt = Date.now();
     }

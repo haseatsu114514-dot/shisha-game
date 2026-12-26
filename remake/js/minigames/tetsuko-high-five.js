@@ -2,7 +2,7 @@ import { poseUrl } from "./tetsuko-art.js";
 import { TETSUKO_VOICE_LEVEL } from "./tetsuko-voice.js";
 
 // シールがそろった日の、おまけのふれあい。時間制限も、回数やごきげんの消費もない。
-export function highFive({ el, session, reduced, SE, close }) {
+export function highFive({ el, session, reduced, SE, close, onComplete }) {
   let round = 0, count = 0;
   const stamps = Array.from({ length: 3 }, () => el("i"));
   const title = el("h3", "てつことハイタッチ");
@@ -54,7 +54,10 @@ export function highFive({ el, session, reduced, SE, close }) {
     render();
     const finish = count === 3;
     (finish ? SE.twinkle : count === 1 ? SE.pon : SE.good)?.();
-    if (finish) leave.focus({ preventScroll: true });
+    if (finish) {
+      onComplete();
+      leave.focus({ preventScroll: true });
+    }
     if (reduced) return;
     const stamp = stamps[count - 1];
     stamp.animate([{ scale: "1.6", rotate: "-18deg" }, { scale: "1" }], { duration: 290, easing: "ease-out" });
