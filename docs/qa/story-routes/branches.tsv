@@ -930,8 +930,8 @@ ch3_mashiro_cup_warm	main	15	choice	0	cup_stay	{"id":"ch3_cup_stay"}
 ch3_mashiro_cup_warm	main	15	choice	1	cup_kettle	{"id":"ch3_cup_stay"}
 ch3_mashiro_glass_cloth	main	17	condition	T	lover	{"condition_type":"lover","char_id":"mashiro"}
 ch3_mashiro_glass_cloth	main	17	condition	F	friend	{"condition_type":"lover","char_id":"mashiro"}
-ch3_mashiro_bench_tea	main	22	condition	T	lover	{"condition_type":"lover","char_id":"mashiro"}
-ch3_mashiro_bench_tea	main	22	condition	F	friend	{"condition_type":"lover","char_id":"mashiro"}
+ch3_mashiro_bench_tea	main	23	condition	T	lover	{"condition_type":"lover","char_id":"mashiro"}
+ch3_mashiro_bench_tea	main	23	condition	F	friend	{"condition_type":"lover","char_id":"mashiro"}
 ch3_mashiro_curry	main	22	choice	0	curry_here	{"id":"ch3_curry_tomorrow"}
 ch3_mashiro_curry	main	22	choice	1	curry_mukai	{"id":"ch3_curry_tomorrow"}
 ch3_mukai_latte_cat	main	15	choice	0	latte_photo	{"id":"mukai_latte_pause"}
@@ -952,8 +952,8 @@ ch3_outing_enmaku_answer	main	2	condition	T	tried	{"condition_type":"flag","flag
 ch3_outing_enmaku_answer	main	2	condition	F	untried	{"condition_type":"flag","flag":"_ch3_trial_ayatori"}
 ch3_outing_tetsuko	main	3	choice	0	pet	{"id":"ch3_tetsuko_care"}
 ch3_outing_tetsuko	main	3	choice	1	feed	{"id":"ch3_tetsuko_care"}
-ch3_outing_tetsuko_wait	main	2	choice	0	play	{"id":"ch3_tetsuko_wait"}
-ch3_outing_tetsuko_wait	main	2	choice	1	sit	{"id":"ch3_tetsuko_wait"}
+ch3_outing_tetsuko_wait	main	6	choice	0	play	{"id":"ch3_tetsuko_wait"}
+ch3_outing_tetsuko_wait	main	6	choice	1	sit	{"id":"ch3_tetsuko_wait"}
 ch3_outing_tetsuko_lap	main	7	choice	0	stay	{"id":"ch3_tetsuko_lap"}
 ch3_outing_tetsuko_lap	main	7	choice	1	stand	{"id":"ch3_tetsuko_lap"}
 ch3_outing_volk_visit_b	main	6	condition	T	own	{"condition_type":"flag","flag":"_ch3_volk_umbrella"}
