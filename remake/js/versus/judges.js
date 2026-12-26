@@ -35,7 +35,8 @@ function demand(judges, id) {
 
 // 端末ごとに絵柄や色が変わる絵文字を避ける。集計と各審査員の両方に同じ印を使う。
 const heart = '<path d="M12 21C8 17.7 1.4 13.3 1.4 7.8C1.4 2.1 8.6 .2 12 5.3C15.4 .2 22.6 2.1 22.6 7.8C22.6 13.3 16 17.7 12 21Z"/><path class="shine" d="M5 8q.2-2 2.4-2.4"/>';
-const crack = '<path d="M10 21C7 18 0 13 .4 7.6C.8 1.8 7.6 .8 10.6 5L7 11.5L11.1 13Z M14.7 3.9C19.7 .2 24 4.2 23.6 8.8Q23.4 13.9 13.2 21.4L16.4 11.1L12 9.8Z"/>';
+// 小さな札でも稲妻の印と混同しないよう、二片を離して高さもずらす。
+const crack = '<path d="M8.8 20.3C5 16.5.3 12.7.3 7.4C.3 2 6.8.6 10.4 4.5L6.6 10.7L10.5 12.4ZM15.3 6C18.7 2 23.8 4.5 23.8 9.2C23.8 15 17.9 19.1 12.5 22.7L15.2 14L11.9 12Z"/>';
 const icons = {
   heart, crack,
   crown: '<path d="M1 5l6 5 5-8 5 8 6-5-2.6 11.5H3.6ZM4 19h16v3H4Z"/><path class="jewel" d="m12 8 2.3 4-2.3 3-2.3-3Z"/>',
@@ -61,12 +62,16 @@ export function markGenreTabs(judges, tabs) {
   }
 }
 
-function tasteMark(judges, id) {
-  const { color, icon } = GENRES[id];
-  return el("span.sv-demand-line", [
-    el("i.vtc-genre", { style: { "--g": color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
+// 表の左端も配合のタブと同じく、味の名前の下に全員分の反応を置く。
+function tasteHeading(judges, id) {
+  const { label, color, icon } = GENRES[id];
+  return [
+    el("span.sv-demand-line", [
+      el("i", { style: { color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
+      label,
+    ]),
     tasteIcon(...demand(judges, id)),
-  ]);
+  ];
 }
 
 function judgeTable(judges) {
@@ -80,13 +85,11 @@ function judgeTable(judges) {
       row("吸い感", judges.map(guest => el("td", { dataset: { level: "好き" } }, [
         el("b", "♥" + guest.feel), feelMark(guest.feel),
       ])), { class: "sv-feel" }),
-      ...Object.entries(GENRES).map(([id, { label, color }]) => row([
-        tasteMark(judges, id), label,
-      ], judges.map(guest => {
+      ...Object.keys(GENRES).map(id => row(tasteHeading(judges, id), judges.map(guest => {
         const level = likingOf(guest, id), score = preference(guest, id);
         const status = score > 1 ? "favorite" : score > 0 ? "liked" : score < 0 ? "low" : "even";
         return el("td", { dataset: { level } }, [tasteIcon(status, level)]);
-      }), { style: { "--taste": color } })),
+      }))),
     ]),
   ]);
 }

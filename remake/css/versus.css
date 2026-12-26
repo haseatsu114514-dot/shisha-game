@@ -2365,7 +2365,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-judges-sheet table { width: 100%; padding: 8px; border-spacing: var(--gap); table-layout: fixed; }
 .sv-judges-sheet :is(th, td) { padding: 0; font-weight: 900; }
-.sv-judges-sheet thead td { width: 70px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 9px; }
+.sv-judges-sheet thead td { width: 82px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 9px; }
 .sv-judges-sheet thead th { padding: 3px 0 8px; vertical-align: top; }
 .sv-judges-sheet thead b { display: block; font: 900 17px/1.4 var(--font); white-space: nowrap; text-shadow: 1px 2px var(--ink); }
 .sv-judges-sheet thead small { display: block; font: 700 12px/1.35 var(--font); color: #f6ecff; white-space: nowrap; }
@@ -2396,7 +2396,7 @@ html, body { overscroll-behavior: none; }
   justify-content: center;
   vertical-align: middle;
   --heart: #ff799e;
-  --crack: #b9a7ff;
+  --crack: #c8b8ff;
   --neutral: #c6b6d7;
   --mark: 17px;
 }
@@ -2409,6 +2409,7 @@ html, body { overscroll-behavior: none; }
 .sv-demand .shine { fill: none; stroke: #fff5eb; stroke-width: 2.1; stroke-linecap: round; }
 .sv-demand .crown { fill: #ffdc59; width: calc(var(--mark) * 1.14); }
 .sv-demand .jewel { fill: #b63550; }
+.sv-demand[data-status="mixed"] { gap: 2px; }
 .sv-demand .crack { fill: var(--crack); }
 .sv-demand .dash { fill: var(--neutral); }
 .sv-demand[data-status="hot"] .heart { width: calc(var(--mark) * .8); }
@@ -2416,14 +2417,21 @@ html, body { overscroll-behavior: none; }
 .vtc-genres [aria-pressed="true"] .sv-demand {
   --heart: #d31652;
   --crack: #6335b4;
-  --neutral: #94829f;
+  --neutral: #776286;
 }
 .vtc-genres [aria-pressed="true"] .crown { fill: #702945; }
 .vtc-genres [aria-pressed="true"] .jewel { fill: #fff6b9; }
 .sv-judges-sheet tbody td .sv-demand { --mark: 24px; gap: 1px; }
-.sv-demand-line { display: flex; align-items: center; justify-content: center; gap: 2px; margin-bottom: 3px; }
-.sv-demand-line .sv-demand { --mark: 16px; }
-.sv-judges-sheet tbody i:has(svg) { width: 17px; aspect-ratio: 1; color: var(--taste); border: none; background: none; }
+.sv-demand-line {
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1.25; letter-spacing: -.05em;
+}
+.sv-demand-line i { width: 15px; flex: none; }
+.sv-judges-sheet tbody th .sv-demand {
+  display: flex;
+  --mark: clamp(15px, calc(var(--row) - 17px), 19px);
+  margin-top: 2px;
+}
 .sv-judges-sheet svg { display: block; }
 .sv-judges-sheet tbody td {
   height: var(--row);
@@ -2466,7 +2474,8 @@ html, body { overscroll-behavior: none; }
 }
 .sv-judges-sheet .sv-judges-close:active { translate: 0 2px; background: #fff0a5; }
 @media (max-width: 379px) {
-  .sv-judges-sheet thead td { width: 62px; }
+  .sv-judges-sheet thead td { width: 74px; }
+  .sv-judges-sheet thead small { letter-spacing: -.055em; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) :is(b, .sv-steps) { letter-spacing: -.03em; font-size: 13px; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) .sv-steps i { width: 9px; }
 }
@@ -2486,7 +2495,7 @@ html, body { overscroll-behavior: none; }
   .sv-judges-sheet table { padding-block: 2px; }
   .sv-judges-sheet thead th { padding-block: 1px 3px; }
   .sv-judges-sheet .sv-judge-face { margin-bottom: 1px; }
-  .sv-judges-sheet tbody i:has(svg) { width: 14px; margin-bottom: 0; }
+  .sv-judges-sheet tbody th .sv-demand { margin-top: 0; }
   .sv-judges-sheet tbody b { line-height: 1.25; }
   .sv-judges-sheet footer { padding-block: 3px 6px; }
 }
