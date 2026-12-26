@@ -345,24 +345,27 @@ Git LFSの容量超過で画像を送れなかったため、画面とログは�
 |軸|照合した対象と手順|結果|
 |---|---|---|
 |名前|characters.json 47レコード。name・display_name・ルビ・private_name・lime_name を抽出し、台詞、紹介、ダイジェスト、VSの名前札と照合。旧名は check_legacy_terms でも検索|完了。営業名、私的な名乗り、アカウント名を区別|
-|口調|voice 14人の一人称、うち9人の主人公呼称。台詞131ファイル、LIME、補助JSONの話者・本文とJS配列から29,414行の候補を抽出。返信・引用・TRPG配役・腹話術を切り分け、人物キーの友人・恋人・雑談文も別に検索|完了。博士、サメちゃんを修正。神崎は下記判断待ち|
+|口調|voice 14人の一人称、うち9人の主人公呼称。台詞131ファイル、LIME、補助JSONの話者・本文とJS配列から29,414行の候補を抽出。返信・引用・TRPG配役・腹話術を切り分け、人物キーの友人・恋人・雑談文も別に検索|完了。博士、サメちゃんを修正。神崎は下記の追補で解決|
 |所属と店|affiliation 37件。英字の大小・空白とカナ名を検索。紹介、店、地図、VSの shop・who と照合|完了。元勤務先・姉妹店・海外支店は分けた|
 |フレーバーとアイテム|85銘柄、機材64件。名称・短縮名と図鑑、台詞、ロード紹介68件、レシピ516件の系統キーを照合|完了。earlgrey は4銘柄共通の系統。blue_haven は内部ID。店頭用画像 remake/img/shop/forcefect/blue_haven.webp の缶は BLUE HAYVEN|
 |数値|年齢欄35件（不明・対象外含む）、学年・歳・年生の出現箇所、好感度19人の段階と♥5後171場面。master_spec、story_and_structure、affinity-stages、会話、表示を照合|完了。みんとの自称20歳と今年29歳、劇中役の学年を区別|
 |好感度ダイジェスト|514件を dialogue_id で467イベントに結合（枝指定80件、friends の一服を含む）。人物、数、品名、引用語、原文と共通しない語を抽出。分岐は relationship_digests で検査|完了。神崎の第2回を修正|
 |本編とVS|共通17人（対戦相手5、ゲスト10、はじめ、ココタン）、店5、葉12。rules、guests、script、story と本編を照合|完了。博士は口調に計上|
 
-### 修正した3件（6か所）
+### #6222 で修正した3件（6か所）
 
 - remake/js/versus/script.js 159・178。博士の対戦前と勝利後の「はじめくん」を data/characters.json 711 の voice.hajime_address「逢縁くん」に変更。機材自慢の「俺」は定義どおり。
 - data/lime_messages.json 3150・3178。開店連絡と映画の誘いの「はじめ」を「お主」に変更。voice 欄のないサメちゃんは characters.json 1365 の speech_style.samechan と docs/proofreading_recurrence_rules.md C3 が一致。初対面の復唱、恋人時の意図的な言い直しは対象外。
 - data/relationship_digests.json 1132・1134。ch2_kumicho_second の「盃と0分立ち上げ」「蒸らさず」を「盃と炭の動かし方」、蒸らして一口吸ってから炭をずらす記述に変更。正本は data/dialogue/ch2_kumicho.json 317〜357。旧習得者の制作機能は別。
 
-### 判断待ち 1件
+### 追補 神崎の呼称（判断待ち 0件）
 
-神崎が♥5で兄弟の盃を交わした後の呼称。data/characters.json 666〜669 の voice は常に「あんちゃん」、docs/owner_requests.md BAF05（#3695）は盃以降「兄弟」。data/dialogue/ch2_kumicho.json 1387・1397、ch5_shops.json 1579〜1586、bond_after.json 9〜102、remake/data/friends.json 1142〜1270、data/lime_messages.json 3878 などに「兄弟」。bond_after.json 16 の回想だけ「あんたの煙」。盃以降を例外にするかで修正先が変わるため一括保留。章別の分岐も対象（ch2_tournament、ch3_ch4_home、ch3_home_calls、ch4_prep_home、ch4_beach、ch4_guests_dubai、ch4_morning、visit_chains、growth_lessons の「兄弟」）。
+- docs/owner_requests.md BAF05（#3695）と brand/character_profiles.md の設定に合わせ、data/characters.json の神崎の voice に盃以降の「兄弟」を明記。五厘の兄弟分になった時や♥5到達時はまだ「あんちゃん」。第2章・第5章とも「兄弟の盃」を渡す場面で台本どおりに切り替わる。
+- 以後の共通台詞と勝負の申し込みは、今の周の読了記録（finales.kumicho）で切り替える。LIMEは受信時の呼称を残す。本編と独立したVSは従来どおり。bond_after_kumicho_1 の「あんたの煙」を「兄弟の煙」に修正。交流の記録は呼称の引用がなく、内容も一致。
+- Python 6本、Node 27本、ブラウザの bonds、変更台詞のレイアウト4種が通過。初回不足した画像を補って再検査。神崎の「あんちゃん」を含む台詞59行を会話エンジンで個別に照合し、読了前後と読了記録を外した後の表示ログを確認。
+- Chromium 縦390×844で第2章の大会前・大会後、第5章の締めくくりを直接再生。前後の来店、勝利、稽古の誘いと、盃後の回想を確認。第2章大会後・第5章でセーブを読み直しても新旧のLIMEは受信時の呼称を維持。第5章の再検査は描画前に取得して失敗したため、表示を待って再実行し通過。全章の通しプレイは未実施。
 
-### 再照合と完了条件
+### #6222 の再照合と完了条件
 
 - 修正後の抽出で博士の「逢縁くん」19件、該当2通に「お主」、神崎の記録に旧手順なし。7軸を再点検し、未分類の矛盾なし。
 - Python の check_legacy_terms、check_mashiro_address、check_dialogue_links、check_story_canon、lint_dialogue（ERROR 0、既存WARN 222）、tidy_dialogue_text --dry-run が通過。表現の自動整形は未適用。
