@@ -252,9 +252,9 @@ test("LFS checkout verifies cache hits, batch downloads and fallback before repl
   assert.equal(readFileSync(join(cwd, image), "utf8"), pointer);
   const asset = join(endpoint, "body");
   writeFileSync(asset, Buffer.alloc(body.length));
-  writeFileSync(batch, JSON.stringify({ objects: [
-    { oid, size: body.length, actions: { download: { href: pathToFileURL(asset).href } } },
-  ] }));
+  const item = { oid, size: body.length, actions: { download: { href: pathToFileURL(asset).href } } };
+  // A repeated response must not schedule or count the same download twice.
+  writeFileSync(batch, JSON.stringify({ objects: [item, item] }));
   // Two paths with the same OID need one payload.
   const duplicate = join(cwd, "assets/copy.webp");
   writeFileSync(duplicate, pointer);
@@ -265,9 +265,38 @@ test("LFS checkout verifies cache hits, batch downloads and fallback before repl
   writeFileSync(asset, body);
   const first = run();
   assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /1 downloaded, 0 left/);
   assert.ok(first.stdout.includes(`planned payload bytes=${body.length}\n`));
   assert.ok(first.stdout.includes(`verified payload bytes=${body.length}\n`));
   assert.deepEqual(readFileSync(duplicate), body);
+  assert.deepEqual(readFileSync(join(cwd, image)), body);
+  // Check all declarations before filtering cache hits, in either path order.
+  const wrongSize = pointer.replace(`size ${body.length}`, "size 1");
+  for (const [a, b] of [[pointer, wrongSize], [wrongSize, pointer]]) {
+    writeFileSync(join(cwd, image), a);
+    writeFileSync(duplicate, b);
+    const conflict = run();
+    assert.notEqual(conflict.status, 0);
+    assert.match(conflict.stderr, /Conflicting Git LFS sizes/);
+    assert.doesNotMatch(conflict.stdout, /planned payload bytes=/);
+    assert.equal(readFileSync(join(cwd, image), "utf8"), a);
+    assert.equal(readFileSync(duplicate, "utf8"), b);
+  }
+  writeFileSync(duplicate, body);
+  // Close the reader before Python starts. A failed log must not trigger smudge
+  // or change Python's exit status during its final flush.
+  writeFileSync(cache, Buffer.alloc(0));
+  writeFileSync(join(cwd, image), pointer);
+  const closed = spawnSync("python3", ["-c", `
+import os, sys
+r, w = os.pipe()
+os.close(r)
+os.dup2(w, 1)
+os.close(w)
+os.execv(sys.executable, [sys.executable, "tools/ci/lfs_batch_fetch.py", "--checkout", sys.argv[1]])
+`, image], options);
+  assert.equal(closed.status, 0, closed.stderr);
+  assert.doesNotMatch(closed.stderr, /falling back|BrokenPipe/);
   assert.deepEqual(readFileSync(join(cwd, image)), body);
   writeFileSync(join(cwd, image), pointer);
   assert.deepEqual(readFileSync(cache), body, "checkout must not hard-link the cache");

@@ -1,6 +1,7 @@
 """Offline tests using a disposable Git index and synthetic pointer text."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,10 +22,10 @@ class StagedTest(unittest.TestCase):
         self.repo = Path(temp.name)
         self.run_cmd("git", "init", "-q", "--template=")
 
-    def run_cmd(self, *args):
+    def run_cmd(self, *args, **kwargs):
         env = {"PATH": os.environ["PATH"], "GIT_CONFIG_GLOBAL": os.devnull,
                "GIT_CONFIG_NOSYSTEM": "1"}
-        return subprocess.check_output(args, cwd=self.repo, env=env, text=True)
+        return subprocess.check_output(args, cwd=self.repo, env=env, text=True, **kwargs)
 
     def stage(self, name, body):
         path = self.repo / name
@@ -65,6 +66,37 @@ class StagedTest(unittest.TestCase):
         self.stage("three.png", pointer("d", 2 * MIB))
         self.assertIn("1 種類、合計 2,097,152 bytes", self.report())
         self.assertEqual(self.report("--warn-only"), "")
+
+    def test_conflicting_sizes_before_excluding_head(self):
+        self.stage("old.png", pointer("a", 10 * MIB))
+        self.run_cmd("git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                     "commit", "-qm", "base")
+        for first, second in [(1, 10 * MIB), (10 * MIB, 1)]:
+            with self.subTest(first=first):
+                self.stage("a.png", pointer("a", first))
+                self.stage("b.png", pointer("a", second))
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    self.run_cmd(sys.executable, "-I", SCRIPT, "--warn-only", stderr=subprocess.PIPE)
+                self.assertIn("Conflicting Git LFS sizes", error.exception.stderr)
+                self.assertEqual(error.exception.output, "")
+
+    def test_advisory_output_failure_does_not_mask_safety_failure(self):
+        tools = self.repo / "tools"
+        tools.mkdir()
+        shutil.copy2(SCRIPT, tools)
+        safety = tools / "check_git_safety.sh"
+        safety.write_text("#!/bin/sh\nexit 0\n")
+        safety.chmod(0o755)
+        hook = SCRIPT.parents[1] / ".githooks/pre-commit"
+        self.stage("large.png", pointer("b", 10 * MIB))
+        read_fd, write_fd = os.pipe()
+        os.close(read_fd)
+        with os.fdopen(write_fd, "wb") as broken:
+            def run_hook():
+                return subprocess.run(["bash", hook], cwd=self.repo, stderr=broken).returncode
+            self.assertEqual(run_hook(), 0)
+            safety.write_text("#!/bin/sh\nexit 19\n")
+            self.assertEqual(run_hook(), 19)
 
 
 if __name__ == "__main__":

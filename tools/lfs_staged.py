@@ -47,12 +47,17 @@ def staged_pointers():
         return {}
     stream = io.BytesIO(git("cat-file", "--batch", data=b"\n".join(small) + b"\n"))
     pointers = {}
+    sizes = {}
     for blob in small:
         size = int(stream.readline().split()[2])
         match = POINTER.fullmatch(stream.read(size))
         stream.read(1)  # batch separator
         if match:
-            pointers[blob] = (match[1], int(match[2]), paths[blob])
+            oid, size = match[1], int(match[2])
+            # Validate before removing HEAD copies so neither path order hides a conflict.
+            if sizes.setdefault(oid, size) != size:
+                raise SystemExit(f"Conflicting Git LFS sizes for {oid.decode()}: {sizes[oid]} / {size}")
+            pointers[blob] = (oid, size, paths[blob])
     if not pointers:
         return {}
     # A copy or rename of a pointer already in HEAD adds no new version.
