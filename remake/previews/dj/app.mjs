@@ -238,12 +238,29 @@ function refuse(id) {
   fx.refused = { early: fb < head, until: performance.now() + 1600 }; fx.refusals++;
 }
 // ── お客さんの反応: 声の吹き出し・熱の増減の札・気分の言葉 ──────────────────────────────
+const PARTY_VOICES = {
+  mirror: { floor: 'この曲、母さんの車で聴いた！', combo16: 'ほら、手つないで回ろ！', peak: '天井までキラキラだ！' },
+  festival: { floor: 'これだ！　サビで跳ぼう！', combo16: 'いくよ、せーのっ！', peak: '後ろまで手が上がってる！' },
+  rush: { floor: 'この低音、待ってた。', combo16: '足、勝手に動くんだけど！', peak: '床、揺れてない！？' },
+  after: { floor: 'ああ、帰り道に聴くやつだ。', combo16: '目、閉じて踊ってもいい？', peak: '始発、一本見送ろっか。' },
+};
+const lastVoice = new Map();
+function guestLine(kind) {
+  const local = PARTY_VOICES[party.id]?.[kind];
+  const lines = VOICES[kind];
+  const previous = lastVoice.get(kind);
+  const alternatives = lines.filter(line => line !== previous);
+  const line = local && previous !== local ? local : pickOne(alternatives.length ? alternatives : lines);
+  lastVoice.set(kind, line);
+  return line;
+}
 const VOICES = {
+  recovery: ['あ、また踊れる！', 'そうそう、この感じ！'],
   PERFECT: ['きたー！', '今の入り、最高！', 'ぴったり！'], GOOD: ['いい入り！', 'お、いいね'], OK: ['うん、入った', 'わるくない'],
   EARLY: ['あれ、早くない？', 'つんのめった…'], LATE: ['ん、遅れた？', 'ちょっとズレた…'],
   combo8: ['気持ちいい…', 'なめらか！'], combo16: ['このつなぎ、好き！', 'ずっと踊れる！'], combo24: ['うますぎ！', '止まらない！'], combo32: ['完璧！！'],
   clash: ['音がごちゃついてる…', 'なんか、ぶつかってない？'], quiet: ['音、小さくない？', 'あれ、止まった？'],
-  S: ['最高のつなぎ！', 'フゥー！！'], A: ['いいね！', 'ノれる！'], B: ['まあまあかな'], C: ['うーん…', '踊りづらい…'],
+  S: ['最高のつなぎ！', 'フゥー！！'], A: ['いいね！', 'ノれる！'], B: ['おっ、次は何かける？', '今の曲、名前教えて！'], C: ['次の拍で乗るよ！', 'ちょっと足が迷った…'],
   floor: ['これ待ってた！', 'わかってる！'], challenge: ['どう入れる？', '次の一発、決めて！'],
   cold: ['なんか冷めてきた…', '帰ろっかな…'], peak: ['最高潮！！'], skip: ['あれ、まだかな？', '次の曲、まだ？'],
   slip: ['ん、入りがズレた？', '拍がバラけてる…'], fix: ['お、戻った！', 'ぴたっと来た！'],
@@ -255,7 +272,7 @@ function say(kind, { big = false, text = null, slot = null } = {}) {
   const box = $('voices'), at = slot ?? (voiceSlot = (voiceSlot + 1) % 3);
   for (const old of [...box.children]) if (old.dataset.slot === String(at)) old.remove();
   const p = document.createElement('p'); p.className = `voice${COLD.has(kind) ? ' cold' : ''}${big ? ' big' : ''}`; p.dataset.slot = String(at); p.dataset.kind = kind;
-  p.textContent = text ?? pickOne(VOICES[kind]); p.addEventListener('animationend', () => p.remove()); box.append(p);
+  p.textContent = text ?? guestLine(kind); p.addEventListener('animationend', () => p.remove()); box.append(p);
 }
 /** A step of the heat meter with its reason, next to the meter. */
 function bump(delta, label) {
@@ -326,9 +343,10 @@ function commitPick(index) {
   const before = audio.mix.floor, picked = audio.choose(index); if (!picked) return;
   pickIndex = null; $('pick').hidden = true; shownSelect = null; showDecks();
   const crowd = picked.route === 'floor', label = crowd ? 'リクエストに応えた！' : `次の入りが PERFECT で＋${PERFECT_BONUS}点`;
-  toast(`<span class="medal">${crowd ? '♪' : '★'}</span><span><span class="toast-label">${label}</span><span class="toast-parts">${TRACKS[picked.key].title}</span></span>`, 1700);
+  const reaction = guestLine(picked.route);
+  toast(`<span class="medal">${crowd ? '♪' : '★'}</span><span><span class="toast-label">${label}</span><span class="toast-parts">「${reaction}」</span></span>`, 1700);
   if (crowd && !reduced.matches) celebrate('GOOD');
-  say(picked.route); sfx.play('pick', { route: picked.route }); buzz(crowd ? FEEL.buzz.GOOD : null);
+  say(picked.route, { text: reaction }); sfx.play('pick', { route: picked.route }); buzz(crowd ? FEEL.buzz.GOOD : null);
   bump(audio.mix.floor - before, '待ってた曲！');
   status(TRACKS[picked.key].title + '　' + label);
 }
@@ -905,6 +923,7 @@ function faderGuide(m, away) {
     if (comboShown > 1) {
       const tier = Math.min(3, Math.floor(comboShown / 8)); fx.brokenUntil = 0;
       counter.textContent = `COMBO ${comboShown}`; counter.dataset.tier = String(tier);
+      counter.style.setProperty('--run', ((comboShown - 1) % 8 + 1) * 12.5 + '%');
       counter.classList.remove('broken', 'pop'); void counter.offsetWidth; counter.classList.add('pop');
     } else if (before >= 4) { counter.textContent = `COMBO ${before}`; counter.classList.remove('pop'); counter.classList.add('broken'); fx.brokenUntil = perf + 520; }
     else if (!fx.brokenUntil) counter.textContent = '';
@@ -945,7 +964,19 @@ function advice(r) {
   if (r.selection < 23) return `次は勢い ${party.arc[audio.mix.count].join('→')} の順に選んでみよう`;
   const avg = [0, 1, 2].map(i => r.transitions.reduce((s, t) => s + t.parts[i], 0) / r.transitions.length), weak = avg.indexOf(Math.min(...avg));
   if (avg[weak] >= 85) return { S: '最高ランク！　つなぎの安定感が光った', A: 'いいセット。つなぎが安定していたね', B: 'あと少し。入りとフェーダーをていねいに', C: '金色の矢印を追えば、次はもっとつながる' }[r.rank];
-  return ['入りがズレたら光るボタンを長押しして、金の点を中央に戻そう', '次はカウントが 0 になる瞬間に ▶ を押そう', '次は光る枠を追って横フェーダーをゆっくり動かそう'][weak];
+  if (weak === 0) return '入りがズレたら光るボタンを長押しして、金の点を中央に戻そう';
+  const worst = r.transitions.reduce((a, b) => a.parts[weak] <= b.parts[weak] ? a : b);
+  const track = r.transitions.indexOf(worst) + 2;
+  if (weak === 1) {
+    const timing = worst.errorMs < 0 ? '少し待って' : '少し早めに構えて';
+    return `${track}曲目は${timing}、カウントが 0 になる瞬間に ▶ を押そう`;
+  }
+  if (worst.trace.slice(0, 4).every(beat => beat === 'idle')) {
+    return `${track}曲目は ▶ の直後から横フェーダーを少しずつ動かそう`;
+  }
+  const first = worst.trace.indexOf('miss');
+  if (first < 0) return '最後は横フェーダーを端まで動かし切ろう';
+  return `${track}曲目の${Math.floor(first / 4) + 1}小節目で枠を外れたよ。横フェーダーを光る枠の中にキープしよう`;
 }
 const NEXT_RANK = { C: 'B', B: 'A', A: 'S' };
 /** DJF07: what to aim for next: the points to the next rank, and how far the player's own best is. */
@@ -962,6 +993,17 @@ function finishSet(r) {
   impact('finish', beatAt(audio.mix.decks[audio.mix.master], audio.now)); buzz(FEEL.buzz.finish); sfx.play('finish', { rank: r.rank });
   $('voices').replaceChildren(); dropText('finish', 'SET COMPLETE!'); // the banner has the floor to itself (the cheer is the sound)
 }
+function faderStrip(t) {
+  const hits = t.trace.filter(beat => beat === 'hit').length;
+  const label = hits === PHRASE ? 'FULL COMBO' : `${hits}/${PHRASE}拍`;
+  const beats = t.trace.map(beat => `<i class="${beat}"></i>`).join('');
+  return `<div class="fader-strip${hits === PHRASE ? ' full' : ''}" role="img" aria-label="フェーダー成功 ${hits}拍、全${PHRASE}拍">
+    <b>${label}</b><div>${beats}</div></div>`;
+}
+function entryTiming(t) {
+  const ms = Math.round(Math.abs(t.errorMs));
+  return ms ? `${ms}ms${t.errorMs < 0 ? '早い' : '遅い'}` : 'ぴったり';
+}
 function showResult() {
   const state = fx.result, r = state.r; state.shown = true; $('drop').className = 'drop'; $('drop').textContent = '';
   const rows = r.transitions.map(t => {
@@ -969,8 +1011,9 @@ function showResult() {
     return `<li><img alt="" src="${artUrl(t.to)}"><div>
       <strong>${TRACKS[t.from].title} → ${TRACKS[t.to].title}</strong>
       <span class="result-parts">ビート <b>${t.parts[0]}</b>　入り <b>${t.parts[1]}</b>　フェーダー <b>${t.parts[2]}</b></span>
-      <span class="result-notes">入り ${t.grade}　${t.combo} COMBO　${pick}</span>
-    </div><b class="rank r-${t.rank}">${t.rank}</b></li>`;
+      <span class="result-notes">入り ${t.grade} · ${entryTiming(t)} · ${t.combo} COMBO</span>
+      ${faderStrip(t)}
+    </div><div class="mix-rank"><b class="rank r-${t.rank}">${t.rank}</b><small>${pick}</small></div></li>`;
   }).join('');
   const mood = MOODS[moodOf(r.floor / 100)];
   const feedback = floorAdvice(r, audio.mix.cooling);
@@ -979,7 +1022,7 @@ function showResult() {
     <div class="result-head">
       <span class="medal wait r-${r.rank}" id="result-medal">${r.rank}</span>
       <div>
-        <small>${r.set} RESULT</small>
+        <small>${party.name} / ${r.set}</small>
         <div class="result-total"><b id="result-num">0</b>点</div>
         <div class="result-mood">フロアの熱 ${floorPercent(START_FLOOR)} → ${r.floor}　${mood}</div>
       </div>
@@ -1212,7 +1255,14 @@ function render() {
   if (toastUntil && performance.now() > toastUntil) { $('toast').innerHTML = ''; toastUntil = 0; }
   // the guests react to the fader beat by beat: a voice at 8 / 16 / 24 / 32 in a row, a complaint after four misses in a row
   if (view.follow) {
-    if (view.follow.hit) { missStreak = 0; const c = view.follow.combo; if (!view.sync.off && c % 8 === 0 && c > comboSaid && c <= 32 && !fx.result) { comboSaid = c; say(`combo${c}`); } }
+    if (view.follow.hit) {
+      const c = view.follow.combo;
+      if (!view.sync.off && !fx.result) {
+        if (!view.transition && missStreak >= 4) say('recovery');
+        else if (c % 8 === 0 && c > comboSaid && c <= 32) { comboSaid = c; say(`combo${c}`); }
+      }
+      missStreak = 0;
+    }
     else {
       if (fx.combo >= 8) { sfx.play('broken'); buzz(FEEL.buzz.broken); } // a long run breaks: a dull thud (a short one just ends)
       if (++missStreak === 4) { say('clash'); bump(-.03, 'フェーダーが枠から外れている'); }
