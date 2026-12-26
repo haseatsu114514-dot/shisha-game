@@ -2268,128 +2268,146 @@ html, body { overscroll-behavior: none; }
   background: var(--paper);
 }
 
-/* 審査員データ。本編の審査員紹介と同じ青緑・真鍮・印で、審査員を横に並べて味ごとに見比べる。どの画面でもスクロールなしで収める。 */
+/* 審査員データ。顔札の下に一枚の採点表を敷き、同じ行で好みを比べる。 */
 .sv-judges-sheet {
-  --ink: #0d2024;
-  --gold: #e7d4a5;
-  --ivory: #f6efdd;
-  --muted: #b6c9c5;
-  --gap: 4px;
-  --row: 54px;
-  --face: 88px;
+  --ink: #25113f;
+  --gold: #ffe477;
+  --paper: #fffdf8;
+  --gap: 0;
+  --row: 57px;
+  --face: 85px;
   inset: max(env(safe-area-inset-top), 8px) 0 calc(100dvh - var(--sv-height, 100dvh) + max(env(safe-area-inset-bottom), 8px));
-  width: min(100vw - 12px, 420px);
+  width: min(100vw - 16px, 420px);
   max-width: none;
   max-height: none;
   margin: auto;
   padding: 0;
-  border: 1px solid #a49165;
-  border-radius: 10px;
-  color: var(--ivory);
-  background: linear-gradient(150deg, #254746, #15282d 62%, #102328);
-  font: 700 13px/1.3 var(--font);
-  box-shadow: 0 12px 36px #03090ab8;
+  border: 2px solid var(--paper);
+  border-radius: 0;
+  color: var(--paper);
+  background: radial-gradient(#2d136048 1px, transparent 1.2px) 0 0 / 5px 5px, #5f30af;
+  font: 700 13px/1.35 var(--font);
+  box-shadow: 0 0 0 3px var(--ink), 0 7px var(--ink);
   overflow: hidden;
 }
-.sv-judges-sheet::backdrop { background: #070f12d1; }
+.sv-judges-sheet::backdrop { background: #160925d9; }
 .sv-judges-sheet header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 9px 12px 8px;
-  border-bottom: 1px solid #847651;
-  background: #132c30;
+  gap: 6px;
+  padding-right: 10px;
+  border-bottom: 3px solid var(--gold);
+  background: var(--ink);
 }
-.sv-judges-sheet h2 { margin: 0; font: 700 17px/1.35 var(--font); letter-spacing: .06em; }
-.sv-judges-sheet h2::before {
+.sv-judges-sheet h2 {
+  margin: 0;
+  padding: 8px 27px 7px 15px;
+  color: var(--ink);
+  font: italic 900 20px/1.35 var(--font);
+  letter-spacing: .02em;
+  background: var(--gold);
+  clip-path: polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
+}
+.sv-judges-sheet header span { color: var(--gold); font-style: italic; letter-spacing: .025em; }
+.sv-judges-sheet header b { display: flex; align-items: center; gap: 7px; }
+.sv-judges-sheet header b::before {
   content: "";
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  margin: 0 9px 2px 2px;
-  rotate: 45deg;
-  border: 1px solid var(--gold);
-  background: linear-gradient(var(--gold), var(--gold)) center / 4px 4px no-repeat;
+  width: 4px;
+  height: 12px;
+  border-inline: 4px solid var(--gold);
 }
-.sv-judges-sheet header span { color: var(--gold); letter-spacing: .04em; }
-.sv-judges-sheet header b { padding: 2px 10px; border-radius: 3px; font-size: 12px; color: var(--ink); background: var(--gold); }
-.sv-judges-sheet table { width: 100%; padding: 4px; border-spacing: var(--gap); table-layout: fixed; }
-.sv-judges-sheet :is(th, td) { padding: 0; font-weight: 700; }
-.sv-judges-sheet thead td { width: 60px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 5px; }
-.sv-judges-sheet thead th { padding: 4px 0 6px; vertical-align: top; }
-.sv-judges-sheet thead b { display: block; font: 700 17px/1.3 "Suien Name", var(--font); white-space: nowrap; }
-.sv-judges-sheet thead small { display: block; font: 700 12px/1.25 var(--font); color: var(--muted); white-space: nowrap; }
-.sv-judge-face {
+.sv-judges-sheet table { width: 100%; padding: 8px; border-spacing: var(--gap); table-layout: fixed; }
+.sv-judges-sheet :is(th, td) { padding: 0; font-weight: 900; }
+.sv-judges-sheet thead td { width: 70px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 9px; }
+.sv-judges-sheet thead th { padding: 3px 0 8px; vertical-align: top; }
+.sv-judges-sheet thead b { display: block; font: 900 17px/1.4 var(--font); white-space: nowrap; text-shadow: 1px 2px var(--ink); }
+.sv-judges-sheet thead small { display: block; font: 700 12px/1.35 var(--font); color: #f6ecff; white-space: nowrap; }
+.sv-judges-sheet .sv-judge-face {
   position: relative;
   display: block;
-  width: min(100%, var(--face));
+  width: min(100% - 6px, var(--face));
   aspect-ratio: 1;
   margin: 0 auto 5px;
-  border: 2px solid var(--judge-color);
-  border-radius: 6px;
-  background: radial-gradient(circle at 50% 42%, #4a7675, #1a3236 80%);
+  border: 2px solid var(--paper);
+  box-shadow: 0 2px var(--ink);
+  background: linear-gradient(115deg, #fff5 25%, transparent 25.5%), var(--judge-color);
   overflow: hidden;
 }
-.sv-judge-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sv-judge-face .shadow { filter: brightness(0) drop-shadow(0 0 1px var(--judge-color)) drop-shadow(0 0 1px var(--judge-color)); }
-.sv-judges-sheet tbody th { font-size: 12px; letter-spacing: -.02em; white-space: nowrap; }
-/* 味の印の右は審査員全員の人気度。0には好き嫌いが分かれる場合も含む。 */
-.sv-demand {
-  display: flex; align-items: center; justify-content: center; gap: .14em;
-  font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap;
-  & strong { font-weight: 900; color: #ffdf81; }
-  &[data-sign="minus"] strong { color: #ff9fb0; }
-  &[data-sign="even"] strong { color: #bdb7ca; }
+.sv-judges-sheet .sv-judge-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sv-judges-sheet .sv-judge-face .shadow { filter: brightness(0) drop-shadow(2px 0 var(--paper)); }
+.sv-judges-sheet tbody th {
+  background: var(--ink);
+  border-bottom: 1px solid #694398;
+  font-size: 12px;
+  letter-spacing: -.02em;
+  white-space: nowrap;
 }
-.sv-judges-sheet .sv-demand { font-size: 15px; gap: 3px; }
-.sv-judges-sheet tbody i:has(svg) { width: 20px; aspect-ratio: 1; color: var(--taste); border: none; background: none; }
+/* 棚のタブと審査員表で同じ人気の目印。王冠は正の合計が3以上の系統。 */
+.sv-demand {
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  font: 700 12px/1.25 var(--font);
+  letter-spacing: -.035em;
+  white-space: nowrap;
+  color: #d7cbea;
+}
+.sv-demand[data-status="hot"] { color: #ffe26d; }
+.sv-demand[data-status="hot"]::before {
+  content: "";
+  width: 1em;
+  height: .87em;
+  background: currentColor;
+  clip-path: polygon(0 13%,28% 46%,50% 0,72% 46%,100% 13%,87% 76%,13% 76%,13% 85%,87% 85%,87% 100%,13% 100%);
+}
+.sv-demand[data-status="liked"] { color: #ffb1cb; }
+.sv-demand[data-status="low"] { color: #b9acf6; }
+.sv-demand[data-status="mixed"] { color: #ffc697; }
+.sv-demand-line { display: flex; align-items: center; justify-content: center; gap: 1px; margin-bottom: 3px; }
+.sv-judges-sheet tbody i:has(svg) { width: 17px; aspect-ratio: 1; color: var(--taste); border: none; background: none; }
+.sv-demand-line .sv-demand::before { display: none; }
 .sv-judges-sheet svg { display: block; }
 .sv-judges-sheet tbody td {
   height: var(--row);
-  border: 1px solid #2c4a4e;
-  border-radius: 4px;
-  background: var(--ink);
+  color: #6b557f;
+  background: var(--paper);
+  border-bottom: 1px solid #cdb8e6;
   text-align: center;
 }
-.sv-judges-sheet tbody b { display: block; font-size: 15px; line-height: 1.4; white-space: nowrap; }
-.sv-feel { --taste: #e7d4a5; }
-.sv-judges-sheet [data-level="大好き"] { border-color: var(--taste); background: color-mix(in srgb, var(--taste) 35%, var(--ink)); }
-.sv-judges-sheet [data-level="好き"] { border-color: color-mix(in srgb, var(--taste) 45%, var(--ink)); background: color-mix(in srgb, var(--taste) 14%, var(--ink)); }
-.sv-judges-sheet [data-level="好き"] b { color: var(--taste); }
-.sv-judges-sheet [data-level="ふつう"] b { color: #93aaa6; }
-.sv-judges-sheet tbody td strong {
-  display: block;
-  font-size: 17px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-  font-weight: 900;
-  color: #ffdf81;
+.sv-judges-sheet tbody td + td { border-left: 1px solid #cdb8e6; }
+.sv-judges-sheet tbody tr:last-child > * { border-bottom: none; }
+.sv-judges-sheet tbody b { display: block; font-size: 14px; line-height: 1.4; white-space: nowrap; }
+.sv-judges-sheet [data-level="大好き"] {
+  color: #972048;
+  background: linear-gradient(115deg, #fff7 18%, transparent 18.5%), #ffe57a;
 }
-.sv-judges-sheet tbody td strong + b { font-size: 13px; }
-.sv-judges-sheet [data-level="苦手"] { border-color: #a56978; background: #3b232e; }
-.sv-judges-sheet [data-level="苦手"] :is(b, strong) { color: #ff9fb0; }
-.sv-steps { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
-.sv-steps i { width: 11px; height: 5px; border-radius: 1px; transform: skewX(-16deg); background: #ffffff24; }
-.sv-steps .on { background: var(--taste); }
-.sv-judges-sheet footer { display: grid; justify-items: center; padding: 2px 8px 10px; }
-.sv-judges-close {
+.sv-judges-sheet [data-level="好き"] { background: #ffebf2; color: #ad2254; }
+.sv-judges-sheet [data-level="苦手"] { background: #e8e1ff; color: #533297; }
+.sv-judges-sheet .sv-feel td { color: var(--ink); background: #f7efff; }
+.sv-judges-sheet .sv-steps { display: flex; justify-content: center; gap: 3px; margin-top: 3px; }
+.sv-judges-sheet .sv-steps i { width: 12px; height: 6px; transform: skewX(-16deg); background: #d2bfea; }
+.sv-judges-sheet .sv-steps .on { background: #6834ac; }
+.sv-judges-sheet footer { display: grid; justify-items: center; padding: 4px 8px 12px; }
+.sv-judges-sheet .sv-judges-close {
   appearance: none;
-  min-width: 148px;
-  min-height: 44px;
-  padding: 0 24px;
-  border: 1px solid #a49165;
-  border-radius: 22px;
-  color: #fff5df;
-  background: #1b3435;
-  font: 700 15px/1.2 var(--font);
+  min-width: 190px;
+  min-height: 47px;
+  padding: 0 24px 3px;
+  border: none;
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow: inset 0 3px #fff5c3, inset 0 -4px #f6ae47;
+  clip-path: polygon(6% 0,100% 0,94% 100%,0 100%);
+  font: 900 17px/1.25 var(--font);
   cursor: pointer;
   touch-action: manipulation;
 }
-.sv-judges-close:focus-visible { outline: 3px solid #fff3bf; outline-offset: 2px; }
-.sv-judges-close:active { background: #2d4948; }
+.sv-judges-sheet .sv-judges-close:focus-visible { outline: none; }
+.sv-judges-sheet footer:has(:focus-visible) {
+  filter: drop-shadow(3px 0 var(--paper)) drop-shadow(-3px 0 var(--paper));
+}
+.sv-judges-sheet .sv-judges-close:active { translate: 0 2px; background: #fff0a5; }
 @media (max-width: 379px) {
-  .sv-judges-sheet { --gap: 3px; }
+  .sv-judges-sheet thead td { width: 62px; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) :is(b, .sv-steps) { letter-spacing: -.03em; font-size: 13px; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) .sv-steps i { width: 9px; }
 }
@@ -2402,14 +2420,13 @@ html, body { overscroll-behavior: none; }
 @media (max-height: 560px) {
   .sv-judges-sheet {
     --space: calc(var(--sv-height) - max(env(safe-area-inset-top), 8px) - max(env(safe-area-inset-bottom), 8px));
-    --gap: 2px;
     --face: clamp(32px, var(--space) * .2 - 35px, 58px);
     --row: clamp(30px, var(--space) * .15 - 21px, 45px);
   }
   .sv-judges-sheet header { padding-block: 4px; }
   .sv-judges-sheet table { padding-block: 2px; }
   .sv-judges-sheet thead th { padding-block: 1px 3px; }
-  .sv-judge-face { margin-bottom: 1px; }
+  .sv-judges-sheet .sv-judge-face { margin-bottom: 1px; }
   .sv-judges-sheet tbody i:has(svg) { width: 14px; margin-bottom: 0; }
   .sv-judges-sheet tbody b { line-height: 1.25; }
   .sv-judges-sheet footer { padding-block: 3px 6px; }

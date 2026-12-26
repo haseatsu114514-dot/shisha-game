@@ -57,7 +57,7 @@ function mixAdvice(rule) {
   return "課題に合う葉を選んでください";
 }
 
-// 水煙VSだけは全銘柄が棚に並ぶ。棚で1g足し、内訳では増やさずに選び直す。
+// 水煙VSは棚の上に6枠の内訳。絞り込み中もここから全ての葉を選び直せる。
 function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
   const kinds = el("strong"), grams = el("strong"), capacity = el("b");
   const target = el("div.vtc-mix-target", { role: "group" }, [
@@ -65,7 +65,7 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
     el("span", [grams, " / ", capacity]),
   ]);
   const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
-  const empty = el("span", "まだ葉が入っていません");
+  const empty = el("span", "葉をタップして1gずつ");
   let full = false;
   const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" }, [empty]);
   spots.summary = el("div.vtc-mix-summary", { dataset: { test: "vt-mix-summary" } }, [
@@ -77,18 +77,16 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
     select(item, selected) {
       setAttr(item.summary.entry, "aria-pressed", String(selected));
       item.summary.segment.classList.toggle("is-current", selected);
-      if (selected) onMixSelection?.(item.families, item.id);
+      if (selected) onMixSelection?.(item.id);
     },
     add(item, name, pack, onclick) {
       // バーと内訳の色を対応させる。同じ系統で同色になる葉は箱の色で分ける。
       const color = item.id === "chocolate" ? "#be7a59" : item.id === "white_gummy_bear" ? "#f5f1e4" : flavorColor(item.id);
       const segment = el("i", { style: { background: color } });
       const count = el("b");
-      // 5種以上の小さな札にはミックス名の短い呼び名を使う。棚と読み上げは正式名。
-      const short = item.id === "double_apple" ? "アップル" : FLAVORS[item.id]?.label || name;
       const entry = el("button", { type: "button", hidden: true, "aria-pressed": "false",
         dataset: { test: "vt-mix-entry-" + item.id }, style: { "--leaf-ink": color }, onclick,
-      }, [pack.cloneNode(true), el("span.vtc-mix-name", name), el("span.vtc-mix-short", { text: short, "aria-hidden": "true" }), count]);
+      }, [pack.cloneNode(true), el("span.vtc-mix-name", name), count]);
       bar.append(segment);
       list.append(entry);
       const addLabel = item.tile.getAttribute("aria-label");
@@ -222,14 +220,20 @@ export const mixView = {
       shelf.toggleAttribute("data-overflow", visible.length > 3);
       prev.hidden = next.hidden = visible.length <= 3;
       shelf.scrollLeft = 0;
-      if (visible.length) select(visible.includes(focus) ? focus : visible[0]);
+      // 6種の上限では、絞り込んだ中で増減できる葉を優先して選ぶ。
+      const enabled = summary ? visible.filter(item => !item.tile.disabled) : visible;
+      const choices = enabled.length ? enabled : visible;
+      if (choices.length) select(choices.includes(focus) ? focus : choices[0]);
       edges();
     }
     // 未選択なら全件。選んだ印をもう一度押すと元の棚に戻す。
     for (const id of Object.keys(GENRES)) {
       const chip = genre(id, true);
       chip.dataset.genre = id;
-      chip.onclick = () => filter(selection.genre === id ? "" : id);
+      chip.onclick = () => {
+        filter(selection.genre === id ? "" : id);
+        if (summary) sync();
+      };
       genres.append(chip);
     }
     ok.onclick = () => { if (available()) panel.craftStep.confirm?.(); };
@@ -261,7 +265,15 @@ export const mixView = {
           const cs = sessionAtBench(bench);
           const craft = usesCraftEquipment(cs);
           const versus = cs?.practiceKind === "versus";
-          if (versus) summary = versusSummary(ctrl, spots, ok, cs);
+          if (versus) {
+            summary = versusSummary(ctrl, spots, ok, cs);
+            spots.genres = genres;
+            genres.prepend(el("button.vtc-all", {
+              type: "button", text: "すべて", dataset: { genre: "" },
+              onclick: () => { filter(""); sync(); },
+            }));
+            cs.setupGenreTabs(genres);
+          }
           baseSource = live.base;
           if (baseSource) {
             baseButton = control(baseSource);
@@ -310,7 +322,11 @@ export const mixView = {
             const minus = control(row.minus, true), plus = control(row.plus, true);
             const grams = el("span"), ratio = el("small");
             const item = { id, families, tile, info, minus, plus, row, badge, amount: el("b", [grams, ratio]), grams, ratio, limit: row.limit };
-            if (summary) item.summary = summary.add(item, name, pack, () => { select(item); sync(); });
+            if (summary) item.summary = summary.add(item, name, pack, () => {
+              if (item.tile.hidden) filter("", item);
+              else select(item);
+              sync();
+            });
             tile.onclick = event => {
               if (event.detail && moved) return;
               select(item);
@@ -326,7 +342,7 @@ export const mixView = {
           selection = shelfState.get(live) || {};
           shelfState.set(live, selection);
           for (const chip of genres.children) {
-            chip.disabled = !rows.some(item => item.families.includes(chip.dataset.genre));
+            chip.disabled = !!chip.dataset.genre && !rows.some(item => item.families.includes(chip.dataset.genre));
           }
           filter(selection.genre || "", rows.find(item => item.id === selection.flavor));
         }
