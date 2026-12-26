@@ -21,9 +21,8 @@
 
 低音、鐘の倍音、放電の追加成分、風と左右の残響は `build.py` で合成している。
 
-## 水煙VSの対戦相手選択
+## 水煙VSの対戦相手選択（#6142）
 
-`python3 asset_sources/music/versus-sfx/selector.py` で次の2音だけを生成する。NumPyとFFmpeg（libmp3lame）を使い、44.1 kHz、モノラル、128 kbpsで出力する。どちらも波形から合成し、録音や外部音源は使っていない。
-
-- `pick.mp3` は別の店主に移ったときの約81ミリ秒の打音。常連のコメントを送る音とは区別する。
-- `lock.mp3` は対戦相手の決定時の約215ミリ秒の金属音。一枚の札が画面に広がる間に収まる。
+- 選択画面の専用曲 `assets/audio/bgm/bgm_vs_select.mp3` は MintoDog の [Cool Highway](https://opengameart.org/content/cool-highway)（[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）。通常版140 BPM・52小節。配布OGGを48 kHzに変換し、頭0.5 msと末尾2 msのフェードを施し、音量を0.34倍にして160 kbpsで書き出した。全体をループする。
+- `pick.mp3` は店主を移動する選択C「水滴」（361 ms）。`lock.mp3` は決定Aと、その220 ms後の入場A微調整版を重ねた700 msの音。いずれも48 kHzモノラル。通常のボタンや審査員切替の音とは別。
+- SEは今回制作した合成音とSoundの新規生成素材を使用。選定済み音源から `python3 asset_sources/music/versus-sfx/selector.py` で書き出せる。参考ゲームの音声は含まない。
