@@ -15,6 +15,7 @@ import { compareEntries, makeCpuEntry, flavorEdge, MAX_FLAVOR_EDGE, SPECIALTIES 
 import { nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
 import { matchScore, roundLabel, showDuelResult } from "./duel-result.js";
 import { drawSeat, withSeat } from "./duel-panel.js";
+import { createStamps } from "./duel-stamps.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
@@ -353,7 +354,7 @@ function setup(ui, config) {
 }
 
 // 相手の進み具合は工程名だけ。配合と点数は開票まで見せない。
-function opponent(other, seat, judges, room) {
+function opponent(other, seat, judges, room, stamps) {
   const progress = el("span");
   const talk = el("p.vs-foe-say", [el("b", (seat + 1) + "P " + (room ? "相手" : "CPU")), progress]);
   const root = el("div.vs-foe.vd-opponent", { style: { "--foe": seat ? "#ffdb5d" : "#ff6395" } }, [
@@ -361,6 +362,7 @@ function opponent(other, seat, judges, room) {
       el("img", { src: faceIconUrl(other.character), alt: other.name }),
     ])])]), talk, judges,
   ]);
+  stamps.attach(root);
   let step;
   function update() {
     const p = room?.state.players[seat];
@@ -375,16 +377,17 @@ function opponent(other, seat, judges, room) {
     root, react() {},
     sync(now) {
       const next = now.step === "dodge" ? "steam" : now.step;
-      if (room && step !== next && Object.hasOwn(stages, next)) {
+      if (step !== next) stamps.step(next);
+      if (step !== next && Object.hasOwn(stages, next)) {
         step = next;
-        room.step(step);
+        room?.step(step);
       }
     },
-    dispose() { clearInterval(interval); root.remove(); },
+    dispose() { stamps.detach(); clearInterval(interval); root.remove(); },
   };
 }
 
-async function make(ui, { players, rival, side }, room) {
+async function make(ui, { players, rival, side, stamps }, room) {
   ui.music("craft");
   const id = players[side].character;
   const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, side) });
@@ -396,7 +399,7 @@ async function make(ui, { players, rival, side }, room) {
     // 未完成の配合を12gに換算しない。正負の幅は投票と同じ計算のみを使う。
     if (SPECIALTIES[id]) avatar.mixEdge = mix => flavorEdge(id, mix);
     return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
-      first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
+      first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room, stamps) });
   } finally { judges.dispose(); }
 }
 
@@ -423,6 +426,7 @@ async function match(ui, game, room) {
 }
 
 async function results(ui, game) {
+  game.stamps.vote();
   ui.music("vote");
   const action = await showDuelResult({ ...game, sound: ui.sound, show: ui.show });
   ui.music("select");
@@ -433,11 +437,14 @@ async function cpuBattle(ui, { player, cpu, rival, skill, bestOf }) {
   const players = [player, cpu], side = 0;
   let series = bestOf === 3 ? startingSeries(rival.id) : null;
   do {
-    const cpuEntry = makeCpuEntry(cpu.character, skill, rival);
-    const entries = [await match(ui, { players, side, rival, series }), cpuEntry];
-    const result = compareEntries(rival, ...entries, players);
-    if (series) series = scoreSeries(series, result);
-    if (await results(ui, { players, entries, result, rival, side, series, friend: false }) !== "rematch") return;
+    const stamps = createStamps(players, side);
+    try {
+      const cpuEntry = makeCpuEntry(cpu.character, skill, rival);
+      const entries = [await match(ui, { players, side, rival, series, stamps }), cpuEntry];
+      const result = compareEntries(rival, ...entries, players);
+      if (series) series = scoreSeries(series, result);
+      if (await results(ui, { players, entries, result, rival, side, series, stamps, friend: false }) !== "rematch") return;
+    } finally { stamps.dispose(); }
     if (series) series = nextSeries(series, n => Math.floor(Math.random() * n));
     rival = withSeat(shopOf(series?.shops.at(-1) ?? rival.id), drawSeat());
   } while (true);
@@ -563,6 +570,7 @@ function roomPanel(ui, room, action, entry) {
 }
 
 async function friendBattle(ui, room) {
+  let stamps;
   try {
     for (;;) {
       const { players, phase, side, series } = room.state;
@@ -570,13 +578,19 @@ async function friendBattle(ui, room) {
       if (phase === "lobby" || phase === "countdown") {
         if (!await roomPanel(ui, room, "ready")) break;
       } else if (phase === "playing") {
-        const entry = players[side].submitted ? null : await match(ui, { players, rival, side, series }, room);
+        stamps ??= createStamps(players, side, room);
+        const entry = players[side].submitted ? null : await match(ui, { players, rival, side, series, stamps }, room);
         if (!await roomPanel(ui, room, "submit", entry)) break;
       } else {
-        if (!players[side].rematch && await results(ui, { ...room.state, rival, friend: true }) !== "rematch") break;
+        if (!players[side].rematch) {
+          stamps ??= createStamps(players, side, room);
+          if (await results(ui, { ...room.state, rival, stamps, friend: true }) !== "rematch") break;
+        }
+        stamps?.dispose();
+        stamps = null;
         if (!await roomPanel(ui, room, "rematch")) break;
       }
     }
     room.close();
-  } finally { room.dispose(); }
+  } finally { stamps?.dispose(); room.dispose(); }
 }

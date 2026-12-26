@@ -250,7 +250,7 @@ function scorecard(series) {
     }));
 }
 
-export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series }) {
+export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series, stamps }) {
   const { votes, winner } = result;
   const totals = [0, 0];
   const units = players.map(() => document.createTextNode("票"));
@@ -394,6 +394,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     title.textContent = winner === null ? "引き分け" : winner === side ? "勝利" : "敗北";
     title.classList.add("is-done", winner === null ? "is-draw" : winner === side ? "is-win" : "is-loss");
     skip.hidden = true;
+    stamps.finish(result);
     views.hidden = footer.hidden = false;
     if (record) display(3);
     views.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
