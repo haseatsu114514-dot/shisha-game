@@ -1636,6 +1636,9 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
         ui.tip("友だちはMENU → 人間関係で確認できます", "lime-empty-guide");
       } else ui.tip("まだトークはない");
     }
+    if (senders.some(sender => thread(sender).some(pendingMaxHeartChat))) {
+      ui.tip("♥5・経験値の雑談は、読むか返信すると好感度の代わりに経験値が入ります。返信を選べる時は好感度が上がる返事が対象です。", "lime-exp-guide");
+    }
     for (const sender of senders) {
       const items = thread(sender);
       const last = items.at(-1);
