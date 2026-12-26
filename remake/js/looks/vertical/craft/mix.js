@@ -7,7 +7,7 @@ import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
 import { flavorColor, showMixAmount } from "../../../craft/art.js";
-import { FLAVORS } from "../../../daily/tonari-floor-data.js";
+import { FLAVORS } from "../../../daily/floor-flavors.js";
 import { GENRES } from "./art.js";
 import { heatPreference, usesCraftEquipment } from "../../../craft/temperature-model.js";
 import { sessionAtBench } from "../../../craft/session.js";

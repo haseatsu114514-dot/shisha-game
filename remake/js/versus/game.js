@@ -8,7 +8,7 @@ import { initSideArea } from "../core/side-area.js";
 import { installRotateGuard } from "../core/rotate-guard.js";
 import { loadSeBuffer, unlockAudio } from "../core/audio.js";
 import { setActive } from "../looks/vertical.js";
-import "../looks/vertical/scenes.js"; // 必ず使う。作業台と同じ1本に入れ、初戦の前の往復を減らす。
+import * as sceneModule from "../looks/vertical/scenes-versus.js";
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { voteBroadcast } from "./vote.js";
@@ -47,7 +47,7 @@ export async function init(earlyAudio = null) {
   initSideArea({ stage, standalone: true, readSettings: false });
   installRotateGuard();
   initLayers();
-  await setActive(true);
+  await setActive(true, { sceneModule });
 }
 
 export async function fight(rival, progress, retry, sound, onPause) {
