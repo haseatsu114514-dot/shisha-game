@@ -29,10 +29,13 @@ function preload(src, cls) {
   return image;
 }
 function faceOf(id) {
-  const owner = preload(selectionPortrait(id), "sv-portrait");
+  // 四店はこの絵のまま名乗りへつなぐ。中央に現れる博士だけは表情が読める立ち絵。
+  const final = id === FINAL.id;
+  const owner = final ? preload(selectionPortrait(id), "sv-portrait") : castArt(id, ".sv-portrait");
+  if (!final) owner.decode?.().catch(() => {});
   owner.addEventListener("error", () => {
-    owner.className = "sv-backup";
-    owner.src = art(id).portrait;
+    owner.className = final ? "sv-backup" : "sv-portrait";
+    owner.src = final ? art(id).portrait : selectionPortrait(id);
   }, { once: true });
   return el("span.sv-face", [
     preload(art(id).background, "sv-scene"), preload(characterCrest(id), "sv-shop-seal"), owner,
