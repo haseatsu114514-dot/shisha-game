@@ -280,6 +280,13 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 }
 /* 縦に作り直したスチル（2:3・js/looks/vertical/stills.js）: 幅いっぱいに、上をそろえて置く。下は帯の下へ溶かす（VPT12） */
 .vt-cg.tall .vt-cg-art { background-size: cover; background-position: 50% 0%; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); }
+/* あげはとヌールの贈り物は机上の手前。2:3の全体を保ち、吸い口が会話欄の上に残る高さにする。 */
+.vt-cg.tall:is([data-cg="cg_bond_ageha"], [data-cg="cg_bond_noor"]) .vt-cg-art {
+  inset: 0 auto auto 50%; translate: -50% 0;
+  height: 83%; aspect-ratio: 2 / 3;
+  mask-image: linear-gradient(90deg, transparent, black 4% 96%, transparent), linear-gradient(black 93%, transparent);
+  mask-composite: intersect;
+}
 /* 第4章の水着回・二人の時間の絵（9:16・Issue #4481）: 手元・タオル・砂の線が絵の下のほうにあるので、上の空を削って下へ寄せる。
    帽子のつばが上の端にかかる栞は、途中まで。ひよりも下へ寄せきって、顔を上に残したまま太ももまでできるだけ見せる。絵そのもの（画素）は切らない。 */
 .vt-cg.tall[data-cg^="cg_ch4_beach_lover_"] .vt-cg-art { background-position: 50% 100%; }
