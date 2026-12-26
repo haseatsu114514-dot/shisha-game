@@ -1,6 +1,7 @@
 import { createCamel, PIXELS_PER_METER, raceBib } from "./camel.js";
 import { createCar } from "./car.js";
 import { createConvoy } from "./convoy.js";
+import { laurels, confetti } from "./celebration.js";
 import { PERFECT, GOOD, attackProgress } from "./model.js";
 
 const W = 390;
@@ -8,6 +9,8 @@ const PHOTO_LINE = 278;
 export const HOME_STRETCH = 60;
 // プレイヤーの時計・採点とは別に、ゴールカメラの再生時間だけを進める。
 export const PHOTO = { threshold: 2.5, replayThreshold: 5, skipDuration: 1.2, shutter: 1.72, reveal: 2.06, end: 3.54 };
+const LAP_START = PHOTO.end - 1.08;
+const LAP_WIPE = 0.2;
 const tau = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mod = (x, n) => ((x % n) + n) % n;
@@ -433,6 +436,10 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   const c = canvas.getContext("2d", { alpha: false });
   const sky = new Image();
   sky.src = assets("sunset.webp");
+  const stand = new Image();
+  let podium;
+  stand.onload = () => { podium = null; };
+  stand.src = assets("grandstand.svg");
   const runners = [0, 1, 2, 3].map(createCamel);
   const wakes = [0, 1, 2, 3].map(createWake);
   // 脚、胴、鞍をまず不透明で合成。パーツの重なりだけが濃くなるのを防ぐ。
@@ -480,6 +487,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   }
   function resize() {
     introFrame = null;
+    podium = null;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width) return;
     const scale = Math.min(maxScale, (devicePixelRatio * rect.width) / W);
@@ -502,7 +510,70 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   }
   canvas.addEventListener("contextrestored", resize);
   resize();
+  function victory(s, age) {
+    const center = h * 0.4;
+    const scale = Math.min(1, h / 665);
+    const size = 1.1;
+    const horizon = center + 16 * scale;
+    const travel = age * 7;
+    // 拡大した鞍が右へ抜ける方向に光を走らせ、スタンド前の全身像へ切り替える。
+    c.save();
+    if (age < LAP_WIPE) {
+      const edge = (W + 180) * smooth(age / LAP_WIPE);
+      c.beginPath();
+      c.moveTo(-180, 0);
+      c.lineTo(edge, 0);
+      c.lineTo(edge - 180, h);
+      c.lineTo(-180, h);
+      c.closePath();
+      c.strokeStyle = "#ffce4c9c";
+      c.lineWidth = 34;
+      c.stroke();
+      c.strokeStyle = "#fffdc3";
+      c.lineWidth = 10;
+      c.stroke();
+      c.clip();
+    }
+    // 動かない背景は実際の解像度で一度だけ描く。切り替え中もSVGと金細工を毎回合成しない。
+    if (!podium) {
+      podium = document.createElement("canvas");
+      podium.width = canvas.width;
+      podium.height = canvas.height;
+      const bg = podium.getContext("2d", { alpha: false });
+      bg.setTransform(c.getTransform());
+      const dusk = bg.createLinearGradient(0, 0, 0, Math.max(1, horizon - 240));
+      dusk.addColorStop(0, "#30183b");
+      dusk.addColorStop(1, "#593457");
+      bg.fillStyle = dusk;
+      bg.fillRect(0, 0, W, h);
+      if (stand.naturalWidth) bg.drawImage(stand, 0, horizon - 240, W, 240);
+      bg.fillStyle = track;
+      bg.fillRect(0, horizon, W, h);
+      bg.fillStyle = vignette;
+      bg.fillRect(0, 0, W, h);
+      bg.translate(W / 2, center);
+      bg.scale(scale, scale);
+      laurels(bg);
+    }
+    c.drawImage(podium, 0, 0, W, h);
+    c.globalAlpha = 0.48;
+    band(c, dirt, horizon, h - horizon, travel * PIXELS_PER_METER * scale * size);
+    c.globalAlpha = 1;
+    c.translate(W / 2, center);
+    c.scale(scale, scale);
+    confetti(c, age);
+    c.fillStyle = "#80203d80";
+    c.beginPath();
+    c.ellipse(0, 100, 125, 9, 0, 0, tau);
+    c.fill();
+    dust(c, -62, 100, travel, 1);
+    runners[0](c, 0, 100, size, s.length + travel, s.speed, s.photo.t + travel / s.speed, false, 0);
+    c.restore();
+  }
   function photoFinish(s, elapsed, reduced) {
+    // 写真判定と着順表示を終えた勝利時だけ、残りの再生時間をウイニングランに使う。
+    const lap = !reduced && s.won ? elapsed - LAP_START : 0;
+    if (lap >= LAP_WIPE) return victory(s, lap);
     const { lanes, scale, t, line, crossed } = finishView(s, h * 0.68, elapsed, reduced);
     const age = reduced ? 0 : elapsed - PHOTO.shutter;
     const time = reduced ? 0 : elapsed;
@@ -571,6 +642,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       finishMarker(c, r, centers[i] - Math.max(h * 0.16, 36 * scale + 18), crossed && i === winner);
     }
     c.restore();
+    if (lap > 0) victory(s, lap);
   }
   function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
