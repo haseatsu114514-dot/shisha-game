@@ -20,14 +20,22 @@ assert.match(match.votes[0].reason, /味/);
 assert.equal(compareEntries(adam, sweet, floral).winner, 1);
 assert.equal(compareEntries(naru, sweet, entry(74, sweet.mix, "軽い")).winner, 0);
 
-// 片方の得意工程が相手の不得意工程。得票が並んでも再抽選しない。
-const precise = entry(80), smooth = entry(80);
-precise.steps.holes = smooth.steps.pull = 90;
-const draw = compareEntries(naru, precise, smooth);
-assert.deepEqual(draw.votes.map(v => v.side), [0, 1, null]);
-assert.equal(draw.winner, null);
-assert.match(draw.votes[0].reason, /穴あけ/);
-assert.deepEqual(compareEntries(naru, precise, smooth), draw);
+// 技術点・配合・吸い感が同じなら、どの工程で稼いでも全店で同票。
+for (const rival of RIVALS) {
+  const plain = entry(80);
+  const draw = compareEntries(rival, plain, plain);
+  assert.equal(draw.winner, null);
+  assert.deepEqual(draw.votes, rival.judges.map(() => ({ side: null, reason: "甲乙つけがたい" })));
+  for (const step of ["holes", "heat", "steam", "pull"]) {
+    const cup = entry(80);
+    cup.steps[step] = 100;
+    assert.deepEqual(compareEntries(rival, cup, plain), draw);
+    assert.deepEqual(compareEntries(rival, plain, cup), draw);
+    const higher = entry(81);
+    const votes = compareEntries(rival, cup, higher).votes;
+    assert.deepEqual(votes, rival.judges.map(() => ({ side: 1, reason: "技術点が上" })));
+  }
+}
 const failed = { ...entry(0), failed: true, feel: null };
 assert.equal(compareEntries(naru, failed, sweet).winner, 1);
 assert.equal(compareEntries(naru, sweet, failed).winner, 0);

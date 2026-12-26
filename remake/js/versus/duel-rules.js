@@ -3,14 +3,7 @@ import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
 import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES } from "./rules.js";
 
-const FOCUS = {
-  naru: ["holes", "pull", "steam"],
-  ageha: ["heat", "holes", "pull"],
-  adam: ["holes", "steam", "heat"],
-  minto: ["pull", "heat", "steam"],
-};
-const STEP = { holes: "穴あけ", heat: "炭焼き", steam: "雑念回避", pull: "吸い出し" };
-const rated = Object.keys(STEP);
+const rated = ["holes", "heat", "steam", "pull"];
 const leaves = Object.keys(FLAVORS);
 const isRecord = v => v !== null && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype;
 const hasKeys = (v, keys) => isRecord(v) && Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v, k));
@@ -33,31 +26,30 @@ export function isDuelEntry(value) {
   return quality >= -1e-8 && quality <= 100 + 1e-8;
 }
 
-function vote(guest, focus, a, b) {
+function vote(guest, a, b) {
   if (a.failed || b.failed) {
-    if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず", focus };
-    return { side: a.failed ? 1 : 0, reason: "最後まで仕上げた一台に", focus };
+    if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず" };
+    return { side: a.failed ? 1 : 0, reason: "最後まで仕上げた一台に" };
   }
-  // 出来の一割をこの席の注目工程に置き換える。好みと吸い感は攻略と同じ物差し。
+  // 工程の出来は技術点に含まれる。全員が同じ技術点を見て、味と吸い感の好みで票が分かれる。
   const left = appraise(guest, a), right = appraise(guest, b);
   const gaps = [
     [left.taste + left.bonus - right.taste - right.bonus, "味が好みに近い"],
     [left.feel - right.feel, "吸い感が好みに近い"],
-    [(a.steps[focus] - b.steps[focus]) * .1, STEP[focus] + "の腕が光った"],
-    [(left.work - right.work) * .9, "全体の出来が上"],
+    [left.work - right.work, "技術点が上"],
   ];
   // 二台の差を0.1点まで見る。配合順による浮動小数点の誤差で同点を崩さない。
   const diff = gaps.reduce((sum, [points]) => sum + points, 0);
-  if (Math.round(Math.abs(diff) * 10) === 0) return { side: null, reason: "甲乙つけがたい", focus };
+  if (Math.round(Math.abs(diff) * 10) === 0) return { side: null, reason: "甲乙つけがたい" };
   const sign = Math.sign(diff);
   const [, reason] = gaps.reduce((best, gap) => sign * gap[0] > sign * best[0] ? gap : best);
-  return { side: diff > 0 ? 0 : 1, reason, focus };
+  return { side: diff > 0 ? 0 : 1, reason };
 }
 
 /** 同じ名前や同じキャラでも席順で区別する。見送りは両者とも0票、同票は引き分け。 */
 export function compareEntries(rival, a, b) {
   if (!isDuelEntry(a) || !isDuelEntry(b)) throw new TypeError("一台の記録が不正です");
-  const votes = rival.judges.map((guest, i) => vote(guest, FOCUS[rival.id][i], a, b));
+  const votes = rival.judges.map(guest => vote(guest, a, b));
   const lead = votes.reduce((sum, { side }) => sum + (side === null ? 0 : side === 0 ? 1 : -1), 0);
   return { votes, winner: lead === 0 ? null : lead > 0 ? 0 : 1 };
 }

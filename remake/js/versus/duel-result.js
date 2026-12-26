@@ -17,7 +17,7 @@ function kitName(id) {
 }
 
 // 両席の順序、色、技術点は切り替えても不変。配合は12g、工程は100点を満量にする。
-function recipes(entries, votes, judges) {
+function recipes(entries) {
   const row = (title, cells, { leaf, step } = {}) => {
     function cell(i) {
       const value = cells[i];
@@ -32,10 +32,7 @@ function recipes(entries, votes, judges) {
       ]);
     }
     const art = leaf && flavorPackageArt(leaf, 1.85, { unit: "em", fallback: () => document.createDocumentFragment() });
-    const watcher = step && judges[votes.findIndex(vote => vote.focus === step)];
-    return el("tr", [cell(0), el("th", { scope: "row" }, [
-      art, watcher && el("small", watcher.code + " 注目"), title,
-    ]), cell(1)]);
+    return el("tr", [cell(0), el("th", { scope: "row" }, [art, title]), cell(1)]);
   }
   const flavors = [...new Set(entries.flatMap(e => Object.keys(e.mix)))];
   const density = flavors.length <= 2 ? "few short" : flavors.length <= 4 ? "few" : "";
@@ -48,7 +45,7 @@ function recipes(entries, votes, judges) {
       ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix[id] ?? 0), { leaf: id })),
     ]),
     el("tbody.sv-dr-work", { hidden: true }, [
-      ...Object.entries(steps).map(([id, name]) => row(name, entries.map(e => e.steps[id]), { step: id })),
+      ...Object.entries(steps).map(([id, name]) => row(name, entries.map(e => e.steps[id]), { step: true })),
       row("ハガル", entries.map(e => kitName(e.equipment.bowl))),
       row("熱管理器", entries.map(e => kitName(e.equipment.hms))),
     ]),
@@ -71,7 +68,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     el("span", [el("span", guest.code), el("b", guest.alias)]),
   ]));
   const list = el("ol.sv-dr-votes", { "aria-live": "polite" }, slips);
-  const table = recipes(entries, votes, rival.judges);
+  const table = recipes(entries);
   const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [table]);
   const skip = el("button.sv-go", { type: "button", text: "結果を見る", onclick: () => finish(true) });
   // 開票箱、葉の箱、炭。選択中の札に合わせてインクの色を反転する。
@@ -131,13 +128,13 @@ export async function showDuelResult({ players, entries, result, rival, side, so
 
   let timer, count = 0;
   function reveal() {
-    const { side: pick, reason, focus } = votes[count];
+    const { side: pick, reason } = votes[count];
     const slip = slips[count++];
     slip.dataset.seat = pick;
     // 技術点の低い一台が選ばれたときだけ逆転の印。比較表と同じ桁で判定する。
     const upset = pick !== null && entries.every(e => !e.failed)
       && Number(entries[pick].score.toFixed(1)) < Number(entries[1 - pick].score.toFixed(1));
-    slip.append(el("small", "注目 " + steps[focus]), el("strong", reason),
+    slip.append(el("strong", reason),
       el("b", [upset && el("em", "逆転"), seat(pick)]));
     if (pick !== null) {
       counts[pick].textContent = ++totals[pick];
