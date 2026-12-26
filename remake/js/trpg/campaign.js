@@ -200,11 +200,15 @@ export const CLUB_RANKS = Object.freeze([
   { at: 50, name: "伝説の部", growth: 2 },
 ]);
 const ENDINGS_PER_BOOK = 4;
-export function bookPoints(memory) {
-  if (!memory || typeof memory.ending !== "string") return 0;
+export function bookMerits(memory) {
+  if (!memory || typeof memory.ending !== "string") return { clear: 0, endings: 0, stars: 0 };
   const seen = Array.isArray(memory.endingsSeen) ? new Set(memory.endingsSeen).size : 1;
   const stars = Number.isInteger(memory.stars) ? Math.max(0, Math.min(3, memory.stars)) : 0;
-  return 2 + Math.max(1, Math.min(ENDINGS_PER_BOOK, seen)) + stars;
+  return { clear: 2, endings: Math.max(1, Math.min(ENDINGS_PER_BOOK, seen)), stars };
+}
+export function bookPoints(memory) {
+  const { clear, endings, stars } = bookMerits(memory);
+  return clear + endings + stars;
 }
 // 旧セーブで plays がなくても、結末まで遊んだ記録は1卓として数える。
 function completedPlays(memory) {

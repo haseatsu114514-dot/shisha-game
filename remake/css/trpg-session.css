@@ -376,7 +376,7 @@
   color: #453a29; font-size: 23px; line-height: 1.37; font-weight: 500; text-align: left; letter-spacing: 0;
   white-space: normal; text-shadow: none; background: none; transform: none; transition: none; opacity: 1; visibility: inherit;
 }
-#stage .trpg-root.trpg-cinematic .trpg-choice-cards .trpg-object-choice:not(.trpg-text-choice):is(:hover,:focus-visible,[aria-pressed="true"]) {
+#stage .trpg-root.trpg-cinematic .trpg-choice-cards .trpg-object-choice:not(.trpg-text-choice)[aria-pressed="true"] {
   border-color: #ffdd8a; box-shadow: 0 0 0 3px #eab447, 0 5px 16px #0005;
   background: linear-gradient(#fffbed, #ffe2a0);
 }
@@ -541,7 +541,7 @@
   #stage .trpg-root.trpg-cinematic .trpg-ending[data-reveal="true"] > .trpg-next-story { animation-delay: 3s; }
 }
 
-/* 聞き込みの質問が増えるのは成功だけ。合算した見込みと並べて示す。 */
+/* 成功報酬の確率を、ひと手間を含む合算と並べて示す。 */
 #stage .trpg-root.trpg-cinematic .trpg-approach .trpg-choice-prize {
   grid-row: 4; grid-column: 2 / -1; justify-self: end; align-self: start; padding-bottom: 5px;
   font-style: normal; font-size: 24px; line-height: 1.3; font-weight: 700; color: #793c11;
@@ -580,3 +580,77 @@
   background: #58405e; color: #fff1ba; border-radius: 6px; font-size: 22px; padding: 0 8px; margin-left: 10px; white-space: nowrap;
 }
 #stage .trpg-root.trpg-cinematic [data-field="tactic"] .trpg-text-choice .trpg-tactic-stakes > span + span { font-weight: 700; }
+
+/* 未調査の地点と、停電中の準備を生かせる仲間。 */
+#stage .trpg-spot .trpg-closed-spot .trpg-tool-symbol { display: block; width: 44px; height: 44px; }
+#stage .trpg-root.trpg-cinematic .trpg-choice-cards .trpg-text-choice:has(.trpg-setup-lead) {
+  grid-template-columns: 138px minmax(0,1fr); gap: 3px 18px; padding: 10px 12px;
+}
+#stage .trpg-setup-lead {
+  grid-area: mark; display: grid; justify-items: center; align-self: center; font-style: normal;
+  color: #fff4ce; font-size: 22px; line-height: 1.3; letter-spacing: 0; white-space: nowrap;
+}
+#stage .trpg-setup-face {
+  display: block; position: relative; width: 94px; height: 94px; overflow: hidden; border-radius: 50%;
+  background: radial-gradient(#fff7df,#b78243); border: 3px solid #c8a055; box-shadow: 0 2px 6px #34220c50;
+}
+#stage .trpg-setup-face img { position: absolute; max-width: none; }
+#stage .trpg-setup-lead > span + span {
+  z-index: 1; margin-top: -12px; padding: 2px 8px; border-radius: 6px; background: #173f3c; font-weight: 700;
+}
+#stage .trpg-object-choice.selected .trpg-setup-face { border-color: #f7c14b; box-shadow: 0 0 0 4px #73532f; }
+/* 幕間の右上に盛り上がりが出る間だけ、手がかりを左側に並べる。 */
+#stage .trpg-root.trpg-cinematic:has(.trpg-interlude-open):has(.trpg-heat-pop) .trpg-clue-card {
+  left: 32%; max-width: 59%; width: max-content;
+}
+#stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-reason {
+  margin: 8px 0 14px; padding: 10px 14px; line-height: 1.45; background: #0b2525ed;
+  border-left: 4px solid #75d5bd; border-radius: 4px 12px 12px 4px; color: #effff9; font-size: 23px;
+}
+#stage .trpg-ending-reason > div { display: grid; grid-template-columns: .75fr 1fr 1fr; gap: 4px; font-size: 22px; margin-top: 8px; color: #d5dfdf; }
+#stage .trpg-ending-reason [data-lit="true"] { color: #ffda83; font-weight: 700; }
+#stage .trpg-ending-reason span {
+  text-align: center; white-space: nowrap; padding: 4px 0; background: #113535; border-radius: 6px;
+}
+#stage .trpg-ending-reason span b { display: block; }
+#stage .trpg-root.trpg-cinematic .trpg-ending [data-test="trpg-replay-saved-status"] {
+  order: 1; margin: 12px 0 0; color: #d9e8dc; font-size: 22px;
+}
+/* 結末を読んだまま保存を選べる。下端の次の操作とはタップ位置を分ける。 */
+#stage .trpg-root.trpg-cinematic .trpg-overlay:has(.trpg-save-stage) {
+  align-items: end; background: linear-gradient(transparent 58%,#03100fc9 90%); padding-bottom: calc(var(--tap) + 30px);
+}
+#stage .trpg-root.trpg-cinematic:has(.trpg-save-stage) .trpg-ending {
+  top: 164px; bottom: calc(350px + var(--tap));
+}
+#stage .trpg-root.trpg-cinematic:has(.trpg-save-stage) .trpg-ending > :nth-child(n+4) { display: none; }
+
+#stage .trpg-root.trpg-cinematic:has(.trpg-save-stage) :is(.trpg-stage-action,.trpg-stage-pockets) { visibility: hidden; }
+#stage .trpg-root.trpg-cinematic:has(.trpg-save-stage) .trpg-ending > :nth-child(-n+3) {
+  animation-delay: 0s; animation-duration: .32s;
+}
+#stage .trpg-root.trpg-cinematic .trpg-save-stage .trpg-modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+#stage .trpg-root.trpg-cinematic .trpg-save-stage .trpg-modal-actions button { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  #stage .trpg-ending[data-details] :is(.trpg-ending-heat,.trpg-ending-rating,.trpg-ending-reason) { animation: trpg-ending-in .28s ease-out both; }
+  #stage .trpg-ending[data-details] :is(.trpg-ending-club,.trpg-next-story) { animation: trpg-ending-in .32s .2s ease-out both; }
+  #stage .trpg-ending[data-details] .trpg-stars i.lit { animation: trpg-stamp .36s .12s both; }
+  #stage .trpg-ending[data-details] .trpg-stars i.lit:nth-child(2) { animation-delay: .24s; }
+  #stage .trpg-ending[data-details] .trpg-stars i.lit:nth-child(3) { animation-delay: .36s; }
+}
+#stage .trpg-root.trpg-cinematic:is([data-phase="prepare"],[data-phase="serve"]) .trpg-scene-card {
+  top: 161px; height: 60px; display: flex; justify-content: center; align-items: center; gap: 22px;
+}
+#stage .trpg-root.trpg-cinematic:is([data-phase="prepare"],[data-phase="serve"]) .trpg-scene-card strong { font-size: 32px; }
+/* 選んだ金枠、キーボードの白枠、ポインターの明るさを区別する。 */
+@media (hover: hover) {
+  #stage .trpg-choice-cards .trpg-object-choice[aria-pressed="false"]:hover:not(:disabled) { filter: brightness(1.08); }
+}
+#stage .trpg-choice-cards .trpg-object-choice:active:not(:disabled) { filter: brightness(.91); }
+#stage .trpg-root.trpg-cinematic .trpg-selection[data-field="tactic"] .trpg-selection-title:has(small) {
+  flex-direction: column; gap: 2px;
+}
+#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta .trpg-approach-first {
+  display: block; position: absolute; left: 8px; bottom: 17px; padding: 1px 9px;
+  font: 700 22px/1.3 var(--font); color: #ffe8b0; background: #20170de8; border-radius: 8px; letter-spacing: 0;
+}

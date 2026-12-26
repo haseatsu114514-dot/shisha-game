@@ -188,7 +188,7 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-root.trpg-cinematic[data-phase="ending"] .trpg-stage-action .trpg-button { font-size: 22px; line-height: 1.25; padding: 6px 4px; }
 
 /* ───────── 判定と宣言の、読まなくてよい添え字は出さない ───────── */
-#stage .trpg-root.trpg-cinematic :is(.trpg-roll-context, .trpg-roll-chance > small, .trpg-approach-first) { display: none; }
+#stage .trpg-root.trpg-cinematic :is(.trpg-roll-context, .trpg-roll-chance > small) { display: none; }
 
 /* ───────── キャラクターシート: 1人ずつ大きく見せて、横に送る（本編のスマホと同じ送り方） ───────── */
 #stage .trpg-root.trpg-cinematic .trpg-modal.trpg-sheet-stage { padding: 10px 0; }
@@ -759,3 +759,85 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
   font-size: 24px; font-weight: 700; letter-spacing: 0;
 }
 #stage .trpg-campaign[data-view="shelf"][data-feedback] .trpg-campaign-meta button[data-test="trpg-campaign-close"]::before { display: none; }
+
+/* 終演後。遊んだ部屋と今夜の顔ぶれを、経験値と部の実績の上に残す。 */
+#stage .trpg-root.trpg-campaign[data-view="growth"] {
+  padding: 26px 24px; gap: 14px; line-height: 1.35;
+}
+#stage .trpg-campaign[data-view="growth"] > h1 {
+  margin: 0; color: #efd79f; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; gap: 16px; font-weight: 800; letter-spacing: .08em;
+}
+#stage .trpg-campaign[data-view="growth"] > h1::before,
+#stage .trpg-campaign[data-view="growth"] > h1::after {
+  content: ""; flex: 1; height: 5px; border-block: 1px solid #caa361;
+}
+#stage .trpg-campaign[data-view="growth"] > .trpg-team-growth {
+  display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; justify-content: center;
+  margin: 0; gap: 8px; padding: 0 0 8px; background: radial-gradient(ellipse at 50% 70%, #50836655, transparent 66%);
+}
+#stage .trpg-team-photo {
+  width: 100%; position: relative; isolation: isolate; overflow: hidden; flex: 1 0 244px;
+  border-radius: 12px 12px 0 0; border-top: 2px solid #ccab69; box-shadow: inset 0 0 0 1px #d2aa64;
+}
+#stage .trpg-team-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+#stage .trpg-team-portraits {
+  position: absolute; inset: 0; overflow: hidden; display: flex; justify-content: center;
+  background: linear-gradient(#040a1599, #0c171929 26%, #1323208c);
+}
+#stage .trpg-team-portraits .trpg-cast-face {
+  display: grid; place-items: center; position: relative; flex: 0 1 28%; filter: drop-shadow(0 0 7px #10080188);
+}
+#stage .trpg-team-portraits .trpg-cast-face:nth-child(even) { top: 5%; }
+#stage .trpg-team-photo > strong {
+  position: absolute; inset: auto 0 0; padding: 42px 6px 12px; line-height: 1.3;
+  font-size: 33px; color: #fff6dc; text-shadow: 0 3px 6px #000;
+  background: linear-gradient(transparent, #0c2223dc 50%, #0b2020); border-bottom: 2px solid #c6974d;
+}
+#stage .trpg-campaign[data-view="growth"] .trpg-team-growth h2 {
+  display: flex; gap: 12px; align-items: center; justify-content: center;
+  color: #ffe8aa; font-size: 38px; text-shadow: 0 2px 4px #140a03;
+}
+#stage .trpg-team-growth h2 b { font-size: 54px; line-height: 1.5; color: #ffcf70; text-shadow: 0 2px #713d12, 0 0 28px #ffc13e61; }
+#stage .trpg-campaign[data-view="growth"] .trpg-team-growth > strong { font-size: 29px; color: #e9fff5; }
+#stage .trpg-growth-bar, #stage .trpg-campaign[data-view="growth"] .trpg-campaign-club-bar {
+  display: block; height: 14px; border: 2px solid #866735; border-radius: 12px; overflow: hidden;
+  background: #061214; box-shadow: inset 0 2px 4px #0008;
+}
+#stage .trpg-growth-bar { width: 84%; }
+#stage .trpg-growth-bar::after, #stage .trpg-campaign[data-view="growth"] .trpg-campaign-club-bar::after {
+  content: ""; display: block; width: var(--filled); height: 100%; border-radius: inherit;
+  background: linear-gradient(#ffedac,#d9a33d); transform-origin: left;
+}
+#stage .trpg-growth-bar::after { background: linear-gradient(#c8ffea,#51c8aa); }
+#stage .trpg-campaign[data-view="growth"] .trpg-team-growth + .trpg-campaign-club {
+  margin: 0; padding: 18px; gap: 12px; border: 2px solid #c9a563; align-items: center;
+  background: linear-gradient(120deg,#3b2645 0%,#231d35 65%,#372744 100%);
+}
+#stage .trpg-campaign[data-view="growth"] .trpg-campaign-club-rank { gap: 8px; }
+#stage .trpg-campaign[data-view="growth"] .trpg-campaign-club-rank b {
+  width: 78px; height: 78px; font-size: 44px;
+  box-shadow: inset 0 0 0 3px #70461d, inset 0 0 0 6px #ffecc3, 0 0 0 2px #c3964d, 0 3px 10px #0e0919;
+}
+#stage .trpg-campaign[data-view="growth"] .trpg-campaign-club-copy strong { font-size: 28px; color: #ffe0a5; }
+#stage .trpg-campaign[data-view="growth"] .trpg-campaign-club-copy small { font-size: var(--cafe-copy); letter-spacing: 0; }
+#stage .trpg-campaign[data-view="growth"] .trpg-campaign-club-copy .trpg-merits { order: 4; color: #f2dcb6; }
+#stage .trpg-campaign[data-view="growth"] .trpg-campaign-meta { gap: 14px; }
+#stage .trpg-campaign[data-view="growth"] .trpg-campaign-meta > button { flex: 1; padding: 6px; }
+#stage .trpg-campaign[data-view="growth"] .trpg-campaign-meta > .trpg-help-button { flex: 0 0 var(--cafe-tap); }
+#stage .trpg-campaign[data-view="growth"] [data-test="trpg-campaign-close"] {
+  background: var(--tt-brass-plate); color: #271c0f; font-size: 28px; font-weight: 800; text-shadow: none;
+}
+#stage .trpg-campaign[data-view="growth"] .trpg-campaign-notice {
+  text-align: center; border: 0; padding: 0; color: #e6dcc8; font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage .trpg-growth-bar::after, #stage .trpg-campaign[data-view="growth"] .trpg-campaign-club-bar::after {
+    animation: trpg-growth-fill .56s ease-out both;
+  }
+  #stage .trpg-team-growth h2 b, #stage .trpg-campaign[data-view="growth"] [data-up="true"] .trpg-campaign-club-rank b {
+    animation: trpg-growth-stamp .4s ease-out both;
+  }
+}
+@keyframes trpg-growth-fill { from { transform: scaleX(0); } }
+@keyframes trpg-growth-stamp { from { transform: scale(1.35); opacity: .2; } 65% { transform: scale(.93); } }

@@ -481,6 +481,11 @@ export class TrpgSession {
     return this.checkResult();
   }
 
+  /** 振り直し中はまだ加算せず、結果の予告と確定で上限を揃える。 */
+  pressureAfter(grade) {
+    return Math.min(this.rules.pressureMax, this.state.pressure + this.rules.checkPressure[grade]);
+  }
+
   settleCheck() {
     const result = this.checkResult();
     // A critical returns one shared card. It never changes the grade the dice already gave.
@@ -500,7 +505,7 @@ export class TrpgSession {
       const reward = this.grant(result.kind);
       if (reward) result.reward = reward;
     }
-    this.state.pressure = Math.min(this.rules.pressureMax, this.state.pressure + this.rules.checkPressure[result.grade]);
+    this.state.pressure = this.pressureAfter(result.grade);
     this.state.pending = null;
     this.state.phase = { listen: this.scenario.interview ? "interview" : "explore", twist: "prepare", prepare: "serve", serve: "ending" }[result.kind];
     return copy(result);
@@ -529,6 +534,16 @@ export class TrpgSession {
     const threshold = this.rules.fitThreshold || 3;
     const ending = fit >= threshold ? this.profile.ending : (this.scenario.fallbackEnding || "discovery");
     return { points, fit, threshold, ending };
+  }
+
+  // 結末を読んだ後のヒント。1つだけ変えて届く場合と、組み合わせを変える場合を区別する。
+  planReview() {
+    if (this.state.phase !== "ending") throw new Error("The session is not complete");
+    const plan = this.state.plan;
+    const { points, fit, threshold, ending } = this.evaluatePlan(plan);
+    const pivot = fit < threshold ? Object.keys(points).find(field =>
+      this.scenario.options[field].some(o => this.evaluatePlan({ ...plan, [field]: o.id }).ending !== ending)) : null;
+    return { fit, threshold, pivot };
   }
 
   result() {
