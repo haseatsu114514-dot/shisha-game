@@ -86,7 +86,8 @@ export const waterView = {
     // 未所持やレッスンでも公式台の Blender 素材を使う。所持・採点には影響させない。
     const model = rigModelName(cs) || "pro";
     const shape = waterBottle(model);
-    const skin = equippedSkin(state, "rig");
+    const finish = equippedSkin(state, "rig");
+    const skin = finish?.moonlight && model !== "tabletop" ? finish : null;
     const src = imgFileUrl(`ui/served/water_${model}.webp`);
     const { upright: waterY, pose } = bottleLiquid(shape);
     const id = `vtcw${++uid}`, { inner, pivot: [px, py] } = shape;

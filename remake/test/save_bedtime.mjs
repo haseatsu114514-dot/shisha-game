@@ -12,7 +12,7 @@ import { checkGiftCode, hasVersusGift, redeemGiftCode } from "../js/core/gift-co
 import { VS_PHRASE, VS_RIG_SKINS } from "../js/core/versus-gift.js";
 import {
   VS_RIG, VS_HOSE, VS_TONGS, VS_BLACK_SKINS, VS_ALL_SKINS,
-  TOOL_SKINS, claimSkin, ownsSkin, equipSkin, equippedSkin, paletteSkinsFor,
+  RIG_SKINS, TOOL_SKINS, claimSkin, ownsSkin, equipSkin, equippedSkin, paletteSkinsFor,
 } from "../js/core/tool-skins.js";
 
 const files = new Map();
@@ -179,7 +179,8 @@ assert.equal(disk().money, 1, "a load drops the deferred progress");
   assert.equal(redeemGiftCode(code).reason, "owned");
   assert.equal(files.get(core.SAVE_KEY), received);
   assert.deepEqual(core.state.ramuneStock, disk().ramuneStock);
-  assert.deepEqual(paletteSkinsFor("rig"), [VS_RIG, VS_BLACK_SKINS[0]], "台は専用スキンだけ");
+  assert.deepEqual(paletteSkinsFor("rig"), [...Object.values(RIG_SKINS), VS_RIG, VS_BLACK_SKINS[0]],
+    "既存の台スキンに宵月の白・黒だけを追加する");
   assert.equal(equipSkin(core.state, "rig", "mint"), false);
   for (const skin of VS_RIG_SKINS) {
     assert.equal(TOOL_SKINS[skin.id], undefined, "くじの色に含めない");

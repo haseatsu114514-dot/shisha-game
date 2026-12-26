@@ -6,14 +6,14 @@ import { homeRigFile } from "../../core/scene-art.js";
 import {
   BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor,
   VS_SKINS, VS_BLACK_SKINS,
-  ownsHandleSkin, equippedHandleSkin, equipSkin, equipHandleSkin,
+  ownsHandleSkin, equippedHandleSkin, equipSkin,
 } from "../../core/tool-skins.js";
 import { rigPreview } from "./rig-preview.js";
 import { hosePreview } from "./hose-preview.js";
 import { tongPreview } from "./craft/heat-tongs.js";
 import { toolSeries } from "./tool-series.js";
 
-export function toolColors(owner, commit) {
+export function toolColors(owner, apply) {
   const palette = Object.values(TOOL_SKINS);
   const colors = palette.filter(skin => ownsSkin(owner, skin.id));
   const owned = tool => paletteSkinsFor(tool).filter(skin => ownsSkin(owner, skin.id));
@@ -42,7 +42,7 @@ export function toolColors(owner, commit) {
     const button = el("button.vt-skin-set", {
       type: "button", dataset: { test: skins === VS_SKINS ? "skin-set-vs" : "skin-set-vs-black", finish },
       onclick() {
-        if (!commit(() => hasSet(skins) && skins.every(skin => equipSkin(owner, skin.tool, skin.id)))) return;
+        if (!apply(() => hasSet(skins) && skins.every(skin => equipSkin(owner, skin.tool, skin.id)))) return;
         refreshers.forEach(refresh => refresh());
         series?.refresh();
         refreshSets();
@@ -69,7 +69,7 @@ export function toolColors(owner, commit) {
     const currentOf = () => handle ? equippedHandleSkin(owner) : equippedSkin(owner, tool);
     const buttons = options.map(skin => {
       const id = skin?.id ?? null;
-      const title = skin?.finish ?? skin?.name ?? "標準";
+      const title = skin?.moonlight ? skin.finish : skin?.name ?? "標準";
       return el(rig ? "button.vt-rig-option" : "button.vt-skin-option", {
         type: "button", "aria-label": skin?.moonlight ? label + "・" + skin.name + "・" + title : label + "・" + title,
         dataset: { test: `skin-${tool}-${id ?? "default"}` },
@@ -88,7 +88,7 @@ export function toolColors(owner, commit) {
       const current = currentOf();
       name.textContent = current?.moonlight ? current.name + "・" + current.finish : current?.name ?? (mouthpiece ? "見た目だけ変更" : "標準");
       if (rig) {
-        if (!current?.image && (current?.finish || current?.moonlight)) {
+        if (current?.moonlight) {
           art.innerHTML = rigPreview(current, equippedSkin(owner, "hose"));
         } else {
           const src = current?.image ?? img("ui/scene_props/" + homeRigFile(equippedRigId(owner)));
@@ -188,7 +188,7 @@ export function toolColors(owner, commit) {
 
 function swatch(tool, skin) {
   if (tool === "mouthpiece" || tool === "handle" || tool === "rig") {
-    return skin ? el("img", { src: skin.image, alt: "", draggable: "false" }) : null;
+    return skin?.image ? el("img", { src: skin.image, alt: "", draggable: "false" }) : null;
   }
   if (tool === "tongs") return el("span.vt-tong-thumb", { html: tongPreview(skin) });
   const paint = skin || { light: "#888093", base: "#443c50", dark: "#181425" };

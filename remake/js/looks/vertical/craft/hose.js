@@ -101,7 +101,7 @@ function rigLayer(body, width) {
 }
 
 export function finishRig(body, model, skin) {
-  if (!skin || !body) return;
+  if (!skin?.moonlight || !body || model === "tabletop") return;
   const { width } = rigProjection(model);
   const layer = rigLayer(body, width);
   layer.dataset.rigSkin = skin.id;
