@@ -32,7 +32,7 @@ import { careIllustration, feverTitle, venueMark } from "./floor-illustrations.j
 import { floorSmallTalk } from "../../daily/floor-small-talk.js";
 import { CHAT_SPEAKERS } from "../../daily/floor-chats.js";
 // 店番で発揮するスキルと能力は本編・プレビューともに growthFloorPerks の値を使う。
-import { floorMixTicks, floorVenueShuffleTime, floorFeverTargets, pickNight } from "../../daily/tonari-floor-model.js";
+import { floorMixTicks, floorMixPreference, floorWinterBonus, floorVenueShuffleTime, floorFeverTargets, pickNight } from "../../daily/tonari-floor-model.js";
 import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
@@ -815,6 +815,7 @@ export class FloorScene {
             this.notice("おいしい嘘", `${e.tableId}卓　${RATE_MARK[e.originalRating]} → ○　味の紹介で気分に合う一台に！`);
           }
           voice("ひと口目", e.line);
+          if (e.winterBonus) this.log(`${e.tableId}卓　冬の上乗せ ＋${yen(e.winterBonus)}`);
           this.se(e.grade === "best" ? "perfect" : e.grade === "good" ? "good" : e.grade === "fair" ? "click" : "miss",
             e.grade === "best" ? "serveBest" : e.grade === "good" ? "serveGood" : e.grade === "fair" ? "serveFair" : "serveOff");
           // 流れ: ◎を続けて出すと、言葉が「2連続！」「3連続！」に変わる
@@ -1045,17 +1046,21 @@ export class FloorScene {
     } else {
       const live = kind === "mix"; // 注文を聞いている間だけ、押して出せる
       const adam = !!this.adam?.saved;
+      const guest = live && !this.tutorial && !adam ? s.guests[table.guestId] : null;
+      const sizes = guest?.wantRich ? [3] : guest && floorMixPreference(this.rules, guest)?.sizes;
       sub = adam ? "アダムの前では、ダブルアップル一択" : live
         ? this.noMatch ? "合うものがない時はリロード" : `${table.id}卓に出す　◎ ぴったり　○ 合う　△ 代替`
         : ""; // 「聞く」で注文を確認・卓をタップして注文を聞こう、は卓の「聞く」で分かるので出さない（TRIM15）
+      if (sizes && !this.noMatch) sub = `${table.id}卓　◎・○の${sizes.join("〜")}種で満足度アップ`;
       if (offerLie) sub = panel.deliciousLie ? "△・×を選ぶと発動" : "△・×を○に（1回）";
-      key = `${kind}/${adam}/${s.hand.join(",")}/${order?.wish || ""}/${table.id}/${this.coach?.index ?? ""}/${browse}/${offerLie}/${!!panel?.deliciousLie}`;
+      key = `${kind}/${adam}/${s.hand.join(",")}/${order?.wish || ""}/${table.id}/${this.coach?.index ?? ""}/${browse}/${offerLie}/${!!panel?.deliciousLie}/${sizes}`;
       html = () => list.map((mix, i) => {
         const ok = !live || !this.coach || this.coachExpects({ type: "order", tableId: table.id, mix: mix.id }); // チュートリアル: 今の段でやる一つだけを押せる
         const len = [...mix.name].length;
+        const preferred = sizes?.includes(mix.flavors.length) && (mix.rating === "best" || mix.rating === "good");
         return `<button class="fl-opt" style="--flavor:${WISH[mix.main].color}" data-act="fl-pick" data-i="${i}" data-rating="${mix.rating || ""}" data-len="${len >= 11 ? "xxl" : len >= 10 ? "xl" : len >= 9 ? "l" : len >= 8 ? "m" : len >= 7 ? "s" : ""}"
-          aria-label="${mix.full}、${WISH[mix.main].label}${mix.sub !== mix.main ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${table.id}卓に${RATE_MARK[mix.rating]}` : ""}"${live && !ok ? " disabled" : ""}${live && this.coach && ok ? ` data-coach="true"` : ""}>
-          <span class="fl-opt-note">${WISH[mix.main].label}<small>${seconds(floorMixTicks(s, mix.id))}秒</small></span>
+          aria-label="${mix.full}、${WISH[mix.main].label}${mix.sub !== mix.main ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${table.id}卓に${RATE_MARK[mix.rating]}` : ""}${preferred ? `、好みの${mix.flavors.length}種で満足度アップ` : ""}"${live && !ok ? " disabled" : ""}${live && this.coach && ok ? ` data-coach="true"` : ""}>
+          <span class="fl-opt-note">${WISH[mix.main].label}${preferred ? `<strong>${mix.flavors.length}種↑</strong>` : ""}<small>${seconds(floorMixTicks(s, mix.id))}秒</small></span>
           ${attrHtml(this.art, mix.id)}<span class="fl-opt-text"><b>${esc(mix.name)}</b>${mix.single ? "" : `<small>${mix.recipe.map(esc).join("・")}</small>`}</span>
           ${mix.rating ? `<i class="fl-opt-rate" data-rating="${mix.rating}"><svg viewBox="0 0 24 24" aria-hidden="true">${RATE_SVG[mix.rating]}</svg></i>` : ""}</button>`;
       }).join("") + Array.from({ length: Math.max(0, this.handSize - list.length) }, () =>
@@ -1638,9 +1643,12 @@ export class FloorScene {
     if (!c) return "";
     const { esc } = this.kit;
     const prep = c.prepSeconds > 0 ? "仕込み＋1秒" : c.prepSeconds < 0 ? "仕込み−1秒" : "仕込みは通常通り";
+    const bonus = floorWinterBonus(this.s);
+    const pref = this.rules.mixPreference;
     return `<div class="fl-climate" style="--c:${WISH[c.wish].color}">
       <b>${esc(c.label)}・${esc(c.name)}　外気温 ${c.temperature}℃</b><span>${prep}</span>
-      <strong>${esc(c.popular)}が人気</strong></div>`;
+      <strong>${esc(c.popular)}が人気${bonus ? `<span>初回◎・○で＋${yen(bonus)}</span>` : ""}</strong>
+      ${pref ? `<span>${esc(pref.hint)}</span>` : ""}</div>`;
   }
 
   /** 開店前の札: 店の評判（これまでに積んだ分）と、その効き目。 */
@@ -1797,7 +1805,9 @@ export class FloorScene {
           </div>
         </div>
         <div class="fl-total"><small>店の売上</small><b>${result.sales.toLocaleString("ja-JP")}</b><small>円</small></div>
-        <dl class="fl-items">${items.map(([name, value], i) => `<div style="--reward-order:${i}"><dt>${name}</dt><dd>${yen(value)}</dd></div>`).join("")}</dl>
+        <dl class="fl-items">${items.map(([name, value], i) => `<div style="--reward-order:${i}"><dt>${name}</dt><dd>${yen(value)}</dd></div>`).join("")}
+          ${result.winterBonus ? `<div class="fl-winter" style="--reward-order:4"><dt>シーシャ代のうち冬の上乗せ</dt><dd>＋${yen(result.winterBonus)}</dd></div>` : ""}
+        </dl>
         <dl class="fl-highlights">${highlights.map(([name, value, unit]) => `<div><dt>${name}</dt><dd>${value}<small>${unit}</small></dd></div>`).join("")}</dl>
         ${result.came ? `<p class="fl-stages">${MOODS.filter((m) => result.stages[m.id]).map((m) => `<span aria-label="${m.label} ${result.stages[m.id]}人"><img src="${this.art(MOOD_ART[m.id])}" alt=""><b>${result.stages[m.id]}</b></span>`).join("")}</p>` : ""}
         ${farewell ? `<ol class="fl-farewell">${this.voiceHtml(farewell)}</ol>` : ""}
