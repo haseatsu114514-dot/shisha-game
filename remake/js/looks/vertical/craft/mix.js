@@ -58,7 +58,7 @@ function mixAdvice(rule) {
 }
 
 // 水煙VSだけは全銘柄が棚に並ぶ。棚で1g足し、内訳では増やさずに選び直す。
-function versusSummary(ctrl, spots, ok, mixLimit) {
+function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
   const goal = el("b"), target = el("b");
   const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
   const empty = el("span", "まだ葉が入っていません");
@@ -69,6 +69,7 @@ function versusSummary(ctrl, spots, ok, mixLimit) {
   ctrl.prepend(spots.summary);
   ok.classList.remove("vtc-ok");
   return {
+    onMixSelection,
     add(item, name, pack, onclick) {
       const segment = el("i", { style: { background: flavorColor(item.id) } });
       const count = el("b");
@@ -182,6 +183,7 @@ export const mixView = {
         setAttr(item.tile, "aria-pressed", "true");
         if (summary) setAttr(item.summary.entry, "aria-pressed", "true");
         selected.replaceChildren(item.info, item.minus, item.amount, item.plus);
+        summary?.onMixSelection?.(item.families);
       }
       if (!item.tile.hidden) item.tile.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
@@ -235,7 +237,7 @@ export const mixView = {
           const cs = sessionAtBench(bench);
           const craft = usesCraftEquipment(cs);
           const versus = cs?.practiceKind === "versus";
-          if (versus) summary = versusSummary(ctrl, spots, ok, cs.mixLimit);
+          if (versus) summary = versusSummary(ctrl, spots, ok, cs);
           baseSource = live.base;
           if (baseSource) {
             baseButton = control(baseSource);
