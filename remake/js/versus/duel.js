@@ -317,7 +317,7 @@ async function cpuBattle(ui, { player, cpu, rival, skill }) {
   do {
     const cpuEntry = makeCpuEntry(cpu.character, skill, rival);
     const entries = [await match(ui, { players, side, rival }), cpuEntry];
-    const result = compareEntries(rival, ...entries);
+    const result = compareEntries(rival, ...entries, players);
     if (await results(ui, { players, entries, result, rival, side, friend: false }) !== "rematch") return;
   } while (true);
 }

@@ -95,6 +95,22 @@ test("同キャラ同名の席を区別し、両者の提供まで中身を伏�
   assert.equal((await post("state", a, 410)).error, "expired");
 });
 
+test("提供順や送信時の申告によらず、対戦開始時の席と配合で味を判定する", async t => {
+  const { post, tick } = await local(t);
+  const a = auth(await post("create", { ...player, character: "adam" }));
+  const b = auth(await post("join", { ...player, character: "naru", code: a.code }));
+  await post("ready", a);
+  await post("ready", b);
+  tick(3000);
+  await post("submit", { ...b, entry: { ...entry, edge: 3 } }, 400);
+  await post("submit", { ...b, entry, character: "adam" });
+  const end = await post("submit", { ...a, entry, character: "naru" });
+  assert.equal(end.result.winner, 1);
+  assert.deepEqual(end.result.votes, Array(3).fill({ side: 1, reason: "味が好みに近い" }));
+  assert.deepEqual(end.entries, [entry, entry]);
+  assert.deepEqual((await post("state", b)).result, end.result);
+});
+
 test("回線が戻るまで開始を待つ。提供した席は離れても一台を残し、結果を期限で消す", async t => {
   const { post, pair, tick } = await local(t);
   const [a, b] = await pair();

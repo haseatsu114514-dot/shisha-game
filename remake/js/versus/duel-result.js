@@ -3,6 +3,7 @@ import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
+import { flavorEdge } from "./duel-rules.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
 import { FINAL, RIVALS, shortFlavor } from "./rules.js";
@@ -87,7 +88,7 @@ function kitName(id) {
 }
 
 // 両席の順序、色、技術点は切り替えても不変。配合は12g、工程は100点を満量にする。
-function recipes(entries) {
+function recipes(entries, players) {
   const row = (title, cells, { leaf, step } = {}) => {
     function cell(i) {
       const value = cells[i];
@@ -112,6 +113,11 @@ function recipes(entries) {
     ]),
     el("tbody.sv-dr-blend", { class: density }, [
       row("吸い感", entries.map(e => e.feel ?? "─")),
+      row("味の補正", entries.map((entry, i) => {
+        if (entry.failed) return "─";
+        const edge = flavorEdge(players[i].character, entry.mix);
+        return (edge > 0 ? "+" : "") + number(edge) + "点";
+      })),
       ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix[id] ?? 0), { leaf: id })),
     ]),
     el("tbody.sv-dr-work", { hidden: true }, [
@@ -155,7 +161,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     el("span", [el("span", guest.code), el("b", guest.alias)]),
   ]));
   const list = el("ol.sv-dr-votes", { "aria-live": "polite" }, slips);
-  const table = recipes(entries);
+  const table = recipes(entries, players);
   const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [table]);
   const skip = el("button.sv-go", { type: "button", text: "結果を見る", onclick: () => finish(true) });
   // 開票箱、葉の箱、炭。選択中の札に合わせてインクの色を反転する。

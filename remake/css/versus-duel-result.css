@@ -233,11 +233,11 @@
 }
 .sv-dr-compare td:first-child i::after { transform-origin: right; }
 /* 使った葉だけに分量の目盛りを引く。中央の箱を挟んで左右のグラム数を読む。 */
-.sv-dr-blend tr:not(:first-child) td {
+.sv-dr-blend tr:nth-child(n+3) td {
   color: #867597;
   font-weight: 500;
 }
-.sv-dr-blend tr:not(:first-child) td:has(i) {
+.sv-dr-blend tr:nth-child(n+3) td:has(i) {
   background: color-mix(in srgb,var(--color) 21%,var(--paper));
   color: var(--base);
   font-weight: 900;
@@ -297,7 +297,7 @@
 #versus .sv-duel-result.is-comparing { grid-template-rows: minmax(0,var(--dr-header,24%)) minmax(0,1fr) max(var(--tap),6cqh) max(var(--tap),7cqh); }
 /* 上下に安全域がある端末でも、2人の顔と名前を残したまま比較中は配合と工程の見出し位置を揃える。 */
 @container versus (width < 372px) and (480px <= height < 630px) {
-  .sv-duel-result:has(.sv-dr-blend tr:nth-child(11)) { --dr-header: clamp(94px,20%,124px); }
+  .sv-duel-result:has(.sv-dr-blend tr:nth-child(12)) { --dr-header: clamp(94px,20%,124px); }
 }
 @container versus (height >= 630px) {
   #versus .sv-duel-result:has(.sv-dr-blend.short:not([hidden])) {

@@ -1,7 +1,7 @@
 // #6148　席順と一台だけで再現できること。攻略の進行や端末に依存しない。
 import assert from "node:assert/strict";
 import { RIVALS, freshProgress, judge } from "../js/versus/rules.js";
-import { compareEntries, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
+import { compareEntries, flavorEdge, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
 
 const [naru, , adam] = RIVALS;
 const entry = (score, mix = { chocolate: 12 }, feel = "重い") => ({
@@ -40,6 +40,30 @@ const failed = { ...entry(0), failed: true, feel: null };
 assert.equal(compareEntries(naru, failed, sweet).winner, 1);
 assert.equal(compareEntries(naru, sweet, failed).winner, 0);
 assert.equal(compareEntries(naru, failed, failed).winner, null);
+
+// 得意・苦手は味の判定だけを動かす。複合の葉と小数第2位の丸めも正負対称。
+for (const [id, good, weak] of [
+  ["naru", "cola", "rose"], ["ageha", "peach", "mint"],
+  ["adam", "rose", "cola"], ["minto", "mint", "peach"],
+]) {
+  assert.equal(flavorEdge(id, { [good]: 12 }), 3);
+  assert.equal(flavorEdge(id, { [weak]: 12 }), -3);
+  assert.equal(flavorEdge(id, { [good]: 7, [weak]: 5 }), .5);
+  assert.equal(flavorEdge(id, {}), 0);
+}
+assert.equal(flavorEdge("naru", { cola: 1, mint: 11 }), .3);
+assert.equal(flavorEdge("adam", { cola: 1, mint: 11 }), -.3);
+assert.equal(flavorEdge("ageha", { white_gummy_bear: 12 }), 1.5);
+assert.equal(flavorEdge("ageha", { double_apple: 12 }), 0);
+assert.equal(flavorEdge("adam", { double_apple: 10, chocolate: 2 }), 2);
+const seats = [{ character: "naru" }, { character: "adam" }];
+assert.deepEqual(compareEntries(naru, sweet, floral, [{ character: "hajime" }, { character: "dr_charcoal" }]), match);
+assert.equal(compareEntries(naru, sweet, sweet, seats).winner, 0);
+assert.equal(compareEntries(naru, sweet, sweet, [...seats].reverse()).winner, 1);
+assert.equal(compareEntries(naru, sweet, entry(80), seats).winner, null);
+assert.equal(compareEntries(naru, sweet, entry(81), seats).winner, 1);
+assert.equal(compareEntries(naru, failed, sweet, seats).winner, 1);
+assert.equal(sweet.score, 74);
 
 // サーバーで受け取った一台に、補正・例外の配合・存在しない機材を混ぜさせない。
 const six = { lemon: 2, rose: 2, vanilla: 2, white_gummy_bear: 2, double_apple: 2, mint: 2 };

@@ -27,7 +27,30 @@ export function isDuelEntry(value) {
   return quality >= -1e-8 && quality <= 100 + 1e-8;
 }
 
-function vote(guest, a, b) {
+// 得意・苦手の順。はじめと博士には味の補正がない。
+export const SPECIALTIES = {
+  naru: ["sweet", "deep"], ageha: ["fruit", "fresh"],
+  adam: ["deep", "sweet"], minto: ["fresh", "fruit"],
+};
+
+/** 仕込んだ葉の重量比で味に±3点。複合は等分し、アダムのダブルアップルだけ全量を得意に数える。 */
+export function flavorEdge(character, mix) {
+  if (!Object.hasOwn(SPECIALTIES, character)) return 0;
+  const [good, weak] = SPECIALTIES[character];
+  let grams = 0, edge = 0;
+  for (const [id, weight] of Object.entries(mix)) {
+    const tastes = character === "adam" && id === "double_apple" ? [good] : LEAF_TASTES[id];
+    grams += weight;
+    for (const taste of tastes) {
+      if (taste === good) edge += weight / tastes.length;
+      if (taste === weak) edge -= weight / tastes.length;
+    }
+  }
+  // 小数第2位が5のときも、得意と苦手を同じ大きさに丸める。
+  return grams ? Math.sign(edge) * Math.round(Math.abs(edge) * 30 / grams) / 10 : 0;
+}
+
+function vote(guest, a, b, edge) {
   if (a.failed || b.failed) {
     if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず" };
     return { side: a.failed ? 1 : 0, reason: "一台を仕上げた" };
@@ -35,7 +58,7 @@ function vote(guest, a, b) {
   // 工程の出来は技術点に含まれる。全員が同じ技術点を見て、味と吸い感の好みで票が分かれる。
   const left = appraise(guest, a), right = appraise(guest, b);
   const gaps = [
-    [left.taste + left.bonus - right.taste - right.bonus, "味が好みに近い"],
+    [left.taste + left.bonus - right.taste - right.bonus + edge, "味が好みに近い"],
     [left.feel - right.feel, "吸い感が好みに近い"],
     [left.work - right.work, "技術点が上"],
   ];
@@ -48,9 +71,10 @@ function vote(guest, a, b) {
 }
 
 /** 同じ名前や同じキャラでも席順で区別する。見送りは両者とも0票、同票は引き分け。 */
-export function compareEntries(rival, a, b) {
+export function compareEntries(rival, a, b, players = []) {
   if (!isDuelEntry(a) || !isDuelEntry(b)) throw new TypeError("一台の記録が不正です");
-  const votes = rival.judges.map(guest => vote(guest, a, b));
+  const edge = flavorEdge(players[0]?.character, a.mix) - flavorEdge(players[1]?.character, b.mix);
+  const votes = rival.judges.map(guest => vote(guest, a, b, edge));
   const lead = votes.reduce((sum, { side }) => sum + (side === null ? 0 : side === 0 ? 1 : -1), 0);
   return { votes, winner: lead === 0 ? null : lead > 0 ? 0 : 1 };
 }

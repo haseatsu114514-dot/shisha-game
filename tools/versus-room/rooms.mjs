@@ -124,7 +124,7 @@ export function createRooms() {
       } else if (!self.entry) {
         check(isDuelEntry(data.entry));
         if (players[1 - side].entry) {
-          room.result = compareEntries(room.rival, players[0].entry ?? data.entry, players[1].entry ?? data.entry);
+          room.result = compareEntries(room.rival, players[0].entry ?? data.entry, players[1].entry ?? data.entry, players);
           room.deadline = now + 10 * MINUTE;
         }
         self.entry = data.entry;
