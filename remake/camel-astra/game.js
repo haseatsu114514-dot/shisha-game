@@ -1,4 +1,4 @@
-import { createRace, step, call, whip, pilotInput, scoreState, PERFECT } from "./model.js";
+import { attackProgress, canCounter, countering, createRace, step, call, whip, pilotInput, scoreState, PERFECT } from "./model.js";
 import { raceBib } from "./camel.js";
 import { createTrack, finishLanes, slowFinish, PHOTO, HOME_STRETCH } from "./track.js";
 import { createAudio } from "./audio.js";
@@ -6,6 +6,7 @@ import { view } from "./view.js";
 
 import { CAMEL_CUPS, scoreRace } from "../js/minigames/camel-race-model.js";
 import { createTraining } from "./training.js";
+import { rivalGuide } from "./rivals.js";
 import { meeting } from "./meeting.js";
 const DT = 1 / 120;
 const timeText = (seconds, precision = 2) => {
@@ -86,7 +87,7 @@ export function mountRace(host, options = {}) {
     $(".logo").textContent = logo.alt;
   };
   logo.src = assets("title.webp");
-  const track = createTrack($("canvas"), assets);
+  const track = createTrack($(".race canvas"), assets);
   const hud = {};
   for (const selector of [
     ".left strong",
@@ -105,9 +106,11 @@ export function mountRace(host, options = {}) {
     ".voice i",
     ".voice span",
     ".whip span",
+    ".counter-time",
     ".banner span",
     ".contest",
     ".challenger",
+    ".tactic",
     ".situation b",
     ".clock",
     ".tug i",
@@ -158,7 +161,7 @@ export function mountRace(host, options = {}) {
     const close =
       next === "title" && onExit
         ? $(".leave")
-        : ["cups", "guide"].includes(next)
+        : ["cups", "guide", "rivals"].includes(next)
           ? $("." + next + " .return-title")
           : $(".pause");
     const lastClose = $('[data-test="camel-close"]');
@@ -169,7 +172,7 @@ export function mountRace(host, options = {}) {
     race.inert = !["count", "race", "training"].includes(next);
     if (next === "title" && !onExit) select(level);
     if (next !== "race") audio.update({ running: false });
-    if (["count", "race", "finish", "training"].includes(next)) {
+    if (["count", "race", "finish", "training", "rivals"].includes(next)) {
       last = performance.now();
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(tick);
@@ -265,6 +268,7 @@ export function mountRace(host, options = {}) {
   function advice() {
     const lastTurn = s.splits[2];
     if (s.won) {
+      if (s.counters >= 2 && !s.duelLosses) return "相手が動くたびに、こっちも一歩。……悪くない。";
       if (lastTurn.rank > 1) return "最後の直線で" + (lastTurn.rank - 1) + "頭抜いたな。……悪くない。";
       if (!s.miss && !s.badCalls) return "呼ぶたびに耳が動いてたぞ。……悪くない。";
       if (s.margin < 1) return "鼻先ひとつでも勝ちは勝ちだ。水をやってこい。";
@@ -277,6 +281,7 @@ export function mountRace(host, options = {}) {
     if (s.emptyWhip > 1) return "息が切れたらムチを離せ。その方が早く息が戻る。";
     if (lastTurn.stamina < 20) return "直線の手前でもう息が荒い。次はスタミナを残せ。";
     if (!s.spurtWhip) return "直線まで脚を残せたな。そこでムチを長押しだ。";
+    if (s.duelLosses && !s.counters) return "相手が出たら、金色のムチを押し直せ。息がもつ。";
     if (s.duelLosses) return "並んだらムチを押したまま、輪に合わせて呼べ。";
     if (Math.abs(s.margin) < 1) return "あと一歩だ。次も最後まで声を届けてやれ。";
     return "声がぴたりと合うと、あいつはもうひと伸びするぞ。";
@@ -351,6 +356,7 @@ export function mountRace(host, options = {}) {
       s.perfect + s.good + " / " + (s.perfect + s.good + s.miss),
       s.bestCombo,
       s.duelWins + " / " + (s.duelWins + s.duelLosses),
+      s.counters + " 回",
     ];
     all(".stats dd:not(.best)").forEach((el, i) => set(el, values[i]));
     showReview();
@@ -401,6 +407,19 @@ export function mountRace(host, options = {}) {
     popNumber(source === "duel" ? "1.45" : "1.3");
   }
 
+  function duelCall(won) {
+    const rival = s.rivals.find((r) => r.id === s.lastDuelId);
+    if (won) {
+      if (s.duelWins >= 2 && !s.duelLosses) return rival.name + "を抑え、" + s.duelWins + "連勝！";
+      if (rival.id === "kamal") return "カマルを振り切った！";
+      if (rival.id === "reef") return "リーフに競り勝った！";
+      return "粘るサブールに競り勝った！";
+    }
+    if (rival.id === "kamal") return "カマル、一歩先へ！";
+    if (rival.id === "reef") return "リーフが前に出た！";
+    return "サブール、譲らない！";
+  }
+
   function feedback() {
     for (const fx of s.fx) if (fx.type === "recover") showRecoverFx(fx);
     s.fx.length = 0;
@@ -437,12 +456,7 @@ export function mountRace(host, options = {}) {
         popNumber("1.2");
       }
       if (event === "win" || event === "lose" || event === "final") {
-        message =
-          event === "win"
-            ? "競り勝ち！ 息が戻った！"
-            : event === "lose"
-              ? s.rivals.find((r) => r.id === s.lastDuelId).name + "が前へ"
-              : "ラストスパート！";
+        message = event === "final" ? "ラストスパート！" : duelCall(event === "win");
         showUntil = s.t + 1.22;
       }
       if (event === "finish") {
@@ -499,9 +513,21 @@ export function mountRace(host, options = {}) {
     hud[".dashboard"].classList.toggle("low", s.stamina < 20 || s.exhausted);
     boost.classList.toggle("active", s.boosting);
     boost.classList.toggle("locked", s.exhausted);
+    const opening = canCounter(s);
+    const saving = countering(s);
+    boost.classList.toggle("opening", opening);
+    boost.classList.toggle("saving", saving);
+    hud[".bar"].classList.toggle("saving", saving);
+    if (opening || saving) {
+      fill(hud[".counter-time"], opening ? 1 - attackProgress(s) : s.duel.counterUntil - s.t);
+    }
     set(
       hud[".whip span"],
-      s.exhausted ? "離して息を整える" : s.boosting ? "加速中！" : s.final ? "加速力アップ" : "長押しで加速",
+      s.exhausted ? "離して息を整える"
+        : saving ? "消費ゼロ！"
+        : opening ? (s.held ? "押し直して応戦" : "長押しで応戦")
+        : s.boosting ? "加速中！"
+        : s.final ? "加速力アップ" : "長押しで加速",
     );
     voice.classList.toggle("hit", hit);
     // 輪だけが伸縮する。毎コマ変わる値をボタンの文字や装飾 SVG に継承させない。
@@ -519,6 +545,9 @@ export function mountRace(host, options = {}) {
       const left = s.duel.end - s.t;
       if (contest.dataset.rival !== opponent.id) contest.dataset.rival = opponent.id;
       contest.classList.toggle("last", left <= 1.5);
+      contest.classList.toggle("opening", opening);
+      contest.classList.toggle("saving", saving);
+      set(hud[".tactic"], saving ? "応戦成功！" : opening ? "相手が加速！" : opponent.style);
       set(hud[".challenger"], opponent.name);
       set(hud[".clock"], "残り " + (Math.ceil(left * 10) / 10).toFixed(1) + "秒");
       set(
@@ -553,6 +582,11 @@ export function mountRace(host, options = {}) {
   function tick(now) {
     // カウント終了やゴールで change が先に次のフレームを予約したら二重に回さない。
     frame = 0;
+    if (screen === "rivals") {
+      guide.draw(now);
+      if (!motion.matches) frame = requestAnimationFrame(tick);
+      return;
+    }
     if (screen === "race") track.sampleFrame(now - last);
     const dt =
       Math.max(0, Math.min(0.1, (now - last) / 1000)) * (training ? 1 : Math.max(0.25, Math.min(12, timeScale)));
@@ -683,7 +717,7 @@ export function mountRace(host, options = {}) {
       e.stopPropagation();
       if (screen === "paused") change(previous);
       else if (screen === "rules") change(returnTo);
-      else if (["guide", "cups", "training"].includes(screen)) change("title");
+      else if (["guide", "cups", "training", "rivals"].includes(screen)) change("title");
       else if (onExit && ["title", "result"].includes(screen)) onExit();
       else pause();
     } else if (
@@ -709,13 +743,22 @@ export function mountRace(host, options = {}) {
   listen(document, "visibilitychange", () => {
     if (document.hidden) pause();
   });
+  const guide = rivalGuide({ $, action, assets, change, track, motion });
   const observer = new ResizeObserver(() => {
+    if (screen === "rivals") guide.resize();
     if (s && race.offsetWidth) {
       track.resize();
       render(0);
     }
   });
   observer.observe(race);
+  observer.observe($(".portrait"));
+  listen(motion, "change", () => {
+    if (screen !== "rivals") return;
+    cancelAnimationFrame(frame);
+    guide.resize();
+    if (!motion.matches) frame = requestAnimationFrame(tick);
+  });
   sound();
   const menu = meeting(node, { $, assets, action, change, start, train }, options);
   change("title");

@@ -10,7 +10,7 @@ import { withMinigameLoading } from "./minigame-loading.js";
 
 // タイトル・大会選択・結果では、専用のタイトル曲（Suno生成・オーナー採用）を本編のBGMとして流す。
 const CAMEL_MENU_BGM = "bgm_camel_title";
-const MENU_PHASES = new Set(["title", "cups", "guide", "rules", "result"]);
+const MENU_PHASES = new Set(["title", "cups", "guide", "rules", "rivals", "result"]);
 
 let styleRetry = 0;
 
