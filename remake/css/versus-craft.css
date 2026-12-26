@@ -651,15 +651,17 @@
   & .vtc-wants.on { color: #2a1535; background: #ffdf78; font-weight: 900; }
 }
 /* 縮小中の外枠内では、端末の安全域を外枠の座標で確保する。 */
-.vtc:is([data-step="pack"], [data-step="holes"]) {
+.vtc:is([data-step="pack"], [data-step="holes"], [data-step="pull"]:not([data-result])) {
   --vs-safe-top: calc(env(safe-area-inset-top, 0px) / var(--sv-scale, 1));
   --safe-b: calc(env(safe-area-inset-bottom, 0px) / var(--sv-scale, 1));
+  & .vs-foe { top: max(var(--u), var(--vs-safe-top)); }
+  & .vtc-rank { top: max(calc(.6 * var(--u)), var(--vs-safe-top)); }
+}
+.vtc:is([data-step="pack"], [data-step="holes"]) {
   --draw-top: calc(max(var(--u), var(--vs-safe-top)) + 5 * var(--u));
   --vs-art-top: calc(var(--draw-top) + 68px + .65 * var(--u));
   --vs-art-bottom: calc(4.35 * var(--u));
   --vs-art-room: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - var(--vs-art-bottom) - var(--vs-art-top));
-  & .vs-foe { top: max(var(--u), var(--vs-safe-top)); }
-  & .vtc-rank { top: max(calc(.6 * var(--u)), var(--vs-safe-top)); }
 }
 .vtc[data-step="holes"]:has(> .draw-feel-gauge:not([hidden])) .vtc-foil {
   bottom: var(--vs-art-bottom);
@@ -886,12 +888,22 @@
 
 /* 吸い出し。口数は葉の持ちの下、吸う・提供は同じ高さに固定。2行の案内も操作に重ねない。 */
 .vtc[data-step="pull"]:not([data-result]) {
-  --pull-key: max(48px, calc(5.8 * var(--u)));
+  --pull-inset: max(calc(1.3 * var(--u)), var(--vs-safe-top));
+  --pull-key: max(calc(44px / var(--sv-scale, 1)), calc(5.8 * var(--u)));
   --pull-drop: calc(1.6 * var(--u));
-  --pull-speech: max(39px, calc(4.15 * var(--u)));
+  --pull-speech: max(44px, calc(4.5 * var(--u)));
   --pull-strip: calc(var(--pull-key) + var(--pull-drop) + var(--u));
   --pull-readout: calc(var(--pull-strip) + var(--pull-speech) + .6 * var(--u));
-  --pull-base: calc(var(--pull-readout) + max(32px, 4.2 * var(--u)));
+  --pull-base: calc(var(--pull-readout) + max(42px, 4.8 * var(--u)));
+  & > .vtc-thermo {
+    --gauge-top: calc(var(--pull-inset) + 10 * var(--u));
+    --dial-room: calc(var(--cp) + .85 * var(--u));
+    --th-note: 0px;
+    grid-template-rows: minmax(0, 1fr);
+    height: min(33cqh, 100cqh - var(--safe-b) - var(--gauge-top) - var(--dial-room));
+  }
+  & .vtc-th-note { display: none; } /* 温度の読みは操作の手前に一度だけ */
+  & .vtc-help::before { content: ""; position: absolute; inset: -6px; }
 }
 .vtc[data-step="pull"]:not([data-result]) .vtc-pull-count {
   top: calc(var(--cp) + 7.2 * var(--u) - var(--pull-space) + max(34px, 4.6 * var(--u)));
@@ -931,12 +943,44 @@
   height: max(11px, calc(1.65 * var(--u)));
 }
 .vtc[data-step="pull"] .vtc-pull-legend { font-size: max(11px, calc(1.45 * var(--u))); }
+/* 温度と、次の一手。最適温に届いたときだけ、温度計から提供のベルまで虹をつなぐ。 */
 .vtc[data-step="pull"] .vtc-pull-status {
+  inset-inline: calc(1.45 * var(--u));
   bottom: var(--pull-readout);
-  font-size: max(12px, calc(1.48 * var(--u)));
+  align-items: center;
+  gap: calc(.6 * var(--u));
+  height: calc(3.25 * var(--u));
+  padding: 0 calc(.3 * var(--u)) 0 calc(.8 * var(--u));
+  background: #271938;
+  color: #e8d8ef;
+  font: 700 max(13px, calc(1.42 * var(--u)))/1.2 var(--font);
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, 100% 76%, 98% 100%, 0 100%);
+  & strong { font-size: max(15px, calc(1.85 * var(--u))); font-weight: 900; }
+  & strong:empty { display: none; }
+  & .vtc-pull-target {
+    display: flex; align-items: center; justify-content: center;
+    min-width: 46%; height: calc(100% - 4px);
+    padding: 0 .7em 0 1.45em;
+    font: 700 max(13px, calc(1.48 * var(--u)))/1.25 var(--font);
+    color: #f1e7fc; background: #493262;
+    clip-path: polygon(1em 0, 100% 0, 100% 100%, 0 100%);
+  }
+  & .vs-temp-label { display: inline-flex; align-items: center; gap: .3em; }
+  & .vs-temp-label svg { width: 1em; height: 1.4em; }
 }
-.vtc[data-step="pull"] .vtc-pull-status strong { font-size: max(13px, calc(2 * var(--u))); }
-.vtc-pull-target.leaf-risk { color: #ffad99; }
+.vtc[data-step="pull"] .vtc-pull-controls {
+  &[data-signal="open"] .vtc-pull-target { color: #ffe4a6; background: #573250; }
+  &[data-signal="wear"] .vtc-pull-target { color: #ffe9cd; background: #812e47; }
+  &[data-signal="best"] .vtc-pull-target { color: #371733; background: #ffda75; font-weight: 900; }
+  &[data-signal="last"] .vtc-pull-target { color: #fff2d6; background: #73422b; }
+}
+.vtc-pull-controls[data-signal="best"] .vtc-pull-status {
+  background: #40224e;
+  & strong { color: #fff7cc; }
+  &::after { content: ""; position: absolute; inset: auto 0 0; height: 3px;
+    background: linear-gradient(90deg, #ff8da7, #fff1a9, #8affe6, #92c3ff, #dfaaff); }
+}
 .vtc[data-step="pull"]:not([data-result]) .vtc-telop {
   bottom: calc(var(--safe-b) + var(--pull-strip));
   height: var(--pull-speech);
@@ -984,7 +1028,21 @@
   font-size: max(15px, calc(1.98 * var(--u)));
   letter-spacing: .05em;
 }
-.vtc-pull-actions [data-test="vt-pull-serve"] .vtc-pull-icon { display: block; width: 1.22em; }
+.vtc[data-step="pull"] .vtc-pull-actions .vtc-pull-icon { display: block; width: 1.22em; }
+.vtc[data-step="pull"] .vtc-pull-actions .vtc-pull-icon svg { display: block; }
+.vtc[data-step="pull"] .vtc-pull-actions [data-test="vt-pull-stop"] {
+  &::before, &::after { content: none; }
+  & .vtc-pull-icon { width: 1.55em; }
+}
+.vtc[data-step="pull"] .vs-serve-lock { display: none; }
+.vtc[data-step="pull"] .vtc-pull-controls[data-signal="locked"] [data-test="vt-pull-serve"] {
+  & .vtc-pull-icon { display: none; }
+  & .vs-serve-lock { display: block; }
+  & .vs-serve-lock svg { display: block; width: 1.22em; height: 1.22em; fill: none; stroke: currentColor; stroke-width: 2.4; }
+}
+.vtc[data-step="pull"] .vtc-pull-actions [data-test="vt-pull-serve"]:not(:disabled):not(.rainbow-finish) {
+  font-weight: 900;
+}
 .vtc-pull-actions [data-test="vt-pull-serve"]:disabled { opacity: .65; }
 /* 位置とタップ判定はそのまま、最適温で主役の金を「吸う」から「提供する」へ渡す。 */
 .vtc[data-step="pull"] .vtc-pull-controls:has(.vtc-pull-target.ready) {

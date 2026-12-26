@@ -4,6 +4,7 @@ import { SE } from "../../../core/audio.js";
 import { DB } from "../../../core/data.js";
 import { state } from "../../../core/state.js";
 import { equippedSkin, equippedHandleSkin } from "../../../core/tool-skins.js";
+import { icon } from "../stage-kit.js";
 import { portraitHose } from "./hose.js";
 import { mountMouthpiece } from "./mouthpiece.js";
 import { renderPullLeaves } from "./pull-leaves.js";
@@ -93,6 +94,17 @@ function decorateMeter(meter, step, gauge) {
     <text x="${x}" y="${y}" dy=".35em" font-size="9" fill="#fff" text-anchor="middle">虹</text>`;
 }
 
+// VSは温度と提供の可否を別々に読む。虹に届く前も最低口数を満たせば提供できる。
+function serveSignal(step, wear) {
+  if (step.draw) return ["drawing", "吸い出し中"];
+  if (step.completed < step.min) return ["locked", `提供まで あと${step.min - step.completed}口`];
+  if (!step.canServe) return ["", ""];
+  if (step.tone === "optimal") return ["best", "今が出しどき！"];
+  if (!step.canPull) return ["last", "吸い出し完了"];
+  if (wear) return ["wear", "次の一口で葉が減る"];
+  return ["open", "提供できます"];
+}
+
 export const pullView = {
   id: "pull", step: "pull", intro: true,
   match: panel => panel.craftStep?.id === "pull",
@@ -132,7 +144,17 @@ export const pullView = {
     const statusWord = el("strong"), statusTarget = el("span.vtc-pull-target");
     const omen = el("strong", { dataset: { tone: "danger", test: "vt-pull-omen" } });
     const showOmen = word => setText(omen, word ? "→ " + word : "");
-    const status = el("div.vtc-pull-status", [el("span", "温度"), statusWord, omen, statusTarget]);
+    const tempLabel = el("span", "温度");
+    const status = el("div.vtc-pull-status", [tempLabel, statusWord, omen, statusTarget]);
+    if (versus) {
+      statusTarget.setAttribute("role", "status");
+      statusTarget.setAttribute("aria-atomic", "true");
+      tempLabel.className = "vs-temp-label";
+      tempLabel.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 16 24" aria-hidden="true">
+        <path d="M4.7 13V5a3.3 3.3 0 0 1 6.6 0v8a5.3 5.3 0 1 1-6.6 0Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M8 7v10" stroke="currentColor" stroke-width="2.5"/><circle cx="8" cy="17" r="2.8" fill="currentColor"/>
+      </svg>`);
+    }
     const countNum = el("b");
     const countLabel = el("span", { role: "status", text: "吸った回数" });
     const countBox = el("div.vtc-pull-count", [countLabel, countNum]);
@@ -258,6 +280,7 @@ export const pullView = {
         if (event.button === 0) { event.preventDefault(); activate(); }
       });
       if (tool) button.append(el("span.vtc-pull-icon", { html: portraitTools[tool] }));
+      if (versus && !timed) button.append(el("span.vs-serve-lock", { html: icon("lock") }));
       const label = el("span.vtc-pull-label"), dots = el("span.vtc-pull-pips", { "aria-hidden": "true" });
       for (let i = 0; i < slots; i++) dots.append(el("i"));
       button.append(label, dots);
@@ -305,7 +328,7 @@ export const pullView = {
       decorateMeter(bands.firstElementChild, step, gauge);
     }
     return {
-      pic, ctrl, spots: { gauge: [legend, gauge] },
+      pic, ctrl, spots: { gauge: [legend, gauge], actions },
       leave() {
         lights?.dispose();
         unmountMouthpiece?.();
@@ -317,7 +340,7 @@ export const pullView = {
         if (step?.emit === emit) step.emit = null;
       },
       coach(bench) {
-        return step?.lessonAdvice || advice || step?.rainbowTip || bench.craftHint || "";
+        return (!versus && step?.lessonAdvice) || advice || step?.rainbowTip || bench.craftHint || "";
       },
       thermo: () => step?.thermometer,
       // 提供の結果を出すのと同時に煙を消す。次の確認まで待つと、提供画面に1コマ重なる。
@@ -333,21 +356,24 @@ export const pullView = {
         showDial();
         if (step.showLeaves) renderPullLeaves(life, cs.leaf);
         setText(countNum, `${completed} / ${limit}`);
-        setText(statusWord, versus && tone === "platinum" ? "虹に近い" : step.word);
-        setData(statusWord, "tone", tone);
-        // VSの提供合図は虹に届いた時、または最終口。虹の手前（白金）では、まだ虹を狙える。
-        const ready = !care && canServe && (tone === "optimal" || (versus ? !canPull : tone === "platinum"));
         const wearNext = canPull && step.nextWear() > 0;
-        setClass(statusTarget, "ready", ready);
-        const target = ready ? "提供できます" : remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`;
-        const warn = versus && wearNext && !ready;
-        setText(statusTarget, warn ? "次の一口で葉が減る" : target);
         if (versus) {
-          setClass(statusTarget, "leaf-risk", warn);
+          const [signal, message] = serveSignal(step, wearNext);
+          const word = tone === "platinum" ? "虹に近い" : tone === "optimal" ? "最適温" : tone === "ok" ? "適温" : step.word;
+          setText(statusWord, word);
+          setText(statusTarget, message);
+          setData(ctrl, "signal", signal);
+          setClass(statusTarget, "ready", signal === "best" || signal === "last");
           setClass(countBox, "leaf-risk", wearNext);
+        } else {
+          const ready = !care && canServe && (tone === "optimal" || tone === "platinum");
+          setText(statusWord, step.word);
+          setClass(statusTarget, "ready", ready);
+          setText(statusTarget, ready ? "提供できます" : remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`);
         }
+        setData(statusWord, "tone", tone);
         setData(ctrl, "draw", draw);
-        if (step.lessonAdvice) advice = "";
+        if (!versus && step.lessonAdvice) advice = "";
         else if (step.drawStatus) advice = step.drawStatus;
         else if (completed && tone === "optimal") advice = remaining > 0 ? "虹だ！　その調子だ" : `虹に届いた！「${serveLabel}」で仕上げよう`;
         else if (!versus && completed && tone === "platinum") advice = remaining > 0 ? "うまい！　いい煙だ" : "いい煙だ！　これでいこう";
@@ -363,7 +389,7 @@ export const pullView = {
           const text = serve ? serveLabel : kind === "deep" ? "ズボー" : draw ? "吸っている…" : "吸う";
           setText(label, kind === "stop" ? "吸う" : text);
           if (serve) {
-            setClass(button, "lesson-serve-cue", step.cue);
+            setClass(button, "lesson-serve-cue", !versus && step.cue);
             setClass(button, "gold-finish", !versus && canServe && tone === "platinum");
             setClass(button, "rainbow-finish", canServe && tone === "optimal");
           }
@@ -372,7 +398,8 @@ export const pullView = {
           const wear = !serve && wearNext, over = completed + 1 > step.safeLimit, risk = wear && over;
           setClass(button, "leaf-risk", wear);
           setClass(button, "double", risk && care);
-          setAttr(button, "aria-label", text + (dots.children.length ? " " + completed + "口" : "") + (risk ? "、次の一口で葉が傷みます" : wear ? "、次の一口で葉が減ります" : ""));
+          const progress = versus && serve && remaining > 0 ? "、あと" + remaining + "口" : dots.children.length ? " " + completed + "口" : "";
+          setAttr(button, "aria-label", text + progress + (risk ? "、次の一口で葉が傷みます" : wear ? "、次の一口で葉が減ります" : ""));
           if (shownCount !== completed) {
             for (let i = 0; i < dots.children.length; i++) setClass(dots.children[i], "on", i < completed);
           }

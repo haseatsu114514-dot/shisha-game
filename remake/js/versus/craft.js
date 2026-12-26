@@ -82,9 +82,9 @@ function coachFor(cs, { first, retry, judges }) {
       ["pad", first ? "スティックを指で動かして、よけるんですッ！" : "スティックを動かしてよけよう"],
     ]),
     pull: lesson(first ? "「吸う」で針を止めて、虹を狙いますッ！" : "「吸う」で針を止めて、虹を狙おう", [
-      ["gauge", first ? "最後は吸い出しですッ！ 「吸う」で針を止めます" : "「吸う」で針を止めよう"],
-      ["thermo", first ? "左で止めると冷めて、右で温まりますよ〜♪" : "左で冷めて、右で温まる。虹が目標だ"],
-      ["ctrl", first ? "2口吸ったら、虹に合わせて「提供する」ですッ！" : "2口以上吸って、虹に合わせたら提供しよう"],
+      ["gauge", first ? "「吸う」で針を止めますッ！ 左で冷めて、右で温まります♪" : "左で冷めて、右で温まる。「吸う」で針を止めよう"],
+      ["thermo", first ? "白い矢印が今の温度。 虹の帯が最適温ですッ！" : "白い矢印を虹の帯に合わせよう"],
+      ["actions", first ? "2口から提供できます♪ 最適温で「提供する」ですッ！" : "2口から提供できる。虹に届いたら「提供する」だ"],
     ]),
   };
   let pickedFlavor, outsideShelf;
@@ -122,17 +122,22 @@ function coachFor(cs, { first, retry, judges }) {
         return step.main + (first ? "「スタート」ですッ！" : "温度の目安も見ておこう");
       }
       if (id === "pull" && step) {
-        if (step.canServe && (step.tone === "optimal" || !step.canPull)) {
-          if (!step.canPull && step.tone !== "optimal") return first ? "最後の一口ですッ！ 「提供する」を押しましょう" : "ラストだ。「提供する」で仕上げよう";
-          return first ? "今ですッ！ 「提供する」を押しましょう" : "虹に届いた！「提供する」で仕上げよう";
+        // 吸っている間は実際の手応え（暴走・会心を含む）を優先する。
+        if (step.drawStatus) return step.drawStatus;
+        if (step.canServe && step.tone === "optimal") {
+          return first ? "虹に届きましたッ！ 「提供する」を押しましょう♪" : "虹に届いた！「提供する」で仕上げよう";
+        }
+        if (step.canServe && !step.canPull) {
+          return first ? "吸い出しはここまでですッ！ 「提供する」を押しましょう" : "吸い出しはここまでだ。「提供する」で仕上げよう";
+        }
+        if (step.rainbowStops?.length) {
+          if (step.completed && step.tone === "optimal") return first ? "そのまま虹の星でもう一口ですッ！" : "虹をキープ。星でもう一口だ";
+          return first ? "虹の星に針が来たら「吸う」ですッ！" : "虹の星に針が来たら「吸う」を押そう";
         }
         // 右端の赤枠は暴走マス。温める側の色と取り違えないようにする。
-        if (!step.drawStatus && step.completed < step.limit && !step.rainbowStops?.length && ["cool", "cold"].includes(step.tone)) {
-          return first ? "右のオレンジで「吸う」ですッ！" : "右のオレンジで吸って温めよう";
-        }
-        if (!first) return null; // 2戦目からは温度・残り回数に応じた本編の案内。
-        if (step.rainbowStops?.length) return "虹の目盛りで「吸う」ですよ〜♪";
-        if (["hot", "danger"].includes(step.tone)) return "左の青で冷ましましょうッ！";
+        if (step.tone === "cool" || step.tone === "cold") return first ? "右のオレンジで「吸う」ですッ！" : "右のオレンジで吸って温めよう";
+        if (step.tone === "hot" || step.tone === "danger") return first ? "左の青で冷ましましょうッ！" : "左の青で吸って、虹に近づけよう";
+        if (!first) return null;
       }
       return lessonHelp[id]?.brief;
     },
