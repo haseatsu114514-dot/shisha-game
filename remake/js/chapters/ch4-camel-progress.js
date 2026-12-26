@@ -1,5 +1,6 @@
 import { recordPlayMastery, syncPlayMastery } from "../core/play-mastery.js";
 import { CAMEL_CUPS, camelCupQualified, camelMastered, camelExpert, camelCupTier } from "../minigames/camel-race-model.js";
+import { readBond, finishBond } from "../../camel-astra/bond.js";
 import { recordTierClear } from "../core/play-tiers.js";
 // 第4章ドバイ編・任意イベント「ラクダレース」の進み具合・行き先・記録（純粋関数。DOM・保存・音を持たない）。
 // 画面と訪問の流れは ch4-camel-race.js、遊びの本体は minigames/camel-chase.js。
@@ -84,11 +85,15 @@ export function camelRaceRecord(value) {
   const raw = record(value?.flags?.[CAMEL_FLAG]);
   const honors = record(value?.flags?._camel_cups) || record(raw?.cups);
   const best = record(raw?.best);
+  // 旧セーブの2周目以降は大会記録に周回の区別がない。今の周回の完走数と自己ベストだけで復元。
+  const legacyCycle = value?.cycle > 1 && integer(raw?.plays, 0) > 0 && !record(raw?.habiba);
+  const bond = legacyCycle ? { plays: raw.plays, best, practiceBest: raw.practiceBest } : raw;
   return {
     stage: Math.min(CAMEL_STAGES.unlocked, Math.max(0, integer(raw?.stage, 0))),
     meetDay: integer(raw?.meetDay), inviteDay: integer(raw?.inviteDay),
     watched: raw?.watched === true,
     plays: Math.max(0, integer(raw?.plays, 0)),
+    ...(legacyCycle || record(raw?.habiba) ? { habiba: readBond(bond).habiba } : {}),
     lastPlayDay: integer(raw?.lastPlayDay),
     cups: Object.fromEntries(CAMEL_CUPS.slice(1).map(cup => {
       const saved = record(honors?.[cup.id]);
@@ -223,6 +228,7 @@ export function recordCamelRaceResult(value, run, runs = 1) {
   syncPlayMastery(value);
   const camel = ensureRecord(value);
   const firstClear = camel.plays === 0;
+  Object.assign(camel, finishBond(camel, run, Math.max(1, integer(runs, 1))));
   const entry = { total: Math.round(run.total), rank: integer(run.rank, 4), grade: typeof run.grade === "string" ? run.grade : "C",
     time: Number.isFinite(run.time) ? Math.round(run.time * 100) / 100 : null, chapter: integer(value.chapter), day: integer(value.day) };
   if (cup === "practice" && (!camel.practiceBest || entry.total > camel.practiceBest.total)) camel.practiceBest = { ...entry };
@@ -233,7 +239,6 @@ export function recordCamelRaceResult(value, run, runs = 1) {
     saved.mastered ||= camelMastered(run) || camelExpert(run);
   }
   const newBest = !camel.best || entry.total > camel.best.total;
-  camel.plays += Math.max(1, integer(runs, 1));
   if (newBest) camel.best = entry;
   camel.lastPlayDay = value.day;
   if (camel.stage < CAMEL_STAGES.unlocked) camel.stage = CAMEL_STAGES.unlocked;

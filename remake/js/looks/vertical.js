@@ -299,7 +299,8 @@ function start() {
   function affinityPlacement() {
     // 成長札はタブや装備の選択に重ねず、ゲームに戻った時に続きを見せる。
     const reward = affinity.rewardNext;
-    if (reward && sceneName === "sheet") return null;
+    // サンドボードの判定前に報酬で勝敗を明かさない。砂丘を下りた後に通知を再開する。
+    if (reward && (sceneName === "sheet" || document.getElementById("stage")?.dataset.portraitScene === "sandboard")) return null;
     if (sceneName === "craft" && frame.root.querySelector(".vtc-intro:not([hidden])")) return null;
     if (sceneName === "vn") {
       if (frame.root.dataset.posters === "true" || frame.root.querySelector(".vt-cutin:not([hidden])")) return null;

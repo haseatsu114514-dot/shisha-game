@@ -3,7 +3,7 @@
 export function paintNight(g, h) {
   const pivot = h * .444;
   const feet = pivot + 425 * Math.min(1, h / 1170);
-  const ink = "#151641", yellow = "#ffdc41", aqua = "#42dfee";
+  const ink = "#151641";
   g.save();
   const sky = g.createLinearGradient(0, 0, 0, feet);
   sky.addColorStop(0, "#23195c");
@@ -58,20 +58,5 @@ export function paintNight(g, h) {
   g.fill(new Path2D("M-10 -127 Q147 -69 328 -90 Q170 -65 105 -4 L-10 6Z"));
   g.restore();
 
-  const spark = new Path2D("M0 -1 Q.14 -.16 .86 0 Q.14 .16 0 1 Q-.14 .16 -.86 0 Q-.14 -.16 0 -1");
-  for (const [x, y, r, color] of [
-    [80, h * .06, 24, yellow], [108, h * .044, 10, "#fff"], [614, h * .19, 27, aqua],
-    [178, h * .24, 10, "#fff"], [635, h * .1, 10, yellow], [49, pivot - 142, 29, "#fff"],
-    [59, pivot - 193, 10, aqua], [660, pivot + 47, 19, yellow], [76, h - 114, 25, aqua],
-    [116, h - 102, 11, "#fff"], [614, h - 188, 20, "#ff73bb"],
-  ]) {
-    g.save();
-    g.translate(x, y);
-    g.rotate(-.15);
-    g.scale(r, r);
-    g.fillStyle = color;
-    g.fill(spark);
-    g.restore();
-  }
   g.restore();
 }

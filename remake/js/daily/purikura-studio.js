@@ -171,6 +171,21 @@ export function openPurikuraStudio({
     targetRow.setAttribute("aria-label", "背景を変えるコマ");
     const bgButtons = DOODLE_BGS.map((b) => el("button.pks-bg", { type: "button", "aria-label": b.label, role: "radio", dataset: { id: b.id, test: `pks-bg-${b.id}` },
       onclick: () => setBg(b.id) }, [bgSwatch(b.id), el("span", { text: b.label })]));
+    for (const b of bgButtons) b.firstChild.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    const bgGroup = id => id?.startsWith("flavor-") ? 1 : id?.startsWith("nagoya-") ? 2 : 0;
+    const bgGrid = el("div.pks-bgs", { role: "radiogroup", "aria-label": "背景" }, bgButtons);
+    const bgPages = el("div.pks-pages", { role: "group", "aria-label": "背景の種類" },
+      ["パターン", "フレーバー", "名古屋"].map((label, i) =>
+        button("pks-choice", "pks-page-" + i, label, () => {
+          showPage(i);
+          sound("select");
+        })));
+    function showPage(page) {
+      bgGrid.classList.toggle("scenery", page !== 0);
+      bgButtons.forEach(b => { b.hidden = bgGroup(b.dataset.id) !== page; });
+      [...bgPages.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === page)));
+      toolPanels.scrollTop = 0;
+    }
     const rigs = [...new Set(["home_rig_set", ...(owned || [])])].filter(homeRigFile);
     const rigSelect = el("select.pks-rig", { "aria-label": "撮影用の台", dataset: { test: "pks-rig" }, onchange: (event) => {
       record();
@@ -186,7 +201,7 @@ export function openPurikuraStudio({
       sync();
     });
     const panels = {
-      bg: el("div.pks-panel", { dataset: { tab: "bg" } }, [targetRow, el("div.pks-bgs", { role: "radiogroup", "aria-label": "背景" }, bgButtons)]),
+      bg: el("div.pks-panel", { dataset: { tab: "bg" } }, [targetRow, bgPages, bgGrid]),
       rig: el("div.pks-panel", { dataset: { tab: "rig" } }, [el("label.pks-row", [el("span", { text: "撮影用の台" }), rigSelect])]),
       text: el("div.pks-panel", { dataset: { tab: "text" } }, [el("div.pks-row.pks-typing", [input, placeText]), el("div.pks-row.pks-faces", [pick.font, pick.textEdge]), pick.textColor]),
       stamp: el("div.pks-panel", { dataset: { tab: "stamp" } }, [pick.cat, pick.stampColor, stampHint, el("div.pks-stamps", stampButtons)]),
@@ -197,6 +212,7 @@ export function openPurikuraStudio({
       el("button.pks-tab", { type: "button", role: "tab", dataset: { id, test: "pks-tab-" + id },
         onclick: () => {
           const switching = tab !== id;
+          message.hidden = true;
           shelfOpen = switching ? id !== "pen" : !shelfOpen;
           if (switching) {
             endGesture();
@@ -274,7 +290,21 @@ export function openPurikuraStudio({
     const timer = el("span.pks-timer", { hidden: true, dataset: { test: "pks-timer" }, "aria-live": "off" });
     const progress = el("ol.pks-progress", { "aria-label": "プリクラの流れ" },
       ["背景", "撮影", "らくがき", "完成"].map(label => el("li", { text: label })));
-    const head = el("header.pks-head", [progress, el("div.pks-heading", [heading, timer]), selBar]);
+    const compare = el("div.pks-compare", { role: "group", "aria-label": "仕上がりの比較" },
+      ["らくがき前", "仕上がり"].map((label, i) => button("pks-choice", i ? "pks-after" : "pks-before", label, () => {
+        comparePhoto(!i);
+        sound("select");
+      })));
+    function comparePhoto(before) {
+      proof.classList.toggle("before", before);
+      compare.firstElementChild.setAttribute("aria-pressed", String(before));
+      compare.lastElementChild.setAttribute("aria-pressed", String(!before));
+      receive.hidden = before;
+      returnToProof.hidden = !before;
+      edit.hidden = before;
+      proofHint.hidden = !before;
+    }
+    const head = el("header.pks-head", [progress, el("div.pks-heading", [heading, timer, compare]), selBar]);
 
     const sampleInk = svg("svg", { class: "pks-ink", viewBox: "0 0 140 80", role: "img" });
     const tip = el("span");
@@ -327,6 +357,12 @@ export function openPurikuraStudio({
     const back = button("pks-leave", "pks-back", "戻る", () => go("start"));
     const edit = button("pks-leave", "purikura-doodle-self", "描き直す", () => go(result ? "edit" : "background"));
     const receive = button("pks-done", "purikura-receive", receiveLabel, print);
+    const returnToProof = button("pks-leave", "pks-return", "仕上がりへ", () => {
+      comparePhoto(false);
+      compare.lastElementChild.focus({ preventScroll: true });
+      sound("select");
+    });
+    const proofHint = el("span.pks-proof-hint", { text: fee > 0 ? "比較中・まだ精算されません" : "らくがき前を表示中" });
     const footer = el("footer.pks-foot");
     const proof = el("div.pks-proof");
     const message = el("p.pks-notice", { role: "status", hidden: true });
@@ -425,6 +461,7 @@ export function openPurikuraStudio({
         input.value = "";
         placeText.textContent = "置く";
       }
+      if (index >= 0) message.hidden = true;
       selected = index;
       const it = doc.items[selected];
       selBar.hidden = !it;
@@ -471,6 +508,20 @@ export function openPurikuraStudio({
       mark(pick.penColor, pen.c); mark(pick.pen, pen.w); mark(pick.penEdge, pen.e);
       mark(targetRow, target); mark(viewRow, view);
       const shown = target === "both" && doc.bg[0] !== doc.bg[1] ? null : doc.bg[target === "bottom" ? 1 : 0];
+      if (targetRow.dataset.pattern !== doc.bg.join()) {
+        targetRow.dataset.pattern = doc.bg.join();
+        doc.bg.forEach((id, i) => {
+          const b = targetRow.children[i + 1];
+          b.querySelector("svg")?.remove();
+          b.prepend(bgSwatch(id));
+          b.setAttribute("aria-label", b.textContent + "・" + DOODLE_BGS.find(x => x.id === id)?.label);
+        });
+      }
+      if (tab !== "bg" || !shelfOpen) delete bgPages.dataset.target;
+      else if (bgPages.dataset.target !== target) {
+        bgPages.dataset.target = target;
+        showPage(bgGroup(shown));
+      }
       for (const b of bgButtons) b.setAttribute("aria-checked", String(b.dataset.id === shown));
       eraser.setAttribute("aria-pressed", String(erasing));
       layer.classList.toggle("drawing", tab === "pen");
@@ -565,18 +616,21 @@ export function openPurikuraStudio({
 
     let left = DOODLE_SECONDS;
     function tick() {
-      timer.replaceChildren(...(left ? [el("small", { text: "のこり" }), el("b", { text: String(left) }), "秒"] : ["延長サービス♡"]));
-      timer.classList.toggle("hurry", left > 0 && left <= 20);
+      timer.replaceChildren(...(left ? [el("small", { text: "のこり" }), el("b", { text: String(left) }), "秒", el("small", { text: "自動延長あり" })] : ["延長サービス♡"]));
       if (left === 10) sound("tick");
       if (!left) clearInterval(ticking);
     }
     const steps = {
       background: ["背景をえらんでね♪", back, shoot],
-      shoot: ["カメラを見てね！"],
+      shoot: [photo.fourPanel ? "上下2段を連写するよ！" : "2枚連写するよ！"],
       edit: ["らくがきタイム♪", leave, done],
-      preview: ["仕上がりをチェック！", edit, receive],
+      preview: ["仕上がりをチェック！", edit, returnToProof, proofHint, receive],
     };
+
+    let editView = "top";
     function go(next) {
+      if (phase === "edit" && next === "preview") editView = view;
+      const resume = phase === "preview" && result;
       endGesture();
       phase = root.dataset.phase = next;
       const editingPhoto = next === "edit", choosing = next === "background";
@@ -595,13 +649,17 @@ export function openPurikuraStudio({
       footer.replaceChildren(...buttons);
       leave.textContent = next === "start" && autoLabel === "おまかせに戻す" ? "おまかせ" : autoLabel;
       heading.textContent = label;
+      heading.hidden = next === "preview" && !!(result?.items.length || result?.strokes.length || result?.rig);
+      compare.hidden = !heading.hidden;
+      comparePhoto(false);
       [...progress.children].forEach((item, i) => item.setAttribute("aria-current", Object.keys(steps)[i] === next ? "step" : "false"));
       shelfOpen = choosing;
+      if (choosing) delete bgPages.dataset.target;
       tab = choosing ? "bg" : "pen";
       erasing = false;
       target = "both";
       toolPanels.scrollTop = 0;
-      showView(editingPhoto ? "top" : "whole");
+      showView(editingPhoto ? (resume ? editView : "top") : "whole");
       select(-1);
       clearInterval(ticking);
       if (editingPhoto) {
@@ -619,9 +677,11 @@ export function openPurikuraStudio({
       function snap() {
         if (n > 0) {
           countdown.textContent = String(n--);
+          if (!calmFlash()) countdown.animate([{ scale: "1.2" }, { scale: "1" }], { duration: 220 });
           sound("tick");
           timeout = setTimeout(snap, 600);
         } else if (n >= -1) {
+          heading.textContent = photo.fourPanel ? (n === 0 ? "上の段を撮ったよ！" : "下の段もOK！") : (n === 0 ? "1枚目を撮ったよ！" : "2枚目もOK！");
           showView(n === 0 ? "top" : "bottom");
           countdown.textContent = n-- === 0 ? "1 / 2" : "2 / 2";
           countdown.classList.add("taken");
@@ -664,7 +724,7 @@ export function openPurikuraStudio({
       go("preview");
     }
     function print() {
-      if (phase !== "preview") return;
+      if (phase !== "preview" || receive.hidden) return;
       phase = root.dataset.phase = "print";
       screen.inert = true;
       sound("whoosh");
@@ -675,11 +735,13 @@ export function openPurikuraStudio({
         shared && el("div.pks-strip", [printedSheet(result)]),
       ]);
       screen.hidden = true;
-      root.append(el("div.pks-print", { dataset: { test: "pks-print", shared: String(shared) } }, [
+      root.append(el("div.pks-print", { role: "status", dataset: { test: "pks-print", shared: String(shared) } }, [
+        el("div.pks-brand", { text: "MELTY PUFF" }),
         el("div.pks-dispenser", [paper]),
-        el("strong", { role: "status", text: shared ? "シールを半分こ♪" : "シールができたよ♪" }),
+        el("strong", { text: shared ? "シールを半分こ♪" : "シールができたよ♪" }),
+        fee > 0 && el("span.pks-album", { text: "ギャラリーの「プリクラ」で見返せるよ" }),
       ]));
-      timeout = setTimeout(() => { sound("perfect"); finish(result); }, calmFlash() ? 1100 : 1900);
+      timeout = setTimeout(() => { sound("perfect"); finish(result); }, calmFlash() ? 1500 : 2400);
     }
 
     const previousFocus = document.activeElement;
