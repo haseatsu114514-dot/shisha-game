@@ -1,6 +1,9 @@
+import { stableView } from "./stable.js";
+
 const sound =
   '<path d="M3 9h4l6-5v16l-6-5H3z"/><path class="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="m16 9 6 6m0-6-6 6"/>';
 const icons = {
+  heart: '<path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6z" fill="currentColor"/>',
   sound,
   race: '<path d="M5 22V3c5-4 9 3 16 0v11c-7 3-11-4-16 0"/><path d="M5 3h4v5H5zm4 5 4 1v5l-4-1zm4-4 4 1v5l-4-1zm4 6 4-1v5l-4 1z" fill="currentColor" stroke="none"/>',
   retry: '<path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/>',
@@ -82,10 +85,12 @@ export const view = `
       <button class="start" data-test="camel-start">${icon("race")}<span>レース開始</span>${icon("next")}</button>
       <div class="extras">
         <button class="learn" data-test="camel-learn">${icon("flag")}操作練習</button>
+        <button class="visit-stable">${icon("heart")}ハビーバ</button>
         <button class="scout">${icon("cup")}ライバル</button>
       </div>
     </div>
   </section>
+  ${stableView(icon)}
   <section class="race">
     <canvas aria-label="4頭で競走するハビーバ、カマル、リーフ、サブールと、車から追うはじめ"></canvas>
     <div class="hud">
@@ -106,6 +111,7 @@ export const view = `
       <strong>車から無線でハビーバに指示を出そう！</strong>
     </div>
     <div class="judge" role="status"></div>
+    <div class="skill-call" role="status" hidden></div>
     <div class="dashboard">
       <div class="meters">
         <div class="breath">スタミナ <b></b></div>
@@ -168,6 +174,9 @@ export const view = `
         <h2>${laurel}<b></b>着${laurel}</h2>
       </div>
     </div>
+    <button class="bond-reward" aria-label="ハビーバの絆とメダルを見る">
+      ${icon("heart")}<strong></strong><span></span><b class="prizes"></b>${icon("next")}
+    </button>
     <div class="result-summary">
       <div class="result-level">${icon("race")}<span></span></div>
       <div class="rating"><small>自己ベスト更新</small><strong></strong><span class="score"></span>点</div>
