@@ -52,7 +52,7 @@ function poster(players, { cpu = false, select, side, preview = false } = {}) {
         onclick: select && (() => select(i)), dataset: { side: i, char: char ?? "" },
       }, [
         el("span.vd-art", char ? [fighterArt(char, i)] : "？"),
-        el("b.vd-side", preview ? (i ? "相手" : "あなた") : [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
+        el("b.vd-side", preview ? (i === side ? "あなた" : "相手") : [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
           i === side && (select ? " 選択中" : " あなた")]),
         nameTag(p),
       ]);
@@ -81,7 +81,8 @@ function venue(rival, change, sound) {
 function setup(ui, config) {
   const { show, sound, friends } = ui;
   return new Promise(resolve => {
-    let side = 0;
+    // CPU戦で編集中の側と、合言葉で決まる自分の席は独立。
+    let side = 0, ownSeat = 0;
     const name = el("input", { type: "text", value: config.player.name, autocomplete: "off",
       "aria-label": "プレイヤー名", placeholder: "名前を10文字以内で", onfocus: e => e.target.select() });
     const code = el("input", { type: "text", maxlength: 6, autocapitalize: "characters", autocomplete: "off",
@@ -92,7 +93,7 @@ function setup(ui, config) {
     const clear = button("vd-clear", "消す", () => {
       code.value = "";
       sound("cursor");
-      updateAction();
+      codeChanged();
       focusOn(code);
     });
     clear.setAttribute("aria-label", "合言葉を消す");
@@ -115,6 +116,11 @@ function setup(ui, config) {
     // 合言葉を入れた時は相手の会場に参加する。部屋作成と参加を同じ位置で切り替える。
     const joining = () => config.friend && !!code.value.trim();
     const enter = button("sv-go", "勝負開始", () => start(!config.friend ? "cpu" : joining() ? "join" : "create"));
+    function codeChanged() {
+      // 作成と参加が切り替わる時だけ、左右の選手を入れ替える。
+      if (Number(joining()) !== ownSeat) refresh();
+      else updateAction();
+    }
     function updateAction() {
       const join = joining();
       stage.hidden = join;
@@ -140,25 +146,29 @@ function setup(ui, config) {
     }
     function refresh() {
       owner.textContent = config.friend ? "名前" : "1P名";
-      const prevChar = board.querySelectorAll(".vd-player")[side]?.dataset.char;
-      board.replaceChildren(poster([playerInfo(), config.friend ? null : config.cpu], {
-        cpu: !config.friend, preview: config.friend, side, select: !config.friend && (i => {
+      ownSeat = Number(joining());
+      owner.dataset.side = ownSeat;
+      const active = config.friend ? ownSeat : side;
+      const pair = ownSeat ? [null, playerInfo()] : [playerInfo(), config.friend ? null : config.cpu];
+      const prevChar = board.querySelectorAll(".vd-player")[active]?.dataset.char;
+      board.replaceChildren(poster(pair, {
+        cpu: !config.friend, preview: config.friend, side: active, select: !config.friend && (i => {
           side = i; sound("cursor"); refresh();
           focusOn(board.querySelectorAll("button")[i]);
         }),
       }));
-      const target = side ? config.cpu : config.player;
-      if (prevChar && prevChar !== target.character) board.querySelectorAll(".vd-art")[side].classList.add("is-new");
+      const target = pair[active];
+      if (prevChar && prevChar !== target.character) board.querySelectorAll(".vd-art")[active].classList.add("is-new");
       for (const b of cast.children) {
         const id = b.dataset.char;
-        const one = id === config.player.character ? (config.friend ? "自分" : "1P") : "";
-        const two = !config.friend && id === config.cpu.character ? "2P" : "";
+        const one = id === pair[0]?.character ? (config.friend ? "自分" : "1P") : "";
+        const two = id === pair[1]?.character ? (config.friend ? "自分" : "2P") : "";
         b.dataset.one = one;
         b.dataset.two = two;
         b.setAttribute("aria-label", [names[id], one, two].filter(Boolean).join(" "));
         b.setAttribute("aria-pressed", String(id === target.character));
       }
-      cast.dataset.side = side;
+      cast.dataset.side = active;
       updateLevel();
       difficulty.hidden = config.friend;
       room.hidden = !config.friend;
@@ -177,9 +187,10 @@ function setup(ui, config) {
       }, [el("img", { src: faceIconUrl(id), alt: "" })]);
       cast.append(pick);
     }
-    name.oninput = code.oninput = e => {
-      if (e.target === code || notice.hasAttribute("data-warning")) updateAction();
-      if (e.target === name) board.querySelector(".vd-tag").replaceWith(nameTag(playerInfo()));
+    code.oninput = codeChanged;
+    name.oninput = () => {
+      if (notice.hasAttribute("data-warning")) updateAction();
+      board.querySelectorAll(".vd-tag")[ownSeat].replaceWith(nameTag(playerInfo()));
     };
     room.append(el("label.vd-pass", [el("b", "参加"), code]), clear);
     const seat = savedRoom();

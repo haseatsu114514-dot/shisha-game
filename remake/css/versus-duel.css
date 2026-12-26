@@ -134,6 +134,7 @@
 .vd-choice:not([data-two=""])::after { content: attr(data-two); right: 0; background: var(--gold); }
 .vd-name { position: relative; }
 .vd-name > b { color: var(--pink); }
+.vd-name > b[data-side="1"] { color: var(--gold); }
 .vd-name::after {
   content: "";
   position: absolute;
