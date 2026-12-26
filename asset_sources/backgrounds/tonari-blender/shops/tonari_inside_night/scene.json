@@ -1,0 +1,8 @@
+{
+  "id": "tonari_inside_night",
+  "url": "img/backgrounds/bg_tonari_inside_night.webp",
+  "sha256": "f44d02887d570fe888b3c5774ee28d2147808a0128ada1b298bd789c6018b722",
+  "frame": [476,720,940],
+  "tonari": {"Votive 1":[1,1],"Front sprig":[1,1],"Votive 2":[-10,-3,429,513,1.28,1.2],"Centre sprig":[44,4,411,510,1.38,1.3],"Votive 3":[9,3,664,508,1.24,1.22],"Right sprig":[25,5,689,507,1.2,1.15],"Foreground":[15,-14],"Centre table":[-1,1,381,524,1.04,1],"Pillow 4":[3,0],"Pillow 5":[2,-1]},
+  "notes": "モザイク14灯、夜窓、暖色の光。正面にクッション3個、卓上に3組の鉢とキャンドル。中央の鉢は灯の右側、手前左の天板は昼より高い。"
+}
