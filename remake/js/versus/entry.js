@@ -3,6 +3,7 @@ import { createPlayTimer, formatPlayTime } from "./timer.js";
 import { createEarlyAudioUnlock } from "./audio-prime.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
+import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { selectionPortrait } from "./guests.js";
@@ -47,9 +48,16 @@ function cardFor(rival) {
   if (!cards.has(rival.id)) cards.set(rival.id, { face: faceOf(rival.id) });
   return cards.get(rival.id);
 }
-// 選択札を先に描き、商品描画・対戦のどちらからも重い束を先に読まない。
-function afterPaint() {
-  return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+// 選択札を先に描き、対戦の準備で最初の操作を待たせない。
+async function afterPaint() {
+  await new Promise(requestAnimationFrame);
+  // 選択札の読込中に対戦用のCSS・JSを一斉に展開しない。
+  // 遅い回線で絵が届かないときも準備を進める。勝負を押した場合は prepare が即座に始まる。
+  const faces = Array.from(root.querySelectorAll(".sv-face img"), img => img.decode?.());
+  if (faces.length) await Promise.race([
+    Promise.allSettled(faces), new Promise(resolve => setTimeout(resolve, 900)),
+  ]);
+  await new Promise(requestAnimationFrame);
 }
 // 報酬の箱が届くまでは、対戦札と同じ店の紋を押しておく。画像が来なくても紋と味の名は残る。
 function rewardBox(slot, rival) {
@@ -60,16 +68,13 @@ function rewardBox(slot, rival) {
   slot.box = box;
   // 一時的な失敗は記憶せず、別の店から戻った時だけ再試行する。
   const forget = () => { delete slot.box; };
-  // 本番では対戦用の束から描画関数を取り、商品データを二重に読まない。
-  const products = window.SUIEN_BUILD === "dev" ? import("../daily/shop-product-art.js")
-    : afterPaint().then(() => import("../bundle/versus.js"));
-  products.then(({ flavorPackageArt }) => {
-    const pack = flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
-    const image = pack.querySelector("img");
-    if (!image) return forget();
+  // 対戦の準備を待たず、選択中の報酬だけを店と同じ台帳・表示寸法で読む。
+  const pack = flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
+  const image = pack.querySelector("img");
+  if (image) {
     image.addEventListener("load", () => box.replaceChildren(pack), { once: true });
     image.addEventListener("error", forget, { once: true });
-  }).catch(forget);
+  } else forget();
   return box;
 }
 const seatName = ({ code }) => code ?? "店主";
@@ -110,11 +115,11 @@ async function warmSelection() {
   await new Promise(requestAnimationFrame);
   requestAnimationFrame(() => {
     title.classList.add("sv-gallery-ready");
-    // 二巡目の背景と同時に札のデコードを始めない。先に押せば選択画面がすぐに要求する。
+    // 札の準備を先に行う。タイトル専用の写真が初めて映るのは3.7秒後。
     setTimeout(() => {
-      title.classList.add("sv-gallery-photos");
       if (title.isConnected && nextOpponent(progress)) RIVALS.forEach(cardFor);
-    }, 700);
+    }, 450);
+    setTimeout(() => title.classList.add("sv-gallery-photos"), 1300);
   });
 }
 const sizes = root.querySelector(".sv-size");

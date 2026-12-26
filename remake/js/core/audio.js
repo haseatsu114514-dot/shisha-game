@@ -2344,7 +2344,7 @@ function retainPacked(url, blobUrl) {
 
 // 要素が止まったら使用中を外し、たまっていた破棄を進める。
 function releasePacked(blobUrl) {
-  titleStreams.get(blobUrl)?.();
+  mp3Streams.get(blobUrl)?.();
   if (blobUrl && packedInUse.delete(blobUrl)) evictPacked();
 }
 
@@ -2445,24 +2445,24 @@ function prepareContinueBgm(url) {
 }
 
 // 非表示中に通常URLへ切り替えると load() で曲が止まる。復帰時には同じ再生要求だけを続ける。
-// 待つ間に曲を替えても古い要素や MediaSource を保持しないよう、再生番号だけを渡す。
-function resumeTitleFallback(seq) {
-  if (seq !== bgmPlaySeq || currentKey !== "title" || !currentEl || !audioUnlocked || bgmPaused || rotateHeld) return;
+// 待つ間に曲を替えても古い要素や MediaSource を保持しないよう、再生番号と曲名だけを渡す。
+function resumeStreamFallback(seq, key) {
+  if (seq !== bgmPlaySeq || currentKey !== key || !currentEl || !audioUnlocked || bgmPaused || rotateHeld) return;
   if (document.hidden) {
-    document.addEventListener("visibilitychange", resumeTitleFallback.bind(null, seq), { once: true });
+    document.addEventListener("visibilitychange", resumeStreamFallback.bind(null, seq, key), { once: true });
     return;
   }
   const audio = currentEl;
   audio.play().catch(() => {
-    if (seq === bgmPlaySeq && currentEl === audio) pendingBgm = "title";
+    if (seq === bgmPlaySeq && currentEl === audio) pendingBgm = key;
   });
 }
 
-// タイトルを先に開く起動では、プレイヤーが本編へ進んだ後の曲まで取らない。
-// 元のMP3の連続した区間をそのまま渡す。最初の192KiBには約95KiBのジャケットも含む。
+// 本編タイトルとVSの選択曲では、次の場面に移った後の分まで取らない。
+// 元のMP3の連続した区間をそのまま渡す。タイトルの先頭192KiBには約95KiBのジャケットも含む。
 // iOS・非対応環境、Rangeを返さないサーバーでは従来のURLを同じ要素で再生する。
-const titleStreams = new Map();
-function titleStream(audio, url) {
+const mp3Streams = new Map();
+function streamMp3(audio, url, key) {
   const nav = globalThis.navigator;
   if (!globalThis.MediaSource?.isTypeSupported?.("audio/mpeg") || !globalThis.URL?.createObjectURL
       || /iPhone|iPad|iPod/.test(nav?.userAgent) || (nav?.platform === "MacIntel" && nav.maxTouchPoints > 1)) return url;
@@ -2474,7 +2474,7 @@ function titleStream(audio, url) {
   const controller = new AbortController();
   let buffer, offset = 0, size, loading = false;
   const close = () => {
-    if (!titleStreams.delete(src)) return;
+    if (!mp3Streams.delete(src)) return;
     clearTimeout(timer);
     controller.abort();
     audio.removeEventListener("timeupdate", fill);
@@ -2496,7 +2496,7 @@ function titleStream(audio, url) {
     audio.src = url;
     audio.load();
     if (time > 0) audio.currentTime = time;
-    if (audio === currentEl) resumeTitleFallback(bgmPlaySeq);
+    if (audio === currentEl && currentKey === key) resumeStreamFallback(bgmPlaySeq, key);
   }
   // sourceopen・取得・追加のいずれかが止まっても先読み全体の期限（8秒）より前に戻す。
   let timer = setTimeout(fallback, 5000);
@@ -2533,7 +2533,7 @@ function titleStream(audio, url) {
     if (offset < size) return fill();
     try { media.endOfStream(); } catch { fallback(); }
   }
-  titleStreams.set(src, close);
+  mp3Streams.set(src, close);
   media.addEventListener("sourceopen", open, { once: true });
   media.addEventListener("sourceclose", close);
   audio.addEventListener("timeupdate", fill);
@@ -2614,7 +2614,7 @@ export function preloadBgm(key, { stream = false } = {}) {
     const turn = key === "title" || !line || url.endsWith(".bgm") ? null : afterSceneArt(5000);
     (turn ? turn.then(() => bgmSource(url)) : bgmSource(url)).then(source => {
       if (settled) return; // タイムアウト/破棄後の遅い完了を再生へ持ち越さない。
-      if (stream && key === "title" && /\.mp3$/i.test(source)) source = titleStream(entry.audio, source);
+      if (stream && key === "title" && /\.mp3$/i.test(source)) source = streamMp3(entry.audio, source, key);
       packedInUse.add(source);
       entry.audio.src = source;
       entry.audio.load();
@@ -2776,7 +2776,8 @@ export function playBgm(key, { resumeFading = false } = {}) {
       resetBgmTempo();
       a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1;
       a.preservesPitch = keepBgmPitch(key);
-      a.src = sourceUrl;
+      // VS選択曲は初回タップで解禁した同じ要素に渡す。次の店へ進めば残りの取得も止める。
+      a.src = key === "bgm_vs_select" && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
       reusableTrackActive = true;
       if (prevSrc && prevSrc !== sourceUrl) releasePacked(prevSrc);
       start();

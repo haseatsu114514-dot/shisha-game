@@ -135,6 +135,47 @@ function observe(cdp, errors) {
   };
 }
 
+// VS選択の対照測定。操作ドライバー側の再試行や、画面が出た後の応答待ちを表示時間に含めない。
+// 動かすのは実際のタッチ入力。画像デコード、書体、最後の2フレームは通常の計測と同じ。
+const observeSelection = process.env.VS_CLOCK === 'browser';
+function installSelectionObserver() {
+  window.selectionFrame = new Promise((resolve, reject) => {
+    let titleMs = 0, touchMs = 0, clickMs = 0;
+    const capture = { capture: true, once: true, passive: true };
+    addEventListener('touchstart', e => { if (e.isTrusted) touchMs = performance.now(); }, capture);
+    addEventListener('click', e => { if (e.isTrusted) clickMs = performance.now(); }, capture);
+    const observer = new MutationObserver(() => {
+      if (!titleMs) {
+        const title = document.querySelector('.sv-title.sv-gallery-ready');
+        if (!title) return;
+        const rect = title.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        titleMs = performance.now();
+        window.tapPoster(rect.x + rect.width / 2, rect.y + rect.height / 2).catch(reject);
+        return;
+      }
+      const rival = document.querySelector('.sv-rival[aria-pressed=true]');
+      if (!rival || !rival.offsetHeight || !rival.offsetWidth) return;
+      const domMs = performance.now();
+      observer.disconnect();
+      requestAnimationFrame(async () => {
+        const visible = img => img.getClientRects().length && img.getBoundingClientRect().top < innerHeight &&
+          img.getBoundingClientRect().bottom > 0;
+        const images = [...document.images].filter(visible);
+        const checks = await Promise.allSettled([...images.map(img => img.decode()), document.fonts.ready]);
+        const decodeMs = performance.now();
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve({
+          titleMs, touchMs, clickMs, domMs, decodeMs, ms: performance.now(),
+          failed: checks.filter(q => q.status === 'rejected').length,
+        })));
+      });
+    });
+    observer.observe(document, {
+      subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-pressed'],
+    });
+  });
+}
+
 async function enter(page, key, group) {
   if (direct[key]) {
     const url = new URL(direct[key][0] + '?look=vertical', published);
@@ -144,6 +185,12 @@ async function enter(page, key, group) {
       const box = await page.locator('.is-ready .loading-proceed').boundingBox({ timeout: 3000 });
       if (!box) throw Error('Missing start prompt');
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    }
+    if (key === 'select' && observeSelection) {
+      return page.evaluate(() => Promise.race([
+        window.selectionFrame,
+        new Promise((_, reject) => setTimeout(() => reject(Error('VS timeout')), 30000)),
+      ]));
     }
     if (key === 'select') await page.locator('.sv-title.sv-gallery-ready').tap();
   } else if (key === 'shopGear' && group.includes('shop')) {
@@ -189,14 +236,18 @@ async function measure(page, cdp, key, group, cache, errors) {
   try {
     await cdp.send('Network.emulateNetworkConditions', limits);
     const start = performance.now();
-    await enter(page, key, group);
-    const domMs = Math.round(performance.now() - start);
-    await page.evaluate(waitForPaint, key);
-    const ms = Math.round(performance.now() - start);
+    const info = await enter(page, key, group);
+    const domMs = Math.round(info?.domMs ?? (performance.now() - start));
+    if (info) {
+      if (!info.touchMs || !info.clickMs || info.failed) errors.push('VS event/decode error');
+    } else {
+      await page.evaluate(waitForPaint, key);
+    }
+    const ms = Math.round(info?.ms ?? (performance.now() - start));
     const readyBytes = network.bytes();
     const files = await network.settle(key, start, ms);
     errors.push(...await page.evaluate(brokenImages));
-    return { key, cache, ms, domMs, readyBytes, bytes: network.bytes(), count: files.length, errors: [...errors], files };
+    return { key, cache, ms, domMs, info, readyBytes, bytes: network.bytes(), count: files.length, errors: [...errors], files };
   } finally {
     network.stop();
   }
@@ -255,6 +306,10 @@ async function trial(browser, group) {
         if (response.status() >= 400) errors.push(response.status() + ' ' + response.url());
       });
       const cdp = await context.newCDPSession(page);
+      if (first === 'select' && observeSelection) {
+        await page.exposeBinding('tapPoster', (_, x, y) => page.touchscreen.tap(x, y));
+        await page.addInitScript(installSelectionObserver);
+      }
       await cdp.send('Network.enable');
       if (!direct[first]) await prepareSource(page, first);
       if (!standalone.has(first)) await cdp.send('Network.emulateNetworkConditions', limits);
