@@ -1,3 +1,4 @@
+import { rerollChange } from "./feedback.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { displayName, GMPC_TITLE, isTrpgReading, trpgLineKind, trpgRoleName } from "./presentation.js";
 import { PLAYER_SEAT, sheetsOf } from "./session.js";
@@ -58,7 +59,7 @@ export function buildTrpgPlayRecord(table, result, memory, state, play, characte
   const grade = { success: "うまくいった", mixed: "ひと手間かかる", trouble: "思わぬ出来事" };
   function rollNote(roll, title, approach) {
     return [title, text(approach), roll.dice.join(" ＋ ") + " ＋ 補正" + roll.bonus + " ＝ " + roll.total,
-      grade[roll.grade], roll.rerolled && "振り直し", roll.helper && name(roll.helper) + "の助力"].filter(Boolean).join(" · ");
+      grade[roll.grade], roll.rerolled && ("振り直し " + rerollChange(roll)).trim(), roll.helper && name(roll.helper) + "の助力"].filter(Boolean).join(" · ");
   }
   const checks = [...(result.checks || [])];
   if (result.search) checks.splice(1, 0, { ...result.search, kind: "search" });

@@ -60,6 +60,16 @@ export function declarationChanceLabels({ odds, bestOdds, potentialBonus }) {
   };
 }
 
+// 20は合計が目標に届かなくても成功。見込みと同じく判定済みの補正だけを使う。
+export function rerollTarget(dice, bonus, index) {
+  return Math.min(DICE.sides, Math.max(1, DICE.success - dice[1 - index] - bonus));
+}
+
+export function rerollChange(check) {
+  if (!check.rerolled || check.previousFace == null) return "";
+  return check.previousFace + " → " + check.dice[check.rerollIndex];
+}
+
 export function rerollOdds(dice, bonus, index) {
   requireBonus(bonus);
   if (![0, 1].includes(index) || !Array.isArray(dice) || dice.length !== 2

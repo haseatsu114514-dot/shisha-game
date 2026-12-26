@@ -1601,6 +1601,83 @@
           "text": "……面白い。ここで、このページを開くことになるとは"
         }
       ]
+    },
+    {
+      "dialogue_id": "trpg_talk_hiyori_reroll_same",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……あれ？ 今、ちゃんと転がったよね？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_samechan_reroll_same",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "おぬし、さてはその目を手なずけたな？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_adam_reroll_same",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "アンコールに、まったく同じ芝居で応えたか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_tsumugi_reroll_same",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……おかえりなさい。さっきの目、また来ました"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_kuraudo_reroll_same",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……リピート再生、切り忘れたか？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_sumi_reroll_same",
+      "lines": [
+        {
+          "speaker": "sumi",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "ふっ。そこまでその目がいいなら、こいつで行くか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_sai_reroll_same",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "同じ目ですね。よほどここに居心地のいい窪みがあるようです"
+        }
+      ]
     }
   ]
 }

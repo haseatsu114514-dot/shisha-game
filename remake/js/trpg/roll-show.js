@@ -686,7 +686,10 @@ export function showRollChoice(host, opts) {
   let done = false;
   const finish = fn => () => { if (done) return; done = true; cleanup(); fn(); };
   const head = el("header.trpg-rs-head", [el("strong", { text: opts.title || "" }), opts.who ? el("span", { text: opts.who }) : null].filter(Boolean));
-  const goalNode = el("div.trpg-rs-goal", [el("b", { text: String(goal) }), el("span", { text: "以上で成功" })]);
+  const goalNode = opts.target ? el("div.trpg-rs-goal.trpg-rs-target", [
+    el("span", { text: "次の目" }), el("b", { text: String(opts.target) }),
+    el("span", { text: opts.target === 20 ? "で成功" : "以上で成功" }),
+  ]) : el("div.trpg-rs-goal", [el("b", { text: String(goal) }), el("span", { text: "以上で成功" })]);
   // 出目（出た後）か、まだ投げていない2個のサイコロ
   const dieNodes = [0, 1].map(i => {
     const value = dice ? dice[i] : 20;
@@ -694,6 +697,7 @@ export function showRollChoice(host, opts) {
       el("i.trpg-rs-shadow"), el("div.trpg-rs-spin", [el("canvas.trpg-rs-d3")]),
       el("b.trpg-rs-num", { text: dice ? String(value) : "?", dataset: { digits: dice ? String(String(value).length) : "1" } }),
     ]);
+    if (opts.targets?.includes(i)) die.dataset.selectable = "true";
     return { die, value };
   });
   // 出目の後は、合計が出目と補正の足し算だと分かる式を出す（2026-11-27 オーナー「ダイスが19と1で29になってるけどバグ？」VPG30）。
