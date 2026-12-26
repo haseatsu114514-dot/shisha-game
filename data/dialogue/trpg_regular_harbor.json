@@ -281,6 +281,44 @@
       "y": 68
     }
   ],
+  "interludes": [
+    {
+      "id": "sugar",
+      "title": "卓を滑る角砂糖",
+      "teaser": "テーブルを横切る白い包み。どこまで滑る？",
+      "intro": "trpg_regular_harbor_sugar_intro",
+      "options": [
+        {
+          "id": "catch",
+          "label": "受け皿で受ける",
+          "dialogue": "trpg_regular_harbor_sugar_catch"
+        },
+        {
+          "id": "tilt",
+          "label": "反対側に腰かける",
+          "dialogue": "trpg_regular_harbor_sugar_tilt"
+        }
+      ]
+    },
+    {
+      "id": "race",
+      "title": "窓辺の大接戦",
+      "teaser": "窓辺で始まる、雨の日だけの大勝負。",
+      "intro": "trpg_regular_harbor_race_intro",
+      "options": [
+        {
+          "id": "cheer",
+          "label": "両方を応援する",
+          "dialogue": "trpg_regular_harbor_race_cheer"
+        },
+        {
+          "id": "finish",
+          "label": "ゴールを指さす",
+          "dialogue": "trpg_regular_harbor_race_finish"
+        }
+      ]
+    }
+  ],
   "consult": {
     "regulara": "trpg_regular_harbor_consult_adam",
     "regularb": "trpg_regular_harbor_consult_tsumugi"
@@ -446,7 +484,7 @@
         },
         "usual": {
           "title": "薄い紅茶",
-          "text": "いつもは薄い紅茶を、黙って飲むのが好きらしい。",
+          "text": "薄い紅茶を飲みながら、何も考えずに過ごす時間が好きだという。",
           "lines": "trpg_regular_harbor_ask_quiet_usual"
         },
         "today": {
@@ -560,7 +598,7 @@
           "lines": "trpg_regular_harbor_company_window"
         },
         "bag": {
-          "title": "一日ぶりの会話",
+          "title": "朝からひとり",
           "text": "出発地は山の向こうの宿場。オルが最後に誰かと話したのは、朝だった。",
           "lines": "trpg_regular_harbor_company_bag"
         },
@@ -570,7 +608,7 @@
           "lines": "trpg_regular_harbor_company_counter"
         },
         "cup": {
-          "title": "おすすめを聞く",
+          "title": "作り方まで聞く旅人",
           "text": "オルは店番のおすすめを頼むと、今度はその作り方を尋ねた。",
           "lines": "trpg_regular_harbor_company_cup"
         },
@@ -1032,9 +1070,127 @@
       ]
     },
     {
+      "dialogue_id": "trpg_regular_harbor_sugar_intro",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "古いテーブルの脚がかたんと浮いた。包み紙にくるまれた角砂糖が、客の前を滑っていく"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "おい、そっち行ったぞ！"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "あの、これ、見送っていいんですか？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_sugar_catch",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "角砂糖が皿に飛び込み、客たちが拍手した。向こうの端に、次の三つが並んでいる"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "待って。一個ずつって言ってくれ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_sugar_tilt",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "テーブルの傾きが逆になり、角砂糖はもとの客の手元へ、すいっと帰っていった"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "おかえりなさい。港を一周してきましたね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_race_intro",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "窓を伝う二粒の雨。いつのまにか雨宿りの客が二手に分かれ、その行方を見守っている"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "左だ。左のが先に下まで着くぞ"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "右の子、さっきから追い上げがすごいんですよ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_race_cheer",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "声援を受けた二粒は、窓の真ん中でひとつになった。両方の席から歓声が上がる"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "じゃあ、二人とも当たりですね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_race_finish",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "指をさしたその場所に、外からぽつりと一粒。飛び入りの三粒目が優勝した"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今の、どこから走ってきたんだよ！"
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_regular_harbor_consult_adam",
       "metadata": {
-        "preview_only": true
+        "preview_only": true,
+        "suggests": [
+          "menu",
+          "cup"
+        ]
       },
       "lines": [
         {
@@ -1064,9 +1220,33 @@
       ]
     },
     {
-      "dialogue_id": "trpg_regular_harbor_consult_tsumugi",
+      "dialogue_id": "trpg_regular_harbor_consult_adam_review",
       "metadata": {
         "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "",
+          "face": "normal",
+          "text": "店の『いつもの』と、オルの『いつもの』。同じとは限らないよな"
+        },
+        {
+          "speaker": "regulara",
+          "role": "",
+          "face": "normal",
+          "text": "オルが自分で選んだもの、何かあったっけ？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_consult_tsumugi",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "window",
+          "counter"
+        ]
       },
       "lines": [
         {
@@ -1086,6 +1266,20 @@
           "role": "",
           "face": "normal",
           "text": "ええ。さっきからどこを見てるか、気になります"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_consult_tsumugi_review",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "",
+          "face": "normal",
+          "text": "今ここで隣の椅子を引いたら、オルさん、どんな顔をするでしょう？"
         }
       ]
     },
@@ -2862,8 +3056,8 @@
       "explore": {
         "kicker": "03 / 店内を調べる",
         "title": "旅人の「普通」を探す",
-        "description": "気になる場所を三箇所選ぼう。三つの手がかりから、みんなで仮説を立てよう。",
-        "button": "仮説を話す"
+        "description": "気になる場所を三箇所選ぼう。三つの手がかりをもとに、みんなの見立てを話そう。",
+        "button": "見立てを話す"
       },
       "twist": {
         "kicker": "04 / 思わぬ来客",
@@ -2889,7 +3083,7 @@
         "description": "オルが頼んだ「普通の一台」は、どんな一台だった？"
       }
     },
-    "help": "旅人に質問し、店内を調べて三つの手がかりから仮説を立てます。途中で思わぬ来客があり、切り抜け方を選びます。最後に香り・席・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
+    "help": "旅人に質問し、店内を調べて三つの手がかりから見立てを話し合います。途中で思わぬ来客があり、切り抜け方を選びます。最後に香り・席・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
     "exitText": "この卓はここで終わります。次に遊ぶと、オルの頼みたい一台が変わることがあります。",
     "endingKicker": "この晩の結末",
     "stats": {

@@ -18,15 +18,18 @@ export function openTrpgBookshelf(root, state, scenarios, characters, { campaign
     const scenario = scenarios.find(story => story.id === id);
     const title = records.at(-1)?.title || scenario?.title || id;
     const plays = Number.isSafeInteger(memory.plays) && memory.plays > 0 ? memory.plays : 1;
-    return [{ id, title, memory, records, plays, scenario, firsts: firstTrpgEndingPlays(memory) }];
+    const discoveries = Array.isArray(memory.interludes)
+      ? memory.interludes.reduce((n, story) => n + (Array.isArray(story?.choices) ? story.choices.length : 0), 0) : 0;
+    return [{ id, title, memory, records, plays, discoveries, scenario, firsts: firstTrpgEndingPlays(memory) }];
   });
   const control = (text, test, onclick) => el("button.trpg-button", { type: "button", text, dataset: { test }, onclick });
   const runLabel = record => "第" + record.play + "回 · CH." + record.chapter + " DAY " + record.day + " · " + record.ending;
   const content = [
     el("p", { text: "「保存する」を選んだ回の選択、確定した出目、結末・後日談を再生できます。" }),
-    ...(entries.length ? entries.map(({ id, title, memory, records, plays, scenario, firsts }) =>
+    ...(entries.length ? entries.map(({ id, title, memory, records, plays, discoveries, scenario, firsts }) =>
       el("section.trpg-shelf-help-item", { dataset: { test: "trpg-shelf-story-" + id } }, [
         el("h3", { text: title }),
+        ...(discoveries ? [el("p", { text: "幕間で選んだ行動　" + discoveries + "通り" })] : []),
         ...(campaignEndings && scenario ? [el("ul", { dataset: { test: "trpg-shelf-endings-" + id } },
           Object.entries(TRPG_END_LABELS).map(([tier, label]) => {
             const play = firsts[tier];
@@ -75,7 +78,7 @@ export function openTrpgBookshelf(root, state, scenarios, characters, { campaign
         ...record.lines.map(([speaker, text]) => el("p.trpg-log-line", [el("strong", { text: speaker }), text])),
         el("h4", { text: record.ending }),
         ...(record.endingLine ? [el("p", { text: record.endingLine })] : []),
-      ] : [["選んだこと", scene.choices], ["判定結果", scene.rolls]]
+      ] : [[scene.title.startsWith("幕間・") ? "卓の会話" : "選んだこと", scene.choices], ["判定結果", scene.rolls]]
         .filter(([, items]) => items.length)
         .map(([label, items]) => el("section", [
           el("h4", { text: label }),

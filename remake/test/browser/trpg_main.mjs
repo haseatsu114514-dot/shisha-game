@@ -165,7 +165,7 @@ async function advanceSaiIntro(page) {
     assert(Date.now() < deadline, "サイの初めての来店の場面を読み終えられない");
     const now = await page.evaluate(async () => ({
       playing: (await import("./js/vn/engine.js")).isPlaying(), last: __saiVisit.ids.at(-1),
-      cutin: !!document.querySelector('.cutin[data-char="sai"]'),
+      cutin: !!document.querySelector('[data-test="vt-cutin"][data-char="sai"]:not([hidden])')?.checkVisibility(),
       shelf: !!document.querySelector('[data-test="trpg-campaign-notice"], [data-test="trpg-campaign-retry"]'),
     }));
     cutin ||= now.cutin;
