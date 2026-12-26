@@ -45,6 +45,20 @@ ch1_minto_fifth	main	12	F	menu_new	W・Fの店舗5段階から初の私服へ。
 ch1_minto_fifth	main	18	F	identity_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
 ch1_minto_private_1	main	3	F	name_new	W・FのD11。lime_outing_minto_2には私服初回済みが必要。初回は名乗りの後で完了する。旧保存の救済枝は残す。
 ch1_minto_after_ch1_firstshop	main	0	0	ch1_minto_after_ch1	旧IDの転送専用。H・K・Rでは転送先を直接読んだ。AFTER_CHAPTER_VISITSと東京の寄り道は現行IDを指定。旧IDの単体実行は含めない。daily/spots.js、ch3-aftermath-progress.js、test/story_context.mjs
+minto_cheki_heart	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_cheek_peace	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_devil_horns	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_mint_sprig	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_finger_heart	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_chin_rest	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_salute	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_cheek_heart	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_secret_cheki_hush	main	9	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_secret_cheki_blush	main	9	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_twoshot_stiff_peace	main	12	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_twoshot_drink	main	11	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_twoshot_horns_prank	main	10	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_twoshot_side_by_side	main	11	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
 ch1_naru_first	main	2	T	staff_known	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
 ch1_naru_first	main	6	T	greet_known	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
 ch1_naru_first	main	9	T	続行	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
@@ -163,6 +177,7 @@ ch3_volk_first	delivery_original_recognition	0	F	unseen	D2の固定配達後にD
 ch3_volk_first	delivery_known_recognition	0	F	delivery_known_unseen	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
 ch3_volk_after_ch3_firstshop	main	0	0	ch3_volk_after_ch3	旧IDの転送専用。H・K・Rでは転送先を直接読んだ。AFTER_CHAPTER_VISITSと東京の寄り道は現行IDを指定。旧IDの単体実行は含めない。daily/spots.js、ch3-aftermath-progress.js、test/story_context.mjs
 ch3_volk_bond_finale	main	0	F	before_tournament	D12夜の後に2回目以降の訪問・連絡先交換を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
+ch4_beach_join_samechan	main	3	T	samechan_swim_known	Stで友人として別便到着、砂浜は未知側。泳ぎを知るには恋人3の私的な会話が必要（kで第5章D7）。Sでは最短の締めくくりが第3章準備で告白は帰国まで保留。第4章前夜に間に合わない。daily/samechan-bonds.js、romance.js、samechan.json、ch4-beach.js。既知側の扱いは判断待ち。
 ch4_noor_bond_finale	main	16	T	lover	砂丘の告白には締めくくり済みが必要。交際後に再読不可。ch4-desert-progress.js noorConfessionWaiting、daily/bonds.js
 ch4_desert_sunset_first	main	12	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_desert_naru_arrive	main	7	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
