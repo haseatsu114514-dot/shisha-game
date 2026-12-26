@@ -3,9 +3,9 @@
 //
 // 本編からは DJ と同じく iframe で重ねて開く（?embed=1）。本編へ送るのは2つだけ:
 //   {type:'rokuro-result', version:2, grade, score, shape, family, tier, cleared, clears, steps, evenness, warped, collapses, piercedBottom, twisted, hagal}
-//     … 結果の札で「これにする」を押した時に1回だけ（「もう一度」で挽き直した器は送らない）。clears は、この回
+//     … 結果の札で「窯入れ・翌日受取」を押した時に1回だけ（「もう一度」で挽き直した器は送らない）。clears は、この回
 //       （「もう一度」を含む）にクリアした段。本編は窯に入れた時に段のクリアを記録する（上級を初めてなら白火1つ）
-//   {type:'rokuro-exit'} … 「戻る」か「これにする」の後。本編は iframe を片付ける
+//   {type:'rokuro-exit'} … 「戻る」か「窯入れ・翌日受取」の後。本編は iframe を片付ける
 // 引数: ?embed=1 / ?mute=1 / ?vol=0〜1 / ?bgm=0〜1 / ?time=night（夜の工房）/ ?style=classic（顔アイコンを現行版の絵に）
 //       ?tiers=easy,normal（選べる段）&tier=normal（はじめに選んでおく段）&cleared=easy（クリア済みの段）
 //       … 本編が渡す。単体で開いた時（embed なし・tiers なし）は全部の段を選べて、はじめは初級
@@ -13,7 +13,7 @@
 //       ?gl=0（立体を使わず 2D で描く）/ ?hq=1（GPU の無い環境でも立体を細かく描く。試験の撮影用）
 import { MAX_RPM, STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow, step, throwResult, pilotInput, nearestShape, shapeMovedEnough, autoPedal,
   TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE, gradeFor } from './model.mjs';
-import { rokuroKey, rokuroArt } from '../../js/core/rokuro.js';
+import { ROKURO_FEE, rokuroKey, rokuroArt } from '../../js/core/rokuro.js';
 import { draw, targetParams, easeParams, spawnSlip, pullBounds, ART, prepareRenderArt } from './render.mjs';
 import { createGL } from './gl.mjs';
 import { drawOverlay, surface, preparePovArt } from './pov.mjs';
@@ -120,7 +120,14 @@ $('glaze-sample').addEventListener('click', () => {
   $('glaze-sample').setAttribute('aria-pressed', String(hot));
   $('glaze-hint').textContent = hot ? 'タップで冷ます' : 'タップで温める';
 });
-if (embedded) $('exit').hidden = false;
+if (embedded) {
+  $('exit').hidden = false;
+  $('keep').textContent = '窯入れ・翌日受取';
+  $('keep').append(Object.assign(document.createElement('small'), {
+    textContent: `${ROKURO_FEE.toLocaleString('ja-JP')}円・昼1回`,
+  }));
+  $('again').append(Object.assign(document.createElement('small'), { textContent: '無料で挽き直す' }));
+}
 
 // ── 段（初級・中級・上級）。初級は最初から、上の段はひとつ下の段のクリアで開く（この回にクリアした段でも開く） ──
 const tierList = name => (params.get(name) || '').split(',').filter(t => TIERS.includes(t));

@@ -3926,3 +3926,18 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   60%  { opacity: .39; transform: translate(-3%, -66%) rotate(-97deg) scale(.95, var(--steam-curl, 1)); }
   100% { opacity: 0; transform: translate(4%, -112%) rotate(-82deg) scale(1.19, calc(1.24 * var(--steam-curl, 1))); }
 }
+
+.participation-ticket.rokuro-pickup {
+  width: 100%; grid-template-columns: 32% 1fr; text-align: left;
+  background: radial-gradient(circle at 16% 45%, #fff, #ffe6b4 23%, #fff7e5 47%);
+}
+.rokuro-pickup .rokuro-photo {
+  position: relative; overflow: hidden; width: min(100%, 12dvh); aspect-ratio: 1; justify-self: center;
+  filter: drop-shadow(0 .2em .14em #49240550);
+}
+.rokuro-pickup b { font-size: 1.24em; color: #963718; }
+.rokuro-assessment { white-space: nowrap; display: flex; align-items: center; gap: .55em; }
+.rokuro-assessment span {
+  font-size: .83em; padding: .08em .5em; border-radius: .2em;
+  color: #fff4ce; background: #733118; box-shadow: inset 0 0 0 1px #bc7835;
+}
