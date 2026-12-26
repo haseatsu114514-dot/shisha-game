@@ -1364,6 +1364,7 @@ async function endDay({ returnedToTonari = false } = {}) {
   if (talked || reunion) { delete state.flags._home_tonight; await bannersIdle(); }
   await chapterDef.beforeHomecoming?.();
   const athome = !!state.flags._home_tonight;
+  // 在宅の印はここでは消さず、翌朝（advanceDay の wake）に消す。就寝前の保存から再開しても、帰り道の場面を作らないため。
   // 帰り道と家では、店の曲（tonari・ライバル店など）を持ち帰らない。朝の曲と同じ街の曲へ戻す（第5章も家では店の曲にしない）。
   playBgm(state.chapter === 2 ? "bgm_yuzugaya" : state.chapter === 4 ? "bgm_dubai" : "kansetsu_shomei_to_black_coffee");
   if (!athome) {
