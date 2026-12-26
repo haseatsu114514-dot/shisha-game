@@ -1,7 +1,7 @@
 // 一台勝負の開票。名札・票・一台の比較は常に同じ席順。両端末で同じ側に同じ色を出す。
 import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
-import { castArt } from "./cast.js";
+import { fighterArt } from "./cast.js";
 import { judgePortrait } from "./guests.js";
 import { FINAL, RIVALS, shortFlavor } from "./rules.js";
 
@@ -38,7 +38,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   const totals = [0, 0];
   const counts = players.map(() => el("strong", "0"));
   const faces = players.map(({ character, name }, i) => el("div.sv-dr-player", { dataset: { seat: i } }, [
-    el("div.sv-dr-face", { dataset: { character } }, [castArt(character), el("div", [counts[i], "票"])]),
+    el("div.sv-dr-face", [fighterArt(character, i), el("div", [counts[i], "票"])]),
     el("div.sv-dr-tag", [el("b", seat(i)), i === side ? el("span", "自分・") : !friend ? "CPU" : el("span", "相手・"),
       !friend && i === 1 ? null : names[character]]),
     el("b.sv-dr-name", [el("bdi", name)]),

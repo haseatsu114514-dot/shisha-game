@@ -547,7 +547,10 @@ export function createCraftScene(frame) {
     if (introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
     hideIntro();
-    loadIntroHero();
+    // 一台勝負では選んだ人のポスターを使い、次のセッションには持ち越さない。
+    const cut = intro.querySelector(".vtc-intro-cut");
+    if (!cs.introPortrait) loadIntroHero();
+    if (cut.firstElementChild !== (cs.introPortrait ?? introHero)) cut.replaceChildren(cs.introPortrait ?? introHero);
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
     intro.hidden = false;
     introFrame = requestAnimationFrame(armIntroTimeout);

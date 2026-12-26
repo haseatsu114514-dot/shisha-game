@@ -36,8 +36,6 @@
   background: var(--menu-mark), var(--color);
 }
 .sv-dr-face .sv-cast { --head: min(112cqw,86cqh); --at-x: 50%; --at-y: 40%; }
-.sv-dr-face[data-character="dr_charcoal"] .sv-cast { --x: 47 !important; --y: 30 !important; --h: 59 !important; }
-.sv-dr-player[data-seat="1"] .sv-cast { transform: scaleX(-1); }
 .sv-dr-face > div {
   position: absolute;
   bottom: 1%;
@@ -161,7 +159,7 @@
 .sv-dr-compare th { color: #592a95; background: #ecdeff; width: 30%; }
 .sv-dr-compare tbody + tbody { border-top: 2px solid var(--violet); }
 .sv-dr-compare tr:nth-child(even) td { background: #f6efff; }
-.sv-dr-compare tbody:first-child tr:nth-last-child(-n+2) td { font-size: max(12px,3.5cqw); letter-spacing: -.04em; text-wrap: balance; }
+.sv-dr-compare tbody:nth-child(2) td { font-size: max(12px,3.42cqw); letter-spacing: -.035em; text-wrap: balance; }
 .sv-dr-compare table tbody:first-child tr:first-child td:first-child, .sv-dr-compare table td.best:first-child { background: var(--one); }
 .sv-dr-compare table tbody:first-child tr:first-child td:last-child, .sv-dr-compare table td.best:last-child { background: var(--two); }
 #versus .sv-duel-result.is-comparing { grid-template-rows: minmax(0,24%) minmax(0,1fr) max(44px,6cqh) max(44px,7cqh); }

@@ -71,7 +71,6 @@
 }
 .vd-art img { --head: min(69cqw, 92cqh); --at-x: 44%; --at-y: 49%; filter: drop-shadow(1cqw .5cqw #210f3d); }
 [data-side="1"] .vd-art img { --at-x: 56%; }
-[data-char="dr_charcoal"] .vd-art img { --x: 47 !important; --y: 30 !important; --h: 59 !important; }
 .vd-player[aria-pressed="false"] .vd-art { filter: saturate(.6) brightness(.75); }
 .vd-player[aria-pressed="true"] .vd-art { background: var(--vt-halftone), var(--paper); }
 .vd-side { position: absolute; top: 0; left: 0; padding: .27em .64em; color: var(--p); background: var(--night); font: 900 max(12px,3.5cqw)/1.15 var(--font); }
@@ -115,9 +114,19 @@
 .vd-shop span img { width: 6.8cqw; height: 6.8cqw; margin-left: -.9cqw; border-radius: 50%; background: #fff; }
 .vd-notice { margin: 0; font: 700 max(12px,3.4cqw)/1.42 var(--font); text-wrap: balance; color: #fff7dc; }
 .vd-menu footer { display: grid; grid-template-columns: 31% 1fr; padding: 0 4cqw; gap: 1cqw; }
-#versus .vd-splash { grid-template-rows: 1fr 48% 1fr; place-items: center; overflow: hidden; }
-.vd-splash > b { font: italic 900 8cqw/1 var(--font); }
-.vd-splash > strong { font: 900 12cqw/1 var(--font); color: var(--yellow); transform: rotate(-5deg); text-shadow: .7cqw .8cqw #250f38; }
+#versus .vd-splash { position: relative; grid-template-rows: 1fr 51% 1fr; place-items: center; overflow: hidden; isolation: isolate; background: var(--night); }
+.vd-interior { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .54; z-index: -1; }
+.vd-splash > b { display: flex; gap: .35em; align-items: center; font: italic 900 7.2cqw/1 "DejaVu Sans",sans-serif; text-shadow: .1em .1em var(--night); }
+.vd-splash > b img { width: min(18cqw,13cqh); filter: drop-shadow(.25em .22em var(--night)); }
+.vd-splash .vd-versus { rotate: -4deg; width: 110%; border-block: .9cqw solid var(--paper); box-shadow: 0 1.6cqw var(--night); }
+.vd-splash .vd-art { inset-inline: 0; inset-block-end: 22%; }
+.vd-splash .vd-art img { --head: min(81cqw, 80cqh); --at-y: 44%; --at-x: 51%; }
+.vd-splash .vd-tag { min-height: 23%; padding-inline: 14%; }
+.vd-splash .vd-tag b:not(.long) { font-size: max(15px,5cqw); }
+.vd-splash .vd-side { left: 16%; padding-inline: .65em; }
+.vd-splash [data-side="1"] .vd-side { left: auto; right: 13%; }
+.vd-splash .vd-versus em { font-size: 17cqw; text-shadow: -3px 4px #ce153a; -webkit-text-stroke-width: 1.5cqw; }
+.vd-splash > strong { font: 900 min(16cqw,10cqh)/1.12 var(--font); color: var(--yellow); transform: rotate(-5deg) skew(-7deg); text-shadow: .06em .08em var(--red), .11em .14em var(--night); -webkit-text-stroke: .1em var(--night); paint-order: stroke; }
 @media (prefers-reduced-motion: no-preference) {
   .vd-splash .vd-player { animation: vd-rush .27s cubic-bezier(.23,.8,.38,1.13); }
   .vd-splash [data-side="1"] { --entry: 100%; }
@@ -147,10 +156,9 @@
 .vd-phase { font-weight: 900; font-size: max(14px,5cqw); color: var(--gold); text-wrap: balance; }
 #versus .vd-menu .sv-go:disabled { color: white; background: #311254; border-color: #915fd5; }
 #versus .vd-menu .sv-go:is(:disabled,[hidden])::after { display:none; }
-/* 原画のポーズに合わせ、視線が中央でぶつかる向きに。 */
-.vd-player[data-side="0"]:is([data-char="ageha"],[data-char="minto"],[data-char="adam"],[data-char="dr_charcoal"]) img,
-.vd-player[data-side="1"][data-char="hajime"] img,
-.vd-player[data-side="0"][data-char="naru"] img { scale: -1 1; }
+.vd-fighter.vd-mirror { transform: scaleX(-1); }
+.vtc .vtc-intro-cut:has(.vd-fighter) { container-type: size; }
+.vtc .vtc-intro-cut .vd-fighter { --head: min(57cqw,44cqh); --at-x: 50%; --at-y: 31%; }
 
 /* ブラウザの上下バーが残るときは、名前を見出し側へ移す。画面下には会場まで残す。 */
 #versus:has(> .vd-menu) { padding-block: env(safe-area-inset-top) max(8px,env(safe-area-inset-bottom)); }
@@ -177,6 +185,7 @@
   .vd-menu .vd-tag { min-height: 30%; line-height: 1.1; }
   .vd-menu .vd-tag b { line-height: 1.15; }
   .vd-menu .vd-tag small, .vd-menu .vd-notice:not([data-warning]) { display: none; }
+  .vd-menu .vd-notice[data-warning] { position: absolute; inset: auto 0 44px; padding: 6px; background: var(--night); z-index: 2; }
   .vd-menu .vd-side { padding: .1em .25em; }
   .vd-menu .vd-stage .vd-shop > img { display: none; }
   .vd-lobby .vd-code { display: flex; justify-content: space-around; align-items: center; min-height: 44px; padding: 0; }

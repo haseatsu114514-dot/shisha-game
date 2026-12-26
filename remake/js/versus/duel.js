@@ -1,10 +1,10 @@
 // 一台勝負はタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
 import { el } from "../core/util.js";
 import { state } from "../core/state.js";
-import { faceIconUrl } from "../core/data.js";
+import { bgUrl, faceIconUrl } from "../core/data.js";
 import { characterCrest } from "../vn/intro-graphic.js";
 import { FINAL, RIVALS, FLAVORS, stats } from "./rules.js";
-import { castArt } from "./cast.js";
+import { castArt, fighterArt } from "./cast.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { createJudgeData } from "./judge-data.js";
 import { chooseEquipment } from "./equipment.js";
@@ -45,7 +45,7 @@ function poster(players, { cpu = false, select, side } = {}) {
         type: select && "button", "aria-pressed": select && String(i === side),
         onclick: select && (() => select(i)), dataset: { side: i, char: char ?? "" },
       }, [
-        el("span.vd-art", char ? [castArt(char)] : "？"),
+        el("span.vd-art", char ? [fighterArt(char, i)] : "？"),
         el("b.vd-side", [(i + 1) + "P", i === 1 && cpu ? " CPU" : i === side ? (select ? " 選択中" : " あなた") : ""]),
         el("span.vd-tag", [el("b", { dir: "auto", class: p && [...p.name].length > 7 && "long", text: p?.name ?? "待機中" }),
           p && p.name !== names[char] && el("small", names[char])]),
@@ -57,15 +57,17 @@ function poster(players, { cpu = false, select, side } = {}) {
 
 function venue(rival, change, sound) {
   const bench = judgeEntries(rival);
+  const move = delta => el("button.vd-arrow", { type: "button", class: delta < 0 ? "prev" : "next",
+    "aria-label": delta < 0 ? "前のお店" : "次のお店", text: delta < 0 ? "◀" : "▶", onclick: () => change(delta) });
   return el("div.vd-venue", [
-    change && button("vd-arrow.prev", "◀", () => change(-1)),
+    change && move(-1),
     el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ", "aria-haspopup": "dialog",
       onclick: () => { sound("cursor"); openJudgeSheet(rival); } }, [
       el("img", { src: characterCrest(rival.id), alt: "" }),
       el("b", rival.shop), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
       el("small", "審査員を見る"),
     ]),
-    change && button("vd-arrow.next", "▶", () => change(1)),
+    change && move(1),
   ]);
 }
 
@@ -221,7 +223,9 @@ async function make(ui, { players, rival, side }, room) {
     const equipment = await chooseEquipment(rival, true, ui.sound, judges, players[side]);
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
-    return await runVersusCraft({ rival, equipment, judges, flavorIds: state.flavors, stats: stats(400),
+    const id = players[side].character;
+    const avatar = { name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
+    return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
       first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
   } finally { judges.dispose(); }
 }
@@ -229,8 +233,11 @@ async function make(ui, { players, rival, side }, room) {
 async function match(ui, game, room) {
   const { players, side, rival } = game;
   ui.sound("enter");
-  const splash = el("button.vd-splash", { type: "button", "aria-label": "対戦開始" }, [
-    el("b", rival.shop), poster(players, { cpu: !room, side }), el("strong", "一台勝負"),
+  const splash = el("button.vd-splash", { type: "button", "aria-label": "対戦開始　" + rival.shop }, [
+    el("img.vd-interior", { src: bgUrl(rival.bg), alt: "" }),
+    el("b", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
+    poster(players, { cpu: !room, side }),
+    el("strong", "一台勝負"),
   ]);
   ui.show(splash);
   await new Promise(resolve => {
@@ -296,7 +303,7 @@ function roomPanel(ui, room, action, entry) {
       el("div.vd-body", [codeButton, board, venue(rival, null, ui.sound), phase, message]),
       el("footer", [exit, send]),
     ]);
-    let busy = false, stopped = false, previous, manual, error;
+    let busy = false, stopped = false, previous, manual, error, countdown;
     const interval = setInterval(render, 200);
     function finish(next) {
       if (stopped) return;
@@ -337,12 +344,17 @@ function roomPanel(ui, room, action, entry) {
       let status = !other ? "もう一人を待っています" : !other.online ? "相手の復帰を待っています"
         : action === "rematch" ? "相手に再戦を申し込み中" : action === "submit" ? "相手の進み具合　" + (stages[other.step] ?? "機材選び")
         : other.ready ? "相手は準備完了！" : "相手が入室しました";
-      if (s.phase === "countdown") status = "対戦開始まで　" + Math.ceil(s.countdownMs / 1000);
+      if (s.phase === "countdown") {
+        countdown ??= performance.now() + s.countdownMs;
+        const remaining = Math.ceil((countdown - performance.now()) / 1000);
+        status = remaining > 0 ? "対戦開始まで　" + remaining : "勝負開始！";
+      }
       if (room.error === "network") status = "再接続中…";
       const text = ended ? errors[room.error] : status;
       if (phase.textContent !== text) phase.textContent = text;
       const caption = ended ? "" : manual ? error : action === "ready" ? "同じ10種の葉と機材3組で一台勝負。"
         : action === "submit" ? "二人が提供したら開票！" : "次の勝負ではお店と審査員が替わります。";
+      message.toggleAttribute("data-warning", !!manual && !ended);
       if (message.textContent !== caption) message.textContent = caption;
       send.hidden = ended;
       send.disabled = ended || busy || done;
