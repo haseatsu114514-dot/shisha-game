@@ -1818,12 +1818,14 @@ function noteCounter(s, previous) {
         el("div", [el("b", { text: label }), noteDigits(count), el("span", { text: rate })]))),
       el("div.rn-games", [["総回転", s.spins], [previous ? "最終ハマり" : "現在のハマり", s.current], ["最大ハマり", s.maxGap]].map(([label, count]) =>
         el("span", [label, el("b", { text: count == null ? "—" : `${count}G` })]))),
+      el("p.rn-caption", { text: "1Gは1回転。ハマりは前のボーナスからの回転数だよ。" }),
       chart ? el("div.rn-chart-head", ["当たりまでの回転数", el("span", { text: "新 → 旧" })]) : null,
       chart,
       s.partial ? el("p.rn-caption", { text: "旧版で記録されなかった項目は「—」。履歴は更新後の分のみ。" }) : null,
       !s.partial && s.freeze ? el("p.rn-caption", { text: `合算にはフリーズ${s.freeze}回を含む` }) : null,
     ]),
     el("section", [el("h3", { text: "小役・リプレイ" }),
+      el("p.rn-setting", { text: `リプレイは体力を使わずもう1回転。1行動で合計${REPLAY_CHAIN_MAX}回転まで。` }),
       el("table.rn-table", s.rows.slice(3).map(([label, count, rate]) =>
         el("tr", [el("th", { text: label }), el("td", { text: count == null ? "—" : `${count}回` }), el("td", { text: rate })])))]),
     el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
@@ -1853,14 +1855,14 @@ function noteHints(s) {
     el("p.rn-setting", { text: "高設定ほどREG（RB）がBIG（BB）に近づき、設定6で同率。少ない回転では偏るよ。" }),
     settingTable(s.periodStats.current),
     s.periodStats.current ? el("p.rn-setting", { text: `「今回」は今の設定で回した${s.periodStats.current.spins}Gの実績だよ。` }) : null,
-    el("p.rn-setting", { text: "チェリー重複を含み、プレミアはBBに数えるよ。天井や連チャン中などは確率が変わるよ。" }),
+    el("p.rn-setting", { text: "チェリーと同時に当たったボーナスも含むよ。特別な大当たり（プレミア）はBBに数えるよ。天井やBIG直後などは確率が変わるよ。" }),
     s.pastHints.length ? el("h3", { text: "過去のヒント" }) : null,
     s.pastHints.length ? hints(s.pastHints) : null,
     el("h3", { text: "演出の見方" }), guideCard(DETAIL_GUIDE),
     el("h3", { text: "設定のしくみ" }),
     el("p.rn-setting", { text: `設定は秘密。${s.settingChanges ? `これまでに${s.settingChanges}回選び直したよ。` : ""}前回の抽選から${SETTING_DAYS}日たつか、章が変わると選び直すよ。同じ設定でも台データはリセット。「記録」で過去と累計を見られるよ。` }),
     el("p.rn-setting", { text: `基本の配分　${Object.entries(SETTINGS).map(([id, setting]) => `設定${id} ${setting.weight}%`).join(" ／ ")}。高設定ほどベルとボーナスが出やすい。` }),
-    el("p.rn-setting", { text: `フリーズは1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで。持ち物を引き継ぐ周回では、回数も引き継ぐ。` }),
+    el("p.rn-setting", { text: `リールが止まる特別演出「フリーズ」は1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで。持ち物を引き継ぐ周回では、回数も引き継ぐ。` }),
   ]);
 }
 

@@ -797,7 +797,8 @@ function growthForecast(level, g, learned = false) {
   const review = reviews?.[0];
   const skill = skills[0] || review;
   if (!skill && !stats.length) return null;
-  const info = review ? `経験値＋${REVIEW_EXP}` : skill?.short || extras.map(extra => extra.short).join("・");
+  const info = review ? `経験値＋${REVIEW_EXP}` : skill?.short ||
+    [...stats.map(s => s.hint), ...extras.map(extra => extra.short)].join("。");
   const icon = !skill ? null : level === MAX_LEVEL ? "peak" : skill.id === "M-S1" ? "perk_dodge" : `skill_${skill.id}`;
   return el(icon ? "div.dm-forecast.dm-milestone" : "div.dm-forecast", [
     el("b.dm-at-level", { text: `Lv.${level}` }),
@@ -834,7 +835,7 @@ function levelStatus(seen) {
       "覚えた技は条件がそろうと自動で効きます。装備や発動の操作は要りません。",
       "Lv.50で25の技が揃います。その後は10レベルごとに新しい技を、最高のLv.99で奥義を覚えます。",
       "ミニゲームでも初めて条件を達成すると経験値が入ります。斧投げなら10投でAランク以上を狙ってみましょう。",
-      "ライバルの技は交流が★5になると覚えます。対戦の勝敗は問いません。"], "status"),
+      "交流の★は人間関係の♥と同じです。ライバルの技は交流が★5になると覚えます。対戦の勝敗は問いません。"], "status"),
     levelMeter(gauge, gauge.max ? "最高レベル" : `次のレベルまで 経験値 ${gauge.left}`),
     levelOutlook(gauge, g),
     stats.length ? group(`成長した能力　${stats.length}`, "perks", () => [
