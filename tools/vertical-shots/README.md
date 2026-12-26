@@ -35,7 +35,7 @@ AGENTS.md のとおり、全体の clone（約 4.8GB）はしません。画像�
 ```bash
 cd <手元の shisha-game>
 git fetch origin main
-git worktree add ../shisha-shots-before origin/main
+GIT_LFS_SKIP_SMUDGE=1 git worktree add ../shisha-shots-before origin/main
 cd ../shisha-shots-before
 bash tools/ci/lfs_images.sh fetch
 ```
@@ -43,7 +43,7 @@ bash tools/ci/lfs_images.sh fetch
 ### B. 手元に無いとき（最小の取り出し）
 
 ```bash
-git clone --filter=blob:none --sparse https://github.com/haseatsu114514-dot/shisha-game.git shisha-shots-before
+GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --sparse https://github.com/haseatsu114514-dot/shisha-game.git shisha-shots-before
 cd shisha-shots-before
 GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout set --no-cone '/*' '!/*/' '/remake/' '/data/' '/tools/' \
   '/assets/audio/' '/assets/backgrounds/' '/assets/cgs/' '/assets/fonts/' '/assets/sprites/' '/assets/ui/'
@@ -119,7 +119,7 @@ node compare_shots.mjs ./before/game ./after/game --out ./diff/game --exact
 1. 変更したブランチを別フォルダに出して、手順 2 と同じく `bash tools/ci/lfs_images.sh fetch` をします。
    ```bash
    cd <手元の shisha-game>
-   git worktree add ../shisha-shots-after <変更したブランチ>
+   GIT_LFS_SKIP_SMUDGE=1 git worktree add ../shisha-shots-after <変更したブランチ>
    cd ../shisha-shots-after && bash tools/ci/lfs_images.sh fetch
    ```
 2. before のサーバーを止め、after のフォルダで手順 3 のサーバーを立ち上げます。
