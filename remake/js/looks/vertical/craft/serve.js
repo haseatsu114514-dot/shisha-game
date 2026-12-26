@@ -17,8 +17,9 @@ export function prepareServing(cs) {
   const equipment = servingGear(name, cs);
   const { model, body, bowl, hms } = servingModel(name, equipment);
   finishRig(body, name, equippedSkin(state, "rig"));
-  if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
-  mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
+  if (name !== "c_station") colorHose(body, name, cs.duelTools?.hose ?? equippedSkin(state, "hose"));
+  mountDeskMouthpiece(body, name, cs.duelTools?.mouthpiece ?? equippedSkin(state, "mouthpiece"),
+    cs.duelTools ? null : equippedHandleSkin(state));
   // 台を置いた瞬間の水面。ガラスの内側だけに、減衰する反射の輪を重ねる。
   if (motionOK()) {
     const surface = el("i.vtc-serve-water", { "aria-hidden": "true", style: {
@@ -27,7 +28,7 @@ export function prepareServing(cs) {
     model.append(surface);
   }
   const photo = el("span.vtc-serve-photo", [model]);
-  const gear = equipment.label;
+  const gear = cs.onboarding ? equipment.label.replace("HMD", "HMD（熱管理器）") : equipment.label;
   const details = el("span.vtc-serve-equipment", gear);
   const lens = el("span.vtc-serve-lens", { html: ZOOM_LENS });
   const inspect = el("button.vtc-serve-inspect", {

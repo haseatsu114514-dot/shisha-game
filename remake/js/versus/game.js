@@ -22,7 +22,7 @@ import { bgm, initVersusBgm } from "./bgm.js";
 import { createJudgeData } from "./judge-data.js";
 
 export { bgm };
-export { prepareIntro } from "./story.js";
+export { prepareIntro, ending } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
 export async function freeBattle(options) {

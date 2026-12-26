@@ -197,7 +197,7 @@ async function showChapterPoem(key, { owner = null, current = () => true }, quie
   }
   const body = el("div.cp-body", lines.map((line) =>
     el(line.gap ? "p.cp-line.stanza-start" : "p.cp-line", poemLineNodes(line.text))));
-  const next = el("div.cp-next", { "aria-hidden": "true", text: "▼" });
+  const next = el("div.cp-next", { "aria-hidden": "true", text: id === CHAPTER_POEM_IDS[1] ? "タップで進む ▼" : "▼" });
   const card = el(`div.chapter-poem${panel ? ".has-panel" : ""}`, {
     dataset: { test: "chapter-poem", poem: id, phase: "revealing" },
     role: "document", "aria-label": lines.map((line) => plainPoemLine(line.text)).join(" "),

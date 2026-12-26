@@ -126,7 +126,12 @@ export const dodgeView = {
   id: "dodge", step: "steam",
   match: panel => !!panel.querySelector(":scope > .steam"),
   tutorial: ({ lines, extras }) => [
-    ...lines.map(say => ({ say, target: GUIDE_SPOTS.find(([word]) => say.includes(word))?.[1] ?? "field" })),
+    ...lines.map(say => {
+      const target = GUIDE_SPOTS.find(([word]) => say.includes(word))?.[1] ?? "field";
+      const label = say.includes("白丸") ? "飛んでくる弾が雑念だ。時間切れまでよけろ"
+        : target === "refresh" ? "使い切ったら、表示された秒数だけ待てばまた使える" : "";
+      return { say, target, label };
+    }),
     ...extras.map(line => ({ target: "controls", ...line })),
   ],
   create({ cs }) {
@@ -138,7 +143,7 @@ export const dodgeView = {
     const left = versus ? el("b") : null;
     const status = el("div.vtc-dodge-status", versus ? [
       el("div.sv-dodge-face", [
-        ...(cs.craftPortrait ? [el("img.vd-mind", { src: cs.lessonCoach.face, alt: "", draggable: false })] : []),
+        ...(cs.mindPortraits?.() ?? []),
         el("small", "心境"), mind,
       ]),
       el("div.sv-dodge-time", [el("small", "雑念回避"), left, el("span", "秒")]),

@@ -13,7 +13,7 @@ const mark = path => el("span", { "aria-hidden": "true",
   html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
 const loupe = () => mark("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6");
 
-export async function showCard(progress, onRestart, sound = () => {}, onTitle, onTrailer) {
+export async function showCard(progress, onRestart, sound = () => {}, onTitle, onTrailer, onEnding) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
   const summary = rows.map(r => r.name + formatFlavorCardGrams(r.grams)).join("、");
@@ -103,6 +103,10 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   } }, [
     mark("M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14"), "おまけ",
   ]);
+  const ending = onEnding && el("button.sv-card-ending", { type: "button", onclick: () => {
+    sound("confirm");
+    onEnding();
+  } }, [mark("M4 4h16v16H4zM8 4v16M16 4v16M4 9.3h4M4 14.7h4M16 9.3h4M16 14.7h4"), "エンディング"]);
   const restart = el("button.sv-card-reset", { type: "button", onclick: () => {
     sound("cursor");
     let allowUnsaved = false;
@@ -119,7 +123,8 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
       } }),
     ]);
     openSheet(restart, confirm);
-  } }, [mark("M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"), "最初から遊ぶ"]);
+  } }, [mark("M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"), "最初から"]);
+  const tools = el("div.sv-card-tools", [home, preview, ending, restart]);
   let active, flip, art;
   function newSelector(afterSelect) {
     const options = el("div.sv-designs", { role: "group", "aria-label": "フレーバーカードの絵柄" });
@@ -164,8 +169,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     section.append(el("div.sv-plain-card", [
       el("strong", earned), el("p", "クリアタイム　" + time), el("p", order),
       el("p", summary || "配合の記録がありません"),
-    ]),
-      el("div.sv-card-tools", [home, preview, restart]));
+    ]), tools);
     return section;
   }
 
@@ -202,8 +206,8 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     sound("confirm");
     clearTimeout(restore);
     status.replaceChildren();
-    share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = true;
-    selector.inert = preview.disabled = badge.disabled = inspect.disabled = photo.disabled = true;
+    share.disabled = save.disabled = copy.disabled = badge.disabled = inspect.disabled = photo.disabled = true;
+    selector.inert = tools.inert = true;
     try {
       const options = { filename: exportFilename("suien-vs"), text, hashtag };
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
@@ -221,8 +225,8 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     } catch {
       notify("画像を書き出せませんでした。もう一度お試しください");
     } finally {
-      share.disabled = save.disabled = copy.disabled = home.disabled = restart.disabled = false;
-      selector.inert = preview.disabled = badge.disabled = inspect.disabled = photo.disabled = false;
+      share.disabled = save.disabled = copy.disabled = badge.disabled = inspect.disabled = photo.disabled = false;
+      selector.inert = tools.inert = false;
     }
   }
   save.onclick = () => exportCard(false);
@@ -296,7 +300,6 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   section.append(el("div.sv-album", [
     el("div.sv-preview", [photo]), status,
     el("div.sv-editions", [selector, inspect]),
-  ]), el("div.sv-export", [save, share, copy]),
-    el("div.sv-card-tools", [home, preview, restart]));
+  ]), el("div.sv-export", [save, share, copy]), tools);
   return section;
 }

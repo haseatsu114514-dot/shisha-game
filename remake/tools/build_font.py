@@ -227,7 +227,9 @@ def build_versus_fonts():
              - set(TTFont(str(OUT / "ZenOldMincho-Name-Core.woff2")).getBestCmap()))
     subset_font(serif, names, OUT / "ZenOldMincho-Versus.woff2")
     set_unicode_range(("versus.css",), "Suien Name", "ZenOldMincho-Versus.woff2", css_ranges(names))
-    reel = (set(map(ord, files(["js/versus/trailer.js"]))) | set(range(0x20, 0x7F))) & set(TTFont(str(serif)).getBestCmap())
+    # スタッフロールは、店主の名前（rules.js）も同じ明朝で出す。
+    reel = ((set(map(ord, files(["js/versus/trailer.js", "js/versus/staff-roll.js"]) + "なるあげはアダムみんとチャコール博士"))
+             | set(range(0x20, 0x7F))) & set(TTFont(str(serif)).getBestCmap()))
     subset_font(serif, reel, OUT / "ZenOldMincho-Reel.woff2")
     for name, count in (("NotoSansJP-Versus.woff2", len(codes)), ("ZenOldMincho-Versus.woff2", len(names)),
                         ("ZenOldMincho-Reel.woff2", len(reel))):

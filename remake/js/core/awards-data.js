@@ -122,7 +122,7 @@ export const AWARDS = Object.freeze([
     { chapter: 2, revealPhase: "daily", locked: "第2章から始まる遊びを続ける。" }),
   award("tetsuko_heart", "silver", "game", "てつこの親友", "てつこといっしょの時間で、なかよしを肉球5つ（満タン）にする。"),
   award("slot_first", "bronze", "game", "はじめてのポワッ", "ココタンスロットで、初めてボーナスを当てる。"),
-  award("kuji_lastone", "silver", "game", "ラストワン", "シーシャくじの箱を最後の1枚まで引ききる（限定台くじは除く）。"),
+  award("kuji_lastone", "silver", "game", "ラストワン", "シーシャくじで最後の1玉を引く（限定台くじは除く）。"),
   award("minto_cheki", "bronze", "game", "余白にサイン", "みんとに頼める通常のソロチェキを1種類受け取る。",
     { chapter: 2, revealPhase: "daily", locked: "第2章の街で写真を撮る。" }),
   // プラチナ。対象がそろうと自動で獲得する（AUTO_AWARDS）

@@ -203,6 +203,8 @@
 .vt-sheet-pane[data-kind="lime"] .s-lime-bubble, .vt-sheet-pane[data-kind="lime"] .s-lime-media { background: #fff; border-color: #5b6f8c; box-shadow: calc(var(--d) * 2) calc(var(--d) * 2) 0 #6f86a6; }
 /* スタンプは切り抜き（透過）のまま出す: 白い背景・枠・影・余白を付けない（#5091） */
 .vt-sheet-pane .s-lime-media.s-lime-stamp { padding: 0; background: transparent; border-color: transparent; box-shadow: none; }
+/* 読み込み前から履歴の高さを確保し、返信欄の上に最新の本文を残す。 */
+.vt-sheet-pane .s-lime-stamp:not(.s-lime-media-fallback) { width: 78%; aspect-ratio: 1; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-row.s-me .s-lime-bubble { background: #8fe26a; border-color: #3f8a2c; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-note { padding: 0 calc(var(--d) * 6); color: #fff; background: #6f86a6; }
 .vt-sheet-pane[data-kind="lime"] .s-lime-note.s-day { border: 0; }
@@ -800,7 +802,7 @@
 .vt-sheet-pane .s-shop-floors { display: flex; flex-direction: column; gap: calc(var(--d) * 5); }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-shop-floor { flex-direction: column; align-items: stretch; width: 100%; padding: calc(var(--d) * 3); }
 .vt-sheet-pane .s-shop-floor-picture { position: relative; display: block; }
-.vt-sheet-pane .s-shop-floor-picture img { width: 100%; height: calc(var(--d) * 70); object-fit: cover; }
+.vt-sheet-pane .s-shop-floor-picture img { width: 100%; height: min(calc(var(--d) * 70), 11vh); object-fit: cover; }
 .vt-sheet-pane .s-shop-floor-number { position: absolute; left: calc(var(--d) * 3); top: calc(var(--d) * 3); padding: 0 calc(var(--d) * 4); border-radius: .4em; background: var(--r-lilac); color: #fff; font-weight: 800; }
 .vt-sheet-pane .s-shop-floor-caption { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: calc(var(--d) * 3) calc(var(--d) * 8); }
 .vt-sheet-pane .s-shop-floor-arrow { display: none; }

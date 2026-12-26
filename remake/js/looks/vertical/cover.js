@@ -157,6 +157,7 @@ export function createCoverScene(frame, own) {
     const size = 35.5 / Math.max(1, len);
     const { hold, out } = MOTIONS[card.motion] || MOTIONS.sharp;
     const crest = characterCrest(card.id);
+    const firstPoster = card.id === "hajime" && !card.brief;
     const quote = card.line ? introQuote(card.line) : null;
     const tagSize = Math.min(1.85, 33 / Math.max(1, [...card.title].length));
     poster.dataset.m = card.motion;
@@ -183,9 +184,10 @@ export function createCoverScene(frame, own) {
         card.subName ? el("div.vt-cv-name-stack", [nameHtml(card.name), el("small", { text: card.subName })]) : nameHtml(card.name),
       ].filter(Boolean)),
       card.title ? el("div.vt-cv-tag", { text: card.title }) : null,
+      firstPoster ? el("small.vt-cv-auto", { text: "人物紹介は自動で進みます" }) : null,
       el("div.vt-cv-say", [
         quote,
-        card.flavor ? el("p.vt-cv-flavor", [el("small", { text: card.flavorLabel }), el("b", { text: card.flavor })]) : null,
+        card.flavor ? el("p.vt-cv-flavor", [el("small", { text: firstPoster ? "好きなフレーバー（香り付きの葉）" : card.flavorLabel }), el("b", { text: card.flavor })]) : null,
       ]),
     ].filter(Boolean));
   }

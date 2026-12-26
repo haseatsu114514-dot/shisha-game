@@ -34,4 +34,4 @@ git lfs pull -I 'remake/img/sprites/character_variants/new/hiyori/chr_hiyori_axe
 
 本編の縦390×844で、練習の1投目と2投目を収録しました。動画の音はゲームと同じ Web Audio の効果音を該当フレームに合わせています。BGM は省いています。
 
-Chromium 縦390×844での [タイトル](../../axe-rush/menu.webp)・[一人で練習](../../../docs/qa/issue-5190/solo.webp)・[照準](../../axe-rush/aim.webp)・[キルショットと3コンボ](../../axe-rush/hit2.webp)・[結果](../../../docs/qa/issue-5190/results.webp)・[10投の後半](../../../docs/qa/issue-5190/halfleague.webp) と、縦320×568での [対戦](../../../docs/qa/issue-5190/versus.webp) です。[3投目の録画](../../../docs/qa/issue-5190/impact.gif) は動きが見やすいように実時間の約8割の速さで再生します。
+Chromium 縦390×844での [タイトル](../../axe-rush/menu.webp)・[一人で練習](../../../docs/qa/issue-5190/solo.webp)・[振り下ろし](../../axe-rush/aim.webp)・[キルショットと3コンボ](../../axe-rush/hit2.webp)・[結果](../../../docs/qa/issue-5190/results.webp)・[10投の後半](../../../docs/qa/issue-5190/halfleague.webp) と、縦320×568での [対戦](../../../docs/qa/issue-5190/versus.webp) です。[3投目の録画](../../../docs/qa/issue-5190/impact.gif) は動きが見やすいように実時間の約8割の速さで再生します。
