@@ -2223,6 +2223,43 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-item-group > .rs-btn.s-dm-btn[aria-expanded="true"] { background: var(--index-ink); box-shadow: 0 4px var(--highlight); }
 .vt-shell[data-sheet="menu"] .s-dm-item-group { gap: 8px; }
+/* 消費アイテム。残りの在庫と、使い切った後も続く効果を分けて見せる。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane {
+  & .s-dm-stock, & .s-dm-effects { gap: 0; background: var(--paper); border: 1px solid var(--hairline); }
+  & .s-dm-effects {
+    padding: 8px; background: var(--wash);
+    & > :first-child { width: fit-content; padding: 2px 16px; color: white; background: var(--menu-ink); clip-path: var(--menu-cut); }
+  }
+  & .s-dm-effect, & .rs-btn.s-dm-consumable {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+    width: 100%; gap: 8px; padding: 6px 8px; color: var(--plum); text-align: left;
+    background: transparent; border: 0; border-radius: 0; box-shadow: none; white-space: normal;
+    & + * { border-top: 1px dashed var(--hairline); }
+    & .s-dm-item-art { width: clamp(46px, 5.2 * var(--u), 60px); aspect-ratio: 1; object-fit: contain; }
+  }
+  & .s-dm-effect { grid-template-columns: auto minmax(0, 1fr); padding-inline: 0; }
+  & .rs-btn.s-dm-consumable:is(:active, :focus-visible) { background: var(--wash); }
+  & .s-dm-item-info {
+    display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.4;
+    font-size: 13px; font-weight: 700; letter-spacing: 0; text-wrap: pretty;
+    & > :first-child { font-size: 15px; }
+  }
+  & .s-dm-item-duration { color: var(--violet); font-size: 13px; font-weight: 700; }
+  & .s-dm-item-qty { font-weight: 900; color: var(--violet); max-width: 5em; overflow-wrap: anywhere; }
+  & .s-dm-item-detail {
+    padding: clamp(10px, 2 * var(--u), 24px); gap: 8px; align-items: center; text-align: center;
+    background: var(--paper); border: 1px solid var(--hairline); box-shadow: 3px 4px var(--hairline);
+    & .s-dm-item-art { width: clamp(80px, .17 * var(--shell-h), 150px); aspect-ratio: 1; object-fit: contain; }
+    & .s-dm-item-title { font-size: 18px; line-height: 1.4; color: white; padding: 4px 18px; background: var(--menu-ink); clip-path: var(--menu-cut); }
+    & .s-dm-item-description { font-size: 15px; line-height: 1.6; text-align: left; padding: 8px; border-bottom: 1px dashed var(--hairline); }
+    & .s-dm-item-reason { color: #a52551; font-weight: 700; }
+    & .s-dm-health { width: 84%; display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+    & .s-dm-item-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    & .rs-btn { justify-content: center; min-height: 46px; }
+    & .rs-btn.s-dm-item-use { background: var(--highlight); color: var(--plum); }
+    & .rs-btn:disabled { background: var(--wash); color: var(--r-dim); box-shadow: none; }
+  }
+}
 /* レシピ帳は罫線一段ごとに、名前と手元で覚えた比率を組にしておく。 */
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-recipe-list { gap: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .dm-recipe-search {
