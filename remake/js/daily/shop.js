@@ -346,7 +346,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const money = el("div.shop-money");
     const summary = el("button.shop-summary", { dataset: { test: "shop-summary" }, onclick: () => showOrder() });
     const checkout = el("button.shop-checkout", { dataset: { test: "shop-checkout" }, onclick: () => purchase() });
-    const errandName = errand ? shopProductName(DB.flavorById[errand] || {}) : "";
+    const errandName = errand ? shopListName(DB.flavorById[errand] || {}) : "";
     const errandBox = errand ? el("div.shop-errand", { role: "status" }) : null;
     const live = () => !finished && state === session && root.isConnected;
     const deals = bargainFlavors(flavorIds, session);
@@ -432,7 +432,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       shopDialog({ title: shopProductName(item), body: el("div.shop-detail", [
         art(item, flavor, 112, boxed(item) ? COAL_BOX_ART[item.id] : undefined),
         el("span.shop-detail-category", { text: flavor ? CAT_LABEL[flavorFamily(item)] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
-        el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
+        el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${onExpense(item.id) ? "1箱は店の経費" : yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
           : `${yen(item.buy_price)}${item.capacity ? ` ／ 通常容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),
         format ? el("p", { text: `大会規定　全ハガル共通 ${format.grams}g`, dataset: { test: "shop-bowl-regulation" } }) : null,
@@ -519,11 +519,12 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           errandBox.dataset.guideStep = step;
           errandBox.textContent = {
             select: `① ${errandName}の「＋」を押そう。${subsidized ? "1箱は店の経費で、所持金は減らない" : "下のボタンで仕入れを確定"}`,
-            purchase: `② ↓ 下のボタンで${errandName}を${subsidized ? "受け取ろう。所持金は減らない" : "仕入れよう"}`,
+            purchase: subsidized ? "②「店の経費で受け取る」を押そう。所持金は減らない" : `② 下の購入ボタンで${errandName}を仕入れよう`,
             leave: "③ 受け取り済み。スミさんのところへ戻ろう",
             "return-tab": `①「フレーバー」に戻り、${errandName}を選ぼう。今日は頼まれた葉だけ仕入れる`,
             "return-filter": `①「すべて」に戻り、${errandName}の「＋」を押そう`,
           }[step];
+          if (tab === "kuji") errandBox.textContent = "買い出し中はくじを引けない。 " + errandBox.textContent;
         }
       }
       tabs.querySelectorAll("button").forEach((b) => { b.classList.toggle(vertical ? "s-on" : "on", b.dataset.tab === tab); b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
