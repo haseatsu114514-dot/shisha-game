@@ -56,6 +56,16 @@ ch1_naru_second	cb_check_honest	0	F	cb_none	初回偵察で正直・ごまかし
 ch1_naru_second	early_lime_exchange	0	T	exchange_after	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
 ch1_naru_second	early_lime_exchange	0	F	exchange_before	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
 ch1_naru_promise	mrp_chk_sumi	0	F	続行	直前の優勝インタビューの必須選択でpride・honest・sumiのいずれかを設定。Da・Iv・WF。ch1_tournament.json、chapters/ch1.js
+kannon_adam	main	5	T	resume	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+kannon_adam	resume	0	T	yes	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+kannon_adam	resume	0	F	no	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+cafe_naru_break	main	4	T	resume	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+cafe_naru_break	resume	0	T	yes	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+cafe_naru_break	resume	0	F	no	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+choizap_minto	main	0	F	solo	遭遇候補は正体判明が必須。通常巡回からも遭遇台本は除外。Hb/Hhは名乗り前、Hqは名乗り後。daily/spot-encounters.js
+choizap_minto	resume	0	T	yes	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+choizap_minto	resume	0	F	no	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+choizap_minto	encounter	4	T	resume	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
 ch1_tournament_after	main	28	F	nat_first_time	大会前にD2の登録、つむぎの初日と提出を通る。未読の提出を大会前にも補完。Da・Su。daily/calendar.js、chapters/ch1.js、tsumugi-story.js
 ch1_tournament_after	main	61	F	ta_tsumugi_unnamed	大会前にD2の登録、つむぎの初日と提出を通る。未読の提出を大会前にも補完。Da・Su。daily/calendar.js、chapters/ch1.js、tsumugi-story.js
 ch1_tournament_after	main	62	F	ta_tsumugi_no_draft	大会前にD2の登録、つむぎの初日と提出を通る。未読の提出を大会前にも補完。Da・Su。daily/calendar.js、chapters/ch1.js、tsumugi-story.js
