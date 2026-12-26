@@ -167,8 +167,8 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         for (const button of tierButtons) button.setAttribute("aria-pressed", String(button.dataset.tier === tier));
         divisionNote.textContent = DIVISIONS[AXE_TIER_DIVISION[tier]].note;
         const top = leagueBests[tier], plays = records.league?.plays;
-        leagueBest.textContent = top ? `${TIER_LABEL[tier]}の自己ベスト ${top.total}点${plays ? ` · ${plays}回プレイ` : ""}`
-          : plays ? `${TIER_LABEL[tier]}はまだ記録なし · ${plays}回プレイ` : "まだ記録なし";
+        leagueBest.textContent = top ? `${TIER_LABEL[tier]}の自己ベスト ${top.total}点${plays ? ` · 全級計${plays}回` : ""}`
+          : plays ? `${TIER_LABEL[tier]}はまだ記録なし · 全級計${plays}回` : "まだ記録なし";
       };
       const tierButtons = TIERS.map(id => {
         const open = tierOpen(owner, "axe", id);
@@ -229,7 +229,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         : el("small", { text: records[id] ? `練習の自己ベスト ${records[id].best.total}点 · ${records[id].plays}回プレイ` : "まだ記録なし" })]));
       playButtons.unshift(el("button.big-choice.axe-bar-versus", {
         disabled: !available(), dataset: { test: "axe-bar-versus" }, onclick: () => { if (available()) pick("versus"); },
-      }, [el("b", { text: "マキと対戦" }), el("small", { text: "10投勝負" })]));
+      }, [el("b", { text: "マキと対戦" }), el("small", { text: "初級・10投勝負" })]));
       const divisions = el("div.axe-bar-divisions", { role: "group", "aria-label": "10投ゲームの難しさ" },
         [el("span.axe-bar-division-label", { text: "10投の難しさ" }), ...tierButtons, divisionNote]);
       const history = el("details.axe-bar-history", [

@@ -576,7 +576,7 @@ export class Play {
         caption.textContent = "目標達成！　" + (target ? target.rank + "まであと" + target.need + "点" : "Sランク");
         detail.textContent = this.clearedNow[0].short + (cleared > 1 ? "　ほか" + (cleared - 1) + "件" : "");
       } else if (goal && phase !== "result") {
-        caption.textContent = "目標";
+        caption.textContent = "目標（右上のⅡで一覧）";
         detail.textContent = goal.label + (goal.goal > 1 ? "　" + goal.value + "/" + goal.goal : "");
       } else {
         caption.textContent = "ランク";
