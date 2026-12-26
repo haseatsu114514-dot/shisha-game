@@ -96,10 +96,8 @@ async function openTetsuko(page) {
     probe.observe(document.body, { childList: true, subtree: true });
   });
   await pickMapPin(page, "ch3_tokyo_mukai");
-  await page.locator(dt("vt-a")).click();
-  const help = page.locator('[data-test^="sheet-tokyo-mukai-"]', { hasText: "店番ゲームで働く" });
-  await help.waitFor();
-  await help.click();
+  await page.locator(dt("vt-work")).click();
+  await page.locator(dt("vt-work-start")).click();
   // suite の既定では店番が早じまいになり、そのまま裏口の選択へ進む。
   await page.locator(dt("vt-tokyo-tetsuko-game")).click({ timeout: 60000 });
   const screen = page.locator(dt("tetsuko-time-screen"));

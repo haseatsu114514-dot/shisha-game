@@ -652,6 +652,26 @@ for (const [mood, favorite] of [["clingy", "sasami"], ["grumpy", "kibble"]]) {
   const want = keep(autonomous(seeker));
   assert.equal(want.id, "ask");
   assert.deepEqual([want.wish.kind, want.wish.prop, want.wish.moment], ["decor", "ball", "ball_watch"]);
+  // 手帳で選んだ小物のしぐさ。新しく置いた時は無料、すでに置いて見守る時は1回だけ使う。
+  for (const [id, props] of [
+    ["ball_watch", { floor: "ball" }], ["box_peek", { floor: "box" }], ["odd_sleep", { bench: "cushion" }],
+    ["box_over_bed", { bed: "bed", floor: "box" }], ["box_over_bed", { floor: "box", bed: "bed" }],
+  ]) {
+    for (const placed of [false, true]) {
+      const session = createSession(save({ count: 4, record: { props: placed ? props : {} } }));
+      seekMoment(session, id);
+      const asked = keep(autonomous(session));
+      assert.equal(asked.wish.moment, id);
+      if (!placed) for (const [slot, prop] of Object.entries(props)) assert(placeProp(session, slot, prop));
+      const seen = keep(placed ? act(session, "watch") : autonomous(session));
+      assert.equal(seen.granted, true, id);
+      assert.equal(seen.found, id);
+      assert.equal(session.focus, null);
+      assert.equal(session.turns, placed ? 1 : 0);
+      assert.equal(sessionResult(session).meaningful, true);
+      assert.deepEqual(sessionResult(session).newFound, [id]);
+    }
+  }
 }
 
 // 触らずに眺めている（§10）: 隣で見守ったことになる（操作と同じ扱い。「そっと見守る」のボタンは無い）。
