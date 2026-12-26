@@ -1617,6 +1617,10 @@
       "comment": "#3081。mukaiの裏口のベンチ。てつことは既存の看板猫。大会には触れない。",
       "lines": [
         {
+          "type": "bg",
+          "bg": "res://assets/backgrounds/bg_mukai_backdoor_day.png"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "mukaiの裏口。ましろはベンチの端で、紅茶のカップを両手で持っていた。"
@@ -1634,7 +1638,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "てつこはましろの膝で丸くなり、こちらには耳だけを向けた。"
+          "text": "てつこはましろの膝で、前足に鼻先を埋めていた。"
         },
         {
           "speaker": "mashiro",
@@ -1654,12 +1658,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "俺は空いている端に腰を下ろした。ベンチが、小さく鳴る。"
+          "text": "空いた端に腰を下ろすと、きしんだ板の音に、てつこの片耳がぴくっと動いた。"
         },
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "鳴っても、起きない日もある。今日は、耳だけ動かしたね"
+          "text": "ふふ。今日は聞こえたんだねぇ"
         },
         {
           "speaker": "hajime",
@@ -1704,7 +1708,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "てつこが尻尾を一度だけ動かし、また丸くなった。"
+          "text": "ましろがカップを持ち直すと、てつこが膝の上で寝返りを打った。"
         },
         {
           "speaker": "hajime",
@@ -2860,7 +2864,7 @@
       "dialogue_id": "mashiro_time_cat",
       "comment": "BLC03。恋人のましろとmukaiで過ごす時間（一日に一度・巡回）。第3章の東京と第5章の東京の両方で読むので、大会・味・滞在の長さには触れない。 #3097（RLS03）で4本→8本。",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_mukai_shop.png",
+        "bg": "res://assets/backgrounds/bg_mukai_backdoor_day.png",
         "private_scene": true
       },
       "lines": [

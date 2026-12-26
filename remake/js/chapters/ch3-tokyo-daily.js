@@ -724,7 +724,7 @@ async function readMashiroBond(kind, staminaGuard, owner) {
   let done = false;
   // 恋人の時間は絆も spendMashiroTime が足す（恋人には普通の好感度が入らない。core/stats.js の gainAffinity）。
   if (kind === "lover") {
-    done = await spendMashiroTime({ read: scene => readPlain(scene, "bg_mukai_shop", owner),
+    done = await spendMashiroTime({ read: scene => readPlain(scene, DB.dialogues[scene].metadata?.bg || "bg_mukai_shop", owner),
       milestoneDue: mashiroMilestoneDue, readMilestone: () => readLoverMilestone("mashiro") });
     if (done && state === owner) await petitAfterDate("mashiro"); // プチ修羅場（恋人が2人以上・一度きり。daily/petit-shuraba.js）
   }
@@ -778,16 +778,16 @@ async function offerTetsuko(owner) {
 
 async function visitTetsuko(owner, pick = "game") {
   const outing = outingById("tetsuko");
-  if (!await hearTetsukoName(owner, id => readPlain(id, "bg_mukai_backdoor", owner)) || state !== owner) return;
+  if (!await hearTetsukoName(owner, id => readPlain(id, outing.bg, owner)) || state !== owner) return;
   const visitKey = tetsukoVisitKey(state);
   if (pick === "game") { await playTetsukoTime(outing, visitKey, owner); return; }
-  if (!await readPlain(outingDialogueId(state, outing), outing.bg || "bg_street", owner)) return;
+  if (!await readPlain(outingDialogueId(state, outing), outing.bg, owner)) return;
   settleTetsukoVisit(outing, { meaningful: true, visitKey });
 }
 
 /** 「てつこといっしょ」（#2454）: 段階会話（来訪4回未満だけ）→ ふれあいの画面 → 確定。 */
 async function playTetsukoTime(outing, visitKey, owner) {
-  const bg = outing.bg || "bg_street";
+  const bg = outing.bg;
   const stageRead = (outingCounts(state).tetsuko || 0) < outing.stages.length;
   if (stageRead && !await readPlain(outingDialogueId(state, outing), bg, owner)) return;
   if (state !== owner) return;

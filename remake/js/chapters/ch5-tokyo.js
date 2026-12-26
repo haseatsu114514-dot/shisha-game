@@ -158,13 +158,13 @@ const CH3_SCENES = [...PARK_SCENES.day, ...PARK_SCENES.night].filter(id => id.st
 async function careForTetsuko(owner) {
   const { openTetsukoTime, settleTetsukoTime, tetsukoVisitKey } = await import("../minigames/tetsuko-time.js");
   if (state !== owner || tetsukoPlayedToday(owner)) return false;
-  if (!await hearTetsukoName(owner, id => read(id, "bg_mukai_backdoor", owner)) || state !== owner) return false;
+  if (!await hearTetsukoName(owner, id => read(id, TETSUKO.bg, owner)) || state !== owner) return false;
   const visitKey = tetsukoVisitKey(owner);
   const stageRead = (outingCounts(owner).tetsuko || 0) < TETSUKO.stages.length;
-  if (stageRead && !await read(outingDialogueId(owner, TETSUKO), "bg_street", owner)) return false;
+  if (stageRead && !await read(outingDialogueId(owner, TETSUKO), TETSUKO.bg, owner)) return false;
   if (state !== owner) return false;
   const result = await openTetsukoTime({ value: owner, visitKey,
-    bg: sceneBg("bg_street", timeOfDay()).url, isCurrent: () => state === owner });
+    bg: sceneBg(TETSUKO.bg, timeOfDay()).url, isCurrent: () => state === owner });
   if (state !== owner || result?.cancelled) return false;
   const settled = settleTetsukoTime(owner, { ...result, visitKey, meaningful: stageRead || !!result?.meaningful });
   if (settled.memoriesSaved) save();
@@ -354,7 +354,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
       }
       if (pick === "lover") {
         if (staminaGuard && !(await staminaGuard(MASHIRO_TIME_STAMINA))) return { used: false, exerted: false };
-        if (!await spendMashiroTime({ read: scene => read(scene, spot.preview, owner), milestoneDue: mashiroMilestoneDue,
+        if (!await spendMashiroTime({ read: scene => read(scene, DB.dialogues[scene].metadata?.bg || spot.preview, owner), milestoneDue: mashiroMilestoneDue,
           readMilestone: () => readLoverMilestone("mashiro") }) || state !== owner) return { used: false, exerted: false };
         await petitAfterDate("mashiro"); // プチ修羅場（恋人が2人以上・一度きり。daily/petit-shuraba.js）
         if (state !== owner) return { used: false, exerted: false };

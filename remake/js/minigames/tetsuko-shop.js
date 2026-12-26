@@ -29,7 +29,7 @@ export function hasWaitingGuest(value) {
 export function tetsukoBackdoorText(value) {
   return hasWaitingGuest(value)
     ? "小皿のそばで、てつこの隣にもう一匹。のんびり顔を洗っている。"
-    : "帰りに裏口をのぞくと、看板猫のてつこがベンチで丸くなっている。";
+    : "帰る前に、裏口のベンチをのぞいていこうか。てつこ、いるかな。";
 }
 
 // foodDay は次にお皿を出せる最初の日。何日空いても一度の立ち寄りで一食だけ使う。

@@ -1082,9 +1082,10 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       capTimer = setTimeout(() => { caption.dataset.stale = "true"; }, captionUntil - Date.now());
     }
     // 読ませたい反応の上に、同じ拍で来客の知らせを重ねない。
+    // 戸の向こうのましろは画面に映らないので、誰に耳を向けたかを一行残す。
     function routineReaction(reaction) {
       return reaction.kind === "auto" && !reaction.found && !reaction.line && !reaction.invited && !reaction.watched
-        && !reaction.thaw && reaction.id !== "lonely" && reaction.id !== "cage_press" && !(reaction.id === "ask" && !asked);
+        && !reaction.thaw && reaction.id !== "mashiro" && reaction.id !== "lonely" && reaction.id !== "cage_press" && !(reaction.id === "ask" && !asked);
     }
     const seenMoments = new Set();
     function show(reaction) {
@@ -1627,8 +1628,9 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     function queueEnd({ waitForSteps = false } = {}) {
       if (!session.ended && !session.peakReady) return;
       if (session.ended) { wrapping = true; renderButtons(); }
-      if (waitForSteps) return;
+      // 直前の一手で予約した「とっておき」も、おやつの顔洗いを見せてから予約し直す。
       clearTimeout(peakTimer);
+      if (waitForSteps) return;
       peakTimer = setTimeout(session.peakReady ? firePeak : fireWrapUp, reduced ? 300 : PEAK_DELAY_MS);
     }
     function firePeak() {
