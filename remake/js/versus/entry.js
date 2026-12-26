@@ -544,7 +544,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
     el("span.sv-voters", seats.map(({ vote, face, verdict, pick }) =>
       el("span", { class: vote === voice ? "sv-echo" : "", dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
     quality,
-    el("strong", "投票の内訳"),
+    el("strong", match.won ? "投票を見る" : "投票の内訳"),
   ]);
   function openReport() {
     sound("cursor");
@@ -693,6 +693,9 @@ function result(rival, match, prev, saved, game, still) {
       review.focus({ preventScroll: true });
       reviewing(false);
     }, "sv-review");
+    review.prepend(el("span", { "aria-hidden": "true",
+      html: '<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>',
+    }));
     function updateReview(timedOut = false) {
       clearTimeout(pending);
       const ready = still.naturalWidth > 0;
