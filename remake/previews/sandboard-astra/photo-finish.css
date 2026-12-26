@@ -27,7 +27,7 @@
   .decision{scale:.86;transform-origin:top}
   .camera{scale:.8;transform-origin:top}
 }
-.race-clock{position:absolute;inset:76% 0 auto;text-align:center;color:#fffbe1}
+.race-clock{position:absolute;inset:80% 0 auto;text-align:center;color:#fffbe1}
 .race-clock svg{position:absolute;left:0;top:50%;translate:0 -50%;width:100%;height:4.4rem;stroke:var(--yellow);stroke-width:2.5;fill:none}
 .race-clock b{position:relative;display:inline-block;padding:.6rem 3rem 1.2rem;background:var(--ink) url(grain.svg);mask:url(swash.svg) center/100% 100%;font:1000 italic 4.1rem/1.2 Arial;font-variant-numeric:tabular-nums}
 .race-clock[data-beat="1"]{animation:beat-one .22s}

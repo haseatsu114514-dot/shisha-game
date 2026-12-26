@@ -1,4 +1,5 @@
 // 上空の判定カメラ。通常画面と同じく画面の上が進行方向。着順はレース側で確定済み。
+import { finishGate } from "./world.js";
 import { rivalName } from "./art.js";
 import { rivalAt, toMeters } from "./race.js";
 import { clock, marginText } from "./menu.js";
@@ -20,83 +21,92 @@ const poses = {
   naru: ["naru",1,145,222,.81,"M0 0H292V264L194 257 170 262 152 260 145 254 151 243 162 237 140 205 139 232 116 233 96 225 97 215 105 206 87 181H0Z"],
 };
 
-function trackSurface(c, texture, h, scroll, line) {
+// 市松の手前を基準に、走路の白帯・紅白の杭・風紋と門を一緒に動かす。
+function trackSurface(c, texture, h, line, scale) {
   const sand = c.createLinearGradient(0,0,0,h);
-  ["#612337","#e45826","#ffb64b","#ff9232","#a92d26","#281237"]
-    .forEach((color,i) => sand.addColorStop([0,.12,.32,.6,.76,1][i],color));
+  ["#742333","#e95922","#ff9a36","#ffad49","#e76626","#4c1934"]
+    .forEach((color,i) => sand.addColorStop([0,.13,.29,.52,.72,1][i],color));
   c.fillStyle = sand;
   c.fillRect(0,0,390,h);
-  for (let y = scroll%320-320; y < h; y+=320) c.drawImage(texture,0,y,640,320);
-  // 走路の縁と細かな砂目は下へ流す。白線は左右の旗と同じ位置で止まる。
-  for (let i=0; i<83; i++) {
-    c.fillStyle = i%2 ? "#fffdb365" : "#a3392245";
-    c.fillRect(18+i*97%354,(i*113+scroll)%(h+100)-100,1+i%2,5+i*23%61);
+  c.save();
+  c.translate(195,line);
+  c.scale(scale,scale);
+  for (let y = -768; y < h; y+=384) c.drawImage(texture,-384,y);
+  for (const side of [-1,1]) {
+    c.save();
+    c.scale(side,1);
+    c.fillStyle = "#fff5b8cb";
+    c.fillRect(224,-768,8,1800);
+    for (let y = -720; y < h; y+=90) {
+      c.fillStyle = "#f53a16dd";
+      c.fillRect(234,y,17,45);
+      c.fillStyle = "#ffe891ca";
+      c.beginPath(); c.moveTo(198,y); c.lineTo(181,y+21); c.lineTo(198,y+87); c.fill();
+    }
+    for (const y of [-215,214,480]) {
+      c.fillStyle = "#79352665";
+      c.beginPath(); c.moveTo(248,y); c.lineTo(205,y+32); c.lineTo(254,y+4); c.fill();
+      c.fillStyle = ink;
+      c.fillRect(246,y-79,5,82);
+      c.fillStyle = "#ff4213";
+      c.beginPath(); c.moveTo(250,y-79); c.lineTo(313,y-89);
+      c.lineTo(303,y-63); c.lineTo(312,y-39); c.lineTo(250,y-30); c.fill();
+      c.fillStyle = "#fff1c9";
+      c.beginPath(); c.moveTo(250,y-79); c.lineTo(277,y-82); c.lineTo(250,y-63); c.fill();
+    }
+    c.restore();
   }
-  for (const x of [17,369]) {
-    c.fillStyle = "#fff494";
-    c.fillRect(x,0,4,h);
-    c.fillStyle = "#c83a20";
-    for (let y=scroll%48-48; y<h; y+=48) c.fillRect(x,y,4,24);
-  }
-  c.fillStyle = "#ffedb288";
-  for (let y=scroll%64-64; y<h; y+=64) c.fillRect(194,y,2,28);
-  const glow = c.createLinearGradient(0,line-36,0,line+30);
-  glow.addColorStop(0,"#ffd74200"); glow.addColorStop(.55,"#fffad1"); glow.addColorStop(1,"#ffd74200");
-  c.fillStyle = glow;
-  c.fillRect(0,line-36,390,66);
-  c.fillStyle = "#ffffed";
-  c.fillRect(0,line-24,390,24);
-  c.fillStyle = ink;
-  for (let i=0; i<39; i++) c.fillRect(i*10,line-23+(i%2)*10,10,10);
-  c.beginPath();
-  c.moveTo(0,line-17); c.lineTo(27,line); c.lineTo(0,line+17);
-  c.moveTo(390,line-17); c.lineTo(363,line); c.lineTo(390,line+17);
-  c.fill();
+  c.save();
+  c.fillStyle = "#69203945";
+  c.transform(1,-.015,-.57,1,0,0);
+  c.fillRect(-269,32,534,22);
+  c.restore();
+  finishGate(c,207,26);
+  c.restore();
 }
 
+// 板と選手は一組で縮尺を合わせる。判定点は先端、ブーツは中央寄りの二つの留め具に置く。
+const deck = new Path2D("M0 0Q26 0 23 36Q18 90 23 151Q26 184 0 184Q-26 184 -23 151Q-18 90 -23 36Q-26 0 0 0Z");
 function rider(c, art, who, x, nose, size, scroll) {
   c.save();
   c.translate(x,nose);
   c.scale(size,size);
   const [light,base,dark] = colors[who];
-  // 砂煙はテールより後ろに流し、他の選手や判定線を覆わない。
   for (const sign of [-1,1]) {
     c.save();
     c.scale(sign,1);
-    c.translate(29,185); c.rotate(1.32);
-    c.drawImage(art.fxWake,0,-66,187,70);
+    c.fillStyle = "#b1412759";
+    c.fillRect(12,147,4,325);
+    const ripple = Math.sin(scroll*.037+sign+x);
+    c.translate(16,150); c.rotate(1.43+ripple*.035);
+    c.drawImage(art.fxWake,0,-46,170+12*ripple,54);
     c.restore();
     for (let i=0;i<16;i++) {
       const t = ((i*37+scroll)%139)/139;
       c.fillStyle = i%3 ? "#fff8c8" : light;
-      c.fillRect(sign*(30+t*(i*41%55)),188+t*127,1+i%3,2+t*8);
+      c.fillRect(sign*(19+t*(i*41%55)),155+t*127,1+i%3,2+t*8);
     }
   }
-  c.fillStyle = "#72202575";
-  c.beginPath(); c.ellipse(12,149,45,122,-.11,0,Math.PI*2); c.fill();
-  const deck = c.createLinearGradient(-36,0,36,0);
-  deck.addColorStop(0,dark); deck.addColorStop(.12,base);
-  deck.addColorStop(.78,base); deck.addColorStop(1,light);
-  c.fillStyle = deck;
-  c.strokeStyle = dark;
+  c.fillStyle = "#72202565";
+  c.beginPath(); c.ellipse(-10,121,33,81,.18,0,Math.PI*2); c.fill();
+  const veneer = c.createLinearGradient(-23,0,23,0);
+  veneer.addColorStop(0,dark); veneer.addColorStop(.12,base);
+  veneer.addColorStop(.82,base); veneer.addColorStop(.94,light); veneer.addColorStop(1,dark);
+  c.fillStyle = veneer;
+  c.strokeStyle = "#332539";
   c.lineWidth = 3;
-  c.beginPath();
-  c.moveTo(-34,43); c.bezierCurveTo(-37,-13,37,-13,34,43);
-  c.bezierCurveTo(30,125,30,142,34,209);
-  c.bezierCurveTo(40,262,-40,262,-34,209); c.closePath();
-  c.fill(); c.stroke();
+  c.fill(deck); c.stroke(deck);
   c.fillStyle = light;
-  c.fill(new Path2D("M-31 48L0 20 31 48 30 61 0 37 -30 61ZM-31 207L30 188 31 199 -31 218Z"));
+  c.fill(new Path2D("M-20 33L0 17 20 33 20 42 0 26 -20 42ZM-20 160L21 146 21 155 -18 168Z"));
   c.fillStyle = "#fffbdc";
-  c.fill(new Path2D("M-30 38Q-30 6 0 5Q-21 12 -30 38M-26 224L31 207 31 212 -23 229Z"));
+  c.fill(new Path2D("M-19 27Q-19 3 0 3Q-14 9 -19 27M-15 172L19 160 17 164 -12 175Z"));
   const [id,cell,cx,cy,scale,outline] = poses[who];
   const sheet = art[id], side = sheet.width/(cell ? 3 : 2);
-  // 靴と板の接点。判定の基準となる板先には影を落とさない。
-  c.fillStyle = "#32122769";
-  c.beginPath(); c.ellipse(3,161,30,61,-.16,0,Math.PI*2); c.fill();
-  c.translate(who === "noor" ? 3 : -5,166);
+  c.fillStyle = "#3212277d";
+  c.beginPath(); c.ellipse(1,119,20,43,-.16,0,Math.PI*2); c.fill();
+  c.translate(who === "noor" ? 5 : -3,130);
   c.rotate(.27);
-  c.scale(scale,scale);
+  c.scale(scale*.92,scale*.79);
   c.translate(-cx,-cy);
   c.clip(new Path2D(outline));
   c.drawImage(sheet,cell*side,0,side,side,0,0,side,side);
@@ -161,27 +171,29 @@ export function createPhotoFinish(canvas, panel, art, texture, sound) {
   const digits = timer.querySelector("b");
   let lanes, won, calm, stage, winner, finishTime;
   const approach = [];
-  // 終盤の抜き返しをそのまま再生するため、描画間隔によらず前後差を記録する。
+  // 終盤の抜き返しをそのまま再生するため、前後差と二人の横位置を物理更新ごとに記録する。
   function track(g) {
     if (g.course.length - g.z > 65 || g.rivalFinishT !== null || g.finished) return;
     const r = rivalAt(g.rival,g.rivalClock);
-    approach.push({ t: g.t, lead: toMeters(g.z-r.z), left: g.x < r.x });
+    approach.push({ t:g.t, lead:toMeters(g.z-r.z), mid:(g.x+r.x)/2, separation:g.x-r.x });
   }
-  function leadAt(time) {
+  function positionsAt(time) {
     const i = approach.findIndex(sample => sample.t >= time);
-    if (i < 0) return approach.at(-1).lead;
-    if (i === 0) return approach[0].lead;
+    if (i < 0) return approach.at(-1);
+    if (i === 0) return approach[0];
     const a = approach[i-1], b = approach[i];
-    return a.lead + (b.lead-a.lead)*(time-a.t)/(b.t-a.t);
+    const mix = (x,y) => x+(y-x)*(time-a.t)/(b.t-a.t);
+    return { lead:mix(a.lead,b.lead), mid:mix(a.mid,b.mid), separation:mix(a.separation,b.separation) };
   }
   function start(g, firstLead, reduced) {
     won = g.race.won;
     calm = reduced;
     winner = won ? "hajime" : g.race.who;
     lanes = ["hajime",g.race.who];
-    if (!approach.at(-1)?.left) lanes.reverse();
+    const last = approach.at(-1) ?? { mid:0, separation:0 };
+    if (last.separation >= 0) lanes.reverse();
     finishTime = Math.min(g.photo.time, g.photo.rivalTime);
-    approach.push({ t:finishTime, lead:g.photo.distance*(won ? 1 : -1) });
+    approach.push({ ...last, t:finishTime, lead:g.photo.distance*(won ? 1 : -1) });
     stage = 0;
     delete timer.dataset.beat;
     timer.hidden = calm;
@@ -217,22 +229,28 @@ export function createPhotoFinish(canvas, panel, art, texture, sound) {
       const reading = clock(time,true);
       if (digits.textContent !== reading) digits.textContent = reading;
     }
-    const line = h*(.323-.043*remaining**2);
-    const scroll = (1-remaining**2)*410 + Math.min(t,shot)*75;
-    const lead = leadAt(time);
-    const leader = h*(.323+.13*remaining);
-    const size = Math.min(1.06,h*.00127)*(1-.28*remaining);
+    // 追走から門の上に回り込む。板・ゴール・砂面に共通の倍率を使い、判定時に板だけを拡大しない。
+    const scale = Math.min(.686,h/1120) * (1-.06*remaining);
+    const line = h*(.443-.022*remaining**2);
+    const { lead, mid, separation } = positionsAt(time);
+    // 接近しても選手同士を重ねず、端では目元の帯と同じ側にそれぞれの板を収める。
+    const half = Math.max(83,Math.min(132,Math.abs(separation)*133.5));
+    const room = Math.min(43,164-half);
+    const center = Math.max(-room,Math.min(room,mid*267));
+    const leader = line + h*.11*remaining**1.45;
+    const scroll = (1-remaining**1.45)*460;
     c.save();
-    trackSurface(c,texture,h,scroll,line);
+    trackSurface(c,texture,h,line,scale);
     for (const [i,who] of lanes.entries()) {
       const first = who === winner;
-      const x = 99+i*176;
+      const x = 195+(center+(i ? half : -half))*scale;
       const back = who === "hajime" ? -lead : lead;
-      const nose = leader + Math.min(.1,Math.max(0,back)*.066)*h;
-      rider(c,art,who,x,nose,size,scroll);
+      const nose = leader + Math.min(1.5,Math.max(0,back))*82*scale;
+      rider(c,art,who,x,nose,scale,scroll);
       if (first && phase === 4) {
         c.fillStyle = ink;
-        c.beginPath(); c.moveTo(x-12,line-41); c.lineTo(x+12,line-41); c.lineTo(x,line-25);
+        const y = line-52*scale-3;
+        c.beginPath(); c.moveTo(x-11,y-15); c.lineTo(x+11,y-15); c.lineTo(x,y);
         c.fill(); c.strokeStyle = gold; c.lineWidth = 3; c.stroke();
       }
       portrait(c,who === "hajime" ? challenger : defender,who,98+194*i,h*.183,first && phase===4);
