@@ -13,6 +13,7 @@ import { EXPERIENCE_STEPS } from "./session.js";
 import { newDayTrial, rollDayTrial, stopDayTrial } from "./day-trial.js";
 import { loadTrpgShelf, loadTrpgResources, runTrpg } from "./index.js";
 import { createTrpgAudio } from "./audio.js";
+import { SE } from "../core/audio.js";
 import { playTrpgEntrance } from "./entrance.js";
 import { hasPictureBook, playPictureBook } from "./picture-book.js";
 import { shelfHelpButton } from "./shelf-help.js";
@@ -391,6 +392,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     function turn(to) {
       to = Math.max(0, Math.min(pages.length - 1, to));
       if (to === at) return;
+      SE.page();
       settle();
       const from = at, dir = to > from ? "next" : "prev";
       at = to; shelfBook = scenarios[to].id;
@@ -481,7 +483,9 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     abort.signal.addEventListener("abort", audio.destroy, { once: true });
     try {
       audio.setTheme(scenario.presentation.theme);
-      if (await playPictureBook(root, { scenario, signal: abort.signal, readOnly: true })) readBooks.add(scenario.id);
+      audio.play("open");
+      if (await playPictureBook(root, { scenario, audio, signal: abort.signal, readOnly: true })) readBooks.add(scenario.id);
+      if (!abort.signal.aborted) SE.cancel();
     } finally {
       abort.signal.removeEventListener("abort", audio.destroy);
       audio.destroy();

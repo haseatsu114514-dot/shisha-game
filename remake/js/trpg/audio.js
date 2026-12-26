@@ -2,7 +2,7 @@
 // 音量は設定の効果音音量・ミュートに従う（既定0.7で等倍）。BGM はテーマ別の曲を core/audio.js の playBgm で流し、
 // 卓を閉じたら入る前の曲へ戻す。BGM がある間は合成の環境音（ノイズ＋持続音）は鳴らさない。
 import { config } from "../core/state.js";
-import { playBgm, currentBgm } from "../core/audio.js";
+import { playBgm, currentBgm, silenceBgm, stopBgm } from "../core/audio.js";
 import { TRPG_SE, TRPG_THEME_BGM } from "./audio-cues.js";
 
 const SE_BASE = new URL("../../../assets/audio/se/trpg/", import.meta.url);
@@ -150,6 +150,13 @@ export function createTrpgAudio(initialTheme = "harbor", buffers = new Map()) {
       oscillator.connect(g).connect(master); oscillator.start(); bed.push(oscillator);
     }
   }
+  function silence() {
+    stopBed();
+    for (const n of voices) { try { n.stop(); } catch {} n.disconnect(); }
+    voices.clear();
+  }
+  // 卓の「音 OFF」は共通の設定を変えず、テーマ曲も一時消音する。
+  let releaseMusic;
   async function setEnabled(value) {
     if (disposed || !Audio) return false;
     enabled = !!value;
@@ -157,9 +164,14 @@ export function createTrpgAudio(initialTheme = "harbor", buffers = new Map()) {
       if (enabled) {
         ensureContext(); syncLevel();
         await context.resume();
-        loadSamples();
-        if (!disposed && enabled) makeBed();
-      } else { cancelSamples(); stopBed(); if (context) await context.suspend(); }
+        if (disposed || !enabled) return false;
+        releaseMusic?.(); releaseMusic = undefined;
+        loadSamples(); makeBed();
+      } else {
+        releaseMusic ??= silenceBgm();
+        cancelSamples(); silence();
+        if (context) await context.suspend();
+      }
     } catch { enabled = false; stopBed(); }
     return enabled;
   }
@@ -260,16 +272,17 @@ export function createTrpgAudio(initialTheme = "harbor", buffers = new Map()) {
   return {
     get enabled() { return enabled; }, get available() { return !!Audio; }, setEnabled, play,
     setTheme(value) { theme = value; syncBgm(); makeBed(); },
-    silence() {
-      stopBed(); for (const n of voices) { try { n.stop(); } catch {} n.disconnect(); } voices.clear();
-    },
+    silence,
     snapshot: () => ({ enabled, theme, state: context?.state || "idle", disposed, voices: voices.size, ambience: bed.length,
       bgm: TRPG_THEME_BGM[theme] || null, samples: buffers.size }),
     destroy() {
       if (disposed) return;
-      disposed = true; enabled = false; cancelSamples(); stopBed();
-      if (bgmTheme !== null && currentBgm() === TRPG_THEME_BGM[bgmTheme]) playBgm(bgmBefore || null); // 入る前の曲へ戻す
-      for (const n of voices) { try { n.stop(); } catch {} n.disconnect(); } voices.clear();
+      disposed = true; enabled = false; cancelSamples(); silence();
+      if (bgmTheme !== null && currentBgm() === TRPG_THEME_BGM[bgmTheme]) {
+        if (releaseMusic) stopBgm(0); // 退席で消音を解いた瞬間に卓の曲が戻らないようにする
+        playBgm(bgmBefore || null);
+      }
+      releaseMusic?.();
       document.removeEventListener("visibilitychange", visibility);
       context?.close().catch(() => {});
     },

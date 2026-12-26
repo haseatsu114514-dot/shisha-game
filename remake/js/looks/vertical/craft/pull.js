@@ -11,7 +11,7 @@ import { renderPullLeaves } from "./pull-leaves.js";
 import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
 import { setAttr, setData, setFlag, setText } from "../../../core/dom-write.js";
-import { RUNAWAY_ALERT_MS } from "../../../craft/runaway-cells.js";
+import { RUNAWAY_ALERT_MS, runawayDesign } from "../../../craft/runaway-cells.js";
 import { PULL_DIAL_CELLS, pullRainbowGradient } from "../../../craft/art.js";
 
 import { meterHtml, portraitTools } from "./art.js";
@@ -109,7 +109,10 @@ export const pullView = {
   id: "pull", step: "pull", intro: true,
   match: panel => panel.craftStep?.id === "pull",
   tutorial: ({ lines, extras }) => [
-    ...lines.map(say => ({ target: "gauge", say })),
+    ...lines.map(say => ({
+      target: "gauge", say,
+      label: say.includes("暴走マス") && runawayDesign() === "a" ? "赤でも「！」のマスは避けろ" : "",
+    })),
     ...extras.map(line => ({ target: "gauge", ...line })),
   ],
   create({ cs } = {}) {
@@ -130,6 +133,7 @@ export const pullView = {
     }
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);
+    if (cs?.craftPortrait) cs.duelTools?.decorate(pic.querySelector(".vd-pull-player"), "pull");
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
     bands.firstElementChild?.setAttribute("viewBox", DIAL_BOX);
     const pointer = el("div.vtc-pull-pointer", { "aria-hidden": "true", html: DIAL_HAND });
@@ -371,7 +375,8 @@ export const pullView = {
           const ready = !care && canServe && (tone === "optimal" || tone === "platinum");
           setText(statusWord, step.word);
           setClass(statusTarget, "ready", ready);
-          setText(statusTarget, ready ? "提供できます" : remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`);
+          const finish = care ? "完了" : cs.mode === "home" ? "完成" : "提供";
+          setText(statusTarget, ready ? `${finish}できます` : remaining > 0 ? `あと${remaining}口で${finish}` : `残り ${Math.max(0, limit - completed)} 口`);
         }
         setData(statusWord, "tone", tone);
         setData(ctrl, "draw", draw);

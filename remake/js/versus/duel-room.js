@@ -51,12 +51,27 @@ export async function openRoom(action, body) {
   const seat = { code: state.code, token: state.token };
   try { sessionStorage.setItem(KEY, JSON.stringify(seat)); } catch { /* 保存不可 */ }
 
+  // 一時的な切断では開票後も再戦できる。席が無効になった時だけ結果画面に知らせる。
+  const endedSeat = new AbortController();
   let error = null, disposed = false, timer;
+  // 復帰直後は既読位置だけを更新。非表示中・通信断中の発言は再生しない。
+  let listener, seen = state.stamp?.seq ?? 0, interrupted = false;
+  let ignoredThrough = seen;
+  function interrupt() { interrupted = true; }
+  window.addEventListener("offline", interrupt);
+  document.addEventListener("visibilitychange", interrupt);
   let queue = Promise.resolve();
   function dispose() {
     disposed = true;
+    listener = null;
+    window.removeEventListener("offline", interrupt);
+    document.removeEventListener("visibilitychange", interrupt);
     clearTimeout(timer);
-    window.removeEventListener("online", poll);
+    window.removeEventListener("online", resume);
+  }
+  function resume() {
+    interrupt();
+    poll();
   }
   function poll() {
     send("state").catch(() => {}); // 一時的な切断なら鍵を保持して次回も試す。
@@ -68,9 +83,24 @@ export async function openRoom(action, body) {
     const pending = queue.catch(() => {}).then(async () => {
       if (disposed) throw new Error(error || "expired");
       try {
+        // 通信中の離席を応答で消さない。復帰後に始めた最初の取得で既読にする。
+        const resuming = interrupted || document.hidden || error;
+        interrupted = false;
+        const started = performance.now();
         const next = await request(kind, data);
         if (disposed) throw new Error("expired");
+        if (state.round !== next.round) seen = ignoredThrough = 0;
+        const stamp = next.stamp;
+        const fresh = stamp && stamp.seq > seen && !resuming && !interrupted && !document.hidden
+          && performance.now() - started < 2500 && next.round === state.round;
+        if (stamp) seen = stamp.seq;
         state = next;
+        if (fresh && listener) {
+          // 受信を切っていた間の連打を、次の一押しに足さない。
+          const count = Math.min(stamp.count, stamp.seq - ignoredThrough);
+          const receive = listener;
+          queueMicrotask(() => { if (!disposed && listener === receive) receive(stamp.id, count); });
+        } else if (!listener || resuming || interrupted || document.hidden) ignoredThrough = seen;
         error = null;
         return state;
       } catch (e) {
@@ -79,6 +109,7 @@ export async function openRoom(action, body) {
         if (ended(error)) {
           forget(seat);
           dispose();
+          endedSeat.abort(error);
         }
         throw e;
       } finally {
@@ -88,14 +119,29 @@ export async function openRoom(action, body) {
     queue = pending;
     return pending;
   }
-  window.addEventListener("online", poll);
+  window.addEventListener("online", resume);
   timer = setTimeout(poll, 1200);
   return {
     get state() { return state; },
+    ended: endedSeat.signal,
     get error() { return error; },
     send,
+    onStamp(fn) {
+      // ミュート解除の直前に届いた分も含めて既読にする。
+      if (fn && listener === null) resume();
+      listener = fn;
+      if (!fn) ignoredThrough = seen;
+    },
+    // 進行の送信列を待たせず、古いスナップショットも反映しない。
+    async stamp(id) {
+      if (disposed || error || navigator.onLine === false) return false;
+      const round = state.round;
+      const reply = await request("stamp", { ...seat, round, id });
+      return !disposed && reply.round === round && state.round === round && reply.sentStamp;
+    },
     step(step) { send("step", { step }).catch(() => {}); },
     close() {
+      if (endedSeat.signal.aborted) return;
       dispose();
       forget(seat);
       return request("leave", { ...seat, round: state.round }).catch(() => {});

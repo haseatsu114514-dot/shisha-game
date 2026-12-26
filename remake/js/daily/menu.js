@@ -35,7 +35,7 @@ import { shopClimate } from "./story-date.js";
 import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
-import { coalChipText } from "../core/coal-stock.js";
+import { coalChipText, homeCoalsReady, HOME_SHISHA_COALS } from "../core/coal-stock.js";
 import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, rigChoices, rigStageName, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
@@ -99,6 +99,7 @@ function menuDetails(selector, summary, seen, key, contents, initiallyOpen = fal
   summary.addEventListener("click", event => {
     event.preventDefault();
     section.open = !section.open;
+    if (vertical) SE.uiCursor?.();
     sync();
   });
   if (!vertical) section.addEventListener("toggle", () => {
@@ -395,6 +396,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
     };
 
     const openGear = async type => {
+      if (vertical) SE.uiDecide?.();
       const listPosition = rememberPosition();
       const list = sheet?.body;
       const host = vertical ? null : el("section.dm-card.dm-loadout-picker");
@@ -481,6 +483,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
             backButton("選択に戻る", showChoices, "setup-compare-close"),
           ]),
           el("p.dm-compare-key", { text: `晴れ・葉${bowlCapacity(cs, 12)}g・炭3個・8分　▲▼ 装備中比` }),
+          el("p.dm-compare-key", { text: "交換は「選択に戻る」→「装備」" }),
           el("ul.dm-compare-rows", rows),
           menuDetails("details.dm-compare-details",
             el("summary.dm-btn", { text: "機材ごとの詳細", dataset: { test: "menu-compare-details" } }),
@@ -872,7 +875,8 @@ function growthForecast(level, g, learned = false) {
   const review = reviews?.[0];
   const skill = skills[0] || review;
   if (!skill && !stats.length) return null;
-  const info = review ? `経験値＋${REVIEW_EXP}` : skill?.short || extras.map(extra => extra.short).join("・");
+  const info = review ? `経験値＋${REVIEW_EXP}` : skill?.short ||
+    [...stats.map(s => s.hint), ...extras.map(extra => extra.short)].join("。");
   const icon = !skill ? null : level === MAX_LEVEL ? "peak" : skill.id === "M-S1" ? "perk_dodge" : `skill_${skill.id}`;
   return el(icon ? "div.dm-forecast.dm-milestone" : "div.dm-forecast", [
     el("b.dm-at-level", { text: `Lv.${level}` }),
@@ -909,7 +913,7 @@ function levelStatus(seen) {
       "覚えた技は条件がそろうと自動で効きます。装備や発動の操作は要りません。",
       "Lv.50で25の技が揃います。その後は10レベルごとに新しい技を、最高のLv.99で奥義を覚えます。",
       "ミニゲームでも初めて条件を達成すると経験値が入ります。斧投げなら10投でAランク以上を狙ってみましょう。",
-      "ライバルの技は交流が★5になると覚えます。対戦の勝敗は問いません。"], "status"),
+      "交流の★は人間関係の♥と同じです。ライバルの技は交流が★5になると覚えます。対戦の勝敗は問いません。"], "status"),
     levelMeter(gauge, gauge.max ? "最高レベル" : `次のレベルまで 経験値 ${gauge.left}`),
     levelOutlook(gauge, g),
     stats.length ? group(`成長した能力　${stats.length}`, "perks", () => [
@@ -1068,7 +1072,7 @@ function peopleTab(choose, seen) {
           : heartRow(Array.from({ length: 5 }, (_, i) => i < lv ? 100 : 0), { className: "heart-row", bond: lover, label: lover ? "恋人（♥5）" : `好感度 ♥${lv}` }),
         el(`span.dm-chip.rel-${relation.kind}`, { text: relation.label }),
       ]),
-      state.contacts?.includes(id) ? el("span.dm-chip.lime", { text: "LIME" }) : el("span.dm-chip.blank", { "aria-hidden": "true" }),
+      state.contacts?.includes(id) ? el("span.dm-chip.lime", { text: "LIME交換済" }) : el("span.dm-chip.blank", { "aria-hidden": "true" }),
     ]);
     return el("div.dm-person-item", { role: "listitem" }, [row, detail]);
   });
@@ -1088,7 +1092,7 @@ function peopleTab(choose, seen) {
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
       state.chapter === 5 ? el("p", { text: "第5章で迎える節目でも、恋愛か友情かを選べる。前の章から持ち越した告白は、帰郷後の夜に。LIMEの「こちらから誘う」で、今日会える友達や恋人を確かめよう。" }) : null,
-      el("p", { text: "♥は親しさ。進み方は相手によって違う。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は、どちらの道でも♥5で受け取れる。" }),
+      el("p", { text: "♥は親しさ（好感度）。まずは街で相手を訪ねて、話を重ねよう。進み方は相手によって違う。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は、どちらの道でも♥5で受け取れる。" }),
       el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。交際後はデートやLIMEで絆がLv5まで深まる。" }),
     ]),
   ];
@@ -1143,7 +1147,7 @@ function equipmentContents(openGear, seen) {
   const slot = (type, item) => el(`button.dm-btn.dm-equip-slot${type === "charcoal" ? ".dm-equip-coal" : ""}`, {
     type: "button", dataset: { test: `menu-slot-${type}` }, onclick: () => openGear(type),
   }, [
-    el("small.dm-equip-kind", { text: EQUIPMENT_SLOTS[type] || "炭" }),
+    el("small.dm-equip-kind", { text: type === "hms" ? "ヒーマネ（熱管理器）" : EQUIPMENT_SLOTS[type] || "炭" }),
     item ? equipmentProductArt(item.id, 48) : null,
     item && type !== "charcoal" ? el("b.dm-equip-model", [
       item.name.slice(0, -3), el("span.dm-model-end", { text: item.name.slice(-3) }),
@@ -1170,8 +1174,9 @@ function equipmentContents(openGear, seen) {
     ]);
   return [
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
-    pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}` }) : null,
+    pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}　${pair.hint}` }) : null,
     slot("charcoal", charcoal),
+    hasRig && !homeCoalsReady(state) ? el("p.dm-note", { text: `家では同じ炭が${HOME_SHISHA_COALS}個必要。炭を替えるか、Dr.fookahで買い足そう。` }) : null,
     rig ? el("button.dm-btn.dm-equip-slot.dm-equip-rig", {
       type: "button", disabled: !hasRig, dataset: { test: "menu-slot-rig" }, onclick: () => openGear("rig"),
     }, [
@@ -1205,7 +1210,7 @@ function recipeBook(seen, openRecipe, card) {
     card("オリジナルレシピ", [own.length ? el("div.dm-recipe-list", own.map(row))
       : el("p.dm-empty", { text: "家で組んだ一台に名前をつけると、ここに載る。" })], "menu-own-recipes"),
     card("サンプルレシピ", [
-      el("p.dm-note", { text: "葉を手に入れると、その葉の5つが載る。使わなくても、評価は変わらない。" }),
+      el("p.dm-note", { text: "葉を手に入れると、その葉の5つが載る。数字は葉を混ぜる割合の目安。使わなくても、評価は変わらない。" }),
       ...groups.map(({ leaf, recipes }) => menuDetails("details.dm-leaf-samples",
         el("summary.dm-btn", { text: recipeLeafName(leaf), dataset: { test: `sample-leaf-${leaf}` } }),
         seen, `samples-${leaf}`, () => [el("div.dm-recipe-list", recipes.map(row))])),
@@ -1278,7 +1283,11 @@ function consumableList(stock, active, open, seen) {
         onclick: event => open(item, event.currentTarget) }),
     ]);
   };
-  return [el("div.dm-stock", [items.some(item => item.recovery) ? consumableHealth() : null, ...items.map(row)])];
+  return [
+    // 案内も、行と同じく在庫が尽きるまでではなくタブを移るまで残す（連打中に行の位置を動かさない）。
+    el("p.dm-note", { text: "使いたい品を押すと、効果を確認してから使えるよ。" }),
+    el("div.dm-stock", [items.some(item => item.recovery) ? consumableHealth() : null, ...items.map(row)]),
+  ];
 }
 
 function consumableDetail(item, finish) {

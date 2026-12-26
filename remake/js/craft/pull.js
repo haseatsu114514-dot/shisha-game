@@ -214,7 +214,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const context=craftContext(cs);
   // 吸い出しを終える操作は、練習・チュートリアルでも「提供する」（2026-11-12 オーナー）。
   // 吸い切りの案内文も必ずこの実ラベルを指すよう、ボタンと同じ値から文言を作る。
-  const serveBtnLabel = mode.serveLabel;
+  const homePull = cs.mode === "home" && mode.store === "pull";
+  const serveBtnLabel = homePull ? "仕上げる" : mode.serveLabel;
+  const finishSay = homePull ? `「${serveBtnLabel}」で終えろ。一番だ` : RAINBOW_FINISH_SAY;
   // 葉が傷むと適温帯が細くなるので、ダメージのたびに bands/ideal を取り直す。中心は動かないので一度だけ。
   let bands = temperatureBands(cs), ideal = bands.ideal;
   const center = bands.center;
@@ -270,7 +272,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const panel = stepPanel(mode.store, mode.title, tutorial
     ? mode.drift ? "焼き足す炭の個数を選ぼう。そのあと、吸って確かめるか、このまま戻すかを決める"
     : "中央のキープは左寄りで微減、右寄りで微増。右の上げ吸いは温度を上げ、左の下げ吸いは温度を下げる。雨の日は上げ吸いを増やそう。吸い終わってから次の針を止める"
-    : attackNote + mode.hint);
+    : attackNote + (homePull ? mode.hint.replace(RAINBOW_FINISH_SAY, finishSay) : mode.hint));
   const direct = panel.directCraft;
   // スマホは「技」の札だけを出す。文はここで読む（PHN18・css/craft-phone.css。PC は今までどおり画面に出る）
   if (direct && effectVisible("technique")) panel.addGuideExtra?.([{ label: "技", text: "技術でゲージがゆっくり" }]);
@@ -901,7 +903,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       }
     }
     const inRainbow = !!(rainbow && isRainbowTemperature(T, bands));
-    step.rainbowTip = inRainbow && pulls >= mode.min ? (mode.drift ? `「${serveBtnLabel}」で戻そう` : RAINBOW_FINISH_SAY) : inRainbow ? "虹をキープ" : rainbow ? "虹を狙え" : platinumStops.length ? "虹まであと少し" : "";
+    step.rainbowTip = inRainbow && pulls >= mode.min ? (mode.drift ? `「${serveBtnLabel}」で戻そう` : finishSay) : inRainbow ? "虹をキープ" : rainbow ? "虹を狙え" : platinumStops.length ? "虹まであと少し" : "";
     if (!direct) setData(dial, "rainbowTip", step.rainbowTip);
   }
   function predictPullTemperature(at, heat, deep, from = T, target = rainbowStop, targetBands = guidanceBands ?? bands) {
@@ -1149,7 +1151,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const atIdeal = isIdealTemperature(T, bands);
       let advice = "";
       if (tutorial && pulls >= MAX_PULLS) advice = `吸うのはここまでだ。「${serveBtnLabel}」で次へ進もう`;
-      else if (pullLesson && isRainbowTemperature(T, bands) && pulls >= mode.min) advice = RAINBOW_FINISH_SAY;
+      else if (pullLesson && isRainbowTemperature(T, bands) && pulls >= mode.min) advice = finishSay;
       else if (pullLesson && pulls === mode.min) {
         advice = atIdeal ? `いい温度だ。「${serveBtnLabel}」を押せ` : `${mode.min}口吸ったぞ。温度を見て「${serveBtnLabel}」か、もう一口だ`;
         step.lessonAdvice = advice;
@@ -1256,7 +1258,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const picked = new Promise(resolve => { pick = resolve; });
     const care = panel.craftStep = {
       id: "care", thermometer, phase: "coals", forecasts,
-      who, face, message: words, ask: "炭を何個替える？",
+      who, face, message: words, ask: cs.mode === "home" || cs.staffPractice || cs.practiceKind === "rival_battle" ? "調整は2回。交換用の炭は手持ちから減らないぞ" : "炭を何個替える？",
       select(n) {
         if (care.locked) return;
         care.selected = n;

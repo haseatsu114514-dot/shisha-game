@@ -14,15 +14,15 @@ import { basicsExperienced } from "./practice-history.js";
 export async function runSteamTimer(cs) {
   const panel = stepPanel("steam", "蒸らし", "分・秒ボタンか下の時間で蒸らし時間を設定し、スタートで開始する", { brief: "", lessonStep: "timer" });
   // スマホで画面から外した補足の2文は「?」で読む（PHN）
-  const note = "雑念回避は、選んだ蒸らし時間をその長さに縮めて遊びます。蒸らし後の温度は、気温や炭の状態で目安から前後します。";
+  const canShorten = cs.mode !== "tutorial" && basicsExperienced();
+  const note = (canShorten ? "雑念回避だけ短くしても、蒸らし時間・温度・採点は変わりません。" : "蒸らし時間はゲーム内の時間。待つ間は雑念の弾を避けます。")
+    + "蒸らし後の温度は、気温や炭の状態で目安から前後します。";
   if (panel.directCraft) panel.addGuideExtra([note]);
   else panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p")?.after?.(el("div.bench-guide-extra.bench-guide-phone", [el("p", { text: note })]));
   let seconds = normalizeSteamSeconds(cs.steamSeconds ?? 0);
   const canZero = cs.mode !== "tutorial" && state.growth?.legacyZeroSteam === true;
   const steveTimer = cs.mode !== "tutorial" && growthLesson(state, "M-S5");
   const minimumSeconds = cs.mode === "tutorial" ? 180 : canZero ? 0 : 10;
-  // B08: 制作と提供を一度終えた既習プレイヤーだけ、繰り返す雑念回避を任意で短くできる。初回・チュートリアルは従来どおり。
-  const canShorten = cs.mode !== "tutorial" && basicsExperienced();
   const thermometer = panel.directCraft ? null : buildSteamTemperature(cs);
   const forecast = buildSteamForecast(cs, thermometer, { canZero });
   const presets = steamPresets(cs);
@@ -64,7 +64,7 @@ export async function runSteamTimer(cs) {
         ? [steveHint ? steveHint + "。" : `雑念回避は約${Math.ceil(effective)}秒に短縮。`, "蒸らし時間・温度・採点はそのままです。"]
         : [`雑念回避は約${Math.ceil(effective)}秒。`, "選んだ蒸らし時間をこの長さに縮めて遊びます。"];
     const full = seconds >= MAX_STEAM_SECONDS;
-    Object.assign(step, { seconds, shortened, steveHint, main, more, forecast: forecast.update(seconds),
+    Object.assign(step, { seconds, shortened, dodgeSeconds: Math.ceil(effective), steveHint, main, more, forecast: forecast.update(seconds),
       disabled: { min: full, sec: full, start: seconds < minimumSeconds, reset: false } });
     render?.();
   }

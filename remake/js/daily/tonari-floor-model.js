@@ -130,6 +130,17 @@ export function floorMixTicks(s, id, r = rulesOf(s)) {
   return Math.max(1, base + (s.climate?.prepSeconds ?? 0) * 1000 / FLOOR_TICK_MS);
 }
 
+/** 冬に仕込みが長くなる日だけ、初回の◎・○でシーシャ代に上乗せする額。 */
+export const floorWinterBonus = (s) => s.climate?.season === "winter" && s.climate.prepSeconds > 0 ? 100 : 0;
+
+/** 店とお客さんで決まる好み。変わった客は、入れ替わる前の客の種類を引き継がない。 */
+export function floorMixPreference(rules, guest) {
+  const pref = rules.mixPreference;
+  if (!pref || guest?.wantRich) return null;
+  if (!pref.guests) return pref;
+  return !guestProfile(guest) && pref.guests.includes(guest?.charId ?? guest?.kind ?? guest?.id) ? pref : null;
+}
+
 /**
  * 一台を、客の気分に当てた時の評価。mood＝提供した時の満足（0〜100）、rating＝合い方（best ◎ / good ○ / fair △ / none ×）、
  * grade＝手応え（best / good / fair / off）。第3引数は "plain"/"keen" または客オブジェクト（wantRich 対応）。
@@ -141,11 +152,13 @@ export function evaluateMix(id, order, rankOrGuest = "plain", rules = null, intr
   const rank = typeof rankOrGuest === "string" ? rankOrGuest : rankOrGuest?.rank || "plain";
   const wantRich = typeof rankOrGuest === "object" && !!rankOrGuest?.wantRich;
   const flavorCount = MIXES[id].flavors.length;
-  // 3種のミックスは、仕込みが長い（約8秒。2種は6.5秒、1種は4.5秒）ぶん、合った時（◎・○）の満足が少し高い（TFL47）。
-  // ドバイのVIP・語らい組（wantRich）は3種が合うとさらに加点、単品だと減点。
-  const rich = flavorCount >= 3 && rating !== "none" && rating !== "fair" ? r.richMood + (wantRich ? r.richWantBonus : 0) : 0;
+  // ◎・○なら好みの種類数で加点。地域の好みがある時は通常の3種加点に代わる。
+  const pref = floorMixPreference(r, rankOrGuest);
+  const fits = rating === "best" || rating === "good";
+  const rich = flavorCount >= 3 ? r.richMood + (wantRich ? r.richWantBonus : 0) : 0;
+  const mixMood = pref ? (pref.sizes.includes(flavorCount) ? pref.mood : 0) : rich;
   const thinCut = wantRich && flavorCount === 1 ? r.richSingleCut : 0;
-  return { mood: clamp(r.rateMood[rating] + rich - thinCut - (rank === "keen" ? r.keenCut[rating] : 0)), rating, grade: RATE_GRADE[rating] };
+  return { mood: clamp(r.rateMood[rating] + (fits ? mixMood : 0) - thinCut - (rank === "keen" ? r.keenCut[rating] : 0)), rating, grade: RATE_GRADE[rating] };
 }
 
 /** 満足（居心地）の段。 */
@@ -607,8 +620,12 @@ function serve(s, table) {
   }
   if (wants.length > 1) wants.sort((a, b) => a.at - b.at);
   table.wants = refill ? [] : wants; // おかわりの一台は短いので、雑談・吸い方・水の頼みは初回だけ
-  if (!refill) earn(s, table, "shisha", v.price.shisha);
-  else if (table.extra < guest.drinksMax && roll(s) < 0.5) addDrink(s, table, "extend");
+  // 注文を取った時点ではなく、実際に提供した一台の評価で決める。おかわりはトップ替えの料金のみ。
+  const winterBonus = !refill && (result.rating === "best" || result.rating === "good") ? floorWinterBonus(s) : 0;
+  if (!refill) {
+    earn(s, table, "shisha", v.price.shisha + winterBonus);
+    if (winterBonus) table.bill.winterBonus = winterBonus; // 精算用の内訳。合計には二重に足さない
+  } else if (table.extra < guest.drinksMax && roll(s) < 0.5) addDrink(s, table, "extend");
   s.counts[result.grade] += 1;
   // 推しの一台を出されると、合い方が◎か○なら、その人の喜ぶ一言（lines.fav）になる（#5048）
   const fav = floorFavorite(guest.charId ?? guest.extraId, table.mix, guest.order);
@@ -620,6 +637,7 @@ function serve(s, table) {
   else if (result.grade === "good") gain(s, FEVER.good);
   else if (result.grade === "fair") gain(s, FEVER.fair);
   note(s, { type: "serve", tableId: table.id, guestId: guest.id, grade: result.grade, rating: result.rating, line: table.line, mood: result.mood, late, streak: s.streak, refill,
+    ...(winterBonus ? { winterBonus } : {}),
     ...(introduced ? { deliciousLie: true, originalRating } : {}), ...(fav ? { fav: true } : {}) });
   if (s.floorPerks?.feverEncore && !s.feverEncore && s.streak === 3) {
     if (s.feverLeft > 0) extendFever(s);
@@ -1084,6 +1102,7 @@ export function floorResult(s, allowances = 0) {
   return {
     venue: v.id, night: s.night, title: s.title, sales: s.sales, visitor: s.visitor,
     items: { charge: sum("charge"), shisha: sum("shisha"), drink: sum("drink"), top: sum("top") },
+    winterBonus: sum("winterBonus"),
     fans: s.fans, score, rank: rank.id, stamp: rank.stamp, comment: rank.line,
     // 歩合の上乗せ（売り上手。SBD157）は営業を開いた時の盤で決める。本編の入金も同じ値を使う
     commissionBonus: s.floorPerks?.commission || 0,

@@ -576,3 +576,173 @@ body .vt-autosave:not(:empty)::after {
 .mo-portrait.tr-dawn .date-sky:has(.sky-date):has(small) { font-size: 30px; }
 .mo-portrait .date-sky .sky-date { font-weight: 700; margin-right: .15em; }
 .mo-portrait .date-sky:has(.sky-date) small { padding-left: .6em; letter-spacing: 0; }
+
+/* 手帳。写真と小箱は英字と戻る札の間だけに並べる。 */
+.vt-shell[data-sheet="menu"][data-notebook="items"] .vt-where::before { font-size: calc(2.6 * var(--u)); }
+.vt-shell[data-sheet="menu"] .vt-index-art:has(> img, > .shop-product-art) {
+  width: 20%;
+  &:has(> :nth-child(4)) > img { width: 34%; }
+}
+.vt-shell[data-sheet="menu"][data-notebook] {
+  & .vt-a { font-size: max(12px, calc(1.4 * var(--u))); }
+  & :is(.vt-a, .vt-chip:not([data-id="tab-reel"])):enabled:active { filter: brightness(.88); }
+  & :is(.vt-a, .vt-chip:not([data-id="tab-reel"])):focus-visible { outline: 2px solid var(--highlight); outline-offset: -2px; }
+}
+
+/* 折り畳みの件数や名札は親の見出しの字間を持ち込まない。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane {
+  font-weight: 700; letter-spacing: 0;
+  & :is(.s-dm-group-count, .s-dm-chip, .s-dm-chip.s-lime, .s-dm-in-use, .vt-loadout-position, .vt-loadout-tag) {
+    letter-spacing: 0; font-weight: 700;
+  }
+  & .rs-btn.s-dm-help:not([disabled]) { width: 20px; height: 20px; font-size: 13px; }
+  & .s-dm-leave > .rs-btn.s-dm-sys {
+    padding-inline: var(--u); font-weight: 700; color: var(--violet);
+    border: 1px solid var(--hairline); background: var(--paper); box-shadow: 2px 3px var(--hairline);
+  }
+  & .s-dm-desk + .rs-btn.s-dm-sys { padding-inline: 4px; }
+  & .rs-btn:enabled:active { filter: brightness(.92); box-shadow: none; }
+  & .s-dm-person .s-dm-name { font-size: max(15px, calc(1.6 * var(--u))); font-weight: 800; }
+  & :is(.s-dm-chip, .s-dm-in-use, .s-recipe-kind-tag) { font-size: max(12px, calc(1.2 * var(--u))); }
+  & .rs-btn.s-dm-person:not([disabled])::after { border-color: var(--violet); border-width: 0 2px 2px 0; }
+  & .rs-btn.s-dm-person:enabled[aria-expanded="true"] {
+    border-color: var(--violet); background: var(--wash); box-shadow: inset 4px 0 var(--violet), 2px 3px var(--hairline);
+  }
+  & .s-dm-system > .rs-btn:enabled:not([data-test="sheet-menu-reel"]) {
+    font-size: max(14px, calc(1.6 * var(--u))); letter-spacing: .02em;
+    color: var(--violet); box-shadow: 2px 3px var(--hairline);
+  }
+  & :is(.s-dm-level-left, .s-dm-reward-info > :nth-child(2), .s-dm-compare-key) {
+    font-size: max(13px, .9em); color: var(--r-dim); font-weight: 700;
+  }
+
+  /* 現在と候補の数値を同じ列で照合できるよう、指標と値の濃さを分ける。 */
+  & :is(.s-dm-compare-heading, .s-dm-compare-item) { font-weight: 800; font-size: max(15px, calc(1.6 * var(--u))); }
+  & .s-dm-compare-stat > :nth-child(2) { font-weight: 900; font-size: max(14px, 1em); color: var(--plum); }
+  & .s-dm-compare-arrow { font-size: max(12px, .8em); }
+  & .s-dm-compare-details > .rs-btn { scroll-margin-top: 60px; }
+  & :is(.vt-my-shisha, .vt-my-shisha-open, .vt-loadout, .dm-recipe-search) { font-weight: 700; }
+  & .vt-my-shisha-open:enabled:active { filter: brightness(.92); }
+  & .vt-my-shisha :is(.vt-ms-head, .vt-ms-gallery) { background: var(--vt-band); }
+  & .vt-my-shisha :is(.vt-ms-detail > div, .vt-ms-editor, .vt-ms-editor input[type="text"], .vt-ms-editor button) {
+    border-radius: 2px; font-weight: 700;
+  }
+  & .vt-ms-editor button:last-child { background: var(--highlight); box-shadow: inset 0 -4px var(--ember); }
+  & .s-dm-grams { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--violet); }
+
+  /* レシピの本文も手帳の見出し帯と紙片に。配合の比率は材料名と分けて読む。 */
+  & .s-dm-recipe { gap: calc(1.4 * var(--u)); }
+  & .rs-btn.s-dm-recipe-row > .s-dm-recipe-ratio:last-child { letter-spacing: 0; font-weight: 700; }
+  & .s-recipe-detail { gap: 0; }
+  & .s-recipe-detail > .rs-h4 {
+    padding: .5em 1em; color: var(--paper); background: var(--menu-ink);
+    font: 800 max(16px, calc(1.8 * var(--u)))/1.5 var(--gothic);
+    & .s-recipe-kind-tag { color: var(--plum); background: var(--paper); border-color: var(--paper); vertical-align: 2px; }
+  }
+  & .s-recipe-detail-text {
+    padding: calc(1.4 * var(--u)); gap: var(--u); line-height: 1.6;
+    border: 1px solid var(--hairline); background: var(--paper); box-shadow: 2px 3px var(--hairline);
+    & > :nth-child(2) {
+      border-left: 4px solid var(--violet); padding: .5em .65em; background: var(--wash);
+      font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    & .s-st-note { color: var(--r-dim); font-size: max(13px, .93em); }
+  }
+  & .rs-btn.s-dm-back:enabled { color: var(--violet); border-color: var(--violet); font-weight: 700; }
+}
+
+/* 小さい画面の分類一覧は保存まで、自分のレシピは編集操作までを優先する。 */
+@media (max-height: 640px) {
+  .vt-shell[data-sheet="menu"][data-notebook="items"] .rs-body:has(.s-dm-items):not(:has(.s-dm-item-group > [aria-expanded="true"])) {
+    gap: 6px; padding-block: var(--u);
+    & .s-dm-item-group > .rs-btn.s-dm-btn { padding-block: 5px; }
+  }
+  .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-recipe:has(.s-dm-own-actions) {
+    gap: 6px;
+    & .s-recipe-detail-text { gap: 4px; padding-block: 6px; }
+    & .s-recipe-detail-text > :nth-child(2) { padding-block: 4px; }
+    & .s-dm-note { padding-block: 6px; }
+    & .s-dm-own-actions { margin-top: 0; }
+  }
+}
+
+/* レシピ帳からの名前変更だけ。入力時の高さと初めて名付ける画面には触れない。 */
+.vt-shell[data-sheet="modal"]:has([data-test="own-rename-name"]) {
+  & .vt-hud { background: var(--vt-band); }
+  & .vt-sheet-host {
+    --r-text: var(--vt-plum); --r-ink: var(--vt-plum); --r-deep: #efe7ff; --r-line: #d4c3ea;
+    border: 2px solid var(--vt-plum); border-radius: 2px; background: var(--vt-page);
+    box-shadow: 2px 3px var(--vt-plum); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  & .vt-sheet-pane {
+    font-size: max(14px, calc(1.5 * var(--u))); font-weight: 700; letter-spacing: 0;
+    & .rs-head { display: none; }
+    & .rs-body { padding: calc(1.6 * var(--u)); }
+    & .own-name { border: 2px solid var(--vt-violet); border-radius: 2px; background: var(--vt-paper); }
+    & .own-name-note { font-weight: 700; font-size: 13px; color: #584379; opacity: 1; }
+    & .rs-foot { gap: var(--u); padding: var(--u); }
+    & .rs-foot .rs-btn {
+      min-height: 44px; color: var(--vt-plum); background: var(--vt-paper); border: 1px solid var(--vt-plum);
+      box-shadow: 2px 3px var(--r-line); border-radius: 2px; font-weight: 800;
+      &.s-primary { background: var(--vt-gold); box-shadow: inset 0 -4px var(--vt-amber); }
+      &:enabled:active { filter: brightness(.9); box-shadow: none; }
+    }
+    & :is(.rs-btn, input):focus-visible { outline: 2px solid var(--vt-violet); outline-offset: 2px; }
+  }
+}
+
+/* 盤の補足も本編内だけに限定。絵は手順ごとに一つ、番号はその右下に置く。 */
+.vt-shell[data-scene="board"] .eb-board.eb-main {
+  & :is(.eb-level, .eb-next, .eb-overview, .eb-caption, .vb-effect) { font-weight: 700; }
+  & .tools button { min-height: 36px; }
+  & :is(.vb-perk small, .vb-sum-label, .vb-para.dim) {
+    color: var(--cream); font-size: max(12px, calc(1.25 * var(--u))); font-weight: 700; letter-spacing: 0;
+  }
+  & .vb-sum-head b { font-weight: 700; }
+  & .vb-btn { min-height: 44px; }
+}
+.vt-shell[data-scene="board"] .vt-board-modal:has(.s-gh) {
+  border-radius: 2px; border: 1px solid var(--r-gold); background: var(--vt-plum);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  & .vt-sheet-pane {
+    font-size: max(14px, calc(1.5 * var(--u))); line-height: 1.5; letter-spacing: 0; font-weight: 700;
+    & .rs-head { padding: 6px var(--u); border-color: var(--r-gold); }
+    & .rs-head .rs-h { font-size: 18px; line-height: 1.4; }
+    & .rs-body { padding: var(--u); }
+    & .rs-btn { text-align: center; align-items: center; justify-content: center; border-radius: 2px; min-height: 36px; }
+    & .rs-foot .rs-btn { min-height: 44px; }
+    & .rs-btn:enabled:active { filter: brightness(.9); }
+    & .s-gh-dots { display: grid; grid-template-columns: 1fr 1.22fr 1.22fr 1fr; gap: 4px; }
+    & .rs-btn.s-gh-dot {
+      min-width: 0; padding: 4px 2px; font-size: max(12px, calc(1.35 * var(--u))); font-weight: 700;
+      &[aria-selected="true"] { background: var(--r-gold); color: var(--vt-plum); box-shadow: inset 0 -4px var(--vt-amber); }
+    }
+    & .s-gh-head { display: grid; grid-template-columns: 1fr auto; padding-block: 4px; }
+    & .s-gh-nav .rs-btn { min-width: 52px; }
+    & :is(.s-gh-title, .s-gh-sub, .s-gh-perk-col .rs-h4) { font-size: 16px; line-height: 1.5; }
+    & :is(.s-gh-list, .s-gh-gains, .s-gh-perks) { flex-direction: column; align-items: stretch; }
+    & :is(.s-gh-flow, .s-gh-list, .s-gh-perks, .s-gh-gains) > * {
+      flex-wrap: nowrap; gap: var(--u); padding-block: 6px; border-top: 1px solid var(--r-line);
+    }
+    & .s-gh-step { position: relative; flex: none; width: calc(4.4 * var(--u)); }
+    & .s-gh-step-no {
+      position: absolute; bottom: -2px; right: -2px; display: grid; place-items: center;
+      width: 18px; height: 18px; font-size: 12px; font-weight: 700; background: var(--r-gold); color: var(--vt-plum); border-radius: 50%;
+    }
+    & .s-gh-art:empty { display: none; }
+    & .s-gh-art:not(:empty) { flex: none; min-width: 32px; justify-content: center; padding: 4px; background: var(--r-deep); color: var(--r-gold); }
+    & :is(.s-gh-flow > * > :last-child, .s-gh-text) { min-width: 0; }
+    & :is(.s-gh-flow > * > :last-child, .s-gh-text) > :first-child { color: var(--r-gold); font-weight: 800; }
+    & .s-gh-gain { justify-content: space-between; }
+    & .s-gh-gain-fires { flex: none; color: var(--r-gold); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-shell[data-sheet="menu"] .vt-loadout button:enabled:active { scale: none; filter: brightness(.9); }
+  .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn:enabled:active,
+  .vt-shell[data-scene="board"] .vt-board-modal .vt-sheet-pane .rs-btn:enabled:active,
+  .vt-shell[data-sheet="modal"]:has([data-test="own-rename-name"]) .vt-sheet-pane .rs-btn:enabled:active {
+    transform: none;
+  }
+}

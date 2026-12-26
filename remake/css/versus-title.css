@@ -517,24 +517,21 @@
     & > span:nth-child(5)::after { background-position: center 30%; }
     & > span:nth-child(6) { --shot: url("../img/ui/versus/kits.webp"); --when: 10.4s; }
     & i {
-      /* 頭の高さと中心をそろえる。--x・--y・--h は vn/intro-graphic.js の HEADS と同じ実測値。 */
+      /* 選択札と同じ立ち絵と顔位置を使用（versus.css）。 */
       --w: calc(2700cqw / var(--h));
       background: var(--face) calc(28cqw - var(--w) * var(--x) / 100) calc(16.5cqh - var(--w) * var(--y) / 100) / var(--w) auto no-repeat,
         var(--wall) center / cover;
       animation-name: sv-guest;
     }
     & i:first-of-type {
-      --face: url("../img/ui/character_intros/graphic/minto-vertical.webp"); --x: 51.5; --y: 31.5; --h: 41.5;
       --wall: url("../img/ui/versus/wall-minto.webp");
       --when: 2.2s;
     }
     & i:nth-of-type(2) {
-      --face: url("../img/ui/character_intros/graphic/naru.webp"); --x: 47; --y: 19; --h: 30;
       --wall: url("../img/ui/versus/wall-naru.webp");
       --when: 7.7s;
     }
     & i:last-of-type {
-      --face: url("../img/ui/character_intros/graphic/adam.webp"); --x: 49; --y: 20.8; --h: 30.5;
       --wall: url("../img/ui/character_intros/graphic/bg_adam.webp");
       animation-name: sv-last-guest;
       --when: 13.2s;

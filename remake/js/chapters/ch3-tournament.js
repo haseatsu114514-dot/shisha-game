@@ -487,7 +487,7 @@ async function drive(owner) {
     else if (p.stage === "craft") {
       owner.cs ||= clone(p.craft);
       const cs = owner.cs;
-      playBgm("bgm_tournament_craft");
+      playBgm("bgm_tournament_craft", { continueCraft: true });
       // 投票の後、調整に入る合間の掛け合い（#1290）。見た目は commentary と同じ経路で一度だけ。
       // 作り始める直前（開始前）と吸い出しの前（審査員への提供開始）の掛け合い（#3060）。
       const interlude = p.step === 0 ? "prestart" : p.step === 8 ? "serve" : p.step === 9 ? "interlude1" : p.step === 10 ? "interlude2" : null;

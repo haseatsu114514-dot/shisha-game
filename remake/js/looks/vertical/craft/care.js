@@ -16,7 +16,11 @@ export const careView = {
   id: "care", step: "care", intro: true,
   match: panel => panel.craftStep?.id === "care",
   tutorial: ({ lines, extras }) => [...lines.map(say => ({ say })), ...extras]
-    .map(line => ({ target: THERMO_LINE.test(line.say) ? "thermo" : "ctrl", ...line })),
+    .map(line => ({
+      target: THERMO_LINE.test(line.say) ? "thermo" : "ctrl",
+      ...line,
+      label: line.say.includes("炭を選ぶ間") ? "下の炭をタップで交換。もう一度押すと取り消せる" : line.label,
+    })),
   create() {
     const time = el("b.vtc-care-time", { hidden: true, dataset: { test: "vt-care-time" } });
     const forecast = el("span.sr-only", { role: "status" });
@@ -64,7 +68,7 @@ export const careView = {
         if (care.steadyFire && !care.supplied) return "火の番で熱が長持ちするぞ";
         if (phase !== "coals") return care.supplied ? `足りない${care.supplied}個は支給の炭だ` : care.fireKeeper ? "焼けのいい炭を選んだな" : "熱が戻るのを待て";
         if (!selected) return !moved ? care.ask : care.lid.on ? "蓋をつけると、炭1個分ほど上がる" : "蓋がないと、炭1個分ほど下がる";
-        return hurts(selected) ? "葉を守るなら数を減らせ" : nextHurts() ? "あと1個替えると葉が傷むぞ" : "金の印が交換後の温度だ";
+        return hurts(selected) ? "下の灰色の炭を押して数を減らせ" : nextHurts() ? "あと1個替えると葉が傷むぞ" : "金の印が交換後の温度だ";
       },
       thermo: () => care?.thermometer,
       sync(livePanel, bench) {

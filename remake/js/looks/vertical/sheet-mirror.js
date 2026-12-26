@@ -463,6 +463,7 @@ export function createSheetMirror(shell) {
       head: [part("div", "blk", "rs-blk rs-col", "会話ログ"), close],
       rows: model.rows.map((row) => {
         const node = part("div", "blk", "rs-blk rs-col s-log-row");
+        if (row.name === "▶") node.classList.add("s-log-reply");
         node.append(...[
           row.name ? part("div", "blk", "rs-blk rs-col s-log-speaker", row.name) : null,
           part("span", "inl", "rs-inl", row.text),
@@ -566,7 +567,16 @@ export function createSheetMirror(shell) {
           const node = part("input", "range", "rs-range", { type: "range", ...sheetTest(range.test), min: range.min, max: range.max, step: range.step, "aria-label": item.name || item.label,
             oninput: (event) => { range.set(Number(event.target.value)); version++; pressing = false; fill(); } });
           // 溝のうち、つまみまでを塗る長さ（0〜1）
-          const fill = () => node.style.setProperty("--at", String((node.value - range.min) / (range.max - range.min)));
+          const fill = () => {
+            const at = (node.value - range.min) / (range.max - range.min);
+            node.style.setProperty("--at", String(at));
+            const value = `${Math.round(at * 100)}%`;
+            const row = node.parentElement;
+            if (row && row.dataset.volume !== value) {
+              row.dataset.volume = value;
+              node.setAttribute("aria-valuetext", value);
+            }
+          };
           refresh.push(() => { const value = String(range.value()); if (document.activeElement !== node && node.value !== value) node.value = value; fill(); });
           return node;
         }
