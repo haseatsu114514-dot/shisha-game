@@ -596,7 +596,7 @@ for (const [raw, want] of [[-2, 0], ["5", 0], [2.5, 0], [500, 500], [1200, 1200]
   assert.deepEqual(growth.claimPlayRewards(g2, { chapter: 5, flags: {}, kuji: { g1000: emptied() } }), [], "別の店でも2回目は付けない");
   assert.equal(g2.xp, 60);
 }
-// 限定の台・限定台くじ・くじ券を参照してよいファイルは、くじと保存・周回の仕組みだけ。
+// 限定の台・限定台くじ・くじ券の参照は、くじや保存・周回、券の配布元など下記のファイルに限る。
 // 心得の盤（growth-board-data.js）・大会・エンディング・進行・実績は参照しない。
 const walk = (dir, out = []) => {
   for (const e of fs.readdirSync(new URL(dir, root), { withFileTypes: true })) {
@@ -613,12 +613,15 @@ const RULES = [
   // scene-art.js は自室に置く絵の対応（#3418。置く台の見た目だけで、性能・入手の判定は無い）
   [new RegExp(`\\b(${[...onlyIds, "g20000"].join("|")})\\b`), ["data/equipment.json", "data/kuji.json", "remake/js/core/rules.js", "remake/js/daily/shop-equipment-art.js", "remake/js/core/scene-art.js"]],
   [/\b(KUJI_LIMITED_GRADES|KUJI_ONLY_EQUIPMENT)\b/, ["remake/js/core/rules.js", "remake/js/core/carry.js", "remake/js/core/cycle-start.js", "remake/js/core/growth.js", "remake/js/core/growth-board-data.js"]],
-  // くじ券を渡してよい所: アワードの報酬（core/award-rewards.js）・Dr.fookah の買い物のサービス（daily/shop.js・GCH27）・
+  // くじ券を渡してよい所: アワードの報酬（core/award-rewards.js）・侠煙堂の合言葉（core/gift-code.js）・
+  // Dr.fookah の買い物のサービス（daily/shop.js・GCH27）・
   // 第5章の出張シーシャの依頼（DLV・chapters/ch5-catering.js）と各地の店めぐり帳（MGR・chapters/ch5-shop-stamps.js）。
   // どれも火種は動かさない
   // dev/debug-kuji.js はデバッグ試遊の使い捨て state への付与と表示だけ（保存されず、本編の付与経路ではない）
-  [/\b(kujiTickets|grantKujiTickets|spendKujiTickets?|KUJI_TICKET_MAX)\b|kuji-tickets\.js/, ["remake/js/core/rules.js", "remake/js/core/state.js", "remake/js/core/carry.js", "remake/js/core/cycle-start.js", "remake/js/daily/kuji-tickets.js", "remake/js/daily/kuji.js",
-    "remake/js/core/award-rewards.js", "remake/js/daily/shop.js", "remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-shop-stamps.js", "remake/js/dev/debug-kuji.js"]],
+  [/\b(kujiTickets|grantKujiTickets|KUJI_TICKET_MAX)\b|kuji-tickets\.js/, ["remake/js/core/rules.js", "remake/js/core/state.js", "remake/js/core/carry.js", "remake/js/core/cycle-start.js", "remake/js/daily/kuji-tickets.js", "remake/js/daily/kuji.js",
+    "remake/js/core/award-rewards.js", "remake/js/core/gift-code.js", "remake/js/daily/shop.js", "remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-shop-stamps.js", "remake/js/dev/debug-kuji.js"]],
+  // 配布元で券を使うことはできない。消費はくじを引くときだけ。
+  [/\bspendKujiTickets?\b/, ["remake/js/daily/kuji-tickets.js", "remake/js/daily/kuji.js"]],
   [/\bkuji_only\b/, ["data/equipment.json", "remake/js/daily/kuji.js", "remake/js/daily/shop.js"]],
 ];
 for (const [re, allowed] of RULES) {

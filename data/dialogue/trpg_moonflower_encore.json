@@ -179,19 +179,19 @@
   "hypotheses": [
     {
       "id": "promise",
-      "label": "約束の最後の一曲を、まだ弾いていない",
-      "description": "伯爵は昔、誰かと約束した一曲を残しているのかも。",
+      "label": "まだ弾いていない約束の曲",
+      "description": "伯爵が誰かに約束したのは、どの曲だろう。",
       "discussion": "trpg_moonflower_encore_discuss_promise"
     },
     {
       "id": "names",
-      "label": "幽霊たちは、名前を呼んでほしい",
-      "description": "客席のみんなは、ファンとして覚えていてほしいのかも。",
+      "label": "幽霊たちの名前を呼ぶ声",
+      "description": "客席の一人ひとりを、覚えていてほしいのかも。",
       "discussion": "trpg_moonflower_encore_discuss_names"
     },
     {
       "id": "garden",
-      "label": "月光花が咲く瞬間を、みんなで見たい",
+      "label": "みんなで見る月光花",
       "description": "夜明け前に一度だけ咲く花を、待っているのかも。",
       "discussion": "trpg_moonflower_encore_discuss_garden"
     }
@@ -484,7 +484,7 @@
         },
         "flower": {
           "title": "年に一度の夜明け前",
-          "text": "月光花は年に一度、今夜の夜明け前にだけ咲く。",
+          "text": "月光花は年に一度、夜明け前にだけ咲く。今夜がその日だ。",
           "lines": "trpg_moonflower_encore_ask_garden_flower"
         }
       }
@@ -1040,7 +1040,182 @@
       ]
     },
     {
+      "dialogue_id": "trpg_moonflower_encore_highfive_intro",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "最前列の幽霊が君にハイタッチを求めてきた。……すかっ。二人の手はすり抜ける"
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "えーっ、今の絶対いい音するやつじゃん！ もっかい、もっかい！",
+          "variants": {
+            "regulara": {
+              "text": "今の、ぴったり合ってたのに。音がしないと寂しいな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "向こうも同じ気持ちらしいぞ。もう一度、手を上げている",
+          "variants": {
+            "regularb": {
+              "text": "向こうも悔しいみたいですね。もう一回やりたそうですよ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_moonflower_encore_highfive_shadow",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "壁に映った二つの手が、ぱちん。……手を下ろしても、影はまだ二人で遊んでる"
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "見て、グータッチまでしてんだけど！ 影だけずるくない！？",
+          "variants": {
+            "regulara": {
+              "text": "影のほうが先に仲良くなっちゃった",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_moonflower_encore_highfive_eyes",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ぱんっ。……目を開けると、すぐ隣で家令がそっと両手を背中に隠した"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "ギルバート、いい腕だ。今の一打で客を二人、笑顔にした",
+          "variants": {
+            "regularb": {
+              "text": "家令さん、拍手一つで二人とも笑わせましたね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_moonflower_encore_fan_intro",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『こっち向いて』。最前列でうちわが揺れる。……裏には『少し休んで』"
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "わっかる。こっち向いてから、ちゃんと休んでほしい！",
+          "variants": {
+            "regulara": {
+              "text": "こっちを向いてほしいし、休んでもほしい。どっちも本音だよな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "伯爵に二つとも叶えてもらうには、どうする？",
+          "variants": {
+            "regularb": {
+              "text": "伯爵、両方読んで首をかしげてますね。手を貸しましょうか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_moonflower_encore_fan_breeze",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "伯爵がこちらを向く。マントがふわり。……風がやむと、伯爵は期待に満ちた目で裾をつまんだ"
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "やば、気に入ってくれた！ でも、うちの腕が先に休みたがってる！",
+          "variants": {
+            "regulara": {
+              "text": "これ、こっちが休む暇なくなりそうだな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_moonflower_encore_fan_chair",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "伯爵は椅子に腰かけた。……うちわの持ち主と肩を並べ、自分の楽団に拍手を送っている"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "いい席だ。あの男が舞台を正面から見るのは、何年ぶりだろうな",
+          "variants": {
+            "regularb": {
+              "text": "客席から自分の楽団を見る機会、そうそうないでしょうね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_moonflower_encore_consult_ageha",
+      "metadata": {
+        "suggests": [
+          "nameplates"
+        ]
+      },
       "lines": [
         {
           "speaker": "ageha",
@@ -1077,7 +1252,44 @@
       ]
     },
     {
+      "dialogue_id": "trpg_moonflower_encore_consult_ageha_review",
+      "lines": [
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "うちらも最前列にいるつもりでさ、最後の一曲、リクエストしてみよ！",
+          "variants": {
+            "regulara": {
+              "text": "自分が客席にいたら、最後にどんなリクエストをしますか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "何があったら『今日来てよかった！』って、拍手して帰れる？",
+          "variants": {
+            "regulara": {
+              "text": "これなら満足して帰れる、っていう瞬間を考えてみたいです",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_moonflower_encore_consult_adam",
+      "metadata": {
+        "suggests": [
+          "score",
+          "keys"
+        ]
+      },
       "lines": [
         {
           "speaker": "adam",
@@ -1110,6 +1322,24 @@
           "role": "GM／卓の会話",
           "face": "smile",
           "text": "……気になる方から見てくれ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_moonflower_encore_consult_adam_review",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "最後の音が消えて、拍手が起こるまでの一瞬。伯爵はどこを見てると思う？",
+          "variants": {
+            "regularb": {
+              "text": "最後の音が消えた瞬間、伯爵はどこに目を向けるでしょうね？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ]
     },
@@ -2972,7 +3202,7 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "serious",
-          "text": "月光花は年に一度、今夜の夜明け前にだけ咲くのです"
+          "text": "月光花は年に一度、夜明けの直前に咲きます。それが、今宵なのです"
         },
         {
           "speaker": "adam",
@@ -3666,6 +3896,44 @@
       ]
     }
   },
+  "interludes": [
+    {
+      "id": "highfive",
+      "title": "すり抜ける手",
+      "teaser": "幽霊とハイタッチ。さて、どうやって？",
+      "intro": "trpg_moonflower_encore_highfive_intro",
+      "options": [
+        {
+          "id": "shadow",
+          "label": "壁で手の影を合わせる",
+          "dialogue": "trpg_moonflower_encore_highfive_shadow"
+        },
+        {
+          "id": "eyes",
+          "label": "目を閉じてもう一度",
+          "dialogue": "trpg_moonflower_encore_highfive_eyes"
+        }
+      ]
+    },
+    {
+      "id": "fan",
+      "title": "うちわの裏",
+      "teaser": "「こっち向いて」の裏に、もう一つのお願い。",
+      "intro": "trpg_moonflower_encore_fan_intro",
+      "options": [
+        {
+          "id": "breeze",
+          "label": "うちわで風を送る",
+          "dialogue": "trpg_moonflower_encore_fan_breeze"
+        },
+        {
+          "id": "chair",
+          "label": "客席に椅子を足す",
+          "dialogue": "trpg_moonflower_encore_fan_chair"
+        }
+      ]
+    }
+  ],
   "consult": {
     "ageha": "trpg_moonflower_encore_consult_ageha",
     "adam": "trpg_moonflower_encore_consult_adam"

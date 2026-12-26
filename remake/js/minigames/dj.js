@@ -3,7 +3,7 @@ import { recordPlayMastery, syncPlayMastery } from "../core/play-mastery.js";
 import { recordTierClear, tierOpen } from "../core/play-tiers.js";
 // DJ ミニゲームを本編から開く部品（2026-11-01 DJS10・クラブSEAM DJS12）。遊びの本体は remake/previews/dj/ をそのまま同じ画面に重ねて使う。
 // ミニゲームは時間を使わない（#2113）: 行動・日付・お金・体力は変えない。記録は state.dj に残し、
-// 心得の盤の「遊びのご褒美」（SBD39・growth.js の claimPlayRewards）が state.dj.bestRank を読んで、寝る前に感覚の火種を1つ渡す。
+// 遊びの初回報酬は growth.js の claimPlayRewards が state.dj.bestRank を見て精算する。
 import { PARTIES, SETS, SET_PARTIES, partyForSet, validOpening } from "../../previews/dj/tracks.mjs";
 
 export const DJ_RANKS = Object.freeze(["C", "B", "A", "S"]);
@@ -197,7 +197,12 @@ export function runDjSet({ host, set = 1, party = null, opening = null, signal =
       const result = readDjResult(event.data, set);
       if (!result) return;
       results.push(result);
-      try { onResult?.(result); } catch (error) { console.error(error); }
+      try {
+        const notice = onResult?.(result);
+        if (notice?.unlockedSet === set + 1) {
+          frame.contentWindow.postMessage({ type: "dj-unlocked", set: notice.unlockedSet }, location.origin);
+        }
+      } catch (error) { console.error(error); }
     };
     window.addEventListener("message", listen);
     signal?.addEventListener("abort", finish, { once: true });

@@ -17,7 +17,8 @@ export async function openTrpgTrial({ preset = "ready", exitLabel = "タイト�
   // 失敗時も暗転の完了後にタイトルへ戻す（遅れてタイトルを消さない）。
   for (const result of entered) if (result.status === "rejected") throw result.reason;
   showScreen("trpg", host); playBgm("bgm_trpg");
-  const trial = mountTrpgTrial(host, { preset, exitLabel });
+  const feedback = new URLSearchParams(location.search).get("feedback") === "1";
+  const trial = mountTrpgTrial(host, { preset, exitLabel, feedback });
   window.__trpgTrial = Object.freeze({ snapshot: () => trial.snapshot(), get ready() { return trial.ready; } });
   await trial.ready;
   return { finished: trial.finished };

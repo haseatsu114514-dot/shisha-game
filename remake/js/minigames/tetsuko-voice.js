@@ -47,7 +47,7 @@ const CARE = {
     [5, ["……きみの手、悪くない", "もっと。ほら、ボスの命令だ", "その手、合格にしてやる"]],
   ]),
   brush: pack("care:brush", [
-    [3, ["背中のつづき、まだだろ", "途中でやめるな", "毛の流れ、逆だぞ", "逆毛のまま、帰るな"]],
+    [3, ["背中のつづき、まだだろ", "途中でやめるな", "その速さだ。覚えとけ", "肩のとこ、もう一度"]],
     [4, ["うっとりは、してない", "もう一周。それから寝る"]],
     [5, ["……声が出た。聞かなかったことにしろ", "背中、きみに任せた"]],
   ]),
@@ -81,7 +81,7 @@ const CARE = {
 const WISH = {
   pet: pack("wish:pet", [
     [3, ["手、あいてるか。ここ、なでろ", "手があいてるなら、使え", "ここ、なでろ。頼んでるんじゃない"]],
-    [4, ["あごの下。場所は、指定する", "自分から言うのは、今日だけ", "あごだ。場所を間違えんな"]],
+    [4, ["ほら、その手のひらを貸せ", "自分から言うのは、今日だけ", "今日はどこだと思う？"]],
     [5, ["……なでろ。はい、言った", "きみの手がいい。他は、だめ"]],
   ]),
   play: pack("wish:play", [
@@ -105,9 +105,9 @@ const WISH = {
     [5, ["ただ、いろ。それが望みだ", "きみの気配で、じゅうぶん"]],
   ]),
   decor: pack("wish:decor", [
-    [3, ["あそこに、なにか置け", "あそこ、寂しい。置け", "箱がいい。理由は、ない"]],
-    [4, ["寝床より箱。分かってるだろ", "俺の縄張り、整えろ"]],
-    [5, ["きみの選んだ物なら、使う", "……隣に、座れるやつ"]],
+    [3, ["あそこに、なにか置け", "ここ、空いてるぞ", "俺の分、まだ出してないだろ"]],
+    [4, ["置いたら、俺が一番乗りだ", "俺の縄張り、整えろ"]],
+    [5, ["きみの選んだ物なら、使う", "……きみの分も、場所を空けとく"]],
   ]),
 };
 
@@ -119,7 +119,7 @@ const LONELY = pack("lonely", [
 
 const PLAY = pack("play", [
   [3, ["遅い。もっと振れ", "その先から、目を離すな"]],
-  [4, ["三回目だ。次で飛びつく", "下手でも、見てやる"]],
+  [4, ["止まったら、そこを狙う", "下手でも、見てやる"]],
   [5, ["この遊び、悪くない", "……当たれ。俺が取る"]],
 ]);
 
@@ -141,6 +141,70 @@ const LAP = pack("lap", [
   [5, ["きみの膝が、いちばんいい", "……このまま、夕方まで"]],
 ]);
 
+// 同じ道具でも、目の前のしぐさに合わせる。じゃらしの途中はまだ手番が進まない。
+const DETAIL = {
+  head: pack("sweet:head", [
+    [3, ["そう。耳と耳の間だ", "そのまま頭に手を置いとけ"]],
+    [4, ["頭、ちょうど手のひらに収まるだろ"]],
+    [5, ["……俺から頭を寄せたのは、内緒だ"]],
+  ]),
+  chin: pack("sweet:chin", [
+    [3, ["そこだ。あごの下", "あご、もうちょい上げるか？"]],
+    [4, ["喉が鳴るのは、指のせいだぞ"]],
+    [5, ["あごを預けるのは、きみだけだ"]],
+  ]),
+  back: pack("sweet:back", [
+    [3, ["背中、そこだけ届かないんだ", "そこだ。背中の真ん中"]],
+    [4, ["もうひと往復、頼めるか"]],
+    [5, ["……きみの手、背中でもわかる"]],
+  ]),
+  rub: pack("rub", [
+    [3, ["これで、きみに俺の匂いがついた", "じっとしてろ。今度は俺の番だ"]],
+    [4, ["よし。よその猫にもわかるな"]],
+    [5, ["きみの匂いも、ちょっともらう"]],
+  ]),
+  brushPaw: pack("brush:paw", [
+    [3, ["待て。その手、どこに行く", "おしまいの合図は俺が出す"]],
+    [4, ["前足で押さえとけば、帰れないだろ"]],
+    [5, ["……ブラシは置いていい。手は残せ"]],
+  ]),
+  stalk: pack("play:stalk", [
+    [3, ["……まだだ", "こっちに来るぞ"]],
+    [4, ["ひげに触れたら、いく"]],
+    [5, ["きみの手首で、次がわかる"]],
+  ]),
+  paw: pack("play:paw", [
+    [3, ["今、かすったぞ", "あと爪ひとつ分だ"]],
+    [4, ["もう届く。逃がすもんか"]],
+    [5, ["そのまま……動くなよ"]],
+  ]),
+  thaw: pack("thaw", [
+    [3, ["……手、出してみろ", "さっきのは、もういい"]],
+    [4, ["まだいたのか。……そっか"]],
+    [5, ["待っててくれたんだな"]],
+  ]),
+  box_peek: pack("prop:box_peek", [
+    [3, ["見えてるのか？", "俺が出るまで、そこにいろ"]],
+    [4, ["ここからなら、きみがよく見える"]],
+    [5, ["隣にもうひと箱、要るか？"]],
+  ]),
+  ball_watch: pack("prop:ball_watch", [
+    [3, ["……そっちに行ったぞ", "戻ってこないな、あれ"]],
+    [4, ["次はきみが走る番だ"]],
+    [5, ["拾いに行くきみも、わりと好きだ"]],
+  ]),
+  tunnel: pack("prop:tunnel", [
+    [3, ["よし、隠れた", "これで見つかるわけがない"]],
+    [4, ["……しっぽ？　誰の？"]],
+    [5, ["今だけ、見つけられないふりをしろ"]],
+  ]),
+  cage_press: pack("prop:cage_press", [
+    [3, ["ほっぺ、ここがちょうどいい", "なんで笑ってる"]],
+    [4, ["顔の半分は毛だぞ。毛だ"]],
+    [5, ["……もう一回やったら、また笑うか？"]],
+  ]),
+};
+
 // 来客向けのいい餌だけがあって、てつこのおやつが無い。入った時と、帰り際。
 const JEALOUS_IN = pack("jealous:in", [
   [3, ["あっちの皿ばかり、いい匂い", "客に出すなら、こっちが先だろ", "別に、妬いてない"]],
@@ -153,10 +217,31 @@ const JEALOUS_OUT = pack("jealous:out", [
   [5, ["ふん。いいけど、少し悔しい", "明日も来るなら、こっちが先"]],
 ]);
 
+// 手帳で探しているしぐさを、てつこからもそれとなく教える。
+const DECOR_WISH = {
+  box: pack("wish:box", [
+    [3, ["四角くて、俺がちょうど入るやつ", "空っぽの箱、店にあるだろ"]],
+    [4, ["箱のふたは閉じるなよ"]],
+    [5, ["あの箱から、きみを驚かすんだ"]],
+  ]),
+  ball: pack("wish:ball", [
+    [3, ["転がるやつ、持ってるだろ", "丸いやつだ。ひとつでいい"]],
+    [4, ["あの玉、今度こそ押さえるぞ"]],
+    [5, ["そっちに転がったら、返してくれよ"]],
+  ]),
+  cushion: pack("wish:cushion", [
+    [3, ["座布団、ここに敷いてくれ", "座布団一枚。俺のぶんだ"]],
+    [4, ["あのふかふか、腹を上にして寝たい"]],
+    [5, ["座布団の端、きみにも貸してやる"]],
+  ]),
+};
+
 const CATALOG = Object.freeze([
   ...Object.values(GREETING).flat(),
   ...Object.values(CARE).flat(),
   ...Object.values(WISH).flat(),
+  ...Object.values(DETAIL).flat(),
+  ...Object.values(DECOR_WISH).flat(),
   ...LONELY, ...PLAY, ...SHY, ...SULK, ...LAP, ...JEALOUS_IN, ...JEALOUS_OUT,
 ]);
 
@@ -198,10 +283,101 @@ export function tetsukoThought(session, reaction) {
   if (reaction.warn || reaction.drop || reaction.ignored) return pick(session, SULK);
   if (reaction.shy) return pick(session, SHY);
   if (reaction.kind === "open") return pick(session, jealousOnArrival(session) ? JEALOUS_IN : GREETING[session.mood]);
-  if (reaction.id === "ask") return pick(session, WISH[session.wish?.kind]);
+  if (reaction.id === "ask") {
+    const wish = reaction.wish || session.wish;
+    if (wish?.kind === "decor" && DECOR_WISH[wish.prop]) return pick(session, DECOR_WISH[wish.prop]);
+    return pick(session, WISH[wish?.kind]);
+  }
   if (reaction.id === "lonely" && session.stage >= 3) return pick(session, LONELY);
   if (reaction.pose === "lap") return pick(session, LAP);
   if (reaction.kind === "leave" && jealousOnLeave(session)) return pick(session, JEALOUS_OUT);
-  if (reaction.kind === "play") return pick(session, PLAY);
+  if (reaction.kind === "play") {
+    if (reaction.pounce) return ""; // 着地の声まで一瞬なので、飛びつきは擬音だけ。
+    return pick(session, reaction.art === "crouch" ? DETAIL.stalk : reaction.art === "reach" ? DETAIL.paw : PLAY);
+  }
+  if (reaction.sweet) return pick(session, DETAIL[reaction.zone]);
+  if (reaction.moment === "first_rub") return pick(session, DETAIL.rub);
+  if (reaction.kind === "brush" && reaction.pose === "paw") return pick(session, DETAIL.brushPaw);
+  if (reaction.id && Object.hasOwn(DETAIL, reaction.id)) return pick(session, DETAIL[reaction.id]);
   return pick(session, CARE[reaction.kind]);
+}
+
+// 肉球が少なくても、触れ方やおねだりへの返事がしぐさでわかるようにする。
+// 毎回の抽選は進めず、初めてのしぐさ・人物の台詞・嫌がる合図はそのまま残す。
+export function visitCaption(session, reaction) {
+  if (reaction.line || reaction.found || reaction.warn || reaction.drop || reaction.ignored ||
+      reaction.pose === "lap") return reaction.text;
+  if (session.stage === 0) {
+    if (reaction.kind !== "pet") return reaction.text;
+    if (reaction.sweet && session.petZoneStreak > 1) return "今度は、耳がふたつともこちらを向いた。";
+    if (reaction.sweet) return reaction.text;
+    return {
+      head: "頭をなでる。片目だけ開けて、こちらを見た。",
+      chin: "あごの下で、ひげが指をくすぐった。",
+      back: "背中をひとなで。逃げる気はないらしい。",
+    }[reaction.zone] || reaction.text;
+  }
+  if (reaction.kind === "pet" && reaction.sweet) {
+    if (session.petZoneStreak > 1) return "指を離すと、同じところをすり寄せてきた。";
+    const spot = { head: "頭", chin: "あごの下", back: "背中" }[reaction.zone];
+    return `今日のお気に入りは${spot}らしい。喉が鳴りだした。`;
+  }
+  if (reaction.kind === "pet" && !reaction.moment) {
+    if (reaction.granted) return "手を出すなり、ぐいっと頭を寄せてきた。";
+    if (session.petZoneStreak > 1) return {
+      head: "なでる手に合わせて、少しずつ目を細めた。",
+      chin: "指を引くと、あごもついてきた。",
+      back: "手のひらが通るたび、背中がゆるく盛り上がる。",
+    }[reaction.zone] || reaction.text;
+  }
+  if (reaction.kind === "brush" && reaction.pose === "melt") {
+    if (reaction.granted) return "ブラシが触れる前から、もう目を細めている。";
+    if (session.brushes > 1) return "ひとくし通すたびに、背中が少しずつ低くなる。";
+  }
+  if (reaction.kind === "watch" && reaction.moment === "paws_together" && reaction.granted)
+    return "隣に座ると、てつこも前足をそろえて座り直した。";
+  return reaction.text;
+}
+
+// 手帳を読み返した時のひとこと。右は写真を残した後。昔の写真も同じように読める。
+const BOOK_THOUGHTS = {
+  first_paw: ["手が出た。つい。", "爪、ちゃんとしまってるだろ"],
+  hug_toy: ["こいつは俺が預かる", "撮り終わっても返さないぞ"],
+  brush_bliss: ["もう少し右だ。そこそこ", "……こんな顔してたのか"],
+  waiting: ["足音でわかるよ", "戸が開く前から、ここにいた"],
+  first_rub: ["きみに俺の匂いをつけとく", "これで迷子にならないな"],
+  box_peek: ["まだ見つけるなよ", "耳でばれたか"],
+  ball_watch: ["……戻ってこないな", "玉のほうも撮ってやれよ"],
+  paws_together: ["隣、座るんだろ？", "きみの靴もそろってたぞ"],
+  odd_sleep: ["寝やすいんだ、これが", "……ムカイには見せるなよ"],
+  lap_nap: ["足がしびれたら教えろよ", "寝たふり、気づいてた？"],
+  box_over_bed: ["箱も俺にくれたんだろ？", "ベッドは夜に使ってるぞ"],
+  see_off: ["角を曲がるまで見てるから", "このあと、振り向いたよな"],
+};
+
+export function bookThought(level, id, photo) {
+  if (level < TETSUKO_VOICE_LEVEL) return "";
+  return BOOK_THOUGHTS[id]?.[photo ? 1 : 0] || "";
+}
+
+// 帰りの札に残す、はじめのひとこと。遊びの抽選を進めず、今回見たしぐさを優先する。
+export function visitNote(session, moments) {
+  const pick = (...lines) => lines[session.sessions % lines.length];
+  if (session.drops) return pick("ちょっと、しつこかったな。", "次は、向こうから来るのを待とう。");
+  if (moments.has("lap_nap")) return pick("膝、まだあったかい。", "足、しびれた。……まあ、いいか。", "ズボンに毛がびっしりだ。");
+  if (moments.has("hug_toy")) return pick("じゃらし、やっと返してくれた。", "あの前足、けっこう力あるな。");
+  if (session.photoTaken) return pick("帰ったら、もう一回見よう。", "これ、待ち受けにしようかな。", "撮れた。……誰かに見せたい。");
+  if (session.sweetFound) return {
+    head: "頭、もう一回なでたくなるな。",
+    chin: "あごの下か。覚えとこう。",
+    back: "背中、なでがいがあるなあ。",
+  }[session.sweet];
+  const care = session.careBy;
+  if (care.wish) return pick("今の、通じたよな？", "ちょっと猫語、わかってきたかも。");
+  if (care.brush) return pick("この毛で、もう一匹できそうだ。", "あの毛並み、明日まで持つかな。");
+  if (care.treat) return pick("おやつの袋、しまっても見てる。", "食べるの、一瞬だったな。");
+  if (care.play) return pick("俺のほうが先にバテそうだ。", "明日、右腕だけ筋肉痛かも。");
+  if (care.pet) return pick("指に、ちょっと毛がついてる。", "手のひらに、まだ毛の感触が。");
+  if (session.night) return pick("店の明かり、ここまで届くんだな。", "夜風、気持ちよかったな。");
+  return pick("並んでぼんやりするのもいいな。", "あれ、もうこんな時間か。", "今度もここ、座っていいかな。");
 }

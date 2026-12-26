@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { castVotes, CONTESTANTS, JUDGES, SPEND, RIVAL_QUALITY, evaluateJudgeScore } from "../js/chapters/ch2-tournament-state.js";
+import { castVotes, CONTESTANTS, JUDGES, SPEND, RIVAL_QUALITY } from "../js/chapters/ch2-tournament-state.js";
 
 // 後段の審査員だけ持ち点が不足する旧/不整合SAVEでも、先行の票を確定しない。
 const p = {
@@ -16,19 +16,14 @@ console.log("PASS chapter 2 vote commit is atomic on insufficient later votes");
 
 const LEGACY_JUDGES = ["uezono", "dr_charcoal", "sensu"];
 
-// main 7fa356769 の変更前関数を基に、同点だけ出場順に合わせた比較用実装。
-function referenceCastVotes(p, round, performance, prefByJudge = null) {
+// main 7fa356769 の変更前関数を基に、同点を出場順に合わせ、審査員ごとの加減点を無くした比較用実装。
+// 配合と吸い感の記録が無い保存では好みが付かないので、どの審査員も同じ出来だけで並べる（VSF48）。
+function referenceCastVotes(p, round, performance) {
   if (round !== p.voted || round < 0 || round >= SPEND.length) return false;
   const quality = { ...RIVAL_QUALITY, hajime: bounded(performance) };
   const lastVotes = {};
   for (const judge of LEGACY_JUDGES) {
-    const bias = judge === "uezono" ? { ageha: 4, kuraudo: 1 }
-      : judge === "dr_charcoal" ? { kumicho: 3 } : { kuraudo: 3 };
-    const hajimeScore = prefByJudge && judge in prefByJudge
-      ? evaluateJudgeScore(judge, quality.hajime, prefByJudge[judge])
-      : quality.hajime;
-    const scoreOf = (c) => (c === "hajime" ? hajimeScore : quality[c]) + (bias[c] || 0);
-    const order = CONTESTANTS.slice().sort((a, b) => scoreOf(b) - scoreOf(a));
+    const order = CONTESTANTS.slice().sort((a, b) => quality[b] - quality[a]);
     const amount = SPEND[round], row = p.votes[judge];
     const available = 10 - Object.values(row).reduce((sum, n) => sum + n, 0);
     if (available < amount) throw new Error("審査員の持ち点が不足しています");
@@ -51,10 +46,15 @@ const fresh = round => ({ voted: round,
 });
 let comparisons = 0;
 const compare = (left, right, label) => { assert.deepEqual(left, right, label); comparisons++; };
-for (const [score, first, second] of [[86.99, "ageha", "hajime"], [87, "hajime", "ageha"], [87.01, "hajime", "ageha"]]) {
-  const vote = fresh(1);
+// 出来だけなら組長の86が境目。吸い感の記録がある一台は、同じ好みに合うクラウド（84＋4）との比べになる。
+for (const [craft, rows] of [
+  [undefined, [[85.99, "kumicho", "hajime"], [86, "hajime", "kumicho"], [86.01, "hajime", "kumicho"]]],
+  [{ waterResult: { drawFeel: "普通" } }, [[83.99, "kuraudo", "hajime"], [84, "hajime", "kuraudo"], [84.01, "hajime", "kuraudo"]]],
+  [{ waterResult: { drawFeel: "軽い" } }, [[87.99, "kuraudo", "hajime"], [88, "hajime", "kuraudo"], [88.01, "hajime", "kuraudo"]]],
+]) for (const [score, first, second] of rows) {
+  const vote = { ...fresh(1), ...(craft ? { craft } : {}) };
   assert(castVotes(vote, 1, score));
-  compare(vote.lastVotes.uezono, { first, second, points: { [first]: 2, [second]: 1 } }, `上園の評価点 ${score}`);
+  compare(vote.lastVotes.uezono, { first, second, points: { [first]: 2, [second]: 1 } }, `上園の評価点 ${score} ${craft?.waterResult.drawFeel ?? "記録なし"}`);
 }
 function compareRecord(actual, expected, round, label) {
   const { roundVotes, ...record } = actual;
@@ -74,28 +74,24 @@ for (let round = 0; round < SPEND.length; round++) for (const judge of LEGACY_JU
     }
   }
 }
-const prefs = [null, {}, { uezono: -1, dr_charcoal: 0, nagumo: 1 },
-  { uezono: .5, dr_charcoal: -.5, nagumo: .25 }];
 const scores = [...Array.from({ length: 101 }, (_, i) => i), -20, 120, undefined, null, false, "81", NaN, Infinity];
-for (const score of scores) for (const pref of prefs) {
+for (const score of scores) {
   let actual = fresh(0), expected = structuredClone(actual);
-  const inputPref = structuredClone(pref);
   for (let round = 0; round < SPEND.length; round++) {
     const rows = LEGACY_JUDGES.map(judge => actual.votes[judge]);
-    compare(castVotes(actual, round, score, pref), referenceCastVotes(expected, round, score, pref), "normal return");
+    compare(castVotes(actual, round, score), referenceCastVotes(expected, round, score), "normal return");
     compareRecord(actual, expected, round, `normal record: score${score}/round${round}`);
     LEGACY_JUDGES.forEach((judge, i) => assert.equal(actual.votes[judge], rows[i], "keep successful row identity"));
     const once = structuredClone(actual);
-    compare(castVotes(actual, round, score, pref), false, "a committed vote cannot be cast twice");
+    compare(castVotes(actual, round, score), false, "a committed vote cannot be cast twice");
     compare(actual, once, "repeat call preserves votes/quality/lastVotes/voted");
     // 次の回はSAVE/LOADで読み戻した状態から投票する。
     actual = JSON.parse(JSON.stringify(actual)); expected = JSON.parse(JSON.stringify(expected));
   }
-  compare(pref, inputPref, "preference input is not changed");
 }
 // 既存の演算で扱う値を新しく正規化しない。成功する不整合値も旧実装と同じまま。
 for (const value of [undefined, null, false, "0", NaN, -1]) {
-  const actual = fresh(0); actual.votes[LEGACY_JUDGES[2]].kuraudo = value;
+  const actual = fresh(0); actual.votes[LEGACY_JUDGES[2]].kumicho = value; // いちばんに選ばれる組長の欄が壊れている
   const expected = structuredClone(actual);
   compare(castVotes(actual, 0, 81), referenceCastVotes(expected, 0, 81), "legacy numeric handling return");
   compareRecord(actual, expected, 0, "legacy numeric handling record");

@@ -2,7 +2,7 @@
 import {
   BOOST as BASE_BOOST, CARVE, CHARGE, EDGE, FALL, FLOW as BASE_FLOW, JUMP as BASE_JUMP, NEAR, PLAYER, PRACTICE_LESSONS, PRACTICE_WALL,
   RIVALS, RIVAL_COAST, RUBBER, SCORE, SPEED as BASE_SPEED, SPIN as BASE_SPIN, STEER, TIER_TUNING,
-  comboMultiplier, curveAt, flowAt, nearReward, recoverWindow, rubberCaps, tierOf,
+  comboMultiplier, curveAt, flowAt, nearReward, recoverWindow as baseRecoverWindow, rubberCaps, tierOf, toMeters,
 } from "../../js/minigames/desert-ride-model.js";
 
 import { gradeAt } from "./course.js";
@@ -13,7 +13,7 @@ export {
   PRACTICE_CURVE, PRACTICE_FLOW, PRACTICE_LESSONS, PRACTICE_WALL, RANKS, RULES_VERSION,
   SCORE, comboMultiplier, curveAt, desertBestKey, desertDisplayBests,
   flowAt, headingAt, lateralAt, offsetAt,
-  rankOf, readResult, recoverWindow, rng, summary, tierOf, toKmh, toMeters, upcomingCurve,
+  rankOf, readResult, rng, summary, tierOf, toKmh, toMeters, upcomingCurve,
 } from "../../js/minigames/desert-ride-model.js";
 
 // 試遊版だけの調整。表示倍率・コース長・ゲージ消費・トリックの配点はそのまま。
@@ -61,6 +61,7 @@ function score(g, kind, value, detail) {
   g.score += points;
   if (kind !== "carve") g.maxCombo = Math.max(g.maxCombo, ++g.combo);
   notify(g, kind, { ...detail, points, combo: g.combo });
+  return points;
 }
 
 export function chargeBoost(g, amount) {
@@ -71,6 +72,9 @@ export function chargeBoost(g, amount) {
   return g.gauge;
 }
 const earn = (g, value) => chargeBoost(g, value * g.chargeRate * CHARGE);
+
+// 練習から初級へ移った時だけ、押し直す猶予を少し残す。
+export const recoverWindow = g => !g.course?.practice && g.tier === "easy" ? .65 : baseRecoverWindow(g);
 
 // 岩による転倒直後は、25%以上での通常立て直しに加え、25%未満でも0でなければ残量を全消費して立て直せる。
 export function canRecover(g) {
@@ -219,19 +223,21 @@ function land(g, remaining = Infinity) {
     g.stats.spinFalls++;
     return fall(g, "spin");
   }
+  let trick = null;
   if (half) {
     const degrees = 180 * half;
     g.lastTrick = { t: g.t, degrees, half, dir: spinDir };
     g.stats.tricks++;
     g.stats.bestTrick = Math.max(degrees, g.stats.bestTrick);
-    score(g, "trick", SPIN.points[Math.min(half, SPIN.points.length - 1)], g.lastTrick);
+    const points = score(g, "trick", SPIN.points[Math.min(half, SPIN.points.length - 1)], g.lastTrick);
+    trick = { ...g.lastTrick, points };
   }
   // パーフェクト基準（残り時間 <= landingWindow かつ 回転誤差 <= BASE_SPIN.tolerance）は据え置き、通常着地・GOOD の許容幅のみ広げる。
   const grade = remaining <= JUMP.landingWindow && spinError <= BASE_SPIN.tolerance ? "perfect"
     : remaining <= JUMP.goodWindow ? "good" : "plain";
   g.stats[grade]++;
   earn(g, BOOST.land + half * BOOST.trickPerHalf + (BOOST[grade] || 0));
-  const detail = { grade, gaugeGained: g.gauge - gauge };
+  const detail = { grade, gaugeGained: g.gauge - gauge, trick };
   if (grade === "plain") {
     g.speed = Math.max(SPEED.min, g.speed * SPEED.plainLanding);
     notify(g, "land", detail);
@@ -367,6 +373,9 @@ function steer(g, dt) {
   }
 }
 
+// 判定は板ほぼ1枚以内で通過した二人だけ。低速時も長い待ち時間を接戦に含めない。
+export const isCloseFinish = (seconds, meters) => seconds <= .12 && meters <= 1.5;
+
 function finish(g) {
   g.finished = true;
   g.finishTime = g.t;
@@ -380,6 +389,10 @@ function finish(g) {
     const won = gap > 0;
     const points = won ? (who === "naru" ? SCORE.raceWinNaru : SCORE.raceWin) : 0;
     g.race = { won, who, gap: Math.round(Math.abs(gap) * 10) / 10, rivalTime: Math.round((g.t + gap) * 10) / 10 };
+    // 保存用の0.1秒単位の結果とは別に、演出では先着した瞬間の実測値を使う。
+    const distance = toMeters(won ? g.z - rivalAt(g.rival, g.rivalClock).z : g.trailingDistance);
+    g.timing = { time: g.t, rivalTime: g.t + gap, gap: Math.abs(gap), distance };
+    if (isCloseFinish(g.timing.gap, distance)) g.photo = g.timing;
     g.score += points;
     notify(g, "race", { ...g.race, points });
   }
@@ -472,13 +485,13 @@ const rivals = {
   easy: { launch: SPEED.start - .6, charge: .75 },
   normal: { launch: SPEED.start },
   hard: {
-    launch: SPEED.start - 1.8, charge: .82, boostAt: .42, lane: 0,
+    launch: SPEED.start - 1.8, lane: 0,
     flowLook: 32, boltLook: 34, boltSpan: .48,
     rubber: { easeOff: .82, lag: 2.5, keep: .4 },
   },
   naru: {
-    launch: SPEED.start - 1.6, charge: .88, boostAt: .38, lane: .4,
-    flowLook: 36, boltLook: 40, boltSpan: .62,
+    launch: SPEED.start - 1.6, boostAt: .38, lane: .4,
+    flowLook: 36, boltLook: 40, boltSpan: .70,
   },
 };
 export function rivalRun(course, { who = "noor", tier = course.tier } = {}) {
@@ -543,5 +556,8 @@ function pace(g, dt) {
   const rate = 1 + clamp(desired - offset, -rules.settle, rules.settle);
   g.rivalRate = lerp(g.rivalRate, rate, dt * rules.ease);
   g.rivalClock += g.rivalRate * dt;
-  if (g.rivalClock >= r.finishTime) g.rivalFinishT = g.t;
+  if (g.rivalClock >= r.finishTime) {
+    g.rivalFinishT = g.t;
+    g.trailingDistance = Math.max(0, g.course.length - g.z);
+  }
 }

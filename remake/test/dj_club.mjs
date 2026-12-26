@@ -195,7 +195,7 @@ check("the first A or S best awards 60 EXP, B does not", () => {
   assert.deepEqual(growth.claimPlayRewards(g, s), []);
   dj.recordDjResult(s, msg(2, "A", 80));
   const got = growth.claimPlayRewards(g, s);
-  assert.equal(got.length, 1); assert.equal(got[0].label, "DJで Aランク"); assert.equal(g.rewards["dj-a"], true);
+  assert.equal(got.length, 1); assert.equal(got[0].label, "DJで初のA以上"); assert.equal(g.rewards["dj-a"], true);
   assert.equal(got[0].xp, 60);
   assert.deepEqual(growth.claimPlayRewards(g, s), [], "only once");
   const g2 = growth.newGrowth(), s2 = {}; dj.recordDjResult(s2, msg(1, "S", 95)); assert.equal(growth.claimPlayRewards(g2, { ...s2, flags: {}, kuji: {} }).length, 1);

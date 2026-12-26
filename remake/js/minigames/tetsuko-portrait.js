@@ -6,8 +6,8 @@ const PROP_ZOOM = { scratcher: 1.15, ball: 1, cage: .94, bed: .87 };
 export const slotZoom = (slot, prop) => slot === "bench" ? .88 : PROP_ZOOM[prop] ?? .8;
 
 // 立ち姿も飛びつきも床での体格は同じ。長く伸びる絵だけ、端から少し内側に寄せる。
-const FLOOR_SCALE = .92;
-const SEAT_SCALE = { bench: .86, bed: .84, box: .84, scratcher: .86, cage: .76 };
+const FLOOR_SCALE = .98;
+const SEAT_SCALE = { bench: 1.04, bed: .84, box: .84, scratcher: .86, cage: .76 };
 const HALF_SPAN = { leap: 232, flop: 205, crouch: 177, walk: 166, walk_a: 208, walk_b: 208, rub: 182 };
 export function poseCenter(x, width, art, scale) {
   const edge = (HALF_SPAN[art] ?? 135) * scale + 10;

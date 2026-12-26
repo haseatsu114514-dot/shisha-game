@@ -9,13 +9,14 @@ import { soulBonus } from "../../../core/recipe-book.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
-import { colorHose, mountDeskMouthpiece } from "./hose.js";
+import { colorHose, finishRig, mountDeskMouthpiece } from "./hose.js";
 
 export function prepareServing(cs) {
   if (!cs || cs.mode === "drill") return null;
   const name = rigModelName(cs) || "c_station";
   const equipment = servingGear(name, cs);
   const { model, body, bowl, hms } = servingModel(name, equipment);
+  finishRig(body, name, equippedSkin(state, "rig"));
   if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
   mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
   // 台を置いた瞬間の水面。ガラスの内側だけに、減衰する反射の輪を重ねる。

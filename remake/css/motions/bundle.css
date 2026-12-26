@@ -860,10 +860,6 @@ html:root .kuji-overlay.vt-kj.kuji-multi .kj-actions .kuji-flip-all {
   -webkit-text-stroke: 13px #151641; paint-order: stroke fill;
   text-shadow: 0 6px #151641; filter: drop-shadow(0 6px #ff4576);
 }
-.kj-night-title .kj-sign-title::before, .kj-night-title .kj-sign-title::after {
-  content: ""; width: 51px; height: 65px; background: #fff;
-  clip-path: polygon(50% 0,64% 37%,100% 50%,64% 63%,50% 100%,36% 63%,0 50%,36% 37%);
-}
 .kj-key {
   display: flex; width: max-content; margin: auto; padding: 7px 28px 10px; gap: 27px;
   font-size: 28px; font-weight: 700; border-radius: 48px; background: #151641;
@@ -923,6 +919,43 @@ html:root .kuji-overlay.vt-kj.kuji-multi .kj-actions .kuji-flip-all {
 @keyframes kj-pearl-light {
   from { transform: rotate(-44deg) scale(.32); opacity: 0; }
   to { transform: rotate(10deg) scale(1.25); opacity: .92; }
+}
+
+/* 売り場の見出しと連数。札の列と左右端を合わせる。 */
+.vt-kj .kuji-multi-panel h2 {
+  justify-content: space-between;
+  margin-inline: 6px;
+  padding: 5px 20px;
+  background: #151641;
+  border-left: 10px solid #ffdc41;
+  letter-spacing: .04em;
+  font-size: 36px;
+}
+.vt-kj .kuji-multi-panel h2::before, .vt-kj .kuji-multi-panel h2::after { content: none; }
+.vt-kj .kuji-multi-panel h2 small { color: #fff; font-size: 32px; white-space: nowrap; }
+.vt-kj .kj-tally-result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 0 0 320px;
+  color: #ffdf3c;
+  text-shadow: 0 3px 2px #151641;
+  text-align: center;
+  font: 900 34px/1.2 var(--font);
+}
+.vt-kj .kuji-multi-panel.kj-in .kuji-short:not(.kj-open) { animation-delay: calc(var(--i) * 22ms); }
+.vt-kj .kuji-multi-panel .kuji-short.kj-open { animation-duration: .29s; }
+.vt-kj .kuji-short.kj-open::after { display: none; }
+.vt-kj .kuji-multi-panel.kj-instant .kuji-short.kj-open { animation: none; }
+.vt-kj .kj-tally-result .kj-ball {
+  position: static;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  opacity: 1;
+  transform: none;
+  background: var(--kj-ball-art) center / contain no-repeat;
 }
 
 /* ===== css/motions/purikura.css ===== */

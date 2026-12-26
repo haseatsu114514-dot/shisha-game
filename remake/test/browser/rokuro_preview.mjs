@@ -158,6 +158,18 @@ try {
     await frame.getByRole('button', { name: '右に回す' }).click();
     assert.equal(await turntable.getAttribute('data-angle'), '30', '焼き上がりを別の角度から見られる');
     await page.screenshot({ path: `${out}/embed-result-${shape}.png` });
+    if (shape === 'tsutsu') {
+      // 2作目はファンネル。棚から1作目に戻しても選択だけでは送信しない。
+      await frame.locator('#again').click();
+      await frame.locator('.families [data-family="phunnel"]').click();
+      await frame.locator('#start').click();
+      await until(frame, '2作目を見本棚へ', s => s.phase === 'result');
+      assert.equal((await snap(frame)).result.family, 'phunnel');
+      await frame.locator('#shelf-open').click();
+      await frame.locator('#shelf-pieces li:last-child button').click();
+      assert.equal((await snap(frame)).result.family, 'straight');
+      assert.deepEqual(await page.evaluate(() => window.__messages), []);
+    }
     await frame.locator('#keep').click();
     await page.waitForFunction(() => window.__messages.length >= 2);
     await frame.locator('#keep').click({ force: true }).catch(() => {});
@@ -168,6 +180,7 @@ try {
     assert.equal(result.type, 'rokuro-result');
     assert.equal(result.version, 2);
     assert.equal(result.shape, shape);
+    assert.equal(result.family, 'straight', '確認中の見本だけを窯に入れる');
     assert.equal(result.tier, 'easy', '本編が段を渡さなければ初級だけ');
     assert.deepEqual(result.clears, ['easy']);
     assert.equal(result.hagal.capacity, capacity);

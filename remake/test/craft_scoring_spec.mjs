@@ -21,7 +21,7 @@ const { improvementOf } = await import("../js/craft/advice.js");
 const { advanceToChapterTwo } = await import("../js/chapters/ch2-progress.js");
 const { advanceToChapterThree } = await import("../js/chapters/ch3-progress.js");
 const { evaluateMix, isSuyakiBowl } = await import("../js/craft/steps.js");
-const { BASE_PREF_SCALE, JUDGE_PROFILES, judgeMaxPrefDelta, evaluateJudgeScore } = await import("../js/chapters/ch2-tournament-state.js");
+const { judgeLiking, likingPoints } = await import("../js/craft/judge-liking.js");
 
 const flavors = JSON.parse(fs.readFileSync(new URL("../../data/flavors.json", import.meta.url), "utf8")).flavors;
 const equipment = JSON.parse(fs.readFileSync(new URL("../../data/equipment.json", import.meta.url), "utf8")).equipment;
@@ -311,26 +311,20 @@ delete s.flags._legacy_mint_tournament;
 assert.equal(isSuyakiBowl("suyaki_hagal"), true);
 assert.equal(isSuyakiBowl("silicone_bowl"), false);
 
-// 5. 審査員の最終得点式（1本化・同品質 Q=80 で好みだけを変えた計算例）
-assert.equal(BASE_PREF_SCALE, 20);
-assert.equal(judgeMaxPrefDelta("sensu"), 2.0);
-assert.equal(judgeMaxPrefDelta("dr_charcoal"), 3.0);
-assert.equal(judgeMaxPrefDelta("uezono"), 4.4);
-
-const expectedAtQ80 = {
-  sensu: [78.0, 79.0, 80.0, 81.0, 82.0],
-  dr_charcoal: [77.0, 78.5, 80.0, 81.5, 83.0],
-  uezono: [75.6, 77.8, 80.0, 82.2, 84.4],
-};
-const prefs = [-1.0, -0.5, 0.0, 0.5, 1.0];
-for (const [judgeId, expected] of Object.entries(expectedAtQ80)) {
-  const actual = prefs.map((p) => evaluateJudgeScore(judgeId, 80, p));
-  assert.deepEqual(actual, expected, `Judge ${judgeId} mismatch at Q=80`);
+// 5. 審査員の評価は、全員共通の出来＋その人の好み（VSF48）。吸い感が合えば4点、味は入れた割合で −4〜＋4点
+const cupOf = (mix, pack = "normal") => ({ mix, pack, waterResult: { drawFeel: "普通" } });
+for (const [judge, cs, draw, taste, why] of [
+  ["uezono", cupOf({ peach: 12 }), 4, 4, "吸い感もフルーティも好みどおり"],
+  ["uezono", cupOf({ peach: 6, chocolate: 6 }), 4, 2, "好きな味が半分なら半分"],
+  ["samechan", cupOf({ mint: 12 }, "fluffy"), 4, -4, "軽い吸い感は好き、刺激は苦手"],
+  ["emil", cupOf({ chocolate: 9, mint: 3 }, "firm"), 4, 2, "スイート大好きと刺激苦手を割合で足す"],
+  ["da_silva", cupOf({ peach: 12 }), 0, 4, "吸い感が合わなくても引かない"],
+  ["sensu", cupOf({ mint: 12 }), 4, 0, "千翠は味を問わない"],
+  ["dr_charcoal", cupOf({ peach: 12 }), 0, 0, "博士は味も吸い感も問わない"],
+]) {
+  assert.deepEqual(judgeLiking(judge, cs), { draw, taste }, `${judge}: ${why}`);
+  assert.equal(likingPoints(judge, cs), draw + taste);
 }
-// 将来の好み偏重審査員（qualityWeight: 0.50, prefWeight: 0.50 -> maxPrefDelta = ±10.0）
-const heavyJudge = { guest_heavy: { id: "guest_heavy", qualityWeight: 0.50, prefWeight: 0.50 } };
-assert.equal(judgeMaxPrefDelta("guest_heavy", heavyJudge), 10.0);
-assert.deepEqual(prefs.map((p) => evaluateJudgeScore("guest_heavy", 80, p, heavyJudge)), [70.0, 75.0, 80.0, 85.0, 90.0]);
 
 // 6. 廃止パイプの返金・移行（非所有セーブは書き換えない）
 const legacyWithPipes = JSON.parse(JSON.stringify(newGame()));

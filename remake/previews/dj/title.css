@@ -46,15 +46,14 @@
 }
 
 #party {
-  display:grid; align-items:center; column-gap:3.5cqw; grid-template-columns:23.5cqw minmax(0,1fr);
-  row-gap:1.2cqw; margin:4.8cqw 0;
+  display:grid; align-items:center; column-gap:3.5cqw; grid-template-columns:20cqw minmax(0,1fr);
+  row-gap:.9cqw; margin:4cqw 0;
 }
-#title-flyer { grid-row:span 4; width:100%; aspect-ratio:15/16; transform:rotate(-4deg); box-shadow:.6cqw 1.5cqw 2.2cqw #05021199 }
+#title-flyer { grid-row:span 3; width:100%; aspect-ratio:15/16; transform:rotate(-4deg); box-shadow:.6cqw 1.5cqw 2.2cqw #05021199 }
 .title-info { display:flex; align-items:center; gap:1.45cqw; font-size:3.2cqw; color:#e7dafa; white-space:nowrap }
 #title-set { background:var(--marker); color:var(--slate); font:900 3.45cqw/1.45 Arial,sans-serif; padding:0 1.2cqw; border-radius:.7cqw }
 #title-best { margin-left:auto; color:#ffd69d; font:700 3.3cqw var(--mono) }
 #party-name { font:italic 1000 6.1cqw/1 Arial,sans-serif; letter-spacing:-.035em }
-#party-wish { font-size:3.85cqw; letter-spacing:-.02em; white-space:pre-line; line-height:1.35 }
 .party-meta { display:flex; white-space:nowrap; justify-content:space-between; align-items:center; color:#d0c3e5; font-size:3.2cqw }
 #party-genre { font:700 3.4cqw Arial; letter-spacing:-.025em; color:var(--marker) }
 #title-library {

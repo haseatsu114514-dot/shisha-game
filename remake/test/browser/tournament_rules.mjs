@@ -70,23 +70,24 @@ await suite("tournament-rules", async check => {
     }
     assert.match(rules.legacyThird, /準備・提供・二度の調整で投票.*どこで何点入れるかは審査員次第/);
     // #4753 で第2章の審査席はサメちゃん・チャコール博士・千翠。上園は旧セーブの試合だけ
-    assert.match(rules.secondBefore, /ゲスト審査員は大会当日発表.*チャコール博士.*千翠/);
-    assert.doesNotMatch(rules.secondBefore, /サメちゃん|あげはに2点/);
-    assert.match(rules.second, /サメちゃんはあげはに2点、クラウドに2点.*チャコール博士は神崎竜二に3点.*千翠はクラウドに3点/);
-    assert.doesNotMatch(rules.second, /上園/);
-    assert.match(rules.legacySecond, /上園はあげはに4点、クラウドに1点.*チャコール博士は神崎竜二に3点.*千翠はクラウドに3点/);
-    assert.doesNotMatch(rules.legacySecond, /サメちゃん/);
-    assert.match(rules.third, /エミル・チャコール博士・千翠.*試喫順.*水を挟まず洞吹の直後.*千翠は毎回飲む/);
-    assert.match(rules.third, /上園は提供時の香りも見る.*審査員4人が各10点/);
-    assert.match(rules.legacyThird, /審査員3人が各10点/);
+    assert.match(rules.secondBefore, /ゲスト審査員は大会当日発表/);
+    assert.doesNotMatch(rules.secondBefore, /サメちゃん/);
+    for (const sheet of [rules.second, rules.legacySecond]) assert.doesNotMatch(sheet, /ゲスト審査員は大会当日発表/);
+    // 出来の見方は全員同じで、審査員の違いは吸い感と味の好みだけ（VSF48）。人ごとの重み・加点は書かない。
+    for (const [name, sheet] of Object.entries(rules)) {
+      if (["legacyJudging", "legacyFourth"].includes(name)) { assert.doesNotMatch(sheet, /好みに合う台/, name); continue; }
+      assert.match(sheet, /出来の見方は全員同じ。吸い感と味が好みに合う台ほど、その審査員の評価が上がり/, name);
+      assert.doesNotMatch(sheet, /重み|香りも見る|(?:あげは|神崎竜二|クラウド)に\d点/, name);
+    }
+    assert.match(rules.third, /試喫順.*水を挟まず洞吹の直後.*エミルなら2点、上園なら1点下がり、博士なら2点上がる.*千翠は毎回飲む.*審査員4人が各10点/);
+    assert.match(rules.legacyThird, /エミルなら2点下がり、博士なら2点上がる.*審査員3人が各10点/);
     assert.doesNotMatch(rules.legacyThird, /上園/);
-    assert.match(rules.fourth, /はじめの台は.*穴あけを省いた台は、その項目を外す.*千翠が最終総合を25.*ダ・シルヴァが炭の温度を25.*エミルが調整2・3回目の平均を25.*ほかの項目は各15/);
-    assert.match(rules.fourth, /博士は炭の温度を25.*審査員4人が各10点/);
+    assert.match(rules.fourth, /はじめの台は.*調整2・3回目の平均.*穴あけを省いた台は、その項目を外す.*審査員4人が各10点/);
     assert.match(rules.fourth, /三度目の調整のあとに全項目で一度だけ評価する.*相手の台には、最後の出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
     assert.match(rules.midFourth, /その回までに確定した項目.*相手の台には、各回ごとの出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
     assert.match(rules.legacyFourth, /その回までに仕上げた工程の平均.*最後の回は一台の総合点/);
     assert.match(rules.legacyFourth, /2位に1点/);
-    assert.doesNotMatch(rules.legacyFourth, /項目の重み|比較票/);
+    assert.doesNotMatch(rules.legacyFourth, /比較票/);
     const open = (chapter = 1) => page.evaluate(async chapter => {
       const { state } = await import('./js/core/state.js');
       state.chapter = chapter;

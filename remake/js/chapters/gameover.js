@@ -138,10 +138,11 @@ let nextScript = 0;
 let previousContinueSpeaker = null;
 // 初回はカウント演出だけを見せ、選択期限を設けない。再挑戦以降は20秒で終了する。
 export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRetry, onTitle,
-  soundEffects = true, reducedMotion = false, layout = continueLayoutSetting(), background = "stage", context = null, difficulty = 0 } = {}) {
+  soundEffects = true, reducedMotion = false, layout = continueLayoutSetting(), background = "stage", context = null, difficulty = 0, opponent = null } = {}) {
   // difficulty: 1敗目からの救済で選べるいちばんやさしい段（0: 聞かない・1: イージーまで・2: ベリーイージーまで。WIN14）。
   // 再挑戦を押すとカウントを止めて同じ画面で難易度を選び、選んだ段を onRetry(段) へ渡す。
   // variant: 整数=スミさんの台本番号、"lover:<id>"=その恋人、null=通常（スミさんか恋人を同じ確率で選ぶ）。
+  if (opponent) variant = "sumi";
   const forced = typeof variant === "string" && variant.startsWith("lover:") ? LOVER_CONTINUE_SCRIPTS[variant.slice(6)] : null;
   const chosen = !forced && variant == null
     ? chooseContinueSpeaker(state?.lovers || [], state?.chapter || 1, Math.random, previousContinueSpeaker) : "sumi";
@@ -159,7 +160,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
   let active = true, started = false;
   let pauseReasons = new Set(["not-connected"]);
   const view = createContinueView({ script, speaker, character: script.name || "スミさん",
-    lover: speaker !== "sumi", layout, background, chapter: detail.chapter,
+    lover: speaker !== "sumi", layout, background, chapter: detail.chapter, opponent, timed, assist: encore && difficulty > 0,
     onType: () => { if (active && started && !pauseReasons.size) audio.voice(speaker); } });
   const { root } = view;
   const owner = state;
@@ -424,7 +425,9 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     root.dataset.phase = "reaction";
     root.classList.remove("go-urgent", "go-done");
     view.reaction(script.reactions[value], value);
-    view.proceed.textContent = value === "retry" ? "大会へ進む" : "タイトルへ";
+    view.proceed.textContent = opponent
+      ? (value === "retry" ? "再戦へ" : "相手選択へ")
+      : (value === "retry" ? "大会へ進む" : "タイトルへ");
     view.proceed.setAttribute("aria-disabled", "true");
     view.announce(script.reactions[value].text.join(""));
     reactionAt = performance.now();
@@ -448,7 +451,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     observer.disconnect();
     observer.observe(root.parentNode, { childList: true });
     audio.start();
-    view.announceTime(timed ? "20秒以内に選択。時間切れでタイトルへ戻ります。" : "初回は時間制限がありません。カウント後も選べます。");
+    view.announceTime(timed ? `20秒以内に選択。時間切れで${opponent ? "相手選択" : "タイトル"}へ戻ります。` : "初回は時間制限がありません。カウント後も選べます。");
     sync(0, false);
     entry = window.setTimeout(() => { if (available() && !choice) audio.title(); }, 400);
     ticker = window.setInterval(tick, 70);

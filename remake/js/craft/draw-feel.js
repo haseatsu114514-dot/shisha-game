@@ -1,5 +1,4 @@
-import { DRAW_LEVELS, JUDGE_TASTING } from "../core/judge-preferences.js";
-import { tastingFocus } from "./tasting.js";
+import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { waterDrawFeel } from "./water.js";
 import { effectiveOpenings, STANDARD_OPENINGS } from "./holes_logic.js";
 
@@ -19,12 +18,3 @@ export function drawResistance(cs) {
 
 export const drawLabel = resistance => DRAW_LEVELS[resistance < -.5 ? 0 : resistance > .5 ? 2 : 1];
 export const drawFeel = cs => drawLabel(drawResistance(cs));
-
-export function drawMatchBonus(judge, round, craft) {
-  const preference = JUDGE_TASTING[judge];
-  if (!craft?.waterResult?.drawFeel || craft.failed || !preference?.draw || round !== tastingFocus(craft, judge)) return 0;
-  return drawFeel(craft) === preference.draw ? 2 : 0;
-}
-
-/** 最終評価だけの試合（FVO）。途中の回が無いので、各審査員の吸い心地の好みは最後の一回でまとめて見る。 */
-export const finalDrawBonus = (judge, craft) => drawMatchBonus(judge, tastingFocus(craft, judge), craft);

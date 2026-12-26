@@ -164,6 +164,7 @@ await suite("dj-club", async check => {
     assert.equal(saved, "A", "recorded to the autosave");
 
     await frame.locator("#exit").tap();
+    await frame.locator("#confirm-stop").tap();
     await page.locator(t("dj-frame")).waitFor({ state: "detached" });
     // 初めてのAランク: ヨルと短く話してからメニューへ戻る（一度だけ）。
     await page.locator(".toast", { hasText: "針間ヨル「いいつなぎ" }).waitFor();
