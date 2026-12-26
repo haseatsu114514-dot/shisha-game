@@ -373,8 +373,9 @@ export async function stepMix(cs) {
   const format = tournamentFormat(cs);
   const cap = bowlCapacity(cs, DB.equipById[cs.equip.bowl]?.capacity || 12);
   const minimum = format?.grams ?? reg?.exact ?? 12;
+  const taskLabel = cs.practiceKind === "rival_battle" ? reg?.label.replace("大会支給", "勝負用に支給") : reg?.label;
   const hint = format ? `合計${cap}gちょうど。1gずつ量ろう。${reg?.label || ""}`
-    : `${cap}gまで詰められるボウル。${reg ? reg.label + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`;
+    : `${cap}gまで詰められるボウル。${taskLabel ? taskLabel + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`;
   const panel = stepPanel("mix", "フレーバーのミックス", lessonHint(cs, "mix", hint));
   const consumes = cs.mode === "tournament";
   const supplyId = reg?.supply || null;
