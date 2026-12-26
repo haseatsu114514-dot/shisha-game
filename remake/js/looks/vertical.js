@@ -41,14 +41,15 @@ let loadingScenes = null;
 const PAD_ART = ["pad-ring", "pad-button"].map(name => imgFileUrl(`ui/vertical/${name}.webp`));
 
 /** タイトルの後に使う場面・CSS・パッドの絵を読む。先に出しているタイトルはそのまま続く。失敗したら、次に呼んだ時に取り直す。 */
-export function loadScenes() {
+export function loadScenes(sceneModule) {
   return loadingScenes ??= Promise.all([
-    import("./vertical/scenes.js"),
+    sceneModule ?? import("./vertical/scenes.js"),
     withMinigameStyles(["look-vertical-parts", "look-vertical-live"]),
     ...PAD_ART.map(url => imageReady(url, 15000, { keep: true })),
   ]).then(([module]) => {
-    later = module;
-    setLimeCoachView(module.limeCoachView);
+    // 単体ページで使わない場面の判定は閉じたままにする。
+    later = { ...later, ...module };
+    setLimeCoachView(later.limeCoachView);
     session?.addScenes();
   }).catch(error => {
     loadingScenes = null;
@@ -60,7 +61,7 @@ export function loadScenes() {
  * 様式「縦画面」の出し入れ（looks/index.js から呼ばれる）。PCでは横長の窓でも縦の外枠を動かす。
  * titleFirst: タイトルと読み込みの覆いだけで始める。残りの場面は、呼び出し側が loadScenes で読む（main.js の起動）。
  */
-export async function setActive(on, { titleFirst = false } = {}) {
+export async function setActive(on, { titleFirst = false, sceneModule } = {}) {
   if (active === !!on) return;
   active = !!on;
   if (!active) {
@@ -73,7 +74,7 @@ export async function setActive(on, { titleFirst = false } = {}) {
   // 横持ちで起動しても、最初の回転前に縦表示の準備とエラー処理を済ませる。
   const orientation = window.matchMedia(PHONE_LANDSCAPE);
   query = orientation;
-  await Promise.all([withMinigameStyles("look-vertical"), titleFirst ? null : loadScenes()]);
+  await Promise.all([withMinigameStyles("look-vertical"), titleFirst ? null : loadScenes(sceneModule)]);
   if (query !== orientation) return;
   query.addEventListener("change", syncOrientation);
   syncOrientation();
@@ -298,7 +299,8 @@ function start() {
   function affinityPlacement() {
     // 成長札はタブや装備の選択に重ねず、ゲームに戻った時に続きを見せる。
     const reward = affinity.rewardNext;
-    if (reward && sceneName === "sheet") return null;
+    // サンドボードの判定前に報酬で勝敗を明かさない。砂丘を下りた後に通知を再開する。
+    if (reward && (sceneName === "sheet" || document.getElementById("stage")?.dataset.portraitScene === "sandboard")) return null;
     if (sceneName === "craft" && frame.root.querySelector(".vtc-intro:not([hidden])")) return null;
     if (sceneName === "vn") {
       if (frame.root.dataset.posters === "true" || frame.root.querySelector(".vt-cutin:not([hidden])")) return null;

@@ -8,14 +8,31 @@ export const GOOD = 0.35;
 export const DUEL_WIN_STAMINA = 24;
 const EPSILON = 1e-9; // 固定刻みを加算したときの判定端の丸め誤差。
 
-// 先行、追い込み、一定のペース。描画のレーン順は最後まで変えない。
-const profiles = [
-  { id: "kamal", name: "カマル", start: 19.5, early: 1.2, kick: -0.21, phase: 0 },
-  { id: "reef", name: "リーフ", start: 17.9, early: -1.3, kick: 0.23, phase: 2 },
-  { id: "sabur", name: "サブール", start: 18.7, early: 0, kick: 0, phase: 4 },
+// 3秒の競り合いのどこで仕掛けるか。加速にかかる時間を考慮し、前半型ほど上げ幅を抑える。
+export const DUEL_LENGTH = 3;
+export const ATTACK_LENGTH = 1.5;
+export const profiles = [
+  { id: "kamal", name: "カマル", style: "先行勝負", start: 19.5, early: 1.2, kick: -0.21, phase: 0,
+    attackAt: 0, attack: 0.65, rest: -0.91 },
+  { id: "reef", name: "リーフ", style: "追い込み", start: 17.9, early: -1.3, kick: 0.23, phase: 2,
+    attackAt: 1.5, attack: 1.3, rest: -1.3 },
+  { id: "sabur", name: "サブール", style: "中盤勝負", start: 18.7, early: 0, kick: 0, phase: 4,
+    attackAt: 0.75, attack: 0.5, rest: -0.85 },
 ];
 
-export function createRace(level = 1, seed = 1, { id: cup = "practice", length = LENGTH } = {}) {
+// 相手の走り、砂煙、操作盤が同じ時計を参照する。仕掛けの始点の 0 は有効。
+export function attackProgress(s) {
+  if (!s.duel) return null;
+  const rival = s.rivals.find((r) => r.id === s.duel.id);
+  return attackPhase(rival, s.t - s.duel.start);
+}
+
+export function attackPhase(rival, t) {
+  const elapsed = t - rival.attackAt;
+  return elapsed < -EPSILON || elapsed >= ATTACK_LENGTH - EPSILON ? null : Math.max(0, elapsed / ATTACK_LENGTH);
+}
+
+export function createRace(level = 1, seed = 1, { id: cup = "practice", length = LENGTH, skill = null } = {}) {
   // 調子の抽選で声掛けの乱数列を変えない。
   const draw = { seed: Math.imul(seed, 0x9e3779b1) };
   const rivals = profiles.map((profile, i) => ({
@@ -49,6 +66,8 @@ export function createRace(level = 1, seed = 1, { id: cup = "practice", length =
     boosting: false,
     exhausted: false,
     surge: 0,
+    skill,
+    skillUsed: false,
     cue: { at: 2, lead: 1.35 },
     perfect: 0,
     good: 0,
@@ -62,9 +81,13 @@ export function createRace(level = 1, seed = 1, { id: cup = "practice", length =
     emptyWhip: 0,
     combo: 0,
     bestCombo: 0,
+    splits: [],
+    earlyMiss: 0,
+    lastEarly: false,
     duel: null,
     lastDuelId: null,
     nextDuel: 2.75,
+    counters: 0,
     duelWins: 0,
     duelLosses: 0,
     final: false,
@@ -93,6 +116,8 @@ function judge(s, grade) {
   s[grade]++;
   s.events.push(grade);
   if (grade === "miss") {
+    s.lastEarly = s.t < s.cue.at;
+    if (s.lastEarly) s.earlyMiss++;
     s.combo = 0;
   } else {
     s.combo++;
@@ -127,9 +152,27 @@ export function call(s) {
   judge(s, error <= PERFECT + EPSILON ? "perfect" : error <= GOOD + EPSILON ? "good" : "miss");
 }
 
+// 仕掛けに反応して押した時だけ。押しっぱなしや連打で延長しない。
+export function canCounter(s) {
+  return s.stamina > 0 && !s.exhausted && s.duel?.counterUntil === undefined && attackProgress(s) !== null;
+}
+
+export function countering(s) {
+  return s.held && s.t + EPSILON < (s.duel?.counterUntil ?? 0);
+}
+
 export function whip(s, held) {
   if (s.done) return;
-  if (!s.held && held) s.whips++;
+  if (!s.held && held) {
+    s.whips++;
+    if (canCounter(s)) {
+      s.duel.counterUntil = Math.min(s.duel.end, s.t + 1);
+      s.counters++;
+      s.events.push("counter");
+    }
+  } else if (!held && countering(s)) {
+    s.duel.counterUntil = s.t;
+  }
   s.held = !!held;
 }
 
@@ -181,9 +224,18 @@ export function pilotInput(s, pilot) {
   else whip(s, s.duel && s.t - s.duel.start > 0.25 && s.stamina > (s.held ? reserve : reserve + 10));
 }
 
+function activateSkill(s, id) {
+  if (s.skillUsed || s.skill !== id) return;
+  s.skillUsed = true;
+  if (id === "breath") recover(s, 12, "skill");
+  else s.surge += id === "grit" ? 3.2 : 2.4;
+  s.events.push("skill");
+}
+
 function stamina(s, dt) {
   s.boosting = s.held && !s.exhausted;
   if (s.boosting) {
+    if (countering(s)) return;
     s.stamina = Math.max(0, s.stamina - 17 * dt);
     if (!s.stamina) {
       s.boosting = false;
@@ -203,9 +255,9 @@ function stamina(s, dt) {
 function rivalPace(s, r) {
   const gap = s.distance - r.distance;
   const wave = Math.sin(s.t * 1.2 + r.phase) * 0.5;
-  // 競り合う相手だけが前半に少し足をため、残り1.5秒で仕掛けてくる。
+  // 競り合う相手だけ、得意な時間帯にペースを上げる。
   const paired = s.duel?.id === r.id;
-  const counter = paired ? (s.duel.end - s.t <= 1.5 ? 0.85 : -0.9) : 0;
+  const counter = paired ? (attackPhase(r, s.t - s.duel.start) !== null ? r.attack : r.rest) : 0;
   // 競り負けた相手は消耗する。最後の直線では位置に関係なく残した力で走る。
   if (r.distance >= s.length - s.finalFrom)
     return 21.15 + s.level * 1.3 + r.kick + r.form + wave - r.losses * 0.3 + counter;
@@ -264,7 +316,7 @@ function duel(s) {
     }
     if (target) {
       target.duels++;
-      s.duel = { id: target.id, start: s.t, end: s.t + 3 };
+      s.duel = { id: target.id, start: s.t, end: s.t + DUEL_LENGTH };
       s.events.push("duel");
     }
     return;
@@ -282,6 +334,7 @@ function duel(s) {
   } else {
     s.duelLosses++;
     s.events.push("lose");
+    activateSkill(s, "grit");
   }
   s.lastDuelId = r.id;
   s.duel = null;
@@ -315,6 +368,7 @@ function standings(s) {
 export function step(s, dt) {
   if (s.done || !(dt > 0)) return;
   stamina(s, dt);
+  if (s.stamina <= 20) activateSkill(s, "breath");
   const boost = s.boosting ? (s.final ? 4.9 : 3.6) : 0;
   // 残り20からは足が重くなる。使い切ると30まで回復するのを待つ。
   const fatigue = Math.max(0, 20 - s.stamina) * 0.11;
@@ -351,6 +405,11 @@ export function step(s, dt) {
     finishRivals(s, dt);
   }
   standings(s);
+  // 順位確定後に記録する。表示フレームが飛んでも通過時点を取りこぼさない。
+  const marker = (s.splits.length + 1) * s.length / 4;
+  if (finished || (marker < s.length && s.distance >= marker)) {
+    s.splits.push({ marker, rank: s.rank, stamina: Math.round(s.stamina) });
+  }
   // 自分が後着でも先頭の通過を再生できるよう、この刻みの中の通過時刻まで戻して記録する。
   if (!s.photo && (finished || s.rivals.some((r) => r.finishedAt !== null))) {
     const field = [...s.rivals, s];
@@ -370,6 +429,7 @@ export function step(s, dt) {
   if (!s.final && s.distance >= s.length - s.finalFrom) {
     s.final = true;
     s.events.push("final");
+    activateSkill(s, "wind");
   }
   if (s.cue) {
     // ゴール直前、輪が重なる前に走り抜けてしまう合図は出さない。

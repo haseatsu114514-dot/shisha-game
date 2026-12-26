@@ -1,9 +1,12 @@
+import { finishLine } from "./chatter.js";
+import { createSplits } from "./splits.js";
 import { SANDBOARD_RULES_VERSION } from "../../js/minigames/desert-ride-model.js";
 import { config } from "../../js/core/state.js";
 import { canJumpBig, canRecover, COURSE_PACKS, press, boost, createGame, rivalAt, rivalRun, summary, practiceCourse, buildCourse, step, desertDisplayBests } from "./race.js";
 import { createWorld, prepareDunes } from "./world.js";
 import { createHud } from "./hud.js";
 import { prepare } from "./art.js";
+import { createPhotoFinish } from "./photo-finish.js";
 import { createSound } from "./sound.js";
 import { levels, menu, selectLevel, brief, soundButton, guide, panel, pause, results } from "./menu.js";
 
@@ -11,7 +14,9 @@ const stage = document.querySelector("#dunes");
 const canvas = stage.querySelector("canvas");
 const screen = stage.querySelector("#screen");
 const play = stage.querySelector("#play");
+const replay = stage.querySelector("#replay");
 const hud = createHud(play);
+const splits = createSplits();
 const sound = createSound();
 const storage = "desert-ride.astra.1";
 const params = new URLSearchParams(location.search);
@@ -39,7 +44,7 @@ function save() {
 sound.mute(state.muted);
 
 let mode, g, world, previous, result, record, unlocked;
-let preparing;
+let preparing, reply, camera;
 let frame, last, countdown, beat, coast, accumulator, freeze, generation = 0;
 const held = new Map();
 const dt = 1/60;
@@ -62,7 +67,7 @@ function home() {
   preparing?.abort();
   sound.menu();
   play.hidden = true;
-  world = g = null;
+  world = g = camera = null;
   show("home",menu(state));
   selectLevel(screen, state);
 }
@@ -88,11 +93,13 @@ async function start(practice, retry = false) {
     const course = practice ? practiceCourse() : buildCourse({ id: pack.id, tier });
     const rival = practice ? null : rivalRun(course,{ who,tier });
     world = createWorld(canvas,art,texture);
+    camera = rival && createPhotoFinish(canvas,replay,art,texture,sound);
     g = createGame(course,{ rival,tier });
     coast = freeze = accumulator = 0;
     note = "";
     countdown = practice ? 0 : (retry ? 1.2 : 2.4);
     beat = countdown / 3;
+    splits.reset(retry && !practice);
     hud.reset(g);
     render();
     run();
@@ -127,11 +134,16 @@ function finish() {
   result = summary(g);
   const duel = result.race;
   record = unlocked = false;
-  sound.cue(!duel ? "finish" : duel.won ? "win" : "lose");
+  if (g.photo) {
+    camera.start(g, hud.firstLead, state.reduced);
+    clearKeys();
+    play.hidden = true;
+  } else sound.cue(!duel ? "finish" : duel.won ? "win" : "lose");
   if (!duel) {
     if (embedded) send("sandboard-practice");
     return;
   }
+  reply = finishLine(result, splits.finish, reply, hud.firstLead, !!g.photo);
   if (embedded) {
     result.rulesVersion = SANDBOARD_RULES_VERSION;
     send("sandboard-result", { result, run: ++runId });
@@ -147,15 +159,20 @@ function finish() {
   save();
 }
 function end() {
+  replay.hidden = true;
   play.hidden = true;
-  show("results", results(result, record, unlocked, !!params.get("course"), g.stats, state, note));
+  show("results", results(result, record, unlocked, !!params.get("course"), g.stats, state, note, splits.finish, reply, g.timing));
 }
 function render() {
-  const rival = g.rival && rivalAt(g.rival,g.rivalClock+coast);
+  if (!replay.hidden) return camera.draw(coast);
+  // 通常ゴールはそのまま滑り抜ける。後続だけが勝者を追い越して見えないようにする。
+  let rivalTime = g.rivalClock + coast;
+  if (g.race?.won) rivalTime = Math.min(rivalTime,g.rival.finishTime);
+  const rival = g.rival && rivalAt(g.rival,rivalTime);
   const message = countdown > 0 ? String(Math.ceil(countdown/beat)) : g.finished ? "GOAL!" :
     g.t < .55 && g.rival ? "GO!" : "";
   world.draw(g,rival,state.reduced,coast);
-  hud.render(g,rival,message);
+  hud.render(g,rival,message,splits.current(g.t),state.reduced);
 }
 function tick(now) {
   const elapsed = Math.max(0, Math.min(.1,(now-last)/1000));
@@ -169,7 +186,7 @@ function tick(now) {
     }
   } else if (g.finished) {
     coast += elapsed;
-    if (coast >= 1.15) return end();
+    if (coast >= (replay.hidden ? 1.15 : camera.duration())) return end();
     render();
   } else if (freeze > 0) freeze -= elapsed;
   else {
@@ -184,12 +201,14 @@ function tick(now) {
     for (const key of held.values()) input[key] = true;
     while (accumulator >= dt && !g.finished) {
       step(g,input,dt);
+      camera?.track(g);
+      splits.update(g);
       accumulator -= dt;
     }
     for (const ev of g.events) {
       hud.event(ev,g);
       sound.event(ev);
-      world.event(ev);
+      world.event(ev,g.race);
       if (!state.reduced) {
         if (ev.kind === "fall") freeze = .12;
         if (ev.kind === "smash" || ev.grade === "perfect") freeze = .05;
@@ -203,9 +222,12 @@ function tick(now) {
   frame = requestAnimationFrame(tick);
 }
 
+function skipFinish() {
+  if (coast >= (replay.hidden ? .35 : camera.skipAt())) end();
+}
 function control(key, id) {
   if (mode !== "play" || held.has(id)) return;
-  if (g.finished) { if (coast > .35) end(); return; }
+  if (g.finished) return skipFinish();
   sound.unlock();
   hud.buttons[key].classList.add("held");
   held.set(id,key);
@@ -220,6 +242,11 @@ function release(id) {
 }
 stage.addEventListener("pointerdown", e => {
   if (mode !== "play" || e.button !== 0) return;
+  if (g.finished) {
+    e.preventDefault();
+    stage.setPointerCapture(e.pointerId);
+    return skipFinish();
+  }
   const key = e.target.closest("[data-key]")?.dataset.key || (e.target === canvas ? "jump" : "");
   if (!key) return;
   e.preventDefault();
@@ -236,6 +263,11 @@ const keys = {
 };
 window.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || (e.code === "Escape" && e.repeat)) return;
+  if (mode === "play" && g.finished && e.code === "Enter") {
+    e.preventDefault();
+    if (!e.repeat) skipFinish();
+    return;
+  }
   if (e.code === "Escape") {
     if (mode === "play") interrupt();
     else if (mode === "pause-guide") show("pause",pause(state));
@@ -264,6 +296,7 @@ stage.addEventListener("click",e => {
   const button = e.target.closest("[data-do]");
   const action = button?.dataset.do;
   if (!action) return;
+  if (action === "skip") return skipFinish();
   sound.unlock();
   if (action !== "sound") sound.cue(action === "home" ? "back" : "select");
   if (action === "locked") return show("guide",guide(true,state));

@@ -7,7 +7,7 @@ import { advanceToChapterFour, CH4_PROLOGUE, completeChapterFourScene, chapterFo
 import { chapterFourResultScript } from "../js/chapters/ch4-morning.js";
 import { chapterFourMatch, startChapterFourCraft as startCurrentChapterFourCraft, beginChapterFourStep, finishChapterFourStep,
   recoverChapterFourStep, resetChapterFourCraft, CH4_JUDGES, CH4_CONTESTANTS, CH4_RIVAL_CURVE, chapterFourJudges, chapterFourStandings,
-  CH4_RULES_VERSION, CH4_SPEND, CH4_LEGACY_SPEND, CH4_LEGACY_RIVAL_CURVE, CH4_V3_RIVAL_CURVE, chapterFourVoteSteps, chapterFourJudgeQuality, chapterFourRetryContext } from "../js/chapters/ch4-tournament-state.js";
+  CH4_RULES_VERSION, CH4_SPEND, CH4_LEGACY_SPEND, CH4_LEGACY_RIVAL_CURVE, CH4_V3_RIVAL_CURVE, chapterFourVoteSteps, chapterFourQuality, chapterFourRetryContext } from "../js/chapters/ch4-tournament-state.js";
 import { formatForChapter } from "../js/craft/tournament-format.js";
 import { liftRivalScore, setRivalScoreObserver } from "../js/core/ngplus-difficulty.js";
 // Shared score/served-eval imports browser audio; only its visibility observer runs at module load.
@@ -72,7 +72,7 @@ const craft = (score = 96) => ({ chapter: 4, mode: "tournament", mix: { sakura: 
 {
   const cs = { ...craft(), tournamentFormat: formatForChapter(4) };
   cs.careHistory.push({ score: 96, temp: .54 });
-  const quality = bowl => chapterFourJudgeQuality(bowl, 3, "emil");
+  const quality = bowl => chapterFourQuality(bowl, 3);
   assert.equal(quality(cs), quality(craft()));
   cs.careHistory[2].score = 16;
   assert(quality(cs) < quality(craft()));
@@ -149,18 +149,18 @@ function useLegacyRules(p, version) {
   const legacy = chapterFourResultScript(source, value, {});
   assert.deepEqual(legacy.lines, current.lines.filter(line => line.speaker !== "dr_charcoal"));
 }
-// 版3では同じ記録から審査員ごとの票が分かれ、一律に高い記録では一致する。
+// 同じ出来の一台でも、吸い感が好みに合う審査員の票だけが動く（VSF48）。一律に高い記録では一致する。
 {
-  const divergent = craft(88);
-  divergent.holes.score = 82;
-  divergent.heat.score = 100;
-  divergent.servedQuality = 90;
-  divergent.careHistory[0].score = 76;
-  divergent.careHistory[1].score = 96;
-  const p = drive(entry(), divergent);
-  assert.equal(p.result.rulesVersion, CH4_RULES_VERSION);
+  const cup = drawFeel => drive(entry(), { ...craft(90), waterResult: { drawFeel } });
+  const heavy = cup("重い"), light = cup("軽い");
+  assert.equal(heavy.result.rulesVersion, CH4_RULES_VERSION);
   // 審査の票（順位を決める票）。接戦の配り方（VBD04）で見せる票は、この順位のまま差を詰める。
-  assert(new Set(CH4_JUDGES.map(j => JSON.stringify(p.judged[j]))).size > 1, "審査員別の重みが実票に出る");
+  const favorite = (p, judge) => CH4_CONTESTANTS.reduce((best, id) => p.judged[judge][id] > p.judged[judge][best] ? id : best);
+  for (const judge of ["da_silva", "emil"]) {
+    assert.equal(favorite(heavy, judge), "hajime", "重い吸い感が好みに合う");
+    assert.notEqual(favorite(light, judge), "hajime");
+  }
+  for (const judge of ["sensu", "dr_charcoal"]) assert.deepEqual(heavy.judged[judge], light.judged[judge], "好みに関わらない吸い感では動かない");
   const agreed = drive(entry(), craft(100));
   for (const judge of CH4_JUDGES) {
     const expected = agreed.roundVotes.reduce((sum, r) => {

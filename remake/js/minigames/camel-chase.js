@@ -10,7 +10,7 @@ import { withMinigameLoading } from "./minigame-loading.js";
 
 // タイトル・大会選択・結果では、専用のタイトル曲（Suno生成・オーナー採用）を本編のBGMとして流す。
 const CAMEL_MENU_BGM = "bgm_camel_title";
-const MENU_PHASES = new Set(["title", "cups", "guide", "rules", "result"]);
+const MENU_PHASES = new Set(["title", "cups", "guide", "rules", "rivals", "stable", "result"]);
 
 let styleRetry = 0;
 
@@ -91,6 +91,10 @@ export async function runCamelRace({ host = document.getElementById("stage"), si
       musicVolume: muted ? 0 : config.bgmVolume,
       seVolume: muted ? 0 : config.seVolume,
       onFinish: (run) => runs.push(run),
+      // 完走後、結果画面で選んだ次走の技も、同じ完走分の記録として確定する。
+      onEquip(skill) {
+        if (runs.length) runs.at(-1).nextSkill = skill;
+      },
       onExit: exit,
       onPhase: applyPhase,
     });

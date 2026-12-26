@@ -11,7 +11,7 @@ import { bgUrl, displayName, faceIconUrl } from "../core/data.js";
 import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
-import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotDrawComment, ballotTastingComment } from "./judge-ballot-comment.js";
+import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotLikingComment, ballotTastingComment } from "./judge-ballot-comment.js";
 import { feedbackLine, evaluationOf } from "./feedback.js";
 import { regulationFor } from "./steps.js";
 import { craftRankThresholds } from "./common.js";
@@ -331,18 +331,18 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       lane.node.classList.remove("hit");
     }
     comment.classList.add("pending");
-    // 試喫を重視する回は本人の感想。それ以外ではミックスの印象、工程、配合、最終回の制作ランクを分担する。
+    // 吸い感と味の好みを先に話す。それ以外では本人の感想、ミックスの印象、工程、配合、最終回の制作ランクを分担する。
     if (regulars) line.textContent = regulars.comments[judge];
     else {
-      const tasting = ballotTastingComment(judge, round, craft, to, finalOnly);
+      const liking = ballotLikingComment(judge, round, craft, to, finalOnly);
+      const tasting = ballotTastingComment(judge, round, craft, finalOnly);
       const impression = mixImpressionComment(judge, round, craft);
       const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
       const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
       const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === finalRound;
       if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備だけでは、票は入れん。";
       else {
-        const draw = ballotDrawComment(judge, round, craft, to, finalOnly);
-        const phrase = draw || tasting || impression || temperature || rank || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
+        const phrase = liking || tasting || impression || temperature || rank || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
         line.textContent = phrase.match(/^[^。！？!?]+[。！？!?]?/u)?.[0] || phrase;
       }
     }

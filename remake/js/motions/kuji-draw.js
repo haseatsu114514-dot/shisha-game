@@ -3,7 +3,7 @@
 import { el, sleep } from "../core/util.js";
 import { SE, createKujiAudio, warmKujiAudio, preloadBubbling, startBubbling } from "../core/audio.js";
 import { reducedMotion, calmFlash } from "../core/transition-kit.js";
-import { kujiBallUrl, lookOf, KUJI_LOOKS } from "./kuji-art.js";
+import { kujiBallUrl, lookOf } from "./kuji-art.js";
 import { openingFor, playOpening } from "./kuji-opening.js";
 import { showPrizePearl, warmKujiOptics } from "./kuji-optics.js";
 import { BALL, RANK_LIGHT } from "./garagara-stage.js";
@@ -20,7 +20,7 @@ const top = r => r === "S" || r === "LAST";
 const RANKS = ["C", "B", "A", "S", "LAST"];
 const PULL = 190,
   STOP = 1770,
-  AUTO = 1280;
+  AUTO = 920;
 const EXIT = 250,
   CUP = 344;
 
@@ -38,11 +38,19 @@ function sequence(ranks) {
   return ranks.map((rank, i) => {
     const start = time;
     const steps = multi && !top(rank) ? [rank] : RANKS.slice(0, RANKS.indexOf(rank) + 1);
-    const beat = multi ? (rank === "A" ? 150 : 84) : 188;
-    const pop = start + steps.length * beat + (top(rank) ? 370 : 0);
-    const land = pop + (top(rank) ? 465 : multi ? 175 : 340);
-    time = land + (top(rank) ? 380 : 32);
-    return { rank, i, start, steps, beat, pop, land };
+    // 色送りは加速し、上位だけ最後の爪でいったん止める。音と絵は同じ時刻表を読む。
+    const intervals = multi ? [116, 91, 72, 66, 58] : [210, 168, 133, 104, 86];
+    let pop = start;
+    const cues = steps.map((_, j) => {
+      const cue = pop;
+      pop += intervals[j];
+      return cue;
+    });
+    if (top(rank)) pop += rank === "LAST" ? 455 : 335;
+    else if (rank === "A") pop += 94;
+    const land = pop + (top(rank) ? 420 : multi ? 156 : 340);
+    time = land + (top(rank) ? 420 : rank === "A" ? 68 : 16);
+    return { rank, i, start, steps, cues, pop, land };
   });
 }
 
@@ -195,9 +203,10 @@ function collection(g, drops, t, pics, y, shelf, scale) {
     g.fill();
     g.stroke();
     if (t < land) continue;
-    const k = ramp(t, land, land + 360);
+    const rest = top(rank) ? 212 : rank === "A" ? 146 : 0;
+    const k = ramp(t, land + rest, land + rest + 310);
     const dy = y + CUP * scale;
-    const py = dy + (shelf - dy) * k - 4 * k * (1 - k) * 72;
+    const py = dy - (rest ? 22 * Math.sin(Math.PI * clamp((t - land) / rest)) : 0) + (shelf - dy) * k - 4 * k * (1 - k) * 72;
     const px = 350 + x * k;
     if (top(rank)) glow(g, px, py, 62, RANK_LIGHT[rank][0], 0.88);
     pearl(g, pics[rank], rank, px, py, 30 * scale * (1 - k) + 25 * k);
@@ -327,10 +336,10 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
       sounds.play("bell", rank === "S" ? 1.14 : 0.88, 0.92);
     } else if (rank === "A") sounds.play("bell", 1.2, 0.69);
     fx.ring(...pos, { r1: rare ? 530 : 210, flat: 0.36, color: colors[1], width: 8, life: 0.57 });
-    fx.stars(...pos, { n: rare ? 25 : 8, colors, rx: rare ? 280 : 98, ry: 168, size: [12, 32], delay: 0.22 });
+
     if (calm) return;
     fx.burst(...pos, {
-      n: rare ? 90 : 22,
+      n: rare ? 52 : rank === "A" ? 14 : 5,
       colors,
       kind: "streak",
       speed: [220, rare ? 1800 : 580],
@@ -347,19 +356,21 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     fit();
     const since = t - last.land;
     const active = drops.find(d => t < d.land) || last;
-    const { rank, start, steps, beat, pop, land } = active;
+    const { rank, start, steps, cues, pop, land } = active;
     const spinK = clamp((t - PULL) / (STOP - PULL));
     const power = 4 * spinK * (1 - spinK);
-    const angle = turn(t);
+    // 上位賞は逆に少し巻き、爪が外れると同時に戻す。
+    const wind = calm || !top(rank) ? 0 : ramp(t, pop - 350, pop - 95) * (1 - ramp(t, pop - 35, pop + 80));
+    const angle = turn(t) - .115 * wind;
     const scale = Math.min(1, h / 1170);
     const close = calm ? 0 : ramp(t, STOP - 320, STOP + 250);
-    const zoom = scale * (1 + 0.065 * power + close * (multi ? 0.13 : 0.52));
+    const zoom = scale * (1 - .032 * wind + 0.065 * power + close * (multi ? 0.13 : 0.52));
     const offset = -close * (multi ? 86 : 301) * scale;
     const y = h * 0.444 + offset;
     // 寄りの間も足と影の位置をそろえる。
     night.style.transform = `translateY(${offset}px) scale(${zoom / scale})`;
     const cy = y + CUP * zoom;
-    const idx = Math.min(steps.length - 1, Math.floor((t - start) / beat));
+    const idx = cues.findLastIndex(cue => t >= cue);
     const step = steps[Math.max(0, idx)];
     const color = idx < 0 ? "#61f7f4" : RANK_LIGHT[step][0];
     const gate = ramp(t, pop - 83, pop + 25) * (1 - ramp(t, pop + 60, land));
@@ -375,8 +386,8 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
         stopWater = null;
         sounds.play("lock", 0.78, 0.77);
       }
-      if (idx >= 0 && change !== start + idx * beat) {
-        change = start + idx * beat;
+      if (idx >= 0 && change !== cues[idx]) {
+        change = cues[idx];
         if (!multi || top(rank) || rank === "A") SE.kujiNote(1 + 2 * idx);
         if (top(step)) sounds.play("prism", rank === "LAST" ? 0.82 : 1, 0.74);
         if (top(step) || step === "A") axle.classList.add("on");
@@ -404,6 +415,11 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
       if (focus > 0) smoke(ctx, cy + 20, t, focus, color);
       glow(ctx, 350, y + EXIT * zoom, zoom * 140, color, pressure * 0.82);
       glow(ctx, 350, cy, zoom * 240, color, pulse * 0.85);
+    }
+    if (wind) {
+      ctx.fillStyle = `rgba(6,8,33,${wind * .63})`;
+      ctx.fillRect(0, 0, 700, h);
+      glow(ctx, 350, y + EXIT * zoom, 64 * zoom, color, wind);
     }
     if (t >= pop && (t < land || !multi)) {
       const k = clamp((t - pop) / (land - pop));
@@ -435,7 +451,7 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     if (since >= 0 && !still) node.style.opacity = String(1 - ramp(since, hold, hold + 235));
   }
 
-  const hold = multi ? 805 : top(last.rank) ? 1070 : 823;
+  const hold = multi ? (top(last.rank) ? 760 : 530) : top(last.rank) ? 1070 : 823;
   try {
     draw(still ? last.land + 500 : -1, 0);
     if (still) {
@@ -446,7 +462,6 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     if (phases.length) await playOpening(node, phases, { sounds, calm, skipped: stopped });
     if (!stopped()) {
       spin.hidden = false;
-      fx.motes(["#ffe38a", "#cafffb"], calm ? 4 : 14 + 2 * KUJI_LOOKS[look].lux);
       const ready = performance.now();
       let started,
         prev = ready;

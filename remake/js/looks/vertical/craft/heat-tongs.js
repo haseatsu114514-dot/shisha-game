@@ -3,6 +3,7 @@ import { state } from "../../../core/state.js";
 import { equippedSkin } from "../../../core/tool-skins.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { toolImage, toolTint } from "../tool-art.js";
+import { tongArt as moonlightTongArt, tongPreview as moonlightTongPreview } from "../tong-preview.js";
 
 let nextId = 0;
 const jawUrl = skin => imgFileUrl(`tongs/jaws/${skin.id}.webp`);
@@ -41,6 +42,7 @@ function steelJaw(id, near) {
 
 // 炭をつかむときの反射と照り返し。標準色は従来のステンレス。
 function tongArt(skin, gripY) {
+  if (skin?.moonlight) return moonlightTongArt(skin, gripY);
   const id = `vtc-tong-${++nextId}`;
   const pose = `translate(50 ${gripY})`;
   return `<defs>
@@ -75,15 +77,15 @@ function tongArt(skin, gripY) {
 }
 
 export function tongPreview(skin) {
+  if (skin?.moonlight) return moonlightTongPreview(skin);
   const tint = toolTint(skin);
   const model = skin && !tint ? skin.id : "silver";
   return toolImage(imgFileUrl(`tongs/${model}.webp`), 1280, 456, tint);
 }
 
 // 先読みと立ち絵で、装備中の一本だけを下地・指と一緒に使う。
-export function coalHeroArt() {
-  const skin = equippedSkin(state, "tongs");
-  const id = skin && !toolTint(skin) ? skin.id : "silver";
+export function coalHeroArt(skin = equippedSkin(state, "tongs")) {
+  const id = skin?.portrait ?? (skin && !toolTint(skin) ? skin.id : "silver");
   return {
     base: imgFileUrl("ui/vertical-craft/craft-coal-hajime-base.webp"),
     tongs: imgFileUrl(`ui/vertical-craft/craft-coal-tongs-${id}.webp`),

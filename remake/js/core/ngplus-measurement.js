@@ -209,7 +209,7 @@ export function createCh3TournamentEvaluate({ performanceOf } = {}) {
     const progress = startAttempt(value, { careHistory: [] });
     for (let round = 0; round < SPEND.length; round++) {
       const performance = rounds ? rounds[round] : quality;
-      if (!castVotes(progress, round, performance, null, p)) {
+      if (!castVotes(progress, round, performance, p)) {
         throw new Error(`シナリオ ${scenario.id}: 第${round + 1}ラウンドの投票が確定しませんでした`);
       }
     }

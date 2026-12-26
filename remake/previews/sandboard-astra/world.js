@@ -1,5 +1,5 @@
 import { drawRider } from "./rider.js";
-import { whirl, jet, burst, speedLines } from "./effects.js";
+import { whirl, jet, burst, speedLines, spinLanding } from "./effects.js";
 import { gradeAt, curveAt, lateralAt, jumpHeight, rng, EDGE, SPEED } from "./race.js";
 import { rivalName } from "./art.js";
 
@@ -81,8 +81,9 @@ export function createWorld(canvas, art, texture) {
   const vistas = [art.dunes, art.oasis, art.sunset];
   let daylight, dusk;
   const random = rng(25);
-  let h, front, skyline, cameraX, origin, course, reach, lastTime = 0;
+  let h, front, skyline, cameraX, origin, course, reach, halfWidth, lastTime = 0;
   let shake = 0, ring = 0, reduced = false, rush = 0, shock = 0;
+  let spinImpact;
   let grade, clock, collected = 0;
   let landmarks;
   const chips = [];
@@ -109,7 +110,7 @@ export function createWorld(canvas, art, texture) {
   function project(z, x = 0) {
     const d = z - origin, s = reach / (reach + d);
     const bend = d > 0 ? lateralAt(course, z, origin) * .22 / (1 + d*d/16000) : 0;
-    const w = 267 * s * (1 - rush*.11);
+    const w = halfWidth * s;
     return { x: 195 + (x + bend - cameraX) * w, y: skyline + (front - skyline) * s, w, s };
   }
   function strip(a, b, l, r, color) {
@@ -295,7 +296,7 @@ export function createWorld(canvas, art, texture) {
     }
   }
 
-  function gate(z, finish) {
+  function gate(z, finish, crossed = false) {
     const p = project(z);
     c.save(); c.translate(p.x,p.y); c.scale(p.w/267,p.s);
     if (finish) {
@@ -304,6 +305,11 @@ export function createWorld(canvas, art, texture) {
         c.fillRect(i*26.7-267,0,27,17);
         c.fillStyle = i%2 ? ink : "#fff";
         c.fillRect(i*26.7-267,-17,27,17);
+      }
+      // 通過後はGOALの文字が出るので、頭上の看板を残さず足元の市松だけを写す。
+      if (crossed) {
+        c.restore();
+        return;
       }
       c.fillStyle = ink;
       c.fillRect(-276,-340,552,94);
@@ -386,7 +392,13 @@ export function createWorld(canvas, art, texture) {
       c.strokeStyle = "#fffabb"; c.lineWidth = 6*ring;
       c.beginPath(); c.ellipse(0,0,141-111*ring,41-29*ring,0,0,tau); c.stroke();
     }
-    if (self && shock && !reduced) burst(c, shock, tint);
+    if (self && !reduced) {
+      const double = spinImpact?.degrees >= 720;
+      const phase = spinImpact && (lastTime-spinImpact.t)/(double ? .56 : .46);
+      if (spinImpact && phase < 1) {
+        spinLanding(c,phase,spinImpact.dir,double);
+      } else if (shock) burst(c, shock, tint);
+    }
     c.translate(0,-lift*Math.min(53,h*.065));
     if (!reduced && r.boostT) {
       c.save();
@@ -399,11 +411,17 @@ export function createWorld(canvas, art, texture) {
     c.save();
     const size = Math.min(1,h/755) * (1 + lift*.04 - (self ? rush*.036 : 0));
     c.scale(size,size);
-    if (!self) {
+    // 体が端に寄ったときも名前は一語で読める位置に置く。
+    if (!self && p.x >= 0 && p.x <= 390) {
+      const pad = 48*scale*size;
+      const offset = Math.min(390-pad,Math.max(pad,p.x)) - p.x;
+      c.save();
+      c.translate(offset/(scale*size),0);
       const y = r.air ? -125 : r.boostT || r.flow ? -119 : -136;
       c.font = "italic bold 17px Suien"; c.textAlign = "center";
       paint(c,"#211236",-42,y-9,46,y-14,35,y+12,-44,y+15,-38,y+4,-46,y+5);
       c.fillStyle = who === "naru" ? "#f4a9ff" : "#c3b0ff"; c.fillText(rivalName(who),0,y+8);
+      c.restore();
     }
     if (!reduced) {
       const load = lift || !r.t ? 0 : Math.sin(r.z*.18)*Math.min(1,r.speed/35);
@@ -415,10 +433,11 @@ export function createWorld(canvas, art, texture) {
     c.restore();
   }
 
-  function event(e) {
+  function event(e, race) {
     if (!h || reduced) return;
     if (["smash","fall","recover","finish"].includes(e.kind)) {
       const finish = e.kind === "finish";
+      if (finish && race && !race.won) return;
       shake = finish ? 0 : e.kind === "fall" ? 8 : 4;
       for (let i = 0; i < (finish ? 72 : 16); i++) {
         const color = finish ? [aqua,gold,"#fff","#f64320"][i%4] : i%2 ? "#912e0c" : "#ffbe54";
@@ -430,6 +449,7 @@ export function createWorld(canvas, art, texture) {
     if (e.kind === "bolt") collected = 1;
     if (e.kind === "flow") shock = .75;
     if (e.kind === "jump") shock = .65;
+    if (e.grade === "perfect" && e.trick?.degrees >= 360) spinImpact = e.trick;
     if (e.grade === "perfect" || ["boost","recover","smash"].includes(e.kind)) {
       shock = 1;
       shake = Math.max(shake, 3.2);
@@ -442,6 +462,7 @@ export function createWorld(canvas, art, texture) {
     const dt = Math.max(0,Math.min(.1,g.t+coast-lastTime));
     lastTime = g.t+coast;
     origin = g.z + 16 * Math.min(1,coast);
+    const d = rival && rival.z - origin;
     if (course !== g.course) {
       course = g.course;
       landmarks = [...course.features,...course.bolts].sort((a,b) => a.z-b.z);
@@ -453,12 +474,14 @@ export function createWorld(canvas, art, texture) {
     clock = g.t;
     grade = (gradeAt(course,origin)-10)/18;
     reach = 15.5 - rush*1.9;
+    halfWidth = 267 * (1 - rush*.11);
     front = h*(.693 + airborne*.032);
     skyline = h*(.32 + grade*.054);
     cameraX = .59*g.x;
     collected = Math.max(0,collected-dt*3.6);
     shock = Math.max(0,shock-dt*2.6);
     if (reduced) shake = ring = shock = 0;
+    if (reduced || g.fallT || g.air) spinImpact = null;
     c.save();
     ring = Math.max(0,ring-dt*2.8);
     shake = Math.max(0,shake-dt*27);
@@ -466,12 +489,12 @@ export function createWorld(canvas, art, texture) {
       c.translate(Math.sin(g.t*94)*shake, Math.cos(g.t*110)*shake);
     }
     ground();
-    if (course.length - origin < 182 && course.length > origin - 8) gate(course.length, true);
+    if (course.length - origin < 182 && course.length > origin - 8) gate(course.length, true, g.finished);
     if (g.t && !reduced) windMarks();
-    const d = rival && rival.z - origin;
+    const player = project(origin,g.x);
     function opponent() {
       const pos = project(rival.z,rival.x);
-      const gap = pos.x - project(origin,g.x).x;
+      const gap = pos.x - player.x;
       // Avoid masking the player's board on parallel lines.
       if (Math.abs(d) < 7 && Math.abs(gap) < 75) {
         const close = clamp((7-Math.abs(d))/4) * (1-Math.abs(gap)/75);
@@ -497,7 +520,7 @@ export function createWorld(canvas, art, texture) {
       c.globalAlpha = 1;
     }
     if (visible) opponent();
-    rider(g,"hajime",project(origin,g.x));
+    rider(g,"hajime",player);
     if (!reduced && g.t && !g.finished) speedLines(c,g,skyline,h,rush,shock);
     if (!reduced) for (let i = chips.length-1; i >= 0; i--) {
       const f = chips[i];

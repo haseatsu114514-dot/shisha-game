@@ -1148,10 +1148,10 @@ async function tournamentDay({ retry = false } = {}) {
   }
 }
 
-// 桜井式の審査（SKR04）の説明。審査員の見る所は craft/ch1-votes.js の SAKURAI.focus と同じ言葉にする。
+// 桜井式の審査（SKR04）の説明。
 const SAKURAI_RULE_LINES = Object.freeze([
   { speaker: "pakki", face: "excited", text: "今日の票は、毎回その工程だけで勝負ッ！ 出だしでつまずいても、取り返せますよ〜♪" },
-  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千翠会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるッ！" },
+  { speaker: "pakki", face: "excited", text: "提供からは、吸い感と味の好みも効きますよ〜♪ 3人のうち2人を取れば勝ちが見えるッ！" },
   { speaker: "pakki", face: "excited", text: "温度計の桃色の帯は『攻めの帯』ッ！ そこで出せば審査がグッと伸びる！ ただし越えたら味が崩れるッ！" },
 ]);
 

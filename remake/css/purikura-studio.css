@@ -25,7 +25,7 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .pks :is(button,input,select):focus-visible { outline: 5px solid #5942cc; outline-offset: -4px; }
 .pks-screen { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto;
   padding: 18px 22px 24px; gap: 14px; height: 100%; }
-.pks[data-phase="background"] .pks-screen { grid-template-rows: auto minmax(0,1fr) clamp(402px, 29%, 475px) auto; }
+.pks[data-phase="background"] .pks-screen { grid-template-rows: auto minmax(0,1fr) calc(2 * var(--hit) + 306px) auto; }
 /* 上からコマ選び、写真、やり直し、道具、仕上がり。選択した瞬間に写真が動かないよう
    見出しと調整バーは同じ高さにする。短い画面では開いた棚に履歴の1段を譲る。 */
 .pks[data-phase="edit"] .pks-screen {
@@ -146,7 +146,7 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
   border-radius: 30px; background: #fff; color: var(--berry); line-height: 1; font-size: 26px; font-variant-numeric: tabular-nums; box-shadow: 0 4px 0 #cd528e4d; }
 .pks-timer small { font-size: 24px; }
 .pks-timer b { font-size: 39px; }
-.pks-timer.hurry { background: var(--berry); color: white; }
+.pks[data-phase="edit"] .pks-title { font-size: 36px; }
 
 /* 写真だけを拡大。レイヤーを同じ比率・同じ原点に揃える。 */
 .pks-photo-wrap, .pks-proof { display: grid; min-width: 0; min-height: 0; place-items: center; container-type: size; }
@@ -160,9 +160,11 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 .pks-layer.drawing { cursor: crosshair; }
 .pks-layer.drawing .pkd-item { pointer-events: none; }
 .pks-photo-wrap.panning .pks-layer { cursor: move; }
-.pks-count { position: absolute; display: grid; place-items: center; width: 244px; height: 244px; background: #ae165fcf; border-radius: 50%;
-  border: 10px solid white; color: white; font: 900 170px/1 Arial, sans-serif; box-shadow: 0 12px 40px #90225744; }
-.pks-count.taken { bottom: 5%; height: auto; width: auto; padding: 12px 34px; border-width: 5px; border-radius: 99px; font-size: 46px; }
+.pks[data-phase="shoot"] .pks-photo-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; }
+.pks[data-phase="shoot"] .pks-photo { flex: none; width: min(calc(100cqw - 64px), calc((100cqh - 222px) * var(--pks-ratio))); }
+.pks-count { display: grid; place-items: center; color: white; font: 900 94px/1 Arial, sans-serif; border-radius: 99px; flex: none; width: 148px; height: 148px; border: 9px solid white;
+  background: linear-gradient(#ff539c, var(--berry)); box-shadow: 0 6px 0 #bd72a5, 0 0 0 5px #f69ac7; }
+.pks-count.taken { width: 236px; font-size: 54px; }
 
 /* 表示切り替えと取り消しは道具をスクロールしても動かさない。 */
 .pks-viewbar, .pks-toolbar, .pks-history, .pks-zoom { display: flex; gap: 8px; align-items: center; }
@@ -359,3 +361,29 @@ body:has(.pks)::before { content: ""; position: fixed; inset: 0; z-index: 999; b
 @keyframes pks-beat { 50% { transform: scale(1.05); } }
 @keyframes pks-ring { 0% { transform: none; opacity: .95; } 70%, 100% { transform: scale(1.04, 1.16); opacity: 0; } }
 @keyframes pks-tap { 0%, 60%, 100% { transform: translate(6px, 12px); } 25% { transform: translate(-6px, -8px) scale(.94) rotate(-6deg); } }
+
+/* 校正時だけ印刷用の絵から落書きの層を隠す。 */
+.pks-proof.before .pkd-layer { visibility: hidden; }
+.pks-compare { display: flex; background: white; padding: 5px; border-radius: 60px; box-shadow: 0 5px 0 #d590b4; }
+.pks-compare .pks-choice { min-width: 240px; min-height: var(--hit); border: none; border-radius: 52px; font-size: 30px; color: var(--grape); }
+.pks-compare [aria-pressed="true"] { color: white; background: linear-gradient(#f64094, var(--berry)); }
+.pks[data-phase="preview"]:has(.pks-compare:not([hidden])) .pks-head { height: auto; gap: 24px; }
+.pks-print { background: radial-gradient(ellipse, #fffef6 18%, transparent 62%), url("../img/purikura/attract/hearts.svg") center / 180px; }
+.pks-brand, .pks-print > strong { position: relative; font: 900 48px/1.4 "Purikura Pop", var(--font); color: var(--berry);
+  paint-order: stroke fill; -webkit-text-stroke: 14px white; filter: drop-shadow(0 5px 0 #ea91bf); }
+.pks-brand { rotate: -4deg; font-size: 58px; color: var(--pink); margin-bottom: 2cqh; }
+.pks-brand::before, .pks-brand::after { content: ""; position: absolute; width: 112px; height: 112px; top: -28px;
+  right: 98%; background: url("../img/purikura/attract/seal-hearts.webp") center / contain no-repeat; }
+.pks-brand::after { left: 98%; background-image: url("../img/purikura/attract/seal-butterfly.webp"); }
+.pks-album { padding: 16px 32px; background: white; border-radius: 50px; font-size: 26px; color: var(--grape); }
+.pks-pages { display: flex; gap: 8px; }
+.pks-pages button { flex: 1; border-radius: 50px; min-height: var(--hit); }
+.pks-pages [aria-pressed="true"] { color: white; background: var(--grape); border-color: var(--grape); box-shadow: none; }
+.pks-targets button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pks-targets svg { width: 52px; border-radius: 8px; box-shadow: 0 0 0 2px var(--line); }
+.pks-bgs.scenery { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.pks-bgs.scenery svg { height: 74px; }
+.pks-bgs.scenery span { white-space: nowrap; }
+.pks-timer:has(b) { display: grid; grid-template-columns: auto auto auto; border-radius: 24px; padding: 6px 24px; }
+.pks-timer small:last-child { grid-column: 1 / -1; color: var(--grape); font-size: 25px; }
+.pks-proof-hint { align-self: center; color: var(--grape); font-size: 26px; }

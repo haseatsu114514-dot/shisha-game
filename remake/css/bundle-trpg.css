@@ -4878,6 +4878,51 @@ html[data-density="phone"] #stage .trpg-root .trpg-roll-show .trpg-rs-ring { box
   32% { opacity: 1; transform: rotate(20deg) scale(1); }
   100% { opacity: 0; transform: rotate(40deg) scale(.1); }
 }
+
+/* 振り直し前の20通り。出目の上に内訳、選択肢のすぐ横に消費枚数を置く。 */
+#stage .trpg-root .trpg-rs-distribution {
+  position: absolute; top: 240px; left: 22px; right: 22px;
+  display: flex; justify-content: space-around; padding-bottom: 10px;
+  font-size: 29px; line-height: 1.35; font-weight: 800; text-shadow: 0 2px 4px #000;
+  color: #ffd983;
+}
+#stage .trpg-root .trpg-rs-distribution .mixed { color: #86ffcf; }
+#stage .trpg-root .trpg-rs-distribution .trouble { color: #ffb19e; }
+#stage .trpg-root .trpg-rs-distribution::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 8px; border-radius: 5px;
+  background: linear-gradient(to right, #ffd983 var(--success), #73ebbc var(--success) var(--pass), #fa977f var(--pass));
+  box-shadow: 0 0 0 2px #031a16;
+}
+#stage .trpg-root .trpg-rs-cost { display: flex; align-items: center; justify-content: center; gap: 24px; }
+#stage .trpg-root .trpg-rs-cost > span {
+  padding: 3px 16px; border: 2px solid #dfb574; border-radius: 24px;
+  color: #ffe5a5; background: #112322; font-size: 29px; font-weight: 700;
+}
+
+/* 振り直しの盾は合計でなく、選んだ1個の成功ラインを示す。 */
+#stage .trpg-root .trpg-roll-show .trpg-rs-target > b { font-size: 60px; color: #91ffdc; text-shadow: 0 3px 0 #165343; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-target > span { line-height: 1.05; }
+#stage .trpg-root .trpg-rs-choosing .trpg-rs-die[data-selectable] .trpg-rs-spin {
+  filter: drop-shadow(0 0 13px #69ffcd);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) #stage .trpg-root .trpg-rs-choosing .trpg-rs-die[data-selectable] .trpg-rs-spin {
+    animation: trpg-offer-die 850ms ease-out 2;
+  }
+}
+@keyframes trpg-offer-die { 50% { scale: 1.045; } }
+#stage .trpg-root .trpg-roll-stage .trpg-reroll-stamp[data-change] {
+  box-sizing: border-box; bottom: -42px; border-radius: 18px;
+  color: #ffdf91; background: #112b2b; border: 2px solid currentColor; font-size: 27px;
+  font-variant-numeric: tabular-nums;
+}
+#stage .trpg-root .trpg-roll-stage .trpg-roll-change {
+  flex-basis: 100%; margin-top: 6px; padding: 6px 0; text-align: center;
+  font-size: 28px; font-weight: 700; line-height: 1.3; color: #ffdf91;
+  background: linear-gradient(90deg, transparent, #071d20 24% 76%, transparent);
+}
+#stage .trpg-root .trpg-roll-stage :is(.trpg-roll-change, .trpg-reroll-stamp)[data-change="1"] { color: #8effd1; }
+#stage .trpg-root .trpg-roll-stage :is(.trpg-roll-change, .trpg-reroll-stamp)[data-change="-1"] { color: #ffad96; }
 /* @import: trpg-sheets.css */
 /* 役作りとキャラクターシート。幅 640 の縦の卓で、下の決定・戻る操作を固定する。 */
 #stage .trpg-root.trpg-cinematic .trpg-modal:is(.trpg-builder-stage, .trpg-sheet-stage) {
@@ -5634,3 +5679,98 @@ body[data-screen="trpg"] #hud { visibility: hidden; }
   html:root .trpg-root.trpg-library .trpg-library-cast { gap: calc(8px / var(--k, 1)); margin-bottom: calc(8px / var(--k, 1)); }
   html:root .trpg-root.trpg-library :is(.trpg-library-copy, .trpg-library-actions) > button { min-height: var(--lib-target); font-size: var(--lib-body); }
 }
+
+/* 終幕の絵葉書と、記録に残らない選び直し */
+.trpg-root .trpg-afterword {
+  margin: 0 0 10px;
+  padding: 5px;
+  background: #fff6df;
+  border: 1px solid #af8852;
+  box-shadow: 0 3px 6px #57331427;
+}
+.trpg-afterword header {
+  background: #283d40 center 48% / cover;
+  display: flex;
+  align-items: end;
+  min-height: clamp(120px, 21dvh, 200px);
+  box-shadow: inset 0 -46px 36px -18px #071a21ed;
+}
+.trpg-afterword header strong {
+  margin: 0 12px 8px;
+  color: #fff1bf;
+  letter-spacing: .24em;
+  text-shadow: 0 1px 4px #09151b;
+}
+.trpg-afterword header strong::before { content: "✦ "; }
+.trpg-root .trpg-modal .trpg-afterword p {
+  margin: 0;
+  padding: 10px;
+  color: #482e20;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.trpg-root .trpg-rehearsal { margin-bottom: 16px; color: #45331f; }
+.trpg-rehearsal summary, .trpg-rehearsal button, .trpg-rehearsal select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 70px;
+  padding: 9px;
+  font: inherit;
+  color: inherit;
+  background: #fff9eb;
+  border: 1px solid #a78452;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.trpg-rehearsal summary { color: #fff4ce; background: #244642; text-align: center; }
+.trpg-rehearsal label { display: grid; grid-template-columns: 1fr auto; gap: 3px; margin: 10px 0; }
+.trpg-rehearsal select { grid-column: 1 / -1; min-width: 0; white-space: normal; }
+.trpg-rehearsal b[data-hit="true"] { color: #14614c; }
+.trpg-rehearsal output { display: block; padding: 9px; margin: 8px 0; background: #e4d2ae; text-align: center; }
+.trpg-rehearsal output[data-changed="true"] { background: #244642; color: #fff4ce; }
+.trpg-rehearsal button:disabled { opacity: .55; cursor: default; }
+.trpg-recap-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  color: #4f5138;
+  text-align: center;
+  font-size: .88em;
+}
+.trpg-recap-stats > span + span { border-left: 1px solid #96794e55; }
+.trpg-recap-stats b { display: block; color: #264942; font-size: 1.26em; }
+.trpg-recap-stats i { color: #955625; margin-right: .26em; }
+.trpg-root :is(.trpg-recap-rating,.trpg-recap-more) > summary {
+  cursor: pointer;
+  padding: 11px 5px;
+  min-height: 70px;
+  color: #48311d;
+  font-weight: bold;
+}
+.trpg-recap-more { border-block: 1px solid #96794e66; }
+.trpg-root .trpg-rehearsal output {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 6px;
+  border-radius: 6px;
+}
+.trpg-resonance { flex: 0 0 100%; display: flex; gap: 4px; }
+.trpg-resonance i {
+  height: 9px;
+  flex: 1;
+  background: #fff8e1;
+  border-radius: 2px;
+  border: 1px solid #73562e;
+}
+.trpg-resonance i[data-lit="true"] {
+  background: linear-gradient(#ffdc7e, #ca7916);
+  box-shadow: inset 0 1px #fff6c0;
+}
+
+.trpg-root .trpg-rehearsal summary,
+.trpg-root :is(.trpg-recap-rating,.trpg-recap-more) > summary {
+  box-sizing: border-box;
+  align-content: center;
+}
+.trpg-root details.trpg-recap-rating { padding-block: 0; }
+.trpg-root details.trpg-recap-rating[open] { padding-bottom: 12px; }

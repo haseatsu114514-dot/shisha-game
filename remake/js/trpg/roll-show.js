@@ -686,7 +686,10 @@ export function showRollChoice(host, opts) {
   let done = false;
   const finish = fn => () => { if (done) return; done = true; cleanup(); fn(); };
   const head = el("header.trpg-rs-head", [el("strong", { text: opts.title || "" }), opts.who ? el("span", { text: opts.who }) : null].filter(Boolean));
-  const goalNode = el("div.trpg-rs-goal", [el("b", { text: String(goal) }), el("span", { text: "以上で成功" })]);
+  const goalNode = opts.target ? el("div.trpg-rs-goal.trpg-rs-target", [
+    el("span", { text: "次の目" }), el("b", { text: String(opts.target) }),
+    el("span", { text: opts.target === 20 ? "で成功" : "以上で成功" }),
+  ]) : el("div.trpg-rs-goal", [el("b", { text: String(goal) }), el("span", { text: "以上で成功" })]);
   // 出目（出た後）か、まだ投げていない2個のサイコロ
   const dieNodes = [0, 1].map(i => {
     const value = dice ? dice[i] : 20;
@@ -694,6 +697,7 @@ export function showRollChoice(host, opts) {
       el("i.trpg-rs-shadow"), el("div.trpg-rs-spin", [el("canvas.trpg-rs-d3")]),
       el("b.trpg-rs-num", { text: dice ? String(value) : "?", dataset: { digits: dice ? String(String(value).length) : "1" } }),
     ]);
+    if (opts.targets?.includes(i)) die.dataset.selectable = "true";
     return { die, value };
   });
   // 出目の後は、合計が出目と補正の足し算だと分かる式を出す（2026-11-27 オーナー「ダイスが19と1で29になってるけどバグ？」VPG30）。
@@ -721,8 +725,21 @@ export function showRollChoice(host, opts) {
   ]));
   const keep = el("button.trpg-rs-keep", { type: "button", dataset: { test: opts.keep?.test || "trpg-show-keep" }, onclick: finish(() => opts.onKeep()) }, [opts.keep?.text || "このまま"]);
   // 札の数で、縦の卓の顔の大きさを合わせる（trpg-check.css）。
-  const panel = el("div.trpg-rs-choose", { role: "group", "aria-label": opts.prompt || "スキル", dataset: { picks: String(cards.length) } }, [el("p.trpg-rs-choose-prompt", { text: opts.prompt || "" }), ...cards, keep]);
-  const camera = el("div.trpg-rs-camera", [head, goalNode, ...dieNodes.map(d => d.die), plus, verdict, panel].filter(Boolean));
+  const forecast = opts.forecast;
+  const distribution = forecast ? el("div.trpg-rs-distribution", { role: "group", "aria-label": "振り直した場合の確率" }, [
+    ...[["success", "成功"], ["mixed", "ひと手間"], ["trouble", "思わぬ出来事"]].map(([key, label]) =>
+      el("span", { class: key, text: label + " " + forecast[key] + "%" })),
+  ]) : null;
+  if (distribution) {
+    distribution.style.setProperty("--success", forecast.success + "%");
+    distribution.style.setProperty("--pass", forecast.success + forecast.mixed + "%");
+  }
+  const prompt = el("p.trpg-rs-choose-prompt", { text: opts.prompt || "" });
+  const heading = forecast ? el("div.trpg-rs-cost", [prompt,
+    el("span", { text: "連携札 " + opts.teamwork + " → " + (opts.teamwork - 1) + "枚" }),
+  ]) : prompt;
+  const panel = el("div.trpg-rs-choose", { role: "group", "aria-label": opts.prompt || "スキル", dataset: { picks: String(cards.length) } }, [heading, ...cards, keep]);
+  const camera = el("div.trpg-rs-camera", [head, goalNode, distribution, ...dieNodes.map(d => d.die), plus, verdict, panel].filter(Boolean));
   const node = el("div.trpg-roll-show.trpg-rs-choosing", { dataset: { phase: "choose", tone, rolled: String(!!dice) } },
     [el("i.trpg-rs-veil"), el("i.trpg-rs-lines"), el("div.trpg-rs-fit", [camera]), el("i.trpg-rs-vignette")]);
   function onKey(event) {

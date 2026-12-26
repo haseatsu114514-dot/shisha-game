@@ -1,6 +1,7 @@
 // 投票の講評。配合、各工程で記録した温度、完成した一台の制作ランクを読む。
 import { lastBallot, ballotTastingRound } from "./tournament-format.js";
-import { drawMatchBonus, finalDrawBonus } from "./draw-feel.js";
+import { likingRemarks } from "./judge-liking.js";
+import { tastingAt } from "./tasting.js";
 import { DB } from "../core/data.js";
 import { pickFresh } from "../core/util.js";
 import { flavorFamily } from "../core/flavor-mastery.js";
@@ -53,13 +54,26 @@ export function ballotFlavorComment(judge, mix, requiredFlavor) {
     : template.replaceAll("{blend}", describeBlend(leaves, requiredFlavor));
 }
 
-/** 投票の回は準備が1、試喫の回は準備が0。本人の重視回だけ、配合やランクに代えて感想を出す。 */
-export function ballotTastingComment(judge, round, craft, recipients, finalOnly = false) {
-  // 最後にだけ投票する試合では、提供や調整1回目を重視する人もここでその一口を振り返る。
+/**
+ * 好みの一言。はじめに票を入れた時は合った所を、いちばんにしなかった時は合わなかった所を話す。
+ * 途中でも投票する試合では、提供で一つ、次の回でもう一つを話し、同じ文を繰り返さない。最後だけの試合は一番大きい一つ。
+ */
+export function ballotLikingComment(judge, round, craft, recipients, finalOnly = false) {
+  const index = ballotTastingRound(craft, round);
+  if (index < 1) return null;
+  const mine = recipients.find(gift => gift.id === "hajime")?.points || 0;
+  const { good, bad } = likingRemarks(judge, craft), turn = finalOnly ? 0 : index - 1;
+  // 熱が外れた一口は、好みより先に温度の感想を話す。
+  const missed = recipients.some(gift => gift.points > mine) && tastingAt(craft, index)?.heat === "ideal";
+  const key = missed && bad[turn] || mine > 0 && good[turn];
+  return key ? DB.broadcast.judgeBallot?.[judge]?.[key] ?? null : null;
+}
+
+/** 投票の回は準備が1、試喫の回は準備が0。本人が話す一口の回だけ、配合やランクに代えて感想を出す。 */
+export function ballotTastingComment(judge, round, craft, finalOnly = false) {
+  // 最後にだけ投票する試合では、提供や調整1回目の一口を話す人もここで振り返る。
   const note = finalOnly && round === lastBallot(craft) ? judgeTastingNote(craft, judge) : judgeTastingNote(craft, judge, ballotTastingRound(craft, round));
-  if (!note) return null;
-  // 好みどおりの吸い感をほめるのは実際に票を入れた時だけ。画面に出る最初の一文で完結させる。
-  return ballotDrawComment(judge, round, craft, recipients, finalOnly) || note.ballot;
+  return note?.ballot ?? null;
 }
 
 export function ballotTemperatureComment(judge, round, craft) {
@@ -83,12 +97,4 @@ export function ballotRankComment(judge, grade) {
   const rankIndex = CRAFT_GRADES.indexOf(grade);
   if (!voice || rankIndex < 0) return null;
   return rankIndex >= CRAFT_GRADES.indexOf("B") ? voice.rankGood : voice.rankLow;
-}
-
-
-export function ballotDrawComment(judge, round, craft, recipients, finalOnly = false) {
-  const voted = recipients.some(gift => gift.id === "hajime" && gift.points > 0);
-  // 最終評価だけの試合（FVO）は、最後の票で各審査員の好みをまとめて見る。
-  const matched = finalOnly && round === lastBallot(craft) ? finalDrawBonus(judge, craft) : drawMatchBonus(judge, ballotTastingRound(craft, round), craft);
-  return voted && matched ? DB.broadcast.judgeBallot?.[judge]?.drawMatch : null;
 }

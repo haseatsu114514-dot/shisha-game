@@ -304,7 +304,7 @@ assert.equal(resumed.value.flags._ch4.match.voted, 4);
   const legacyStrong = await run({ rulesVersion: 1 });
   const currentStrong = await run({ quality: 100, midVotes: true });
   // 審査員4人の試合でも、なるの中盤のリードから最後の票で逆転する一台がある。
-  const currentContested = await run({ quality: 93.375, midVotes: true });
+  const currentContested = await run({ quality: 93.825, midVotes: true });
   assert.equal(currentContested.result.win, true);
   assert(legacyStrong.trace.includes("story:interlude1:1"), "Legacy strong crafts keep the original story context");
   assert.equal(currentStrong.result.win, true);

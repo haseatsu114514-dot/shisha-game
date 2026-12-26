@@ -170,10 +170,6 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
     arc(444, ring, 244);
     ctx.globalAlpha = 1;
   }
-  for (let i = 0; i < 94; i++) {
-    const a = i * 2.4, r = (214 + (i * 373) % 678) * (1 - shrink);
-    star(Math.cos(a) * r, Math.sin(a) * r, (i % 6 + 2) * (2.2 + Math.sin(angle * 6 + i)), i % 3 ? "#fff7be" : "#b1ecff");
-  }
   ctx.restore();
   // 星雲と空を一緒に透かし、光学素材の四隅を残さずに抽選器へつなぐ。
   if (shrink > 0) {
@@ -195,8 +191,14 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
     const x = 268 * Math.cos(start), y = 268 * Math.sin(start);
     const accent = i % 2 ? "#42dfee" : yellow;
     arc(268, accent, 6, start + .1, start + .56);
-    star(x, y, 34, ink);
-    star(x, y, 23, accent);
+    // 八角の金具と同じ留め鋲。
+    ctx.beginPath();
+    ctx.arc(x, y, 11, 0, TAU);
+    ctx.fillStyle = ink;
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 4;
+    ctx.stroke();
   }
   arc(206, ink, 78);
   arc(237, "#bffaff", 5);
@@ -210,7 +212,7 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
     arc(202, hue + "79", 20, a - .38, a);
     arc(202, hue, 6, a - .415, a);
     halo(x, y, 55, hue);
-    star(x, y, 20 + 18 * sweep, "#fffced");
+    arc(202, "#fffced", 9, a - .02, a + .02);
   }
   ctx.restore();
   arc(169, "#bffaff", 5);

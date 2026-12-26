@@ -12,7 +12,7 @@ const landingGain = { perfect: .49, good: .4, hop: .24, bounce: .2 };
 export function createSound() {
   const se = createDesertRideSe();
   let muted = false, paused = false, track = null, release = null;
-  let nextMotion, zapAt, half, carving, trick, diving, fullSpeed, lead, passAt, lastBrace;
+  let nextMotion, zapAt, half, carving, diving, fullSpeed, lead, passAt, lastBrace;
   let lastBolt, streak;
 
   // タッチ操作からも呼ぶ。iOSの再生待ちや音声割り込みからの復帰は共通処理に任せる。
@@ -54,7 +54,7 @@ export function createSound() {
   function start(who) {
     stop();
     track = tracks[who];
-    half = carving = nextMotion = lead = trick = 0;
+    half = carving = nextMotion = lead = 0;
     diving = fullSpeed = false;
     lastBrace = -1;
     lastBolt = -2;
@@ -65,7 +65,7 @@ export function createSound() {
   }
 
   function cue(name, count = 3) {
-    if (name === "finish" || name === "win" || name === "lose") se.stop();
+    if (name === "photo" || name === "finish" || name === "win" || name === "lose") se.stop();
     if (muted || paused) return;
     switch (name) {
       case "select": SE.select(); break;
@@ -76,21 +76,25 @@ export function createSound() {
         break;
       case "go": SE.hit(); SE.perfect(); SE.swish(); break;
       case "finish": SE.reelWin(); break;
+      case "photo": SE.swish(); break;
+      case "pulse": SE.stamp(); break;
+      case "shutter": SE.shutter(); break;
       case "win": se.play("goal", .7); break;
       case "lose": se.cue("overtaken", { gain: .5 }); break;
     }
   }
 
   // 回転と着地は同時に得点する。低い接地音に重ねる成功音は一つに絞る。
-  function land({ grade, combo }) {
-    se.play("land", landingGain[grade] ?? .35, grade === "hop" ? 1.18 : 1);
+  function land({ grade, combo, trick: spin }) {
+    const trick = spin?.half ?? 0;
+    const big = grade === "perfect" && trick >= 2;
+    se.play("land", big ? .62 : landingGain[grade] ?? .35, big ? .84 : grade === "hop" ? 1.18 : 1);
     if (grade === "perfect" || trick >= 2) SE.hit();
-    if (combo && combo % 10 === 0) SE.kujiRare();
-    else if (trick >= 4) SE.twinkle();
+    if ((big && trick >= 4) || (combo && combo % 10 === 0)) SE.kujiRare();
+    else if (big || trick >= 4) SE.twinkle();
     else if (trick >= 2 || (combo && combo % 5 === 0)) SE.slotBonus();
     else if (grade === "perfect") SE.just();
     else if (trick || grade === "good") SE.chain(combo || trick);
-    trick = 0;
   }
 
   function event(e) {
@@ -102,7 +106,6 @@ export function createSound() {
         if (e.t - lastBrace > .18) SE.tick();
         lastBrace = e.t;
         break;
-      case "trick": trick = e.half; break;
       case "land": land(e); break;
       case "fall":
         se.play("fall", .62, .76);

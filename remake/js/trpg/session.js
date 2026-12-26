@@ -412,6 +412,8 @@ export class TrpgSession {
     this.state.used[this.rerollActor] = true;
     this.state.teamwork--;
     p.rerolled = true;
+    p.previousFace = p.dice[index];
+    p.rerollIndex = index;
     p.dice[index] = this.die();
     this.cheer(1, "ひらめきの振り直し");
     return this.checkResult();
@@ -453,13 +455,24 @@ export class TrpgSession {
     return { stars, marks, title: RATING_TITLES[stars] };
   }
 
+  // 振り返りでも実際の結末と同じ重み・閾値を使う。仮の選択は卓に書き戻さない。
+  evaluatePlan(plan) {
+    const points = {};
+    for (const [field, value] of Object.entries(plan)) {
+      if (!this.profile.likes[field]) continue;
+      const weight = this.scenario.fitWeights?.[field] ?? 1;
+      if (weight > 0) points[field] = this.profile.likes[field].includes(value) ? weight : 0;
+    }
+    const fit = Object.values(points).reduce((sum, value) => sum + value, 0);
+    const threshold = this.rules.fitThreshold || 3;
+    const ending = fit >= threshold ? this.profile.ending : (this.scenario.fallbackEnding || "discovery");
+    return { points, fit, threshold, ending };
+  }
+
   result() {
     if (this.state.phase !== "ending") throw new Error("The session is not complete");
     const plan = this.state.plan;
-    // A field counts toward the ending only when the profile names what it likes there (the twist tactic usually does not).
-    const fit = Object.entries(plan).reduce((n, [field, value]) =>
-      n + (this.profile.likes[field]?.includes(value) ? (this.scenario.fitWeights?.[field] ?? 1) : 0), 0);
-    const ending = fit >= (this.rules.fitThreshold || 3) ? this.profile.ending : (this.scenario.fallbackEnding || "discovery");
+    const { ending } = this.evaluatePlan(plan);
     return {
       scenarioId: this.state.scenarioId, version: this.state.version, ending, rating: this.rating(ending),
       heat: { value: this.state.heat, max: HEAT.max, night: HEAT.nights[heatTier(this.state.heat)] },

@@ -32,10 +32,11 @@ assert(temps.fluffy / temps.normal > 1);
 assert(temps.firm / temps.normal < 1);
 console.log(`[packing temperature] PASS: warm-up order fluffy(${temps.fluffy.toFixed(4)}) > normal(${temps.normal.toFixed(4)}) > firm(${temps.firm.toFixed(4)})`);
 
-const { drawFeel, drawMatchBonus, drawResistance } = await import("../js/craft/draw-feel.js");
+const { drawFeel, drawResistance } = await import("../js/craft/draw-feel.js");
+const { judgeLiking } = await import("../js/craft/judge-liking.js");
 const { evaluateWater } = await import("../js/craft/water.js");
 const { leafDamagePerPull } = await import("../js/craft/flavor-life.js");
-const { drawPreferenceSummary, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } = await import("../js/core/judge-preferences.js");
+const { JUDGE_TASTING, drawPreferenceSummary, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } = await import("../js/core/judge-preferences.js");
 const draws = ["軽い", "普通", "重い"];
 const normal = { water: .5, waterResult: evaluateWater(.5, 0), pack: "normal" };
 assert.deepEqual([0, .5, 1].map(water => drawFeel({ ...normal, water, waterResult: evaluateWater(water, 0) })), draws);
@@ -58,18 +59,15 @@ assert.equal(reading(24) - reading(36), 1.5);
 assert(reading(60, "firm") < reading(48, "firm"));
 const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
 assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
-for (const round of [0, 1, 2, 3]) {
-  assert.equal(drawMatchBonus("dr_charcoal", round, normal), 0);
-  assert.equal(drawMatchBonus("uezono", round, normal), round === 1 ? 2 : 0);
-  assert.equal(drawMatchBonus("sensu", round, normal), round === 3 ? 2 : 0);
-  assert.equal(drawMatchBonus("emil", round, normal), 0);
-}
-assert.equal(drawMatchBonus("da_silva", 1, { ...normal, pack: "firm" }), 2);
-assert.equal(drawMatchBonus("uezono", 1, { ...normal, failed: "burn" }), 0);
-assert.equal(drawMatchBonus("uezono", 1, { ...normal, waterResult: { score: 100 } }), 0);
+// 吸い感が好みどおりの審査員だけ4点。合わなくても引かない（博士は不問）。詰め方を変えると、合う審査員が入れ替わる。
+const likes = pack => Object.keys(JUDGE_TASTING).filter(judge => judgeLiking(judge, { ...normal, pack }).draw === 4);
+assert.deepEqual(packs.map(likes), [["samechan"], ["uezono", "sensu"], ["emil", "da_silva"]]);
+for (const judge of Object.keys(JUDGE_TASTING)) for (const pack of packs) assert([0, 4].includes(judgeLiking(judge, { ...normal, pack }).draw));
+assert.equal(judgeLiking("uezono", { ...normal, failed: "burn" }).draw, 0);
+assert.equal(judgeLiking("uezono", { ...normal, waterResult: { score: 100 } }).draw, 0);
 assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[3].seats), "普通2人　重い1人");
 assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[4].seats), "普通1人　重い2人");
-console.log("[draw feel] PASS: craft inputs, durability, chapter panels, match timing and legacy records");
+console.log("[draw feel] PASS: craft inputs, durability, chapter panels, judge preferences and legacy records");
 
 const regionalSeats = TOURNAMENT_PANELS[2].seats;
 assert.deepEqual(stationJudgeSeats(2), [UNANNOUNCED_SEAT, "dr_charcoal", "sensu"]);

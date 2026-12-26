@@ -1,4 +1,5 @@
-import { face, rivalName } from "./art.js";
+import { difference } from "./splits.js";
+import { face, rivalName, scenery } from "./art.js";
 import { toKmh } from "./race.js";
 import { icon } from "./icons.js";
 import { TIER_LABEL, TIERS } from "../../js/core/play-tiers.js";
@@ -6,9 +7,18 @@ import { TIER_LABEL, TIERS } from "../../js/core/play-tiers.js";
 export const levels = [...TIERS, "naru"];
 export const label = level => TIER_LABEL[level] || "なる";
 export const number = n => n.toLocaleString("en-US");
-export function clock(t) {
-  const ticks = Math.round(t * 10);
-  return Math.floor(ticks / 600) + ":" + String(Math.floor(ticks / 10) % 60).padStart(2, "0") + "." + ticks % 10;
+export function clock(t, detailed = false) {
+  const scale = detailed ? 100 : 10;
+  const ticks = Math.round(t * scale);
+  return Math.floor(ticks / (60*scale)) + ":" + String(Math.floor(ticks / scale) % 60).padStart(2, "0")
+    + "." + String(ticks % scale).padStart(detailed ? 2 : 1, "0");
+}
+
+export function marginText(timing) {
+  if (!timing.gap) return "同タイム";
+  // 写真と順位表の両方で、百分の一秒にそろえた通過時刻同士を引く。
+  const ticks = Math.abs(Math.round(timing.time*100) - Math.round(timing.rivalTime*100));
+  return ticks ? (ticks/100).toFixed(2) + "秒差" : "0.01秒未満の差";
 }
 
 const btn = (id, text, cls = "") => `<button class="slab ${cls}" data-do="${id}"><span>${text}</span></button>`;
@@ -24,7 +34,7 @@ const briefings = {
   },
   normal: {
     intro: ["normal", "中級は、岩の間を縫って滑るよ。", "そろそろ私も飛ばしていい？"],
-    tip: ["smile", "水色の台で跳んで、輪が重なったら", "「着地」！　そこで私を抜けるかも。"],
+    tip: ["smile", "台で跳んで、白線が黄色に入ったら", "「着地」！　そこで私を抜けるかも。"],
     locked: ["smile", "まずは初級で私に勝ってみて。", "そしたら、岩の多い中級に行こう！"],
   },
   hard: {
@@ -82,7 +92,7 @@ export function menu({ naru, muted, tiers, cleared, naruSlot, embedded }) {
     <div class="levels" role="group" aria-label="難易度">${levels.filter(id => id !== "naru" || naruSlot).map(id => {
       const extra = id === "naru";
       const locked = extra ? !naru : !tiers.includes(id);
-      return `<button data-do="${locked ? extra ? "locked" : "tier-lock" : id}" data-level="${extra && locked ? "extra" : id}" ${extra && locked ? "aria-label='隠しレース'" : locked ? `aria-label="${label(id)}（まだ選べません）"` : ""}>
+      return `<button data-do="${locked ? extra ? "locked" : "tier-lock" : id}" data-level="${extra && locked ? "extra" : id}" ${extra ? (locked ? "aria-label='隠しレース'" : "aria-label='EX なる戦'") : locked ? `aria-label="${label(id)}（まだ選べません）"` : ""}>
         ${locked ? icon("lock") + (extra ? "???" : label(id)) : extra ? "EX" : label(id) + (cleared.includes(id) ? " ✓" : "")}
       </button>`;
     }).join("")}</div>
@@ -106,8 +116,8 @@ export function guide(locked, state, fromPause = false) {
   const condition = state.embedded ? "" : "中級か上級でヌールに勝つと隠しレースが開きます。";
   const lessons = `
     <p><b>左右で岩をよけよう</b>急坂で加速。カーブは内側へ。<br>岩すれすれで得点アップ！</p>
-    <p><b>水色の台でジャンプ！</b>空中で左か右を長押しして回転！<br>早めに離し、輪が重なったら「着地」！</p>
-    <p><b>25%からブーストで岩を砕こう</b>長押しで連続。深い砂で止まるよ。<br>岩で転んだらすぐ押し直して！<br>25%未満でも残り全部で復帰できるよ。</p>
+    <p><b>水色の台でジャンプ！</b>空中で左か右を長押しして回転！<br>矢印を離し、白線が黄色に入ったら「着地」！</p>
+    <p><b>25%からブーストで岩を砕こう</b>長押しで連続。深い砂で止まるよ。<br>転んだら黄色い輪が消える前に「復帰」！<br>25%未満でも残り全部で復帰できるよ。</p>
     <p><b>稲妻で25%補給</b>ブースト中なら最大0.75秒延長。<br>金色の砂でブーストすると最高速だよ！</p>
     `;
   return panel(locked ? "隠しレース" : "遊び方", locked ? "ヌールの秘密" : "ヌールのレッスン", `
@@ -119,25 +129,36 @@ export function guide(locked, state, fromPause = false) {
     </div>${fromPause ? btn("back-to-pause", "一時停止に戻る", "primary") : btn("home", "戻る", "primary")}`);
 }
 
-export function results(r, record, unlocked, pinned, stats, state, awardNote) {
+export function results(r, record, unlocked, pinned, stats, state, awardNote, delta, reply, timing) {
   const duel = r.race;
   const winner = duel?.won;
   const title = duel ? (winner ? "VICTORY" : "FINISH") : "練習完了";
   const stat = (label, value) => `<div><span>${label}</span><b>${value}</b></div>`;
   const grid = `<div class="stats">${stat("最高速度", Math.round(toKmh(stats.topSpeed))+" km/h")}${stat("稲妻", stats.bolts)}${stat("最高コンボ", r.maxCombo)}${stat("最大回転", r.bestTrick + "°")}${stat("完璧な着地", r.perfect)}${stat("ブースト", r.boosts)}${stat("岩の粉砕", r.smashed)}${stat("転倒", r.falls)}</div>`;
-  const player = [face("hajime"), "はじめ", r.time];
-  const opponent = duel && [face(duel.who), rivalName(duel.who), duel.rivalTime];
+  const player = [face("hajime"), "はじめ", timing?.time ?? r.time];
+  const opponent = duel && [face(duel.who), rivalName(duel.who), timing.rivalTime];
   const vs = duel ? `<div class="outcome">
     <div class="total"><i>${r.rank}</i><div><small>${record ? "NEW BEST!" : "SCORE"}</small><strong>${number(r.score)}</strong></div></div>
-    ${(winner ? [player, opponent] : [opponent, player]).map(([src, who, time], i) => `<div class="finisher"><b>${i + 1}</b><img src="${src}" alt="">${who}<strong>${clock(time)}</strong></div>`).join("")}
+    ${(winner ? [player, opponent] : [opponent, player]).map(([src, who, time], i) => `<div class="finisher"><b>${i + 1}</b><img src="${src}" alt="">${who}<strong>${clock(time, true)}</strong></div>`).join("")}
     </div>` : "";
-  const note = unlocked ? "なるとの勝負が解放された！" : duel ? (winner ? duel.gap.toFixed(1) + "秒差で勝利！" : "あと " + duel.gap.toFixed(1) + " 秒！") :
-    !r.perfect ? "着地は輪が重なる瞬間を狙おう！" : !r.tricks ? "大ジャンプ中、左か右を長押しで回転！" : "次は本番でヌールと勝負！";
-  const progress = awardNote ? `<p class="note">${escapeText(awardNote)}</p>` : "";
+  let feedback;
+  if (duel) {
+    const [mood, line] = reply;
+    const margin = marginText(timing) + (winner ? "で勝利！" : timing.gap < .12 ? " 惜しい！" : "で2位");
+    feedback = `<div class="verdict"><b>${margin}</b>${delta === null ? "" : `<span class="${delta < 0 ? "faster" : ""}">${difference(delta)}</span>`}</div>
+      <div class="reply" data-mood="${mood}"><img src="${scenery}shout_${duel.who}.webp" alt="${rivalName(duel.who)}"><p>${line}</p></div>`;
+  } else {
+    const tip = !r.perfect ? "白線が黄色に入ったら「着地」を押そう！" : !r.tricks ? "大ジャンプ中、左か右を長押しで回転！" : "次は本番でヌールと勝負！";
+    feedback = `<p class="note">${tip}</p>`;
+  }
+  const progress = awardNote || unlocked ? `<div class="prizes">
+    ${awardNote ? `<b>${escapeText(awardNote)}</b>` : ""}
+    ${unlocked ? "<strong>EX　なるとの勝負が解放された！</strong>" : ""}
+  </div>` : "";
   const secondary = state.embedded ? btn("exit", "砂丘を下りる")
     : duel ? (unlocked ? btn("challenge", "なると勝負") : btn("race", pinned ? "再レース" : "別コース")) : btn("retry", "再練習");
   return panel(title, duel ? (r.tier ? label(r.tier) : "VS なる") + "　/　" + r.courseName : "PRACTICE", `
-    ${vs}${grid}<p class="note">${note}</p>${progress}
+    ${vs}${feedback}${progress}${grid}
     ${duel ? start("retry", "もう一度") : start("race", "本番へ")}
     <div class="pair">${btn("home", "メニュー")}${secondary}</div>`);
 }
