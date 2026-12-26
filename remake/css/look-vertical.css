@@ -2097,10 +2097,39 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-agenda-art { width: calc(3 * var(--u)); height: calc(3 * var(--u)); padding: 0; background: none; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-agenda .s-dm-agenda-art { display: none; }
-.vt-shell[data-sheet="menu"] .s-dm-agenda .s-dm-agenda-heading::before {
+.vt-shell[data-sheet="menu"] .s-dm-calendar .s-dm-agenda-heading::before {
   content: ""; width: 1.7em; height: 1.7em; background: var(--violet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M8 3v4m8-4v4M3 10h18M7 14h2m4 0h1m3 0h.1M7 17h2m4 0h1'/%3E%3C/svg%3E") center / 65% no-repeat; transform: rotate(-6deg);
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-agenda-heading .s-dm-group-count { background: none; padding-inline: .5em; }
+/* 手帳の月日と予定は別々に開ける。予定欄を閉じても日付と外気温を残す。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-schedule {
+  position: relative; gap: 0;
+  & .s-dm-calendar { gap: 0; }
+  & .s-dm-calendar > .rs-btn.s-dm-agenda-heading[aria-expanded] {
+    width: 60%; padding-inline: .45em; gap: .35em; flex-wrap: nowrap; white-space: nowrap; letter-spacing: 0;
+  }
+  & .s-dm-calendar > .rs-btn .s-dm-temp { color: var(--highlight); font-size: max(12px, .87em); }
+  & .s-dm-agenda > .rs-btn.s-dm-agenda-heading[aria-expanded] {
+    position: absolute; inset: 0 0 auto auto; width: 39%; padding-inline: .5em; gap: .25em; flex-wrap: nowrap; white-space: nowrap; letter-spacing: 0;
+  }
+  & .s-dm-agenda > .rs-btn.s-dm-agenda-heading[aria-expanded] .s-dm-group-count { padding-inline: .5em; }
+  & .vt-month { padding: 0 .35em .5em; background: var(--paper); border-bottom: 1px solid var(--hairline); color: var(--plum); font: 700 14px/1.4 var(--font); }
+  & .vt-month-title { display: flex; align-items: center; justify-content: space-between; text-align: center; gap: .3em; }
+  & .vt-month-title b { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .8em; }
+  & .vt-month-title button { min-width: 44px; height: 44px; border: 0; background: none; color: var(--violet); font: inherit; }
+  & .vt-month-title button:disabled { visibility: hidden; }
+  @media (max-width: 359px) {
+    & .s-dm-calendar > .rs-btn.s-dm-agenda-heading[aria-expanded] { font-size: 14px; }
+    & .s-dm-calendar > .rs-btn.s-dm-agenda-heading::before { width: 1.4em; height: 1.4em; }
+    & .s-dm-agenda > .rs-btn.s-dm-agenda-heading[aria-expanded] { font-size: 14px; }
+  }
+  & .vt-dates { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 3px; }
+  & .vt-dates small { background: var(--wash); font-size: 12px; padding-block: 2px; }
+  & .vt-dates span { position: relative; padding-block: 4px; }
+  & .vt-dates span[aria-current] { background: var(--highlight); clip-path: var(--menu-cut); }
+  & .vt-dates .booked::after { content: ""; position: absolute; right: 8%; top: 15%; width: 6px; height: 6px; rotate: 45deg; background: var(--violet); }
+  & .vt-date-key { text-align: center; color: var(--violet); font-size: 12px; margin-top: .3em; }
+}
 .vt-shell[data-sheet="menu"] .s-dm-agenda .s-dm-empty { padding-block: .6em; text-align: center; }
 .vt-shell[data-sheet="menu"] .s-dm-appointments { gap: 0; font-size: max(14px, calc(1.5 * var(--u))); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-appointment {
@@ -2227,6 +2256,43 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-item-group > .rs-btn.s-dm-btn[aria-expanded="true"] { background: var(--index-ink); box-shadow: 0 4px var(--highlight); }
 .vt-shell[data-sheet="menu"] .s-dm-item-group { gap: 8px; }
+/* 消費アイテム。残りの在庫と、使い切った後も続く効果を分けて見せる。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane {
+  & .s-dm-stock, & .s-dm-effects { gap: 0; background: var(--paper); border: 1px solid var(--hairline); }
+  & .s-dm-effects {
+    padding: 8px; background: var(--wash);
+    & > :first-child { width: fit-content; padding: 2px 16px; color: white; background: var(--menu-ink); clip-path: var(--menu-cut); }
+  }
+  & .s-dm-effect, & .rs-btn.s-dm-consumable {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+    width: 100%; gap: 8px; padding: 6px 8px; color: var(--plum); text-align: left;
+    background: transparent; border: 0; border-radius: 0; box-shadow: none; white-space: normal;
+    & + * { border-top: 1px dashed var(--hairline); }
+    & .s-dm-item-art { width: clamp(46px, 5.2 * var(--u), 60px); aspect-ratio: 1; object-fit: contain; }
+  }
+  & .s-dm-effect { grid-template-columns: auto minmax(0, 1fr); padding-inline: 0; }
+  & .rs-btn.s-dm-consumable:is(:active, :focus-visible) { background: var(--wash); }
+  & .s-dm-item-info {
+    display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.4;
+    font-size: 13px; font-weight: 700; letter-spacing: 0; text-wrap: pretty;
+    & > :first-child { font-size: 15px; }
+  }
+  & .s-dm-item-duration { color: var(--violet); font-size: 13px; font-weight: 700; }
+  & .s-dm-item-qty { font-weight: 900; color: var(--violet); max-width: 5em; overflow-wrap: anywhere; }
+  & .s-dm-item-detail {
+    padding: clamp(10px, 2 * var(--u), 24px); gap: 8px; align-items: center; text-align: center;
+    background: var(--paper); border: 1px solid var(--hairline); box-shadow: 3px 4px var(--hairline);
+    & .s-dm-item-art { width: clamp(80px, .17 * var(--shell-h), 150px); aspect-ratio: 1; object-fit: contain; }
+    & .s-dm-item-title { font-size: 18px; line-height: 1.4; color: white; padding: 4px 18px; background: var(--menu-ink); clip-path: var(--menu-cut); }
+    & .s-dm-item-description { font-size: 15px; line-height: 1.6; text-align: left; padding: 8px; border-bottom: 1px dashed var(--hairline); }
+    & .s-dm-item-reason { color: #a52551; font-weight: 700; }
+    & .s-dm-health { width: 84%; display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+    & .s-dm-item-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    & .rs-btn { justify-content: center; min-height: 46px; }
+    & .rs-btn.s-dm-item-use { background: var(--highlight); color: var(--plum); }
+    & .rs-btn:disabled { background: var(--wash); color: var(--r-dim); box-shadow: none; }
+  }
+}
 /* レシピ帳は罫線一段ごとに、名前と手元で覚えた比率を組にしておく。 */
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-recipe-list { gap: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .dm-recipe-search {
@@ -2533,7 +2599,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
     }
   }
   & [aria-expanded="true"] > .s-dm-equip-strip { display: none; }
-  & .s-dm-agenda .s-dm-agenda-heading::before { background-color: var(--violet); border: 1px solid var(--paper); }
+  & .s-dm-calendar .s-dm-agenda-heading::before { background-color: var(--violet); border: 1px solid var(--paper); }
   & .vt-sheet-pane .s-dm-agenda-heading.rs-btn[aria-expanded] {
     clip-path: polygon(0 6%, 100% 0, 98% 94%, 1% 100%);
   }

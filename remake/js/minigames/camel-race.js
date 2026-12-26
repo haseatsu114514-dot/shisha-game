@@ -1145,8 +1145,12 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     const resume = el("button.btn.primary", { type: "button", text: "つづける", dataset: { test: "camel-resume" }, onclick: () => { sfx("select"); resumeRace(); } });
     const restart = el("button.btn", { type: "button", text: "最初からやり直す", dataset: { test: "camel-restart" }, onclick: () => { sfx("select"); startRace(); } });
     const quit = el("button.btn", { type: "button", text: "やめる", dataset: { test: "camel-pause-quit" }, onclick: () => { sfx("cancel"); cleanup(runs.length > 0); } });
+    const help = portraitNow() && helpButton(() => {
+      sheet.hidden = false;
+      help.focus({ preventScroll: true });
+    });
     sheet.replaceChildren(el("div.camel-card.camel-pause-card", { dataset: { test: "camel-paused" } }, [
-      el("p.camel-eyebrow", { text: "PAUSE" }), el("h2", { text: "一時停止" }),
+      help, el("p.camel-eyebrow", { text: "PAUSE" }), el("h2", { text: "一時停止" }),
       el("p", { text: "レースは止まっている。つづけると、3・2・1 のあとに走り出す。" }),
       el("div.camel-card-actions", allowRetry ? [resume, restart, quit] : [resume, quit]),
     ]));
@@ -1212,9 +1216,10 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     next.focus();
   }
   function openRaceGuide(back = null) {
+    if (controlsGuide.showing) return;
     if (portraitNow()) {
-      // 時計は始めず、説明に使う本物のボタンとゲージだけ先に見せる。
-      setPhase("tutorial");
+      // 一時停止からの再読は時計と競り合いをそのまま保つ。走行中に phase を替えると競り合いが終わる。
+      if (!paused) setPhase("tutorial");
       sheet.hidden = true;
       controls.hidden = false;
       hudNode.hidden = false;
@@ -1222,6 +1227,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
       const onClose = () => { renderVoiceCue(previousCue); (back || startRace)(); };
       if (controlsGuide.open({ onClose, finishLabel: back ? "閉じる" : "スタート", skipLabel: back ? "とばす" : "とばしてスタート" })) return;
     }
+    if (paused) { back(); return; }
     openTutorial(0, back);
   }
   /** カードの右上の「？」: 遊び方を読み直し、閉じると back で元のカードへ戻る。 */

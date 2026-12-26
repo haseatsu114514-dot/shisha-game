@@ -1,5 +1,5 @@
 import { notifyMastery, notifyPracticeLemon } from "../core/mastery-notice.js";
-import { gainFlavorExperience, masteryLabel } from "../core/flavor-mastery.js";
+import { gainPracticeMastery, masteryLabel } from "../core/flavor-mastery.js";
 // 寝る前の一服（家シーシャ・#638 オーナー依頼）。昼と夜に行動したうえでの“ちょい足し”で、行動の枠は使わない。
 // 一日の終わり（帰宅のあと・就寝の前）に聞く。自分の葉を12g決めたら、あとは短い場面が進む。
 // くつろいで好きに組む場（HSN04）: 組み合わせて味の特徴を覚え、気に入った一台はオリジナルレシピに残せる（RCP01）。
@@ -111,7 +111,7 @@ export function applyHomeShisha(mix, rig, s = state, { grantMastery = true, from
   const again = homeTrials(s, DB.flavorById).some(trial => sameMix(trial.mix, mix));
   const freshBonus = freshMixNight(mix, s, { fromBook, again });
   // 台ごとの経験値（卓上台6・大会公式モデル7.5・店の台7〜9）。能力・センスは増やさない。
-  const masteryGains = grantMastery ? gainFlavorExperience(s, mix, homeMasteryBudget(rig, { freshBonus }), DB.flavorById) : [];
+  const masteryGains = grantMastery ? gainPracticeMastery(s, mix, homeMasteryBudget(rig, { freshBonus }), DB.flavorById) : [];
   s.flags._home_shisha_day = dayKey(s);
   if (!fromBook) rememberHomeTrial(s, mix, DB.flavorById);
   // つむぎの「安心できる色」: 花の葉（floral 系統。ローズなど）を混ぜた夜。旧セーブのため保存名（_home_lavender_sleep）は維持する。
@@ -470,7 +470,7 @@ export async function runHomeShisha({ eve = false } = {}) {
     const crafted = await craftHomeShisha(mix, result.coals, owner);
     if (crafted && state === owner) {
       result.rainBonus = homeRainBonus(rainy, crafted);
-      result.masteryGains = gainFlavorExperience(owner, mix, homeMasteryBudget(rig, result), DB.flavorById);
+      result.masteryGains = gainPracticeMastery(owner, mix, homeMasteryBudget(rig, result), DB.flavorById);
       save();
     }
   }

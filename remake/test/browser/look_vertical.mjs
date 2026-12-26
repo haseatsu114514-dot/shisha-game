@@ -1286,9 +1286,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       newGame();
-      window.finishShare = null;
+      window.cardIntents = [];
+      window.open = url => { window.cardIntents.push(url); return null; };
       navigator.canShare = () => true;
-      navigator.share = () => new Promise((resolve) => { window.finishShare = resolve; });
+      navigator.share = async () => { throw new Error("unexpected native share"); };
       const { flavorCardButton } = await import("./js/craft/flavor-card-share.js");
       flavorCardButton({ mix: { double_apple: 10, mint: 2 }, event: "SMOKE CROWN CUP", preview: true }).click();
     });
@@ -1303,12 +1304,17 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const share = page.locator(t("sheet-flavor-card-share")), save = page.locator(t("sheet-flavor-card-save"));
     const status = page.locator(t("sheet-flavor-card-status"));
     assert.equal(await status.getAttribute("role"), "status");
-    await share.tap();
-    await page.waitForFunction(() => typeof window.finishShare === "function");
-    await page.waitForFunction(() => document.querySelector('[data-test="sheet-flavor-card-share"]')?.disabled);
-    assert.equal(await save.isDisabled(), false, "only the pressed button waits");
-    await page.evaluate(() => window.finishShare());
-    await page.waitForFunction(() => document.querySelector('[data-test="sheet-flavor-card-status"]')?.textContent === "共有しました");
+    assert.deepEqual(await pane.locator(".s-fc-row button").allTextContents(), ["保存", "シェア"]);
+    const [, busy] = await Promise.all([page.waitForEvent("download"), share.evaluate(button => {
+      button.click();
+      return { share: button.disabled, save: document.querySelector('[data-test="sheet-flavor-card-save"]').disabled };
+    })]);
+    assert.deepEqual(busy, { share: true, save: false }, "only the pressed button waits");
+    const intents = await page.evaluate(() => window.cardIntents);
+    assert.equal(intents.length, 1);
+    assert.equal(new URL(intents[0]).pathname, "/intent/tweet");
+    await status.filter({ hasText: "保存した画像をXの投稿画面で添付してください" }).waitFor();
+    assert.equal(await save.isDisabled(), false);
     assert.equal(await share.isDisabled(), false, "share can be pressed again");
     await page.locator(t("sheet-flavor-card-close")).tap();
     await waitScene(page, "title");
@@ -2580,7 +2586,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, flavors: ["double_apple"] });
+      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, owned: [...s.owned, "gear_hatchet"], flavors: ["double_apple"] });
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu();
     });
@@ -2594,7 +2600,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert(tabs.every((r, i) => r.width >= 44 && r.height >= 44 && r.y === tabs[0].y &&
       (i === 0 || r.x >= tabs[i - 1].x + tabs[i - 1].width - 1)));
     await chip("items").tap();
-    for (const group of ["shisha", "tools", "recipes"]) {
+    for (const group of ["shisha", "consumables", "tools", "recipes"]) {
       const row = control(`menu-group-${group}`);
       assert.equal(await row.getAttribute("aria-expanded"), "false");
       const r = await row.boundingBox();

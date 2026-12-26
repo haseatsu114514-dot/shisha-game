@@ -32,7 +32,7 @@ import { careIllustration, feverTitle, venueMark } from "./floor-illustrations.j
 import { floorSmallTalk } from "../../daily/floor-small-talk.js";
 import { CHAT_SPEAKERS } from "../../daily/floor-chats.js";
 // 店番で発揮するスキルと能力は本編・プレビューともに growthFloorPerks の値を使う。
-import { floorVenueShuffleTime, floorFeverTargets, pickNight } from "../../daily/tonari-floor-model.js";
+import { floorMixTicks, floorVenueShuffleTime, floorFeverTargets, pickNight } from "../../daily/tonari-floor-model.js";
 import { floorVenueCommissionPercent } from "../../daily/floor-venues.js";
 import { NODES, NODE_BY_ID } from "../../core/growth-board-layout.js";
 import { SQUARE_PERKS, perkIcon } from "../../core/growth-board-data.js";
@@ -346,7 +346,7 @@ export class FloorScene {
     // rainy＝雨の日（雨の会話を出す。雨の営業は、それだけで雨の日）
     // 出演者の席は通常の n 人から選び、評判が届かず保留になる追加枠には入れない。
     const s = createFloorNight({ venue, seed, level: opts.level, extraGuestLimit: n, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
-      rainy: !!main?.rainy, night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
+      rainy: !!main?.rainy, climate: main?.climate, night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
     // 通常の n 人の次が評判の枠。千翠会長の追加客は別枠なので、評判が低くても来る。
     const ids = Object.keys(s.guests), extras = ids.slice(n, n + extra.length);
     const rare = ids.find((id) => s.guests[id].charId) || null;
@@ -905,7 +905,7 @@ export class FloorScene {
 
   /** 開店前と休止中に並べる、気分の見本: 色の丸の中の大きな印が主で、名前は下に小さく（#4646 A4）。 */
   wishKey(w) {
-    return `<span class="fl-wishkey" style="--c:${w.color}"><i>${this.kit.icon(WISH_ICON[w.id])}</i><small>${this.kit.esc(w.label)}</small></span>`;
+    return `<span class="fl-wishkey${this.s.climate?.wish === w.id ? " fl-trend" : ""}" style="--c:${w.color}"><i>${this.kit.icon(WISH_ICON[w.id])}</i><small>${this.kit.esc(w.label)}</small></span>`;
   }
 
   wishesHtml() {
@@ -1061,7 +1061,7 @@ export class FloorScene {
         const len = [...mix.name].length;
         return `<button class="fl-opt" style="--flavor:${WISH[mix.main].color}" data-act="fl-pick" data-i="${i}" data-rating="${mix.rating || ""}" data-len="${len >= 11 ? "xxl" : len >= 10 ? "xl" : len >= 9 ? "l" : len >= 8 ? "m" : len >= 7 ? "s" : ""}"
           aria-label="${mix.full}、${WISH[mix.main].label}${mix.sub !== mix.main ? `・${WISH[mix.sub].label}` : ""}${mix.rating ? `、${table.id}卓に${RATE_MARK[mix.rating]}` : ""}"${live && !ok ? " disabled" : ""}${live && this.coach && ok ? ` data-coach="true"` : ""}>
-          <span class="fl-opt-note">${WISH[mix.main].label}<small>${seconds(this.rules.make[mix.flavors.length])}秒</small></span>
+          <span class="fl-opt-note">${WISH[mix.main].label}<small>${seconds(floorMixTicks(s, mix.id))}秒</small></span>
           ${attrHtml(this.art, mix.id)}<span class="fl-opt-text"><b>${esc(mix.name)}</b>${mix.single ? "" : `<small>${mix.recipe.map(esc).join("・")}</small>`}</span>
           ${mix.rating ? `<i class="fl-opt-rate" data-rating="${mix.rating}"><svg viewBox="0 0 24 24" aria-hidden="true">${RATE_SVG[mix.rating]}</svg></i>` : ""}</button>`;
       }).join("") + Array.from({ length: Math.max(0, this.handSize - list.length) }, () =>
@@ -1630,12 +1630,23 @@ export class FloorScene {
         // 予報は「今日の予報：」の見出しを客の印に替えて1行に（#4646 A4。見出しは読み上げに残す）
         : `<p class="fl-forecast fl-forecast-today" aria-label="今日の予報：${esc(this.plan.forecast)}" data-len="${[...this.plan.forecast].length >= 16 ? "l" : ""}">${icon("guest")}<span>${esc(this.plan.forecast)}</span></p>`}
       ${this.wishesHtml()}
+      ${this.climateHtml()}
       ${this.tutorial ? "" : `<div class="fl-brief"><b>${icon("clock")} ${seconds(this.s.length)}秒の店番</b>
         <p>卓を押して、気分に合うミックスを選ぼう。</p></div>`}
       ${this.tutorial ? "" : this.rainNoteHtml()}
       ${this.tutorial ? "" : this.repNoteHtml()}
       ${this.perksHtml()}
     </section>`;
+  }
+
+  climateHtml() {
+    const c = this.s.climate;
+    if (!c) return "";
+    const { esc } = this.kit;
+    const prep = c.prepSeconds > 0 ? "仕込み＋1秒" : c.prepSeconds < 0 ? "仕込み−1秒" : "仕込みは通常通り";
+    return `<div class="fl-climate" style="--c:${WISH[c.wish].color}">
+      <b>${esc(c.label)}・${esc(c.name)}　外気温 ${c.temperature}℃</b><span>${prep}</span>
+      <strong>${esc(c.popular)}が人気</strong></div>`;
   }
 
   /** 開店前の札: 店の評判（これまでに積んだ分）と、その効き目。 */
@@ -1718,8 +1729,9 @@ export class FloorScene {
   /** 開店前の練習と違い、営業を休止したまま操作を読み返す。 */
   pauseHelpHtml() {
     return `${this.wishesHtml()}
+      ${this.climateHtml()}
       <dl class="fl-help-steps">
-        <div><dt>注文</dt><dd>卓を押してミックスを選ぶ。<br>大きな印と気分が合えば◎。</dd></div>
+        <div><dt>注文</dt><dd>卓を押してミックスを選ぶ。<br>${this.s.climate?.season === "summer" ? "夏の刺激系はミントやアイスも◎。" : "大きな印と気分が合えば◎。"}</dd></div>
         <div><dt>リロード</dt><dd>合う札がなければ引き直す。<br>${seconds(floorVenueShuffleTime(this.s))}秒間は提供できない。</dd></div>
         <div><dt>頼み</dt><dd>呼ばれた卓を押し、ひと言や<br>しぐさに合う接客を選ぶ。</dd></div>
         <div><dt>炭・会計</dt><dd>「整える」「会計」が出たら、<br>その卓を押すだけ。</dd></div>

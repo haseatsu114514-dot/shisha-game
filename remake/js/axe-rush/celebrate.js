@@ -1,3 +1,5 @@
+import { totalOf } from "../minigames/axe-model.js";
+
 // A hand-lettered plank with a stamped brass score. All paths use a 360×122
 // viewBox, including the rivets and the smaller chain hanging from the plank.
 const letters = {
@@ -81,13 +83,36 @@ function crest(bull) {
   </g>`;
 }
 
-export function celebrate(burst, shot, heat, reduced) {
+// Count scored bulls separately from the 5+ combo. Positive scores can cross
+// an existing best only once. A first game has no previous score to beat.
+export function milestone(shots, best) {
+  let bulls = 0;
+  while (shots.at(-1 - bulls)?.outcome === "bull") bulls++;
+  const total = totalOf(shots);
+  const record = Number.isFinite(best) && best >= 0 && total > best && total - shots.at(-1).score <= best;
+  return { bulls, record };
+}
+
+// A single ribbon shares the chain's space, even on a record-breaking streak.
+function ribbon(text, record, both) {
+  const w = both ? 156 : record ? 111 : 91;
+  return `<g class="rush-chain"><g transform="translate(180 94)" stroke-linejoin="round">
+    <path d="M${-w} -18H${w}L${w - 6} 19H${6 - w}Z" fill="${record ? "url(#rush-gold)" : "#a31f0a"}" stroke="#1d0806" stroke-width="5"/>
+    <path d="M${3 - w} -14H${w - 3}L${w - 8} 15H${8 - w}Z" fill="none" stroke="#fff5a3" stroke-width="1.5"/>
+    ${record ? `<path d="M${14 - w} -7l9 6 5-10 5 10 9-6-4 13h-20zM${18 - w} 9h20" stroke="#562105" stroke-width="2" fill="#742203"/>`
+      : rivet(-73, 0) + rivet(73, 0)}
+    <text x="${record ? 16 : 0}" y="8" text-anchor="middle" fill="${record ? "#361406" : "#fff6d2"}" font-size="${both ? 19 : 22}" font-weight="900">${text}</text>
+  </g></g>`;
+}
+
+export function celebrate(burst, shot, heat, reduced, { bulls = 0, record = false } = {}) {
   const { score, landing, stuck } = shot;
   const kind = hitKind(shot);
   const kill = kind === "kill", bull = kind === "bull", five = kind === "five";
   const label = kill ? "KILL SHOT" : bull ? "BULL" : five ? "FIVE" : score ? "" : stuck ? "MISS" : "DROP";
   const scoreText = score ? "+" + score : "";
   const combo = heat >= 2;
+  const honor = [record && "自己ベスト更新", bulls >= 2 && bulls + "連続ブル"].filter(Boolean).join("・");
   const color = kill ? "#44faff" : bull ? "#ff632b" : five ? "#ffe546" : "#ffba42";
   // Keep the word clear of the axe or medal on its left and the score on its right.
   const wordAt = kill ? 70 : bull ? 60 : five ? 62 : 66;
@@ -97,7 +122,8 @@ export function celebrate(burst, shot, heat, reduced) {
   const left = 180 - (span + (score ? 135 : 99)) / 2;
   burst.hidden = false;
   burst.className = "burst " + kind + (landing.y < 0 ? " low" : "") + (reduced ? " still" : "");
-  burst.setAttribute("aria-label", [label, scoreText, combo ? heat + " COMBO" : ""].filter(Boolean).join(" "));
+  burst.setAttribute("role", "img");
+  burst.setAttribute("aria-label", [label, scoreText, combo ? heat + " COMBO" : "", honor].filter(Boolean).join(" "));
   burst.innerHTML = `<svg viewBox="0 0 360 122" aria-hidden="true">
     <defs>
       <linearGradient id="rush-steel" x2="0" y2="1"><stop stop-color="#fffde6"/><stop offset=".48" stop-color="#9aabb6"/><stop offset=".5" stop-color="#526277"/><stop offset="1" stop-color="#ced1c6"/></linearGradient>
@@ -128,7 +154,7 @@ export function celebrate(burst, shot, heat, reduced) {
       ${rivet(44, 67)}${rivet(61, 16)}
     </g></g>
     ${
-      combo
+      honor ? ribbon(honor, record, record && bulls >= 2) : combo
         ? `<g class="rush-chain">
       <path d="M103 75H257L249 111L109 115Z" fill="#19181e" stroke="#100a07" stroke-width="5"/>
       <path d="M104 76H254L247 109L109 112Z" fill="#26150f" stroke="#ef9c37" stroke-width="2"/>

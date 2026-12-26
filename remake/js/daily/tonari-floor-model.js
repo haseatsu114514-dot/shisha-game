@@ -78,13 +78,17 @@ export const mixFlavorNames = (id) => (MIXES[id]?.flavors || []).map((f) => FLAV
 export const mixFlavorParts = (id) => (MIXES[id]?.flavors || []).map((f) => [...FLAVORS[f].fullParts]);
 /** 名前のあとに、使ったフレーバーを（）で添えた書き方。例: カフェモカ（コーヒー・チョコレート）。1種の物は名前だけ（ダブルアップル単）。 */
 export const mixFullName = (id) => (mixIsSingle(id) ? mixName(id) : `${mixName(id)}（${mixFlavorNames(id).join("・")}）`);
+
+// 夏の一般客の「刺激系」には、ミントやアイスが脇役の一台も◎。同じ刺激系でもスパイスだけなら通常どおり。
+const COOLING = new Set(["mint", "cool_mint", "blueberry_mint", "peppermint_shake", "nightside_blast_mint", "ice_grape", "ice_lemon", "frozen_citrus"]);
+const bestMatch = (mix, wish, cooling) => mix.main === wish || (cooling && wish === "fresh" && mix.flavors.some(f => COOLING.has(f)));
 /**
- * その注文との合い方（best ◎ / good ○ / fair △ / none ×）。どの客も気分だけ（メインの属性＝◎・サブの属性＝○）。
+ * その注文との合い方（best ◎ / good ○ / fair △ / none ×）。基本はメインの属性＝◎・サブの属性＝○。夏の例外は bestMatch。
  * 本編の人物もフレーバーを名指ししない（#5048）。推しの一台かどうかは合い方と別に floorFavorite で見る。
  */
 export function rateMix(id, order) {
   if (!MIXES[id] || !order) return null;
-  return mixRatings(id)[order.wish];
+  return mixRatings(id, order)[order.wish];
 }
 /** 洞吹の「おいしい嘘」は、普通には合わない一台だけ。推しの材料の判定は変えない。 */
 export const canIntroduceMix = (s, rating) => !!s.floorPerks?.deliciousLie && !s.deliciousLieUsed
@@ -105,13 +109,13 @@ export function floorFavorite(guestId, mixId, order = null) {
 /** ミックスと、4つの気分との合い方。メインの属性＝◎（best）、サブの属性＝○（good）。
  * 代替の効く組み合わせ＝△（fair）: フルーティの注文には刺激、スイートの注文にはリラックスが、メインかサブにあれば「代わりにはなる」。
  * 本命（◎・○）が付く組み合わせでは、そちらが優先する。ほかは×（none）。 */
-export function mixRatings(id) {
+export function mixRatings(id, order = null) {
   const mix = MIXES[id];
   if (!mix) return null;
   const fairFor = (wish) => (wish === "fruit" && (mix.main === "fresh" || mix.sub === "fresh"))
     || (wish === "sweet" && (mix.main === "deep" || mix.sub === "deep"));
   return Object.fromEntries(WISHES.map((w) => [w.id,
-    w.id === mix.main ? "best" : w.id === mix.sub ? "good" : fairFor(w.id) ? "fair" : "none"]));
+    bestMatch(mix, w.id, order?.cooling) ? "best" : w.id === mix.sub ? "good" : fairFor(w.id) ? "fair" : "none"]));
 }
 // 持続性（1〜3。炭の調整の間隔と、くつろいでいる間の下がり方に効く）: 清涼系は軽く、茶葉・スパイス・花は長い
 const LAST = Object.freeze({ fresh: 1, fruit: 2, sweet: 2, deep: 3 });
@@ -119,7 +123,11 @@ const mixLast = (id) => {
   const list = MIXES[id].flavors.map((f) => FLAVORS[f]);
   return list.reduce((sum, f) => sum + (AROMATIC_SPICES.includes(f.id) ? LAST.deep : LAST[f.family]), 0) / list.length;
 };
-const mixTime = (id, r = TONARI_RULES) => r.make[MIXES[id].flavors.length];
+/** 外気温を反映した仕込みの刻み。ミックスの札と注文確定で同じ値を使う。 */
+export function floorMixTicks(s, id, r = rulesOf(s)) {
+  const base = r.make[MIXES[id].flavors.length];
+  return Math.max(1, base + (s.climate?.prepSeconds ?? 0) * 1000 / FLOOR_TICK_MS);
+}
 
 /**
  * 一台を、客の気分に当てた時の評価。mood＝提供した時の満足（0〜100）、rating＝合い方（best ◎ / good ○ / fair △ / none ×）、
@@ -163,10 +171,14 @@ export function pickNight(level = 0, seed = 0, { rainy = false, daytime = false,
 
 // 注文は、客が気分を一つ言うだけ（「フルーツ系が吸いたいな」）。こだわりの常連も、フレーバーや系統は名指ししない（#5048）。
 const guestProfile = (guest) => FLOOR_EXTRAS[guest?.extraId] ?? UNUSUAL_GUESTS[guest?.art];
-function makeOrder(random, guest = null) {
-  const wish = WISHES[Math.floor(random() * WISHES.length)];
-  const quote = wish.say[Math.floor(random() * wish.say.length)];
-  return { wish: wish.id, quote: guestProfile(guest)?.wants[wish.id] ?? quote };
+const coolingOrder = (wish, climate) => climate?.season === "summer" && wish === "fresh";
+function makeOrder(random, guest, climate) {
+  // 季節の人気を3、他を各1（人気が半数）。抽選の回数は変えず、同じ種の客順・手札を保つ。
+  const wish = weightedGuest(WISHES, random(), w => w.id === climate?.wish ? 3 : 1);
+  const cooling = coolingOrder(wish.id, climate);
+  const lines = cooling ? [2, 3, 5, 7].map(i => wish.say[i]) : wish.say; // 夏は清涼感を求める一言
+  const quote = lines[Math.floor(random() * lines.length)];
+  return { wish: wish.id, quote: guestProfile(guest)?.wants[wish.id] ?? quote, ...(cooling ? { cooling } : {}) };
 }
 
 // ソロの普通客を置き換える。先頭客と、本編の人物が座る三人目は抽選から外す。
@@ -222,13 +234,14 @@ const personalOrder = (o) => ({ wish: o.wish, quote: o.quote });
  * @param opts.venue 店舗ID（"tonari" / "mukai" / "dubai"）またはカスタム店舗オブジェクト
  * @param opts.seed 同じ種なら同じ客・同じ注文・同じミックスの並び
  * @param opts.level これまでフロアを回した回数（夜の種類・ケアの見せ方）
+ * @param opts.climate 本編の暦から渡す季節・人気の気分・仕込み秒数の増減。単体版と練習には渡さない
  * @param opts.visitor たまに遊びに来る本編の人物（店舗の visitors / companionVisitors の id。来る条件は呼び出し側が決める）
  * @param opts.extraGuestLimit 縦画面で来店が確定している先頭からの人数。評判次第で来る保留客はエキストラの抽選から外す
  * @param opts.dusk 昼から夜まで通しの店番（2026-11-25 オーナー「昼から始めて2コマ使う」・TFL62）。営業の半ばで日が暮れ、
  *   そこから来る客は夜の呼び名になる（画面は店内の絵を夜へ替える）。daytime と一緒に使う
  */
 // staff＝一緒に店に立つ人（"tsumugi"＝第5章の tonari でつむぎが働く日。雑談の一部がつむぎの話になる・TFL69）
-export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapter = 1, rainy = false, daytime = false, night = null, visitor = null, visitorName = null, dusk = false, floorPerks = null, staff = null, seenGuests, extraGuestLimit } = {}) {
+export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapter = 1, rainy = false, climate = null, daytime = false, night = null, visitor = null, visitorName = null, dusk = false, floorPerks = null, staff = null, seenGuests, extraGuestLimit } = {}) {
   const v = floorVenue(venue);
   const r = floorVenueRules(venue, chapter);
   const def = night ? v.nights[night] || v.nights.usual : pickNight(level, seed, { rainy, daytime, venue: v });
@@ -245,7 +258,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
       guests[id] = {
         id, kind: kindId, art: kind.party > 1 ? `${kindId}-${"ab"[j]}` : kindId, pair: kind.party > 1 ? ids[1 - j] : null,
         name: byTime(kind.name, daytime && !(duskAt !== null && arrive >= duskAt)), party: 1, stay: kind.stay, rank: kind.rank, trait: kind.trait,
-        drinksMax: kind.drinks + (def.id === "rain" ? FLOOR_RAIN.drinks : 0), look: [kind.look[j] || kind.look[0]], arrive, order: makeOrder(random, kind),
+        drinksMax: kind.drinks + (def.id === "rain" ? FLOOR_RAIN.drinks : 0), look: [kind.look[j] || kind.look[0]], arrive, order: makeOrder(random, kind, climate),
         ...(kind.wantRich ? { wantRich: true } : {}),
         ...(kind.callsPerStay ? { callsPerStay: kind.callsPerStay } : {}),
         ...(kind.fastThirsty ? { fastThirsty: true } : {}),
@@ -282,6 +295,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
     ...(typeof venue === "object" && venue ? { venueOverride: structuredClone(venue) } : {}),
     seed: Number(seed) >>> 0, level, chapter, night: def.id, title: byTime(def.title, daytime), daytime: !!daytime, dusk: duskAt,
     rainy: !!rainy || def.id === "rain",
+    ...(climate ? { climate: { ...climate } } : {}),
     floorPerks: floorPerksOf(floorPerks),
     visitor: visitorAllowed && guests.g3?.charId ? who.id : null,
     staff: staff && CHAT_STAFF[staff] ? staff : null,
@@ -428,14 +442,14 @@ function shuffleHand(s, selectedId) {
   if (target && !s.tutorial) {
     const reserved = [];
     let candidates = fresh;
-    const best = (id) => MIXES[id].main === target.wish;
+    const best = (id) => bestMatch(MIXES[id], target.wish, target.cooling);
     if (roll(s) * 100 < matchPercent) {
       const pick = fresh.find(best);
       if (pick) reserved.push(pick);
     } else {
       candidates = fresh.filter((id) => !best(id));
     }
-    // フロアを読む（K30。SBD157）: 注文を待つほかの卓（おかわりも）にも、待たせている順に、同じ確率で合う一台（気分がメインの一台）を引き寄せる。
+    // フロアを読む（K30。SBD157）: 注文を待つほかの卓（おかわりも）にも、待たせている順に、同じ確率で◎の一台を引き寄せる。
     // すでに並べる一台で応えられる卓は抽選しない。
     if (s.floorPerks.floorRead) {
       const others = s.tables.filter((t) => t.phase === "order" && t !== targetTable && guestAt(s, t)?.order)
@@ -443,7 +457,7 @@ function shuffleHand(s, selectedId) {
       for (const table of others) {
         if (reserved.length >= handSize) break;
         const order = guestAt(s, table).order;
-        const fits = (id) => MIXES[id].main === order.wish;
+        const fits = (id) => bestMatch(MIXES[id], order.wish, order.cooling);
         if (reserved.some(fits) || roll(s) * 100 >= matchPercent) continue;
         const pick = fresh.find((id) => fits(id) && !reserved.includes(id));
         if (pick) reserved.push(pick);
@@ -743,7 +757,7 @@ function tickOnce(s) {
       const chance = baseChance > 0 ? baseChance + s.floorPerks.floorTop / 100 + (floorRainNight(s) ? FLOOR_RAIN.extend : 0) : 0;
       if (!table.extended && s.length - s.t >= r.top + 10 && roll(s) < chance) {
         const who = resolveVenueVisitor(v, guest.charId);
-        guest.order = who ? personalOrder(who.refill) : makeOrder(() => roll(s), guest); // 本編の人物は、その人のおかわり（TFL66）
+        guest.order = who ? personalOrder(who.refill) : makeOrder(() => roll(s), guest, s.climate); // 本編の人物は、その人のおかわり（TFL66）
         Object.assign(table, { phase: "order", refill: true, extended: true, since: s.t, call: null, wants: [] });
         s.counts.extend += 1;
         // おかわりの前置きと気分の一言は、文として区切る（「〜いきたいな。フルーツ系が吸いたいな」。「？」で終わる前置きはそのまま続ける。VPM35）
@@ -804,7 +818,7 @@ export function floorAct(state, action) {
     case "order": {
       const slot = s.hand.indexOf(action.mix);
       if (!can("order") || slot < 0 || s.t < s.shuffleAt) return state; // 入れ替えの最中は、出せない
-      const time = mixTime(action.mix, r);
+      const time = floorMixTicks(s, action.mix, r);
       const active = s.tables.filter((x) => x.phase === "prep").length < r.slots; // 仕込みの枠が空いていれば、すぐ作りはじめる
       const refill = table.refill;
       Object.assign(table, { phase: "prep", waited: s.t - table.since, since: s.t, mix: action.mix, make: { left: time, total: time, active }, line: "" },
@@ -982,8 +996,8 @@ export function floorPlan(s) {
 }
 /** 並んでいるミックス（一覧）。注文（客の order。気分の id だけでもよい）を渡すと、その注文との合い方 rating も付く。 */
 export function floorHand(s, order = null) {
-  const o = typeof order === "string" ? { wish: order } : order;
-  return s.hand.map((id) => { const ratings = mixRatings(id); return { id, name: mixName(id), full: mixFullName(id), single: mixIsSingle(id), flavors: [...MIXES[id].flavors], recipe: mixFlavorNames(id), main: MIXES[id].main, sub: MIXES[id].sub, ratings, rating: o ? rateMix(id, o) : null }; });
+  const o = typeof order === "string" ? { wish: order, cooling: coolingOrder(order, s.climate) } : order;
+  return s.hand.map((id) => { const ratings = mixRatings(id, o); return { id, name: mixName(id), full: mixFullName(id), single: mixIsSingle(id), flavors: [...MIXES[id].flavors], recipe: mixFlavorNames(id), main: MIXES[id].main, sub: MIXES[id].sub, ratings, rating: o ? ratings[o.wish] : null }; });
 }
 /** リロードが済むまでの刻み（0 なら並んでいる。0 より大きい間は、ミックスを出せず、リロードも重ねられない）。 */
 export const floorShuffleLeft = (s) => Math.max(0, s.shuffleAt - s.t);

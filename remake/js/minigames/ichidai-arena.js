@@ -5,8 +5,8 @@ import { initSideArea } from "../core/side-area.js";
 import { calmFlash } from "../core/transition-kit.js";
 import { DB } from "../core/data.js";
 import { preloadBgm, playBgm, stopBgm, unlockAudio } from "../core/audio.js";
-import { CARDS, COMMON, LEADERS } from "./ichidai-cards.js";
-import { art, card, btn, face, icon, coverArt, stars, detail } from "./ichidai-artwork.js";
+import { CARDS, LEADERS, SWEET_TRICKS, deckFor } from "./ichidai-cards.js";
+import { art, card, btn, face, icon, coverArt, stars, detail, range, shift } from "./ichidai-artwork.js";
 import { soundDesk } from "./ichidai-sound.js";
 import { smokeLayer } from "./ichidai-smoke.js";
 import { guidebook } from "./ichidai-guidebook.js";
@@ -19,7 +19,7 @@ root.innerHTML = '<div class="scene"></div><canvas class="mist"></canvas><dialog
 const scene = root.querySelector(".scene"), panel = root.querySelector("dialog");
 const desk = soundDesk(), smoke = smokeLayer(root.querySelector("canvas"));
 const query = new URLSearchParams(location.search);
-const setup = { hero: "hajime", foe: "adam", level: 1 };
+const setup = { hero: "hajime", foe: "adam", level: 1, tricks: ["add_coal", "add_coal"] };
 const levels = ["入門", "標準", "強敵"];
 const ids = Object.keys(LEADERS);
 for (const key of ["hero", "foe"]) if (ids.includes(query.get(key))) setup[key] = query.get(key);
@@ -49,7 +49,7 @@ function editOrder(name) {
   }
   const scroll = panel.querySelector(".counter")?.scrollTop ?? 0;
   const focus = panel.querySelector("button:focus-visible")?.dataset.test;
-  modal("一台を仕込む", counter(setup.panel,order,setup.hero));
+  modal("一台を仕込む", counter(setup.panel,order,setup.hero,setup.tricks[0]));
   panel.querySelector(".counter").scrollTop = scroll;
   if (focus) panel.querySelector(`[data-test="${focus}"]`)?.focus({ preventScroll:true });
 }
@@ -119,36 +119,45 @@ function home() {
   </section>`;
   if (!calmFlash()) smoke.haze(root.clientWidth * .25, root.clientHeight * .46, "#6fffe2");
 }
-function deckTab(id) {
-  const lead = LEADERS[id], deck = [...COMMON, ...lead.extras].sort((a, b) => CARDS[a].lo - CARDS[b].lo || CARDS[a].hi - CARDS[b].hi);
+function deckTab(id, trick) {
+  const lead = LEADERS[id], deck = deckFor(id, trick).sort((a, b) => CARDS[a].lo - CARDS[b].lo || CARDS[a].hi - CARDS[b].hi);
   return `<div class="deck-hero" style="--pic:url('../${art(id)}')">
     ${face(id)}<div><small>${lead.title}</small><h3>${lead.name}</h3>${lead.style}</div>
     </div><div class="skill-copy"><b>左上は適温</b>　下の数字は出した後の熱の変化</div>
-    <div class="collection-label">デッキ <strong>20枚</strong><small>札をタップで詳細</small></div>
+    <div class="collection-label">デッキ <strong>${deck.length}枚</strong><small>札をタップで詳細</small></div>
     <div class="collection">${[...new Set(deck)].map(key => {
       const n = deck.filter(v => v === key).length;
       return btn("read-" + key, card(key) + (n === 1 ? "" : `<b>×${n}</b>`), "", `aria-label="${CARDS[key].name}"`);
     }).join("")}</div>`;
 }
 let draft;
+const seat = side => side === "hero" ? 0 : 1;
 function editor(side = "hero") {
-  const { hero, foe, level } = draft;
+  const { hero, foe, level, tricks } = draft;
+  const trick = tricks[seat(side)];
+  const focus = panel.querySelector("button:focus-visible")?.dataset.test;
   const buttons = ids.map(id => btn("set-" + id, `${face(id)}<span>${LEADERS[id].name}</span>`, "choice", `aria-pressed="${draft[side] === id}"`));
-  modal("対戦設定", `<div class="tabs">
-    ${btn("side-hero", "自分　" + LEADERS[hero].name, "", `aria-pressed="${side === "hero"}"`)}
-    ${btn("side-foe", "相手　" + LEADERS[foe].name, "", `aria-pressed="${side === "foe"}"`)}</div>
+  const options = SWEET_TRICKS.map(id => {
+    const c = CARDS[id];
+    return btn("trick-" + id, `${c.name}<small>${range(c)}で熱${shift(c.delta)}</small>`, "", `aria-pressed="${trick === id}"`);
+  });
+  modal("対戦設定", `<div class="tabs seats">
+    ${btn("side-hero", `自分　${LEADERS[hero].name}<small>${CARDS[tricks[0]].name}</small>`, "", `aria-pressed="${side === "hero"}"`)}
+    ${btn("side-foe", `相手　${LEADERS[foe].name}<small>${CARDS[tricks[1]].name}</small>`, "", `aria-pressed="${side === "foe"}"`)}</div>
     <div class="choices">${buttons.join("")}</div>
     <div class="grade">CPU ${levels.map((v, i) => btn("level-" + i, v, "", `aria-pressed="${level === i}"`)).join("")}</div>
-    ${deckTab(draft[side])}
+    <div class="grade tricks" role="group" aria-label="甘味の技">甘味の技${options.join("")}</div>
+    ${deckTab(draft[side], trick)}
     <div class="apply">${btn("apply", "この組み合わせに決定", "royal")}</div>`);
   panel.dataset.side = side;
+  if (focus) panel.querySelector(`[data-test="${focus}"]`)?.focus({ preventScroll:true });
 }
-let returnScroll = 0;
 function configure(name) {
   const [act, id] = name.split("-");
   const side = panel.dataset.side;
   if (act === "side") editor(id);
   else if (act === "level") { draft.level = Number(id); editor(side); }
+  else if (act === "trick") { draft.tricks[seat(side)] = id; editor(side); }
   else if (act === "set") {
     if (draft[side] !== id) {
       const other = side === "hero" ? "foe" : "hero";
@@ -157,11 +166,12 @@ function configure(name) {
     }
     editor(side);
   } else if (act === "read") {
-    returnScroll = panel.querySelector(".panel-body").scrollTop;
+    const returnScroll = panel.querySelector(".panel-body").scrollTop;
     modal("カード詳細", `<div class="library-card">${card(id)}</div>${detail(id)}
       ${btn("return", "デッキに戻る", "secondary broad") }`, () => {
       editor(side);
       panel.querySelector(".panel-body").scrollTop = returnScroll;
+      panel.querySelector(`[data-test="ichi-read-${id}"]`)?.focus({ preventScroll:true });
     });
   } else if (act === "return") close();
   else if (act === "apply") { Object.assign(setup, draft); close(); home(); }
@@ -196,7 +206,7 @@ root.addEventListener("click", event => {
   } else if (name === "menu-quick" || name === "replay") start();
   else if (name === "retry") start(true);
   else if (name === "decks" || name === "duelists") {
-    draft = { ...setup };
+    draft = { ...setup, tricks: [...setup.tricks] };
     editor(name === "duelists" ? "foe" : "hero");
   } else if (name === "pause") pause();
   else if (name === "hints") { hints = !hints; table?.refresh(); pause(); }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { mixBase } from '../js/craft/mix-base.js';
-import { masteryLabel, MASTERY_THRESHOLDS, gainFlavorExperience, gainBattleMastery, learnFlavorStory, masteryLevel, masteryBonus, staffFlavors, staffStock, spendPracticeMix } from '../js/core/flavor-mastery.js';
+import { masteryLabel, MASTERY_THRESHOLDS, gainFlavorExperience, gainPracticeMastery, gainBattleMastery, learnFlavorStory, masteryLevel, masteryBonus, staffFlavors, staffStock, spendPracticeMix } from '../js/core/flavor-mastery.js';
 globalThis.document = { addEventListener() {}, querySelector() { return null; } };
 globalThis.window = {};
 const storage = new Map();
@@ -244,6 +244,33 @@ assert(applyHomeShisha({lemon:12},{id:'home_rig_set'},s));assert.equal(s.stamina
 const once=structuredClone(s);assert.equal(applyHomeShisha({lemon:12},{id:'home_rig_set'},s),null);assert.deepEqual(s,once);
 core.save();s=core.load();assert.equal(applyHomeShisha({lemon:12},{id:'home_rig_set'},s),null);
 console.log('PASS mastery levels, weighting, lessons once, valid flavor data, private/staff stock, SAVE/LOAD, legacy tournament, daily budgets, home settlement once');
+
+// #6200: チャイは対象の一台で実際に熟練度が増えた時だけ使い切る。
+{
+ let p = core.newGame();
+ p.consumableEffects = { chai: 10, gum: 20 };
+ p.flavorStock = { lemon: 30, mint: 12 };
+ const mix = { lemon: 9, mint: 3 }, rig = { id: 'home_rig_set' };
+ learnFlavorStory(p, d);
+ gainBattleMastery(p, { orange: 12 });
+ gainFlavorExperience(p, { orange: 12 }, 2);
+ assert.equal(p.flavorMastery.orange, 16.4, '会話・勝利・固定練習は対象外');
+ assert(applyHomeShisha(mix, rig, p, { grantMastery: false }));
+ core.save(); p = core.load();
+ assert.deepEqual(p.consumableEffects, { chai: 10, gum: 20 }, '作りパートの中断でチャイを使い切らない');
+ p.day++;
+ const home = applyHomeShisha(mix, rig, p);
+ assert.deepEqual(home.masteryGains.map(g => g.delta), [4.95, 1.65], '卓上台6×1.1を配合比で分ける');
+ core.save(); p = core.load();
+ assert.deepEqual(p.consumableEffects, { gum: 20 }, '一台でチャイだけ使い切って保存');
+ assert.deepEqual(gainPracticeMastery(p, mix, 4).map(g => g.delta), [3, 1], '続くまかないでは倍率なし');
+ p.consumableEffects.chai = 20;
+ p.flavorMastery.orange = 60;
+ assert.equal(gainPracticeMastery(p, { orange: 12 }, 4)[0].delta, 0);
+ assert.equal(p.consumableEffects.chai, 20);
+ assert.deepEqual(gainPracticeMastery(p, mix, 4).map(g => g.delta), [3.6, 1.2]);
+ assert.deepEqual(p.consumableEffects, { gum: 20 });
+}
 
 // #1279: 大会の候補と確定ゲートの両方で試作葉を拒否し、練習には残す。
 const trial = 'nightside_earlgrey';
