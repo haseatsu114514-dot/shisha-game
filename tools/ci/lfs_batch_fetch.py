@@ -129,13 +129,18 @@ def fetch(endpoint, media, pointers):
         payload = json.dumps({"operation": "download", "transfers": ["basic"], "objects": chunk}).encode()
         requested = {obj["oid"] for obj in chunk}
         for item in json.loads(request(f"{endpoint}/objects/batch", payload, headers))["objects"]:
-            oid = item["oid"]
-            if oid not in requested or item.get("size") != wanted[oid]:
-                log(f"Git LFS batch: unexpected object or size for {oid}", file=sys.stderr)
+            oid = item.get("oid") if isinstance(item, dict) else None
+            if not isinstance(oid, str) or oid not in requested or item.get("size") != wanted[oid]:
+                log("Git LFS batch: unexpected object or size", file=sys.stderr)
                 continue
-            # Schedule at most one download per OID, preferring a usable action.
-            if oid not in items or not (items[oid].get("actions") or {}).get("download"):
-                items[oid] = item
+            # A malformed duplicate must not hide a later usable response.
+            actions = item.get("actions")
+            action = actions.get("download") if isinstance(actions, dict) else None
+            href = action.get("href") if isinstance(action, dict) else None
+            if not isinstance(href, str) or not href:
+                log(f"Git LFS batch: {oid}: {item.get('error', 'no download action')}", file=sys.stderr)
+                continue
+            items.setdefault(oid, item)
     downloaded = 0
     verified_bytes = 0
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:

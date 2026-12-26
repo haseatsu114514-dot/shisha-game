@@ -254,7 +254,10 @@ test("LFS checkout verifies cache hits, batch downloads and fallback before repl
   writeFileSync(asset, Buffer.alloc(body.length));
   const item = { oid, size: body.length, actions: { download: { href: pathToFileURL(asset).href } } };
   // A repeated response must not schedule or count the same download twice.
-  writeFileSync(batch, JSON.stringify({ objects: [item, item] }));
+  writeFileSync(batch, JSON.stringify({ objects: [
+    { ...item, actions: ["invalid"] }, { ...item, actions: { download: {} } },
+    { ...item, size: body.length + 1 }, item, item,
+  ] }));
   // Two paths with the same OID need one payload.
   const duplicate = join(cwd, "assets/copy.webp");
   writeFileSync(duplicate, pointer);
