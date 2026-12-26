@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <title>色気ムンムンムンガム</title>
+  <ellipse cx="71" cy="108" rx="49" ry="6" fill="#272044" opacity=".16"/>
+  <g stroke="#3d204b" stroke-width="3.6">
+    <!-- Foil-wrapped packet -->
+    <g transform="translate(3 2) scale(.96) rotate(-24 64 64)">
+      <path d="M9 31h103l8 10v50H17L9 81Z" fill="#dca5ff"/>
+      <path d="M9 31l8 10v50L9 81Z" fill="#948aaa" stroke-width="2"/>
+      <path d="M17 41h103v50H17z" fill="#9754cd"/>
+      <path d="M26 43h86v19L95 46H39L26 57Z" fill="#be82f1" stroke="none"/>
+      <path d="M24 88L43 72h55l14 12v5H24Z" fill="#562581" stroke="none"/>
+      <path d="M17 41h9v49h-9Zm94 0h8v49h-8Z" fill="#fff4eb" stroke-width="1.6"/>
+      <path d="M19 44v12m5 13v18m89-43v12m4 13v18" stroke="#9b94b5" stroke-width="3"/>
+      <path d="M13 34h96M30 43l-6-9m84 9-6-9" fill="none" stroke="#fff1fc" stroke-width="2.5"/>
+      <path d="M17 41h103M17 90h103" fill="none" stroke-width="2.5"/>
+      <path d="M20 59h4m-4 4h4m-4 4h4m89-8h4m-4 4h4m-4 4h4" fill="none" stroke="#9085ad" stroke-width="1.7"/>
+      <path d="M39 67q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Zm59 3q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z" fill="#fff" stroke="none"/>
+      <defs>
+        <g id="heart">
+          <path d="M0 12C-6 7-12 3-12-4c0-7 8-10 12-4 4-6 12-3 12 4 0 7-6 11-12 16Z" fill="#ffe485" stroke-width="2"/>
+          <path d="M-4 6Q5 4 10-4Q10 1 0 10Z" fill="#ffa73e" stroke="none"/>
+          <path d="M-8-3q0-3 3-3" fill="none" stroke="#fff" stroke-width="2"/>
+        </g>
+      </defs>
+      <use xlink:href="#heart" transform="translate(42 59)"/>
+      <use xlink:href="#heart" transform="translate(68 59)"/>
+      <use xlink:href="#heart" transform="translate(94 59)"/>
+      <!-- GUM -->
+      <path d="M60 78a4.5 4.5 0 1 0 0 6v-3h-3m8-4v6a3.5 3.5 0 0 0 7 0v-6m5 9v-9l4 6 4-6v9" fill="none" stroke="#fff" stroke-width="2.5"/>
+    </g>
+    <!-- Two coated pieces -->
+    <g transform="rotate(14 96 100)">
+      <rect x="73" y="87" width="24" height="19" rx="6" fill="#d3bdf5"/>
+      <rect x="74" y="88" width="22" height="13" rx="5" fill="#fffaf0" stroke="none"/>
+    </g>
+    <g transform="rotate(-16 106 103)">
+      <rect x="92" y="92" width="24" height="19" rx="6" fill="#d3bdf5"/>
+      <rect x="93" y="93" width="22" height="13" rx="5" fill="#fffaf0" stroke="none"/>
+    </g>
+  </g>
+</svg>

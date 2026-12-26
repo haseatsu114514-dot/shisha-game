@@ -9,7 +9,7 @@
 - [全15カットの一覧](comparison.png)
 - [作り直した6人の幾何学版](geometric-six.png)・[読みやすさを改善したイラスト版](illustrated-six.png)
 - [全15枠の幾何学版／イラスト版の比較](styles-comparison.png)：左が幾何学版、右が主案のイラスト版。
-- [全員を切り替える単体HTML](mockup.html)：フォント・人物PNG・文言・操作を内包。ダウンロードして開く。
+- [全員を切り替える単体HTML（制作時の保存版）](https://github.com/haseatsu114514-dot/shisha-game/raw/9d4eb169840b7fab6576fa4d64959c173e4192cf/asset_sources/character-intros/ch1-v3/mockup.html)：フォント・人物PNG・文言・操作を内包。ダウンロードして開く。
 - [アニメーション動画](animation-preview.mp4)：全15枠、各3.5秒（52.5秒）。音声なし。
 - [個別カットのギャラリー](gallery.html)：各画像から編集用プレビューへ移動。
 - [スマホでのプレビュー操作](mobile-preview.png)

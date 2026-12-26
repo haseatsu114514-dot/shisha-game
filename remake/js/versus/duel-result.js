@@ -1,0 +1,489 @@
+// 一台勝負の開票。名札・票・一台の比較は常に同じ席順。両端末で同じ側に同じ色を出す。
+import { el } from "../core/util.js";
+import { DB, bgUrl } from "../core/data.js";
+import { balanceParts } from "./duel-panel.js";
+import { feelMark, judgeDialog, openBalanceSheet } from "./judges.js";
+import { kitArt } from "./equipment.js";
+import { characterCrest } from "../vn/intro-graphic.js";
+import { flavorPackageArt } from "../daily/shop-product-art.js";
+import { fighterArt } from "./cast.js";
+import { seriesWinner } from "./duel-series.js";
+import { flavorEdge } from "./duel-rules.js";
+import { expressionArt } from "./duel-portraits.js";
+import { judgePortrait } from "./guests.js";
+import { GENRES } from "../core/flavor-genres.js";
+import { FINAL, FLAVORS, LEAF_TASTES, RIVALS, shortFlavor } from "./rules.js";
+
+const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
+const seat = i => i === null ? "見送り" : (i + 1) + "P";
+const number = n => n == null ? "─" : String(Math.round(n * 10) / 10);
+
+// 同じ技術点で三票が揃っても、聞こえてくる声は一人ずつ違う。
+// 決め手は通信で届いた理由そのまま。好物や内訳を台詞から明かさない。
+const decisions = {
+  "甲乙つけがたい": {
+    label: "同点",
+    path: "M3 6h18v4H3zm0 8h18v4H3z",
+    lines: {
+      "最前列": "両方、当たりだ",
+      "歯医者帰り": "うーん、互角だな",
+      "グラム警察": "差はゼロです",
+      "ひとり応援団": "二人に拍手！",
+      "まだ迷ってる": "まだ決まんない…",
+      "充電2%": "二台とも撮った",
+      "質問係": "一票ずつはダメ？",
+      "読書のふり": "どっちも捨て難い",
+      "炭しか見ない": "こりゃ五分だな",
+      "目が合った": "二人ともずるいよ",
+      "帽子が迷子": "票まで迷子だ",
+      "延長四回目": "判定も延長で！",
+    },
+  },
+  "一台を仕上げた": {
+    label: "完成",
+    path: "M1 12l4-4 5 5L20 3l4 4-14 14z",
+    lines: {
+      "最前列": "待ってました！",
+      "歯医者帰り": "ふう、一服できる",
+      "グラム警察": "一台、確認！",
+      "ひとり応援団": "よくやったー！",
+      "まだ迷ってる": "今度は迷わない",
+      "充電2%": "撮影、間に合った",
+      "質問係": "もう吸っていい？",
+      "読書のふり": "あ、できてる",
+      "炭しか見ない": "よし、火が入った",
+      "目が合った": "こっちにお願い",
+      "帽子が迷子": "来た来た！",
+      "延長四回目": "これでまた一服",
+    },
+  },
+  "どちらも提供できず": {
+    label: "未提供",
+    path: "M2 5l3-3 7 7 7-7 3 3-7 7 7 7-3 3-7-7-7 7-3-3 7-7z",
+    lines: {
+      "最前列": "もう一回見たい！",
+      "歯医者帰り": "まだ待てるよ",
+      "グラム警察": "提供、ゼロ台か…",
+      "ひとり応援団": "二人とも次だ！",
+      "まだ迷ってる": "あれ、両方？",
+      "充電2%": "充電してくるね",
+      "質問係": "どっちもお休み？",
+      "読書のふり": "続き、読んでるね",
+      "炭しか見ない": "炭、足りてるか？",
+      "目が合った": "次は頼むね",
+      "帽子が迷子": "帽子、探してくる",
+      "延長四回目": "待つのは慣れてる",
+    },
+  },
+  "技術点が上": {
+    label: "技術",
+    path: "M12 1c1 5-5 6-4 12-2-1-2-3-2-4C0 17 6 23 12 23s12-7 6-16q0 3-2 4c1-4-1-8-4-10Zm0 12c0 3-4 4-3 7q3 3 6 0 1-3-3-7Z",
+    lines: {
+      "最前列": "この腕なら並ぶよ",
+      "歯医者帰り": "腕、いいなあ",
+      "グラム警察": "腕前、異常なし",
+      "ひとり応援団": "ブラボーッ！",
+      "まだ迷ってる": "腕で決めた！",
+      "充電2%": "手元、撮らせて！",
+      "質問係": "お弟子さん募集は？",
+      "読書のふり": "本、閉じちゃった",
+      "炭しか見ない": "やるな、職人",
+      "目が合った": "その腕、惚れそう",
+      "帽子が迷子": "こりゃ脱帽だよ",
+      "延長四回目": "延長、五回目！",
+    },
+  },
+  "味が好みに近い": {
+    label: "味",
+    path: "M2 20C6 12 11 10 16 7Q10 9 6 13C5 3 17 5 22 1c0 16-7 19-14 16l-4 5Z",
+    lines: {
+      "最前列": "この味、おかわり",
+      "歯医者帰り": "歯みがき、あとで",
+      "グラム警察": "この味は要記録",
+      "ひとり応援団": "この味に一票だ！",
+      "まだ迷ってる": "味なら即決！",
+      "充電2%": "この味、メモった",
+      "質問係": "配合、聞いても？",
+      "読書のふり": "余韻に浸ってます",
+      "炭しか見ない": "……味？ こっち",
+      "目が合った": "この味、覚えとく",
+      "帽子が迷子": "こっちの味だねえ",
+      "延長四回目": "次もこの味で！",
+    },
+  },
+  "吸い感が好みに近い": {
+    label: "吸い感",
+    path: "M2 11h12a5 5 0 1 0-5-6l3 .6A2 2 0 1 1 14 8H4Zm0 5h15a2 2 0 1 1-2 2.4l-3 .6a5 5 0 1 0 5-6H4Zm0 5h7l1-3H4Z",
+    lines: {
+      "最前列": "もうひと吸い！",
+      "歯医者帰り": "すうっ、はあ〜",
+      "グラム警察": "吸い心地、良好",
+      "ひとり応援団": "声が出るぞーっ！",
+      "まだ迷ってる": "吸ったら決まった",
+      "充電2%": "ひと吸いで充電！",
+      "質問係": "もう一口いい？",
+      "読書のふり": "読書のお供にぜひ",
+      "炭しか見ない": "吸い心地で選んだ",
+      "目が合った": "ふうっ、いいかも",
+      "帽子が迷子": "吸いやすいねえ",
+      "延長四回目": "もう一口だけ……",
+    },
+  },
+};
+
+function comment(slip, guest, reason) {
+  const decision = decisions[reason];
+  const line = decision?.lines?.[guest.alias];
+  if (!line) return slip.append(el("strong", reason));
+  slip.append(el("strong", line), el("i", { title: reason, "aria-label": reason, role: "img" }, [
+    el("div", { html: `<svg viewBox="0 0 24 24"><path d="${decision.path}" fill="currentColor" fill-rule="evenodd"/></svg>` }),
+    decision.label,
+  ]));
+}
+
+// 内訳は開いた時だけ組み立てる。合計は開票した点数をそのまま使う。
+function balanceTable(parts, marks) {
+  const items = [["均等配分", "symmetry"], ["フルーティ", "fruit"], ["吸い感", "draw"], ["技術点の1割", "technique"]];
+  const row = (label, values, unit = "点") => el("tr", [
+    el("td", values[0] + unit), el("th", { scope: "row" }, label), el("td", values[1] + unit),
+  ]);
+  return el("table.sv-dr-breakdown", [
+    el("thead", [el("tr", ["1P", parts ? "採点項目" : "確定結果", "2P"].map(text => el("th", { scope: "col" }, text)))]),
+    parts && el("tbody", [
+      ...items.map(([label, key]) => row(label, parts.map(p => number(p[key])))),
+      row("味の減点", parts.map(p => p.penalty ? "−" + p.penalty : "0"), "%"),
+      row("吸い感の倍率", parts.map(p => p.preferred ? "×1" : "×0.5"), ""),
+    ]),
+    el("tfoot", [row("特別採点", marks)]),
+  ]);
+}
+
+// 作業台の順に、左右のゲージの間で工程を示す。
+const steps = {
+  water: ["水入れ", "M12 1C9 6 4 10 4 15a8 8 0 0 0 16 0C20 10 15 6 12 1Zm-5 13h2q0 4 4 4v2q-6 0-6-6Z"],
+  holes: ["穴あけ", "M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0Zm6-6v3h3V6zm6 0v3h3V6zm-9 5v3h3v-3zm6 0v3h3v-3zm6 0v3h3v-3zm-9 5v3h3v-3zm6 0v3h3v-3z"],
+  heat: ["炭焼き", decisions["技術点が上"].path],
+  steam: ["雑念回避", "M10 3h4v4h-4zM3 10h4v4H3zm14 0h4v4h-4zM6 21l6-12 6 12-6-3z"],
+  pull: ["吸い出し", decisions["吸い感が好みに近い"].path],
+};
+
+// 末尾の「ド」「ル」だけを次の行に残さず、狭い時は器の種類の前で折る。
+function kitName(id) {
+  return DB.equipById[id].name.split(/(?=リッド$|ハガル$|ボウル$)/).map(part => el("span", part));
+}
+
+// 記念カードと同じく、一覧の箱を押した時だけ大きく見せる。
+function inspectBlend(id, grams) {
+  const name = FLAVORS[id];
+  judgeDialog(name + "の配合", [
+    el("header", [el("h2", "配合"), el("div.sv-dr-genres", LEAF_TASTES[id].map(key => {
+      const { icon, color, name } = GENRES[key];
+      return el("span", { style: { color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>${name}` });
+    }))]),
+    el("div.sv-dr-package", [
+      flavorPackageArt(id, 1, { unit: "em", fallback: () => el("i") }),
+      el("b", name),
+      el("div", grams.map((g, i) => el("span", [seat(i), el("strong", g + "g")]))),
+    ]),
+  ]);
+}
+
+// 両席の順序、色、技術点は切り替えても不変。配合は12g、工程は100点を満量にする。
+function recipes(entries, players, sound) {
+  const row = (title, cells, { leaf, step, feel, kit } = {}) => {
+    function cell(i) {
+      const value = cells[i];
+      const amount = Number.isFinite(value) ? value / (leaf ? 12 : 100) : null;
+      const label = leaf ? value ? value + "g" : "─" : step ? number(value) : value;
+      const best = step && cells.every(Number.isFinite) && Number(label) > Number(number(cells[1 - i]));
+      return el("td", { dataset: { seat: i }, class: best ? "best" : "" }, [
+        kit && el("span.sv-dr-kit", [kitArt(entries[i].equipment)]),
+        el("span", label),
+        feel && value !== "─" && feelMark(value),
+        amount !== null && (!leaf || value > 0) && el("i", {
+          "aria-hidden": "true", style: { "--amount": amount },
+        }),
+      ]);
+    }
+    const art = leaf && flavorPackageArt(leaf, 1.85, { unit: "em", fallback: () => document.createDocumentFragment() });
+    const mark = step && el("span", { "aria-hidden": "true",
+      html: `<svg viewBox="0 0 24 24"><path d="${step}" fill-rule="evenodd" fill="currentColor"/></svg>` });
+    const heading = leaf ? el("button.sv-dr-inspect", {
+      type: "button", "aria-haspopup": "dialog", "aria-label": FLAVORS[leaf] + "の配合を拡大",
+      onclick: () => { sound("cursor"); inspectBlend(leaf, cells); },
+    }, [art, title]) : [mark, title];
+    return el("tr", [cell(0), el("th", { scope: "row" }, heading), cell(1)]);
+  }
+  const flavors = [...new Set(entries.flatMap(e => Object.keys(e.mix)))];
+  const density = flavors.length <= 2 ? "few short" : flavors.length <= 4 ? "few" : flavors.length >= 8 ? "many" : "";
+  return el("table", { "aria-label": "1Pと2Pの一台を比較" }, [
+    el("tbody.sv-dr-scores", [
+      row("技術点", entries.map(e => e.failed ? "失敗" : e.score.toFixed(1) + "点")),
+    ]),
+    el("tbody.sv-dr-blend", { class: density }, [
+      row("吸い感", entries.map(e => e.feel ?? "─"), { feel: true }),
+      row("味の補正", entries.map((entry, i) => {
+        if (entry.failed) return "─";
+        const edge = flavorEdge(players[i].character, entry.mix);
+        return (edge > 0 ? "+" : "") + number(edge) + "点";
+      })),
+      ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix[id] ?? 0), { leaf: id })),
+    ]),
+    el("tbody.sv-dr-work", { hidden: true }, [
+      ...Object.entries(steps).map(([id, [name, step]]) => row(name, entries.map(e => e.steps[id]), { step })),
+      row("ハガル", entries.map(e => kitName(e.equipment.bowl)), { kit: true }),
+      row("熱管理器", entries.map(e => kitName(e.equipment.hms))),
+    ]),
+  ]);
+}
+
+// 勝敗の発表でだけ、入場ポスターから本編の表情に切り替える。
+const reactions = {
+  hajime: ["excited", "sad"], naru: ["excited", "sad"], ageha: ["smile", "sad"],
+  adam: ["smile", "surprise"], minto: ["wink", "sad"], dr_charcoal: ["evil", "surprise"],
+};
+
+function reaction(character, won, side) {
+  const face = reactions[character]?.[won ? 0 : 1];
+  const art = expressionArt(character, face, ".sv-dr-reaction");
+  if (art && (character === "hajime") === (side === 1)) art.classList.add("vd-mirror");
+  return art;
+}
+
+export function roundLabel(series) {
+  return series.shops.length === 3 ? "最終戦" : "第" + series.shops.length + "戦";
+}
+
+// 各店の得票とマッチの勝ち数を別に置く。開票が終わるまでは前の店までの印だけ。
+export function matchScore(series, pending = null) {
+  const wins = series.wins.map((n, i) => n - Number(pending === i));
+  const champion = pending === null ? seriesWinner(series) : null;
+  const label = champion !== null ? seat(champion) + " 総合勝利" : roundLabel(series);
+  const plate = i => el("span", { dataset: { seat: i } }, [
+    el("b", seat(i)), el("strong", wins[i] + "勝"),
+    ...[0, 1].map(n => el("i", { "aria-hidden": "true", class: n < wins[i] && "lit" })),
+  ]);
+  return el("div.vd-score", { class: champion !== null && "decided", role: "status" }, [plate(0), el("b", label), plate(1)]);
+}
+
+// 一店ごとの票を両端に残し、左右の席と勝った店を結び付ける。
+function scorecard(series) {
+  return el("ol.sv-dr-record", { "aria-label": "3本勝負の戦績", hidden: true },
+    series.rounds.map(({ winner, votes }, i) => {
+      const shop = RIVALS.find(r => r.id === series.shops[i]);
+      const score = side => el("div", { dataset: { seat: side }, class: side === winner && "won" }, [
+        el("strong", String(votes[side])), "票",
+      ]);
+      const rank = "第" + (i + 1) + "戦";
+      return el("li", {
+        style: { "--order": i },
+        "aria-label": rank + "　" + shop.shop + "　" + votes[0] + "対" + votes[1] + "で" + seat(winner) + "の勝ち",
+      }, [
+        el("img", { src: bgUrl(shop.bg), alt: "" }),
+        score(0),
+        el("div.sv-dr-shop", [
+          el("img", { src: characterCrest(shop.id), alt: "" }), el("small", rank), el("b", shop.shop),
+        ]),
+        score(1),
+      ]);
+    }));
+}
+
+export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series, roomEnded }) {
+  const { votes, winner } = result;
+  const totals = [0, 0];
+  const units = players.map(() => document.createTextNode("票"));
+  const counts = players.map(() => el("strong", "0"));
+  const faces = players.map(({ character, name }, i) => el("div.sv-dr-player", { dataset: { seat: i, self: String(i === side) } }, [
+    el("div.sv-dr-face", [fighterArt(character, i), el("div", [counts[i], units[i]])]),
+    el("div.sv-dr-tag", [el("b", seat(i) + (i === side ? " あなた" : !friend ? " CPU" : " 相手")),
+      friend || i === side ? el("span", names[character]) : null]),
+    el("b.sv-dr-name", { class: [...name].length >= 10 && "long" }, [el("bdi", name)]),
+  ]));
+  // 画像を待たずに開票を始める。片方でも読めなければ二人とも元の絵を保つ。
+  const portraits = winner === null ? [] : players.map((p, i) => reaction(p.character, i === winner, i));
+  const ready = portraits.length && portraits.every(img => img?.decode)
+    && Promise.all(portraits.map(img => img.decode())).then(() => true, () => false);
+  const title = el("h1", { "aria-live": "polite", text: "開票" });
+  const slips = rival.judges.map(guest => el("li", [
+    el("img", { src: judgePortrait(guest), alt: "" }),
+    el("span", [el("span", guest.code), el("b", guest.alias)]),
+  ]));
+  const list = el("ol.sv-dr-votes", { "aria-live": "polite" }, slips);
+  const table = recipes(entries, players, sound);
+  const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [table]);
+  const skip = el("button.sv-go", { type: "button", text: "結果を見る", onclick: () => finish(true) });
+  // 旧版の部屋への復帰時、過去の得票がなければ通常の投票画面を使う。
+  const record = seriesWinner(series) !== null && series.rounds?.length === series.shops.length
+    ? scorecard(series) : null;
+  // 開票箱、葉の箱、炭、優勝杯。選択中の札に合わせてインクの色を反転する。
+  const symbols = [
+    "M3 12h5l-1-2H4L2 15h20l-2-5h-3l-1 2h4 M2 17h20v5H2z M7 6l8-4 3 6-4 5h-4z",
+    "M3 5l9-3 9 3-9 3z M3 7l8 3v12l-8-3z M13 10l8-3v12l-8 3z",
+    "M2 14h20l-4 7H6z M5 12L3 6l6-2 2 6z M13 10l2-7 6 2-2 7z",
+    "M5 2h14v2h4v4a6 6 0 0 1-6 6h-1l-2 2v3h4v3H6v-3h4v-3l-2-2H7a6 6 0 0 1-6-6V4h4zM5 6H3v2q0 3 3 4zm14 0-1 6q3-1 3-4V6z",
+  ];
+  const labels = ["投票", "配合", "工程"];
+  if (record) labels.push("戦績");
+  const views = el("div.sv-dr-views", { role: "group", "aria-label": record ? "最後の一台と戦績" : "二人の一台を比べる", hidden: true },
+    labels.map((text, i) => el("button", {
+      type: "button", "aria-pressed": String(i === 0), onclick: () => { sound("cursor"); display(i); },
+    }, [el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24"><path d="${symbols[i]}" fill="currentColor"/></svg>` }), text])));
+  // 短い画面では、選択中の札をもう一度押して続きを読める。
+  const more = el("small", { hidden: true });
+  const atEnd = () => details.scrollTop + details.clientHeight >= details.scrollHeight - 1;
+  const track = () => {
+    more.hidden = details.scrollHeight <= details.clientHeight + 1;
+    const text = atEnd() ? "先頭▲" : "続き▼";
+    if (more.textContent !== text) more.textContent = text;
+  };
+  details.addEventListener("scroll", track, { passive: true });
+  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(track);
+  observer?.observe(details);
+  observer?.observe(table);
+  function display(i) {
+    const comparing = i === 1 || i === 2;
+    const button = views.children[i];
+    if (button.getAttribute("aria-pressed") === "true") {
+      if (comparing && !more.hidden) {
+        const step = details.clientHeight - table.tBodies[0].offsetHeight;
+        // 最後の行が途中で切れても、次のページでその行を読み直せるように。
+        const rows = table.tBodies[i].rows;
+        const next = [...rows].find(row => row.offsetTop + row.offsetHeight > details.scrollTop + details.clientHeight);
+        const top = next ? next.offsetTop - table.tBodies[0].offsetHeight : 0;
+        details.scrollTop = atEnd() ? 0 : top > details.scrollTop ? top : details.scrollTop + step;
+        track();
+      }
+      return;
+    }
+    if (comparing) button.append(more);
+    else more.remove();
+    for (const [j, button] of [...views.children].entries()) button.setAttribute("aria-pressed", String(i === j));
+    list.hidden = i !== 0;
+    details.hidden = !comparing;
+    if (record) {
+      const overall = i === 3;
+      // 通算と、最後の一台の票数・配合を同じ見出しにしない。
+      const heading = screen.querySelector(".vd-score > b");
+      if (overall) heading.textContent = seat(winner) + " 総合勝利";
+      else heading.replaceChildren(el("small", roundLabel(series)), rival.shop);
+      record.hidden = !overall;
+      screen.classList.toggle("is-record", overall);
+      for (const [j, count] of counts.entries()) {
+        count.textContent = overall ? series.wins[j] : totals[j];
+        units[j].data = overall ? "勝" : "票";
+      }
+    }
+    table.tBodies[1].hidden = i !== 1;
+    table.tBodies[2].hidden = i !== 2;
+    screen.classList.toggle("is-comparing", comparing);
+    details.scrollTop = 0;
+    track();
+  }
+  const footer = el("footer", { hidden: true });
+  const strip = series && matchScore(series, winner);
+  const screen = el("section.sv-duel-result", [
+    strip, el("header", [...faces, title]), list, details, record, skip, views, footer,
+  ]);
+  show(screen);
+  skip.focus({ preventScroll: true });
+
+  let timer, count = 0, leader = null;
+  function reveal() {
+    const { side: pick, reason, marks } = votes[count];
+    const slip = slips[count];
+    const guest = rival.judges[count++];
+    slip.dataset.seat = pick;
+    // 同票の間は直前の首位を覚えておく。投票理由と開票の逆転は別。
+    if (pick !== null) counts[pick].textContent = ++totals[pick];
+    const leads = pick !== null && totals[pick] > totals[1 - pick];
+    const comeback = leads && leader !== null && leader !== pick;
+    if (leads) leader = pick;
+    const unanimous = pick !== null && totals[pick] === votes.length;
+    comment(slip, guest, reason);
+    const flag = el("b", [comeback && el("em", "逆転"), unanimous && el("em", "満票"), seat(pick)]);
+    slip.append(flag);
+    // 特別審査員の採点も選手と同じ席順。票の入った側だけを帯で示す。
+    if (marks) {
+      slip.classList.add("is-scored");
+      marks.forEach((points, i) => {
+        const score = el("small", points + "点");
+        if (i === pick) flag.append(score);
+        else slip.append(el("div.sv-dr-mark", { dataset: { seat: i } }, [seat(i), score]));
+      });
+    }
+    if (pick !== null && !screen.classList.contains("is-fast")) {
+      counts[pick].animate?.([{ transform: "scale(1.32)" }, { transform: "scale(1)" }],
+        { duration: 240, easing: "ease-out" });
+      if (count < votes.length) title.textContent = totals[0] === totals[1] ? "同票" : "開票";
+    }
+  }
+  function finish(fast) {
+    if (skip.hidden) return;
+    clearTimeout(timer);
+    if (fast) screen.classList.add("is-fast");
+    while (count < votes.length) reveal();
+    if (winner !== null) {
+      faces[winner].classList.add("is-winner");
+      if (strip) strip.replaceWith(matchScore(series));
+    }
+    if (ready) ready.then(ok => {
+      if (ok && screen.isConnected) portraits.forEach((img, i) => faces[i].querySelector(".vd-fighter").replaceWith(img));
+    });
+    title.textContent = winner === null ? "引き分け" : winner === side ? "勝利" : "敗北";
+    title.classList.add("is-done", winner === null ? "is-draw" : winner === side ? "is-win" : "is-loss");
+    skip.hidden = true;
+    // 開票中や未提供のときは内訳を開かない。
+    const { marks } = votes[1];
+    if (marks) {
+      // 部屋と画面の更新時期が違うと、同じ一台でも再計算の点数がずれる。
+      // 両席の確定点と一致するときだけ、手元の採点条件と内訳を見せる。
+      const parts = entries.map(balanceParts);
+      const matches = parts.every((part, i) => part.mark === marks[i]);
+      const label = matches ? "内訳" : "合計";
+      slips[1].append(el("button.sv-dr-details", {
+        type: "button", "aria-haspopup": "dialog", "aria-label": "半分先生の採点" + label + "を見る",
+        onclick: () => {
+          sound("cursor");
+          openBalanceSheet(rival.judges[1], balanceTable(matches ? parts : null, marks), matches);
+        },
+      }, label));
+    }
+    views.hidden = footer.hidden = false;
+    if (record) display(3);
+    views.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    sound("enter");
+  }
+  function tick() {
+    if (!screen.isConnected) return;
+    if (count === votes.length) return finish(false);
+    reveal();
+    sound("confirm");
+    timer = setTimeout(tick, 720);
+  }
+  return new Promise(resolve => {
+    const exit = (label, type, action) => el("button." + type, { type: "button", text: label, onclick: () => {
+      sound("confirm");
+      observer?.disconnect();
+      roomEnded?.removeEventListener("abort", endRoom);
+      resolve(action);
+    } });
+    const next = !series ? "再戦" : seriesWinner(series) !== null ? "もう一度戦う"
+      : series.draw ? "同じ店で再戦" : series.shops.length === 2 ? "最終戦へ" : "第2戦へ";
+    const back = exit(friend ? "退室" : "選び直す", "sv-back", "back");
+    const again = exit(next, "sv-go", "rematch");
+    footer.append(back, again);
+    function endRoom() {
+      // 開いている配合・採点内訳はそのまま読み返せるようにする。
+      const focused = document.activeElement === again;
+      back.textContent = "戻る";
+      again.replaceWith(el("span.sv-dr-ended", { role: "status" },
+        roomEnded.reason === "forbidden" ? "席に戻れません" : "部屋が閉じました"));
+      if (focused) back.focus({ preventScroll: true });
+    }
+    if (roomEnded?.aborted) endRoom();
+    else roomEnded?.addEventListener("abort", endRoom, { once: true });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) finish(true);
+    else timer = setTimeout(tick, 400);
+  });
+}

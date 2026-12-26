@@ -152,9 +152,10 @@ export async function boot() {
     // 下の imageReady・prepareTitleArt が同じ読み込みを共有し、待つ上限はほかがそろった後の3〜3.5秒。
     // 起動の見張り（index.html の30秒）より先に時間切れの印を付けないよう、こちらの待ちは30秒にする。
     const logo = imgFileUrl("ui/ui_title_logo_rich.webp");
-    const art = pickTitleArt();
+    // 再開・試遊ではタイトルを通らない。戻った時や再開できなかった時は showTitle が絵を選ぶ。
+    const art = titleNext ? pickTitleArt() : null;
     // 画面に出すまで手放さない（keep）。手放すと、解説を読んでいる間に片づけられ、タイトルを開く時に読み直していた。
-    const images = [logo, art.url].map(url => imageReady(url, 30000, { keep: true }));
+    const images = (art ? [logo, art.url] : [logo]).map(url => imageReady(url, 30000, { keep: true }));
     const parts = [fonts, lookReady, loadTitleData({ bonds: !!peekResumeSaveEntry()?.data?.relationshipDigests?.length })];
     if (titleFirst) {
       let done = 0;
@@ -162,7 +163,7 @@ export async function boot() {
     } else parts.push(lookReady.then(() => loadRest((p) => progress(Math.round(p * 100), 100))));
     await Promise.all(parts);
     // 絵の通信が遅くてもタイトルを先に操作できるよう、短時間だけ待つ。全候補を起動時にダウンロードしない。
-    [titleArt] = await Promise.all([prepareTitleArt(art), imageReady(logo, 3000)]);
+    [titleArt] = await Promise.all([art ? prepareTitleArt(art) : null, imageReady(logo, 3000)]);
     // タイトル曲の先読みは、起動に必要な通信と競合しないように最後に始める。
     // 解説を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
     if (titleNext) void preloadBgm("title");

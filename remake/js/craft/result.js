@@ -19,7 +19,7 @@ import { craftRankProgress } from "./rank-hud.js";
 import { mixColor } from "./art.js";
 import { SENSU_BAR } from "./score.js";
 import { careRounds, lastBallot } from "./tournament-format.js";
-import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
+import { castCh1Votes, isSakuraiVotes, SAKURAI, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
 import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js";
 import { craftRecognition } from "./recognition.js";
 import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK, gaugeScale, totalGauge, gainMark } from "./tournament-graphics.js";
@@ -29,6 +29,8 @@ import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfet
 
 // 採点記録や旧セーブには内訳の数値を残し、表示では末尾の加点だけを言葉にする。
 function effectLabel(note) {
+  if (note === "前日リハーサルの手応え") return "通しリハーサルの好成績";
+  if (note === "前夜の最終調整") return "前夜の通し練習に参加";
   return note.replace(/ \+(\d+(?:\.\d+)?)$/, (_, amount) => Number(amount) >= 2 ? "（大きく上昇）" : "（少し上昇）");
 }
 
@@ -264,7 +266,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
 }
 
 /**
- * 桜井式（SKR04）の途中経過: その回だけで決まったこと・審査員ごとの見る所と入れ先・はじめの評価・次の回の見どころ。
+ * 桜井式（SKR04）の途中経過: その回だけで決まったこと・審査員ごとの入れ先・はじめの評価・次の回の見どころ。
  * @param index 0〜2（投票した回。0＝準備）
  */
 function sakuraiBoard(p, index) {
@@ -276,7 +278,7 @@ function sakuraiBoard(p, index) {
   // 速報の行は凡例と同じ短い呼び名（上園・博士・千翠）にそろえる。
   const short = (id) => JUDGE_LOOK[id]?.short || judgeName(id);
   const mine = JUDGES.map(({ id }) => `${short(id)} ${Number(views[id]?.hajime ?? 0).toFixed(1)}`).join(" ／ ");
-  const nextNote = index === 0 ? `次は提供の一台。${Object.entries(SAKURAI.focus).map(([id, f]) => `${short(id)}は${f.label}`).join("・")}を見る`
+  const nextNote = index === 0 ? "次は提供の一台。一口吸って、吸い感と味の好みも見る"
     : index === 1 ? `次は${careRounds(p) === 1 ? "最後" : "1回目"}の調整。温度計の攻めの帯で整え終えると、審査が伸びる`
       : p.rivalForm ? "次は2回目の調整。台の温度と攻めの帯が最後の審査に効く"
     : "次は2回目の調整。なるは崩れず、最後はみんとが攻めてくる";
@@ -285,10 +287,7 @@ function sakuraiBoard(p, index) {
     feed: [`はじめの評価（この回）: ${mine}${p.attacks?.[index] ? "（攻めの帯で大きく上昇）" : ""}`, next ? nextNote : ""].filter(Boolean),
     extra: (judge) => {
       const pick = picks[judge];
-      return [
-        el("small.judge-focus", { text: `見る所：${sakuraiFocusOf(judge, index)}`, dataset: { test: "judge-focus", judge } }),
-        pick ? el("small.judge-pick.ts-vote-late", { text: pick.first ? `→ ${Object.entries(pick.points).map(([id, n]) => nameOf(id) + n).join("・")}` : "今回は見送り", dataset: { test: "judge-pick", judge } }) : null,
-      ].filter(Boolean);
+      return pick ? [el("small.judge-pick.ts-vote-late", { text: pick.first ? `→ ${Object.entries(pick.points).map(([id, n]) => nameOf(id) + n).join("・")}` : "今回は見送り", dataset: { test: "judge-pick", judge } })] : [];
     },
   };
 }
@@ -343,7 +342,12 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
   screen.addEventListener("pointerdown", doSkip);
   window.addEventListener("keydown", onKey, true);
   const tickSleep = () => skipped ? Promise.resolve() : new Promise((resolve) => { const timer = setTimeout(resolve, tick); skipWaiters.push(() => { clearTimeout(timer); resolve(); }); });
-  const endSkip = () => { window.removeEventListener("keydown", onKey, true); screen.classList.remove("is-counting"); };
+  const stopRoll = SE.drumroll(fast ? 0.5 : 5.5);
+  const endSkip = () => {
+    stopRoll?.();
+    window.removeEventListener("keydown", onKey, true);
+    screen.classList.remove("is-counting");
+  };
   // 光の巡り: 左から1・3・2・4番目の順（はじめは右端なので、最後に照らされる）。残り1〜0は全員を照らす。
   const spotOrder = [0, 2, 1, 3];
   const mainLeaf = Object.entries(cs.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0).sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -352,7 +356,6 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
     "アルミ穴あけ", cs.heat?.flash ? "白い灰をまとった炭" : "炭の赤熱", cs.heat?.just ? "ジャスト炭" : "炭の熱", "立ちのぼる煙",
     `${leafName}の香り`, "審査員の目元", "会場のざわめき", "スミさんの背中", "tonariのカウンター",
   ];
-  SE.drumroll(fast ? 0.5 : 5.5);
   let countMotion;
   num.classList.add("pop");
   for (let n = 10; n >= 0; n--) {
@@ -378,22 +381,19 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
       cuts.append(c);
       setTimeout(() => c.remove(), 900);
     }
-    if (kind === "premium" && n === 3) { endSkip(); await puchun(screen, true); return; }
-    if (n === 1 && kind === "close") {
-      endSkip();
-      screen.classList.add("almost");
-      SE.puchun();
-      await sleep(tick);
-      await parin(screen, false);
-      return;
-    }
+    if ((kind === "premium" && n === 3) || (kind === "close" && n === 1)) break;
     await tickSleep();
     if (skipped) break;
   }
   endSkip();
-  // ここへ来る premium／close は、タップで飛ばされた時だけ（自然な到達はループ内で return 済み）。
+  // カウントを飛ばしても、結果音の間隔は通常時と同じにする。
   if (kind === "premium") await puchun(screen, true);
-  else if (kind === "close") { screen.classList.add("almost"); SE.puchun(); await parin(screen, false); }
+  else if (kind === "close") {
+    screen.classList.add("almost");
+    SE.puchun();
+    await sleep(tick);
+    await parin(screen, false);
+  }
   else if (kind === "win") await puchun(screen, false);
   else if (kind === "disaster") await parin(screen, true);
   else await parin(screen, false);
@@ -577,6 +577,7 @@ export async function resultTable(cs, rank, attempt = null) {
       tabindex: "0", role: "region", "aria-label": "あなたの一台の評価",
     }, [
       el("h4", { text: "あなたの一台" }),
+      progress ? el("small", { text: "総合は一台の評価です。大会の順位は審査員の投票で決まります。" }) : null,
       progress?.lastPoint && progress.beforeLast ? el("small", { text: `千翠の最後の1点は、${nameOf(progress.lastPoint)}へ。` }) : null,
       Number.isFinite(cs.pull?.temp) && !cs.pull.failed ? actualExpressionCard(cs, cs.pull.temp) : null,
       ...[["水入れ", P.water], ["穴あけ", P.holes], ["炭焼き", P.heat], ["完成品", P.shisha],

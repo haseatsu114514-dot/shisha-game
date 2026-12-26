@@ -25,7 +25,7 @@ import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
-import { drawWantsOf, syncWantRow } from "./craft/draw-wants.js";
+import { syncWantRow } from "./craft/draw-wants.js";
 import { craftIcon, STEP_ICONS } from "./craft/step-icons.js";
 import { createThermo } from "./craft/thermo.js";
 import { paginateForBox } from "../../vn/layout.js";
@@ -188,9 +188,10 @@ export function createCraftScene(frame) {
   const thermo = createThermo(craftIcon);
   const drawGauge = createDrawGauge();
   const sayText = el("span.vtc-say-text");
+  const bubble = el("span.vtc-say", [sayText]);
   const coachFace = el("img", { src: SUMI_FACE, alt: "", draggable: "false" });
   const coach = el("button.vtc-coach", { type: "button", "aria-label": "スミさんの一言", dataset: { test: "vt-craft-coach" } }, [
-    coachFace, el("span.vtc-say", [sayText]),
+    coachFace, bubble,
   ]);
   const help = el("button.vtc-help", { type: "button", text: "?", "aria-label": "操作の説明", dataset: { test: "vt-craft-help" } });
   const ctrl = el("div.vtc-ctrl", { dataset: { test: "vt-craft-ctrl" } });
@@ -295,7 +296,11 @@ export function createCraftScene(frame) {
     view?.pic.remove();
     viewDef = nextDef; panel = nextPanel;
     servingArt = nextDef === pullView ? prepareServing(sessionAtBench(bench)) : null;
-    view = nextDef ? nextDef.create({ ...kit, cs: sessionAtBench(bench) }) : null;
+    const cs = nextDef && sessionAtBench(bench);
+    view = nextDef ? nextDef.create({ ...kit, cs }) : null;
+    // 水煙VSのフリー対戦では、配合中だけ作り手の札をひとことに添える。
+    const label = nextDef === mixView && cs?.lessonCoach?.mixLabel;
+    if (label || bubble.childElementCount > 1) bubble.replaceChildren(...(label ? [label, sayText] : [sayText]));
     root.dataset.step = nextDef?.id || "";
     foldCoach(false);
     coachText = null;
@@ -547,7 +552,10 @@ export function createCraftScene(frame) {
     if (introducedSessions.has(cs)) return;
     introducedSessions.add(cs);
     hideIntro();
-    loadIntroHero();
+    // 一台勝負では選んだ人のポスターを使い、次のセッションには持ち越さない。
+    const cut = intro.querySelector(".vtc-intro-cut");
+    if (!cs.introPortrait) loadIntroHero();
+    if (cut.firstElementChild !== (cs.introPortrait ?? introHero)) cut.replaceChildren(cs.introPortrait ?? introHero);
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
     intro.hidden = false;
     introFrame = requestAnimationFrame(armIntroTimeout);
@@ -618,7 +626,8 @@ export function createCraftScene(frame) {
     );
     foldCoach(coach.hidden || quiet);
     setAttr(coachFace, "src", speaker?.face || SUMI_FACE);
-    setAttr(coach, "aria-label", speaker ? `${speaker.name}の一言　${say}` : "スミさんの一言");
+    const maker = viewDef === mixView && speaker?.mixLabel?.getAttribute("aria-label");
+    setAttr(coach, "aria-label", speaker ? `${maker || speaker.name + "の一言"}　${say}` : "スミさんの一言");
     coachText = say;
     fitCoach();
   }
@@ -678,8 +687,8 @@ export function createCraftScene(frame) {
     syncSteps();
     syncRank();
     view.sync(panel, bench);
-    setData(drawGauge, "order", sessionAtBench(bench)?.orderDraw || "");
-    syncWantRow(drawGauge, drawWantsOf(sessionAtBench(bench)));
+    const session = sessionAtBench(bench);
+    setData(drawGauge, "order", session?.orderDraw || "");
     thermo.sync(view.thermo?.(bench) || null);
     const draw = panel.drawGauge;
     const source = draw ? null : bench.querySelector(".draw-feel-gauge");
@@ -690,6 +699,7 @@ export function createCraftScene(frame) {
       const { current, forecast } = source.dataset;
       updateDrawGauge(drawGauge, current ? Number(current) : null, forecast ? Number(forecast) : null);
     }
+    syncWantRow(drawGauge, session);
     syncCount();
     syncResult();
     syncIntro();

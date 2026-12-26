@@ -515,10 +515,13 @@ export function gainAffinity(id, pts, opts = {}) {
   // LIME返信のみ、整数丸めの後・端数繰り越しの前に倍率を掛ける（丸めで0にならず微量が累積する）
   const scale = opts.source === "lime" ? LIME_AFFINITY_SCALE : 1;
   const carryBefore = state.affinityCarry[id] || 0;
-  const value = (Math.round(pts * mult) + pts * boardRate) * AFFINITY_PACE * scale + (state.affinityCarry[id] || 0);
+  // ガムは今回増える分だけ。以前の端数はそのまま加え、上乗せの端数も相手ごとに残す。
+  const gain = (Math.round(pts * mult) + pts * boardRate) * AFFINITY_PACE * scale;
+  const cap = affinityPointCap(id);
+  const gum = before < 5 && prevPts < cap && gain > 0 ? gumMultiplier(id, opts) : 1;
+  const value = gain * gum + carryBefore;
   const got = Math.floor(value + 1e-9);
   state.affinityCarry[id] = Math.max(0, value - got);
-  const cap = affinityPointCap(id);
   const applied = Math.min(got, Math.max(0, cap - prevPts));
 
   if (applied < got) state.flags[waitingKey(id)] = (state.flags[waitingKey(id)] || 0) + got - applied;
@@ -526,6 +529,22 @@ export function gainAffinity(id, pts, opts = {}) {
   const after = affinityLevel(id);
   reportAffinityGain(opts, { id, level: after, levelUp: after > before, prevPts, pts: state.affinity[id] }, carryBefore, state.affinityCarry[id], cap);
   return applied;
+}
+
+// 同じ相手との一度の外出には、台詞・選択肢と来店精算の両方で好感度が付くことがある。
+// 最初の加算と同時にセーブ上の効果を外し、その行動の中だけ同じ相手に倍率を引き継ぐ。
+function gumMultiplier(id, opts) {
+  // 通常の来店・対面は source 指定なし。LIME など別経路の報酬には使わない。
+  if (!state.consumableEffects || opts.remote || opts.source) return 1;
+  const action = earningAction?.owner === state ? earningAction : null;
+  if (opts.dialogueEnd && !action) return 1; // 自由行動の外の台本報酬
+  if (action?.gum) return action.gum.id === id ? action.gum.multiplier : 1;
+  const bonus = state.consumableEffects.gum;
+  if (bonus !== 10 && bonus !== 20) return 1;
+  const multiplier = 1 + bonus / 100;
+  delete state.consumableEffects.gum;
+  if (action) action.gum = { id, multiplier };
+  return multiplier;
 }
 
 // ---------------------------------------------------------------- 体力

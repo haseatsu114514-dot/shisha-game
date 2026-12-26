@@ -244,6 +244,18 @@ await suite("play-spots", async runCheck => {
     await page.locator('[data-test="venue-host-maki"] img').evaluate(img => img.decode());
     await capture(page, label + "-axe-entry");
     assert.deepEqual(await value(page), before);
+    if (mode === "practice") {
+      // Repeating a real throw in free practice cannot settle a paid visit.
+      await hit(page, "axe-bar-free");
+      for (let i = 0; i < 2; i++) {
+        await phase(page, "power");
+        await pullAxe(page, true);
+        await hit(page, "axe-action");
+      }
+      await phase(page, "power");
+      await hit(page, "axe-cancel"); await barMenu(page);
+      assert.deepEqual(await value(page), before, "Free practice left the visit and records untouched");
+    }
     await hit(page, "axe-bar-" + mode); await phase(page, "choice");
     assert.equal(await page.locator(".axe-rush .dialogue.solo").count(), 1);
     assert.equal(await page.locator(".axe-rush .bubble, .axe-rush .cut img").count(), 0, "Solo must not reveal an unmet character");
@@ -252,18 +264,28 @@ await suite("play-spots", async runCheck => {
     await assertFits(page, ".axe-rush .board canvas:first-child");
     assert.deepEqual(await page.locator(".axe-rush .board").boundingBox(), await page.locator(".axe-rush .board canvas:first-child").boundingBox());
     await finishAxe(page, count, false, aimed);
+    if (mode === "practice") {
+      await page.locator('.axe-rush [data-action="review"]').first().tap();
+      await page.locator('.axe-rush [data-action="back"]').tap();
+      assert.deepEqual(await value(page), before, "Reviewing a throw must not confirm the score");
+    }
     await capture(page, label + "-axe-result");
-    await page.evaluate(() => {
-      window.oldAxeFinish = document.querySelector('[data-test="axe-action"]');
-      window.axeToasts = []; // #3779 結果の一言（初めてクリアした段）を、締めの会話の間に消える前に拾う
-      new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.classList?.contains("toast")) window.axeToasts.push(n.textContent); })
-        .observe(document.getElementById("toasts"), { childList: true });
-    });
+    const rank = await page.locator(".axe-rush .results .rank strong").textContent();
+    const goals = await page.locator(".axe-rush .results + h3").textContent();
+    const challenge = goals.match(/チャレンジ　(\d+\/3) /);
+    assert(challenge, goals);
+    await page.evaluate(() => { window.oldAxeFinish = document.querySelector('[data-test="axe-action"]'); });
     await hit(page, "axe-action"); await barMenu(page);
     // 一度払えば、その夜は何度でも投げられる。もう一回始めて中止しても、料金も行動も増えない
     const paid = await value(page);
     assert.equal(paid.money, before.money - 3000); assert.equal(paid.slot, before.slot, "The action is used when leaving the bar");
-    assert.equal(await page.locator(".axe-bar-menu .sub-lead").textContent(), "今夜は何度でも投げられる");
+    // #6190 追加プレイの無料表示は参加票、確定結果と段の解放はその下の常設欄に出る。
+    const ticket = page.locator(".axe-bar-menu .axe-participation .participation-ticket");
+    assert.equal(await ticket.locator(".participation-ticket-head b").textContent(), "今夜の追加プレイ");
+    assert.deepEqual(await ticket.locator("dd").allTextContents(), ["無料", "なし", "消費なし"]);
+    const status = await page.locator(".axe-bar-menu .sub-lead").textContent();
+    const modeName = mode === "league" ? "10投ゲーム" : "3投練習";
+    assert(status.endsWith(`${modeName} 確定　${paid.records[mode].last.total}点・${rank}　チャレンジ ${challenge[1]}`), status);
     assert(!await page.locator(t("axe-bar-" + mode)).isDisabled());
     await hit(page, "axe-bar-" + mode); await phase(page, "choice");
     await hit(page, "axe-cancel"); await barMenu(page);
@@ -286,7 +308,7 @@ await suite("play-spots", async runCheck => {
     const passedB = mode === "league" && after.records.league.last.total / after.records.league.last.maximum >= .45;
     if (aimed && mode === "league") assert(passedB, `Aimed 10 throws reach B at REC (${after.records.league.last.total} points)`);
     assert.deepEqual(after.tiers?.cleared || [], passedB ? ["easy"] : [], "Only a 10-throw game at B or better clears its tier");
-    assert.equal((await page.evaluate(() => window.axeToasts)).includes("初級をクリア。中級が開いた。"), passedB, "The result tells when a tier opens");
+    assert.equal(status.includes("初級をクリア。中級が開いた。"), passedB, "The result tells when a tier opens");
     await page.evaluate(() => { oldAxeFinish.click(); oldAxeFinish.click(); });
     assert.deepEqual(await value(page), after, "A stale finish button must not charge or record twice");
     await hit(page, "vt-chip-wide"); await page.locator(".vt-map.overview").waitFor();

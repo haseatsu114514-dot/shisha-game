@@ -70,6 +70,7 @@ const volume = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.mi
 export function createSound(options = {}) {
   let bgm = volume(options.bgm, 1), se = volume(options.se, 1);
   let ctx, note, musicBus, effectBus, loop, cancelMusic;
+  const samples = new Map();
   let muted = false, paused = false, closed = false;
 
   function setVolume(next = {}) {
@@ -116,6 +117,33 @@ export function createSound(options = {}) {
     if (!quiet && ctx.state !== "running") ctx.resume().catch(() => {});
   }
 
+  async function loadEffect(context, name, url) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok || closed) return;
+      const buffer = await context.decodeAudioData(await response.arrayBuffer());
+      if (!closed) samples.set(name, buffer);
+    } catch {
+      // The synthesized cues remain available while loading or on failure.
+    }
+  }
+
+  function sample(name, time, rate = 1, level = 1) {
+    const buffer = samples.get(name);
+    if (!buffer) return false;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    if (level === 1) source.connect(effectBus);
+    else {
+      const gain = ctx.createGain();
+      gain.gain.value = level;
+      source.connect(gain).connect(effectBus);
+    }
+    source.start(time);
+    return true;
+  }
+
   function unlock() {
     if (closed || muted || paused || !window.AudioContext) return;
     if (!ctx) {
@@ -127,6 +155,12 @@ export function createSound(options = {}) {
       musicBus.connect(ctx.destination);
       effectBus.connect(ctx.destination);
       note = instruments(effectBus);
+      if (se) {
+        loadEffect(ctx, "wood", new URL("../../axe-rush/oak-hit.wav", import.meta.url));
+        loadEffect(ctx, "swing", new URL("../../axe-rush/axe-pass.wav", import.meta.url));
+        loadEffect(ctx, "floor", new URL("../../axe-rush/floor-drop.wav", import.meta.url));
+        loadEffect(ctx, "cheer", new URL("../../../assets/audio/se/minigame/axe_cheer.wav", import.meta.url));
+      }
       queueMusic();
     }
     sync();
@@ -157,9 +191,26 @@ export function createSound(options = {}) {
         break;
       case "start": chime([57, 64, 69, 73], .075, .14); break;
       case "switch": chime([73, 69, 76], .105, .11); break;
+      case "weak":
+        if (!sample("swing", t, .9, .56)) note(t, "noise", 360, .48, .46, 146, .13);
+        break;
+      case "floor":
+        // The head lands first, then the handle slaps down.
+        if (sample("floor", t)) break;
+        note(t, "noise", 880, .57, .19, 210);
+        note(t, "sine", 139, .32, .28, 65);
+        note(t + .106, "noise", 1490, .32, .12, 410);
+        break;
+      case "swing":
+        // Air peaks at release, then falls in pitch on the next half turn.
+        if (sample("swing", t)) break;
+        note(t, "noise", 460, .76, .42, 135, .11);
+        note(t + .19, "noise", 330, .44, .28, 104, .10);
+        break;
       case "throw":
-        note(t, "noise", 460, .43, .39, 4500, .122);
-        note(t + .12, "noise", 3600, .33, .225, 295, .025);
+        note(t, "noise", 240, .52, .42, 2250, .106);
+        note(t + .08, "noise", 2380, .32, .3, 270, .031);
+        note(t + .17, "noise", 540, .23, .295, 172, .087);
         break;
       case "drop":
         note(t, "triangle", 322, .22, .29, 81);
@@ -169,41 +220,36 @@ export function createSound(options = {}) {
       case "hit":
       case "five":
       case "bull":
-      case "kill":
-        // Short wood crack, then the lower resonance of the plank.
-        note(t, "noise", 3400, .42, .074, 580, .001);
-        note(t + .008, "triangle", 350, .13, .083, 183);
-        note(t + .032, "noise", 620, .25, .16, 244);
-        note(t + .074, "sine", 121, .16, .21, 89);
-        note(t, "sine", 187, .38, .34, 53);
-        note(t + .012, "triangle", 465, .16, .18, 235);
-        if (name === "five") {
-          // One bright bell, with two shorter, slightly inharmonic partials.
-          note(t + .045, "sine", hz(85), .135, .32);
-          note(t + .045, "sine", 2250, .054, .16);
-          note(t + .045, "sine", 2985, .035, .105);
-        } else if (name === "bull") {
-          // A quick upward accent and a four-note flourish before the combo.
-          note(t + .032, "triangle", 440, .11, .09, 1760, .019);
-          chime([76, 81, 85, 88], .048, .135, .061);
-          note(t + .205, "triangle", hz(69), .095, .17);
-        } else if (name === "kill") {
-          // Steel rings out over the wood, then the reward chord blooms.
-          note(t + .038, "noise", 5900, .27, .089, 1570, .001);
-          note(t + .039, "sine", 1324, .135, .47, 1319);
-          note(t + .04, "sine", 2820, .055, .27, 2750);
-          note(t + .041, "sine", 4270, .03, .15, 4140);
-          note(t + .09, "triangle", 110, .215, .46);
-          chime([73, 76, 81, 85, 88, 93], .049, .14, .093);
-          chime([81, 88], .047, .055, .419);
+      case "kill": {
+        // The blade, split fibres and timber resonance share one attack.
+        const rate = name === "kill" ? .86 : name === "bull" ? .91 : name === "five" ? .96 : 1;
+        if (!sample("wood", t, rate)) {
+          // Still hit on time if the sample is loading. Keep some body
+          // above 200 Hz for speakers that roll off the fundamental.
+          note(t, "noise", 1760, .48, .16, 540, .001);
+          note(t, "sine", 132 * rate, .35, .62, 53);
+          note(t + .004, "triangle", 262 * rate, .19, .32, 159);
+          note(t + .022, "noise", 490, .44, .44, 156, .012);
+          note(t + .052, "sine", 88 * rate, .20, .76, 62, .032);
+        }
+        // A high score leaves the steel vibrating over the wood.
+        if (name !== "hit") {
+          const ring = name === "kill" ? .075 : name === "bull" ? .052 : .034;
+          note(t + .043, "sine", 315 * rate, ring, .52, 310 * rate, .036);
+          note(t + .043, "sine", 517 * rate, ring * .52, .37, 509 * rate, .024);
+          note(t + .043, "sine", 894 * rate, ring * .26, .21, 878 * rate, .009);
         }
         break;
+      }
+      case "cheer":
+        // Keep the blade attack clear. The room joins in as the ribbon unfolds.
+        if (sample("cheer", t + .27, 1.04, Math.min(1.9, 1 + .2 * count))) break;
+        // Fall through to the combo swell if the crowd sample isn't ready.
       case "combo": {
-        // Play alongside the hit cue. A climbing pentatonic pair lands
-        // just after the fanfare, even on a consecutive killshot.
-        const keys = [71, 73, 76, 78, 81, 83, 85, 88, 90, 93];
-        const i = Math.max(0, Math.min(keys.length - 2, Math.floor(count) - 2));
-        chime([keys[i], keys[i + 1]], .068, .102, .38);
+        // Let the room response swell with a streak without a second attack.
+        const gain = Math.min(.16, .08 + .012 * count);
+        note(t + .24, "noise", 365, gain * 2, .48, 148, .092);
+        note(t + .24, "sine", 139, gain, .64, 96, .085);
         break;
       }
       case "win": chime([69, 73, 76, 81, 76, 85, 88], .11, .145); break;
@@ -224,6 +270,7 @@ export function createSound(options = {}) {
       musicBus?.disconnect();
       effectBus?.disconnect();
       ctx?.close().catch(() => {});
+      samples.clear();
       ctx = note = musicBus = effectBus = loop = cancelMusic = null;
     },
   };

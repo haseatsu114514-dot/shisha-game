@@ -42,9 +42,9 @@ function inkTargets(button) {
 }
 
 /** 炭選びから取り出す瞬間まで、同じ作業台を使う。 */
-export function heatScene() {
+export function heatScene(cs) {
   const glow = el("i.vtc-heat-glow");
-  const hero = coalHero();
+  const hero = cs?.craftPortrait ? el("div.vd-heat-player", [cs.craftPortrait.cloneNode(false)]) : coalHero();
   const judges = el("div.vtc-coal-judges", { "aria-live": "polite", dataset: { test: "vt-heat-judge" } });
   const up = el("div.vtc-coal-up", [glow, hero, judges]);
   const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
@@ -62,12 +62,13 @@ export const heatView = {
   // 実演は開始前の仮の炭だけ。本番中に「？」を開いたら、その時の焼け具合を保つ。
   tutorial: ({ text, lines }) => text === HEAT_HELP ? [
     { target: "hero", say: "炭の全面に火を入れる工程だ" }, // 本編の文のまま
-    { target: "coal", say: HEAT_PICK_CUE },
+    { target: "coal", label: "光るのは各1回。待ちすぎると自動で回収されて減点だ", say: HEAT_PICK_CUE },
   ] : lines.map((say) => ({ target: "coals", say })),
-  create() {
-    const { up, hero, judges, pic, stove, ctrl } = heatScene();
+  create({ cs } = {}) {
+    const { up, hero, judges, pic, stove, ctrl } = heatScene(cs);
     up.append(risingSparks());
-    const effects = heatEffects({ up, hero, stove, judges });
+    cs?.duelTools?.decorate(hero, "heat");
+    const effects = heatEffects({ up, hero, stove, judges, tongs: cs?.duelTools?.tongs });
     let panel = null, coals = [], raf = 0, step = null, stoveOn = null;
     let session;
     /**

@@ -20,14 +20,14 @@ const finishes = {
 
 export function cardStyle(rig, hose, tongs, tip) {
   // 台の仕上げは外観にひもづく素材、シリーズは共通の色IDで照合する。
-  const finish = rig.finish ? rig.backdrop.material : rig.id;
+  const finish = rig.finish === true ? rig.backdrop.material : rig.id;
   const index = looks.findIndex(([r, h, t, m]) =>
     r === finish && h === hose?.id && t === tongs?.id && m === tip?.id);
   if (index >= 0) {
     const [, , , , title, colors, backdrop] = looks[index];
     return { title, number: String(index + 1).padStart(2, "0"), colors, backdrop };
   }
-  const metal = TOOL_SKINS[rig.id]?.base ?? finishes[finish] ?? rig.backdrop.accent;
+  const metal = rig.base ?? TOOL_SKINS[rig.id]?.base ?? finishes[finish] ?? rig.backdrop.accent;
   const tube = hose?.base ?? "#29282e";
   const jaws = tongs?.base ?? "#c7cbd4";
   return {

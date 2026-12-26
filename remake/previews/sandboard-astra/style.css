@@ -12,6 +12,7 @@ svg{width:2.2rem;height:2.2rem;fill:currentColor}
 [hidden]{display:none!important}
 canvas,section,.pit:before,#play:before{position:absolute;inset:0;width:100%;height:100%}
 #screen{display:grid;place-items:center;background:#140b24af}
+#screen.screen-results{background:#140b24e6}
 #screen.screen-home{place-items:stretch;grid-template-rows:1fr auto;background:var(--plum)}
 .conversation{display:grid;grid-template-rows:minmax(0,1fr) 12rem;align-items:stretch;justify-content:stretch;text-align:left;min-height:0}
 .conversation:focus-visible .talk{outline:.3rem solid var(--lilac)}
@@ -162,7 +163,7 @@ header b{font:900 italic 3.2rem/.97 Arial}
 .energy i,.energy em{position:absolute;inset:0}
 .energy i{background:linear-gradient(100deg,#a171ff,#d0a6ff 72%,#f5dcff);transform-origin:left}
 .energy em{background:repeating-linear-gradient(90deg,transparent 0 calc(25% - .22rem),var(--ink) calc(25% - .22rem) 25%)}
-#percent{width:4.2rem;text-align:right;font-size:1.75rem;color:white}
+#percent{min-width:4.2rem;white-space:nowrap;text-align:right;font-size:1.75rem;color:white}
 #keys{justify-content:space-between;gap:.8rem}
 [data-key]{position:relative;height:8.4rem;flex:1;flex-direction:column;font:900 italic 1.5rem Arial,Suien;gap:.1rem;isolation:isolate;--paint:var(--plum)}
 [data-key]:before{mask-image:url(wheel.svg);background:url(grain.svg),var(--paint)}
@@ -232,7 +233,11 @@ header b{font:900 italic 3.2rem/.97 Arial}
 .verdict span{color:white;font-size:1.4rem}
 .reply{display:flex;align-items:center;background:#fff8dc;color:var(--plum);clip-path:polygon(0 4%,100% 0,98% 94%,0 100%);text-align:left;animation:cut-in .3s ease-out}
 .reply img{width:7.2rem;height:5.6rem;object-fit:cover;object-position:var(--frame,0%) 50%;background:url(grain.svg),var(--lilac);clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
-.reply p{flex:1;padding:0 1.2rem 0 .5rem;font-size:1.55rem;line-height:1.35;text-wrap:balance}
+.reply p{flex:1;word-break:auto-phrase;padding:0 1rem 0 .4rem;font-size:1.49rem;line-height:1.35;text-wrap:pretty}
+.prizes{display:grid;gap:.18rem;padding:.65rem 1rem;background:var(--yellow) url(grain.svg);color:var(--ink);font:900 italic 1.45rem/1.35 Suien;clip-path:polygon(1% 0,100% 2%,98% 97%,0 100%);animation:cash .25s ease-out}
+.prizes strong{font-size:1.6rem}
+.prizes b{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;letter-spacing:-.04rem}
+.prizes b:has(+strong){font-size:1.3rem}
 .screen-results .note{font-size:1.4rem;line-height:1.35}
 @container (aspect-ratio > 1/2){
   .screen-results .panel{gap:.55rem;padding:3.6rem 2rem 1.8rem}
@@ -240,4 +245,48 @@ header b{font:900 italic 3.2rem/.97 Arial}
   .screen-results .total i{font-size:5.2rem}
   .screen-results .finisher{height:4.2rem}
   .screen-results .stats{row-gap:.15rem}
+}
+
+/* 回転着地。得点の札だけ一拍遅らせる。 */
+#triumph{--prize:#70fff4;position:absolute;top:max(16%,calc(var(--top) + 11rem));left:1.5rem;width:36rem;height:8rem;
+  display:flex;align-items:center;justify-content:center;gap:1.25rem;transform:rotate(-4deg);isolation:isolate;white-space:nowrap;
+  font:1000 italic 3.45rem/1 Arial;letter-spacing:-.14rem;color:#fffcec;paint-order:stroke fill;-webkit-text-stroke:.66rem var(--ink);
+  text-shadow:.12rem .42rem #9d53e1,.15rem .75rem var(--ink);animation:stick .28s ease-out}
+#triumph.double{--prize:var(--yellow)}
+#triumph.lower{top:calc(var(--top) + 15.55rem)}
+#triumph svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#degrees{font-size:4.5rem;color:var(--prize);font-weight:1000;letter-spacing:-.24rem}
+#bonus{position:absolute;top:6.25rem;right:6rem;background:var(--prize);color:var(--ink);padding:.15rem 2.4rem .35rem;
+  clip-path:polygon(0 0,100% 0,87% 87%,10% 100%,16% 69%);transform:rotate(2deg);letter-spacing:0;font-size:2rem;text-shadow:none;-webkit-text-stroke:0;animation:cash .32s ease-out}
+@keyframes stick{0%{scale:1.24;translate:0 -1.3rem}36%{scale:.9;translate:0 .5rem}70%{scale:1.04}}
+@keyframes cash{0%,32%{opacity:0;translate:-2rem -.6rem}68%{opacity:1;translate:.48rem 0}}
+
+/* 残り100mを上下に分けて拡大。上ははじめ、下は相手。 */
+#course.remaining{color:var(--yellow);font:900 italic 1.6rem/1.2 Arial,Suien;paint-order:stroke fill;-webkit-text-stroke:.4rem var(--ink)}
+.line.sprint{height:1.5rem;box-shadow:0 0 0 .2rem var(--ink);margin-right:1.1rem}
+.line.sprint:after{content:"";position:absolute;left:100%;inset-block:0;width:1.1rem;background:conic-gradient(#fff9e3 25%,var(--ink) 0 50%,#fff9e3 0 75%,var(--ink) 0) 0 0/.76rem .76rem}
+.sprint #done{bottom:55%}
+.sprint #other{top:55%;background:var(--lilac)}
+.sprint #done:after,.sprint #other:before{inset:-.05rem 0 -.05rem auto;background:white;box-shadow:none}
+#place.leading{color:var(--yellow)}
+
+/* 接戦の目元。中央の稲妻が二人の差に追従する。 */
+#duel{position:absolute;inset:calc(var(--top) + 8.8rem) 0 auto;height:6.6rem;transform:rotate(-1deg);isolation:isolate;animation:clash .25s ease-out}
+#duel div{position:absolute;inset:.25rem 0;overflow:hidden}
+.challenger{background:url(grain.svg),#f79428}
+.defender{background:url(grain.svg),#9155cb;clip-path:polygon(calc(var(--edge) + 2rem) 0,100% 0,100% 100%,calc(var(--edge) - 2.5rem) 100%)}
+.challenger img,.defender img{position:absolute;top:50%;translate:0 -50%}
+.challenger img{left:-6.7rem;width:31rem;margin-top:.55rem}
+.defender img{left:-62rem;width:156rem}
+#duel[data-who=noor] .defender img{margin-top:-.9rem}
+#duel svg{position:absolute;width:100%;height:100%;inset:0}
+#duel svg.bolt{width:7.4rem;height:7.8rem;left:var(--edge);top:-.6rem;translate:-50% 0}
+@keyframes clash{from{clip-path:inset(45% 0);scale:1.18}65%{clip-path:inset(-10% 0);scale:.98}}
+#duel[data-side=right]{scale:-1 1}
+#play.finished :is(.pad,#chain,#lesson,[data-do="pause"]){display:none}
+.goal-place{position:absolute;left:50%;top:75%;transform:translateX(-50%) rotate(-5deg);white-space:nowrap;animation:cash .3s ease-out;
+  padding:.35rem 3.8rem .65rem;background:var(--yellow);color:var(--ink);mask:url(swash.svg) center/100% 100%;font:1000 italic 2.35rem/1.2 Arial,Suien}
+@container (aspect-ratio > 1/2){
+  #triumph.lower{transform:rotate(-3deg) scale(.84);transform-origin:top}
+  #triumph.lower #bonus{right:1.5rem;top:5.6rem}
 }

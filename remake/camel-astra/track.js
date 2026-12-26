@@ -1,13 +1,16 @@
-import { createCamel, PIXELS_PER_METER } from "./camel.js";
+import { createCamel, PIXELS_PER_METER, raceBib } from "./camel.js";
 import { createCar } from "./car.js";
 import { createConvoy } from "./convoy.js";
-import { PERFECT, GOOD } from "./model.js";
+import { laurels, confetti } from "./celebration.js";
+import { PERFECT, GOOD, attackProgress } from "./model.js";
 
 const W = 390;
 const PHOTO_LINE = 278;
 export const HOME_STRETCH = 60;
 // プレイヤーの時計・採点とは別に、ゴールカメラの再生時間だけを進める。
 export const PHOTO = { threshold: 2.5, replayThreshold: 5, skipDuration: 1.2, shutter: 1.72, reveal: 2.06, end: 3.54 };
+const LAP_START = PHOTO.end - 1.08;
+const LAP_WIPE = 0.2;
 const tau = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mod = (x, n) => ((x % n) + n) % n;
@@ -104,6 +107,51 @@ function dust(c, x, y, meters, power) {
     } else c.fillRect(dx, dy, 2 + (i % 9), 1.6);
   }
   c.restore();
+}
+
+// 後ろ脚から巻き上がる砂をゼッケンの色で縁取る。名札の下に収まる高さで描き、
+// 声掛けの輪と区別するため光の粒はゼッケンと同じ菱形にする。
+function createWake(index) {
+  const { cloth, edge } = raceBib(index);
+  const light = index ? edge : "#ffd04b";
+  const sheet = tile(256, 96, (c) => {
+    c.translate(256, 92);
+    const wind = c.createLinearGradient(-250, 0, -10, 0);
+    wind.addColorStop(0, cloth + "00");
+    wind.addColorStop(0.42, cloth + "e6");
+    wind.addColorStop(0.84, light);
+    wind.addColorStop(1, light + "00");
+    c.fillStyle = wind;
+    c.fill(new Path2D("M-256 -83Q-164 -25 -21 -9L-75 -8L0 0Q-148 5 -246 -35L-172 -24Z"));
+    c.fillStyle = light;
+    c.fill(new Path2D("M-222 -70Q-124 -23 -46 -13Q-152 -31 -222 -70M-216 -22L-66 -2Q-175 -6 -216 -22"));
+    c.fillStyle = "#fff9dc";
+    c.fill(new Path2D("M-206 -47Q-116 -12 -17 -6Q-129 -6 -206 -47M-160 -51L-61 -21Q-125 -35 -160 -51"));
+  });
+  return (c, x, y, scale, meters, strength) => {
+    c.save();
+    c.translate(x, y);
+    // 仕掛けた瞬間に足元から伸ばし、走った距離に合わせて尾をなびかせる。
+    const reach = 0.65 + 0.35 * strength;
+    c.scale(scale * reach, scale * reach * (1 + Math.sin(meters * 0.7) * 0.09));
+    c.globalAlpha = strength;
+    c.drawImage(sheet, -256, -92, 256, 96);
+    for (let i = 0; i < 12; i++) {
+      const age = mod(meters * 0.145 + i * 0.618, 1);
+      const x = -42 - age * 192;
+      const y = -8 - age * (18 + (i % 5) * 18);
+      const size = (1.5 + i % 4) * (1 - age * 0.5);
+      c.fillStyle = i % 2 ? light : "#fff9dc";
+      c.globalAlpha = strength * Math.min(1, (1 - age) * 3);
+      c.beginPath();
+      c.moveTo(x + size, y);
+      c.lineTo(x, y - size);
+      c.lineTo(x - size * 3, y);
+      c.lineTo(x, y + size);
+      c.fill();
+    }
+    c.restore();
+  };
 }
 
 function createMarker(color) {
@@ -388,7 +436,12 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   const c = canvas.getContext("2d", { alpha: false });
   const sky = new Image();
   sky.src = assets("sunset.webp");
+  const stand = new Image();
+  let podium;
+  stand.onload = () => { podium = null; };
+  stand.src = assets("grandstand.svg");
   const runners = [0, 1, 2, 3].map(createCamel);
+  const wakes = [0, 1, 2, 3].map(createWake);
   // 脚、胴、鞍をまず不透明で合成。パーツの重なりだけが濃くなるのを防ぐ。
   // 半透明になる2頭には1枚の小さな描画面を使い回す。
   const layer = document.createElement("canvas");
@@ -434,6 +487,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   }
   function resize() {
     introFrame = null;
+    podium = null;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width) return;
     const scale = Math.min(maxScale, (devicePixelRatio * rect.width) / W);
@@ -456,7 +510,70 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   }
   canvas.addEventListener("contextrestored", resize);
   resize();
+  function victory(s, age) {
+    const center = h * 0.4;
+    const scale = Math.min(1, h / 665);
+    const size = 1.1;
+    const horizon = center + 16 * scale;
+    const travel = age * 7;
+    // 拡大した鞍が右へ抜ける方向に光を走らせ、スタンド前の全身像へ切り替える。
+    c.save();
+    if (age < LAP_WIPE) {
+      const edge = (W + 180) * smooth(age / LAP_WIPE);
+      c.beginPath();
+      c.moveTo(-180, 0);
+      c.lineTo(edge, 0);
+      c.lineTo(edge - 180, h);
+      c.lineTo(-180, h);
+      c.closePath();
+      c.strokeStyle = "#ffce4c9c";
+      c.lineWidth = 34;
+      c.stroke();
+      c.strokeStyle = "#fffdc3";
+      c.lineWidth = 10;
+      c.stroke();
+      c.clip();
+    }
+    // 動かない背景は実際の解像度で一度だけ描く。切り替え中もSVGと金細工を毎回合成しない。
+    if (!podium) {
+      podium = document.createElement("canvas");
+      podium.width = canvas.width;
+      podium.height = canvas.height;
+      const bg = podium.getContext("2d", { alpha: false });
+      bg.setTransform(c.getTransform());
+      const dusk = bg.createLinearGradient(0, 0, 0, Math.max(1, horizon - 240));
+      dusk.addColorStop(0, "#30183b");
+      dusk.addColorStop(1, "#593457");
+      bg.fillStyle = dusk;
+      bg.fillRect(0, 0, W, h);
+      if (stand.naturalWidth) bg.drawImage(stand, 0, horizon - 240, W, 240);
+      bg.fillStyle = track;
+      bg.fillRect(0, horizon, W, h);
+      bg.fillStyle = vignette;
+      bg.fillRect(0, 0, W, h);
+      bg.translate(W / 2, center);
+      bg.scale(scale, scale);
+      laurels(bg);
+    }
+    c.drawImage(podium, 0, 0, W, h);
+    c.globalAlpha = 0.48;
+    band(c, dirt, horizon, h - horizon, travel * PIXELS_PER_METER * scale * size);
+    c.globalAlpha = 1;
+    c.translate(W / 2, center);
+    c.scale(scale, scale);
+    confetti(c, age);
+    c.fillStyle = "#80203d80";
+    c.beginPath();
+    c.ellipse(0, 100, 125, 9, 0, 0, tau);
+    c.fill();
+    dust(c, -62, 100, travel, 1);
+    runners[0](c, 0, 100, size, s.length + travel, s.speed, s.photo.t + travel / s.speed, false, 0);
+    c.restore();
+  }
   function photoFinish(s, elapsed, reduced) {
+    // 写真判定と着順表示を終えた勝利時だけ、残りの再生時間をウイニングランに使う。
+    const lap = !reduced && s.won ? elapsed - LAP_START : 0;
+    if (lap >= LAP_WIPE) return victory(s, lap);
     const { lanes, scale, t, line, crossed } = finishView(s, h * 0.68, elapsed, reduced);
     const age = reduced ? 0 : elapsed - PHOTO.shutter;
     const time = reduced ? 0 : elapsed;
@@ -525,6 +642,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       finishMarker(c, r, centers[i] - Math.max(h * 0.16, 36 * scale + 18), crossed && i === winner);
     }
     c.restore();
+    if (lap > 0) victory(s, lap);
   }
   function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
@@ -548,7 +666,8 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     const stretch = reduced ? 0 : smooth(clamp(1 - (s.length - d) / HOME_STRETCH, 0, 1));
     const intensity = Math.max(focus, stretch);
     const surge = reduced ? 0 : clamp(1 - (s.t - burstAt) / 0.72, 0, 1);
-    const clash = s.duel && !reduced ? smooth(clamp((1.5 - s.duel.end + s.t) / 1.5, 0, 1)) : 0;
+    const attack = attackProgress(s);
+    const clash = reduced || attack === null ? 0 : smooth(Math.min(1, attack * 7, (1 - attack) * 7));
     const mix = (from, to) => from + (to - from) * focus;
     const pair = focus ? (s.duel?.id ?? s.lastDuelId) : null;
     if (s.t) lag += (clamp((s.speed - 18) * 2, -8, 14) - lag) * (1 - Math.exp(-dt * 5));
@@ -643,26 +762,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         dust(c, 0, 0, meters, Math.min(1, speed / 18) * (boost ? 1.2 : 0.8));
         c.restore();
       }
-      // 砂煙の上、足元の下に短い光跡。競り相手の追い込みと声の成功を色で区別。
-      const strength = index === 0 ? surge : index === pairIndex + 1 ? clash : 0;
-      if (strength > 0) {
-        c.save();
-        c.translate(x, y);
-        c.scale(k, k);
-        for (let i = 0; i < 11; i++) {
-          const age = mod(meters * 0.26 + i * 0.718, 1);
-          c.globalAlpha = strength * (1 - age);
-          c.fillStyle = i % 3 === 0 ? "#fffde1" : index === 0 ? "#ff6936" : "#88f7ea";
-          const length = 55 + age * 100;
-          const py = -8 - i * 8;
-          c.beginPath();
-          c.moveTo(-26 - age * 110, py);
-          c.lineTo(-26 - age * 110 - length, py + 3);
-          c.lineTo(-32 - age * 110, py + 4);
-          c.fill();
-        }
-        c.restore();
-      }
+      if (index === 0 && surge) wakes[0](c, x, y, k, meters, surge);
       const stamina = index === 0 ? s.stamina : s.rivals[index - 1].stamina;
       if (c.globalAlpha < 1) {
         shade.clearRect(0, 0, W, 190);
@@ -685,11 +785,12 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       markers[index](c, labelX, labelY, name);
     }
     const nose = me + 116 * k;
+    const rivalX = (r, z) => nose + offset(r.distance - d) - 116 * z;
     function drawRival(i) {
       const r = s.rivals[i],
         lane = lanes[i],
         z = scale * lane.size;
-      const x = nose + offset(r.distance - d) - 116 * z;
+      const x = rivalX(r, z);
       if (!lane.opacity || x < -120 || x > W + 120) return;
       c.save();
       c.globalAlpha = lane.opacity;
@@ -700,13 +801,18 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         z,
         r.distance,
         r.speed,
-        (!!s.duel && i === pairIndex) || (s.final && r.speed > 21),
+        s.duel && i === pairIndex ? attack !== null : s.final && r.speed > 21,
         i + 1,
         r.name,
       );
       c.restore();
     }
     if (!intro) {
+      // 競り相手の光跡は、奥を走る2頭の名札を覆わないよう先に敷く。
+      if (opponent && clash) {
+        const lane = lanes[pairIndex], z = scale * lane.size;
+        wakes[pairIndex + 1](c, rivalX(opponent, z), lane.foot * h, z, opponent.distance, clash);
+      }
       // 競り相手の上に半透明の胴体が重ならないよう、主役の2頭を最後に描く。
       for (let i = 0; i < s.rivals.length; i++) if (i !== pairIndex) drawRival(i);
       if (pairIndex >= 0) drawRival(pairIndex);
@@ -741,6 +847,21 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
       c.beginPath();
       c.arc(ringX, ringY, 22 + 38 * (1 - voice), 0, tau);
       c.stroke();
+      if (surge) {
+        // 超加速の最初の一拍だけ、声の輪が金色に弾ける。
+        c.translate(ringX, ringY);
+        c.rotate(0.35 * (1 - voice));
+        const start = 26 + 46 * (1 - voice);
+        c.fillStyle = "#ffe474";
+        for (let i = 0; i < 12; i++) {
+          c.rotate(tau / 12);
+          c.beginPath();
+          c.moveTo(start, -3 * voice);
+          c.lineTo(start + (i % 2 ? 21 : 39) * voice, 0);
+          c.lineTo(start, 3 * voice);
+          c.fill();
+        }
+      }
       c.restore();
     }
     if (!reduced && intensity) {
@@ -771,7 +892,37 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     }
     if (still && sky.complete && suv.complete) introFrame = { race: s, reduced };
   }
+  // ライバル紹介は本走と同じ歩幅、砂、ゼッケンを使って横から撮る。
+  // 専用のカメラなので本走のズームや追走位置は動かさない。
+  function preview(ctx, index, meters, speed, t, attack) {
+    const height = ctx.canvas.height / 2;
+    const z = Math.min(1.18, height / 240);
+    const scroll = meters * PIXELS_PER_METER * z;
+    const horizon = height * 0.61, ground = height * 0.89;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.fillStyle = "#d86742";
+    ctx.fillRect(0, 0, W, height);
+    const skyWidth = Math.max(W, horizon * 2);
+    if (sky.naturalWidth) ctx.drawImage(sky, (W - skyWidth) / 2, horizon - skyWidth / 2, skyWidth, skyWidth / 2);
+    band(ctx, trees, horizon - 64, 69, scroll * 0.025);
+    const sand = ctx.createLinearGradient(0, horizon, 0, height);
+    sand.addColorStop(0, "#ffdc8d");
+    sand.addColorStop(1, "#c6643d");
+    ctx.fillStyle = sand;
+    ctx.fillRect(0, horizon, W, height - horizon);
+    band(ctx, dirt, horizon, height - horizon, scroll);
+    band(ctx, fence, horizon - 49, 63, scroll * 0.45);
+    ctx.fillStyle = "#6f2e367d";
+    ctx.beginPath();
+    ctx.ellipse(182, ground, 110 * z, 7 * z, 0, 0, tau);
+    ctx.fill();
+    const power = attack === null ? 0 : smooth(Math.min(1, attack * 7, (1 - attack) * 7));
+    if (power) wakes[index](ctx, 193, ground, z, meters, power);
+    dust(ctx, 193 - 72 * z, ground, meters, 1);
+    runners[index](ctx, 193, ground, z, meters, speed, t, power > 0, 0);
+  }
   return {
+    preview,
     start,
     sampleFrame,
     resize,

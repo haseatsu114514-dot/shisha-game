@@ -70,5 +70,37 @@
     "file": "data/dialogue/trpg_leaf_mail.json",
     "issue": 6008,
     "note": "はじめの心の声。はじめはつむぎを「つむぎちゃん」と呼ぶ。"
+  },
+  {
+    "detect": "最後に、炭へ手が止まるところ",
+    "after": "最後に、炭へ伸ばした手が止まるところ",
+    "type": "動詞の脱落",
+    "file": "data/dialogue/ch3_main.json",
+    "issue": 4536,
+    "note": "県大会の動画。ch3_prologue の「炭へ伸ばした手が一度止まった」と同じ場面。"
+  },
+  {
+    "detect": "……点の向こう、か",
+    "after": "……的の向こう、か",
+    "type": "漢字の取り違え",
+    "file": "data/dialogue/ch3_mashiro.json",
+    "issue": 4536,
+    "note": "いて座の話で、ましろが言った「的の真ん中より、その向こう」をはじめが繰り返す。"
+  },
+  {
+    "detect": "返事の欄は、まだ空が多いから",
+    "after": "返事の欄は、まだ空きが多いから",
+    "type": "送り仮名の脱落",
+    "file": "data/dialogue/ch3_rivals.json",
+    "issue": 4536,
+    "note": "洞吹がノートの書き込める余白を指している。"
+  },
+  {
+    "detect": "少し待つの練習中です",
+    "after": "少し待つ練習中です",
+    "type": "余分な助詞",
+    "file": "data/dialogue/hiyori.json",
+    "issue": 4536,
+    "note": "ひよりと紅茶の話をするはじめの台詞。bond_after でも「待つ練習」と言う。"
   }
 ]

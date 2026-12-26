@@ -632,8 +632,76 @@
           "text": "最初は静かだね。……二口目で、紅茶が出てきた"
         },
         {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "『二口目で、目の前に一面の茶畑が広がった』……と"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……何、打ってるんですか？"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "normal",
+          "text": "口コミだよ。前にここに書いたの、見る？"
+        },
+        {
           "speaker": "",
-          "text": "しばらく近況を話しながら吸ううち、洞吹がホースを置いた。"
+          "text": "mukaiに星五つ。「ここに来れば真の男になれる」"
+        },
+        {
+          "speaker": "mukai_master",
+          "face": "serious",
+          "text": "……あれ、君か"
+        },
+        {
+          "speaker": "",
+          "text": "別の店には「ここのミントが東京の夏を終わらせた」。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "よその店の宣伝して、何か得するんですか？"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "シーシャにハマったら、ほかの店も気になるでしょ？"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "二軒目はぜひ、煙幕へ"
+        },
+        {
+          "speaker": "mukai_master",
+          "face": "normal",
+          "text": "おかげで、うちも常連が一人増えたよ"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "ほらね"
+        },
+        {
+          "speaker": "mukai_master",
+          "face": "serious",
+          "text": "会計のたびに聞かれるんだ。『俺、もうなれましたか』ってな"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "nervous",
+          "text": "……なんて答えてるんです？"
+        },
+        {
+          "speaker": "mukai_master",
+          "face": "normal",
+          "text": "『俺もまだだ』"
+        },
+        {
+          "speaker": "",
+          "text": "洞吹は笑ってスマホを伏せた。しばらくして、ホースも置いた。"
         },
         {
           "speaker": "ayatori",
@@ -2162,7 +2230,7 @@
         },
         {
           "speaker": "ayatori",
-          "text": "外して、戻ってきてほしい。返事の欄は、まだ空が多いから",
+          "text": "外して、戻ってきてほしい。返事の欄は、まだ空きが多いから",
           "face": "smile"
         },
         {

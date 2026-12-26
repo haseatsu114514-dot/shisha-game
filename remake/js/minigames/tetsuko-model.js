@@ -130,7 +130,7 @@ function propsFit(props) {
 export const MOMENTS = Object.freeze([
   { id: "first_paw", name: "はじめて前足が出た", hint: "猫じゃらしを、何度か振ってみると……", face: "surprise", art: "reach",
     memo: "最初は見ているだけ。三回目くらいで、前足が出る。" },
-  { id: "hug_toy", name: "じゃらしを抱える", hint: "少し慣れてから、じゃらしを止めてみると……", face: "smile", art: "hug",
+    { id: "hug_toy", name: "じゃらしを抱える", hint: "少し慣れたら、前足が出ても遊びを続けてみよう。", face: "smile", art: "hug",
     memo: "じゃらしは、止まった瞬間に取りにくる。" },
   { id: "brush_bliss", name: "ブラシでうっとり", hint: "ブラシを借りられるようになったら……", face: "smile", art: "loaf",
     memo: "ブラシは背中から。途中でやめると、しっぽで続けろと言う。" },
@@ -367,6 +367,7 @@ function discover(session, id) {
   if (!MOMENT_IDS.includes(id) || session.found.includes(id)) return null;
   session.found.push(id);
   session.newFound.push(id);
+  if (session.focus === id) session.focus = null;
   return id;
 }
 
@@ -438,6 +439,7 @@ function grantWish(session, kind, usedProp) {
   const wish = session.wish;
   if (!wish) return false;
   const did = kind === "catch" || kind === "miss" ? "play" : kind;
+  if (wish.kind === "decor" && wish.moment === "box_over_bed" && session.moment !== wish.moment) return false;
   const ok = wish.kind === "decor" ? kind === "auto" && !!usedProp && (!wish.prop || wish.prop === usedProp) : wish.kind === did;
   if (!ok) return false;
   session.wish = null;
@@ -680,6 +682,11 @@ const ACTIONS = {
   // 何もしないで隣にいる（画面は、しばらく触らずにいると自動でこれを呼ぶ）。触るより劣る選択にしない。
   watch(session) {
     session.watches += 1;
+    const target = session.cat.pose !== "lap" && focusedAction(session);
+    if (target) {
+      session.lastAuto = target.id;
+      return { ...react(session, "watch", { ...target.react(session), moment: target.moment, joy: "watch" }), id: target.id };
+    }
     if (lapReady(session)) {
       if (session.cat.pose === "lap") return react(session, "watch", { text: "膝の上で、てつこが寝息を立てている。", face: "sleep", pose: "lap", spot: "lap", moment: "lap_nap", fx: "zzz", joy: "watch" });
       return react(session, "watch", { text: "隣に座ると、てつこが膝に乗ってきた。", face: "smile", pose: "lap", spot: "lap", moment: "lap_nap", pop: "ごろごろ", joy: "watch",
@@ -808,10 +815,19 @@ function ask(session, { keep = false } = {}) {
 }
 /** 手帳で選んだ「このしぐさを探す」。次のおねだりが、そのしぐさの手がかりになる。 */
 export function seekMoment(session, id) {
-  session.focus = MOMENT_IDS.includes(id) ? id : null;
+  session.focus = MOMENT_IDS.includes(id) && !session.found.includes(id) ? id : null;
   session.wish = null;
   session.lastWish = null;
   session.nextWishTick = session.autoTicks;
+}
+
+// 手帳で指定したしぐさに限り、条件がそろった時の見守り・小物への誘いで応える。
+// 小物を置き直している途中で、別の小物を使った時は、いつもの反応を優先する。
+const GUIDE_PROPS = { box_peek: ["box"], ball_watch: ["ball"], odd_sleep: ["cushion", "bed"], box_over_bed: ["box", "bed"] };
+function focusedAction(session, usedProp = null) {
+  const props = GUIDE_PROPS[session.focus];
+  if (!props || (usedProp && !props.includes(usedProp))) return null;
+  return AUTO.find(item => item.moment === session.focus && item.when(session));
 }
 
 /**
@@ -883,7 +899,7 @@ export function autonomous(session, { force = false, idle = false, holding = fal
   const usedProp = session.curiousProp;
   let wanted = usedProp ? curious[usedProp] : null;
   if (wanted && session.lastAuto === wanted && other[wanted]) wanted = other[wanted];
-  const invited = wanted && AUTO.find(item => item.id === wanted && item.when(session));
+  const invited = wanted && (focusedAction(session, usedProp) || AUTO.find(item => item.id === wanted && item.when(session)));
   session.curiousProp = null;
   const item = invited || weighted(from, session);
   session.lastAuto = item.id;
@@ -1084,7 +1100,8 @@ export function discoveryGuide(session, preferred = null) {
   const resting = session.mood === "sleepy" || has(session, "cushion") || has(session, "bed");
   const guides = [
     { id: "first_paw", when: !dislikes(session, "play"), kind: "play", text: session.swings < 2 ? "じゃらしを振ると、目で追って……" : "狙っている。もうひと振り。" },
-    { id: "hug_toy", when: session.stage >= 1 && !dislikes(session, "play"), kind: "play", text: toyOut(session) ? "じゃらしを止めて、捕まえさせてみよう。" : "じゃらしを振ってから、止めてみよう。" },
+    { id: "hug_toy", when: session.stage >= 1 && !dislikes(session, "play"), kind: "play",
+      text: session.swings >= PLAY_PAW ? "今だ。「じゃらし」をもう一度押そう。" : "「じゃらし」を何度か押して、前足が出たらもう一度。" },
     { id: "brush_bliss", when: canBrush(session) && !dislikes(session, "brush"), kind: "brush", text: "ブラシで、背中をゆっくり。" },
     { id: "paws_together", when: session.watches === 0 && !lapReady(session), kind: "watch", text: "何もしないで、少し待ってみよう。" },
     { id: "box_peek", kind: has(session, "box") ? "watch" : "decor", prop: "box", text: has(session, "box") ? "箱のそばで、少し待ってみよう。" : "もようがえで箱を置いてみよう。" },
@@ -1092,7 +1109,7 @@ export function discoveryGuide(session, preferred = null) {
     { id: "first_rub", when: session.stage >= 3 && joyHearts(session) >= PHOTO_HEARTS, kind: "pet", text: "近くに来たら、そっとなでてみよう。" },
     { id: "lap_nap", when: lapReady(session), kind: "watch", text: "隣で、もう少し待ってみよう。" },
     { id: "odd_sleep", when: session.stage >= 1, kind: resting ? "watch" : "decor", prop: "cushion", text: resting ? "眠れる場所で、ゆっくり待ってみよう。" : "座布団を置いて、くつろげる場所に。" },
-    { id: "box_over_bed", when: session.stage >= 3, kind: has(session, "box") && has(session, "bed") ? "watch" : "decor", text: has(session, "box") && has(session, "bed") ? "箱とベッド、どちらが好きかな。" : "箱と猫ベッドを、両方置いてみよう。" },
+    { id: "box_over_bed", when: session.stage >= 3, kind: has(session, "box") && has(session, "bed") ? "watch" : "decor", text: has(session, "box") && has(session, "bed") ? "箱とベッド、どちらが好きかな。" : "床に箱を置いて、猫ベッドも並べてみよう。" },
   ].filter(item => item.when !== false && !session.found.includes(item.id));
   const pick = guides.find(item => item.id === preferred) || guides[0];
   if (!pick) return { id: null, kind: "watch", text: "今日は一緒に、のんびり。手帳はいつでも読める。" };

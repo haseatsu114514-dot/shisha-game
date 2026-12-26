@@ -26,7 +26,7 @@ export const packView = {
   tutorial: ({ text, lines, extras }) => text === PACK_HELP ? [
     { target: "bowl", say: "ハガルは葉を入れる器、ボウルとも呼ぶ" }, // 本編の文のまま
     { target: "draw", say: "水で決めた吸い感に、詰め方が加わる" },
-    { target: "cards", say: "ふんわりなら軽く、密にすると重くなる" }, // 本編の文のまま
+    { target: "cards", label: "●は葉の密度、矢印は温まる速さ。デンスパックは最も密", say: "ふんわりなら軽く、密にすると重くなる" }, // 本編の文のまま
     // 迷った時の一言は、説明を閉じた後でスミさんの顔から読める。
   ] : [
     // ほかの文（練習の「？」など）: 本文は器・札の順、補足の一覧（詰め方ごとの説明）はその札、補足の段落は決定を指す
@@ -81,15 +81,25 @@ export const packView = {
         const nextCards = JSON.stringify([id, items.map(({ value, name, note }) => [value, name, note])]);
         if (nextCards !== cardSig) {
           cardSig = nextCards;
+          const versus = cs?.practiceKind === "versus";
           cards.replaceChildren(...items.map((item) => {
             const [dens, speed] = MARKS[item.value] || [2, 2];
+            // VSは水に加わる変化だけを札に示す。合計の吸い感は上の金の輪で見る。
+            const feel = ["軽く", "そのまま", "重く"][dens - 1];
+            const heat = ["遅い", "標準", "早い"][speed - 1];
             return el("button.vtc-card", {
-              type: "button", "aria-label": `${item.name}。${item.note}`, dataset: { value: item.value, test: `vt-pack-card-${item.value}` },
+              type: "button", dataset: { value: item.value, test: `vt-pack-card-${item.value}` },
+              "aria-label": versus ? `${item.name}。吸い感は${feel}。温まりは${heat}` : `${item.name}。${item.note}`,
             }, [
               el("span.vtc-card-vessel", [packingBowlPreview(cs, item.value, { maxWidth: 96 })]),
               el("b", { text: item.name }),
-              el("span.vtc-dens", { "aria-hidden": "true" }, [1, 2, 3].map((n) => el(`i${n <= dens ? ".on" : ""}`))),
-              el("span.vtc-heat", { "aria-hidden": "true", html: `${icon(COAL)}${[1, 2, 3].map((n) => `<i${n <= speed ? ' class="on"' : ""}></i>`).join("")}` }),
+              ...(versus ? [
+                el("span.vtc-pack-stat", ["吸い感", el("strong", feel)]),
+                el("span.vtc-pack-stat", ["温まり", el("strong", heat)]),
+              ] : [
+                el("span.vtc-dens", { "aria-hidden": "true" }, [1, 2, 3].map((n) => el(`i${n <= dens ? ".on" : ""}`))),
+                el("span.vtc-heat", { "aria-hidden": "true", html: `${icon(COAL)}${[1, 2, 3].map((n) => `<i${n <= speed ? ' class="on"' : ""}></i>`).join("")}` }),
+              ]),
             ]);
           }));
         }

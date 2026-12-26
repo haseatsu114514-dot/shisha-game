@@ -39,17 +39,16 @@ function invitation(stage, cs, begin) {
 }
 
 function scoreSheet(judge, round) {
-  const { id, breakdown, scores, points, remaining, spent, drawBonus } = judge;
-  const total = breakdown.reduce((sum, item) => sum + item.weight, 0);
+  const { id, breakdown, scores, points, remaining, spent, liking } = judge;
+  const liked = [["吸い感の好み", liking?.draw], ["味の好み", liking?.taste]].filter(([, n]) => n);
   const sheet = el("dialog.ac-detail", { "aria-label": names[id] + "の採点表" }, [
     el("header", [face(id), el("div", [el("small", round.label + "の採点表"), el("strong", names[id])]), token(), el("b", "残り" + remaining + "点")]),
     el("section", [
       el("h3", [el("span", "はじめの評価"), el("b", scores.hajime.toFixed(1))]),
       ...breakdown.map(item => el("div.ac-metric", [
-        item.label, el("small", "比重 " + Math.round(item.weight / total * 100) + "％"),
-        el("i", { style: { "--bar": item.score + "%" } }), el("b", String(Math.round(item.score))),
+        item.label, el("i", { style: { "--bar": item.score + "%" } }), el("b", String(Math.round(item.score))),
       ])),
-      drawBonus && el("small", "吸い心地の相性 " + (drawBonus > 0 ? "+" : "") + drawBonus) || null,
+      ...liked.map(([label, n]) => el("div.ac-metric", [label, el("b", (n > 0 ? "+" : "−") + Math.abs(n).toFixed(1))])),
     ]),
     el("section", [
       el("h3", "今回の配点　" + spent + "点"),
@@ -100,7 +99,7 @@ function ballot(stage, match, index, next, back) {
         button(["採点表", el("span", "＋")], () => scoreSheet(j, round), "ac-open"),
       ]),
       el("div.ac-quote", { "aria-live": "polite" }, [
-        el("h2", [names[j.id], el("small", j.axis + "の審査")]),
+        el("h2", names[j.id]),
         el("p", j.line),
       ]));
     countUp(stage, label, j.scores.hajime, 0, 1);

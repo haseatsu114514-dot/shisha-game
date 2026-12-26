@@ -1,6 +1,7 @@
 // 縦画面の地図の「セーブ」（#4716 OPF01・2026-12-04 オーナー「一覧はボツにしていいのでその代わりに」）。
 // 地図で行き先を選んでいる時に、今の進み具合をAUTOへ書く・前のセーブから読み直す。
 // オートセーブは寝て日付が変わる時に入る（core/state.js の useBedtimeSaves）。ここで書けばその日の途中も残せる。
+import { SE } from "../../core/audio.js";
 import { el } from "../../core/util.js";
 import { modal, toast } from "../../core/ui.js";
 import { peekSave, requestResumeOnBoot, saveNow } from "../../core/state.js";
@@ -34,6 +35,7 @@ function loadPrompt(last) {
 export async function openMapSave() {
   if (busy || !canSaveHere()) return;
   busy = true;
+  SE.uiDecide();
   try {
     let note = "";
     for (;;) {
@@ -44,15 +46,15 @@ export async function openMapSave() {
         body: summary, verticalLead: summary,
         className: "map-save",
         options: [
-          { label: "セーブする", value: "save", primary: true, verticalIcon: "save", test: "map-save-now" },
+          { label: "セーブする", value: "save", primary: true, verticalIcon: "save", confirmSe: false, test: "map-save-now" },
           { label: "ロードする", value: "load", disabled: !last, verticalIcon: "log", test: "map-save-load" },
-          { label: "閉じる", value: null, verticalIcon: "back", test: "map-save-close" },
+          { label: "閉じる", value: null, verticalIcon: "back", confirmSe: "cancel", test: "map-save-close" },
         ],
       });
       if (choice === "save") {
         if (!canSaveHere()) return;
         const { saved, conflict } = saveNow();
-        if (saved) return; // 「セーブしました」は画面の端に出る（core/autosave-notice.js）
+        if (saved) { SE.save(); return; } // 「セーブしました」は画面の端に出る（core/autosave-notice.js）
         if (conflict) return; // 別タブの進み具合を読む選択肢は保存層が出している
         note = "セーブできませんでした。空き容量とプライベートモードの設定を確認してください。";
         continue;
@@ -63,9 +65,10 @@ export async function openMapSave() {
         const ok = await modal({
           title: "ロードしますか？",
           body: resume, verticalLead: resume,
+          // ui_select.wav は91ms。出力開始までの余裕を加え、再読み込み前に鳴らす。
           options: [
-            { label: "ロードする", value: true, primary: true, verticalIcon: "log", test: "map-load-confirm" },
-            { label: "やめる", value: false, verticalIcon: "back", test: "map-load-cancel" },
+            { label: "ロードする", value: true, primary: true, verticalIcon: "log", confirmSeMs: 125, test: "map-load-confirm" },
+            { label: "やめる", value: false, verticalIcon: "back", confirmSe: "cancel", test: "map-load-cancel" },
           ],
         });
         if (!ok) continue;

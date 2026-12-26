@@ -290,6 +290,44 @@
       "y": 16
     }
   ],
+  "interludes": [
+    {
+      "id": "pose",
+      "title": "最強のポーズ",
+      "teaser": "あと三秒。最強の勇者って、どんなポーズ？",
+      "intro": "trpg_purikura_hero_pose_intro",
+      "options": [
+        {
+          "id": "heart",
+          "label": "右半分のハートを作る",
+          "dialogue": "trpg_purikura_hero_pose_heart"
+        },
+        {
+          "id": "cross",
+          "label": "腕を組んで仁王立ち",
+          "dialogue": "trpg_purikura_hero_pose_cross"
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "title": "走る落書き",
+      "teaser": "ページをめくるたび、落書きが走り出す。",
+      "intro": "trpg_purikura_hero_runner_intro",
+      "options": [
+        {
+          "id": "bench",
+          "label": "ベンチを描き足す",
+          "dialogue": "trpg_purikura_hero_runner_bench"
+        },
+        {
+          "id": "goal",
+          "label": "ゴールテープを描く",
+          "dialogue": "trpg_purikura_hero_runner_goal"
+        }
+      ]
+    }
+  ],
   "consult": {
     "ageha": "trpg_purikura_hero_consult_ageha",
     "kuraudo": "trpg_purikura_hero_consult_kuraudo"
@@ -297,20 +335,20 @@
   "hypotheses": [
     {
       "id": "friend",
-      "label": "一緒に写る友達が、欲しかったのかも",
-      "description": "魔王は写真をきっかけに、隣に並んでくれる相手を探している。",
+      "label": "一緒に写る友達が欲しい",
+      "description": "「隣、空いてるよ」って、誰かに誘ってほしいのかも。",
       "discussion": "trpg_purikura_hero_discuss_friend"
     },
     {
       "id": "pose",
-      "label": "自分の写りに、自信がないのかも",
-      "description": "みんなの盛りを借りて、自分を盛って写ろうとしている。",
+      "label": "写真写りが気になる",
+      "description": "集めた盛りを、自分の顔に使うつもりかも。",
       "discussion": "trpg_purikura_hero_discuss_pose"
     },
     {
       "id": "album",
-      "label": "なくしたプリ帳を、探しているのかも",
-      "description": "魔王は昔の写真を探している。なくしたプリ帳に、その写真があるのかも。",
+      "label": "なくしたプリ帳を探してる",
+      "description": "もう一度見たい一枚が、その中にあるのかも。",
       "discussion": "trpg_purikura_hero_discuss_album"
     }
   ],
@@ -487,7 +525,7 @@
       "evidence": {
         "plaza": {
           "title": "写らない魔王",
-          "text": "魔王の写真はどれも見事な構図。けれど魔王本人は、一枚も写っていない。",
+          "text": "掲示板に並ぶ写真はどれも見事な構図。撮った魔王自身の姿はない。",
           "lines": "trpg_purikura_hero_pose_plaza"
         },
         "showcase": {
@@ -1512,9 +1550,173 @@
       ]
     },
     {
-      "dialogue_id": "trpg_purikura_hero_consult_ageha",
+      "dialogue_id": "trpg_purikura_hero_pose_intro",
       "metadata": {
         "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "道ばたの古いプリ機が動き出しました。『最強のポーズまで、あと三秒！』"
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "ハジメっち、うち、左半分やるから！ そっち右ね！"
+        },
+        {
+          "speaker": "kuraudo",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "……ハートか。最強のポーズって、ハートなのか",
+          "variants": {
+            "regularb": {
+              "text": "ハートですか？ 最強って言うから、剣を構えちゃいました",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_pose_heart",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ハートはぴったり。真ん中には、お堀からちょうど跳び上がったサメの笑顔が収まりました"
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "待って、うちら二人ともフレームじゃん！ 主役そっち！？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_pose_cross",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "腕を組んだ勇者の頭に、片方だけのハート。プリ機が『新種の角』と書き添えました"
+        },
+        {
+          "speaker": "kuraudo",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "……悪くないな。生やし方、教えてくれ",
+          "variants": {
+            "regularb": {
+              "text": "そうか、角に見えるんだ。反対側にもつけます？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_runner_intro",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "手元のプリ帳の隅に、小さな勇者の落書きが。ページをめくるたび、懸命に走っています"
+        },
+        {
+          "speaker": "kuraudo",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "……ちょっと待て。さっきから、こいつの口が開きっぱなしだ",
+          "variants": {
+            "regularb": {
+              "text": "この子、ずっと走りっぱなしですよ。息が上がってませんか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "めっちゃ息切れしてる！ ペン貸すから、なんか描き足したげて！"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_runner_bench",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "勇者が腰を下ろし、隣をぽんぽん。次のページには、小さなあなたも座っていました"
+        },
+        {
+          "speaker": "kuraudo",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "……そのページ、しおりを挟んどいてくれ",
+          "variants": {
+            "regularb": {
+              "text": "そのページ、しおりを挟んでおきましょうか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_runner_goal",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "勇者はゴールテープを切ると、それを頭にきりりと巻きました。二周目は速いです"
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "えっ、二周目あんの！？ もう表紙んとこまで戻ってる！"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_consult_ageha",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "purikura",
+          "showcase"
+        ]
       },
       "lines": [
         {
@@ -1544,9 +1746,33 @@
       ]
     },
     {
-      "dialogue_id": "trpg_purikura_hero_consult_kuraudo",
+      "dialogue_id": "trpg_purikura_hero_consult_ageha_review",
       "metadata": {
         "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "盛れたプリと、ぜったい捨てらんないプリって、けっこー違うんだよね"
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "魔王が『これだけは残しとこ』って思うの、どんな一枚だろ？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_consult_kuraudo",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "mirror",
+          "throne"
+        ]
       },
       "lines": [
         {
@@ -1586,6 +1812,27 @@
           "role": "GM／卓の会話",
           "face": "normal",
           "text": "気になった部屋から調べてみましょう"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_consult_kuraudo_review",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……魔王があのカメラをお前に渡したら、どう撮ってやる？",
+          "variants": {
+            "regularb": {
+              "text": "魔王からあのカメラを渡されたら、どんな写真を撮ってあげます？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ]
     },

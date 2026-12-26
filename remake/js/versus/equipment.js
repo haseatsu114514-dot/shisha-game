@@ -1,10 +1,11 @@
 // 本編の相性がよいハガル＋熱管理器を一式で選ぶ。配合の量と炭の数は全員共通。
-import { DB, bgUrl } from "../core/data.js";
+import { DB, bgUrl, faceIconUrl } from "../core/data.js";
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { makingArtwork } from "../core/making-art.js";
 import { mountedBowlArtFile } from "../craft/art.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
+import { warmBenchEntry } from "../craft/session.js";
 import { judgesButton } from "./judges-button.js";
 
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
@@ -16,7 +17,7 @@ const tips = {
 };
 
 // 組み上げた絵の余白を除いた範囲を、見本と選択ボタンの両方に収める。
-function kitArt(equip) {
+export function kitArt(equip) {
   const art = makingArtwork(mountedBowlArtFile({ equip }));
   if (!art) return null;
   const { url, box: [x, y, w, h], size: [width, height] } = art;
@@ -33,15 +34,15 @@ function kitArt(equip) {
 
 let last = 0;
 /** judges は、この一戦の審査員データ（judge-data.js）。 */
-export function chooseEquipment(rival, first, sound, judges) {
+export function chooseEquipment(rival, first, sound, judges, player = null, roomEnded) {
   const root = document.getElementById("versus");
   let index = first ? 0 : last;
   const samples = kits.map(kit => el("div.sv-kit-show", [
     el("div.sv-kit-preview", [kitArt(kit)]),
     el("div.sv-kit-details", [
       el("b", kit.name),
-      el("span", [el("small", "熱管理器"), DB.equipById[kit.hms].name]),
-      el("span", [el("small", "ハガル"), DB.equipById[kit.bowl].name]),
+      el("span", [el("small", "炭を置く熱管理器"), DB.equipById[kit.hms].name]),
+      el("span", [el("small", "葉を詰めるハガル"), DB.equipById[kit.bowl].name]),
     ]),
   ]));
   const items = kits.map((kit, i) => el("button.sv-kit", {
@@ -63,10 +64,15 @@ export function chooseEquipment(rival, first, sound, judges) {
   return new Promise(resolve => {
     const peek = judgesButton(judges.show);
     peek.dataset.test = "vs-gear-judges";
+    const cancel = () => {
+      screen.remove();
+      resolve(null);
+    };
     const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
+      roomEnded?.removeEventListener("abort", cancel);
       sound("confirm");
       const { bowl, hms } = kits[index];
-      last = index;
+      if (!player) last = index;
       root.hidden = true;
       screen.remove();
       resolve({ bowl, hms });
@@ -82,16 +88,26 @@ export function chooseEquipment(rival, first, sound, judges) {
         }
       },
     }, [
-      el("header", [el("small", "GEAR SELECT"), el("h1", "機材を選べ"), peek]),
+      el("header", [
+        player ? el("small.vd-gear-side", { dataset: { side: player.side } }, [
+          el("b", (player.side + 1) + "P"), rival.shop,
+        ]) : el("small", "GEAR SELECT"),
+        el("h1", "機材を選べ"), peek,
+      ]),
       el("div.sv-kit-stage", samples),
       el("div.sv-kits", { role: "group", "aria-label": "ハガルと熱管理器" }, items),
       el("div.sv-gear-tip", [
-        el("img", { src: imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: "はじめ" }), line,
+        el("img", { src: player ? faceIconUrl(player.character) : imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: player?.name ?? "はじめ" }), line,
       ]),
       go,
     ]);
+    if (roomEnded?.aborted) return cancel();
+    roomEnded?.addEventListener("abort", cancel, { once: true });
     root.replaceChildren(screen);
     root.hidden = false;
     go.focus({ preventScroll: true });
+    // 機材の見本を先に出し、選んでいる間に作業台と水入れの絵を読む。
+    // 先読みが間に合わなくても、機材決定後の通常の入場処理が待つ。
+    void warmBenchEntry(first && !player ? "tutorial" : "practice", "water").catch(() => {});
   });
 }

@@ -1,6 +1,6 @@
 // Public roll information only: never inspect the hidden traveler profile.
 const grades = ["success", "mixed", "trouble"];
-import { DICE, outcomeOf, approachBase } from "./session.js";
+import { DICE, outcomeOf, approachBase, setupFor } from "./session.js";
 
 /** Every pair of faces is graded by the table's own rule, so a 20 counts as the success it always is. */
 function percentages(rolls, bonus) {
@@ -27,13 +27,14 @@ export function checkForecast(scenario, state, kind, { support = false, approach
   // Momentum from table excitement is public and spent on this roll.
   const momentum = Number.isInteger(state.momentum) ? state.momentum : 0;
   // The declared PC's stat is printed on the sheet; it is public like the flat base it replaces.
-  const { base } = approachBase(scenario, kind, approach, sheets);
+  const { base, approach: declared } = approachBase(scenario, kind, approach, sheets);
+  const setupBonus = setupFor(scenario, state.plan, kind, declared)?.bonus || 0;
   const experienceBonus = state.experienceBonus ?? 0;
-  const baseBonus = base + experienceBonus + (support ? DICE.support : 0) + momentum * DICE.momentum;
+  const baseBonus = base + experienceBonus + setupBonus + (support ? DICE.support : 0) + momentum * DICE.momentum;
   // The potential is deliberately identical for correct and incorrect guesses.
   const potentialBonus = kind === "prepare" && state.hypothesis ? (scenario.rules?.hypothesisBonus || 0) * DICE.hypothesis : 0;
   return {
-    baseBonus,
+    baseBonus, setupBonus,
     experienceBonus,
     base,
     momentum,
@@ -47,9 +48,9 @@ export function checkForecast(scenario, state, kind, { support = false, approach
 export const CHANCE_LABEL = "成功＋ひと手間";
 export const passChance = odds => Math.min(100, odds.success + odds.mixed);
 /** 見立てで変わる判定は「約A〜B%」。見立ての正誤は振るまで分からないので、外れた時と合った時の両方を並べる。 */
-export function chanceRange({ odds, bestOdds, potentialBonus }) {
-  const low = passChance(odds), high = passChance(bestOdds);
-  return Math.min(low, high) + (potentialBonus ? "〜" + Math.max(low, high) : "") + "%";
+export function chanceRange({ odds, bestOdds, potentialBonus }, grade = null) {
+  const low = grade ? odds[grade] : passChance(odds), high = grade ? bestOdds[grade] : passChance(bestOdds);
+  return Math.min(low, high) + (potentialBonus && low !== high ? "〜" + Math.max(low, high) : "") + "%";
 }
 
 /** 宣言する時点の見込み。見立てで変わる卓だけ、的中した場合の数字も並べる。 */
@@ -58,6 +59,16 @@ export function declarationChanceLabels({ odds, bestOdds, potentialBonus }) {
     success: CHANCE_LABEL + " 約" + passChance(odds) + "%",
     insight: potentialBonus ? "的中時 約" + passChance(bestOdds) + "%" : null,
   };
+}
+
+// 20は合計が目標に届かなくても成功。見込みと同じく判定済みの補正だけを使う。
+export function rerollTarget(dice, bonus, index) {
+  return Math.min(DICE.sides, Math.max(1, DICE.success - dice[1 - index] - bonus));
+}
+
+export function rerollChange(check) {
+  if (!check.rerolled || check.previousFace == null) return "";
+  return check.previousFace + " → " + check.dice[check.rerollIndex];
 }
 
 export function rerollOdds(dice, bonus, index) {

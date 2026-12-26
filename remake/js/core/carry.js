@@ -3,7 +3,7 @@
 // 引き継ぎパッケージは許可リスト方式: ここに「引き継ぐ」と書いた項目だけが入り、
 // 好感度・恋愛のキーは構造的に混入しない。
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
-import { STAT_KEYS, cleanCoalStock, cleanRamuneStock } from "./state.js";
+import { STAT_KEYS, cleanCoalStock, cleanRamuneStock, cleanConsumableEffects } from "./state.js";
 import { SUMI_RIG } from "./home-rig-pick.js";
 import { rememberRigFinish } from "./tool-skins.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
@@ -48,7 +48,8 @@ export const STATE_KEY_RULES = {
   staffPractice: { verdict: "reset", note: "その日のまかない使用量" },
   flavorStock: { verdict: "carry", note: "在庫（§2.1）" },
   coalStock: { verdict: "carry", note: "炭の在庫（個数・COAL01）。フレーバーの在庫と同じく持ち越す" },
-  ramuneStock: { verdict: "carry", note: "使い残したラムネは持ち物と一緒に引き継ぐ" },
+  ramuneStock: { verdict: "carry", note: "使い残した消費アイテムを引き継ぐ" },
+  consumableEffects: { verdict: "carry", note: "持ち物と一緒に使用中の効果も引き継ぐ" },
   weatherSeed: { verdict: "reset", note: "周回ごとに振り直す抽選種" },
   baitoCount: { verdict: "reset", note: "接客の進行カウンタ" },
   lastBaitoDay: { verdict: "reset", note: "日付に紐づく" },
@@ -573,6 +574,7 @@ export const FLAG_EXACT_RULES = [
   ["_intro_sai", "person"],
   ["_intro_salaryman", "person"], // 鉄仮面さんの登場カットイン。第1章の講座の後の通り名の場面を流すか（chapters/ch1.js・#4716 OPF06）
   ["_kuji_seen", "ui"],
+  ["_gift_claims", "unlock"], // 侠煙堂の合言葉。消耗品を使い切った後や次の周回でも再配布しない。
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
   ["_kuji_tool_skins", "unlock"], // 台の外観、ホース・トングの色、B賞と交流のマウスピースの所持・選択。
   ["_kuji_handle_skin", "unlock"], // ラストワンのハンドルスキンの所持・選択。
@@ -1000,6 +1002,7 @@ export function buildCarryPackage(s) {
   data.flavorStock = clone(s?.flavorStock ?? {});
   data.coalStock = cleanCoalStock(s?.coalStock);
   data.ramuneStock = cleanRamuneStock(s?.ramuneStock);
+  data.consumableEffects = cleanConsumableEffects(s?.consumableEffects);
   data.flavorMastery = clone(s?.flavorMastery ?? {});
   data.flavorLessons = clone(s?.flavorLessons ?? []);
   data.ownRecipes = clone(s?.ownRecipes ?? []);

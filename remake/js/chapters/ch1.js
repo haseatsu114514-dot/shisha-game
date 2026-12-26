@@ -24,6 +24,7 @@ import { gainBattleMastery } from "../core/flavor-mastery.js";
 import { hasRivalWin, recordRivalWin } from "../core/growth-lessons.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { awardTournamentExp, awardChapterClearExp } from "../core/growth.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { playBgm, preloadBgm, stopBgm, SE } from "../core/audio.js";
 import { play, hooks } from "../vn/engine.js";
 import { runDaily } from "../daily/calendar.js";
@@ -516,7 +517,14 @@ async function lastNight() {
     save();
   }
   // 報酬キューは分岐の末尾でVNが一度だけ適用する（コード側では加算しない）。
-  const result = await play({ dialogue_id: `${dialogue.dialogue_id}_${progress.choice}`, lines: dialogue.branches[progress.choice] }, { bg: TONARI_N });
+  let lines = dialogue.branches[progress.choice];
+  if (progress.choice === "drill" && Number.isInteger(progress.drillTier)) {
+    const text = progress.drillTier >= 1
+      ? `自主練 ★${progress.drillTier}。明日の大会で調整に成功すると、総合評価に加点。`
+      : "自主練 ★0。今回は前夜の練習による加点はなし。";
+    lines = [{ speaker: "", text }, ...lines];
+  }
+  const result = await play({ dialogue_id: `${dialogue.dialogue_id}_${progress.choice}`, lines }, { bg: TONARI_N });
   requireCurrent();
   if (!result || result.cancelled) throw new DOMException("Tournament eve interrupted", "AbortError");
   state.flags._last_night = progress.choice;
@@ -927,6 +935,10 @@ let livePhase = "";
 /** 会場の会話の共通の指定（舞台の背景＋中継の枠）。場面の名前を渡すと、以後の会話の帯にも残る。 */
 function venue(scene = null, extra = {}) {
   if (scene) livePhase = scene;
+  // 最終票は演出より先に確定する。集計を待つ会話で結果を先に見せない。
+  if (state.tournament?.voteAttempt?.result && livePhase !== "結果発表") {
+    return { bg: STAGE, live: { event: "SMOKE CROWN CUP", phase: livePhase }, ...extra };
+  }
   return { bg: STAGE, live: { event: "SMOKE CROWN CUP", phase: livePhase, standings: ch1LiveStandings(state.tournament) }, ...extra };
 }
 /** 合間のアイキャッチ。いまの順位（票が出ている時だけ）を一行添える。 */
@@ -1016,6 +1028,10 @@ async function tournamentDay({ retry = false } = {}) {
     await playLive({ dialogue_id: "ch1_tournament_rule_recap", lines: [
       { speaker: "pakki", face: "excited", text: `本日の規定は全員${format.grams}g！ そのうち${challenge}を2g以上！ ${source}` },
       { speaker: "pakki", face: "excited", text: `提供から${format.minutes}分後、調整のチャンスは一度だけッ！ 最後の一口まで香りを残せるか！？` },
+      ...(state.tournament.voteAttempt?.baseVotes ? [
+        { speaker: "pakki", face: "normal", text: "全員に基礎票が1点！ 一台を出したら、まず準備の票、次に提供の票を発表しますッ！" },
+        { speaker: "pakki", face: "normal", text: "審査員の色つきマスは、まだ使っていない持ち点ですッ！" },
+      ] : []),
       // 桜井式の試合だけ、票の取り方を先に伝える（SKR04・#171 How to Play）。
       ...(isSakuraiVotes(state.tournament.voteAttempt) ? SAKURAI_RULE_LINES : []),
     ] }, venue());
@@ -1148,10 +1164,10 @@ async function tournamentDay({ retry = false } = {}) {
   }
 }
 
-// 桜井式の審査（SKR04）の説明。審査員の見る所は craft/ch1-votes.js の SAKURAI.focus と同じ言葉にする。
+// 桜井式の審査（SKR04）の説明。
 const SAKURAI_RULE_LINES = Object.freeze([
   { speaker: "pakki", face: "excited", text: "今日の票は、毎回その工程だけで勝負ッ！ 出だしでつまずいても、取り返せますよ〜♪" },
-  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千翠会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるッ！" },
+  { speaker: "pakki", face: "excited", text: "提供からは、吸い感と味の好みも効きますよ〜♪ 3人のうち2人を取れば勝ちが見えるッ！" },
   { speaker: "pakki", face: "excited", text: "温度計の桃色の帯は『攻めの帯』ッ！ そこで出せば審査がグッと伸びる！ ただし越えたら味が崩れるッ！" },
 ]);
 
@@ -1314,7 +1330,7 @@ export async function showClear() {
     el("div.end-body", [
       el("div.end-radar", [chapterGrowthChart(state, 300)]),
       el("div.end-notes", [
-        el("p", { text: "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
+        el("p", { text: levelGrowth() ? "章のはじめ → いま。レベルと覚えた技は第2章に引き継ぐ。" : "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
         el("div.next-teaser", [el("small", { text: "NEXT CHAPTER" }), el("b", { text: "第二章『才能の壁』" }), el("span", { text: "ホロウ・クラウン / HAZE: OPEN CLOUD 編" })]),
       ]),
     ]),

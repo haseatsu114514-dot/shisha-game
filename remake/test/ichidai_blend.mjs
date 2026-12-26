@@ -3,21 +3,24 @@ import assert from "node:assert/strict";
 import {
   CARDS, SUITS, COMMON, LEADERS, createMatch, nextRound, heats, moves, preview, act, choose,
 } from "../js/minigames/ichidai-blend.js";
+import { cardFamily, deckFor, SWEET_TRICKS } from "../js/minigames/ichidai-cards.js";
 
 const leaders = Object.keys(LEADERS);
 const move = (index, heat) => ({ index, heat });
 const ids = Object.keys(CARDS);
-assert.equal(ids.length, 20);
-assert.equal(ids.filter(id => CARDS[id].kind === "trick").length, 3);
+assert.equal(ids.length, 22);
+assert.equal(ids.filter(id => CARDS[id].kind === "trick").length, 4);
 for (const c of Object.values(CARDS)) {
   assert(c.name && c.title && SUITS.includes(c.suit));
   assert(c.lo >= 1 && c.lo <= c.hi && c.hi <= 7);
-  assert(Number.isInteger(c.delta) && Math.abs(c.delta) <= 2);
+  if (c.id === "ice_mint") assert.deepEqual([c.lo, c.hi, c.delta, c.leaf], [5, 7, -3, "mint"]);
+  else assert(Number.isInteger(c.delta) && Math.abs(c.delta) <= 2);
   if (c.kind === "blend") assert.equal(CARDS[c.partner].kind, "staff");
 }
 const decks = leaders.map(id => [...COMMON, ...LEADERS[id].extras].sort());
 assert.deepEqual(leaders, ["hajime", "minto", "adam", "naru"]);
-assert.deepEqual(new Set(decks.flat()), new Set(ids));
+assert.deepEqual(SWEET_TRICKS, ["add_coal", "residual_heat"]);
+assert.deepEqual(new Set(leaders.flatMap(id => SWEET_TRICKS.flatMap(t => deckFor(id,t)))), new Set(ids));
 assert.equal(new Set(decks.map(deck => deck.join())).size, 4);
 for (const [i, hero] of leaders.entries()) {
   const p = createMatch({ hero, seed: 100 }).players[0];
@@ -25,6 +28,14 @@ for (const [i, hero] of leaders.entries()) {
   assert.equal(new Set(p.hand).size, 4);
   assert(p.hand.includes(hero));
   assert.deepEqual([...p.hand, ...p.deck].sort(), decks[i]);
+  const g = createMatch({ hero, seed: 100, tricks: ["residual_heat","add_coal"] });
+  for (const [side, player] of g.players.entries()) {
+    const deck = [...player.hand, ...player.deck];
+    assert.equal(deck.length, 20);
+    assert.equal(deck.filter(k => CARDS[k].kind === "trick").length, 3);
+    assert.deepEqual(deck.filter(k => SWEET_TRICKS.includes(k)), [side ? "add_coal" : "residual_heat"]);
+    assert.equal(deck.includes("ice_mint"), player.id === "minto");
+  }
 }
 
 function reject(g, ...actions) {
@@ -86,7 +97,7 @@ function table(heat, hand) {
 {
   const cold = table(7, ["minto", "mint", "samechan", "tsumugi"]);
   assert.deepEqual(heats(cold), [5, 6, 7]);
-  assert.deepEqual(moves(cold), [move(0, 5)]);
+  assert.deepEqual(moves(cold), [move(0, 5), move(3, 5)]);
   reject(cold, move(0, 6), move(0, 4), move(3, 4));
   const hot = table(1, ["sumi", "adam", "double_apple", "ice_hose"]);
   assert.deepEqual(heats(hot), [1, 2, 3]);
@@ -111,6 +122,8 @@ function pair(a, b, heatA, heatB) {
   return result;
 }
 assert.equal(pair("mint", "minto", 3, 3).pair, 2);
+assert.equal(pair("ice_mint", "minto", 6, 3).pair, 2);
+assert.equal(pair("minto", "ice_mint", 5, 5).pair, 2);
 assert.equal(pair("adam", "double_apple", 4, 6).pair, 2);
 assert.equal(pair("naru", "vanilla", 4, 5).pair, 2);
 assert.equal(pair("hajime", "vanilla", 4, 4).pair, 1);
@@ -188,6 +201,7 @@ let games = 0, rounds = 0;
 for (const hero of leaders) for (const foe of leaders) for (const level of [0, 1, 2]) {
   for (let seed = 1; seed <= 10; seed++) {
     const g = createMatch({ hero, foe, level, seed });
+    assert(g.players.every(p => new Set(p.hand.map(cardFamily)).size === 4));
     assert.equal(g.orders.length, 5);
     assert.equal(new Set(g.orders.map(o => o.suit + o.lo)).size, 5);
     assert(g.orders.every((o, i) => !i || (o.suit !== g.orders[i - 1].suit && o.lo !== g.orders[i - 1].lo)));

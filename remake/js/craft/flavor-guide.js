@@ -211,7 +211,7 @@ export function equipmentGuide(item, currentId, pieces, el = defaultElement, cs)
       { label: "提供後の冷え方", value: `×${before.coolFactor.toFixed(2)} → ×${after.coolFactor.toFixed(2)}。小さいほど熱が長持ち` });
   }
   return el("div.equipment-guide", [
-    family ? el("span.equipment-family", { text: family, dataset: { family: item.family } }) : null,
+    family ? el("span.equipment-family", { text: family === "ファンネル" ? "ファンネル（中央に穴が1つ）" : family, dataset: { family: item.family } }) : null,
     el("p", [el("b", { text: item.type === "homeware" ? "家での効果 " : "得意 " }), guide.use]),
     guide.caution ? el("p", [el("b", { text: item.type === "homeware" ? "制作中の効果 " : "注意 " }), guide.caution]) : null,
     comparison ? el("details.flavor-guide-more", [

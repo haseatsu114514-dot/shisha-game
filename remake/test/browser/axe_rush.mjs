@@ -127,12 +127,17 @@ async function checkOpponentTurn(page, rival) {
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
   assert(await field.locator('.bubble').isVisible());
   await assertRearPose(field, rival, 'windup');
-  await page.clock.runFor(480);
+  // 自分の斧の飛行が長くなった分、相手の斧が手を離れてから位置を確認する。
+  await page.clock.runFor(560);
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
   assert.equal(await field.getAttribute('data-phase'), 'flight');
   assert.equal(await field.getAttribute('data-opponent-throws'), '0');
+  // 自分の振りと飛行が計504msから628msに延びた分、相手のリリースも遅くなる。
+  // 飛行開始の検査はそのままに、斧が手を離れたコマを測り、着弾後の時刻は変えない。
+  const releaseDelay = 628 - 504;
+  await page.clock.runFor(releaseDelay);
   await assertRearPose(field, rival, 'throw');
-  await page.clock.runFor(900);
+  await page.clock.runFor(900 - releaseDelay);
   assert.equal(await field.getAttribute('data-opponent-throws'), '1');
   const points = Number(await field.locator('.rival strong').textContent());
   await assertReaction(field, rival, 'opponent', points);
@@ -199,16 +204,16 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
     await press();
     await assertDrawn(grip);
     assert(await reach.isHidden(), 'the open hand closes on the handle in the first frame');
-    await page.clock.runFor(96);
+    await page.clock.runFor(112);
     assert(await grip.isVisible());
     assert(await release.isHidden());
     const top = await handCenter();
-    assert(top.x > left + width * .8 && top.y < ready.y - width * .5, 'the axe goes back over the right shoulder');
-    await page.clock.runFor(48);
+    assert(top.x > left + width * .75 && top.y < ready.y - width * .5, 'the axe goes back over the right shoulder');
+    await page.clock.runFor(32);
     assert(await grip.isVisible());
     assert(await release.isHidden());
     const chop = await handCenter();
-    assert(chop.x < top.x - width * .08 && chop.y > top.y + width * .03, 'the hand swings over and down while gripping the axe');
+    assert(chop.x < top.x - width * .05 && chop.y > top.y + width * .03, 'the hand swings over and down while gripping the axe');
     await page.clock.runFor(32);
     await assertDrawn(release);
     assert(await grip.isHidden());

@@ -3,7 +3,7 @@ import { titleMusic } from './title-music.mjs';
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
 import { createLibrary } from './library.mjs';
-import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, floorPercent, MOODS, START_FLOOR, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
+import { FX_PERFECT, SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, floorPercent, MOODS, START_FLOOR, GRADE_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
 import { TRACKS, SETS, SET_PARTIES, partyForSet, artUrl, OVERVIEWS, validOpening } from './tracks.mjs';
@@ -12,7 +12,7 @@ import { celebrate, drawCelebration, resetCelebration } from './celebration.mjs'
 // View of the DJ set (2026-11-11 renewal, DJS20〜). Three things the screen always answers:
 //   1. いま何をするか — the navi line + the gold arrow on the control to touch (▶ / 横フェーダー / ズレた時の皿).
 //   2. お客さんがどう感じたか — the floor: heat meter with a mood word, the crowd getting brighter and raising hands, voices in speech bubbles.
-//   3. どこまで進んだか — the four step lamps (かける → 入れる → つなぐ → えらぶ).
+//   3. どこまで進んだか — 拍ごとのランプ。読み上げには工程名も残す。
 // Rules and scoring live in model.mjs; nothing here changes them.
 const $ = id => document.getElementById(id);
 // The host (main game) picks the set with ?set=1..3 (?stage= is the old name); default SET 1.
@@ -33,6 +33,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMe
 const sideOf = id => id ? '右' : '左', deckOf = id => id ? 'B' : 'A';
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 const party = partyForSet(setIndex + 1, params.get('party'));
+$('dj-stage').dataset.party = party.id;
 // The club owns its save. In the standalone preview, keep each choice in
 // this history entry when changing parties or reloading the booth.
 const savedOpening = embedded ? params.get('opening')?.split(',') : history.state?.djOpenings?.[party.id];
@@ -116,10 +117,15 @@ const library = createLibrary($('dj-title'), {
   },
 });
 const yoruLines = [
-  ['smile', '今夜はオープンデッキの日。\nはじめくんも、一回やっていきなよ'],
-  ['normal', '頭が近づくと数字が出るから、0で▶。\n押した瞬間に次の曲が走り出すよ'],
-  ['serious', '八小節かけて、ゆっくり。\n真ん中の横のフェーダーで渡すの'],
-  ['normal', '曲の速さは機材が合わせてくれる。\n拍がずれたら、皿を回して寄せればいい'],
+  ['smile', {
+    mirror: 'はじめくん、一曲どう？\n最後はみんなで踊りたいな。',
+    festival: 'ねえ、最後のドロップ。\nここ、全員で跳べたら最高だよね。',
+    rush: '一曲目から飛ばしていいよ。\nほら、もう待ちきれないって。',
+    after: '夜が明けるまで、あと少し。\n最後は静かに、ね。',
+  }[party.id]],
+  ['normal', '４、３、２、１……０で ▶。\n一緒に数えてみよっか。'],
+  ['serious', 'フェーダーは光る枠に沿って。\n８小節あるよ。焦らずにね。'],
+  ['normal', '拍がずれたら、光った方を長押し。\n金の点が真ん中に来たら離してね。'],
 ];
 let yoruIndex = 0;
 function yoruTip(index) {
@@ -185,7 +191,12 @@ export function snapshot() {
     grid: m.grid, best, stuck: !!view.stuck, preview: audio.previewing ? { key: audio.previewing.key, until: audio.previewing.until } : null, pickIndex, fx: { listens: fx.listens, fixes: fx.fixes, nopes: fx.nopes, refusals: fx.refusals, holds: fx.holds, held: !!fx.pending, shakes: fx.shakes, lastShake: fx.lastShake, ticks: fx.tickCount, sfx: sfx.count, lastSfx: sfx.last, afterglow: !!fx.result && !fx.result.shown, counting: !!fx.count, result: !!fx.result?.shown },
     mood: moodOf(m.floor), step: shown.step, navi: message, sub: subMessage, points: shown.points, hint: shown.hint, away: shown.away, arrows: !$('fader-arrows').hidden };
 }
-async function pause() { try { await audio.pause(); status('停止中。▶で再開します。'); } catch (e) { status(`停止処理: ${e.message}`); } }
+async function pause() {
+  shown.sample = null;
+  if (pickIndex != null) shown.ear = undefined;
+  try { await audio.pause(); status('停止中。▶で再開します。'); }
+  catch (e) { status(`停止処理: ${e.message}`); }
+}
 for (const id of [0, 1]) {
   const key = id ? 'b' : 'a';
   const play = $('play-' + key);
@@ -217,7 +228,9 @@ async function startDeck(id) {
   // after an interruption (tab hidden, audio session lost) any ▶ brings back every deck that was playing, in step
   const m = audio.mix, resume = !m.running && m.phase !== 'idle' && m.resumeDecks.length > 0;
   try {
-    const started = await (resume ? player.start() : player.play(id));
+    shown.startingDeck = id;
+    shown.starting = resume ? player.start() : player.play(id);
+    const started = await shown.starting;
     if (player !== audio || disposed) return;
     retryDeck = null;
     if (started) { if (document.hidden || rotated.matches) { await pause(); return; } status(resume ? '再開' : `${key.toUpperCase()} ON AIR`); }
@@ -277,13 +290,15 @@ function say(kind, { big = false, text = null, slot = null } = {}) {
 /** A step of the heat meter with its reason, next to the meter. */
 function bump(delta, label) {
   if (!delta) return;
-  const el = $('heat-delta'); el.textContent = `${delta > 0 ? '+' : '−'}${Math.abs(Math.round(delta * 100))}　${label}`;
+  const el = $('heat-delta');
+  const amount = (delta > 0 ? '+' : '−') + Math.abs(Math.round(delta * 100));
+  put('heat-amount', amount); put('heat-reason', '　' + label);
   el.className = `heat-delta ${delta > 0 ? 'up' : 'down'}`; void el.offsetWidth; el.classList.add('show');
 }
 function showMood(m) {
   const mood = moodOf(m.floor);
   if (mood === moodShown) return;
-  $('floor').dataset.mood = String(mood); const word = $('mood'); word.textContent = MOODS[mood]; word.classList.remove('pop'); void word.offsetWidth; word.classList.add('pop');
+  $('floor').dataset.mood = String(mood); put('mood', MOODS[mood]);
   if (moodShown != null && m.running) { if (mood === 4 && mood > moodShown) say('peak', { big: true, slot: 1 }); else if (mood <= 1 && mood < moodShown) say('cold'); }
   moodShown = mood;
 }
@@ -300,10 +315,17 @@ const FEEL_OF = {
   coastLight:'海辺のプラック', highWire:'駆け上がるリード', prismRush:'重いドロップ',
   skyTrance:'空に広がるトランス', keepMovin:'軽快なダンスビート',
 };
+function showPickDetails(open) {
+  $('pick-info').hidden = !open;
+  $('pick-more').setAttribute('aria-expanded', String(open));
+  put('pick-more', open ? '閉じる' : '詳細');
+}
+$('pick-more').addEventListener('click', () => showPickDetails($('pick-info').hidden));
 function renderPick(select) {
   const m = audio.mix, current = m.decks[m.master].track;
+  showPickDetails(false);
   $('pick').dataset.side = select.deck === 0 ? 'a' : 'b';
-  $('request').innerHTML = `<small>お客さんの声</small>「${REQUESTS[select.request]}」`;
+  $('request').innerHTML = `<span class="sr">お客さんの声</span>「${REQUESTS[select.request]}」`;
   put('pick-current', TRACKS[current].title);
   const slot = m.played.length;
   put('pick-party', `${party.genres.join(' / ')}　${slot + 1}曲目の狙い　勢い ${party.arc[m.count][slot]}`);
@@ -319,14 +341,31 @@ function renderPick(select) {
       <span class="pick-genre">${t.genre} · 勢い${t.energy}</span>
       <span class="pick-fit">選曲 ${fit.points} / 30</span><span class="pick-sound${harmonic ? '' : ' clash'}">${harmonic ? FEEL_OF[key] : 'キー不一致 −4点'}</span>
       <span class="pick-perk">${crowd ? 'リクエスト' : 'チャレンジ'}</span>
-      <strong>${crowd ? '今すぐ FLOOR +' + PICK_FLOOR * 100 : 'PERFECT で ＋' + PERFECT_BONUS + '点'}</strong>`;
+      <strong>${crowd ? '' : 'PERFECT で ＋' + PERFECT_BONUS + '点'}</strong>`;
     button.addEventListener('click', () => listen(index));
     return button;
   }));
-  pickIndex = null; shown.ear = undefined;
+  pickIndex = null; shown.ear = undefined; shown.pickHeat = null;
   $('pick-go').disabled = true;
-  put('pick-hint', audio.muted || !audio.volume ? '曲を選んで決定（消音中）' : 'ジャケットを押して聴き比べよう');
+  put('pick-hint', audio.muted || !audio.volume ? '選曲する（消音中）' : 'タップで試聴');
   $('pick').hidden = false; shownSelect = select;
+}
+// The hatched part is a preview only. Never change the set before confirmation.
+function showPickHeat(m) {
+  const preview = $('floor-preview');
+  const start = floorPercent(m.floor);
+  const active = !$('pick').hidden && pickIndex === m.select?.floorIndex && start < 100;
+  if (preview.hidden === active) preview.hidden = !active;
+  if ($('pick').hidden) return;
+  const end = floorPercent(Math.min(1, m.floor + PICK_FLOOR));
+  if (shown.pickHeat === start && shown.pickEnd === end) return;
+  shown.pickHeat = start; shown.pickEnd = end;
+  const label = $('pick-cards').children[m.select.floorIndex].querySelector('strong');
+  const gain = Math.min(PICK_FLOOR * 100, 100 - start);
+  label.textContent = gain ? 'FLOOR +' + gain : 'FLOOR MAX';
+  preview.style.left = start + '%';
+  preview.style.width = (end - start) + '%';
+  preview.classList.toggle('over', end >= 80);
 }
 async function listen(index) {
   const select = audio.mix.select, key = select?.options[index]; if (!key) return;
@@ -335,7 +374,9 @@ async function listen(index) {
   const title = TRACKS[key].title;
   if (audio.muted || !audio.volume) { put('pick-hint', '選択中　' + title); return; }
   put('pick-hint', '試聴中　' + title);
+  const request = shown.sample = {};
   const started = await audio.preview(key).catch(() => false);
+  if (shown.sample !== request) return; // A new audition or a pause cancelled this load.
   if (!started && audio.mix.select === select && index === pickIndex && !audio.previewing) put('pick-hint', '試聴できません。選曲はできます');
 }
 $('pick-go').addEventListener('click', () => { if (pickIndex != null) commitPick(pickIndex); });
@@ -344,9 +385,9 @@ function commitPick(index) {
   pickIndex = null; $('pick').hidden = true; shownSelect = null; showDecks();
   const crowd = picked.route === 'floor', label = crowd ? 'リクエストに応えた！' : `次の入りが PERFECT で＋${PERFECT_BONUS}点`;
   const reaction = guestLine(picked.route);
-  toast(`<span class="medal">${crowd ? '♪' : '★'}</span><span><span class="toast-label">${label}</span><span class="toast-parts">「${reaction}」</span></span>`, 1700);
+  toast(`<span class="medal">${crowd ? '♪' : '★'}</span><span><span class="toast-label sr">${label}</span>「${reaction}」</span>`, 1700);
   if (crowd && !reduced.matches) celebrate('GOOD');
-  say(picked.route, { text: reaction }); sfx.play('pick', { route: picked.route }); buzz(crowd ? FEEL.buzz.GOOD : null);
+  sfx.play('pick', { route: picked.route }); buzz(crowd ? FEEL.buzz.GOOD : null);
   bump(audio.mix.floor - before, '待ってた曲！');
   status(TRACKS[picked.key].title + '　' + label);
 }
@@ -395,11 +436,50 @@ function resetSet() {
 }
 $('title-start').addEventListener('click', () => showTitle(false));
 $('title-tutorial').addEventListener('click', () => { showTitle(false); djTutorial.open(); });
-$('restart').addEventListener('click', () => { resetSet(); showTitle(true); $('title-start').focus({ preventScroll: true }); });
+const stopDialog = $('stop-set');
+function leaveSet(toTitle) {
+  if (toTitle) {
+    resetSet(); showTitle(true); $('title-start').focus({ preventScroll: true });
+  } else {
+    music.stop(); void audio.pause().catch(() => {}); tell({ type: 'dj-exit' });
+  }
+}
+function askToLeave(toTitle) {
+  const m = audio.mix;
+  // The first press counts as a start even while the two decks are decoding.
+  const openingDeck = m.phase === 'idle' && audio.busy ? shown.startingDeck : null;
+  if (m.phase === 'done' || (m.phase === 'idle' && openingDeck == null)) return leaveSet(toTitle);
+  const shouldResume = m.running || openingDeck != null;
+  void pause();
+  put('confirm-stop', toTitle ? 'タイトルへ' : '終了する');
+  $('confirm-stop').onclick = () => { stopDialog.close(); leaveSet(toTitle); };
+  const resume = async () => {
+    stopDialog.close();
+    if (!shouldResume) return;
+    // Cancelling a load freezes the clock before the decoder releases the deck.
+    if (audio.busy) await shown.starting?.catch(() => {});
+    const deck = openingDeck ?? m.resumeDecks[0];
+    if (deck != null && audio.mix === m && !stopDialog.open && !document.hidden && !disposed) {
+      void startDeck(deck);
+    }
+  };
+  stopDialog.oncancel = event => { event.preventDefault(); resume(); };
+  $('continue-set').onclick = resume;
+  stopDialog.showModal();
+}
+$('restart').addEventListener('click', () => askToLeave(true));
 for (const id of ['exit', 'title-exit']) {
   $(id).hidden = !embedded;
-  if (embedded) $(id).addEventListener('click', async () => { music.stop(); await audio.pause().catch(() => {}); tell({ type: 'dj-exit' }); });
+  if (embedded) $(id).addEventListener('click', () => askToLeave(false));
 }
+// Half-size steps let the range follow the first beat. Keep keyboard travel unchanged.
+$('crossfader').addEventListener('keydown', e => {
+  const direction = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1 }[e.key];
+  if (!direction) return;
+  e.preventDefault();
+  e.currentTarget.stepUp(direction * 2);
+  e.currentTarget.dispatchEvent(new Event('input', { bubbles:true }));
+});
 $('crossfader').addEventListener('input', e => {
   if (audio.mix.scratch) e.target.value = String(audio.mix.mix);
   else audio.setMix(e.target.value);
@@ -860,7 +940,8 @@ function drawFloor(beat, floor, running, held = false) {
   shown.floorKey = idle;
   if (canvas.width !== W) { canvas.width = W; canvas.height = H; }
   const c = canvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
-  drawCelebration(c, W, H, beat, floor, still, held, audio.mix.fader?.combo || 0, flash);
+  const m = audio.mix;
+  drawCelebration(c, W, H, beat, floor, still, held, m.fader?.combo || 0, flash, party.id, shown.inGuide ? m.mix : null);
   flash = flash > .02 ? flash * .86 : 0;
   // notes rising from the crowd while the fader rides the line
   if (!reduced.matches) {
@@ -885,10 +966,12 @@ function faderGuide(m, away) {
   const mixing = m.phase === 'mix' && view.guide != null && m.fader;
   band.hidden = !mixing;
   let hint = '', target = null, ok = false;
+  shown.inGuide = false;
   if (mixing) {
     const g = m.cue.to === 1 ? view.guide : 1 - view.guide, side = followHint(m, view.guide);
     setStyle(band, 'transform', `translateX(${(x0 + (g - m.set.band) * track).toFixed(1)}px)`); setStyle(band, 'width', `${Math.round(m.set.band * 2 * track)}px`); // moved with transform: no layout
-    band.classList.toggle('in', !!m.fader.touched && Math.abs(toward(m) - view.guide) <= m.set.band);
+    shown.inGuide = !!m.fader.touched && Math.abs(toward(m) - view.guide) <= m.set.band;
+    band.classList.toggle('in', shown.inGuide);
     if (view.follow) {
       band.classList.remove('hit', 'miss'); void band.offsetWidth; band.classList.add(view.follow.hit ? 'hit' : 'miss');
       if (view.follow.hit && view.follow.combo >= 4) { note(); if (view.follow.combo >= 16) note(); }
@@ -914,6 +997,7 @@ function faderGuide(m, away) {
   }
   const label = $('fader-hint'); if (label.textContent !== hint) label.textContent = hint; label.classList.toggle('ok', ok);
   $('xfade').classList.toggle('go', !!mixing || away);
+  label.classList.toggle('sr', ok || away || (mixing && (!m.fader.touched || shown.correcting)));
   // DJF04: the counter pops on every beat that lands, grows at 8 / 16 / 24, and a broken run of 4 or more falls away instead of just vanishing
   const counter = $('combo'), perf = performance.now();
   if (fx.brokenUntil && perf > fx.brokenUntil) { fx.brokenUntil = 0; counter.classList.remove('broken'); if (comboShown <= 1) counter.textContent = ''; }
@@ -933,12 +1017,12 @@ function faderGuide(m, away) {
 }
 function toast(html, ms = 2600) { $('toast').innerHTML = html; toastUntil = performance.now() + ms; }
 const RANK_LABEL = { S: 'かんぺきなつなぎ！', A: 'いいつなぎ！', B: 'まずまずのつなぎ', C: 'つなぎが荒れた…' };
-function showTransition(t, last = false) {
+function showTransition(t, heat) {
   // DJF05: the moment the track changes over. The medal is stamped on, the room answers by rank (the last one is answered by the set's own finish)
-  if (!last) { impact(t.rank, beatAt(audio.mix.decks[audio.mix.master], audio.now)); buzz(FEEL.buzz[t.rank]); sfx.play('transition', { rank: t.rank }); }
-  if (!last) toast(`<span class="medal stamp r-${t.rank}">${t.rank}</span><span><span class="toast-label">${RANK_LABEL[t.rank]}</span><span class="toast-parts">ビート <b>${t.parts[0]}</b>・入り <b>${t.parts[1]}</b>・フェーダー <b>${t.parts[2]}</b><span class="best">（最大 ${t.combo} コンボ）</span></span></span>`);
-  if (!last) say(t.rank, { big: t.rank === 'S' });
-  bump(RANK_FLOOR[t.rank], RANK_LABEL[t.rank].replace(/[！…]/g, ''));
+  impact(t.rank, beatAt(audio.mix.decks[audio.mix.master], audio.now)); buzz(FEEL.buzz[t.rank]); sfx.play('transition', { rank: t.rank });
+  toast(`<span class="medal stamp r-${t.rank}">${t.rank}</span><span><span class="toast-label sr">${RANK_LABEL[t.rank]}</span><span class="toast-parts sr">ビート <b>${t.parts[0]}</b>・入り <b>${t.parts[1]}</b>・フェーダー <b>${t.parts[2]}</b><span class="best">（最大 ${t.combo} コンボ）</span></span></span>`);
+  say(t.rank, { big: t.rank === 'S' });
+  if (Math.round(heat * 100)) bump(heat, RANK_LABEL[t.rank].replace(/[！…]/g, ''));
 }
 // Technique and crowd heat use different timing bands. Explain the biggest
 // source of lost heat before giving unrelated selection or rank advice.
@@ -991,6 +1075,7 @@ function finishSet(r) {
   tell({ type: 'dj-result', set: setIndex + 1, rank: r.rank, total: r.total, floor: r.floor });
   fx.result = { r, previous, at: perf, until: perf + Math.max(0, reduced.matches ? FEEL.afterglow.reducedMs : FEEL.afterglow.ms), shown: false };
   impact('finish', beatAt(audio.mix.decks[audio.mix.master], audio.now)); buzz(FEEL.buzz.finish); sfx.play('finish', { rank: r.rank });
+  $('heat-delta').classList.remove('show');
   $('voices').replaceChildren(); dropText('finish', 'SET COMPLETE!'); // the banner has the floor to itself (the cheer is the sound)
 }
 function faderStrip(t) {
@@ -1004,6 +1089,13 @@ function entryTiming(t) {
   const ms = Math.round(Math.abs(t.errorMs));
   return ms ? `${ms}ms${t.errorMs < 0 ? '早い' : '遅い'}` : 'ぴったり';
 }
+// The club owns unlocks. Never infer a new one from score or rank alone.
+if (embedded) window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.origin !== location.origin || !fx.result) return;
+  if (event.data?.type !== 'dj-unlocked' || event.data.set !== setIndex + 2 || !SETS[setIndex + 1]) return;
+  fx.result.unlocked = `SET ${event.data.set}　${SETS[setIndex + 1].party.name} 解放`;
+  if (fx.result.shown) put('record-highlight', fx.result.unlocked);
+});
 function showResult() {
   const state = fx.result, r = state.r; state.shown = true; $('drop').className = 'drop'; $('drop').textContent = '';
   const rows = r.transitions.map(t => {
@@ -1018,26 +1110,42 @@ function showResult() {
   const mood = MOODS[moodOf(r.floor / 100)];
   const feedback = floorAdvice(r, audio.mix.cooling);
   const heatPoints = r.bonus === 0 ? '±0' : r.bonus > 0 ? '+' + r.bonus : String(r.bonus);
+  const capped = r.base + r.bonus + r.scratchBonus + r.challengeBonus + r.fxBonus > 100;
+  const next = NEXT_RANK[r.rank];
+  const highlight = state.previous != null && r.total > state.previous ? '自己ベスト更新！'
+    : next ? `${next} まであと ${RANK_LINES[next] - r.total}点` : '最高ランク！';
   $('score-result').innerHTML = `<div class="result-card" id="result-card">
     <div class="result-head">
-      <span class="medal wait r-${r.rank}" id="result-medal">${r.rank}</span>
-      <div>
-        <small>${party.name} / ${r.set}</small>
-        <div class="result-total"><b id="result-num">0</b>点</div>
-        <div class="result-mood">フロアの熱 ${floorPercent(START_FLOOR)} → ${r.floor}　${mood}</div>
+      <div class="result-record">
+        <img src="${flyerUrl(party)}" alt="${party.name}">
+        <div class="vinyl"><span class="medal wait r-${r.rank}" id="result-medal">${r.rank}</span></div>
       </div>
+      <div class="result-total"><b id="result-num">0</b>点${capped ? '<small>上限100点</small>' : ''}</div>
+      <strong class="record-highlight" id="record-highlight">${state.unlocked || highlight}</strong>
     </div>
-    <div class="result-goal" id="result-goal">${goalLine(r, state.previous)}</div>
-    <div class="result-breakdown">操作 ${r.tech}/${audio.mix.set.techMax}　選曲 ${r.selection}/30　FX +${r.fxBonus}　熱 ${heatPoints}点</div>
-    <div class="result-extras">${r.scratchBonus ? `<span class="scratch-earned">スクラッチ +${r.scratchBonus}点</span>` : ''}${r.challengeBonus ? `<span class="challenge-earned">挑戦 +${r.challengeBonus}点</span>` : ''}</div>
-    <ol class="result-mixes" aria-label="つなぎの評価">${rows}</ol>
-    <p class="advice">${feedback ? `<strong>${feedback.reason}</strong>${feedback.tip}` : advice(r)}</p>
+    <div id="result-info" role="region" tabindex="0" aria-label="プレイ詳細" hidden>
+      <div class="result-mood">フロアの熱 ${floorPercent(START_FLOOR)} → ${r.floor}　${mood}</div>
+      <div class="result-goal" id="result-goal">${goalLine(r, state.previous)}</div>
+      <div class="result-breakdown">操作 ${r.tech}/${audio.mix.set.techMax}　選曲 ${r.selection}/30　FX +${r.fxBonus}　熱 ${heatPoints}点</div>
+      <div class="result-extras">${r.scratchBonus ? `<span class="scratch-earned">スクラッチ +${r.scratchBonus}点</span>` : ''}${r.challengeBonus ? `<span class="challenge-earned">挑戦 +${r.challengeBonus}点</span>` : ''}</div>
+      <ol class="result-mixes" aria-label="つなぎの評価">${rows}</ol>
+      <p class="advice">${feedback ? `<strong>${feedback.reason}</strong>${feedback.tip}` : advice(r)}</p>
+    </div>
+    <button id="result-more" type="button" aria-expanded="false" aria-controls="result-info">プレイ詳細</button>
     <div class="result-actions">
       <button id="result-title" type="button">タイトルへ</button>
       <button id="again" type="button">もう一度</button>
       ${embedded ? '<button id="leave" type="button">店へ戻る</button>' : ''}
     </div>
   </div>`;
+  const more = $('result-more'), info = $('result-info');
+  more.addEventListener('click', () => {
+    if (fx.count) settleResult();
+    info.hidden = !info.hidden;
+    more.setAttribute('aria-expanded', String(!info.hidden));
+    more.textContent = info.hidden ? 'プレイ詳細' : '閉じる';
+    if (!info.hidden) info.scrollTop = 0;
+  });
   $('result-title').addEventListener('click', () => $('restart').click());
   // DJF08: 「もう一度」 puts the first track straight back on (no how-to board, no extra ▶)
   $('again').addEventListener('click', () => { resetSet(); startDeck(0); });
@@ -1075,12 +1183,12 @@ function countTicks(m, now, head) {
     if (at - now < .1 && at - now > -.03 && !fx.ticks.has(key)) { fx.ticks.add(key); if (sfx.play('tick', { at, last: k === 1 })) fx.tickCount++; }
   }
 }
-/** What to do now: step lamp (1 かける / 2 入れる / 3 つなぐ / 4 えらぶ), the two navi lines and the controls the gold arrows point at. */
+/** 現在の工程、短い合図、読み上げの補足、金の矢印の行き先。 */
 function navi(m, grid, away) {
   const cue = m.cue, out = { step: 0, main: '', sub: '', warn: false, points: [], count: '', untilHead: null };
   if (m.phase === 'done') return { ...out, step: 5, main: 'セット終了！ おつかれさま', sub: '最後の曲が流れている' };
   if (!m.running) {
-    if (m.phase === 'idle') return { ...out, step: 1, main: '左の ▶ を押して、1曲目をかけよう', sub: `${party.name}　${party.genres.join(' / ')}`, points: ['play-a'] };
+    if (m.phase === 'idle') return { ...out, step: 1, main: '左の ▶ を押してスタート', sub: `${party.name}　${party.genres.join(' / ')}`, points: ['play-a'] };
     const live = m.resumeDecks.length ? m.resumeDecks : [m.master];
     return { ...out, step: m.phase === 'mix' ? 3 : m.phase === 'select' ? 4 : 2, main: `一時停止中。${sideOf(live[0])}の ▶ で続きから`, sub: '止まったところから、流れていた曲がそのまま戻る', points: [`play-${live[0] ? 'b' : 'a'}`] };
   }
@@ -1103,7 +1211,7 @@ function navi(m, grid, away) {
     // #2456 §4-2: the grace is over but the incoming track still cannot be heard. The outgoing one keeps playing until the fader is half way.
     if (view.stuck) return { ...out, step: 3, warn: true, main: `${deckOf(to)} に移れていない！ ${sideOf(to)}へ動かそう`, sub: '真ん中を越えれば乗り換わる。曲は止まらない', points: ['fader'] };
     if (view.progress >= 1) return { ...out, step: 3, main: `最後まで${sideOf(to)}へ動かしきろう`, sub: `フェーダーが${sideOf(to)}の端に着くと、${deckOf(to)} に乗り換わる`, points: ['fader'] };
-    return { ...out, step: 3, main: `横フェーダーを${sideOf(to)}へ。光る枠を追おう`, sub: `MIX  ${bar} / 8 小節　${deckOf(cue.from)} → ${deckOf(to)}　拍に合わせてゆっくり`, points: ['fader'] };
+    return { ...out, step: 3, main: `横フェーダーを${sideOf(to)}へ。枠を追おう`, sub: `MIX  ${bar} / 8 小節　${deckOf(cue.from)} → ${deckOf(to)}　拍に合わせてゆっくり`, points: ['fader'] };
   }
   // cue: waiting for the phrase head, then ▶ on the incoming deck
   const to = cue.to, key = to ? 'b' : 'a', late = grid.beat - cue.start;
@@ -1113,8 +1221,8 @@ function navi(m, grid, away) {
   if (untilHead <= 0) return { ...out, step: 2, untilHead: 0, count: '0', main: `いま！ ${sideOf(to)}の ▶`, sub: '拍を聴いて押そう。ズレたら皿で直せる', points: [`play-${key}`] };
   if (untilHead <= 4) return { ...out, step: 2, untilHead, count, main: `カウント 0 で、${sideOf(to)}の ▶ ！`, sub: challenge ? `★ ０に合わせて PERFECT なら＋${PERFECT_BONUS}点` : '金の旗と線が重なる瞬間に押そう', points: [`play-${key}`] };
   if (fx.refused && performance.now() < fx.refused.until) return { ...out, step: 2, untilHead, warn: true, main: fx.refused.early ? `まだ早い！ カウントが出たら${sideOf(to)}の ▶` : '遅かった！ 次のカウントで ▶', sub: `あと ${bars} 小節。カウントの 0 を狙おう`, points: [] };
-  if (late > 0) return { ...out, step: 2, untilHead, main: '入りを逃した。次の頭を待とう', sub: `あと ${bars} 小節。カウントが出たら、0 で${sideOf(to)}の ▶`, points: [] };
-  return { ...out, step: 2, untilHead, main: `次は${sideOf(to)}の ▶。カウントが出るまで待とう`, sub: `入りまで あと ${bars} 小節。金の旗が金の線に重なる瞬間が入り`, points: [] };
+  if (late > 0) return { ...out, step: 2, untilHead, main: `入りを逃した。あと ${bars} 小節`, sub: `あと ${bars} 小節。カウントが出たら、0 で${sideOf(to)}の ▶`, points: [] };
+  return { ...out, step: 2, untilHead, main: `次は${sideOf(to)}の ▶　あと ${bars} 小節`, sub: `入りまで あと ${bars} 小節。金の旗が金の線に重なる瞬間が入り`, points: [] };
 }
 // Give a single instruction. A correction wins over any optional flourish, and
 // the entry countdown always has the floor to itself.
@@ -1142,7 +1250,12 @@ function actionCue(m, grid, now, n) {
   const name = pad.pad === 'echo' ? 'ECHO　エコー' : 'FLANGER　フランジャー';
   if (pad.kind === 'ready') return { ...pad, label: name, text: '光ったらタップ' };
   if (pad.kind === 'press') return { ...pad, label: name, text: 'タップでON！' };
-  if (pad.kind === 'release') return { ...pad, label: name, text: '今、再タップ！' };
+  if (pad.kind === 'release') {
+    // GOOD is already accepted. Let the visible 0 target the PERFECT band.
+    const left = Math.round(grid.beat / 4) * 4 - grid.beat;
+    if (left > FX_PERFECT) return { ...pad, kind:'hold', label:name, text:'０で再タップ！', beats:1, progress:1 - left / 4 };
+    return { ...pad, label: name, text: '今、再タップ！' };
+  }
   return { ...pad, label: name, text: '０で再タップ！' };
 }
 function showAction(action, n) {
@@ -1161,7 +1274,15 @@ function showAction(action, n) {
   if (!action) return;
   put('action-beats', kind === 'release' ? '0' : action.beats <= 4 ? String(action.beats) : '');
   if (action.progress != null) setVar($('action'), '--fill', action.progress.toFixed(3));
-  put('action-type', action.label);
+  if ($('action-type').textContent !== action.label) {
+    const title = $('action-type');
+    if (action.pad) {
+      const reading = document.createElement('span');
+      reading.className = 'sr';
+      reading.textContent = action.label.slice(action.pad.length);
+      title.replaceChildren(action.pad.toUpperCase(), reading);
+    } else title.textContent = action.label;
+  }
   put('action-text', action.text);
   if (action.pad) {
     n.count = ''; n.untilHead = null;
@@ -1174,7 +1295,6 @@ function showAction(action, n) {
     n.points = ['fx-' + action.pad];
   }
 }
-const JUDGE_SUB = { PERFECT: 'ぴったり！', GOOD: 'いい入り！', OK: 'まずまず', EARLY: '早すぎた…', LATE: '遅れた…' };
 /** The incoming track is in: the room answers the entry. On PERFECT / GOOD the floor is held for a moment and then lets go with DROP!
  *  (flash, the room jumps); OK is a small pulse, EARLY / LATE a stumble. */
 function land(grade, m, now) {
@@ -1186,11 +1306,51 @@ function land(grade, m, now) {
   sfx.play('entry', { grade }); impact(grade, beatAt(m.decks[m.master], now));
   say(grade, { big: grade === 'PERFECT' });
 }
+// A single row above the waves. Once the player starts moving, each lamp
+// follows the actual fader judgement. Reuse the lamps for the scratch timer.
+function showPhrase(m, n) {
+  const row = $('phrase');
+  const mixing = m.phase === 'mix' && view.progress < 1 && (m.fader.touched || shown.correcting);
+  const scratch = m.phase === 'scratch';
+  const fxCue = m.phase === 'cue' && !!shown.action && !n.warn;
+  const visible = m.running && retryDeck === null && (mixing || scratch || fxCue);
+  if (row.hidden === visible) row.hidden = !visible;
+  if (!visible) return;
+  const mode = scratch ? 'scratch' : mixing ? 'mix' : 'cue';
+  const trace = m.fader?.trace;
+  const position = scratch ? Math.ceil(scratchRemaining(m, audio.now)) :
+    mixing ? trace.length : Math.max(0, Math.ceil(m.cue.start - beatAt(m.decks[m.master], audio.now)));
+  // A missed entry rolls forward; do not accumulate lamps for earlier attempts.
+  const size = scratch ? SCRATCH_BEATS : mixing ? PHRASE :
+    m.cue.missed ? m.grid : Math.ceil((m.cue.start - m.cue.opened) / 4) * 4;
+  const key = `${mode}:${m.master}:${size}:${position}`;
+  if (key === shown.phrase) return;
+  shown.phrase = key;
+  const strip = row.children[1];
+  if (strip.childElementCount !== size) strip.innerHTML = '<i></i>'.repeat(size);
+  row.dataset.mode = mode;
+  row.firstElementChild.textContent = scratch ? '↔' : 'A';
+  row.lastElementChild.textContent = scratch ? position : 'B';
+  strip.classList.toggle('reverse', !scratch && m.master === 1);
+  for (let i = 0; i < size; i++) {
+    const state = mixing ? (trace[i] ?? (i === position ? 'next' : '')) :
+      scratch ? (i < position ? 'lit' : '') : (i < size - position ? 'lit' : '');
+    if (strip.children[i].className !== state) strip.children[i].className = state;
+  }
+}
 function showNavi(n, m) {
+  showPhrase(m, n);
   if (n.main !== message) { $('coaching').textContent = n.main; message = n.main; }
   if (n.sub !== subMessage) { $('coach-sub').textContent = n.sub; subMessage = n.sub; }
   $('coaching').classList.toggle('warn', n.warn);
-  if (n.step !== shown.step) for (const li of $('steps').children) { const s = Number(li.dataset.step); li.classList.toggle('now', s === n.step); li.classList.toggle('done', s < n.step || (s === 1 && m.phase !== 'idle')); }
+  if (n.step !== shown.step) {
+    $('set-gear').hidden = m.phase !== 'idle';
+    for (const li of $('steps').children) {
+      const active = Number(li.dataset.step) === n.step;
+      li.classList.toggle('now', active);
+      if (active) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    }
+  }
   const points = n.points.join(' ');
   if (points !== shown.pointsKey) {
     for (const key of ['a', 'b']) {
@@ -1213,15 +1373,21 @@ function render() {
   shown.correcting = correcting;
   if (fx.pending && performance.now() >= fx.holdUntil) release(fx.pending, beatAt(m.decks[m.master], now)); // the held picture lets go
   showScratch(m.running ? m.scratch : null);
-  if (view.transition) { showTransition(view.transition, !!view.finished); missStreak = 0; comboSaid = 0; clashSaid = false; }
+  if (view.transition) {
+    if (!view.finished) showTransition(view.transition, view.transitionHeat);
+    missStreak = 0; comboSaid = 0; clashSaid = false;
+  }
   if (view.finished) finishSet(view.finished);
   if (fx.result && !fx.result.shown && performance.now() >= fx.result.until) showResult();
   countUp(performance.now());
   if (view.slipped) { say('slip'); sfx.play('slip'); buzz(FEEL.buzz.slip); shake('stumble'); }
   if (view.rolled) say('skip'); // the entry line went by without a ▶: the next one is 4 bars on
   showDecks();
-  if (m.phase === 'select' && m.running && m.select && shownSelect !== m.select) renderPick(m.select);
-  if ((m.phase !== 'select' || !m.running) && !$('pick').hidden) { $('pick').hidden = true; shownSelect = null; }
+  // Pausing stops the sample, but the same pair, details and selection survive.
+  const picking = m.phase === 'select' && m.running && !!m.select;
+  if (picking && shownSelect !== m.select) renderPick(m.select);
+  if ($('pick').hidden === picking) $('pick').hidden = !picking;
+  showPickHeat(m);
   const blocked = !$('pick').hidden || !!fx.result?.shown;
   if (!djTutorial.showing && blocked !== shown.blocked) {
     document.querySelector('.console').inert = blocked;
@@ -1245,7 +1411,7 @@ function render() {
       const grade = shownPlay.grade;
       judgeUntil = performance.now() + 1800;
       $('judge').textContent = grade; $('judge').dataset.grade = grade; $('judge').classList.remove('pop'); void $('judge').offsetWidth; $('judge').classList.add('pop');
-      $('judge-sub').textContent = JUDGE_SUB[grade];
+      $('judge-sub').textContent = '';
       pressBurst(shownPlay.id, grade); buzz(FEEL.buzz[grade]);
       bump(GRADE_FLOOR[grade], { PERFECT: 'ぴったり入った', GOOD: 'いい入り', EARLY: '入りが早かった', LATE: '入りが遅れた' }[grade] || '');
       land(grade, m, now);

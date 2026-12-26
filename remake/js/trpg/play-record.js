@@ -1,3 +1,4 @@
+import { rerollChange } from "./feedback.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { displayName, GMPC_TITLE, isTrpgReading, trpgLineKind, trpgRoleName } from "./presentation.js";
 import { PLAYER_SEAT, sheetsOf } from "./session.js";
@@ -40,8 +41,7 @@ export function buildTrpgPlayRecord(table, result, memory, state, play, characte
 
   const ending = table.endings[result.ending];
   const scripts = new Map(table.dialogues.map(block => [block.dialogue_id, block.lines]));
-  const lines = [...companions.map(option => option.aside), ending.dialogue, table.debrief?.[result.variant], table.epilogue,
-    ...companions.map(option => option.after)]
+  const dialogueLines = (...blocks) => blocks
     .flatMap(block => typeof block === "string" ? scripts.get(block) || [] : block || [])
     .map(frame => {
       const speaker = frame.speaker === "samechan" && frame.voice === "korochan" ? "コロちゃん" : name(frame.speaker);
@@ -50,6 +50,8 @@ export function buildTrpgPlayRecord(table, result, memory, state, play, characte
       if (who && !isTrpgReading(who)) return [who + " · " + GMPC_TITLE + " " + name(frame.speaker), text(frame.text)];
       return [[speaker, role].filter(Boolean).join(" · "), text(frame.text)];
     });
+  const lines = dialogueLines(...companions.map(option => option.aside), ending.dialogue,
+    table.debrief?.[result.variant], table.epilogue, ...companions.map(option => option.after));
   const choices = [], stages = [];
   function addChoice(label, choice) {
     if (choice) choices.push(label + "：" + text(choice));
@@ -58,12 +60,16 @@ export function buildTrpgPlayRecord(table, result, memory, state, play, characte
   const grade = { success: "うまくいった", mixed: "ひと手間かかる", trouble: "思わぬ出来事" };
   function rollNote(roll, title, approach) {
     return [title, text(approach), roll.dice.join(" ＋ ") + " ＋ 補正" + roll.bonus + " ＝ " + roll.total,
-      grade[roll.grade], roll.rerolled && "振り直し", roll.helper && name(roll.helper) + "の助力"].filter(Boolean).join(" · ");
+      grade[roll.grade], roll.rerolled && ("振り直し " + rerollChange(roll)).trim(), roll.helper && name(roll.helper) + "の助力"].filter(Boolean).join(" · ");
   }
   const checks = [...(result.checks || [])];
   if (result.search) checks.splice(1, 0, { ...result.search, kind: "search" });
-  const rolls = checks.map(check => rollNote(check, check.kind === "search" ? "じっくり調べる" : table.checks[check.kind]?.title,
-    table.checks[check.kind]?.approaches?.find(approach => approach.id === check.approach)?.label));
+  const rolls = checks.map(check => {
+    const rule = table.checks[check.kind];
+    const approach = rule?.approaches?.find(option => option.id === check.approach)?.label;
+    const action = check.setupBonus ? approach + "（段取り＋" + check.setupBonus + "）" : approach;
+    return rollNote(check, check.kind === "search" ? "じっくり調べる" : rule?.title, action);
+  });
 
   // A scene stores an index range into choices and, when present, one settled roll.
   // Within investigation the record does not say when a closer look happened.
@@ -79,6 +85,19 @@ export function buildTrpgPlayRecord(table, result, memory, state, play, characte
   });
   addStage("調査", "search", () => {
     for (const id of result.clues || []) addChoice("調べた場所", table.spots.find(spot => spot.id === id)?.label);
+  });
+  // 幕間は結末と分け、その夜の配役で実際に通った枝だけを文章で残す。
+  const interlude = result.interlude && table.interludes?.find(scene => scene.id === result.interlude.id);
+  if (interlude) addStage("幕間・" + text(interlude.title), null, () => {
+    const addDialogue = id => {
+      for (const [speaker, line] of dialogueLines(id)) choices.push(speaker + "：" + line);
+    };
+    addDialogue(interlude.intro);
+    const choice = interlude.options.find(option => option.id === result.interlude.choice);
+    if (choice) {
+      addChoice("選択", choice.label);
+      addDialogue(choice.dialogue);
+    }
   });
   addStage("見立て", null, () => {
     addChoice("見立て", table.hypotheses.find(hypothesis => hypothesis.id === result.hypothesis)?.label);

@@ -6,8 +6,8 @@ import { modal } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { STORE_LOGOS, storeLogoUrl } from "../core/store-logos.js";
 import {
-  IMAGE_DOWNLOAD_STARTED, X_IMAGE_HINT, buildShareText, canShareImageFile, dataUrlToBlob,
-  exportFilename, loadImage, saveImageBlob, shareImageBlob, shareImageOnX,
+  IMAGE_DOWNLOAD_STARTED, X_IMAGE_HINT, buildShareText, dataUrlToBlob,
+  exportFilename, loadImage, saveImageBlob, shareImageOnX,
 } from "../core/share-image.js";
 import { state } from "../core/state.js";
 import { canvasFontReady } from "../core/vn-fonts.js";
@@ -97,9 +97,13 @@ function makeCard(mix, event) {
   return { canvas, data, ready };
 }
 
+const recipeText = data => data.rows.map(row => `${formatFlavorRowLabel(row)} ${formatFlavorCardGrams(row.grams)}`).join("、");
+
 export async function openFlavorCard({ mix, event = "", milestone = "", prepared } = {}) {
   const { canvas, data, ready } = prepared || makeCard(mix, event);
   const { art, png } = await ready;
+  // 提供時は見本の下に配合の一覧がある。結果から開いたときだけ、画像に配合も読み上げさせる。
+  const alt = [data.day, data.made, !prepared && recipeText(data)].filter(Boolean).join("、");
   // 見本の絵・選んだ型・案内の文・書き出し中のボタンはここに持つ。縦だけの時は横の部品を作らず、
   // 縦のシート（looks/vertical/sheet-mirror.js の formNodes）がこの値を読んで描く（#5702）。
   let src = png, blob = dataUrlToBlob(png), said = "", template = FLAVOR_CARD_TEMPLATES[0].id;
@@ -122,19 +126,13 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
   };
   const filename = () => exportFilename("suien-flavor-card");
   const text = buildShareText({ lead: flavorCardShareLead({ event, milestone }) });
-  const native = typeof File === "function" && canShareImageFile(new File([blob], filename(), { type: blob.type }), { text }).supported;
   const actions = [
-    { id: "save", label: "画像を保存", act: () => { saveImageBlob(blob, filename()); return IMAGE_DOWNLOAD_STARTED; } },
-    native && { id: "share", label: "シェア", act: async () => {
-      const result = await shareImageBlob(blob, { filename: filename(), text });
-      return result.method === "fallback" ? X_IMAGE_HINT
-        : result.method === "cancelled" ? "" : "共有しました";
-    } },
-    { id: "x", label: "Xで共有", act: () => {
+    { id: "save", label: "画像を保存", short: "保存", act: () => { saveImageBlob(blob, filename()); return IMAGE_DOWNLOAD_STARTED; } },
+    { id: "share", label: "シェア", act: () => {
       shareImageOnX(blob, { filename: filename(), text });
       return X_IMAGE_HINT;
     } },
-  ].filter(Boolean);
+  ];
   const run = ({ id, act }) => async () => {
     if (busy) return;
     busy = id;
@@ -153,7 +151,7 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
   // 横の画面の部品。縦の写し（looks/vertical/sheet-mirror.js）は style を写さないので、並びは fc-row の class でも組む。
   const body = () => {
     const row = children => el("div.fc-row", { style: { display: "flex", gap: "8px", marginTop: "10px" } }, children);
-    const preview = el("img.fc-preview", { alt: "フレーバーカードの見本", dataset: { test: "flavor-card-preview" },
+    const preview = el("img.fc-preview", { alt, dataset: { test: "flavor-card-preview" },
       style: { display: "block", width: "100%", height: "auto", borderRadius: "6px" } });
     const status = el("small.fc-status", { role: "status", dataset: { test: "flavor-card-status" } });
     const chips = FLAVOR_CARD_TEMPLATES.map(item => el("button.btn.fc-template", { type: "button", text: item.label,
@@ -176,7 +174,7 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
   };
   // 縦のシートの中身。写しが横の部品から作っていた物と同じ並び・同じクラスで組む（読み上げの印 role="status" は元の部品のまま付ける）。
   const tree = { tag: "div", cls: "fc-dialog", test: "flavor-card", children: [
-    { tag: "img", cls: "fc-preview", test: "flavor-card-preview", src: () => src },
+    { tag: "img", cls: "fc-preview", test: "flavor-card-preview", alt, src: () => src },
     prepared && { tag: "div", cls: "fc-mix", children: data.rows.map(row => ({ tag: "div", cls: "fc-ingredient", children: [
       { tag: "span", text: formatFlavorRowLabel(row) }, { tag: "b", text: formatFlavorCardGrams(row.grams) },
     ] })) },
@@ -184,7 +182,8 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
       tag: "button", cls: "btn fc-template", test: "flavor-card-template", text: item.label,
       pressed: () => template === item.id, run: () => pick(item.id) })) },
     { tag: "div", cls: "fc-row", row: true, children: actions.map(action => ({
-      tag: "button", cls: "btn", test: `flavor-card-${action.id}`, text: action.label,
+      tag: "button", cls: "btn", test: `flavor-card-${action.id}`, text: action.short || action.label,
+      label: action.label,
       disabled: () => busy === action.id, run: run(action) })) },
     { tag: "small", cls: "fc-status", role: "status", test: "flavor-card-status", text: () => said },
   ] };
@@ -212,8 +211,7 @@ export function flavorCardButton({ mix, event = "", milestone = "", test = "flav
     const { canvas, data } = prepared;
     // ロゴや書体の読み込み中も文字で配合を表示する。
     renderFlavorCard(canvas, data);
-    const recipe = data.rows.map(row => `${formatFlavorRowLabel(row)} ${formatFlavorCardGrams(row.grams)}`).join("、");
-    button.setAttribute("aria-label", `フレーバーカードを開く　${recipe}`);
+    button.setAttribute("aria-label", `フレーバーカードを開く　${recipeText(data)}`);
     button.replaceChildren(canvas);
     // 小画面で手書きの細い線が欠けないよう、原画の完成後は画像として縮小表示する。
     prepared.ready.then(({ png }) => {

@@ -43,9 +43,9 @@ export const timerView = {
     // 補足（「?」に本編が足す雑念回避と温度の話）: 温度の話なら温度計、ほかは液晶を指す
     const extra = extras.map((line) => ({ ...line, target: ABOUT_HEAT.test(line.say) ? ["thermo", "lcd"] : "lcd" }));
     if (text === TIMER_HELP) return [
-      { target: "timer", say: "葉全体に熱をなじませる工程だ" }, // 本編の文のまま
+      { target: "timer", label: "時計はゲーム内の時間だ。実際は短い弾よけに挑むぞ", say: "葉全体に熱をなじませる工程だ" }, // 本編の文のまま
       { target: "presets", say: "3分・5分・8分は押せば一発だ。迷ったら5分" }, // 足した文（早見の札。「迷ったら5分」は作る場面の一言と同じ）
-      { target: ["thermo", "lcd"], say: "熱の目安を見て、3〜10分の範囲で時間を決めろ" }, // 本編の文のまま
+      { target: ["thermo", "lcd"], label: "緑に届かなくても次の吸い出しで温度を上げられる", say: "熱の目安を見て、3〜10分の範囲で時間を決めろ" }, // 本編の文のまま
       // 「分は1分、秒は10秒ずつ」（ボタンに＋1分・＋10秒とある）と「時間を決めたら、スタートだ」は省いた（2026-12-19 オーナー・TRIM10）
     ];
     // 本編の文は一文で3行になるので、スミさんの口調の2つの段に分ける（練習の時間は案内しない）
@@ -163,7 +163,8 @@ export const timerView = {
         if (step?.canShorten) {
           const on = !!step.shortened;
           shorten.setAttribute("aria-pressed", String(on));
-          shorten.textContent = on ? "雑念回避：短め" : "雑念回避を短く";
+          const duration = step.dodgeSeconds ? ` 約${step.dodgeSeconds}秒` : "";
+          shorten.textContent = on ? `雑念回避：短め${duration}（戻す）` : `雑念回避${duration}を短く`;
           shorten.disabled = started;
         }
       },

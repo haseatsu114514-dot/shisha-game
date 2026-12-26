@@ -893,11 +893,12 @@ await suite("portrait_live_scenes", async check => {
       assert(close.width > board.width * 1.7, "both aiming axes use the close-up");
       assert.equal(await page.locator(".axe-rush .hand canvas:visible").count(), 0);
     }
+    const aimed = await page.locator(".axe-rush .board").boundingBox();
     await action.tap();
     await phase("power");
     await page.locator(".axe-rush .play").evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
-    const wide = await page.locator(".axe-rush .board").boundingBox();
-    assert(Math.abs(wide.width - board.width) < 1, "pull back to the three lanes for the swipe");
+    const locked = await page.locator(".axe-rush .board").boundingBox();
+    assert.deepEqual(locked, aimed, "the swipe keeps the aimed board at the same position and scale");
     assert(await page.locator(".axe-rush .hand .reach").isVisible());
     const guide = await swipeButton(page);
     const powerCall = await call.boundingBox();
@@ -1040,6 +1041,7 @@ await suite("portrait_live_scenes", async check => {
     await page.setViewportSize({ width: 320, height: 568 });
     await expectPortrait();
     await frame.locator("#exit").tap();
+    await frame.locator("#confirm-stop").tap();
     await page.locator(".dj-frame").waitFor({ state: "detached" });
     assert.deepEqual(await page.evaluate(() => window.djDone), { results: [] });
   }, options);

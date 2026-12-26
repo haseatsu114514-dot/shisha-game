@@ -3,7 +3,7 @@ import { equippedRigId } from "../../core/home-rig-pick.js";
 import { equippedHandleSkin, equippedSkin, RIG_SKINS } from "../../core/tool-skins.js";
 import { imageToDataUrl, loadImage, svgToDataUrl } from "../../core/share-image.js";
 import { rigProjection, servedArt, servedLayout, servedPart } from "../../craft/served-art.js";
-import { colorHose, mountDeskMouthpiece } from "./craft/hose.js";
+import { colorHose, finishRig, mountDeskMouthpiece } from "./craft/hose.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const SCALE = 2;
@@ -43,7 +43,9 @@ function crop(ctx) {
 
 /** 現在の装備を撮る。自前の台がないときは大会と同じ公式台を使う。 */
 export async function rigPortrait(owner) {
-  const model = (equippedSkin(owner, "rig") ?? RIG_SKINS[equippedRigId(owner)]).model;
+  // 宵月は専用モデルを持たず、装備中の台の上に仕上げを重ねる。
+  const skin = equippedSkin(owner, "rig");
+  const model = skin?.model ?? RIG_SKINS[equippedRigId(owner)].model;
   const { width, center, size, px } = rigProjection(model);
   const scene = document.createElementNS(SVG, "svg");
   function picture(key, x, y, w, h) {
@@ -56,6 +58,7 @@ export async function rigPortrait(owner) {
   }
 
   const body = picture(`served_${model}`, 0, 0, width, 1000);
+  finishRig(body, model, skin);
   colorHose(body, model, equippedSkin(owner, "hose"));
   mountDeskMouthpiece(body, model, equippedSkin(owner, "mouthpiece"), equippedHandleSkin(owner), { forExport: true });
   // 開放型リッドでは炭が台の原画の上にはみ出す。ハガルによる高さ・縮尺の違いも含める。

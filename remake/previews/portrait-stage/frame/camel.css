@@ -131,6 +131,8 @@
 #stage .camel-sheet .camel-card.camel-result .camel-card-actions .camel-more { order: 3; margin-right: 0; }
 /* 一時停止: 見出しとボタンだけ（英字の「PAUSE」と説明の一文は出さない）。「つづける」を1段、残りをその下に */
 #stage .camel-pause-card > :is(.camel-eyebrow, p) { display: none; }
+/* 右上の「？」のタップ範囲を「つづける」に重ねない。 */
+#stage .camel-pause-card > h2 { min-height: var(--cr-tap); display: grid; place-items: center; }
 #stage .camel-sheet .camel-card.camel-pause-card .camel-card-actions { flex-wrap: wrap; }
 #stage .camel-sheet .camel-card.camel-pause-card .camel-card-actions .btn.primary { flex: 1 1 100%; min-height: 100px; font-size: 32px; }
 

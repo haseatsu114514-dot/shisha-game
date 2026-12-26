@@ -37,10 +37,13 @@ function friends(s, ids = catalog.participants.map(p => p.id)) {
   return s;
 }
 function own(s, id) { rules.syncTrpgStock(s, catalog); assert(rules.buyTrpgBook(s, catalog, id)); return s; }
-function finish(scenario, options = {}) {
+function finish(scenario, options = {}, secondClue = null) {
   const session = new TrpgSession(scenario, { seed: 2, ...options });
   session.start(); session.beginCheck("listen"); session.settleCheck(); interviewDone(session);
-  for (const spot of scenario.spots.slice(0, 3)) session.inspect(spot.id);
+  for (const [i, spot] of scenario.spots.slice(0, 3).entries()) {
+    if (i === 1 && secondClue) secondClue(session);
+    else session.inspect(spot.id);
+  }
   session.interpret(scenario.hypotheses[0].id); twistDone(session);
   for (const phase of ["prepare", "serve"]) {
     for (const field of session.flow[phase]) session.plan(field, scenario.options[field][0].id);
@@ -544,6 +547,73 @@ test("replaying the recorded presses on the same seed lands on the same scene, d
   for (const [key, ...args] of log) again[key](...args);
   assert.deepEqual(again.snapshot(), played.snapshot());
 });
+test("the second distinct clue pins one optional interlude to the bookmark, without rerolling the story", () => {
+  const resume = actions => {
+    const session = new TrpgSession(ordinary, { seed: 31 });
+    session.restore(JSON.parse(JSON.stringify(actions)));
+    return session;
+  };
+  const [a, b, c] = ordinary.spots.map(spot => spot.id);
+  const start = [["start"], ["beginCheck", "listen"], ["settleCheck"], ["ask", ordinary.interview.topics[0].id],
+    ["endInterview"], ["inspect", a]];
+  const session = resume(start);
+  assert.equal(session.interludeFor(a), null);
+  const story = session.interludeFor(b);
+  assert.throws(() => session.inspect(a, story.id));
+  const old = resume([...start, ["inspect", b]]);
+  assert.equal(old.snapshot().interlude, undefined);
+  const mark = [...start, ["inspect", b, story.id]];
+  session.inspect(b, story.id);
+  assert.deepEqual(resume(mark).snapshot(), session.snapshot());
+  assert.equal(session.interludeFor(c), null);
+  const before = session.snapshot();
+  assert.throws(() => session.respond("missing"));
+  assert.equal(session.respond(story.options[1].id), story.options[1].dialogue);
+  assert.throws(() => session.respond(story.options[0].id));
+  assert.equal(session.snapshot().heat, before.heat + 1);
+  assert.deepEqual(session.snapshot().clues, before.clues);
+  assert.equal(session.snapshot().pressure, before.pressure);
+  const answered = resume([...mark, ["respond", story.options[1].id]]);
+  assert.deepEqual(answered.snapshot(), session.snapshot());
+  assert.equal(answered.die(), old.die());
+  const skipped = resume(mark);
+  skipped.inspect(c); skipped.interpret(ordinary.hypotheses[0].id);
+  assert.throws(() => skipped.respond(story.options[0].id));
+});
+
+test("replays discover both interludes and all four choices even when the best night stays the same", async () => {
+  const { trpgReplayScenes } = await module("../js/trpg/play-record.js");
+  const s = own(friends(state()), ordinary.id);
+  const stories = [];
+  for (let night = 0; night < 4; night++) {
+    const cast = rules.castTrpgTable(s, catalog, ordinary);
+    const table = rules.materializeTrpgCast(ordinary, cast.assignments);
+    const ticket = { ...cast, chapter: s.chapter, day: s.day, slot: s.slot };
+    const history = s.trpg.cleared[ordinary.id]?.interludes;
+    let story, choice;
+    const result = finish(table, {}, session => {
+      story = session.interludeFor(table.spots[1].id, history);
+      stories.push(story.id);
+      session.inspect(table.spots[1].id, story.id);
+      choice = story.options[Math.floor(night / 2)];
+      session.respond(choice.id);
+    });
+    let replay;
+    assert(rules.completeTrpgTable(s, catalog, ordinary, ticket, { ...result, rating: { stars: night ? 1 : 3 } },
+      { recordTable: table, onReplayOffer: build => { replay = build(); } }));
+    const scene = trpgReplayScenes(replay).scenes.find(scene => scene.title === "幕間・" + story.title);
+    assert(scene.choices.includes("選択：" + choice.label));
+    assert(!scene.choices.includes("選択：" + story.options.find(o => o !== choice).label));
+    const reply = table.dialogues.find(block => block.dialogue_id === choice.dialogue).lines.at(-1);
+    assert(scene.choices.at(-1).endsWith(reply.text));
+    assert.equal(s.trpg.cleared[ordinary.id].stars, 3);
+    s.slot = 1; s.day++;
+  }
+  assert.notEqual(stories[0], stories[1]);
+  assert.deepEqual(stories.slice(0, 2), stories.slice(2));
+  assert.deepEqual(s.trpg.cleared[ordinary.id].interludes.map(story => story.choices.length), [2, 2]);
+});
+
 test("alternate dialogue, small-table intro and cast have canonical actors and fit the line limits", () => {
   for (const scenario of [ordinary, shark]) for (const block of scenario.dialogues) for (const line of block.lines) {
     for (const text of [line.text, line.smallTableText, ...Object.values(line.variants || {}).map(v => v.text)].filter(Boolean)) {

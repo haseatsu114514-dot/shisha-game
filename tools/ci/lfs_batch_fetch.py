@@ -32,6 +32,21 @@ WORKERS = 8
 LFS_JSON = "application/vnd.git-lfs+json"
 
 
+def log(message, *, file=None):
+    """A closed log sink must not turn a successful fetch into a retry."""
+    stream = sys.stdout if file is None else file
+    try:
+        print(message, file=stream, flush=True)
+    except (OSError, ValueError):
+        # Python retries buffered writes at shutdown and can otherwise exit 120.
+        if stream is sys.__stdout__ or stream is sys.__stderr__:
+            try:
+                with open(os.devnull, "w") as sink:
+                    os.dup2(sink.fileno(), stream.fileno())
+            except (OSError, ValueError):
+                pass
+
+
 def lfs_env():
     out = subprocess.run(["git", "lfs", "env"], capture_output=True, text=True, check=True).stdout
     endpoint = re.search(r"^Endpoint=(\S+)", out, re.M)
@@ -87,33 +102,57 @@ def download(media, item):
     with os.fdopen(fd, "wb") as f:
         f.write(body)
     os.replace(tmp, os.path.join(folder, oid))
+    return len(body)
 
 
 def fetch(endpoint, media, pointers):
-    wanted = {}
+    # Check even cached declarations before choosing one size for each OID.
+    sizes = {}
     for pointer in pointers.values():
-        if pointer and not stored(media, *pointer):
-            wanted[pointer[0]] = pointer[1]
-    print(f"Git LFS batch: {len(wanted)} object(s) to download")
+        if pointer:
+            oid, size = pointer
+            if sizes.setdefault(oid, size) != size:
+                raise SystemExit(f"Conflicting Git LFS sizes for {oid}: {sizes[oid]} / {size}")
+    wanted = {oid: size for oid, size in sizes.items() if not stored(media, oid, size)}
+    log(f"Git LFS batch: {len(wanted)} object(s) to download")
+    # Unique cache misses, before requests. Retries and smudge are outside this estimate.
+    log(f"Git LFS batch: planned payload bytes={sum(wanted.values())}")
     if not wanted:
         return
     if not endpoint:
         raise ValueError("No Git LFS batch endpoint")
     headers = {"Accept": LFS_JSON, "Content-Type": LFS_JSON}
     objects = [{"oid": oid, "size": size} for oid, size in wanted.items()]
-    items = []
+    items = {}
     for start in range(0, len(objects), BATCH):
-        payload = json.dumps({"operation": "download", "transfers": ["basic"], "objects": objects[start:start + BATCH]}).encode()
-        items += json.loads(request(f"{endpoint}/objects/batch", payload, headers))["objects"]
-    failed = 0
+        chunk = objects[start:start + BATCH]
+        payload = json.dumps({"operation": "download", "transfers": ["basic"], "objects": chunk}).encode()
+        requested = {obj["oid"] for obj in chunk}
+        for item in json.loads(request(f"{endpoint}/objects/batch", payload, headers))["objects"]:
+            oid = item.get("oid") if isinstance(item, dict) else None
+            if not isinstance(oid, str) or oid not in requested or item.get("size") != wanted[oid]:
+                log("Git LFS batch: unexpected object or size", file=sys.stderr)
+                continue
+            # A malformed duplicate must not hide a later usable response.
+            actions = item.get("actions")
+            action = actions.get("download") if isinstance(actions, dict) else None
+            href = action.get("href") if isinstance(action, dict) else None
+            if not isinstance(href, str) or not href:
+                log(f"Git LFS batch: {oid}: {item.get('error', 'no download action')}", file=sys.stderr)
+                continue
+            items.setdefault(oid, item)
+    downloaded = 0
+    verified_bytes = 0
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
-        for future in concurrent.futures.as_completed([pool.submit(download, media, item) for item in items]):
+        futures = [pool.submit(download, media, item) for item in items.values()]
+        for future in concurrent.futures.as_completed(futures):
             try:
-                future.result()
+                verified_bytes += future.result()
+                downloaded += 1
             except Exception as error:  # left for the per-file smudge that follows
-                failed += 1
-                print(f"Git LFS batch: {error}", file=sys.stderr)
-    print(f"Git LFS batch: {len(items) - failed} downloaded, {failed} left for per-file download")
+                log(f"Git LFS batch: {error}", file=sys.stderr)
+    log(f"Git LFS batch: {downloaded} downloaded, {len(wanted) - downloaded} left for per-file download")
+    log(f"Git LFS batch: verified payload bytes={verified_bytes}")
 
 
 def require_tracked(paths):
@@ -149,7 +188,7 @@ def materialize(media, path, oid, size):
 def main(paths, checkout=False):
     pointers = {path: read_pointer(path) for path in paths}
     if checkout:
-        print(f"Git LFS assets to fetch: {len(pointers)}", flush=True)
+        log(f"Git LFS assets to fetch: {len(pointers)}")
         require_tracked(pointers)
         for path, pointer in pointers.items():
             if not pointer:
@@ -160,7 +199,7 @@ def main(paths, checkout=False):
     except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException) as error:
         if not checkout:
             raise
-        print(f"Git LFS batch download failed; falling back to per-file download: {error}", file=sys.stderr)
+        log(f"Git LFS batch download failed; falling back to per-file download: {error}", file=sys.stderr)
     if checkout:
         for path, pointer in pointers.items():
             materialize(media, path, *pointer)

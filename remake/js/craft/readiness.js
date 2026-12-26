@@ -4,6 +4,8 @@ import { makingArtUrl } from "../core/making-art.js";
 import { timeOfDay } from "../core/state.js";
 import { imageReady } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
+import { portraitOnly } from "../core/portrait-mode.js";
+import { generatedFlavorArt } from "../daily/shop-product-art.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { coalSpriteFiles } from "./heat_view.js";
 import { bowlArtFiles, mountedBowlArtFile } from "./art.js";
@@ -47,18 +49,26 @@ const VERTICAL_PREVIEW_ART = {
   mix: ["ui-scale"],
   pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
 };
-function verticalCraftAssetUrls(step) {
+function verticalCraftAssetUrls(step, cs) {
   const doc = globalThis.document;
   if (doc?.documentElement?.dataset?.vt !== "on") return [];
   const artStep = ["care", "care1", "care2", "care3"].includes(step) ? "pull" : step;
+  const props = (VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`));
+  if (cs?.craftPortrait && ["heat", "pull"].includes(artStep)) {
+    // 一台勝負は選手の立ち絵を使い、炭をつかむ瞬間のトングだけ別に描く。
+    if (artStep === "heat" && cs.duelTools?.tongs) props.push(coalHeroArt(cs.duelTools.tongs).jaw);
+    return [...props, cs.craftPortrait.src];
+  }
   return [
-    ...(VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
+    ...props,
     ...(artStep === "heat" ? Object.values(coalHeroArt()) : []),
     ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
   ];
 }
 
 export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null, count = null } = {}) {
+  // VSは機材選択済み。縦の最初の画面は水入れなので、裏の機材選択台の絵は待たない。
+  if (step === "setup" && cs?.practiceKind === "versus" && portraitOnly()) step = "water";
   const care = ["care", "care1", "care2", "care3"].includes(step);
   const kind = care ? "pull" : step;
   const backdrop = bgUrl(cs ? benchBgRef(cs) : mode === "tournament" ? "bg_tournament_stage" : "bg_tonari_inside", cs ? timeOfDay() : undefined);
@@ -74,7 +84,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     }
     return [...new Set([
       ...files.map(makingArtUrl),
-      ...verticalCraftAssetUrls(step),
+      ...verticalCraftAssetUrls(step, cs),
       ...(swap ? [swap.tray, swap.base, swap.open, swap.closed].map(servedArt) : []),
       ...(care ? [...["care-coal-pot", "care-coal-pot-lit"].map(name => imgFileUrl(`ui/vertical-craft/${name}.webp`)), ...careCoalFiles(cs || {})] : []),
       backdrop,
@@ -98,7 +108,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     ...files.map(makingArtUrl),
     scene && workerSceneUrl(scene),
     ...craftStepSkinUrls(care ? "care" : step),
-    ...verticalCraftAssetUrls(step),
+    ...verticalCraftAssetUrls(step, cs),
     backdrop,
     portraitInfo("hajime", mode === "tutorial" && ["setup", "mix"].includes(kind) ? "normal" : "serious", "classic")?.src, // 作業窓の固定配置と同じ版
     ...people.map(faceIconUrl),
@@ -107,5 +117,13 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
 }
 export function warmCraftAssets(mode, { timeout = 15000, ...options } = {}) {
   // 開き直す工程の素材を、作業台専用の容量上限内で再利用する。
-  return Promise.all(craftAssetUrls(mode, options).map(url => imageReady(url, timeout, { keep: true, pin: true })));
+  const ready = Promise.all(craftAssetUrls(mode, options).map(url => imageReady(url, timeout, { keep: true, pin: true })));
+  // VSは水入れ中に次の棚の箱も読む。箱の通信が遅くても配合の開始を待たせない。
+  if (options.step === "mix" && options.cs?.practiceKind === "versus" && portraitOnly()) {
+    for (const id of options.cs.orderFlavorIds || []) {
+      const url = generatedFlavorArt(id)?.url;
+      if (url) void imageReady(url, null, { keep: true });
+    }
+  }
+  return ready;
 }

@@ -12,6 +12,7 @@ const stats = await import("../js/core/stats.js");
 const bus = await import("../js/core/bus.js");
 const condition = await import("../js/core/condition.js");
 const ramune = await import("../js/core/ramune.js");
+const { CONSUMABLES, activeConsumables, useConsumable } = await import("../js/core/consumables.js");
 const context = vm.createContext({ AbortController, console });
 const dialogs = [], waiting = [], active = new Set(), notices = [];
 
@@ -41,6 +42,7 @@ const mock = (name, exports) => {
 };
 mock("bus.js", { on: bus.on });
 mock("condition.js", { conditionForRatio: condition.conditionForRatio });
+mock("consumables.js", { useConsumable });
 mock("ramune.js", { RAMUNE: ramune.RAMUNE, ownedRamune: ramune.ownedRamune });
 const stateModule = mock("state.js", { state: core.state, save: core.save });
 const offState = bus.on("state-replaced", () => stateModule.setExport("state", core.state));
@@ -76,6 +78,36 @@ async function check(name, test) {
 }
 
 try {
+  await check("手動回復と赤ゲージの在庫は共通。満タン・在庫切れでは使わない", async () => {
+    const use = id => useConsumable(CONSUMABLES.find(item => item.id === id));
+    const s = fresh({ stamina: 100, tutorial: true, stock: { on_jelly: 1, gold_jelly: 1, sugoi_ramune: 2 } });
+    assert.equal(use("on_jelly"), false);
+    s.stamina = 10;
+    s.phase = "tournament";
+    assert.equal(use("on_jelly"), false);
+    s.phase = "daily";
+    assert(use("on_jelly")); assert.equal(s.stamina, 35);
+    assert.equal(use("on_jelly"), false);
+    assert(use("gold_jelly")); assert.equal(s.stamina, 75);
+    assert(use("sugoi_ramune")); assert.equal(s.stamina, 100);
+    assert.equal(use("sugoi_ramune"), false);
+    assert.deepEqual(s.ramuneStock, { sugoi_ramune: 1 });
+    s.stamina = 10;
+    const task = guide.showLowStamina();
+    (await nextDialog()).answer("use-sugoi_ramune"); await task;
+    assert.deepEqual(s.ramuneStock, {});
+    assert.equal(use("sugoi_ramune"), false);
+  });
+
+  await check("最後の1個の効果を保持。同系統の上書きと赤ゲージの提案はしない", async () => {
+    const s = fresh({ tutorial: true, stock: { heart_gum: 1, triple_gum: 1, chai: 1, super_chai: 1, gold_jelly: 1 } });
+    assert.equal(guide.needsLowStaminaPrompt(), false);
+    for (const item of CONSUMABLES.filter(i => i.kind)) assert.equal(useConsumable(item), item.bonus === 10);
+    core.save(); const loaded = core.load();
+    assert.deepEqual(loaded.ramuneStock, { triple_gum: 1, super_chai: 1, gold_jelly: 1 });
+    assert.deepEqual(activeConsumables(loaded).map(i => i.id), ["heart_gum", "chai"]);
+  });
+
   await check("red boundary, acknowledgement once, and no resource change", async () => {
     const s = fresh({ stamina: 26, stock: { sugoi_ramune: 1 } });
     assert.equal(guide.needsLowStaminaPrompt(), false);

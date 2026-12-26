@@ -635,8 +635,8 @@ export async function openConfig(opts = {}) {
     if (document.body?.dataset?.screen !== "preview") saveConfig();
   };
   const setConfig = (key, value) => { config[key] = value; persist(); opts.onChange?.(key, value); };
-  const setVolume = (key, value) => { config[key] = value; applyVolumes(); persist(); opts.onChange?.(key, config[key]); };
-  const toggleMute = () => { config.mute = !config.mute; delete config.muted; applyVolumes(); persist(); opts.onChange?.("mute", config.mute); };
+  const setVolume = (key, value) => { config[key] = value; applyVolumes({ overrideBgmFade: key === "bgmVolume" }); persist(); opts.onChange?.(key, config[key]); };
+  const toggleMute = () => { config.mute = !config.mute; delete config.muted; applyVolumes({ overrideBgmFade: true }); persist(); opts.onChange?.("mute", config.mute); };
   const setReduceShake = (on) => { config.reduceShake = on; document.body.classList.toggle("reduce-shake", config.reduceShake); persist(); opts.onChange?.("reduceShake", config.reduceShake); };
   const setShortSeen = (on) => {
     config.shortSeen = on;

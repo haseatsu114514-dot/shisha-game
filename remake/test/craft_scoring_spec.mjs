@@ -1,4 +1,4 @@
-// Issue #620: メーカー6社・天井統一採点式・炭差別化・廃止パイプ返金移行・審査員最終得点式の回帰テスト
+// Issue #620: メーカー7社・天井統一採点式・炭差別化・廃止パイプ返金移行・審査員最終得点式の回帰テスト
 // node remake/test/craft_scoring_spec.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -21,7 +21,7 @@ const { improvementOf } = await import("../js/craft/advice.js");
 const { advanceToChapterTwo } = await import("../js/chapters/ch2-progress.js");
 const { advanceToChapterThree } = await import("../js/chapters/ch3-progress.js");
 const { evaluateMix, isSuyakiBowl } = await import("../js/craft/steps.js");
-const { BASE_PREF_SCALE, JUDGE_PROFILES, judgeMaxPrefDelta, evaluateJudgeScore } = await import("../js/chapters/ch2-tournament-state.js");
+const { judgeLiking, likingPoints } = await import("../js/craft/judge-liking.js");
 
 const flavors = JSON.parse(fs.readFileSync(new URL("../../data/flavors.json", import.meta.url), "utf8")).flavors;
 const equipment = JSON.parse(fs.readFileSync(new URL("../../data/equipment.json", import.meta.url), "utf8")).equipment;
@@ -35,8 +35,8 @@ DB.equipById = Object.fromEntries(equipment.map((e) => [e.id, e]));
 DB.recipes = recipes;
 DB.characters = Object.fromEntries(characters.map((c) => [c.id, c]));
 
-// 1. データ整合性: メーカー6社・表記統一・禁止語チェック
-assert.equal(flavors.length, 85); // 廃止したミント・ダブルアップルのメーカー違い4件と、リコリス・アニス（AIU37）を除く。推しフレーバー5種（AIU34）と現地のザクロ・ドバイチョコ（AIU38）を含む。
+// 1. データ整合性: メーカー7社・表記統一・禁止語チェック
+assert.equal(flavors.length, 88); // 推しフレーバー5種（AIU34）・現地のザクロとドバイチョコ（AIU38）・ONE PANの3種を含む。
 const expectedPrefixToMaker = {
   "アルファーヘブン": "af",
   "ドバジ": "dobaj",
@@ -44,6 +44,7 @@ const expectedPrefixToMaker = {
   "ナイトサイド": "nightside",
   "フォースフェクタ": "forcefect",
   "フワリ": "fuwari",
+  "OP": "onepan",
 };
 for (const f of flavors) {
   assert(f.maker in MAKER_SPECS, `Invalid maker on ${f.id}: ${f.maker}`);
@@ -138,7 +139,7 @@ for (const pid of ["pipe_middle", "pipe_high", "pipe_highest"]) {
 }
 assert(!revivesWithdrawnPipeCopy(DB.equipById.hagal_80beat));
 
-// 2. メーカー6社・加算天井（単社時は主要5社が +2.50、初心者安定枠のドバジが +0.80）
+// 2. メーカー7社・基本の加算（単社時は主要5社が +2.50、ドバジが +0.80、ONE PANが +1.50）
 const sampleByMaker = {
   af: ["double_apple", 2.5],
   dobaj: ["cappuccino", 0.8],
@@ -146,6 +147,7 @@ const sampleByMaker = {
   forcefect: ["peppermint_shake", 2.5],
   nightside: ["nightside_earlgrey", 2.5],
   fuwari: ["white_gummy_bear", 2.5],
+  onepan: ["blue_guava", 1.5],
 };
 for (const [maker, [fid, expectedDelta]] of Object.entries(sampleByMaker)) {
   assert.equal(DB.flavorById[fid].maker, maker, `real flavor required for ${maker}`);
@@ -193,6 +195,18 @@ const baseCraftState = {
   care: { score: 60 },
   pack: "normal",
 };
+// OPの虹は提供時に確定する。調整で葉が傷んでも失効せず、過去の金が虹に化けることもない。
+for (const [mix, bonus] of [[{ midsummer: 12 }, 4], [{ blue_guava: 6, final_free: 6 }, 4],
+  [{ final_free: 6, vanilla: 6 }, 1.8], [{ vanilla: 12 }, 0]]) {
+  const cs = { ...baseCraftState, mix };
+  const { rainbow } = makerMixProfile(cs);
+  const quality = (temp, fields = {}, leaf = {}) => computeShisha({ ...cs, leaf,
+    pull: { ...cs.pull, inZone: true, temp, ...fields } }).craftQualityRaw;
+  const gold = quality(rainbow[1] + 1e-6);
+  assert.equal(Math.round((quality(rainbow[1]) - gold) * 10) / 10, bonus);
+  assert.equal(quality(rainbow[1], { inRainbow: true }, { dmg: 6 }), quality(rainbow[1]));
+  assert.equal(quality(rainbow[0], { inRainbow: false }), gold);
+}
 // 規定量による難しさは蒸らしと試喫の時間側にある。量だけで工程点は上下させない。
 const standardCup = computeShisha({ ...baseCraftState, tastingVersion: 1, mix: { lemon: 12 } });
 for (const chapter of [1, 2, 3, 4]) {
@@ -311,26 +325,20 @@ delete s.flags._legacy_mint_tournament;
 assert.equal(isSuyakiBowl("suyaki_hagal"), true);
 assert.equal(isSuyakiBowl("silicone_bowl"), false);
 
-// 5. 審査員の最終得点式（1本化・同品質 Q=80 で好みだけを変えた計算例）
-assert.equal(BASE_PREF_SCALE, 20);
-assert.equal(judgeMaxPrefDelta("sensu"), 2.0);
-assert.equal(judgeMaxPrefDelta("dr_charcoal"), 3.0);
-assert.equal(judgeMaxPrefDelta("uezono"), 4.4);
-
-const expectedAtQ80 = {
-  sensu: [78.0, 79.0, 80.0, 81.0, 82.0],
-  dr_charcoal: [77.0, 78.5, 80.0, 81.5, 83.0],
-  uezono: [75.6, 77.8, 80.0, 82.2, 84.4],
-};
-const prefs = [-1.0, -0.5, 0.0, 0.5, 1.0];
-for (const [judgeId, expected] of Object.entries(expectedAtQ80)) {
-  const actual = prefs.map((p) => evaluateJudgeScore(judgeId, 80, p));
-  assert.deepEqual(actual, expected, `Judge ${judgeId} mismatch at Q=80`);
+// 5. 審査員の評価は、全員共通の出来＋その人の好み（VSF48）。吸い感が合えば4点、味は入れた割合で −4〜＋4点
+const cupOf = (mix, pack = "normal") => ({ mix, pack, waterResult: { drawFeel: "普通" } });
+for (const [judge, cs, draw, taste, why] of [
+  ["uezono", cupOf({ peach: 12 }), 4, 4, "吸い感もフルーティも好みどおり"],
+  ["uezono", cupOf({ peach: 6, chocolate: 6 }), 4, 2, "好きな味が半分なら半分"],
+  ["samechan", cupOf({ mint: 12 }, "fluffy"), 4, -4, "軽い吸い感は好き、刺激は苦手"],
+  ["emil", cupOf({ chocolate: 9, mint: 3 }, "firm"), 4, 2, "スイート大好きと刺激苦手を割合で足す"],
+  ["da_silva", cupOf({ peach: 12 }), 0, 4, "吸い感が合わなくても引かない"],
+  ["sensu", cupOf({ mint: 12 }), 4, 0, "千翠は味を問わない"],
+  ["dr_charcoal", cupOf({ peach: 12 }), 0, 0, "博士は味も吸い感も問わない"],
+]) {
+  assert.deepEqual(judgeLiking(judge, cs), { draw, taste }, `${judge}: ${why}`);
+  assert.equal(likingPoints(judge, cs), draw + taste);
 }
-// 将来の好み偏重審査員（qualityWeight: 0.50, prefWeight: 0.50 -> maxPrefDelta = ±10.0）
-const heavyJudge = { guest_heavy: { id: "guest_heavy", qualityWeight: 0.50, prefWeight: 0.50 } };
-assert.equal(judgeMaxPrefDelta("guest_heavy", heavyJudge), 10.0);
-assert.deepEqual(prefs.map((p) => evaluateJudgeScore("guest_heavy", 80, p, heavyJudge)), [70.0, 75.0, 80.0, 85.0, 90.0]);
 
 // 6. 廃止パイプの返金・移行（非所有セーブは書き換えない）
 const legacyWithPipes = JSON.parse(JSON.stringify(newGame()));
@@ -405,7 +413,7 @@ assert.equal(perfect.bonusNotes.length, 0);
 assert.equal(craftRankThresholds(perfect).at(-1), 97);
 assert(perfect.total >= 97 && perfect.total < 98);
 
-console.log("[craft scoring spec] PASS: 6 makers, +2.5 ceiling, flat vs cube charcoal, shop equipment comparison, canonical judge formula, and pipe refund migration verified");
+console.log("[craft scoring spec] PASS: 7 makers, base quality bonuses, flat vs cube charcoal, shop equipment comparison, canonical judge formula, and pipe refund migration verified");
 
 // #1255: 第1章の準備記録は保持するが、後章の採点には持ち越さない。
 const evenCup = chapter => ({
