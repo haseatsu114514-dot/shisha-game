@@ -348,10 +348,13 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     }
     setStep(nextLabel().text);
     step.dataset.kind = "vote";
-    // 回線が遅い時にも、開票が立ち絵の読み込みを追い越さないようにする。
+    // 通常は顔が出てから開票。水煙VSの自動進行だけは、画像が届かなくても次の票へ移る。
     const ready = portrait.querySelector("img")?.decode().catch(() => {}) || Promise.resolve();
+    if (regulars?.autoAdvanceMs) voteTimer = setTimeout(showVotes, regulars.autoAdvanceMs);
     ready.then(() => {
-      if (scene.contains(portrait) && phase === "portrait") voteTimer = setTimeout(showVotes, still ? 0 : 760);
+      if (!scene.contains(portrait) || phase !== "portrait") return;
+      clearTimeout(voteTimer);
+      voteTimer = setTimeout(showVotes, still ? 0 : 760);
     });
   }
   function hurry() {

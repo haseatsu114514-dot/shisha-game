@@ -6,8 +6,8 @@
 
 | 動画 | 場面 | 動き |
 |---|---|---|
-| [1_map_to_place.mp4](1_map_to_place.mp4) | DAY3 昼、大須マップで tonari のピンを押す | 押したピンの位置から紫の円が広がって覆い、中央の葉の形の窓が開いて店の中が出る |
-| [2_night_to_morning.mp4](2_night_to_morning.mp4) | DAY3 夜、家に帰って寝る → DAY4 の朝（雨） | 夜の紫が上から降り、DAY 3→4・あと11日→10日がめくれ、地平線が下から昇って朝の部屋が出る。雨の日は雨筋 |
+| [1_map_to_place.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/ingame-20261009/1_map_to_place.mp4) | DAY3 昼、大須マップで tonari のピンを押す | 押したピンの位置から紫の円が広がって覆い、中央の葉の形の窓が開いて店の中が出る |
+| [2_night_to_morning.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/ingame-20261009/2_night_to_morning.mp4) | DAY3 夜、家に帰って寝る → DAY4 の朝（雨） | 夜の紫が上から降り、DAY 3→4・あと11日→10日がめくれ、地平線が下から昇って朝の部屋が出る。雨の日は雨筋 |
 | [3_venue_entrance.mp4](3_venue_entrance.mp4) | DAY14、大会会場へ入る | 逆向きのリボン2本が交差して画面を覆い、「SMOKE CROWN CUP」を打ち込む。覆っている間にロビーの絵と待機BGMへ替える |
 | [4_round_1.mp4](4_round_1.mp4) | ROUND 1 の見出し | 同じ交差で「ROUND 1／組み立て」。ラウンドごとにリボンの色が変わる（1＝紫、2＝ピンク、3＝水色） |
 

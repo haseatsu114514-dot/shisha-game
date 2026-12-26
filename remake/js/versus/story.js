@@ -51,21 +51,27 @@ export async function prepareIntro(rival) {
 const withGuest = (rival, lines, part) =>
   lines.flatMap(line => line[0] === "guest" ? rival.visitor[part] : [line]);
 
+const shortMode = () => document.documentElement.hasAttribute("data-vs-quick");
+const openingLines = (lines, brief) => shortMode() ? brief.map(index => lines[index]) : lines;
+
 export function intro(rival) {
   const ready = opening?.id === rival.id ? opening : null;
   opening = null;
   // 勝敗はまだ決まっていない。どちらも最初の表情だけを本編の先読み列に渡す。
-  const { intro: lines, win, loss } = scenes[rival.id];
+  const { intro: lines, brief, win, loss } = scenes[rival.id];
   preload([win[0], loss[0]].map(([id, , face]) => portraitInfo(id, face).src), 0);
-  return play(rival, withGuest(rival, lines, "talk"), { leap: "バトルへ", introduce: true, ready });
+  return play(rival, withGuest(rival, openingLines(lines, brief), "talk"), { leap: "バトルへ", introduce: true, ready });
 }
 
 /** 初めての勝負で、水入れを教わる前に。店の会話を飛ばしても、誰が教えるのかは必ず分かるようにする。 */
-export const meetCoach = rival => play(rival, coach.hello, { leap: "水入れへ", debut: true });
+export const meetCoach = rival => play(rival, openingLines(coach.hello, coach.brief), { leap: "水入れへ", debut: true });
 
 export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" });
 
-export function outro(rival, { won, first }) {
+export function outro(rival, { won, first, still }) {
+  if (won && shortMode()) {
+    return play(rival, [scenes[rival.id].win[0]], { leap: "結果へ", still });
+  }
   const result = won ? "win" : "loss";
   const lines = withGuest(rival, scenes[rival.id][result], "cheer");
   return play(rival, first ? [...lines, ...coach[result]] : lines, { leap: "結果へ" });
@@ -240,7 +246,7 @@ const LEAP_ICON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><pa
  * 会話を一場面。leap＝全部とばすボタンの行き先、introduce＝店主とはじめも、初めて話すときに肩書きを出す、
  * debut＝初めて出てくる人を飛び込ませる、ready＝先に用意した一枚目。
  */
-async function play(rival, lines, { leap, introduce = false, debut = false, ready = null }) {
+async function play(rival, lines, { leap, introduce = false, debut = false, ready = null, still = null }) {
   // 立ち絵は少し先の台詞の分だけ用意する。全員ぶんを一度に頼むと、いま話す人の絵が後回しになる。
   const cast = [];
   function summon(last) {
@@ -260,19 +266,33 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   const glass = el("div.vt-glass", [text, next]);
   const bg = ready?.bg || backdrop(rival);
   frame.setAmbient(bg.src);
-  frame.setHud("place", { place: rival.shop });
-  frame.setPad({ a: { face: "next" } });
+  if (still) {
+    // 一枚に一言だけ。送りと結果を兼ねるボタンを親指の位置に残す。
+    frame.root.classList.add("vs-concession");
+    frame.setPad({ a: { face: "ok", label: leap, text: leap } });
+    frame.buttonA.parentElement.append(el("strong.sv-cleared", "撃破"));
+  } else {
+    frame.setHud("place", { place: rival.shop });
+    frame.setPad({ a: { face: "next" } });
+  }
   frame.buttonA.classList.add("vs-story-next");
   frame.buttonA.autofocus = true;
   frame.picture.dataset.kind = "stage";
   frame.picture.append(bg);
   frame.picture.append(actors);
+  // 読込が間に合わなければ先に立ち絵で一言。次に進んだ後に届いた絵は結果画面に任せる。
+  function reveal() {
+    frame.picture.dataset.victory = rival.id;
+    frame.picture.append(still);
+  }
+  if (still?.naturalWidth) reveal();
+  else if (still) still.addEventListener("load", reveal, { once: true });
   frame.telop.classList.add("vs-story-lines");
   frame.telop.append(name, glass);
   frame.root.hidden = false;
   frame.root.dataset.scene = "vn";
   // 絵のタップは台詞送りなので、とばすボタンは絵の外（外枠の直下）に置く。
-  frame.root.append(el("button.vt-chip.vs-story-leap", {
+  if (!still) frame.root.append(el("button.vt-chip.vs-story-leap", {
     type: "button", "aria-label": "会話をとばして" + leap, onclick: () => dialog.close(),
   }, [el("span", leap), el("i", { html: LEAP_ICON })]));
   const dialog = el("dialog.vs-story", { "aria-label": rival.shop }, [frame.root]);
@@ -301,7 +321,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   }
   function schedule() {
     clearTimeout(timer);
-    if (!pace || next.hidden) return;
+    if (!pace || next.hidden || !dialog.open || document.hidden || frame.root.querySelector("dialog[open]")) return;
     timer = setTimeout(render, pace === FAST ? FAST_MS : (1050 + length * 40) * [1.5, 1, .6][speed.auto]);
   }
   function complete() {
@@ -354,7 +374,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     html = formatHtml(pages.shift().text);
     length = visibleLength(html);
     next.hidden = true;
-    if (pace === FAST) return complete();
+    if (pace === FAST || still) return complete();
     const start = performance.now();
     function tick() {
       const shown = typedCount(start);
@@ -365,7 +385,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     tick();
   }
 
-  setPace(null);
+  if (!still) setPace(null);
   dialog.onkeydown = event => {
     event.stopPropagation();
     // 丸ボタンにフォーカス中は、押しっぱなしでもブラウザが click を繰り返す。
@@ -380,11 +400,14 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     await new Promise(resolve => {
       dialog.onclose = resolve;
       dialog.showModal();
+      document.addEventListener("visibilitychange", schedule);
       render();
     });
   } finally {
     clearTimeout(timer);
     cancelAnimationFrame(typing);
+    document.removeEventListener("visibilitychange", schedule);
+    if (still) still.removeEventListener("load", reveal);
     dialog.remove();
   }
 }

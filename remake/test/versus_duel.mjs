@@ -42,10 +42,13 @@ assert.equal(compareEntries(naru, sweet, failed).winner, 0);
 assert.equal(compareEntries(naru, failed, failed).winner, null);
 
 // サーバーで受け取った一台に、補正・例外の配合・存在しない機材を混ぜさせない。
+const six = { lemon: 2, rose: 2, vanilla: 2, white_gummy_bear: 2, double_apple: 2, mint: 2 };
+assert.ok(isDuelEntry(entry(74, six)));
 const bad = [
   { relief: 90 }, { score: 100 }, { score: -1 }, { score: NaN }, { failed: 0 }, { failed: true },
   { feel: null }, { feel: "重め" }, { mix: null }, { mix: [] }, { mix: { cola: 11 } }, { mix: { cola: 13 } },
   { mix: { mint: 6.5, cola: 5.5 } }, { mix: { cola: 12, rose: 0 } }, { mix: { rose: "12" } },
+  { mix: { ...six, lemon: 1, cola: 1 } },
   { mix: { ["__proto__"]: 12 } }, { mix: { constructor: 12 } }, { mix: Object.create({ cola: 12 }) },
   { equipment: { ...sweet.equipment, hms: "lotos_hagal" } }, { equipment: { ...sweet.equipment, extra: 1 } },
   { steps: { ...sweet.steps, heat: Infinity } }, { steps: { ...sweet.steps, pull: null } },

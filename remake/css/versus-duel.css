@@ -200,3 +200,20 @@
   .vd-menu .vd-cast { max-width: 100vw; }
   .vd-shop span { display: none; }
 }
+
+/* 配合中は採点が動かない。ランクの位置に相手の進み具合と接続状態を残す。 */
+.vtc[data-step="mix"]:has(.vd-opponent) .vtc-rank { visibility: hidden; }
+.vtc[data-step="mix"] .vs-foe.vd-opponent {
+  width: calc(100% - 2 * var(--draw-gauge-left));
+  & .vs-judges { order: -1; width: 73%; }
+  & .vs-foe-say {
+    display: grid;
+    height: max(36px, 4.4 * var(--u));
+    padding: 0 .2em;
+    clip-path: none;
+    text-align: center;
+    color: var(--foe);
+    letter-spacing: -.03em;
+    line-height: 1.25;
+  }
+}

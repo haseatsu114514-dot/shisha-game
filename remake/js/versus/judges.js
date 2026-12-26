@@ -23,6 +23,18 @@ export function judgeEntries(rival) {
 const LIKING = [["苦手", "▼"], ["ふつう", ""], ["好き", "♥"], ["大好き", "♥"]];
 const steps = (count, lit) => el("span.sv-steps", { "aria-hidden": "true" }, Array.from({ length: count }, (_, i) => el(lit(i) ? "i.on" : "i")));
 
+// 配合中は審査員表でハートの付く人数だけを見せる。好物・配合の採点は参照しない。
+export function tasteCounts(judges) {
+  const counts = Object.entries(GENRES).map(([id, { label, color, icon }]) => {
+    const n = judges.filter(guest => ["好き", "大好き"].includes(likingOf(guest, id))).length;
+    return el("span", { title: `${label}が好きな審査員 ${n}人`, style: { "--g": color }, dataset: { count: n } }, [
+      el("i.vtc-genre", { html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
+      el("strong", String(n)), el("small", "人"),
+    ]);
+  });
+  return el("span.vs-tastes", { "aria-hidden": "true" }, counts);
+}
+
 function judgeTable(judges) {
   const row = (label, cells, props = {}) => el("tr", props, [el("th", { scope: "row" }, label), ...cells]);
   return el("table", [

@@ -1,4 +1,4 @@
-// 水煙VS。進行とプレイ時間は本編の state と切り離す。対戦の途中経過は残さない。
+// 水煙VS。進行とプレイ時間は本編の state と切り離す。対戦中は挑戦先だけを残し、制作の途中経過は残さない。
 import { craftRankProgress } from "../craft/rank-hud.js";
 import { visitorOf } from "./guests.js";
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
@@ -6,6 +6,7 @@ import { RETRY_ASSIST_MAX_LEVEL, retryAssistLevelFor } from "../craft/retry-assi
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 
+export const MIX_LIMIT = 6;
 export const FLAVORS = {
   blueberry: "ブルーベリー", lemon: "レモン", peach: "ピーチ",
   cola: "コーラ", rose: "ローズ", chocolate: "チョコレート",
@@ -188,10 +189,11 @@ export function stats(xp) {
   return result;
 }
 
-// 選択時のカーソルは常に左上から。所持している葉から相性が分からないようにする。
-export function nextOpponent({ defeated }, rivals = RIVALS) {
+// 中断した相手がまだ選べる時だけその札へ戻す。通常は相性を示さず、左上から選ぶ。
+export function nextOpponent({ defeated, challenger }, rivals = RIVALS) {
   if (defeated.includes(FINAL.id)) return null;
-  return rivals.find(r => !defeated.includes(r.id)) ?? FINAL;
+  const open = rivals.filter(r => !defeated.includes(r.id));
+  return open.find(r => r.id === challenger) ?? open[0] ?? FINAL;
 }
 
 // 票が入る点。撃破した人数で相手の腕が上がり、そのぶん高くなる。同じ店の三人は同じ点。
@@ -350,7 +352,11 @@ export function loadProgress(unavailable = freshProgress()) {
       const grams = count(data.gramsUsed?.[id]) || lastMix[id];
       if (grams) gramsUsed[id] = grams;
     }
-    return { xp: count(data.xp), defeated, flavors, clears: count(data.clears), mix: lastMix, gramsUsed, elapsedMs };
+    const progress = { xp: count(data.xp), defeated, flavors, clears: count(data.clears), mix: lastMix, gramsUsed, elapsedMs };
+    // 勝敗が確定した記録と旧セーブには挑戦先がない。博士も四店撃破後だけ復元する。
+    const challenger = data.challenger;
+    if (challenger && nextOpponent({ defeated, challenger })?.id === challenger) progress.challenger = challenger;
+    return progress;
   } catch {
     return freshProgress();
   }

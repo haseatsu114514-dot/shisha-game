@@ -7,10 +7,10 @@
 | 章 | 本編 | 比較用 |
 | --- | --- | --- |
 | 煙がつなぐ街 | [B　扉の向こう・八重歯版](ch1.png) | [選定時のB案](../ch1-opening/originals/B.png) |
-| 才能の壁 | [王冠を背に振り返るあげは](ch2.png) | [前髪の陰と笑み](alternatives/ch2.png) |
-| 嘘つきたちの夜 | [D　ふたりの内緒](ch3.png) | [E　クレヨンのケーキ](alternatives/ch3-E.png) |
-| 継承の煙 | [D　肩に残る手](ch4.png) | [E　夕陽の向こう](alternatives/ch4-E.png) |
-| 機械仕掛けの神 | [SHISHA-9000の前に立つはじめ](ch5.png) | [機械と歯車の光輪](alternatives/ch5.png) |
+| 才能の壁 | [王冠を背に振り返るあげは](ch2.png) | [前髪の陰と笑み](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/chapter-title/series/alternatives/ch2.png) |
+| 嘘つきたちの夜 | [D　ふたりの内緒](ch3.png) | [E　クレヨンのケーキ](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/chapter-title/series/alternatives/ch3-E.png) |
+| 継承の煙 | [D　肩に残る手](ch4.png) | [E　夕陽の向こう](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/chapter-title/series/alternatives/ch4-E.png) |
+| 機械仕掛けの神 | [SHISHA-9000の前に立つはじめ](ch5.png) | [機械と歯車の光輪](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/chapter-title/series/alternatives/ch5.png) |
 
 ## 絵にした瞬間
 
@@ -37,4 +37,4 @@ done
 
 ## 王者の影を第5章で見せる別案
 
-[第5章に置いた動画](alternatives/ch5-silhouette/chapters.mp4)では、第4章に前夜祭の「王者の空席」、第5章に「肩に残る手」を使った。章名と物語は本編と同じ。[差し替え用の2枚](alternatives/ch5-silhouette/)は本編から読み込まない。第4章の「王者の空席」の原画と指示はコミット `75a707973` の `ch4.png` と `prompts.json` にある。
+[第5章に置いた動画](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/chapter-title/series/alternatives/ch5-silhouette/chapters.mp4)では、第4章に前夜祭の「王者の空席」、第5章に「肩に残る手」を使った。章名と物語は本編と同じ。[差し替え用の2枚](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/chapter-title/series/alternatives/ch5-silhouette)は本編から読み込まない。第4章の「王者の空席」の原画と指示はコミット `75a707973` の `ch4.png` と `prompts.json` にある。

@@ -1,7 +1,7 @@
 // 水煙VSの一台勝負。CPU戦と合言葉の部屋で同じ審査を行う。進行・抽選・端末の保存には触れない。
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
-import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES } from "./rules.js";
+import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT } from "./rules.js";
 
 const rated = ["holes", "heat", "steam", "pull"];
 const leaves = Object.keys(FLAVORS);
@@ -16,7 +16,8 @@ export function isDuelEntry(value) {
   const { mix, feel, score, failed, equipment, steps } = value;
   if (!hasKeys(equipment, ["bowl", "hms"]) ||
       !EQUIPMENT_STYLES.some(kit => kit.bowl === equipment.bowl && kit.hms === equipment.hms)) return false;
-  if (!isRecord(mix) || !Object.entries(mix).every(([id, g]) => leaves.includes(id) && Number.isInteger(g) && g > 0 && g <= 12)
+  if (!isRecord(mix) || Object.keys(mix).length > MIX_LIMIT
+      || !Object.entries(mix).every(([id, g]) => leaves.includes(id) && Number.isInteger(g) && g > 0 && g <= 12)
       || Object.values(mix).reduce((sum, g) => sum + g, 0) !== 12) return false;
   if (!hasKeys(steps, ["water", "pack", ...rated]) || !Object.values(steps).every(x => x === null || points(x))) return false;
   if (failed === true) return score === 0 && feel === null;

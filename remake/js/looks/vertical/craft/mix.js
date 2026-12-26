@@ -58,7 +58,7 @@ function mixAdvice(rule) {
 }
 
 // 水煙VSだけは全銘柄が棚に並ぶ。棚で1g足し、内訳では増やさずに選び直す。
-function versusSummary(ctrl, spots, ok) {
+function versusSummary(ctrl, spots, ok, mixLimit) {
   const goal = el("b"), target = el("b");
   const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
   const empty = el("span", "まだ葉が入っていません");
@@ -92,7 +92,7 @@ function versusSummary(ctrl, spots, ok) {
         }
       }
       setFlag(empty, "hidden", total > 0);
-      setText(goal, total >= cap ? "先に－で減らす" : "配合の内訳");
+      setText(goal, total >= cap ? "先に－で減らす" : `最大${mixLimit}種類`);
       setText(target, "規定 " + cap + "g");
       setText(ok, disabled ? "あと" + (cap - total) + "gで決定できる" : "この配合で決定");
     },
@@ -235,7 +235,7 @@ export const mixView = {
           const cs = sessionAtBench(bench);
           const craft = usesCraftEquipment(cs);
           const versus = cs?.practiceKind === "versus";
-          if (versus) summary = versusSummary(ctrl, spots, ok);
+          if (versus) summary = versusSummary(ctrl, spots, ok, cs.mixLimit);
           baseSource = live.base;
           if (baseSource) {
             baseButton = control(baseSource);
@@ -327,7 +327,8 @@ export const mixView = {
             if (!weight) holds.get(item.minus).end();
           }
           const exchange = swapping && item.id !== baseSource.id;
-          const full = exchange ? item.row.plus.disabled : total + 1 > cap || parseFloat(amount) + 1 > item.limit;
+          if (summary) setFlag(item.tile, "disabled", rule.atLimit && !item.row.grams);
+          const full = item.row.plus.disabled || (!exchange && (total + 1 > cap || parseFloat(amount) + 1 > item.limit));
           setFlag(item.plus, "disabled", full);
           if (full) holds.get(item.plus).end();
         }

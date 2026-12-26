@@ -1,5 +1,7 @@
 # 縦画面のタイトルコール用の、文字の無い正方形の章タイトルの絵（VPN28・2026-11-28）
 
+> 以下は旧版の制作記録。採用しなかった原画は[整理前の記録](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/chapter-title/vertical-square-20261128/raw)を参照。現在の原画と書き出し手順は[章タイトルの一覧](../series/README.md)にある。
+
 オーナー「今の横長画像をベースに縦画面用のを再生成してみて　タイトルや章情報は上下でやるから画像メインのに」。
 縦画面のタイトルコール（VPN27＝上にゲームタイトルのロゴ・真ん中に絵・下に章の情報の3段）の真ん中に置く絵を、各章の横長の章タイトル（`remake/img/ui/chapters/chN-title.webp`・1280×720）を元に作り直した。
 

@@ -105,7 +105,7 @@ function regularBust(guest, { cls }) {
   ]);
 }
 
-export async function announce(rival, match, first) {
+export async function announce(rival, match, first, still) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
   const final = rival.id === FINAL.id;
   bgm("vote");
@@ -126,5 +126,5 @@ export async function announce(rival, match, first) {
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
   bgm(final && match.won ? "clear" : "result");
-  await outro(rival, { won: match.won, first });
+  await outro(rival, { won: match.won, first, still });
 }

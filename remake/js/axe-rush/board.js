@@ -9,6 +9,9 @@ const R = 134,
   cyan = "#47f7ff";
 export const houseMesh = hatchet(AXE_EQUIPMENT.house, R * BLADE.halfLength);
 const DRAW_MS = 148, LOAD_MS = 36;
+// How far the arm lifts as the finger lands, how much further it draws
+// while the finger climbs, and how fast it gets there.
+const RAISED = .62, EXTRA_DRAW = .1, RAISE_MS = 45;
 export const DRIVE_MS = 104;
 export const SWING_MS = DRAW_MS + LOAD_MS + DRIVE_MS;
 export const FLIGHT_MS = 216;
@@ -274,6 +277,7 @@ export class Board {
     this.opponent = game.actor === "opponent";
     this.frame(this.opponent || game.tutorial);
     this.camera = null;
+    this.stopRaising();
     this.drawn = 0;
     delete this.hand.dataset.released;
     this.hand.style.removeProperty("transform");
@@ -296,6 +300,11 @@ export class Board {
   }
   position({ x, y }) {
     return { left: 50 + (x * R * 100) / 390, top: 50 + (y * R * 100) / 390 };
+  }
+  /** Where the lit wood ends inside the square canvas, as clip-path insets. */
+  edge() {
+    const { left, top } = this.position({ x: BOARD.right, y: BOARD.bottom });
+    return `${100 - top}% ${100 - left}%`;
   }
   tappedKill(x, y) {
     const box = this.surface.getBoundingClientRect();
@@ -343,8 +352,9 @@ export class Board {
     }
   }
 
-  // The foreground moves with the finger. The locked aim never moves.
-  hold(shot, progress) {
+  // The arm lifts as soon as a finger lands, then draws back a little more as
+  // the finger climbs. Without a finger it comes back down. The aim never moves.
+  hold(shot, progress = null) {
     this.frame(true);
     if (!progress) {
       // The resting fist sits lower in the full lane than in the lesson.
@@ -357,8 +367,28 @@ export class Board {
       };
       this.aim("power", shot.aim, shot.aim);
     }
-    this.drawn = Math.min(this.reduced ? .12 : .62, progress * 1.65);
-    this.pose({ draw: this.drawn });
+    this.goal = progress === null ? 0 : this.reduced ? .12 : RAISED + EXTRA_DRAW * progress;
+    if (this.reduced) this.drawn = this.goal;
+    if (!this.raising) this.raise();
+  }
+
+  // Ease toward the goal, which can keep moving. The first step is immediate
+  // so the arm answers the touch in the same frame.
+  raise() {
+    let last = performance.now();
+    const step = (now) => {
+      this.drawn += (this.goal - this.drawn) * (1 - Math.exp(Math.min(0, last - now) / RAISE_MS));
+      last = Math.max(last, now);
+      const there = Math.abs(this.goal - this.drawn) < .002;
+      if (there) this.drawn = this.goal;
+      this.pose({ draw: this.drawn });
+      this.raising = there ? 0 : requestAnimationFrame(step);
+    };
+    step(last + 16);
+  }
+  stopRaising() {
+    cancelAnimationFrame(this.raising);
+    this.raising = 0;
   }
 
   // Lift past the right shoulder, then drive down from above the target.
@@ -374,6 +404,8 @@ export class Board {
   }
 
   swing(ms) {
+    // Carry on from wherever the arm has reached.
+    this.stopRaising();
     // Settle briefly at the top, including on a short flick or Space.
     const draw = this.drawn + (1 - this.drawn) * Math.sin(Math.min(1, ms / DRAW_MS) * Math.PI / 2);
     const hinge = Math.min(1, Math.max(0, (ms - DRAW_MS) / LOAD_MS));

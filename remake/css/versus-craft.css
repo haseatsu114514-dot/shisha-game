@@ -179,10 +179,9 @@
 .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 8px), calc(var(--mix-room) / 325px)); }
 .vtc-mix-short { display: none; }
 .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) {
-  --entries: 5;
+  --entries: 3;
   & button {
-    flex-direction: column;
-    gap: 1px;
+    gap: .28em;
     padding: 0;
     line-height: 1.05;
     letter-spacing: -.04em;
@@ -248,7 +247,6 @@
   .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) { --entries: 2; }
   .vtc[data-step="mix"] .vtc-mix-list button { min-height: 0; letter-spacing: -.05em; gap: .22em; }
   .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) button {
-    flex-direction: row;
     gap: .18em;
     letter-spacing: -.045em;
   }
@@ -263,7 +261,7 @@
   .vtc[data-step="mix"] > .vtc-thermo { --gauge-top: calc(var(--mix-top) + 9.4 * var(--u)); height: calc(var(--top-work) - 9.4 * var(--u)); }
   .vtc[data-step="mix"] .vtc-mix-footer { grid-template-columns: minmax(0, 1fr) max(86px, calc(10 * var(--u))); }
 }
-/* 10種類で5段になるときも、右を全て内訳に使えるよう規定量は左のはかりへ。 */
+/* 背の低い画面では規定量をはかりの下へ。上は審査員、右は内訳3段に分ける。 */
 @container vtshell (max-height: 535px) and (min-aspect-ratio: 39 / 76) {
   /* 配合は採点しない工程。内訳が画面の上端まで要る高さでは、その間だけランクを休ませる。 */
   .vtc[data-step="mix"] .vtc-rank { visibility: hidden; }
@@ -275,7 +273,7 @@
     --mix-left: calc(100% - 6.6 * var(--u) - max(148px, 45%));
     --cp: calc(27.5 * var(--u));
   }
-  .vtc[data-step="mix"] .vtc-mix-summary { height: var(--top-work); grid-template-rows: auto minmax(0, 1fr); }
+  .vtc[data-step="mix"] .vtc-mix-summary { height: calc(var(--top-work) - 42px); grid-template-rows: auto minmax(0, 1fr); }
   .vtc[data-step="mix"] .vtc-mix-target {
     position: absolute;
     width: calc(100cqw - 6.6 * var(--u) - 100% - 4px);
@@ -285,12 +283,22 @@
     align-items: center;
     letter-spacing: -.045em;
   }
+  .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(4 of button:not([hidden]))) { --entries: 2; }
+  .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(4 of button:not([hidden]))) button {
+    justify-content: center;
+    padding: 0;
+    gap: .18em;
+    & b { margin: 0; }
+    & .fr-package { display: none; }
+  }
   .vtc[data-step="mix"] .vtc-mix-list {
     grid-row: 2; row-gap: 1px; align-content: start;
+    grid-auto-rows: minmax(0, 1fr);
+    max-height: 148px;
   }
   .vtc[data-step="mix"] .vtc-scale {
-    bottom: calc(43px + 2.2 * var(--u));
-    width: min(calc(var(--mix-left) - 7px), calc(var(--top-work) - 50px));
+    bottom: calc(43px + 1.8 * var(--u));
+    width: min(calc(var(--mix-left) - 7px), calc(var(--top-work) - 63px));
   }
   .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 11px), calc((var(--top-work) - 64px) / 290px)); }
   .vtc[data-step="mix"] .vtc-mix-selected .vtc-vs-flavor { letter-spacing: -.05em; }
@@ -326,7 +334,7 @@
   .vtc[data-step="mix"] .vtc-leaf-tags i { width: clamp(14px,3.35cqh,17px); height: clamp(14px,3.35cqh,17px); }
   .vtc[data-step="mix"] .vtc-leaf-grams { right: 1px; top: 1px; padding-inline: .12em; }
 }
-/* 上段の相手と審査員の下に器と配合内訳を収める。内訳が5段なら規定量だけ左へ移す。 */
+/* 審査員の下に器と配合内訳を収める。 */
 @container vtshell (min-aspect-ratio: 39 / 76) and (535px < height <= 680px) {
   .vtc[data-step="mix"] {
     --bench-room: calc(var(--top-work) - max(44px, 5 * var(--u)));
@@ -336,19 +344,6 @@
   .vtc[data-step="mix"] .vtc-rank { scale: .58; transform-origin: right top; }
   .vtc[data-step="mix"] .vtc-scale { width: min(calc(var(--mix-left) - 6px), calc(var(--bench-room) - 5.5 * var(--u))); }
   .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 11px), calc((var(--bench-room) - 42px) / 295px)); }
-  .vtc[data-step="mix"]:has(.vtc-mix-list button:nth-child(9 of button:not([hidden]))) {
-    & .vtc-mix-summary { grid-template-rows: auto minmax(0, 1fr); }
-    & .vtc-mix-list { row-gap: 1px; }
-    & .vtc-mix-target {
-      position: absolute;
-      width: calc(100cqw - 6.6 * var(--u) - 100% - 4px);
-      right: calc(100% + 3px);
-      bottom: 12px;
-      flex-direction: column-reverse;
-    }
-    & .vtc-scale { bottom: calc(var(--summary-bottom) + 34px); }
-    & .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 11px), calc((var(--bench-room) - 76px) / 295px)); }
-  }
 }
 
 /* 蒸らし時間。工程名の下から助言の上までを時計と温度計に使う。 */
@@ -1054,7 +1049,7 @@
   position: absolute; inset: 0; display: grid; justify-items: center; align-content: start; padding-top: max(4px, .45 * var(--u)); border-radius: 50%;
   background: radial-gradient(circle at 38% 26%, #fffbe2, #ffdf5e 46%, #f0a91f); box-shadow: inset 0 0 0 1.5px #fff3b0, 0 0 0 2px #2a1540, 0 4px 8px #070312b8;
 }
-.vs-judges svg { width: max(20px, 2.2 * var(--u)); fill: none; stroke: #2a1540; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vs-judges-face svg { width: max(20px, 2.2 * var(--u)); fill: none; stroke: #2a1540; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .vs-judges b {
   position: absolute; left: 50%; bottom: -2px; translate: -50% 0; padding: 1px 3px 2px; border-radius: 4px; white-space: nowrap;
   font: 900 12px/1.1 var(--font); letter-spacing: -.03em; color: #ffe477; background: #2a1540;
@@ -1094,9 +1089,51 @@
 @container vtshell (width < 310px) {
   .vs-foe-seat { display: none; }
 }
-/* 背の低い配合は内訳が画面の上端から始まる。審査員ボタンだけ残す（配合の間は相手の一言も無い）。 */
+/* 配合中の上段は審査員表と同じ順の四つの印。人数も含めて一つのボタンで表を開く。 */
+.vs-tastes { display: none; }
+.vtc[data-step="mix"] {
+  & .vs-foe { width: calc(27 * var(--u)); }
+  & .vtc-leaf:disabled { opacity: .46; cursor: default; }
+  & :is(.vs-foe-seat, .vs-foe-say) { display: none; }
+  & .vs-judges {
+    --seal: max(38px, 4.4 * var(--u));
+    display: flex;
+    align-items: center;
+    margin: 0;
+    width: 100%;
+    height: var(--seal);
+    padding-left: calc(var(--seal) * .8);
+    border-radius: 0;
+  }
+  & .vs-judges-face { right: auto; width: var(--seal); z-index: 1; }
+  & .vs-judges::after { inset: -2px 0; }
+  & .vs-tastes {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4% 0 5%;
+    height: 84%;
+    background: #21132e;
+    border-block: 1px solid #9861b2;
+    clip-path: polygon(0 0,100% 0,97% 100%,0 100%);
+    color: #fff9e8;
+    font: 700 max(14px, 1.65 * var(--u))/1 var(--font);
+    font-variant-numeric: tabular-nums;
+  }
+  & .vs-tastes > span { display: flex; align-items: center; }
+  & .vs-tastes i { width: 1.3em; aspect-ratio: 1; margin-right: .14em; }
+  & .vs-tastes svg { width: 100%; }
+  & .vs-tastes small { font-size: 12px; color: #e2d6eb; }
+  & .vs-tastes [data-count="0"] { color: #beaeca; }
+  & .vs-tastes [data-count="0"] i { opacity: .68; }
+}
+@container vtshell (width < 350px) {
+  .vtc[data-step="mix"] .vs-tastes { font-size: 13px; }
+}
 @container vtshell (max-height: 535px) and (min-aspect-ratio: 39 / 76) {
-  .vtc[data-step="mix"] :is(.vs-foe-say, .vs-foe-seat) { display: none; }
+  .vtc[data-step="mix"] .vs-foe { width: 86%; }
+  .vtc[data-step="mix"] .vs-judges { --seal: 36px; align-self: start; }
 }
 .vs-foe-card { height: 100%; box-sizing: border-box; padding: calc(.18 * var(--u)); background: var(--foe); clip-path: polygon(11% 0, 100% 0, 89% 100%, 0 100%); }
 .vs-foe-face { position: relative; height: 100%; overflow: hidden; background: #241a33; clip-path: inherit; }

@@ -20,7 +20,6 @@ const paths = {
   target: "M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0M12 1v6M12 17v6M1 12h6M17 12h6M12 12h.1",
   focus: "M9 3H4V8M15 3H20V8M9 21H4V16M15 21H20V16M16 12a4 4 0 1 1-8 0a4 4 0 0 1 8 0",
   redo: "M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10",
-  up: "M6 14L12 8L18 14 M6 20L12 14L18 20 M6 8L12 2L18 8",
   across: "M3 12H21M8 7L3 12L8 17M16 7L21 12L16 17",
   along: "M12 3V21M7 8L12 3L17 8M7 16L12 21L17 16",
   play: "M7 4L20 12L7 20Z",
@@ -29,6 +28,15 @@ const paths = {
 export function icon(id) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="${id === "play" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${id === "pause" ? 5 : 2.3}" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[id]}"/></svg>`;
 }
+
+// 投げる段階で上へ弾く○（斧マーク）と、その上の道筋・指の見本。
+export const puck = `<i class="puck"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path transform="rotate(24 12 12)" d="M10.4 2.7H16.6V8.9H14.3V22.4Q13 23.2 11.7 22.4V8.9H10.9Q8.4 9.7 5.6 12.6Q2.8 7 5 .9Q7.4 2.8 10.4 2.7Z"/></svg></i>`;
+const chevron = '<svg viewBox="0 0 24 14"><path d="M3 11.5L12 3L21 11.5"/></svg>';
+const swipeGuide = `<span class="gesture" aria-hidden="true">
+        <span class="way">${chevron.repeat(3)}</span>
+        <i class="fling">${puck}</i>
+        <i class="finger"><svg viewBox="0 0 48 64"><path d="M17 9a5.5 5.5 0 0 1 11 0V29.5a4.6 4.6 0 0 1 8.4 1.6a4.4 4.4 0 0 1 7.6 3.2V46Q44 61 30 61Q20.5 61 16 53L6.6 40.5a5 5 0 0 1 7.7-6.3L17 37.2Z"/><path d="M28 30V38M36.4 32V39"/></svg></i>
+      </span>`;
 
 const images = new URL("../../img/", import.meta.url).href;
 export const portrait = (id, face) => {
@@ -111,8 +119,7 @@ export function playScreen(match, opponent) {
     </header>
     <div class="lane">
       <button class="board" aria-label="的をタップして操作"><canvas></canvas><canvas></canvas>
-        <span class="rail" aria-hidden="true"><i class="band"></i><i class="needle"></i></span>
-        <span class="gesture" aria-hidden="true">${icon("up")}<i></i></span></button>
+        <span class="rail" aria-hidden="true"><i class="band"></i><i class="needle"></i></span></button>
       <div class="burst" hidden></div>
     </div>
     <div class="hand" aria-hidden="true">
@@ -127,9 +134,10 @@ export function playScreen(match, opponent) {
     <div class="console">
       <div class="tools">
         <button data-action="call" class="call"></button>
-        <button data-action="help">${icon("help")}遊び方</button>
+        <button data-action="help" aria-label="遊び方">${icon("help")}<span>遊び方</span></button>
         <button data-action="reset">${icon("redo")}構え直す</button>
       </div>
+      ${swipeGuide}
       <span class="swipe-cue"></span>
       <div class="advice" aria-live="polite"></div>
       <button class="action"></button>

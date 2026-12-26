@@ -21,6 +21,17 @@ def build_prompt(name: str, style_name: str = "_style") -> str:
     return f"{body}\n\n{style}"
 
 
+def next_number(out_dir: Path, stem: str) -> int:
+    # 整理した候補も生成記録に残る。同じ名前で別の絵を保存しない。
+    names = {p.name for p in out_dir.glob("*.png")}
+    log = out_dir / "log.jsonl"
+    if log.exists():
+        with log.open(encoding="utf-8") as records:
+            names.update(json.loads(line)["file"] for line in records if line.strip())
+    numbers = (Path(name).stem.rpartition("_") for name in names)
+    return 1 + max((int(n) for prefix, _, n in numbers if prefix == stem and n.isdecimal()), default=0)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
@@ -34,6 +45,10 @@ def main() -> int:
     args = ap.parse_args()
     key = os.environ["OPENAI_API_KEY"]
     prompt = build_prompt(args.name, args.style)
+    out_dir = ROOT / "originals"
+    out_dir.mkdir(exist_ok=True)
+    stem = f"{args.name}{('_' + args.tag) if args.tag else ''}"
+    number = next_number(out_dir, stem)
     headers = {"Authorization": f"Bearer {key}"}
     t0 = time.time()
     if args.edit:
@@ -50,16 +65,18 @@ def main() -> int:
     if r.status_code != 200:
         print(r.status_code, r.text[:2000], file=sys.stderr)
         return 1
-    out_dir = ROOT / "originals"
-    out_dir.mkdir(exist_ok=True)
-    stem = f"{args.name}{('_' + args.tag) if args.tag else ''}"
-    existing = sorted(out_dir.glob(f"{stem}_[0-9][0-9].png"))
-    start = len(existing) + 1
     saved = []
-    for i, item in enumerate(r.json()["data"]):
+    for item in r.json()["data"]:
         raw = base64.b64decode(item["b64_json"])
-        dest = out_dir / f"{stem}_{start + i:02d}.png"
-        dest.write_bytes(raw)
+        while True:
+            dest = out_dir / f"{stem}_{number:02d}.png"
+            number += 1
+            try:
+                with dest.open("xb") as image:
+                    image.write(raw)
+                break
+            except FileExistsError:
+                continue
         saved.append(dest)
         rec = {"file": dest.name, "sha256": hashlib.sha256(raw).hexdigest(), "model": args.model, "size": args.size,
                "quality": args.quality, "prompt_file": f"prompts/{args.name}.txt", "style_file": f"prompts/{args.style}.txt", "edit_from": [os.path.relpath(Path(p).resolve(), ROOT.parent.parent) for p in args.edit],

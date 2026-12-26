@@ -19,13 +19,13 @@ import { announce, celebrate, hitKind } from "./celebrate.js";
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
 import { Board, DRIVE_MS, SWING_MS, FLIGHT_MS } from "./board.js";
-import { CAST, playScreen, icon, portrait, setPose } from "./ui.js";
+import { CAST, playScreen, icon, puck, portrait, setPose } from "./ui.js";
 
 const aiming = (phase) => ["x", "y", "power"].includes(phase);
 const moving = (phase) => phase === "x" || phase === "y";
 const phases = { ready: "choice", x: "horizontal", y: "vertical", cpu: "opponent-ready" };
-const actions = { ready: "構える", x: "横を止める", y: "縦を止める", power: "ここから上へスワイプ", flight: "投げています" };
-const actionIcons = { ready: "focus", x: "across", y: "along", power: "up" };
+const actions = { ready: "構える", x: "横を止める", y: "縦を止める", power: "上へスワイプして投げる", flight: "投げています" };
+const actionIcons = { ready: "focus", x: "across", y: "along" };
 
 export const tiles = (shots, count, active = false) =>
   Array.from({ length: count }, (_, i) => {
@@ -104,13 +104,23 @@ export class Play {
           this.board.hold(this.pending, progress);
           this.advice.textContent = "";
         }
-        const message = !this.pull.pulling ? "照準固定" : progress < this.minSwipe ? "そのまま上へ" : "離して投げる";
-        if (message !== this.swipeCue.textContent) this.swipeCue.textContent = message;
+        // ○は指と同じだけ上がる。
+        this.action.querySelector(".puck")?.style.setProperty("--rise", progress);
+        const armed = this.pull.pulling && progress >= this.minSwipe;
+        const message = !this.pull.pulling ? "照準固定" : armed ? "離して投げる" : "そのまま上へ";
+        if (message !== this.swipeCue.textContent) {
+          this.swipeCue.textContent = message;
+          this.action.dataset.armed = armed;
+        }
       },
-      onRelease: () => this.launch(),
+      onRelease: (_, progress) => {
+        // 離した高さから、○が上へ弾かれて消える。
+        this.$(".gesture").style.setProperty("--rise", progress);
+        this.launch();
+      },
       onCancel: (reason) => {
         if (this.life.signal.aborted) return;
-        this.board.hold(this.pending, 0);
+        this.board.hold(this.pending);
         if (this.paused) return;
         this.advice.textContent = reason === "lean" ? "横に流さず、まっすぐ上へ" : "もう少し上へスワイプして離そう";
       },
@@ -244,7 +254,7 @@ export class Play {
   showCall(cue) {
     this.$(".game-callout")?.remove();
     this.sound.play("call");
-    announce(this.$(".board"), cue, this.board.position(this.target));
+    announce(this.$(".board"), cue, this.board.position(this.target), this.board.edge());
     this.callTimer = setTimeout(() => this.clearCall(), 1160);
   }
   declare(id) {
@@ -433,11 +443,11 @@ export class Play {
       if (this.pending.score && !this.pending.closedAdjust) tip = zoneLabel(this.pending) + "　" + tip;
     }
     this.advice.textContent = tip;
-    this.action.innerHTML = icon(actionIcons[phase] || "arrow") + label;
+    this.action.innerHTML = phase === "power" ? `${puck}<span>${label}</span>` : icon(actionIcons[phase] || "arrow") + label;
     this.$(".board").setAttribute("aria-label", "的 ・ " + label);
     this.speak(phase);
     if (moving(phase)) this.guide();
-    if (phase === "power") this.board.hold(this.pending, 0);
+    if (phase === "power") this.board.hold(this.pending);
   }
   speak(phase, victory) {
     const s = this.session;

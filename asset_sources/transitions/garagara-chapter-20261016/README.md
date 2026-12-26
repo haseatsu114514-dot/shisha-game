@@ -10,17 +10,17 @@
 
 | 動画 | 内容 |
 |---|---|
-| [garagara-S_free.mp4](garagara-S_free.mp4) | S賞・漆と真鍮 |
-| [garagara-A_free.mp4](garagara-A_free.mp4) | A賞・漆と真鍮 |
-| [garagara-B_mono.mp4](garagara-B_mono.mp4) | B賞・紫1色 |
-| [garagara-C_mono.mp4](garagara-C_mono.mp4) | C賞・紫1色 |
+| [garagara-S_free.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/garagara-chapter-20261016/garagara-S_free.mp4) | S賞・漆と真鍮 |
+| [garagara-A_free.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/garagara-chapter-20261016/garagara-A_free.mp4) | A賞・漆と真鍮 |
+| [garagara-B_mono.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/garagara-chapter-20261016/garagara-B_mono.mp4) | B賞・紫1色 |
+| [garagara-C_mono.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/garagara-chapter-20261016/garagara-C_mono.mp4) | C賞・紫1色 |
 
 ## 章題（CI129・`remake/js/motions/chapter-title.js`）
 
 | 動画 | 内容 |
 |---|---|
-| [chapter-1.mp4](chapter-1.mp4) | 白い画面にはじめが一人で歩いて現れ、すみ・つむぎ・アダム・なる・みんとが一人ずつ、先に立ちのぼる薄い煙の中から歩み出て列に加わる。題字は上から順に浮かび、「煙がつなぐ街」は一文字ずつ。全員そろうと採用画像と同じ並びで約2秒止まる。人物と題字は採用画像から切り出した透過レイヤー（`assets/ui/chapters/ch1_layers/`） |
-| [chapter-2.mp4](chapter-2.mp4)・[chapter-4.mp4](chapter-4.mp4)・[chapter-5.mp4](chapter-5.mp4) | 一枚絵は切らずに、ぼやけた状態から人物、題字の順にピントが合い、少し寄った画面がゆっくり戻る。最後に題字の上を光が一筋走る |
+| [chapter-1.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/garagara-chapter-20261016/chapter-1.mp4) | 白い画面にはじめが一人で歩いて現れ、すみ・つむぎ・アダム・なる・みんとが一人ずつ、先に立ちのぼる薄い煙の中から歩み出て列に加わる。題字は上から順に浮かび、「煙がつなぐ街」は一文字ずつ。全員そろうと採用画像と同じ並びで約2秒止まる。人物と題字は採用画像から切り出した透過レイヤー（`assets/ui/chapters/ch1_layers/`） |
+| [chapter-2.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/garagara-chapter-20261016/chapter-2.mp4)・[chapter-4.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/garagara-chapter-20261016/chapter-4.mp4)・[chapter-5.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/garagara-chapter-20261016/chapter-5.mp4) | 一枚絵は切らずに、ぼやけた状態から人物、題字の順にピントが合い、少し寄った画面がゆっくり戻る。最後に題字の上を光が一筋走る |
 
 絵のない第三章は文字が一行ずつ浮かぶ。動きを減らす設定・画像の読み込み失敗では従来の静止表示。
 

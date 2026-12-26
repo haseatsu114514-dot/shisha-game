@@ -193,7 +193,7 @@ function setup(ui, config) {
 // 相手の進み具合は工程名だけ。配合と点数は開票まで見せない。
 function opponent(other, seat, judges, room) {
   const talk = el("p.vs-foe-say");
-  const root = el("div.vs-foe", { style: { "--foe": seat ? "#ffdb5d" : "#ff6395" } }, [
+  const root = el("div.vs-foe.vd-opponent", { style: { "--foe": seat ? "#ffdb5d" : "#ff6395" } }, [
     el("div.vs-foe-seat", [el("div.vs-foe-card", [el("div.vs-foe-face", [
       el("img", { src: faceIconUrl(other.character), alt: other.name }),
     ])])]), talk, judges,

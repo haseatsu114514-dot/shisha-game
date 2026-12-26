@@ -778,8 +778,15 @@ html, body { overscroll-behavior: none; }
   rotate: -7deg;
   filter: drop-shadow(.55cqw .45cqw .25cqw #1c0b3880);
 }
+.sv-box > img {
+  width: 11.8cqw;
+  padding: .6cqw;
+  border-radius: 50%;
+  background: var(--night);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 2px var(--night);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .sv-box { animation: sv-box-in .25s ease-out; }
+  .sv-box > .shop-product-art { animation: sv-box-in .25s ease-out; }
 }
 @keyframes sv-box-in { from { opacity: 0; rotate: -23deg; translate: -2cqw 0; } }
 
@@ -1089,6 +1096,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-winner {
   position: relative;
+  container: winner / size;
   overflow: hidden;
   flex: 1;
   min-height: 0;
@@ -1096,17 +1104,15 @@ html, body { overscroll-behavior: none; }
   background: var(--scene) center 25% / cover;
 }
 .sv-result[data-result="win"] .sv-winner {
-  container: winner / size;
   background: var(--menu-smoke) center / cover, var(--screentone), var(--burst);
 }
 .sv-result[data-result="win"] .sv-winner > img {
-  height: 152%;
+  height: 146%;
   object-fit: contain;
-  bottom: -52%;
+  bottom: -46%;
   left: 43%;
   transform: translateX(-50%);
 }
-.sv-result[data-result="win"] .sv-winner h1 { font-size: min(21cqw, 23cqh); }
 .sv-shop {
   position: absolute;
   left: 0;
@@ -1123,9 +1129,9 @@ html, body { overscroll-behavior: none; }
 }
 .sv-shop img { width: 7.4cqw; }
 .sv-winner > img {
-  --head: max(48cqw, 27cqh);
-  --at-x: 50%;
-  --at-y: calc(36% + env(safe-area-inset-top) / 2);
+  --head: min(58cqw, 76cqh);
+  --at-x: 44%;
+  --at-y: calc(36% + env(safe-area-inset-top) / 3);
   position: absolute;
   filter: drop-shadow(-.6cqw 0 white) drop-shadow(1.3cqw .4cqw #22083d);
 }
@@ -1133,7 +1139,7 @@ html, body { overscroll-behavior: none; }
   position: absolute;
   bottom: 7%;
   right: 5%;
-  font: 900 min(21cqw, 11.6cqh)/1.14 "Suien Title", var(--font);
+  font: 900 min(21cqw, 23cqh)/1.14 "Suien Title", var(--font);
   transform: rotate(-9deg) skew(-10deg);
   color: var(--yellow);
   paint-order: stroke;
@@ -1256,7 +1262,10 @@ html, body { overscroll-behavior: none; }
 .sv-report {
   width: min(96cqw, 96vw);
   max-width: none;
-  max-height: calc(var(--sv-height) - max(env(safe-area-inset-top), 2cqh) - max(env(safe-area-inset-bottom), 2cqh));
+  --safe-top: max(env(safe-area-inset-top), 2cqh);
+  --safe-bottom: max(env(safe-area-inset-bottom), 2cqh);
+  inset: var(--safe-top) 0 calc(100dvh - var(--sv-height) + var(--safe-bottom));
+  max-height: calc(var(--sv-height) - var(--safe-top) - var(--safe-bottom));
   padding: 0 2.6cqw 2.6cqw;
   border: .7cqw solid var(--paper);
   background: var(--violet);
@@ -1286,6 +1295,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-report-face + .sv-report-face { left: auto; right: 0; scale: -1 1; background: var(--opponent); }
 .sv-report-face img { --head: 20cqw; --at-x: 46%; --at-y: 16%; }
+.sv-report header:has(.is-doctor) .sv-report-face + .sv-report-face img { --head: 17cqw; --at-y: 12%; }
 .sv-report .sv-totals { grid-template-columns: 1fr 33% 1fr; }
 .sv-report .sv-totals > span {
   background: var(--night);
@@ -1328,6 +1338,31 @@ html, body { overscroll-behavior: none; }
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+.sv-report-actions {
+  display: flex;
+  flex: none;
+  gap: 1cqw;
+}
+#versus .sv-report-actions .sv-more {
+  flex: none;
+  width: 38%;
+  background: var(--yellow);
+  color: var(--night);
+  clip-path: var(--menu-cut);
+  font: 900 max(14px, 4cqw)/1.35 var(--font);
+}
+#versus .sv-report-actions .sv-more[hidden] { display: none; }
+.sv-more::after {
+  content: "";
+  display: inline-block;
+  margin: 0 0 .2em .5em;
+  width: .45em;
+  height: .45em;
+  border: solid;
+  border-width: 0 3px 3px 0;
+  rotate: 45deg;
+}
+.sv-more[data-end="true"]::after { rotate: 225deg; margin-bottom: 0; }
 .sv-report li {
   text-align: left;
   display: grid;
@@ -1347,7 +1382,7 @@ html, body { overscroll-behavior: none; }
 .sv-report li[data-pick="hold"] { border-color: transparent; }
 .sv-report .sv-icon { width: 100%; border: 2px solid var(--pick); background: var(--pick); }
 .sv-report li b { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5em; color: #5c269a; font-size: max(13px, 4cqw); }
-.sv-report li b small { font-size: max(11px, .8em); color: #6d5490; }
+.sv-report li b small { font-size: max(12px, .8em); color: #6d5490; }
 .sv-report strong {
   padding: .16em .8em;
   white-space: nowrap;
@@ -1376,7 +1411,7 @@ html, body { overscroll-behavior: none; }
   box-shadow: .8cqw .95cqw var(--night);
 }
 .sv-prize small { display: block; font-size: max(12px, 3.8cqw); color: var(--violet); }
-.sv-prize strong { font-size: 4.8cqw; font-weight: 900; letter-spacing: -.035em; }
+.sv-prize strong { font-size: max(12px, 4.8cqw); font-weight: 900; letter-spacing: -.035em; }
 .sv-prize .shop-product-art {
   display: grid; place-items: center; width: 19cqw; height: 17cqw;
   rotate: -7deg;
@@ -1407,7 +1442,7 @@ html, body { overscroll-behavior: none; }
   background: var(--menu-smoke) center / cover, var(--screentone),
     repeating-conic-gradient(from 3deg at 44% 44%, #fff0a6 0deg 7deg, #ffc93f 7.4deg 14.6deg, #fff0a6 15deg);
 }
-.sv-result.sv-perfect .sv-winner h1 { font-size: min(18cqw, 20cqh); right: 3%; white-space: nowrap; letter-spacing: -.02em; }
+.sv-result.sv-perfect .sv-winner h1 { font-size: min(16.8cqw, 19cqh); right: 4%; white-space: nowrap; letter-spacing: -.02em; }
 .sv-time {
   display: flex;
   align-items: center;
@@ -1448,20 +1483,21 @@ html, body { overscroll-behavior: none; }
 @container versus (height < 630px) {
   #versus .sv-result[data-result="win"] { --space: 1.15cqh; }
 }
-/* 上端の安全域や保存不可の告知で絵が横長になるときは、スチルと店名を左右に分ける。 */
+/* 投票や再挑戦の文量で絵が横長になったら、左に人物、右に店名と勝敗を寄せる。 */
 @container winner (aspect-ratio > 6/5) {
-  .sv-result[data-result="win"] .sv-winner > img { height: 145%; bottom: -47%; left: 39%; }
-  .sv-result.sv-all-clear .sv-winner > img { height: 121%; bottom: -20%; }
-  .sv-result[data-result="win"] .sv-shop {
+  .sv-result[data-result="lose"] .sv-winner > img { --head: min(52cqw, 78cqh); --at-x: 32%; --at-y: 42%; }
+  .sv-result[data-result="win"] .sv-winner > img { height: 140%; bottom: -41%; left: 35%; }
+  .sv-result.sv-all-clear .sv-winner > img { height: 115%; bottom: -15%; left: 38%; }
+  .sv-result .sv-shop {
     left: auto;
     right: 0;
     padding-inline: 5cqw 2.2cqw;
     clip-path: polygon(3cqw 0,100% 0,100% 100%,0 100%);
   }
-  .sv-result[data-result="win"] .sv-winner h1 { font-size: min(17cqw, 28cqh); bottom: 10%; right: 3%; }
-  .sv-result.sv-all-clear .sv-winner h1 { font-size: min(12cqw, 21cqh); right: 1%; }
-  .sv-result.sv-perfect .sv-winner h1 { font-size: min(13.4cqw, 24cqh); right: 2%; }
-  .sv-result[data-result="win"] .sv-winner h1 small { font-size: 12px; }
+  .sv-result .sv-winner h1 { font-size: min(18cqw, 30cqh); bottom: 11%; }
+  .sv-result.sv-all-clear .sv-winner h1 { font-size: min(10.8cqw, 21cqh); right: 2%; }
+  .sv-result.sv-perfect .sv-winner h1 { font-size: min(12cqw, 24cqh); right: 4%; }
+  .sv-result .sv-winner h1 small { font-size: 12px; }
   #versus .sv-result[data-result="win"] .sv-review {
     width: max(44px, 16cqw);
     height: clamp(44px, 36cqh, 20cqw);
@@ -1469,10 +1505,15 @@ html, body { overscroll-behavior: none; }
   }
 }
 @container winner (height < 172px) {
-  .sv-result[data-result="win"] .sv-shop:has(+ h1 small) { display: none; }
+  .sv-shop:has(+ h1 small) { display: none; }
 }
 @container winner (height < 120px) {
-  .sv-result[data-result="win"] .sv-shop { display: none; }
+  .sv-shop { display: none; }
+}
+/* 博士の胸像だけは髪から顎までが大きい。眼鏡と口が下端で切れないよう引く。 */
+.sv-result:has(.sv-totals.is-doctor) .sv-winner > .sv-cast {
+  --head: min(45cqw, 55cqh);
+  --at-y: 36%;
 }
 .sv-exp {
   display: grid;
@@ -1542,7 +1583,7 @@ html, body { overscroll-behavior: none; }
   #versus .sv-result footer .sv-back { font-size: 14px; }
   .sv-exp small { font-size: max(12px, 3.85cqw); letter-spacing: -.025em; }
   .sv-totals.is-doctor b { font-size: 10cqw; }
-  #versus .sv-result footer .sv-go:not(:only-child) { padding-right: 3cqw; }
+  #versus .sv-result footer .sv-go:not(:only-child) { padding-right: 5cqw; }
   .sv-score strong { line-height: 1.8; }
   .sv-voters { gap: 1.1cqw; }
   .sv-report header { padding-top: 1.1cqw; }
@@ -1552,9 +1593,12 @@ html, body { overscroll-behavior: none; }
   .sv-tip { font-size: max(13px,4cqw); }
 }
 @container versus (width < 300px) {
-  .sv-report .sv-totals > span { font-size: max(11px,3.85cqw); letter-spacing: -.06em; }
+  .sv-report .sv-totals > span { font-size: 12px; letter-spacing: -.06em; }
+  .sv-report .sv-totals.is-doctor { grid-template-columns: 1fr 30% 1fr; }
   .sv-report li { grid-template-columns: 13cqw minmax(0,1fr) auto; padding-inline: 1.4cqw; }
   .sv-report li b { font-size: 12px; line-height: 1.15; text-wrap: balance; }
+  .sv-marks { gap: .24em; }
+  .sv-marks i { gap: .14em; padding-inline: .18em; }
   .sv-report strong { padding-inline: .59em; font-size: 12px; }
   .sv-report .sv-totals b { font-size: 12.3cqw; }
   #versus .sv-score { padding-inline: 2.1cqw; }
@@ -1591,7 +1635,7 @@ html, body { overscroll-behavior: none; }
   gap: .4em;
   align-items: center;
   color: var(--violet);
-  font-size: max(11px,3.65cqw);
+  font-size: max(12px,3.65cqw);
   font-weight: 900;
 }
 .sv-rematch small b {
@@ -1843,7 +1887,7 @@ html, body { overscroll-behavior: none; }
   clip-path: var(--menu-cut);
 }
 .sv-sizing :focus-visible, .sv-browser :focus-visible { outline: 3px solid #8e61de; outline-offset: -4px; }
-.sv-sizing [data-size] {
+.sv-sizing :is([data-size], .sv-quick) {
   text-align: left;
   display: grid;
   grid-template-columns: 32px 1fr 16px;
@@ -1856,7 +1900,7 @@ html, body { overscroll-behavior: none; }
   clip-path: polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);
 }
 .sv-sizing [aria-pressed="true"] { background: #ffe272; color: #281240; }
-.sv-sizing [aria-pressed="true"]::after {
+.sv-sizing [data-size][aria-pressed="true"]::after {
   content: "";
   width: 14px;
   height: 8px;
@@ -1866,6 +1910,32 @@ html, body { overscroll-behavior: none; }
 }
 .sv-sizing svg { width: 100%; stroke: currentColor; stroke-width: 2.5; fill: none; }
 .sv-sizing small { display: block; margin-top: .2em; font: 700 clamp(13px,3.65vw,14px)/1.35 var(--font); text-wrap: pretty; }
+/* 会話は二択の画面サイズと独立したスイッチ。 */
+.sv-sizing button.sv-quick {
+  background: #e9dfff;
+  color: #32145a;
+  grid-template-columns: 32px 1fr auto;
+  padding-block: .55em;
+  clip-path: none;
+  border-left: 4px solid #7239c6;
+}
+.sv-sizing .sv-quick b {
+  padding: .2em 0;
+  width: 3.4em;
+  color: white;
+  background: #5a4a70;
+  text-align: center;
+  font: italic 900 14px/1.35 var(--font);
+  clip-path: var(--menu-cut);
+}
+.sv-sizing .sv-quick[aria-pressed="true"] { background: #5523a1; color: white; }
+.sv-sizing .sv-quick[aria-pressed="true"] b { background: #ffe272; color: #281240; }
+@media (max-height: 520px), (max-width: 355px) {
+  .sv-sizing { --pad: 8px; }
+  .sv-sizing h2 { min-height: 44px; font-size: 18px; }
+  .sv-sizing :is([data-size],button.sv-quick) { padding: .4em .5em; gap: .35em; font-size: 16px; }
+  .sv-sizing button.sv-quick { grid-template-columns: 25px 1fr auto; }
+}
 .sv-sizing form { margin: 0 auto; width: 72%; }
 .sv-sizing form button { background: #6032b5; color: white; }
 

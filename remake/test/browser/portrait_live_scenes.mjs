@@ -26,17 +26,17 @@ async function rotate(page, name) {
   await native(page, name);
 }
 
-// AXE RUSH では画面下の横長ボタン全体がスワイプの開始領域。
+// AXE RUSH では斧の○を上へ弾く。○の左右も含めた画面下の全体がスワイプの開始領域。
 async function swipeButton(page) {
   const handle = button(page, "axe-pull-handle");
   const guide = await handle.boundingBox();
-  const arrow = await handle.locator("svg").boundingBox();
+  const mark = await handle.locator("svg").boundingBox();
   const stage = await button(page, "axe-game").boundingBox();
-  assert(guide.width > stage.width * .85 && guide.height >= 44, "the swipe button reaches both thumbs");
-  assert(Math.abs(guide.x + guide.width / 2 - (stage.x + stage.width / 2)) < 2, "the swipe button is centered");
+  assert(guide.width > stage.width * .85 && guide.height >= 44, "the swipe area reaches both thumbs");
+  assert(Math.abs(guide.x + guide.width / 2 - (stage.x + stage.width / 2)) < 2, "the swipe area is centered");
   assert(guide.y + guide.height > stage.y + stage.height * .94 && guide.y + guide.height <= stage.y + stage.height + 1);
-  assert(arrow?.width > 0 && arrow.height > 0 && arrow.y >= guide.y && arrow.y + arrow.height <= guide.y + guide.height
-    && arrow.x >= guide.x && arrow.x + arrow.width <= guide.x + guide.width, "the upward gesture icon fits inside the button");
+  assert(mark?.width > 0 && mark.height > 0 && mark.y >= guide.y && mark.y + mark.height <= guide.y + guide.height
+    && mark.x >= guide.x && mark.x + mark.width <= guide.x + guide.width, "the axe mark to flick fits inside the swipe area");
   assert.match(await handle.innerText(), /上/);
   assert.equal(await page.locator(".axe-rush .swipe-cue").innerText(), "照準固定");
   return guide;
@@ -902,7 +902,7 @@ await suite("portrait_live_scenes", async check => {
     const guide = await swipeButton(page);
     const powerCall = await call.boundingBox();
     assert(powerCall.y >= board.y + board.height && powerCall.y + powerCall.height <= guide.y, "the kill-shot button remains below the board and above the swipe area");
-    assert(Math.abs(guide.y - primary.y) < 2, "the swipe starts on the same button that stopped both axes");
+    assert(guide.y <= primary.y + 1 && guide.y + guide.height >= primary.y + primary.height - 1, "the swipe area covers the button that stopped both axes");
     await flickFromHandle(page, { touch: true, x: guide.x + guide.width / 4, y: guide.y + guide.height * .8 });
     await phase("result");
     await assertAxeStuck(page);
