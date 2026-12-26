@@ -72,6 +72,10 @@ export function createJudgeData(rival, { sound, onPause } = {}) {
 
   return {
     button, show,
+    // 棚・内訳のどちらで選んでも、その葉に付く印を全て指す。人気度の値は変えない。
+    markTastes(families) {
+      for (const mark of tastes.children) mark.toggleAttribute("data-selected", families.includes(mark.dataset.taste));
+    },
     dispose() {
       sheet?.close();
       button.remove();

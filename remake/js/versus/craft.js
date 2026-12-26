@@ -143,7 +143,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     practiceKind: "versus", audienceIds: [], stage,
     retryAssist: assistLevel > 0, retryAssistLevel: assistLevel,
     previewDuel: !final, previewCup: final,
-    orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
+    orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT, onMixSelection: judges.markTastes,
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),
   });

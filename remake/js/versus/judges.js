@@ -33,7 +33,7 @@ function tasteMark(judges, id) {
   const value = signed(score);
   return el("span.sv-demand", {
     title: label + "の人気度 " + value, style: { "--g": color },
-    dataset: { popularity: score, sign: score > 0 ? "plus" : score < 0 ? "minus" : "even" },
+    dataset: { taste: id, popularity: score, sign: score > 0 ? "plus" : score < 0 ? "minus" : "even" },
   }, [
     el("i.vtc-genre", { html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
     el("strong", value),
