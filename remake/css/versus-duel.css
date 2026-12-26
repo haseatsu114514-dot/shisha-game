@@ -459,22 +459,60 @@
   .vd-shop span { display: none; }
 }
 
+/* 対戦前の席色は機材選択まで自分側。作り始めたら相手の顔に進捗を添える。 */
+.sv-gear header .vd-gear-side { color: #fff9ec; letter-spacing: .08em; }
+.vd-gear-side b {
+  margin-right: .45em;
+  padding: 0 .5em;
+  background: #ff83ac;
+  text-shadow: none;
+  color: #211133;
+}
+.vd-gear-side[data-side="1"] b { background: #ffdb5d; }
+.vd-opponent .vs-foe-say {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25em;
+  padding: 0;
+  background: #190c2c;
+  clip-path: polygon(3% 0,100% 0,97% 100%,0 100%);
+  font-weight: 900;
+  color: #fffaf0;
+  font-size: max(12px,1.23 * var(--u));
+  white-space: nowrap;
+}
+.vd-opponent .vs-foe-say b {
+  padding: .16em .39em;
+  background: var(--foe);
+  color: #211133;
+  font-style: italic;
+  clip-path: polygon(9% 0,100% 0,91% 100%,0 100%);
+}
+.vd-opponent .vs-foe-say.is-away span { color: #ffad88; }
+/* 共通のカウント位置を保ち、数字が重なる間だけパッドの表示を抑える。 */
+.vtc[data-step="dodge"]:has(.vd-opponent):has(> .vtc-count:not([hidden])) .vtc-dodge-layouts { opacity: .06; }
+
 /* 配合中は採点が動かない。ランクの位置に相手の進み具合と接続状態を残す。 */
 .vtc[data-step="mix"]:has(.vd-opponent) .vtc-rank { visibility: hidden; }
 .vtc[data-step="mix"] .vs-foe.vd-opponent {
   width: calc(100% - 2 * var(--draw-gauge-left));
   & .vs-judges { order: -1; }
   & .vs-foe-say {
-    display: grid;
+    display: flex;
     flex: none;
     margin-left: auto;
-    width: calc(10 * var(--u));
+    width: max(82px,10 * var(--u));
     height: max(36px, 4.4 * var(--u));
-    padding: 0 .2em;
     clip-path: none;
-    text-align: center;
-    color: var(--foe);
-    letter-spacing: -.03em;
+    flex-direction: column;
+    gap: 0;
+    letter-spacing: -.045em;
     line-height: 1.25;
+    & b { padding-block: 0; }
   }
+}
+@container vtshell (width < 365px) {
+  .vd-opponent .vs-foe-say { flex-direction: column; gap: 0; line-height: 1.25; }
+  .vd-opponent .vs-foe-say b { padding-block: 0; }
 }

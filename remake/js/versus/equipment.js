@@ -82,7 +82,12 @@ export function chooseEquipment(rival, first, sound, judges, player = null) {
         }
       },
     }, [
-      el("header", [el("small", "GEAR SELECT"), el("h1", "機材を選べ"), peek]),
+      el("header", [
+        player ? el("small.vd-gear-side", { dataset: { side: player.side } }, [
+          el("b", (player.side + 1) + "P"), rival.shop,
+        ]) : el("small", "GEAR SELECT"),
+        el("h1", "機材を選べ"), peek,
+      ]),
       el("div.sv-kit-stage", samples),
       el("div.sv-kits", { role: "group", "aria-label": "ハガルと熱管理器" }, items),
       el("div.sv-gear-tip", [

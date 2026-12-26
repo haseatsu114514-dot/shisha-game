@@ -243,7 +243,8 @@ function setup(ui, config) {
 
 // 相手の進み具合は工程名だけ。配合と点数は開票まで見せない。
 function opponent(other, seat, judges, room) {
-  const talk = el("p.vs-foe-say");
+  const progress = el("span");
+  const talk = el("p.vs-foe-say", [el("b", (seat + 1) + "P " + (room ? "相手" : "CPU")), progress]);
   const root = el("div.vs-foe.vd-opponent", { style: { "--foe": seat ? "#ffdb5d" : "#ff6395" } }, [
     el("div.vs-foe-seat", [el("div.vs-foe-card", [el("div.vs-foe-face", [
       el("img", { src: faceIconUrl(other.character), alt: other.name }),
@@ -254,7 +255,8 @@ function opponent(other, seat, judges, room) {
     const p = room?.state.players[seat];
     const status = !room ? names[other.character] : room.error ? (room.error === "network" ? "再接続中" : "部屋終了")
       : p.submitted ? "提供完了" : !p.online ? "離席中" : stages[p.step] ?? "機材選び";
-    talk.textContent = (seat + 1) + "P " + (room ? "" : "CPU ") + status;
+    if (progress.textContent !== status) progress.textContent = status;
+    talk.classList.toggle("is-away", !!room && (!!room.error || (!p.submitted && !p.online)));
   }
   update();
   const interval = room && setInterval(update, 1000);
@@ -275,7 +277,7 @@ async function make(ui, { players, rival, side }, room) {
   ui.music("craft");
   const judges = createJudgeData(rival, { sound: ui.sound });
   try {
-    const equipment = await chooseEquipment(rival, true, ui.sound, judges, players[side]);
+    const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side });
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
     const id = players[side].character;
