@@ -145,12 +145,16 @@ function comment(slip, guest, reason) {
 function balanceTable(entries, marks) {
   const parts = entries.map(balanceParts);
   const items = [["均等配分", "symmetry"], ["フルーティ", "fruit"], ["吸い感", "draw"], ["技術点の1割", "technique"]];
-  const row = (label, values) => el("tr", [
-    el("td", values[0] + "点"), el("th", { scope: "row" }, label), el("td", values[1] + "点"),
+  const row = (label, values, unit = "点") => el("tr", [
+    el("td", values[0] + unit), el("th", { scope: "row" }, label), el("td", values[1] + unit),
   ]);
   return el("table.sv-dr-breakdown", [
     el("thead", [el("tr", ["1P", "採点項目", "2P"].map(text => el("th", { scope: "col" }, text)))]),
-    el("tbody", items.map(([label, key]) => row(label, parts.map(p => number(p[key]))))),
+    el("tbody", [
+      ...items.map(([label, key]) => row(label, parts.map(p => number(p[key])))),
+      row("味の減点", parts.map(p => p.penalty ? "−" + p.penalty : "0"), "%"),
+      row("吸い感の倍率", parts.map(p => p.preferred ? "×1" : "×0.5"), ""),
+    ]),
     el("tfoot", [row("特別採点", marks)]),
   ]);
 }
@@ -436,7 +440,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
       type: "button", "aria-haspopup": "dialog", "aria-label": "半分先生の採点内訳を見る",
       onclick: () => {
         sound("cursor");
-        openBalanceSheet(balanceTable(entries, marks));
+        openBalanceSheet(rival.judges[1], balanceTable(entries, marks));
       },
     }, "内訳"));
     views.hidden = footer.hidden = false;

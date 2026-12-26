@@ -156,7 +156,7 @@ export const scenes = {
   dr_charcoal: {
     brief: [0, 1, 2, 3, 4, 5, 6, 15],
     intro: [
-      ["dr_charcoal", "やあ、はじめくん。四人との勝負、見ていたよ", "smile"],
+      ["dr_charcoal", "やあ、逢縁くん。四人との勝負、見ていたよ", "smile"],
       ["naru", "審査は俺たち四人だ。吸い感は全員、普通で頼むぜ", "smile"],
       ["ageha", "うちは甘い派！ 甘いのが、いちばんアガるし♪", "smile"],
       ["naru", "俺も甘い派だ。……バイブスじゃなくて、理論でな", "serious"],
@@ -175,7 +175,7 @@ export const scenes = {
       ["hajime", "はい。……お願いします、博士"],
     ],
     win: [
-      ["dr_charcoal", "私の負けだ。いい熱だったよ、はじめくん", "smile"],
+      ["dr_charcoal", "私の負けだ。いい熱だったよ、逢縁くん", "smile"],
       ["naru", "よっしゃあ！ ……って、俺も負けた側だったわ", "excited"],
       ["ageha", "ハジメっち、最強じゃん！ アイス、全員ぶんね！", "smile"],
       ["hajime", "勝ったのに……？"],
