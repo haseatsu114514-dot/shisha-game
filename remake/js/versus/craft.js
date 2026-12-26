@@ -39,8 +39,8 @@ function coachFor(cs, { first, retry, judges, free }) {
     if (n) return first ? `この吸い感が好きな審査員は${n}人です♪` : `この吸い感が好きな審査員は${n}人だ`;
     return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
-  const mixTip = first ? "数字は味の人気度！ 苦手な人がいると下がりますッ！"
-    : free ? "数字は味の人気度。苦手な人がいるとマイナス" : "数字は味の人気度。苦手な人の分は引いてあるぞ";
+  const mixTip = first ? "上の数字は味の人気度！ 苦手な人がいると下がりますッ！"
+    : free ? "上の数字は味の人気度。苦手な人の分はマイナス" : "上の数字は味の人気度。苦手な人の分は引いてあるぞ";
   function lesson(brief, instructions) {
     const lines = retry ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
@@ -86,6 +86,7 @@ function coachFor(cs, { first, retry, judges, free }) {
       ["ctrl", first ? "2口吸ったら、虹に合わせて「提供する」ですッ！" : "2口以上吸って、虹に合わせたら提供しよう"],
     ]),
   };
+  let pickedFlavor;
   const lessonCoach = {
     name: first ? "ココタン" : "はじめ",
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
@@ -94,6 +95,10 @@ function coachFor(cs, { first, retry, judges, free }) {
         const left = step.rule.minimum - step.rule.total;
         if (left > 0 && step.rule.atLimit) return first ? `${MIX_LIMIT}種類ですッ！ 入れ替えは−で0gに♪` : `${MIX_LIMIT}種類まで。入れ替えは−で0gにしよう`;
         if (left > 0) return first ? `あと${left}gで決定できますッ！` : `あと${left}g。葉を足そう`;
+        if (pickedFlavor && !cs.mix[pickedFlavor]) {
+          if (free) return "内訳から葉を選んで、−で1g減らせる";
+          return first ? "入れ替えは内訳から！\n減らす葉を選んで「−」ですッ" : "内訳で減らす葉を選んで、\n「−」で1g空けよう";
+        }
         return first ? "ぴったり12g！ 「決定」ですッ！" : "12gぴったり。この配合でいこう";
       }
       if (id === "pack" && step?.selected) {
@@ -127,7 +132,11 @@ function coachFor(cs, { first, retry, judges, free }) {
       return lessonHelp[id]?.brief;
     },
   };
-  return { lessonCoach, lessonHelp };
+  function onMixSelection(families, id) {
+    pickedFlavor = id;
+    judges.markTastes(families);
+  }
+  return { lessonCoach, lessonHelp, onMixSelection };
 }
 
 export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage, duelOpponent, avatar }) {
@@ -143,7 +152,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     practiceKind: "versus", audienceIds: [], stage,
     retryAssist: assistLevel > 0, retryAssistLevel: assistLevel,
     previewDuel: !final, previewCup: final,
-    orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT, onMixSelection: judges.markTastes,
+    orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),
   });
