@@ -59,14 +59,14 @@ assert.equal(reading(24) - reading(36), 1.5);
 assert(reading(60, "firm") < reading(48, "firm"));
 const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
 assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
-// 吸い感が好みどおりの審査員だけ4点。合わなくても引かない（博士は不問）。詰め方を変えると、合う審査員が入れ替わる。
+// 吸い感が好みどおりの審査員だけ4点。合わなくても引かない。詰め方を変えると、合う審査員が入れ替わる。
 const likes = pack => Object.keys(JUDGE_TASTING).filter(judge => judgeLiking(judge, { ...normal, pack }).draw === 4);
-assert.deepEqual(packs.map(likes), [["samechan"], ["uezono", "sensu"], ["emil", "da_silva"]]);
+assert.deepEqual(packs.map(likes), [["samechan", "dr_charcoal"], ["uezono", "sensu"], ["emil", "da_silva"]]);
 for (const judge of Object.keys(JUDGE_TASTING)) for (const pack of packs) assert([0, 4].includes(judgeLiking(judge, { ...normal, pack }).draw));
 assert.equal(judgeLiking("uezono", { ...normal, failed: "burn" }).draw, 0);
 assert.equal(judgeLiking("uezono", { ...normal, waterResult: { score: 100 } }).draw, 0);
-assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[3].seats), "普通2人　重い1人");
-assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[4].seats), "普通1人　重い2人");
+assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[3].seats), "軽い1人　普通2人　重い1人");
+assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[4].seats), "軽い1人　普通1人　重い2人");
 console.log("[draw feel] PASS: craft inputs, durability, chapter panels, judge preferences and legacy records");
 
 const regionalSeats = TOURNAMENT_PANELS[2].seats;

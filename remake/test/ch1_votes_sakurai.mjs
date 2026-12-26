@@ -33,7 +33,7 @@ const hajimeVotes = (p) => p.result.rows.find(row => row.id === "hajime").points
 for (const [settings, total, beforeLeader, beforePoints, afterPoints, text] of [
   [{ heat: 95, pull: 65, care: [96, 98] }, 80, "hajime", [13, 10], [14, 10],
     "二度目の調整後の投票で、2位より4点多く取った。"],
-  [{ heat: 70, pull: 90, care: [90, 98], attack: [1, 2, 3], draw: "軽い" }, 80, "naru", [10, 10], [11, 10],
+  [{ heat: 70, pull: 90, care: [85, 98], attack: [1, 2, 3], draw: "軽い" }, 80, "naru", [10, 10], [11, 10],
     "千翠の最後の1点ではじめが首位に立った。"],
   [{ heat: 95, pull: 65, care: [96, 90] }, 90, "naru", [10, 9], [10, 10],
     "千翠の最後の1点で同点。判定ではじめが首位に立った。"],
@@ -80,17 +80,17 @@ for (const score of [60, 70, 80, 86, 90, 100]) {
   assert(weak.views[0].dr_charcoal.hajime < strong.views[0].dr_charcoal.hajime);
 }
 
-// 出来は三人とも同じ点。一口吸う提供の回からは、吸い感の好み（上園・千翠＝ふつう、博士＝不問）だけで評価が分かれる（VSF48）。
+// 出来は三人とも同じ点。一口吸う提供の回からは、吸い感の好み（上園・千翠＝普通、博士＝軽い）だけで評価が分かれる（VSF48・VSF74）。
 {
-  const normal = match(craft({ draw: "普通" })), light = match(craft({ draw: "軽い" }));
-  for (const p of [normal, light]) assert.equal(new Set(CH1_JUDGES.map(judge => p.views[0][judge].hajime)).size, 1, "吸う前の準備の回は好みを入れない");
+  const normal = match(craft({ draw: "普通" })), light = match(craft({ draw: "軽い" })), heavy = match(craft({ draw: "重い" }));
+  for (const p of [normal, light, heavy]) assert.equal(new Set(CH1_JUDGES.map(judge => p.views[0][judge].hajime)).size, 1, "吸う前の準備の回は好みを入れない");
   for (const round of [1, 2, 3]) {
-    const common = normal.views[round].dr_charcoal.hajime;
-    for (const judge of ["uezono", "sensu"]) {
-      assert.equal(normal.views[round][judge].hajime, common + 4, "吸い感が好みに合う");
-      assert.equal(light.views[round][judge].hajime, common, "合わなくても出来の点は減らない");
+    const common = heavy.views[round].dr_charcoal.hajime;
+    for (const judge of CH1_JUDGES) {
+      const [match, miss] = judge === "dr_charcoal" ? [light, normal] : [normal, light];
+      assert.equal(match.views[round][judge].hajime, common + 4, "吸い感が好みに合う");
+      for (const p of [miss, heavy]) assert.equal(p.views[round][judge].hajime, common, "合わなくても出来の点は減らない");
     }
-    assert.equal(light.views[round].dr_charcoal.hajime, common, "博士は吸い感を問わない");
   }
   assert.equal(normal.picks[1].sensu.first, "hajime");
   assert.notEqual(light.picks[1].sensu.first, "hajime", "同じ出来でも、吸い感が合わなければ千翠の1位を取れない");

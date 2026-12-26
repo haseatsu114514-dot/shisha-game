@@ -195,7 +195,7 @@ for (const [challenge, mix, expected] of [
   assert.doesNotMatch(line, /マンゴー|ピーチ|ミント|ストロベリー|チョコレート|\{/);
 }
 
-// 好みの一言（VSF48）。はじめに入れた時は合った所を、いちばんにしなかった時は合わなかった所を話す。吸う前の準備の回と、好みの無い博士は話さない。
+// 好みの一言（VSF48）。はじめに入れた時は合った所を、いちばんにしなかった時は合わなかった所を話す。吸う前の準備の回では話さない。
 const drawCup = { water: .5, pack: "firm", waterResult: { drawFeel: "普通" } }; // ふつうの水位をデンスパックにして、重い吸い感になった一台
 const forHajime = [{ id: "hajime", points: 1 }], forNaru = [{ id: "naru", points: 1 }];
 {
@@ -203,7 +203,7 @@ const forHajime = [{ id: "hajime", points: 1 }], forNaru = [{ id: "naru", points
   assert.equal(ballotLikingComment("emil", 2, drawCup, forHajime), voices.emil.drawMatch);
   assert.equal(ballotLikingComment("emil", 1, drawCup, forHajime), null, "吸う前の回では好みを話さない");
   assert.equal(ballotLikingComment("emil", 2, drawCup, forNaru), null, "ほかの台に入れた時は、合った所を言わない");
-  assert.equal(ballotLikingComment("dr_charcoal", 2, sweet, forHajime), null);
+  assert.equal(ballotLikingComment("dr_charcoal", 2, sweet, forHajime), voices.dr_charcoal.tasteGood);
   // 途中でも投票する試合は、提供と次の回で一つずつ。最後にだけ投票する試合は一つだけ。
   assert.equal(ballotLikingComment("emil", 2, sweet, forHajime), voices.emil.tasteGood);
   assert.equal(ballotLikingComment("emil", 3, sweet, forHajime), voices.emil.drawMatch);
@@ -215,7 +215,7 @@ const forHajime = [{ id: "hajime", points: 1 }], forNaru = [{ id: "naru", points
   assert.equal(ballotLikingComment("emil", 2, served, forNaru), voices.emil.tasteBad);
   assert.equal(ballotLikingComment("samechan", 2, served, forNaru), voices.samechan.tasteBad);
   assert.equal(ballotLikingComment("samechan", 3, served, forNaru), voices.samechan.drawHeavy);
-  assert.equal(ballotLikingComment("sensu", 2, served, forNaru), voices.sensu.drawHeavy);
+  for (const judge of ["dr_charcoal", "sensu"]) assert.equal(ballotLikingComment(judge, 2, served, forNaru), voices[judge].drawHeavy);
   assert.equal(ballotLikingComment("sensu", 2, { ...served, pull: { ...served.pull, inZone: false, over: true, temp: .9 } }, forNaru), null);
   for (const voice of Object.values(voices)) for (const key of ["tasteGood", "tasteBad", "drawLight", "drawHeavy"])
     if (voice[key]) assert(voice[key].length <= 26 && !/[。！？].|\n/u.test(voice[key]), `${key}: ${voice[key]}`);

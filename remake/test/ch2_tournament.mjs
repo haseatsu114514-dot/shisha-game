@@ -121,7 +121,7 @@ await import('./ngplus_difficulty.mjs');
 
 import "./tournament_finish_step.mjs";
 
-// 最終審査の接戦で、サメちゃんだけが軽い吸い感を評価し、実際の票が動く。
+// 最終審査の接戦で、軽い吸い感が好きなサメちゃんと博士は軽い台へ、普通が好きな千翠は普通の台へ、実際の票が動く。
 function finalDrawBallot(water) {
   const value = newState();
   value.chapter = 2;
@@ -135,8 +135,8 @@ function finalDrawBallot(water) {
   return match.lastVotes;
 }
 const lightBallot = finalDrawBallot(.2), normalBallot = finalDrawBallot(.5);
-assert.ok(lightBallot.samechan.points.hajime > (normalBallot.samechan.points.hajime || 0));
-assert.deepEqual(lightBallot.dr_charcoal, normalBallot.dr_charcoal);
+for (const judge of ["samechan", "dr_charcoal"]) assert.ok(lightBallot[judge].points.hajime > (normalBallot[judge].points.hajime || 0));
+assert.ok(normalBallot.sensu.points.hajime > (lightBallot.sensu.points.hajime || 0));
 
 
 // ---------------------------------------------------------------- 最終評価だけで決める（FVO01）

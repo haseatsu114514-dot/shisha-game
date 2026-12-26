@@ -58,23 +58,16 @@ function portrait(id) {
 }
 
 function drawRow(selected) {
-  return el("div.key-row", { role: "img", "aria-label": `吸い感の好み、${selected ?? "不問"}` }, [
+  return el("div.key-row", { role: "img", "aria-label": `吸い感の好み、${selected}` }, [
     el("span.key-label", "吸い感の好み"),
-    selected ? el("span.choices", { "aria-hidden": true }, DRAW_LEVELS.map(level =>
-      el(level === selected ? "b.selected" : "span", level === selected ? [el("i", "♥"), level] : level)
-    )) : el("span.choices.indifferent", { "aria-hidden": true }, [el("b", "不問"), el("small", "どれでも同じ")]),
+    el("span.choices", { "aria-hidden": true }, DRAW_LEVELS.map(level =>
+      el(level === selected ? "b.selected" : "span", level === selected ? [el("i", "♥"), level] : level))),
   ]);
 }
 
 function tastes(taste) {
-  const heading = legend => el("header.panel-heading", [el("h4", "味の好み"), legend ? el("span.legend", legend) : null]);
-  if (!taste) return el("section.card-panel.tastes", [
-    heading("不問・どれでも同じ"),
-    el("ul.flavor-icons", { "aria-label": "どの味でも同じ" }, WISHES.map(({ id, label, color }) =>
-      el("li", { style: { "--ink": color } }, [glyph(icons[id], "row-icon"), el("span", label)]))),
-  ]);
   return el("section.card-panel.tastes", [
-    heading(),
+    el("header.panel-heading", [el("h4", "味の好み")]),
     el("ul.gauge-rows", WISHES.map(({ id, label, color }) => {
       const affinity = taste[id] ?? "ふつう";
       const rank = affinityScale.findIndex(entry => entry.label === affinity), steps = affinityScale.length - rank;
@@ -119,16 +112,16 @@ const fact = (label, ...values) => el("span.lineup-fact", [el("small", label), .
 function lineupRow(id, open) {
   const guest = id === UNANNOUNCED_SEAT;
   const judge = guest ? GUEST : judges[id];
-  const { draw, taste } = guest ? {} : JUDGE_TASTING[id], none = guest ? "当日発表" : "不問";
+  const { draw, taste } = guest ? {} : JUDGE_TASTING[id];
   return el("li", [el("button.lineup-row", { type: "button", onclick: open, "aria-label": `${judge.name}の詳細`,
     style: { "--accent": judge.accent }, dataset: { judge: id } }, [
     el("span.avatar", guest ? [el("span.guest-silhouette", { "aria-hidden": true, text: "?" })] : [portrait(id)]),
     el("span.lineup-identity", [el("b.lineup-name", judge.name), el("small.lineup-role", guest ? "大会当日に発表" : judge.role)]),
     el("span.chevron", { "aria-hidden": true, text: "›" }),
-    el("span.lineup-facts", [fact("吸い感", draw ?? none), fact("味の好み", ...taste ? Object.entries(taste).map(([wish, affinity]) => {
+    el("span.lineup-facts", [fact("吸い感", draw ?? GUEST.role), fact("味の好み", ...taste ? Object.entries(taste).map(([wish, affinity]) => {
       const { label, color } = WISHES.find(entry => entry.id === wish);
       return el("b.lineup-taste", { style: { "--ink": color }, dataset: { affinity } }, [glyph(icons[wish], "row-icon"), label, el("em", affinity)]);
-    }) : [none])]),
+    }) : [GUEST.role])]),
   ])]);
 }
 
