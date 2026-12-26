@@ -141,8 +141,13 @@ export function clipHairGaps(style, face) {
 /** Use the style and expression actually selected by the same resolver as the image URL. */
 export function faceIconStyle(id, style = portraitStyle(), manifest = null, face = "normal") {
   const asset = manifest && resolvePortrait(manifest, id, face, style);
-  const actualStyle = asset?.style || style, actualFace = asset?.face || face;
+  let actualStyle = asset?.style || style, actualFace = asset?.face || face;
   const folder = asset?.folder || ALIASES[id] || id;
+  if (folder === "hajime" && manifest) {
+    // TRPG でははじめの画像は常に新版（presentation.js の portraitUrl と同じ規則）。枠も新版の計測に合わせる。
+    actualStyle = "new";
+    actualFace = manifest.portraitVariants?.new?.hajime?.faces?.includes(face) ? face : "normal";
+  }
   const frame = measuredPortraitFrame(folder, actualStyle, manifest);
   const measured = alignedFace([actualStyle, folder, actualFace].join("/"), actualStyle);
   return circleFaceStyle(frame, { face: measured || frame?.face,
