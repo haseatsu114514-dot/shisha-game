@@ -56,7 +56,6 @@
 }
 :root[data-look="vertical"][data-vt-shell="on"] #viewport { opacity: 0; }
 /* 従来の舞台と外枠の両方より前に読み込み画面を置く。ゲートが薄れても横の舞台は見せない。 */
-:root[data-vt="on"] body:has(> :is(#boot, .loading-gate).is-viewport) #rotate-hint { display: none; }
 :root[data-vt="on"] body > #boot.is-viewport { z-index: 1001; }
 :root[data-vt="on"] body > :is(.loading-gate, .loading-exit-haze).is-viewport { z-index: 1002; }
 /* 縦専用では舞台のレイアウト・描画・CSS アニメーションを起動しない。 */
@@ -95,7 +94,9 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   --deep: #0b0812;
   /* 会話・地図・選択肢など、同じパッドを使う場面では指の位置を揃える。 */
   --ring-scale: .73;
-  --pad-gap: max(calc(.4 * var(--u)), calc(var(--safe-b) * .5));
+  /* ホームインジケータの分は操作ボタンの下にまとめて確保する。 */
+  --pad-gap: calc(.4 * var(--u));
+  --pad-bottom: max(var(--pad-gap), var(--safe-b));
   --shell-h: min(100dvh, calc(92 * var(--u)));
   --chips-h: calc(6.4 * var(--u));
   --chip-h: calc(4.3 * var(--u));
@@ -104,7 +105,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   --a: calc(14.6 * var(--u));
   --pad-top: calc(var(--chips-h) + var(--pad-gap));
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-gap));
+  --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-bottom));
   --top-h: calc(var(--shell-h) - var(--bottom-h));
   container: vtshell / size;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -1490,6 +1491,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 }
 
 /* タイトルから開くデータ選択と上書き確認。キービジュアルを残し、下端を手帳の濃紫で受ける。 */
+.vt-shell[data-title-dialog][data-prompt] .vt-telop { margin-bottom: max(calc(1.2 * var(--u)), var(--safe-b)); }
 .vt-shell[data-title-dialog][data-prompt] .vt-veil { background: linear-gradient(transparent 42%, #190731ca 64%, #0d061b 90%); }
 .vt-shell[data-title-dialog] .vt-veil::before { content: none; }
 .vt-shell[data-title-dialog] .vt-name:has(+ .vt-glass[hidden]) { margin-bottom: 0; }
@@ -2897,11 +2899,11 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
    上と下の高さは外枠の直下の層ごとに計算し直す（外枠に書いた式は外枠の値で決まってしまうため） */
 @container vtshell (min-aspect-ratio: 39 / 80) {
   .vt-shell > * { --chips-h: calc(5.8 * var(--u)); --chip-h: calc(4.2 * var(--u)); --ring: calc(18.2 * var(--u) * var(--ring-scale, 1)); --a: calc(13.2 * var(--u)); --pad-top: calc(var(--chips-h) + var(--pad-gap));
-    --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-gap)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
+    --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-bottom)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
 }
 @container vtshell (min-aspect-ratio: 39 / 71) {
   .vt-shell > * { --chips-h: calc(5.1 * var(--u)); --chip-h: calc(4.1 * var(--u)); --chip-pad-top: calc(0.8 * var(--u)); --ring: calc(15.4 * var(--u) * var(--ring-scale, 1)); --a: calc(11.2 * var(--u)); --pad-top: calc(var(--chips-h) + var(--pad-gap));
-    --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-gap)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
+    --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-bottom)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
   .vt-glass { min-height: calc(9.8 * var(--u)); padding: calc(1.2 * var(--u)) calc(1.6 * var(--u)) calc(1.3 * var(--u)); }
   .vt-name { min-height: calc(2.6 * var(--u)); margin-bottom: calc(0.6 * var(--u)); } .vt-name b { font-size: calc(2.2 * var(--u)); }
   .vt-choice { min-height: calc(4.3 * var(--u)); font-size: calc(1.6 * var(--u)); } .vt-choices { gap: calc(0.6 * var(--u)); margin-top: calc(0.7 * var(--u)); }
@@ -3256,6 +3258,10 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
    縦持ちの間、モーショングラフィックスは本編の画面（見えなくしてある）ではなく、ここで画面いっぱいに見せる。
    論理の幅 720 × 高さ（data-h）の箱を、画面に収まる倍率で真ん中に当てる（倍率と位置は JS が transform で入れる）。外枠（990）と回転案内（2000）の間 */
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
+/* 幅720のプリ機の内側で、表示倍率を戻した分だけ上下を空ける。 */
+.vt-motion > .pks {
+  inset-block: calc(env(safe-area-inset-top, 0px) / var(--k, 1)) calc(env(safe-area-inset-bottom, 0px) / var(--k, 1));
+}
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
 /* 夜明けの絵を置く前に、切替直後や全画面表示でも縦の上窓の寸法を読めるようにする。 */
