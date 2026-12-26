@@ -143,11 +143,15 @@ function reaction(character, won, side) {
   return art;
 }
 
+export function roundLabel(series) {
+  return series.shops.length === 3 ? "最終戦" : "第" + series.shops.length + "戦";
+}
+
 // 各店の得票とマッチの勝ち数を別に置く。開票が終わるまでは前の店までの印だけ。
 export function matchScore(series, pending = null) {
   const wins = series.wins.map((n, i) => n - Number(pending === i));
   const champion = pending === null ? seriesWinner(series) : null;
-  const label = champion !== null ? seat(champion) + " 総合勝利" : series.shops.length === 3 ? "最終戦" : "第" + series.shops.length + "戦";
+  const label = champion !== null ? seat(champion) + " 総合勝利" : roundLabel(series);
   const plate = i => el("span", { dataset: { seat: i } }, [
     el("b", seat(i)), el("strong", wins[i] + "勝"),
     ...[0, 1].map(n => el("i", { "aria-hidden": "true", class: n < wins[i] && "lit" })),

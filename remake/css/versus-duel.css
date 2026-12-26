@@ -893,5 +893,49 @@
 }
 .vd-score .lit { background: currentColor; border-color: currentColor; box-shadow: inset 2px 2px #ffffff87; }
 .vd-score.decided { box-shadow: inset 0 -2px #ffbf42; }
-.vd-splash .vd-score { width: 100%; height: 24%; min-height: 48px; font-size: 5.15cqw; border-block: 2px solid #c799ff; }
+/* 対峙の直後にラウンド名を打ち込む。得点は常に各選手の真下。 */
+.vd-splash .vd-score {
+  position: relative;
+  width: 100%;
+  min-height: 12cqw;
+  justify-content: space-between;
+  border-block: .6cqw solid #fff4d4;
+  background: repeating-linear-gradient(0deg,#211134 0 2px,#30184c 2px 4px);
+  box-shadow: 0 1cqw var(--night);
+  font-size: 4.6cqw;
+}
+.vd-splash .vd-score > span {
+  justify-content: center;
+  width: 31%;
+  gap: .35em;
+}
+.vd-splash .vd-score strong { font-size: 1.17em; }
+.vd-splash .vd-score > b {
+  color: #ffe47a;
+  font-size: 10cqw;
+  line-height: 1.12;
+  transform: skew(-9deg) rotate(-4deg);
+  -webkit-text-stroke: .11em var(--night);
+  paint-order: stroke;
+  text-shadow: .045em .07em #d7174e, .09em .13em var(--night);
+}
+.vd-splash.is-final .vd-score {
+  border-color: #ffd661;
+  background: repeating-linear-gradient(-58deg,#3a122e 0 4px,#511233 4px 6px);
+}
+.vd-splash.is-final .vd-score > b {
+  color: #fff5bb;
+  font-size: 11cqw;
+  text-shadow: .04em .065em #ff3b37, .08em .12em var(--night);
+}
+.vd-splash.is-final .vd-score .lit { box-shadow: inset 2px 2px white, 0 0 0 2px var(--night); }
+@media (prefers-reduced-motion: no-preference) {
+  .vd-splash .vd-score > b { animation: vd-round .23s .32s backwards; }
+  .vd-splash.is-final .vd-score .lit { animation: vd-point .32s .45s ease-out; }
+  @keyframes vd-round {
+    from { scale: 1.07 1.5; translate: 0 -2cqw; opacity: 0; }
+    70% { scale: .94; }
+  }
+  @keyframes vd-point { 45% { scale: 1.45; background: white; } }
+}
 .vd-lobby .vd-score { width: 100%; height: 78%; }

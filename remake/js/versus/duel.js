@@ -13,7 +13,7 @@ import { runVersusCraft } from "./craft.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { compareEntries, makeCpuEntry, flavorEdge, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
 import { nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
-import { matchScore, showDuelResult } from "./duel-result.js";
+import { matchScore, roundLabel, showDuelResult } from "./duel-result.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
@@ -400,7 +400,12 @@ async function make(ui, { players, rival, side }, room) {
 async function match(ui, game, room) {
   const { players, side, rival, series } = game;
   ui.sound("enter");
-  const splash = el("button.vd-splash", { type: "button", "aria-label": "対戦開始　" + rival.shop }, [
+  const announcement = ["対戦開始", rival.shop];
+  if (series) announcement.push(roundLabel(series), ...series.wins.map((n, i) => (i + 1) + "P " + n + "勝"));
+  const splash = el("button.vd-splash", {
+    type: "button", "aria-label": announcement.join("　"),
+    class: series?.shops.length === 3 && "is-final",
+  }, [
     el("img.vd-interior", { src: bgUrl(rival.bg), alt: "" }),
     el("b", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
     poster(players, { cpu: !room, side }),
