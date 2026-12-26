@@ -337,7 +337,8 @@
 }
 @container comparison (height > 13em) {
   .sv-dr-blend.short th:has(.shop-product-art) { padding-left: 0; text-align: center; }
-  .sv-dr-blend.short .shop-product-art { position: static; translate: none; margin: auto; font-size: clamp(1.15em,12cqh,3.25em); }
+  #versus .sv-dr-blend.short .sv-dr-inspect { padding-bottom: 3px; }
+  .sv-dr-blend.short .shop-product-art { position: static; translate: none; margin: auto auto .12em; font-size: clamp(1.15em,12cqh,3.25em); }
   .sv-dr-blend.short td:has(> i) { font-size: 1.35em; }
 }
 /* 5工程を同じ順で並べ、両側に値があるときのみ高い方に印を付ける。 */
@@ -633,3 +634,41 @@
   & tfoot th { background: var(--ink); color: var(--gold); }
 }
 .sv-dr-rounding { font-size: clamp(12px,3.4vw,14px); text-align: center; }
+
+/* 箱と名前の両方を拡大の入口にする。長い一覧の縦送りは残す。 */
+.sv-dr-blend th:has(.sv-dr-inspect) { position: relative; }
+#versus .sv-dr-inspect {
+  width: 100%;
+  text-align: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline dotted #9675b6;
+  text-underline-offset: .2em;
+  touch-action: pan-y;
+}
+.sv-dr-inspect::after { content: ""; position: absolute; inset: 0; }
+#versus .sv-dr-inspect:focus-visible { outline-color: var(--base); }
+.sv-dr-package {
+  display: grid;
+  text-align: center;
+  gap: .6em;
+  padding: .8em;
+  font: 900 clamp(15px,4.5vw,20px)/1.4 var(--font);
+  & .shop-product-art {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    font-size: min(52vw,32dvh,220px);
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    background: linear-gradient(120deg,#fff5 24%,transparent 24.5%), var(--gold);
+    box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px white;
+  }
+  & > div { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; color: var(--ink); }
+  & > div span { display: flex; align-items: center; justify-content: space-evenly; background: #ff88ad; }
+  & > div span + span { background: var(--gold); }
+  & strong { font-size: 1.5em; font-style: italic; }
+}
+.sv-dr-genres, .sv-dr-genres span { display: flex; align-items: center; }
+.sv-dr-genres { gap: .4em; }
+.sv-dr-genres svg { width: 1.5em; }

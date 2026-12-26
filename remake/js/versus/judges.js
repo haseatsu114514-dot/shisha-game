@@ -150,7 +150,7 @@ export function openBalanceSheet(table) {
   ]);
 }
 
-function judgeDialog(label, content, working = false) {
+export function judgeDialog(label, content, working = false) {
   const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
   const dialog = el("dialog.sv-judges-sheet", { "aria-label": label }, [el("div", [
     ...content,
