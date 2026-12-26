@@ -1,0 +1,147 @@
+// #6148 二つの席と、いま作っている一台だけをプロセス内で預かる。攻略のセーブは読まない。
+import { randomBytes, randomInt } from "node:crypto";
+import { RIVALS } from "../../remake/js/versus/rules.js";
+import { compareEntries, isDuelEntry } from "../../remake/js/versus/duel-rules.js";
+
+const CHARACTERS = ["hajime", ...RIVALS.map(r => r.id), "dr_charcoal"];
+const STEPS = ["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull"];
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const MINUTE = 60_000;
+const ONLINE = 15_000;
+const COUNTDOWN = 3_000;
+
+export class RoomError extends Error {
+  constructor(status, kind) {
+    super(kind);
+    this.status = status;
+  }
+}
+function check(valid, status = 400, kind = "invalid") {
+  if (!valid) throw new RoomError(status, kind);
+}
+
+function seat({ name, character }, now) {
+  check(typeof name === "string" && CHARACTERS.includes(character));
+  name = name.trim().normalize("NFC");
+  check(name && [...name].length <= 10 && !/[<>\p{Control}\p{Bidi_Control}\p{Surrogate}\p{Zl}\p{Zp}]/u.test(name)
+    && /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(name));
+  return { token: randomBytes(24).toString("base64url"), name, character, last: now };
+}
+
+function resetSeat(p) {
+  Object.assign(p, { ready: false, rematch: false, step: null, entry: null });
+}
+function reset(room, rival, now) {
+  room.rival = rival;
+  room.round++;
+  room.start = null;
+  room.result = null;
+  room.deadline = now + 10 * MINUTE;
+  for (const p of room.players) {
+    if (p) resetSeat(p);
+  }
+}
+
+function expired(room, now) {
+  // 提供後に端末を閉じても、まだ作っている相手を退室させない。
+  return now >= room.deadline || room.players.some(p => p && !p.entry && now - p.last >= 5 * MINUTE);
+}
+function snapshot(room, side, now) {
+  const { code, players, round, rival, start, result } = room;
+  const countdownMs = Math.max(0, (start ?? now) - now);
+  const phase = result ? "result" : start === null ? "lobby" : countdownMs ? "countdown" : "playing";
+  return {
+    code, side, token: players[side].token, round, shop: rival.id, phase, countdownMs,
+    players: players.map(p => p && ({
+      name: p.name, character: p.character, ready: p.ready, step: p.step,
+      submitted: !!p.entry, rematch: p.rematch, online: now - p.last < ONLINE,
+    })),
+    ...(result && { result, entries: players.map(p => p.entry) }),
+  };
+}
+
+// 同じプロセスでリクエストごとに同期的に一回処理。提出・開票・次戦への切り替えを分割しない。
+export function createRooms() {
+  const rooms = new Map();
+  function sweep(now) {
+    for (const [code, room] of rooms) if (expired(room, now)) rooms.delete(code);
+  }
+  function act(action, data, now) {
+    check(data && typeof data === "object" && !Array.isArray(data));
+    if (action === "create") {
+      const rival = RIVALS.find(r => r.id === data.shop);
+      check(rival);
+      sweep(now);
+      check(rooms.size < 128, 503, "busy");
+      let code;
+      do {
+        code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
+      } while (rooms.has(code));
+      const room = { code, round: 0, players: [seat(data, now), null] };
+      reset(room, rival, now);
+      rooms.set(code, room);
+      return snapshot(room, 0, now);
+    }
+
+    check(typeof data.code === "string");
+    const code = data.code.trim().toUpperCase();
+    check(/^[A-HJ-NP-Z2-9]{6}$/.test(code));
+    const room = rooms.get(code);
+    if (!room || expired(room, now)) {
+      rooms.delete(code);
+      throw new RoomError(410, "expired");
+    }
+    const { players } = room;
+    if (action === "join") {
+      check(!players[1], 409, "full");
+      players[1] = seat(data, now);
+      resetSeat(players[1]);
+      return snapshot(room, 1, now);
+    }
+
+    const side = players.findIndex(p => p && p.token === data.token);
+    check(side !== -1, 403, "forbidden");
+    const self = players[side];
+    // 再送や前の試合で遅れた通知で次の一台を上書きしない。
+    if (action !== "state") {
+      check(Number.isSafeInteger(data.round) && data.round > 0 && data.round <= room.round);
+      if (data.round < room.round) return snapshot(room, side, now);
+    }
+    if (action === "leave") {
+      rooms.delete(code);
+      return { ok: true };
+    } else if (action === "ready") {
+      self.ready = true;
+    } else if (action === "rematch") {
+      check(room.result, 409, "phase");
+      self.rematch = true;
+    } else if (action === "step" || action === "submit") {
+      check(room.start !== null && now >= room.start, 409, "phase");
+      if (action === "step") {
+        const index = STEPS.indexOf(data.step);
+        check(index !== -1);
+        if (!self.entry && index > STEPS.indexOf(self.step)) self.step = data.step;
+      } else if (!self.entry) {
+        check(isDuelEntry(data.entry));
+        if (players[1 - side].entry) {
+          room.result = compareEntries(room.rival, players[0].entry ?? data.entry, players[1].entry ?? data.entry);
+          room.deadline = now + 10 * MINUTE;
+        }
+        self.entry = data.entry;
+      }
+    } else check(action === "state");
+
+    self.last = now;
+    const together = players.every(p => p && now - p.last < ONLINE);
+    if (together && room.result && players.every(p => p.rematch)) {
+      const others = RIVALS.filter(r => r !== room.rival);
+      reset(room, others[randomInt(others.length)], now);
+    }
+    if (together && room.start === null && players.every(p => p.ready)) {
+      room.start = now + COUNTDOWN;
+      room.deadline = room.start + 45 * MINUTE;
+    }
+    return snapshot(room, side, now);
+  }
+  return { act, sweep };
+}
