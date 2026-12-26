@@ -23,7 +23,7 @@ export const SAVE_KEY = "suien_remake_save";
 const INTERRUPTED_KEY = "suien_remake_interrupted";
 const PREVIOUS_KEY = "suien_remake_before_replace";
 export const CONFIG_KEY = "suien_remake_config";
-export const SCHEMA = 36; // 36: サンプルレシピは手に入れた葉だけで決まる（RCE08）。発見・聞いた配合の記録（recipes・研究ノート・ヒントの印）を片付ける / 35: 葉っぱ耳の郵便猫をいばら姫の本へ（TSG38）。棚の本・買った本を付け替え / 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
+export const SCHEMA = 37; // 37: ガムとチャイの使用中の効果 / 36: サンプルレシピは手に入れた葉だけで決まる（RCE08）。発見・聞いた配合の記録（recipes・研究ノート・ヒントの印）を片付ける / 35: 葉っぱ耳の郵便猫をいばら姫の本へ（TSG38）。棚の本・買った本を付け替え / 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
 // 実際の任意交流で好感度を育てられる人物。占い・STATUS・初対面報酬で共用する。
 // ひよりは交流機会が少なくても対象に残す（Issue #2750）。
@@ -51,10 +51,18 @@ export function cleanCoalStock(stock) {
     .map((id) => [id, Number.isInteger(src[id]) && src[id] > 0 ? Math.min(COAL_STOCK_MAX, src[id]) : 0]).filter(([, n]) => n > 0));
 }
 
-/** ラムネの在庫（アイテムID → 個数）。表示と使用には core/ramune.js の種類を使う。 */
+/** 消費アイテムの在庫（アイテムID → 個数）。旧セーブと報酬の ramuneStock を共用する。 */
 export function cleanRamuneStock(stock) {
   const src = stock && typeof stock === "object" && !Array.isArray(stock) ? stock : {};
   return Object.fromEntries(Object.entries(src).filter(([id, count]) => id && Number.isSafeInteger(count) && count > 0));
+}
+
+export function cleanConsumableEffects(effects) {
+  const result = {};
+  for (const kind of ["gum", "chai"]) {
+    if (effects?.[kind] === 10 || effects?.[kind] === 20) result[kind] = effects[kind];
+  }
+  return result;
 }
 
 /** 現在の状態。load()/newGame() で差し替わる。各モジュールは常にこの参照を読む */
@@ -117,7 +125,8 @@ export function newState() {
     flavorMastery: {}, // 味の系統 -> 経験値（Lv.1〜5）
     flavorLessons: [], // 熟練度を受け取った会話
     staffPractice: null, // その日のまかない使用量
-    ramuneStock: {},           // 回復アイテムのID → 個数
+    ramuneStock: {},           // 消費アイテムのID → 個数
+    consumableEffects: {},     // 次の交流・練習で増やす割合（％）
     coalStock: { flat_charcoal: COAL_BOX_PIECES.flat_charcoal }, // 炭の在庫（個数・COAL01）。はじめはフラット炭1箱。家シーシャで3個、大会の立ち上げと調整で使う
     flavorStock: {}, // フレーバーの在庫（g）。1箱50g。家の試作・店の持ち込み・大会の課題以外の葉で消費（課題は大会が支給＝減らない）
     weatherSeed: Math.floor(Math.random() * 100000), // 雨の日の抽選種（セーブごとに違う）
@@ -587,6 +596,7 @@ function migrate(s) {
   s.coalStock = cleanCoalStock(s.coalStock);
   // スキーマ33: 旧セーブは所持なしから。読了済みの配達は巻き戻さない。
   s.ramuneStock = cleanRamuneStock(s.ramuneStock);
+  s.consumableEffects = oldSchema < 37 ? {} : cleanConsumableEffects(s.consumableEffects);
   if (!Number.isSafeInteger(s.shishaShopSpend) || s.shishaShopSpend < 0) s.shishaShopSpend = 0;
   for (const k of Object.keys(fresh)) if (!(k in s)) s[k] = fresh[k];
   // 旧/現行セーブで欠落した上司の連絡先だけを補い、交流やひよりの読了は推測しない。
