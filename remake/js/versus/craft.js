@@ -34,7 +34,8 @@ export function retryTip(cs) {
 }
 
 // 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
-function coachFor(cs, { first, retry, judges, free }) {
+function coachFor(cs, { first, retry, judges, avatar }) {
+  const free = !!avatar;
   const fans = label => {
     const n = cs.drawWants[DRAW_LEVELS.indexOf(label)].length;
     if (free) return `好みが合うのは${n}人`;
@@ -59,6 +60,7 @@ function coachFor(cs, { first, retry, judges, free }) {
     mix: lesson(mixTip, free ? [
       ["shelf", "葉を押すと1g。箱の印は味の系統。合計12gにしよう"],
       ["genres", "ハートは常連の好み。系統を押すと棚を絞れる"],
+      ...(avatar.mixEdge ? [["summary", "▲は得意、▼は苦手。差が6gを超えると、味に補正がつく"]] : []),
       ["summary", `最大${MIX_LIMIT}種類。内訳で葉を選んで、−で0gにすると外せる`],
     ] : [
       ["shelf", first ? "葉を押すと1g！ 箱の印が、味の種類ですよ〜♪" : "葉を押すと1g。箱の印が味の種類だ"],
@@ -104,7 +106,9 @@ function coachFor(cs, { first, retry, judges, free }) {
         if (total < minimum && atLimit) return "入れ替えは「−」で0gに";
         if (total < minimum) return `あと${minimum - total}g。葉を足そう`;
         if (pickedFlavor && !cs.mix[pickedFlavor]) return "内訳から1g減らそう";
-        return "12gぴったり！";
+        if (!avatar.mixEdge) return "12gぴったり！";
+        const edge = avatar.mixEdge(cs.mix);
+        return edge ? `味の補正　${edge > 0 ? "＋" : "−"}${Math.abs(edge)}点` : "味の補正　±0点";
       }
       if (id === "mix" && step?.rule?.total > 0) {
         const left = step.rule.minimum - step.rule.total;
@@ -179,7 +183,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),
   });
-  Object.assign(cs, coachFor(cs, { first, retry, judges, free: !!avatar }));
+  Object.assign(cs, coachFor(cs, { first, retry, judges, avatar }));
   if (avatar) {
     cs.duelTools = avatar.tools;
     cs.introPortrait = avatar.intro;

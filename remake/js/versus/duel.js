@@ -11,7 +11,7 @@ import { rivalTools } from "./duel-tools.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { GENRES } from "../core/flavor-genres.js";
-import { compareEntries, makeCpuEntry, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
+import { compareEntries, makeCpuEntry, flavorEdge, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
 import { showDuelResult } from "./duel-result.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
@@ -64,10 +64,12 @@ function styleTag(id) {
 }
 
 // 審査員が好む系統はハート、作り手の得意・苦手は選手選択と同じ矢印。
-function makerTag(id, portrait = false) {
+function makerTag(id, seat) {
   const marks = tasteMarks(id);
-  return el("span.vd-maker", { role: "img", "aria-label": names[id] + "　" + marks.getAttribute("aria-label") }, [
-    portrait && el("img", { src: faceIconUrl(id), alt: "" }),
+  const side = seat == null ? "" : (seat + 1) + "P";
+  return el("span.vd-maker", { role: "img", "aria-label": side + names[id] + "　" + marks.getAttribute("aria-label") }, [
+    side && el("strong", { dataset: { side: seat } }, side),
+    side && el("img", { src: faceIconUrl(id), alt: "" }),
     el("b", names[id]), marks,
   ]);
 }
@@ -90,14 +92,14 @@ function poster(players, { cpu = false, select, side, preview = false } = {}) {
   ]);
 }
 
-function venue(rival, change, sound, player) {
+function venue(rival, change, sound, maker) {
   const bench = judgeEntries(rival);
   const move = delta => el("button.vd-arrow", { type: "button", class: delta < 0 ? "prev" : "next",
     "aria-label": delta < 0 ? "前のお店" : "次のお店", onclick: () => change(delta) });
   return el("div.vd-venue", [
     change && move(-1),
     el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ", "aria-haspopup": "dialog",
-      onclick: () => { sound("cursor"); openJudgeSheet(rival, { maker: makerTag(player(), true) }); } }, [
+      onclick: () => { sound("cursor"); openJudgeSheet(rival, { maker: maker() }); } }, [
       el("img.vd-scene", { src: bgUrl(rival.bg), alt: "" }),
       el("img.vd-crest", { src: characterCrest(rival.id), alt: "" }),
       el("b", rival.shop), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
@@ -168,7 +170,9 @@ function setup(ui, config) {
     });
     clear.setAttribute("aria-label", "合言葉を消す");
     const notice = el("p.vd-notice", { role: "status" });
-    const info = button("vd-info", "選手データ", () => profileSheet(info.dataset.char, sound));
+    const info = button("vd-info", "", () => profileSheet(info.dataset.char, sound));
+    const badge = el("b");
+    info.append(badge, "データ");
     info.setAttribute("aria-haspopup", "dialog");
     const board = el("div.vd-pair");
     const cast = el("div.vd-cast", { role: "group", "aria-label": "キャラを選ぶ" });
@@ -177,13 +181,15 @@ function setup(ui, config) {
     const difficulty = el("div.vd-row.vd-cpu", { role: "group", "aria-label": "CPUの強さ" }, [el("b", "CPU"), ...Object.entries(skills).map(([id, label]) =>
       button("vd-level", label, () => { config.skill = id; sound("cursor"); updateLevel(); }))]);
     const stage = el("div.vd-stage");
+    // 自店を設定できるのは1Pだけ。CPUのキャラを編集中でも審査員の表は自分の味と見比べる。
+    const host = () => makerTag(config.player.character, 0);
     const changes = delta => {
       config.rival = RIVALS[(RIVALS.indexOf(config.rival) + RIVALS.length + delta) % RIVALS.length];
       sound("cursor");
-      stage.replaceChildren(venue(config.rival, changes, sound, () => config.player.character));
+      stage.replaceChildren(venue(config.rival, changes, sound, host));
       focusOn(stage.querySelector(delta > 0 ? ".next" : ".prev"));
     };
-    stage.replaceChildren(venue(config.rival, changes, sound, () => config.player.character));
+    stage.replaceChildren(venue(config.rival, changes, sound, host));
 
     // 合言葉を入れた時は相手の会場に参加する。部屋作成と参加を同じ位置で切り替える。
     const joining = () => config.friend && !!code.value.trim();
@@ -245,7 +251,9 @@ function setup(ui, config) {
       difficulty.hidden = config.friend;
       room.hidden = !config.friend;
       info.dataset.char = target.character;
-      info.setAttribute("aria-label", names[target.character] + "の選手データ");
+      info.dataset.side = active;
+      badge.textContent = (active + 1) + "P";
+      info.setAttribute("aria-label", badge.textContent + " " + names[target.character] + "の選手データ");
       if (mode) mode.textContent = config.friend ? "CPUと" : "友達と";
       updateAction();
     }
@@ -363,12 +371,14 @@ function opponent(other, seat, judges, room) {
 async function make(ui, { players, rival, side }, room) {
   ui.music("craft");
   const id = players[side].character;
-  const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, true) });
+  const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, side) });
   try {
     const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side });
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
     const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
+    // 未完成の配合を12gに換算しない。正負の幅は投票と同じ計算のみを使う。
+    if (SPECIALTIES[id]) avatar.mixEdge = mix => flavorEdge(id, mix);
     return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
       first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
   } finally { judges.dispose(); }
@@ -451,7 +461,7 @@ function roomPanel(ui, room, action, entry) {
     const phase = el("div.vd-phase", { role: "status" });
     const screen = el("section.vd-menu.vd-lobby", [
       el("header", [el("h1", "FRIEND BATTLE"), el("b", (side + 1) + "P")]),
-      el("div.vd-body", [codeButton, board, venue(rival, null, ui.sound, () => room.state.players[side].character), phase, message]),
+      el("div.vd-body", [codeButton, board, venue(rival, null, ui.sound, () => makerTag(room.state.players[side].character, side)), phase, message]),
       el("footer", [exit, send]),
     ]);
     let busy = false, stopped = false, previous, manual, error, countdown;

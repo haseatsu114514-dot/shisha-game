@@ -120,12 +120,14 @@
 /* 対戦台の名札は顔・キャラ名・味の印。プレイヤー名は入力欄と入場ポスターに置く。 */
 .vd-select .vd-body { gap: clamp(5px,1cqh,10px); padding-block: 1cqh; }
 .vd-select header { padding-right: 2cqw; }
-.vd-select header h1 {
-  font-size: max(14px,5.1cqw);
-  letter-spacing: -.075em;
-  color: var(--yellow);
-  text-shadow: -.07em .07em #cd184d, -.13em .13em #682261;
+#versus .vd-select { background: var(--sv-cabinet); }
+.vd-select .vd-art {
+  /* 色面にだけ二色の網点を載せる。顔はカットインそのものを保つ。 */
+  background: conic-gradient(#120b352b 25%, transparent 0 50%, #120b352b 0 75%, transparent 0) 0 0 / 4px 4px, var(--p);
 }
+.vd-select .vd-side { box-shadow: 2px 2px #25102d; }
+.vd-select .vd-versus { box-shadow: 0 0 0 2px #210a3e; }
+.vd-select .vd-art.is-new img { animation-timing-function: steps(4, end); }
 /* 390px基準で縮む分を文字の大きさで補う。 */
 .vd-select {
   --vd-caption: min(14.5px, 12px / var(--sv-scale, 1));
@@ -133,7 +135,7 @@
 }
 .vd-select .vd-art { inset-block-end: var(--vd-label); }
 .vd-select .vd-art img { --head: min(76cqw,87cqh); }
-.vd-select .vd-side { font-style: italic; }
+.vd-select .vd-player .vd-side { clip-path: none; padding-inline: .48em; }
 .vd-style {
   position: absolute;
   inset: auto 0 0;
@@ -150,7 +152,7 @@
 .vd-style > b {
   font: italic 900 max(15px,min(5.35cqw,3.5cqh))/1.17 var(--font);
   color: white;
-  text-shadow: .07em .07em #742985;
+  text-shadow: 2px 2px #742985;
 }
 .vd-style > span {
   display: flex;
@@ -183,24 +185,25 @@
 #versus .vd-choice {
   position: relative;
   min-height: var(--tap);
-  background: #6747a2;
-  box-shadow: inset 0 2px #aa86dd,inset 0 -3px #3c2755;
+  background: #6941a7;
+  box-shadow: var(--sv-rim);
 }
 .vd-choice span {
   position: absolute;
-  inset: 2px 0;
+  inset: 4px;
   overflow: hidden;
-  background: var(--screentone), #482573;
-  clip-path: polygon(0 0,85% 0,56% 100%,0 100%);
+  background: repeating-linear-gradient(0deg, #4b277c 0 3px, #532d81 3px 6px);
 }
-.vd-choice img { position: absolute; left: -1%; top: -18%; height: 123%; }
+.vd-choice img { position: absolute; left: -4%; top: -21%; height: 139%; }
 .vd-choice b {
   position: absolute;
-  right: .2em;
-  bottom: .1em;
-  font: italic 900 max(var(--vd-caption,12px),3.6cqw)/1.5 var(--font);
+  right: 4px;
+  bottom: 4px;
+  padding-inline: .3em;
+  background: #241138;
+  font: 900 max(var(--vd-caption,12px),3.6cqw)/1.4 var(--font);
   color: white;
-  text-shadow: .08em .1em #180c23, -.08em .08em #180c23;
+  text-shadow: 1px 2px #110823;
 }
 #versus .vd-choice:not([data-one=""]) { --mark: var(--pink); }
 #versus .vd-choice:not([data-two=""]) { --mark: var(--gold); }
@@ -208,11 +211,27 @@
 #versus [data-side="1"] .vd-choice[aria-pressed="true"] { --mark: var(--gold); }
 #versus .vd-choice:is(:not([data-one=""]),:not([data-two=""])) {
   background: var(--mark);
-  box-shadow: inset 0 2px #ffffffaa, inset 0 -3px #5a203e55;
+  box-shadow: inset 2px 2px #fff7bd, inset -2px -2px #b65c31;
 }
-.vd-choice:is(:not([data-one=""]),:not([data-two=""])) b { color: var(--night); text-shadow: 0 1px #fff6; }
-#versus .vd-choice[aria-pressed="true"] { outline: 2px solid white; z-index: 1; }
-.vd-choice[aria-pressed="true"] span { background: var(--screentone), var(--mark); }
+.vd-choice:is(:not([data-one=""]),:not([data-two=""])) b { background: var(--mark); color: var(--night); text-shadow: 0 1px #fff6; }
+#versus .vd-choice[aria-pressed="true"] { outline: 2px solid #fffce7; z-index: 1; }
+.vd-choice[aria-pressed="true"] span {
+  background: repeating-linear-gradient(0deg, #fff5cc55 0 2px, transparent 2px 4px), var(--mark);
+}
+.vd-choice[aria-pressed="true"] span::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: calc(50% - 8px);
+  width: 10px;
+  height: 16px;
+  background: #fff;
+  clip-path: var(--sv-arrow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vd-choice[aria-pressed="true"] span::after { animation: vd-hand .48s steps(2) alternate infinite; }
+}
+@keyframes vd-hand { to { translate: 3px; } }
 @media (prefers-reduced-motion: no-preference) {
   .vd-choice[aria-pressed="true"] img { animation: vd-pick .18s ease-out; }
   @keyframes vd-pick { from { scale: 1.23; } }
@@ -225,8 +244,7 @@
   z-index: 1;
   color: var(--pink);
   background: var(--night);
-  padding: 2px 4px 2px 7px;
-  clip-path: polygon(14% 0,100% 0,100% 100%,0 100%);
+  padding: 2px 4px;
   font: italic 900 max(var(--vd-caption,12px),3.6cqw)/1 var(--font);
 }
 .vd-choice:not([data-one=""])::before { content: attr(data-one); }
@@ -266,7 +284,9 @@
 .vd-row > b, .vd-pass > b { width: 3.3em; }
 .vd-body input { min-width: 0; width: 50%; flex: 1; font: 900 16px/1.2 var(--font); color: var(--night); background: #fffaf1; min-height: var(--tap); border: 0; text-align: center; }
 #versus .vd-level, #versus .vd-resume { flex: 1; min-height: var(--tap); font-weight: 900; background: #44206e; }
-#versus .vd-level[aria-pressed="true"] { background: var(--gold); color: var(--night); }
+#versus .vd-level { box-shadow: inset 2px 2px #8963b0, inset -2px -2px #30164c; }
+#versus .vd-level[aria-pressed="true"] { background: var(--gold); color: var(--night); box-shadow: var(--sv-gilt); }
+.vd-select .vd-name input, .vd-select .vd-pass input { box-shadow: inset 3px 3px #c9b7de, inset -2px -2px #fffefa; }
 /* 招待コードを普通の名前欄と区別し、入力・解除を同じ行に保つ。 */
 .vd-online { padding: 0; flex-wrap: wrap; }
 .vd-pass { flex: 1; min-width: 0; }
@@ -281,13 +301,24 @@
 .vd-arrow::before {
   display: block;
   content: "";
-  width: 5.5cqw;
-  height: 7cqw;
+  width: 4cqw;
+  height: 6cqw;
   margin: auto;
-  clip-path: polygon(0 50%,72% 0,100% 0,48% 50%,100% 100%,72% 100%);
+  clip-path: var(--sv-arrow);
+  scale: -1 1;
   background: var(--yellow);
 }
-.vd-arrow.next::before { scale: -1 1; }
+.vd-arrow.next::before { scale: 1; }
+#versus .vd-select .vd-arrow { box-shadow: inset 2px 2px #a179d1, inset -2px -2px #341562; }
+#versus .vd-select footer button { border: 0; clip-path: var(--sv-notches); box-shadow: var(--sv-rim); }
+#versus .vd-select footer .sv-go { box-shadow: var(--sv-gilt); }
+#versus .vd-select footer .sv-go::after {
+  content: "";
+  width: .64em;
+  height: .87em;
+  background: var(--night);
+  clip-path: var(--sv-arrow);
+}
 #versus .vd-shop {
   position: relative;
   flex: 1;
@@ -533,7 +564,7 @@
 }
 
 /* ブラウザの上下バーが残るときは、名前を見出し側へ移す。画面下には会場まで残す。 */
-#versus:has(> .vd-menu) { padding-block: env(safe-area-inset-top) max(8px,env(safe-area-inset-bottom)); }
+#versus:has(> .vd-menu) { padding-block: var(--sv-safe-t) max(8px,var(--sv-safe-b)); }
 #versus .vd-menu { padding-block: 0; position: relative; }
 .vd-menu :is(.vd-body, .vd-pair, .vd-cast) { min-width: 0; }
 .vd-menu .vd-notice[data-warning] { color: var(--yellow); }
@@ -643,11 +674,18 @@
 .vd-info::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 10% 0;
   z-index: -1;
   background: #532997;
-  clip-path: polygon(7% 12%,100% 12%,93% 88%,0 88%);
+  box-shadow: inset 2px 2px #a675e3, inset -2px -2px #351469;
 }
+.vd-info b {
+  padding-inline: .25em;
+  margin-right: .25em;
+  background: var(--pink);
+  color: var(--night);
+}
+.vd-info[data-side="1"] b { background: var(--gold); }
 #versus .vd-select .vd-mode { padding-inline: 1cqw; font-size: max(13px,3.9cqw); }
 @media (width <= 365px), (height <= 645px) {
   .vd-style > span { gap: .16em; }
@@ -722,7 +760,7 @@
   background: var(--gold);
   min-height: 44px;
   cursor: pointer;
-  clip-path: polygon(7% 0,100% 0,93% 100%,0 100%);
+  box-shadow: inset 2px 2px #fff5c5, inset -2px -2px #bc6927;
 }
 
 /* 顔の横は選手の持ち味。下の棚のハートは常連の好み。 */
@@ -764,8 +802,10 @@
   margin: 0 8px 4px;
   height: 40px;
   background: var(--ink);
-  border-left: 4px solid var(--gold);
+  gap: .35em;
 }
+.vd-maker > strong { color: #ff85ad; font: italic 900 1em var(--font); }
+.vd-maker > strong[data-side="1"] { color: #ffdf70; }
 .sv-judges-sheet:has(.vd-maker) {
   --space: calc(var(--sv-height, 100dvh) - max(env(safe-area-inset-top), 8px) - max(env(safe-area-inset-bottom), 8px));
   --row: clamp(31px, .15 * var(--space) - 29px, 57px);
@@ -778,7 +818,8 @@
   }
 }
 @media (width < 365px) {
-  .sv-judges-sheet .vd-maker { gap: .3em; font-size: 13px; }
+  .sv-judges-sheet .vd-maker { gap: .17em; font-size: 13px; }
+  .sv-judges-sheet .vd-maker > b { padding-inline: .4em .52em; }
   .sv-judges-sheet .vd-traits { gap: .35em; }
   .sv-judges-sheet .vd-maker svg { display: none; }
 }
