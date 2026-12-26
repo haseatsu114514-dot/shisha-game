@@ -27,6 +27,17 @@
 #stage[data-portrait-scene] .result-next { width: 100%; }
 #stage[data-portrait-scene] .staff-roll-track { padding-inline: 32px; }
 #stage[data-portrait-scene] .staff-roll-skip { min-height: 64px; }
+/* 章名が出るスクロール式のロールだけ、握手を章名の上に収める。 */
+#stage[data-portrait-scene="ending"] .staff-roll[data-mode="scroll"] .staff-roll-pictures img[src$="/cg_ch4_world_handshake.webp"] {
+  height: calc(.37 * var(--stage-h)); object-fit: contain; transform-origin: 50% 0;
+  mask-image: linear-gradient(black 96%, transparent);
+}
+/* 十年後。見開きの左端の見出しと右の缶を両方残し、店内は壁の店名を基準にする。 */
+#stage[data-portrait-scene="ending"] .ten-years[data-picture="magazine"] img {
+  height: auto; max-height: 100%; bottom: auto; object-fit: contain;
+  mask-image: linear-gradient(black 78%, transparent);
+}
+#stage[data-portrait-scene="ending"] .ten-years[data-picture="mukai"] img { object-position: left center; }
 /* ───────── 手帳から続く記録（ギャラリー・アワード・常連図鑑・交流の記録） ─────────
    頭の帯・右上の戻る紙・黄のタブ・斜めの見出し・左が紫の白い札を、手帳と同じ部品で組む。
    幅640の舞台の中なので、手帳と同じ単位（--u ＝ 幅の1/39）と、画面の1px（--dot）で書く。 */
