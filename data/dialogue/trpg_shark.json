@@ -240,41 +240,62 @@
     "finale": [
       {
         "id": "lure",
-        "label": "香りを遠くへ流す",
-        "description": "取っておいた柑橘を流し、背びれを沖へ誘う。",
-        "response": "trpg_shark_choice_finale_lure"
+        "label": "波が引いたら",
+        "description": "引き波に乗って、香りが沖へ抜ける一瞬。",
+        "response": "trpg_shark_choice_finale_lure",
+        "preview": "泡の筋が沖へ伸びる。その波に合わせる。"
       },
       {
         "id": "silence",
-        "label": "全員、静かに移動する",
-        "description": "音を立てずに移動する。合図は手で伝える。",
-        "response": "trpg_shark_choice_finale_silence"
+        "label": "機関が止まったら",
+        "description": "スクリューの震えが消え、艇が滑る一瞬。",
+        "response": "trpg_shark_choice_finale_silence",
+        "preview": "船底の震えが消えたら、手を上げる。"
       },
       {
         "id": "signal",
-        "label": "海上に光の見せ場を作る",
-        "description": "電池式の救難灯を沖に流し、背びれが追う間に艇へ渡る。",
-        "response": "trpg_shark_choice_finale_signal"
+        "label": "二度目の消灯で",
+        "description": "艇の灯りが消え、沖の赤だけが残る一瞬。",
+        "response": "trpg_shark_choice_finale_signal",
+        "preview": "赤、暗闇、赤。次に暗くなったら渡る。"
       }
     ],
     "tactic": [
       {
         "id": "bucket",
         "label": "みんなで水をかき出す",
-        "description": "床の水を減らし、足場を守る。",
-        "response": "trpg_shark_choice_tactic_bucket"
+        "description": "水が戻る間隔で、波を読める。",
+        "response": "trpg_shark_choice_tactic_bucket",
+        "setup": {
+          "approach": "serve_read",
+          "label": "波を読む",
+          "bonus": 3,
+          "dialogue": "trpg_shark_setup_bucket"
+        }
       },
       {
         "id": "furniture",
         "label": "椅子とテーブルで足場を作る",
-        "description": "高いところを渡れるようにする。",
-        "response": "trpg_shark_choice_tactic_furniture"
+        "description": "椅子の背を手すりにする。",
+        "response": "trpg_shark_choice_tactic_furniture",
+        "setup": {
+          "approach": "serve_lead",
+          "label": "足場を確かめる",
+          "bonus": 3,
+          "dialogue": "trpg_shark_setup_furniture"
+        }
       },
       {
         "id": "radio",
         "label": "非常用の無線を直す",
-        "description": "救助艇と、もう一度連絡を取る。",
-        "response": "trpg_shark_choice_tactic_radio"
+        "description": "艇に合図を送れるようにする。",
+        "response": "trpg_shark_choice_tactic_radio",
+        "setup": {
+          "approach": "serve_dash",
+          "label": "先頭で合図",
+          "bonus": 3,
+          "dialogue": "trpg_shark_setup_radio"
+        }
       }
     ]
   },
@@ -399,7 +420,7 @@
       "answers": {
         "sighting": {
           "title": "工事中の桟橋",
-          "text": "最初の目撃は、工事中の桟橋の下だった。",
+          "text": "工事中の桟橋の下で、杭を打つたびに背びれが寄ってきたという。",
           "lines": "trpg_shark_ask_vibration_sighting"
         },
         "before": {
@@ -469,7 +490,7 @@
       "answers": {
         "sighting": {
           "title": "灯台の下",
-          "text": "最初の目撃は、灯台の光が回るあたりだった。",
+          "text": "灯台の光が当たるたびに、背びれが跳ねた。",
           "lines": "trpg_shark_ask_light_sighting"
         },
         "before": {
@@ -493,7 +514,7 @@
   "endings": {
     "last-order": {
       "title": "海へ贈るラストオーダー",
-      "line": "柑橘を沖へ流して背びれを遠ざけた。三人が乗った艇には、温かいお茶が用意してあった。",
+      "line": "沖へ流れる柑橘の香りを、背びれが追った。三人が乗った艇には、温かいお茶が用意してあった。",
       "dialogue": "trpg_shark_ending_last-order"
     },
     "quiet-escape": {
@@ -503,7 +524,7 @@
     },
     "premiere": {
       "title": "海上プレミア上映",
-      "line": "背びれが沖の救難灯を追う間に、三人は艇に乗った。港からは、赤い灯りが一つだけ見えた。",
+      "line": "背びれが沖の浮き灯を追う間に、三人は艇に乗った。港からは、赤い灯りが一つだけ見えた。",
       "dialogue": "trpg_shark_ending_premiere"
     },
     "sequel": {
@@ -810,7 +831,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "波が引いた。三人は合図を合わせ、艇が見えるところまで出る"
+          "text": "三人の靴が、同じ瞬間に床を蹴った"
         },
         {
           "speaker": "tsumugi",
@@ -819,7 +840,7 @@
           "text": "……三人、そろってます",
           "variants": {
             "regularb": {
-              "text": "後ろも来てます。三人そろいました",
+              "text": "ひとり、ふたり……よし、三人そろいました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -829,7 +850,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "smile",
-          "text": "船縁から、救助員が三人に手を伸ばす"
+          "text": "三人分の靴音が、今度は艇の上でひとつに重なった"
         }
       ]
     },
@@ -863,7 +884,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "波をかぶって足場が見えない。船縁から救助員が手を振っている"
+          "text": "波をかぶって足場が見えない。船べりから救助員が手を振っている"
         },
         {
           "speaker": "hiyori",
@@ -886,12 +907,208 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "艇はすぐそこじゃ。三人そろってから動くぞ"
+          "text": "一本の縄が足元に落ちる。三人で握ったところで、ぐんと張った"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_bill_intro",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "誰も触れていないレジから、じりじりと伝票が出てくる。『窓際、一名様』"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "ちょっと待って！ 窓の内側にお客さんはいないわよね？",
+          "variants": {
+            "adam": {
+              "text": "窓の外まで客席とは、ずいぶん広い店だな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "窓の席は空いてますよね？ まさか、外ですか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……外の、あれですか。……数え方、一名、でいいんですか？",
+          "variants": {
+            "regularb": {
+              "text": "窓の外のお客さんって、一名で数えていいんでしょうか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_bill_count",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "レジが激しく震えた。『お客様に失礼です』と、赤い字で三十行分の注意が印刷された"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "ごめんなさい！ いいから紙を止めて！",
+          "variants": {
+            "adam": {
+              "text": "接客指導が手厚いな。三行目で十分伝わったぞ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "すみません！ もう紙がなくなりますって！",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_bill_order",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『おしぼり、三百本』。伝票のいちばん下に、小さく『歯一本につき一本』とある"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "……歯、拭くんですか、……誰が？",
+          "variants": {
+            "regularb": {
+              "text": "それ、一本ずつ誰が渡すんですか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_trailer_intro",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "店のモニターに『特報』の二文字。映っているのは、たった今こちらを見上げた三人だ"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……映画の予告？ いや、待って。私、今どんな顔してた？",
+          "variants": {
+            "adam": {
+              "text": "ついに来たな、俺たちの見せ場だ。顔を上げろ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "予告編ですか？ いま映ってるの、私たちですよね？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……あの、カメラ、まだ回ってます、……今も",
+          "variants": {
+            "regularb": {
+              "text": "まだカメラが回ってますね。今なら何かできますよ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_trailer_wave",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "三人の後ろで、窓の向こうのひれもひらりと上がった。画面に『友情出演』の四文字"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "いつの間に仲良くなったの！？",
+          "variants": {
+            "adam": {
+              "text": "俺たちより大きく映ってるじゃないか！",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "いつからお友達だったんですか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_trailer_line",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『必ず、全員で……』。声に力がこもったところで、画面は『続きは劇場で』に切り替わった"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……最後まで、言わせてもらえないんですね",
+          "variants": {
+            "regularb": {
+              "text": "いちばんいいところで切りますね、これ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ]
     },
     {
       "dialogue_id": "trpg_shark_consult_hiyori",
+      "metadata": {
+        "suggests": [
+          "leaves",
+          "fan"
+        ]
+      },
       "lines": [
         {
           "speaker": "hiyori",
@@ -936,7 +1153,36 @@
       ]
     },
     {
+      "dialogue_id": "trpg_shark_consult_hiyori_review",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "あの背びれが、こっちを向く一秒前。そこだけ巻き戻せないかしら",
+          "variants": {
+            "adam": {
+              "text": "映画なら、背びれが映る直前のカットに注目だ。何が起きた？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "背びれが向きを変える直前に、何が起きたか思い出してみませんか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_shark_consult_tsumugi",
+      "metadata": {
+        "suggests": [
+          "chart",
+          "lamp"
+        ]
+      },
       "lines": [
         {
           "speaker": "tsumugi",
@@ -973,19 +1219,50 @@
       ]
     },
     {
+      "dialogue_id": "trpg_shark_consult_tsumugi_review",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……サメの通り道、赤で引きますね。私たちは、青で……",
+          "variants": {
+            "regularb": {
+              "text": "サメの通り道と、私たちの逃げ道を、線で引いてみませんか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "……あっ。ここで線が交わったら、私たち、サメの目の前に……",
+          "variants": {
+            "regularb": {
+              "text": "途中で交わるところがあったら、そこで鉢合わせですからね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_shark_preparation",
       "lines": [
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "店の道具を一つ、救助艇までの逃げ道を一つ選ぶのじゃ"
+          "text": "店先を漂う柑橘の皮。沖には赤い浮き灯。さて、店の中から何を持ち出す？"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "サメが何を追うか。さっきの読みを作戦にしよう"
+          "text": "道具を一つと、逃げ道だな。あいつが追ってたものを思い出そう"
         },
         {
           "speaker": "hiyori",
@@ -1026,16 +1303,22 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓の外で、背びれが最後の円を描く"
+          "text": "救助艇のすぐ後ろで、水面がすうっと割れた。艇の拡声器から、ミラの声が響く"
+        },
+        {
+          "speaker": "samechan",
+          "role": "無線のミラ／物語",
+          "face": "serious",
+          "text": "寄せられるのは一度だ！　三人とも、いつ飛べる？"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……最後の合図、みんなに。……見えるように、します",
+          "text": "……三人で、同じものを見ていれば。声が届かなくても、動けます",
           "variants": {
             "regularb": {
-              "text": "……最後の合図。みんなに見えるようにしますね",
+              "text": "波の音で声が聞こえませんね。目で分かる合図にしましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1045,7 +1328,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "ここからは全員で動くんだ。最後の作戦を決めよう"
+          "text": "よし。あいつの気がこっちから逸れる瞬間に、三人いっぺんに行くぞ"
         }
       ]
     },
@@ -1849,7 +2132,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "取っておいた柑橘は、沖へ。背びれが離れたら、艇に向かおう"
+          "text": "足元の泡を見て。あれが引いたら、せーので行こう"
+        },
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "波が引く。水面に散った柑橘の皮が、一斉に沖へ走った"
         }
       ]
     },
@@ -1860,7 +2149,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "足音を立てないように。合図は手で伝える"
+          "text": "機関、切ってくれ！　あとは惰性で、ここまで来られるか？"
+        },
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ぶつり。船底の唸りが消え、艇が音もなく横へ滑ってくる"
         }
       ]
     },
@@ -1871,7 +2166,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "救難灯を沖に流す。背びれがそっちへ向いたら、艇へ行こう"
+          "text": "艇の灯りを二度消してくれ。二度目の暗闇で行く！"
+        },
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "一度、そして二度。艇の輪郭が消え、沖の浮きだけが赤く瞬く"
         }
       ]
     },
@@ -1882,7 +2183,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "柑橘が沖へ流れ、背びれも香りを追って遠ざかった"
+          "text": "甘い香りを追って、背びれが艇の真下から沖へ抜けた"
         },
         {
           "speaker": "samechan",
@@ -1900,7 +2201,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "その一箱が、三人を岸へ帰したのじゃ"
+          "text": "代金は、三人分の帰り道じゃな"
         },
         {
           "speaker": "tsumugi",
@@ -1924,7 +2225,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "三人は足音を忍ばせ、手で合図を送りながら艇へ渡った"
+          "text": "手を放しても、三人はしばらく指で話していた"
         },
         {
           "speaker": "samechan",
@@ -1977,13 +2278,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "赤い光が沖で瞬く。背びれは、その灯りを追っていく"
+          "text": "明かりが戻る。船べりに、サメの影はもうない"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "背びれが沖へ向く。その隙に、三人は艇へ乗り込んだ"
+          "text": "ずっと沖で、赤い点のまわりを小さな三角が回っていた"
         },
         {
           "speaker": "tsumugi",
@@ -2030,7 +2331,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "仕掛けを横切って、背びれが窓の下まで戻ってきた"
+          "text": "背びれが急に曲がった。艇と店の間に、ずらりと歯が並ぶ"
         },
         {
           "speaker": "hajime",
@@ -2042,7 +2343,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "救助員が縄を投げる。三人は順に引き上げられ、岸へ戻った"
+          "text": "救助員が三人を引き寄せる。噛みちぎられたのは、閉店の札だった"
         },
         {
           "speaker": "samechan",
@@ -2281,7 +2582,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "excited",
-          "text": "{pc}が先に行く。手を上げたら、後ろから来てくれ"
+          "text": "{pc}が先頭で手を上げる。二人とも、その瞬間に飛ぶぞ！"
         },
         {
           "speaker": "samechan",
@@ -2301,10 +2602,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "……{pc:tsumugi}が先に行きます。足場を確かめながら",
+          "text": "……{pc:tsumugi}が足場を確かめます。ここなら、三人並べます",
           "variants": {
             "regularb": {
-              "text": "{pc:tsumugi}が先に行きます。滑りそうな場所は教えますね",
+              "text": "{pc:tsumugi}が足場を確かめます。ここから一緒に飛びましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2328,14 +2629,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc:hiyori}が波の切れ目を見て、合図するわ",
+          "text": "{pc:hiyori}が波を読むわ。船べりが上がるよ、膝を柔らかく！",
           "variants": {
             "adam": {
-              "text": "{pc:hiyori}が波を読む。波が引いたら合図だ",
+              "text": "{pc:hiyori}が波を読む。艇が上がるぞ、足を合わせよう",
               "face": "serious"
             },
             "regulara": {
-              "text": "{pc:hiyori}が波を見ます。引いたら合図しますね",
+              "text": "{pc:hiyori}が波を読みます。船べりが上がるので気をつけて",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3390,6 +3691,39 @@
           "text": "では聞こう。窓の外を見に行った役者は、帰ってくるかの？"
         }
       ]
+    },
+    {
+      "dialogue_id": "trpg_shark_setup_bucket",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "水をかき出しておったときと同じじゃ。床板が鳴ったら、次の波が来るぞ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_setup_furniture",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "並べた椅子の背が、波の下で手すりになる。ここを渡るのじゃな"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_setup_radio",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "直した無線にミラの声が入る。『手を上げてくれ。こっちで合わせる！』"
+        }
+      ]
     }
   ],
   "_comment": "作中の短編をキャラが遊ぶTRPG。campaignは配役枠。variantsは代役本人のために書いた台詞。",
@@ -3411,19 +3745,19 @@
     "fields": {
       "tool": "仕掛けに使う道具",
       "route": "脱出する経路",
-      "finale": "最後の作戦",
-      "tactic": "停電への手"
+      "finale": "渡る合図",
+      "tactic": "浸水への対処"
     },
     "prepareTitle": "何を使い、どこから逃げる？",
     "prepareDescription": "仕掛け一つ、逃げ道一つ。見つけた習性を作戦にしよう。",
-    "serveTitle": "いよいよ、ラストシーン。",
-    "serveDescription": "どの作戦で、三人を岸へ帰す？",
+    "serveTitle": "三人が飛び移る合図は？",
+    "serveDescription": "艇が近づくのは一度だけ。背びれがこちらを見失う一瞬を狙う。",
     "hypothesisTitle": "この映画のサメは、何を追う？",
     "arrivalRole": "無線のミラ／物語",
     "exploreIdle": "調査は三箇所までじゃ。メモの再読と相談は、何度でもよいぞ",
     "listenIdle": "窓の外の背びれじゃ。まずは状況をつかむのじゃ",
     "prepareIdle": "店にある道具と、艇に乗る場所を一つずつ選ぶのじゃ",
-    "serveIdle": "迎えの艇が来たぞ。どうやって、三人で渡る？",
+    "serveIdle": "三人の足がそろうのは一度きりじゃ。合図を決めるのじゃぞ",
     "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
     "phases": {
       "listen": {
@@ -3458,9 +3792,9 @@
       },
       "serve": {
         "kicker": "06 / 岸へ逃げる",
-        "title": "誰も、置いていかない",
-        "description": "習性を逆手に取って、三人で岸へ。ここがラストシーン。",
-        "button": "全員で脱出する"
+        "title": "一度きりの接岸",
+        "description": "背びれと救助艇が交差する。三人で渡る合図を決めよう。",
+        "button": "合図を決めて、艇へ"
       },
       "ending": {
         "kicker": "エンドロールのあと",
@@ -3468,7 +3802,7 @@
         "description": "三人で岸に戻った。今夜のラストシーンを振り返ろう。"
       }
     },
-    "help": "無線で最大二つ（最初の判定に成功すると三つ）質問し、ラウンジを最大三箇所調べます。新しい場所を調べるたび危機が一つ進みます。三つの手がかりで習性を見立てたあと、停電と浸水を切り抜け、道具・経路・最後の作戦を決めます。相談とメモの再読は無料。見立てが合うと仕掛け判定に＋5。",
+    "help": "無線で最大二つ（最初の判定に成功すると三つ）質問し、ラウンジを最大三箇所調べます。新しい場所を調べるたび危機が一つ進みます。三つの手がかりで習性を見立てたあと、停電と浸水を切り抜け、道具・経路・渡る合図を決めます。相談とメモの再読は無料。見立てが合えば仕掛けに＋5、停電中の工夫を生かす役なら脱出に＋3。",
     "exitText": "映画をここで中断して、本棚へ戻ります。次に遊ぶと、違う習性のサメが現れるかもしれません。",
     "endingKicker": "TONIGHT’S FEATURE / この映画の結末",
     "stats": {
@@ -3494,7 +3828,11 @@
     "twistTitle": "停電と浸水。どうする？",
     "interviewIdle": "無線で聞けるのは二つまでじゃ。何を聞く？",
     "twistIdle": "暗闇じゃ。手を選んで、誰が動くか決めるのじゃ",
-    "planTitle": "みんなの脱出プラン"
+    "planTitle": "みんなの脱出プラン",
+    "escape": {
+      "calm": "艇が静かに寄る。足場はまだ持つ。",
+      "rough": "足場が沈む。次の波が来る前に！"
+    }
   },
   "pictureBook": {
     "pages": [
@@ -3601,8 +3939,8 @@
       ]
     },
     "serve": {
-      "title": "三人そろって岸へ帰る",
-      "hint": "宣言した店番の能力で判定。どの出目でも全員で結末へ進みます。",
+      "title": "三人の息を合わせる",
+      "hint": "停電のときに整えた段取りを生かせる役は、判定に＋3。",
       "success": "trpg_shark_serve_success",
       "mixed": "trpg_shark_serve_mixed",
       "trouble": "trpg_shark_serve_trouble",
@@ -3613,8 +3951,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "先頭に立って手で合図する",
-          "detail": "{pc}が先に踏み出し、残る二人を呼ぶ",
+          "label": "先頭で合図を出す",
+          "detail": "{pc}が手を上げて、残る二人と飛び移る瞬間を合わせる",
           "declare": "trpg_shark_declare_serve_dash"
         },
         {
@@ -3622,8 +3960,8 @@
           "actor": "tsumugi",
           "sheet": "tsumugi",
           "stat": "nerve",
-          "label": "足場を確かめながら先へ進む",
-          "detail": "{pc:tsumugi}が滑りそうな場所を避けて先導する",
+          "label": "足場を確かめる",
+          "detail": "{pc:tsumugi}が三人で踏み切れる足場を探す",
           "declare": "trpg_shark_declare_serve_lead"
         },
         {
@@ -3631,7 +3969,7 @@
           "actor": "hiyori",
           "sheet": "hiyori",
           "stat": "eye",
-          "label": "波の間を読んで、合図を出す",
+          "label": "波を読む",
           "detail": "{pc:hiyori}が背びれと波を見て、渡るタイミングを伝える",
           "declare": "trpg_shark_declare_serve_read"
         }
@@ -3674,6 +4012,44 @@
       ]
     }
   },
+  "interludes": [
+    {
+      "id": "bill",
+      "title": "窓際のお客様",
+      "teaser": "無人のレジが、窓際のお客様を一名と数えた。",
+      "intro": "trpg_shark_bill_intro",
+      "options": [
+        {
+          "id": "count",
+          "label": "一匹と打ち直す",
+          "dialogue": "trpg_shark_bill_count"
+        },
+        {
+          "id": "order",
+          "label": "注文を読み上げる",
+          "dialogue": "trpg_shark_bill_order"
+        }
+      ]
+    },
+    {
+      "id": "trailer",
+      "title": "勝手に予告編",
+      "teaser": "映画の予告が始まった。主演は、まさかの……。",
+      "intro": "trpg_shark_trailer_intro",
+      "options": [
+        {
+          "id": "wave",
+          "label": "カメラに手を振る",
+          "dialogue": "trpg_shark_trailer_wave"
+        },
+        {
+          "id": "line",
+          "label": "決め台詞を言う",
+          "dialogue": "trpg_shark_trailer_line"
+        }
+      ]
+    }
+  ],
   "consult": {
     "hiyori": "trpg_shark_consult_hiyori",
     "tsumugi": "trpg_shark_consult_tsumugi"

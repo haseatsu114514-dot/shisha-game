@@ -16,7 +16,8 @@ import assert from "node:assert/strict";
 import { baseURL, pickMapPin, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
-const portraitEntry = `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical`;
+// CIの旧画面用サーバーでも、本編と同じ「仕事」ボタンと客席のある縦マップを使う。
+const portraitEntry = `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical&verticalOnly=1`;
 const portraitPhone = { pageEntry: portraitEntry, pageReadySelector: dt("vt-title-menu"), viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const LAVENDER = ["rgb(105, 73, 126)", "rgb(247, 243, 237)", "rgb(185, 163, 201)"];
 
@@ -96,10 +97,8 @@ async function openTetsuko(page) {
     probe.observe(document.body, { childList: true, subtree: true });
   });
   await pickMapPin(page, "ch3_tokyo_mukai");
-  await page.locator(dt("vt-a")).click();
-  const help = page.locator('[data-test^="sheet-tokyo-mukai-"]', { hasText: "店番ゲームで働く" });
-  await help.waitFor();
-  await help.click();
+  await page.locator(dt("vt-work")).click();
+  await page.locator(dt("vt-work-start")).click();
   // suite の既定では店番が早じまいになり、そのまま裏口の選択へ進む。
   await page.locator(dt("vt-tokyo-tetsuko-game")).click({ timeout: 60000 });
   const screen = page.locator(dt("tetsuko-time-screen"));
@@ -300,7 +299,8 @@ await suite(caseName, async runCheck => {
     const openMukai = async () => {
       await pickMapPin(page, "ch3_tokyo_mukai");
       await page.locator(dt("vt-a")).tap();
-      await page.locator('[data-test^="sheet-tokyo-mukai-"]', { hasText: "店番ゲームで働く" }).waitFor();
+      // 店番は地図の専用ボタンに移った。裏口の有無にかかわらず出る客席を待つ。
+      await page.locator(dt("sheet-tokyo-mukai-seat")).waitFor();
     };
     await openMukai();
     const shortcut = page.locator(dt("sheet-tokyo-mukai-tetsuko"));

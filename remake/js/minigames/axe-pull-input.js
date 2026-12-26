@@ -1,5 +1,5 @@
 // A throw is an upward swipe from the board or the grip. Travel and direction
-// distinguish a throw from a tap or an abandoned drag. Only the locked aim scores.
+// distinguish a throw from a tap or an abandoned drag. Power never moves the aim.
 export function attachAxePullInput({ root, board, handle, signal, canPull, onGesture, onRelease, onCancel }) {
   const doc = root.ownerDocument, win = doc.defaultView;
   const lifetime = new AbortController();
@@ -25,7 +25,8 @@ export function attachAxePullInput({ root, board, handle, signal, canPull, onGes
     if (e.button !== 0 || !e.isPrimary || flick || !available() || !Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
     e.preventDefault();
     const node = e.currentTarget, rect = root.getBoundingClientRect();
-    flick = { node, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, rise: 0, rect, windowWidth: win.innerWidth, windowHeight: win.innerHeight };
+    flick = { node, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, rise: 0, rect, windowWidth: win.innerWidth, windowHeight: win.innerHeight,
+      touch: e.pointerType === "touch", sampleY: e.clientY, sampleTime: e.timeStamp, speed: 0 };
     // Window capture listeners also work if the browser no longer owns the pointer.
     try { node.setPointerCapture(e.pointerId); } catch (error) {
       if (error.name !== "NotFoundError") throw error;
@@ -42,11 +43,29 @@ export function attachAxePullInput({ root, board, handle, signal, canPull, onGes
     }
     flick.dx = e.clientX - flick.x;
     flick.rise = flick.y - e.clientY;
+    // Measure a short stroke in playfield heights per second. Using the
+    // fastest stroke lets the player pause at the top without losing power.
+    const dt = e.timeStamp - flick.sampleTime;
+    const dy = flick.sampleY - e.clientY;
+    if (dy > 0 && Number.isFinite(dt)) {
+      const speed = dy * 1000 / (Math.max(60, dt) * Math.max(1, flick.rect.height));
+      flick.speed = Math.max(flick.speed, speed);
+    }
+    if (dt >= 100 || dy < 0) {
+      flick.sampleTime = e.timeStamp;
+      flick.sampleY = e.clientY;
+    }
     onGesture(swipeProgress());
   }
   function swipeProgress() {
     if (!flick?.node) return 0;
     return Math.max(0, Math.min(1, flick.rise / Math.max(1, flick.rect.height * .30)));
+  }
+  function power() {
+    if (!flick?.node) return 0;
+    // A 7% pull always reaches. A quick flick can supply the last 3%.
+    const distance = Math.max(0, flick.rise) / Math.max(1, flick.rect.height);
+    return Math.min(1, (distance + Math.min(.03, flick.speed * .056)) / .07);
   }
   function finish(e) {
     if (!flick || flick.id !== e.pointerId) return;
@@ -62,8 +81,9 @@ export function attachAxePullInput({ root, board, handle, signal, canPull, onGes
     if (flick.rise < minRise) { cancel(flick.rise >= minRise / 2 ? "shallow" : null); return; }
     if (Math.abs(flick.dx) > flick.rise * 1.4) { cancel("lean"); return; }
     const progress = swipeProgress();
+    const stroke = { power: power(), touch: flick.touch };
     end();
-    if (available()) onRelease("pointer", progress);
+    if (available()) onRelease("pointer", progress, stroke);
   }
   function interrupted(e) {
     if (flick?.id === e.pointerId) cancel();
@@ -104,6 +124,7 @@ export function attachAxePullInput({ root, board, handle, signal, canPull, onGes
     cancel,
     get pulling() { return flick !== null; },
     get swipeProgress() { return swipeProgress(); },
+    get power() { return power(); },
     get tilt() { return flick?.rise > 0 ? Math.max(-1, Math.min(1, flick.dx / flick.rise)) : 0; },
   };
 }

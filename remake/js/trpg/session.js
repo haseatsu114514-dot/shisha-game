@@ -2,7 +2,7 @@
 const copy = value => structuredClone(value);
 
 export const TEAMWORK_MAX = 2;
-export const BOOKMARK_ACTIONS = Object.freeze(["start", "ask", "endInterview", "inspect", "consult", "search", "interpret", "plan", "beginCheck", "reroll", "settleCheck"]);
+export const BOOKMARK_ACTIONS = Object.freeze(["start", "ask", "endInterview", "inspect", "respond", "consult", "search", "interpret", "plan", "beginCheck", "reroll", "settleCheck"]);
 /** Character sheet stats. A PC's rating in the chosen stat replaces the flat base bonus. */
 export const STATS = Object.freeze(["eye", "hand", "talk", "nerve"]);
 /** The human player's seat: companions earn a spotlight when they act for the first time. */
@@ -127,6 +127,13 @@ export const hintFieldsOf = (scenario, kind) => {
   return kind === "twist" ? flow.prepare || [] : kind === "prepare" ? flow.serve || [] : [];
 };
 export const tacticStakeOf = (scenario, plan) => scenario.twist?.stakes?.[plan[scenario.flow?.twist?.[0]]] || null;
+/** 停電で用意した足場などは、対応する役が最後に宣言した時だけ効く。見立てや正解は参照しない。 */
+export function setupFor(scenario, plan, kind, approach) {
+  if (kind !== "serve" || !approach) return null;
+  const field = scenario.flow?.twist?.[0];
+  const setup = scenario.options?.[field]?.find(option => option.id === plan?.[field])?.setup;
+  return setup?.approach === approach.id ? setup : null;
+}
 /** The prize a check offers at this table: a scenario without an interview cannot offer one more question. */
 export const rewardKindOf = (scenario, kind) => REWARDS[kind] === "question" && !scenario.interview ? "cheer" : REWARDS[kind] || "cheer";
 const RATING_TITLES = ["にぎやかな卓", "よい卓", "名卓", "伝説の卓"];
@@ -153,6 +160,32 @@ function seededPick(seed, label) {
 }
 /** じっくり調べる（TRF14）: how many wrong guesses each grade rules out. */
 export const SEARCH_RULED = Object.freeze({ success: 2, mixed: 1, trouble: 0 });
+
+/** その本で見た幕間を古い順に。台詞はリプレイにだけ残し、ここには選んだ行動のIDだけを覚える。 */
+export function interludeHistory(scenario, previous, played = null) {
+  const seen = new Map();
+  function add(id, choices) {
+    const story = scenario.interludes?.find(scene => scene.id === id);
+    if (!story) return;
+    const picked = new Set([...(seen.get(id) || []), ...choices]);
+    seen.delete(id);
+    seen.set(id, story.options.filter(option => picked.has(option.id)).map(option => option.id));
+  }
+  if (Array.isArray(previous)) {
+    for (const entry of previous) if (Array.isArray(entry?.choices)) add(entry.id, entry.choices);
+  }
+  if (played) add(played.id, [played.choice]);
+  return Array.from(seen, ([id, choices]) => ({ id, choices }));
+}
+
+/** 結末の予告と次の卓で、同じ順序で幕間を選ぶ。初めての話だけは調査と出目で抽選する。 */
+export function interludeCandidates(scenario, history) {
+  const stories = scenario.interludes || [];
+  const fresh = stories.filter(s => !history.some(entry => entry.id === s.id));
+  if (fresh.length) return fresh;
+  const next = history.find(entry => stories.find(s => s.id === entry.id)?.options.length > entry.choices.length) || history[0];
+  return stories.filter(s => s.id === next?.id);
+}
 
 export class TrpgSession {
   #restoring = false;
@@ -261,18 +294,45 @@ export class TrpgSession {
     this.state.phase = "explore";
   }
 
-  inspect(id) {
+  /** 2か所目で幕間を引く。初めての話、まだ選べる別の行動がある話、前回より古い話の順。 */
+  interludeFor(spotId, history = []) {
+    if (this.state.phase !== "explore" || !this.scenario.interludes?.length || this.state.clues.length !== 1 || this.state.clues.includes(spotId)) return null;
+    const candidates = interludeCandidates(this.scenario, history);
+    if (candidates.length === 1) return candidates[0];
+    const label = [this.scenario.id, ...this.state.checks[0].dice, ...this.state.clues, spotId].join("/");
+    return candidates[seededPick(this.state.seed, label) % candidates.length];
+  }
+
+  inspect(id, interludeId = null) {
     this.require("explore");
     const spot = this.scenario.spots.find(s => s.id === id);
     if (!spot) throw new Error("Unknown investigation spot");
     const fresh = !this.state.clues.includes(id);
     const limit = this.#restoring ? (this.rules.inspectionPressure ? 4 : 6) : this.rules.exploreLimit;
     if (fresh && this.state.clues.length >= limit) throw new Error("Investigation limit reached");
+    // 旧しおりには第2引数がない。再開時に見ていない話を差し込まない。
+    if (interludeId !== null) {
+      if (!fresh || this.state.clues.length !== 1 || !this.scenario.interludes?.some(s => s.id === interludeId)) {
+        throw new Error("Interlude unavailable");
+      }
+      this.state.interlude = { id: interludeId, choice: null };
+    }
     if (fresh) {
       this.state.clues.push(id);
       this.state.pressure = Math.min(this.rules.pressureMax, this.state.pressure + this.rules.inspectionPressure);
     }
     return { fresh, spot: copy(spot), evidence: copy(this.profile.evidence[id]) };
+  }
+
+  respond(choice) {
+    this.require("explore");
+    const event = this.state.interlude;
+    const story = this.scenario.interludes?.find(s => s.id === event?.id);
+    const option = story?.options.find(o => o.id === choice);
+    if (!option || event.choice !== null) throw new Error("Interlude choice unavailable");
+    event.choice = choice;
+    this.cheer(1, "幕間に参加した");
+    return option.dialogue;
   }
 
   consult(id) {
@@ -340,10 +400,12 @@ export class TrpgSession {
     const momentum = this.state.momentum;
     this.state.momentum = 0;
     const chosen = declared.approach;
+    const setupBonus = setupFor(this.scenario, this.state.plan, kind, chosen)?.bonus || 0;
     this.state.pending = {
       kind, dice: [this.die(), this.die()], base: declared.base,
       experienceBonus: this.state.experienceBonus,
-      bonus: declared.base + this.state.experienceBonus + hypothesisBonus + (support ? DICE.support : 0) + momentum * DICE.momentum, hypothesisBonus, momentum,
+      ...(setupBonus ? { setupBonus } : {}),
+      bonus: declared.base + this.state.experienceBonus + setupBonus + hypothesisBonus + (support ? DICE.support : 0) + momentum * DICE.momentum, hypothesisBonus, momentum,
       approach: chosen?.id || null, actor: chosen?.actor || null, sheet: chosen ? chosen.sheet || chosen.actor : null, stat: chosen?.stat || null,
       helper: support ? helper : null, rerolled: false,
     };
@@ -412,9 +474,16 @@ export class TrpgSession {
     this.state.used[this.rerollActor] = true;
     this.state.teamwork--;
     p.rerolled = true;
+    p.previousFace = p.dice[index];
+    p.rerollIndex = index;
     p.dice[index] = this.die();
     this.cheer(1, "ひらめきの振り直し");
     return this.checkResult();
+  }
+
+  /** 振り直し中はまだ加算せず、結果の予告と確定で上限を揃える。 */
+  pressureAfter(grade) {
+    return Math.min(this.rules.pressureMax, this.state.pressure + this.rules.checkPressure[grade]);
   }
 
   settleCheck() {
@@ -436,7 +505,7 @@ export class TrpgSession {
       const reward = this.grant(result.kind);
       if (reward) result.reward = reward;
     }
-    this.state.pressure = Math.min(this.rules.pressureMax, this.state.pressure + this.rules.checkPressure[result.grade]);
+    this.state.pressure = this.pressureAfter(result.grade);
     this.state.pending = null;
     this.state.phase = { listen: this.scenario.interview ? "interview" : "explore", twist: "prepare", prepare: "serve", serve: "ending" }[result.kind];
     return copy(result);
@@ -453,13 +522,34 @@ export class TrpgSession {
     return { stars, marks, title: RATING_TITLES[stars] };
   }
 
+  // 振り返りでも実際の結末と同じ重み・閾値を使う。仮の選択は卓に書き戻さない。
+  evaluatePlan(plan) {
+    const points = {};
+    for (const [field, value] of Object.entries(plan)) {
+      if (!this.profile.likes[field]) continue;
+      const weight = this.scenario.fitWeights?.[field] ?? 1;
+      if (weight > 0) points[field] = this.profile.likes[field].includes(value) ? weight : 0;
+    }
+    const fit = Object.values(points).reduce((sum, value) => sum + value, 0);
+    const threshold = this.rules.fitThreshold || 3;
+    const ending = fit >= threshold ? this.profile.ending : (this.scenario.fallbackEnding || "discovery");
+    return { points, fit, threshold, ending };
+  }
+
+  // 結末を読んだ後のヒント。1つだけ変えて届く場合と、組み合わせを変える場合を区別する。
+  planReview() {
+    if (this.state.phase !== "ending") throw new Error("The session is not complete");
+    const plan = this.state.plan;
+    const { points, fit, threshold, ending } = this.evaluatePlan(plan);
+    const pivot = fit < threshold ? Object.keys(points).find(field =>
+      this.scenario.options[field].some(o => this.evaluatePlan({ ...plan, [field]: o.id }).ending !== ending)) : null;
+    return { fit, threshold, pivot };
+  }
+
   result() {
     if (this.state.phase !== "ending") throw new Error("The session is not complete");
     const plan = this.state.plan;
-    // A field counts toward the ending only when the profile names what it likes there (the twist tactic usually does not).
-    const fit = Object.entries(plan).reduce((n, [field, value]) =>
-      n + (this.profile.likes[field]?.includes(value) ? (this.scenario.fitWeights?.[field] ?? 1) : 0), 0);
-    const ending = fit >= (this.rules.fitThreshold || 3) ? this.profile.ending : (this.scenario.fallbackEnding || "discovery");
+    const { ending } = this.evaluatePlan(plan);
     return {
       scenarioId: this.state.scenarioId, version: this.state.version, ending, rating: this.rating(ending),
       heat: { value: this.state.heat, max: HEAT.max, night: HEAT.nights[heatTier(this.state.heat)] },
@@ -468,6 +558,7 @@ export class TrpgSession {
       clues: copy(this.state.clues), asked: copy(this.state.asked), checks: copy(this.state.checks), acted: copy(this.state.acted), pc: copy(this.state.pc),
       hints: copy(this.state.hints), finale: this.state.checks.some(check => check.reward?.type === "finale"),
       search: copy(this.state.search),
+      ...(this.state.interlude ? { interlude: copy(this.state.interlude) } : {}),
       companions: copy(this.state.companions),
       pressure: this.state.pressure, profileId: this.profile.id,
     };

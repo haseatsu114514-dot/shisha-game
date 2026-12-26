@@ -1,4 +1,7 @@
-import { CARDS, createMatch, heats, nextRound, preview, act, choose } from "./ichidai-blend.js";
+import { names, preference, tasting } from "./ichidai-counter.js";
+import { recap, study } from "./ichidai-review.js";
+import { supports } from "./ichidai-panel.js";
+import { CARDS, createMatch, heats, nextRound, preview, rankedPreviews, act, choose, blocksEcho, echoTarget } from "./ichidai-blend.js";
 import { calmFlash } from "../core/transition-kit.js";
 import { card, detail, face, colors, suitMark, range } from "./ichidai-artwork.js";
 import { who, board, versus, result, heatColors, breakdown, journey } from "./ichidai-field.js";
@@ -20,7 +23,14 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function render() {
     if (signal.aborted || finished || intro) return;
+    const key = scene.querySelector(".held:focus-visible, .adjust:focus-visible")?.dataset.test.slice(5);
     scene.innerHTML = board(g,{heat,index,busy,hints:showHints(),focus});
+    if (key && !busy && !panel.open) {
+      const button = node(key);
+      // 調整の端では選択中の札へ、未選択なら戻せる側のつまみへ。
+      const fallback = index !== null ? "hand-"+index : key === "cool" ? "warm" : "cool";
+      (button?.disabled ? node(fallback) : button)?.focus({preventScroll:true});
+    }
   }
   function point(el) {
     const r = el.getBoundingClientRect(), a = root.getBoundingClientRect();
@@ -34,14 +44,26 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     root.append(el);
     return el;
   }
+  function explanation(r) {
+    const {support} = g.players[r.side].recipe;
+    const text = r.support ? `<br>${CARDS[support].name}「${supports[support].title}」＋${r.support}` : "";
+    return text + (r.note ? "<br>" + r.note : "");
+  }
   function info(id, r) {
     modal(r ? "出した札" : "手札の詳細", `<div class="library-card">${card(id)}</div>${detail(id)}
-      ${r ? `<p class="board-stats">熱 ${journey(r)}<br>${breakdown(r)} ＝ ${r.points}点</p>` : ""}`);
+      ${r ? `<p class="board-stats">熱 ${journey(r)}<br>${breakdown(r)} ＝ ${r.points}点${explanation(r)}</p>` : ""}`);
+  }
+  const owner = side => side ? "相手" : "あなた";
+  function playLine(r) {
+    return `<p><b>${owner(r.side)}・${who(g,r.side)} →「${CARDS[r.id].name}」</b><br>
+      熱 ${journey(r)}　獲得 ${r.points}点<br>${breakdown(r)}${explanation(r)}</p>`;
   }
   function log(roundOnly) {
-    const rows = history.filter(r => !roundOnly || r.round === g.round);
-    const html = rows.map(r => `<p><b>注文 ${r.round}　${who(g,r.side)}　${CARDS[r.id].name}</b><br>
-      熱 ${journey(r)}　獲得 ${r.points}点<br>${breakdown(r)}</p>`).join("");
+    const html = g.orders.slice(0,g.round).map((order,i) => {
+      if (roundOnly && i+1 !== g.round) return "";
+      const plays = history.filter(r => r.round === i+1);
+      return plays.length ? `<h3>注文 ${i+1} ・ ${order.judge.alias}</h3>${plays.map(playLine).join("")}` : "";
+    }).join("");
     modal(roundOnly ? "得点の内訳" : "対戦履歴", `<div class="timeline">${html || "まだ札が出ていません"}</div>`);
     if (!roundOnly) {
       const body = panel.querySelector(".panel-body");
@@ -50,7 +72,9 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function cancel() {
     if (intro) { begin(); return true; }
-    if (busy || finished || (index === null && heat === me.heat)) return false;
+    const dragging = !!drag;
+    if (dragging) { suppress = true; stopDrag(); }
+    if (busy || finished || (index === null && heat === me.heat)) return dragging;
     index = null;
     heat = me.heat;
     render();
@@ -72,18 +96,42 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function click(key) {
     if (key === "vs") return begin();
+    if (finished && (key === "recap" || key === "study-back")) {
+      modal("勝負の内訳", recap(g,history,playLine));
+      if (key === "study-back") panel.querySelector('[data-test="ichi-study"]').focus({preventScroll:true});
+      return;
+    }
+    if (finished && key === "study") {
+      modal("2枚目の試し打ち", '<div class="study"></div>');
+      return study(panel.querySelector(".study"),g.orders,history);
+    }
     if (key === "log" || key === "receipt") return log(key === "receipt");
     if (key === "pile") {
-      const remaining = [...new Set(me.deck)].sort((a,b) => CARDS[a].lo-CARDS[b].lo);
+      const remaining = [...new Set(me.deck)].sort((a,b) => CARDS[a].lo-CARDS[b].lo ||
+        CARDS[a].hi-CARDS[b].hi || a.localeCompare(b));
       return modal(`残りの山札　${me.deck.length}枚`, `<p>適温が低い順</p><div class="timeline">${remaining.map(id =>
         `<p>${suitMark(CARDS[id].suit)}　${range(CARDS[id])}　${CARDS[id].name} ×${me.deck.filter(k => k === id).length}</p>`).join("")}</div>`);
     }
-    if (key === "order") {
+    if (key === "order" || key === "guest") {
       const order = g.orders[g.round-1], next = g.orders[g.round];
-      return modal("今回のご注文", `<div class="timeline"><p>${suitMark(order.suit)} の札を出すと＋1点</p>
-        <p>札を出した直後の熱が ${range(order)} なら＋1点</p>
-        <p>1組につき2枚ずつ出します。5組の合計点が高い方が勝ち。同点なら引き分けです。</p>
-        ${next && g.winner === null ? `<p><b>次のご注文</b><br>${suitMark(next.suit)}　仕上げ 熱${range(next)}<br>自分の台の熱と手札は次の注文にも引き継ぎます。</p>` : ""}</div>`);
+      const j = order.judge;
+      return modal("今回のご注文", `<div class="timeline">
+        <p><b>今回　${suitMark(order.suit)}　仕上げ 熱${range(order)}</b><br>
+          ${j.shop} ・ ${j.alias}　${j.feel}　${preference(j)}</p>
+        ${next ? `<p><b>次　${suitMark(next.suit)}　仕上げ 熱${range(next)}</b><br>
+          ${next.judge.alias}　${next.judge.feel}　${preference(next.judge)}</p>` : ""}
+        ${g.players.map(({recipe:{mix,support}},i)=>`<p><b>${owner(i)} ・ ${names(mix)}</b>
+        ${tasting(j,mix)}
+        専属　${CARDS[support].name}「${supports[support].title}」<br>
+        <small>${supports[support].shop} ・ 得意な葉　${CARDS[supports[support].leaf].name}</small><br>
+        ${supports[support].text}</p>`).join("")}
+        ${next ? `<p><b>次の味点　${next.judge.alias}・${next.judge.feel}</b>${tasting(next.judge,me.recipe.mix)}
+          熱と手札は次の注文に引き継ぎます。</p>` : ""}
+        <p>${suitMark(order.suit)} の札で＋1点。札の直後の熱が ${range(order)} なら＋2点。<br>
+          熱1〜3は軽い、4は普通、5〜7は重い。2枚目で好みと一致すれば＋2点。</p>
+        <p>口火＋1点は先攻の${who(g,order.opener)}だけ。1枚目に自分の配合に入れた葉の札を出すと獲得。</p>
+        <p>2枚目の熱が相手の1枚目と同じなら追熱＋2。初手の技は相手の追熱を封じます（サメちゃんは突破）。</p>
+        <p>1組につき2枚ずつ出します。5組の合計点が高い方が勝ち。同点なら引き分けです。</p></div>`);
     }
     if (busy || finished) return;
     const [what, side, k] = key.split("-");
@@ -123,11 +171,20 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     busy = true;
     render();
     if (g.turn && !g.review) {
-      if (!await delay(500)) return;
+      if (!await delay(120)) return;
       if (!await perform(choose(g))) return;
     }
     busy = false;
     render();
+    const last = history.at(-1);
+    if (last) {
+      const seat = g.players[last.side];
+      if (seat.plays.length) {
+        const landed = node("seat-"+last.side+"-"+(seat.plays.length-1));
+        animate(landed.querySelector(".seal"), [{scale:1.55, color:"#fff"},{scale:1}],360);
+        animate(node("score-"+last.side), [{color:"#ffde88",scale:1.28},{scale:1}],360);
+      }
+    }
     if (g.review) {
       const win = g.review.winner;
       desk.play(win === 0 ? "skill" : "turn");
@@ -155,18 +212,41 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
       const a = { x:root.clientWidth*.5-to.x, y:root.clientHeight*.34-to.y };
       const mid = `translate(${a.x}px,${a.y}px) scale(1.42)`;
       animate(el,[{opacity:0,transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(.55)`},
-        {opacity:1,transform:mid,offset:.26},{transform:mid,offset:.68},{transform:"none"}],970);
+        {opacity:1,transform:mid,offset:.26},{transform:mid,offset:.68},{transform:"none"}],460);
     } else {
-      animate(el,[{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) rotate(-6deg)`},{transform:"none"}],325);
+      animate(el,[{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) rotate(-6deg)`},{transform:"none"}],240);
     }
-    if (!await delay(r.side ? 970 : 325)) return false;
+    if (!await delay(r.side ? 460 : 240)) return false;
     el.remove();
-    act(g,move);
-    history.push({...r, round:g.round});
+    // 履歴は補充前に実際に取れた手を記録する。
+    const other = g.players[1-r.side];
+    let note = "";
+    if (p.plays.length && !r.echo) {
+      if (blocksEcho(CARDS[other.plays[0].id],p.recipe)) note = "相手の技で追熱を封じられた";
+      else if (echoTarget(g) === null) note = "手札から追熱に届かなかった";
+    } else if (r.echo && CARDS[other.plays[0].id].kind === "trick") {
+      note = "サメちゃんが相手の封じを突破";
+    } else if (!p.plays.length && blocksEcho(CARDS[r.id],other.recipe)) {
+      note = "技で相手の追熱を封じた";
+    }
+    // 補充する前の自分の2手目だけを比較。相手の手札や次の補充は参照しない。
+    const trial = !r.side && p.plays.length ? {
+      hand:p.hand.slice(), index:move.index, options:rankedPreviews(g,move.heat),
+      blocked:blocksEcho(CARDS[other.plays[0].id],p.recipe),
+    } : null;
+    const best = trial?.options[0];
+    const alternative = best && best.points > r.points ? best : null;
+    const played = act(g,move);
+    played.note = note;
+    history.push({...played, round:g.round, alternative, trial});
     heat = me.heat;
     focus = null;
     render();
     desk.play(r.pair ? "mix" : "play");
+    if (r.support || r.draw || r.taste || r.echo) {
+      desk.play("skill");
+      animate(node(slot), [{filter:"brightness(1.8)"},{filter:"none"}],380);
+    }
     smoke.trail(to.x,to.y,hook.x,hook.y,colors(r.id));
     smoke.haze(hook.x,hook.y,colors(r.id));
     smoke.burst(to.x,to.y,heatColors[r.after],r.pair ? 1.35 : .72);
@@ -177,10 +257,9 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     if (r.pair === 2 && !reduced) {
       const line = p.plays.map(x => CARDS[x.id].name).join(" × ");
       const banner = layer("pair-bonus", `${face(p.id)}<span><small>相性抜群　＋2点</small>${line}</span>`);
-      if (!await delay(1030)) return false;
-      banner.remove();
+      setTimeout(() => banner.remove(), 590);
     }
-    return r.side && !g.review ? true : delay(330);
+    return true;
   }
   function begin() {
     if (!intro || signal.aborted) return;
@@ -205,15 +284,20 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function aimed(e) { return document.elementFromPoint(e.clientX,e.clientY)?.closest(".seat.target"); }
   root.addEventListener("pointerdown", e => {
+    if (drag || !e.isPrimary || e.button !== 0) return;
     suppress = false;
-    if (!e.isPrimary || e.button !== 0 || busy || panel.open || g.review || finished) return;
-    const key = e.target.closest("button")?.dataset.test;
+    if (busy || panel.open || g.review || finished) return;
+    const button = e.target.closest("button"), key = button?.dataset.test;
     if (!key?.startsWith("ichi-hand-")) return;
     const i = +key.split("-").at(-1);
-    if (preview(g,{index:i,heat})) drag = {index:i,x:e.clientX,y:e.clientY};
+    if (!preview(g,{index:i,heat})) return;
+    // 閾値を超える前も画面外での解放を受け取る。タップは元の札に届ける。
+    button.setPointerCapture(e.pointerId);
+    drag = {id:e.pointerId,index:i,x:e.clientX,y:e.clientY};
   }, opts);
   root.addEventListener("pointermove", e => {
-    if (!drag || !e.isPrimary) return;
+    if (e.pointerId !== drag?.id) return;
+    if (panel.open || busy || (e.pointerType === "mouse" && !(e.buttons & 1))) return cancel();
     if (!drag.el) {
       if (Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10) return;
       root.setPointerCapture(e.pointerId);
@@ -228,15 +312,19 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     drag.over?.classList.add("aim");
   },opts);
   root.addEventListener("pointerup", e => {
-    if (!drag || !e.isPrimary) return;
+    if (e.pointerId !== drag?.id) return;
+    if (panel.open || busy) return cancel();
     const moving = drag.el, target = aimed(e);
     stopDrag();
     if (!moving) return;
     suppress = true;
     if (target) play(); else cancel();
   },opts);
-  root.addEventListener("pointercancel",() => { if (drag?.el) cancel(); stopDrag(); },opts);
-  root.addEventListener("click", e => { if (suppress && e.detail) { e.preventDefault(); suppress=false; } },{capture:true,signal});
+  root.addEventListener("pointercancel", e => { if (e.pointerId === drag?.id) cancel(); },opts);
+  window.addEventListener("blur", () => { if (drag) cancel(); },opts);
+  root.addEventListener("click", e => {
+    if (drag || (suppress && e.detail)) { e.preventDefault(); suppress=false; }
+  },{capture:true,signal});
   return { click, cancel, refresh: render, destroy() {
     controller.abort();
     clearTimeout(intro);

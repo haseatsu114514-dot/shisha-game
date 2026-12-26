@@ -355,9 +355,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await ballot.getAttribute("data-judge"), "uezono");
     const said = ballot.locator(".ballot-comment:not(.pending) .ballot-glass");
     await said.waitFor();
-    const comment = await said.locator("p").innerText();
-    assert.match(comment, /課題の葉が67％、残りは清涼系/);
-    assert.doesNotMatch(comment, /レモン|ミント/);
+    assert.match(await said.locator("p").innerText(), /この味は好き/, "好みに合った一台は、好みの話を先にする");
     const lanes = ballot.locator(".ballot-lane:visible");
     const readScores = () => lanes.evaluateAll(items => Object.fromEntries(items.map(item =>
       [item.dataset.contestant, Number(item.querySelector(".ballot-score").textContent)])));
@@ -396,6 +394,9 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(await readScores(), expected, "all four scores carry over before the next vote");
     assert.equal(await available.count(), 7);
     await said.waitFor();
+    const comment = await said.locator("p").innerText();
+    assert.match(comment, /課題の葉が67％、残りは清涼系/, "好みを持たない博士は配合を話す");
+    assert.doesNotMatch(comment, /レモン|ミント/);
     assert.equal(await available.count(), 5);
     add(picks[1].dr_charcoal);
     assert.deepEqual(await readScores(), expected);

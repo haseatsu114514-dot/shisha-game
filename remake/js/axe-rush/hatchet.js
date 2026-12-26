@@ -2,7 +2,8 @@
 // Only the display moves. The shot already contains the model's final landing.
 const rad = Math.PI / 180;
 const lens = 540;
-const hub = [0, 16, -30];
+// Most of the mass is in the steel, just ahead of the handle socket.
+const hub = [0, 11, -30];
 const side = -.6;
 // Seen from behind a rival, the edge leads into the lane.
 const away = .5;
@@ -49,17 +50,51 @@ function rotation(pitch, yaw) {
   };
 }
 
+// A short throw runs out of range partway down the lane. Keep the rotation
+// about the steel and blend from the exact grip projection into floor space.
+function shortThrow(shot, radius, t, ms, camera) {
+  const near = 1 - t, remaining = 1 - shot.reach;
+  const size = 1 + remaining * .62;
+  const slide = 1 - Math.exp(-ms / 105);
+  const bounce = Math.max(0, ms / 135 * (1 - ms / 135)) * 44;
+  const pitch = 2 * Math.PI * near + t * (1.64 + .81 * Math.abs(Math.cos(ms * .015)) * Math.exp(-ms / 100));
+  const rotate = rotation(pitch, side * near - (1.08 + .22 * slide) * t);
+  const pivot = rotate(hub);
+  const floorX = 42 + shot.aim.x * radius * .5 - 15 * slide;
+  const floorY = 312 + remaining * 38 - 12 * slide - bounce;
+  const start = gripSpace(hub);
+  const origin = closeUp(...start);
+  const startY = camera ? camera.b * origin.x + camera.d * origin.y + camera.f : 0;
+  // Gravity accelerates the head downward. Aim still affects the initial arc.
+  const drop = (floorY - startY) * t * t + (44 + shot.aim.y * 65) * t * near;
+  return vertex => {
+    const [x, y, z] = rotate(vertex);
+    const dx = x - pivot[0], dy = y - pivot[1], dz = z - pivot[2];
+    const scale = size / (1 + dz * size / lens);
+    const farX = floorX + dx * scale, farY = dy * scale;
+    if (!near || !camera) return { x: farX, y: floorY + farY, z };
+    const p = closeUp(start[0] + dx, start[1] + dy, start[2] + dz);
+    return {
+      x: (camera.a * p.x + camera.c * p.y + camera.e) * near + farX * t,
+      y: (camera.b * p.x + camera.d * p.y + camera.f) * near + (startY + farY) * t + drop,
+      z: p.z * near + z * t,
+    };
+  };
+}
+
 export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
+  if (shot.dropReason === "short") return shortThrow(shot, radius, travel, ms, camera);
   const x = shot.landing.x * radius,
     y = shot.landing.y * radius;
   const u = 1 - travel;
   const fall = shot.stuck ? 0 : Math.min(1, Math.max(0, ms - 65) / 430);
-  const recoil = Math.sin(ms * 0.052) * Math.exp(-ms / 115);
+  // The blade bites first. Let the grip kick once, then settle against the wood.
+  const recoil = shot.stuck ? Math.sin(ms * .033) * Math.exp(-ms / 115) : 0;
   const residual = (360 - shot.rotation) * rad;
   const rest = shot.stuck ? -0.065 + residual * 0.31 : residual;
-  const pitch = rest + (shot.rotation * rad + residual - rest) * u + recoil * 0.085 - fall * 1.85;
+  const pitch = rest + (shot.rotation * rad + residual - rest) * u - recoil * .24 - fall * 1.85;
   const finalYaw = Math.atan(x / lens) - .41;
-  const rotate = rotation(pitch, (opponent ? away : side) * u + finalYaw * travel + recoil * .055);
+  const rotate = rotation(pitch, (opponent ? away : side) * u + finalYaw * travel + recoil * .14);
 
   // Tumble around the centre of mass in flight. At impact the pivot becomes
   // the strike itself, even for glancing hits and during the final oscillation.
@@ -69,17 +104,25 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
     // Interpolate in depth before dividing by perspective so the axe recedes
     // continuously, including on a short screen or in the smaller lesson view.
     const start = gripSpace(hub), end = rotation(rest, finalYaw)(hub);
+    // Let the foreground silhouette linger through the first quarter turn.
+    // Only the perspective blend changes, never the angular velocity.
+    const distance = travel * (.7 + .3 * travel);
+    // Keep the top of the turning grip clear of the scoreboard on high throws.
+    const arc = Math.max(0, 55 + Math.min(0, y)) * distance * (1 - distance);
     const scale = Math.hypot(camera.a, camera.b);
+    // Project the shadow from the actual depth of the flying axe. It closes
+    // the gap to the edge on the last turn and meets it exactly at contact.
+    const clearance = lens * Math.max(0, 1 - 1 / (scale * closeUp(...start).zoom)) * (1 - distance);
     return vertex => {
       const [a, b, c] = rotate(vertex);
       const dx = a - pivot[0], dy = b - pivot[1], dz = c - pivot[2];
       const p = closeUp(start[0] + dx, start[1] + dy, start[2] + dz);
-      const near = u / (scale * p.zoom);
-      const depth = near + travel * (1 + (end[2] + dz) / lens);
+      const near = (1 - distance) / (scale * p.zoom);
+      const depth = near + distance * (1 + (end[2] + dz) / lens);
       return {
-        x: ((camera.a * p.x + camera.c * p.y + camera.e) * near + (x + end[0] + dx) * travel) / depth,
-        y: ((camera.b * p.x + camera.d * p.y + camera.f) * near + (y + end[1] + dy - 12 * u) * travel) / depth,
-        z: p.z * u + c * travel,
+        x: ((camera.a * p.x + camera.c * p.y + camera.e) * near + (x + end[0] + dx) * distance) / depth,
+        y: ((camera.b * p.x + camera.d * p.y + camera.f) * near + (y + end[1] + dy) * distance - arc) / depth,
+        z: p.z * (1 - distance) + c * distance - clearance,
       };
     };
   }
@@ -91,11 +134,13 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
   // mesh recedes out of the hand instead of growing towards the viewer.
   const dz = -100 * u - 90 * fall - (pivot[2] + 30) * reach;
   const near = camera ? Math.max(0, 1 - travel * 4) ** 2 : 0;
+  // Roll around the bite, keeping the middle of the edge at the scored point.
+  const roll = recoil * .17, cos = Math.cos(roll), sin = Math.sin(roll);
   return (vertex) => {
     const [a, b, c] = rotate(vertex);
     const z = dz + c;
     const scale = lens / (lens + z);
-    const p = { x: (dx + a) * scale, y: (dy + b) * scale, z };
+    const p = { x: (dx + a * cos - b * sin) * scale, y: (dy + a * sin + b * cos) * scale, z };
     if (near) {
       const { x: vx, y: vy } = closeUp(...gripSpace(vertex, away));
       p.x += (camera.a * vx + camera.c * vy + camera.e - p.x) * near;
@@ -144,11 +189,11 @@ export function hatchet(gear, halfEdge) {
   const lip = steel(-1.2, 1.2, halfEdge - .2, .4);
   const bevel = steel(-7.5, 2.6, halfEdge + .25, .55, .3, -.9);
   const cut = steel(-9.7, 3.3, 12.3, .9, -.9, -1);
-  const shoulder = steel(-13.8, 4, 9.2, 1, -2, -1.3);
-  const neck = steel(-19, 5.1, 7.8, 1.2, -2.6);
-  const eye = steel(-27, 7.6, 9.6, 1.25, -1.9);
-  const rear = steel(-48, 7.6, 10.2, 1.25, -1.9);
-  const cap = steel(-51, 6.6, 8.7, 1, -2);
+  const shoulder = steel(-13.8, 4.6, 10.2, 1, -2, -1.3);
+  const neck = steel(-19, 5.9, 8.7, 1.2, -2.6);
+  const eye = steel(-27, 8.8, 11.1, 1.25, -1.9);
+  const rear = steel(-48, 8.8, 11.7, 1.25, -1.9);
+  const cap = steel(-51, 7.5, 10.1, 1, -2);
   join(edge, lip, metal("#fffbea"));
   join(lip, bevel, metal(["#fac680", "#fff", blade, shade(blade, .58), "#ebf7ff", "#fdfdff", "#ac9fcc"]));
   join(bevel, cut, metal(shade(head, 1.75)));

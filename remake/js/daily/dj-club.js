@@ -146,13 +146,15 @@ export async function visitDjClub({ isCurrent = () => true, signal = null, usesA
         onOpening: pair => { if (current() && saveDjOpening(owner, pick.party, pair)) save(); },
         onResult: result => {
           if (!current()) return;
+          const next = result.set + 1;
+          const wasLocked = next <= DJ_SETS.length && !djSetOpen(owner, next);
           const saved = recordDjResult(owner, result);
           if (!saved) return;
           playedTonight = true;
           save();
           if (saved.newBest) toast(`${DJ_SETS[result.set - 1].name} 自己ベスト ${result.rank}・${result.total}点`, { kind: "good" });
-          // 上級の火種の知らせは growth が出す。初級・中級は次の段のことを一言
-          if (saved.tiers.length && !saved.tiers.includes("hard")) toast(`${TIER_LABEL[saved.tiers.at(-1)]}クリア。次のセットで、もう一段上へ。`, { kind: "good" });
+          // 解放の有無は旧セーブも含めて本編の判定に従う。知らせは結果に一度だけ出す。
+          if (wasLocked && djSetOpen(owner, next)) return { unlockedSet: next };
         } });
       if (!current()) break;
       if (bgmBefore) playBgm(bgmBefore);

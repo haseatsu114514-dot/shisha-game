@@ -1,5 +1,6 @@
 import { addActivityTutorial } from '../../js/core/activity-tutorial.js';
 import { el } from '../../js/core/util.js';
+import { gradeOf } from './model.mjs';
 
 // The first click of each bar is higher, louder and lasts a little longer.
 function clickAt(context, at, volume, first) {
@@ -23,37 +24,66 @@ function showRhythm(stage, player) {
     el('span', `${i + 1}小節目`), ...cells.slice(i * 4, i * 4 + 4),
   ]));
   const listen = el('button#rhythm-listen', { type: 'button' });
+  const tap = el('button#rhythm-tap', { type: 'button' });
+  const feedback = el('span.sr', { role: 'status' });
   const panel = el('section#dj-rhythm', { 'aria-label': '２小節のリズム' }, [
     el('div.rhythm-caption', [el('b', '１小節 ＝ ４拍'), el('span', `１分に${Math.round(bpm)}拍`)]),
-    ...bars, listen,
+    ...bars, el('div.rhythm-actions', [listen, tap]), feedback,
   ]);
   overlay.append(panel);
 
   const events = new AbortController(), { signal } = events;
   const rotated = matchMedia('(orientation: landscape) and (pointer: coarse)');
   const visible = () => !document.hidden && !rotated.matches;
-  let context = null, frame = 0, unavailable = !globalThis.AudioContext;
+  let context = null, frame = 0, unavailable = !globalThis.AudioContext, tryEntry = null;
+  let metronome = false; // Opt-in lasts only for retries on this page.
   const muted = () => player.muted || !player.volume;
   function stop() {
     cancelAnimationFrame(frame);
     if (context) void context.close().catch(() => {});
     context = null;
+    tryEntry = null;
+    if (!feedback.textContent) {
+      tap.textContent = '０の練習 ↻';
+      delete tap.dataset.cue;
+    }
+    tap.setAttribute('aria-label', '０で押す練習をやり直す');
     panel.dataset.mode = 'idle';
     for (const cell of cells) cell.removeAttribute('aria-current');
-    listen.textContent = muted() ? 'もう一度見る（消音中）' : unavailable ? 'もう一度見る' : '音で聴いてみる';
+    listen.textContent = muted() ? '再生（消音中）' : unavailable ? 'もう一度見る' : '音で聴いてみる';
   }
   function count() {
     const now = () => context ? context.currentTime : performance.now() / 1000;
     const start = now() + (context ? .06 : .15);
+    // The second downbeat is the entry line. Reuse the live timing window
+    // without loading a deck or writing a score to the paused set.
+    feedback.textContent = '';
+    tap.setAttribute('aria-label', '２小節目の１拍目、０で押す');
+    const perfect = ms => gradeOf(ms, player.mix.allowance, bpm, player.mix.set) === 'PERFECT';
+    tryEntry = () => {
+      const ms = (now() - start - 4 * interval) * 1000;
+      const hit = perfect(ms);
+      tap.dataset.cue = hit ? 'hit' : 'miss';
+      if (hit) cells.slice(0, 5).forEach(cell => cell.classList.add('played'));
+      feedback.textContent = hit ? 'ぴったり！' : ms < 0 ? '早いよ' : '遅いよ';
+      tap.textContent = feedback.textContent + ' ↻';
+      stop();
+    };
     panel.dataset.mode = context ? 'sound' : 'silent';
     cells.forEach((cell, i) => {
       cell.classList.remove('played');
       if (context) clickAt(context, start + interval * i, player.volume, i % 4 === 0);
     });
-    let previous = -1;
+    let previous;
     const update = () => {
       if (!visible() || (context && muted())) return stop();
-      const index = Math.floor((now() - start) / interval);
+      const elapsed = now() - start, index = Math.floor(elapsed / interval);
+      const ms = (elapsed - 4 * interval) * 1000;
+      const cue = perfect(ms) ? (ms < 0 ? 'ready' : 'now') : 'wait';
+      if (index !== previous || tap.dataset.cue !== cue) {
+        tap.textContent = cue === 'now' ? '▶ 0' : ms < 0 ? '▶ ' + (4 - Math.max(index, 0)) : '▶';
+        tap.dataset.cue = cue;
+      }
       if (index !== previous) {
         previous = index;
         cells.forEach((cell, i) => {
@@ -67,12 +97,29 @@ function showRhythm(stage, player) {
     };
     update();
   }
-  listen.addEventListener('click', async event => {
+  function press() {
+    if (!visible()) return;
+    if (tryEntry) tryEntry();
+    else if (!context) void replay();
+  }
+  // Judge at contact like the deck, not on release. Keep synthesized clicks
+  // for keyboard and assistive technology inside the practice panel.
+  tap.addEventListener('pointerdown', event => {
+    if (event.isPrimary && event.button === 0) press();
+  }, { signal });
+  tap.addEventListener('click', event => {
     event.stopPropagation();
-    const playing = !!context;
+    if (!event.detail) press();
+  }, { signal });
+  listen.addEventListener('click', event => {
+    event.stopPropagation();
+    metronome = !context && !muted() && !unavailable;
+    const stopping = !!context;
     stop();
-    if (playing || !visible()) return;
-    if (muted() || unavailable) return count();
+    if (!stopping && visible()) void replay();
+  }, { signal });
+  async function replay() {
+    if (!metronome || muted() || unavailable) return count();
     let audio = null;
     try {
       audio = context = new AudioContext();
@@ -85,13 +132,14 @@ function showRhythm(stage, player) {
       stop();
     }
     if (visible()) count();
-  });
-  // Include the listen button in the shared tutorial's focus loop on this page.
+    else stop();
+  }
+  // Include the example controls in the shared focus loop on this page.
   overlay.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    const buttons = [listen, overlay.querySelector('.activity-tutorial-skip'), overlay.querySelector('.vtc-tut-next')];
+    const buttons = [listen, tap, overlay.querySelector('.activity-tutorial-skip'), overlay.querySelector('.vtc-tut-next')];
     const i = buttons.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
     buttons[(i + buttons.length) % buttons.length].focus({ preventScroll: true });
   }, { signal, capture: true });
@@ -124,7 +172,7 @@ export function createDjTutorial(stage, { player, onClose }) {
     isPortrait: () => true,
     steps: [
       { target: '#dj-rhythm', onShow: () => { removeExample = showRhythm(stage, player()); },
-        text: '手拍子１回が１拍。４拍で１小節。「１」を強くたたいてみよう' },
+        text: '４拍で１小節。次の小節の頭、０で▶を押してみて' },
       { get target() { return fromRight() ? '#play-b' : '#play-a'; }, onShow: clear,
         get text() {
           const start = inSet() ? `今は${fromRight() ? '右' : '左'}の曲からつなぐよ` : '左の▶で１曲目';

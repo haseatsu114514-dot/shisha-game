@@ -73,10 +73,15 @@ export function meterBand({ art, title, name, label, meter }) {
   ]);
 }
 
-function minigameBand({ name, xp }) {
+// 卓内のTRPG経験値と、星3などで得る本編のボーナスを区別する。
+function minigamePoints({ name, xp }) {
+  return (name?.startsWith("TRPG") ? "本編経験値" : "経験値") + " ＋" + xp;
+}
+
+function minigameBand(notice) {
   return meterBand({
     art: el("img.vt-exp-icon", { src: imgFileUrl("ui/awards/reward-exp-gold.webp"), alt: "" }),
-    title: "BONUS!!", name, label: `経験値 ＋${xp}`,
+    title: "BONUS!!", name: notice.name, label: minigamePoints(notice),
   });
 }
 
@@ -118,7 +123,7 @@ export function playRewardCard(host, notice, { onEnd }) {
   const special = level ? notice.milestone : !minigame && notice.level === notice.total;
   const label = level
     ? `レベルアップ Lv.${notice.from} → Lv.${notice.to} ${notice.text || (notice.capped ? "火種は受け取り済み" : "")}`
-    : minigame ? `${notice.text}　経験値 ＋${notice.xp}`
+    : minigame ? `${notice.text}　${minigamePoints(notice)}`
     : `${notice.name} 熟練度アップ ${notice.delta > 0 ? "+" + notice.delta : ""} 星${notice.level} / ${notice.total}${special ? " 最大" : ""}`;
   const card = el("div.vt-reward.vt-ink-card", {
     class: special ? "special" : "", role: "status", "aria-label": label,

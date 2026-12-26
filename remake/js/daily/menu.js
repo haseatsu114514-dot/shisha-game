@@ -139,7 +139,7 @@ export async function openMenu({ tab = "agenda", recipes = false, canSave = () =
         continue;
       }
       if (action === "awards") {
-        await (await import("../scenes/gallery.js")).openAwards();
+        await (await import("../scenes/gallery.js")).openAwards(() => stillCurrent() && canSave());
         if (!stillCurrent()) return action;
         continue;
       }
@@ -481,9 +481,11 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       }));
     };
 
+    // セットも個別の変更と同じく、一回の操作につき保存と決定音は一度だけ。
     const changeColor = (tool, id) => {
       if (state !== owner || !root.isConnected) return false;
-      const applied = tool === "series" ? equipSeries(owner, id)
+      const applied = typeof tool === "function" ? tool()
+        : tool === "series" ? equipSeries(owner, id)
         : tool === "handle" ? equipHandleSkin(owner, id) : equipSkin(owner, tool, id);
       if (!applied) return false;
       if (tool === "rig" || tool === "series") emit("hud");

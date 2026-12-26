@@ -622,7 +622,8 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-coal-hero > .wide { left: calc(-.06 * var(--hw)); width: calc(1.06 * var(--hw)); aspect-ratio: 848 / 1200; }
 .vtc-coal-up.on .vtc-coal-hero { --coal-brightness: .96; }
 .vtc-coal-base { filter: url(#vtc-coal-edge) brightness(var(--coal-brightness, .86)); }
-.vtc-coal-fingers { filter: brightness(var(--coal-brightness, .86)); }
+.vtc-coal-inlay svg { display: block; width: 100%; }
+.vtc-coal-inlay, .vtc-coal-fingers { filter: brightness(var(--coal-brightness, .86)); }
 .vtc-coal-tongs { filter: var(--tong-tint,) brightness(var(--coal-brightness, .86)) drop-shadow(0 1px 1px #1b0a13bb) drop-shadow(1px 3px 2px #230c1273); }
 /* 握った指の縁から落ちる影を金属の上だけに残す。 */
 .vtc-coal-shade {

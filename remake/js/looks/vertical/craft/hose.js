@@ -1,6 +1,8 @@
 // BlenderのHoseだけを同じ正射影で描いた陰影。金具・ハンドルやガラスの奥は元の絵を保つ。
 import { rigProjection, servedArt } from "../../../craft/served-art.js";
 import { surfaceColors } from "../tool-art.js";
+import { fourShopInlay } from "../hose-preview.js";
+import { rigFinish } from "../rig-preview.js";
 
 let nextId = 0;
 // 20px径のホースの正面。金属の帯は筒に沿って明暗をつけ、記章は中央に一つだけ刻む。
@@ -84,7 +86,6 @@ const PORTRAIT_BANDS = {
   hold: [[627,690,-21], [668,854,-11], [699,1040,-11]],
   rest: [[703,718,-20], [739,882,-9], [752,1060,0]],
 };
-
 function rigLayer(body, width) {
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   layer.setAttribute("aria-hidden", "true");
@@ -98,6 +99,24 @@ function rigLayer(body, width) {
   }
   return layer;
 }
+
+export function finishRig(body, model, skin) {
+  if (!skin?.moonlight || !body || model === "tabletop") return;
+  const { width } = rigProjection(model);
+  const layer = rigLayer(body, width);
+  layer.dataset.rigSkin = skin.id;
+  layer.innerHTML = rigFinish(model, body.src || body.getAttribute("href"), skin);
+  body.after(layer);
+}
+
+// 吸い口の付け根では他のハンドルスキンと重なるため、右側のホースの曲がりに沿わせる。
+const band = {
+  pro: "translate(560 639) scale(1.46) rotate(91)",
+  tabletop: "translate(785 645) scale(2.1) rotate(91)",
+  stand_custom: "translate(565 647) scale(1.5) rotate(90)",
+  stand_stainless: "translate(550 647) scale(1.42) rotate(90)",
+  stand_walnut: "translate(560 647) scale(1.48) rotate(90)",
+};
 
 export function colorHose(body, model, skin, held = false) {
   if (!skin || !body) return;
@@ -114,7 +133,8 @@ export function colorHose(body, model, skin, held = false) {
       ${surfaceColors(skin)}
     </filter></defs>
     <image id="${id}-tube" width="${width}" height="1000" filter="url(#${id})" href="${url}"/>
-    ${inlay(id, skin, held ? bands?.slice(0, 2) : bands, 1.66 * px / 20)}`;
+    ${inlay(id, skin, held ? bands?.slice(0, 2) : bands, 1.66 * px / 20)}
+    ${fourShopInlay(skin, band[shape])}`;
   body.after(layer);
 }
 
@@ -179,7 +199,8 @@ export function portraitHose(image, pose, skin) {
       </filter>
     </defs>
     <image width="798" height="1200" clip-path="url(#${id}-clip)" filter="url(#${id})"/>
-    ${inlay(id, skin, PORTRAIT_BANDS[pose], 1, true)}`;
+    ${inlay(id, skin, PORTRAIT_BANDS[pose], 1, true)}
+    ${fourShopInlay(skin, pose === "hold" ? "translate(640 731) rotate(74) scale(1.65)" : "translate(716 761) rotate(75) scale(1.65)")}`;
   layer.querySelector("image").setAttribute("href", image.src);
   return layer;
 }

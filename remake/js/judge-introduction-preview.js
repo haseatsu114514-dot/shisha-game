@@ -1,45 +1,21 @@
 // 審査員データ。C.STATION の店頭タブレットと大会当日の「審査員データ」は、同じ一覧とカードを同じ順番で見せる。
-// 好き度・技術のゲージは紹介用。吸い感と試喫の時点は大会の採点と共通。試合やセーブを起動しない。
+// 載せるのは吸い感と味の好みだけで、大会の採点と同じデータを使う（core/judge-preferences.js）。試合やセーブを起動しない。
 import { el } from "./core/util.js";
 import { WISHES } from "./daily/tonari-floor-data.js";
 import { glyph } from "./daily/tonari-floor-art.js";
 import { TOURNAMENT_VENUE_BG } from "./core/tournament-venues.js";
 import { characterArtStem, portraitAsset } from "./core/portrait-resolver.js";
 
-import { DRAW_LEVELS, JUDGE_TASTING, TASTING_TIMES, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "./core/judge-preferences.js";
+import { DRAW_LEVELS, JUDGE_TASTING, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "./core/judge-preferences.js";
 
 // face は立ち絵の表情。絵と顔の位置は本編の会話と同じ manifest から引く（portrait()）。
 const judges = {
-  samechan: {
-    name: "サメちゃん", role: "SHISHARK 店主", type: "余韻重視型", icon: "leave", face: "smile", accent: "#93e4ef",
-    taste: { deep: "大好き", fresh: "苦手" },
-    criteria: [["余韻", "leave", 3, "ホースを置いた後の余韻"], ["一口目の香り", "clean", 2]],
-  },
-  dr_charcoal: {
-    name: "チャコール博士", role: "SMOKE LAB 研究者", type: "熱管理型", icon: "harsh", face: "normal", accent: "#a1e2a3",
-    taste: null,
-    criteria: [["熱の安定", "harsh", 3], ["熱の回復", "top", 3, "炭を動かした後の立て直し"]],
-  },
-  sensu: {
-    name: "千翠 豪", role: "大会審査員長", type: "総合審査型", icon: "focus", face: "serious", accent: "#edd2a0",
-    taste: null,
-    criteria: [["吸い心地", "focus", 3, "力まずに吸い続けられるか"], ["煙の量", "thin", 1], ["味の持ち", "clock", 3, "最後まで味が残るか"]],
-  },
-  emil: {
-    name: "エミル・ユルマズ", role: "トプハーネの元職人", type: "持続重視型", icon: "clock", face: "normal", accent: "#c6b8f9",
-    taste: { sweet: "大好き", deep: "好き", fresh: "苦手" },
-    criteria: [["香りの持ち", "clock", 3], ["再調整の香り", "top", 3, "二度目の調整後の香り"]],
-  },
-  uezono: {
-    name: "上園 文太郎", role: "HOOKAH PRESS 編集長", type: "香味重視型", icon: "consult", face: "smile", accent: "#ffc195",
-    taste: { fruit: "大好き", fresh: "好き" },
-    criteria: [["一口目の香り", "clean", 3], ["味の輪郭", "focus", 2]],
-  },
-  da_silva: {
-    name: "ダ・シルヴァ太陽", role: "FESTA 店主", type: "インパクト型", icon: "star", face: "smile", accent: "#f8b96c",
-    taste: { fruit: "大好き" },
-    criteria: [["一口目の印象", "star", 3, "一口目のインパクト"], ["火の安定", "harsh", 2]],
-  },
+  samechan: { name: "サメちゃん", role: "SHISHARK 店主", face: "smile", accent: "#93e4ef" },
+  dr_charcoal: { name: "チャコール博士", role: "SMOKE LAB 研究者", face: "normal", accent: "#a1e2a3" },
+  sensu: { name: "千翠 豪", role: "大会審査員長", face: "serious", accent: "#edd2a0" },
+  emil: { name: "エミル・ユルマズ", role: "トプハーネの元職人", face: "normal", accent: "#c6b8f9" },
+  uezono: { name: "上園 文太郎", role: "HOOKAH PRESS 編集長", face: "smile", accent: "#ffc195" },
+  da_silva: { name: "ダ・シルヴァ太陽", role: "FESTA 店主", face: "smile", accent: "#f8b96c" },
 };
 // 好き度は4段。上ほど好き。
 const affinityScale = [
@@ -81,53 +57,34 @@ function portrait(id) {
   return img;
 }
 
-function keyRow(label, options, selected, mark) {
-  return el("div.key-row", { role: "img", "aria-label": `${label}、${selected ?? "不問"}` }, [
-    el("span.key-label", label),
-    selected ? el("span.choices", { "aria-hidden": true, style: { "--options": options.length } }, options.map(option =>
-      el(option === selected ? "b.selected" : "span", option === selected ? [el("i", mark), option] : option)
+function drawRow(selected) {
+  return el("div.key-row", { role: "img", "aria-label": `吸い感の好み、${selected ?? "不問"}` }, [
+    el("span.key-label", "吸い感の好み"),
+    selected ? el("span.choices", { "aria-hidden": true }, DRAW_LEVELS.map(level =>
+      el(level === selected ? "b.selected" : "span", level === selected ? [el("i", "♥"), level] : level)
     )) : el("span.choices.indifferent", { "aria-hidden": true }, [el("b", "不問"), el("small", "どれでも同じ")]),
   ]);
 }
 
-function panelHeading(title, legend) {
-  return el("header.panel-heading", [el("h4", title), legend ? el("span.legend", legend) : null]);
-}
-
-// 属性の好き度と技術の重みは、同じ行の組み方（アイコン・名前・段のゲージ・値）で上下に並べる。
-function gaugeRow({ icon, name, steps, value, total, label, valueText, style, dataset }) {
-  return el("li.gauge-row", { style, dataset, title: label }, [
-    glyph(icon, "row-icon"), el("span.row-name", name),
-    el("span.steps", { role: "meter", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": steps,
-      "aria-valuetext": valueText, style: { "--steps": total } }, Array.from({ length: total }, (_, n) => el(n < steps ? "i.on" : "i"))),
-    el("b.row-value", { "aria-hidden": true, text: value }),
-  ]);
-}
-
-function tastes(judge) {
-  if (!judge.taste) return el("section.card-panel.tastes.unrestricted", [
-    panelHeading("属性の好き度", "全属性不問"),
-    el("ul.flavor-icons", { "aria-label": "全属性、不問" }, WISHES.map(({ id, label, color }) =>
+function tastes(taste) {
+  const heading = legend => el("header.panel-heading", [el("h4", "味の好み"), legend ? el("span.legend", legend) : null]);
+  if (!taste) return el("section.card-panel.tastes", [
+    heading("不問・どれでも同じ"),
+    el("ul.flavor-icons", { "aria-label": "どの味でも同じ" }, WISHES.map(({ id, label, color }) =>
       el("li", { style: { "--ink": color } }, [glyph(icons[id], "row-icon"), el("span", label)]))),
   ]);
   return el("section.card-panel.tastes", [
-    panelHeading("属性の好き度", "4段階"),
+    heading(),
     el("ul.gauge-rows", WISHES.map(({ id, label, color }) => {
-      const affinity = judge.taste[id] ?? "ふつう";
-      const steps = affinityScale.length - affinityScale.findIndex(entry => entry.label === affinity);
-      const mark = affinityScale.find(entry => entry.label === affinity).mark;
-      return gaugeRow({ icon: icons[id], name: label, steps, total: affinityScale.length, value: `${mark}${affinity}`,
-        label: `${label}の好き度`, valueText: affinity, style: { "--ink": color }, dataset: { affinity } });
+      const affinity = taste[id] ?? "ふつう";
+      const rank = affinityScale.findIndex(entry => entry.label === affinity), steps = affinityScale.length - rank;
+      return el("li.gauge-row", { style: { "--ink": color }, dataset: { affinity } }, [
+        glyph(icons[id], "row-icon"), el("span.row-name", label),
+        el("span.steps", { role: "meter", "aria-label": `${label}の好き度`, "aria-valuemin": 0, "aria-valuemax": affinityScale.length,
+          "aria-valuenow": steps, "aria-valuetext": affinity }, affinityScale.map((_, n) => el(n < steps ? "i.on" : "i"))),
+        el("b.row-value", { "aria-hidden": true, text: affinityScale[rank].mark + affinity }),
+      ]);
     })),
-  ]);
-}
-
-function criteria(judge) {
-  return el("section.card-panel.criteria", [
-    panelHeading("技術の重み", "3段階"),
-    el("ul.gauge-rows", judge.criteria.map(([label, icon, weight, detail = label]) => gaugeRow({
-      icon, name: label, steps: weight, total: 3, value: `重み${weight}`, label: detail, valueText: `重み ${weight}／3`,
-    }))),
   ]);
 }
 
@@ -143,41 +100,35 @@ function judgeCard(id, index, total) {
       el("div.nameplate", [el("span.specialty", [el("b", "ゲスト枠")]),
         el("h3.card-name", { tabindex: "-1", text: GUEST.name }), el("p.card-role", GUEST.role)]),
     ]),
-    el("section.card-keys", { "aria-label": "試喫の好み" }, [
-      el("div.key-row", [el("span.key-label", "吸い感の好み"), el("span.choices.pending", [el("b", "当日発表")])]),
-      el("div.key-row", [el("span.key-label", "重視する時点"), el("span.choices.pending", [el("b", "当日発表")])]),
-    ]),
+    el("section.card-keys", { "aria-label": "審査の好み" }, ["吸い感の好み", "味の好み"].map(label =>
+      el("div.key-row", [el("span.key-label", label), el("span.choices.pending", [el("b", "当日発表")])]))),
     el("p.card-panel.guest-note", "ゲスト審査員の名前と審査の好みは、大会当日の開会で発表されます。"),
   ]);
-  const judge = judges[id];
-  const tuning = JUDGE_TASTING[id];
+  const judge = judges[id], { draw, taste } = JUDGE_TASTING[id];
   return el("article.judge-card", { style: { "--accent": judge.accent }, dataset: { judge: id } }, [
     el("header.card-hero", [
       portrait(id), seatLabel(index, total),
-      el("div.nameplate", [el("span.specialty", [glyph(judge.icon), el("b", judge.type)]),
-        el("h3.card-name", { tabindex: "-1", text: judge.name }), el("p.card-role", judge.role)]),
+      el("div.nameplate", [el("h3.card-name", { tabindex: "-1", text: judge.name }), el("p.card-role", judge.role)]),
     ]),
-    el("section.card-keys", { "aria-label": "試喫の好み" }, [
-      keyRow("吸い感の好み", DRAW_LEVELS, tuning.draw, "♥"),
-      keyRow("重視する時点", TASTING_TIMES, TASTING_TIMES[tuning.round - 1], "◆"),
-    ]),
-    tastes(judge), criteria(judge),
+    el("section.card-keys", [drawRow(draw)]), tastes(taste),
   ]);
 }
 
-/** 一覧の1行。顔・氏名・肩書きと、すぐ読みたい2項目だけを載せる。 */
+const fact = (label, ...values) => el("span.lineup-fact", [el("small", label), ...values.map(value => typeof value === "string" ? el("b", value) : value)]);
+/** 一覧の1行。顔・氏名・肩書きと、吸い感・味の好み。書いていない味は「ふつう」。 */
 function lineupRow(id, open) {
   const guest = id === UNANNOUNCED_SEAT;
   const judge = guest ? GUEST : judges[id];
-  const tuning = guest ? null : JUDGE_TASTING[id];
-  const fact = (label, value) => el("span.lineup-fact", [el("small", label), el("b", value)]);
+  const { draw, taste } = guest ? {} : JUDGE_TASTING[id], none = guest ? "当日発表" : "不問";
   return el("li", [el("button.lineup-row", { type: "button", onclick: open, "aria-label": `${judge.name}の詳細`,
     style: { "--accent": judge.accent }, dataset: { judge: id } }, [
     el("span.avatar", guest ? [el("span.guest-silhouette", { "aria-hidden": true, text: "?" })] : [portrait(id)]),
     el("span.lineup-identity", [el("b.lineup-name", judge.name), el("small.lineup-role", guest ? "大会当日に発表" : judge.role)]),
     el("span.chevron", { "aria-hidden": true, text: "›" }),
-    el("span.lineup-facts", guest ? [fact("吸い感の好み", "当日発表"), fact("重視する時点", "当日発表")]
-      : [fact("吸い感の好み", tuning.draw ?? "不問"), fact("重視する時点", TASTING_TIMES[tuning.round - 1])]),
+    el("span.lineup-facts", [fact("吸い感", draw ?? none), fact("味の好み", ...taste ? Object.entries(taste).map(([wish, affinity]) => {
+      const { label, color } = WISHES.find(entry => entry.id === wish);
+      return el("b.lineup-taste", { style: { "--ink": color }, dataset: { affinity } }, [glyph(icons[wish], "row-icon"), label, el("em", affinity)]);
+    }) : [none])]),
   ])]);
 }
 

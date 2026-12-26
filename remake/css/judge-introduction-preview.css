@@ -58,10 +58,14 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .lineup-name { font: 700 19px/1.3 var(--serif); overflow-wrap: anywhere; }
 .lineup-role { color: var(--muted); font-size: 12px; font-weight: 700; }
 .chevron { grid-area: chev; padding-inline: 4px; color: var(--accent); font-size: 26px; line-height: 1; }
-.lineup-facts { grid-area: facts; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-.lineup-fact { display: grid; padding: 3px 8px 4px; border-radius: 3px; background: var(--ink-deep); }
-.lineup-fact small { color: var(--muted); font-size: 12px; font-weight: 700; }
-.lineup-fact b { color: var(--accent); font-size: 15px; line-height: 1.3; word-break: auto-phrase; }
+.lineup-facts { grid-area: facts; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 5px; }
+.lineup-fact { display: flex; flex-wrap: wrap; align-content: start; gap: 0 9px; padding: 3px 8px 4px; border-radius: 3px; background: var(--ink-deep); }
+.lineup-fact small { flex: 0 0 100%; color: var(--muted); font-size: 12px; font-weight: 700; }
+.lineup-fact b { color: var(--accent); font-size: 14px; line-height: 1.4; white-space: nowrap; }
+.lineup-fact .lineup-taste { display: flex; align-items: center; gap: 3px; color: var(--ink); font-size: 13px; }
+.lineup-taste :is(.row-icon, svg) { flex: none; width: 16px; height: 16px; }
+.lineup-taste em { font-style: normal; color: var(--heart); }
+.lineup-taste[data-affinity="苦手"] em { color: var(--muted); }
 /* 立ち絵は顔の記録で置く: 目（--eye-x / --eye-y）を枠の同じ点に、顔の大きさを枠に対して同じ割合に
    （--portrait-scale は絵の幅÷顔の大きさ）。一覧の顔枠とカードで、全員の目の高さと顔の大きさがそろう。 */
 .portrait { max-width: none; transform: translate(calc(-1 * var(--eye-x, 50%)), calc(-1 * var(--eye-y, 17%))); }
@@ -110,16 +114,15 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
   display: inline-flex; align-items: center; gap: 5px; padding: 1px 12px 2px 6px; border-left: 3px solid var(--accent);
   color: var(--accent); background: #0d2024ed; text-shadow: none; clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
-.specialty .tf-icon, .specialty svg { display: block; width: 20px; height: 20px; }
 .specialty b { font-size: 13px; }
 .card-name { margin-top: 2px; font: 700 clamp(24px, 9.4cqw, 38px)/1.22 var(--serif); }
 .card-name:focus { outline: none; }
 .card-role { color: #fcf4e6; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
-/* すぐ読む2項目: 吸い感の好みと重視する時点。選ばれた段を人物の色で塗る。 */
+/* 吸い感の好み。選ばれた段を人物の色で塗る。 */
 .card-keys { display: grid; gap: 6px; padding-inline: 10px; }
 .key-row { display: grid; gap: 3px; }
 .key-label { color: var(--muted); font-size: 12px; font-weight: 700; }
-.choices { display: grid; grid-template-columns: repeat(var(--options, 1), minmax(0, 1fr)); gap: 3px; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
 .choices > span, .choices > b {
   display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 30px; padding: 2px; border: 1px solid #2c4a4e; border-radius: 3px;
   color: #8fa7a3; background: var(--ink-deep); font-size: 12px; font-weight: 700; white-space: nowrap;
@@ -136,7 +139,6 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 @container (min-width: 340px) {
   .key-row { grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; gap: 6px; }
 }
-/* 属性の好き度と技術の重みは、同じ見出しと同じ枠で上下に並べて見比べる。 */
 .card-panel {
   margin-inline: 10px; padding: 7px 9px 9px; border: 1px solid var(--line); border-left: 2px solid var(--brass); border-radius: 4px;
   background: linear-gradient(115deg, #1d3a3f, #142b30 60%);
@@ -150,22 +152,19 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .gauge-row { display: grid; grid-template-columns: 20px 6.2em minmax(36px, 1fr) 4.1em; align-items: center; gap: 6px; min-width: 0; font-size: 13px; }
 .row-icon, .row-icon svg { display: block; width: 20px; height: 20px; }
 .tastes .row-icon { color: var(--ink); }
-.criteria .row-icon { color: var(--accent); }
 .row-name { color: var(--ivory); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
-.steps { display: grid; grid-template-columns: repeat(var(--steps), 1fr); gap: 3px; margin-inline: 2px; transform: skewX(-16deg); }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-inline: 2px; transform: skewX(-16deg); }
 .steps i { height: 11px; border: 1px solid #57716d; background: var(--ink-deep); }
 .tastes .steps i.on { border-color: var(--ink); background: var(--ink); }
-.criteria .steps i.on { border-color: var(--accent); background: var(--accent); }
 .row-value { color: var(--muted); font-size: 12px; text-align: end; white-space: nowrap; }
 .gauge-row:is([data-affinity="大好き"], [data-affinity="好き"]) .row-value { color: var(--heart); }
 .gauge-row[data-affinity="大好き"] .row-value { font-size: 13px; }
 .gauge-row[data-affinity="苦手"] .row-name { color: var(--muted); }
-.criteria .row-value { color: var(--accent); }
 .flavor-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .flavor-icons li { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 4px 0 3px; border-radius: 3px; background: var(--ink-deep); }
 .flavor-icons .row-icon { color: var(--ink); opacity: .75; }
 .flavor-icons span { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
-/* 320px 幅の端末など、カードが狭いとき: 全属性不問の4つは2列×2段に並べ替え、左右の余白と段の間隔を詰め、
+/* 320px 幅の端末など、カードが狭いとき: 味が不問の人の4つは2列×2段に並べ替え、左右の余白と段の間隔を詰め、
    選ばれた段は一回り小さくして枠に収める（ラベルは12px のまま）。 */
 @container (max-width: 300px) {
   .card-keys { padding-inline: 6px; }

@@ -8,6 +8,7 @@ Pages の公開物は 1GB までが目安で、2026-11 に約1.5GB になり警�
    ゲームは remake/data/manifest.json の "webp" に載った画像を remake/img/ の WebP で表示し、
    元の PNG は読まない（js/core/data.js の img() など）。ただし、コード・データ・ページが
    assets/ の URL を直接書いている画像は残す（下の「直接の参照」）
+   manifest を通さず img/ の WebP を直接読む UI は UI_SOURCE_DIRS の直下だけ対象にする。
 2. remake/test/ と remake/tools/（開発用。ゲームからもプレビューからも読まない）
 
 直接の参照: 公開物の JS・CSS・HTML・JSON の文字列に出てくる "assets/…" を集め、
@@ -100,8 +101,26 @@ def direct_reference_patterns(site: Path) -> list:
     return patterns
 
 
-def slim(site: Path) -> dict:
+# 各画面の JS・CSS が直接 WebP を指定する場所。新しいサブフォルダは自動で含めない。
+UI_SOURCE_DIRS = (
+    "ichidai/card", "ichidai/back", "ichidai/table", "trpg", "axe_throw", "tetsuko",
+    "craft-night", "craft-glass", "craft-paper", "craft-rank", "craft-stage",
+    "tournament-show", "paper", "lounge",
+)
+
+
+def source_candidates(site: Path) -> list[str]:
     manifest = json.loads((site / "remake/data/manifest.json").read_text(encoding="utf-8"))
+    candidates = set(manifest.get("webp", []))
+    for folder in UI_SOURCE_DIRS:
+        for original in (site / "assets/ui" / folder).glob("*.png"):
+            rel = original.relative_to(site / "assets")
+            if (site / "remake/img" / rel.with_suffix(".webp")).is_file():
+                candidates.add(rel.as_posix())
+    return sorted(candidates)
+
+
+def slim(site: Path) -> dict:
     size = 0
     for rel in DEV_ONLY:
         target = site / rel
@@ -110,7 +129,7 @@ def slim(site: Path) -> dict:
             shutil.rmtree(target)
     patterns = direct_reference_patterns(site)
     removed, kept = [], []
-    for rel in sorted(manifest.get("webp", [])):
+    for rel in source_candidates(site):
         original = site / "assets" / rel
         shown = site / "remake/img" / (rel.rsplit(".", 1)[0] + ".webp")
         if not original.is_file() or not shown.is_file():
@@ -134,11 +153,10 @@ def slim(site: Path) -> dict:
 
 def report(site: Path) -> dict:
     """ファイルを消さずに、WebP 一覧のうち外せるもの／直接の参照で残すものを返す（確認・テスト用）"""
-    manifest = json.loads((site / "remake/data/manifest.json").read_text(encoding="utf-8"))
     patterns = direct_reference_patterns(site)
-    listed = sorted(manifest.get("webp", []))
+    listed = source_candidates(site)
     kept = [rel for rel in listed if any(p.match(rel) for p in patterns)]
-    return {"kept": kept, "removable": [rel for rel in listed if rel not in set(kept)]}
+    return {"kept": kept, "removable": sorted(set(listed) - set(kept))}
 
 
 def main() -> None:

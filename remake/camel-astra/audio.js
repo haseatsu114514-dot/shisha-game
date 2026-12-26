@@ -225,6 +225,10 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
         cue("rush", 3, 0.31);
         cue("drum", -7, 0.4, 0.18);
         break;
+      case "counter":
+        cue("rim", 5, 0.22);
+        cue("rush", 8, 0.28);
+        break;
       case "win":
         cue("drum", -5, 0.36);
         cue("string", 7, 0.24);

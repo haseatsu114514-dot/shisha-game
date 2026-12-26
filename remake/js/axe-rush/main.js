@@ -11,6 +11,7 @@ import { CAST, icon, portrait, rivalPose, setPose, drawCover, titles, help } fro
 import { makiTitle } from "./title.js";
 
 import { wrapSpeech } from "./wrap.js";
+import { rankTargets } from "../minigames/axe-challenges.js";
 import { Session } from "./session.js";
 
 // The venue supplies a locked session. EXTRA and the standalone page get the
@@ -35,6 +36,13 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
   root.append(game, modal);
   const sound = createSound({ bgm: preset ? 0 : 1, se });
   const soundName = preset ? "効果音" : "サウンド";
+  const canVibrate = navigator.maxTouchPoints > 0 && typeof navigator.vibrate === "function";
+  let vibration = canVibrate;
+  function vibrate(pattern) {
+    if (!vibration || document.hidden) return;
+    // Browsers and embedded web views may deny access to the motor.
+    try { navigator.vibrate(pattern); } catch { /* Keep the throw playable. */ }
+  }
   let play,
     options = preset,
     busy = false,
@@ -161,7 +169,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     modal.dataset.dismiss = dismiss;
     game.inert = true;
     if (!modal.open) modal.show();
-    modal.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+    modal.querySelector("button:not(:disabled, .scorecard)")?.focus({ preventScroll: true });
   }
 
   function setup(tuning = false) {
@@ -268,7 +276,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       if (lifetime.signal.aborted) return;
       game.inert = false;
       sound.play("start");
-      play = new Play(game, { ...options, reducedMotion }, { sound, lines, finish });
+      play = new Play(game, { ...options, reducedMotion }, { sound, lines, finish, vibrate });
       if (options.tutorial) {
         const greeting = (options.lessonContext ? options.lessonContext + "_" : "") + "welcome_tap";
         sheet(
@@ -297,17 +305,17 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       busy = false;
     }
   }
-  function goals(s) {
-    if (!s.challenges.length) return "";
-    return (
-      "<h3>チャレンジ</h3>" +
-      s.challenges
-        .map(
-          (g) =>
-            `<p class="goal ${g.state}"><span>${g.label}</span><b>${g.state === "done" ? "達成" : g.state === "failed" ? "―" : g.value + "/" + g.goal}</b></p>`
-        )
-        .join("")
-    );
+  function goals(s, final = false) {
+    const challenges = s.challenges;
+    if (!challenges.length) return "";
+    const count = challenges.filter(g => g.state === "done").length;
+    const all = final && count === challenges.length;
+    const summary = final ? `　${count}/${challenges.length} ${all ? "全達成！" : "達成"}` : "";
+    return `<h3 class="${all ? "all-clear" : ""}">チャレンジ${summary}</h3>` + challenges.map(g => {
+      const progress = g.state === "done" ? "達成"
+        : g.state === "failed" && (g.end || g.goal === 1) ? "未達" : g.value + "/" + g.goal;
+      return `<p class="goal ${g.state}"><span>${g.label}</span><b>${progress}</b></p>`;
+    }).join("");
   }
   function pause() {
     const s = play.session;
@@ -316,7 +324,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       `<p>${titles[s.tutorial ? "lesson" : s.mode]} ・ ${DIVISIONS[s.division].name} ・ ${AXE_EQUIPMENT[s.gearId].short || "店の斧"}</p>
     ${s.match ? `<h3>あなた</h3><div class="slots">${tiles(s.shots, 10)}</div><h3>${CAST[s.opponent].name}</h3><div class="slots">${tiles(s.match.opponent, 10)}</div>` : ""}
     ${goals(s)}
-    <div class="group utility"><button data-action="help">${icon("help")}遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button></div>
+    <div class="group utility"><button data-action="help">${icon("help")}遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button>
+    ${canVibrate && !play.board.reduced ? `<button data-action="vibration" aria-pressed="${vibration}">振動 ${vibration ? "ON" : "OFF"}</button>` : ""}</div>
     <button class="back" data-action="leave">ゲームをやめる</button>`,
       '<button class="playbtn primary" data-action="close">再開</button>'
     );
@@ -341,13 +350,30 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       '<button class="action" data-kill="">宣言しない</button>'
     );
   }
+  function scorecard(cumulative) {
+    const { match, opponent } = play.session;
+    const rows = [match.player, match.opponent].map((shots) => {
+      let sum = 0;
+      return shots.map((shot) => sum += shot.score);
+    });
+    const row = (name, shots, side) => {
+      const cells = cumulative ? rows[side].map((points, i) =>
+        `<i class="${points > rows[1 - side][i] ? "leading" : ""}">${points}</i>`).join("") : tiles(shots, shots.length);
+      return `<span class="slots"><small>${name}</small>${cells}</span>`;
+    };
+    return `<span class="view">${cumulative ? "累計" : "各投"}　⇄　${cumulative ? "各投を見る" : "累計を見る"}</span>
+      ${row("はじめ", match.player, 0)}${row(CAST[opponent].name, match.opponent, 1)}`;
+  }
+
   function finish(result) {
     const { title, match, series, stats, total, maximum, rank, tutorial, completed } = result;
+    const nextRank = rankTargets(total, maximum)[0];
+    const progress = nextRank ? nextRank.rank + "まであと" + nextRank.need + "点" : "最高ランク達成！";
     const unlock = !locked && !adamUnlocked(storage) && recordAdamUnlock(result, storage);
     const gameResult = series?.games.at(-1);
     const victory = series?.winner || gameResult?.winner;
     const heading = tutorial ? "レッスン完了" : match ? (victory === "player" ? "勝利！" : "敗北") : "リザルト";
-    const line = play.speak("summary", victory);
+    const line = play.speak("summary", { victory });
     const key = [options.mode, options.division, options.gearId].join("/");
     const best = locked ? 0 : Number(storage.getItem(key)) || 0;
     if (!locked && !match && !tutorial && total > best) storage.setItem(key, String(total));
@@ -365,22 +391,30 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     ${
       completed
         ? `<div class="rank"><strong>${rank}</strong><span>${total}<small> / ${maximum} PT</small></span></div>
-      <b>${title || "マキの1投レッスン"}</b>${!locked && !match && !tutorial ? `<p>${total > best ? "自己ベスト更新！" : "ベスト " + best + "点"}</p>` : ""}`
+      <b class="earned-title">${title || "マキの1投レッスン"}</b>
+      ${!match && !tutorial ? `<p class="rank-next">${progress}</p>` : ""}${!locked && !match && !tutorial ? `<p>${total > best ? "自己ベスト更新！" : "ベスト " + best + "点"}</p>` : ""}`
         : ""
     }
     ${unlock ? "<h3>アダムとの対戦を解放！</h3>" : ""}
-    <div class="slots">${match ? "<small>はじめ</small>" : ""}${tiles(play.session.shots, play.session.rules.throws)}</div>
-    ${match ? `<div class="slots"><small>${CAST[options.opponent].name}</small>${tiles(match.opponent, 10)}</div>` : ""}
+    ${match ? `<button class="scorecard" data-action="scores" aria-label="累計点を表示" aria-pressed="false">${scorecard(false)}</button>`
+      : `<div class="slots">${tiles(play.session.shots, play.session.rules.throws)}</div>`}
     <p>ブル ${stats.bulls}　キル ${stats.killshots}　平均 ${stats.average} 点</p>
-    <p class="quote"></p></div>${goals(play.session)}`,
+    <p class="quote"></p></div>${goals(play.session, true)}`,
       locked && completed
         ? `<button class="playbtn primary" data-test="axe-action" data-action="confirm">${options.lessonContext ? "本番へ" : tutorial ? "戻る" : "結果を確定"}</button>
-         ${options.allowRetry !== false ? '<button class="playbtn" data-test="axe-retry" data-action="start">もう一度</button>' : '<button class="back" data-test="axe-cancel" data-action="home">中止</button>'}`
+         ${options.allowRetry !== false ? '<button class="playbtn" data-test="axe-retry" data-action="start">もう一度</button>' : `<button class="back" data-test="axe-cancel" data-action="home">${tutorial || match ? "中止" : "記録せず戻る"}</button>`}`
         : completed
           ? '<button class="playbtn" data-action="home">タイトル</button><button class="playbtn primary" data-action="start">もう一度</button>'
           : '<button class="playbtn primary" data-action="next">次のゲーム</button>',
       false
     );
+    if (completed && !reducedMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      modal.querySelector(".rank strong").animate([
+        { transform: "scale(1.45) rotate(-10deg)", opacity: 0 },
+        { transform: "scale(.93)", offset: .72 },
+        { transform: "scale(1)", opacity: 1 },
+      ], { duration: 280, easing: "ease-out" });
+    }
     if (locked) {
       game.querySelector(".exit").removeAttribute("data-test");
       if (!modal.querySelector('[data-test="axe-cancel"]')) {
@@ -438,6 +472,12 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       play.declare(kill || null);
     } else
       switch (action) {
+        case "scores": {
+          const cumulative = btn.getAttribute("aria-pressed") !== "true";
+          btn.setAttribute("aria-pressed", String(cumulative));
+          btn.innerHTML = scorecard(cumulative);
+          break;
+        }
         case "close":
           close();
           break;
@@ -465,6 +505,11 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
             btn.innerHTML = icon(muted ? "mute" : "sound");
             btn.setAttribute("aria-pressed", String(!muted));
           }
+          break;
+        case "vibration":
+          vibration = !vibration;
+          btn.textContent = vibration ? "振動 ON" : "振動 OFF";
+          btn.setAttribute("aria-pressed", String(vibration));
           break;
         case "help":
           returnFromHelp = play && modal.open ? pause : close;

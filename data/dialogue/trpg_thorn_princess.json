@@ -323,6 +323,44 @@
       "y": 22
     }
   ],
+  "interludes": [
+    {
+      "id": "pillow",
+      "title": "歩く枕",
+      "teaser": "廊下の奥から、羽毛をこぼして何かが来る。",
+      "intro": "trpg_thorn_princess_pillow_intro",
+      "options": [
+        {
+          "id": "blanket",
+          "label": "毛布を広げる",
+          "dialogue": "trpg_thorn_princess_pillow_blanket"
+        },
+        {
+          "id": "yield",
+          "label": "横によけて道を譲る",
+          "dialogue": "trpg_thorn_princess_pillow_yield"
+        }
+      ]
+    },
+    {
+      "id": "yawn",
+      "title": "あくびの列",
+      "teaser": "額縁から額縁へ、あくびが旅をしている。",
+      "intro": "trpg_thorn_princess_yawn_intro",
+      "options": [
+        {
+          "id": "hold",
+          "label": "あくびをこらえる",
+          "dialogue": "trpg_thorn_princess_yawn_hold"
+        },
+        {
+          "id": "answer",
+          "label": "大あくびを返す",
+          "dialogue": "trpg_thorn_princess_yawn_answer"
+        }
+      ]
+    }
+  ],
   "consult": {
     "hiyori": "trpg_thorn_princess_consult_hiyori",
     "adam": "trpg_thorn_princess_consult_adam"
@@ -449,7 +487,7 @@
       },
       "evidence": {
         "gate": {
-          "title": "いばらは城の内側へ",
+          "title": "引き止めるいばら",
           "text": "門のいばらは、城の外ではなく内側へ伸びている。中の人を引き止める形だ。",
           "lines": "trpg_thorn_princess_stay_gate"
         },
@@ -1852,7 +1890,183 @@
       }
     },
     {
+      "dialogue_id": "trpg_thorn_princess_pillow_intro",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "廊下の向こうから、大きな羽根枕がひとつ、よたよたと歩いてくる"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "……ねえ、あの枕、迷子かしら",
+          "variants": {
+            "regulara": {
+              "text": "枕が歩いてる。どこかに帰る途中かな？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "待て。下を見ろ。あの枕、靴を履いてるぞ",
+          "variants": {
+            "regularb": {
+              "text": "下から小さな靴が二つ、のぞいてるぞ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_pillow_blanket",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "毛布にぽすんと倒れこんだのは、枕を抱いた小さな小姓。寝たまま、器用に毛布にくるまった"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "あら……。ここが今夜の寝床ね",
+          "variants": {
+            "regulara": {
+              "text": "よかった。寝る場所が決まったな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_pillow_yield",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "右へよけると枕も右へ、左へよけると枕も左へ。枕の陰から、小姓の寝言がした。『お先に……』"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "なんと礼儀正しい。俺たちも負けられんな",
+          "variants": {
+            "regularb": {
+              "text": "譲り合ってたら、朝になりそうだな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_yawn_intro",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "回廊に並ぶ肖像画が、端から順番にあくびを始めた。次は、ちょうど一行の前だ"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "やだ、こっちまで……ふぁ……。今の、聞こえた？",
+          "variants": {
+            "regulara": {
+              "text": "ふぁ……。まずい、絵を見ただけでうつった",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "あくびごときに、この俺がつられるとでも……ふぁ……",
+          "variants": {
+            "regularb": {
+              "text": "口を閉じてれば平気だろ……ふぁ……",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_yawn_hold",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "隣の絵の老紳士が、代わりに二人分の大あくび。片眼鏡が額縁の底までずり落ちた"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "眼鏡が落ちたわ！ 絵の中のものって拾えるのかしら",
+          "variants": {
+            "regulara": {
+              "text": "眼鏡、戻してあげたいけど、絵の中かあ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_yawn_answer",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "あくびが逆向きに列を駆け戻る。突き当たりの紋章で、金の獅子が大きく口を開けた"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "見事な牙だ。口を閉じる前に数えておこう",
+          "variants": {
+            "regularb": {
+              "text": "今のうちに、虫歯がないか見てやろうか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_thorn_princess_consult_hiyori",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "kitchen"
+        ]
+      },
       "lines": [
         {
           "speaker": "hiyori",
@@ -1886,6 +2100,37 @@
           "face": "normal",
           "text": "姫のことと、城のこと。両方見てみよう"
         }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_consult_hiyori_review",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "おはようって声をかける前に、姫にひとつだけ約束できるとしたら……",
+          "variants": {
+            "regulara": {
+              "text": "姫を起こす前に、一つだけ約束してあげられるとしたらさ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "どんな約束なら、目を開けてくれるかしら",
+          "variants": {
+            "regulara": {
+              "text": "どんな約束なら、姫も安心できるかな？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
       ],
       "metadata": {
         "preview_only": true
@@ -1893,6 +2138,12 @@
     },
     {
       "dialogue_id": "trpg_thorn_princess_consult_adam",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "gate"
+        ]
+      },
       "lines": [
         {
           "speaker": "adam",
@@ -1925,6 +2176,24 @@
           "role": "PL／卓の会話",
           "face": "normal",
           "text": "いばらが守ってるもの……。そこから考えるのか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_consult_adam_review",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "城じゅうが眠ったあの晩、姫の目には、何が最後に映ったんだろうな",
+          "variants": {
+            "regularb": {
+              "text": "ロゼの話と城に残ったものから、眠る直前の姫の様子を思い浮かべてみよう",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ],
       "metadata": {

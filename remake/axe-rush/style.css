@@ -29,7 +29,7 @@
   outline: none;
 }
 #stage .axe-game.axe-rush {
-  --w: min(640px, calc(var(--stage-h, 1280px) * 39 / 66));
+  --w: min(640px, calc(var(--stage-h, 720px) * 39 / 66));
   height: min(100%, calc(92 * var(--ax)));
   z-index: 130;
 }
@@ -534,6 +534,7 @@
   }
 
   .play, .lineup, dialog:has(.choices, .results) {
+    --pink: #ffaacc;
     --wide-top: calc(11.6 * var(--ax));
     --wide-size: calc(20 * var(--ax));
     --ceiling: var(--wide-top);
@@ -546,7 +547,6 @@
   .play {
     overflow: clip;
     isolation: isolate;
-    --pink: #ffaacc;
     --cast: min(44cqh, 38 * var(--ax));
     /* Keep the room and canvases at their wide-shot size. Only their transforms
        animate, so zooming never needs a full layout and repaint per frame. */
@@ -586,6 +586,25 @@
     padding-inline: var(--ax);
     position: relative;
     z-index: 1;
+  }
+  .play[data-phase="ready"] .advice { font-size: max(12px, calc(1.47 * var(--ax))); }
+  .hud .margin {
+    position: absolute;
+    top: 91%;
+    left: 50%;
+    translate: -50% 0;
+    pointer-events: none;
+    color: #fff3da;
+    font-size: max(12px, calc(1.36 * var(--ax)));
+    line-height: 1.65;
+    font-weight: 900;
+    padding-inline: 2em;
+    white-space: nowrap;
+    background: linear-gradient(90deg, transparent, #190c0af5 18% 82%, transparent);
+    border-block: 1px solid;
+    border-image: linear-gradient(90deg, transparent, currentColor, transparent) 1;
+    &[data-leader="player"] { color: var(--gold); }
+    &[data-leader="opponent"] { color: var(--pink); }
   }
   .hud .square {
     width: 100%;
@@ -805,6 +824,7 @@
     font-size: calc(1.32 * var(--ax));
   }
   .solo b { color: var(--gold); }
+  .solo b.cleared { color: #70ffdb; }
   .solo > div { max-width: 90%; }
   [data-tutorial="false"]:is([data-phase="horizontal"], [data-phase="vertical"], [data-phase="power"]) .bubble {
     visibility: hidden;
@@ -824,18 +844,19 @@
     }
     .dialogue::after { top: 80%; }
   }
-  /* Frame the scoring lines while aiming. The locked marker stays on the
-     same board as the camera pulls back to show the throwing hand. */
-  [data-tutorial="false"] .play:is([data-phase="x"], [data-phase="y"]) {
-    --ceiling: calc(8 * var(--ax));
-    --target: min(54cqh, 43 * var(--ax));
+  /* Keep the bullseye fixed from the first aiming line through impact. */
+  [data-tutorial="false"][data-actor="player"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"], [data-phase="result"]) {
+    --ceiling: clamp(8 * var(--ax), 20cqh - 6 * var(--ax), 11 * var(--ax));
+    --target: calc(34 * var(--ax));
   }
-  /* Cut in on a scoring hit. Leave room for the reaction on an eight. */
-  .play[data-phase="result"]:has(.burst:is(.bull, .kill, .five)) {
+  /* Cut in on the opponent's scoring hit after the wide over-the-shoulder shot. */
+  [data-actor="opponent"] .play[data-phase="result"]:has(.burst:is(.bull, .kill, .five)) {
     --ceiling: calc(8 * var(--ax));
     --target: min(38cqh, 36 * var(--ax));
     &:has(.bubble[hidden]) { --target: min(42cqh, 40 * var(--ax)); }
-    .dialogue { margin-top: calc(var(--ceiling) + var(--target) - var(--wide-top) - var(--wide-size)); }
+  }
+  .play[data-phase="result"] .dialogue {
+    margin-top: calc(var(--ceiling) + var(--target) - var(--wide-top) - var(--wide-size));
   }
   /* Foreground is independent of target scale; the canvas owns flight and impact. */
   .hand {
@@ -886,21 +907,21 @@
      ○は .action の中、道筋と指の見本はその下と上に重ねる。 */
   .gesture {
     position: absolute;
-    left: calc(50% - var(--puck) / 2);
+    left: calc(50% - var(--track-width) / 2);
     bottom: var(--puck-rest);
-    width: var(--puck);
-    height: calc(var(--puck) + var(--travel));
+    width: var(--track-width);
+    height: var(--track-height);
     pointer-events: none;
   }
   .play:not([data-phase="power"]) :is(.way, .finger) { display: none; }
   .way {
     position: absolute;
-    inset: 0 calc(-.7 * var(--ax)) calc(-.7 * var(--ax));
+    inset: 0 0 calc(-.7 * var(--ax));
     display: grid;
     align-content: space-between;
     justify-items: center;
     padding: calc(1.5 * var(--ax)) 0 calc(var(--puck) + 1.4 * var(--ax));
-    border-radius: calc(4 * var(--ax));
+    border-radius: calc(var(--track-width) / 2);
     background: linear-gradient(transparent 20%, #ff9d3a2e 45%, #20100cd9 70%);
     box-shadow: inset 0 0 0 calc(.16 * var(--ax)) var(--gold);
     mask-image: linear-gradient(transparent, #0006 20%, black 60%);
@@ -971,7 +992,9 @@
   .fling { display: none; }
   [data-pulling="true"] .finger { display: none; }
   .console {
-    --puck: calc(5.8 * var(--ax));
+    --puck: calc(7.8 * var(--ax));
+    --track-width: calc(var(--puck) + 1.4 * var(--ax));
+    --track-height: calc(var(--puck) + var(--travel));
     --puck-rest: calc(4.4 * var(--ax));
     --travel: calc(11 * var(--ax));
     position: relative;
@@ -1098,6 +1121,20 @@
     color: var(--gold);
     letter-spacing: .1em;
   }
+  [data-pulling="true"] .swipe-cue {
+    &[data-state="weak"] { color: #ff9866; }
+    &[data-state="ready"] { color: var(--ice); }
+    &::after {
+      content: "";
+      display: block;
+      height: calc(.48 * var(--ax));
+      margin: calc(.34 * var(--ax)) auto 0;
+      width: 86%;
+      border-radius: 1em;
+      background: linear-gradient(to right, currentColor var(--power), #fff3 var(--power));
+      box-shadow: 0 0 0 1px #1c0b09;
+    }
+  }
   .puck svg {
     width: 62%;
     height: 62%;
@@ -1105,8 +1142,15 @@
     filter: drop-shadow(0 .06em #4a1208);
   }
   .play[data-phase="power"] {
-    /* 道筋が通る真ん中を空ける。 */
-    .tools { justify-content: flex-start; }
+    /* 的と腕は動かさず、丸の拡大分だけスワイプ範囲を上に広げる。 */
+    .console {
+      align-self: end;
+      height: calc(var(--puck) + 9.2 * var(--ax));
+    }
+    .tools {
+      justify-content: flex-start;
+      margin-inline: calc(-1.2 * var(--ax));
+    }
     .tools .call { flex-basis: calc(14 * var(--ax)); margin-right: auto; }
     .tools [data-action="help"] {
       width: calc(5.4 * var(--ax));
@@ -1136,8 +1180,8 @@
       &::after { display: none; }
       &::before {
         z-index: auto;
-        inset: auto calc(50% - 3.5 * var(--ax)) 100%;
-        height: calc(6 * var(--ax));
+        inset: auto calc(50% - var(--track-width) / 2) calc(var(--puck-rest) - var(--ax));
+        height: var(--track-height);
         background: none;
         clip-path: none;
         pointer-events: auto;
@@ -1162,7 +1206,7 @@
   [data-tutorial="true"] .play[data-phase="power"] .bubble {
     position: absolute;
     left: calc(1.7 * var(--ax));
-    top: min(6% + 10.4 * var(--ax), 100% - 8.8 * var(--ax));
+    top: min(6% + 10.4 * var(--ax), 100% - 12 * var(--ax));
     text-align: left;
   }
 
@@ -1173,6 +1217,11 @@
       .cut[data-id="coach"] { transition: none; }
       .play::before, .lane { transition: transform .2s ease-out; }
       .play[data-phase="result"] .bubble { animation: rush-enter .22s ease-out; }
+      &[data-stuck="true"][data-actor="player"][data-tutorial="false"] .play[data-phase="result"] {
+        .console, .solo > div { animation: rush-enter .14s var(--stamp-delay) backwards; }
+        .bubble { animation-delay: var(--stamp-delay); }
+        .hajime, .cut { transition-delay: var(--stamp-delay), 0s, 0s, 0s; }
+      }
     }
     [data-reduced-motion="false"][data-actor="opponent"] {
       .play[data-phase="cpu"] .cut { animation: rush-ready .6s both; }
@@ -1205,6 +1254,12 @@
   @container game (min-aspect-ratio:39/75) {
     .play { --cast: 43cqh; }
     .hand { width: 35cqh; top: -9%; right: -1%; }
+    [data-tutorial="false"] .hand { width: 31cqh; right: -9%; }
+    [data-tutorial="false"][data-actor="player"] .play[data-phase="result"] {
+      .pose { width: 23cqh; }
+      .solo .hajime { left: 18%; }
+      .solo > div { margin-left: 25%; }
+    }
     .bubble, .solo > div { font-size: calc(1.48 * var(--ax)); }
     .tools button, .round { font-size: calc(1.5 * var(--ax)); }
   }
@@ -1378,6 +1433,19 @@
   .results {
     text-align: center;
   }
+  .results .scorecard {
+    display: block;
+    width: 100%;
+    margin: calc(.7 * var(--ax)) 0;
+    padding: .25em .4em;
+    border-block: 1px solid #ffc76555;
+    background: linear-gradient(90deg, #ffb0320c, #fff1d310, #ff6eaf0c);
+    .view { font-size: max(12px, calc(1.36 * var(--ax))); color: #fff0ca; }
+    .slots { margin: .3em 0; color: var(--gold); }
+    .slots:last-child { color: var(--pink); }
+    .slots small, .slots i { font-size: max(12px, calc(1.45 * var(--ax))); }
+    .slots .leading { color: inherit; background: #ffffff18; box-shadow: inset 0 -2px currentColor; }
+  }
   .results .slots {
     margin: calc(1 * var(--ax)) 0;
     align-items: center;
@@ -1388,10 +1456,36 @@
       text-align: left;
     }
     i {
-      background: none;
-      border: none;
-      box-shadow: none;
       max-width: calc(3.5 * var(--ax));
+    }
+  }
+  .results .slots i:nth-of-type(6) { margin-left: var(--ax); }
+  .earned-title {
+    display: inline-block;
+    padding: .22em 2em;
+    background: linear-gradient(110deg, #ff9425, #ffe993 52%, #ffad31);
+    color: #321328;
+    clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+    letter-spacing: .08em;
+    text-shadow: none;
+  }
+  dialog[open]:has(.results) {
+    .rank-next { color: var(--gold); font-size: calc(1.4 * var(--ax)); }
+    .goal { padding: .24em .6em; border-left: .2em solid #947e9d; }
+    .goal.done { border-color: #70ffdb; background: linear-gradient(90deg, #23615e66, #18314355); }
+    .goal.failed { opacity: 1; color: #cbbcd5; }
+    .all-clear {
+      color: #fff6c3;
+      background: linear-gradient(90deg, transparent, #913514 45% 55%, transparent);
+      text-shadow: 0 1px 2px #461400;
+      padding-block: .16em;
+    }
+    .goal.failed b { color: inherit; }
+    footer .back { flex-shrink: 0; padding-inline: .6em; }
+    @media (max-height: 700px) {
+      header { margin-bottom: 18cqh; }
+      .goal { margin-block: .2em; padding-block: .08em; }
+      .rank-next { margin-block: .12em; }
     }
   }
   .rank {
@@ -1593,6 +1687,12 @@
       top: 108%;
     }
   }
+  @container game (min-aspect-ratio:39/75) {
+    [data-actor="player"][data-phase="result"] .play:has(.bubble[hidden]) .burst {
+      max-width: calc(80% / var(--zoom));
+      top: 105%;
+    }
+  }
   .burst svg {
     display: block;
     text-shadow: none;
@@ -1600,28 +1700,36 @@
     height: auto;
     overflow: visible;
   }
+  /* Keep the landing clear while the handle bounces on the lane. */
+  [data-drop-reason="short"][data-phase="result"] .play {
+    .burst.drop { top: 8%; bottom: auto; }
+    .dialogue { visibility: hidden; }
+  }
+  /* Let the blade bite and the first chips clear before stamping the score. */
+  .play { --stamp-delay: 0s; }
+  [data-stuck="true"] .play { --stamp-delay: .13s; }
   .burst:not(.still) .rush-plank {
     transform-origin: center;
-    animation: rush-stamp 0.32s both;
+    animation: rush-stamp .24s var(--stamp-delay) both;
   }
   .burst:not(.still) .rush-chain {
     transform-origin: 50% 62%;
-    animation: rush-chain 0.54s 0.18s both;
+    animation: rush-chain 0.54s calc(var(--stamp-delay) + 0.18s) both;
   }
   .burst:not(.still) .rush-glint {
     transform-box: fill-box;
     transform-origin: center;
-    animation: rush-glint 0.62s 0.18s both;
+    animation: rush-glint 0.62s calc(var(--stamp-delay) + 0.18s) both;
   }
   .burst:not(.still) .rush-crest {
     transform-origin: center;
     transform-box: fill-box;
-    animation: rush-medal 0.44s 0.09s both;
+    animation: rush-medal 0.44s calc(var(--stamp-delay) + 0.09s) both;
   }
   .burst:not(.still) .rush-wings {
     transform-origin: center;
     transform-box: fill-box;
-    animation: rush-wings 0.3s 0.06s both;
+    animation: rush-wings 0.3s calc(var(--stamp-delay) + 0.06s) both;
   }
   .burst.five { --flare: #ffee66; }
   .burst.bull { --flare: #ff4415; }
@@ -1631,7 +1739,7 @@
     inset: 8% -8%;
     z-index: -1;
     background: radial-gradient(closest-side, var(--flare, #81fff9), transparent);
-    animation: rush-flare 0.6s both;
+    animation: rush-flare 0.6s var(--stamp-delay) both;
   }
   .ar-field[data-paused="true"] * {
     animation-play-state: paused !important;

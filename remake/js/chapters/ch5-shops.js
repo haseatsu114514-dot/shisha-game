@@ -297,7 +297,7 @@ async function agehaRomanceVisit(entry, owner) {
       return unused;
     }
     if (state !== owner || agehaChapterFiveRomanceScene(state) !== scene || !DB.dialogues[scene]?.lines?.length) return unused;
-    const result = await play(scene, { bg: sceneBg("bg_street_night", "night").url, romanceWarningGuilt: true, growthScene: true });
+    const result = await play(scene, { bg: "bg_street_night", romanceWarningGuilt: true, growthScene: true });
     if (state !== owner || !result || result.cancelled) return unused;
   }
   if (entry.cost) addMoney(-entry.cost, { shishaShop: true });

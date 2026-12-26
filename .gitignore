@@ -19,3 +19,15 @@ remake/test/shots/
 # esbuild for remake/tools/build_js_bundle.mjs と、その生成物（公開の deploy-pages.yml で毎回作る・#3552）
 remake/tools/node_modules/
 remake/js/bundle/
+
+# ブラウザテストの出力。入力の台詞と判定基準は remake/test/ にある。
+/work/natural-wrap/
+/docs/qa/ch2-daily/pc-ch[12].png
+/docs/qa/ch2-daily/pc-ch[12]-load.png
+/docs/qa/ch2-daily/touch-ch[12].png
+/docs/qa/ch2-daily/touch-ch[12]-load.png
+
+# 登場カットの画像・書体を埋め込んだ単体配布版。編集元と書き出しスクリプトは追跡する。
+/asset_sources/character-intros/ch1-v3/mockup.html
+/asset_sources/character-intros/ch3-v1/mockup.html
+/asset_sources/character-intros/personality-v2/mockup.html

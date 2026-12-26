@@ -218,6 +218,24 @@
     & .gal-award-claim { flex: 1 1 100%; }
   }
   & .gal-award-tiers { display: flex; flex-wrap: nowrap; gap: calc(1.1 * var(--u)); & span { gap: .25em; color: inherit; font: 700 var(--t-s)/1 var(--font); } & img { width: 1.6em; height: 1.6em; } }
+  & .gal-gift {
+    display: flex; align-items: center; gap: var(--u); padding: .45em .75em;
+    min-height: max(calc(46 * var(--dot)), calc(5.1 * var(--u))); border: 0; cursor: pointer;
+    font: 700 var(--t-l)/1.3 var(--font); color: white; background: var(--vt-bar); box-shadow: var(--lift);
+    & .gal-lock-art { width: 1.9em; height: 1.9em; }
+    & .gal-lock-count { margin-inline-start: auto; }
+    &:disabled { cursor: default; background: var(--dim); }
+  }
+  & .gal-gift-mark {
+    color: #86500b;
+    &::before { content: ""; display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin: 0 .35em .16em .25em; box-shadow: -.22em .16em 0 #b07724; }
+  }
+  & .gal-gift-note {
+    display: grid; padding: .7em 1em; background: #fff2d4; color: #382214;
+    border-left: 3px solid #d9a04f; font: 700 var(--t-m)/1.55 var(--font);
+    & em { font: 700 1.5em/1.35 "Suien Hand", var(--font); color: #922b24; }
+    & small { margin-top: .3em; font-size: var(--t-s); }
+  }
   & .gal-award-section { margin-top: calc(.5 * var(--u)); }
   & .gal-award-list { grid-template-columns: minmax(0, 1fr); gap: calc(.8 * var(--u)); }
   & .gal-award {
@@ -849,6 +867,14 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
   margin-inline: auto; transform: none;
   /* SET 選択時に親がスクロールしていても、DJ の戻るボタンを画面外へ押し出さない。 */
   overflow: clip;
+}
+/* 回転案内の裏で拍を進めないよう、DJ内の向き判定にも端末の回転を伝える。 */
+@media (orientation: landscape) and (pointer: coarse) {
+  #stage[data-portrait-scene="dj"] { width: 100dvw; }
+}
+/* 縦が短い端末では、初回ボーナスの星をDJのFLOORゲージから離す。 */
+@media (max-height: 660px) {
+  body:has(#stage[data-portrait-scene="dj"]) .vt-reward[data-kind="minigame"] { top: calc(-1.8 * var(--u)); }
 }
 #stage[data-portrait-scene="floor"] .tonari-floor { --tf-pad-l: 10px; --tf-pad-r: 10px; --tf-side: 0px; }
 #stage[data-portrait-scene="floor"] .tf-stage { top: 90px; transform: none; }

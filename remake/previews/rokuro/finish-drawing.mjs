@@ -321,11 +321,92 @@ function paintFinishingArt(ctx, image, form, time, index, phase, reduced, night)
   if (time > PUNCH_COMPLETE) paintSection(ctx, reduced ? 1 : ease((time - PUNCH_COMPLETE) / 0.08));
 }
 
-export function drawKiln(canvas, progress, piece, reduced = false, firedAtlas = null) {
+// 火の回った窯から、手に取れる温度まで冷ました器に切り替える。
+export const KILN_REVEAL = 0.55;
+
+function showGlaze(ctx, t, piece, hot, atlas, reduced) {
+  const heat = 1 - ease((t - 0.06) / 0.58);
+  const size = lerp(278, 338, ease(t / 0.84));
+  const x = (WIDTH - size) / 2, y = (HEIGHT - size) / 2;
+  const cx = WIDTH / 2, cy = HEIGHT / 2;
+
+  // 透明な面に器を先に描き、縁を渡る反射だけを釉薬の上に重ねる。
+  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+  if (atlas) paintFiredView(ctx, atlas, 0, heat, x, y, size);
+  else if (ready(piece)) {
+    ctx.drawImage(piece, x, y, size, size);
+    if (ready(hot)) {
+      ctx.globalAlpha = heat;
+      ctx.drawImage(hot, x, y, size, size);
+      ctx.globalAlpha = 1;
+    }
+  }
+  if (!reduced) {
+    const line = x + size * (1.8 * ease((t - 0.22) / 0.68) - 0.4);
+    const shine = ctx.createLinearGradient(line, cy, line + 90, cy + 35);
+    shine.addColorStop(0, '#fff6cf00');
+    shine.addColorStop(0.44, '#fff5d61f');
+    shine.addColorStop(0.53, '#fff6db54');
+    shine.addColorStop(0.61, '#fffbed24');
+    shine.addColorStop(1, '#fff6cf00');
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = shine;
+    ctx.fillRect(x, y, size, size);
+  }
+  ctx.globalCompositeOperation = 'destination-over';
+  const floor = y + size * 0.94;
+  ctx.save();
+  ctx.translate(cx, floor);
+  ctx.scale(1, 0.15);
+  const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 138);
+  shade.addColorStop(0, '#030710');
+  shade.addColorStop(0.52, '#080913bf');
+  shade.addColorStop(1, '#08091300');
+  ellipse(ctx, 0, 0, 138, 138, shade);
+  ctx.restore();
+
+  // 金の円相と光の粉。絵や文字にかからないよう、すべて器の後ろに置く。
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 3; i++) {
+    ctx.strokeStyle = ['#ffd692b8', '#ffc27056', '#ffdb9145'][i];
+    ctx.beginPath();
+    ctx.arc(cx - 2 * i, cy - 11, 157 + i * 6 + t * 9, -0.55 + i * 2.1, 3.84 + i * 2.1);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 36; i++) {
+    const k = (i * 0.618 + t * (0.11 + i % 4 * 0.05)) % 1;
+    const px = 60 + (i * 137) % 456, py = (1 - k) * HEIGHT;
+    const r = (i % 4 + 1) * 0.54;
+    ctx.globalAlpha = Math.sin(Math.PI * k) * 0.8;
+    ellipse(ctx, px, py, r, r, '#ffe3a5');
+  }
+  ctx.globalAlpha = 1;
+  const back = ctx.createRadialGradient(cx, cy - 25, 36, cx, cy, 270);
+  back.addColorStop(0, '#fff0bd');
+  back.addColorStop(0.48, '#b8c8cd');
+  back.addColorStop(0.68, '#486382');
+  back.addColorStop(1, '#182030');
+  ctx.fillStyle = back;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = `rgba(255, 174, 84, ${0.35 * heat})`;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+}
+
+export function drawKiln(canvas, progress, piece, reduced = false, firedAtlas = null, hot = null) {
   const ctx = canvas.getContext('2d');
-  const glow = reduced ? 0.82 : ease(progress / 0.55);
+  const glow = reduced ? 0.82 : ease(progress / 0.43);
   ctx.save();
   ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
+  if (progress >= KILN_REVEAL) {
+    showGlaze(ctx, (progress - KILN_REVEAL) / (1 - KILN_REVEAL), piece, hot, firedAtlas, reduced);
+    ctx.restore();
+    return;
+  }
+  const zoom = reduced ? 1 : 1 + 0.46 * ease(progress / KILN_REVEAL);
+  ctx.translate(WIDTH / 2, HEIGHT / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-WIDTH / 2, -HEIGHT / 2 - (zoom - 1) * 50);
   ctx.fillStyle = '#43221a';
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   // 窯の外枠を切って炉床に寄る。両方の背景で棚の中央を同じ高さに合わせる。
@@ -375,7 +456,19 @@ export function drawKiln(canvas, progress, piece, reduced = false, firedAtlas = 
     }
     ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = `rgba(19, 9, 15, ${reduced ? 0 : 0.46 * (1 - glow) + 0.78 * ease((progress - 0.78) / 0.22)})`;
+  const light = ctx.createRadialGradient(288, 295, 42, 288, 295, 230);
+  light.addColorStop(0, '#ffb13900');
+  light.addColorStop(0.67, '#ff7827');
+  light.addColorStop(1, '#ff541400');
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha = glow * 0.50;
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = `rgba(19, 9, 15, ${0.38 * (1 - glow)})`;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = `rgba(255, 170, 68, ${0.35 * ease((progress - 0.47) / 0.08)})`;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.restore();
 }

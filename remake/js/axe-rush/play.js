@@ -35,6 +35,7 @@ export const tiles = (shots, count, active = false) =>
   }).join("");
 
 function feedback(shot, bonus) {
+  if (shot.dropReason === "short") return "届かず 0点　もっと長く上へ" + (bonus ? "　宣言＋1" : "");
   if (!shot.stuck) return "板の外 ・ 0点" + (bonus ? "　宣言＋1" : "");
   if (shot.outcome === "killshot-miss") return "宣言した青を外したため 0点";
   if (shot.closedAdjust) return "閉じた円に命中 ・ " + shot.score + "点";
@@ -44,11 +45,24 @@ function feedback(shot, bonus) {
   return shot.score + "点";
 }
 
+// Compare completed pairs, so a first throw alone never counts as a comeback.
+function rallyLine(match, gap, blueChance) {
+  const n = match.player.length;
+  if (!n || n === 5) return;
+  if (n === 9 && !gap) return "last-tied";
+  if (blueChance && (n === 9 || n % 2 === 0)) return "blue-chance";
+  const before = gap - match.player.at(-1).score + match.opponent.at(-1).score;
+  if (!gap && before) return before > 0 ? "caught-player" : "caught-rival";
+  if (gap * before < 0) return gap > 0 ? "passed-rival" : "passed-player";
+  if (n !== 9 && n % 2 === 0 && gap && Math.abs(gap) < 10) return gap > 0 ? "behind-alt" : "ahead-alt";
+}
+
 export class Play {
-  constructor(root, options, { sound, lines, finish }) {
+  constructor(root, options, { sound, lines, finish, vibrate }) {
     this.session = new Session(options);
     this.root = root;
     this.sound = sound;
+    this.vibrate = vibrate;
     this.finish = finish;
     this.lines = lines;
     this.autoAdvance = options.autoAdvance !== false;
@@ -107,15 +121,24 @@ export class Play {
         // ○は指と同じだけ上がる。
         this.action.querySelector(".puck")?.style.setProperty("--rise", progress);
         const armed = this.pull.pulling && progress >= this.minSwipe;
-        const message = !this.pull.pulling ? "照準固定" : armed ? "離して投げる" : "そのまま上へ";
+        const power = this.session.tutorial && armed ? 1 : this.pull.power;
+        const ready = armed && power === 1;
+        const message = !this.pull.pulling ? "照準固定" : !armed ? "そのまま上へ" : ready ? "離して投げる" : "もっと上へ";
+        this.swipeCue.style.setProperty("--power", power * 100 + "%");
         if (message !== this.swipeCue.textContent) {
           this.swipeCue.textContent = message;
-          this.action.dataset.armed = armed;
+          this.action.dataset.armed = ready;
+          this.swipeCue.dataset.state = ready ? "ready" : armed ? "weak" : "";
         }
       },
-      onRelease: (_, progress) => {
+      onRelease: (_, progress, { power = 1, touch = false } = {}) => {
         // 離した高さから、○が上へ弾かれて消える。
         this.$(".gesture").style.setProperty("--rise", progress);
+        if (!this.session.tutorial && power < 1) {
+          this.input.reach = power ** 2;
+          this.pending = this.session.preview(this.input);
+        }
+        this.touchThrow = touch && !this.board.reduced;
         this.launch();
       },
       onCancel: (reason) => {
@@ -145,7 +168,10 @@ export class Play {
       if (!["Space", "Enter"].includes(e.code)) return;
       if (e.target !== this.action && e.target !== board && e.target.closest?.("button,select,input,a")) return;
       e.preventDefault();
-      if (!e.repeat) this.press();
+      if (!e.repeat) {
+        this.sound.unlock();
+        this.press();
+      }
     });
     // The vertical shell can still have #stage hidden during mount.
     this.focusFrame = requestAnimationFrame(() => {
@@ -215,9 +241,6 @@ export class Play {
     this.index = this.actor === "player" ? s.shots.length : s.match.opponent.length;
     this.pending = null;
     this.$(".burst").hidden = true;
-    this.$(".board")
-      .getAnimations()
-      .forEach((a) => a.cancel());
     if (this.actor === "opponent") {
       this.input = s.plan();
       this.pending = s.preview(this.input);
@@ -288,29 +311,40 @@ export class Play {
     this.root.focus({ preventScroll: true });
     this.releaseAt = this.actor === "player" && !this.board.reduced ? SWING_MS : 0;
     this.throwSoundPlayed = false;
+    this.released = false;
     this.setPhase("flight");
     this.throwFrame();
   }
   throwFrame() {
     const airTime = this.elapsed - this.releaseAt;
-    // The wind sound swells for about 120 ms. Start it with the downward
+    const short = this.pending.dropReason === "short";
+    // The wind sound swells for about 110 ms. Start it with the downward
     // stroke so it peaks as the handle leaves the fingers.
     if (!this.throwSoundPlayed && airTime >= -DRIVE_MS) {
       this.throwSoundPlayed = true;
-      this.sound.play("throw");
+      this.sound.play(short ? "weak" : this.releaseAt ? "swing" : "throw");
     }
     if (airTime < 0) return this.board.swing(this.elapsed);
+    if (!this.released) {
+      this.released = true;
+      if (this.actor === "player" && this.touchThrow) this.vibrate?.(short ? 11 : 25);
+    }
     const flight = this.board.reduced ? 160
       : this.actor === "opponent" ? (this.called ? 820 : 570)
-      : this.called ? 385 : FLIGHT_MS;
+      : short ? 410 + 85 * this.pending.reach
+      : this.pending.outcome === "killshot" ? 560
+      : this.called ? 435 : FLIGHT_MS;
     if (airTime >= flight) this.land();
     else this.board.flight(this.pending, airTime / flight, airTime);
   }
   land() {
+    const open = this.session.challenges.filter(g => g.state === "open");
     this.pending = this.session.commit(this.input);
+    this.clearedNow = this.session.challenges.filter(g => g.state === "done" && open.some(prev => prev.id === g.id));
     const shot = this.pending,
       burst = this.$(".burst");
-    this.sound.play(hitKind(shot));
+    this.sound.play(shot.dropReason === "short" ? "floor" : hitKind(shot));
+    if (this.actor === "player" && this.touchThrow) this.vibrate?.(shot.stuck ? [44, 24, 16] : 15);
     const heat = this.actor === "player" && !this.sudden ? heatOf(this.session.shots) : 0;
     if (heat >= 2) this.sound.play("combo", heat);
     celebrate(burst, shot, heat, this.board.reduced);
@@ -321,18 +355,6 @@ export class Play {
     if (this.autoAdvance && this.session.match && !this.sudden && !this.session.sudden && !this.session.gameOver) {
       if (this.actor === "opponent") this.autoWait = AXE_FEEL.tempo.autoToPlayer;
       else if (this.index + 1 < this.session.rules.throws) this.autoWait = AXE_FEEL.tempo.autoToOpponent;
-    }
-    if (!this.board.reduced && shot.stuck) {
-      const r = shot.score >= 7 ? 5 : shot.score >= 5 ? shot.score - 2 : 2;
-      this.$(".board").animate(
-        [
-          { transform: `translateY(${r}px) scale(0.984)` },
-          { transform: `translateY(-${r}px) scale(1.014)`, offset: 0.32 },
-          { transform: "translateY(1px)", offset: 0.65 },
-          { transform: "none" },
-        ],
-        { duration: 210, easing: "ease-out" }
-      );
     }
   }
   next() {
@@ -352,7 +374,7 @@ export class Play {
     else if (this.phase === "flight") this.throwFrame();
     if (this.phase === "result") {
       if (!this.settled) {
-        this.board.impact(this.pending, Math.max(0, this.elapsed - this.contact));
+        this.board.impact(this.pending, this.elapsed, this.contact);
         this.settled = this.board.reduced || this.elapsed >= this.contact + 560;
       }
       if (this.elapsed >= AXE_FEEL.tempo.resultMin && this.action.disabled) this.action.disabled = false;
@@ -393,6 +415,7 @@ export class Play {
       opponentThrows: s.match?.opponent.length || 0,
       called: this.called || "",
       stuck: result ? this.pending.stuck : "",
+      dropReason: result ? this.pending.dropReason || "" : "",
       outcome: result ? this.pending.outcome : "",
       suddenDeath: this.sudden,
     });
@@ -400,8 +423,14 @@ export class Play {
     const score = (name, shots) =>
       `<small>${name}</small><strong>${String(totalOf(shots)).padStart(2, "0")}</strong>`;
     this.$(".total").innerHTML = score(s.match ? "はじめ" : "SCORE", s.shots);
-    if (s.match) this.$(".rival").innerHTML = score(CAST[s.opponent].name, s.match.opponent);
-    else this.$(".slots").innerHTML = tiles(s.shots, count, !result);
+    const gap = s.match ? totalOf(s.shots) - totalOf(s.match.opponent) : 0;
+    if (s.match) {
+      this.$(".rival").innerHTML = score(CAST[s.opponent].name, s.match.opponent);
+      const margin = this.$(".margin");
+      margin.hidden = phase !== "ready" || this.sudden || !s.shots.length;
+      margin.dataset.leader = gap > 0 ? "player" : gap < 0 ? "opponent" : "tie";
+      margin.textContent = gap > 0 ? gap + "点リード" : gap < 0 ? -gap + "点ビハインド" : "同点";
+    } else this.$(".slots").innerHTML = tiles(s.shots, count, !result);
     const mode = s.tutorial
       ? "レッスン"
       : DIVISIONS[s.division].name + " ・ " + (count < 5 ? "練習" : this.index < 5 ? "前半" : "後半");
@@ -431,6 +460,13 @@ export class Play {
     this.action.disabled = phase === "cpu" || phase === "flight" || result;
     this.action.dataset.test = phase === "power" ? "axe-pull-handle" : "axe-action";
     let label = actions[phase], tip = "";
+    const choice = s.match && phase === "ready" && !this.sudden && !this.called;
+    const blueChance = choice && available && gap <= -6 && gap >= -8;
+    if (choice && gap < 0) {
+      if (blueChance) tip = gap === -8 ? "青の中心で同点" : gap === -7 ? "青の中心で逆転 ・ 外側で同点" : "青を宣言して当てれば逆転";
+      else if (gap > -6) tip = (1 - gap) + "点以上で逆転";
+      else if (gap === -6) tip = "赤の6点で同点";
+    }
     if (phase === "ready" && this.called) tip = killPlaces[this.called] + "の青だけが得点 ・ 中心8点、外側7点";
     if (phase === "power" && s.tutorial) tip = "的か画面下から上へスワイプ";
     if (phase === "cpu" || phase === "flight") {
@@ -445,11 +481,11 @@ export class Play {
     this.advice.textContent = tip;
     this.action.innerHTML = phase === "power" ? `${puck}<span>${label}</span>` : icon(actionIcons[phase] || "arrow") + label;
     this.$(".board").setAttribute("aria-label", "的 ・ " + label);
-    this.speak(phase);
+    this.speak(phase, { rally: choice && rallyLine(s.match, gap, blueChance) });
     if (moving(phase)) this.guide();
     if (phase === "power") this.board.hold(this.pending);
   }
-  speak(phase, victory) {
+  speak(phase, { victory, rally } = {}) {
     const s = this.session;
     const context = {
       last: this.index === s.rules.throws - 1,
@@ -480,11 +516,16 @@ export class Play {
       const detail = dialogue.querySelector("p");
       const goal = s.challenges.find((g) => g.state === "open");
       const target = rankTargets(totalOf(s.shots), s.rules.max)[0];
+      const cleared = result && this.clearedNow.length;
+      caption.classList.toggle("cleared", !!cleared);
       delete detail.dataset.test;
       if (moving(phase) && s.steady < 1) {
         caption.textContent = "装備効果";
         detail.dataset.test = "axe-steadiness";
         detail.textContent = "マイ斧で針が" + Math.round((1 - s.steady) * 100) + "%ゆっくり";
+      } else if (cleared) {
+        caption.textContent = "目標達成！　" + (target ? target.rank + "まであと" + target.need + "点" : "Sランク");
+        detail.textContent = this.clearedNow[0].short + (cleared > 1 ? "　ほか" + (cleared - 1) + "件" : "");
       } else if (goal && phase !== "result") {
         caption.textContent = "目標";
         detail.textContent = goal.label + (goal.goal > 1 ? "　" + goal.value + "/" + goal.goal : "");
@@ -512,6 +553,8 @@ export class Play {
       } else line = { text: this.lines[key] };
     } else if (result && !perfect) {
       line = { text: "", face: CAST[id].faces[0] };
+    } else if (rally && this.lines[rally]) {
+      line = { text: this.lines[rally] };
     } else if (s.match) {
       line = matchReaction(this.lines, phase, s.match, this.actor, this.pending, this.called, {
         ...context,

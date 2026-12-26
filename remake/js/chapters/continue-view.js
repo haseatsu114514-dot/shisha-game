@@ -24,7 +24,7 @@ const HEAD_PADDING = 24;
 const NEON_FACE_PX = 524.8;
 const NEON_FACE_CENTER_Y = 273;
 
-export function createContinueView({ script, speaker, character, chapter, lover = speaker !== "sumi", layout = "neon", background = "stage", onType = null }) {
+export function createContinueView({ script, speaker, character, chapter, opponent = null, assist = false, timed = false, lover = speaker !== "sumi", layout = "neon", background = "stage", onType = null }) {
   // C 漫画（manga・灯火の土台）と A 熾火（ember・保留）（CV58〜CV61）。部品の組み方は neon と同じで、飾りと CSS だけが違う。
   const look = CONTINUE_LOOKS.includes(layout) ? layout : null;
   const neon = layout === "neon" || !!look;
@@ -57,7 +57,7 @@ export function createContinueView({ script, speaker, character, chapter, lover 
   framePortrait(portrait);
   const caption = el("p.go-speech-text", { "aria-hidden": "true" });
   const timerLive = el("p.go-a11y.go-time-announcement", { "aria-live": "polite", "aria-atomic": "true" });
-  const description = el("p.go-a11y.go-return-description", { id: "continue-return", text: "大会の最初から作り直します。在庫と体力は大会開始時に戻ります。救済を選ぶと体力が全回復します。" });
+  const description = el("p.go-a11y.go-return-description", { id: "continue-return", text: opponent ? "経験値を引き継いで同じ相手と再戦します。" : "大会の最初から作り直します。在庫と体力は大会開始時に戻ります。救済を選ぶと体力が全回復します。" });
   const live = el("p.go-a11y", { "aria-live": "polite", "aria-atomic": "true" });
   const dialogue = el("button.go-dialogue", { type: "button", "aria-label": "台詞を送る", dataset: { test: "continue-caption" } }, [caption]);
   const count = el("span.go-count", { text: "20" });
@@ -69,13 +69,14 @@ export function createContinueView({ script, speaker, character, chapter, lover 
   const next = el("button.go-next", { type: "button", text: "›", "aria-label": "台詞を送る", dataset: { test: "continue-next" } });
   const proceed = el("button.go-proceed", { type: "button", text: "進む →", hidden: true, dataset: { test: "continue-proceed" } });
   // セリフと区別できる2択ボタン。見た目はCSS、文言は実テキストで表示する。
-  const retryLabel = chapter === 1 ? `DAY${TOURNAMENT_DAY}の大会から再挑戦` : "最初から再挑戦";
+  const incentive = opponent ? "経験値はそのまま" : assist ? "難易度を選べます" : "";
+  const retryLabel = opponent ? `${opponent}と再戦` : chapter === 1 ? `DAY${TOURNAMENT_DAY}の大会から再挑戦` : "最初から再挑戦";
   const retry = el("button.go-choice.go-retry", { type: "button", "aria-label": retryLabel, dataset: { test: "retry" } },
     [...(neon ? choiceFrames() : []),
       el("span.go-choice-label", { text: topActions && chapter !== 1 ? "する" : retryLabel })]);
-  const quit = el("button.go-choice.go-quit", { type: "button", "aria-label": "諦める・タイトルへ戻る", dataset: { test: "game-over-title" } },
+  const quit = el("button.go-choice.go-quit", { type: "button", "aria-label": opponent ? "相手選択に戻る" : "諦める・タイトルへ戻る", dataset: { test: "game-over-title" } },
     [...(neon ? choiceFrames() : []),
-      el("span.go-choice-label", { text: "諦める" })]);
+      el("span.go-choice-label", { text: opponent ? "相手選択に戻る" : "諦める" })]);
   function choiceFrames() {
     return [el("img.go-choice-frame", { src: art("neon_quit_frame"), alt: "", "aria-hidden": "true", draggable: "false" }),
       el("img.go-choice-frame.go-choice-frame-selected", { src: art("neon_retry_frame"), alt: "", "aria-hidden": "true", draggable: "false" })];
@@ -93,7 +94,7 @@ export function createContinueView({ script, speaker, character, chapter, lover 
   const titleImage = neon ? el("img.go-neon-title", { src: art("neon_title"), alt: "", "aria-hidden": "true", draggable: "false" }) : null;
   const subLabel = inner ? el("span.go-inner-sub", { text: "CONTINUE?", "aria-hidden": "true" }) : null;
   const title = el("h1.go-title", { "aria-label": heading }, [...(subLabel ? [subLabel] : []), titleLabel, ...(titleImage ? [titleImage] : []), finalImage]);
-  const root = el("div.end-screen.gameover", { role: "region", "aria-label": "大会のコンティニュー",
+  const root = el("div.end-screen.gameover", { role: "region", "aria-label": opponent ? "水煙VSのコンティニュー" : "大会のコンティニュー",
     dataset: { test: "game-over", variant: script.id, speaker, lover: String(lover), portraitStyle: CONTINUE_PORTRAIT_STYLE,
       layout: look || (neon ? "neon" : inner ? "inner" : classicBack ? "bottom-back-count" : backCount ? "back-count" : topActions ? "top" : "bottom"),
       background: background === "stage" ? "stage" : "purple", phase: "speaking" } }, [
@@ -102,7 +103,9 @@ export function createContinueView({ script, speaker, character, chapter, lover 
     ...(bar ? [bar] : []),
     ...(echoLayer ? [echoLayer] : []),
     el("header.go-heading", [title, clock, ...(topActions ? [actions] : [])]),
-    el("p.go-limit-note", { text: "初回は時間制限なし（カウントは演出です）", "aria-hidden": "true" }),
+    el("p.go-limit-note", { class: incentive ? "go-incentive" : "",
+      text: incentive ? (timed ? incentive : "時間制限なし　◆　" + incentive) : "初回は時間制限なし（カウントは演出です）",
+      "aria-hidden": "true" }),
     el("div.go-left", [el("div.go-portrait", [image])]),
     el("div.go-right", [
       ...(!topActions ? [actions] : []),

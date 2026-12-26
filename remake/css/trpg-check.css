@@ -132,3 +132,139 @@ html[data-density="phone"] #stage .trpg-root .trpg-roll-show .trpg-rs-ring { box
   32% { opacity: 1; transform: rotate(20deg) scale(1); }
   100% { opacity: 0; transform: rotate(40deg) scale(.1); }
 }
+
+/* 振り直し前の20通り。出目の上に内訳、選択肢のすぐ横に消費枚数を置く。 */
+#stage .trpg-root .trpg-rs-distribution {
+  position: absolute; top: 240px; left: 22px; right: 22px;
+  display: flex; justify-content: space-around; padding-bottom: 10px;
+  font-size: 29px; line-height: 1.35; font-weight: 800; text-shadow: 0 2px 4px #000;
+  color: #ffd983;
+}
+#stage .trpg-root .trpg-rs-distribution .mixed { color: #86ffcf; }
+#stage .trpg-root .trpg-rs-distribution .trouble { color: #ffb19e; }
+#stage .trpg-root .trpg-rs-distribution::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 8px; border-radius: 5px;
+  background: linear-gradient(to right, #ffd983 var(--success), #73ebbc var(--success) var(--pass), #fa977f var(--pass));
+  box-shadow: 0 0 0 2px #031a16;
+}
+#stage .trpg-root .trpg-rs-cost { display: flex; align-items: center; justify-content: center; gap: 24px; }
+#stage .trpg-root .trpg-rs-cost > span {
+  padding: 3px 16px; border: 2px solid #dfb574; border-radius: 24px;
+  color: #ffe5a5; background: #112322; font-size: 29px; font-weight: 700;
+}
+
+/* 振り直しの盾は合計でなく、選んだ1個の成功ラインを示す。 */
+#stage .trpg-root .trpg-roll-show .trpg-rs-target > b { font-size: 60px; color: #91ffdc; text-shadow: 0 3px 0 #165343; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-target > span { line-height: 1.05; }
+#stage .trpg-root .trpg-rs-choosing .trpg-rs-die[data-selectable] .trpg-rs-spin {
+  filter: drop-shadow(0 0 13px #69ffcd);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) #stage .trpg-root .trpg-rs-choosing .trpg-rs-die[data-selectable] .trpg-rs-spin {
+    animation: trpg-offer-die 850ms ease-out 2;
+  }
+}
+@keyframes trpg-offer-die { 50% { scale: 1.045; } }
+#stage .trpg-root .trpg-roll-stage .trpg-reroll-stamp[data-change] {
+  box-sizing: border-box; bottom: -42px; border-radius: 18px;
+  color: #ffdf91; background: #112b2b; border: 2px solid currentColor; font-size: 27px;
+  font-variant-numeric: tabular-nums;
+}
+#stage .trpg-root .trpg-roll-stage .trpg-roll-change {
+  flex-basis: 100%; margin-top: 6px; padding: 6px 0; text-align: center;
+  font-size: 28px; font-weight: 700; line-height: 1.3; color: #ffdf91;
+  background: linear-gradient(90deg, transparent, #071d20 24% 76%, transparent);
+}
+#stage .trpg-root .trpg-roll-stage :is(.trpg-roll-change, .trpg-reroll-stamp)[data-change="1"] { color: #8effd1; }
+#stage .trpg-root .trpg-roll-stage :is(.trpg-roll-change, .trpg-reroll-stamp)[data-change="-1"] { color: #ffad96; }
+
+/* 金色はごほうびに届く成功。緑の助力を付ける前後で同じ確率を比べる。 */
+#stage .trpg-root.trpg-cinematic .trpg-approach-copy .trpg-choice-prize {
+  margin-left: 12px; padding: 0 6px; border-radius: 6px; font-size: 22px; background: #f7d98e; white-space: nowrap;
+}
+#stage .trpg-root .trpg-roll-show .trpg-rs-pick-success {
+  font-size: 29px; font-weight: 800; line-height: 1.25; color: #ffdf87; font-variant-numeric: tabular-nums;
+}
+#stage .trpg-root .trpg-roll-show [data-test="trpg-show-support"] .trpg-rs-pick-odds {
+  font-size: 25px; color: #caf4e8; background: #0d423a; border: 1px solid #98dbba88;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-aid input {
+  appearance: none; flex: none; display: grid; place-items: center; border-radius: 9px;
+  background: #041614; border: 3px solid #deb874; box-shadow: inset 0 2px 6px #0009;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-aid input:checked {
+  border-color: #fff0af; background: linear-gradient(#ffe6a0,#ce9937); box-shadow: 0 0 17px #ffc85266;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-aid input:checked::after {
+  content: ""; width: 12px; height: 22px; border: solid #062724; border-width: 0 5px 5px 0; transform: translateY(-3px) rotate(42deg);
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-aid:has(input:focus-visible) {
+  outline: 5px solid #fef4bd; outline-offset: 4px;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-pressure-change {
+  order: 4; margin: 0; padding: 4px 16px; align-self: center; color: #c1efe5;
+  border-block: 1px solid #92e6d352; font-size: 25px; font-weight: 700; line-height: 1.35;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-pressure-change[data-full="true"] {
+  color: #ffce9e; border-color: #eaa36d88;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage .trpg-root.trpg-cinematic .trpg-approach:active, #stage .trpg-root .trpg-roll-show .trpg-rs-pick:active {
+    scale: .983; filter: brightness(1.12); transition: scale 70ms ease-out, filter 70ms ease-out;
+  }
+}
+
+/* 合算と見立て的中時の合算は同じ右列に置き、左列には成功と助力時の成功を並べる。 */
+#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > small[data-test="trpg-choice-insight"] {
+  grid-area: aid; justify-self: end;
+}
+#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta > small.trpg-choice-aid[data-test] {
+  grid-area: guess; justify-self: start; padding-inline: 5px; font-size: 22px;
+}
+#stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-declare-prompt {
+  display: grid; grid-template-columns: minmax(0, auto) auto auto; align-items: center; gap: 6px;
+}
+#stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-declare-prompt > strong { text-wrap: balance; }
+#stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-declare-prompt .trpg-stake { white-space: nowrap; }
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-chance .trpg-roll-chance-aid {
+  display: grid; justify-items: center; border-radius: 12px; padding: 5px 14px; line-height: 1.3;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-chance .trpg-roll-chance-aid[data-active="true"] {
+  color: #f9edcf; background: #071e19;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-aid:has(input:checked)::after { content: "選択中"; background: #21695b; }
+#stage .trpg-root .trpg-roll-show.trpg-rs-choosing[data-rolled="false"] .trpg-rs-choose { gap: 32px; top: 674px; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-keep:has(.trpg-rs-solo) {
+  display: grid; justify-items: center; align-content: center; gap: 10px; padding-block: 18px;
+  min-width: 85%; border-radius: 20px; background: #051c1cec;
+}
+#stage .trpg-rs-solo { font-size: 24px; font-weight: 700; color: #aff1db; line-height: 1.35; }
+#stage .trpg-rs-solo::before { content: attr(data-success); display: block; font-size: 28px; color: #ffe09d; }
+#stage .trpg-root .trpg-roll-show .trpg-rs-solo > span::before { content: attr(data-total); }
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-reroll-odds {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 0; order: 5;
+  font-size: 23px; line-height: 1.35; color: #a2ebd6; font-weight: 700;
+}
+#stage .trpg-reroll-odds > span { white-space: nowrap; }
+#stage .trpg-reroll-odds > :first-child { color: #ffda8d; }
+#stage .trpg-reroll-odds > :last-child { color: #ffb69e; }
+@media (max-height: 690px) {
+  #stage .trpg-root.trpg-cinematic .trpg-modal.trpg-roll-stage:has(.trpg-rerolls) { padding: 25px; --roll-face: 80px; }
+  #stage .trpg-root.trpg-cinematic .trpg-roll-stage:has(.trpg-rerolls) .trpg-modal-body > div { gap: 6px; }
+  #stage .trpg-root.trpg-cinematic .trpg-roll-stage:has(.trpg-rerolls) .trpg-roll-actor { padding-block: 6px; }
+  #stage .trpg-root.trpg-cinematic .trpg-roll-stage:has(.trpg-rerolls) .trpg-dice-row { margin-block: 6px; }
+  #stage .trpg-root.trpg-cinematic .trpg-roll-stage:has(.trpg-rerolls) .trpg-roll-trump { margin-block: 0; }
+  #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-rerolls:has(button + button) { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+}
+#stage .trpg-root .trpg-rs-keep-risk {
+  display: block; font-size: 24px; color: #ffdaa2; line-height: 1.25; letter-spacing: 0;
+}
+#stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-declare-included {
+  grid-column: 1 / -1; display: block; margin: 0; color: #ffe6aa; line-height: 1.2;
+}
+#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-approach-meta .trpg-approach-best {
+  top: -22px; font-size: 22px; padding: 0 12px;
+}
+#stage .trpg-approach .trpg-approach-meta .trpg-approach-best[data-test="trpg-approach-tie"] {
+  color: #fff1ca; background: #304842; border: 1px solid #d2ae66;
+}

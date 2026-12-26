@@ -10,7 +10,8 @@ import { createTypedHtml } from "../vn/typed-html.js";
 import { bodyAxis } from "../looks/vertical/body-axis.js";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
 import { judgePortrait } from "./guests.js";
-import { scenes, coach } from "./script.js";
+import { guestBookButton, rememberGuestLine } from "./story-guests.js";
+import { scenes, coach, lossLines } from "./script.js";
 
 // 名前のない常連は、座っている席から呼び名と色を引く。立ち絵は出さず、直前に話していた人を薄くする。
 const SEATS = { a: 0, b: 1, c: 2, all: 0 };
@@ -68,12 +69,13 @@ export const meetCoach = rival => play(rival, openingLines(coach.hello, coach.br
 
 export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" });
 
-export function outro(rival, { won, first, still }) {
+export function outro(rival, outcome) {
+  const { won, first, still } = outcome;
   if (won && shortMode()) {
     return play(rival, [scenes[rival.id].win[0]], { leap: "結果へ", still });
   }
   const result = won ? "win" : "loss";
-  const lines = withGuest(rival, scenes[rival.id][result], "cheer");
+  const lines = won ? withGuest(rival, scenes[rival.id].win, "cheer") : lossLines(rival.id, outcome);
   return play(rival, first ? [...lines, ...coach[result]] : lines, { leap: "結果へ" });
 }
 
@@ -134,8 +136,8 @@ function speedSample(line) {
 }
 
 // 札を開いたときだけ顔を読む。
-function logLine({ name, note, line, icon, tint }) {
-  return el("p.vs-log-line", { style: { "--speaker": tint } }, [
+function logLine({ name, note, line, icon, tint }, share) {
+  return el(share ? "button.vs-log-line" : "p.vs-log-line", { onclick: share, style: { "--speaker": tint } }, [
     el("span.vs-log-face", { "aria-hidden": "true" }, [
       icon && el("img", { src: icon, alt: "", onerror: e => e.currentTarget.remove() }),
     ]),
@@ -152,19 +154,26 @@ function visibleRange(rows, lines) {
   return (first === last ? first : first + "–" + last) + " / " + lines.length;
 }
 
-function showSheet(frame, log, resume, line) {
+function showSheet(frame, log, resume, line, rival) {
   const title = log ? "会話ログ" : "会話の設定";
   const sample = log ? null : speedSample(line);
   const range = log && el("small.vs-log-range");
   const jump = log && el("button.vs-log-jump", { type: "button", hidden: true });
   const rows = el("div.vt-rows", log
-    ? log.map(logLine)
+    ? log.map(entry => logLine(entry))
     : [sample.button, speedSetting("文字速度", "text", "speed", sample.preview), speedSetting("AUTOの速度", "auto", "auto"),
       setting("音楽", "note", ["なし", "小さめ", "ふつう"], bgmLevel(), setBgmLevel)]);
   const sheet = el("dialog.vt-sheet", { "aria-label": title }, [
     el("header", [el("i", { html: icon(log ? "log" : "gear") }), el("span", [title, range]),
       el("button", { onclick: () => sheet.close() }, [el("i", { html: icon("close") }), "閉じる"]), jump]), rows,
   ]);
+  if (log) {
+    const book = guestBookButton(frame.root, rival, (shop, [id, line, face], share) => {
+      const who = speakerOf(shop, id, face);
+      return logLine({ ...who, note: "", line }, share && (() => share(who.name, line)));
+    });
+    if (book) sheet.append(book);
+  }
   let observer;
   sheet.onclose = () => {
     sample?.stop();
@@ -317,7 +326,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     if (pace === FAST) setPace(null);
     complete();
     clearTimeout(timer);
-    showSheet(frame, id === "vn-log" ? log : null, schedule, text.textContent);
+    showSheet(frame, id === "vn-log" ? log : null, schedule, text.textContent, rival);
   }
   function schedule() {
     clearTimeout(timer);
@@ -328,6 +337,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     cancelAnimationFrame(typing);
     write(html, length);
     next.hidden = false;
+    if (!pages.length && pace !== FAST) rememberGuestLine(rival, lines[i]);
     schedule();
   }
   function advance() {
@@ -386,8 +396,18 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   }
 
   if (!still) setPace(null);
+  // 戻る操作で未読の会話まで飛ばさない。ログ・設定は内側の dialog で閉じる。
+  function stay(event) {
+    event.preventDefault();
+    if (pace) {
+      clearTimeout(timer);
+      setPace(null);
+    }
+  }
+  dialog.oncancel = stay;
   dialog.onkeydown = event => {
     event.stopPropagation();
+    if (event.key === "Escape" && !frame.root.querySelector("dialog[open]")) return stay(event);
     // 丸ボタンにフォーカス中は、押しっぱなしでもブラウザが click を繰り返す。
     if (event.repeat && event.key === "Enter") event.preventDefault();
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || frame.root.querySelector("dialog[open]")) return;

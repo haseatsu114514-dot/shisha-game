@@ -6,7 +6,7 @@
 // - カメラは座った自分の目の高さから。工程ごとに寄ったり見下ろしたりする
 // 手・道具・案内（金の輪など）は pov.mjs が 2D の canvas に重ねる。WebGL が使えないときは createGL が null を返し、
 // app.mjs は render.mjs の 2D の描き方に戻る。
-import { PHUNNEL, pullWallY, radiusAt, wallShift } from './render.mjs';
+import { PHUNNEL, WHEEL_RADIUS, frameForRim, pullWallY, radiusAt, wallShift, wheelZoom } from './render.mjs';
 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aAux;
@@ -22,7 +22,7 @@ uniform vec3 uEye; uniform float uAngle; uniform float uRingAmp; uniform float u
 uniform float uTop; uniform float uFloor; uniform float uRb; uniform vec2 uShadow; uniform float uShadowR;
 uniform sampler2D uTex; uniform float uHasTex; uniform float uNight; uniform float uRough; uniform sampler2D uNoise;
 uniform sampler2D uClayMaterial; uniform float uHasClayMaterial;
-uniform vec3 uStroke; // 指の高さ、圧、盤が一周する間に指が上がる距離
+uniform vec4 uStroke; // 挽き上げの高さ、圧、一周で指が上がる距離、芯出しの圧
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 // 模様の元（なめらかな乱れ。r・g・b は別々の模様）。先に作った絵を引くだけにして軽くする。絵は上下左右につながる
@@ -50,7 +50,8 @@ void main(){
       n = normalize(n + (up * (bu - b0) * 1.6 + side * (bs - b0) * 0.5) * uRough * 9.0);
     }
     float tex = uHasTex > 0.5 ? dot(texture2D(uTex, vec2(u * 3.0, Y * 0.55)).rgb, vec3(0.3333)) : 0.45;
-    float mott = nz(vec2(u * 3.0, Y * 0.8) + 0.61).b;
+    vec4 earth = nz(vec2(u * 3.0, Y * 0.8) + 0.61);
+    float mott = earth.b;
     float slip = nz(vec2(u * 2.0, Y * 0.5) + 0.23).r;
     if (uHasClayMaterial > 0.5) {
       // Blender で焼いた回転体用の肌。R=色むら、G=どべの膜、B=挽き目の高さ。
@@ -63,19 +64,27 @@ void main(){
       mott = mix(mott, material.r, 0.75);
       slip = mix(slip, material.g, 0.7);
     }
-    albedo = lin(vec3(0.5, 0.31, 0.22)) * (0.82 + 0.9 * (tex - 0.45) + 0.45 * (mott - 0.5));
+    // 角度と高さで土に固定した細かい砂粒。どべの厚い所では粒が埋もれる。
+    float grain = (earth.a - 0.5) * (0.7 - 0.55 * slip);
+    n = normalize(n + up * grain * 0.18);
+    albedo = lin(vec3(0.5, 0.31, 0.22)) * (0.82 + 0.9 * (tex - 0.45) + 0.45 * (mott - 0.5) + grain * 0.42);
     // 泥水（どべ）の膜: 艶がまだらに強い所
-    wet = uWet * (0.65 + 0.7 * slip);
+    wet = uWet * (0.55 + 0.78 * slip + 0.35 * grain);
     albedo *= mix(1.0, 0.86, smoothstep(0.45, 0.8, slip) * uWet);
+    if (uStroke.w > 0.0) {
+      float contact = uStroke.w * (1.0 - smoothstep(0.02, 0.19, abs(Y / uTop - 0.42)));
+      wet += 0.45 * contact;
+      albedo *= 1.0 - 0.18 * contact;
+    }
     // 指を通った直後の濡れた一筋。土の右端から手前へ回る間、指を上げた分だけ低い所を通る。
     if (uStroke.y > 0.0 && kind < 0.5) {
       float turn = fract(vAux.x - 0.018);
       float edge = Y - uStroke.x + turn * uStroke.z;
-      float fresh = uStroke.y * (1.0 - smoothstep(0.0, 0.095, abs(edge))) * (1.0 - turn)
+      float fresh = uStroke.y * (1.0 - smoothstep(0.0, 0.085, abs(edge))) * (1.0 - turn)
         * smoothstep(uFloor - 0.01, uFloor + 0.08, Y) * smoothstep(0.0, 0.025, uTop - Y);
-      wet += 0.45 * fresh;
-      albedo *= 1.0 + 0.19 * fresh;
-      n = normalize(n - up * edge * 2.8 * fresh);
+      wet += 0.65 * fresh;
+      albedo *= 1.0 + (0.38 + 0.35 * slip) * fresh;
+      n = normalize(n - up * edge * 5.6 * fresh);
     }
     if (kind > 0.5) {
       float d = clamp((uTop - y) / max(uTop - uFloor, 0.05), 0.0, 1.0);
@@ -97,7 +106,7 @@ void main(){
     wet = 0.35 + 0.55 * slip;
     gloss = 0.8;
     float sh = 1.0 - smoothstep(uShadowR * 0.55, uShadowR * 1.3, length(vPos.xz - uShadow));
-    ao = (1.0 - 0.5 * sh) * (1.0 - 0.45 * exp(-max(r - uRb, 0.0) * 10.0)) * mix(1.0, 0.75, smoothstep(1.85, 2.05, r));
+    ao = (1.0 - 0.5 * sh) * (1.0 - 0.45 * exp(-max(r - uRb, 0.0) * 10.0)) * mix(1.0, 0.75, smoothstep(0.9, 1.0, r / ${WHEEL_RADIUS}));
   } else if (kind < 3.5) {
     albedo = lin(vec3(0.3, 0.3, 0.29));
     wet = 0.25; gloss = 0.6;
@@ -106,7 +115,7 @@ void main(){
     // 受け皿（樹脂。動かない）: 飛んだ泥水の跡
     vec2 m = vPos.xz;
     albedo = lin(vec3(0.16, 0.16, 0.17));
-    float sp = (smoothstep(0.6, 0.78, nz(m * 0.33 + 0.4).r) + 0.5 * smoothstep(0.7, 0.9, nz(m * 0.9).g)) * (1.0 - smoothstep(2.8, 2.92, length(m)));
+    float sp = (smoothstep(0.6, 0.78, nz(m * 0.33 + 0.4).r) + 0.5 * smoothstep(0.7, 0.9, nz(m * 0.9).g)) * (1.0 - smoothstep(2.8, 2.92, length(m) * 2.05 / ${WHEEL_RADIUS}));
     albedo = mix(albedo, lin(vec3(0.42, 0.27, 0.2)), clamp(sp, 0.0, 1.0) * 0.85);
     wet = 0.25 + 0.35 * clamp(sp, 0.0, 1.0); gloss = 0.7;
     ao = mix(0.55, 1.0, smoothstep(-0.42, -0.05, y));
@@ -166,12 +175,12 @@ function mul(a, b) {
  */
 export const CAMERA = Object.freeze({
   intro: { dist: 9.2, elev: 30, ty: 0.5, fov: 36 },
-  center: { dist: 7.4, elev: 32, ty: 0.5, fov: 36 },
-  open: { dist: 6.6, elev: 46, ty: 0.65, fov: 36 },
-  pull: { dist: 7.4, elev: 27, ty: 1.2, fov: 36 },
-  shape: { dist: 7.4, elev: 28, ty: 0.95, fov: 36 },
-  cut: { dist: 7.6, elev: 22, ty: 0.6, fov: 36 },
-  done: { dist: 6.9, elev: 64, ty: 1.05, fov: 36 },
+  center: { dist: 9.45, elev: 35, ty: 0.55, fov: 36 },
+  open: { dist: 9.35, elev: 51, ty: 0.69, fov: 36 },
+  pull: { dist: 9.5, elev: 32, ty: 1.33, fov: 36 },
+  shape: { dist: 9.65, elev: 33, ty: 1.66, fov: 36 },
+  cut: { dist: 9.7, elev: 24, ty: 0.71, fov: 36 },
+  done: { dist: 8.85, elev: 60, ty: 1.05, fov: 36 },
 });
 
 // 土の網の大きさ（断面の行 × 周りの列）。行の数は穴の有る無しで変えない（無いときは内側の行を上の真ん中に畳む）
@@ -273,7 +282,7 @@ function lathe(rows, seg) {
 /** 盤（上の面・横）と受け皿 */
 function wheelRows() {
   // 横（下から上）→ 縁 → 上の面（外から真ん中へ）。法線が外・上を向く順
-  const R = 2.05, rows = [{ r: R + 0.03, y: -0.2, kind: 3 }, { r: R + 0.03, y: -0.06, kind: 3 }, { r: R + 0.02, y: -0.02, kind: 2 }];
+  const R = WHEEL_RADIUS, rows = [{ r: R + 0.03, y: -0.2, kind: 3 }, { r: R + 0.03, y: -0.06, kind: 3 }, { r: R + 0.02, y: -0.02, kind: 2 }];
   for (let i = 14; i >= 0; i--) rows.push({ r: R * i / 14, y: 0, kind: 2 });
   return rows;
 }
@@ -283,7 +292,7 @@ function panRows() {
     { r: 2.98, y: -1.4, kind: 4 }, { r: 2.98, y: -0.3, kind: 4 }, { r: 2.96, y: -0.02, kind: 4 }, { r: 2.9, y: 0.03, kind: 4 },
     { r: 2.83, y: 0.02, kind: 4 }, { r: 2.78, y: -0.06, kind: 4 }, { r: 2.72, y: -0.25, kind: 4 }, { r: 2.62, y: -0.38, kind: 4 },
     { r: 2.4, y: -0.42, kind: 4 }, { r: 2.1, y: -0.42, kind: 4 },
-  ];
+  ].map(row => ({ ...row, r: row.r * WHEEL_RADIUS / 2.05 }));
 }
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -325,7 +334,8 @@ export function noiseData(size = 256) {
     }
     for (let i = 0; i < area; i++) data[i * 4 + ch] = Math.round(out[i] / total * 255);
   }
-  for (let i = 0; i < area; i++) data[i * 4 + 3] = 255;
+  // 未使用だった A を砂粒に使う。光が動いても粒の位置は変わらない。
+  for (let i = 0; i < area; i++) data[i * 4 + 3] = Math.round(rand() * 255);
   return data;
 }
 
@@ -569,12 +579,15 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
       const want = camFor(s, phase), k = snap ? 1 : 1 - Math.exp(-dt * (s.done ? 3.6 : 2.2)); // 切った後は結果の札が出る前に覗き込む
       cam.dist = lerp(cam.dist, want.dist, k);
       cam.elev = lerp(cam.elev, want.elev, k);
-      cam.ty = lerp(cam.ty, want.ty, k);
+      // 形の目印を出す前に、手首の上に余白を作る。
+      const margin = Math.min(0.68, Math.max(0, 1.14 - H / W) * 1.85);
+      const targetY = lerp(want.ty, CAMERA.shape.ty + margin, frameForRim(s, p));
+      cam.ty = lerp(cam.ty, targetY, k);
       cam.fov = lerp(cam.fov, want.fov, k);
       const el = cam.elev * Math.PI / 180;
       eye = [0, cam.ty + Math.sin(el) * cam.dist, Math.cos(el) * cam.dist];
-      // 縦長の画面でも左側にペダルと、指の位置を示すしずくの余地を残す。
-      const halfHeight = Math.tan(cam.fov * Math.PI / 360) * Math.max(1, H / (W * 1.35));
+      // 縦長でも画面幅を基準に両手と道具が入るようにする。
+      const halfHeight = Math.tan(cam.fov * Math.PI / 360) * Math.max(0.91, H / (W * 1.07)) / wheelZoom(W, H, s, fx, k);
       focal = H / (2 * halfHeight);
       vp = mul(perspective(halfHeight, W / H, 0.5, 40), lookAt(eye, [0, cam.ty, 0]));
       vpBuf.set(vp);
@@ -600,7 +613,7 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
       gl.uniform1f(U.uRingAmp, ringAmp);
       gl.uniform1f(U.uRingFreq, 6.5);
       gl.uniform1f(U.uWet, wet);
-      gl.uniform3f(U.uStroke, pullWallY(p, p.finger ?? 0), p.pinch ?? 0, rise * (pullWallY(p, 1) - pullWallY(p, 0)));
+      gl.uniform4f(U.uStroke, pullWallY(p, p.finger ?? 0), p.pinch ?? 0, rise * (pullWallY(p, 1) - pullWallY(p, 0)), p.pressure ?? 0);
       gl.uniform1f(U.uTop, h + state.lift);
       gl.uniform1f(U.uFloor, Math.max(0.12, h - (p.floor || 0)) + state.lift);
       gl.uniform1f(U.uRb, Math.max(0.3, p.Rb));

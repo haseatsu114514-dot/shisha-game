@@ -568,15 +568,15 @@ function savedBoundaryVote(rounds, version) {
   }
   const saved = JSON.parse(JSON.stringify(progress));
   for (const [round, performance] of rounds.entries()) {
-    assert(legacyTournament.castVotes(saved, round, performance, null, 0));
+    assert(legacyTournament.castVotes(saved, round, performance));
   }
   const player = legacyTournament.standings(saved).find(row => row.id === "hajime");
   return { rank: player.rank, points: player.points };
 }
-assert.deepEqual(savedBoundaryVote([80, 84, 80, 82], 1), { rank: 2, points: 9 });
-assert.deepEqual(savedBoundaryVote([80, 84, 80, 84], 1), { rank: 1, points: 11 });
-assert.deepEqual(savedBoundaryVote([83, 88, 83, 85], 3), { rank: 2, points: 10 });
-assert.deepEqual(savedBoundaryVote([83, 88, 83, 87], 3), { rank: 1, points: 12 });
+assert.deepEqual(savedBoundaryVote([80, 84, 82, 82], 1), { rank: 2, points: 12 });
+assert.deepEqual(savedBoundaryVote([80, 84, 82, 84], 1), { rank: 1, points: 14 });
+assert.deepEqual(savedBoundaryVote([83, 88, 85, 85], 3), { rank: 2, points: 13 });
+assert.deepEqual(savedBoundaryVote([83, 88, 85, 87], 3), { rank: 1, points: 15 });
 
 // seed 6 の新規挑戦は最終評価だけで決める（FVO02）。最後の出来が89から91へ2上がると、審査の票が14から17に増え、逆転する。
 const currentBoundary = createCh3TournamentEvaluate({ performanceOf: scenario => ({ rounds: [83, 88, 83, scenario.final] }) });
@@ -588,7 +588,7 @@ assert.equal(currentWith.rank, 1);
 function judgedHajime(final) {
   const value = { chapter: 3, day: 42, weatherSeed: 6, flags: {} };
   const progress = legacyTournament.startAttempt(value, { careHistory: [] });
-  for (const [round, performance] of [83, 88, 83, final].entries()) assert(legacyTournament.castVotes(progress, round, performance, null, 0));
+  for (const [round, performance] of [83, 88, 83, final].entries()) assert(legacyTournament.castVotes(progress, round, performance));
   assert(progress.closeRace);
   return progress.baseVotes.hajime + Object.values(progress.judged).reduce((sum, row) => sum + row.hajime, 0);
 }

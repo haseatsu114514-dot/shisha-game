@@ -230,6 +230,12 @@ export function createSfx({ muted = false, volume = 0.6, musicVolume = volume } 
       tone(audio.fx, 511, time + 0.009, { length: 0.15, gain: 0.071 });
       burst(time + 0.017, { length: 0.21, gain: 0.29, from: 1380, to: 440 });
     },
+    cooling(time) {
+      // 冷めた釉薬が小さく鳴く。高い倍音は本体より早く消える。
+      tone(audio.fx, 1340, time, { length: 0.7, gain: 0.075, attack: 0.003 });
+      tone(audio.fx, 3015, time, { length: 0.24, gain: 0.025, attack: 0.002 });
+      burst(time, { length: 0.09, gain: 0.065, from: 4100, to: 1800 });
+    },
     warm(time) {
       burst(time, { length: 0.79, gain: 0.45, from: 470, to: 1380, attack: 0.125 });
       burst(time + 0.135, { length: 0.31, gain: 0.18, from: 1830, to: 820, attack: 0.022 });
