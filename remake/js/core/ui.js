@@ -268,6 +268,8 @@ function warmCoreArt() {
       let ok = true;
       while (index < urls.length) {
         await lineFree(deadline - Date.now());
+        // 回線待ちの間にもう一方が最後の画像を取ったら、ここで終える。
+        if (index >= urls.length) break;
         const remaining = deadline - Date.now();
         if (remaining <= 0) return false;
         const url = urls[index++];
