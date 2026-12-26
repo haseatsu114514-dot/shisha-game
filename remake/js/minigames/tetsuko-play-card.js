@@ -31,7 +31,7 @@ export function playCard({ session, el, icon, open, close, choose }) {
   const stamp = () => el("i.tt-paw", { "aria-hidden": "true" });
   const tokens = games.map(game => el("span.tt-ticket-token", { html: icon(game.icon), "aria-hidden": "true" }));
   const ticket = el("button.tt-ticket", { type: "button", onclick: open, "aria-haspopup": "dialog",
-    dataset: { test: "tetsuko-ticket" } }, [...tokens, el("i.tt-ticket-arrow", { "aria-hidden": "true" })]);
+    dataset: { test: "tetsuko-ticket" } }, [el("b.tt-ticket-label", "今日の遊び"), ...tokens, el("i.tt-ticket-arrow", { "aria-hidden": "true" })]);
   function update() {
     ticket.dataset.count = String(marks.size);
     if (marks.size === games.length) {

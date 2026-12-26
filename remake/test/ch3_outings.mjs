@@ -221,14 +221,14 @@ function nextWindow(value) {
   assert.equal(visitorBookEntry(value).selected, "mint", "三毛に会っていなくても会った猫から開く");
 }
 
-// てつこ（#1993）: mukaiの裏口で毎回選べる。体力だけ少し戻し、能力・お金は付かない。背景は裏口（街の道）。
+// てつこ（#1993）: mukaiの裏口で毎回選べる。体力だけ少し戻し、能力・お金は付かない。背景は専用の裏口。
 {
   const { value, window } = at("d5-noon");
   const cat = TOKYO_OUTINGS.find(item => item.id === "tetsuko");
   assert.equal(cat.place, "mukai");
   assert(cat.repeat && cat.stamina > 0 && cat.stamina < 20, "A small rest, less than the park walk");
   assert(!cat.stat && !cat.money);
-  assert.equal(cat.bg, "bg_street");
+  assert.equal(cat.bg, "bg_mukai_backdoor");
   assert.equal(outingDialogueId(value, cat, window), "ch3_outing_tetsuko");
   assert(claimChapterThreeOuting(value, window.id, "tetsuko"));
   const next = nextWindow(value);
