@@ -5,7 +5,6 @@ import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
-import { selectionPortrait } from "./guests.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt } from "./cast.js";
@@ -23,22 +22,16 @@ const art = id => {
   return TALL_WALLS.has(id) ? { ...poster, background: `img/ui/versus/wall-${id}.webp` } : poster;
 };
 // タイトルの裏で選択画面の絵をデコードする。表示時にもその要素を使い、再読込を避ける。
-function preload(src, cls) {
-  const image = el("img." + cls, { src, alt: "" });
+function preload(src, cls, fetchpriority = "auto") {
+  const image = el("img." + cls, { fetchpriority, src, alt: "" });
   image.decode?.().catch(() => {}); // 未完了でも選択はでき、画像は届き次第表示する。
   return image;
 }
 function faceOf(id) {
-  // 四店はこの絵のまま名乗りへつなぐ。中央に現れる博士だけは表情が読める立ち絵。
-  const final = id === FINAL.id;
-  const owner = final ? preload(selectionPortrait(id), "sv-portrait") : castArt(id, ".sv-portrait");
-  if (!final) owner.decode?.().catch(() => {});
-  owner.addEventListener("error", () => {
-    owner.className = final ? "sv-backup" : "sv-portrait";
-    owner.src = final ? art(id).portrait : selectionPortrait(id);
-  }, { once: true });
+  const owner = castArt(id, ".sv-portrait");
+  owner.decode?.().catch(() => {});
   return el("span.sv-face", [
-    preload(art(id).background, "sv-scene"), preload(characterCrest(id), "sv-shop-seal"), owner,
+    preload(art(id).background, "sv-scene", "low"), preload(characterCrest(id), "sv-shop-seal"), owner,
   ]);
 }
 // すぐスタートされた場合も、選択画面から同じ絵を要求できる。タイトルの読込を待たせない。
@@ -213,7 +206,7 @@ function finalCard() {
   return el("button.sv-final", {
     type: "button", dataset: { rival: FINAL.id }, "aria-label": FINAL.name + "に挑む", onclick: () => battle(FINAL),
   }, [
-    faceOf(FINAL.id),
+    cardFor(FINAL).face,
     el("span.sv-final-badge", "FINAL"),
     el("b", FINAL.name),
   ]);
@@ -228,6 +221,7 @@ function choose(withTrailer = false) {
   effectFor("lock");
   timer.start();
   const final = selected.id === FINAL.id;
+  if (final) cardFor(FINAL);
   const grid = el("div.sv-grid", rivals.map(rival => card(rival, select)));
   const count = progress.defeated.length;
   const tally = el("div.sv-tally", [

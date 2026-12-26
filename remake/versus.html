@@ -94,17 +94,18 @@
   <template id="poster-mix">
     <span class="sv-mix-scale"><img src="img/ui/making/bowl_packed_phunnel_airy.webp" alt=""></span>
   </template>
-  <template id="poster-rivals">
+  <!-- template の外で選択用の立ち絵を取得。起動スクリプトやタイトル演出の完了を待たない。 -->
+  <div id="poster-rivals" hidden>
     <span class="sv-sides">
-      <span><img class="sv-cast" style="--x:47;--y:19;--h:30" alt="" src="img/ui/character_intros/graphic/naru.webp"></span>
-      <span><img class="sv-cast" style="--x:52;--y:26.8;--h:35.5" alt="" src="img/ui/character_intros/graphic/ageha.webp"></span>
-      <span><img class="sv-cast" style="--x:49;--y:20.8;--h:30.5" alt="" src="img/ui/character_intros/graphic/adam.webp"></span>
-      <span><img class="sv-cast" style="--x:51.5;--y:31.5;--h:41.5" alt="" src="img/ui/character_intros/graphic/minto-vertical.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="naru" alt="" src="img/sprites/character_variants/new/handdrawn/naru/chr_naru_smile.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="ageha" alt="" src="img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_normal.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="adam" alt="" src="img/sprites/character_variants/new/handdrawn/adam/chr_adam_serious.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="minto" alt="" src="img/sprites/character_variants/new/handdrawn/minto/chr_minto_wink.webp"></span>
     </span>
-  </template>
+  </div>
   <template id="poster-play">
     <span class="sv-scenes">
-      <span><img src="img/ui/versus/ageha-stage.webp" alt=""><i></i><i></i><i></i></span>
+      <span><img src="img/ui/versus/ageha-stage.webp" alt=""><i data-boss="minto"></i><i data-boss="naru"></i><i data-boss="adam"></i></span>
       <span><img src="img/ui/versus/heat.webp" alt=""></span>
       <span><img src="img/ui/versus/mix.webp" alt=""></span>
       <span><img src="img/ui/versus/pour.webp" alt=""></span>
@@ -191,7 +192,8 @@
     const showPoster = name => display.append(document.getElementById("poster-" + name).content);
     if (["shisha", "mix", "rivals", "lounge"].includes(poster)) {
       titleButton.dataset.poster = poster;
-      if (poster === "mix" || poster === "rivals") showPoster(poster);
+      if (poster === "mix") showPoster("mix");
+      if (poster === "rivals") display.append(document.querySelector(".sv-sides"));
       if (poster !== "mix") showPoster("shisha");
       showPoster("rig");
       showPoster("fruit");
@@ -204,6 +206,13 @@
         display.querySelector(".sv-rig").prepend(document.getElementById("poster-coals").content);
       }
       titleButton.querySelector(".sv-catch").textContent = "一台のシーシャで、ライバル店に挑め！";
+    }
+
+    // 画面の切替時に4人分のデコードをまとめて行わない。タイトルの写真にも同じ絵を使う。
+    for (const owner of document.querySelectorAll(".sv-sides img")) {
+      owner.decode?.().catch(() => {});
+      const guest = display.querySelector(`i[data-boss="${owner.dataset.boss}"]`);
+      if (guest) guest.style.setProperty("--face", `url("${owner.src}")`);
     }
 
     // ページの版を確認中でも、画面と会話の設定をすぐ変えられるようにする。
