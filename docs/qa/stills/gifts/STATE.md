@@ -19,3 +19,5 @@
 - Chromiumで本編の会話エンジンを使って縦390×844の該当箇所を再生した。全章の通しプレイは未実施。
 - S041とS045の初回仮当てでは吸い口が会話欄に隠れた。両場面の縦スチルだけ表示時の縮尺を調整し、390×844と320×568で飾りが読めることを確認した。S047も[幅320](comparisons/small-S047.webp)で再確認した。CSSの生成物検査は通過した。
 - S088は[もう一方の分岐](comparisons/other-S088.webp) も確認。S089 [#6235](https://github.com/haseatsu114514-dot/shisha-game/pull/6235) の表示調整との併用でも、[縦390×844](comparisons/visit.webp) と [縦320×568](comparisons/visit320.webp) の両分岐で紙袋を胸に抱えた状態を確認した。
+
+上表の選別IDは [PR #6254](https://github.com/haseatsu114514-dot/shisha-game/pull/6254) に対応する。
