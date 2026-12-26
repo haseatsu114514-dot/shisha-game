@@ -1,14 +1,14 @@
+// 審査員の好み。一台の出来は全員が同じ見方で採点し、人ごとに違うのは吸い感（draw）と味（taste）の好みだけ（VSF48）。
 // 章による傾向は、その大会で実際に座る審査員の組み合わせで決まる。
 export const DRAW_LEVELS = Object.freeze(["軽い", "普通", "重い"]);
-export const TASTING_TIMES = Object.freeze(["提供直後", "調整中", "最終調整後"]);
-// round は準備を 0 とする投票回。好みに合う一台を評価するのは各人一度だけ。
+// taste は四つの味（core/flavor-genres.js）の好き度で、書いていない味は「ふつう」。null は不問。
 export const JUDGE_TASTING = Object.freeze({
-  uezono: { draw: "普通", round: 1 },
-  samechan: { draw: "軽い", round: 3 },
-  dr_charcoal: { draw: null, round: 2 },
-  sensu: { draw: "普通", round: 3 },
-  emil: { draw: "重い", round: 3 },
-  da_silva: { draw: "重い", round: 1 },
+  uezono: { draw: "普通", taste: { fruit: "大好き", fresh: "好き" } },
+  samechan: { draw: "軽い", taste: { deep: "大好き", fresh: "苦手" } },
+  dr_charcoal: { draw: null, taste: null },
+  sensu: { draw: "普通", taste: null },
+  emil: { draw: "重い", taste: { sweet: "大好き", deep: "好き", fresh: "苦手" } },
+  da_silva: { draw: "重い", taste: { fruit: "大好き" } },
 });
 
 export const TOURNAMENT_PANELS = Object.freeze({

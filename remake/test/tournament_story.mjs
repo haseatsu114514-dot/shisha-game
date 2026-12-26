@@ -88,16 +88,17 @@ for (const event of ["opening", "packed", "waiting", "serve", "tasting"]) {
 {
  const T=await import('../js/chapters/ch2-tournament-state.js');
  const legacyJudges=["uezono","dr_charcoal","sensu"];
- const empty=()=>({votes:Object.fromEntries(legacyJudges.map(j=>[j,Object.fromEntries(T.CONTESTANTS.map(c=>[c,0]))])),voted:0});
+ // あげはの調子がいい日（一日の並びの一つ）。調子で並びが変わるだけで、審査員ごとの加点は無い。
+ const empty=()=>({rivalForm:{ageha:8,kumicho:-8,kuraudo:0},votes:Object.fromEntries(legacyJudges.map(j=>[j,Object.fromEntries(T.CONTESTANTS.map(c=>[c,0]))])),voted:0});
  const agehaOf=progress=>legacyJudges.reduce((sum,j)=>sum+(progress.lastVotes[j].points.ageha||0),0);
  const banter=(progress,c={...cs,chapter:2})=>tournamentStoryDialogue(c,'interlude1',()=>0,{progress});
  const agehaText=d=>d.lines.filter(l=>l.speaker==='ageha').map(l=>l.text).join('\n');
- // 多数票: はじめが低い一台では、上園があげはを一番に推す。
+ // 多数票: はじめが低い一台では、あげはが審査員の一番に入る。
  const many=empty(); for(const r of [0,1]) T.castVotes(many,r,40);
  assert(agehaOf(many)>=2); assert.match(agehaText(banter(many)),/一番に入れてくれた/);
- // はじめが全審査員の1位でも、あげはは上園の二番手として票を得る（上園の好み補正で神崎を上回る）。
+ // はじめが全審査員の1位でも、あげはは二番手として票を得る。
  const strong=empty(); for(const r of [0,1]) T.castVotes(strong,r,98);
- assert.equal(agehaOf(strong),1); assert.equal(strong.lastVotes.uezono.second,'ageha');
+ assert(agehaOf(strong)>=1); assert.equal(strong.lastVotes.uezono.first,'hajime'); assert.equal(strong.lastVotes.uezono.second,'ageha');
  assert.match(agehaText(banter(strong)),/二番手/);
  // あげは0票（旧値で投じられた保存など）: 「票、入ってる」と言わない。
  const zero=empty(); for(const r of [0,1]) T.castVotes(zero,r,98);

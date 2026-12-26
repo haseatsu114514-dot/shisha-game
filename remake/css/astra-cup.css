@@ -17,8 +17,7 @@
 .ac-rating .ac-open span {font-size:3.3cqw}
 .ac-quote {position:absolute;bottom:0;left:0;width:100%;min-height:13.9cqh;padding:3.5cqh 5cqw .75cqh;
   background:linear-gradient(0deg,#110e1f 9%,#150d22ed 65%,#0f0a1800);text-shadow:0 2px 5px #10081d}
-.ac-quote h2{font-size:min(5.02cqw,2.8cqh);display:flex;align-items:center;gap:3cqw;letter-spacing:.03em;color:var(--g)}
-.ac-quote h2 small {color:var(--lit);font-size:3.16cqw;border-left:1px solid var(--line);padding-left:3cqw}
+.ac-quote h2{font-size:min(5.02cqw,2.8cqh);letter-spacing:.03em;color:var(--g)}
 .ac-quote p {font-size:min(4.06cqw,2.32cqh);line-height:1.45;margin-top:.46cqh;line-break:strict}
 .ac-jury {background:#110e1f;display:flex;gap:1.52cqw;padding:.6cqh 4.5cqw 1.35cqh}
 .ac-jury .ac-judge {position:relative;flex:1;gap:1.3cqw;min-height:43px;height:min(14.6cqw,7.5cqh);overflow:hidden;border-radius:1.65cqw;
@@ -62,7 +61,7 @@
 .ac-metric{min-height:4.1cqh;font-size:3.7cqw;line-height:1.6}
 .ac-metric i {width:27cqw;height:1.2cqw;border-radius:1cqw;background:linear-gradient(90deg,#fbc67e var(--bar),#ffffff21 var(--bar))}
 .ac-metric b{width:10cqw;text-align:right}
-.ac-metric small{margin-left:auto}
+.ac-metric :is(small,i,b:first-child){margin-left:auto}
 .ac-metric .ac-id img{width:8.8cqw;height:8.8cqw}
 .ac-detail p {padding:1.45cqh 0;font-size:3.56cqw;color:var(--g)}
 .ac-stage .ac-last,.ac-stage .ac-award{
