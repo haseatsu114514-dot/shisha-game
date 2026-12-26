@@ -1165,6 +1165,38 @@ body[data-screen="title"] .vt-autosave { display: none; }
 @keyframes vt-dest-fresh-in { from { opacity: 0; transform: translateY(calc(1.2 * var(--u))); } }
 @keyframes vt-dest-fresh-sheen { 0% { filter: brightness(.54); } 35% { filter: brightness(1.15); } 100% { filter: brightness(.54); } }
 @media (prefers-reduced-motion: reduce) { .vt-dest-fresh, .vt-dest-fresh .vt-dest-photo.ready { animation: none; } }
+/* 章の最後の勝負の場所（博士の研究所）。黒い看板に紋章を紫で光らせ、建物から光の柱を立てる。
+   選ぶと街とほかの看板が紫の闇に沈み、ここだけが光る（沈めるのは見た目だけ。ほかの看板はそのまま押せる）。 */
+.vt-pin.finale { --acc: #a274ff; }
+/* 選んでいない間は、光の柱をほかの看板の後ろに通す（看板の字を隠さない） */
+.vt-map-pins:has(> .vt-pin.finale[aria-current="false"]) { isolation: isolate; }
+.vt-pin.finale[aria-current="false"] { z-index: -1; }
+.vt-pin.finale .vt-pin-sign.logo { border-color: #b999ff; background: #0f0a1c; box-shadow: 0 0 0 calc(0.14 * var(--u)) #1b0e3a, 0 0 calc(1.7 * var(--u)) #8a55ff, 0 calc(0.4 * var(--u)) calc(0.9 * var(--u)) #000b; }
+.vt-pin.finale .vt-pin-sign.logo.dark .vt-pin-art { background: none; }
+.vt-pin.finale::after {
+  content: ""; position: absolute; z-index: -1; left: calc(-4 * var(--u)); bottom: calc(-0.5 * var(--u)); width: calc(8 * var(--u)); height: calc(27 * var(--u)); pointer-events: none;
+  background: linear-gradient(0deg, #d8c4ff 0, #9a68ffb8 16%, #8a55ff66 48%, transparent);
+  clip-path: polygon(36% 100%, 64% 100%, 100% 0, 0 0); mask-image: linear-gradient(90deg, transparent, #000 34% 66%, transparent); opacity: 0.6;
+}
+.vt-pin.finale[aria-current="true"]::after { opacity: 1; }
+.vt-pin.finale[aria-current="true"]::before {
+  width: calc(170 * var(--u)); height: calc(170 * var(--u)); margin: calc(-85 * var(--u)) 0 0 calc(-85 * var(--u)); animation: vt-finale-dusk 0.6s ease-out both;
+  background: radial-gradient(calc(6 * var(--u)) calc(2.2 * var(--u)) at 50% 50%, #fff 0, #a274ffe6 38%, #a274ff66 72%, transparent),
+    radial-gradient(closest-side, #8a55ff30 0, #1d0d42a6 15%, #120829cc 34%, #0c051fd9);
+}
+.vt-map.overview .vt-pin.finale[aria-current="true"]::before { opacity: 0.74; }
+@keyframes vt-finale-dusk { from { opacity: 0; } }
+.vt-map-place[data-finale] b { text-shadow: 0 0 calc(1.4 * var(--u)) #a274ff, 0 1px 3px #0b0812; }
+.vt-map-place[data-finale] .vt-map-objective { padding: calc(0.25 * var(--u)) calc(0.8 * var(--u)); border-radius: calc(0.4 * var(--u)); color: #fff; background: linear-gradient(100deg, #6a35e0, #9c69ff); text-shadow: none; }
+.vt-dest[data-finale] { border-color: #a274ff; background: linear-gradient(100deg, #150b2cf2, #24104af2); box-shadow: 0 0 calc(2 * var(--u)) #8a55ff80, inset 0 0 calc(2.4 * var(--u)) #7a45ff40; }
+.vt-dest[data-finale] .vt-dest-photo { filter: brightness(0.62) saturate(0.7) sepia(0.4) hue-rotate(215deg); }
+.vt-dest[data-finale] .vt-dest-photo.ready { opacity: 0.55; }
+.vt-finale-crest { display: grid; place-items: center; filter: drop-shadow(0 0 calc(0.9 * var(--u)) #8a55ff); }
+.vt-finale-limit { justify-self: end; display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: center; column-gap: 2px; padding-left: calc(1.1 * var(--u)); border-left: 1px solid #b999ff66; color: #e5d8ff; white-space: nowrap; }
+.vt-finale-limit small { font: 700 max(11px, calc(1.2 * var(--u))) / 1.3 var(--gothic); }
+.vt-finale-limit small:first-child { grid-column: 1 / 3; text-align: center; }
+.vt-finale-limit b { font: 900 max(26px, calc(3.2 * var(--u))) / 1 var(--mincho); font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 calc(1.2 * var(--u)) #a274ff; }
+@media (prefers-reduced-motion: reduce) { .vt-pin.finale[aria-current="true"]::before { animation: none; } }
 .vt-avatars { --face-size: calc(4.9 * var(--u)); --face-overlap: calc(-1.05 * var(--u)); position: relative; flex: none; display: inline-flex; align-items: center; isolation: isolate; }
 .vt-ava { flex: none; width: var(--face-size); height: var(--face-size); border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #2a2040; box-shadow: 0 0 0 calc(0.15 * var(--u)) var(--acc), 0 calc(0.3 * var(--u)) calc(0.7 * var(--u)) #000a; }
 .vt-facility-thumb { width: 1em; height: 1em; font-size: var(--face-size); display: grid; place-items: center; filter: drop-shadow(0 1px 2px #100a19b3); }
@@ -3493,6 +3525,12 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   border-color: #9d879e;
   box-shadow: 0 0 48px #c3b0ff38, 0 24px 72px #08050eb3;
 }
+/* 博士の研究所に入る時は、紫の闇から紋章が光って立ち上がる。 */
+.vt-motion > .store-arrival:has([data-store-logo="ch5_lab"]) { background: radial-gradient(circle at 50% 48%, #3a1a86e6, #0a0518f5 70%); }
+.vt-motion > .store-arrival:has([data-store-logo="ch5_lab"]) .store-arrival-aura { background: radial-gradient(closest-side, #c9afffb3 0%, #8a55ff66 42%, transparent 72%); }
+.vt-motion > .store-arrival.mo-portrait .store-arrival-card:has([data-store-logo="ch5_lab"]) {
+  background: #0f0a1c; border-color: #b999ff; box-shadow: 0 0 70px #8a55ffcc, inset 0 0 60px #7a45ff55, 0 24px 72px #08050eb3;
+}
 .vt-motion > .store-arrival .store-logo { transform: scale(1.55); }
 .vt-motion > .store-arrival .store-logo.missing { font-size: 26px; }
 .vt-motion > .store-arrival .store-logo.missing.on-dark { color: #fffdf7; }
@@ -3626,6 +3664,9 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   font: 700 max(13px, calc(1.4 * var(--u))) / 1.2 var(--gothic); cursor: pointer;
 }
 .vt-dest > .vt-rules-btn[hidden] { display: none; }
+/* 「一服に誘う」と並ぶ日は、料金の無い店なので上の段へ。一つだけなら右の真ん中。 */
+.vt-dest > .vt-side-btn { grid-row: 1 / 3; }
+.vt-dest:has(> .vt-rules-btn:not(.vt-side-btn, [hidden])) > .vt-side-btn { grid-row: 1; }
 
 /* NEW や本編の用事が付いても、店名・業種・操作は一列のまま。 */
 .vt-map-place:has(.vt-map-action-row) { container-type: inline-size; flex-wrap: wrap; gap: 3px .5em; }
@@ -3838,6 +3879,15 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
 .vt-duel[data-art="square"] .vt-duel-face { left: 69%; }
 .vt-duel:is([data-rival="ageha"], [data-rival="ayatori"]) .vt-duel-face { left: 71%; width: min(34cqw, 17.5cqh); }
 .vt-duel-face img { position: absolute; max-width: none; height: auto; }
+/* 第5章の最後の相手: 顔の代わりに紋章を大きく光らせる。 */
+.vt-duel-crest { position: absolute; left: 50%; top: 13cqw; width: min(84cqw, 46cqh); translate: -50% 0; filter: drop-shadow(0 0 2.4cqw #8a55ff) drop-shadow(0 0 9cqw #7a45ff); }
+.vt-duel[data-art="crest"] .vt-duel-motif { height: 100%; opacity: .6; background-position: 50% 0; }
+.vt-duel[data-art="crest"] .vt-duel-type { opacity: .3; }
+.vt-duel[data-art="crest"] .vt-duel-store { color: #cdb6ff; }
+.vt-duel[data-art="crest"] strong { color: #cdb6ff; }
+.vt-shell[data-card="duel"]:has(.vt-duel[data-art="crest"]) .vt-choices .vt-choice.primary:not([aria-disabled]) {
+  text-shadow: 1px 1px #2a1166; background: linear-gradient(115deg,#3b1596,#7a45ff 82%,#d9c8ff 82% 84%,#4c20b8 84%);
+}
 .vt-duel-mode {
   position: absolute; left: 0; top: max(6cqw, env(safe-area-inset-top, 0px));
   padding: .48em 1.6em .48em 1.25em; letter-spacing: .14em; color: #ffefce; border-left: 1.7cqw solid var(--tint);

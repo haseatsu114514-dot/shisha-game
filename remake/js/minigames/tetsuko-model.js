@@ -113,7 +113,7 @@ export const PROPS = Object.freeze([
   { id: "ball", name: "ボール", slots: ["floor"], stage: 0, from: "店の奥で転がっていた" },
   { id: "cushion", name: "座布団", slots: ["bench", "bed"], stage: 1, from: "ムカイさんに借りた" },
   { id: "scratcher", name: "爪とぎ", slots: ["floor"], stage: 2, from: "店の奥で見つけた" },
-  { id: "tunnel", name: "小さなトンネル", slots: ["floor"], stage: 2, met: "mashiro", from: "ましろちゃんが持ってきた" },
+  { id: "tunnel", name: "小さなトンネル", slots: ["floor"], stage: 2, met: "mashiro", from: "ましろが持ってきた" },
   { id: "bed", name: "猫ベッド", slots: ["bed"], stage: 3, from: "ムカイさんが買ってきた" },
   { id: "cage", name: "ケージ", slots: ["bed"], stage: 3, from: "扉は開けたまま。出入りはてつこの気分次第" },
 ].map(prop => Object.freeze({ ...prop, slots: Object.freeze(prop.slots) })));
@@ -245,8 +245,9 @@ export function tetsukoPlayedToday(value) {
 // 最初は店の帰りに紹介される。次の日からは、店で働かない日にもそのまま裏口へ。
 export function tetsukoDropIn(value) {
   if (!tetsukoVisits(value) || tetsukoPlayedToday(value)) return null;
-  const label = hasWaitingGuest(value) ? "てつことお客さんに会う" : "裏口のてつこに会う";
-  return { label: label + "（時間は進まない）", value: "tetsuko", test: "tokyo-mukai-tetsuko" };
+  const guest = hasWaitingGuest(value);
+  return { label: `${guest ? "てつことお客さんに会う" : "裏口のてつこに会う"}（時間は進まない）`, mapLabel: guest ? "てつことお客さん" : "てつこに会う",
+    value: "tetsuko", test: "tokyo-mukai-tetsuko" };
 }
 
 // 「てつこといっしょ」のタイトルでは初回も含めてその日の庭を再現するだけ。来客の記録や食数の変更はこの一時セッションに閉じる。
@@ -764,7 +765,7 @@ const AUTO = [
   { id: "tunnel", when: s => has(s, "tunnel"), weight: { playful: 1.4 },
     react: s => ({ text: "トンネルから、しっぽだけが出ている。", spot: "floor", pose: "tunnel", inside: "tunnel", pop: "ごそごそ" }) },
   { id: "mashiro", when: s => s.metMashiro && s.stage >= 1 && !s.mashiroPassed, weight: { calm: 0.6, sleepy: 0.6, playful: 0.6, clingy: 0.6 },
-    react: s => { s.mashiroPassed = true; return { text: "戸の向こうを、ましろちゃんが通った。てつこの耳が、すぐそっちを向く。", face: "surprise", flip: true, art: "lookback", pop: "！" }; } },
+    react: s => { s.mashiroPassed = true; return { text: "戸の向こうを、ましろが通った。てつこの耳が、すぐそっちを向く。", face: "surprise", flip: true, art: "lookback", pop: "！" }; } },
 ];
 export const AUTO_IDS = Object.freeze(AUTO.map(item => item.id));
 

@@ -676,7 +676,7 @@ await suite("ch3-tokyo-daily", async check => {
     await go(page, "ch3_tokyo_mukai");
     const first = page.locator(dt("tokyo-mukai-0"));
     await first.waitFor({ timeout: 30000 });
-    assert.match(await first.textContent(), /ましろちゃんと過ごす（恋人）/, "The lover option leads the mukai choices");
+    assert.match(await first.textContent(), /ましろと過ごす（恋人）/, "The lover option leads the mukai choices");
     await first.click();
     // mukai で行動を使った帰りは、裏口のてつこに会うかを聞かれる（ほかの mukai の行動と同じ）。
     await page.locator(dt("tokyo-tetsuko-no")).waitFor({ timeout: 60000 });

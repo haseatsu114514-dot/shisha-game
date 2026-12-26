@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340">
+  <title>博士の研究所・SHISHA-9000の紋章（地図の看板）</title>
+  <defs>
+    <radialGradient id="g"><stop stop-color="#8a55ff" stop-opacity=".85"/><stop offset=".55" stop-color="#5a2bd0" stop-opacity=".38"/><stop offset="1" stop-color="#2a1468" stop-opacity="0"/></radialGradient>
+    <g id="p"><path fill-rule="evenodd" d="M200 189L119 64L72 24L111 146L83 125L100 181L189 224L200 218L200 212L190 218L105 177L94 142L124 160L85 44L118 74L200 199ZM185 185L134 123L144 163L161 177L159 168L179 194L193 203Z"/><path d="M92 83L67 62L95 126L77 76L98 101ZM130 146L116 126L125 147L132 152Z"/><path d="M126 95L104 65L134 117L147 124ZM179 166L152 124L162 152L164 148ZM124 55L130 71L149 91L143 77Z"/><path d="M114 194L116 213L123 217L120 201L177 229L172 248L160 248L127 220L147 244L177 253L185 229Z"/><path d="M87 234L99 224L103 240L120 258L118 237L137 259L156 261L167 272L173 267L183 294L200 305V314L178 303L165 278L136 263L157 286L129 268L95 249L98 233Z"/><path d="M197 262L173 259L170 255L186 258L197 234L188 232L200 226L200 252ZM200 285L184 281L179 266L200 275Z"/><path d="M191 101Q164 107 157 118Q165 111 191 107ZM191 115Q174 116 165 132L171 136L187 122L189 128Z"/><g fill="none" stroke="#fff"><circle cx="71" cy="198" r="31" stroke-width="7"/><circle cx="71" cy="198" r="12" stroke="#a274ff" stroke-width="10"/><path stroke-width="6" d="M41 220L17 276L39 265L52 235M46 180L25 147V119L58 160"/></g></g>
+    <g id="w" fill="none" stroke="#9b74ff" stroke-width="6"><path d="M0 145H46L74 173M0 213H62M0 279H40L70 249"/><circle cx="80" cy="179" r="8"/><circle cx="72" cy="213" r="8"/><circle cx="76" cy="243" r="8"/></g>
+  </defs>
+  <ellipse cx="270" cy="184" rx="250" ry="176" fill="url(#g)"/>
+  <use href="#w"/><use href="#w" transform="translate(540) scale(-1 1)"/>
+  <g transform="translate(70 -11)" fill="#fff"><use href="#p"/><use href="#p" transform="translate(400) scale(-1 1)"/><path d="M200 37L214 60L200 131L186 60ZM200 49L192 62L200 100L208 62Z" fill-rule="evenodd"/><path d="M188 134L200 151L212 134L200 171ZM180 315L200 326L220 315L215 330L200 337L185 330Z"/><path d="M182 208L124 180L134 196L174 216Z" fill="#6ff2ff"/><path d="M218 208L276 180L266 196L226 216Z" fill="#6ff2ff"/></g>
+</svg>

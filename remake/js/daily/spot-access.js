@@ -34,7 +34,8 @@ export function spotAvailability(s, { guide = null, visitBlock = null } = {}) {
   if (invitationRevisitBlocked(s)) {
     return { ok: false, why: "今日はもう行った", tag: "今日はもう行った" };
   }
-  if (!["shop", "rest", "tonari", "trpg", "axe"].includes(s.kind) && visitedToday(s.id)) return { ok: false, why: "今日はもう行った", tag: "今日はもう行った" };
+  // 博士の研究所（ch5_lab）は、紹介を読んだ日でも、もう一度行って挑める
+  if (!["shop", "rest", "tonari", "trpg", "axe", "ch5_lab"].includes(s.kind) && visitedToday(s.id)) return { ok: false, why: "今日はもう行った", tag: "今日はもう行った" };
   if (s.cost && !freeGuide(s, guide) && spendableMoney(state) < s.cost) return { ok: false, why: `お金が足りない（${yen(s.cost)}${returnFareReserve(state) ? "。柚ヶ谷では帰りの200円も残す" : ""}）`, tag: "お金が足りない" };
   return { ok: true };
 }
