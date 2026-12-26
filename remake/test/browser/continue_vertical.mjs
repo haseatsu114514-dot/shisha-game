@@ -117,7 +117,9 @@ try {
   const cue = await go.getAttribute("data-cue");
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.clock.runFor(150);
-  assert.equal(await page.locator("html[data-vt-continue]").count(), 0);
+  assert.equal(await page.locator("html[data-vt-continue]").count(), 1);
+  assert(await page.locator('html[data-rotate-guard="true"] #rotate-hint').isVisible());
+  assert.equal(await go.getAttribute("data-paused"), "true");
   assert.equal(await go.getAttribute("data-cue"), cue);
   await page.setViewportSize(tall);
   await page.clock.runFor(550); // 縦の外枠が回転案内を閉じて、時計が再開してから進める。

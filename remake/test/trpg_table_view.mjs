@@ -551,6 +551,7 @@ test('seat rail measurement waits for preview resize outputs', async () => {
   const stageFit = new vm.SourceTextModule(await readFile(new URL('../js/core/stage-fit.js', import.meta.url), 'utf8'), { context: port });
   const portraitMode = new vm.SourceTextModule(await readFile(new URL('../js/core/portrait-mode.js', import.meta.url), 'utf8'), { context: port });
   const stub = (name, fn = () => {}) => new vm.SyntheticModule([name], function () { this.setExport(name, fn); }, { context: port });
+  let guardInstalls = 0;
   const imports = {
     './trial-redirect.js': new vm.SyntheticModule([], () => {}, { context: port }),
     './collection.js': stub('mountTrpgCollection', () => ({ loaded: true })),
@@ -558,10 +559,12 @@ test('seat rail measurement waits for preview resize outputs', async () => {
     '../core/stage-fit.js': stageFit,
     './portrait-mode.js': portraitMode,
     '../core/side-area.js': stub('initSideArea'),
+    '../core/rotate-guard.js': stub('installRotateGuard', () => { guardInstalls++; }),
     './portrait-layout.js': stub('mountPortraitTable'),
   };
   await preview.link(specifier => imports[specifier]);
   await preview.evaluate();
+  assert.equal(guardInstalls, 1, 'the preview installs the portrait guard on startup');
   const { settledPreview } = await import('./browser/trpg_layout.mjs');
   let readiness;
   await settledPreview({ waitForFunction: async predicate => { readiness = predicate; } });

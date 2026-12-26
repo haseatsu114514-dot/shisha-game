@@ -28,8 +28,11 @@ await suite("ch1-preview",async check=>{
       await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_save"))?.phase === "cleared");
       await page.waitForSelector("html[data-vt-clear]");
       await page.setViewportSize({ width: 844, height: 390 });
-      await page.waitForSelector("html[data-vt-clear]", { state: "detached" });
+      await page.locator('html[data-rotate-guard="true"] #rotate-hint').waitFor();
+      assert.equal(await page.locator("html[data-vt-clear]").count(), 1);
+      assert.equal(await page.evaluate(() => __remake.state.phase), "cleared");
       await page.setViewportSize({ width, height });
+      await page.locator("#rotate-hint").waitFor({ state: "hidden" });
       await page.waitForSelector("html[data-vt-clear]");
       await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });
       await page.locator('[data-test="end-chapter2"]').tap();
