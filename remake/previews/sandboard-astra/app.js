@@ -2,7 +2,7 @@ import { finishLine } from "./chatter.js";
 import { createSplits } from "./splits.js";
 import { SANDBOARD_RULES_VERSION } from "../../js/minigames/desert-ride-model.js";
 import { config } from "../../js/core/state.js";
-import { canJumpBig, canRecover, COURSE_PACKS, press, boost, createGame, rivalAt, rivalRun, summary, practiceCourse, buildCourse, step, desertDisplayBests } from "./race.js";
+import { canJumpBig, canRecover, COURSE_PACKS, press, boost, createGame, rivalAt, rivalRun, summary, practiceCourse, buildCourse, step, desertDisplayBests, isCloseFinish } from "./race.js";
 import { createWorld, prepareDunes } from "./world.js";
 import { createHud } from "./hud.js";
 import { prepare } from "./art.js";
@@ -136,7 +136,7 @@ function finish() {
     if (embedded) send("sandboard-practice");
     return;
   }
-  reply = finishLine(result, splits.finish, reply);
+  reply = finishLine(result, splits.finish, reply, hud.firstLead);
   if (embedded) {
     result.rulesVersion = SANDBOARD_RULES_VERSION;
     send("sandboard-result", { result, run: ++runId });
@@ -156,11 +156,15 @@ function end() {
   show("results", results(result, record, unlocked, !!params.get("course"), g.stats, state, note, splits.finish, reply));
 }
 function render() {
-  const rival = g.rival && rivalAt(g.rival,g.rivalClock+coast);
+  // 接戦ではゴールの瞬間を切り取る。通常の流し撮りでも後続が勝者を抜くことはない。
+  let rivalTime = g.rivalClock + coast;
+  if (isCloseFinish(g.race)) rivalTime = g.rivalClock;
+  else if (g.race?.won) rivalTime = Math.min(rivalTime,g.rival.finishTime);
+  const rival = g.rival && rivalAt(g.rival,rivalTime);
   const message = countdown > 0 ? String(Math.ceil(countdown/beat)) : g.finished ? "GOAL!" :
     g.t < .55 && g.rival ? "GO!" : "";
   world.draw(g,rival,state.reduced,coast);
-  hud.render(g,rival,message,splits.current(g.t));
+  hud.render(g,rival,message,splits.current(g.t),state.reduced);
 }
 function tick(now) {
   const elapsed = Math.max(0, Math.min(.1,(now-last)/1000));
