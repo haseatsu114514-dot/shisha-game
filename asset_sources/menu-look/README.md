@@ -8,6 +8,6 @@
   - `menu_bg_01` → `remake/img/ui/vertical/menu-bg.webp`（MENU の地・720×1080）
   - `menu_frame_02` → `remake/img/ui/vertical/menu-frame.webp`（MENU と一覧の額縁・512 角。CSS の `border-image` で9分割して伸ばす）
   - `awards_bg_01` → `remake/img/ui/awards/showcase-bg.webp`（一覧の地・720×1080）
-- `shoot.mjs before|after` — 縦画面（390×844。`H=664` で背の低い縦）で MENU の各札と一覧を撮る。`before/`・`after/`・`after_short/` が撮った写真。プレビューは `python3 remake/tools/serve_preview.py --port 8123 --test-source-stage`。
+- `shoot.mjs before|after` — 縦画面（390×844。`H=664` で背の低い縦）で MENU の各札と一覧を撮る。`before/`・`after/`・`after_short/` に出力する。[変更当時の撮影結果](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/menu-look)は整理前の版を参照。プレビューは `python3 remake/tools/serve_preview.py --port 8123 --test-source-stage`。
 
 見た目の規則は `remake/css/look-vertical.css`（`.vt-shell[data-sheet="menu"] .vt-sheet-host`）と `remake/css/awards.css`（`.gal-awards-menu`）。

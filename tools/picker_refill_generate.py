@@ -10,7 +10,7 @@ asset_sources/picker-refill-20261030/PROMPTS.md の各ブロックを読み、
 - 添付指定のうちリポジトリに実在する画像と、refs/<対象ID>/ の参照画像を
   参照画像として images/edits に渡す。参照画像が無いときは generations。
 - 出力: asset_sources/picker-refill-20261030/out/<対象ID>/refill1030-<対象ID>-NN.png
-- 既にある出力は飛ばす（途中で止まっても続きから）。
+- 出力済みの画像は整理した候補も含めて飛ばす。削除済みの候補を作り直すには --only と --regenerate-missing を併用する。
 
 使い方:
   python3 tools/picker_refill_generate.py --dry-run            # キー不要。組み立てと添付の確認だけ
@@ -160,6 +160,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true", help="キーとモデルの疎通だけ確認（モデル一覧を1回取得）")
     ap.add_argument("--only", nargs="*", help="対象IDを限定")
+    ap.add_argument("--regenerate-missing", action="store_true", help="--only で指定した対象のうち生成記録だけが残る画像も作り直す")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     # high はクラウド環境のプロキシ経由だと 502 になる（約30秒で切れる）ため medium を既定にする
     ap.add_argument("--quality", default="medium")
@@ -167,6 +168,8 @@ def main() -> int:
     ap.add_argument("--set", default="20261030", help="asset_sources/picker-refill-<set>/ のプロンプト・参照・出力を使う")
     ap.add_argument("--fetch-lfs", action="store_true", help="添付に必要なLFS画像の実体だけを git lfs pull で取得する")
     args = ap.parse_args()
+    if args.regenerate_missing and not args.only:
+        ap.error("--regenerate-missing には --only で対象IDを指定してください")
     global BASE, PROMPTS, OUT, REFS
     BASE = ROOT / "asset_sources" / f"picker-refill-{args.set}"
     PROMPTS, OUT, REFS = BASE / "PROMPTS.md", BASE / "out", BASE / "refs"
@@ -210,6 +213,10 @@ def main() -> int:
 
     log = OUT / "generation-log.jsonl"
     OUT.mkdir(parents=True, exist_ok=True)
+    recorded = set()
+    if log.exists() and not args.regenerate_missing:
+        with log.open(encoding="utf-8") as records:
+            recorded = {json.loads(line)["file"] for line in records if line.strip()}
     ok = skip = fail = 0
     for b in blocks:
         refs = attachments(b)
@@ -217,7 +224,7 @@ def main() -> int:
         tdir.mkdir(parents=True, exist_ok=True)
         for v in b["variations"][: args.per_target]:
             dest = tdir / v["file"]
-            if dest.exists():
+            if dest.exists() or dest.relative_to(ROOT).as_posix() in recorded:
                 skip += 1
                 continue
             prompt = b["header"] + "\n\n" + v["text"]

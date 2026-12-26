@@ -11,7 +11,7 @@
 | みんと | smile | 正面化したv1は不採用。元の傾き・表情へバイト一致で復元 |
 | あげは | normal / serious / smile / surprise | 顎の黒白二重縁を弱め、肌と首を連続して描画。髪・衣装・チョーカーと各表情のポーズを維持 |
 
-[以前の5枚の顔比較](adopted-face-comparison.webp)は履歴。みんと笑顔のAFTERは不採用で、現在はBEFOREの元画像へ復元済み。各 `*-face-compare.webp` は左が元画像、右が候補。白・灰・暗背景、150%・100%・50%を並べた。`*-full-compare.webp` は全身の同寸比較。
+[以前の5枚の顔比較](adopted-face-comparison.webp)は履歴。みんと笑顔のAFTERは不採用で、現在はBEFOREの元画像へ復元済み。各 `*-face-compare.webp` は左が元画像、右が候補。白・灰・暗背景、150%・100%・50%を並べた。`*-full-compare.webp` は全身の同寸比較。当時の個別の比較画像は[整理前の版](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/portraits/face-corrections-followup)を参照。
 
 標準image_genによる全身の再描画なので、顔の丸み・描線の滑らかさ・細かな衣装描写には元絵との差がある。先行修正と同じ画風を目指し、表情の意味や衣装デザインは維持した。細い帯での顔合成や輪郭線の一括除去は使用していない。
 

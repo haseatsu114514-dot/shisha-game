@@ -4,12 +4,12 @@
 
 | 動画 | 場面（本編で出るところ） | 動き | 長さ |
 |---|---|---|---|
-| [1_cheki.mp4](1_cheki.mp4) | PEPPERMINT 初来店でチェキを撮る（`ch1_minto_first` の `cheki_taken`） | ファインダーの四隅がみんとに寄り、シャッターの羽根が閉じてフラッシュ。下からフィルムが出てきて、白っぽいところから色が出て現像される。現像し終えた写真がそのまま会話のCGになる | 約3.3秒 |
+| [1_cheki.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/scene-motions-20261010/1_cheki.mp4) | PEPPERMINT 初来店でチェキを撮る（`ch1_minto_first` の `cheki_taken`） | ファインダーの四隅がみんとに寄り、シャッターの羽根が閉じてフラッシュ。下からフィルムが出てきて、白っぽいところから色が出て現像される。現像し終えた写真がそのまま会話のCGになる | 約3.3秒 |
 | [2_tarot.mp4](2_tarot.mp4) | 路上占いの結果（`remake_fortune_result`「カードを三枚、布の上に滑らせる」の直後） | 3枚の札が並び、真ん中の1枚が浮いてくるっと裏返る。占った相手の顔と名前の「縁」の札が光とともに出る | 約3.3秒 |
-| [3_gift.mp4](3_gift.mp4) | 締めくくりの会話のあと、専用ハガルを受け取る前（`bonds.playFinale`） | 贈り主の色のリボンの箱が落ちてきて弾み、リボンがほどけ、ふたが跳ねて光の中からハガルが出る。贈り主と品名を表示 | 約4.1秒 |
-| [4_shift_close.mp4](4_shift_close.mp4) | バイトのシフト終了の前（`tonari.js` の `baitoShift`） | 吊り札の OPEN と時計が出て、時計が早回り。札が CLOSED に裏返る | 約2.9秒 |
-| [5_shark.mp4](5_shark.mp4) | サメちゃんとの夜道の出会い（`samechan.js` の `playSamechanEncounter`） | 水が満ちて画面が水中になり、泡の中をサメが横切る。水が引くと SHISHARK の店先 | 約2.4秒 |
-| [6_sketch.mp4](6_sketch.mp4) | DAY12夜「閉店間際のtonari」のつむぎのスケッチ（`ch1.js` の `sketchScene`） | 方眼の紙に鉛筆が走り、店の絵が線画で描かれていく。紙と線が透けて色の付いた店になり、会話へ | 約3.1秒 |
+| [3_gift.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/scene-motions-20261010/3_gift.mp4) | 締めくくりの会話のあと、専用ハガルを受け取る前（`bonds.playFinale`） | 贈り主の色のリボンの箱が落ちてきて弾み、リボンがほどけ、ふたが跳ねて光の中からハガルが出る。贈り主と品名を表示 | 約4.1秒 |
+| [4_shift_close.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/scene-motions-20261010/4_shift_close.mp4) | バイトのシフト終了の前（`tonari.js` の `baitoShift`） | 吊り札の OPEN と時計が出て、時計が早回り。札が CLOSED に裏返る | 約2.9秒 |
+| [5_shark.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/scene-motions-20261010/5_shark.mp4) | サメちゃんとの夜道の出会い（`samechan.js` の `playSamechanEncounter`） | 水が満ちて画面が水中になり、泡の中をサメが横切る。水が引くと SHISHARK の店先 | 約2.4秒 |
+| [6_sketch.mp4](https://github.com/haseatsu114514-dot/shisha-game/blob/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/scene-motions-20261010/6_sketch.mp4) | DAY12夜「閉店間際のtonari」のつむぎのスケッチ（`ch1.js` の `sketchScene`） | 方眼の紙に鉛筆が走り、店の絵が線画で描かれていく。紙と線が透けて色の付いた店になり、会話へ | 約3.1秒 |
 
 長さには背景の読み込み待ちを含む。どれも一度きり、または章に数回の場面。
 

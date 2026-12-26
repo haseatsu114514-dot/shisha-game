@@ -1,5 +1,7 @@
 # 第2〜5章 新規スチル26枚（#3952 選定）の制作手順
 
+> 26場面の原画と判定理由はすべて残した。選定時の `compare.png` と当時のPC・タッチ画面の確認画像は[整理前の版](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/stills-ch2-ch5-3952)を参照。
+
 [#3952](https://github.com/haseatsu114514-dot/shisha-game/issues/3952) の80案から、登場頻度を調整して選んだ26枚の生成用資料。**生成プロンプトの全文は [prompts.md](prompts.md)**。組み込み（どの台詞で出して消すか・ギャラリー・検証）は [#3957](https://github.com/haseatsu114514-dot/shisha-game/issues/3957) に記録してある。
 
 ## 運用：1シーン3案から採用する
