@@ -4878,6 +4878,26 @@ html[data-density="phone"] #stage .trpg-root .trpg-roll-show .trpg-rs-ring { box
   32% { opacity: 1; transform: rotate(20deg) scale(1); }
   100% { opacity: 0; transform: rotate(40deg) scale(.1); }
 }
+
+/* 振り直し前の20通り。出目の上に内訳、選択肢のすぐ横に消費枚数を置く。 */
+#stage .trpg-root .trpg-rs-distribution {
+  position: absolute; top: 240px; left: 22px; right: 22px;
+  display: flex; justify-content: space-around; padding-bottom: 10px;
+  font-size: 29px; line-height: 1.35; font-weight: 800; text-shadow: 0 2px 4px #000;
+  color: #ffd983;
+}
+#stage .trpg-root .trpg-rs-distribution .mixed { color: #86ffcf; }
+#stage .trpg-root .trpg-rs-distribution .trouble { color: #ffb19e; }
+#stage .trpg-root .trpg-rs-distribution::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 8px; border-radius: 5px;
+  background: linear-gradient(to right, #ffd983 var(--success), #73ebbc var(--success) var(--pass), #fa977f var(--pass));
+  box-shadow: 0 0 0 2px #031a16;
+}
+#stage .trpg-root .trpg-rs-cost { display: flex; align-items: center; justify-content: center; gap: 24px; }
+#stage .trpg-root .trpg-rs-cost > span {
+  padding: 3px 16px; border: 2px solid #dfb574; border-radius: 24px;
+  color: #ffe5a5; background: #112322; font-size: 29px; font-weight: 700;
+}
 /* @import: trpg-sheets.css */
 /* 役作りとキャラクターシート。幅 640 の縦の卓で、下の決定・戻る操作を固定する。 */
 #stage .trpg-root.trpg-cinematic .trpg-modal:is(.trpg-builder-stage, .trpg-sheet-stage) {

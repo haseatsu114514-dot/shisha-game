@@ -1,5 +1,5 @@
 {
-  "_comment": "短編TRPG共通の卓のざわめき。判定直後の出目の出来事（クリティカル＝20の目・ファンブル＝1の目で思わぬ出来事・ゾロ目・あと1／あと2）、成功のごほうびの一言（reward_question／reward_hint／reward_finale）、盛り上がりが「沸いてきた」「最高潮」に届いた時に流す。話者はGMと必須参加のはじめだけ。物語・関係・報酬は進めない。",
+  "_comment": "短編TRPG共通の卓のざわめき。判定直後の出目の出来事（クリティカル＝20の目・ファンブル＝1の目で思わぬ出来事・ゾロ目・あと1／あと2、専用演出がない振り直し）、成功のごほうびの一言（reward_question／reward_hint／reward_finale）、盛り上がりが「沸いてきた」「最高潮」に届いた時に流す。話者はGMと必須参加のはじめだけ。物語・関係・報酬は進めない。",
   "dialogues": [
     {
       "dialogue_id": "trpg_talk_hiyori_critical",
@@ -1368,6 +1368,237 @@
           "speaker": "sai",
           "face": "normal",
           "text": "成功です。結末に「会心のクライマックス」の印をつけておきます"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_hiyori_reroll_success",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "やった、届いた！ ……あ、私までガッツポーズしちゃった"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_hiyori_reroll_mixed",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "ひと手間だね。じゃあ、ここからは一緒に考えよっか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_hiyori_reroll_trouble",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／卓の会話",
+          "face": "surprise",
+          "text": "あっ。……今の、私が息止めても意味なかったね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_samechan_reroll_success",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "よっしゃあ！ ほれ、わしの手にもパチンと一発じゃ！"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_samechan_reroll_mixed",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "ひと手間か。腕まくりのしどころじゃな！"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_samechan_reroll_trouble",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／卓の会話",
+          "face": "surprise",
+          "text": "おぬし、今サイコロに何を吹き込んだんじゃ！？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_adam_reroll_success",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "見事だ。二度目の幕が上がるまで、拍手を取っておいてよかった"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_adam_reroll_mixed",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "ひと手間、か。ここは君のアドリブに期待しよう"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_adam_reroll_trouble",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／卓の会話",
+          "face": "surprise",
+          "text": "おや。台本を一枚、破っておこうか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_tsumugi_reroll_success",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……やった。今のところ、挿絵にしたいです"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_tsumugi_reroll_mixed",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "あと、ひと手間……。どんなふうに、描き足しましょうか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_tsumugi_reroll_trouble",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "surprise",
+          "text": "あ……。今、ちょっと怖い続きが浮かんじゃいました"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_kuraudo_reroll_success",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……決めたな。今の一拍、ためた甲斐があった"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_kuraudo_reroll_mixed",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "ひと手間か。……一拍置こう。急がなくていい"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_kuraudo_reroll_trouble",
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "GM／卓の会話",
+          "face": "surprise",
+          "text": "……今の音で、曲の雰囲気ががらっと変わったな"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_sumi_reroll_success",
+      "lines": [
+        {
+          "speaker": "sumi",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "よし、通った。……握ったままだぞ、左手"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_sumi_reroll_mixed",
+      "lines": [
+        {
+          "speaker": "sumi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "ひと手間だな。さて、どこから手をつける？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_sumi_reroll_trouble",
+      "lines": [
+        {
+          "speaker": "sumi",
+          "role": "GM／卓の会話",
+          "face": "surprise",
+          "text": "……そっちに転ぶか。ちょっと待て、笑いが収まらん"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_sai_reroll_success",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "成功です。今の一投、卓のみんなが身を乗り出していましたよ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_sai_reroll_mixed",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "ひと手間ですね。さて、どなたの知恵を借りましょうか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_talk_sai_reroll_trouble",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……面白い。ここで、このページを開くことになるとは"
         }
       ]
     }
