@@ -28,7 +28,7 @@ import { createMapTutorial } from "./map-tutorial.js";
 import { playPreview } from "./map-play-preview.js";
 import { awardTutorial } from "./award-tutorial.js";
 import { stationRumorLabel } from "../../daily/station-rumors.js";
-import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
+import { BATTLE_SHOPS, battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
 import { modal, toast } from "../../core/ui.js";
 
 const ACC = "#c3b0ff";
@@ -655,7 +655,8 @@ export function createMapScene(frame) {
     battleButton.disabled = !entry.enabled;
     battleButton.dataset.rival = entry.charId;
     battleNew.hidden = !(entry.fresh && entry.enabled);
-    battleSub.textContent = entry.enabled ? "勝負" : entry.reason;
+    const guest = BATTLE_SHOPS[pin.id] && entry.charId !== BATTLE_SHOPS[pin.id];
+    battleSub.textContent = entry.enabled ? (guest ? "来客" : "勝負") : entry.reason;
     battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}と勝負` : `VS　勝負（${entry.reason}）`);
   }
 

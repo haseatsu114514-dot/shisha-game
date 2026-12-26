@@ -1302,7 +1302,7 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
           }, 1000);
           if (b.zone && !reel.learned?.zone && !await waitForReel(owner, 3000)) return;
         }
-        if (b.zone) await learnOnce("zone", "ココタンタイムは当たりやすいよ！", reel, host);
+        if (b.zone) await learnOnce("zone", `ココタンタイム！次の${JUG_REN.games}回転は当たりやすいよ！`, reel, host);
       }
     } catch (e) {
       console.warn("[reel] bonus finish", e);
@@ -1751,7 +1751,7 @@ function noteDigits(count) {
 
 const periodDate = since => since ? `第${since.chapter}章 DAY${displayDay(since)}から` : "";
 
-function noteRecords(summary) {
+function noteRecords(summary, zoneLeft) {
   const { current, past } = summary.periodStats;
   const controls = el("div.rn-controls", { onclick: e => e.stopPropagation() });
   const records = el("div.rn-records");
@@ -1787,14 +1787,14 @@ function noteRecords(summary) {
         : periodDate(summary.settingSince) || "最初の回転から";
     }
     const data = scope === "total" ? summary : counterSummary(stats || {});
-    records.replaceChildren(noteCounter(data, previous));
+    records.replaceChildren(noteCounter(data, previous, scope === "current" ? zoneLeft : 0));
   };
   controls.append(tabs, period);
   render();
   return el("div", [controls, records]);
 }
 
-function noteCounter(s, previous) {
+function noteCounter(s, previous, zoneLeft) {
   // 棒の高さは当たるまでの回転数。新しい順の履歴と同じ並びで、未記録は補わない。
   const peak = Math.max(CEILING.mainRun + 1, ...s.history.map(h => h.games));
   const chart = s.history.length ? el("div.rn-chart", { "aria-hidden": "true" }, s.history.map(h =>
@@ -1814,6 +1814,7 @@ function noteCounter(s, previous) {
     : el("p.rn-empty", { text: s.partial ? "保存された履歴はありません" : previous ? "この期間は当たりなし" : "まだ当たりはないよ。光るのを待とう！" });
   return el("div.rn-cols", [
     el("section.rn-counter", [
+      zoneLeft > 0 ? el("p.rn-caption", { text: `ココタンタイム中！ あと${zoneLeft}回転は当たりやすいよ。` }) : null,
       el("div.rn-scores", s.rows.slice(0, 3).map(([label, count, rate]) =>
         el("div", [el("b", { text: label }), noteDigits(count), el("span", { text: rate })]))),
       el("div.rn-games", [["総回転", s.spins], [previous ? "最終ハマり" : "現在のハマり", s.current], ["最大ハマり", s.maxGap]].map(([label, count]) =>
@@ -1902,7 +1903,7 @@ export function openNote() {
         if (!read || state !== owner || layers.modal.childElementCount) return close();
         mount(review);
       } });
-    const pages = [noteRecords(summary), el("div.rn-guide", [review, guideCard()]), noteHints(summary)];
+    const pages = [noteRecords(summary, owner.reel.zoneLeft), el("div.rn-guide", [review, guideCard()]), noteHints(summary)];
     const labels = ["記録", "遊び方", "設定・ヒント"];
     const nav = el("nav.rn-nav", { "aria-label": "スロノート" }, labels.map((text, i) =>
       el("button", { type: "button", text, onclick: () => show(i) })));

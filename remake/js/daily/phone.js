@@ -1432,7 +1432,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
         : m.temporary_closed ? "臨時休暇の午後に会う約束ができた"
         : m.after_close ? "夜の行動を予約。仕事を選ばなくても、閉店後に自動で向かう"
         : m.closed_on != null ? "定休日の午後に会う約束ができた"
-        : night ? "今夜の約束ができた" : "このあと向かうことにした";
+        : night ? "今夜の約束ができた" : forced ? "このあと向かうことにした" : "トーク一覧に戻ってスマホを閉じると、自動で出発";
       item.log.push({ note: t });
       await ui.bubble(pick.text, true);
       if (alive() && responseMedia) await drawMessage(ui, responseMedia, false, from);
