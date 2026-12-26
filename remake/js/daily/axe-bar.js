@@ -1,5 +1,5 @@
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
-import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-mastery.js";
+import { recordPlayMastery, syncPlayMastery, masteryLine, masteryRecord, PLAY_MASTERY } from "../core/play-mastery.js";
 // 自由来店の斧投げ。正式なひよりイベントの読了・関係には触れない。
 import { state, save } from "../core/state.js";
 import { spendableMoney } from "../core/travel-budget.js";
@@ -300,6 +300,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       // 達人の記録（精算を呼ぶ）より先に確定する
       const clearedTier = axeTierClear(result);
       const unlock = tierUnlockNote("axe", clearedTier ? recordTierClear(owner, "axe", clearedTier) : []);
+      const beforeMastery = masteryRecord(owner, "axe");
       recordPlayMastery(owner, "axe", result, `${owner.cycle || 1}:${chapter}:${day}:${mode}:${records[mode].plays}`);
       settleVisit();
       const outcome = result.total === 0 ? "miss" : previous && (newBest || tierRecordBeaten) ? "record" : "finish";
@@ -307,11 +308,14 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       // 次の来店で、マキがこの夜の結果に触れる（自己ベスト・一本も刺さらなかった夜だけ）
       if (!arrivalsOff()) leaveArrivalNote("axe_bar", nightOutcome === "finish" ? null : nightOutcome, owner);
       const goals = (result.challenges || []).filter(goal => goal.state === "done").length;
-      const recordLabel = newBest && previous?.best ? "自己ベスト更新！" : modes[mode] + " 確定";
+      const recordLabel = modes[mode] + (newBest && previous?.best ? " ベスト更新！" : " 確定");
       lastResult = result.rank
         ? `${recordLabel}　${result.total}点・${result.rank}　チャレンジ ${goals}/${result.challenges.length}`
         : "";
-      lastUnlock = unlock || "";
+      const mastery = masteryRecord(owner, "axe");
+      const progress = mastery.done && !beforeMastery.done ? masteryLine(owner, "axe")
+        : !mastery.done && mastery.count > beforeMastery.count ? `達人まで A以上 ${mastery.count}/${PLAY_MASTERY.axe.goal}` : "";
+      lastUnlock = [unlock, progress].filter(Boolean).join("　");
     }
     // 締めの会話（VAR01）。記録と精算は済んでいるので、読み切れなくても行動は使ったまま。
     if (nightOutcome && current()) {
