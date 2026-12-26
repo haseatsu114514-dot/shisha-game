@@ -536,9 +536,6 @@ summary::-webkit-details-marker { display:none }
   *,*::before,*::after { transition:none!important; animation-duration:.001s!important; animation-iteration-count:1!important }
   .voice,.heat-delta.show { animation-duration:1.6s!important }
 }
-@media (orientation:landscape) and (pointer:coarse) {
-  #dj-viewport::after { content:"スマホを縦にして遊んでください"; position:fixed; inset:0; z-index:120; display:grid; place-items:center; background:#0b0812; color:#ffda95 }
-}
 
 .pick,#score-result:not(:empty) { overflow-y:auto; align-content:safe center; overscroll-behavior:contain }
 .pad-label.fx-feedback { color:var(--gold); font-size:3.05cqw }

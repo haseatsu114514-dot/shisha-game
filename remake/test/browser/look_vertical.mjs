@@ -6399,16 +6399,19 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
   }, { ...SHORT, pageEntry: entry });
 
   await check("landscape-blocks-title-input", async (page) => {
-    await page.locator("#rotate-hint .portrait-required").waitFor();
-    await page.locator(t("title-config")).focus();
+    await page.locator('html[data-rotate-guard="true"] #rotate-hint .portrait-required').waitFor();
+    assert.equal(await page.locator("#rotate-hint").innerText(), "縦向きにしてください");
+    await page.locator(t("vt-title-config")).focus();
     await page.keyboard.press("Enter");
-    const box = await page.locator(t("title-config")).boundingBox();
+    const box = await page.locator(t("vt-title-config")).boundingBox();
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     assert.equal(await page.locator("#modal.show").count(), 0);
+    assert.equal(await page.locator(".vt-shell").getAttribute("data-scene"), "title");
     await page.setViewportSize(TALL.viewport);
+    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
     await page.locator(t("vt-title-config")).tap();
     await waitScene(page, "sheet");
-  }, { ...WIDE, pageEntry: entry });
+  }, { ...WIDE, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("switching-looks-leaves-no-trace", async (page) => {
     await waitScene(page, "title");
@@ -6425,7 +6428,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       textWidth: document.querySelector("#vn .vn-text") ? document.querySelector("#vn .vn-text").style.width : "",
     }));
     assert.deepEqual(residue, { shells: 0, hints: 0, attrs: [], textWidth: "" });
-    assert((await page.evaluate(() => document.getElementById("rotate-hint").innerText)).includes("横向きでお楽しみください"));
+    assert((await page.evaluate(() => document.getElementById("rotate-hint").innerText)).includes("回転ガードの検査中"));
   }, { ...TALL, pageEntry: entry });
 
   /** 縦の外枠が回転案内へ落ちなかったか（場面転換の間も）を見張る。 */

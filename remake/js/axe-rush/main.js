@@ -1,3 +1,4 @@
+import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { setResourceTimeout } from "../core/module-loading.js";
 import { loadArms, loadRival } from "./arms.js";
 import { loadVenue } from "./board.js";
@@ -40,7 +41,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
   const canVibrate = navigator.maxTouchPoints > 0 && typeof navigator.vibrate === "function";
   let vibration = canVibrate;
   function vibrate(pattern) {
-    if (!vibration || document.hidden) return;
+    if (!vibration || isInterrupted()) return;
     // Browsers and embedded web views may deny access to the motor.
     try { navigator.vibrate(pattern); } catch { /* Keep the throw playable. */ }
   }
@@ -304,7 +305,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
         modal.querySelector("p").textContent = [greeting, greeting + "_2", greeting + "_3"]
           .map((k) => wrapSpeech(lines[k], 20))
           .join("\n");
-      } else if (document.hidden) pause();
+      } else if (isInterrupted()) pause();
     } catch (error) {
       if (lifetime.signal.aborted) return;
       if (!loaded) {
@@ -625,10 +626,10 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       close();
     }
   });
-  on(document, "visibilitychange", () => {
-    sound.pause(document.hidden);
-    if (document.hidden && play && !modal.open) pause();
-  });
+  watchGameVisibility(() => {
+    sound.pause(isInterrupted());
+    if (isInterrupted() && play && !modal.open) pause();
+  }, { signal: lifetime.signal });
   on(window, "blur", () => {
     if (play && !modal.open) pause();
   });

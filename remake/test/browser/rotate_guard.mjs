@@ -32,7 +32,7 @@ export async function rotateThroughGuard(page, { portrait, landscape, targets, s
   await settled(page, portrait);
   const guard = page.locator("#rotate-hint");
   await guard.waitFor({ state: "visible" });
-  assert.match(await guard.innerText(), /スマホは横向きでお楽しみください/, `${label}: 回転ガードの案内`);
+  assert.match(await guard.innerText(), /回転ガードの検査中/, `${label}: 回転ガードの案内`);
   if (ticking) {
     await page.waitForFunction(() => document.documentElement.dataset.rotateGuard === "true");
     const seen = await sample(page, ticking, 1500);

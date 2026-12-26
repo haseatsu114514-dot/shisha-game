@@ -82,7 +82,7 @@ function topLayer(stage, rect, px, py, own) {
   if (!rect) return null;
   const x = rect.left + rect.width * px, y = rect.top + rect.height * py;
   if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) return null;
-  // 回転案内（新版の縦持ちでは、外枠を出すまで全面を覆っている）も、自分の外枠と同じく確認から除く
+  // 横持ちの回転案内も、自分の外枠と同じく確認から除く
   const hint = byId("rotate-hint");
   const top = document.elementsFromPoint(x, y).find((node) => !own.some((mine) => mine.contains(node)) && !hint?.contains(node));
   return top ? layerOf(top, stage) : null;

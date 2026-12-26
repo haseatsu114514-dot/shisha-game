@@ -47,7 +47,7 @@
 }
 
 /* ───────── 本編側の調整（縦画面を使っている間だけ） ───────── */
-@media (orientation: landscape) {
+@media (orientation: landscape) and (not (any-pointer: coarse)) {
   /* PC の本編全体を縦列へ。body 直下の固定枠や iframe も同じ原点・幅を使う。 */
   :root[data-vt="on"] { --game-width: var(--vt-width); }
   :root[data-vt="on"] body { width: var(--game-width); margin-inline: auto; contain: layout size; }

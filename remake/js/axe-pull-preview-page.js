@@ -1,8 +1,10 @@
+import { installStandaloneRotateGuard, rotateGuarded } from './core/rotate-guard.js';
 import { AxePullSession, SCENE, scenePoint, boardPoint } from './minigames/axe-pull-model.js';
 import { BOARD, RINGS, LINE, CLUSTERS, KILLS, BLADE, closuresOf, canCall, totalOf } from './minigames/axe-model.js';
 import { flightPose, flightTime, flightDuration, TARGET } from './minigames/axe-flight.js';
 import { projectedAxe } from './minigames/axe-geometry.js';
 import { AXE_EQUIPMENT, PERSONAL_AXES, HOUSE_AXE, bestOwnedAxe, ownsAxe, axePurchaseStatus, buyAxe, axeEffect } from './minigames/axe-equipment.js';
+installStandaloneRotateGuard();
 const $ = id => document.getElementById(id), svg = $('scene'), ns = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); parent.append(n); return n; };
 // This wallet is deliberately memory-only. No main-game state or save API is imported.
@@ -68,7 +70,7 @@ window.addEventListener('keydown',e=>{ if(blocked||['SELECT','INPUT','BUTTON'].i
 window.addEventListener('keyup',e=>{if(e.code==='Space'&&space){e.preventDefault();space=false;if(!blocked)release('keyboard');else cancel();}});
 function suspend(){cancel();fingers.clear();last=0;update();}
 window.addEventListener('blur',suspend); window.addEventListener('resize',suspend); document.addEventListener('visibilitychange',suspend);
-function frame(now) { const dt=last?Math.min(now-last,100):0;last=now; if(!blocked&&!document.hidden&&document.hasFocus()){ if(game.phase==='flight'){flight+=dt;drawAxe(game.pending,flight);if(flight>=flightDuration(game.pending,Boolean(game.pending.called))){const s=game.pending;game.impact();if(s.stuck){el('path',{d:`M${s.landing.x} ${s.landing.y-BLADE.halfLength}V${s.landing.y+BLADE.halfLength}`,stroke:s.score?'#3b3124':'#70634d','stroke-width':.012},marks);bladeFlash.setAttribute('cx',SCENE.cx+s.landing.x*SCENE.radius);bladeFlash.setAttribute('cy',SCENE.cy+s.landing.y*SCENE.radius);bladeFlash.setAttribute('visibility',s.score?'visible':'hidden');}update();}} renderAim();} requestAnimationFrame(frame); }
+function frame(now) { const dt=last?Math.min(now-last,100):0;last=now; if(!blocked&&!document.hidden&&!rotateGuarded()&&document.hasFocus()){ if(game.phase==='flight'){flight+=dt;drawAxe(game.pending,flight);if(flight>=flightDuration(game.pending,Boolean(game.pending.called))){const s=game.pending;game.impact();if(s.stuck){el('path',{d:`M${s.landing.x} ${s.landing.y-BLADE.halfLength}V${s.landing.y+BLADE.halfLength}`,stroke:s.score?'#3b3124':'#70634d','stroke-width':.012},marks);bladeFlash.setAttribute('cx',SCENE.cx+s.landing.x*SCENE.radius);bladeFlash.setAttribute('cy',SCENE.cy+s.landing.y*SCENE.radius);bladeFlash.setAttribute('visibility',s.score?'visible':'hidden');}update();}} renderAim();} requestAnimationFrame(frame); }
 function renderShop(preferred) {
   $('wallet').textContent = `試作用所持金 ${demoWallet.money.toLocaleString('ja-JP')}円`;
   const previous = typeof preferred === 'string' ? preferred : $('equipment').value;

@@ -1,9 +1,11 @@
 import { initSideArea } from "../core/side-area.js";
+import { installRotateGuard } from "../core/rotate-guard.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { mountPortraitTable } from "./portrait-layout.js";
 
 /** 開発用の2つの入口も、本編の卓と同じ縦長の舞台で遊ぶ。 */
 export function initTrpgPreview() {
+  installRotateGuard();
   const stage = document.getElementById("stage"), host = document.getElementById("trpg-app");
   stage.dataset.portraitScene = "trpg";
   document.documentElement.dataset.layout = "portrait";

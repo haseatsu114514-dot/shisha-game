@@ -19,7 +19,7 @@ import { faceIconUrl } from "../core/data.js";
 import { canvasFontReady } from "../core/vn-fonts.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
 import { addActivityTutorial } from "../core/activity-tutorial.js";
-import { installRotateGuard, rotateGuarded } from "../core/rotate-guard.js";
+import { installRotateGuard, isInterrupted } from "../core/rotate-guard.js";
 import { warmInBackground } from "../core/loading-prefetch.js";
 import { withMinigameLoading } from "./minigame-loading.js";
 
@@ -427,7 +427,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
   if (!host?.isConnected) return Promise.reject(new Error("Connected game host required"));
   if (active.has(host)) return active.get(host);
   if (signal?.aborted) return Promise.resolve({ results: [], practiced: false });
-  if (!portrait) installRotateGuard(); // 本編では起動時、単体試遊ではここで回転案内を見張る。
+  installRotateGuard(); // 本編では起動時、単体試遊ではここで回転案内を見張る。
   const bgmBefore = currentBgm();
   let rideBgm = null;
   const restoreBgm = () => { if (rideBgm && currentBgm() === rideBgm) playBgm(bgmBefore); };
@@ -506,7 +506,6 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       input.left = input.right = false;
       for (const release of releaseButtons) release();
     };
-    const isInterrupted = () => document.hidden || (!portrait && rotateGuarded());
     let pose = "rider";
     let paused = false, pauseDialog = null;
     const isPaused = () => paused || pauseDialog?.open;
@@ -632,7 +631,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       if (["ArrowLeft", "a", "A"].includes(event.key)) input.left = false;
       if (["ArrowRight", "d", "D"].includes(event.key)) input.right = false;
     };
-    // 縦持ちやタブ切替の間は滑らない。持ち越されたキー・押しっぱなしも解除する。
+    // 回転案内やタブ切替の間は滑らない。持ち越されたキー・押しっぱなしも解除する。
     const onInterruption = () => {
       last = performance.now();
       if (isInterrupted()) { resetInput(); rideSe.stop(); }

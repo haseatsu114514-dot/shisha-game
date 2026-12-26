@@ -1,4 +1,5 @@
 // タイトルと選択画面は、作業台や会話のデータが届く前から操作できる。
+import { installRotateGuard, isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { createPlayTimer, formatPlayTime } from "./timer.js";
 import { createEarlyAudioUnlock } from "./audio-prime.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
@@ -13,6 +14,7 @@ import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, le
   nextOpponent, completeMatch, lossCount, assistLevel, SSS_SCORE } from "./rules.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 
+installRotateGuard();
 const root = document.getElementById("versus");
 let progress = loadProgress();
 const timer = createPlayTimer(() => progress);
@@ -346,7 +348,7 @@ function choose(withTrailer = false) {
     showJudge(0);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       chatterTimer = setInterval(() => {
-        if (!document.hidden && !judgePanel.contains(document.activeElement)) showJudge(seat + 1);
+        if (!isInterrupted() && !judgePanel.contains(document.activeElement)) showJudge(seat + 1);
       }, 4500);
     }
     // 商品名だけでは味が分からない葉は、味のほうを添える。
@@ -627,7 +629,7 @@ function result(rival, match, prev, saved, game, still) {
   const clear = won && rival.id === FINAL.id;
   // 最後の結果だけ、ボタンの下の線が尽きたらおまけへ。見返した直後は改めて8秒取る。
   const bar = clear && el("i.sv-bonus-time", { "aria-hidden": "true" });
-  let countdown;
+  let countdown, stopWatching;
   function reviewing(open) {
     if (!clear) return;
     countdown?.cancel();
@@ -636,17 +638,17 @@ function result(rival, match, prev, saved, game, still) {
     countdown = bar.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
       { duration: 8000, fill: "forwards" });
     countdown.onfinish = event => {
-      if (event.target === countdown && screen.isConnected && !screen.inert && !document.hidden) proceed();
+      if (event.target === countdown && screen.isConnected && !screen.inert && !isInterrupted()) proceed();
     };
-    if (document.hidden) countdown.pause();
+    if (isInterrupted()) countdown.pause();
   }
   function visibility() {
     if (!countdown) return;
-    if (document.hidden) countdown.pause();
+    if (isInterrupted()) countdown.pause();
     else if (countdown.playState === "paused") countdown.play();
   }
   function proceed() {
-    document.removeEventListener("visibilitychange", visibility);
+    stopWatching?.();
     countdown?.cancel();
     choose(clear);
   }
@@ -741,7 +743,7 @@ function result(rival, match, prev, saved, game, still) {
   if (clear) {
     next.append(bar);
     reviewing(false);
-    document.addEventListener("visibilitychange", visibility);
+    stopWatching = watchGameVisibility(visibility);
     // 撃破の表示後、おまけに進むまでの間に予告の依存も読んでおく。
     pendingTrailer = loadTrailer();
   }

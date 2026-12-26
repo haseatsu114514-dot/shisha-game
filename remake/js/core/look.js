@@ -55,7 +55,7 @@ function sync() {
   const root = document.documentElement;
   const next = effectiveLook(chosen, chapterSource());
   if (root.dataset.lookChoice !== chosen) root.dataset.lookChoice = chosen; // 0.5秒ごとに呼ばれる。同じ値を <html> に書くと、そのたびに見た目の計算が走る
-  delete root.dataset.lookBoot; // 様式が決まった（起動中は回転案内を出さない・css/base.css）
+  delete root.dataset.lookBoot; // 様式が決まった
   if (root.dataset.look === next) return next;
   root.dataset.look = next;
   document.dispatchEvent(new CustomEvent(LOOK_EVENT, { detail: { look: next, choice: chosen } }));

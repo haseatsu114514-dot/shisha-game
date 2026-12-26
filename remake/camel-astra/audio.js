@@ -1,3 +1,4 @@
+import { isInterrupted, watchGameVisibility } from "../js/core/rotate-guard.js";
 // 音源は最初の操作で一度だけ作る。走行中は同じ短い波形を音高と強さを変えて再生する。
 function instruments(ctx) {
   const hz = 24000;
@@ -73,7 +74,7 @@ const STEP = 0.125;
 export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
   musicVolume = Math.max(0, Math.min(1, Number(musicVolume) || 0));
   seVolume = Math.max(0, Math.min(1, Number(seVolume) || 0));
-  let ctx, bank, master, band;
+  let ctx, bank, master, band, stopWatchingVisibility;
   let disposed = false,
     muted = false,
     running = false,
@@ -83,7 +84,7 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
     nextHoof = 0,
     lastAccent = -1;
   const volume = () => {
-    if (ctx) master.gain.setTargetAtTime(muted || document.hidden ? 0 : 0.84, ctx.currentTime, 0.009);
+    if (ctx) master.gain.setTargetAtTime(muted || isInterrupted() ? 0 : 0.84, ctx.currentTime, 0.009);
   };
   function unlock() {
     const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -96,7 +97,7 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
         band = ctx.createGain();
         band.connect(master);
         master.connect(ctx.destination);
-        document.addEventListener("visibilitychange", volume);
+        stopWatchingVisibility = watchGameVisibility(volume);
         volume();
       }
       if (ctx.state !== "running") ctx.resume().catch(() => {});
@@ -154,7 +155,7 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
   function update({ running: active, speed, duel, duelGap = 0, duelProgress = 0, boost, final, t }) {
     if (!ctx) return;
     const now = ctx.currentTime;
-    const on = active && !muted && !document.hidden;
+    const on = active && !muted && !isInterrupted();
     if (running !== on) {
       running = on;
       band.gain.setTargetAtTime(on ? 1 : 0, now, 0.016);
@@ -188,7 +189,7 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
   }
 
   function play(id) {
-    if (!ctx || !seVolume || muted || document.hidden) return;
+    if (!ctx || !seVolume || muted || isInterrupted()) return;
     const now = ctx.currentTime;
     const cue = (name, pitch, gain, delay = 0) => effect(name, pitch, gain, now + delay);
     const chime = (notes, step = 0.08) => notes.forEach((n, i) => cue("bell", n, 0.26, i * step));
@@ -262,7 +263,7 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
 
   function dispose() {
     disposed = true;
-    document.removeEventListener("visibilitychange", volume);
+    stopWatchingVisibility?.();
     ctx?.close().catch(() => {});
     ctx = bank = master = band = null;
   }

@@ -19,8 +19,9 @@ export function createPlayTimer(current, page = window) {
     temporary = true;
   }
   const now = () => Math.floor(page.performance.now());
+  const interrupted = () => page.document.hidden || page.document.documentElement?.dataset?.rotateGuard === "true";
   function resume() {
-    if (playing && !held && since === null && !page.document.hidden && sync()) since = now();
+    if (playing && !held && since === null && !interrupted() && sync()) since = now();
   }
   function setPaused(paused) {
     const next = !!paused;
@@ -121,6 +122,11 @@ export function createPlayTimer(current, page = window) {
     since = null;
   }
   page.document.addEventListener("visibilitychange", () => page.document.hidden ? pause() : resume());
+  page.document.addEventListener("rotateguardchange", () => {
+    if (!interrupted()) return resume();
+    checkpoint();
+    since = null;
+  });
   page.addEventListener("pagehide", pause);
   page.addEventListener("pageshow", resume);
   return { start, checkpoint, sync, atTitle, challenge, save, playWithoutSaving, setPaused };
