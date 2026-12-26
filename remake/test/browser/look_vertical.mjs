@@ -2580,7 +2580,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, flavors: ["double_apple"] });
+      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, owned: [...s.owned, "gear_hatchet"], flavors: ["double_apple"] });
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu();
     });
@@ -2594,7 +2594,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert(tabs.every((r, i) => r.width >= 44 && r.height >= 44 && r.y === tabs[0].y &&
       (i === 0 || r.x >= tabs[i - 1].x + tabs[i - 1].width - 1)));
     await chip("items").tap();
-    for (const group of ["shisha", "tools", "recipes"]) {
+    for (const group of ["shisha", "consumables", "tools", "recipes"]) {
       const row = control(`menu-group-${group}`);
       assert.equal(await row.getAttribute("aria-expanded"), "false");
       const r = await row.boundingBox();

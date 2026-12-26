@@ -31,6 +31,7 @@ import { MAX_LEVEL, growthEnabled, growthView, gaugeAt, hidaneTotal, openGrowthB
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals, perkIcon } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
+import { shopClimate } from "./story-date.js";
 import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
@@ -44,8 +45,7 @@ import { ownRecipes, sameMix, setSoulRecipe } from "../core/own-recipes.js";
 import { keepOwnRecipe, renameOwn, removeOwn } from "./own-recipe.js";
 import { unclaimedAwardCount } from "../core/awards.js";
 import { chapterPlanner } from "./planner.js";
-import { ownedRamune } from "../core/ramune.js";
-import { ramuneRow } from "./stamina-guide.js";
+import { CONSUMABLES, activeConsumables, cannotUse, useConsumable } from "../core/consumables.js";
 import { visitorBookEntry } from "../minigames/tetsuko-visitors.js";
 
 // アワード（#4619）はタブの並びの下の札（.dm-awards）。押すとアワードの一覧（scenes/gallery.js の openAwards）を開き、閉じると MENU に戻る。
@@ -130,7 +130,7 @@ export async function openMenu({ tab = "agenda", recipes = false, canSave = () =
     SE.uiDecide?.();
     const seen = { tab: MENU_TABS.some((t) => t.id === tab) ? tab : "agenda", recipes };
     for (;;) {
-      const action = await showMenu(seen.tab, { saveOk: !!canSave(), saveRule, seen });
+      const action = await showMenu(seen.tab, { saveOk: !!canSave(), saveRule, seen, stillCurrent });
       if (!action || !stillCurrent()) return null;
       // 手帳の「心得の盤」と育成の各能力は同じ盤を開く。閉じたら元のタブに戻る。
       if (action === "growth-board" || BOARD_KEYS.includes(action)) {
@@ -202,7 +202,7 @@ function menuOrigin() {
   return { x: Math.round((b.left + b.width / 2 - h.left) / k), y: Math.round((b.top + b.height / 2 - h.top) / k) };
 }
 
-function showMenu(initial, { saveOk, saveRule, seen = {} }) {
+function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
   return new Promise((resolve) => {
     const owner = state;
     const previousFocus = document.activeElement;
@@ -330,6 +330,32 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       seen.recipe = id;
       show("items");
       focusItem("recipe-back");
+    };
+
+    const openConsumable = item => {
+      if (!stillCurrent() || !root.isConnected) return;
+      SE.click();
+      const position = rememberPosition();
+      const finishItem = use => {
+        // 前の確認ボタンの連打や、ロード・タブ移動の後に届いた操作は無効。
+        if (!stillCurrent() || !root.isConnected || !view.isConnected || (sheet && sheet.identity !== "consumable")) return;
+        const used = use && useConsumable(item);
+        if (used) {
+          if (saveOk) save();
+          SE.select();
+          toast(item.recovery ? `${item.name}で体力が回復した` : `${item.name}を使った`);
+        } else {
+          SE.cancel();
+          if (use) toast(cannotUse(item));
+        }
+        show("items");
+        restorePosition(position);
+        focusItem(owner.ramuneStock[item.id] ? `consumable-${item.id}` : "menu-group-consumables", used);
+      };
+      const view = consumableDetail(item, finishItem);
+      present([view], { page: "consumable" });
+      restorePosition();
+      focusItem("consumable-cancel");
     };
 
     const openMyShisha = async ({ currentTarget: button }) => {
@@ -500,7 +526,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (id === "items") {
         const recipe = seen.recipe && (ownRecipes(state, DB.flavorById).find(r => r.id === seen.recipe)
           || knownSamples(state, DB.recipes, DB.flavorById).find(r => r.id === seen.recipe));
-        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, openMyShisha, seen, changeColor,
+        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, changeColor,
           (mix, day) => choose({ own: "keep", mix, day }));
       }
       return [openBoard ? boardShortcut(openBoard) : null, agenda(seen), loadout(seen, () => {
@@ -522,7 +548,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         const help = body?.querySelector(sheet ? '.s-dm-help[aria-expanded="true"]' : '.dm-help[aria-expanded="true"]');
         if (help && e.key === "Escape") { help.click(); return; }
         const back = control(body, "my-shisha-close") || control(body, "setup-compare-close")
-          || control(body, "recipe-back") || control(body, "menu-gear-back");
+          || control(body, "consumable-cancel") || control(body, "recipe-back") || control(body, "menu-gear-back");
         if (back && e.key === "Escape") { back.click(); return; }
         close();
         return;
@@ -686,12 +712,14 @@ function boardShortcut(openBoard) {
 function agenda(seen) {
   const plan = chapterPlanner(state, { nameOf: id => displayName(id, state) });
   const rows = [];
+  const booked = new Set();
   const row = (date, label, time = "") => el("li.dm-appointment", [
     el("span.dm-when", [date, time ? el("span.dm-time", { text: `・${time}` }) : null]),
     el("strong", { text: label }),
   ]);
   for (const day of plan.days) {
-    const date = day.today ? "今日" : day.date === state.day + 1 ? "明日" : `${day.number}日目`;
+    const date = day.today ? "今日" : day.date === state.day + 1 ? "明日" : day.calendar.label;
+    const prior = rows.length;
     const bookings = new Map();
     for (const [slot, entries] of day.slots.entries()) {
       if (day.today && slot < state.slot) continue;
@@ -703,17 +731,56 @@ function agenda(seen) {
     }
     for (const [label, time] of bookings) rows.push(row(date, label, time));
     if (day.goal && state.chapter === 1 && state.flags?._c_station_registered) rows.push(row(date, `大会「${plan.goal}」`));
+    if (rows.length > prior) booked.add(day.date);
   }
   const heading = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-schedule" } }, [
     el("img.dm-agenda-art", { src: imgFileUrl("ui/menu-notebook/agenda.webp"), alt: "" }),
-    el("span", { text: "これからの予定" }),
+    el("span", { text: portraitOnly() ? "予定" : "これからの予定" }),
     el("small.dm-group-count", { text: `${rows.length}件` }),
   ]);
   const section = menuDetails("details.dm-card.dm-agenda", heading, seen, "schedule", () => [
     rows.length ? el("ul.dm-appointments", rows) : el("p.dm-empty", { text: "決まっている予定はありません。" }),
   ], true);
   section.dataset.test = portraitOnly() ? "sheet-menu-agenda" : "menu-agenda";
-  return section;
+  if (!portraitOnly() || !plan.days.length) return section;
+  const today = shopClimate(state);
+  const date = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-calendar" },
+    "aria-label": `カレンダー　${today.label}・${today.name}　外気温${today.temperature}℃` }, [
+    el("span", { text: today.label }),
+    el("small.dm-temp", { text: `${today.name} ${today.temperature}℃` }),
+  ]);
+  const calendar = menuDetails("details.dm-calendar", date, seen, "calendar", () => [calendarPage(plan.days, booked)]);
+  return el("div.dm-schedule", [calendar, section]);
+}
+
+// 手帳で見られるのは今日から章末まで。約束の印は予定欄と同じものだけ。先の天気や未読の出来事は出さない。
+function calendarPage(days, booked) {
+  const months = [...new Set(days.map(d => d.calendar.month))];
+  let index = 0;
+  const prev = dom("button", { type: "button", text: "前月", onclick: () => show(index - 1) });
+  const next = dom("button", { type: "button", text: "翌月", onclick: () => show(index + 1) });
+  const title = dom("b", { "aria-live": "polite" });
+  const dates = dom("div.vt-dates");
+  function show(i) {
+    index = i;
+    const rows = days.filter(d => d.calendar.month === months[i]);
+    const first = rows[0].calendar;
+    title.replaceChildren(`${first.month}月・${first.name}`, dom("span", { text: `${first.popular}が人気` }));
+    prev.disabled = !index;
+    next.disabled = index === months.length - 1;
+    dates.replaceChildren(...Array.from("日月火水木金土", text => dom("small", { text })),
+      ...rows.map(({ calendar, date, today, number, prep }) => dom("span", {
+        text: String(calendar.day), style: { gridColumn: String(calendar.weekday + 1) },
+        "aria-current": today ? "date" : null,
+        "aria-label": [calendar.label, prep ? `出発前${number}日目` : `DAY ${number}`, booked.has(date) ? "予定あり" : ""].join(" "),
+        class: booked.has(date) ? "booked" : "",
+      })));
+  }
+  show(0);
+  return dom("div.vt-month", [
+    dom("div.vt-month-title", [prev, title, next]), dates,
+    dom("div.vt-date-key", { text: "今日から章末まで　◆ 予定あり" }),
+  ]);
 }
 
 // 主人公の机に大会のパスと旅先の記念品が増える。既存の章番号だけを参照する。
@@ -1161,15 +1228,60 @@ function recipeBook(seen, openRecipe, card) {
   return [search, list];
 }
 
+const effectText = item => item.recovery ? `すぐに${item.effect}` : item.effect;
+
+function consumableList(stock, active, open) {
+  const row = (item, inUse) => el(inUse ? "div.dm-effect" : "button.dm-consumable", inUse ? {} : {
+    type: "button", dataset: { test: `consumable-${item.id}` }, onclick: () => open(item),
+  }, [
+    el("img.dm-item-art", { src: item.image, alt: "" }),
+    el("span.dm-item-info", [
+      el("b", { text: item.name }),
+      el("small", { text: effectText(item) }),
+      item.duration ? el("small.dm-item-duration", { text: item.duration }) : null,
+    ]),
+    inUse ? null : el("span.dm-item-qty", { text: `×${state.ramuneStock[item.id]}` }),
+  ]);
+  return [
+    active.length ? el("div.dm-effects", [
+      el("b", { text: "効果中" }), ...active.map(item => row(item, true)),
+    ]) : null,
+    stock.length ? el("div.dm-stock", stock.map(item => row(item, false)))
+      : el("p.dm-empty", { text: "消費アイテムは持っていません。" }),
+  ];
+}
+
+function consumableDetail(item, finish) {
+  const reason = cannotUse(item);
+  return el("section.dm-item-detail", [
+    el("img.dm-item-art", { src: item.image, alt: "" }),
+    el("b.dm-item-title", { text: `${item.name} ×${state.ramuneStock[item.id]}` }),
+    el("p.dm-item-description", { text: item.description }),
+    el("b", { text: effectText(item) }),
+    item.duration ? el("small.dm-item-duration", { text: item.duration }) : null,
+    item.recovery ? el(`div.dm-health.h-${currentCondition().health}`, [
+      el("span", { text: "今の体力" }),
+      el("span.dm-energy", { role: "meter", "aria-label": "今の体力",
+        "aria-valuemin": 0, "aria-valuemax": maxStamina(), "aria-valuenow": state.stamina }),
+    ]) : null,
+    reason ? el("p.dm-item-reason", { role: "status", text: reason }) : null,
+    el("div.dm-item-actions", [
+      el("button.dm-btn", { type: "button", text: "やめる", dataset: { test: "consumable-cancel" }, onclick: () => finish(false) }),
+      el("button.dm-btn.dm-item-use", { type: "button", text: "1個使う", disabled: !!reason,
+        dataset: { test: "consumable-use" }, onclick: () => finish(true) }),
+    ]),
+  ]);
+}
+
 // チェキ・プリは持ち物に出さず、ギャラリーで見る（#4871 オーナー決定 2026-12-06）。取得記録（state.keepsakes）はそのまま
-function itemsTab(openRecipe, openGear, openMyShisha, seen, changeColor, keepTrial) {
+function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, changeColor, keepTrial) {
   // 在庫のあるフレーバーを先に。0g（使い切った・熟練度だけ残っている）は下の「在庫なし」にまとめる（#4871）
   const known = [...new Set([...ownedFlavorIds(), ...Object.keys(state.flavorMastery || {})])].map((id) => DB.flavorById[id]).filter(Boolean);
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
   const emptyFlavors = known.filter((f) => !(flavorStock(f.id) > 0));
   const gear = [...new Set(state.owned || [])].map((id) => HOBBY_GEAR[id]).filter(Boolean);
-  const ramune = ownedRamune(state);
-  const toolsCount = gear.length + ramune.length;
+  const stock = CONSUMABLES.filter(item => state.ramuneStock?.[item.id] > 0);
+  const active = activeConsumables(state);
   // 名前をつけた一台は「オリジナルレシピ」に並ぶので、試作の方には出さない
   const own = ownRecipes(state, DB.flavorById);
   const trials = homeTrials(state, DB.flavorById).filter(({ mix }) => !own.some(entry => sameMix(entry.mix, mix)));
@@ -1182,9 +1294,9 @@ function itemsTab(openRecipe, openGear, openMyShisha, seen, changeColor, keepTri
     art.append(dom("span.atelier-slots.gear", ids.map(id => dom("span", [equipmentProductArt(id, 70)]))));
     return [card("装備中の機材", [art]), card("交流の贈り物", [giftCase(state)])];
   }
-  const group = (id, title, count, cards) => menuDetails("details.dm-item-group",
+  const group = (id, title, count, cards, image = imgFileUrl(`ui/menu-notebook/${id}.webp`)) => menuDetails("details.dm-item-group",
     el("summary.dm-btn", { dataset: { test: `menu-group-${id}` } }, [
-      el("img.dm-group-art", { src: imgFileUrl(`ui/menu-notebook/${id}.webp`), alt: "" }),
+      el("img.dm-group-art", { src: image, alt: "" }),
       el("span", { text: title }),
       count ? el("span.dm-group-count", { text: count }) : null,
       // 分類を開く前にも、装備を替える場所が絵で分かるようにする。
@@ -1211,13 +1323,10 @@ function itemsTab(openRecipe, openGear, openMyShisha, seen, changeColor, keepTri
             seen, "emptyFlavors", () => [el("div.dm-flavors.dm-flavors-empty", { dataset: { test: "menu-flavors-empty" } }, emptyFlavors.map(flavorRow))]) : null,
         ], "menu-flavors"),
       ]),
-      toolsCount ? group("tools", "回復・遊びの道具", `${toolsCount}種`, () => [
-        ramune.length ? card("回復アイテム", [
-          el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id], el))),
-        ], "menu-ramune") : null,
-        gear.length ? card("遊びの道具", [
-          el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
-        ]) : null,
+      group("consumables", "消費アイテム", `${stock.length}種`, () => consumableList(stock, active, openConsumable),
+        imgFileUrl("ui/items/on_jelly.svg")),
+      gear.length ? group("tools", "遊びの道具", `${gear.length}種`, () => [
+        el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
       ]) : null,
       group("recipes", "レシピ帳", null, () => [
         trials.length ? card("家の試作", trials.map(({ day, mix }, index) => {

@@ -2212,7 +2212,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-kit-details small {
   display: block;
-  width: 6em;
+  width: 10em;
   margin: 0 auto .2em;
   color: var(--night);
   background: #eadfff;
@@ -2455,6 +2455,8 @@ html, body { overscroll-behavior: none; }
   height: 12px;
   border-inline: 4px solid var(--gold);
 }
+.sv-taste-key { display: flex; justify-content: space-evenly; font-size: 12px; }
+.sv-taste-key .sv-demand { --mark: 13px; margin-right: 2px; }
 .sv-judges-sheet table { width: 100%; padding: 8px; border-spacing: var(--gap); table-layout: fixed; }
 .sv-judges-sheet :is(th, td) { padding: 0; font-weight: 900; }
 .sv-judges-sheet thead td { width: 82px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 9px; }

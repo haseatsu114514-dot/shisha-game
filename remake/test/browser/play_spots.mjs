@@ -244,6 +244,18 @@ await suite("play-spots", async runCheck => {
     await page.locator('[data-test="venue-host-maki"] img').evaluate(img => img.decode());
     await capture(page, label + "-axe-entry");
     assert.deepEqual(await value(page), before);
+    if (mode === "practice") {
+      // Repeating a real throw in free practice cannot settle a paid visit.
+      await hit(page, "axe-bar-free");
+      for (let i = 0; i < 2; i++) {
+        await phase(page, "power");
+        await pullAxe(page, true);
+        await hit(page, "axe-action");
+      }
+      await phase(page, "power");
+      await hit(page, "axe-cancel"); await barMenu(page);
+      assert.deepEqual(await value(page), before, "Free practice left the visit and records untouched");
+    }
     await hit(page, "axe-bar-" + mode); await phase(page, "choice");
     assert.equal(await page.locator(".axe-rush .dialogue.solo").count(), 1);
     assert.equal(await page.locator(".axe-rush .bubble, .axe-rush .cut img").count(), 0, "Solo must not reveal an unmet character");
@@ -252,6 +264,11 @@ await suite("play-spots", async runCheck => {
     await assertFits(page, ".axe-rush .board canvas:first-child");
     assert.deepEqual(await page.locator(".axe-rush .board").boundingBox(), await page.locator(".axe-rush .board canvas:first-child").boundingBox());
     await finishAxe(page, count, false, aimed);
+    if (mode === "practice") {
+      await page.locator('.axe-rush [data-action="review"]').first().tap();
+      await page.locator('.axe-rush [data-action="back"]').tap();
+      assert.deepEqual(await value(page), before, "Reviewing a throw must not confirm the score");
+    }
     await capture(page, label + "-axe-result");
     const rank = await page.locator(".axe-rush .results .rank strong").textContent();
     const goals = await page.locator(".axe-rush .results + h3").textContent();

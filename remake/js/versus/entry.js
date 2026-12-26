@@ -259,7 +259,7 @@ function choose(withTrailer = false) {
     comment.style.setProperty("--judge-color", entry.color);
     comment.replaceChildren(
       el("small", [el("b", entry.role)]),
-      el("span.sv-next-judge", { "aria-hidden": "true", text: "次へ" }),
+      el("span.sv-next-judge", { "aria-hidden": "true", text: "次の審査員" }),
       el("span.sv-line", entry.comment),
     );
     comment.setAttribute("aria-label",

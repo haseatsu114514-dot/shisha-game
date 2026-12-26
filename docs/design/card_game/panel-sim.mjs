@@ -1,5 +1,6 @@
 // node docs/design/card_game/panel-sim.mjs [試合数] [seed] [--compare-echo] [--same-best] [--standard]
-// 率はすべて百分率。席は実勝率、リーダー・対面・専属・配合×専属は引分を半勝で集計する。
+// 率はすべて百分率。席は実勝率、リーダー・対面・専属・甘味の技・配合×専属は引分を半勝で集計する。
+import { SWEET_TRICKS } from "../../../remake/js/minigames/ichidai-cards.js";
 import {
   act, adjustLimit, CARDS, choose, createMatch, echoTarget, LEADERS, moves, nextRound, preview, ROUND_LIMIT,
 } from "../../../remake/js/minigames/ichidai-blend.js";
@@ -47,6 +48,9 @@ for (const id of ids) {
   for (const opponent of ids) if (id !== opponent) matchups[id + "/" + opponent] = row();
 }
 for (const id of Object.keys(supports)) supportStats[id] = { ...row(), activations: 0 };
+// 既存の抽選列を変えずに、自分と相手の甘味の技を全組み合わせで均等に回す。
+const loadouts = SWEET_TRICKS.flatMap(a => SWEET_TRICKS.map(b => [a,b]));
+const trickStats = Object.fromEntries(SWEET_TRICKS.map(id => [id, row()]));
 const leaves = counts([...new Set(mixes.flat())]), staff = counts(Object.keys(supports));
 const pairs = counts(mixes), wins = [0, 0, 0], plays = counts(Object.keys(CARDS));
 const tasteGap = { tied: 0, higherWins: 0, absTotal: 0, sameMixDifferent: 0 };
@@ -59,7 +63,8 @@ let markerChecks = 0, markerErrors = 0;
 for (let i = 0; i < n; i++) {
   const panel = panelFor(random), hero = pick(ids), foe = pick(ids.filter(k => k !== hero));
   const recipes = prepare(panel,hero,foe);
-  const g = createMatch({ hero, foe, recipes, panel, seed: random() * 2**32, level });
+  const tricks = loadouts[i % loadouts.length];
+  const g = createMatch({ hero, foe, recipes, panel, tricks, seed: random() * 2**32, level });
   const flavor = [0, 0], activated = [0, 0];
   const lead = () => g.players[0].total - g.players[1].total;
   let mid;
@@ -135,6 +140,8 @@ for (let i = 0; i < n; i++) {
     mix.forEach(k => leaves[k]++);
     staff[support]++;
     pairs[keys[side]]++;
+    // 同じ技どうしは必ず半勝ずつになる。異なる技の直接対決だけで比較する。
+    if (tricks[0] !== tricks[1]) record(trickStats[tricks[side]], g.winner, side);
     record(leaders[id], g.winner, side);
     record(matchups[id + "/" + opponent], g.winner, side);
     record(supportStats[support], g.winner, side);
@@ -144,10 +151,10 @@ for (let i = 0; i < n; i++) {
 }
 
 const completed = wins[0] + wins[1] + wins[2];
-for (const table of [leaders, matchups, supportStats, combos]) {
+for (const table of [leaders, matchups, supportStats, trickStats, combos]) {
   for (const stats of Object.values(table)) {
     stats.rate = percent(stats.wins, stats.seats);
-    if (table !== matchups) stats.adoption = percent(stats.seats, completed * 2);
+    if (table !== matchups && table !== trickStats) stats.adoption = percent(stats.seats, completed * 2);
   }
 }
 for (const stats of Object.values(supportStats)) {
@@ -167,6 +174,7 @@ const checks = {
   seats: seatRates.every(balanced),
   leaders: Object.values(leaders).every(r => balanced(r.rate)),
   matchups: Object.values(matchups).every(r => balanced(r.rate)),
+  tricks: Object.values(trickStats).every(r => balanced(r.rate)),
   supports: Object.values(supportStats).every(r => balanced(r.rate)),
   // 通常の推薦で味点差が出た割合の目安。同配合固定では熱の効果だけを観測する。
   ...(!sameBest && { taste: completed > 0 && tasteGap.tied <= completed / 2 }),
@@ -189,5 +197,5 @@ console.log(JSON.stringify({
   rescues, flips, flipRate: percent(flips, completed), openings, echo, skills, taste, draw,
   sameMix, sameMixRate: percent(sameMix, completed), tasteGap, echoStats, checks,
   leaves, staff, pairs, plays, leaders, matchups, supportStats,
-  coverage, top: ranked[0], bottom: ranked.at(-1), combos,
+  trickStats, coverage, top: ranked[0], bottom: ranked.at(-1), combos,
 }));

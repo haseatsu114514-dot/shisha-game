@@ -1,8 +1,9 @@
 import { on } from "../core/bus.js";
 import { conditionForRatio } from "../core/condition.js";
 import { ownedRamune, RAMUNE } from "../core/ramune.js";
+import { useConsumable } from "../core/consumables.js";
 import { save, state } from "../core/state.js";
-import { addStamina, maxStamina, staminaRatio } from "../core/stats.js";
+import { staminaRatio } from "../core/stats.js";
 import { modal, toast } from "../core/ui.js";
 import { el } from "../core/util.js";
 
@@ -58,10 +59,8 @@ export async function showLowStamina() {
     });
     if (signal.aborted || state !== owner) return;
     owner.flags._ramune_offer_seen = true;
-    if (choice && owner.ramuneStock[choice] > 0 && redGauge()) {
-      const item = RAMUNE[choice];
-      if (--owner.ramuneStock[choice] === 0) delete owner.ramuneStock[choice];
-      addStamina(maxStamina() * item.recovery);
+    const item = RAMUNE[choice];
+    if (item && redGauge() && useConsumable(item)) {
       toast(`${item.name}を食べた。${item.recovery === 1 ? "体力が全回復した" : "体力が回復した"}`);
     }
     save({ quiet: true });
