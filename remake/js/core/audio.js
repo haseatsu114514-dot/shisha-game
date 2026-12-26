@@ -2505,6 +2505,9 @@ export function preloadBgm(key) {
 // 作業台の間だけ、通常の曲と同じミュート・音量・会話からの復帰を使う。
 const CRAFT_MIX = "craft_seam";
 let craftScore = null;
+export function craftMusicActive(score = craftScore) {
+  return !!score && score === craftScore && requestedBgm() === CRAFT_MIX;
+}
 export function mountCraftMusic(score) {
   const previous = requestedBgm();
   craftScore = score;
@@ -2516,7 +2519,8 @@ export function mountCraftMusic(score) {
   };
 }
 
-export function playBgm(key, { resumeFading = false } = {}) {
+export function playBgm(key, { resumeFading = false, continueCraft = false } = {}) {
+  if (continueCraft && key === "bgm_tournament_craft" && craftMusicActive()) return;
   if (key === CRAFT_MIX && (!craftScore || currentKey === key)) return;
   // 取得・復号の失敗で要素を手放した曲は、同じキーでも次の要求で再試行する。
   if (key === currentKey && currentEl && !preparedBgm.has(bgmUrl(key))) return;

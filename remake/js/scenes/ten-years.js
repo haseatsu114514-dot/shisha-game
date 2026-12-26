@@ -1,4 +1,5 @@
 // 10年後は立ち絵・顔・会話カットインを出さない。台本の cue でだけ一枚絵を切り替える。
+import { SE } from "../core/audio.js";
 import { DB, displayName } from "../core/data.js";
 import { affinityLevel } from "../core/stats.js";
 import { composeTenYearsLines } from "./ten-years-lines.js";
@@ -42,6 +43,7 @@ export async function playTenYears(lines, { start, current, bookmark }) {
     if (!host.isConnected) showScreen("ten-years", host);
     advance.focus({ preventScroll: true });
     await new Promise(resolve => advance.addEventListener("click", resolve, { once: true }));
+    SE.textAdvance();
   }
   if (current()) bookmark(lines.length);
 }
