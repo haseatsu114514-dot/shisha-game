@@ -19,7 +19,7 @@ import { craftRankProgress } from "./rank-hud.js";
 import { mixColor } from "./art.js";
 import { SENSU_BAR } from "./score.js";
 import { careRounds, lastBallot } from "./tournament-format.js";
-import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
+import { castCh1Votes, isSakuraiVotes, SAKURAI, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
 import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js";
 import { craftRecognition } from "./recognition.js";
 import { givenBy, VOTE_SCALE, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, countUp, JUDGE_LOOK, gaugeScale, totalGauge, gainMark } from "./tournament-graphics.js";
@@ -264,7 +264,7 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
 }
 
 /**
- * 桜井式（SKR04）の途中経過: その回だけで決まったこと・審査員ごとの見る所と入れ先・はじめの評価・次の回の見どころ。
+ * 桜井式（SKR04）の途中経過: その回だけで決まったこと・審査員ごとの入れ先・はじめの評価・次の回の見どころ。
  * @param index 0〜2（投票した回。0＝準備）
  */
 function sakuraiBoard(p, index) {
@@ -276,7 +276,7 @@ function sakuraiBoard(p, index) {
   // 速報の行は凡例と同じ短い呼び名（上園・博士・千翠）にそろえる。
   const short = (id) => JUDGE_LOOK[id]?.short || judgeName(id);
   const mine = JUDGES.map(({ id }) => `${short(id)} ${Number(views[id]?.hajime ?? 0).toFixed(1)}`).join(" ／ ");
-  const nextNote = index === 0 ? `次は提供の一台。${Object.entries(SAKURAI.focus).map(([id, f]) => `${short(id)}は${f.label}`).join("・")}を見る`
+  const nextNote = index === 0 ? "次は提供の一台。一口吸って、吸い感と味の好みも見る"
     : index === 1 ? `次は${careRounds(p) === 1 ? "最後" : "1回目"}の調整。温度計の攻めの帯で整え終えると、審査が伸びる`
       : p.rivalForm ? "次は2回目の調整。台の温度と攻めの帯が最後の審査に効く"
     : "次は2回目の調整。なるは崩れず、最後はみんとが攻めてくる";
@@ -285,10 +285,7 @@ function sakuraiBoard(p, index) {
     feed: [`はじめの評価（この回）: ${mine}${p.attacks?.[index] ? "（攻めの帯で大きく上昇）" : ""}`, next ? nextNote : ""].filter(Boolean),
     extra: (judge) => {
       const pick = picks[judge];
-      return [
-        el("small.judge-focus", { text: `見る所：${sakuraiFocusOf(judge, index)}`, dataset: { test: "judge-focus", judge } }),
-        pick ? el("small.judge-pick.ts-vote-late", { text: pick.first ? `→ ${Object.entries(pick.points).map(([id, n]) => nameOf(id) + n).join("・")}` : "今回は見送り", dataset: { test: "judge-pick", judge } }) : null,
-      ].filter(Boolean);
+      return pick ? [el("small.judge-pick.ts-vote-late", { text: pick.first ? `→ ${Object.entries(pick.points).map(([id, n]) => nameOf(id) + n).join("・")}` : "今回は見送り", dataset: { test: "judge-pick", judge } })] : [];
     },
   };
 }

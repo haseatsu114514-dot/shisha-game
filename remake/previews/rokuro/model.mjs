@@ -116,8 +116,8 @@ function finishStep(s, name, score, events) {
   events.push({ type: 'stepDone', step: name, score: s.scores[name] });
   const next = STEPS[STEPS.indexOf(name) + 1];
   s.stepTime = 0;
-  // 初級で指を離して終えたら、すぐ次の入力を受け付ける。
-  s.needRelease = s.tier !== 'easy' || s.wasPress;
+  // 指を離した瞬間に決まった工程なら、描画を待たずに次の入力を受け付ける。
+  s.needRelease = s.wasPress || (name === 'center' && s.tier !== 'easy');
   if (next) {
     s.step = next;
     events.push({ type: 'stepStart', step: next });
@@ -271,7 +271,8 @@ export function step(s, dt, input = {}) {
         if (complete || !press) {
           s.pull = null;
           s.guide = 0;
-          if (pull.t < PULL.tapDuration && pull.rise < PULL.tapTravel) {
+          // 根元で長押ししても壁は伸びない。上への動きがなければ回数を残してやり直す。
+          if (pull.rise < PULL.tapTravel && (pull.t < PULL.tapDuration || pull.startY < PULL.tapTravel)) {
             events.push({ type: 'pullTap' });
             break;
           }

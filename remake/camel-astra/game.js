@@ -7,6 +7,8 @@ import { view } from "./view.js";
 import { CAMEL_CUPS, scoreRace } from "../js/minigames/camel-race-model.js";
 import { createTraining } from "./training.js";
 import { rivalGuide } from "./rivals.js";
+import { createStable } from "./stable.js";
+import { skills } from "./bond.js";
 import { meeting } from "./meeting.js";
 const DT = 1 / 120;
 const timeText = (seconds, precision = 2) => {
@@ -34,6 +36,17 @@ const save = (key, value) => {
     /* セッション内だけでも走れる */
   }
 };
+function localBond() {
+  try {
+    const saved = JSON.parse(read("bond"));
+    if (saved) return saved;
+  } catch {
+    // 壊れていればタイムから復元する。
+  }
+  // 単体版の旧記録は大会ごとにタイムだけ。記録がある各大会の1走分を反映する。
+  const plays = CAMEL_CUPS.filter(({ id }) => Number(read("time." + id)) > 0).length;
+  return { plays };
+}
 const set = (el, value) => {
   if (el.textContent !== String(value)) el.textContent = value;
 };
@@ -99,6 +112,7 @@ export function mountRace(host, options = {}) {
     ".bar i",
     ".breath b",
     ".recover-fx",
+    ".skill-call",
     ".speed b",
     ".speed i",
     ".cutin",
@@ -124,6 +138,7 @@ export function mountRace(host, options = {}) {
     previous,
     returnTo;
   let s, frame, last, countdown, carry, showUntil, message, gradeUntil, pulseUntil, finishTime;
+  let skillUntil = 0;
   let pointer = null,
     keyDown = false;
   function sound() {
@@ -163,7 +178,7 @@ export function mountRace(host, options = {}) {
         ? $(".leave")
         : ["cups", "guide", "rivals"].includes(next)
           ? $("." + next + " .return-title")
-          : $(".pause");
+          : next === "stable" ? $(".stable-back") : $(".pause");
     const lastClose = $('[data-test="camel-close"]');
     if (close !== lastClose) {
       delete lastClose.dataset.test;
@@ -182,7 +197,8 @@ export function mountRace(host, options = {}) {
     level = index;
     const cup = CAMEL_CUPS[level];
     resetInput();
-    s = createRace(Math.max(0, level - 1), seed ?? Math.floor(Math.random() * 2 ** 32), cup);
+    s = createRace(Math.max(0, level - 1), seed ?? Math.floor(Math.random() * 2 ** 32), { ...cup, skill: stable.skill });
+    skillUntil = 0;
     carry = gradeUntil = pulseUntil = showUntil = finishTime = 0;
     message = "";
     countdown = 3;
@@ -379,7 +395,11 @@ export function mountRace(host, options = {}) {
     if (!decided) return;
     const winner = s.photo.lanes.find((r) => r.id === s.order[0]);
     set($(".winner strong"), winner.name);
-    set($(".outcome"), s.won ? "あなたの勝利！" : "ハビーバ（あなた）は" + s.rank + "着");
+    const cheer = stable.firstWin ? "初勝利！ やったな、ハビーバ！"
+      : s.splits[2]?.rank > 1 ? "大逆転！ 信じてたぞ、相棒！"
+      : Math.abs(s.margin) < 1 ? "逃げ切った！ いいぞ、相棒！"
+      : "やったな、ハビーバ！";
+    set($(".outcome"), s.won ? cheer : "ハビーバ（あなた）は" + s.rank + "着");
     set($(".difference"), marginText());
     audio.play(s.won ? "victory" : "result");
   }
@@ -424,7 +444,11 @@ export function mountRace(host, options = {}) {
     for (const fx of s.fx) if (fx.type === "recover") showRecoverFx(fx);
     s.fx.length = 0;
     for (const event of s.events) {
-      if (event !== "finish") audio.play(event);
+      if (event !== "finish") audio.play(event === "skill" ? "ready" : event);
+      if (event === "skill") {
+        set(hud[".skill-call"], skills.find(({ id }) => id === s.skill).call);
+        skillUntil = s.t + 1.65;
+      }
       if (["perfect", "good", "miss"].includes(event)) {
         judge.dataset.grade = event;
         set(judge, event.toUpperCase() + (event === "miss" ? "" : "!"));
@@ -461,7 +485,8 @@ export function mountRace(host, options = {}) {
       }
       if (event === "finish") {
         // ゴール演出中に訪問が中断されても完走を落とさない。
-        run = scoreRace(scoreState(s));
+        run = { ...scoreRace(scoreState(s)), skill: s.skill, bestCombo: s.bestCombo, counters: s.counters };
+        stable.finish(run);
         delete photo.dataset.phase;
         photo.classList.toggle("win", s.won);
         // 接戦か1着の時だけリプレイを映す。1頭だけなら最後のひと伸びから映す（#5470、#5558）。
@@ -490,6 +515,7 @@ export function mountRace(host, options = {}) {
       track.draw(s, dt, 0, motion.matches, finishTime, false);
       return;
     }
+    hud[".skill-call"].hidden = !!training || s.t >= skillUntil;
     const delta = s.cue ? s.cue.at - s.t : Infinity;
     const visible = s.cue && delta <= s.cue.lead;
     const hit = training ? training.canCall() : Math.abs(delta) <= PERFECT;
@@ -716,6 +742,7 @@ export function mountRace(host, options = {}) {
       e.preventDefault();
       e.stopPropagation();
       if (screen === "paused") change(previous);
+      else if (screen === "stable") stable.back();
       else if (screen === "rules") change(returnTo);
       else if (["guide", "cups", "training", "rivals"].includes(screen)) change("title");
       else if (onExit && ["title", "result"].includes(screen)) onExit();
@@ -742,6 +769,12 @@ export function mountRace(host, options = {}) {
   listen(window, "blur", pause);
   listen(document, "visibilitychange", () => {
     if (document.hidden) pause();
+  });
+  const stable = createStable({
+    $, action, change,
+    record: onExit ? options.camelRecord : localBond(),
+    save: onExit ? null : (bond) => save("bond", JSON.stringify(bond)),
+    onEquip: options.onEquip,
   });
   const guide = rivalGuide({ $, action, assets, change, track, motion });
   const observer = new ResizeObserver(() => {

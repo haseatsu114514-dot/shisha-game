@@ -130,7 +130,7 @@ function punched(ctx, r, t, base, x, y) {
   ctx.drawImage(base, -x, -y);
 }
 
-export function createPunch(canvas, { onPunch, onDone }) {
+export function createPunch(canvas, { onPunch, onDone, onMiss }) {
   const ctx = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let base, holes, radius, count, frame, active, preparation;
@@ -170,7 +170,9 @@ export function createPunch(canvas, { onPunch, onDone }) {
     // 小さい画面でも直径44pxは押せる。既に開いた穴の連打は隣の穴に移さない。
     const distance = site => Math.hypot(site.x - x, site.y - y);
     const nearest = holes.reduce((a, b) => distance(a) < distance(b) ? a : b);
-    if (distance(nearest) <= Math.max(radius * 1.6, 22 * SIZE / rect.width)) punch(nearest);
+    const hit = distance(nearest) <= Math.max(radius * 1.6, 22 * SIZE / rect.width);
+    if (hit && nearest.at === null) punch(nearest);
+    else if (count < holes.length) onMiss?.(hit);
   });
   function punchNext() {
     if (!active) return;

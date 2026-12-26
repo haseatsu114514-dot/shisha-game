@@ -8,6 +8,8 @@
 // 説明の間（チュートリアルの初回の説明は本編が部品を出す前、「？」は本編が作業台を止めている）は、説明が指すボタンを押せる形で見せる
 // （押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、ボトル→目安の線→注ぐ・こぼす→決定の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
+import { state } from "../../../core/state.js";
+import { equippedSkin } from "../../../core/tool-skins.js";
 import { el } from "../../../core/util.js";
 import { WATER, waterDrawFeel, waterDrawScale } from "../../../craft/water.js";
 import { TUTORIAL_STEP_HELP, WATER_LESSON_LINES } from "../../../craft/bench-ui.js";
@@ -16,7 +18,7 @@ import { rigPerformance } from "../../../craft/rig-performance.js";
 import { rigModelName } from "./rig-model.js";
 import { waterReflections } from "./water-reflections.js";
 import { bottleLiquid, spillStream } from "./water-tilt.js";
-import { waterBottle } from "./water-bottle.js";
+import { waterBottle, waterBottleFinish } from "./water-bottle.js";
 import { drawWantsOf, wantMarks } from "./draw-wants.js";
 import { speech } from "./tutorial.js";
 
@@ -84,6 +86,8 @@ export const waterView = {
     // 未所持やレッスンでも公式台の Blender 素材を使う。所持・採点には影響させない。
     const model = rigModelName(cs) || "pro";
     const shape = waterBottle(model);
+    const finish = equippedSkin(state, "rig");
+    const skin = finish?.moonlight && model !== "tabletop" ? finish : null;
     const src = imgFileUrl(`ui/served/water_${model}.webp`);
     const { upright: waterY, pose } = bottleLiquid(shape);
     const id = `vtcw${++uid}`, { inner, pivot: [px, py] } = shape;
@@ -104,7 +108,8 @@ export const waterView = {
       <img class="vtc-glass" style="transform-origin:${100 * px / w}% ${100 * py / h}%" src="${src}" alt="" draggable="false">
       <svg class="vtc-bottle-svg fx" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}f"><rect class="vtc-w-fxclip" x="-400" y="-900" width="${w + 800}" height="0"/></clipPath></defs>
         <g clip-path="url(#${id}f)"><path class="vtc-w-stream" fill="url(#${id}s)" d=""/></g><path class="vtc-w-spill" d=""/>
-        <g clip-path="url(#${id})"><path class="vtc-w-line2" d="M0 ${waterY(WATER.low)}H${w} M0 ${waterY(WATER.high)}H${w}"/></g>
+        <g clip-path="url(#${id})">${waterBottleFinish(id, shape, skin, waterY(WATER.high))}
+          <path class="vtc-w-line2" d="M0 ${waterY(WATER.low)}H${w} M0 ${waterY(WATER.high)}H${w}"/></g>
         <g clip-path="url(#${id})"><g class="vtc-w-drops">${"<circle r=\"0\"/>".repeat(7)}</g></g></svg>
       <img class="vtc-sink front" src="${ART}ui-sink-faucet.webp" alt="" draggable="false"><i class="vtc-cabinet"></i>` });
     const { spillCutPct } = rigPerformance(cs?.equip?.rig);
@@ -156,11 +161,11 @@ export const waterView = {
     // ---- 水の揺れ（試作の stepWater と同じ動き。水量と注ぐ・こぼすは本編の画面から毎フレーム読む）
     const q = (c) => bottle.querySelector(c);
     const S = { h: new Float32Array(28), v: new Float32Array(28), turn: 0, tipTime: 0, trailing: false, slope: 0, slopeV: 0, head: null, tail: null, bub: [], drops: [], spawn: 0, kick: 0, was: false,
-      glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), guide: q(".vtc-w-line2"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
+      skin: q(".vtc-w-skin"), glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), guide: q(".vtc-w-line2"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
     // 試遊と装備台で同じ光と泡を使う。水の描画中だけ更新する。
-    const reflect = waterReflections(pic, model !== "pro");
+    const reflect = waterReflections(pic, model !== "pro" || !!skin);
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let raf = 0, last = 0, lastFlow = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0, scalePos = "";
     const written = new WeakMap();
@@ -305,6 +310,7 @@ export const waterView = {
         S.glass.style.scale = scale;
         S.glass.style.transform = `rotate(${ang.toFixed(2)}deg)`;
         attr(S.clip, "transform", rotation);
+        if (S.skin) attr(S.skin, "transform", rotation);
         attr(S.guide, "opacity", Math.max(0, 1 - progress * 3).toFixed(2));
         lastRotation = rotation;
       }

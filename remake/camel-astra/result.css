@@ -1,7 +1,7 @@
 /* 競走場の電光掲示板と着順表 */
 [data-screen=result] .result {
   background:#211929;
-  grid-template-rows:minmax(0,1fr) 7cqh max(var(--touch),6cqh) 33cqh 7cqh auto;
+  grid-template-rows:minmax(0,1fr) max(var(--touch),6.8cqh) 7cqh max(var(--touch),6cqh) 33cqh 7cqh auto;
 }
 .racecourse {
   display:grid; place-items:center; position:relative; isolation:isolate; overflow:hidden;
@@ -14,7 +14,7 @@
 }
 .board {
   position:relative; display:grid; justify-items:center; align-content:center;
-  width:59cqw; height:min(40cqw,21cqh); gap:.8cqh;
+  width:59cqw; height:min(40cqw,21cqh,94%); gap:.8cqh;
   color:#ffda73;
   background:radial-gradient(#513039 20%,transparent 25%) 0 0 / 1.1cqw 1.1cqw #201623;
   border:.65cqw solid #100f1c; border-radius:1.8cqw;
@@ -129,4 +129,21 @@
   .splits > div:nth-child(2) { animation-delay:.06s; }
   .splits > div:nth-child(3) { animation-delay:.12s; }
   .splits > div:nth-child(4) { animation-delay:.18s; }
+}
+
+.bond-reward {
+  height:100%; width:100%; padding:0 3.6cqw; gap:1.3cqw;
+  background:linear-gradient(100deg,#9c273a,#782233 42%,#451f32 98%);
+  border-block:.4cqw solid #ebb377; color:#ffecbc; font-size:4cqw;
+}
+.bond-reward > svg { width:4.4cqw; height:4.4cqw; color:#ffd68e; }
+.bond-reward strong { white-space:nowrap; }
+.bond-reward span { flex:1; font-size:3.65cqw; color:#fff9de; }
+.prizes { display:flex; align-items:center; padding-left:1.5cqw; gap:.5cqw; }
+.prizes svg { width:8.6cqw; height:8.6cqw; margin-left:-2.5cqw; filter:drop-shadow(0 .4cqw .5cqw #2b1012); }
+@media (prefers-reduced-motion:no-preference) {
+  .prizes svg { animation:medal-arrive .4s cubic-bezier(.2,1.5,.6,1) backwards; }
+  .prizes svg:nth-child(2) { animation-delay:.1s; }
+  .prizes svg:nth-child(n+3) { animation-delay:.2s; }
+  @keyframes medal-arrive { from { opacity:0; scale:.35; rotate:-25deg; } }
 }

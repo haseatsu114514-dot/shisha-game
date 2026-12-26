@@ -90,9 +90,9 @@ for(const [quality,expected] of [[98,1],[20,4]]) {
 console.log('PASS: chapter2 irrevocable 3×10 votes, good/bad ranks, JSON checkpoint rollback, committed consumption, retry, two cares and chapter1/relationships');
 
 for (const [scores, rank, points, text] of [
-  [[87, 87, 87, 89], 1, [16, 9], "二度目の調整後の投票で、2位より5点多く取った。最終7点差。"],
+  [[83, 83, 86, 86], 1, [13, 12], "二度目の調整後の投票で、2位より5点多く取った。最終1点差。"],
   [[95, 95, 95, 95], 1, [20, 5], "提供後の投票で、2位より5点多く取った。最終15点差。"],
-  [[60, 60, 60, 60], 4, [1, 12], "準備の投票で、首位に3点及ばなかった。最終11点差。"],
+  [[60, 60, 60, 60], 4, [1, 20], "提供後の投票で、首位に6点及ばなかった。最終19点差。"],
 ]) {
   const value = newState(); value.chapter = 2; value.weatherSeed = 0; // 通常の調子で講評の文面を固定。
   const attempt = startAttempt(value, { careHistory: [{ score: scores[2] }, { score: scores[3] }] });

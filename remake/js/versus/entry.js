@@ -10,7 +10,7 @@ import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt } from "./cast.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
-  nextOpponent, completeMatch, assistLevel, SSS_SCORE } from "./rules.js";
+  nextOpponent, completeMatch, lossCount, assistLevel, SSS_SCORE } from "./rules.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 
 const root = document.getElementById("versus");
@@ -672,8 +672,10 @@ function result(rival, match, prev, saved, game, still) {
     won && el("p.sv-tip", advice),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
     el("footer", won ? [action(clear ? "おまけ" : "次の相手へ", proceed)] :
-      [action("もう一回", () => battle(rival, true)),
-        action(progress.defeated.length >= RIVALS.length - 1 ? "選択画面に戻る" : "相手を変える", choose, "sv-back")]),
+      [action("コンティニューへ", () => {
+        root.hidden = true;
+        game.continueMatch(rival, lossCount(progress), () => battle(rival, true), choose);
+      })]),
   ]);
   // 通常はここから任意で開く。短い会話で先に見た一枚も、同じ絵を使って見返せる。
   if (still) {

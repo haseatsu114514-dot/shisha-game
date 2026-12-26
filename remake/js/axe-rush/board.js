@@ -8,13 +8,13 @@ const R = 134,
   ink = "#241820",
   cyan = "#47f7ff";
 export const houseMesh = hatchet(AXE_EQUIPMENT.house, R * BLADE.halfLength);
-const DRAW_MS = 148, LOAD_MS = 36;
+const DRAW_MS = 150, LOAD_MS = 40;
 // How far the arm lifts as the finger lands, how much further it draws
 // while the finger climbs, and how fast it gets there.
-const RAISED = .62, EXTRA_DRAW = .1, RAISE_MS = 45;
-export const DRIVE_MS = 104;
+const RAISED = .62, EXTRA_DRAW = .1, RAISE_MS = 72;
+export const DRIVE_MS = 108;
 export const SWING_MS = DRAW_MS + LOAD_MS + DRIVE_MS;
-export const FLIGHT_MS = 216;
+export const FLIGHT_MS = 330;
 const point = (x, y) => [x * R, y * R];
 function disk(c, x, y, r, fill, stroke, width = 1) {
   c.beginPath();
@@ -238,6 +238,7 @@ export class Board {
     const canvas = root.querySelector(".board canvas");
     this.surface = canvas;
     this.hand = root.querySelector(".hand");
+    this.playfield = this.hand.parentElement;
     this.hand.style.transformOrigin = `${100 * gripPose.x / gripPose.size}% ${100 * gripPose.y / gripPose.size}%`;
     this.openHand = this.hand.querySelector(".release");
     this.rival = root.querySelector(".cut canvas");
@@ -281,6 +282,7 @@ export class Board {
     this.drawn = 0;
     delete this.hand.dataset.released;
     this.hand.style.removeProperty("transform");
+    this.playfield.style.removeProperty("--draw-pan");
     if (this.gear !== game.gearId) {
       this.gear = game.gearId;
       this.equipped = this.gear === "house" ? houseMesh : hatchet(AXE_EQUIPMENT[this.gear], R * BLADE.halfLength);
@@ -363,7 +365,9 @@ export class Board {
       this.rest = {
         x: hand.offsetLeft + hand.offsetWidth * gripPose.x / gripPose.size,
         y: hand.offsetTop + hand.offsetHeight * gripPose.y / gripPose.size,
-        width: hand.parentElement.clientWidth,
+        width: this.playfield.clientWidth,
+        height: this.playfield.clientHeight,
+        size: hand.offsetWidth,
       };
       this.aim("power", shot.aim, shot.aim);
     }
@@ -394,12 +398,20 @@ export class Board {
   // Lift past the right shoulder, then drive down from above the target.
   // The elbow leads the downswing and the heavy head turns over last.
   pose({ draw, hinge = 0, drive = 0, follow = 0 }) {
-    const { x, y, width } = this.rest;
+    const { x, y, width, height, size } = this.rest;
     const arc = Math.sin(Math.PI * draw);
-    const dx = (.8 * width - x) * draw + width * (.08 * arc - .10 * drive - .14 * follow);
-    const dy = (.38 * width - y) * draw + width * (.25 * drive ** 2 + .58 * follow);
-    const tilt = 23 * draw + 9 * arc + 9 * hinge - 38 * drive ** 2.5;
-    const scale = 1 + .16 * draw - .26 * drive ** 2;
+    // Look up with the rising axe. The blade stays below the score strip,
+    // including on short screens where the foreground arm is smaller.
+    const high = .20 * width + .58 * size;
+    if (!this.reduced) {
+      const pan = width * (.20 * draw - .07 * drive ** 2) * (1 - follow) ** 2;
+      this.playfield.style.setProperty("--draw-pan", pan + "px");
+    }
+    const dx = (.77 * width - x) * draw + width * (.09 * arc - .09 * drive - .18 * Math.sin(Math.PI * follow));
+    const reach = .21 * width * drive ** 2;
+    const dy = (high - y) * draw + reach + (height + size * .4 - high - reach) * follow;
+    const tilt = 16 * draw + 6 * arc + 12 * hinge - 36 * drive ** 3;
+    const scale = 1 + .055 * draw - .15 * drive ** 2;
     this.hand.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${scale})`;
   }
 
@@ -407,7 +419,8 @@ export class Board {
     // Carry on from wherever the arm has reached.
     this.stopRaising();
     // Settle briefly at the top, including on a short flick or Space.
-    const draw = this.drawn + (1 - this.drawn) * Math.sin(Math.min(1, ms / DRAW_MS) * Math.PI / 2);
+    const lift = Math.min(1, ms / DRAW_MS);
+    const draw = this.drawn + (1 - this.drawn) * (lift * (2 - lift));
     const hinge = Math.min(1, Math.max(0, (ms - DRAW_MS) / LOAD_MS));
     const drive = Math.min(1, Math.max(0, (ms - DRAW_MS - LOAD_MS) / DRIVE_MS));
     this.pose({ draw, hinge, drive });
@@ -426,17 +439,17 @@ export class Board {
     if (!this.opponent) {
       // Carry the wrist through release at the same downward speed.
       const drop = Math.min(1, ms / FLIGHT_MS);
-      const follow = 1 - (1 - drop) ** 2;
+      const follow = drop + .32 * drop * drop * (1 - drop);
       this.pose({ draw: 1, hinge: 1, drive: 1, follow });
-      this.openHand.style.transform = `rotate(${-36 * follow}deg)`;
-      this.openHand.style.opacity = Math.min(1, 1.8 * (1 - drop));
+      this.openHand.style.transform = `rotate(${-48 * Math.sin(follow * Math.PI / 2)}deg)`;
     }
     const at = (p) => viewOf(shot, R, p, 0, this.opponent, this.camera);
     const project = at(progress);
     // Trace the moving highlights in perspective, fading before impact.
     if (progress < .9) {
       const c = this.fx;
-      const trail = Array.from({ length: 6 }, (_, i) => at(Math.max(0, progress - (6 - i) * .014)));
+      const span = this.opponent ? .014 : .021;
+      const trail = Array.from({ length: 6 }, (_, i) => at(Math.max(0, progress - (6 - i) * span)));
       trail.push(project);
       c.save();
       c.lineCap = "round";
@@ -457,6 +470,8 @@ export class Board {
   }
 
   impact(shot, ms) {
+    // A skipped flight frame may have left the camera raised.
+    if (this.playfield.style.getPropertyValue("--draw-pan")) this.playfield.style.removeProperty("--draw-pan");
     this.frame(shot.score < 5);
     const c = this.fx;
     this.clear();
@@ -485,21 +500,22 @@ export class Board {
       }
     }
     c.restore();
-    if (t < 1 && shot.score >= 4) flare(c, x, y, t, shot.score);
+    // Keep the edge clear during the contact hold. Debris follows the strike.
+    if (t > 0 && t < 1 && shot.score >= 4) flare(c, x, y, t, shot.score);
     if (shot.stuck || t < 1) {
       drawHatchet(c, this.mesh, viewOf(shot, R, 1, this.reduced ? 1200 : ms), shot.stuck ? 1 : 1 - t);
     }
-    if (shot.stuck && t < 1) {
+    if (shot.stuck && t > 0 && t < 1) {
       c.save();
       c.translate(x, y);
       c.globalAlpha = (1 - t) ** 1.4;
       for (let j = 0; j < 22; j++) {
         const a = 2.4 * j,
-          d = t * (70 + ((j * 43) % 100));
+          d = t * (2 - t) * (88 + ((j * 43) % 110));
         c.save();
-        c.translate(Math.cos(a) * d, Math.sin(a) * d + 104 * t * t - 39 * t);
+        c.translate(Math.cos(a) * (d + 10), Math.sin(a) * (d * .7 + h) + 210 * t * t - 76 * t);
         c.rotate(a + 8 * t);
-        c.scale(0.38 + (j % 4) * 0.28, 0.52 + (j % 3) * 0.24);
+        c.scale(.6 + (j % 4) * .4, .65 + (j % 3) * .36);
         path(c, "M-6 0L-1 -2L7 1L-2 3Z", ["#c87b32", "#ffc263", "#ffebae"][j % 3], "#612c0d", 1);
         c.restore();
       }

@@ -534,6 +534,7 @@
   }
 
   .play, .lineup, dialog:has(.choices, .results) {
+    --pink: #ffaacc;
     --wide-top: calc(11.6 * var(--ax));
     --wide-size: calc(20 * var(--ax));
     --ceiling: var(--wide-top);
@@ -546,7 +547,6 @@
   .play {
     overflow: clip;
     isolation: isolate;
-    --pink: #ffaacc;
     --cast: min(44cqh, 38 * var(--ax));
     /* Keep the room and canvases at their wide-shot size. Only their transforms
        animate, so zooming never needs a full layout and repaint per frame. */
@@ -556,6 +556,7 @@
     grid-template-rows: var(--wide-top) var(--wide-size) 1fr var(--foot);
   }
   .play::before, .lane {
+    translate: 0 var(--draw-pan, 0px);
     transform: translateY(var(--pan)) scale(var(--zoom));
   }
   .play::before {
@@ -586,6 +587,25 @@
     padding-inline: var(--ax);
     position: relative;
     z-index: 1;
+  }
+  .play[data-phase="ready"] .advice { font-size: max(12px, calc(1.47 * var(--ax))); }
+  .hud .margin {
+    position: absolute;
+    top: 91%;
+    left: 50%;
+    translate: -50% 0;
+    pointer-events: none;
+    color: #fff3da;
+    font-size: max(12px, calc(1.36 * var(--ax)));
+    line-height: 1.65;
+    font-weight: 900;
+    padding-inline: 2em;
+    white-space: nowrap;
+    background: linear-gradient(90deg, transparent, #190c0af5 18% 82%, transparent);
+    border-block: 1px solid;
+    border-image: linear-gradient(90deg, transparent, currentColor, transparent) 1;
+    &[data-leader="player"] { color: var(--gold); }
+    &[data-leader="opponent"] { color: var(--pink); }
   }
   .hud .square {
     width: 100%;
@@ -805,6 +825,7 @@
     font-size: calc(1.32 * var(--ax));
   }
   .solo b { color: var(--gold); }
+  .solo b.cleared { color: #70ffdb; }
   .solo > div { max-width: 90%; }
   [data-tutorial="false"]:is([data-phase="horizontal"], [data-phase="vertical"], [data-phase="power"]) .bubble {
     visibility: hidden;
@@ -1378,6 +1399,19 @@
   .results {
     text-align: center;
   }
+  .results .scorecard {
+    display: block;
+    width: 100%;
+    margin: calc(.7 * var(--ax)) 0;
+    padding: .25em .4em;
+    border-block: 1px solid #ffc76555;
+    background: linear-gradient(90deg, #ffb0320c, #fff1d310, #ff6eaf0c);
+    .view { font-size: max(12px, calc(1.36 * var(--ax))); color: #fff0ca; }
+    .slots { margin: .3em 0; color: var(--gold); }
+    .slots:last-child { color: var(--pink); }
+    .slots small, .slots i { font-size: max(12px, calc(1.45 * var(--ax))); }
+    .slots .leading { color: inherit; background: #ffffff18; box-shadow: inset 0 -2px currentColor; }
+  }
   .results .slots {
     margin: calc(1 * var(--ax)) 0;
     align-items: center;
@@ -1388,10 +1422,36 @@
       text-align: left;
     }
     i {
-      background: none;
-      border: none;
-      box-shadow: none;
       max-width: calc(3.5 * var(--ax));
+    }
+  }
+  .results .slots i:nth-of-type(6) { margin-left: var(--ax); }
+  .earned-title {
+    display: inline-block;
+    padding: .22em 2em;
+    background: linear-gradient(110deg, #ff9425, #ffe993 52%, #ffad31);
+    color: #321328;
+    clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+    letter-spacing: .08em;
+    text-shadow: none;
+  }
+  dialog[open]:has(.results) {
+    .rank-next { color: var(--gold); font-size: calc(1.4 * var(--ax)); }
+    .goal { padding: .24em .6em; border-left: .2em solid #947e9d; }
+    .goal.done { border-color: #70ffdb; background: linear-gradient(90deg, #23615e66, #18314355); }
+    .goal.failed { opacity: 1; color: #cbbcd5; }
+    .all-clear {
+      color: #fff6c3;
+      background: linear-gradient(90deg, transparent, #913514 45% 55%, transparent);
+      text-shadow: 0 1px 2px #461400;
+      padding-block: .16em;
+    }
+    .goal.failed b { color: inherit; }
+    footer .back { flex-shrink: 0; padding-inline: .6em; }
+    @media (max-height: 700px) {
+      header { margin-bottom: 18cqh; }
+      .goal { margin-block: .2em; padding-block: .08em; }
+      .rank-next { margin-block: .12em; }
     }
   }
   .rank {

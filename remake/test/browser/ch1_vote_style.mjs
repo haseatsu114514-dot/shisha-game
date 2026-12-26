@@ -65,15 +65,15 @@ await suite("ch1-vote-style", async (check) => {
   });
 
   await check("sakurai-match-attack-band-and-board", async (page) => {
-    // 途中経過の札（審査員ごとの見る所）は自動送りで短く出るので、始める前から待っておく。
-    const focus = page.locator(t("judge-focus")).first().waitFor({ state: "attached", timeout: LONG }).then(() => true, (error) => error);
+    // 途中経過の札（審査員ごとの入れ先）は自動送りで短く出るので、始める前から待っておく。
+    const pick = page.locator(t("judge-pick")).first().waitFor({ state: "attached", timeout: LONG }).then(() => true, (error) => error);
     await startTournament(page, { aim: "attack" });
     await page.locator(t("attack-band")).waitFor({ state: "visible", timeout: LONG });
     assert.equal(await benchVersion(page), "sakurai", "桜井版の試合は、リニューアル前の作業台で作る");
     const band = await page.locator(t("attack-band")).evaluate((node) => ({ low: Number(node.dataset.low), high: Number(node.dataset.high), h: node.getBoundingClientRect().height }));
     assert(band.high > band.low && band.h >= 8, `攻めの帯が見える高さで出る ${JSON.stringify(band)}`);
     assert.equal(await page.locator(t("attack-band-note")).textContent(), "攻め");
-    assert.equal(await focus, true, "途中経過に審査員ごとの見る所が出る");
+    assert.equal(await pick, true, "途中経過に審査員ごとの入れ先が出る");
     await page.waitForFunction(() => window.__remake.state.tournament?.voteAttempt?.result, null, { timeout: LONG, polling: 200 });
     const p = await voteAttempt(page);
     assert.equal(p.style, "sakurai"); assert.equal(p.rulesVersion, 3);
