@@ -993,6 +993,49 @@ test("会計: ひと押しで受ける。ファンは満足の段で決まる。
   assert.equal(done.mixes[0].label, mixName(plain.results.find((row) => row.tableId === 1).mix), "好評だったミックスに残る");
 });
 
+test("おかわりの仕込み中の閉店: 未提供のおかわりではなく、提供済みの初回だけを好評ミックスに記録する（#6274）", () => {
+  const run = (finishByAct) => {
+    let s = createFloorNight({ seed: 582, level: 1, chapter: 1, daytime: true,
+      venue: { id: "tonari", rules: { handSize: 6 } } });
+    const steps = [
+      [81, "order", 1, "rosejasmine"], [85, "order", 2, "mint"], [122, "order", 3, "minttea"],
+      [126, "tend", 2], [133, "tend", 1], [139, "care", 1, "chat"], [139, "care", 2, "chat"],
+      [158, "tend", 2], [164, "care", 1, "water"], [164, "care", 2, "water"],
+      [172, "tend", 1], [174, "tend", 3], [177, "care", 3, "water"], [190, "tend", 2],
+      [195, "shuffle"], [199, "shuffle"], [203, "shuffle"],
+      [212, "order", 1, "fruittea"], [213, "order", 2, "tropical"], [214, "order", 3, "mojito"],
+    ];
+    for (const [t, type, tableId, value] of steps) {
+      s = floorTick(s, t - s.t);
+      s = act(s, { type, tableId, ...(type === "order" ? { mix: value } : type === "care" ? { verb: value } : {}) });
+    }
+    assert.equal(at(s, 3).phase, "prep", "3卓のおかわり（モヒート）は仕込み中のまま閉店を迎える");
+    s = floorTick(s, 239 - s.t);
+    return floorResult(finishByAct ? act(s, { type: "finish" }) : floorTick(s));
+  };
+  for (const finishByAct of [false, true]) {
+    const r = run(finishByAct);
+    assert.equal(r.mixes[0].id, "minttea", "提供済みのミントティーが99点で1位");
+    assert.equal(r.mixes[0].avg, 99);
+    assert.ok(!r.mixes.some((m) => m.id === "mojito"), "未提供のモヒートは好評ミックスに載らない");
+    assert.equal(r.groups.filter((g) => g.tableId === 3).at(-1).mix, "minttea", "明細も提供済みの一台を指す");
+    assert.deepEqual([r.sales, r.score, r.rank], [17400, 19, "C"], "売上・平均満足度・ランクは維持する");
+  }
+});
+
+test("初回の仕込み中の閉店: 未提供の一台は明細の mix が null で、好評ミックスに載らない（#6274）", () => {
+  let s = createFloorNight({ seed: 582, level: 1, chapter: 1, daytime: true,
+    venue: { id: "tonari", rules: { handSize: 6 } } });
+  s = until(s, (x) => at(x, 1).phase === "order");
+  const mix = s.hand[0];
+  s = act(s, { type: "order", tableId: 1, mix });
+  assert.equal(at(s, 1).phase, "prep");
+  const r = floorResult(act(s, { type: "finish" }));
+  const row = r.groups.find((g) => g.tableId === 1);
+  assert.equal(row.mix, null, "初回が未提供なら明細にミックスを残さない");
+  assert.ok(!r.mixes.some((m) => m.id === mix), "未提供の一台は集計しない");
+});
+
 test("フィーバー: 使った刻みだけ消費して切り上げられ、残りをもう一度使える", () => {
   let s = createFloorNight({ seed: 5, level: 2, night: "full" });
   for (let i = 0; i < 80; i++) {
