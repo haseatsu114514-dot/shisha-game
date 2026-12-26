@@ -2230,6 +2230,8 @@ export const bgmDuckLevel = () => bgmDuck;
 
 // 新規大会曲は約 -14 LUFS にそろえる。設定変更・フェード中も曲ごとの倍率を保つ。
 const BGM_GAIN = { sweets_or_sweets: 0.55, bgm_tournament_edm: 0.51, bgm_tournament_craft: 0.67, bgm_continue_urgent: 0.68, bgm_axe: 0.79 };
+// 曲頭の無音は初回だけ残す。実測の立ち上がり（約570ms / 530ms）の少し前から繰り返す。
+const LOOP_IN = { kansetsu_shomei_to_black_coffee: .55, bgm_tetsuko_time: .51 };
 const bgmEnabled = () => !config.mute && !config.muted && Number(config.bgmVolume) > 0;
 const bgmLevel = (key) => config.mute || config.muted || bgmPaused ? 0
   : config.bgmVolume * (BGM_GAIN[key] ?? 1) * bgmDuck;
@@ -2620,11 +2622,17 @@ export function playBgm(key, { resumeFading = false } = {}) {
     };
     const onError = () => { if (isCurrent() && !fallBackContinue()) retryOnGesture(); };
     const onEnded = () => { if (isCurrent()) stopBgm(0); };
+    const loopIn = LOOP_IN[key];
+    const onLoop = () => {
+      if (currentEl === a && currentKey === key && a.loop && a.currentTime < .05 && a.duration > loopIn) a.currentTime = loopIn;
+    };
+    if (loopIn) a.addEventListener("seeked", onLoop);
     a.addEventListener("error", onError, { once: true });
     if (reuse) {
       if (key === "bgm_staff_roll") a.addEventListener("ended", onEnded, { once: true });
       reusableCleanup = () => {
         a.removeEventListener?.("error", onError);
+        if (loopIn) a.removeEventListener?.("seeked", onLoop);
         if (key === "bgm_staff_roll") a.removeEventListener?.("ended", onEnded);
       };
     }
