@@ -346,7 +346,7 @@ function checkRulesQuiet(rows) {
     assert.equal(s.pendingInvite.event, `friend_${id}`);
     assert.equal(s.pendingInvite.originId, s.inbox[0].originId);
     assert.equal(s.money, 3400); assert.ok(!s.friendHangouts?.[id]);
-    assert.match(relationshipStatus(id).hint, s.pendingInvite.afterClose ? /今夜の閉店後に自動で会いに行く/ : /会う約束/);
+    assert.match(relationshipStatus(id).hint, /会う約束/);
     assert.deepEqual(inviteView().contacts(), []);
   }
   for (const id of ["rio", "minto", "tsumugi", "ageha", "hiyori", "samechan"]) {

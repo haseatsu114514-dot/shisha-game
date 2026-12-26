@@ -93,6 +93,7 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
     withMinigameStyles: async name => assert.equal(name, "tournament"),
     // 心得の盤の章クリアの経験値（#2166）。この検査は背景と報酬の順番だけを見るので、経験値は記録だけ。
     awardChapterClearExp: () => observe("chapter-clear-exp"),
+    levelGrowth: () => true, // 現行本編のレベル制（表示文言のみ）
     play, setBg: setBackground,
     dayCard: async title => {
       assert.equal(title, "翌朝");
@@ -135,7 +136,6 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
       ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),
     radar: () => ({}),
     chapterGrowthChart: () => ({}), // 章末の伸びのグラフ（心得の盤なら三角。#2166）
-    levelGrowth: () => true, // 本編は常にレベル制。章末の一文の選び分けにだけ使う
     // 章クリアのフレーバーカードの入口（#4793）。保存・共有は別の検査（flavor_card）が見るので、ここではボタンを出さない。
     flavorCardButton: () => null,
   };
