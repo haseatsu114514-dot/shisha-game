@@ -18,7 +18,7 @@ import { artImg } from "./art.js";
 import { sparks, burstFlash, shockRing, fxMode } from "./fx.js";
 
 import { RINGS, templateComplete, evaluateFoil, liveFoilProgress, usesFoil, skippedFoilResult,
-  effectiveOpenings, foilHeatProfile, HOLE_SIZES, needleSweep, sweepDuration, judgeTiming,
+  effectiveOpenings, foilWarmupLevel, HOLE_SIZES, needleSweep, sweepDuration, judgeTiming,
   JUDGE_KIND, RHYTHM, rhythmBonusForCombo, pressDepth, pressLimit, TIMING_WINDOWS_MS } from "./holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, LIGHT_HOLE_TEMPLATE, availableHoleTemplates, ringsForTemplate, templateCountsLabel, templateName } from "./holes_templates.js";
 import { stepVent } from "./steps.js";
@@ -134,10 +134,10 @@ async function chooseTemplate(panel, cs, freshPhases) {
         for (const dot of step.dots) sizes[redo.has(dot.key) ? "small" : dot.depth]++;
         holes.holeSizes = sizes;
       }
-      const { warmup } = foilHeatProfile(holes);
+      const warmup = foilWarmupLevel(holes);
       // 吸い感は、水と詰め方に穴を加えた完成の見込み（左上の吸い感の目盛りと同じ。穴だけで見ると目盛りと食い違った）
       step.draw = `吸い感：${drawFeel({ ...cs, holes })}`;
-      step.heat = `熱：${warmup > 1.015 ? "上がりやすい" : warmup < .985 ? "上がりにくい" : "標準"}`;
+      step.heat = `熱：${warmup > 0 ? "上がりやすい" : warmup < 0 ? "上がりにくい" : "標準"}`;
       const forecast = drawResistance({ ...cs, holes });
       if (panel.directCraft) Object.assign(panel.drawGauge, { current: currentDraw, forecast });
       else updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), currentDraw, forecast);
@@ -477,7 +477,7 @@ export async function runHoles(cs) {
     // VSの縦画面では今刺している周を箔に描く。目印と同じ中心角から、確定した穴だけを数える。
     if (cs.practiceKind === "versus") {
       const ring = state[ri];
-      step.ring = { r: ring.r, phase: ring.phase, total: ring.targets, filled: ring.taken.filter(Boolean).length };
+      step.ring = { label: ring.label, r: ring.r, phase: ring.phase, total: ring.targets, filled: ring.taken.filter(Boolean).length };
     }
     step.markers = state.flatMap((ring, i) => ring.taken.flatMap((taken, k) => taken ? [] : [{
       ...point(targetAngle(ring, k), ring.r), current: i === ri, next: i === ri && ring.aim === k,

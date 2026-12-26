@@ -36,8 +36,8 @@ export function retryTip(cs) {
 function coachFor(cs, { first, retry, judges }) {
   const fans = label => {
     const n = cs.drawWants[DRAW_LEVELS.indexOf(label)].length;
-    if (n) return first ? `この吸い感が好きな審査員は${n}人です♪` : `この吸い感が好きな審査員は${n}人だ`;
-    return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
+    if (n) return first ? `好みが合うのは${n}人です♪` : `好みが合うのは${n}人だ`;
+    return first ? "好みが合う人はいませんね〜" : "好みが合う人はいないな";
   };
   const mixTip = first ? "ハートは好きな味！ 王冠がイチ押しですッ♪"
     : "ハートは好きな味。タブで絞り込もう";
@@ -62,7 +62,7 @@ function coachFor(cs, { first, retry, judges }) {
     pack: lesson(first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
       ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
-      ["draw", first ? "選ぶと金の輪が出ますッ！ 数字は好みが合う人数です♪" : "選ぶと金の輪が動く。数字は好みが合う人数だ"],
+      ["draw", first ? "選ぶと金の輪が動きますッ！ 人の印は好みが合う人数です♪" : "金の輪が予想。人の印は好みが合う人数だ"],
     ]),
     holes: lesson(first ? "針と目印が重なったら押して、金色で離しますッ！" : "ひし形で押して金色で離そう", [
       [["cards", "foil"], first ? "穴の数でも吸い感が変わります。多いほど軽いんですッ！" : "まずは配置を選ぼう。穴が多いほど軽く吸える"],
@@ -110,7 +110,7 @@ function coachFor(cs, { first, retry, judges }) {
       }
       if (id === "holes" && step?.phase === "choose") {
         const [, done] = step.draw?.split("：") ?? [];
-        if (done) return first ? `仕上がりは「${done}」ですッ！ ${fans(done)}` : `仕上がりは「${done}」。${fans(done)}`;
+        if (done) return first ? `予想は「${done}」ですッ！\n${fans(done)}` : `予想は「${done}」。\n${fans(done)}`;
       }
       if (id === "holes" && step?.phase === "punch") {
         if (step.next === "next") return first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
