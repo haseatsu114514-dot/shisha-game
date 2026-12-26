@@ -105,8 +105,8 @@ export async function chooseMorningCity(morningNotices = () => []) {
   // 片道の運賃は行き先の札（「柚ヶ谷へ（片道200円）」）に書いてあるので、文では繰り返さない（2026-12-12 オーナー「説明が長すぎる」）。
   // 往復分が無くて札が出ない日だけ、運賃も文で伝える
   const fareNotice = canGo ? "帰りの切符代も200円必要。" : `${CH2_CITY_NAME}へは片道200円。今は往復分が足りない。`;
-  const destination = await modal({ title: "今日はどこに行こう？", body: [
-    ...notices, shortcut ? "帰りの切符代も200円必要。" : fareNotice,
+  const destination = await modal({ title: "行き先をタップで決定", body: [
+    ...notices, `所持金${state.money.toLocaleString("ja-JP")}円。駅での移動は時間消費なし。`, fareNotice,
   ].join("<br>"), options: [
     { label: `地元・${HOME_CITY_NAME}で過ごす`, value: "home", test: "ch2-morning-home" },
     ...canGo ? [{

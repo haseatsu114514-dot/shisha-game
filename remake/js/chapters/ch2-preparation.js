@@ -416,13 +416,13 @@ function morningCityNotices(nightEvents, day) {
   const tonight = new Set(nightPlan(nightEvents));
   const fixed = nightEvents[state.day];
   if (fixed?.schedule === "fixed" && !fixed.done()) tonight.add(fixed);
-  if (tonight.size) notices.push(`今夜の予定は${[...tonight].map(event => `「${event.label}」`).join("、")}。`);
+  if (tonight.size) notices.push(`今夜の予定（自動）は${[...tonight].map(event => `「${event.label}」`).join("、")}。`);
 
   const homeVisits = ["adam", "minto"].map(id => storyVisitDue({ ...state, slot: 0 }, id)
     || storyVisitDue({ ...state, slot: 1 }, id)).filter(Boolean);
   const prep = craftPrepDue(state);
   const first = [], unread = homeVisits.map(visit => visit.label);
-  if (prep) unread.push(prep.label);
+  if (prep) notices.push(`地元tonariの「入る」で${prep.label}（DAY${prep.until}まで）。`);
   for (const spot of PREPARATION_SPOTS) {
     if (isClosed(spot)) continue;
     const id = spot.charId, talk = cityVisitConversation(id);
@@ -434,8 +434,8 @@ function morningCityNotices(nightEvents, day) {
   for (const spot of knownCityOutings(state)) {
     if (spot.kind === "outing" ? !state.flags[`_ch2_visited_${spot.id}`] : !state.flags._intro_sai) first.push(spot.label);
   }
-  if (first.length) notices.push(`初めて訪ねる場所は${first.join("、")}。`);
-  if (unread.length) notices.push(`まだ読んでいない用件は${unread.join("、")}。`);
+  if (first.length) notices.push(`初めての利用は「${first.join("」「")}」。`);
+  if (unread.length) notices.push(`新しい話は「${unread.join("」「")}」。`);
   if (state.inbox?.some(item => item.day === state.day && !item.read && !item.done
     && (item.msg?.important || item.msg?.type === "invitation" || item.msg?.replies?.length))) notices.push("LIMEに未読の用件がある。");
   if (state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day) notices.push("今日はLIMEで決めた約束がある。");
@@ -486,7 +486,7 @@ export async function runChapterTwoPreparation() {
             if (spot.kind !== "tonari") return spot;
             const trial = strawberryTrialReady(state, DB.dialogues);
             return {
-              ...spot, visitHint: trial ? "苺の試作" : spot.visitHint,
+              ...spot, visitHint: trial ? "苺の試作" : craftPrepDue(state)?.label || spot.visitHint,
               hasNew: () => trial || !!craftPrepDue(state) || hasNewEvent(spot),
             };
           }) },

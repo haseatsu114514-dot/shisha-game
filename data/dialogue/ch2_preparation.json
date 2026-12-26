@@ -36,7 +36,7 @@
         },
         {
           "type": "choice",
-          "prompt": "一口目の顔について聞かれている",
+          "prompt": "一口目の表情の話。どう返そう？",
           "id": "ch2_ageha_first_chat",
           "choices": [
             {

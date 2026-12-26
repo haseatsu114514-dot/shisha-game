@@ -998,7 +998,7 @@ async function presentSettingChange({ skipAnimation = false } = {}) {
   if (!alive()) return;
   widget.classList.add("setting-change");
   SE.reelWin();
-  bubble("ぷぷっ！ 設定を引き直したよ♪", 0, "setting");
+  bubble("スロットの設定を引き直したよ♪", 0, "setting");
   if (!await waitForReel(owner, 1500) || !alive()) return;
   SE.puka();
   bubble(hint, 2400, "setting");
