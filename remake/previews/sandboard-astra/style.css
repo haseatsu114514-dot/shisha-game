@@ -106,7 +106,7 @@ canvas,section,.pit:before,#play:before{position:absolute;inset:0;width:100%;hei
 .finisher{height:4.8rem;background:#140b24;margin-top:.5rem;gap:.85rem;padding:.4rem 1rem;overflow:hidden}
 .finisher:first-of-type,.total+.finisher{color:var(--yellow)}
 .finisher img{width:3.8rem;height:3.8rem;flex-shrink:0;display:block;object-fit:contain;border-radius:.35rem;background:#312048;border:.12rem solid var(--key)}
-#screen img[src$="shout_noor.webp"]{object-fit:cover;object-position:3% 50%;aspect-ratio:1}
+#screen :is(.finisher,.guide) img[src$="shout_noor.webp"]{object-fit:cover;object-position:3% 50%;aspect-ratio:1}
 .finisher strong{margin-left:auto;font:bold italic 2rem Arial}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.5rem}
 .stats>div{justify-content:space-between;font-size:1.35rem;color:#d3c5e9}
@@ -222,3 +222,22 @@ header b{font:900 italic 3.2rem/.97 Arial}
 #power{margin-left:auto}
 #charge{font-size:1.54rem;color:var(--lilac)}
 #charge:not(:empty){animation:punch .24s ease-out}
+
+/* 同じ坂の再挑戦。コース名の位置で通過タイムを比較する。 */
+.course:has(#other:not([hidden])) #course{width:10rem;white-space:nowrap;text-align:center}
+#course.split{background:var(--plum);color:#fff;padding:0 .7rem;font:700 1.28rem/1.7 Suien;transform:skew(-6deg)}
+#course.faster,.verdict .faster{color:#70ffe1}
+.screen-results .panel{gap:.9rem}
+.verdict{display:flex;justify-content:space-evenly;align-items:center;color:var(--yellow);font-size:1.55rem}
+.verdict span{color:white;font-size:1.4rem}
+.reply{display:flex;align-items:center;background:#fff8dc;color:var(--plum);clip-path:polygon(0 4%,100% 0,98% 94%,0 100%);text-align:left;animation:cut-in .3s ease-out}
+.reply img{width:7.2rem;height:5.6rem;object-fit:cover;object-position:var(--frame,0%) 50%;background:url(grain.svg),var(--lilac);clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.reply p{flex:1;padding:0 1.2rem 0 .5rem;font-size:1.55rem;line-height:1.35;text-wrap:balance}
+.screen-results .note{font-size:1.4rem;line-height:1.35}
+@container (aspect-ratio > 1/2){
+  .screen-results .panel{gap:.55rem;padding:3.6rem 2rem 1.8rem}
+  .screen-results h2{font-size:3.8rem}
+  .screen-results .total i{font-size:5.2rem}
+  .screen-results .finisher{height:4.2rem}
+  .screen-results .stats{row-gap:.15rem}
+}
