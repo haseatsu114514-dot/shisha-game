@@ -114,7 +114,7 @@ export function playScreen(match, opponent) {
     <header class="hud">
       <button class="square exit" data-action="quit" data-test="axe-cancel" aria-label="戻る">${icon("arrow")}</button><div class="total"></div>
       <div class="round"></div>
-      ${match ? '<div class="rival"></div>' : '<div class="slots"></div>'}
+      ${match ? '<div class="rival"></div><div class="margin" hidden></div>' : '<div class="slots"></div>'}
       <button class="square" data-action="pause" aria-label="一時停止">${icon("pause")}</button>
     </header>
     <div class="lane">
