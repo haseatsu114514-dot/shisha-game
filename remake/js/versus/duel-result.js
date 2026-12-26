@@ -128,8 +128,9 @@ export async function showDuelResult({ players, entries, result, rival, side, so
 
   let timer, count = 0;
   function reveal() {
-    const { side: pick, reason } = votes[count];
+    const { side: pick, reason, marks } = votes[count];
     const slip = slips[count++];
+    if (marks) slip.querySelector("span").append("　" + marks.join("対"));
     slip.dataset.seat = pick;
     // 技術点の低い一台が選ばれたときだけ逆転の印。比較表と同じ桁で判定する。
     const upset = pick !== null && entries.every(e => !e.failed)
