@@ -640,7 +640,12 @@
   & tfoot td { font-size: 1.4em; font-style: italic; }
   & tfoot th { background: var(--ink); color: var(--gold); }
 }
-.sv-dr-rounding { font-size: clamp(12px,3.4vw,14px); text-align: center; }
+/* 好み表の行高を引き継ぐと、内訳の6行が閉じるボタンを押し出す。 */
+.sv-judges-sheet[data-fit] .sv-dr-breakdown {
+  & :is(th, td) { height: auto; padding-block: 3px; }
+}
+.sv-judges-sheet[data-fit="short"] .sv-dr-breakdown :is(th, td) { padding-block: 1px; }
+.sv-dr-rounding { font-size: clamp(12px,3.4vw,14px); text-align: center; text-wrap: balance; }
 
 /* 箱と名前の両方を拡大の入口にする。長い一覧の縦送りは残す。 */
 .sv-dr-blend th:has(.sv-dr-inspect) { position: relative; }

@@ -142,15 +142,14 @@ function comment(slip, guest, reason) {
 }
 
 // 内訳は開いた時だけ組み立てる。合計は開票した点数をそのまま使う。
-function balanceTable(entries, marks) {
-  const parts = entries.map(balanceParts);
+function balanceTable(parts, marks) {
   const items = [["均等配分", "symmetry"], ["フルーティ", "fruit"], ["吸い感", "draw"], ["技術点の1割", "technique"]];
   const row = (label, values, unit = "点") => el("tr", [
     el("td", values[0] + unit), el("th", { scope: "row" }, label), el("td", values[1] + unit),
   ]);
   return el("table.sv-dr-breakdown", [
-    el("thead", [el("tr", ["1P", "採点項目", "2P"].map(text => el("th", { scope: "col" }, text)))]),
-    el("tbody", [
+    el("thead", [el("tr", ["1P", parts ? "採点項目" : "確定結果", "2P"].map(text => el("th", { scope: "col" }, text)))]),
+    parts && el("tbody", [
       ...items.map(([label, key]) => row(label, parts.map(p => number(p[key])))),
       row("味の減点", parts.map(p => p.penalty ? "−" + p.penalty : "0"), "%"),
       row("吸い感の倍率", parts.map(p => p.preferred ? "×1" : "×0.5"), ""),
@@ -436,13 +435,20 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     skip.hidden = true;
     // 開票中や未提供のときは内訳を開かない。
     const { marks } = votes[1];
-    if (marks) slips[1].append(el("button.sv-dr-details", {
-      type: "button", "aria-haspopup": "dialog", "aria-label": "半分先生の採点内訳を見る",
-      onclick: () => {
-        sound("cursor");
-        openBalanceSheet(rival.judges[1], balanceTable(entries, marks));
-      },
-    }, "内訳"));
+    if (marks) {
+      // 部屋と画面の更新時期が違うと、同じ一台でも再計算の点数がずれる。
+      // 両席の確定点と一致するときだけ、手元の採点条件と内訳を見せる。
+      const parts = entries.map(balanceParts);
+      const matches = parts.every((part, i) => part.mark === marks[i]);
+      const label = matches ? "内訳" : "合計";
+      slips[1].append(el("button.sv-dr-details", {
+        type: "button", "aria-haspopup": "dialog", "aria-label": "半分先生の採点" + label + "を見る",
+        onclick: () => {
+          sound("cursor");
+          openBalanceSheet(rival.judges[1], balanceTable(matches ? parts : null, marks), matches);
+        },
+      }, label));
+    }
     views.hidden = footer.hidden = false;
     if (record) display(3);
     views.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });

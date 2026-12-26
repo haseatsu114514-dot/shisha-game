@@ -154,12 +154,14 @@ export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
   ], working);
 }
 
-export function openBalanceSheet(guest, table) {
-  return judgeDialog("半分先生の採点内訳", [
-    el("header", [el("h2", "採点内訳"), el("span", "半分先生")]),
-    balanceHint(guest),
+export function openBalanceSheet(guest, table, matches) {
+  const title = matches ? "採点内訳" : "採点合計";
+  return judgeDialog("半分先生の" + title, [
+    el("header", [el("h2", title), el("span", "半分先生")]),
+    matches && balanceHint(guest),
     table,
-    el("div.sv-dr-rounding", "各項目は概算。合計は端数を含めて四捨五入"),
+    el("div.sv-dr-rounding", matches ? "各項目は概算。合計は端数を含めて四捨五入"
+      : "この端末の計算と異なるため、対戦で確定した合計だけを表示しています。"),
   ]);
 }
 
@@ -202,7 +204,7 @@ export function judgeDialog(label, content, working = false) {
   }, { once: true }));
   document.body.append(dialog);
   dialog.showModal();
-  if (dialog.querySelector(".sv-balance-hint + table .sv-judge-face")) fitJudgeTable(dialog);
+  if (dialog.querySelector(".sv-balance-hint + table")) fitJudgeTable(dialog);
   close.focus({ preventScroll: true });
   return { closed, close: () => dialog.close() };
 }
