@@ -21,7 +21,8 @@ const checkModel = (cs, expected, catalog, width = 1.04, shift = 0) => {
   const scale = tight * width * .84;
   const center = Math.min(.769, Math.max(.37, .54 * expected + .055 + shift));
   bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .1416 * scale, "ideal"));
-  bands.optimal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .05 * scale, "optimal"));
+  const pureOP = Object.keys(cs?.mix || {}).every(id => DB.flavorById[id]?.maker === "onepan") && bands.selected;
+  bands.optimal.forEach((value, i) => near(value, pureOP ? bands.rainbow[i] : center + (i ? 1 : -1) * .05 * scale, "optimal"));
   near(bands.center, center, "center");
   for (const band of [bands.ideal, bands.optimal]) assert(band.every(Number.isFinite) && band[1] > band[0] && band[0] > 0);
   return bands;
@@ -197,6 +198,11 @@ near(tuningOf({ nightside_earlgrey: 12 }).rainbowFactor, 1.44, "nightside rainbo
     return { green: width(ideal) - width(nearRainbow), gold: width(nearRainbow) - width(rainbow), rainbow: width(rainbow) };
   };
   const dobaj = colors("caramel");
+  const fuwari = colors("white_gummy_bear");
+  for (const id of ["midsummer", "blue_guava", "final_free"]) {
+    const op = colors(id);
+    assert(op.rainbow > fuwari.rainbow && op.gold < fuwari.gold && op.green < fuwari.green, id);
+  }
   for (const id of ["white_gummy_bear", "mountain_mist"]) {
     const us = colors(id);
     const fraction = us.rainbow / (us.green + us.gold + us.rainbow);
@@ -389,7 +395,7 @@ assert.equal(thermalBand(mixedExpression.center, mixedExpression).id, "optimal")
     await import("../../tools/browser/flavor-heat/model.mjs");
   const { pairs, rows } = audit(flavors);
   assert.deepEqual(pairs.map(p => [p.weaker.id, p.better.id, p.advantages]), [], "同じ用途の下位候補");
-  assert.equal(rows.length, 81);
+  assert.equal(rows.length, 84);
   assert(rows.find(r => r.f.id === "cool_mint").leaves > rows.find(r => r.f.id === "mint").leaves);
   const sources = JSON.parse(fs.readFileSync(new URL("../../tools/browser/flavor-heat/sources.json", import.meta.url)));
   for (const [id, article] of Object.entries(sources)) {

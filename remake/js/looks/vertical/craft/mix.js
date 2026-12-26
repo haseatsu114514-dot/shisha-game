@@ -307,7 +307,7 @@ export const mixView = {
             const families = leafTastes(id);
             const name = f?.full || row.info.label;
             const label = el("span.vtc-leaf-name", { text: name });
-            if (versus) {
+            if (versus || DB.flavorById[id]?.maker === "onepan") {
               const parts = id === "blueberry" ? ["ブルー", "ベリー"] : id === "chocolate" ? ["チョコ", "レート"] : f?.fullParts;
               if (parts?.length > 1) label.replaceChildren(...parts.map(text => el("span", { text })));
             }

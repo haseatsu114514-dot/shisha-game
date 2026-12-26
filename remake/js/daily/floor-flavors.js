@@ -15,6 +15,7 @@ const FULL_NAMES = Object.freeze({
   dragonfruit: "ドラゴン｜フルーツ", red_gummy_bear: "あかくま｜グミ", spring_water: "スプリング｜ウォーター",
   black_tea: "ブラック｜ティー", absal_earlgrey: "アール｜グレイ", white_musk: "ホワイト｜ムスク", sakura: "桜",
   mountain_mist: "マウンテン｜ミスト", dubai_chocolate: "ドバイ｜チョコ", nightside_blast_mint: "ブラスト｜ミント",
+  midsummer: "ミッド｜サマー", blue_guava: "ブルー｜グァバ", final_free: "ファイナル｜フリー",
 });
 const flavor = (id, label, family, also = [], chapter = 1) => {
   const parts = Object.freeze((FULL_NAMES[id] || label).split("｜"));
@@ -52,6 +53,7 @@ export const FLAVORS = Object.freeze(Object.fromEntries([
   flavor("lime", "ライム", "fruit", ["fresh"], 3), flavor("biscuit", "ビスケット", "sweet", [], 3),
   flavor("pistachio", "ピスタチオ", "sweet", ["deep"], 3), flavor("mountain_mist", "マウンテンミスト", "fruit", ["fresh"], 3),
   flavor("nightside_blast_mint", "ブラストミント", "fresh", [], 3),
+  flavor("midsummer", "サマー", "fresh", [], 3), flavor("blue_guava", "青グァバ", "fruit", [], 3), flavor("final_free", "フリー", "deep", [], 3),
   // 第4章からの現地の葉（AIU35。ホワイトムスクは上の「花・茶葉」に置く）
   flavor("clove", "クローブ", "fresh", [], 4), flavor("pomegranate", "ザクロ", "fruit", [], 4), flavor("dubai_chocolate", "ドバイチョコ", "sweet", [], 4),
 ].map((f) => [f.id, f])));

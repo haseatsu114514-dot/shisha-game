@@ -231,6 +231,9 @@ const FLAVOR_IMPRESSIONS = {
   pomegranate: "赤い粒をつぶしたみたいに甘酸っぱいんだな",
   dubai_chocolate: "濃いチョコの奥から、香ばしい木の実が出てくるんだな",
   blue_haven: "熟したブルーベリーの甘さが長く残るんだな",
+  midsummer: "エナジードリンクの、缶を開けた時の匂いだ",
+  blue_guava: "甘いな。皮ごと食べた時の酸っぱさもある",
+  final_free: "草の匂いかな。……あれ、今度は花みたいだ",
 };
 // 味覚不調の判定は daily/taste-distant.js（大会での配合の発見・HSN10 と共通）。ここからも読めるよう出し直す
 export { tasteDistant };

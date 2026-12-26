@@ -10,6 +10,8 @@
 @container vtshell (max-aspect-ratio: 39 / 80) {
   .vtc[data-step="mix"] { --cp: calc(39 * var(--u)); }
 }
+/* 13〜15箱は5列3段。味を絞っている間も棚の高さを保ち、タブの位置を動かさない。 */
+.vtc[data-step="mix"]:has(.vtc-leaf:nth-child(13)) { --cp: calc(42 * var(--u)); }
 .vtc[data-step="mix"] .vtc-scale {
   left: 44%;
   bottom: calc(var(--scale-bottom) - var(--coach-gap) - var(--band));
@@ -133,7 +135,6 @@
 }
 .vtc[data-step="mix"] .vtc-leaf-tags i { width: var(--tag); height: var(--tag); }
 .vtc[data-step="mix"] .vtc-leaf-name { grid-column: 1 / -1; grid-row: 3; line-height: 1.28; letter-spacing: -.045em; }
-.vtc-leaf-name span { display: inline-block; white-space: nowrap; }
 .vtc[data-step="mix"] .vtc-leaves:not(:has(.vtc-leaf:nth-child(7 of :not([hidden])))) .vtc-leaf {
   font-size: calc(1.47 * var(--u));
   padding-inline: 3px;
@@ -218,6 +219,11 @@
 .vtc-mix-shelf .vtc-leaves {
   padding-block: 0 4px;
   background: linear-gradient(#a67246,#422b18) center calc(50% - 2px) / 100% 2px no-repeat;
+}
+.vtc-mix-shelf .vtc-leaves:has(.vtc-leaf:nth-child(13 of :not([hidden]))) {
+  --vs-columns: 5;
+  background: linear-gradient(#a67246,#422b18) center 33% / 100% 2px no-repeat,
+              linear-gradient(#a67246,#422b18) center 66% / 100% 2px no-repeat;
 }
 .vtc-mix-shelf .vtc-leaves:not(:has(.vtc-leaf:nth-child(5 of :not([hidden])))) {
   background: none;

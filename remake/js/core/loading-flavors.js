@@ -1,8 +1,8 @@
 // 本編のデータ取得前から読めるよう、12月14日版のパッケージに合わせた店頭名と二行の紹介だけを持つ。
 // メーカーは絵に印字されたもの（#5296）。src は img/ からの相対パス。
 // 香りや名前の由来を短く紹介する。好みが分かれる組み合わせは一例として扱う。
-const packageFor = (maker, folder, shape) => (id, name, first, second) => ({
-  id, maker, name, shape, src: `shop/${folder}/${id}.webp`, lines: [first, second],
+const packageFor = (maker, folder, shape, extension = "webp") => (id, name, first, second) => ({
+  id, maker, name, shape, src: `shop/${folder}/${id}.${extension}`, lines: [first, second],
 });
 
 const ah = packageFor("アルファーヘブン", "af-master", "box");
@@ -12,6 +12,7 @@ const dobajClean = (...args) => ({ ...dobaj(...args), clean: true });
 const afsahr = packageFor("アフサール", "afsahr", "box");
 const forcefect = packageFor("フォースフェクタ", "forcefect", "tin");
 const fuwari = packageFor("フワリ", "fuwari", "pouch");
+const onepan = packageFor("ONE PAN", "onepan", "box", "svg");
 
 export const LOADING_FLAVORS = [
   ah("lemon", "レモン",
@@ -222,4 +223,14 @@ export const LOADING_FLAVORS = [
   fuwari("lemongrass", "レモングラス",
     "レモンに似た、青い草の香り。",
     "奥から、かすかな生姜の刺激も。"),
+
+  onepan("midsummer", "ミッドサマー",
+    "真夏に開けたエナジードリンク。",
+    "甘さのあとに、ぴりっとくる。"),
+  onepan("blue_guava", "ブルーグァバ",
+    "熟したグァバの、とろりとした甘さ。",
+    "皮ごとかじったような酸味も。"),
+  onepan("final_free", "ファイナルフリー",
+    "雨上がりの草木？　それとも花の蜜？",
+    "正体のわからない緑の香り。"),
 ];
