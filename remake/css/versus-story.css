@@ -14,6 +14,64 @@
 }
 .vs-story::backdrop { background: #000; }
 .vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
+/* 短い勝利会話では上の一枚に寄せる。下にある台詞枠をまたがない。 */
+.vs-story [data-victory] > .sv-victory-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--face-x, 50%) 36%;
+  mask-image: none;
+}
+.vs-story [data-victory="naru"] { --face-x: 18%; }
+.vs-story [data-victory="ageha"] { --face-x: 33%; }
+.vs-story [data-victory="adam"] { --face-x: 42%; }
+.vs-story [data-victory="minto"] { --face-x: 10%; }
+/* 一言で締める時は十字キーと早送りの分まで絵を広げ、店の撃破印を押す。 */
+.vs-story .vt-shell.vs-concession > * {
+  --bottom-h: calc(max(64px, 8.8 * var(--u)) + env(safe-area-inset-bottom));
+  --top-h: calc(var(--shell-h) - var(--bottom-h));
+}
+.vs-concession :is(.vt-chips, .vt-dpad, .vt-next) { display: none; }
+.vs-concession .vt-veil { top: calc(var(--top-h) * .63); }
+.vs-concession .vt-a {
+  background: #ffe477;
+  border-radius: 0;
+  right: 3%;
+  top: max(8px, calc(1.1 * var(--u)));
+  width: 53%;
+  height: max(48px, calc(6 * var(--u)));
+  clip-path: var(--vt-cut);
+}
+.vs-concession .vt-a::before { content: none; }
+.vs-concession .vt-a .vt-a-t {
+  color: #281240;
+  font: 900 max(17px, calc(2.2 * var(--u)))/1 var(--font);
+  letter-spacing: .05em;
+  text-shadow: none;
+}
+.vs-concession .vt-a::after {
+  content: "";
+  position: absolute;
+  right: 9%;
+  border: 6px solid transparent;
+  border-left: 9px solid #281240;
+}
+.vs-concession .sv-cleared {
+  top: max(32px, calc(4.1 * var(--u)));
+  left: 22%;
+  font-size: max(21px, calc(3.2 * var(--u)));
+  letter-spacing: .09em;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vs-concession .sv-cleared { animation: vs-stamp .22s .08s ease-out backwards; }
+}
+@keyframes vs-stamp {
+  from { scale: 1.55; opacity: 0; }
+  70% { scale: .92; opacity: 1; }
+}
 /* 全画面の解除などで、表示中のページが組版時より狭くなっても読めるようにする。 */
 .vs-story-lines .vt-text { white-space: pre-line; }
 .vs-story .vt-actor {
