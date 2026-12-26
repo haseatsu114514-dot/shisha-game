@@ -1005,6 +1005,11 @@ body:has(.vd-lobby) .vd-stamps > .vd-stamp-open { top: 24%; }
   background: radial-gradient(#ffffff13 1px,transparent 1px) 0 0/5px 5px,#26113f;
   color: #ffe475; font: 900 17px/1.2 var(--font);
 }
+/* 雑念回避の残り秒数を一覧の上に残す。 */
+body:has(.vtc[data-step="dodge"]) .vd-stamp-sheet {
+  margin-block: auto max(4px,calc(var(--sv-offset) + env(safe-area-inset-bottom)));
+}
+body:has(.vtc[data-step="dodge"]) .vd-stamp-grid .vd-stamp-face { width: clamp(36px,8dvh,66px); }
 .vd-stamp-sheet::backdrop { background: #12062487; }
 .vd-stamp-sheet header { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
 .vd-stamp-sheet strong { margin-right: auto; }
@@ -1044,7 +1049,8 @@ body:has(.vd-lobby) .vd-stamps > .vd-stamp-open { top: 24%; }
 .vd-bubble b::before { display: none; }
 .vd-bubble small { position: absolute; z-index: 1; bottom: -4px; left: 0; padding: 1px 5px; font-size: 11px; background: #42186a; border-radius: 4px; }
 body:has(.vtc[data-step="mix"]) .vd-bubble:not(:empty) { left: auto; right: 1%; }
-body:has(.sv-duel-result,.vd-lobby) .vd-bubble:not(:empty) { top: 7%; max-width: 38%; }
+body:has(.sv-duel-result,.vd-lobby) .vd-bubble:not(:empty) { top: max(2px,env(safe-area-inset-top)); max-width: 38%; }
+body:has(.sv-duel-result .vd-score) .vd-bubble:not(:empty) { top: calc(5.5% + var(--sv-safe-t)); }
 body:has(.sv-duel-result,.vd-lobby) .vd-bubble b { font-size: clamp(12px,3.65vw,17px); }
 body:has(.vd-lobby) .vd-bubble:not(:empty) { top: 25%; }
 body:has(.sv-duel-result,.vd-lobby) .vd-bubble[data-seat="1"] { left: auto; right: 1%; }
@@ -1054,6 +1060,7 @@ body:has(.vd-stamps) .sv-gear header { padding-left: 13cqw; }
 body:has(.vd-stamps) .sv-gear h1 { font-size: 7.7cqw; }
 body:has(.sv-gear) .vd-stamps > .vd-stamp-open { left: 2%; top: 3%; }
 body:has(.sv-gear) .vd-bubble:not(:empty) { top: 16%; }
+body:has(.vd-bubble:not(:empty)) .vd-opponent :is(.vs-foe-seat,.vs-foe-say) { visibility: hidden; }
 body:has(.vtc:not([data-step="mix"])) .vd-bubble:not(:empty) { left: 1%; max-width: 38%; }
 body:has(.vtc:not([data-step="mix"])) .vd-bubble b { font-size: clamp(12px,3.7vw,17px); }
 .vd-bubble .vd-sticker { min-width: 0; }
@@ -1063,5 +1070,10 @@ body:has(.vtc:not([data-step="mix"])) .vd-bubble b { font-size: clamp(12px,3.7vw
 @keyframes vd-fade { to { opacity: 0; } }
 @media (max-height: 540px) {
   .vd-stamp-grid button { padding-block: 2px; }
-  .vd-stamp-face { width: 40px; }
+  .vd-stamp-grid .vd-stamp-face { width: 40px; }
+}
+/* 勝者のスタンプが出ている間も勝利の札を読めるようにする。 */
+body:has(.vd-bubble[data-seat="0"]:not(:empty)) .sv-dr-player.is-winner[data-seat="0"] .sv-dr-face::after,
+body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-seat="1"] .sv-dr-face::after {
+  top: clamp(47px,13vw,62px);
 }

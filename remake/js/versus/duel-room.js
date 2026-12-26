@@ -86,7 +86,10 @@ export async function openRoom(action, body) {
         if (stamp) seen = stamp.seq;
         interrupted = document.hidden;
         state = next;
-        if (fresh) listener?.(stamp.id);
+        if (fresh && listener) {
+          const receive = listener;
+          queueMicrotask(() => { if (!disposed && listener === receive) receive(stamp.id); });
+        }
         error = null;
         return state;
       } catch (e) {

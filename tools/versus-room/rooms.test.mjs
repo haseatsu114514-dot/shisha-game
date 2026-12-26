@@ -260,3 +260,50 @@ test("スタンプは対戦中の相手にだけ短時間届き、連打・自�
   await post("stamp", stamp);
   assert.equal(await read(), undefined);
 });
+
+test("実クライアントで同一通知と切断中の通知を捨て、復帰後の次の一件を表示する", async t => {
+  const { openRoom } = await import("../../remake/js/versus/duel-room.js");
+  const { url, post, pair, tick } = await local(t);
+  const [a, b] = await pair();
+  await post("ready", a);
+  await post("ready", b);
+  tick(3000);
+  const original = globalThis.fetch;
+  let client;
+  globalThis.window = new EventTarget();
+  globalThis.document = new EventTarget();
+  t.after(() => {
+    client?.dispose();
+    globalThis.fetch = original;
+    delete globalThis.window;
+    delete globalThis.document;
+  });
+  let offline = false;
+  globalThis.fetch = (path, options) => {
+    if (offline) throw new Error("offline");
+    return original(new URL(path, url), options);
+  };
+  await post("stamp", { ...a, id: "hello" });
+  client = await openRoom("state", b);
+  const received = [];
+  client.onStamp(id => received.push(id));
+  const poll = () => client.send("state");
+  await poll();
+  assert.deepEqual(received, []);
+  tick(3000);
+  await post("stamp", { ...a, id: "smoke" });
+  await poll();
+  await poll();
+  assert.deepEqual(received, ["smoke"]);
+  tick(3000);
+  await post("stamp", { ...a, id: "wait" });
+  offline = true;
+  await assert.rejects(poll(), /network/);
+  offline = false;
+  await poll();
+  await poll();
+  tick(3000);
+  await post("stamp", { ...a, id: "gg" });
+  await poll();
+  assert.deepEqual(received, ["smoke", "gg"]);
+});
