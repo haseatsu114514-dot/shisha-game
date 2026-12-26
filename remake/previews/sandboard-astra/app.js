@@ -1,3 +1,4 @@
+import { installStandaloneRotateGuard, isInterrupted, watchGameVisibility } from "../../js/core/rotate-guard.js";
 import { finishLine } from "./chatter.js";
 import { createSplits } from "./splits.js";
 import { SANDBOARD_RULES_VERSION } from "../../js/minigames/desert-ride-model.js";
@@ -9,6 +10,8 @@ import { prepare } from "./art.js";
 import { createPhotoFinish } from "./photo-finish.js";
 import { createSound } from "./sound.js";
 import { levels, menu, selectLevel, brief, soundButton, guide, panel, pause, results } from "./menu.js";
+
+installStandaloneRotateGuard();
 
 const stage = document.querySelector("#dunes");
 const canvas = stage.querySelector("canvas");
@@ -103,7 +106,7 @@ async function start(practice, retry = false) {
     hud.reset(g);
     render();
     run();
-    if (document.hidden) interrupt();
+    if (isInterrupted()) interrupt();
     else if (countdown) sound.cue("count", 3);
   } catch (err) {
     if (generation !== token) return;
@@ -226,7 +229,7 @@ function skipFinish() {
   if (coast >= (replay.hidden ? .35 : camera.skipAt())) end();
 }
 function control(key, id) {
-  if (mode !== "play" || held.has(id)) return;
+  if (mode !== "play" || isInterrupted() || held.has(id)) return;
   if (g.finished) return skipFinish();
   sound.unlock();
   hud.buttons[key].classList.add("held");
@@ -262,7 +265,7 @@ const keys = {
   Space:"jump", ArrowUp:"jump", KeyW:"jump", ArrowDown:"boost", KeyS:"boost", KeyB:"boost", ShiftLeft:"boost", ShiftRight:"boost",
 };
 window.addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || (e.code === "Escape" && e.repeat)) return;
+  if (isInterrupted() || e.ctrlKey || e.metaKey || e.altKey || (e.code === "Escape" && e.repeat)) return;
   if (mode === "play" && g.finished && e.code === "Enter") {
     e.preventDefault();
     if (!e.repeat) skipFinish();
@@ -280,12 +283,12 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup",e => release(e.code));
 window.addEventListener("blur",interrupt);
-document.addEventListener("visibilitychange",() => { if (document.hidden) interrupt(); });
+watchGameVisibility(() => { if (isInterrupted()) interrupt(); });
 window.addEventListener("resize",() => {
   if (world && g) { world.resize(); render(); }
 });
 window.addEventListener("pagehide",() => { interrupt(); sound.pause(); });
-window.addEventListener("pageshow",() => { if (mode !== "pause" && mode !== "pause-guide") sound.resume(); });
+window.addEventListener("pageshow",() => { if (!isInterrupted() && mode !== "pause" && mode !== "pause-guide") sound.resume(); });
 stage.addEventListener("click",e => {
   const key = e.target.closest("[data-key]")?.dataset.key;
   if (e.detail === 0 && key) {

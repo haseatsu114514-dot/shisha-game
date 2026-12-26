@@ -81,7 +81,9 @@ export function runSandboard({
     window.addEventListener("pagehide", finish, { once: true });
     signal?.addEventListener("abort", finish, { once: true });
     frame.addEventListener("error", fail, { once: true });
-    frame.addEventListener("load", () => frame.focus({ preventScroll: true }), { once: true });
+    frame.addEventListener("load", () => {
+      if (!frame.inert) frame.focus({ preventScroll: true });
+    }, { once: true });
     frame.src = buildVersioned(src.href);
     host.append(frame);
   });

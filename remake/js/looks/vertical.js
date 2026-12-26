@@ -26,10 +26,9 @@ import { createScrollCues } from "./vertical/scroll-cues.js";
 import { createHomeBreath } from "./vertical/home-breath.js";
 import { createMotionLayer } from "./vertical/motion-layer.js";
 
-const PHONE_LANDSCAPE = "(orientation: landscape) and (pointer: coarse)";
 const DETECT_MS = 110;      // 場面の確認は 1 秒に 9 回ほど
 const SYNC_MS = 250;        // 変化の通知が無くても、この間隔で写し直す
-let active = false, query = null, session = null;
+let active = false, revision = 0, session = null;
 
 // タイトルの後に使う場面（vertical/scenes.js）。届くまでは、どの画面も開いていないものとして扱う。
 const closed = () => false;
@@ -64,29 +63,17 @@ export function loadScenes(sceneModule) {
 export async function setActive(on, { titleFirst = false, sceneModule } = {}) {
   if (active === !!on) return;
   active = !!on;
+  const current = ++revision;
   if (!active) {
-    query?.removeEventListener("change", syncOrientation);
-    query = null;
     session?.stop();
     session = null;
     return;
   }
-  // 横持ちで起動しても、最初の回転前に縦表示の準備とエラー処理を済ませる。
-  const orientation = window.matchMedia(PHONE_LANDSCAPE);
-  query = orientation;
+  // 回転案内の下でも縦の舞台を保つ。持ち替えで場面や立ち絵を作り直さない。
   await Promise.all([withMinigameStyles("look-vertical"), titleFirst ? null : loadScenes(sceneModule)]);
-  if (query !== orientation) return;
-  query.addEventListener("change", syncOrientation);
-  syncOrientation();
+  if (current !== revision) return;
+  session ??= start();
   delete document.documentElement.dataset.vtPending;
-}
-
-function syncOrientation() {
-  if (!query.matches || usePortraitRenderer()) session ??= start();
-  else {
-    session?.stop();
-    session = null;
-  }
 }
 
 function portraitScene(own, frontMotion) {

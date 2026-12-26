@@ -34,7 +34,7 @@ export function fitStage(stage, region = null) {
   else stage.style.removeProperty("--stage-h");
   stage.style.setProperty("--k", String(k));
   // スマホ規格（#2851）: 横持ちスマホ（Plus/Pro Max の 0.60 も含む）で共通部品の文字・タップ部品を大きくする。css/phone-density.css
-  // 横長の画面だけ（PC の縦長ウィンドウや縦持ちは対象外。縦持ちのスマホは横向きの案内になる）
+  // 横長の画面だけ（PC の縦長ウィンドウや縦持ちは対象外。横持ちのスマホは回転案内を出す）
   if (portrait || (k < PHONE_DENSITY_K && w > h)) document.documentElement.dataset.density = "phone";
   else delete document.documentElement.dataset.density;
   // ワイド拡張（#2861: ステージを最大1600まで広げる方式）は廃止した（#3035）。

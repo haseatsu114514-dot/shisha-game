@@ -1,0 +1,7 @@
+/* --test-source-stage 専用。旧画面の検査だけは縦に回して停止・再開を再現する。 */
+:root[data-source-stage-fixture]:not([data-look="vertical"]) #rotate-hint { display: none; }
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+  :root[data-source-stage-fixture]:not([data-look="vertical"]):not([data-look-boot]) #rotate-hint { display: grid; }
+  :root[data-source-stage-fixture]:not([data-look="vertical"]) #rotate-hint > .portrait-required { display: none; }
+  :root[data-source-stage-fixture]:not([data-look="vertical"]) #rotate-hint > span { display: block; }
+}

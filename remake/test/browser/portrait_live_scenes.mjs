@@ -21,9 +21,14 @@ async function start(page, progress = {}) {
 }
 async function rotate(page, name) {
   await page.setViewportSize(wide);
-  await page.waitForFunction(() => !document.getElementById("stage").dataset.portraitScene);
+  const hint = page.locator('html[data-rotate-guard="true"] #rotate-hint');
+  await hint.waitFor();
+  assert.equal(await page.locator("#stage").getAttribute("data-portrait-scene"), name);
+  assert(await hint.evaluate(node => node.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))));
   await page.setViewportSize(tall);
   await native(page, name);
+  // 案内は CSS ですぐ消え、停止の印は次の描画で消える。描画が重い場面では、その間に見てしまうので待つ。
+  await page.locator('html[data-rotate-guard="true"]').waitFor({ state: "detached" });
 }
 
 // AXE RUSH では斧の○を上へ弾く。○の左右も含めた画面下の全体がスワイプの開始領域。

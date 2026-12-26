@@ -259,13 +259,10 @@ export const isStandalone = () => navigator.standalone === true || matchMedia("(
 export const canFullscreen = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !isIPhone();
 export const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
-/** 全画面にする。旧版の画面（横画面だけ）を選んでいる時だけ、横向き固定も試みる。失敗は無視する。
- * 縦画面（既定・LK24）では向きを固定しない（縦持ちが基本で、まだ縦にしていない場面だけ横にして遊ぶ・VPO01） */
+/** 全画面でも縦専用。端末の向きは変更せず、共通の回転案内を使う。 */
 export async function enterFullscreen() {
   const root = document.documentElement;
   try { await (root.requestFullscreen || root.webkitRequestFullscreen).call(root); } catch { /* 拒否されても遊べる */ }
-  if (root.dataset.look === "vertical") return;
-  try { await screen.orientation?.lock?.("landscape"); } catch { /* 非対応は無視 */ }
 }
 
 /** 全画面を解除する。失敗は無視する */
@@ -285,7 +282,7 @@ const HOME_HELP = [
   "ホーム画面に追加すると全画面で遊べます。",
   "Safari の共有ボタン →「ホーム画面に追加」。",
   "Safari のまま遊ぶなら「ぁあ」メニュー →「ツールバーを非表示」（iOS 15 以降）。",
-  "iOS の設定 → Safari →「横向きのタブバー」をオフにするとバーが細くなります。",
+  "全画面でも端末を縦向きにして遊んでください。",
   "ホーム画面版は Safari と保存場所が別です。先にここで「書き出し」し、ホーム画面版で「読み込み」してください。",
 ];
 

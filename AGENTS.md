@@ -34,7 +34,7 @@ Codex / Claude Code 共通。Claude Code は `CLAUDE.md` の `@AGENTS.md` から
 
 - 起動は [remake/README.md#起動](remake/README.md#起動)、テスト入口は [同#テスト](remake/README.md#テスト)（README全体は読まない）。変更箇所と危険度に応じ、局所再現→関連回帰の順に確認する。表示・文言の小変更に全章通しや全種類の総当たりを要求しない。保存・進行・共通基盤には必要な境界回帰を残す。ゲームデータを編集したら関連リンタ・テストを確認する。
 - 現行必須checksの無断省略、失敗の隠蔽、assertion・判定の緩和は禁止。成功・失敗・timeout・cancel・未実施を区別して記録する。
-- **ゲームUIは縦画面のみ。** 新設・改修は `/remake/?look=vertical` をスマホ縦サイズで開き、実画面と操作入口を確認。`remake/css/look-vertical*.css` と `remake/js/looks/vertical/`、状態・処理を変えるなら参照先の共通コードもたどる。横画面・DS風は対象外。
+- **ゲームUIは縦画面のみ。** 新設・改修は `/remake/?look=vertical` をスマホ縦サイズで開き、実画面と操作入口を確認。`remake/css/look-vertical*.css` と `remake/js/looks/vertical/`、状態・処理を変えるなら参照先の共通コードもたどる。単体の試遊・全画面を含め、横向きプレイを実装・復活させない（[縦持ちの仕様](docs/master_spec.md#2026-11-28-縦持ちが基本vpo)）。DS風は対象外。
 - **縦画面の二重描画を防ぐ（#5186）**。縦の外枠が表示を担当する間は、`#stage` の描画を再開しない。共通の進行・判定・保存と、舞台自体を縦に組む場面の変更は可。`look-default` と `look-vertical` の関連ケースで確認する。
 - **画面写真・比較は縦390×844。** 操作が詰まりやすい画面は320×568でも主要ボタンを押して戻るまで確認。PR・検品記録に縦画面のサイズと確認範囲を書く。
 - 未完の実装はDraft PR、完成したらReady for review にする。**CI待ちだけでDraftに留めない**。

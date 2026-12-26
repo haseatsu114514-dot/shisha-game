@@ -6,7 +6,6 @@ import { buildGameOver } from "../chapters/gameover.js";
 import { initLayers, showScreen, clearScreen } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { initSideArea } from "../core/side-area.js";
-import { installRotateGuard } from "../core/rotate-guard.js";
 import { loadSeBuffer, unlockAudio } from "../core/audio.js";
 import { setActive } from "../looks/vertical.js";
 import * as sceneModule from "../looks/vertical/scenes-versus.js";
@@ -52,7 +51,6 @@ export async function init(earlyAudio = null) {
   const stage = document.getElementById("stage");
   initStageFit(stage);
   initSideArea({ stage, standalone: true, readSettings: false });
-  installRotateGuard();
   initLayers();
   await setActive(true, { sceneModule });
 }
