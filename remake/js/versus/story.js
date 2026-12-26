@@ -7,7 +7,7 @@ import { accentOf } from "../looks/vertical/talk.js";
 import { dialoguePages } from "../vn/layout.js";
 import { formatHtml, visibleLength } from "../vn/text.js";
 import { createTypedHtml } from "../vn/typed-html.js";
-import { headAxis } from "../looks/vertical/body-axis.js";
+import { headAxis } from "./head-axis.js";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
 import { judgePortrait, visitorOf } from "./guests.js";
 import { guestBookButton, rememberGuestLine } from "./story-guests.js";
