@@ -3,8 +3,24 @@ import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
 import { castArt } from "./cast.js";
 
+// 完全勝利の紙吹雪。毎回同じ散り方にして、文字と顔へ重なりすぎない位置・遅れだけを変える。
+const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
+  "--x": (i * 37 + 5) % 100 + "%", "--late": (i * 29) % 23 / 20 + "s", "--spin": (i % 2 ? 1 : -1) * (300 + i * 67 % 240) + "deg",
+  "--drift": (i * 53) % 17 - 8 + "cqw", "--paper": ["#ffdf5f", "#ff7fb6", "#ffffff", "#9fe9de"][i % 4],
+}));
+
+// 四文字の判が落ちる時刻（css/versus-ballots.css の sv-perfect-stamp と同じ）に合わせ、最後の一打で客席が沸く。
+const STAMP = { first: 620, every: 170 };
+function celebrate(banner) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { SE.fanfare(); SE.crowd(2.2); return; }
+  const at = (ms, play) => setTimeout(() => { if (banner.isConnected) play(); }, ms);
+  SE.whoosh();
+  for (let i = 0; i < 4; i++) at(STAMP.first + STAMP.every * i, () => SE.stamp());
+  at(STAMP.first + STAMP.every * 3 + 120, () => { SE.fanfare(); SE.crowd(2.2); });
+}
+
 export function voteBroadcast(rival, match) {
-  const { ballots, won, runoff, playerVotes, rivalVotes } = match;
+  const { ballots, won, runoff, perfect, playerVotes, rivalVotes } = match;
   const name = id => id === "hajime" ? "はじめ" : rival.name;
   return ({ dialog, stage, comment }) => {
     dialog.classList.add("sv-ballots");
@@ -25,6 +41,7 @@ export function voteBroadcast(rival, match) {
     });
     return {
       present() {
+        dialog.dataset.seat = ballots[current].code ? "regular" : "named";
         count.textContent = String(++current);
         delete dialog.dataset.pick;
         slip.replaceChildren();
@@ -46,15 +63,17 @@ export function voteBroadcast(rival, match) {
         const side = runoff ? "draw" : won ? "player" : "rival";
         // 最後の投票先と勝者が違う場合や、同票のときに片方だけ光らせない。
         dialog.dataset.pick = side;
-        const headline = runoff ? "同票" : won ? "勝利" : "敗北";
+        const headline = runoff ? "同票" : perfect ? "完全勝利" : won ? "勝利" : "敗北";
         const held = ballots.filter(vote => !vote.winner).length;
         const tally = (id, votes) => el("div", { role: "img", "aria-label": name(id) + " " + votes + "票" }, [
           el("b", String(votes)), el("span", name(id)),
         ]);
-        const banner = el("div.sv-verdict", { dataset: { side }, role: "status" }, [
+        const banner = el("div.sv-verdict", { dataset: { side, ...(perfect && { perfect: "" }) }, role: "status" }, [
           el("div.sv-cuts", { "aria-hidden": "true" }, cuts),
+          perfect && el("div.sv-confetti", { "aria-hidden": "true" }, CONFETTI.map(style => el("i", { style }))),
           el("div.sv-call", [
-            el("strong", headline),
+            perfect ? el("strong", { role: "img", "aria-label": headline }, [...headline].map((char, i) => el("b", { style: { "--i": i } }, char)))
+              : el("strong", headline),
             el("div.sv-vote-total", [
               tally("hajime", playerVotes), el("i", { "aria-hidden": "true" }), tally(rival.id, rivalVotes),
               held > 0 && el("small.sv-vote-hold", "見送り " + held + "票"),
@@ -64,9 +83,10 @@ export function voteBroadcast(rival, match) {
         // 途中経過はここでしまい、顔と同じ左右に最終票だけを出す。下の操作札は動かさない。
         dialog.querySelector(".ballot-board").hidden = true;
         stage.replaceChildren(banner);
-        if (!runoff && won) SE.crowd(1.25);
+        if (perfect) celebrate(banner);
+        else if (!runoff && won) SE.crowd(1.25);
         else SE.whoosh();
-        return { label: runoff ? "決選ルーレットへ" : "講評へ", duration: 1550 };
+        return { label: runoff ? "決選ルーレットへ" : "講評へ", duration: perfect ? 3400 : 1550 };
       },
     };
   };

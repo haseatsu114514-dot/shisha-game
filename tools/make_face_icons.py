@@ -17,6 +17,7 @@ assets/sprites/characters/{id}/chr_{id}_normal.png の頭部を切り出し、
     python3 tools/make_face_icons.py rio samechan # 指定キャラだけ生成（立ち絵を差し替えたキャラだけ更新する）
     python3 tools/make_face_icons.py --style new adam   # 新バージョンのアダムだけ
     python3 tools/make_face_icons.py --compare  # 立ち絵と顔アイコンの比較シート（asset_sources/reference-sheets/face-icons-by-style.png）
+    python3 tools/make_face_icons.py --shadows  # 水煙VSの審査員の影絵（常連12人の全身と、小さな札）だけ
 最後に remake/data/manifest.json の顔アイコンの一覧・顔の枠（faceFrames）と WebP を更新する。
 """
 
@@ -25,7 +26,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageFilter, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from portrait_metrics import CLASSIC, icon_box, load as load_portrait_metrics, styles as metric_styles  # noqa: E402
@@ -77,6 +78,29 @@ EXTRA = {"minto_private": ("minto", "ura_normal")}
 # 立ち絵から切り抜かず、専用の絵で作るアイコン。ココタンは耳が長く、全身から切り抜くと小さい表示で顔が潰れるので、
 # 耳を短く描いた頭だけの絵（LIME のアイコンと共通・原画は asset_sources/portraits/cocotan-usagi/icon.png）を使う。
 ICON_ART = {"pakki": REPO_ROOT / "assets" / "ui" / "lime" / "pakki-a.png"}
+# 水煙VSの影絵。名前のない常連は、どこでも影絵で出す（主役に見えないように・2026-12-25 オーナー）。
+# 絵は mob-standing/（全身・896×1200）。名前のある人物ではないので data/portrait_metrics.json には載せず、同じ測り方の値をここに持つ。
+# 「頬の中央・目の高さ・顔の大きさ」は remake/js/versus/guests.js の REGULAR_FRAMES と同じ。絵を差し替えたら測り直して作り直す。
+MOB_DIR = REPO_ROOT / "remake" / "previews" / "portrait-stage" / "img"
+SHADOW, SHADOW_RIM = (34, 15, 58), (214, 196, 250)
+REGULARS = {
+    "tonari-friends-b-1": {"eyes": [[465, 215], [517, 214]], "chin": [495, 279], "crown": [480, 101], "cheeks": [450, 529, 233]},
+    "tonari-train-b-2": {"eyes": [[447, 141], [487, 141]], "chin": [469, 201], "crown": [466, 48], "cheeks": [429, 499, 158]},
+    "tonari-walkers-a-1": {"eyes": [[444, 168], [493, 166]], "chin": [474, 231], "crown": [466, 56], "cheeks": [426, 512, 185]},
+    "tonari-talkers-b-2": {"eyes": [[453, 237], [503, 232]], "chin": [487, 292], "crown": [478, 126], "cheeks": [439, 519, 251]},
+    "tonari-elder-2": {"eyes": [[427, 149], [473, 149]], "chin": [450, 213], "crown": [450, 60], "cheeks": [412, 486, 167]},
+    "tonari-reader-1": {"eyes": [[440, 206], [489, 201]], "chin": [471, 264], "crown": [462, 92], "cheeks": [423, 507, 221]},
+    "tonari-first-1": {"eyes": [[440, 227], [491, 224]], "chin": [470, 286], "crown": [462, 111], "cheeks": [427, 508, 243]},
+    "tonari-elder-1": {"eyes": [[433, 140], [479, 137]], "chin": [456, 199], "crown": [452, 50], "cheeks": [419, 492, 155]},
+}
+# 全身の絵が無い常連は、顔の絵（mob/・256×256）の頭を、左右を返した別の常連の体（body）に継ぐ。影だけなので継ぎ目は見えない。
+# 値は顔の絵の上で測ったもの。cut＝ここから上だけを使う（襟の上）。
+JOINED = {
+    "tonari-train-a-1": {"eyes": [[98, 137], [151, 136]], "chin": [127, 214], "crown": [128, 25], "cheeks": [82, 176, 155], "cut": 202, "body": "tonari-walkers-a-1"},
+    "tonari-friends-a-1": {"eyes": [[106, 148], [152, 145]], "chin": [131, 204], "crown": [134, 46], "cheeks": [89, 179, 160], "cut": 224, "body": "tonari-first-1"},
+    "tonari-friends-a-2": {"eyes": [[103, 140], [148, 138]], "chin": [126, 208], "crown": [126, 46], "cheeks": [83, 168, 155], "cut": 200, "body": "tonari-elder-1"},
+    "tonari-students-b-1": {"eyes": [[104, 139], [153, 139]], "chin": [129, 214], "crown": [128, 18], "cheeks": [85, 173, 155], "cut": 203, "body": "tonari-train-b-2"},
+}
 # 頭部重心を取るスライス（bbox上端からコンテンツ高さのこの比率まで）
 HEAD_SLICE = 0.14
 # 円形アイコンで頭が切れないよう、上に持たせる余白（辺に対する比）
@@ -277,6 +301,55 @@ def frames() -> dict:
     return out
 
 
+def face_frame(entry: dict) -> tuple[float, float, float]:
+    """頬の中央・目の高さ・顔の大きさ（faceFrames と同じ測り方）"""
+    left, right, _ = entry["cheeks"]
+    return (left + right) / 2, sum(y for _, y in entry["eyes"]) / 2, ((entry["chin"][1] - entry["crown"][1]) * (right - left)) ** 0.5
+
+
+def shadow_of(name: str) -> tuple[Image.Image, float, float, float]:
+    """常連の全身の形（896×1200）と、その顔の位置・大きさ"""
+    standing = lambda who: Image.open(MOB_DIR / "mob-standing" / f"{who}.webp").convert("RGBA").getchannel("A")
+    if name in REGULARS:
+        return standing(name), *face_frame(REGULARS[name])
+    entry = JOINED[name]
+    owner = REGULARS[entry["body"]]
+    body = ImageOps.mirror(standing(entry["body"]))
+    bx, _, unit = face_frame(owner)
+    bx = body.width - bx
+    x, y, face = face_frame(entry)
+    scale = unit / face  # 体の持ち主と同じ顔の大きさにし、あごの高さをそろえて置く
+    head = Image.open(MOB_DIR / "mob" / f"{name}.webp").convert("RGBA").getchannel("A")
+    head = head.crop((0, 0, head.width, entry["cut"])).resize((round(head.width * scale), round(entry["cut"] * scale)), Image.LANCZOS)
+    top = round(owner["chin"][1] - entry["chin"][1] * scale)
+    joined = Image.new("L", body.size)
+    joined.paste(head, (round(bx - x * scale), top))
+    neck = top + head.height
+    joined.paste(body.crop((0, neck, *body.size)), (0, neck))
+    return joined, bx, top + y * scale, unit
+
+
+def make_shadows() -> None:
+    """水煙VSの影絵を作る。{名前}.webp＝頭と肩の丸い札、{名前}-body.webp＝全身。REGULAR_FRAMES に置く値も出す"""
+    out = MOB_DIR / "shadow"
+    out.mkdir(exist_ok=True)
+    for name in (*REGULARS, *JOINED):
+        alpha, x, y, unit = shadow_of(name)
+        alpha = alpha.point(lambda v: min(255, round(v * 1.3)))  # 服の中に残る薄い所を埋め、影の濃さをそろえる
+        # 丸で切っても誰かの影と分かるよう、肩まで入れる。頭の上に伸びた髪や帽子は、引いて収める。
+        head = alpha.crop((round(x - unit * .8), 0, round(x + unit * .8), round(y))).getbbox()[1]
+        side = max(3 * unit, (y - head) / .34)
+        x0, y0 = round(x - side / 2), round(y - side * .42)
+        icon = Image.new("RGBA", (SIZE, SIZE), SHADOW)
+        icon.putalpha(alpha.crop((x0, y0, x0 + round(side), y0 + round(side))).resize((SIZE, SIZE), Image.LANCZOS))
+        icon.save(out / f"{name}.webp", quality=90)
+        body = Image.new("RGBA", alpha.size, SHADOW_RIM)
+        body.putalpha(alpha.filter(ImageFilter.MaxFilter(7)))
+        body.paste(SHADOW, mask=alpha)
+        body.save(out / f"{name}-body.webp", quality=90)
+        print(name, "eye", [round(x), round(y)], "unit", round(unit, 1))
+
+
 CONTINUE_CAST = ("sumi", "tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor")
 
 
@@ -406,6 +479,9 @@ def compare_sheet() -> Path:
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     args = sys.argv[1:]
+    if args == ["--shadows"]:
+        make_shadows()
+        return 0
     if args == ["--compare"]:
         print(compare_sheet().relative_to(REPO_ROOT))
         return 0

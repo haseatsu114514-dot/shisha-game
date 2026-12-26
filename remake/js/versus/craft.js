@@ -34,14 +34,12 @@ export function retryTip(cs) {
 // 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
 function coachFor(cs, { first, retry, final, judges }) {
   const fans = label => {
-    const seats = cs.drawWants[DRAW_LEVELS.indexOf(label)];
-    const open = seats.filter(seat => seat !== "loyal").length; // 店主びいきの常連は、好みが合ってもほとんど動かない
-    if (open) return first ? `この吸い感が好きな審査員は${open}人です♪` : `この吸い感が好きな審査員は${open}人だ`;
-    if (seats.length) return first ? "店主びいきの常連さん向け♪" : "店主びいきの常連向けだな";
+    const n = cs.drawWants[DRAW_LEVELS.indexOf(label)].length;
+    if (n) return first ? `この吸い感が好きな審査員は${n}人です♪` : `この吸い感が好きな審査員は${n}人だ`;
     return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
-  const mixTip = first ? "好きな味を合わせて、ちょうど12gですッ！"
-    : final ? "あの4人なら、どんな一台を待ってるかな" : "常連さん、どんな味が吸いたいって言ってたっけ";
+  const mixTip = first ? "「審査員」で好みを見て、合わせますッ！"
+    : final ? "甘い派も刺激派も、うなずく一台にしよう" : "葉を選ぶ前に、審査員の好みを見ておこう";
   function lesson(brief, instructions) {
     const lines = retry ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
@@ -50,15 +48,15 @@ function coachFor(cs, { first, retry, final, judges }) {
   }
   const lessonHelp = {
     water: lesson(first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
-      ["band", first ? "黄色い点線の間が適量です♪ 多いほど吸い感が重くなりますッ！" : "水が多いほど吸い感は重くなる"],
+      ["band", first ? "黄色い点線の間が適量です♪ 多いほど、重い吸い感ですッ！" : "水が多いほど吸い感は重くなる"],
       ["suction", first ? "人の印は、その吸い感が好きな審査員ですよ〜♪" : "人の印は、その吸い感が好きな審査員だ"],
       [() => judges.button, first ? "審査員の好みを見たい時は、ここですッ！" : "審査員の好みは、ここでいつでも見られる"],
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
     ]),
     mix: lesson(mixTip, [
-      ["shelf", first ? "葉を押すと1g！ 入れた量は葉の右上に出ますッ！" : "葉を押すと1g。入れた量は右上の数字だ"],
-      ["selected", first ? "＋と−で、合計12gにしてくださいね〜♪" : "＋と−で合計12gにしよう"],
-      ["summary", first ? "内訳を押すと葉を選べます。味の好みは「審査員」で見られますッ！" : mixTip],
+      ["shelf", first ? "葉を押すと1g！ 名前の下の印が、味の種類ですよ〜♪" : "葉を押すと1g。名前の下の印が味の種類だ"],
+      ["selected", first ? "＋と−で、合計12gにしてくださいねッ！" : "＋と−で合計12gにしよう"],
+      ["shelf", first ? "「審査員」で好みを見て、好きな味を選びますッ！" : mixTip],
     ]),
     pack: lesson(first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
@@ -150,7 +148,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds],
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
-    drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ seat }) => seat)),
+    drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),
   });
   Object.assign(cs, coachFor(cs, { first, retry, final, judges }));
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
@@ -165,9 +163,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     return {
       mix: cs.mix, failed: cs.failed, tip: retryTip(cs),
       score, relief: Math.min(reliefCap, (100 - score) * reliefRate),
-      // 審査員ごとの好みと見る工程に使う。
       feel: shisha && drawFeel(cs),
-      parts: shisha && { holes: cs.holes.score, heat: cs.heat.score, quality: shisha.craftQuality, steam: cs.steam.score, pull: cs.pull.score },
     };
   } finally {
     opponent.dispose();

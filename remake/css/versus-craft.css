@@ -8,7 +8,7 @@
   }
 }
 .vtc[data-step="mix"] .vtc-mix-controls { grid-template-rows: minmax(0,1fr) auto; }
-.vtc[data-step="mix"] :is(.vtc-genres, .vtc-mix-arrow, .vtc-leaf-tags) { display: none; }
+.vtc[data-step="mix"] :is(.vtc-genres, .vtc-mix-arrow) { display: none; }
 .vtc[data-step="mix"] .vtc-leaves[data-overflow] {
   grid-auto-flow: row;
   grid-template-columns: repeat(var(--vs-columns, 3), minmax(0,1fr));
@@ -42,6 +42,9 @@
 /* 5列のときは「ブルー／ベリー」「チョコ／レート」と区切る。 */
 .vtc[data-step="mix"] .vtc-leaves:has(.vtc-leaf:nth-child(9)) .vtc-leaf-name:not(:has(span)) { max-width: 3em; }
 .vtc[data-step="mix"] .vtc-vs-flavor { text-align: left; text-wrap: balance; }
+/* 棚の印と、選んだ葉の味の名前。審査員データの四つの味と同じ印・同じ呼び名で見比べる。 */
+.vtc[data-step="mix"] .vtc-leaf-tags i { width: max(18px, calc(2 * var(--u))); height: max(18px, calc(2 * var(--u))); }
+.vtc-vs-tastes { display: flex; flex-wrap: wrap; column-gap: .5em; font-size: 12px; line-height: 1.3; white-space: nowrap; }
 .vtc[data-step="mix"] .vtc-coach:not(.measuring) .vtc-say { flex: 1; }
 .vtc[data-step="mix"] .vtc-veil { top: 32%; opacity: .64; }
 /* はかりが狭くなっても、液晶に収まる字幅で中央に置く。 */

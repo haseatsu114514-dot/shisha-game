@@ -1,4 +1,4 @@
-// 水煙VSの短い掛け合い。話者、本文、表情の順。guestは各店のゲスト席、regularは別の味を待つ常連。
+// 水煙VSの会話の画面。台本は script.js、その回のゲストの掛け合いは guests.js。
 import { bgUrl, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { loadVnFonts } from "../core/vn-fonts.js";
@@ -8,117 +8,29 @@ import { dialoguePages } from "../vn/layout.js";
 import { formatHtml, visibleLength } from "../vn/text.js";
 import { createTypedHtml } from "../vn/typed-html.js";
 import { bodyAxis } from "../looks/vertical/body-axis.js";
-import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
+import { judgePortrait } from "./guests.js";
+import { scenes, coach } from "./script.js";
 
-const scenes = {
-  naru: {
-    intro: [
-      ["naru", "はじめ、勝負の前にサメちゃんの隣、ひと席空けてくれ", "smile"],
-      ["samechan", "うむ。右手の、コロちゃんの席じゃな", "smile"],
-      ["samechan", "余の席である。尾びれを振れる広さにせよ", "ventriloquism"],
-      ["regular", "なるさん、私の好きな味も覚えてる？"],
-      ["naru", "おう。いつもの甘いやつだろ？", "smile"],
-      ["regular", "正解。……でも今日は、スーッとするのがいいな"],
-      ["guest"],
-      ["naru", "甘さは足し算じゃねえ。今日は引き算で勝つぜ", "smile"],
-    ],
-    win: [
-      ["naru", "……負けた。もう一口くれよ、どこで差がついた？", "surprise"],
-      ["naru", "バニラ、持ってけ。フルーツに乗せたら、うまいぞ", "smile"],
-      ["hajime", "（なるさんの甘さ、次の店で使わせてもらおう）"],
-    ],
-    loss: [
-      ["naru", "まだまだ。何度でも来いよ、また並べようぜ", "smile"],
-      ["hajime", "（次は、俺の一台が選ばれるように）"],
-    ],
-  },
-  ageha: {
-    intro: [
-      ["ageha", "ハジメっち！ 負けたほうがアイスおごりね！", "smile"],
-      ["regular", "アイスいいなあ。いつものフルーツにのせたい"],
-      ["ageha", "だって！ ハジメっち、ふたつね♪", "smile"],
-      ["hajime", "もう俺が負けてる"],
-      ["guest"],
-      ["regular", "シーシャの味の話だよ？"],
-      ["ageha", "わかってるって！ アイスに負けない一台ね♪", "smile"],
-    ],
-    win: [
-      ["ageha", "うそ、ハジメっちの勝ち？ ……うち、ちょっと悔しいかも", "sad"],
-      ["ageha", "しろくまグミあげる！ パイナップル味だよ♪", "smile"],
-      ["ageha", "次の店でも、びっくりさせてきてよ？", "smile"],
-    ],
-    loss: [
-      ["ageha", "うちの勝ちー！ でもさ、途中までマジでやばかったよ？", "smile"],
-      ["hajime", "（途中から、何があったんだ）"],
-    ],
-  },
-  adam: {
-    intro: [
-      ["adam", "……来たな、はじめ。煙には、二種類ある", "serious"],
-      ["hajime", "ダブルアップルと、それ以外ですよね"],
-      ["adam", "先に言うな", "surprise"],
-      ["guest"],
-      ["regular", "じゃあ今日は、それ以外で。南国の果物とか……"],
-      ["adam", "ダブルアップルだ", "intense"],
-      ["regular", "いつものダブルアップル……南国はどこへ？"],
-      ["adam", "南国より楽園だ。俺はいつか、ダブルアップルランドを造る", "serious"],
-      ["hajime", "赤と緑の観覧車が回る、あの遊園地ですね"],
-      ["adam", "ダブルアップルの楽園を、世に広める。それが俺の使命だ", "intense"],
-      ["regular", "……南国行きは、欠航ですね"],
-    ],
-    win: [
-      ["adam", "ダブルアップルが負けたのではない。俺が負けたのだ", "serious"],
-      ["adam", "持っていけ。次はお前が、ダブルアップルを勝たせろ", "smile"],
-      ["hajime", "（勝ったのに、宿題が増えた気がする）"],
-    ],
-    loss: [
-      ["adam", "悪くない。だが、ダブルアップルが足りん", "serious"],
-      ["hajime", "（そこが足りないのか……）"],
-    ],
-  },
-  minto: {
-    intro: [
-      ["minto", "はじめくん、指名ありがとっ♡ 負ける準備はできた？", "wink"],
-      ["regular", "涼しいのもいいが、今日は濃いのが吸いたいねえ"],
-      ["minto", "じゃあ、ミント二倍にするね♡", "smile"],
-      ["hiyori", "そんなに冷えたら、私、消えちゃうかも……", "sad"],
-      ["minto", "ひよりさん、奥の席にあったかい紅茶、置いといたよ♡", "smile"],
-      ["hiyori", "ミルクもお願い。……そっちは二倍で", "smile"],
-      ["guest"],
-      ["regular", "私の一台、ミントはいつもの量で頼むよ"],
-    ],
-    win: [
-      ["minto", "えーっ、はじめくんの勝ち？ ……悔しいけど、おかわりしたい♡", "surprise"],
-      ["minto", "ミント、あげる。みんとのこと、忘れないでね？", "wink"],
-      ["hajime", "（……ミントより、そっちが残りそうだ）"],
-    ],
-    loss: [
-      ["minto", "みんとの勝ちっ♡ また指名してくれるよね？", "smile"],
-      ["hajime", "（次は、勝って帰る）"],
-    ],
-  },
-  dr_charcoal: {
-    intro: [
-      ["dr_charcoal", "やあ、はじめくん。四人ぶんの勝負、全部見せてもらったよ", "smile"],
-      ["naru", "俺らも見に来たぜ。票は、甘くねえからな", "serious"],
-      ["ageha", "うちのときの味、覚えてるよね？", "smile"],
-      ["minto", "みんとが先でしょ♡", "wink"],
-      ["adam", "ダブルアップルだ", "intense"],
-      ["hajime", "（……四人とも、言いたい放題だな）"],
-      ["dr_charcoal", "ちなみに、その道具。それ作ったの、俺だもん"],
-    ],
-    win: [
-      ["dr_charcoal", "私の負けだ。いい熱だったよ、はじめくん", "smile"],
-      ["dr_charcoal", "今の一台、もう一度最初から測らせてくれないか", "serious"],
-      ["hajime", "今日はもう、閉店です"],
-    ],
-    loss: [
-      ["dr_charcoal", "惜しい。あと少しで、いい記録が取れたのに", "serious"],
-      ["hajime", "（記録じゃなくて、勝ちに来たんだ）"],
-    ],
-  },
-};
+// 名前のない常連は、座っている席から呼び名と色を引く。立ち絵は出さず、直前に話していた人を薄くする。
+const SEATS = { a: 0, b: 1, c: 2, all: 0 };
+const APPRENTICE = "シーシャ屋の見習い";
+
+/** 名前の札に出すもの。note＝名前に添える一言（常連はその人らしさ、名前のある人は、はじめやこの店とのつながり）。 */
+function speakerOf(rival, speaker, face) {
+  const regular = rival.judges[SEATS[speaker]];
+  if (regular) {
+    const everyone = speaker === "all";
+    return { name: everyone ? "常連A・B・C" : regular.code, note: everyone ? "" : `（${regular.alias}）`, always: true,
+      tint: regular.color, icon: judgePortrait(regular) };
+  }
+  const visitor = rival.visitor?.id === speaker;
+  const person = visitor ? rival.visitor : [rival, ...rival.judges].find(({ id }) => id === speaker);
+  // VSでは本編の面識にかかわらず店での呼び名を使う。腹話術の間は相棒が話す。
+  const { name, who } = face === "ventriloquism" && person?.puppet || person || {};
+  return { name: name ?? realName(speaker), note: who ?? (speaker === "hajime" ? APPRENTICE : ""), always: visitor,
+    tint: accentOf(speaker), icon: faceIconUrl(speaker) };
+}
 
 // 登場演出の間に初めの一枚を用意し、デコードした要素をそのまま本番に使う。
 let opening;
@@ -126,7 +38,7 @@ const backdrop = rival => el("img.vt-bgimg", { src: bgUrl(rival.bg), alt: "" });
 export async function prepareIntro(rival) {
   const [speaker, , face] = scenes[rival.id].intro[0];
   const bg = backdrop(rival);
-  const pose = actor(speaker, face, rival);
+  const pose = actor(speaker, face);
   opening = { id: rival.id, bg, pose };
   // 演出を飛ばした場合も通信不良で画面を止めず、届いた絵から表示する。
   let timer;
@@ -136,46 +48,33 @@ export async function prepareIntro(rival) {
   ]).finally(() => clearTimeout(timer));
 }
 
-export function intro(rival, { first }) {
-  const lines = scenes[rival.id].intro.map(line => {
-    if (line[0] !== "guest") return line;
-    const guest = rival.judges[1];
-    return [guest.id, guest.intro, guest.face];
-  });
-  if (first) lines.push(
-    ["pakki", "はじめての勝負ですねッ！ 作り方は、ボクが教えますよ〜♪", "smile"],
-    ["pakki", "水入れから吸い出しまで、一緒にやりましょうッ！", "excited"],
-  );
+const withGuest = (rival, lines, part) =>
+  lines.flatMap(line => line[0] === "guest" ? rival.visitor[part] : [line]);
+
+export function intro(rival) {
   const ready = opening?.id === rival.id ? opening : null;
   opening = null;
   // 勝敗はまだ決まっていない。どちらも最初の表情だけを本編の先読み列に渡す。
-  const { win, loss } = scenes[rival.id];
+  const { intro: lines, win, loss } = scenes[rival.id];
   preload([win[0], loss[0]].map(([id, , face]) => portraitInfo(id, face).src), 0);
-  return play(rival, lines, ready);
+  return play(rival, withGuest(rival, lines, "talk"), { leap: "バトルへ", introduce: true, ready });
 }
 
-export function beforeVote(rival) {
-  return play(rival, [
-    ["pakki", "できあがりですッ！ いよいよ審査員の投票ですよ〜♪", "smile"],
-    ["pakki", "票が多いほうの勝ちですッ！", "excited"],
-  ]);
-}
+/** 初めての勝負で、水入れを教わる前に。店の会話を飛ばしても、誰が教えるのかは必ず分かるようにする。 */
+export const meetCoach = rival => play(rival, coach.hello, { leap: "水入れへ", debut: true });
+
+export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" });
 
 export function outro(rival, { won, first }) {
-  const lines = scenes[rival.id][won ? "win" : "loss"].slice();
-  if (first && won) lines.push(["pakki", "勝ちましたッ！ もらった味は、次の店で使えますよ〜♪", "excited"]);
-  if (first && !won) lines.push(
-    ["pakki", "負けちゃいましたね〜♪ でも、経験値は入ってますッ！", "smile"],
-    ["pakki", "次は、少し楽になりますよ。もう一回いきますかッ！", "excited"],
-  );
-  return play(rival, lines);
+  const result = won ? "win" : "loss";
+  const lines = withGuest(rival, scenes[rival.id][result], "cheer");
+  return play(rival, first ? [...lines, ...coach[result]] : lines, { leap: "結果へ" });
 }
 
 // 日常の会話と同じ立ち位置（vertical/talk.js）。足元を画面高の138%、身長を118%基準にする。
-function actor(speaker, face, rival) {
-  // はじめの視点で進める。自分の台詞では直前の相手を画面に残す。
-  if (speaker === "hajime") return null;
-  if (speaker === "regular") return el("img.vt-actor.vs-regular", { src: mobUrl(rival.judges[2].idle), alt: "" });
+function actor(speaker, face) {
+  // はじめの視点で進める。自分や常連の台詞では、直前の相手を画面に残す。
+  if (speaker === "hajime" || speaker in SEATS) return null;
   const info = portraitInfo(speaker, face);
   const pose = el("img.vt-actor", { src: info.src, alt: "", dataset: { id: speaker } });
   if (speaker !== "pakki") {
@@ -228,15 +127,13 @@ function speedSample(line) {
   return { button, preview, stop };
 }
 
-// 札を開いたときだけ顔を読む。常連は会話と同じシルエットを使う。
-function logLine({ name, line, speaker, silhouette }) {
-  const src = silhouette || faceIconUrl(speaker);
-  const tint = silhouette ? "var(--ui)" : accentOf(speaker);
+// 札を開いたときだけ顔を読む。
+function logLine({ name, note, line, icon, tint }) {
   return el("p.vs-log-line", { style: { "--speaker": tint } }, [
     el("span.vs-log-face", { "aria-hidden": "true" }, [
-      src && el(silhouette ? "img.vs-regular" : "img", { src, alt: "", onerror: e => e.currentTarget.remove() }),
+      icon && el("img", { src: icon, alt: "", onerror: e => e.currentTarget.remove() }),
     ]),
-    el("b", name), line,
+    el("span.vs-log-name", [el("b", name), note && el("small", note)]), line,
   ]);
 }
 
@@ -303,8 +200,27 @@ function showSheet(frame, log, resume, line) {
   }
 }
 
-async function play(rival, lines, ready) {
-  const cast = lines.map(([speaker, , face], i) => i === 0 && ready ? ready.pose : actor(speaker, face, rival));
+// 早送りは一枚をこれだけ見せて次へ。誰が話しているかは分かり、一場面が3秒ほどで終わる。
+const FAST_MS = 140;
+// 自動で進む二つは、補助ボタンの ID をそのまま状態に使う。同時には働かない。
+const AUTO = "vn-auto", FAST = "vn-skip";
+const LEAP_ICON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l11-7z" class="f"/><path d="M18.5 5.5v13"/></svg>';
+
+/**
+ * 会話を一場面。leap＝全部とばすボタンの行き先、introduce＝店主とはじめも、初めて話すときに肩書きを出す、
+ * debut＝初めて出てくる人を飛び込ませる、ready＝先に用意した一枚目。
+ */
+async function play(rival, lines, { leap, introduce = false, debut = false, ready = null }) {
+  // 立ち絵は少し先の台詞の分だけ用意する。全員ぶんを一度に頼むと、いま話す人の絵が後回しになる。
+  const cast = [];
+  function summon(last) {
+    for (let n = cast.length; n <= last && n < lines.length; n++) {
+      const [speaker, , face] = lines[n];
+      cast.push(n === 0 && ready ? ready.pose : actor(speaker, face));
+    }
+  }
+  summon(3);
+  if (debut) cast[0].classList.add("debut");
   const frame = createFrame({ a: advance, tapPicture: advance, tapTelop: advance, chip });
   const actors = el("div.vt-actors.vs-story-stage");
   const name = el("div.vt-name");
@@ -325,33 +241,38 @@ async function play(rival, lines, ready) {
   frame.telop.append(name, glass);
   frame.root.hidden = false;
   frame.root.dataset.scene = "vn";
+  // 絵のタップは台詞送りなので、とばすボタンは絵の外（外枠の直下）に置く。
+  frame.root.append(el("button.vt-chip.vs-story-leap", {
+    type: "button", "aria-label": "会話をとばして" + leap, onclick: () => dialog.close(),
+  }, [el("span", leap), el("i", { html: LEAP_ICON })]));
   const dialog = el("dialog.vs-story", { "aria-label": rival.shop }, [frame.root]);
-  const log = [];
-  let i = -1, pages = [], auto = false, timer, typing, html, length;
+  const log = [], met = new Set();
+  let i = -1, pages = [], pace = null, timer, typing, html, length;
 
-  function controls() {
+  function setPace(value) {
+    const touched = value ?? pace;
+    pace = value;
     frame.setChips([
       { id: "vn-log", icon: "log", label: "LOG" },
-      { id: "vn-auto", icon: "auto", label: "AUTO", on: auto },
-      { id: "vn-skip", icon: "skip", label: "SKIP" },
+      { id: AUTO, icon: "auto", label: "AUTO", on: pace === AUTO },
+      { id: FAST, icon: "skip", label: "早送り", on: pace === FAST },
       { id: "vn-config", icon: "gear", label: "設定" },
-    ], "vn-auto");
-    frame.chips.querySelector('[data-id="vn-skip"]').classList.add("vs-story-skip");
+    ], touched);
   }
   function chip(id) {
-    if (id === "vn-skip") return dialog.close();
-    if (id === "vn-auto") {
-      auto = !auto;
-      controls();
-      return schedule();
+    if (id === AUTO || id === FAST) {
+      setPace(pace === id ? null : id);
+      return pace === FAST && next.hidden ? complete() : schedule();
     }
+    if (pace === FAST) setPace(null);
     complete();
     clearTimeout(timer);
     showSheet(frame, id === "vn-log" ? log : null, schedule, text.textContent);
   }
   function schedule() {
     clearTimeout(timer);
-    if (auto && !next.hidden) timer = setTimeout(render, (1050 + length * 40) * [1.5, 1, .6][speed.auto]);
+    if (!pace || next.hidden) return;
+    timer = setTimeout(render, pace === FAST ? FAST_MS : (1050 + length * 40) * [1.5, 1, .6][speed.auto]);
   }
   function complete() {
     cancelAnimationFrame(typing);
@@ -360,43 +281,50 @@ async function play(rival, lines, ready) {
     schedule();
   }
   function advance() {
-    if (auto) { auto = false; controls(); clearTimeout(timer); }
+    const rushing = pace === FAST;
+    if (pace) { setPace(null); clearTimeout(timer); }
+    // 早送りを止めた一押しでは進めず、いま出ている台詞から読めるようにする。
+    if (rushing) return;
     if (next.hidden) complete();
     else render();
   }
   function render() {
     if (!pages.length) {
       if (++i === lines.length) return dialog.close();
+      summon(i + 3);
       const [speaker, line, face] = lines[i];
-      // VSでは本編の面識にかかわらず店での呼び名を使う。腹話術の間は王様が話す。
-      const label = speaker === "regular" ? rival.judges[2].name
-        : speaker === "samechan" && face === "ventriloquism" ? "コロちゃん" : realName(speaker);
+      const who = speakerOf(rival, speaker, face);
+      const note = who.always || introduce && !met.has(who.name) ? who.note : "";
+      met.add(who.name);
       const thought = line.startsWith("（");
       const current = actors.lastElementChild;
       const incoming = cast[i];
       if (!incoming) {
         current?.classList.add("hush");
       } else {
-        if (current?.dataset.id === speaker) {
-          incoming.classList.add("hop");
-          current.remove();
+        const same = current?.dataset.id === speaker;
+        if (same && pace !== FAST) incoming.classList.add("hop");
+        if (same || pace === FAST) {
+          current?.remove();
         } else if (current) {
           current.classList.add("leave");
           setTimeout(() => current.remove(), 450);
         }
         actors.append(incoming);
-        frame.setAccent(speaker === "regular" ? "var(--ui)" : accentOf(speaker));
+        frame.setAccent(who.tint);
       }
       name.classList.toggle("thought", thought);
       name.innerHTML = thought ? icon("think") : "";
-      name.append(el("b", label));
+      name.append(el("b", who.name));
+      if (note) name.append(el("small", { class: speaker in SEATS ? "alias" : "", text: note }));
       glass.dataset.kind = thought ? "thought" : "say";
-      log.push({ name: label, line, speaker, silhouette: speaker === "regular" ? incoming?.src : null });
+      log.push({ ...who, note, line });
       pages = dialoguePages(line, "", text);
     }
     html = formatHtml(pages.shift().text);
     length = visibleLength(html);
     next.hidden = true;
+    if (pace === FAST) return complete();
     const start = performance.now();
     function tick() {
       const shown = typedCount(start);
@@ -407,7 +335,7 @@ async function play(rival, lines, ready) {
     tick();
   }
 
-  controls();
+  setPace(null);
   dialog.onkeydown = event => {
     event.stopPropagation();
     // 丸ボタンにフォーカス中は、押しっぱなしでもブラウザが click を繰り返す。

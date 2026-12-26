@@ -5,8 +5,8 @@ import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
-import { selectionPortrait } from "./guests.js";
-import { defaultJudgeSeat, judgeEntries } from "./judges.js";
+import { judgePortrait, selectionPortrait } from "./guests.js";
+import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt } from "./cast.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
@@ -38,8 +38,11 @@ function faceOf(id) {
     preload(art(id).background, "sv-scene"), preload(characterCrest(id), "sv-shop-seal"), owner,
   ]);
 }
-const cards = new Map(RIVALS.map(rival => [rival.id, { face: faceOf(rival.id), guests: new Map() }]));
-const seatName = ({ seat, visitor }) => seat === "owner" ? "店主" : seat === "resident" ? "店の客" : visitor ? "ゲスト" : "常連";
+const cards = new Map(RIVALS.map(rival => [rival.id, {
+  face: faceOf(rival.id),
+  guests: new Map(rival.judges.map(guest => [guest.id, preload(judgePortrait(guest), "sv-guest")])),
+}]));
+const seatName = ({ code }) => code ?? "店主";
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
 // 作業台の読込中から鳴らせるよう、選択画面の3音だけを先に用意する。
@@ -181,21 +184,20 @@ function choose(withTrailer = false) {
     comment.dataset.seat = String(seat);
     comment.style.setProperty("--judge-color", entry.color);
     comment.replaceChildren(
-      el("small", [el("b", entry.role), entry.name]),
+      el("small", [el("b", entry.role)]),
       el("span.sv-next-judge", { "aria-hidden": "true", text: "次へ" }),
       el("span.sv-line", entry.comment),
     );
     comment.setAttribute("aria-label",
-      entry.name + "（" + entry.preference + "）「" + entry.comment + "」 次の審査員の話を聞く");
+      entry.role + "（" + entry.preference + "）「" + entry.comment + "」 次の審査員の話を聞く");
   }
-  async function introduce() {
+  const judges = judgesButton(async () => {
     clearInterval(chatterTimer);
     sound("cursor");
-    const { showJudges } = await prepare();
-    await showJudges(selected);
-    if (menu.isConnected) judges.focus({ preventScroll: true });
-  }
-  const judges = judgesButton(() => introduce().catch(failed));
+    await openJudgeSheet(selected).closed;
+    sound("confirm");
+    judges.focus({ preventScroll: true });
+  });
   function pickJudge(nextSeat) {
     // 手で読み始めたら、別の店に移るまで自動では送らない。
     clearInterval(chatterTimer);
@@ -245,7 +247,7 @@ function choose(withTrailer = false) {
         el("div.sv-final-judges", [
           el("span.sv-judges-title", "審査員"),
           el("div.sv-judge-strip.is-final-judges", currentEntries.map(entry =>
-            el("div.sv-judge-chip.is-owner", { style: { "--judge-color": entry.color } }, [
+            el("div.sv-judge-chip.is-owner", { style: { "--judge-color": entry.color, "--taste": entry.taste } }, [
               el("span.sv-icon", [el("img", { src: entry.portrait, alt: "", class: "sv-guest" })]),
               el("b.sv-owner-name", entry.name),
               el("small.sv-judge-pref", entry.preference),
@@ -256,27 +258,22 @@ function choose(withTrailer = false) {
       return;
     }
     const faces = cards.get(rival.id).guests;
-    judgeStrip.replaceChildren(...currentEntries.map((entry, i) => {
-      if (!faces.has(entry.id)) faces.set(entry.id, preload(entry.portrait, entry.silhouette ? "vs-regular" : "sv-guest"));
-      return el("button.sv-judge-chip", {
-        type: "button",
-        dataset: { seat: String(i), role: entry.visitor ? "guest" : "regular" },
-        style: { "--judge-color": entry.color },
-        "aria-pressed": "false",
-        "aria-label": [entry.role, entry.name, entry.preference].filter(Boolean).join(" "),
-        onclick: () => pickJudge(i),
-      }, [
-        el("span.sv-judge-who", [
-          el("span.sv-icon", [faces.get(entry.id)]),
-          el("span.sv-judge-tag", [
-            el("b", entry.role),
-            entry.visitor && el("small", entry.name),
-          ]),
-        ]),
-        el("strong.sv-judge-pref", entry.preference),
-      ]);
-    }));
-    showJudge(defaultJudgeSeat(rival));
+    judgeStrip.replaceChildren(...currentEntries.map((entry, i) => el("button.sv-judge-chip", {
+      type: "button",
+      dataset: { seat: String(i) },
+      style: { "--judge-color": entry.color },
+      "aria-pressed": "false",
+      "aria-label": entry.role + " " + entry.preference,
+      onclick: () => pickJudge(i),
+    }, [
+      el("span.sv-judge-who", [
+        el("span.sv-icon", [faces.get(entry.id)]),
+        el("b.sv-judge-tag", entry.role),
+      ]),
+      // いちばん細い画面でだけ、「リラックス／大好き」と味の名前の後ろで折れる。
+      el("strong.sv-judge-pref", entry.preference.split(/(?=大好き$)|(?<!大)(?=好き$)/).flatMap(part => [part, el("wbr")])),
+    ])));
+    showJudge(0);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       chatterTimer = setInterval(() => {
         if (!document.hidden && !judgePanel.contains(document.activeElement)) showJudge(seat + 1);
@@ -418,11 +415,8 @@ async function battle(rival, retry = false) {
     const saved = await timer.save(next);
     if (saved === null) return changedElsewhere();
     progress = next;
-    // 投票と勝利の会話の間に、倒した相手の一枚だけを用意する。
-    const still = match.won && preload(`img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
     await game.announce(rival, match, first);
-    if (still) await showVictory(rival, still);
-    result(rival, match, prev, saved, game, still);
+    result(rival, match, prev, saved, game);
   } catch (error) { failed(error); }
 }
 
@@ -437,7 +431,7 @@ function nextTip(rival, { won, failed, tip }) {
   if (failed === "leaf") return "赤い葉が残るうちに提供";
   if (failed === "burnt") return "熱い時は左の青で「吸う」";
   if (tip) return tip;
-  return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "常連のひとことを思い出そう";
+  return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "審査員の好みを見てから、葉を選ぼう";
 }
 
 // 吸い出しの針をどちらで止めるか、実際のダイヤルと同じ色と向きで示す。
@@ -463,11 +457,15 @@ function rematchNote(rival, voice, game, advice) {
   const src = voice ? game.ballotIcon(rival, voice) : "img/ui/face_icons/new/face_pakki.webp";
   const role = !voice ? "次の一台" : seatName(voice);
   return el("div.sv-rematch", [
-    el("span.sv-icon", [el("img", { src, alt: "", class: src.includes("/mob/") ? "vs-regular" : "" })]),
-    el("small", [el("b", role), voice?.name]),
+    el("span.sv-icon", [el("img", { src, alt: "" })]),
+    el("small", [el("b", role), voice?.alias ?? voice?.name]),
     el("p.sv-tip", voice ? voice.line : advice),
   ]);
 }
+
+// 票を決めた三つ（出来・吸い感・味）を、審査員ごとに印で見せる。
+const marksOf = ({ marks }) => marks.length > 0 && el("span.sv-marks", marks.map(([label, mark]) =>
+  el("i", { dataset: { mark, label } }, [label, el("b", mark)])));
 
 // その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
 function scorePanel(rival, match, game, reviewing, voice) {
@@ -491,7 +489,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
     const src = game.ballotIcon(rival, vote);
     const pick = vote.winner === "hajime" ? "はじめ" : rival.name;
     const verdict = vote.winner ? pick + "に1票" : "見送り";
-    const face = () => el("img", { src, alt: "", class: src.includes("/mob/") ? "vs-regular" : "sv-guest" });
+    const face = () => el("img", { src, alt: "", class: "sv-guest" });
     return { vote, face, verdict, pick: vote.winner || "hold" };
   });
   const panel = el("button.sv-score", {
@@ -508,10 +506,9 @@ function scorePanel(rival, match, game, reviewing, voice) {
     const list = el("ol", seats.map(({ vote, face, verdict, pick }) =>
       el("li", { dataset: { pick } }, [
         el("span.sv-icon", [face()]),
-        el("b", vote.name),
+        el("b", [vote.code ?? vote.name, vote.alias && el("small", vote.alias)]),
         el("strong", pick === FINAL.id ? "博士に1票" : verdict),
-        el("p", [vote.line, vote.reasons.length > 0 && el("span.sv-reasons", vote.reasons.map(({ label, points }) =>
-          el(points > 0 ? "i.plus" : "i.minus", label + (points > 0 ? " ◎" : " ×"))))]),
+        el("p", [vote.line, marksOf(vote)]),
       ])));
     const report = el("dialog.sv-report", { "aria-label": "投票の内訳", onclose: () => {
       report.remove();
@@ -534,7 +531,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
   return panel;
 }
 
-function result(rival, match, prev, saved, game, still) {
+function result(rival, match, prev, saved, game) {
   const { won } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
@@ -569,12 +566,13 @@ function result(rival, match, prev, saved, game, still) {
   const fill = xp => Math.min(1, xp / 800);
   const advice = nextTip(rival, match);
   const voice = rematchVoice(rival, match);
-  const screen = el("section.sv-result", { class: clear ? "sv-all-clear" : "", dataset: { result: won ? "win" : "lose" } }, [
+  const screen = el("section.sv-result", { class: clear ? "sv-all-clear" : match.perfect ? "sv-perfect" : "", dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       won ? el("img", { src: clear ? "img/ui/conversation_cutin/hajime_resolve.webp" : art(winner).portrait, alt: "" })
         : castArt(rival.id),
       el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
-      el("h1", [match.runoff && el("small", "決選ルーレット"), clear ? "全員撃破！" : won ? "勝利" : "敗北"]),
+      el("h1", [match.runoff ? el("small", "決選ルーレット") : clear && match.perfect && el("small", "完全勝利"),
+        clear ? "全員撃破！" : match.perfect ? "完全勝利" : won ? "勝利" : "敗北"]),
     ]),
     scorePanel(rival, match, game, reviewing, voice),
     won && rival.reward && el("div.sv-prize", [
@@ -607,24 +605,22 @@ function result(rival, match, prev, saved, game, still) {
       [action("もう一回", () => battle(rival, true)),
         action(progress.defeated.length >= RIVALS.length - 1 ? "選択画面に戻る" : "相手を変える", choose, "sv-back")]),
   ]);
-  // 連打で見送ったときや、会話後に届いた一枚もここから見返せる。
-  if (still) {
-    const offer = () => {
-      if (!still.naturalWidth) return;
+  // 倒した相手の一枚は、会話の後に自動では出さない。見たい人だけ、ここから開く。
+  if (won) {
+    const still = preload(`img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
+    still.addEventListener("load", () => {
       const review = action("スチル", async () => {
         reviewing(true);
         screen.inert = true;
-        await showVictory(rival, still, true);
+        await showVictory(rival, still);
         screen.inert = false;
         review.focus({ preventScroll: true });
         reviewing(false);
       }, "sv-review");
-      review.setAttribute("aria-label", rival.name + "のスチルをもう一度見る");
+      review.setAttribute("aria-label", rival.name + "のスチルを見る");
       review.style.setProperty("--picture", 'url("' + still.src + '")');
       screen.querySelector(".sv-winner").append(review);
-    };
-    if (still.complete) offer();
-    else still.addEventListener("load", offer, { once: true });
+    }, { once: true });
   }
   show(screen);
   const next = screen.querySelector(".sv-go");
@@ -662,13 +658,7 @@ async function finish(withTrailer) {
   } catch (error) { failed(error); }
 }
 
-async function showVictory(rival, still, replay = false) {
-  // 会話を飛ばしたときは少しだけ待つ。読み込めなければ、そのまま報酬画面へ。
-  if (!still.complete) await new Promise(resolve => {
-    const timeout = setTimeout(resolve, 400);
-    still.onload = still.onerror = () => { clearTimeout(timeout); resolve(); };
-  });
-  if (!still.complete || !still.naturalWidth) return;
+async function showVictory(rival, still) {
   const screen = el("button.sv-victory", {
     type: "button", dataset: { rival: rival.id }, "aria-label": rival.name + "を撃破　結果へ",
     onkeydown(event) {
@@ -678,8 +668,7 @@ async function showVictory(rival, still, replay = false) {
   }, [
     still, el("strong.sv-cleared", [el("span", rival.name), "撃破"]), el("small", "結果へ"),
   ]);
-  if (replay) root.append(screen);
-  else show(screen);
+  root.append(screen);
   screen.focus({ preventScroll: true });
   await new Promise(resolve => { screen.onclick = resolve; });
   screen.remove();

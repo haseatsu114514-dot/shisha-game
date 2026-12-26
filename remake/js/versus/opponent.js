@@ -13,11 +13,12 @@ const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"];
 const TALK_MS = 2800, FACE_MS = 1700, FACE_GAP = 3200;
 const FACE_RATIO = 44 / 46; // 顔の枠の縦÷横（css/versus-craft.css の .vs-foe-seat）
 
+// favorite: その店の常連や博士戦の四人が喜びそうな葉（wants）が、2g以上ずつ入っていた時の一言。
 const FOES = {
   naru: {
     open: ["先に始めてるぜ。手は抜かねえからな", "よし、いつもの手順でいくか"],
     mix: name => `${name}か。……メモ取っていいか？`,
-    favorite: "ミントか。あいつ、もうこっち見てるぞ",
+    wants: ["mint"], favorite: "ミントか。あいつ、もうこっち見てるぞ",
     just: "全部、俺と同時かよ。やるな",
     early: "その炭、俺ならもうちょい待つぜ",
     late: "灰が白いな。ひと振りしとけよ",
@@ -26,7 +27,7 @@ const FOES = {
   ageha: {
     open: ["もう決めちゃった！ うち、今日はこれ♪", "見ててよ！ 今日のうち、絶好調だから♪"],
     mix: name => `${name}だ！ 一口目、うちが予約っ♪`,
-    favorite: "それバニラでしょ？ アイスとっとけばー！",
+    wants: ["vanilla"], favorite: "それバニラでしょ？ アイスとっとけばー！",
     just: "ピカッ、パッて！ ハジメっち、うますぎ！",
     early: "えっ、もう取るの？ うちまだだよ！",
     late: "ハジメっち、それ炭ちっちゃくない？",
@@ -35,7 +36,7 @@ const FOES = {
   adam: {
     open: ["俺の葉は、もう決まっている", "炭を起こす前から、勝負は始まっている"],
     mix: name => name === "ダブルアップル" ? "……分かっているな、はじめ" : `${name}か。俺はダブルアップルだ`,
-    favorite: "パイナップルか。半分は正解だ",
+    wants: ["white_gummy_bear"], favorite: "パイナップルか。半分は正解だ",
     just: "……見事だ。炭に文句はない",
     early: "まだ黒いな。炭にも食べ頃がある",
     late: "待ちすぎだ。炭は熟さんぞ",
@@ -44,7 +45,7 @@ const FOES = {
   minto: {
     open: ["みんとの手元、見ちゃだめだよ？♡", "今日も本気のミント、作っちゃうね♡"],
     mix: name => `${name}を指名？ 見る目あるね♡`,
-    favorite: "ダブルアップル？ ふたりも指名したの？♡",
+    wants: ["double_apple"], favorite: "ダブルアップル？ ふたりも指名したの？♡",
     just: "炭ばっかり見てたね。次は、みんとね♡",
     early: "もう待てなかったの？ せっかちさん♡",
     late: "みんとなら、そんなに待たせないよ？♡",
@@ -53,7 +54,7 @@ const FOES = {
   dr_charcoal: {
     open: ["さて、炭から選ぼうか。いい音だ", "計測開始。……ああ、こっちの話だよ"],
     mix: name => `${name}か。熱の入り方、測っていい？`,
-    favorite: "四人の味が揃ったね。みんな、前のめりだ",
+    wants: ["vanilla", "white_gummy_bear", "double_apple", "mint"], favorite: "四人の味が揃ったね。みんな、前のめりだ",
     just: "今の手つき、うちの機械に教えてくれない？",
     early: "そこで取るのか。芯の温度を知りたいな",
     late: "少し縮んだね。その炭、量っていい？",
@@ -119,9 +120,7 @@ export function createOpponent(rival, again = false, judges = null) {
       if (done === "mix") {
         const [main] = Object.keys(mix || {}).filter(id => mix[id] > 0).sort((a, b) => mix[b] - mix[a]);
         if (!main) return;
-        // 常連や博士戦の四人の好みは、投票と同じ2gから。
-        const wished = rival.judges.filter(guest => guest.flavor);
-        const favorite = wished.length > 0 && wished.every(guest => mix[guest.flavor] >= 2);
+        const favorite = lines.wants.every(id => mix[id] >= 2);
         pending = { step: "pack", text: favorite ? lines.favorite : lines.mix(shortFlavor(main)), face: favorite ? "surprise" : "smile" };
       } else if (done === "heat" && heat?.picks?.length) {
         const just = heat.picks.every(p => p === "just");
