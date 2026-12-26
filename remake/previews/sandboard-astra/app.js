@@ -76,7 +76,14 @@ function pick(different) {
   const choices = COURSE_PACKS.filter(c => !different || c.id !== previous?.id);
   return pinned || choices[Math.floor(Math.random()*choices.length)];
 }
+let naruIntroDue = false, waitingForNaru = false;
 async function start(practice, retry = false) {
+  if (waitingForNaru) return;
+  if (!practice && state.level === "naru" && naruIntroDue) {
+    waitingForNaru = true;
+    send("sandboard-naru-start");
+    return;
+  }
   if (!practice && !(state.level === "naru" ? state.naru : state.tiers.includes(state.level))) return;
   const token = ++generation;
   const who = practice ? "practice" : state.level === "naru" ? "naru" : "noor";
@@ -347,10 +354,15 @@ if (embedded) {
       if (data.tutorial) start(true);
       else home();
     }
+    if (data?.type === "sandboard-naru-ready" && waitingForNaru) {
+      waitingForNaru = naruIntroDue = false;
+      start(false);
+    }
     if (data?.type === "sandboard-progress" && data.run === runId) {
       state.tiers = data.tiers;
       state.cleared = data.cleared;
       unlocked = !state.naru && state.naruSlot && data.rivals.includes("naru");
+      if (unlocked) naruIntroDue = true;
       state.naru ||= unlocked;
       if (state.cleared.includes("hard")) state.tierNotes = null;
       note = data.note || "";

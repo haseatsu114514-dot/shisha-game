@@ -1,0 +1,275 @@
+台本	枝	行	結果	遷移先・対象	判断待ちの理由（現行版の新規開始）
+ch1_adam_first	main	0	F	self_open	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	main	4	T	known_greet	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	main	6	F	self_study	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	main	30	F	続行	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	main	33	T	続行	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	self_study	0	T	study_known	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	self_study	0	F	study_new	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	dl_can	0	T	dl_can_known	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_third	main	17	F	early_lime_exchange	D・Abで初回から3段階目を確認。第1章D2の必須配達で連絡先交換済み。ch1_adam.json、daily/calendar.js
+ch1_adam_after_ch1_firstshop	main	0	0	ch1_adam_after_ch1	旧IDの転送専用。H・K・Rでは転送先を直接読んだ。AFTER_CHAPTER_VISITSと東京の寄り道は現行IDを指定。旧IDの単体実行は含めない。daily/spots.js、ch3-aftermath-progress.js、test/story_context.mjs
+ch1_minto_bond_question	main	0	F	intro_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	main	3	F	ask_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	ask_unknown	1	0	close	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	ask_unknown	1	1	friend	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	close	3	F	close_end_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	friend	2	F	friend_end_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_naru_bond_finale	main	1	T	reconciled_again	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
+ch1_naru_bond_finale	main	10	T	reconciled_equal	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
+ch1_naru_bond_finale	main	12	T	reconciled_promise	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
+ch1_naru_bond_finale	main	18	T	reconciled_joke	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
+ch1_adam_bond_finale	fifth_other	0	F	続行	D・At→Afの両方で確認。必須の5回目に濃さ・軽さのどちらかを必ず記録。双方なしは旧保存向け。ch1_adam.json、daily/bonds.js
+ch1_tsumugi_bond_finale	main	3	F	finale_no_contest	D1冒頭の取材で初めて連絡先交換。出発・客席・締めくくりはすべてその後。V・A。chapters/ch1.js、tsumugi-story.js、core/carry.js
+ch1_tsumugi_bond_finale	main	21	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+ch1_minto_bond_finale	main	14	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+ch1_rio_bond_finale	main	22	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+ch1_meet_rivals	main	4	F	mr_naru_new	D1の偵察とD2の二件の配達で面識済み。みんとは客として入らなくても荷物の受け渡しで知り合う。Tw、daily/calendar.js、daily/spots.js
+ch1_meet_rivals	main	5	F	mr_adam_new	D1の偵察とD2の二件の配達で面識済み。みんとは客として入らなくても荷物の受け渡しで知り合う。Tw、daily/calendar.js、daily/spots.js
+ch1_meet_rivals	main	6	F	mr_minto_new	D1の偵察とD2の二件の配達で面識済み。みんとは客として入らなくても荷物の受け渡しで知り合う。Tw、daily/calendar.js、daily/spots.js
+ch1_salaryman_change	main	6	F	service_neutral	初回接客の完了がD10の前提。接客では注文・水のどちらかを必ず選ぶ。A・RF。chapters/ch1.js、daily/calendar.js
+ch1_salaryman_change	service_other	0	F	service_neutral	初回接客の完了がD10の前提。接客では注文・水のどちらかを必ず選ぶ。A・RF。chapters/ch1.js、daily/calendar.js
+ch1_tsumugi_sketch	submission_draft_other	0	F	submission_draft_neutral	初日から順番に取材と下描きを読み、下描きの必須二択で窓か手を記録。A・Ou。chapters/tsumugi-story.js、chapters/ch1.js
+ch1_tsumugi_departure	main	0	F	departure_new	D1冒頭の取材で初めて連絡先交換。出発・客席・締めくくりはすべてその後。V・A。chapters/ch1.js、tsumugi-story.js、core/carry.js
+ch1_minto_first	cheki_buy	0	F	cheki_short	A・B購入、VM辞退。所持金不足で購入ボタン無効。選択と再判定の間に減額なし。vn/engine.js
+ch1_minto_first	cheki_taken	6	失敗	cheki_short	A・B購入、VM辞退。所持金不足で購入ボタン無効。選択と再判定の間に減額なし。vn/engine.js
+ch1_minto_first	check_known	0	T	known_door	D2朝の配達で荷物だけ渡す。配達印を残したまま任意来店。第4章大会後には配達判定自体を通らない。Db・Ft、daily/spots.js、ch1_minto.json
+ch1_minto_first	check_known	0	F	self_door	D2朝の配達で荷物だけ渡す。配達印を残したまま任意来店。第4章大会後には配達判定自体を通らない。Db・Ft、daily/spots.js、ch1_minto.json
+ch1_minto_first	before_return	0	F	check_known	D2朝の配達で荷物だけ渡す。配達印を残したまま任意来店。第4章大会後には配達判定自体を通らない。Db・Ft、daily/spots.js、ch1_minto.json
+ch1_minto_second	cb_check_amai	0	F	cb_none	初回接客の二択で渋い・甘いのいずれかを必ず記録。A・VM。ch1_minto.json
+ch1_minto_fourth	main	8	T	history_known	W・Xt。現行版ではそれぞれ本編の判定後に記録。旧LIMEの既読からも復元できるが、現行の噂は残り香を聞いた印が配信条件。core/story-knowledge.js、lime_messages.json、ch1_minto.json
+ch1_minto_phantom_smell	main	12	T	smell_known	W・Xt。現行版ではそれぞれ本編の判定後に記録。旧LIMEの既読からも復元できるが、現行の噂は残り香を聞いた印が配信条件。core/story-knowledge.js、lime_messages.json、ch1_minto.json
+ch1_minto_fifth	main	0	F	wait_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
+ch1_minto_fifth	main	8	F	walk_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
+ch1_minto_fifth	main	12	F	menu_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
+ch1_minto_fifth	main	18	F	identity_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
+ch1_minto_private_1	main	3	F	name_new	W・FのD11。lime_outing_minto_2には私服初回済みが必要。初回は名乗りの後で完了する。旧保存の救済枝は残す。
+ch1_minto_after_ch1_firstshop	main	0	0	ch1_minto_after_ch1	旧IDの転送専用。H・K・Rでは転送先を直接読んだ。AFTER_CHAPTER_VISITSと東京の寄り道は現行IDを指定。旧IDの単体実行は含めない。daily/spots.js、ch3-aftermath-progress.js、test/story_context.mjs
+minto_cheki_heart	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_cheek_peace	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_devil_horns	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_mint_sprig	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_finger_heart	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_chin_rest	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_salute	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_cheki_cheek_heart	main	4	失敗	cheki_short	撮影前に所持金1000円を確認、撮影を選んだ後は購入まで他の支払いなし。写真8種とも価格1000円。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_secret_cheki_hush	main	9	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_secret_cheki_blush	main	9	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_twoshot_stiff_peace	main	12	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_twoshot_drink	main	11	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_twoshot_horns_prank	main	10	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+minto_twoshot_side_by_side	main	11	失敗	続行	この写真は無料。所持金不足による失敗は通常発生しない。ch1_minto.json、daily/minto-cheki.js、core/minto-cheki-data.js、core/keepsakes.js。予備処理を残すか判断待ち。
+ch1_naru_first	main	2	T	staff_known	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	main	6	T	greet_known	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	main	9	T	続行	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	main	38	T	venue_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	main	40	T	続行	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	scout_honest	0	T	scout_honest_context_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	scout_bluff	3	T	scout_bluff_context_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	early_lime_exchange	0	T	early_lime_exchange_context_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	greet_known	0	T	greet_known_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	greet_known	0	F	greet_known_before	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	name_intro	0	T	name_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_second	main	12	F	early_lime_exchange	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
+ch1_naru_second	cb_check_honest	0	F	cb_none	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
+ch1_naru_second	early_lime_exchange	0	T	exchange_after	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
+ch1_naru_second	early_lime_exchange	0	F	exchange_before	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
+ch1_naru_fourth	main	22	F	coal_note_unseen	H・N・P・V。第3段階を読んだ数で4段階目を開き、同じ数で既読判定。途中を飛ばす経路なし。core/affinity-stages.js、daily/spots.js
+ch1_naru_promise	mrp_chk_sumi	0	F	続行	直前の優勝インタビューの必須選択でpride・honest・sumiのいずれかを設定。Da・Iv・WF。ch1_tournament.json、chapters/ch1.js
+ch1_naru_after_return_firstshop	main	0	0	ch1_naru_after_return	旧IDの転送専用。H・K・Rでは転送先を直接読んだ。AFTER_CHAPTER_VISITSと東京の寄り道は現行IDを指定。旧IDの単体実行は含めない。daily/spots.js、ch3-aftermath-progress.js、test/story_context.mjs
+ch1_rio_first	main	0	F	shop_new_open	V・Xr・Xw。夜の2階へ行く前に博士の店の挨拶で必ず面識を記録。不在日は2階に本人がいない。daily/shop-greeting.js、daily/shop.js
+ch1_rio_fourth	main	17	T	face_lover	RI・RF・Xr・Xy。6段階読了後の締めくくりから交際へ進むため、4段階目に交際済みにはできない。daily/bonds.js、daily/romance.js
+kannon_adam	main	5	T	resume	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+kannon_adam	resume	0	T	yes	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+kannon_adam	resume	0	F	no	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+cafe_naru_break	main	4	T	resume	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+cafe_naru_break	resume	0	T	yes	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+cafe_naru_break	resume	0	F	no	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+choizap_minto	main	0	F	solo	遭遇候補は正体判明が必須。通常巡回からも遭遇台本は除外。Hb/Hhは名乗り前、Hqは名乗り後。daily/spot-encounters.js
+choizap_minto	resume	0	T	yes	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+choizap_minto	resume	0	F	no	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+choizap_minto	encounter	4	T	resume	中断救済。Hc/Hf、Hb/Hh、Hi/Hrは選択後、精算前に既読となり再訪時は候補外。回答後・既読前の保存が必要。browser/spot_encounters.mjs の途中保存は直接呼出しのため実到達に含めない。daily/spot-encounters.js
+ch1_sumi_home_rig	main	8	T	leaves_owned	現行の新規開始に初期印なし。旧版の所持補完は保存形式19未満に限る。core/state.js、ch1_sumi.json
+ch1_tournament_after	main	28	F	nat_first_time	大会前にD2の登録、つむぎの初日と提出を通る。未読の提出を大会前にも補完。Da・Su。daily/calendar.js、chapters/ch1.js、tsumugi-story.js
+ch1_tournament_after	main	61	F	ta_tsumugi_unnamed	大会前にD2の登録、つむぎの初日と提出を通る。未読の提出を大会前にも補完。Da・Su。daily/calendar.js、chapters/ch1.js、tsumugi-story.js
+ch1_tournament_after	main	62	F	ta_tsumugi_no_draft	大会前にD2の登録、つむぎの初日と提出を通る。未読の提出を大会前にも補完。Da・Su。daily/calendar.js、chapters/ch1.js、tsumugi-story.js
+ch1_tournament_after	main	64	F	ta_face_goodnight	大会前にD2の登録、つむぎの初日と提出を通る。未読の提出を大会前にも補完。Da・Su。daily/calendar.js、chapters/ch1.js、tsumugi-story.js
+ch1_tournament_after	ta_face_goodnight	4	T	ta_shuraba_tsumugi	大会前にD2の登録、つむぎの初日と提出を通る。未読の提出を大会前にも補完。Da・Su。daily/calendar.js、chapters/ch1.js、tsumugi-story.js
+ch1_tournament_after	ta_face_goodnight	4	F	続行	大会前にD2の登録、つむぎの初日と提出を通る。未読の提出を大会前にも補完。Da・Su。daily/calendar.js、chapters/ch1.js、tsumugi-story.js
+ch1_tournament_r2_end	main	8	F	続行	D1に必ずKEMURIYAで偵察する。A・Vの両回答で初回を読了し、未読のまま大会に進めない。daily/calendar.js
+ch1_tournament_r2_end	main	9	T	recall_notes	_ev_baito_regular_02 が2以上という条件に対し、現行版には加算箇所がない。接客・D10の変化は別々の完了印で、どれを回数に含めるか判断が必要。ch1_tournament.json、daily/calendar.js、chapters/ch1.js、core/carry.js
+ch1_tsumugi_first	main	16	F	cat_research_new	D1冒頭の取材で初めて連絡先交換。出発・客席・締めくくりはすべてその後。V・A。chapters/ch1.js、tsumugi-story.js、core/carry.js
+ch1_tsumugi_first	serve_call	0	F	serve_call_new	D1冒頭の取材で初めて連絡先交換。出発・客席・締めくくりはすべてその後。V・A。chapters/ch1.js、tsumugi-story.js、core/carry.js
+ch1_tsumugi_second	second_research_new	1	0	ch1_tsumugi_research	初日に済む取材を再生する旧導線。second_research_newが前提。daily/tsumugi-schedule.js、ch1_tsumugi.json
+ch1_tsumugi_second	sketch_in_progress	0	F	second_research_new	V・A。D1で取材済み。未読なら接客の候補に入らず、提出後・大会後には取材判定を通らない。ダイジェストch1_tsumugi_second_sketchに必要な枝。tsumugi-schedule.js、tsumugi-story.js、ch1_tsumugi.json
+ch1_tsumugi_fifth	main	7	T	fifth_art_known	絵を見た印はこの回の後半に立つ。提出回には立てず、段階は再読不可。ch1_tsumugi.json、ch1_main.json、daily/spots.js
+ch1_tsumugi_research	main	16	T	research_contact_known	D1冒頭の取材で初めて連絡先交換。出発・客席・締めくくりはすべてその後。V・A。chapters/ch1.js、tsumugi-story.js、core/carry.js
+remake_ch2_ageha_scout	main	2	F	first	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_ageha_scout	first	0	T	first_cameo	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_ageha_scout	first	0	F	first_new	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+ch2_ageha_bond_finale	secret_check	0	T	続行	締めくくりは第2章と東京出発前だけ。交際は最速でも第3章帰郷後。第5章は問い・告白のみ。daily/bonds.js、ch3-romance-entry.js、ch5-shops.js
+ch2_ageha_bond_finale	not_romance	0	T	lover	締めくくりは第2章と東京出発前だけ。交際は最速でも第3章帰郷後。第5章は問い・告白のみ。daily/bonds.js、ch3-romance-entry.js、ch5-shops.js
+remake_ch2_ageha_tasting	main	8	F	ageha_first	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_ageha_tasting	main	13	F	kumicho_first	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_ageha_tasting	main	14	F	kuraudo_first	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_ageha_tasting	ageha_first	0	T	ageha_first_cameo	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_ageha_tasting	ageha_first	0	F	ageha_first_new	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+ch2_city_ageha	first	19	0	ch2_city_ageha_farewell	初回配達中は既存のジャンプ行を除き手渡しへ。再訪は既知扱い。ch2.js greetingWithoutFarewell
+ch2_city_kumicho	first	19	0	ch2_city_kumicho_farewell	初回配達中は既存のジャンプ行を除き手渡しへ。再訪は既知扱い。ch2.js greetingWithoutFarewell
+ch2_city_kuraudo	first	24	0	ch2_city_kuraudo_farewell	初回配達中は既存のジャンプ行を除き手渡しへ。再訪は既知扱い。ch2.js greetingWithoutFarewell
+ch2_city_return	main	1	F	続行	D1は3店の配達と大会ホールへの訪問が帰宅条件。ch2.js canReturn
+ch2_city_return	main	2	F	続行	D1は3店の配達と大会ホールへの訪問が帰宅条件。ch2.js canReturn
+ch2_city_return	main	3	F	続行	D1は3店の配達と大会ホールへの訪問が帰宅条件。ch2.js canReturn
+ch2_city_return	main	4	F	first_step	D1は3店の配達と大会ホールへの訪問が帰宅条件。ch2.js canReturn
+ch2_city_return	main	7	F	report_arrival	D1は3店の配達と大会ホールへの訪問が帰宅条件。ch2.js canReturn
+ch2_naru_warm	main	6	T	warm_flavor	第2章D3の夜、開始前の保存では両回答の印なし。値が付くのはこの場面内の二択。翌日以降の再読なし。ch2_isolation.json、ch2-story-data.js
+ch2_naru_warm	warm_customer_check	0	T	warm_customers	第2章D3の夜、開始前の保存では両回答の印なし。値が付くのはこの場面内の二択。翌日以降の再読なし。ch2_isolation.json、ch2-story-data.js
+ch2_naru_confrontation	main	6	F	続行	D3夜の祝福は必須。D11決裂で未読には戻らない。ch2-story-data.js
+ch2_naru_confrontation	warm_customer_memory_check	0	F	続行	D3に祝福を読んで回答の印が両方ない状態にはならない。ch2_isolation.json
+ch2_kumicho_first	main	0	F	first_meeting	D1の配達で既に面識あり。自主来店より前に必須。ch2.js confirmDeliveryIdentity、chapterTwoDeliveriesDone
+ch2_kumicho_first	first_meeting	6	T	introduction_after	D1の配達で既に面識あり。自主来店より前に必須。ch2.js confirmDeliveryIdentity、chapterTwoDeliveriesDone
+ch2_kumicho_first	first_meeting	6	F	introduction_before	D1の配達で既に面識あり。自主来店より前に必須。ch2.js confirmDeliveryIdentity、chapterTwoDeliveriesDone
+ch2_kumicho_after_ch2_firstshop	main	0	0	ch2_kumicho_after_ch2	旧IDからの転送専用。帰国後初来店のYpでは転送先を直接再生。ch5-first-talks.js、ch5-shops.js
+ch2_sofa_burn	main	1	F	続行	D3の夜に半分残した客はD4より前に必ず読む。ch2-story-data.js、calendar.tsv
+ch2_kumicho_greeting	main	2	F	first	D1の配達で面識確定。D5の挨拶では全周回known。ch2.js、ch2-story-data.js
+ch2_coal_together	main	10	T	role_coals	炭担当の印を付けるのはこの場面の二択後。D6・D9それぞれ初読前は印なし。ch2_main.json、ch2-story-data.js
+ch2_coal_together	role_plate_check	0	T	role_plate	皿担当の印を付けるのはこの場面の二択後。D6・D9それぞれ初読前は印なし。ch2_main.json、ch2-story-data.js
+ch2_coal_together	rule_ask_check	0	F	続行	D5組長の挨拶での回答は必須。D6にどちらの印もないのは既存保存向け。ch2-story-data.js
+ch2_sumi_silence	main	0	F	続行	D6〜7までに炭替えがあり、D10の沈黙には既読。ch2-story-data.js、calendar.tsv
+ch2_sumi_silence	plate_return_check	0	F	続行	炭替えの二択で炭か皿の印が付く。G・Yで両方を確認。ch2-story-data.js、calendar.tsv
+ch2_title_customer_half	main	2	F	first	第1章優勝後の必須interval_day5_eveで接客済み。ch2-story-data.js、calendar.tsv
+ch2_title_customer_half	main	7	F	続行	第1章優勝後の必須interval_day5_eveで接客済み。ch2-story-data.js、calendar.tsv
+ch2_kemuri_thermometer	main	12	T	borrow	温度計を借りるの印を付けるのはこの場面の二択後。D6・D9それぞれ初読前は印なし。ch2_main.json、ch2-story-data.js
+ch2_kemuri_thermometer	declined_check	0	T	decline	温度計を断るの印を付けるのはこの場面の二択後。D6・D9それぞれ初読前は印なし。ch2_main.json、ch2-story-data.js
+ch2_kuraudo_first	main	0	F	first_meeting	D1の配達で既に面識あり。自主来店より前に必須。ch2.js confirmDeliveryIdentity、chapterTwoDeliveriesDone
+ch2_kuraudo_first	first_meeting	10	T	visit_after	D1の配達で既に面識あり。自主来店より前に必須。ch2.js confirmDeliveryIdentity、chapterTwoDeliveriesDone
+ch2_kuraudo_first	first_meeting	10	F	visit_before	D1の配達で既に面識あり。自主来店より前に必須。ch2.js confirmDeliveryIdentity、chapterTwoDeliveriesDone
+ch2_ent_clinic	promise_check	0	F	続行	D5に約束するか抵抗するかを必ず選ぶ。G・Yで両方を確認。ch2-story-data.js、calendar.tsv
+ch2_phone_score_sheet	main	2	F	続行	D5の不調後、D6の耳鼻科を経てD10の審査表へ。ch2-story-data.js、calendar.tsv
+ch2_phone_score_sheet	clinic_memo	1	F	memo_plain	耳鼻科を読んだ次の朝の記録は行動を消費せず自動。ch2-story-data.js、calendar.tsv
+ch2_tournament_lobby	main	8	F	lobby_kanzaki_first	組長・クラウド・あげははD1配達で全員面識あり。大会会場で初対面にならない。ch2.js
+ch2_tournament_lobby	main	9	F	lobby_kuraudo_first	組長・クラウド・あげははD1配達で全員面識あり。大会会場で初対面にならない。ch2.js
+ch2_tournament_lobby	main	16	F	first	組長・クラウド・あげははD1配達で全員面識あり。大会会場で初対面にならない。ch2.js
+ch2_tournament_entrance	main	1	F	kanzaki_first	第2章D1の配達で面識確定、D3夜の客席で目撃。サメちゃん不在の審査は旧保存用。ch2.js、ch2-story-data.js、ch2-tournament-state.js
+ch2_tournament_entrance	main	6	F	kuraudo_first	第2章D1の配達で面識確定、D3夜の客席で目撃。サメちゃん不在の審査は旧保存用。ch2.js、ch2-story-data.js、ch2-tournament-state.js
+ch2_tournament_entrance	main	10	F	entrance_legacy	第2章D1の配達で面識確定、D3夜の客席で目撃。サメちゃん不在の審査は旧保存用。ch2.js、ch2-story-data.js、ch2-tournament-state.js
+ch2_tournament_entrance	main	13	F	scout_first	第2章D1の配達で面識確定、D3夜の客席で目撃。サメちゃん不在の審査は旧保存用。ch2.js、ch2-story-data.js、ch2-tournament-state.js
+ch2_tournament_stations	other	0	F	続行	客席の二択でどちらか必ず記録する。ch2_main.json ch2_audience_choice
+ch2_tournament_stations	light_heat_check	0	F	続行	D3目撃後の再来店で煙か熱を必ず選ぶ。G・Yで両方を確認。ch2-story-data.js、calendar.tsv
+ch2_tournament_rules	main	2	F	rules_legacy	サメちゃん不在の判定は旧審査員への投票履歴を持つ保存用。ch2-tournament-state.js
+ch2_tournament_rules	main	6	F	続行	D9夜の試飲は大会前に完読必須。ch2-story-data.js、calendar.tsv
+ch2_tournament_farewell	main	17	F	farewell_legacy	サメちゃん不在の判定は旧審査員への投票履歴を持つ保存用。ch2-tournament-state.js
+ch2_tournament_farewell	guest_deleted_check	0	F	続行	審査表に関する二択でどちらか必ず記録する。ch2_phone_score_sheet、ch2-story-data.js
+ch2_tournament_tasteless	other	0	F	old_save	第2章の客席についての二択は必須。どちらの印もない場合は旧保存向け。ch2_main.json ch2_audience_choice
+ch3_delivery_ayatori	main	4	T	known	G・Kほか。D2の配達が面識の初回。第2章の客席のヴォルクには名乗りなし。新規開始・引き継ぎとも面識なし。ch3-deliveries.js、core/carry.js
+ch3_delivery_steve	main	4	T	known	G・Kほか。D2の配達が面識の初回。第2章の客席のヴォルクには名乗りなし。新規開始・引き継ぎとも面識なし。ch3-deliveries.js、core/carry.js
+ch3_delivery_volk	main	6	T	known	G・Kほか。D2の配達が面識の初回。第2章の客席のヴォルクには名乗りなし。新規開始・引き継ぎとも面識なし。ch3-deliveries.js、core/carry.js
+ch3_mukai_arrival	eyes_ask_check	0	F	続行	準備D3の別れ際に必ず見るか聞くかを選ぶ。G・StとY・fで両方を確認。両方なしは現行開始から作れない。ch3_departure.json、ch3-progress.js。
+ch3_tsumugi_result	eyes_ask_report_check	0	F	続行	準備D3の別れ際に必ず見るか聞くかを選ぶ。G・StとY・fで両方を確認。両方なしは現行開始から作れない。ch3_departure.json、ch3-progress.js。
+ch3_mukai_after_tournament	sugar_black_check	0	F	続行	東京初日の夜に必ず砂糖を入れるかブラックかを選ぶ。StとKで両方を確認。どちらもない場合は旧保存向け。ch3_double_apple.json、ch3-progress.js。
+ch3_ayatori_first	main	0	F	delivery_new_open	配達が終わるまでD2の本筋を完了できない。自主来店はD8。ch3-deliveries.js、ch3-tokyo-daily.js
+ch3_ayatori_first	main	9	F	delivery_new_greet	配達が終わるまでD2の本筋を完了できない。自主来店はD8。ch3-deliveries.js、ch3-tokyo-daily.js
+ch3_ayatori_bond_finale	main	0	F	before_tournament	D11助言後に連絡先交換・回答と4場面を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
+ch3_steve_bond_finale	main	0	F	before_tournament	D11夜の後に5場面を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
+ch3_volk_first	main	0	F	delivery_new_open	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
+ch3_volk_first	main	8	F	delivery_original_recognition	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
+ch3_volk_first	main	9	F	delivery_new_question	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
+ch3_volk_first	main	10	F	delivery_new_name	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
+ch3_volk_first	delivery_original_recognition	0	T	seen_in_ch2	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
+ch3_volk_first	delivery_original_recognition	0	F	unseen	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
+ch3_volk_first	delivery_known_recognition	0	F	delivery_known_unseen	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
+ch3_volk_after_ch3_firstshop	main	0	0	ch3_volk_after_ch3	旧IDの転送専用。H・K・Rでは転送先を直接読んだ。AFTER_CHAPTER_VISITSと東京の寄り道は現行IDを指定。旧IDの単体実行は含めない。daily/spots.js、ch3-aftermath-progress.js、test/story_context.mjs
+ch3_volk_bond_finale	main	0	F	before_tournament	D12夜の後に2回目以降の訪問・連絡先交換を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
+ch4_beach_join_samechan	main	3	T	samechan_swim_known	Stで友人として別便到着、砂浜は未知側。泳ぎを知るには恋人3の私的な会話が必要（kで第5章D7）。Sでは最短の締めくくりが第3章準備で告白は帰国まで保留。第4章前夜に間に合わない。daily/samechan-bonds.js、romance.js、samechan.json、ch4-beach.js。既知側の扱いは判断待ち。
+ch4_noor_bond_finale	main	16	T	lover	砂丘の告白には締めくくり済みが必要。交際後に再読不可。ch4-desert-progress.js noorConfessionWaiting、daily/bonds.js
+ch4_desert_sunset_first	main	12	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_desert_naru_arrive	main	7	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_longlong_first	main	2	T	familiar	台本冒頭にも現行では発生しない旨あり。最初の面識はこの店か前夜祭。前夜祭後は店に戻れず、5章は別の店処理。RとStで両順の行動枠を確認。ch4-longlong.js、ch4-progress.js。
+ch4_longlong_first	first_meeting	11	F	heard_only	第2章D1の配達中に柚ヶ谷のC.STATIONに入ると訪問済みになる。地元を後回しにしたEjでも通算16日に記録済み。Rの店、St・Zの前夜祭ともモニター既読。ch2-progress.js、ch2-deliveries.js。
+ch4_longlong_first	first_meeting	14	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_longlong_fifth	main	44	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_longlong_bond_finale	main	0	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_wang_reception	first_sight	2	F	heard_only	第2章D1の配達中に柚ヶ谷のC.STATIONに入ると訪問済みになる。地元を後回しにしたEjでも通算16日に記録済み。Rの店、St・Zの前夜祭ともモニター既読。ch2-progress.js、ch2-deliveries.js。
+ch4_tournament_morning_close	wang_check_check	0	F	続行	前夜祭は必ず確認か正直のどちらかを保存。Stは確認、Zは正直で大会朝の応答が変化。両方なしは旧保存向け。ch4_main.json、ch4-morning.js。
+ch5_tsumugi_lessons	main	3	F	続行	第3章D2夜の必須場面ch3_individuality_doubtで名前を黒塗り。R・Z。ch3-scenes.js、ch3_main.json。
+ch5_tsumugi_third	face_kept_check	0	F	続行	R・Z。つむぎ編で初日の似顔とレッスンの猫は各二択のどちらかが必ず残る。両方未設定は現行の通しプレイでは発生しない。ch5_main.json、ch5-prologue.js。
+ch5_opening	main	2	F	続行	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_opening	main	28	F	続行	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_opening	main	31	F	続行	第3章D2夜の必須場面ch3_individuality_doubtで名前を黒塗り。R・Z。ch3-scenes.js、ch3_main.json。
+ch5_opening	main	60	F	続行	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_match_day_arrival	main	8	F	legacy_sendoff	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_match_day_arrival	legacy_sendoff	0	T	sendoff	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_match_day_arrival	legacy_sendoff	0	F	続行	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_match_day_arrival	cat_dragon_check	0	F	続行	R・Z。つむぎ編で初日の似顔とレッスンの猫は各二択のどちらかが必ず残る。両方未設定は現行の通しプレイでは発生しない。ch5_main.json、ch5-prologue.js。
+ch5_party_seat_lover	main	0	F	met_tsumugi	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
+ch5_party_seat_lover	met_tsumugi	0	F	met_rio	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
+ch5_party_seat_lover	met_ageha	0	F	met_mashiro	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
+ch5_party_seat_lover	met_mashiro	0	F	met_samechan	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
+ch5_party_seat_lover	met_samechan	0	F	met_hiyori	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
+ch5_party_seat_lover	met_hiyori	0	F	default	その場で面識のある恋人が1人のときだけ読む。全7人のチェックを通らず最後に落ちるのは現行の席割りと両立しない。ch5-party-plan.js、ch5-party.js
+ch5_party_seat_lover	check_hiyori	0	F	default	その場で面識のある恋人が1人のときだけ読む。全7人のチェックを通らず最後に落ちるのは現行の席割りと両立しない。ch5-party-plan.js、ch5-party.js
+hiyori_bond_finale	main	3	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+lover_samechan_lv3	main	1	T	known	kで各段階から秘密の開示へ。泳ぎと名前の印は当該段階の開示先だけで立つ。読了後は次段階。浜辺の試演専用状態は対象外。samechan.json、daily/samechan-bonds.js、ch4-beach-trial-cast.js
+lover_samechan_lv4	main	1	T	known	kで各段階から秘密の開示へ。泳ぎと名前の印は当該段階の開示先だけで立つ。読了後は次段階。浜辺の試演専用状態は対象外。samechan.json、daily/samechan-bonds.js、ch4-beach-trial-cast.js
+remake_midcheck_review	main	2	0	stock	Hz・EkのD12はなるとの対決。中間準備の途中保存からの再開専用で、新規開始では分岐前にnaruDuelへ進む。ch1.js、naru-match.js。
+remake_midcheck_review	main	2	1	full	Hz・EkのD12はなるとの対決。中間準備の途中保存からの再開専用で、新規開始では分岐前にnaruDuelへ進む。ch1.js、naru-match.js。
+remake_ch2_day1_night	main	5	F	visits	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_day1_night	visits	0	T	shops	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_day1_night	visits	0	F	venue_only	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_eve_arrival	main	3	F	first	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_eve_arrival	first	0	T	first_cameo	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_eve_arrival	first	0	F	first_new	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_eve_kuraudo	main	1	F	first	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+samechan_shop_first	not_familiar	0	F	new_guest	Sは店先で初対面、Smは試煙会で初対面。第2章D9夜の試煙会で呼び名が判明してから開店。旧試煙会済みの保存は別。ch2-story-data.js、ch2_main.json、core/affinity-stages.js
+samechan_shop_closing_check	main	22	F	movie	S・g。閉店時の会話は静かな席の完了後。movieの選択肢経由は確認。daily/samechan.js entryEvents
+samechan_bond_finale	main	14	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+ch4_festa_bond_3	main	30	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+tournament_date_samechan	main	0	T	eve_dubai	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
+tournament_date_samechan	main	0	F	eve_tokyo	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
+tournament_date_samechan	main	1	0	stay	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
+tournament_date_samechan	main	1	1	home	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
+tournament_date_samechan	stay	4	T	stay_dubai	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
+tournament_date_samechan	stay	4	F	stay_tokyo	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
+tournament_date_samechan	home	0	T	home_dubai	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
+tournament_date_samechan	home	0	F	home_tokyo	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
+bond_after_ayatori_short_a	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_ayatori_short_b	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_ayatori_short_c	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_ayatori_short_d	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_da_silva_short_a	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_da_silva_short_b	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_da_silva_short_c	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_da_silva_short_d	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_mashiro_short_a	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_mashiro_short_b	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_mashiro_short_c	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_mashiro_short_d	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_master_hookah_1	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_2	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_3	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_4	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_5	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_short_a	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_short_b	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_short_c	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_short_d	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_noor_short_a	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
+bond_after_noor_short_b	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
+bond_after_noor_short_c	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
+bond_after_noor_short_d	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
+bond_after_samechan_short_a	main	-	-	全体	Smで訪問日を保存。開店後は1日1回で、第2章D10〜13と東京・ドバイの準備各3日の計10日以内。初回・静かな席・閉店・♥4・♥5・締めくくりの後に5話分の枠がない。Shで5話後は通常会話。spot-access.js、daily/samechan.js、ch5-shops.js
+bond_after_samechan_short_b	main	-	-	全体	Smで訪問日を保存。開店後は1日1回で、第2章D10〜13と東京・ドバイの準備各3日の計10日以内。初回・静かな席・閉店・♥4・♥5・締めくくりの後に5話分の枠がない。Shで5話後は通常会話。spot-access.js、daily/samechan.js、ch5-shops.js
+bond_after_samechan_short_c	main	-	-	全体	Smで訪問日を保存。開店後は1日1回で、第2章D10〜13と東京・ドバイの準備各3日の計10日以内。初回・静かな席・閉店・♥4・♥5・締めくくりの後に5話分の枠がない。Shで5話後は通常会話。spot-access.js、daily/samechan.js、ch5-shops.js
+bond_after_samechan_short_d	main	-	-	全体	Smで訪問日を保存。開店後は1日1回で、第2章D10〜13と東京・ドバイの準備各3日の計10日以内。初回・静かな席・閉店・♥4・♥5・締めくくりの後に5話分の枠がない。Shで5話後は通常会話。spot-access.js、daily/samechan.js、ch5-shops.js
+bond_after_sheikh_short_a	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_sheikh_short_b	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_sheikh_short_c	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_sheikh_short_d	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_steve_short_a	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_steve_short_b	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_steve_short_c	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_steve_short_d	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_volk_short_a	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_volk_short_b	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_volk_short_c	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_volk_short_d	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js

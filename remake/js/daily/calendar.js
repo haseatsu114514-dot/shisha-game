@@ -876,9 +876,9 @@ async function performSpotAction(spot, saveGate, work, { promise = false } = {})
       holdSaveUntilActionEnds: () => { saveGate.release ??= holdActionSave(actionOwner); },
     });
     if (result) {
-      // 第5章の地元の店（chapters/ch5-shops.js）でも、tonariでの再会より前のひよりと相席する（RMC06。下の通常の来店と同じ）
-      if (result.used && state === actionOwner && state.chapter === 5 && scheduledGuestSpot === spot.id) {
-        const guestBg = bgRef(spot.bg || VISIT_BG[spot.charId] || "bg_tonari_inside");
+      // 柚ヶ谷を含む第2章と第5章の章専用来店でも、入店前の予定に従ってひよりと相席する。
+      if (result.used && state === actionOwner && [2, 5].includes(state.chapter) && scheduledGuestSpot === spot.id) {
+        const guestBg = spot.previewUrl || bgRef(spot.bg || VISIT_BG[spot.charId] || "bg_tonari_inside");
         if (await visitHiyoriAtShop(spot, { scheduledSpot: scheduledGuestSpot, bg: guestBg })) await consultLessons("hiyori", { bg: guestBg });
       }
       // プチ修羅場（恋人が2人以上・一度きり）: 居合わせ・予約表・映画館・なるの釘。訪問は済んでいて、行動も料金も使わない
@@ -1364,7 +1364,7 @@ async function endDay({ returnedToTonari = false } = {}) {
   if (talked || reunion) { delete state.flags._home_tonight; await bannersIdle(); }
   await chapterDef.beforeHomecoming?.();
   const athome = !!state.flags._home_tonight;
-  delete state.flags._home_tonight;
+  // 在宅の印はここでは消さず、翌朝（advanceDay の wake）に消す。就寝前の保存から再開しても、帰り道の場面を作らないため。
   // 帰り道と家では、店の曲（tonari・ライバル店など）を持ち帰らない。朝の曲と同じ街の曲へ戻す（第5章も家では店の曲にしない）。
   playBgm(state.chapter === 2 ? "bgm_yuzugaya" : state.chapter === 4 ? "bgm_dubai" : "kansetsu_shomei_to_black_coffee");
   if (!athome) {
@@ -1405,6 +1405,8 @@ async function advanceDay() {
   // 寝ると最終日（大会・勝負の日）の朝になる夜か。判定は日が進む前に一度だけ。
   const eveOfFinal = finalEve();
   const wake = () => {
+    // 就寝前の presentNight で保存する夜には在宅の印を残す。再開時に帰り道を作らない。
+    delete state.flags._home_tonight;
     // 大会の朝に発病しても大会日を飛ばさない。その夜は回復せず、不調の残量で本番へ。
     addStamina(exhausted && eveOfFinal && !chapterDef?.departure ? 0 : SLEEP_RECOVERY, { sleep: true });
     state.day += 1;

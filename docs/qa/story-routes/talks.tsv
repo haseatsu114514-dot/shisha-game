@@ -1,0 +1,38 @@
+人物	店内会話（上から該当する未読を1件）	条件（daily期間・storyか_ch2_talksが1以上、prepは出発前、untilRiftは決裂前）
+rio	ch2_rio_taste	chapter: 2, scene: "ch2_rio_taste", flag: "_ch2_taste_distant"
+rio	ch2_rio_strawberry	chapter: 2, scene: "ch2_rio_strawberry"
+rio	ch2_rio_city_scent	chapter: 2, scene: "ch2_rio_city_scent"
+rio	ch2_rio_rush_hour	chapter: 2, scene: "ch2_rio_rush_hour"
+rio	ch2_rio_plain_lunch	chapter: 2, scene: "ch2_rio_plain_lunch"
+rio	ch2_rio_label_words	chapter: 2, scene: "ch2_rio_label_words"
+rio	ch3_prep_rio	chapter: 3, scene: "ch3_prep_rio", prep: true
+rio	ch4_prep_rio	chapter: 4, scene: "ch4_prep_rio", prep: true
+adam	ch2_adam_dream_blueprint	chapter: 2, scene: "ch2_adam_dream_blueprint"
+adam	ch2_adam_ticket_machine	chapter: 2, scene: "ch2_adam_ticket_machine"
+adam	ch2_adam_yuzugaya_apples	chapter: 2, scene: "ch2_adam_yuzugaya_apples"
+adam	ch2_adam_out_of_stock	chapter: 2, scene: "ch2_adam_out_of_stock"
+adam	ch2_adam_apple_errand	chapter: 2, scene: "ch2_adam_apple_errand"
+adam	ch2_adam_peel_record	chapter: 2, scene: "ch2_adam_peel_record"
+adam	ch3_prep_adam	chapter: 3, scene: "ch3_prep_adam", prep: true
+adam	ch4_prep_adam	chapter: 4, scene: "ch4_prep_adam", prep: true
+minto	ch2_minto_commute_frame	chapter: 2, scene: "ch2_minto_commute_frame"
+minto	ch2_minto_lost_pass	chapter: 2, scene: "ch2_minto_lost_pass"
+minto	ch2_minto_mint_scale	chapter: 2, scene: "ch2_minto_mint_scale"
+minto	ch2_minto_nickname_notes	chapter: 2, scene: "ch2_minto_nickname_notes"
+minto	ch2_minto_umbrella_day	chapter: 2, scene: "ch2_minto_umbrella_day"
+minto	ch3_prep_minto	chapter: 3, scene: "ch3_prep_minto", prep: true
+minto	ch4_prep_minto	chapter: 4, scene: "ch4_prep_minto", prep: true
+tsumugi	ch2_tsumugi_charcoal_bread	chapter: 2, scene: "ch2_tsumugi_charcoal_bread"
+tsumugi	ch2_tsumugi_train_cat	chapter: 2, scene: "ch2_tsumugi_train_cat"
+tsumugi	ch2_tsumugi_customer_seat	chapter: 2, scene: "ch2_tsumugi_customer_seat"
+tsumugi	ch2_tsumugi_window_paper	chapter: 2, scene: "ch2_tsumugi_window_paper"
+tsumugi	ch3_prep_tsumugi	chapter: 3, scene: "ch3_prep_tsumugi", prep: true
+tsumugi	ch4_prep_tsumugi	chapter: 4, scene: "ch4_prep_tsumugi", prep: true
+ageha	ch3_prep_ageha	chapter: 3, scene: "ch3_prep_ageha", prep: true
+ageha	ch4_prep_ageha	chapter: 4, scene: "ch4_prep_ageha", prep: true
+kumicho	ch3_prep_kumicho	chapter: 3, scene: "ch3_prep_kumicho", prep: true
+kumicho	ch4_prep_kumicho	chapter: 4, scene: "ch4_prep_kumicho", prep: true
+kuraudo	ch3_prep_kuraudo	chapter: 3, scene: "ch3_prep_kuraudo", prep: true, flag: "!_ch2_kuraudo_ticket"
+kuraudo	ch4_prep_kuraudo	chapter: 4, scene: "ch4_prep_kuraudo", prep: true
+naru	ch2_naru_sign_light	chapter: 2, scene: "ch2_naru_sign_light", flag: "_ch2_naru_warm_done", untilRift: true
+naru	ch2_naru_montblanc	chapter: 2, scene: "ch2_naru_montblanc", flag: "_ch2_naru_warm_done", untilRift: true

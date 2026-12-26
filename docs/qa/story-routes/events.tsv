@@ -1,0 +1,1229 @@
+台本	出典	人物	ダイジェストと対象枝	任意条件	実装参照(js配下)	分岐先数
+bond_after_kumicho_1	data/dialogue/bond_after.json	kumicho	{"bond_after_kumicho_1":[]}	{}	["core/bond-after.js:23"]	0
+bond_after_kumicho_2	data/dialogue/bond_after.json	kumicho	{"bond_after_kumicho_2":[]}	{}	["core/bond-after.js:23"]	0
+bond_after_kumicho_3	data/dialogue/bond_after.json	kumicho	{"bond_after_kumicho_3":[]}	{}	["core/bond-after.js:23"]	0
+bond_after_kumicho_4	data/dialogue/bond_after.json	kumicho	{"bond_after_kumicho_4":[]}	{}	["core/bond-after.js:24"]	0
+bond_after_kumicho_5	data/dialogue/bond_after.json	kumicho	{"bond_after_kumicho_5":[]}	{}	["core/bond-after.js:24"]	0
+bond_after_kumicho_short_a	data/dialogue/bond_after.json	kumicho	{"bond_after_kumicho_short_a":[]}	{}	["core/bond-after.js:25"]	0
+bond_after_kumicho_short_b	data/dialogue/bond_after.json	kumicho	{"bond_after_kumicho_short_b":[]}	{}	["core/bond-after.js:25"]	0
+bond_after_kumicho_short_c	data/dialogue/bond_after.json	kumicho	{"bond_after_kumicho_short_c":[]}	{}	["core/bond-after.js:25"]	0
+bond_after_kumicho_short_d	data/dialogue/bond_after.json	kumicho	{"bond_after_kumicho_short_d":[]}	{}	["core/bond-after.js:25"]	0
+bond_after_kuraudo_1	data/dialogue/bond_after.json	kuraudo	{"bond_after_kuraudo_1":[]}	{}	["core/bond-after.js:28"]	0
+bond_after_kuraudo_2	data/dialogue/bond_after.json	kuraudo	{"bond_after_kuraudo_2":[]}	{}	["core/bond-after.js:28"]	0
+bond_after_kuraudo_3	data/dialogue/bond_after.json	kuraudo	{"bond_after_kuraudo_3":[]}	{}	["core/bond-after.js:28"]	0
+bond_after_kuraudo_4	data/dialogue/bond_after.json	kuraudo	{"bond_after_kuraudo_4":[]}	{}	["core/bond-after.js:28"]	0
+bond_after_kuraudo_5	data/dialogue/bond_after.json	kuraudo	{"bond_after_kuraudo_5":[]}	{}	["core/bond-after.js:28"]	0
+bond_after_kuraudo_short_a	data/dialogue/bond_after.json	kuraudo	{"bond_after_kuraudo_short_a":[]}	{}	["core/bond-after.js:29"]	0
+bond_after_kuraudo_short_b	data/dialogue/bond_after.json	kuraudo	{"bond_after_kuraudo_short_b":[]}	{}	["core/bond-after.js:29"]	0
+bond_after_kuraudo_short_c	data/dialogue/bond_after.json	kuraudo	{"bond_after_kuraudo_short_c":[]}	{}	["core/bond-after.js:29"]	0
+bond_after_kuraudo_short_d	data/dialogue/bond_after.json	kuraudo	{"bond_after_kuraudo_short_d":[]}	{}	["core/bond-after.js:29"]	0
+bond_after_naru_1	data/dialogue/bond_after.json	naru	{"bond_after_naru_1":[]}	{}	["core/bond-after.js:34"]	4
+bond_after_naru_2	data/dialogue/bond_after.json	naru	{"bond_after_naru_2":[]}	{}	["core/bond-after.js:34"]	4
+bond_after_naru_3	data/dialogue/bond_after.json	naru	{"bond_after_naru_3":[]}	{}	["core/bond-after.js:34","looks/vertical/object-cuts.js:15"]	4
+bond_after_naru_4	data/dialogue/bond_after.json	naru	{"bond_after_naru_4":[]}	{}	["core/bond-after.js:35"]	4
+bond_after_naru_5	data/dialogue/bond_after.json	naru	{"bond_after_naru_5":[]}	{}	["core/bond-after.js:35"]	4
+bond_after_naru_short_a	data/dialogue/bond_after.json	naru	{"bond_after_naru_short_a":[]}	{}	["core/bond-after.js:36"]	0
+bond_after_naru_short_b	data/dialogue/bond_after.json	naru	{"bond_after_naru_short_b":[]}	{}	["core/bond-after.js:36"]	0
+bond_after_naru_short_c	data/dialogue/bond_after.json	naru	{"bond_after_naru_short_c":[]}	{}	["core/bond-after.js:36"]	0
+bond_after_naru_short_d	data/dialogue/bond_after.json	naru	{"bond_after_naru_short_d":[]}	{}	["core/bond-after.js:36"]	0
+bond_after_adam_1	data/dialogue/bond_after.json	adam	{"bond_after_adam_1":[]}	{}	["core/bond-after.js:39"]	0
+bond_after_adam_2	data/dialogue/bond_after.json	adam	{"bond_after_adam_2":[]}	{}	["core/bond-after.js:39"]	0
+bond_after_adam_3	data/dialogue/bond_after.json	adam	{"bond_after_adam_3":[]}	{}	["core/bond-after.js:39"]	0
+bond_after_adam_4	data/dialogue/bond_after.json	adam	{"bond_after_adam_4":[]}	{}	["core/bond-after.js:40"]	0
+bond_after_adam_5	data/dialogue/bond_after.json	adam	{"bond_after_adam_5":[]}	{}	["core/bond-after.js:40"]	0
+bond_after_adam_short_a	data/dialogue/bond_after.json	adam	{"bond_after_adam_short_a":[]}	{}	["core/bond-after.js:41"]	0
+bond_after_adam_short_b	data/dialogue/bond_after.json	adam	{"bond_after_adam_short_b":[]}	{}	["core/bond-after.js:41"]	0
+bond_after_adam_short_c	data/dialogue/bond_after.json	adam	{"bond_after_adam_short_c":[]}	{}	["core/bond-after.js:41"]	0
+bond_after_adam_short_d	data/dialogue/bond_after.json	adam	{"bond_after_adam_short_d":[]}	{}	["core/bond-after.js:41"]	0
+bond_after_tsumugi_1	data/dialogue/bond_after.json	tsumugi	{"bond_after_tsumugi_1":[]}	{}	["core/bond-after.js:44"]	0
+bond_after_tsumugi_2	data/dialogue/bond_after.json	tsumugi	{"bond_after_tsumugi_2":[]}	{}	["core/bond-after.js:44"]	0
+bond_after_tsumugi_3	data/dialogue/bond_after.json	tsumugi	{"bond_after_tsumugi_3":[]}	{}	["core/bond-after.js:44"]	0
+bond_after_tsumugi_4	data/dialogue/bond_after.json	tsumugi	{"bond_after_tsumugi_4":[]}	{}	["core/bond-after.js:45"]	0
+bond_after_tsumugi_5	data/dialogue/bond_after.json	tsumugi	{"bond_after_tsumugi_5":[]}	{}	["core/bond-after.js:45"]	0
+bond_after_tsumugi_short_a	data/dialogue/bond_after.json	tsumugi	{"bond_after_tsumugi_short_a":[]}	{}	["core/bond-after.js:46"]	0
+bond_after_tsumugi_short_b	data/dialogue/bond_after.json	tsumugi	{"bond_after_tsumugi_short_b":[]}	{}	["core/bond-after.js:46"]	0
+bond_after_tsumugi_short_c	data/dialogue/bond_after.json	tsumugi	{"bond_after_tsumugi_short_c":[]}	{}	["core/bond-after.js:46"]	0
+bond_after_tsumugi_short_d	data/dialogue/bond_after.json	tsumugi	{"bond_after_tsumugi_short_d":[]}	{}	["core/bond-after.js:46"]	0
+bond_after_sumi_1	data/dialogue/bond_after.json	sumi	{"bond_after_sumi_1":[]}	{}	["core/bond-after.js:49"]	0
+bond_after_sumi_2	data/dialogue/bond_after.json	sumi	{"bond_after_sumi_2":[]}	{}	["core/bond-after.js:49"]	0
+bond_after_sumi_3	data/dialogue/bond_after.json	sumi	{"bond_after_sumi_3":[]}	{}	["core/bond-after.js:49"]	0
+bond_after_sumi_4	data/dialogue/bond_after.json	sumi	{"bond_after_sumi_4":[]}	{}	["core/bond-after.js:50"]	0
+bond_after_sumi_5	data/dialogue/bond_after.json	sumi	{"bond_after_sumi_5":[]}	{}	["core/bond-after.js:50"]	0
+bond_after_sumi_short_a	data/dialogue/bond_after.json	sumi	{"bond_after_sumi_short_a":[]}	{}	["core/bond-after.js:51"]	0
+bond_after_sumi_short_b	data/dialogue/bond_after.json	sumi	{"bond_after_sumi_short_b":[]}	{}	["core/bond-after.js:51"]	0
+bond_after_sumi_short_c	data/dialogue/bond_after.json	sumi	{"bond_after_sumi_short_c":[]}	{}	["core/bond-after.js:51"]	0
+bond_after_sumi_short_d	data/dialogue/bond_after.json	sumi	{"bond_after_sumi_short_d":[]}	{}	["core/bond-after.js:51"]	0
+bond_after_minto_1	data/dialogue/bond_after.json	minto	{"bond_after_minto_1":[]}	{}	["core/bond-after.js:57"]	0
+bond_after_minto_2	data/dialogue/bond_after.json	minto	{"bond_after_minto_2":[]}	{}	["core/bond-after.js:57"]	0
+bond_after_minto_3	data/dialogue/bond_after.json	minto	{"bond_after_minto_3":[]}	{}	["core/bond-after.js:57"]	0
+bond_after_minto_4	data/dialogue/bond_after.json	minto	{"bond_after_minto_4":[]}	{}	["core/bond-after.js:58"]	0
+bond_after_minto_5	data/dialogue/bond_after.json	minto	{"bond_after_minto_5":[]}	{}	["core/bond-after.js:58","looks/vertical/object-cuts.js:14"]	0
+bond_after_minto_short_a	data/dialogue/bond_after.json	minto	{"bond_after_minto_short_a":[]}	{}	["core/bond-after.js:59"]	0
+bond_after_minto_short_b	data/dialogue/bond_after.json	minto	{"bond_after_minto_short_b":[]}	{}	["core/bond-after.js:59"]	0
+bond_after_minto_short_c	data/dialogue/bond_after.json	minto	{"bond_after_minto_short_c":[]}	{}	["core/bond-after.js:59"]	0
+bond_after_minto_short_d	data/dialogue/bond_after.json	minto	{"bond_after_minto_short_d":[]}	{}	["core/bond-after.js:59"]	0
+bond_after_rio_1	data/dialogue/bond_after.json	rio	{"bond_after_rio_1":[]}	{}	["core/bond-after.js:62"]	0
+bond_after_rio_2	data/dialogue/bond_after.json	rio	{"bond_after_rio_2":[]}	{}	["core/bond-after.js:62"]	0
+bond_after_rio_3	data/dialogue/bond_after.json	rio	{"bond_after_rio_3":[]}	{}	["core/bond-after.js:62"]	0
+bond_after_rio_4	data/dialogue/bond_after.json	rio	{"bond_after_rio_4":[]}	{}	["core/bond-after.js:63"]	0
+bond_after_rio_5	data/dialogue/bond_after.json	rio	{"bond_after_rio_5":[]}	{}	["core/bond-after.js:63"]	0
+bond_after_rio_short_a	data/dialogue/bond_after.json	rio	{"bond_after_rio_short_a":[]}	{}	["core/bond-after.js:64"]	0
+bond_after_rio_short_b	data/dialogue/bond_after.json	rio	{"bond_after_rio_short_b":[]}	{}	["core/bond-after.js:64"]	0
+bond_after_rio_short_c	data/dialogue/bond_after.json	rio	{"bond_after_rio_short_c":[]}	{}	["core/bond-after.js:64"]	0
+bond_after_rio_short_d	data/dialogue/bond_after.json	rio	{"bond_after_rio_short_d":[]}	{}	["core/bond-after.js:64"]	0
+bond_after_samechan_1	data/dialogue/bond_after.json	samechan	{"bond_after_samechan_1":[]}	{}	["core/bond-after.js:67"]	0
+bond_after_samechan_2	data/dialogue/bond_after.json	samechan	{"bond_after_samechan_2":[]}	{}	["core/bond-after.js:67"]	0
+bond_after_samechan_3	data/dialogue/bond_after.json	samechan	{"bond_after_samechan_3":[]}	{}	["core/bond-after.js:67"]	0
+bond_after_samechan_4	data/dialogue/bond_after.json	samechan	{"bond_after_samechan_4":[]}	{}	["core/bond-after.js:68"]	0
+bond_after_samechan_5	data/dialogue/bond_after.json	samechan	{"bond_after_samechan_5":[]}	{}	["core/bond-after.js:68"]	0
+bond_after_samechan_short_a	data/dialogue/bond_after.json	samechan	{"bond_after_samechan_short_a":[]}	{}	["core/bond-after.js:69"]	0
+bond_after_samechan_short_b	data/dialogue/bond_after.json	samechan	{"bond_after_samechan_short_b":[]}	{}	["core/bond-after.js:69"]	0
+bond_after_samechan_short_c	data/dialogue/bond_after.json	samechan	{"bond_after_samechan_short_c":[]}	{}	["core/bond-after.js:69"]	0
+bond_after_samechan_short_d	data/dialogue/bond_after.json	samechan	{"bond_after_samechan_short_d":[]}	{}	["core/bond-after.js:69"]	0
+bond_after_hiyori_1	data/dialogue/bond_after.json	hiyori	{"bond_after_hiyori_1":[]}	{}	["core/bond-after.js:72"]	0
+bond_after_hiyori_2	data/dialogue/bond_after.json	hiyori	{"bond_after_hiyori_2_tonari":["tonari"],"bond_after_hiyori_2_other":["other_shop"]}	{}	["core/bond-after.js:72"]	2
+bond_after_hiyori_3	data/dialogue/bond_after.json	hiyori	{"bond_after_hiyori_3":[]}	{}	["core/bond-after.js:72"]	0
+bond_after_hiyori_4	data/dialogue/bond_after.json	hiyori	{"bond_after_hiyori_4":[]}	{}	["core/bond-after.js:73"]	0
+bond_after_hiyori_5	data/dialogue/bond_after.json	hiyori	{"bond_after_hiyori_5":[]}	{}	["core/bond-after.js:73"]	0
+bond_after_hiyori_short_a	data/dialogue/bond_after.json	hiyori	{"bond_after_hiyori_short_a":[]}	{}	["core/bond-after.js:74"]	0
+bond_after_hiyori_short_b	data/dialogue/bond_after.json	hiyori	{"bond_after_hiyori_short_b":[]}	{}	["core/bond-after.js:74"]	0
+bond_after_hiyori_short_c	data/dialogue/bond_after.json	hiyori	{"bond_after_hiyori_short_c":[]}	{}	["core/bond-after.js:74"]	0
+bond_after_hiyori_short_d	data/dialogue/bond_after.json	hiyori	{"bond_after_hiyori_short_d":[]}	{}	["core/bond-after.js:74"]	0
+bond_after_ageha_1	data/dialogue/bond_after.json	ageha	{"bond_after_ageha_1":[]}	{}	["core/bond-after.js:80"]	0
+bond_after_ageha_2	data/dialogue/bond_after.json	ageha	{"bond_after_ageha_2":[]}	{}	["core/bond-after.js:80"]	0
+bond_after_ageha_3	data/dialogue/bond_after.json	ageha	{"bond_after_ageha_3":[]}	{}	["core/bond-after.js:80"]	0
+bond_after_ageha_4	data/dialogue/bond_after.json	ageha	{"bond_after_ageha_4":[]}	{}	["core/bond-after.js:81"]	0
+bond_after_ageha_5	data/dialogue/bond_after.json	ageha	{"bond_after_ageha_5":[]}	{}	["core/bond-after.js:81"]	0
+bond_after_ageha_short_a	data/dialogue/bond_after.json	ageha	{"bond_after_ageha_short_a":[]}	{}	["core/bond-after.js:82"]	0
+bond_after_ageha_short_b	data/dialogue/bond_after.json	ageha	{"bond_after_ageha_short_b":[]}	{}	["core/bond-after.js:82"]	0
+bond_after_ageha_short_c	data/dialogue/bond_after.json	ageha	{"bond_after_ageha_short_c":[]}	{}	["core/bond-after.js:82"]	0
+bond_after_ageha_short_d	data/dialogue/bond_after.json	ageha	{"bond_after_ageha_short_d":[]}	{}	["core/bond-after.js:82"]	0
+bond_after_mashiro_1	data/dialogue/bond_after.json	mashiro	{"bond_after_mashiro_1":[]}	{}	["core/bond-after.js:85"]	0
+bond_after_mashiro_2	data/dialogue/bond_after.json	mashiro	{"bond_after_mashiro_2":[]}	{}	["core/bond-after.js:85"]	0
+bond_after_mashiro_3	data/dialogue/bond_after.json	mashiro	{"bond_after_mashiro_3":[]}	{}	["core/bond-after.js:85"]	0
+bond_after_mashiro_4	data/dialogue/bond_after.json	mashiro	{"bond_after_mashiro_4":[]}	{}	["core/bond-after.js:86"]	0
+bond_after_mashiro_5	data/dialogue/bond_after.json	mashiro	{"bond_after_mashiro_5":[]}	{}	["core/bond-after.js:86"]	0
+bond_after_mashiro_short_a	data/dialogue/bond_after.json	mashiro	{"bond_after_mashiro_short_a":[]}	{}	["core/bond-after.js:87"]	0
+bond_after_mashiro_short_b	data/dialogue/bond_after.json	mashiro	{"bond_after_mashiro_short_b":[]}	{}	["core/bond-after.js:87"]	0
+bond_after_mashiro_short_c	data/dialogue/bond_after.json	mashiro	{"bond_after_mashiro_short_c":[]}	{}	["core/bond-after.js:87"]	0
+bond_after_mashiro_short_d	data/dialogue/bond_after.json	mashiro	{"bond_after_mashiro_short_d":[]}	{}	["core/bond-after.js:87"]	0
+bond_after_ayatori_1	data/dialogue/bond_after.json	ayatori	{"bond_after_ayatori_1":[]}	{}	["core/bond-after.js:90"]	0
+bond_after_ayatori_2	data/dialogue/bond_after.json	ayatori	{"bond_after_ayatori_2":[]}	{}	["core/bond-after.js:90"]	0
+bond_after_ayatori_3	data/dialogue/bond_after.json	ayatori	{"bond_after_ayatori_3":[]}	{}	["core/bond-after.js:90"]	0
+bond_after_ayatori_4	data/dialogue/bond_after.json	ayatori	{"bond_after_ayatori_4":[]}	{}	["core/bond-after.js:91"]	0
+bond_after_ayatori_5	data/dialogue/bond_after.json	ayatori	{"bond_after_ayatori_5":[]}	{}	["core/bond-after.js:91"]	0
+bond_after_ayatori_short_a	data/dialogue/bond_after.json	ayatori	{"bond_after_ayatori_short_a":[]}	{}	["core/bond-after.js:92"]	0
+bond_after_ayatori_short_b	data/dialogue/bond_after.json	ayatori	{"bond_after_ayatori_short_b":[]}	{}	["core/bond-after.js:92"]	0
+bond_after_ayatori_short_c	data/dialogue/bond_after.json	ayatori	{"bond_after_ayatori_short_c":[]}	{}	["core/bond-after.js:92"]	0
+bond_after_ayatori_short_d	data/dialogue/bond_after.json	ayatori	{"bond_after_ayatori_short_d":[]}	{}	["core/bond-after.js:92"]	0
+bond_after_steve_1	data/dialogue/bond_after.json	steve	{"bond_after_steve_1":[]}	{}	["core/bond-after.js:97"]	0
+bond_after_steve_2	data/dialogue/bond_after.json	steve	{"bond_after_steve_2":[]}	{}	["core/bond-after.js:97","looks/vertical/object-cuts.js:16"]	0
+bond_after_steve_3	data/dialogue/bond_after.json	steve	{"bond_after_steve_3":[]}	{}	["core/bond-after.js:97"]	0
+bond_after_steve_4	data/dialogue/bond_after.json	steve	{"bond_after_steve_4":[]}	{}	["core/bond-after.js:98"]	0
+bond_after_steve_5	data/dialogue/bond_after.json	steve	{"bond_after_steve_5":[]}	{}	["core/bond-after.js:98"]	0
+bond_after_steve_short_a	data/dialogue/bond_after.json	steve	{"bond_after_steve_short_a":[]}	{}	["core/bond-after.js:99"]	0
+bond_after_steve_short_b	data/dialogue/bond_after.json	steve	{"bond_after_steve_short_b":[]}	{}	["core/bond-after.js:99"]	0
+bond_after_steve_short_c	data/dialogue/bond_after.json	steve	{"bond_after_steve_short_c":[]}	{}	["core/bond-after.js:99"]	0
+bond_after_steve_short_d	data/dialogue/bond_after.json	steve	{"bond_after_steve_short_d":[]}	{}	["core/bond-after.js:99"]	0
+bond_after_volk_1	data/dialogue/bond_after.json	volk	{"bond_after_volk_1":[]}	{}	["core/bond-after.js:102"]	0
+bond_after_volk_2	data/dialogue/bond_after.json	volk	{"bond_after_volk_2":[]}	{}	["core/bond-after.js:102"]	0
+bond_after_volk_3	data/dialogue/bond_after.json	volk	{"bond_after_volk_3":[]}	{}	["core/bond-after.js:102"]	0
+bond_after_volk_4	data/dialogue/bond_after.json	volk	{"bond_after_volk_4":[]}	{}	["core/bond-after.js:103"]	0
+bond_after_volk_5	data/dialogue/bond_after.json	volk	{"bond_after_volk_5":[]}	{}	["core/bond-after.js:103"]	0
+bond_after_volk_short_a	data/dialogue/bond_after.json	volk	{"bond_after_volk_short_a":[]}	{}	["core/bond-after.js:104"]	0
+bond_after_volk_short_b	data/dialogue/bond_after.json	volk	{"bond_after_volk_short_b":[]}	{}	["core/bond-after.js:104"]	0
+bond_after_volk_short_c	data/dialogue/bond_after.json	volk	{"bond_after_volk_short_c":[]}	{}	["core/bond-after.js:104"]	0
+bond_after_volk_short_d	data/dialogue/bond_after.json	volk	{"bond_after_volk_short_d":[]}	{}	["core/bond-after.js:104"]	0
+bond_after_master_hookah_1	data/dialogue/bond_after.json	master_hookah	{"bond_after_master_hookah_1":[]}	{}	["core/bond-after.js:107"]	0
+bond_after_master_hookah_2	data/dialogue/bond_after.json	master_hookah	{"bond_after_master_hookah_2":[]}	{}	["core/bond-after.js:107"]	0
+bond_after_master_hookah_3	data/dialogue/bond_after.json	master_hookah	{"bond_after_master_hookah_3":[]}	{}	["core/bond-after.js:107"]	0
+bond_after_master_hookah_4	data/dialogue/bond_after.json	master_hookah	{"bond_after_master_hookah_4":[]}	{}	["core/bond-after.js:108"]	0
+bond_after_master_hookah_5	data/dialogue/bond_after.json	master_hookah	{"bond_after_master_hookah_5":[]}	{}	["core/bond-after.js:108"]	0
+bond_after_master_hookah_short_a	data/dialogue/bond_after.json	master_hookah	{"bond_after_master_hookah_short_a":[]}	{}	["core/bond-after.js:109"]	0
+bond_after_master_hookah_short_b	data/dialogue/bond_after.json	master_hookah	{"bond_after_master_hookah_short_b":[]}	{}	["core/bond-after.js:109"]	0
+bond_after_master_hookah_short_c	data/dialogue/bond_after.json	master_hookah	{"bond_after_master_hookah_short_c":[]}	{}	["core/bond-after.js:109"]	0
+bond_after_master_hookah_short_d	data/dialogue/bond_after.json	master_hookah	{"bond_after_master_hookah_short_d":[]}	{}	["core/bond-after.js:109"]	0
+bond_after_noor_1	data/dialogue/bond_after.json	noor	{"bond_after_noor_1":[]}	{}	["core/bond-after.js:114"]	0
+bond_after_noor_2	data/dialogue/bond_after.json	noor	{"bond_after_noor_2":[]}	{}	["core/bond-after.js:114"]	0
+bond_after_noor_3	data/dialogue/bond_after.json	noor	{"bond_after_noor_3":[]}	{}	["core/bond-after.js:114"]	0
+bond_after_noor_4	data/dialogue/bond_after.json	noor	{"bond_after_noor_4":[]}	{}	["core/bond-after.js:115"]	0
+bond_after_noor_5	data/dialogue/bond_after.json	noor	{"bond_after_noor_5":[]}	{}	["core/bond-after.js:115"]	0
+bond_after_noor_short_a	data/dialogue/bond_after.json	noor	{"bond_after_noor_short_a":[]}	{}	["core/bond-after.js:116"]	0
+bond_after_noor_short_b	data/dialogue/bond_after.json	noor	{"bond_after_noor_short_b":[]}	{}	["core/bond-after.js:116"]	0
+bond_after_noor_short_c	data/dialogue/bond_after.json	noor	{"bond_after_noor_short_c":[]}	{}	["core/bond-after.js:116"]	0
+bond_after_noor_short_d	data/dialogue/bond_after.json	noor	{"bond_after_noor_short_d":[]}	{}	["core/bond-after.js:116"]	0
+bond_after_da_silva_1	data/dialogue/bond_after.json	da_silva	{"bond_after_da_silva_1":[]}	{}	["core/bond-after.js:119"]	0
+bond_after_da_silva_2	data/dialogue/bond_after.json	da_silva	{"bond_after_da_silva_2":[]}	{}	["core/bond-after.js:119"]	0
+bond_after_da_silva_3	data/dialogue/bond_after.json	da_silva	{"bond_after_da_silva_3":[]}	{}	["core/bond-after.js:119"]	0
+bond_after_da_silva_4	data/dialogue/bond_after.json	da_silva	{"bond_after_da_silva_4":[]}	{}	["core/bond-after.js:120"]	0
+bond_after_da_silva_5	data/dialogue/bond_after.json	da_silva	{"bond_after_da_silva_5":[]}	{}	["core/bond-after.js:120"]	0
+bond_after_da_silva_short_a	data/dialogue/bond_after.json	da_silva	{"bond_after_da_silva_short_a":[]}	{}	["core/bond-after.js:121"]	0
+bond_after_da_silva_short_b	data/dialogue/bond_after.json	da_silva	{"bond_after_da_silva_short_b":[]}	{}	["core/bond-after.js:121"]	0
+bond_after_da_silva_short_c	data/dialogue/bond_after.json	da_silva	{"bond_after_da_silva_short_c":[]}	{}	["core/bond-after.js:121"]	0
+bond_after_da_silva_short_d	data/dialogue/bond_after.json	da_silva	{"bond_after_da_silva_short_d":[]}	{}	["core/bond-after.js:121"]	0
+bond_after_sheikh_1	data/dialogue/bond_after.json	sheikh	{"bond_after_sheikh_1":[]}	{}	["core/bond-after.js:124"]	0
+bond_after_sheikh_2	data/dialogue/bond_after.json	sheikh	{"bond_after_sheikh_2":[]}	{}	["core/bond-after.js:124"]	0
+bond_after_sheikh_3	data/dialogue/bond_after.json	sheikh	{"bond_after_sheikh_3":[]}	{}	["core/bond-after.js:124"]	0
+bond_after_sheikh_4	data/dialogue/bond_after.json	sheikh	{"bond_after_sheikh_4":[]}	{}	["core/bond-after.js:125"]	0
+bond_after_sheikh_5	data/dialogue/bond_after.json	sheikh	{"bond_after_sheikh_5":[]}	{}	["core/bond-after.js:125"]	0
+bond_after_sheikh_short_a	data/dialogue/bond_after.json	sheikh	{"bond_after_sheikh_short_a":[]}	{}	["core/bond-after.js:126"]	0
+bond_after_sheikh_short_b	data/dialogue/bond_after.json	sheikh	{"bond_after_sheikh_short_b":[]}	{}	["core/bond-after.js:126"]	0
+bond_after_sheikh_short_c	data/dialogue/bond_after.json	sheikh	{"bond_after_sheikh_short_c":[]}	{}	["core/bond-after.js:126"]	0
+bond_after_sheikh_short_d	data/dialogue/bond_after.json	sheikh	{"bond_after_sheikh_short_d":[]}	{}	["core/bond-after.js:126"]	0
+ch1_adam_first	data/dialogue/ch1_adam.json	adam	{"ch1_adam_first":[]}	{}	["core/affinity-stages.js:6","vn/conversation-cutin.js:54","vn/engine.js:1170","vn/engine.js:543"]	20
+ch1_adam_second	data/dialogue/ch1_adam.json	adam	{"ch1_adam_second":[]}	{}	["core/affinity-stages.js:6"]	2
+ch1_adam_third	data/dialogue/ch1_adam.json	adam	{"ch1_adam_third":[]}	{}	["core/affinity-stages.js:6","core/state.js:658","daily/spots.js:48","looks/vertical/object-cuts.js:13"]	2
+ch1_adam_fourth	data/dialogue/ch1_adam.json	adam	{"ch1_adam_fourth":[]}	{}	["core/affinity-stages.js:6","core/state.js:658"]	6
+ch1_adam_fifth	data/dialogue/ch1_adam.json	adam	{"ch1_adam_fifth_before":["greeting_before","farewell_before"],"ch1_adam_fifth_after":["greeting_after","farewell_after"]}	{}	["core/affinity-stages.js:6"]	6
+ch1_adam_group_soutoku	data/dialogue/ch1_adam.json	adam	{"ch1_adam_group_soutoku":[]}	{}	["core/affinity-stages.js:6"]	0
+ch1_adam_outing_dagurikura	data/dialogue/ch1_adam.json		{}	{}	["daily/calendar.js:1221","daily/phone.js:179"]	0
+ch1_adam_after_ch1	data/dialogue/ch1_adam.json		{}	{}	["daily/spots.js:276"]	0
+ch1_adam_after_ch1_firstshop	data/dialogue/ch1_adam.json		{}	{}	[]	1
+ch1_ageha_encounter	data/dialogue/ch1_ageha.json		{}	{}	["daily/tonari.js:313"]	0
+ch1_ageha_gummy_share	data/dialogue/ch1_ageha.json		{}	{}	["chapters/ch2-story-data.js:167","looks/vertical/shop-details.js:68"]	0
+ch1_ageha_floor_words	data/dialogue/ch1_ageha.json		{}	{}	["chapters/ch2-story-data.js:168"]	0
+ch1_ageha_bear_seat	data/dialogue/ch1_ageha.json		{}	{}	["chapters/ch2-story-data.js:169"]	0
+ch1_tsumugi_bond_question	data/dialogue/ch1_bonds.json	tsumugi	{"ch1_tsumugi_bond_question_meet":["meet"],"ch1_tsumugi_bond_question_seat":["seat"]}	{}	["daily/bonds.js:91"]	2
+ch1_rio_bond_question	data/dialogue/ch1_bonds.json	rio	{"ch1_rio_bond_question_personal":["personal"],"ch1_rio_bond_question_work":["work"]}	{}	["daily/bonds.js:93"]	2
+ch1_minto_bond_question	data/dialogue/ch1_bonds.json	minto	{"ch1_minto_bond_question_close":["close"],"ch1_minto_bond_question_friend":["friend"]}	{}	["daily/bonds.js:92"]	12
+ch1_sumi_bond_finale	data/dialogue/ch1_bonds.json	sumi	{"ch1_sumi_bond_finale":[]}	{}	["daily/bonds.js:42","vn/conversation-cutin.js:57"]	0
+ch1_naru_bond_finale	data/dialogue/ch1_bonds.json	naru	{"ch1_naru_bond_finale":["before_local_match","after_local_match","keigo_again","reconciled_again","keigo_equal","reconciled_equal","keigo_promise","reconciled_promise","keigo_joke","reconciled_joke"]}	{}	["daily/bonds.js:43"]	10
+ch1_adam_bond_finale	data/dialogue/ch1_bonds.json	adam	{"ch1_adam_bond_finale":[]}	{}	["daily/bonds.js:44","vn/conversation-cutin.js:58"]	4
+ch1_tsumugi_bond_finale	data/dialogue/ch1_bonds.json	tsumugi	{"ch1_tsumugi_bond_finale_lover":["lover"],"ch1_tsumugi_bond_finale_close":["close"],"ch1_tsumugi_bond_finale_ask_friend":["ask_friend"],"ch1_tsumugi_bond_finale_friend":["friend"]}	{}	["daily/bonds.js:45"]	10
+ch1_minto_bond_finale	data/dialogue/ch1_bonds.json	minto	{"ch1_minto_bond_finale_lover":["lover"],"ch1_minto_bond_finale_close":["close"],"ch1_minto_bond_finale_ask_friend":["ask_friend"],"ch1_minto_bond_finale_friend":["friend"]}	{}	["daily/bonds.js:46","daily/phone.js:180"]	6
+ch1_rio_bond_finale	data/dialogue/ch1_bonds.json	rio	{"ch1_rio_bond_finale_lover":["lover"],"ch1_rio_bond_finale_close":["close"],"ch1_rio_bond_finale_ask_friend":["ask_friend"],"ch1_rio_bond_finale_friend":["friend"]}	{}	["daily/bonds.js:47"]	6
+outing_naru_1	data/dialogue/ch1_events.json		{}	{}	[]	0
+outing_adam_1	data/dialogue/ch1_events.json		{}	{}	[]	0
+outing_minto_1	data/dialogue/ch1_events.json		{}	{}	[]	2
+interaction_naru_night_01	data/dialogue/ch1_events.json		{}	{}	["daily/invitations.js:5"]	2
+interaction_minto_noon_01	data/dialogue/ch1_events.json		{}	{}	["daily/invitations.js:24","daily/invitations.js:5"]	2
+outing_tsumugi_1	data/dialogue/ch1_events.json		{}	{}	["daily/invitations.js:5"]	2
+outing_rio_1	data/dialogue/ch1_events.json		{}	{}	[]	2
+outing_hiyori_1	data/dialogue/ch1_events.json		{}	{}	[]	2
+ch1_kuraudo_cameo	data/dialogue/ch1_events.json		{}	{}	["daily/tonari.js:250"]	0
+outing_ageha_1	data/dialogue/ch1_events.json		{}	{}	["daily/invitations.js:5"]	0
+ch1_reviewer_cameo	data/dialogue/ch1_incognito.json		{}	{}	["daily/tonari.js:253"]	2
+interval_day1_morning_win	data/dialogue/ch1_interval.json		{}	{}	["chapters/ch1.js:1227"]	6
+interval_day5_eve	data/dialogue/ch1_interval.json		{}	{}	["chapters/ch1.js:1232","looks/vertical/object-cuts.js:32"]	4
+ch1_opening	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:166","core/title-art-unlock.js:36","looks/vertical/object-cuts.js:6","opening-preview.js:42","scenes/tonari-opening.js:12","scenes/tonari-opening.js:48","scenes/tonari-opening.js:49"]	4
+ch1_salaryman_regular	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:116","chapters/ch1.js:429","chapters/ch1.js:445","daily/calendar.js:519"]	2
+ch1_day5_sumi_story	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:450"]	4
+ch1_day7_last_night	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:139","chapters/ch1.js:482","looks/vertical/object-cuts.js:7"]	6
+ch1_cold_open	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:185","chapters/ch1.js:187","scenes/coldopen.js:5","scenes/coldopen.js:75"]	0
+ch1_tutorial_oneesan	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:123","chapters/ch1.js:232","chapters/first-brew.js:52","chapters/first-brew.js:83"]	2
+ch1_meet_rivals	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:457"]	6
+ch1_salaryman_change	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:458"]	6
+ch1_tsumugi_sketch	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:360","chapters/ch1.js:462","chapters/ch1.js:971","chapters/tsumugi-story.js:69","daily/tsumugi-schedule.js:5","main.js:456"]	4
+ch1_tsumugi_departure	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:208"]	2
+ch1_minto_first	data/dialogue/ch1_minto.json	minto	{"ch1_minto_first":[]}	{}	["core/affinity-stages.js:7","main.js:354","motions/cheki.js:1"]	22
+ch1_minto_second	data/dialogue/ch1_minto.json	minto	{"ch1_minto_second":[]}	{}	["core/affinity-stages.js:7"]	6
+ch1_minto_identity_reveal	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:174","daily/spots.js:641"]	0
+ch1_minto_third	data/dialogue/ch1_minto.json	minto	{"ch1_minto_third":[]}	{}	["core/affinity-stages.js:7"]	0
+ch1_minto_fourth	data/dialogue/ch1_minto.json	minto	{"ch1_minto_fourth":[]}	{}	["core/affinity-stages.js:7"]	2
+ch1_minto_phantom_smell	data/dialogue/ch1_minto.json	minto	{"ch1_minto_phantom_smell":[]}	{}	["core/affinity-stages.js:7","daily/spots.js:148"]	2
+ch1_minto_fifth	data/dialogue/ch1_minto.json		{}	{}	["daily/bonds.js:92","daily/calendar.js:1220","daily/invitations.js:13","daily/phone.js:177"]	8
+ch1_minto_private_1	data/dialogue/ch1_minto.json		{}	{}	["daily/bonds.js:92","daily/phone.js:178"]	2
+ch1_minto_after_ch1	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:277"]	0
+ch1_minto_after_ch1_firstshop	data/dialogue/ch1_minto.json		{}	{}	[]	1
+ch1_minto_group_regulars	data/dialogue/ch1_minto.json	minto	{"ch1_minto_group_regulars":[]}	{}	["core/affinity-stages.js:7"]	0
+ch1_minto_side_seat	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:222"]	0
+ch1_minto_quiet_hello	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:224"]	0
+ch1_minto_timer_hand	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:236"]	0
+ch1_minto_cheki_keep	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:238"]	0
+ch1_minto_cool_mint	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:249"]	0
+minto_cheki_ask	data/dialogue/ch1_minto.json		{}	{}	["daily/minto-cheki.js:12"]	2
+minto_cheki_heart	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_cheek_peace	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_devil_horns	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_mint_sprig	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_finger_heart	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_chin_rest	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_salute	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_cheek_heart	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_secret_cheki_hush	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_secret_cheki_blush	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_twoshot_stiff_peace	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:258"]	2
+minto_twoshot_drink	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:259"]	2
+minto_twoshot_horns_prank	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:260"]	2
+minto_twoshot_side_by_side	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:261"]	2
+ch1_naru_cafe_intro	data/dialogue/ch1_naru.json		{}	{}	["daily/spots.js:458","daily/spots.js:735","daily/spots.js:736"]	0
+ch1_naru_first	data/dialogue/ch1_naru.json	naru	{"ch1_naru_first_before":["greet_known_before","name_before","scout_honest_context_before","scout_bluff_context_before","early_lime_exchange_context_before","venue_before"],"ch1_naru_first_after":["greet_known_after","name_after","scout_honest_context_after","scout_bluff_context_after","early_lime_exchange_context_after","venue_after"]}	{}	["core/affinity-stages.js:5","core/flavor-mastery.js:78","looks/vertical/frame.js:379","looks/vertical/shop-details.js:66","looks/vertical/talk.js:336"]	22
+ch1_naru_second	data/dialogue/ch1_naru.json	naru	{"ch1_naru_second":[],"ch1_naru_second_lime":["exchange_before","exchange_after"]}	{}	["core/affinity-stages.js:5"]	8
+ch1_naru_third	data/dialogue/ch1_naru.json	naru	{"ch1_naru_third":["trust_before","trust_after"]}	{}	["core/affinity-stages.js:5","core/flavor-mastery.js:79"]	6
+ch1_naru_fourth	data/dialogue/ch1_naru.json	naru	{"ch1_naru_fourth":[]}	{}	["core/affinity-stages.js:5","core/flavor-mastery.js:77","core/state.js:662"]	2
+ch1_naru_fifth	data/dialogue/ch1_naru.json	naru	{"ch1_naru_fifth_before":["before_local_match"],"ch1_naru_fifth_after":["after_local_match"]}	{}	["core/affinity-stages.js:5"]	2
+ch1_naru_promise	data/dialogue/ch1_naru.json		{}	{}	["chapters/ch1.js:1229","looks/vertical/frame.js:379"]	8
+ch1_naru_group_regulars	data/dialogue/ch1_naru.json	naru	{"ch1_naru_group_regulars":[]}	{}	["core/affinity-stages.js:5"]	0
+ch1_naru_after_return	data/dialogue/ch1_naru.json		{}	{}	["daily/spots.js:278"]	2
+ch1_naru_after_return_firstshop	data/dialogue/ch1_naru.json		{}	{}	[]	1
+ch1_rio_first	data/dialogue/ch1_rio.json	rio	{"ch1_rio_first":[]}	{}	["core/affinity-stages.js:8"]	2
+ch1_rio_second	data/dialogue/ch1_rio.json	rio	{"ch1_rio_second":[]}	{}	["core/affinity-stages.js:8","core/flavor-mastery.js:82","looks/vertical/object-cuts.js:22"]	0
+ch1_rio_third	data/dialogue/ch1_rio.json	rio	{"ch1_rio_third_before":["sample_before"],"ch1_rio_third_after":["sample_after"]}	{}	["core/affinity-stages.js:8","daily/bonds.js:93","daily/spots.js:658"]	2
+ch1_rio_fourth	data/dialogue/ch1_rio.json	rio	{"ch1_rio_fourth":[]}	{}	["core/affinity-stages.js:8","core/flavor-mastery.js:81","core/state.js:673"]	2
+ch1_rio_fifth	data/dialogue/ch1_rio.json	rio	{"ch1_rio_fifth":[]}	{}	["core/affinity-stages.js:106","core/affinity-stages.js:8"]	4
+ch1_rio_sixth	data/dialogue/ch1_rio.json	rio	{"ch1_rio_sixth":[]}	{}	["core/affinity-stages.js:106","core/affinity-stages.js:8"]	4
+ch1_rio_name_blank	data/dialogue/ch1_rio.json		{}	{}	["daily/spots.js:190"]	2
+ch1_rio_unsigned	data/dialogue/ch1_rio.json		{}	{}	["daily/spots.js:191"]	2
+ch1_rio_recheck	data/dialogue/ch1_rio.json		{}	{}	["daily/spots.js:195"]	2
+ch1_choizap_first	data/dialogue/ch1_spots.json		{}	{}	["chapters/ch1.js:137","daily/spots.js:90"]	2
+ch1_kannon_visit	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:84"]	2
+ch1_c_station_visit	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:95"]	2
+cs_staff_greeting	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:95"]	2
+cs_customer_rumor	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:95"]	2
+cs_stage_setup	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:95"]	4
+cs_regular_chat	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:95"]	4
+cs_sensu_glimpse	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:95"]	2
+cs_kemuri_solo	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:95"]	4
+cs_kemuri_sample	data/dialogue/ch1_spots.json		{}	{}	["chapters/ch5-progress.js:43","daily/spot-encounters.js:69"]	2
+kannon_cat	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:85"]	2
+cafe_baked	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:79"]	4
+choizap_scenery	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:91"]	4
+kannon_adam	data/dialogue/ch1_spots.json		{}	{}	["daily/spot-encounters.js:39","daily/spot-encounters.js:81","daily/spots.js:85"]	8
+cafe_naru_break	data/dialogue/ch1_spots.json		{}	{}	["daily/spot-encounters.js:22","daily/spot-encounters.js:77","daily/spots.js:79"]	6
+choizap_minto	data/dialogue/ch1_spots.json		{}	{}	["daily/spot-encounters.js:57","daily/spot-encounters.js:85","daily/spots.js:91"]	10
+cs_uezono_taste	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:95"]	6
+cs_pakki_rehearsal	data/dialogue/ch1_spots.json		{}	{}	["daily/spots.js:95"]	2
+cafe_uezono_break	data/dialogue/ch1_spots.json		{}	{}	["daily/spot-encounters.js:25"]	2
+cafe_naru_followup	data/dialogue/ch1_spots.json		{}	{}	["daily/spot-encounters.js:77"]	2
+kannon_adam_followup	data/dialogue/ch1_spots.json		{}	{}	["daily/spot-encounters.js:81"]	2
+choizap_minto_followup	data/dialogue/ch1_spots.json		{}	{}	["daily/spot-encounters.js:85"]	2
+cafe_naru_rio_followup	data/dialogue/ch1_spots.json		{}	{}	["daily/spot-encounters.js:78"]	2
+ch1_sumi_cube_coals	data/dialogue/ch1_sumi.json		{}	{}	["core/growth-lessons.js:3","daily/coal-lesson.js:9"]	0
+ch1_sumi_tutorial	data/dialogue/ch1_sumi.json	sumi	{"ch1_sumi_tutorial":[]}	{}	["core/affinity-stages.js:3"]	0
+ch1_sumi_basics	data/dialogue/ch1_sumi.json	sumi	{"ch1_sumi_basics":[]}	{}	["chapters/ch1.js:254","chapters/ch1.js:259","chapters/ch1.js:377","core/affinity-stages.js:108","core/affinity-stages.js:111","core/affinity-stages.js:3","vn/conversation-preview.js:170","vn/engine.js:1209"]	0
+ch1_sumi_basics_followup	data/dialogue/ch1_sumi.json	sumi	{"ch1_sumi_basics_followup":[]}	{}	["core/affinity-stages.js:110"]	0
+ch1_sumi_training	data/dialogue/ch1_sumi.json	sumi	{"ch1_sumi_training":[]}	{}	["core/affinity-stages.js:3","daily/spots.js:147"]	2
+ch1_sumi_secret	data/dialogue/ch1_sumi.json	sumi	{"ch1_sumi_secret_before":["ask_before_tournament"],"ch1_sumi_secret_after":["ask_after_tournament"]}	{}	["core/affinity-stages.js:3","daily/spots.js:147"]	2
+ch1_sumi_closing	data/dialogue/ch1_sumi.json	sumi	{"ch1_sumi_closing":[]}	{}	["core/affinity-stages.js:3","daily/spots.js:147"]	0
+ch1_sumi_final	data/dialogue/ch1_sumi.json	sumi	{"ch1_sumi_final":[]}	{}	["core/affinity-stages.js:3","daily/spots.js:147"]	0
+ch1_sumi_eve	data/dialogue/ch1_sumi.json		{}	{}	[]	0
+ch1_sumi_home_rig	data/dialogue/ch1_sumi.json		{}	{}	["daily/home-rig.js:15"]	2
+ch1_sumi_home_rig_homecoming	data/dialogue/ch1_sumi.json		{}	{}	["daily/home-rig.js:16"]	0
+ch1_sumi_attack	data/dialogue/ch1_sumi.json		{}	{}	["core/growth-board-data.js:253","daily/attack-lesson.js:7"]	0
+ch1_tournament_arrival	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1-arrival.js:7","looks/vertical/object-cuts.js:20"]	2
+ch1_tournament_opening	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1012"]	4
+ch1_tournament_match	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1058"]	2
+ch1_tournament_served	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1069","looks/vertical/dialogue-background.js:6"]	0
+ch1_tournament_judging	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1123","craft/tournament-story-data.js:111"]	0
+ch1_tournament_reveal	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1133","chapters/ch1.js:1259","looks/vertical/object-cuts.js:21"]	0
+ch1_tournament_after	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1182"]	34
+ch1_tournament_r1_end	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1059"]	2
+ch1_tournament_r2_end	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1082"]	4
+ch1_tournament_r3_end	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1098","looks/vertical/dialogue-background.js:8"]	0
+ch1_tournament_defeat	data/dialogue/ch1_tournament.json		{}	{}	["chapters/ch1.js:1145","vn/conversation-cutin.js:60"]	0
+ch1_craft_recognition_steady	data/dialogue/ch1_tournament.json		{}	{}	[]	0
+ch1_craft_recognition_recovered	data/dialogue/ch1_tournament.json		{}	{}	[]	0
+ch1_craft_recognition_care	data/dialogue/ch1_tournament.json		{}	{}	[]	0
+ch1_craft_recognition_serve	data/dialogue/ch1_tournament.json		{}	{}	[]	0
+ch1_craft_recognition_heat	data/dialogue/ch1_tournament.json		{}	{}	[]	0
+ch1_craft_recognition_holes	data/dialogue/ch1_tournament.json		{}	{}	[]	0
+ch1_craft_recognition_steam	data/dialogue/ch1_tournament.json		{}	{}	[]	0
+ch1_tsumugi_first	data/dialogue/ch1_tsumugi.json	tsumugi	{"ch1_tsumugi_first_before":["seat_before","cat_before"],"ch1_tsumugi_first_after":["seat_after","cat_after"]}	{}	["core/affinity-stages.js:4"]	10
+ch1_tsumugi_second	data/dialogue/ch1_tsumugi.json	tsumugi	{"ch1_tsumugi_second_cat":["sketch_after"],"ch1_tsumugi_second_lime":["second_research_known"],"ch1_tsumugi_second_sketch":["second_research_new"]}	{}	["core/affinity-stages.js:4"]	9
+ch1_tsumugi_third	data/dialogue/ch1_tsumugi.json	tsumugi	{"ch1_tsumugi_third":[]}	{}	["core/affinity-stages.js:4","vn/conversation-cutin.js:55"]	4
+ch1_tsumugi_fourth	data/dialogue/ch1_tsumugi.json	tsumugi	{"ch1_tsumugi_fourth":[]}	{}	["core/affinity-stages.js:4","daily/bonds.js:91"]	10
+ch1_tsumugi_fifth	data/dialogue/ch1_tsumugi.json	tsumugi	{"ch1_tsumugi_fifth_before":["gift_before","reply_before"],"ch1_tsumugi_fifth_after":["gift_after","reply_after"]}	{}	["core/affinity-stages.js:4","daily/spots.js:148"]	6
+ch1_tsumugi_smoke_color	data/dialogue/ch1_tsumugi.json	tsumugi	{"ch1_tsumugi_smoke_color_before":["color_before","promise_before"],"ch1_tsumugi_smoke_color_after":["color_after","promise_after"]}	{}	["core/affinity-stages.js:4","daily/spots.js:148","daily/spots.js:214"]	6
+ch1_tsumugi_eve	data/dialogue/ch1_tsumugi.json		{}	{}	["daily/tsumugi-schedule.js:6"]	0
+ch1_tsumugi_research	data/dialogue/ch1_tsumugi.json		{}	{}	["daily/tsumugi-schedule.js:3"]	2
+ch1_tsumugi_work_in_progress	data/dialogue/ch1_tsumugi.json		{}	{}	["chapters/ch1.js:102","daily/tsumugi-schedule.js:4"]	2
+ch1_tsumugi_one_ear	data/dialogue/ch1_tsumugi.json		{}	{}	["daily/spots.js:203"]	2
+ch1_tsumugi_short_tail	data/dialogue/ch1_tsumugi.json		{}	{}	["daily/spots.js:204"]	2
+ch1_tsumugi_window_line	data/dialogue/ch1_tsumugi.json		{}	{}	["daily/spots.js:205","looks/vertical/object-cuts.js:12"]	2
+ch1_tsumugi_pen_down	data/dialogue/ch1_tsumugi.json		{}	{}	["daily/spots.js:206"]	2
+ch1_tsumugi_low_water	data/dialogue/ch1_tsumugi.json		{}	{}	["daily/spots.js:207"]	2
+ch1_tsumugi_steam_color	data/dialogue/ch1_tsumugi.json		{}	{}	["daily/spots.js:208"]	2
+ch1_tsumugi_pink_smoke	data/dialogue/ch1_tsumugi.json		{}	{}	["daily/spots.js:215"]	2
+remake_ch2_ageha_scout	data/dialogue/ch2_ageha_story.json		{}	{}	["chapters/ch2-story-data.js:21"]	8
+remake_ch2_ageha_gyaru	data/dialogue/ch2_ageha_story.json	ageha	{"remake_ch2_ageha_gyaru":[]}	{}	["core/affinity-stages.js:12","main.js:434","main.js:435"]	4
+remake_ch2_ageha_newcomer	data/dialogue/ch2_ageha_story.json	ageha	{"remake_ch2_ageha_newcomer":[]}	{}	["core/affinity-stages.js:12","daily/bonds.js:97"]	2
+ch2_ageha_bond_question	data/dialogue/ch2_ageha_story.json	ageha	{"ch2_ageha_bond_question_romance":["romance"],"ch2_ageha_bond_question_friend":["friend"]}	{}	["chapters/ch2-city-data.js:109","chapters/ch3-romance-entry.js:7","core/affinity-stages.js:170","daily/bonds.js:96"]	2
+remake_ch2_ageha_magazine	data/dialogue/ch2_ageha_story.json	ageha	{"remake_ch2_ageha_magazine":[]}	{}	["core/affinity-stages.js:12"]	2
+remake_ch2_ageha_gummy	data/dialogue/ch2_ageha_story.json	ageha	{"remake_ch2_ageha_gummy":[]}	{}	["core/affinity-stages.js:12"]	4
+ch2_ageha_bond_finale	data/dialogue/ch2_ageha_story.json	ageha	{"ch2_ageha_bond_finale_lover":["lover"],"ch2_ageha_bond_finale_romance":["romance"],"ch2_ageha_bond_finale_friend":["friend"]}	{}	["chapters/ch2-city-data.js:109","daily/bonds.js:54"]	10
+remake_ch2_ageha_badday	data/dialogue/ch2_ageha_story.json		{}	{}	["chapters/ch2-story-data.js:141"]	2
+remake_ch2_ageha_tasting	data/dialogue/ch2_ageha_story.json		{}	{}	["chapters/ch2-story-data.js:58","core/affinity-stages.js:102","core/carry.js:229"]	18
+remake_ch2_ageha_slump	data/dialogue/ch2_ageha_story.json		{}	{}	["chapters/ch2-story-data.js:67"]	2
+remake_ch2_eve_choices	data/dialogue/ch2_choice_echoes.json		{}	{}	["chapters/ch2-story-data.js:89"]	8
+ch2_city_arrival	data/dialogue/ch2_city.json		{}	{}	["chapters/ch2.js:152","chapters/ch2.js:205","looks/vertical/object-cuts.js:23"]	2
+ch2_city_ageha	data/dialogue/ch2_city.json		{}	{}	[]	9
+ch2_city_kumicho	data/dialogue/ch2_city.json		{}	{}	[]	3
+ch2_city_kuraudo	data/dialogue/ch2_city.json		{}	{}	[]	3
+ch2_city_return	data/dialogue/ch2_city.json		{}	{}	["chapters/ch2.js:212","looks/vertical/object-cuts.js:29"]	10
+ch2_commute_return_window	data/dialogue/ch2_city.json		{}	{}	["chapters/ch2-city-data.js:67","chapters/ch2-commute.js:18"]	2
+cs_ch2_haze	data/dialogue/ch2_home.json		{}	{}	["chapters/ch2-city-data.js:36","daily/spot-encounters.js:63"]	2
+ch2_rio_taste	data/dialogue/ch2_home.json	rio	{}	{}	["chapters/ch2-city-data.js:37","daily/spots.js:305"]	0
+ch2_rio_strawberry	data/dialogue/ch2_home.json	rio	{}	{}	["chapters/ch2-city-data.js:37","daily/spots.js:306"]	4
+ch2_rio_city_scent	data/dialogue/ch2_home.json	rio	{}	{}	["chapters/ch2-city-data.js:39","daily/spots.js:308"]	0
+ch2_minto_commute_frame	data/dialogue/ch2_home.json	minto	{}	{}	["chapters/ch2-city-data.js:39","daily/spots.js:336"]	0
+ch2_adam_dream_blueprint	data/dialogue/ch2_home.json	adam	{}	{}	["chapters/ch2-city-data.js:41","daily/spots.js:321"]	0
+ch2_adam_ticket_machine	data/dialogue/ch2_home.json	adam	{}	{}	["chapters/ch2-city-data.js:39","daily/spots.js:323"]	0
+cafe_ch2_uezono	data/dialogue/ch2_home.json		{}	{}	["chapters/ch2-city-data.js:45","daily/spot-encounters.js:17"]	4
+ch2_minto_lost_pass	data/dialogue/ch2_home.json	minto	{}	{}	["chapters/ch2-city-data.js:48","daily/spots.js:338"]	0
+ch2_minto_mint_scale	data/dialogue/ch2_home.json	minto	{}	{}	["chapters/ch2-city-data.js:48","daily/spots.js:339"]	0
+ch2_rio_rush_hour	data/dialogue/ch2_home.json	rio	{}	{}	["chapters/ch2-city-data.js:48","daily/spots.js:310"]	0
+ch2_adam_yuzugaya_apples	data/dialogue/ch2_home.json	adam	{}	{}	["chapters/ch2-city-data.js:48","daily/spots.js:325"]	0
+ch2_adam_out_of_stock	data/dialogue/ch2_home.json	adam	{}	{}	["chapters/ch2-city-data.js:48","daily/spots.js:326"]	0
+ch2_naru_sign_light	data/dialogue/ch2_home.json	naru	{}	{}	["chapters/ch2-city-data.js:48","daily/spots.js:374"]	0
+ch2_minto_nickname_notes	data/dialogue/ch2_home.json	minto	{}	{}	["chapters/ch2-city-data.js:51","daily/spots.js:341"]	0
+ch2_rio_plain_lunch	data/dialogue/ch2_home.json	rio	{}	{}	["chapters/ch2-city-data.js:51","daily/spots.js:312"]	0
+ch2_adam_apple_errand	data/dialogue/ch2_home.json	adam	{}	{}	["chapters/ch2-city-data.js:51","daily/spots.js:328"]	0
+ch2_minto_umbrella_day	data/dialogue/ch2_home.json	minto	{}	{}	["chapters/ch2-city-data.js:53","daily/spots.js:343"]	0
+ch2_rio_label_words	data/dialogue/ch2_home.json	rio	{}	{}	["chapters/ch2-city-data.js:53","daily/spots.js:314"]	0
+ch2_adam_peel_record	data/dialogue/ch2_home.json	adam	{}	{}	["chapters/ch2-city-data.js:53","daily/spots.js:330"]	0
+ch2_tsumugi_charcoal_bread	data/dialogue/ch2_home.json	tsumugi	{}	{}	["chapters/ch2-city-data.js:55","daily/spots.js:351"]	0
+ch2_tsumugi_train_cat	data/dialogue/ch2_home.json	tsumugi	{}	{}	["chapters/ch2-city-data.js:55","daily/spots.js:352"]	0
+ch2_tsumugi_customer_seat	data/dialogue/ch2_home.json	tsumugi	{}	{}	["chapters/ch2-city-data.js:55","daily/spots.js:353"]	0
+ch2_naru_montblanc	data/dialogue/ch2_home.json	naru	{}	{}	["chapters/ch2-city-data.js:55","daily/spots.js:376"]	0
+ch2_tsumugi_window_paper	data/dialogue/ch2_home.json	tsumugi	{}	{}	["chapters/ch2-city-data.js:55","daily/spots.js:354"]	0
+ch2_naru_warm	data/dialogue/ch2_isolation.json		{}	{}	["chapters/ch2-story-data.js:20"]	6
+ch2_naru_confrontation	data/dialogue/ch2_isolation.json		{}	{}	["chapters/ch2-story-data.js:73"]	8
+ch2_adam_distance	data/dialogue/ch2_isolation.json		{}	{}	["chapters/ch2-story-data.js:49"]	2
+ch2_minto_warning	data/dialogue/ch2_isolation.json		{}	{}	["chapters/ch2-story-data.js:78"]	2
+ch2_naru_window	data/dialogue/ch2_isolation.json		{}	{}	["chapters/ch2-story-data.js:80"]	6
+ch2_tsumugi_color	data/dialogue/ch2_isolation.json		{}	{}	["chapters/ch2-story-data.js:84","chapters/ch3-story-wiring.js:265","chapters/ch3-story-wiring.js:274","vn/conversation-cutin.js:52"]	4
+ch2_kumicho_first	data/dialogue/ch2_kumicho.json	kumicho	{"ch2_kumicho_first":[]}	{}	["core/affinity-stages.js:19"]	4
+ch2_kumicho_second	data/dialogue/ch2_kumicho.json	kumicho	{"ch2_kumicho_second":[]}	{}	["core/affinity-stages.js:20","core/flavor-mastery.js:85"]	4
+ch2_kumicho_third	data/dialogue/ch2_kumicho.json	kumicho	{"ch2_kumicho_third":[]}	{}	["core/affinity-stages.js:22"]	2
+ch2_kumicho_fourth	data/dialogue/ch2_kumicho.json	kumicho	{"ch2_kumicho_fourth":[]}	{}	["core/affinity-stages.js:24","core/flavor-mastery.js:85","core/state.js:663"]	8
+ch2_kumicho_fifth	data/dialogue/ch2_kumicho.json	kumicho	{"ch2_kumicho_fifth":[]}	{}	["core/affinity-stages.js:25"]	0
+ch2_kumicho_sixth	data/dialogue/ch2_kumicho.json	kumicho	{"ch2_kumicho_sixth":[]}	{}	["core/affinity-stages.js:26"]	0
+outing_kumicho_1	data/dialogue/ch2_kumicho.json		{}	{}	["chapters/ch2-city-data.js:100"]	2
+ch2_kumicho_bond_finale	data/dialogue/ch2_kumicho.json	kumicho	{"ch2_kumicho_bond_finale":[]}	{}	["chapters/ch2-city-data.js:100","daily/bonds.js:49"]	2
+ch2_kumicho_after_ch2_firstshop	data/dialogue/ch2_kumicho.json		{}	{}	["chapters/ch5-first-talks.js:7"]	1
+ch2_abyss_baito	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:31","vn/conversation-cutin.js:61"]	0
+ch2_slump_taste	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:36","chapters/ch2-story.js:18","core/carry.js:180","core/carry.js:181","main.js:440","motions/moments.js:185"]	2
+ch2_sofa_burn	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:30"]	2
+ch2_kumicho_greeting	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:35","chapters/ch2-story.js:17","core/carry.js:202"]	4
+ch2_pre_tournament_realisation	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:92","chapters/ch2-story.js:24"]	2
+ch2_coal_together	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:44"]	14
+ch2_lingering_smell	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:45","chapters/ch2-story-data.js:99"]	2
+ch2_sumi_silence	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:68"]	6
+ch2_strawberry_sample	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:63"]	0
+ch2_strawberry_trial_intro	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:132","chapters/ch2-strawberry-trial.js:36","daily/tonari.js:37"]	0
+ch2_strawberry_trial_gentle	data/dialogue/ch2_main.json		{}	{}	[]	0
+ch2_strawberry_trial_hot	data/dialogue/ch2_main.json		{}	{}	[]	0
+ch2_strawberry_trial_thin	data/dialogue/ch2_main.json		{}	{}	[]	0
+ch2_strawberry_trial_no_berry	data/dialogue/ch2_main.json		{}	{}	[]	0
+ch2_title_customer_half	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:24"]	4
+ch2_title_customer_back	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:42","core/carry.js:206"]	4
+ch2_kemuri_thermometer	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:54"]	6
+ch2_samechan_tasting_seats	data/dialogue/ch2_main.json		{}	{}	["chapters/ch2-story-data.js:56","core/affinity-stages.js:102"]	6
+remake_ch2_ageha_chat	data/dialogue/ch2_preparation.json	ageha	{"remake_ch2_ageha_chat":[]}	{}	[]	4
+remake_ch2_kumicho_chat	data/dialogue/ch2_preparation.json	kumicho	{"remake_ch2_kumicho_chat":[]}	{}	[]	6
+remake_ch2_kuraudo_chat	data/dialogue/ch2_preparation.json	kuraudo	{"remake_ch2_kuraudo_chat":[]}	{}	[]	2
+remake_ch2_ageha_followup	data/dialogue/ch2_preparation.json	ageha	{"remake_ch2_ageha_followup":[]}	{}	[]	0
+remake_ch2_kumicho_followup	data/dialogue/ch2_preparation.json	kumicho	{"remake_ch2_kumicho_followup":[]}	{}	["core/affinity-stages.js:18"]	0
+remake_ch2_kumicho_revisit	data/dialogue/ch2_preparation.json	kumicho	{"remake_ch2_kumicho_revisit":[]}	{}	["core/affinity-stages.js:21"]	0
+remake_ch2_kuraudo_followup	data/dialogue/ch2_preparation.json	kuraudo	{"remake_ch2_kuraudo_followup":[]}	{}	["core/affinity-stages.js:30"]	0
+remake_ch2_kuraudo_revisit	data/dialogue/ch2_preparation.json	kuraudo	{"remake_ch2_kuraudo_revisit":[]}	{}	["chapters/ch2-preparation.js:298","chapters/ch2-preparation.js:399","core/affinity-stages.js:33"]	0
+ch2_kuraudo_first	data/dialogue/ch2_rei.json	kuraudo	{"ch2_kuraudo_first":[]}	{}	["core/affinity-stages.js:31","core/flavor-mastery.js:86"]	4
+ch2_kuraudo_second	data/dialogue/ch2_rei.json	kuraudo	{"ch2_kuraudo_second":[]}	{}	["chapters/ch1.js:109","core/affinity-stages.js:32"]	4
+ch2_kuraudo_third	data/dialogue/ch2_rei.json	kuraudo	{"ch2_kuraudo_third":[]}	{}	["core/affinity-stages.js:34"]	2
+ch2_kuraudo_fourth	data/dialogue/ch2_rei.json	kuraudo	{"ch2_kuraudo_fourth":[]}	{}	["core/affinity-stages.js:37","core/flavor-mastery.js:86","core/state.js:664"]	0
+ch2_kuraudo_fifth	data/dialogue/ch2_rei.json	kuraudo	{"ch2_kuraudo_fifth":[]}	{}	["core/affinity-stages.js:38"]	6
+ch2_kuraudo_sixth	data/dialogue/ch2_rei.json	kuraudo	{"ch2_kuraudo_sixth":[]}	{}	["chapters/ch2-preparation.js:301","core/affinity-stages.js:39"]	0
+outing_kuraudo_1	data/dialogue/ch2_rei.json		{}	{}	["chapters/ch2-city-data.js:102"]	2
+ch2_kuraudo_bond_finale	data/dialogue/ch2_rei.json	kuraudo	{"ch2_kuraudo_bond_finale":[]}	{}	["chapters/ch2-city-data.js:102","daily/bonds.js:50"]	2
+ch2_kuraudo_group_concert_prep	data/dialogue/ch2_rei.json	kuraudo	{"ch2_kuraudo_group_concert_prep":[]}	{}	["chapters/ch2-preparation.js:62","core/affinity-stages.js:36"]	0
+ch2_ent_clinic	data/dialogue/ch2_story_extra.json		{}	{}	["chapters/ch2-story-data.js:105","core/carry.js:179"]	6
+ch2_naru_lunch	data/dialogue/ch2_story_extra.json		{}	{}	["chapters/ch2-story-data.js:108"]	2
+ch2_ageha_lesson	data/dialogue/ch2_story_extra.json		{}	{}	["chapters/ch2-story-data.js:60"]	2
+ch2_full_house_help	data/dialogue/ch2_story_extra.json		{}	{}	["chapters/ch2-story-data.js:29","core/carry.js:216"]	4
+ch2_phone_score_sheet	data/dialogue/ch2_story_extra.json		{}	{}	["chapters/ch2-story-data.js:70","core/carry.js:222","core/carry.js:227","core/carry.js:250"]	6
+ch2_shift_talk_fare	data/dialogue/ch2_tonari_talks.json		{}	{}	["chapters/ch2-city-data.js:30","daily/tonari.js:409"]	2
+ch2_shift_talk_three_shops	data/dialogue/ch2_tonari_talks.json		{}	{}	["chapters/ch2-city-data.js:30","daily/tonari.js:411"]	2
+ch2_tournament_lobby	data/dialogue/ch2_tournament.json		{}	{}	[]	10
+ch2_tournament_entrance	data/dialogue/ch2_tournament.json		{}	{}	["looks/vertical/dialogue-background.js:10"]	8
+ch2_tournament_stations	data/dialogue/ch2_tournament.json		{}	{}	["chapters/ch2-story-data.js:124","vn/conversation-cutin.js:65"]	12
+ch2_tournament_rules	data/dialogue/ch2_tournament.json		{}	{}	[]	4
+ch2_tournament_verdict	data/dialogue/ch2_tournament.json		{}	{}	[]	0
+ch2_tournament_farewell	data/dialogue/ch2_tournament.json		{}	{}	[]	8
+ch2_tournament_tasteless	data/dialogue/ch2_tournament.json		{}	{}	[]	10
+ch2_tournament_ageha_heart	data/dialogue/ch2_tournament.json		{}	{}	[]	2
+ch3_prep_adam	data/dialogue/ch3_ch4_home.json	adam	{}	{}	["daily/spots.js:331"]	0
+ch3_prep_minto	data/dialogue/ch3_ch4_home.json	minto	{}	{}	["daily/spots.js:344"]	0
+ch3_prep_rio	data/dialogue/ch3_ch4_home.json	rio	{}	{}	["daily/spots.js:315"]	4
+ch4_prep_adam	data/dialogue/ch3_ch4_home.json	adam	{}	{}	["daily/spots.js:332"]	0
+ch4_prep_minto	data/dialogue/ch3_ch4_home.json	minto	{}	{}	["daily/spots.js:345"]	0
+ch4_prep_rio	data/dialogue/ch3_ch4_home.json	rio	{}	{}	["daily/spots.js:316"]	6
+ch3_prep_tsumugi	data/dialogue/ch3_ch4_home.json	tsumugi	{}	{}	["daily/spots.js:355"]	0
+ch3_prep_ageha	data/dialogue/ch3_ch4_home.json	ageha	{}	{}	["daily/spots.js:360"]	0
+ch3_prep_kumicho	data/dialogue/ch3_ch4_home.json	kumicho	{}	{}	["daily/spots.js:364"]	4
+ch3_prep_kuraudo	data/dialogue/ch3_ch4_home.json	kuraudo	{}	{}	["daily/spots.js:369"]	0
+ch3_delivery_ayatori	data/dialogue/ch3_deliveries.json		{}	{}	["chapters/ch3-deliveries.js:6"]	2
+ch3_delivery_steve	data/dialogue/ch3_deliveries.json		{}	{}	["chapters/ch3-deliveries.js:7"]	2
+ch3_delivery_volk	data/dialogue/ch3_deliveries.json		{}	{}	["chapters/ch3-deliveries.js:8"]	2
+ch3_prep_clinic	data/dialogue/ch3_departure.json		{}	{}	["chapters/ch3-prep.js:25","chapters/ch3-prep.js:7"]	2
+ch3_prep_farewell	data/dialogue/ch3_departure.json		{}	{}	["chapters/ch3-prep.js:31","chapters/ch3-prep.js:7","looks/vertical/object-cuts.js:10"]	6
+ch3_mukai_arrival	data/dialogue/ch3_double_apple.json		{}	{}	["chapters/ch3-progress.js:16","chapters/ch3-scenes.js:5","chapters/ch3-story-wiring.js:168","chapters/ch3-story-wiring.js:49","chapters/ch3-tokyo-daily.js:349","chapters/ch3.js:52"]	6
+ch3_double_apple_incident	data/dialogue/ch3_double_apple.json		{}	{}	["chapters/ch3-progress.js:20","chapters/ch3-scenes.js:9","chapters/ch3.js:52"]	0
+ch3_minto_small_lies	data/dialogue/ch3_double_apple.json		{}	{"contacts":["minto"],"seen":["ch3_double_apple_incident","confession_minto"],"comment":"年齢の告白を聞いた友人/恋人。告白未読なら嘘の詳細を知っている会話を出さない。"}	["chapters/ch3-story-wiring.js:225","chapters/ch3-story-wiring.js:46","chapters/ch3-tokyo-daily.js:62"]	2
+ch3_daily_cup_1	data/dialogue/ch3_double_apple.json		{}	{}	["chapters/ch3-progress.js:22","chapters/ch3-scenes.js:11","chapters/ch3-work-progress.js:17","chapters/ch3-work-progress.js:95","chapters/ch3.js:53"]	2
+ch3_work_without_taste	data/dialogue/ch3_double_apple.json		{}	{}	["chapters/ch3-progress.js:23","chapters/ch3-scenes.js:26","chapters/ch3-work-progress.js:16","chapters/ch3-work-progress.js:97","chapters/ch3.js:53","core/tokyo-clock.js:14"]	2
+ch3_taste_return	data/dialogue/ch3_double_apple.json		{}	{}	["chapters/ch3-outing-progress.js:96","chapters/ch3-progress.js:29","chapters/ch3-scenes.js:12","chapters/ch3-story-wiring.js:123","chapters/ch3-story-wiring.js:62","chapters/ch3-story-wiring.js:83","chapters/ch3-story-wiring.js:86","chapters/ch3-work-progress.js:123","chapters/ch3.js:53","core/tokyo-clock.js:16","core/tokyo-clock.js:17","core/tokyo-clock.js:18","core/tokyo-clock.js:19","core/tokyo-clock.js:3","daily/taste-distant.js:16","daily/taste-distant.js:7"]	0
+ch3_rest_before_recovery	data/dialogue/ch3_double_apple.json		{}	{}	["chapters/ch3-progress.js:21","chapters/ch3-scenes.js:10","chapters/ch3-story-wiring.js:123","chapters/ch3-work-progress.js:15","chapters/ch3.js:52"]	2
+ch3_home_call_sumi_fan	data/dialogue/ch3_home_calls.json		{}	{}	["chapters/ch3-outing-progress.js:123"]	2
+ch3_home_call_minto_frame	data/dialogue/ch3_home_calls.json		{}	{}	["chapters/ch3-outing-progress.js:133"]	2
+ch3_home_call_tsumugi_reserved_seat	data/dialogue/ch3_home_calls.json		{}	{}	["chapters/ch3-outing-progress.js:137"]	2
+ch3_home_call_ageha_curtain	data/dialogue/ch3_home_calls.json		{}	{}	["chapters/ch3-outing-progress.js:138"]	2
+ch3_home_call_kumicho_glasses	data/dialogue/ch3_home_calls.json		{}	{}	["chapters/ch3-outing-progress.js:142"]	2
+ch3_opening	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-map-model.js:36","chapters/ch3-progress.js:15","chapters/ch3-scenes.js:4","chapters/ch3-tokyo-daily.js:349","chapters/ch3-tokyo-daily.js:357","chapters/ch3.js:462","chapters/ch3.js:479","chapters/ch3.js:50","chapters/ch3.js:500"]	0
+ch3_registration	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-story-wiring.js:270","chapters/ch3-tokyo-daily.js:365","chapters/ch3.js:469","chapters/ch3.js:483","chapters/ch3.js:50"]	0
+ch3_individuality_doubt	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-map-model.js:39","chapters/ch3-progress.js:18","chapters/ch3-scenes.js:7","chapters/ch3-story-wiring.js:56","chapters/ch3.js:50"]	0
+ch3_tokyo_shop_gap	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-map-model.js:40","chapters/ch3-progress.js:19","chapters/ch3-scenes.js:8","chapters/ch3-story-wiring.js:97","chapters/ch3.js:50"]	2
+ch3_abyss_recovery	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-progress.js:30","chapters/ch3-scenes.js:13","chapters/ch3.js:50"]	4
+ch3_naru_contact_before_tournament	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-map-model.js:39","chapters/ch3-progress.js:24","chapters/ch3-scenes.js:14","chapters/ch3-work-progress.js:100","chapters/ch3.js:51","core/tokyo-clock.js:4"]	6
+ch3_naru_work	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-map-model.js:37","chapters/ch3-map-model.js:84","chapters/ch3-progress.js:25","chapters/ch3-scenes.js:15","chapters/ch3.js:51"]	0
+ch3_tournament_eve	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-map-model.js:39","chapters/ch3-progress.js:35","chapters/ch3-scenes.js:21","chapters/ch3-story-wiring.js:125","chapters/ch3-tokyo-daily.js:408","chapters/ch3.js:51"]	2
+ch3_tournament_day	data/dialogue/ch3_main.json		{}	{}	["vn/conversation-cutin.js:66"]	0
+ch3_national_craft	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-work-progress.js:119"]	0
+ch3_national_adjustment	data/dialogue/ch3_main.json		{}	{}	[]	0
+ch3_national_result	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-story-wiring.js:263","chapters/ch3-story-wiring.js:271"]	0
+ch3_abyss_hotel	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-aftermath-progress.js:17","chapters/ch3-aftermath-progress.js:6"]	0
+ch3_mashiro_recovery	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-aftermath-progress.js:122","chapters/ch3-aftermath-progress.js:146","chapters/ch3-aftermath-progress.js:147","chapters/ch3-aftermath-progress.js:148","chapters/ch3-aftermath-progress.js:17","chapters/ch3-aftermath-progress.js:177","chapters/ch3-aftermath-progress.js:179","chapters/ch3-aftermath-progress.js:183","chapters/ch3-aftermath-progress.js:7"]	2
+ch3_naru_reconcile	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-aftermath-progress.js:146","chapters/ch3-aftermath-progress.js:147","chapters/ch3-aftermath-progress.js:149","chapters/ch3-aftermath-progress.js:17","chapters/ch3-aftermath-progress.js:177","chapters/ch3-aftermath-progress.js:179","chapters/ch3-aftermath-progress.js:76","chapters/ch3-aftermath-progress.js:8","chapters/ch3-aftermath.js:196","chapters/ch3-aftermath.js:198","chapters/ch3-aftermath.js:284","chapters/ch3-aftermath.js:337","daily/spots.js:273"]	4
+ch3_enmaku_cleanup	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-aftermath-progress.js:123","chapters/ch3-aftermath-progress.js:148","chapters/ch3-aftermath-progress.js:17","chapters/ch3-aftermath-progress.js:183","chapters/ch3-aftermath-progress.js:9","chapters/ch3-aftermath.js:347","chapters/ch5-tokyo.js:10"]	2
+ch3_home_customer	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-aftermath-progress.js:14","chapters/ch3-aftermath-progress.js:18","chapters/ch3-aftermath-progress.js:236","chapters/ch3-aftermath.js:242","motions/shinkansen.js:2"]	4
+ch3_tsumugi_result	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-aftermath-progress.js:13","chapters/ch3-aftermath-progress.js:18"]	6
+ch3_ageha_reunion	data/dialogue/ch3_main.json		{}	{}	["chapters/ch2-story-data.js:155","chapters/ch3-aftermath-progress.js:12","chapters/ch3-aftermath-progress.js:18","chapters/ch3-romance-entry.js:8"]	2
+ch3_national_defeat	data/dialogue/ch3_main.json		{}	{}	["vn/conversation-cutin.js:68"]	0
+ch3_strategy	data/dialogue/ch3_main.json		{}	{}	["chapters/ch3-progress.js:34","chapters/ch3-scenes.js:20","chapters/ch3-work-progress.js:108","chapters/ch3.js:417","chapters/ch3.js:51"]	5
+ch3_mashiro_play_1	data/dialogue/ch3_mashiro.json	mashiro	{"ch3_mashiro_play_1":[]}	{"seen":["ch3_mukai_arrival"]}	["chapters/ch3-story-wiring.js:233","chapters/ch3-story-wiring.js:92","core/affinity-stages.js:49"]	0
+ch3_mashiro_play_2	data/dialogue/ch3_mashiro.json	mashiro	{"ch3_mashiro_play_2":[]}	{"seen":["ch3_mashiro_play_1"]}	["chapters/ch3-story-wiring.js:233","chapters/ch3-story-wiring.js:93","core/affinity-stages.js:49"]	0
+ch3_mashiro_play_3	data/dialogue/ch3_mashiro.json	mashiro	{"ch3_mashiro_play_3":[]}	{"seen":["ch3_mashiro_play_2"]}	["chapters/ch3-aftermath-progress.js:85","chapters/ch3-story-wiring.js:104","chapters/ch3-story-wiring.js:166","chapters/ch3-story-wiring.js:233","chapters/ch3-story-wiring.js:94","core/affinity-stages.js:49"]	0
+ch3_mashiro_practice	data/dialogue/ch3_mashiro.json	mashiro	{"ch3_mashiro_practice":[]}	{}	["chapters/ch3-aftermath-progress.js:85","chapters/ch3-story-wiring.js:104","chapters/ch3-story-wiring.js:166","chapters/ch3-story-wiring.js:233","chapters/ch3-story-wiring.js:96","core/affinity-stages.js:49","daily/bonds.js:99"]	2
+ch3_mashiro_black_tea	data/dialogue/ch3_mashiro.json	mashiro	{"ch3_mashiro_black_tea":[]}	{"seen":["ch3_mashiro_play_1","ch3_taste_return"],"comment":"味の会話（#2022）。味覚が戻った後、休みの日の配合メモの続きとして。"}	["chapters/ch3-aftermath-progress.js:85","chapters/ch3-story-wiring.js:104","chapters/ch3-story-wiring.js:234","chapters/ch3-story-wiring.js:99","core/affinity-stages.js:49"]	0
+ch3_mashiro_bond_question	data/dialogue/ch3_mashiro.json	mashiro	{"ch3_mashiro_bond_question_personal":["personal"],"ch3_mashiro_bond_question_work":["work"]}	{}	["chapters/ch3-story-wiring.js:239","chapters/ch5-tokyo.js:179","core/affinity-stages.js:161","daily/bonds.js:99"]	2
+ch3_mashiro_bond_finale	data/dialogue/ch3_mashiro.json	mashiro	{"ch3_mashiro_bond_finale_lover":["lover"],"ch3_mashiro_bond_finale_close":["close"],"ch3_mashiro_bond_finale_ask_friend":["ask_friend"],"ch3_mashiro_bond_finale_friend":["friend"]}	{}	["chapters/ch3-story-wiring.js:239","chapters/ch5-tokyo.js:179","daily/bonds.js:57"]	6
+ch3_mashiro_timer_side	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mashiro_play_3","ch3_mashiro_practice","ch3_mashiro_black_tea"],"comment":"#3081。約束・練習・ブラックティーのあと、mukaiで一度。大会の前後で同じ店の話。"}	["chapters/ch3-aftermath-progress.js:84","chapters/ch3-aftermath-progress.js:87","chapters/ch3-story-wiring.js:103","chapters/ch3-story-wiring.js:106","chapters/ch3-story-wiring.js:234","chapters/ch3-story-wiring.js:25"]	2
+ch3_mashiro_cup_warm	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mashiro_timer_side"]}	["chapters/ch3-aftermath-progress.js:86","chapters/ch3-aftermath-progress.js:89","chapters/ch3-story-wiring.js:105","chapters/ch3-story-wiring.js:108","chapters/ch3-story-wiring.js:234","chapters/ch3-story-wiring.js:26"]	2
+ch3_mashiro_glass_cloth	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mashiro_cup_warm"]}	["chapters/ch3-aftermath-progress.js:88","chapters/ch3-aftermath-progress.js:92","chapters/ch3-story-wiring.js:107","chapters/ch3-story-wiring.js:111","chapters/ch3-story-wiring.js:234","chapters/ch3-story-wiring.js:27"]	2
+ch3_mashiro_leaf_rest	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mashiro_glass_cloth"],"comment":"#3081。約束・練習・ブラックティーのあと、mukaiで一度。3本側の glass_cloth の次。"}	["chapters/ch3-aftermath-progress.js:91","chapters/ch3-aftermath-progress.js:94","chapters/ch3-story-wiring.js:110","chapters/ch3-story-wiring.js:113","chapters/ch3-story-wiring.js:235","chapters/ch3-story-wiring.js:28"]	0
+ch3_mashiro_bench_tea	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mashiro_leaf_rest"]}	["chapters/ch3-aftermath-progress.js:93","chapters/ch3-aftermath-progress.js:97","chapters/ch3-story-wiring.js:112","chapters/ch3-story-wiring.js:115","chapters/ch3-story-wiring.js:235","chapters/ch3-story-wiring.js:29","chapters/ch3-story-wiring.js:51"]	2
+ch3_mashiro_toolbox	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mashiro_bench_tea"]}	["chapters/ch3-aftermath-progress.js:96","chapters/ch3-aftermath-progress.js:99","chapters/ch3-story-wiring.js:114","chapters/ch3-story-wiring.js:117","chapters/ch3-story-wiring.js:235","chapters/ch3-story-wiring.js:31"]	0
+ch3_mashiro_doze	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mashiro_toolbox"]}	["chapters/ch3-aftermath-progress.js:101","chapters/ch3-aftermath-progress.js:98","chapters/ch3-story-wiring.js:116","chapters/ch3-story-wiring.js:119","chapters/ch3-story-wiring.js:235","chapters/ch3-story-wiring.js:32"]	0
+ch3_mashiro_heavy_room	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mashiro_doze"]}	["chapters/ch3-aftermath-progress.js:100","chapters/ch3-story-wiring.js:118","chapters/ch3-story-wiring.js:235","chapters/ch3-story-wiring.js:33"]	0
+ch3_mashiro_star_tea	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_rest_before_recovery"],"comment":"MST01。作れない日の席の後、味が戻る前だけ（味が戻った後は ch3-story-wiring.js の before で閉じる）。"}	["chapters/ch3-story-wiring.js:122","chapters/ch3-story-wiring.js:236"]	0
+ch3_mashiro_star_tea_arrow	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_steve_low_heat"],"comment":"MST01。味の会話の後、大会の前夜の前だけ（before で閉じる）。"}	["chapters/ch3-story-wiring.js:124","chapters/ch3-story-wiring.js:236"]	0
+ch3_mashiro_mukai_syrup_shelf	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mukai_intro"],"comment":"#3468 H案: mukaiの棚整理で、ムカイさんの試飲の瓶とましろの休憩用の缶にそれぞれ本人用の札を付ける（ましろ×ムカイさん）。ムカイさんの甘いラテとましろの重い葉が出たmukaiの二日目の後。大会後は ch3-aftermath-progress.js の寄り道から。"}	["chapters/ch3-aftermath-progress.js:79","chapters/ch3-aftermath-progress.js:81","chapters/ch3-story-wiring.js:150","chapters/ch3-story-wiring.js:153","chapters/ch3-story-wiring.js:237"]	0
+ch3_mashiro_mukai_shelf_tags	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mashiro_mukai_syrup_shelf"],"comment":"#3468 H案の後日の一言: 二人の本人用の札が同じ棚の別の場所に残っている。"}	["chapters/ch3-aftermath-progress.js:80","chapters/ch3-story-wiring.js:152","chapters/ch3-story-wiring.js:237"]	0
+ch3_mashiro_curry	data/dialogue/ch3_mashiro.json		{}	{"seen":["ch3_mukai_intro"],"comment":"RLS10⑥（VOL21 第3弾）。ましろの番のまかないは激辛カレー。辛さは痛みなので、味が遠いはじめにも届く。味が戻る前だけ。大会前に一度（味が戻った後は ch3-story-wiring.js の before で閉じる）。"}	["chapters/ch3-story-wiring.js:238","chapters/ch3-story-wiring.js:85"]	2
+ch3_mukai_intro	data/dialogue/ch3_mukai.json		{}	{}	["chapters/ch3-deliveries.js:2","chapters/ch3-deliveries.js:4","chapters/ch3-progress.js:17","chapters/ch3-scenes.js:6","chapters/ch3-story-wiring.js:129","chapters/ch3-story-wiring.js:151","chapters/ch3-story-wiring.js:62","chapters/ch3-story-wiring.js:65","chapters/ch3-story-wiring.js:68","chapters/ch3-story-wiring.js:71","chapters/ch3-story-wiring.js:74","chapters/ch3-story-wiring.js:77","chapters/ch3-story-wiring.js:83","chapters/ch3-story-wiring.js:86","chapters/ch3-tokyo-daily.js:378","chapters/ch3.js:493","chapters/ch3.js:54","chapters/ch3.js:55","daily/shop-catalogs.js:26"]	0
+ch3_cigarman_rumor	data/dialogue/ch3_mukai.json		{}	{}	["chapters/ch3-aftermath-progress.js:30","chapters/ch3-story-wiring.js:226","chapters/ch3-story-wiring.js:48","chapters/ch3-story-wiring.js:53"]	0
+ch3_cigarman_shadow	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_cigarman_rumor"],"comment":"RLS10。客席の噂話の後、大会前のmukaiで一度。正体は告げない（2026-10-30 オーナー決定）。"}	["chapters/ch3-story-wiring.js:226","chapters/ch3-story-wiring.js:52"]	0
+ch3_mukai_latte_cat	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_individuality_doubt"],"comment":"RLS10。二日目にムカイさんが撮っていた猫のラテは本人の練習。翌日から大会前のmukaiで一度。"}	["chapters/ch3-story-wiring.js:226","chapters/ch3-story-wiring.js:55","chapters/ch3-story-wiring.js:59"]	2
+ch3_mukai_no_hat	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_mukai_latte_cat"],"comment":"RLS10。猫のラテの後、大会前のmukaiで一度。ラテをこぼしてハットを干した日（天気に依存しない）。"}	["chapters/ch3-story-wiring.js:226","chapters/ch3-story-wiring.js:58"]	0
+ch3_cigarman_trace	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_cigarman_rumor","ch3_national_result"]}	["chapters/ch3-aftermath-progress.js:29","chapters/ch3-story-wiring.js:226","chapters/ch3-story-wiring.js:88"]	0
+ch3_mukai_after_tournament	data/dialogue/ch3_mukai.json		{}	{}	["chapters/ch3-aftermath-progress.js:27"]	4
+ch3_mukai_yoru_playlist	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_mukai_intro"],"comment":"#3468 G案: 開店前のmukaiで、ムカイさんとヨルが昼の曲順から夜の曲へ脱線する（ムカイさん×針間ヨル）。mukaiの二日目の後。ヨルとの面識は場面カードの置き方（ch3-story-wiring.js の met）。大会後は ch3-aftermath-progress.js の寄り道から。"}	["chapters/ch3-aftermath-progress.js:103","chapters/ch3-story-wiring.js:128","chapters/ch3-story-wiring.js:226"]	0
+ch3_mukai_scale_coffee	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_mukai_intro"],"comment":"RLS10⑥（VOL21 第2弾）。mukaiの二日目の後、味が戻る前だけ（味が戻った後は ch3-story-wiring.js の before で閉じる）。量りとタイマーで淹れるコーヒー。"}	["chapters/ch3-story-wiring.js:227","chapters/ch3-story-wiring.js:61"]	0
+ch3_mukai_tetsuko	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_mukai_intro"],"comment":"RLS10⑥（VOL21 第2弾）。mukaiの二日目の後、大会前に一度。ムカイさんとてつこの皿。出発前のスミさんの「懐かれてない」を受ける。"}	["chapters/ch3-story-wiring.js:227","chapters/ch3-story-wiring.js:64"]	0
+ch3_mukai_sign_bulb	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_mukai_intro"],"comment":"RLS10⑥（VOL21 第3弾）。看板の電球を付け替える。片づけの間は灯りを点けておくムカイさんと、tonariの入口の灯りを知っている同業者の一言。大会前に一度。"}	["chapters/ch3-story-wiring.js:228","chapters/ch3-story-wiring.js:67"]	2
+ch3_mukai_breaker	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_mukai_intro"],"comment":"RLS10⑥（VOL21 第3弾）。混んだ夜にブレーカーが落ち、暗い店でボトルの音を聴く。ましろが音で奥の台の炭に気づく。大会前に一度。"}	["chapters/ch3-story-wiring.js:228","chapters/ch3-story-wiring.js:70","chapters/ch3-work-progress.js:90","looks/vertical/shop-details.js:58"]	0
+ch3_mukai_wrong_beans	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_mukai_intro"],"comment":"RLS10⑥（VOL21 第3弾）。カフェインを抜いた豆が間違って届き、「夜でも眠れるコーヒー」と貼り出す。大会前に一度。"}	["chapters/ch3-story-wiring.js:228","chapters/ch3-story-wiring.js:73","chapters/ch3-work-progress.js:92"]	2
+ch3_mukai_ayatori_beans	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_ayatori_mukai_visit"],"comment":"RLS10⑥（VOL21 第3弾）。洞吹が煙幕の吸わない連れのために豆を買いに来て、ムカイさんに名前を伏せて選ばされる。大会前に一度。"}	["chapters/ch3-story-wiring.js:228","chapters/ch3-story-wiring.js:79"]	0
+ch3_mukai_birthday	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_mukai_intro"],"comment":"RLS10⑥（VOL21 第3弾）。窓際の常連の誕生日に、ラテにろうそく一本。大会前に一度。"}	["chapters/ch3-story-wiring.js:228","chapters/ch3-story-wiring.js:76"]	2
+ch3_mukai_chalkboard	data/dialogue/ch3_mukai.json		{}	{"seen":["ch3_mukai_intro"],"comment":"RLS10⑥（VOL21 第4便）。入口の黒板のシーシャの欄。味が戻る前だけ、大会前に一度（味が戻った後は ch3-story-wiring.js の before で閉じる）。"}	["chapters/ch3-story-wiring.js:228","chapters/ch3-story-wiring.js:82"]	2
+ch3_outing_enmaku_answer	data/dialogue/ch3_outings.json		{}	{}	["chapters/ch3-outing-progress.js:210"]	2
+ch3_outing_tetsuko	data/dialogue/ch3_outings.json		{}	{}	["chapters/ch3-outing-progress.js:211","chapters/ch3-outing-progress.js:66"]	2
+ch3_outing_tetsuko_wait	data/dialogue/ch3_outings.json		{}	{}	["chapters/ch3-outing-progress.js:212","chapters/ch3-outing-progress.js:66"]	2
+ch3_outing_tetsuko_lap	data/dialogue/ch3_outings.json		{}	{}	["chapters/ch3-outing-progress.js:213","chapters/ch3-outing-progress.js:67"]	2
+ch3_outing_volk_visit_b	data/dialogue/ch3_outings.json		{}	{}	["chapters/ch3-outing-progress.js:218","chapters/ch3-outing-progress.js:57","chapters/ch3-progress.js:43","looks/vertical/background-details.js:25"]	2
+ch3_outing_volk_visit_c	data/dialogue/ch3_outings.json		{}	{}	["chapters/ch3-outing-progress.js:218","chapters/ch3-outing-progress.js:57","chapters/ch3-progress.js:45"]	4
+ch3_ayatori_first	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_first":[]}	{}	["chapters/ch3-map-model.js:41","chapters/ch3-outing-progress.js:29","chapters/ch3-outing-progress.js:34","chapters/ch3-progress.js:26","chapters/ch3-scenes.js:16","chapters/ch3-story-wiring.js:132","chapters/ch3-story-wiring.js:138","chapters/ch3-story-wiring.js:141","chapters/ch3-story-wiring.js:144","chapters/ch3.js:56"]	4
+ch3_ayatori_bakery	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_bakery":[]}	{"seen":["ch3_ayatori_first"],"comment":"RLS10。煙幕の初訪問の後、大会前に一度。はじめと洞吹の、東京でのお客さん同士の友情。"}	["chapters/ch3-story-wiring.js:131","chapters/ch3-story-wiring.js:135","chapters/ch3-story-wiring.js:231"]	2
+ch3_ayatori_mukai_visit	data/dialogue/ch3_rivals.json		{}	{}	["chapters/ch3-progress.js:28","chapters/ch3-scenes.js:28","chapters/ch3-story-wiring.js:146","chapters/ch3-story-wiring.js:80","chapters/ch3-work-progress.js:18","chapters/ch3-work-progress.js:4","chapters/ch3.js:365","core/tokyo-clock.js:15"]	2
+ch3_ayatori_advice	data/dialogue/ch3_rivals.json		{}	{}	["chapters/ch3-map-model.js:41","chapters/ch3-outing-progress.js:29","chapters/ch3-outing-progress.js:31","chapters/ch3-progress.js:31","chapters/ch3-scenes.js:17","chapters/ch3-story-wiring.js:156","chapters/ch3-trial-progress.js:8","chapters/ch3.js:514","chapters/ch3.js:56","core/tokyo-clock.js:5","core/tokyo-clock.js:6","core/tokyo-clock.js:7","core/tokyo-clock.js:8","core/tokyo-clock.js:9"]	0
+ch3_steve_low_heat	data/dialogue/ch3_rivals.json		{}	{}	["chapters/ch3-map-model.js:42","chapters/ch3-outing-progress.js:42","chapters/ch3-outing-progress.js:47","chapters/ch3-outing-progress.js:50","chapters/ch3-progress.js:32","chapters/ch3-scenes.js:18","chapters/ch3-story-wiring.js:125","chapters/ch3-story-wiring.js:162","chapters/ch3-story-wiring.js:196","chapters/ch3-trial-progress.js:10","chapters/ch3.js:56"]	2
+ch3_emil_workshop	data/dialogue/ch3_rivals.json		{}	{}	["chapters/ch3-aftermath-progress.js:32","chapters/ch3-story-wiring.js:231","chapters/ch3-story-wiring.js:91"]	0
+ch3_ayatori_lime	data/dialogue/ch3_rivals.json		{}	{"seen":["ch3_ayatori_advice"],"comment":"#2028: 洞吹とLIMEを交換する。助言の後。♥1（煙幕への再訪で付く好感度）の条件は場面カードの置き方（ch3-story-wiring.js の heart）。"}	["chapters/ch3-aftermath-progress.js:110","chapters/ch3-aftermath-progress.js:56","chapters/ch3-story-wiring.js:155","chapters/ch3-story-wiring.js:186","chapters/ch3-story-wiring.js:231"]	0
+ch3_ayatori_bond_finale	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_bond_finale":[]}	{}	["chapters/ch3-aftermath-progress.js:176","chapters/ch3-story-wiring.js:231","daily/bonds.js:61"]	2
+ch3_steve_lime	data/dialogue/ch3_rivals.json		{}	{"seen":["ch3_mukai_intro"],"comment":"#2028: スティーブとLIMEを交換する。配達で会った後、客として来るmukaiで。面識と♥2の条件は場面カードの置き方（ch3-story-wiring.js の met・heart）。"}	["chapters/ch3-aftermath-progress.js:112","chapters/ch3-story-wiring.js:161","chapters/ch3-story-wiring.js:231"]	0
+ch3_steve_bond_finale	data/dialogue/ch3_rivals.json	steve	{"ch3_steve_bond_finale":[]}	{}	["chapters/ch3-aftermath-progress.js:178","chapters/ch3-story-wiring.js:231","daily/bonds.js:69"]	2
+ch3_ayatori_missed	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_missed":[]}	{"seen":["ch3_ayatori_lime"],"comment":"好感度補充: LIME交換の後の煙幕再訪（♥2）。"}	["chapters/ch3-aftermath-progress.js:55","chapters/ch3-aftermath-progress.js:58","chapters/ch3-story-wiring.js:185","chapters/ch3-story-wiring.js:188","chapters/ch3-story-wiring.js:231","daily/bonds.js:294"]	0
+ch3_ayatori_cleanup	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_cleanup":[]}	{"seen":["ch3_ayatori_missed"],"comment":"好感度補充: 外れた予想の次の閉店後（♥3）。"}	["chapters/ch3-aftermath-progress.js:57","chapters/ch3-aftermath-progress.js:60","chapters/ch3-story-wiring.js:187","chapters/ch3-story-wiring.js:190","chapters/ch3-story-wiring.js:231","daily/bonds.js:294"]	0
+ch3_ayatori_liar	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_liar":[]}	{"seen":["ch3_ayatori_cleanup"],"comment":"好感度補充: 閉店後の次の来店（♥4）。"}	["chapters/ch3-aftermath-progress.js:59","chapters/ch3-aftermath-progress.js:62","chapters/ch3-story-wiring.js:189","chapters/ch3-story-wiring.js:193","chapters/ch3-story-wiring.js:231","daily/bonds.js:294"]	0
+ch3_ayatori_first_reply	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_first_reply":[]}	{"seen":["ch3_ayatori_liar"],"comment":"好感度補充（A27）: 嘘つきの欄のあと、最初の返事（♥4）。"}	["chapters/ch3-aftermath-progress.js:61","chapters/ch3-story-wiring.js:192","chapters/ch3-story-wiring.js:231","daily/bonds.js:294"]	0
+ch3_steve_two_timers	data/dialogue/ch3_rivals.json	steve	{"ch3_steve_two_timers":[]}	{"seen":["ch3_steve_low_heat"],"comment":"好感度補充: 低温の話のあと、Smoke & Glory の初来店（♥1）。面識と♥の条件は場面カードの置き方。"}	["chapters/ch3-aftermath-progress.js:63","chapters/ch3-aftermath-progress.js:66","chapters/ch3-story-wiring.js:195","chapters/ch3-story-wiring.js:198","chapters/ch3-story-wiring.js:231","daily/bonds.js:301"]	2
+ch3_steve_empty_seat	data/dialogue/ch3_rivals.json	steve	{"ch3_steve_empty_seat":[]}	{"seen":["ch3_steve_two_timers"],"comment":"好感度補充: 待たせたピザ（ch3_steve_two_timers）の次（♥3）。"}	["chapters/ch3-aftermath-progress.js:65","chapters/ch3-aftermath-progress.js:68","chapters/ch3-aftermath-progress.js:70","chapters/ch3-story-wiring.js:197","chapters/ch3-story-wiring.js:202","chapters/ch3-story-wiring.js:204","chapters/ch3-story-wiring.js:231","daily/bonds.js:301"]	0
+ch3_steve_smokehouse	data/dialogue/ch3_rivals.json	steve	{"ch3_steve_smokehouse":[]}	{"seen":["ch3_steve_empty_seat"],"comment":"RDP02: 低温の原点とアメリカの家（父の小包）。空の席の次（♥3）。面識と♥の条件は場面カードの置き方。締めくくりの条件ではない。"}	["chapters/ch3-aftermath-progress.js:67","chapters/ch3-story-wiring.js:201","chapters/ch3-story-wiring.js:231"]	2
+ch3_steve_tongs	data/dialogue/ch3_rivals.json	steve	{"ch3_steve_tongs":[]}	{"seen":["ch3_steve_empty_seat"],"comment":"好感度補充: 空の席の次（♥4）。"}	["chapters/ch3-aftermath-progress.js:69","chapters/ch3-aftermath-progress.js:72","chapters/ch3-story-wiring.js:203","chapters/ch3-story-wiring.js:207","chapters/ch3-story-wiring.js:231","daily/bonds.js:301"]	2
+ch3_steve_watch	data/dialogue/ch3_rivals.json	steve	{"ch3_steve_watch":[]}	{"seen":["ch3_steve_tongs"],"comment":"好感度補充（A32）: トングの手前のあと、伏せたタイマー（♥4）。"}	["chapters/ch3-aftermath-progress.js:71","chapters/ch3-story-wiring.js:206","chapters/ch3-story-wiring.js:231","daily/bonds.js:301"]	0
+ch3_ayatori_parcel	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_parcel":[]}	{"seen":["ch3_ayatori_bakery"],"comment":"RLS10⑥（VOL21 第2弾）。パン屋の紙袋の後、大会前に一度。福岡の店のバイトの子の初めての配合に、いいところも直すところも同じ大きさの字で返す。"}	["chapters/ch3-story-wiring.js:134","chapters/ch3-story-wiring.js:231"]	0
+ch3_ayatori_owner_visit	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_owner_visit":[]}	{"seen":["ch3_ayatori_first"],"comment":"RLS10⑥（VOL21 第3弾）。間借りの店を貸した人の父（昔の乾物屋）が見回りに来る。白紙の札に「昼の乾物屋」。大会前に一度。"}	["chapters/ch3-story-wiring.js:137","chapters/ch3-story-wiring.js:231"]	0
+ch3_ayatori_hoarse	data/dialogue/ch3_rivals.json	ayatori	{"ch3_ayatori_hoarse":[]}	{"seen":["ch3_ayatori_first"],"comment":"RLS10⑥（VOL21 第3弾）。声のかすれた洞吹の代わりに、はじめが注文を聞く。大げさな噂は自信がない日に書く。大会前に一度。"}	["chapters/ch3-story-wiring.js:140","chapters/ch3-story-wiring.js:231"]	2
+ch3_ayatori_mashiro_tea_tin	data/dialogue/ch3_saku_mashiro.json		{}	{"seen":["ch3_ayatori_first"]}	["chapters/ch3-story-wiring.js:143","chapters/ch3-story-wiring.js:244"]	0
+ch3_ayatori_mashiro_soon_back	data/dialogue/ch3_saku_mashiro.json		{}	{"seen":["ch3_ayatori_mukai_visit"]}	["chapters/ch3-story-wiring.js:145","chapters/ch3-story-wiring.js:244"]	0
+ch3_tsumugi_slump	data/dialogue/ch3_tsumugi.json		{}	{"contacts":["tsumugi"],"seen":["ch2_tsumugi_color","ch3_taste_return"],"comment":"#2026: 第2章の煙の線・水（ch2_tsumugi_color）の続き。味が戻って試作を重ねる夜のビデオ通話。見ていない保存では出さない。"}	["chapters/ch3-story-wiring.js:170","chapters/ch3-story-wiring.js:246","chapters/ch3-tokyo-daily.js:62"]	0
+ch3_volk_first	data/dialogue/ch3_volk.json	volk	{"ch3_volk_first":[]}	{}	["chapters/ch3-map-model.js:43","chapters/ch3-outing-progress.js:56","chapters/ch3-progress.js:33","chapters/ch3-scenes.js:19","chapters/ch3-story-wiring.js:218","chapters/ch3.js:543","chapters/ch3.js:57","core/tokyo-clock.js:10"]	18
+ch3_volk_second	data/dialogue/ch3_volk.json	volk	{"ch3_volk_second":[]}	{"seen":["ch3_volk_first"],"comment":"#2026: 「前回」の室温・四口目の休みは初来店（DAY12夜）の記録を受ける。"}	["chapters/ch3-aftermath-progress.js:35","chapters/ch3-aftermath-progress.js:36","chapters/ch3-progress.js:43","chapters/ch3-story-wiring.js:173","chapters/ch3-story-wiring.js:248","daily/bonds.js:277"]	4
+ch3_volk_third	data/dialogue/ch3_volk.json	volk	{"ch3_volk_third":[]}	{"seen":["ch3_volk_second"],"comment":"#2026: 「2回分ある」記録。二度目の来店の後。"}	["chapters/ch3-aftermath-progress.js:36","chapters/ch3-aftermath-progress.js:37","chapters/ch3-progress.js:45","chapters/ch3-story-wiring.js:174","chapters/ch3-story-wiring.js:248","daily/bonds.js:277"]	10
+ch3_volk_fourth	data/dialogue/ch3_volk.json	volk	{"ch3_volk_fourth":[]}	{"seen":["ch3_volk_third"],"comment":"#2026: 「三回分、同じだった」。三度目の来店の後。"}	["chapters/ch3-aftermath-progress.js:37","chapters/ch3-aftermath-progress.js:41","chapters/ch3-story-wiring.js:175","chapters/ch3-story-wiring.js:248","daily/bonds.js:277","looks/vertical/object-cuts.js:17"]	0
+ch3_volk_nightside	data/dialogue/ch3_volk.json	volk	{"ch3_volk_nightside":[]}	{"seen":["ch3_volk_lime"],"comment":"RDP01: ナイトサイドを作った理由（昼の写真）。LIME交換の後（♥3）。面識と♥の条件は場面カードの置き方。締めくくりの条件ではない。"}	["chapters/ch3-aftermath-progress.js:42","chapters/ch3-story-wiring.js:182","chapters/ch3-story-wiring.js:248"]	0
+ch3_volk_after_ch3	data/dialogue/ch3_volk.json		{}	{}	["chapters/ch3-aftermath-progress.js:183","chapters/ch3-aftermath-progress.js:38"]	0
+ch3_volk_after_ch3_firstshop	data/dialogue/ch3_volk.json		{}	{}	[]	1
+ch3_volk_lime	data/dialogue/ch3_volk.json		{}	{"seen":["ch3_volk_fourth"],"comment":"#2028: ヴォルクとLIMEを交換する。四度目の来店の「次は、俺のメモも持ってきます」を受ける。面識と♥2の条件は場面カードの置き方（ch3-story-wiring.js の met・heart）。大会後は ch3-aftermath-progress.js の寄り道から。"}	["chapters/ch3-aftermath-progress.js:114","chapters/ch3-aftermath-progress.js:40","chapters/ch3-aftermath-progress.js:43","chapters/ch3-aftermath-progress.js:45","chapters/ch3-story-wiring.js:178","chapters/ch3-story-wiring.js:183","chapters/ch3-story-wiring.js:210","chapters/ch3-story-wiring.js:248"]	0
+ch3_volk_bond_finale	data/dialogue/ch3_volk.json	volk	{"ch3_volk_bond_finale":[]}	{}	["chapters/ch3-aftermath-progress.js:182","chapters/ch3-story-wiring.js:248","daily/bonds.js:75","looks/vertical/background-details.js:24","vn/conversation-cutin.js:67"]	2
+ch3_volk_fifth	data/dialogue/ch3_volk.json	volk	{"ch3_volk_fifth":[]}	{"seen":["ch3_volk_lime"],"comment":"好感度補充: LIME交換の後の五度目（♥4）。締めくくりの前。"}	["chapters/ch3-aftermath-progress.js:44","chapters/ch3-aftermath-progress.js:47","chapters/ch3-story-wiring.js:209","chapters/ch3-story-wiring.js:213","chapters/ch3-story-wiring.js:248","daily/bonds.js:277"]	0
+ch3_volk_revisit	data/dialogue/ch3_volk.json	volk	{"ch3_volk_revisit":[]}	{"seen":["ch3_volk_fifth"],"comment":"好感度補充（A28）: 五度目のあと、残した一項の短い再訪（♥4）。"}	["chapters/ch3-aftermath-progress.js:46","chapters/ch3-story-wiring.js:212","chapters/ch3-story-wiring.js:248","daily/bonds.js:277"]	0
+ch3_rival_volk_steve_greeting	data/dialogue/ch3_volk.json		{}	{"seen":["ch3_volk_first"],"comment":"#3468 F案: スティーブが新しく開いた鉄の煙へ挨拶に寄る（ヴォルク×スティーブ）。初来店の後。両者との面識は場面カードの置き方（ch3-story-wiring.js の met）。大会後は ch3-aftermath-progress.js の寄り道から。"}	["chapters/ch3-aftermath-progress.js:50","chapters/ch3-aftermath-progress.js:53","chapters/ch3-story-wiring.js:217","chapters/ch3-story-wiring.js:220","chapters/ch3-story-wiring.js:249"]	0
+ch3_rival_volk_steve_seat	data/dialogue/ch3_volk.json		{}	{"seen":["ch3_rival_volk_steve_greeting"],"comment":"#3468 F案の後日の一言: 挨拶で「続きはうちで」と約束した後の Smoke & Glory。"}	["chapters/ch3-aftermath-progress.js:52","chapters/ch3-story-wiring.js:219","chapters/ch3-story-wiring.js:249"]	0
+ch4_ageha_dubai_girlfriend	data/dialogue/ch4_ageha_dubai.json		{}	{}	["chapters/ch4-progress.js:232","chapters/ch4-progress.js:241","chapters/ch4-progress.js:70"]	0
+ch4_mashiro_dubai_friend_evening	data/dialogue/ch4_arrival_daily.json		{}	{}	["chapters/ch4-progress.js:204","chapters/ch4-progress.js:95"]	0
+ch4_beach_join_samechan	data/dialogue/ch4_beach.json		{}	{}	[]	2
+ch4_camel_meet	data/dialogue/ch4_camel_race.json		{}	{}	["chapters/ch4-camel-progress.js:23"]	2
+ch4_noor_meet	data/dialogue/ch4_desert.json	noor	{"ch4_noor_meet":[]}	{}	["chapters/ch4-desert-progress.js:40","chapters/ch5-dubai.js:129"]	0
+ch4_noor_talk2	data/dialogue/ch4_desert.json	noor	{"ch4_noor_talk2":[]}	{}	["chapters/ch4-desert-progress.js:40"]	2
+ch4_noor_cafe_3	data/dialogue/ch4_desert.json	noor	{"ch4_noor_cafe_3":[]}	{}	["chapters/ch4-desert-progress.js:173","chapters/ch4-desert-progress.js:40"]	0
+ch4_noor_invite	data/dialogue/ch4_desert.json	noor	{"ch4_noor_invite":[]}	{}	["chapters/ch4-desert-progress.js:40","chapters/ch4-desert-progress.js:44"]	0
+ch4_noor_bond_question	data/dialogue/ch4_desert.json	noor	{"ch4_noor_bond_question_personal":["personal"],"ch4_noor_bond_question_friend":["friend"]}	{}	["chapters/ch4-desert-progress.js:40","chapters/ch4-desert.js:108","chapters/ch4-desert.js:121"]	2
+ch4_noor_cafe_4	data/dialogue/ch4_desert.json	noor	{"ch4_noor_cafe_4":[]}	{}	["chapters/ch4-desert-progress.js:40","chapters/ch5-dubai.js:129"]	0
+ch4_noor_bond_finale	data/dialogue/ch4_desert.json	noor	{"ch4_noor_bond_finale_lover":["lover"],"ch4_noor_bond_finale_close":["close"],"ch4_noor_bond_finale_ask_friend":["ask_friend"],"ch4_noor_bond_finale_friend":["friend"]}	{}	["chapters/ch4-desert-progress.js:48","daily/bonds.js:64"]	6
+ch4_desert_sunset_first	data/dialogue/ch4_desert.json		{}	{}	["chapters/ch4-desert-progress.js:75","chapters/ch5-dubai.js:129"]	2
+ch4_desert_naru_arrive	data/dialogue/ch4_desert.json		{}	{}	["chapters/ch4-desert-progress.js:76"]	2
+ch4_naru_dubai_1	data/dialogue/ch4_dubai_daily.json		{}	{}	["chapters/ch4-dubai-daily.js:101","chapters/ch4-dubai-daily.js:109"]	2
+ch4_naru_dubai_9	data/dialogue/ch4_dubai_daily.json		{}	{}	["chapters/ch4-dubai-daily.js:102","chapters/ch4-dubai-daily.js:112"]	2
+ch4_naru_dubai_11	data/dialogue/ch4_dubai_daily.json		{}	{}	["chapters/ch4-dubai-daily.js:103","chapters/ch4-dubai-daily.js:114"]	2
+ch4_naru_dubai_12	data/dialogue/ch4_dubai_daily.json		{}	{}	["chapters/ch4-dubai-daily.js:103","chapters/ch4-dubai-daily.js:114"]	2
+ch4_naru_dubai_13	data/dialogue/ch4_dubai_daily.json		{}	{}	["chapters/ch4-dubai-daily.js:103","chapters/ch4-dubai-daily.js:114","chapters/ch4-dubai-daily.js:839"]	2
+ch4_practice_hall_7	data/dialogue/ch4_dubai_daily.json		{}	{}	["chapters/ch4-dubai-daily.js:105"]	2
+ch4_story_briefing	data/dialogue/ch4_dubai_story.json		{}	{}	["chapters/ch4-progress.js:101","chapters/ch4-progress.js:257"]	2
+ch4_story_venue	data/dialogue/ch4_dubai_story.json		{}	{}	["chapters/ch4-progress.js:102","chapters/ch4-progress.js:258"]	2
+ch4_story_market	data/dialogue/ch4_dubai_story.json		{}	{}	["chapters/ch4-dubai-daily.js:474","chapters/ch4-progress.js:103","chapters/ch4-progress.js:259","chapters/ch4-progress.js:527"]	6
+ch4_story_sumi_call	data/dialogue/ch4_dubai_story.json		{}	{}	["chapters/ch4-progress.js:104","chapters/ch4-progress.js:260","chapters/ch4-progress.js:427"]	2
+ch4_story_night_seats	data/dialogue/ch4_dubai_story.json		{}	{}	["chapters/ch4-progress.js:105","chapters/ch4-progress.js:262"]	2
+ch4_story_press	data/dialogue/ch4_dubai_story.json		{}	{}	["chapters/ch4-progress.js:106","chapters/ch4-progress.js:263"]	2
+ch4_story_yosegaki	data/dialogue/ch4_dubai_story.json		{}	{}	["chapters/ch4-progress.js:107","chapters/ch4-progress.js:265"]	0
+ch4_story_bench	data/dialogue/ch4_dubai_story.json		{}	{}	["chapters/ch4-progress.js:108","chapters/ch4-progress.js:267"]	2
+ch4_home_call_tsumugi_sky	data/dialogue/ch4_home_calls.json		{}	{}	["chapters/ch4-dubai-local.js:127"]	2
+ch4_home_call_mashiro_chai	data/dialogue/ch4_home_calls.json		{}	{}	["chapters/ch4-dubai-local.js:130","chapters/ch4-dubai-local.js:149"]	2
+ch4_longlong_first	data/dialogue/ch4_longlong.json	master_hookah	{"ch4_longlong_first":[]}	{}	["core/affinity-stages.js:55"]	6
+ch4_longlong_second	data/dialogue/ch4_longlong.json	master_hookah	{"ch4_longlong_second":[]}	{}	["core/affinity-stages.js:56"]	0
+ch4_longlong_third	data/dialogue/ch4_longlong.json	master_hookah	{"ch4_longlong_third":[]}	{}	["core/affinity-stages.js:57"]	2
+ch4_longlong_fourth	data/dialogue/ch4_longlong.json	master_hookah	{"ch4_longlong_fourth":[]}	{}	["chapters/ch5-progress.js:201","chapters/visit-chains.js:123","core/affinity-stages.js:58"]	0
+ch4_longlong_fifth	data/dialogue/ch4_longlong.json	master_hookah	{"ch4_longlong_fifth":[]}	{}	["core/affinity-stages.js:59"]	2
+ch4_longlong_bond_finale	data/dialogue/ch4_longlong.json	master_hookah	{"ch4_longlong_bond_finale":[]}	{}	["chapters/ch4-longlong.js:20","daily/bonds.js:77"]	2
+ch4_opening	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:151","chapters/ch4-progress.js:42","chapters/ch4.js:132","chapters/ch4.js:259"]	4
+ch4_sumi_training	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-prep.js:37","chapters/ch4-prep.js:45","chapters/ch4-progress.js:115","chapters/ch4-progress.js:149","chapters/ch4-progress.js:40"]	2
+ch4_festa	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-dubai-daily.js:147","chapters/ch4-dubai-daily.js:149","chapters/ch4-dubai-daily.js:155","chapters/ch4-dubai-daily.js:183","chapters/ch4-dubai-daily.js:184","chapters/ch4-dubai-daily.js:352","chapters/ch4-dubai-daily.js:370","chapters/ch4-dubai-daily.js:82","chapters/ch4-dubai-daily.js:945","chapters/ch4-map-model.js:25","chapters/ch4-progress.js:121","chapters/ch4-progress.js:161","chapters/ch4-progress.js:185","chapters/ch4-progress.js:48","chapters/ch4.js:813","core/store-logos.js:30","core/store-logos.js:63","daily/bonds.js:526","daily/planner.js:56","daily/roamers.js:105"]	2
+ch4_stranger_first	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-dubai-daily.js:353","chapters/ch4-dubai-daily.js:354","chapters/ch4-dubai-daily.js:370","chapters/ch4-dubai-daily.js:83","chapters/ch4-dubai-daily.js:944","chapters/ch4-map-model.js:24","chapters/ch4-progress.js:162","chapters/ch4-progress.js:187","chapters/ch4-progress.js:46","daily/planner.js:56"]	2
+ch4_stranger_second	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-dubai-cafe.js:29","chapters/ch4-dubai-daily.js:237","chapters/ch4-dubai-daily.js:355","chapters/ch4-dubai-daily.js:356","chapters/ch4-dubai-daily.js:370","chapters/ch4-dubai-daily.js:84","chapters/ch4-dubai-daily.js:947","chapters/ch4-map-model.js:27","chapters/ch4-progress.js:163","chapters/ch4-progress.js:187","chapters/ch4-progress.js:52","chapters/ch4-verdict.js:43","chapters/ch4-verdict.js:88","chapters/ch4.js:198","daily/planner.js:56","daily/roamers.js:65"]	0
+ch4_stranger_third	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:165","chapters/ch4-progress.js:57","chapters/ch4-verdict.js:46"]	4
+ch4_wang_reception	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-longlong.js:5","chapters/ch4-progress.js:120","chapters/ch4-progress.js:164","chapters/ch4-progress.js:271","chapters/ch4-progress.js:56"]	14
+ch4_tournament_start	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-morning.js:1","chapters/ch4-progress.js:119","chapters/ch4-progress.js:159","chapters/ch4-progress.js:178","chapters/ch4-progress.js:297","chapters/ch4-progress.js:392","chapters/ch4-progress.js:58","chapters/ch4-tournament-state.js:115","main.js:440","motions/moments.js:255","vn/conversation-cutin.js:63"]	0
+ch4_final	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-morning.js:25","chapters/ch4-morning.js:44","chapters/ch4-progress.js:122","chapters/ch4-progress.js:178","chapters/ch4-progress.js:59","chapters/ch4.js:154","core/shift-pay.js:16","craft/tournament-story-data.js:84"]	0
+ch4_result	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-morning.js:76","chapters/ch4-progress.js:124","chapters/ch4-progress.js:170","chapters/ch4-progress.js:61","chapters/ch4.js:157","chapters/ch4.js:319"]	0
+ch4_ending	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:126","chapters/ch4-progress.js:172","chapters/ch4-progress.js:63"]	2
+ch4_sumi_return	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:117","chapters/ch4-progress.js:173","chapters/ch4-progress.js:64","chapters/ch4.js:164","core/side-area.js:64","looks/vertical/object-cuts.js:19"]	8
+ch4_defeat	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:123","chapters/ch4-progress.js:178","chapters/ch4-progress.js:60","chapters/ch4-progress.js:639","chapters/ch4-story-wiring.js:77","chapters/ch4.js:155","vn/conversation-cutin.js:59"]	0
+ch4_strategy	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-prep.js:19","chapters/ch4-prep.js:21","chapters/ch4-prep.js:42","chapters/ch4-prep.js:46","chapters/ch4-progress.js:116","chapters/ch4-progress.js:150","chapters/ch4-progress.js:41","chapters/ch4-progress.js:653","chapters/ch4.js:178","chapters/ch4.js:180","craft/steps.js:53"]	5
+ch4_sensu_old_rival	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:125","chapters/ch4-progress.js:171","chapters/ch4-progress.js:62","chapters/ch4-story-wiring.js:77","chapters/ch4.js:156"]	2
+ch4_two_tables	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:118","chapters/ch4-progress.js:174","chapters/ch4-progress.js:65","chapters/ch5-prologue.js:22"]	4
+ch4_arrival_inn	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-beach.js:17","chapters/ch4-beach.js:19","chapters/ch4-progress.js:152","chapters/ch4-progress.js:43","chapters/ch4-tour.js:3"]	2
+ch4_festa_revisit	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-dubai-daily.js:94","chapters/ch4-map-model.js:25","chapters/ch4-progress.js:185","chapters/ch4-progress.js:49"]	0
+ch4_alley_cafe_quiet	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-dubai-cafe.js:29","chapters/ch4-dubai-daily.js:98","chapters/ch4-map-model.js:27","chapters/ch4-progress.js:187","chapters/ch4-progress.js:53","chapters/ch4.js:816"]	2
+ch4_stranger_first_forced_in	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-dubai-daily.js:354","chapters/ch4-progress.js:162","chapters/ch4-progress.js:47","chapters/ch4-progress.js:533"]	0
+ch4_wang_reception_forced_in	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:164","chapters/ch4-progress.js:271","chapters/ch4-progress.js:55"]	0
+ch4_dubai_souq_revisit	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-dubai-daily.js:91","chapters/ch4-map-model.js:24","chapters/ch4-progress.js:184","chapters/ch4-progress.js:45"]	2
+ch4_dubai_cafe_revisit	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-dubai-daily.js:96","chapters/ch4-map-model.js:26","chapters/ch4-progress.js:186","chapters/ch4-progress.js:51"]	0
+ch4_samechan_dubai_evening	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:199","chapters/ch4-progress.js:93"]	0
+ch4_hiyori_dubai_evening	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-progress.js:199","chapters/ch4-progress.js:94"]	0
+ch4_inn_tool_care	data/dialogue/ch4_main.json		{}	{}	["chapters/ch4-dubai-daily.js:139","chapters/ch4-dubai-daily.js:737","chapters/ch4-map-model.js:27","chapters/ch4-progress.js:188","chapters/ch4-progress.js:54"]	0
+ch4_mashiro_dubai_friend	data/dialogue/ch4_mashiro_dubai.json		{}	{}	["chapters/ch4-progress.js:226","chapters/ch4-progress.js:246","chapters/ch4-progress.js:74"]	0
+ch4_mashiro_dubai_girlfriend	data/dialogue/ch4_mashiro_dubai.json		{}	{}	["chapters/ch4-progress.js:226","chapters/ch4-progress.js:241","chapters/ch4-progress.js:71"]	0
+ch4_minto_dubai_girlfriend	data/dialogue/ch4_minto_dubai.json		{}	{}	["chapters/ch4-progress.js:230","chapters/ch4-progress.js:240","chapters/ch4-progress.js:68"]	0
+ch4_tournament_morning_close	data/dialogue/ch4_morning.json		{}	{}	["chapters/ch4-morning.js:14"]	4
+ch4_prep_tsumugi	data/dialogue/ch4_prep_home.json	tsumugi	{}	{}	["daily/spots.js:356"]	2
+ch4_prep_hiyori	data/dialogue/ch4_prep_home.json		{}	{}	["daily/hiyori.js:118"]	4
+ch4_prep_ageha	data/dialogue/ch4_prep_home.json	ageha	{}	{}	["daily/spots.js:361"]	0
+ch4_prep_kumicho	data/dialogue/ch4_prep_home.json	kumicho	{}	{}	["daily/spots.js:365"]	4
+ch4_prep_kuraudo	data/dialogue/ch4_prep_home.json	kuraudo	{}	{}	["daily/spots.js:370"]	4
+ch4_rio_dubai_girlfriend	data/dialogue/ch4_rio_dubai.json		{}	{}	["chapters/ch4-progress.js:231","chapters/ch4-progress.js:240","chapters/ch4-progress.js:69"]	0
+ch4_dubai_souq	data/dialogue/ch4_spots.json		{}	{}	["chapters/ch4-dubai-daily.js:152","chapters/ch4-dubai-daily.js:354","chapters/ch4-dubai-daily.js:944","chapters/ch4-map-model.js:24","chapters/ch4-progress.js:184","chapters/ch4-progress.js:214","chapters/ch4-progress.js:219","chapters/ch4-progress.js:44","chapters/ch4-verdict.js:41","chapters/ch4.js:812","daily/facility-icons.js:61","daily/map.js:39","daily/mix-ideas-model.js:72","looks/vertical/map-places.js:112","looks/vertical/map-places.js:74"]	1
+ch4_dubai_cafe	data/dialogue/ch4_spots.json		{}	{}	["chapters/ch4-dubai-daily.js:127","chapters/ch4-dubai-daily.js:160","chapters/ch4-dubai-daily.js:946","chapters/ch4-map-model.js:26","chapters/ch4-progress.js:186","chapters/ch4-progress.js:214","chapters/ch4-progress.js:219","chapters/ch4-progress.js:50","chapters/ch4.js:814","core/store-logos.js:34","core/store-logos.js:66","daily/mix-ideas-model.js:63","daily/roamers.js:64","looks/vertical/map-places.js:78","looks/vertical/map.js:114"]	0
+ch4_staff_preparation	data/dialogue/ch4_staff_work.json		{}	{}	["chapters/ch4-staff-work-progress.js:5"]	2
+ch4_staff_order	data/dialogue/ch4_staff_work.json		{}	{}	["chapters/ch4-staff-work-progress.js:6"]	2
+ch4_tsumugi_dubai_girlfriend	data/dialogue/ch4_tsumugi_dubai.json		{}	{}	["chapters/ch4-progress.js:229","chapters/ch4-progress.js:240","chapters/ch4-progress.js:67"]	0
+ch4_samechan_dubai_girlfriend	data/dialogue/ch4_visitors.json		{}	{}	["chapters/ch4-progress.js:227","chapters/ch4-progress.js:242","chapters/ch4-progress.js:72"]	0
+ch4_hiyori_dubai_girlfriend	data/dialogue/ch4_visitors.json		{}	{}	["chapters/ch4-progress.js:227","chapters/ch4-progress.js:242","chapters/ch4-progress.js:73"]	0
+ch5_catering_film_discussion_intro	data/dialogue/ch5_catering.json		{}	{}	[]	2
+ch5_catering_film_discussion_best	data/dialogue/ch5_catering.json		{}	{}	[]	2
+ch5_catering_film_discussion_ok	data/dialogue/ch5_catering.json		{}	{}	[]	2
+ch5_catering_film_discussion_off	data/dialogue/ch5_catering.json		{}	{}	[]	2
+ch5_dubai_dunes_again	data/dialogue/ch5_dubai.json		{}	{}	["chapters/ch5-dubai.js:120"]	4
+ch5_dubai_camel_meet	data/dialogue/ch5_dubai.json		{}	{}	["chapters/ch4-camel-progress.js:135","chapters/ch4-camel-progress.js:173"]	6
+ch5_noor_meet	data/dialogue/ch5_dubai.json	noor	{"ch5_noor_meet":[]}	{}	["chapters/ch5-dubai.js:129"]	2
+ch5_noor_cafe_again	data/dialogue/ch5_dubai.json		{}	{}	["chapters/ch5-dubai.js:127"]	2
+ch5_noor_cafe_4	data/dialogue/ch5_dubai.json	noor	{"ch5_noor_cafe_4":[]}	{}	["chapters/ch5-dubai.js:129"]	0
+ch5_tsumugi_interview	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:39","chapters/ch5-prologue.js:11","chapters/ch5-prologue.js:9"]	0
+ch5_tsumugi_first_day	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:40","chapters/ch5-prologue.js:12","looks/vertical/object-cuts.js:28"]	2
+ch5_tsumugi_lessons	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:41","chapters/ch5-prologue.js:13","chapters/ch5-prologue.js:30"]	4
+ch5_tsumugi_cough	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:42","chapters/ch5-prologue.js:14","chapters/ch5-prologue.js:30"]	0
+ch5_tsumugi_doctor	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:43","chapters/ch5-prologue.js:15"]	2
+ch5_tsumugi_look_first	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:44","chapters/ch5-prologue.js:16","chapters/ch5.js:82","chapters/ch5.js:84"]	2
+ch5_tsumugi_full_house	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:45","chapters/ch5-prologue.js:17","chapters/ch5-prologue.js:30"]	2
+ch5_tsumugi_third	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:46","chapters/ch5-prologue.js:18","chapters/ch5-prologue.js:30"]	4
+ch5_shop_hands	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:47","chapters/ch5-prologue.js:19"]	2
+ch5_opening	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:49","chapters/ch5-prologue.js:20","chapters/ch5-prologue.js:25","chapters/ch5-prologue.js:6","chapters/ch5.js:242","chapters/ch5.js:415","core/carry.js:694"]	14
+ch5_timeout	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-daily.js:412","chapters/ch5-daily.js:418","chapters/ch5-progress.js:1008","chapters/ch5-progress.js:1037","chapters/ch5-progress.js:1047","chapters/ch5-progress.js:13","chapters/ch5-progress.js:307","chapters/ch5-progress.js:605","chapters/ch5-progress.js:75","chapters/ch5.js:441","chapters/ch5.js:445","chapters/ch5.js:448","chapters/ch5.js:541"]	0
+ch5_unrecorded_day	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-daily.js:404","chapters/ch5-daily.js:414","chapters/ch5-progress.js:301","chapters/ch5-progress.js:51","chapters/ch5-progress.js:991","chapters/ch5-unrecorded.js:3","chapters/ch5.js:234"]	4
+ch5_copy_first_cup	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:146","chapters/ch5-progress.js:231","chapters/ch5-progress.js:80"]	2
+ch5_relationship_before_second_cup	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:147","chapters/ch5-progress.js:232","chapters/ch5-progress.js:81","vn/conversation-cutin.js:70"]	0
+ch5_second_cup_result	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:148","chapters/ch5-progress.js:233","chapters/ch5-progress.js:82","core/awards.js:54","core/awards.js:55","vn/conversation-cutin.js:73"]	2
+ch5_second_cup_defeat	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:150","chapters/ch5-progress.js:235","chapters/ch5-progress.js:84","vn/conversation-cutin.js:72"]	0
+ch5_doctor_after_match	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:153","chapters/ch5-progress.js:242","chapters/ch5-progress.js:254","chapters/ch5-progress.js:91"]	0
+ch5_doctor_after_match_loss	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:153","chapters/ch5-progress.js:255","chapters/ch5-progress.js:92"]	0
+ch5_doctor_after_match_loss_close	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:153","chapters/ch5-progress.js:256","chapters/ch5-progress.js:93"]	0
+ch5_doctor_after_match_tie	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:154","chapters/ch5-progress.js:257","chapters/ch5-progress.js:94"]	0
+ch5_sensu_after_match	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:260","chapters/ch5-progress.js:95"]	0
+ch5_doctor_cocreation	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:154","chapters/ch5-progress.js:243","chapters/ch5-progress.js:96","chapters/ch5.js:395"]	8
+ch5_return_to_tonari	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:244","chapters/ch5-progress.js:587","chapters/ch5-progress.js:97"]	0
+ch5_free_tonari_practice	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-daily.js:61","chapters/ch5-daily.js:69","chapters/ch5-progress.js:184","chapters/ch5-progress.js:215","chapters/ch5-progress.js:54","chapters/ch5-unrecorded.js:10","chapters/ch5.js:453"]	0
+ch5_free_mashiro_visit	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-daily.js:59","chapters/ch5-daily.js:70","chapters/ch5-progress.js:182","chapters/ch5-progress.js:52","chapters/ch5-progress.js:571","chapters/ch5-progress.js:858","chapters/ch5-unrecorded.js:8"]	2
+ch5_free_first_visitor	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-daily.js:60","chapters/ch5-progress.js:183","chapters/ch5-progress.js:194","chapters/ch5-progress.js:53","chapters/ch5-unrecorded.js:9"]	0
+ch5_free_eden_adam	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-daily.js:337","chapters/ch5-daily.js:362","chapters/ch5-first-talks.js:15","chapters/ch5-first-talks.js:3","chapters/ch5-progress.js:191","chapters/ch5-progress.js:63"]	2
+ch5_wang_tonari_visit	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:202","chapters/ch5-progress.js:64"]	6
+ch5_second_cup_result_afterglow	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:149","chapters/ch5-progress.js:234","chapters/ch5-progress.js:83"]	0
+ch5_schedule_contact	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-daily.js:415","chapters/ch5-progress.js:307","chapters/ch5-progress.js:612","chapters/ch5-progress.js:74","chapters/ch5-progress.js:996","chapters/ch5.js:263","chapters/ch5.js:265","chapters/ch5.js:278","chapters/ch5.js:526"]	2
+ch5_match_day_arrival	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:145","chapters/ch5-progress.js:230","chapters/ch5-progress.js:79","looks/vertical/object-cuts.js:26"]	10
+ch5_prep_trial_heat	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:65"]	0
+ch5_prep_trial_pack	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:66"]	0
+ch5_prep_trial_aroma	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:67"]	0
+ch5_prep_adjust_heat	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:68"]	0
+ch5_prep_adjust_pack	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:69"]	0
+ch5_prep_adjust_aroma	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:70"]	0
+ch5_prep_keep	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:226","chapters/ch5-progress.js:71"]	0
+ch5_prep_recall_heat_adjusted	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:85"]	0
+ch5_prep_recall_heat_kept	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:86"]	0
+ch5_prep_recall_pack_adjusted	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:87"]	0
+ch5_prep_recall_pack_kept	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:88"]	0
+ch5_prep_recall_aroma_adjusted	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:89"]	0
+ch5_prep_recall_aroma_kept	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:90"]	0
+ch5_prep_answer_heat_adjusted	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:98"]	0
+ch5_prep_answer_heat_kept	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:99"]	0
+ch5_prep_answer_pack_adjusted	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:100"]	0
+ch5_prep_answer_pack_kept	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:101"]	0
+ch5_prep_answer_aroma_adjusted	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:102"]	0
+ch5_prep_answer_aroma_kept	data/dialogue/ch5_main.json		{}	{}	["chapters/ch5-progress.js:103"]	0
+ch5_noor_pick_filling	data/dialogue/ch5_noor_calls.json		{}	{}	["chapters/ch5-noor-calls.js:27"]	2
+ch5_party_seat_lover	data/dialogue/ch5_party.json		{}	{}	["chapters/ch5-party-plan.js:69","chapters/ch5-party.js:39"]	28
+ch5_party_shuraba_open	data/dialogue/ch5_party.json		{}	{}	["chapters/ch5-party-plan.js:42","chapters/ch5-party-plan.js:67","chapters/ch5-party.js:113","chapters/ch5-party.js:40","core/petit-shuraba.js:4"]	26
+ch5_naru_shop	data/dialogue/ch5_shops.json		{}	{}	[]	2
+ch5_naru_shop_b	data/dialogue/ch5_shops.json		{}	{}	[]	2
+ch5_minto_shop	data/dialogue/ch5_shops.json		{}	{}	[]	4
+ch5_minto_shop_b	data/dialogue/ch5_shops.json		{}	{}	[]	2
+ch5_ageha_bond_question	data/dialogue/ch5_shops.json	ageha	{"ch5_ageha_bond_question_romance":["romance"],"ch5_ageha_bond_question_friend":["friend"]}	{}	["chapters/ch3-romance-entry.js:65","daily/bonds.js:96"]	2
+ch5_kuraudo_next_live	data/dialogue/ch5_shops.json		{}	{}	["chapters/ch5-shops.js:127","chapters/ch5-shops.js:245"]	2
+ch5_rio_shop	data/dialogue/ch5_shops.json		{}	{}	[]	2
+ch5_rio_shop_c	data/dialogue/ch5_shops.json		{}	{}	[]	4
+ch5_rio_naru_tea	data/dialogue/ch5_shops.json		{}	{}	["chapters/ch5-shops.js:61","chapters/ch5-shops.js:62"]	6
+ch5_rio_naru_order	data/dialogue/ch5_shops.json		{}	{}	["chapters/ch5-shops.js:62"]	4
+ch5_naru_bond_finale	data/dialogue/ch5_shops.json	naru	{"ch5_naru_bond_finale":[]}	{}	["chapters/ch5.js:131","daily/bonds.js:43"]	2
+ch5_kumicho_bond_finale	data/dialogue/ch5_shops.json	kumicho	{"ch5_kumicho_bond_finale":[]}	{}	["chapters/ch5.js:131","daily/bonds.js:49"]	2
+ch5_kuraudo_bond_finale	data/dialogue/ch5_shops.json	kuraudo	{"ch5_kuraudo_bond_finale":[]}	{}	["chapters/ch5.js:131","daily/bonds.js:50"]	2
+ch5_steve_bond_finale	data/dialogue/ch5_tokyo.json	steve	{"ch5_steve_bond_finale":[]}	{}	["chapters/ch5-tokyo.js:137","daily/bonds.js:69"]	2
+ch5_tokyo_saku	data/dialogue/ch5_tokyo.json		{}	{}	["chapters/ch5-shop-stamps-model.js:54","chapters/ch5-tokyo.js:76","chapters/ch5-tokyo.js:78","chapters/visit-chains.js:188","core/store-logos.js:59","daily/mix-ideas-model.js:81","looks/vertical/map.js:104"]	2
+ch5_volk_bond_finale	data/dialogue/ch5_tokyo.json	volk	{"ch5_volk_bond_finale":[]}	{}	["chapters/ch5-tokyo.js:137","daily/bonds.js:75"]	2
+ch5_ayatori_bond_finale	data/dialogue/ch5_tokyo.json	ayatori	{"ch5_ayatori_bond_finale":[]}	{}	["chapters/ch5-tokyo.js:137","daily/bonds.js:61"]	2
+cinema_cardboard_planet	data/dialogue/cinema.json		{}	{}	["core/cinema-discovery.js:39"]	2
+cinema_detective_shadow	data/dialogue/cinema.json		{}	{}	["core/cinema-discovery.js:43"]	2
+confession_minto	data/dialogue/confession.json		{}	{}	["chapters/ch3-story-wiring.js:262","chapters/ch3-story-wiring.js:272"]	2
+confession_minto_accept	data/dialogue/confession.json		{}	{}	[]	0
+confession_minto_reject	data/dialogue/confession.json		{}	{}	[]	2
+confession_tsumugi	data/dialogue/confession.json		{}	{}	[]	2
+confession_tsumugi_accept	data/dialogue/confession.json		{}	{}	[]	0
+confession_tsumugi_reject	data/dialogue/confession.json		{}	{}	[]	0
+confession_ageha	data/dialogue/confession.json		{}	{}	["chapters/ch3-aftermath.js:242","chapters/ch3-aftermath.js:268","chapters/ch3-aftermath.js:276","chapters/ch3-romance-entry.js:15","chapters/ch3-romance-entry.js:68","chapters/ch3-romance-entry.js:75","chapters/ch3-romance-entry.js:8"]	4
+confession_ageha_accept	data/dialogue/confession.json		{}	{}	["chapters/ch3-romance-entry.js:15"]	0
+confession_ageha_reject	data/dialogue/confession.json		{}	{}	["chapters/ch3-romance-entry.js:15"]	0
+confession_mashiro	data/dialogue/confession.json		{}	{"seen":["ch3_mashiro_play_3","ch3_mashiro_practice"],"comment":"#1930: 任意4場面を読んだ後の告白の返事を実回答にする。好感度や訪問回数からは開かない。告白の台本は #2431 で正式原稿（IR20）。"}	["chapters/ch3-romance-entry.js:6","chapters/ch3-story-wiring.js:165","chapters/ch3-story-wiring.js:251","chapters/ch5-tokyo.js:177","chapters/ch5-tokyo.js:180","daily/bonds.js:55","daily/romance.js:135"]	6
+confession_mashiro_accept	data/dialogue/confession.json		{}	{}	["chapters/ch3-story-wiring.js:251"]	0
+confession_mashiro_reject	data/dialogue/confession.json		{}	{}	["chapters/ch3-story-wiring.js:251"]	0
+confession_rio	data/dialogue/confession.json		{}	{}	[]	2
+confession_rio_accept	data/dialogue/confession.json		{}	{}	[]	0
+confession_rio_reject	data/dialogue/confession.json		{}	{}	[]	0
+confession_samechan	data/dialogue/confession.json		{}	{}	[]	2
+confession_samechan_accept	data/dialogue/confession.json		{}	{}	[]	0
+confession_samechan_reject	data/dialogue/confession.json		{}	{}	[]	0
+confession_hiyori	data/dialogue/confession.json		{}	{}	["daily/romance.js:268"]	2
+confession_hiyori_accept	data/dialogue/confession.json		{}	{}	[]	0
+confession_hiyori_reject	data/dialogue/confession.json		{}	{}	[]	0
+confession_noor	data/dialogue/confession.json		{}	{}	["chapters/ch4-desert-progress.js:37","chapters/ch4-desert-progress.js:49","chapters/ch5-dubai.js:528","daily/bonds.js:63","daily/romance.js:136"]	6
+confession_noor_accept	data/dialogue/confession.json		{}	{}	[]	0
+confession_noor_reject	data/dialogue/confession.json		{}	{}	[]	0
+ending_start	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:104","chapters/ch5-progress.js:158","chapters/ch5-progress.js:265","chapters/ch5-progress.js:355"]	0
+ending_normal	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:105","chapters/ch5-progress.js:158","chapters/ch5-progress.js:265","chapters/ch5-progress.js:350","chapters/ch5-progress.js:359","chapters/ch5-progress.js:360","chapters/ch5-progress.js:785","chapters/ch5.js:697"]	0
+ending_relationship_pending	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:128","chapters/ch5-progress.js:166","chapters/ch5-progress.js:262","chapters/ch5-progress.js:274","chapters/ch5-progress.js:829"]	0
+epilogue_minto	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:107","chapters/ch5-progress.js:159","chapters/ch5-progress.js:266","chapters/ch5-progress.js:867"]	0
+epilogue_tsumugi	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:106","chapters/ch5-progress.js:159","chapters/ch5-progress.js:266","chapters/ch5-progress.js:865"]	0
+epilogue_ageha	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:109","chapters/ch5-progress.js:159","chapters/ch5-progress.js:266"]	0
+epilogue_mashiro	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:110","chapters/ch5-progress.js:160","chapters/ch5-progress.js:267"]	0
+epilogue_rio	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:108","chapters/ch5-progress.js:159","chapters/ch5-progress.js:266","chapters/ch5-progress.js:860"]	0
+epilogue_samechan	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:111","chapters/ch5-progress.js:160","chapters/ch5-progress.js:267"]	0
+epilogue_hiyori	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:112","chapters/ch5-progress.js:160","chapters/ch5-progress.js:267"]	0
+epilogue_noor	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:113","chapters/ch5-progress.js:160","chapters/ch5-progress.js:267","chapters/ch5-progress.js:869"]	0
+ending_daily_smoke	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:114","chapters/ch5-progress.js:161","chapters/ch5-progress.js:268","chapters/ch5-progress.js:357","chapters/ch5.js:723","core/story-routes.js:66"]	0
+ending_salaryman_name	data/dialogue/ending.json		{}	{}	["chapters/ch5-progress.js:115","chapters/ch5-progress.js:161","chapters/ch5-progress.js:268","chapters/ch5-progress.js:356","chapters/ch5.js:723"]	6
+ending_ten_years	data/dialogue/ending.json		{}	{}	["chapters/ch5.js:129","chapters/ch5.js:749","scenes/ten-years-lines.js:13","scenes/ten-years-lines.js:2"]	0
+ending_ten_years_rio	data/dialogue/ending.json		{}	{}	["chapters/ch5.js:116"]	0
+ending_ten_years_ageha	data/dialogue/ending.json		{}	{}	["chapters/ch5.js:117"]	0
+ending_ten_years_samechan	data/dialogue/ending.json		{}	{}	["chapters/ch5.js:118"]	0
+ending_ten_years_hiyori	data/dialogue/ending.json		{}	{}	["chapters/ch5.js:119"]	0
+ending_ten_years_mashiro	data/dialogue/ending.json		{}	{}	["chapters/ch5.js:120"]	0
+ending_ten_years_noor	data/dialogue/ending.json		{}	{}	["chapters/ch5.js:121"]	0
+ending_ten_years_tsumugi_extra	data/dialogue/ending.json		{}	{}	["chapters/ch5.js:122"]	0
+ending_ten_years_minto_extra	data/dialogue/ending.json		{}	{}	["chapters/ch5.js:123"]	0
+lesson_naru_watch	data/dialogue/growth_lessons.json		{}	{}	["core/growth-board-data.js:262"]	2
+lesson_ageha_zuboo	data/dialogue/growth_lessons.json		{}	{}	["core/growth-board-data.js:268"]	2
+lesson_kumicho_zero	data/dialogue/growth_lessons.json		{}	{}	["core/growth-board-data.js:271"]	2
+lesson_steve_pizza	data/dialogue/growth_lessons.json		{}	{}	["core/growth-board-data.js:277"]	2
+hiyori_preview_romance	data/dialogue/hiyori.json		{}	{}	[]	0
+hiyori_meeting	data/dialogue/hiyori.json	hiyori	{"hiyori_meeting":[]}	{}	[]	2
+hiyori_sumi_message	data/dialogue/hiyori.json	hiyori	{"hiyori_sumi_message":[]}	{}	[]	0
+hiyori_shop_message	data/dialogue/hiyori.json	hiyori	{"hiyori_shop_message":[]}	{}	[]	0
+hiyori_cracks	data/dialogue/hiyori.json	hiyori	{"hiyori_cracks":[]}	{}	[]	0
+hiyori_tonari_return	data/dialogue/hiyori.json	hiyori	{"hiyori_tonari_return":[]}	{}	["daily/calendar.js:1190","daily/hiyori.js:144","daily/invitations.js:41","daily/invitations.js:50","daily/spot-people.js:19","daily/spot-people.js:21"]	0
+hiyori_tonari_followup	data/dialogue/hiyori.json	hiyori	{"hiyori_tonari_followup":[]}	{}	[]	2
+hiyori_shop_repeat_3	data/dialogue/hiyori.json		{}	{}	[]	2
+hiyori_shop_minto_seat	data/dialogue/hiyori.json		{}	{}	["daily/hiyori.js:85","daily/spot-encounters.js:90"]	4
+hiyori_tonari_afterwork	data/dialogue/hiyori.json	hiyori	{"hiyori_tonari_afterwork":[]}	{}	[]	0
+hiyori_axe_reveal	data/dialogue/hiyori.json	hiyori	{"hiyori_axe_reveal":[]}	{}	[]	2
+hiyori_work_talk	data/dialogue/hiyori.json	hiyori	{"hiyori_work_talk":[]}	{}	["chapters/ch3-story-wiring.js:264","chapters/ch3-story-wiring.js:273","daily/bonds.js:100"]	0
+hiyori_bond_question	data/dialogue/hiyori.json	hiyori	{"hiyori_bond_question_romance":["romance"],"hiyori_bond_question_friend":["friend"]}	{}	["daily/bonds.js:100"]	2
+hiyori_peach_talk	data/dialogue/hiyori.json	hiyori	{"hiyori_peach_talk":[]}	{}	[]	0
+hiyori_promise	data/dialogue/hiyori.json	hiyori	{"hiyori_promise":[]}	{}	[]	0
+hiyori_bond_finale	data/dialogue/hiyori.json	hiyori	{"hiyori_bond_finale_lover":["lover"],"hiyori_bond_finale_romance":["romance"],"hiyori_bond_finale_friend":["friend"]}	{}	["daily/bonds.js:83"]	6
+hiyori_tokyo_contact	data/dialogue/hiyori.json		{}	{"contacts":["hiyori"],"seen":["hiyori_work_talk"],"comment":"ひよりルートの tokyo_contact（#1434 決定B）。仕事の相談を読んだ相手からの遠隔の通話。恋人・会う約束は要らない。"}	["chapters/ch3-story-wiring.js:167","chapters/ch3-story-wiring.js:245","chapters/ch3-tokyo-daily.js:62"]	2
+hiyori_clockout	data/dialogue/hiyori.json	hiyori	{"hiyori_clockout":[]}	{}	[]	0
+lover_tsumugi_lv1	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv1":[]}	{}	[]	0
+lover_tsumugi_lv1_b	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv1_b":[]}	{}	[]	0
+lover_tsumugi_lv2	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv2":[]}	{}	[]	0
+lover_tsumugi_lv2_b	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv2_b":[]}	{}	[]	0
+lover_tsumugi_lv3	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv3":[]}	{}	[]	0
+lover_tsumugi_lv3_b	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv3_b":[]}	{}	[]	0
+lover_tsumugi_lv4	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv4":[]}	{}	[]	0
+lover_tsumugi_lv5	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv5":[]}	{}	[]	0
+lover_minto_lv1	data/dialogue/lover_events.json	minto	{"lover_minto_lv1":[]}	{}	[]	0
+lover_minto_lv2	data/dialogue/lover_events.json	minto	{"lover_minto_lv2":[]}	{}	[]	0
+lover_minto_lv3	data/dialogue/lover_events.json	minto	{"lover_minto_lv3":[]}	{}	[]	0
+lover_minto_lv3_b	data/dialogue/lover_events.json	minto	{"lover_minto_lv3_b":[]}	{}	[]	0
+lover_minto_lv4	data/dialogue/lover_events.json	minto	{"lover_minto_lv4":[]}	{}	[]	0
+lover_minto_lv4_b	data/dialogue/lover_events.json	minto	{"lover_minto_lv4_b":[]}	{}	[]	0
+lover_minto_lv5	data/dialogue/lover_events.json	minto	{"lover_minto_lv5":[]}	{}	[]	0
+lover_minto_lv5_b	data/dialogue/lover_events.json	minto	{"lover_minto_lv5_b":[]}	{}	[]	0
+lover_rio_lv1	data/dialogue/lover_events.json	rio	{"lover_rio_lv1":[]}	{}	[]	0
+lover_rio_lv2	data/dialogue/lover_events.json	rio	{"lover_rio_lv2":[]}	{}	[]	0
+lover_rio_lv2_b	data/dialogue/lover_events.json	rio	{"lover_rio_lv2_b":[]}	{}	[]	0
+lover_rio_lv3	data/dialogue/lover_events.json	rio	{"lover_rio_lv3":[]}	{}	[]	0
+lover_rio_lv3_b	data/dialogue/lover_events.json	rio	{"lover_rio_lv3_b":[]}	{}	[]	0
+lover_rio_lv4	data/dialogue/lover_events.json	rio	{"lover_rio_lv4":[]}	{}	[]	0
+lover_rio_lv4_b	data/dialogue/lover_events.json	rio	{"lover_rio_lv4_b":[]}	{}	[]	0
+lover_rio_lv5	data/dialogue/lover_events.json	rio	{"lover_rio_lv5":[]}	{}	["chapters/ch5-progress.js:860"]	0
+lover_rio_lv5_b	data/dialogue/lover_events.json	rio	{"lover_rio_lv5_b":[]}	{}	[]	0
+lover_ageha_lv1	data/dialogue/lover_events.json	ageha	{"lover_ageha_lv1":[]}	{}	["core/romance-hesitation.js:14","core/romance-hesitation.js:15","daily/rival-battle.js:172","daily/rival-battle.js:176"]	0
+lover_ageha_lv2	data/dialogue/lover_events.json	ageha	{"lover_ageha_lv2":[]}	{}	[]	0
+lover_ageha_lv2_b	data/dialogue/lover_events.json	ageha	{"lover_ageha_lv2_b":[]}	{}	[]	0
+lover_ageha_lv3	data/dialogue/lover_events.json	ageha	{"lover_ageha_lv3":[]}	{}	[]	0
+lover_ageha_lv3_b	data/dialogue/lover_events.json	ageha	{"lover_ageha_lv3_b":[]}	{}	[]	0
+lover_ageha_lv4	data/dialogue/lover_events.json	ageha	{"lover_ageha_lv4":[]}	{}	[]	0
+lover_ageha_lv4_b	data/dialogue/lover_events.json	ageha	{"lover_ageha_lv4_b":[]}	{}	[]	0
+lover_ageha_lv5	data/dialogue/lover_events.json	ageha	{"lover_ageha_lv5":[]}	{}	[]	0
+lover_ageha_lv5_b	data/dialogue/lover_events.json	ageha	{"lover_ageha_lv5_b":[]}	{}	[]	0
+lover_mashiro_lv1	data/dialogue/lover_events.json	mashiro	{"lover_mashiro_lv1":[]}	{}	[]	0
+lover_mashiro_lv2	data/dialogue/lover_events.json	mashiro	{"lover_mashiro_lv2":[]}	{}	[]	0
+lover_mashiro_lv2_b	data/dialogue/lover_events.json	mashiro	{"lover_mashiro_lv2_b":[]}	{}	[]	0
+lover_mashiro_lv3	data/dialogue/lover_events.json	mashiro	{"lover_mashiro_lv3":[]}	{}	["chapters/mashiro-time.js:3"]	0
+lover_mashiro_lv3_b	data/dialogue/lover_events.json	mashiro	{"lover_mashiro_lv3_b":[]}	{}	[]	0
+lover_mashiro_lv4	data/dialogue/lover_events.json	mashiro	{"lover_mashiro_lv4":[]}	{}	[]	0
+lover_mashiro_lv4_b	data/dialogue/lover_events.json	mashiro	{"lover_mashiro_lv4_b":[]}	{}	[]	0
+lover_mashiro_lv5	data/dialogue/lover_events.json	mashiro	{"lover_mashiro_lv5":[]}	{}	[]	0
+lover_hiyori_lv1	data/dialogue/lover_events.json	hiyori	{"lover_hiyori_lv1":[]}	{}	[]	0
+lover_hiyori_lv1_b	data/dialogue/lover_events.json	hiyori	{"lover_hiyori_lv1_b":[]}	{}	[]	0
+lover_hiyori_lv2	data/dialogue/lover_events.json	hiyori	{"lover_hiyori_lv2":[]}	{}	["looks/vertical/dialogue-background.js:18"]	0
+lover_hiyori_lv2_b	data/dialogue/lover_events.json	hiyori	{"lover_hiyori_lv2_b":[]}	{}	[]	0
+lover_hiyori_lv3	data/dialogue/lover_events.json	hiyori	{"lover_hiyori_lv3":[]}	{}	[]	0
+lover_hiyori_lv4	data/dialogue/lover_events.json	hiyori	{"lover_hiyori_lv4":[]}	{}	[]	0
+lover_hiyori_lv4_b	data/dialogue/lover_events.json	hiyori	{"lover_hiyori_lv4_b":[]}	{}	[]	0
+lover_hiyori_lv5	data/dialogue/lover_events.json	hiyori	{"lover_hiyori_lv5":[]}	{}	[]	0
+lover_samechan_lv1	data/dialogue/lover_events.json	samechan	{"lover_samechan_lv1":[]}	{}	[]	0
+lover_samechan_lv2	data/dialogue/lover_events.json	samechan	{"lover_samechan_lv2":[]}	{}	[]	0
+lover_samechan_lv2_b	data/dialogue/lover_events.json	samechan	{"lover_samechan_lv2_b":[]}	{}	[]	0
+lover_samechan_lv3	data/dialogue/lover_events.json	samechan	{"lover_samechan_lv3_known":["known"],"lover_samechan_lv3_reveal":["reveal"]}	{}	[]	3
+lover_samechan_lv3_b	data/dialogue/lover_events.json	samechan	{"lover_samechan_lv3_b":[]}	{}	[]	0
+lover_samechan_lv4	data/dialogue/lover_events.json	samechan	{"lover_samechan_lv4_known":["known"],"lover_samechan_lv4_reveal":["reveal"]}	{}	[]	3
+lover_samechan_lv4_b	data/dialogue/lover_events.json	samechan	{"lover_samechan_lv4_b":[]}	{}	[]	0
+lover_samechan_lv5	data/dialogue/lover_events.json	samechan	{"lover_samechan_lv5":[]}	{}	[]	0
+lover_noor_lv1	data/dialogue/lover_events.json	noor	{"lover_noor_lv1":[]}	{}	[]	0
+lover_noor_lv2	data/dialogue/lover_events.json	noor	{"lover_noor_lv2":[]}	{}	[]	0
+lover_noor_lv3	data/dialogue/lover_events.json	noor	{"lover_noor_lv3":[]}	{}	[]	0
+lover_noor_lv4	data/dialogue/lover_events.json	noor	{"lover_noor_lv4":[]}	{}	["chapters/ch5-progress.js:874"]	0
+lover_noor_lv4_b	data/dialogue/lover_events.json	noor	{"lover_noor_lv4_b":[]}	{}	[]	0
+lover_noor_lv5	data/dialogue/lover_events.json	noor	{"lover_noor_lv5":[]}	{}	[]	0
+lover_noor_lv5_b	data/dialogue/lover_events.json	noor	{"lover_noor_lv5_b":[]}	{}	[]	0
+lover_tsumugi_lv4_b	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv4_b":[]}	{}	[]	0
+lover_tsumugi_lv5_b	data/dialogue/lover_events.json	tsumugi	{"lover_tsumugi_lv5_b":[]}	{}	[]	0
+lover_hiyori_lv3_b	data/dialogue/lover_events.json	hiyori	{"lover_hiyori_lv3_b":[]}	{}	[]	0
+lover_noor_lv3_b	data/dialogue/lover_events.json	noor	{"lover_noor_lv3_b":[]}	{}	[]	0
+strain_talk_ask_tsumugi	data/dialogue/lover_strain.json		{}	{}	[]	4
+strain_talk_ask_minto	data/dialogue/lover_strain.json		{}	{}	[]	4
+strain_talk_ask_rio	data/dialogue/lover_strain.json		{}	{}	[]	4
+strain_talk_ask_ageha	data/dialogue/lover_strain.json		{}	{}	[]	4
+strain_talk_ask_samechan	data/dialogue/lover_strain.json		{}	{}	[]	4
+strain_talk_ask_hiyori	data/dialogue/lover_strain.json		{}	{}	[]	4
+strain_talk_ask_mashiro	data/dialogue/lover_strain.json		{}	{}	[]	4
+strain_talk_ask_noor	data/dialogue/lover_strain.json		{}	{}	[]	4
+mix_idea_gym_vending	data/dialogue/mix_ideas.json		{}	{}	[]	0
+mix_idea_naru_guess	data/dialogue/mix_ideas.json		{}	{}	[]	2
+ch4_noor_story_seat_edge	data/dialogue/noor.json		{}	{"seen":["ch4_noor_meet"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_second_cup	data/dialogue/noor.json		{}	{"seen":["ch4_noor_meet"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_map_corner	data/dialogue/noor.json		{}	{"seen":["ch4_noor_talk2"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_water_glass	data/dialogue/noor.json		{}	{"seen":["ch4_noor_talk2"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_tray_order	data/dialogue/noor.json		{}	{"seen":["ch4_noor_cafe_3"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_quiet_counter	data/dialogue/noor.json		{}	{"seen":["ch4_noor_cafe_3"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_empty_chair	data/dialogue/noor.json		{}	{"seen":["ch4_noor_cafe_3"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_board_angle	data/dialogue/noor.json		{}	{"seen":["ch4_noor_invite"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_pencil_line	data/dialogue/noor.json		{}	{"seen":["ch4_noor_invite"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_waiting_wind	data/dialogue/noor.json		{}	{"seen":["ch4_noor_invite"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_pinky_gap	data/dialogue/noor.json		{}	{"seen":["ch4_noor_bond_question"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_father_seat	data/dialogue/noor.json		{}	{"seen":["ch4_noor_bond_question"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_return_mark	data/dialogue/noor.json		{}	{"seen":["ch4_noor_bond_question"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_table_edge	data/dialogue/noor.json		{}	{"seen":["ch4_noor_cafe_4"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_unsaid_question	data/dialogue/noor.json		{}	{"seen":["ch4_noor_cafe_4"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_story_doorway	data/dialogue/noor.json		{}	{"seen":["ch4_noor_cafe_4"],"comment":"#3081。カフェ・オアシスの段階会話を読んだ後。実行時は ch4-desert-progress.js の既読順で判定。"}	[]	0
+ch4_noor_faris_seat	data/dialogue/noor.json		{}	{"seen":["ch4_noor_meet"],"comment":"#3468 D案: ヌール×ファーリス。カフェ・オアシスの名乗りの後の来店で、ファーリスとも店先で知り合っている時（第4章のラクダレースの段階か、第5章の _met_faris）。実行時は ch4-desert-progress.js の noorFarisDue で判定。"}	["chapters/ch4-desert-progress.js:153"]	0
+ch4_noor_faris_seat_again	data/dialogue/noor.json		{}	{"seen":["ch4_noor_faris_seat"],"comment":"#3468 D案の後日の一言: 本場面を読んだ日より後のカフェ・オアシスの来店。"}	["chapters/ch4-desert-progress.js:153"]	0
+petit_notice_rio	data/dialogue/petit_shuraba.json		{}	{}	[]	2
+petit_notice_tsumugi	data/dialogue/petit_shuraba.json		{}	{}	[]	2
+petit_notice_ageha	data/dialogue/petit_shuraba.json		{}	{}	[]	2
+petit_notice_samechan	data/dialogue/petit_shuraba.json		{}	{}	[]	2
+petit_notice_hiyori	data/dialogue/petit_shuraba.json		{}	{}	[]	2
+petit_notice_mashiro	data/dialogue/petit_shuraba.json		{}	{}	[]	2
+petit_notice_minto	data/dialogue/petit_shuraba.json		{}	{}	[]	2
+petit_notice_noor	data/dialogue/petit_shuraba.json		{}	{}	[]	2
+petit_date_call	data/dialogue/petit_shuraba.json		{}	{}	["core/petit-shuraba.js:30","daily/petit-shuraba.js:66"]	2
+petit_cross_close	data/dialogue/petit_shuraba.json		{}	{}	["core/petit-shuraba.js:33","daily/petit-shuraba.js:92"]	2
+petit_sumi_reservation	data/dialogue/petit_shuraba.json		{}	{}	["core/petit-shuraba.js:34","core/petit-shuraba.js:97"]	2
+petit_cinema_row	data/dialogue/petit_shuraba.json		{}	{}	["core/petit-shuraba.js:34","core/petit-shuraba.js:98"]	2
+petit_naru_warning	data/dialogue/petit_shuraba.json		{}	{}	["core/petit-shuraba.js:34","core/petit-shuraba.js:99"]	2
+ch3_shuraba_open	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch3-story-wiring.js:255"]	0
+ch3_shuraba_tsumugi	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch3-story-wiring.js:255"]	0
+ch3_shuraba_minto	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch3-story-wiring.js:255"]	0
+ch3_shuraba_rio	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch3-story-wiring.js:255"]	0
+ch3_shuraba_mashiro	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch3-story-wiring.js:256"]	0
+ch3_shuraba_samechan	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch3-story-wiring.js:256"]	0
+ch3_shuraba_hiyori	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch3-story-wiring.js:256"]	0
+ch3_shuraba_steve	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch3-story-wiring.js:256"]	0
+tournament_evening_overlap	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch3-story-wiring.js:256","chapters/ch4-story-wiring.js:13"]	4
+shuraba_open	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:118","chapters/ch5-progress.js:165","chapters/ch5-progress.js:274","core/petit-shuraba.js:4"]	20
+shuraba_accountability	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-party.js:4","chapters/ch5-progress.js:127","chapters/ch5-progress.js:166","chapters/ch5-progress.js:274"]	0
+shuraba_minto	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:120","chapters/ch5-progress.js:165","chapters/ch5-progress.js:280"]	2
+shuraba_tsumugi	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:119","chapters/ch5-progress.js:165","chapters/ch5-progress.js:280"]	2
+shuraba_rio	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:121","chapters/ch5-progress.js:165","chapters/ch5-progress.js:280"]	2
+shuraba_ageha	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:122","chapters/ch5-progress.js:165","chapters/ch5-progress.js:280"]	2
+shuraba_mashiro	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:123","chapters/ch5-progress.js:165","chapters/ch5-progress.js:281"]	2
+shuraba_samechan	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:124","chapters/ch5-progress.js:166","chapters/ch5-progress.js:281"]	2
+shuraba_hiyori	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:125","chapters/ch5-progress.js:166","chapters/ch5-progress.js:281"]	2
+shuraba_noor	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-party-plan.js:41","chapters/ch5-progress.js:126","chapters/ch5-progress.js:166","chapters/ch5-progress.js:282","chapters/ch5-progress.js:290"]	2
+shuraba_talk_minto	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:131","chapters/ch5-progress.js:167","chapters/ch5-progress.js:285"]	0
+shuraba_talk_tsumugi	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:130","chapters/ch5-progress.js:167","chapters/ch5-progress.js:285"]	0
+shuraba_talk_rio	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:132","chapters/ch5-progress.js:167","chapters/ch5-progress.js:285"]	0
+shuraba_talk_ageha	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:133","chapters/ch5-progress.js:167","chapters/ch5-progress.js:285"]	0
+shuraba_talk_mashiro	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:134","chapters/ch5-progress.js:167","chapters/ch5-progress.js:286"]	0
+shuraba_talk_samechan	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:135","chapters/ch5-progress.js:168","chapters/ch5-progress.js:286"]	0
+shuraba_talk_hiyori	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:136","chapters/ch5-progress.js:168","chapters/ch5-progress.js:286"]	0
+shuraba_talk_noor	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-progress.js:137","chapters/ch5-progress.js:168","chapters/ch5-progress.js:287"]	0
+shuraba_sumi_cover	data/dialogue/relationship_conflicts.json		{}	{}	["chapters/ch5-party.js:27","chapters/ch5-progress.js:138","chapters/ch5-progress.js:171","chapters/ch5-progress.js:277","looks/vertical/stills.js:62"]	32
+remake_defeat_follow	data/dialogue/remake_ch1.json		{}	{}	["chapters/ch1.js:1146"]	2
+remake_delivery_eden	data/dialogue/remake_ch1.json		{}	{}	["daily/calendar.js:508"]	6
+remake_delivery_minto	data/dialogue/remake_ch1.json		{}	{}	["daily/calendar.js:507"]	4
+remake_shuraba_minto_tsumugi	data/dialogue/remake_ch1.json		{}	{}	[]	0
+remake_shuraba_rio_tsumugi	data/dialogue/remake_ch1.json		{}	{}	[]	0
+remake_shuraba_minto_rio	data/dialogue/remake_ch1.json		{}	{}	[]	0
+remake_shuraba_all	data/dialogue/remake_ch1.json		{}	{}	[]	0
+remake_shuraba_hiyori_minto	data/dialogue/remake_ch1.json		{}	{}	[]	0
+remake_shuraba_hiyori_rio	data/dialogue/remake_ch1.json		{}	{}	[]	0
+remake_shuraba_hiyori_tsumugi	data/dialogue/remake_ch1.json		{}	{}	[]	0
+remake_shuraba_all_hiyori	data/dialogue/remake_ch1.json		{}	{}	[]	18
+remake_midcheck_review	data/dialogue/remake_ch1.json		{}	{}	["chapters/ch1.js:143","chapters/ch1.js:622"]	2
+remake_naru_duel_open	data/dialogue/remake_ch1.json		{}	{}	["chapters/ch1.js:729"]	2
+remake_delivery_report	data/dialogue/remake_ch1.json		{}	{}	["daily/calendar.js:560"]	6
+remake_lemon_gift	data/dialogue/remake_ch1.json		{}	{}	["daily/calendar.js:429"]	0
+remake_ch2_departure	data/dialogue/remake_ch2.json		{}	{}	["chapters/ch2-city-data.js:80","chapters/ch2.js:189"]	2
+remake_ch2_day1_night	data/dialogue/remake_ch2.json		{}	{}	["chapters/ch2-city-data.js:80","chapters/ch2.js:220"]	4
+remake_ch2_eve_arrival	data/dialogue/remake_ch2.json		{}	{}	["chapters/ch2-story-data.js:85","chapters/ch2-story.js:24"]	4
+remake_ch2_eve_kuraudo	data/dialogue/remake_ch2.json		{}	{}	["chapters/ch2-story-data.js:87","chapters/ch2-story.js:24"]	4
+roam_uezono_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_uezono_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_uezono_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_uezono_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_dr_charcoal_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_dr_charcoal_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_dr_charcoal_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_dr_charcoal_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_sensu_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_sensu_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_sensu_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_sensu_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_adam_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_adam_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_adam_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_adam_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_naru_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_naru_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_naru_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_naru_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_minto_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_minto_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_minto_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_minto_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_samechan_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_samechan_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_samechan_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_samechan_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_ageha_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_ageha_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_ageha_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_ageha_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_kumicho_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_kumicho_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_kumicho_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_kumicho_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_kuraudo_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_kuraudo_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_kuraudo_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_kuraudo_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_volk_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_volk_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_volk_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_volk_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_ayatori_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_ayatori_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_ayatori_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_ayatori_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_steve_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_steve_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_steve_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_steve_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_emil_first	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_emil_a	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_emil_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_emil_c	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_hiyori_b	data/dialogue/roaming_guests.json		{}	{}	[]	2
+roam_dubai_naru_first	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_dubai_naru_a	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_dubai_naru_b	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_dubai_naru_c	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_master_hookah_first	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_master_hookah_a	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_master_hookah_b	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_master_hookah_c	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_da_silva_first	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_da_silva_a	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_da_silva_b	data/dialogue/roaming_guests.json		{}	{}	[]	4
+roam_da_silva_c	data/dialogue/roaming_guests.json		{}	{}	[]	4
+samechan_first_encounter	data/dialogue/samechan.json	samechan	{"samechan_first_encounter":[]}	{}	["daily/samechan.js:179","daily/samechan.js:191","daily/samechan.js:194","daily/samechan.js:91"]	2
+samechan_shop_first	data/dialogue/samechan.json	samechan	{"samechan_shop_first_return":["familiar","met_at_tasting"],"samechan_shop_first":[]}	{}	["daily/samechan.js:76","daily/samechan.js:82","daily/samechan.js:93"]	4
+samechan_shop_quiet_seat	data/dialogue/samechan.json	samechan	{"samechan_shop_quiet_seat":[]}	{}	["daily/samechan.js:23"]	2
+samechan_shop_closing_check	data/dialogue/samechan.json	samechan	{"samechan_shop_closing_check":[]}	{}	["daily/samechan.js:24","daily/samechan.js:254"]	4
+samechan_shop_bond_question	data/dialogue/samechan.json	samechan	{"samechan_shop_bond_question_romance":["romance"],"samechan_shop_bond_question_friend":["friend"]}	{}	["daily/relationship-status.js:257","daily/samechan.js:107","daily/samechan.js:136","daily/samechan.js:147","daily/samechan.js:257","daily/samechan.js:284","daily/samechan.js:287"]	2
+samechan_shop_heart4	data/dialogue/samechan.json	samechan	{"samechan_shop_heart4_romance":["romance"],"samechan_shop_heart4_friend":["friend"]}	{}	["core/affinity-stages.js:94"]	4
+samechan_shop_heart5	data/dialogue/samechan.json	samechan	{"samechan_shop_heart5_romance":["romance"],"samechan_shop_heart5_friend":["friend"]}	{}	["core/affinity-stages.js:95"]	2
+samechan_shop_cinema_impression	data/dialogue/samechan.json		{}	{}	["daily/samechan.js:27"]	2
+samechan_shop_minto_gift	data/dialogue/samechan.json		{}	{}	["daily/samechan.js:39","daily/spot-encounters.js:87"]	0
+samechan_shop_own_seat	data/dialogue/samechan.json		{}	{}	["daily/samechan.js:34"]	4
+samechan_shop_look_away	data/dialogue/samechan.json		{}	{}	["daily/samechan.js:35"]	4
+samechan_bond_finale	data/dialogue/samechan.json	samechan	{"samechan_bond_finale_lover":["lover"],"samechan_bond_finale_romance":["romance"],"samechan_bond_finale_friend":["friend"]}	{}	["daily/bonds.js:51","vn/conversation-cutin.js:56"]	6
+outing_samechan_1	data/dialogue/samechan.json		{}	{}	["daily/invitations.js:18","daily/invitations.js:48"]	2
+ch5_sheikh_bond_1	data/dialogue/sheikh_bond.json	sheikh	{"ch5_sheikh_bond_1":[]}	{}	["core/affinity-stages.js:78"]	0
+ch5_sheikh_bond_2	data/dialogue/sheikh_bond.json	sheikh	{"ch5_sheikh_bond_2":[]}	{}	["chapters/dubai-bonds.js:15","core/affinity-stages.js:79"]	0
+ch5_sheikh_bond_3	data/dialogue/sheikh_bond.json	sheikh	{"ch5_sheikh_bond_3":[]}	{}	["core/affinity-stages.js:80"]	0
+ch5_sheikh_bond_4	data/dialogue/sheikh_bond.json	sheikh	{"ch5_sheikh_bond_4":[]}	{}	["chapters/dubai-bonds.js:16","core/affinity-stages.js:81"]	0
+ch5_sheikh_bond_5	data/dialogue/sheikh_bond.json	sheikh	{"ch5_sheikh_bond_5":[]}	{}	["core/affinity-stages.js:82"]	0
+ch5_sheikh_bond_finale	data/dialogue/sheikh_bond.json	sheikh	{"ch5_sheikh_bond_finale":[]}	{}	["chapters/dubai-bonds.js:12"]	0
+ch5_dubai_letter_bond_1	data/dialogue/sheikh_bond.json		{}	{}	["chapters/dubai-bonds.js:15"]	0
+ch5_dubai_letter_bond_2	data/dialogue/sheikh_bond.json		{}	{}	["chapters/dubai-bonds.js:16"]	0
+ch5_dubai_letter_bond_3	data/dialogue/sheikh_bond.json		{}	{}	["chapters/dubai-bonds.js:17","chapters/dubai-bonds.js:43"]	3
+ch5_sheikh_framed_reply	data/dialogue/sheikh_bond.json		{}	{}	["chapters/dubai-bonds.js:21"]	4
+ch4_festa_bond_1	data/dialogue/taiyo_bond.json	da_silva	{"ch4_festa_bond_1":[]}	{}	["core/affinity-stages.js:68"]	0
+ch4_festa_bond_2	data/dialogue/taiyo_bond.json	da_silva	{"ch4_festa_bond_2":[]}	{}	["core/affinity-stages.js:69"]	0
+ch4_festa_bond_3	data/dialogue/taiyo_bond.json	da_silva	{"ch4_festa_bond_3":[]}	{}	["core/affinity-stages.js:70"]	2
+ch5_taiyo_bond_4	data/dialogue/taiyo_bond.json	da_silva	{"ch5_taiyo_bond_4":[]}	{}	["core/affinity-stages.js:71"]	2
+ch5_taiyo_bond_5	data/dialogue/taiyo_bond.json	da_silva	{"ch5_taiyo_bond_5":[]}	{}	["core/affinity-stages.js:72"]	2
+ch5_taiyo_bond_6	data/dialogue/taiyo_bond.json	da_silva	{"ch5_taiyo_bond_6":[]}	{}	["core/affinity-stages.js:75"]	0
+ch5_taiyo_bond_finale	data/dialogue/taiyo_bond.json	da_silva	{"ch5_taiyo_bond_finale":[]}	{}	["chapters/dubai-bonds.js:12"]	0
+tournament_date_tsumugi	data/dialogue/tournament_dates.json		{}	{}	["chapters/ch3-story-wiring.js:253","chapters/ch4-story-wiring.js:10"]	6
+tournament_date_minto	data/dialogue/tournament_dates.json		{}	{}	["chapters/ch3-story-wiring.js:253","chapters/ch4-story-wiring.js:10"]	6
+tournament_date_rio	data/dialogue/tournament_dates.json		{}	{}	["chapters/ch3-story-wiring.js:253","chapters/ch4-story-wiring.js:10"]	8
+tournament_date_ageha	data/dialogue/tournament_dates.json		{}	{}	["chapters/ch4-story-wiring.js:11"]	2
+tournament_date_mashiro	data/dialogue/tournament_dates.json		{}	{}	["chapters/ch3-story-wiring.js:254","chapters/ch4-story-wiring.js:11"]	6
+tournament_date_samechan	data/dialogue/tournament_dates.json		{}	{}	["chapters/ch3-story-wiring.js:254","chapters/ch4-story-wiring.js:11"]	8
+tournament_date_hiyori	data/dialogue/tournament_dates.json		{}	{}	["chapters/ch3-story-wiring.js:254","chapters/ch4-story-wiring.js:11"]	8
+tournament_date_noor	data/dialogue/tournament_dates.json		{}	{}	["chapters/ch4-story-wiring.js:12"]	2
+trpg_apple_thief_ending_notebook-home	data/dialogue/trpg_apple_thief.json		{}	{}	[]	0
+trpg_apple_thief_ending_one-more	data/dialogue/trpg_apple_thief.json		{}	{}	[]	0
+trpg_apple_thief_ending_apple-letter	data/dialogue/trpg_apple_thief.json		{}	{}	[]	0
+trpg_apple_thief_ending_encore	data/dialogue/trpg_apple_thief.json		{}	{}	[]	0
+trpg_doll_requiem_ending_last-act	data/dialogue/trpg_doll_requiem.json		{}	{}	[]	0
+trpg_doll_requiem_ending_new-mistress	data/dialogue/trpg_doll_requiem.json		{}	{}	[]	0
+trpg_doll_requiem_ending_snow-window	data/dialogue/trpg_doll_requiem.json		{}	{}	[]	0
+trpg_doll_requiem_ending_tea	data/dialogue/trpg_doll_requiem.json		{}	{}	[]	0
+trpg_fading_familiar_ending_together	data/dialogue/trpg_fading_familiar.json		{}	{}	[]	0
+trpg_fading_familiar_ending_wand	data/dialogue/trpg_fading_familiar.json		{}	{}	[]	0
+trpg_fading_familiar_ending_name	data/dialogue/trpg_fading_familiar.json		{}	{}	[]	0
+trpg_fading_familiar_ending_study	data/dialogue/trpg_fading_familiar.json		{}	{}	[]	0
+trpg_fox_market_choice_farewell_gift	data/dialogue/trpg_fox_market.json		{}	{}	[]	0
+trpg_fox_market_ending_lantern	data/dialogue/trpg_fox_market.json		{}	{}	[]	0
+trpg_fox_market_ending_cotton	data/dialogue/trpg_fox_market.json		{}	{}	[]	0
+trpg_fox_market_ending_bell	data/dialogue/trpg_fox_market.json		{}	{}	[]	0
+trpg_fox_market_ending_festival	data/dialogue/trpg_fox_market.json		{}	{}	[]	0
+trpg_leaf_mail_ending_lamp	data/dialogue/trpg_leaf_mail.json		{}	{}	[]	0
+trpg_leaf_mail_ending_far_window	data/dialogue/trpg_leaf_mail.json		{}	{}	[]	0
+trpg_leaf_mail_ending_painter	data/dialogue/trpg_leaf_mail.json		{}	{}	[]	0
+trpg_leaf_mail_ending_together	data/dialogue/trpg_leaf_mail.json		{}	{}	[]	0
+trpg_mist_kingdom_ending_garden-scent	data/dialogue/trpg_mist_kingdom.json		{}	{}	[]	0
+trpg_mist_kingdom_ending_until-dawn	data/dialogue/trpg_mist_kingdom.json		{}	{}	[]	0
+trpg_mist_kingdom_ending_named-blend	data/dialogue/trpg_mist_kingdom.json		{}	{}	[]	0
+trpg_mist_kingdom_ending_together	data/dialogue/trpg_mist_kingdom.json		{}	{}	[]	0
+trpg_moonflower_encore_ending_promise-song	data/dialogue/trpg_moonflower_encore.json		{}	{}	[]	0
+trpg_moonflower_encore_ending_name-encore	data/dialogue/trpg_moonflower_encore.json		{}	{}	[]	0
+trpg_moonflower_encore_ending_moonflower-garden	data/dialogue/trpg_moonflower_encore.json		{}	{}	[]	0
+trpg_moonflower_encore_ending_together	data/dialogue/trpg_moonflower_encore.json		{}	{}	[]	0
+trpg_ordinary_ending_rain	data/dialogue/trpg_ordinary.json		{}	{}	[]	0
+trpg_ordinary_ending_home	data/dialogue/trpg_ordinary.json		{}	{}	[]	0
+trpg_ordinary_ending_company	data/dialogue/trpg_ordinary.json		{}	{}	[]	0
+trpg_ordinary_ending_discovery	data/dialogue/trpg_ordinary.json		{}	{}	[]	0
+trpg_purikura_hero_ending_one-shot	data/dialogue/trpg_purikura_hero.json		{}	{}	[]	0
+trpg_purikura_hero_ending_own-sparkle	data/dialogue/trpg_purikura_hero.json		{}	{}	[]	0
+trpg_purikura_hero_ending_album-home	data/dialogue/trpg_purikura_hero.json		{}	{}	[]	0
+trpg_purikura_hero_ending_party	data/dialogue/trpg_purikura_hero.json		{}	{}	[]	0
+trpg_regular_harbor_ending_rain	data/dialogue/trpg_regular_harbor.json		{}	{}	[]	0
+trpg_regular_harbor_ending_home	data/dialogue/trpg_regular_harbor.json		{}	{}	[]	0
+trpg_regular_harbor_ending_company	data/dialogue/trpg_regular_harbor.json		{}	{}	[]	0
+trpg_regular_harbor_ending_discovery	data/dialogue/trpg_regular_harbor.json		{}	{}	[]	0
+trpg_regular_mail_ending_morning	data/dialogue/trpg_regular_mail.json		{}	{}	[]	0
+trpg_regular_mail_ending_garden	data/dialogue/trpg_regular_mail.json		{}	{}	[]	0
+trpg_regular_mail_ending_name	data/dialogue/trpg_regular_mail.json		{}	{}	[]	0
+trpg_regular_mail_ending_together	data/dialogue/trpg_regular_mail.json		{}	{}	[]	0
+trpg_shark_ending_last-order	data/dialogue/trpg_shark.json		{}	{}	[]	0
+trpg_shark_ending_quiet-escape	data/dialogue/trpg_shark.json		{}	{}	[]	0
+trpg_shark_ending_premiere	data/dialogue/trpg_shark.json		{}	{}	[]	0
+trpg_shark_ending_sequel	data/dialogue/trpg_shark.json		{}	{}	[]	0
+trpg_shark_island_ending_crown-breeze	data/dialogue/trpg_shark_island.json		{}	{}	[]	0
+trpg_shark_island_ending_cove-song	data/dialogue/trpg_shark_island.json		{}	{}	[]	0
+trpg_shark_island_ending_quiet-cove	data/dialogue/trpg_shark_island.json		{}	{}	[]	0
+trpg_shark_island_ending_voyage	data/dialogue/trpg_shark_island.json		{}	{}	[]	0
+trpg_smoke_robot_choice_gift_voice	data/dialogue/trpg_smoke_robot.json		{}	{}	[]	0
+trpg_smoke_robot_choice_gift_photo	data/dialogue/trpg_smoke_robot.json		{}	{}	[]	0
+trpg_smoke_robot_choice_gift_key	data/dialogue/trpg_smoke_robot.json		{}	{}	[]	0
+trpg_smoke_robot_ending_engineer	data/dialogue/trpg_smoke_robot.json		{}	{}	[]	0
+trpg_smoke_robot_ending_blue-window	data/dialogue/trpg_smoke_robot.json		{}	{}	[]	0
+trpg_smoke_robot_ending_two-beeps	data/dialogue/trpg_smoke_robot.json		{}	{}	[]	0
+trpg_smoke_robot_ending_new-crew	data/dialogue/trpg_smoke_robot.json		{}	{}	[]	0
+trpg_stage_ghost_ending_last-scene	data/dialogue/trpg_stage_ghost.json		{}	{}	[]	0
+trpg_stage_ghost_ending_last-page	data/dialogue/trpg_stage_ghost.json		{}	{}	[]	0
+trpg_stage_ghost_ending_full-house	data/dialogue/trpg_stage_ghost.json		{}	{}	[]	0
+trpg_stage_ghost_ending_matinee	data/dialogue/trpg_stage_ghost.json		{}	{}	[]	0
+trpg_thorn_princess_ending_morning	data/dialogue/trpg_thorn_princess.json		{}	{}	[]	0
+trpg_thorn_princess_ending_garden	data/dialogue/trpg_thorn_princess.json		{}	{}	[]	0
+trpg_thorn_princess_ending_name	data/dialogue/trpg_thorn_princess.json		{}	{}	[]	0
+trpg_thorn_princess_ending_together	data/dialogue/trpg_thorn_princess.json		{}	{}	[]	0
+axe_bar_first_visit	data/dialogue/venue_arrivals.json		{}	{}	["daily/axe-bar.js:92"]	2
+ch2_chain_bandai_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:60"]	2
+ch2_chain_bandai_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:61"]	2
+ch2_chain_bandai_3	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:62"]	4
+ch2_chain_newcomer_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:70"]	2
+ch2_chain_newcomer_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:71"]	2
+ch2_chain_newcomer_3	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:72"]	4
+ch2_chain_question_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:80"]	2
+ch2_chain_question_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:81"]	2
+ch3_chain_tofu_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:91"]	5
+ch3_chain_tofu_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:92"]	6
+ch3_chain_tofu_3	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:93"]	6
+ch4_chain_bowl_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:103"]	9
+ch4_chain_bowl_3	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:104"]	10
+ch4_chain_spice_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:113"]	2
+ch4_chain_spice_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:114"]	2
+ch4_chain_spice_3	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:115"]	4
+ch5_chain_guest_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:145"]	5
+ch5_chain_guest_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:146"]	10
+ch5_chain_guest_3	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:147"]	6
+ch5_chain_gift_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:155"]	5
+ch5_chain_gift_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:156"]	8
+ch5_chain_flag_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:166"]	5
+ch5_chain_flag_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:167"]	8
+ch5_chain_flag_3	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:169"]	4
+ch5_chain_pair_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:178"]	2
+ch5_chain_pair_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:179"]	6
+ch4_chain_master_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:125"]	2
+ch4_chain_master_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:126"]	2
+ch4_chain_tea_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:136"]	2
+ch4_chain_tea_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:137"]	2
+ch5_chain_kumicho_stone_1	data/dialogue/visit_chains.json		{}	{}	[]	2
+ch5_chain_kumicho_stone_2	data/dialogue/visit_chains.json		{}	{}	[]	2
+ch5_chain_wang_pupil_1	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:204"]	2
+ch5_chain_wang_pupil_2	data/dialogue/visit_chains.json		{}	{}	["chapters/visit-chains.js:205"]	2
+remake_friend_sumi_1	remake/data/friends.json	sumi	{"remake_friend_sumi_1":[]}	{}	[]	0
+remake_friend_sumi_2	remake/data/friends.json	sumi	{"remake_friend_sumi_2":[]}	{}	[]	0
+remake_friend_sumi_3	remake/data/friends.json	sumi	{"remake_friend_sumi_3":[]}	{}	[]	0
+remake_friend_sumi_4	remake/data/friends.json	sumi	{"remake_friend_sumi_4":[]}	{}	[]	0
+remake_friend_naru_1	remake/data/friends.json	naru	{"remake_friend_naru_1":[]}	{}	[]	0
+remake_friend_naru_2	remake/data/friends.json	naru	{"remake_friend_naru_2":[]}	{}	[]	0
+remake_friend_naru_3	remake/data/friends.json	naru	{"remake_friend_naru_3":[]}	{}	[]	0
+remake_friend_naru_4	remake/data/friends.json	naru	{"remake_friend_naru_4":[]}	{}	[]	0
+remake_friend_adam_1	remake/data/friends.json	adam	{"remake_friend_adam_1":[]}	{}	[]	0
+remake_friend_adam_2	remake/data/friends.json	adam	{"remake_friend_adam_2":[]}	{}	[]	0
+remake_friend_adam_3	remake/data/friends.json	adam	{"remake_friend_adam_3":[]}	{}	[]	0
+remake_friend_adam_4	remake/data/friends.json	adam	{"remake_friend_adam_4":[]}	{}	[]	0
+remake_friend_tsumugi_1	remake/data/friends.json	tsumugi	{"remake_friend_tsumugi_1":[]}	{}	[]	0
+remake_friend_tsumugi_2	remake/data/friends.json	tsumugi	{"remake_friend_tsumugi_2":[]}	{}	[]	0
+remake_friend_tsumugi_3	remake/data/friends.json	tsumugi	{"remake_friend_tsumugi_3":[]}	{}	[]	0
+remake_friend_tsumugi_4	remake/data/friends.json	tsumugi	{"remake_friend_tsumugi_4":[]}	{}	[]	0
+remake_friend_minto_1	remake/data/friends.json	minto	{"remake_friend_minto_1":[]}	{}	[]	0
+remake_friend_minto_2	remake/data/friends.json	minto	{"remake_friend_minto_2":[]}	{}	[]	0
+remake_friend_minto_3	remake/data/friends.json	minto	{"remake_friend_minto_3":[]}	{}	[]	0
+remake_friend_minto_4	remake/data/friends.json	minto	{"remake_friend_minto_4":[]}	{}	[]	0
+remake_friend_rio_1	remake/data/friends.json	rio	{"remake_friend_rio_1":[]}	{}	[]	0
+remake_friend_rio_2	remake/data/friends.json	rio	{"remake_friend_rio_2":[]}	{}	[]	0
+remake_friend_rio_3	remake/data/friends.json	rio	{"remake_friend_rio_3":[]}	{}	[]	0
+remake_friend_rio_4	remake/data/friends.json	rio	{"remake_friend_rio_4":[]}	{}	[]	0
+remake_friend_kumicho_1	remake/data/friends.json	kumicho	{"remake_friend_kumicho_1":[]}	{}	[]	0
+remake_friend_kumicho_2	remake/data/friends.json	kumicho	{"remake_friend_kumicho_2":[]}	{}	[]	0
+remake_friend_kumicho_3	remake/data/friends.json	kumicho	{"remake_friend_kumicho_3":[]}	{}	[]	0
+remake_friend_kumicho_4	remake/data/friends.json	kumicho	{"remake_friend_kumicho_4":[]}	{}	[]	0
+remake_friend_kuraudo_1	remake/data/friends.json	kuraudo	{"remake_friend_kuraudo_1":[]}	{}	[]	0
+remake_friend_kuraudo_2	remake/data/friends.json	kuraudo	{"remake_friend_kuraudo_2":[]}	{}	[]	0
+remake_friend_kuraudo_3	remake/data/friends.json	kuraudo	{"remake_friend_kuraudo_3":[]}	{}	[]	0
+remake_friend_kuraudo_4	remake/data/friends.json	kuraudo	{"remake_friend_kuraudo_4":[]}	{}	[]	0
+remake_friend_hiyori_1	remake/data/friends.json	hiyori	{"remake_friend_hiyori_1":[]}	{}	[]	0
+remake_friend_hiyori_2	remake/data/friends.json	hiyori	{"remake_friend_hiyori_2":[]}	{}	[]	0
+remake_friend_hiyori_3	remake/data/friends.json	hiyori	{"remake_friend_hiyori_3":[]}	{}	[]	0
+remake_friend_hiyori_4	remake/data/friends.json	hiyori	{"remake_friend_hiyori_4":[]}	{}	[]	0
+remake_friend_mashiro_1	remake/data/friends.json	mashiro	{"remake_friend_mashiro_1":[]}	{}	[]	0
+remake_friend_mashiro_2	remake/data/friends.json	mashiro	{"remake_friend_mashiro_2":[]}	{}	[]	0
+remake_friend_mashiro_3	remake/data/friends.json	mashiro	{"remake_friend_mashiro_3":[]}	{}	[]	0
+remake_friend_mashiro_4	remake/data/friends.json	mashiro	{"remake_friend_mashiro_4":[]}	{}	[]	0
+remake_friend_ageha_1	remake/data/friends.json	ageha	{"remake_friend_ageha_1":[]}	{}	[]	0
+remake_friend_ageha_2	remake/data/friends.json	ageha	{"remake_friend_ageha_2":[]}	{}	[]	0
+remake_friend_ageha_3	remake/data/friends.json	ageha	{"remake_friend_ageha_3":[]}	{}	[]	0
+remake_friend_ageha_4	remake/data/friends.json	ageha	{"remake_friend_ageha_4":[]}	{}	[]	0
+remake_friend_samechan_1	remake/data/friends.json	samechan	{"remake_friend_samechan_1":[]}	{}	[]	0
+remake_friend_samechan_2	remake/data/friends.json	samechan	{"remake_friend_samechan_2":[]}	{}	[]	0
+remake_friend_samechan_3	remake/data/friends.json	samechan	{"remake_friend_samechan_3":[]}	{}	[]	0
+remake_friend_samechan_4	remake/data/friends.json	samechan	{"remake_friend_samechan_4":[]}	{}	[]	0
+remake_friend_ayatori_1	remake/data/friends.json	ayatori	{"remake_friend_ayatori_1":[]}	{}	[]	0
+remake_friend_ayatori_2	remake/data/friends.json	ayatori	{"remake_friend_ayatori_2":[]}	{}	[]	0
+remake_friend_ayatori_3	remake/data/friends.json	ayatori	{"remake_friend_ayatori_3":[]}	{}	[]	0
+remake_friend_ayatori_4	remake/data/friends.json	ayatori	{"remake_friend_ayatori_4":[]}	{}	[]	0
+remake_friend_steve_1	remake/data/friends.json	steve	{"remake_friend_steve_1":[]}	{}	[]	0
+remake_friend_steve_2	remake/data/friends.json	steve	{"remake_friend_steve_2":[]}	{}	[]	0
+remake_friend_steve_3	remake/data/friends.json	steve	{"remake_friend_steve_3":[]}	{}	[]	0
+remake_friend_steve_4	remake/data/friends.json	steve	{"remake_friend_steve_4":[]}	{}	[]	0
+remake_friend_volk_1	remake/data/friends.json	volk	{"remake_friend_volk_1":[]}	{}	[]	0
+remake_friend_volk_2	remake/data/friends.json	volk	{"remake_friend_volk_2":[]}	{}	[]	0
+remake_friend_volk_3	remake/data/friends.json	volk	{"remake_friend_volk_3":[]}	{}	[]	0
+remake_friend_volk_4	remake/data/friends.json	volk	{"remake_friend_volk_4":[]}	{}	[]	0
+remake_friend_da_silva_1	remake/data/friends.json	da_silva	{"remake_friend_da_silva_1":[]}	{}	[]	0
+remake_friend_da_silva_2	remake/data/friends.json	da_silva	{"remake_friend_da_silva_2":[]}	{}	[]	0
+remake_friend_da_silva_3	remake/data/friends.json	da_silva	{"remake_friend_da_silva_3":[]}	{}	[]	0
+remake_friend_da_silva_4	remake/data/friends.json	da_silva	{"remake_friend_da_silva_4":[]}	{}	[]	0

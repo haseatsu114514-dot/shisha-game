@@ -628,14 +628,17 @@ async function chooseMukai(owner, customer) {
   const loverReady = await prepareLoverMilestones(["mashiro"]);
   if (state !== owner) return null;
   if (!loverReady && owner.lovers?.includes("mashiro")) toast("恋人の会話を読み込めませんでした。もう一度お試しください");
-  const bond = loverReady && mashiroTimeOpen(state, { milestoneDue: mashiroMilestoneDue() }) ? "lover" : questionVisitDue("mashiro") ? "question"
+  // 同じ日に再入店できないので、恋人の時間で未読の締めくくりを隠さない。
+  const loverTime = loverReady && mashiroTimeOpen(state, { milestoneDue: mashiroMilestoneDue() });
+  const bond = questionVisitDue("mashiro") ? "question"
     : finaleAtVisit("mashiro") ? "finale" : bondAfterNext(state, "mashiro") ? "after" : null;
   const scenes = optionalAt("mukai");
   const outings = outingsAt("mukai").filter(outing => !customer || outing.id !== "mukai_help");
   const trials = availableChapterThreeTrials(state);
   const options = [
-    ...(bond ? [{ label: bond === "lover" ? "ましろと過ごす（恋人）" : ["question", "after"].includes(bond) ? "ましろと話す" : "ましろに呼ばれる", value: `bond:${bond}` }]
-      : customer ? [MUKAI_SEAT] : []),
+    ...(loverTime ? [{ label: "ましろと過ごす（恋人）", value: "bond:lover" }] : []),
+    ...(bond ? [{ label: bond === "finale" ? "ましろに呼ばれる" : "ましろと話す", value: `bond:${bond}` }] : []),
+    ...(customer && !loverTime && !bond ? [MUKAI_SEAT] : []),
     ...outings.map(outing => ({
       label: outing.id === "mukai_help" ? `${outing.label}（${mukaiShiftPayText(state)}）`
         : outing.id === "mukai_steve" ? `${outing.label}（会話・日当${outing.money.toLocaleString("ja-JP")}円）` : outing.label,
