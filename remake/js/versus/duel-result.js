@@ -1,6 +1,8 @@
 // 一台勝負の開票。名札・票・一台の比較は常に同じ席順。両端末で同じ側に同じ色を出す。
 import { el } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
+import { feelMark } from "./judges.js";
+import { kitArt } from "./equipment.js";
 import { characterCrest } from "../vn/intro-graphic.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
@@ -11,7 +13,6 @@ import { judgePortrait } from "./guests.js";
 import { FINAL, RIVALS, shortFlavor } from "./rules.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
-const steps = { water: "水入れ", holes: "穴あけ", heat: "炭焼き", steam: "雑念回避", pull: "吸い出し" };
 const seat = i => i === null ? "見送り" : (i + 1) + "P";
 const number = n => n == null ? "─" : String(Math.round(n * 10) / 10);
 
@@ -138,6 +139,15 @@ function comment(slip, guest, reason) {
   ]));
 }
 
+// 作業台の順に、左右のゲージの間で工程を示す。
+const steps = {
+  water: ["水入れ", "M12 1C9 6 4 10 4 15a8 8 0 0 0 16 0C20 10 15 6 12 1Zm-5 13h2q0 4 4 4v2q-6 0-6-6Z"],
+  holes: ["穴あけ", "M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0Zm6-6v3h3V6zm6 0v3h3V6zm-9 5v3h3v-3zm6 0v3h3v-3zm6 0v3h3v-3zm-9 5v3h3v-3zm6 0v3h3v-3z"],
+  heat: ["炭焼き", decisions["技術点が上"].path],
+  steam: ["雑念回避", "M10 3h4v4h-4zM3 10h4v4H3zm14 0h4v4h-4zM6 21l6-12 6 12-6-3z"],
+  pull: ["吸い出し", decisions["吸い感が好みに近い"].path],
+};
+
 // 末尾の「ド」「ル」だけを次の行に残さず、狭い時は器の種類の前で折る。
 function kitName(id) {
   return DB.equipById[id].name.split(/(?=リッド$|ハガル$|ボウル$)/).map(part => el("span", part));
@@ -145,30 +155,34 @@ function kitName(id) {
 
 // 両席の順序、色、技術点は切り替えても不変。配合は12g、工程は100点を満量にする。
 function recipes(entries, players) {
-  const row = (title, cells, { leaf, step } = {}) => {
+  const row = (title, cells, { leaf, step, feel, kit } = {}) => {
     function cell(i) {
       const value = cells[i];
       const amount = Number.isFinite(value) ? value / (leaf ? 12 : 100) : null;
       const label = leaf ? value ? value + "g" : "─" : step ? number(value) : value;
       const best = step && cells.every(Number.isFinite) && Number(label) > Number(number(cells[1 - i]));
       return el("td", { dataset: { seat: i }, class: best ? "best" : "" }, [
+        kit && el("span.sv-dr-kit", [kitArt(entries[i].equipment)]),
         el("span", label),
+        feel && value !== "─" && feelMark(value),
         amount !== null && (!leaf || value > 0) && el("i", {
           "aria-hidden": "true", style: { "--amount": amount },
         }),
       ]);
     }
     const art = leaf && flavorPackageArt(leaf, 1.85, { unit: "em", fallback: () => document.createDocumentFragment() });
-    return el("tr", [cell(0), el("th", { scope: "row" }, [art, title]), cell(1)]);
+    const mark = step && el("span", { "aria-hidden": "true",
+      html: `<svg viewBox="0 0 24 24"><path d="${step}" fill-rule="evenodd" fill="currentColor"/></svg>` });
+    return el("tr", [cell(0), el("th", { scope: "row" }, [art, mark, title]), cell(1)]);
   }
   const flavors = [...new Set(entries.flatMap(e => Object.keys(e.mix)))];
-  const density = flavors.length <= 2 ? "few short" : flavors.length <= 4 ? "few" : "";
+  const density = flavors.length <= 2 ? "few short" : flavors.length <= 4 ? "few" : flavors.length >= 8 ? "many" : "";
   return el("table", { "aria-label": "1Pと2Pの一台を比較" }, [
     el("tbody.sv-dr-scores", [
       row("技術点", entries.map(e => e.failed ? "失敗" : e.score.toFixed(1) + "点")),
     ]),
     el("tbody.sv-dr-blend", { class: density }, [
-      row("吸い感", entries.map(e => e.feel ?? "─")),
+      row("吸い感", entries.map(e => e.feel ?? "─"), { feel: true }),
       row("味の補正", entries.map((entry, i) => {
         if (entry.failed) return "─";
         const edge = flavorEdge(players[i].character, entry.mix);
@@ -177,8 +191,8 @@ function recipes(entries, players) {
       ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix[id] ?? 0), { leaf: id })),
     ]),
     el("tbody.sv-dr-work", { hidden: true }, [
-      ...Object.entries(steps).map(([id, name]) => row(name, entries.map(e => e.steps[id]), { step: true })),
-      row("ハガル", entries.map(e => kitName(e.equipment.bowl))),
+      ...Object.entries(steps).map(([id, [name, step]]) => row(name, entries.map(e => e.steps[id]), { step })),
+      row("ハガル", entries.map(e => kitName(e.equipment.bowl)), { kit: true }),
       row("熱管理器", entries.map(e => kitName(e.equipment.hms))),
     ]),
   ]);

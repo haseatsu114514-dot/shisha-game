@@ -19,7 +19,7 @@ export function judgeEntries(rival) {
   });
 }
 
-function feelMark(feel) {
+export function feelMark(feel) {
   return el("span.sv-steps", { "aria-hidden": "true" }, DRAW_LEVELS.map(level => el(level === feel ? "i.on" : "i")));
 }
 

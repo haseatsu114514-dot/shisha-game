@@ -16,7 +16,7 @@ const tips = {
 };
 
 // 組み上げた絵の余白を除いた範囲を、見本と選択ボタンの両方に収める。
-function kitArt(equip) {
+export function kitArt(equip) {
   const art = makingArtwork(mountedBowlArtFile({ equip }));
   if (!art) return null;
   const { url, box: [x, y, w, h], size: [width, height] } = art;
