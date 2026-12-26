@@ -478,6 +478,9 @@ export async function stepMix(cs) {
       swapping = false;
       cs.mix = fitMixToStock(mix, ids, limit, cap);
       redraw();
+      const loaded = Object.entries(cs.mix).filter(([, g]) => g > 0)
+        .map(([id, g]) => `${DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id} ${g}g`);
+      toast(loaded.join("・") || "手持ちの葉で再現できる分がありません", { ms: 3200 });
     })),
   };
   const display = panel.directCraft ? null : mountMix(cs, panel, model, { reg, supplied, consumes, ids });
