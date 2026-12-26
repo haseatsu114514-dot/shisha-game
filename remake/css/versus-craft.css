@@ -218,6 +218,7 @@
     right: calc(6.6 * var(--u));
     bottom: calc(100% + var(--summary-bottom));
     max-height: var(--top-work);
+    grid-template-rows: auto auto minmax(0, 1fr);
     padding: 0;
     gap: 2px;
   }
@@ -231,14 +232,25 @@
   .vtc[data-step="mix"] .vtc-mix-list button > span:not(.fr-package) { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
   .vtc[data-step="mix"] .vtc-mix-list button b { white-space: nowrap; }
   .vtc[data-step="mix"] .vtc-mix-caption { text-wrap: balance; }
-  .vtc[data-step="mix"] .vtc-mix-list { --entries: 1; gap: 2px; }
+  /* 高さを実際の段数で分ける。空いている時は44pxまで押す場所を広げる。 */
+  .vtc[data-step="mix"] .vtc-mix-list {
+    --entries: 1;
+    grid-auto-rows: minmax(24px, 44px);
+    gap: 2px;
+  }
+  .vtc[data-step="mix"] .vtc-mix-list:not(:has(button:nth-child(5 of button:not([hidden])))) button {
+    justify-content: start;
+    gap: .4em;
+    padding-inline: .5em;
+    & .fr-package { display: grid; height: min(70%, 26px); width: 1.7em; }
+    & b { margin-left: auto; }
+  }
   .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) { --entries: 2; }
-  .vtc[data-step="mix"] .vtc-mix-list button { min-height: max(24px, calc(3.5 * var(--u))); letter-spacing: -.05em; gap: .22em; }
+  .vtc[data-step="mix"] .vtc-mix-list button { min-height: 0; letter-spacing: -.05em; gap: .22em; }
   .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) button {
     flex-direction: row;
     gap: .18em;
     letter-spacing: -.045em;
-    min-height: clamp(24px, calc((var(--top-work) - 49px) / 5), 38px);
   }
   .vtc[data-step="mix"] .vtc-scale {
     left: calc(var(--mix-left) / 2);
@@ -275,9 +287,6 @@
   }
   .vtc[data-step="mix"] .vtc-mix-list {
     grid-row: 2; row-gap: 1px; align-content: start;
-  }
-  .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) button {
-    min-height: clamp(24px, calc((var(--top-work) - 20px) / 5), 35px);
   }
   .vtc[data-step="mix"] .vtc-scale {
     bottom: calc(43px + 2.2 * var(--u));
@@ -327,10 +336,9 @@
   .vtc[data-step="mix"] .vtc-rank { scale: .58; transform-origin: right top; }
   .vtc[data-step="mix"] .vtc-scale { width: min(calc(var(--mix-left) - 6px), calc(var(--bench-room) - 5.5 * var(--u))); }
   .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 11px), calc((var(--bench-room) - 42px) / 295px)); }
-  .vtc[data-step="mix"] .vtc-mix-list:has(button:nth-child(5 of button:not([hidden]))) button {
-    min-height: clamp(24px, calc((var(--bench-room) - 30px) / 4), 38px);
-  }
   .vtc[data-step="mix"]:has(.vtc-mix-list button:nth-child(9 of button:not([hidden]))) {
+    & .vtc-mix-summary { grid-template-rows: auto minmax(0, 1fr); }
+    & .vtc-mix-list { row-gap: 1px; }
     & .vtc-mix-target {
       position: absolute;
       width: calc(100cqw - 6.6 * var(--u) - 100% - 4px);
@@ -340,7 +348,6 @@
     }
     & .vtc-scale { bottom: calc(var(--summary-bottom) + 34px); }
     & .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 11px), calc((var(--bench-room) - 76px) / 295px)); }
-    & .vtc-mix-list button { min-height: clamp(24px, calc((var(--bench-room) - 18px) / 5), 38px); }
   }
 }
 
