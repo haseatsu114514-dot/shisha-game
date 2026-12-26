@@ -116,6 +116,8 @@ export function addActivityTutorial(root, {
       .filter((step) => step?.text)
       .map((step) => ({ ...step, say: step.text.replace(/。$/, "") }));
     if (!pages.length) return false;
+    // 段を送るたびに吹き出しがボタンを描き直すので、最後の段に終了時の操作名を渡す。
+    pages.at(-1).startLabel ??= finishLabel;
 
     const run = { onClose: finishRun, onSkip, focus: document.activeElement, inert: new Set(), events: new AbortController() };
     active = run;
@@ -178,7 +180,6 @@ export function addActivityTutorial(root, {
 
     skip.textContent = skipLabel;
     skip.hidden = !skipLabel;
-    go.textContent = finishLabel;
     loadStyles().then(() => {
       if (active !== run) return;
       if (!root.isConnected || !overlay.isConnected) { close(); return; }
