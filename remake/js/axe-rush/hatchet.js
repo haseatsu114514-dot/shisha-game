@@ -50,7 +50,40 @@ function rotation(pitch, yaw) {
   };
 }
 
+// A short throw runs out of range partway down the lane. Keep the rotation
+// about the steel and blend from the exact grip projection into floor space.
+function shortThrow(shot, radius, t, ms, camera) {
+  const near = 1 - t, remaining = 1 - shot.reach;
+  const size = 1 + remaining * .62;
+  const slide = 1 - Math.exp(-ms / 105);
+  const bounce = Math.max(0, ms / 135 * (1 - ms / 135)) * 44;
+  const pitch = 2 * Math.PI * near + t * (1.64 + .81 * Math.abs(Math.cos(ms * .015)) * Math.exp(-ms / 100));
+  const rotate = rotation(pitch, side * near - (1.08 + .22 * slide) * t);
+  const pivot = rotate(hub);
+  const floorX = 42 + shot.aim.x * radius * .5 - 15 * slide;
+  const floorY = 312 + remaining * 38 - 12 * slide - bounce;
+  const start = gripSpace(hub);
+  const origin = closeUp(...start);
+  const startY = camera ? camera.b * origin.x + camera.d * origin.y + camera.f : 0;
+  // Gravity accelerates the head downward. Aim still affects the initial arc.
+  const drop = (floorY - startY) * t * t + (44 + shot.aim.y * 65) * t * near;
+  return vertex => {
+    const [x, y, z] = rotate(vertex);
+    const dx = x - pivot[0], dy = y - pivot[1], dz = z - pivot[2];
+    const scale = size / (1 + dz * size / lens);
+    const farX = floorX + dx * scale, farY = dy * scale;
+    if (!near || !camera) return { x: farX, y: floorY + farY, z };
+    const p = closeUp(start[0] + dx, start[1] + dy, start[2] + dz);
+    return {
+      x: (camera.a * p.x + camera.c * p.y + camera.e) * near + farX * t,
+      y: (camera.b * p.x + camera.d * p.y + camera.f) * near + (startY + farY) * t + drop,
+      z: p.z * near + z * t,
+    };
+  };
+}
+
 export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
+  if (shot.dropReason === "short") return shortThrow(shot, radius, travel, ms, camera);
   const x = shot.landing.x * radius,
     y = shot.landing.y * radius;
   const u = 1 - travel;

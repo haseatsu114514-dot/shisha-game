@@ -131,10 +131,12 @@ export function canCall(id, history, throws) {
 }
 /**
  * Resolve one throw. history is this thrower's own resolved shots in the game.
+ * reach is the fraction of the distance to the board. Only a short throw needs it in the record.
  * options: { division, throws, suddenDeath } — sudden death forces the called target and ignores closures and call limits.
  */
-export function resolveThrow({ x, y, called = null, drift = 0 }, history = [], options = {}) {
-  finite(x, y, drift);
+export function resolveThrow({ x, y, called = null, drift = 0, reach = 1 }, history = [], options = {}) {
+  finite(x, y, drift, reach);
+  if (reach < 0 || reach > 1) throw new RangeError("Invalid throw reach");
   const { division = "rec", throws = history.length + 1, suddenDeath = false } = options;
   if (!Object.hasOwn(DIVISIONS, division)) throw new RangeError("Unknown division");
   if (Math.abs(x) > AIM_RANGE || Math.abs(y) > AIM_RANGE)
@@ -151,7 +153,8 @@ export function resolveThrow({ x, y, called = null, drift = 0 }, history = [], o
     else if (landing.x < BOARD.left && BOARD.left - landing.x <= DRIFT_MAGNET.margin)
       landing.x = BOARD.left + (BOARD.left - landing.x) * DRIFT_MAGNET.pull;
   }
-  const stuck = landing.x >= BOARD.left && landing.x <= BOARD.right && landing.y >= BOARD.top && landing.y <= BOARD.bottom;
+  // 届かない投げでも狙いを保持する。板に触れないので延長戦の距離も測らない。
+  const stuck = reach === 1 && landing.x >= BOARD.left && landing.x <= BOARD.right && landing.y >= BOARD.top && landing.y <= BOARD.bottom;
   let score = 0, outcome = called ? "killshot-miss" : "miss", zone = { kind: null, cluster: null }, distance = null, closedAdjust;
   if (stuck) {
     if (called) {
@@ -169,7 +172,7 @@ export function resolveThrow({ x, y, called = null, drift = 0 }, history = [], o
     }
   }
   return { aim: { x, y }, called, drift, landing, rotation: 360, stuck, score, outcome, zone, half, distance, ...(closedAdjust ? { closedAdjust } : {}),
-    dropReason: stuck ? null : "off-board" };
+    ...(reach < 1 ? { reach, dropReason: "short" } : { dropReason: stuck ? null : "off-board" }) };
 }
 export const totalOf = throws => throws.reduce((sum, shot) => sum + shot.score, 0);
 export const gradeOf = (total, max) => total >= max * .7 ? "great" : total >= max * .35 ? "good" : "again";

@@ -524,11 +524,49 @@ export class Board {
       }
       c.restore();
     }
+    if (shot.dropReason === "short") {
+      this.onFloor(shot, project, progress, 0);
+      return;
+    }
     const shadow = this.opponent ? 1 - (1 - progress) * 4 : 1 - (1 - progress) * 1.85;
     drawHatchet(this.fx, this.mesh, project, Math.max(0, shadow));
   }
 
+  onFloor(shot, project, progress, ms) {
+    const c = this.fx;
+    const ground = viewOf(shot, R, 1, 600);
+    const head = ground([0, 0, -30]), end = ground([0, 101, -39]);
+    const shade = Math.max(0, 1 - 3 * (1 - progress));
+    c.save();
+    c.globalAlpha = shade * .56;
+    const slip = 15 * Math.exp(-ms / 105);
+    c.translate(slip, slip * .8);
+    c.lineCap = "round";
+    line(c, head.x, head.y + 17, end.x, end.y + 10, "#1b0c06", 12);
+    c.fillStyle = "#170a05";
+    c.beginPath();
+    c.ellipse(head.x, head.y + 19, 39, 8, -.08, 0, 2 * Math.PI);
+    c.fill();
+    if (ms > 0 && ms < 250) {
+      const t = ms / 250;
+      c.globalAlpha = .8 * (1 - t);
+      for (let i = 0; i < 12; i++) {
+        const x = (i % 2 ? 1 : -1) * (16 + t * (28 + i * 4));
+        const y = 19 - (88 + (i % 4) * 21) * t * (1 - t);
+        disk(c, head.x + x, head.y + y, 1 + i % 3, "#efbd7a");
+      }
+    }
+    c.restore();
+    drawHatchet(c, this.mesh, project, 0);
+  }
+
   impact(shot, elapsed, hold) {
+    if (shot.dropReason === "short") {
+      const ms = this.reduced ? 600 : elapsed;
+      this.clear();
+      this.onFloor(shot, viewOf(shot, R, 1, ms), 1, ms);
+      return;
+    }
     // Keep the same resolution on a planted axe. Only a miss needs the
     // extra space below the lane, and only the opponent cuts to a close-up.
     if (this.opponent || !shot.stuck) this.frame(shot.score < 5);

@@ -1119,6 +1119,20 @@
     color: var(--gold);
     letter-spacing: .1em;
   }
+  [data-pulling="true"] .swipe-cue {
+    &[data-state="weak"] { color: #ff9866; }
+    &[data-state="ready"] { color: var(--ice); }
+    &::after {
+      content: "";
+      display: block;
+      height: calc(.48 * var(--ax));
+      margin: calc(.34 * var(--ax)) auto 0;
+      width: 86%;
+      border-radius: 1em;
+      background: linear-gradient(to right, currentColor var(--power), #fff3 var(--power));
+      box-shadow: 0 0 0 1px #1c0b09;
+    }
+  }
   .puck svg {
     width: 62%;
     height: 62%;
@@ -1676,6 +1690,11 @@
     width: 100%;
     height: auto;
     overflow: visible;
+  }
+  /* Keep the landing clear while the handle bounces on the lane. */
+  [data-drop-reason="short"][data-phase="result"] .play {
+    .burst.drop { top: 8%; bottom: auto; }
+    .dialogue { visibility: hidden; }
   }
   /* Let the blade bite and the first chips clear before stamping the score. */
   .play { --stamp-delay: 0s; }

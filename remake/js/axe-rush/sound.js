@@ -128,13 +128,18 @@ export function createSound(options = {}) {
     }
   }
 
-  function sample(name, time, rate = 1) {
+  function sample(name, time, rate = 1, level = 1) {
     const buffer = samples.get(name);
     if (!buffer) return false;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = rate;
-    source.connect(effectBus);
+    if (level === 1) source.connect(effectBus);
+    else {
+      const gain = ctx.createGain();
+      gain.gain.value = level;
+      source.connect(gain).connect(effectBus);
+    }
     source.start(time);
     return true;
   }
@@ -153,6 +158,7 @@ export function createSound(options = {}) {
       if (se) {
         loadEffect(ctx, "wood", new URL("../../axe-rush/oak-hit.wav", import.meta.url));
         loadEffect(ctx, "swing", new URL("../../axe-rush/axe-pass.wav", import.meta.url));
+        loadEffect(ctx, "floor", new URL("../../axe-rush/floor-drop.wav", import.meta.url));
       }
       queueMusic();
     }
@@ -178,6 +184,16 @@ export function createSound(options = {}) {
         break;
       case "start": chime([57, 64, 69, 73], .075, .14); break;
       case "switch": chime([73, 69, 76], .105, .11); break;
+      case "weak":
+        if (!sample("swing", t, .9, .56)) note(t, "noise", 360, .48, .46, 146, .13);
+        break;
+      case "floor":
+        // The head lands first, then the handle slaps down.
+        if (sample("floor", t)) break;
+        note(t, "noise", 880, .57, .19, 210);
+        note(t, "sine", 139, .32, .28, 65);
+        note(t + .106, "noise", 1490, .32, .12, 410);
+        break;
       case "swing":
         // Air peaks at release, then falls in pitch on the next half turn.
         if (sample("swing", t)) break;

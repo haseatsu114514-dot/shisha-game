@@ -36,6 +36,13 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
   root.append(game, modal);
   const sound = createSound({ bgm: preset ? 0 : 1, se });
   const soundName = preset ? "効果音" : "サウンド";
+  const canVibrate = navigator.maxTouchPoints > 0 && typeof navigator.vibrate === "function";
+  let vibration = canVibrate;
+  function vibrate(pattern) {
+    if (!vibration || document.hidden) return;
+    // Browsers and embedded web views may deny access to the motor.
+    try { navigator.vibrate(pattern); } catch { /* Keep the throw playable. */ }
+  }
   let play,
     options = preset,
     busy = false,
@@ -269,7 +276,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       if (lifetime.signal.aborted) return;
       game.inert = false;
       sound.play("start");
-      play = new Play(game, { ...options, reducedMotion }, { sound, lines, finish });
+      play = new Play(game, { ...options, reducedMotion }, { sound, lines, finish, vibrate });
       if (options.tutorial) {
         const greeting = (options.lessonContext ? options.lessonContext + "_" : "") + "welcome_tap";
         sheet(
@@ -317,7 +324,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       `<p>${titles[s.tutorial ? "lesson" : s.mode]} ・ ${DIVISIONS[s.division].name} ・ ${AXE_EQUIPMENT[s.gearId].short || "店の斧"}</p>
     ${s.match ? `<h3>あなた</h3><div class="slots">${tiles(s.shots, 10)}</div><h3>${CAST[s.opponent].name}</h3><div class="slots">${tiles(s.match.opponent, 10)}</div>` : ""}
     ${goals(s)}
-    <div class="group utility"><button data-action="help">${icon("help")}遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button></div>
+    <div class="group utility"><button data-action="help">${icon("help")}遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button>
+    ${canVibrate && !play.board.reduced ? `<button data-action="vibration" aria-pressed="${vibration}">振動 ${vibration ? "ON" : "OFF"}</button>` : ""}</div>
     <button class="back" data-action="leave">ゲームをやめる</button>`,
       '<button class="playbtn primary" data-action="close">再開</button>'
     );
@@ -497,6 +505,11 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
             btn.innerHTML = icon(muted ? "mute" : "sound");
             btn.setAttribute("aria-pressed", String(!muted));
           }
+          break;
+        case "vibration":
+          vibration = !vibration;
+          btn.textContent = vibration ? "振動 ON" : "振動 OFF";
+          btn.setAttribute("aria-pressed", String(vibration));
           break;
         case "help":
           returnFromHelp = play && modal.open ? pause : close;
