@@ -30,7 +30,7 @@
 .vs-story [data-victory="minto"] { --face-x: 10%; }
 /* 一言で締める時は十字キーと早送りの分まで絵を広げ、店の撃破印を押す。 */
 .vs-story .vt-shell.vs-concession > * {
-  --bottom-h: calc(max(64px, 8.8 * var(--u)) + env(safe-area-inset-bottom));
+  --bottom-h: calc(max(64px, 8.8 * var(--u)) + var(--sv-safe-b));
   --top-h: calc(var(--shell-h) - var(--bottom-h));
 }
 .vs-concession :is(.vt-chips, .vt-dpad, .vt-next) { display: none; }
@@ -413,3 +413,89 @@
 .vs-story .vs-quote > div { display: flex; }
 .vs-story .vs-quote > div > :is(button, a) { flex: 1; }
 .vs-story .vs-quote > div > button { margin-right: 0; background: #e8dcff; }
+
+/* 会話の送り先はパッドのまま。店名と台詞窓には対戦台と同じ二段の縁を打つ。 */
+.vs-story .vt-shell {
+  --vs-bead: inset 0 0 0 1px #fff3cd, inset 0 0 0 3px #b88ab9, inset 0 0 0 4px #280b4b,
+    0 0 0 2px #200d34, 0 4px #150a29;
+}
+.vs-story .vt-shell:not(.vs-concession) > * {
+  --chips-h: max(calc(5.5 * var(--u)), calc(46px / var(--sv-scale)));
+  --pad-top: calc(var(--chips-h) + 6px);
+  --bottom-h: calc(var(--pad-top) + var(--ring) + max(6px, var(--sv-safe-b) + 2px));
+  --top-h: calc(var(--shell-h) - var(--bottom-h));
+}
+.vs-story .vt-hud { top: max(calc(1.5 * var(--u)), var(--sv-safe-t) + 5px); }
+.vs-story .vt-where {
+  padding: .32em .65em;
+  background: #251039;
+  box-shadow: inset 0 2px #b583e1, inset 0 -2px #67448d, 2px 2px #19072e;
+  border-left: 4px solid var(--acc);
+  text-shadow: 2px 2px #0c0715;
+}
+.vs-story .vt-where b { font-size: calc(1.94 * var(--u)); letter-spacing: .045em; }
+.vs-story .vs-story-lines .vt-name {
+  align-items: center;
+  width: fit-content;
+  max-width: calc(100% - 10px);
+  margin: 0 0 0 6px;
+  padding: .22em .66em .3em;
+  background: #331556;
+  box-shadow: inset 0 2px var(--acc), inset 3px 0 var(--acc), inset -2px 0 #9165c1, 0 0 0 2px #1c082f;
+  text-shadow: 2px 2px #140325;
+  color: #ffe788;
+}
+.vs-story-lines .vt-name::after { content: none; }
+.vs-story-lines .vt-name b { letter-spacing: .045em; }
+.vs-story-lines .vt-glass {
+  border-radius: 0;
+  border-color: #361854;
+  background: repeating-linear-gradient(0deg, #180e3900 0 2px,#13073221 2px 4px),
+    linear-gradient(#51237f 0 6%, #471f79 6% 14%, #401b6d 14% 25%, #3b1a67 25% 40%, #311757 40% 59%, #2b134f 59% 79%, #241144 79%);
+  box-shadow: var(--vs-bead);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.vs-story-lines .vt-text { text-shadow: 2px 2px #180c32; }
+.vs-story-lines .vt-next {
+  width: 16px;
+  height: 10px;
+  right: 13px;
+  bottom: 9px;
+  background: #ffde67;
+  border: 0;
+  transform: none;
+  animation: none;
+  filter: none;
+  clip-path: polygon(0 0,100% 0,100% 30%,82% 30%,82% 55%,66% 55%,66% 80%,57% 80%,57% 100%,43% 100%,43% 80%,34% 80%,34% 55%,18% 55%,18% 30%,0 30%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vs-story-lines .vt-next { animation: vs-advance .65s steps(2) infinite alternate; }
+}
+@keyframes vs-advance { to { translate: 0 -4px; } }
+.vs-story .vt-shell .vt-chip {
+  color: #fff7df;
+  border: 0;
+  border-radius: 0;
+  text-shadow: 1px 2px #160b24;
+  box-shadow: inset 2px 2px #ac89cc, inset -2px -2px #412167, 0 2px #140623;
+  background: #543080;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.vs-story .vt-shell .vt-chip:is(.on, .vt-down) {
+  color: #260c39;
+  text-shadow: none;
+  background: #ffe181;
+  box-shadow: inset 2px 2px #dc8031, inset -2px -2px #fff1bf;
+}
+.vs-story .vt-chips {
+  --chip-h: calc(var(--chips-h) - 10px);
+  padding-block: 6px 4px;
+}
+.vs-story .vt-shell button.vs-story-leap {
+  top: max(calc(.9 * var(--u)), var(--sv-safe-t));
+  height: max(4.6 * var(--u), 44px / var(--sv-scale));
+  color: #ffe681;
+  background: #291347;
+}

@@ -28,7 +28,35 @@ export function isDuelEntry(value) {
   return quality >= -1e-8 && quality <= 100 + 1e-8;
 }
 
-function vote(guest, a, b) {
+// 得意・苦手の順。はじめと博士には味の補正がない。
+export const SPECIALTIES = {
+  naru: ["sweet", "deep"], ageha: ["fruit", "fresh"],
+  adam: ["deep", "sweet"], minto: ["fresh", "fruit"],
+};
+
+// 12gのうち、得意と苦手を相殺して半分を超えた分だけ。1gで0.2点、最大1.2点。
+export const MAX_FLAVOR_EDGE = 1.2;
+
+/** 定番の葉を含め、全員が棚に出る系統を等分して数える。 */
+export function flavorEdge(character, mix) {
+  if (!Object.hasOwn(SPECIALTIES, character)) return 0;
+  const [good, weak] = SPECIALTIES[character];
+  let grams = 0, edge = 0;
+  for (const [id, weight] of Object.entries(mix)) {
+    const tastes = LEAF_TASTES[id];
+    grams += weight;
+    for (const taste of tastes) {
+      if (taste === good) edge += weight / tastes.length;
+      if (taste === weak) edge -= weight / tastes.length;
+    }
+  }
+  // 少量混ぜただけで三票とも動かないようにする。負のゼロは返さない。
+  const excess = 2 * Math.abs(edge) - grams;
+  if (excess <= 0) return 0;
+  return Math.sign(edge) * Math.round(excess * MAX_FLAVOR_EDGE * 10 / grams) / 10;
+}
+
+function vote(guest, a, b, edge) {
   if (a.failed || b.failed) {
     if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず" };
     return { side: a.failed ? 1 : 0, reason: "一台を仕上げた" };
@@ -37,29 +65,30 @@ function vote(guest, a, b) {
   // 工程の出来は技術点に含まれる。全員が同じ技術点を見て、味と吸い感の好みで票が分かれる。
   const left = appraise(guest, a), right = appraise(guest, b);
   const gaps = [
-    [left.taste + left.bonus - right.taste - right.bonus, "味が好みに近い"],
+    [(left.taste + left.bonus) - (right.taste + right.bonus) + edge, "味が好みに近い"],
     [left.feel - right.feel, "吸い感が好みに近い"],
     [left.work - right.work, "技術点が上"],
   ];
-  // 二台の差を0.1点まで見る。配合順による浮動小数点の誤差で同点を崩さない。
+  // 二台の差を0.1点まで見る。0.05点ちょうどが計算誤差で見送りにならないようにする。
   const diff = gaps.reduce((sum, [points]) => sum + points, 0);
-  if (Math.round(Math.abs(diff) * 10) === 0) return { side: null, reason: "甲乙つけがたい" };
+  if (Math.round(Math.abs(diff) * 10 + 1e-9) === 0) return { side: null, reason: "甲乙つけがたい" };
   const sign = Math.sign(diff);
   const [, reason] = gaps.reduce((best, gap) => sign * gap[0] > sign * best[0] ? gap : best);
   return { side: diff > 0 ? 0 : 1, reason: guest.verdict ?? reason };
 }
 
 /** 同じ名前や同じキャラでも席順で区別する。見送りは両者とも0票、同票は引き分け。 */
-export function compareEntries(rival, a, b) {
+export function compareEntries(rival, a, b, players = []) {
   if (!isDuelEntry(a) || !isDuelEntry(b)) throw new TypeError("一台の記録が不正です");
-  const votes = rival.judges.map(guest => vote(guest, a, b));
+  const edge = flavorEdge(players[0]?.character, a.mix) - flavorEdge(players[1]?.character, b.mix);
+  const votes = rival.judges.map(guest => vote(guest, a, b, edge));
   const lead = votes.reduce((sum, { side }) => sum + (side === null ? 0 : side === 0 ? 1 : -1), 0);
   return { votes, winner: lead === 0 ? null : lead > 0 ? 0 : 1 };
 }
 
 const levels = {
-  easy: { skill: 64, read: .2, miss: .1 },
-  normal: { skill: 79, read: .55, miss: .05 },
+  easy: { skill: 64, read: .2, miss: .05 },
+  normal: { skill: 79, read: .55, miss: .03 },
   hard: { skill: 91, read: .9, miss: .02 },
 };
 const signatures = {
@@ -74,17 +103,25 @@ export function makeCpuEntry(character, difficulty, rival, random = Math.random)
   const { skill, read, miss } = levels[difficulty];
   const pick = ids => ids[Math.floor(random() * ids.length)];
   const minto = character === "minto", ageha = character === "ageha";
-  const main = pick(signatures[character]);
-  // 常連A・Cは好きな味と吸い感が同じ。好物の正解や、相手の選んだ葉は参照しない。
-  const target = random() < read + (minto ? .25 : 0) ? rival.judges[0] : null;
-  const side = pick(target ? leaves.filter(id => LEAF_TASTES[id].includes(favoriteTaste(target))) : leaves);
-  const grams = minto && target ? 4 : 6 + Math.floor(random() * 4);
-  const mix = main === side ? { [main]: 12 } : { [main]: grams, [side]: 12 - grams };
+  // 常連A・Cの好む系統と吸い感を読めるか。好物の正解や相手の配合は見ない。
+  // みんとは少し読みが鋭い。主役の葉の量は全員同じ条件にする。
+  const target = random() < read + (minto ? .02 : 0) ? rival.judges[0] : null;
+  const taste = target ? favoriteTaste(target) : pick(["fruit", "sweet", "fresh", "deep"]);
+  const main = pick(leaves.filter(id => LEAF_TASTES[id].length === 1 && LEAF_TASTES[id][0] === taste));
+  // 6〜9gの主役に、各自の定番を1〜2gと、もう一つの葉を合わせる。重複分は同じ箱に足す。
+  const signature = pick(signatures[character]), side = pick(leaves);
+  const grams = 6 + Math.floor(random() * 4);
+  const accent = 1 + Math.floor(random() * 2);
+  const mix = { [main]: grams };
+  mix[signature] = (mix[signature] ?? 0) + accent;
+  mix[side] = (mix[side] ?? 0) + (12 - grams - accent);
   const feel = target?.feel ?? pick(DRAW_LEVELS);
   const { bowl, hms } = pick(EQUIPMENT_STYLES);
-  const spread = character === "naru" ? 5 : ageha ? 23 : 13;
-  const roll = (bonus = 0) => Math.max(0, Math.min(100, Math.round(skill + bonus + (random() * 2 - 1) * spread)));
-  const steps = { water: roll(), pack: null, holes: roll(), heat: roll(character === "dr_charcoal" ? 12 : 0),
+  // CPUの工程精度。なるは安定、あげはは失敗もある分だけ高め。博士の強みは炭に限定。
+  const spread = character === "naru" ? 7 : ageha ? 16 : 13;
+  const aim = skill + (ageha ? 1 : character === "hajime" ? .5 : 0);
+  const roll = (bonus = 0) => Math.max(0, Math.min(100, Math.round(aim + bonus + (random() * 2 - 1) * spread)));
+  const steps = { water: roll(), pack: null, holes: roll(), heat: roll(character === "dr_charcoal" ? 3 : 0),
     steam: roll(), pull: roll() };
   const failed = ageha && random() < miss;
   if (failed) steps.pull = 0;

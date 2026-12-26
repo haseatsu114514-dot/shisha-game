@@ -7165,4 +7165,28 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
     }, { ...TALL, viewport, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   }
+  // 水煙VSの6種上限。絞り込み外の葉を0gにすると、指の下で別の葉の「−」に切り替わる。
+  await check("versus-mix-hold-keeps-next-leaf", async page => {
+    for (const selector of [".sv-free", ".vd-menu .sv-go", ".sv-gear .sv-go", t("vt-water-ok")]) {
+      await page.locator(selector).tap();
+    }
+    const mix = id => page.locator(t("vt-mix-" + id));
+    for (const id of ["blueberry", "mint", "chocolate", "cola", "peach", "rose", "rose"]) {
+      await mix("select-" + id).tap();
+    }
+    await page.locator('.vtc-genres [data-genre="fruit"]').tap();
+    await mix("entry-rose").tap();
+    const box = await mix("minus-rose").boundingBox();
+    const client = await page.context().newCDPSession(page);
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+    try {
+      await mix("minus-blueberry").waitFor();
+    } finally {
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+    assert.equal(await mix("entry-rose").isHidden(), true);
+    assert.equal(await mix("entry-blueberry").isVisible(), true, "離した指でブルーベリーまで減らさない");
+    await mix("minus-blueberry").tap();
+    await mix("entry-blueberry").waitFor({ state: "hidden" });
+  }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

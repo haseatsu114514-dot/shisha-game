@@ -126,7 +126,7 @@ function coalTag(kind, stamp, combo, flashText) {
   return tag;
 }
 
-export function heatEffects({ up, hero, stove, judges }) {
+export function heatEffects({ up, hero, stove, judges, tongs }) {
   const reflection = el("i.vtc-heat-reflection", { "aria-hidden": "true" });
   up.append(reflection);
   let previous, lights;
@@ -160,7 +160,7 @@ export function heatEffects({ up, hero, stove, judges }) {
       // 連打してもトングは一本。次の入力を待たせず、前の持ち上げだけ終える。
       if (previous) previous.hidden = true;
       previous = button;
-      grabCoal(button);
+      grabCoal(button, tongs);
     }
     const sparks = el(`span.vtc-coal-burst.${kind}`, { "aria-hidden": "true",
       style: { left: button.style.left, top: button.style.top } });
