@@ -20,3 +20,10 @@
 - [自作の雷鳴と放電音](../desert-ride-boost-sfx/README.md) — thunder_full.wav、zap_1.wav。
 
 低音、鐘の倍音、放電の追加成分、風と左右の残響は `build.py` で合成している。
+
+## 水煙VSの対戦相手選択
+
+`python3 asset_sources/music/versus-sfx/selector.py` で次の2音だけを生成する。NumPyとFFmpeg（libmp3lame）を使い、44.1 kHz、モノラル、128 kbpsで出力する。どちらも波形から合成し、録音や外部音源は使っていない。
+
+- `pick.mp3` は別の店主に移ったときの約81ミリ秒の打音。常連のコメントを送る音とは区別する。
+- `lock.mp3` は対戦相手の決定時の約215ミリ秒の金属音。一枚の札が画面に広がる間に収まる。

@@ -1727,8 +1727,29 @@ html, body { overscroll-behavior: none; }
   .sv-title-mark, .sv-winner h1, .sv-quality img { animation: sv-stamp .34s ease-out; }
   .sv-start::after { animation: sv-pulse .72s ease-in-out infinite alternate; }
   .sv-rival[aria-pressed="true"]::after { animation: sv-cursor .6s steps(2) infinite alternate; }
-  .sv-select:not(.is-final) .sv-rival { animation: sv-appear .25s ease-out backwards; }
-  .sv-select:not(.is-final) .sv-rival:nth-child(even) { animation-delay: .07s; }
+  /* 当たり判定は動かさず、各店の紋を押した扉だけ中央から外へ払う。 */
+  .sv-rival:enabled {
+    --out: -1;
+    --beat: 0ms;
+  }
+  .sv-rival:enabled:nth-child(even) { --out: 1; }
+  .sv-rival:enabled:nth-child(n+3) { --beat: 38ms; }
+  .sv-rival:enabled .sv-face::after {
+    content: "";
+    position: absolute;
+    inset: -1% -16%;
+    pointer-events: none;
+    background:
+      var(--seal) center / 52% 78% no-repeat,
+      var(--menu-mark), var(--accent);
+    border-inline: 1.8cqw solid var(--night);
+    box-shadow: 0 0 0 1.6cqw var(--paper);
+    transform: skewX(-9deg) translateX(calc(var(--out) * 108%));
+    animation: sv-shutter .28s var(--beat) cubic-bezier(.48,.08,.27,1) backwards;
+  }
+  .sv-rival:enabled .sv-label { animation: sv-name-in .145s calc(var(--beat) + .11s) ease-out backwards; }
+  .sv-rival:enabled .sv-portrait { animation: sv-face-in .29s var(--beat) ease-out backwards; }
+  .sv-rival[aria-pressed="true"]::before { animation: sv-flag .15s ease-out; }
   .sv-cleared.latest { animation: sv-ink .22s .18s ease-out backwards; }
   /* 4店が揃ったら最後の印 → 暗転 → 博士。待ち時間に半透明の札や当たり判定を残さない。 */
   .is-final .sv-cleared.latest { animation-delay: .07s; }
@@ -1737,6 +1758,21 @@ html, body { overscroll-behavior: none; }
   .sv-portrait { transition: scale .16s ease-out; }
   .sv-portrait:not(.sv-cast) { transform-origin: 0 0; }
   .sv-rival[aria-pressed="true"] .sv-portrait { scale: 1.035; }
+}
+@keyframes sv-shutter {
+  from { transform: skewX(-9deg); }
+}
+@keyframes sv-face-in {
+  from { translate: calc(var(--out) * -12cqw); }
+  72%  { translate: calc(var(--out) * 1cqw); }
+}
+@keyframes sv-name-in {
+  from { clip-path: inset(100% 0 0); }
+  75%  { clip-path: inset(-12% 0 0); }
+}
+@keyframes sv-flag {
+  from { translate: -12% -10%; scale: 1.18; }
+  72%  { scale: .93; }
 }
 @keyframes sv-ink {
   from { visibility: hidden; scale: 1.24; }
