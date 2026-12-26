@@ -324,13 +324,13 @@
 .sv-film-top {
   padding-block: .25cqh;
   gap: 2.8cqw;
-  font-size: max(12px, 3.4cqw);
+  font-size: max(14px, 12px / var(--sv-scale));
   white-space: nowrap;
   text-shadow: 0 2px 4px var(--night);
 }
 .sv-film-logo { width: min(29cqw, 15cqh); }
 .sv-frame span.sv-print { font-size: 12cqw; color: white; }
-.sv-film-top span { margin-right: auto; letter-spacing: .1em; }
+.sv-film-top span { margin-right: auto; font-weight: 900; letter-spacing: .01em; }
 #versus .sv-promo button { min-height: 44px; }
 #versus .sv-film-skip {
   width: 28%;

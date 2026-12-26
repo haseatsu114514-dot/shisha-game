@@ -383,7 +383,9 @@
 }
 .sv-play[data-poster="table"] .sv-display::after {
   background: radial-gradient(ellipse 48% 2.2% at 50% calc(var(--stage) * .962), #130920de 36%, transparent 94%),
-    linear-gradient(#180727bb,transparent 42%,#18072755 52%,#190b2b 65%,#12091f),
+    /* 背景を動かしても作業中の文字が操作列に残らないよう、台の下端で暗転する。 */
+    linear-gradient(#180727bb, transparent calc(var(--stage) * .62),
+      #18072755 calc(var(--stage) * .78), #190b2b calc(var(--stage) * .92), #12091f),
     radial-gradient(ellipse at 52% 42%, #ffa352 3%,transparent 69%);
 }
 .sv-play[data-poster="table"] .sv-rig {

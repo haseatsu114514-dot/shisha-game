@@ -34,3 +34,12 @@
 - [再採点](SCORE.md#r3-再撮影と判定) と61枚を保存。決勝、版表示、320×568の折り返し、発言の切替を確認。前回に加えて制作の補助5場面、3票目後の発表、VS内予告12カット・特典の拡大を確認した。予告は動き軽減で手送り。クリア特典の合言葉が出る画面の画像は掲載せず文字寸法のみ確認。
 - 撮影が退場の幕と重なった登場場面は別の起動で約1.4秒後に再撮影。勝負の操作や待ち時間は変更していない。3票目の逆転の表示と会話、開票、終幕も目視した。
 - 7スイートと look_vertical の versus-title-battle-mode、versus-mix-hold-keeps-next-leaf が通過。R4では残る2か所を直し、該当画面を撮り直して最終判定する。
+
+## R4 完了・レビュー用
+
+[最終判定](SCORE.md#r4-最終判定) は6軸すべて9/10、固定基準は各9。タイトルと単体版内の予告を19枚撮り直した。冒頭と、背景移動を約15.9秒の位置で止めた時点を比較。R0からの撮影枚数は34・34・42・61・19で計190枚。すべて390×844、WebPの寸法と参照先を検査。各回の同じ画像名で比較できる。最終版はR4にある名前を優先し、それ以外はR3。
+
+- 変更は remake/versus.html、remake/css/versus*.css、remake/js/versus/duel-result.js とこの記録。既存の立ち絵を再利用。スタンプの表示先と開票の見出し以外に対戦中のJS変更なし。本編、進行、数値、審査と採点、通信は変更なし。
+- 最終ローカル確認はすべて通過。リポジトリ直下から `node remake/test/versus_duel.mjs`、`node --test tools/versus-room/rooms.test.mjs`（10件）、`node --experimental-vm-modules --test remake/test/steam_lifetime.mjs`（31件）、remake/test/ 配下の typography_css、css_wrap_guard、natural_wrap、battle_trial の各 mjs をNodeで実行。
+- 上記プレビューを起動し、`CHROME_EXECUTABLE_PATH=/usr/bin/chromium`、`BASE_URL=http://127.0.0.1:8123/remake/`、`BROWSER_TIMEOUT_MS=40000` で `node remake/test/browser/look_vertical.mjs` を実行。CASE_FILTER は versus-title-battle-mode と versus-mix-hold-keeps-next-leaf の各1回。スタンプの送受信・連打・再戦・終了後の片付けも再確認。
+- 再開先は [作業ブランチのPR](https://github.com/haseatsu114514-dot/shisha-game/pulls?q=is%3Apr+head%3Acodex%2Fversus-portrait-polish)。次は現行HEADの CI / result とレビュー。オーナー指定でReadyのままマージしない。
