@@ -30,11 +30,23 @@ def catalog():
             items.append(dict(issue, still=still, name=row["title"], scene=issue.get("scene", row["scene"]),
                               content=row["content"], file=row["file"], status=row["status"],
                               sha=row.get("sha256")))
+    # 初回の検品IDと116件の保存値を維持し、追補は独立したIDで末尾に追加する。
+    initial = list(items)
+    rows = {r["id"]: r for r in data["stills"]}
+    for issue in json.loads((HERE / "supplement.json").read_text(encoding="utf-8"))["issues"]:
+        row = rows[issue["still"]]
+        key = issue["screen"]
+        media[row["id"]] = ROOT / row["file"], row["sha256"]
+        media["view-" + key] = HERE / "screens" / (key + ".webp"), data["screens"][key]
+        items.append(dict(issue, name=row["title"], scene=row["scene"], content=row["content"],
+                          file=row["file"], status=row["status"], sha=row["sha256"]))
+    if len(items) != len({i["id"] for i in items}):
+        raise ValueError("選別IDが重複しています")
     for path, expected in media.values():
         if not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
             raise SystemExit(f"検品時の画像と異なります。対象ブランチと git lfs pull を確認してください。{path}")
     # 再試行の所見が加わってもオーナーの選別を保持する。
-    proposals = [{k: v for k, v in i.items() if k != "review"} for i in items]
+    proposals = [{k: v for k, v in i.items() if k != "review"} for i in initial]
     digest = sha256(json.dumps([data["head"], proposals], sort_keys=True).encode()).hexdigest()
     return {"audit": digest, "items": items}, media
 
