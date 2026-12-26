@@ -332,6 +332,7 @@ export class Play {
     const flight = this.board.reduced ? 160
       : this.actor === "opponent" ? (this.called ? 820 : 570)
       : short ? 410 + 85 * this.pending.reach
+      : this.pending.outcome === "killshot" ? 560
       : this.called ? 435 : FLIGHT_MS;
     if (airTime >= flight) this.land();
     else this.board.flight(this.pending, airTime / flight, airTime);
