@@ -41,7 +41,7 @@ export function duelCard(entry, chapter) {
   const tastes = rivalPanel(id, state).map(guest => guest.preference).join("・");
   const rule = [`常連3人　${tastes}`, "票が多い方の勝ち。同票は決選。"];
   const rematch = "勝った相手との再戦は、次の周回から。";
-  const note = "大会の出場条件・順位には影響しません。";
+  const note = "無料。大会の出場条件・順位に影響なし。";
   const art = portraitInfo(id, "normal");
   const frame = art && faceFrame(art.folder, art.style);
   const portrait = art && el("img", { alt: "", src: art.src, onerror: e => e.currentTarget.remove(),

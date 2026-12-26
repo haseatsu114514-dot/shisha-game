@@ -27,7 +27,7 @@ export function prepareServing(cs) {
     model.append(surface);
   }
   const photo = el("span.vtc-serve-photo", [model]);
-  const gear = equipment.label;
+  const gear = cs.onboarding ? equipment.label.replace("HMD", "HMD（熱管理器）") : equipment.label;
   const details = el("span.vtc-serve-equipment", gear);
   const lens = el("span.vtc-serve-lens", { html: ZOOM_LENS });
   const inspect = el("button.vtc-serve-inspect", {

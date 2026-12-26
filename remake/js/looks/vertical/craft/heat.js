@@ -62,7 +62,7 @@ export const heatView = {
   // 実演は開始前の仮の炭だけ。本番中に「？」を開いたら、その時の焼け具合を保つ。
   tutorial: ({ text, lines }) => text === HEAT_HELP ? [
     { target: "hero", say: "炭の全面に火を入れる工程だ" }, // 本編の文のまま
-    { target: "coal", say: HEAT_PICK_CUE },
+    { target: "coal", label: "光るのは各1回。待ちすぎると自動で回収されて減点だ", say: HEAT_PICK_CUE },
   ] : lines.map((say) => ({ target: "coals", say })),
   create({ cs } = {}) {
     const { up, hero, judges, pic, stove, ctrl } = heatScene(cs);

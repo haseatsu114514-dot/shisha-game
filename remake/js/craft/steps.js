@@ -373,8 +373,9 @@ export async function stepMix(cs) {
   const format = tournamentFormat(cs);
   const cap = bowlCapacity(cs, DB.equipById[cs.equip.bowl]?.capacity || 12);
   const minimum = format?.grams ?? reg?.exact ?? 12;
+  const taskLabel = cs.practiceKind === "rival_battle" ? reg?.label.replace("大会支給", "勝負用に支給") : reg?.label;
   const hint = format ? `合計${cap}gちょうど。1gずつ量ろう。${reg?.label || ""}`
-    : `${cap}gまで詰められるボウル。${reg ? reg.label + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`;
+    : `${cap}gまで詰められるボウル。${taskLabel ? taskLabel + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`;
   const panel = stepPanel("mix", "フレーバーのミックス", lessonHint(cs, "mix", hint));
   const consumes = cs.mode === "tournament";
   const supplyId = reg?.supply || null;
@@ -477,6 +478,9 @@ export async function stepMix(cs) {
       swapping = false;
       cs.mix = fitMixToStock(mix, ids, limit, cap);
       redraw();
+      const loaded = Object.entries(cs.mix).filter(([, g]) => g > 0)
+        .map(([id, g]) => `${DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id} ${g}g`);
+      toast(loaded.join("・") || "手持ちの葉で再現できる分がありません", { ms: 3200 });
     })),
   };
   const display = panel.directCraft ? null : mountMix(cs, panel, model, { reg, supplied, consumes, ids });
@@ -969,10 +973,11 @@ export async function stepPlace(cs) {
   if (!applyCoalTraining(cs, state.flags) && cs.mode !== "home") { useCoalsForTournament(cs); refreshBench(); return; }
   if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.equip.charcoal = cs.homeCoalTypes[0];
   await waitBenchReady(cs, "place");
-  const panel = stepPanel("place", "焼く炭の数", lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
-  if (!await explainStepOnce(cs, "place")) return;
   // 家では開始時に3個を確定消費済み。大会は選んだ数をここで一度だけ確定する。
   const layouts = availableCoalLayouts(["tutorial", "home"].includes(cs.mode) ? {} : state.flags);
+  const panel = stepPanel("place", "焼く炭の数", cs.mode === "home" ? "家では配合を決めた時に使った3個を焼く"
+    : layouts.length === 1 ? "今回は3個で固定。「焼く」を押そう" : lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
+  if (!await explainStepOnce(cs, "place")) return;
   const typesFor = count => Array(count).fill(cs.equip.charcoal);
   cs.place = await chooseStove(panel, layouts.map(value => {
     const count = value === "four" ? 4 : 3;

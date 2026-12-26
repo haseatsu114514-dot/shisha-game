@@ -151,6 +151,7 @@ export function galleryAwardsPanel(entries = awardEntries(), {
         ]),
         el("div.gal-award-detail-body", [
           el("p.gal-award-cond", { text: condition }),
+          e.earned && e.reward?.purikuraStamps?.length ? el("p.gal-award-cond", { text: "第2章のプリクラで、受け取ったスタンプを「スタンプ」→「スペシャル」から使える。" }) : null,
           pending ? claimLine(e) : null,
           entryNote ? el("div.gal-gift-note", [
             el("b", ["合言葉は", el("em", `「${ENTRY_GIFT.phrase}」`)]),
@@ -317,11 +318,8 @@ export function openGallery() {
     const characterLabel = el("span", { text: "キャラ別" });
     const character = el("select", { "aria-label": "キャラ別に絞り込む", dataset: { test: "gallery-character" },
       onchange: () => { render(); SE.select(); } }, [
-      el("option", { value: "", text: "すべてのキャラ" }),
-      ...Object.entries(CHAR_LABELS).map(([char, name]) => {
-        const s = stats.byChar[char];
-        return el("option", { value: char, text: s.total ? `${name}　収集率 ${s.rate}%（${s.unlocked}/${s.total}）` : name });
-      }),
+      el("option", { value: "", text: "全員" }),
+      ...Object.entries(CHAR_LABELS).map(([char, name]) => el("option", { value: char, text: name })),
     ]);
     const characters = el("label.gal-characters", [galleryIcon("character"), characterLabel, character]);
     const rate = el("strong.gal-rate");
@@ -517,8 +515,8 @@ export function openGallery() {
       characterLabel.textContent = CHAR_LABELS[char] || "キャラ別";
       characters.classList.toggle("filtered", Boolean(char));
       const current = stats.byChar[char] || stats;
-      rate.replaceChildren("収集率 ", el("b", { text: `${current.rate}%` }));
-      fraction.textContent = `スチル ${current.unlocked} / ${current.total}`;
+      rate.replaceChildren("一枚絵の収集率 ", el("b", { text: `${current.rate}%` }));
+      fraction.textContent = `一枚絵 ${current.unlocked} / ${current.total}`;
       meter.style.setProperty("--rate", current.rate + "%");
       const filtered = entries.filter(entry => {
         const guest = entry.photo?.people[1];

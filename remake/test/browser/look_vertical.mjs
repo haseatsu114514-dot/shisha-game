@@ -1877,7 +1877,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await selectRow("minto");
     await page.waitForFunction(() => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === "minto");
     assert.match(await page.locator(t("vt-dest")).textContent(), /みんと/);
-    assert.equal(await page.locator(".vt-dest .vt-perk.price").textContent(), "3,000円");
+    assert.equal(await page.locator(".vt-dest .vt-perk.price").textContent(), "料金3,000円");
     assert.equal(await page.locator(".vt-dest .vt-dots").count(), 0);
     const photo = page.locator(".vt-dest-photo.ready");
     await photo.waitFor();
@@ -3290,7 +3290,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
     if (chapter === 1) assert.equal(await ticket.locator(".vt-work-exp").innerText(),
-      "注意 基本EXP −20%\n直近4日で4回目の勤務です。\n基本EXPは通常の80%に減ります。");
+      "注意 基本EXP −20%\n直近4日で4回目の勤務です。\n今回の基本経験値は通常の80%。");
     else assert.equal(await ticket.locator(".vt-work-exp").count(), 0, "3回目の勤務は満額");
     assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
@@ -5888,7 +5888,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(choose.shell, choose.live, "the template cards are the game's");
     assert(choose.planned > 0 && choose.planned === choose.liveDots, `the planned marks are drawn on the foil ${JSON.stringify(choose)}`);
     assert.equal(choose.now, "pack");
-    assert.equal(choose.coach, "穴が多いほど軽く、少ないほど重くなるぞ。");
+    assert.equal(choose.coach, "穴が多い・大きいと軽く、少ないと重くなるぞ。");
     const draw = page.locator(".vtc > .draw-feel-gauge");
     // 完成予想の輪が選択した位置へ移動し終わってから、現在の点と見比べる。
     const waitForRing = () => draw.locator(".draw-gauge-preview").evaluate(async ring => {
@@ -7036,7 +7036,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
     };
     await select("c_station");
-    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店ボーナス");
+    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店で成長↑");
     await page.evaluate(async () => {
       const s = window.__remake.state;
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
@@ -7053,7 +7053,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       assert.equal(await cancel.count(), 0);
       await option.tap();
       await cancel.waitFor();
-      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。");
+      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です。\n今回の基本経験値は通常の80%。");
       await cancel.tap();
       await waitScene(page, "map");
       assert.deepEqual(await page.evaluate(() => {
@@ -7088,13 +7088,13 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await setupDaily(page, { day: 8, allMapSpots: true, registered: true, recentVisits: true });
     const card = page.locator(t("vt-dest"));
     const heights = [];
-    for (const [id, text] of [["kannon", "境内の小話"], ["choizap", "運動で体力がつく"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
+    for (const [id, text] of [["kannon", "境内の小話"], ["choizap", "体力を使って上限を伸ばす"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
       const pin = page.locator(`.vt-pin[data-spot="${id}"]`);
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
       assert((await card.innerText()).includes(text), id);
       assert.doesNotMatch(await card.innerText(), /体力\s*[+＋−-]\s*\d|EXP|経験値|\d+%/, `${id}: 体力と経験値の数字は出さない（STN03・STN04）`);
-      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問ボーナス");
+      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問で成長↑");
       else assert.equal(await card.locator(t("vt-visit-first")).count(), 0, id);
       const { height, y } = await card.boundingBox();
       heights.push([height, y]);
@@ -7115,7 +7115,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await title.innerText(), "注意 基本EXP −20%");
     assert(await title.evaluate(el => el.offsetHeight === Math.round(parseFloat(getComputedStyle(el).lineHeight))
       && el.scrollWidth <= el.clientWidth), "減額の警告は見出し1行");
-    const message = "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。";
+    const message = "直近4日で4回目の訪問です。\n今回の基本経験値は通常の80%。";
     assert.equal(await warning.innerText(), message);
     assert(await warning.evaluate(el => el.scrollHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は回数と倍率の2行");
     await cancel.tap();

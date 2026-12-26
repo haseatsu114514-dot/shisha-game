@@ -342,7 +342,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     ${play.freePractice ? "<p>同じ狙いで何度でも試せます。狙いを変えるときは「構え直す」を押してください。</p>" : goals(s)}
     <div class="group utility"><button data-action="help">${icon("help")}遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button>
     ${canVibrate && !play.board.reduced ? `<button data-action="vibration" aria-pressed="${vibration}">振動 ${vibration ? "ON" : "OFF"}</button>` : ""}</div>
-    <button class="back" data-action="leave">${play.freePractice ? "自由練習を終える" : "ゲームをやめる"}</button>`,
+    <button class="back" data-action="leave">${play.freePractice ? "自由練習を終える" : options.nextMode ? "レッスンを終えて本番へ" : "ゲームをやめる"}</button>`,
       '<button class="playbtn primary" data-action="close">再開</button>'
     );
   }
@@ -414,7 +414,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     ${match ? `<button class="scorecard" data-action="scores" aria-label="累計点を表示" aria-pressed="false">${scorecard(false)}</button>
       <button class="review-label" data-action="review">${icon("target")} このゲームの着弾を見る</button>`
       : tutorial ? `<div class="slots">${tiles(play.session.shots, 1)}</div>` : reviewTiles(play.session.shots)}
-    <p>ブル ${stats.bulls}　キル ${stats.killshots}　平均 ${stats.average} 点</p>
+    <p>赤6点×${stats.bulls}　青成功×${stats.killshots}　平均${stats.average}点</p>
     <p class="quote"></p></div>${goals(play.session, true)}`,
       locked && completed
         ? `<button class="playbtn primary" data-test="axe-action" data-action="confirm">${options.lessonContext ? "本番へ" : tutorial ? "戻る" : "結果を確定"}</button>
@@ -424,6 +424,16 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
           : '<button class="playbtn primary" data-action="next">次のゲーム</button>',
       false
     );
+    if (locked && completed) {
+      const confirm = modal.querySelector('[data-action="confirm"]');
+      if (options.lessonContext === "first" && options.nextMode) {
+        // 店の初回レッスンは終了方法にかかわらず選択済みのゲームへ進む。
+        modal.querySelector('[data-action="home"]')?.remove();
+        confirm.textContent = options.nextMode === "practice" ? "3投練習へ" : options.nextMode === "versus" ? "マキ戦へ" : "10投ゲームへ";
+      } else if (options.visitFee) {
+        confirm.textContent = "確定 " + options.visitFee;
+      }
+    }
     if (completed && !reducedMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       modal.querySelector(".rank strong").animate([
         { transform: "scale(1.45) rotate(-10deg)", opacity: 0 },
@@ -433,7 +443,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     }
     if (locked) {
       game.querySelector(".exit").removeAttribute("data-test");
-      if (!modal.querySelector('[data-test="axe-cancel"]')) {
+      if (!options.nextMode && !modal.querySelector('[data-test="axe-cancel"]')) {
         const back = document.createElement("button");
         back.className = "square";
         back.dataset.action = "home";
@@ -551,7 +561,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
           exit(play.session.result());
           break;
         case "quit":
-          if (play.freePractice || (play.phase === "ready" && !play.session.shots.length)) {
+          if (play.freePractice || (!options.nextMode && play.phase === "ready" && !play.session.shots.length)) {
             goHome();
             break;
           }
@@ -583,9 +593,9 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
 
   function askQuit() {
     sheet(
-      "ゲームをやめますか？",
+      options?.nextMode ? "レッスンを終えて本番へ進みますか？" : "ゲームをやめますか？",
       "<p>途中の記録は残りません。</p>",
-      '<button class="playbtn" data-test="axe-quit-confirm" data-action="home">やめる</button><button class="playbtn primary" data-action="close">続ける</button>'
+      '<button class="playbtn" data-test="axe-quit-confirm" data-action="home">' + (options?.nextMode ? "本番へ" : "やめる") + '</button><button class="playbtn primary" data-action="close">続ける</button>'
     );
   }
   function goHome() {

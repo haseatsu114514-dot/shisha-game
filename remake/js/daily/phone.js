@@ -1389,8 +1389,10 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     const bondNote = bondInvitation(m.accept_event, m.sender) ? "絆の深い相手からの誘いは、入る経験が多い。" : "";
     const date = m.lover && /^date_/.test(m.accept_event);
     const anniversary = date && originId(item).startsWith("_lover_anniv_");
+    const firstHint = m.accept_event === "__sumi_baito__" && !forced && m.hint
+      ? `${m.hint}。返事は今日の${deadline}` : m.hint;
     const hint = !forced && date ? `返事は今日の${deadline}。${anniversary ? "今日は記念日。都合が悪ければ別の日にしよう" : "断り続けるとすれ違いに。「別の日にしよう」なら安心"}`
-      : st === "busy" ? null : first ? m.hint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
+      : st === "busy" ? null : first ? firstHint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
     const pick = await ui.choose(
       [
         st === "busy"
@@ -1428,9 +1430,9 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       const t = m.accept_event === "__sumi_baito__" ? "このあと tonari のシフトに入る"
         : m.accept_event === "__mukai_baito__" ? "このあと mukai で店番ゲームを始める"
         : m.temporary_closed ? "臨時休暇の午後に会う約束ができた"
-        : m.after_close ? "仕事を終えたあとに会う約束ができた"
+        : m.after_close ? "夜の行動を予約。仕事を選ばなくても、閉店後に自動で向かう"
         : m.closed_on != null ? "定休日の午後に会う約束ができた"
-        : night ? "今夜の約束ができた" : "このあと向かうことにした";
+        : night ? "今夜の約束ができた" : forced ? "このあと向かうことにした" : "トーク一覧に戻ってスマホを閉じると、自動で出発";
       item.log.push({ note: t });
       await ui.bubble(pick.text, true);
       if (alive() && responseMedia) await drawMessage(ui, responseMedia, false, from);

@@ -949,7 +949,7 @@
         },
         {
           "type": "choice",
-          "prompt": "大会前夜について聞かれている",
+          "prompt": "今夜の練習は、明日の調整に成功すると加点",
           "id": "night_before_category",
           "choices": [
             {
@@ -967,7 +967,7 @@
         "eve_practice_menu": [
           {
             "type": "choice",
-            "prompt": "何を練習するかについて聞かれている",
+            "prompt": "加点には通し練習か、短い練習で★1以上",
             "id": "night_before_choice",
             "choices": [
               {
