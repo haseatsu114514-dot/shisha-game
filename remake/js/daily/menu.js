@@ -99,6 +99,7 @@ function menuDetails(selector, summary, seen, key, contents, initiallyOpen = fal
   summary.addEventListener("click", event => {
     event.preventDefault();
     section.open = !section.open;
+    if (vertical) SE.uiCursor?.();
     sync();
   });
   if (!vertical) section.addEventListener("toggle", () => {
@@ -361,6 +362,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     };
 
     const openGear = async type => {
+      if (vertical) SE.uiDecide?.();
       const listPosition = rememberPosition();
       const list = sheet?.body;
       const host = vertical ? null : el("section.dm-card.dm-loadout-picker");

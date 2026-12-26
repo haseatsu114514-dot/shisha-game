@@ -44,7 +44,7 @@ async function loadPageArt(page, portrait, signal) {
 }
 
 /** Cover prologue or shelf reading. The caller owns the game and the sound. */
-export function playPictureBook(root, { scenario, signal, readOnly = false }) {
+export function playPictureBook(root, { scenario, signal, readOnly = false, audio }) {
   if (!hasPictureBook(scenario) || signal?.aborted) return Promise.resolve(false);
   const pages = scenario.pictureBook.pages, last = pages.length - 1;
   const images = new Map(), loads = new AbortController();
@@ -104,6 +104,7 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
   }
   async function show(index) {
     const pageRevision = ++revision;
+    if (index !== requested) audio?.play("page");
     requested = index;
     ready = false;
     book.focus({ preventScroll: true });

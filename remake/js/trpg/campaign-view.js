@@ -483,7 +483,9 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     abort.signal.addEventListener("abort", audio.destroy, { once: true });
     try {
       audio.setTheme(scenario.presentation.theme);
-      if (await playPictureBook(root, { scenario, signal: abort.signal, readOnly: true })) readBooks.add(scenario.id);
+      audio.play("open");
+      if (await playPictureBook(root, { scenario, audio, signal: abort.signal, readOnly: true })) readBooks.add(scenario.id);
+      if (!abort.signal.aborted) SE.cancel();
     } finally {
       abort.signal.removeEventListener("abort", audio.destroy);
       audio.destroy();
