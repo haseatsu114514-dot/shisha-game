@@ -82,7 +82,7 @@ function facilitySummary(pin) {
     case "gym":
       return !state?.flags?._gym_member ? "入会後すぐ運動。会費の引落なし。\n体力を使って上限を伸ばす。" :
         gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。体力を使って上限を伸ばす。" : "最大体力は上限到達";
-    case "bath": return "体力を回復。刺青OK。";
+    case "bath": return pin.id === "ch2_sento" ? "先に貼り紙をタップ\n体力回復・刺青OK" : "体力を回復。刺青OK。";
     case "aquarium": return "水槽を見て回る。";
     case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";

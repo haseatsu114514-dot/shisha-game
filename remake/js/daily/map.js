@@ -136,7 +136,8 @@ function actionPreview(s) {
   if (!target) return null;
   const visit = nextFreshness(target.key);
   const first = firstVisitExp(target);
-  const label = target.person ? (state.met[target.person] ? "初回" : "初交流") : ["c_station", "ch2_c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
+  const label = target.person ? (state.met[target.person] ? "初回" : "初交流") :
+    s.id === "ch2_c_station" ? "初利用" : ["c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
   return { ...visit, first: first ? `${label}ボーナス` : "" }; // 経験値の数字は出さない（STN04）
 }
 

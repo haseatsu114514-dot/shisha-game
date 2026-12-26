@@ -108,7 +108,7 @@ export async function chooseMorningCity(morningNotices = () => []) {
   const destination = await modal({ title: "行き先をタップで決定", body: [
     ...notices, `所持金${state.money.toLocaleString("ja-JP")}円。駅での移動は時間消費なし。`, fareNotice,
   ].join("<br>"), options: [
-    { label: `地元・${HOME_CITY_NAME}で過ごす`, value: "home", test: "ch2-morning-home" },
+    { label: `${HOME_CITY_NAME}（以後は駅から）`, value: "home", test: "ch2-morning-home" },
     ...canGo ? [{
       label: shortcut ? `前回と同じ街・${CH2_CITY_NAME}へ（片道200円）` : `${CH2_CITY_NAME}へ（片道200円）`,
       value: "widehanga", primary: shortcut, test: shortcut ? "ch2-morning-repeat" : "ch2-morning-city",
