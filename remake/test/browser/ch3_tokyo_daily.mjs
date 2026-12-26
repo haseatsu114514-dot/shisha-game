@@ -700,6 +700,36 @@ await suite("ch3-tokyo-daily", async check => {
     assert.equal(open.nextScene, "mashiro_time_train", "The next day reads the next short scene");
   });
 
+  await check("mashiro-finale-stays-selectable-alongside-lover-time", async page => {
+    await seed(page);
+    await page.evaluate(async () => {
+      const { state, save } = await import("./js/core/state.js");
+      const { CH3_INTRO_SCENES } = await import("./js/chapters/ch3-progress.js");
+      const { MASHIRO_AFFINITY_SCENES } = await import("./js/core/affinity-stages.js");
+      const intro = state.flags._ch3_intro;
+      intro.stage = CH3_INTRO_SCENES.findIndex(scene => scene.id === "ch3_strategy");
+      state.day = intro.startDay + 12; state.slot = 0; state.phase = "daily";
+      Object.assign(state.met, { mashiro: true, mukai_master: true, steve: true, ayatori: true, volk: true });
+      state.lovers = ["mashiro"];
+      state.loverSince.mashiro = intro.startDay + 6;
+      state.loveLevel.mashiro = 1; state.lovePts.mashiro = 9;
+      state.loverEventsSeen = ["lover_mashiro_lv1"];
+      state.flags._ch3_opening_read = state.flags._ch3_registration_read = state.flags._ch3_rules_read = true;
+      for (const id of MASHIRO_AFFINITY_SCENES) state.flags[`_ch3_read_${id}`] = true;
+      save();
+    });
+    await loadSlot(page);
+    await tokyoMap(page, { day: 44, slot: 1 });
+    await go(page, "ch3_tokyo_mukai");
+    await page.locator(dt("tokyo-mukai-0")).waitFor();
+    assert.match(await page.locator(dt("tokyo-mukai-0")).textContent(), /ましろちゃんと過ごす（恋人）/);
+    await page.getByText("ましろちゃんに呼ばれる", { exact: true }).click();
+    await page.locator(dt("tokyo-tetsuko-no")).click();
+    const state = await get(page);
+    assert.equal(state.finales.mashiro.route, "lover");
+    checkBondGift(state, "mashiro");
+  });
+
   // 日常ループの東京の サクッとジム も、地元と同じ体力上限を伸ばす（spot.gym・daily/calendar.js）。
   await check("the-tokyo-choizap-raises-the-stamina-cap", async page => {
     await seed(page, { _vertical_map_tutorial_done: true, _award_tutorial: 4 });

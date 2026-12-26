@@ -39,7 +39,7 @@ assert(MASHIRO_TIME_SCENES.every(id => CH3_STORY_DIALOGUE_FILES[MASHIRO_TIME_FIL
   assert.match(ch5, /MASHIRO_BOND_FILE = "ch3_mashiro";\nconst MASHIRO_BOND_SCENES = Object\.freeze\(\["ch3_mashiro_bond_question", "ch3_mashiro_bond_finale"\]\)/);
   assert.match(ch5, /readDialogues\(MASHIRO_BOND_FILE, MASHIRO_BOND_SCENES\)/);
   assert.match(ch5, /mashiroTimeOpen\(state, \{ milestoneDue: mashiroMilestoneDue\(\) \}\)/);
-  assert.match(ch3, /mashiroTimeOpen\(state, \{ milestoneDue: mashiroMilestoneDue\(\) \}\) \? "lover"/);
+  assert.match(ch3, /loverTime = loverReady && mashiroTimeOpen\(state, \{ milestoneDue: mashiroMilestoneDue\(\) \}\)/);
   assert.match(ch3, /if \(kind !== "lover"\) gainAffinity\("mashiro", 5\)/, "恋人の時間の絆は部品の側だけが足す");
 }
 assert.equal(classifyFlag(MASHIRO_TIME_FLAG), "person");
