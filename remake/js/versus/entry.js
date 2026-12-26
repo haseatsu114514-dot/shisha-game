@@ -47,6 +47,10 @@ function cardFor(rival) {
   if (!cards.has(rival.id)) cards.set(rival.id, { face: faceOf(rival.id) });
   return cards.get(rival.id);
 }
+// 選択札を先に描き、商品描画・対戦のどちらからも重い束を先に読まない。
+function afterPaint() {
+  return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
 // 報酬の箱が届くまでは、対戦札と同じ店の紋を押しておく。画像が来なくても紋と味の名は残る。
 function rewardBox(slot, rival) {
   if (slot.box) return slot.box;
@@ -57,7 +61,8 @@ function rewardBox(slot, rival) {
   // 一時的な失敗は記憶せず、別の店から戻った時だけ再試行する。
   const forget = () => { delete slot.box; };
   // 本番では対戦用の束から描画関数を取り、商品データを二重に読まない。
-  const products = window.SUIEN_BUILD === "dev" ? import("../daily/shop-product-art.js") : import("../bundle/versus.js");
+  const products = window.SUIEN_BUILD === "dev" ? import("../daily/shop-product-art.js")
+    : afterPaint().then(() => import("../bundle/versus.js"));
   products.then(({ flavorPackageArt }) => {
     const pack = flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
     const image = pack.querySelector("img");
@@ -105,7 +110,11 @@ async function warmSelection() {
   await new Promise(requestAnimationFrame);
   requestAnimationFrame(() => {
     title.classList.add("sv-gallery-ready");
-    if (title.isConnected && nextOpponent(progress)) RIVALS.forEach(cardFor);
+    // 二巡目の背景と同時に札のデコードを始めない。先に押せば選択画面がすぐに要求する。
+    setTimeout(() => {
+      title.classList.add("sv-gallery-photos");
+      if (title.isConnected && nextOpponent(progress)) RIVALS.forEach(cardFor);
+    }, 700);
   });
 }
 const sizes = root.querySelector(".sv-size");
@@ -164,7 +173,7 @@ title.onclick = () => {
   progress = timer.atTitle();
   sound("confirm");
   // タイトルで待っている間は対戦を読まない。選択画面と同時に作業台・曲の準備を始める。
-  requestAnimationFrame(() => requestAnimationFrame(() => prepare().catch(() => {})));
+  afterPaint().then(prepare).catch(() => {});
   const previous = cardAtTitle;
   cardAtTitle = null;
   if (previous?.progress === progress) {

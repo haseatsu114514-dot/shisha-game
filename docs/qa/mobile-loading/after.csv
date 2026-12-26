@@ -1,0 +1,63 @@
+screen,label,cache,dom_ms,display_ms,ready_bytes,total_bytes,requests,errors,top5_path_bytes
+title,タイトル,cold,6166,6692,3206267,5511747,213,,"assets/audio/bgm/title.mp3 721,503 / remake/js-0a25d4e/bundle/main.js 379,309 / assets/audio/se/cue/chapter_call.wav 344,274 / remake/img/ui/title_arts/title_art_solo_ageha_purikura.webp 277,083 / remake/fonts/NotoSansJP-Core.woff2 233,753"
+title,タイトル,warm,3677,4075,722504,728535,213,,"assets/audio/bgm/title.mp3 721,503 / remake/cloud-save-config.json 475 / remake/build.json 363 / remake/data/manifest.json 163 / data/characters.json 163"
+ch1,1章・なる初対面,cold,1730,1917,520640,571136,5,,"remake/img/backgrounds/kemurikusa.webp 322,435 / remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_normal.webp 97,840 / remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_smile.webp 92,864 / remake/pwa-icon-512.png 50,496 / remake/img/atelier/lamps/tungsten.webp 7,501"
+ch1,1章・なる初対面,warm,1614,1932,0,0,5,,0 B
+ch2,2章・到着,cold,2549,2735,2446768,2446768,15,,"assets/audio/bgm/bgm_yuzugaya.mp3 1,237,050 / assets/backgrounds/bg_widehanga_map_day.webp 720,209 / assets/backgrounds/bg_widehanga_station_day.webp 379,193 / remake/pwa-icon-512.png 50,496 / data/dialogue/ch2_deliveries.json 14,967"
+ch2,2章・到着,warm,2090,2272,1237539,1237539,15,,"assets/audio/bgm/bgm_yuzugaya.mp3 1,237,050 / data/dialogue/ch2_city.json 163 / data/dialogue/remake_ch2.json 163 / data/dialogue/ch2_deliveries.json 163"
+ch3,3章・準備,cold,3234,3372,475873,526369,40,,"remake/img/backgrounds/bg_ch3_saku_video.webp 175,241 / assets/audio/bgm/tonari.mp3 63,303 / remake/pwa-icon-512.png 50,496 / data/dialogue/ch3_rivals.json 28,933 / data/dialogue/ch3_main.json 25,912"
+ch3,3章・準備,warm,2099,2341,48378,48378,40,,"assets/audio/bgm/tonari.mp3 46,096 / data/story_routes.json 163 / data/dialogue/ch3_prologue.json 163 / data/dialogue/ch3_main.json 163 / data/dialogue/ch3_double_apple.json 163"
+ch4,4章・ドバイ到着,cold,3203,4592,3641547,3641547,62,,"assets/audio/bgm/bgm_dubai.mp3 955,961 / remake/fonts/NotoSansJP-Bold.woff2 738,321 / assets/audio/se/cue/chapter_call.wav 344,274 / remake/img/backgrounds/bg_dubai_airport_day.webp 302,595 / remake/img/cgs/portrait/cg_ch4_dubai_arrival.webp 281,363"
+ch4,4章・ドバイ到着,warm,3230,3358,958732,958732,62,,"assets/audio/bgm/bgm_dubai.mp3 955,961 / data/dialogue/ch4_main.json 163 / data/dialogue/ch4_spots.json 163 / data/dialogue/ch4_arrival_daily.json 163 / data/dialogue/ch4_mashiro_dubai.json 163"
+ch5,5章・商店街,cold,4167,4337,3369858,4137030,51,,"assets/audio/bgm/tonari.mp3 2,330,157 / assets/audio/se/cue/chapter_call.wav 344,274 / remake/img/backgrounds/bg_street_day.webp 246,465 / assets/audio/se/shop_bell.wav 167,908 / assets/audio/se/cue/loading_ready.wav 123,772"
+ch5,5章・商店街,warm,3081,3198,2306502,2306502,50,,"assets/audio/bgm/tonari.mp3 2,305,850 / data/dialogue/ch5_main.json 163 / data/dialogue/ending.json 163 / data/dialogue/relationship_conflicts.json 163 / data/dialogue/ch5_shops.json 163"
+map,地図,cold,2371,3865,2295941,2295941,13,,"remake/img/backgrounds/bg_osu_map_tall_station_rain_day.webp 1,116,926 / remake/fonts/ZenOldMincho-Name-Bold.woff2 654,429 / assets/ui/store_logos/tonari.webp 204,375 / remake/img/backgrounds/bg_tonari_inside_overcast_day.webp 109,395 / assets/ui/map-facilities-kannondo.webp 48,936"
+map,地図,warm,1924,2721,0,0,11,,0 B
+tonari,tonari店内,cold,1293,1875,1663986,2261610,5,,"assets/audio/bgm/tonari.mp3 2,305,850 / remake/img/atelier/tonari-rain.webp 160,487 / remake/img/backgrounds/bg_tonari_inside_overcast_day.webp 109,395 / remake/pwa-icon-512.png 50,496 / remake/img/atelier/lamps/opal.webp 6,693"
+tonari,tonari店内,warm,1297,1569,1294915,1837807,5,,"assets/audio/bgm/tonari.mp3 1,837,807"
+shopGreeting,道具店・来店会話,cold,1842,2748,1242309,1242309,8,,"remake/img/ui/character_intros/graphic/bg_rio.webp 350,511 / remake/fonts/NotoSansJP-Intro.woff2 304,429 / remake/img/atelier/tonari-day.webp 163,271 / remake/img/backgrounds/bg_shop.webp 163,171 / remake/img/ui/character_intros/graphic/rio.webp 138,233"
+shopGreeting,道具店・来店会話,warm,2016,2553,0,0,7,,0 B
+shop,道具店・商品,cold,2526,4295,3945135,3995631,10,,"assets/audio/bgm/kansetsu_shomei_to_black_coffee.bgm 2,899,309 / remake/fonts/NotoSansJP-Bold.woff2 738,321 / remake/img/backgrounds/bg_shop.webp 163,171 / remake/pwa-icon-512.png 50,496 / remake/img/shop/af-master/pineapple.webp 28,058"
+shop,道具店・商品,warm,1752,2391,0,0,10,,0 B
+shopGear,道具店・機材,cold,558,1590,1239418,1239418,25,,"assets/audio/se/cue/chapter_call.wav 344,274 / assets/audio/se/cue/loading_ready.wav 123,772 / assets/audio/se/ui_jingle.wav 82,601 / assets/audio/se/axe_throw/cue_drum.wav 79,673 / assets/audio/se/coin_01.wav 70,853"
+shopGear,道具店・機材,warm,521,822,0,0,25,,0 B
+menu,メニュー・予定,cold,784,1088,303639,303639,7,,"remake/img/ui/neo/band-smoke.webp 107,983 / remake/img/sprites/character_variants/new/hajime/chr_hajime_excited.webp 81,840 / remake/img/atelier/journal.webp 57,866 / assets/audio/se/trpg/page_flip_01.wav 33,283 / assets/audio/se/trpg/page_flip_02.wav 16,769"
+menu,メニュー・予定,warm,470,961,0,0,7,,0 B
+people,絆,cold,272,340,92797,92797,5,,"remake/img/ui/face_icons/new/face_naru.webp 31,734 / remake/img/ui/face_icons/new/face_adam.webp 29,046 / remake/img/ui/face_icons/new/face_tsumugi.webp 11,924 / remake/img/ui/face_icons/new/face_minto.webp 10,290 / remake/img/ui/face_icons/new/face_rio.webp 9,803"
+people,絆,warm,226,312,0,0,5,,0 B
+items,持ち物,cold,323,664,182029,182029,6,,"remake/img/ui/scene_props/shisha_home_pro.webp 65,204 / remake/img/atelier/equipment.webp 41,238 / remake/img/shop/equipment-v2/flat_charcoal.webp 33,460 / remake/img/shop/equipment-v2/lotos_hagal.webp 25,574 / remake/img/ui/making/bowl_empty_silicone.webp 13,988"
+items,持ち物,warm,201,384,0,0,6,,0 B
+status,ステータス,cold,361,417,85319,85319,3,,"remake/img/ui/conversation_cutin/hajime_resolve.webp 70,108 / remake/img/ui/growth_board/hidane_body.webp 11,344 / remake/img/ui/growth_board/icons/skill_K04.webp 3,867"
+status,ステータス,warm,243,312,0,0,3,,0 B
+equipment,装備・ボウル選択,cold,1790,2134,97432,97432,4,,"remake/img/ui/making/bowl_empty_phunnel.webp 30,800 / remake/img/ui/making/bowl_empty_clay.webp 26,388 / remake/img/mouthpieces/bond_minto_a.webp 20,546 / remake/img/shop/equipment-v2/silicone_bowl_seikan.webp 19,698"
+equipment,装備・ボウル選択,warm,1760,2096,0,0,4,,0 B
+lime,LIME,cold,362,517,183840,183840,2,,"assets/ui/lime/naru-baking.png 105,042 / assets/ui/lime/adam-double-apple.png 78,798"
+lime,LIME,warm,211,370,0,0,2,,0 B
+config,設定,cold,237,421,26046,26046,1,,"remake/img/ui/paper/panel.webp 26,046"
+config,設定,warm,156,281,0,0,1,,0 B
+gallery,ギャラリー,cold,406,482,155845,383420,2,,"remake/img/backgrounds/bg_street_night.webp 208,663 / remake/img/backgrounds/bg_cafe_night.webp 174,757"
+gallery,ギャラリー,warm,364,407,0,0,2,,0 B
+practice,作業台・配合,cold,3034,4937,5265161,5265161,34,,"assets/audio/craft/seam.mp3 3,325,633 / remake/fonts/ZenOldMincho-Name-Bold.woff2 654,429 / remake/img/atelier/tonari-rain.webp 160,487 / remake/img/backgrounds/bg_tonari_inside_overcast_day.webp 109,395 / remake/img/ui/neo/band-smoke.webp 107,983"
+practice,作業台・配合,warm,3128,4074,50496,50496,34,,"remake/pwa-icon-512.png 50,496"
+duel,一対一の対戦演出,cold,1639,2067,931051,931051,24,,"assets/ui/store_logos/tonari.webp 204,375 / assets/audio/se/versus/score-duel.mp3 199,493 / remake/img/ui/character_intros/graphic/naru.webp 112,123 / remake/img/ui/character_intros/graphic/hajime.webp 97,276 / remake/pwa-icon-512.png 50,496"
+duel,一対一の対戦演出,warm,905,1370,0,0,24,,0 B
+tournament,大会・4人入場,cold,968,2012,1673650,1673650,12,,"remake/img/ui/character_intros/graphic/master_hookah.webp 603,931 / remake/img/ui/character_intros/graphic/sheikh.webp 434,409 / assets/audio/se/versus/score-4.mp3 194,016 / remake/img/backgrounds/bg_tournament_dubai_dusk.webp 190,249 / assets/ui/store_logos/ch4-longlong.webp 176,411"
+tournament,大会・4人入場,warm,905,1183,0,0,12,,0 B
+vs,水煙VS・タイトル,cold,2817,3390,2000802,2380930,47,,"remake/fonts/NotoSansJP-Core.woff2 233,753 / remake/img/ui/making/smoke_thick.webp 226,513 / remake/img/ui/versus/wall-minto.webp 180,725 / remake/img/ui/character_intros/graphic/ageha.webp 168,277 / remake/img/ui/versus/wall-ageha.webp 157,095"
+vs,水煙VS・タイトル,warm,2194,2557,14985,14985,47,,"assets/audio/se/versus/confirm.mp3 10,193 / assets/audio/se/versus/cursor.mp3 4,429 / remake/build.json 363"
+select,水煙VS・対戦相手選択,cold,6167,6263,2923559,6076573,108,,"assets/audio/bgm/bgm_vs_select.mp3 1,784,507 / remake/js-0a25d4e/bundle/versus.js 1,060,046 / remake/fonts/NotoSansJP-Core.woff2 233,753 / remake/img/ui/making/smoke_thick.webp 226,513 / remake/img/ui/versus/wall-minto.webp 180,725"
+select,水煙VS・対戦相手選択,warm,4934,5290,44467,1828974,108,,"assets/audio/bgm/bgm_vs_select.mp3 1,784,507 / assets/audio/se/versus/lock.mp3 18,773 / assets/audio/se/versus/pick.mp3 10,709 / assets/audio/se/versus/confirm.mp3 10,193 / assets/audio/se/versus/cursor.mp3 4,429"
+axe,AXE・練習,cold,1877,2736,1611133,1611133,19,,"remake/fonts/NotoSansJP-Bold.woff2 738,321 / remake/axe-rush/lane.webp 535,115 / remake/axe-rush/arms.webp 112,463 / remake/img/sprites/character_variants/new/hiyori/chr_hiyori_axe_normal.webp 83,676 / remake/img/sprites/character_variants/new/hajime/chr_hajime_serious.webp 72,598"
+axe,AXE・練習,warm,994,1531,0,0,19,,0 B
+astra,制作試遊・開始,cold,5230,7584,4730913,5820959,107,,"remake/js-0a25d4e/bundle/astra.js 1,093,323 / remake/fonts/NotoSansJP-Bold.woff2 738,321 / remake/fonts/NotoSansJP-Core.woff2 233,753 / remake/img/ui/making/astra-start.webp 215,603 / remake/img/ui/making/bench_base.webp 210,513"
+astra,制作試遊・開始,warm,2873,4179,363,363,107,,remake/build.json 363
+ichidai,一台勝負,cold,2789,6573,5030816,5030816,86,,"assets/audio/bgm/bgm_judging.bgm 1,308,557 / remake/fonts/NotoSansJP-Bold.woff2 738,321 / remake/fonts/ZenOldMincho-Name-Bold.woff2 654,429 / remake/img/ui/title_arts/title_art_minto_01_cafe_welcome.webp 408,445 / remake/img/ui/title_arts/title_art_samechan_05_rainy_splash.webp 387,109"
+ichidai,一台勝負,warm,2134,3193,363,363,86,,remake/build.json 363
+camel,ラクダレース,cold,2480,2587,763813,763813,29,,"remake/camel-astra/cover.webp 248,729 / remake/camel-astra/sunset.webp 138,553 / remake/camel-astra/title.webp 94,750 / remake/camel-astra/suv.webp 86,386 / remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_smile.webp 84,146"
+camel,ラクダレース,warm,1707,1773,0,0,29,,0 B
+sand,砂漠ライド,cold,3181,4548,2209453,3524385,59,,"assets/audio/bgm/bgm_sand_title.mp3 2,133,100 / remake/fonts/NotoSansJP-Bold.woff2 738,321 / remake/img/ui/sandboard_astra/dunes.webp 223,489 / remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_normal.webp 92,552 / remake/img/ui/conversation_cutin/hajime_resolve.webp 70,108"
+sand,砂漠ライド,warm,1640,2054,255339,2133100,59,,"assets/audio/bgm/bgm_sand_title.mp3 2,133,100"
+mix,シーンミックス診断,cold,2317,2713,2085515,2087536,21,,"remake/fonts/NotoSansJP-Bold.woff2 738,321 / remake/fonts/ZenOldMincho-Name-Bold.woff2 654,429 / remake/fonts/NotoSansJP-Core.woff2 233,753 / remake/img/backgrounds/bg_title.webp 226,847 / remake/img/ui/neo/band-smoke.webp 107,983"
+mix,シーンミックス診断,warm,1596,1680,526,526,21,,remake/build.json 363 / data/recipes.json 163
+quiz,フレーバー診断（参考）,cold,1904,2760,2055952,2057973,20,net::ERR_TUNNEL_CONNECTION_FAILED data/shisha-mart/product/20220902_a480e2.jpg / net::ERR_TUNNEL_CONNECTION_FAILED data/shisha-mart/product/20220901_27bf91.jpg / net::ERR_TUNNEL_CONNECTION_FAILED data/shisha-mart/product/20220901_671783.jpg,"remake/fonts/NotoSansJP-Bold.woff2 738,321 / remake/fonts/ZenOldMincho-Name-Bold.woff2 654,429 / remake/fonts/NotoSansJP-Core.woff2 233,753 / remake/img/backgrounds/bg_title.webp 226,847 / remake/img/ui/neo/band-smoke.webp 107,983"
+quiz,フレーバー診断（参考）,warm,1764,1928,363,363,20,net::ERR_TUNNEL_CONNECTION_FAILED data/shisha-mart/product/20220902_a480e2.jpg / net::ERR_TUNNEL_CONNECTION_FAILED data/shisha-mart/product/20220901_27bf91.jpg / net::ERR_TUNNEL_CONNECTION_FAILED data/shisha-mart/product/20220901_671783.jpg,remake/build.json 363

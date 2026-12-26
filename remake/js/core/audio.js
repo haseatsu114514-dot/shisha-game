@@ -2444,6 +2444,20 @@ function prepareContinueBgm(url) {
   return prepared.ready;
 }
 
+// 非表示中に通常URLへ切り替えると load() で曲が止まる。復帰時には同じ再生要求だけを続ける。
+// 待つ間に曲を替えても古い要素や MediaSource を保持しないよう、再生番号だけを渡す。
+function resumeTitleFallback(seq) {
+  if (seq !== bgmPlaySeq || currentKey !== "title" || !currentEl || !audioUnlocked || bgmPaused || rotateHeld) return;
+  if (document.hidden) {
+    document.addEventListener("visibilitychange", resumeTitleFallback.bind(null, seq), { once: true });
+    return;
+  }
+  const audio = currentEl;
+  audio.play().catch(() => {
+    if (seq === bgmPlaySeq && currentEl === audio) pendingBgm = "title";
+  });
+}
+
 // タイトルを先に開く起動では、プレイヤーが本編へ進んだ後の曲まで取らない。
 // 元のMP3の連続した区間をそのまま渡す。最初の192KiBには約95KiBのジャケットも含む。
 // iOS・非対応環境、Rangeを返さないサーバーでは従来のURLを同じ要素で再生する。
@@ -2482,9 +2496,7 @@ function titleStream(audio, url) {
     audio.src = url;
     audio.load();
     if (time > 0) audio.currentTime = time;
-    if (audio === currentEl && !bgmPaused && !rotateHeld && !document.hidden && audioUnlocked) {
-      audio.play().catch(() => { if (audio === currentEl) pendingBgm = "title"; });
-    }
+    if (audio === currentEl) resumeTitleFallback(bgmPlaySeq);
   }
   // sourceopen・取得・追加のいずれかが止まっても先読み全体の期限（8秒）より前に戻す。
   let timer = setTimeout(fallback, 5000);

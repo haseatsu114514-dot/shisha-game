@@ -1,3 +1,47 @@
+# 水煙前線　対策後の初回転送量順
+
+[予算・各ラウンドと合計](STATE.md) ／ [上位5件と再訪の内訳](docs/qa/mobile-loading/after.csv) ／ [公開物の棚卸し](docs/qa/mobile-loading/report.md)。同じパスの受信量は合算。表は採用した対策後の初回 B の降順。
+
+| 画面 | 初回 B | 基準比 B | 最大の転送 | 予算 |
+|---|---:|---:|---|---|
+| 水煙VS・対戦相手選択 | 6,076,573 | -54,112 | `assets/audio/bgm/bgm_vs_select.mp3` 1,784,507 | 保留 |
+| 制作試遊・開始 | 5,820,959 | -1,051,130 | `remake/js-0a25d4e/bundle/astra.js` 1,093,323 | 内 |
+| タイトル | 5,511,747 | -5,591,952 | `assets/audio/bgm/title.mp3` 721,503 | 内 |
+| 作業台・配合 | 5,265,161 | +0 | `assets/audio/craft/seam.mp3` 3,325,633 | 内 |
+| 一台勝負 | 5,030,816 | +430 | `assets/audio/bgm/bgm_judging.bgm` 1,308,557 | 内 |
+| 5章・商店街 | 4,137,030 | -1,435,703 | `assets/audio/bgm/tonari.mp3` 2,330,157 | 内 |
+| 道具店・商品 | 3,995,631 | -1,875,003 | `assets/audio/bgm/kansetsu_shomei_to_black_coffee.bgm` 2,899,309 | 内 |
+| 4章・ドバイ到着 | 3,641,547 | -3,160,019 | `assets/audio/bgm/bgm_dubai.mp3` 955,961 | 内 |
+| 砂漠ライド | 3,524,385 | +447 | `assets/audio/bgm/bgm_sand_title.mp3` 2,133,100 | 内 |
+| 2章・到着 | 2,446,768 | +0 | `assets/audio/bgm/bgm_yuzugaya.mp3` 1,237,050 | 内 |
+| 水煙VS・タイトル | 2,380,930 | -1,748,759 | `remake/fonts/NotoSansJP-Core.woff2` 233,753 | 内 |
+| 地図 | 2,295,941 | -4,061,719 | `remake/img/backgrounds/bg_osu_map_tall_station_rain_day.webp` 1,116,926 | 内 |
+| tonari店内 | 2,261,610 | -1,025,740 | `assets/audio/bgm/tonari.mp3` 2,305,850 | 内 |
+| シーンミックス診断 | 2,087,536 | +0 | `remake/fonts/NotoSansJP-Bold.woff2` 738,321 | 内 |
+| 大会・4人入場 | 1,673,650 | +0 | `remake/img/ui/character_intros/graphic/master_hookah.webp` 603,931 | 内 |
+| AXE・練習 | 1,611,133 | +83,892 | `remake/fonts/NotoSansJP-Bold.woff2` 738,321 | 内 |
+| 道具店・来店会話 | 1,242,309 | +0 | `remake/img/ui/character_intros/graphic/bg_rio.webp` 350,511 | 内 |
+| 道具店・機材 | 1,239,418 | -1,695,342 | `assets/audio/se/cue/chapter_call.wav` 344,274 | 内 |
+| 一対一の対戦演出 | 931,051 | +0 | `assets/ui/store_logos/tonari.webp` 204,375 | 内 |
+| ラクダレース | 763,813 | +18 | `remake/camel-astra/cover.webp` 248,729 | 内 |
+| 1章・なる初対面 | 571,136 | +0 | `remake/img/backgrounds/kemurikusa.webp` 322,435 | 内 |
+| 3章・準備 | 526,369 | -35,293 | `remake/img/backgrounds/bg_ch3_saku_video.webp` 175,241 | 内 |
+| ギャラリー | 383,420 | -1,928,025 | `remake/img/backgrounds/bg_street_night.webp` 208,663 | 内 |
+| メニュー・予定 | 303,639 | +50,052 | `remake/img/ui/neo/band-smoke.webp` 107,983 | 内 |
+| LIME | 183,840 | +0 | `assets/ui/lime/naru-baking.png` 105,042 | 内 |
+| 持ち物 | 182,029 | +0 | `remake/img/ui/scene_props/shisha_home_pro.webp` 65,204 | 内 |
+| 装備・ボウル選択 | 97,432 | +0 | `remake/img/ui/making/bowl_empty_phunnel.webp` 30,800 | 内 |
+| 絆 | 92,797 | +0 | `remake/img/ui/face_icons/new/face_naru.webp` 31,734 | 内 |
+| ステータス | 85,319 | +0 | `remake/img/ui/conversation_cutin/hajime_resolve.webp` 70,108 | 内 |
+| 設定 | 26,046 | +0 | `remake/img/ui/paper/panel.webp` 26,046 | 内 |
+
+### 残る大容量ファイルと判断
+
+- 配信のみの原画・同一物は111件除外。立ち絵・背景など残る同一画像100組には別の場面名で呼ぶ用途がある。ファイル名を動的に組み立てるものは、文字列検索だけで未使用と決めない。
+- 残る上位の曲・現在表示している背景や立ち絵・作業台の図版・遊びに必要なコードは維持。音楽は再生区間やキャッシュの挙動で転送が変動する。タイトル曲は元の録音から必要な区間だけ取得する。
+- **判断待ち**　絵の縮小や再圧縮、音源の差し替えは実施しない。採用物の比較漏れはない。
+- **保留**　フレーバー診断の外部商品写真3件は接続先制限。表示される代替名と取得済みの通信だけを記録した。
+
 # 水煙前線　読み込み改善の優先順位
 
 基準版 `0a25d4e3c4`、予算は [STATE.md](STATE.md) の R0 固定表。公開物と各プレイ時の転送量は別指標として扱う。

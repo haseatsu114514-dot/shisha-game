@@ -214,9 +214,9 @@ export async function boot() {
     } catch (error) { console.error("[beach-trial]", error); showTitle(titleArt); }
   }
   else showTitle(titleArt);
-  // タイトルの描画を先に通し、台本の展開や本編CSSの再計算を次のフレームへ回す。
-  // 先に押された場合も setTitlePreparation が同じ読み込みを待つ。
-  if (titleReady) requestAnimationFrame(() => requestAnimationFrame(() => titleReady()));
+  // 縦タイトルの登場演出中は台本の展開・本編CSSの再計算を避ける。
+  // 行を先に押したときはこのタイマーを待たず、同じ loadRest を直接呼ぶ。
+  if (titleReady) setTimeout(titleReady, 1150);
   // 起動後の動的 import 取得失敗（公開更新で旧版チャンクが消えた場合）への復帰導線（#3463）。
   // 起動中の失敗は index.html の受け皿が担うので、接続は起動が済んでからにする。
   installStaleModuleRecovery({
@@ -230,8 +230,11 @@ export async function boot() {
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。
   delete window.SUIEN_BOOT_FLAVOR;
   delete window.SUIEN_BOOT_READY;
-  $("#boot").classList.add("done");
-  setTimeout(() => $("#boot")?.remove(), 700);
+  const bootScreen = $("#boot");
+  // 解説の下で既に隠れた起動画面にはフェードがない。見えている場合だけ従来通り待つ。
+  bootScreen.classList.add("done");
+  if (bootScreen.classList.contains("is-covered")) bootScreen.remove();
+  else setTimeout(() => bootScreen.remove(), 700);
   if (trial) {
     trial.finished.finally(() => {
       showTitle(titleArt); warmUp();
@@ -243,7 +246,6 @@ export async function boot() {
 function loadBehindTitle(titleReady) {
   let ready = false;
   const load = async () => {
-    await titleReady;
     await loadRest();
     if (ready) return;
     ready = true;
@@ -263,7 +265,7 @@ function loadBehindTitle(titleReady) {
     return false;
   }));
   // 失敗したら行を押した時に読み直す。第1章の先読みは残りのデータに回線を譲る。
-  needNow(load().catch(() => {}));
+  needNow(titleReady.then(load).catch(() => {}));
 }
 
 const SAVED_CHAPTERS = { 2: () => import("./chapters/ch2.js"), 3: () => import("./chapters/ch3.js"), 4: () => import("./chapters/ch4.js"), 5: () => import("./chapters/ch5.js") };
@@ -304,8 +306,10 @@ async function warmUp() {
   }
   // Cinema/tournament data and distant chapter art remain demand-loaded at their
   // existing entrances. No all-chapter download on title or a late-game resume.
+  // 本編ごと起動した場合は、設定や会話に使う字を作業台の素材待ちにしない。
+  // タイトル先行時は、実際に開始した時の絵と台本を先に通す。どちらも回線が空いてから1つずつ読む。
+  if (!owner) void loadRestOfVnFonts(lineQuiet);
   await warmInBackground(jobs, { isCurrent });
-  // 全部入りはプレイ中に限る。未開始のタイトル・設定では小さい方だけで足りる。
   if (owner) await loadRestOfVnFonts(lineQuiet);
 }
 
