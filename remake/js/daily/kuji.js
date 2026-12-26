@@ -601,7 +601,7 @@ function openKujiGuide({ g, box }) {
   const tickets = kujiTicketsPerDraw(box.price ?? g.price);
   const paragraph = (text, cls) => ({ tag: "p", text, cls });
   const lines = [
-    paragraph("ガラガラを1回まわすと玉が1つ出て、色で賞が決まる。残りの玉の数と賞品は上に出ている。くじは1階で、昼も夜も引ける。店ごとに1種類で、ほかの街の Dr.fookah には別のくじがある。"),
+    paragraph("「引く」を押すと自動で回る。タップですぐに回せる。ガラガラを1回まわすと玉が1つ出て、色で賞が決まる。同じ賞の中でも、どの景品かは抽選で決まる。残りの玉の数と賞品は上に出ている。くじは1階で、昼も夜も引ける。店ごとに1種類で、ほかの街の Dr.fookah には別のくじがある。"),
   ];
   if (g.limited) {
     const stands = box.prizes.filter(p => p.rank === "S").map(p => p.name);
@@ -632,7 +632,7 @@ function openKujiGuide({ g, box }) {
   if (skinPrize) {
     lines.push(paragraph(`C賞はフレーバー、炭の小分け、マウスピース・ホース・トングの単品スキン。持っているスキンが当たったら、代わりにフラット炭が${skinPrize.dupeCoal}個もらえる。`));
   }
-  if (box.lastOne?.type === "skin") lines.push(paragraph(`最後の1玉を引くと、ラストワン賞の限定スキンがもらえる。もう持っている時は、代替金${yen2(box.lastOne.sell || 0)}に替わる。`));
+  if (box.lastOne?.type === "skin") lines.push(paragraph(`最後の1玉を引くと、ラストワン賞の限定スキンがもらえる。どのスキンかは引くまで秘密。もう持っている時は、代替金${yen2(box.lastOne.sell || 0)}に替わる。`));
   const firstB = firstBOffer(g);
   if (firstB?.xp) lines.push(paragraph(`この店で初めてB賞を引くと、基本経験値${firstB.xp}がもらえる。補充や周回をまたいでも、各店で一度だけ。`));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。

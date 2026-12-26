@@ -8,7 +8,7 @@ import { layers, toast } from "../core/ui.js";
 import { SE, createKujiAudio } from "../core/audio.js";
 import { RAMUNE } from "../core/ramune.js";
 import { rigStageName } from "../core/home-rig-pick.js";
-import { TOOL_SKINS, RIG_SKINS, rigBackdropName } from "../core/tool-skins.js";
+import { TOOL_SKINS, RIG_SKINS, HANDLE_SKINS, MOUTHPIECES, rigBackdropName } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { vnTest } from "../vn/engine.js";
 import { prizeArt } from "./kuji-prize-art.js";
@@ -90,6 +90,11 @@ function prizeCard(prize, short = false) {
   const rig = !short && !dupe && rigStageName(prize.equipId);
   const rigSkin = RIG_SKINS[prize.rigSkin];
   const photo = photoReward(prize, short);
+  const id = prize.skinId;
+  const tool = short && prize.rank === "LAST" && id && !dupe
+    ? HANDLE_SKINS[id] ? "ハンドル" : MOUTHPIECES[id] ? "マウスピース"
+      : { tongs: "トング", hose: "ホース" }[TOOL_SKINS[id]?.tool]
+    : "";
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
     el("div.kj-art", { "aria-hidden": "true" }, [
@@ -97,7 +102,7 @@ function prizeCard(prize, short = false) {
     ]),
     el("div.kj-body", [
       el("div.kuji-rank", { text: rankWord(prize) }),
-      el("div.kuji-name", nameParts(prizeName(prize), el, short)),
+      el("div.kuji-name", nameParts(tool ? `${tool}・${prizeName(prize)}` : prizeName(prize), el, short)),
       ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
       rig ? el("div.kuji-hidane.kuji-rig-reward", { text: rigSkin ? `${rig} ＋ 台のスキン` : rig }) : null,
       rigSkin && !rigSkin.finish ? el("div.kuji-hidane.kuji-rig-reward", { text: `台の外観「${rigSkin.name}」` }) : null,
