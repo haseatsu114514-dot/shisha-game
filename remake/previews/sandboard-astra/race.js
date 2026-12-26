@@ -61,6 +61,7 @@ function score(g, kind, value, detail) {
   g.score += points;
   if (kind !== "carve") g.maxCombo = Math.max(g.maxCombo, ++g.combo);
   notify(g, kind, { ...detail, points, combo: g.combo });
+  return points;
 }
 
 export function chargeBoost(g, amount) {
@@ -219,19 +220,21 @@ function land(g, remaining = Infinity) {
     g.stats.spinFalls++;
     return fall(g, "spin");
   }
+  let trick = null;
   if (half) {
     const degrees = 180 * half;
     g.lastTrick = { t: g.t, degrees, half, dir: spinDir };
     g.stats.tricks++;
     g.stats.bestTrick = Math.max(degrees, g.stats.bestTrick);
-    score(g, "trick", SPIN.points[Math.min(half, SPIN.points.length - 1)], g.lastTrick);
+    const points = score(g, "trick", SPIN.points[Math.min(half, SPIN.points.length - 1)], g.lastTrick);
+    trick = { ...g.lastTrick, points };
   }
   // パーフェクト基準（残り時間 <= landingWindow かつ 回転誤差 <= BASE_SPIN.tolerance）は据え置き、通常着地・GOOD の許容幅のみ広げる。
   const grade = remaining <= JUMP.landingWindow && spinError <= BASE_SPIN.tolerance ? "perfect"
     : remaining <= JUMP.goodWindow ? "good" : "plain";
   g.stats[grade]++;
   earn(g, BOOST.land + half * BOOST.trickPerHalf + (BOOST[grade] || 0));
-  const detail = { grade, gaugeGained: g.gauge - gauge };
+  const detail = { grade, gaugeGained: g.gauge - gauge, trick };
   if (grade === "plain") {
     g.speed = Math.max(SPEED.min, g.speed * SPEED.plainLanding);
     notify(g, "land", detail);
@@ -366,6 +369,9 @@ function steer(g, dt) {
     g.vx = 0;
   }
 }
+
+// 着順は従来どおり内部時計で決め、演出はリザルトと同じ秒差で揃える。
+export const isCloseFinish = race => race?.gap <= .3;
 
 function finish(g) {
   g.finished = true;
