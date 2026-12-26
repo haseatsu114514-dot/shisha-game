@@ -2,9 +2,6 @@
 #versus .sv-size .sv-free { top: max(1.6cqh, env(safe-area-inset-top)); left: 4cqw; padding: 0 .95em 0 .54em; gap: .4em; }
 .sv-size .sv-free::before { border-color: #ffbbdc; background: #2c103d; }
 .sv-free i { font: italic 900 1.14em/1 "DejaVu Sans",sans-serif; color: #ffe477; text-shadow: -2px 2px #b41c49; }
-@media (height < 630px) and (aspect-ratio > 5/8) {
-  :root[data-vs-size="x"] #versus:has(> :is(.vd-menu,.vd-splash)) { --vt-width: min(100vw, calc(var(--sv-height) * .725)); }
-}
 #versus .vd-menu, #versus .vd-splash {
   --pink: #ff6998;
   --gold: #ffdb5d;
