@@ -593,7 +593,7 @@ export function createMapScene(frame) {
     const visit = pin.growth;
     if (!visit || pin.guide || pin.activity) return null;
     return !visit.count && visit.first && !pin.off && !pin.closed
-      ? el("span.vt-visit-first", { text: visit.first.replace("ボーナス", "で成長↑"), dataset: { test: "vt-visit-first" } }) : null;
+      ? el("span.vt-visit-first", { text: visit.first === "初回ボーナス" ? "今回は成長↑" : visit.first.replace("ボーナス", "で成長↑"), dataset: { test: "vt-visit-first" } }) : null;
   }
 
   function renderCard() {
