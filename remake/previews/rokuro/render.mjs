@@ -116,6 +116,7 @@ export function targetParams(s, fx = {}) {
   p.ridgeAt = fx.ridgeAt;
   p.finger = fx.finger ?? 0;
   p.pinch = s.pull ? Math.min(1, s.speed / 0.3) : 0;
+  p.pressure = s.step === 'center' ? s.pressure : 0;
   if (fx.collapse > 0) { // 崩れた: 一瞬つぶれて横へ広がる
     const c = Math.sin(Math.min(1, fx.collapse) * Math.PI);
     p.h *= 1 - c * 0.4;
@@ -200,6 +201,11 @@ const smooth = x => x * x * (3 - 2 * x);
 
 /** 壁を挟んだ所が薄くなり、押し出された土が指の少し上にたまる。口縁にはかけない。 */
 export function wallShift(p, y) {
+  // 芯出し。両手に押された土は、指腹の少し上へ逃げる。
+  if (p.pressure) {
+    const d = (y / p.h - 0.42) / 0.15;
+    return p.pressure * (0.045 * bell(d - 1.35) - 0.065 * bell(d));
+  }
   if (!p.pinch && !p.ridge) return 0;
   const d = (y - pullWallY(p, p.finger ?? 0)) / 0.085;
   const pinch = (p.pinch || 0) * (0.032 * bell((d - 1.35) / 1.25) - 0.042 * bell(d));
@@ -350,35 +356,43 @@ function drawClay(ctx, v, s, p, fx) {
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = shade; ctx.fillRect(minL - 2, y0, maxR - minL + 4, hh);
     ctx.restore();
   }
-  // 挽き目（回る筋）。手前半分の弧と、回転で横へ流れる艶
-  ctx.lineWidth = Math.max(1, U * 0.018);
-  for (let i = 2; i < N; i += 3) {
-    const q = pts[i], r = (q.r - q.l) / 2, c = (q.l + q.r) / 2;
-    ctx.strokeStyle = `rgba(70,38,24,${0.12 + 0.1 * Math.sin(i * 1.7)})`;
-    ctx.beginPath(); ellipse(ctx, c, q.y, r, r * TILT, 0.1, Math.PI - 0.1); ctx.stroke();
-  }
-  ctx.fillStyle = 'rgba(255,235,215,.16)';
-  for (let k = 0; k < 5; k++) {
-    const a = s.angle + k * 1.26, sx = -Math.sin(a);
-    if (Math.cos(a) < 0) continue; // 手前側だけ
-    for (let i = 3; i < N - 1; i += 8) {
-      const q = pts[i], r = (q.r - q.l) / 2, c = (q.l + q.r) / 2;
-      ctx.beginPath(); ellipse(ctx, c + sx * r * 0.9, q.y + Math.cos(a) * r * TILT * 0.9, U * 0.05, U * 0.012); ctx.fill();
-    }
-  }
-  // 濡れた艶（縦の光）
+  // 窓は左上で動かない。肩と縁では映り込みが曲がり、上を向く所ほど明るくなる。
   const sheen = ctx.createLinearGradient(minL, 0, maxR, 0);
-  sheen.addColorStop(0.18, 'rgba(255,240,225,0)'); sheen.addColorStop(0.3, 'rgba(255,240,225,.22)'); sheen.addColorStop(0.4, 'rgba(255,240,225,0)');
+  sheen.addColorStop(0, '#ffdcba00'); sheen.addColorStop(0.3, '#ffdcba32'); sheen.addColorStop(0.6, '#ffdcba00');
   ctx.fillStyle = sheen;
-  ctx.fillRect(minL, top.y - topR * TILT, maxR - minL, pts[0].y - top.y + topR * TILT + (maxR - minL) / 2 * TILT + 2);
+  ctx.fillRect(minL, top.y - topR * TILT, maxR - minL, pts[0].y - top.y + (maxR - minL) * TILT + 2);
+  // 土に残る指の溝。手前の弧に陰と細い光を重ね、膜の濃淡だけを土と回す。
+  const gleam = ctx.createLinearGradient(minL, 0, maxR, 0);
+  gleam.addColorStop(0, '#ffe4c800'); gleam.addColorStop(0.25, '#ffe4c852');
+  gleam.addColorStop(0.32, '#fff1dc'); gleam.addColorStop(0.41, '#ffe4c83a');
+  gleam.addColorStop(0.68, '#ffe4c800'); gleam.addColorStop(0.9, '#ffdaab61'); gleam.addColorStop(1, '#ffe4c800');
+  ctx.lineCap = 'round';
+  for (let i = 2; i < N; i += 3) {
+    const q = pts[i], r = q.rad * U, c = (q.l + q.r) / 2;
+    const slope = (pts[i - 1].rad - pts[i + 1].rad) * N / (2 * p.h);
+    const lit = clamp01(0.38 + slope);
+    const film = 0.68 + 0.32 * Math.sin(s.angle + i * 1.9);
+    const offset = Math.sin(s.angle - i * 2.1) * 0.55;
+    ctx.globalAlpha = 0.06 + 0.16 * film;
+    ctx.strokeStyle = '#37150b'; ctx.lineWidth = Math.max(1, U * 0.024);
+    ctx.beginPath(); ellipse(ctx, c, q.y + offset, r, r * TILT, 0.1, Math.PI - 0.1); ctx.stroke();
+    ctx.globalAlpha = (0.12 + 0.52 * lit) * film;
+    ctx.strokeStyle = gleam; ctx.lineWidth = U * (0.012 + 0.02 * lit);
+    ctx.beginPath(); ellipse(ctx, c, q.y + offset - 2, r, r * TILT, 0.05, Math.PI - 0.05); ctx.stroke();
+  }
   ctx.restore();
   // 上の面（口）
   ctx.save();
   const rim = ctx.createLinearGradient(topCx - topR, 0, topCx + topR, 0);
-  rim.addColorStop(0, '#8c5638'); rim.addColorStop(0.4, '#d29a72'); rim.addColorStop(1, '#7d4a30');
+  rim.addColorStop(0, '#8c5638'); rim.addColorStop(0.33, '#e4af85'); rim.addColorStop(1, '#7d4a30');
   ctx.fillStyle = rim;
   ctx.beginPath(); ellipse(ctx, topCx, top.y, topR, topR * TILT); ctx.fill();
   if (p.rin > 0.02) {
+    // 口縁の手前の丸み。奥は内側の壁に短い影を落とす。
+    ctx.strokeStyle = '#652e18a6'; ctx.lineWidth = U * 0.045;
+    ctx.beginPath(); ellipse(ctx, topCx, top.y + U * 0.024, topR, topR * TILT, 0.04, Math.PI - 0.04); ctx.stroke();
+    ctx.strokeStyle = gleam; ctx.lineWidth = U * 0.025;
+    ctx.beginPath(); ellipse(ctx, topCx, top.y, topR, topR * TILT, 0.05, Math.PI - 0.05); ctx.stroke();
     const rin = Math.min(p.rin, top.rad - 0.04) * U;
     const hole = ctx.createRadialGradient(topCx, top.y + rin * TILT * 0.3, rin * 0.1, topCx, top.y, rin);
     const deep = clamp01(p.floor / 1.6);
@@ -389,7 +403,9 @@ function drawClay(ctx, v, s, p, fx) {
     // 内側の奥の壁（明るい弧）
     ctx.save();
     ctx.beginPath(); ellipse(ctx, topCx, top.y, rin, rin * TILT); ctx.clip();
-    ctx.fillStyle = 'rgba(214,150,110,.55)';
+    const inside = ctx.createLinearGradient(topCx, top.y - rin * TILT, topCx, top.y + rin * TILT);
+    inside.addColorStop(0, '#391b12'); inside.addColorStop(0.42, '#9e5d40'); inside.addColorStop(1, '#452014');
+    ctx.fillStyle = inside;
     ctx.beginPath(); ellipse(ctx, topCx, top.y + rin * TILT * 0.9, rin * 1.02, rin * TILT * 1.3, Math.PI, Math.PI * 2); ctx.fill();
     if (p.spire > 0) {
       // 手前の縁に隠れる分は、内壁と同じ楕円で切り取る。天面にはまだ穴がない。
@@ -418,6 +434,20 @@ function drawClay(ctx, v, s, p, fx) {
   }
   ctx.restore();
   return { pts, topCx, topR, top };
+}
+
+/** 接触した指のすぐ下に短い影を落とす。陰がないと、指先が濡れた壁から浮いて見える。 */
+export function contactShadow(ctx, at, scale, force) {
+  ctx.save();
+  ctx.translate(at.x, at.y + scale * 0.045);
+  ctx.scale(scale * 0.2, scale * 0.15);
+  const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shade.addColorStop(0, 'rgba(39,16,9,.62)');
+  shade.addColorStop(1, 'rgba(39,16,9,0)');
+  ctx.globalAlpha = force;
+  ctx.fillStyle = shade;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
 }
 
 /** 土に添える手。(x, y) が指先の当たる所、w が手の長さ、h が手の高さ。flip で右手（左右反転） */
@@ -468,6 +498,8 @@ function drawGuides(ctx, v, s, p, clay) {
   if (s.step === 'center') {
     const k = s.pressure, mid = pts[Math.round(pts.length * 0.45)];
     const inset = U * (0.05 + k * 0.12);
+    contactShadow(ctx, { x: mid.l + inset, y: mid.y }, U, k);
+    contactShadow(ctx, { x: mid.r - inset, y: mid.y }, U, k);
     drawHand(ctx, mid.l + inset, mid.y, hw, hh, false, 0.95);
     drawHand(ctx, mid.r - inset, mid.y, hw, hh, true, 0.95);
   }
@@ -530,7 +562,9 @@ function drawGuides(ctx, v, s, p, clay) {
       const aim = s.tier !== 'easy' ? ringAt(s.guide, '#f2c14e', 5, 14) : null;
       const q = ringAt(s.handY, 'rgba(255,255,255,.9)', 3, 0);
       drawPullMark(ctx, q, aim);
-      drawHand(ctx, 2 * topCx - q.x - U * 0.08, q.y, hw, hh, true, 0.95);
+      const touch = { x: 2 * topCx - q.x - U * 0.14, y: q.y };
+      contactShadow(ctx, touch, U, 1);
+      drawHand(ctx, touch.x, touch.y, hw, hh, true, 0.95);
     } else if (s.tier !== 'easy') {
       const pulse = reduceMotion?.matches ? 0.5 : 0.5 + 0.5 * Math.sin(performance.now() / 220);
       ringAt(0, `rgba(242,193,78,${0.5 + pulse * 0.5})`, 4 + pulse * 3, 10 + pulse * 10);
@@ -540,6 +574,10 @@ function drawGuides(ctx, v, s, p, clay) {
     const q = pts[pts.length - 3];
     // 触っている間は指先を土に乗せ、離している間は少し離して薄く
     const spread = s.shapeGrab ? -U * 0.04 : U * 0.12;
+    if (s.shapeGrab) {
+      contactShadow(ctx, { x: q.l - spread, y: q.y }, U, 1);
+      contactShadow(ctx, { x: q.r + spread, y: q.y }, U, 1);
+    }
     drawHand(ctx, q.l - spread, q.y, hw, hh, false, s.shapeGrab ? 0.95 : 0.55);
     drawHand(ctx, q.r + spread, q.y, hw, hh, true, s.shapeGrab ? 0.95 : 0.55);
   }

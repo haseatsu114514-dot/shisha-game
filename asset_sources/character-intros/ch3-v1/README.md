@@ -9,7 +9,7 @@
 | ましろ | [1280×720](mashiro/preview.png) | お茶・湯気・リネン。ましろの正体を先に明かさない |
 | ヴォルク | [1280×720](volk/preview.png) | 精密な目盛り・ノギス・ダークミント。冷たい鋼青 |
 
-[2人の一覧](comparison.png) / [動くプレビュー](index.html) / [ダウンロードして開ける単体HTML](mockup.html)
+[2人の一覧](comparison.png) / [動くプレビュー](index.html) / [ダウンロードして開ける単体HTML（制作時の保存版）](https://github.com/haseatsu114514-dot/shisha-game/raw/9d4eb169840b7fab6576fa4d64959c173e4192cf/asset_sources/character-intros/ch3-v1/mockup.html)
 
 背景・帯・立ち絵・文字が順に現れ、切替・再生・一時停止・連続再生が可能です。背景生成原画・全指示は `backgrounds/`、人物・背景のSHA-256と配置は `characters.json` に保存。Noto Sans JPはOFLライセンスの必要文字サブセットを同梱し、外部通信は不要です。既存の組版CSSとプレビューJSを再利用します。
 

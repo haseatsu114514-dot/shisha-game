@@ -22,7 +22,7 @@ uniform vec3 uEye; uniform float uAngle; uniform float uRingAmp; uniform float u
 uniform float uTop; uniform float uFloor; uniform float uRb; uniform vec2 uShadow; uniform float uShadowR;
 uniform sampler2D uTex; uniform float uHasTex; uniform float uNight; uniform float uRough; uniform sampler2D uNoise;
 uniform sampler2D uClayMaterial; uniform float uHasClayMaterial;
-uniform vec3 uStroke; // 指の高さ、圧、盤が一周する間に指が上がる距離
+uniform vec4 uStroke; // 挽き上げの高さ、圧、一周で指が上がる距離、芯出しの圧
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 // 模様の元（なめらかな乱れ。r・g・b は別々の模様）。先に作った絵を引くだけにして軽くする。絵は上下左右につながる
@@ -50,7 +50,8 @@ void main(){
       n = normalize(n + (up * (bu - b0) * 1.6 + side * (bs - b0) * 0.5) * uRough * 9.0);
     }
     float tex = uHasTex > 0.5 ? dot(texture2D(uTex, vec2(u * 3.0, Y * 0.55)).rgb, vec3(0.3333)) : 0.45;
-    float mott = nz(vec2(u * 3.0, Y * 0.8) + 0.61).b;
+    vec4 earth = nz(vec2(u * 3.0, Y * 0.8) + 0.61);
+    float mott = earth.b;
     float slip = nz(vec2(u * 2.0, Y * 0.5) + 0.23).r;
     if (uHasClayMaterial > 0.5) {
       // Blender で焼いた回転体用の肌。R=色むら、G=どべの膜、B=挽き目の高さ。
@@ -63,19 +64,27 @@ void main(){
       mott = mix(mott, material.r, 0.75);
       slip = mix(slip, material.g, 0.7);
     }
-    albedo = lin(vec3(0.5, 0.31, 0.22)) * (0.82 + 0.9 * (tex - 0.45) + 0.45 * (mott - 0.5));
+    // 角度と高さで土に固定した細かい砂粒。どべの厚い所では粒が埋もれる。
+    float grain = (earth.a - 0.5) * (0.7 - 0.55 * slip);
+    n = normalize(n + up * grain * 0.18);
+    albedo = lin(vec3(0.5, 0.31, 0.22)) * (0.82 + 0.9 * (tex - 0.45) + 0.45 * (mott - 0.5) + grain * 0.42);
     // 泥水（どべ）の膜: 艶がまだらに強い所
-    wet = uWet * (0.65 + 0.7 * slip);
+    wet = uWet * (0.55 + 0.78 * slip + 0.35 * grain);
     albedo *= mix(1.0, 0.86, smoothstep(0.45, 0.8, slip) * uWet);
+    if (uStroke.w > 0.0) {
+      float contact = uStroke.w * (1.0 - smoothstep(0.02, 0.19, abs(Y / uTop - 0.42)));
+      wet += 0.45 * contact;
+      albedo *= 1.0 - 0.18 * contact;
+    }
     // 指を通った直後の濡れた一筋。土の右端から手前へ回る間、指を上げた分だけ低い所を通る。
     if (uStroke.y > 0.0 && kind < 0.5) {
       float turn = fract(vAux.x - 0.018);
       float edge = Y - uStroke.x + turn * uStroke.z;
-      float fresh = uStroke.y * (1.0 - smoothstep(0.0, 0.095, abs(edge))) * (1.0 - turn)
+      float fresh = uStroke.y * (1.0 - smoothstep(0.0, 0.085, abs(edge))) * (1.0 - turn)
         * smoothstep(uFloor - 0.01, uFloor + 0.08, Y) * smoothstep(0.0, 0.025, uTop - Y);
-      wet += 0.45 * fresh;
-      albedo *= 1.0 + 0.19 * fresh;
-      n = normalize(n - up * edge * 2.8 * fresh);
+      wet += 0.65 * fresh;
+      albedo *= 1.0 + (0.38 + 0.35 * slip) * fresh;
+      n = normalize(n - up * edge * 5.6 * fresh);
     }
     if (kind > 0.5) {
       float d = clamp((uTop - y) / max(uTop - uFloor, 0.05), 0.0, 1.0);
@@ -325,7 +334,8 @@ export function noiseData(size = 256) {
     }
     for (let i = 0; i < area; i++) data[i * 4 + ch] = Math.round(out[i] / total * 255);
   }
-  for (let i = 0; i < area; i++) data[i * 4 + 3] = 255;
+  // 未使用だった A を砂粒に使う。光が動いても粒の位置は変わらない。
+  for (let i = 0; i < area; i++) data[i * 4 + 3] = Math.round(rand() * 255);
   return data;
 }
 
@@ -600,7 +610,7 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
       gl.uniform1f(U.uRingAmp, ringAmp);
       gl.uniform1f(U.uRingFreq, 6.5);
       gl.uniform1f(U.uWet, wet);
-      gl.uniform3f(U.uStroke, pullWallY(p, p.finger ?? 0), p.pinch ?? 0, rise * (pullWallY(p, 1) - pullWallY(p, 0)));
+      gl.uniform4f(U.uStroke, pullWallY(p, p.finger ?? 0), p.pinch ?? 0, rise * (pullWallY(p, 1) - pullWallY(p, 0)), p.pressure ?? 0);
       gl.uniform1f(U.uTop, h + state.lift);
       gl.uniform1f(U.uFloor, Math.max(0.12, h - (p.floor || 0)) + state.lift);
       gl.uniform1f(U.uRb, Math.max(0.3, p.Rb));

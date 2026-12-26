@@ -107,6 +107,53 @@ export function burst(c, t, tint) {
   c.restore();
 }
 
+// The spin unwinds into two low fans of sand. The leading edge rises first,
+// then breaks up into grains that fall back past the board.
+export function spinLanding(c, t, dir, double) {
+  const spread = 1 - (1-t)**4;
+  const fade = 1-t*t;
+  c.save();
+  c.translate(0,6 + 54*t*t);
+  c.globalAlpha *= fade;
+  for (const side of [-1,1]) {
+    c.save();
+    const lead = side === dir;
+    c.scale(side*(double ? 1 : .82),lead ? 1 : .78);
+    const width = 35 + 134*spread;
+    const rise = 16 + 75*Math.sin(t*Math.PI);
+    for (let i=0; i<(double ? 3 : 2); i++) {
+      const x = width*(1-i*.14);
+      const y = -rise*(.68-i*.27) + t*t*79;
+      const tail = t*t*x;
+      c.fillStyle = i === 0 ? "#1289ae" : "#ff941c";
+      c.beginPath();
+      c.moveTo(tail, t*t*65);
+      c.quadraticCurveTo(x*.74,16+y*.4,x,y);
+      c.lineTo(x*.82,y*.58+9);
+      c.lineTo(x*.96,y*.62+10);
+      c.quadraticCurveTo(x*.7,y*.42+35,tail,t*t*65);
+      c.fill();
+      c.fillStyle = i === 0 ? "#69ffff" : "#fff9ce";
+      shard(c,x,y,x*.44+tail*.5,y*.4+11,2,7*fade);
+    }
+    for (let i=0; i<12; i++) {
+      const x = 21 + (i*47%99+65)*(spread*.6+t*.6);
+      const y = t*(t*245 - (79+i*39%211)) + (i%3)*5;
+      c.fillStyle = i%3 ? "#fff6c1" : "#ffb422";
+      shard(c,x-13*fade,y+4,x,y,1,3*fade);
+      if (i%4 === 1) {
+        const size = (6+i*.65)*fade;
+        c.fillStyle = "#f78c17";
+        star(c,x,y,size+2*fade);
+        c.fillStyle = "#fffde9";
+        star(c,x,y,size);
+      }
+    }
+    c.restore();
+  }
+  c.restore();
+}
+
 export function speedLines(c, g, sky, h, rush, shock) {
   const strength = Math.min(1,g.speed/105 + (g.inFlow ? .23 : 0) + rush*.58 + shock*.49);
   const focus = sky + (g.airKind === "big" ? h*.19 : 0);

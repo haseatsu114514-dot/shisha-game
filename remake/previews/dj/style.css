@@ -282,7 +282,12 @@ summary::-webkit-details-marker { display:none }
 .mix-mid { flex:1; display:flex; align-items:center; justify-content:center; gap:2cqw; color:var(--gold); white-space:nowrap; font-size:3.4cqw }
 .fader-hint:empty::after { content:"CROSS FADER"; font:700 2.8cqw Arial; letter-spacing:.2em; color:#bbbdc9 }
 .fader-hint.ok { color:var(--ok) }
-.combo { transform-origin:left center; font:bold italic 3.35cqw Arial; color:white }
+.combo { position:relative; transform-origin:left center; font:bold italic 3.35cqw Arial; color:white }
+.combo:not(:empty):not(.broken)::after {
+  content:""; position:absolute; inset:100% 0 auto; height:.65cqw;
+  background:linear-gradient(to right,currentColor var(--run),#ffffff40 var(--run));
+  mask:repeating-linear-gradient(to right,black 0 11%,transparent 11% 12.5%);
+}
 .combo.hot { color:var(--gold) }
 .combo[data-tier="2"] { font-size:3.6cqw }
 .combo[data-tier="3"] { font-size:3.9cqw; text-shadow:0 0 1.2cqw #ed9e48 }
@@ -385,7 +390,7 @@ summary::-webkit-details-marker { display:none }
     radial-gradient(ellipse at 100% 5%,#143e57,transparent 49%),#100b20;
 }
 .result-head { display:flex; align-items:center; justify-content:center; text-align:left; gap:6cqw; font-size:3.6cqw }
-.result-head small { font:700 3.6cqw var(--mono); letter-spacing:.12em; color:var(--menu-lilac) }
+.result-head small { font:700 3.2cqw var(--mono); letter-spacing:.06em; color:var(--menu-lilac) }
 .result-total b { font:900 12cqw/1 Arial; letter-spacing:-.05em; margin-right:1cqw }
 .result-mood { margin-top:1cqw; font-size:max(12px,3.35cqw) }
 .result-breakdown { font-size:max(12px,3.3cqw); color:var(--ok) }
@@ -403,14 +408,14 @@ summary::-webkit-details-marker { display:none }
 }
 #result-medal.wait { opacity:0 }
 .stamp { animation:punch .35s ease-out }
-.result-mixes { margin-top:3cqw; border-block:1px solid #d3bdff44; background:#08071066 }
+.result-mixes { margin-top:2cqw; border-block:1px solid #d3bdff44; background:#08071066 }
 .result-mixes li {
-  display:grid; grid-template-columns:auto 1fr 7cqw; align-items:center; text-align:left;
-  padding:2.2cqw; gap:2.4cqw; font-size:3.1cqw; font-variant-numeric:tabular-nums;
+  display:grid; grid-template-columns:auto minmax(0,1fr) 15cqw; align-items:center; text-align:left;
+  padding:1.7cqw 1cqw; gap:1.4cqw; font-size:3.1cqw; font-variant-numeric:tabular-nums;
 }
 .result-mixes li+li { border-top:1px solid var(--hair) }
 .result-mixes img { width:12.5cqw; border-radius:1cqw }
-.result-mixes strong { font:700 3.7cqw/1.15 Arial; overflow-wrap:anywhere }
+.result-mixes strong { font:700 3.45cqw/1.15 Arial; overflow-wrap:anywhere }
 .result-mixes span { display:block; margin-top:.65cqw }
 .result-parts { color:#c6bedc; white-space:nowrap }
 .result-parts b { color:white }
@@ -512,3 +517,21 @@ summary::-webkit-details-marker { display:none }
   scale:calc(.8 + var(--fx-motion) * .2);
   box-shadow:0 0 2cqw var(--lamp), inset 0 0 2cqw var(--lamp), 0 0 0 1.2cqw #53eaff66, 0 0 0 2.5cqw #53eaff33;
 }
+
+/* Eight bars of the actual fader pass, grouped in fours. */
+.mix-rank { text-align:center; color:var(--gold) }
+.mix-rank small { display:block; font-size:3cqw; line-height:1.12; white-space:nowrap }
+.fader-strip { display:flex; align-items:center; gap:1.5cqw; margin-top:.65cqw; color:var(--ok); font:700 3cqw/1.2 var(--mono) }
+.fader-strip.full { color:var(--gold) }
+.fader-strip div { flex:1; display:flex; align-items:center; gap:1px; height:2.45cqw }
+.fader-strip i { flex:1; height:100%; border-radius:1px; background:currentColor }
+.fader-strip i:nth-child(4n+5) { margin-left:.65cqw }
+.fader-strip .miss { height:42%; background:var(--warn) }
+.fader-strip .idle { height:22%; background:#938ca8 }
+.result-mixes img { box-shadow:0 1cqw 2cqw #0008,0 0 0 1px #ffffff38 }
+#score-result:has(li:nth-child(4)) { padding:1cqw 2cqw }
+.result-card:has(li:nth-child(4)) .result-goal { margin:1cqw 0 }
+.result-card:has(li:nth-child(4)) .result-mixes { margin-top:1cqw }
+.result-card:has(li:nth-child(4)) .result-mixes li { line-height:1.12; padding:.55cqw 1cqw }
+.result-card:has(li:nth-child(4)) .result-mixes strong { font-size:3.35cqw }
+.result-card:has(li:nth-child(4)) .fader-strip { margin-top:.35cqw }

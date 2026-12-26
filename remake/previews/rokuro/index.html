@@ -8,6 +8,7 @@
     <div class="top-line">
       <p class="workshop-name"><b>雲窯</b> <span>東京工房</span></p>
       <div class="top-btns">
+        <button id="shelf-open" type="button" class="round" aria-haspopup="dialog" aria-controls="shelf" hidden>見本棚 <b id="shelf-count"></b></button>
         <button id="help" type="button" class="round guide-button" aria-controls="howto" aria-expanded="false">手びき</button>
         <button id="exit" type="button" class="round" aria-label="ろくろをやめて戻る" hidden>戻る</button>
       </div>
@@ -91,6 +92,23 @@
       </div>
     </div>
   </section>
+  <dialog id="shelf" aria-labelledby="shelf-title" aria-describedby="shelf-note">
+    <div class="guide-header">
+      <h2 id="shelf-title">今日の見本棚</h2>
+      <button id="shelf-close" type="button" class="round" autofocus>閉じる</button>
+    </div>
+    <p id="shelf-note">器を選んで焼き上がりを確認。<br>工房を出るまで、何度でも選び直せます。</p>
+    <ol id="shelf-pieces"></ol>
+    <template id="shelf-entry">
+      <li><button type="button">
+        <span class="shelf-index"></span>
+        <img alt="" loading="lazy">
+        <b class="shelf-shape"></b>
+        <span class="shelf-score"></span>
+        <span class="shelf-quirk"></span>
+      </button></li>
+    </template>
+  </dialog>
   <dialog id="tier-picker" aria-labelledby="tier-heading">
     <div class="guide-header">
       <h2 id="tier-heading">難しさ</h2>
@@ -136,7 +154,7 @@
   </section>
   <!-- 結果の札 -->
   <section id="result" class="card result" aria-label="焼き上がり見本" hidden>
-    <p class="res-title">焼き上がり見本</p>
+    <p class="res-title" id="res-title">焼き上がり見本</p>
     <div class="res-hero">
       <button id="overhead" type="button" aria-pressed="false" aria-controls="res-art">上から</button>
       <button id="zoom" type="button" aria-expanded="false" aria-controls="res-art">拡大</button>

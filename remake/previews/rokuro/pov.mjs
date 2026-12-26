@@ -9,7 +9,7 @@
 //   形: 右手の木のコテを外の壁に当てる／糸切り: 両手で切り糸の持ち手を持ち、土の下を手前へ引き抜く
 //   くぼみと挽き上げの始めに、海綿（スポンジ）を絞って水を足す（土の艶が戻る）
 import { MAX_RPM, OPEN, PULL, wallProgress } from './model.mjs';
-import { ART, PHUNNEL, drawHand, drawPullMark, drawWallSection, pullWallY, radiusAt } from './render.mjs';
+import { ART, PHUNNEL, contactShadow, drawHand, drawPullMark, drawWallSection, pullWallY, radiusAt } from './render.mjs';
 
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -50,7 +50,8 @@ export function surface(s, fx, dt) {
   fx.wet = fx.wet ?? 0.85;
   fx.wet = Math.max(0.5, fx.wet - dt * 0.025);
   let ringAmp = 0;
-  if (s.step === 'open') ringAmp = 0.04;
+  if (s.step === 'center') ringAmp = 0.08 * s.pressure;
+  else if (s.step === 'open') ringAmp = 0.04;
   else if (s.step === 'pull') ringAmp = 0.06 + 0.1 * clamp01(wallProgress(s) / (s.cfg?.pull.count ?? PULL.count));
   else if (s.step === 'shape' || s.step === 'cut' || s.done) {
     // コテが当たったまま土が回ると、挽き目がならされる。
@@ -91,20 +92,6 @@ function ring(ctx, gl, y, r, style, width, glow = 0) {
   ctx.stroke();
   ctx.restore();
   return left;
-}
-
-/** 接触した指のすぐ下に短い影を落とす。陰がないと、指先が濡れた壁から浮いて見える。 */
-function contactShadow(ctx, at, scale, force) {
-  ctx.save();
-  ctx.translate(at.x, at.y + scale * 0.045);
-  ctx.scale(scale * 0.2, scale * 0.15);
-  const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  shade.addColorStop(0, 'rgba(39,16,9,.62)');
-  shade.addColorStop(1, 'rgba(39,16,9,0)');
-  ctx.globalAlpha = force;
-  ctx.fillStyle = shade;
-  ctx.fillRect(-1, -1, 2, 2);
-  ctx.restore();
 }
 
 /**

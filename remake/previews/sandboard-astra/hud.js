@@ -1,7 +1,8 @@
 import { difference } from "./splits.js";
+import { createFinishHud } from "./finish-hud.js";
 import { signal } from "./start-signal.js";
 import { createChatter } from "./chatter.js";
-import { gradeAt, canJumpBig, canRecover, JUMP, toKmh, toMeters, BOOST, EDGE, nextBumpDistance, curveAt, PRACTICE_LESSONS as lesson } from "./race.js";
+import { gradeAt, canJumpBig, canRecover, JUMP, toKmh, isCloseFinish, BOOST, EDGE, nextBumpDistance, curveAt, PRACTICE_LESSONS as lesson } from "./race.js";
 import { clock, number, label } from "./menu.js";
 import { rivalName, scenery } from "./art.js";
 import { icon } from "./icons.js";
@@ -64,11 +65,11 @@ export function createHud(play) {
   const buttons = Object.fromEntries([...play.querySelectorAll("[data-key]")].map(el => [el.dataset.key, el]));
   const tip = nodes.lesson.querySelector("span");
   const coach = nodes.lesson.querySelector("img");
-  const completion = nodes.done, enemy = nodes.other;
+  const finish = createFinishHud(nodes, set);
   const chatter = createChatter();
   const portrait = nodes.voice.querySelector("img"), bubble = nodes.voice.querySelector("span");
   nodes.voice.insertAdjacentHTML("afterbegin",cutIn);
-  let courseName, notice, until, priority, countdown, pickupUntil;
+  let courseName, notice, until, priority, countdown, pickupUntil, prizeUntil;
 
   for (const key of ["left","right"]) buttons[key].innerHTML = icon(key);
   function button(key, type, text) {
@@ -83,6 +84,8 @@ export function createHud(play) {
     set(nodes.count, "");
     chatter.reset(g);
     nodes.voice.hidden = true;
+    prizeUntil = 0;
+    nodes.triumph.hidden = true;
     portrait.removeAttribute("src");
     if (g.rival) {
       portrait.src = scenery + "shout_" + g.rival.who + ".webp";
@@ -93,7 +96,8 @@ export function createHud(play) {
     set(nodes.charge,"");
     play.hidden = false;
     nodes.lesson.hidden = !g.course.practice;
-    enemy.hidden = !g.rival;
+    nodes.other.hidden = !g.rival;
+    finish.reset(portrait.src, g.rival?.who);
     set(nodes.points.previousElementSibling,g.rival ? "SCORE" : "LESSON");
     nodes.points.classList.toggle("training",!g.rival);
     courseName = g.course.practice ? "練習" : (g.tier ? label(g.tier) : "なる戦") + " / " + g.course.name;
@@ -115,18 +119,35 @@ export function createHud(play) {
     const pts = e.points ? " +" + number(e.points) : "";
     if (e.kind === "fall") announce(e.reason === "spin" ? "回転オーバー" : "転倒 −150",e.t,4,.75);
     if (e.kind === "land" && landing[e.grade]) {
-      const spin = g.lastTrick?.t === e.t ? g.lastTrick.degrees + "° " : "";
+      const spin = e.trick ? e.trick.degrees + "° " : "";
       announce(spin + landing[e.grade] + (spin ? "" : pts), e.t,3,1.1);
+      if (e.grade === "perfect" && e.trick?.degrees >= 360) {
+        prizeUntil = e.t + 1.1;
+        nodes.triumph.classList.toggle("double", e.trick.degrees >= 720);
+        set(nodes.degrees, spin);
+        // 回転と着地には別々のコンボ倍率が掛かる。加算済みの点だけを足す。
+        nodes.bonus.hidden = g.course.practice;
+        set(nodes.bonus, "+" + number(e.trick.points + e.points));
+      }
     }
+    if (e.kind === "fall" || e.kind === "jump" || e.kind === "hop") prizeUntil = 0;
     if (feedback[e.kind]) announce(feedback[e.kind] + pts,e.t,e.kind === "recover" ? 5 : 1,.72);
   }
 
-  function render(g, r, message, delta = null) {
+  function render(g, r, message, delta = null, reduced = false) {
     if (message !== countdown) {
       countdown = message;
       nodes.count.innerHTML = signal(message);
+      if (isCloseFinish(g.race)) {
+        const title = document.createElement("b");
+        title.className = "photo";
+        title.textContent = (g.race.won ? "はじめ" : rivalName(g.race.who)) + " WIN!";
+        nodes.count.append(title);
+      }
     }
-    const phrase = !message && r ? chatter.line(g,r) : "";
+    const sprint = finish.update(g,r,reduced);
+    const duel = !nodes.duel.hidden;
+    const phrase = !message && r && !duel ? chatter.line(g,r) : "";
     if (phrase && nodes.voice.hidden) {
       nodes.voice.dataset.mood = chatter.expression;
       set(bubble,phrase);
@@ -143,15 +164,7 @@ export function createHud(play) {
     nodes.pitch.classList.toggle("steep", angle >= 23);
     set(nodes.power, g.inFlow ? g.boostT ? "MAX BOOST" : "加速中" : g.boostT ? "BOOST" : "");
     const progress = g.z / g.course.length;
-    completion.style.transform = "scaleX(" + progress + ")";
-    if (r) {
-      enemy.style.transform = "translateX(" + Math.min(100,r.z/g.course.length*100) + "%)";
-      const lead = g.z - r.z;
-      set(nodes.place, (g.race ? g.race.won : lead >= 0) ? "1st" : "2nd");
-      const distance = Math.round(Math.abs(toMeters(lead)));
-      const suffix = g.rivalFinishT != null ? " ゴール" : distance < 1 ? " 並走" : " " + distance + "m" + (lead > 0 ? "後" : "前");
-      set(nodes.gap, rivalName(g.rival.who) + suffix);
-    } else {
+    if (!r) {
       set(nodes.place, Math.floor(progress*100) + "%");
       set(nodes.gap, "PRACTICE");
       const mood = coachExpression(g);
@@ -162,11 +175,14 @@ export function createHud(play) {
       g.z < lesson.rock ? "左右移動" : g.z < lesson.bump ? "岩よけ" : g.z < lesson.trick ? "ジャンプ" :
       g.z < lesson.boost ? "トリック" : g.z < lesson.recover ? "ブースト" : g.z < 950 ? "復帰" :
       g.z < 1230 ? "カーブ" : "砂流れ");
-    nodes.course.classList.toggle("split", delta !== null);
-    nodes.course.classList.toggle("faster", delta < 0);
-    set(nodes.course, delta === null ? courseName : difference(delta));
+    const split = delta !== null && (!sprint || g.finished);
+    nodes.course.classList.toggle("split", split);
+    nodes.course.classList.toggle("faster", split && delta < 0);
+    if (split) set(nodes.course, difference(delta));
+    else if (sprint && g.finished) set(nodes.course, "FINISH");
+    else if (!sprint) set(nodes.course, courseName);
     set(nodes.time,clock(g.t));
-    set(nodes.chain,r && !phrase && g.combo >= 2 ? g.combo + " COMBO" : "");
+    set(nodes.chain,r && !phrase && !duel && g.combo >= 2 ? g.combo + " COMBO" : "");
     const jump = canJumpBig(g), hop = g.airKind === "hop", big = g.airKind === "big";
     const landingNow = big && g.air <= JUMP.landingWindow;
     const recover = canRecover(g);
@@ -195,11 +211,17 @@ export function createHud(play) {
       else if (until > g.t) call = notice;
       else if (Math.abs(curve) > .47) call = curve < 0 ? "◀ 左カーブ" : "右カーブ ▶";
     }
+    const prize = !message && g.t < prizeUntil && (g.course.practice || call === notice);
+    if (nodes.triumph.hidden === prize) nodes.triumph.hidden = !prize;
+    if (prize) {
+      nodes.triumph.classList.toggle("lower", !!phrase || duel || g.course.practice);
+      call = "";
+    }
     const hit = /PERFECT|GOOD|BOOST|粉砕|復帰/.test(call);
     nodes.call.classList.toggle("hit",hit);
-    nodes.call.classList.toggle("lower",!!phrase);
+    nodes.call.classList.toggle("lower",!!phrase || duel);
     nodes.call.classList.toggle("trick",hit || !!(big && g.rot));
     set(nodes.call,call);
   }
-  return { reset, event, render, buttons };
+  return { reset, event, render, buttons, get firstLead() { return finish.firstLead; } };
 }
