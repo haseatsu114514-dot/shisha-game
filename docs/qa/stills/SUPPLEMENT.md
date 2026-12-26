@@ -397,3 +397,27 @@ SHISHA-9000　第5章　[remake/img/cgs/portrait/cg_ch5_shisha_9000.webp](../../
 画面の左端で、ガラス瓶の中の管が水面から瓶底にかけてほぼ最後まで伸びている。受け皿の有無とは別の箇所。
 
 **部分修正**　瓶の形と水面の反射を残し、管の先を瓶の底から高さの44%ほどの位置まで戻す。先端が水面下に少しだけ浸かるよう、水面の位置を合わせる。
+
+## S150
+
+**小さい縦画面でつむぎの前髪まで見切れる**
+
+浜辺で重ねる手・つむぎ　第4章・海水浴後の恋人分岐　[remake/img/cgs/portrait/cg_ch4_beach_lover_tsumugi.webp](../../../remake/img/cgs/portrait/cg_ch4_beach_lover_tsumugi.webp)　[縦320×568](screens/compact-cg_ch4_beach_lover_tsumugi.webp)
+
+![拡大](crops/S150.webp)
+
+320×568では頭頂がすべて枠外に出て、画面の上端が目のすぐ上に重なる。390×844でも髪の上が切れる。
+
+**部分修正**　手を重ねた位置と白い紙、夕景を残し、この場面だけ縮尺を少し下げて上に余白を戻す。水着を直すS061とは別に表示で調整できる。
+
+## S151
+
+**入浴後の洗濯籠と床が台詞の裏に入る**
+
+湯上がりのドア越し　恋人イベント Lv.5（B）　[remake/img/cgs/portrait/cg_tsumugi_lover_bathpeek.webp](../../../remake/img/cgs/portrait/cg_tsumugi_lover_bathpeek.webp)　[縦320×568](screens/compact-cg_tsumugi_lover_bathpeek.webp)
+
+![拡大](crops/S151.webp)
+
+320×568では籠の縁だけが名前の横に残り、布と床が読めない。390×844では籠が少し出るが、床はやはり隠れる。
+
+**部分修正**　人物とタオルはそのままで、扉、洗濯籠、足元の床が台詞枠の上に入る倍率に調整。染みの色を直すS052とは別に表示だけで対応できる。

@@ -560,6 +560,48 @@
       "detail": "画面の左端で、ガラス瓶の中の管が水面から瓶底にかけてほぼ最後まで伸びている。受け皿の有無とは別の箇所。",
       "method": "部分修正",
       "plan": "瓶の形と水面の反射を残し、管の先を瓶の底から高さの44%ほどの位置まで戻す。先端が水面下に少しだけ浸かるよう、水面の位置を合わせる。"
+    },
+    {
+      "still": "cg_ch4_beach_lover_tsumugi",
+      "screen": "compact-cg_ch4_beach_lover_tsumugi",
+      "source": "screen",
+      "id": "S150",
+      "type": "構図・品質",
+      "box": [
+        113,
+        0,
+        207,
+        98
+      ],
+      "title": "小さい縦画面でつむぎの前髪まで見切れる",
+      "detail": "320×568では頭頂がすべて枠外に出て、画面の上端が目のすぐ上に重なる。390×844でも髪の上が切れる。",
+      "method": "部分修正",
+      "plan": "手を重ねた位置と白い紙、夕景を残し、この場面だけ縮尺を少し下げて上に余白を戻す。水着を直すS061とは別に表示で調整できる。",
+      "dimensions": [
+        320,
+        568
+      ]
+    },
+    {
+      "still": "cg_tsumugi_lover_bathpeek",
+      "screen": "compact-cg_tsumugi_lover_bathpeek",
+      "source": "screen",
+      "id": "S151",
+      "type": "構図・品質",
+      "box": [
+        45,
+        294,
+        144,
+        96
+      ],
+      "title": "入浴後の洗濯籠と床が台詞の裏に入る",
+      "detail": "320×568では籠の縁だけが名前の横に残り、布と床が読めない。390×844では籠が少し出るが、床はやはり隠れる。",
+      "method": "部分修正",
+      "plan": "人物とタオルはそのままで、扉、洗濯籠、足元の床が台詞枠の上に入る倍率に調整。染みの色を直すS052とは別に表示だけで対応できる。",
+      "dimensions": [
+        320,
+        568
+      ]
     }
   ],
   "checks": [
@@ -1110,5 +1152,9 @@
         "remake/img/backgrounds/bg_smoke_lab_duel_day.webp"
       ]
     }
-  ]
+  ],
+  "screens": {
+    "compact-cg_ch4_beach_lover_tsumugi": "b8dfb119dc9398e6530a3b663399fdfdf9a373210356288cc835bf4b261400f7",
+    "compact-cg_tsumugi_lover_bathpeek": "55dfcaa3f3eb268fd52606ea1d07b4219986c08092a2adbe612ddf01319c2284"
+  }
 }

@@ -33,11 +33,14 @@ def catalog():
     # 初回の検品IDと116件の保存値を維持し、追補は独立したIDで末尾に追加する。
     initial = list(items)
     rows = {r["id"]: r for r in data["stills"]}
-    for issue in json.loads((HERE / "supplement.json").read_text(encoding="utf-8"))["issues"]:
+    supplement = json.loads((HERE / "supplement.json").read_text(encoding="utf-8"))
+    extra_screens = supplement.get("screens", {})
+    for issue in supplement["issues"]:
         row = rows[issue["still"]]
         key = issue["screen"]
         media[row["id"]] = ROOT / row["file"], row["sha256"]
-        media["view-" + key] = HERE / "screens" / (key + ".webp"), data["screens"][key]
+        digest = extra_screens.get(key) or data["screens"][key]
+        media["view-" + key] = HERE / "screens" / (key + ".webp"), digest
         items.append(dict(issue, name=row["title"], scene=row["scene"], content=row["content"],
                           file=row["file"], status=row["status"], sha=row["sha256"]))
     if len(items) != len({i["id"] for i in items}):
