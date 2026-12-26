@@ -271,6 +271,15 @@ for (const routeVersion of [1, 3]) {
   assert.equal(assistLevel(secondRetry), 2);
   saveProgress(secondRetry);
   assert.equal(assistLevel(loadProgress()), 2);
+  // 周内3敗で博士戦の合格点も下がる。好みを外した一台や失敗は救済しない。
+  const thirdRetry = completeMatch(secondRetry, FINAL, false, all);
+  saveProgress(thirdRetry);
+  const retryVotes = (progress, mix, feel = "普通") => judge(FINAL, progress, { ...cup(80, mix, feel), relief: 4 });
+  assert.equal(retryVotes(secondRetry, all).rivalVotes, 4);
+  assert.equal(retryVotes(loadProgress(), all).playerVotes, 4);
+  assert.equal(retryVotes(thirdRetry, plain).rivalVotes, 4);
+  assert.equal(retryVotes(thirdRetry, all, "重い").rivalVotes, 4);
+  assert.equal(judge(FINAL, thirdRetry, { ...cup(100, all), failed: "cold" }).rivalVotes, 4);
   assert.equal(assistLevel(lost), 1);
   let assisted = completeMatch(lost, RIVALS[0], true, plain);
   for (let losses = 2; losses <= 6; losses++) {
@@ -313,9 +322,9 @@ for (const routeVersion of [1, 3]) {
   assert.equal(nextOpponent(loadProgress()), null);
 
   // 補助で大目に見る分は票にだけ効き、一台の出来とランクは変えない。
-  const close = judge(FINAL, finals, cup(90, plain)), eased = judge(FINAL, finals, { ...cup(90, plain), relief: 4 });
-  assert.deepEqual([close.score, close.grade, winners(close)[2]], [90, "SS", FINAL.id]);
-  assert.deepEqual([eased.score, eased.grade, winners(eased)[2]], [90, "SS", "hajime"]);
+  const close = judge(FINAL, finals, cup(88, plain)), eased = judge(FINAL, finals, { ...cup(88, plain), relief: 4 });
+  assert.deepEqual([close.score, close.grade, winners(close)[2]], [88, "S", FINAL.id]);
+  assert.deepEqual([eased.score, eased.grade, winners(eased)[2]], [88, "S", "hajime"]);
   // 蒸らしの雑念は、撃破した人数で一段ずつ激しくなる。
   assert.deepEqual([0, 1, 2, 3, 4].map(n => steamStage({ defeated: finals.defeated.slice(0, n) })),
     ["practice", "local", "prefectural", "national", "world"]);
@@ -375,8 +384,12 @@ for (const routeVersion of [1, 3]) {
     const base = target.judges[0].flavor;
     const one = { [base]: 11, [rival.reward]: 1 }, two = { [base]: 10, [rival.reward]: 2 };
     const wished = (score, mix) => winners(judge(target, won, cup(score, mix)))[1];
-    assert.deepEqual([64, 65, 67].map(score => wished(score, two)), [target.id, null, "hajime"]);
-    assert.deepEqual([67, 84, 90].map(score => wished(score, one)), [target.id, target.id, target.id]);
+    assert.deepEqual([60, 61, 63].map(score => wished(score, two)), [target.id, null, "hajime"]);
+    assert.deepEqual([63, 67, 84, 86].map(score => wished(score, one)), [target.id, target.id, target.id, target.id]);
+    // 90点でも1gではBは見送りか相手票。二人の票で勝っても完全勝利にはならない。
+    const partial = judge(target, won, cup(90, one));
+    assert.deepEqual(winners(partial), ["hajime", target.id === "minto" ? target.id : null, "hajime"]);
+    assert.equal(partial.perfect, false);
     // 隣の二人もつられて、3点低い出来から入れてくれる。
     const calm = { ...target, judges: target.judges.map((guest, i) => i === 1 ? { ...guest, flavor: null } : guest) };
     const swayed = needs(target, won, two, "普通"), usual = needs(calm, won, two, "普通");
@@ -388,7 +401,7 @@ for (const routeVersion of [1, 3]) {
     const liked = target.judges[0].feel, reverse = liked === "軽い" ? "重い" : "軽い";
     const felt = feel => needs(target, won, two, feel)[0] - swayed[0];
     assert.deepEqual([felt(liked), felt("普通"), felt(reverse)], [-5, 0, 5]);
-    // 見送りが混じった勝ちは、完全勝利にしない。
+    // Aに吸い感を合わせると、出来65点ではBの好物を入れてもBの票は取れない。
     const split = judge(target, won, cup(65, two, liked));
     assert.deepEqual([winners(split)[1], split.perfect], [target.id, false]);
     for (const failed of ["burnt", "cold", "leaf"]) {
@@ -405,6 +418,13 @@ for (const routeVersion of [1, 3]) {
     if (remaining.length) {
       assert(remaining.includes(nextOpponent(resumed)));
       for (const rival of remaining) {
+        // A・Cの好物と吸い感をそろえた一台が、全順路で同じ出来から過半数を取れる。
+        const [a, , c] = rival.judges;
+        const mix = a.flavor === c.flavor ? { [a.flavor]: 12 } : { [a.flavor]: 6, [c.flavor]: 6 };
+        const threshold = [62, 70, 76, 78][resumed.defeated.length];
+        const votesAt = score => winners(judge(rival, resumed, cup(score, mix, a.feel)));
+        assert.deepEqual(votesAt(threshold - 1), [null, rival.id, null]);
+        assert.deepEqual(votesAt(threshold), ["hajime", rival.id, "hajime"]);
         const won = completeMatch(resumed, rival, true, plain);
         assert(won.flavors.includes(rival.reward));
         play(won, remaining.filter(r => r !== rival));
@@ -418,8 +438,11 @@ for (const routeVersion of [1, 3]) {
     assert.deepEqual(winners(judge(FINAL, resumed, cup(90, { vanilla: 6, white_gummy_bear: 6 }))), ["hajime", "hajime", FINAL.id, FINAL.id]);
     assert.deepEqual(winners(judge(FINAL, resumed, cup(90, { mint: 6, double_apple: 6 }))), [FINAL.id, FINAL.id, "hajime", "hajime"]);
     // 吸い感は四人とも「普通」が好み。外すと、同じ出来では一票も入らない。
-    for (const feel of ["軽い", "重い"]) assert.equal(judge(FINAL, resumed, cup(90, all, feel)).rivalVotes, 4);
-    assert.deepEqual([86, 87, 89].map(score => winners(judge(FINAL, resumed, cup(score, all)))[0]), [FINAL.id, null, "hajime"]);
+    for (const feel of ["軽い", "重い"]) {
+      assert.equal(judge(FINAL, resumed, cup(88, all, feel)).rivalVotes, 4);
+      assert.deepEqual(winners(judge(FINAL, resumed, cup(90, all, feel))), [null, null, null, null]);
+    }
+    assert.deepEqual([84, 85, 87].map(score => winners(judge(FINAL, resumed, cup(score, all)))[0]), [FINAL.id, null, "hajime"]);
     assert.equal(judge(FINAL, resumed, cup(80, plain)).rivalVotes, 4);
     assert.equal(judge(FINAL, resumed, cup(97, all, "重い")).playerVotes, 4);
     assert.equal(judge(FINAL, resumed, cup(92.6, all)).grade, "SS");
