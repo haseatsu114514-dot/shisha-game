@@ -1,7 +1,7 @@
 import { el } from "../core/util.js";
 import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { openPractice } from "./practice.js";
-import { TrpgSession, BOOKMARK_ACTIONS, HEAT, heatTier, DICE, STATS, PLAYER_SEAT, approachesOf, approachBase, buildPc, randomPc, grownStats, phasesOf, checkKindsOf, rewardKindOf, nearMissOf, tacticStakeOf } from "./session.js";
+import { TrpgSession, BOOKMARK_ACTIONS, HEAT, heatTier, DICE, STATS, PLAYER_SEAT, approachesOf, approachBase, buildPc, randomPc, grownStats, phasesOf, checkKindsOf, rewardKindOf, nearMissOf, tacticStakeOf, interludeHistory } from "./session.js";
 import { displayName, gmCostumeRole, GMPC_TITLE, isTrpgReading, npcIdFor, npcPortraitUrl, portraitBoxStyle, portraitUrl,
   portraitAx, portraitHeadTop, sceneUrl, trpgLineKind, trpgRoleName } from "./presentation.js";
 import { incarnationPortrait } from "./incarnation-portrait.js";
@@ -44,7 +44,8 @@ const ICONS = {
 /** Mounts one isolated session; finished resolves only after the player leaves the table. */
 export function mountTrpg(host, { scenario, characters, manifest, tableTalk = null, tutorialLines = null, tutorial = false, practice = null, onTutorialDone = () => {},
   seed, profileId = null, pc = null, companions = {}, closeLabel = "卓を片付ける", audio: providedAudio = null, sampleCache, images: sharedImages = null, allowReplay = true, onComplete = () => {},
-  warmStart = false, resume = null, onBookmark = null, costumeFrames = null, growth = 0, experience = 0 }) {
+  warmStart = false, resume = null, onBookmark = null, costumeFrames = null, growth = 0, experience = 0, interludesSeen = [] }) {
+  const memories = interludeHistory(scenario, interludesSeen);
   // しおり（TMX13）: the table is the seed plus the order of what was pressed. Every action is recorded, the caller keeps
   // the list at each resting point, and a later visit replays it to land on the same scene (dice included).
   let pressed = [];
@@ -526,6 +527,12 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   function showFrame() {
     const frame = frames[cursor];
     if (!frame) { finishTalk(); return; }
+    if (frame.interludeTitle) {
+      clueFx?.cancel();
+      audio.play("page");
+      sceneFx = playSceneCard(root, { kicker: "幕 間", title: frame.interludeTitle, tone: "interlude" });
+      stageFx(sceneFx);
+    }
     const person = cast[frame.speaker], kind = trpgLineKind(frame, gm);
     // はじめて物語の中へ入る瞬間に、みんなが役の姿になる（TRF08）。送りの1押しめは、この演出を閉じるだけ。
     if (kind !== "table" && !incarnated && session.snapshot().phase !== "cover") {
@@ -640,6 +647,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   }
   function advanceDialogue() {
     if (!busy || overlay || disposed) return;
+    if (frames[cursor]?.interludeTitle) sceneFx?.cancel();
     // 転生の演出の最中の1押しは、演出を閉じるだけ（下で出ている最初の一行を読み飛ばさない）。
     if (staging?.playing) { staging.cancel(); return; }
     cursor++;
@@ -647,6 +655,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   }
   function skipTalk() {
     if (!busy || overlay || disposed) return;
+    if (frames[cursor]?.interludeTitle) sceneFx?.cancel();
     staging?.cancel();
     for (cursor++; cursor < frames.length; cursor++) {
       const frame = frames[cursor];
@@ -769,10 +778,14 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
             ...(spot.x < 12 ? { labelAlign: "start" } : spot.x > 88 ? { labelAlign: "end" } : {}) },
           onclick: () => {
             if (busy || overlay) return;
-            const clue = session.inspect(spot.id), from = clue.fresh ? root.querySelector('[data-test="trpg-spot-' + spot.id + '"]')?.getBoundingClientRect?.() : null;
+            const interlude = session.interludeFor(spot.id, memories);
+            const clue = interlude ? session.inspect(spot.id, interlude.id) : session.inspect(spot.id);
+            const from = clue.fresh ? root.querySelector('[data-test="trpg-spot-' + spot.id + '"]')?.getBoundingClientRect?.() : null;
             audio.play(clue.fresh ? "clue" : "tap");
             if (clue.fresh) { clueFx?.cancel(); clueFx = playClueCard(root, { kicker: "手がかり " + session.snapshot().clues.length, title: clue.evidence.title }); stageFx(clueFx); }
-            talk(clue.evidence.lines, () => { renderBody(); idle(presentation.exploreIdle); if (from) flySlip(spot.id, from); }, "trpg-spot-" + spot.id);
+            const lines = sequence(clue.evidence.lines);
+            if (interlude) lines.push(...scripts[interlude.intro].map((line, i) => i ? line : { ...line, interludeTitle: interlude.title }));
+            talk(lines, () => { renderBody(); idle(presentation.exploreIdle); if (from) flySlip(spot.id, from); }, "trpg-spot-" + spot.id);
           },
         }, [el("i", { text: checked ? "✓" : String(i + 1) }), el("span.trpg-stage-hotspot-label", {
           text: spot.short + (!checked && !locked && session.rules.inspectionPressure ? " · " + RISK + "＋" + session.rules.inspectionPressure : ""),
@@ -826,6 +839,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     keepMark();
     content.hidden = state.phase === "cover";
     root.querySelector(".trpg-cover")?.remove();
+    root.querySelector(".trpg-interlude-open")?.remove();
     if (state.phase === "cover") { cover(); return; }
     // 選択肢の絵（1枚0.3〜0.5MB）が要るのは最初の判定のあと。聞き込みと調査の間に読んでおく。
     if (atlas && state.phase !== "listen") images.warm([new URL(atlas.src, import.meta.url).href]);
@@ -852,6 +866,17 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       idle(presentation.listenIdle);
     } else if (state.phase === "explore") {
       cue.append(investigation());
+      if (!busy && state.interlude) {
+        const story = scenario.interludes.find(s => s.id === state.interlude.id);
+        const done = !!state.interlude.choice;
+        const label = done ? "幕間を読む" : "幕間に参加";
+        const action = button(label, "trpg-interlude", () => openInterlude(story), {
+          class: "trpg-interlude-open" + (done ? " answered" : ""),
+          "aria-label": label + "。「" + story.title + "」",
+        });
+        action.prepend(el("i", { "aria-hidden": "true", text: done ? "✓" : "!" }));
+        root.querySelector(".trpg-header").append(action);
+      }
       const companions = el("div.trpg-stage-companions", Object.keys(scenario.consult).map(id => {
         const review = reviewFor(scenario.consult[id], state);
         const gain = !state.consulted.includes(id) && state.heat < HEAT.max;
@@ -935,6 +960,50 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     if (busy || overlay) return;
     const script = session.consult(id);
     talk(reviewFor(script, session.snapshot()) || script, () => { renderBody(); idle(presentation.exploreIdle); }, "trpg-consult-" + id);
+  }
+  /** 台詞を飛ばしても幕間を読み直せる。返事を決めるまで調査に戻ってよい。 */
+  function openInterlude(story) {
+    if (overlay || busy) return;
+    const state = session.snapshot(), picked = story.options.find(o => o.id === state.interlude.choice);
+    const history = interludeHistory(scenario, memories, state.interlude);
+    const seen = history.find(entry => entry.id === story.id).choices;
+    const count = history.reduce((n, entry) => n + entry.choices.length, 0);
+    const total = scenario.interludes.reduce((n, scene) => n + scene.options.length, 0);
+    const dialogue = id => scripts[id].map(frame => {
+      const who = frame.speaker;
+      const speaker = who === gm ? "GM" : isPuppet(frame) ? "コロちゃん" : name(who);
+      return el("div.trpg-interlude-line", { class: who === gm ? "narrator" : "" }, [
+        el("span.trpg-interlude-face", { "aria-hidden": "true" }, pcFace(seatOf(who), who)),
+        el("p", [el("strong", { text: speaker }), pcText(frame.text)]),
+      ]);
+    });
+    const body = [
+      el("div.trpg-interlude-count", { text: "この本で選んだ行動　" + count + " / " + total }),
+      ...dialogue(story.intro),
+    ];
+    if (picked) {
+      body.push(el("p.trpg-interlude-pick", { text: "あなたの行動　" + picked.label }), ...dialogue(picked.dialogue));
+    } else {
+      body.push(el("p.trpg-interlude-prompt", { text: "どうする？" + (state.heat < HEAT.max ? "　参加で盛り上がり＋1" : "") }));
+    }
+    let pop;
+    const choose = option => {
+      if (!pop || busy || !pop.box.isConnected) return;
+      const result = session.respond(option.id);
+      pop.close();
+      talk(result, () => { renderBody(); idle(presentation.exploreIdle); }, "trpg-interlude");
+    };
+    const actions = picked ? [] : story.options.map((option, i) => {
+      const read = seen.includes(option.id);
+      const row = button("", "trpg-interlude-" + option.id, () => choose(option), {
+        class: "trpg-interlude-option" + (read ? " read" : ""),
+      });
+      row.append(el("b", { text: String.fromCharCode(65 + i) }), el("span", { text: option.label }),
+        el("small", { text: read ? "既読" : "未読" }));
+      return row;
+    });
+    actions.push(button("調査に戻る", "trpg-interlude-close", () => pop.close()));
+    pop = modal(story.title, body, actions, { skin: "trpg-interlude-stage" });
   }
   function cover() {
     root.append(el("div.trpg-cover.trpg-cinematic-cover", [

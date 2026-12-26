@@ -879,6 +879,176 @@
       ]
     },
     {
+      "dialogue_id": "trpg_apple_thief_sleeve_intro",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "手品師が林檎を消した。拍手の中、隣の紳士の袖がぽこんと膨らむ"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "やだ、そこに隠すの？ あの方、両手にお皿を持ってるわよ",
+          "variants": {
+            "regulara": {
+              "text": "あの紳士、両手に皿を持ってますよ。どうやって取るんだろう",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……あの、反対の袖も……丸くなってきました",
+          "variants": {
+            "regularb": {
+              "text": "あれ、もう片方の袖にも何か入ってますね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_apple_thief_sleeve_plates",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "両手が空いた紳士は、左右の袖から林檎を一つずつ出した。手品師が一番驚いている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "……手品師さん、指で、一個って……ずっと、やってます",
+          "variants": {
+            "regularb": {
+              "text": "手品師さん、消したのは一つだって言ってますよ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_apple_thief_sleeve_wink",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "紳士が片目をつぶり返す。ぽこん。今度は、君の袖だ"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "まあ。私、今の手品、この席から見るのが一番好きだわ",
+          "variants": {
+            "regulara": {
+              "text": "こっちに回ってきた！ 次は誰に送る？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_apple_thief_cape_intro",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ナプキンをマントにした子供が君の前に立つ。『今宵、あなたの……』で言葉に詰まった"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "あら、小さな怪盗さん。何を盗もうか、迷ってるのかしら",
+          "variants": {
+            "regulara": {
+              "text": "おっと。小さな怪盗さんが、獲物を探してますね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……手、出してます。何か、乗せてあげますか……？",
+          "variants": {
+            "regularb": {
+              "text": "こっちに手を差し出してますね。何か渡してみます？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_apple_thief_cape_tart",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『その半分をいただく！』二つに割ったタルトの、大きいほうが君の手に戻ってきた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "……いいんですか。いちご、こっちに、のってますよ",
+          "variants": {
+            "regularb": {
+              "text": "いちごがのってるほうを、くれたんですね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_apple_thief_cape_hand",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『その手をいただく！』ナプキンのマントがひるがえり、君の最初のダンスが始まった"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "私も盗まれたいわ。次の曲、まだ空いてるかしら？",
+          "variants": {
+            "regulara": {
+              "text": "次の曲はこっちも誘ってくれないかな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_apple_thief_consult_hiyori",
       "metadata": {
         "suggests": [
@@ -3537,6 +3707,42 @@
       ]
     }
   },
+  "interludes": [
+    {
+      "id": "sleeve",
+      "title": "消えた林檎",
+      "intro": "trpg_apple_thief_sleeve_intro",
+      "options": [
+        {
+          "id": "plates",
+          "label": "お皿を預かる",
+          "dialogue": "trpg_apple_thief_sleeve_plates"
+        },
+        {
+          "id": "wink",
+          "label": "片目をつぶってみせる",
+          "dialogue": "trpg_apple_thief_sleeve_wink"
+        }
+      ]
+    },
+    {
+      "id": "cape",
+      "title": "小さな怪盗",
+      "intro": "trpg_apple_thief_cape_intro",
+      "options": [
+        {
+          "id": "tart",
+          "label": "タルトを差し出す",
+          "dialogue": "trpg_apple_thief_cape_tart"
+        },
+        {
+          "id": "hand",
+          "label": "そっと手を差し出す",
+          "dialogue": "trpg_apple_thief_cape_hand"
+        }
+      ]
+    }
+  ],
   "consult": {
     "hiyori": "trpg_apple_thief_consult_hiyori",
     "tsumugi": "trpg_apple_thief_consult_tsumugi"

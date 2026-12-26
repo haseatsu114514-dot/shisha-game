@@ -891,6 +891,196 @@
       ]
     },
     {
+      "dialogue_id": "trpg_shark_bill_intro",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "誰も触れていないレジから、じりじりと伝票が出てくる。『窓際、一名様』"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "ちょっと待って！ 窓の内側にお客さんはいないわよね？",
+          "variants": {
+            "adam": {
+              "text": "窓の外まで客席とは、ずいぶん広い店だな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "窓の席は空いてますよね？ まさか、外ですか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……外の、あれですか。……数え方、一名、でいいんですか？",
+          "variants": {
+            "regularb": {
+              "text": "窓の外のお客さんって、一名で数えていいんでしょうか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_bill_count",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "レジが激しく震えた。『お客様に失礼です』と、赤い字で三十行分の注意が印刷された"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "ごめんなさい！ いいから紙を止めて！",
+          "variants": {
+            "adam": {
+              "text": "接客指導が手厚いな。三行目で十分伝わったぞ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "すみません！ もう紙がなくなりますって！",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_bill_order",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『おしぼり、三百本』。伝票のいちばん下に、小さく『歯一本につき一本』とある"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "……歯、拭くんですか、……誰が？",
+          "variants": {
+            "regularb": {
+              "text": "それ、一本ずつ誰が渡すんですか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_trailer_intro",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "店のモニターに『特報』の二文字。映っているのは、たった今こちらを見上げた三人だ"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……映画の予告？ いや、待って。私、今どんな顔してた？",
+          "variants": {
+            "adam": {
+              "text": "ついに来たな、俺たちの見せ場だ。顔を上げろ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "予告編ですか？ いま映ってるの、私たちですよね？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……あの、カメラ、まだ回ってます、……今も",
+          "variants": {
+            "regularb": {
+              "text": "あ、まだ撮ってますね。今なら何かできますよ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_trailer_wave",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "三人の後ろで、窓の向こうのひれもひらりと上がった。画面に『友情出演』の四文字"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "いつの間に仲良くなったの！？",
+          "variants": {
+            "adam": {
+              "text": "俺たちより大きく映ってるじゃないか！",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "いつからお友達だったんですか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_trailer_line",
+      "lines": [
+        {
+          "speaker": "samechan",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『必ず、全員で……』。声に力がこもったところで、画面は『続きは劇場で』に切り替わった"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……最後まで、言わせてもらえないんですね",
+          "variants": {
+            "regularb": {
+              "text": "いちばんいいところで切りますね、これ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_shark_consult_hiyori",
       "metadata": {
         "suggests": [
@@ -3740,6 +3930,42 @@
       ]
     }
   },
+  "interludes": [
+    {
+      "id": "bill",
+      "title": "窓際のお客様",
+      "intro": "trpg_shark_bill_intro",
+      "options": [
+        {
+          "id": "count",
+          "label": "一匹と打ち直す",
+          "dialogue": "trpg_shark_bill_count"
+        },
+        {
+          "id": "order",
+          "label": "注文を読み上げる",
+          "dialogue": "trpg_shark_bill_order"
+        }
+      ]
+    },
+    {
+      "id": "trailer",
+      "title": "勝手に予告編",
+      "intro": "trpg_shark_trailer_intro",
+      "options": [
+        {
+          "id": "wave",
+          "label": "カメラに手を振る",
+          "dialogue": "trpg_shark_trailer_wave"
+        },
+        {
+          "id": "line",
+          "label": "決め台詞を言う",
+          "dialogue": "trpg_shark_trailer_line"
+        }
+      ]
+    }
+  ],
   "consult": {
     "hiyori": "trpg_shark_consult_hiyori",
     "tsumugi": "trpg_shark_consult_tsumugi"

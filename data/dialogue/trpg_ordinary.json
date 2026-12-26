@@ -293,6 +293,42 @@
       "y": 68
     }
   ],
+  "interludes": [
+    {
+      "id": "steam",
+      "title": "湯気の口ひげ",
+      "intro": "trpg_ordinary_steam_intro",
+      "options": [
+        {
+          "id": "mirror",
+          "label": "手鏡を差し出す",
+          "dialogue": "trpg_ordinary_steam_mirror"
+        },
+        {
+          "id": "bow",
+          "label": "うやうやしく頭を下げる",
+          "dialogue": "trpg_ordinary_steam_bow"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "title": "帰りたくない時計",
+      "intro": "trpg_ordinary_clock_intro",
+      "options": [
+        {
+          "id": "listen",
+          "label": "時計に耳を寄せる",
+          "dialogue": "trpg_ordinary_clock_listen"
+        },
+        {
+          "id": "sway",
+          "label": "針と一緒に揺れる",
+          "dialogue": "trpg_ordinary_clock_sway"
+        }
+      ]
+    }
+  ],
   "consult": {
     "adam": "trpg_ordinary_consult_adam",
     "tsumugi": "trpg_ordinary_consult_tsumugi"
@@ -1100,6 +1136,176 @@
           "role": "旅人オル",
           "text": "おっと。大丈夫、足は挟んでないよ",
           "face": "normal"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_steam_intro",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "熱い紅茶をすすった客の鼻の下で、湯気がくるりと巻いた。見事な白い口ひげだ"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "いいな。俺にも、あれと同じものを一杯",
+          "variants": {
+            "regulara": {
+              "text": "あの口ひげ、ちょっとつけてみたいな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……あ、待ってください。右だけ、まだ伸びてます",
+          "variants": {
+            "regularb": {
+              "text": "左右で長さが違いますね。まだ伸びるんでしょうか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_steam_mirror",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "客は鏡をのぞきこんで、くしゅん。ひげは鏡に移った。今なら誰でもひげの紳士だ"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "では、その鏡をこちらへ。今すぐだ",
+          "variants": {
+            "regulara": {
+              "text": "次、鏡を借りてもいいかな？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_steam_bow",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "客も深々と頭を下げた。ふわりと浮いた口ひげが、今度は立派な白い眉になる"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "……さっきより、二十歳くらい……あの、貫禄が……",
+          "variants": {
+            "regularb": {
+              "text": "急に何でも相談できそうな顔になりましたね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_clock_intro",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "閉店まであと一分。壁の時計の長針が、ひと目盛り進んでは、そっと元の場所に戻っている"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "あの時計、よほどこの店が気に入ったと見える",
+          "variants": {
+            "regulara": {
+              "text": "あの時計も、もう少し店にいたいのかな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……私も、帰りたくないとき、あんな歩き方になります",
+          "variants": {
+            "regularb": {
+              "text": "行ったり来たり。帰り際のお客さんみたいですね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_clock_listen",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "カチ、コチ、ぐう。時計の小窓をのぞくと、鳩が枕を抱いて眠っていた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "……起こさなくて、いいです。私が、鳴きます",
+          "variants": {
+            "regularb": {
+              "text": "これは、代わりに誰かが鳴くしかないですね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_clock_sway",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "右へ、左へ。店中の客が揺れ始めた。長針だけがぴたりと止まって、みんなを見ている"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "なるほど。今夜の振り子は俺たちか",
+          "variants": {
+            "regulara": {
+              "text": "こっちが時計の役になっちゃったよ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ]
     },

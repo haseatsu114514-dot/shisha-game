@@ -1028,6 +1028,194 @@
       ]
     },
     {
+      "dialogue_id": "trpg_mist_kingdom_number_intro",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "風で胸の番号札がくるりと回ります。伝令が『次は六番！ ……九番？』と首をかしげました"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "二度呼ばれるのか。なら、一度目は登場だけに使おう",
+          "variants": {
+            "regulara": {
+              "text": "二度呼んでもらえるなら、最初は挨拶だけにしようかな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "samechan",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "二度も出てくる気か！ 一度で十分目立つじゃろ！",
+          "variants": {
+            "regularb": {
+              "text": "二回も登場したら、それだけで覚えてもらえそうですね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_mist_kingdom_number_side",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『次は……その、札を横にしている方！』隣の出場者が慌てて札を横にしました"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "intense",
+          "text": "待て。俺も横にする",
+          "variants": {
+            "regulara": {
+              "text": "出遅れた！ こっちも横にしておきます",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_mist_kingdom_number_tilt",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "審査員も、王子も、つられて首をかしげました。窓の向こうで、霧の塔まで少し傾きます"
+        },
+        {
+          "speaker": "samechan",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "……ゆっくり戻すのじゃぞ。ゆっくり、じゃ",
+          "variants": {
+            "regularb": {
+              "text": "首を戻したら、塔もちゃんと戻りますよね？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_mist_kingdom_cloud_intro",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "足元を小さな雲がついてきます。立ち止まると、雲もぴたりと止まりました"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "ふむ。俺たちにも、見物客が一人ついたようだ",
+          "variants": {
+            "regulara": {
+              "text": "僕たちにも、小さなお客さんがつきましたね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "samechan",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "見物に来たにしては、ずいぶんと懐いておるな。裾をかじっとるぞ",
+          "variants": {
+            "regularb": {
+              "text": "お客さん、ずいぶん人懐っこいですね。裾をくわえてますよ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_mist_kingdom_cloud_palm",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "雲は手のひらで三度くるくる回り、丸くなりました。……霧にも寝息があるんですね"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……次の拍手は、指先だけで頼む",
+          "variants": {
+            "regulara": {
+              "text": "……拍手は、そっとお願いします",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_mist_kingdom_cloud_breath",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ひと回りして戻ってきた雲が、あなたの頬にも、ふうっ。朝露が一粒残りました"
+        },
+        {
+          "speaker": "samechan",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "おお、覚えたか。次はわしが口笛を教えてやろう",
+          "variants": {
+            "regularb": {
+              "text": "もう真似できるんだ。口笛も覚えるかな？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_mist_kingdom_consult_adam",
       "metadata": {
         "preview_only": true,
@@ -3851,6 +4039,42 @@
       ]
     }
   },
+  "interludes": [
+    {
+      "id": "number",
+      "title": "逆さの番号札",
+      "intro": "trpg_mist_kingdom_number_intro",
+      "options": [
+        {
+          "id": "side",
+          "label": "札を横向きにする",
+          "dialogue": "trpg_mist_kingdom_number_side"
+        },
+        {
+          "id": "tilt",
+          "label": "一緒に首をかしげる",
+          "dialogue": "trpg_mist_kingdom_number_tilt"
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "title": "迷子の雲",
+      "intro": "trpg_mist_kingdom_cloud_intro",
+      "options": [
+        {
+          "id": "palm",
+          "label": "手のひらに乗せる",
+          "dialogue": "trpg_mist_kingdom_cloud_palm"
+        },
+        {
+          "id": "breath",
+          "label": "そっと息を吹きかける",
+          "dialogue": "trpg_mist_kingdom_cloud_breath"
+        }
+      ]
+    }
+  ],
   "consult": {
     "adam": "trpg_mist_kingdom_consult_adam",
     "samechan": "trpg_mist_kingdom_consult_samechan"

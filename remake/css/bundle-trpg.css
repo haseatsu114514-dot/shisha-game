@@ -4857,6 +4857,76 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-hypothesis-stage:has(.trpg-evidence-fold[open]) :is(.trpg-search small, .trpg-search-result) {
   white-space: normal; flex-wrap: wrap; justify-content: center; text-align: center;
 }
+
+/* 幕間。卓の上の紫の札からいつでも台詞と二択に戻る。 */
+#stage .trpg-root .trpg-scene-card[data-tone="interlude"] .trpg-scene-card-band {
+  background: linear-gradient(90deg,#2c173300,#2b1939f5 16%,#432449f5 50%,#2b1939f5 84%,#2c173300);
+  border-color: #ffdc9a;
+}
+#stage .trpg-root .trpg-scene-card[data-tone="interlude"] small { color: #ffdeab; }
+#stage .trpg-root.trpg-cinematic .trpg-interlude-open {
+  position: absolute; top: calc(122px - var(--tap) / 2); right: 0; z-index: 1; width: 198px; min-height: var(--tap);
+  display: flex; gap: 9px; align-items: center; justify-content: center; padding: 4px;
+  font-size: 25px; color: #fff5de; letter-spacing: 0; border-radius: 20px 6px;
+  border: 2px solid #ffdc98; background: linear-gradient(115deg,#774071,#412448);
+  box-shadow: inset 0 0 0 5px #3a203866, 0 5px 12px #0008;
+}
+#stage .trpg-root.trpg-cinematic:has(.trpg-interlude-open) .trpg-heat-pop[data-tier] { top: 182px; }
+#stage .trpg-interlude-open i, #stage .trpg-interlude-option b {
+  font-weight: 800; font-style: normal; display: grid; place-items: center; width: 36px; height: 36px;
+  background: linear-gradient(#fff2d3,#ecbf72); border-radius: 50%; color: #37243c; text-shadow: none;
+}
+#stage .trpg-root.trpg-cinematic .trpg-interlude-open.answered { background: #1c192be8; border-color: #c8afd8; }
+#stage .trpg-root.trpg-cinematic:has(.trpg-modal) .trpg-interlude-open { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  #stage .trpg-interlude-open:not(.answered) i { animation: trpg-interlude-glow 1s ease-in-out 2; }
+}
+@keyframes trpg-interlude-glow { 50% { transform: rotate(-10deg) scale(1.1); box-shadow: 0 0 22px #ffdb89; } }
+#stage .trpg-root.trpg-cinematic .trpg-modal.trpg-interlude-stage {
+  width: 100%; max-height: 100%; height: auto; display: grid; grid-template-rows: auto minmax(0,1fr) auto;
+  padding: 20px; gap: 12px; border: 2px solid #f2d59e; border-radius: 22px 8px; color: #fff6e1;
+  background: radial-gradient(ellipse at 50% 0%,#532d54,transparent 45%),linear-gradient(#291b31,#101c22);
+  box-shadow: inset 0 0 0 6px #241828, inset 0 0 0 7px #e9c5826e,0 16px 60px #000a;
+}
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage > h2 {
+  font-size: 36px; line-height: 1.45; letter-spacing: .06em; text-align: center; margin: 0; color: #fff1c7;
+}
+#stage .trpg-interlude-stage > h2::before, #stage .trpg-interlude-stage > h2::after { content: "◆"; font-size: .5em; margin: 0 18px; vertical-align: middle; color: #e7bc86; }
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .trpg-modal-body { padding: 0 6px; display: grid; gap: 10px; align-content: start; }
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .trpg-interlude-count { font-size: 24px; text-align: center; color: #f3d5f4; }
+#stage .trpg-interlude-line { display: grid; grid-template-columns: 84px 1fr; align-items: start; gap: 14px; padding: 4px 10px; }
+#stage .trpg-interlude-face {
+  position: relative; display: block; width: 84px; height: 84px; border-radius: 50%; background: #ceaa7c; border: 2px solid #f4d8a3; overflow: hidden;
+}
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .trpg-interlude-line p {
+  font-size: 26px; line-height: 1.48; text-align: left; margin: 0; color: #fffbf2; text-shadow: none;
+}
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .trpg-interlude-line strong {
+  display: block; font-size: 24px; color: #ffda99; margin-bottom: 2px;
+}
+#stage .trpg-interlude-line.narrator {
+  padding: 14px; border-radius: 12px; border-left: 7px solid #cc9557;
+  background: linear-gradient(120deg,#fff7e3,#efdfc5); box-shadow: 0 4px 10px #0005;
+}
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .narrator p { color: #38233b; }
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .narrator strong { color: #864725; }
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage :is(.trpg-interlude-prompt, .trpg-interlude-pick) {
+  font-size: 24px; line-height: 1.5; text-align: center; color: #ffdc9a; margin: 0; border-top: 1px solid #f4d9a84a; padding-top: 12px;
+}
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .trpg-modal-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; }
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .trpg-modal-actions .trpg-button {
+  width: 100%; min-width: 0; padding: 10px 20px; font-size: 26px; color: #ede2f2; background: #261b3280; border: 2px solid #caa4d666; border-radius: 12px;
+}
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .trpg-modal-actions .trpg-interlude-option {
+  display: grid; grid-template-columns: 40px 1fr auto; gap: 18px; text-align: left; align-items: center;
+  white-space: normal; color: #fff6de; border-color: #e5bc80; background: linear-gradient(110deg,#623956,#3e2946);
+}
+#stage .trpg-root.trpg-cinematic .trpg-interlude-stage .trpg-modal-actions .trpg-interlude-option.read {
+  border-color: #ae93b9; background: #302538;
+}
+#stage .trpg-root .trpg-interlude-option.read small { color: #ddcaea; }
+#stage .trpg-root .trpg-interlude-option small { font-size: 24px; color: #ffda99; }
+#stage .trpg-root .trpg-interlude-option:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 3px #ffdc9a; }
 /* @import: trpg-check.css */
 /* 縦の判定卓。木枠の内側に、宣言した人 → 判定 → 操作の順に並べる。
    説明を広げても「振る」「続ける」はスクロール領域の外に残す。 */

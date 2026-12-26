@@ -281,6 +281,42 @@
       "y": 68
     }
   ],
+  "interludes": [
+    {
+      "id": "sugar",
+      "title": "卓を滑る角砂糖",
+      "intro": "trpg_regular_harbor_sugar_intro",
+      "options": [
+        {
+          "id": "catch",
+          "label": "受け皿で受ける",
+          "dialogue": "trpg_regular_harbor_sugar_catch"
+        },
+        {
+          "id": "tilt",
+          "label": "反対側に腰かける",
+          "dialogue": "trpg_regular_harbor_sugar_tilt"
+        }
+      ]
+    },
+    {
+      "id": "race",
+      "title": "窓辺の大接戦",
+      "intro": "trpg_regular_harbor_race_intro",
+      "options": [
+        {
+          "id": "cheer",
+          "label": "両方を応援する",
+          "dialogue": "trpg_regular_harbor_race_cheer"
+        },
+        {
+          "id": "finish",
+          "label": "ゴールを指さす",
+          "dialogue": "trpg_regular_harbor_race_finish"
+        }
+      ]
+    }
+  ],
   "consult": {
     "regulara": "trpg_regular_harbor_consult_adam",
     "regularb": "trpg_regular_harbor_consult_tsumugi"
@@ -1028,6 +1064,120 @@
           "role": "旅人オル／物語",
           "text": "よし、これでもう動かない。船の上でもよくやるんだ",
           "face": "normal"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_sugar_intro",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "古いテーブルの脚がかたんと浮いた。包み紙にくるまれた角砂糖が、客の前を滑っていく"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "おい、そっち行ったぞ！"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "あの、これ、見送っていいんですか？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_sugar_catch",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "角砂糖が皿に飛び込み、客たちが拍手した。向こうの端に、次の三つが並んでいる"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "待って。一個ずつって言ってくれ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_sugar_tilt",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "テーブルの傾きが逆になり、角砂糖はもとの客の手元へ、すいっと帰っていった"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "おかえりなさい。港を一周してきましたね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_race_intro",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "窓を伝う二粒の雨。いつのまにか雨宿りの客が二手に分かれ、その行方を見守っている"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "左だ。左のが先に下まで着くぞ"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "右の子、さっきから追い上げがすごいんですよ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_race_cheer",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "声援を受けた二粒は、窓の真ん中でひとつになった。両方の席から歓声が上がる"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "じゃあ、二人とも当たりですね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_race_finish",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "指をさしたその場所に、外からぽつりと一粒。飛び入りの三粒目が優勝した"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今の、どこから走ってきたんだよ！"
         }
       ]
     },

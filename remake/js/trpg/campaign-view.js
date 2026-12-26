@@ -498,6 +498,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       }
       const table = materializeTrpgCast(scenario, cast.assignments);
       await runTrpg(host, { resources: { ...sessionResources, scenario: table }, signal: abort.signal, seed, sampleCache, images,
+        interludesSeen: state.trpg.cleared?.[scenario.id]?.interludes,
         allowReplay: false, closeLabel: "カフェへ戻る", warmStart,
         pc: mark?.pc || null, resume: mark ? { actions: mark.actions } : null, growth, experience,
         // しおりは場面の区切りごとに保存する。夜の行動もお金も使わない。

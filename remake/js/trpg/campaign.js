@@ -1,7 +1,7 @@
 import { recordPlayMastery, syncPlayMastery } from "../core/play-mastery.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { isTrpgRegular } from "./regulars.js";
-import { trpgExperience } from "./session.js";
+import { interludeHistory, trpgExperience } from "./session.js";
 import { buildTrpgPlayRecord } from "./play-record.js";
 // Campaign rules only. All mutations are explicit; this module has no DOM/storage.
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -273,8 +273,10 @@ export function completeTrpgTable(state, catalog, scenario, ticket, result, opti
     ...(result.pc && typeof result.pc.name === "string" ? { pc: clone(result.pc) } : {}),
   };
   const firsts = firstTrpgEndingPlays(kept);
+  const interludes = interludeHistory(scenario, kept?.interludes, result.interlude);
   if (options.outcome) firsts[options.outcome.tier] ??= plays;
   state.trpg.cleared[scenario.id] = { ...(betterPlay(memory, kept) ? memory : kept), endingsSeen: seen, plays,
+    ...(interludes.length ? { interludes } : {}),
     ...(Object.keys(firsts).length ? { firstEndingPlays: firsts } : {}),
     ...(kept?.records !== undefined ? { records: kept.records } : {}) };
   if (state.trpg.bookmark?.id === scenario.id) delete state.trpg.bookmark;

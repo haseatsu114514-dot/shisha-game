@@ -2,7 +2,7 @@
 const copy = value => structuredClone(value);
 
 export const TEAMWORK_MAX = 2;
-export const BOOKMARK_ACTIONS = Object.freeze(["start", "ask", "endInterview", "inspect", "consult", "search", "interpret", "plan", "beginCheck", "reroll", "settleCheck"]);
+export const BOOKMARK_ACTIONS = Object.freeze(["start", "ask", "endInterview", "inspect", "respond", "consult", "search", "interpret", "plan", "beginCheck", "reroll", "settleCheck"]);
 /** Character sheet stats. A PC's rating in the chosen stat replaces the flat base bonus. */
 export const STATS = Object.freeze(["eye", "hand", "talk", "nerve"]);
 /** The human player's seat: companions earn a spotlight when they act for the first time. */
@@ -154,6 +154,23 @@ function seededPick(seed, label) {
 /** じっくり調べる（TRF14）: how many wrong guesses each grade rules out. */
 export const SEARCH_RULED = Object.freeze({ success: 2, mixed: 1, trouble: 0 });
 
+/** その本で見た幕間を古い順に。台詞はリプレイにだけ残し、ここには選んだ行動のIDだけを覚える。 */
+export function interludeHistory(scenario, previous, played = null) {
+  const seen = new Map();
+  function add(id, choices) {
+    const story = scenario.interludes?.find(scene => scene.id === id);
+    if (!story) return;
+    const picked = new Set([...(seen.get(id) || []), ...choices]);
+    seen.delete(id);
+    seen.set(id, story.options.filter(option => picked.has(option.id)).map(option => option.id));
+  }
+  if (Array.isArray(previous)) {
+    for (const entry of previous) if (Array.isArray(entry?.choices)) add(entry.id, entry.choices);
+  }
+  if (played) add(played.id, [played.choice]);
+  return Array.from(seen, ([id, choices]) => ({ id, choices }));
+}
+
 export class TrpgSession {
   #restoring = false;
   constructor(scenario, { seed = Date.now(), profileId = null, pc = null, companions = {}, warmStart = false, growth = 0, experience = 0 } = {}) {
@@ -261,18 +278,49 @@ export class TrpgSession {
     this.state.phase = "explore";
   }
 
-  inspect(id) {
+  /** 2か所目で幕間を引く。初めての話、まだ選べる別の行動がある話、前回より古い話の順。 */
+  interludeFor(spotId, history = []) {
+    if (this.state.phase !== "explore" || !this.scenario.interludes?.length || this.state.clues.length !== 1 || this.state.clues.includes(spotId)) return null;
+    const stories = this.scenario.interludes;
+    const fresh = stories.filter(s => !history.some(entry => entry.id === s.id));
+    if (fresh.length) {
+      const label = [this.scenario.id, ...this.state.checks[0].dice, ...this.state.clues, spotId].join("/");
+      return fresh[seededPick(this.state.seed, label) % fresh.length];
+    }
+    const next = history.find(entry => stories.find(s => s.id === entry.id).options.length > entry.choices.length) || history[0];
+    return stories.find(s => s.id === next.id);
+  }
+
+  inspect(id, interludeId = null) {
     this.require("explore");
     const spot = this.scenario.spots.find(s => s.id === id);
     if (!spot) throw new Error("Unknown investigation spot");
     const fresh = !this.state.clues.includes(id);
     const limit = this.#restoring ? (this.rules.inspectionPressure ? 4 : 6) : this.rules.exploreLimit;
     if (fresh && this.state.clues.length >= limit) throw new Error("Investigation limit reached");
+    // 旧しおりには第2引数がない。再開時に見ていない話を差し込まない。
+    if (interludeId !== null) {
+      if (!fresh || this.state.clues.length !== 1 || !this.scenario.interludes?.some(s => s.id === interludeId)) {
+        throw new Error("Interlude unavailable");
+      }
+      this.state.interlude = { id: interludeId, choice: null };
+    }
     if (fresh) {
       this.state.clues.push(id);
       this.state.pressure = Math.min(this.rules.pressureMax, this.state.pressure + this.rules.inspectionPressure);
     }
     return { fresh, spot: copy(spot), evidence: copy(this.profile.evidence[id]) };
+  }
+
+  respond(choice) {
+    this.require("explore");
+    const event = this.state.interlude;
+    const story = this.scenario.interludes?.find(s => s.id === event?.id);
+    const option = story?.options.find(o => o.id === choice);
+    if (!option || event.choice !== null) throw new Error("Interlude choice unavailable");
+    event.choice = choice;
+    this.cheer(1, "幕間に参加した");
+    return option.dialogue;
   }
 
   consult(id) {
@@ -468,6 +516,7 @@ export class TrpgSession {
       clues: copy(this.state.clues), asked: copy(this.state.asked), checks: copy(this.state.checks), acted: copy(this.state.acted), pc: copy(this.state.pc),
       hints: copy(this.state.hints), finale: this.state.checks.some(check => check.reward?.type === "finale"),
       search: copy(this.state.search),
+      ...(this.state.interlude ? { interlude: copy(this.state.interlude) } : {}),
       companions: copy(this.state.companions),
       pressure: this.state.pressure, profileId: this.profile.id,
     };

@@ -310,6 +310,42 @@
       "y": 22
     }
   ],
+  "interludes": [
+    {
+      "id": "echo",
+      "title": "居眠りするこだま",
+      "intro": "trpg_regular_mail_echo_intro",
+      "options": [
+        {
+          "id": "night",
+          "label": "おやすみとささやく",
+          "dialogue": "trpg_regular_mail_echo_night"
+        },
+        {
+          "id": "march",
+          "label": "その場で足踏みする",
+          "dialogue": "trpg_regular_mail_echo_march"
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "title": "眠れる衛兵",
+      "intro": "trpg_regular_mail_guard_intro",
+      "options": [
+        {
+          "id": "salute",
+          "label": "敬礼を返す",
+          "dialogue": "trpg_regular_mail_guard_salute"
+        },
+        {
+          "id": "password",
+          "label": "合言葉を聞いてみる",
+          "dialogue": "trpg_regular_mail_guard_password"
+        }
+      ]
+    }
+  ],
   "consult": {
     "regulara": "trpg_regular_mail_consult_hiyori",
     "regularb": "trpg_regular_mail_consult_adam"
@@ -1775,6 +1811,120 @@
       "metadata": {
         "preview_only": true
       }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_echo_intro",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "長い廊下に、足音が一歩遅れて返ってくる。立ち止まると、奥から小さなあくびが返ってきた"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今、誰かあくびした？"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……こだまのほうが先に眠くなったのか？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_echo_night",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『おやすみ……おやす……すう……』。それきり、廊下には足音さえ返ってこなくなった"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "起こしに来たのに、ひとり寝かしつけちゃったな"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_echo_march",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ぱたぱたと追いついた足音は、一行を追い越し、次の角でいびきをかき始めた"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "わざわざ先に行って寝たのか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_guard_intro",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "壁にもたれて眠る衛兵が、いびきをかきながら、こちらに向かってぴしっと敬礼した"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "つい背筋が伸びるな。寝てても立派なもんだ"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "あの手、こっちが何かするまで下ろさない気がする"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_guard_salute",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "衛兵は満足そうに手を下ろした。廊下の奥まで、次々と十人の衛兵が敬礼する"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……一人ずつ返していくか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_guard_password",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "衛兵が『あと五分……』と寝言を言った。向かいの衛兵の寝言が返る。『よし、通れ……』"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "明日の朝、試してみようかな"
+        }
+      ]
     },
     {
       "dialogue_id": "trpg_regular_mail_consult_hiyori",
