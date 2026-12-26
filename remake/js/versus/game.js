@@ -130,5 +130,5 @@ export async function announce(rival, match, first, still) {
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
   bgm(final && match.won ? "clear" : "result");
-  await outro(rival, { won: match.won, first, still });
+  await outro(rival, { ...match, first, still });
 }

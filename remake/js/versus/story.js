@@ -11,7 +11,7 @@ import { bodyAxis } from "../looks/vertical/body-axis.js";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
 import { judgePortrait } from "./guests.js";
 import { guestBookButton, rememberGuestLine } from "./story-guests.js";
-import { scenes, coach } from "./script.js";
+import { scenes, coach, lossLines } from "./script.js";
 
 // 名前のない常連は、座っている席から呼び名と色を引く。立ち絵は出さず、直前に話していた人を薄くする。
 const SEATS = { a: 0, b: 1, c: 2, all: 0 };
@@ -69,12 +69,13 @@ export const meetCoach = rival => play(rival, openingLines(coach.hello, coach.br
 
 export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" });
 
-export function outro(rival, { won, first, still }) {
+export function outro(rival, outcome) {
+  const { won, first, still } = outcome;
   if (won && shortMode()) {
     return play(rival, [scenes[rival.id].win[0]], { leap: "結果へ", still });
   }
   const result = won ? "win" : "loss";
-  const lines = withGuest(rival, scenes[rival.id][result], "cheer");
+  const lines = won ? withGuest(rival, scenes[rival.id].win, "cheer") : lossLines(rival.id, outcome);
   return play(rival, first ? [...lines, ...coach[result]] : lines, { leap: "結果へ" });
 }
 

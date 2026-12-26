@@ -173,7 +173,8 @@ export const level = xp => Math.min(9, 1 + Math.floor(xp / 100));
 export const levelGain = xp => UPGRADES[(level(xp) - 2) % UPGRADES.length]?.[1] ?? "";
 
 const WIN_XP = 100, LOSS_XP = 60;
-const STRONG_ASSIST = 4; // 本編は6敗から。短い連戦なので、早めにいちばんやさしい補助へ切り替える
+// 補助はストーリーの一周単位。序盤は選び方を試せるようにし、最後の店では再挑戦が長引く前に強める。
+const STRONG_ASSIST = 3, FINAL_STRONG_ASSIST = 2;
 
 // 同じ周では各相手に一度だけ勝てる。勝利分を除けば以前の記録からも敗戦数を復元できる。
 export function lossCount(progress) {
@@ -183,7 +184,8 @@ export function lossCount(progress) {
 
 export function assistLevel(progress) {
   const losses = lossCount(progress);
-  return losses >= STRONG_ASSIST ? RETRY_ASSIST_MAX_LEVEL : retryAssistLevelFor(losses);
+  const threshold = progress.defeated.length >= RIVALS.length ? FINAL_STRONG_ASSIST : STRONG_ASSIST;
+  return losses >= threshold ? RETRY_ASSIST_MAX_LEVEL : retryAssistLevelFor(losses);
 }
 
 export function stats(xp) {

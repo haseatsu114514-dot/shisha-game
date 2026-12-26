@@ -262,14 +262,20 @@ for (const routeVersion of [1, 3]) {
   assert.equal(grade(98, all), "SS");
   assert.equal(grade(99, plain), "SSS");
 
-  // 補助はこの周の累計1敗・4敗で強くなる。店を替えても続き、勝利の経験値は数えない。
+  // ストーリーの補助は周内の累計1敗で開始、3敗で最大。博士に挑むときは2敗で最大。
   const undefeated = RIVALS.reduce((p, rival) => completeMatch(p, rival, true, plain), start);
   assert.equal(assistLevel(undefeated), 0);
+  const firstRetry = completeMatch(undefeated, FINAL, false, plain);
+  assert.equal(assistLevel(firstRetry), 1);
+  const secondRetry = completeMatch(firstRetry, FINAL, false, plain);
+  assert.equal(assistLevel(secondRetry), 2);
+  saveProgress(secondRetry);
+  assert.equal(assistLevel(loadProgress()), 2);
   assert.equal(assistLevel(lost), 1);
   let assisted = completeMatch(lost, RIVALS[0], true, plain);
   for (let losses = 2; losses <= 6; losses++) {
     assisted = completeMatch(assisted, RIVALS[1], false, plain);
-    assert.equal(assistLevel(assisted), losses < 4 ? 1 : 2);
+    assert.equal(assistLevel(assisted), losses < 3 ? 1 : 2);
   }
   saveProgress(assisted);
   assert.equal(assistLevel(loadProgress()), 2);
