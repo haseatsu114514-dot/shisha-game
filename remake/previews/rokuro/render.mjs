@@ -25,6 +25,8 @@ export function prepareRenderArt(onLoad) {
   }
 }
 const ready = im => im.complete && im.naturalWidth > 0;
+/** 焼成前の土と盤で共通の縮尺。1単位を約45mmとし、盤の直径は約26cm。 */
+export const WHEEL_RADIUS = 2.92;
 /** wheel.webp の盤の上面の楕円（絵の幅・高さに対する割合）。この楕円を canvas の盤（半径 R・縦は R×TILT）に合わせて描く */
 const WHEEL = { cx: 0.489, cy: 0.483, rx: 0.36, ry: 0.173 };
 /** 手の絵の、指先が当たる所（絵の幅・高さに対する割合。build.py が出す） */
@@ -239,7 +241,7 @@ function ellipse(ctx, x, y, rx, ry, start = 0, end = Math.PI * 2, ccw = false) {
 }
 
 function drawWheel(ctx, v, s) {
-  const { cx, baseY, U, tilt: TILT } = v, R = U * 2.05;
+  const { cx, baseY, U, tilt: TILT } = v, R = U * WHEEL_RADIUS;
   if (ready(ART.wheel)) {
     const im = ART.wheel, iw = im.naturalWidth, ih = im.naturalHeight, kx = R / (WHEEL.rx * iw), ky = R * TILT / (WHEEL.ry * ih);
     ctx.drawImage(im, cx - WHEEL.cx * iw * kx, baseY - WHEEL.cy * ih * ky, iw * kx, ih * ky);
@@ -517,6 +519,12 @@ export function drawHand(ctx, x, y, w, h, flip, alpha = 1) {
   ctx.restore();
 }
 
+/** 最後の一挽きのうちに、次の形の目印が左手に重ならない高さまで構図を移す。 */
+export function frameForRim(s, p) {
+  if (s.step === 'shape') return 1;
+  return s.step === 'pull' ? clamp01((p.neck - 0.35) / 0.38) : 0;
+}
+
 /** 1コマ描く。view = { ctx, w, h }。fx = { collapse 0〜1, lift 0〜1, parts } */
 export function draw(view, s, params, fx, drawOverlay, options) {
   const { ctx, w, h } = view;
@@ -526,11 +534,11 @@ export function draw(view, s, params, fx, drawOverlay, options) {
   const k = options.reduced ? 1 : 1 - Math.exp(-options.dt * 5);
   fx.overhead = lerp(fx.overhead ?? look, look, k);
   // 縦の短い画面では口を仕上げるときに少し引き、左の手首と形の目印を離す。
-  const frameRim = s.step === 'shape' ? clamp01((1.07 - h / w) * 4) : 0;
+  const frameRim = frameForRim(s, params) * clamp01((1.12 - h / w) * 4);
   fx.frameRim = lerp(fx.frameRim ?? frameRim, frameRim, k);
-  const U = Math.min(w * 0.25, h * lerp(0.22, 0.196, fx.frameRim));
-  const baseY = h * (lerp(0.715, 0.605, fx.overhead) + fx.frameRim * 0.036);
-  const v = { cx: w / 2, baseY, U, tilt: lerp(0.26, 0.57, fx.overhead) };
+  const U = Math.min(w * 0.176, h * lerp(0.182 - fx.overhead * 0.006, 0.163, fx.frameRim));
+  const baseY = h * (lerp(0.745, 0.655, fx.overhead) + fx.frameRim * 0.059);
+  const v = { cx: w / 2, baseY, U, tilt: lerp(0.34, 0.57, fx.overhead) };
   view.cx = v.cx; view.baseY = v.baseY; view.U = U;
   drawWheel(ctx, v, s);
   const projection = drawClay(ctx, v, s, params, fx);

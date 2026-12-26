@@ -153,10 +153,7 @@ const scenes = {
 
   pull(ctx, phunnel, t) {
     const { inside, outside, y } = wall(ctx, phunnel, 65 + 26 * t, 11, 29 - 8 * t, 0.12 + 0.76 * t);
-    finger(ctx, 336, 28, inside, y, 24);
-    finger(ctx, 483, y + 7, outside, y, 26);
-    contact(ctx, inside, y);
-    contact(ctx, outside, y);
+    pullGrip(ctx, inside, outside, y, 0.8);
     arrow(ctx, 524, 127, 524, 43);
     label(ctx, '内と外で', 96, 68);
     label(ctx, '壁を挟む', 96, 105);
@@ -238,40 +235,65 @@ const SECTION_WIDTH = 254;
 const SECTION_HEIGHT = 176;
 const SECTION_PAPER = 'M 8 3 Q 97 0 245 3 L 250 8 L 253 165 L 246 173 Q 125 177 5 172 L 1 166 L 2 10 Z';
 const SECTION_WALL = 'M 120 27 Q 127 20 145 26 L 151 31 C 149 65 148 100 149 125 Q 149 137 157 143 L 154 153 L 85 153 L 87 144 Q 104 138 109 115 C 115 91 116 57 120 27 Z';
-const SECTION_SPRITES = {
-  thumb: { x: 0.996, y: 0.059, end: 0.58, width: 81 },
-  outside: { x: 0.002, y: 0.259, end: 0.62, width: 81 },
-  side: { x: 0.998, y: 0.311, end: 1, width: 85 },
+// 断面では、壁に当たる人差し指だけを横から描く。各パスの原点が土との接点。
+const INNER_PAD = {
+  outline: 'M -57 -164 Q -52 -92 -38 -49 Q -36 -26 -32 -9 C -29 7 -23 16 -13 15 Q 0 14 0 0 Q 1 -11 -6 -28 Q -12 -50 -13 -74 L -15 -164 Z',
+  shade: 'M -15 -164 L -13 -74 Q -12 -50 -6 -28 Q 1 -11 0 0 Q 0 13 -13 15 L -22 12 Q -5 10 -9 -6 Q -9 -18 -16 -29 L -22 -63 Z',
+  light: 'M -40 -66 Q -36 -61 -36 -53 L -31 -27 Q -40 -39 -40 -66 Z',
+  nail: 'M -30 -12 Q -23 -16 -21 -8 L -18 6 Q -20 10 -24 7 Q -29 2 -30 -12 Z',
+  crease: 'M -7 -27 Q -15 -29 -19 -24 M -11 -55 L -23 -52',
 };
-const hasArt = image => image?.complete && image.naturalWidth > 0;
+// 外側は指先を手のひらに向けて折る。爪は接点より右下、第二関節の丸みを左端に。
+const OUTER_KNUCKLE = {
+  outline: 'M 112 -54 Q 60 -54 41 -42 L 11 -22 Q -1 -13 0 1 Q 1 14 16 19 L 44 30 Q 57 35 66 30 L 84 17 C 99 6 88 -15 74 -8 L 54 1 L 44 -4 Q 62 -22 112 -14 Z',
+  shade: 'M 3 7 Q 6 15 16 19 L 44 30 Q 57 35 66 30 L 84 17 Q 94 9 89 0 Q 76 12 56 19 Q 45 19 21 6 Z M 42 -4 Q 62 -22 112 -14 L 112 -25 Q 72 -29 42 -4 Z',
+  light: 'M 6 -9 Q 11 -24 28 -24 Q 12 -9 6 -9 Z M 52 -42 Q 66 -52 96 -49 L 71 -45 Z',
+  nail: 'M 66 26 Q 61 19 66 16 L 84 6 Q 88 9 82 15 L 74 22 Z',
+  crease: 'M 45 -4 L 33 -4 M 54 1 Q 51 6 52 11',
+};
 
-/** 壁との接点に指先を置く。内側の手首は口へ、外側の手首は下へ向ける。 */
-function sectionHand(ctx, x, y, inside, art) {
-  const kind = inside ? 'thumb' : 'outside';
-  const useSide = !hasArt(art[kind]);
-  const image = useSide ? art.hand_side : art[kind];
-  if (!hasArt(image)) {
-    finger(ctx, x + (inside ? -67 : 67), y - (inside ? 31 : 4), x, y, 26);
-    return;
+// 手と断面の輪郭は同じなので、初めに描く時だけパスを作る。
+const sectionPaths = new Map();
+function sectionPath(d) {
+  if (!sectionPaths.has(d)) sectionPaths.set(d, new Path2D(d));
+  return sectionPaths.get(d);
+}
+
+function pullGrip(ctx, inside, outside, y, scale) {
+  for (const pose of [INNER_PAD, OUTER_KNUCKLE]) {
+    const x = pose === INNER_PAD ? inside : outside;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    const outline = sectionPath(pose.outline);
+    ctx.fillStyle = '#f1b691';
+    ctx.fill(outline);
+    ctx.fillStyle = '#d18462';
+    ctx.fill(sectionPath(pose.shade));
+    ctx.fillStyle = '#ffdfc3';
+    ctx.fill(sectionPath(pose.light));
+    ctx.fill(sectionPath(pose.nail));
+    ctx.strokeStyle = '#a15e48';
+    ctx.lineWidth = 2.5;
+    ctx.stroke(sectionPath(pose.crease));
+    ctx.strokeStyle = '#693c31';
+    ctx.lineWidth = 3;
+    ctx.stroke(outline);
+    ctx.scale(1.3, 1.3);
+    contact(ctx, 0, 0);
+    ctx.restore();
   }
-  const sprite = SECTION_SPRITES[useSide ? 'side' : kind];
-  const height = sprite.width * image.naturalHeight / image.naturalWidth;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(useSide && !inside ? -1 : 1, inside ? -1 : 1);
-  ctx.drawImage(image, 0, 0, image.naturalWidth, image.naturalHeight * sprite.end,
-    -sprite.x * sprite.width, -sprite.y * height, sprite.width, height * sprite.end);
-  ctx.restore();
 }
 
 /** 陶器の内外から壁を支える指を、断面の挿絵で同時に見せる。 */
 export function drawPullSection(ctx, hand, art) {
-  const handY = 125 - 71 * hand;
-  const inside = 108 + 9 * hand;
+  const handY = 101 - 57 * hand;
+  const inside = 111 + 7 * hand;
   const outside = 149 + hand;
   ctx.save();
   ctx.translate(19, 126);
-  const paper = new Path2D(SECTION_PAPER);
+  const paper = sectionPath(SECTION_PAPER);
   const wash = ctx.createLinearGradient(0, 0, SECTION_WIDTH, SECTION_HEIGHT);
   wash.addColorStop(0, '#f7e6c5');
   wash.addColorStop(0.55, '#ebc99b');
@@ -285,14 +307,14 @@ export function drawPullSection(ctx, hand, art) {
   ctx.fill(paper);
   ctx.clip(paper);
 
-  const wall = new Path2D(SECTION_WALL);
+  const wall = sectionPath(SECTION_WALL);
   const clayWash = ctx.createLinearGradient(107, 27, 158, 143);
   clayWash.addColorStop(0, '#b76850');
   clayWash.addColorStop(0.38, '#a65541');
   clayWash.addColorStop(1, '#66362d');
   ctx.fillStyle = clayWash;
   ctx.fill(wall);
-  if (hasArt(art.clay)) {
+  if (art?.clay?.complete && art.clay.naturalWidth > 0) {
     ctx.save();
     ctx.clip(wall);
     ctx.globalAlpha = 0.23;
@@ -303,7 +325,7 @@ export function drawPullSection(ctx, hand, art) {
   ctx.lineWidth = 2;
   ctx.strokeStyle = '#703d35';
   ctx.stroke(wall);
-  const lip = new Path2D('M 120 27 Q 131 22 145 26 L 150 31 Q 136 32 120 27 Z');
+  const lip = sectionPath('M 120 27 Q 131 22 145 26 L 150 31 Q 136 32 120 27 Z');
   ctx.fillStyle = '#d78a66';
   ctx.fill(lip);
   ctx.beginPath();
@@ -313,16 +335,10 @@ export function drawPullSection(ctx, hand, art) {
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(5, 5, SECTION_WIDTH - 10, 132);
-  ctx.clip();
-  sectionHand(ctx, inside, handY, true, art);
-  sectionHand(ctx, outside, handY, false, art);
-  ctx.restore();
+  pullGrip(ctx, inside, outside, handY, 1);
 
   // 矢印は両手に共通。図が小さくても、上への一つの動きとして読める。
-  const up = new Path2D('M 230 26 L 242 44 H 235 V 94 H 225 V 44 H 218 Z');
+  const up = sectionPath('M 26 26 L 41 47 H 32 V 110 H 20 V 47 H 11 Z');
   ctx.fillStyle = '#633d48';
   ctx.fill(up);
   ctx.strokeStyle = '#f4d48b';
@@ -331,7 +347,7 @@ export function drawPullSection(ctx, hand, art) {
   ctx.fillStyle = '#412c36';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '800 27px "Suien Gothic", "Noto Sans CJK JP", sans-serif';
+  ctx.font = '800 29px "Suien Gothic", "Noto Sans CJK JP", sans-serif';
   ctx.fillText('内側', 60, 153);
   ctx.fillText('外側', 197, 153);
   ctx.restore();

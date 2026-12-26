@@ -231,7 +231,11 @@ html[data-safe-frame] #viewport {padding:0}
 .pop,.toast {position:absolute;bottom:2.5rem;left:0;right:0;margin:auto;max-width:95%;width:fit-content;z-index:3;
   padding:.4rem .86rem;border:1px solid var(--rim);border-radius:.6rem;background:#322119f7;box-shadow:0 4px 12px #110e1977;
   pointer-events:none;text-align:center;opacity:0}
-[data-step=cut] .pop {top:1rem;bottom:auto}
+/* くぼみと挽き上げでは中央の指と輪を空ける。糸切りは両端の持ち手より上に回転計と合図を出す。 */
+[data-step=open] .pop {top:.85rem;bottom:auto;left:.82rem;right:auto}
+[data-step=pull] .pop {top:.85rem;bottom:auto;left:auto;right:.82rem;max-width:62%}
+#board:is([data-step=cut],[data-step=done]) #wheel-info {top:1rem;bottom:auto}
+[data-step=cut] .pop {top:.75rem;bottom:auto;left:.82rem;right:auto;max-width:calc(100% - 11rem)}
 .pop.bad {border-color:var(--warn);color:#ffd9c6;background:#452733}
 .pop.pull-feedback {font-size:.86rem}
 .pop.show {animation:feedback 1.6s ease both}

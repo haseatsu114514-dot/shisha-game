@@ -457,7 +457,7 @@ function handle(events) {
       case 'pullTap': say('pullTap', { force: true }); break;
       case 'pullRetry': pop('矢印の先までなぞろう', true, true); sfx.play('retry'); say('pullRetry', { force: true }); break;
       case 'pullStart':
-        if ($('pop').classList.contains('pull-feedback')) $('pop').classList.remove('show');
+        $('pop').classList.remove('show');
         break;
       case 'pullDone': {
         sfx.play('pull', e.accuracy);
@@ -1394,7 +1394,7 @@ function frame(now) {
   if (s.done) fx.lift = Math.min(1, fx.lift + dt * 1.5);
   viewParams = easeParams(viewParams, targetParams(s, fx), dt);
   if (gl3d) {
-    gl3d.render(view, s, viewParams, fx, { dt: real, phase, night, snap: phase === 'intro', ...surface(s, fx, dt) });
+    gl3d.render(view, s, viewParams, fx, { dt: real, phase, night, snap: reduced || phase === 'intro', ...surface(s, fx, dt) });
     drawOverlay(view, s, viewParams, fx, gl3d, { dt, reduced, night });
   } else {
     draw(view, s, viewParams, fx, drawOverlay, { dt, reduced, night });
