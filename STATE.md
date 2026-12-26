@@ -197,3 +197,20 @@ Git LFSの容量超過で画像を送れなかったため、画面とログは�
 - 原因は ch3-tokyo-daily.js の選択肢生成。毎日選べる恋人用の会話が他の判定を遮っていた。既存の恋人用の先頭項目を保ち、条件を満たしたましろの締めくくりも独立して表示。発動条件、費用、台詞に変更なし。
 - MFは同じセーブからの修正後再訪。「呼ばれる」が1件、恋人の時間も選択可。締めくくりの lover 枝、通算44日の保存、ch3_mashiro_bond_finale_lover 登録、bond_mashiro_a 所持を確認。第5章は既に恋人の場合を判定元で明示的に対象外としており、そちらの解禁は条件緩和になるため変更せず、過去に取り逃した保存への救済は判断待ち。
 - 回帰は ch3_tokyo_daily の追加ケース、mashiro_time、visit_chains_wiring、好感度段階・通知・訪問間隔、bonds、bond_after、dubai_bonds、relationship_digests、story_routes、ngplus 7本、leaf_carry、ch1_adam_taste_carryover が通過。追加ケースは初回の不足リソースを補って再試行。テスト用に設定した状態は自然プレイ件数に含めない。
+
+### 東京・大会を挟む確認と出発準備
+
+- ましろの修正を縦390×844でも再確認。MVはMFと同じK3-44-1から分岐。mukaiの行動メニューで恋人の時間と「ましろちゃんに呼ばれる」を確認し、後者→lover→MV-endでbond_mashiro_a所持。別のJは告白せず、D11ブラックティー→D12昼に締めくくりのask→close。
+- スティーブ（G）はD5交換後も店番を続け、D11夜low_heat→D12予備タイマー→D13二つのタイマー。全国大会後の寄り道でempty_seat、smokehouse、tongs、watchを経て締めくくり。通算46日にbond_steve_a。
+- ヴォルク（R）はD12夜初回、D13夜second。寄り道でthird→fourth→after_ch3→lime→nightside→fifth→revisit→締めくくり。通算46日にbond_volk_a。
+- 洞吹（X）はD9パン屋→D10小包→D11夜に回答→D12昼に連絡先→D13店主訪問。寄り道でmissed、cleanup、steve_notes、outing_ayatori_1まで進めても47点で次の48点に届かず。HはD8にノート、D11夜に連絡先、D12昼に回答と順番を変えて再走。
+- 判断待ちに上記東京店主3人の締めくくりbefore_tournamentを追加。現行の東京日程と同日再訪制限では、洞吹はD11助言後に3日で交換・回答と4場面、スティーブはD11夜low_heat後に2日でタイマーからwatchまで5場面、ヴォルクはD12夜初回後に1日でsecond以降の訪問と交換が必要。さらに締めくくりの枠が要る。D14は大会。寄り道は既に大会後。ch3-story-wiring.js、ch3-progress.js、ch3-tokyo-daily.js、daily/bonds.js、core/story-context.jsを照合。日程・前提変更は保留。
+- あげははYで第2章D9の友情、ZはX3-48-0から告白拒否。ドバイはK（ましろ同行）、G（あげは同行）、R（あげは成立・同行なし）、Z（独身）で分割。Kは通算51日、G・R・Zは52日がドバイ初日。
+
+### 追加の分岐セーブとLIME
+
+- [LIME配信一覧](docs/qa/story-routes/lime.tsv)はデータ243件、返信314択。章指定ありは章内日、なしは通算日。時間指定、除外、再送、受諾先、料金と返信ごとの好感度を収録。[受信と返信の照合](docs/qa/story-routes/lime-check.tsv)は保存inboxのoriginIdと返信ログを使用。受諾と完了は区別し、継承された履歴は独立再生と数えない。動的な店番等は別途調査。daily/phone.js の eligible で連絡先、休業、滞在地域、既読、同日の空き枠も判定。洞吹・スティーブ・ヴォルクの外出は今周交換、♥3、締めくくり前の東京の空き昼のみ。寄り道からの再生は受信証拠に含めない。
+- クラウドのno_liveはL（Y3-30-0）の準備2日目昼に送り出し、夜に神崎、3日目昼に病院、夜に再訪で確認。group_concert_prepは実行時に本文へ差し込まれる。Rは27行でチケットあり、Lは14行＋no_liveの5行で終了し、通算31日夜の精算時にもチケットなし。Yは最終夜初訪問のため送り出しだけ。
+- 洞吹のHは全国大会後の昼、missed→cleanup→liar→first_reply→締めくくりafter_tournamentに到達。その後もう一度寄り道してsteve_notesに進めた。
+- ましろのU（J3-43-0）は締めくくりの質問でask_friend。なるのT（H2-25-0）は第2章D11昼に駅で戻って、対峙前の締めくくりafter_local_matchとkeigo系4か所。第1章用のreconciled系4か所は判断待ち。全国大会後は休業、4章出発前の例外はafter_return専用で通常の締めくくりより先に消費し、5章では別台本に切替。daily/spots.js の naruShopClosed、afterChapterVisitDue、daily/bonds.js の homeDialogue を照合。
+- 保存照合でもHはbond_ayatori_a、JとUはそれぞれromance・friendでbond_mashiro_a、Tはbond_naru_b。Tは第1章で締めくくった既存周回と同じ贈り物。Wはfreeからの第1章みんと優先、CはK4-57-0からドバイ7日目の砂丘を再開。Cの前にKで砂丘到着まで進めたが、別画面の操作を取得できず再開したため二重発火に数えない。
