@@ -162,7 +162,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     modal.dataset.dismiss = dismiss;
     game.inert = true;
     if (!modal.open) modal.show();
-    modal.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+    modal.querySelector("button:not(:disabled, .scorecard)")?.focus({ preventScroll: true });
   }
 
   function setup(tuning = false) {
@@ -342,6 +342,21 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       '<button class="action" data-kill="">宣言しない</button>'
     );
   }
+  function scorecard(cumulative) {
+    const { match, opponent } = play.session;
+    const rows = [match.player, match.opponent].map((shots) => {
+      let sum = 0;
+      return shots.map((shot) => sum += shot.score);
+    });
+    const row = (name, shots, side) => {
+      const cells = cumulative ? rows[side].map((points, i) =>
+        `<i class="${points > rows[1 - side][i] ? "leading" : ""}">${points}</i>`).join("") : tiles(shots, shots.length);
+      return `<span class="slots"><small>${name}</small>${cells}</span>`;
+    };
+    return `<span class="view">${cumulative ? "累計" : "各投"}　⇄　${cumulative ? "各投を見る" : "累計を見る"}</span>
+      ${row("はじめ", match.player, 0)}${row(CAST[opponent].name, match.opponent, 1)}`;
+  }
+
   function finish(result) {
     const { title, match, series, stats, total, maximum, rank, tutorial, completed } = result;
     const nextRank = rankTargets(total, maximum)[0];
@@ -350,7 +365,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     const gameResult = series?.games.at(-1);
     const victory = series?.winner || gameResult?.winner;
     const heading = tutorial ? "レッスン完了" : match ? (victory === "player" ? "勝利！" : "敗北") : "リザルト";
-    const line = play.speak("summary", victory);
+    const line = play.speak("summary", { victory });
     const key = [options.mode, options.division, options.gearId].join("/");
     const best = locked ? 0 : Number(storage.getItem(key)) || 0;
     if (!locked && !match && !tutorial && total > best) storage.setItem(key, String(total));
@@ -373,8 +388,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
         : ""
     }
     ${unlock ? "<h3>アダムとの対戦を解放！</h3>" : ""}
-    <div class="slots">${match ? "<small>はじめ</small>" : ""}${tiles(play.session.shots, play.session.rules.throws)}</div>
-    ${match ? `<div class="slots"><small>${CAST[options.opponent].name}</small>${tiles(match.opponent, 10)}</div>` : ""}
+    ${match ? `<button class="scorecard" data-action="scores" aria-label="累計点を表示" aria-pressed="false">${scorecard(false)}</button>`
+      : `<div class="slots">${tiles(play.session.shots, play.session.rules.throws)}</div>`}
     <p>ブル ${stats.bulls}　キル ${stats.killshots}　平均 ${stats.average} 点</p>
     <p class="quote"></p></div>${goals(play.session, true)}`,
       locked && completed
@@ -449,6 +464,12 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       play.declare(kill || null);
     } else
       switch (action) {
+        case "scores": {
+          const cumulative = btn.getAttribute("aria-pressed") !== "true";
+          btn.setAttribute("aria-pressed", String(cumulative));
+          btn.innerHTML = scorecard(cumulative);
+          break;
+        }
         case "close":
           close();
           break;
