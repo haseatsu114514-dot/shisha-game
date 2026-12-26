@@ -1,0 +1,72 @@
+// #6148　席順と一台だけで再現できること。攻略の進行や端末に依存しない。
+import assert from "node:assert/strict";
+import { RIVALS, freshProgress, judge } from "../js/versus/rules.js";
+import { compareEntries, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
+
+const [naru, , adam] = RIVALS;
+const entry = (score, mix = { chocolate: 12 }, feel = "重い") => ({
+  mix, feel, score, failed: false, equipment: { bowl: "hagal_80beat", hms: "tanukish_lid" },
+  steps: { water: 100, pack: null, holes: score, heat: score, steam: score, pull: score },
+});
+const sweet = entry(74), floral = entry(88, { rose: 12 });
+const arcade = freshProgress();
+const before = judge(naru, arcade, sweet);
+
+// 同キャラでも配合で逆転でき、同じ二台のまま店を変えると過半数も変わる。
+const match = compareEntries(naru, sweet, floral);
+assert.equal(match.winner, 0);
+assert.deepEqual(match.votes.map(v => v.side), [0, 1, 0]);
+assert.match(match.votes[0].reason, /味/);
+assert.equal(compareEntries(adam, sweet, floral).winner, 1);
+assert.equal(compareEntries(naru, sweet, entry(74, sweet.mix, "軽い")).winner, 0);
+
+// 片方の得意工程が相手の不得意工程。得票が並んでも再抽選しない。
+const precise = entry(80), smooth = entry(80);
+precise.steps.holes = smooth.steps.pull = 90;
+const draw = compareEntries(naru, precise, smooth);
+assert.deepEqual(draw.votes.map(v => v.side), [0, 1, null]);
+assert.equal(draw.winner, null);
+assert.match(draw.votes[0].reason, /穴あけ/);
+assert.deepEqual(compareEntries(naru, precise, smooth), draw);
+const failed = { ...entry(0), failed: true, feel: null };
+assert.equal(compareEntries(naru, failed, sweet).winner, 1);
+assert.equal(compareEntries(naru, sweet, failed).winner, 0);
+assert.equal(compareEntries(naru, failed, failed).winner, null);
+
+// サーバーで受け取った一台に、補正・例外の配合・存在しない機材を混ぜさせない。
+const bad = [
+  { relief: 90 }, { score: 100 }, { score: -1 }, { score: NaN }, { failed: 0 }, { failed: true },
+  { feel: null }, { feel: "重め" }, { mix: null }, { mix: [] }, { mix: { cola: 11 } }, { mix: { cola: 13 } },
+  { mix: { mint: 6.5, cola: 5.5 } }, { mix: { cola: 12, rose: 0 } }, { mix: { rose: "12" } },
+  { mix: { ["__proto__"]: 12 } }, { mix: { constructor: 12 } }, { mix: Object.create({ cola: 12 }) },
+  { equipment: { ...sweet.equipment, hms: "lotos_hagal" } }, { equipment: { ...sweet.equipment, extra: 1 } },
+  { steps: { ...sweet.steps, heat: Infinity } }, { steps: { ...sweet.steps, pull: null } },
+  { steps: { ...sweet.steps, steam: -1 } }, { steps: { ...sweet.steps, adjust: 100 } },
+];
+for (const patch of bad) assert.equal(isDuelEntry({ ...sweet, ...patch }), false, JSON.stringify(patch));
+for (const v of [null, [], undefined, {}, { ...failed, score: 50 }]) assert.equal(isDuelEntry(v), false);
+assert.throws(() => compareEntries(naru, { ...sweet, relief: 1 }, floral), TypeError);
+
+// キャラの特徴と難易度。全店舗で同じ一台の鏡合わせ・左右交換・送受信が同じ判定になる。
+assert.ok(makeCpuEntry("ageha", "easy", naru, () => 0).failed);
+assert.equal(makeCpuEntry("dr_charcoal", "normal", naru, () => .5).steps.heat, 91);
+for (const rival of RIVALS) {
+  for (const id of ["naru", "ageha", "adam", "minto", "dr_charcoal", "hajime"]) {
+    const scores = ["easy", "normal", "hard"].map(level => {
+      const cup = makeCpuEntry(id, level, rival, () => .5);
+      assert.ok(isDuelEntry(cup));
+      if (id === "adam") assert.ok(cup.mix.double_apple >= 6);
+      const copy = JSON.parse(JSON.stringify(cup));
+      assert.equal(compareEntries(rival, cup, copy).winner, null);
+      const a = compareEntries(rival, cup, sweet), b = compareEntries(rival, sweet, copy);
+      const swap = side => side === null ? null : 1 - side;
+      assert.equal(a.winner, swap(b.winner));
+      assert.deepEqual(a.votes, b.votes.map(v => ({ ...v, side: swap(v.side) })));
+      return cup.score;
+    });
+    assert.ok(scores[0] < scores[1] && scores[1] < scores[2]);
+  }
+}
+assert.deepEqual(arcade, freshProgress());
+assert.deepEqual(judge(naru, arcade, sweet), before);
+console.log("水煙VS 一台勝負の比較審査・引き分け・提出記録・攻略の分離 OK");
