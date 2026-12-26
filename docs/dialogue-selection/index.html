@@ -52,9 +52,14 @@ mark{background:#f8dcd5;color:#702e19;border-radius:2px}.panel:last-child mark{b
 .buttons{gap:10px;margin:22px 0 10px}
 .buttons button{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;border:1.5px solid var(--choice);color:var(--choice)}
 [data-status="採用"]{--choice:#146955}[data-status="見送り"]{--choice:#715060}[data-status="保留"]{--choice:#875719}
+[data-status="別案で直す"]{--choice:#523f79}
+#receipt{margin:0 0 10px;color:var(--green);font-size:14px;font-weight:700;overflow-wrap:anywhere}
+#receipt:empty,#corrected:empty{display:none}
+#instruction,#corrected{font-size:13px;color:var(--muted);margin:12px 0}
+#corrected{background:#fff0d7;color:#745015;padding:8px 12px;border-radius:6px}
 #list i{font-style:normal;color:var(--choice,var(--muted));font-size:12px}
 .buttons button[aria-pressed=true]{color:white;background:var(--choice)}.buttons button:hover{box-shadow:0 0 0 1px var(--choice);border-color:var(--choice)}
-#save,#totals,#tip{font-size:13px;font-weight:600;color:var(--muted)}#totals{margin:0 2px 9px}#save{color:var(--green)}#save.error{color:#ab3117}
+#save,#totals,#tip{font-size:13px;font-weight:600;color:var(--muted)}#totals{margin:0 2px 9px;display:flex;gap:3px 10px;flex-wrap:wrap}#totals span{white-space:nowrap}#save{color:var(--green)}#save.error{color:#ab3117}
 #empty{text-align:center;padding-block:60px}#tip{margin-top:14px}
 #jump,summary{display:none}#applied{margin-left:6px;float:right}
 @media(max-width:900px){.filters{grid-template-columns:1fr 1fr 1.3fr}.layout{display:block}aside,#tip{display:none}#jump{display:block;margin-bottom:13px}.mast{gap:12px}.brand{gap:9px}.text{font-size:17px}#path{display:block}#path:before{content:""}}
@@ -68,6 +73,9 @@ article{padding:14px}#jump{margin-bottom:9px}.controls{gap:5px}.row{gap:8px}.bad
 .compare{gap:7px}.panel{padding:10px}.text{font-size:16px;line-height:1.75}.context,.why{gap:9px;font-size:14px}#before{margin-top:16px}.why{margin-top:16px;padding-block:14px}
 .buttons{gap:6px;margin-top:15px}.buttons button{font-size:15px;min-height:46px;gap:5px}.buttons svg{width:16px}
 }
+@media(max-width:740px), (min-width:901px) and (max-width:1030px){
+.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 <header><div class="mast">
 <div class="brand"><svg aria-hidden="true" width="42" height="54" viewBox="0 0 42 54" fill="none" stroke="#f1ca87" stroke-linecap="round" stroke-width="2"><path d="M4 41q7-11 17-8t18-8M6 47q5-8 16-8t14-6M12 52q2-4 10-6t9-4M6 32C20 20 35 32 34 17S7 17 12 6q2-4 8-5M25 19C17 16 4 20 6 9"/></svg><div><p>水煙前線 ・ 水煙VS</p><h1>台詞の選別</h1></div></div>
@@ -79,7 +87,7 @@ article{padding:14px}#jump{margin-bottom:9px}.controls{gap:5px}.row{gap:8px}.bad
 <label>作品<select id="game"><option value="">両作品</option><option>本編</option><option>水煙VS</option></select></label>
 <label>分類<select id="category"><option value="">すべて</option></select></label>
 <label>場面<select id="stage"><option value="">すべての場面</option></select></label>
-<label>判断<select id="decision"><option value="">すべて</option><option>未選択</option><option>採用</option><option>見送り</option><option>保留</option><option>要確認</option></select></label>
+<label>判断<select id="decision"><option value="">すべて</option><option>未選択</option><option value="採用">修正案を採用</option><option>別案で直す</option><option value="見送り">原文のまま</option><option>保留</option><option>要確認</option></select></label>
 <label>検索<input type="search" id="query" placeholder="番号、話者、場面、本文"></label>
 <button id="clear">解除</button>
 </div>
@@ -89,11 +97,13 @@ article{padding:14px}#jump{margin-bottom:9px}.controls{gap:5px}.row{gap:8px}.bad
 <div class="layout">
 <aside><div class="listTitle"><b>改善案</b><span id="size"></span></div><div id="list"></div></aside>
 <div>
+<p id="receipt" role="status"></p>
 <article id="empty" hidden>条件に合う案はありません。<br>「解除」で全件に戻れます。</article>
 <article id="sheet">
 <div class="row"><div class="controls"><b class="serial" id="serial"></b><span id="kind" class="badge"></span><span class="badge" id="check">要確認</span></div>
 <nav><button id="back" aria-label="前の案">‹</button><span id="pos"></span><button id="forward" aria-label="次の案">›</button></nav></div>
 <h2 id="speaker"></h2><div><span id="scene"></span><span id="path"></span></div>
+<p id="corrected"></p>
 <div class="context" id="before"><b>前</b><p id="prev"></p></div>
 <div class="compare">
 <div class="panel"><b>原文</b><p id="original" class="text"></p></div>
@@ -101,9 +111,11 @@ article{padding:14px}#jump{margin-bottom:9px}.controls{gap:5px}.row{gap:8px}.bad
 </div>
 <div class="context"><b>後</b><p id="next"></p></div>
 <div class="why"><b>理由</b><p id="reason"></p></div>
+<p id="instruction">選ぶと判断を保存し、次の案に進みます。「別案で直す」は後で書き直すための印です。どの選択も原文には反映されません。</p>
 <div class="buttons" role="group" aria-label="この案の判断">
-<button data-status="採用"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 10l5 5 9-10"/></svg>採用</button>
-<button data-status="見送り"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4"/></svg>見送り</button>
+<button data-status="採用"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 10l5 5 9-10"/></svg>修正案を採用</button>
+<button data-status="別案で直す"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13 14 2l4 4L7 17l-5 1zM11 5l4 4"/></svg>別案で直す</button>
+<button data-status="見送り"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4"/></svg>原文のまま</button>
 <button data-status="保留"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="3" aria-hidden="true"><path d="M7 3v14M13 3v14"/></svg>保留</button>
 </div>
 <div class="row"><span id="save" role="status"></span><button id="unread">次の未選択へ →</button></div>
@@ -26357,6 +26369,7 @@ $('filters').open=!compact.matches;
 compact.addEventListener('change',()=>{$('filters').open=!compact.matches});
 const actions=[...document.querySelectorAll('.buttons button')];
 const statuses=actions.map(b=>b.dataset.status),state=new Map();
+const labelFor=s=>s==='見送り'?'原文のまま':s==='採用'?'修正案を採用':s;
 const serial=r=>'#'+String(r.id).padStart(4,'0');
 const value=r=>state.get(r.uid)||'未選択';
 const needs=r=>r.reason.includes('要確認');
@@ -26392,12 +26405,16 @@ function updateCounts(){
  const b=document.createElement('b');b.textContent=state.size;
  $('number').append(b,' / '+rows.length+' 件 選別済み');
  $('progress').max=rows.length;$('progress').value=state.size;
- $('totals').textContent=['未選択',...statuses].map(s=>s+' '+rows.filter(r=>value(r)===s).length).join('　');
+ $('totals').replaceChildren(...['未選択',...statuses].map(s=>{
+  const item=document.createElement('span');
+  item.textContent=s+' '+rows.filter(r=>value(r)===s).length;
+  return item;
+ }));
  $('applied').textContent=filters.some(id=>$(id).value)?matched.length+' 件に絞り込み中':'';
  $('size').textContent=matched.length+' 件';
  $('save').textContent=persistent?'このブラウザに自動保存'+(active?' ・ '+value(active):''):'自動保存できません。上の「選別結果を保存」で書き出してください。';
  $('save').classList.toggle('error',!persistent);
- if(!active&&!persistent)$('totals').textContent+='　自動保存できません。選別結果を保存してください。';
+ if(!active&&!persistent)$('totals').append('自動保存できません。選別結果を保存してください。');
 }
 function paint(a,b){
  const left=Array.from(a),right=Array.from(b);
@@ -26413,6 +26430,7 @@ function paint(a,b){
  }
 }
 function select(r,scroll=false){
+ $('receipt').textContent='';
  active=r;
  $('sheet').hidden=!r;$('empty').hidden=!!r;$('jump').hidden=!r;
  updateCounts();
@@ -26425,6 +26443,7 @@ function select(r,scroll=false){
  $('kind').textContent=$('kind').dataset.category=r.category;
  $('check').hidden=!needs(r);
  $('speaker').textContent=r.speaker;
+ $('corrected').textContent=[408,1238].includes(r.id)?'誤字として別途修正する箇所です。ここでは点検時の原文を表示しています。':'';
  $('path').textContent=r.file+'　'+r.line+'行';
  $('scene').textContent=r.game+' ・ '+r.scene;
  context('prev',r.prev);context('next',r.next);
@@ -26460,18 +26479,27 @@ function filter(keep=false,scroll=false){
   jump.append(new Option(serial(r)+'　'+value(r)+'　'+r.speaker+'　'+clean(r.original).slice(0,24),r.id));
  }
  $('list').replaceChildren(list);$('jump').replaceChildren(jump);
- select(keep&&matched.includes(active)?active:matched[keep&&i>0?Math.min(i,matched.length-1):0],scroll);
+ select(keep&&matched.includes(active)?active:matched[keep&&i>0&&i<matched.length?i:0],scroll);
 }
 for(const b of actions)b.onclick=()=>{
  const r=active,choice=b.dataset.status;
+ if(!r)return;
  state.set(r.uid,choice);
  try{localStorage.setItem(prefix+r.uid,choice)}catch{persistent=false}
  const d=$('decision').value;
- if(d&&d!=='要確認'&&choice!==d){filter(true,true);return}
- const i=matched.indexOf(r),label=$('list').children[i].querySelector('i');
- label.dataset.status=label.textContent=choice;
- $('jump').options[i].textContent=serial(r)+'　'+choice+'　'+r.speaker+'　'+clean(r.original).slice(0,24);
- select(r);
+ const i=matched.indexOf(r);
+ if(d&&d!=='要確認'&&choice!==d){
+  // 判断の絞り込みから外れた案の位置に、次の案が繰り上がる。
+  filter(true);
+ }else{
+  const label=$('list').children[i].querySelector('i');
+  label.dataset.status=label.textContent=choice;
+  $('jump').options[i].textContent=serial(r)+'　'+choice+'　'+r.speaker+'　'+clean(r.original).slice(0,24);
+  select(matched[i+1] || r);
+ }
+ const end=!active?'　この条件の案はすべて確認しました。':active===r?'　最後の案です。':'';
+ $('receipt').textContent=serial(r)+'「'+labelFor(choice)+'」'+(persistent?'を保存しました。':'を一時記録しました。結果を書き出してください。')+end;
+ if($('receipt').getBoundingClientRect().top<0)$('receipt').scrollIntoView({block:'start'});
 };
 for(const f of filters)$(f).oninput=()=>{if(f==='game'||f==='category')stages();filter()};
 $('clear').onclick=()=>{for(const f of filters)$(f).value='';stages();filter()};
@@ -26495,12 +26523,21 @@ $('download').onclick=()=>{
  const link=document.createElement('a');link.href=url;link.download='水煙前線・水煙VS_選別結果.json';
  link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 };
+// 再読込直後に届く保存済みの通知は無視し、別タブの連続変更はまとめて描画する。
+let pendingRefresh=false;
 window.addEventListener('storage',e=>{
- if(e.key===prefix+'cursor'||(e.key&&!e.key.startsWith(prefix)))return;
- if(!e.key)state.clear();
- else if(statuses.includes(e.newValue))state.set(e.key.slice(prefix.length),e.newValue);
- else state.delete(e.key.slice(prefix.length));
- filter(true);
+ if(e.storageArea!==localStorage||e.key===prefix+'cursor'||(e.key&&!e.key.startsWith(prefix)))return;
+ if(e.key===null)state.clear();
+ else{
+  const uid=e.key.slice(prefix.length),saved=localStorage.getItem(e.key);
+  if(state.get(uid)===saved)return;
+  if(statuses.includes(saved))state.set(uid,saved);
+  else state.delete(uid);
+ }
+ if(!pendingRefresh){
+  pendingRefresh=true;
+  requestAnimationFrame(()=>{pendingRefresh=false;filter(true)});
+ }
 });
 filter(true);
 </script>
