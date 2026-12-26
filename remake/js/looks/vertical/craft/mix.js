@@ -78,6 +78,17 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
     target, bar, list,
   ]);
   ctrl.prepend(spots.summary);
+  // 長押しで0gになると「−」が次の葉のボタンに差し替わる。
+  // 離した指の click が同じ位置の別のボタンに来ても、そちらを1g減らさない。
+  let pressed;
+  ctrl.addEventListener("pointerdown", event => { pressed = event.target.closest("button"); }, true);
+  ctrl.addEventListener("click", event => {
+    if (event.detail && pressed && !pressed.isConnected && event.target.closest("button") !== pressed) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    pressed = null;
+  }, true);
   ok.classList.remove("vtc-ok");
   return {
     select(item, selected) {
@@ -371,6 +382,8 @@ export const mixView = {
           setText(baseButton, baseSource.label);
           setAttr(baseButton, "aria-pressed", String(swapping));
         }
+        const returnToShelf = summary && chosen?.tile.hidden && !chosen.row.grams;
+        const moveFocus = returnToShelf && document.activeElement === chosen.minus;
         const ratios = rule.fixed && total === cap ? mixPercents(cs.mix) : null;
         for (const item of rows) {
           const amount = `${item.row.grams}g`;
@@ -391,7 +404,11 @@ export const mixView = {
           if (full) holds.get(item.plus).end();
         }
         // 棚外の葉が0gになったら、解禁された棚へ戻す。長押しは上で停止済み。
-        if (summary && chosen?.tile.hidden && !chosen.row.grams) filter(selection.genre);
+        if (returnToShelf) {
+          filter(selection.genre);
+          if (moveFocus) chosen.tile.focus({ preventScroll: true });
+        }
+        if (summary) ctrl.classList.toggle("at-limit", !!rule.atLimit && !!chosen?.tile.hidden);
         for (const { source, button } of extras) {
           setFlag(button, "disabled", !!source.disabled);
           if ("pressed" in source) setAttr(button, "aria-pressed", String(source.pressed));

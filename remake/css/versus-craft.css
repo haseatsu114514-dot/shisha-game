@@ -1323,3 +1323,10 @@
 @keyframes vs-part-word { from { opacity: 0; transform: scale(1.7); } }
 @keyframes vs-part-now { from { scale: 1; background: #2a1744; } }
 @keyframes vs-part-out { to { transform: translateX(-105%); } }
+
+/* 6種とも絞り込みの外なら、内訳で選択中の葉の「−」から枠を空ける。 */
+.vtc[data-step="mix"] .vtc-mix-controls.at-limit .vtc-mix-selected button:nth-child(2):enabled {
+  background: #ffdf70;
+  border-color: #fff3ba;
+  color: #341046;
+}
