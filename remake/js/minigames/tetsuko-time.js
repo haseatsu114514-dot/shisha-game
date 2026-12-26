@@ -205,7 +205,7 @@ const RESULT_FILL_MS = 700, RESULT_GIFT_MS = 2200, RESULT_LEAVE_MS = 2800, RESUL
 /** この長さだけ触らずにいると、隣で見守っていることになる（見守る＝操作と同じ扱い）。 */
 export const WATCH_IDLE_MS = 7000;
 // 一瞬だけのしぐさの絵（鳴く・つつく）は、この長さで表情の絵に戻す（口を開けたまま止まらない）。
-const FLEETING_ART = Object.freeze({ mew: 1500, poke: 1300 });
+const FLEETING_ART = Object.freeze({ mew: 1500, poke: 1300, stand: 1500 });
 // 体の小さな動き（.tt-cat-body に Web Animations で掛ける。姿勢の transform とは別の層）
 const MOVES = Object.freeze({
   squish: [[{ transform: "scale(1.03, .97)" }, { transform: "scale(.98, 1.03)", offset: .55 }, { transform: "none" }], 320],
@@ -798,7 +798,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       image.src = src;
     }
     if (!reduced && typeof Image !== "undefined") {
-      for (const art of ["crouch", "leap"]) if (hasPose(art)) loadPose(poseUrl(art));
+      for (const art of ["crouch", "leap", "stand"]) if (hasPose(art)) loadPose(poseUrl(art));
     }
     const canShoot = () => !done && !panel && (!!session.moment || session.yard.gathering) && (!leaving || session.moment === "see_off");
     const canShootGuest = () => !done && !panel && !leaving && !wrapping && !session.ended && session.blackCat;
@@ -1095,7 +1095,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (reaction.moment) seenMoments.add(reaction.moment);
       renderCat();
       // 来客の抽選間隔はそのまま。二度目以降のおねだりも字幕では案内する。
-      const routine = routineReaction(reaction) && !reaction.wish && !reaction.granted;
+      // 丸まっていた時の文がスコ座りに重ならないよう、座り直したところで更新する。
+      const routine = routineReaction(reaction) && !reaction.wish && !reaction.granted && reaction.id !== "lean";
       if (reaction.id === "ask") asked = true;
       const thought = routine ? "" : tetsukoThought(session, reaction);
       setCaption(visitCaption(session, reaction), { quiet: routine, thought, tip: routine ? "" : careHint(session, reaction) });
@@ -1380,7 +1381,9 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     const headPoint = () => {
       const rect = cat.getBoundingClientRect();
       const curled = session.cat.face === "sleep" || session.cat.pose === "tunnel";
-      return yardPoint({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height * (curled ? .4 : .04) });
+      // 後ろ足で立った時は、座った姿の枠より上に耳が出る。
+      const top = session.cat.art === "stand" ? -.38 : curled ? .4 : .04;
+      return yardPoint({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height * top });
     };
     const toyHome = () => { const c = catCenter(); return { x: Math.min(yard.clientWidth - 48, c.x + 132), y: c.y - 30 }; };
     const clampTip = point => ({ x: Math.max(36, Math.min(yard.clientWidth - 36, point.x)), y: Math.max(90, Math.min(yard.clientHeight - 30, point.y)) });

@@ -336,7 +336,13 @@ export function createTalkScene(frame, refresh) {
     const { dialogueId, line } = background;
     // 裏口の短い訪問。通常の座り絵では姿勢が合わない間だけ、ふれあいで使う絵に寄る。
     let pose = "";
-    if (dialogueId === "ch3_outing_tetsuko_lap") {
+    if (dialogueId === "ch3_outing_tetsuko_sit" ||
+        (dialogueId === "ch3_outing_tetsuko" && line >= 0 && line <= 3)) {
+      pose = "suko";
+    } else if (dialogueId === "ch3_outing_tetsuko_wait" && line >= 0 && line <= 6) {
+      // パンを口に運ぶ一瞬だけ立ち、しまうと前足をつく。選択後の鳴き声は通常の立ち絵。
+      pose = line === 3 ? "stand" : "watch";
+    } else if (dialogueId === "ch3_outing_tetsuko_lap") {
       // 膝に乗ってから目を閉じる。選択後は本筋の行番号がないので、直前の寝姿を保つ。
       if (line < 0) pose = actors.dataset.tetsuko === "nap" ? "nap" : "";
       else if (line >= 5) pose = "nap";
@@ -347,6 +353,7 @@ export function createTalkScene(frame, refresh) {
       pose = line >= 8 ? "box-deep" : "box";
     }
     setData(actors, "tetsuko", pose);
+    bg.classList.toggle("tetsuko-bench", pose === "suko" || pose === "watch" || pose === "stand");
     actors.classList.toggle("show-table", dialogueId === "ch1_naru_first" && line === 18);
     actors.classList.toggle("at-sink", dialogueId === "ch3_outing_enmaku_visit_f" && (line === 9 || line === 10));
     const diagramOn = syncDiagram();

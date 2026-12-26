@@ -160,6 +160,7 @@ def handdrawn_portraits():
     同じく handdrawn 経由の振り分けから外す（2026-12-20 オーナー決定）。
     つむぎも 2026-12-21 に新デザイン（character_variants/new/tsumugi、v7）へ差し替えたため、
     同じく handdrawn 経由の振り分けから外す（2026-12-21 オーナー決定）。
+    てつこは切り替え前のアニメ調の5表情（character_variants/new/tetsuko）を使う。
     ココタン（内部ID pakki）は全画風でトングうさぎの姿に統一する。
     つむぎ・りおの handdrawn 側のファイルは旧デザインなので 2026-12-22 に削除した（オーナー指示）。
     """
@@ -167,7 +168,7 @@ def handdrawn_portraits():
     entries = {}
     for path in sorted(base.glob("*/chr_*.webp")):
         stem = path.parent.name
-        if stem in ("hajime", "rio", "tsumugi", "pakki"):
+        if stem in ("hajime", "rio", "tsumugi", "pakki", "tetsuko"):
             continue
         entries.setdefault(stem, []).append(path.stem.removeprefix(f"chr_{stem}_"))
     return actor_keys(entries)

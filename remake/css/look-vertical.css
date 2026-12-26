@@ -259,6 +259,20 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   background: url("../img/ui/tetsuko/scene_lap_sit.webp") center bottom / cover no-repeat;
 }
 .vt-actors[data-tetsuko="nap"]::after { background-image: url("../img/ui/tetsuko/scene_lap_nap.webp"); }
+/* 裏口のベンチの中央（背景の左から32%、上から60%）に足元を合わせる。 */
+.vt-bg.tetsuko-bench {
+  height: 160%; aspect-ratio: 1672 / 941; top: -29%; left: 50%; right: auto; translate: -32% 0;
+}
+.vt-actors[data-tetsuko="suko"]::after,
+.vt-actors[data-tetsuko="stand"]::after {
+  height: 56%; bottom: 30.5%;
+  background: url("../img/ui/tetsuko/cat_suko.svg") center bottom / auto 100% no-repeat;
+}
+.vt-actors[data-tetsuko="stand"]::after { background-image: url("../img/ui/tetsuko/cat_stand.svg"); }
+.vt-actors[data-tetsuko="watch"]::after {
+  bottom: 29%;
+  background: url("../img/sprites/character_variants/new/tetsuko/chr_tetsuko_normal.webp") center bottom / auto 156% no-repeat;
+}
 .vt-actors[data-tetsuko="belly"]::after { background: url("../img/ui/tetsuko/cat_belly.webp") center bottom / auto 100% no-repeat; }
 .vt-actors[data-tetsuko^="box"]::after {
   left: 10%; width: 80%; height: auto; aspect-ratio: 1;

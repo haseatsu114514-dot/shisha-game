@@ -12,9 +12,9 @@ export const ART_READY = Object.freeze({
   background: true,           // bg_mukai_backdoor_day / _night
   // しぐさ: #2690 の A 段8枚（PR #2715 の候補から 2026-11-11 採用）と、#3214（TKT26）の "leap","flop","mew","poke"、
   // #2690 の B 段 "walk_a","walk_b","lookback","stretch"（#3214 の残り・オーナー経由の zip・2026-11-11 採用）。
-  // 絵はどれも右向き（画面が data-flip で左右を返す。歩く間は歩く向きで返す）。
+  // スコ座りと後ろ足で立つ姿は正面のSVG。歩く間は data-flip で進む向きに返す。
   poses: Object.freeze(["loaf", "crouch", "reach", "hug", "groom", "yawn", "belly", "rub", "leap", "flop", "mew", "poke",
-    "walk_a", "walk_b", "lookback", "stretch"]),
+    "walk_a", "walk_b", "lookback", "stretch", "suko", "stand"]),
   // 小物: #2697（#2691）の原画を採用（2026-11-07・TKT13）。lap（はじめの膝）と tunnel_tail（トンネルから出るしっぽ）は #3214（2026-11-11）。
   props: Object.freeze(["box", "ball", "cushion", "scratcher", "tunnel", "bed", "cage", "plate", "teaser", "brush", "lap", "tunnel_tail"]),
   // UI: 紙×ラベンダーの "icons","notebook","photo_frame","tape","memo","paw_stamp","caption","toolbox","button"（#2691・専用テーマ後は使わない）。
@@ -45,7 +45,8 @@ export const hasScene = name => !!name && ART_READY.scenes.includes(name);
 export const sceneUrl = name => hasScene(name) ? imgFileUrl(`ui/tetsuko/scene_${name}.webp`) : null;
 export const giftUrl = id => ART_READY.gifts.includes(id) ? imgFileUrl(`ui/tetsuko/gift_${id}.webp`) : null;
 export const blackCatUrl = () => imgFileUrl("ui/tetsuko/cat_guest_black.webp");
-export const poseUrl = name => hasPose(name) ? imgFileUrl(`ui/tetsuko/cat_${name}.webp`) : null;
+export const poseUrl = name => hasPose(name)
+  ? imgFileUrl(`ui/tetsuko/cat_${name}.${name === "suko" || name === "stand" ? "svg" : "webp"}`) : null;
 export const propUrl = (id, part = "") => hasProp(id) ? imgFileUrl(`ui/tetsuko/prop_${id}${part ? `_${part}` : ""}.${id === "cage" ? "svg" : "webp"}`) : null;
 export const uiUrl = name => hasUi(name) ? imgFileUrl(name === "tk_logo" ? "ui/tetsuko/ui_tk_wordmark.svg" : `ui/tetsuko/ui_${name}.webp`) : null;
 /** 専用テーマのアイコン（#3213 のシートから1つずつ切り出した絵）。名前は tetsuko-time.js の ICONS と同じ。 */
