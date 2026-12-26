@@ -1,6 +1,6 @@
 /* 水煙VS。対戦ポスターの墨、各店の差し色と赤い斜線を入口にも使う。 */
 /* 本文の小さい書体に無い、水煙VSの字だけ（remake/tools/build_font.py --versus）。全部入りを読まずに最後まで遊べる。 */
-@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Versus.woff2?v=20261227") format("woff2"); font-weight: 100 900; font-display: block; unicode-range: U+B1,U+422,U+43D-43E,U+441-442,U+447,U+44C,U+4E01,U+4E09,U+4E21,U+4E26,U+4E38,U+4E45,U+4E94,U+4EFB,U+4F1D,U+4F4D-4F4E,U+4F59,U+4F9B,U+4FA1,U+500D,U+5019,U+5024,U+504F,U+5074,U+50AC,U+50B7,U+511A,U+5145,U+5171,U+5177-5178,U+51B7,U+5203,U+5217,U+5224,U+5236-5237,U+5272,U+529F,U+52D8,U+5316-5317,U+5320,U+533B,U+5357-5358,U+539A,U+539F,U+53CB-53CE,U+53E5,U+53EF,U+53F2,U+53F7,U+541B,U+5451,U+5468,U+5473,U+547C-547D,U+54B2,U+54C1,U+5510,U+5589,U+559C,U+565B,U+56DB,U+56E3,U+56F0,U+56F2,U+56FA,U+5747,U+57CB,U+5805,U+58F2,U+58FA,U+591A,U+592E,U+5968,U+5996,U+59B9,U+59CB,U+59EB,U+5B09,U+5B88-5B89,U+5BB5,U+5BB9,U+5BC2,U+5BC6,U+5BE7,U+5BE9,U+5BF8,U+5C02,U+5C04,U+5C3D-5C3E,U+5C40,U+5C5E,U+5CF6,U+5D29,U+5DE1,U+5E2B,U+5E2F,U+5E33,U+5E3D,U+5E45,U+5E73,U+5EF6,U+5F15,U+5F31,U+5F37,U+5F3E,U+5F71,U+5F79,U+5F84,U+5FAE,U+5FB4,U+5FD8-5FD9,U+5FDC,U+5FF5,U+6012,U+601D,U+602A,U+6094,U+60A9,U+60DC,U+614B-614C,U+6163,U+6170,U+61B6,U+6226,U+624D,U+6253,U+6255,U+6271,U+6291,U+629C,U+629E,U+62BC,U+62E0,U+6311,U+631F,U+6357,U+63A1-63A2,U+63A8,U+63C3,U+63CF-63D0,U+63DA-63DB,U+63F4,U+63FA,U+6458,U+6483,U+64AE,U+64CD,U+653B,U+6557,U+6559,U+6570,U+65AC,U+65E7,U+6614,U+661F,U+6628,U+666E,U+6676,U+66B4,U+66FF,U+6709,U+671B,U+671F,U+672B,U+6750,U+6797,U+679A,U+67C4,U+67F1,U+67FB,U+683C,U+6843,U+68B0,U+68D2,U+68DA,U+691C,U+6975,U+697D,U+69D8,U+6A19,U+6A8E,U+6B20,U+6B32,U+6B4C,U+6B63,U+6B6F,U+6BB4,U+6BCE,U+6C41,U+6D45,U+6D78,U+6DFB,U+6E21,U+6E29,U+6E2C,U+6E80,U+6EB6,U+6F14,U+6FC0,U+6FC3,U+7070,U+708E,U+7126,U+71BE,U+71C3,U+7206,U+7279,U+72B6,U+72D9,U+72ED,U+7372,U+7387,U+751F,U+7533,U+7565,U+7570,U+767A,U+7684,U+76D7,U+76DB,U+7763,U+77E2,U+77ED,U+7815,U+7834,U+78E8,U+793E,U+7968,U+79C1,U+79F0,U+7A0B,U+7A3F,U+7A4F,U+7A74,U+7AEF,U+7B49,U+7B54,U+7BA1,U+7BC4,U+7C89,U+7CBE,U+7CFB,U+7D05,U+7D20,U+7D2B,U+7D30,U+7D50,U+7D5E,U+7D76,U+7D99,U+7DAD,U+7DCF,U+7DD1-7DD2,U+7E26,U+7E2E,U+7E3E,U+8010,U+8017,U+8077,U+80A9,U+80FD,U+820C,U+821E,U+822A,U+82AF,U+82B1,U+82FA,U+83D3,U+843D,U+84B8,U+84CB,U+8587,U+8594,U+8679,U+88AB,U+88D5,U+88DC,U+89E6,U+8A00,U+8A0E,U+8A33,U+8A55,U+8A73,U+8A9E,U+8AAC,U+8AB2,U+8ACB,U+8AD6,U+8B1B,U+8B58,U+8B66,U+8C5A,U+8CB8,U+8CEA,U+8D70,U+8D77,U+8D8A,U+8E0F,U+8EAB,U+8EE2,U+8EFD,U+8F09,U+8F29-8F2A,U+8FF7,U+9003,U+901F-9020,U+9045,U+9060,U+9069,U+907F,U+90ED,U+9162,U+916C,U+91C9,U+91CD,U+91E3,U+9583,U+95C7,U+95D8,U+964D,U+9694,U+9699,U+96A0,U+96E3,U+96EA,U+975E,U+97FB,U+97FF,U+9805-9806,U+984C,U+9858,U+985E,U+98DF,U+9996,U+9A0E,U+9A13,U+9A5A,U+9AA8,U+9B42,U+9EC4,U+9F3B,U+9F8D; }
+@font-face { font-family: "Suien Gothic"; src: url("../fonts/NotoSansJP-Versus.woff2?v=20261228") format("woff2"); font-weight: 100 900; font-display: block; unicode-range: U+B1,U+422,U+43D-43E,U+441-442,U+447,U+44C,U+4E01,U+4E09,U+4E21,U+4E26,U+4E38,U+4E45,U+4E59,U+4E92,U+4E94,U+4EFB,U+4F1D,U+4F4D-4F4E,U+4F59,U+4F9B,U+4FA1,U+500D,U+5019,U+5024,U+504F,U+5074,U+50AC,U+50B7,U+511A,U+5145,U+5171,U+5177-5178,U+51A0,U+51B7,U+5203,U+5217,U+5224,U+5236-5237,U+5272,U+529F,U+52D8,U+52DF,U+5316-5317,U+5320,U+533B,U+5357-5358,U+5373,U+539F,U+53CB-53CE,U+53E5,U+53EF,U+53F2,U+53F7,U+541B,U+5426,U+5451,U+5468,U+5473,U+547C,U+54B2,U+54C1,U+5510,U+5589,U+559C,U+565B,U+56DB,U+56E3,U+56F0,U+56F2,U+56FA,U+5747,U+578B,U+57CB,U+5805,U+58F2,U+58FA,U+591A,U+592E,U+5968,U+5996,U+59B9,U+59CB,U+59EB,U+5B09,U+5B88-5B89,U+5BA4,U+5BB5,U+5BB9,U+5BC2,U+5BC6,U+5BE7,U+5BE9,U+5BF8,U+5C02,U+5C04,U+5C3D-5C3E,U+5C40,U+5C5E,U+5C71,U+5CF6,U+5D29,U+5DE1,U+5E2B,U+5E2F,U+5E33,U+5E3D,U+5E45,U+5E73,U+5EF6,U+5F15,U+5F1F,U+5F31,U+5F37,U+5F3E,U+5F71,U+5F79,U+5F84,U+5FAE,U+5FB4,U+5FD8-5FD9,U+5FDC,U+5FF5,U+6012,U+601D,U+602A,U+6094,U+60A9,U+60DA,U+60DC,U+614B-614C,U+6163,U+6170,U+61B6,U+6226,U+624D,U+6253,U+6255,U+6271,U+6291,U+629C,U+629E,U+62BC,U+62DB,U+62E0,U+6311,U+631F,U+6357,U+6368,U+63A1-63A2,U+63A5,U+63A8,U+63C3,U+63CF-63D0,U+63DA-63DB,U+63F4,U+63FA,U+6458,U+6483,U+64AE,U+64CD,U+653B,U+6557,U+6559,U+6570,U+65AC,U+65E7,U+6614,U+661F,U+666E,U+6676,U+66B4,U+66FF,U+6709,U+671B,U+671F,U+672B,U+6750,U+6797,U+679A,U+67C4,U+67F1,U+67FB,U+683C,U+6843,U+68B0,U+68D2,U+68DA,U+691C,U+6975,U+697D,U+69D8,U+6A19,U+6A8E,U+6B20,U+6B32,U+6B4C,U+6B63,U+6B6F,U+6BB4,U+6BCE,U+6C41,U+6D45,U+6D78,U+6DFB,U+6E21,U+6E29,U+6E2C,U+6E80,U+6EB6,U+6F14,U+6FC0,U+7070,U+708E,U+7126,U+71BE,U+71C3,U+7206,U+7279,U+72B6,U+72D9,U+72ED,U+7372,U+7387,U+751F,U+7532-7533,U+7565,U+7570,U+767A,U+7684,U+76D7,U+76DB,U+7763,U+77E2,U+77ED,U+7815,U+7834,U+78E8,U+793E,U+7968,U+79C1,U+79F0,U+7A0B,U+7A3F,U+7A4F,U+7A74,U+7AEF,U+7B49,U+7B54,U+7BA1,U+7BC4,U+7C89,U+7CBE,U+7CFB,U+7D05,U+7D20,U+7D2B,U+7D30,U+7D50,U+7D5E,U+7D71,U+7D76,U+7D99,U+7DAD,U+7DCF,U+7DD1-7DD2,U+7E26,U+7E2E,U+7E3E,U+8010,U+8017,U+8077,U+80A9,U+80FD,U+8131,U+820C,U+821E,U+822A,U+82AF,U+82B1,U+82F1,U+82FA,U+83D3,U+843D,U+84B8,U+84CB,U+8587,U+8594,U+8679,U+88AB,U+88D5,U+88DC,U+89E6,U+8A00,U+8A0E,U+8A33,U+8A55,U+8A5E,U+8A73,U+8A9E,U+8AAC,U+8AB2,U+8ACB,U+8AD6,U+8B1B,U+8B58,U+8B66,U+8C5A,U+8CB8,U+8CDB,U+8CEA,U+8D70,U+8D77,U+8D85,U+8D8A,U+8E0F,U+8EAB,U+8EE2,U+8EFD,U+8F03,U+8F09,U+8F29-8F2A,U+8FF7,U+9000,U+9003,U+9006,U+901F-9020,U+9045,U+9060,U+9069,U+907F,U+90ED,U+9162,U+916C,U+9178,U+91C9,U+91CD,U+91E3,U+9583,U+95C7,U+95D8,U+964D,U+9694,U+9699,U+96A0,U+96E3,U+96EA,U+9727,U+975E,U+97FB,U+97FF,U+9805-9806,U+984C,U+9858,U+985E,U+98DF,U+9996,U+9A0E,U+9A13,U+9A5A,U+9AA8,U+9B42,U+9EC4,U+9F3B,U+9F8D; }
 @font-face { font-family: "Suien Name"; src: url("../fonts/ZenOldMincho-Versus.woff2?v=20261227") format("woff2"); font-weight: 700; font-display: block; unicode-range: U+4E21,U+4E26,U+4E94,U+4F1D,U+4F3C,U+4F9B,U+4FC2,U+4FFA,U+5143,U+5145,U+5177,U+51B7,U+5217,U+52B9,U+533B,U+53E3,U+540D,U+541B,U+5473,U+547C,U+5510,U+559C,U+56DB,U+56E3,U+5897,U+58F0,U+58F2,U+597D,U+59CB,U+59EB,U+5BDD,U+5BDF,U+5BFE,U+5C40,U+5C5E,U+5DFB,U+5E2B,U+5E3D,U+5E45,U+5E83,U+5EF6,U+5F53,U+5FD8,U+5FDC,U+5FF5,U+6012,U+601D,U+60A9-60AA,U+60DC,U+6226,U+624D,U+629C,U+6307,U+63A2,U+63D0,U+63DA,U+63F4,U+64AE,U+653B,U+6570,U+6614,U+666E,U+66F8,U+6708,U+6750,U+679A,U+679C,U+6B4C,U+6B62-6B63,U+6B6F,U+6BB4,U+6BCE,U+6C41,U+6E1B,U+6E29,U+6EB6,U+6FC0,U+7126,U+71B1,U+751F,U+7565,U+7570,U+767A,U+767D,U+7763,U+7968,U+79C1,U+79D2,U+7B54,U+7CFB,U+7D50,U+7DCF,U+8003,U+8005,U+82B1,U+82E6,U+83D3,U+843D,U+84B8,U+8ABF,U+8AD6,U+8B66,U+8C5A,U+8CEA,U+8D64,U+8EFD,U+8FF7,U+9003,U+901A,U+9045,U+904E,U+9162,U+91CD,U+91E3,U+96A3,U+96E2,U+96EA,U+9854,U+9858,U+98DF,U+9AA8; }
 @keyframes sv-cursor { to { transform: scale(.966); } }
 /* 単体ページは1画面で完結する。遊んでいる指で引っ張って更新・ページ送りが起きないようにする。 */
@@ -2412,12 +2412,13 @@ html, body { overscroll-behavior: none; }
   --gold: #ffe477;
   --paper: #fffdf8;
   --gap: 0;
-  --row: 57px;
-  --face: 85px;
+  --space: calc(var(--sv-height, 100dvh) - max(env(safe-area-inset-top), 8px) - max(env(safe-area-inset-bottom), 8px));
+  --row: clamp(32px, .15 * var(--space) - 32px, 57px);
+  --face: clamp(32px, .2 * var(--space) - 45px, 85px);
   inset: max(env(safe-area-inset-top), 8px) 0 calc(100dvh - var(--sv-height, 100dvh) + max(env(safe-area-inset-bottom), 8px));
   width: min(100vw - 16px, 420px);
   max-width: none;
-  max-height: none;
+  max-height: var(--space);
   margin: auto;
   padding: 0;
   border: 2px solid var(--paper);
@@ -2426,7 +2427,8 @@ html, body { overscroll-behavior: none; }
   background: radial-gradient(#2d136048 1px, transparent 1.2px) 0 0 / 5px 5px, #5f30af;
   font: 700 13px/1.35 var(--font);
   box-shadow: 0 0 0 3px var(--ink), 0 7px var(--ink);
-  overflow: hidden;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
 }
 .sv-judges-sheet::backdrop { background: #160925d9; }
 .sv-judges-sheet header {
@@ -2455,8 +2457,23 @@ html, body { overscroll-behavior: none; }
   height: 12px;
   border-inline: 4px solid var(--gold);
 }
-.sv-taste-key { display: flex; justify-content: space-evenly; font-size: 12px; }
-.sv-taste-key .sv-demand { --mark: 13px; margin-right: 2px; }
+/* 好みと人気度の印を上下で対にし、作り手の補正と分ける。 */
+.sv-taste-key {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  padding-block: 4px;
+  margin: 0 8px 5px;
+  font-size: 12px;
+  background: #37196b;
+}
+.sv-taste-key > span {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.sv-taste-key > span + span { border-left: 1px solid #70499b; }
+.sv-taste-key .sv-demand { --mark: 16px; }
 .sv-judges-sheet table { width: 100%; padding: 8px; border-spacing: var(--gap); table-layout: fixed; }
 .sv-judges-sheet :is(th, td) { padding: 0; font-weight: 900; }
 .sv-judges-sheet thead td { width: 82px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 9px; }
@@ -2575,22 +2592,20 @@ html, body { overscroll-behavior: none; }
 .sv-judges-sheet .sv-judges-close:active { translate: 0 2px; background: #fff0a5; }
 @media (max-width: 379px) {
   .sv-judges-sheet thead td { width: 74px; }
+  .sv-judges-sheet h2 { padding-inline: 10px 20px; font-size: 18px; }
+  .sv-judges-sheet header span { font-size: 12px; white-space: nowrap; }
   .sv-judges-sheet thead small { letter-spacing: -.055em; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) :is(b, .sv-steps) { letter-spacing: -.03em; font-size: 13px; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) .sv-steps i { width: 9px; }
 }
-@media (max-height: 640px) {
-  .sv-judges-sheet { --row: 45px; --face: 58px; }
-  .sv-judges-sheet header { padding-block: 6px 5px; }
-  .sv-judges-sheet thead b { font-size: 16px; }
+@media (max-width: 340px) {
+  .sv-judges-sheet table { padding-inline: 4px; }
+  .sv-judges-sheet .sv-taste-key { margin-inline: 4px; }
 }
-/* 作業中も同じ一枚。上下の安全域を除いた残りを顔と5行に配分し、閉じるの44pxは残す。 */
-@media (max-height: 560px) {
-  .sv-judges-sheet {
-    --space: calc(var(--sv-height) - max(env(safe-area-inset-top), 8px) - max(env(safe-area-inset-bottom), 8px));
-    --face: clamp(32px, var(--space) * .2 - 35px, 58px);
-    --row: clamp(30px, var(--space) * .15 - 21px, 45px);
-  }
+@media (max-height: 680px) {
+  .sv-judges-sheet .sv-taste-key { padding-block: 2px; margin-bottom: 3px; }
+  .sv-taste-key .sv-demand { --mark: 14px; }
+  .sv-judges-sheet thead b { font-size: 16px; }
   .sv-judges-sheet header { padding-block: 4px; }
   .sv-judges-sheet table { padding-block: 2px; }
   .sv-judges-sheet thead th { padding-block: 1px 3px; }

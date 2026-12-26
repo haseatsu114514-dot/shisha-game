@@ -807,13 +807,9 @@
 .vd-maker > strong { color: #ff85ad; font: italic 900 1em var(--font); }
 .vd-maker > strong[data-side="1"] { color: #ffdf70; }
 .sv-judges-sheet:has(.vd-maker) {
-  --space: calc(var(--sv-height, 100dvh) - max(env(safe-area-inset-top), 8px) - max(env(safe-area-inset-bottom), 8px));
-  --row: clamp(31px, .15 * var(--space) - 29px, 57px);
-  --face: clamp(29px, .2 * var(--space) - 48px, 85px);
-  @media (height < 620px) {
-    --row: clamp(31px, .15 * var(--space) - 33px, 45px);
-    & header { padding-block: 4px; }
-    & table { padding-block: 3px; }
+  --row: clamp(31px, .15 * var(--space) - 39px, 57px);
+  --face: clamp(29px, .2 * var(--space) - 55px, 85px);
+  @media (height <= 680px) {
     & > div > .vd-maker { height: 33px; }
   }
 }

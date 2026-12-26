@@ -122,7 +122,8 @@ export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
     ]),
     judgeTable(rival.judges, genre),
     el("div.sv-taste-key", [
-      ["favorite", "大好き"], ["liked", "好き"], ["even", "ふつう"], ["low", "苦手"], ["hot", "大人気"],
+      ["hot", "大人気"], ["favorite", "大好き"], ["liked", "好き"],
+      ["even", "ふつう"], ["mixed", "賛否"], ["low", "苦手"],
     ].map(([status, label]) => el("span", [tasteIcon(status, label), label]))),
     maker,
     el("footer", [close]),
