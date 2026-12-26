@@ -1,5 +1,7 @@
 // water.py と同じ 540×800 座標。half はボトルの中心から内壁までの幅と高さ [半径, y]。
 // 口金の穴から順に胴、内底をなぞる。透明なガラスの厚みと台座を水の外に残す。
+import { CUSTOM_STANDS } from "../../../core/rules.js";
+import { rigCrest, rigGradients } from "../rig-preview.js";
 const profiles = {
   pro: {
     // 銀台は肉厚の底と黒い飾り帯の上で水が止まる。
@@ -47,4 +49,27 @@ export function waterBottle(model) {
     half, top, base: half.at(-1)[1], visibleBase, rim: half[0][1], spill: [270 + radius, mouth],
     pivot: [270, (mouth + half.at(-1)[1]) / 2],
   };
+}
+
+// 月食の円弧は口金と上の目安線の間に収める。水面と判定線はこの上に描く。
+export function waterBottleFinish(id, { half, visibleBase }, skin, guide) {
+  if (!skin) return "";
+  const collar = half[1][1]; // 口金の下端
+  // 原寸の高さ110に上下20ずつ空け、卓上台でも縦横比を保つ。
+  const scale = Math.min(.92, (guide - collar - 40) / 110);
+  const center = guide - 20 - 55 * scale;
+  return `<defs>${rigGradients(id, skin)}</defs>
+  <g class="vtc-w-skin" data-skin="${skin.id}">
+    <g transform="translate(270 ${collar})">
+      <path d="M-240 0Q0 18 240 0V540H-240Z" fill="url(#${id}-glass)" opacity=".66"/>
+      <path d="M-89 4Q0 16 89 4" stroke="url(#${id}-gold)" stroke-width="3" fill="none"/>
+    </g>
+    <g transform="translate(270 ${center}) scale(${scale}) translate(0 -106)">
+      ${rigCrest(id, skin)}
+    </g>
+    <g transform="translate(270 ${visibleBase})" fill="none" stroke="url(#${id}-gold)">
+      <path stroke-width="4" d="M-245-62Q0 4 245-62"/>
+      <path stroke-width="1.6" d="M-245-74Q0-8 245-74"/>
+    </g>
+  </g>`;
 }

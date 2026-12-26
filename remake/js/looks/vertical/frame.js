@@ -384,6 +384,7 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
   const black = !node || node.classList.contains("black");
   const holdingHose = dialogueId === "home_shisha_night";
   const hose = holdingHose && equippedSkin(state, "hose");
+  const finish = holdingHose && equippedSkin(state, "rig");
   // 縦専用では #viewport ごと非表示なので、背景と一緒に雨も写す。暗転・旧背景には重ねない。
   const weather = !black && !plain && node?.matches("#bg > .bg-img:last-child")
     ? document.getElementById("weather") : null;
@@ -399,7 +400,7 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
   const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? (centered ? sceneFocus : windowFocus ?? sceneFocus);
   const artX = kemuriya && !/\/backgrounds\/dot\//.test(url) ? 79 : focusX;
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
-  const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}:${hose?.id || ""}` : "";
+  const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}:${hose?.id || ""}:${finish?.id || ""}` : "";
   const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
   // 店内は空の色に合わせた縦の原画。元の背景も読み込み中・失敗時に残す。
@@ -427,7 +428,7 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
     if (body) {
       body.setAttribute("href", body.dataset.held);
       const rig = body.ownerSVGElement;
-      lightHomeRig(rig, true, hose);
+      lightHomeRig(rig, true, hose, finish);
       if (host.clientHeight && host.clientWidth) frameHeldRig(rig, host, hose);
     } else if (focusX !== 50) {
       // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う）
