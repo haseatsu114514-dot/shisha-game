@@ -39,6 +39,40 @@ from pathlib import Path
 JST = timezone(timedelta(hours=9))
 BUILD_META = '<meta name="suien-build" content="dev" data-built="">'
 
+# CSS が script の実行を止める前に、初回の版確認だけ開始する。
+# 失敗時も Promise を解決し、起動側の既存の復帰処理に任せる。
+EARLY_CHECK = """<script>
+window.suienInitialBuild = (async () => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    const res = await fetch(`build.json?t=${Date.now()}`, { cache: "no-store", signal: controller.signal });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+})();
+</script>"""
+
+
+def build_tag(build: str, built_at: str) -> str:
+    return f'<meta name="suien-build" content="{build}" data-built="{built_at}">\n{EARLY_CHECK}'
+
+
+def bundle_versus_styles(html: str, remake: Path) -> str:
+    """入口の連続した CSS だけを同じディレクトリで連結。試合用 template は遅延読み込みのまま。"""
+    links = re.search(r'(?:<link rel="stylesheet" href="css/versus[\w-]*\.css">\s*){2,}</head>', html)
+    if not links:
+        return html
+    files = re.findall(r'href="([^"]+)"', links[0])
+    styles = [(remake / file).read_text(encoding="utf-8") for file in files]
+    if any(re.search(r"@(?:import|namespace|charset)\b", css, re.I) for css in styles):
+        return html
+    (remake / "css/bundle-versus-entry.css").write_text("\n".join(styles), encoding="utf-8")
+    return html[:links.start()] + '<link rel="stylesheet" href="css/bundle-versus-entry.css">\n</head>' + html[links.end():]
+
 
 def replace_required(text: str, pattern: str, repl: str, what: str) -> str:
     new, n = re.subn(pattern, repl, text)
@@ -110,7 +144,7 @@ def stamp(site: Path, build: str, built_at: str) -> None:
         sys.exit("stamp_deploy: 本体の modulepreload を付けられなかった")
     html = replace_required(
         html, re.escape(BUILD_META),
-        f'<meta name="suien-build" content="{build}" data-built="{built_at}">', "版の meta",
+        build_tag(build, built_at), "版の meta",
     )
     html = version_asset_refs(html, "", remake, build)
     # 版付けの確認は、先頭の CSS リンク（バンドル化後は bundles.json の先頭）で行う
@@ -152,7 +186,9 @@ def stamp_trial_page(page: Path, remake: Path, build: str, built_at: str) -> Non
         return
     if not PAGE_BOOT.search(html):
         sys.exit(f"stamp_deploy: {page.name} に版の meta があるのに js/page-boot.js の起動が無い")
-    html = html.replace(BUILD_META, f'<meta name="suien-build" content="{build}" data-built="{built_at}">')
+    html = html.replace(BUILD_META, build_tag(build, built_at))
+    if page.name == "versus.html":
+        html = bundle_versus_styles(html, remake)
     html = html.replace('<script src="js/page-boot.js"', f'<script src="js/page-boot.js?v={build}"')
     html = version_asset_refs(html, "", remake, build)
     page.write_text(html, encoding="utf-8")
