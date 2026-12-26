@@ -81,15 +81,25 @@ export const packView = {
         const nextCards = JSON.stringify([id, items.map(({ value, name, note }) => [value, name, note])]);
         if (nextCards !== cardSig) {
           cardSig = nextCards;
+          const versus = cs?.practiceKind === "versus";
           cards.replaceChildren(...items.map((item) => {
             const [dens, speed] = MARKS[item.value] || [2, 2];
+            // VSは水に加わる変化だけを札に示す。合計の吸い感は上の金の輪で見る。
+            const feel = ["軽く", "そのまま", "重く"][dens - 1];
+            const heat = ["遅い", "標準", "早い"][speed - 1];
             return el("button.vtc-card", {
-              type: "button", "aria-label": `${item.name}。${item.note}`, dataset: { value: item.value, test: `vt-pack-card-${item.value}` },
+              type: "button", dataset: { value: item.value, test: `vt-pack-card-${item.value}` },
+              "aria-label": versus ? `${item.name}。吸い感は${feel}。温まりは${heat}` : `${item.name}。${item.note}`,
             }, [
               el("span.vtc-card-vessel", [packingBowlPreview(cs, item.value, { maxWidth: 96 })]),
               el("b", { text: item.name }),
-              el("span.vtc-dens", { "aria-hidden": "true" }, [1, 2, 3].map((n) => el(`i${n <= dens ? ".on" : ""}`))),
-              el("span.vtc-heat", { "aria-hidden": "true", html: `${icon(COAL)}${[1, 2, 3].map((n) => `<i${n <= speed ? ' class="on"' : ""}></i>`).join("")}` }),
+              ...(versus ? [
+                el("span.vtc-pack-stat", ["吸い感", el("strong", feel)]),
+                el("span.vtc-pack-stat", ["温まり", el("strong", heat)]),
+              ] : [
+                el("span.vtc-dens", { "aria-hidden": "true" }, [1, 2, 3].map((n) => el(`i${n <= dens ? ".on" : ""}`))),
+                el("span.vtc-heat", { "aria-hidden": "true", html: `${icon(COAL)}${[1, 2, 3].map((n) => `<i${n <= speed ? ' class="on"' : ""}></i>`).join("")}` }),
+              ]),
             ]);
           }));
         }

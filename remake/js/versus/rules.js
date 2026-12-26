@@ -10,6 +10,7 @@ export const MIX_LIMIT = 6;
 export const FLAVORS = {
   blueberry: "ブルーベリー", lemon: "レモン", peach: "ピーチ",
   cola: "コーラ", rose: "ローズ", chocolate: "チョコレート",
+  lavender: "ラベンダー", mountain_mist: "マウンテンミスト",
   vanilla: "バニラ", white_gummy_bear: "しろくまグミ（パイナップル）", double_apple: "ダブルアップル", mint: "ミント",
 };
 // 小さな棚や顔札には商品名だけを出し、報酬やカードでは味も明記する。
@@ -17,9 +18,10 @@ export const shortFlavor = id => FLAVORS[id].split("（")[0];
 // 葉の味（core/flavor-genres.js の四つ）。配合の棚に出る印と同じで、印が二つの葉は半分ずつに数える。
 export const LEAF_TASTES = {
   blueberry: ["fruit"], lemon: ["fruit", "fresh"], peach: ["fruit"], cola: ["sweet"], rose: ["deep"], chocolate: ["sweet"],
+  lavender: ["deep"], mountain_mist: ["fruit", "fresh"],
   vanilla: ["sweet"], white_gummy_bear: ["sweet", "fruit"], double_apple: ["fresh", "fruit"], mint: ["fresh"],
 };
-const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate"];
+const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate", "lavender", "mountain_mist"];
 const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
 const guests = MOB_ART.tonari;
 

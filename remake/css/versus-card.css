@@ -438,7 +438,13 @@
   padding-inline: 1cqw 1.6cqw;
 }
 .sv-record ol:has(li:nth-child(5)) .sv-tally-pack { font-size: 11.8cqw; }
-.sv-record ol:has(li:nth-child(5)) .sv-leaf-name { grid-column: 2 / -1; }
+.sv-record ol:has(li:nth-child(5)) .sv-leaf-name {
+  grid-column: 2 / -1;
+  font-size: 3.76cqw;
+  line-height: 1.35;
+}
+/* 6段のときも最下段のグラム数まで収め、各行の拡大操作は44px以上残す。 */
+#versus .sv-record ol:has(li:nth-child(11)) button { min-height: max(44px, min(8.7cqh,18cqw)); }
 .sv-record ol:has(li:nth-child(5)) b { grid-row: 2; font-size: 1.22em; }
 .sv-tally-pack-view {
   position: absolute;

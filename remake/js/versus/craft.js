@@ -40,8 +40,8 @@ function coachFor(cs, { first, retry, judges, free }) {
     if (n) return first ? `この吸い感が好きな審査員は${n}人です♪` : `この吸い感が好きな審査員は${n}人だ`;
     return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
-  const mixTip = first ? "味のタブで絞り込み！ 王冠の味が大人気ですッ♪"
-    : "王冠は人気の味。タブで絞り込もう";
+  const mixTip = first ? "ハートは好きな味！ 王冠がイチ押しですッ♪"
+    : "ハートは好きな味。タブで絞り込もう";
   function lesson(brief, instructions) {
     const lines = retry ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
@@ -88,13 +88,16 @@ function coachFor(cs, { first, retry, judges, free }) {
       ["ctrl", first ? "2口吸ったら、虹に合わせて「提供する」ですッ！" : "2口以上吸って、虹に合わせたら提供しよう"],
     ]),
   };
-  let pickedFlavor;
+  let pickedFlavor, outsideShelf;
   const lessonCoach = {
     name: first ? "ココタン" : "はじめ",
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
     hint(id, step) {
       if (id === "mix" && step?.rule?.total > 0) {
         const left = step.rule.minimum - step.rule.total;
+        if (outsideShelf && step.rule.atLimit) {
+          return first ? "内訳で外す葉を選んで、\n「−」で0gにしましょうッ！" : "内訳で外す葉を選んで、\n「−」で0gにしよう";
+        }
         if (left > 0 && step.rule.atLimit) return first ? `${MIX_LIMIT}種類ですッ！ 入れ替えは−で0gに♪` : `${MIX_LIMIT}種類まで。入れ替えは−で0gにしよう`;
         if (left > 0) return first ? `あと${left}gで決定できますッ！` : `あと${left}g。葉を足そう`;
         if (pickedFlavor && !cs.mix[pickedFlavor]) {
@@ -137,7 +140,7 @@ function coachFor(cs, { first, retry, judges, free }) {
       return lessonHelp[id]?.brief;
     },
   };
-  function onMixSelection(id) { pickedFlavor = id; }
+  function onMixSelection(id, hidden) { pickedFlavor = id; outsideShelf = hidden; }
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 

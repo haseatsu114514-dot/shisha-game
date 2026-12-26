@@ -58,15 +58,15 @@
   font: 700 max(12px, calc(1.26 * var(--u)))/1.38 var(--font);
   letter-spacing: -.05em;
 }
-.vtc[data-step="mix"] .vtc-genres svg { width: 1.25em; height: 1.25em; }
+.vtc[data-step="mix"] .vtc-genres button > svg { width: 1.25em; height: 1.25em; }
 .vtc[data-step="mix"] .vtc-genres b { font: inherit; }
-.vtc[data-step="mix"] .vtc-genres .sv-demand { flex-basis: 100%; }
+.vtc[data-step="mix"] .vtc-genres .sv-demand { flex-basis: 100%; --mark: max(17px, calc(1.85 * var(--u))); }
 .vtc[data-step="mix"] .vtc-genres [aria-pressed="true"] {
   background: #ffe477;
   border-color: #fff6b2;
   color: #281036;
   box-shadow: inset 0 -3px #d89437;
-  & :is(b, .sv-demand) { color: inherit; }
+  & b { color: inherit; }
 }
 .vtc[data-step="mix"] .vtc-leaves {
   grid-auto-flow: row;
@@ -77,8 +77,9 @@
 }
 .vtc-leaves:has(.vtc-leaf:nth-child(4 of :not([hidden]))) { --vs-columns: 4; }
 .vtc-leaves:has(.vtc-leaf:nth-child(5 of :not([hidden]))) { --vs-columns: 3; }
-.vtc-leaves:has(.vtc-leaf:nth-child(7 of :not([hidden]))) { --vs-columns: 4; }
-.vtc-leaves:has(.vtc-leaf:nth-child(9 of :not([hidden]))) { --vs-columns: 5; --leaf-caption: 2.3em; }
+.vtc-leaves:has(.vtc-leaf:nth-child(7 of :not([hidden]))) { --vs-columns: 4; --leaf-caption: 2.5em; }
+.vtc-leaves:has(.vtc-leaf:nth-child(9 of :not([hidden]))) { --vs-columns: 5; }
+.vtc-leaves:has(.vtc-leaf:nth-child(11 of :not([hidden]))) { --vs-columns: 6; }
 .vtc[data-step="mix"] :is(.vtc-leaf, .vtc-vs-flavor, .vtc-mix-summary, .vtc-mix-list button, .vtc-mix-ok) {
   font-size: max(12px, calc(1.36 * var(--u)));
   font-weight: 700;
@@ -101,7 +102,7 @@
   container-type: size;
 }
 /* 画像ごとの縦横比は保持し、箱に使える幅と高さの両方で制限する。 */
-.vtc[data-step="mix"] .vtc-leaf .vtc-packet { height: min(100cqh, 130cqw); }
+.vtc[data-step="mix"] .vtc-leaf .vtc-packet { height: min(100cqh, 100cqw * var(--packet-h)); }
 .vtc[data-step="mix"] .vtc-leaf-grams {
   position: static;
   grid-area: 1 / 2;
@@ -121,21 +122,37 @@
   gap: 1px;
 }
 .vtc[data-step="mix"] .vtc-leaf-tags i { width: var(--tag); height: var(--tag); }
-.vtc[data-step="mix"] .vtc-leaf-name { grid-column: 1 / -1; grid-row: 3; line-height: 1.15; letter-spacing: -.045em; }
+.vtc[data-step="mix"] .vtc-leaf-name { grid-column: 1 / -1; grid-row: 3; line-height: 1.28; letter-spacing: -.045em; }
 .vtc-leaf-name span { display: inline-block; white-space: nowrap; }
 .vtc[data-step="mix"] .vtc-leaves:not(:has(.vtc-leaf:nth-child(7 of :not([hidden])))) .vtc-leaf {
-  font-size: calc(1.52 * var(--u));
-  padding-inline: 8px;
+  font-size: calc(1.47 * var(--u));
+  padding-inline: 3px;
 }
-/* 4列ではダブルアップルまで1行。5列は全ての名前に2行分の高さを確保する。 */
-.vtc-leaves:has(.vtc-leaf:nth-child(7 of :not([hidden]))):not(:has(.vtc-leaf:nth-child(9 of :not([hidden])))) .vtc-leaf-name:has(span) {
-  font-size: .91em;
-  letter-spacing: -.07em;
+/* 複合語は意味の切れ目で改行。12箱でも棚は二段のまま。 */
+.vtc[data-step="mix"] .vtc-leaves:has(.vtc-leaf:nth-child(9 of :not([hidden]))) .vtc-leaf {
+  padding-inline: 2px;
+  font-size: max(12px, calc(1.28 * var(--u)));
 }
-.vtc[data-step="mix"] .vtc-leaves:has(.vtc-leaf:nth-child(9 of :not([hidden]))) .vtc-leaf-name:not(:has(span)) { max-width: 3em; }
-.vtc[data-step="mix"] .vtc-vs-flavor { text-align: left; text-wrap: balance; }
+.vtc[data-step="mix"] .vtc-leaves:has(.vtc-leaf:nth-child(11 of :not([hidden]))) {
+  --shelf-gap: 2px;
+  & .vtc-leaf {
+    --tag: max(14px, calc(1.45 * var(--u)));
+    padding-inline: 1px;
+    font-size: max(12px, calc(1.2 * var(--u)));
+  }
+  & .vtc-leaf-name { letter-spacing: -.065em; }
+  & .vtc-leaf-name:has(span) { text-wrap: balance; }
+}
+.vtc[data-step="mix"] .vtc-vs-flavor {
+  min-width: 0;
+  text-align: left;
+  line-height: 1.28;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.vtc-vs-maker { display: block; font-size: 12px; color: #d8bde8; }
 /* 棚の印と、選んだ葉の味の名前。審査員データの四つの味と同じ印・同じ呼び名で見比べる。 */
-.vtc-vs-tastes { display: flex; flex-wrap: wrap; column-gap: .5em; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.vtc-vs-tastes { display: flex; flex-wrap: wrap; column-gap: .3em; font-size: 12px; line-height: 1.3; white-space: nowrap; }
 .vtc[data-step="mix"] .vtc-coach:not(.measuring) .vtc-say { flex: 1; }
 .vtc[data-step="mix"] .vtc-help::after {
   content: "";
@@ -195,7 +212,7 @@
 .vtc-mix-shelf .vtc-leaves:not(:has(.vtc-leaf:nth-child(5 of :not([hidden])))) {
   background: none;
   & .vtc-leaf {
-    --leaf-caption: 2.3em;
+    --leaf-caption: 2.5em;
     width: min(100%, calc(15 * var(--u)));
     justify-self: center;
     & .vtc-leaf-name { font-size: max(13px, calc(1.32 * var(--u))); }
@@ -280,10 +297,25 @@
   background: #59218c;
   box-shadow: inset 0 0 0 1px #ffe477;
 }
-.vtc-mix-list b { color: #fff4c7; margin: 0; white-space: nowrap; }
+.vtc-mix-list b { line-height: 1.3; color: #fff4c7; margin: 0; white-space: nowrap; }
 .vtc-mix-list .fr-package { display: grid; place-items: center; width: 50%; height: 84%; container-type: size; }
-.vtc-mix-list .vtc-packet { height: min(100cqh, 130cqw); }
-.vtc-mix-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vtc-mix-list .vtc-packet { height: min(100cqh, 100cqw * var(--packet-h)); }
+.vtc-mix-name { display: none; }
+/* 少数の配合は内訳から銘柄を読み取れる。4種以上は絵と分量に絞る。 */
+.vtc-mix-list:not(:has(button:nth-child(4 of :not([hidden])))) {
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  & button {
+    display: grid;
+    grid-template-columns: 34% minmax(0,1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 0;
+    align-items: start;
+    padding-inline: 3px;
+  }
+  & .fr-package { grid-row: 1 / -1; width: 100%; height: 90%; align-self: center; }
+  & .vtc-mix-name { display: block; align-self: end; color: #fff8ec; font-size: 12px; line-height: 1.35; white-space: nowrap; }
+  & b { font-size: 15px; }
+}
 
 /* 蒸らし時間。工程名の下から助言の上までを時計と温度計に使う。 */
 .vtc[data-step="timer"] {
@@ -366,7 +398,7 @@
   .vtc[data-step="timer"] .vtc-preset { max-height: 54px; }
 }
 
-/* 詰め方の札は本編と同じもの（装備中のハガルと実際の葉）。ここでは上の器の置き場所だけを決める。 */
+/* 詰め方。装備中のハガルと実際の葉を、次の穴あけと同じ紫と金の札で見比べる。 */
 .vtc[data-step="pack"] .vtc-pack-pic {
   top: calc(var(--draw-top) + 63px);
   bottom: max(41px, 4.6 * var(--u));
@@ -381,6 +413,63 @@
 .vtc[data-step="pack"] .vtc-veil { top: 45%; opacity: .68; }
 .vtc[data-step="pack"] .vtc-help::after { content: ""; position: absolute; inset: -6px; }
 .vtc[data-step="pack"] .vtc-pack-ok { font-size: max(12px, calc(1.4 * var(--u))); }
+.vtc[data-step="pack"] .vtc-cards { background: none; box-shadow: none; }
+.vtc[data-step="pack"] .vtc-pack .vtc-card {
+  --details: #e5cff7;
+  --value: #fff7df;
+  grid-template-columns: minmax(0, 1fr);
+  border: 0;
+  border-radius: 0;
+  gap: 0;
+  padding: 4px 0 8px;
+  background: #342046;
+  color: #fff7df;
+  box-shadow: inset 0 3px #905cba, inset 0 -3px #23132d;
+  clip-path: polygon(0 0, 100% 0, 100% 92%, 90% 100%, 0 100%);
+}
+.vtc[data-step="pack"] .vtc-pack .vtc-card[aria-pressed="true"] {
+  --details: #642619;
+  --value: #291339;
+  background: #ffdf78;
+  color: #291339;
+  box-shadow: inset 0 3px #fff3c1, inset 0 -3px #dc8942;
+}
+.vtc[data-step="pack"] .vtc-card[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 6px;
+  width: 14px;
+  height: 12px;
+  background: #851344;
+  clip-path: polygon(0 50%, 20% 34%, 41% 57%, 82% 0, 100% 15%, 43% 100%);
+}
+.vtc[data-step="pack"] .vtc-card-vessel {
+  --vessel-slot: max(0px, calc(var(--card-h) - max(71px, 7.3 * var(--u))));
+}
+.vtc[data-step="pack"] .vtc-card-vessel > .pack-vessel-art {
+  filter: drop-shadow(0 2px 2px #150a184d);
+  mask-image: linear-gradient(black 66%, transparent 97%);
+}
+.vtc[data-step="pack"] .vtc-pack .vtc-card b {
+  font-size: max(13px, calc(1.55 * var(--u)));
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+.vtc[data-step="pack"] .vtc-pack-stat {
+  display: flex;
+  width: 85%;
+  justify-content: space-between;
+  align-items: center;
+  font-size: max(12px, calc(1.25 * var(--u)));
+  line-height: 1.45;
+  color: var(--details);
+  white-space: nowrap;
+}
+.vtc[data-step="pack"] .vtc-pack-stat strong { color: var(--value); font-weight: 900; }
+@container vtshell (width < 350px) {
+  .vtc[data-step="pack"] .vtc-pack-stat { width: 93%; letter-spacing: -.03em; }
+}
 @container vtshell (width < 280px) {
   .vtc[data-step="pack"] .vtc-cards { grid-template-columns: 1fr 1fr 1.24fr; }
   .vtc[data-step="pack"] .vtc-coach .vtc-say { padding-inline: .25em; letter-spacing: -.035em; }

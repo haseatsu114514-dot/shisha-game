@@ -33,18 +33,31 @@ function demand(judges, id) {
   return judges.some(guest => preference(guest, id) < 0) ? ["mixed", "賛否"] : ["even", "ふつう"];
 }
 
-function demandLabel(judges, id) {
-  const [status, label] = demand(judges, id);
-  return el("strong.sv-demand", { dataset: { status }, text: label });
+// 端末ごとに絵柄や色が変わる絵文字を避ける。集計と各審査員の両方に同じ印を使う。
+const heart = '<path d="M12 21C8 17.7 1.4 13.3 1.4 7.8C1.4 2.1 8.6 .2 12 5.3C15.4 .2 22.6 2.1 22.6 7.8C22.6 13.3 16 17.7 12 21Z"/><path class="shine" d="M5 8q.2-2 2.4-2.4"/>';
+const crack = '<path d="M10 21C7 18 0 13 .4 7.6C.8 1.8 7.6 .8 10.6 5L7 11.5L11.1 13Z M14.7 3.9C19.7 .2 24 4.2 23.6 8.8Q23.4 13.9 13.2 21.4L16.4 11.1L12 9.8Z"/>';
+const icons = {
+  heart, crack,
+  crown: '<path d="M1 5l6 5 5-8 5 8 6-5-2.6 11.5H3.6ZM4 19h16v3H4Z"/><path class="jewel" d="m12 8 2.3 4-2.3 3-2.3-3Z"/>',
+  dash: '<path d="M5 10h14v4H5z"/>',
+};
+const signs = {
+  hot: ["heart", "crown", "heart"], liked: ["heart"], even: ["dash"],
+  mixed: ["heart", "crack"], low: ["crack"], favorite: ["heart", "heart"],
+};
+function tasteIcon(status, label) {
+  const html = signs[status].map(key =>
+    `<svg class="${key}" viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`).join("");
+  return el("span.sv-demand", { role: "img", "aria-label": label, dataset: { status }, html });
 }
 
 export function markGenreTabs(judges, tabs) {
   for (const tab of tabs.children) {
     const id = tab.dataset.genre;
     if (!id) continue;
-    const mark = demandLabel(judges, id);
-    tab.setAttribute("aria-label", GENRES[id].label + "で絞り込む、" + mark.textContent);
-    tab.append(mark);
+    const [status, label] = demand(judges, id);
+    tab.setAttribute("aria-label", GENRES[id].label + "で絞り込む、" + label);
+    tab.append(tasteIcon(status, label));
   }
 }
 
@@ -52,7 +65,7 @@ function tasteMark(judges, id) {
   const { color, icon } = GENRES[id];
   return el("span.sv-demand-line", [
     el("i.vtc-genre", { style: { "--g": color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
-    demandLabel(judges, id),
+    tasteIcon(...demand(judges, id)),
   ]);
 }
 
@@ -71,9 +84,8 @@ function judgeTable(judges) {
         tasteMark(judges, id), label,
       ], judges.map(guest => {
         const level = likingOf(guest, id), score = preference(guest, id);
-        return el("td", { dataset: { level } }, [
-          el("b", (score > 0 ? "♥" : score < 0 ? "▼" : "") + level),
-        ]);
+        const status = score > 1 ? "favorite" : score > 0 ? "liked" : score < 0 ? "low" : "even";
+        return el("td", { dataset: { level } }, [tasteIcon(status, level)]);
       }), { style: { "--taste": color } })),
     ]),
   ]);

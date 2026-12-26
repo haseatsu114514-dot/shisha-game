@@ -2389,28 +2389,41 @@ html, body { overscroll-behavior: none; }
   letter-spacing: -.02em;
   white-space: nowrap;
 }
-/* 棚のタブと審査員表で同じ人気の目印。王冠は正の合計が3以上の系統。 */
+/* 目の前の審査員の好み。色が判りにくい時も、形と個数で読めるようにする。 */
 .sv-demand {
-  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
-  font: 700 12px/1.25 var(--font);
-  letter-spacing: -.035em;
-  white-space: nowrap;
-  color: #d7cbea;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  --heart: #ff799e;
+  --crack: #b9a7ff;
+  --neutral: #c6b6d7;
+  --mark: 17px;
 }
-.sv-demand[data-status="hot"] { color: #ffe26d; }
-.sv-demand[data-status="hot"]::before {
-  content: "";
-  width: 1em;
-  height: .87em;
-  background: currentColor;
-  clip-path: polygon(0 13%,28% 46%,50% 0,72% 46%,100% 13%,87% 76%,13% 76%,13% 85%,87% 85%,87% 100%,13% 100%);
+.sv-demand svg {
+  display: block;
+  width: var(--mark);
+  height: var(--mark);
+  fill: var(--heart);
 }
-.sv-demand[data-status="liked"] { color: #ffb1cb; }
-.sv-demand[data-status="low"] { color: #b9acf6; }
-.sv-demand[data-status="mixed"] { color: #ffc697; }
-.sv-demand-line { display: flex; align-items: center; justify-content: center; gap: 1px; margin-bottom: 3px; }
+.sv-demand .shine { fill: none; stroke: #fff5eb; stroke-width: 2.1; stroke-linecap: round; }
+.sv-demand .crown { fill: #ffdc59; width: calc(var(--mark) * 1.14); }
+.sv-demand .jewel { fill: #b63550; }
+.sv-demand .crack { fill: var(--crack); }
+.sv-demand .dash { fill: var(--neutral); }
+.sv-demand[data-status="hot"] .heart { width: calc(var(--mark) * .8); }
+.sv-judges-sheet tbody td .sv-demand,
+.vtc-genres [aria-pressed="true"] .sv-demand {
+  --heart: #d31652;
+  --crack: #6335b4;
+  --neutral: #94829f;
+}
+.vtc-genres [aria-pressed="true"] .crown { fill: #702945; }
+.vtc-genres [aria-pressed="true"] .jewel { fill: #fff6b9; }
+.sv-judges-sheet tbody td .sv-demand { --mark: 24px; gap: 1px; }
+.sv-demand-line { display: flex; align-items: center; justify-content: center; gap: 2px; margin-bottom: 3px; }
+.sv-demand-line .sv-demand { --mark: 16px; }
 .sv-judges-sheet tbody i:has(svg) { width: 17px; aspect-ratio: 1; color: var(--taste); border: none; background: none; }
-.sv-demand-line .sv-demand::before { display: none; }
 .sv-judges-sheet svg { display: block; }
 .sv-judges-sheet tbody td {
   height: var(--row);
