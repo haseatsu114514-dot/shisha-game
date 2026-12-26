@@ -268,7 +268,7 @@ const setNumber = (node, value) => {
  * @param o.held        保留中として見せる審査員 id（札の文字は変えない）
  * @param o.medalText   (rank) => 札の文字
  * @param o.me          主人公の id（順位が上がった時に強調する）
- * @param o.onJudge     (judge, chip) => void 審査員の番が来た時（見る所の文字を出すなど）
+ * @param o.onJudge     (judge, chip) => void 審査員の番が来た時
  * @param o.lead        最初の票までの待ち（ms）。見出しの帯を先に見せる時は長くする
  * @returns { done: Promise<void>, skip(): void, moved: boolean }
  */

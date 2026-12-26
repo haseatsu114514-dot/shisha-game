@@ -47,7 +47,7 @@ for (const row of strong) {
 }
 const direct = { chapter: 3, day: 42, weatherSeed: 7, flags: {} };
 const directProgress = tournament.startAttempt(direct, { careHistory: [] });
-for (let round = 0; round < 4; round++) tournament.castVotes(directProgress, round, 100, null, 0);
+for (let round = 0; round < 4; round++) tournament.castVotes(directProgress, round, 100, 0);
 equal(strong.find(r => r.seed === 7).votes,
   Object.fromEntries(tournament.standings(directProgress).map(r => [r.id, r.points])));
 const weak = runMeasurement({ scenarios: [{ ...base, id: "weak", operation: "poor" }], seeds, evaluate: constant(0) });
@@ -74,7 +74,7 @@ setRivalScoreObserver(sample => external.push(sample));
 const probe = { chapter: 3, day: 42, weatherSeed: 3, flags: {} };
 // 最終評価だけで決める試合（FVO02）は、最後の回に相手点を見る。
 const probeMatch = tournament.startAttempt(probe, { careHistory: [] });
-for (let round = 0; round < 4; round++) tournament.castVotes(probeMatch, round, 50, null, 0);
+for (let round = 0; round < 4; round++) tournament.castVotes(probeMatch, round, 50, 0);
 equal(external.length, 3); // ハーネスの収集口ではなく自前の observer だけが受ける
 setRivalScoreObserver(null);
 const noop = runMeasurement({ scenarios: [{ ...base, id: "noop" }], seeds: [1], evaluate: () => ({}) });

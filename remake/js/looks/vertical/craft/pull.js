@@ -333,9 +333,10 @@ export const pullView = {
         showDial();
         if (step.showLeaves) renderPullLeaves(life, cs.leaf);
         setText(countNum, `${completed} / ${limit}`);
-        setText(statusWord, step.word);
+        setText(statusWord, versus && tone === "platinum" ? "虹に近い" : step.word);
         setData(statusWord, "tone", tone);
-        const ready = !care && canServe && (tone === "platinum" || tone === "optimal" || (versus && !canPull));
+        // VSの提供合図は虹に届いた時、または最終口。虹の手前（白金）では、まだ虹を狙える。
+        const ready = !care && canServe && (tone === "optimal" || (versus ? !canPull : tone === "platinum"));
         const wearNext = canPull && step.nextWear() > 0;
         setClass(statusTarget, "ready", ready);
         const target = ready ? "提供できます" : remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`;
@@ -349,10 +350,11 @@ export const pullView = {
         if (step.lessonAdvice) advice = "";
         else if (step.drawStatus) advice = step.drawStatus;
         else if (completed && tone === "optimal") advice = remaining > 0 ? "虹だ！　その調子だ" : `虹に届いた！「${serveLabel}」で仕上げよう`;
-        else if (completed && tone === "platinum") advice = remaining > 0 ? "うまい！　いい煙だ" : "いい煙だ！　これでいこう";
+        else if (!versus && completed && tone === "platinum") advice = remaining > 0 ? "うまい！　いい煙だ" : "いい煙だ！　これでいこう";
         else if (completed === limit) advice = `「${serveLabel}」で完了しよう`;
         else if (tone === "attack") advice = "";
         else if (step.rainbowStops.length) advice = "虹の星に針が来たら「吸う」を押そう";
+        else if (versus && tone === "platinum") advice = "あと少し！ 虹を狙おう";
         else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って、虹に近づけよう";
         else if (tone === "hot" || tone === "danger") advice = "左の青で吸って、虹に近づけよう";
         else advice = "";
@@ -362,7 +364,7 @@ export const pullView = {
           setText(label, kind === "stop" ? "吸う" : text);
           if (serve) {
             setClass(button, "lesson-serve-cue", step.cue);
-            setClass(button, "gold-finish", canServe && tone === "platinum");
+            setClass(button, "gold-finish", !versus && canServe && tone === "platinum");
             setClass(button, "rainbow-finish", canServe && tone === "optimal");
           }
           // 次の一口で葉を消耗するときだけ、吸う操作のそばに印を出す。提供の合図は残す。

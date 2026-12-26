@@ -88,6 +88,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   assert(advanceCamelRaceStage(value, CAMEL_SCENES.watch));
   assert.equal(camelRaceRecord(value).watched, true);
   assert.equal(camelRaceRecord(value).stage, CAMEL_STAGES.invited, "the stage opens only after a finished race");
+  assert.equal(camelRaceRecord(value).habiba, undefined, "見学だけで中断した場合は育成を記録しない");
   // 初回完走: 記録・自己ベスト・昼の行動の消費。
   const day = value.day;
   const first = recordCamelRaceResult(value, { total: 61, rank: 3, grade: "B", time: 53.21 }, 2);
@@ -190,6 +191,59 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   value.flags._ch4.part = "eve";
   assert.equal(spotOf(), null, "not on the map after the free days");
 }
+// ハビーバの特技は出走前の完走数で判定。同じ日の連戦でも、獲得した記念品は保存順によらず一つずつ残る。
+{
+  let value = dubaiFreeDay();
+  const finish = fields => {
+    assert(recordCamelRaceResult(value, { total: 60, rank: 2, ...fields }));
+    return camelRaceRecord(value).habiba;
+  };
+  assert.deepEqual(finish({ skill: "breath", bestCombo: 4, counters: 1 }), { skill: null, medals: ["dawn"] });
+  assert.deepEqual(finish({ skill: "breath", bestCombo: 5 }), { skill: "breath", medals: ["dawn", "bell"] });
+  assert.deepEqual(finish({ skill: null, rank: 1 }), { skill: null, medals: ["dawn", "bell", "star", "steps"] });
+  const medals = ["dawn", "bell", "shield", "star", "steps"];
+  assert.deepEqual(finish({ skill: "grit", counters: 2 }), { skill: "grit", medals });
+  assert.equal(finish({ skill: null }).skill, null);
+  assert.equal(finish({ skill: "wind" }).skill, null);
+  assert.deepEqual(finish({ skill: "wind" }), { skill: "wind", medals });
+  value = JSON.parse(JSON.stringify(value));
+  assert.deepEqual(camelRaceRecord(value).habiba, { skill: "wind", medals });
+  assert.deepEqual(finish({ rank: 1, bestCombo: 8, counters: 3 }), { skill: "wind", medals });
+}
+// 結果から次走の技を選んですぐ帰った場合は、この完走で習得した技までが対象。
+{
+  const value = dubaiFreeDay();
+  recordCamelRaceResult(value, { total: 55, rank: 4, skill: null, nextSkill: "breath" });
+  assert.equal(camelRaceRecord(value).habiba.skill, "breath");
+  recordCamelRaceResult(value, { total: 55, rank: 4, skill: "breath", nextSkill: "wind" });
+  assert.equal(camelRaceRecord(value).habiba.skill, null);
+}
+// 旧セーブでは、表示・中断・出走できない大会で記録を変えない。次の完走で過去の走数と順位から分かる分だけ補う。
+{
+  const value = dubaiFreeDay();
+  value.flags[CAMEL_FLAG] = { plays: 3, best: { total: 90, rank: 1 } };
+  const before = structuredClone(value);
+  assert.equal(camelRaceRecord(value).habiba, undefined);
+  assert.equal(recordCamelRaceResult(value, null), null);
+  assert.equal(recordCamelRaceResult(value, { cup: "expert", rank: 1, total: 100, bestCombo: 5, counters: 2 }), null);
+  assert.deepEqual(value, before);
+  recordCamelRaceResult(value, { total: 40, rank: 4, skill: "unknown", bestCombo: "5", counters: 2.5 });
+  assert.deepEqual(camelRaceRecord(value).habiba, { skill: null, medals: ["dawn", "star", "steps"] });
+  const old = dubaiFreeDay();
+  old.flags[CAMEL_FLAG] = { plays: 6, cups: { expert: { best: { total: 99, rank: 1 } } } };
+  recordCamelRaceResult(old, { total: 40, rank: 4, skill: "wind" });
+  assert.deepEqual(camelRaceRecord(old).habiba, { skill: "wind", medals: ["dawn", "star", "steps", "crown"] });
+}
+// 壊れた保存の特技・記念品は読み出すときに整える。元の配列には触れない。
+{
+  const value = dubaiFreeDay();
+  value.flags[CAMEL_FLAG] = { plays: 2, habiba: { skill: "grit", medals: ["shield", "bad", null, "dawn", "shield"] } };
+  const before = structuredClone(value);
+  assert.deepEqual(camelRaceRecord(value).habiba, { skill: null, medals: ["dawn", "shield"] });
+  assert.deepEqual(value, before);
+  value.flags[CAMEL_FLAG].habiba = { skill: "unknown", medals: "bell" };
+  assert.deepEqual(camelRaceRecord(value).habiba, { skill: null, medals: ["dawn"] });
+}
 // 大会の段階、旧セーブ、複数走、夜の一度きりの精算と周回の保持。
 {
   const value = dubaiFreeDay();
@@ -208,6 +262,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   assert(camelExpert(expert));
   recordCamelRaceResult(value, expert);
   assert(camelRaceRecord(value).cups.expert.mastered);
+  assert(camelRaceRecord(value).habiba.medals.includes("crown"));
   // 三段階（#3779）: 入門・標準・上級大会の3位以内が初級・中級・上級のクリア
   assert.deepEqual(value.growth.playTiers.camel.cleared, ["easy", "normal", "hard"]);
   // #4195 M-35: 上級は標準の3位以内（中級のクリア）で開く。中級認定は別の目標。練習レースの自己ベストは練習の記録に別に残す
@@ -249,6 +304,12 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   assert.equal(next.flags._ch4_camel, undefined, "story progress resets for the next cycle");
   assert.deepEqual(availableCamelCups(next), CAMEL_CUPS.map(cup => cup.id));
   assert.deepEqual(claimPlayRewards(carry.growth, next), [], "NG+ cannot duplicate the gift");
+  const legacy = structuredClone(next);
+  legacy.cycle = 2;
+  legacy.flags[CAMEL_FLAG] = { plays: 2, best: { total: 51, rank: 2 }, cups: legacy.flags._camel_cups };
+  assert.deepEqual(camelRaceRecord(legacy).habiba.medals, ["dawn"], "旧セーブの2周目でも前周の優勝を引き継がない");
+  recordCamelRaceResult(next, { total: 40, rank: 4 });
+  assert.deepEqual(camelRaceRecord(next).habiba, { skill: null, medals: ["dawn"] }, "周回前の大会記録から記念品を戻さない");
   const cap = newGrowth(); cap.level = MAX_LEVEL; cap.xp = totalExpFor(MAX_LEVEL);
   const capped = claimPlayRewards(cap, value).find(row => row.label === "ラクダレース中級認定");
   assert.equal(capped, undefined, "at the cap mastery is recorded without an XP notice");

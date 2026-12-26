@@ -1,5 +1,5 @@
 import { tournamentFormat, careRounds, ballotTastingRound } from "../craft/tournament-format.js";
-import { drawMatchBonus, finalDrawBonus } from "../craft/draw-feel.js";
+import { likingPoints } from "../craft/judge-liking.js";
 import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { tastingScore } from "../craft/tasting.js";
@@ -46,17 +46,16 @@ function rivalQuality(p) {
   return version === 1 ? LEGACY_RIVAL_QUALITY : version === 2 ? V2_RIVAL_QUALITY : RIVAL_QUALITY;
 }
 
-// 柑橘への好みと、直後の一口との比較は別。千翠は台本どおり水を飲む。
-export const JUDGE_PROFILES = Object.freeze({
-  emil: Object.freeze({ prefWeight: 0.20, citrus: -1, contrast: -2, waterChance: 0.25 }),
-  dr_charcoal: Object.freeze({ prefWeight: 0.15, citrus: 2, contrast: 2, waterChance: 0.50 }),
-  sensu: Object.freeze({ prefWeight: 0.10, citrus: 0, contrast: -1, waterChance: 1 }),
-  uezono: Object.freeze({ prefWeight: 0.20, citrus: 0, contrast: -1, waterChance: 0.75 }),
+// 洞吹の残り香の効き方（好みとは別）。続けて吸った一台の評価に contrast を足し、間に水を飲めば残らない。千翠は台本どおり必ず飲む。
+export const LINGERING = Object.freeze({
+  emil: Object.freeze({ contrast: -2, waterChance: 0.25 }),
+  dr_charcoal: Object.freeze({ contrast: 2, waterChance: 0.50 }),
+  sensu: Object.freeze({ contrast: -1, waterChance: 1 }),
+  uezono: Object.freeze({ contrast: -1, waterChance: 0.75 }),
 });
 
 const copy = value => JSON.parse(JSON.stringify(value));
 const bounded = value => Math.max(0, Math.min(100, Number(value) || 0));
-const boundedPref = value => Math.max(-1, Math.min(1, Number(value) || 0));
 const initialVotes = () => Object.fromEntries(JUDGES.map(judge =>
   [judge, Object.fromEntries(CONTESTANTS.map(id => [id, 0]))]));
 
@@ -86,7 +85,7 @@ export function buildTastingPlan(seed, judges = JUDGES) {
       const index = order.indexOf("ayatori");
       [order[0], order[index]] = [order[index], order[0]];
     }
-    const waterAfterSaku = draw() < JUDGE_PROFILES[judge].waterChance;
+    const waterAfterSaku = draw() < LINGERING[judge].waterChance;
     return [judge, { order, waterAfterSaku }];
   })));
 }
@@ -162,7 +161,7 @@ export function finishStep(value, craft) {
 /** 洞吹の直後の一口だけが、無給水なら比較される。相手と符号は審査員ごとに違う。 */
 export function tastingEffect(plan, judge) {
   const order = plan?.order;
-  const profile = JUDGE_PROFILES[judge];
+  const profile = LINGERING[judge];
   if (!profile || !Array.isArray(order) || order.length !== CONTESTANTS.length
     || new Set(order).size !== CONTESTANTS.length || order.some(id => !CONTESTANTS.includes(id))) {
     throw new ChapterSaveError(3, "試喫順を確認できません", "_ch3_tournament.tastingPlan / order");
@@ -177,7 +176,7 @@ export function tastingEffect(plan, judge) {
  * 各審査員の一回分をまとめて確定し、持ち点の二重投入を防ぐ。
  * 最終評価だけの試合（p.finalOnly・FVO02）は、途中の3回は票を入れずに回だけ進め、最後に4台を並べて 4・3・2・1 点を配る。
  */
-export function castVotes(p, round, performance, prefByJudge = null, carryP = 0) {
+export function castVotes(p, round, performance, carryP = 0) {
   if (!p || p.result || round !== p.voted || round < 0 || round >= SPEND.length) return false;
   const last = round === SPEND.length - 1;
   if (last && tournamentFormat(p.craft)
@@ -197,31 +196,22 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     return [id, lifted + shift];
   }));
   quality.hajime = bounded(performance);
-  const servedAroma = round > 0 ? p.craft?.tournamentStory?.servedAroma : null;
+  // 出来は誰が見ても同じ。一口吸う提供の回からは、審査員ごとの好みの分だけ評価が分かれる。
+  const cups = { ...quality, hajime: tastingScore(p.craft, tastingRound, quality.hajime) };
   const additions = {}, prefer = {}, amounts = {};
   for (const [judgeIndex, judge] of judges.entries()) {
-    const profile = JUDGE_PROFILES[judge], row = p.votes?.[judge];
+    const row = p.votes?.[judge];
     // 最終評価だけの試合は、最後の回に持ち点10点をまとめて入れる（それまでの票は0）。
     const spend = p.finalOnly ? [0, 0, 0, 10] : judgeSpendPlan(p, judge);
     if (!row || CONTESTANTS.some(id => !Number.isInteger(row[id]) || row[id] < 0)
       || CONTESTANTS.reduce((sum, id) => sum + row[id], 0) !== spend.slice(0, round).reduce((sum, n) => sum + n, 0)) {
       throw new ChapterSaveError(3, "審査員の持ち点が不足しています", "_ch3_tournament.votes." + judge);
     }
-    // 新しい台では上園の一口目の評価を専門点に含め、香り補正を二重に掛けない。
-    const player = p.craft?.tastingVersion === 1
-      ? tastingScore(p.craft, tastingRound, judge, quality.hajime)
-      : judge === "uezono" && Number.isFinite(servedAroma)
-        ? quality.hajime + (servedAroma - quality.hajime) * .15 : quality.hajime;
     // 最初の票は吸い出し・提供前の手元評価。残り香は一口目以降だけ効く。
     const tactic = round === 0 ? null : tastingEffect(plan[judge], judge);
-    const drawBonus = p.finalOnly ? finalDrawBonus(judge, p.craft) : drawMatchBonus(judge, tastingRound, p.craft);
-    const scoreOf = id => {
-      const pref = id === "hajime" ? boundedPref(prefByJudge?.[judge]) : 0;
-      const citrus = id === "ayatori" ? profile.citrus : 0;
-      const contrast = id === tactic?.affected ? tactic.delta : 0;
-      const base = id === "hajime" ? player + drawBonus : quality[id];
-      return bounded(base + 20 * profile.prefWeight * pref + citrus + contrast);
-    };
+    const views = Object.fromEntries(CONTESTANTS.map(id => [id, bounded(cups[id]
+      + (round ? likingPoints(judge, p.craft, id) : 0) + (id === tactic?.affected ? tactic.delta : 0))]));
+    const scoreOf = id => views[id];
     const [first, second] = tournamentBallot(
       CONTESTANTS, judgeIndex, round, scoreOf, tieOrder,
       p.comparisonBallot && useRivalForm, p.rivalForm,

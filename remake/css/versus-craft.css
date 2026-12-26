@@ -1,12 +1,4 @@
 /* 初期6種に勝ち取った葉を加えて最大10種。箱も名前も横送りせず2段で選べる。 */
-/* 背が低いときだけ左右の余白を棚に使う。工程名や器の縦寸法は本編の単位のまま。 */
-@media (height < 630px) and (aspect-ratio > 39/69) {
-  :root[data-vs-size] .vt-shell:has(.vtc[data-step="mix"]) {
-    --mix-width: min(100vw, calc(.79 * var(--sv-height)));
-    width: var(--mix-width);
-    margin-left: calc(-.5 * var(--mix-width));
-  }
-}
 .vtc[data-step="mix"] .vtc-mix-controls { grid-template-rows: minmax(0,1fr) auto; }
 .vtc[data-step="mix"] :is(.vtc-genres, .vtc-mix-arrow) { display: none; }
 .vtc[data-step="mix"] .vtc-leaves[data-overflow] {
@@ -373,7 +365,7 @@
 
 /* 詰め方の札は本編と同じもの（装備中のハガルと実際の葉）。ここでは上の器の置き場所だけを決める。 */
 .vtc[data-step="pack"] .vtc-pack-pic {
-  top: calc(var(--draw-top) + 51px);
+  top: calc(var(--draw-top) + 63px);
   bottom: max(41px, 4.6 * var(--u));
 }
 .versus .vtc[data-step="pack"] .vtc-pack-pic > .vtc-pack-vessel {
@@ -381,7 +373,7 @@
   transform: translate(-50%, -50%);
 }
 .vtc[data-step="pack"] .vtc-pack-vessel > .pack-vessel-art {
-  zoom: min(calc(var(--u) / 7.25px), calc((100cqh - var(--safe-b) - var(--cp) - var(--coach-gap) - var(--band) - var(--draw-top) - 94px) / 220px));
+  zoom: min(calc(var(--u) / 7.25px), calc((100cqh - var(--safe-b) - var(--cp) - var(--coach-gap) - var(--band) - var(--draw-top) - 106px) / 220px));
 }
 .vtc[data-step="pack"] .vtc-veil { top: 45%; opacity: .68; }
 .vtc[data-step="pack"] .vtc-help::after { content: ""; position: absolute; inset: -6px; }
@@ -534,6 +526,30 @@
 }
 .vtc > .draw-feel-gauge[data-forecast]:not([data-forecast=""]) .draw-gauge-now { top: -3px; }
 .vtc > .draw-feel-gauge .draw-gauge-preview { top: 8px; width: 11px; height: 11px; border-style: solid; }
+
+/* 現在と予想は点・輪の凡例を直上に置く。下段は区間ごとに、軽い／普通／重いを好む人数。 */
+.vtc > .draw-feel-gauge:has(.vs-draw-counts) {
+  --draw-gauge-width: max(144px, 15 * var(--u));
+  grid-template: "title value" 16px "track track" 23px "wants wants" 16px / auto 1fr;
+  padding: 3px 7px 4px;
+  & .draw-gauge-value { display: none; }
+}
+.vs-draw-key {
+  grid-area: value; display: flex; justify-content: end; gap: 8px;
+  font: 700 12px/1 var(--font); color: white;
+  & span { display: flex; align-items: center; gap: 3px; }
+  & span:last-child { color: var(--draw-gold); }
+  & span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  & span:last-child::before { border: 2px solid; background: none; }
+}
+.vs-draw-counts {
+  margin-inline: -1px; font: 700 12px/1 var(--font);
+  & .vtc-wants { gap: 2px; color: var(--draw-normal); align-items: center; }
+  & .vtc-wants:first-child { color: var(--draw-light); }
+  & .vtc-wants:last-child { color: var(--draw-heavy); }
+  & b { min-width: 14px; text-align: center; font-weight: 900; line-height: 15px; color: #271435; background: var(--draw-gold); }
+  & b.none { color: #c0b5cb; background: none; }
+}
 
 /* 雑念回避。左の帯はプレイヤーの時間、右上のランクの下は台の時計。弾の通り道には何も重ねない。 */
 .vtc[data-step="dodge"] .vtc-dodge-status {
@@ -849,6 +865,30 @@
 }
 .vtc-pull-actions [data-test="vt-pull-serve"] .vtc-pull-icon { display: block; width: 1.22em; }
 .vtc-pull-actions [data-test="vt-pull-serve"]:disabled { opacity: .65; }
+/* 位置とタップ判定はそのまま、最適温で主役の金を「吸う」から「提供する」へ渡す。 */
+.vtc[data-step="pull"] .vtc-pull-controls:has(.vtc-pull-target.ready) {
+  & .vtc-pull-actions [data-test="vt-pull-stop"] {
+    background: #2b1b36; color: #faf0ff; border-color: #947ba7;
+    box-shadow: inset 0 -3px #1a1127;
+    &::before, &::after { content: none; }
+  }
+  & .vtc-pull-actions [data-test="vt-pull-serve"] {
+    color: #331332; background: #ffdc76; border-color: #fff5c6;
+    box-shadow: inset 0 0 0 2px #ffefa6, inset 0 0 0 3px #ab5f28, inset 0 -6px #f8ad43, 0 2px #873342;
+    animation: none;
+  }
+  & .vtc-pull-actions .rainbow-finish .vtc-pull-icon { color: #762456; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vtc[data-step="pull"] .vtc-pull-actions .rainbow-finish:not(:disabled) .vtc-pull-icon {
+    animation: vs-plate-up .32s ease-out both;
+  }
+}
+@keyframes vs-plate-up {
+  0% { translate: 0 2px; }
+  45% { translate: 0 -3px; }
+  100% { translate: 0; }
+}
 @container vtshell (width < 290px) {
   .vtc[data-step="pull"]:not([data-result]) .vtc-pull-status { inset-inline: calc(1.25 * var(--u)); letter-spacing: -.035em; }
   .vtc[data-step="pull"]:not([data-result]) .vtc-telop { inset-inline: calc(1.4 * var(--u)); }
@@ -939,27 +979,6 @@
 @container vtshell (width < 292px) {
   .vtc[data-step="holes"] .vtc-coach .vtc-say { letter-spacing: -.015em; line-height: 1.35; }
 }
-/* 背が低い時は左に吸い感、右にアルミ。最小表示でも針の動く面を確保。 */
-@media (height < 535px) and (aspect-ratio > 39/69) {
-  :root[data-vs-size] .vt-shell:has(.vtc[data-step="holes"]) {
-    --holes-width: min(100vw, calc(.79 * var(--sv-height)));
-    width: var(--holes-width);
-    margin-left: calc(-.5 * var(--holes-width));
-  }
-}
-@container vtshell (aspect-ratio > .69) {
-  .vtc[data-step="holes"]:not([data-result]) > .draw-feel-gauge {
-    left: var(--draw-gauge-left);
-    right: auto;
-    width: 120px;
-    top: calc(var(--draw-top) + max(26px, 3.6 * var(--u)) + var(--u));
-  }
-  .vtc[data-step="holes"]:not([data-result]):has(> .draw-feel-gauge) .vtc-foil {
-    left: calc(50% + 61px);
-    width: calc(100% - 144px);
-    max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - var(--draw-top) - 8px - 5.6 * var(--u));
-  }
-}
 /* 針の移動や押し加減とは別に、確定した弧だけを伸ばす。 */
 .sv-foil-orbit, .sv-foil-seam { fill: none; }
 .sv-foil-orbit { stroke: #2b13358c; stroke-width: 1.2; stroke-dasharray: 1 2; }
@@ -979,11 +998,11 @@
 /* 作業中の上段（versus/opponent.js）: 相手の顔｜相手のコメント欄｜審査員ボタン。制作ランクの手前までの1段で、どの工程でも同じ場所。
    工程の並び（.vtc-steps）は常には出さず、パートが変わる時だけ見出し（.vs-part）で見せる。 */
 .vtc-steps { display: none; }
-.vtc { --draw-top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 5 * var(--u)); } /* 吸い感の札は、上段（高さ 4.4u）から少し離す */
+.vtc { --draw-top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + max(38px, 5 * var(--u))); } /* 吸い感の札は、上段（高さ 4.4u）から少し離す */
 .vs-foe {
   position: absolute; z-index: 9; pointer-events: none; display: flex; align-items: stretch; gap: calc(.4 * var(--u));
   left: var(--draw-gauge-left); top: max(var(--u), env(safe-area-inset-top, 0px));
-  width: calc(26.1 * var(--u)); height: calc(4.4 * var(--u));
+  width: calc(26.1 * var(--u)); height: max(34px, 4.4 * var(--u));
 }
 .vs-judges {
   position: relative; flex: none; align-self: center; width: max(40px, 4.4 * var(--u)); aspect-ratio: 1; margin-left: calc(.5 * var(--u));
@@ -1025,13 +1044,15 @@
 .vs-foe-seat { flex: none; width: calc(4.6 * var(--u)); }
 /* 幅の狭い端末では顔と余白を詰め、12pxの一言を2行に収める。 */
 @container vtshell (width < 350px) {
-  .vs-foe { gap: 2px; width: calc(26.5 * var(--u)); }
+  .vs-foe { gap: 2px; width: calc(100% - 11 * var(--u)); }
   .vs-foe-seat { width: 30px; }
   .vs-foe-say { padding: 0 2px 0 7px; letter-spacing: -.045em; }
 }
 /* 背が低くて幅も取れない時は、顔より一言を優先する。 */
 @container vtshell (width < 310px) {
   .vs-foe-seat { display: none; }
+  .vs-foe { width: calc(100% - 10 * var(--u)); }
+  .vs-foe-say { line-height: 1.28; }
 }
 /* 背の低い配合は内訳が画面の上端から始まる。審査員ボタンだけ残す（配合の間は相手の一言も無い）。 */
 @container vtshell (max-height: 535px) and (min-aspect-ratio: 39 / 76) {

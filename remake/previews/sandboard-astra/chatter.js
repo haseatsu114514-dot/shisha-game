@@ -1,5 +1,3 @@
-import { isCloseFinish } from "./race.js";
-
 // 砂丘での二人の呼び方は ch4_desert.json に合わせる。左がヌール、右がなる。
 const calls = {
   start: [["ハジメ、手加減しないよ！", "serious"], ["はじめ、勝負だ！", "excited"]],
@@ -101,8 +99,8 @@ export function createChatter() {
 }
 
 // ゴール後は勝敗だけでなく、直前の一本からの変化や得意技にも反応する。
-export function finishLine(r, delta, previous, firstLead = 0) {
-  const reply = reaction(r, delta, firstLead);
+export function finishLine(r, delta, previous, firstLead = 0, photo = false) {
+  const reply = reaction(r, delta, firstLead, photo);
   if (reply[1] !== previous?.[1]) return reply;
   const naru = r.race.who === "naru";
   if (!r.race.won) return ["smile", naru ? "今度はどこで仕掛けてくる？" : "次はどこで私を抜くつもり？"];
@@ -110,12 +108,12 @@ export function finishLine(r, delta, previous, firstLead = 0) {
   return ["serious", naru ? "もう一本！　このまま帰れるかよ。" : "ハジメの通ったとこ、次は私が行く！"];
 }
 
-function reaction(r, delta, firstLead) {
+function reaction(r, delta, firstLead, photo) {
   const naru = r.race.who === "naru";
   const { won } = r.race;
   if (won && firstLead < 0) return ["surprise", naru ? "最後の最後で差すかよ！" : "もう勝ったと思ってたのに！"];
   if (!won && firstLead > 0) return ["smile", naru ? "よっしゃ、最後に抜き返したぜ！" : "追いついた！　もう、息が……！"];
-  if (isCloseFinish(r.race)) return won
+  if (photo) return won
     ? ["surprise", naru ? "うっそ、板の先っぽかよ！" : "えっ、私が先だと思ったのに！"]
     : ["smile", naru ? "ふぅ……今のは危なかったぜ。" : "ふふっ、最後は息、止めてたよ。"];
   if (delta < 0) return won
@@ -124,7 +122,7 @@ function reaction(r, delta, firstLead) {
   if (!won) {
     if (r.falls > r.recoveries) return ["serious", naru ? "転んだらすぐブーストだ！" : "転んだ瞬間にブースト、押してみて！"];
     if (!r.boosts) return ["normal", naru ? "金色の砂でブースト、試したか？" : "金色の砂でブーストしてみて！"];
-    if (!r.perfect) return ["normal", naru ? "着地は輪が重なるまで待てよ。" : "輪が重なったら、そこで着地だよ。"];
+    if (!r.perfect) return ["normal", naru ? "白線が黄色に入るまで待てよ。" : "白線が黄色に入ったら着地だよ。"];
     return ["smile", naru ? "ははっ、次も先に着くぜ！" : "もう一本行く？　私、まだ滑れるよ！"];
   }
   if (r.bestTrick >= 720) return ["surprise", naru ? "二回転まで決めて勝つのかよ！" : "二回転に見とれちゃった！"];

@@ -4,9 +4,11 @@ import { createTrack, finishLanes, slowFinish, PHOTO, HOME_STRETCH } from "./tra
 import { createAudio } from "./audio.js";
 import { view } from "./view.js";
 
-import { CAMEL_CUPS, scoreRace } from "../js/minigames/camel-race-model.js";
+import { CAMEL_CUPS, PLAYER, scoreRace } from "../js/minigames/camel-race-model.js";
 import { createTraining } from "./training.js";
 import { rivalGuide } from "./rivals.js";
+import { createStable } from "./stable.js";
+import { skills } from "./bond.js";
 import { meeting } from "./meeting.js";
 const DT = 1 / 120;
 const timeText = (seconds, precision = 2) => {
@@ -34,6 +36,17 @@ const save = (key, value) => {
     /* セッション内だけでも走れる */
   }
 };
+function localBond() {
+  try {
+    const saved = JSON.parse(read("bond"));
+    if (saved) return saved;
+  } catch {
+    // 壊れていればタイムから復元する。
+  }
+  // 単体版の旧記録は大会ごとにタイムだけ。記録がある各大会の1走分を反映する。
+  const plays = CAMEL_CUPS.filter(({ id }) => Number(read("time." + id)) > 0).length;
+  return { plays };
+}
 const set = (el, value) => {
   if (el.textContent !== String(value)) el.textContent = value;
 };
@@ -88,6 +101,8 @@ export function mountRace(host, options = {}) {
   };
   logo.src = assets("title.webp");
   const track = createTrack($(".race canvas"), assets);
+  const pack = [0, 1, 2, 3].map(saddlecloth);
+  $(".pack").append(...pack);
   const hud = {};
   for (const selector of [
     ".left strong",
@@ -99,6 +114,7 @@ export function mountRace(host, options = {}) {
     ".bar i",
     ".breath b",
     ".recover-fx",
+    ".skill-call",
     ".speed b",
     ".speed i",
     ".cutin",
@@ -124,6 +140,7 @@ export function mountRace(host, options = {}) {
     previous,
     returnTo;
   let s, frame, last, countdown, carry, showUntil, message, gradeUntil, pulseUntil, finishTime;
+  let skillUntil = 0, skillAt;
   let pointer = null,
     keyDown = false;
   function sound() {
@@ -163,7 +180,7 @@ export function mountRace(host, options = {}) {
         ? $(".leave")
         : ["cups", "guide", "rivals"].includes(next)
           ? $("." + next + " .return-title")
-          : $(".pause");
+          : next === "stable" ? $(".stable-back") : $(".pause");
     const lastClose = $('[data-test="camel-close"]');
     if (close !== lastClose) {
       delete lastClose.dataset.test;
@@ -182,7 +199,9 @@ export function mountRace(host, options = {}) {
     level = index;
     const cup = CAMEL_CUPS[level];
     resetInput();
-    s = createRace(Math.max(0, level - 1), seed ?? Math.floor(Math.random() * 2 ** 32), cup);
+    s = createRace(Math.max(0, level - 1), seed ?? Math.floor(Math.random() * 2 ** 32), { ...cup, skill: stable.skill });
+    skillUntil = 0;
+    skillAt = null;
     carry = gradeUntil = pulseUntil = showUntil = finishTime = 0;
     message = "";
     countdown = 3;
@@ -262,11 +281,30 @@ export function mountRace(host, options = {}) {
       $(".show-" + name).setAttribute("aria-pressed", String(tab === name));
       $("." + name).hidden = tab !== name;
     }
-    set($(".result-note"), tab === "order" && award ? award : marginText());
+    const { rank, timing, stamina } = run.parts;
+    const breakdown = `着順 ${rank}/40　声掛け ${timing}/35　スタミナ ${stamina}/25`;
+    const note = $(".result-note");
+    set(note, tab === "stats" ? breakdown : tab === "order" && award ? award : marginText());
+    const target = tab === "review" && menu.nextTarget?.(run);
+    if (target) {
+      const label = document.createElement("strong");
+      label.textContent = target;
+      note.append(label);
+    }
   }
 
   function advice() {
     const lastTurn = s.splits[2];
+    if (!s.whipTime && !s.perfect && !s.good && !s.badCalls) {
+      return "まずは声を届けよう。白い輪が背中の輪に重なったら、左を一度だ。";
+    }
+    if (s.rank <= 3 && run.stats.spam > (run.cup === "standard" ? 1 : 0)) {
+      return "声が続くと迷うんだ。輪が合うたびに一度だけ呼んでくれ。";
+    }
+    if (s.rank <= 3 && run.parts.stamina < 25) {
+      if (s.stamina > PLAYER.warning) return "まだ走れるぞ。直線でムチを使って、残り30〜40でゴールだ。";
+      if (s.stamina < PLAYER.tired) return "少し飛ばしたな。スタミナを30〜40残してゴールだ。";
+    }
     if (s.won) {
       if (s.counters >= 2 && !s.duelLosses) return "相手が動くたびに、こっちも一歩。……悪くない。";
       if (lastTurn.rank > 1) return "最後の直線で" + (lastTurn.rank - 1) + "頭抜いたな。……悪くない。";
@@ -358,7 +396,14 @@ export function mountRace(host, options = {}) {
       s.duelWins + " / " + (s.duelWins + s.duelLosses),
       s.counters + " 回",
     ];
-    all(".stats dd:not(.best)").forEach((el, i) => set(el, values[i]));
+    all(".stats > :not(.skill-log) dd:not(.best)").forEach((el, i) => set(el, values[i]));
+    set($(".stats .spam"), "連打 " + run.stats.spam + "回");
+    const skill = skills.find(({ id }) => id === s.skill);
+    set($(".skill-log dt"), skill ? "得意技　" + skill.name : "得意技");
+    set($(".skill-log dd"), !skill ? "選択なし"
+      : skillAt != null ? "残り" + skillAt + " mで発動"
+      : s.skill === "grit" ? "未発動（競り負けなし）" : "未発動（スタミナ20超）");
+    $(".skill-log").classList.toggle("used", skillAt != null);
     showReview();
     showRecord("order");
     change("result");
@@ -379,7 +424,11 @@ export function mountRace(host, options = {}) {
     if (!decided) return;
     const winner = s.photo.lanes.find((r) => r.id === s.order[0]);
     set($(".winner strong"), winner.name);
-    set($(".outcome"), s.won ? "あなたの勝利！" : "ハビーバ（あなた）は" + s.rank + "着");
+    const cheer = stable.firstWin ? "初勝利！ やったな、ハビーバ！"
+      : s.splits[2]?.rank > 1 ? "大逆転！ 信じてたぞ、相棒！"
+      : Math.abs(s.margin) < 1 ? "逃げ切った！ いいぞ、相棒！"
+      : "やったな、ハビーバ！";
+    set($(".outcome"), s.won ? cheer : "ハビーバ（あなた）は" + s.rank + "着");
     set($(".difference"), marginText());
     audio.play(s.won ? "victory" : "result");
   }
@@ -424,7 +473,12 @@ export function mountRace(host, options = {}) {
     for (const fx of s.fx) if (fx.type === "recover") showRecoverFx(fx);
     s.fx.length = 0;
     for (const event of s.events) {
-      if (event !== "finish") audio.play(event);
+      if (event !== "finish") audio.play(event === "skill" ? "ready" : event);
+      if (event === "skill") {
+        set(hud[".skill-call"], skills.find(({ id }) => id === s.skill).call);
+        skillAt = Math.ceil(s.length - s.distance);
+        skillUntil = s.t + 1.65;
+      }
       if (["perfect", "good", "miss"].includes(event)) {
         judge.dataset.grade = event;
         set(judge, event.toUpperCase() + (event === "miss" ? "" : "!"));
@@ -461,7 +515,8 @@ export function mountRace(host, options = {}) {
       }
       if (event === "finish") {
         // ゴール演出中に訪問が中断されても完走を落とさない。
-        run = scoreRace(scoreState(s));
+        run = { ...scoreRace(scoreState(s)), skill: s.skill, bestCombo: s.bestCombo, counters: s.counters };
+        stable.finish(run);
         delete photo.dataset.phase;
         photo.classList.toggle("win", s.won);
         // 接戦か1着の時だけリプレイを映す。1頭だけなら最後のひと伸びから映す（#5470、#5558）。
@@ -490,12 +545,19 @@ export function mountRace(host, options = {}) {
       track.draw(s, dt, 0, motion.matches, finishTime, false);
       return;
     }
+    hud[".skill-call"].hidden = !!training || s.t >= skillUntil;
+    hud[".dashboard"].classList.toggle("skill-active", !hud[".skill-call"].hidden);
     const delta = s.cue ? s.cue.at - s.t : Infinity;
     const visible = s.cue && delta <= s.cue.lead;
     const hit = training ? training.canCall() : Math.abs(delta) <= PERFECT;
     const leader = s.rivals.find((r) => r.rank === (s.rank === 1 ? 2 : 1));
     const gap = s.distance - leader.distance;
     set(hud[".place b"], s.rank);
+    // 左から着順。ゼッケン自体は動かさず、追い抜いた時だけ並べ替える。
+    if (pack[0].style.order !== String(s.rank)) pack[0].style.order = s.rank;
+    s.rivals.forEach((r, i) => {
+      if (pack[i + 1].style.order !== String(r.rank)) pack[i + 1].style.order = r.rank;
+    });
     set(hud[".left strong"], Math.max(0, Math.ceil(s.length - s.distance)));
     set(
       hud[".gap"],
@@ -716,6 +778,7 @@ export function mountRace(host, options = {}) {
       e.preventDefault();
       e.stopPropagation();
       if (screen === "paused") change(previous);
+      else if (screen === "stable") stable.back();
       else if (screen === "rules") change(returnTo);
       else if (["guide", "cups", "training", "rivals"].includes(screen)) change("title");
       else if (onExit && ["title", "result"].includes(screen)) onExit();
@@ -743,6 +806,14 @@ export function mountRace(host, options = {}) {
   listen(document, "visibilitychange", () => {
     if (document.hidden) pause();
   });
+  const menu = meeting(node, { $, assets, action, change, start, train }, options);
+  const stable = createStable({
+    $, action, change,
+    canEnter: menu.canEnter,
+    record: onExit ? options.camelRecord : localBond(),
+    save: onExit ? null : (bond) => save("bond", JSON.stringify(bond)),
+    onEquip: options.onEquip,
+  });
   const guide = rivalGuide({ $, action, assets, change, track, motion });
   const observer = new ResizeObserver(() => {
     if (screen === "rivals") guide.resize();
@@ -760,7 +831,6 @@ export function mountRace(host, options = {}) {
     if (!motion.matches) frame = requestAnimationFrame(tick);
   });
   sound();
-  const menu = meeting(node, { $, assets, action, change, start, train }, options);
   change("title");
   if (!onExit) {
     $(".choose").hidden = true;

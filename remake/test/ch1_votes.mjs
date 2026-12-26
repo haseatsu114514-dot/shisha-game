@@ -76,12 +76,12 @@ for (const style of [null, "sakurai"]) for (const personalBallots of [true, fals
   assert.match(tournamentResultReason(rows, { rounds: [{}, ...rounds], careCount: 3 }), /^最後の調整後の投票で/);
 }
 const fresh = match([90, 90, 90, 90, 90]);
-// 接戦の配り方（VBD04）: 審査の票は今までどおり 18・8・5・3。見せる票は同じ順位のまま差を詰める（審査で10点差 → 2点差）。
+// 接戦の配り方（VBD04）: 審査の票は今までどおり 18・7・5・4。見せる票は同じ順位のまま差を詰める（審査で11点差 → 2点差）。
 const judgedRows = ch1Standings({ ...fresh, votes: fresh.judged }, 90).rows;
-assert.deepEqual(judgedRows.map(row => [row.id, row.points]), [["hajime",18],["adam",8],["naru",5],["minto",3]]);
+assert.deepEqual(judgedRows.map(row => [row.id, row.points]), [["hajime",18],["adam",7],["naru",5],["minto",4]]);
 assert.deepEqual(fresh.result.rows.map(row => [row.id, row.points]), [["hajime",11],["adam",9],["naru",8],["minto",6]]);
 assert.deepEqual(match([90, 90, 90, 90, 90], 0, false, false).result.rows.map(row => [row.id, row.points]),
-  [["hajime",18],["adam",8],["naru",5],["minto",3]], "接戦の配り方より前の試合は、今までの票のまま");
+  [["hajime",18],["adam",7],["naru",5],["minto",4]], "接戦の配り方より前の試合は、今までの票のまま");
 const mint = match([90, 90, 90, 90, 90], 0, true);
 assert.equal(CH1_JUDGES.reduce((sum, judge) => sum + mint.votes[judge].minto, 0), 0, "旧方式のみんと0票を再現");
 assert.equal(mint.result.rows.find(row => row.id === "minto").points, 1);
@@ -91,11 +91,11 @@ assert.equal(match([80, 80, 80, 80, 80]).result.rank, 4);
 assert.equal(match([90, 90, 90, 90, 90]).result.rank, 1);
 for (const score of [60, 80, 90, 100]) assert.equal(match([score, score, score, score, score]).lastPoint, "hajime");
 // 最後の1点ははじめへ。審査点で並んだ工程でもはじめに票が入る。
-const close = match([84, 87, 86, 86, 86], 0, true); // 旧試合を読み込んだ時の同点判定
+const close = match([78, 84, 94, 81, 93], 0, true); // 旧試合を読み込んだ時の同点判定
 assert.equal(close.lastPoint, "hajime");
 assert.equal(close.beforeLast.sensu.hajime + 1, close.votes.sensu.hajime);
 assert.equal(close.beforeLast.sensu.naru, close.votes.sensu.naru);
-assert.deepEqual(close.result.rows.slice(0, 2).map(row => [row.id, row.points]), [["hajime", 14], ["adam", 13]]);
+assert.deepEqual(close.result.rows.slice(0, 2).map(row => [row.id, row.points]), [["hajime", 13], ["adam", 13]]);
 // 審査員の見方（どの回に効くか）を比べる。見せる票を詰める前の配り方で照合する。
 const unprepared = match([85, 85, 85, 85, 85], 0, false, false);
 const prepared = match([85, 85, 85, 85, 85], 5, false, false);

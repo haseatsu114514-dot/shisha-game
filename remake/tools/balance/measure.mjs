@@ -340,7 +340,7 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
     const p=tv.startAttempt(value,cs);
     if(!finalOnly){delete p.finalOnly;p.comparisonBallot=true;}
     p.craft=cs;
-    const cast=(round,quality)=>chapter===2?tv.castVotes(p,round,quality):tv.castVotes(p,round,quality,null,0);
+    const cast=(round,quality)=>tv.castVotes(p,round,quality);
     const partial=round=>{
       if(round===3) return score.finalize(cs).total;
       const parts=[cs.holes?.score,cs.heat?.score].filter(Number.isFinite);

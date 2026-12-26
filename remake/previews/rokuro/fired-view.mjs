@@ -28,9 +28,18 @@ export function createFiredViewer(canvas, controls, art) {
     canvas.dataset.angle = String(view * 360 / VIEWS);
   }
 
-  function turn(direction) {
-    view = (view + direction + VIEWS) % VIEWS;
+  const orientation = controls.querySelector('output');
+  let turned = false;
+  function rotateTo(next, announce = false) {
+    turned = true;
+    orientation.setAttribute('aria-live', announce ? 'polite' : 'off');
+    view = next;
     draw();
+    orientation.textContent = `${canvas.dataset.angle}°`;
+  }
+
+  function turn(direction) {
+    rotateTo((view + direction + VIEWS) % VIEWS, true);
   }
 
   controls.addEventListener('click', event => {
@@ -47,10 +56,7 @@ export function createFiredViewer(canvas, controls, art) {
     const step = Math.max(12, canvas.getBoundingClientRect().width / 8);
     const change = Math.round((event.clientX - drag.x) / step);
     const next = ((drag.view + change) % VIEWS + VIEWS) % VIEWS;
-    if (next !== view) {
-      view = next;
-      draw();
-    }
+    if (next !== view) rotateTo(next);
   });
   canvas.addEventListener('lostpointercapture', () => { drag = null; });
 
@@ -60,6 +66,7 @@ export function createFiredViewer(canvas, controls, art) {
       const pending = ++request;
       atlas = drag = null;
       view = heat = 0;
+      orientation.textContent = turned ? '0°' : '左右にスワイプ';
       art.removeAttribute('data-blender');
       canvas.hidden = controls.hidden = true;
       if (!ctx) return;

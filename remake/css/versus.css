@@ -5,19 +5,33 @@
 @keyframes sv-cursor { to { transform: scale(.966); } }
 /* 単体ページは1画面で完結する。遊んでいる指で引っ張って更新・ページ送りが起きないようにする。 */
 html, body { overscroll-behavior: none; }
-:root[data-vs-size] { --vt-width: min(100vw, 59.09dvh); --sv-height: 100dvh; }
-/* Xでは実際に見える範囲に合わせ、下端のタップ余白を残す。通常は本編と同じ寸法。 */
-:root[data-vs-size="x"] {
-  --sv-height: min(100dvh, var(--sv-visible,100dvh));
-  --vt-width: min(100vw, calc(var(--sv-height) * 39 / 69));
+/* 本編の縦画面を基準にフルとXの2面だけを使う。バーの高さや工程ごとに中身を押し縮めない。
+   幅390未満は同じ座標系で全体を等倍比縮小する。ダイアログの当たり判定はブラウザに任せる。 */
+:root[data-vs-size] {
+  --sv-height: min(100dvh, var(--sv-visible, 100dvh));
+  --sv-ratio: 390 / 844;
+  --sv-width: min(100vw, 560px, calc(var(--sv-height) * (var(--sv-ratio))));
+  --sv-frame: calc(var(--sv-width) / (var(--sv-ratio)));
+  --sv-offset: calc((var(--sv-height) - var(--sv-frame)) / 2);
+  --vt-width: var(--sv-width);
+  --sv-scale: min(1, tan(atan2(var(--sv-width), 390px)));
 }
-:root[data-vs-size="x"] .vt-shell { --shell-h: min(var(--sv-height), calc(92 * var(--u))); }
-:root[data-vs-size="x"] :is(.vs-story,.judge-ballot) { max-height: var(--sv-height); }
-/* Xの上下バーで縦が短いときだけ入口を広げる。カットイン以降は本編の幅へ戻す。 */
-@media (height < 630px) and (aspect-ratio > 5/8) {
-  :root[data-vs-size="x"] #versus:has(> :is(.sv-title[data-poster="table"],.sv-select)) {
-    --vt-width: min(100vw, calc(var(--sv-height) * .725));
-  }
+:root[data-vs-size="x"] {
+  --sv-ratio: 390 / 690;
+}
+:root[data-vs-size] :is(#versus, .vt-shell, .judge-ballot) {
+  --vt-width: max(390px, var(--sv-width));
+  --shell-h: calc(var(--vt-width) / (var(--sv-ratio)));
+  inset: var(--sv-offset) auto auto 50%;
+  margin: 0 0 0 calc(-.5 * var(--vt-width));
+  width: var(--vt-width);
+  height: var(--shell-h);
+  transform-origin: top center;
+  scale: var(--sv-scale);
+}
+:root[data-vs-size] .vs-story {
+  height: var(--sv-frame);
+  top: var(--sv-offset);
 }
 .versus { background: #160d26; }
 #versus {
@@ -30,11 +44,7 @@ html, body { overscroll-behavior: none; }
   --burst: repeating-conic-gradient(from -9deg at 50% 38%, var(--menu-rays));
   --screentone: radial-gradient(#36156742 1px, transparent 1.5px) 0 0 / 5px 5px;
   position: fixed;
-  inset: 0;
   z-index: 995;
-  margin: auto;
-  width: min(var(--vt-width), 560px);
-  height: var(--sv-height);
   container: versus / size;
   overflow: hidden;
   background: linear-gradient(130deg, #7234d4, transparent 55%), var(--screentone), #2d1453;
@@ -1257,6 +1267,28 @@ html, body { overscroll-behavior: none; }
 }
 
 .sv-score strong::after { content: " ▶"; font-size: .76em; }
+/* 顔札と得票を含めた帯全体を押せる。右端には行き先を記したメニュー札を置く。 */
+.sv-result[data-result="win"] .sv-score strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 11.4cqw;
+  gap: .35em;
+  color: var(--night);
+  background: #f6eeff;
+  box-shadow: inset 0 .65cqw white, inset 0 -1.1cqw #bd91f8;
+  padding-bottom: .55cqw;
+  font-size: max(12px, 3.85cqw);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+}
+.sv-result[data-result="win"] .sv-score strong::after {
+  content: "";
+  width: .65em;
+  height: .9em;
+  background: var(--violet);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
 
 /* 投票の控え。開票順・実際の発言・投票先を一人ずつ読めるようにする。 */
 .sv-report {
@@ -1487,7 +1519,7 @@ html, body { overscroll-behavior: none; }
 @container winner (aspect-ratio > 6/5) {
   .sv-result[data-result="lose"] .sv-winner > img { --head: min(52cqw, 78cqh); --at-x: 32%; --at-y: 42%; }
   .sv-result[data-result="win"] .sv-winner > img { height: 140%; bottom: -41%; left: 35%; }
-  .sv-result.sv-all-clear .sv-winner > img { height: 115%; bottom: -15%; left: 38%; }
+  .sv-result.sv-all-clear .sv-winner > img { height: 115%; bottom: -15%; left: 42%; }
   .sv-result .sv-shop {
     left: auto;
     right: 0;
@@ -1499,9 +1531,9 @@ html, body { overscroll-behavior: none; }
   .sv-result.sv-perfect .sv-winner h1 { font-size: min(12cqw, 24cqh); right: 4%; }
   .sv-result .sv-winner h1 small { font-size: 12px; }
   #versus .sv-result[data-result="win"] .sv-review {
-    width: max(44px, 16cqw);
-    height: clamp(44px, 36cqh, 20cqw);
-    bottom: 9%;
+    width: max(58px, 22cqw);
+    height: clamp(52px, 44cqh, 25cqw);
+    bottom: 8%;
   }
 }
 @container winner (height < 172px) {
@@ -1567,8 +1599,9 @@ html, body { overscroll-behavior: none; }
   .sv-prize { animation: sv-appear .25s .14s ease-out backwards; }
 }
 @keyframes sv-gain { from { transform: scaleX(var(--from)); } }
+/* 単体版は本編の daily.css を読まない。 */
+#screen > .end-screen.gameover { position: absolute; inset: 0; }
 .sv-result footer { display: grid; gap: 1cqw; }
-.sv-result[data-result="lose"] footer { grid-template-columns: 1fr 1fr; }
 #versus .sv-result footer .sv-back { grid-area: 1/1; letter-spacing: -.03em; }
 #versus .sv-result footer .sv-go { letter-spacing: 0; }
 #versus .sv-result:has(.sv-time) .sv-tip {
@@ -2281,19 +2314,33 @@ html, body { overscroll-behavior: none; }
   display: flex;
   justify-content: center;
   align-items: end;
+  gap: .22em;
   position: absolute;
   bottom: 6%;
   left: 4%;
-  width: max(54px, 17cqw);
-  height: clamp(44px, 22cqw, 80%);
+  width: max(58px, 22.5cqw);
+  height: clamp(52px, 28cqw, 80%);
   transform: rotate(-6deg);
   background: var(--picture) center 22% / cover;
-  border: 3px solid var(--paper);
-  box-shadow: .6cqw .7cqw var(--night);
-  color: var(--night);
-  font-size: max(12px, 3.6cqw);
+  border: max(2px, 1cqw) solid var(--paper);
+  box-shadow: 0 0 0 .45cqw var(--night), .9cqw 1.2cqw var(--night);
+  color: #341459;
+  font-size: max(12px, 4cqw);
   font-weight: 900;
   line-height: 1.4;
+}
+.sv-review span {
+  display: grid;
+  align-items: center;
+  height: 1.4em;
+  color: var(--violet);
+}
+.sv-review svg {
+  width: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
 }
 .sv-review::before {
   content: "";
@@ -2302,6 +2349,17 @@ html, body { overscroll-behavior: none; }
   height: 1.45em;
   z-index: -1;
   background: var(--paper);
+}
+#versus .sv-review[data-notice] {
+  background: var(--night);
+}
+.sv-review[data-notice]::after {
+  content: attr(data-notice);
+  position: absolute;
+  inset: 0 0 1.45em;
+  display: grid;
+  place-items: center;
+  color: var(--yellow);
 }
 
 /* 審査員データ。本編の審査員紹介と同じ青緑・真鍮・印で、審査員を横に並べて味ごとに見比べる。どの画面でもスクロールなしで収める。 */

@@ -290,7 +290,7 @@
   padding-block: .45cqh;
 }
 #versus .sv-card .sv-card-tools button + button { border-left: 1px solid #785599; }
-.sv-card-tools svg { color: var(--yellow); }
+.sv-card-tools svg, .sv-replay-promo small { color: var(--yellow); }
 .sv-reset, .sv-copy-panel, .sv-record {
   z-index: 2;
   display: grid;
@@ -492,40 +492,7 @@
   .sv-card-tools { padding-top: .35cqh; }
   .sv-album { gap: 10px; }
 }
-/* Xの上下バーで画面が短いときは、カードの横に見本を綴じる。 */
-@media (height < 560px) and (aspect-ratio > 5/8) {
-  :root[data-vs-size="x"] #versus:has(> .sv-card):not(:has(.sv-record)) {
-    --vt-width: min(100vw, calc(.82 * var(--sv-height)));
-  }
-}
-@container versus (height < 560px) and (aspect-ratio > 5/8) {
-  .sv-album { flex-direction: row; margin: 3px -2cqw 6px; gap: 11px; }
-  .sv-preview { margin: 0; }
-  .sv-editions, .sv-editions .sv-designs { display: flex; flex-direction: column; gap: 2px; }
-  .sv-editions { align-self: center; width: max(49px, 16cqw); }
-  .sv-editions .sv-designs, #versus .sv-enlarge { width: 100%; }
-}
-@container versus (height < 560px) {
-  #versus .sv-editions .sv-designs button { flex-direction: column; width: 100%; font-size: 12px; gap: .1em; }
-  #versus .sv-card h1 { font-size: min(8.8cqw, 5.9cqh); }
-  .sv-card h1 img { width: 1.6em; }
-  #versus .sv-earned { font-size: max(11px, 4cqw); }
-  .sv-earned span:first-child { display: none; }
-  .sv-record { gap: 1cqh; padding: max(env(safe-area-inset-top), 1cqh) 3cqw max(env(safe-area-inset-bottom), 1cqh); }
-  .sv-pace, .sv-taste { padding: .18em 2.5cqw; min-height: 1.9em; }
-  .sv-ledger { margin-block: .7cqh .4cqh; }
-  .sv-taste b { font-size: max(12px, 4.8cqw); }
-  .sv-taste small span { display: none; }
-  .sv-taste small { font-size: max(11px, 4.1cqw); }
-  .sv-export { grid-template-columns: 1fr 1fr 1.2fr; margin-inline: -3cqw; }
-  #versus .sv-card .sv-export button {
-    flex-direction: column;
-    font-size: 12px;
-    gap: .1em;
-  }
-  #versus .sv-export .sv-copy { grid-column: auto; }
-}
-/* 全体を表示している間だけ絵柄を差し替える。小さい画面でも印刷面積を減らさない。 */
+/* 全体を表示している間だけ絵柄を差し替える。 */
 .sv-card-zoom .sv-designs {
   grid-area: 2 / 2;
   align-self: center;

@@ -152,8 +152,10 @@ export function createSound(options = {}) {
       case "start": chime([57, 64, 69, 73], .075, .14); break;
       case "switch": chime([73, 69, 76], .105, .11); break;
       case "throw":
-        note(t, "noise", 460, .43, .39, 4500, .122);
-        note(t + .12, "noise", 3600, .33, .225, 295, .025);
+        // Wind peaks as the fingers open. A lower pass follows the turn in flight.
+        note(t, "noise", 240, .52, .42, 2250, .106);
+        note(t + .08, "noise", 2380, .32, .3, 270, .031);
+        note(t + .17, "noise", 540, .23, .295, 172, .087);
         break;
       case "drop":
         note(t, "triangle", 322, .22, .29, 81);
@@ -164,13 +166,14 @@ export function createSound(options = {}) {
       case "five":
       case "bull":
       case "kill":
-        // Short wood crack, then the lower resonance of the plank.
-        note(t, "noise", 3400, .42, .074, 580, .001);
-        note(t + .008, "triangle", 350, .13, .083, 183);
-        note(t + .032, "noise", 620, .25, .16, 244);
-        note(t + .074, "sine", 121, .16, .21, 89);
-        note(t, "sine", 187, .38, .34, 53);
-        note(t + .012, "triangle", 465, .16, .18, 235);
+        // Short wood crack, then the resonating board and a midrange knock
+        // that remains audible on phone speakers.
+        note(t, "noise", 3200, .38, .081, 640, .001);
+        note(t + .008, "triangle", 330, .15, .12, 195);
+        note(t + .027, "noise", 640, .29, .23, 216);
+        note(t + .051, "sine", 105, .18, .44, 83, .012);
+        note(t, "sine", 164, .375, .392, 61);
+        note(t + .012, "triangle", 425, .14, .225, 210);
         if (name === "five") {
           // One bright bell, with two shorter, slightly inharmonic partials.
           note(t + .045, "sine", hz(85), .135, .32);

@@ -1,6 +1,9 @@
+import { stableView } from "./stable.js";
+
 const sound =
   '<path d="M3 9h4l6-5v16l-6-5H3z"/><path class="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="m16 9 6 6m0-6-6 6"/>';
 const icons = {
+  heart: '<path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6z" fill="currentColor"/>',
   sound,
   race: '<path d="M5 22V3c5-4 9 3 16 0v11c-7 3-11-4-16 0"/><path d="M5 3h4v5H5zm4 5 4 1v5l-4-1zm4-4 4 1v5l-4-1zm4 6 4-1v5l-4 1z" fill="currentColor" stroke="none"/>',
   retry: '<path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/>',
@@ -78,18 +81,20 @@ export const view = `
         <div><strong class="level"></strong><span class="record"></span></div>
         <button class="next" aria-label="難易度を上げる">${icon("next")}</button>
       </div>
-      <div class="club" hidden><i></i>DUBAI RACING CLUB<i></i></div>
+      <div class="club" hidden><i></i><span>DUBAI RACING CLUB</span><i></i></div>
       <button class="start" data-test="camel-start">${icon("race")}<span>レース開始</span>${icon("next")}</button>
       <div class="extras">
         <button class="learn" data-test="camel-learn">${icon("flag")}操作練習</button>
+        <button class="visit-stable">${icon("heart")}<span>ハビーバ<small></small></span></button>
         <button class="scout">${icon("cup")}ライバル</button>
       </div>
     </div>
   </section>
+  ${stableView(icon)}
   <section class="race">
     <canvas aria-label="4頭で競走するハビーバ、カマル、リーフ、サブールと、車から追うはじめ"></canvas>
     <div class="hud">
-      <div class="place"><b>1</b>位<span>/4</span></div>
+      <div class="place"><b>1</b>位<div class="pack" role="group" aria-label="先頭からの順番"></div></div>
       <div class="left">残り <strong></strong> m</div>
       <button class="pause round" data-test="camel-close" aria-label="一時停止">${icon("pause")}</button>
       <div class="progress"><i></i><span></span><span></span><span></span>${icon("flag")}</div>
@@ -106,6 +111,7 @@ export const view = `
       <strong>車から無線でハビーバに指示を出そう！</strong>
     </div>
     <div class="judge" role="status"></div>
+    <div class="skill-call" role="status" hidden></div>
     <div class="dashboard">
       <div class="meters">
         <div class="breath">スタミナ <b></b></div>
@@ -168,6 +174,14 @@ export const view = `
         <h2>${laurel}<b></b>着${laurel}</h2>
       </div>
     </div>
+    <div class="race-rewards">
+      <button class="bond-reward">
+        ${icon("heart")}<span><strong></strong><small></small></span>${icon("next")}
+      </button>
+      <button class="medal-reward">
+        <b class="prizes"></b><span>メダル<strong></strong></span>${icon("next")}
+      </button>
+    </div>
     <div class="result-summary">
       <div class="result-level">${icon("race")}<span></span></div>
       <div class="rating"><small>自己ベスト更新</small><strong></strong><span class="score"></span>点</div>
@@ -179,10 +193,11 @@ export const view = `
     </div>
     <ol class="order" id="finish-order" aria-label="着順とタイム"></ol>
     <dl class="stats" id="finish-stats" hidden>
-      <div><dt>声掛け成功</dt><dd></dd></div>
+      <div><dt>声掛け成功 <small class="spam"></small></dt><dd></dd></div>
       <div><dt>最大コンボ</dt><dd></dd></div>
       <div><dt>競り勝ち</dt><dd></dd></div>
       <div><dt>応戦成功</dt><dd></dd></div>
+      <div class="skill-log"><dt></dt><dd></dd></div>
       <div><dt>自己ベスト</dt><dd class="best"></dd></div>
     </dl>
     <div role="region" class="review" id="finish-review" hidden aria-label="ハビーバの通過記録">
@@ -217,8 +232,8 @@ export const view = `
   </section>
   <section class="sheet cups" data-test="camel-cups">
     <div class="card">${arch}
-      <div class="kicker">HABIBA RACING CLUB</div>
       <h2>出走するレース</h2>
+      <button class="loadout">${icon("heart")}<strong></strong><span></span>${icon("next")}</button>
       <div class="events"></div>
       <p class="cost"></p>
       <div class="choices"><button class="help">${icon("help")}遊び方</button><button class="return-title">タイトルへ</button></div>

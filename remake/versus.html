@@ -52,6 +52,8 @@
     <link rel="stylesheet" href="css/look-vertical-kuji.css">
     <link rel="stylesheet" href="css/look-vertical-ink.css">
     <link rel="stylesheet" href="css/look-vertical-craft.css">
+    <link rel="stylesheet" href="css/continue.css">
+    <link rel="stylesheet" href="css/look-vertical-continue.css">
     <link rel="stylesheet" href="css/look-vertical-live.css">
     <link rel="stylesheet" href="css/look-vertical-tournament.css">
     <link rel="stylesheet" href="css/look-vertical-result.css">
@@ -136,11 +138,11 @@
     <h2 id="sv-sizing-title">画面と会話の設定</h2>
     <button type="button" data-size="x" aria-pressed="true">
       <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M5 9h30M5 47h30M17 51h6M13 23l7-7 7 7M13 33l7 7 7-7M20 17v22"/></svg>
-      <span>画面に合わせる<small>Xなどのアプリ内で遊ぶときに</small></span>
+      <span>X用<small>アプリ内の縦画面に合わせる</small></span>
     </button>
     <button type="button" data-size="normal" aria-pressed="false">
       <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M17 51h6M9 13h22v30H9zM13 23v-6h6m2 22h6v-6"/></svg>
-      <span>本編サイズ<small>本編と同じ縦横比で遊ぶ</small></span>
+      <span>フル画面<small>本編と同じ縦長の画面で遊ぶ</small></span>
     </button>
     <button type="button" class="sv-quick" aria-pressed="false">
       <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 5h34v23H20l-10 8v-8H3z"/><path d="m12 11 6 6-6 6m9-12 6 6-6 6"/></svg>
@@ -222,9 +224,14 @@
       sizing.showModal();
       sizing.querySelector('[data-size][aria-pressed="true"]').focus({ preventScroll: true });
     };
+    function setFrame(mode) {
+      document.documentElement.dataset.vsSize = mode;
+      for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option.dataset.size === mode));
+    }
     for (const button of sizeButtons) button.addEventListener("click", () => {
-      document.documentElement.dataset.vsSize = button.dataset.size;
-      for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option === button));
+      setFrame(button.dataset.size);
+      // X用を明示した人は、開始タップで縦長表示に切り替えない。
+      autoExpand = button.dataset.size === "normal" && !expanded() && !standalone;
       sizing.close();
     });
     // 対応するブラウザでは、版の確認を待たずに最初のタップで全画面にする。
@@ -237,12 +244,21 @@
     const expanded = () => document.fullscreenElement || document.webkitFullscreenElement;
     const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
     let autoExpand = !standalone;
+    let beforeExpand;
     full.hidden = standalone;
+    if (standalone) setFrame("normal");
     function updateFull() {
       full.querySelector("span").textContent = expanded() ? "全画面を解除" : supported ? "全画面にする" : "ブラウザで開く";
       if (supported) full.setAttribute("aria-pressed", String(!!expanded()));
       else full.setAttribute("aria-haspopup", "dialog");
-      if (expanded()) autoExpand = false;
+      if (expanded() && !beforeExpand) {
+        autoExpand = false;
+        beforeExpand = page.dataset.vsSize;
+        setFrame("normal");
+      } else if (!expanded() && beforeExpand) {
+        setFrame(beforeExpand);
+        beforeExpand = null;
+      }
     }
     const stay = browserSheet.querySelector(".sv-stay");
     stay.onclick = () => {
