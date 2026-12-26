@@ -36,13 +36,13 @@ export const SPECIALTIES = {
 // 12gのうち、得意と苦手を相殺して半分を超えた分だけ。1gで0.2点、最大1.2点。
 export const MAX_FLAVOR_EDGE = 1.2;
 
-/** 複合は等分し、アダムのダブルアップルだけ全量を得意に数える。 */
+/** 定番の葉を含め、全員が棚に出る系統を等分して数える。 */
 export function flavorEdge(character, mix) {
   if (!Object.hasOwn(SPECIALTIES, character)) return 0;
   const [good, weak] = SPECIALTIES[character];
   let grams = 0, edge = 0;
   for (const [id, weight] of Object.entries(mix)) {
-    const tastes = character === "adam" && id === "double_apple" ? [good] : LEAF_TASTES[id];
+    const tastes = LEAF_TASTES[id];
     grams += weight;
     for (const taste of tastes) {
       if (taste === good) edge += weight / tastes.length;

@@ -130,7 +130,6 @@ function profileSheet(id, sound) {
       ]))) : el("b.vd-even", "バランス型"),
       el("p", tastes ? ["得意と苦手の差が6gを超えると味に補正。", el("br"), "印が2つの葉は半分ずつ。"]
         : "どの系統でも味の補正はゼロ。常連の好みに合わせて自由に配合しよう。"),
-      id === "adam" && el("p.vd-special", "ダブルアップルは全量が得意な味。"),
     ]),
     tools && el("div.vd-tools", items.map(([label, name, src]) => el("figure", [
       el("img", { src, alt: "", onerror: e => { e.target.hidden = true; } }),
@@ -274,7 +273,7 @@ function setup(ui, config) {
       next.focus();
       next.click();
     });
-    code.oninput = codeChanged;
+    code.oninput = () => code.value.trim() ? codeChanged() : resetCode();
     name.oninput = () => {
       if (notice.hasAttribute("data-warning")) updateAction();
     };
@@ -419,7 +418,7 @@ export async function playFree(ui) {
     if (start === true) await cpuBattle(ui, config);
     else {
       // 退室すると部屋ごと閉じる。タイトルへ戻っても使い終えた招待を再入力しない。
-      if (start.state.code === config.code) {
+      if (start.state.code === config.code || start.state.code === ui.invite?.toUpperCase()) {
         config.code = "";
         ui.consumeInvite();
       }

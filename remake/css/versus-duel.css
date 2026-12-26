@@ -707,7 +707,6 @@
 .vd-rating strong { font: italic 900 1.55em/1.15 var(--font); }
 .vd-even { font: italic 900 1.3em/1.5 var(--font); color: var(--gold); }
 .vd-profile p { text-align: left; margin: .4em 0 0; }
-.vd-profile .vd-special { color: var(--gold); }
 .vd-tools { display: grid; grid-template-columns: repeat(3,1fr); gap: .2em; padding: .7em .25em 0; }
 .vd-tools figure { margin: 0; font-weight: 900; }
 .vd-tools figure img { display: block; width: 100%; height: min(14vh,7em); object-fit: contain; }

@@ -57,7 +57,20 @@ assert.equal(flavorEdge("naru", { cola: 7, mint: 5 }), .2);
 assert.equal(flavorEdge("adam", { cola: 7, mint: 5 }), -.2);
 assert.equal(flavorEdge("ageha", { white_gummy_bear: 12 }), 0);
 assert.equal(flavorEdge("ageha", { double_apple: 12 }), 0);
-assert.equal(flavorEdge("adam", { double_apple: 10, chocolate: 2 }), .4);
+// 定番の葉にも箱の印の通りの補正。同じ系統のレモンと差をつけない。
+assert.equal(flavorEdge("adam", { double_apple: 10, chocolate: 2 }), 0);
+for (const character of ["hajime", "dr_charcoal", "naru", "ageha", "adam", "minto"]) {
+  for (let g = 1; g <= 12; g++) {
+    const withLeaf = id => flavorEdge(character, { [id]: g, rose: 12 - g });
+    assert.equal(withLeaf("double_apple"), withLeaf("lemon"));
+  }
+}
+// 同じ技術点でアダムが他店の専門家にまで勝ち切れた配合。席順によらずみんとが2票を取る。
+const pair = [{ character: "adam" }, { character: "minto" }];
+const apple = entry(80, { lemon: 2, double_apple: 10 }, "軽い");
+const fresh = entry(80, { lemon: 2, mint: 10 }, "軽い");
+assert.equal(compareEntries(RIVALS[3], apple, fresh, pair).winner, 1);
+assert.equal(compareEntries(RIVALS[3], fresh, apple, [...pair].reverse()).winner, 0);
 const seats = [{ character: "naru" }, { character: "adam" }];
 assert.deepEqual(compareEntries(naru, sweet, floral, [{ character: "hajime" }, { character: "dr_charcoal" }]), match);
 assert.equal(compareEntries(naru, sweet, sweet, seats).winner, 0);
