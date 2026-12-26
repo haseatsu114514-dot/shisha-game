@@ -2481,7 +2481,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(t("sheet-setup-compare")).tap();
     const resume = page.locator(t("sheet-setup-compare-close"));
     await resume.waitFor();
-    assert.match(await body.locator(".s-dm-compare-key").innerText(), /葉10g/);
+    const [compareKey, swapGuide, ...extraKeys] = await body.locator(".s-dm-compare-key").allInnerTexts();
+    assert.match(compareKey, /葉10g/);
+    assert.equal(swapGuide, "交換は「選択に戻る」→「装備」");
+    assert.deepEqual(extraKeys, []);
     assert.equal(await body.locator(".s-dm-compare-stats").count(), 4);
     assert.equal(await body.locator(".s-equipment-guide").count(), 0, "最初は性能一覧だけを表示");
     await menu("compare-details").tap();
@@ -2522,9 +2525,18 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await menu("level").waitFor();
     assert.equal(await menu("board-wisdom").count(), 0);
     assert.equal(await body.locator(".s-dm-attribute").count(), 4);
-    const note = await body.locator(".s-dm-attribute .s-dm-reward-info").first().boundingBox();
+    // 次のレベルの予告にも能力の説明が付く。開いた画面では予告の説明が全部、送ると伸びた能力の説明が、欠けずに見える。
     const statusArea = await body.boundingBox();
-    assert(note.y >= statusArea.y && note.y + note.height <= statusArea.y + statusArea.height + 1, "能力の説明が見える");
+    const inStatusArea = async node => {
+      const box = await node.boundingBox();
+      return box.y >= statusArea.y && box.y + box.height <= statusArea.y + statusArea.height + 1;
+    };
+    const forecasts = await body.locator(".s-dm-forecast .s-dm-reward-info > :nth-child(2)").all();
+    assert.equal(forecasts.length, 2);
+    for (const forecast of forecasts) assert(await inStatusArea(forecast), "予告の能力の説明が見える");
+    const note = body.locator(".s-dm-attribute .s-dm-reward-info").first();
+    await note.scrollIntoViewIfNeeded();
+    assert(await inStatusArea(note), "能力の説明が見える");
     await menu("perks").tap();
     assert.equal(await menu("perks").getAttribute("aria-expanded"), "false");
     await menu("known").tap();
@@ -2648,7 +2660,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const card = page.locator(t("vt-dest"));
     const owner = card.locator(".vt-person-name b");
     assert.equal(await owner.textContent(), "ダ・シルヴァ太陽");
-    assert.equal(await card.locator(".vt-perk").textContent(), "6,000円");
+    assert.equal(await card.locator(".vt-perk").textContent(), "料金6,000円");
     const fragments = await owner.evaluate(async el => {
       await document.fonts.ready;
       const range = document.createRange();
