@@ -560,7 +560,7 @@ export class Play {
       const detail = dialogue.querySelector("p");
       if (this.freePractice) {
         caption.textContent = "自由練習";
-        detail.textContent = result ? "構え直すと狙いを変えられます" : "狙いを決めて何度でも投げよう";
+        detail.textContent = result ? "次の画面で「構え直す」と狙いを変更" : "狙いを決めて何度でも投げよう";
         return;
       }
       const goal = s.challenges.find((g) => g.state === "open");
@@ -597,7 +597,10 @@ export class Play {
         summary: lesson ? lesson + "_finish" : "finish_tap",
       }[phase];
       if (phase === "result") {
-        const tip = this.called ? "宣言した青だけが得点だよ" : "刃が触れた一番高いところだよ";
+        const tip = this.pending.dropReason === "short" ? "もっと勢いよく上へスワイプしよう"
+          : this.called ? "宣言した青だけが得点だよ"
+          : this.pending.score === 0 ? "次は線を真ん中で止めてみよう"
+          : "刃が触れた一番高いところだよ";
         line = { text: "今回は" + this.pending.score + "点！\n" + tip };
       } else line = { text: this.lines[key] };
     } else if (result && !perfect && !streak) {
