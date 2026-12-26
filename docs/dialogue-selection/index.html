@@ -54,9 +54,8 @@ mark{background:#f8dcd5;color:#702e19;border-radius:2px}.panel:last-child mark{b
 [data-status="採用"]{--choice:#146955}[data-status="見送り"]{--choice:#715060}[data-status="保留"]{--choice:#875719}
 [data-status="別案で直す"]{--choice:#523f79}
 #receipt{margin:0 0 10px;color:var(--green);font-size:14px;font-weight:700;overflow-wrap:anywhere}
-#receipt:empty,#corrected:empty{display:none}
-#instruction,#corrected{font-size:13px;color:var(--muted);margin:12px 0}
-#corrected{background:#fff0d7;color:#745015;padding:8px 12px;border-radius:6px}
+#receipt:empty{display:none}
+#instruction{font-size:13px;color:var(--muted);margin:12px 0}
 #list i{font-style:normal;color:var(--choice,var(--muted));font-size:12px}
 .buttons button[aria-pressed=true]{color:white;background:var(--choice)}.buttons button:hover{box-shadow:0 0 0 1px var(--choice);border-color:var(--choice)}
 #save,#totals,#tip{font-size:13px;font-weight:600;color:var(--muted)}#totals{margin:0 2px 9px;display:flex;gap:3px 10px;flex-wrap:wrap}#totals span{white-space:nowrap}#save{color:var(--green)}#save.error{color:#ab3117}
@@ -103,7 +102,6 @@ article{padding:14px}#jump{margin-bottom:9px}.controls{gap:5px}.row{gap:8px}.bad
 <div class="row"><div class="controls"><b class="serial" id="serial"></b><span id="kind" class="badge"></span><span class="badge" id="check">要確認</span></div>
 <nav><button id="back" aria-label="前の案">‹</button><span id="pos"></span><button id="forward" aria-label="次の案">›</button></nav></div>
 <h2 id="speaker"></h2><div><span id="scene"></span><span id="path"></span></div>
-<p id="corrected"></p>
 <div class="context" id="before"><b>前</b><p id="prev"></p></div>
 <div class="compare">
 <div class="panel"><b>原文</b><p id="original" class="text"></p></div>
@@ -6237,8 +6235,8 @@ article{padding:14px}#jump{margin-bottom:9px}.controls{gap:5px}.row{gap:8px}.bad
   "original": "いつもは預かると言うんだが、今日は手に届くほうがよかった",
   "next": "窓の下で、一人が足を止めた。",
   "proposal": "いつもは預かると言うんだが、今日は手が届くほうがよかった",
-  "reason": "客が荷物をすぐ取れることを表すので「手に届く」ではなく「手が届く」。",
-  "category": "誤字",
+  "reason": "要確認。荷物籠を足元に寄せた場面。客がすぐ荷物を取れることを強調するなら「手が届く」。荷物が客の手元に届くというヴォルクの言い方なら、原文を残したい。",
+  "category": "変な部分",
   "line": 1017,
   "game": "本編",
   "id": 408,
@@ -18683,13 +18681,13 @@ article{padding:14px}#jump{margin-bottom:9px}.controls{gap:5px}.row{gap:8px}.bad
   "file": "remake/data/casual_lime.json",
   "scene": "master_hookah.later.4",
   "speaker": "王煙楼",
-  "category": "誤字",
+  "category": "変な部分",
   "line": 475,
   "prev": "",
   "original": "茶の缶を空けてみたら、底に葉が一枚だけ",
   "next": "淹れずに匂いを確かめた。最後の一枚まで、同じ茶だった",
   "proposal": "茶の缶を開けてみたら、底に葉が一枚だけ",
-  "reason": "中身を空にしたわけではなく、蓋を開いて残りに気づく場面。",
+  "reason": "要確認。蓋を開いて残りの一枚を見つけたなら「開けて」。茶葉を出し切ったつもりで底に一枚残っていたなら「空けて」が合う。次の「最後の一枚」からは動作を特定できない。",
   "game": "本編",
   "id": 1238,
   "uid": "0e973900ae7a274d00"
@@ -26443,7 +26441,6 @@ function select(r,scroll=false){
  $('kind').textContent=$('kind').dataset.category=r.category;
  $('check').hidden=!needs(r);
  $('speaker').textContent=r.speaker;
- $('corrected').textContent=[408,1238].includes(r.id)?'誤字として別途修正する箇所です。ここでは点検時の原文を表示しています。':'';
  $('path').textContent=r.file+'　'+r.line+'行';
  $('scene').textContent=r.game+' ・ '+r.scene;
  context('prev',r.prev);context('next',r.next);
