@@ -34,8 +34,8 @@ export const RIVAL_QUALITY = Object.freeze({ ayatori: 84.5, steve: 83.5, volk: 8
 // 最終投票で相手全員の出来に足す点。水位・試喫を含む第3章の初戦は約4割を目安にする。
 // 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH3_FINAL_RIVAL_SHIFT = 3.65;
-// 20g・45分の初戦は measure 各1,000回で通常 .403／イージー .679。旧保存は試合開始時の補正を保つ。
-const tastingRivalShift = craft => tournamentFormat(craft) ? 7.2 : 7.4;
+// 20g・45分の初戦は measure 各1,500回で通常 .458／イージー .704。旧保存は試合開始時の補正を保つ。
+const tastingRivalShift = craft => tournamentFormat(craft) ? 6.8 : 7.4;
 
 const rulesVersion = p => p.rulesVersion === undefined ? 1 : p.rulesVersion;
 export const judgesFor = p => !p || rulesVersion(p) >= 4 ? JUDGES : LEGACY_JUDGES;

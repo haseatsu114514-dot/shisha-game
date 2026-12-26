@@ -395,7 +395,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await available.count(), 7);
     await said.waitFor();
     const comment = await said.locator("p").innerText();
-    assert.match(comment, /課題の葉が67％、残りは清涼系/, "好みを持たない博士は配合を話す");
+    assert.match(comment, /これは好きですね/, "博士も、好みに合った一台は好みの話を先にする");
     assert.doesNotMatch(comment, /レモン|ミント/);
     assert.equal(await available.count(), 5);
     add(picks[1].dr_charcoal);

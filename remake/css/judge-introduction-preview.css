@@ -129,13 +129,10 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 }
 .choices > .selected { color: #132224; border-color: transparent; background: var(--accent); font-size: 14px; box-shadow: 0 0 0 1px #ffffff40 inset, 0 2px 6px #050d0f70; }
 .selected i { font: 700 10px/1 system-ui, sans-serif; font-style: normal; }
-.choices.indifferent, .choices.pending {
+.choices.pending {
   display: flex; align-items: baseline; justify-content: space-between; min-height: 30px; padding: 4px 9px; border-radius: 3px; background: var(--ink-deep);
 }
-.choices:is(.indifferent, .pending) > :is(b, small) { min-height: 0; padding: 0; border: 0; background: none; }
-.choices.indifferent b { color: var(--ivory); font-size: 14px; }
-.choices.indifferent small { color: var(--muted); font-size: 12px; font-weight: 700; }
-.choices.pending b { color: var(--gold); font-size: 14px; }
+.choices.pending b { min-height: 0; padding: 0; border: 0; color: var(--gold); background: none; font-size: 14px; }
 @container (min-width: 340px) {
   .key-row { grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; gap: 6px; }
 }
@@ -147,7 +144,6 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .panel-heading h4 { display: flex; flex: 1; align-items: center; gap: 8px; color: var(--gold); font: 700 15px/1.4 var(--serif); }
 .panel-heading h4::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); background: var(--gold); }
 .panel-heading h4::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to right, #cfb27a90, #cfb27a14); }
-.legend { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .gauge-rows { display: grid; gap: 5px; }
 .gauge-row { display: grid; grid-template-columns: 20px 6.2em minmax(36px, 1fr) 4.1em; align-items: center; gap: 6px; min-width: 0; font-size: 13px; }
 .row-icon, .row-icon svg { display: block; width: 20px; height: 20px; }
@@ -160,17 +156,10 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .gauge-row:is([data-affinity="大好き"], [data-affinity="好き"]) .row-value { color: var(--heart); }
 .gauge-row[data-affinity="大好き"] .row-value { font-size: 13px; }
 .gauge-row[data-affinity="苦手"] .row-name { color: var(--muted); }
-.flavor-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.flavor-icons li { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 4px 0 3px; border-radius: 3px; background: var(--ink-deep); }
-.flavor-icons .row-icon { color: var(--ink); opacity: .75; }
-.flavor-icons span { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
-/* 320px 幅の端末など、カードが狭いとき: 味が不問の人の4つは2列×2段に並べ替え、左右の余白と段の間隔を詰め、
-   選ばれた段は一回り小さくして枠に収める（ラベルは12px のまま）。 */
+/* 320px 幅の端末など、カードが狭いとき: 左右の余白と段の間隔を詰め、選ばれた段は一回り小さくして枠に収める（ラベルは12px のまま）。 */
 @container (max-width: 300px) {
   .card-keys { padding-inline: 6px; }
   .card-panel { margin-inline: 6px; }
-  .flavor-icons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .flavor-icons li { grid-auto-flow: column; justify-content: start; align-items: center; gap: 6px; padding: 3px 8px; }
   .choices { gap: 2px; }
   .choices > :is(span, b) { padding-inline: 0; }
   .choices > .selected { font-size: 13px; }

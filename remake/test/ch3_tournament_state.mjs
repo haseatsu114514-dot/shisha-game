@@ -283,15 +283,17 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
     p.comparisonBallot = true;
     p.tastingPlan[1].uezono.waterAfterSaku = true;
     castVotes(p, 0, 85);
-    castVotes(p, 1, 85);
+    castVotes(p, 1, 86);
     return p.roundVotes;
   };
   const liked = voteWithDraw("普通"), light = voteWithDraw("軽い");
   assert.deepEqual(liked[0], light[0], "The draw does not affect votes before service");
   assert.equal(liked[1].uezono.first, "hajime");
   assert.notEqual(light[1].uezono.first, "hajime");
-  // 博士は不問、エミルは重い吸い感が好み。どちらの台でも票は同じ。
-  for (const judge of ["dr_charcoal", "emil"]) assert.deepEqual(liked[1][judge], light[1][judge]);
+  // 博士は軽い吸い感が好みなので、上園とは反対に動く。重い吸い感が好みのエミルは、どちらの台でも票は同じ。
+  assert.equal(light[1].dr_charcoal.first, "hajime");
+  assert.notEqual(liked[1].dr_charcoal.first, "hajime");
+  assert.deepEqual(liked[1].emil, light[1].emil);
 }
 {
   const cases = [NaN, Infinity, -Infinity, -1, 101, "90", null];
