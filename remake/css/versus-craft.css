@@ -623,9 +623,9 @@
   & .draw-gauge-value { display: none; }
   & .draw-gauge-label { color: #f9e8ff; font: 900 14px/1.35 var(--font); }
   & .draw-gauge-now { top: 2px; box-shadow: 0 0 0 1.5px #200d32; }
-  & .draw-gauge-preview { width: 12px; height: 12px; border-style: solid; top: 2px; }
+  & .draw-gauge-preview { width: 10px; height: 10px; border-style: solid; top: 2px; }
   &:not([data-forecast=""]) .draw-gauge-now { top: -4px; }
-  &:not([data-forecast=""]) .draw-gauge-preview { top: 8px; }
+  &:not([data-forecast=""]) .draw-gauge-preview { top: 6.5px; }
   &[data-forecast=""] {
     & .vs-draw-key span:last-child { display: none; }
     & .vtc-wants.on { background: #fff5e5; }
@@ -1159,7 +1159,7 @@
 .vtc:has(> .vtc-count:not([hidden])) .vs-judges { opacity: .5; }
 @media (prefers-reduced-motion: no-preference) {
   /* 一度押すまで、時々プルッと動く。押せない 3・2・1 と、よけるのに集中する蒸らしの間は動かさない。 */
-  body:not(.reduce-shake) .vtc:not([data-step="dodge"], :has(> .vtc-count:not([hidden]))) .vs-judges[data-new] .vs-judges-face { animation: vs-judges-wiggle 3.4s 1.2s ease-in-out infinite; }
+  body:not(.reduce-shake) .vtc:not([data-step="dodge"], :has(> .vtc-count:not([hidden]))) .vs-judges[data-new] .vs-judges-face svg { animation: vs-judges-wiggle 3.4s 1.2s ease-in-out infinite; }
 }
 @keyframes vs-judges-wiggle {
   0%, 16%, 100% { transform: none; }
