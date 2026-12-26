@@ -1,3 +1,5 @@
+import { finishLine } from "./chatter.js";
+import { createSplits } from "./splits.js";
 import { SANDBOARD_RULES_VERSION } from "../../js/minigames/desert-ride-model.js";
 import { config } from "../../js/core/state.js";
 import { canJumpBig, canRecover, COURSE_PACKS, press, boost, createGame, rivalAt, rivalRun, summary, practiceCourse, buildCourse, step, desertDisplayBests } from "./race.js";
@@ -12,6 +14,7 @@ const canvas = stage.querySelector("canvas");
 const screen = stage.querySelector("#screen");
 const play = stage.querySelector("#play");
 const hud = createHud(play);
+const splits = createSplits();
 const sound = createSound();
 const storage = "desert-ride.astra.1";
 const params = new URLSearchParams(location.search);
@@ -39,7 +42,7 @@ function save() {
 sound.mute(state.muted);
 
 let mode, g, world, previous, result, record, unlocked;
-let preparing;
+let preparing, reply;
 let frame, last, countdown, beat, coast, accumulator, freeze, generation = 0;
 const held = new Map();
 const dt = 1/60;
@@ -93,6 +96,7 @@ async function start(practice, retry = false) {
     note = "";
     countdown = practice ? 0 : (retry ? 1.2 : 2.4);
     beat = countdown / 3;
+    splits.reset(retry && !practice);
     hud.reset(g);
     render();
     run();
@@ -132,6 +136,7 @@ function finish() {
     if (embedded) send("sandboard-practice");
     return;
   }
+  reply = finishLine(result, splits.finish, reply);
   if (embedded) {
     result.rulesVersion = SANDBOARD_RULES_VERSION;
     send("sandboard-result", { result, run: ++runId });
@@ -148,14 +153,14 @@ function finish() {
 }
 function end() {
   play.hidden = true;
-  show("results", results(result, record, unlocked, !!params.get("course"), g.stats, state, note));
+  show("results", results(result, record, unlocked, !!params.get("course"), g.stats, state, note, splits.finish, reply));
 }
 function render() {
   const rival = g.rival && rivalAt(g.rival,g.rivalClock+coast);
   const message = countdown > 0 ? String(Math.ceil(countdown/beat)) : g.finished ? "GOAL!" :
     g.t < .55 && g.rival ? "GO!" : "";
   world.draw(g,rival,state.reduced,coast);
-  hud.render(g,rival,message);
+  hud.render(g,rival,message,splits.current(g.t));
 }
 function tick(now) {
   const elapsed = Math.max(0, Math.min(.1,(now-last)/1000));
@@ -184,6 +189,7 @@ function tick(now) {
     for (const key of held.values()) input[key] = true;
     while (accumulator >= dt && !g.finished) {
       step(g,input,dt);
+      splits.update(g);
       accumulator -= dt;
     }
     for (const ev of g.events) {

@@ -1,3 +1,4 @@
+import { difference } from "./splits.js";
 import { signal } from "./start-signal.js";
 import { createChatter } from "./chatter.js";
 import { gradeAt, canJumpBig, canRecover, JUMP, toKmh, toMeters, BOOST, EDGE, nextBumpDistance, curveAt, PRACTICE_LESSONS as lesson } from "./race.js";
@@ -67,7 +68,7 @@ export function createHud(play) {
   const chatter = createChatter();
   const portrait = nodes.voice.querySelector("img"), bubble = nodes.voice.querySelector("span");
   nodes.voice.insertAdjacentHTML("afterbegin",cutIn);
-  let notice, until, priority, countdown, pickupUntil;
+  let courseName, notice, until, priority, countdown, pickupUntil;
 
   for (const key of ["left","right"]) buttons[key].innerHTML = icon(key);
   function button(key, type, text) {
@@ -95,7 +96,7 @@ export function createHud(play) {
     enemy.hidden = !g.rival;
     set(nodes.points.previousElementSibling,g.rival ? "SCORE" : "LESSON");
     nodes.points.classList.toggle("training",!g.rival);
-    set(nodes.course, g.course.practice ? "練習" : (g.tier ? label(g.tier) : "なる戦") + " / " + g.course.name);
+    courseName = g.course.practice ? "練習" : (g.tier ? label(g.tier) : "なる戦") + " / " + g.course.name;
   }
 
   function announce(text, t, weight, duration) {
@@ -120,7 +121,7 @@ export function createHud(play) {
     if (feedback[e.kind]) announce(feedback[e.kind] + pts,e.t,e.kind === "recover" ? 5 : 1,.72);
   }
 
-  function render(g, r, message) {
+  function render(g, r, message, delta = null) {
     if (message !== countdown) {
       countdown = message;
       nodes.count.innerHTML = signal(message);
@@ -161,6 +162,9 @@ export function createHud(play) {
       g.z < lesson.rock ? "左右移動" : g.z < lesson.bump ? "岩よけ" : g.z < lesson.trick ? "ジャンプ" :
       g.z < lesson.boost ? "トリック" : g.z < lesson.recover ? "ブースト" : g.z < 950 ? "復帰" :
       g.z < 1230 ? "カーブ" : "砂流れ");
+    nodes.course.classList.toggle("split", delta !== null);
+    nodes.course.classList.toggle("faster", delta < 0);
+    set(nodes.course, delta === null ? courseName : difference(delta));
     set(nodes.time,clock(g.t));
     set(nodes.chain,r && !phrase && g.combo >= 2 ? g.combo + " COMBO" : "");
     const jump = canJumpBig(g), hop = g.airKind === "hop", big = g.airKind === "big";
