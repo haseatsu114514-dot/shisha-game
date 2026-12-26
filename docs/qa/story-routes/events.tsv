@@ -215,7 +215,7 @@ ch1_meet_rivals	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:457"]	6
 ch1_salaryman_change	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:458"]	6
 ch1_tsumugi_sketch	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:360","chapters/ch1.js:462","chapters/ch1.js:971","chapters/tsumugi-story.js:69","daily/tsumugi-schedule.js:5","main.js:456"]	4
 ch1_tsumugi_departure	data/dialogue/ch1_main.json		{}	{}	["chapters/ch1.js:208"]	2
-ch1_minto_first	data/dialogue/ch1_minto.json	minto	{"ch1_minto_first":[]}	{}	["core/affinity-stages.js:7","main.js:354","motions/cheki.js:1"]	20
+ch1_minto_first	data/dialogue/ch1_minto.json	minto	{"ch1_minto_first":[]}	{}	["core/affinity-stages.js:7","main.js:354","motions/cheki.js:1"]	22
 ch1_minto_second	data/dialogue/ch1_minto.json	minto	{"ch1_minto_second":[]}	{}	["core/affinity-stages.js:7"]	6
 ch1_minto_identity_reveal	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:174","daily/spots.js:641"]	0
 ch1_minto_third	data/dialogue/ch1_minto.json	minto	{"ch1_minto_third":[]}	{}	["core/affinity-stages.js:7"]	0
@@ -232,6 +232,20 @@ ch1_minto_timer_hand	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:236"]	
 ch1_minto_cheki_keep	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:238"]	0
 ch1_minto_cool_mint	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:249"]	0
 minto_cheki_ask	data/dialogue/ch1_minto.json		{}	{}	["daily/minto-cheki.js:12"]	2
+minto_cheki_heart	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_cheek_peace	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_devil_horns	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_mint_sprig	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_finger_heart	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_chin_rest	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_salute	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_cheki_cheek_heart	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_secret_cheki_hush	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_secret_cheki_blush	data/dialogue/ch1_minto.json		{}	{}	[]	2
+minto_twoshot_stiff_peace	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:258"]	2
+minto_twoshot_drink	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:259"]	2
+minto_twoshot_horns_prank	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:260"]	2
+minto_twoshot_side_by_side	data/dialogue/ch1_minto.json		{}	{}	["daily/spots.js:261"]	2
 ch1_naru_cafe_intro	data/dialogue/ch1_naru.json		{}	{}	["daily/spots.js:458","daily/spots.js:735","daily/spots.js:736"]	0
 ch1_naru_first	data/dialogue/ch1_naru.json	naru	{"ch1_naru_first_before":["greet_known_before","name_before","scout_honest_context_before","scout_bluff_context_before","early_lime_exchange_context_before","venue_before"],"ch1_naru_first_after":["greet_known_after","name_after","scout_honest_context_after","scout_bluff_context_after","early_lime_exchange_context_after","venue_after"]}	{}	["core/affinity-stages.js:5","core/flavor-mastery.js:78","looks/vertical/frame.js:379","looks/vertical/shop-details.js:66","looks/vertical/talk.js:336"]	22
 ch1_naru_second	data/dialogue/ch1_naru.json	naru	{"ch1_naru_second":[],"ch1_naru_second_lime":["exchange_before","exchange_after"]}	{}	["core/affinity-stages.js:5"]	8
