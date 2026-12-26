@@ -1,3 +1,4 @@
+import { CH2_NIGHTS } from "../chapters/ch2-story-data.js";
 import { deliveryPending, chapterTwoDeliveriesDone } from "../chapters/ch2-deliveries.js";
 import { giftCase } from "../looks/vertical/keepsakes.js";
 import { renderObject } from "../core/atelier.js";
@@ -734,6 +735,12 @@ function agenda(seen) {
       }
     }
     for (const [label, time] of bookings) rows.push(row(date, label, time));
+    if (day.today && state.chapter === 2 && state.flags?._ch2_preparation_started) {
+      // 当日の固定予定だけ。話の題名は来店前に明かさない。
+      const night = CH2_NIGHTS.find(n => n.day === chapterDay(state) && !n.schedule);
+      const venue = { tonari: "tonari", naru: "KEMURIYA", ch2_c_station: "C.STATION 柚ヶ谷店" }[night?.pin];
+      if (venue && !state.flags[night.doneFlag || `_ch2_night_${night.day}_done`]) rows.push(row(date, `${venue}へ（行動後に自動）`, "夜"));
+    }
     if (day.goal && state.chapter === 1 && state.flags?._c_station_registered) rows.push(row(date, `大会「${plan.goal}」`));
     if (rows.length > prior) booked.add(day.date);
   }

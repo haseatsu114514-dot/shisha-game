@@ -1336,6 +1336,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       if (!alive()) break;
     }
     if (!alive()) return; // 読み終える前に戻ったら、既読・報酬を付けない
+    if (m.id === "lime_naru_day5") ui.note(NARU_PHOTO_NOTE);
     if (!item.read && !(m.replies?.length) && m.type !== "invitation" && m.type !== "rumor" && isLover(m.sender)) {
       await prepareLoveAffinity([m.sender]);
       if (!alive()) return;
@@ -1537,6 +1538,8 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
   item.replyState = m.replies?.length ? "replied" : "none";
 }
 
+const NARU_PHOTO_NOTE = "このトークに添付写真はありません。確認操作は不要です。";
+
 /** 既読ぶんを履歴として一気に描く（日付の区切りつき） */
 function drawHistory(items, ui) {
   // 同期的に描き切るため途中経過は描画されない。スクロールは最後の1回だけにまとめる。
@@ -1546,6 +1549,7 @@ function drawHistory(items, ui) {
       if (!lastItem || it.day !== lastItem.day || it.chapter !== lastItem.chapter) { ui.note(dayLabel(it), ".day"); lastItem = it; }
       if (!it.read) continue;
       for (const msg of it.msg.messages || []) drawMessage(ui, msg, msg?.me === true, accountOf(it), false);
+      if (it.msg.id === "lime_naru_day5") ui.note(NARU_PHOTO_NOTE);
       if (!it.done) continue;
       const missed = missedInvitationNote(it);
       if (missed) { ui.note(missed); continue; }
