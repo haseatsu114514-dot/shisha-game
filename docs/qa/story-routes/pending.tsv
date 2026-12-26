@@ -9,6 +9,10 @@ ch1_naru_bond_finale	main	1	T	reconciled_again	P・T・t。和解後は店が休
 ch1_naru_bond_finale	main	10	T	reconciled_equal	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
 ch1_naru_bond_finale	main	12	T	reconciled_promise	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
 ch1_naru_bond_finale	main	18	T	reconciled_joke	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
+ch1_adam_bond_finale	fifth_other	0	F	続行	D・At→Afの両方で確認。必須の5回目に濃さ・軽さのどちらかを必ず記録。双方なしは旧保存向け。ch1_adam.json、daily/bonds.js
+ch1_tsumugi_bond_finale	main	21	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+ch1_minto_bond_finale	main	14	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+ch1_rio_bond_finale	main	22	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 ch1_minto_first	cheki_buy	0	F	cheki_short	A・B購入、VM辞退。所持金不足で購入ボタン無効。選択と再判定の間に減額なし。vn/engine.js
 ch1_minto_first	cheki_taken	6	失敗	cheki_short	A・B購入、VM辞退。所持金不足で購入ボタン無効。選択と再判定の間に減額なし。vn/engine.js
 ch1_minto_fifth	main	0	F	wait_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
@@ -16,16 +20,45 @@ ch1_minto_fifth	main	8	F	walk_new	W・Fの店舗5段階から初の私服へ。4
 ch1_minto_fifth	main	12	F	menu_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
 ch1_minto_fifth	main	18	F	identity_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
 ch1_minto_private_1	main	3	F	name_new	W・FのD11。lime_outing_minto_2には私服初回済みが必要。初回は名乗りの後で完了する。旧保存の救済枝は残す。
+ch2_ageha_bond_finale	secret_check	0	T	続行	締めくくりは第2章と東京出発前だけ。交際は最速でも第3章帰郷後。第5章は問い・告白のみ。daily/bonds.js、ch3-romance-entry.js、ch5-shops.js
+ch2_ageha_bond_finale	not_romance	0	T	lover	締めくくりは第2章と東京出発前だけ。交際は最速でも第3章帰郷後。第5章は問い・告白のみ。daily/bonds.js、ch3-romance-entry.js、ch5-shops.js
 ch3_ayatori_bond_finale	main	0	F	before_tournament	D11助言後に連絡先交換・回答と4場面を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
 ch3_steve_bond_finale	main	0	F	before_tournament	D11夜の後に5場面を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
 ch3_volk_bond_finale	main	0	F	before_tournament	D12夜の後に2回目以降の訪問・連絡先交換を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
+ch4_noor_bond_finale	main	16	T	lover	砂丘の告白には締めくくり済みが必要。交際後に再読不可。ch4-desert-progress.js noorConfessionWaiting、daily/bonds.js
 ch4_desert_sunset_first	main	12	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_desert_naru_arrive	main	7	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_longlong_first	first_meeting	14	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_longlong_fifth	main	44	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_longlong_bond_finale	main	0	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+hiyori_bond_finale	main	3	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+samechan_bond_finale	main	14	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 ch4_festa_bond_3	main	30	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+bond_after_ayatori_short_a	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_ayatori_short_b	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_ayatori_short_c	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_ayatori_short_d	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_da_silva_short_a	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_da_silva_short_b	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_da_silva_short_c	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_da_silva_short_d	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_mashiro_short_a	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_mashiro_short_b	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_mashiro_short_c	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_mashiro_short_d	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
 bond_after_noor_short_a	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
 bond_after_noor_short_b	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
 bond_after_noor_short_c	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
 bond_after_noor_short_d	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
+bond_after_sheikh_short_a	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_sheikh_short_b	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_sheikh_short_c	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_sheikh_short_d	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
+bond_after_steve_short_a	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_steve_short_b	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_steve_short_c	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_steve_short_d	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_volk_short_a	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_volk_short_b	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_volk_short_c	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_volk_short_d	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
