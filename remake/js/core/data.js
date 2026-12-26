@@ -333,7 +333,7 @@ const BG_ALIASES = {
 };
 
 // 昼夜の差分がある場所（無印・_day は時間帯で切り替える。明示の _night は演出なのでそのまま）
-const BG_TIME_BASE = new Set(["bg_tonari_inside", "bg_tonari_outside", "bg_home", "bg_c_station", "bg_cafe", "bg_street", "bg_kannon", "bg_choizap", "bg_tokyo_park", "bg_tokyo_benten", "bg_tokyo_station", "bg_mukai_backdoor", "bg_shiori_room"]); // bg_mukai_backdoor: てつこといっしょの裏口（TKT01・未着。届くまでは sceneBg が null を返し、画面は bg_street に戻る）
+const BG_TIME_BASE = new Set(["bg_tonari_inside", "bg_tonari_outside", "bg_home", "bg_c_station", "bg_cafe", "bg_street", "bg_kannon", "bg_choizap", "bg_tokyo_park", "bg_tokyo_benten", "bg_tokyo_station", "bg_mukai_backdoor", "bg_shiori_room", "bg_kumogama_studio"]); // bg_mukai_backdoor: てつこといっしょの裏口（TKT01・未着。届くまでは sceneBg が null を返し、画面は bg_street に戻る）
 // 昼の版だけが別にある店（第3章の東京の4店。#3282 B3・B4・B8・B9）。無印の絵は窓の外が夕方〜夜で、そのまま夜に使う。
 // 昼の版を使うのは、時間帯が「昼」と**明示された**時だけ（時間帯を渡さない呼び出しは今までどおり無印の絵）:
 //   時間帯を渡さない呼び出しは、昼か夜かを知らないまま呼んでいる（第3章の夜の場面にも使われる）。昼の絵へ替えると夜の場面が昼になる。
@@ -346,6 +346,10 @@ const BG_NO_NIGHT_TINT = new Set([
   "bg_eden_shop.png", "bg_shop.png", "bg_fookah_showroom.png",
   "bg_hideaway.png", "kemurikusa.png", "peppermint.png", "bg_tournament_stage.png", "bg_c_station_lobby.png",
 ]);
+
+// PNGの原画が無く .webp だけで入っている絵（第2章の柚ヶ谷の店と街）。夜の版が別にある場所だけ、夜の絵をここに書く。
+const WEBP_ONLY = /(?:^|\/)(assets\/backgrounds\/[\w-]+\.webp)$/;
+const WEBP_NIGHT = { "assets/backgrounds/bg_yuzugaya_c_station.webp": "assets/backgrounds/bg_yuzugaya_c_station_night.webp" };
 
 /**
  * 背景の参照（"res://assets/backgrounds/x.png" / "x.png" / "bg_x"）→ { url, tint }。
@@ -360,6 +364,10 @@ export function sceneBg(ref, time) {
   // 旧台本や友人の誘いが指す煙草屋の絵を、来店時と同じ侠煙堂の応接室に合わせる。
   if (name === "bg_ryuji_shop.png" || name === "bg_ryuji_shop" || name === "bg_ch2_kumicho_entry.webp")
     return { url: "../assets/backgrounds/bg_ch2_kumicho_entry.webp", tint: null };
+  // .webp だけの絵は、目録（PNGの名前）を引かずにそのまま出す。見つからない扱いにすると、会話が直前の地図の上に出る。
+  // 昼と夜は絵のほうで描き分けてあるので、夜の色は重ねない（来店の ROOMS と同じ）。
+  const webp = WEBP_ONLY.exec(ref)?.[1];
+  if (webp) return { url: ROOT + (timeOfDay === "night" && WEBP_NIGHT[webp] || webp), tint: null };
   if (!name.endsWith(".png")) name += ".png";
   name = BG_ALIASES[name] || name;
   const list = DB.manifest.backgrounds || [];

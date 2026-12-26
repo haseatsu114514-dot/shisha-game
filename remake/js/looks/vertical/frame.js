@@ -5,6 +5,7 @@ import { addBackgroundDetail, backgroundDetail, tonariRoom } from "./background-
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
 import { RESOURCE_ICONS } from "../../core/resource-icons.js";
 import { state } from "../../core/state.js";
+import { currentCity } from "../../core/city-locations.js";
 import { equippedSkin } from "../../core/tool-skins.js";
 import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
@@ -484,6 +485,8 @@ const PLACES = [
 ];
 export function placeOf(url) {
   const name = String(url || "").split("/").pop() || "";
+  // 街角の絵は、柚ヶ谷や東京の場面でも使う。橙須にいない時は地名を出さない
+  if (/^bg_street/.test(name) && currentCity(state).id !== "sakae") return "";
   return PLACES.find(([pattern]) => pattern.test(name) || pattern.test(url))?.[1] || "";
 }
 

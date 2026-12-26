@@ -3,7 +3,7 @@
 // 「持っていく配合」の結びは「出発までの夜は…同じ配合を作り続けた」なので、残りの2日はその夜々にあたる。
 // 必須の場面なので能力・好感度は付けない。読了の確定は ch4-progress.js の completeChapterFourScene だけ。
 import { state } from "../core/state.js";
-import { DB, bgUrl } from "../core/data.js";
+import { DB } from "../core/data.js";
 import { play, hooks } from "../vn/engine.js";
 import { CH4_SCENE_BG, chapterFourRead, completeChapterFourScene, recordChapterFourStrategy } from "./ch4-progress.js";
 
@@ -20,7 +20,7 @@ async function readPrologueScene(id) {
   };
   if (id === "ch4_strategy") hooks.onChoice = hook;
   try {
-    const result = await play(source, { bg: bgUrl(CH4_SCENE_BG[id]) });
+    const result = await play(source, { bg: CH4_SCENE_BG[id] });
     if (state !== owner || !result || result.cancelled) return false;
     if (strategy) recordChapterFourStrategy(state, strategy);
     return completeChapterFourScene(state, id);

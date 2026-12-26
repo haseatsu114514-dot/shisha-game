@@ -198,7 +198,9 @@ async function readMashiroBond(spot, owner) {
     return false;
   }
   if (state !== owner || mashiroBondDue() !== "confession" || !DB.dialogues[MASHIRO_CONFESSION]?.lines?.length) return false;
-  const result = await play(MASHIRO_CONFESSION, { bg: sceneBg("bg_home_day", "day").url, romanceWarningGuilt: true });
+  await showBg("bg_home_day", "day"); // 絵は第3章の同じ場面と同じ。休みの日の午後の話なので、夜に選んでも昼の部屋を出す
+  if (state !== owner) return false;
+  const result = await play(MASHIRO_CONFESSION, { romanceWarningGuilt: true });
   return state === owner && !!result && !result.cancelled;
 }
 
