@@ -12,6 +12,75 @@ const steps = { water: "水入れ", holes: "穴あけ", heat: "炭焼き", steam
 const seat = i => i === null ? "見送り" : (i + 1) + "P";
 const number = n => n == null ? "─" : String(Math.round(n * 10) / 10);
 
+// 同じ技術点で三票が揃っても、聞こえてくる声は一人ずつ違う。
+// 決め手は通信で届いた理由そのまま。好物や内訳を台詞から明かさない。
+const decisions = {
+  "技術点が上": {
+    label: "技術",
+    path: "M12 1c1 5-5 6-4 12-2-1-2-3-2-4C0 17 6 23 12 23s12-7 6-16q0 3-2 4c1-4-1-8-4-10Zm0 12c0 3-4 4-3 7q3 3 6 0 1-3-3-7Z",
+    lines: {
+      "最前列": "この腕なら並ぶよ",
+      "歯医者帰り": "腕、いいなあ",
+      "グラム警察": "腕前、異常なし",
+      "ひとり応援団": "ブラボーッ！",
+      "まだ迷ってる": "腕で決めた！",
+      "充電2%": "手元、撮らせて！",
+      "質問係": "お弟子さん募集は？",
+      "読書のふり": "本、閉じちゃった",
+      "炭しか見ない": "やるな、職人",
+      "目が合った": "その腕、惚れそう",
+      "帽子が迷子": "こりゃ脱帽だよ",
+      "延長四回目": "延長、五回目！",
+    },
+  },
+  "味が好みに近い": {
+    label: "味",
+    path: "M2 20C6 12 11 10 16 7Q10 9 6 13C5 3 17 5 22 1c0 16-7 19-14 16l-4 5Z",
+    lines: {
+      "最前列": "この味、おかわり",
+      "歯医者帰り": "歯みがき、あとで",
+      "グラム警察": "この味は要記録",
+      "ひとり応援団": "この味に一票だ！",
+      "まだ迷ってる": "味なら即決！",
+      "充電2%": "この味、メモった",
+      "質問係": "配合、聞いても？",
+      "読書のふり": "余韻に浸ってます",
+      "炭しか見ない": "……味？ こっち",
+      "目が合った": "この味、覚えとく",
+      "帽子が迷子": "こっちの味だねえ",
+      "延長四回目": "次もこの味で！",
+    },
+  },
+  "吸い感が好みに近い": {
+    label: "吸い感",
+    path: "M2 11h12a5 5 0 1 0-5-6l3 .6A2 2 0 1 1 14 8H4Zm0 5h15a2 2 0 1 1-2 2.4l-3 .6a5 5 0 1 0 5-6H4Zm0 5h7l1-3H4Z",
+    lines: {
+      "最前列": "もうひと吸い！",
+      "歯医者帰り": "すうっ、はあ〜",
+      "グラム警察": "吸い心地、良好",
+      "ひとり応援団": "声が出るぞーっ！",
+      "まだ迷ってる": "吸ったら決まった",
+      "充電2%": "ひと吸いで充電！",
+      "質問係": "もう一口いい？",
+      "読書のふり": "読書のお供にぜひ",
+      "炭しか見ない": "吸い心地で選んだ",
+      "目が合った": "ふうっ、いいかも",
+      "帽子が迷子": "吸いやすいねえ",
+      "延長四回目": "もう一口だけ……",
+    },
+  },
+};
+
+function comment(slip, guest, reason) {
+  const decision = decisions[reason];
+  const line = decision?.lines?.[guest.alias];
+  if (!line) return slip.append(el("strong", reason));
+  slip.append(el("strong", line), el("i", { title: reason, "aria-label": reason, role: "img" }, [
+    el("div", { html: `<svg viewBox="0 0 24 24"><path d="${decision.path}" fill="currentColor" fill-rule="evenodd"/></svg>` }),
+    decision.label,
+  ]));
+}
+
 // 末尾の「ド」「ル」だけを次の行に残さず、狭い時は器の種類の前で折る。
 function kitName(id) {
   return DB.equipById[id].name.split(/(?=リッド$|ハガル$|ボウル$)/).map(part => el("span", part));
@@ -147,7 +216,8 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   let timer, count = 0, leader = null;
   function reveal() {
     const { side: pick, reason } = votes[count];
-    const slip = slips[count++];
+    const slip = slips[count];
+    const guest = rival.judges[count++];
     slip.dataset.seat = pick;
     // 同票の間は直前の首位を覚えておく。投票理由と開票の逆転は別。
     if (pick !== null) counts[pick].textContent = ++totals[pick];
@@ -155,8 +225,8 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     const comeback = leads && leader !== null && leader !== pick;
     if (leads) leader = pick;
     const unanimous = pick !== null && totals[pick] === votes.length;
-    slip.append(el("strong", reason),
-      el("b", [comeback && el("em", "逆転"), unanimous && el("em", "満票"), seat(pick)]));
+    comment(slip, guest, reason);
+    slip.append(el("b", [comeback && el("em", "逆転"), unanimous && el("em", "満票"), seat(pick)]));
     if (pick !== null && !screen.classList.contains("is-fast")) {
       counts[pick].animate?.([{ transform: "scale(1.32)" }, { transform: "scale(1)" }],
         { duration: 240, easing: "ease-out" });
