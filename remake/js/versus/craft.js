@@ -165,7 +165,7 @@ function coachFor(cs, { first, retry, judges, avatar }) {
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 
-export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage, duelOpponent, avatar }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage, duelOpponent, avatar, roomEnded }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -201,7 +201,13 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   const opponent = cs.opponent = duelOpponent ?? createOpponent(rival, again, judges.button);
   const partCall = cs.partCall = createPartCall();
   try {
-    if (!await makeToServing(cs, { onStep: (step, craft) => opponent.react(step, craft) })) throw new Error("Versus craft interrupted");
+    // 部屋が閉じたら次の工程へ進めない。一時的な通信エラーは対象外。
+    const checkCurrent = () => {
+      if (roomEnded?.aborted) throw new DOMException("Room closed", "AbortError");
+    };
+    const served = await makeToServing(cs, { signal: roomEnded, checkCurrent,
+      onStep: (step, craft) => opponent.react(step, craft) });
+    if (!served) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);
     const score = rivalCraftScore(cs, shisha, [cs.steam, cs.pull]);
     // フリー対戦の審査へ渡すのは完成した一台だけ。攻略の補助や再挑戦情報は入れない。
@@ -218,6 +224,9 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
       score, relief: Math.min(reliefCap, (100 - score) * reliefRate),
       feel: shisha && drawFeel(cs),
     };
+  } catch (error) {
+    if (roomEnded?.aborted && error.name === "AbortError") return null;
+    throw error;
   } finally {
     opponent.dispose();
     partCall.dispose();

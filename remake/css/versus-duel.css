@@ -407,6 +407,7 @@
   color: var(--paper);
   box-shadow: inset 4px 0 var(--pink), inset -4px 0 var(--gold);
 }
+.vd-lobby footer .sv-back:has(+ [hidden]) { grid-column: 1 / -1; }
 .vd-code span { display: grid; justify-items: center; flex: none; }
 .vd-code strong { font: italic 900 8.1cqw/1.14 "DejaVu Sans",sans-serif; letter-spacing: .07em; color: var(--gold); }
 .vd-code small { font-size: max(12px,3.45cqw); text-wrap: balance; }

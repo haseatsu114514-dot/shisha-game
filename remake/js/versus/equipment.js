@@ -33,7 +33,7 @@ export function kitArt(equip) {
 
 let last = 0;
 /** judges は、この一戦の審査員データ（judge-data.js）。 */
-export function chooseEquipment(rival, first, sound, judges, player = null) {
+export function chooseEquipment(rival, first, sound, judges, player = null, roomEnded) {
   const root = document.getElementById("versus");
   let index = first ? 0 : last;
   const samples = kits.map(kit => el("div.sv-kit-show", [
@@ -63,7 +63,12 @@ export function chooseEquipment(rival, first, sound, judges, player = null) {
   return new Promise(resolve => {
     const peek = judgesButton(judges.show);
     peek.dataset.test = "vs-gear-judges";
+    const cancel = () => {
+      screen.remove();
+      resolve(null);
+    };
     const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
+      roomEnded?.removeEventListener("abort", cancel);
       sound("confirm");
       const { bowl, hms } = kits[index];
       if (!player) last = index;
@@ -95,6 +100,8 @@ export function chooseEquipment(rival, first, sound, judges, player = null) {
       ]),
       go,
     ]);
+    if (roomEnded?.aborted) return cancel();
+    roomEnded?.addEventListener("abort", cancel, { once: true });
     root.replaceChildren(screen);
     root.hidden = false;
     go.focus({ preventScroll: true });

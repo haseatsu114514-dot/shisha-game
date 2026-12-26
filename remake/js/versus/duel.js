@@ -391,14 +391,15 @@ async function make(ui, { players, rival, side }, room) {
   const id = players[side].character;
   const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, side) });
   try {
-    const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side });
+    const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side }, room?.ended);
+    if (!equipment) return null;
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
     const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
     // 未完成の配合を12gに換算しない。正負の幅は投票と同じ計算のみを使う。
     if (SPECIALTIES[id]) avatar.mixEdge = mix => flavorEdge(id, mix);
     return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
-      first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
+      first: false, retry: true, stage: "local", roomEnded: room?.ended, duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
   } finally { judges.dispose(); }
 }
 
@@ -553,6 +554,10 @@ function roomPanel(ui, room, action, entry) {
         : series?.draw ? "引き分け。同じお店でもう一度！" : "次の勝負ではお店と審査員が替わります。";
       message.toggleAttribute("data-warning", !!manual && !ended);
       if (message.textContent !== caption) message.textContent = caption;
+      if (ended && !codeButton.hidden) {
+        codeButton.hidden = true;
+        exit.textContent = "対戦設定へ戻る";
+      }
       send.hidden = ended;
       send.disabled = ended || busy || done;
       send.textContent = done ? ({ready:"準備OK", submit:"提供済み", rematch:"申込済み"})[action]
