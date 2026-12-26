@@ -56,13 +56,11 @@
 /* 顔の無い札（第4章の途中順位）は、46px の顔の列へ文字を入れない（「ダ・／シル／ヴァ」「投入／3」と細かく折れていた。TXW07）。
    1段目に名前と「投入 N ／ 残り N」、2段目に粒。減点の理由が付く最終の札は上の1列のまま */
 .judge-chip:not(:has(.judge-face, .judge-deduction)) { grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; }
-.judge-chip:not(:has(.judge-face, .judge-deduction)) > :is(.judge-pips, .judge-focus, .judge-pick) { grid-column: 1 / -1; }
+.judge-chip:not(:has(.judge-face, .judge-deduction)) > :is(.judge-pips, .judge-pick) { grid-column: 1 / -1; }
 .judge-chip:not(:has(.judge-face, .judge-deduction)) > .judge-left { align-self: baseline; text-align: right; }
 .judge-deduction { grid-column: 1 / -1; min-width: 0; font-size: 12px; line-height: 1.5; color: #cfc4d8; white-space: normal; overflow-wrap: anywhere; }
-/* 桜井式の審査（第1章・SKR04）: 審査員ごとの見る所と、この回の入れ先 */
-.judge-focus, .judge-pick { grid-column: 2 / -1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
-.judge-focus { color: color-mix(in srgb, var(--c) 70%, #fff); }
-.judge-pick { color: #f6d68e; }
+/* 桜井式の審査（第1章・SKR04）: 審査員ごとの、この回の入れ先 */
+.judge-pick { grid-column: 2 / -1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; color: #f6d68e; }
 .judge-chip.held { background: linear-gradient(110deg, #3a2a0c, #140f19 75%); }
 .judge-chip.held .judge-pips b { background: repeating-linear-gradient(135deg, #f6c95e33 0 3px, #f6c95e12 3px 6px); }
 .judge-chip.held .judge-left { color: #f6d68e; font-weight: 700; }
@@ -320,20 +318,12 @@ html:root[data-density="phone"] body:not(:root) .standings .sd-main > .judge-pan
   min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
 html:root[data-density="phone"] body:not(:root) .standings .judge-chip { flex: none; row-gap: 3px; padding-block: 7px; line-height: 1.4; }
-html:root[data-density="phone"] body:not(:root) .standings .judge-chip:has(.judge-focus) {
-  grid-template-columns: 46px minmax(0, 1fr) auto; column-gap: 8px; row-gap: 2px; padding-block: 3px;
-}
-html:root[data-density="phone"] body:not(:root) .standings .judge-chip:has(.judge-focus) > .judge-face { grid-row: 1 / 3; }
-html:root[data-density="phone"] body:not(:root) .standings .judge-chip:has(.judge-focus) > .judge-left { grid-area: 1 / 3; }
-html:root[data-density="phone"] body:not(:root) .standings .judge-chip:has(.judge-focus) > .judge-pips {
-  grid-area: 3 / 1; grid-template-columns: repeat(5, 1fr); gap: 2px; align-self: center;
-}
 html:root[data-density="phone"] body:not(:root) .standings .sd-status { margin-top: 8px; padding-block: 4px; }
 html:root[data-density="phone"] body:not(:root) .standings .sd-recognition { margin-top: 6px; padding-block: 4px; line-height: 1.35; }
 html:root[data-density="phone"] body:not(:root) .standings .sd-feed { margin-top: 8px; overflow: visible; line-height: 1.3; }
 html:root[data-density="phone"] body:not(:root) .standings .sd-feed-tag { border-radius: 6px 0 0 6px; white-space: nowrap; }
 html:root[data-density="phone"] body:not(:root) .standings .sd-feed-lines { min-width: 0; }
-html:root[data-density="phone"] body:not(:root) .standings :is(.sd-recognition, .judge-deduction, .judge-focus, .judge-pick),
+html:root[data-density="phone"] body:not(:root) .standings :is(.sd-recognition, .judge-deduction, .judge-pick),
 html:root[data-density="phone"] body:not(:root) .standings .judge-chip.held::after,
 html:root[data-density="phone"] body:not(:root) .result-table :is(.rt-deductions > small, .rt-detail-scroll > small),
 html:root[data-density="phone"] body:not(:root) #stage :is([data-test="ch5-match"], [data-test="ch5-second-cup"]) :is(

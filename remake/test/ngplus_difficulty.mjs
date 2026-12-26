@@ -31,7 +31,8 @@ for (const rival of [-100, 0, .1, 82.333333333, 100]) {
   for (const p of [.5, 1]) equal(liftRivalScore(rival, p, 3), rival + (99 - rival) * KB * p);
 }
 
-// 版1の旧保存を、変更前のcastVotes/standingsで取得したゴールデン値と比較。全4投票と全順位を保持。
+// 版1の旧保存の全4投票と全順位をゴールデン値で固定する。2026-12-26（VSF48）に取り直した: 審査員ごとの差を好み
+// （craft/judge-liking.js）だけにして、洞吹の柑橘への加減点と、審査員ごとの好み比重の入力を無くした分だけが前と違う。
 // Serialize to the historical fixture's vocabulary ONLY for this comparison. No scores, ordering
 // or expected hashes may change when character identifiers change.
 const fixtureVotes = data => JSON.stringify(data).replace(/"(ayatori|dr_charcoal|sensu)"/g,
@@ -51,19 +52,19 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
       delete progress.closeRace; delete progress.judged; // 接戦の配り方（VBD04）より前の保存。
       delete progress.finalOnly; // 最終評価だけで決める試合（FVO02）より前の保存。
       for (let round = 0; round < 4; round++) {
-        tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p);
+        tournament.castVotes(progress, round, performance, p);
         if (p === 0) digest.update(fixtureVotes([progress.votes, progress.lastVotes, progress.quality, tournament.standings(progress)]));
       }
     }
   }
 }
-equal(digest.digest("hex"), "dc8cba342d2276295cf141e133f754da6d554b308d3247cb43da726d91b3ac7d");
+equal(digest.digest("hex"), "00985d05ebee56d89795b68a2fbda4edb8c8e0bc59af926248311bc34fdf965e");
 equal(events.length, 5 * 11 * 3 * 4 * 3);
 assert(events.every(e => Object.isFrozen(e) && e.lifted === liftRivalScore(e.rival, e.p, e.chapter) && e.chapter === 3)); checks++;
 assert(events.some(e => e.p > 0 && e.lifted !== e.rival)); checks++;
 assert(events.filter(e => e.p === 0).every(e => Object.is(e.rival, e.lifted))); checks++;
 equal([...new Set(events.map(e => e.p))], [0, .5, 1]);
-// オーナー承認の強化版（版2）も別の固定値で全4投票/全順位/持ち込みを検査。旧ゴールデン値は上で維持する。
+// オーナー承認の強化版（版2）も別の固定値で全4投票/全順位/持ち込みを検査（同じ日に同じ理由で取り直した）。
 // 新しい挑戦は版4（審査席に上園を追加）だが、版2で始めた途中保存はこの値で最後まで進むので、版2に固定して同じ値を検査し続ける。
 equal(tournament.V2_RIVAL_QUALITY, { ayatori: 86, steve: 85, volk: 88 });
 equal(tournament.RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
@@ -82,13 +83,13 @@ for (const seed of [1, 7, 42, 7317, 0xffffffff]) {
       delete progress.closeRace; delete progress.judged; // 接戦の配り方（VBD04）より前の保存。
       delete progress.finalOnly; // 最終評価だけで決める試合（FVO02）より前の保存。
       for (let round = 0; round < 4; round++) {
-        assert(tournament.castVotes(progress, round, performance, { emil: -1, dr_charcoal: .5, sensu: 1 }, p));
+        assert(tournament.castVotes(progress, round, performance, p));
         if (p === 0) currentDigest.update(fixtureVotes([progress.votes, progress.lastVotes, progress.quality, tournament.standings(progress)]));
       }
     }
   }
 }
-equal(currentDigest.digest("hex"), "3e62874a792458d11a0b31ac51b201884d65c6edbc2e9a73224868b908fb1053");
+equal(currentDigest.digest("hex"), "0c7bcf59c4a46b4fdfe7092976270d812f10f6b2dd833e15c8a8141d63047e27");
 equal(currentEvents.length, events.length);
 assert(currentEvents.every(e => Object.isFrozen(e) && e.lifted === liftRivalScore(e.rival, e.p, e.chapter) && e.chapter === 3)); checks++;
 assert(currentEvents.filter(e => e.p === 0).every(e => Object.is(e.rival, e.lifted))); checks++;
@@ -134,8 +135,9 @@ for (const style of ["classic", "sakurai"]) {
 // Full vote records with no carry in effect (the F-03 lift stays inactive), including the
 // Sakurai judge evaluations and final standings. The digest also pins the C-20 changes
 // (hajime-first tie-break and the Sakurai rival caps), which apply at every carry level.
-equal(ch1Digest.digest("hex"), "4937add07a922146eebc40c5f0794ee9684fba0eed5c35b427198f07bc81a1bf");
-equal(oldCh1Digest.digest("hex"), "32540013f6dd99e46cdda7ff0f3c05d5810485e8832e0aee4a05e93cf797c3de");
+// 2026-12-26（VSF48）: どの審査員も同じ工程の重みで見て、好みだけで分かれるようにしたので取り直した。
+equal(ch1Digest.digest("hex"), "23453de230a7c4ddc374e918c3a18c62830ee4fbb6d5e8b4c6f5feb92155d243");
+equal(oldCh1Digest.digest("hex"), "ede248922c3ae94c6cb4ab0ebbb8b9de8a63ba11392932d161da5693553f95fc");
 
 const harderStyles = new Set();
 const ch1Events = [];
@@ -156,16 +158,22 @@ for (const { style, craft, match } of ch1Samples) {
     }
   }
 }
-setRivalScoreObserver(null);
 equal([...harderStyles], ["classic", "sakurai"]);
-equal(ch1Events.length, ch1Samples.length * 4 * 3 * 3);
+equal(ch1Events.length, ch1Samples.length * 4 * 3); // 相手の出来は一回の投票で一度だけ見積もる（審査員ごとには変わらない）
+// 前の補正（桜井式 +1.9）を持つ途中の保存には、99点を超える相手がいる。周回の上乗せでその評価を下げない。
+const resumed = {};
+beginCh1Votes(resumed, { style: "sakurai" });
+resumed.voteAttempt.rivalShift = 1.9;
+ch1Events.length = 0;
+for (let round = 0; round < 4; round++) assert(castCh1Votes(resumed, round, ch1Samples.at(-1).craft, { carryP: enabled }));
+setRivalScoreObserver(null);
 assert(ch1Events.some(({ rival, lifted }) => rival > 99 && rival === lifted),
   "Sakurai's existing above-ceiling scores never decrease");
 
 function ch2Match(carry) {
   const progress = ch2Tournament.startAttempt({ chapter: 2, flags: {} }, {});
   for (let round = 0; round < 4; round++) {
-    assert(ch2Tournament.castVotes(progress, round, 91, null, carry));
+    assert(ch2Tournament.castVotes(progress, round, 91, carry));
   }
   return progress;
 }
