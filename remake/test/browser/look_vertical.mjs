@@ -7088,7 +7088,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await setupDaily(page, { day: 8, allMapSpots: true, registered: true, recentVisits: true });
     const card = page.locator(t("vt-dest"));
     const heights = [];
-    for (const [id, text] of [["kannon", "境内の小話"], ["choizap", "運動で体力がつく"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
+    for (const [id, text] of [["kannon", "境内の小話"], ["choizap", "体力を使って上限を伸ばす"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
       const pin = page.locator(`.vt-pin[data-spot="${id}"]`);
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);

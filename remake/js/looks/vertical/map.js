@@ -79,8 +79,8 @@ function facilitySummary(pin) {
   if (rumor) return rumor;
   switch (pin.category) {
     case "gym":
-      return !state?.flags?._gym_member ? "入会から半年無料。\n運動で体力がつく。" :
-        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。" : "最大体力は上限到達";
+      return !state?.flags?._gym_member ? "入会後すぐ運動。会費の引落なし。\n体力を使って上限を伸ばす。" :
+        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。体力を使って上限を伸ばす。" : "最大体力は上限到達";
     case "bath": return "体力を回復。刺青OK。";
     case "aquarium": return "水槽を見て回る。";
     case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
