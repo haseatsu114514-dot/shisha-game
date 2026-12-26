@@ -52,9 +52,17 @@ export async function openRoom(action, body) {
   try { sessionStorage.setItem(KEY, JSON.stringify(seat)); } catch { /* 保存不可 */ }
 
   let error = null, disposed = false, timer;
+  // 復帰直後は既読位置だけを更新。非表示中・通信断中の発言は再生しない。
+  let listener, seen = state.stamp?.seq ?? 0, interrupted = false;
+  function interrupt() { interrupted = true; }
+  window.addEventListener("offline", interrupt);
+  document.addEventListener("visibilitychange", interrupt);
   let queue = Promise.resolve();
   function dispose() {
     disposed = true;
+    listener = null;
+    window.removeEventListener("offline", interrupt);
+    document.removeEventListener("visibilitychange", interrupt);
     clearTimeout(timer);
     window.removeEventListener("online", poll);
   }
@@ -68,9 +76,17 @@ export async function openRoom(action, body) {
     const pending = queue.catch(() => {}).then(async () => {
       if (disposed) throw new Error(error || "expired");
       try {
+        const started = performance.now();
         const next = await request(kind, data);
         if (disposed) throw new Error("expired");
+        if (state.round !== next.round) seen = 0;
+        const stamp = next.stamp;
+        const fresh = stamp && stamp.seq > seen && !interrupted && !error && !document.hidden
+          && performance.now() - started < 2500 && next.round === state.round;
+        if (stamp) seen = stamp.seq;
+        interrupted = document.hidden;
         state = next;
+        if (fresh) listener?.(stamp.id);
         error = null;
         return state;
       } catch (e) {
@@ -94,6 +110,14 @@ export async function openRoom(action, body) {
     get state() { return state; },
     get error() { return error; },
     send,
+    onStamp(fn) { listener = fn; },
+    // 進行の送信列を待たせず、古いスナップショットも反映しない。
+    async stamp(id) {
+      if (disposed || error || !navigator.onLine) return false;
+      const round = state.round;
+      const reply = await request("stamp", { ...seat, round, id });
+      return !disposed && reply.round === round && state.round === round;
+    },
     step(step) { send("step", { step }).catch(() => {}); },
     close() {
       dispose();

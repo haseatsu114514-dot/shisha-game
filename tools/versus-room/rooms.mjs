@@ -1,5 +1,6 @@
 // #6148 二つの席と、いま作っている一台だけをプロセス内で預かる。攻略のセーブは読まない。
 import { randomBytes, randomInt } from "node:crypto";
+import { COOLDOWN, validStamp } from "../../remake/js/versus/stamps.js";
 import { RIVALS } from "../../remake/js/versus/rules.js";
 import { drawSeat, withSeat } from "../../remake/js/versus/duel-panel.js";
 import { compareEntries, isDuelEntry } from "../../remake/js/versus/duel-rules.js";
@@ -31,7 +32,7 @@ function seat({ name, character }, now) {
 }
 
 function resetSeat(p) {
-  Object.assign(p, { ready: false, rematch: false, step: null, entry: null });
+  Object.assign(p, { stamp: null, ready: false, rematch: false, step: null, entry: null });
 }
 function reset(room, rival, now) {
   room.rival = rival;
@@ -50,10 +51,12 @@ function expired(room, now) {
 }
 function snapshot(room, side, now) {
   const { code, players, round, rival, start, result } = room;
+  const stamp = players[1 - side]?.stamp;
   const countdownMs = Math.max(0, (start ?? now) - now);
   const phase = result ? "result" : start === null ? "lobby" : countdownMs ? "countdown" : "playing";
   return {
     code, side, token: players[side].token, round, shop: rival.id, seat: rival.seat, phase, countdownMs,
+    ...(stamp && now - stamp.at < 2500 && { stamp: { id: stamp.id, seq: stamp.seq } }),
     ...(room.series && { series: room.series }),
     players: players.map(p => p && ({
       name: p.name, character: p.character, ready: p.ready, step: p.step,
@@ -118,6 +121,11 @@ export function createRooms() {
       return { ok: true };
     } else if (action === "ready") {
       self.ready = true;
+    } else if (action === "stamp") {
+      check(room.start !== null && now >= room.start && !self.rematch, 409, "phase");
+      check(validStamp(data.id));
+      check(!self.stamp || now - self.stamp.at >= COOLDOWN, 429, "cooldown");
+      self.stamp = { id: data.id, at: now, seq: (self.stamp?.seq ?? 0) + 1 };
     } else if (action === "rematch") {
       check(room.result, 409, "phase");
       self.rematch = true;

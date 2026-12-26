@@ -230,3 +230,33 @@ test("APIは部屋一覧を返さず、意図しない送信元・形式・プ�
   await post("create", { ...player, shop: "dr_charcoal" }, 400);
   await post("create", { ...player, name: "🧋".repeat(10) });
 });
+
+test("スタンプは対戦中の相手にだけ短時間届き、連打・自由文・次戦への持ち越しを防ぐ", async t => {
+  const { post, pair, tick } = await local(t);
+  const [a, b] = await pair();
+  const stamp = { ...a, id: "hello" };
+  await post("stamp", stamp, 409);
+  await post("ready", a);
+  await post("ready", b);
+  tick(3000);
+  for (const id of ["自由文", "__proto__", ["hello"], 1]) await post("stamp", { ...a, id }, 400);
+  assert.equal((await post("stamp", stamp)).stamp, undefined);
+  const read = async () => (await post("state", b)).stamp;
+  assert.deepEqual(await read(), { id: "hello", seq: 1 });
+  tick(1200);
+  assert.deepEqual(await read(), { id: "hello", seq: 1 });
+  tick(1799);
+  assert.equal(await read(), undefined);
+  await post("stamp", stamp, 429);
+  tick(1);
+  await post("stamp", stamp);
+  assert.equal((await read()).seq, 2);
+  await post("submit", { ...a, entry });
+  await post("submit", { ...b, entry: failed });
+  await post("stamp", { ...b, id: "gg" });
+  assert.equal((await post("state", a)).stamp.id, "gg");
+  await post("rematch", a);
+  await post("rematch", b);
+  await post("stamp", stamp);
+  assert.equal(await read(), undefined);
+});
