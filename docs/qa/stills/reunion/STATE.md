@@ -16,3 +16,5 @@
 Chromiumで台本の該当部分をゲームの会話再生処理へ渡し、6場面を390×844で比較。章全体の通しプレイは実施していない。マイクを含む [小物の拡大](comparisons/parts1.webp)、[両袖と看板の拡大](comparisons/parts2.webp) も確認した。
 
 後日談は手の位置に関する別採用分 S094（PR #6235）を併用して [390×844と320×568で再確認](comparisons/stacked.webp)。両サイズで店主休憩中の札と二人の手が枠内に収まる。表示調整はこのPRに重ねて含めていない。
+
+上表の選別IDは [PR #6247](https://github.com/haseatsu114514-dot/shisha-game/pull/6247) に対応する。
