@@ -290,7 +290,7 @@
   padding-block: .45cqh;
 }
 #versus .sv-card .sv-card-tools button + button { border-left: 1px solid #785599; }
-.sv-card-tools svg { color: var(--yellow); }
+.sv-card-tools svg, .sv-replay-promo small { color: var(--yellow); }
 .sv-reset, .sv-copy-panel, .sv-record {
   z-index: 2;
   display: grid;
