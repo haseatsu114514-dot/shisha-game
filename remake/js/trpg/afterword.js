@@ -66,12 +66,13 @@ export function afterwordCard(session, result, presentation, background) {
   const verdict = el("output", { "aria-live": "polite" });
   const rows = fields.map(field => {
     const score = el("b");
+    const weight = session.scenario.fitWeights?.[field] ?? 1;
     const select = el("select", { onchange: () => {
       plan[field] = select.value;
       refresh();
     } }, session.scenario.options[field].map(option =>
       el("option", { value: option.id, text: option.label, selected: option.id === plan[field] })));
-    return { field, select, score, node: el("label", [
+    return { field, select, score, weight, node: el("label", [
       el("span", { text: presentation.fields[field] }), score, select,
     ]) };
   });
@@ -83,14 +84,17 @@ export function afterwordCard(session, result, presentation, background) {
   function refresh() {
     const { points, fit, threshold, ending } = session.evaluatePlan(plan);
     const original = fields.every(field => plan[field] === result.plan[field]);
-    for (const { field, score } of rows) {
-      score.textContent = points[field] ? "響いた ＋" + points[field] : "＋0";
+    for (const { field, score, weight } of rows) {
+      score.textContent = (points[field] ? "◆" : "◇").repeat(weight);
+      score.setAttribute("aria-label", points[field] + "点 / " + weight + "点");
       score.dataset.hit = String(points[field] > 0);
     }
     reset.disabled = original;
     const hint = original ? (fit >= threshold ? "提案が届いた" : "あと" + (threshold - fit) + "点で提案が届く")
       : ending === result.ending ? "同じ結末へ" : "別の結末へ";
-    verdict.textContent = "心に響いた点数 " + fit + " ／ 目標 " + threshold + "　" + hint;
+    const meter = el("span.trpg-resonance", { "aria-hidden": "true" },
+      Array.from({ length: threshold }, (_, i) => el("i", { dataset: { lit: String(i < fit) } })));
+    verdict.replaceChildren(meter, el("span", { text: fit + "点 ／ 目標" + threshold + "点" }), el("strong", { text: hint }));
     verdict.dataset.changed = String(ending !== result.ending);
   }
   refresh();
@@ -102,7 +106,7 @@ export function afterwordCard(session, result, presentation, background) {
     ]),
     el("details.trpg-rehearsal", [
       el("summary", { text: "もし、選び直したら？" }),
-      el("p", { text: "選択を変えて、結末が変わるか試せます。今夜の記録はそのままです。" }),
+      el("p", { text: "◆ は心に響いた選択。記録は変わりません。" }),
       ...rows.map(row => row.node), verdict, reset,
     ]),
   ];
