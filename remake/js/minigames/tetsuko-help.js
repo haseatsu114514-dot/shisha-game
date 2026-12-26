@@ -22,7 +22,7 @@ export function careHint(session, reaction) {
   }
   if (reaction.kind === "play" && !reaction.pounce) {
     if (session.swings < PLAY_PAW) return "左右に振るか、「じゃらし」をもう一度。";
-    if (session.stage) return "先っぽをてつこのそばで止めてみよう。";
+    if (session.stage) return "もう一度押すか、指でそばまで運んで止めよう。";
   }
   if (reaction.found && canPhoto(session)) return "カメラの印を押して、今のしぐさを撮ろう。";
   const left = session.maxTurns - session.turns;
@@ -35,7 +35,7 @@ export const HELP_TITLE = "あそびかた";
 export const HELP = Object.freeze([
   Object.freeze({ title: "手元の道具", rows: Object.freeze([
     Object.freeze({ icon: "hand", name: "なでる", text: "長押しで指を止めると、好きな場所の合図。" }),
-    Object.freeze({ icon: "teaser", name: "じゃらし", text: "何度か押すか振って、そばで止める。" }),
+    Object.freeze({ icon: "teaser", name: "じゃらし", text: "何度か押す。指で振るなら、そばで止める。" }),
     Object.freeze({ icon: "brush", name: "ブラシ", text: "ムカイさんに教わったら背中をなぞる。" }),
     Object.freeze({ icon: "treat", name: "おやつ", text: "1日1回、カリカリかささみ。" }),
     Object.freeze({ icon: "dots", name: "ほか", text: "撮影や手帳などを開く。" }),
@@ -46,11 +46,12 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "paw", name: "なかよし", text: "帰る時のハートで育ち、ハートの枠も増える。" }),
     Object.freeze({ icon: "wish", name: "吹き出し", text: "タップでおねだりに応えられる。" }),
     Object.freeze({ icon: "turns", name: "残りの回数", text: "左上の「ふれあい」で確認。" }),
+    Object.freeze({ icon: "ticket", name: "今日の遊び", text: "左上の札に肉球を3つ集めてハイタッチ。" }),
     Object.freeze({ icon: "watch", name: "見守る", text: "手を止めて、そばで待つ。" }),
   ]) }),
   Object.freeze({ title: "ほかの道具", rows: Object.freeze([
     Object.freeze({ icon: "photo", name: "撮影", text: "ハート3つで撮影。黒猫は直接タップ。" }),
-    Object.freeze({ icon: "save", name: "写真の保存", text: "白い丸で撮って「画像を保存」で端末へ。" }),
+    Object.freeze({ icon: "save", name: "写真の保存", text: "帰るまでは手帳からも開いて「画像を保存」。" }),
     Object.freeze({ icon: "decor", name: "もようがえ", text: "置いた物をタップして誘う。" }),
     Object.freeze({ icon: "book", name: "てつこ手帳", text: "道具の印がついたしぐさは、今日探せる。" }),
     Object.freeze({ icon: "catalog", name: "猫図鑑", text: "来た猫を記録。金の星はレア猫。" }),

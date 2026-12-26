@@ -144,7 +144,20 @@ function yardLens(yard) {
   return paint;
 }
 
-export function openCatCamera({ host, yard, el, title, guest, group, onShutter, onClose }) {
+// 手帳の小さな写真も、シャッターを切った時と同じ構図で見せる。
+// この訪問だけの控えは小さいJPEGと保存用のPNG Blob。描画用の大きなcanvasは残さない。
+function thumbnail(photo) {
+  const small = document.createElement("canvas");
+  small.width = WIDTH / 5;
+  small.height = HEIGHT / 5;
+  const ctx = small.getContext("2d", { alpha: false });
+  if (!ctx) return "";
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(photo, 0, 0, small.width, small.height);
+  return small.toDataURL("image/jpeg", .9);
+}
+
+export function openCatCamera({ host, yard, el, title, guest, group, onShutter, onClose, print = null }) {
   const button = (id, label, click, contents = label) => el("button.tt-cam-" + id.replace(/^camera-/, "").replace(".", "-"), {
     type: "button", dataset: { test: "tetsuko-" + id }, "aria-label": label, onclick: click,
   }, contents);
@@ -175,7 +188,7 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
       message.textContent = "写真を長押しして保存できます";
     }
   }, [glyph("save"), "画像を保存"]);
-  const root = el("section.tt-camera", { role: "dialog", "aria-modal": "true", "aria-label": "カメラ",
+  const root = el("section.tt-camera", { role: "dialog", "aria-modal": "true", "aria-label": print ? "手帳の写真" : "カメラ",
     dataset: { test: "tetsuko-camera" } }, [
     el("div.tt-cam-bar", [exit, el("b", title), grid, done]),
     el("div.tt-cam-view", [finder, preview, el("i.tt-cam-lines", { "aria-hidden": "true" }), focus]),
@@ -184,8 +197,32 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
   const inert = [...host.children].filter(n => !n.inert);
   inert.forEach(n => { n.inert = true; });
   host.append(root);
-  const paint = yardLens(yard);
   let zoom = guest ? 2 : 1, drag, blob, filename, timer, url, closed = false;
+  const controller = { shoot, close: onClose, destroy() {
+    closed = true;
+    clearInterval(timer);
+    if (url) URL.revokeObjectURL(url);
+    inert.forEach(n => { n.inert = false; });
+    root.remove();
+  } };
+  function review(text) {
+    root.dataset.mode = "review";
+    finder.hidden = true;
+    preview.hidden = false;
+    message.textContent = text;
+    done.focus({ preventScroll: true });
+  }
+  if (print) {
+    // 手帳から開く時は庭を読み直さない。撮り直しも手帳への再登録も行わない。
+    root.dataset.print = "1";
+    retake.remove();
+    ({ blob, filename } = print);
+    url = URL.createObjectURL(blob);
+    preview.src = url;
+    review("この構図を残すなら、帰る前に画像を保存しよう");
+    return controller;
+  }
+  const paint = yardLens(yard);
   const area = yard.getBoundingClientRect();
   const target = yard.querySelector(guest ? ".tt-guest-cat" : ".tt-cat").getBoundingClientRect();
   // 黒猫が屋根にいるときは、2倍でもケージの中のてつこまで一緒に収める。
@@ -261,12 +298,8 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
       preview.src = url;
       await preview.decode();
       if (closed) return;
-      onShutter();
-      root.dataset.mode = "review";
-      finder.hidden = true;
-      preview.hidden = false;
-      message.textContent = group ? "猫図鑑に記録しました" : "てつこ手帳に記録しました";
-      done.focus({ preventScroll: true });
+      onShutter(group ? null : { blob, filename, thumb: thumbnail(photo) });
+      review(group ? "猫図鑑に記録しました" : "てつこ手帳に記録しました");
     } catch {
       if (closed) return;
       start();
@@ -274,11 +307,5 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
     }
   }
   start();
-  return { shoot, close: onClose, destroy() {
-    closed = true;
-    clearInterval(timer);
-    if (url) URL.revokeObjectURL(url);
-    inert.forEach(n => { n.inert = false; });
-    root.remove();
-  } };
+  return controller;
 }

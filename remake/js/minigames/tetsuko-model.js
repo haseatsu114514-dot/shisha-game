@@ -130,7 +130,7 @@ function propsFit(props) {
 export const MOMENTS = Object.freeze([
   { id: "first_paw", name: "はじめて前足が出た", hint: "猫じゃらしを、何度か振ってみると……", face: "surprise", art: "reach",
     memo: "最初は見ているだけ。三回目くらいで、前足が出る。" },
-  { id: "hug_toy", name: "じゃらしを抱える", hint: "少し慣れてから、じゃらしを止めてみると……", face: "smile", art: "hug",
+    { id: "hug_toy", name: "じゃらしを抱える", hint: "少し慣れたら、前足が出ても遊びを続けてみよう。", face: "smile", art: "hug",
     memo: "じゃらしは、止まった瞬間に取りにくる。" },
   { id: "brush_bliss", name: "ブラシでうっとり", hint: "ブラシを借りられるようになったら……", face: "smile", art: "loaf",
     memo: "ブラシは背中から。途中でやめると、しっぽで続けろと言う。" },
@@ -1100,7 +1100,8 @@ export function discoveryGuide(session, preferred = null) {
   const resting = session.mood === "sleepy" || has(session, "cushion") || has(session, "bed");
   const guides = [
     { id: "first_paw", when: !dislikes(session, "play"), kind: "play", text: session.swings < 2 ? "じゃらしを振ると、目で追って……" : "狙っている。もうひと振り。" },
-    { id: "hug_toy", when: session.stage >= 1 && !dislikes(session, "play"), kind: "play", text: toyOut(session) ? "じゃらしを止めて、捕まえさせてみよう。" : "じゃらしを振ってから、止めてみよう。" },
+    { id: "hug_toy", when: session.stage >= 1 && !dislikes(session, "play"), kind: "play",
+      text: session.swings >= PLAY_PAW ? "今だ。「じゃらし」をもう一度押そう。" : "「じゃらし」を何度か押して、前足が出たらもう一度。" },
     { id: "brush_bliss", when: canBrush(session) && !dislikes(session, "brush"), kind: "brush", text: "ブラシで、背中をゆっくり。" },
     { id: "paws_together", when: session.watches === 0 && !lapReady(session), kind: "watch", text: "何もしないで、少し待ってみよう。" },
     { id: "box_peek", kind: has(session, "box") ? "watch" : "decor", prop: "box", text: has(session, "box") ? "箱のそばで、少し待ってみよう。" : "もようがえで箱を置いてみよう。" },
