@@ -307,7 +307,9 @@ export class Play {
     else this.board.flight(this.pending, airTime / flight, airTime);
   }
   land() {
+    const open = this.session.challenges.filter(g => g.state === "open");
     this.pending = this.session.commit(this.input);
+    this.clearedNow = this.session.challenges.filter(g => g.state === "done" && open.some(prev => prev.id === g.id));
     const shot = this.pending,
       burst = this.$(".burst");
     this.sound.play(hitKind(shot));
@@ -480,11 +482,16 @@ export class Play {
       const detail = dialogue.querySelector("p");
       const goal = s.challenges.find((g) => g.state === "open");
       const target = rankTargets(totalOf(s.shots), s.rules.max)[0];
+      const cleared = result && this.clearedNow.length;
+      caption.classList.toggle("cleared", !!cleared);
       delete detail.dataset.test;
       if (moving(phase) && s.steady < 1) {
         caption.textContent = "装備効果";
         detail.dataset.test = "axe-steadiness";
         detail.textContent = "マイ斧で針が" + Math.round((1 - s.steady) * 100) + "%ゆっくり";
+      } else if (cleared) {
+        caption.textContent = "目標達成！　" + (target ? target.rank + "まであと" + target.need + "点" : "Sランク");
+        detail.textContent = this.clearedNow[0].short + (cleared > 1 ? "　ほか" + (cleared - 1) + "件" : "");
       } else if (goal && phase !== "result") {
         caption.textContent = "目標";
         detail.textContent = goal.label + (goal.goal > 1 ? "　" + goal.value + "/" + goal.goal : "");
