@@ -1151,8 +1151,9 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     // -- 見つけた・撮った時の小さな札（反応の上）。数秒で消え、手帳に残る。
     // 撮った写真（photo: アルバムの1件）は、裏口の絵を背にして見せる（生成りの紙の上の切り抜きにしない）。昼夜は撮った時のもの。
     const photoScene = shot => (ART_READY.background ? data.sceneBg?.("bg_mukai_backdoor", shot?.night ? "night" : "day")?.url : null) || null;
-    function thumb(momentId, { photo = null } = {}) {
-      const print = photo && prints.get(momentId);
+    function thumb(momentId, { photo = null, compact = false } = {}) {
+      // 幅29pxの通知は、引いて撮った写真でも表情が判るようにしぐさの絵を使う。手帳には撮った構図を残す。
+      const print = !compact && photo && prints.get(momentId);
       if (print) return el("span.tt-thumb.tt-print", { dataset: { photo: "1" } }, [el("img", { src: print.thumb, alt: "" })]);
       const moment = momentById(momentId);
       const guest = momentId === BLACK_CAT_PHOTO.id;
@@ -1167,7 +1168,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     const albumEntry = momentId => session.album.find(entry => entry.moment === momentId) || null;
     function toast(kind, momentId) {
       const card = el("div.tt-toast", { dataset: { kind } }, [
-        thumb(momentId, { photo: kind === "photo" ? albumEntry(momentId) : null }),
+        thumb(momentId, { photo: kind === "photo" ? albumEntry(momentId) : null, compact: true }),
         el("p", { dataset: { test: "tetsuko-note" } }, [
           el("small", { text: kind === "photo" ? "写真に残した" : "しぐさ図鑑に記録" }),
           el("b", { text: momentById(momentId)?.name || "" }),
