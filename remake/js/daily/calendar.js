@@ -16,7 +16,7 @@ import { play } from "../vn/engine.js";
 import { initHud, showHud, updateHud, daysLeft, setPhoneBadge, presentSleepRecovery } from "./hud.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { runHomeShisha } from "./home-shisha.js";
-import { showSumiRigAtHome } from "./home-rig.js";
+import { homeRig, showSumiRigAtHome } from "./home-rig.js";
 import { axeBarDiscovered, hiyoriFirstMeetingReady } from "../core/axe-bar-discovery.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { chooseSpot as openDestinationMap, interruptMap, isChoosingDestination } from "./map.js";
@@ -625,14 +625,15 @@ async function restCall() {
   try { return await chapterDef.restCall?.() || null; } catch { return null; }
 }
 
-async function staminaGuard(cost, { mandatory = false } = {}) {
+async function staminaGuard(cost, { mandatory = false, reselect = false } = {}) {
   if (!(cost < 0) || !coldRisk(staminaAfter(cost) / maxStamina({ forCondition: true }))) return true;
   const go = await modal({
     title: tournamentEve() ? "大会前夜の体力に注意" : "行動後の体力に注意",
     body: (tournamentEve() ? "この行動で体力が赤くなる。風邪をひくと休めずに大会本番だ。" : "この行動で体力が赤くなる。明日は風邪で寝込むかも。")
+      + (!tournamentEve() && chapterDef.homeShisha?.() !== false && homeRig(state) ? "<br>家シーシャには帰宅時の「好調」が必要。" : "")
       + (mandatory ? "<br>今日はシフトの日。" : ""),
     options: mandatory ? [{ label: "わかった", value: true, test: "stamina-go" }]
-      : [{ label: "やめておく", value: false }, { label: "それでも行く", value: true, test: "stamina-go" }],
+      : [{ label: reselect ? "やめて行き先を選び直す" : "やめておく", value: false }, { label: "それでも行く", value: true, test: "stamina-go" }],
   });
   return go;
 }
@@ -664,7 +665,7 @@ function visitWarning(key, action = "訪問") {
   return {
     title: `注意 基本EXP −${100 - percent}%`,
     reason: `${FRESHNESS_HELP.period}で${visit.count + 1}回目の${action}です。`,
-    effect: `基本EXPは通常の${percent}%に減ります。`,
+    effect: `今回の基本経験値は通常の${percent}%。`,
   };
 }
 
@@ -958,7 +959,7 @@ async function performSpotAction(spot, saveGate, work, { promise = false } = {})
       await deliver(delivery, { guide: false });
       return { used: false, exerted: false, slotsUsed: 0 };
     }
-    if (!(await staminaGuard(spot.stamina)) || isClosed(spot)) return { used: false, exerted };
+    if (!(await staminaGuard(spot.stamina, { reselect: true })) || isClosed(spot)) return { used: false, exerted };
     used = (await visitRival(spot)) !== false;
     // 心得の盤で灯した授業があれば、そのまま相談して話を聞く（SBD50）
     if (used) await consultLessons(spot.charId);

@@ -3290,7 +3290,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
     if (chapter === 1) assert.equal(await ticket.locator(".vt-work-exp").innerText(),
-      "注意 基本EXP −20%\n直近4日で4回目の勤務です。\n基本EXPは通常の80%に減ります。");
+      "注意 基本EXP −20%\n直近4日で4回目の勤務です。\n今回の基本経験値は通常の80%。");
     else assert.equal(await ticket.locator(".vt-work-exp").count(), 0, "3回目の勤務は満額");
     assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
@@ -7053,7 +7053,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       assert.equal(await cancel.count(), 0);
       await option.tap();
       await cancel.waitFor();
-      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。");
+      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です。\n今回の基本経験値は通常の80%。");
       await cancel.tap();
       await waitScene(page, "map");
       assert.deepEqual(await page.evaluate(() => {
@@ -7115,7 +7115,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await title.innerText(), "注意 基本EXP −20%");
     assert(await title.evaluate(el => el.offsetHeight === Math.round(parseFloat(getComputedStyle(el).lineHeight))
       && el.scrollWidth <= el.clientWidth), "減額の警告は見出し1行");
-    const message = "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。";
+    const message = "直近4日で4回目の訪問です。\n今回の基本経験値は通常の80%。";
     assert.equal(await warning.innerText(), message);
     assert(await warning.evaluate(el => el.scrollHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は回数と倍率の2行");
     await cancel.tap();
