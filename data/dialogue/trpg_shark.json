@@ -892,6 +892,12 @@
     },
     {
       "dialogue_id": "trpg_shark_consult_hiyori",
+      "metadata": {
+        "suggests": [
+          "leaves",
+          "fan"
+        ]
+      },
       "lines": [
         {
           "speaker": "hiyori",
@@ -936,7 +942,36 @@
       ]
     },
     {
+      "dialogue_id": "trpg_shark_consult_hiyori_review",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "あの背びれが、こっちを向く一秒前。そこだけ巻き戻せないかしら",
+          "variants": {
+            "adam": {
+              "text": "映画なら、背びれが映る直前のカットに注目だ。何が起きた？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            },
+            "regulara": {
+              "text": "背びれが向きを変える直前に、何が起きたか思い出してみませんか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_shark_consult_tsumugi",
+      "metadata": {
+        "suggests": [
+          "chart",
+          "lamp"
+        ]
+      },
       "lines": [
         {
           "speaker": "tsumugi",
@@ -969,6 +1004,37 @@
           "role": "GM／卓の会話",
           "face": "smile",
           "text": "迷うなら海図を先に見てもよい。近道が載っておるかもな"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_shark_consult_tsumugi_review",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……サメの通り道、赤で引きますね。私たちは、青で……",
+          "variants": {
+            "regularb": {
+              "text": "サメの通り道と、私たちの逃げ道を、線で引いてみませんか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "……あっ。ここで線が交わったら、私たち、サメの目の前に……",
+          "variants": {
+            "regularb": {
+              "text": "途中で交わるところがあったら、そこで鉢合わせですからね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ]
     },

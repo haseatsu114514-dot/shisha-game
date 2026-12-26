@@ -880,6 +880,12 @@
     },
     {
       "dialogue_id": "trpg_apple_thief_consult_hiyori",
+      "metadata": {
+        "suggests": [
+          "notebook",
+          "chair"
+        ]
+      },
       "lines": [
         {
           "speaker": "hiyori",
@@ -916,7 +922,31 @@
       ]
     },
     {
+      "dialogue_id": "trpg_apple_thief_consult_hiyori_review",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "怪盗が予告状にもう一行だけ書き足すなら、誰に向けて何て書くかしら",
+          "variants": {
+            "regulara": {
+              "text": "あの予告状、いちばん読んでほしかったのは誰なんでしょうね？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_apple_thief_consult_tsumugi",
+      "metadata": {
+        "suggests": [
+          "notice",
+          "shelf"
+        ]
+      },
       "lines": [
         {
           "speaker": "tsumugi",
@@ -949,6 +979,37 @@
           "role": "GM／卓の会話",
           "face": "smile",
           "text": "予告状なら、裏も見たか？ 本文を読んだだけで返すのは早いぞ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_apple_thief_consult_tsumugi_review",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……怪盗さんの手、何か持ってますか？ 帰るときの、手です",
+          "variants": {
+            "regularb": {
+              "text": "怪盗が帰るときの手元を想像してみませんか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "……来たときと、帰るとき。持ってるものが、違うかも……",
+          "variants": {
+            "regularb": {
+              "text": "来たときと同じものを持っているとは限りませんよね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ]
     },

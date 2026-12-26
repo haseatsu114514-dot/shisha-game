@@ -1514,7 +1514,11 @@
     {
       "dialogue_id": "trpg_purikura_hero_consult_ageha",
       "metadata": {
-        "preview_only": true
+        "preview_only": true,
+        "suggests": [
+          "purikura",
+          "showcase"
+        ]
       },
       "lines": [
         {
@@ -1544,9 +1548,33 @@
       ]
     },
     {
-      "dialogue_id": "trpg_purikura_hero_consult_kuraudo",
+      "dialogue_id": "trpg_purikura_hero_consult_ageha_review",
       "metadata": {
         "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "盛れたプリと、ぜったい捨てらんないプリって、けっこー違うんだよね"
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "魔王が『これだけは残しとこ』って思うの、どんな一枚だろ？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_consult_kuraudo",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "mirror",
+          "throne"
+        ]
       },
       "lines": [
         {
@@ -1586,6 +1614,27 @@
           "role": "GM／卓の会話",
           "face": "normal",
           "text": "気になった部屋から調べてみましょう"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_purikura_hero_consult_kuraudo_review",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "kuraudo",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……魔王があのカメラをお前に渡したら、どう撮ってやる？",
+          "variants": {
+            "regularb": {
+              "text": "魔王からあのカメラを渡されたら、どんな写真を撮ってあげます？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ]
     },

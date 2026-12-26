@@ -1041,6 +1041,11 @@
     },
     {
       "dialogue_id": "trpg_moonflower_encore_consult_ageha",
+      "metadata": {
+        "suggests": [
+          "nameplates"
+        ]
+      },
       "lines": [
         {
           "speaker": "ageha",
@@ -1077,7 +1082,44 @@
       ]
     },
     {
+      "dialogue_id": "trpg_moonflower_encore_consult_ageha_review",
+      "lines": [
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "うちらも最前列にいるつもりでさ、最後の一曲、リクエストしてみよ！",
+          "variants": {
+            "regulara": {
+              "text": "自分が客席にいたら、最後にどんなリクエストをしますか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "ageha",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "何があったら『今日来てよかった！』って、拍手して帰れる？",
+          "variants": {
+            "regulara": {
+              "text": "これなら満足して帰れる、っていう瞬間を考えてみたいです",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_moonflower_encore_consult_adam",
+      "metadata": {
+        "suggests": [
+          "score",
+          "keys"
+        ]
+      },
       "lines": [
         {
           "speaker": "adam",
@@ -1110,6 +1152,24 @@
           "role": "GM／卓の会話",
           "face": "smile",
           "text": "……気になる方から見てくれ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_moonflower_encore_consult_adam_review",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "最後の音が消えて、拍手が起こるまでの一瞬。伯爵はどこを見てると思う？",
+          "variants": {
+            "regularb": {
+              "text": "最後の音が消えた瞬間、伯爵はどこに目を向けるでしょうね？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ]
     },

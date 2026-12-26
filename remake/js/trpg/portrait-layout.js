@@ -80,7 +80,7 @@ export function mountPortraitTable(stage, host) {
     stage.style.setProperty("--ex-h", `${exH.toFixed(1)}px`);
     stage.style.setProperty("--ex-ar", ratio.toFixed(5));
     stage.style.setProperty("--pan-x", `${panX.toFixed(1)}px`);
-    const unseen = PANES.map(() => 0);
+    const unseen = PANES.map(() => 0), suggested = PANES.map(() => false);
     for (const { spot, sx, sy } of spots) {
       spot.style.setProperty("--sx", String(sx));
       spot.style.setProperty("--sy", String(sy));
@@ -93,13 +93,18 @@ export function mountPortraitTable(stage, host) {
       spot.dataset.edge = x < 130 ? "start" : x > width - 130 ? "end" : "";
       // 名前の札は印の下に。絵の下の端に近い印だけ上に
       spot.dataset.pside = sy > 82 ? "above" : "below";
-      if (!spot.classList.contains("checked") && !spot.disabled && !inPane[current]) inPane.forEach((inside, i) => { if (inside) unseen[i]++; });
+      if (!spot.classList.contains("checked") && !spot.disabled && !inPane[current]) inPane.forEach((inside, i) => {
+        if (!inside) return;
+        unseen[i]++;
+        if (spot.classList.contains("suggested")) suggested[i] = true;
+      });
     }
     paneButtons.forEach((button, i) => {
       const here = i === current, count = here ? 0 : unseen[i];
       button.setAttribute("aria-pressed", String(here));
       button.querySelector("em").textContent = count ? String(count) : "";
-      button.setAttribute("aria-label", `部屋の${PANE_LABEL[PANES[i]]}を見る${count ? `。まだ調べていない所が${count}つ` : ""}`);
+      button.classList.toggle("suggested", suggested[i]);
+      button.setAttribute("aria-label", `部屋の${PANE_LABEL[PANES[i]]}を見る${count ? `。まだ調べていない所が${count}つ` : ""}${suggested[i] ? "。仲間の提案あり" : ""}`);
     });
     prevButton.disabled = current <= 0;
     nextButton.disabled = current >= PANES.length - 1;

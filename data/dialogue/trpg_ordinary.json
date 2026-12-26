@@ -1106,7 +1106,10 @@
     {
       "dialogue_id": "trpg_ordinary_consult_adam",
       "metadata": {
-        "preview_only": true
+        "preview_only": true,
+        "suggests": [
+          "cup"
+        ]
       },
       "lines": [
         {
@@ -1157,9 +1160,47 @@
       ]
     },
     {
-      "dialogue_id": "trpg_ordinary_consult_tsumugi",
+      "dialogue_id": "trpg_ordinary_consult_adam_review",
       "metadata": {
         "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "",
+          "face": "smile",
+          "text": "俺なら『普通の一台』でダブルアップルが出てくれば、文句なしだ",
+          "variants": {
+            "regulara": {
+              "text": "『普通』って聞くと、いつもの店で頼む香りが真っ先に浮かぶな",
+              "face": "normal",
+              "role": ""
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "",
+          "face": "normal",
+          "text": "さて、オルの頭に浮かんだのは、どんな一晩だろうな",
+          "variants": {
+            "regulara": {
+              "text": "オルはどんな時間を思い浮かべて『普通』って言ったんだろう？",
+              "face": "normal",
+              "role": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_consult_tsumugi",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "window",
+          "counter"
+        ]
       },
       "lines": [
         {
@@ -1189,6 +1230,40 @@
           "variants": {
             "regularb": {
               "text": "オルがどこに座りたそうか、見てみようか",
+              "face": "normal",
+              "role": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_consult_tsumugi_review",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "",
+          "face": "normal",
+          "text": "……オルさんの席、隣の椅子まで、絵に入れたいんです",
+          "variants": {
+            "regularb": {
+              "text": "オルさんを席に案内したあと、店番はどこにいましょうか？",
+              "face": "normal",
+              "role": ""
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "",
+          "face": "smile",
+          "text": "そこに誰か座ってたほうが、あの人、ほっとするかなって",
+          "variants": {
+            "regularb": {
+              "text": "隣に座るか、少し離れるか。あの人ならどっちがいいでしょうね",
               "face": "normal",
               "role": ""
             }

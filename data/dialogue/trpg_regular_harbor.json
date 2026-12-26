@@ -1034,7 +1034,11 @@
     {
       "dialogue_id": "trpg_regular_harbor_consult_adam",
       "metadata": {
-        "preview_only": true
+        "preview_only": true,
+        "suggests": [
+          "menu",
+          "cup"
+        ]
       },
       "lines": [
         {
@@ -1064,9 +1068,33 @@
       ]
     },
     {
-      "dialogue_id": "trpg_regular_harbor_consult_tsumugi",
+      "dialogue_id": "trpg_regular_harbor_consult_adam_review",
       "metadata": {
         "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "",
+          "face": "normal",
+          "text": "店の『いつもの』と、オルの『いつもの』。同じとは限らないよな"
+        },
+        {
+          "speaker": "regulara",
+          "role": "",
+          "face": "normal",
+          "text": "オルが自分で選んだもの、何かあったっけ？"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_consult_tsumugi",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "window",
+          "counter"
+        ]
       },
       "lines": [
         {
@@ -1086,6 +1114,20 @@
           "role": "",
           "face": "normal",
           "text": "ええ。さっきからどこを見てるか、気になります"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_harbor_consult_tsumugi_review",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "",
+          "face": "normal",
+          "text": "今ここで隣の椅子を引いたら、オルさん、どんな顔をするでしょう？"
         }
       ]
     },

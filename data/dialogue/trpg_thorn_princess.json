@@ -1853,6 +1853,12 @@
     },
     {
       "dialogue_id": "trpg_thorn_princess_consult_hiyori",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "kitchen"
+        ]
+      },
       "lines": [
         {
           "speaker": "hiyori",
@@ -1886,6 +1892,37 @@
           "face": "normal",
           "text": "姫のことと、城のこと。両方見てみよう"
         }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_consult_hiyori_review",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "おはようって声をかける前に、姫にひとつだけ約束できるとしたら……",
+          "variants": {
+            "regulara": {
+              "text": "姫を起こす前に、一つだけ約束してあげられるとしたらさ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "どんな約束なら、目を開けてくれるかしら",
+          "variants": {
+            "regulara": {
+              "text": "どんな約束なら、姫も安心できるかな？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
       ],
       "metadata": {
         "preview_only": true
@@ -1893,6 +1930,12 @@
     },
     {
       "dialogue_id": "trpg_thorn_princess_consult_adam",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "gate"
+        ]
+      },
       "lines": [
         {
           "speaker": "adam",
@@ -1925,6 +1968,24 @@
           "role": "PL／卓の会話",
           "face": "normal",
           "text": "いばらが守ってるもの……。そこから考えるのか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_consult_adam_review",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "城じゅうが眠ったあの晩、姫の目には、何が最後に映ったんだろうな",
+          "variants": {
+            "regularb": {
+              "text": "ロゼの話と城に残ったものから、眠る直前の姫の様子を思い浮かべてみよう",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
         }
       ],
       "metadata": {

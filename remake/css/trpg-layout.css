@@ -549,7 +549,9 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-stage-cue { top: calc(var(--ex-h, 1185px) - 8px); transform: translate(-50%, -100%); }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-stage-cue :is(p, span, small) { font-size: 23px; }
 #stage[data-pan] .trpg-root.trpg-cinematic.trpg-idle[data-phase="explore"] .trpg-room.interactive .trpg-spot {
-  position: absolute; left: calc(var(--sx, 50) * var(--ex-w) / 100 - var(--pan-x, 0px)) !important; top: calc(var(--sy, 50) * var(--ex-h, 1185px) / 100) !important;
+  position: absolute; left: calc(var(--sx, 50) * var(--ex-w) / 100 - var(--pan-x, 0px)) !important;
+  /* 短い画面や見立てのボタンが出た後も、丸と相談の星が上のメーターに隠れないようにする。 */
+  top: max(212px, var(--sy, 50) * var(--ex-h, 1185px) / 100) !important;
   z-index: 4; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; height: auto; min-height: 0; margin: 0; padding: 0;
   transform: translate(-50%, -40px); translate: none; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; color: #fff4d6; text-align: center;
   transition: var(--room-slide, none); }

@@ -1778,6 +1778,12 @@
     },
     {
       "dialogue_id": "trpg_regular_mail_consult_hiyori",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "kitchen"
+        ]
+      },
       "lines": [
         {
           "speaker": "regulara",
@@ -1797,6 +1803,23 @@
           "face": "normal",
           "text": "姫のことと、城のこと。両方見てみよう"
         }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_consult_hiyori_review",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "姫が目を覚ました朝のこと、ちょっと想像してみない？"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "何が今のままなら、安心して起きられるかな"
+        }
       ],
       "metadata": {
         "preview_only": true
@@ -1804,6 +1827,12 @@
     },
     {
       "dialogue_id": "trpg_regular_mail_consult_adam",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "gate"
+        ]
+      },
       "lines": [
         {
           "speaker": "regularb",
@@ -1822,6 +1851,17 @@
           "role": "PL／卓の会話",
           "face": "normal",
           "text": "いばらが守ってるもの……。そこから考えるのか"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_consult_adam_review",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "ローランの話を聞いた時と、城の中を見たあとで、姫の印象、変わった？"
         }
       ],
       "metadata": {
