@@ -225,7 +225,7 @@ const isGift = guest => !STARTERS.includes(guest.flavor);
 const treatOf = guest => !isGift(guest) ? TREAT.starter : guest.code ? TREAT.gift : TREAT.owner;
 export const likingOf = (guest, taste) => guest.taste[taste] ?? "ふつう";
 // 配合時の人気度も、投票と同じ好き度で集計する。好物や配合比、得票の予想は含めない。
-const preference = (guest, taste) => LIKING[likingOf(guest, taste)];
+export const preference = (guest, taste) => LIKING[likingOf(guest, taste)];
 export const popularity = (judges, taste) => judges.reduce((sum, guest) => sum + preference(guest, taste), 0);
 /** いちばん好きな味。 */
 export const favoriteTaste = guest => ["大好き", "好き"].flatMap(level => Object.keys(guest.taste).filter(id => guest.taste[id] === level))[0];

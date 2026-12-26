@@ -2354,17 +2354,24 @@ html, body { overscroll-behavior: none; }
 }
 .sv-judges-sheet tbody b { display: block; font-size: 15px; line-height: 1.4; white-space: nowrap; }
 .sv-feel { --taste: #e7d4a5; }
-.sv-judges-sheet [data-level="大好き"] { border-color: var(--taste); background: color-mix(in srgb, var(--taste) 42%, var(--ink)); }
+.sv-judges-sheet [data-level="大好き"] { border-color: var(--taste); background: color-mix(in srgb, var(--taste) 35%, var(--ink)); }
 .sv-judges-sheet [data-level="好き"] { border-color: color-mix(in srgb, var(--taste) 45%, var(--ink)); background: color-mix(in srgb, var(--taste) 14%, var(--ink)); }
 .sv-judges-sheet [data-level="好き"] b { color: var(--taste); }
 .sv-judges-sheet [data-level="ふつう"] b { color: #93aaa6; }
-.sv-judges-sheet [data-level="苦手"] { border-color: #55718b; background: #1a2c40; }
-.sv-judges-sheet [data-level="苦手"] b { color: #a9c9ee; }
+.sv-judges-sheet tbody td strong {
+  display: block;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  font-weight: 900;
+  color: #ffdf81;
+}
+.sv-judges-sheet tbody td strong + b { font-size: 13px; }
+.sv-judges-sheet [data-level="苦手"] { border-color: #a56978; background: #3b232e; }
+.sv-judges-sheet [data-level="苦手"] :is(b, strong) { color: #ff9fb0; }
 .sv-steps { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
 .sv-steps i { width: 11px; height: 5px; border-radius: 1px; transform: skewX(-16deg); background: #ffffff24; }
 .sv-steps .on { background: var(--taste); }
-.sv-judges-sheet [data-level="ふつう"] .on { background: #93aaa6; }
-.sv-judges-sheet [data-level="苦手"] .on { background: #a9c9ee; }
 .sv-judges-sheet footer { display: grid; justify-items: center; padding: 2px 8px 10px; }
 .sv-judges-close {
   appearance: none;
