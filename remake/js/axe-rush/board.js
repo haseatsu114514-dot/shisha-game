@@ -259,11 +259,10 @@ export class Board {
   frame(wide) {
     if (wide === this.wide) return;
     this.wide = wide;
-    // Leave room for the rotating handle at the corners. In the wide shot
-    // cover the whole lane so a miss can continue past the edge of the board.
-    // The head clears the top of the board during an overhand release.
-    const margin = wide ? .45 : .06;
-    const span = wide ? 2 : 1 + 2 * margin;
+    // Cover the lane at either distance, with room above for the rotating
+    // handle. The close shot fills 34/39 of the screen with the target.
+    const margin = wide ? .45 : .34;
+    const span = wide ? 2 : 1.16;
     const scale = this.fx.canvas.width / (390 * span);
     Object.assign(this.fx.canvas.style, { width: span * 100 + "%", top: -margin * 100 + "%" });
     this.fx.setTransform(scale, 0, 0, scale, this.fx.canvas.width / 2, 390 * (.5 + margin) * scale);
@@ -282,7 +281,6 @@ export class Board {
     this.drawn = 0;
     delete this.hand.dataset.released;
     this.hand.style.removeProperty("transform");
-    this.playfield.style.removeProperty("--draw-pan");
     if (this.gear !== game.gearId) {
       this.gear = game.gearId;
       this.equipped = this.gear === "house" ? houseMesh : hatchet(AXE_EQUIPMENT[this.gear], R * BLADE.halfLength);
@@ -357,7 +355,6 @@ export class Board {
   // The arm lifts as soon as a finger lands, then draws back a little more as
   // the finger climbs. Without a finger it comes back down. The aim never moves.
   hold(shot, progress = null) {
-    this.frame(true);
     if (!progress) {
       // The resting fist sits lower in the full lane than in the lesson.
       // Locate it once in playfield coordinates, before any arm transforms.
@@ -400,18 +397,13 @@ export class Board {
   pose({ draw, hinge = 0, drive = 0, follow = 0 }) {
     const { x, y, width, height, size } = this.rest;
     const arc = Math.sin(Math.PI * draw);
-    // Look up with the rising axe. The blade stays below the score strip,
-    // including on short screens where the foreground arm is smaller.
-    const high = .20 * width + .58 * size;
-    if (!this.reduced) {
-      const pan = width * (.20 * draw - .07 * drive ** 2) * (1 - follow) ** 2;
-      this.playfield.style.setProperty("--draw-pan", pan + "px");
-    }
+    // Keep the blade below the score strip as the arm rises.
+    const high = .20 * width + .53 * size;
     const dx = (.77 * width - x) * draw + width * (.09 * arc - .09 * drive - .18 * Math.sin(Math.PI * follow));
-    const reach = .21 * width * drive ** 2;
+    const reach = .24 * width * drive ** 2;
     const dy = (high - y) * draw + reach + (height + size * .4 - high - reach) * follow;
     const tilt = 16 * draw + 6 * arc + 12 * hinge - 36 * drive ** 3;
-    const scale = 1 + .055 * draw - .15 * drive ** 2;
+    const scale = 1 - .03 * draw - .065 * drive ** 2;
     this.hand.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${scale})`;
   }
 
@@ -470,9 +462,9 @@ export class Board {
   }
 
   impact(shot, ms) {
-    // A skipped flight frame may have left the camera raised.
-    if (this.playfield.style.getPropertyValue("--draw-pan")) this.playfield.style.removeProperty("--draw-pan");
-    this.frame(shot.score < 5);
+    // Keep the same resolution on a planted axe. Only a miss needs the
+    // extra space below the lane, and only the opponent cuts to a close-up.
+    if (this.opponent || !shot.stuck) this.frame(shot.score < 5);
     const c = this.fx;
     this.clear();
     const [x, y] = point(shot.landing.x, shot.landing.y);

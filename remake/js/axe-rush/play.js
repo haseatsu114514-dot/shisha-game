@@ -227,9 +227,6 @@ export class Play {
     this.index = this.actor === "player" ? s.shots.length : s.match.opponent.length;
     this.pending = null;
     this.$(".burst").hidden = true;
-    this.$(".board")
-      .getAnimations()
-      .forEach((a) => a.cancel());
     if (this.actor === "opponent") {
       this.input = s.plan();
       this.pending = s.preview(this.input);
@@ -335,18 +332,6 @@ export class Play {
     if (this.autoAdvance && this.session.match && !this.sudden && !this.session.sudden && !this.session.gameOver) {
       if (this.actor === "opponent") this.autoWait = AXE_FEEL.tempo.autoToPlayer;
       else if (this.index + 1 < this.session.rules.throws) this.autoWait = AXE_FEEL.tempo.autoToOpponent;
-    }
-    if (!this.board.reduced && shot.stuck) {
-      const r = shot.score >= 7 ? 5 : shot.score >= 5 ? shot.score - 2 : 2;
-      this.$(".board").animate(
-        [
-          { transform: `translateY(${r}px) scale(.966)` },
-          { transform: `translateY(${r * .7}px) scale(.976)`, offset: .22 },
-          { transform: `translateY(${-r * .5}px) scale(1.006)`, offset: .56 },
-          { transform: "none" },
-        ],
-        { duration: 245, easing: "linear" }
-      );
     }
   }
   next() {

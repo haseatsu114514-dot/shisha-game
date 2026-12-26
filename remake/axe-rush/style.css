@@ -556,7 +556,6 @@
     grid-template-rows: var(--wide-top) var(--wide-size) 1fr var(--foot);
   }
   .play::before, .lane {
-    translate: 0 var(--draw-pan, 0px);
     transform: translateY(var(--pan)) scale(var(--zoom));
   }
   .play::before {
@@ -845,18 +844,19 @@
     }
     .dialogue::after { top: 80%; }
   }
-  /* Frame the scoring lines while aiming. The locked marker stays on the
-     same board as the camera pulls back to show the throwing hand. */
-  [data-tutorial="false"] .play:is([data-phase="x"], [data-phase="y"]) {
-    --ceiling: calc(8 * var(--ax));
-    --target: min(54cqh, 43 * var(--ax));
+  /* Keep the bullseye fixed from the first aiming line through impact. */
+  [data-tutorial="false"][data-actor="player"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"], [data-phase="result"]) {
+    --ceiling: clamp(8 * var(--ax), 20cqh - 6 * var(--ax), 11 * var(--ax));
+    --target: calc(34 * var(--ax));
   }
-  /* Cut in on a scoring hit. Leave room for the reaction on an eight. */
-  .play[data-phase="result"]:has(.burst:is(.bull, .kill, .five)) {
+  /* Cut in on the opponent's scoring hit after the wide over-the-shoulder shot. */
+  [data-actor="opponent"] .play[data-phase="result"]:has(.burst:is(.bull, .kill, .five)) {
     --ceiling: calc(8 * var(--ax));
     --target: min(38cqh, 36 * var(--ax));
     &:has(.bubble[hidden]) { --target: min(42cqh, 40 * var(--ax)); }
-    .dialogue { margin-top: calc(var(--ceiling) + var(--target) - var(--wide-top) - var(--wide-size)); }
+  }
+  .play[data-phase="result"] .dialogue {
+    margin-top: calc(var(--ceiling) + var(--target) - var(--wide-top) - var(--wide-size));
   }
   /* Foreground is independent of target scale; the canvas owns flight and impact. */
   .hand {
@@ -1226,6 +1226,12 @@
   @container game (min-aspect-ratio:39/75) {
     .play { --cast: 43cqh; }
     .hand { width: 35cqh; top: -9%; right: -1%; }
+    [data-tutorial="false"] .hand { width: 31cqh; right: -9%; }
+    [data-tutorial="false"][data-actor="player"] .play[data-phase="result"] {
+      .pose { width: 23cqh; }
+      .solo .hajime { left: 18%; }
+      .solo > div { margin-left: 25%; }
+    }
     .bubble, .solo > div { font-size: calc(1.48 * var(--ax)); }
     .tools button, .round { font-size: calc(1.5 * var(--ax)); }
   }
@@ -1651,6 +1657,12 @@
     &:is(.bull, .kill, .five) {
       width: min(94% / var(--zoom), 1.14 * var(--wide-size));
       top: 108%;
+    }
+  }
+  @container game (min-aspect-ratio:39/75) {
+    [data-actor="player"][data-phase="result"] .play:has(.bubble[hidden]) .burst {
+      max-width: calc(80% / var(--zoom));
+      top: 105%;
     }
   }
   .burst svg {
