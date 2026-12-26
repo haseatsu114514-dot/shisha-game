@@ -126,8 +126,7 @@ function guardRepeatTap(event) {
 
 /** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
 export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
-  const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
-  const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.shop + "の審査員データ" }, [el("div", [
+  return judgeDialog(rival.shop + "の審査員データ", [
     el("header", [
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
@@ -139,6 +138,22 @@ export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
       ["even", "ふつう"], ["mixed", "賛否"], ["low", "苦手"],
     ].map(([status, label]) => el("span", [tasteIcon(status, label), label]))),
     maker,
+  ], working);
+}
+
+export function openBalanceSheet(table) {
+  return judgeDialog("半分先生の採点内訳", [
+    el("header", [el("h2", "採点内訳"), el("span", "半分先生")]),
+    balanceHint(),
+    table,
+    el("div.sv-dr-rounding", "各項目は概算。合計は端数を含めて四捨五入"),
+  ]);
+}
+
+function judgeDialog(label, content, working = false) {
+  const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
+  const dialog = el("dialog.sv-judges-sheet", { "aria-label": label }, [el("div", [
+    ...content,
     el("footer", [close]),
   ])]);
   // 札の外を押しても閉じる。中を押した分は通さない。

@@ -34,7 +34,7 @@ export function withSeat(shop, seat) {
 }
 
 // 12gの有効な一台だけを採点。1gずれると天秤の60点が18点まで落ちる。
-export function balanceScore({ mix, feel, score }) {
+export function balanceParts({ mix, feel, score }) {
   const grams = Object.values(mix);
   const gap = grams.length === 2 ? Math.abs(grams[0] - 6) : Infinity;
   const symmetry = gap === 0 ? 60 : gap === 1 ? 18 : 0;
@@ -42,7 +42,12 @@ export function balanceScore({ mix, feel, score }) {
     const tastes = LEAF_TASTES[id];
     return sum + (tastes.includes("fruit") ? g / tastes.length : 0);
   }, 0);
-  return Math.round(symmetry + 20 * fruit / 12 + (feel === balance.feel ? 10 : 0) + score / 10);
+  return { symmetry, fruit: 20 * fruit / 12, draw: feel === balance.feel ? 10 : 0, technique: score / 10 };
+}
+
+export function balanceScore(entry) {
+  const { symmetry, fruit, draw, technique } = balanceParts(entry);
+  return Math.round(symmetry + fruit + draw + technique);
 }
 
 export function balanceVote(a, b) {
