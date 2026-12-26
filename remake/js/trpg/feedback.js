@@ -1,6 +1,6 @@
 // Public roll information only: never inspect the hidden traveler profile.
 const grades = ["success", "mixed", "trouble"];
-import { DICE, outcomeOf, approachBase } from "./session.js";
+import { DICE, outcomeOf, approachBase, setupFor } from "./session.js";
 
 /** Every pair of faces is graded by the table's own rule, so a 20 counts as the success it always is. */
 function percentages(rolls, bonus) {
@@ -27,13 +27,14 @@ export function checkForecast(scenario, state, kind, { support = false, approach
   // Momentum from table excitement is public and spent on this roll.
   const momentum = Number.isInteger(state.momentum) ? state.momentum : 0;
   // The declared PC's stat is printed on the sheet; it is public like the flat base it replaces.
-  const { base } = approachBase(scenario, kind, approach, sheets);
+  const { base, approach: declared } = approachBase(scenario, kind, approach, sheets);
+  const setupBonus = setupFor(scenario, state.plan, kind, declared)?.bonus || 0;
   const experienceBonus = state.experienceBonus ?? 0;
-  const baseBonus = base + experienceBonus + (support ? DICE.support : 0) + momentum * DICE.momentum;
+  const baseBonus = base + experienceBonus + setupBonus + (support ? DICE.support : 0) + momentum * DICE.momentum;
   // The potential is deliberately identical for correct and incorrect guesses.
   const potentialBonus = kind === "prepare" && state.hypothesis ? (scenario.rules?.hypothesisBonus || 0) * DICE.hypothesis : 0;
   return {
-    baseBonus,
+    baseBonus, setupBonus,
     experienceBonus,
     base,
     momentum,

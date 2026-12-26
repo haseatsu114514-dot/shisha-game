@@ -33,7 +33,7 @@ const SHOP_HELP = [
 
 /** Owns a shop/table screen. Only the supplied state and save callback may change. */
 export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy = () => false,
-  readOnly = false, campaignEndings = false, closeLabel = "街へ戻る", signal, resources: suppliedResources = null, visitMember = null, greeted = false } = {}) {
+  readOnly = false, campaignEndings = false, closeLabel = "街へ戻る", signal, resources: suppliedResources = null, visitMember = null, greeted = false, trialNotes = null } = {}) {
   const help = campaignEndings || readOnly ? [...SHOP_HELP, ["三つのエンド",
     "見立てを当てる、望みに合う提案をする、判定に2回成功する。一つにつき星が一つ付きます。星3つでトゥルー、1〜2つでノーマル、0でバッド。どれでもクリアです。各エンドを初めて見た回は、本棚に残ります。"]] : SHOP_HELP;
   const abort = new AbortController();
@@ -68,11 +68,11 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     node.dataset.kind = kind; node.setAttribute("aria-label", label);
     return node;
   };
-  function close() {
+  function close(continueTrial = false) {
     if (disposed) return;
     disposed = true; abort.abort(); lastBook = null; sampleCache.clear(); images.close(); root?.remove(); entrance?.cancel();
     signal?.removeEventListener("abort", close);
-    resolveFinished({ completed });
+    resolveFinished(trialNotes ? { completed, continueTrial: completed && continueTrial === true } : { completed });
   }
   if (signal?.aborted) close(); else signal?.addEventListener("abort", close, { once: true });
 
@@ -102,6 +102,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       el("small", { text: name(line.speaker) }), line.speaker === "hajime" && line.text.startsWith("（") ? line.text : "「" + line.text + "」",
     ]) : el("p.trpg-club-line.trpg-club-narration", { text: line.text });
     root = el("section.trpg-root.trpg-campaign", { tabindex: "-1", dataset: { phase: "campaign" } });
+    if (trialNotes) root.dataset.feedback = "true";
     const bookshelf = button("本棚", "trpg-bookshelf-open", () => openTrpgBookshelf(root, state, scenarios, characters, { campaignEndings: campaignEndings || readOnly }));
     bookshelf.setAttribute("aria-label", "本棚（過去プレイを再生）");
     bookshelf.replaceChildren(el("span", { style: { display: "grid" } }, [
@@ -113,7 +114,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       el("div.trpg-campaign-meta", [el("span", { text: state ? `CH.${state.chapter} · DAY ${chapterDay(state)} · ${yen(state.money)}` : "まだ記録がありません" }),
         shelfHelpButton(() => root, { title: "ボドゲカフェの遊び方", sections: [experienceHelp, ...help], test: "trpg-campaign-help" }),
         bookshelf,
-        button(closeLabel, "trpg-campaign-close", close)]),
+        trialNotes && completed ? null : button(closeLabel, "trpg-campaign-close", close)]),
     ]));
     if (!readOnly && !completed) root.append(venueHost("sai", hostLine(trial
       ? trial.done ? trial.total > 7 ? "bust" : trial.total === 7 ? "seven" : "stop" : trial.rolls.length ? "push" : "trial"
@@ -127,6 +128,10 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         el("strong", { text: "次の卓から全員の判定に＋" + bonus }),
         el("span", { text: "累計 " + points + " · " + (need ? "次の成長まで あと" + need + "卓" : "判定の補正は最大です") }),
       ]), clubBanner(record, lastGain));
+      if (trialNotes) root.append(el("div.trpg-feedback-actions", [
+        button("試遊を終える", "trpg-feedback-stop", close),
+        button("本棚に戻る", "trpg-feedback-continue", () => close(true)),
+      ]));
       host.replaceChildren(root); root.focus({ preventScroll: true }); return;
     }
     root.append(el("p.trpg-campaign-notice", { role: "status", dataset: { test: "trpg-campaign-notice" },
@@ -498,6 +503,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
           && Object.keys(costumeFrames).length) lastBook = sessionResources;
       }
       const table = materializeTrpgCast(scenario, cast.assignments);
+      let watchFirstCheck = trialNotes && !mark;
       await runTrpg(host, { resources: { ...sessionResources, scenario: table }, signal: abort.signal, seed, sampleCache, images,
         pictureBookRead: readBooks.has(scenario.id),
         interludesSeen: state.trpg.cleared?.[scenario.id]?.interludes,
@@ -505,7 +511,12 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         pc: mark?.pc || null, resume: mark ? { actions: mark.actions } : null, growth, experience,
         // しおりは場面の区切りごとに保存する。夜の行動もお金も使わない。
         onBookmark: data => {
-          if (!disposed && getState() === state && keepTrpgBookmark(state, scenario, ticket, data)) save();
+          if (disposed || getState() !== state || !keepTrpgBookmark(state, scenario, ticket, data)) return;
+          if (watchFirstCheck && data.actions.some(([key]) => key === "settleCheck")) {
+            watchFirstCheck = false;
+            trialNotes.firstCheck(scenario.title);
+          }
+          save();
         },
         // The shopkeeper explains the table until the first story is finished; the cover button replays it any time.
         tutorial: !state.flags?._trpg_tutorial_seen,
@@ -518,6 +529,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
           })) {
             state.flags ||= {}; state.flags._trpg_tutorial_seen = true;
             completed = true; participants = cast.participants;
+            trialNotes?.complete(scenario.title);
             // 進行・報酬・夜の枠はリプレイの選択より前に一度だけ保存。LOADで選択を失っても卓は完了済み。
             const progressSaved = save() !== false;
             archiveStatus = progressSaved ? "" : "ゲームの進行を保存できませんでした。";

@@ -127,6 +127,13 @@ export const hintFieldsOf = (scenario, kind) => {
   return kind === "twist" ? flow.prepare || [] : kind === "prepare" ? flow.serve || [] : [];
 };
 export const tacticStakeOf = (scenario, plan) => scenario.twist?.stakes?.[plan[scenario.flow?.twist?.[0]]] || null;
+/** 停電で用意した足場などは、対応する役が最後に宣言した時だけ効く。見立てや正解は参照しない。 */
+export function setupFor(scenario, plan, kind, approach) {
+  if (kind !== "serve" || !approach) return null;
+  const field = scenario.flow?.twist?.[0];
+  const setup = scenario.options?.[field]?.find(option => option.id === plan?.[field])?.setup;
+  return setup?.approach === approach.id ? setup : null;
+}
 /** The prize a check offers at this table: a scenario without an interview cannot offer one more question. */
 export const rewardKindOf = (scenario, kind) => REWARDS[kind] === "question" && !scenario.interview ? "cheer" : REWARDS[kind] || "cheer";
 const RATING_TITLES = ["にぎやかな卓", "よい卓", "名卓", "伝説の卓"];
@@ -393,10 +400,12 @@ export class TrpgSession {
     const momentum = this.state.momentum;
     this.state.momentum = 0;
     const chosen = declared.approach;
+    const setupBonus = setupFor(this.scenario, this.state.plan, kind, chosen)?.bonus || 0;
     this.state.pending = {
       kind, dice: [this.die(), this.die()], base: declared.base,
       experienceBonus: this.state.experienceBonus,
-      bonus: declared.base + this.state.experienceBonus + hypothesisBonus + (support ? DICE.support : 0) + momentum * DICE.momentum, hypothesisBonus, momentum,
+      ...(setupBonus ? { setupBonus } : {}),
+      bonus: declared.base + this.state.experienceBonus + setupBonus + hypothesisBonus + (support ? DICE.support : 0) + momentum * DICE.momentum, hypothesisBonus, momentum,
       approach: chosen?.id || null, actor: chosen?.actor || null, sheet: chosen ? chosen.sheet || chosen.actor : null, stat: chosen?.stat || null,
       helper: support ? helper : null, rerolled: false,
     };

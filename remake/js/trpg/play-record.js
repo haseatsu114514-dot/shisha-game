@@ -63,8 +63,12 @@ export function buildTrpgPlayRecord(table, result, memory, state, play, characte
   }
   const checks = [...(result.checks || [])];
   if (result.search) checks.splice(1, 0, { ...result.search, kind: "search" });
-  const rolls = checks.map(check => rollNote(check, check.kind === "search" ? "じっくり調べる" : table.checks[check.kind]?.title,
-    table.checks[check.kind]?.approaches?.find(approach => approach.id === check.approach)?.label));
+  const rolls = checks.map(check => {
+    const rule = table.checks[check.kind];
+    const approach = rule?.approaches?.find(option => option.id === check.approach)?.label;
+    const action = check.setupBonus ? approach + "（段取り＋" + check.setupBonus + "）" : approach;
+    return rollNote(check, check.kind === "search" ? "じっくり調べる" : rule?.title, action);
+  });
 
   // A scene stores an index range into choices and, when present, one settled roll.
   // Within investigation the record does not say when a closer look happened.

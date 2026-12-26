@@ -563,3 +563,20 @@
 #stage .trpg-root.trpg-cinematic .trpg-search-summary .trpg-search-result {
   justify-content: center; min-height: 0; flex-wrap: wrap; padding: 0 4px; margin: 0; border: none; gap: 8px;
 }
+
+/* 海上ラウンジ。危機と合図を、直前に選んだ道具・経路と一緒に見せる。 */
+#stage .trpg-root.trpg-cinematic .trpg-selection .trpg-escape {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px;
+  padding: 8px 12px; background: linear-gradient(95deg,#0c3239fa,#091e29ed);
+  border: 1px solid #86c5bf80; border-radius: 10px; font-size: 23px; color: #fff7dc; line-height: 1.4;
+}
+#stage .trpg-escape strong { color: #a4e7d7; }
+#stage .trpg-escape[data-rough="true"] strong { color: #ffb89d; }
+#stage .trpg-root.trpg-cinematic .trpg-escape .trpg-choice-tabs { position: static; grid-column: 1 / -1; justify-content: center; gap: 6px; }
+#stage .trpg-root.trpg-cinematic .trpg-escape .trpg-choice-token {
+  padding: 0 8px; letter-spacing: 0; color: #cce2de; background: none; min-height: 0;
+}
+#stage .trpg-root.trpg-cinematic .trpg-approach-copy .trpg-setup {
+  background: #58405e; color: #fff1ba; border-radius: 6px; font-size: 22px; padding: 0 8px; margin-left: 10px; white-space: nowrap;
+}
+#stage .trpg-root.trpg-cinematic [data-field="tactic"] .trpg-text-choice .trpg-tactic-stakes > span + span { font-weight: 700; }
