@@ -11,7 +11,7 @@ import { renderPullLeaves } from "./pull-leaves.js";
 import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
 import { setAttr, setData, setFlag, setText } from "../../../core/dom-write.js";
-import { RUNAWAY_ALERT_MS } from "../../../craft/runaway-cells.js";
+import { RUNAWAY_ALERT_MS, runawayDesign } from "../../../craft/runaway-cells.js";
 import { PULL_DIAL_CELLS, pullRainbowGradient } from "../../../craft/art.js";
 
 import { meterHtml, portraitTools } from "./art.js";
@@ -109,7 +109,10 @@ export const pullView = {
   id: "pull", step: "pull", intro: true,
   match: panel => panel.craftStep?.id === "pull",
   tutorial: ({ lines, extras }) => [
-    ...lines.map(say => ({ target: "gauge", say })),
+    ...lines.map(say => ({
+      target: "gauge", say,
+      label: say.includes("暴走マス") && runawayDesign() === "a" ? "赤でも「！」のマスは避けろ" : "",
+    })),
     ...extras.map(line => ({ target: "gauge", ...line })),
   ],
   create({ cs } = {}) {
