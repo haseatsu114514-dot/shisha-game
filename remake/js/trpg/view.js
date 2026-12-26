@@ -9,7 +9,7 @@ import { incarnationPortrait } from "./incarnation-portrait.js";
 import { costumeUrl, resolvedCostumeKey } from "./costumes.js";
 import { BUST, bustFrameStyle, clipHairGaps, costumeIconStyle, faceIconStyle, npcBustStyle, portraitFaceFrame, standingFrameStyle } from "./face-crops.js";
 import { createTrpgAudio } from "./audio.js";
-import { CHANCE_LABEL, chanceRange, checkForecast, declarationChanceLabels, passChance, rerollOdds, rollOdds } from "./feedback.js";
+import { CHANCE_LABEL, chanceRange, checkForecast, declarationChanceLabels, passChance, rerollOdds, rerollTarget, rerollChange, rollOdds } from "./feedback.js";
 import { playTrpgEntrance } from "./entrance.js";
 import { playIncarnation, playSceneCard, playResultCut, playClueCard, impact } from "./stage-fx.js";
 import { playRollShow, rollShowArt, rollShowReady, showRollChoice, SKILL_LOGO } from "./roll-show.js";
@@ -1166,6 +1166,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     if (!overlay) return null;
     const special = result.special === "critical" || result.special === "fumble" ? result.special : "";
     const near = nearMissOf(result);
+    const changed = rerollChange(result);
     activeRollShow = playRollShow(overlay, {
       title, who, rule: DICE.success + "以上で成功", dice: result.dice, thrown, bonus: result.bonus, bonusLabel: result.bonus === result.base && statName ? statName : "補正",
       total: result.total, goal: DICE.success, mixed: DICE.mixed, grade: result.grade, special: result.special || "",
@@ -1174,7 +1175,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       // 劇場の中でスキルを選ぶ時は、補正の丸に何が足されたかも書く（VPG30。「振り直す？」の式と同じ内訳）
       bonusParts: skillsInShow() ? resultBonusParts(result) : null,
       label: special ? SPECIALS[special] : labels[result.grade] + (result.grade === "success" && !labels[result.grade].endsWith("！") ? "！" : ""),
-      sub: special === "critical" ? "20の目 · 必ず成功" : result.special === "double" ? SPECIALS.double : near ? "あと" + near + "……！" : "",
+      sub: special === "critical" ? "20の目 · 必ず成功" : result.special === "double" ? SPECIALS.double : near ? "あと" + near + "……！" : changed,
       onVerdict: () => {
         if (disposed) return;
         audio.play(special || result.grade);
@@ -1200,12 +1201,15 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     if (disposed) return;
     const result = session.checkResult(), actor = session.rerollActor, copy = showCopy(result);
     const fumble = result.special === "fumble", targets = session.rerollTargets();
+    // 小さい目だけを振る。ゾロ目でも残る目は同じなので、分布は共通。
+    const odds = rerollOdds(result.dice, result.bonus, targets[0]);
     activeRollChoice = showRollChoice(overlay, {
       title: copy.title, who: copy.who, goal: DICE.success, dice: result.dice, total: result.total, bonus: result.bonus, bonusParts: resultBonusParts(result),
       label: fumble ? SPECIALS.fumble : LABELS[result.grade], tone: fumble ? "fumble" : result.grade,
-      prompt: "振り直す？",
+      prompt: "振り直す？", forecast: odds, targets, target: rerollTarget(result.dice, result.bonus, targets[0]),
+      teamwork: session.snapshot().teamwork,
       choices: targets.map(i => ({ face: roleFace(seatOf(actor), actor), owner: skillOwnerName(actor), name: cast[actor].ability,
-        text: (i + 1) + "個目（" + result.dice[i] + "）を振り直す", odds: rerollText(rerollOdds(result.dice, result.bonus, i), result.grade), test: "trpg-show-reroll-" + i })),
+        text: (i + 1) + "個目（" + result.dice[i] + "）を振り直す", odds: rerollText(odds, result.grade), test: "trpg-show-reroll-" + i })),
       keep: { text: "このまま続ける", test: "trpg-show-keep" },
       onPick: choice => {
         activeRollChoice = null;
@@ -1501,6 +1505,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     if (shown) pop.box.dataset.shown = "true"; else delete pop.box.dataset.shown;
     pop.box.dataset.grade = result.grade;
     const prize = checkStake(result.kind);
+    const change = rerollChange(result);
+    const direction = change ? String(Math.sign(result.dice[result.rerollIndex] - result.previousFace)) : "";
     const setback = prize?.tactic?.outcomes[result.grade];
     const near = nearMissOf(result);
     // 宣言した本人と行動を結果の窓にも残す。振り直しても同じ役を使う。
@@ -1511,6 +1517,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       el("div.trpg-dice-total", { role: "status", dataset: { test: "trpg-roll-total", grade: result.grade } }, [
         el("small.trpg-roll-equation", { text: result.dice[0] + " ＋ " + result.dice[1] + " ＋ 補正" + result.bonus + " ＝" }),
         el("strong", { text: "合計 " + result.total }), el("span.trpg-dice-grade", { text: LABELS[result.grade] }),
+        shown && change ? el("span.trpg-roll-change", { dataset: { change: direction },
+          text: (result.rerollIndex + 1) + "個目の振り直し　" + change }) : null,
         near ? el("em.trpg-dice-near", { dataset: { test: "trpg-roll-near" }, text: "あと" + near + "……！" }) : null,
       ].filter(Boolean)),
       rollGauge(result),
@@ -1544,7 +1552,11 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         target.classList.add("rethrown");
         const marked = el("div.trpg-rerolled-die");
         target.replaceWith(marked);
-        marked.append(target, el("span.trpg-reroll-stamp", [seatMark(session.rerollActor), "振り直し"]));
+        marked.append(target, el("span.trpg-reroll-stamp", {
+          dataset: { change: direction },
+          "aria-label": "振り直し前は" + result.previousFace + "、振り直し後は" + result.dice[rerolledDie],
+          text: change,
+        }));
       }
     }
     const oldFx = pop.box.querySelector(".trpg-roll-fx"); oldFx?.remove();
@@ -1563,7 +1575,10 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     const targets = session.rerollTargets();
     if (targets.length && !(shown && skillsInShow())) {
       images.load(SKILL_LOGO);
-      body.append(el("p.trpg-roll-trump", { text: skillLabel(session.rerollActor) + " · 連携札1枚" }));
+      const odds = rerollOdds(result.dice, result.bonus, targets[0]);
+      const target = rerollTarget(result.dice, result.bonus, targets[0]);
+      body.append(el("p.trpg-roll-trump", { text: skillLabel(session.rerollActor) + " · 連携札1枚" }),
+        el("p.trpg-roll-trump", { text: (target === DICE.sides ? "20で成功 " : target + "以上で成功 ") + odds.success + "%　ひと手間 " + odds.mixed + "%　思わぬ出来事 " + odds.trouble + "%" }));
       body.append(el("div.trpg-rerolls", targets.map(i => {
         const node = button("", "trpg-reroll-" + i, () => {
           if (settleGuard || !session.rerollTargets().includes(i)) return;
@@ -1584,7 +1599,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         node.append(
           seatMark(session.rerollActor),
           el("strong", { text: (i + 1) + "個目（" + result.dice[i] + "）を振り直す" }),
-          el("small", { text: rerollText(rerollOdds(result.dice, result.bonus, i), result.grade) }),
+          el("small", { text: rerollText(odds, result.grade) }),
         );
         return node;
       })));
@@ -1623,7 +1638,9 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       // 卓の掛け合い: 出目の出来事（クリティカル・ファンブル・ゾロ目・あと少し）は先に、ごほうびの一言は場面の描写のあとに。
       const tableLines = key => { const lines = tableTalk?.["trpg_talk_" + gm + "_" + key]; return lines?.every(line => cast[line.speaker]) ? lines : []; };
       const chatter = settled.special ? tableLines(settled.special === "critical" && !settled.inspired ? "critical_full" : settled.special)
-        : settled.near ? tableLines("near" + settled.near) : [];
+        : settled.near ? tableLines("near" + settled.near)
+        : settled.rerolled && settled.previousFace === settled.dice[settled.rerollIndex] ? tableLines("reroll_same")
+        : settled.rerolled ? tableLines("reroll_" + settled.grade) : [];
       const rewarded = settled.reward ? tableLines("reward_" + settled.reward.type) : [];
       talk(sequence(chatter, ...responses, setback?.dialogue || scenario.checks[settled.kind][settled.grade], rewarded), continuation);
       // 判定の結果のカットイン（TRF09）: 動いた役の姿と結果が、場面を横切ってから物語が続く。
@@ -1728,7 +1745,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
             check.approach ? el("em", { text: (sheets[check.sheet]?.name || "") + (check.actor && cast[check.actor] ? "（" + name(check.actor) + "）" : "") + " · " + pcText(approachesOf(scenario, check.kind).find(a => a.id === check.approach)?.label || "") + " · " + statLabel(check.stat) + "＋" + check.base }) : null,
             el("span", { text: check.dice.join(" ＋ ") + " ＋ 補正" + check.bonus + " ＝ " + check.total + " · " + LABELS[check.grade] }),
             el("small", { text: [check.helper ? skillOwnerName(check.helper) + "の助力" : "",
-              check.rerolled ? skillOwnerName(session.rerollActor) + "の振り直し" : "", check.hypothesisBonus ? "見立て＋" + check.hypothesisBonus : "",
+              check.rerolled ? skillOwnerName(session.rerollActor) + "の振り直し " + rerollChange(check) : "", check.hypothesisBonus ? "見立て＋" + check.hypothesisBonus : "",
               check.special ? SPECIALS[check.special] + (check.inspired ? "連携札＋1" : "") : "", check.near ? "あと" + check.near : "",
               check.reward ? "ごほうび：" + ({ question: "質問＋1", hint: "GMのヒント", finale: "会心のクライマックス" }[check.reward.type] || "") : ""].filter(Boolean).join(" · ") || "基本の判定" }),
           ]), i === 0 && result.search ? el("article.trpg-recap-check", { dataset: { grade: result.search.grade, test: "trpg-recap-search" } }, [

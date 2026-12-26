@@ -412,6 +412,8 @@ export class TrpgSession {
     this.state.used[this.rerollActor] = true;
     this.state.teamwork--;
     p.rerolled = true;
+    p.previousFace = p.dice[index];
+    p.rerollIndex = index;
     p.dice[index] = this.die();
     this.cheer(1, "ひらめきの振り直し");
     return this.checkResult();
