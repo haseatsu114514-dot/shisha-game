@@ -151,6 +151,7 @@ export function galleryAwardsPanel(entries = awardEntries(), {
         ]),
         el("div.gal-award-detail-body", [
           el("p.gal-award-cond", { text: condition }),
+          e.earned && e.reward?.purikuraStamps?.length ? el("p.gal-award-cond", { text: "第2章のプリクラで、受け取ったスタンプを「スタンプ」→「スペシャル」から使える。" }) : null,
           pending ? claimLine(e) : null,
           entryNote ? el("div.gal-gift-note", [
             el("b", ["合言葉は", el("em", `「${ENTRY_GIFT.phrase}」`)]),

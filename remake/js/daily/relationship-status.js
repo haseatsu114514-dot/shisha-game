@@ -71,6 +71,9 @@ function finaleHint(id) {
   if (id === "minto" && !(state.flags._minto_identity_revealed && state.flags._minto_name_known)) {
     return "LIMEの私的な約束で、仕事を離れた彼女と話そう。";
   }
+  if (id === "rio" && state.chapter === 1 && state.story?.rio === 4) {
+    return "配合は任意。ローズとライチはDr.fookahの1階で買える。話の続きは夜の2階で。";
+  }
   return "まだ聞いていない話を進めよう。個別の交流が揃うと、特別なイベントへ。";
 }
 
@@ -88,7 +91,7 @@ export function recentMemoryEcho(id) {
 function appointment(id) {
   const pending = state.pendingInvite;
   if (pending?.sender === id && (pending.day ?? state.day) === state.day)
-    return pending.afterClose ? "今夜、仕事のあとに会う約束をしている。" : pending.slot === 1 ? "今夜、会う約束をしている。" : "今日の昼に会う約束をしている。";
+    return pending.afterClose ? "仕事を選ばなくても、今夜の閉店後に自動で会いに行く。" : pending.slot === 1 ? "今夜、会う約束をしている。" : "今日の昼に会う約束をしている。";
   if (state.inbox?.some(i => !i.done && i.msg?.sender === id && i.msg.type === "invitation" && i.day === state.day))
     return "今日の誘いが届いている。LIMEで返事をしよう。";
   return "";
