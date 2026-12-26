@@ -11,7 +11,7 @@ import { assistEffect } from "../craft/retry-assist-level.js";
 import { drawFeel, drawLabel, drawResistance } from "../craft/draw-feel.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { markGenreTabs } from "./judges.js";
-import { MIX_LIMIT } from "./rules.js";
+import { MIX_LIMIT, ONE_PAN } from "./rules.js";
 import { versusRank } from "./rank.js";
 import { createOpponent } from "./opponent.js";
 import { createPartCall } from "./part-call.js";
@@ -92,6 +92,14 @@ function coachFor(cs, { first, retry, judges, free }) {
   const lessonCoach = {
     name: first ? "ココタン" : "はじめ",
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
+    // 配合中だけ、選んだ葉の特徴を案内する。満量・種類の上限では入れ替えの操作を優先。
+    get text() {
+      if (cs.mixInfo || outsideShelf || !ONE_PAN.includes(pickedFlavor)) return;
+      const amounts = Object.values(cs.mix).filter(Boolean);
+      if (amounts.length < MIX_LIMIT && amounts.reduce((sum, g) => sum + g, 0) < 12) {
+        return "OPは虹で提供すると高得点！\n虹は広く、金と緑は狭い";
+      }
+    },
     hint(id, step) {
       if (id === "mix" && step?.rule?.total > 0) {
         const left = step.rule.minimum - step.rule.total;

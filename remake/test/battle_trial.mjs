@@ -236,6 +236,20 @@ for (const routeVersion of [1, 3]) {
   const lost = completeMatch(start, RIVALS[0], false, plain);
   assert.equal(lost.xp, 60);
   assert.deepEqual(lost.flavors, start.flavors);
+  // ONE PANは初勝利から。追加前のセーブでも撃破順から補い、その後の配合と累計も復元する。
+  const opMix = { midsummer: 6, blue_guava: 4, final_free: 2 };
+  const oneWin = completeMatch(lost, RIVALS[0], true, plain);
+  for (const id of Object.keys(opMix)) {
+    assert(!lost.flavors.includes(id));
+    assert(oneWin.flavors.includes(id));
+  }
+  saveProgress({ ...oneWin, flavors: [...start.flavors, RIVALS[0].reward] });
+  assert.deepEqual(loadProgress(), oneWin);
+  const secondWin = completeMatch(loadProgress(), RIVALS[1], true, opMix);
+  saveProgress(secondWin);
+  assert.deepEqual(loadProgress(), secondWin);
+  assert.deepEqual(secondWin.gramsUsed, { lemon: 24, ...opMix });
+  assert.equal(new Set(secondWin.flavors).size, secondWin.flavors.length);
   assert.equal(level(lost.xp), 1);
   assert.deepEqual(stats(120), { sense: 60, guts: 20, technique: 20, insight: 20 });
   assert.equal(level(960), 9);

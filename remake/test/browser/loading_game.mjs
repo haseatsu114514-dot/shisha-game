@@ -93,7 +93,7 @@ await check("every-shop-package-decodes-at-the-registered-size", async page => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 512;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    const shapes = { "af-master": "box", afsahr: "box", dobaj: "angled-box", forcefect: "tin", fuwari: "pouch" };
+    const shapes = { "af-master": "box", afsahr: "box", dobaj: "angled-box", forcefect: "tin", fuwari: "pouch", onepan: "box" };
     return Promise.all(LOADING_FLAVORS.map(async item => {
       const prepared = await prepareFlavor([item]);
       showFlavor(gate, prepared);

@@ -18,10 +18,11 @@ export const FLAVOR_CARD_HEADER = "MIXED FLAVOR";
 // 一言・ハッシュタグはカードに載せない（2026-12-07 オーナー決定）。
 export const FLAVOR_CARD_NOTE = [];
 // カード表示専用のメーカー略号対応表（ショップ・作り画面の表記とは分離し、ここだけを単一の定義にする）。
-// 全6社（MAKER_SPECS）を網羅。
+// 全メーカー（MAKER_SPECS）を網羅。
 // 確定・既存準拠: アルファーヘブン(AH) / ナイトサイド(NS) / フォースフェクタ(FF) / アフサール(AS)
 // 暫定（1語メーカーのため RESULT.md に候補を記録・オーナー確定待ち）: ドバジ(DB) / フワリ(FW)
 export const FLAVOR_CARD_MAKER_ABBR = Object.freeze({
+  "ONE PAN": "OP",
   "アルファーヘブン": "AH",
   "ナイトサイド": "NS",
   "フォースフェクタ": "FF",
@@ -54,6 +55,7 @@ export function flavorCardGameDay(dayCount, chapterDayNum) {
 /** 銘柄名の先頭（メーカー名）を分ける。「アルファーヘブン ダーク アールグレイ」→ 銘柄「アルファーヘブン」＋名前「ダーク アールグレイ」。 */
 export function splitFlavorName(name) {
   const text = String(name || "").trim();
+  if (text.startsWith("ONE PAN ")) return { brand: "ONE PAN", name: text.slice(8).trim() };
   const at = text.indexOf(" ");
   return at > 0 ? { brand: text.slice(0, at), name: text.slice(at + 1).trim() } : { brand: "", name: text };
 }
