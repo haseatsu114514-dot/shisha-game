@@ -61,7 +61,7 @@ function poster(players, { cpu = false, select, side } = {}) {
 function venue(rival, change, sound) {
   const bench = judgeEntries(rival);
   const special = rival.seat === "balance";
-  const label = special ? "激辛！採点基準を見る" : "審査員を見る";
+  const label = special ? "レア！採点基準を見る" : "審査員を見る";
   const move = delta => el("button.vd-arrow", { type: "button", class: delta < 0 ? "prev" : "next",
     "aria-label": delta < 0 ? "前のお店" : "次のお店", text: delta < 0 ? "◀" : "▶", onclick: () => change(delta) });
   return el("div.vd-venue", [

@@ -112,7 +112,7 @@ function guardRepeatTap(event) {
   setTimeout(() => guard.abort(), 1000);
 }
 
-// duel-panel.js の balanceScore。配合点と、どの配合でも加算される点を分ける。
+// duel-panel.js の計算順に、配合点、加点、合計への減点を示す。
 function balanceHint(guest) {
   const split = (mix, points) => el("div", [mix, el("strong", points + "点")]);
   return el("section.sv-balance-hint", [
@@ -125,6 +125,13 @@ function balanceHint(guest) {
       el("div", [
         "フルーティの割合で", el("b", "最大20点"), "（2系統は半分）", el("br"),
         "吸い感「" + guest.feel + "」で", el("b", "10点"), " ＋ 技術点の", el("b", "1割"),
+      ]),
+    ]),
+    el("div.sv-balance-extra.sv-balance-penalty", [
+      el("span", "減点"),
+      el("div", [
+        "フルーティ以外は", el("b", "1gにつき−" + guest.penaltyPerGram + "%"), el("br"),
+        "吸い感が「" + guest.feel + "」以外なら", el("b", "さらに半減"),
       ]),
     ]),
   ]);

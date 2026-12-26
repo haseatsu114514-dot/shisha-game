@@ -311,7 +311,6 @@
 
 .sv-balance-hint {
   margin: 8px 8px 0;
-  padding-bottom: 5px;
   text-align: center;
   background: var(--ink);
   font-size: clamp(12px, 3.55vw, 15px);
@@ -332,6 +331,7 @@
   gap: 2px;
 }
 .sv-balance-hint span { align-self: center; font-weight: 900; }
+.sv-balance-penalty { background: #831940; margin-top: 4px; padding-block: 3px; }
 .sv-balance-splits {
   grid-template-columns: 3em repeat(3, 1fr);
   margin-bottom: 4px;
@@ -342,13 +342,15 @@
 .sv-balance-splits strong { display: block; font: 900 1.4em/1.2 var(--font); }
 
 /* 特別席の説明を開いても好みの5行と「作業に戻る」を一緒に見せる。 */
-@media (max-height: 730px) {
+@media (max-height: 780px) {
   .sv-judges-sheet:has(.sv-balance-hint) {
-    --face: clamp(32px, 25dvh - 97px, 80px);
-    --row: clamp(32px, 14dvh - 41px, 57px);
+    --face: clamp(32px, 25dvh - 104px, 80px);
+    --row: clamp(32px, 14dvh - 48px, 57px);
   }
   .sv-judges-sheet:has(.sv-balance-hint) header { padding-block: 0; }
-  .sv-balance-hint { margin-top: 0; padding-bottom: 2px; }
+  .sv-balance-hint { margin-top: 0; }
+  .sv-balance-extra { letter-spacing: -.035em; }
+  .sv-balance-penalty { margin-top: 2px; padding-block: 1px; }
   .sv-balance-hint + table { padding-block: 3px; }
   .sv-balance-hint + table thead th { padding-block: 1px 3px; }
   .sv-balance-hint ~ footer { padding-bottom: 6px; }
