@@ -14,6 +14,7 @@ import { showDuelResult } from "./duel-result.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
+const readyCaption = `同じ${Object.keys(FLAVORS).length}種の葉と機材3組で一台勝負。`;
 const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
 const stages = { water: "水入れ", mix: "配合中", pack: "詰めている", holes: "穴あけ", heat: "炭焼き", timer: "時間選び", steam: "蒸らし中", pull: "吸い出し" };
 const errors = {
@@ -356,7 +357,7 @@ function roomPanel(ui, room, action, entry) {
       if (room.error === "network") status = "再接続中…";
       const text = ended ? errors[room.error] : status;
       if (phase.textContent !== text) phase.textContent = text;
-      const caption = ended ? "" : manual ? error : action === "ready" ? "同じ10種の葉と機材3組で一台勝負。"
+      const caption = ended ? "" : manual ? error : action === "ready" ? readyCaption
         : action === "submit" ? "二人が提供したら開票！" : "次の勝負ではお店と審査員が替わります。";
       message.toggleAttribute("data-warning", !!manual && !ended);
       if (message.textContent !== caption) message.textContent = caption;

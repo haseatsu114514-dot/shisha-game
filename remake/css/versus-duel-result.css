@@ -194,6 +194,8 @@
 .sv-dr-compare :is(th,td) { padding: .28em .15em; line-height: 1.2; overflow-wrap: anywhere; }
 .sv-dr-compare th { width: 38%; color: #54218d; background: #ebe0ff; font-weight: 900; }
 .sv-dr-compare td { font-weight: 900; }
+/* 箱と最長8文字の名前を横に並べても、1銘柄を1行で読める幅にする。 */
+.sv-dr-compare table:has(.sv-dr-blend:not([hidden],.short)) th { width: 43%; }
 .sv-dr-compare table:has(.sv-dr-work:not([hidden])) th { width: 29%; }
 .sv-dr-compare tr:nth-child(even) td { background: #f6efff; }
 .sv-dr-compare .sv-dr-scores { position: sticky; top: 0; z-index: 1; height: clamp(30px,2.8em,10cqh); }
@@ -227,12 +229,20 @@
 }
 /* 配合数が少なければ、数字の横に選んだ商品の箱を大きく置く。 */
 .sv-dr-blend tr:first-child { height: clamp(25px,2.4em,9cqh); }
-/* 2台で最大10銘柄。比較欄が低いときだけ数字と分量の棒を寄せ、最後の1行のための送りを減らす。 */
-@container comparison (height < 28em) {
+/* 2台で最大12銘柄。商品名と配合量の大きさは保ち、上下の余白と分量の棒を寄せる。 */
+@container comparison (height < 32em) {
   .sv-dr-compare .sv-dr-blend:has(tr:nth-child(9)) {
     & :is(th,td) { padding-block: .1em; }
     & td i { margin-top: .14em; }
     & .shop-product-art { font-size: .9em; }
+  }
+}
+@container comparison (height < 25em) {
+  .sv-dr-compare:has(.sv-dr-blend:not([hidden]) tr:nth-child(12)) {
+    & .sv-dr-scores, & .sv-dr-blend tr:first-child { height: 2em; }
+    & :is(th,td) { padding-block: 0; }
+    & td i { margin-top: .08em; }
+    & .shop-product-art { font-size: .82em; }
   }
 }
 @container comparison (height > 24em) {
