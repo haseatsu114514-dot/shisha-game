@@ -2303,6 +2303,17 @@ html, body { overscroll-behavior: none; }
   z-index: -1;
   background: var(--paper);
 }
+#versus .sv-review[data-notice] {
+  background: var(--night);
+}
+.sv-review[data-notice]::after {
+  content: attr(data-notice);
+  position: absolute;
+  inset: 0 0 1.45em;
+  display: grid;
+  place-items: center;
+  color: var(--yellow);
+}
 
 /* 審査員データ。本編の審査員紹介と同じ青緑・真鍮・印で、審査員を横に並べて味ごとに見比べる。どの画面でもスクロールなしで収める。 */
 .sv-judges-sheet {

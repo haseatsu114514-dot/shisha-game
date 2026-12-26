@@ -677,21 +677,41 @@ function result(rival, match, prev, saved, game, still) {
   ]);
   // 通常はここから任意で開く。短い会話で先に見た一枚も、同じ絵を使って見返せる。
   if (still) {
-    function addReview() {
-      const review = action("スチル", async () => {
-        reviewing(true);
-        screen.inert = true;
-        await showVictory(rival, still);
-        screen.inert = false;
-        review.focus({ preventScroll: true });
+    const source = still.src;
+    let attempt = 0, pending;
+    const review = action("スチル", async () => {
+      if (!still.naturalWidth) {
+        still.src = source + "?retry=" + ++attempt;
+        updateReview();
         reviewing(false);
-      }, "sv-review");
-      review.setAttribute("aria-label", rival.name + "のスチルを見る");
-      review.style.setProperty("--picture", 'url("' + still.src + '")');
-      screen.querySelector(".sv-winner").append(review);
+        return;
+      }
+      reviewing(true);
+      screen.inert = true;
+      await showVictory(rival, still);
+      screen.inert = false;
+      review.focus({ preventScroll: true });
+      reviewing(false);
+    }, "sv-review");
+    function updateReview(timedOut = false) {
+      clearTimeout(pending);
+      const ready = still.naturalWidth > 0;
+      review.disabled = !ready && !still.complete && !timedOut;
+      const label = ready ? "見る" : review.disabled ? "読込中" : "再読込";
+      review.setAttribute("aria-label", rival.name + "のスチルを" + label);
+      if (ready) {
+        delete review.dataset.notice;
+        review.style.setProperty("--picture", 'url("' + still.src + '")');
+      } else {
+        review.dataset.notice = label;
+        // 遅いだけなら元の写真も引き続き待つ。押すまでは通信を増やさない。
+        if (review.disabled) pending = setTimeout(() => updateReview(true), 4000);
+      }
     }
-    if (still.naturalWidth) addReview();
-    else still.addEventListener("load", addReview, { once: true });
+    // 開票・会話中に失敗した場合も、同じ写真の位置から読み直せる。
+    still.onload = still.onerror = () => updateReview();
+    updateReview();
+    screen.querySelector(".sv-winner").append(review);
   }
   show(screen);
   const next = screen.querySelector(".sv-go");
@@ -700,23 +720,28 @@ function result(rival, match, prev, saved, game, still) {
     next.append(bar);
     reviewing(false);
     document.addEventListener("visibilitychange", visibility);
+    // 撃破の表示後、おまけに進むまでの間に予告の依存も読んでおく。
+    pendingTrailer = loadTrailer();
   }
+}
+
+// 同じURLの import 失敗を記憶するブラウザでも、次に押した時は再取得する。
+let trailerAttempts = 0, pendingTrailer, readyTrailer;
+async function loadTrailer() {
+  if (readyTrailer) return readyTrailer;
+  try {
+    const request = trailerAttempts ? import("./trailer.js?retry=" + trailerAttempts) : import("./trailer.js");
+    readyTrailer = (await request).trailer;
+    return readyTrailer;
+  } catch { return null; }
 }
 
 async function finish(withTrailer) {
   music("clear");
   try {
-    show(el("div.sv-wait", { role: "status", text: "勝利の一台をカードに印刷中…" }));
+    const wait = el("div.sv-wait", { role: "status", text: "勝利の一台をカードに印刷中…" });
+    show(wait);
     const { showCard } = await import("./card.js");
-    const { trailer } = await import("./trailer.js");
-    function playTrailer() {
-      const reel = trailer(() => {
-        show(sheet);
-        sheet.querySelector(".sv-replay-promo").focus({ preventScroll: true });
-      }, sound, sheet.querySelector("canvas"), progress.elapsedMs != null);
-      show(reel);
-      reel.querySelector(".sv-film-next").focus({ preventScroll: true });
-    }
     const sheet = await showCard(progress, async allowUnsaved => {
       const next = freshProgress(progress.clears);
       if (allowUnsaved) timer.playWithoutSaving();
@@ -728,9 +753,36 @@ async function finish(withTrailer) {
       progress = next;
       choose();
     }, sound, returnToTitle, playTrailer);
-    // 博士に勝った直後だけ自動で予告へ。タイトルからの再訪はすぐに記念カードを開く。
-    if (withTrailer) playTrailer();
-    else show(sheet);
+    const replay = sheet.querySelector(".sv-replay-promo");
+    const original = [...replay.childNodes];
+    function backToCard() {
+      show(sheet);
+      replay.focus({ preventScroll: true });
+    }
+    async function playTrailer(request = loadTrailer()) {
+      sheet.inert = true;
+      replay.replaceChildren("おまけ", el("small", "読込中…"));
+      // 遅れて届いた予告は次のタップで使う。カードを見ている途中で切り替えない。
+      let timeout;
+      const trailer = await Promise.race([request, new Promise(resolve => {
+        timeout = setTimeout(resolve, trailerAttempts ? 12000 : 4000);
+      })]);
+      clearTimeout(timeout);
+      sheet.inert = false;
+      if (!trailer) {
+        trailerAttempts++;
+        replay.replaceChildren("おまけ", el("small", "再読込"));
+        return backToCard();
+      }
+      replay.replaceChildren(...original);
+      const reel = trailer(backToCard, sound, sheet.querySelector("canvas"), progress.elapsedMs != null);
+      show(reel);
+      reel.querySelector(".sv-film-next").focus({ preventScroll: true });
+    }
+    if (withTrailer) {
+      wait.textContent = "おまけを準備中…";
+      await playTrailer(pendingTrailer);
+    } else show(sheet);
   } catch (error) { failed(error); }
 }
 
