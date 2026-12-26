@@ -21,6 +21,9 @@ import { Session } from "./session.js";
 import { Board, DRIVE_MS, SWING_MS, FLIGHT_MS } from "./board.js";
 import { CAST, playScreen, icon, puck, portrait, setPose } from "./ui.js";
 
+// 針が一往復する時間（ms）。青を宣言した投げは速くして、同じ大きさのブルより少し当てにくくする。
+// 的の大きさは公式の寸法なので変えない。
+const SWEEP_MS = 3600, CALLED_SWEEP_MS = 3000;
 const aiming = (phase) => ["x", "y", "power"].includes(phase);
 const moving = (phase) => phase === "x" || phase === "y";
 const phases = { ready: "choice", x: "horizontal", y: "vertical", cpu: "opponent-ready" };
@@ -237,7 +240,7 @@ export class Play {
     if (moving(this.phase)) {
       // Let the camera finish moving in before the first sweep starts.
       const lead = this.phase === "x" ? AXE_FEEL.tempo.guard : 0;
-      this.aim[this.phase] = axisAt(gaugeAt((this.elapsed - lead) * this.session.steady, 3600));
+      this.aim[this.phase] = axisAt(gaugeAt((this.elapsed - lead) * this.session.steady, this.called ? CALLED_SWEEP_MS : SWEEP_MS));
     }
   }
   setPhase(phase) {
@@ -600,7 +603,7 @@ export class Play {
       if (phase === "result") {
         const tip = this.pending.dropReason === "short" ? "もっと勢いよく上へスワイプしよう"
           : this.called ? "宣言した青だけが得点だよ"
-          : this.pending.score === 0 ? "次は線を真ん中で止めてみよう"
+          : this.pending.score === 0 ? "次は黄色い三角に合わせてみよう"
           : "刃が触れた一番高いところだよ";
         line = { text: "今回は" + this.pending.score + "点！\n" + tip };
       } else line = { text: this.lines[key] };

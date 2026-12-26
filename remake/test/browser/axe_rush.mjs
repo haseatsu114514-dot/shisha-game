@@ -437,6 +437,7 @@ await suite('axe-rush', async check => {
     await throwAt(900, 900);
     await checkOpponentTurn(page, 'maki');
     // 同じキルショットでも、外側の7点では静かに、中心の8点だけ二人が反応する。
+    // 青を宣言した投げは針が1.2倍速い（一往復3.6秒→3.0秒）ので、止める時刻も早い。
     await act('call');
     await page.locator('[data-kill="upper-left"]').tap();
     const cue = field.locator('.board .declaration[data-kill-id="upper-left"]');
@@ -445,7 +446,7 @@ await suite('axe-rush', async check => {
     await page.clock.runFor(1200);
     assert.equal(await cue.count(), 0);
     assert.equal(await field.getAttribute('data-called'), 'upper-left');
-    await throwAt(486, 400);
+    await throwAt(405, 333);
     assert.equal(await field.getAttribute('data-outcome'), 'killshot');
     assert.equal(Number(await field.locator('.total strong').textContent()), 13);
     await assertReaction(field, 'maki', 'player', 7);
@@ -453,7 +454,7 @@ await suite('axe-rush', async check => {
     assert.equal(await field.getAttribute('data-phase'), 'choice');
     await act('call');
     await page.locator('[data-kill="lower-right"]').tap();
-    await throwAt(1337, 1400);
+    await throwAt(1114, 1167);
     assert.equal(await field.getAttribute('data-outcome'), 'killshot');
     assert.equal(Number(await field.locator('.total strong').textContent()), 21);
     await assertReaction(field, 'maki', 'player', 8);
@@ -499,11 +500,11 @@ await suite('axe-rush', async check => {
 
   await check('killshot-combo-and-confirm', async page => {
     const { act, press, throwAt } = await timedGame(page);
-    // 本物の針を止め、左上の青 → ブル → 右下の青と投げる。
+    // 本物の針を止め、左上の青 → ブル → 右下の青と投げる。青は針が1.2倍速い。
     for (const [target, x, y, label] of [
-      ['upper-left', 463, 400, 'KILL SHOT +8'],
+      ['upper-left', 386, 333, 'KILL SHOT +8'],
       [null, 900, 900, 'BULL +6 2 COMBO'],
-      ['lower-right', 1337, 1400, 'KILL SHOT +8 3 COMBO'],
+      ['lower-right', 1114, 1167, 'KILL SHOT +8 3 COMBO'],
     ]) {
       if (target) {
         await act('call');
