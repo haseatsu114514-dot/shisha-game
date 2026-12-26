@@ -24,7 +24,7 @@ export function equipmentPreview(cs, { candidate = false, create = el, showArt =
     ["適温の合わせやすさ", `適温幅 ×${width.toFixed(2)}（道具一式の補正）`],
     ["熱の安定", `仕上がり補正 +${hms?.stabilityBonus || 0}`],
     ["炭3個の加熱", `×${heat.power.toFixed(2)}。大きいほど熱が強く入る`],
-    ["上げ吸い", `炭の反応 ×${heat.pullResponse.toFixed(2)}`],
+    ["上げ吸い", `炭の反応 ×${heat.pullResponse.toFixed(2)}。大きいほど一口で温度が上がる`],
     ["一式の熱の入り方", `蒸らし ×${warmup.toFixed(2)} ／ 一口 ×${response.toFixed(2)}`],
     ["アルミの工程", foil ? "あり：アルミを張って、穴を開ける" : "なし：穴あけを飛ばして、通気を選ぶ"],
   ];

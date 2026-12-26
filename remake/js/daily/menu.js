@@ -1068,7 +1068,7 @@ function equipmentContents(openGear, seen) {
   const slot = (type, item) => el(`button.dm-btn.dm-equip-slot${type === "charcoal" ? ".dm-equip-coal" : ""}`, {
     type: "button", dataset: { test: `menu-slot-${type}` }, onclick: () => openGear(type),
   }, [
-    el("small.dm-equip-kind", { text: EQUIPMENT_SLOTS[type] || "炭" }),
+    el("small.dm-equip-kind", { text: type === "hms" ? "ヒーマネ（熱管理器）" : EQUIPMENT_SLOTS[type] || "炭" }),
     item ? equipmentProductArt(item.id, 48) : null,
     item && type !== "charcoal" ? el("b.dm-equip-model", [
       item.name.slice(0, -3), el("span.dm-model-end", { text: item.name.slice(-3) }),
@@ -1095,7 +1095,7 @@ function equipmentContents(openGear, seen) {
     ]);
   return [
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
-    pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}` }) : null,
+    pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}　${pair.hint}` }) : null,
     slot("charcoal", charcoal),
     rig ? el("button.dm-btn.dm-equip-slot.dm-equip-rig", {
       type: "button", disabled: !hasRig, dataset: { test: "menu-slot-rig" }, onclick: () => openGear("rig"),

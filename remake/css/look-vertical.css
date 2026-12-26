@@ -2582,6 +2582,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
     width: 1.45em; height: 1.45em; margin-inline: -.3em; z-index: 1;
   }
   & .s-dm-equip-match {
+    padding-inline: 1.1em; text-wrap: balance;
     color: var(--plum); background: var(--highlight); clip-path: var(--menu-cut);
     display: flex; align-items: center; flex-direction: row; justify-content: center; gap: .5em;
   }
