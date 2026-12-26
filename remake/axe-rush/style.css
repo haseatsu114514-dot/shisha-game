@@ -1,4 +1,5 @@
 @import url("title.css");
+@import url("review.css");
 
 #stage:has(.axe-rush) {
   overflow: clip;
@@ -360,6 +361,11 @@
   .menu .primary :is(svg, small) {
     color: var(--ink);
   }
+  .training {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    .lesson + .lesson { color: var(--ice); border-left: 1px solid #ffdaa34d; }
+  }
   .lesson {
     display: flex;
     justify-content: center;
@@ -661,6 +667,11 @@
     background: transparent;
   }
   .hud .slots .now { color: var(--gold); }
+  [data-free-practice="true"] .hud .slots {
+    justify-content: center;
+    font-size: max(12px, calc(1.44 * var(--ax)));
+    color: var(--ice);
+  }
   .slots {
     display: flex;
     gap: calc(0.22 * var(--ax));
@@ -1122,8 +1133,8 @@
     letter-spacing: .1em;
   }
   [data-pulling="true"] .swipe-cue {
-    &[data-state="weak"] { color: #ff9866; }
-    &[data-state="ready"] { color: var(--ice); }
+    &[data-state="weak"] { color: #ffab76; }
+    &[data-state="ready"] { color: #a8fff9; }
     &::after {
       content: "";
       display: block;
@@ -1188,8 +1199,10 @@
       }
       .puck { bottom: calc(var(--puck-rest) - var(--ax)); }
       &[data-armed="true"] .puck {
-        border-color: #fff4cf;
-        box-shadow: 0 0 calc(2.4 * var(--ax)) #ffb64dcc, inset 0 0 0 calc(.22 * var(--ax)) #3a0f07;
+        background: radial-gradient(circle at 50% 32%, #128fa1, #064a61 65%, #043949);
+        border-color: #d9ffff;
+        box-shadow: 0 0 0 calc(.38 * var(--ax)) #22dded, 0 0 calc(2.2 * var(--ax)) #1ffbffdc, inset 0 0 0 calc(.24 * var(--ax)) #053848;
+        svg { color: #fff; filter: drop-shadow(0 .06em #03384b); }
       }
     }
     .advice {
@@ -1486,6 +1499,18 @@
       header { margin-bottom: 18cqh; }
       .goal { margin-block: .2em; padding-block: .08em; }
       .rank-next { margin-block: .12em; }
+    }
+    @container game (min-aspect-ratio: 39/78) {
+      &:has(.halves, .scorecard) {
+        header { margin-bottom: 10cqh; }
+        .results p { margin-block: .12em; }
+        .body > h3 { margin-block: .4em; }
+      }
+      &:has(.scorecard) {
+        header { margin-bottom: 6cqh; }
+        .rank { line-height: 1; }
+        .scorecard { margin-block: .2em; }
+      }
     }
   }
   .rank {
