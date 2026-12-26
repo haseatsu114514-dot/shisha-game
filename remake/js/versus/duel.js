@@ -157,10 +157,14 @@ function setup(ui, config) {
       onkeydown: e => {
         if (e.key === "Enter" && !e.isComposing && code.value.trim()) start("join");
       } });
-    const clear = button("vd-clear", "消す", () => {
-      code.value = "";
-      sound("cursor");
+    function resetCode() {
+      code.value = config.code = "";
+      ui.consumeInvite();
       codeChanged();
+    }
+    const clear = button("vd-clear", "消す", () => {
+      sound("cursor");
+      resetCode();
       focusOn(code);
     });
     clear.setAttribute("aria-label", "合言葉を消す");
@@ -313,6 +317,8 @@ function setup(ui, config) {
         resolve(result);
       } catch (e) {
         screen.inert = false;
+        // 通信失敗や満席なら再試行できる。別の部屋の復帰失敗で入力中の招待は消さない。
+        if (e.message === "expired" && (action === "join" || seat?.code === config.code)) resetCode();
         warn(errors[e.message] ?? errors.network);
         if (!savedRoom()) room.querySelector(".vd-resume")?.remove();
       }
@@ -411,7 +417,14 @@ export async function playFree(ui) {
     const start = await setup(ui, config);
     if (!start) return;
     if (start === true) await cpuBattle(ui, config);
-    else await friendBattle(ui, start);
+    else {
+      // 退室すると部屋ごと閉じる。タイトルへ戻っても使い終えた招待を再入力しない。
+      if (start.state.code === config.code) {
+        config.code = "";
+        ui.consumeInvite();
+      }
+      await friendBattle(ui, start);
+    }
   }
 }
 
