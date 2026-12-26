@@ -297,10 +297,21 @@
     max-height: 148px;
   }
   .vtc[data-step="mix"] .vtc-scale {
-    bottom: calc(43px + 1.8 * var(--u));
+    bottom: calc(44px + 2.55 * var(--u));
     width: min(calc(var(--mix-left) - 7px), calc(var(--top-work) - 63px));
   }
-  .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 11px), calc((var(--top-work) - 64px) / 290px)); }
+  .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: min(calc(var(--u) / 11px), calc((var(--top-work) - 91px) / 305px)); }
+  /* 小さいはかりでは液晶だけを拡げ、数字を中央に固定する。 */
+  .vtc[data-step="mix"] .vtc-scale-digits {
+    top: 89%;
+    left: 47%;
+    translate: -50% -50%;
+    width: max-content;
+    height: auto;
+    padding: 1px .24em;
+    white-space: nowrap;
+    background: #101d18;
+  }
   .vtc[data-step="mix"] .vtc-mix-selected .vtc-vs-flavor { letter-spacing: -.05em; }
   .vtc[data-step="mix"] .vtc-say { padding-block: .13em; line-height: 1.26; }
 }
