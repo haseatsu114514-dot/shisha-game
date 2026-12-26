@@ -4,7 +4,7 @@
   --two: #ffdb5d;
   --base: #211133;
   --space: clamp(3px,1.1cqh,12px);
-  padding: env(safe-area-inset-top) 3cqw max(env(safe-area-inset-bottom),var(--space));
+  padding: calc(var(--sv-safe-t) + var(--score-h, 0px)) 3cqw max(var(--sv-safe-b),var(--space));
   gap: var(--space);
   display: grid;
   grid-template: minmax(0,1fr) minmax(132px,33cqh) max(var(--tap),6cqh) max(var(--tap),7cqh) / 100%;
@@ -373,3 +373,14 @@
   @keyframes sv-dr-seal { from { translate: var(--from, 100%) 0; opacity: 0; } }
   @keyframes sv-dr-hit { from { scale: 1.7; opacity: 0; } 70% { scale: .94; } }
 }
+
+#versus .sv-duel-result:has(> .vd-score) {
+  position: relative;
+  --score-h: clamp(32px,5.1cqh,48px);
+}
+.sv-duel-result > .vd-score {
+  position: absolute;
+  inset: var(--sv-safe-t) 0 auto;
+  height: var(--score-h);
+}
+#versus .sv-duel-result:has(.vd-score) footer .sv-go { font-size: max(16px, 4.8cqw); }

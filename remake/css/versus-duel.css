@@ -254,7 +254,7 @@
   .vd-style i span:first-child { display: none; }
   .vd-style > span { letter-spacing: -.04em; }
 }
-@container versus (height < 548px) {
+@container versus (height < 631px) {
   .vd-select .vd-body { gap: 5px; padding-block: 4px; }
   .vd-select .vd-cast { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px; padding: 2px; }
   .vd-select .vd-choice b { display: none; }
@@ -828,3 +828,70 @@
   .vtc .vd-maker svg { display: none; }
   .vtc .vd-maker > b { padding-inline: .35em .48em; }
 }
+
+/* 一戦と二本先取。合言葉で参加する側には部屋の設定を表示する。 */
+#versus .vd-series button {
+  flex: 1;
+  min-height: var(--tap);
+  font-weight: 900;
+  background: #43226a;
+  box-shadow: inset 2px 2px #8963b0, inset -2px -2px #30164c;
+}
+#versus .vd-series [aria-pressed="true"] {
+  color: var(--night);
+  background: #ffe284;
+  box-shadow: var(--sv-gilt);
+}
+.vd-series [aria-pressed="true"]::before {
+  content: "";
+  display: inline-block;
+  width: .6em;
+  height: .8em;
+  margin-right: .32em;
+  background: currentColor;
+  clip-path: var(--sv-arrow);
+}
+.vd-select .vd-pair { flex-basis: max(118px, 18cqh); }
+@container versus (height < 630px) {
+  .vd-select .vd-body { gap: 4px; padding-block: 4px; }
+  .vd-select .vd-cast { grid-auto-rows: var(--tap); }
+  .vd-select .vd-venue { height: var(--tap); }
+  .vd-select .vd-pair { flex-basis: 102px; }
+}
+@media (width <= 340px) {
+  :root[data-vs-size="x"] .vd-select .vd-body { gap: 5px; padding-block: 4px; }
+  :root[data-vs-size="x"] .vd-select .vd-cast { grid-auto-rows: var(--tap); }
+  :root[data-vs-size="x"] .vd-select .vd-venue { height: var(--tap); }
+}
+@media (height <= 650px) {
+  :root[data-vs-size="normal"] .vd-select .vd-pair { flex-basis: 113px; }
+  :root[data-vs-size="normal"] .vd-select .vd-body { gap: 4px; padding-block: 4px; }
+  :root[data-vs-size="normal"] .vd-select .vd-cast { grid-auto-rows: var(--tap); }
+  :root[data-vs-size="normal"] .vd-select .vd-venue { height: var(--tap); }
+}
+/* 投票の大きな数字と混同しないよう、二本先取の印は固定の帯に左右の席順で置く。 */
+.vd-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  background: #211134;
+  color: #fff6de;
+  font: 900 max(14px, 3.9cqw)/1.1 var(--font);
+  white-space: nowrap;
+}
+.vd-score > b { color: #ffe889; }
+.vd-score > span { display: flex; gap: .32em; align-items: center; color: #ff89b7; }
+.vd-score > span:last-child { flex-direction: row-reverse; color: #ffdf70; }
+.vd-score span b { font-style: italic; }
+.vd-score strong { color: white; }
+.vd-score i {
+  width: .62em;
+  height: .62em;
+  background: #534168;
+  rotate: 45deg;
+  border: 1px solid #ab90bf;
+}
+.vd-score .lit { background: currentColor; border-color: currentColor; box-shadow: inset 2px 2px #ffffff87; }
+.vd-score.decided { box-shadow: inset 0 -2px #ffbf42; }
+.vd-splash .vd-score { width: 100%; height: 24%; min-height: 48px; font-size: 5.15cqw; border-block: 2px solid #c799ff; }
+.vd-lobby .vd-score { width: 100%; height: 78%; }

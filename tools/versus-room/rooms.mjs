@@ -2,6 +2,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { RIVALS } from "../../remake/js/versus/rules.js";
 import { compareEntries, isDuelEntry } from "../../remake/js/versus/duel-rules.js";
+import { nextSeries, scoreSeries, startingSeries } from "../../remake/js/versus/duel-series.js";
 
 const CHARACTERS = ["hajime", ...RIVALS.map(r => r.id), "dr_charcoal"];
 const STEPS = ["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull"];
@@ -52,6 +53,7 @@ function snapshot(room, side, now) {
   const phase = result ? "result" : start === null ? "lobby" : countdownMs ? "countdown" : "playing";
   return {
     code, side, token: players[side].token, round, shop: rival.id, phase, countdownMs,
+    ...(room.series && { series: room.series }),
     players: players.map(p => p && ({
       name: p.name, character: p.character, ready: p.ready, step: p.step,
       submitted: !!p.entry, rematch: p.rematch, online: now - p.last < ONLINE,
@@ -71,6 +73,8 @@ export function createRooms() {
     if (action === "create") {
       const rival = RIVALS.find(r => r.id === data.shop);
       check(rival);
+      const { bestOf = 1 } = data;
+      check(bestOf === 1 || bestOf === 3);
       sweep(now);
       check(rooms.size < 128, 503, "busy");
       let code;
@@ -78,6 +82,7 @@ export function createRooms() {
         code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
       } while (rooms.has(code));
       const room = { code, round: 0, players: [seat(data, now), null] };
+      if (bestOf === 3) room.series = startingSeries(rival.id);
       reset(room, rival, now);
       rooms.set(code, room);
       return snapshot(room, 0, now);
@@ -125,6 +130,7 @@ export function createRooms() {
         check(isDuelEntry(data.entry));
         if (players[1 - side].entry) {
           room.result = compareEntries(room.rival, players[0].entry ?? data.entry, players[1].entry ?? data.entry, players);
+          if (room.series) room.series = scoreSeries(room.series, room.result.winner);
           room.deadline = now + 10 * MINUTE;
         }
         self.entry = data.entry;
@@ -134,8 +140,13 @@ export function createRooms() {
     self.last = now;
     const together = players.every(p => p && now - p.last < ONLINE);
     if (together && room.result && players.every(p => p.rematch)) {
-      const others = RIVALS.filter(r => r !== room.rival);
-      reset(room, others[randomInt(others.length)], now);
+      if (room.series) {
+        room.series = nextSeries(room.series, randomInt);
+        reset(room, RIVALS.find(r => r.id === room.series.shops.at(-1)), now);
+      } else {
+        const others = RIVALS.filter(r => r !== room.rival);
+        reset(room, others[randomInt(others.length)], now);
+      }
     }
     if (together && room.start === null && players.every(p => p.ready)) {
       room.start = now + COUNTDOWN;

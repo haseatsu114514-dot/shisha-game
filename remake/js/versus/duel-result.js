@@ -3,6 +3,7 @@ import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
+import { seriesWinner } from "./duel-series.js";
 import { flavorEdge } from "./duel-rules.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
@@ -141,7 +142,19 @@ function reaction(character, won, side) {
   return art;
 }
 
-export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend }) {
+// 各店の得票とマッチの勝ち数を別に置く。開票が終わるまでは前の店までの印だけ。
+export function matchScore(series, pending = null) {
+  const wins = series.wins.map((n, i) => n - Number(pending === i));
+  const champion = pending === null ? seriesWinner(series) : null;
+  const label = champion !== null ? seat(champion) + " 総合勝利" : series.shops.length === 3 ? "最終戦" : "第" + series.shops.length + "戦";
+  const plate = i => el("span", { dataset: { seat: i } }, [
+    el("b", seat(i)), el("strong", wins[i] + "勝"),
+    ...[0, 1].map(n => el("i", { "aria-hidden": "true", class: n < wins[i] && "lit" })),
+  ]);
+  return el("div.vd-score", { class: champion !== null && "decided", role: "status" }, [plate(0), el("b", label), plate(1)]);
+}
+
+export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series }) {
   const { votes, winner } = result;
   const totals = [0, 0];
   const counts = players.map(() => el("strong", "0"));
@@ -213,8 +226,9 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     track();
   }
   const footer = el("footer", { hidden: true });
+  const strip = series && matchScore(series, winner);
   const screen = el("section.sv-duel-result", [
-    el("header", [...faces, title]), list, details, skip, views, footer,
+    strip, el("header", [...faces, title]), list, details, skip, views, footer,
   ]);
   show(screen);
   skip.focus({ preventScroll: true });
@@ -244,7 +258,10 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     clearTimeout(timer);
     if (fast) screen.classList.add("is-fast");
     while (count < votes.length) reveal();
-    if (winner !== null) faces[winner].classList.add("is-winner");
+    if (winner !== null) {
+      faces[winner].classList.add("is-winner");
+      if (strip) strip.replaceWith(matchScore(series));
+    }
     if (ready) ready.then(ok => {
       if (ok && screen.isConnected) portraits.forEach((img, i) => faces[i].querySelector(".vd-fighter").replaceWith(img));
     });
@@ -268,7 +285,9 @@ export async function showDuelResult({ players, entries, result, rival, side, so
       observer?.disconnect();
       resolve(action);
     } });
-    footer.append(exit(friend ? "退室" : "選び直す", "sv-back", "back"), exit("再戦", "sv-go", "rematch"));
+    const next = !series ? "再戦" : seriesWinner(series) !== null ? "もう一度戦う"
+      : series.draw ? "同じ店で再戦" : series.shops.length === 2 ? "最終戦へ" : "第2戦へ";
+    footer.append(exit(friend ? "退室" : "選び直す", "sv-back", "back"), exit(next, "sv-go", "rematch"));
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) finish(true);
     else timer = setTimeout(tick, 400);
   });
