@@ -85,7 +85,17 @@ function setup(ui, config) {
     const name = el("input", { type: "text", value: config.player.name, autocomplete: "off",
       "aria-label": "プレイヤー名", placeholder: "名前を10文字以内で", onfocus: e => e.target.select() });
     const code = el("input", { type: "text", maxlength: 6, autocapitalize: "characters", autocomplete: "off",
-      value: config.code, placeholder: "合言葉6文字", "aria-label": "合言葉" });
+      value: config.code, placeholder: "合言葉6文字", "aria-label": "合言葉", spellcheck: "false", enterkeyhint: "go",
+      onkeydown: e => {
+        if (e.key === "Enter" && !e.isComposing && code.value.trim()) start("join");
+      } });
+    const clear = button("vd-clear", "消す", () => {
+      code.value = "";
+      sound("cursor");
+      updateAction();
+      focusOn(code);
+    });
+    clear.setAttribute("aria-label", "合言葉を消す");
     const notice = el("p.vd-notice", { role: "status" });
     const board = el("div.vd-pair");
     const cast = el("div.vd-cast", { role: "group", "aria-label": "キャラを選ぶ" });
@@ -102,7 +112,19 @@ function setup(ui, config) {
     };
     stage.replaceChildren(venue(config.rival, changes, sound));
 
-    const enter = button("sv-go", "勝負開始", () => start(config.friend ? "create" : "cpu"));
+    // 合言葉を入れた時は相手の会場に参加する。部屋作成と参加を同じ位置で切り替える。
+    const joining = () => config.friend && !!code.value.trim();
+    const enter = button("sv-go", "勝負開始", () => start(!config.friend ? "cpu" : joining() ? "join" : "create"));
+    function updateAction() {
+      const join = joining();
+      stage.hidden = join;
+      clear.hidden = !join;
+      enter.classList.toggle("vd-join", join);
+      enter.textContent = !config.friend ? "勝負開始" : join ? "参加する" : "部屋を作る";
+      delete notice.dataset.warning;
+      notice.textContent = !config.friend ? "1P・2Pの絵を押してキャラを変更"
+        : join ? "相手のお店で対戦！" : "招待を受けたら合言葉を入力";
+    }
     const heading = el("h1");
     const mode = friends && button("vd-mode", "", () => {
       config.friend = !config.friend;
@@ -142,9 +164,7 @@ function setup(ui, config) {
       room.hidden = !config.friend;
       heading.textContent = config.friend ? "FRIEND BATTLE" : "FREE BATTLE";
       if (mode) mode.textContent = config.friend ? "CPUと" : "友達と";
-      enter.textContent = config.friend ? "部屋を作る" : "勝負開始";
-      delete notice.dataset.warning;
-      notice.textContent = config.friend ? "参加すると相手のお店で対戦！" : "1P・2Pの絵を押してキャラを変更";
+      updateAction();
     }
     for (const [id, label] of Object.entries(names)) {
       const pick = el("button.vd-choice", { type: "button", dataset: { char: id }, "aria-label": label,
@@ -158,10 +178,10 @@ function setup(ui, config) {
       cast.append(pick);
     }
     name.oninput = code.oninput = e => {
-      if (notice.hasAttribute("data-warning")) refresh();
-      else if (e.target === name) board.querySelector(".vd-tag").replaceWith(nameTag(playerInfo()));
+      if (e.target === code || notice.hasAttribute("data-warning")) updateAction();
+      if (e.target === name) board.querySelector(".vd-tag").replaceWith(nameTag(playerInfo()));
     };
-    room.append(code, button("vd-join", "参加する", () => start("join")));
+    room.append(el("label.vd-pass", [el("b", "参加"), code]), clear);
     const seat = savedRoom();
     if (seat && friends) room.append(button("vd-resume", "部屋に戻る　" + seat.code, () => start("state")));
     const screen = el("section.vd-menu", [
@@ -317,8 +337,8 @@ function roomPanel(ui, room, action, entry) {
         how.textContent = "この6文字を相手に伝えてね";
       }
     });
-    const how = el("small", "招待URLをコピー");
-    codeButton.append(el("small", "合言葉"), el("strong", code), how);
+    const how = el("small", { role: "status", text: "招待URLをコピー" });
+    codeButton.append(el("span", [el("small", "合言葉"), el("strong", code)]), how);
     const exit = button("sv-back", "退室", () => finish(false));
     const send = button("sv-go", "", request);
     const phase = el("div.vd-phase", { role: "status" });
@@ -363,6 +383,12 @@ function roomPanel(ui, room, action, entry) {
       if (previous !== !!other) {
         board.replaceChildren(poster(s.players, { side }));
         previous = !!other;
+      }
+      if (action === "ready") {
+        for (const [i, tile] of board.querySelectorAll(".vd-player").entries()) {
+          const ready = String(Boolean(!ended && s.players[i]?.ready && s.players[i].online));
+          if (tile.dataset.ready !== ready) tile.dataset.ready = ready;
+        }
       }
       const done = action === "ready" ? me.ready : action === "rematch" ? me.rematch : me.submitted;
       let status = !other ? "もう一人を待っています" : !other.online ? "相手の復帰を待っています"
