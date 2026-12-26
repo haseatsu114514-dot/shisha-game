@@ -915,7 +915,8 @@
   border: 2px solid #673817; border-radius: calc(13 * var(--u)); cursor: pointer;
   color: #7c3818; background: linear-gradient(#fff7df,#ffdc9b); box-shadow: 0 4px 0 #572d18, 0 6px 14px #23100d4a, inset 0 0 0 3px #fffbe6;
 }
-#stage .tetsuko-time:is([data-title="1"],[data-watch="1"],[data-more="1"],[data-guide-tools]) .tt-ticket,
+#stage .tetsuko-time:is([data-title="1"],[data-watch="1"],[data-guide-tools]) .tt-ticket,
+#stage .tetsuko-time:not([data-ended="turns"]):is([data-more="1"], :has(.tt-rare-arrival:not([hidden]))) .tt-ticket,
 #stage .tetsuko-time .tt-ticket[hidden], .tt-play-sheet[hidden] { display: none; }
 .tt-ticket-token {
   display: grid; place-items: center; width: calc(28 * var(--u)); aspect-ratio: 1;
@@ -933,7 +934,12 @@
 .tetsuko-time[data-reduced="false"] .tt-ticket-token .tt-paw { animation: tt-ink .42s both; }
 @keyframes tt-ink { from { scale: 1.65; rotate: 20deg; opacity: 0; } 50% { scale: .84; rotate: -12deg; } }
 #stage .tetsuko-time:has(.tt-ticket:not([hidden])):not([data-more="1"], [data-result="1"]) .tt-chips { top: calc(125 * var(--u)); }
-#stage .tetsuko-time:has(.tt-rare-arrival:not([hidden])) .tt-ticket { display: none; }
+/* 回数を使い切ると「ほか」の開閉にかかわらず道具が二段になる。最後に集めた肉球も使えるようにする。 */
+#stage .tetsuko-time[data-ended="turns"] .tt-ticket {
+  top: calc(146 * var(--u)); left: auto; right: var(--pad);
+}
+#stage .tetsuko-time[data-ended="turns"] .tt-chips { top: calc(146 * var(--u)); }
+#stage .tetsuko-time[data-ended="turns"]:has(.tt-ticket:not([hidden])) .tt-chips { top: calc(196 * var(--u)); }
 
 .tt-play-sheet {
   position: absolute; z-index: 130; inset: 0; background: #21140d9e; display: grid; grid-template-columns: 100%; place-items: center;

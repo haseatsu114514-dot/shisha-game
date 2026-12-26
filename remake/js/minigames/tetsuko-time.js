@@ -1302,8 +1302,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         doAct("watch");
         return;
       }
-      if (game.action === "treat") { chooseFood(true); return; }
       const item = DOCK.find(entry => entry.kind === game.action);
+      if (game.action === "treat") { press(item); return; }
       setTool(item.tool);
       dockButtons[game.action].focus({ preventScroll: true });
       line.hidden = true;
