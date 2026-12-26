@@ -46,7 +46,7 @@ function nameTag(p) {
 }
 
 // 選手の得手不得手は、配合棚と同じ印で両席に示す。来店客の好みは別。
-function styleTag(id) {
+function tasteMarks(id) {
   const tastes = SPECIALTIES[id];
   const traits = tastes ? tastes.map((key, i) => {
     const { icon, color, name } = GENRES[key];
@@ -55,7 +55,21 @@ function styleTag(id) {
       el("span", name), el("strong", { "aria-label": i ? "苦手" : "得意" }, i ? "▼" : "▲"),
     ]);
   }) : "バランス型";
-  return el("span.vd-style", [el("b", names[id]), el("span", traits)]);
+  const label = tastes ? GENRES[tastes[0]].label + "が得意、" + GENRES[tastes[1]].label + "が苦手" : traits;
+  return el("span.vd-traits", { role: "img", "aria-label": label }, traits);
+}
+
+function styleTag(id) {
+  return el("span.vd-style", [el("b", names[id]), tasteMarks(id)]);
+}
+
+// 審査員が好む系統はハート、作り手の得意・苦手は選手選択と同じ矢印。
+function makerTag(id, portrait = false) {
+  const marks = tasteMarks(id);
+  return el("span.vd-maker", { role: "img", "aria-label": names[id] + "　" + marks.getAttribute("aria-label") }, [
+    portrait && el("img", { src: faceIconUrl(id), alt: "" }),
+    el("b", names[id]), marks,
+  ]);
 }
 
 function poster(players, { cpu = false, select, side, preview = false } = {}) {
@@ -76,14 +90,14 @@ function poster(players, { cpu = false, select, side, preview = false } = {}) {
   ]);
 }
 
-function venue(rival, change, sound) {
+function venue(rival, change, sound, player) {
   const bench = judgeEntries(rival);
   const move = delta => el("button.vd-arrow", { type: "button", class: delta < 0 ? "prev" : "next",
     "aria-label": delta < 0 ? "前のお店" : "次のお店", onclick: () => change(delta) });
   return el("div.vd-venue", [
     change && move(-1),
     el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ", "aria-haspopup": "dialog",
-      onclick: () => { sound("cursor"); openJudgeSheet(rival); } }, [
+      onclick: () => { sound("cursor"); openJudgeSheet(rival, { maker: makerTag(player(), true) }); } }, [
       el("img.vd-scene", { src: bgUrl(rival.bg), alt: "" }),
       el("img.vd-crest", { src: characterCrest(rival.id), alt: "" }),
       el("b", rival.shop), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
@@ -158,10 +172,10 @@ function setup(ui, config) {
     const changes = delta => {
       config.rival = RIVALS[(RIVALS.indexOf(config.rival) + RIVALS.length + delta) % RIVALS.length];
       sound("cursor");
-      stage.replaceChildren(venue(config.rival, changes, sound));
+      stage.replaceChildren(venue(config.rival, changes, sound, () => config.player.character));
       focusOn(stage.querySelector(delta > 0 ? ".next" : ".prev"));
     };
-    stage.replaceChildren(venue(config.rival, changes, sound));
+    stage.replaceChildren(venue(config.rival, changes, sound, () => config.player.character));
 
     // 合言葉を入れた時は相手の会場に参加する。部屋作成と参加を同じ位置で切り替える。
     const joining = () => config.friend && !!code.value.trim();
@@ -338,13 +352,13 @@ function opponent(other, seat, judges, room) {
 
 async function make(ui, { players, rival, side }, room) {
   ui.music("craft");
-  const judges = createJudgeData(rival, { sound: ui.sound });
+  const id = players[side].character;
+  const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, true) });
   try {
     const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side });
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
-    const id = players[side].character;
-    const avatar = { id, tools: rivalTools(id), name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
+    const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
     return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
       first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
   } finally { judges.dispose(); }
@@ -420,7 +434,7 @@ function roomPanel(ui, room, action, entry) {
     const phase = el("div.vd-phase", { role: "status" });
     const screen = el("section.vd-menu.vd-lobby", [
       el("header", [el("h1", "FRIEND BATTLE"), el("b", (side + 1) + "P")]),
-      el("div.vd-body", [codeButton, board, venue(rival, null, ui.sound), phase, message]),
+      el("div.vd-body", [codeButton, board, venue(rival, null, ui.sound, () => room.state.players[side].character), phase, message]),
       el("footer", [exit, send]),
     ]);
     let busy = false, stopped = false, previous, manual, error, countdown;

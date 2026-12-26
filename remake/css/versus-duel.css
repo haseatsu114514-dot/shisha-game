@@ -704,3 +704,66 @@
   cursor: pointer;
   clip-path: polygon(7% 0,100% 0,93% 100%,0 100%);
 }
+
+/* 顔の横は選手の持ち味。下の棚のハートは常連の好み。 */
+.vd-maker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  background: #3b1564;
+  color: #ffdf70;
+  font: 900 14px/1.36 var(--font);
+  letter-spacing: -.035em;
+}
+.vd-maker > b {
+  padding-inline: .55em .75em;
+  background: #ffdf70;
+  color: #301149;
+  font-style: italic;
+  clip-path: polygon(.27em 0,100% 0,calc(100% - .27em) 100%,0 100%);
+}
+.vd-maker img { height: 100%; }
+.vd-maker .vd-traits { display: flex; gap: .6em; align-items: center; color: #fff9ee; }
+.vd-maker i { display: flex; align-items: center; font-style: normal; }
+.vd-maker i strong { order: -1; color: #ffdf70; margin-right: .12em; }
+.vd-maker i:last-child strong { color: #d9b3ff; }
+.vd-maker svg { display: block; width: 1.12em; margin-right: .14em; color: var(--ink); }
+.vtc[data-step="mix"] .vtc-coach .vtc-say:has(.vd-maker) {
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: .65em .65em .65em .12em;
+  font-size: max(13px,1.45 * var(--u));
+  line-height: 1.35;
+  letter-spacing: -.025em;
+  & .vd-maker { font-size: max(13px,1.36 * var(--u)); height: 1.8em; }
+  & .vtc-say-text { margin: .15em .3em .25em; text-align: center; }
+}
+.sv-judges-sheet > div > .vd-maker {
+  margin: 0 8px 4px;
+  height: 40px;
+  background: var(--ink);
+  border-left: 4px solid var(--gold);
+}
+.sv-judges-sheet:has(.vd-maker) {
+  --space: calc(var(--sv-height, 100dvh) - max(env(safe-area-inset-top), 8px) - max(env(safe-area-inset-bottom), 8px));
+  --row: clamp(31px, .15 * var(--space) - 29px, 57px);
+  --face: clamp(29px, .2 * var(--space) - 48px, 85px);
+  @media (height < 620px) {
+    --row: clamp(31px, .15 * var(--space) - 33px, 45px);
+    & header { padding-block: 4px; }
+    & table { padding-block: 3px; }
+    & > div > .vd-maker { height: 33px; }
+  }
+}
+@media (width < 365px) {
+  .sv-judges-sheet .vd-maker { gap: .3em; font-size: 13px; }
+  .sv-judges-sheet .vd-traits { gap: .35em; }
+  .sv-judges-sheet .vd-maker svg { display: none; }
+}
+@media (width < 365px), (height < 690px) {
+  .vtc .vd-maker, .vtc .vd-maker .vd-traits { gap: .27em; }
+  .vtc .vd-maker svg { display: none; }
+  .vtc .vd-maker > b { padding-inline: .35em .48em; }
+}

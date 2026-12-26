@@ -2389,6 +2389,9 @@ html, body { overscroll-behavior: none; }
   letter-spacing: -.02em;
   white-space: nowrap;
 }
+/* 絞り込み中は棚のタブと同じ黄色を、その系統の見出しに。 */
+.sv-judges-sheet tbody tr[aria-current] th { background: var(--gold); color: var(--ink); }
+.sv-judges-sheet tr[aria-current] th .sv-demand-line i { color: var(--ink); }
 /* 目の前の審査員の好み。色が判りにくい時も、形と個数で読めるようにする。 */
 .sv-demand {
   display: inline-flex;
@@ -2414,19 +2417,22 @@ html, body { overscroll-behavior: none; }
 .sv-demand .dash { fill: var(--neutral); }
 .sv-demand[data-status="hot"] .heart { width: calc(var(--mark) * .8); }
 .sv-judges-sheet tbody td .sv-demand,
+.sv-judges-sheet tr[aria-current] th .sv-demand,
 .vtc-genres [aria-pressed="true"] .sv-demand {
   --heart: #d31652;
   --crack: #6335b4;
   --neutral: #776286;
 }
+.sv-judges-sheet tr[aria-current] th .crown,
 .vtc-genres [aria-pressed="true"] .crown { fill: #702945; }
+.sv-judges-sheet tr[aria-current] th .jewel,
 .vtc-genres [aria-pressed="true"] .jewel { fill: #fff6b9; }
 .sv-judges-sheet tbody td .sv-demand { --mark: 24px; gap: 1px; }
 .sv-demand-line {
   display: flex; align-items: center; justify-content: center;
   line-height: 1.25; letter-spacing: -.05em;
 }
-.sv-demand-line i { width: 15px; flex: none; }
+.sv-demand-line i { color: var(--taste); width: 15px; flex: none; }
 .sv-judges-sheet tbody th .sv-demand {
   display: flex;
   --mark: clamp(15px, calc(var(--row) - 17px), 19px);

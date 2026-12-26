@@ -57,7 +57,7 @@ export function markGenreTabs(judges, tabs) {
     const id = tab.dataset.genre;
     if (!id) continue;
     const [status, label] = demand(judges, id);
-    tab.setAttribute("aria-label", GENRES[id].label + "で絞り込む、" + label);
+    tab.setAttribute("aria-label", GENRES[id].label + "で絞り込む、審査員の人気度は" + label);
     tab.append(tasteIcon(status, label));
   }
 }
@@ -67,14 +67,14 @@ function tasteHeading(judges, id) {
   const { label, color, icon } = GENRES[id];
   return [
     el("span.sv-demand-line", [
-      el("i", { style: { color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
+      el("i", { style: { "--taste": color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
       label,
     ]),
     tasteIcon(...demand(judges, id)),
   ];
 }
 
-function judgeTable(judges) {
+function judgeTable(judges, genre) {
   const row = (label, cells, props = {}) => el("tr", props, [el("th", { scope: "row" }, label), ...cells]);
   return el("table", [
     el("thead", [el("tr", [el("td", "人気度"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
@@ -89,7 +89,7 @@ function judgeTable(judges) {
         const level = likingOf(guest, id), score = preference(guest, id);
         const status = score > 1 ? "favorite" : score > 0 ? "liked" : score < 0 ? "low" : "even";
         return el("td", { dataset: { level } }, [tasteIcon(status, level)]);
-      }))),
+      }), id === genre ? { "aria-current": "true" } : {})),
     ]),
   ]);
 }
@@ -113,14 +113,15 @@ function guardRepeatTap(event) {
 }
 
 /** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
-export function openJudgeSheet(rival, { working = false } = {}) {
+export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
   const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
   const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.shop + "の審査員データ" }, [el("div", [
     el("header", [
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
-    judgeTable(rival.judges),
+    judgeTable(rival.judges, genre),
+    maker,
     el("footer", [close]),
   ])]);
   // 札の外を押しても閉じる。中を押した分は通さない。

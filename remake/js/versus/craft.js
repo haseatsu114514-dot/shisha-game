@@ -41,10 +41,10 @@ function coachFor(cs, { first, retry, judges, free }) {
     if (n) return first ? `好みが合うのは${n}人です♪` : `好みが合うのは${n}人だ`;
     return first ? "好みが合う人はいませんね〜" : "好みが合う人はいないな";
   };
-  const mixTip = first ? "ハートは好きな味！ 王冠がイチ押しですッ♪"
+  const mixTip = free ? "ハートは常連の好み" : first ? "ハートは好きな味！ 王冠がイチ押しですッ♪"
     : "ハートは好きな味。タブで絞り込もう";
-  function lesson(brief, instructions) {
-    const lines = retry ? [[instructions[0][0], brief]] : instructions;
+  function lesson(brief, instructions, compact = retry) {
+    const lines = compact ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
       : { target, say, skippable: true, startLabel: "とばす" });
     return { brief, steps, detail: steps.map(s => s.say).join("。") };
@@ -56,11 +56,15 @@ function coachFor(cs, { first, retry, judges, free }) {
       [() => judges.button, first ? "審査員の好みを見たい時は、ここですッ！" : "審査員の好みは、ここでいつでも見られる"],
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
     ]),
-    mix: lesson(mixTip, [
+    mix: lesson(mixTip, free ? [
+      ["shelf", "葉を押すと1g。箱の印は味の系統。合計12gにしよう"],
+      ["genres", "ハートは常連の好み。系統を押すと棚を絞れる"],
+      ["summary", `最大${MIX_LIMIT}種類。内訳で葉を選んで、−で0gにすると外せる`],
+    ] : [
       ["shelf", first ? "葉を押すと1g！ 箱の印が、味の種類ですよ〜♪" : "葉を押すと1g。箱の印が味の種類だ"],
       ["genres", mixTip],
       ["selected", first ? `最大${MIX_LIMIT}種類！ ＋と−で合計12gですッ！` : `${MIX_LIMIT}種類まで。＋と−で合計12gにしよう`],
-    ]),
+    ], retry && !free),
     pack: lesson(free ? "ふんわり詰めると軽く、密にすると重くなる" : first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
       ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
@@ -94,6 +98,14 @@ function coachFor(cs, { first, retry, judges, free }) {
     name: first ? "ココタン" : "はじめ",
     face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
     hint(id, step) {
+      if (free && id === "mix" && step?.rule?.total > 0) {
+        const { total, minimum, atLimit } = step.rule;
+        if (outsideShelf && atLimit) return "内訳を選び「−」で0gに";
+        if (total < minimum && atLimit) return "入れ替えは「−」で0gに";
+        if (total < minimum) return `あと${minimum - total}g。葉を足そう`;
+        if (pickedFlavor && !cs.mix[pickedFlavor]) return "内訳から1g減らそう";
+        return "12gぴったり！";
+      }
       if (id === "mix" && step?.rule?.total > 0) {
         const left = step.rule.minimum - step.rule.total;
         if (outsideShelf && step.rule.atLimit) {
@@ -102,7 +114,6 @@ function coachFor(cs, { first, retry, judges, free }) {
         if (left > 0 && step.rule.atLimit) return first ? `${MIX_LIMIT}種類ですッ！ 入れ替えは−で0gに♪` : `${MIX_LIMIT}種類まで。入れ替えは−で0gにしよう`;
         if (left > 0) return first ? `あと${left}gで決定できますッ！` : `あと${left}g。葉を足そう`;
         if (pickedFlavor && !cs.mix[pickedFlavor]) {
-          if (free) return "内訳から葉を選んで、−で1g減らせる";
           return first ? "入れ替えは内訳から！\n減らす葉を選んで「−」ですッ" : "内訳で減らす葉を選んで、\n「−」で1g空けよう";
         }
         return first ? "ぴったり12g！ 「決定」ですッ！" : "12gぴったり。この配合でいこう";
@@ -177,6 +188,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
       cs.craftPortrait = avatar.intro;
       cs.craftPortrait.dataset.character = avatar.id;
     }
+    cs.lessonCoach.mixLabel = avatar.mixLabel;
     cs.lessonCoach.name = avatar.name;
     cs.lessonCoach.face = avatar.face;
     cs.mindPortraits = () => mindPortraits(avatar.id, avatar.face, cs.craftPortrait?.steam);
