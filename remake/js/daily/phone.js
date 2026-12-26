@@ -1495,7 +1495,9 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       state.flags._lime_opened = true;
     }
     const hint = m.id === "lime_ageha_ch2_badday"
-      ? "雑談なので予約は入りません。会うなら柚ヶ谷のMELTY PUFFへ。" : null;
+      ? "雑談なので予約は入りません。会うなら柚ヶ谷のMELTY PUFFへ。"
+      : m.id === "lime_samechan_opening"
+      ? "雑談なので予約は入りません。会うなら地元のSHISHARKへ。" : null;
     const r = await ui.choose(m.replies, hint);
     if (!r || !alive() || state !== session || item.done) return;
     const action = LIME_REPLY_ACTIONS.get(r.action);
