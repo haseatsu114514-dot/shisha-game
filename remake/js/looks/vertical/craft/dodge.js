@@ -138,7 +138,7 @@ export const dodgeView = {
     const left = versus ? el("b") : null;
     const status = el("div.vtc-dodge-status", versus ? [
       el("div.sv-dodge-face", [
-        ...(cs.craftPortrait ? [el("img.vd-mind", { src: cs.lessonCoach.face, alt: "", draggable: false })] : []),
+        ...(cs.mindPortraits?.() ?? []),
         el("small", "心境"), mind,
       ]),
       el("div.sv-dodge-time", [el("small", "雑念回避"), left, el("span", "秒")]),

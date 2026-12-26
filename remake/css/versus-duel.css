@@ -340,10 +340,10 @@
   &::before { background: radial-gradient(#ffedb658 19%,transparent 21%) 0 0 / 4px 4px, #6334a3; }
   & .vd-mind {
     position: absolute;
-    height: 90%;
+    height: 96%;
     width: auto;
-    left: 49%;
-    top: -15%;
+    left: 47%;
+    top: -21%;
     transform: translateX(-50%);
     z-index: -1;
   }
@@ -364,6 +364,34 @@
     border-bottom: 2px solid var(--mood);
     letter-spacing: .05em;
   }
+}
+/* 弾幕側が更新する心境の段階だけを参照。読めた絵がある時だけ通常の顔を隠す。 */
+.sv-dodge-face .vd-mood {
+  display: none;
+  position: absolute;
+  z-index: -1;
+  --at-x: 46%;
+  --at-y: 35%;
+  --head: 97cqh;
+  &[data-character="dr_charcoal"] {
+    --at-y: 28%;
+    &[data-face="serious"] { --at-x: 55%; }
+  }
+}
+.sv-dodge-face .vd-mood[data-mood="clear"] {
+  width: 265cqh;
+  max-width: none;
+  left: 46%;
+  top: 35%;
+  transform: translate(-50%, -25%);
+  &[data-character="minto"], &[data-character="ageha"] { transform: translate(-50%, -31%); }
+  &[data-character="hajime"] { width: 570cqh; transform: translate(-58%, -23%); }
+}
+.vtc-dodge-status[data-level="shaken"] .vd-mood[data-mood="shaken"],
+.vtc-dodge-status[data-level="unsteady"] .vd-mood[data-mood="unsteady"],
+.vtc-dodge-status[data-level="clear"] .vd-mood[data-mood="clear"] {
+  display: block;
+  & ~ .vd-mind { visibility: hidden; }
 }
 .vd-steam-player {
   position: absolute;

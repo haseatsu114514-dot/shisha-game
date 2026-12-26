@@ -1,8 +1,9 @@
 // 一台勝負の開票。名札・票・一台の比較は常に同じ席順。両端末で同じ側に同じ色を出す。
 import { el } from "../core/util.js";
-import { DB, faceFrame, portraitInfo } from "../core/data.js";
+import { DB } from "../core/data.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
+import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
 import { FINAL, RIVALS, shortFlavor } from "./rules.js";
 
@@ -60,19 +61,9 @@ const reactions = {
 
 function reaction(character, won, side) {
   const face = reactions[character]?.[won ? 0 : 1];
-  const info = face && portraitInfo(character, face);
-  const frame = info && faceFrame(character, info.style);
-  if (!frame) return null;
-  const [x, y] = frame.eye;
-  // 博士は勝ち負けのどちらでも、通常顔から眼鏡ひとつぶん身を乗り出す。
-  const eyeX = character === "dr_charcoal" ? x - 43 : x;
-  const [, , size] = frame.box;
-  // 立ち絵の原寸（896×1200）上の目を基準にそろえる。胸元には得票が載る。
-  return el("img.sv-cast.sv-dr-reaction", {
-    alt: "", src: info.src, dataset: { character, face },
-    class: (character === "hajime") === (side === 1) && "vd-mirror",
-    style: { "--x": eyeX * 100 / 896, "--y": y * 100 / 896, "--h": size * 100 / 896 },
-  });
+  const art = expressionArt(character, face, ".sv-dr-reaction");
+  if (art && (character === "hajime") === (side === 1)) art.classList.add("vd-mirror");
+  return art;
 }
 
 export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend }) {

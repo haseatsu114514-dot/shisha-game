@@ -13,6 +13,7 @@ import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { markGenreTabs } from "./judges.js";
 import { MIX_LIMIT } from "./rules.js";
 import { versusRank } from "./rank.js";
+import { mindPortraits } from "./duel-portraits.js";
 import { createOpponent } from "./opponent.js";
 import { createPartCall } from "./part-call.js";
 
@@ -177,6 +178,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     }
     cs.lessonCoach.name = avatar.name;
     cs.lessonCoach.face = avatar.face;
+    cs.mindPortraits = () => mindPortraits(avatar.id, avatar.face, cs.craftPortrait?.steam);
   }
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
   const opponent = cs.opponent = duelOpponent ?? createOpponent(rival, again, judges.button);
