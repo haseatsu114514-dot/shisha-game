@@ -106,11 +106,11 @@ const finalOnlySummary = rounds => `途中の票はなし。${lastAdjustment(rou
 const finalOnlyAllocation = (judges, rounds) =>
   `審査員${judges}人が各10点を持つ。途中の回には入れず、${lastAdjustment(rounds)}まで吸ってから、4台を上から並べて4・3・2・1点を入れる。挑戦ごとにライバルの調子が変わる。新しい試合では全出場者に基礎票1点が入る。`;
 const finalOnlyStandings = order =>
-  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら補正前の最後の出来栄え、それも同じなら審査と同じ順。`;
+  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら一台の総合点（試飲や審査員の好みを反映する前）、それも同じなら審査と同じ順。`;
 const allocation = (spend, match, judges) =>
   `${pacing(!match?.craft || match.personalBallots, spend.join("・"), judges)}${allocationRule(!match?.craft || match.comparisonBallot, !match?.craft || match.rivalForm)}新しい試合では全出場者に基礎票1点が入る。`;
 const standings = order =>
-  `各回の審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら補正前の最終回の出来栄え、それも同じなら各回の審査と同じ順。`;
+  `各回の審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら一台の総合点（試飲や審査員の好みを反映する前）、それも同じなら各回の審査と同じ順。`;
 
 function laterJudging(chapter, guestAnnounced, rounds) {
   if (chapter === 2) {

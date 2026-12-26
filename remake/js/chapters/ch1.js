@@ -3,7 +3,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { craftContinueContext, recordContinueContext, clearContinueHistory } from "./continue-context.js";
 // 第1章「煙がつなぐ街（スモーク・アンド・タイズ）」── SMOKE CROWN CUP 編 の台本。
 // 章の流れはこのファイルを上から読めば追えるようにしてある（正史: brand/story_and_structure.md 第1章）。
-import { el, sleep } from "../core/util.js";
+import { el, sleep, yen } from "../core/util.js";
 import { completionActions } from "../core/chapter-actions.js";
 import { playEntrance, CH1_EVE_NOTES } from "./tournament-entrance.js";
 import { playTournamentArrival } from "./ch1-arrival.js";
@@ -1326,7 +1326,7 @@ export async function showClear() {
   if (card) actions.splice(1, 0, card);
   const root = el("div.end-screen.clear.chapter-clear", [
     el("div.end-title", { text: "第1章 クリア" }),
-    el("div.end-sub", { text: "SMOKE CROWN CUP 優勝 ── 勝ちは、始まりだった。" }),
+    el("div.end-sub", { text: `SMOKE CROWN CUP 優勝 ・ 賞金${yen(PRIZE)}獲得` }),
     el("div.end-body", [
       el("div.end-radar", [chapterGrowthChart(state, 300)]),
       el("div.end-notes", [

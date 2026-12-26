@@ -170,7 +170,7 @@ export function createHomeScene(frame) {
 
     const coal = homeCharcoal();
     const cost = el("div.vth-cost", { "aria-label": home.cost }, [
-      el("span", `葉 ${GRAMS}g`),
+      el("span", `自宅では葉 ${GRAMS}g`),
       el("span", [`${DB.equipById[coal]?.name || "フラット炭"}${HOME_SHISHA_COALS}個`, el("small", `（残${coalStock(coal)}）`)]),
       el("span", "装備と同じ形"),
       el("small", { style: { flexBasis: "100%", textAlign: "center" }, text: `体調の変化（体力消費）　${home.health}` }),

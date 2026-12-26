@@ -32,7 +32,7 @@ function hintLine(save) {
   if (!hasGift(save, BATH_GIFT)) {
     return save.flags._kumicho_sento_introduced
       ? `……${CH2_SENTO_NAME}の貼り紙、見たか？\n三日月が目印だ。`
-      : "……竜二の行きつけの湯処に、\n妙な貼り紙があるらしいぜ。";
+      : "侠煙堂の店主、竜二に湯処を教わりな。\nそこに妙な貼り紙があるらしいぜ。";
   }
   return "……たまに、催しの知らせに混じってる。\n聞き逃すなよ。";
 }
