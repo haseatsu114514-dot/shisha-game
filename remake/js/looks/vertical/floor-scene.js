@@ -764,7 +764,8 @@ export class FloorScene {
 
   play(events) {
     const s = this.s;
-    if (events.some((e) => e.type === "arrive")) assignMobPortraits(s, this.phone.seenGuests, this.portraits);
+    const firstArrival = events.find((e) => e.type === "arrive");
+    if (firstArrival) assignMobPortraits(s, this.phone.seenGuests, this.portraits);
     for (const e of events) {
       const guest = e.guestId ? s.guests[e.guestId] : null;
       const name = this.guestName(guest);
@@ -775,7 +776,8 @@ export class FloorScene {
           delete this.departure[e.tableId];
           voice("来店", welcome);
           voice("注文", e.line);
-          this.se("doorbell", "arrive");
+          // 同じ更新で複数の卓に案内しても、同時に鳴らす入店ベルは一度。
+          if (e === firstArrival) this.se("doorbell", "arrive");
           if (!this.tutorial && !this.phone.fixed) this.recentArrival = { name, until: s.t + ARRIVAL_LABEL_TICKS };
           if (!this.tutorial && this.phone.onArrival && guest) {
             const record = this.guestRecord(guest);

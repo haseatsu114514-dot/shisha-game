@@ -13,6 +13,7 @@ import { addStamina, staminaAfter, maxStamina } from "../core/stats.js";
 import { conditionForRatio } from "../core/condition.js";
 import { coldRisk } from "../core/illness.js";
 import { el } from "../core/util.js";
+import { SE } from "../core/audio.js";
 import { modal, toast } from "../core/ui.js";
 import { emit } from "../core/bus.js";
 import { play, vnTest } from "../vn/engine.js";
@@ -305,6 +306,8 @@ async function chooseMix(initial = {}) {
     const next = (mix[id] || 0) + delta;
     if (next < 0 || next > flavorStock(id) || (delta > 0 && total() >= HOME_GRAMS)) return;
     if (next) mix[id] = next; else delete mix[id];
+    if (delta > 0) SE.mixGram(total() / HOME_GRAMS);
+    else if (delta < 0) SE.click();
     refresh();
   }
   const picked = modal({ title: "家シーシャ", className: "home-shisha-dialog",
@@ -313,7 +316,7 @@ async function chooseMix(initial = {}) {
       table = mixTable(ids, mix, change);
       return table.body;
     },
-    options: [ok, { label: "やめる", value: false, test: "home-mix-cancel" }] });
+    options: [ok, { label: "やめる", value: false, confirmSe: "cancel", test: "home-mix-cancel" }] });
   refresh();
   return (await picked) && total() === HOME_GRAMS ? { ...mix } : null;
 }
@@ -342,7 +345,7 @@ async function chooseRecipe(current, entries) {
   const options = entries.map(({ name, id }) => ({ label: name, value: id, test: `home-recipe-${id}` }));
   const id = await modal({ title: "家シーシャ：レシピ帳から作る", className: "home-shisha-dialog", body: "自分の葉で作れる試作とレシピ。",
     verticalSheet: { home: { mode: "recipes", entries } },
-    options: [...options, { label: "戻る", value: null, test: "home-recipe-back" }] });
+    options: [...options, { label: "戻る", value: null, confirmSe: "cancel", test: "home-recipe-back" }] });
   if (!id || !current()) return null;
   const recipe = entries.find(entry => entry.id === id);
   const mix = recipe?.mix;
@@ -371,7 +374,7 @@ async function chooseRecipe(current, entries) {
     options: [
       { label: "この葉で吸う", value: true, primary: true, test: "home-recipe-confirm-ok" },
       { label: "アレンジする", value: "edit", test: "home-recipe-edit" },
-      { label: "戻る", value: false, test: "home-recipe-confirm-back" },
+      { label: "戻る", value: false, confirmSe: "cancel", test: "home-recipe-confirm-back" },
     ] });
   if (!confirmed || !current()) return null;
   // 確認した銘柄・残量・体調のままで決定する。表示中の変更後に別の葉へ差し替えない。

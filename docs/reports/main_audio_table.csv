@@ -1,0 +1,35 @@
+卓の操作音,発音した録音（なければ合成）,バス正ピーク,判定
+open,book_open.wav,0.144908,再生確認済み
+page,page_flip_02.wav,0.375343,再生確認済み
+page,page_flip_01.wav,0.358298,再生確認済み
+shake,dice_shake.wav,0.375648,再生確認済み
+roll,dice_shake.wav + dice_throw_03.wav,0.375648,再生確認済み
+roll,dice_shake.wav + dice_throw_01.wav,0.410964,再生確認済み
+roll,dice_shake.wav + dice_throw_03.wav,0.375648,再生確認済み
+rethrow,die_throw_02.wav,0.161462,再生確認済み
+rethrow,die_throw_01.wav,0.137548,再生確認済み
+card,card_place_02.wav,0.259779,再生確認済み
+card,card_place_01.wav,0.135863,再生確認済み
+slip,card_slide_01.wav,0.181538,再生確認済み
+slip,card_slide_02.wav,0.190232,再生確認済み
+success,jingle_success.wav,0.134749,再生確認済み
+mixed,jingle_mixed.wav,0.150845,再生確認済み
+trouble,jingle_trouble.wav,0.134912,再生確認済み
+critical,jingle_critical.wav,0.140401,再生確認済み
+fumble,jingle_fumble.wav,0.130597,再生確認済み
+ending,jingle_ending.wav,0.145935,再生確認済み
+die,合成,0.147127,再生確認済み
+tension,合成,0.025791,再生確認済み
+beat,合成,0.144749,再生確認済み
+whoosh,合成,0.071483,再生確認済み
+chip,合成,0.077213,再生確認済み
+clear,合成,0.079082,再生確認済み
+short,合成,0.069966,再生確認済み
+slam,合成,0.129254,再生確認済み
+boom,合成,0.172274,再生確認済み
+critical-hit,合成,0.157181,再生確認済み
+skill,合成,0.065262,再生確認済み
+crack,合成,0.121764,再生確認済み
+clue,合成,0.0772,再生確認済み
+tap,合成,0.065024,再生確認済み
+roll,dice_shake.wav + dice_throw_02.wav,0.375688,再生確認済み
