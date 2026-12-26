@@ -169,7 +169,7 @@ def visibility(s, geom, temp):
     return objects, ids
 
 
-def clay(s, objects):
+def clay(s, objects, samples=8, ao_samples=12, denoise=True):
     # Shape proof. A single untextured shader lights every mesh, including glass.
     mat,t,colour = emission("Clay")
     normal = t.nodes.new("ShaderNodeNewGeometry").outputs["Normal"]
@@ -183,15 +183,15 @@ def clay(s, objects):
     t.links.new(dot.outputs["Value"],warmth.inputs[0])
     ao = t.nodes.new("ShaderNodeAmbientOcclusion")
     ao.inputs["Distance"].default_value = .74
-    ao.samples = 12
+    ao.samples = ao_samples
     t.links.new(warmth.outputs[0],ao.inputs["Color"])
     t.links.new(ao.outputs["Color"],colour)
     for obj,_ in objects:
         obj.data.materials[0] = mat
-    s.cycles.samples = 8
+    s.cycles.samples = samples
     s.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'
     s.cycles.filter_width = 1.25
-    s.cycles.use_denoising = True
+    s.cycles.use_denoising = denoise
     draw(s,PROOF/"geometry.png")
     s.cycles.use_denoising = False
     s.cycles.samples = 1
