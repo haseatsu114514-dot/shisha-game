@@ -219,7 +219,7 @@ function signArtUrls({ guide, visitBlock, ...opts }) {
  * @param opts.onBeforeGo (spot, shift, visitKey) => boolean | Promise<boolean>。false ならマップを開いたまま移動を中止する。
  * @param opts.workShift 店番できる店の勤務条件を返す。
  * @param opts.objectives { [spotId]: { label, order } } 章の目的地。スポット自身の mapObjective と同じ見せ方で、ほかの行き先も選べる。
- * 戻り値: スポットID（仕事札のある店は :work / :customer 付き）。interruptMap(v) で外から閉じたときは v
+ * 戻り値: スポットID（仕事札のある店は :work / :customer、行動を使わない寄り道は :side 付き）。interruptMap(v) で外から閉じたときは v
  */
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
@@ -691,14 +691,14 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         el("p.mi-desc", { text: `現在地 ${region?.label || ""} ／ どこへでも一律 片道${yen(STATION_FARE)} ／ 時間・行動消費なし` }),
         ...choices);
     };
-    const go = async (s, shift = null) => {
+    const go = async (s, shift = null, side = false) => {
       if (moving || revealing || state !== owner || shift?.blocked || root.classList.contains("done")) return;
       if (!availability(s).ok) { renderInfo(s); return; }
       moving = true;
       try {
         // 移動演出・行動消費より前に、当該スポット固有の確認を行う。
         const visitKey = guide || shift || freeGuide(s) ? null : visitTarget(s)?.key;
-        if (onBeforeGo && !(await onBeforeGo(s, shift, visitKey))) return;
+        if (!side && onBeforeGo && !(await onBeforeGo(s, shift, visitKey))) return;
         if (state !== owner || root.classList.contains("done")) return;
         if (!availability(s).ok) { renderInfo(s); return; }
         SE.uiDecide?.();
@@ -710,7 +710,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         retire(root);
         info?.classList.add("leaving");
         interrupt = null;
-        const mode = shift ? "work" : destinations?.get(s.id)?.workShift ? "customer" : null;
+        const mode = side ? "side" : shift ? "work" : destinations?.get(s.id)?.workShift ? "customer" : null;
         resolve(mode ? `${s.id}:${mode}` : s.id);
       } finally {
         moving = false;
@@ -785,7 +785,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
           ...effects,
           speech: pinLabel(residents),
           x: s.x, y: s.y, artwork: facility || logo,
-          activity, newActivity: !!activity && fresh, hidden: !activity && fresh, challenge, duelOff,
+          activity, newActivity: !!activity && fresh, hidden: !activity && fresh, challenge, duelOff, finale: s.mapFinale,
           activate: () => selected === s && av.ok ? go(s) : select(s),
         };
         // 店番には客席の料金が要らない。営業時間・訪問済み・今夜の予定は入店と同じ条件で見る。
@@ -814,6 +814,8 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
             if (state === owner && owner.pendingInvite && !root.classList.contains("done")) interruptMap("__lime__");
           } finally { moving = false; }
         };
+        // 行動も時間も使わない寄り道（mukai の裏口のてつこ）。入店とは別のボタンから、確認を挟まずに会いに行く。
+        if (!locked && !guide && av.ok && s.sideVisit) pin.side = { text: s.sideVisit.mapLabel, label: s.sideVisit.label, run: () => go(s, null, true) };
         destinations.set(s.id, pin);
         if (pin.hidden) freshPins.push({ btn: pin, spot: s });
         continue;

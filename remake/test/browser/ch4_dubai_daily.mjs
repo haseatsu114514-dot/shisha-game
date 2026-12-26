@@ -906,7 +906,7 @@ await suite("ch4-dubai-daily", async check => {
     const eveCard = `${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`;
     await page.locator(eveCard).waitFor({ timeout: 60000 });
     assert.equal(await page.locator(dt("ch4-arrival-evening-rio")).innerText(), "凛想と夕方を過ごす");
-    assert.equal(await page.locator(dt("ch4-arrival-evening-mashiro")).innerText(), "ましろちゃんと夕方を過ごす");
+    assert.equal(await page.locator(dt("ch4-arrival-evening-mashiro")).innerText(), "ましろと夕方を過ごす");
     await page.locator(dt("ch4-arrival-evening-mashiro")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch4.read.ch4_mashiro_dubai_friend_evening === true, null, { timeout: 60000 });
     await page.locator(eveCard).waitFor({ timeout: 60000 });

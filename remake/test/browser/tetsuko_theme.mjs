@@ -296,15 +296,12 @@ await suite(caseName, async runCheck => {
       return { day, slot, money, stamina, shifts: flags._ch3_outings.mukai_help || 0 };
     });
     const before = await daily();
-    const openMukai = async () => {
-      await pickMapPin(page, "ch3_tokyo_mukai");
-      await page.locator(dt("vt-a")).tap();
-      // 店番は地図の専用ボタンに移った。裏口の有無にかかわらず出る客席を待つ。
-      await page.locator(dt("sheet-tokyo-mukai-seat")).waitFor();
-    };
+    // 裏口へは、店に入らず地図の札から行く。来客がある日は札の文字で分かる。
+    const openMukai = () => pickMapPin(page, "ch3_tokyo_mukai");
     await openMukai();
-    const shortcut = page.locator(dt("sheet-tokyo-mukai-tetsuko"));
-    assert.match(await shortcut.innerText(), /てつことお客さんに会う.*時間は進まない/);
+    const shortcut = page.locator(dt("vt-shop-side"));
+    assert.equal(await shortcut.innerText(), "てつことお客さん");
+    assert.match(await shortcut.getAttribute("aria-label"), /てつことお客さんに会う.*時間は進まない/);
     const savedVisit = () => page.evaluate(() => {
       const { _tetsuko_time, _ch3_outings } = window.__remake.state.flags;
       return { record: _tetsuko_time, visits: _ch3_outings.tetsuko };
@@ -369,7 +366,7 @@ await suite(caseName, async runCheck => {
     assert.equal(record.visitors.servings, 3, "何日空いても一度の訪問で減るのは一食だけ");
     assert.equal(record.visitors.foodDay, before.day + 1);
     await openMukai();
-    assert.equal(await shortcut.count(), 0, "同じ日はもう裏口の選択肢が出ない");
+    assert(await shortcut.isHidden(), "同じ日はもう裏口の札が出ない");
   }, { ...portraitPhone, reducedMotion: "reduce" });
 
   await check("tetsuko-portrait-wraps-visitor-talk-at-phrases", async page => {

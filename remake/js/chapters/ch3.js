@@ -585,13 +585,13 @@ function trialActions(owner) {
  */
 function bondActions(owner) {
   // 恋人になった後は、同じ入口で恋人の節目（#2024）。ましろは東京在住なので、会いに行ける。
-  if (loverMilestonesDue(["mashiro"]).length) return [button(owner, "ましろちゃんと過ごす（恋人）", "bond-lover", async () => {
+  if (loverMilestonesDue(["mashiro"]).length) return [button(owner, "ましろと過ごす（恋人）", "bond-lover", async () => {
     await readLoverMilestoneAt(owner, "mashiro");
     if (current(owner)) await renderStage(owner);
   })];
   const kind = questionVisitDue("mashiro") ? "question" : finaleAtVisit("mashiro") ? "finale" : null;
   return [
-    ...kind ? [button(owner, kind === "question" ? "ましろちゃんと話す（mukai）" : "ましろちゃんに呼ばれる（mukai）",
+    ...kind ? [button(owner, kind === "question" ? "ましろと話す（mukai）" : "ましろに呼ばれる（mukai）",
       `bond-${kind}`, () => readBond(owner, kind))] : [],
     // 洞吹・スティーブ・ヴォルクの締めくくり（#2028）。条件は daily/bonds.js（LIME交換の寄り道と、答えを返す／タイマーを借りる外出・
     // 鉄の煙の四度目の後・♥5）。
@@ -640,7 +640,7 @@ async function renderTrials(owner) {
   card(owner, "trial", "mukaiの作業台", "聞いたことを、自分の一台で確かめる。作っても、予定は進まない。", [
     ...trials.map(trial => button(owner, trial.label, `trial-${trial.id}`, () => runTrial(owner, trial.id))),
     button(owner, "戻る", "trial-back", () => renderStage(owner)),
-  ], "ましろちゃんと客席の反応まで見て、一度ずつ試せる。");
+  ], "ましろと客席の反応まで見て、一度ずつ試せる。");
 }
 
 async function runTrial(owner, id) {

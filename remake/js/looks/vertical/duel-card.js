@@ -5,7 +5,7 @@ import { rivalPanel } from "../../daily/rival-ballot.js";
 import { el } from "../../core/util.js";
 import { DB, faceFrame, portraitInfo, realName } from "../../core/data.js";
 import { STORE_LOGOS } from "../../core/store-logos.js";
-import { graphicIntro } from "../../vn/intro-graphic.js";
+import { characterCrest, graphicIntro } from "../../vn/intro-graphic.js";
 
 const posters = {
   naru: { intro: true, latin: "NARU", tint: "#ffc328", shop: "naru" },
@@ -31,6 +31,30 @@ const shopLines = {
   kumicho: "あんちゃん、ひとつ稽古といきやしょう。",
   kuraudo: "……この曲で、一台ずつ。聴き比べよう。",
 };
+
+/**
+ * 第5章の最後の相手（博士の研究所の申し込み）。姿は勝負の日まで見せず、紋章と名前だけで出す。
+ * left: 博士の期限（章内日90日目）まであと何日か。期限が無い時は null。
+ */
+export function finaleCard(left) {
+  const who = "SHISHA-9000", title = "最後の勝負";
+  const rule = ["挑めば、勝負は明日。", "今日の残りは準備にあてる。"];
+  const limit = left > 0 ? `期限の90日目まであと${left}日。` : "";
+  const verticalCard = el("article.vt-duel", { dataset: { card: "duel", rival: "shisha_9000", art: "crest" },
+    style: { "--tint": "#a274ff", "--length": 6.6, "--roman": 4 },
+  }, [
+    el("div.vt-duel-art", { "aria-hidden": "true" }, [
+      el("div.vt-duel-motif", { style: { backgroundImage: `url("${graphicIntro("shisha_9000", "vertical-poster")?.background}")` } }),
+      el("b.vt-duel-type", "9000"),
+      el("img.vt-duel-crest", { alt: "", src: characterCrest("shisha_9000") }),
+    ]),
+    el("b.vt-duel-mode", title),
+    el("div.vt-duel-bill", [el("div.vt-duel-store", STORE_LOGOS.ch5_lab.name), el("h2", who)]),
+    el("p.vt-duel-rule", [rule[0], el("br"), rule[1]]),
+    limit ? el("strong", limit) : null,
+  ]);
+  return { title: `${who}との${title}`, body: [...rule, limit].join(""), verticalCard };
+}
 
 export function duelCard(entry, chapter) {
   const id = entry.charId;

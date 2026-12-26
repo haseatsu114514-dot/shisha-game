@@ -162,7 +162,7 @@ export const CH3_OPTIONAL_SCENES = Object.freeze({
     met: ["steve"], heart: { steve: 2 }, outings: { mukai_steve: 3 }, outingsUntil: "ch3_steve_low_heat", host: "steve" },
   // ひよりルートの tokyo_contact（#1434 決定B）。route.events と同じ条件に、mukai到着後・東京滞在中でないことを足す。
   // ましろの告白（#1930・台本は IR20 の正式原稿）。任意4場面を読み終えた後の休日に、彼女の部屋で。返事が交際／友人の着地になる。
-  confession_mashiro: { file: "confession", label: "ましろちゃんの部屋でお茶（告白）", location: "ましろの部屋", bg: "bg_home_day",
+  confession_mashiro: { file: "confession", label: "ましろの部屋でお茶（告白）", location: "ましろの部屋", bg: "bg_home_day",
     after: ["ch3_mashiro_play_3", "ch3_mashiro_practice"], unsettled: ["mashiro"] },
   hiyori_tokyo_contact: { file: "hiyori", label: "ひよりからの夜の通話", location: "閉店後のmukaiの前", bg: "bg_street_night",
     after: ["ch3_mukai_arrival"], met: ["hiyori"], away: ["hiyori"] },
@@ -229,7 +229,7 @@ export const CH3_STORY_DIALOGUE_FILES = Object.freeze({
   // 洞吹・スティーブの締めくくり（#2028）は寄り道ではなく、煙幕・Smoke & Glory を訪ねた時の「〜に呼ばれる」から
   // （daily/bonds.js の条件。版3は ch3-tokyo-daily.js、優勝の翌日は ch3-aftermath.js、旧行程は ch3.js の場面カード）。
   ch3_rivals: ["ch3_emil_workshop", "ch3_ayatori_bakery", "ch3_ayatori_parcel", "ch3_ayatori_owner_visit", "ch3_ayatori_hoarse", "ch3_ayatori_lime", "ch3_ayatori_missed", "ch3_ayatori_cleanup", "ch3_ayatori_liar", "ch3_ayatori_first_reply", "ch3_ayatori_bond_finale", "ch3_steve_lime", "ch3_steve_two_timers", "ch3_steve_empty_seat", "ch3_steve_smokehouse", "ch3_steve_tongs", "ch3_steve_watch", "ch3_steve_bond_finale"],
-  // ♥3の質問と締めくくりは寄り道ではなく、場面カードの「ましろちゃんと話す」から（daily/bonds.js の条件）。
+  // ♥3の質問と締めくくりは寄り道ではなく、場面カードの「ましろと話す」から（daily/bonds.js の条件）。
   ch3_mashiro: ["ch3_mashiro_play_1", "ch3_mashiro_play_2", "ch3_mashiro_play_3", "ch3_mashiro_practice",
     "ch3_mashiro_black_tea", "ch3_mashiro_timer_side", "ch3_mashiro_cup_warm", "ch3_mashiro_glass_cloth",
     "ch3_mashiro_leaf_rest", "ch3_mashiro_bench_tea", "ch3_mashiro_toolbox", "ch3_mashiro_doze", "ch3_mashiro_heavy_room",
