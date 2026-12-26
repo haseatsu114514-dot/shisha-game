@@ -62,6 +62,9 @@ export function createRace(level = 1, seed = 1, { id: cup = "practice", length =
     emptyWhip: 0,
     combo: 0,
     bestCombo: 0,
+    splits: [],
+    earlyMiss: 0,
+    lastEarly: false,
     duel: null,
     lastDuelId: null,
     nextDuel: 2.75,
@@ -93,6 +96,8 @@ function judge(s, grade) {
   s[grade]++;
   s.events.push(grade);
   if (grade === "miss") {
+    s.lastEarly = s.t < s.cue.at;
+    if (s.lastEarly) s.earlyMiss++;
     s.combo = 0;
   } else {
     s.combo++;
@@ -351,6 +356,11 @@ export function step(s, dt) {
     finishRivals(s, dt);
   }
   standings(s);
+  // 順位確定後に記録する。表示フレームが飛んでも通過時点を取りこぼさない。
+  const marker = (s.splits.length + 1) * s.length / 4;
+  if (finished || (marker < s.length && s.distance >= marker)) {
+    s.splits.push({ marker, rank: s.rank, stamina: Math.round(s.stamina) });
+  }
   // 自分が後着でも先頭の通過を再生できるよう、この刻みの中の通過時刻まで戻して記録する。
   if (!s.photo && (finished || s.rivals.some((r) => r.finishedAt !== null))) {
     const field = [...s.rivals, s];
