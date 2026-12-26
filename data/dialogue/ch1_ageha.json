@@ -1,20 +1,73 @@
 {
   "dialogues": [
     {
-      "dialogue_id": "ch1_ageha_encounter",
+      "dialogue_id": "ch1_kannon_eve",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_street.png"
+        "bg": "res://assets/backgrounds/bg_tonari_inside_night.png"
       },
       "lines": [
         {
           "speaker": "",
           "face": "",
-          "text": "シフトが終わったあと、スミさんに店で使うフレーバーの受け取りを頼まれた。"
+          "text": "明日の道具を紙袋に詰めて、もう一度、全部出した。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "はじめ。さっきからそれ、三回目だぞ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "……炭、入れたかなって"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "入れた。三回とも"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "そんなに落ち着かねえなら、観音堂で願掛けでもしてこい"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "スミさん、そういうの信じるんですか？"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "いや、別に"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "受け取りを済ませ、商店街をtonariへ戻る。両手いっぱいに紙袋を抱えている。"
+          "text": "スミさんが、カウンターを拭く手を止めた。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "……俺はそうしてるってだけだ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch1_ageha_encounter",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_kannon_night.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "お堂の前で、女の子が一人、手を合わせていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "少し離れて、足元に紙袋を置こうとした。"
         },
         {
           "type": "fx",
@@ -23,66 +76,42 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ガサッ、足元の段差に躓いて、紙袋の一つが腕からこぼれた。中身が歩道に散らばる。"
+          "text": "持ち手が指に引っかかった。袋が横倒しになって、石畳に道具が散らばる。"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "あっ……まずい"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "両手が塞がっていて拾えない。しゃがもうとすると、残りの袋まで崩れそうになる。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "ふわり、と。甘い風が横を通り抜けた。"
+          "text": "あっ……！"
         },
         {
           "speaker": "ageha",
           "face": "surprise",
-          "text": "あーあ、大変じゃん！ 待ってて、今やるから"
+          "text": "大丈夫？ ケガしてない？"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "声の方を見る間もなく、誰かがしゃがんで散らばった荷物をてきぱきと拾い集めてくれていた。"
+          "text": "転がっていくマウスピースを、ネイルの光る指がさっと拾った。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "ネイルの施された指先が、転がったフレーバーの袋を丁寧に紙袋へ戻していく。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "雑に放り込むんじゃなくて、一つずつ向きを揃えて。"
+          "text": "彼女は残りの道具も、一つずつ向きを揃えて紙袋に戻してくれた。"
         },
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "はい、できたっ！ ……結構重いね、これ全部一人で持ってたの？ ガチえらいじゃん"
+          "text": "はい、これで全部かな？"
         },
         {
           "speaker": "hajime",
-          "face": "surprise",
-          "text": "あ……ありがとうございます、すみません"
-        },
-        {
-          "type": "fx",
-          "id": "flash"
+          "face": "normal",
+          "text": "すみません、ありがとうございます"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "顔を上げた。女の子が立っている。はちみつ色のツインテールに、クマの髪留め。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "笑い方がすごく自然で、なんだか、眩しかった。"
+          "text": "顔を上げると、はちみつ色のツインテールに、クマの髪留め。"
         },
         {
           "type": "intro",
@@ -90,59 +119,87 @@
           "variant": "unknown"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "紙袋を受け取るとき、ふわっとパインみたいな甘い匂いがした。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……ホワイトグミベア？）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "（これにミントをちょっと足したら、明日の……）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……いや、香水だろ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "sad",
+          "text": "（ダメだ。人の香水までシーシャの配合で考えてる）"
+        },
+        {
           "speaker": "ageha",
           "face": "normal",
-          "text": "気をつけてねー！ 袋もう一個あった方がいいかも！ じゃね〜"
+          "text": "……ん？ まだなんか落ちてる？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "あ、いえ！ 全部あります！"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "そ？ じゃ、今度は両手でねー！"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "彼女は軽く手を振って、そのまま商店街の人波に溶けていった。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……その場に、甘い残り香だけが漂っている。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "パイナップルのような、トロピカルな甘さ。でも、安い香水のそれとは全然違う。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "もっと柔らかくて、じんわりとした甘さだった。"
+          "text": "彼女はひらひらと手を振って、石段を下りていった。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（……この匂い、知ってる。しろくまグミだ。シーシャのフレーバーの）"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（どこかの店で吸ってきた帰りかな。……いや、考えすぎか）"
+          "text": "（……何しに来たんだっけ、俺）"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "（……てか、人の残り香をフレーバーで例えるなんて。我ながら、職業病だなあ）"
+          "text": "（そうだ。落ち着きに来たんだった）"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch1_kannon_prayer",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_kannon_night.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "お堂の前に紙袋を置いた。中を確かめかけて、手を引っ込めた。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "紙袋を持ち直してtonariへ戻り、荷物をスミさんに渡した。"
+          "text": "目を閉じて、手を合わせる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "（明日、いつも通りの一台が作れますように）"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "でも、あの甘い残り香が、しばらく鼻の奥から消えなかった。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
+          "text": "ひとつ息を吐いて、紙袋を両手で抱え、tonariに戻った。"
         }
       ]
     },
@@ -523,7 +580,7 @@
     },
     {
       "dialogue_id": "ch1_ageha_return_bag",
-      "comment": "#4640 第1章、出会い（ch1_ageha_encounter）の後、DAY6以降のシフト帰りに一度だけ（daily/tonari.js の afterShiftErrand）。初対面で紙袋をこぼしたのを拾ってもらったお返し。まだ名乗っていないので、地の文は「彼女」。",
+      "comment": "旧セーブで商店街の初対面を読んだ場合に限り、DAY6以降のシフト帰りに一度だけ。",
       "lines": [
         {
           "speaker": "",

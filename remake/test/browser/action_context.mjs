@@ -84,21 +84,14 @@ await suite('action-context', async check => {
         return rows;
       });
       for (const r of rows) {
-        const seen = r.chapter === 1 && r.day >= 4;
-        assert.equal(r.first.done, seen); assert.equal(r.first.trace.includes('ch1_ageha_encounter'), seen);
+        assert(!r.first.done && !r.first.trace.includes('ch1_ageha_encounter'));
+        assert(!r.first.trace.includes('ch1_ageha_return_bag'));
         assert(!r.replayed && !r.oldReplayed); assert(!r.first.met && !r.first.nameKnown);
         assert.equal(r.first.money, r.old.money); assert.equal(r.first.stamina, r.old.stamina);
         // 店番は昼から夜まで（TFL62）: 上がりは夜の時間帯になる（行動枠を進めるのは calendar）
         assert.equal(r.first.slot, Math.max(r.slot, 1)); assert.deepEqual(r.first.stats, r.old.stats);
         assert(r.first.money >= 38000); assert.match(r.first.bg, /bg_tonari_inside/);
-        if (seen) {
-          assert(r.first.trace.indexOf('remake_baito_end') < r.first.trace.indexOf('ch1_ageha_encounter'));
-          const lines = r.first.lines.filter(l => l.id === 'ch1_ageha_encounter');
-          assert(lines.every(l => /bg_street/.test(l.bg) && l.slot === Math.max(r.slot, 1)));
-          assert(lines.every(l => !/夕暮れ|夕陽/.test(l.text)));
-          assert.match(lines[0].text, /シフトが終わったあと/);
-          assert(lines.some(l => /荷物をスミさんに渡した/.test(l.text)));
-        }
+        assert(r.first.trace.includes('remake_baito_end'));
       }
       assert.equal(rows[2].first.money - rows[1].first.money, 5000, 'LIME shift bonus changed');
     }, options);
@@ -134,8 +127,8 @@ await suite('action-context', async check => {
         }
       }
       const r = await nextMorning(page, day);
-      assert.equal(r.slot, 0); assert.equal(!!r.flags._ev_ageha_cameo, action === 'baito');
-      assert.equal(r.trace.includes('ch1_ageha_encounter'), action === 'baito');
+      assert.equal(r.slot, 0); assert.equal(!!r.flags._ev_ageha_cameo, false);
+      assert.equal(r.trace.includes('ch1_ageha_encounter'), false);
       assert.equal(r.trace.includes('ch1_day5_sumi_story'), day === 5);
       assert.equal(r.trace.filter(id => /^remake_homecoming_/.test(id)).length,
         day === 5 || !['rest', 'shopping'].includes(action) ? 1 : 0);
@@ -168,6 +161,11 @@ await suite('action-context', async check => {
       assert.equal(r.flags._last_night, branch);
       assert.equal(r.trace.filter(id => id === 'ch1_day7_last_night').length, 1);
       assert.equal(r.trace.filter(id => /^remake_homecoming_/.test(id)).length, branch === 'sleep_early' ? 0 : 1);
+      assert.deepEqual(r.trace.filter(id => ['ch1_kannon_eve', 'ch1_ageha_encounter', 'ch1_kannon_prayer', 'ch1_day7_last_night'].includes(id)),
+        ['ch1_kannon_eve', 'ch1_ageha_encounter', 'ch1_kannon_prayer', 'ch1_day7_last_night']);
+      assert(r.flags._ev_ageha_cameo && r.flags._ev_ageha_kannon && !r.flags.known_name_ageha);
+      const encounter = r.lines.filter(l => l.id === 'ch1_ageha_encounter');
+      assert(encounter.every(l => /bg_kannon(?:_rain)?_night/.test(l.bg)), JSON.stringify(encounter));
       const menu = r.lines.filter(l => l.id === 'ch1_day7_last_night');
       assert.match(menu[0].text, /閉店後のtonari/);
       assert(menu.every(l => /bg_tonari_inside(?:_overcast)?_night/.test(l.bg)), JSON.stringify(menu));

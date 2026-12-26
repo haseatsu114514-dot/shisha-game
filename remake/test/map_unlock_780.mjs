@@ -84,14 +84,11 @@ reset({spotVisits:{kannon:1}});assert(access.spotVisible(kannon),'legacy visit s
 reset({day:3,growth:{earned:0,hidane:{sense:1}}});growthOn=true;
 assert(access.spotVisible(kannon),'legacy wallet and colored gifts count');
 levels=true;
-reset({day:3,growth:{levelVersion:1}});
-assert(!access.spotVisible(kannon),'a new DAY3 map waits for the temple introduction');
-state.flags._kannon_growth_intro_done=true;
-assert(access.spotVisible(kannon),'the introduction reveals the temple');
-reset({day:3,growth:{levelVersion:1,legacySkills:[]}});
-assert(access.spotVisible(kannon),'migrated access survives even without remaining fire seeds or skills');
-reset({day:4});
-assert(access.spotVisible(kannon),'saves past DAY3 need no new introduction');
+for (const old of [{}, {flags:{_kannon_growth_intro_done:true,_spot_guide_adam:true},spotVisits:{kannon:1}}, {growth:{levelVersion:1,legacySkills:[]}}, {day:4}, {chapter:2,day:15}]) {
+  reset({day:3,...old});
+  assert(!access.spotVisible(kannon),'観音堂は旧保存・周回でもシナリオ専用');
+  assert.equal(access.spotAvailability(kannon).why,'locked');
+}
 levels=false;
 growthOn=false;
 reset({story:{naru:2},flags:{_spot_guide_naru:true}});

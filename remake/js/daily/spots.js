@@ -543,9 +543,9 @@ export function visitedToday(spotId) {
 
 export function isUnlocked(spot) {
   if (spot.boardOnly) {
-    // DAY3の本筋で案内を受けるまでは隠す。案内済みの周回と旧盤から移行した保存では入口を残す。
+    // 観音堂は大会前夜の物語専用。旧盤の再現時だけ当時の解放条件を使う。
+    if (levelGrowth()) return false;
     if (state.chapter === 1 && state.day < 3 && !state.flags._kannon_growth_intro_done) return false;
-    if (levelGrowth() && (state.chapter > 1 || state.day > 3 || state.flags._ch1_day3_kannon_done || state.growth?.legacySkills)) return true;
     if (state.flags._kannon_growth_intro_done || state.flags._delivery_adam_done || state.growth?.earned > 0 || hidaneTotal() > 0) return true;
   }
   if (spot.id === "rojiura_cinema") return cinemaDiscovered(state);
