@@ -11,6 +11,7 @@ import { state, config } from "../core/state.js";
 import { addMoney, addStamina, step, currentCondition, affinityLevel } from "../core/stats.js";
 import { playBgm, requestedBgm } from "../core/audio.js";
 import { isRainy } from "./weather.js";
+import { shopClimate } from "./story-date.js";
 import { dirhamText } from "../chapters/ch4-dubai-local.js";
 import { readGalleryProgress } from "../core/gallery-progress.js";
 import {
@@ -123,6 +124,7 @@ export async function runVenueFloorShift({
         visitor,
         floorPerks,
         rainy,
+        climate: shopClimate(owner),
         night: isNight,
         dusk: isDusk,
         art: dayArt,
@@ -130,7 +132,7 @@ export async function runVenueFloorShift({
         isCurrent: current,
         signal: controller.signal,
       };
-      const openTutorial = async () => Boolean(await view.runTonariFloor({ ...options, tutorial: true })) && current();
+      const openTutorial = async () => Boolean(await view.runTonariFloor({ ...options, climate: null, tutorial: true })) && current();
       if (offerTutorial && !progress.nights && !await openTutorial()) return null;
       for (;;) {
         result = await view.runTonariFloor({ ...options, offerTutorial });

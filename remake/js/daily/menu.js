@@ -31,6 +31,7 @@ import { MAX_LEVEL, growthEnabled, growthView, gaugeAt, hidaneTotal, openGrowthB
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals, perkIcon } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
+import { shopClimate } from "./story-date.js";
 import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
@@ -686,12 +687,14 @@ function boardShortcut(openBoard) {
 function agenda(seen) {
   const plan = chapterPlanner(state, { nameOf: id => displayName(id, state) });
   const rows = [];
+  const booked = new Set();
   const row = (date, label, time = "") => el("li.dm-appointment", [
     el("span.dm-when", [date, time ? el("span.dm-time", { text: `・${time}` }) : null]),
     el("strong", { text: label }),
   ]);
   for (const day of plan.days) {
-    const date = day.today ? "今日" : day.date === state.day + 1 ? "明日" : `${day.number}日目`;
+    const date = day.today ? "今日" : day.date === state.day + 1 ? "明日" : day.calendar.label;
+    const prior = rows.length;
     const bookings = new Map();
     for (const [slot, entries] of day.slots.entries()) {
       if (day.today && slot < state.slot) continue;
@@ -703,17 +706,56 @@ function agenda(seen) {
     }
     for (const [label, time] of bookings) rows.push(row(date, label, time));
     if (day.goal && state.chapter === 1 && state.flags?._c_station_registered) rows.push(row(date, `大会「${plan.goal}」`));
+    if (rows.length > prior) booked.add(day.date);
   }
   const heading = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-schedule" } }, [
     el("img.dm-agenda-art", { src: imgFileUrl("ui/menu-notebook/agenda.webp"), alt: "" }),
-    el("span", { text: "これからの予定" }),
+    el("span", { text: portraitOnly() ? "予定" : "これからの予定" }),
     el("small.dm-group-count", { text: `${rows.length}件` }),
   ]);
   const section = menuDetails("details.dm-card.dm-agenda", heading, seen, "schedule", () => [
     rows.length ? el("ul.dm-appointments", rows) : el("p.dm-empty", { text: "決まっている予定はありません。" }),
   ], true);
   section.dataset.test = portraitOnly() ? "sheet-menu-agenda" : "menu-agenda";
-  return section;
+  if (!portraitOnly() || !plan.days.length) return section;
+  const today = shopClimate(state);
+  const date = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-calendar" },
+    "aria-label": `カレンダー　${today.label}・${today.name}　外気温${today.temperature}℃` }, [
+    el("span", { text: today.label }),
+    el("small.dm-temp", { text: `${today.name} ${today.temperature}℃` }),
+  ]);
+  const calendar = menuDetails("details.dm-calendar", date, seen, "calendar", () => [calendarPage(plan.days, booked)]);
+  return el("div.dm-schedule", [calendar, section]);
+}
+
+// 手帳で見られるのは今日から章末まで。約束の印は予定欄と同じものだけ。先の天気や未読の出来事は出さない。
+function calendarPage(days, booked) {
+  const months = [...new Set(days.map(d => d.calendar.month))];
+  let index = 0;
+  const prev = dom("button", { type: "button", text: "前月", onclick: () => show(index - 1) });
+  const next = dom("button", { type: "button", text: "翌月", onclick: () => show(index + 1) });
+  const title = dom("b", { "aria-live": "polite" });
+  const dates = dom("div.vt-dates");
+  function show(i) {
+    index = i;
+    const rows = days.filter(d => d.calendar.month === months[i]);
+    const first = rows[0].calendar;
+    title.replaceChildren(`${first.month}月・${first.name}`, dom("span", { text: `${first.popular}が人気` }));
+    prev.disabled = !index;
+    next.disabled = index === months.length - 1;
+    dates.replaceChildren(...Array.from("日月火水木金土", text => dom("small", { text })),
+      ...rows.map(({ calendar, date, today, number, prep }) => dom("span", {
+        text: String(calendar.day), style: { gridColumn: String(calendar.weekday + 1) },
+        "aria-current": today ? "date" : null,
+        "aria-label": [calendar.label, prep ? `出発前${number}日目` : `DAY ${number}`, booked.has(date) ? "予定あり" : ""].join(" "),
+        class: booked.has(date) ? "booked" : "",
+      })));
+  }
+  show(0);
+  return dom("div.vt-month", [
+    dom("div.vt-month-title", [prev, title, next]), dates,
+    dom("div.vt-date-key", { text: "今日から章末まで　◆ 予定あり" }),
+  ]);
 }
 
 // 主人公の机に大会のパスと旅先の記念品が増える。既存の章番号だけを参照する。

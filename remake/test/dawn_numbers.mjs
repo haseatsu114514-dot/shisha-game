@@ -1,5 +1,6 @@
 // 夜明けカードをDOM/WAAPIの通常完了・中断で検証（illness.mjs の日替わり回帰から実行）。
 import assert from "node:assert/strict";
+import { shopClimate } from "../js/daily/story-date.js";
 import fs from "node:fs/promises";
 import vm from "node:vm";
 import { chapterDay, chapterDaysLeft, relationshipElapsedDay } from "../js/core/chapter-clock.js";
@@ -57,6 +58,7 @@ async function checkDawn(info, { reduced = false, cancel = false, failMid = fals
   const mocks = {
     "util.js": { el, sleep: async () => sample(), nextFrame: async () => sample() },
     "audio.js": { SE: { tick() {}, birds() { birds++; } } },
+    "story-date.js": { shopClimate },
     "weather.js": { WEATHER_LABEL },
     "transition-moves.js": { moveCurtain() {}, moveStyle() {} },
     "state.js": { state: {} }, "entry-sound.js": { createEntrySound() {} }, "store-arrival.js": { withStoreArrival() {} },
