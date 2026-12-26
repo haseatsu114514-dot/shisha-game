@@ -1,6 +1,8 @@
 /* 水煙VSの配合。上は秤のために空け、内訳・味のタブ・棚・計量操作はすべて解説の下に置く。 */
 .vtc[data-step="mix"] {
   --cp: calc(36.3 * var(--u));
+  --mix-top: max(var(--u), var(--vs-safe-top));
+  --mix-key: calc(44px / var(--sv-scale, 1));
   --scale-bottom: max(66px, 7.6 * var(--u));
   --weigh: calc(100cqh - var(--safe-b) - var(--mix-top) - var(--cp) - var(--scale-bottom));
   --scale-w: min(calc(26 * var(--u)), calc(.9 * var(--weigh)));
@@ -29,6 +31,7 @@
 }
 .vtc[data-step="mix"] .vtc-scale-digits { top: 81%; height: 16.5%; font-size: max(12px, calc(.075 * var(--scale-w))); line-height: 1; }
 .vtc[data-step="mix"] > .vtc-thermo {
+  --gauge-top: calc(max(1.3 * var(--u), var(--vs-safe-top)) + 9.6 * var(--u));
   height: calc(var(--weigh) + var(--mix-top) - var(--gauge-top) + var(--th-note));
 }
 .vtc[data-step="mix"] .vtc-mix-controls {
@@ -38,12 +41,12 @@
 }
 .vtc[data-step="mix"] .vtc-mix-arrow { display: none; }
 .vtc[data-step="mix"] .vtc-genres {
-  grid-template-columns: max(44px, 4.8 * var(--u)) repeat(4,minmax(0,1fr));
+  grid-template-columns: max(var(--mix-key), 4.8 * var(--u)) repeat(4,minmax(0,1fr));
   gap: 2px;
 }
 .vtc[data-step="mix"] .vtc-genres button {
   display: flex;
-  height: max(44px, calc(4.9 * var(--u)));
+  height: max(var(--mix-key), calc(4.9 * var(--u)));
   gap: 1px;
   align-items: center;
   justify-content: center;
@@ -58,9 +61,16 @@
   font: 700 max(12px, calc(1.26 * var(--u)))/1.38 var(--font);
   letter-spacing: -.05em;
 }
-.vtc[data-step="mix"] .vtc-genres button > svg { width: 1.25em; height: 1.25em; }
+/* 長いカテゴリ名も同じ行に残して、下段を好みの印だけにする。 */
+.vtc[data-step="mix"] .vtc-genres button > svg {
+  width: min(1.25em, 100% - 4.85em);
+  height: 1.25em;
+}
 .vtc[data-step="mix"] .vtc-genres b { font: inherit; }
-.vtc[data-step="mix"] .vtc-genres .sv-demand { flex-basis: 100%; --mark: max(17px, calc(1.85 * var(--u))); }
+.vtc[data-step="mix"] .vtc-genres .sv-demand {
+  flex-basis: 100%;
+  --mark: min(2.4 * var(--u), max(18px / var(--sv-scale, 1), 2.1 * var(--u)));
+}
 .vtc[data-step="mix"] .vtc-genres [aria-pressed="true"] {
   background: #ffe477;
   border-color: #fff6b2;
@@ -157,8 +167,8 @@
 .vtc[data-step="mix"] .vtc-help::after {
   content: "";
   position: absolute;
-  width: max(100%,44px);
-  height: max(100%,44px);
+  width: max(100%, var(--mix-key));
+  height: max(100%, var(--mix-key));
   bottom: -4px;
   right: -6px;
 }
@@ -171,14 +181,14 @@
   background: transparent;
 }
 .vtc[data-step="mix"] .vtc-mix-selected button:not(:first-child) {
-  width: max(44px, calc(5 * var(--u)));
-  height: max(44px, calc(5 * var(--u)));
+  width: max(var(--mix-key), calc(5 * var(--u)));
+  height: max(var(--mix-key), calc(5 * var(--u)));
   border-color: #d2b1e0;
   font-size: max(19px, calc(2.3 * var(--u)));
 }
 .vtc[data-step="mix"] .vtc-mix-selected > b { font-size: max(14px, calc(1.8 * var(--u))); }
 .vtc[data-step="mix"] .vtc-mix-ok {
-  min-height: max(44px, calc(5.1 * var(--u)));
+  min-height: max(var(--mix-key), calc(5.1 * var(--u)));
   border: 1px solid #ffe7af;
   border-radius: calc(1.2 * var(--u));
   background: linear-gradient(#ffde9b, #eeae5b);
@@ -651,7 +661,7 @@
   & .vtc-wants.on { color: #2a1535; background: #ffdf78; font-weight: 900; }
 }
 /* 縮小中の外枠内では、端末の安全域を外枠の座標で確保する。 */
-.vtc:is([data-step="pack"], [data-step="holes"], [data-step="pull"]:not([data-result])) {
+.vtc:is([data-step="mix"], [data-step="pack"], [data-step="holes"], [data-step="pull"]:not([data-result])) {
   --vs-safe-top: calc(env(safe-area-inset-top, 0px) / var(--sv-scale, 1));
   --safe-b: calc(env(safe-area-inset-bottom, 0px) / var(--sv-scale, 1));
   & .vs-foe { top: max(var(--u), var(--vs-safe-top)); }
@@ -1251,8 +1261,9 @@
 .vtc[data-step="mix"] {
   & .vtc-leaf:disabled { opacity: .46; cursor: default; }
   & :is(.vs-foe-seat, .vs-foe-say) { display: none; }
-  & .vs-foe { width: auto; }
-  & .vs-judges { margin: 0; width: max(44px, 4.4 * var(--u)); }
+  & .vs-foe { width: auto; height: max(var(--mix-key), 4.4 * var(--u)); }
+  & .vs-judges { margin: 0; width: auto; height: 100%; }
+  & .vs-judges-face svg { width: 50%; }
 }
 .vs-foe-card { height: 100%; box-sizing: border-box; padding: calc(.18 * var(--u)); background: var(--foe); clip-path: polygon(11% 0, 100% 0, 89% 100%, 0 100%); }
 .vs-foe-face { position: relative; height: 100%; overflow: hidden; background: #241a33; clip-path: inherit; }
