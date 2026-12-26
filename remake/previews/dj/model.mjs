@@ -212,7 +212,7 @@ export function playDeck(m, id, now) {
     const errorMs = (fb - c.start) * 60000 / from.bpm, grade = gradeOf(errorMs, m.allowance, from.bpm, m.set);
     anchor(d, now, 0);
     c.pressed = { errorMs, grade, beat: fb, at: now }; m.lastPlay = { id, errorMs, grade, at: now };
-    m.phase = 'mix'; m.fader = { reached: null, checks: 0, hits: 0, combo: 0, best: 0, lastBeat: 0, last: null, inTime: 0, off: false, fixes: 0,
+    m.phase = 'mix'; m.fader = { reached: null, trace: [], checks: 0, hits: 0, combo: 0, best: 0, lastBeat: 0, last: null, inTime: 0, off: false, fixes: 0,
       correcting: Math.abs(phaseError(from, d, now)) > m.set.syncBand + 1e-9, mix0: m.mix, touched: false };
     m.floor = clamp(m.floor + GRADE_FLOOR[grade], 0, 1);
   } else {
@@ -291,6 +291,8 @@ function followCheck(m, beatInMix, inTime = true) {
     const hit = Math.abs(toward(m) - guideAt(f.lastBeat / PHRASE)) <= m.set.band;
     f.checks++;
     if (inTime) f.inTime++; else changeHeat(m, SLIP_FLOOR, 'beat');
+    // Preserve neutral beats before the first touch without awarding a hit.
+    f.trace.push(!f.touched && hit ? 'idle' : hit ? 'hit' : 'miss');
     if (!f.touched && hit) continue;
     if (hit) { f.hits++; f.combo++; f.best = Math.max(f.best, f.combo); m.floor = clamp(m.floor + FOLLOW_FLOOR.hit, 0, 1); }
     else { f.combo = 0; changeHeat(m, FOLLOW_FLOOR.miss, 'fader'); }
@@ -383,12 +385,12 @@ export function scoreSet(m) {
   const challengeBonus = t.filter(x => x.pick === 'challenge' && x.grade === 'PERFECT').length * PERFECT_BONUS;
   const total = clamp(base + bonus + scratchBonus + challengeBonus + fxBonus, 0, 100);
   return { total, base, tech, selection, genreHits, inKey: keyMisses === 0, keyMisses, fxBonus, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: floorPercent(m.floor), set: m.set.name,
-    transitions: t.map(x => ({ from: x.from, to: x.to, fx: x.fx, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, fixes: x.fixes })) };
+    transitions: t.map(x => ({ from: x.from, to: x.to, trace: x.trace, errorMs: x.errorMs, fx: x.fx, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, fixes: x.fixes })) };
 }
 function finishTransition(m, now, view) {
   const c = m.cue, from = m.decks[c.from], to = m.decks[c.to], f = m.fader;
   const score = scoreTransition({ sync: f.checks ? f.inTime / f.checks : 1, playMs: Math.abs(c.pressed.errorMs), reached: f.reached, follow: f.checks ? f.hits / f.checks : 0, allowance: m.allowance || 0, grade: c.pressed.grade, bpm: from.bpm });
-  const record = { ...score, from: from.track, to: to.track, fx: c.fx, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick, fixes: f.fixes };
+  const record = { ...score, trace: f.trace, errorMs: c.pressed.errorMs, from: from.track, to: to.track, fx: c.fx, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick, fixes: f.fixes };
   m.transitions.push(record); view.transition = record; m.pendingPick = null;
   m.floor = clamp(m.floor + RANK_FLOOR[score.rank], 0, 1);
   anchor(from, now); from.playing = false; view.stopped = c.from; m.master = c.to;
