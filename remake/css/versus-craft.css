@@ -1100,7 +1100,7 @@
 @container vtshell (width < 310px) {
   .vs-foe-seat { display: none; }
 }
-/* 配合中の上段は審査員表と同じ順の四つの印。人数も含めて一つのボタンで表を開く。 */
+/* 配合中の上段は審査員表と同じ順の四つの印。人気度も含めて一つのボタンで表を開く。 */
 .vs-tastes { display: none; }
 .vtc[data-step="mix"] {
   & .vs-foe { width: calc(27 * var(--u)); }
@@ -1132,12 +1132,8 @@
     font: 700 max(14px, 1.65 * var(--u))/1 var(--font);
     font-variant-numeric: tabular-nums;
   }
-  & .vs-tastes > span { display: flex; align-items: center; }
-  & .vs-tastes i { width: 1.3em; aspect-ratio: 1; margin-right: .14em; }
+  & .vs-tastes i { width: 1.3em; }
   & .vs-tastes svg { width: 100%; }
-  & .vs-tastes small { font-size: 12px; color: #e2d6eb; }
-  & .vs-tastes [data-count="0"] { color: #beaeca; }
-  & .vs-tastes [data-count="0"] i { opacity: .68; }
 }
 @container vtshell (width < 350px) {
   .vtc[data-step="mix"] .vs-tastes { font-size: 13px; }

@@ -39,8 +39,8 @@ function coachFor(cs, { first, retry, judges, free }) {
     if (n) return first ? `この吸い感が好きな審査員は${n}人です♪` : `この吸い感が好きな審査員は${n}人だ`;
     return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
-  const mixTip = first ? "数字は、その味が好きな審査員の人数ですッ！"
-    : free ? "数字は、その味が好きな審査員の人数" : "印の横の数字は、その味が好きな人数だ";
+  const mixTip = first ? "数字は味の人気度！ 苦手な人がいると下がりますッ！"
+    : free ? "数字は味の人気度。苦手な人がいるとマイナス" : "数字は味の人気度。苦手な人の分は引いてあるぞ";
   function lesson(brief, instructions) {
     const lines = retry ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
@@ -98,7 +98,7 @@ function coachFor(cs, { first, retry, judges, free }) {
       }
       if (id === "pack" && step?.selected) {
         const now = drawLabel(drawResistance({ ...cs, pack: step.selected.value, holes: null }));
-        if (free) return `今は「${now}」。次の穴の数でも変えられるよ`;
+        if (free) return `この詰め方なら「${now}」。穴の数でも変えられるよ`;
         return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」。穴でもう一度動かせるぞ`;
       }
       if (id === "holes" && step?.phase === "choose") {
