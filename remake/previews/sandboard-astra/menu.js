@@ -7,9 +7,19 @@ import { TIER_LABEL, TIERS } from "../../js/core/play-tiers.js";
 export const levels = [...TIERS, "naru"];
 export const label = level => TIER_LABEL[level] || "なる";
 export const number = n => n.toLocaleString("en-US");
-export function clock(t) {
-  const ticks = Math.round(t * 10);
-  return Math.floor(ticks / 600) + ":" + String(Math.floor(ticks / 10) % 60).padStart(2, "0") + "." + ticks % 10;
+export function clock(t, detailed = false) {
+  const scale = detailed ? 100 : 10;
+  const ticks = Math.round(t * scale);
+  return Math.floor(ticks / (60*scale)) + ":" + String(Math.floor(ticks / scale) % 60).padStart(2, "0")
+    + "." + String(ticks % scale).padStart(detailed ? 2 : 1, "0");
+}
+
+export function marginText(duel, photo) {
+  if (!photo) return duel.gap.toFixed(1) + "秒差";
+  if (!photo.gap) return "同タイム";
+  // 写真と順位表の両方で、百分の一秒にそろえた通過時刻同士を引く。
+  const ticks = Math.abs(Math.round(photo.time*100) - Math.round(photo.rivalTime*100));
+  return ticks ? (ticks/100).toFixed(2) + "秒差" : "0.01秒未満の差";
 }
 
 const btn = (id, text, cls = "") => `<button class="slab ${cls}" data-do="${id}"><span>${text}</span></button>`;
@@ -107,8 +117,8 @@ export function guide(locked, state, fromPause = false) {
   const condition = state.embedded ? "" : "中級か上級でヌールに勝つと隠しレースが開きます。";
   const lessons = `
     <p><b>左右で岩をよけよう</b>急坂で加速。カーブは内側へ。<br>岩すれすれで得点アップ！</p>
-    <p><b>水色の台でジャンプ！</b>空中で左か右を長押しして回転！<br>早めに離し、輪が重なったら「着地」！</p>
-    <p><b>25%からブーストで岩を砕こう</b>長押しで連続。深い砂で止まるよ。<br>岩で転んだらすぐ押し直して！<br>25%未満でも残り全部で復帰できるよ。</p>
+    <p><b>水色の台でジャンプ！</b>空中で左か右を長押しして回転！<br>「離す！」の後、白線が黄色に入ったら「着地」！</p>
+    <p><b>25%からブーストで岩を砕こう</b>長押しで連続。深い砂で止まるよ。<br>転んだら黄色い輪が消える前に「復帰」！<br>25%未満でも残り全部で復帰できるよ。</p>
     <p><b>稲妻で25%補給</b>ブースト中なら最大0.75秒延長。<br>金色の砂でブーストすると最高速だよ！</p>
     `;
   return panel(locked ? "隠しレース" : "遊び方", locked ? "ヌールの秘密" : "ヌールのレッスン", `
@@ -120,22 +130,22 @@ export function guide(locked, state, fromPause = false) {
     </div>${fromPause ? btn("back-to-pause", "一時停止に戻る", "primary") : btn("home", "戻る", "primary")}`);
 }
 
-export function results(r, record, unlocked, pinned, stats, state, awardNote, delta, reply) {
+export function results(r, record, unlocked, pinned, stats, state, awardNote, delta, reply, photo) {
   const duel = r.race;
   const winner = duel?.won;
   const title = duel ? (winner ? "VICTORY" : "FINISH") : "練習完了";
   const stat = (label, value) => `<div><span>${label}</span><b>${value}</b></div>`;
   const grid = `<div class="stats">${stat("最高速度", Math.round(toKmh(stats.topSpeed))+" km/h")}${stat("稲妻", stats.bolts)}${stat("最高コンボ", r.maxCombo)}${stat("最大回転", r.bestTrick + "°")}${stat("完璧な着地", r.perfect)}${stat("ブースト", r.boosts)}${stat("岩の粉砕", r.smashed)}${stat("転倒", r.falls)}</div>`;
-  const player = [face("hajime"), "はじめ", r.time];
-  const opponent = duel && [face(duel.who), rivalName(duel.who), duel.rivalTime];
+  const player = [face("hajime"), "はじめ", photo?.time ?? r.time];
+  const opponent = duel && [face(duel.who), rivalName(duel.who), photo?.rivalTime ?? duel.rivalTime];
   const vs = duel ? `<div class="outcome">
     <div class="total"><i>${r.rank}</i><div><small>${record ? "NEW BEST!" : "SCORE"}</small><strong>${number(r.score)}</strong></div></div>
-    ${(winner ? [player, opponent] : [opponent, player]).map(([src, who, time], i) => `<div class="finisher"><b>${i + 1}</b><img src="${src}" alt="">${who}<strong>${clock(time)}</strong></div>`).join("")}
+    ${(winner ? [player, opponent] : [opponent, player]).map(([src, who, time], i) => `<div class="finisher"><b>${i + 1}</b><img src="${src}" alt="">${who}<strong>${clock(time, !!photo)}</strong></div>`).join("")}
     </div>` : "";
   let feedback;
   if (duel) {
     const [mood, line] = reply;
-    const margin = duel.gap === 0 ? (winner ? "僅差で勝利！" : "惜しい、僅差！")
+    const margin = photo ? marginText(duel, photo) + (winner ? "で勝利！" : " 惜しい！")
       : winner ? duel.gap.toFixed(1) + "秒差で勝利！" : "あと " + duel.gap.toFixed(1) + " 秒！";
     feedback = `<div class="verdict"><b>${margin}</b>${delta === null ? "" : `<span class="${delta < 0 ? "faster" : ""}">${difference(delta)}</span>`}</div>
       <div class="reply" data-mood="${mood}"><img src="${scenery}shout_${duel.who}.webp" alt="${rivalName(duel.who)}"><p>${line}</p></div>
