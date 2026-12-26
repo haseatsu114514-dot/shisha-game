@@ -220,6 +220,21 @@
   transform-origin: left;
 }
 .sv-dr-compare td:first-child i::after { transform-origin: right; }
+/* 使った葉だけに分量の目盛りを引く。中央の箱を挟んで左右のグラム数を読む。 */
+.sv-dr-blend tr:not(:first-child) td {
+  color: #867597;
+  font-weight: 500;
+}
+.sv-dr-blend tr:not(:first-child) td:has(i) {
+  background: color-mix(in srgb,var(--color) 21%,var(--paper));
+  color: var(--base);
+  font-weight: 900;
+}
+.sv-dr-blend tr:nth-child(even) td:has(i) { background: color-mix(in srgb,var(--color) 34%,var(--paper)); }
+.sv-dr-blend td i { background: #2611311c; height: max(3px,.7cqh); }
+.sv-dr-blend td:first-child i::after { background: #d6175d; }
+.sv-dr-blend td:last-child i::after { background: #bd6500; }
+.sv-dr-blend tr:nth-child(even) th { background: #f5edff; }
 .sv-dr-compare .best span { background: var(--color); padding-inline: .45em; clip-path: var(--menu-cut); }
 .sv-dr-blend th:has(.shop-product-art) { text-align: left; padding-left: 1.95em; letter-spacing: -.035em; position: relative; }
 .sv-dr-blend .shop-product-art {

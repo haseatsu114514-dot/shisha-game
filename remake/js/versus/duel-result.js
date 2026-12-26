@@ -26,7 +26,7 @@ function recipes(entries) {
       const best = step && cells.every(Number.isFinite) && Number(label) > Number(number(cells[1 - i]));
       return el("td", { dataset: { seat: i }, class: best ? "best" : "" }, [
         el("span", label),
-        amount !== null && el("i", {
+        amount !== null && (!leaf || value > 0) && el("i", {
           "aria-hidden": "true", style: { "--amount": amount },
         }),
       ]);
@@ -163,8 +163,9 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     const leads = pick !== null && totals[pick] > totals[1 - pick];
     const comeback = leads && leader !== null && leader !== pick;
     if (leads) leader = pick;
+    const unanimous = pick !== null && totals[pick] === votes.length;
     slip.append(el("strong", reason),
-      el("b", [comeback && el("em", "逆転"), seat(pick)]));
+      el("b", [comeback && el("em", "逆転"), unanimous && el("em", "満票"), seat(pick)]));
     if (pick !== null && !screen.classList.contains("is-fast")) {
       counts[pick].animate?.([{ transform: "scale(1.32)" }, { transform: "scale(1)" }],
         { duration: 240, easing: "ease-out" });
