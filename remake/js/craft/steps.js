@@ -390,6 +390,8 @@ export async function stepMix(cs) {
   const base = !cs.orderFlavorIds && mixBase(reg, ids, cap, minimum, limit, familyKeyOf);
   let swapping = false;
   const totalOf = () => Object.values(cs.mix).reduce((s, g) => s + g, 0);
+  const kindsOf = () => Object.values(cs.mix).filter(g => g > 0).length;
+  const maxKinds = cs.mixLimit ?? Infinity;
   const rule = { cap, minimum, fixed: !!format };
   if (reg?.min) Object.assign(rule, { flavor: leafName(supplyId || reg.flavor), required: reg.min, exact: reg.exact ?? "" });
   const control = (test, label, run, aria) => ({ test, label, run, aria });
@@ -427,7 +429,7 @@ export async function stepMix(cs) {
       }
       const cur = cs.mix[id] || 0;
       const next = clamp(cur + d, 0, cap);
-      if (d > 0 && totalOf() + d > cap) { SE.error(); return; }
+      if (d > 0 && (totalOf() + d > cap || (!cur && rule.atLimit))) { SE.error(); return; }
       if (d > 0 && cur + d > limit(id)) { SE.error(); toast(`${f?.short_name || f?.name || id}の${consumes ? "持ち込み" : "手持ち"}は残り${limit(id)}gまで`, { kind: "warn" }); return; }
       if (next !== cur) swapping = false; // ベース自体を量り直したら、その量から自由配合。
       cs.mix[id] = next;
@@ -482,8 +484,10 @@ export async function stepMix(cs) {
     const total = totalOf();
     const info = evaluateMix(cs);
     const weightOk = total >= minimum && total <= cap && (reg?.exact == null || total === reg.exact);
-    const singleOk = !single || !cs.singleStyle || Object.values(cs.mix).filter(g => g > 0).length === 1;
-    model.disabled = !(weightOk && info.regOk && singleOk);
+    const kinds = kindsOf();
+    rule.atLimit = kinds >= maxKinds;
+    const singleOk = !single || !cs.singleStyle || kinds === 1;
+    model.disabled = !(weightOk && info.regOk && singleOk && kinds <= maxKinds);
     model.soul = !model.disabled && !!info.soulName;
     if (single) single.pressed = !!cs.singleStyle;
     rule.total = total;
@@ -496,7 +500,8 @@ export async function stepMix(cs) {
     }
     for (const row of rows) {
       row.grams = cs.mix[row.id] || 0;
-      row.plus.disabled = swapping && row.id !== base.id && (cs.singleStyle || !base.canExchange(cs.mix, row.id, 1));
+      row.plus.disabled = (rule.atLimit && !row.grams)
+        || (swapping && row.id !== base.id && (cs.singleStyle || !base.canExchange(cs.mix, row.id, 1)));
     }
     model.bands = temperatureBands(cs);
     display?.draw(total, info, weightOk);
@@ -780,6 +785,10 @@ export async function stepPack(cs) {
   const currentDraw = drawResistance(cs);
   const lighten = lightLesson && drawLabel(currentDraw) !== "軽い";
   const panel = stepPanel("pack", "パッキング", lessonHint(cs, "pack", "空気の通り道を作る。詰め方で抜けと熱の入り方が変わる"), { directDraw: true });
+  // VSの初回ガイドでは「ノーマル」の札が選ばれている。確定前の見本にも予想の輪を出す。
+  if (panel.drawGauge && cs.practiceKind === "versus" && cs.mode === "tutorial") {
+    panel.drawGauge.forecast = drawResistance({ ...cs, pack: "normal" });
+  }
   if (!await explainStepOnce(cs, "pack")) return;
   const options = [
     { value: "fluffy", label: "ふんわり", surface: "空気を残す・軽い吸い心地", desc: "温まりやすい・葉が傷みやすい" },

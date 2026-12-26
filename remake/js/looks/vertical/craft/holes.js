@@ -8,7 +8,7 @@
 // 「決定」を押せる形で見せる（押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、アルミ→刺す→開けた穴の数の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { PRESS } from "../../../craft/holes_logic.js";
+import { PRESS, RINGS, STANDARD_OPENINGS, foilWarmupLevel } from "../../../craft/holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, ringsForTemplate } from "../../../craft/holes_templates.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sayLines, speech } from "./tutorial.js";
@@ -58,6 +58,30 @@ function patternSvg(id) {
   return `<svg class="vtc-ht-mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="vtc-ht-disc" cx="24" cy="24" r="21"/>${dots}</svg>`;
 }
 
+// ガイドと実際の選択肢で同じ配置図・効果を使う。24穴は今の吸い感を変えない。
+function fillFoilCard(card, template) {
+  const { counts } = template;
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  const feel = total > STANDARD_OPENINGS ? "軽く" : total < STANDARD_OPENINGS ? "重く" : "そのまま";
+  const heat = ["遅い", "標準", "早い"][foilWarmupLevel({ ...counts, total }) + 1];
+  card.setAttribute("aria-label", `${template.label}。吸い感は${feel}。温まりは${heat}`);
+  card.append(el("b", `${total}穴`),
+    el("span.vtc-pack-stat", ["吸い感", el("strong", feel)]),
+    el("span.vtc-pack-stat", ["温まり", el("strong", heat)]));
+}
+
+// VSは配置を決める前に、実際に刺す順と各周の穴数を見せる。図も本番の半径から。
+function ringPlan(template) {
+  const rings = ringsForTemplate(template);
+  return rings.map(ring => {
+    const circles = RINGS.map(other =>
+      `<circle r="${other.r * 20}" class="${ring.id === other.id ? "on" : ""}"/>`).join("");
+    const mark = el("span.sv-foil-mark", { html:
+      `<svg viewBox="-18 -18 36 36" aria-hidden="true">${circles}</svg>` });
+    return el("span.sv-foil-ring", [mark, ring.label, el("strong", String(ring.targets))]);
+  });
+}
+
 export const holesView = {
   id: "holes",
   step: "holes",
@@ -92,7 +116,8 @@ export const holesView = {
     });
     const [svg, liveSvg] = marks.children;
     const [holeLayer, markerLayer] = svg.children;
-    const track = cs?.practiceKind === "versus" ? document.createElementNS(svg.namespaceURI, "g") : null;
+    const versus = cs?.practiceKind === "versus";
+    const track = versus ? document.createElementNS(svg.namespaceURI, "g") : null;
     if (track) svg.prepend(track);
     const needle = liveSvg.firstElementChild;
     const grow = needle.querySelector(".vtc-grow"), halo = needle.querySelector(".vtc-grow-halo"), pressArc = needle.querySelector(".vtc-press-arc");
@@ -103,7 +128,8 @@ export const holesView = {
     // ---- 配置選び
     const cards = el("div.vtc-ht-cards", { role: "group", "aria-label": "穴の配置" });
     const infoDraw = el("span"), infoHeat = el("span");
-    const info = el("div.vtc-packinfo.vtc-ht-info", { role: "status", "aria-live": "polite", dataset: { test: "vt-holes-info" } }, [infoDraw, infoHeat]);
+    const plan = versus ? el("div.sv-foil-plan") : null;
+    const info = el("div.vtc-packinfo.vtc-ht-info", { role: "status", "aria-live": "polite", dataset: { test: "vt-holes-info" } }, plan ? [el("small", "穴を開ける順番"), plan] : [infoDraw, infoHeat]);
     const start = el("button.vtc-ok.vtc-ht-ok", { type: "button", "aria-label": "この配置で穴あけを始める", dataset: { test: "vt-holes-start" } }, [el("span.vtc-ok-t", { text: "決定" })]);
     const choose = el("div.vtc-ht", [cards, info, start]);
     // ---- 穴あけ
@@ -112,7 +138,8 @@ export const holesView = {
       el("i.vtc-fill"), el("i.vtc-fill-line"), el("span.vtc-ok-t.vtc-tool-t", { html: NEEDLE_SVG }), verb,
     ]);
     const countNum = el("b"), countAll = el("small");
-    const count = el("span.vtc-hole-count", { role: "img", dataset: { test: "vt-holes-count" }, html: icon(HOLES_ICON) }, [countNum, countAll]);
+    const currentRing = versus ? el("span.sv-foil-current") : null;
+    const count = el("span.vtc-hole-count", { role: "img", dataset: { test: "vt-holes-count" }, html: icon(HOLES_ICON) }, [countNum, countAll, currentRing]);
     const next = el("button.vtc-cta.vtc-hole-next", { type: "button", hidden: true, dataset: { test: "vt-holes-next" } });
     const timing = el("b", { text: "◆ で押す" }), length = el("b", { text: "金色で離す" });
     const lengthLabel = el("small", { text: "押す長さ" });
@@ -217,10 +244,29 @@ export const holesView = {
       active.advance();
     });
 
+    // 初回、選択肢が作られる前の1ページだけ見本を映す。操作・計測はまだ始めない。
+    let showPlans = false;
+    function showControls() {
+      const example = phase === "idle" && showPlans;
+      if (example && !cards.childElementCount) {
+        for (const template of HOLE_TEMPLATES) {
+          if (!cs.availableHoleTemplateIds.includes(template.id)) continue;
+          const card = el("button.vtc-card.vtc-ht-card", { type: "button", tabIndex: -1, inert: true }, [el("span.vtc-ht-art", { html: patternSvg(template.id) })]);
+          fillFoilCard(card, template);
+          attr(card, "aria-pressed", String(template.id === DEFAULT_HOLE_TEMPLATE));
+          cards.append(card);
+        }
+      }
+      choose.hidden = phase !== "choose" && !example;
+      punch.hidden = !choose.hidden;
+      if (info.hidden !== example) info.hidden = start.hidden = example;
+    }
+
     function drawTemplate(step, explaining) {
       if (previewDots !== step.dots) {
         previewDots = step.dots;
         track?.replaceChildren();
+        plan?.replaceChildren(...ringPlan(step.selected.template));
         holeLayer.replaceChildren();
         target = null;
         const markerHtml = step.selected.reuse ? "" : step.dots.map(({ a, ring }) =>
@@ -234,16 +280,22 @@ export const holesView = {
       }
       for (const dot of dots.children) attr(dot, "aria-pressed", String(step.redo.has(dot.dataset.key)));
 
-      // 札は大きく「軽くする／普通／重くする」、下に小さく穴の数。リング別の内訳は各札の読み上げに残す。
       if (cardOptions !== step.options) {
         cardOptions = step.options;
-        cards.replaceChildren(...step.options.map(item => el("button.vtc-card.vtc-ht-card", {
-          type: "button", dataset: { live: item.test, test: `vt-${item.test}` }, "aria-label": item.label || item.name,
-          onclick: () => { if (chooser() === step) { step.select(item); sync(); } },
-        }, [
-          el("span.vtc-ht-art", { html: patternSvg(item.reuse ? "" : item.template.id) }), el("b", { text: item.name }),
-          item.holes ? el("small.vtc-ht-holes", { text: item.holes, title: item.label }) : null,
-        ])));
+        cards.replaceChildren(...step.options.map(item => {
+          const art = el("span.vtc-ht-art", { html: patternSvg(item.reuse ? "" : item.template.id) });
+          const button = el("button.vtc-card.vtc-ht-card", {
+            type: "button", dataset: { live: item.test, test: `vt-${item.test}` }, "aria-label": item.label || item.name,
+            onclick: () => { if (chooser() === step) { step.select(item); sync(); } },
+          }, [art]);
+          if (versus && !item.reuse) {
+            fillFoilCard(button, item.template);
+          } else {
+            button.append(el("b", item.name));
+            if (item.holes) button.append(el("small.vtc-ht-holes", { text: item.holes, title: item.label }));
+          }
+          return button;
+        }));
       }
       const paused = !!panel.closest("[inert]");
       step.options.forEach((item, i) => {
@@ -252,8 +304,10 @@ export const holesView = {
         card.classList.toggle("recommended", !!item.recommended);
         attr(card, "aria-pressed", String(item === step.selected));
       });
-      if (infoDraw.textContent !== step.draw) infoDraw.textContent = step.draw;
-      if (infoHeat.textContent !== step.heat) infoHeat.textContent = step.heat;
+      if (!plan) {
+        if (infoDraw.textContent !== step.draw) infoDraw.textContent = step.draw;
+        if (infoHeat.textContent !== step.heat) infoHeat.textContent = step.heat;
+      }
       start.disabled = !explaining && (paused || step.disabled);
       attr(start, "aria-label", step.startLabel);
       ctrlSig = "choose|";
@@ -263,6 +317,8 @@ export const holesView = {
     function drawRing(ring) {
       if (!track || !ring) return;
       const { r, phase, total, filled } = ring;
+      if (currentRing.textContent !== ring.label) currentRing.textContent = ring.label;
+      currentRing.classList.toggle("complete", filled === total);
       if (track.dataset.radius !== String(r) || !track.childElementCount) {
         track.dataset.radius = String(r);
         track.setAttribute("transform", `rotate(${fixed(phase * 180 / Math.PI - 180 / total)})`);
@@ -295,7 +351,7 @@ export const holesView = {
 
     /** 左下の開けた数。 */
     function drawCount(holes, total) {
-      const sig = `${holes.length}/${total}`;
+      const sig = `${holes.length}/${total}${currentRing?.textContent ? "、" + currentRing.textContent : ""}`;
       if (sig === countSig) return;
       countSig = sig;
       count.setAttribute("aria-label", `開けた穴 ${sig}`);
@@ -342,6 +398,10 @@ export const holesView = {
       guideStep(step) {
         // 針を合わせる説明の間は「刺す」。指を離す段でだけ、押し切った金色にする。
         if (phase !== "idle") return;
+        if (versus) {
+          showPlans = [].concat(step?.target).includes("cards");
+          showControls();
+        }
         const release = step?.target === "poke";
         paintPoke(release ? 1 : 0, 0, release ? "good" : "");
       },
@@ -370,8 +430,8 @@ export const holesView = {
           attr(pressArc, "opacity", "0");
         }
         ctrl.dataset.phase = pic.dataset.phase = phase;
-        choose.hidden = phase !== "choose";
-        punch.hidden = phase === "choose";
+        if (!explaining || phase !== "idle") showPlans = false;
+        showControls();
         if (phase === "choose") {
           drawTemplate(step, explaining);
           return;

@@ -6,9 +6,11 @@ import { RETRY_ASSIST_MAX_LEVEL, retryAssistLevelFor } from "../craft/retry-assi
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 
+export const MIX_LIMIT = 6;
 export const FLAVORS = {
   blueberry: "ブルーベリー", lemon: "レモン", peach: "ピーチ",
   cola: "コーラ", rose: "ローズ", chocolate: "チョコレート",
+  lavender: "ラベンダー", mountain_mist: "マウンテンミスト",
   vanilla: "バニラ", white_gummy_bear: "しろくまグミ（パイナップル）", double_apple: "ダブルアップル", mint: "ミント",
 };
 // 小さな棚や顔札には商品名だけを出し、報酬やカードでは味も明記する。
@@ -16,9 +18,10 @@ export const shortFlavor = id => FLAVORS[id].split("（")[0];
 // 葉の味（core/flavor-genres.js の四つ）。配合の棚に出る印と同じで、印が二つの葉は半分ずつに数える。
 export const LEAF_TASTES = {
   blueberry: ["fruit"], lemon: ["fruit", "fresh"], peach: ["fruit"], cola: ["sweet"], rose: ["deep"], chocolate: ["sweet"],
+  lavender: ["deep"], mountain_mist: ["fruit", "fresh"],
   vanilla: ["sweet"], white_gummy_bear: ["sweet", "fruit"], double_apple: ["fresh", "fruit"], mint: ["fresh"],
 };
-const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate"];
+const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate", "lavender", "mountain_mist"];
 const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
 const guests = MOB_ART.tonari;
 
@@ -227,6 +230,9 @@ const treated = (guest, mix) => mix[guest.flavor] >= TREAT.grams;
 const isGift = guest => !STARTERS.includes(guest.flavor);
 const treatOf = guest => !isGift(guest) ? TREAT.starter : guest.code ? TREAT.gift : TREAT.owner;
 export const likingOf = (guest, taste) => guest.taste[taste] ?? "ふつう";
+// 配合時の人気度も、投票と同じ好き度で集計する。好物や配合比、得票の予想は含めない。
+export const preference = (guest, taste) => LIKING[likingOf(guest, taste)];
+export const popularity = (judges, taste) => judges.reduce((sum, guest) => sum + preference(guest, taste), 0);
 /** いちばん好きな味。 */
 export const favoriteTaste = guest => ["大好き", "好き"].flatMap(level => Object.keys(guest.taste).filter(id => guest.taste[id] === level))[0];
 
@@ -243,7 +249,7 @@ function tasteShare(mix) {
 /** 一人の採点。味の割合と好物の有無も返し、票のひとことを同じ中身から選ぶ。 */
 function appraise(guest, { score, feel, mix, relief = 0 }) {
   const share = tasteShare(mix);
-  const liked = Object.keys(share).reduce((sum, taste) => sum + share[taste] * LIKING[likingOf(guest, taste)], 0);
+  const liked = Object.keys(share).reduce((sum, taste) => sum + share[taste] * preference(guest, taste), 0);
   const treat = treated(guest, mix), gift = treat && isGift(guest);
   return {
     share, treat, work: score + relief,

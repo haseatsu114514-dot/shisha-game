@@ -5,7 +5,7 @@ import { el } from "../core/util.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { judgePortrait } from "./guests.js";
-import { FINAL, favoriteTaste, likingOf } from "./rules.js";
+import { FINAL, favoriteTaste, likingOf, popularity, preference } from "./rules.js";
 
 /** 選択画面の顔札とひとこと。好みはいちばん好きな味だけを「フルーティ大好き」の形で出し、博士戦は「甘い派・刺激派」で分ける。 */
 export function judgeEntries(rival) {
@@ -19,27 +19,77 @@ export function judgeEntries(rival) {
   });
 }
 
-// 本編の審査員紹介と同じ4段階と印。
-const LIKING = [["苦手", "▼"], ["ふつう", ""], ["好き", "♥"], ["大好き", "♥"]];
-const steps = (count, lit) => el("span.sv-steps", { "aria-hidden": "true" }, Array.from({ length: count }, (_, i) => el(lit(i) ? "i.on" : "i")));
+function feelMark(feel) {
+  return el("span.sv-steps", { "aria-hidden": "true" }, DRAW_LEVELS.map(level => el(level === feel ? "i.on" : "i")));
+}
+
+// 配合のタブと審査員表は同じ集計で示す。隠し好物や勝敗予測は含めない。
+// 合計が同じ0でも全員ふつうと、好き嫌いの分かれる系統は区別する。
+function demand(judges, id) {
+  const score = popularity(judges, id);
+  if (score >= 3) return ["hot", "大人気"];
+  if (score > 0) return ["liked", "人気"];
+  if (score < 0) return ["low", "苦手"];
+  return judges.some(guest => preference(guest, id) < 0) ? ["mixed", "賛否"] : ["even", "ふつう"];
+}
+
+// 端末ごとに絵柄や色が変わる絵文字を避ける。集計と各審査員の両方に同じ印を使う。
+const heart = '<path d="M12 21C8 17.7 1.4 13.3 1.4 7.8C1.4 2.1 8.6 .2 12 5.3C15.4 .2 22.6 2.1 22.6 7.8C22.6 13.3 16 17.7 12 21Z"/><path class="shine" d="M5 8q.2-2 2.4-2.4"/>';
+// 小さな札でも稲妻の印と混同しないよう、二片を離して高さもずらす。
+const crack = '<path d="M8.8 20.3C5 16.5.3 12.7.3 7.4C.3 2 6.8.6 10.4 4.5L6.6 10.7L10.5 12.4ZM15.3 6C18.7 2 23.8 4.5 23.8 9.2C23.8 15 17.9 19.1 12.5 22.7L15.2 14L11.9 12Z"/>';
+const icons = {
+  heart, crack,
+  crown: '<path d="M1 5l6 5 5-8 5 8 6-5-2.6 11.5H3.6ZM4 19h16v3H4Z"/><path class="jewel" d="m12 8 2.3 4-2.3 3-2.3-3Z"/>',
+  dash: '<path d="M5 10h14v4H5z"/>',
+};
+const signs = {
+  hot: ["heart", "crown", "heart"], liked: ["heart"], even: ["dash"],
+  mixed: ["heart", "crack"], low: ["crack"], favorite: ["heart", "heart"],
+};
+function tasteIcon(status, label) {
+  const html = signs[status].map(key =>
+    `<svg class="${key}" viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`).join("");
+  return el("span.sv-demand", { role: "img", "aria-label": label, dataset: { status }, html });
+}
+
+export function markGenreTabs(judges, tabs) {
+  for (const tab of tabs.children) {
+    const id = tab.dataset.genre;
+    if (!id) continue;
+    const [status, label] = demand(judges, id);
+    tab.setAttribute("aria-label", GENRES[id].label + "で絞り込む、" + label);
+    tab.append(tasteIcon(status, label));
+  }
+}
+
+// 表の左端も配合のタブと同じく、味の名前の下に全員分の反応を置く。
+function tasteHeading(judges, id) {
+  const { label, color, icon } = GENRES[id];
+  return [
+    el("span.sv-demand-line", [
+      el("i", { style: { color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
+      label,
+    ]),
+    tasteIcon(...demand(judges, id)),
+  ];
+}
 
 function judgeTable(judges) {
   const row = (label, cells, props = {}) => el("tr", props, [el("th", { scope: "row" }, label), ...cells]);
   return el("table", [
-    el("thead", [el("tr", [el("td"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
+    el("thead", [el("tr", [el("td", "人気度"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
       el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.code ? "shadow" : "" })]),
       el("b", guest.code ?? guest.name), el("small", guest.alias ?? guest.camp),
     ]))])]),
     el("tbody", [
       row("吸い感", judges.map(guest => el("td", { dataset: { level: "好き" } }, [
-        el("b", "♥" + guest.feel), steps(DRAW_LEVELS.length, i => DRAW_LEVELS[i] === guest.feel),
+        el("b", "♥" + guest.feel), feelMark(guest.feel),
       ])), { class: "sv-feel" }),
-      ...Object.entries(GENRES).map(([id, { label, color, icon }]) => row([
-        el("i", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${icon}</svg>` }), label,
-      ], judges.map(guest => {
-        const level = likingOf(guest, id), at = LIKING.findIndex(([name]) => name === level);
-        return el("td", { dataset: { level } }, [el("b", LIKING[at][1] + level), steps(LIKING.length, i => i <= at)]);
-      }), { style: { "--taste": color } })),
+      ...Object.keys(GENRES).map(id => row(tasteHeading(judges, id), judges.map(guest => {
+        const level = likingOf(guest, id), score = preference(guest, id);
+        const status = score > 1 ? "favorite" : score > 0 ? "liked" : score < 0 ? "low" : "even";
+        return el("td", { dataset: { level } }, [tasteIcon(status, level)]);
+      }))),
     ]),
   ]);
 }
@@ -65,7 +115,7 @@ function guardRepeatTap(event) {
 /** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
 export function openJudgeSheet(rival, { working = false } = {}) {
   const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
-  const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.name + "戦の審査員データ" }, [el("div", [
+  const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.shop + "の審査員データ" }, [el("div", [
     el("header", [
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
