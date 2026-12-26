@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { shopClimate } from "../js/daily/story-date.js";
 import fs from "node:fs/promises";
 import vm from "node:vm";
 
@@ -135,6 +136,7 @@ synthetic("spots.js", {
   hasNewStory: () => storyReady,
 });
 synthetic("session.js", { DRILLS: {} });
+synthetic("story-date.js", { shopClimate });
 synthetic("weather.js", { isRainy: () => false });
 // 店番（フロア営業・TFL62）の画面は差し替える。チュートリアルはすぐ済み、営業は floorOutcome を返す（null＝途中で LOAD・中断）
 synthetic("tetsuko-souvenirs.js", { shareCatSouvenir: async () => false, pendingCatSouvenir: () => null }); // 猫の土産話（#4935）はこの検査の対象外

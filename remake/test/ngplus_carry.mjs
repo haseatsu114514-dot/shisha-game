@@ -49,9 +49,18 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   }
 }
 
-// ---------------------------------------------------------------- A. SCHEMA 36 と後方互換
+// ---------------------------------------------------------------- A. SCHEMA 37 と後方互換
 {
-  assert.equal(SCHEMA, 36);
+  assert.equal(SCHEMA, 37);
+  const oldBag = { ...newState(), schema: 36, ramuneStock: { sugoi_ramune: 2 } };
+  delete oldBag.consumableEffects;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(oldBag));
+  const upgradedBag = load();
+  assert.deepEqual(upgradedBag.ramuneStock, { sugoi_ramune: 2 });
+  assert.deepEqual(upgradedBag.consumableEffects, {});
+  upgradedBag.consumableEffects = { gum: 999, chai: 20, other: 10 };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(upgradedBag));
+  assert.deepEqual(load().consumableEffects, { chai: 20 });
   const newlyMigratedSource = newState();
   newlyMigratedSource.schema = 28;
   newlyMigratedSource.trpg.cleared = { "ordinary-cup": { ending: "test", plays: 1, chapter: 2, day: 4, gm: "sai", participants: ["hajime"] } };
@@ -306,7 +315,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 
   const pkg = buildCarryPackage(s);
   const allowed = ["stats", "statXp", "money", "flavors", "flavorStock", "flavorMastery", "flavorLessons",
-    "ownRecipes", "goods", "kuji", "kujiTickets", "coalStock", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags", "ramuneStock", "shishaShopSpend"];
+    "ownRecipes", "goods", "kuji", "kujiTickets", "coalStock", "reel", "best", "owned", "equip", "keepsakes", "trpg", "flags", "ramuneStock", "consumableEffects", "shishaShopSpend"];
   assert.deepEqual(Object.keys(pkg).sort(), [...allowed].sort());
   assert.ok(!("_brand_new_unclassified" in pkg), "未知のトップレベルキーは引き継がない");
 
