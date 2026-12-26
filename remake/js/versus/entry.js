@@ -389,7 +389,7 @@ function changedElsewhere() {
 function entrance(rival) {
   const final = rival.id === FINAL.id;
   const poster = art(rival.id);
-  // 札のあった場所から画面いっぱいへ開く。
+  // 画面の縮小率にかかわらず、選んだ札の四辺から開く。
   const card = root.querySelector(final ? ".sv-final" : `.sv-rival[data-rival="${rival.id}"]`)?.getBoundingClientRect();
   const page = root.getBoundingClientRect();
   const from = card && [card.top - page.top, page.right - card.right, page.bottom - card.bottom, card.left - page.left];
@@ -399,7 +399,7 @@ function entrance(rival) {
     type: "button", dataset: { rival: rival.id },
     style: {
       "--scene": `url("${new URL(poster.background, document.baseURI)}")`,
-      "--from": from ? from.map(v => Math.max(0, v) + "px").join(" ") : "50% 0",
+      "--from": from ? from.map((v, i) => Math.max(0, v) * 100 / (i % 2 ? page.width : page.height) + "%").join(" ") : "50% 0",
     },
     "aria-label": rival.shop + "　" + rival.title + "　" + rival.name + "　演出をとばす",
   }, [

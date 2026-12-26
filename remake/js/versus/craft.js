@@ -61,6 +61,7 @@ function coachFor(cs, { first, retry, final, judges }) {
     pack: lesson(first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
       ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
+      ["draw", first ? "選ぶと金の輪が出ますッ！ 数字は好みが合う人数です♪" : "選ぶと金の輪が動く。数字は好みが合う人数だ"],
     ]),
     holes: lesson(first ? "針と目印が重なったら押して、金色で離しますッ！" : "ひし形で押して金色で離そう", [
       [["cards", "foil"], first ? "穴の数でも吸い感が変わります。多いほど軽いんですッ！" : "まずは配置を選ぼう。穴が多いほど軽く吸える"],
@@ -118,12 +119,15 @@ function coachFor(cs, { first, retry, final, judges }) {
         return step.main + (first ? "「スタート」ですッ！" : "温度の目安も見ておこう");
       }
       if (id === "pull" && step) {
+        if (step.canServe && (step.tone === "optimal" || !step.canPull)) {
+          if (!step.canPull && step.tone !== "optimal") return first ? "最後の一口ですッ！ 「提供する」を押しましょう" : "ラストだ。「提供する」で仕上げよう";
+          return first ? "今ですッ！ 「提供する」を押しましょう" : "虹に届いた！「提供する」で仕上げよう";
+        }
         // 右端の赤枠は暴走マス。温める側の色と取り違えないようにする。
         if (!step.drawStatus && step.completed < step.limit && !step.rainbowStops?.length && ["cool", "cold"].includes(step.tone)) {
           return first ? "右のオレンジで「吸う」ですッ！" : "右のオレンジで吸って温めよう";
         }
         if (!first) return null; // 2戦目からは温度・残り回数に応じた本編の案内。
-        if (step.canServe && (["optimal", "platinum"].includes(step.tone) || !step.canPull)) return "今ですッ！ 「提供する」を押しましょう";
         if (step.rainbowStops?.length) return "虹の目盛りで「吸う」ですよ〜♪";
         if (["hot", "danger"].includes(step.tone)) return "左の青で冷ましましょうッ！";
       }
