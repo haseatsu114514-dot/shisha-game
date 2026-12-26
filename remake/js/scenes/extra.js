@@ -115,7 +115,7 @@ const START = {
     const { runCamelRace } = await import("../minigames/camel-chase.js");
     if (signal.aborted) return;
     const { cups, record } = progress?.camel || { cups: ["practice", "rookie"], record: { cups: {} } };
-    return runCamelRace({ host, signal, tutorial: false, cups, best: record.best || null,
+    return runCamelRace({ host, signal, tutorial: false, cups, camelRecord: record, best: record.best || null,
       cupRecords: { ...record.cups, ...(record.practiceBest ? { practice: { best: record.practiceBest } } : {}) } });
   },
   // 砂丘は、開いている段・自己ベスト・来てくれる相手をセーブから渡し、段はゲームの中の札で選ぶ

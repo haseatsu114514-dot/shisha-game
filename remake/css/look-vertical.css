@@ -1403,6 +1403,22 @@ body[data-screen="title"] .vt-autosave { display: none; }
   font-size: max(13px, calc(1.7 * var(--u))); line-height: 1.35; border: none; margin-bottom: .4em;
 }
 .vt-shell[data-prompt="ticket"] .participation-ticket :is(dt, .participation-ticket-head) { color: var(--ticket); }
+
+.participation-ticket.rokuro-pickup {
+  width: 100%; grid-template-columns: 32% 1fr; text-align: left;
+  background: radial-gradient(circle at 16% 45%, #fff, #ffe6b4 23%, #fff7e5 47%);
+}
+.rokuro-pickup .rokuro-photo {
+  position: relative; overflow: hidden; width: min(100%, 12dvh); aspect-ratio: 1; justify-self: center;
+  filter: drop-shadow(0 .2em .14em #49240550);
+}
+.rokuro-pickup b { font-size: 1.24em; color: #963718; }
+.rokuro-assessment { white-space: nowrap; display: flex; align-items: center; gap: .55em; }
+.rokuro-assessment span {
+  font-size: .83em; padding: .08em .5em; border-radius: .2em;
+  color: #fff4ce; background: #733118; box-shadow: inset 0 0 0 1px #bc7835;
+}
+
 .vt-shell[data-prompt="ticket"] .vt-choice[aria-current="true"]:not([aria-disabled])::after {
   background: linear-gradient(111deg, var(--ticket) 77%, transparent 77% 85%, var(--ticket) 85%), var(--vt-halftone), var(--rim);
 }

@@ -240,6 +240,28 @@ for (const playerFirst of [true, false]) {
   }
 }
 
+// 完走で覚えた技を次走に一つだけ持ち込む。何度も条件を満たしても、発動は一度。
+{
+  function chase(skill, boost) {
+    const s = createChase(2, 7, { skill });
+    if (boost) whip(s, true);
+    for (let frame = 0; frame < 120 * 100 && !s.done; frame++) step(s, 1 / 120);
+    assert(s.done);
+    assert.equal(s.events.filter(event => event === "skill").length, skill ? 1 : 0);
+    return s;
+  }
+  const base = chase(null);
+  assert(base.duelLosses >= 2);
+  const grit = chase("grit");
+  assert.equal(grit.events[grit.events.indexOf("skill") - 1], "lose");
+  assert(grit.finishedAt < base.finishedAt);
+  const wind = chase("wind");
+  assert.equal(wind.events[wind.events.indexOf("skill") - 1], "final");
+  assert(wind.finishedAt < base.finishedAt);
+  const breath = chase("breath", true);
+  assert.deepEqual(breath.fx.filter(fx => fx.source === "skill"), [{ type: "recover", source: "skill", amount: 12 }]);
+}
+
 // 本編で使う縦画面のレースから、既存の大会・記録・認定へつなぐ。
 for (const [index, cup] of CAMEL_CUPS.entries()) {
   for (const policy of ["perfect", "spam", "none"]) {

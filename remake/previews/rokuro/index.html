@@ -37,9 +37,9 @@
     <p id="say" class="say" aria-live="polite"></p>
   </section>
   <section class="controls" aria-label="ろくろの操作">
-    <div id="pad" role="button" tabindex="0" aria-labelledby="coach" aria-describedby="coach-why pad-word">
+    <div id="pad" role="button" tabindex="0" aria-labelledby="coach" aria-describedby="aim coach-why pad-word">
       <div class="motion" aria-hidden="true"><i></i></div>
-      <p class="coach" id="coach" aria-live="polite"></p>
+      <div class="pad-copy"><p class="coach" id="coach" aria-live="polite"></p><p id="aim"></p></div>
     </div>
     <div class="pedal" id="pedal" role="slider" tabindex="0" aria-label="ろくろの回転（ペダル）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="ok">
       <div class="pedal-track"><i class="band" id="pedal-band"></i><i class="needle" id="pedal-needle"></i><b class="knob" id="pedal-knob"></b></div>
@@ -166,6 +166,7 @@
         </div>
         <div class="res-turn" id="res-turn" role="group" aria-label="ハガルを回して見る" hidden>
           <button type="button" data-turn="-1" aria-label="左に回す" aria-controls="res-fired"><span aria-hidden="true">‹</span></button>
+          <output aria-label="器の向き" aria-live="off"></output>
           <button type="button" data-turn="1" aria-label="右に回す" aria-controls="res-fired"><span aria-hidden="true">›</span></button>
         </div>
       </div>

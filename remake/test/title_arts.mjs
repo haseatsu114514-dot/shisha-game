@@ -1,4 +1,4 @@
-// 縦タイトルの個人絵10人分の切替・再表示・通信失敗と、登録済みの41枚の読込を実画面で確認。
+// 縦タイトルの個人絵10人分の切替・再表示・通信失敗と、目録に登録された個人絵の読込を実画面で確認。
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -259,7 +259,7 @@ await suite("title-arts", async (check) => {
       assert.deepEqual(await storageSnapshot(page), before, "Tapping the art changed saved progress");
     }, options);
 
-    // 既存の個人絵は一台勝負などが参照する。全41枚の登録とデコードも引き続き検査する。
+    // 一台勝負なども個人絵を参照するので、タイトルの抽選対象に限らず目録の全件を検査する。
     await check(`character-assets-${label}`, async page => {
       const arts = await page.evaluate(() => __remake.DB.manifest.titleArts);
       assert.equal(arts.length, 34);

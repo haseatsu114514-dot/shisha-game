@@ -1341,5 +1341,4 @@ html:root[data-density="phone"] .axe-in-stage .axe-rules .axe-rules-more { font-
     top: calc(7.2 * var(--u));
   }
 }
-.axe-bar-menu .axe-last-result { margin-bottom: 12px; text-align: center; color: #e7d8ff; }
-.axe-bar-menu .axe-last-result strong { color: #ffdc83; }
+.axe-bar-menu .axe-participation .sub-lead strong { color: #ffdc83; }

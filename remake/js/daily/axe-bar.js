@@ -123,13 +123,10 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       const updateStatus = () => {
         if (paid) {
           status.replaceChildren(participationTicket("axe_bar", "今夜の追加プレイ"),
-            el("p.sub-lead", { text: "今夜は何度でも投げられる" }));
-          if (lastResult || lastUnlock) {
-            status.append(el("div.axe-last-result", { role: "status" }, [
+            el("p.sub-lead", { role: "status" }, [
               ...(lastUnlock ? [el("strong", { text: lastUnlock }), el("br")] : []),
-              lastResult,
+              lastResult || "今夜は何度でも投げられる",
             ]));
-          }
           return;
         }
         const reason = owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。記録を見ていこう。"
