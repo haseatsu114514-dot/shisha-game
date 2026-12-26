@@ -29,7 +29,7 @@
   outline: none;
 }
 #stage .axe-game.axe-rush {
-  --w: min(640px, calc(var(--stage-h, 1280px) * 39 / 66));
+  --w: min(640px, calc(var(--stage-h, 720px) * 39 / 66));
   height: min(100%, calc(92 * var(--ax)));
   z-index: 130;
 }

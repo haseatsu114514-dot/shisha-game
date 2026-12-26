@@ -177,43 +177,38 @@ export function createSound(options = {}) {
       case "hit":
       case "five":
       case "bull":
-      case "kill":
-        // Start on the contact frame. Never play a late download over the score.
+      case "kill": {
+        // The blade, split fibres and timber resonance share one attack.
+        const rate = name === "kill" ? .86 : name === "bull" ? .91 : name === "five" ? .96 : 1;
         if (wood) {
           const strike = ctx.createBufferSource();
           strike.buffer = wood;
-          strike.playbackRate.value = name === "kill" ? .93 : name === "bull" ? .96 : 1;
+          strike.playbackRate.value = rate;
           strike.connect(effectBus);
           strike.start(t);
         } else {
-          note(t, "noise", 3200, .48, .105, 640, .001);
-          note(t, "sine", 164, .4, .42, 61);
-          note(t + .008, "triangle", 330, .18, .15, 195);
-          note(t + .027, "noise", 640, .34, .23, 216);
-          note(t + .051, "sine", 105, .18, .44, 83, .012);
+          // Still hit on time if the sample is loading. Keep some body
+          // above 200 Hz for speakers that roll off the fundamental.
+          note(t, "noise", 1760, .48, .16, 540, .001);
+          note(t, "sine", 132 * rate, .35, .62, 53);
+          note(t + .004, "triangle", 262 * rate, .19, .32, 159);
+          note(t + .022, "noise", 490, .44, .44, 156, .012);
+          note(t + .052, "sine", 88 * rate, .20, .76, 62, .032);
         }
-        // Leave the wood and the first kick of the handle clear of the award.
-        if (name === "five") {
-          note(t + .18, "sine", hz(85), .10, .32);
-          note(t + .18, "sine", 2250, .035, .16);
-          note(t + .18, "sine", 2985, .022, .105);
-        } else if (name === "bull") {
-          chime([76, 81, 85, 88], .048, .095, .18);
-          note(t + .324, "triangle", hz(69), .075, .17);
-        } else if (name === "kill") {
-          note(t + .16, "sine", 1324, .102, .47, 1319);
-          note(t + .16, "sine", 2820, .04, .27, 2750);
-          note(t + .16, "sine", 4270, .022, .15, 4140);
-          chime([73, 76, 81, 85, 88, 93], .049, .106, .205);
-          chime([81, 88], .047, .045, .53);
+        // A high score leaves the steel vibrating over the wood.
+        if (name !== "hit") {
+          const ring = name === "kill" ? .075 : name === "bull" ? .052 : .034;
+          note(t + .043, "sine", 315 * rate, ring, .52, 310 * rate, .036);
+          note(t + .043, "sine", 517 * rate, ring * .52, .37, 509 * rate, .024);
+          note(t + .043, "sine", 894 * rate, ring * .26, .21, 878 * rate, .009);
         }
         break;
+      }
       case "combo": {
-        // Play alongside the hit cue. A climbing pentatonic pair lands
-        // just after the fanfare, even on a consecutive killshot.
-        const keys = [71, 73, 76, 78, 81, 83, 85, 88, 90, 93];
-        const i = Math.max(0, Math.min(keys.length - 2, Math.floor(count) - 2));
-        chime([keys[i], keys[i + 1]], .068, .085, .49);
+        // Let the room response swell with a streak without a second attack.
+        const gain = Math.min(.16, .08 + .012 * count);
+        note(t + .24, "noise", 365, gain * 2, .48, 148, .092);
+        note(t + .24, "sine", 139, gain, .64, 96, .085);
         break;
       }
       case "win": chime([69, 73, 76, 81, 76, 85, 88], .11, .145); break;
