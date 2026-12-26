@@ -22,6 +22,11 @@
 #stage[data-portrait-scene] :is(.chapter-clear, .result-screen, .gal, .rn-panel, .ri-panel) button { min-height: 64px; }
 #stage[data-portrait-scene] :is(.chapter-clear, .result-screen) :is(p, button) { font-size: max(22px, 1em); }
 #stage[data-portrait-scene] .result-screen { padding: 26px; overflow: auto; }
+/* ひよりの表彰記念。縦長端末でもメダルと斧の両端まで見せる。 */
+#stage[data-portrait-scene="ending"] .ten-years[data-picture="axe"] img {
+  height: auto; max-height: 100%; bottom: auto; object-fit: contain;
+  mask-image: linear-gradient(black 78%, transparent);
+}
 #stage[data-portrait-scene] .result-panel { width: 100%; max-height: none; margin: auto; padding: 34px 24px; }
 #stage[data-portrait-scene] .result-grid { grid-template-columns: 1fr; }
 #stage[data-portrait-scene] .result-next { width: 100%; }
