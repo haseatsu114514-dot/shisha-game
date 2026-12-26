@@ -2,6 +2,7 @@
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
 import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT } from "./rules.js";
+import { balanceVote } from "./duel-panel.js";
 
 const rated = ["holes", "heat", "steam", "pull"];
 const leaves = Object.keys(FLAVORS);
@@ -60,6 +61,7 @@ function vote(guest, a, b, edge) {
     if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず" };
     return { side: a.failed ? 1 : 0, reason: "一台を仕上げた" };
   }
+  if (guest.id === "balance") return balanceVote(a, b);
   // 工程の出来は技術点に含まれる。全員が同じ技術点を見て、味と吸い感の好みで票が分かれる。
   const left = appraise(guest, a), right = appraise(guest, b);
   const gaps = [
@@ -72,7 +74,7 @@ function vote(guest, a, b, edge) {
   if (Math.round(Math.abs(diff) * 10 + 1e-9) === 0) return { side: null, reason: "甲乙つけがたい" };
   const sign = Math.sign(diff);
   const [, reason] = gaps.reduce((best, gap) => sign * gap[0] > sign * best[0] ? gap : best);
-  return { side: diff > 0 ? 0 : 1, reason };
+  return { side: diff > 0 ? 0 : 1, reason: guest.verdict ?? reason };
 }
 
 /** 同じ名前や同じキャラでも席順で区別する。見送りは両者とも0票、同票は引き分け。 */

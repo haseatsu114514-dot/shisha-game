@@ -51,7 +51,7 @@ const decisions = {
       "読書のふり": "あ、できてる",
       "炭しか見ない": "よし、火が入った",
       "目が合った": "こっちにお願い",
-      "帽子が迷子": "おっ、来た来た",
+      "帽子が迷子": "来た来た！",
       "延長四回目": "これでまた一服",
     },
   },
@@ -351,9 +351,10 @@ export async function showDuelResult({ players, entries, result, rival, side, so
 
   let timer, count = 0, leader = null;
   function reveal() {
-    const { side: pick, reason } = votes[count];
+    const { side: pick, reason, marks } = votes[count];
     const slip = slips[count];
     const guest = rival.judges[count++];
+    if (marks) slip.querySelector("span").append("　" + marks.join("対"));
     slip.dataset.seat = pick;
     // 同票の間は直前の首位を覚えておく。投票理由と開票の逆転は別。
     if (pick !== null) counts[pick].textContent = ++totals[pick];

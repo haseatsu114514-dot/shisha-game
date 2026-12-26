@@ -14,6 +14,7 @@ import { GENRES } from "../core/flavor-genres.js";
 import { compareEntries, makeCpuEntry, flavorEdge, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
 import { nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
 import { matchScore, roundLabel, showDuelResult } from "./duel-result.js";
+import { drawSeat, withSeat } from "./duel-panel.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
@@ -28,6 +29,7 @@ const errors = {
 };
 const key = "suien_versus_player_v1";
 const shopOf = id => RIVALS.find(r => r.id === id);
+const roomShop = state => withSeat(shopOf(state.shop), state.seat);
 const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
 const focusOn = node => node.focus({ preventScroll: true });
 const validName = name => name && [...name].length <= 10 && !/[<>\p{Control}\p{Bidi_Control}\p{Surrogate}\p{Zl}\p{Zp}]/u.test(name)
@@ -99,12 +101,12 @@ function venue(rival, change, sound, maker) {
     "aria-label": delta < 0 ? "前のお店" : "次のお店", onclick: () => change(delta) });
   return el("div.vd-venue", [
     change && move(-1),
-    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ", "aria-haspopup": "dialog",
+    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ" + (rival.seat === "balance" ? "、激辛採点の半分先生" : ""), "aria-haspopup": "dialog",
       onclick: () => { sound("cursor"); openJudgeSheet(rival, { maker: maker() }); } }, [
       el("img.vd-scene", { src: bgUrl(rival.bg), alt: "" }),
       el("img.vd-crest", { src: characterCrest(rival.id), alt: "" }),
       el("b", rival.shop), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
-      el("small", "審査員を見る"),
+      el("small", rival.seat === "balance" ? "激辛！審査員を見る" : "審査員を見る"),
     ]),
     change && move(1),
   ]);
@@ -193,7 +195,8 @@ function setup(ui, config) {
     // 自店を設定できるのは1Pだけ。CPUのキャラを編集中でも審査員の表は自分の味と見比べる。
     const host = () => makerTag(config.player.character, 0);
     const changes = delta => {
-      config.rival = RIVALS[(RIVALS.indexOf(config.rival) + RIVALS.length + delta) % RIVALS.length];
+      const index = RIVALS.findIndex(r => r.id === config.rival.id);
+      config.rival = withSeat(RIVALS[(index + RIVALS.length + delta) % RIVALS.length], config.rival.seat);
       sound("cursor");
       stage.replaceChildren(venue(config.rival, changes, sound, host));
       focusOn(stage.querySelector(delta > 0 ? ".next" : ".prev"));
@@ -329,7 +332,7 @@ function setup(ui, config) {
       screen.inert = true;
       try {
         const result = action === "cpu" ? true : await openRoom(action, action === "state" ? seat :
-          { ...player, ...(action === "join" ? { code: config.code } : { shop: config.rival.id, bestOf: config.bestOf }) });
+          { ...player, ...(action === "join" ? { code: config.code } : { shop: config.rival.id, seat: config.rival.seat, bestOf: config.bestOf }) });
         if (action !== "state") {
           config.player = player;
           try { localStorage.setItem(key, JSON.stringify(player)); } catch { /* 保存できなくても続行 */ }
@@ -435,10 +438,8 @@ async function cpuBattle(ui, { player, cpu, rival, skill, bestOf }) {
     const result = compareEntries(rival, ...entries, players);
     if (series) series = scoreSeries(series, result);
     if (await results(ui, { players, entries, result, rival, side, series, friend: false }) !== "rematch") return;
-    if (series) {
-      series = nextSeries(series, n => Math.floor(Math.random() * n));
-      rival = shopOf(series.shops.at(-1));
-    }
+    if (series) series = nextSeries(series, n => Math.floor(Math.random() * n));
+    rival = withSeat(shopOf(series?.shops.at(-1) ?? rival.id), drawSeat());
   } while (true);
 }
 
@@ -447,6 +448,7 @@ export async function playFree(ui) {
     rival: RIVALS[0], friend: !!ui.invite || (ui.friends && !!savedRoom()), code: ui.invite ?? "" };
   for (;;) {
     ui.music("select");
+    config.rival = withSeat(shopOf(config.rival.id), drawSeat());
     const start = await setup(ui, config);
     if (!start) return;
     if (start === true) await cpuBattle(ui, config);
@@ -465,7 +467,7 @@ function roomPanel(ui, room, action, entry) {
   return new Promise(resolve => {
     const { code, side, round, series } = room.state;
     const continuing = series && seriesWinner(series) === null;
-    const rival = shopOf(room.state.shop);
+    const rival = roomShop(room.state);
     const board = el("div.vd-pair");
     const message = el("p.vd-notice", { role: "status" });
     const codeButton = button("vd-code", null, async () => {
@@ -563,8 +565,8 @@ function roomPanel(ui, room, action, entry) {
 async function friendBattle(ui, room) {
   try {
     for (;;) {
-      const { players, phase, side, shop, series } = room.state;
-      const rival = shopOf(shop);
+      const { players, phase, side, series } = room.state;
+      const rival = roomShop(room.state);
       if (phase === "lobby" || phase === "countdown") {
         if (!await roomPanel(ui, room, "ready")) break;
       } else if (phase === "playing") {

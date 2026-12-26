@@ -1,6 +1,7 @@
 // #6148 二つの席と、いま作っている一台だけをプロセス内で預かる。攻略のセーブは読まない。
 import { randomBytes, randomInt } from "node:crypto";
 import { RIVALS } from "../../remake/js/versus/rules.js";
+import { drawSeat, withSeat } from "../../remake/js/versus/duel-panel.js";
 import { compareEntries, isDuelEntry } from "../../remake/js/versus/duel-rules.js";
 import { nextSeries, scoreSeries, startingSeries } from "../../remake/js/versus/duel-series.js";
 
@@ -52,7 +53,7 @@ function snapshot(room, side, now) {
   const countdownMs = Math.max(0, (start ?? now) - now);
   const phase = result ? "result" : start === null ? "lobby" : countdownMs ? "countdown" : "playing";
   return {
-    code, side, token: players[side].token, round, shop: rival.id, phase, countdownMs,
+    code, side, token: players[side].token, round, shop: rival.id, seat: rival.seat, phase, countdownMs,
     ...(room.series && { series: room.series }),
     players: players.map(p => p && ({
       name: p.name, character: p.character, ready: p.ready, step: p.step,
@@ -83,7 +84,7 @@ export function createRooms() {
       } while (rooms.has(code));
       const room = { code, round: 0, players: [seat(data, now), null] };
       if (bestOf === 3) room.series = startingSeries(rival.id);
-      reset(room, rival, now);
+      reset(room, withSeat(rival, data.seat), now);
       rooms.set(code, room);
       return snapshot(room, 0, now);
     }
@@ -140,13 +141,15 @@ export function createRooms() {
     self.last = now;
     const together = players.every(p => p && now - p.last < ONLINE);
     if (together && room.result && players.every(p => p.rematch)) {
+      let shop;
       if (room.series) {
         room.series = nextSeries(room.series, randomInt);
-        reset(room, RIVALS.find(r => r.id === room.series.shops.at(-1)), now);
+        shop = RIVALS.find(r => r.id === room.series.shops.at(-1));
       } else {
-        const others = RIVALS.filter(r => r !== room.rival);
-        reset(room, others[randomInt(others.length)], now);
+        const others = RIVALS.filter(r => r.id !== room.rival.id);
+        shop = others[randomInt(others.length)];
       }
+      reset(room, withSeat(shop, drawSeat()), now);
     }
     if (together && room.start === null && players.every(p => p.ready)) {
       room.start = now + COUNTDOWN;
