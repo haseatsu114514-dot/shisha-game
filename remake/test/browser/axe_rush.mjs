@@ -127,7 +127,8 @@ async function checkOpponentTurn(page, rival) {
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
   assert(await field.locator('.bubble').isVisible());
   await assertRearPose(field, rival, 'windup');
-  await page.clock.runFor(480);
+  // 自分の斧の飛行が長くなった分、相手の斧が手を離れてから位置を確認する。
+  await page.clock.runFor(560);
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
   assert.equal(await field.getAttribute('data-phase'), 'flight');
   assert.equal(await field.getAttribute('data-opponent-throws'), '0');
