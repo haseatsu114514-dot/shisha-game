@@ -37,7 +37,7 @@ export function coalHero() {
     </feComponentTransfer></filter>
     ${tint ? `<filter id="vtc-coal-paint" color-interpolation-filters="sRGB">${surfaceColors(tint)}</filter>` : ""}
     </defs></svg>` });
-  // 体だけは、左袖の外の線まで入る横長の絵（848×1200。左の48pxが描き足した余白）。
+  // 体だけは、トングと指の絵より左へ広い（1080×1440。左の120pxが余白）。
   const wide = src => src === art.base ? ".wide" : "";
   const layer = name => el(`img.vtc-coal-${name}${wide(art[name])}`, { src: art[name], alt: "", draggable: "false" });
   const tongs = layer("tongs");
