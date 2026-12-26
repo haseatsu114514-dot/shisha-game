@@ -10,3 +10,5 @@
 |S028・S029|ひより『私も、好き』。はじめの帽子の見える側を無地にした。ひよりの涙を残して頬と顎下の斜線、粒を抑えた。街灯や夜景はそのまま。|[原画](comparisons/art-S028.webp)・[帽子](comparisons/cap.webp)・[頬と首](comparisons/blush.webp)・[ゲーム](comparisons/game-S028.webp)|
 
 部分修正3枚は選択範囲の外の画素差がロスレスWebPで全て0。凛想は合成時に手先の一部と裾が範囲から外れたため、同じ候補の切り出しを調整した。拡大と仮当てで再確認した。生成は各1回。3回連続の指示外変更に該当するものはない。
+
+上表の選別IDは [PR #6246](https://github.com/haseatsu114514-dot/shisha-game/pull/6246) に対応する。
