@@ -165,7 +165,7 @@ function coachFor(cs, { first, retry, judges, avatar }) {
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 
-export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage, duelOpponent, avatar, roomEnded }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage, duelOpponent, avatar }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -198,6 +198,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     cs.mindPortraits = () => mindPortraits(avatar.id, avatar.face, cs.craftPortrait?.steam);
   }
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
+  const roomEnded = duelOpponent?.roomEnded;
   const opponent = cs.opponent = duelOpponent ?? createOpponent(rival, again, judges.button);
   const partCall = cs.partCall = createPartCall();
   try {

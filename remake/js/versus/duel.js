@@ -374,7 +374,7 @@ function opponent(other, seat, judges, room) {
   update();
   const interval = room && setInterval(update, 1000);
   return {
-    root, react() {},
+    root, roomEnded: room?.ended, react() {},
     sync(now) {
       const next = now.step === "dodge" ? "steam" : now.step;
       if (room && step !== next && Object.hasOwn(stages, next)) {
@@ -399,7 +399,7 @@ async function make(ui, { players, rival, side }, room) {
     // 未完成の配合を12gに換算しない。正負の幅は投票と同じ計算のみを使う。
     if (SPECIALTIES[id]) avatar.mixEdge = mix => flavorEdge(id, mix);
     return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
-      first: false, retry: true, stage: "local", roomEnded: room?.ended, duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
+      first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
   } finally { judges.dispose(); }
 }
 
