@@ -19,7 +19,7 @@ import { extraSaves, loadExtraProgress } from "./extra-progress.js";
 
 /** 英字の見出し（題字のロゴが無い遊びの題）と一言（2行まで・VPL29）。 */
 const INFO = {
-  axe: { kicker: "AXE THROWING", line: "斧で真ん中を狙え！" },
+  axe: { kicker: "AXE THROWING", line: "狙うは真ん中か、キルショットか！" },
   trpg: { kicker: "BOARD GAME CAFE", line: "卓を囲んで物語を遊ぶ。" },
   dj: { kicker: "DJ MIX", line: "曲をつないで、フロアを沸かせる。" },
   camel: { kicker: "CAMEL RACE", line: "ロボット騎手と大会へ！" },

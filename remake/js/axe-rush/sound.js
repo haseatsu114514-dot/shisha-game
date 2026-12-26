@@ -178,6 +178,12 @@ export function createSound(options = {}) {
     switch (name) {
       case "tap": note(t, "triangle", 740, .12, .075, 525); break;
       case "lock": note(t, "square", 880, .062, .067, 1100); break;
+      case "grab":
+        // The palm lands on the wrapped handle, then the leather tightens.
+        note(t, "triangle", 215, .26, .09, 92, .002);
+        note(t, "noise", 1750, .34, .05, 640, .001);
+        note(t + .04, "noise", 760, .4, .095, 1180, .032);
+        break;
       case "call":
         note(t, "noise", 410, .17, .18, 4200, .085);
         note(t + .12, "sine", 175, .23, .21, 58);
