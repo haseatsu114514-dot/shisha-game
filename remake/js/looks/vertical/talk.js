@@ -19,6 +19,7 @@ import { phraseChunks } from "../../vn/text.js";
 import { SE } from "../../core/audio.js";
 
 const DEFAULT_ACC = "#c3b0ff";
+const BENCH_POSES = new Set(["suko", "watch", "stand", "home", "lookback", "brush", "brush-lift", "bench-groom", "tail"]);
 
 /** 人物の色（登場カットインの色を少し明るくした物）。会話の名前の線・送りの印・返事の光に使う。 */
 export function accentOf(id) {
@@ -336,7 +337,19 @@ export function createTalkScene(frame, refresh) {
     const { dialogueId, line } = background;
     // 裏口の短い訪問。通常の座り絵では姿勢が合わない間だけ、ふれあいで使う絵に寄る。
     let pose = "";
-    if (dialogueId === "ch3_outing_tetsuko_sit" ||
+    if (dialogueId === "ch3_outing_tetsuko_brush") {
+      // ブラシが当たって目を閉じ、手が止まった一拍だけ背を上げる。
+      pose = line < 3 ? "lookback" : line === 7 ? "brush-lift" : "brush";
+    } else if (dialogueId === "ch3_outing_tetsuko_trust" && line >= 0 && line <= 6) {
+      pose = line === 0 ? "approach" : "rub";
+    } else if (dialogueId === "ch3_outing_tetsuko_door") {
+      if (line <= 1) pose = "home";
+      else if (line <= 4) pose = "approach";
+      else if (line <= 6) pose = "return";
+      else if (line === 7) pose = "tail";
+    } else if (dialogueId === "ch3_outing_tetsuko_tongue") {
+      pose = line >= 7 ? "bench-groom" : "watch";
+    } else if (dialogueId === "ch3_outing_tetsuko_sit" ||
         (dialogueId === "ch3_outing_tetsuko" && line >= 0 && line <= 3)) {
       pose = "suko";
     } else if (dialogueId === "ch3_outing_tetsuko_wait" && line >= 0 && line <= 6) {
@@ -351,9 +364,19 @@ export function createTalkScene(frame, refresh) {
       pose = "belly";
     } else if (dialogueId === "ch3_outing_tetsuko_box" && line >= 1) {
       pose = line >= 8 ? "box-deep" : "box";
+    } else if (dialogueId === "roam_tetsuko_first" && line >= 2) {
+      // 塀の上でひと鳴きしてから歩き出す。姿が消えたあとも塀は残す。
+      if (line < 5) pose = "wall";
+      else if (line < 8) pose = `wall-step-${line - 5}`;
+      else pose = "wall-empty";
+    } else if (dialogueId === "roam_tetsuko_a" && line >= 0) {
+      // 顔を洗う手を止めてから鳴き終わるまで、こちらを向く。
+      pose = line >= 3 && line <= 5 ? "glance" : "groom";
+    } else if (dialogueId === "roam_tetsuko_c" && line >= 6) {
+      pose = "home";
     }
     setData(actors, "tetsuko", pose);
-    bg.classList.toggle("tetsuko-bench", pose === "suko" || pose === "watch" || pose === "stand");
+    bg.classList.toggle("tetsuko-bench", BENCH_POSES.has(pose));
     actors.classList.toggle("show-table", dialogueId === "ch1_naru_first" && line === 18);
     actors.classList.toggle("at-sink", dialogueId === "ch3_outing_enmaku_visit_f" && (line === 9 || line === 10));
     const diagramOn = syncDiagram();
