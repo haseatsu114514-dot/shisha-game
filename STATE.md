@@ -339,3 +339,12 @@ Git LFSの容量超過で画像を送れなかったため、画面とログは�
 - なる。第2章D3の祝福はR・Cvで直前の保存に味・常連のどちらの印もなく、最初の二択からそれぞれwarm_flavor、warm_customersへ進む。CvはD8昼とD11夜にも常連側の印を追跡。D11でwarm_customer_memory→push。初回から設問を飛ばす2結果を判断待ちに加えた。
 - 組長・スミ。第2章の炭替えと温度計も、選択前の保存に回答の印がないと確認できる周回で、二択後の表示と合わせて経路を判定。G・Yで炭と皿、温度計を借りる・断るを確認。前に同じ印が付いた状態からの開始は旧保存向け。D5の耳鼻科を約束する・抵抗するの両方でD6に通院、D7朝の記録を通った。
 - サメちゃん。S2-26-0とG5-70-0の両方で静かな席の完了印があり、閉店確認で映画側を選択。最初から席の会話を飛ばす枝はdaily/samechan.jsのentryEventsで前段階の完了が必須になるため判断待ち。
+
+### 第2章の施設連作と、旅先で変わる台詞
+
+- K2-18-0からBaは銭湯、CaはC.STATION、Qaは水族館へD4・5・7の昼に各3回。各周回のD8朝からBb・Cb・Qbで別の回答。D9以降も昼に同じ施設へ、夜は地元に戻って休憩。再開に使った保存はBb2-24-2、Cb2-23-1、Qb2-23-1。Bbの再開前の重複時間帯はBb前で区別。
+- 銭湯はD9・10のwait／sameとexact／ownでD11にfirst_wait／word_sameとfirst_exact／word_own。C.STATIONは同じ日程でyes／askとwait／moveがfirst_yes／thin_askとfirst_wait／thin_moveに対応。水族館はD9のsleepとfrontでD10にanswer_sleepとanswer_front。D11は通常再訪に戻る。
+- 凛想。r114から交際して第2章へ。Rl2-16-0からRiで店を再訪。第3章東京D12帰宅時、ヴォルクとの会話でrio_report_loverとnightside_sample_ownedが同じ回に出た。
+- みんと。F-endからMl、WF-endからMf。第4章D13夜の海辺でMlはch4_beach_lover_minto、Mfはch4_beach_close_direct。つむぎもt114からTlで出発時の回想とD13夜のch4_beach_lover_tsumugiを確認。TF-endからTfで友人側を継続。
+- サメちゃん。G5-69-0からShで第5章の夜にSHISHARKへ。通算70日に閉店確認quiet、質問friend、映画の紹介。71日は友人のクイズでquiz_wrong、74日は♥5のfriend、75日は締めくくりfriend、76・77日は友人の会話1・2。スミの比較はs1-11-0からSu、G2-16-0からSbで店番。
+- 集計時点で表示した台本1,231本、ダイジェスト対応台本の表示316件／514件、経路を確定した分岐結果945件／2,014件。表示と保存の一致はdigest-check.tsvの右端で別に記録。再生中の周回は次回も集計し直す。
