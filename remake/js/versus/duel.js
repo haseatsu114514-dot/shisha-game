@@ -60,15 +60,17 @@ function poster(players, { cpu = false, select, side } = {}) {
 
 function venue(rival, change, sound) {
   const bench = judgeEntries(rival);
+  const special = rival.seat === "balance";
+  const label = special ? "激辛！採点基準を見る" : "審査員を見る";
   const move = delta => el("button.vd-arrow", { type: "button", class: delta < 0 ? "prev" : "next",
     "aria-label": delta < 0 ? "前のお店" : "次のお店", text: delta < 0 ? "◀" : "▶", onclick: () => change(delta) });
   return el("div.vd-venue", [
     change && move(-1),
-    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ" + (rival.seat === "balance" ? "、激辛採点の半分先生" : ""), "aria-haspopup": "dialog",
+    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ" + (special ? "、半分先生が登場。" + label : ""), "aria-haspopup": "dialog",
       onclick: () => { sound("cursor"); openJudgeSheet(rival); } }, [
       el("img", { src: characterCrest(rival.id), alt: "" }),
       el("b", rival.shop), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
-      el("small", rival.seat === "balance" ? "激辛！審査員を見る" : "審査員を見る"),
+      el("small", label),
     ]),
     change && move(1),
   ]);
