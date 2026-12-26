@@ -41,12 +41,12 @@ function packageCrop(id) {
 }
 
 // 判定は本編のまま。決定できないときは、量を足すか、入れ替えるかをスミさんの一言で示す。
-function mixAdvice(rule) {
+function mixAdvice(rule, onboarding) {
   const { flavor, required, exact, singleConflict } = rule;
   const total = Number(rule.total), missing = rule.required ? rule.required - rule.grams : 0;
   if (!total) {
     if (exact) return `${flavor}だけを${exact}g量る`;
-    const weight = `合計${rule.minimum}g${rule.fixed ? "" : "以上"}`;
+    const weight = `合計${rule.minimum}g${rule.fixed || (onboarding && rule.minimum === rule.cap) ? "" : "以上"}`;
     return flavor ? `${flavor}${required}g以上、${weight}` : weight + "で配合を決める";
   }
   if (singleConflict) return "葉を1種類にするか「単体で勝負」を解除";
@@ -258,7 +258,7 @@ export const mixView = {
         }
         const live = panel?.craftStep;
         if (!live?.rule) return bench.craftHint || "";
-        if (live.disabled) return mixAdvice(live.rule);
+        if (live.disabled) return mixAdvice(live.rule, sessionAtBench(bench)?.onboarding);
         const full = rows.length > 1 && live.rule.total >= live.rule.cap;
         return mixHeatPlan(sessionAtBench(bench)) || (full ? "入れ替えは先に−で減らす" : "このまま決められるぞ");
       },

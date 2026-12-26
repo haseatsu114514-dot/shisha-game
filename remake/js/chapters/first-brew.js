@@ -17,7 +17,7 @@ export function configureFirstBrew(cs) {
   cs.eventNote = "サッパリ系・吸い感は軽め";
   cs.orderDraw = "軽い";
   cs.orderFlavorIds = [...FIRST_BREW_FLAVORS];
-  cs.orderHint = "注文はサッパリ系。レモン・オレンジ・ミントから選ぶ。単体でも、組み合わせてもいい";
+  cs.orderHint = "この3つはどれもサッパリ系の注文に合う。単体でも混ぜても合計12gだ。AHはメーカーの略だ。左下で特徴を読める。葉を入れると右に温度計が出る。緑は適温、虹は最適だ。熱の調整はあとだ";
   cs.lessonHelp = { mix: { brief: "＋で1g、長押しで続けて追加。合計12gにする", detail: `スミ「${cs.orderHint}」` } };
   return cs;
 }
