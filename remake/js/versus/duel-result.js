@@ -1,7 +1,8 @@
 // 一台勝負の開票。名札・票・一台の比較は常に同じ席順。両端末で同じ側に同じ色を出す。
 import { el } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
-import { feelMark } from "./judges.js";
+import { balanceParts } from "./duel-panel.js";
+import { feelMark, openBalanceSheet } from "./judges.js";
 import { kitArt } from "./equipment.js";
 import { characterCrest } from "../vn/intro-graphic.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
@@ -137,6 +138,20 @@ function comment(slip, guest, reason) {
     el("div", { html: `<svg viewBox="0 0 24 24"><path d="${decision.path}" fill="currentColor" fill-rule="evenodd"/></svg>` }),
     decision.label,
   ]));
+}
+
+// 内訳は開いた時だけ組み立てる。合計は開票した点数をそのまま使う。
+function balanceTable(entries, marks) {
+  const parts = entries.map(balanceParts);
+  const items = [["均等配分", "symmetry"], ["フルーティ", "fruit"], ["吸い感", "draw"], ["技術点の1割", "technique"]];
+  const row = (label, values) => el("tr", [
+    el("td", values[0] + "点"), el("th", { scope: "row" }, label), el("td", values[1] + "点"),
+  ]);
+  return el("table.sv-dr-breakdown", [
+    el("thead", [el("tr", ["1P", "採点項目", "2P"].map(text => el("th", { scope: "col" }, text)))]),
+    el("tbody", items.map(([label, key]) => row(label, parts.map(p => number(p[key]))))),
+    el("tfoot", [row("特別採点", marks)]),
+  ]);
 }
 
 // 作業台の順に、左右のゲージの間で工程を示す。
@@ -395,6 +410,15 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     title.classList.add("is-done", winner === null ? "is-draw" : winner === side ? "is-win" : "is-loss");
     skip.hidden = true;
     stamps.finish(result);
+    // 開票中や未提供のときは内訳を開かない。
+    const { marks } = votes[1];
+    if (marks) slips[1].append(el("button.sv-dr-details", {
+      type: "button", "aria-haspopup": "dialog", "aria-label": "半分先生の採点内訳を見る",
+      onclick: () => {
+        sound("cursor");
+        openBalanceSheet(balanceTable(entries, marks));
+      },
+    }, "内訳"));
     views.hidden = footer.hidden = false;
     if (record) display(3);
     views.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
