@@ -1877,7 +1877,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await selectRow("minto");
     await page.waitForFunction(() => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === "minto");
     assert.match(await page.locator(t("vt-dest")).textContent(), /みんと/);
-    assert.equal(await page.locator(".vt-dest .vt-perk.price").textContent(), "3,000円");
+    assert.equal(await page.locator(".vt-dest .vt-perk.price").textContent(), "料金3,000円");
     assert.equal(await page.locator(".vt-dest .vt-dots").count(), 0);
     const photo = page.locator(".vt-dest-photo.ready");
     await photo.waitFor();
@@ -7036,7 +7036,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
     };
     await select("c_station");
-    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店ボーナス");
+    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店で成長↑");
     await page.evaluate(async () => {
       const s = window.__remake.state;
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
@@ -7094,7 +7094,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
       assert((await card.innerText()).includes(text), id);
       assert.doesNotMatch(await card.innerText(), /体力\s*[+＋−-]\s*\d|EXP|経験値|\d+%/, `${id}: 体力と経験値の数字は出さない（STN03・STN04）`);
-      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問ボーナス");
+      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問で成長↑");
       else assert.equal(await card.locator(t("vt-visit-first")).count(), 0, id);
       const { height, y } = await card.boundingBox();
       heights.push([height, y]);

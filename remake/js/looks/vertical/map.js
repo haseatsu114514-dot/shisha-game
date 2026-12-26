@@ -593,7 +593,7 @@ export function createMapScene(frame) {
     const visit = pin.growth;
     if (!visit || pin.guide || pin.activity) return null;
     return !visit.count && visit.first && !pin.off && !pin.closed
-      ? el("span.vt-visit-first", { text: visit.first, dataset: { test: "vt-visit-first" } }) : null;
+      ? el("span.vt-visit-first", { text: visit.first.replace("ボーナス", "で成長↑"), dataset: { test: "vt-visit-first" } }) : null;
   }
 
   function renderCard() {
@@ -627,7 +627,7 @@ export function createMapScene(frame) {
     card.classList.toggle("vt-dest-fresh", fresh);
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
-      ? el("span.vt-perk.price", [el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
+      ? el("span.vt-perk.price", [pin.cost > 0 ? el("small", "料金") : null, el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
     card.replaceChildren(
       ...(photo ? [photo] : []),
       el(`div.vt-who${pin.activity ? ".with-preview" : ""}`, [
