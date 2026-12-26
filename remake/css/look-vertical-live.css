@@ -850,6 +850,10 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
   /* SET 選択時に親がスクロールしていても、DJ の戻るボタンを画面外へ押し出さない。 */
   overflow: clip;
 }
+/* 縦が短い端末では、初回ボーナスの星をDJのFLOORゲージから離す。 */
+@media (max-height: 660px) {
+  body:has(#stage[data-portrait-scene="dj"]) .vt-reward[data-kind="minigame"] { top: calc(-1.8 * var(--u)); }
+}
 #stage[data-portrait-scene="floor"] .tonari-floor { --tf-pad-l: 10px; --tf-pad-r: 10px; --tf-side: 0px; }
 #stage[data-portrait-scene="floor"] .tf-stage { top: 90px; transform: none; }
 /* 縦の店内画では奥に3卓、手前に2卓を並べ、札・番号・押し所を同じ列に置く。 */

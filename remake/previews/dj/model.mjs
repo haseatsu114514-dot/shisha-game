@@ -25,7 +25,7 @@ export const SYNC_FLOOR = .03; // bringing the track back in time warms the room
 export const SLIP_FLOOR = -.008; // every beat the two tracks are out of time cools it (as much as a beat with the fader off the line)
 export const START_FLOOR = .5;
 export const FOLLOW_BAND = .14; // the fader counts as on the guide line within ±0.14 of it
-export const TOUCH_MOVE = .001; // the fader has been touched in this mix once it moved at all from where the mix began (DJR02; one slider step is .005)
+export const TOUCH_MOVE = .001; // the fader has been touched in this mix once it moved at all from where the mix began (DJR02; one slider step is .0025)
 export const LOW_CUT_DB = -26;
 export const mod = (v, n) => ((v % n) + n) % n;
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -392,7 +392,9 @@ function finishTransition(m, now, view) {
   const score = scoreTransition({ sync: f.checks ? f.inTime / f.checks : 1, playMs: Math.abs(c.pressed.errorMs), reached: f.reached, follow: f.checks ? f.hits / f.checks : 0, allowance: m.allowance || 0, grade: c.pressed.grade, bpm: from.bpm });
   const record = { ...score, trace: f.trace, errorMs: c.pressed.errorMs, from: from.track, to: to.track, fx: c.fx, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick, fixes: f.fixes };
   m.transitions.push(record); view.transition = record; m.pendingPick = null;
-  m.floor = clamp(m.floor + RANK_FLOOR[score.rank], 0, 1);
+  const before = m.floor;
+  m.floor = clamp(before + RANK_FLOOR[score.rank], 0, 1);
+  view.transitionHeat = m.floor - before;
   anchor(from, now); from.playing = false; view.stopped = c.from; m.master = c.to;
   from.track = null; m.cue = null; m.fader = null;
   if (m.played.length < m.count) {
@@ -446,7 +448,7 @@ export function dancerPose(beat, reduced = false) {
 }
 
 const FX_HOLD = .5;
-export const FX_WINDOW = .35; // beats
+export const FX_PERFECT = .16, FX_WINDOW = .35; // beats
 // Free play. Only a better release can improve this transition's award.
 // A missed entry keeps the same cue.
 export function releaseAccent(m, started, now) {
@@ -455,7 +457,7 @@ export function releaseAccent(m, started, now) {
   const deck = m.decks[m.master], beat = beatAt(deck, now);
   const error = beat - Math.round(beat / 4) * 4;
   const short = (now - started) * deck.bpm / 60 < FX_HOLD - 1e-9;
-  const grade = short ? 'SHORT' : Math.abs(error) <= .16 ? 'PERFECT' :
+  const grade = short ? 'SHORT' : Math.abs(error) <= FX_PERFECT ? 'PERFECT' :
     Math.abs(error) <= FX_WINDOW ? 'GOOD' : error < 0 ? 'EARLY' : 'LATE';
   const heat = { PERFECT: .03, GOOD: .01 };
   const improvement = c ? (heat[grade] || 0) - (heat[c.fx] || 0) : 0;
