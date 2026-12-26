@@ -907,21 +907,21 @@
      ○は .action の中、道筋と指の見本はその下と上に重ねる。 */
   .gesture {
     position: absolute;
-    left: calc(50% - var(--puck) / 2);
+    left: calc(50% - var(--track-width) / 2);
     bottom: var(--puck-rest);
-    width: var(--puck);
-    height: calc(var(--puck) + var(--travel));
+    width: var(--track-width);
+    height: var(--track-height);
     pointer-events: none;
   }
   .play:not([data-phase="power"]) :is(.way, .finger) { display: none; }
   .way {
     position: absolute;
-    inset: 0 calc(-.7 * var(--ax)) calc(-.7 * var(--ax));
+    inset: 0 0 calc(-.7 * var(--ax));
     display: grid;
     align-content: space-between;
     justify-items: center;
     padding: calc(1.5 * var(--ax)) 0 calc(var(--puck) + 1.4 * var(--ax));
-    border-radius: calc(4 * var(--ax));
+    border-radius: calc(var(--track-width) / 2);
     background: linear-gradient(transparent 20%, #ff9d3a2e 45%, #20100cd9 70%);
     box-shadow: inset 0 0 0 calc(.16 * var(--ax)) var(--gold);
     mask-image: linear-gradient(transparent, #0006 20%, black 60%);
@@ -992,7 +992,9 @@
   .fling { display: none; }
   [data-pulling="true"] .finger { display: none; }
   .console {
-    --puck: calc(5.8 * var(--ax));
+    --puck: calc(7.8 * var(--ax));
+    --track-width: calc(var(--puck) + 1.4 * var(--ax));
+    --track-height: calc(var(--puck) + var(--travel));
     --puck-rest: calc(4.4 * var(--ax));
     --travel: calc(11 * var(--ax));
     position: relative;
@@ -1140,8 +1142,15 @@
     filter: drop-shadow(0 .06em #4a1208);
   }
   .play[data-phase="power"] {
-    /* 道筋が通る真ん中を空ける。 */
-    .tools { justify-content: flex-start; }
+    /* 的と腕は動かさず、丸の拡大分だけスワイプ範囲を上に広げる。 */
+    .console {
+      align-self: end;
+      height: calc(var(--puck) + 9.2 * var(--ax));
+    }
+    .tools {
+      justify-content: flex-start;
+      margin-inline: calc(-1.2 * var(--ax));
+    }
     .tools .call { flex-basis: calc(14 * var(--ax)); margin-right: auto; }
     .tools [data-action="help"] {
       width: calc(5.4 * var(--ax));
@@ -1171,8 +1180,8 @@
       &::after { display: none; }
       &::before {
         z-index: auto;
-        inset: auto calc(50% - 3.5 * var(--ax)) 100%;
-        height: calc(6 * var(--ax));
+        inset: auto calc(50% - var(--track-width) / 2) calc(var(--puck-rest) - var(--ax));
+        height: var(--track-height);
         background: none;
         clip-path: none;
         pointer-events: auto;
@@ -1197,7 +1206,7 @@
   [data-tutorial="true"] .play[data-phase="power"] .bubble {
     position: absolute;
     left: calc(1.7 * var(--ax));
-    top: min(6% + 10.4 * var(--ax), 100% - 8.8 * var(--ax));
+    top: min(6% + 10.4 * var(--ax), 100% - 12 * var(--ax));
     text-align: left;
   }
 
