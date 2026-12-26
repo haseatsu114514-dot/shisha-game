@@ -1,6 +1,7 @@
 // 一台勝負の開票。名札・票・一台の比較は常に同じ席順。両端末で同じ側に同じ色を出す。
 import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
+import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
 import { judgePortrait } from "./guests.js";
 import { FINAL, RIVALS, shortFlavor } from "./rules.js";
@@ -10,26 +11,47 @@ const steps = { water: "水入れ", holes: "穴あけ", heat: "炭焼き", steam
 const seat = i => i === null ? "見送り" : (i + 1) + "P";
 const number = n => n == null ? "─" : String(Math.round(n * 10) / 10);
 
-function recipes(entries) {
-  const row = (title, cells, highlight = false) => {
-    const cell = i => el("td", {
-      text: highlight ? number(cells[i]) : cells[i],
-      class: highlight && cells.every(Number.isFinite) && cells[i] > cells[1 - i] ? "best" : "",
-    });
-    return el("tr", [cell(0), el("th", { scope: "row", text: title }), cell(1)]);
-  };
+// 末尾の「ド」「ル」だけを次の行に残さず、狭い時は器の種類の前で折る。
+function kitName(id) {
+  return DB.equipById[id].name.split(/(?=リッド$|ハガル$|ボウル$)/).map(part => el("span", part));
+}
+
+// 両席の順序、色、技術点は切り替えても不変。配合は12g、工程は100点を満量にする。
+function recipes(entries, votes, judges) {
+  const row = (title, cells, { leaf, step } = {}) => {
+    function cell(i) {
+      const value = cells[i];
+      const amount = Number.isFinite(value) ? value / (leaf ? 12 : 100) : null;
+      const label = leaf ? value ? value + "g" : "─" : step ? number(value) : value;
+      const best = step && cells.every(Number.isFinite) && Number(label) > Number(number(cells[1 - i]));
+      return el("td", { dataset: { seat: i }, class: best ? "best" : "" }, [
+        el("span", label),
+        amount !== null && el("i", {
+          "aria-hidden": "true", style: { "--amount": amount },
+        }),
+      ]);
+    }
+    const art = leaf && flavorPackageArt(leaf, 1.85, { unit: "em", fallback: () => document.createDocumentFragment() });
+    const watcher = step && judges[votes.findIndex(vote => vote.focus === step)];
+    return el("tr", [cell(0), el("th", { scope: "row" }, [
+      art, watcher && el("small", watcher.code + " 注目"), title,
+    ]), cell(1)]);
+  }
   const flavors = [...new Set(entries.flatMap(e => Object.keys(e.mix)))];
+  const density = flavors.length <= 2 ? "few short" : flavors.length <= 4 ? "few" : "";
   return el("table", { "aria-label": "1Pと2Pの一台を比較" }, [
-    el("tbody", [
+    el("tbody.sv-dr-scores", [
       row("技術点", entries.map(e => e.failed ? "失敗" : e.score.toFixed(1) + "点")),
+    ]),
+    el("tbody.sv-dr-blend", { class: density }, [
       row("吸い感", entries.map(e => e.feel ?? "─")),
-      ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix[id] ? e.mix[id] + "g" : "─"))),
+      ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix[id] ?? 0), { leaf: id })),
     ]),
-    el("tbody", [
-      row("ハガル", entries.map(e => DB.equipById[e.equipment.bowl].name)),
-      row("熱管理器", entries.map(e => DB.equipById[e.equipment.hms].name)),
+    el("tbody.sv-dr-work", { hidden: true }, [
+      ...Object.entries(steps).map(([id, name]) => row(name, entries.map(e => e.steps[id]), { step: id })),
+      row("ハガル", entries.map(e => kitName(e.equipment.bowl))),
+      row("熱管理器", entries.map(e => kitName(e.equipment.hms))),
     ]),
-    el("tbody", Object.entries(steps).map(([id, name]) => row(name, entries.map(e => e.steps[id]), true))),
   ]);
 }
 
@@ -49,25 +71,60 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     el("span", [el("span", guest.code), el("b", guest.alias)]),
   ]));
   const list = el("ol.sv-dr-votes", { "aria-live": "polite" }, slips);
-  const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [
-    el("p", "技術点・注目工程・味と吸い感で一人一票"),
-    recipes(entries),
-  ]);
+  const table = recipes(entries, votes, rival.judges);
+  const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [table]);
   const skip = el("button.sv-go", { type: "button", text: "結果を見る", onclick: () => finish(true) });
-  const toggle = el("button.sv-dr-toggle", { type: "button", text: "配合と工程を比べる", hidden: true, onclick: () => {
+  // 開票箱、葉の箱、炭。選択中の札に合わせてインクの色を反転する。
+  const symbols = [
+    "M3 12h5l-1-2H4L2 15h20l-2-5h-3l-1 2h4 M2 17h20v5H2z M7 6l8-4 3 6-4 5h-4z",
+    "M3 5l9-3 9 3-9 3z M3 7l8 3v12l-8-3z M13 10l8-3v12l-8 3z",
+    "M2 14h20l-4 7H6z M5 12L3 6l6-2 2 6z M13 10l2-7 6 2-2 7z",
+  ];
+  const views = el("div.sv-dr-views", { role: "group", "aria-label": "二人の一台を比べる", hidden: true },
+    ["投票", "配合", "工程"].map((text, i) => el("button", {
+      type: "button", "aria-pressed": String(i === 0), onclick: () => display(i),
+    }, [el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24"><path d="${symbols[i]}" fill="currentColor"/></svg>` }), text])));
+  // 短い画面では、選択中の札をもう一度押して続きを読める。
+  const more = el("small", { hidden: true });
+  const atEnd = () => details.scrollTop + details.clientHeight >= details.scrollHeight - 1;
+  const track = () => {
+    more.hidden = details.scrollHeight <= details.clientHeight + 1;
+    const text = atEnd() ? "先頭▲" : "続き▼";
+    if (more.textContent !== text) more.textContent = text;
+  };
+  details.addEventListener("scroll", track, { passive: true });
+  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(track);
+  observer?.observe(details);
+  observer?.observe(table);
+  function display(i) {
     sound("cursor");
-    details.hidden = !details.hidden;
-    list.hidden = !details.hidden;
-    screen.classList.toggle("is-comparing", !details.hidden);
-    toggle.textContent = details.hidden ? "配合と工程を比べる" : "投票に戻る";
-    if (!details.hidden) {
-      details.scrollTop = 0;
-      details.focus({ preventScroll: true });
+    const button = views.children[i];
+    if (button.getAttribute("aria-pressed") === "true") {
+      if (i !== 0 && !more.hidden) {
+        const step = details.clientHeight - table.tBodies[0].offsetHeight;
+        // 最後の行が途中で切れても、次のページでその行を読み直せるように。
+        const rows = table.tBodies[i].rows;
+        const next = [...rows].find(row => row.offsetTop + row.offsetHeight > details.scrollTop + details.clientHeight);
+        const top = next ? next.offsetTop - table.tBodies[0].offsetHeight : 0;
+        details.scrollTop = atEnd() ? 0 : top > details.scrollTop ? top : details.scrollTop + step;
+        track();
+      }
+      return;
     }
-  } });
+    if (i !== 0) button.append(more);
+    else more.remove();
+    for (const [j, button] of [...views.children].entries()) button.setAttribute("aria-pressed", String(i === j));
+    list.hidden = i !== 0;
+    details.hidden = i === 0;
+    table.tBodies[1].hidden = i !== 1;
+    table.tBodies[2].hidden = i !== 2;
+    screen.classList.toggle("is-comparing", i !== 0);
+    details.scrollTop = 0;
+    track();
+  }
   const footer = el("footer", { hidden: true });
   const screen = el("section.sv-duel-result", [
-    el("header", [...faces, title]), list, details, skip, toggle, footer,
+    el("header", [...faces, title]), list, details, skip, views, footer,
   ]);
   show(screen);
   skip.focus({ preventScroll: true });
@@ -97,8 +154,8 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     title.textContent = winner === null ? "引き分け" : winner === side ? "勝利" : "敗北";
     title.classList.add("is-done", winner === null ? "is-draw" : winner === side ? "is-win" : "is-loss");
     skip.hidden = true;
-    toggle.hidden = footer.hidden = false;
-    toggle.focus({ preventScroll: true });
+    views.hidden = footer.hidden = false;
+    views.firstElementChild.focus({ preventScroll: true });
     sound("enter");
   }
   function tick() {
@@ -111,6 +168,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   return new Promise(resolve => {
     const exit = (label, type, action) => el("button." + type, { type: "button", text: label, onclick: () => {
       sound("confirm");
+      observer?.disconnect();
       resolve(action);
     } });
     footer.append(exit(friend ? "退室" : "選び直す", "sv-back", "back"), exit("再戦", "sv-go", "rematch"));
