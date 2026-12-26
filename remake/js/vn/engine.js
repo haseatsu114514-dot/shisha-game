@@ -3,7 +3,7 @@ import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
 import { growthChoiceIndex } from "../core/growth-effects.js";
-import { tournamentFinished } from "../core/story-context.js";
+import { addressHajime, tournamentFinished } from "../core/story-context.js";
 import { basicsExperienced } from "../craft/practice-history.js";
 import { romanceIntent, createRomanceHesitation } from "../core/romance-hesitation.js";
 // 会話エンジン。data/dialogue/*.json のスキーマをそのまま解釈する。
@@ -1229,7 +1229,7 @@ async function showLine(line) {
   // シーシャの仕組み解説の図解（#1128）。段階は絶対指定なのでSKIP・連打・LOADでも重ならない。
   // "show" は入場前に先行表示済み（#5954）なので、ここでは二重に出さない。
   if (line.diagram && !lessonShow) applyDiagram(line.diagram);
-  let text = String(line.text || "");
+  let text = addressHajime(String(line.text || ""), speaker, state, DB.characters);
   if (hooks.interpolate) text = hooks.interpolate(text);
   const cue = parseCue(text);
   if (!dom.direct) dom.box.classList.toggle("reward", !!cue);

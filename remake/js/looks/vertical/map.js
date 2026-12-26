@@ -28,7 +28,7 @@ import { createMapTutorial } from "./map-tutorial.js";
 import { playPreview } from "./map-play-preview.js";
 import { awardTutorial } from "./award-tutorial.js";
 import { stationRumorLabel } from "../../daily/station-rumors.js";
-import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
+import { BATTLE_SHOPS, battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
 import { modal, toast } from "../../core/ui.js";
 
 const ACC = "#c3b0ff";
@@ -73,13 +73,15 @@ function livePin(id, map = liveMap()) {
 // 体力の増減も、もらえる経験値も、数字で出さない（STN01・STN03・STN04）。
 function facilitySummary(pin) {
   if (pin.locked || pin.guide) return "";
+  if (pin.id === "rest") return "自宅で休んで体力回復（1行動）";
+  if (pin.id === "axe_bar" && state.slot === 0) return "夜から営業。記録の閲覧は無料";
   if (pin.id === "kannon" && pin.category === "board") return "心得の盤を開く。時間消費なし";
   const rumor = stationRumorLabel(state, pin.id);
   if (rumor) return rumor;
   switch (pin.category) {
     case "gym":
-      return !state?.flags?._gym_member ? "入会から半年無料。\n運動で体力がつく。" :
-        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。" : "最大体力は上限到達";
+      return !state?.flags?._gym_member ? "入会後すぐ運動。会費の引落なし。\n体力を使って上限を伸ばす。" :
+        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。体力を使って上限を伸ばす。" : "最大体力は上限到達";
     case "bath": return "体力を回復。刺青OK。";
     case "aquarium": return "水槽を見て回る。";
     case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
@@ -592,7 +594,7 @@ export function createMapScene(frame) {
     const visit = pin.growth;
     if (!visit || pin.guide || pin.activity) return null;
     return !visit.count && visit.first && !pin.off && !pin.closed
-      ? el("span.vt-visit-first", { text: visit.first, dataset: { test: "vt-visit-first" } }) : null;
+      ? el("span.vt-visit-first", { text: visit.first === "初回ボーナス" ? "今回は成長↑" : visit.first.replace("ボーナス", "で成長↑"), dataset: { test: "vt-visit-first" } }) : null;
   }
 
   function renderCard() {
@@ -626,7 +628,7 @@ export function createMapScene(frame) {
     card.classList.toggle("vt-dest-fresh", fresh);
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
-      ? el("span.vt-perk.price", [el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
+      ? el("span.vt-perk.price", [pin.cost > 0 ? el("small", "料金") : null, el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
     card.replaceChildren(
       ...(photo ? [photo] : []),
       el(`div.vt-who${pin.activity ? ".with-preview" : ""}`, [
@@ -654,7 +656,8 @@ export function createMapScene(frame) {
     battleButton.disabled = !entry.enabled;
     battleButton.dataset.rival = entry.charId;
     battleNew.hidden = !(entry.fresh && entry.enabled);
-    battleSub.textContent = entry.enabled ? "勝負" : entry.reason;
+    const guest = BATTLE_SHOPS[pin.id] && entry.charId !== BATTLE_SHOPS[pin.id];
+    battleSub.textContent = entry.enabled ? (guest ? "来客" : "勝負") : entry.reason;
     battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}と勝負` : `VS　勝負（${entry.reason}）`);
   }
 
@@ -817,6 +820,8 @@ export function createMapScene(frame) {
   }
 
   function renderSelection() {
+    // 全体表示では下端の看板に日常のヒントが重なる。指定の行き先への誘導は残す。
+    setFlag(guide, "hidden", !guide.textContent || (overview && !list.some(pin => pin.guide)));
     renderCard();
     renderPhoto();
     renderSheet();
@@ -950,7 +955,6 @@ export function createMapScene(frame) {
     }
     // 案内（チュートリアルの一言）
     const guideText = panel ? panel.guide : textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
-    setFlag(guide, "hidden", !guideText);
     if (guide.textContent !== guideText) guide.textContent = guideText;
     hud = panel?.hud ?? readHud();
     if (!viewBox) camera(false, null);

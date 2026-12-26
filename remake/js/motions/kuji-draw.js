@@ -250,11 +250,11 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
         pushed = true;
       },
     },
-    [el("span", { text: "タップで回す" })]
+    [el("span", { text: "まもなく回転" })]
   );
   const skip = el("button.kj-skip", {
     type: "button",
-    text: "SKIP",
+    text: "結果へ",
     "aria-label": "演出をとばす",
     dataset: { test: "kuji-skip" },
     onclick: e => {

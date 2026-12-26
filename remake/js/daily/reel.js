@@ -1302,7 +1302,7 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
           }, 1000);
           if (b.zone && !reel.learned?.zone && !await waitForReel(owner, 3000)) return;
         }
-        if (b.zone) await learnOnce("zone", "ココタンタイムは当たりやすいよ！", reel, host);
+        if (b.zone) await learnOnce("zone", `ココタンタイム！次の${JUG_REN.games}回転は当たりやすいよ！`, reel, host);
       }
     } catch (e) {
       console.warn("[reel] bonus finish", e);
@@ -1751,7 +1751,7 @@ function noteDigits(count) {
 
 const periodDate = since => since ? `第${since.chapter}章 DAY${displayDay(since)}から` : "";
 
-function noteRecords(summary) {
+function noteRecords(summary, zoneLeft) {
   const { current, past } = summary.periodStats;
   const controls = el("div.rn-controls", { onclick: e => e.stopPropagation() });
   const records = el("div.rn-records");
@@ -1787,14 +1787,14 @@ function noteRecords(summary) {
         : periodDate(summary.settingSince) || "最初の回転から";
     }
     const data = scope === "total" ? summary : counterSummary(stats || {});
-    records.replaceChildren(noteCounter(data, previous));
+    records.replaceChildren(noteCounter(data, previous, scope === "current" ? zoneLeft : 0));
   };
   controls.append(tabs, period);
   render();
   return el("div", [controls, records]);
 }
 
-function noteCounter(s, previous) {
+function noteCounter(s, previous, zoneLeft) {
   // 棒の高さは当たるまでの回転数。新しい順の履歴と同じ並びで、未記録は補わない。
   const peak = Math.max(CEILING.mainRun + 1, ...s.history.map(h => h.games));
   const chart = s.history.length ? el("div.rn-chart", { "aria-hidden": "true" }, s.history.map(h =>
@@ -1814,16 +1814,19 @@ function noteCounter(s, previous) {
     : el("p.rn-empty", { text: s.partial ? "保存された履歴はありません" : previous ? "この期間は当たりなし" : "まだ当たりはないよ。光るのを待とう！" });
   return el("div.rn-cols", [
     el("section.rn-counter", [
+      zoneLeft > 0 ? el("p.rn-caption", { text: `ココタンタイム中！ あと${zoneLeft}回転は当たりやすいよ。` }) : null,
       el("div.rn-scores", s.rows.slice(0, 3).map(([label, count, rate]) =>
         el("div", [el("b", { text: label }), noteDigits(count), el("span", { text: rate })]))),
       el("div.rn-games", [["総回転", s.spins], [previous ? "最終ハマり" : "現在のハマり", s.current], ["最大ハマり", s.maxGap]].map(([label, count]) =>
         el("span", [label, el("b", { text: count == null ? "—" : `${count}G` })]))),
+      el("p.rn-caption", { text: "1Gは1回転。ハマりは前のボーナスからの回転数だよ。" }),
       chart ? el("div.rn-chart-head", ["当たりまでの回転数", el("span", { text: "新 → 旧" })]) : null,
       chart,
       s.partial ? el("p.rn-caption", { text: "旧版で記録されなかった項目は「—」。履歴は更新後の分のみ。" }) : null,
       !s.partial && s.freeze ? el("p.rn-caption", { text: `合算にはフリーズ${s.freeze}回を含む` }) : null,
     ]),
     el("section", [el("h3", { text: "小役・リプレイ" }),
+      el("p.rn-setting", { text: `リプレイは体力を使わずもう1回転。1行動で合計${REPLAY_CHAIN_MAX}回転まで。` }),
       el("table.rn-table", s.rows.slice(3).map(([label, count, rate]) =>
         el("tr", [el("th", { text: label }), el("td", { text: count == null ? "—" : `${count}回` }), el("td", { text: rate })])))]),
     el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
@@ -1853,14 +1856,14 @@ function noteHints(s) {
     el("p.rn-setting", { text: "高設定ほどREG（RB）がBIG（BB）に近づき、設定6で同率。少ない回転では偏るよ。" }),
     settingTable(s.periodStats.current),
     s.periodStats.current ? el("p.rn-setting", { text: `「今回」は今の設定で回した${s.periodStats.current.spins}Gの実績だよ。` }) : null,
-    el("p.rn-setting", { text: "チェリー重複を含み、プレミアはBBに数えるよ。天井や連チャン中などは確率が変わるよ。" }),
+    el("p.rn-setting", { text: "チェリーと同時に当たったボーナスも含むよ。特別な大当たり（プレミア）はBBに数えるよ。天井やBIG直後などは確率が変わるよ。" }),
     s.pastHints.length ? el("h3", { text: "過去のヒント" }) : null,
     s.pastHints.length ? hints(s.pastHints) : null,
     el("h3", { text: "演出の見方" }), guideCard(DETAIL_GUIDE),
     el("h3", { text: "設定のしくみ" }),
     el("p.rn-setting", { text: `設定は秘密。${s.settingChanges ? `これまでに${s.settingChanges}回選び直したよ。` : ""}前回の抽選から${SETTING_DAYS}日たつか、章が変わると選び直すよ。同じ設定でも台データはリセット。「記録」で過去と累計を見られるよ。` }),
     el("p.rn-setting", { text: `基本の配分　${Object.entries(SETTINGS).map(([id, setting]) => `設定${id} ${setting.weight}%`).join(" ／ ")}。高設定ほどベルとボーナスが出やすい。` }),
-    el("p.rn-setting", { text: `フリーズは1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで。持ち物を引き継ぐ周回では、回数も引き継ぐ。` }),
+    el("p.rn-setting", { text: `リールが止まる特別演出「フリーズ」は1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで。持ち物を引き継ぐ周回では、回数も引き継ぐ。` }),
   ]);
 }
 
@@ -1900,7 +1903,7 @@ export function openNote() {
         if (!read || state !== owner || layers.modal.childElementCount) return close();
         mount(review);
       } });
-    const pages = [noteRecords(summary), el("div.rn-guide", [review, guideCard()]), noteHints(summary)];
+    const pages = [noteRecords(summary, owner.reel.zoneLeft), el("div.rn-guide", [review, guideCard()]), noteHints(summary)];
     const labels = ["記録", "遊び方", "設定・ヒント"];
     const nav = el("nav.rn-nav", { "aria-label": "スロノート" }, labels.map((text, i) =>
       el("button", { type: "button", text, onclick: () => show(i) })));
@@ -1956,12 +1959,12 @@ function introIllustration(bonus, expMode) {
     return el("div.ri-flow", [
       step(el("span.ri-heart", { "aria-hidden": "true", text: "♥" }), "体力を使う"),
       step(el("div.ri-roll", ["bell", "cherry", "replay"].map(symbol)), "自動で回転"),
-      step(el("strong", expMode ? "EXP" : "能力"), "当たると獲得"),
+      step(el("strong", expMode ? "経験値" : "能力"), "当たると獲得"),
     ]);
   }
   return el("div.ri-examples", GUIDE.filter(g => g.head === "BIG" || g.head === "REG").map(g =>
     el("div.ri-example", { role: "img", "aria-label": g.head + " " + g.body }, [
-      el("b", g.head), el("div.ri-roll", g.art.map(symbol)),
+      el("b", expMode ? g.head + (g.head === "BIG" ? "（大）" : "（小）") : g.head), el("div.ri-roll", g.art.map(symbol)),
     ])));
 }
 let installation = null;
@@ -2047,15 +2050,15 @@ function showIntro({ review = false } = {}) {
       const bonus = i === 1;
       panel.classList.toggle("is-bonus", bonus);
       steps.textContent = bonus ? "02 / 02" : "01 / 02";
-      title.textContent = bonus ? "ポワッと光ったら当たり！" : "自由行動のあとに自動で回転！";
+      title.textContent = bonus ? "ポワッと光ったら当たり！" : "体力を使う自由行動のあとに自動で回転！";
       text.textContent = bonus
         ? "体がポワッとオレンジに光ったらボーナス！ 点滅しても当たりだよ。"
         : review ? "ボクはココタン！ 体力を使って行動したら、あとはボクにまかせてね！"
           : "ボクはココタン！ C.STATION公式アプリ『ポワッとココタン』、インストール完了〜！";
       diagram.replaceChildren(introIllustration(bonus, expMode));
       tip.replaceChildren(...(bonus
-        ? [expMode ? "ベルやチェリーでも経験値がもらえるよ！" : "ハズレでも能力は少し伸びるよ！", "記録はメニューの「スロノート」へ！"]
-        : ["止めるのもボクにおまかせ。見ててね！"]).map(line => el("div", line)));
+        ? [expMode ? "ベルが3つ揃うか、左にチェリーで経験値！" : "ハズレでも能力は少し伸びるよ！", "記録はメニューの「スロノート」へ！"]
+        : ["追加の体力は不要。止めるのもボクにおまかせ！"]).map(line => el("div", line)));
       const trial = owner.flags._pakki_first_spin_pending && !owner.reel.count && !owner.reel.pending.length;
       next.textContent = !bonus ? "次へ" : review ? "ノートへ戻る" : trial ? "体力を使わずに1回まわす" : "説明を閉じる";
     };

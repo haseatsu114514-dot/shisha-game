@@ -147,7 +147,13 @@ const CALL_ICON = { thin: "thin", harsh: "harsh", thirsty: "glass", cough: "ask"
 const MOOD_ART = { max: "mood-max", good: "mood-good", ok: "mood-ok", low: "mood-low", mad: "mood-mad" };
 const RATE_MARK = { best: "◎", good: "○", fair: "△", none: "×" };
 const FLOOR_COACH = {
-  tonari: { id: "sumi", name: "スミ" },
+  tonari: { id: "sumi", name: "スミ", lines: {
+    open: "時計は待てる残り秒数だ。1卓を押して注文を聞いてこい",
+    pick: "聞く間は時計が止まる。左の大きな印が合う◎を出せ",
+    quick: "選んだ卓の注文が開いたな。押し直さず下の◎の札を押せ",
+    bill: "売上は注文や提供の時点で入る。1卓を押して会計だ",
+    feverWait: "くつろぐ卓は満足度が最大で、追加ドリンクも狙えるぞ。灯りが減っていくのを見てろ",
+  } },
   mukai: { id: "mukai_master", name: "ムカイ", lines: {
     hello: "うちでの段取りを見ておこう。客が来たら、空いた卓に座る",
     wish: "札の色と印が注文の目印だ。こだわりの常連は◎を待っている",
@@ -1660,7 +1666,7 @@ export class FloorScene {
     // 増え方は文で書かず、満足の顔の印と数で見せる（◎の顔 ＋2・○の顔 ＋1 → 客足が増える。2026-12-02 オーナー「文字が多すぎになるのは避けたい　アイコンとかでわかりやすく」）
     const best = this.repFor("best"), good = this.repFor("good");
     const key = `<span class="fl-repkey" aria-label="◎で＋${best}、○で＋${good}。積み上がるほど、お客さんが増える">`
-      + `<img src="${this.art(MOOD_ART.max)}" alt="">＋${best}<img src="${this.art(MOOD_ART.good)}" alt="">＋${good}<i>→</i>${this.kit.icon("guest")}＋</span>`;
+      + `<img src="${this.art(MOOD_ART.max)}" alt="">＋${best}<img src="${this.art(MOOD_ART.good)}" alt="">＋${good}<i>→</i>${this.kit.icon("guest")}客足↑</span>`;
     return `<p class="fl-repnote">${this.kit.icon("star")}<span><b>店の評判 ${this.repStart}</b>${effect ? `<em>${effect}</em>` : ""}${key}</span></p>`;
   }
 
@@ -1740,6 +1746,7 @@ export class FloorScene {
         <div><dt>頼み</dt><dd>呼ばれた卓を押し、ひと言や<br>しぐさに合う接客を選ぶ。</dd></div>
         <div><dt>炭・会計</dt><dd>「整える」「会計」が出たら、<br>その卓を押すだけ。</dd></div>
         <div><dt>フィーバー</dt><dd>灯りがたまったら、客が<br>くつろいでいる時に押す。</dd></div>
+        <div><dt>評価</dt><dd>右上のランクは満足度と<br>待ちきれず帰った客で決まる。</dd></div>
       </dl>
       ${this.rainNoteHtml()}`;
   }
@@ -1751,7 +1758,7 @@ export class FloorScene {
     return `<section class="fl-intro fl-pause${help ? " fl-help" : ""}" role="dialog" aria-label="${title}">
       <p class="fl-eyebrow">${this.venue.name}</p>
       <h2 class="fl-title plain"><span>${title}</span></h2>
-      ${help ? this.pauseHelpHtml() : `<p class="fl-forecast">${closing ? "いまいる客を送り出して、店を閉めます" : "休止中は、店の時間が止まっています"}</p>`}
+      ${help ? this.pauseHelpHtml() : `<p class="fl-forecast">${closing ? (this.venue.id === "tonari" ? "いまいる客を送り出して日当を精算します。シフトの時間は戻りません" : "いまいる客を送り出して、店を閉めます") : "休止中は、店の時間が止まっています"}</p>`}
       <div class="choices">${this.pauseOptions().map(([label], i) => `<button class="choice" data-act="fl-pause-pick" data-i="${i}" aria-current="${i === this.pausePick}" style="--i:${i}"><i></i>${label}</button>`).join("")}</div>
     </section>`;
   }
@@ -1796,7 +1803,7 @@ export class FloorScene {
       <span>${this.resultPage === 0 ? "本日の精算" : "営業記録"}</span><small>${this.resultPage + 1} / 2</small></header>`;
     if (this.resultPage === 0) {
       const { farewell } = this;
-      const items = [["チャージ", result.items.charge], ["シーシャ", result.items.shisha], [`ドリンク ${drinks}杯`, result.items.drink], ["トップ替え", result.items.top]];
+      const items = [["席料", result.items.charge], ["シーシャ", result.items.shisha], [`ドリンク ${drinks}杯`, result.items.drink], ["おかわり", result.items.top]];
       const highlights = [["接客", `${result.served} / ${result.came}`, "人"], ["最高連続 ◎", result.streak, "回"], ["店の評判", `＋${this.repGain}`, `（計${this.rep}）`]];
       return `<section class="fl-result" data-rank="${result.rank}" role="dialog" aria-label="本日の精算">${head}
         <div class="fl-award">
@@ -1818,8 +1825,8 @@ export class FloorScene {
       </section>`;
     }
     const counts = [
-      ["add", "炭の調整", result.counts.tend, "回"],
-      ["talk", "接客成功", result.counts.care, "回"],
+      ["add", "炭を整える", result.counts.tend, "回"],
+      ["talk", "ケア成功", result.counts.care, "回"],
       ["glass", "追加ドリンク", result.counts.drink, "杯"],
       ["top", "おかわり", result.counts.extend, "人"],
       ["lamp", "フィーバー", result.fevers, "回"],
@@ -1833,9 +1840,9 @@ export class FloorScene {
       <div class="coach fl-boss">${this.view.boss ? `<img src="${this.face(this.view.boss)}" alt="${esc(this.venue.boss.name)}">` : ""}<span class="say"><span class="say-text">${esc(result.comment)}</span></span></div>
       <p class="fl-pay">
         <strong style="--reward-order:0">日当合計 <b>${yen(pay.total)}</b></strong>
-        <span style="--reward-order:1">基本給 <b>${yen(pay.base)}</b></span>
-        <span style="--reward-order:2">歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span>
-        ${pay.allowances ? `<span style="--reward-order:3">手当 <b>${yen(pay.allowances)}</b></span>` : ""}
+        <span style="--reward-order:0">基本給 <b>${yen(pay.base)}</b></span>
+        <span style="--reward-order:0">歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span>
+        ${pay.allowances ? `<span style="--reward-order:0">手当 <b>${yen(pay.allowances)}</b></span>` : ""}
       </p>
     </section>`;
   }

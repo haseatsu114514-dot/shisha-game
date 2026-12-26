@@ -106,7 +106,7 @@ const titleNotes = root.querySelector(".sv-title-notes");
 const officialX = titleNotes?.querySelector(".sv-official-x");
 if (officialX) officialX.href = VS_OFFICIAL_X_URL;
 // 通常のスタートは従来どおり選択画面に直行。フリー対戦では攻略の時計を始めない。
-const invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
+let invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
 const friends = !!invite || new URLSearchParams(location.search).get("friends") === "1";
 const free = el("button.sv-free", { type: "button" }, [
   el("i", "VS"), el("span", invite ? "招待を開く" : "フリー対戦"),
@@ -118,7 +118,14 @@ free.onclick = async () => {
   show(el("div.sv-wait", { role: "status", text: "対戦の準備中…" }));
   try {
     const game = await prepare();
-    await game.freeBattle({ show, sound, music, friends, invite });
+    await game.freeBattle({ show, sound, music, friends, invite, consumeInvite() {
+      if (!invite) return;
+      invite = null;
+      free.lastElementChild.textContent = "フリー対戦";
+      if (/^#room=/i.test(location.hash)) {
+        try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* 埋め込み時は画面だけ戻す */ }
+      }
+    } });
     returnToTitle();
   } catch (error) { failed(error); }
 };
