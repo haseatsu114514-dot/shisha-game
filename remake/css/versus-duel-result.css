@@ -423,6 +423,22 @@
   height: var(--score-h);
   font-size: max(3.9cqw,12px / var(--sv-scale));
 }
+/* 戦績を離れたときだけ、最後に作った店と第何戦かを一組にして見せる。 */
+.sv-duel-result .vd-score > b:has(small) {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+}
+.sv-duel-result .vd-score small {
+  padding: .12em .5em;
+  font-size: max(.86em,12px / var(--sv-scale));
+  color: var(--base);
+  background: var(--yellow);
+  clip-path: var(--menu-cut);
+}
+@media (height < 678px), (width < 314px) {
+  :root[data-vs-size="normal"] .sv-duel-result .vd-score:has(small) i { display: none; }
+}
 #versus .sv-duel-result:has(.vd-score) footer .sv-go { font-size: max(16px, 4.8cqw); }
 
 /* 二本先取の決着。選手の横は通算の勝ち数、店の横はその一台に入った票。 */

@@ -325,7 +325,9 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     if (record) {
       const overall = i === 3;
       // 通算と、最後の一台の票数・配合を同じ見出しにしない。
-      screen.querySelector(".vd-score > b").textContent = overall ? seat(winner) + " 総合勝利" : rival.shop;
+      const heading = screen.querySelector(".vd-score > b");
+      if (overall) heading.textContent = seat(winner) + " 総合勝利";
+      else heading.replaceChildren(el("small", roundLabel(series)), rival.shop);
       record.hidden = !overall;
       screen.classList.toggle("is-record", overall);
       for (const [j, count] of counts.entries()) {
