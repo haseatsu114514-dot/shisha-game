@@ -55,6 +55,46 @@
         "text": "追いつけるかな。次の一投、集中"
       },
       {
+        "id": "caught-player",
+        "speaker": "hiyori",
+        "text": "追いついた……あ、今の声、聞こえた？"
+      },
+      {
+        "id": "caught-rival",
+        "speaker": "hiyori",
+        "text": "あっ、並ばれちゃった。ちょっとだけ、悔しいな"
+      },
+      {
+        "id": "passed-rival",
+        "speaker": "hiyori",
+        "text": "抜かれた……。今の、もう一回見たいな"
+      },
+      {
+        "id": "passed-player",
+        "speaker": "hiyori",
+        "text": "よし、抜いたっ！ ……風のおかげ、かな"
+      },
+      {
+        "id": "last-tied",
+        "speaker": "hiyori",
+        "text": "同点で最後の一投かぁ。……手、震えてない？"
+      },
+      {
+        "id": "blue-chance",
+        "speaker": "hiyori",
+        "text": "あの青、狙うの？ 私、息止めとくね"
+      },
+      {
+        "id": "behind-alt",
+        "speaker": "hiyori",
+        "text": "斧を置く音まで、落ち着いてるね"
+      },
+      {
+        "id": "ahead-alt",
+        "speaker": "hiyori",
+        "text": "追いかけてくる足音がする……ふふっ"
+      },
+      {
         "id": "level",
         "speaker": "hiyori",
         "text": "同じ点だね。次、どう狙おうかな"
@@ -184,6 +224,46 @@
           "id": "behind",
           "speaker": "adam",
           "text": "リードを許したか。一投ずつ、舞台を俺に引き戻そう"
+        },
+        {
+          "id": "caught-player",
+          "speaker": "adam",
+          "text": "並んだぞ。ここからが王の見せ場だ"
+        },
+        {
+          "id": "caught-rival",
+          "speaker": "adam",
+          "text": "俺に並ぶか。……面白い"
+        },
+        {
+          "id": "passed-rival",
+          "speaker": "adam",
+          "text": "俺の背を追っていた男が、前に出たか！"
+        },
+        {
+          "id": "passed-player",
+          "speaker": "adam",
+          "text": "先頭の景色はどうだった？ ここからは俺が見る"
+        },
+        {
+          "id": "last-tied",
+          "speaker": "adam",
+          "text": "同点で最後の一投か。観客が欲しいな"
+        },
+        {
+          "id": "blue-chance",
+          "speaker": "adam",
+          "text": "青を射抜くか？ 俺も見届けよう"
+        },
+        {
+          "id": "behind-alt",
+          "speaker": "adam",
+          "text": "見事な先導だ。だが、後ろには俺がいる"
+        },
+        {
+          "id": "ahead-alt",
+          "speaker": "adam",
+          "text": "追われるのも悪くない。さあ、来い"
         },
         {
           "id": "level",
@@ -351,6 +431,46 @@
           "id": "behind",
           "speaker": "maki",
           "text": "おっ、あんたが前だ。追うよ！"
+        },
+        {
+          "id": "caught-player",
+          "speaker": "maki",
+          "text": "ほら、追いついた！ 面白くなってきたねえ"
+        },
+        {
+          "id": "caught-rival",
+          "speaker": "maki",
+          "text": "並んだね。あんた、いいとこで決めるじゃん！"
+        },
+        {
+          "id": "passed-rival",
+          "speaker": "maki",
+          "text": "うわっ、ひっくり返された！ やるねえ"
+        },
+        {
+          "id": "passed-player",
+          "speaker": "maki",
+          "text": "はい、抜いた！ さあ、取り返しにおいで"
+        },
+        {
+          "id": "last-tied",
+          "speaker": "maki",
+          "text": "最後の一本で横並びか。いい勝負だねえ！"
+        },
+        {
+          "id": "blue-chance",
+          "speaker": "maki",
+          "text": "青、空いてるよ。あんたならどうする？"
+        },
+        {
+          "id": "behind-alt",
+          "speaker": "maki",
+          "text": "その調子だと、あたしの出番がないねえ"
+        },
+        {
+          "id": "ahead-alt",
+          "speaker": "maki",
+          "text": "ほら、肩に力が入ってるよ。息吐いて！"
         },
         {
           "id": "level",
