@@ -64,7 +64,7 @@ const values = {
   "lover-strain.js": { strainOf, STRAIN_SIGN2, priorRelationLime },
   "gallery-progress.js": { recordRouteLover: noop, recordRouteEvent: noop }, // コレクションのルート記録（恋人成立・閲覧した段階）は remake/test/gallery_route_records.mjs
 };
-const coreFiles = { "stat-step-tables.js": "stat-step-tables.js", "production-stats.js": "stats.js", "condition.js": "condition.js", "affinity-stages.js": "affinity-stages.js", "travel-budget.js": "travel-budget.js", "cinema-discovery.js": "cinema-discovery.js", "romance-hesitation.js": "romance-hesitation.js" };
+const coreFiles = { "story-context.js": "story-context.js", "stat-step-tables.js": "stat-step-tables.js", "production-stats.js": "stats.js", "condition.js": "condition.js", "affinity-stages.js": "affinity-stages.js", "travel-budget.js": "travel-budget.js", "cinema-discovery.js": "cinema-discovery.js", "romance-hesitation.js": "romance-hesitation.js" };
 // 部品は1つずつしか作らず、つなぐのは入口（load）の1回だけ。つなぎ終わる前の部品を渡すと、ファイルを読み終える順番しだいで落ちる
 const moduleOf = (name) => mods.get(name) ?? mods.set(name, createModule(name)).get(name);
 async function createModule(name) {

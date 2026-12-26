@@ -45,6 +45,9 @@ export function openFloorGuestBook() {
           unlocked ? el("b", { text: name }) : el("span.sr-only", { text: "未来店" }),
         ]);
       }));
+      if (entries.length && !entries.some(({ id }) => Object.hasOwn(seen, id))) {
+        grid.prepend(el("p.gal-empty", { text: "フロア営業の本番でお客さんが来ると、？が顔と名前に変わるよ。" }));
+      }
       if (!entries.length) grid.append(el("p.gal-empty", { text: "顔なじみが来店すると、ここに記録されます。" }));
       grid.scrollTop = 0;
     }

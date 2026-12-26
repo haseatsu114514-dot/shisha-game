@@ -39,6 +39,67 @@ from pathlib import Path
 JST = timezone(timedelta(hours=9))
 BUILD_META = '<meta name="suien-build" content="dev" data-built="">'
 
+# CSS が script の実行を止める前に、初回の版確認だけ開始する。
+# 失敗時も Promise を解決し、起動側の既存の復帰処理に任せる。
+EARLY_CHECK = """<script>
+window.suienInitialBuild = (async () => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    const res = await fetch(`build.json?t=${Date.now()}`, { cache: "no-store", signal: controller.signal });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+})();
+</script>"""
+
+
+def build_tag(build: str, built_at: str) -> str:
+    return f'<meta name="suien-build" content="{build}" data-built="{built_at}">\n{EARLY_CHECK}'
+
+
+def bundle_versus_styles(html: str, remake: Path) -> str:
+    """入口と対戦用 template を別々に、元の順・同じ階層で連結。CSS は既に版付け済み。"""
+    def combine(match: re.Match) -> str:
+        output = []
+        group = []
+        size = 0
+        section = "entry" if match["entry"] else "match"
+
+        def flush() -> None:
+            if len(group) == 1:
+                output.append(group[0][0])
+            elif group:
+                name = f"css/bundle-versus-{section}-{len(output)}.css"
+                (remake / name).write_text("\n".join(css for _, css in group), encoding="utf-8")
+                output.append(f'<link rel="stylesheet" href="{name}">')
+            group.clear()
+
+        for link in re.finditer(r'<link rel="stylesheet" href="(css/[\w-]+\.css)">', match[0]):
+            css = (remake / link[1]).read_text(encoding="utf-8")
+            # @import 等はファイルの途中に移動できない。大きな塊は並列取得できるよう分割する。
+            if re.search(r"@(?:import|namespace|charset)\b", css, re.I):
+                flush()
+                output.append(link[0])
+                size = 0
+                continue
+            if size + len(css) > 320_000:
+                flush()
+                size = 0
+            group.append((link[0], css))
+            size += len(css)
+        flush()
+        return "\n".join(output) + "\n"
+
+    return re.sub(
+        r'(?P<entry>(?:<link rel="stylesheet" href="css/versus[\w-]*\.css">\s*){2,})(?=</head>)'
+        r'|(?<=<template id="styles-versus">)\s*(?:<link rel="stylesheet" href="css/[\w-]+\.css">\s*){2,}(?=</template>)',
+        combine, html,
+    )
+
 
 def replace_required(text: str, pattern: str, repl: str, what: str) -> str:
     new, n = re.subn(pattern, repl, text)
@@ -114,7 +175,7 @@ def stamp(site: Path, build: str, built_at: str) -> None:
         sys.exit("stamp_deploy: 本体の modulepreload を付けられなかった")
     html = replace_required(
         html, re.escape(BUILD_META),
-        f'<meta name="suien-build" content="{build}" data-built="{built_at}">', "版の meta",
+        build_tag(build, built_at), "版の meta",
     )
     html = version_asset_refs(html, "", remake, build)
     # 版付けの確認は、先頭の CSS リンク（バンドル化後は bundles.json の先頭）で行う
@@ -156,7 +217,9 @@ def stamp_trial_page(page: Path, remake: Path, build: str, built_at: str) -> Non
         return
     if not PAGE_BOOT.search(html):
         sys.exit(f"stamp_deploy: {page.name} に版の meta があるのに js/page-boot.js の起動が無い")
-    html = html.replace(BUILD_META, f'<meta name="suien-build" content="{build}" data-built="{built_at}">')
+    html = html.replace(BUILD_META, build_tag(build, built_at))
+    if page.name == "versus.html":
+        html = bundle_versus_styles(html, remake)
     html = html.replace('<script src="js/page-boot.js"', f'<script src="js/page-boot.js?v={build}"')
     html = version_asset_refs(html, "", remake, build)
     # 版確認と並行で取得だけを始める。起動の可否は引き続き page-boot.js が決める。

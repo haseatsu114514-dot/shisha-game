@@ -256,7 +256,7 @@ export async function openShop(opts = {}) {
       await modal({ title: "レシピ帳", className: "shop-dialog", ...guideLines([
         "葉を手に入れるたび、サンプルレシピが5つ載る。",
         "使っても使わなくても、評価には関係ない。",
-        "自分で組んだ一台は、オリジナルレシピとして残せる。",
+        "家で組んだ一台は、持ち物のレシピ帳→「家の試作」からオリジナルレシピに残せる。",
       ]), options: [{ label: "買い物へ", value: true, primary: true, test: "recipe-sample-guide-go" }] });
       if (state !== owner) return new Promise(() => {});
     }
@@ -310,7 +310,7 @@ function chooseShopFloor() {
       el("h3", { text: "今日は、どちらへ？" }),
       el("div.shop-floors", [
         card("1F", "買い物", "⏱ 0", "bg_shop", "shop", false, "時間消費なし"),
-        card("2F", "夜のショールーム", unavailable === "2階の相談は夜から" ? "🌙 夜" : unavailable || "相談受付中・1行動消費", "bg_fookah_showroom", "rio", !!unavailable, unavailable === "2階の相談は夜から" ? unavailable : ""),
+        card("2F", "夜のショールーム", unavailable === "2階の相談は夜から" ? "🌙 夜" : unavailable || (state.story.rio ? "凛想と話す・1行動消費" : "試作品の相談・1行動消費"), "bg_fookah_showroom", "rio", !!unavailable, unavailable === "2階の相談は夜から" ? unavailable : ""),
       ]),
     ];
     const back = el("button.shop-back", { text: "← 街に戻る", dataset: { test: "shop-entry-back" }, onclick: () => finish(null) });
@@ -349,7 +349,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const money = el("div.shop-money");
     const summary = el("button.shop-summary", { dataset: { test: "shop-summary" }, onclick: () => showOrder() });
     const checkout = el("button.shop-checkout", { dataset: { test: "shop-checkout" }, onclick: () => purchase() });
-    const errandName = errand ? shopProductName(DB.flavorById[errand] || {}) : "";
+    const errandName = errand ? shopListName(DB.flavorById[errand] || {}) : "";
     const errandBox = errand ? el("div.shop-errand", { role: "status" }) : null;
     const live = () => !finished && state === session && root.isConnected;
     const deals = bargainFlavors(flavorIds, session);
@@ -435,7 +435,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       shopDialog({ title: shopProductName(item), body: el("div.shop-detail", [
         art(item, flavor, 112, boxed(item) ? COAL_BOX_ART[item.id] : undefined),
         el("span.shop-detail-category", { text: flavor ? CAT_LABEL[flavorFamily(item)] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
-        el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
+        el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${onExpense(item.id) ? "1箱は店の経費" : yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
           : `${yen(item.buy_price)}${item.capacity ? ` ／ 通常容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),
         format ? el("p", { text: `大会規定　全ハガル共通 ${format.grams}g`, dataset: { test: "shop-bowl-regulation" } }) : null,
@@ -505,7 +505,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       // 確認中は売り場の札が縦のシートから外れる。戻る先の同じ一覧がまだ有効か確かめる。
       const active = button => live() && products.some(row => row.contains(button));
       rows.push(...goodsSellRows(() => { if (live()) { save(); render(); } }, confirmSale, vertical ? active : undefined));
-      return rows.length ? rows : [el("p.shop-empty", { text: "売れる物がありません（装備中の機材は売れません）" })];
+      return rows.length ? [el("p", { text: "装備中の品は売れません。店頭の機材は「機材」で写真を押して性能を比較できます。" }), ...rows] : [el("p.shop-empty", { text: "売れる物がありません（装備中の機材は売れません）" })];
     };
     function render(focusTest = null) {
       if (finished || state !== session) return;
@@ -523,11 +523,12 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           errandBox.dataset.guideStep = step;
           errandBox.textContent = {
             select: `① ${errandName}の「＋」を押そう。${subsidized ? "1箱は店の経費で、所持金は減らない" : "下のボタンで仕入れを確定"}`,
-            purchase: `② ↓ 下のボタンで${errandName}を${subsidized ? "受け取ろう。所持金は減らない" : "仕入れよう"}`,
+            purchase: subsidized ? "②「店の経費で受け取る」を押そう。所持金は減らない" : `② 下の購入ボタンで${errandName}を仕入れよう`,
             leave: "③ 受け取り済み。スミさんのところへ戻ろう",
             "return-tab": `①「フレーバー」に戻り、${errandName}を選ぼう。今日は頼まれた葉だけ仕入れる`,
             "return-filter": `①「すべて」に戻り、${errandName}の「＋」を押そう`,
           }[step];
+          if (tab === "kuji") errandBox.textContent = "買い出し中はくじを引けない。 " + errandBox.textContent;
         }
       }
       tabs.querySelectorAll("button").forEach((b) => { b.classList.toggle(vertical ? "s-on" : "on", b.dataset.tab === tab); b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
@@ -541,7 +542,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         : tab === "equip" ? DB.equipment.filter(onSale).map(e => productRow(e, false, total))
         : tab === "kuji" ? kujiRows(() => { if (live()) render(); }, kujiShop, purchaseBudget) : sellRows();
       const budget = purchaseBudget(cart.get(errand) || 0);
-      summary.replaceChildren(el("small", { text: "合計" }), el("strong", { text: priceText(total) }));
+      summary.replaceChildren(el("small", { text: vertical && count ? "内訳›" : "合計" }), el("strong", { text: priceText(total) }));
       if (total > budget) summary.append(el("span.short", { text: `あと ${priceText(total - budget)}` }));
       summary.disabled = !count;
       summary.setAttribute("aria-label", `選択した${count}点の内容を確認。合計${yen(total)}`);

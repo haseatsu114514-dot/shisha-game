@@ -977,7 +977,14 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
       && options.length > 0 && options.length <= 6;
     const sheet = portraitOnly() && verticalSheet ? verticalSheet : null;
     const confirm = o => {
-      if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
+      if (o.disabled || settled || signal?.aborted || !box.isConnected) return;
+      const cue = o.confirmSe ?? confirmSe;
+      if (cue) SE[cue]?.();
+      // 再読み込みで決定音が切れる選択肢だけ、鳴り終わるまで二重入力を防いで待つ。
+      if (o.confirmSeMs > 0) {
+        settled = true;
+        setTimeout(() => { if (!signal?.aborted) close(o.value); }, o.confirmSeMs);
+      } else close(o.value);
     };
     const backdrop = el("div.modal-backdrop");
     const box = el(`div.modal-box${className ? "." + className : ""}`, {

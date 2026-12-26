@@ -131,28 +131,31 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         }
         const reason = owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。記録を見ていこう。"
           : !canPay() ? `参加費${yen(AXE_BAR.playCost)}が足りない。記録を見るだけなら無料。` : owner.stamina <= 0 ? "今日は体を休めよう。記録を見るだけなら無料。" : "";
-        const ticket = reason ? participationTicket("axe_bar", "記録閲覧と1投レッスン")
-          : participationTicket("axe_bar", "最初の完走時", {
+        const ticket = reason ? participationTicket("axe_bar", "記録閲覧・無料練習")
+          : participationTicket("axe_bar", "初回確定時", {
             fee: AXE_BAR.playCost, action: "夜1回", usesStamina: owner.stamina > staminaAfter(AXE_BAR.stamina),
           });
-        status.replaceChildren(ticket, el("p.sub-lead", { text: reason || "今夜は何度でも。記録閲覧・1投レッスン・途中終了は消費なし。" }));
+        status.replaceChildren(ticket, el("p.sub-lead", { text: reason || "3投練習も対象。今夜は以降無料。レッスン・自由練習・記録閲覧・途中終了は消費なし。" }));
       };
       updateStatus();
-      const lesson = el("button.btn.ghost.axe-bar-lesson", { type: "button", dataset: { test: "axe-bar-lesson" }, onclick: async () => {
+      const practiceButton = (freePractice, label) => el("button.btn.ghost.axe-bar-lesson", { type: "button",
+        dataset: { test: freePractice ? "axe-bar-free" : "axe-bar-lesson" }, onclick: async event => {
         if (lessonOpen || gearOpen || picked || !current()) return;
+        const opener = event.currentTarget;
         lessonOpen = true; host.hidden = true; host.inert = true;
         try {
           void import("../core/extra-games.js").then((m) => m.recordExtraPlay("axe")).catch(() => {}); // タイトルの EXTRA の解禁（EXT01）
-          const lesson = await runAxeThrow({ host: document.getElementById("stage"), tutorial: true, opponent: null, signal: abort.signal, allowRetry: true });
+          const lesson = await runAxeThrow({ host: document.getElementById("stage"), tutorial: !freePractice, freePractice,
+            gearId: freePractice ? gearId : "house", opponent: null, signal: abort.signal, allowRetry: true });
           // A finished lesson counts as the owner's first-play tutorial, so the first paid game does not repeat it.
-          if (lesson.completed && current()) owner.flags._axe_lesson_done = true;
+          if (!freePractice && lesson.completed && current()) owner.flags._axe_lesson_done = true;
         }
-        catch (error) { if (current()) { console.error(error); toast("レッスンを開けませんでした。もう一度お試しください。"); } }
+        catch (error) { if (current()) { console.error(error); toast("練習を開けませんでした。もう一度お試しください。"); } }
         finally {
           lessonOpen = false;
-          if (current() && host.isConnected) { host.hidden = false; host.inert = false; lesson.focus(); }
+          if (current() && host.isConnected) { host.hidden = false; host.inert = false; opener.focus(); }
         }
-      } }, [el("span", { text: "⚑ ", "aria-hidden": "true" }), "マキに教わる・無料1投"]);
+      } }, [label, el("small", { text: freePractice ? "何投でも無料" : "無料で1投" })]);
       // #3779 10投の難しさ: 段は部門そのもの（初級 レク・中級 アマ・上級 プロ。axe-bar-tiers.js）。閉じた段は押せない。
       // 開き方は書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）。部門の名前（レク・アマ・プロ）も画面に出さない。
       // 既定は前に選んだ段（無ければ開いている中でいちばん上）。選び直しは覚えるだけで、保存は来店の確定（calendar）に任せる。
@@ -164,8 +167,8 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         for (const button of tierButtons) button.setAttribute("aria-pressed", String(button.dataset.tier === tier));
         divisionNote.textContent = DIVISIONS[AXE_TIER_DIVISION[tier]].note;
         const top = leagueBests[tier], plays = records.league?.plays;
-        leagueBest.textContent = top ? `${TIER_LABEL[tier]}の自己ベスト ${top.total}点${plays ? ` · ${plays}回プレイ` : ""}`
-          : plays ? `${TIER_LABEL[tier]}はまだ記録なし · ${plays}回プレイ` : "まだ記録なし";
+        leagueBest.textContent = top ? `${TIER_LABEL[tier]}の自己ベスト ${top.total}点${plays ? ` · 全級計${plays}回` : ""}`
+          : plays ? `${TIER_LABEL[tier]}はまだ記録なし · 全級計${plays}回` : "まだ記録なし";
       };
       const tierButtons = TIERS.map(id => {
         const open = tierOpen(owner, "axe", id);
@@ -186,7 +189,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         gearOpen = true; host.dataset.view = "gear"; renderGear(); host.replaceChildren(gear); host.scrollTop = 0;
         gear.querySelector("button")?.focus();
       } });
-      const updateGearButton = () => { gearButton.textContent = `マイ斧（${currentAxe().short || currentAxe().name}）`; };
+      const updateGearButton = () => { gearButton.textContent = `斧を選ぶ（${currentAxe().short || currentAxe().name}）`; };
       const closeGear = () => {
         if (!gearOpen || !current() || picked) return;
         gearOpen = false; delete host.dataset.view; updateGearButton();
@@ -197,7 +200,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
           const owned = ownsAxe(owner, item.id);
           const content = owned ? [
             item.id !== "house" ? el("p.gear-offer.owned", { text: `${item.short}：所持済み`, dataset: { test: `gear-owned-${item.id}` } }) : null,
-            el("button.btn.ghost.axe-bar-gear-select", { type: "button", text: `${item.short || item.name}を使う（${axeEffect(item)}）`,
+            el("button.btn.ghost.axe-bar-gear-select", { type: "button", text: `${item.short || item.name}${gearId === item.id ? "を使用中" : "を使う"}（${axeEffect(item)}）`,
               "aria-pressed": String(gearId === item.id), dataset: { test: `axe-select-${item.id}` }, onclick: () => {
                 if (!current() || picked || lessonOpen || !gearOpen || !ownsAxe(owner, item.id)) return;
                 gearId = item.id; renderGear(); gear.querySelector(`[data-test="axe-select-${item.id}"]`)?.focus();
@@ -212,7 +215,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
           return el("div.axe-bar-gear-card", { title: item.description || "無料の店の斧でも満点を狙える。" }, content);
         });
         gear.replaceChildren(el("h2.sub-title", { text: "マイ斧" }),
-          el("p.axe-bar-gear-note", { text: `所持金 ${yen(owner.money)}。購入は任意で、上位の斧からでも買える。選んだ斧は今回の有料プレイ用。無料レッスンは店の斧を使う。` }),
+          el("p.axe-bar-gear-note", { text: `所持金 ${yen(owner.money)}。購入は任意で、上位の斧からでも買える。購入すると自動で選択。自由練習でも使える。レッスンだけは店の斧。` }),
           el("div.axe-bar-gear-grid", { role: "group", "aria-label": "購入または今回使う斧を選択" }, cards),
           el("button.btn.ghost.sub-back", { type: "button", text: "← 店に戻る", dataset: { test: "axe-bar-gear-back" }, onclick: closeGear }));
       };
@@ -226,23 +229,24 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         : el("small", { text: records[id] ? `練習の自己ベスト ${records[id].best.total}点 · ${records[id].plays}回プレイ` : "まだ記録なし" })]));
       playButtons.unshift(el("button.big-choice.axe-bar-versus", {
         disabled: !available(), dataset: { test: "axe-bar-versus" }, onclick: () => { if (available()) pick("versus"); },
-      }, [el("b", { text: "マキと対戦" }), el("small", { text: "10投勝負" })]));
+      }, [el("b", { text: "マキと対戦" }), el("small", { text: "初級・10投勝負" })]));
       const divisions = el("div.axe-bar-divisions", { role: "group", "aria-label": "10投ゲームの難しさ" },
         [el("span.axe-bar-division-label", { text: "10投の難しさ" }), ...tierButtons, divisionNote]);
       const history = el("details.axe-bar-history", [
         el("summary", { text: "ひとりプレイの記録" }),
         el("p.axe-bar-tier-line", { text: tierLine(owner, "axe"), dataset: { test: "axe-bar-tier-line" } }),
-        el("p", { text: masteryLine(owner, "axe"), dataset: { test: "axe-mastery" } }),
+        el("p", { text: (masteryRecord(owner, "axe").done ? "" : PLAY_MASTERY.axe.title + "まで　") + masteryLine(owner, "axe"), dataset: { test: "axe-mastery" } }),
         el("div.axe-bar-records", [Object.keys(records).some(key => key !== "career") ? el("strong", { text: "マキがつけた、はじめの記録" }) : null, ...Object.entries(modes).map(([id, label]) => {
           const last = records[id]?.last;
-          return el("p", { text: last ? `${label}の前回：${last.total}点（各投 ${last.throws.map(shot => shot.score).join(" / ")}${last.division ? " · " + DIVISIONS[last.division]?.name : ""}）` : `${label}：完走すると各投の結果が残る。` });
+          return el("p", { text: last ? `${label}の前回：${last.total}点（各投 ${last.throws.map(shot => shot.score).join(" / ")}${last.division ? " · " + DIVISIONS[last.division]?.name : ""}）` : `${label}：結果を確定すると各投の点が残る。` });
         }), careerLine(records.career) ? el("p.axe-bar-career", { text: careerLine(records.career), dataset: { test: "axe-bar-career" } }) : null]),
       ]);
       history.addEventListener("toggle", () => {
         host.scrollTop = history.open ? history.offsetTop : 0;
       });
       host.append(makiTitle({ label: AXE_BAR.label, greeting: DB.dialogues[welcome]?.lines?.[0]?.text || "" }), status,
-        el("div.sub-choices", playButtons), divisions, el("div.axe-bar-tools", [lesson, gearButton]), history,
+        el("div.sub-choices", playButtons), divisions, el("div.axe-bar-tools", [
+          practiceButton(false, "マキに教わる"), practiceButton(true, "自由練習"), gearButton]), history,
         el("button.btn.ghost.small.sub-back", { text: "← マップに戻る", dataset: { test: "axe-bar-back" }, onclick: () => pick(null) }));
       menuNodes = [...host.childNodes];
     });
@@ -264,14 +268,16 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       void import("../core/extra-games.js").then((m) => m.recordExtraPlay("axe")).catch(() => {}); // タイトルの EXTRA の解禁（EXT01）
       // The first paid throw at the bar starts with the owner's free one-throw lesson. Skipping it leads straight on.
       if (!owner.flags._axe_lesson_done) {
-        const lesson = await runAxeThrow({ host: document.getElementById("stage"), tutorial: true, opponent: null, lessonContext: "first", allowRetry: false, signal: abort.signal });
+        const lesson = await runAxeThrow({ host: document.getElementById("stage"), tutorial: true, opponent: null, lessonContext: "first", nextMode: mode, allowRetry: false, signal: abort.signal });
         if (!current() || lesson.loadFailed) break;
         owner.flags._axe_lesson_done = true;
         if (!available()) continue;
       }
       // 3投練習は段の外（レクの決まり）。10投は選んだ段の部門。メニューの後に段が閉じることは無いが、念のため開いている段に戻す
       if (!tierOpen(owner, "axe", tier)) tier = defaultTier(owner, "axe");
-      const result = await runAxeThrow({ host: document.getElementById("stage"), mode, opponent: mode === "versus" ? "maki" : null,
+      const saved = owner.flags._axe_bar_records;
+      const best = mode === "league" ? axeTierBests(saved?.league)[tier]?.total : saved?.[mode]?.best?.total;
+      const result = await runAxeThrow({ host: document.getElementById("stage"), mode, best, visitFee: paid ? null : yen(AXE_BAR.playCost), opponent: mode === "versus" ? "maki" : null,
         difficulty: "normal", bestOf: 1, allowRetry: false, signal: abort.signal, division: mode === "league" ? AXE_TIER_DIVISION[tier] : "rec",
         gearId: ownsAxe(owner, gearId) ? gearId : "house" });
       if (!current()) break;

@@ -1,0 +1,81 @@
+.axe-rush {
+  .review-label {
+    margin-top: .55em;
+    color: var(--edge);
+    font-size: max(12px, calc(1.52 * var(--ax)));
+    svg { width: 1.18em; height: 1.18em; color: var(--gold); }
+  }
+  button.review-label {
+    min-height: calc(4.5 * var(--ax));
+    margin: 0;
+    color: var(--gold);
+  }
+  .results .slots.review-tiles {
+    margin: .2em 0;
+    gap: .2em;
+    button {
+      flex: 1;
+      max-width: calc(5.3 * var(--ax));
+      min-height: max(40px, calc(4.4 * var(--ax)));
+    }
+    &.halves {
+      display: grid;
+      grid-template-columns: 3em repeat(5, minmax(0, calc(5.3 * var(--ax))));
+      row-gap: 0;
+      span { color: var(--gold); font-size: max(12px, calc(1.4 * var(--ax))); }
+    }
+    i {
+      max-width: none;
+      height: calc(3.65 * var(--ax));
+      font-size: calc(1.85 * var(--ax));
+      background: linear-gradient(#412719, #1a0e0a);
+      border-color: #ad7241;
+    }
+  }
+  dialog[open]:has(.body .shot-review) {
+    padding: calc(2 * var(--ax));
+    animation: none;
+    background: linear-gradient(#140716db, #100617a6 45%, #100718f7), url(lane.webp) center / cover;
+    font-family: inherit;
+    header { justify-content: center; }
+    h2 { font-size: calc(2.5 * var(--ax)); }
+  }
+  .shot-review {
+    text-align: center;
+    text-shadow: 0 2px 2px var(--ink);
+    .group {
+      justify-content: space-around;
+      font-size: calc(1.95 * var(--ax));
+    }
+    .group button {
+      max-width: 32%;
+      min-height: max(44px, calc(4.5 * var(--ax)));
+      font-size: calc(1.7 * var(--ax));
+      color: var(--gold);
+      &:first-child svg { transform: rotate(180deg); }
+    }
+    canvas {
+      display: block;
+      position: static;
+      margin: auto;
+      width: min(100%, 48cqh);
+      height: auto;
+      filter: drop-shadow(0 .5em 1em #18090a);
+    }
+    .review-label { margin: 0 0 1em; color: #ffea6e; }
+    .review-note {
+      font-size: calc(1.84 * var(--ax));
+      b {
+        display: inline-block;
+        padding: .12em .65em;
+        margin-right: .5em;
+        background: linear-gradient(110deg, #ff922a, #ffe99b, #ffb32d);
+        color: var(--ink);
+        clip-path: var(--cut);
+        text-shadow: none;
+        font-size: 1.22em;
+        font-style: italic;
+      }
+    }
+  }
+}

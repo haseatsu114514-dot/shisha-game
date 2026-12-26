@@ -30,7 +30,7 @@
 .vs-story [data-victory="minto"] { --face-x: 10%; }
 /* 一言で締める時は十字キーと早送りの分まで絵を広げ、店の撃破印を押す。 */
 .vs-story .vt-shell.vs-concession > * {
-  --bottom-h: calc(max(64px, 8.8 * var(--u)) + env(safe-area-inset-bottom));
+  --bottom-h: calc(max(64px, 8.8 * var(--u)) + var(--sv-safe-b));
   --top-h: calc(var(--shell-h) - var(--bottom-h));
 }
 .vs-concession :is(.vt-chips, .vt-dpad, .vt-next) { display: none; }
@@ -80,7 +80,7 @@
 }
 /* 冒頭はすぐ見せ、話者が交代するときだけ二人を同じフレームで入れ替える。 */
 @starting-style {
-  .vs-story .vt-actor.leave + .vt-actor { opacity: 0; }
+  .vs-story :is(.vt-actor, .vs-gaze).leave + .vt-actor { opacity: 0; }
 }
 .vs-story .vt-actor[data-id="pakki"] {
   bottom: calc(9 * var(--u));
@@ -97,6 +97,77 @@
   46% { translate: 0 -7%; scale: .96 1.07; }
   72% { translate: 0 1.6%; scale: 1.05 .95; }
   100% { translate: 0 0; scale: 1; }
+}
+/* はじめの視線。店の中を端から見渡し、五人と一人ずつ目が合う。店の絵は横幅いっぱいまで使って視線と逆へ流し、手前の人はそれより速く動かす。 */
+.vs-gaze { --turn: calc(var(--beat) * .4); position: absolute; inset: 0; transition: opacity .45s ease; }
+.vs-gaze.leave { opacity: 0; }
+.vs-gaze.hush .vt-actor { filter: brightness(.8) saturate(.92); }
+.vs-gaze::after {
+  content: "";
+  position: absolute;
+  inset: 0 -30%;
+  background: url("../img/ui/making/smoke_thick.webp") center bottom / 100% 100% no-repeat;
+  opacity: .34;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.vs-story .vs-gaze .vt-actor {
+  animation:
+    vs-look-in var(--turn) calc(var(--seat) * var(--beat)) both,
+    vs-look-out var(--turn) calc((var(--seat) + 1) * var(--beat)) forwards;
+}
+.vs-story .vs-gaze .vt-actor:last-of-type { animation: vs-look-in var(--turn) calc(var(--seat) * var(--beat)) both; }
+@media (prefers-reduced-motion: reduce) {
+  .vs-story .vs-gaze { --near: 0px; }
+  .vs-story .vs-gaze .vt-actor { animation-timing-function: step-end, step-start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vs-story .vs-gaze { --near: calc(1.15 * var(--vt-width)); --glide: cubic-bezier(.5, 0, .2, 1); }
+  .vs-gaze .vt-bgimg { right: auto; width: auto; max-width: none; animation: vs-look-room calc(5 * var(--beat)) var(--glide) both; }
+  .vs-story .vs-gaze .vt-actor { animation-timing-function: var(--glide); }
+  .vs-story .vs-gaze .vt-bgimg + .vt-actor { --near-in: calc(-1 * var(--near)); } /* 最初の一人だけは、振り向いた側（左）にいる */
+  .vs-gaze::after { animation: vs-look-smoke calc(5 * var(--beat)) ease-in-out both; }
+  /* 直前に話していた人も、視線が外れるのと一緒に画面の外へ。 */
+  .vs-story .vt-actor.leave:has(+ .vs-gaze) {
+    z-index: 1;
+    opacity: 1;
+    transform: translateX(var(--axis, -50%)) scale(1.03);
+    animation: vs-look-away .44s cubic-bezier(.5, 0, .2, 1) both;
+  }
+}
+@keyframes vs-look-in { from { visibility: hidden; translate: var(--near-in, var(--near)) 0; } 1% { visibility: visible; } }
+@keyframes vs-look-out { to { visibility: hidden; translate: calc(-1 * var(--near)) 0; } }
+@keyframes vs-look-away { to { translate: calc(1.15 * var(--vt-width)) 0; } }
+@keyframes vs-look-smoke { from { translate: 12% 0; } to { translate: -12% 0; } }
+@keyframes vs-look-room {
+  0% { translate: calc((var(--vt-width) - 100%) * .5); }
+  8%, 20% { translate: 0; }
+  28%, 40% { translate: calc((var(--vt-width) - 100%) * .25); }
+  48%, 60% { translate: calc((var(--vt-width) - 100%) * .5); }
+  68%, 80% { translate: calc((var(--vt-width) - 100%) * .75); }
+  88%, 100% { translate: calc(var(--vt-width) - 100%); }
+}
+/* 場面の頭の一行。暗い画面から、店の灯りへ明ける。 */
+.vs-dusk {
+  position: absolute;
+  inset: 0;
+  z-index: 991; /* 外枠（.vt-shell）の上 */
+  width: 100%;
+  border: 0;
+  background: #0b0710;
+  color: #fff1d6;
+  font: 700 max(18px, calc(2.2 * var(--vt-width) / 39))/1.6 "Suien Name", var(--font);
+  letter-spacing: .12em;
+}
+.vs-dusk:focus-visible { outline: none; }
+.vs-dusk.lift { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .vs-dusk { transition: opacity .6s ease; animation: vs-dusk 2.2s ease both; }
+}
+@keyframes vs-dusk {
+  0% { color: transparent; }
+  26%, 82% { color: #fff1d6; }
+  100% { color: transparent; }
 }
 .vs-story .vt-chips {
   /* 小さい画面でも上下の余白を使い、パッドの位置を保ったままタップしやすくする。 */
@@ -413,3 +484,89 @@
 .vs-story .vs-quote > div { display: flex; }
 .vs-story .vs-quote > div > :is(button, a) { flex: 1; }
 .vs-story .vs-quote > div > button { margin-right: 0; background: #e8dcff; }
+
+/* 会話の送り先はパッドのまま。店名と台詞窓には対戦台と同じ二段の縁を打つ。 */
+.vs-story .vt-shell {
+  --vs-bead: inset 0 0 0 1px #fff3cd, inset 0 0 0 3px #b88ab9, inset 0 0 0 4px #280b4b,
+    0 0 0 2px #200d34, 0 4px #150a29;
+}
+.vs-story .vt-shell:not(.vs-concession) > * {
+  --chips-h: max(calc(5.5 * var(--u)), calc(46px / var(--sv-scale)));
+  --pad-top: calc(var(--chips-h) + 6px);
+  --bottom-h: calc(var(--pad-top) + var(--ring) + max(6px, var(--sv-safe-b) + 2px));
+  --top-h: calc(var(--shell-h) - var(--bottom-h));
+}
+.vs-story .vt-hud { top: max(calc(1.5 * var(--u)), var(--sv-safe-t) + 5px); }
+.vs-story .vt-where {
+  padding: .32em .65em;
+  background: #251039;
+  box-shadow: inset 0 2px #b583e1, inset 0 -2px #67448d, 2px 2px #19072e;
+  border-left: 4px solid var(--acc);
+  text-shadow: 2px 2px #0c0715;
+}
+.vs-story .vt-where b { font-size: calc(1.94 * var(--u)); letter-spacing: .045em; }
+.vs-story .vs-story-lines .vt-name {
+  align-items: center;
+  width: fit-content;
+  max-width: calc(100% - 10px);
+  margin: 0 0 0 6px;
+  padding: .22em .66em .3em;
+  background: #331556;
+  box-shadow: inset 0 2px var(--acc), inset 3px 0 var(--acc), inset -2px 0 #9165c1, 0 0 0 2px #1c082f;
+  text-shadow: 2px 2px #140325;
+  color: #ffe788;
+}
+.vs-story-lines .vt-name::after { content: none; }
+.vs-story-lines .vt-name b { letter-spacing: .045em; }
+.vs-story-lines .vt-glass {
+  border-radius: 0;
+  border-color: #361854;
+  background: repeating-linear-gradient(0deg, #180e3900 0 2px,#13073221 2px 4px),
+    linear-gradient(#51237f 0 6%, #471f79 6% 14%, #401b6d 14% 25%, #3b1a67 25% 40%, #311757 40% 59%, #2b134f 59% 79%, #241144 79%);
+  box-shadow: var(--vs-bead);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.vs-story-lines .vt-text { text-shadow: 2px 2px #180c32; }
+.vs-story-lines .vt-next {
+  width: 16px;
+  height: 10px;
+  right: 13px;
+  bottom: 9px;
+  background: #ffde67;
+  border: 0;
+  transform: none;
+  animation: none;
+  filter: none;
+  clip-path: polygon(0 0,100% 0,100% 30%,82% 30%,82% 55%,66% 55%,66% 80%,57% 80%,57% 100%,43% 100%,43% 80%,34% 80%,34% 55%,18% 55%,18% 30%,0 30%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vs-story-lines .vt-next { animation: vs-advance .65s steps(2) infinite alternate; }
+}
+@keyframes vs-advance { to { translate: 0 -4px; } }
+.vs-story .vt-shell .vt-chip {
+  color: #fff7df;
+  border: 0;
+  border-radius: 0;
+  text-shadow: 1px 2px #160b24;
+  box-shadow: inset 2px 2px #ac89cc, inset -2px -2px #412167, 0 2px #140623;
+  background: #543080;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.vs-story .vt-shell .vt-chip:is(.on, .vt-down) {
+  color: #260c39;
+  text-shadow: none;
+  background: #ffe181;
+  box-shadow: inset 2px 2px #dc8031, inset -2px -2px #fff1bf;
+}
+.vs-story .vt-chips {
+  --chip-h: calc(var(--chips-h) - 10px);
+  padding-block: 6px 4px;
+}
+.vs-story .vt-shell button.vs-story-leap {
+  top: max(calc(.9 * var(--u)), var(--sv-safe-t));
+  height: max(4.6 * var(--u), 44px / var(--sv-scale));
+  color: #ffe681;
+  background: #291347;
+}

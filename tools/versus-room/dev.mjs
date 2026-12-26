@@ -13,6 +13,8 @@ const gameFiles = [
   /^\/remake\/js(-[\w-]+)?\/[\w./-]+\.m?js$/,
   /^\/remake\/css\/[\w./-]+\.css$/,
   /^\/remake\/previews\/portrait-stage\/mob-art\.mjs$/,
+  // ソース版の共通処理が ch4-camel-progress.js 経由で読み込む。
+  /^\/remake\/camel-astra\/bond\.js$/,
   /^\/(remake\/(fonts|img|previews\/portrait-stage\/img)|assets\/(audio|ui|sprites|fonts))\/[\w./-]+\.(webp|png|jpg|svg|woff2|wav|bgm|ogg|mp3)$/,
 ];
 function game(req, res) {

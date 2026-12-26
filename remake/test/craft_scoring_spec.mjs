@@ -1,4 +1,4 @@
-// Issue #620: メーカー6社・天井統一採点式・炭差別化・廃止パイプ返金移行・審査員最終得点式の回帰テスト
+// Issue #620: メーカー7社・天井統一採点式・炭差別化・廃止パイプ返金移行・審査員最終得点式の回帰テスト
 // node remake/test/craft_scoring_spec.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -35,8 +35,8 @@ DB.equipById = Object.fromEntries(equipment.map((e) => [e.id, e]));
 DB.recipes = recipes;
 DB.characters = Object.fromEntries(characters.map((c) => [c.id, c]));
 
-// 1. データ整合性: メーカー6社・表記統一・禁止語チェック
-assert.equal(flavors.length, 85); // 廃止したミント・ダブルアップルのメーカー違い4件と、リコリス・アニス（AIU37）を除く。推しフレーバー5種（AIU34）と現地のザクロ・ドバイチョコ（AIU38）を含む。
+// 1. データ整合性: メーカー7社・表記統一・禁止語チェック
+assert.equal(flavors.length, 88); // 推しフレーバー5種（AIU34）・現地のザクロとドバイチョコ（AIU38）・ONE PANの3種を含む。
 const expectedPrefixToMaker = {
   "アルファーヘブン": "af",
   "ドバジ": "dobaj",
@@ -44,6 +44,7 @@ const expectedPrefixToMaker = {
   "ナイトサイド": "nightside",
   "フォースフェクタ": "forcefect",
   "フワリ": "fuwari",
+  "OP": "onepan",
 };
 for (const f of flavors) {
   assert(f.maker in MAKER_SPECS, `Invalid maker on ${f.id}: ${f.maker}`);
@@ -138,7 +139,7 @@ for (const pid of ["pipe_middle", "pipe_high", "pipe_highest"]) {
 }
 assert(!revivesWithdrawnPipeCopy(DB.equipById.hagal_80beat));
 
-// 2. メーカー6社・加算天井（単社時は主要5社が +2.50、初心者安定枠のドバジが +0.80）
+// 2. メーカー7社・基本の加算（単社時は主要5社が +2.50、ドバジが +0.80、ONE PANが +1.50）
 const sampleByMaker = {
   af: ["double_apple", 2.5],
   dobaj: ["cappuccino", 0.8],
@@ -146,6 +147,7 @@ const sampleByMaker = {
   forcefect: ["peppermint_shake", 2.5],
   nightside: ["nightside_earlgrey", 2.5],
   fuwari: ["white_gummy_bear", 2.5],
+  onepan: ["blue_guava", 1.5],
 };
 for (const [maker, [fid, expectedDelta]] of Object.entries(sampleByMaker)) {
   assert.equal(DB.flavorById[fid].maker, maker, `real flavor required for ${maker}`);
@@ -193,6 +195,18 @@ const baseCraftState = {
   care: { score: 60 },
   pack: "normal",
 };
+// OPの虹は提供時に確定する。調整で葉が傷んでも失効せず、過去の金が虹に化けることもない。
+for (const [mix, bonus] of [[{ midsummer: 12 }, 4], [{ blue_guava: 6, final_free: 6 }, 4],
+  [{ final_free: 6, vanilla: 6 }, 1.8], [{ vanilla: 12 }, 0]]) {
+  const cs = { ...baseCraftState, mix };
+  const { rainbow } = makerMixProfile(cs);
+  const quality = (temp, fields = {}, leaf = {}) => computeShisha({ ...cs, leaf,
+    pull: { ...cs.pull, inZone: true, temp, ...fields } }).craftQualityRaw;
+  const gold = quality(rainbow[1] + 1e-6);
+  assert.equal(Math.round((quality(rainbow[1]) - gold) * 10) / 10, bonus);
+  assert.equal(quality(rainbow[1], { inRainbow: true }, { dmg: 6 }), quality(rainbow[1]));
+  assert.equal(quality(rainbow[0], { inRainbow: false }), gold);
+}
 // 規定量による難しさは蒸らしと試喫の時間側にある。量だけで工程点は上下させない。
 const standardCup = computeShisha({ ...baseCraftState, tastingVersion: 1, mix: { lemon: 12 } });
 for (const chapter of [1, 2, 3, 4]) {
@@ -399,7 +413,7 @@ assert.equal(perfect.bonusNotes.length, 0);
 assert.equal(craftRankThresholds(perfect).at(-1), 97);
 assert(perfect.total >= 97 && perfect.total < 98);
 
-console.log("[craft scoring spec] PASS: 6 makers, +2.5 ceiling, flat vs cube charcoal, shop equipment comparison, canonical judge formula, and pipe refund migration verified");
+console.log("[craft scoring spec] PASS: 7 makers, base quality bonuses, flat vs cube charcoal, shop equipment comparison, canonical judge formula, and pipe refund migration verified");
 
 // #1255: 第1章の準備記録は保持するが、後章の採点には持ち越さない。
 const evenCup = chapter => ({

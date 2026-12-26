@@ -1,5 +1,6 @@
 // 縦タイトル。個人絵を見せ、下端にロゴとメニューを置く。
 import { getVerticalTitle } from "../../scenes/title.js";
+import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { imageReady } from "../../core/ui.js";
 import { el } from "../../core/util.js";
@@ -217,10 +218,12 @@ export function createTitleScene(frame) {
       if (skipEntry()) return;
       const list = liveItems();
       if (!list.length || pick < 0 || (dir !== "up" && dir !== "down")) return;
+      const before = pick;
       for (let i = 0; i < list.length; i++) {
         pick = (pick + (dir === "down" ? 1 : list.length - 1)) % list.length;
         if (usable(list[pick])) break;
       }
+      if (pick !== before) SE.uiCursor?.();
       renderPick();
       if (root.contains(document.activeElement)) rows[pick].item.focus({ preventScroll: true });
     },

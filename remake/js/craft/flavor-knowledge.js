@@ -12,7 +12,7 @@ export const KNOWLEDGE_MAX = 5;
 // その★で新しく分かること（★1は買ったばかり）。特徴の札で使う。熟練度アップの通知には載せない。
 export const KNOWLEDGE_UNLOCKS = MASTERY_UNLOCKS;
 export const KNOWLEDGE_STAGES = Object.freeze({
-  1: "買ったばかりの葉。まだざっくりしか分からない",
+  1: "使い始めの葉。特徴はざっくり分かる",
   2: "少し使った葉。熱の合わせ方が分かってきた",
   3: "使い慣れてきた葉。強さと適温幅が分かる",
   4: "よく知った葉。得意な温度帯まで分かる",

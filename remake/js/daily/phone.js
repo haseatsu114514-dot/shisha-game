@@ -11,6 +11,7 @@ import { DB, displayName, limeAccountName, faceIconUrl } from "../core/data.js";
 import { customLimeIconUrl } from "./lime-icons.js";
 import { layers, toast } from "../core/ui.js";
 import { state } from "../core/state.js";
+import { addressHajime } from "../core/story-context.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { cinemaDiscovered } from "../core/cinema-discovery.js";
@@ -620,7 +621,11 @@ function receiveItem(m) {
   const blocked = repeated || !!mediaLines(history.at(-1) || {}).length
     || previousMedia.some((old) => !Number.isFinite(old.day) || state.day - old.day < 3);
   let count = 0;
-  const freeze = (value) => hooks.interpolate ? hooks.interpolate(value) : value;
+  // 届いた時の呼び方を保存する。読み返す時には現在の関係で書き換えない。
+  const freeze = (value, sender = m.sender) => {
+    const line = addressHajime(value, sender, state, DB.characters);
+    return hooks.interpolate ? hooks.interpolate(line) : line;
+  };
   item.msg.messages = (m.messages || []).flatMap((line) => {
     const content = messageContent(line);
     if (content && content.kind !== "text") {
@@ -633,7 +638,7 @@ function receiveItem(m) {
       return [{ ...line, ...(line.media_chapters ? { media_chapters: [...line.media_chapters] } : {}) }];
     }
     return [typeof line === "string" ? freeze(line)
-      : typeof line?.text === "string" ? { ...line, text: freeze(line.text) } : { ...line }];
+      : typeof line?.text === "string" ? { ...line, text: freeze(line.text, line.sender) } : { ...line }];
   });
   return item;
 }
@@ -1389,8 +1394,10 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     const bondNote = bondInvitation(m.accept_event, m.sender) ? "絆の深い相手からの誘いは、入る経験が多い。" : "";
     const date = m.lover && /^date_/.test(m.accept_event);
     const anniversary = date && originId(item).startsWith("_lover_anniv_");
+    const firstHint = m.accept_event === "__sumi_baito__" && !forced && m.hint
+      ? `${m.hint}。返事は今日の${deadline}` : m.hint;
     const hint = !forced && date ? `返事は今日の${deadline}。${anniversary ? "今日は記念日。都合が悪ければ別の日にしよう" : "断り続けるとすれ違いに。「別の日にしよう」なら安心"}`
-      : st === "busy" ? null : first ? m.hint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
+      : st === "busy" ? null : first ? firstHint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
     const pick = await ui.choose(
       [
         st === "busy"
@@ -1428,9 +1435,9 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       const t = m.accept_event === "__sumi_baito__" ? "このあと tonari のシフトに入る"
         : m.accept_event === "__mukai_baito__" ? "このあと mukai で店番ゲームを始める"
         : m.temporary_closed ? "臨時休暇の午後に会う約束ができた"
-        : m.after_close ? "仕事を終えたあとに会う約束ができた"
+        : m.after_close ? "夜の行動を予約。仕事を選ばなくても、閉店後に自動で向かう"
         : m.closed_on != null ? "定休日の午後に会う約束ができた"
-        : night ? "今夜の約束ができた" : "このあと向かうことにした";
+        : night ? "今夜の約束ができた" : forced ? "このあと向かうことにした" : "トーク一覧に戻ってスマホを閉じると、自動で出発";
       item.log.push({ note: t });
       await ui.bubble(pick.text, true);
       if (alive() && responseMedia) await drawMessage(ui, responseMedia, false, from);

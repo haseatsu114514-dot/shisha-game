@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { createRooms, RoomError } from "./rooms.mjs";
 
-const ACTIONS = /^\/api\/versus\/(create|join|state|ready|step|submit|rematch|leave)$/;
+const ACTIONS = /^\/api\/versus\/(create|join|state|ready|step|stamp|submit|rematch|leave)$/;
 const LIMIT = 4096;
 async function body(req) {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers["content-type"] ?? "")) {

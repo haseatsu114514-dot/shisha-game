@@ -510,13 +510,16 @@
 .fl-deck:is([data-kind="info"],[data-kind="mix"]) .fl-rows { grid-template-rows: repeat(3,minmax(0,1fr)); gap: var(--row-gap) .7rem; }
 .fl-deck[data-slots="4"] .fl-rows { grid-template-rows: repeat(2,minmax(0,1fr)) minmax(0,.72fr); }
 .fl-opt-note { display: none; }
-@container (max-aspect-ratio: 2.8) {
+@container (max-aspect-ratio: 3.2) {
   .fl-rows .fl-opt .fl-opt-note { display: flex; align-items: center; justify-content: space-between; color: var(--fine); font-weight: 700; position: absolute; top: .52rem; left: .98rem; right: .95rem; font-size: 1.14rem; }
   .fl-rows .fl-opt[data-rating="best"] .fl-opt-note { color: #754620; }
   .fl-rows .fl-opt:has(.fl-opt-rate) .fl-opt-note { right: 3.5rem; }
   .fl-rows .fl-opt-note small { color: inherit; font-size: inherit; }
   .fl-rows .fl-opt > .fl-opt-text { margin-top: 1.47rem; }
   .fl-rows .fl-opt[data-len] > .fl-attr { margin-top: 1.06rem; width: min(3rem,51cqh); height: min(3rem,51cqh); }
+}
+@container (aspect-ratio > 2.8) {
+  .fl-rows .fl-opt .fl-opt-note { top: .36rem; line-height: 1; }
 }
 .fl-rows .fl-opt > .fl-attr { width: min(3.7rem, 66cqh); height: min(3.7rem, 66cqh); }
 .fl-rows .fl-opt[data-len] > .fl-attr:has(.sub) { width: 3.2rem; }
@@ -984,4 +987,29 @@
 @media (prefers-reduced-motion: reduce) {
   .phone .fl-band[data-on="true"],.phone .fl-band *, .fl-countdown b, .fl-medal,.fl-score i,.fl-result { animation: none !important; }
   .fl-sparks,.fl-confetti { display: none; }
+}
+
+/* 本編の店番。今日の人気を気分の見本と同じ色で示す。 */
+.fl-climate {
+  width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: .25rem 1rem; padding: .65rem .3rem; color: var(--ink); background: color-mix(in srgb, var(--c) 24%, var(--sheet));
+  border-inline-start: .45rem solid var(--c); font-size: max(12px, 1.4rem); font-weight: 700; line-height: 1.4;
+}
+.fl-climate strong { width: 100%; text-align: center; font-size: max(14px, 1.62rem); }
+.fl-climate strong span { display: inline-block; margin-left: .7em; font-size: max(12px, 1.4rem); }
+.fl-items .fl-winter { grid-column: 1 / -1; padding: .3rem .65rem; background: var(--sheet); font-size: max(12px, 1.38rem); }
+.fl-wishkey.fl-trend i { outline: .2rem solid var(--ink); outline-offset: .22rem; }
+.fl-intro:has(.fl-climate) .fl-wishes { width: 100%; grid-template-columns: repeat(4, 1fr); }
+.fl-intro:has(.fl-climate) .fl-wishkey { gap: .75rem; }
+.fl-intro:has(.fl-climate) .fl-wishkey small { font-size: max(12px, 1.3rem); }
+@container phone (max-height: 76rem) {
+  .fl-intro:has(.fl-climate) { top: 51%; gap: .55rem; padding-bottom: 1rem; }
+  .fl-intro:has(.fl-climate):has(.fl-perks li:nth-child(5)) .fl-orn { display: none; }
+  /* 雨の案内とスキルが同時に並ぶ場合も、開店ボタンの上に収める。 */
+  .fl-intro:has(.fl-climate):has(.fl-perks li:nth-child(7)) {
+    top: 50%; max-height: 98%; overflow-y: auto; gap: .35rem; padding-block: .7rem;
+  }
+  .fl-intro:has(.fl-climate) .fl-perks { padding-top: .5rem; gap: .35rem; }
+  .fl-intro:has(.fl-climate) .fl-perks ul { row-gap: .25rem; }
+  .fl-intro:has(.fl-climate) .fl-perks li { padding-block: .15rem; }
 }

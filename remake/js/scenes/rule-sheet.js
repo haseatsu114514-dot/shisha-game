@@ -52,7 +52,7 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
     { tag: "p", cls: "rule-sheet-eyebrow", text: tournament },
     article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge, "flask"),
     article("材料", amount + (hasDetails ? stock : materialNotes), "bag"),
-    { tag: "section", cls: "rule-article", icon: "shisha", children: [{ tag: "h3", text: format ? `審査${format.minutes}分・調整${rounds}回` : "一台の進行" },
+    { tag: "section", cls: "rule-article", icon: "shisha", children: [{ tag: "h3", text: format ? `審査${format.minutes}分・調整${rounds}回（提供後のゲーム内時間）` : "一台の進行" },
       { tag: "ol", cls: "rule-course", row: true, children: course.map(text => ({ tag: "li", cls: "rule-stop", text })) },
     ] },
     judging && article(chapter === 1 && !legacyScore ? "審査　総得票で順位を決定" : "審査", summary, "trophy"),
@@ -72,7 +72,7 @@ const pacing = (personal, spend, judges = 3, rounds = 2) => personal
   : `審査員${judges}人が各10点を、準備・提供・${rounds === 1 ? "調整の3回" : "調整1回目・調整2回目の4回"}に分けて入れる（${spend}点）。`;
 const formNote = "挑戦ごとにライバルの調子と比較票を回す卓順が変わる。";
 const allocationRule = (useComparison, useForm) => useComparison
-  ? `1点なら最高評価の台へ。2点以上なら、1点を別の台への比較票とし、残りを最高評価の台へ入れる。審査員が持ち回りで見る台が次点の評価から${COMPARISON_MARGIN}点以内ならその台へ、それより差があれば次点へ入れる。${useForm ? formNote : ""}`
+  ? `1点なら最高評価の台へ。2点以上なら、1点を別の台への比較票とし、残りを最高評価の台へ入れる。台の出来を示す評価点と、投票の持ち点は別。審査員が持ち回りで見る台が次点の評価から${COMPARISON_MARGIN}点以内ならその台へ、それより差があれば次点へ入れる。${useForm ? formNote : ""}`
   : "各回は1位に「その回の点−1」、2位に1点。";
 function ch1JudgingSummary() {
   const attempt = state?.chapter === 1 ? state.tournament?.voteAttempt : null;

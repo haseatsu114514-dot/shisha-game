@@ -1,4 +1,4 @@
-import { viewOf, hatchet, drawHatchet, handCamera, gripPose } from "./hatchet.js";
+import { viewOf, hatchet, drawHatchet, handCamera, gripPose, inHand } from "./hatchet.js";
 import { drawHands, rivalCamera } from "./arms.js";
 import { RINGS, LINE, BLADE, BOARD, KILLS, CLUSTERS, closuresOf, canCall } from "../minigames/axe-model.js";
 import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
@@ -8,13 +8,34 @@ const R = 134,
   ink = "#241820",
   cyan = "#47f7ff";
 export const houseMesh = hatchet(AXE_EQUIPMENT.house, R * BLADE.halfLength);
-const DRAW_MS = 150, LOAD_MS = 40;
-// How far the arm lifts as the finger lands, how much further it draws
-// while the finger climbs, and how fast it gets there.
-const RAISED = .62, EXTRA_DRAW = .1, RAISE_MS = 72;
-export const DRIVE_MS = 108;
-export const SWING_MS = DRAW_MS + LOAD_MS + DRIVE_MS;
+// How far the arm lifts as the finger lands, and how fast it gets there.
+const RAISED = .62, LIFT_MS = 28;
+// From letting go to the axe leaving the hand. The last part is the fast one.
+export const SWING_MS = 152;
+export const DRIVE_MS = 120;
 export const FLIGHT_MS = 380;
+const JOIN_MS = 72, FOLLOW_MS = 240;
+
+// Key poses of the fist, placed in widths of the playfield. A climbing finger
+// draws the axe back over the shoulder. Letting go chops it down in front of
+// the target, and the empty hand follows through. Bare points bend the path.
+const PATH = {
+  beside: { x: .82, y: .67 },
+  cocked: { x: .8, y: .76, tilt: 30, scale: 1.15 },
+  over: { x: .77, y: .48 },
+  letGo: { x: .645, y: .81, tilt: -15, scale: .94 },
+  past: { x: .49, y: 1.33 },
+  through: { x: .18, y: 2.45, tilt: -58, scale: 1.14 },
+};
+
+const mix = (a, b, t) => a + (b - a) * t;
+const arc = (a, via, b, t, turn = t) => ({
+  x: mix(mix(a.x, via.x, t), mix(via.x, b.x, t), t),
+  y: mix(mix(a.y, via.y, t), mix(via.y, b.y, t), t),
+  tilt: mix(a.tilt, b.tilt, turn),
+  scale: mix(a.scale, b.scale, t),
+});
+const midway = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const point = (x, y) => [x * R, y * R];
 function disk(c, x, y, r, fill, stroke, width = 1) {
   c.beginPath();
@@ -148,6 +169,27 @@ function paint(c, history, game, called, sudden) {
       }
     }
   }
+  // Keep the declared blue in the light after the brief announcement.
+  // Paint only the wood, so the moving guides and the blade stay bright.
+  const target = called && KILLS.find(k => k.id === called);
+  if (target) {
+    const [x, y] = point(target.x, target.y);
+    const focus = c.createRadialGradient(x, y, 20, x, y, 106);
+    focus.addColorStop(0, "#12365a00");
+    focus.addColorStop(.36, "#11254237");
+    focus.addColorStop(1, "#0d17315c");
+    c.fillStyle = focus;
+    c.fillRect(BOARD.left * R, BOARD.top * R, 2 * BOARD.right * R, 2 * BOARD.bottom * R);
+  }
+}
+
+// Use the same closures and wood as the original turn, before the cut was made.
+// The caller centres the 390-unit square and adds markers in board units.
+export function drawReviewBoard(c, session, index) {
+  const shot = session.shots[index];
+  timber(c, shot.half);
+  paint(c, session.shots.slice(0, index), session, shot.called, false);
+  c.scale(R, R);
 }
 
 // The score is already final. Draw a short ink burst behind the axe, then
@@ -335,6 +377,43 @@ const split = new Path2D("M-3 -2L-9 7L-6 6L-13 18L-2 6L-5 7L2 -2Z");
 const chip = new Path2D("M-10 0L-4 -3L5 -2L11 1L2 3Z");
 const facet = new Path2D("M-10 0L-4 -3L5 -2L1 0Z");
 
+// A lip of loose shavings covers the sunken steel. A second, smaller spray
+// follows the grip hitting the floor. Both settle into the same bedding.
+function bedding(c, x, y, ms, handle = false) {
+  if (ms < 0) return;
+  c.save();
+  c.translate(x, y);
+  if (handle) c.scale(.72, .58);
+  for (let i = 0; i < (handle ? 7 : 24); i++) {
+    const side = i % 2 ? -1 : 1;
+    const loose = i >= (handle ? 3 : 10);
+    const duration = 200 + i * 53 % 230;
+    const t = loose ? Math.min(1, ms / duration) : 0;
+    const lift = duration ** 2 * .0015 * t * (1 - t);
+    const dx = side * (i % 10 * 2.8 + t * (30 + i * 29 % 63));
+    const dy = (i * 7 % 9) - 3 + t * (i * 19 % 35 - 18);
+    c.save();
+    c.translate(dx, dy);
+    c.scale(.5 + i % 4 * .14, .42 + i % 3 * .15);
+    c.fillStyle = "#2a1008a0";
+    c.fill(chip);
+    c.restore();
+    c.save();
+    c.translate(dx, dy - lift - 1);
+    c.rotate(side * (i * 2.4 + t * (5 + i % 4)));
+    c.scale(.5 + i % 4 * .15, (.5 + i % 3 * .2) * (.45 + .55 * Math.abs(Math.cos(i + t * 11))));
+    c.fillStyle = i % 3 ? "#9a5b2c" : "#cd914c";
+    c.fill(chip);
+    c.strokeStyle = "#4b230e";
+    c.lineWidth = 1.2;
+    c.stroke(chip);
+    c.fillStyle = i % 2 ? "#ffdf99" : "#f1bd79";
+    c.fill(facet);
+    c.restore();
+  }
+  c.restore();
+}
+
 // The fibres split on contact, even while the blade is held still. Long
 // splinters tumble out to either side, then fall faster than the fine dust.
 function splinters(c, ms) {
@@ -386,7 +465,6 @@ export class Board {
     this.hand = root.querySelector(".hand");
     this.playfield = this.hand.parentElement;
     this.hand.style.transformOrigin = `${100 * gripPose.x / gripPose.size}% ${100 * gripPose.y / gripPose.size}%`;
-    this.openHand = this.hand.querySelector(".release");
     this.rival = root.querySelector(".cut canvas");
     this.base = canvas.getContext("2d");
     this.fx = canvas.nextElementSibling.getContext("2d");
@@ -426,6 +504,7 @@ export class Board {
     this.stopRaising();
     this.drawn = 0;
     delete this.hand.dataset.released;
+    this.hand.removeAttribute("data-held");
     this.hand.style.removeProperty("transform");
     if (this.gear !== game.gearId) {
       this.gear = game.gearId;
@@ -498,38 +577,47 @@ export class Board {
     }
   }
 
-  // The arm lifts as soon as a finger lands, then draws back a little more as
-  // the finger climbs. Without a finger it comes back down. The aim never moves.
+  // An open hand waits at the handle. The arm lifts as soon as a finger lands,
+  // then draws back over the shoulder as the finger climbs. Without a finger it
+  // comes back down. The aim never moves.
   hold(shot, progress = null) {
     if (!progress) {
       // The resting fist sits lower in the full lane than in the lesson.
       // Locate it once in playfield coordinates, before any arm transforms.
-      const hand = this.hand;
+      const hand = this.hand, width = this.playfield.clientWidth;
+      const size = hand.offsetWidth / gripPose.size;
       this.rest = {
-        x: hand.offsetLeft + hand.offsetWidth * gripPose.x / gripPose.size,
-        y: hand.offsetTop + hand.offsetHeight * gripPose.y / gripPose.size,
-        width: this.playfield.clientWidth,
-        height: this.playfield.clientHeight,
-        size: hand.offsetWidth,
-        highAim: Math.min(1, Math.max(0, -shot.aim.y)),
+        x: (hand.offsetLeft + size * gripPose.x) / width,
+        y: (hand.offsetTop + size * gripPose.y) / width,
+        tilt: 0,
+        scale: 1,
       };
+      this.unit = size / width;
+      // A longer axe swings lower, so its head stays clear of the score.
+      const drop = 198 * this.unit - .363;
+      this.path = Object.fromEntries(Object.entries(PATH).map(([name, pose]) => [name, { ...pose, y: pose.y + drop }]));
+      this.field = null;
       this.aim("power", shot.aim, shot.aim);
     }
-    this.goal = progress === null ? 0 : this.reduced ? .12 : RAISED + EXTRA_DRAW * progress;
+    this.goal = progress === null ? 0 : this.reduced ? .12 : mix(RAISED, 1, Math.min(1, progress * 2.5));
     if (this.reduced) this.drawn = this.goal;
     if (!this.raising) this.raise();
   }
 
-  // Ease toward the goal, which can keep moving. The first step is immediate
-  // so the arm answers the touch in the same frame.
+  // Spring toward the goal, which can keep moving. The fingers close in the
+  // same frame as the touch, and the weight of the axe follows them up.
   raise() {
-    let last = performance.now();
+    let last = performance.now(), speed = 0;
     const step = (now) => {
-      this.drawn += (this.goal - this.drawn) * (1 - Math.exp(Math.min(0, last - now) / RAISE_MS));
+      const time = Math.max(0, now - last) / LIFT_MS, fade = Math.exp(-time);
       last = Math.max(last, now);
-      const there = Math.abs(this.goal - this.drawn) < .002;
+      const gap = this.drawn - this.goal, pull = speed + gap;
+      this.drawn = this.goal + (gap + pull * time) * fade;
+      speed = (speed - pull * time) * fade;
+      const there = Math.abs(this.drawn - this.goal) + Math.abs(speed) < .002;
       if (there) this.drawn = this.goal;
-      this.pose({ draw: this.drawn });
+      this.hand.toggleAttribute("data-held", this.drawn > 0);
+      this.place(this.lifted(this.drawn));
       this.raising = there ? 0 : requestAnimationFrame(step);
     };
     step(last + 16);
@@ -539,34 +627,71 @@ export class Board {
     this.raising = 0;
   }
 
-  // Lift past the right shoulder, then drive down from above the target.
-  // The elbow leads the downswing and the heavy head turns over last.
-  pose({ draw, hinge = 0, drive = 0, follow = 0 }) {
-    const { x, y, width, height, size, highAim } = this.rest;
-    const arc = Math.sin(Math.PI * draw);
-    // Keep the blade below the score strip as the arm rises.
-    const high = .20 * width + .53 * size;
-    // Release high and to the right. The hand crosses the lane only after
-    // letting go, leaving the steel a clear path down to the target.
-    const dx = (.77 * width - x) * draw + width * (.09 * arc - .035 * drive - .22 * Math.sin(Math.PI * follow));
-    // For the top marks, extend the arm farther so the release and the
-    // landing don't overlap in the player's view.
-    const reach = (.154 + .12 * highAim) * width * drive * (.84 + .16 * drive);
-    const dy = (high - y) * draw + reach + (height + size * .4 - high - reach) * follow;
-    const tilt = 16 * draw + 6 * arc + 12 * hinge - (26 + 12 * highAim) * drive ** 3;
-    const scale = 1 - .03 * draw - .065 * drive ** 2;
-    this.hand.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${scale})`;
+  lifted(draw) {
+    return arc(this.rest, this.path.beside, this.path.cocked, draw);
   }
 
-  swing(ms) {
-    // Carry on from wherever the arm has reached.
+  stroke(ms) {
+    const { cocked, over, letGo, past, through } = this.path;
+    if (ms > SWING_MS) return arc(letGo, past, through, 1 - (1 - Math.min(1, (ms - SWING_MS) / FOLLOW_MS)) ** 2);
+    // The heavy head lags behind the fist, then whips over.
+    const t = ms / SWING_MS;
+    const down = arc(cocked, over, letGo, t ** 1.7, t ** 2.7);
+    if (ms >= JOIN_MS) return down;
+    // A quick flick lets go while the arm is still rising. Join from there.
+    const from = this.lifted(this.drawn);
+    return arc(from, midway(from, down), down, Math.sin((ms / JOIN_MS) * Math.PI / 2));
+  }
+
+  // A percentage here is one of the hand's own size.
+  place({ x, y, tilt, scale }) {
+    const k = 100 / (gripPose.size * this.unit);
+    this.hand.style.transform =
+      `translate(${(x - this.rest.x) * k}%, ${(y - this.rest.y) * k}%) rotate(${tilt}deg) scale(${scale})`;
+  }
+
+  swing(ms, shot) {
     this.stopRaising();
-    // Settle briefly at the top, including on a short flick or Space.
-    const lift = Math.min(1, ms / DRAW_MS);
-    const draw = this.drawn + (1 - this.drawn) * (lift * (2 - lift));
-    const hinge = Math.min(1, Math.max(0, (ms - DRAW_MS) / LOAD_MS));
-    const drive = Math.min(1, Math.max(0, (ms - DRAW_MS - LOAD_MS) / DRIVE_MS));
-    this.pose({ draw, hinge, drive });
+    this.hand.toggleAttribute("data-held", true);
+    this.place(this.stroke(ms));
+    if (!shot) return;
+    this.aim("power", shot.aim, shot.aim);
+    this.sweep(ms);
+  }
+
+  // The blade leaves a crescent behind it, thin at the tail. The tail catches
+  // up once the axe has left the hand.
+  sweep(ms) {
+    const from = Math.max(JOIN_MS, ms - 72), to = Math.min(ms, SWING_MS), steps = 14;
+    if (from >= to) return;
+    if (!this.field) {
+      const field = this.playfield.getBoundingClientRect(), board = this.surface.getBoundingClientRect();
+      this.field = new DOMMatrix().translate(-195, -195).scale(390 / board.width)
+        .translate(field.left - board.left, field.top - board.top).scale(field.width);
+    }
+    const edge = [], back = [];
+    for (let i = 0; i <= steps; i++) {
+      const { x, y, tilt, scale } = this.stroke(mix(from, to, i / steps));
+      const fist = this.field.translate(x, y).rotate(tilt + gripPose.angle * 180 / Math.PI).scale(scale * this.unit);
+      edge.push(fist.transformPoint(inHand([0, -13, 0])));
+      back.push(fist.transformPoint(inHand([0, 13, 0])));
+    }
+    const c = this.fx, tail = edge[0], tip = edge[steps];
+    const crescent = (width, color, alpha) => {
+      const glow = c.createLinearGradient(tail.x, tail.y, tip.x, tip.y);
+      glow.addColorStop(0, color + "00");
+      glow.addColorStop(1, color + alpha);
+      c.fillStyle = glow;
+      c.beginPath();
+      for (const p of edge) c.lineTo(p.x, p.y);
+      for (let i = steps; i > 0; i--) {
+        const t = width * (i / steps) ** 1.5;
+        c.lineTo(mix(edge[i].x, back[i].x, t), mix(edge[i].y, back[i].y, t));
+      }
+      c.fill();
+    };
+    crescent(1, "#ff9039", "a8");
+    crescent(.3, "#fff1b4", "f0");
   }
 
   flight(shot, t, ms) {
@@ -582,11 +707,9 @@ export class Board {
       if (!this.opponent) this.hand.dataset.released = "true";
     }
     if (!this.opponent) {
-      // Let the arm finish its stroke before the axe reaches the board.
-      const drop = Math.min(1, ms / 320);
-      const follow = drop + .32 * drop * drop * (1 - drop);
-      this.pose({ draw: 1, hinge: 1, drive: 1, follow });
-      this.openHand.style.transform = `rotate(${-48 * Math.sin(follow * Math.PI / 2)}deg)`;
+      // The arm finishes its stroke well before the axe reaches the board.
+      this.swing(SWING_MS + ms);
+      this.sweep(SWING_MS + ms);
     }
     const at = (p) => viewOf(shot, R, p, 0, this.opponent, this.camera);
     const project = at(progress);
@@ -638,29 +761,30 @@ export class Board {
   onFloor(shot, project, progress, ms) {
     const c = this.fx;
     const ground = viewOf(shot, R, 1, 600);
-    const head = ground([0, 0, -30]), end = ground([0, 101, -39]);
+    const head = ground([0, 0, -51]), end = ground([0, 101, -39]);
+    const lip = head.y - 5;
     const shade = Math.max(0, 1 - 3 * (1 - progress));
     c.save();
     c.globalAlpha = shade * .56;
-    const slip = 15 * Math.exp(-ms / 105);
-    c.translate(slip, slip * .8);
     c.lineCap = "round";
-    line(c, head.x, head.y + 17, end.x, end.y + 10, "#1b0c06", 12);
+    line(c, head.x, lip, end.x, end.y + 6, "#1b0c06", 12);
     c.fillStyle = "#170a05";
     c.beginPath();
-    c.ellipse(head.x, head.y + 19, 39, 8, -.08, 0, 2 * Math.PI);
+    c.ellipse(head.x, lip, 39, 8, -.08, 0, 2 * Math.PI);
     c.fill();
-    if (ms > 0 && ms < 250) {
-      const t = ms / 250;
-      c.globalAlpha = .8 * (1 - t);
-      for (let i = 0; i < 12; i++) {
-        const x = (i % 2 ? 1 : -1) * (16 + t * (28 + i * 4));
-        const y = 19 - (88 + (i % 4) * 21) * t * (1 - t);
-        disk(c, head.x + x, head.y + y, 1 + i % 3, "#efbd7a");
-      }
-    }
     c.restore();
+    c.save();
+    if (shade > 0) {
+      c.beginPath();
+      c.rect(-390, -390, 780, 390 + lip);
+      c.clip();
+    }
     drawHatchet(c, this.mesh, project, 0);
+    c.restore();
+    if (progress === 1) {
+      bedding(c, head.x, lip, ms);
+      bedding(c, end.x, end.y + 6, ms - 105, true);
+    }
   }
 
   impact(shot, elapsed, hold) {

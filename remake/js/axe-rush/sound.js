@@ -159,6 +159,7 @@ export function createSound(options = {}) {
         loadEffect(ctx, "wood", new URL("../../axe-rush/oak-hit.wav", import.meta.url));
         loadEffect(ctx, "swing", new URL("../../axe-rush/axe-pass.wav", import.meta.url));
         loadEffect(ctx, "floor", new URL("../../axe-rush/floor-drop.wav", import.meta.url));
+        loadEffect(ctx, "cheer", new URL("../../../assets/audio/se/minigame/axe_cheer.wav", import.meta.url));
       }
       queueMusic();
     }
@@ -177,6 +178,12 @@ export function createSound(options = {}) {
     switch (name) {
       case "tap": note(t, "triangle", 740, .12, .075, 525); break;
       case "lock": note(t, "square", 880, .062, .067, 1100); break;
+      case "grab":
+        // The palm lands on the wrapped handle, then the leather tightens.
+        note(t, "triangle", 215, .26, .09, 92, .002);
+        note(t, "noise", 1750, .34, .05, 640, .001);
+        note(t + .04, "noise", 760, .4, .095, 1180, .032);
+        break;
       case "call":
         note(t, "noise", 410, .17, .18, 4200, .085);
         note(t + .12, "sine", 175, .23, .21, 58);
@@ -234,6 +241,10 @@ export function createSound(options = {}) {
         }
         break;
       }
+      case "cheer":
+        // Keep the blade attack clear. The room joins in as the ribbon unfolds.
+        if (sample("cheer", t + .27, 1.04, Math.min(1.9, 1 + .2 * count))) break;
+        // Fall through to the combo swell if the crowd sample isn't ready.
       case "combo": {
         // Let the room response swell with a streak without a second attack.
         const gain = Math.min(.16, .08 + .012 * count);
