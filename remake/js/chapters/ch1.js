@@ -1023,6 +1023,10 @@ async function tournamentDay({ retry = false } = {}) {
     await playLive({ dialogue_id: "ch1_tournament_rule_recap", lines: [
       { speaker: "pakki", face: "excited", text: `本日の規定は全員${format.grams}g！ そのうち${challenge}を2g以上！ ${source}` },
       { speaker: "pakki", face: "excited", text: `提供から${format.minutes}分後、調整のチャンスは一度だけッ！ 最後の一口まで香りを残せるか！？` },
+      ...(state.tournament.voteAttempt?.baseVotes ? [
+        { speaker: "pakki", face: "normal", text: "全員に基礎票が1点！ 一台を出したら、まず準備の票、次に提供の票を発表しますッ！" },
+        { speaker: "pakki", face: "normal", text: "審査員の色つきマスは、まだ使っていない持ち点ですッ！" },
+      ] : []),
       // 桜井式の試合だけ、票の取り方を先に伝える（SKR04・#171 How to Play）。
       ...(isSakuraiVotes(state.tournament.voteAttempt) ? SAKURAI_RULE_LINES : []),
     ] }, venue());
