@@ -400,21 +400,21 @@
 
 /* 詰め方。装備中のハガルと実際の葉を、次の穴あけと同じ紫と金の札で見比べる。 */
 .vtc[data-step="pack"] .vtc-pack-pic {
-  top: calc(var(--draw-top) + 63px);
-  bottom: max(41px, 4.6 * var(--u));
+  top: var(--vs-art-top);
+  bottom: var(--vs-art-bottom);
 }
 .versus .vtc[data-step="pack"] .vtc-pack-pic > .vtc-pack-vessel {
   top: 50%;
   transform: translate(-50%, -50%);
 }
 .vtc[data-step="pack"] .vtc-pack-vessel > .pack-vessel-art {
-  zoom: min(calc(var(--u) / 7.25px), calc((100cqh - var(--safe-b) - var(--cp) - var(--coach-gap) - var(--band) - var(--draw-top) - 106px) / 220px));
+  zoom: min(calc(var(--u) / 7.25px), calc(var(--vs-art-room) / 224px));
 }
 .vtc[data-step="pack"] .vtc-veil { top: 45%; opacity: .68; }
 .vtc[data-step="pack"] .vtc-help::after { content: ""; position: absolute; inset: -6px; }
 .vtc[data-step="pack"] .vtc-pack-ok { font-size: max(12px, calc(1.4 * var(--u))); }
 .vtc[data-step="pack"] .vtc-cards { background: none; box-shadow: none; }
-.vtc[data-step="pack"] .vtc-pack .vtc-card {
+.vtc:is([data-step="pack"], [data-step="holes"]) :is(.vtc-pack, .vtc-ht-cards) .vtc-card {
   --details: #e5cff7;
   --value: #fff7df;
   grid-template-columns: minmax(0, 1fr);
@@ -427,14 +427,14 @@
   box-shadow: inset 0 3px #905cba, inset 0 -3px #23132d;
   clip-path: polygon(0 0, 100% 0, 100% 92%, 90% 100%, 0 100%);
 }
-.vtc[data-step="pack"] .vtc-pack .vtc-card[aria-pressed="true"] {
+.vtc:is([data-step="pack"], [data-step="holes"]) :is(.vtc-pack, .vtc-ht-cards) .vtc-card[aria-pressed="true"] {
   --details: #642619;
   --value: #291339;
   background: #ffdf78;
   color: #291339;
   box-shadow: inset 0 3px #fff3c1, inset 0 -3px #dc8942;
 }
-.vtc[data-step="pack"] .vtc-card[aria-pressed="true"]::after {
+.vtc:is([data-step="pack"], [data-step="holes"]) .vtc-card[aria-pressed="true"]::after {
   content: "";
   position: absolute;
   top: 7px;
@@ -451,12 +451,12 @@
   filter: drop-shadow(0 2px 2px #150a184d);
   mask-image: linear-gradient(black 66%, transparent 97%);
 }
-.vtc[data-step="pack"] .vtc-pack .vtc-card b {
+.vtc:is([data-step="pack"], [data-step="holes"]) :is(.vtc-pack, .vtc-ht-cards) .vtc-card b {
   font-size: max(13px, calc(1.55 * var(--u)));
-  line-height: 1.2;
-  margin-bottom: 2px;
+  line-height: 1.35;
+  margin-bottom: 1px;
 }
-.vtc[data-step="pack"] .vtc-pack-stat {
+.vtc:is([data-step="pack"], [data-step="holes"]) .vtc-pack-stat {
   display: flex;
   width: 85%;
   justify-content: space-between;
@@ -466,9 +466,9 @@
   color: var(--details);
   white-space: nowrap;
 }
-.vtc[data-step="pack"] .vtc-pack-stat strong { color: var(--value); font-weight: 900; }
+.vtc:is([data-step="pack"], [data-step="holes"]) .vtc-pack-stat strong { color: var(--value); font-weight: 900; }
 @container vtshell (width < 350px) {
-  .vtc[data-step="pack"] .vtc-pack-stat { width: 93%; letter-spacing: -.03em; }
+  .vtc:is([data-step="pack"], [data-step="holes"]) .vtc-pack-stat { width: 93%; letter-spacing: -.03em; }
 }
 @container vtshell (width < 280px) {
   .vtc[data-step="pack"] .vtc-cards { grid-template-columns: 1fr 1fr 1.24fr; }
@@ -612,35 +612,64 @@
 }
 .vtc-water-pic.pouring .vtc-suction[data-out=""] .vtc-suction-scale::after { content: "離す！" / ""; }
 
-/* 予想が現在と同じ位置でも白い点と金の輪を見分けられるよう、目盛りの上下に分ける。 */
-.vtc > .draw-feel-gauge[data-forecast]:not([data-forecast=""]) {
-  grid-template-rows: auto 25px;
-}
-.vtc > .draw-feel-gauge[data-forecast]:not([data-forecast=""]) .draw-gauge-now { top: -3px; }
-.vtc > .draw-feel-gauge .draw-gauge-preview { top: 8px; width: 11px; height: 11px; border-style: solid; }
-
-/* 現在と予想は点・輪の凡例を直上に置く。下段は区間ごとに、軽い／普通／重いを好む人数。 */
+/* 吸い感。点と輪の上下を分け、予想と同じ区間の人数だけ札ごと金色にする。 */
 .vtc > .draw-feel-gauge:has(.vs-draw-counts) {
-  --draw-gauge-width: max(144px, 15 * var(--u));
-  grid-template: "title value" 16px "track track" 23px "wants wants" 16px / auto 1fr;
-  padding: 3px 7px 4px;
+  --draw-gauge-width: calc(22.2 * var(--u));
+  grid-template: "title value" 19px "track track" 22px "wants wants" 21px / auto 1fr;
+  padding: 2px 7px 4px;
+  border-radius: 0;
+  background: #20112e;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
   & .draw-gauge-value { display: none; }
+  & .draw-gauge-label { color: #f9e8ff; font: 900 14px/1.35 var(--font); }
+  & .draw-gauge-now { top: 2px; box-shadow: 0 0 0 1.5px #200d32; }
+  & .draw-gauge-preview { width: 12px; height: 12px; border-style: solid; top: 2px; }
+  &:not([data-forecast=""]) .draw-gauge-now { top: -4px; }
+  &:not([data-forecast=""]) .draw-gauge-preview { top: 8px; }
+  &[data-forecast=""] {
+    & .vs-draw-key span:last-child { display: none; }
+    & .vtc-wants.on { background: #fff5e5; }
+  }
 }
 .vs-draw-key {
-  grid-area: value; display: flex; justify-content: end; gap: 8px;
-  font: 700 12px/1 var(--font); color: white;
+  grid-area: value; display: flex; justify-content: end; gap: 10px;
+  font: 700 12px/1.4 var(--font); color: white; white-space: nowrap;
   & span { display: flex; align-items: center; gap: 3px; }
-  & span:last-child { color: var(--draw-gold); }
+  & b { font-size: 14px; font-weight: 900; line-height: 1.3; }
+  & span:last-child { color: #ffdf78; }
   & span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  & span:last-child::before { border: 2px solid; background: none; }
+  & span:last-child::before { width: 10px; height: 10px; border: 2px solid; background: none; }
 }
 .vs-draw-counts {
-  margin-inline: -1px; font: 700 12px/1 var(--font);
-  & .vtc-wants { gap: 2px; color: var(--draw-normal); align-items: center; }
-  & .vtc-wants:first-child { color: var(--draw-light); }
-  & .vtc-wants:last-child { color: var(--draw-heavy); }
-  & b { min-width: 14px; text-align: center; font-weight: 900; line-height: 15px; color: #271435; background: var(--draw-gold); }
-  & b.none { color: #c0b5cb; background: none; }
+  align-self: end; gap: 3px;
+  & .vtc-wants {
+    height: 21px; align-items: center; gap: 2px;
+    font: 700 13px/1.4 var(--font); color: #e6d8f2; background: #412b55;
+  }
+  & .vtc-wants i { margin-left: 3px; background: currentColor; }
+  & .vtc-wants b { font: italic 900 17px/1.15 "Suien Poster", var(--font); }
+  & .vtc-wants.on { color: #2a1535; background: #ffdf78; font-weight: 900; }
+}
+/* 縮小中の外枠内では、端末の安全域を外枠の座標で確保する。 */
+.vtc:is([data-step="pack"], [data-step="holes"]) {
+  --vs-safe-top: calc(env(safe-area-inset-top, 0px) / var(--sv-scale, 1));
+  --safe-b: calc(env(safe-area-inset-bottom, 0px) / var(--sv-scale, 1));
+  --draw-top: calc(max(var(--u), var(--vs-safe-top)) + 5 * var(--u));
+  --vs-art-top: calc(var(--draw-top) + 68px + .65 * var(--u));
+  --vs-art-bottom: calc(4.35 * var(--u));
+  --vs-art-room: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - var(--vs-art-bottom) - var(--vs-art-top));
+  & .vs-foe { top: max(var(--u), var(--vs-safe-top)); }
+  & .vtc-rank { top: max(calc(.6 * var(--u)), var(--vs-safe-top)); }
+}
+.vtc[data-step="holes"]:has(> .draw-feel-gauge:not([hidden])) .vtc-foil {
+  bottom: var(--vs-art-bottom);
+  max-width: var(--vs-art-room);
+}
+
+/* 刺し始めた後は未開通の穴を標準とした予想だけを示す。実際の径で針が動く。 */
+.vtc:has(.vtc-holes-ctrl[data-phase="punch"]) > .draw-feel-gauge:not([data-forecast=""]) {
+  & .vs-draw-key span:first-child, & .draw-gauge-now { display: none; }
+  & .draw-gauge-preview { top: 2px; }
 }
 
 /* 雑念回避。左の帯はプレイヤーの時間、右上のランクの下は台の時計。弾の通り道には何も重ねない。 */
@@ -1007,29 +1036,8 @@
   line-height: 1.42;
   padding: .35em .5em;
 }
-.vtc[data-step="holes"] .vtc-ht-card {
-  gap: 2px;
-  color: #fff7df;
-  border: none;
-  border-radius: 0;
-  background: #342046;
-  box-shadow: inset 0 3px #905cba, inset 0 -3px #23132d;
-  clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
-}
-.vtc[data-step="holes"] .vtc-ht-card[aria-pressed="true"] {
-  background: #ffdf78;
-  box-shadow: inset 0 3px #fff3c1, inset 0 -3px #dc8942;
-  color: #291339;
-}
-.vtc[data-step="holes"] .vtc-ht-card b { font-size: max(14px, calc(1.75 * var(--u))); line-height: 1.1; }
-.vtc[data-step="holes"] .vtc-ht-holes {
-  font-size: max(12px, calc(1.45 * var(--u)));
-  line-height: 1.1;
-  color: #e8cef6;
-}
-.vtc[data-step="holes"] .vtc-ht-card[aria-pressed="true"] .vtc-ht-holes { color: #642619; }
 .vtc[data-step="holes"] .vtc-ht-art {
-  height: calc(var(--card-h) - max(44px, 7.4 * var(--u)));
+  height: calc(var(--card-h) - max(72px, 7.6 * var(--u)));
   background: url("../img/ui/making/foil_interactive_top.webp") center / contain no-repeat;
 }
 .vtc[data-step="holes"] .vtc-ht-mark {
@@ -1045,10 +1053,46 @@
   padding-left: calc(.65 * var(--u));
   gap: .2em;
 }
-.vtc[data-step="holes"] .vtc-ht-info span {
-  color: #ffefd2;
-  font-size: max(13px, calc(1.7 * var(--u)));
+/* 位置を示す小さな同心円と周の名前を、外から刺す順で並べる。 */
+.vtc[data-step="holes"] .vtc-ht-info small {
+  color: #ead1fa;
+  font-size: max(12px, calc(1.35 * var(--u)));
 }
+.sv-foil-plan {
+  display: flex; align-items: center; gap: calc(2.1 * var(--u));
+  & .sv-foil-ring {
+    display: flex; align-items: center; gap: .2em; position: relative;
+    color: #fff7e5; font-size: calc(1.45 * var(--u)); font-weight: 800; white-space: nowrap;
+  }
+  & .sv-foil-ring + .sv-foil-ring::before {
+    content: ""; position: absolute; left: calc(-1.3 * var(--u));
+    width: .48em; height: .7em; background: #e8aed2;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  & .sv-foil-ring strong { font: italic 900 calc(2.6 * var(--u))/1.2 "Suien Poster", var(--font); }
+}
+.sv-foil-mark {
+  width: calc(2.6 * var(--u));
+  & svg { display: block; fill: none; stroke: #ae89b2; stroke-width: 1.8; }
+  & .on { stroke: #ffdf78; stroke-width: 4; }
+}
+.vtc[data-step="holes"] .vtc-ht-info:has(.sv-foil-plan) {
+  padding-right: 0;
+  & .sv-foil-plan:has(> :nth-child(3)) {
+    gap: calc(1.25 * var(--u));
+    & .sv-foil-ring { gap: .06em; font-size: calc(1.35 * var(--u)); }
+    & .sv-foil-ring + .sv-foil-ring::before { left: calc(-.92 * var(--u)); }
+    & .sv-foil-mark { width: calc(2.2 * var(--u)); }
+  }
+}
+.sv-foil-current {
+  position: absolute; left: 0; bottom: 100%; width: 100%; text-align: center;
+  font: 900 max(13px, calc(1.5 * var(--u)))/1.5 var(--font);
+  background: #3e2756; color: #ffdf78;
+  clip-path: polygon(8% 0,100% 0,92% 100%,0 100%);
+}
+.sv-foil-current:empty { display: none; }
+.sv-foil-current.complete { background: #ffdf78; color: #2a1535; }
 .vtc[data-step="holes"] .vtc-hole-count {
   background: none;
   padding-inline: 0;

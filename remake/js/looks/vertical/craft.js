@@ -683,7 +683,6 @@ export function createCraftScene(frame) {
     view.sync(panel, bench);
     const session = sessionAtBench(bench);
     setData(drawGauge, "order", session?.orderDraw || "");
-    syncWantRow(drawGauge, session);
     thermo.sync(view.thermo?.(bench) || null);
     const draw = panel.drawGauge;
     const source = draw ? null : bench.querySelector(".draw-feel-gauge");
@@ -694,6 +693,7 @@ export function createCraftScene(frame) {
       const { current, forecast } = source.dataset;
       updateDrawGauge(drawGauge, current ? Number(current) : null, forecast ? Number(forecast) : null);
     }
+    syncWantRow(drawGauge, session);
     syncCount();
     syncResult();
     syncIntro();

@@ -193,6 +193,12 @@ export function foilHeatProfile(holes) {
   };
 }
 
+// 配置の比較と決定前の表示で、温まり方の境目を揃える。
+export function foilWarmupLevel(holes) {
+  const { warmup } = foilHeatProfile(holes);
+  return warmup > 1.015 ? 1 : warmup < .985 ? -1 : 0;
+}
+
 /**
  * 進行中の穴あけ。score は確定時と同じ式（evaluateFoil）で、開けた穴の
  * 割合で割り戻した見積もりにする（#4567）。全目印が解決した時点で確定時の点と一致するので、

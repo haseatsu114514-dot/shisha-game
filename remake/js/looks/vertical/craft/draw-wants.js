@@ -2,6 +2,7 @@
 // [軽い, 普通, 重い] の席の並びを使う。水煙VSは cs.drawWants で渡す。
 // 本編は大会の本番だけ、審査席の顔ぶれから引く。店頭のタブレットと本戦の紹介で見せる好みと同じもので、セーブには書かない。
 import { el } from "../../../core/util.js";
+import { drawLabel } from "../../../craft/draw-feel.js";
 import { state } from "../../../core/state.js";
 import { DRAW_LEVELS, drawFans, tournamentSeats } from "../../../core/judge-preferences.js";
 
@@ -21,7 +22,11 @@ export const wantMarks = seats => el("span.vtc-wants", { "aria-hidden": "true" }
 /** 横の目盛り（詰め方・穴あけ）の下に、三つの区間とそろえて並べる。 */
 export function syncWantRow(gauge, cs) {
   const wants = drawWantsOf(cs);
-  if (gauge.wants === wants) return;
+  if (gauge.wants === wants) {
+    if (gauge.vsWants) syncFeel(gauge);
+    return;
+  }
+  gauge.vsWants = null;
   gauge.wants = wants;
   gauge.querySelector(".vtc-want-row")?.remove();
   gauge.querySelector(".vs-draw-key")?.remove();
@@ -31,12 +36,31 @@ export function syncWantRow(gauge, cs) {
     gauge.append(el("span.vtc-want-row", wants.map(wantMarks)));
     return;
   }
-  // 博士戦では一つの区間に4人。印を人数分並べると隣の区間にかかるので、配合と同じく数字で示す。
+  // VSは最大4人。水入れと同じ人の印に人数を添え、吸い感の3区間に揃える。
   const counts = wants.map(seats => seats.length);
   gauge.setAttribute("aria-description", "審査員の好み　" + counts.map((n, i) => DRAW_LEVELS[i] + n + "人").join("、"));
+  const now = el("b"), next = el("b");
+  const cells = counts.map((n, i) => el("span.vtc-wants", [
+    DRAW_LEVELS[i], el("i"), el("b", String(n)),
+  ]));
   gauge.append(
-    el("span.vs-draw-key", [el("span", "今"), el("span", "予想")]),
-    el("span.vtc-want-row.vs-draw-counts", counts.map((n, i) =>
-      el("span.vtc-wants", [DRAW_LEVELS[i], el("b", { text: String(n), class: n ? "" : "none" })]))),
+    el("span.vs-draw-key", [el("span", ["今", now]), el("span", ["予想", next])]),
+    el("span.vtc-want-row.vs-draw-counts", cells),
   );
+  gauge.vsWants = { now, next, cells };
+  syncFeel(gauge);
+}
+
+// 目盛りは連続値。±0.5の境目はどちらも「普通」なので、輪の座標でなく判定から欄を選ぶ。
+function syncFeel(gauge) {
+  if (gauge.hidden) return;
+  const { feel, forecast } = gauge.dataset;
+  const row = gauge.vsWants;
+  if (row.feel === feel && row.forecast === forecast) return;
+  row.feel = feel;
+  row.forecast = forecast;
+  const predicted = forecast ? drawLabel(Number(forecast)) : "";
+  row.now.textContent = feel;
+  row.next.textContent = predicted;
+  row.cells.forEach((cell, i) => cell.classList.toggle("on", DRAW_LEVELS[i] === (predicted || feel)));
 }
