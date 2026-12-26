@@ -17,6 +17,8 @@ ERASE = {
 }
 BACKS = {"pattern"}
 CLOSE = {"seiza8": 34, "seiza2": 34}  # 線の切れ目をまたいで台紙をつなぐ幅（既定は15）
+# 手首で線が切れていて台紙が抜ける所を、線でふさぐ（原寸の座標。台紙だけに効き、絵には写らない）
+SEAL = {"foil": [(1000, 66, 1000, 236)], "salt": [(966, 50, 982, 188)]}
 
 
 def step(x, a, b):
@@ -42,7 +44,10 @@ def plate(key):
     size = nd.sum(mark, lab, range(1, n + 1)); keep = np.isin(lab, [i + 1 for i, s in enumerate(size) if s > 150])
     ink, red = ink * keep, red * keep
     wide = CLOSE.get(key, 15)
-    solid = nd.binary_fill_holes(nd.distance_transform_edt(~(mark & keep)) < wide)
+    seal = Image.new("1", im.size)
+    for x1, y1, x2, y2 in SEAL.get(key, []):
+        ImageDraw.Draw(seal).line((x1 + 40, y1 + 40, x2 + 40, y2 + 40), fill=1, width=4)
+    solid = nd.binary_fill_holes(nd.distance_transform_edt(~(mark & keep | np.asarray(seal))) < wide)
     solid = nd.distance_transform_edt(solid) > wide - 15
     back = np.asarray(Image.fromarray((solid * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(3))).astype(float)
     back = step(back, 100, 155)
