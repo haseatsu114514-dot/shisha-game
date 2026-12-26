@@ -26,7 +26,7 @@ function icon(name) {
   return node;
 }
 
-export function mountTrpgLibrary(host, { scenarios, characters, manifest, audio, onChoose, onClose = null, closeLabel = "閉じる" }) {
+export function mountTrpgLibrary(host, { scenarios, characters, manifest, audio, onChoose, onRead = () => {}, onClose = null, closeLabel = "閉じる" }) {
   const root = el("section.trpg-root.trpg-library", { tabindex: "-1", dataset: { phase: "library", many: String(scenarios.length > 2) } });
   const abort = new AbortController();
   let disposed = false, reading = false;
@@ -35,7 +35,7 @@ export function mountTrpgLibrary(host, { scenarios, characters, manifest, audio,
     reading = true;
     try {
       audio.setTheme(scenario.presentation.theme);
-      await playPictureBook(root, { scenario, signal: abort.signal, readOnly: true });
+      if (await playPictureBook(root, { scenario, signal: abort.signal, readOnly: true })) onRead(scenario.id);
     } finally {
       reading = false;
       if (!disposed) audio.setTheme(SHELF_THEME);

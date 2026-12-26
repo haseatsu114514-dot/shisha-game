@@ -47,6 +47,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
   let foundingChoice = null;
   let disposed = false, resources = null, busy = false, completed = false, root = null, entrance = null, lastGain = null;
   let lastBook = null; // しおりの開き直し用。入店中の直近1冊の台本だけで、配役・判定・セーブ状態は持たない。
+  const readBooks = new Set(); // この本棚を開いている間に読み終えた絵本だけ
   let shelfBook = null; // 開いている見開きの本（id）。描き直しても同じ見開きに戻す
   let resolveFinished;
   const finished = new Promise(r => { resolveFinished = r; });
@@ -450,7 +451,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     abort.signal.addEventListener("abort", audio.destroy, { once: true });
     try {
       audio.setTheme(scenario.presentation.theme);
-      await playPictureBook(root, { scenario, signal: abort.signal, readOnly: true });
+      if (await playPictureBook(root, { scenario, signal: abort.signal, readOnly: true })) readBooks.add(scenario.id);
     } finally {
       abort.signal.removeEventListener("abort", audio.destroy);
       audio.destroy();
@@ -498,6 +499,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       }
       const table = materializeTrpgCast(scenario, cast.assignments);
       await runTrpg(host, { resources: { ...sessionResources, scenario: table }, signal: abort.signal, seed, sampleCache, images,
+        pictureBookRead: readBooks.has(scenario.id),
         interludesSeen: state.trpg.cleared?.[scenario.id]?.interludes,
         allowReplay: false, closeLabel: "カフェへ戻る", warmStart,
         pc: mark?.pc || null, resume: mark ? { actions: mark.actions } : null, growth, experience,

@@ -297,6 +297,7 @@
     {
       "id": "steam",
       "title": "湯気の口ひげ",
+      "teaser": "紅茶をひと口。おや、鼻の下に白いものが。",
       "intro": "trpg_ordinary_steam_intro",
       "options": [
         {
@@ -314,6 +315,7 @@
     {
       "id": "clock",
       "title": "帰りたくない時計",
+      "teaser": "閉店まであと一分。何度見ても、あと一分。",
       "intro": "trpg_ordinary_clock_intro",
       "options": [
         {

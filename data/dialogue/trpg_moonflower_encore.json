@@ -3900,6 +3900,7 @@
     {
       "id": "highfive",
       "title": "すり抜ける手",
+      "teaser": "幽霊とハイタッチ。さて、どうやって？",
       "intro": "trpg_moonflower_encore_highfive_intro",
       "options": [
         {
@@ -3917,6 +3918,7 @@
     {
       "id": "fan",
       "title": "うちわの裏",
+      "teaser": "「こっち向いて」の裏に、もう一つのお願い。",
       "intro": "trpg_moonflower_encore_fan_intro",
       "options": [
         {

@@ -3711,6 +3711,7 @@
     {
       "id": "sleeve",
       "title": "消えた林檎",
+      "teaser": "林檎が消えた。拍手の中で、誰かの袖が膨らむ。",
       "intro": "trpg_apple_thief_sleeve_intro",
       "options": [
         {
@@ -3728,6 +3729,7 @@
     {
       "id": "cape",
       "title": "小さな怪盗",
+      "teaser": "小さな怪盗、決め台詞の途中で立ち往生。",
       "intro": "trpg_apple_thief_cape_intro",
       "options": [
         {

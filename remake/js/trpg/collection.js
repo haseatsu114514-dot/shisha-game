@@ -22,6 +22,7 @@ export function mountTrpgCollection(host, {
 } = {}) {
   let controller = null, resources = null, request = null, generation = 0;
   const discoveries = new Map();
+  const readBooks = new Set();
   let disposed = false, phase = "loading", entrance = null;
   const audio = createTrpgAudio();
   let resolve;
@@ -43,7 +44,7 @@ export function mountTrpgCollection(host, {
     enter();
     generation++; controller?.destroy(); phase = "library";
     onScenarioChange(null);
-    controller = mountTrpgLibrary(host, { ...resources, audio, onChoose: open,
+    controller = mountTrpgLibrary(host, { ...resources, audio, onChoose: open, onRead: id => readBooks.add(id),
       onClose: closable ? destroy : null, closeLabel });
   }
   async function open(id) {
@@ -67,7 +68,7 @@ export function mountTrpgCollection(host, {
     if (disposed || ticket !== generation) return;
     const { scenario } = table;
     phase = "session"; onScenarioChange(id);
-    const mounted = mountTrpg(host, { ...table, audio, tutorial, interludesSeen: discoveries.get(id),
+    const mounted = mountTrpg(host, { ...table, audio, tutorial, pictureBookRead: readBooks.has(id), interludesSeen: discoveries.get(id),
       seed: seed ?? Date.now(), profileId: scenario.profiles.some(p => p.id === profileId) ? profileId : null,
       closeLabel: "本棚へ戻る" });
     controller = mounted;

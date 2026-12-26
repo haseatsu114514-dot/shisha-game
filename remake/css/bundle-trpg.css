@@ -3403,7 +3403,7 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-stake { order: 0; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-scene { order: 2; min-height: 0; align-self: stretch; justify-content: center; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-dice-row { zoom: .8; margin: 4px auto; justify-content: center; }
-#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-chance { order: 3; }
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-chance { order: 3; align-self: stretch; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-details { order: 4; align-self: stretch; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > :is(.trpg-rerolls, .trpg-aid, .trpg-roll-receipts) { order: 5; align-self: stretch; width: auto; }
 /* 振った後: サイコロ → 合計と出来 → 目標までの目盛り → スキル → 振り直し */
@@ -3563,7 +3563,7 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > p { font-size: max(22px, 4.1cqw); line-height: 1.5; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-book-tagline { text-align: center; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > strong, #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings { font-size: 22px; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings > span { display: none; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings > span { display: inline; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-bookmark { font-size: 22px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="true"] { min-height: 0; justify-content: center; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-cast-face { zoom: 1.12; }
@@ -3653,7 +3653,12 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 
 /* 行動の宣言: 幕で塗らず、下だけ薄く暗く。札（生成りの紙）は下に3枚、1枚を低く（顔｜誰・案｜能力と見込み） */
 #stage .trpg-root.trpg-cinematic .trpg-overlay:has(.trpg-declare-stage) { align-items: end; align-content: end; background: linear-gradient(180deg, #081b2400 0%, #081b2414 30%, #081b2499 62%, #061418d9 100%); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 16px 12px 14px; }
-#stage .trpg-root.trpg-cinematic .trpg-modal.trpg-declare-stage { align-self: end; padding: 0; }
+#stage .trpg-root.trpg-cinematic .trpg-modal.trpg-declare-stage { align-self: end; padding: 0; position: relative; isolation: isolate; }
+/* 明るい背景でも、宣言の題とごほうびの位置に合わせて影を落とす。 */
+#stage .trpg-root.trpg-cinematic .trpg-modal.trpg-declare-stage::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -90px -14px auto; height: 360px;
+  background: linear-gradient(180deg, #07171c00, #07171cd6 92px, #07171cc4 222px, #07171c00);
+}
 #stage .trpg-root.trpg-cinematic .trpg-declare-stage > h2 { margin: 0 0 4px; text-shadow: 0 2px 6px #000, 0 0 14px #000a; }
 #stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-declare-prompt { text-shadow: 0 1px 4px #000; }
 #stage .trpg-root.trpg-cinematic .trpg-approach-list { gap: 10px; }
@@ -4601,7 +4606,7 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
   letter-spacing: .01em; text-align: left; text-wrap: wrap; color: #fff8ee;
 }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-line-count { grid-area: 3 / 1; align-self: center; color: #c9c6ae; font-size: 23px; font-variant-numeric: tabular-nums; letter-spacing: .07em; }
-#stage .trpg-root.trpg-cinematic .trpg-dock .trpg-skip { grid-area: 3 / 2; align-self: center; width: var(--tap); height: var(--tap); margin: 0; font-size: 34px; border-radius: 14px; }
+#stage .trpg-root.trpg-cinematic .trpg-dock .trpg-skip { grid-area: 3 / 2; align-self: center; width: 200px; height: var(--tap); margin: 0; padding: 4px 8px; font-size: 25px; letter-spacing: 0; color: #efe4c4; border-radius: 14px; }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next { grid-area: 3 / 3; align-self: center; margin: 0; min-width: 168px; width: 236px; min-height: var(--tap); height: var(--tap); border-radius: 14px; font-size: 30px; }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next::after { content: "❯"; margin-left: 14px; font-size: 23px; }
 #stage .trpg-root.trpg-cinematic.trpg-talking .trpg-dock:is([data-kind="table"],[data-kind="pc"],[data-kind="npc"]) .trpg-speaker-art {
@@ -4927,6 +4932,49 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-root .trpg-interlude-option.read small { color: #ddcaea; }
 #stage .trpg-root .trpg-interlude-option small { font-size: 24px; color: #ffda99; }
 #stage .trpg-root .trpg-interlude-option:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 3px #ffdc9a; }
+
+/* 結末に挟む、次の幕間の予告。長い判定結果や部のランク表示があるときもボタンの上に収める。 */
+#stage .trpg-root.trpg-cinematic .trpg-ending .trpg-next-story {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px 12px;
+  padding: 14px 20px; margin-top: 20px; border-left: 5px solid #efc683; border-radius: 3px 20px 3px 3px;
+  background: linear-gradient(105deg, #412941f2, #211827ed);
+  color: #fff6e9; font-size: 26px; line-height: 1.42; text-shadow: 0 2px 6px #110915;
+  box-shadow: inset 0 1px #ffe3b655, inset 0 -1px #ffe3b63d, 0 6px 22px #0004;
+}
+#stage .trpg-next-story strong { color: #ffdc9a; font-size: 26px; letter-spacing: .05em; }
+#stage .trpg-next-story strong::before { content: "◆"; margin-right: 12px; font-size: .72em; }
+#stage .trpg-next-story small { color: #f4daf1; font-size: 24px; }
+#stage .trpg-next-story span { grid-column: 1 / -1; text-wrap: pretty; }
+#stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-heat { flex-wrap: wrap; gap: 6px 14px; white-space: nowrap; }
+#stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-finale { margin-left: 0; }
+#stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-club :is(b, i) { text-shadow: none; }
+#stage .trpg-root.trpg-cinematic .trpg-ending .trpg-next-story.complete { background: linear-gradient(110deg,#18423ff5,#142629f5); }
+@media (prefers-reduced-motion: no-preference) {
+  #stage .trpg-root.trpg-cinematic .trpg-ending[data-reveal="true"] > .trpg-next-story { animation-delay: 3s; }
+}
+
+/* 聞き込みの質問が増えるのは成功だけ。合算した見込みと並べて示す。 */
+#stage .trpg-root.trpg-cinematic .trpg-approach .trpg-choice-prize {
+  grid-row: 4; grid-column: 2 / -1; justify-self: end; align-self: start; padding-bottom: 5px;
+  font-style: normal; font-size: 24px; line-height: 1.3; font-weight: 700; color: #793c11;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-chance > strong.trpg-chance-pair {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); width: 100%; font-size: 38px; line-height: 1.3;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-chance > .trpg-chance-pair > span {
+  font-size: 1em; color: #ffdc89; letter-spacing: 0; white-space: nowrap;
+}
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-chance > .trpg-chance-pair > span + span {
+  border-left: 2px solid #eedb9e55; color: #b1e5cf;
+}
+#stage .trpg-chance-pair b { display: block; font-size: 25px; }
+#stage .trpg-root.trpg-cinematic .trpg-search-summary {
+  display: grid; gap: 2px; align-content: center; font-size: 24px; line-height: 1.3; text-align: center;
+  padding: 4px; background: #102727; color: #fae6bb; border: 1px solid #e2c68a88;
+}
+#stage .trpg-root.trpg-cinematic .trpg-search-summary .trpg-search-result {
+  justify-content: center; min-height: 0; flex-wrap: wrap; padding: 0 4px; margin: 0; border: none; gap: 8px;
+}
 /* @import: trpg-check.css */
 /* 縦の判定卓。木枠の内側に、宣言した人 → 判定 → 操作の順に並べる。
    説明を広げても「振る」「続ける」はスクロール領域の外に残す。 */

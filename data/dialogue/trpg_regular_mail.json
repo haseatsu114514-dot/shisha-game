@@ -314,6 +314,7 @@
     {
       "id": "echo",
       "title": "居眠りするこだま",
+      "teaser": "足音をまねる誰かが、あくびをひとつ。",
       "intro": "trpg_regular_mail_echo_intro",
       "options": [
         {
@@ -331,6 +332,7 @@
     {
       "id": "guard",
       "title": "眠れる衛兵",
+      "teaser": "衛兵の敬礼は完璧だ。目さえ開いていれば。",
       "intro": "trpg_regular_mail_guard_intro",
       "options": [
         {

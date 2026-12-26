@@ -135,7 +135,7 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-stake { order: 0; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-scene { order: 2; min-height: 0; align-self: stretch; justify-content: center; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-dice-row { zoom: .8; margin: 4px auto; justify-content: center; }
-#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-chance { order: 3; }
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-chance { order: 3; align-self: stretch; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-details { order: 4; align-self: stretch; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > :is(.trpg-rerolls, .trpg-aid, .trpg-roll-receipts) { order: 5; align-self: stretch; width: auto; }
 /* 振った後: サイコロ → 合計と出来 → 目標までの目盛り → スキル → 振り直し */
@@ -295,7 +295,7 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > p { font-size: max(22px, 4.1cqw); line-height: 1.5; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-book-tagline { text-align: center; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > strong, #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings { font-size: 22px; }
-#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings > span { display: none; }
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > .trpg-campaign-endings > span { display: inline; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-bookmark { font-size: 22px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="true"] { min-height: 0; justify-content: center; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-cast-face { zoom: 1.12; }
@@ -385,7 +385,12 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 
 /* 行動の宣言: 幕で塗らず、下だけ薄く暗く。札（生成りの紙）は下に3枚、1枚を低く（顔｜誰・案｜能力と見込み） */
 #stage .trpg-root.trpg-cinematic .trpg-overlay:has(.trpg-declare-stage) { align-items: end; align-content: end; background: linear-gradient(180deg, #081b2400 0%, #081b2414 30%, #081b2499 62%, #061418d9 100%); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 16px 12px 14px; }
-#stage .trpg-root.trpg-cinematic .trpg-modal.trpg-declare-stage { align-self: end; padding: 0; }
+#stage .trpg-root.trpg-cinematic .trpg-modal.trpg-declare-stage { align-self: end; padding: 0; position: relative; isolation: isolate; }
+/* 明るい背景でも、宣言の題とごほうびの位置に合わせて影を落とす。 */
+#stage .trpg-root.trpg-cinematic .trpg-modal.trpg-declare-stage::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -90px -14px auto; height: 360px;
+  background: linear-gradient(180deg, #07171c00, #07171cd6 92px, #07171cc4 222px, #07171c00);
+}
 #stage .trpg-root.trpg-cinematic .trpg-declare-stage > h2 { margin: 0 0 4px; text-shadow: 0 2px 6px #000, 0 0 14px #000a; }
 #stage .trpg-root.trpg-cinematic .trpg-declare-stage .trpg-declare-prompt { text-shadow: 0 1px 4px #000; }
 #stage .trpg-root.trpg-cinematic .trpg-approach-list { gap: 10px; }

@@ -4043,6 +4043,7 @@
     {
       "id": "number",
       "title": "逆さの番号札",
+      "teaser": "六番の人は、九番の人でもあるらしい。",
       "intro": "trpg_mist_kingdom_number_intro",
       "options": [
         {
@@ -4060,6 +4061,7 @@
     {
       "id": "cloud",
       "title": "迷子の雲",
+      "teaser": "足元に小さな雲が一つ。どうやら迷子らしい。",
       "intro": "trpg_mist_kingdom_cloud_intro",
       "options": [
         {

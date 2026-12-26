@@ -285,6 +285,7 @@
     {
       "id": "sugar",
       "title": "卓を滑る角砂糖",
+      "teaser": "テーブルを横切る白い包み。どこまで滑る？",
       "intro": "trpg_regular_harbor_sugar_intro",
       "options": [
         {
@@ -302,6 +303,7 @@
     {
       "id": "race",
       "title": "窓辺の大接戦",
+      "teaser": "窓辺で始まる、雨の日だけの大勝負。",
       "intro": "trpg_regular_harbor_race_intro",
       "options": [
         {

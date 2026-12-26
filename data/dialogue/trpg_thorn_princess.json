@@ -327,6 +327,7 @@
     {
       "id": "pillow",
       "title": "歩く枕",
+      "teaser": "廊下の奥から、羽毛をこぼして何かが来る。",
       "intro": "trpg_thorn_princess_pillow_intro",
       "options": [
         {
@@ -344,6 +345,7 @@
     {
       "id": "yawn",
       "title": "あくびの列",
+      "teaser": "額縁から額縁へ、あくびが旅をしている。",
       "intro": "trpg_thorn_princess_yawn_intro",
       "options": [
         {

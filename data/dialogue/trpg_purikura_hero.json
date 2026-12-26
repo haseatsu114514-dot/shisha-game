@@ -294,6 +294,7 @@
     {
       "id": "pose",
       "title": "最強のポーズ",
+      "teaser": "あと三秒。最強の勇者って、どんなポーズ？",
       "intro": "trpg_purikura_hero_pose_intro",
       "options": [
         {
@@ -311,6 +312,7 @@
     {
       "id": "runner",
       "title": "走る落書き",
+      "teaser": "ページをめくるたび、落書きが走り出す。",
       "intro": "trpg_purikura_hero_runner_intro",
       "options": [
         {

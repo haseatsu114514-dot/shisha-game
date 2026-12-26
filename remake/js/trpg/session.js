@@ -171,6 +171,15 @@ export function interludeHistory(scenario, previous, played = null) {
   return Array.from(seen, ([id, choices]) => ({ id, choices }));
 }
 
+/** 結末の予告と次の卓で、同じ順序で幕間を選ぶ。初めての話だけは調査と出目で抽選する。 */
+export function interludeCandidates(scenario, history) {
+  const stories = scenario.interludes || [];
+  const fresh = stories.filter(s => !history.some(entry => entry.id === s.id));
+  if (fresh.length) return fresh;
+  const next = history.find(entry => stories.find(s => s.id === entry.id)?.options.length > entry.choices.length) || history[0];
+  return stories.filter(s => s.id === next?.id);
+}
+
 export class TrpgSession {
   #restoring = false;
   constructor(scenario, { seed = Date.now(), profileId = null, pc = null, companions = {}, warmStart = false, growth = 0, experience = 0 } = {}) {
@@ -281,14 +290,10 @@ export class TrpgSession {
   /** 2か所目で幕間を引く。初めての話、まだ選べる別の行動がある話、前回より古い話の順。 */
   interludeFor(spotId, history = []) {
     if (this.state.phase !== "explore" || !this.scenario.interludes?.length || this.state.clues.length !== 1 || this.state.clues.includes(spotId)) return null;
-    const stories = this.scenario.interludes;
-    const fresh = stories.filter(s => !history.some(entry => entry.id === s.id));
-    if (fresh.length) {
-      const label = [this.scenario.id, ...this.state.checks[0].dice, ...this.state.clues, spotId].join("/");
-      return fresh[seededPick(this.state.seed, label) % fresh.length];
-    }
-    const next = history.find(entry => stories.find(s => s.id === entry.id).options.length > entry.choices.length) || history[0];
-    return stories.find(s => s.id === next.id);
+    const candidates = interludeCandidates(this.scenario, history);
+    if (candidates.length === 1) return candidates[0];
+    const label = [this.scenario.id, ...this.state.checks[0].dice, ...this.state.clues, spotId].join("/");
+    return candidates[seededPick(this.state.seed, label) % candidates.length];
   }
 
   inspect(id, interludeId = null) {

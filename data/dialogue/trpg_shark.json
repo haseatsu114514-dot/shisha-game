@@ -3934,6 +3934,7 @@
     {
       "id": "bill",
       "title": "窓際のお客様",
+      "teaser": "無人のレジが、窓際のお客様を一名と数えた。",
       "intro": "trpg_shark_bill_intro",
       "options": [
         {
@@ -3951,6 +3952,7 @@
     {
       "id": "trailer",
       "title": "勝手に予告編",
+      "teaser": "映画の予告が始まった。主演は、まさかの……。",
       "intro": "trpg_shark_trailer_intro",
       "options": [
         {
