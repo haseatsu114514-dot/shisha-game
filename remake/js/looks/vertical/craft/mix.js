@@ -17,7 +17,7 @@ import { step } from "../../../core/stats.js";
 import { canSeeLeafHeat } from "../../../core/stat-step-tables.js";
 import { growthFeature } from "../../../core/growth-effects.js";
 import { mixHeatPlan } from "./equipment.js";
-import { flavorAttribute } from "../../../daily/shop-display.js";
+import { leafTastes } from "../../../craft/leaf-tastes.js";
 
 const shelfState = new WeakMap();
 const art = new URL("previews/portrait-stage/img/", document.baseURI);
@@ -257,8 +257,7 @@ export const mixView = {
           const heatInsight = canSeeLeafHeat(step("insight")) || growthFeature(state, "pairing");
           rows = live.rows.map(row => {
             const { id } = row, f = FLAVORS[id];
-            const family = flavorAttribute(DB.flavorById[id]);
-            const families = [...new Set([...(f ? [f.family, ...f.also] : family ? [family] : []), ...(id === "double_apple" ? ["fruit"] : [])])];
+            const families = leafTastes(id);
             const name = f?.full || row.info.label;
             const label = el("span.vtc-leaf-name", { text: name });
             if (versus && f?.fullParts.length > 1) {

@@ -81,7 +81,7 @@ const voteBoundaries = craft => new Map([
 function voteAfterDialogue(p, stage) {
   const { round } = [...voteBoundaries(p.craft).values()].find(boundary => boundary.after === stage);
   const error = stage === "national_craft" ? "全国大会の提供後の投票地点を確認できません" : "全国大会の調整後の投票地点を確認できません";
-  if (!castVotes(p, round, partialQuality(p.craft, round), null, difficultyForRun(state, difficultyEvidence(state)))) throw new Error(error);
+  if (!castVotes(p, round, partialQuality(p.craft, round), difficultyForRun(state, difficultyEvidence(state)))) throw new Error(error);
 }
 const PART_LABELS = ["アルミ穴あけ", "炭の温度", "蒸らしと吸い出し", "一度目の調整", "二度目の調整", "三度目の調整"];
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -523,7 +523,7 @@ async function drive(owner) {
           const quality = partialQuality(cs, round);
           // Final scoring creates parts/total; persist them before the tasting save boundary.
           p.craft = clone(cs);
-          if (!castVotes(p, round, quality, null, difficultyForRun(state, difficultyEvidence(state)))) throw new Error("全国大会の投票地点を確認できません");
+          if (!castVotes(p, round, quality, difficultyForRun(state, difficultyEvidence(state)))) throw new Error("全国大会の投票地点を確認できません");
           p.stage = round === 0 ? "craft" : "tasting";
           if (p.stage === "tasting") { const result = recordResult(state, cs.total); if (result.rank === 1) notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix); awardTournamentExp(result.rank, cs); }
         }

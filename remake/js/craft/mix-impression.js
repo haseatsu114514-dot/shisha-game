@@ -87,11 +87,6 @@ export function mixImpressionComment(judge, round, cs) {
   const now = reading(records[index]);
   if (!now || now.outside) return null;
   const change = compare(now, reading(records[index - 1]));
-  if (judge === "sensu" && last) {
-    const draw = cs.stats?.drawFeel;
-    if (draw === "軽い") return "……私には少し軽いが、気楽に吸えるな";
-    if (draw === "重い") return "……私にはやや重いが、ゆっくり吸いたくなる";
-  }
   if (judge === "dr_charcoal") {
     if (change?.label === "立て直し") return "先ほどより、今の熱加減が私には合います";
     if (last && records.every(r => recordedTemperatureState(r) === true)) return "最後まで、熱の加減が私にはちょうどいいです";

@@ -1,4 +1,4 @@
-import { drawMatchBonus, finalDrawBonus } from "../craft/draw-feel.js";
+import { likingPoints } from "../craft/judge-liking.js";
 import { finishTournamentStep } from "./tournament-finish-step.js";
 import { tournamentResources, restoreTournamentResources, recoverTournamentResources } from "./tournament-resource-snapshot.js";
 import { tastingScore } from "../craft/tasting.js";
@@ -17,16 +17,8 @@ export const CONTESTANTS = ["hajime", "ageha", "kumicho", "kuraudo"];
 export const JUDGES = ["samechan", "dr_charcoal", "sensu"];
 const LEGACY_JUDGES = ["uezono", "dr_charcoal", "sensu"];
 export const chapterTwoJudges = progress => progress?.votes?.uezono ? LEGACY_JUDGES : JUDGES;
-export const CH2_JUDGE_BIAS = Object.freeze({
-  uezono: Object.freeze({ ageha: 4, kuraudo: 1 }),
-  samechan: Object.freeze({ ageha: 2, kuraudo: 2 }),
-  dr_charcoal: Object.freeze({ kumicho: 3 }),
-  sensu: Object.freeze({ kuraudo: 3 }),
-});
 export const SPEND = STANDARD_SPEND;
-// 章2の比較用の出来であり、キャラクターの能力値ではない。
-// あげは83は上園の好み補正(+4)で87となり、神崎86・クラウド85（+1）を上回る（#1649）。上園の票には毎回あげはが強く出る。
-// はじめが全審査員で1位を取る境目はチャコール博士の89（神崎86+3）。
+// 章2の比較用の出来であり、キャラクターの能力値ではない。審査員ごとの差は好み（craft/judge-liking.js）だけで付く。
 // 2026-11-20（#3916・WIN10）: ふつうの腕前の優勝率を約6割にするため、3人とも77/80/78から+6した
 // （`node remake/tools/balance/measure.mjs --chapter 2 --n 300 --seed 1`）。
 export const RIVAL_QUALITY = { ageha: 83, kumicho: 86, kuraudo: 84 };
@@ -36,41 +28,9 @@ export const CH2_FINAL_RIVAL_SHIFT = 1.8;
 const REGULATION_RIVAL_SHIFT = 5.65; // 15g・30分の新規戦。旧試合の試喫補正はそのまま残す。
 const TASTING_RIVAL_SHIFT = 6; // 2026-12-14 再調整（再設計後の採点配分で measure 実測: 通常 .48／イージー .74）
 
-// 審査員の品質比重・好み比重の正本定義（qualityWeight + prefWeight = 1.0）。
-// maxPrefDelta は設定パラメータではなく、BASE_PREF_SCALE * prefWeight から一意に導出する。
-export const BASE_PREF_SCALE = 20;
-export const JUDGE_PROFILES = Object.freeze({
-  sensu: Object.freeze({ id: "sensu", label: "千翠", qualityWeight: 0.90, prefWeight: 0.10 }),
-  dr_charcoal: Object.freeze({ id: "dr_charcoal", label: "チャコール博士", qualityWeight: 0.85, prefWeight: 0.15 }),
-  uezono: Object.freeze({ id: "uezono", label: "上園", qualityWeight: 0.78, prefWeight: 0.22 }),
-  samechan: Object.freeze({ id: "samechan", label: "サメちゃん", qualityWeight: 0.82, prefWeight: 0.18 }),
-});
-
 const copy = value => JSON.parse(JSON.stringify(value));
 const bounded = value => Math.max(0, Math.min(100, Number(value) || 0));
-const boundedPref = value => Math.max(-1, Math.min(1, Number(value) || 0));
 export const byChapterTwoTie = (a, b) => CONTESTANTS.indexOf(a) - CONTESTANTS.indexOf(b);
-
-/** 審査員 j の最大好み振れ幅（派生値: BASE_PREF_SCALE * prefWeight） */
-export function judgeMaxPrefDelta(judgeId, profiles = JUDGE_PROFILES) {
-  const prof = profiles[judgeId] || JUDGE_PROFILES.sensu;
-  return Math.round(BASE_PREF_SCALE * prof.prefWeight * 1000) / 1000;
-}
-
-/**
- * 審査員の最終評価点 S_j（正本式・1本化）。
- *   S_j = clamp(qualityWeight_j * Q + prefWeight_j * clamp(Q + BASE_PREF_SCALE * P_norm, 0, 100), 0, 100)
- * 0〜100 の内点では S_j = Q + (BASE_PREF_SCALE * prefWeight_j) * P_norm = Q + maxPrefDelta_j * P_norm に一致し、
- * 二重乗算や未使用パラメータを生まない。
- */
-export function evaluateJudgeScore(judgeId, quality, prefNorm = 0, profiles = JUDGE_PROFILES) {
-  const prof = profiles[judgeId] || JUDGE_PROFILES.sensu;
-  const q = bounded(quality);
-  const p = boundedPref(prefNorm);
-  const prefAdjusted = bounded(q + BASE_PREF_SCALE * p);
-  const score = bounded(prof.qualityWeight * q + prof.prefWeight * prefAdjusted);
-  return Math.round(score * 100) / 100;
-}
 
 export function tournamentProgress(value) {
   if (value.chapter !== 2) throw new Error("第2章の保存ではありません");
@@ -125,7 +85,7 @@ export function finishStep(value, craft) {
  * 1回投入した点は保存後も戻らない。各審査員の累計を常に10以内にする。
  * 最終評価だけの試合（p.finalOnly・FVO01）は、途中の3回は票を入れずに回だけ進め、最後に4台を並べて 4・3・2・1 点を配る。
  */
-export function castVotes(p, round, performance, prefByJudge = null, carryP = 0) {
+export function castVotes(p, round, performance, carryP = 0) {
   if (round !== p.voted || round < 0 || round >= SPEND.length) return false;
   if (passFinalOnlyRound(p, round, SPEND.length)) return true;
   const shift = !p.finalOnly ? 0 : p.craft?.tournamentFormat ? REGULATION_RIVAL_SHIFT
@@ -136,15 +96,12 @@ export function castVotes(p, round, performance, prefByJudge = null, carryP = 0)
     return [id, lifted + shift];
   }));
   const common = { ...rivals, hajime: bounded(performance) };
+  // 出来は誰が見ても同じ。一口吸う提供の回からは、審査員ごとの好みの分だけ評価が分かれる。
+  const cups = { ...common, hajime: tastingScore(p.craft, round, common.hajime) };
   const lastVotes = {}, judges = chapterTwoJudges(p), prefer = {}, amounts = {};
   for (const [judgeIndex, judge] of judges.entries()) {
-    const tasted = tastingScore(p.craft, round, judge, common.hajime);
-    const bias = CH2_JUDGE_BIAS[judge];
-    const hajimeScore = prefByJudge && judge in prefByJudge
-      ? evaluateJudgeScore(judge, tasted, prefByJudge[judge])
-      : tasted;
-    const drawBonus = p.finalOnly ? finalDrawBonus(judge, p.craft) : drawMatchBonus(judge, round, p.craft);
-    const scoreOf = (c) => (c === "hajime" ? hajimeScore + drawBonus : common[c]) + (bias[c] || 0);
+    const views = Object.fromEntries(CONTESTANTS.map(id => [id, cups[id] + (round ? likingPoints(judge, p.craft, id) : 0)]));
+    const scoreOf = id => views[id];
     const [first, second] = tournamentBallot(
       CONTESTANTS, judgeIndex, round, scoreOf, byChapterTwoTie,
       p.comparisonBallot, p.rivalForm,

@@ -1,6 +1,6 @@
 // GRAND SMOKE: 一試合・一台。工程確定前の消費と確定済みの実績を分けて保存する。
 import { tournamentFormat, careRounds, careRecords, ballotTastingRound } from "../craft/tournament-format.js";
-import { drawMatchBonus, finalDrawBonus } from "../craft/draw-feel.js";
+import { likingPoints } from "../craft/judge-liking.js";
 import { difficultyForRun, liftRivalScore, observeRivalScore } from "../core/ngplus-difficulty.js";
 import { difficultyEvidence } from "../core/cycle-start.js";
 import { tastingScore } from "../craft/tasting.js";
@@ -24,20 +24,14 @@ export const CH4_FINAL_RIVAL_SHIFT = 1.4;
 // 世界大会の熟練度加点を抑えた分、相手の補正も小さくする。開始済みの試合は従来通り。
 function tastingRivalShift(craft) {
   if (!tournamentFormat(craft)) return 1.2;
-  return craft.levelFinal ? .25 : .7;
+  return craft.levelFinal ? -1.05 : -.6;
 }
 // 世界大会では元の工程別の実力を4割残す（なるの中盤、シェイクの終盤）。
 export const CH4_RIVAL_FORM_SHARE = 0.6;
-// 穴・熱・提供・初回調整・後半の調整・最終総合。博士は火と、調整後の煙の安定を重く見る。
-export const CH4_JUDGE_WEIGHTS = Object.freeze({
-  sensu: Object.freeze([15, 15, 15, 15, 15, 25]),
-  da_silva: Object.freeze([15, 25, 15, 15, 15, 15]),
-  emil: Object.freeze([15, 15, 15, 15, 25, 15]),
-  dr_charcoal: Object.freeze([10, 25, 10, 20, 25, 10]),
-});
-// 世界大会の基礎点は4席の工程比重を平均。専門点で一人ずつの違いを出す。
-const CH4_COMMON_WEIGHTS = CH4_JUDGE_WEIGHTS.sensu.map((_, i) =>
-  CH4_JUDGES.reduce((sum, id) => sum + CH4_JUDGE_WEIGHTS[id][i], 0) / CH4_JUDGES.length);
+// 穴・熱・提供・初回調整・後半の調整・最終総合 の重み。どの審査員も同じ。
+export const CH4_WEIGHTS = Object.freeze([15, 20, 15, 15, 20, 15]);
+// 相手の台の4回（準備・提供・初回調整・最終調整）にも、同じ重みを当てる。
+const ROUND_WEIGHTS = [CH4_WEIGHTS[0] + CH4_WEIGHTS[1], CH4_WEIGHTS[2], CH4_WEIGHTS[3], CH4_WEIGHTS[4] + CH4_WEIGHTS[5]];
 export const CH4_LEGACY_RIVAL_CURVE = Object.freeze({
   naru: Object.freeze([86, 91, 92, 87.5]),
   master_hookah: Object.freeze([87, 87, 87, 87]),
@@ -175,9 +169,10 @@ function qualityAt(craft, round) {
   return round === 3 ? craft.total : parts.reduce((a, b) => a + b, 0) / parts.length;
 }
 
-export function chapterFourJudgeQuality(craft, round, judge) {
+/** はじめの一台の出来。 */
+export function chapterFourQuality(craft, round) {
   const last = round === STANDARD_SPEND.length - 1;
-  // 各席の調整配点はそのままに、2回目以降は後半の枠で等分して見る。
+  // 2回目以降の調整は、後半の枠で等分して見る。
   const late = last ? careRecords(craft).slice(1).map(care => care?.score) : [];
   if (late.some(score => !Number.isFinite(score) || score < 0 || score > 100))
     throw new ChapterSaveError(4, "世界大会の後半の調整成績が不足しています", "_ch4.match.craft.careHistory");
@@ -185,12 +180,10 @@ export function chapterFourJudgeQuality(craft, round, judge) {
     craft.careHistory?.[0]?.score, last ? late.reduce((a, b) => a + b, 0) / late.length : null, craft.total];
   const available = values.map((_, i) => i).filter(i => (i !== 0 || !craft.holes?.skipped) && (last || i <= round + 1));
   if (available.some(i => !Number.isFinite(values[i]) || values[i] < 0 || values[i] > 100))
-    throw new ChapterSaveError(4, "世界大会の工程成績が不足しています", "_ch4.match.craft / judge quality");
-  const weights = round && craft.tastingVersion === 1
-    ? CH4_COMMON_WEIGHTS : CH4_JUDGE_WEIGHTS[judge];
-  const sum = available.reduce((n, i) => n + weights[i], 0);
-  const base = available.reduce((n, i) => n + values[i] * weights[i], 0) / sum;
-  return tastingScore(craft, ballotTastingRound(craft, round + 1), judge, base);
+    throw new ChapterSaveError(4, "世界大会の工程成績が不足しています", "_ch4.match.craft / quality");
+  const sum = available.reduce((n, i) => n + CH4_WEIGHTS[i], 0);
+  const base = available.reduce((n, i) => n + values[i] * CH4_WEIGHTS[i], 0) / sum;
+  return tastingScore(craft, ballotTastingRound(craft, round + 1), base);
 }
 
 export function chapterFourStandings(p) {
@@ -202,21 +195,19 @@ export function chapterFourStandings(p) {
     .map((id, index) => ({ id, rank: index + 1, points: points[id] }));
 }
 
-// 審査員の工程の重み（穴・熱・提供・初回調整・後半の調整・最終総合）を、相手の台の4回（準備・提供・初回調整・最終調整）に当てる。
-const roundWeights = judge => { const w = CH4_JUDGE_WEIGHTS[judge]; return [w[0] + w[1], w[2], w[3], w[4] + w[5]]; };
-
 function commitChapterFourVote(p, craft, quality, round, rivalRounds = null) {
   p.quality = quality;
   // 最終評価だけの試合（FVO03）の途中の回は票なし。出来（quality）は合間の掛け合いの空気にだけ使う。
   if (passFinalOnlyRound(p, round, STANDARD_SPEND.length)) return;
   const picks = {}, prefer = {}, amounts = {}, judges = chapterFourJudges(p);
-  const tastingRound = ballotTastingRound(craft, round + 1);
+  // 出来は誰が見ても同じ。一口吸う提供の回からは、審査員ごとの好みの分だけ評価が分かれる（版2までの試合は、全員が同じ点を付けていた）。
+  const cups = { ...quality }, personal = rulesVersion(p) >= 3;
+  if (personal) cups.hajime = chapterFourQuality(craft, round);
+  if (rivalRounds) for (const id of Object.keys(rivalRounds[0]))
+    cups[id] = rivalRounds.reduce((n, row, r) => n + row[id] * ROUND_WEIGHTS[r], 0) / ROUND_WEIGHTS.reduce((a, b) => a + b, 0);
   for (const [judgeIndex, judge] of judges.entries()) {
-    const hajimeScore = rulesVersion(p) >= 3 ? chapterFourJudgeQuality(craft, round, judge) : p.quality.hajime;
-    const drawBonus = p.finalOnly ? finalDrawBonus(judge, craft) : drawMatchBonus(judge, tastingRound, craft);
-    const weights = rivalRounds && roundWeights(judge), sum = weights?.reduce((a, b) => a + b, 0);
-    const rival = id => weights ? rivalRounds.reduce((n, row, r) => n + row[id] * weights[r], 0) / sum : p.quality[id];
-    const score = id => id === "hajime" ? hajimeScore + drawBonus : rival(id);
+    const views = Object.fromEntries(CH4_CONTESTANTS.map(id => [id, cups[id] + (personal && round ? likingPoints(judge, craft, id) : 0)]));
+    const score = id => views[id];
     amounts[judge] = p.finalOnly ? 10 : judgeSpendPlan(p, judge)[round];
     prefer[judge] = [...CH4_CONTESTANTS].sort((a, b) => score(b) - score(a) || byTie(a, b));
     if (p.finalOnly) { picks[judge] = finalOnlyPick(prefer[judge], amounts[judge]); continue; }
@@ -276,7 +267,7 @@ export function finishChapterFourStep(value, craft) {
       return [id, lifted];
     }));
     if (p.finalOnly && round === STANDARD_SPEND.length - 1) {
-      // 最終評価だけの試合（FVO03）の最後の一回は、相手の台も、はじめと同じく一台の全工程で見る（各回の出来を、審査員ごとの重みで）。
+      // 最終評価だけの試合（FVO03）の最後の一回は、相手の台も、はじめと同じく一台の全工程で見る（各回の出来を、同じ重みで）。
       // その日の調子は全工程に効かせる（工程曲線を4割残すのは途中の空気＝合間の掛け合いだけ）。途中の票を積んでいた頃と同じく、
       // 挑戦ごとに3人の誰もが先頭に立ちうる（最後の回の値だけ・4割を残したままだと、王煙楼が先頭にも2位にも立てない）。
       const shift = craft.tastingVersion === 1 ? tastingRivalShift(craft) : CH4_FINAL_RIVAL_SHIFT;

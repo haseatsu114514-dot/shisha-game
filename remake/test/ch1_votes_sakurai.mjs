@@ -1,6 +1,6 @@
-// 第1章の桜井式の審査（試作・SKR04）: 1回ごとの勝負・審査員の見る所・攻めの帯・千翠の最後の1点・方式の切替。
+// 第1章の桜井式の審査（試作・SKR04）: 1回ごとの勝負・吸い感の好み・攻めの帯・千翠の最後の1点・方式の切替。
 import assert from "node:assert/strict";
-import { beginCh1Votes, castCh1Votes, ch1BeforeLastStandings, isSakuraiVotes, sakuraiMine, sakuraiRival, SAKURAI,
+import { beginCh1Votes, castCh1Votes, ch1BeforeLastStandings, isSakuraiVotes, sakuraiMine,
   CH1_JUDGES, CH1_CONTESTANTS, CH1_VOTE_VERSION, CH1_SAKURAI_VERSION } from "../js/craft/ch1-votes.js";
 import { tournamentResultReason } from "../js/craft/tournament-result-reason.js";
 import { ATTACK_BAND, attackGuide, attackRange, inAttackRange, attackScore } from "../js/craft/attack-band.js";
@@ -9,11 +9,12 @@ import { craftVersionFrom, GAME_CRAFT_VERSION, normalizeCraftVersion, renewalCra
 import { temperatureBands } from "../js/craft/temperature-model.js";
 
 const BASE_STATS = { aroma: 98, taste: 46, heatStability: 73, burnRisk: 25, draw: 80, smoke: 62, craftQuality: 79 };
-/** attack: 攻めの帯で終えた回（投票の回の番号。1＝提供・2＝調整1回目・3＝調整2回目） */
-function craft({ holes = null, heat = 86, pull = 100, stats = BASE_STATS, care = [100, 100], attack = [] } = {}) {
+/** attack: 攻めの帯で終えた回（投票の回の番号。1＝提供・2＝調整1回目・3＝調整2回目）。draw: 仕上がった吸い感 */
+function craft({ holes = null, heat = 86, pull = 100, stats = BASE_STATS, care = [100, 100], attack = [], draw = null } = {}) {
   return { holes: holes === null ? { skipped: true } : { score: holes }, heat: { score: heat },
     pull: { score: pull, ...(attack.includes(1) ? { attack: true } : {}) }, stats: { ...stats },
-    careHistory: care.map((score, i) => ({ score, ...(attack.includes(i + 2) ? { attack: true } : {}) })), total: 90 };
+    careHistory: care.map((score, i) => ({ score, ...(attack.includes(i + 2) ? { attack: true } : {}) })), total: 90,
+    ...(draw ? { waterResult: { drawFeel: draw } } : {}) };
 }
 // 審査の仕組み（各回の本命・最後の1点の決め手）を見る試験なので、見せる票を詰める前の配り方で照合する。
 // 接戦の配り方（VBD04）は末尾でまとめて確かめる。
@@ -30,11 +31,11 @@ const hajimeVotes = (p) => p.result.rows.find(row => row.id === "hajime").points
 
 // 同じ配点でも、最後の1点の前の首位が違えば実際の決め手は変わる。
 for (const [settings, total, beforeLeader, beforePoints, afterPoints, text] of [
-  [{ heat: 70, pull: 65, care: [95, 96], attack: [1, 2, 3] }, 80, "hajime", [11, 8], [12, 8],
+  [{ heat: 95, pull: 65, care: [96, 98] }, 80, "hajime", [13, 10], [14, 10],
     "二度目の調整後の投票で、2位より4点多く取った。"],
-  [{ heat: 70, pull: 65, care: [95, 100] }, 80, "naru", [9, 9], [10, 9],
+  [{ heat: 70, pull: 90, care: [90, 98], attack: [1, 2, 3], draw: "軽い" }, 80, "naru", [10, 10], [11, 10],
     "千翠の最後の1点ではじめが首位に立った。"],
-  [{ heat: 95, pull: 65, care: [99, 96] }, 90, "minto", [10, 9], [10, 10],
+  [{ heat: 95, pull: 65, care: [96, 90] }, 90, "naru", [10, 9], [10, 10],
     "千翠の最後の1点で同点。判定ではじめが首位に立った。"],
 ]) {
   const p = JSON.parse(JSON.stringify(match({ ...craft(settings), total }, "sakurai", false)));
@@ -79,19 +80,20 @@ for (const score of [60, 70, 80, 86, 90, 100]) {
   assert(weak.views[0].dr_charcoal.hajime < strong.views[0].dr_charcoal.hajime);
 }
 
-// 柱2: 提供の回は審査員ごとに見る所が違う。詰め方の違い（味・吸い心地）で取れる審査員が変わる。
+// 出来は三人とも同じ点。一口吸う提供の回からは、吸い感の好み（上園・千翠＝ふつう、博士＝不問）だけで評価が分かれる（VSF48）。
 {
-  const views = (stats) => sakuraiMine(craft({ stats }), 1);
-  const normal = views(BASE_STATS);
-  const dense = views({ ...BASE_STATS, taste: BASE_STATS.taste + 14, draw: BASE_STATS.draw - 12, smoke: BASE_STATS.smoke - 5.4 });
-  const fluffy = views({ ...BASE_STATS, taste: BASE_STATS.taste - 6, draw: BASE_STATS.draw + 12, smoke: BASE_STATS.smoke + 5.4, burnRisk: BASE_STATS.burnRisk + 5 });
-  assert(dense.uezono > normal.uezono && dense.sensu < normal.sensu, "デンスパックは味の上園に効き、煙の千翠に響く");
-  assert(fluffy.sensu > normal.sensu && fluffy.uezono < normal.uezono && fluffy.dr_charcoal < normal.dr_charcoal, "ふんわりは煙の千翠に効く");
-  const rivalBest = (judge) => Math.max(...["naru", "adam", "minto"].map(id => sakuraiRival(id, judge, 1)));
-  assert(fluffy.sensu > rivalBest("sensu"), "ふんわりの一台は千翠の1位を取れる");
-  assert(normal.sensu < rivalBest("sensu"), "ふつうの一台は千翠の1位を取れない");
-  for (const judge of CH1_JUDGES) assert.equal(normal[judge], Math.round(Object.entries(SAKURAI.serve[judge])
-    .reduce((n, [k, w]) => n + w * (k === "safety" ? 100 - BASE_STATS.burnRisk : k === "pull" ? 100 : BASE_STATS[k]), 0) * 100) / 100);
+  const normal = match(craft({ draw: "普通" })), light = match(craft({ draw: "軽い" }));
+  for (const p of [normal, light]) assert.equal(new Set(CH1_JUDGES.map(judge => p.views[0][judge].hajime)).size, 1, "吸う前の準備の回は好みを入れない");
+  for (const round of [1, 2, 3]) {
+    const common = normal.views[round].dr_charcoal.hajime;
+    for (const judge of ["uezono", "sensu"]) {
+      assert.equal(normal.views[round][judge].hajime, common + 4, "吸い感が好みに合う");
+      assert.equal(light.views[round][judge].hajime, common, "合わなくても出来の点は減らない");
+    }
+    assert.equal(light.views[round].dr_charcoal.hajime, common, "博士は吸い感を問わない");
+  }
+  assert.equal(normal.picks[1].sensu.first, "hajime");
+  assert.notEqual(light.picks[1].sensu.first, "hajime", "同じ出来でも、吸い感が合わなければ千翠の1位を取れない");
 }
 
 // 準備のボーナスは提供ラウンドの審査点へ一度だけ乗る。
@@ -99,26 +101,26 @@ for (const score of [60, 70, 80, 86, 90, 100]) {
   const cs = craft();
   const base = sakuraiMine(cs, 1);
   const boosted = sakuraiMine(cs, 1, 5);
-  for (const judge of CH1_JUDGES) assert.equal(boosted[judge] - base[judge], 5);
-  for (const round of [0, 2, 3]) assert.deepEqual(sakuraiMine(cs, round, 5), sakuraiMine(cs, round));
+  assert.equal(boosted - base, 5);
+  for (const round of [0, 2, 3]) assert.equal(sakuraiMine(cs, round, 5), sakuraiMine(cs, round));
 }
 
 // 柱3: 攻めの帯で終えた回は全審査員の評価に上積み。失敗した記録には乗らない。
 {
   const plain = sakuraiMine(craft(), 3), attack = sakuraiMine(craft({ attack: [3] }), 3);
-  for (const judge of CH1_JUDGES) assert.equal(attack[judge] - plain[judge], ATTACK_BAND.bonus);
+  assert.equal(attack - plain, ATTACK_BAND.bonus);
   const failed = craft({ attack: [3] }); failed.careHistory[1].failed = "burnt";
-  assert.deepEqual(sakuraiMine(failed, 3), plain);
+  assert.equal(sakuraiMine(failed, 3), plain);
   // 満点なら攻めの帯を使わずに最終回の1位を取れる。
   // 千翠の最後の1点は、どちらでも、もう一口吸った台（はじめ）へ入る（#3916）。
   const center = match(craft());
   assert.equal(center.lastPoint, "hajime");
   assert.equal(center.picks[3].uezono.first, "hajime");
-  assert.equal(center.views[3].uezono.naru, 99);
-  assert.equal(center.views[3].uezono.minto, 100);
-  const close = match(craft({ care: [100, 98] }));
+  assert.equal(center.views[3].uezono.naru, 97);
+  assert.equal(center.views[3].uezono.minto, 98);
+  const close = match(craft({ care: [100, 97] }));
   assert.equal(close.picks[3].uezono.first, "minto");
-  const bold = match(craft({ care: [100, 98], attack: [3] }));
+  const bold = match(craft({ care: [100, 97], attack: [3] }));
   assert.equal(bold.lastPoint, "hajime");
   assert.equal(bold.attacks[3], true);
   assert(hajimeVotes(bold) > hajimeVotes(close));
@@ -126,10 +128,10 @@ for (const score of [60, 70, 80, 86, 90, 100]) {
 
 // 逆転: 出だしでつまずいても、後半を攻めれば勝てる（いままでの審査では前半で決まっていた）。
 {
-  // 千翠の最後の1点がはじめへ入る（#3916）ので、調整を満点にすれば攻めずに届く。手本は調整97点の一台にする。
-  const slip = craft({ heat: 70, pull: 100, care: [97, 97] });
+  // 千翠の最後の1点がはじめへ入る（#3916）ので、提供を満点にすれば攻めずに届く。手本は提供90点・調整94点の一台にする。
+  const slip = craft({ heat: 70, pull: 90, care: [94, 94] });
   assert.notEqual(match(slip).result.rank, 1, "攻めなければ届かない");
-  assert.equal(match(craft({ heat: 70, care: [97, 97], attack: [1, 2, 3] })).result.rank, 1, "攻めれば逆転できる");
+  assert.equal(match(craft({ heat: 70, pull: 90, care: [94, 94], attack: [1, 2, 3] })).result.rank, 1, "攻めれば逆転できる");
   assert.notEqual(match(slip, "classic").result.rank, 1, "いままでの審査では前半の失敗を取り返せない");
 }
 
@@ -138,8 +140,7 @@ for (const base of [70, 80, 90]) {
   const make = (patch = {}) => craft({ heat: base, pull: base, care: [base, base], ...patch });
   const baseline = match(make()).votes;
   const ups = [{ heat: base + 2 }, { pull: base + 2 }, { care: [base + 2, base] }, { care: [base, base + 2] },
-    ...["aroma", "taste", "heatStability", "draw", "smoke"].map(k => ({ stats: { ...BASE_STATS, [k]: BASE_STATS[k] + 2 } })),
-    { stats: { ...BASE_STATS, burnRisk: BASE_STATS.burnRisk - 2 } }, { attack: [3] }];
+    { stats: { ...BASE_STATS, craftQuality: BASE_STATS.craftQuality + 2 } }, { attack: [3] }];
   for (const up of ups) {
     const upgraded = match(make(up)).votes;
     for (const judge of CH1_JUDGES) assert(upgraded[judge].hajime >= baseline[judge].hajime, `改善で得票は減らない ${JSON.stringify(up)}`);
@@ -154,7 +155,7 @@ for (const base of [70, 80, 90]) {
   assert.deepEqual(loaded.voteAttempt.result, result);
   const attempt = {}; beginCh1Votes(attempt, { style: "sakurai" });
   castCh1Votes(attempt, 0, craft());
-  const missing = craft(); delete missing.stats.aroma;
+  const missing = craft(); delete missing.stats.craftQuality;
   assert.throws(() => castCh1Votes(attempt, 1, missing), /提供の成績が不足/);
   assert.deepEqual(CH1_CONTESTANTS, ["naru", "adam", "minto", "hajime"]);
 }
@@ -216,4 +217,4 @@ for (const style of ["sakurai", "classic"]) {
   }
 }
 
-console.log("PASS: Chapter 1 Sakurai-style votes (per-round, judge focus, attack band, last point, style switch)");
+console.log("PASS: Chapter 1 Sakurai-style votes (per-round, shared scores, draw preference, attack band, last point, style switch)");

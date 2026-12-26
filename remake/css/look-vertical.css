@@ -1403,6 +1403,22 @@ body[data-screen="title"] .vt-autosave { display: none; }
   font-size: max(13px, calc(1.7 * var(--u))); line-height: 1.35; border: none; margin-bottom: .4em;
 }
 .vt-shell[data-prompt="ticket"] .participation-ticket :is(dt, .participation-ticket-head) { color: var(--ticket); }
+
+.participation-ticket.rokuro-pickup {
+  width: 100%; grid-template-columns: 32% 1fr; text-align: left;
+  background: radial-gradient(circle at 16% 45%, #fff, #ffe6b4 23%, #fff7e5 47%);
+}
+.rokuro-pickup .rokuro-photo {
+  position: relative; overflow: hidden; width: min(100%, 12dvh); aspect-ratio: 1; justify-self: center;
+  filter: drop-shadow(0 .2em .14em #49240550);
+}
+.rokuro-pickup b { font-size: 1.24em; color: #963718; }
+.rokuro-assessment { white-space: nowrap; display: flex; align-items: center; gap: .55em; }
+.rokuro-assessment span {
+  font-size: .83em; padding: .08em .5em; border-radius: .2em;
+  color: #fff4ce; background: #733118; box-shadow: inset 0 0 0 1px #bc7835;
+}
+
 .vt-shell[data-prompt="ticket"] .vt-choice[aria-current="true"]:not([aria-disabled])::after {
   background: linear-gradient(111deg, var(--ticket) 77%, transparent 77% 85%, var(--ticket) 85%), var(--vt-halftone), var(--rim);
 }
@@ -2279,21 +2295,50 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   background: var(--menu-ink); color: #fff; clip-path: var(--menu-cut);
   padding: .12em 1.25em .14em .85em; font-size: 16px;
 }
+.vt-skin-sets {
+  --gold: #ddc598;
+  display: grid; grid-template-columns: 1fr 1.13fr 1.13fr; gap: 4px; align-items: center;
+  margin-top: 8px; padding: 3px 4px; border-block: 1px solid var(--gold);
+  background: linear-gradient(112deg, #201827 27%, #453749 27.4%, #241d2d);
+  color: #fff7e4;
+  & > b { display: grid; justify-items: center; gap: 3px; }
+  & > b::before {
+    content: ""; width: 1.35em; aspect-ratio: 1; border-radius: 50%;
+    background: conic-gradient(from -15deg, var(--gold) 348deg, transparent 349deg);
+    mask: radial-gradient(closest-side, transparent 75%, #000 81%);
+  }
+}
+.vt-skins .vt-skin-set {
+  display: flex; align-items: center; justify-content: center; gap: .35em;
+  min-height: 44px; padding: 0; color: #211826; background: #fff8e8;
+  border: 1px solid var(--gold); font: 700 max(12px, 1.4 * var(--u))/1.3 var(--gothic);
+  &[data-finish="黒"] { color: #fff8e8; background: #161318; }
+  & b { font-size: 1.38em; font-weight: 900; }
+  &:focus-visible { outline: 2px solid var(--highlight); }
+  &:disabled {
+    opacity: 1; box-shadow: inset 0 -4px var(--gold);
+    &::after {
+      content: ""; width: .35em; height: .7em; rotate: 45deg; margin-bottom: .22em;
+      border: solid currentColor; border-width: 0 2px 2px 0;
+    }
+  }
+}
 .vt-skin-row { margin-top: 8px; }
 .vt-skin-sample {
   background: var(--menu-mark), linear-gradient(113deg, #fffefa 46%, var(--wash) 46.3%);
   padding: 3px 4%; border-block: 1px solid var(--r-line);
 }
 .vt-skin-sample span { color: var(--violet); }
+.vt-skin-sample:has(.vt-vs-skin) { --wash: #d4c9d8; }
 .vt-skin-art { width: 48%; max-width: 150px; margin-left: auto; }
 .vt-skin-art svg { display: block; width: 100%; filter: drop-shadow(0 2px white) drop-shadow(0 2px #3218593b); }
 .vt-skin-options {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 56px));
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 56px);
   gap: 3px 2px; margin-top: 5px;
 }
 /* 2段になっても標準は左端。全色が揃うと各章の2色が上下に並ぶ。 */
 .vt-skin-options:has(> :nth-child(7)) {
-  grid-template-rows: repeat(2, auto); grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
   & > :first-child { grid-row: span 2; align-self: center; }
 }
 .vt-skins :is(.vt-skin-option, .vt-rig-option) {
@@ -2415,6 +2460,19 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   }
   & .vt-tong-thumb { width: 100%; height: 26px; filter: drop-shadow(0 1px 1px #230b502e); }
   & .vt-skin-option[aria-pressed="true"]::after { top: auto; bottom: 11px; right: 5px; }
+}
+/* 特典は3点の仕上げを個別に選べるよう、道具の横に標準・白・黒を揃える。 */
+.vt-set-row {
+  & .vt-skin-sample {
+    display: grid; grid-template-columns: auto 1fr 45%; grid-template-rows: auto auto;
+    gap: 2px 6px; padding: 4px; background: var(--menu-mark), linear-gradient(113deg, #fffefa 52%, var(--wash) 52.3%);
+    & > :is(b, span) { align-self: end; }
+    & .vt-skin-options { grid-column: span 2; align-self: start; margin-top: 0; }
+    & .vt-skin-option { min-width: 0; min-height: 48px; }
+    & .vt-skin-art { grid-column: 3; grid-row: 1 / 3; width: 100%; margin: auto; }
+  }
+  &[data-tool="rig"] .vt-skin-art { width: min(90%, calc(.135 * var(--shell-h)), 86px); }
+  & .vt-skin-lottery > :first-child { grid-row: auto; }
 }
 /* マウスピースは色だけでなく形が分かるよう、所持品の全体を並べる。 */
 .vt-mouthpieces .vt-skin-sample { margin-top: 5px; padding-inline: 2px 4%; }
@@ -3480,7 +3538,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
 }
 
 /* 確認の紙と選択肢は、つなぎ目を中心に同じ角度で傾ける。選択・決定は通常の縦メニューが受け持つ。 */
-.vt-shell[data-card="work"] .vt-telop {
+.vt-shell:is([data-card="work"], [data-card="bath-note"]) .vt-telop {
   --slip: repeating-linear-gradient(0deg, #bc904211 0 1px, transparent 1px 4px), #fff2d4;
   --slip-ink: #302820; --slip-green: #006961;
   --slip-pad: clamp(16px, 5.5cqw, 30px);
@@ -3927,17 +3985,104 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   100% { opacity: 0; transform: translate(4%, -112%) rotate(-82deg) scale(1.19, calc(1.24 * var(--steam-curl, 1))); }
 }
 
-.participation-ticket.rokuro-pickup {
-  width: 100%; grid-template-columns: 32% 1fr; text-align: left;
-  background: radial-gradient(circle at 16% 45%, #fff, #ffe6b4 23%, #fff7e5 47%);
+/* 侠煙堂。勝負と裏路地が並ぶ日は業種の札の場所も使う。 */
+.vt-map-action-row:has(.vt-battle + .vt-alley) .vt-dest-type { display: none; }
+.vt-map-action-row > :is(.vt-alley, .vt-bath-notice) {
+  --cta-fill: linear-gradient(110deg, #304555, #101824 65%);
+  --cta-rim: #edc57c;
+  flex-basis: clamp(104px, calc(13 * var(--u)), 144px);
+  & .vt-map-cta-face { grid-template-columns: 30% 70%; }
+  & .vt-map-cta-action { padding-inline-end: 20%; column-gap: .2em; }
+  & .vt-map-cta-mark {
+    width: .53em; height: .53em; border-radius: 50%; transform: translate(32%, -12%);
+    box-shadow: -.13em .1em 0 0 #ffd382;
+  }
 }
-.rokuro-pickup .rokuro-photo {
-  position: relative; overflow: hidden; width: min(100%, 12dvh); aspect-ratio: 1; justify-self: center;
-  filter: drop-shadow(0 .2em .14em #49240550);
+
+/* 湯処の貼り紙。合言葉は赤い手書き。 */
+.vt-shell[data-card="bath-note"] {
+  & :is(.vt-bath-note, .vt-choices) { flex: none; width: min(86%, 380px); }
+  & .vt-work-slip { text-align: center; white-space: pre-line; line-height: 1.9; }
+  & strong { display: block; margin-top: .35em; font: 700 2em/1.45 "Suien Hand", var(--font); color: #922b24; }
+  & .vt-choices { margin-top: 2em; }
+  & .vt-choice { justify-content: center; min-height: 48px; }
 }
-.rokuro-pickup b { font-size: 1.24em; color: #963718; }
-.rokuro-assessment { white-space: nowrap; display: flex; align-items: center; gap: .55em; }
-.rokuro-assessment span {
-  font-size: .83em; padding: .08em .5em; border-radius: .2em;
-  color: #fff4ce; background: #733118; box-shadow: inset 0 0 0 1px #bc7835;
+
+/* 合言葉は入力欄ごと前面に出す。画面が低くなったら絵の上下を切り、操作を残す。 */
+.vt-back-alley {
+  --night: #0d1621;
+  --seal: #f6c983;
+  --edge: clamp(16px, 5vw, 26px);
+  position: fixed; inset: var(--alley-top, 0) 0 auto; margin: 0 auto; padding: 0; border: 0;
+  width: min(100vw, 480px); max-width: none; height: var(--alley-height, 100dvh); max-height: none;
+  --u: 10px;
+  color: #fff6e9; background: var(--night); font: 600 clamp(15px, 4.15vw, 18px)/1.6 var(--font);
+  overscroll-behavior: contain;
+  &[open] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  &::backdrop { background: #03070bf5; }
+  & .alley-art {
+    position: relative; overflow: hidden;
+    & img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+    &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 68%, var(--night)); }
+    & span {
+      position: absolute; top: max(var(--edge), env(safe-area-inset-top)); left: 0;
+      padding: .5em 1.6em .5em var(--edge); font-size: 14px; font-weight: 800;
+      border-left: 3px solid var(--seal); background: linear-gradient(100deg, #080f19f5 65%, transparent);
+    }
+  }
+  & .alley-talk {
+    position: relative; display: grid; gap: clamp(10px, 1.8dvh, 18px);
+    padding: 0 var(--edge) max(var(--edge), env(safe-area-inset-bottom)); min-width: 0;
+  }
+  & .alley-speaker { margin-top: -1.1em; display: flex; gap: 1em; align-items: center; }
+  & h2 {
+    flex: 1; margin: 0; display: flex; gap: .65em; align-items: center; outline: none;
+    color: var(--seal); font-size: 1.1em; letter-spacing: .08em;
+    &::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #c9955d99, transparent); }
+  }
+  & p { margin: 0; white-space: pre-line; }
+  & input {
+    width: 100%; min-width: 0; min-height: 46px; padding: .5em .8em; border: 1px solid #a0927c;
+    border-radius: 5px; font: 600 16px/1.4 var(--font); background: #060d15; color: white; caret-color: var(--seal);
+    &::placeholder { color: #b9bdc4; }
+    &[aria-invalid] { border-color: #ff977a; }
+  }
+  & .alley-controls { display: flex; gap: .7em; }
+  & button {
+    flex: 1; min-height: 48px; padding: .5em .25em; cursor: pointer; background: transparent;
+    border-radius: 5px; border: 1px solid #77808b; font-weight: 700;
+    &.alley-action { flex: 1.55; border-color: var(--seal); color: #261509; background: var(--seal); }
+    &:disabled { cursor: default; opacity: .58; }
+    &:enabled:active { filter: brightness(.83); }
+  }
+  & .alley-hint {
+    flex: none; min-height: 44px; padding: 0; border: none;
+    font: 700 14px/1.4 var(--font); color: #f6d7a6; text-decoration: underline; text-underline-offset: .35em;
+  }
+  &[data-step="received"] .alley-controls {
+    & button:first-child { flex: 1.25; }
+    & .alley-action { flex: 1; }
+  }
+  & :is(input, button):focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+  & .alley-goods {
+    display: grid; grid-template-columns: 1fr 1fr; gap: .55em 0; text-align: center;
+    & :is(strong, span, small) { grid-column: 1 / -1; }
+    & strong { color: var(--seal); }
+    & small { font: 700 13px/1.4 var(--font); color: #d7dce5; }
+    & span { display: flex; align-items: center; justify-content: center; gap: .65em; }
+    & img { width: 2.5em; height: 2em; object-fit: contain; }
+  }
+  & .alley-rig {
+    position: relative; height: clamp(100px, 20dvh, 196px); background: linear-gradient(135deg, #626477, #1b2231);
+    &[data-finish="黒"] { background: linear-gradient(135deg, #fff3dc, #b8b3b6); color: var(--night); }
+    & b { position: absolute; top: .4em; right: .75em; }
+    & i { position: absolute; inset: 3%; }
+    & svg { width: 100%; height: 100%; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-back-alley {
+    &[open], & .alley-goods { animation: vt-rise .24s ease-out both; }
+    &[data-step="offer"] .alley-art img { transform: scale(1.1); transform-origin: 40% 60%; transition: transform .45s ease-out; }
+  }
 }

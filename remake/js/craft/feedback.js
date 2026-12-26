@@ -3,7 +3,8 @@ import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
 import { careRounds, tournamentFormat } from "./tournament-format.js";
 import { recordedTemperatureStates } from "./temperature-records.js";
-import { tastingAt, tastingFocus } from "./tasting.js";
+import { tastingAt } from "./tasting.js";
+import { likingRemarks } from "./judge-liking.js";
 
 /** 自主練の内心も、他の台詞と同じ正本JSONから読む。 */
 export function innerVoiceLine(step, kind) {
@@ -79,10 +80,14 @@ export function judgeComment(cs) {
   return feedbackLine("uezono", "default", evaluationOf(cs?.parts?.shisha || 0));
 }
 
+// どの一口を話すか。採点はどの審査員も同じで、違うのは感想だけ。上園と太陽は提供、博士は最初の調整のあと、ほかは最後の一口。
+const TALK_ROUND = { uezono: 1, da_silva: 1, dr_charcoal: 2 };
+const talkRound = (cs, judge) => TALK_ROUND[judge] ?? 1 + careRounds(cs);
+
 // 試喫した時点での感想と、結果表で振り返る一言。勝敗・得票や、記録のない操作の原因は断定しない。
-// 技術の評価と吸い感の好みは別。ここでは軽い・重い、濃い・薄いを良し悪しに読み替えない。
-export function judgeTastingNote(cs, judge, round = tastingFocus(cs, judge)) {
-  if (!cs?.tastingVersion || !round || round !== tastingFocus(cs, judge)) return null;
+// 出来の感想と好みは別。ここでは軽い・重い、濃い・薄いを良し悪しに読み替えない。
+export function judgeTastingNote(cs, judge, round = talkRound(cs, judge)) {
+  if (!cs?.tastingVersion || round !== talkRound(cs, judge)) return null;
   const cup = tastingAt(cs, round);
   if (!cup) return null;
   const note = (item, ballot, text) => ({ item, ballot, text });
@@ -132,19 +137,15 @@ export function judgeTastingNote(cs, judge, round = tastingFocus(cs, judge)) {
   }
 }
 
-// 試喫の記録がない台。COMMENTS・WATCHと大会台詞の口調を使い、未記録の失敗原因は断定しない。
-// 工程（穴・炭・調整）の一言と、完成品の中身（香り・味の濃さ・持ち・熱の安定・焦げやすさ・煙・吸い心地）の一言。
-// 完成品の中身は、その審査員の見る所の2つだけを持つ。チャコール博士は味そのものを評さない（character_profiles）。
+// 試喫の記録がない台。いちばん点を落とした工程を、本人の声で一つだけ話す。COMMENTS・WATCHと大会台詞の口調を使い、未記録の失敗原因は断定しない。
 export const JUDGE_DEDUCTION_LINES = {
   samechan: {
     holes: "穴：力を入れずに吸える通り道が欲しいのう",
     heat: "炭：香りより先に熱が来ぬようにな",
-    shisha: "完成品：一口目で何の香りが届くか、確かめるのじゃ",
-    care1: "調整1：ホースを置く間にも香りが残るとよいのう",
+    shisha: "完成品：一口目に届く香りを確かめるのじゃ",
+    care1: "調整1：間を置いても香りが残るとよいのう",
     care2: "調整2：吸い終わりは軽く抜けてほしいぞ",
-    aroma: "香り：一口目の輪郭をもう少し出せそうじゃ",
-    draw: "吸い心地：もう少し軽く吸えると長居できるのう",
-    clear: "吸い心地：ホースを置いても、もう一口ほしくなるのう",
+    clear: "吸い心地：もう一口ほしくなる煙じゃのう",
   },
   uezono: {
     holes: "穴：次は間隔を揃えてみようか",
@@ -152,8 +153,6 @@ export const JUDGE_DEDUCTION_LINES = {
     shisha: "完成品：配合と仕上がりを見直そうか",
     care1: "調整1：炭の交換を見直したいねえ",
     care2: "調整2：後半の熱も確かめたいねえ",
-    aroma: "香り：もう一段、立ってほしいねえ",
-    taste: "味の濃さ：もう少し厚みがほしいねえ",
     clear: "味：言うことなし、おいしいねえ",
   },
   dr_charcoal: {
@@ -162,8 +161,6 @@ export const JUDGE_DEDUCTION_LINES = {
     shisha: "完成品：配合と熱のつながりを見ましょう",
     care1: "調整1：交換する炭の数を見直しましょう",
     care2: "調整2：葉の残りと熱を確かめましょう",
-    heatStability: "熱の安定：揺れをもう一段抑えましょう",
-    safety: "焦げやすさ：熱の当たり方を見直しましょう",
     clear: "火：熱の扱いに減点はありません",
   },
   sensu: {
@@ -172,8 +169,6 @@ export const JUDGE_DEDUCTION_LINES = {
     shisha: "完成品：配合の狙いを最後まで通しなさい",
     care1: "調整1：一手ずつ熱を確かめなさい",
     care2: "調整2：最後まで葉と熱を見なさい",
-    smoke: "煙：もっと煙に語らせなさい",
-    draw: "吸い心地：引っかかりを取りなさい",
     clear: "煙：減点なし、そのまま進みなさい",
   },
   emil: {
@@ -182,8 +177,6 @@ export const JUDGE_DEDUCTION_LINES = {
     shisha: "完成品：配合から続く味を見せてくれ",
     care1: "調整1：炭を換えた後の変化を見よう",
     care2: "調整2：葉の残りと熱を最後まで見よう",
-    aroma: "香り：奥の味までつなげてくれ",
-    duration: "持ち：続く味をもっと見せてくれ",
     clear: "味：最初から奥まで、減点はない",
   },
   da_silva: {
@@ -192,28 +185,9 @@ export const JUDGE_DEDUCTION_LINES = {
     shisha: "完成品：配合と仕上がり、もう一段だ",
     care1: "調整1：炭の交換、焦らず見直そうぜ",
     care2: "調整2：後半の葉と熱も見てやれ",
-    heatStability: "熱の安定：最後まで楽しく吸わせろ",
-    safety: "焦げやすさ：熱が暴れてる、台を見ろ",
     clear: "火：減点なし、最高のフェスタだ",
   },
 };
-
-/**
- * 審査員の見る所（結果の一言の表示専用。採点・票は変えない）。
- * steps: 工程の重み。上園・博士・千翠は第1章の審査の重み（ch1-votes.js の CH1_WEIGHTS）、
- *   エミル・太陽は第4章の重み（ch4-tournament-state.js の CH4_JUDGE_WEIGHTS から最終総合の分を除く）。
- * cup: 完成品の中身のうち、その審査員が見る2つ。上園・博士・千翠は桜井式の提供の回（SAKURAI.serve）から
- *   提供の一口を除いたもの。エミルは続く味（香り・持ち）、太陽は第4章で博士に代わって火（熱の安定・焦げにくさ）。
- * 完成品の重みは2つの中身へ半分ずつ分ける。safety は 100−焦げやすさ。
- */
-export const JUDGE_VIEWS = Object.freeze({
-  samechan: Object.freeze({ axis: "香りと吸い心地", steps: Object.freeze({ holes: 10, heat: 10, shisha: 25, care1: 20, care2: 30 }), cup: Object.freeze(["aroma", "draw"]) }),
-  uezono: Object.freeze({ axis: "味", steps: Object.freeze({ holes: 15, heat: 15, shisha: 30, care1: 20, care2: 20 }), cup: Object.freeze(["aroma", "taste"]) }),
-  dr_charcoal: Object.freeze({ axis: "火", steps: Object.freeze({ holes: 20, heat: 30, shisha: 10, care1: 20, care2: 20 }), cup: Object.freeze(["heatStability", "safety"]) }),
-  sensu: Object.freeze({ axis: "煙", steps: Object.freeze({ holes: 20, heat: 20, shisha: 20, care1: 20, care2: 20 }), cup: Object.freeze(["smoke", "draw"]) }),
-  emil: Object.freeze({ axis: "続く味", steps: Object.freeze({ holes: 15, heat: 15, shisha: 15, care1: 15, care2: 25 }), cup: Object.freeze(["aroma", "duration"]) }),
-  da_silva: Object.freeze({ axis: "火", steps: Object.freeze({ holes: 15, heat: 25, shisha: 15, care1: 15, care2: 15 }), cup: Object.freeze(["heatStability", "safety"]) }),
-});
 
 const NEUTRAL_ITEMS = [
   ["holes", "穴あけに減点、目印と間隔を確かめよう"],
@@ -226,54 +200,26 @@ const NEUTRAL_ITEMS = [
 const deductionItems = count => NEUTRAL_ITEMS.slice(0, 3 + count);
 const NO_RECORD = "工程の記録がなく、減点項目は確認できない";
 
-/** 完成品の中身（0〜100、高いほど良い）。焦げやすさは焦げにくさへ読み替える。 */
-function cupFacet(stats, key) {
-  if (key === "safety") return Number.isFinite(stats?.burnRisk) ? 100 - stats.burnRisk : NaN;
-  return stats?.[key];
-}
-
 /**
- * 審査員ごとの見る所で、いちばん点を落とした所を一つ挙げる（表示専用。採点・票・保存は変えない）。
- * 工程は（100−点）×その審査員の重み、完成品は見る所の2つの中身ごとに（100−値）×完成品の重みの半分で比べる。
- * 同じ大きさなら穴・炭・完成品の中身（見る所の順）・調整（実施順）の順。完成品の中身の記録が無い古い台は完成品の点で比べる。
- * 審査員を指定しない時（未知の審査員を含む）は、今までどおり採点の重みで全員共通の一つを挙げる。
+ * 結果表で審査員ごとに出す一つ（表示専用。採点・票・保存は変えない）。
+ * 適温で終えた一口なら、味と吸い感のうち本人の好みに合わなかった所。無ければ、その人が話す一口の感想。
+ * 試喫の記録が無い古い台と、審査員を指定しない時（未知の審査員を含む）は、いちばん点を落とした工程を挙げる。
  */
 export function judgeDeductionReason(cs, judgeId) {
-  const tasting = judgeTastingNote(cs, judgeId);
-  if (tasting) return { item: tasting.item, text: tasting.text };
-  const view = JUDGE_VIEWS[judgeId];
-  return view ? judgeViewReason(cs, judgeId, view) : neutralDeductionReason(cs);
-}
-
-function judgeViewReason(cs, judgeId, view) {
-  const skipped = cs?.foilSkipped || cs?.holes?.skipped;
-  const lines = JUDGE_DEDUCTION_LINES[judgeId];
-  const facets = view.cup.map(key => [key, cupFacet(cs?.stats, key)]);
-  const cupRecorded = facets.every(([, value]) => Number.isFinite(value));
-  const candidates = [];
-  // 1回だけの時は前後半をまとめ、3回の時は第4章と同じく後半の枠を2回に分ける。
-  const count = careRounds(cs);
-  const weights = { ...view.steps };
-  if (count === 1) weights.care1 += weights.care2;
-  if (count === 3) weights.care2 = weights.care3 = view.steps.care2 / 2;
-  for (const [item] of deductionItems(count)) {
-    const weight = weights[item];
-    if (item === "holes" && skipped) continue;
-    if (item === "shisha" && cupRecorded) {
-      for (const [key, value] of facets) candidates.push([key, Math.max(0, 100 - value) * weight / facets.length]);
-      continue;
-    }
-    const score = cs?.parts?.[item];
-    if (Number.isFinite(score)) candidates.push([item, Math.max(0, 100 - score) * weight]);
+  const note = judgeTastingNote(cs, judgeId);
+  if (note) {
+    const missed = tastingAt(cs, 1 + careRounds(cs))?.heat === "ideal" ? likingRemarks(judgeId, cs).bad[0] : null;
+    const text = missed && DB.broadcast?.judgeBallot?.[judgeId]?.[missed];
+    return text ? { item: missed === "tasteBad" ? "taste" : "draw", text: `${missed === "tasteBad" ? "味" : "吸い感"}：${text}` }
+      : { item: note.item, text: note.text };
   }
-  if (!candidates.length) return { item: null, text: NO_RECORD };
-  let worst = null, maxLoss = 0;
-  for (const [item, loss] of candidates) if (loss > maxLoss) { maxLoss = loss; worst = item; }
-  return worst ? { item: worst, text: worst === "care3" ? lines.care2.replace("調整2", "調整3") : lines[worst] } : { item: null, text: lines.clear };
+  const reason = weakestStep(cs), lines = JUDGE_DEDUCTION_LINES[judgeId];
+  if (!lines || reason.text === NO_RECORD) return reason;
+  return { item: reason.item, text: reason.item === "care3" ? lines.care2.replace("調整2", "調整3") : lines[reason.item ?? "clear"] };
 }
 
-// 審査員を指定しない時の一つ。同点は穴・炭・完成品・調整（実施順）の順。
-function neutralDeductionReason(cs) {
+// いちばん点を落とした工程。同点は穴・炭・完成品・調整（実施順）の順。
+function weakestStep(cs) {
   const skipped = cs?.foilSkipped || cs?.holes?.skipped;
   const count = careRounds(cs);
   let worst = null, maxLoss = 0, recorded = 0;

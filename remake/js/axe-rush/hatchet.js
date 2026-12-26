@@ -54,12 +54,13 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
     y = shot.landing.y * radius;
   const u = 1 - travel;
   const fall = shot.stuck ? 0 : Math.min(1, Math.max(0, ms - 65) / 430);
-  const recoil = Math.sin(ms * 0.052) * Math.exp(-ms / 115);
+  // The blade bites first. Let the grip kick once, then settle against the wood.
+  const recoil = Math.sin(ms * .036) * Math.exp(-ms / 98);
   const residual = (360 - shot.rotation) * rad;
   const rest = shot.stuck ? -0.065 + residual * 0.31 : residual;
-  const pitch = rest + (shot.rotation * rad + residual - rest) * u + recoil * 0.085 - fall * 1.85;
+  const pitch = rest + (shot.rotation * rad + residual - rest) * u + recoil * .165 - fall * 1.85;
   const finalYaw = Math.atan(x / lens) - .41;
-  const rotate = rotation(pitch, (opponent ? away : side) * u + finalYaw * travel + recoil * .055);
+  const rotate = rotation(pitch, (opponent ? away : side) * u + finalYaw * travel + recoil * .095);
 
   // Tumble around the centre of mass in flight. At impact the pivot becomes
   // the strike itself, even for glancing hits and during the final oscillation.
@@ -69,6 +70,9 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
     // Interpolate in depth before dividing by perspective so the axe recedes
     // continuously, including on a short screen or in the smaller lesson view.
     const start = gripSpace(hub), end = rotation(rest, finalYaw)(hub);
+    // Gravity bends the throw away from the straight chord between the two
+    // poses. Apply it in depth space, leaving both endpoints unchanged.
+    const arc = 85 * u * travel;
     const scale = Math.hypot(camera.a, camera.b);
     return vertex => {
       const [a, b, c] = rotate(vertex);
@@ -78,7 +82,7 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
       const depth = near + travel * (1 + (end[2] + dz) / lens);
       return {
         x: ((camera.a * p.x + camera.c * p.y + camera.e) * near + (x + end[0] + dx) * travel) / depth,
-        y: ((camera.b * p.x + camera.d * p.y + camera.f) * near + (y + end[1] + dy - 12 * u) * travel) / depth,
+        y: ((camera.b * p.x + camera.d * p.y + camera.f) * near + (y + end[1] + dy) * travel - arc) / depth,
         z: p.z * u + c * travel,
       };
     };
