@@ -235,10 +235,10 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       const history = el("details.axe-bar-history", [
         el("summary", { text: "ひとりプレイの記録" }),
         el("p.axe-bar-tier-line", { text: tierLine(owner, "axe"), dataset: { test: "axe-bar-tier-line" } }),
-        el("p", { text: masteryLine(owner, "axe"), dataset: { test: "axe-mastery" } }),
+        el("p", { text: (masteryRecord(owner, "axe").done ? "" : PLAY_MASTERY.axe.title + "まで　") + masteryLine(owner, "axe"), dataset: { test: "axe-mastery" } }),
         el("div.axe-bar-records", [Object.keys(records).some(key => key !== "career") ? el("strong", { text: "マキがつけた、はじめの記録" }) : null, ...Object.entries(modes).map(([id, label]) => {
           const last = records[id]?.last;
-          return el("p", { text: last ? `${label}の前回：${last.total}点（各投 ${last.throws.map(shot => shot.score).join(" / ")}${last.division ? " · " + DIVISIONS[last.division]?.name : ""}）` : `${label}：完走すると各投の結果が残る。` });
+          return el("p", { text: last ? `${label}の前回：${last.total}点（各投 ${last.throws.map(shot => shot.score).join(" / ")}${last.division ? " · " + DIVISIONS[last.division]?.name : ""}）` : `${label}：結果を確定すると各投の点が残る。` });
         }), careerLine(records.career) ? el("p.axe-bar-career", { text: careerLine(records.career), dataset: { test: "axe-bar-career" } }) : null]),
       ]);
       history.addEventListener("toggle", () => {
