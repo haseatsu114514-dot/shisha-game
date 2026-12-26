@@ -16,7 +16,8 @@ import assert from "node:assert/strict";
 import { baseURL, pickMapPin, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
-const portraitEntry = `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical`;
+// CIの旧画面用サーバーでも、本編と同じ「仕事」ボタンと客席のある縦マップを使う。
+const portraitEntry = `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical&verticalOnly=1`;
 const portraitPhone = { pageEntry: portraitEntry, pageReadySelector: dt("vt-title-menu"), viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const LAVENDER = ["rgb(105, 73, 126)", "rgb(247, 243, 237)", "rgb(185, 163, 201)"];
 
