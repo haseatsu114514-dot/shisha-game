@@ -125,7 +125,7 @@ if (officialX) officialX.href = VS_OFFICIAL_X_URL;
 let invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
 const friends = !!invite || new URLSearchParams(location.search).get("friends") === "1";
 const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: "1" } : {} }, [
-  el("i", { "aria-hidden": "true", text: "VS" }), el("span", invite ? "招待を開く" : "対戦モード"),
+  el("i", { "aria-hidden": friends ? "true" : null, text: friends ? "VS" : "CPU" }), el("span", invite ? "招待を開く" : "対戦モード"),
 ]);
 title.after(free);
 free.onclick = async () => {
@@ -163,9 +163,10 @@ function resumeLabel() {
   const clear = progress.defeated.includes(FINAL.id);
   const interrupted = progress.challenger && nextOpponent(progress);
   const resume = interrupted || progress.xp || progress.elapsedMs;
-  const label = clear ? "記念カードを見る" : resume ? "つづきから" : "TAP TO START";
+  const label = clear ? "記念カードを見る" : resume ? "つづきから" : "店主に挑戦";
   const start = title.querySelector(".sv-start");
   start.textContent = label;
+  if (!clear && !resume) start.append(el("small", "解説付き"));
   if (!clear && resume) {
     const name = interrupted?.id === FINAL.id ? "博士" : interrupted?.name;
     const note = name ? name + "戦の前" : progress.xp ? "撃破 " + progress.defeated.length + " / " + RIVALS.length : "相手選び";

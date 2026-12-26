@@ -136,9 +136,10 @@ function profileSheet(id, sound) {
         el("b", [(i ? "▼ " : "▲ ") + GENRES[key].label]),
         el("span", ["最大 ", el("strong", (i ? "−" : "＋") + MAX_FLAVOR_EDGE), "点"]),
       ]))) : el("b.vd-even", "バランス型"),
-      el("p", tastes ? ["得意と苦手の差が6gを超えると味に補正。", el("br"), "印が2つの葉は半分ずつ。"]
+      el("p", tastes ? ["得意と苦手の差が6gを超えると味に補正。", el("br"), "味が2系統の葉は重さを半分ずつ計算。"]
         : "どの系統でも味の補正はゼロ。常連の好みに合わせて自由に配合しよう。"),
     ]),
+    tools && el("div", "下の道具は見た目だけ変わります。"),
     tools && el("div.vd-tools", items.map(([label, name, src]) => el("figure", [
       el("img", { src, alt: "", onerror: e => { e.target.hidden = true; } }),
       el("figcaption", [el("small", label), name]),

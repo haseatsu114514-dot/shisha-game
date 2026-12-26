@@ -82,7 +82,7 @@ function judgeTable(judges, genre) {
       el("b", guest.code ?? guest.name), el("small", guest.alias ?? guest.camp),
     ]))])]),
     el("tbody", [
-      row("吸い感", judges.map(guest => el("td", { dataset: { level: "好き" } }, [
+      row(["吸い感", el("br"), "吸う時の抵抗"], judges.map(guest => el("td", { dataset: { level: "好き" } }, [
         el("b", "♥" + guest.feel), feelMark(guest.feel),
       ])), { class: "sv-feel" }),
       ...Object.keys(GENRES).map(id => row(tasteHeading(judges, id), judges.map(guest => {
@@ -124,7 +124,7 @@ function balanceHint(guest) {
       el("span", "加点"),
       el("div", [
         "フルーティの割合で", el("b", "最大20点"), "（2系統は半分）", el("br"),
-        "吸い感「" + guest.feel + "」で", el("b", "10点"), " ＋ 技術点の", el("b", "1割"),
+        "吸い感「" + guest.feel + "」で", el("b", "10点"), "＋技術点（出来）の", el("b", "1割"),
       ]),
     ]),
     el("div.sv-balance-extra.sv-balance-penalty", [
