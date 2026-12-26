@@ -354,7 +354,6 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     const { side: pick, reason, marks } = votes[count];
     const slip = slips[count];
     const guest = rival.judges[count++];
-    if (marks) slip.querySelector("span").append("　" + marks.join("対"));
     slip.dataset.seat = pick;
     // 同票の間は直前の首位を覚えておく。投票理由と開票の逆転は別。
     if (pick !== null) counts[pick].textContent = ++totals[pick];
@@ -363,7 +362,17 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     if (leads) leader = pick;
     const unanimous = pick !== null && totals[pick] === votes.length;
     comment(slip, guest, reason);
-    slip.append(el("b", [comeback && el("em", "逆転"), unanimous && el("em", "満票"), seat(pick)]));
+    const flag = el("b", [comeback && el("em", "逆転"), unanimous && el("em", "満票"), seat(pick)]);
+    slip.append(flag);
+    // 特別審査員の採点も選手と同じ席順。票の入った側だけを帯で示す。
+    if (marks) {
+      slip.classList.add("is-scored");
+      marks.forEach((points, i) => {
+        const score = el("small", points + "点");
+        if (i === pick) flag.append(score);
+        else slip.append(el("div.sv-dr-mark", { dataset: { seat: i } }, [seat(i), score]));
+      });
+    }
     if (pick !== null && !screen.classList.contains("is-fast")) {
       counts[pick].animate?.([{ transform: "scale(1.32)" }, { transform: "scale(1)" }],
         { duration: 240, easing: "ease-out" });

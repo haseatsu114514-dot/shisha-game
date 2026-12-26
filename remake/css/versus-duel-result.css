@@ -111,6 +111,7 @@
   list-style: none;
   display: grid;
   grid-template-rows: repeat(3,minmax(0,1fr));
+  grid-template-columns: minmax(0,1fr);
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -121,7 +122,7 @@
   --wing: 17cqw;
   overflow: clip;
   display: grid;
-  grid-template: 1fr 1.25fr / var(--wing) min(14cqw,7.5cqh) 1fr var(--wing);
+  grid-template: 1fr 1.25fr / var(--wing) min(14cqw,7.5cqh) minmax(0,1fr) var(--wing);
   column-gap: 1.4cqw;
   align-items: center;
   background: var(--paper);
@@ -176,7 +177,7 @@
 .sv-dr-votes li[data-seat="null"] {
   background: #eee9f6;
   color: #4f405f;
-  grid-template-columns: 2cqw min(14cqw,7.5cqh) 1fr var(--wing);
+  grid-template-columns: 2cqw min(14cqw,7.5cqh) minmax(0,1fr) var(--wing);
 }
 .sv-dr-votes li[data-seat="null"] > span { margin-left: 4em; }
 .sv-dr-votes li[data-seat="null"] > i { grid-column: 4; color: #64547d; }
@@ -190,6 +191,30 @@
   font: inherit;
   color: white;
   background: #64547d;
+}
+/* 特別席では氏名の右に数字を詰めず、両端を得点に使う。 */
+.sv-dr-votes .sv-dr-mark {
+  grid-area: 1 / 1 / -1;
+  text-align: center;
+  color: #674d84;
+}
+.sv-dr-votes .sv-dr-mark[data-seat="1"] { grid-column: 4; }
+.sv-dr-votes .is-scored small {
+  display: block;
+  font: 900 max(12px / var(--sv-scale),3.65cqw)/1.25 var(--font);
+  letter-spacing: -.04em;
+}
+.sv-dr-votes li.is-scored[data-seat="null"] { grid-template-columns: var(--wing) min(14cqw,7.5cqh) minmax(0,1fr) var(--wing); }
+.sv-dr-votes .is-scored[data-seat="null"] span span { display: none; }
+.sv-dr-votes .is-scored[data-seat="null"] span b { margin: 0; }
+@media (height < 680px), (width < 310px) {
+  :root[data-vs-size="normal"] .sv-dr-votes li { column-gap: .85cqw; }
+  :root[data-vs-size="normal"] .sv-dr-votes li > span { letter-spacing: -.045em; }
+  :root[data-vs-size="normal"] .sv-dr-votes .is-scored:not([data-seat="null"]) > b {
+    padding-inline: 0;
+    clip-path: polygon(8% 0,100% 0,92% 100%,0 100%);
+  }
+  :root[data-vs-size="normal"] .sv-dr-votes .is-scored strong { letter-spacing: -.04em; }
 }
 .sv-dr-compare {
   color: var(--base);

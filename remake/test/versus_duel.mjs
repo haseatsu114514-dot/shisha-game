@@ -1,6 +1,7 @@
 // #6148　席順と一台だけで再現できること。攻略の進行や端末に依存しない。
 import assert from "node:assert/strict";
 import { RIVALS, freshProgress, judge } from "../js/versus/rules.js";
+import { withSeat } from "../js/versus/duel-panel.js";
 import { compareEntries, flavorEdge, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
 
 const [naru, , adam] = RIVALS;
@@ -40,6 +41,18 @@ const failed = { ...entry(0), failed: true, feel: null };
 assert.equal(compareEntries(naru, failed, sweet).winner, 1);
 assert.equal(compareEntries(naru, sweet, failed).winner, 0);
 assert.equal(compareEntries(naru, failed, failed).winner, null);
+
+// 特別Bの点数は常に1P、2Pの順。見送りは両方を表示し、未提供の場合は採点しない。
+const guestVote = (a, b) => compareEntries(withSeat(naru, "balance"), a, b).votes[1];
+const half = entry(100, { peach: 6, blueberry: 6 }, "普通");
+assert.deepEqual(guestVote(half, sweet).marks, [100, 7]);
+assert.equal(guestVote(half, sweet).side, 0);
+assert.deepEqual(guestVote(sweet, half).marks, [7, 100]);
+assert.equal(guestVote(sweet, half).side, 1);
+assert.deepEqual(guestVote(half, half).marks, [100, 100]);
+assert.equal(guestVote(half, half).side, null);
+assert.equal(guestVote(half, failed).marks, undefined);
+assert.equal(compareEntries(naru, half, sweet).votes[1].marks, undefined);
 
 // 得意・苦手は味の判定だけを動かす。得意と苦手の差が半分を超えた分だけ、正負対称。
 for (const [id, good, weak] of [
