@@ -305,7 +305,7 @@ export class Play {
   }
   throwFrame() {
     const airTime = this.elapsed - this.releaseAt;
-    // The wind sound swells for about 120 ms. Start it with the downward
+    // The wind sound swells for about 110 ms. Start it with the downward
     // stroke so it peaks as the handle leaves the fingers.
     if (!this.throwSoundPlayed && airTime >= -DRIVE_MS) {
       this.throwSoundPlayed = true;
@@ -314,7 +314,7 @@ export class Play {
     if (airTime < 0) return this.board.swing(this.elapsed);
     const flight = this.board.reduced ? 160
       : this.actor === "opponent" ? (this.called ? 820 : 570)
-      : this.called ? 385 : FLIGHT_MS;
+      : this.called ? 435 : FLIGHT_MS;
     if (airTime >= flight) this.land();
     else this.board.flight(this.pending, airTime / flight, airTime);
   }
@@ -340,12 +340,12 @@ export class Play {
       const r = shot.score >= 7 ? 5 : shot.score >= 5 ? shot.score - 2 : 2;
       this.$(".board").animate(
         [
-          { transform: `translateY(${r}px) scale(0.984)` },
-          { transform: `translateY(-${r}px) scale(1.014)`, offset: 0.32 },
-          { transform: "translateY(1px)", offset: 0.65 },
+          { transform: `translateY(${r}px) scale(.966)` },
+          { transform: `translateY(${r * .7}px) scale(.976)`, offset: .22 },
+          { transform: `translateY(${-r * .5}px) scale(1.006)`, offset: .56 },
           { transform: "none" },
         ],
-        { duration: 210, easing: "ease-out" }
+        { duration: 245, easing: "linear" }
       );
     }
   }

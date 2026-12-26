@@ -556,6 +556,7 @@
     grid-template-rows: var(--wide-top) var(--wide-size) 1fr var(--foot);
   }
   .play::before, .lane {
+    translate: 0 var(--draw-pan, 0px);
     transform: translateY(var(--pan)) scale(var(--zoom));
   }
   .play::before {
