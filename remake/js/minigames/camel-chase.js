@@ -3,7 +3,7 @@
 import { config } from "../core/state.js";
 import { toast } from "../core/ui.js";
 import { waitForMinigameLinks } from "./minigame-styles.js";
-import { currentBgm, playBgm, requestedBgm, silenceBgm, stopBgm } from "../core/audio.js";
+import { playBgm, requestedBgm, silenceBgm, stopBgm } from "../core/audio.js";
 import { buildVersioned } from "../core/asset-version.js";
 import { prepareImage } from "../core/loading-prefetch.js";
 import { withMinigameLoading } from "./minigame-loading.js";
@@ -46,7 +46,7 @@ export async function runCamelRace({ host = document.getElementById("stage"), si
   if (signal?.aborted) return summary();
   // 本編の曲は止めておく。ただしタイトル系の画面では、代わりにレース曲を本編BGMとして流す
   // （レース中は camel-astra 側のシンセ音楽が鳴るので、本編BGMは再び止める）。
-  const previousBgm = currentBgm();
+  const previousBgm = requestedBgm();
   let releaseSilence = silenceBgm({ ui: true });
   let menuBgm = false;
   const applyPhase = (phase) => {
@@ -104,12 +104,12 @@ export async function runCamelRace({ host = document.getElementById("stage"), si
   } finally {
     signal?.removeEventListener("abort", exit);
     dispose?.();
-    if (menuBgm) {
-      menuBgm = false;
-      // タイトル曲を出したままなら、呼び出し元の曲へ戻す。
-      // 呼び出し元が先に曲を止めていた場合（previousBgm が無い）は、復帰は呼び出し元に任せて触らない。
-      if (previousBgm) playBgm(previousBgm);
-    }
     releaseSilence?.();
+    // ポーズから直接帰るとメニュー曲は既に止まっている。入場前の無音や、
+    // 中断・画面遷移で別の曲が選ばれた場合も含めて復帰先を判定する。
+    const remaining = requestedBgm();
+    if (remaining === CAMEL_MENU_BGM || (!remaining && previousBgm && !signal?.aborted)) {
+      playBgm(previousBgm);
+    }
   }
 }
