@@ -538,20 +538,43 @@
 #stage :where(.tetsuko-time) .tt-shot-need b { font-size: var(--fs-sub); }
 #stage :where(.tetsuko-time) .tt-fall-heart { width: calc(24 * var(--u)); height: calc(24 * var(--u)); margin: calc(-12 * var(--u)) 0 0 calc(-12 * var(--u)); }
 /* 節目の二段目も先に空けておき、見送りの撮影ボタンや手帳を隠さない。 */
-#stage .tetsuko-time:has(> .tt-result:is([data-gifts]:not([data-gifts=""]), [data-embers]:not([data-embers=""]))) {
-  --dock-h: calc(112 * var(--u)); }
+/* 自分で帰る時は、見送りの撮影だけ残す。回数を使い切った時は手帳と置きごはんも使える。 */
+#stage .tetsuko-time[data-ended="leave"] :is(.tt-status, .tt-wish, .tt-ghost, .tt-tools button:disabled),
+#stage .tetsuko-time[data-ended="leave"] .tt-extras:not(:has(button:enabled)) { display: none; }
+#stage .tetsuko-time[data-ended="leave"] .tt-extras {
+  top: 0; width: calc(64 * var(--u)); grid-template-columns: 1fr;
+}
+/* 帰りの札の一行分、字幕の下に場所を確保する。 */
+#stage .tetsuko-time[data-result="1"] { --dock-h: calc(96 * var(--u)); }
+#stage .tetsuko-time[data-result="1"]:has(> .tt-result:is([data-gifts]:not([data-gifts=""]), [data-embers]:not([data-embers=""]))) {
+  --dock-h: calc(144 * var(--u));
+}
+.tt-visit-note {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: calc(7 * var(--u));
+  border-bottom: 1px dashed #b88055; padding-bottom: calc(5 * var(--u));
+  font: 800 max(12px, calc(14 * var(--u)))/1.4 var(--font); letter-spacing: 0; color: #522f1c;
+}
+.tt-visit-note b {
+  flex: none; background: #91431e; color: #fff9e9; border-radius: calc(5 * var(--u));
+  padding: 2px calc(6 * var(--u)); font-size: max(12px, calc(13 * var(--u))); transform: rotate(-3deg);
+}
 /* 帰りの札: 手元の道具の場所いっぱいに（今日のハート → なかよし。節目なら、おみやげ） */
 #stage :where(.tetsuko-time) .tt-result { left: var(--pad); right: var(--pad); bottom: var(--pad); box-sizing: border-box; min-height: var(--dock-h); justify-content: center; align-content: center;
   gap: calc(5 * var(--u)) calc(8 * var(--u)); padding: calc(8 * var(--u)) calc(10 * var(--u)); border-width: calc(2 * var(--u)); border-radius: calc(16 * var(--u));
   box-shadow: 0 calc(4 * var(--u)) 0 rgba(59, 36, 22, .35), 0 calc(8 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, .3); }
-#stage :where(.tetsuko-time) .tt-result-hearts { gap: calc(1 * var(--u)); }
+#stage :where(.tetsuko-time) .tt-result-hearts { display: grid; grid-template-columns: repeat(5, max-content); gap: 0 var(--u); }
 #stage :where(.tetsuko-time) .tt-result-hearts .tt-heart, #stage :where(.tetsuko-time) .tt-result-bond .tt-paw { width: calc(21 * var(--u)); height: calc(21 * var(--u)); }
 #stage :where(.tetsuko-time) .tt-result-arrow { border-left-width: calc(9 * var(--u)); border-top-width: calc(6 * var(--u)); border-bottom-width: calc(6 * var(--u)); }
 #stage :where(.tetsuko-time) .tt-result-bond { gap: 0 calc(5 * var(--u)); }
-#stage :where(.tetsuko-time) .tt-result-bond small { font-size: var(--fs-sub); }
+#stage :where(.tetsuko-time) .tt-result :is(.tt-result-bond, .tt-result-hearts) small { grid-column: 1 / -1; text-align: left; color: #91431e; font: 800 var(--fs-sub)/1.2 var(--font); }
 #stage :where(.tetsuko-time) .tt-paws { gap: calc(2 * var(--u)); }
 #stage :where(.tetsuko-time) .tt-result-gain { min-width: calc(30 * var(--u)); font-size: calc(19 * var(--u)); }
-#stage :where(.tetsuko-time) .tt-result-gifts { gap: calc(12 * var(--u)); padding-top: calc(4 * var(--u)); border-top-width: calc(1.5 * var(--u)); }
+/* 以前の記録で未受取のおみやげが重なる時は、字幕を押し隠さないよう二列にする。 */
+#stage .tetsuko-time[data-result="1"]:has(> .tt-result .tt-result-gifts .tt-result-gift:nth-child(3)) { --dock-h: calc(192 * var(--u)); }
+#stage .tetsuko-time .tt-result-gifts:has(:nth-child(3)) {
+  display: grid; grid-template-columns: repeat(2, max-content); gap: calc(4 * var(--u)) calc(10 * var(--u));
+}
+#stage :where(.tetsuko-time) .tt-result-gifts { flex-wrap: wrap; gap: calc(12 * var(--u)); padding-top: calc(4 * var(--u)); border-top-width: calc(1.5 * var(--u)); }
 #stage :where(.tetsuko-time) .tt-result-gift { gap: calc(6 * var(--u)); }
 #stage :where(.tetsuko-time) .tt-result-gift b { font-size: var(--fs); }
 #stage :where(.tetsuko-time) .tt-result-gift .tt-gift { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }

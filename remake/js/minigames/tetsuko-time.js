@@ -30,14 +30,14 @@ import {
   OUTINGS_FLAG, TETSUKO_TIME_FLAG, readTetsukoRecord, tetsukoVisits, tetsukoPlayedToday, createSession, previewTetsukoVisitors, openingReaction, act, canAct, toyOut,
   autonomous, autoDelay, placeProp, canPlaceProp, takePhoto, farewell, sessionResult, sessionMoodLabel, propById, momentById, propUnlocked,
   MOMENTS, PROPS, SLOTS, SLOT_NAMES, discoveryGuide, invite, peakReaction, wrapUpReaction, seekMoment, joyHearts, JOY_MAX, JOY_HEARTS, PLAY_AUTO_CATCH, VISIT_JOY,
-  canPhoto, photoShy, sulky, visitOutcome, bondLevel, BOND_GIFTS, BOND_MARKS, BOND_STEP, BOND_EMBERS, PHOTO_HEARTS, BLACK_CAT_PHOTO,
+  canPhoto, photoShy, sulky, visitOutcome, bondLevel, BOND_GIFTS, BOND_MARKS, BOND_STEP, BOND_TURN_LEVELS, BOND_EMBERS, PHOTO_HEARTS, BLACK_CAT_PHOTO,
 } from "./tetsuko-model.js";
 export { tetsukoPlayedToday };
 import { ART_READY, PROP_TRIM, BENCH_CUSHIONS,
   hasPose, poseUrl, artAttrs, hasUi, tkIconUrl, hasScene, sceneUrl, giftUrl, blackCatUrl } from "./tetsuko-art.js";
 import { tetsukoTheme, titleCat } from "./tetsuko-theme.js";
 import { HELP_TITLE, helpCard, careHint } from "./tetsuko-help.js";
-import { tetsukoThought } from "./tetsuko-voice.js";
+import { tetsukoThought, visitNote, TETSUKO_VOICE_LEVEL } from "./tetsuko-voice.js";
 import { visitorById, isRareVisitor, rareGuest, visitorComment, visitorTrick, offerVisitorApple, canMeetVisitors, knowsVisitors, readVisitors,
   openVisitorYard, visitorTick, takeGatheringPhoto } from "./tetsuko-visitors.js";
 import { CAT_DECOR, orderCatItem, settleCatOrder } from "./tetsuko-shop.js";
@@ -1030,8 +1030,10 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       return reaction.kind === "auto" && !reaction.found && !reaction.line && !reaction.invited && !reaction.watched
         && !reaction.thaw && reaction.id !== "lonely" && reaction.id !== "cage_press" && !(reaction.id === "ask" && !asked);
     }
+    const seenMoments = new Set();
     function show(reaction) {
       if (!reaction || reaction.quiet) return;
+      if (reaction.moment) seenMoments.add(reaction.moment);
       renderCat();
       // 来客の抽選間隔はそのまま。二度目以降のおねだりも字幕では案内する。
       const routine = routineReaction(reaction) && !reaction.wish && !reaction.granted;
@@ -1148,16 +1150,25 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const paws = pawRow(outcome.before, { dataset: { test: "tetsuko-result-paws" } });
       const gain = el("b.tt-result-gain", { text: outcome.gain > 0 ? `+${outcome.gain}` : "" });
       const gifts = el("div.tt-result-gifts");
+      const note = visitNote(session, seenMoments);
+      const hasReward = outcome.gifts.length > 0 || outcome.embers.length > 0;
+      const heartLabel = outcome.capUp ? `次から上限${outcome.nextCap}つ` : "今日のごきげん";
+      const bondLabel = outcome.levelUp && BOND_TURN_LEVELS.includes(outcome.level) ? "次からふれあい＋1回"
+        : outcome.levelUp && outcome.level === TETSUKO_VOICE_LEVEL ? "次から心の声が聞ける"
+        : outcome.after === JOY_MAX ? "なかよし満タン" : "なかよし";
       const shownAt = Date.now();
-      const card = el("button.tt-result", { type: "button", "aria-label": `ハート ${outcome.hearts}。なかよし ${outcome.gain > 0 ? `+${outcome.gain}` : "そのまま"}`,
+      const card = el("button.tt-result", { type: "button", "aria-label": `${note} ${heartLabel}。ハート ${outcome.hearts}。${bondLabel}。なかよし ${outcome.gain > 0 ? `+${outcome.gain}` : "そのまま"}`,
         dataset: { test: "tetsuko-result", hearts: String(outcome.hearts), gain: String(outcome.gain), level: String(outcome.level), up: String(outcome.levelUp),
           full: String(outcome.full), capUp: String(outcome.capUp), gifts: outcome.gifts.join(" "), embers: outcome.embers.join(" ") },
-        onclick: () => { if ((leaving || host.dataset.ended) && Date.now() - shownAt >= RESULT_FILL_MS + 500) finish(); } }, [
-        el("div.tt-result-hearts", Array.from({ length: JOY_HEARTS }, (_, index) =>
+        onclick: () => { if ((leaving || host.dataset.ended) && (!hasReward || card.dataset.gift) && Date.now() - shownAt >= RESULT_FILL_MS + 500) finish(); } }, [
+        el("span.tt-visit-note", [
+          el("b", { text: name("hajime") }), el("span", { text: note }),
+        ]),
+        el("div.tt-result-hearts", [el("small", { text: heartLabel }), ...Array.from({ length: JOY_HEARTS }, (_, index) =>
           el("i.tt-heart", { html: HEART_SVG + HEART_SVG, style: { "--f": index < outcome.hearts ? "1" : "0" },
-            dataset: { full: String(index < outcome.hearts), locked: String(index >= outcome.cap), opens: String(index >= outcome.cap && index < outcome.nextCap) } }))),
+            dataset: { full: String(index < outcome.hearts), locked: String(index >= outcome.cap), opens: String(index >= outcome.cap && index < outcome.nextCap) } }))]),
         el("i.tt-result-arrow", { "aria-hidden": "true" }),
-        el("div.tt-result-bond", [el("small", { text: "なかよし" }), paws, gain]),
+        el("div.tt-result-bond", [el("small", { text: bondLabel }), paws, gain]),
         gifts,
       ]);
       host.append(card);
@@ -1171,7 +1182,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       }, reduced ? 0 : RESULT_FILL_MS));
       // 節目のごほうびは帰る時に確定するため、ここでは種類だけを示す。
       const rewardLabel = at => levelGrowth() ? (value.growth?.level >= MAX_LEVEL ? "レベル上限" : "経験値") : (at >= JOY_MAX ? "火種" : "蒼火");
-      if (outcome.gifts.length || outcome.embers.length) resultTimers.push(setTimeout(() => {
+      if (hasReward) resultTimers.push(setTimeout(() => {
         gifts.replaceChildren(...outcome.gifts.map(id => el("span.tt-result-gift", { dataset: { test: `tetsuko-result-gift-${id}` } },
           [giftNode(id), el("b", { text: BOND_GIFTS.find(item => item.id === id)?.name || "" })])),
         ...outcome.embers.map(at => el("span.tt-result-gift.tt-result-ember", { dataset: { test: `tetsuko-result-ember-${at}`, white: String(at >= JOY_MAX) } },
@@ -1181,7 +1192,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         if (outcome.gifts.length)
           setCaption(outcome.gifts.length > 1 ? "てつこが、どこからか宝物を運んできた。" : `てつこが、${BOND_GIFTS.find(item => item.id === outcome.gifts[0])?.name}を足もとに置いていった。`);
       }, reduced ? 0 : RESULT_GIFT_MS));
-      return outcome.gifts.length || outcome.embers.length ? RESULT_GIFT_HOLD_MS : 0;
+      return hasReward ? RESULT_GIFT_HOLD_MS : 0;
     }
     // 撮った写真が、猫のところから手帳へ飛んでいく（動きを減らす設定では飛ばさない）。
     function flyToBook(momentId, subject = null) {

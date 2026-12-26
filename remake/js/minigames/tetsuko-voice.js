@@ -205,3 +205,25 @@ export function tetsukoThought(session, reaction) {
   if (reaction.kind === "play") return pick(session, PLAY);
   return pick(session, CARE[reaction.kind]);
 }
+
+// 帰りの札に残す、はじめのひとこと。遊びの抽選を進めず、今回見たしぐさを優先する。
+export function visitNote(session, moments) {
+  const pick = (...lines) => lines[session.sessions % lines.length];
+  if (session.drops) return pick("ちょっと、しつこかったな。", "次は、向こうから来るのを待とう。");
+  if (moments.has("lap_nap")) return pick("膝、まだあったかい。", "足、しびれた。……まあ、いいか。", "ズボンに毛がびっしりだ。");
+  if (moments.has("hug_toy")) return pick("じゃらし、やっと返してくれた。", "あの前足、けっこう力あるな。");
+  if (session.photoTaken) return pick("帰ったら、もう一回見よう。", "これ、待ち受けにしようかな。", "撮れた。……誰かに見せたい。");
+  if (session.sweetFound) return {
+    head: "頭、もう一回なでたくなるな。",
+    chin: "あごの下か。覚えとこう。",
+    back: "背中、なでがいがあるなあ。",
+  }[session.sweet];
+  const care = session.careBy;
+  if (care.wish) return pick("今の、通じたよな？", "ちょっと猫語、わかってきたかも。");
+  if (care.brush) return pick("この毛で、もう一匹できそうだ。", "あの毛並み、明日まで持つかな。");
+  if (care.treat) return pick("おやつの袋、しまっても見てる。", "食べるの、一瞬だったな。");
+  if (care.play) return pick("俺のほうが先にバテそうだ。", "明日、右腕だけ筋肉痛かも。");
+  if (care.pet) return pick("指に、ちょっと毛がついてる。", "手のひらに、まだ毛の感触が。");
+  if (session.night) return pick("店の明かり、ここまで届くんだな。", "夜風、気持ちよかったな。");
+  return pick("並んでぼんやりするのもいいな。", "あれ、もうこんな時間か。", "今度もここ、座っていいかな。");
+}
