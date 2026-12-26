@@ -386,8 +386,18 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   }
 
   if (!still) setPace(null);
+  // 戻る操作で未読の会話まで飛ばさない。ログ・設定は内側の dialog で閉じる。
+  function stay(event) {
+    event.preventDefault();
+    if (pace) {
+      clearTimeout(timer);
+      setPace(null);
+    }
+  }
+  dialog.oncancel = stay;
   dialog.onkeydown = event => {
     event.stopPropagation();
+    if (event.key === "Escape" && !frame.root.querySelector("dialog[open]")) return stay(event);
     // 丸ボタンにフォーカス中は、押しっぱなしでもブラウザが click を繰り返す。
     if (event.repeat && event.key === "Enter") event.preventDefault();
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || frame.root.querySelector("dialog[open]")) return;
