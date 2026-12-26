@@ -518,8 +518,8 @@ export function createSheetMirror(shell) {
   // セーブの引っ越し（scenes/save-transfer.js）・規則の紙（scenes/rule-sheet.js）は、行の代わりに中身の木（tree・core/sheet-tree.js）を渡す。
   // 木の1つは { tag, cls?, test?, role?, text?, children?, row?, run?, disabled?, pressed?, attrs?, readOnly?, value?, input?, open?, src? }、
   // または { check, label }（設定の行と同じ ON/OFF の切り替え・周回の引き継ぎ）
-  // tag は元の要素の名前。写しと同じく h1〜h6 は見出し、button は押す所（pressed: 選んでいるか）、textarea は入力欄、
-  // span・small・b は文の中、br は改行、img は絵（src）、details は見出し（summary）を押すと残りの子を出す箱（open: 初めから開く）、
+  // tag は元の要素の名前。写しと同じく h1〜h6 は見出し、button は押す所（pressed: 選んでいるか、label: 読み上げ名）、textarea は入力欄、
+  // span・small・b は文の中、br は改行、img は絵（src・alt）、details は見出し（summary）を押すと残りの子を出す箱（open: 初めから開く）、
   // ほかは箱にする（row: 横に並べる）。
   // text・disabled・pressed・readOnly・value・src は関数なら描くたびに読み直す（読み込んだファイルの文字・押せるか・描き直したカード）。
   // bodyRow: 本文の箱を横に並べる箱にする（規則の紙の小窓）
@@ -608,11 +608,11 @@ export function createSheetMirror(shell) {
         let node;
         if (item.tag === "button") {
           node = part("button", "btn", `rs-btn rs-col${cls}`, { type: "button", ...attrs, onclick: pressed(item.run) });
+          if (item.label) node.setAttribute("aria-label", item.label);
           live(item.disabled, (off) => { node.disabled = !!off; });
           if (item.pressed !== undefined) live(item.pressed, (on) => node.setAttribute("aria-pressed", String(!!on)));
         } else if (item.tag === "img") {
-          // 写しと同じく飾りの絵として出す（読み上げは見出しと周りの文で足りる）
-          node = part("img", "img", `rs-img${cls}`, { alt: "", draggable: "false", decoding: "async", ...attrs });
+          node = part("img", "img", `rs-img${cls}`, { alt: item.alt || "", draggable: "false", decoding: "async", ...attrs });
           live(item.src, (url) => { if (node.getAttribute("src") !== url) node.src = url; });
           return node;
         } else if (item.tag === "textarea") {
@@ -629,7 +629,11 @@ export function createSheetMirror(shell) {
           node = part("div", "blk", `rs-blk rs-col${cls}`, attrs);
           const head = treeNode({ ...summary, tag: "button", run: () => { open = !open; } });
           const inner = rest.map(treeNode);
-          refresh.push(() => { const want = open ? [head, ...inner] : [head]; if (node.childNodes.length !== want.length) node.replaceChildren(...want); });
+          refresh.push(() => {
+            head.setAttribute("aria-expanded", String(open));
+            const want = open ? [head, ...inner] : [head];
+            if (node.childNodes.length !== want.length) node.replaceChildren(...want);
+          });
           return node;
         } else if (level) node = part("div", "h", `rs-h rs-h${Math.min(Number(level), 4)}${cls}`, attrs);
         else if (INLINE_TAGS.has(item.tag)) node = item.row ? part("span", "blk", `rs-blk rs-row rs-inline${cls}`, attrs) : part("span", "inl", `rs-inl${cls}`, attrs);
