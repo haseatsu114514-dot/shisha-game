@@ -388,7 +388,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
    見た目は #4604 の案B「細線」（オーナー 2026-12-02「Bにする　ただし色合いは普段の会話UIに合わせて」）: 箱と黒い影をやめ、
    見出しは名前の行と同じく、文字の下に話し相手の色から消えていく細線を引くだけ。左上の札「選択」は白の細枠。色は会話のテロップと同じ白と人物の色 */
 .vt-glass.prompting { margin-top: calc(1.2 * var(--u)); padding: calc(1.3 * var(--u)) calc(0.6 * var(--u)) calc(0.7 * var(--u)); border: none; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
-.vt-glass.prompting::before { content: "選択"; position: absolute; left: calc(0.6 * var(--u)); top: 0; transform: translateY(-55%); padding: calc(0.12 * var(--u)) calc(0.9 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff59; border-radius: var(--u); font-size: calc(1.15 * var(--u)); font-weight: 900; line-height: 1.4; letter-spacing: 0.16em; color: #f0eaf8; background: #120c1dcc; }
+.vt-glass.prompting::before { content: "選択肢をタップで決定"; position: absolute; left: calc(0.6 * var(--u)); top: 0; transform: translateY(-55%); padding: calc(0.12 * var(--u)) calc(0.9 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff59; border-radius: var(--u); font-size: calc(1.15 * var(--u)); font-weight: 900; line-height: 1.4; letter-spacing: 0.16em; color: #f0eaf8; background: #120c1dcc; }
 .vt-glass.prompting::after { content: ""; position: absolute; left: calc(0.6 * var(--u)); right: 0; bottom: 0; height: calc(0.1 * var(--u)); background: linear-gradient(90deg, var(--acc), transparent); opacity: 0.8; }
 .vt-glass.prompting > :is(.vt-text, .vt-inner, .vt-next) { display: none; }
 .vt-telop:has(> .vt-glass.prompting) > .vt-name { display: none; }
