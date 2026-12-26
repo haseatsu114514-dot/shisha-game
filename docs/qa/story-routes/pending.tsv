@@ -1,0 +1,31 @@
+台本	枝	行	結果	遷移先・対象	判断待ちの理由（現行版の新規開始）
+ch1_minto_bond_question	main	0	F	intro_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	main	3	F	ask_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	ask_unknown	1	0	close	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	ask_unknown	1	1	friend	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	close	3	F	close_end_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_minto_bond_question	friend	2	F	friend_end_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
+ch1_naru_bond_finale	main	1	T	reconciled_again	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
+ch1_naru_bond_finale	main	10	T	reconciled_equal	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
+ch1_naru_bond_finale	main	12	T	reconciled_promise	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
+ch1_naru_bond_finale	main	18	T	reconciled_joke	P・T・t。和解後は店が休業。帰還時の例外は帰還会話が優先、第5章は別台本。daily/spots.js、daily/bonds.js
+ch1_minto_first	cheki_buy	0	F	cheki_short	A・B購入、VM辞退。所持金不足で購入ボタン無効。選択と再判定の間に減額なし。vn/engine.js
+ch1_minto_first	cheki_taken	6	失敗	cheki_short	A・B購入、VM辞退。所持金不足で購入ボタン無効。選択と再判定の間に減額なし。vn/engine.js
+ch1_minto_fifth	main	0	F	wait_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
+ch1_minto_fifth	main	8	F	walk_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
+ch1_minto_fifth	main	12	F	menu_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
+ch1_minto_fifth	main	18	F	identity_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
+ch1_minto_private_1	main	3	F	name_new	W・FのD11。lime_outing_minto_2には私服初回済みが必要。初回は名乗りの後で完了する。旧保存の救済枝は残す。
+ch3_ayatori_bond_finale	main	0	F	before_tournament	D11助言後に連絡先交換・回答と4場面を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
+ch3_steve_bond_finale	main	0	F	before_tournament	D11夜の後に5場面を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
+ch3_volk_bond_finale	main	0	F	before_tournament	D12夜の後に2回目以降の訪問・連絡先交換を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
+ch4_desert_sunset_first	main	12	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_desert_naru_arrive	main	7	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_longlong_first	first_meeting	14	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_longlong_fifth	main	44	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_longlong_bond_finale	main	0	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_festa_bond_3	main	30	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+bond_after_noor_short_a	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
+bond_after_noor_short_b	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
+bond_after_noor_short_c	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
+bond_after_noor_short_d	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
