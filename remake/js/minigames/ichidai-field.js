@@ -22,7 +22,8 @@ function standing(g) {
 }
 
 function header(g) {
-  const order = g.orders[g.round-1];
+  const order = g.orders[g.round-1], next = g.orders[g.round];
+  const upcoming = next ? `次の注文　${suitMark(next.suit)}　熱${range(next)} ・ ${next.judge.feel}` : "最後の注文";
   return `<header class="hud">
     ${btn("pause", icon("menu"), "coin", 'aria-label="対戦メニュー"')}
     ${btn("log", icon("log"), "coin", 'aria-label="対戦履歴"')}
@@ -31,8 +32,9 @@ function header(g) {
     ${btn("pile", icon("cards") + g.players[0].deck.length, "coin pile", 'aria-label="自分の山札"')}
     ${btn("help", "？", "coin", 'aria-label="遊び方"')}
   </header>
-  ${btn("order", `<small>ご注文</small>${suitMark(order.suit)}<i>＋1</i>
-    <span>仕上げ <b>熱 ${range(order)}</b></span><i>＋2</i>${icon("next")}`, "request")}`;
+  ${btn("order", `<span class="request-current"><small>ご注文</small>${suitMark(order.suit)}<i>＋1</i>
+    <span>仕上げ <b>熱 ${range(order)}</b></span><i>＋2</i>${icon("next")}</span>
+    <span class="request-next">${upcoming}</span>`, "request")}`;
 }
 
 function contestant(g, i) {
@@ -54,9 +56,32 @@ function bench(p, i, ready) {
   }).join("")}</div>`;
 }
 
-function station(g, side) {
+// それぞれの台に「その側が追う熱」を出す。相手の手札から届くかどうかは伏せる。
+function echoSign(g, side, preview, options, target) {
+  const own = g.players[side], rival = g.players[1-side];
+  const first = rival.plays[0] ?? (side === 1 ? preview : null);
+  const second = own.plays[1];
+  const sign = (state, text, label) => `<span class="duel-echo" data-state="${state}" aria-label="${side ? "相手" : "自分"}の追熱　${label ?? text}">${text}</span>`;
+  if (!first) return "";
+  const card = CARDS[first.id];
+  if (blocksEcho(card,own.recipe)) return sign("blocked", "追熱不可", card.name+"で封じられた");
+  if (second) {
+    if (!second.echo) return sign("miss", "追熱なし");
+    return sign("hit", card.kind === "trick" ? "突破＋2" : "追熱＋2", "熱"+first.after+"で成功、＋2点");
+  }
+  if (side === 0 && own.plays.length === 1 && options.length) {
+    if (preview?.echo) return sign("ready", "追熱＋2", "この札で追熱＋2点");
+    if (!target) return options.some(o => o.echo)
+      ? sign("other", "別札で可", "ほかの札で熱"+first.after+"に仕上げると＋2点")
+      : sign("miss", "熱"+first.after+"圏外", "今の手札では熱"+first.after+"に届きません");
+  }
+  return sign("target", `熱${first.after}で＋2`, `2枚目を熱${first.after}に仕上げると＋2点`);
+}
+
+function station(g, side, sign) {
   const p = g.players[side];
   return `<div class="station side-${side}" style="--temp:${heatColors[p.heat]}">
+    ${sign}
     <div class="pipe"><div class="mandala"></div>
       <img class="vessel" src="${pipes[side]}" alt="${side ? who(g,1) : "あなた"}の台" draggable="false">
       <i class="ember-light"></i>
@@ -67,10 +92,13 @@ function station(g, side) {
   </div>`;
 }
 
-function tabletop(g, ready) {
+function tabletop(g, report, options, target) {
   return `<div class="rivals">${contestant(g,0)}${contestant(g,1)}</div>
-    <div class="cloth">${bench(g.players[0],0,ready)}
-      <div class="stations">${station(g,0)}${station(g,1)}</div>
+    <div class="cloth">${bench(g.players[0],0,!!report)}
+      <div class="stations">
+        ${station(g,0,echoSign(g,0,report,options,target))}
+        ${station(g,1,echoSign(g,1,report))}
+      </div>
       ${bench(g.players[1],1,false)}</div>`;
 }
 
@@ -131,9 +159,11 @@ function tip(g, heat, legal, index, r, hints, target, options) {
     else if (blocked) effect = "技で封じ";
     else if (aim) effect = "出す熱" + aim.heat + "で追熱";
     else effect = options.some(o => o.echo) ? "別札で追熱可" : "追熱圏外";
-  } else if (r && c.kind === "trick") {
-    effect = blocksEcho(c, other.recipe) ? "相手の追熱を封じる" : "相手が封じを突破";
+  } else if (r) {
+    effect = c.kind !== "trick" ? `相手は熱${r.after}で＋2` :
+      blocksEcho(c, other.recipe) ? "相手の追熱を封じる" : "相手が封じを突破";
   }
+  const info = !second && r ? effect : `客は${judge.feel}${effect ? "・"+effect : ""}`;
   const reachable = legal.filter(t => inBand(c,t));
   const suggested = aim?.heat ?? (heat < c.lo ? reachable[0] : reachable.at(-1));
   const need = heat < suggested ? "加熱" : "冷ます";
@@ -141,7 +171,7 @@ function tip(g, heat, legal, index, r, hints, target, options) {
     `「${need}」で熱${suggested}に調整しよう`;
   return `<div class="cue ${r ? "valid" : "invalid"}" role="status" ${test("preview")}
     data-points="${r?.points ?? 0}" data-after="${r?.after ?? ""}">
-    ${btn("inspect", `${suitMark(c.suit)} ${c.name}　客は${judge.feel}${effect ? "・"+effect : ""} ${icon("next")}`, "inspect")}
+    ${btn("inspect", `${suitMark(c.suit)} ${c.name}　${info} ${icon("next")}`, "inspect")}
     <span class="subtotal">${r ? breakdown(r) : why}</span></div>`;
 }
 
@@ -157,6 +187,25 @@ function spread(g, heat, legal, index) {
   }).join("")}</div>`;
 }
 
+// 4手が出そろってから、相手が実際に起きた駆け引きに反応する。
+const replies = {
+  hajime: { both:"お互い、相手の熱を読んでたんだね。", read:"こっちの熱、読まれてたかあ。", echo:"よし、同じ熱で仕上がった！", sealed:"うわ、先に技を出されたか。", seal:"先に技を出しておいてよかった。", ahead:"よし、この一台は自信があったんだ。", behind:"その仕上げ、僕も試してみたいな。", tie:"この組はぴったり同点だね。" },
+  minto: { both:"ふたりとも追熱！ 気が合うね♪", read:"あっ、みんとの熱に合わせてきた！", echo:"その熱、いただきまーす♪", sealed:"あーっ、追熱を封じたな〜？", seal:"追熱はおあずけでーす♪", ahead:"この一台はみんとの勝ちっ♪", behind:"くやし〜！ いい一台だね。", tie:"この組は同点！ いい勝負じゃん♪" },
+  adam: { both:"互いの熱を読み切ったな。", read:"俺の熱を読んだか。見事だ。", echo:"お前の熱、いただいたぞ。", sealed:"俺の追熱を封じるとはな。", seal:"そう簡単に追わせんぞ。", ahead:"この一台は俺のものだ。", behind:"やるな。その一台、覚えておこう。", tie:"この一台は互角か。" },
+  naru: { both:"どっちも読み通りってわけか。", read:"俺の初手、見てたんだな。", echo:"その熱に来ると思ったよ。", sealed:"先に技か。うまく封じたな。", seal:"先に技を出して正解だったな。", ahead:"この一台は計算通りだ。", behind:"なるほど、そう仕上げるのか。", tie:"この組は同点か。いい勝負だな。" },
+};
+
+function rivalReply(g) {
+  const [me, rival] = g.players;
+  const mine = me.plays[1].echo, theirs = rival.plays[1].echo;
+  const state = mine && theirs ? "both" : mine ? "read" : theirs ? "echo" :
+    blocksEcho(CARDS[me.plays[0].id],rival.recipe) ? "sealed" :
+    blocksEcho(CARDS[rival.plays[0].id],me.recipe) ? "seal" :
+    rival.score > me.score ? "ahead" : rival.score < me.score ? "behind" : "tie";
+  return `<div class="rival-reply side-1" role="status">${face(rival.id)}
+    <span><b>${who(g,1)}</b>${replies[rival.id][state]}</span></div>`;
+}
+
 function review(g) {
   const [a,b] = g.players, next = g.orders[g.round];
   return `<div class="judgment">
@@ -164,7 +213,6 @@ function review(g) {
     <h2>合計　${a.total} 対 ${b.total}</h2>
     <p>${standing(g)}${next ? "　残り" + (ROUND_LIMIT-g.round) + "組" : ""}</p>
     ${btn("receipt","得点の内訳を見る " + icon("next"), "receipt")}
-    ${next ? `<div>次　${suitMark(next.suit)} 熱${range(next)} ・ ${next.judge.feel}</div>` : ""}
     ${btn("next", next ? "次の注文へ" : "結果を見る", "royal broad")}
   </div>`;
 }
@@ -230,7 +278,8 @@ export function board(g, { heat, index, busy, hints, focus }) {
       btn("commit", r ? `この札を出す　＋${r.points}点` : "適温外", "royal", r ? "" : "disabled");
   return `<section class="duel" ${test("board")} data-turn="${g.turn}" data-round="${g.round}"
       data-busy="${busy}" data-review="${!!g.review}" style="--heat:${heatColors[heat]}">
-    ${header(g)}${tabletop(g, !!r)}${meter(g,heat,legal,focus?.side ? null : focus || r,target)}
+    ${header(g)}${tabletop(g, r, options, target)}
+    ${g.review && !busy ? rivalReply(g) : meter(g,heat,legal,focus?.side ? null : focus || r,target)}
     ${g.review && !busy ? review(g) : `${playing ? tip(g,heat,legal,index,r,hints,target,options) :
       waiting(g, focus)}
       ${spread(g,heat,legal,index)}<div class="move-bar">${footer}</div>`}
