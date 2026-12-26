@@ -1,3 +1,4 @@
+import { AFTERWORDS, afterwordCard } from "./afterword.js";
 import { el } from "../core/util.js";
 import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { openPractice } from "./practice.js";
@@ -884,7 +885,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           clubGained.growthUp > 0 ? el("i", { text: "はじめの役 能力＋" + clubGained.growth }) : null,
         ].filter(Boolean)) : null,
       ].filter(Boolean)));
-      actions.append(button("この卓を振り返る", "trpg-recap", openRecap, { disabled: busy }), ...(allowReplay ? [button("もう一度、この物語", "trpg-replay", () => finish({ ...result, replayRequested: true }),
+      actions.append(button(AFTERWORDS[scenario.id]?.[result.ending] ? "後日談と振り返り" : "この卓を振り返る", "trpg-recap", openRecap, { disabled: busy }), ...(allowReplay ? [button("もう一度、この物語", "trpg-replay", () => finish({ ...result, replayRequested: true }),
         { disabled: busy })] : []), button(closeLabel, "trpg-finish", () => finish(result), { class: "primary", disabled: busy }));
       idle(presentation.endingIdle);
     }
@@ -1691,7 +1692,16 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     pop = modal("この卓の記録", [
       el("div.trpg-recap-heading", [el("small", { text: scenario.title }),
         el("h3", { text: scenario.endings[result.ending].title }),
-        el("p", { text: "手がかり " + result.clues.length + "個 · 判定 " + result.checks.length + "回 · 使った連携札 " + Object.values(state.used).filter(Boolean).length + "枚 · " + result.heat.night + "（盛り上がり " + result.heat.value + "/" + result.heat.max + "）" })]),
+        el("div.trpg-recap-stats", [
+          ["手がかり", result.clues.length, '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>'],
+          ["判定", result.checks.length, '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 7h.2M12 12h.2M17 17h.2"/>'],
+          ["使用札", Object.values(state.used).filter(Boolean).length, '<path d="M5 18 2 5l12-3 1 3M8 7h13v15H8zM12 14l2.5-3 2.5 3-2.5 3z"/>'],
+          ["盛り上がり", result.heat.value + "/" + result.heat.max, '<path d="M12 22C1 22 3 11 7 8q0 4 2 4 5-5 2-10 10 6 9 13 0 7-8 7Z"/>'],
+        ].map(([label, value, shape]) => el("span", [
+          el("b", [el("i", { "aria-hidden": "true", html: '<svg viewBox="0 0 24 24" class="trpg-icon">' + shape + '</svg>' }), String(value)]),
+          label,
+        ])))]),
+      ...afterwordCard(session, result, presentation, background),
       ...(scenario.twist?.stakes ? [el("div.trpg-plan-summary", { dataset: { test: "trpg-recap-path" } }, [
         el("strong", { text: "聞き込みから結末まで" }),
         ...[
@@ -1700,8 +1710,9 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           ["提案の結果", scenario.endings[result.ending].title + (result.rating.marks.plan ? "（提案が届いた）" : "（別の結末）")],
         ].map(([label, text]) => el("div", [el("small", { text: label }), el("span", { text })])),
       ])] : []),
-      el("section.trpg-recap-rating", { dataset: { test: "trpg-recap-rating" } }, [
-        el("h3", [el("span", { text: "卓の評価 · " + result.rating.title + " " }), stars(result.rating)]),
+      el("details.trpg-recap-rating", { dataset: { test: "trpg-recap-rating" } }, [
+        el("summary", ["卓の評価　", stars(result.rating)]),
+        el("h3", { text: result.rating.title + " · " + result.heat.night }),
         el("ul", STAR_MARKS.map(([key, label, detail]) => el("li", { dataset: { lit: String(result.rating.marks[key]) } }, [
           el("strong", { text: (result.rating.marks[key] ? "★ " : "☆ ") + label }),
           el("span", { text: key === "insight" ? "見立て「" + hypothesis.label + "」 · " + (result.rating.marks.insight ? "的中" : "真相は別にあった")
@@ -1710,9 +1721,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         ]))),
       ]),
       el("div.trpg-recap-grid", [
-        el("section", [el("h3", { text: "みんなで選んだこと" }),
-          el("p.trpg-recap-hypothesis", { text: "見立て：" + hypothesis.label }), planSummary()]),
-        el("section", [el("h3", { text: "サイコロが作った展開" }),
+        el("section", [scenario.twist?.stakes ? null : el("p.trpg-recap-hypothesis", { text: "見立て：" + hypothesis.label }), planSummary()]),
+        el("details.trpg-recap-more", [el("summary", { text: "サイコロが作った展開" }),
           ...result.checks.flatMap((check, i) => [el("article.trpg-recap-check", { dataset: { grade: check.grade } }, [
             el("strong", { text: scenario.checks[check.kind].title }),
             check.approach ? el("em", { text: (sheets[check.sheet]?.name || "") + (check.actor && cast[check.actor] ? "（" + name(check.actor) + "）" : "") + " · " + pcText(approachesOf(scenario, check.kind).find(a => a.id === check.approach)?.label || "") + " · " + statLabel(check.stat) + "＋" + check.base }) : null,
@@ -1730,7 +1740,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         ]),
       ]),
       el("p.trpg-recap-rule", { text: "選んだ提案が結末を、サイコロがそこまでの出来事と手がかりを作りました。" }),
-      el("h3", { text: "物語の途中で見つけたもの" }), el("div.trpg-notes-grid", noteCards()),
+      el("details.trpg-recap-more", [el("summary", { text: "手がかりを読み返す" }), el("div.trpg-notes-grid", noteCards())]),
     ], [button("結末に戻る", "trpg-recap-close", () => pop.close(), { class: "primary" })], { wide: true });
   }
   /** The shopkeeper explains the table to first-timers, with a small diagram for each idea. */
@@ -2062,7 +2072,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     if (overlay) {
       if (event.key === "Escape" && modalCloser) { event.preventDefault(); modalCloser(); }
       if (event.key === "Tab") {
-        const nodes = [...overlay.querySelectorAll("button:not(:disabled),input:not(:disabled),summary,[tabindex='0']")].filter(node => node.getClientRects().length);
+        const nodes = [...overlay.querySelectorAll("button:not(:disabled),input:not(:disabled),select:not(:disabled),summary,[tabindex='0']")].filter(node => node.getClientRects().length);
         if (!nodes.length) { event.preventDefault(); overlay.querySelector(".trpg-modal").focus(); return; }
         const first = nodes[0], last = nodes[nodes.length - 1];
         if (!nodes.includes(document.activeElement)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
