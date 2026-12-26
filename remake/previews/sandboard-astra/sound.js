@@ -65,7 +65,7 @@ export function createSound() {
   }
 
   function cue(name, count = 3) {
-    if (name === "finish" || name === "win" || name === "lose") se.stop();
+    if (name === "photo" || name === "finish" || name === "win" || name === "lose") se.stop();
     if (muted || paused) return;
     switch (name) {
       case "select": SE.select(); break;
@@ -76,6 +76,9 @@ export function createSound() {
         break;
       case "go": SE.hit(); SE.perfect(); SE.swish(); break;
       case "finish": SE.reelWin(); break;
+      case "photo": SE.swish(); break;
+      case "pulse": SE.stamp(); break;
+      case "shutter": SE.shutter(); break;
       case "win": se.play("goal", .7); break;
       case "lose": se.cue("overtaken", { gain: .5 }); break;
     }

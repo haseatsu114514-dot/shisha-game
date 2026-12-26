@@ -10,6 +10,8 @@
   <link rel="preload" as="image" href="img/ui/sandboard_astra/dunes.webp">
   <link rel="preload" as="image" href="previews/sandboard-astra/mark.svg">
   <link rel="stylesheet" href="previews/sandboard-astra/style.css">
+  <link rel="stylesheet" href="previews/sandboard-astra/air-guide.css">
+  <link rel="stylesheet" href="previews/sandboard-astra/photo-finish.css">
 </head>
 <body>
   <main id="dunes">
@@ -67,6 +69,21 @@
           <button data-key="jump"></button>
         </div>
       </div>
+    </section>
+    <section id="replay" hidden>
+      <div class="camera">
+        <b class="camera-title">PHOTO FINISH</b>
+        <span class="camera-label">写真判定</span>
+      </div>
+      <div class="race-clock" aria-hidden="true">
+        <svg viewBox="0 0 390 44" preserveAspectRatio="none"><path d="M0 22H38L44 14 50 31 57 3 63 42 70 20 75 25 80 22H310L315 18 320 27 328 3 334 42 341 12 347 29 353 22H390"/></svg>
+        <b></b>
+      </div>
+      <div class="decision" role="status" aria-atomic="true" hidden>
+        <div><b class="champion"></b> <span class="placing"></span></div>
+        <span class="margin"></span><strong class="win-call"></strong>
+      </div>
+      <button data-do="skip" hidden>結果へ <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3L12 10 2 17ZM14 3H17V17H14Z"/></svg></button>
     </section>
     <section id="screen"></section>
   </main>

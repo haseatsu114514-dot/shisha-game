@@ -1,6 +1,6 @@
 import { drawRider } from "./rider.js";
 import { whirl, jet, burst, speedLines, spinLanding } from "./effects.js";
-import { gradeAt, curveAt, lateralAt, jumpHeight, rng, EDGE, SPEED, isCloseFinish } from "./race.js";
+import { gradeAt, curveAt, lateralAt, jumpHeight, rng, EDGE, SPEED } from "./race.js";
 import { rivalName } from "./art.js";
 
 const ink = "#101934", aqua = "#4efbff", gold = "#ffe323";
@@ -411,11 +411,17 @@ export function createWorld(canvas, art, texture) {
     c.save();
     const size = Math.min(1,h/755) * (1 + lift*.04 - (self ? rush*.036 : 0));
     c.scale(size,size);
-    if (!self) {
+    // 体が端に寄ったときも名前は一語で読める位置に置く。
+    if (!self && p.x >= 0 && p.x <= 390) {
+      const pad = 48*scale*size;
+      const offset = Math.min(390-pad,Math.max(pad,p.x)) - p.x;
+      c.save();
+      c.translate(offset/(scale*size),0);
       const y = r.air ? -125 : r.boostT || r.flow ? -119 : -136;
       c.font = "italic bold 17px Suien"; c.textAlign = "center";
       paint(c,"#211236",-42,y-9,46,y-14,35,y+12,-44,y+15,-38,y+4,-46,y+5);
       c.fillStyle = who === "naru" ? "#f4a9ff" : "#c3b0ff"; c.fillText(rivalName(who),0,y+8);
+      c.restore();
     }
     if (!reduced) {
       const load = lift || !r.t ? 0 : Math.sin(r.z*.18)*Math.min(1,r.speed/35);
@@ -427,10 +433,11 @@ export function createWorld(canvas, art, texture) {
     c.restore();
   }
 
-  function event(e) {
+  function event(e, race) {
     if (!h || reduced) return;
     if (["smash","fall","recover","finish"].includes(e.kind)) {
       const finish = e.kind === "finish";
+      if (finish && race && !race.won) return;
       shake = finish ? 0 : e.kind === "fall" ? 8 : 4;
       for (let i = 0; i < (finish ? 72 : 16); i++) {
         const color = finish ? [aqua,gold,"#fff","#f64320"][i%4] : i%2 ? "#912e0c" : "#ffbe54";
@@ -454,8 +461,7 @@ export function createWorld(canvas, art, texture) {
     reduced = calm;
     const dt = Math.max(0,Math.min(.1,g.t+coast-lastTime));
     lastTime = g.t+coast;
-    const photo = isCloseFinish(g.race);
-    origin = photo ? g.z : g.z + 16 * Math.min(1,coast);
+    origin = g.z + 16 * Math.min(1,coast);
     const d = rival && rival.z - origin;
     if (course !== g.course) {
       course = g.course;
@@ -472,13 +478,6 @@ export function createWorld(canvas, art, texture) {
     front = h*(.693 + airborne*.032);
     skyline = h*(.32 + grade*.054);
     cameraX = .59*g.x;
-    if (photo) {
-      // ゴール後だけ望遠に切り替え、手前にいる後続も画角に入れる。
-      reach = Math.max(reach, Math.abs(d)*6);
-      cameraX = (g.x + rival.x)/2;
-      halfWidth = Math.min(halfWidth, 220 / Math.max(0.1, Math.abs(g.x - rival.x)));
-      front = h*.67;
-    }
     collected = Math.max(0,collected-dt*3.6);
     shock = Math.max(0,shock-dt*2.6);
     if (reduced) shake = ring = shock = 0;
@@ -497,21 +496,16 @@ export function createWorld(canvas, art, texture) {
       const pos = project(rival.z,rival.x);
       const gap = pos.x - player.x;
       // Avoid masking the player's board on parallel lines.
-      if (photo && Math.abs(gap) < 96) {
-        // 同じラインなら左右だけずらし、前後の着差をそのまま見せる。
-        const side = Math.sign(gap) || 1;
-        player.x = 195 - side*48;
-        pos.x = 195 + side*48;
-      } else if (Math.abs(d) < 7 && Math.abs(gap) < 75) {
+      if (Math.abs(d) < 7 && Math.abs(gap) < 75) {
         const close = clamp((7-Math.abs(d))/4) * (1-Math.abs(gap)/75);
         pos.x += gap * close;
         c.globalAlpha = 1 - .58*close;
       }
-      if (!photo && d < -3) c.globalAlpha *= clamp((6+d)/3);
+      if (d < -3) c.globalAlpha *= clamp((6+d)/3);
       rider(rival,g.rival.who,pos);
       c.globalAlpha = 1;
     }
-    let visible = rival && (photo || (d > -6 && d < 170));
+    let visible = rival && d > -6 && d < 170;
     const list = landmarks;
     for (let i = list.length - 1; i >= 0; i--) {
       const f = list[i], depth = f.z-origin;
