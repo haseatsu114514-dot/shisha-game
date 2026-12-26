@@ -106,6 +106,15 @@ bond_after_mashiro_short_a	main	-	-	全体	r・Rm。必須のブラックティ�
 bond_after_mashiro_short_b	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
 bond_after_mashiro_short_c	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
 bond_after_mashiro_short_d	main	-	-	全体	r・Rm。必須のブラックティーはD10夜の味覚回復後。D11昼も固定、D14大会までに締めくくり後5本分の枠なし。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
+bond_after_master_hookah_1	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_2	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_3	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_4	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_5	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_short_a	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_short_b	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_short_c	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
+bond_after_master_hookah_short_d	main	-	-	全体	Wc・Wdで最終自由日まで10回。面識後の定休は通算54・61日。段階5、締めくくり1、優先される称号と茶の連作各2で10回使う。Wgの第5章の電話版は進行だけ共有し別台本。ch4-dubai-daily.js、visit-chains.js、ch5-shops.js
 bond_after_noor_short_a	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
 bond_after_noor_short_b	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
 bond_after_noor_short_c	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
