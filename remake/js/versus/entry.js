@@ -105,13 +105,13 @@ const sizes = root.querySelector(".sv-size");
 const titleNotes = root.querySelector(".sv-title-notes");
 const officialX = titleNotes?.querySelector(".sv-official-x");
 if (officialX) officialX.href = VS_OFFICIAL_X_URL;
-// 通常のスタートは従来どおり選択画面に直行。フリー対戦では攻略の時計を始めない。
+// 通常のスタートは従来どおり選択画面に直行。対戦モードでは攻略の時計を始めない。
 let invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
 const friends = !!invite || new URLSearchParams(location.search).get("friends") === "1";
-const free = el("button.sv-free", { type: "button" }, [
-  el("i", "VS"), el("span", invite ? "招待を開く" : "フリー対戦"),
+const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: "1" } : {} }, [
+  el("i", { "aria-hidden": "true", text: "VS" }), el("span", invite ? "招待を開く" : "対戦モード"),
 ]);
-sizes.append(free);
+title.after(free);
 free.onclick = async () => {
   sound("confirm");
   window.removeEventListener("storage", resumeLabel);
@@ -121,7 +121,8 @@ free.onclick = async () => {
     await game.freeBattle({ show, sound, music, friends, invite, consumeInvite() {
       if (!invite) return;
       invite = null;
-      free.lastElementChild.textContent = "フリー対戦";
+      delete free.dataset.invite;
+      free.lastElementChild.textContent = "対戦モード";
       if (/^#room=/i.test(location.hash)) {
         try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* 埋め込み時は画面だけ戻す */ }
       }
@@ -135,7 +136,7 @@ function returnToTitle() {
   const sheet = root.querySelector(".sv-card");
   if (sheet?.querySelector("canvas")) cardAtTitle = { sheet, progress };
   // 要素と同じページを使い続け、全画面と表示設定、保存不可の端末での手元の記録を保つ。
-  show(...[title, sizes, titleNotes].filter(Boolean));
+  show(...[title, free, sizes, titleNotes].filter(Boolean));
   resumeLabel();
   window.addEventListener("storage", resumeLabel);
   title.focus({ preventScroll: true });

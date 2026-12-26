@@ -167,9 +167,12 @@
 }
 
 /* D 夜のラウンジ。店の奥のランプから手前の一台へ。 */
+#versus:has(.sv-title[data-poster="lounge"]) :is(.sv-title, .sv-free) {
+  --cta-h: max(44px, 7.7cqh);
+  --free: max(10.5cqh, calc(var(--foot) + 50px));
+}
 #versus .sv-title[data-poster="lounge"] {
   --ink: #160b20;
-  --start: max(10.5cqh, calc(var(--foot) + 50px));
   background: var(--ink);
   isolation: isolate;
 }
@@ -263,15 +266,22 @@
 @keyframes lounge-drift { to { opacity: .84; transform: scale(1.15) skewX(-8deg); } }
 
 /* 対戦と仕込みの実画面を、メニューと同じ紫の奥に沈める。 */
+#versus:has(.sv-play) :is(.sv-play, .sv-free) {
+  --cta-h: max(44px, 7.2cqh);
+  --cta-gap: max(8px, 1.15cqh);
+  --free: calc(var(--foot) + max(50px, 6.4cqh));
+  --start: calc(var(--free) + var(--cta-h) + var(--cta-gap));
+}
+#versus:has(.sv-full[hidden]) :is(.sv-play, .sv-free) {
+  --free: calc(var(--sv-notes-reserve) + 12px);
+}
 #versus .sv-play {
-  --start: calc(var(--foot) + max(50px, 6.4cqh));
   --stage: calc(100% - var(--start) - 9cqh);
   --mark-top: max(2.2cqh, env(safe-area-inset-top));
   --mark-width: min(98cqw, 49cqh);
   background: linear-gradient(135deg, #53229c 5%, #914cf4 41%, #7d38c0 59%, #432166 87%);
   isolation: isolate;
 }
-#versus:has(.sv-full[hidden]) .sv-play { --start: calc(var(--sv-notes-reserve) + 12px); }
 .sv-play::before, .sv-play::after { content: none; }
 .sv-play .sv-display { inset: 0; }
 .sv-play .sv-catch { display: none; }
@@ -329,20 +339,22 @@
   filter: drop-shadow(.3cqw 1cqw .7cqw #39064866);
   width: var(--mark-width);
 }
-.sv-play .sv-start {
+.sv-play .sv-start,
+#versus:has(.sv-play) .sv-free {
   left: 10%;
   right: 10%;
-  height: max(42px,7.5cqh);
+  height: var(--cta-h);
   font-size: 5.6cqw;
 }
 #versus .sv-play[data-poster="table"] {
-  --stage: calc(100% - var(--start) - max(42px,7.5cqh) - max(25px,4.8cqh));
+  --stage: calc(100cqh - var(--start) - var(--cta-h) - max(25px,4.8cqh));
+  --mark-width: min(98cqw, 49cqh, calc(var(--stage) * .77));
   --pipe-height: min(152cqw, calc(var(--stage) * .925 - env(safe-area-inset-top)));
   background: linear-gradient(36deg, #39206b, #942a99 65%, #53217f);
 }
 .sv-play[data-poster="table"] .sv-catch {
   display: flex;
-  inset: auto 1% calc(var(--start) + max(42px,7.5cqh) + max(6px,1.25cqh));
+  inset: auto 1% calc(var(--start) + var(--cta-h) + max(6px,1.25cqh));
   padding: 0;
   font-size: max(12px,min(4.15cqw,2.35cqh));
   white-space: nowrap;
@@ -427,7 +439,8 @@
     top: calc(var(--stage) * .548 + env(safe-area-inset-top) * .452 - var(--mark-width) * .265);
   }
   .sv-play[data-poster="table"] .sv-catch { font-size: max(13px,min(4.32cqw,2.95cqh)); letter-spacing: .04em; }
-  .sv-play[data-poster="table"] .sv-start { font-size: min(5.65cqw,4cqh); }
+  .sv-play[data-poster="table"] .sv-start,
+  #versus:has(.sv-play[data-poster="table"]) .sv-free { font-size: min(5.65cqw,4cqh); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -496,6 +509,7 @@
     animation: sv-point 5.4s .43s ease-out infinite both;
   }
   .sv-play[data-poster="table"] .sv-start { animation: sv-counter-start .4s .25s ease-out both; }
+  #versus:has(.sv-play[data-poster="table"]) .sv-free { animation: sv-counter-start .4s .31s ease-out both; }
 }
 /* 六つの窓を一枚ずつ入れ替える。店主は選択画面と同じ絵を使い、仕込みの実画面は
    背後に残したまま重ねる。タイトルを外すとアニメーションも止まる。 */
