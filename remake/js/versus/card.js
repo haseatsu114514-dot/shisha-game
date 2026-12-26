@@ -21,7 +21,8 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const time = formatPlayTime(progress.elapsedMs);
   const { name: earned, reason, ranked, grams, favorites } = titleRecord(progress);
   const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join("→");
-  const canvas = el("canvas", { width: 1080, height: 1080, role: "img",
+  // 初回は画面に載せる前に描く。言語を固定し、絵柄を切り替えても同じ字形・字幅にする。
+  const canvas = el("canvas", { width: 1080, height: 1080, lang: "ja", role: "img",
     "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
   const message = "称号「" + earned + "」";
   // 拡大中も称号と集計はそのまま置き、閉じたら見ていた商品に戻す。
@@ -75,9 +76,10 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     el("header", [el("h1", [el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "" }), "全員撃破！"]),
       badge]),
   ]);
-  function openSheet(trigger, sheet, host = section) {
+  function openSheet(trigger, sheet, host = section, onClose) {
     for (const item of host.children) item.inert = true;
     const back = el("button.sv-back", { type: "button", text: "戻る", onclick: () => {
+      onClose?.();
       sheet.remove();
       for (const item of host.children) item.inert = false;
       trigger.focus({ preventScroll: true });
@@ -112,32 +114,44 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     ]);
     openSheet(restart, confirm);
   } }, [mark("M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"), "最初から遊ぶ"]);
-  const selector = el("div.sv-designs", { role: "group", "aria-label": "フレーバーカードの絵柄" });
-  try {
-    if (!rows.length) throw new Error("No mix");
-    const art = await prepareCard(progress.defeated, rows);
-    let active, flip;
-    function select(index) {
-      clearTimeout(restore);
-      if (active !== undefined && active !== index && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        flip?.cancel();
-        flip = canvas.animate?.([
-          { transform: "translateY(3%) rotate(-2deg)", opacity: .6 },
-          { transform: "translateY(0) rotate(0)", opacity: 1 },
-        ], { duration: 210, easing: "ease-out" });
-      }
-      active = index;
-      section.dataset.design = String(index);
-      printCard(canvas, rows, progress, art, index);
-      [...selector.children].forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
-      status.replaceChildren();
-    }
+  let active, flip, art;
+  function newSelector(afterSelect) {
+    const options = el("div.sv-designs", { role: "group", "aria-label": "フレーバーカードの絵柄" });
     DESIGNS.forEach(({ name, base, accent, band }, i) => {
-      selector.append(el("button", {
+      options.append(el("button", {
         type: "button", style: { "--bg": base, "--fg": accent, "--stripe": band },
-        onclick: () => { sound("cursor"); select(i); },
+        "aria-pressed": String(i === active),
+        onclick: () => {
+          sound("cursor");
+          select(i);
+          afterSelect?.();
+        },
       }, [el("i"), name]));
     });
+    return options;
+  }
+  const selector = newSelector();
+  function select(index) {
+    clearTimeout(restore);
+    if (active !== undefined && active !== index && !section.querySelector(".sv-card-zoom") &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      flip?.cancel();
+      flip = canvas.animate?.([
+        { transform: "translateY(3%) rotate(-2deg)", opacity: .6 },
+        { transform: "translateY(0) rotate(0)", opacity: 1 },
+      ], { duration: 210, easing: "ease-out" });
+    }
+    active = index;
+    section.dataset.design = String(index);
+    printCard(canvas, rows, progress, art, index);
+    for (const group of [selector, ...section.querySelectorAll(".sv-card-zoom .sv-designs")]) {
+      [...group.children].forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+    }
+    status.replaceChildren();
+  }
+  try {
+    if (!rows.length) throw new Error("No mix");
+    art = await prepareCard(progress.defeated, rows, earned);
     select(0);
   } catch {
     // Canvas非対応や旧版に配合がない場合も、記録を読んで次の周回に進める。
@@ -207,29 +221,61 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   }
   save.onclick = () => exportCard(false);
   share.onclick = () => exportCard(true);
-  // 拡大中は印刷済みの絵をそのまま見せ、元の画像と絵柄選択は保つ。
+  // 全体表示では絵柄を比較。拡大中は縮図から見たい位置へ移動できる。
   function enlarge(event) {
     const print = canvas.cloneNode();
     const context = print.getContext("2d");
     if (!context) return;
-    context.drawImage(canvas, 0, 0);
+    const thumb = el("canvas", { width: 144, height: 144, "aria-hidden": "true" });
+    const area = el("i");
+    const overview = el("button.sv-locator", { type: "button", "aria-label": "記念カードの縮図。押した位置へ移動" }, [thumb, area]);
+    function refreshPrint() {
+      context.drawImage(canvas, 0, 0);
+      thumb.getContext("2d")?.drawImage(canvas, 0, 0, thumb.width, thumb.height);
+    }
+    refreshPrint();
     sound("cursor");
     const frame = el("div.sv-print-frame", { role: "group", "aria-label": "記念カード" }, [print]);
     const toggle = el("button.sv-go", { type: "button", onclick() {
       sound("cursor");
       zoom(!frame.hasAttribute("data-detail"));
     } });
-    function zoom(detail, x = .5, y = .5) {
+    const options = newSelector(refreshPrint);
+    function track() {
+      if (overview.hidden) return;
+      const { scrollLeft, scrollTop, scrollWidth, scrollHeight, clientWidth, clientHeight } = frame;
+      area.style.inset = [scrollTop / scrollHeight, 1 - (scrollLeft + clientWidth) / scrollWidth,
+        1 - (scrollTop + clientHeight) / scrollHeight, scrollLeft / scrollWidth]
+        .map(n => Math.max(0, n * 100) + "%").join(" ");
+    }
+    frame.onscroll = track;
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(track) : null;
+    // 拡大ボタンからはタイムと撃破印が並ぶ位置を開く。絵を押した時はその場所を中心にする。
+    function zoom(detail, x = .67, y = .49) {
+      overview.hidden = !detail;
+      options.hidden = detail;
       frame.toggleAttribute("data-detail", detail);
       frame.tabIndex = detail ? 0 : -1;
-      toggle.replaceChildren(...(detail ? ["全体を表示"] : [loupe(), "拡大"]));
+      toggle.replaceChildren(...(detail ? [mark("M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"), "全体"] : [loupe(), "拡大"]));
       if (!detail) return;
       frame.scrollLeft = frame.scrollWidth * x - frame.clientWidth / 2;
       frame.scrollTop = frame.scrollHeight * y - frame.clientHeight / 2;
+      track();
     }
+    const focusPoint = event => {
+      const box = event.currentTarget.getBoundingClientRect();
+      if (event.detail) zoom(true, (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
+      else zoom(true);
+      frame.focus({ preventScroll: true });
+    };
+    overview.onclick = focusPoint;
+    print.onclick = event => {
+      if (!frame.hasAttribute("data-detail")) focusPoint(event);
+    };
     openSheet(event.currentTarget, el("div.sv-card-zoom", {
       role: "dialog", "aria-label": "記念カードの拡大", "aria-modal": "true",
-    }, [frame, toggle]));
+    }, [frame, toggle, overview, options]), section, () => observer?.disconnect());
+    observer?.observe(frame);
     // 小窓はまず全体を見せる。十分な幅で表示していた時は触れた場所を拡大。
     const rect = canvas.getBoundingClientRect();
     const detail = rect.width > print.clientWidth * .85;

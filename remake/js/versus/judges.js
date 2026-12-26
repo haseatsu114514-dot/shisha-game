@@ -44,9 +44,27 @@ function judgeTable(judges) {
   ]);
 }
 
+// 「閉じる」の真下に「勝負」や作業台のボタンがある。閉じた位置の連打だけを短く受け止める。
+function guardRepeatTap(event) {
+  if (!event.detail) return; // キーボードで閉じた時
+  const guard = new AbortController();
+  const stop = next => {
+    if (next.type === "click" && !next.detail) return;
+    // 重い画面でイベントの処理が遅れても、押した時刻で判定する。
+    if (next.timeStamp - event.timeStamp > 240) return;
+    if (Math.hypot(next.clientX - event.clientX, next.clientY - event.clientY) > 18) return;
+    if (next.target.closest?.("dialog[open]")) return;
+    next.preventDefault();
+    next.stopPropagation();
+  };
+  // 作業中は押した瞬間に動く操作もある。
+  for (const type of ["pointerdown", "click"]) window.addEventListener(type, stop, { capture: true, signal: guard.signal });
+  setTimeout(() => guard.abort(), 1000);
+}
+
 /** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
 export function openJudgeSheet(rival, { working = false } = {}) {
-  const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる", onclick: () => dialog.close() });
+  const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
   const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.name + "戦の審査員データ" }, [el("div", [
     el("header", [
       el("h2", "審査員データ"),
@@ -56,7 +74,11 @@ export function openJudgeSheet(rival, { working = false } = {}) {
     el("footer", [close]),
   ])]);
   // 札の外を押しても閉じる。中を押した分は通さない。
-  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog && !close.contains(event.target)) return;
+    guardRepeatTap(event);
+    dialog.close();
+  });
   dialog.addEventListener("keydown", event => {
     event.stopPropagation(); // 作業台や選択画面のキー操作へ渡さない
     if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();

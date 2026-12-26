@@ -122,13 +122,18 @@
 }
 .vs-story .vt-sheet .vt-ic { display: block; width: 1.2em; height: 1.2em; }
 .vs-story .vt-sheet header > i { color: var(--vt-gold); }
-.vs-story .vt-sheet[data-earlier] header span::after {
-  content: "↑ 上に続く";
-  margin-left: .6em;
-  font: 700 12px/1 var(--font);
+.vs-story .vs-log-range:not(:empty) {
+  display: block;
+  font: 700 12px/1.2 var(--font);
   letter-spacing: 0;
   color: var(--vt-gold);
   white-space: nowrap;
+}
+/* 「↑ 10–13 / 13 ↓」の両端は見出し左右の余白に出し、移動と閉じるの位置を固定する。 */
+.vs-story .vt-sheet:has(.vs-log-line:nth-child(10)) .vs-log-range {
+  margin-inline: -.6em;
+  text-align: center;
+  word-spacing: -.1em;
 }
 .vs-story .vt-sheet header button {
   display: flex;
@@ -143,6 +148,14 @@
   color: var(--vt-plum);
   clip-path: var(--vt-cut);
 }
+.vs-story .vt-sheet header .vs-log-jump[hidden] { display: none; }
+.vs-story .vt-sheet header .vs-log-jump {
+  padding-inline: .7em;
+  letter-spacing: 0;
+  background: var(--vt-gold);
+  white-space: nowrap;
+}
+.vs-story .vt-sheet header button:first-of-type { order: 1; }
 .vs-story .vt-sheet button:active { transform: scale(.97); }
 .vs-story .vt-sheet button:focus-visible { outline: 2px solid var(--vt-violet); outline-offset: -5px; }
 .vs-story .vt-rows {

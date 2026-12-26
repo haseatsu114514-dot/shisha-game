@@ -202,7 +202,10 @@ export const waterView = {
       }
       syncScale(live);
       const amount = `水量 ${Math.floor(live.level * 100)}%`;
-      if (reading.textContent !== amount) reading.textContent = amount;
+      if (reading.textContent !== amount) {
+        reading.textContent = amount;
+        ctrl.toggleAttribute("data-empty", live.level < .01);
+      }
       const loss = live.flow === "pour" && live.level >= 1 ? `あふれています　${live.spilled}%`
         : live.spilled ? `こぼした量 ${live.spilled}%` : "";
       const lossText = loss && spillCutPct ? `${loss}\n台の効果で減点−${spillCutPct}%` : loss;
