@@ -5,6 +5,7 @@ import { timeOfDay } from "../core/state.js";
 import { imageReady } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { portraitOnly } from "../core/portrait-mode.js";
+import { generatedFlavorArt } from "../daily/shop-product-art.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { coalSpriteFiles } from "./heat_view.js";
 import { bowlArtFiles, mountedBowlArtFile } from "./art.js";
@@ -116,5 +117,13 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
 }
 export function warmCraftAssets(mode, { timeout = 15000, ...options } = {}) {
   // 開き直す工程の素材を、作業台専用の容量上限内で再利用する。
-  return Promise.all(craftAssetUrls(mode, options).map(url => imageReady(url, timeout, { keep: true, pin: true })));
+  const ready = Promise.all(craftAssetUrls(mode, options).map(url => imageReady(url, timeout, { keep: true, pin: true })));
+  // VSは水入れ中に次の棚の箱も読む。箱の通信が遅くても配合の開始を待たせない。
+  if (options.step === "mix" && options.cs?.practiceKind === "versus" && portraitOnly()) {
+    for (const id of options.cs.orderFlavorIds || []) {
+      const url = generatedFlavorArt(id)?.url;
+      if (url) void imageReady(url, null, { keep: true });
+    }
+  }
+  return ready;
 }

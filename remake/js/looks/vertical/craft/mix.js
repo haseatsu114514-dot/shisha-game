@@ -183,6 +183,8 @@ export const mixView = {
     const prev = arrow(-1, "前の葉"), next = arrow(1, "次の葉");
     const shelfRow = el("div.vtc-mix-shelf", [prev, shelf, next]);
     function edges() {
+      // VSは全件を段組みで表示する。横送りのために棚を測り直さない。
+      if (summary) return;
       setFlag(prev, "disabled", shelf.scrollLeft < 1);
       setFlag(next, "disabled", shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 1);
     }
@@ -227,7 +229,7 @@ export const mixView = {
         selected.replaceChildren(item.info, item.minus, item.amount, item.plus);
       }
       summary?.select(item, true);
-      if (!item.tile.hidden) item.tile.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (!summary && !item.tile.hidden) item.tile.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
     function filter(genre, focus = chosen) {
       selection.genre = genre;
@@ -239,7 +241,7 @@ export const mixView = {
       shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible.length, 3)));
       shelf.toggleAttribute("data-overflow", visible.length > 3);
       prev.hidden = next.hidden = visible.length <= 3;
-      shelf.scrollLeft = 0;
+      if (!summary) shelf.scrollLeft = 0;
       // 6種を使い切って棚が全部グレーでも、内訳にある葉の「−」は操作できるようにする。
       const choices = summary ? visible.filter(item => !item.tile.disabled) : visible;
       if (choices.length) select(choices.includes(focus) ? focus : choices[0]);
