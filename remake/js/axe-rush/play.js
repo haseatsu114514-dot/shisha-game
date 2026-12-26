@@ -35,6 +35,7 @@ export const tiles = (shots, count, active = false) =>
   }).join("");
 
 function feedback(shot, bonus) {
+  if (shot.dropReason === "short") return "届かず 0点　もっと長く上へ" + (bonus ? "　宣言＋1" : "");
   if (!shot.stuck) return "板の外 ・ 0点" + (bonus ? "　宣言＋1" : "");
   if (shot.outcome === "killshot-miss") return "宣言した青を外したため 0点";
   if (shot.closedAdjust) return "閉じた円に命中 ・ " + shot.score + "点";
@@ -57,10 +58,11 @@ function rallyLine(match, gap, blueChance) {
 }
 
 export class Play {
-  constructor(root, options, { sound, lines, finish }) {
+  constructor(root, options, { sound, lines, finish, vibrate }) {
     this.session = new Session(options);
     this.root = root;
     this.sound = sound;
+    this.vibrate = vibrate;
     this.finish = finish;
     this.lines = lines;
     this.autoAdvance = options.autoAdvance !== false;
@@ -119,15 +121,24 @@ export class Play {
         // ○は指と同じだけ上がる。
         this.action.querySelector(".puck")?.style.setProperty("--rise", progress);
         const armed = this.pull.pulling && progress >= this.minSwipe;
-        const message = !this.pull.pulling ? "照準固定" : armed ? "離して投げる" : "そのまま上へ";
+        const power = this.session.tutorial && armed ? 1 : this.pull.power;
+        const ready = armed && power === 1;
+        const message = !this.pull.pulling ? "照準固定" : !armed ? "そのまま上へ" : ready ? "離して投げる" : "もっと上へ";
+        this.swipeCue.style.setProperty("--power", power * 100 + "%");
         if (message !== this.swipeCue.textContent) {
           this.swipeCue.textContent = message;
-          this.action.dataset.armed = armed;
+          this.action.dataset.armed = ready;
+          this.swipeCue.dataset.state = ready ? "ready" : armed ? "weak" : "";
         }
       },
-      onRelease: (_, progress) => {
+      onRelease: (_, progress, { power = 1, touch = false } = {}) => {
         // 離した高さから、○が上へ弾かれて消える。
         this.$(".gesture").style.setProperty("--rise", progress);
+        if (!this.session.tutorial && power < 1) {
+          this.input.reach = power ** 2;
+          this.pending = this.session.preview(this.input);
+        }
+        this.touchThrow = touch && !this.board.reduced;
         this.launch();
       },
       onCancel: (reason) => {
@@ -300,20 +311,28 @@ export class Play {
     this.root.focus({ preventScroll: true });
     this.releaseAt = this.actor === "player" && !this.board.reduced ? SWING_MS : 0;
     this.throwSoundPlayed = false;
+    this.released = false;
     this.setPhase("flight");
     this.throwFrame();
   }
   throwFrame() {
     const airTime = this.elapsed - this.releaseAt;
+    const short = this.pending.dropReason === "short";
     // The wind sound swells for about 110 ms. Start it with the downward
     // stroke so it peaks as the handle leaves the fingers.
     if (!this.throwSoundPlayed && airTime >= -DRIVE_MS) {
       this.throwSoundPlayed = true;
-      this.sound.play(this.releaseAt ? "swing" : "throw");
+      this.sound.play(short ? "weak" : this.releaseAt ? "swing" : "throw");
     }
     if (airTime < 0) return this.board.swing(this.elapsed);
+    if (!this.released) {
+      this.released = true;
+      if (this.actor === "player" && this.touchThrow) this.vibrate?.(short ? 11 : 25);
+    }
     const flight = this.board.reduced ? 160
       : this.actor === "opponent" ? (this.called ? 820 : 570)
+      : short ? 410 + 85 * this.pending.reach
+      : this.pending.outcome === "killshot" ? 560
       : this.called ? 435 : FLIGHT_MS;
     if (airTime >= flight) this.land();
     else this.board.flight(this.pending, airTime / flight, airTime);
@@ -324,7 +343,8 @@ export class Play {
     this.clearedNow = this.session.challenges.filter(g => g.state === "done" && open.some(prev => prev.id === g.id));
     const shot = this.pending,
       burst = this.$(".burst");
-    this.sound.play(hitKind(shot));
+    this.sound.play(shot.dropReason === "short" ? "floor" : hitKind(shot));
+    if (this.actor === "player" && this.touchThrow) this.vibrate?.(shot.stuck ? [44, 24, 16] : 15);
     const heat = this.actor === "player" && !this.sudden ? heatOf(this.session.shots) : 0;
     if (heat >= 2) this.sound.play("combo", heat);
     celebrate(burst, shot, heat, this.board.reduced);
@@ -395,6 +415,7 @@ export class Play {
       opponentThrows: s.match?.opponent.length || 0,
       called: this.called || "",
       stuck: result ? this.pending.stuck : "",
+      dropReason: result ? this.pending.dropReason || "" : "",
       outcome: result ? this.pending.outcome : "",
       suddenDeath: this.sudden,
     });

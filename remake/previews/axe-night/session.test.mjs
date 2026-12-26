@@ -44,6 +44,28 @@ test("one free lesson and a three-throw practice have separate caps and summarie
   assert.equal(game.result().total, 22);
 });
 
+test("a short throw counts once, preserves the locked aim and earns a drop bonus", () => {
+  const game = new Session();
+  const input = { ...blue("upper-left"), reach: .6 };
+  const preview = game.preview(input);
+  assert.equal(game.shots.length, 0);
+  assert.deepEqual(game.commit(input), preview);
+  assert.equal(preview.stuck, false);
+  assert.equal(preview.dropReason, "short");
+  assert.equal(preview.distance, null);
+  assert.equal(preview.outcome, "killshot-miss");
+  assert.equal(killState(game.shots, 3).remaining, 2);
+  assert.equal(game.commit(blue("upper-left")).score, 8);
+  assert.equal(game.commit({ ...center, reach: 0 }).outcome, "miss");
+  const result = game.result();
+  assert.equal(result.completed, true);
+  assert.equal(result.total, 8);
+  assert.equal(result.stats.drops, 2);
+  assert.deepEqual(result.throws[0].aim, { x: input.x, y: input.y });
+  assert.equal(result.throws[0].reach, .6);
+  assert.equal(killState(result.throws, 3).bonus, 1);
+});
+
 test("two calls plus a drop bonus, with the opposite row restriction", () => {
   const game = new Session({ mode: "league" });
   assert.equal(game.commit({ ...blue("upper-left"), called: null }).score, 1);
