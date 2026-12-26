@@ -993,7 +993,7 @@ function peopleTab(choose, seen) {
           : heartRow(Array.from({ length: 5 }, (_, i) => i < lv ? 100 : 0), { className: "heart-row", bond: lover, label: lover ? "恋人（♥5）" : `好感度 ♥${lv}` }),
         el(`span.dm-chip.rel-${relation.kind}`, { text: relation.label }),
       ]),
-      state.contacts?.includes(id) ? el("span.dm-chip.lime", { text: "LIME" }) : el("span.dm-chip.blank", { "aria-hidden": "true" }),
+      state.contacts?.includes(id) ? el("span.dm-chip.lime", { text: "LIME交換済" }) : el("span.dm-chip.blank", { "aria-hidden": "true" }),
     ]);
     return el("div.dm-person-item", { role: "listitem" }, [row, detail]);
   });
@@ -1013,7 +1013,7 @@ function peopleTab(choose, seen) {
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
       state.chapter === 5 ? el("p", { text: "第5章で迎える節目でも、恋愛か友情かを選べる。前の章から持ち越した告白は、帰郷後の夜に。LIMEの「こちらから誘う」で、今日会える友達や恋人を確かめよう。" }) : null,
-      el("p", { text: "♥は親しさ。進み方は相手によって違う。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は、どちらの道でも♥5で受け取れる。" }),
+      el("p", { text: "♥は親しさ。まずは街で相手を訪ねて、話を重ねよう。進み方は相手によって違う。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は、どちらの道でも♥5で受け取れる。" }),
       el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。交際後はデートやLIMEで絆がLv5まで深まる。" }),
     ]),
   ];
@@ -1130,7 +1130,7 @@ function recipeBook(seen, openRecipe, card) {
     card("オリジナルレシピ", [own.length ? el("div.dm-recipe-list", own.map(row))
       : el("p.dm-empty", { text: "家で組んだ一台に名前をつけると、ここに載る。" })], "menu-own-recipes"),
     card("サンプルレシピ", [
-      el("p.dm-note", { text: "葉を手に入れると、その葉の5つが載る。使わなくても、評価は変わらない。" }),
+      el("p.dm-note", { text: "葉を手に入れると、その葉の5つが載る。数字は葉を混ぜる割合の目安。使わなくても、評価は変わらない。" }),
       ...groups.map(({ leaf, recipes }) => menuDetails("details.dm-leaf-samples",
         el("summary.dm-btn", { text: recipeLeafName(leaf), dataset: { test: `sample-leaf-${leaf}` } }),
         seen, `samples-${leaf}`, () => [el("div.dm-recipe-list", recipes.map(row))])),
