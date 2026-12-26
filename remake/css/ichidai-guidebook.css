@@ -63,6 +63,7 @@
 #blend .gb-scores tbody tr:first-child td:nth-last-child(2) { color: var(--gold); font-weight: 700; background: #edb55636; }
 #blend .gb-result { margin-top: .6em; color: var(--gold); font-weight: 700; font-size: 1.07em; }
 #blend .gb-hand { grid-template-columns: 1fr 1fr; }
+#blend .gb > .gb-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #blend .gb-hand button { padding: .55em .2em; line-height: 1.55; }
 #blend .gb-hand .gb-card { margin: 0; flex: none; width: min(16cqw, 10cqh); }
 #blend .gb-meter {

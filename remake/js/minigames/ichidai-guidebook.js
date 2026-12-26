@@ -1,4 +1,4 @@
-// 練習の卓は対戦と切り離し、適温と得点は対戦と同じ判定を使う。
+// 熱の練習は一手だけ。対戦の札と適温を使い、基本・系統・仕上げの点を見せる。
 import { CARDS, createMatch, preview } from "./ichidai-blend.js";
 import { card, icon, suitMark, label, range, shift } from "./ichidai-artwork.js";
 
@@ -29,7 +29,13 @@ function win(host, open) {
       </div>
       <div class="gb-result" role="status"></div>
     </div>
-    <p>シーシャは<b>1人1台</b>。自分の台の熱を調整して、注文の系統と仕上げに合う札で点を稼ごう。</p>
+    <p>シーシャは<b>1人1台</b>。注文に合わせて自分の熱を調整し、2枚目で常連の好みを狙おう。</p>
+    <details><summary>試合前の仕込み</summary>
+      <p>タイトルの「配合と専属を選ぶ」で常連5人の好みを確認。棚の3種から外す葉をタップし、残る2種を半分ずつ配合する。相手と同じ配合も選べる。</p>
+      <p>「外すと」の点は残った2種で常連5人から取れる味の最高点の合計。実際は手札と熱で変わる。片方だけ適温なら香りは3対1、ほかは半々。</p>
+      <p>その葉を得意とする<b>専属サポート</b>を1人選ぼう。仕込み画面で顔をタップすると、得意技の条件と点数を確認できる。</p>
+      <p>配合と専属は5組を通して固定。対戦中に別の葉の札を出しても配合は変わらない。注文をタップすると、両者の仕込みと次の注文を確認できる。</p>
+    </details>
     ${button("practice", "自分の台で熱の調整を試す" + icon("next"))}`;
   function score(n) {
     select(host, n);
@@ -60,11 +66,15 @@ function heat(host) {
     </div>
     <div class="gb-report" role="status"></div>
     ${button("try", "この札を出す")}
-    <p><b>出す前</b>　札を選び、左上の適温に合わせる。毎手、今の熱から±1まで。出す前ならやり直せる。</p>
+    <p>ここでは1手だけ練習。基本・系統・仕上げの点を確かめよう。</p>
+    <p><b>出す前</b>　札の左上が適温。今の熱を保つか、±1まで動かせる。出す前ならやり直せる。</p>
+    <p>金の下線は注文の熱、◆は追熱できる熱。札で熱が変わるときは、仕上げの熱を破線で囲む。</p>
+    <p><b>案内の読み方</b>　熱3で「みんと」なら、出す前に3に合わせよう。札で1下がって仕上げは2。2枚目はこの熱で吸い感と追熱が決まる。</p>
     <p><b>出した後</b>　札の下の数だけ自分の熱が変わる。熱は1〜7。相手が札を出しても変わらず、次の注文にも引き継ぐ。</p>
     <details><summary>手札の補充と出せないときのルール</summary>
       <p>手札4枚から選び「この札を出す」をタップ。自分の空席にドラッグしても出せる。1枚出すたびに1枚引く。</p>
-      <p>±1で手札のどれも出せないときだけ、最も近い適温まで調整できる。</p>
+      <p>専属が<b>スミさん</b>なら、各組で自分の1枚目は±2まで調整できる。</p>
+      <p>調整しても4枚とも出せないときだけ、最も近い適温まで動かせる。上も下も同じ距離なら、どちらでもよい。</p>
     </details>`;
   const play = find(host, "try");
   function update() {
@@ -77,10 +87,11 @@ function heat(host) {
       `<span class="${n >= c.lo && n <= c.hi ? "safe" : ""} ${n === current ? "now" : ""}">${n}</span>`).join("");
     let result = `<b>熱${before} は適温の外</b>「冷ます」で熱3に合わせよう。`;
     if (report) {
-      const { after, points, base, suit, finish } = report;
+      const { after, base, suit } = report;
+      const finish = report.finish ? 2 : 0, points = base + suit + finish;
       result = played
         ? `<b>${points}点！　次の自分の番は熱${after}から</b>基本${base} ＋ 系統${suit} ＋ 仕上げ${finish}`
-        : `<b>出す前 ${before} → 仕上げ ${after}</b>${finish ? "注文の範囲に入るので ＋1点" : "仕上げを2〜3にすると ＋1点"}`;
+        : `<b>出す前 ${before} → 仕上げ ${after}</b>${finish ? "注文の範囲に入るので ＋2点" : "仕上げを2〜3にすると ＋2点"}`;
     }
     host.querySelector(".gb-report").innerHTML = result;
     play.disabled = !report;
@@ -92,13 +103,47 @@ function heat(host) {
   update();
 }
 
+function echo(host) {
+  const ids = ["hajime", "tsumugi", "minto"];
+  host.innerHTML = `<h3>相手の1枚目の熱を追おう</h3>
+    <p>相手が先攻。1枚目の後は<b>熱4</b>、2枚目の後は熱3。追熱の目標は最初の<b>熱4</b>のまま。</p>
+    <div class="gb-demo">
+      <strong>自分の2枚目。熱3のままどの札を出す？</strong>
+      <div class="gb-row gb-lineup">${ids.map(id => button(id, sample(id)+CARDS[id].name)).join("")}</div>
+      <div class="gb-report" role="status">札を選ぶと仕上げの熱がわかります</div>
+    </div>
+    <p>卓の<b>◆</b>は追熱できる仕上げの熱。出す前のつまみに札の熱変化を足して考えよう。</p>
+    <p>相手の1枚目が技なら追熱は封じられます。専属のサメちゃんなら突破できます。</p>`;
+  for (const id of ids) find(host,id).onclick = () => {
+    select(host,id);
+    const c = CARDS[id], after = 3+c.delta;
+    const advice = after === 4 ? "初手の熱4と一致！　追熱＋2点"
+      : after === 3 ? "相手の今の熱と同じ。初手の熱4を狙おう" : "冷えすぎ。熱を1上げる札を選ぼう";
+    host.querySelector(".gb-report").innerHTML = `<b>熱3 → ${c.name} → 仕上げ${after}</b>${advice}`;
+  };
+}
+
 function points(host) {
   const blends = Object.values(CARDS).filter(c => c.partner);
   const options = ["mint", "vanilla", "ice_hose"];
   host.innerHTML = `<h3>札を出すたびに合計点が増える</h3>
     <p><b>基本点</b>　キャスト・ブレンドは1点、技は2点。</p>
     <p><b>系統 ＋1点</b>　札の右上と注文のマークが同じ。</p>
-    <p><b>仕上げ ＋1点</b>　札を出した直後の自分の台の熱が、注文の範囲に入る。</p>
+    <p><b>仕上げ ＋2点</b>　札を出した直後の自分の台の熱が、注文の範囲に入る。</p>
+    <p><b>口火 ＋1点</b>　その組で先攻なら、1枚目に自分が配合した葉の札を出す。</p>
+    <p><b>専属</b>　各組で初めて条件を満たすと加点。本人の札を引く必要はない。効果は仕込み画面で確認しよう。</p>
+    <h3>自分の2枚目で狙う点</h3>
+    <p><b>追熱 ＋2点</b>　相手の1枚目の直後と同じ熱に仕上げよう。狙える熱には◆がつく。</p>
+    <p>1枚目に<b>技</b>を出すと相手の追熱を封じる。専属がサメちゃんなら封じを突破できる。自分の2枚目は技でも追熱できる。</p>
+    <p><b>吸い感 ＋2点</b>　常連の好みと一致。熱1〜3は軽い、4は普通、5〜7は重い。</p>
+    <p><b>味 0〜2点</b>　2枚目を出した後の熱で、配合した葉の香りが変わる。片方だけ適温ならその香りが強くなり、それ以外は半々。</p>
+    <details><summary>温度で味点が変わる例と計算</summary>
+      <p>爽やかな味が大好きな「歯医者帰り」に、ミントとピーチを出すとどうなる？</p>
+      <p><b>熱2で味＋2点</b>　両方が適温。ミントの香りは半分。</p>
+      <p><b>熱4で味＋1点</b>　ピーチだけが適温。ミントの香りは4分の1に弱まる。</p>
+      <p>味の好みは◎が2、○が1、無印が0、×が−2。味が2つある葉はまずその平均を取る。</p>
+      <p>2種の葉の値を香りの割合で平均する。片方だけ適温なら適温の葉が4分の3、もう片方が4分の1。平均が1以上で＋2点、0を超えて1未満なら＋1点、0以下は0点。端数は丸めない。</p>
+    </details>
     <div class="gb-demo">
       <strong>みんとと組む札を選ぼう</strong>
       <div class="gb-row gb-lineup">${options.map(key =>
@@ -111,7 +156,7 @@ function points(host) {
   function compare(key) {
     select(host, key);
     const c = CARDS[key];
-    const bonus = c.partner === "minto" ? "相性ペア ＋2点" : c.kind === "blend" ? "組み合わせ ＋1点" : "技は組み合わせ加点なし";
+    const bonus = c.partner === "minto" ? "相性ペア ＋2点" : c.kind === "blend" ? "ペア ＋1点" : "技はペアの加点なし";
     host.querySelector(".gb-report").innerHTML = `みんと × ${c.name}<b>${bonus}</b>`;
   }
   for (const key of options) {
@@ -123,10 +168,10 @@ function points(host) {
 }
 
 export function guidebook(host) {
-  const pages = { win, heat, points };
+  const pages = { win, heat, echo, points };
   host.innerHTML = `<div class="gb">
     <div class="gb-row" role="group" aria-label="遊び方の項目">
-      ${button("win", "勝ち方")}${button("heat", "熱の練習")}${button("points", "得点")}
+      ${button("win", "勝ち方")}${button("heat", "熱の練習")}${button("echo", "追熱")}${button("points", "得点")}
     </div><div class="gb-page"></div></div>`;
   function open(key) {
     select(host, key);
