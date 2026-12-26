@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { shopClimate } from "../js/daily/story-date.js";
 import fs from "node:fs/promises";
 import vm from "node:vm";
 import { VISITORS } from "../js/daily/tonari-floor-data.js";
@@ -53,7 +54,7 @@ const sliced = (context, importModuleDynamically) => new vm.SourceTextModule(tex
 async function floorBoundary(mode) {
   const account = { day: 4, chapter: 1, slot: 0, weatherSeed: 18, flags: { _shift_mix_citrus: 1 }, money: 30000, inventory: { mint: 3 },
     met: { tsumugi: true }, affinity: { tsumugi: 9, adam: 30 } };
-  const context = vm.createContext({ state: account, TONARI_BG: "tonari", growthFloorPerks, readGalleryProgress, drawNamedGuest, isRainy: () => false,
+  const context = vm.createContext({ state: account, TONARI_BG: "tonari", growthFloorPerks, readGalleryProgress, drawNamedGuest, shopClimate, isRainy: () => false,
     bgUrl: (_, time) => `bg-${time}`, toast: () => {}, affinityLevel: (id) => ((account.affinity[id] || 0) >= 9 ? 1 : 0) });
   const calls = [];
   const view = new vm.SyntheticModule(["runTonariFloor", "FLOOR_VISITORS"], function () {
@@ -80,6 +81,9 @@ async function floorBoundary(mode) {
     // 遊び方を選んだ: チュートリアル → 同じ一日（同じ種）をもう一度
     assert.deepEqual(calls.map((c) => !!c.tutorial), [false, true, false]);
     assert.equal(calls[2].seed, calls[0].seed);
+    assert.deepEqual(calls[2].climate, shopClimate(account));
+    assert.deepEqual(calls[2].climate, calls[0].climate);
+    assert.equal(calls[1].climate, undefined, "チュートリアルは季節の対象外");
     assert.equal(calls[2].getAllowances(), 1200);
     assert.equal(account.flags._tonari_floor_tutorial, true);
     assert.equal(result.sales, 16800);
@@ -157,7 +161,7 @@ for (const mode of ["done", "load", "abandon", "again"]) await floorBoundary(mod
 {
   const account = { day: 4, chapter: 1, slot: 0, weatherSeed: 18, flags: {}, money: 30000 };
   const toasts = [];
-  const context = vm.createContext({ state: account, TONARI_BG: "tonari", growthFloorPerks, readGalleryProgress, drawNamedGuest, isRainy: () => false, bgUrl: () => "bg",
+  const context = vm.createContext({ state: account, TONARI_BG: "tonari", growthFloorPerks, readGalleryProgress, drawNamedGuest, shopClimate, isRainy: () => false, bgUrl: () => "bg",
     toast: (text) => toasts.push(text), affinityLevel: () => 0 });
   const module = sliced(context, async () => { throw Error("offline"); });
   await module.link(() => { throw Error("unexpected import"); });

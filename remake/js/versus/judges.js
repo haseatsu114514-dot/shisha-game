@@ -121,6 +121,9 @@ export function openJudgeSheet(rival, { working = false } = {}) {
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
     judgeTable(rival.judges),
+    el("div.sv-taste-key", [
+      ["favorite", "大好き"], ["liked", "好き"], ["even", "ふつう"], ["low", "苦手"], ["hot", "大人気"],
+    ].map(([status, label]) => el("span", [tasteIcon(status, label), label]))),
     el("footer", [close]),
   ])]);
   // 札の外を押しても閉じる。中を押した分は通さない。

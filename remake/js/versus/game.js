@@ -26,6 +26,12 @@ export { bgm };
 export { prepareIntro } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
+export async function freeBattle(options) {
+  unlockAudio({ warm: false });
+  const { playFree } = await import("./duel.js");
+  return playFree(options);
+}
+
 export async function init(earlyAudio = null) {
   initVersusBgm(earlyAudio);
   const [leaves, gear, blends, cast, manifest, broadcast] = await Promise.all(
@@ -130,5 +136,5 @@ export async function announce(rival, match, first, still) {
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
   bgm(final && match.won ? "clear" : "result");
-  await outro(rival, { won: match.won, first, still });
+  await outro(rival, { ...match, first, still });
 }

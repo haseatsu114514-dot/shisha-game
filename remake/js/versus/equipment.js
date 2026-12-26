@@ -1,5 +1,5 @@
 // 本編の相性がよいハガル＋熱管理器を一式で選ぶ。配合の量と炭の数は全員共通。
-import { DB, bgUrl } from "../core/data.js";
+import { DB, bgUrl, faceIconUrl } from "../core/data.js";
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { makingArtwork } from "../core/making-art.js";
@@ -33,15 +33,15 @@ function kitArt(equip) {
 
 let last = 0;
 /** judges は、この一戦の審査員データ（judge-data.js）。 */
-export function chooseEquipment(rival, first, sound, judges) {
+export function chooseEquipment(rival, first, sound, judges, player = null) {
   const root = document.getElementById("versus");
   let index = first ? 0 : last;
   const samples = kits.map(kit => el("div.sv-kit-show", [
     el("div.sv-kit-preview", [kitArt(kit)]),
     el("div.sv-kit-details", [
       el("b", kit.name),
-      el("span", [el("small", "熱管理器"), DB.equipById[kit.hms].name]),
-      el("span", [el("small", "ハガル"), DB.equipById[kit.bowl].name]),
+      el("span", [el("small", "炭を置く熱管理器"), DB.equipById[kit.hms].name]),
+      el("span", [el("small", "葉を詰めるハガル"), DB.equipById[kit.bowl].name]),
     ]),
   ]));
   const items = kits.map((kit, i) => el("button.sv-kit", {
@@ -66,7 +66,7 @@ export function chooseEquipment(rival, first, sound, judges) {
     const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
       sound("confirm");
       const { bowl, hms } = kits[index];
-      last = index;
+      if (!player) last = index;
       root.hidden = true;
       screen.remove();
       resolve({ bowl, hms });
@@ -86,7 +86,7 @@ export function chooseEquipment(rival, first, sound, judges) {
       el("div.sv-kit-stage", samples),
       el("div.sv-kits", { role: "group", "aria-label": "ハガルと熱管理器" }, items),
       el("div.sv-gear-tip", [
-        el("img", { src: imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: "はじめ" }), line,
+        el("img", { src: player ? faceIconUrl(player.character) : imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: player?.name ?? "はじめ" }), line,
       ]),
       go,
     ]);

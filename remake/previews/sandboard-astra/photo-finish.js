@@ -62,7 +62,8 @@ function trackSurface(c, texture, h, line, scale) {
   c.transform(1,-.015,-.57,1,0,0);
   c.fillRect(-269,32,534,22);
   c.restore();
-  finishGate(c,207,26);
+  // 拡大中も目元の帯の下に看板を収める。
+  finishGate(c,(line-h*.24)/scale,26);
   c.restore();
 }
 
@@ -255,36 +256,42 @@ export function createPhotoFinish(canvas, panel, art, texture, sound) {
       }
     }
     skip.hidden = elapsed < skipAt();
-    const time = finishTime - span*clamp(1-t/shot);
+    const progress = clamp(t/shot);
+    const time = finishTime - span*(1-progress);
     if (!timer.hidden) {
       const reading = clock(time,true);
       if (digits.textContent !== reading) digits.textContent = reading;
     }
-    // 門の真上にカメラを固定。再生開始時の最後尾の板が時計にかからない範囲で、
-    // 二人の移動と着差に同じ縮尺を使い、先着の瞬間に同時に静止する。
-    const scale = Math.min(.686,h/1120);
-    const line = h*.443;
-    const pixelsPerMeter = (h*.78-line-184*scale)/range;
+    // 最初から二人を大きく映し、板先が線に届く直前には画角を固定する。
+    const base = Math.min(.686,h/1190);
+    const opening = 1.5;
+    const push = clamp(t/(shot-.1));
+    const zoom = opening + (1.9-opening)*push*push*(3-2*push);
+    const scale = base*zoom;
+    const line = h*.408;
+    // 開始時の最後尾の板を時計の上に収め、二人の残距離と走路に同じ倍率を使う。
+    const pixelsPerMeter = (h*.78-line-184*base*opening)/range*(zoom/opening);
     const { player, rival, mid, separation, playerBoost, rivalBoost } = positionsAt(time);
-    // 接近しても選手同士を重ねず、端では目元の帯と同じ側にそれぞれの板を収める。
-    const half = Math.max(83,Math.min(132,Math.abs(separation)*133.5));
-    const room = Math.min(43,164-half);
-    const center = Math.max(-room,Math.min(room,mid*267));
+    // 端の選手の腕とヌールのスカーフまで入るよう、二人を一緒にフレームに収める。
+    const left = 18+(lanes[0]==="naru" ? 40 : 32)*scale;
+    const right = 372-(lanes[1]==="noor" ? 112 : 71)*scale;
+    const half = Math.min((right-left)/2,Math.max(83,Math.min(132,Math.abs(separation)*133.5))*scale);
+    const center = Math.max(left+half, Math.min(right-half,195+Math.max(-43,Math.min(43,mid*267))*base));
     c.save();
     trackSurface(c,texture,h,line,scale);
     for (const [i,who] of lanes.entries()) {
       const first = who === winner;
-      const x = 195+(center+(i ? half : -half))*scale;
+      const x = center+(i ? half : -half);
       const self = who === "hajime";
       const nose = line + (self ? player : rival)*pixelsPerMeter;
       rider(c,art,who,x,nose,scale,time,self ? playerBoost : rivalBoost);
       if (first && phase === 4) {
-        c.fillStyle = ink;
-        const y = line-52*scale-3;
-        c.beginPath(); c.moveTo(x-11,y-15); c.lineTo(x+11,y-15); c.lineTo(x,y);
-        c.fill(); c.strokeStyle = gold; c.lineWidth = 3; c.stroke();
+        c.fillStyle = gold;
+        const y = line-26*scale;
+        c.beginPath(); c.moveTo(x-13,y-8); c.lineTo(x+13,y-8); c.lineTo(x,y+10); c.closePath();
+        c.fill(); c.strokeStyle = ink; c.lineWidth = 3; c.stroke();
       }
-      portrait(c,who === "hajime" ? challenger : defender,who,98+194*i,h*.183,first && phase===4);
+      portrait(c,who === "hajime" ? challenger : defender,who,98+194*i,h*.178,first && phase===4);
     }
     if (!calm && won && phase === 4) streamers(c,h,t-reveal);
     if (!calm && age >= 0 && age < .16) {

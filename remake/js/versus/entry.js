@@ -112,6 +112,23 @@ const sizes = root.querySelector(".sv-size");
 const titleNotes = root.querySelector(".sv-title-notes");
 const officialX = titleNotes?.querySelector(".sv-official-x");
 if (officialX) officialX.href = VS_OFFICIAL_X_URL;
+// 通常のスタートは従来どおり選択画面に直行。フリー対戦では攻略の時計を始めない。
+const invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
+const friends = !!invite || new URLSearchParams(location.search).get("friends") === "1";
+const free = el("button.sv-free", { type: "button" }, [
+  el("i", "VS"), el("span", invite ? "招待を開く" : "フリー対戦"),
+]);
+sizes.append(free);
+free.onclick = async () => {
+  sound("confirm");
+  window.removeEventListener("storage", resumeLabel);
+  show(el("div.sv-wait", { role: "status", text: "対戦の準備中…" }));
+  try {
+    const game = await prepare();
+    await game.freeBattle({ show, sound, music, friends, invite });
+    returnToTitle();
+  } catch (error) { failed(error); }
+};
 let cardAtTitle;
 function returnToTitle() {
   // 選んだ絵柄と印刷済みの画像を、このタイトル滞在中だけ持つ。
@@ -235,7 +252,7 @@ function choose(withTrailer = false) {
     comment.style.setProperty("--judge-color", entry.color);
     comment.replaceChildren(
       el("small", [el("b", entry.role)]),
-      el("span.sv-next-judge", { "aria-hidden": "true", text: "次へ" }),
+      el("span.sv-next-judge", { "aria-hidden": "true", text: "次の審査員" }),
       el("span.sv-line", entry.comment),
     );
     comment.setAttribute("aria-label",

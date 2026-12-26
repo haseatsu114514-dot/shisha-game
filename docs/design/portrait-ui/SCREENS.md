@@ -1,8 +1,8 @@
 # 縦画面の棚卸し
 
-> **比較画像の開き方**　この依頼に添付した `suien-portrait-ui.zip` を展開し、`index.html` で画面を選択する。収録の `STATE.html` と `SCREENS.html` からも左右比較を直接開ける。GitHubのLFS利用枠が上限に達したため、PRでは画像を[照合用の一覧](EVIDENCE.sha256)とファイル名で示した。展開したフォルダで `sha256sum --check EVIDENCE.sha256` を実行すると、全372枚を確認できる。
+> **比較画像の開き方**　この依頼に添付した `suien-portrait-ui.zip` を展開し、`index.html` で画面を選択する。収録の `STATE.html` と `SCREENS.html` からも左右比較を直接開ける。GitHubのLFS利用枠が上限に達したため、PRでは画像を[照合用の一覧](EVIDENCE.sha256)とファイル名で示した。展開したフォルダで `sha256sum --check EVIDENCE.sha256` を実行すると、全396枚を確認できる。
 
-本編の独立したレイアウトと、操作・内容が変わる表示状態を1件ずつ数えた。計186件。台詞、人物、商品が替わるだけの場合は代表例を使用。デバッグ・開発画面、OS標準ダイアログ、外部サービス、シーシャ制作工程、ゲーム内ゲームは含めない。EXTRAは入口だけを確認。
+本編の独立したレイアウトと、操作・内容が変わる表示状態を1件ずつ数えた。計198件。台詞、人物、商品が替わるだけの場合は代表例を使用。デバッグ・開発画面、OS標準ダイアログ、外部サービス、シーシャ制作工程、ゲーム内ゲームは含めない。EXTRAは入口だけを確認。
 
 添付の比較画像は左が基準版、右が作業版。ファイル名はZIP内の evidence フォルダに対応する。記載の幅と高さは片側の寸法で、中央に5pxの区切りがある。専用の演出など、既存の意匠を維持した画面も掲載した。[数値基準](DESIGN.md)・[検品記録](STATE.md)
 
@@ -63,7 +63,7 @@
 |<a id="lime-reply"></a>lime-reply|返事の選択肢|`lime-reply-390.webp` ・ `lime-reply-320.webp`|確認済み・必要な改善は完了|
 |<a id="lime-sent"></a>lime-sent|送信と返事|`lime-sent-390.webp` ・ `lime-sent-320.webp`|確認済み・必要な改善は完了|
 
-## R4　手帳と所持品（53件）
+## R4　手帳と所持品（63件）
 
 |識別子|画面・状態|比較画像（390×844・320×568）|判定|
 |---|---|---|---|
@@ -120,6 +120,16 @@
 |<a id="book-board-help-rules"></a>book-board-help-rules|心得盤の説明・決まり|`book-board-help-rules-390.webp` ・ `book-board-help-rules-320.webp`|確認済み・必要な改善は完了|
 |<a id="book-recipe-search"></a>book-recipe-search|レシピ検索結果|`book-recipe-search-390.webp` ・ `book-recipe-search-320.webp`|確認済み・必要な改善は完了|
 |<a id="book-recipe-empty"></a>book-recipe-empty|レシピ検索0件|`book-recipe-empty-390.webp` ・ `book-recipe-empty-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-calendar"></a>book-calendar|手帳・今月のカレンダー|`book-calendar-390.webp` ・ `book-calendar-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-calendar-next"></a>book-calendar-next|手帳・翌月のカレンダー|`book-calendar-next-390.webp` ・ `book-calendar-next-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-consumables"></a>book-consumables|消費アイテム一覧|`book-consumables-390.webp` ・ `book-consumables-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-consumable-recovery"></a>book-consumable-recovery|消費アイテム・体力回復の確認|`book-consumable-recovery-390.webp` ・ `book-consumable-recovery-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-consumable-detail"></a>book-consumable-detail|消費アイテム・次の交流で使う効果|`book-consumable-detail-390.webp` ・ `book-consumable-detail-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-consumable-active"></a>book-consumable-active|消費アイテム・使用後の残数と効果中の表示|`book-consumable-active-390.webp` ・ `book-consumable-active-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-consumable-blocked"></a>book-consumable-blocked|消費アイテム・効果中に再使用できない場合|`book-consumable-blocked-390.webp` ・ `book-consumable-blocked-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-consumable-full"></a>book-consumable-full|消費アイテム・体力満タン時の確認|`book-consumable-full-390.webp` ・ `book-consumable-full-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-consumable-empty"></a>book-consumable-empty|消費アイテム・在庫なし|`book-consumable-empty-390.webp` ・ `book-consumable-empty-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-items-all"></a>book-items-all|持ち物・遊びの道具を含む全分類|`book-items-all-390.webp` ・ `book-items-all-320.webp`|確認済み・必要な改善は完了|
 
 ## R5　地図・移動・店（42件）
 
@@ -221,3 +231,10 @@
 |<a id="event-ch5-first"></a>event-ch5-first|観客投票・前半|`event-ch5-first-390.webp` ・ `event-ch5-first-320.webp`|確認済み・必要な改善は完了|
 |<a id="event-ch5-match"></a>event-ch5-match|観客投票・結果|`event-ch5-match-390.webp` ・ `event-ch5-match-320.webp`|確認済み・必要な改善は完了|
 |<a id="event-ch5-match-detail"></a>event-ch5-match-detail|観客投票・詳細|`event-ch5-match-detail-390.webp` ・ `event-ch5-match-detail-320.webp`|確認済み・必要な改善は完了|
+
+## R7　体力の案内と回復（2件）
+
+|識別子|画面・状態|比較画像（390×844・320×568）|判定|
+|---|---|---|---|
+|<a id="book-stamina-guide"></a>book-stamina-guide|体力低下の案内|`book-stamina-guide-390.webp` ・ `book-stamina-guide-320.webp`|確認済み・必要な改善は完了|
+|<a id="book-stamina-offer"></a>book-stamina-offer|体力回復の選択|`book-stamina-offer-390.webp` ・ `book-stamina-offer-320.webp`|確認済み・必要な改善は完了|

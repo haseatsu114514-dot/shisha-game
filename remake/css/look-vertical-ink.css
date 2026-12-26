@@ -572,6 +572,10 @@ body .vt-autosave:not(:empty)::after {
 .mo-portrait .tr-dawn-sub > .tr-flip { color: #53219b; font: italic 900 1.48em/1.1 var(--display); letter-spacing: -.07em; }
 .mo-portrait.tr-dawn .date-sky { margin-top: 32px; font-size: 33px; rotate: -3deg; }
 .mo-portrait.tr-dawn .tr-dawn-icon { width: 52px; height: 52px; }
+.mo-portrait .date-sky:has(.sky-date) { gap: .6em; letter-spacing: .01em; white-space: nowrap; }
+.mo-portrait.tr-dawn .date-sky:has(.sky-date):has(small) { font-size: 30px; }
+.mo-portrait .date-sky .sky-date { font-weight: 700; margin-right: .15em; }
+.mo-portrait .date-sky:has(.sky-date) small { padding-left: .6em; letter-spacing: 0; }
 
 /* 手帳。写真と小箱は英字と戻る札の間だけに並べる。 */
 .vt-shell[data-sheet="menu"][data-notebook="items"] .vt-where::before { font-size: calc(2.6 * var(--u)); }

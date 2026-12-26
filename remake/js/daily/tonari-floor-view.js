@@ -133,7 +133,7 @@ function spotInDirection(spots, id, key) {
  */
 export function runTonariFloor({
   venue = "tonari",
-  seed = 0, level = 0, chapter = 1, fans = 0, visitor = null, floorPerks = null, rainy = false, night = false, art = null,
+  seed = 0, level = 0, chapter = 1, fans = 0, visitor = null, floorPerks = null, rainy = false, climate = null, night = false, art = null,
   // night＝夜のシフト（絵と時計・呼び名を夜にする）。stage＝店内の絵と位置。guests・props＝絵の登録（検査と配置図で差し替える）
   stage = null, guests = FLOOR_ART.guests, props = FLOOR_ART.props, cutins = FLOOR_ART.cutins,
   // mount＝画面を載せる先（デバッグの試遊。省くと本編の画面として出す）。kind＝営業の種類を名指しする（省くと回数と天気で決まる）
@@ -161,7 +161,7 @@ export function runTonariFloor({
   const tableCount = r.tableCount;
   const visitorName = namedGuestAlias(gameState, visitor) ?? (gameState && visitor === "samechan" ? displayName(visitor, gameState) : null);
   const seenGuests = mount || tutorial ? undefined : readGalleryProgress().floorGuests;
-  const openNight = () => createFloorNight({ venue, seed, level, chapter, rainy, daytime: !night, visitor, visitorName, night: kind, dusk, floorPerks, staff, seenGuests });
+  const openNight = () => createFloorNight({ venue, seed, level, chapter, rainy, climate, daytime: !night, visitor, visitorName, night: kind, dusk, floorPerks, staff, seenGuests });
   if (!mount && instantFloor()) {
     if (tutorial) return Promise.resolve({ tutorial: true, skipped: true });
     const opened = openNight();
@@ -170,7 +170,7 @@ export function runTonariFloor({
   // 縦画面は、縦画面の試作と同じ画面で遊ぶ（2026-12-02 #4639・looks/vertical/floor.js）。デバッグの試遊の箱（mount）は今の画面のまま
   if (!mount && globalThis.document?.documentElement?.dataset.look === "vertical") {
     return import("../looks/vertical/floor.js").then((m) => m.runVerticalFloor({
-      venue, seed, level, chapter, visitor, visitorName, floorPerks, rainy, night, dusk, staff, tutorial, offerTutorial, kind,
+      venue, seed, level, chapter, visitor, visitorName, floorPerks, rainy, climate, night, dusk, staff, tutorial, offerTutorial, kind,
       getAllowances, isCurrent, signal,
     })).catch(() => null);
   }

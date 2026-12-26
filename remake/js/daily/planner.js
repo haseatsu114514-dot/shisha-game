@@ -1,5 +1,6 @@
 // 手帳の日付は通算日で照合し、紙面に出す時だけ章内のDAYに直す。予定は保存しない。
 import { chapterDay, chapterFinalDay, departureDay } from "../core/chapter-clock.js";
+import { storyDate } from "./story-date.js";
 import { invitationSlots } from "./invitations.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { CH2_DAY_SCENES } from "../chapters/ch2-story-data.js";
@@ -91,7 +92,7 @@ export function chapterPlanner(game, { nights = {}, tonight, mornings = {}, invi
   const days = [];
   for (let date = day; date <= end; date++) {
     const prep = departure && date < departure;
-    days.push({ date, number: prep ? date - day + chapterDay(game) : date - start + 1,
+    days.push({ date, calendar: storyDate(game, date), number: prep ? date - day + chapterDay(game) : date - start + 1,
       prep: !!prep, today: date === day, goal: date === final, slots: entries.get(date) || [[], []] });
   }
   return { days, goal: GOALS[chapter], left: final === null ? null : Math.max(0, final - day) };

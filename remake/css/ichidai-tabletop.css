@@ -22,15 +22,17 @@
 #blend .pile { flex-direction: column; gap: 0; font: 700 .89em/1 var(--num); }
 #blend .pile .glyph { width: 1.1em; height: 1.1em; }
 #blend .request {
-  width: 100%; gap: 2.3cqw; font-size: var(--body); margin-block: 2px; white-space: nowrap;
+  width: 100%; flex-direction: column; gap: .42cqh; font-size: var(--body); line-height: 1.15; white-space: nowrap;
   background: var(--line) center top / 100% 1px no-repeat,var(--line) center bottom / 100% 1px no-repeat,
     linear-gradient(90deg,#0d253244,#132d35 14%,#172532 86%,#09232e55);
 }
-#blend .request>.glyph { width: .8em; color: var(--gold); margin-left: -.45em; }
-.request small { font: bold var(--min) var(--serif); color: var(--gold); }
-.request span:last-of-type { padding-left: 2.6cqw; border-left: 1px solid #fbbc7155; }
+.request-current { display: flex; align-items: center; gap: 2.3cqw; }
+#blend .request-current>.glyph { width: .8em; color: var(--gold); margin-left: -.45em; }
+.request small { font: bold var(--min)/1.15 var(--serif); color: var(--gold); }
+.request-current>span:last-of-type { padding-left: 2.6cqw; border-left: 1px solid #fbbc7155; }
 .request b { color: #ffcc85; }
-.request i { color: #ffe199; font: bold var(--min) var(--num); letter-spacing: -.05em; }
+.request i { color: #ffe199; font: bold var(--min)/1.15 var(--num); letter-spacing: -.05em; }
+.request-next { color: #d4e5e9; font-size: var(--min); }
 .rivals { display: flex; width: 96%; gap: 3%; align-items: center; }
 .side-0 { --side: #86ffdc; --glow:#29dbbf; }
 .side-1 { --side: #ffc3ab; --glow:#ed795b; }
@@ -85,6 +87,25 @@
   position: relative; flex: 1; display: grid; justify-items: center;
   grid-template-rows: 1fr min(4.6cqh,9cqw); padding-bottom: 1.1cqh;
 }
+.duel-echo {
+  position: absolute; z-index: 1; top: 0; padding: .18em .38em; border-radius: 4px;
+  color: var(--side); background: #05161fee; white-space: nowrap;
+  font: 700 var(--min)/1.18 var(--font); box-shadow: 0 1px var(--glow);
+}
+.duel-echo:is([data-state=ready],[data-state=hit]) {
+  background: var(--side); color: #062125; box-shadow: 0 0 10px var(--glow);
+}
+.duel-echo[data-state=blocked] { color: var(--gold); box-shadow: 0 1px var(--gold); }
+.duel-echo[data-state=miss] { color: #d0dadf; box-shadow: none; }
+.stations:has(.duel-echo) .pipe { margin-top: max(21px,3.1cqh); }
+.rival-reply {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 3cqw;
+  background: var(--line) center top / 100% 1px no-repeat, var(--line) center bottom / 100% 1px no-repeat,
+    linear-gradient(100deg,#361b20cc,#182738 70%,#081325ee);
+}
+.rival-reply .portrait { width: min(14cqw,8cqh); border-color: var(--side); }
+.rival-reply span { width: 72%; font-size: var(--body); line-height: 1.4; }
+.rival-reply b { display: block; font-size: var(--min); color: var(--side); }
 .pipe { width: 100%; display: grid; place-items: center; position: relative; }
 .vessel {
   position: absolute; height: 96%; width: 135%; max-width: none; object-fit: contain;
@@ -194,7 +215,7 @@
   .cue { gap: 0; }
   .cue strong { font-size:var(--body); }
   .cue .inspect { font-size:var(--min); }
-  #blend .request { gap: 1.8cqw; }
+  .request-current { gap: 1.8cqw; }
   #blend .judgment .royal { min-height: 40px; }
   .judgment { font-size: var(--min); }
   .judgment .receipt { min-height: 32px; }

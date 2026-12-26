@@ -47,12 +47,14 @@ const VERTICAL_PREVIEW_ART = {
   mix: ["ui-scale"],
   pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
 };
-function verticalCraftAssetUrls(step) {
+function verticalCraftAssetUrls(step, cs) {
   const doc = globalThis.document;
   if (doc?.documentElement?.dataset?.vt !== "on") return [];
   const artStep = ["care", "care1", "care2", "care3"].includes(step) ? "pull" : step;
+  const props = (VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`));
+  if (cs?.craftPortrait && ["heat", "pull"].includes(artStep)) return [...props, cs.craftPortrait.src];
   return [
-    ...(VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`)),
+    ...props,
     ...(artStep === "heat" ? Object.values(coalHeroArt()) : []),
     ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
   ];
@@ -74,7 +76,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     }
     return [...new Set([
       ...files.map(makingArtUrl),
-      ...verticalCraftAssetUrls(step),
+      ...verticalCraftAssetUrls(step, cs),
       ...(swap ? [swap.tray, swap.base, swap.open, swap.closed].map(servedArt) : []),
       ...(care ? [...["care-coal-pot", "care-coal-pot-lit"].map(name => imgFileUrl(`ui/vertical-craft/${name}.webp`)), ...careCoalFiles(cs || {})] : []),
       backdrop,
@@ -98,7 +100,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     ...files.map(makingArtUrl),
     scene && workerSceneUrl(scene),
     ...craftStepSkinUrls(care ? "care" : step),
-    ...verticalCraftAssetUrls(step),
+    ...verticalCraftAssetUrls(step, cs),
     backdrop,
     portraitInfo("hajime", mode === "tutorial" && ["setup", "mix"].includes(kind) ? "normal" : "serious", "classic")?.src, // 作業窓の固定配置と同じ版
     ...people.map(faceIconUrl),
