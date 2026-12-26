@@ -346,6 +346,8 @@ export const mixView = {
             const minus = control(row.minus, true), plus = control(row.plus, true);
             const grams = el("span"), ratio = el("small");
             const item = { id, families, tile, info, minus, plus, row, badge, amount: el("b", [grams, ratio]), grams, ratio, limit: row.limit };
+            // 小さい画面では商品名と増減操作が別の段になる。量の横にも同じ箱を出す。
+            if (versus) item.amount.prepend(pack.cloneNode(true));
             if (summary) item.summary = summary.add(item, name, pack, () => {
               // 上限で別の系統と入れ替えるときは、次に足す葉の棚を閉じない。
               if (item.tile.hidden && !live.rule.atLimit && live.rule.total < live.rule.cap) filter("", item);
