@@ -2126,6 +2126,8 @@ html, body { overscroll-behavior: none; }
 /* 店ごとの内装の上で、組み上がった器と熱の違いを見比べる。 */
 .versus:not(:has(.sv-title)) #build-tag { display: none; }
 #versus .sv-gear {
+  --gear-min: calc(12px / var(--sv-scale));
+  padding-block: max(var(--sv-safe-t) + 4px, 2.5cqh) max(var(--sv-safe-b) + 4px, 2.8cqh);
   display: grid;
   grid-template-rows: auto minmax(0, min(37cqh, 78cqw)) min(23cqh, 45cqw) auto auto;
   grid-template-columns: 100%;
@@ -2133,8 +2135,22 @@ html, body { overscroll-behavior: none; }
   background: linear-gradient(#10091a9c, #28132455 32%, #271041ec 78%), var(--shop) center / cover;
   gap: min(2.6cqh,5cqw);
 }
-.sv-gear header { position: relative; transform: skew(-9deg); text-shadow: .08em .1em #11071f; }
-.sv-gear header small { font-weight: 900; font-size: max(12px,3.8cqw); letter-spacing: .18em; color: var(--yellow); }
+/* 審査員の札は見出しの傾きから外し、下の機材と同じ右端にそろえる。 */
+.sv-gear header {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  place-items: center;
+  gap: 0 3cqw;
+  text-shadow: .08em .1em #11071f;
+}
+.sv-gear header > :is(small,h1) { transform: skew(-9deg); }
+#versus .sv-gear header .sv-judges-open {
+  grid-area: 1 / 2 / 3 / 3;
+  padding: .25em 5.8cqw .35em 3.2cqw;
+  font-size: max(var(--gear-min), 3.8cqw);
+}
+.sv-gear .sv-judges-open b { font-size: max(var(--gear-min), 4.3cqw); }
+.sv-gear header small { font-weight: 900; font-size: max(var(--gear-min),3.8cqw); letter-spacing: .18em; color: var(--yellow); }
 .sv-gear h1 { font: 900 min(9cqw,5.6cqh)/1.2 "Suien Title", var(--font); }
 .sv-kit-stage {
   position: relative;
@@ -2183,7 +2199,7 @@ html, body { overscroll-behavior: none; }
   display: grid;
   justify-items: center;
   position: relative;
-  font-size: max(13px,4.35cqw);
+  font-size: max(var(--gear-min),4.35cqw);
   gap: .62em;
   transform: translate(2%, -6%);
 }
@@ -2201,13 +2217,13 @@ html, body { overscroll-behavior: none; }
   color: var(--night);
   background: #eadfff;
   clip-path: var(--menu-cut);
-  font-size: max(12px,3.3cqw);
+  font-size: max(var(--gear-min),3.3cqw);
 }
 @container gear-stage (min-aspect-ratio: 8/5) {
   .sv-kit-details { gap: .3em; }
   .sv-kit-details small { margin-bottom: .05em; }
 }
-@container gear-stage (min-aspect-ratio: 19/10) or (max-height: 159px) {
+@container gear-stage (max-height: 159px) {
   .sv-kit-details small { display: none; }
 }
 .sv-kits { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2.2cqw; }
@@ -2258,15 +2274,13 @@ html, body { overscroll-behavior: none; }
   background: var(--night);
   clip-path: polygon(12% 49%,20% 36%,33% 54%,57% 16%,66% 28%,34% 81%);
 }
-.sv-gear header { position: relative; }
-#versus .sv-gear header .sv-judges-open { position: absolute; right: -5cqw; bottom: 0; }
 .sv-gear-tip {
   display: grid;
   grid-template-columns: 16% 1fr;
   align-items: end;
   gap: 3.5cqw;
   text-align: left;
-  font-size: max(14px, min(4.5cqw,2.7cqh));
+  font-size: max(var(--gear-min), min(4.5cqw,2.7cqh));
 }
 .sv-gear-tip img {
   width: 100%;
@@ -2283,7 +2297,7 @@ html, body { overscroll-behavior: none; }
   color: #291437;
   box-shadow: 0 0 0 2px #733c92, 0 3px 0 1px #35183e;
 }
-#versus .sv-gear .sv-go { font-size: max(15px, 5.4cqw); }
+#versus .sv-gear .sv-go { min-height: calc(44px / var(--sv-scale)); font-size: max(15px, 5.4cqw); }
 @media (prefers-reduced-motion: no-preference) {
   .sv-kit { animation: sv-appear .18s ease-out backwards; transition: translate .14s ease-out; }
   .sv-kit:nth-child(2) { animation-delay: .06s; }
