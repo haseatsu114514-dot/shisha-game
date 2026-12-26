@@ -5,7 +5,7 @@ import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
-import { judgePortrait, selectionPortrait } from "./guests.js";
+import { selectionPortrait } from "./guests.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt } from "./cast.js";
@@ -41,10 +41,32 @@ function faceOf(id) {
     preload(art(id).background, "sv-scene"), preload(characterCrest(id), "sv-shop-seal"), owner,
   ]);
 }
-const cards = new Map(RIVALS.map(rival => [rival.id, {
-  face: faceOf(rival.id),
-  guests: new Map(rival.judges.map(guest => [guest.id, preload(judgePortrait(guest), "sv-guest")])),
-}]));
+// すぐスタートされた場合も、選択画面から同じ絵を要求できる。タイトルの読込を待たせない。
+const cards = new Map();
+function cardFor(rival) {
+  if (!cards.has(rival.id)) cards.set(rival.id, { face: faceOf(rival.id) });
+  return cards.get(rival.id);
+}
+// 報酬の箱が届くまでは、対戦札と同じ店の紋を押しておく。画像が来なくても紋と味の名は残る。
+function rewardBox(slot, rival) {
+  if (slot.box) return slot.box;
+  const box = el("span.sv-box", { "aria-hidden": "true" }, [
+    el("img", { src: characterCrest(rival.id), alt: "" }),
+  ]);
+  slot.box = box;
+  // 一時的な失敗は記憶せず、別の店から戻った時だけ再試行する。
+  const forget = () => { delete slot.box; };
+  // 本番では対戦用の束から描画関数を取り、商品データを二重に読まない。
+  const products = window.SUIEN_BUILD === "dev" ? import("../daily/shop-product-art.js") : import("../bundle/versus.js");
+  products.then(({ flavorPackageArt }) => {
+    const pack = flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
+    const image = pack.querySelector("img");
+    if (!image) return forget();
+    image.addEventListener("load", () => box.replaceChildren(pack), { once: true });
+    image.addEventListener("error", forget, { once: true });
+  }).catch(forget);
+  return box;
+}
 const seatName = ({ code }) => code ?? "店主";
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
@@ -69,6 +91,18 @@ function music(name) {
   bgm?.(name);
 }
 const title = root.querySelector(".sv-title");
+// 先に台とロゴを描画。背景の二巡目に使う絵と選択札は同じファイルを使っている。
+// 途中でタイトルを離れても、戻ったときには二巡目を再生できるようにしておく。
+async function warmSelection() {
+  const hero = title.querySelectorAll(".sv-rig img, .sv-title-mark img");
+  await Promise.allSettled(Array.from(hero, image => image.decode?.()));
+  // 一度描画を挟む。途中で押されたら cardFor が先に走り、選択画面から即座に読める。
+  await new Promise(requestAnimationFrame);
+  requestAnimationFrame(() => {
+    title.classList.add("sv-gallery-ready");
+    if (title.isConnected && nextOpponent(progress)) RIVALS.forEach(cardFor);
+  });
+}
 const sizes = root.querySelector(".sv-size");
 const titleNotes = root.querySelector(".sv-title-notes");
 const officialX = titleNotes?.querySelector(".sv-official-x");
@@ -139,7 +173,7 @@ function card(rival, select) {
     type: "button", dataset: { rival: rival.id, cleared }, disabled: cleared,
     onclick: () => select(rival),
   }, [
-    cards.get(rival.id).face,
+    cardFor(rival).face,
     el("span.sv-label", [el("b", rival.name), el("small", rival.shop)]),
     cleared && el("strong.sv-cleared", { class: progress.defeated.at(-1) === rival.id ? "latest" : "", text: "撃破" }),
   ]);
@@ -260,7 +294,9 @@ function choose(withTrailer = false) {
       );
       return;
     }
-    const faces = cards.get(rival.id).guests;
+    // 審査員は選んだ店の三人だけ。再選択では同じ要素を使う。
+    const slot = cardFor(rival);
+    slot.guests ??= currentEntries.map(guest => preload(guest.portrait, "sv-guest"));
     judgeStrip.replaceChildren(...currentEntries.map((entry, i) => el("button.sv-judge-chip", {
       type: "button",
       dataset: { seat: String(i) },
@@ -270,7 +306,7 @@ function choose(withTrailer = false) {
       onclick: () => pickJudge(i),
     }, [
       el("span.sv-judge-who", [
-        el("span.sv-icon", [faces.get(entry.id)]),
+        el("span.sv-icon", [slot.guests[i]]),
         el("b.sv-judge-tag", entry.role),
       ]),
       // いちばん細い画面でだけ、「リラックス／大好き」と味の名前の後ろで折れる。
@@ -282,24 +318,14 @@ function choose(withTrailer = false) {
         if (!document.hidden && !judgePanel.contains(document.activeElement)) showJudge(seat + 1);
       }, 4500);
     }
-    const box = el("span.sv-box", { "aria-hidden": "true" });
     // 商品名だけでは味が分からない葉は、味のほうを添える。
     const [reward, taste] = FLAVORS[rival.reward].split(/[（）]/);
     hint.replaceChildren(judgePanel, el("div.sv-stakes", [
       el("strong.sv-reward", [
-        box, el("span", [el("i", "勝利報酬"), taste ? taste + "味" : rival.name + "の得意な味"]),
+        rewardBox(slot, rival), el("span", [el("i", "勝利報酬"), taste ? taste + "味" : rival.name + "の得意な味"]),
         el("b", reward),
       ]), judges,
     ]));
-    // 箱の読み込みを待たずに選択できる。札を替えるたびに同じ画像を作り直さない。
-    const slot = cards.get(rival.id);
-    // 本番は対戦用の束に入っている同じ描画関数を使い、商品データを二重に取らない。
-    const products = window.SUIEN_BUILD === "dev" ? import("../daily/shop-product-art.js") : import("../bundle/versus.js");
-    products.then(({ flavorPackageArt }) => {
-      if (!box.isConnected) return;
-      slot.box ??= flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
-      box.append(slot.box);
-    }).catch(() => {}); // 箱の絵が届かなくても報酬名は読める。
   }
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [
     el("header", [el("h1", { "aria-label": "対戦相手を選べ", text: "BOSS SELECT" }), tally]),
@@ -680,4 +706,5 @@ async function showVictory(rival, still) {
 
 // 入口を描いてから裏で準備。失敗表示は対戦を始める時だけにする。
 if (title.dataset.start === "pending") title.click();
+warmSelection();
 requestAnimationFrame(() => prepare().catch(() => {}));
