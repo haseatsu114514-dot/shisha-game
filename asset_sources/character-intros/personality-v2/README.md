@@ -2,7 +2,7 @@
 
 オーナー「キャラごとに色を変えたりとか模様を入れたりとか個性を出していきたい」「アニメーションさせたい」「今はモックアップ段階」。旧v1の立ち絵と読みやすい名前の構成を引き継ぎ、5人に配色・模様・入る動きを加えた。
 
-- [操作できる単体HTML](mockup.html)：ダウンロードして開く。フォント・立ち絵・コードを全て内包し、外部アセット不要。キャラ切替／もう一度／一時停止・再開／5人連続再生。
+- [操作できる単体HTML（制作時の保存版）](https://github.com/haseatsu114514-dot/shisha-game/raw/9d4eb169840b7fab6576fa4d64959c173e4192cf/asset_sources/character-intros/personality-v2/mockup.html)：ダウンロードして開く。フォント・立ち絵・コードを全て内包し、外部アセット不要。キャラ切替／もう一度／一時停止・再開／5人連続再生。
 - [動きの動画](animation-preview.mp4)：5人を順に再生、音声なし。
 - [5人の静止比較](comparison.png)
 - [登場の順序](animation-sequence.png)
