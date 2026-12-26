@@ -163,7 +163,7 @@ export async function runSteamDodge(cs) {
   const initialMind = mental.update(0, 0);
   box.dataset.mental = initialMind;
   setPlayerMental(cs, initialMind);
-  const world = buildSteamWorld(W, H, initialMind, stage);
+  const world = buildSteamWorld(W, H, initialMind, stage, cs.craftPortrait);
   const vignette = el("i.dodge-vignette", { "aria-hidden": "true" });
   const renderTemperature = (temp) => { thermometer?.update(temp); setBenchTemperature(cs, temp); };
   renderTemperature(temperatureAfterSteam(cs, 0, heatJitter));

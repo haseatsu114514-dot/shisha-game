@@ -137,7 +137,10 @@ export const dodgeView = {
     const time = el(versus ? "div.sv-steam-clock" : "div", [el("small", versus ? "蒸らし" : "残り時間")]);
     const left = versus ? el("b") : null;
     const status = el("div.vtc-dodge-status", versus ? [
-      el("div.sv-dodge-face", [el("small", "心境"), mind]),
+      el("div.sv-dodge-face", [
+        ...(cs.craftPortrait ? [cs.craftPortrait.cloneNode(false)] : []),
+        el("small", "心境"), mind,
+      ]),
       el("div.sv-dodge-time", [el("small", "雑念回避"), left, el("span", "秒")]),
       el("div.sv-dodge-hits", [el("small", "被弾"), hits, el("span", "回")]),
       time,

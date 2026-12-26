@@ -115,7 +115,7 @@ export function heatEffects({ up, hero, stove, judges }) {
     reflection.style.setProperty("--source", button.style.left);
     reflection.animate([{ opacity: 1 }, { opacity: .55, offset: .35 }, { opacity: 0 }],
       { duration: 310, easing: "ease-out" });
-    hero.querySelector(".vtc-coal-glint").animate([
+    hero.querySelector(".vtc-coal-glint")?.animate([
       { opacity: 0, backgroundPosition: "100% 0" }, { opacity: .95, offset: .36 },
       { opacity: 0, backgroundPosition: "0% 0" },
     ], { duration: 310 });

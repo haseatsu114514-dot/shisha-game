@@ -172,7 +172,7 @@ function trailImage(scale, color) {
   return image;
 }
 
-export function buildSteamWorld(width, height, initialLevel = "steady", stage) {
+export function buildSteamWorld(width, height, initialLevel = "steady", stage, craftPortrait) {
   const canvas = el("canvas.dodge-world", { "aria-hidden": "true", dataset: { test: "steam-world" } });
   const scale = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
@@ -190,7 +190,8 @@ export function buildSteamWorld(width, height, initialLevel = "steady", stage) {
   const painting = el("div.dodge-world-art", { style: { backgroundImage: `url("${makingUrl("steam_mind_world.png")}")` }, dataset: { test: "steam-world-art" } });
   // 弾幕の間、目を閉じたはじめが背景にうっすら浮かぶ（オーナー指定の見せ方）。
   const hajimeBg = el("div.dodge-hajime-bg", { "aria-hidden": "true", dataset: { test: "steam-hajime-bg" }, style: { willChange: "opacity" } },
-    [el("img", { src: makingUrl("hajime_steam_wait.png"), alt: "", draggable: false })]);
+    [craftPortrait ? el("div.vd-steam-player", [craftPortrait.cloneNode(false)]) :
+      el("img", { src: makingUrl("hajime_steam_wait.png"), alt: "", draggable: false })]);
   const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajimeBg, sky, canvas, ...mist]);
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   // 専用の固定シード。背景の粒で、弾や気候のMath.randomの順序を変えない。

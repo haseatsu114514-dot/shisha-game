@@ -229,7 +229,7 @@ async function make(ui, { players, rival, side }, room) {
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
     const id = players[side].character;
-    const avatar = { name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
+    const avatar = { id, name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
     return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
       first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
   } finally { judges.dispose(); }

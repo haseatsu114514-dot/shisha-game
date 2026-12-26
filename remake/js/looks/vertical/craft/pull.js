@@ -120,12 +120,14 @@ export const pullView = {
       const image = el("img", { src: new URL(`${file}.webp`, art).href, alt: "" });
       return el("div.vtc-pull-pose." + pose, [image, portraitHose(image, pose, skin)]);
     }
-    const pic = el("div.vtc-pull-art", [
-      el("div.vtc-pull-sky", { "aria-hidden": "true" }),
-      portrait("hold", "craft-pull-hajime"),
-      portrait("rest", "craft-pull-hajime-exhale"),
-    ]);
-    const unmountMouthpiece = mountMouthpiece(pic, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
+    const pic = el("div.vtc-pull-art", [el("div.vtc-pull-sky", { "aria-hidden": "true" })]);
+    let unmountMouthpiece;
+    if (cs?.craftPortrait) {
+      pic.append(el("div.vd-pull-player", [cs.craftPortrait.cloneNode(false)]));
+    } else {
+      pic.append(portrait("hold", "craft-pull-hajime"), portrait("rest", "craft-pull-hajime-exhale"));
+      unmountMouthpiece = mountMouthpiece(pic, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
+    }
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
