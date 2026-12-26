@@ -176,7 +176,7 @@ button svg, .tip svg { width:5.6cqw; height:5.6cqw; }
   background:radial-gradient(ellipse at 50% 100%,#91402988,transparent 74%);
 }
 /* 文字は水平、斜めの縁と網点は下の絵だけ。タップ範囲は四角いまま。 */
-.menu > button,.card button:not(.sound),.result-actions button {
+.menu > button,.extras button,.card button:not(.sound),.result-actions button {
   --edge:#edac79;
   --fill:linear-gradient(112deg,#502530 12%,#311a24 12% 82%,#5323269c 82%),var(--grain),#844333;
   isolation:isolate; color:var(--paper);
@@ -193,14 +193,16 @@ button svg, .tip svg { width:5.6cqw; height:5.6cqw; }
   --fill:linear-gradient(112deg,#ed8a48 14%,#ffdf98 14% 76%,#ffbe6d 76% 82%,#ef813e88 82%),var(--grain),#ffbe6d;
   color:var(--coffee);
 }
-.menu .start,.menu .learn {
+.menu .start {
   display:grid; grid-template-columns:12% 1fr 12%; padding:0 7%;
   width:92%; height:max(var(--touch),7.9cqh);
   font-size:5.4cqw; letter-spacing:.07em;
 }
-.menu .learn { height:max(var(--touch),7.1cqh); font-size:4.85cqw; }
-.menu :is(.start,.learn) svg { width:6cqw; height:6cqw; }
-.menu :is(.start,.learn) svg:last-child { justify-self:end; width:5cqw; stroke-width:3.5; }
+.extras { width:92%; display:flex; gap:2cqw; }
+.extras button { flex:1; height:max(var(--touch),7.1cqh); font-size:4.65cqw; letter-spacing:.04em; }
+.extras svg { color:var(--gold); }
+.menu .start svg { width:6cqw; height:6cqw; }
+.menu .start svg:last-child { justify-self:end; width:5cqw; stroke-width:3.5; }
 .pick {
   width:92%; display:flex; align-items:center; justify-content:space-between;
   background:linear-gradient(90deg,transparent,#1c142ceb 22% 78%,transparent);
@@ -282,8 +284,14 @@ button:active { filter:brightness(1.1); }
 .tug { position:relative; overflow:hidden; background:var(--away); height:.82cqh; margin:0 3.5%; }
 .tug i { display:block; width:200%; margin-left:-50%; height:100%; background:linear-gradient(110deg,#ff774f 49%,#fff8bb 49.7% 50.3%,transparent 51%); }
 .tug::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 49.7%,#311e31 49.7% 50.3%,transparent 50.3%),repeating-linear-gradient(90deg,#28172877 0 .35cqw,transparent .35cqw 5%); }
-.situation { display:grid; grid-template-columns:1fr 1.5fr 1fr; align-items:center; height:3.15cqh; font-variant-numeric:tabular-nums; }
-.situation span:first-child { color:#f7c89a; letter-spacing:.05em; }
+.situation { display:grid; grid-template-columns:1.18fr 1.4fr 1fr; align-items:center; height:3.15cqh; font-variant-numeric:tabular-nums; }
+.situation .tactic { color:#f7c89a; }
+.contest:is(.opening,.saving) .tactic {
+  background:linear-gradient(115deg,#ffad42,#fff6a2 60%,#ffb648);
+  clip-path:var(--slant); color:#381324; text-shadow:none;
+}
+.contest.opening .challenger { color:#ffe793; text-shadow:0 0 1.5cqw #dd6626; }
+.contest.saving .match strong:first-child { color:#fff3a0; }
 .clock { font-size:.93em; }
 .last .clock { color:#ffb482; }
 .judge strong { display:block; white-space:nowrap; color:#fff1aa;
@@ -410,6 +418,22 @@ button:active { filter:brightness(1.1); }
 .controls .signal { height:34%; width:63%; margin-bottom:.3cqh; }
 .controls .active,.voice.hit { filter:brightness(1.18); translate:0 .4cqh; box-shadow:inset 0 .4cqw .8cqw #1a122933; }
 .whip.locked { filter:grayscale(.86); }
+/* 応戦を狙える間は金色。成功したら消費が止まっている間だけ青緑にする。 */
+.whip.opening {
+  --face:#ffdf79; --deep:#ee8832; --edge:#fffac3; --base:#934328;
+  color:#451921; text-shadow:none; filter:drop-shadow(0 0 1.3cqw #ffab31aa);
+}
+.whip.opening span { color:inherit; }
+.whip.opening .inlay { color:#974020; }
+.whip.saving { --face:#16715e; --deep:#104344; --edge:#aaffcc; --base:#082b31; }
+.whip:is(.opening,.saving) .signal { filter:drop-shadow(0 .45cqw .3cqw #46213499); }
+.counter-time { display:none; position:absolute; bottom:6%; width:64%; height:.55cqh; background:currentColor; transform-origin:left; }
+.whip:is(.opening,.saving) .counter-time { display:block; }
+.dashboard .bar.saving i { background:linear-gradient(#e2ffea,#4dedbc); }
+@media (prefers-reduced-motion:no-preference) {
+  .whip.opening .signal,.contest.saving .tactic { animation:answer .22s ease-out; }
+  @keyframes answer { from { scale:1.18; } }
+}
 .voice i { position:absolute; top:12%; height:35%; aspect-ratio:1; opacity:0; }
 .voice i::before,.voice i::after {
   content:""; position:absolute; border:.55cqw solid #fff; border-radius:50%; inset:0; box-shadow:0 0 .55cqw #073640;
@@ -454,6 +478,8 @@ button:active { filter:brightness(1.1); }
 h2 { font-size:6.6cqw; margin:1cqh 0; color:var(--paper); letter-spacing:.05em; }
 .card button { margin:.48cqh auto; width:94%; flex:none; font-size:4.3cqw; }
 .card .primary { margin:1.2cqh 0 .55cqh; height:max(var(--touch),7.1cqh); font-size:4.8cqw; }
+.rules .card { height:92cqh; padding-top:9cqh; }
+.rules .tip { margin-block:1cqh; }
 .tip { display:flex; text-align:left; gap:2.8cqw; margin:1.6cqh 0; font-size:3.8cqw; color:#e8d9d3; }
 .tip strong { color:#ffddbe; font-size:4.65cqw; line-height:1.8; }
 .tip i { flex:none; width:8cqw; height:8cqw; display:grid; place-items:center; color:var(--accent); }
@@ -547,6 +573,7 @@ h2 { font-size:6.6cqw; margin:1cqh 0; color:var(--paper); letter-spacing:.05em; 
   background:linear-gradient(90deg,#aa303c,#732434 65%,#551f34); border-left:1cqw solid #ff8060;
 }
 .order span,.stats dd { margin-left:auto; font:700 5cqw/1 Arial,sans-serif; font-variant-numeric:tabular-nums; }
+.stats { grid-template-rows:repeat(5,1fr); }
 .stats dt { color:#ebd6d1; }
 .stats dd { margin-block:0; }
 .stats .best { color:#ffdc90; }
@@ -658,4 +685,57 @@ h2 { font-size:6.6cqw; margin:1cqh 0; color:var(--paper); letter-spacing:.05em; 
   .cutin { animation:signal .26s ease-out; }
   @keyframes signal { from { translate:-100%; } }
   @keyframes enter { from { opacity:0; translate:0 2cqw; } }
+}
+
+/* ライバル紹介。ゼッケンの色と走路は競り合い中と共通。 */
+[data-screen=rivals] .rivals {
+  display:grid; grid-template-rows:11% auto 1fr auto; gap:1.4cqh;
+  padding:max(var(--top),1.7cqh) 4cqw max(var(--bottom),2cqh);
+  background:linear-gradient(170deg,#5b2d37bf,#201523e8 55%),var(--star-grid) center / 12cqw,#271422;
+}
+.rivals header { position:relative; display:grid; place-content:center; text-align:center; }
+.rivals .round { position:absolute; top:50%; left:0; transform:translateY(-50%); border-color:#f7c692; }
+.rivals .kicker { color:var(--sand); font-size:var(--small); }
+.rivals h2 { margin:.6cqh 0 0; line-height:1.2; }
+.roster { display:flex; gap:1.3cqw; }
+.roster button {
+  flex:1; background:#271827; color:#ead4c0; border-bottom:1cqw solid var(--team);
+  font-size:4.45cqw; clip-path:var(--slant); letter-spacing:.045em;
+}
+.roster [aria-pressed=true] { background:var(--team); border-color:var(--sand); color:white; }
+.profile {
+  display:grid; grid-template-rows:minmax(0,1fr) 8.2cqh auto auto; overflow:hidden;
+  border:1px solid #f5bf7c; border-radius:2cqw; box-shadow:0 1cqw #120c17;
+  background:#2a1825;
+}
+.portrait { position:relative; overflow:hidden; background:#d38960; }
+
+.silks {
+  position:relative; display:flex; align-items:center; gap:2.5cqw; padding:0 4cqw;
+  background:linear-gradient(110deg,transparent 58%,#100a1f80 58% 61%,#180f23c9 61%),var(--grain),var(--team);
+  border-block:.55cqw solid var(--shine);
+}
+.silks strong { font-size:6.6cqw; letter-spacing:.065em; color:white; text-shadow:0 .5cqw #150c24; }
+.silks b {
+  width:min(9cqw,5.1cqh); aspect-ratio:1; display:grid; place-items:center;
+  font:italic 900 5.6cqw/1 Arial,sans-serif; background:var(--paper);
+  color:#401f2a; transform:skewX(-8deg); box-shadow:.5cqw .5cqw #2b112f99;
+}
+.silks span { margin-left:auto; color:var(--sand); font-size:4.5cqw; letter-spacing:.08em; }
+.timing { padding:1.5cqh 5.5cqw .9cqh; font-size:4cqw; background:#fff0d1; color:#401f2a; }
+.timing > div { display:flex; align-items:center; justify-content:space-between; }
+.timing span { font-size:var(--small); }
+.timing div:first-child span::before { content:""; display:inline-block; width:3.6cqw; height:2.5cqw; margin-right:1cqw; background:#ffbc36; border:1px solid #904227; }
+.timeline { position:relative; height:1.65cqh; margin:1.1cqh 0 .5cqh; background:#533244; }
+.timeline i { position:absolute; height:100%; background:repeating-linear-gradient(115deg,#ffdc60 0 2cqw,#ffb932 2cqw 4cqw); }
+.timeline::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 3 - 1px),#fff4d7dd calc(100% / 3 - 1px) calc(100% / 3)); }
+.timeline b { position:absolute; width:1cqw; height:160%; translate:-50% 0; background:#a71d36; box-shadow:0 0 0 1px #fff7db; z-index:1; }
+.ticks { margin-inline:-2cqw; }
+.comment { display:flex; align-items:center; gap:3cqw; padding:1.5cqh 3.5cqw; background:linear-gradient(120deg,#6c3440,#331b29); }
+.comment img { flex:none; width:min(17.5cqw,10cqh); aspect-ratio:1; border-radius:50%; background:var(--sand); border:2px solid var(--sand); }
+.comment b { color:var(--sand); font-size:var(--small); }
+.comment p { font-size:4cqw; line-height:1.35; margin:.3cqh 0 0; min-height:4.05em; }
+.strategy { text-align:center; font-size:3.95cqw; color:#ffdda0; }
+@media (prefers-reduced-motion:reduce) {
+  .timeline b { display:none; }
 }

@@ -80,7 +80,10 @@ export const view = `
       </div>
       <div class="club" hidden><i></i>DUBAI RACING CLUB<i></i></div>
       <button class="start" data-test="camel-start">${icon("race")}<span>レース開始</span>${icon("next")}</button>
-      <button class="learn" data-test="camel-learn">${icon("flag")}操作練習${icon("next")}</button>
+      <div class="extras">
+        <button class="learn" data-test="camel-learn">${icon("flag")}操作練習</button>
+        <button class="scout">${icon("cup")}ライバル</button>
+      </div>
     </div>
   </section>
   <section class="race">
@@ -96,7 +99,7 @@ export const view = `
     <div class="contest" hidden>
       <div class="match"><strong>ハビーバ</strong><b>VS</b><strong class="challenger"></strong></div>
       <div class="tug"><i></i></div>
-      <div class="situation"><span>競り合い</span><b></b><span class="clock"></span></div>
+      <div class="situation"><span class="tactic"></span><b></b><span class="clock"></span></div>
     </div>
     <div class="cutin">
       <div>主人公　<b>はじめ</b></div>
@@ -112,7 +115,7 @@ export const view = `
       <div class="controls">
         <button class="voice" data-test="camel-voice">${trim}<svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><path d="M11 18h10l24-12v35L21 30H11Q5 25 11 18Z" fill="#f0e6d2"/><path d="M17 31l4 13h7l-4-12" fill="#d3b599"/><path d="M21 19v10m19-17v23" stroke="#355658" stroke-width="2.5"/><path d="M50 17q5 6 0 13m6-18q8 10 0 23" stroke="#a3dcd3" stroke-width="3" fill="none" stroke-linecap="round"/></svg><i></i><strong>声掛け</strong><span>輪が重なったら</span></button>
         <div class="speed">${skyline}<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#191723" stroke="#9c7969" stroke-width="1.5"/><circle cx="50" cy="50" r="43" fill="none" stroke="#594653"/> ${dial}</svg><i></i><b></b>km/h</div>
-        <button class="whip" data-test="camel-signal">${trim}<svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke="#f2e1cb"><path d="M10 44l14-18" stroke-width="8"/><path d="M16 31l7 5M8 40l7 5" stroke="#b98269" stroke-width="2.2"/><path d="M23 28Q35 6 47 7C67 8 49 35 35 32S36 16 49 27L59 39" stroke-width="3.4"/></g><path d="M54 36l5-4 3 13Z" fill="#e4ae7e"/></svg><strong>ムチ</strong><span>長押しで加速</span></button>
+        <button class="whip" data-test="camel-signal">${trim}<svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke="#f2e1cb"><path d="M10 44l14-18" stroke-width="8"/><path d="M16 31l7 5M8 40l7 5" stroke="#b98269" stroke-width="2.2"/><path d="M23 28Q35 6 47 7C67 8 49 35 35 32S36 16 49 27L59 39" stroke-width="3.4"/></g><path d="M54 36l5-4 3 13Z" fill="#e4ae7e"/></svg><strong>ムチ</strong><i class="counter-time"></i><span>長押しで加速</span></button>
       </div>
     </div>
   </section>
@@ -144,6 +147,7 @@ export const view = `
       <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら、声掛け</strong><br>背中の輪を見て１回タップ。加速してスタミナも回復！</div></div>
       <div class="tip"><i>${icon("whip")}</i><div><strong>ムチは長押し</strong><br>押している間だけ加速。スタミナが20を切る前に離そう。終盤は効果アップ！</div></div>
       <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら、競り合い！</strong><br>ムチを押しながら声掛けでPERFECTなら超加速！ 競り勝つほど終盤に伸びる。</div></div>
+      <div class="tip"><i>${icon("race")}</i><div><strong>金色のムチで応戦！</strong><br>相手の加速中にムチを押すか、押し直そう。１度の競り合いで１回、長押し中は最大１秒スタミナ消費なし。</div></div>
       <button class="primary close">戻る</button>
     </div>
   </section>
@@ -178,6 +182,7 @@ export const view = `
       <div><dt>声掛け成功</dt><dd></dd></div>
       <div><dt>最大コンボ</dt><dd></dd></div>
       <div><dt>競り勝ち</dt><dd></dd></div>
+      <div><dt>応戦成功</dt><dd></dd></div>
       <div><dt>自己ベスト</dt><dd class="best"></dd></div>
     </dl>
     <div role="region" class="review" id="finish-review" hidden aria-label="ハビーバの通過記録">
@@ -192,6 +197,23 @@ export const view = `
       </div>
       <button class="home" data-test="camel-finish">タイトルへ</button>
     </div>
+  </section>
+  <section class="rivals">
+    <header><button class="round return-title" aria-label="タイトルへ">${icon("back")}</button>
+      <div class="kicker">HABIBA RACING CLUB</div><h2>ライバル紹介</h2>
+    </header>
+    <div class="roster" role="group" aria-label="ライバルを選ぶ"></div>
+    <div class="profile" aria-live="polite">
+      <div class="portrait"><canvas width="780" height="592" aria-hidden="true"></canvas></div>
+      <div class="silks"><b></b><strong></strong><span></span></div>
+      <div class="timing">
+        <div><strong>競り合いの３秒間</strong><span>仕掛ける時間</span></div>
+        <div class="timeline" role="img"><i></i><b></b></div>
+        <div class="ticks"><span>0秒</span><span>1秒</span><span>2秒</span><span>3秒</span></div>
+      </div>
+      <div class="comment"><img alt=""><div><b>ファーリス</b><p></p></div></div>
+    </div>
+    <div class="strategy">金色のムチで応戦！ 押し直しでもＯＫ。<br>長押しで最大１秒、スタミナの消費なし！</div>
   </section>
   <section class="sheet cups" data-test="camel-cups">
     <div class="card">${arch}
