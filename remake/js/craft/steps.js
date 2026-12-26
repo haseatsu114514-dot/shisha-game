@@ -969,10 +969,11 @@ export async function stepPlace(cs) {
   if (!applyCoalTraining(cs, state.flags) && cs.mode !== "home") { useCoalsForTournament(cs); refreshBench(); return; }
   if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.equip.charcoal = cs.homeCoalTypes[0];
   await waitBenchReady(cs, "place");
-  const panel = stepPanel("place", "焼く炭の数", cs.mode === "home" ? "家では配合を決めた時に使った3個を焼く" : lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
-  if (!await explainStepOnce(cs, "place")) return;
   // 家では開始時に3個を確定消費済み。大会は選んだ数をここで一度だけ確定する。
   const layouts = availableCoalLayouts(["tutorial", "home"].includes(cs.mode) ? {} : state.flags);
+  const panel = stepPanel("place", "焼く炭の数", cs.mode === "home" ? "家では配合を決めた時に使った3個を焼く"
+    : layouts.length === 1 ? "今回は3個で固定。「焼く」を押そう" : lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
+  if (!await explainStepOnce(cs, "place")) return;
   const typesFor = count => Array(count).fill(cs.equip.charcoal);
   cs.place = await chooseStove(panel, layouts.map(value => {
     const count = value === "four" ? 4 : 3;

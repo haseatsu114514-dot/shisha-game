@@ -1813,8 +1813,8 @@ export class FloorScene {
       </section>`;
     }
     const counts = [
-      ["add", "炭の調整", result.counts.tend, "回"],
-      ["talk", "接客成功", result.counts.care, "回"],
+      ["add", "炭を整える", result.counts.tend, "回"],
+      ["talk", "ケア成功", result.counts.care, "回"],
       ["glass", "追加ドリンク", result.counts.drink, "杯"],
       ["top", "おかわり", result.counts.extend, "人"],
       ["lamp", "フィーバー", result.fevers, "回"],

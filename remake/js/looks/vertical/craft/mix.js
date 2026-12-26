@@ -12,7 +12,7 @@ import { GENRES } from "./art.js";
 import { heatPreference, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { state } from "../../../core/state.js";
-import { masteryLevel } from "../../../core/flavor-mastery.js";
+import { masteryLevel, staffStock } from "../../../core/flavor-mastery.js";
 import { step } from "../../../core/stats.js";
 import { canSeeLeafHeat } from "../../../core/stat-step-tables.js";
 import { growthFeature } from "../../../core/growth-effects.js";
@@ -259,6 +259,11 @@ export const mixView = {
         const live = panel?.craftStep;
         if (!live?.rule) return bench.craftHint || "";
         if (live.disabled) return mixAdvice(live.rule, sessionAtBench(bench)?.onboarding);
+        const session = sessionAtBench(bench);
+        if (session?.staffPractice) {
+          const own = Object.entries(session.mix).reduce((sum, [id, grams]) => sum + Math.max(0, grams - staffStock(state, id)), 0);
+          if (own > 0) return `決定すると私物の葉も合計${own}g使うぞ`;
+        }
         const full = rows.length > 1 && live.rule.total >= live.rule.cap;
         return mixHeatPlan(sessionAtBench(bench)) || (full ? "入れ替えは先に−で減らす" : "このまま決められるぞ");
       },

@@ -5888,7 +5888,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(choose.shell, choose.live, "the template cards are the game's");
     assert(choose.planned > 0 && choose.planned === choose.liveDots, `the planned marks are drawn on the foil ${JSON.stringify(choose)}`);
     assert.equal(choose.now, "pack");
-    assert.equal(choose.coach, "穴が多いほど軽く、少ないほど重くなるぞ。");
+    assert.equal(choose.coach, "穴が多い・大きいと軽く、少ないと重くなるぞ。");
     const draw = page.locator(".vtc > .draw-feel-gauge");
     // 完成予想の輪が選択した位置へ移動し終わってから、現在の点と見比べる。
     const waitForRing = () => draw.locator(".draw-gauge-preview").evaluate(async ring => {

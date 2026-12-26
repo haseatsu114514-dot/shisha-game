@@ -34,7 +34,7 @@ function coalPlan({ cs } = {}) {
 
   return {
     pic, ctrl, spots: { stove, choices },
-    coach: () => cs?.mode === "home" ? "家では3個で決まりだ。「焼く」を押せ" : step?.options.some(option => option.disabled) ? FULL_SAY : COUNT_SAY[count],
+    coach: () => cs?.mode === "home" ? "家では3個で決まりだ。「焼く」を押せ" : step?.options.some(option => option.disabled) ? FULL_SAY : step?.options.length === 1 ? "今回は3個だ。「焼く」を押せ" : COUNT_SAY[count],
     sync(livePanel, bench) {
       panel = livePanel;
       if (!panel.craftStep || panel.craftStep === step) return;

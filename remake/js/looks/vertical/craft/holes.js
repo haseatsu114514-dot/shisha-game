@@ -406,7 +406,7 @@ export const holesView = {
         paintPoke(release ? 1 : 0, 0, release ? "good" : "");
       },
       coach: () => panel?.craftStep?.coach || ({
-        choose: "穴が多いほど軽く、少ないほど重くなるぞ。",
+        choose: "穴が多い・大きいと軽く、少ないと重くなるぞ。",
         next: "次はもう一つ内側の目印を狙え。",
         done: "タイミングと穴の揃いを見てみよう。",
       })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "輪をひし形に合わせろ。見送ってもまた狙えるぞ。" : "目印で押せ。毎回同じ長さで離すんだ。"),

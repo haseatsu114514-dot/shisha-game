@@ -290,7 +290,7 @@ async function baitoShift({ called, story, owner, signal }) {
   if (callingBonus) owner.flags._minto_calling_paid = shiftKey; // 同じ行動枠の再開・再入力で上乗せを重ねない。
   if (callingBonus) toast(`呼び込みの手当 +${callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   if (bonus) toast(`指名ボーナス（魅力）+${bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
-  if (extra) toast(`急なシフトの上乗せ +${extra.toLocaleString("ja-JP")}円`, { kind: "good" });
+  if (extra) toast(`日当のうち急なシフト手当 ${extra.toLocaleString("ja-JP")}円`, { kind: "good" });
   if (condition.shiftBonus) toast(`仕上げは好調。手当 +${condition.shiftBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   const commissionExtra = pay.commission - floorShiftPay(owner.chapter, floorNight.sales, 0).commission;
   if (commissionExtra > 0) toast(`売り上手。歩合は売上の${floorCommissionPercent(commissionBonus)}%（+${commissionExtra.toLocaleString("ja-JP")}円）`, { kind: "good" });
