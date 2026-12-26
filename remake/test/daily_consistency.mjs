@@ -2,6 +2,7 @@
 // 旧バイトの接客（data/baito_events.json の抽選）は TFL63 で廃止した。店番の画面はこの VM では読まない（歩合なしで勤務だけ済む）。
 // node --experimental-vm-modules remake/test/daily_consistency.mjs
 import assert from "node:assert/strict";
+import { shopClimate } from "../js/daily/story-date.js";
 import fs from "node:fs/promises";
 import vm from "node:vm";
 import { seeded } from "../js/core/util.js";
@@ -46,6 +47,7 @@ const values = {
   "growth.js": { EXP: { tutorial: 10 }, gainExp: () => 0, growthEnabled: () => false, hidaneTotal: () => 0, readyLessons: () => [], consultLessons: async () => [] },
   "growth-effects.js": { shishaStamina: (_, delta) => delta, growthPerks: () => null, callingSalesBonus: (_, condition) => calling ? Math.round(1000 * condition.bonusRate) : 0, growthFloorPerks: () => null },
   "reel.js": { installReel() {} },
+  "story-date.js": { shopClimate },
   "weather.js": { isRainy: () => rainy, weatherOf: () => (rainy ? "rain" : "sun"), RAIN_SPOT_TEXTS: {} },
 };
 const context = vm.createContext({ Math, Set, Promise, console, AbortController }); const mods = new Map();
