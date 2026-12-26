@@ -38,8 +38,8 @@ function coachFor(cs, { first, retry, judges }) {
     if (n) return first ? `この吸い感が好きな審査員は${n}人です♪` : `この吸い感が好きな審査員は${n}人だ`;
     return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
-  const mixTip = first ? "数字は、その味が好きな審査員の人数ですッ！"
-    : "印の横の数字は、その味が好きな人数だ";
+  const mixTip = first ? "数字は味の人気度！ 苦手な人がいると下がりますッ！"
+    : "数字は味の人気度。苦手な人の分は引いてあるぞ";
   function lesson(brief, instructions) {
     const lines = retry ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }

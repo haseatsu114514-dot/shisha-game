@@ -5,7 +5,7 @@ import { el } from "../core/util.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { judgePortrait } from "./guests.js";
-import { FINAL, favoriteTaste, likingOf } from "./rules.js";
+import { FINAL, favoriteTaste, likingOf, popularity } from "./rules.js";
 
 /** 選択画面の顔札とひとこと。好みはいちばん好きな味だけを「フルーティ大好き」の形で出し、博士戦は「甘い派・刺激派」で分ける。 */
 export function judgeEntries(rival) {
@@ -23,22 +23,28 @@ export function judgeEntries(rival) {
 const LIKING = [["苦手", "▼"], ["ふつう", ""], ["好き", "♥"], ["大好き", "♥"]];
 const steps = (count, lit) => el("span.sv-steps", { "aria-hidden": "true" }, Array.from({ length: count }, (_, i) => el(lit(i) ? "i.on" : "i")));
 
-// 配合中は審査員表でハートの付く人数だけを見せる。好物・配合の採点は参照しない。
-export function tasteCounts(judges) {
-  const counts = Object.entries(GENRES).map(([id, { label, color, icon }]) => {
-    const n = judges.filter(guest => ["好き", "大好き"].includes(likingOf(guest, id))).length;
-    return el("span", { title: `${label}が好きな審査員 ${n}人`, style: { "--g": color }, dataset: { count: n } }, [
-      el("i.vtc-genre", { html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
-      el("strong", String(n)), el("small", "人"),
-    ]);
-  });
-  return el("span.vs-tastes", { "aria-hidden": "true" }, counts);
+// 上段の印と審査員表の行頭で、同じ人気度と色を使う。プラス・マイナスは色だけに頼らない。
+function tasteMark(judges, id) {
+  const { label, color, icon } = GENRES[id];
+  const score = popularity(judges, id);
+  const value = score > 0 ? "+" + score : String(score).replace("-", "−");
+  return el("span.sv-demand", {
+    title: label + "の人気度 " + value, style: { "--g": color },
+    dataset: { popularity: score, sign: score > 0 ? "plus" : score < 0 ? "minus" : "even" },
+  }, [
+    el("i.vtc-genre", { html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
+    el("strong", value),
+  ]);
+}
+
+export function tasteMarks(judges) {
+  return el("span.vs-tastes", { "aria-hidden": "true" }, Object.keys(GENRES).map(id => tasteMark(judges, id)));
 }
 
 function judgeTable(judges) {
   const row = (label, cells, props = {}) => el("tr", props, [el("th", { scope: "row" }, label), ...cells]);
   return el("table", [
-    el("thead", [el("tr", [el("td"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
+    el("thead", [el("tr", [el("td", "人気度"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
       el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.code ? "shadow" : "" })]),
       el("b", guest.code ?? guest.name), el("small", guest.alias ?? guest.camp),
     ]))])]),
@@ -46,8 +52,8 @@ function judgeTable(judges) {
       row("吸い感", judges.map(guest => el("td", { dataset: { level: "好き" } }, [
         el("b", "♥" + guest.feel), steps(DRAW_LEVELS.length, i => DRAW_LEVELS[i] === guest.feel),
       ])), { class: "sv-feel" }),
-      ...Object.entries(GENRES).map(([id, { label, color, icon }]) => row([
-        el("i", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${icon}</svg>` }), label,
+      ...Object.entries(GENRES).map(([id, { label, color }]) => row([
+        tasteMark(judges, id), label,
       ], judges.map(guest => {
         const level = likingOf(guest, id), at = LIKING.findIndex(([name]) => name === level);
         return el("td", { dataset: { level } }, [el("b", LIKING[at][1] + level), steps(LIKING.length, i => i <= at)]);
