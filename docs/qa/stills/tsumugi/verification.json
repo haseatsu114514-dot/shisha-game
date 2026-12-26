@@ -1,0 +1,204 @@
+[
+  {
+    "ids": [
+      "S051"
+    ],
+    "file": "cg_tsumugi_lover_peek.webp",
+    "attempts": 1,
+    "before": "5b65b3e4a343c7f0643a6000f5365c1e75e4a813849ec6fa681580fcdc0ab384",
+    "after": "728577fc580113fd5d1fba4e26e5385f6194d3ebb877cc6da69b7fd265f8d9b0",
+    "dimensions": "1024x1536",
+    "protectedMaxDiff": 0,
+    "mask": "masks/S051.png",
+    "comparison": "comparison/S051.webp",
+    "gameComparison": "comparison/cg_tsumugi_lover_peek-game.png",
+    "views": [
+      {
+        "file": "shots390/cg_tsumugi_lover_peek.png",
+        "vp": {
+          "width": 390,
+          "height": 844
+        },
+        "scene": "lover_tsumugi_lv1_b",
+        "config": "50% 0%",
+        "originalInEngine": true,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_tsumugi_lover_peek.webp"
+      },
+      {
+        "file": "shots320/cg_tsumugi_lover_peek.png",
+        "vp": {
+          "width": 320,
+          "height": 568
+        },
+        "scene": "lover_tsumugi_lv1_b",
+        "config": "50% 0%",
+        "originalInEngine": true,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_tsumugi_lover_peek.webp"
+      }
+    ]
+  },
+  {
+    "ids": [
+      "S052"
+    ],
+    "file": "cg_tsumugi_lover_bathpeek.webp",
+    "attempts": 1,
+    "before": "cf65eb230b6cf46070cb02e895643f8a0dcede2193c0b24962c2c94cbdb0e399",
+    "after": "b5e501f60ca813aefb733bb84d28840c4a8584308978130f831325ee123dedee",
+    "dimensions": "1024x1536",
+    "protectedMaxDiff": 0,
+    "mask": "masks/S052.png",
+    "comparison": "comparison/S052.webp",
+    "gameComparison": "comparison/cg_tsumugi_lover_bathpeek-game.png",
+    "views": [
+      {
+        "file": "shots390/cg_tsumugi_lover_bathpeek.png",
+        "vp": {
+          "width": 390,
+          "height": 844
+        },
+        "scene": "lover_tsumugi_lv5_b",
+        "config": "50% 0%",
+        "originalInEngine": true,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_tsumugi_lover_bathpeek.webp"
+      },
+      {
+        "file": "shots320/cg_tsumugi_lover_bathpeek.png",
+        "vp": {
+          "width": 320,
+          "height": 568
+        },
+        "scene": "lover_tsumugi_lv5_b",
+        "config": "50% 0%",
+        "originalInEngine": true,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_tsumugi_lover_bathpeek.webp"
+      }
+    ]
+  },
+  {
+    "ids": [
+      "S053",
+      "S054"
+    ],
+    "file": "cg_tsumugi_lover_rain.webp",
+    "attempts": 2,
+    "before": "8a9fb545a7aacebabf8bcc08544d7edb8176f08b56e80608e19a5178fc996fd4",
+    "after": "3fdbc0b1f6c2813cc921732ffcad7217c4c77b853cfd6b5357fcc96a57ef712d",
+    "dimensions": "1024x1536",
+    "protectedMaxDiff": 0,
+    "mask": "masks/S053.png",
+    "comparison": "comparison/S053.webp",
+    "gameComparison": "comparison/cg_tsumugi_lover_rain-game.png",
+    "views": [
+      {
+        "file": "shots390/cg_tsumugi_lover_rain.png",
+        "vp": {
+          "width": 390,
+          "height": 844
+        },
+        "scene": "lover_tsumugi_lv3_b",
+        "config": "50% 0%",
+        "originalInEngine": true,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_tsumugi_lover_rain.webp"
+      },
+      {
+        "file": "shots320/cg_tsumugi_lover_rain.png",
+        "vp": {
+          "width": 320,
+          "height": 568
+        },
+        "scene": "lover_tsumugi_lv3_b",
+        "config": "50% 0%",
+        "originalInEngine": true,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_tsumugi_lover_rain.webp"
+      }
+    ]
+  },
+  {
+    "ids": [
+      "S061"
+    ],
+    "file": "cg_ch4_beach_lover_tsumugi.webp",
+    "attempts": 1,
+    "before": "9821e0dbf45fc1daf165f243344823c90011961e370f9692d2fbff6145cecc3e",
+    "after": "7dfadad4694c5a941a97ad03a4110084f6e29a8f65e3b8960f7cbc0be5262bf4",
+    "dimensions": "720x1280",
+    "protectedMaxDiff": 0,
+    "mask": "masks/S061.png",
+    "comparison": "comparison/S061.webp",
+    "gameComparison": "comparison/cg_ch4_beach_lover_tsumugi-game.png",
+    "views": [
+      {
+        "file": "shots390/cg_ch4_beach_lover_tsumugi.png",
+        "vp": {
+          "width": 390,
+          "height": 844
+        },
+        "scene": "ch4_beach_lover_tsumugi",
+        "config": "50% 100%",
+        "originalInEngine": false,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_ch4_beach_lover_tsumugi.webp"
+      },
+      {
+        "file": "shots320/cg_ch4_beach_lover_tsumugi.png",
+        "vp": {
+          "width": 320,
+          "height": 568
+        },
+        "scene": "ch4_beach_lover_tsumugi",
+        "config": "50% 100%",
+        "originalInEngine": false,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_ch4_beach_lover_tsumugi.webp"
+      }
+    ]
+  },
+  {
+    "ids": [
+      "S079",
+      "S080"
+    ],
+    "file": "cg_tsumugi_lover_lv4b.webp",
+    "attempts": 1,
+    "before": "1a975507fbbfc3903613d29eda2731384370c5f9870a62f7ecaf21d63e30bd1d",
+    "after": "878b8cd3a817e2143b418c8048e1dceefb3ebcbc0a0fb723f992ada186aff313",
+    "dimensions": "720x1280",
+    "protectedMaxDiff": 0,
+    "mask": "masks/S079.png",
+    "comparison": "comparison/S079.webp",
+    "gameComparison": "comparison/cg_tsumugi_lover_lv4b-game.png",
+    "views": [
+      {
+        "file": "shots390/cg_tsumugi_lover_lv4b.png",
+        "vp": {
+          "width": 390,
+          "height": 844
+        },
+        "scene": "lover_tsumugi_lv4_b",
+        "config": "50% 0%",
+        "originalInEngine": true,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_tsumugi_lover_lv4b.webp"
+      },
+      {
+        "file": "shots320/cg_tsumugi_lover_lv4b.png",
+        "vp": {
+          "width": 320,
+          "height": 568
+        },
+        "scene": "lover_tsumugi_lv4_b",
+        "config": "50% 0%",
+        "originalInEngine": true,
+        "runtimeSha": "5f273e9078d3037286d239356f4e84d9982f468a",
+        "source": "http://127.0.0.1:8127/remake/img/cgs/portrait/cg_tsumugi_lover_lv4b.webp"
+      }
+    ]
+  }
+]
