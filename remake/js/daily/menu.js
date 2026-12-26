@@ -1013,7 +1013,7 @@ function peopleTab(choose, seen) {
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
       state.chapter === 5 ? el("p", { text: "第5章で迎える節目でも、恋愛か友情かを選べる。前の章から持ち越した告白は、帰郷後の夜に。LIMEの「こちらから誘う」で、今日会える友達や恋人を確かめよう。" }) : null,
-      el("p", { text: "♥は親しさ。まずは街で相手を訪ねて、話を重ねよう。進み方は相手によって違う。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は、どちらの道でも♥5で受け取れる。" }),
+      el("p", { text: "♥は親しさ（好感度）。まずは街で相手を訪ねて、話を重ねよう。進み方は相手によって違う。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は、どちらの道でも♥5で受け取れる。" }),
       el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。交際後はデートやLIMEで絆がLv5まで深まる。" }),
     ]),
   ];
@@ -1213,6 +1213,7 @@ function itemsTab(openRecipe, openGear, openMyShisha, seen, changeColor, keepTri
       ]),
       toolsCount ? group("tools", "回復・遊びの道具", `${toolsCount}種`, () => [
         ramune.length ? card("回復アイテム", [
+          el("p.dm-note", { text: "体力が赤になると、街の地図でラムネを使うか聞かれるよ。見送ると、赤から回復して次に赤になるまで使えない。" }),
           el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id], el))),
         ], "menu-ramune") : null,
         gear.length ? card("遊びの道具", [
