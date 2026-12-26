@@ -4,7 +4,7 @@ import { portraitStyle } from "../core/portrait-style.js";
 
 /**
  * 雲窯のろくろを iframe で開く。tiers（選べる段）・tier（はじめに選んでおく段）・cleared（クリア済みの段）は play-tiers.js の記録から。
- * 戻り値は「これにする」を押した結果（readRokuroResult で検査済み。clears にこの回クリアした段）か、やめたら null。
+ * 戻り値は「窯入れ・翌日受取」を押した結果（readRokuroResult で検査済み。clears にこの回クリアした段）か、やめたら null。
  */
 export function runRokuro({ host, signal, muted = false, volume = 0.6, musicVolume = volume, time = "day", tiers = ["easy"], tier = "easy", cleared = [] } = {}) {
   if (!host || signal?.aborted) return Promise.resolve(null);

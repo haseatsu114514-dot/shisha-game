@@ -1,3 +1,5 @@
+import { glazeImage } from "../core/making-art.js";
+import { el } from "../core/util.js";
 import { participationTicket } from "../core/participation.js";
 import { state, config, save } from "../core/state.js";
 import { on } from "../core/bus.js";
@@ -13,6 +15,22 @@ import { play } from "../vn/engine.js";
 import { playIntro } from "../vn/intro.js";
 import { runRokuro } from "../minigames/rokuro.js";
 import { arrivalSeenKey } from "./venue-arrivals.js";
+
+function pickupTicket(spec, status) {
+  const photo = el("span.rokuro-photo", [el("img", { ...glazeImage(spec.art.cool), alt: spec.name })]);
+  return el("div.participation-ticket.rokuro-pickup", [
+    photo,
+    el("div", [
+      el("div.rokuro-assessment", [
+        el("b", { text: `${TIER_LABEL[spec.tier]}　評価${spec.grade}` }),
+        el("span", { text: status }),
+      ]),
+      el("div", { text: `容量 ${spec.capacity}g　適温幅 ×${spec.widthFactor.toFixed(2)}` }),
+      el("div", { text: spec.quirk }),
+      el("small", { text: "受け取り無料・行動消費なし" }),
+    ]),
+  ]);
+}
 
 const ids = ["first", "guide", "return", "firing", "drying", "pickup", "photo"].map(name => "ch3_kumogama_" + name);
 const photoSeen = arrivalSeenKey("ch3_kumogama_photo");
@@ -63,13 +81,15 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
       const spec = hagalSpec(pending);
       const held = owner.flags._rokuro_pieces?.[rokuroKey(pending.shape, pending.family)];
       const keepBest = keepsOlderPiece(owner, pending);
-      const heldLabel = held ? `${TIER_LABEL[TIERS.includes(held.tier) ? held.tier : "normal"]}・評価${held.grade}` : "";
+      const heldLabel = held ? `${TIER_LABEL[TIERS.includes(held.tier) ? held.tier : "normal"]}${held.grade}` : "";
+      const status = keepBest ? "手元優先" : held ? "記録更新" : "初入手";
+      const use = keepBest ? `手元の${heldLabel}を残す。` : held ? `手元の${heldLabel}と入れ替える。` : "";
       const pick = await modal({ title: spec.name, signal: controller.signal,
-        renderDetails: () => participationTicket("kumogama", "受け取り"),
-        body: `${TIER_LABEL[spec.tier]}・評価${pending.grade}。${spec.family === "phunnel" ? "保温系と好相性" : "直熱系向きのストレート"}。${pending.warped ? "縁に少し歪みあり。" : ""}特徴は「${spec.quirk}」。`
-          + (keepBest ? `手元の器（${heldLabel}）を残す。` : "今日から使える。"),
-        options: [{ label: "受け取って装備", value: "equip", test: "rokuro-equip", primary: true },
-          { label: "受け取って保管", value: "store", test: "rokuro-store" },
+        renderDetails: () => pickupTicket(spec, status),
+        body: `${spec.family === "phunnel" ? "保温系と好相性" : "直熱系向き"}。${pending.warped ? "縁に歪みあり。" : ""}`
+          + use,
+        options: [{ label: keepBest ? "手元の器を装備" : "受け取って装備", value: "equip", test: "rokuro-equip", primary: true },
+          { label: keepBest ? "装備を変えずに完了" : "受け取って保管", value: "store", test: "rokuro-store" },
           { label: "あとで受け取る", value: null, test: "rokuro-back" }] });
       if (pick && current() && kilnPiece(owner) === pending && collectRokuro(owner, pick === "equip")) save();
       return false;
