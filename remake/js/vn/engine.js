@@ -627,6 +627,9 @@ function sceneStill(id) {
 }
 function collectArt(lines, urls) {
   for (const l of lines || []) {
+    // 実際に進む先の台本にある録音だけ、絵と同じ範囲で用意する。分岐の先は選択後に入る。
+    if (l.type === "sfx") SE.prepareSe?.(l.id);
+    if (l.door === "in") SE.prepareSe?.("doorbell");
     if (!l.type) for (const url of linePortraits(l)) urls.add(url);
     if (l.type === "screen" && CINEMA_SCENES.includes(l.scene)) urls.add(cinemaSceneUrl(l.scene));
     if (l.type === "show_cg") {
@@ -644,6 +647,7 @@ function requestArt(urls, r = running) {
 }
 function prefetch(dlg) {
   if (!dlg) return;
+  SE.prepareSe?.("affinity", "phone");
   const urls = collectArt((dlg.lines || []).slice(0, PREFETCH_AHEAD), new Set());
   requestArt([...urls].slice(0, PREFETCH_FIRST));
 }

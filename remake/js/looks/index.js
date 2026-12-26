@@ -17,8 +17,11 @@ async function apply(look, options) {
   for (const [id, mod] of loaded) if (id !== look) mod.setActive(false);
   if (!loaders[look]) return;
   if (!loaded.has(look)) {
-    try { loaded.set(look, await loaders[look]()); }
-    catch (error) {
+    try {
+      // 縦画面の基本CSSはモジュールと並行して取る。setActive も同じ読み込みを使う。
+      const [mod] = await Promise.all([loaders[look](), look === "vertical" ? withMinigameStyles("look-vertical") : null]);
+      loaded.set(look, mod);
+    } catch (error) {
       if (mine === revision && look === "vertical") throw error;
       console.error(`[look] ${look} を読み込めませんでした`, error);
       return;

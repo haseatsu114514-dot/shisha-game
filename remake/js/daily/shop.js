@@ -161,17 +161,17 @@ export function equipmentArtwork(item) {
   const file = rokuroArt(rokuroShape(item.id), rokuroFamily(item.id))?.cool ?? BOWL_ART[key];
   return makingArtwork(file);
 }
-function productArt(item, flavor, size = 66, generated = flavor ? generatedFlavorArt(item.id) : equipmentArtwork(item), vertical = false) {
+function productArt(item, flavor, size = 66, generated = flavor ? generatedFlavorArt(item.id) : equipmentArtwork(item), vertical = false, lazy = false) {
   const box = flavor ? FLAVOR_BOXES[item.id] : null;
   const finish = flavor ? null : equipmentArtFilter(item);
   if (vertical) {
     const missing = () => document.createDocumentFragment();
     const botanical = () => {
       return box ? shopCrop("span.shop-product-art.botanical", { url: FLAVOR_ART, box, size: [1774, 887] }, size,
-        { fallback: missing }) : missing();
+        { fallback: missing, lazy }) : missing();
     };
     const fallback = flavor ? botanical : missing;
-    return generated ? shopCrop("span.shop-product-art.generated", generated, size, { margin: .88, filter: finish, fallback }) : fallback();
+    return generated ? shopCrop("span.shop-product-art.generated", generated, size, { margin: .88, filter: finish, fallback, lazy }) : fallback();
   }
   const textArt = () => dom("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [
     dom("span.shop-type-mark", { style: flavor ? { fontSize: "11px", letterSpacing: "0", whiteSpace: "nowrap" } : {}, text: flavor ? "フレーバー" : item.type === "hms" ? "HMD" : item.type === "homeware" ? "台" : TYPE_LABEL[item.type] || "機材" }),
@@ -460,7 +460,8 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const held = flavor ? flavorStock(item.id) : boxed(item) ? coalStock(item.id) : null;
       return el(`div.shop-row.product${selected ? ".selected" : ""}${needed ? ".errand" : ""}${short ? ".short" : ""}`, [
         el("button.shop-product", { dataset: { test: `detail-${item.id}` }, "aria-label": `${name}${unit}の詳細`, onclick: () => detail(item, flavor) }, [
-          art(item, flavor), el("span.shop-main", [el("b", [name, unit ? el("span.shop-unit", { text: unit }) : null]),
+          // 縦の長い棚だけ、スクロールで近づく商品から読む。詳細・装備・ロゴはその場で読む。
+          productArt(item, flavor, 66, undefined, vertical, true), el("span.shop-main", [el("b", [name, unit ? el("span.shop-unit", { text: unit }) : null]),
             el("small.shop-feature-tags", { text: flavor ? `${priceOf(item)<item.price ? "掘り出し物 · " : ""}${flavorTags(item)}` : `${newRelease(item) ? "新発売 · " : ""}${equipmentUse(item).use}` }),
           ]),
         ]),

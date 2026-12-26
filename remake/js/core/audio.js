@@ -200,6 +200,21 @@ const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s =>
 const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "chapterCall", "loadingReady",
   "card", "save"];
 let seWarm = null;
+const sceneSe = new Set();
+let warmAllSe = false;
+const seKey = id => String(id || "").replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+
+// 解禁前に場面が決まった時は、初回の操作で読む。解禁後は録音をすぐ用意し、再生時刻は変えない。
+function prepareSe(...ids) {
+  if (!line) return;
+  for (const id of ids) {
+    for (const file of RECORDED_SE[seKey(id)]?.files || []) {
+      if (seBuffers.has(file)) continue;
+      sceneSe.add(file);
+      if (seAllowed()) void loadSeBuffer(file);
+    }
+  }
+}
 
 // 回線の順番（core/loading-prefetch.js の lineFree・needNow）。main.js が渡す。
 // 録音SEの先読みは、いま要る読み込みが無くなってから1本ずつ。曲は絵の後に取り、録音SEより先に読む（#6012）。
@@ -218,15 +233,17 @@ export function preloadSe() {
  * 画面操作の数本を先に読み、残りは手の空いた時に1本ずつ読む。読み終わる前に鳴らした音は、今までどおりその場で読みに行く。
  */
 function warmSe() {
-  if (!audioUnlocked || seWarm) return;
-  const first = [...FIRST_SE.flatMap(id => RECORDED_SE[id].files), INTRO_DRUM];
-  const rest = allSeFiles().filter(file => !first.includes(file));
+  if (!seAllowed() || seWarm) return;
+  const first = [...FIRST_SE.flatMap(id => RECORDED_SE[id].files), INTRO_DRUM, ...sceneSe];
   const idle = () => typeof requestIdleCallback === "function" ? new Promise(resolve => requestIdleCallback(resolve, { timeout: 1000 })) : null;
   seWarm = Promise.all(first.map(loadSeBuffer)).then(async () => {
-    for (const file of rest) {
-      if (seBuffers.has(file)) continue;
+    // 行き先を自由に選べる地図か、制作を開くまでは関係ない音を読まない。
+    if (line && !warmAllSe) return;
+    for (const file of allSeFiles()) {
+      if (seBuffers.has(file) || first.includes(file)) continue;
       await idle();
       await line?.lineFree();
+      if (!seAllowed()) return;
       await loadSeBuffer(file);
     }
   }).finally(() => { seWarm = null; });
@@ -1367,6 +1384,18 @@ function justChime(rate = 1) {
 
 let lastRankImpact = -Infinity;
 export const SE = {
+  prepareSe,
+  prepareScreen(name) {
+    if (!line) return;
+    if (name === "title") prepareSe("get", "crowd", "birds"); // ギャラリー・冒頭の歓声・朝の外出
+    if (name === "shop" || name === "shop-entry") prepareSe("money", "get");
+    if (name === "map" || name === "bench") {
+      if (name === "map") prepareSe("door", "doorbell", "birds", "money", "axeImpact", "diceRoll", "desertWind");
+      else prepareSe("coalSnip", "bubbling", "foilPunch");
+      warmAllSe = true;
+      warmSe();
+    }
+  },
   prepareRankImpacts() {
     if (seAllowed() && !rotateHeld) return Promise.all(Object.values(rankImpacts).map(loadSeBuffer));
   },
@@ -1839,7 +1868,7 @@ SE.foilPunch = (info) => {
 };
 
 export function playSe(id, ...args) {
-  const key = String(id || "").replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+  const key = seKey(id);
   (SE[key] || SE[id] || (() => {}))(...args);
 }
 

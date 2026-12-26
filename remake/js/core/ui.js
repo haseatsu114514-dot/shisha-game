@@ -461,6 +461,7 @@ export function refreshWeather() {
 let screenRevision = 0;
 export function showScreen(name, node, { ready = null } = {}) {
   const host = layers.screen;
+  SE.prepareScreen?.(name);
   const revision = ++screenRevision;
   const commit = () => {
     if (revision !== screenRevision) return;

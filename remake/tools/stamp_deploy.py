@@ -95,6 +95,10 @@ def stamp(site: Path, build: str, built_at: str) -> None:
     if not (remake / "js" / "bundle" / "main.js").is_file():
         sys.exit("stamp_deploy: remake/js/bundle/main.js が無い（先に node remake/tools/build_js_bundle.mjs）")
     shutil.copytree(remake / "js", remake / js_dir, dirs_exist_ok=True)
+    # VSの入口は公開版にだけ適用。無版のフォールバックには元のモジュールを残す。
+    entrance = remake / js_dir / "bundle/versus-entry.js"
+    if entrance.is_file():
+        entrance.replace(remake / js_dir / "versus/entry.js")
 
     html = index.read_text(encoding="utf-8")
     html = replace_required(html, r'import\("\./js/main\.js"\)', f'import("./{js_dir}/bundle/main.js")', "本体の import")
@@ -155,6 +159,10 @@ def stamp_trial_page(page: Path, remake: Path, build: str, built_at: str) -> Non
     html = html.replace(BUILD_META, f'<meta name="suien-build" content="{build}" data-built="{built_at}">')
     html = html.replace('<script src="js/page-boot.js"', f'<script src="js/page-boot.js?v={build}"')
     html = version_asset_refs(html, "", remake, build)
+    # 版確認と並行で取得だけを始める。起動の可否は引き続き page-boot.js が決める。
+    module = {"versus.html": "versus/entry.js", "astra.html": "bundle/astra.js"}.get(page.name)
+    if module and (remake / f"js-{build}" / module).is_file():
+        html = html.replace("</head>", f'<link rel="modulepreload" href="js-{build}/{module}">\n</head>', 1)
     page.write_text(html, encoding="utf-8")
 
 

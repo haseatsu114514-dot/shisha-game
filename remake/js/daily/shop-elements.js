@@ -47,7 +47,7 @@ export function shopEl(spec, attrs = {}, children = []) {
 
 // 絵の切り抜きは原画の座標から決める。CSS の長さの丸め（1/64px）と
 // 1280 幅の舞台を縮めた時の縦横比を保ち、小さい絵の縁がずれないようにする。
-export function shopCrop(spec, { url, box: [x, y, w, h], size: [iw, ih] }, frameSize, { margin = 1, filter, fallback } = {}) {
+export function shopCrop(spec, { url, box: [x, y, w, h], size: [iw, ih] }, frameSize, { margin = 1, filter, fallback, lazy = false } = {}) {
   const logo = Array.isArray(frameSize);
   const [width, height] = logo ? frameSize : [frameSize, frameSize];
   const scale = Math.min(width * margin / w, height * margin / h);
@@ -65,7 +65,7 @@ export function shopCrop(spec, { url, box: [x, y, w, h], size: [iw, ih] }, frame
     style: { aspectRatio: round(fw) + " / " + round(fh), "--crop-ar": Math.round(fw / fh * 1000) / 1000 },
   });
   frame.append(el("img", {
-    alt: "", draggable: "false", decoding: "async",
+    alt: "", draggable: "false", decoding: "async", loading: lazy ? "lazy" : null,
     style: { filter: filter || "", left: pct(-x, fw, w), top: pct(-y, fh, h), width: pct(iw, fw, w), height: pct(ih, fh, h) },
     onerror: fallback ? () => frame.replaceWith(fallback()) : null, src: new URL(url, document.baseURI).href,
   }));

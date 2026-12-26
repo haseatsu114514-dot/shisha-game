@@ -163,6 +163,8 @@ title.onclick = () => {
   delete title.dataset.start;
   progress = timer.atTitle();
   sound("confirm");
+  // タイトルで待っている間は対戦を読まない。選択画面と同時に作業台・曲の準備を始める。
+  void prepare().catch(() => {}); // エラーは既存の battle / free で案内する
   const previous = cardAtTitle;
   cardAtTitle = null;
   if (previous?.progress === progress) {
@@ -752,8 +754,8 @@ let trailerAttempts = 0, pendingTrailer, readyTrailer;
 async function loadTrailer() {
   if (readyTrailer) return readyTrailer;
   try {
-    const request = trailerAttempts ? import("./trailer.js?retry=" + trailerAttempts) : import("./trailer.js");
-    readyTrailer = (await request).trailer;
+    const src = trailerAttempts ? "./trailer.js?retry=" + trailerAttempts : "./trailer.js";
+    readyTrailer = (await import(src)).trailer;
     return readyTrailer;
   } catch { return null; }
 }
@@ -825,7 +827,6 @@ async function showVictory(rival, still) {
   sound("confirm");
 }
 
-// 入口を描いてから裏で準備。失敗表示は対戦を始める時だけにする。
+// モジュールが届く前に押されていたら、そのまま選択画面を開く。
 if (title.dataset.start === "pending") title.click();
 warmSelection();
-requestAnimationFrame(() => prepare().catch(() => {}));

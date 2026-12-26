@@ -168,7 +168,6 @@ export async function boot() {
     // 解説を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
     if (titleNext) void preloadBgm("title");
     else if (peekResumeOnBoot()) void warmInBackground(savedGameJobs()); // すぐ続きへ進む時は、この画面を閉じるまでの間に読み始める
-    titleReady?.();
   }, { label: "ゲームを準備しています…", ...bootOptions });
   // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は中断用の控えだけを書く（core/state.js useBedtimeSaves）。
   // 自動操作のブラウザ（navigator.webdriver）の検査は、どの時点の保存からも再開できることを調べるため、今までどおり save() のたびに書く。
@@ -179,7 +178,13 @@ export async function boot() {
   } catch { useBedtimeSaves(true); }
   // 省データ時やすぐに開始した時は、タイトルの先読みがひよりの台本まで届かない。
   // 第1・2章の開始／再開時にも取得する。先読み中なら同じ通信を共有し、開始演出は待たせない。
+  let warmAfterTitle = titleFirst;
   on("state-replaced", () => {
+    // 作業台・家の背景・全部入りの書体は、実際に開始／再開してから裏で読む。
+    if (warmAfterTitle && state) {
+      warmAfterTitle = false;
+      void warmUp();
+    }
     if (state?.chapter === 1 || state?.chapter === 2) void loadDeferredDialogues().catch(() => {});
   });
   // ゲーム中にロードした直後は、タイトルを飛ばしてそのデータから再開する
@@ -209,6 +214,8 @@ export async function boot() {
     } catch (error) { console.error("[beach-trial]", error); showTitle(titleArt); }
   }
   else showTitle(titleArt);
+  // 最初の描画を優先する。先に押された場合も setTitlePreparation が同じ読込を待つ。
+  titleReady?.();
   // 起動後の動的 import 取得失敗（公開更新で旧版チャンクが消えた場合）への復帰導線（#3463）。
   // 起動中の失敗は index.html の受け皿が担うので、接続は起動が済んでからにする。
   installStaleModuleRecovery({
@@ -231,7 +238,7 @@ export async function boot() {
   } else if (!titleFirst) warmUp();
 }
 
-/** タイトルに要る物がそろったら（titleReady）、残りをタイトルの裏で読む。終わる前に行を押したら、残りがそろってから進める。 */
+/** タイトルを開いたら（titleReady）、残りをタイトルの裏で読む。終わる前に行を押したら、残りがそろってから進める。 */
 function loadBehindTitle(titleReady) {
   let ready = false;
   const load = async () => {
@@ -240,17 +247,22 @@ function loadBehindTitle(titleReady) {
     if (ready) return;
     ready = true;
     setTitlePreparation(null);
-    warmUp();
+    // 続き・初めの会話だけを先読み。選ばれた場面の読み込みは各入口でも保証する。
+    void warmInBackground([
+      ...savedGameJobs(),
+      { light: true, run: () => import("./chapters/ch1.js") },
+      () => loadVnFonts(),
+      { light: true, run: () => loadDeferredDialogues() },
+      () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
+    ], { isCurrent: () => !state });
   };
   setTitlePreparation(() => withSceneLoading(load(), "本編を読み込んでいます…").then(() => true, error => {
     toast("本編を読み込めませんでした。通信を確認して、もう一度お試しください。");
     if (isDynamicImportFailure(error)) throw error; // 公開の更新で部品が消えていた時は、再読み込みの案内も出す（stale-module-recovery）
     return false;
   }));
-  // どちらも、失敗したら使う時（行を押した時・章に入る時）に読み直す
-  const chapter = titleReady.then(() => import("./chapters/ch1.js")).catch(() => {});
-  const loading = load().catch(() => {});
-  needNow(Promise.all([loading, chapter]));
+  // 失敗したら行を押した時に読み直す。第1章の先読みは残りのデータに回線を譲る。
+  needNow(load().catch(() => {}));
 }
 
 const SAVED_CHAPTERS = { 2: () => import("./chapters/ch2.js"), 3: () => import("./chapters/ch3.js"), 4: () => import("./chapters/ch4.js"), 5: () => import("./chapters/ch5.js") };
