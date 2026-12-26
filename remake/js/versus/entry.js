@@ -162,7 +162,7 @@ function resize() {
 resize();
 window.visualViewport?.addEventListener("resize", resize);
 document.querySelector(".sv-sizing").addEventListener("click", event => {
-  if (event.target.closest("[data-size]")) sound("cursor");
+  if (event.target.closest("[data-size], .sv-quick")) sound("cursor");
 });
 installPressFeel(root);
 
@@ -450,8 +450,10 @@ async function battle(rival, retry = false) {
     const saved = await timer.save(next);
     if (saved === null) return changedElsewhere();
     progress = next;
-    await game.announce(rival, match, first);
-    result(rival, match, prev, saved, game);
+    // 開票中に準備する。絵を待って勝負を止めない。
+    const still = match.won && preload(`img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
+    await game.announce(rival, match, first, still);
+    result(rival, match, prev, saved, game, still);
   } catch (error) { failed(error); }
 }
 
@@ -566,7 +568,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
   return panel;
 }
 
-function result(rival, match, prev, saved, game) {
+function result(rival, match, prev, saved, game, still) {
   const { won } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
@@ -640,10 +642,9 @@ function result(rival, match, prev, saved, game) {
       [action("もう一回", () => battle(rival, true)),
         action(progress.defeated.length >= RIVALS.length - 1 ? "選択画面に戻る" : "相手を変える", choose, "sv-back")]),
   ]);
-  // 倒した相手の一枚は、会話の後に自動では出さない。見たい人だけ、ここから開く。
-  if (won) {
-    const still = preload(`img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
-    still.addEventListener("load", () => {
+  // 通常はここから任意で開く。短い会話で先に見た一枚も、同じ絵を使って見返せる。
+  if (still) {
+    function addReview() {
       const review = action("スチル", async () => {
         reviewing(true);
         screen.inert = true;
@@ -655,7 +656,9 @@ function result(rival, match, prev, saved, game) {
       review.setAttribute("aria-label", rival.name + "のスチルを見る");
       review.style.setProperty("--picture", 'url("' + still.src + '")');
       screen.querySelector(".sv-winner").append(review);
-    }, { once: true });
+    }
+    if (still.naturalWidth) addReview();
+    else still.addEventListener("load", addReview, { once: true });
   }
   show(screen);
   const next = screen.querySelector(".sv-go");

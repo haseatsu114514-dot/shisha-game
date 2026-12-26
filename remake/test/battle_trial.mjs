@@ -211,6 +211,20 @@ for (const routeVersion of [1, 3]) {
   const { FLAVORS, LEAF_TASTES, RIVALS, FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
     level, stats, nextOpponent, judge, assistLevel, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
+  const { scenes, coach } = await import("../js/versus/script.js");
+  const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを、二つ" };
+  for (const { id } of [...RIVALS, FINAL]) {
+    const { brief, intro, win } = scenes[id];
+    const lines = brief.map(index => intro[index]);
+    assert.equal(brief[0], 0, "登場時に用意した立ち絵で始める");
+    assert(brief.length <= 8 && brief.every((n, i) => !i || n > brief[i - 1]));
+    assert(lines.every(line => line?.[1]), "ゲスト差し込み前の台本から抜き出す");
+    assert.equal(win[0][0], id, "勝利の一枚にはその店主の台詞を重ねる");
+    if (id === FINAL.id) {
+      for (const rival of RIVALS) assert(lines.some(([speaker]) => speaker === rival.id));
+    } else assert(lines.some(([, line]) => line.includes(hints[id])), "常連のヒントを残す");
+  }
+  assert.match(coach.hello[coach.brief.at(-1)][1], /水入れ/);
   const before = localStorage.getItem(core.SAVE_KEY);
   const cup = (score, mix, feel = "普通") => ({ score, mix, feel });
   const winners = votes => votes.ballots.map(b => b.winner);

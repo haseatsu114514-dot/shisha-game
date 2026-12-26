@@ -118,7 +118,7 @@
       <span class="sv-start">TAP TO START</span>
     </button>
     <div class="sv-size">
-      <button type="button" class="sv-settings" aria-label="表示設定" aria-haspopup="dialog" title="表示設定">
+      <button type="button" class="sv-settings" aria-label="画面と会話の設定" aria-haspopup="dialog" title="画面と会話の設定">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 2-.4 2.5-2.3 1.3-2.5-.7L2 9l1.9 1.8v2.4L2 15l2.3 3.9 2.5-.7 2.3 1.3.4 2.5h5l.4-2.5 2.3-1.3 2.5.7L22 15l-1.9-1.8v-2.4L22 9l-2.3-3.9-2.5.7-2.3-1.3-.4-2.5Z"/><circle cx="12" cy="12" r="3.5"/></svg>
       </button>
       <button type="button" class="sv-full" aria-haspopup="false">
@@ -133,7 +133,7 @@
     <noscript>水煙VSを遊ぶには JavaScript が必要です。</noscript>
   </main>
   <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
-    <h2 id="sv-sizing-title">表示設定</h2>
+    <h2 id="sv-sizing-title">画面と会話の設定</h2>
     <button type="button" data-size="x" aria-pressed="true">
       <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M5 9h30M5 47h30M17 51h6M13 23l7-7 7 7M13 33l7 7 7-7M20 17v22"/></svg>
       <span>画面に合わせる<small>Xなどのアプリ内で遊ぶときに</small></span>
@@ -141,6 +141,11 @@
     <button type="button" data-size="normal" aria-pressed="false">
       <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M17 51h6M9 13h22v30H9zM13 23v-6h6m2 22h6v-6"/></svg>
       <span>本編サイズ<small>本編と同じ縦横比で遊ぶ</small></span>
+    </button>
+    <button type="button" class="sv-quick" aria-pressed="false">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 5h34v23H20l-10 8v-8H3z"/><path d="m12 11 6 6-6 6m9-12 6 6-6 6"/></svg>
+      <span>会話を短く<small>勝ったらスチルとひとこと</small></span>
+      <b aria-hidden="true">OFF</b>
     </button>
     <form method="dialog"><button>閉じる</button></form>
   </dialog>
@@ -197,12 +202,25 @@
       titleButton.querySelector(".sv-catch").textContent = "一台のシーシャで、ライバル店に挑め！";
     }
 
-    // ページの版を確認中でも、表示サイズだけはすぐ変えられるようにする。
+    // ページの版を確認中でも、画面と会話の設定をすぐ変えられるようにする。
     const sizing = document.querySelector(".sv-sizing");
     const sizeButtons = sizing.querySelectorAll("[data-size]");
+    const quick = sizing.querySelector(".sv-quick");
+    const quickKey = "suien_versus_quick";
+    function setQuick(enabled) {
+      document.documentElement.toggleAttribute("data-vs-quick", enabled);
+      quick.setAttribute("aria-pressed", String(enabled));
+      quick.querySelector("b").textContent = enabled ? "ON" : "OFF";
+    }
+    try { setQuick(localStorage.getItem(quickKey) === "1"); } catch { /* 通常の台本で始める */ }
+    quick.onclick = () => {
+      const enabled = quick.getAttribute("aria-pressed") !== "true";
+      setQuick(enabled);
+      try { localStorage.setItem(quickKey, enabled ? "1" : "0"); } catch { /* 今回だけ */ }
+    };
     document.querySelector(".sv-settings").onclick = () => {
       sizing.showModal();
-      sizing.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+      sizing.querySelector('[data-size][aria-pressed="true"]').focus({ preventScroll: true });
     };
     for (const button of sizeButtons) button.addEventListener("click", () => {
       document.documentElement.dataset.vsSize = button.dataset.size;

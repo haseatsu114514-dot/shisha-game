@@ -1859,7 +1859,7 @@ html, body { overscroll-behavior: none; }
   clip-path: var(--menu-cut);
 }
 .sv-sizing :focus-visible, .sv-browser :focus-visible { outline: 3px solid #8e61de; outline-offset: -4px; }
-.sv-sizing [data-size] {
+.sv-sizing :is([data-size], .sv-quick) {
   text-align: left;
   display: grid;
   grid-template-columns: 32px 1fr 16px;
@@ -1872,7 +1872,7 @@ html, body { overscroll-behavior: none; }
   clip-path: polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);
 }
 .sv-sizing [aria-pressed="true"] { background: #ffe272; color: #281240; }
-.sv-sizing [aria-pressed="true"]::after {
+.sv-sizing [data-size][aria-pressed="true"]::after {
   content: "";
   width: 14px;
   height: 8px;
@@ -1882,6 +1882,32 @@ html, body { overscroll-behavior: none; }
 }
 .sv-sizing svg { width: 100%; stroke: currentColor; stroke-width: 2.5; fill: none; }
 .sv-sizing small { display: block; margin-top: .2em; font: 700 clamp(13px,3.65vw,14px)/1.35 var(--font); text-wrap: pretty; }
+/* 会話は二択の画面サイズと独立したスイッチ。 */
+.sv-sizing button.sv-quick {
+  background: #e9dfff;
+  color: #32145a;
+  grid-template-columns: 32px 1fr auto;
+  padding-block: .55em;
+  clip-path: none;
+  border-left: 4px solid #7239c6;
+}
+.sv-sizing .sv-quick b {
+  padding: .2em 0;
+  width: 3.4em;
+  color: white;
+  background: #5a4a70;
+  text-align: center;
+  font: italic 900 14px/1.35 var(--font);
+  clip-path: var(--menu-cut);
+}
+.sv-sizing .sv-quick[aria-pressed="true"] { background: #5523a1; color: white; }
+.sv-sizing .sv-quick[aria-pressed="true"] b { background: #ffe272; color: #281240; }
+@media (max-height: 520px), (max-width: 355px) {
+  .sv-sizing { --pad: 8px; }
+  .sv-sizing h2 { min-height: 44px; font-size: 18px; }
+  .sv-sizing :is([data-size],button.sv-quick) { padding: .4em .5em; gap: .35em; font-size: 16px; }
+  .sv-sizing button.sv-quick { grid-template-columns: 25px 1fr auto; }
+}
 .sv-sizing form { margin: 0 auto; width: 72%; }
 .sv-sizing form button { background: #6032b5; color: white; }
 
