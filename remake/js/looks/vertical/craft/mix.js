@@ -59,43 +59,68 @@ function mixAdvice(rule) {
 
 // 水煙VSだけは全銘柄が棚に並ぶ。棚で1g足し、内訳では増やさずに選び直す。
 function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
-  const goal = el("b"), target = el("b");
+  const kinds = el("strong"), grams = el("strong"), capacity = el("b");
+  const target = el("div.vtc-mix-target", { role: "group" }, [
+    el("span", [kinds, " / " + mixLimit + "種"]),
+    el("span", [grams, " / ", capacity]),
+  ]);
   const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
   const empty = el("span", "まだ葉が入っていません");
+  let full = false;
   const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" }, [empty]);
   spots.summary = el("div.vtc-mix-summary", { dataset: { test: "vt-mix-summary" } }, [
-    el("div.vtc-mix-target", [goal, target]), bar, list,
+    target, bar, list,
   ]);
   ctrl.prepend(spots.summary);
   ok.classList.remove("vtc-ok");
   return {
-    onMixSelection,
+    select(item, selected) {
+      setAttr(item.summary.entry, "aria-pressed", String(selected));
+      item.summary.segment.classList.toggle("is-current", selected);
+      if (selected) onMixSelection?.(item.families, item.id);
+    },
     add(item, name, pack, onclick) {
-      const segment = el("i", { style: { background: flavorColor(item.id) } });
+      // バーと内訳の色を対応させる。同じ系統で同色になる葉は箱の色で分ける。
+      const color = item.id === "chocolate" ? "#be7a59" : item.id === "white_gummy_bear" ? "#f5f1e4" : flavorColor(item.id);
+      const segment = el("i", { style: { background: color } });
       const count = el("b");
       // 5種以上の小さな札にはミックス名の短い呼び名を使う。棚と読み上げは正式名。
       const short = item.id === "double_apple" ? "アップル" : FLAVORS[item.id]?.label || name;
       const entry = el("button", { type: "button", hidden: true, "aria-pressed": "false",
-        dataset: { test: "vt-mix-entry-" + item.id }, onclick,
+        dataset: { test: "vt-mix-entry-" + item.id }, style: { "--leaf-ink": color }, onclick,
       }, [pack.cloneNode(true), el("span.vtc-mix-name", name), el("span.vtc-mix-short", { text: short, "aria-hidden": "true" }), count]);
       bar.append(segment);
       list.append(entry);
-      return { segment, count, entry };
+      const addLabel = item.tile.getAttribute("aria-label");
+      const selectLabel = [name + "を選ぶ", ...item.families.map(key => GENRES[key].name)].join("、");
+      return { segment, count, entry, addLabel, selectLabel };
     },
     sync(rows, total, cap, disabled) {
+      const atCapacity = total >= cap;
+      let used = 0;
       for (const item of rows) {
-        const { entry, segment, count } = item.summary;
+        const { entry, segment, count, selectLabel, addLabel } = item.summary;
+        if (full !== atCapacity) setAttr(item.tile, "aria-label", atCapacity ? selectLabel : addLabel);
         const weight = Number(item.row.grams);
+        if (weight) used++;
         if (count.textContent !== weight + "g") {
           setText(count, weight + "g");
           segment.style.width = (weight * 100 / cap) + "%";
           entry.hidden = !weight;
         }
       }
+      full = atCapacity;
       setFlag(empty, "hidden", total > 0);
-      setText(goal, total >= cap ? "先に－で減らす" : `最大${mixLimit}種類`);
-      setText(target, "規定 " + cap + "g");
-      setText(ok, disabled ? "あと" + (cap - total) + "gで決定できる" : "この配合で決定");
+      setText(kinds, String(used));
+      setText(grams, String(total));
+      if (capacity.textContent !== cap + "g") {
+        setText(capacity, cap + "g");
+        bar.style.setProperty("--mix-cap", cap);
+      }
+      setAttr(target, "aria-label", `最大${mixLimit}種類のうち${used}種類、${cap}g中${total}g`);
+      const action = disabled ? "あと" + (cap - total) + "gで決定できる" : "この配合で決定";
+      setText(ok, action);
+      setAttr(ok, "aria-label", action);
     },
   };
 }
@@ -176,14 +201,13 @@ export const mixView = {
         if (chosen) { holds.get(chosen.minus).end(); holds.get(chosen.plus).end(); }
         if (chosen) {
           setAttr(chosen.tile, "aria-pressed", "false");
-          if (summary) setAttr(chosen.summary.entry, "aria-pressed", "false");
+          summary?.select(chosen, false);
         }
         chosen = item;
         selection.flavor = item.id;
         setAttr(item.tile, "aria-pressed", "true");
-        if (summary) setAttr(item.summary.entry, "aria-pressed", "true");
+        summary?.select(item, true);
         selected.replaceChildren(item.info, item.minus, item.amount, item.plus);
-        summary?.onMixSelection?.(item.families);
       }
       if (!item.tile.hidden) item.tile.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
@@ -286,14 +310,15 @@ export const mixView = {
             const minus = control(row.minus, true), plus = control(row.plus, true);
             const grams = el("span"), ratio = el("small");
             const item = { id, families, tile, info, minus, plus, row, badge, amount: el("b", [grams, ratio]), grams, ratio, limit: row.limit };
-            if (summary) item.summary = summary.add(item, name, pack, () => select(item));
+            if (summary) item.summary = summary.add(item, name, pack, () => { select(item); sync(); });
             tile.onclick = event => {
               if (event.detail && moved) return;
               select(item);
               // 棚のタップでも＋ボタンと同じく1g入れる（#5956・オーナー決定 2026-12-22 で縦画面にも展開）。
               // ＋ボタンの click そのものを経由するので、容量・在庫・課題・交換の制限と無効時の扱いは＋と完全に同じ。
               // 長押しリピートは付かない（1タップ=1g、二重加算なし）。
-              item.plus.click();
+              if (summary && item.plus.disabled) sync(); // 満量では選択だけが変わる。
+              else item.plus.click();
             };
             return item;
           });
@@ -342,7 +367,7 @@ export const mixView = {
         showMixAmount(vessel, cs, total, cap, 145);
         setText(grams, `${rule.fixed ? total : total.toFixed(1)}g`);
         setFlag(ok, "disabled", live.disabled);
-        setAttr(ok, "aria-label", live.soul ? "魂の一台で決定" : "決定");
+        if (!summary) setAttr(ok, "aria-label", live.soul ? "魂の一台で決定" : "決定");
         setAttr(ok, "title", live.confirmLabel);
       },
     };
