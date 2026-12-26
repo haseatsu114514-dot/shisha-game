@@ -1,6 +1,6 @@
 # 水煙前線　店舗の縦背景
 
-[全構図の比較を開く](gallery.html)　[制作と検品の手順](STYLE.md)　[単独での再出力記録](reopened.tsv)
+[全構図の比較を開く](gallery.html)　[制作と検品の手順](STYLE.md)　[単独での再出力記録](reopened.tsv)　[tonari の照明比較（#6260）](lighting/README.md)
 
 | 対象 | 完了 | 保留 |
 | --- | ---: | ---: |

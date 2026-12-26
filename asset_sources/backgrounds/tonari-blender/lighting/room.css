@@ -1,0 +1,56 @@
+/* 3 列のカメラは共通。配置面と光は一緒に寄せ、話者と文字窓には光を掛けない。 */
+/* 発光の有無で Chromium の背景の補間が切り替わらないよう、3列とも独立に描画。 */
+[data-tonari] { isolation: isolate; will-change: transform; }
+[data-tonari] > .study-plane { overflow: hidden; }
+[data-tonari]:not([data-ready="yes"]) .lit { display: none; }
+.study-plane :is(.study-art, .room-tone, .lit, .unlit),
+.study-plane .vt-weather[data-mode="indoor"] {
+  position: absolute; inset: 0; width: 100%; height: 100%; translate: none;
+}
+.study-plane > span:not([data-loaded]) { visibility: inherit; }
+.study-plane :is(.lamp, .shade-cover, .glass-reflection, .plaster-reflection) { position: absolute; }
+.study-plane .lit { mix-blend-mode: screen; }
+.study-plane .lamp:not([data-loaded]) { visibility: hidden; }
+.study-plane .lamp img { display: block; filter: blur(.95cqw); }
+.study-plane .lamp::after { inset: 4%; opacity: .72; }
+.study-plane .plaster-reflection {
+  background: radial-gradient(ellipse closest-side, #ffa94e9c, transparent);
+}
+.study-plane .glass-reflection {
+  background: radial-gradient(ellipse closest-side, #ffd79261, transparent);
+}
+
+/* 原画の夕方版はないため昼の構図を共用。 */
+.vt-opening.tonari-opening:is([data-shot="room"], [data-shot="lamps"], [data-shot="empty"]) .to-room,
+.study-opening .study-art, [data-cut="tonari-dusk"] {
+  filter: brightness(.86) sepia(.12) saturate(1.13);
+}
+[data-cut="light"] .study-plane { transform: scale(3); transform-origin: 24% 3%; }
+.study-opening .atelier-haze { top: 24%; opacity: .46; }
+.study-plane .shade-cover {
+  background: #201c2ac5; border-radius: 47%; filter: blur(.34cqw);
+}
+.study-plane .room-tone {
+  background: linear-gradient(#121529ab, #13193170 46%, #1914268a);
+}
+.study-plane :is(.unlit, .room-tone) { opacity: 0; }
+[data-cut="tonari-closed"] :is(.unlit, .room-tone) { opacity: 1; }
+[data-cut="tonari-closed"] .lit { display: none; }
+
+/* 本編 atelier.js と同じ開始・間隔・長さ。行を送ると同じ部屋の通常表示に戻る。 */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) [data-cut="lights"]:not([data-ready="yes"]) :is(.room-tone, .unlit) { opacity: 1; }
+  body:not(.reduce-shake) [data-cut="lights"][data-ready="yes"] .unlit { animation: tonari-reveal 550ms linear var(--delay) both; }
+  body:not(.reduce-shake) [data-cut="lights"][data-ready="yes"] .lit { animation: tonari-reveal 550ms linear var(--delay) reverse both; }
+  body:not(.reduce-shake) [data-cut="lights"][data-ready="yes"] .room-tone { animation: tonari-reveal 1490ms linear 250ms both; }
+}
+@keyframes tonari-reveal { from { opacity: 1; } to { opacity: 0; } }
+
+/* #6238 と同条件の通常比較と別に、雨天で現行の話者フォーカスも並べる。 */
+.vt-shell:not([data-room-only]) .vt-pic:has(.vt-actors:not([hidden]) > .vt-actor:not(.leave)) .vt-bgimg[data-tonari]:has(.vt-weather) {
+  filter: blur(calc(.18 * var(--u))) brightness(.88) saturate(.92);
+  transform: scale(1.026);
+}
+.study-backdrop {
+  position: absolute; inset: 0; background-size: cover; background-position: 50% 40%; will-change: transform;
+}

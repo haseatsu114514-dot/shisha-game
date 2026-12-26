@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>tonari の照明比較｜水煙前線</title>
+<style>
+  :root {
+    --paper: #f9edda; --brass: #efbd81; --dim: #cfb8a7; --line: #5d4435;
+    --serif: Georgia, "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+  }
+  * { box-sizing: border-box }
+  body {
+    background: radial-gradient(ellipse at 22% 0, #352219, transparent 32rem) #18110e;
+    color: var(--paper); margin: 0; padding: 0 clamp(12px,3vw,36px) 32px;
+    min-height: 100vh; font: 14px/1.55 "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif;
+  }
+  main { max-width: 1220px; margin: auto }
+  header, nav, a, .group { display: flex; align-items: center }
+  header { gap: 14px; padding: 20px 0 }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+  .mark { width: 34px; color: var(--brass) }
+  h1 { font: 600 25px/1.4 var(--serif); letter-spacing: .04em; margin: 0 }
+  small { display: block; font: bold 13px/1.4 var(--serif); letter-spacing: .18em; color: var(--brass) }
+  a, select, button {
+    min-height: 42px; color: inherit; font: inherit; background: transparent; border: none;
+    cursor: pointer; touch-action: manipulation; padding: 0; font-variant-numeric: tabular-nums;
+  }
+  :focus-visible { outline: 2px solid #ffe3a9; outline-offset: -2px }
+  a { color: var(--brass); margin-left: auto; text-decoration: none; gap: 6px }
+  a svg, button svg { width: 18px; vertical-align: middle }
+  nav { flex-wrap: wrap; gap: 12px }
+  .group { border: 1px solid var(--line); background: #251a15; border-radius: 9px; padding: 3px }
+  .picker { flex: 1 }
+  .picker button { width: 42px; color: var(--brass); border-radius: 6px }
+  select {
+    flex: 1; min-width: 0; font-size: 16px; text-align: center; text-align-last: center;
+    background: #30211a; border-radius: 6px;
+  }
+  fieldset { margin: 0; min-width: 0; gap: 2px }
+  label { position: relative; flex: 1; cursor: pointer }
+  input { position: absolute; opacity: 0 }
+  label span {
+    display: block; white-space: nowrap; padding: 0 18px; line-height: 42px;
+    text-align: center; border-radius: 6px; font-variant-numeric: tabular-nums;
+  }
+  input:checked + span { color: #2b1b12; background: #f2d3a7; font-weight: bold }
+  input:focus-visible + span { outline: 2px solid var(--brass); outline-offset: 1px }
+  figure { margin: 20px auto 0 }
+  figcaption { position: sticky; top: 0; z-index: 1; background: #211711; display: flex }
+  figcaption button { flex: 1; min-width: 0; border: 1px solid var(--line); font-weight: bold }
+  figcaption button + button { border-left: 0 }
+  figcaption [aria-pressed=true] { color: var(--brass); background: #483022; box-shadow: inset 0 -3px var(--brass) }
+  #crop { margin: auto; overflow: hidden }
+  img { display: block; height: auto }
+  p { color: var(--dim); text-align: center; margin: 12px 0; font-size: 13px }
+  [hidden] { display: none !important }
+  @media (hover:hover) {
+    button:hover, input:not(:checked) + span:hover { background: #493429 }
+    a:hover { text-decoration: underline }
+  }
+  @media (max-width: 840px) {
+    header { gap: 9px; padding: 12px 0 }
+    .mark { width: 25px }
+    h1 { font-size: 19px }
+    small { font-size: 12px }
+    nav { gap: 8px }
+    .picker { flex: 1 0 100% }
+    fieldset { flex: 1 0 auto }
+    label span { padding: 0 4px }
+    figure { margin-top: 12px }
+  }
+  @media (max-width: 410px) {
+    body { font-size: 12px; font-weight: bold }
+    h1 { font-size: 17px }
+    label span { padding: 0 2px }
+    figure { margin-inline: -12px }
+    p { font-size: 12px }
+  }
+</style>
+<main>
+  <header>
+    <svg class="mark" aria-hidden="true" viewBox="0 0 44 68">
+      <path d="M22 1v8m-3 3 3-3 3 3-3 3zM11 23h22L22 15zM11 23C0 33 0 38 11 47h22c11-9 11-14 0-24M11 47l11 8 11-8M22 55v6m0-1-2 6m2-6 2 6"/>
+      <path d="M16 23Q6 35 16 47M28 23q10 12 0 24M22 23l9 12-9 12-9-12zM4 35h9m18 0h9"/>
+      <path fill="currentColor" stroke="none" d="M22 28q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/>
+    </svg>
+    <h1><small>水煙前線</small>tonari の照明比較</h1>
+    <a id="open" target="_blank" rel="noopener">原寸を開く
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L9 15m1-10H4v15h15v-6"/></svg>
+    </a>
+  </header>
+  <nav aria-label="比較する画面">
+    <div class="group picker">
+      <button id="prev" aria-label="前の場面"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <select id="scene" aria-label="場面">
+        <optgroup label="店内の比較">
+          <option value="day">晴れ・昼</option>
+          <option value="night">晴れ・夜</option>
+          <option value="overcast_day">曇り・昼</option>
+          <option value="overcast_night">曇り・夜</option>
+          <option value="rain_day">雨・昼</option>
+          <option value="rain_night">雨・夜</option>
+        </optgroup>
+        <optgroup label="会話中の演出">
+          <option value="ch1">第1章　ランプの寄り</option>
+          <option value="ch3">第3章　段階点灯</option>
+          <option value="cuts">夕方と消灯から会話へ</option>
+          <option value="reduced">揺れ軽減</option>
+        </optgroup>
+      </select>
+      <button id="next" aria-label="次の場面"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <fieldset id="kind" class="group" aria-label="表示内容">
+      <label><input type="radio" name="kind" value="room" checked><span>背景</span></label>
+      <label><input type="radio" name="kind" value="talk"><span>会話</span></label>
+    </fieldset>
+    <fieldset class="group" aria-label="撮影サイズ">
+      <label><input type="radio" name="size" value="390" checked><span>390×844</span></label>
+      <label><input type="radio" name="size" value="320"><span>320×568</span></label>
+    </fieldset>
+  </nav>
+  <figure>
+    <figcaption aria-label="見出しを選んで1枚表示と一覧を切り替え"></figcaption>
+    <div id="crop"><img alt=""></div>
+    <p id="error" hidden role="alert">比較画像を開けません。evidence フォルダに Git LFS の画像があるか確認してください。</p>
+  </figure>
+  <p id="hint" aria-live="polite"></p>
+  <a id="movie" href="evidence/tonari-6260.mp4" target="_blank" rel="noopener" style="justify-content:center">▶　寄りと点灯を動画で見る（18秒・無音）</a>
+</main>
+<script>
+  const $ = selector => document.querySelector(selector);
+  const scene = $("#scene"), labels = $("figcaption"), image = $("img");
+  const comparison = ["旧アニメ版", "#6238", "照明調整"];
+  const cuts = {
+    ch1: ["夕方", "寄りと煙", "引き"],
+    ch3: ["消灯", "1段目", "2段目", "全点灯"],
+    cuts: ["夕方", "会話へ", "消灯", "会話へ"],
+    reduced: ["寄り", "点灯", "雨夜・話者"],
+  };
+  let panels, selected = -1;
+
+  // 1枚表示でも同じ比較画像を使い、見出しを切り替えたときの位置を揃える。
+  function display(index) {
+    selected = index;
+    const width = Number($("[name=size]:checked").value);
+    const all = index === -1;
+    $("figure").style.maxWidth = width * panels.length + "px";
+    $("#crop").style.maxWidth = width * (all ? panels.length : 1) + "px";
+    image.style.width = (all ? 1 : panels.length) * 100 + "%";
+    image.style.marginLeft = (all ? 0 : -index * 100) + "%";
+    image.alt = scene.selectedOptions[0].text + "　" + (all ? panels.join("、") : panels[index]);
+    Array.from(labels.children).forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+    $("#hint").textContent = all ? "見出しを押すと、1枚ずつ比較できます。" : "選択中の見出しをもう一度押すと一覧に戻ります。";
+  }
+
+  function show() {
+    const set = cuts[scene.value] || comparison;
+    const isRoom = set === comparison;
+    $("#kind").hidden = !isRoom;
+    if (panels !== set) {
+      panels = set;
+      selected = -1;
+      labels.replaceChildren(...panels.map((title, i) => {
+        const button = document.createElement("button");
+        button.textContent = title;
+        button.setAttribute("aria-label", (i + 1) + "枚目　" + title);
+        button.onclick = () => display(selected === i ? -1 : i);
+        return button;
+      }));
+    }
+    const kind = isRoom ? "-" + $("[name=kind]:checked").value : "";
+    const file = scene.value + kind + "-" + $("[name=size]:checked").value + ".webp";
+    $("#error").hidden = true;
+    image.hidden = false;
+    image.src = $("#open").href = "evidence/" + file;
+    display(selected);
+  }
+  image.onerror = () => { image.hidden = true; $("#error").hidden = false; };
+  $("nav").onchange = show;
+  function move(step) {
+    const count = scene.options.length;
+    scene.selectedIndex = (scene.selectedIndex + count + step) % count;
+    show();
+  }
+  $("#prev").onclick = () => move(-1);
+  $("#next").onclick = () => move(1);
+  show();
+</script>
+</html>
