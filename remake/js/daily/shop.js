@@ -501,7 +501,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       // 確認中は売り場の札が縦のシートから外れる。戻る先の同じ一覧がまだ有効か確かめる。
       const active = button => live() && products.some(row => row.contains(button));
       rows.push(...goodsSellRows(() => { if (live()) { save(); render(); } }, confirmSale, vertical ? active : undefined));
-      return rows.length ? rows : [el("p.shop-empty", { text: "売れる物がありません（装備中の機材は売れません）" })];
+      return rows.length ? [el("p", { text: "装備中の品は売れません。店頭の機材は「機材」で写真を押して性能を比較できます。" }), ...rows] : [el("p.shop-empty", { text: "売れる物がありません（装備中の機材は売れません）" })];
     };
     function render(focusTest = null) {
       if (finished || state !== session) return;
@@ -538,7 +538,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         : tab === "equip" ? DB.equipment.filter(onSale).map(e => productRow(e, false, total))
         : tab === "kuji" ? kujiRows(() => { if (live()) render(); }, kujiShop, purchaseBudget) : sellRows();
       const budget = purchaseBudget(cart.get(errand) || 0);
-      summary.replaceChildren(el("small", { text: "合計" }), el("strong", { text: priceText(total) }));
+      summary.replaceChildren(el("small", { text: vertical && count ? "内訳›" : "合計" }), el("strong", { text: priceText(total) }));
       if (total > budget) summary.append(el("span.short", { text: `あと ${priceText(total - budget)}` }));
       summary.disabled = !count;
       summary.setAttribute("aria-label", `選択した${count}点の内容を確認。合計${yen(total)}`);

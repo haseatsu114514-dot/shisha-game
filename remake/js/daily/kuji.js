@@ -756,7 +756,7 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
     // 券で引くボタン（限定台くじは0枚でも出す・第5章の本店で手に入ると分かるように）と、お金で引くボタン（金色）
     const passButton = !empty && (g.limited || pass.have > 0)
       ? buyButton(count, face(`${pass.name}で${times}`, `${count * pass.per}枚使う`), `kuji-${g.id}-${pass.pay}`, pass.pay, ".kuji-draw-ticket") : null;
-    const moneyButton = empty ? buyButton(1, "売り切れ", `kuji-${g.id}`)
+    const moneyButton = empty ? buyButton(1, pass.have ? `売り切れ（くじ券${pass.have}枚所持）` : "売り切れ", `kuji-${g.id}`)
       : buyButton(count, face(`${times}引く`, yen2(price * count)), `kuji-${g.id}`, "money", ".kuji-draw-money");
     // バナー → 当たる物 → 回数と引くボタン（縦画面で入りきらない時は、回数と引くボタンが下端に貼りつく）
     rows.push(el(`div.shop-row.kuji-row.kuji-look-${machineOf(g).look}${empty ? ".is-empty" : ""}`, { dataset: { test: `kuji-row-${g.id}` } }, [
