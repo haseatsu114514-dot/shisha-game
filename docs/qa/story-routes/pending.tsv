@@ -90,6 +90,7 @@ ch4_longlong_first	first_meeting	14	T	after_tournament	第4章の自由行動は
 ch4_longlong_fifth	main	44	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_longlong_bond_finale	main	0	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 hiyori_bond_finale	main	3	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+samechan_shop_first	not_familiar	0	F	new_guest	Sは店先で初対面、Smは試煙会で初対面。第2章D9夜の試煙会で呼び名が判明してから開店。旧試煙会済みの保存は別。ch2-story-data.js、ch2_main.json、core/affinity-stages.js
 samechan_shop_closing_check	main	22	F	movie	S・g。閉店時の会話は静かな席の完了後。movieの選択肢経由は確認。daily/samechan.js entryEvents
 samechan_bond_finale	main	14	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 ch4_festa_bond_3	main	30	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
@@ -109,6 +110,10 @@ bond_after_noor_short_a	main	-	-	全体	Z・Nfで5本読了後は現地の小会
 bond_after_noor_short_b	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
 bond_after_noor_short_c	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
 bond_after_noor_short_d	main	-	-	全体	Z・Nfで5本読了後は現地の小会話。第4章の最短7日目に締めくくっても残り5日。第5章のデスクはstoryだけ。ch4-desert-progress.js、ch5-dubai.js
+bond_after_samechan_short_a	main	-	-	全体	Smで訪問日を保存。開店後は1日1回で、第2章D10〜13と東京・ドバイの準備各3日の計10日以内。初回・静かな席・閉店・♥4・♥5・締めくくりの後に5話分の枠がない。Shで5話後は通常会話。spot-access.js、daily/samechan.js、ch5-shops.js
+bond_after_samechan_short_b	main	-	-	全体	Smで訪問日を保存。開店後は1日1回で、第2章D10〜13と東京・ドバイの準備各3日の計10日以内。初回・静かな席・閉店・♥4・♥5・締めくくりの後に5話分の枠がない。Shで5話後は通常会話。spot-access.js、daily/samechan.js、ch5-shops.js
+bond_after_samechan_short_c	main	-	-	全体	Smで訪問日を保存。開店後は1日1回で、第2章D10〜13と東京・ドバイの準備各3日の計10日以内。初回・静かな席・閉店・♥4・♥5・締めくくりの後に5話分の枠がない。Shで5話後は通常会話。spot-access.js、daily/samechan.js、ch5-shops.js
+bond_after_samechan_short_d	main	-	-	全体	Smで訪問日を保存。開店後は1日1回で、第2章D10〜13と東京・ドバイの準備各3日の計10日以内。初回・静かな席・閉店・♥4・♥5・締めくくりの後に5話分の枠がない。Shで5話後は通常会話。spot-access.js、daily/samechan.js、ch5-shops.js
 bond_after_sheikh_short_a	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
 bond_after_sheikh_short_b	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
 bond_after_sheikh_short_c	main	-	-	全体	zで各5本読了。第5章にのみ締めくくりがあり、屋敷と中庭はstoryのときだけ差し替える。ch5-dubai.js
