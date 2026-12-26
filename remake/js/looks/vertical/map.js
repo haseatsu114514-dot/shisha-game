@@ -73,6 +73,7 @@ function livePin(id, map = liveMap()) {
 // 体力の増減も、もらえる経験値も、数字で出さない（STN01・STN03・STN04）。
 function facilitySummary(pin) {
   if (pin.locked || pin.guide) return "";
+  if (pin.id === "axe_bar" && state.slot === 0) return "夜から営業。記録の閲覧は無料";
   if (pin.id === "kannon" && pin.category === "board") return "心得の盤を開く。時間消費なし";
   const rumor = stationRumorLabel(state, pin.id);
   if (rumor) return rumor;
