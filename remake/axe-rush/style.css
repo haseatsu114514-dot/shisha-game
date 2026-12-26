@@ -1194,6 +1194,11 @@
       .cut[data-id="coach"] { transition: none; }
       .play::before, .lane { transition: transform .2s ease-out; }
       .play[data-phase="result"] .bubble { animation: rush-enter .22s ease-out; }
+      &[data-stuck="true"][data-actor="player"][data-tutorial="false"] .play[data-phase="result"] {
+        .console, .solo > div { animation: rush-enter .14s var(--stamp-delay) backwards; }
+        .bubble { animation-delay: var(--stamp-delay); }
+        .hajime, .cut { transition-delay: var(--stamp-delay), 0s, 0s, 0s; }
+      }
     }
     [data-reduced-motion="false"][data-actor="opponent"] {
       .play[data-phase="cpu"] .cut { animation: rush-ready .6s both; }
@@ -1672,28 +1677,31 @@
     height: auto;
     overflow: visible;
   }
+  /* Let the blade bite and the first chips clear before stamping the score. */
+  .play { --stamp-delay: 0s; }
+  [data-stuck="true"] .play { --stamp-delay: .13s; }
   .burst:not(.still) .rush-plank {
     transform-origin: center;
-    animation: rush-stamp 0.32s both;
+    animation: rush-stamp .24s var(--stamp-delay) both;
   }
   .burst:not(.still) .rush-chain {
     transform-origin: 50% 62%;
-    animation: rush-chain 0.54s 0.18s both;
+    animation: rush-chain 0.54s calc(var(--stamp-delay) + 0.18s) both;
   }
   .burst:not(.still) .rush-glint {
     transform-box: fill-box;
     transform-origin: center;
-    animation: rush-glint 0.62s 0.18s both;
+    animation: rush-glint 0.62s calc(var(--stamp-delay) + 0.18s) both;
   }
   .burst:not(.still) .rush-crest {
     transform-origin: center;
     transform-box: fill-box;
-    animation: rush-medal 0.44s 0.09s both;
+    animation: rush-medal 0.44s calc(var(--stamp-delay) + 0.09s) both;
   }
   .burst:not(.still) .rush-wings {
     transform-origin: center;
     transform-box: fill-box;
-    animation: rush-wings 0.3s 0.06s both;
+    animation: rush-wings 0.3s calc(var(--stamp-delay) + 0.06s) both;
   }
   .burst.five { --flare: #ffee66; }
   .burst.bull { --flare: #ff4415; }
@@ -1703,7 +1711,7 @@
     inset: 8% -8%;
     z-index: -1;
     background: radial-gradient(closest-side, var(--flare, #81fff9), transparent);
-    animation: rush-flare 0.6s both;
+    animation: rush-flare 0.6s var(--stamp-delay) both;
   }
   .ar-field[data-paused="true"] * {
     animation-play-state: paused !important;

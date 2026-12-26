@@ -55,12 +55,12 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
   const u = 1 - travel;
   const fall = shot.stuck ? 0 : Math.min(1, Math.max(0, ms - 65) / 430);
   // The blade bites first. Let the grip kick once, then settle against the wood.
-  const recoil = Math.sin(ms * .036) * Math.exp(-ms / 98);
+  const recoil = shot.stuck ? Math.sin(ms * .033) * Math.exp(-ms / 115) : 0;
   const residual = (360 - shot.rotation) * rad;
   const rest = shot.stuck ? -0.065 + residual * 0.31 : residual;
-  const pitch = rest + (shot.rotation * rad + residual - rest) * u + recoil * .165 - fall * 1.85;
+  const pitch = rest + (shot.rotation * rad + residual - rest) * u - recoil * .24 - fall * 1.85;
   const finalYaw = Math.atan(x / lens) - .41;
-  const rotate = rotation(pitch, (opponent ? away : side) * u + finalYaw * travel + recoil * .095);
+  const rotate = rotation(pitch, (opponent ? away : side) * u + finalYaw * travel + recoil * .14);
 
   // Tumble around the centre of mass in flight. At impact the pivot becomes
   // the strike itself, even for glancing hits and during the final oscillation.
@@ -95,11 +95,13 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
   // mesh recedes out of the hand instead of growing towards the viewer.
   const dz = -100 * u - 90 * fall - (pivot[2] + 30) * reach;
   const near = camera ? Math.max(0, 1 - travel * 4) ** 2 : 0;
+  // Roll around the bite, keeping the middle of the edge at the scored point.
+  const roll = recoil * .17, cos = Math.cos(roll), sin = Math.sin(roll);
   return (vertex) => {
     const [a, b, c] = rotate(vertex);
     const z = dz + c;
     const scale = lens / (lens + z);
-    const p = { x: (dx + a) * scale, y: (dy + b) * scale, z };
+    const p = { x: (dx + a * cos - b * sin) * scale, y: (dy + a * sin + b * cos) * scale, z };
     if (near) {
       const { x: vx, y: vy } = closeUp(...gripSpace(vertex, away));
       p.x += (camera.a * vx + camera.c * vy + camera.e - p.x) * near;

@@ -69,7 +69,7 @@ const volume = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.mi
 // before the first gesture without allocating an AudioContext.
 export function createSound(options = {}) {
   let bgm = volume(options.bgm, 1), se = volume(options.se, 1);
-  let ctx, note, musicBus, effectBus, loop, cancelMusic;
+  let ctx, note, musicBus, effectBus, loop, cancelMusic, wood;
   let muted = false, paused = false, closed = false;
 
   function setVolume(next = {}) {
@@ -116,6 +116,17 @@ export function createSound(options = {}) {
     if (!quiet && ctx.state !== "running") ctx.resume().catch(() => {});
   }
 
+  async function loadImpact(context) {
+    try {
+      const response = await fetch(new URL("../../axe-rush/oak-hit.wav", import.meta.url));
+      if (!response.ok || closed) return;
+      const buffer = await context.decodeAudioData(await response.arrayBuffer());
+      if (!closed) wood = buffer;
+    } catch {
+      // A slow connection or unsupported decoder leaves the local hit available.
+    }
+  }
+
   function unlock() {
     if (closed || muted || paused || !window.AudioContext) return;
     if (!ctx) {
@@ -127,6 +138,7 @@ export function createSound(options = {}) {
       musicBus.connect(ctx.destination);
       effectBus.connect(ctx.destination);
       note = instruments(effectBus);
+      if (se) loadImpact(ctx);
       queueMusic();
     }
     sync();
@@ -166,33 +178,34 @@ export function createSound(options = {}) {
       case "five":
       case "bull":
       case "kill":
-        // Short wood crack, then the resonating board and a midrange knock
-        // that remains audible on phone speakers.
-        note(t, "noise", 3200, .38, .081, 640, .001);
-        note(t + .008, "triangle", 330, .15, .12, 195);
-        note(t + .027, "noise", 640, .29, .23, 216);
-        note(t + .051, "sine", 105, .18, .44, 83, .012);
-        note(t, "sine", 164, .375, .392, 61);
-        note(t + .012, "triangle", 425, .14, .225, 210);
+        // Start on the contact frame. Never play a late download over the score.
+        if (wood) {
+          const strike = ctx.createBufferSource();
+          strike.buffer = wood;
+          strike.playbackRate.value = name === "kill" ? .93 : name === "bull" ? .96 : 1;
+          strike.connect(effectBus);
+          strike.start(t);
+        } else {
+          note(t, "noise", 3200, .48, .105, 640, .001);
+          note(t, "sine", 164, .4, .42, 61);
+          note(t + .008, "triangle", 330, .18, .15, 195);
+          note(t + .027, "noise", 640, .34, .23, 216);
+          note(t + .051, "sine", 105, .18, .44, 83, .012);
+        }
+        // Leave the wood and the first kick of the handle clear of the award.
         if (name === "five") {
-          // One bright bell, with two shorter, slightly inharmonic partials.
-          note(t + .045, "sine", hz(85), .135, .32);
-          note(t + .045, "sine", 2250, .054, .16);
-          note(t + .045, "sine", 2985, .035, .105);
+          note(t + .18, "sine", hz(85), .10, .32);
+          note(t + .18, "sine", 2250, .035, .16);
+          note(t + .18, "sine", 2985, .022, .105);
         } else if (name === "bull") {
-          // A quick upward accent and a four-note flourish before the combo.
-          note(t + .032, "triangle", 440, .11, .09, 1760, .019);
-          chime([76, 81, 85, 88], .048, .135, .061);
-          note(t + .205, "triangle", hz(69), .095, .17);
+          chime([76, 81, 85, 88], .048, .095, .18);
+          note(t + .324, "triangle", hz(69), .075, .17);
         } else if (name === "kill") {
-          // Steel rings out over the wood, then the reward chord blooms.
-          note(t + .038, "noise", 5900, .27, .089, 1570, .001);
-          note(t + .039, "sine", 1324, .135, .47, 1319);
-          note(t + .04, "sine", 2820, .055, .27, 2750);
-          note(t + .041, "sine", 4270, .03, .15, 4140);
-          note(t + .09, "triangle", 110, .215, .46);
-          chime([73, 76, 81, 85, 88, 93], .049, .14, .093);
-          chime([81, 88], .047, .055, .419);
+          note(t + .16, "sine", 1324, .102, .47, 1319);
+          note(t + .16, "sine", 2820, .04, .27, 2750);
+          note(t + .16, "sine", 4270, .022, .15, 4140);
+          chime([73, 76, 81, 85, 88, 93], .049, .106, .205);
+          chime([81, 88], .047, .045, .53);
         }
         break;
       case "combo": {
@@ -200,7 +213,7 @@ export function createSound(options = {}) {
         // just after the fanfare, even on a consecutive killshot.
         const keys = [71, 73, 76, 78, 81, 83, 85, 88, 90, 93];
         const i = Math.max(0, Math.min(keys.length - 2, Math.floor(count) - 2));
-        chime([keys[i], keys[i + 1]], .068, .102, .38);
+        chime([keys[i], keys[i + 1]], .068, .085, .49);
         break;
       }
       case "win": chime([69, 73, 76, 81, 76, 85, 88], .11, .145); break;
@@ -221,7 +234,7 @@ export function createSound(options = {}) {
       musicBus?.disconnect();
       effectBus?.disconnect();
       ctx?.close().catch(() => {});
-      ctx = note = musicBus = effectBus = loop = cancelMusic = null;
+      ctx = note = musicBus = effectBus = loop = cancelMusic = wood = null;
     },
   };
 }

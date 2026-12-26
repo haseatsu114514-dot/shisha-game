@@ -196,7 +196,7 @@ function flare(c, x, y, t, score) {
   if (flash && score >= 5) {
     c.save();
     c.scale(reach, reach);
-    c.globalAlpha = flash * 0.67;
+    c.globalAlpha = flash * .44;
     disk(c, 0, 0, 34 + speed * 70, "#fff9c3");
     disk(c, 0, 0, 44 + speed * 92, null, hue, 9);
     c.beginPath();
@@ -216,7 +216,7 @@ function flare(c, x, y, t, score) {
   c.globalAlpha = Math.min(1, (1 - t) * 3.5);
   for (let i = 0; i < count; i++) {
     const angle = i * 2.4;
-    const distance = 15 + reach * speed * (45 + ((i * 47) % 155));
+    const distance = 28 + reach * speed * (45 + ((i * 47) % 155));
     const glint = i % 3 === 0;
     c.save();
     c.translate(Math.cos(angle) * distance, Math.sin(angle) * distance + t * (128 * t - 55));
@@ -228,6 +228,54 @@ function flare(c, x, y, t, score) {
     c.lineWidth = 1.45;
     c.fill(glint ? star : spark);
     c.stroke(glint ? star : spark);
+    c.restore();
+  }
+  c.restore();
+}
+
+const split = new Path2D("M-3 -2L-9 7L-6 6L-13 18L-2 6L-5 7L2 -2Z");
+const chip = new Path2D("M-10 0L-4 -3L5 -2L11 1L2 3Z");
+const facet = new Path2D("M-10 0L-4 -3L5 -2L1 0Z");
+
+// The fibres split on contact, even while the blade is held still. Long
+// splinters tumble out to either side, then fall faster than the fine dust.
+function splinters(c, ms) {
+  const t = ms / 520;
+  if (t >= 1) return;
+  c.save();
+  if (ms < 110) {
+    const flash = 1 - ms / 110;
+    const glow = c.createRadialGradient(0, 0, 6, 0, 0, 88 - 30 * flash);
+    glow.addColorStop(0, "#fffdce");
+    glow.addColorStop(.32, "#ffb43bcd");
+    glow.addColorStop(.76, "#45140066");
+    glow.addColorStop(1, "#35100000");
+    c.globalAlpha = flash;
+    disk(c, 0, 0, 90, glow);
+  }
+  const spread = 1 - (1 - t) ** 3;
+  for (let i = 0; i < 28; i++) {
+    const side = i % 2 ? -1 : 1;
+    const angle = ((i * 17) % 29 - 17) * .09;
+    const distance = 12 + i % 6 * 4 + spread * (52 + (i * 47) % 126);
+    c.save();
+    c.translate(side * Math.cos(angle) * distance, Math.sin(angle) * distance + (i < 12 ? 295 : 160) * t * t);
+    c.rotate(side * (angle + t * (5 + i % 7)));
+    c.globalAlpha = (1 - t) ** 1.4;
+    if (i < 12) {
+      const size = .64 + (i % 5) * .16;
+      c.scale(size, size * (.38 + .62 * Math.abs(Math.cos(i + 12 * t))));
+      c.fillStyle = i % 3 ? "#ae5522" : "#e8943d";
+      c.fill(chip);
+      c.strokeStyle = "#4b1d09";
+      c.lineWidth = 1.5;
+      c.stroke(chip);
+      c.fillStyle = "#ffebad";
+      c.fill(facet);
+    } else {
+      c.fillStyle = i % 3 ? "#fff2be" : "#6d2d0e";
+      c.fillRect(-2, -1, 4 + (i % 4) + Math.max(0, 17 - ms * .18), 2);
+    }
     c.restore();
   }
   c.restore();
@@ -461,19 +509,22 @@ export class Board {
     drawHatchet(this.fx, this.mesh, project, Math.max(0, 1 - (1 - progress) * 4));
   }
 
-  impact(shot, ms) {
+  impact(shot, elapsed, hold) {
     // Keep the same resolution on a planted axe. Only a miss needs the
     // extra space below the lane, and only the opponent cuts to a close-up.
     if (this.opponent || !shot.stuck) this.frame(shot.score < 5);
     const c = this.fx;
     this.clear();
     const [x, y] = point(shot.landing.x, shot.landing.y);
-    const t = this.reduced ? 1 : Math.min(1, ms / 520);
+    const ms = this.reduced ? 1200 : Math.max(0, elapsed - hold);
+    const t = Math.min(1, ms / 520);
     const h = R * BLADE.halfLength;
     const accent = shot.called ? cyan : shot.score === 6 ? "#f14222" : "#ffd462";
-    c.save();
-    c.translate(x, y);
+    if (t > 0 && t < 1 && shot.score >= 4) flare(c, x, y, t, shot.score);
     if (shot.stuck) {
+      c.save();
+      c.translate(x, y);
+      if (!this.reduced) splinters(c, elapsed);
       // Contact stays on the scoring line while the handle settles.
       c.save();
       c.scale(0.44, 1);
@@ -482,36 +533,24 @@ export class Board {
       line(c, -1, -h - 2, 0, h + 2, "#511909", 4);
       line(c, -2, -h, -2, h, "#ffecb1", 1.35);
       for (const d of [-1, 1]) {
-        line(c, 0, d * h, -4, d * (h + 5), "#612e16", 1.6);
-        line(c, -4, d * (h + 5), -5, d * (h + 10), "#773f21", 0.9);
+        c.save();
+        c.scale(d, d);
+        c.translate(0, h);
+        c.fillStyle = "#50200e";
+        c.fill(split);
+        line(c, -5, 4, -13, 16, "#ffe9a8", 1);
+        line(c, -6, 9, -4, 14, "#612e16", 1.3);
+        c.restore();
       }
-      if (t < 0.6 && shot.score) {
+      if (t > 0 && t < 0.6 && shot.score) {
         c.globalAlpha = 1 - t / 0.6;
         disk(c, 0, 0, 12 + 124 * t, null, accent, 4 - 4 * t);
         disk(c, 0, 0, 22 + 132 * t, null, "#fff7dd", 1.2);
       }
-    }
-    c.restore();
-    // Keep the edge clear during the contact hold. Debris follows the strike.
-    if (t > 0 && t < 1 && shot.score >= 4) flare(c, x, y, t, shot.score);
-    if (shot.stuck || t < 1) {
-      drawHatchet(c, this.mesh, viewOf(shot, R, 1, this.reduced ? 1200 : ms), shot.stuck ? 1 : 1 - t);
-    }
-    if (shot.stuck && t > 0 && t < 1) {
-      c.save();
-      c.translate(x, y);
-      c.globalAlpha = (1 - t) ** 1.4;
-      for (let j = 0; j < 22; j++) {
-        const a = 2.4 * j,
-          d = t * (2 - t) * (88 + ((j * 43) % 110));
-        c.save();
-        c.translate(Math.cos(a) * (d + 10), Math.sin(a) * (d * .7 + h) + 210 * t * t - 76 * t);
-        c.rotate(a + 8 * t);
-        c.scale(.6 + (j % 4) * .4, .65 + (j % 3) * .36);
-        path(c, "M-6 0L-1 -2L7 1L-2 3Z", ["#c87b32", "#ffc263", "#ffebae"][j % 3], "#612c0d", 1);
-        c.restore();
-      }
       c.restore();
+    }
+    if (shot.stuck || t < 1) {
+      drawHatchet(c, this.mesh, viewOf(shot, R, 1, ms), shot.stuck ? 1 : 1 - t);
     }
   }
 }

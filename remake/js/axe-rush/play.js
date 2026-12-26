@@ -157,7 +157,10 @@ export class Play {
       if (!["Space", "Enter"].includes(e.code)) return;
       if (e.target !== this.action && e.target !== board && e.target.closest?.("button,select,input,a")) return;
       e.preventDefault();
-      if (!e.repeat) this.press();
+      if (!e.repeat) {
+        this.sound.unlock();
+        this.press();
+      }
     });
     // The vertical shell can still have #stage hidden during mount.
     this.focusFrame = requestAnimationFrame(() => {
@@ -351,7 +354,7 @@ export class Play {
     else if (this.phase === "flight") this.throwFrame();
     if (this.phase === "result") {
       if (!this.settled) {
-        this.board.impact(this.pending, Math.max(0, this.elapsed - this.contact));
+        this.board.impact(this.pending, this.elapsed, this.contact);
         this.settled = this.board.reduced || this.elapsed >= this.contact + 560;
       }
       if (this.elapsed >= AXE_FEEL.tempo.resultMin && this.action.disabled) this.action.disabled = false;
