@@ -21,6 +21,51 @@ function oval(c, color, x, y, w, h) {
   c.fill();
 }
 
+// 同じ門を滑走カメラと上空の判定カメラに投影する。原点は市松の手前の縁。
+export function finishGate(c, height, depth, crossed = false) {
+  const cell = 26.7;
+  c.fillStyle = ink;
+  c.fillRect(-267,-2*depth,534,2*depth);
+  c.fillStyle = "#fffbea";
+  for (let i=0; i<20; i++) c.fillRect(i*cell-267,(i%2-2)*depth,cell,depth);
+  if (crossed) return;
+  const face = Math.min(94,height*.43);
+  // 柱、黄色い袖旗、上部の看板はあおりと俯瞰で高さだけを変える。
+  for (const side of [-1,1]) {
+    c.save();
+    c.scale(side,1);
+    c.fillStyle = ink;
+    c.fillRect(264,-height,12,height);
+    c.fillStyle = gold;
+    c.fillRect(266,-height+face,3,height-face);
+    c.translate(275,-height*.34);
+    c.scale(1,height/340);
+    paint(c,gold,0,-32,53,-47,45,50,0,70);
+    c.fillStyle = ink;
+    c.fillRect(0,20,46,9);
+    c.restore();
+  }
+  c.save();
+  c.translate(0,-height);
+  c.scale(1,face/94);
+  c.fillStyle = ink;
+  c.fillRect(-276,0,552,94);
+  c.fillStyle = gold;
+  c.fillRect(-276,0,552,5);
+  c.fillRect(-276,90,552,4);
+  for (const side of [-1,1]) {
+    c.save(); c.scale(side,1);
+    for (const x of [194,224,254]) {
+      paint(c,x===194 ? gold : "#ff921c",x,47,x+20,14,x+8,14,x-14,47,x+8,80,x+20,80);
+    }
+    c.restore();
+  }
+  c.font = "italic 900 86px Arial"; c.textAlign = "center";
+  c.fillStyle = gold;
+  c.fillText("FINISH",0,78);
+  c.restore();
+}
+
 function layer(w, h) {
   const plane = document.createElement("canvas");
   plane.width = w; plane.height = h;
@@ -300,36 +345,23 @@ export function createWorld(canvas, art, texture) {
     const p = project(z);
     c.save(); c.translate(p.x,p.y); c.scale(p.w/267,p.s);
     if (finish) {
-      for (let i = 0; i < 20; i++) {
-        c.fillStyle = i%2 ? "#fff" : ink;
-        c.fillRect(i*26.7-267,0,27,17);
-        c.fillStyle = i%2 ? ink : "#fff";
-        c.fillRect(i*26.7-267,-17,27,17);
-      }
-      // 通過後はGOALの文字が出るので、頭上の看板を残さず足元の市松だけを写す。
-      if (crossed) {
-        c.restore();
-        return;
-      }
-      c.fillStyle = ink;
-      c.fillRect(-276,-340,552,94);
-      c.fillStyle = gold; c.font = "italic 900 86px Arial"; c.textAlign = "center";
-      c.fillText("FINISH",0,-263);
-    } else {
-      const p2 = project(z - 6);
-      const y = Math.min(185,(p2.y - p.y)/p.s);
-      const ramp = c.createLinearGradient(0,-28,0,y);
-      ramp.addColorStop(0, "#fff1b0"); ramp.addColorStop(.12, "#f69238"); ramp.addColorStop(1, "#ffbc5400");
-      paint(c,ramp,-255,-28,255,-28,285,y,-285,y);
-      c.fillStyle = ink; c.fillRect(-266,-44,532,32);
-      c.fillStyle = aqua; c.fillRect(-266,-48,532,7);
-      for (let x = -210; x <= 210; x+=70)
-        paint(c,aqua,x-31,-16,x,-41,x+31,-16,x+12,-16,x,-25,x-12,-16);
+      finishGate(c,340,17,crossed);
+      c.restore();
+      return;
     }
+    const p2 = project(z - 6);
+    const y = Math.min(185,(p2.y - p.y)/p.s);
+    const ramp = c.createLinearGradient(0,-28,0,y);
+    ramp.addColorStop(0, "#fff1b0"); ramp.addColorStop(.12, "#f69238"); ramp.addColorStop(1, "#ffbc5400");
+    paint(c,ramp,-255,-28,255,-28,285,y,-285,y);
+    c.fillStyle = ink; c.fillRect(-266,-44,532,32);
+    c.fillStyle = aqua; c.fillRect(-266,-48,532,7);
+    for (let x = -210; x <= 210; x+=70)
+      paint(c,aqua,x-31,-16,x,-41,x+31,-16,x+12,-16,x,-25,x-12,-16);
     for (const side of [-1,1]) {
       c.save(); c.scale(side,1);
-      c.fillStyle = ink; c.fillRect(265,finish ? -340 : -148,10,finish ? 340 : 148);
-      paint(c,finish ? gold : aqua,275,-148,328,-163,320,-66,275,-46);
+      c.fillStyle = ink; c.fillRect(265,-148,10,148);
+      paint(c,aqua,275,-148,328,-163,320,-66,275,-46);
       c.fillStyle = ink; c.fillRect(275,-95,46,9);
       c.restore();
     }
@@ -416,6 +448,8 @@ export function createWorld(canvas, art, texture) {
       const pad = 48*scale*size;
       const offset = Math.min(390-pad,Math.max(pad,p.x)) - p.x;
       c.save();
+      // 最後の数メートルは市松に名札が重なるので、順位欄の相手名だけを残す。
+      c.globalAlpha *= clamp((course.length-origin-10)/6);
       c.translate(offset/(scale*size),0);
       const y = r.air ? -125 : r.boostT || r.flow ? -119 : -136;
       c.font = "italic bold 17px Suien"; c.textAlign = "center";
