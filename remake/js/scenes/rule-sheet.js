@@ -21,10 +21,12 @@ export function ruleSheetPanel(chapter = state?.chapter || 1, options = {}) {
 export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = regionalGuestAnnounced() } = {}) {
   const regulation = chapter === state?.chapter ? regulationFor({ mode: "tournament" }) : REGULATION[chapter];
   const tournament = { 1: "SMOKE CROWN CUP", 2: "県大会", 3: "全国大会", 4: "HAZE: GRAND SMOKE" }[chapter] || "大会";
-  const challenge = regulation?.label || (chapter === 4 ? "自由課題（最高の一台）" : "大会の課題を確認する。");
-  const stock = chapter === 4
-    ? "申請した葉は使い放題。ほかの葉は自分の在庫から持ち込む。"
-    : "課題の葉は大会が用意し、好きなだけ使える。ほかの葉は自分の在庫から持ち込む。";
+  const challenge = regulation?.label?.replace(/^課題フレーバー/, "") || (chapter === 4 ? "自由課題（最高の一台）" : "大会の課題を確認する。");
+  // 第4章で申請した葉は、課題の欄に銘柄と使える量が出る。
+  const stock = regulation?.free && regulation.supply ? "ほかの葉は手持ちから。"
+    : chapter === 4 ? "申請した葉は使い放題、ほかは手持ちから。" : "課題の葉は使い放題、ほかは手持ちから。";
+  const supply = chapter === 4 ? "申請した葉は好きなだけ使える。" : "課題の葉は大会が用意し、好きなだけ使える。";
+  const materialNotes = supply + "ほかの葉は自分の在庫から持ち込む。事前に練習した葉ほど手に馴染む。";
   const article = (title, text, icon) => ({ tag: "section", cls: "rule-article", icon, children: [{ tag: "h3", text: title }, { tag: "p", text }] });
   const match = chapterMatch(chapter);
   const attempt = chapter === 1 && state?.chapter === 1 ? state.tournament?.voteAttempt : null;
@@ -39,21 +41,25 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
       judging[0] += "提供からは工程の出来が8割、一口の中身が2割。香り・味わい・煙・吸い心地・持ちを確かめる。味は十分に出ればよく、調整で熱を戻せば挽回できる。";
     if (!legacyFourth(chapter, match)) judging[0] += "出来の見方は全員同じ。吸い感と味が好みに合う台ほど、その審査員の評価が上がり、苦手な味が多いほど下がる。";
   }
+  const hasDetails = judging && !legacyScore;
+  const amount = format ? `全員${format.grams}g。1g単位で配合。` : "";
   const summary = legacyScore ? judging[0] : chapter === 1
     ? ch1JudgingSummary()
-    : finalOnlyMatch(chapterMatch(chapter), chapter) ? finalOnlySummary(rounds) : "準備・提供・二度の調整で投票。総得票で順位が決まる。";
+    : finalOnlyMatch(match, chapter) ? finalOnlySummary(rounds) : "準備・提供・二度の調整で投票。総得票で順位が決まる。";
   const course = format ? ["制作", "提供", ...Array.from({ length: rounds }, (_, i) => `${(i + 1) * format.minutes / rounds}分`)]
     : ["制作", "提供", "調整", "再調整"];
   return { tag: "article", cls: "rule-sheet", test: "rule-sheet", dom: { dataset: { chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, children: [
     { tag: "p", cls: "rule-sheet-eyebrow", text: tournament },
     article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge, "flask"),
-    article("材料", (format ? `全員${format.grams}g。1g単位で配合。` : "") + stock + "事前に練習した葉ほど手に馴染む。", "bag"),
+    article("材料", amount + (hasDetails ? stock : materialNotes), "bag"),
     { tag: "section", cls: "rule-article", icon: "shisha", children: [{ tag: "h3", text: format ? `審査${format.minutes}分・調整${rounds}回` : "一台の進行" },
       { tag: "ol", cls: "rule-course", row: true, children: course.map(text => ({ tag: "li", cls: "rule-stop", text })) },
     ] },
-    judging && article("審査", summary, "trophy"),
-    judging && !legacyScore && { tag: "details", cls: "rule-fine-print", children: [
-      { tag: "summary", text: "投票の細則" }, { tag: "h3", text: "第四条　審査" },
+    judging && article(chapter === 1 && !legacyScore ? "審査　総得票で順位を決定" : "審査", summary, "trophy"),
+    hasDetails && { tag: "details", cls: "rule-fine-print", children: [
+      { tag: "summary", text: "材料と投票の細則" },
+      { tag: "h4", text: "第二条　材料" }, { tag: "p", text: materialNotes },
+      { tag: "h3", text: "第四条　審査" },
       ...judging.map(text => ({ tag: "p", text })),
     ] },
   ] };
@@ -71,8 +77,7 @@ const allocationRule = (useComparison, useForm) => useComparison
 function ch1JudgingSummary() {
   const attempt = state?.chapter === 1 ? state.tournament?.voteAttempt : null;
   const pace = !attempt || attempt.personalBallots ? "どこで何点入れるかは審査員次第。" : "各回の配点は固定。";
-  const scope = (attempt ? isSakuraiVotes(attempt) : voteStyleFrom(config) === "sakurai") ? "その回" : "その回まで";
-  return `審査員3人が各10点。${pace}${scope}の出来と、吸い感・味の好みで投票し、総得票で順位が決まる。千翠の最後の1点はもう一口吸いたい一台へ。`;
+  return `審査員3人が各10点。${pace}千翠の最後の1点はもう一口吸いたい一台へ。`;
 }
 function ch1Judging(rounds) {
   const tournament = state?.chapter === 1 ? state.tournament : null;
@@ -97,7 +102,7 @@ const chapterMatch = chapter => chapter === 2 ? state?.flags?._ch2_tournament
 const legacyFourth = (chapter, match) => chapter === 4 && !!match?.craft && (match.rulesVersion ?? 1) < 3;
 const finalOnlyMatch = (match, chapter) => FINAL_ONLY_CHAPTERS.has(chapter) && (!match?.craft || !!match.finalOnly);
 const lastAdjustment = rounds => rounds === 3 ? "三度目の調整" : "二度目の調整";
-const finalOnlySummary = rounds => `途中の票はなし。${lastAdjustment(rounds)}まで吸い、出来と吸い感・味の好みで一度だけ投票する。`;
+const finalOnlySummary = rounds => `途中の票はなし。${lastAdjustment(rounds)}のあとに一度だけ投票する。`;
 const finalOnlyAllocation = (judges, rounds) =>
   `審査員${judges}人が各10点を持つ。途中の回には入れず、${lastAdjustment(rounds)}まで吸ってから、4台を上から並べて4・3・2・1点を入れる。挑戦ごとにライバルの調子が変わる。新しい試合では全出場者に基礎票1点が入る。`;
 const finalOnlyStandings = order =>
