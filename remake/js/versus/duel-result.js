@@ -21,7 +21,7 @@ function recipes(entries) {
   const flavors = [...new Set(entries.flatMap(e => Object.keys(e.mix)))];
   return el("table", { "aria-label": "1Pと2Pの一台を比較" }, [
     el("tbody", [
-      row("出来", entries.map(e => e.failed ? "失敗" : e.score.toFixed(1) + "点")),
+      row("技術点", entries.map(e => e.failed ? "失敗" : e.score.toFixed(1) + "点")),
       row("吸い感", entries.map(e => e.feel ?? "─")),
       ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix[id] ? e.mix[id] + "g" : "─"))),
     ]),
@@ -37,10 +37,10 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   const { votes, winner } = result;
   const totals = [0, 0];
   const counts = players.map(() => el("strong", "0"));
-  const faces = players.map(({ character, name }, i) => el("div.sv-dr-player", { dataset: { seat: i } }, [
+  const faces = players.map(({ character, name }, i) => el("div.sv-dr-player", { dataset: { seat: i, self: String(i === side) } }, [
     el("div.sv-dr-face", [fighterArt(character, i), el("div", [counts[i], "票"])]),
-    el("div.sv-dr-tag", [el("b", seat(i)), i === side ? el("span", "自分・") : !friend ? "CPU" : el("span", "相手・"),
-      !friend && i === 1 ? null : names[character]]),
+    el("div.sv-dr-tag", [el("b", seat(i) + (i === side ? " あなた" : !friend ? " CPU" : " 相手")),
+      friend || i === side ? el("span", names[character]) : null]),
     el("b.sv-dr-name", [el("bdi", name)]),
   ]));
   const title = el("h1", { "aria-live": "polite", text: "開票" });
@@ -49,7 +49,10 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     el("span", [el("span", guest.code), el("b", guest.alias)]),
   ]));
   const list = el("ol.sv-dr-votes", { "aria-live": "polite" }, slips);
-  const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [recipes(entries)]);
+  const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [
+    el("p", "技術点・注目工程・味と吸い感で一人一票"),
+    recipes(entries),
+  ]);
   const skip = el("button.sv-go", { type: "button", text: "結果を見る", onclick: () => finish(true) });
   const toggle = el("button.sv-dr-toggle", { type: "button", text: "配合と工程を比べる", hidden: true, onclick: () => {
     sound("cursor");
@@ -74,9 +77,11 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     const { side: pick, reason, focus } = votes[count];
     const slip = slips[count++];
     slip.dataset.seat = pick;
-    if (reason.length > 8) slip.classList.add("sv-dr-long");
-    slip.append(el("small", ["注目 " + steps[focus], el("span", entries.map(e => number(e.steps[focus])).join(" 対 "))]),
-      el("strong", reason), el("b", seat(pick)));
+    // 技術点の低い一台が選ばれたときだけ逆転の印。比較表と同じ桁で判定する。
+    const upset = pick !== null && entries.every(e => !e.failed)
+      && Number(entries[pick].score.toFixed(1)) < Number(entries[1 - pick].score.toFixed(1));
+    slip.append(el("small", "注目 " + steps[focus]), el("strong", reason),
+      el("b", [upset && el("em", "逆転"), seat(pick)]));
     if (pick !== null) {
       counts[pick].textContent = ++totals[pick];
       if (!screen.classList.contains("is-fast")) counts[pick].animate?.(
