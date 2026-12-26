@@ -249,6 +249,94 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
    動きは「よく動く」（4.2s・-0.6%・1.011）で確定（2026-12-19 オーナー。デバッグで比べた「落ち着いた」は削除）。 */
 :root { --vt-breath-name: vt-breathe; --vt-breath-name-flip: vt-breathe-flip; --vt-breath-dur: 4.2s; }
 .vt-actors { position: absolute; inset: 0; }
+/* 裏口の短い訪問。膝は一枚絵、箱は手前の縁と奥の間に猫を置く。 */
+.vt-actors:where([data-tetsuko]:not([data-tetsuko=""]))::after {
+  content: ""; position: absolute; left: 0; width: 100%; bottom: 25%; height: 58%;
+  pointer-events: none; filter: drop-shadow(0 calc(.6 * var(--u)) calc(.7 * var(--u)) #160b0c88);
+}
+.vt-actors[data-tetsuko="lap"]::after, .vt-actors[data-tetsuko="nap"]::after {
+  bottom: 6%; height: 56%; mask-image: linear-gradient(transparent, black 16% 90%, transparent);
+  background: url("../img/ui/tetsuko/scene_lap_sit.webp") center bottom / cover no-repeat;
+}
+.vt-actors[data-tetsuko="nap"]::after { background-image: url("../img/ui/tetsuko/scene_lap_nap.webp"); }
+/* 裏口のベンチの中央（背景の左から32%、上から60%）に足元を合わせる。 */
+.vt-bg.tetsuko-bench {
+  height: 160%; aspect-ratio: 1672 / 941; top: -29%; left: 50%; right: auto; translate: -32% 0;
+}
+.vt-actors[data-tetsuko="suko"]::after,
+.vt-actors[data-tetsuko="stand"]::after {
+  height: 56%; bottom: 30.5%;
+  background: url("../img/ui/tetsuko/cat_suko.svg") center bottom / auto 100% no-repeat;
+}
+.vt-actors[data-tetsuko="stand"]::after { background-image: url("../img/ui/tetsuko/cat_stand.svg"); }
+.vt-actors[data-tetsuko="watch"]::after {
+  bottom: 29%;
+  background: url("../img/sprites/character_variants/new/tetsuko/chr_tetsuko_normal.webp") center bottom / auto 156% no-repeat;
+}
+/* ベンチ上の足元の高さをそろえ、ブラシと毛づくろいの区切りで姿勢を変える。 */
+.vt-actors[data-tetsuko="lookback"]::after,
+.vt-actors[data-tetsuko^="brush"]::after,
+.vt-actors[data-tetsuko="bench-groom"]::after {
+  height: 56%; bottom: 30.5%;
+  background: url("../img/ui/tetsuko/cat_lookback.webp") center bottom / auto 100% no-repeat;
+}
+.vt-actors[data-tetsuko="brush"]::after { scale: -1 1; background-image: url("../img/ui/tetsuko/cat_loaf.webp"); }
+.vt-actors[data-tetsuko="brush-lift"]::after { scale: -1 1; background-image: url("../img/ui/tetsuko/cat_stretch.webp"); }
+.vt-actors[data-tetsuko="bench-groom"]::after { background-image: url("../img/ui/tetsuko/cat_groom.webp"); }
+.vt-actors[data-tetsuko="approach"]::after,
+.vt-actors[data-tetsuko="return"]::after,
+.vt-actors[data-tetsuko="rub"]::after {
+  height: 65%; bottom: 23%;
+  background: url("../img/ui/tetsuko/cat_walk_a.webp") center bottom / auto 100% no-repeat;
+}
+.vt-actors[data-tetsuko="return"]::after { scale: -1 1; background-image: url("../img/ui/tetsuko/cat_walk_b.webp"); }
+.vt-actors[data-tetsuko="rub"]::after { scale: -1 1; background-image: url("../img/ui/tetsuko/cat_rub.webp"); }
+/* 座面で丸くなり、尻尾だけが縁より下に来る。 */
+.vt-actors[data-tetsuko="tail"]::after {
+  height: 56%; bottom: 20%;
+  background: url("../img/ui/tetsuko/scene_bench_back.svg") center bottom / auto 100% no-repeat;
+}
+.vt-actors[data-tetsuko="belly"]::after { background: url("../img/ui/tetsuko/cat_belly.webp") center bottom / auto 100% no-repeat; }
+.vt-actors[data-tetsuko^="box"]::after {
+  left: 10%; width: 80%; height: auto; aspect-ratio: 1;
+  background: url("../img/ui/tetsuko/prop_box_front.webp") center bottom / contain no-repeat,
+    url("../img/ui/tetsuko/cat_hug.webp") center 104% / 220% auto no-repeat,
+    url("../img/ui/tetsuko/prop_box.webp") center bottom / contain no-repeat;
+}
+.vt-actors[data-tetsuko="box-deep"]::after { background-position: center bottom, center 88%, center bottom; }
+/* 地の文に合わせた姿勢の間は、鳴き声で出る通常の猫を重ねない。 */
+.vt-actors:where([data-tetsuko]:not([data-tetsuko=""])) > .vt-actor[data-id="tetsuko"] { visibility: hidden; }
+.vt-actors[data-tetsuko="home"]::after {
+  bottom: 29%;
+  background: url("../img/sprites/character_variants/new/tetsuko/chr_tetsuko_smile.webp") center bottom / auto 156% no-repeat;
+}
+.vt-actors[data-tetsuko="groom"]::after {
+  height: 72%; bottom: 24%;
+  background: url("../img/ui/tetsuko/cat_groom.webp") center bottom / auto 100% no-repeat;
+}
+.vt-actors[data-tetsuko="glance"]::after {
+  bottom: 22.6%;
+  background: url("../img/sprites/character_variants/new/tetsuko/chr_tetsuko_serious.webp") center bottom / auto 180% no-repeat;
+}
+/* 帰り道の塀。路地を背景に、笠木の上で立ち止まってから歩き去る。 */
+.vt-actors[data-tetsuko^="wall"]::before {
+  content: ""; position: absolute; inset: 67% 0 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(92deg, transparent 0 27%, #19161673 27.3%, #c5a78252 27.8%, transparent 28%),
+    linear-gradient(#5e5350, #a49380 8%, #c5af93 9%, #463635 10%, #594b48 14%, #2b2221 15%, #51413c 19%, #312927 65%);
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+.vt-actors[data-tetsuko="wall"]::after {
+  bottom: 27%;
+  background: url("../img/sprites/character_variants/new/tetsuko/chr_tetsuko_serious.webp") center bottom / auto 146% no-repeat;
+}
+.vt-actors[data-tetsuko^="wall-step-"]::after {
+  bottom: 28.5%; height: 59%;
+  background: url("../img/ui/tetsuko/cat_walk_a.webp") center bottom / auto 100% no-repeat;
+}
+.vt-actors[data-tetsuko="wall-step-0"]::after { translate: -6% 0; }
+.vt-actors[data-tetsuko="wall-step-1"]::after { background-image: url("../img/ui/tetsuko/cat_walk_b.webp"); }
+.vt-actors[data-tetsuko="wall-step-2"]::after { translate: 6% 0; }
 .vt-actor { --vt-actor-breath: var(--vt-breath-name); position: absolute; max-width: none; transform-origin: 50% 32%; filter: drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transition: left 0.5s var(--ease-out), top 0.5s var(--ease-out), height 0.5s var(--ease-out), filter 0.3s, transform 0.35s var(--ease-out), opacity 0.4s; animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite; }
 .vt-actor.active { z-index: 2; transform: scale(1.03); }
 .vt-actor.back { filter: brightness(0.56) saturate(0.82) drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transform: translateY(calc(0.9 * var(--u))) scale(0.97); }
@@ -1464,6 +1552,70 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-prompt] .vt-choice[aria-disabled="true"] > span::after {
   content: ""; clip-path: none; height: 2px; top: 50%;
 }
+
+/* mukai 帰りの誘い。裏口だけを先に見せ、道具の絵をふれあい画面とそろえる。 */
+.vt-shell[data-prompt^="tetsuko-"] .vt-veil {
+  --alley: url("../img/ui/tetsuko/title_alley_day.webp");
+  --bench: calc(var(--top-h) - 31 * var(--u) - 7cqw);
+  background: linear-gradient(transparent 20%, #21121380 47%, #1b1012 83%),
+    var(--alley) center calc(var(--bench) - 100cqw) / 100% auto no-repeat #211215;
+}
+.vt-shell[data-prompt="tetsuko-night"] .vt-veil { --alley: url("../img/ui/tetsuko/title_alley_night.webp"); }
+/* 「いるかな」の間は空席。本日済みの文に限り、座面に足元を合わせる。 */
+.vt-shell[data-prompt^="tetsuko-"]:has([data-test="vt-tokyo-tetsuko-done"]) .vt-veil::after {
+  content: ""; position: absolute; left: 69%; top: var(--bench); width: 81cqw; aspect-ratio: 4/3;
+  translate: -50% -96%; background: url("../img/ui/tetsuko/cat_loaf.webp") center / contain no-repeat;
+  filter: drop-shadow(0 .25em .2em #180d0dab);
+}
+.vt-shell[data-prompt^="tetsuko-"] .vt-name {
+  font-size: calc(2.2 * var(--u)); color: #4c2314; filter: drop-shadow(0 3px 3px #1a08087d);
+  padding: .3em 1em .34em .4em; transform: rotate(-2deg); margin-left: .55em;
+}
+.vt-shell[data-prompt^="tetsuko-"] .vt-name b { transform: none; }
+.vt-shell[data-prompt^="tetsuko-"] .vt-name::before {
+  clip-path: none; border-radius: 2em; background: linear-gradient(#fff8e9, #ffe1ab);
+  border: 2px solid #b66a35; outline: 1px dashed #cb803c; outline-offset: -5px;
+}
+.vt-shell[data-prompt^="tetsuko-"] .vt-name::after {
+  clip-path: none; width: 1.25em; background: url("../img/ui/tetsuko/ui_tk_fx_paw.webp") center / contain no-repeat;
+}
+.vt-shell[data-prompt^="tetsuko-"] .vt-glass.ask {
+  padding: calc(3.3 * var(--u)) calc(1.35 * var(--u)) calc(1.45 * var(--u));
+  border: 1px solid #ffd899ab; border-radius: calc(1.6 * var(--u));
+  background: linear-gradient(160deg, #46291ff2, #2b1917ed); filter: none;
+  box-shadow: 0 3px 7px #10091e66, inset 0 0 0 3px #ffdd9621;
+}
+.vt-shell[data-prompt^="tetsuko-"] .vt-glass.ask::before,
+.vt-shell[data-prompt^="tetsuko-"] .vt-glass.ask::after,
+.vt-shell[data-prompt^="tetsuko-"] .vt-choice::before,
+.vt-shell[data-prompt^="tetsuko-"] .vt-choice::after { content: none; }
+.vt-shell[data-prompt^="tetsuko-"] .vt-text { color: #fff7e8; line-height: 1.55; }
+.vt-shell[data-prompt^="tetsuko-"] .vt-choices { padding-bottom: 4px; }
+.vt-shell[data-prompt^="tetsuko-"] .vt-choice {
+  padding-left: 5%; color: #502a1b; border: 1px solid #c58a54; border-radius: calc(1.25 * var(--u));
+  background: linear-gradient(#fffaf0, #ffe9c6);
+  box-shadow: inset 0 0 0 2px #fff7e4, 0 3px #844625;
+}
+.vt-shell[data-prompt^="tetsuko-"] .vt-choice[aria-current="true"]:not([aria-disabled]) {
+  background: linear-gradient(110deg, #ffd780, #ffbe57); border-color: #ffb755;
+  box-shadow: inset 0 0 0 2px #fff4ce, inset 0 -5px #e87f2f45, 0 3px #91441e;
+}
+.vt-shell[data-prompt^="tetsuko-"] .vt-choice[aria-disabled="true"] {
+  padding-inline: 4%; font-size: max(13px, calc(1.55 * var(--u))); letter-spacing: 0;
+  background: #46332e; border-color: #af8c70;
+  color: #edd9c9; box-shadow: none;
+}
+.vt-shell[data-prompt^="tetsuko-"] .vt-choice > i:empty::before { content: none; }
+.vt-shell[data-prompt^="tetsuko-"] .vt-choice > i {
+  width: 1.6em; height: 1.6em; background: var(--tool) center / contain no-repeat;
+  --tool: url("../img/ui/tetsuko/ui_tk_icon_teaser.webp");
+}
+/* 3章の二つ目だけが短いふれあい。5章の yes は通常の遊び。 */
+.vt-shell[data-prompt^="tetsuko-"] [data-test="vt-tokyo-tetsuko-game"] + [data-test="vt-tokyo-tetsuko-yes"] > i {
+  --tool: url("../img/ui/tetsuko/ui_tk_icon_hand.webp");
+}
+.vt-shell[data-prompt^="tetsuko-"] [data-test="vt-tokyo-tetsuko-no"] > i { --tool: url("../img/ui/tetsuko/ui_tk_icon_back.webp"); }
+.vt-shell[data-prompt^="tetsuko-"] [data-test="vt-tokyo-tetsuko-done"] > i { --tool: url("../img/ui/tetsuko/ui_tk_fx_paw.webp"); }
 
 /* 参加票は三つの数字を一列に。窯の藍とプリクラの桃色は見出しと選択中の札にだけ使う。 */
 .vt-shell[data-prompt="ticket"] .vt-telop { --ticket: #244682; --rim: #81cfff; }

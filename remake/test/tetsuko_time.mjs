@@ -1485,8 +1485,8 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
     assert(/。$/.test(moment.memo) && [...moment.memo].length <= 48, `てつこメモは地の文・48字以内: ${moment.memo}`);
     assert(!/テツコ|ヤニネコ/.test(moment.memo));
   }
-  // #2690 の12枚と、#3214（TKT26）の跳ぶ・空振り・鳴く・つつく
-  const POSES = ["loaf", "crouch", "reach", "hug", "groom", "yawn", "belly", "rub", "walk_a", "walk_b", "lookback", "stretch", "leap", "flop", "mew", "poke"];
+  // #2690 の12枚と、#3214（TKT26）の跳ぶ・空振り・鳴く・つつく、スコ座りと後ろ足で立つ姿
+  const POSES = ["loaf", "crouch", "reach", "hug", "groom", "yawn", "belly", "rub", "walk_a", "walk_b", "lookback", "stretch", "leap", "flop", "mew", "poke", "suko", "stand"];
   const hints = new Set(MOMENTS.map(moment => moment.art).filter(Boolean));
   for (const kind of ["pet", "play", "play", "play", "catch", "brush", "brush", "treat", "watch"]) {
     const reaction = act(createSession(save({ count: 4 })), kind);
@@ -1495,14 +1495,18 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
   const session = createSession(save({ count: 4, day: 7 }));
   for (const slot of SLOTS) for (const prop of PROPS) placeProp(session, slot, prop.id);
   for (let i = 0; i < 60; i += 1) { const reaction = autonomous(session); if (reaction.art) hints.add(reaction.art); }
-  for (const hint of hints) assert(POSES.includes(hint), `しぐさの絵の名前は依頼した12枚のどれか: ${hint}`);
+  for (const hint of hints) assert(POSES.includes(hint), `しぐさは採用済みの絵のどれか: ${hint}`);
   const { ART_READY, artAttrs } = await import("../js/minigames/tetsuko-art.js");
   // quick の CI は画像を取らない（sparse checkout）ので、手元のファイルではなく Git に登録済みかで確かめる。
   const tracked = new Set(execFileSync("git", ["ls-files", "--", "remake/img/ui/tetsuko/", "remake/img/backgrounds/"],
     { cwd: new URL("../../", import.meta.url), encoding: "utf8" }).split("\n").filter(Boolean));
   const exists = rel => tracked.has(`remake/img/ui/tetsuko/${rel}`);
   for (const cat of VISITORS) for (const variant of ["", "_act"]) assert(exists(`guest_${cat.id}${variant}.webp`), `${cat.name}の姿とタップしたしぐさがある`);
-  for (const pose of ART_READY.poses) { assert(POSES.includes(pose)); assert(exists(`cat_${pose}.webp`), `届いたしぐさの絵がある: cat_${pose}.webp`); }
+  for (const pose of ART_READY.poses) {
+    assert(POSES.includes(pose));
+    const file = `cat_${pose}.${pose === "suko" || pose === "stand" ? "svg" : "webp"}`;
+    assert(exists(file), `届いたしぐさの絵がある: ${file}`);
+  }
   // 小物は、CSS が読むファイルが全部そろっていること（箱とベッドとケージは手前の層も・おやつは前後2枚・じゃらしは先と棒・ブラシはカーソルも）。
   const PROP_FILES = { box: ["prop_box.webp", "prop_box_front.webp"], bed: ["prop_bed.webp", "prop_bed_front.webp"],
     cage: ["prop_cage.svg", "prop_cage_front.svg"],

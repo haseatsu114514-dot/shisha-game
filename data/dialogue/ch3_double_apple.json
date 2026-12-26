@@ -112,6 +112,10 @@
           "text": "片側を持ってもらうと、腕にかかる重みが半分になった。"
         },
         {
+          "type": "bg",
+          "bg": "res://assets/backgrounds/bg_mukai_backdoor_day.png"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "裏口の脇にケースを下ろす。ベンチの上で、茶色のハチワレ猫が壁にもたれて座っていた。"
@@ -124,12 +128,12 @@
         {
           "speaker": "mukai_master",
           "face": "normal",
-          "text": "てつこ。うちの看板猫だ。店には入れない"
+          "text": "てつこ。うちの猫だ。店には入れない"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "ムカイさんが手を伸ばすと、てつこは尻尾を一度振って、また目を閉じた。"
+          "text": "ムカイさんが頭を撫でると、てつこはその手の下で目を閉じた。"
         },
         {
           "speaker": "",
@@ -154,7 +158,7 @@
         {
           "speaker": "mukai_master",
           "face": "normal",
-          "text": "寝床はある。奥の部屋だ。布団は干してある"
+          "text": "はじめくんの寝床は、奥の部屋だ。布団は干してある"
         },
         {
           "speaker": "mashiro",
@@ -165,6 +169,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "……ありがとうございます。助かります"
+        },
+        {
+          "type": "bg",
+          "bg": "res://assets/backgrounds/bg_mukai_shop.png"
         },
         {
           "speaker": "",

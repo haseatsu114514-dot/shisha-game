@@ -484,7 +484,7 @@ await suite(caseName, async runCheck => {
     assert((await mascot.boundingBox()).x < origin.x, "離れた場所へは跳んで、呼ばれた側に座る");
     assert.equal(await screen.getAttribute("data-title"), "1");
     for (const color of LAVENDER) assert(!look.colors.includes(color), `No daily lavender paper left (${color})`);
-    // 反応の字幕が消えても、道具の名前とふれあいの残り回数が読める。
+    // 反応の字幕が消えても、道具名と今日の遊び、残り回数が読める。
     await startTetsuko(page);
     assert(await page.locator(dt("tetsuko-joy")).isVisible());
     assert(await page.locator(dt("tetsuko-turns")).isVisible());
@@ -496,7 +496,7 @@ await suite(caseName, async runCheck => {
     await page.waitForFunction(() => document.querySelector(".tt-caption")?.dataset.stale === "true"
       && getComputedStyle(document.querySelector(".tt-caption")).opacity === "0", null, { timeout: 20000 });
     const counter = async () => ["ふれあい", `あと${await page.locator(dt("tetsuko-turns")).getAttribute("data-left")}回`];
-    assert.deepEqual((await page.evaluate(visibleTexts)).sort(), [...CONTROLS, ...await counter()].sort(), "道具とふれあいの残り回数が見える");
+    assert.deepEqual((await page.evaluate(visibleTexts)).sort(), [...CONTROLS, "今日の遊び", ...await counter()].sort(), "道具と今日の遊び、ふれあいの残り回数が見える");
     await page.locator(dt("tetsuko-more")).tap();
     await expectTools(page, true);
     // しぐさが移るので、撮影の札の「♥3」と札の状態は同じ瞬間に読む。

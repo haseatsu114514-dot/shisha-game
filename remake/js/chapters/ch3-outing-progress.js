@@ -14,7 +14,7 @@ import { tournamentFinished } from "../core/story-context.js";
  * affinityWith は任意の外出で好感度が付く相手。台本には報酬行を置かず、確定時に outingAffinity で付ける。
  * talks は通うたびに読む台本（1回目は先頭、2回目からは残りを巡回）。reasonAgain は2回目からの理由。
  * regular は通いの行き先。同じ場所に一度きりの行き先がある間は出さない（そちらを先に読む）。
- * bg は場所の既定と違う背景（裏口＝街の道）。toast は読了後の一言（省略時は結果から決める）。
+ * bg は場所の既定と違う背景（てつこは裏口）。toast は読了後の一言（省略時は結果から決める）。
  *
  * 好感度のつり合い（2026-11-02 オーナー指定・台帳 AFB02）: 第3章でも、ライバル3人のうち2人を多少寄り道しても
  * ♥5にできるように、洞吹の煙幕とスティーブ（客として来るmukai・Smoke & Glory）に何度でも通える。ヴォルクの鉄の煙も
@@ -62,11 +62,11 @@ export const TOKYO_OUTINGS = Object.freeze([
   // mukaiの看板猫てつこ（#1993）。体力だけ少し戻す。能力・好感度は増やさない。
   // 通うほど懐いていく（2026-11-02 オーナー「てつこは店の裏で世話したい」）: 素っ気ない→ブラシ→待っている→自分から寄ってくる、
   // その後は懐いた後の場面を巡回する（stages の順に読み、尽きたら loop を回す）。
-  { id: "tetsuko", place: "mukai", label: "裏口のてつこに会う", repeat: true, stamina: 12, bg: "bg_street",
+  { id: "tetsuko", place: "mukai", label: "裏口のてつこに会う", repeat: true, stamina: 12, bg: "bg_mukai_backdoor",
     stages: ["ch3_outing_tetsuko", "ch3_outing_tetsuko_brush", "ch3_outing_tetsuko_wait", "ch3_outing_tetsuko_trust"],
     loop: ["ch3_outing_tetsuko_lap", "ch3_outing_tetsuko_belly", "ch3_outing_tetsuko_door",
       "ch3_outing_tetsuko_box", "ch3_outing_tetsuko_sit", "ch3_outing_tetsuko_tongue"], // #3097: 懐いた後の巡回を6本に
-    toast: "てつこに、少し元気をもらった", reason: "裏口のベンチで、看板猫のてつこを構う" },
+    toast: "てつこに、少し元気をもらった", reason: "裏口で、てつこと少し過ごす" },
 ]);
 export const OUTINGS_FLAG = "_ch3_outings";
 // 外出で今日会った人（人物ID→"章:日"）。その日の通常の在店客（daily/roamers.js の居合わせ）で

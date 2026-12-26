@@ -19,6 +19,7 @@ import { phraseChunks } from "../../vn/text.js";
 import { SE } from "../../core/audio.js";
 
 const DEFAULT_ACC = "#c3b0ff";
+const BENCH_POSES = new Set(["suko", "watch", "stand", "home", "lookback", "brush", "brush-lift", "bench-groom", "tail"]);
 
 /** 人物の色（登場カットインの色を少し明るくした物）。会話の名前の線・送りの印・返事の光に使う。 */
 export function accentOf(id) {
@@ -139,21 +140,22 @@ export function createTalkScene(frame, refresh) {
       const aspect = art.naturalWidth / art.naturalHeight || 896 / 1200;
       const scale = 1 + (c.scale - 1) * 0.6;
       // ココタンは角炭全体が顔。靴先だけを本文枠の上端に重ね、たれた耳の先と広げた手が画面に収まる幅まで寄る。
-      const pakki = id === "pakki";
-      const baseline = pakki ? h - glass.offsetHeight + w * 0.025 : feet;
-      const visibleH = pakki ? Math.min(w * 1.06, baseline - w * 0.16) : body * scale;
+      const pakki = id === "pakki", cat = id === "tetsuko";
+      // てつこは名前欄の上に足元をそろえる。寝姿も座った姿と同じ縮尺で、耳からしっぽまで見せる。
+      const baseline = cat ? h - glass.offsetHeight - w * 0.12 : pakki ? h - glass.offsetHeight + w * 0.025 : feet;
+      const visibleH = cat ? Math.min(h * 0.34, w * 0.55) : pakki ? Math.min(w * 1.06, baseline - w * 0.16) : body * scale;
       const imgH = visibleH / c.h;
       const imgW = imgH * aspect;
       const head = baseline - visibleH;
       const top = head - (1 - c.b - c.h) * imgH;
       const flipped = !view && (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform));
       // 長い耳と手のポーズで測った中心が動くので、ココタンは全表情で共通の中心（目録の ax）を使う。
-      const axis = pakki ? c.ax : bodyAxis(art, c.ax);
+      const axis = pakki || cat ? c.ax : bodyAxis(art, c.ax);
       const ax = flipped ? 1 - axis : axis;
       img.dataset.face = face;
       img.classList.toggle("flip", flipped);
       if (art.naturalWidth) {
-        img.style.transformOrigin = `${ax * 100}% ${pakki ? (1 - c.b) * 100 : 32}%`;
+        img.style.transformOrigin = `${ax * 100}% ${pakki || cat ? (1 - c.b) * 100 : 32}%`;
         Object.assign(img.style, { height: `${imgH}px`, left: `${w * 0.5 - imgW * ax}px`, top: `${top}px` });
       }
       const live = !!speaker && id === speaker;
@@ -333,6 +335,48 @@ export function createTalkScene(frame, refresh) {
     syncCg(background.wideTournamentStage);
     // 皿を出す行では、直前の話者が残ってテーブルを隠す。洞吹は鉢を持って流しへ。
     const { dialogueId, line } = background;
+    // 裏口の短い訪問。通常の座り絵では姿勢が合わない間だけ、ふれあいで使う絵に寄る。
+    let pose = "";
+    if (dialogueId === "ch3_outing_tetsuko_brush") {
+      // ブラシが当たって目を閉じ、手が止まった一拍だけ背を上げる。
+      pose = line < 3 ? "lookback" : line === 7 ? "brush-lift" : "brush";
+    } else if (dialogueId === "ch3_outing_tetsuko_trust" && line >= 0 && line <= 6) {
+      pose = line === 0 ? "approach" : "rub";
+    } else if (dialogueId === "ch3_outing_tetsuko_door") {
+      if (line <= 1) pose = "home";
+      else if (line <= 4) pose = "approach";
+      else if (line <= 6) pose = "return";
+      else if (line === 7) pose = "tail";
+    } else if (dialogueId === "ch3_outing_tetsuko_tongue") {
+      pose = line >= 7 ? "bench-groom" : "watch";
+    } else if (dialogueId === "ch3_outing_tetsuko_sit" ||
+        (dialogueId === "ch3_outing_tetsuko" && line >= 0 && line <= 3)) {
+      pose = "suko";
+    } else if (dialogueId === "ch3_outing_tetsuko_wait" && line >= 0 && line <= 6) {
+      // パンを口に運ぶ一瞬だけ立ち、しまうと前足をつく。選択後の鳴き声は通常の立ち絵。
+      pose = line === 3 ? "stand" : "watch";
+    } else if (dialogueId === "ch3_outing_tetsuko_lap") {
+      // 膝に乗ってから目を閉じる。選択後は本筋の行番号がないので、直前の寝姿を保つ。
+      if (line < 0) pose = actors.dataset.tetsuko === "nap" ? "nap" : "";
+      else if (line >= 5) pose = "nap";
+      else if (line >= 2) pose = "lap";
+    } else if (dialogueId === "ch3_outing_tetsuko_belly") {
+      pose = "belly";
+    } else if (dialogueId === "ch3_outing_tetsuko_box" && line >= 1) {
+      pose = line >= 8 ? "box-deep" : "box";
+    } else if (dialogueId === "roam_tetsuko_first" && line >= 2) {
+      // 塀の上でひと鳴きしてから歩き出す。姿が消えたあとも塀は残す。
+      if (line < 5) pose = "wall";
+      else if (line < 8) pose = `wall-step-${line - 5}`;
+      else pose = "wall-empty";
+    } else if (dialogueId === "roam_tetsuko_a" && line >= 0) {
+      // 顔を洗う手を止めてから鳴き終わるまで、こちらを向く。
+      pose = line >= 3 && line <= 5 ? "glance" : "groom";
+    } else if (dialogueId === "roam_tetsuko_c" && line >= 6) {
+      pose = "home";
+    }
+    setData(actors, "tetsuko", pose);
+    bg.classList.toggle("tetsuko-bench", BENCH_POSES.has(pose));
     actors.classList.toggle("show-table", dialogueId === "ch1_naru_first" && line === 18);
     actors.classList.toggle("at-sink", dialogueId === "ch3_outing_enmaku_visit_f" && (line === 9 || line === 10));
     const diagramOn = syncDiagram();
