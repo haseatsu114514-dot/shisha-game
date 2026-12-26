@@ -584,7 +584,7 @@ async function friendBattle(ui, room) {
       } else {
         if (!players[side].rematch) {
           stamps ??= createStamps(players, side, room);
-          if (await results(ui, { ...room.state, rival, stamps, friend: true }) !== "rematch") break;
+          if (await results(ui, { ...room.state, rival, stamps, friend: true, roomEnded: room.ended }) !== "rematch") break;
         }
         stamps?.dispose();
         stamps = null;

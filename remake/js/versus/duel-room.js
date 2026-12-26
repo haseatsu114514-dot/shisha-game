@@ -51,6 +51,8 @@ export async function openRoom(action, body) {
   const seat = { code: state.code, token: state.token };
   try { sessionStorage.setItem(KEY, JSON.stringify(seat)); } catch { /* 保存不可 */ }
 
+  // 一時的な切断では開票後も再戦できる。席が無効になった時だけ結果画面に知らせる。
+  const endedSeat = new AbortController();
   let error = null, disposed = false, timer;
   // 復帰直後は既読位置だけを更新。非表示中・通信断中の発言は再生しない。
   let listener, seen = state.stamp?.seq ?? 0, interrupted = false;
@@ -98,6 +100,7 @@ export async function openRoom(action, body) {
         if (ended(error)) {
           forget(seat);
           dispose();
+          endedSeat.abort(error);
         }
         throw e;
       } finally {
@@ -111,6 +114,7 @@ export async function openRoom(action, body) {
   timer = setTimeout(poll, 1200);
   return {
     get state() { return state; },
+    ended: endedSeat.signal,
     get error() { return error; },
     send,
     onStamp(fn) { listener = fn; },
@@ -123,6 +127,7 @@ export async function openRoom(action, body) {
     },
     step(step) { send("step", { step }).catch(() => {}); },
     close() {
+      if (endedSeat.signal.aborted) return;
       dispose();
       forget(seat);
       return request("leave", { ...seat, round: state.round }).catch(() => {});
