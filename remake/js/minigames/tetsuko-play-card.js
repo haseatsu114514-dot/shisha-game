@@ -57,13 +57,14 @@ export function playCard({ session, el, icon, open, close, choose }) {
       return true;
     },
     page() {
+      const requested = games.find(game => game.action === session.wish?.kind && !marks.has(game));
       return el("section.tt-card-sheet", [
         el("h3", { text: "今日の遊び" }),
-        el("p", { text: "好きな順に、てつことひと遊び。" }),
+        el("p", { text: requested ? `「${requested.name}」をおねだり中！` : "好きな順に、てつことひと遊び。" }),
         ...games.map(game => {
           const done = marks.has(game);
           return el("button.tt-game-line", { type: "button", disabled: done, onclick: () => choose(game),
-            dataset: { test: "tetsuko-task-" + game.action } }, [
+            dataset: { test: "tetsuko-task-" + game.action, asked: String(game === requested) } }, [
             el("i", { html: icon(game.icon) }),
             el("span", [el("b", game.name), el("small", done ? "いっしょに遊んだ！" : game.tip)]),
             done ? stamp() : el("i.tt-ticket-arrow", { "aria-hidden": "true" }),
