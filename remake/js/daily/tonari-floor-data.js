@@ -266,6 +266,236 @@ export const UNUSUAL_GUESTS = Object.freeze({
   },
 });
 
+// エキストラ募集（Issue #5133）の応募者の客データ。名前・セリフ・推しフレーバーを先に登録した段階で、
+// 来店抽選への組み込みと立ち絵は、応募者本人への確認連絡（本人のOK）と画像の用意が済んでから行う
+// （フォームの案内どおり、ゲームへの反映は本人のOKが出てから）。連絡先などの個人情報はここに入れない。
+// profile.voice / profile.look は応募フォームの「口調・性格などの設定」「見た目の希望」の要約。
+// favText は応募の原文、favFlavors は本編のフレーバー（data/flavors.json）の id に対応づいた分だけ。
+// 注文の一言はモブと同じく気分だけを言い、フレーバーは名指ししない（#5048）。
+export const EXTRA_GUESTS = Object.freeze({
+  chiritya: {
+    catalogId: "extra-chiritya", weight: 8,
+    name: "ちりてゃ",
+    profile: { gender: "女性", age: "20代", voice: "シーシャで死にたい❣️／ダブルアップル命", look: "" },
+    favText: "ダブルアップル／イブニングジャスミン", favFlavors: Object.freeze(["double_apple", "jasmine"]),
+    wants: {
+      fruit: "フルーツ系が吸いたい！ 今日も本気で吸いに来た",
+      sweet: "甘いのがいいな。デザートみたいなやつ！",
+      fresh: "スーッとするやつ！ キマる感じのが吸いたい",
+      deep: "まったり落ち着くやつで。幸せに浸りたい",
+    },
+    lines: { best: "うわ、好き！ これ吸いに来てよかった", bye: "また来るね。次も本気で吸うから" },
+  },
+  akahaya: {
+    catalogId: "extra-akahaya", weight: 8,
+    name: "アカハヤ",
+    profile: { gender: "男性", age: "33歳", voice: "一人称「俺」。口数が多くないが仲良くなったらよく喋る。家シーシャも好き", look: "世界観に合わなければ耳と尻尾は無しでよい" },
+    favText: "ツーアップル", favFlavors: Object.freeze(["double_apple"]),
+    wants: {
+      fruit: "果物系で頼む。静かに吸いたい",
+      sweet: "甘いので。今日はゆっくりしたい気分だ",
+      fresh: "スーッとするやつをくれ",
+      deep: "落ち着く香りで頼む",
+    },
+    lines: { best: "……美味いね", bye: "ごちそうさん。また静かに吸いに来る" },
+  },
+  mibu: {
+    catalogId: "extra-mibu", weight: 8,
+    name: "壬生",
+    profile: { gender: "女性", age: "28歳ぐらい", voice: "一人称「私」。のんびり。格好はV系っぽい", look: "" },
+    favText: "パンラズナ", favFlavors: Object.freeze([]),
+    wants: {
+      fruit: "果物の香りがいいな。のんびり吸いたいの",
+      sweet: "甘いのがいいな。ゆっくりできるやつ",
+      fresh: "スーッとするの。少しだけ目が覚めるやつ",
+      deep: "落ち着く香りで。今日は急がないから",
+    },
+    lines: { best: "ん…いい香り。……私、こういうの好き", bye: "またね。のんびりしに来るから" },
+  },
+  takanashi: {
+    catalogId: "extra-takanashi", weight: 8,
+    name: "タカナシ",
+    profile: { gender: "男性", age: "20代前半", voice: "一人称「俺」。おちゃらけていてチャラい", look: "盛り髪とメガネチェーン。黒シャツにネクタイか、パーカーのラフな格好" },
+    favText: "スプリングウォーター、ミント", favFlavors: Object.freeze(["spring_water", "mint"]),
+    wants: {
+      fruit: "果物系で！ よいしょ、頼んだ！",
+      sweet: "甘いのいこ！ デザート系でテンション上げたい",
+      fresh: "スーッとするやつ！ キリッといきたい",
+      deep: "落ち着くやつで。……たまにはしっとりね",
+    },
+    lines: { best: "うまっ！ 任せて正解だったわ", bye: "また来るわ！ よいしょっと" },
+  },
+  ocha: {
+    catalogId: "extra-ocha", weight: 8,
+    name: "おちゃ",
+    profile: { gender: "その他・設定なし", age: "20代前半", voice: "一人称「ボク」。関西弁で何を考えているか読めない。ずっと笑顔", look: "糸目で中性的に" },
+    favText: "ドゥルセ・デ・レチェ", favFlavors: Object.freeze([]),
+    wants: {
+      fruit: "果物系がええなぁ。なんか面白そうやし",
+      sweet: "甘いのん、ちょーだい。笑顔になれるやつ",
+      fresh: "スーッとするやつ。炭替えは任せてな",
+      deep: "落ち着く香りで。……何考えてるかは内緒やで",
+    },
+    lines: { best: "おお、ええやん。ボクの好み分かってるやん", bye: "ほな、また来るわ。楽しみにしとく" },
+  },
+  ksick: {
+    catalogId: "extra-ksick", weight: 8,
+    name: "K-SicK",
+    profile: { gender: "男性", age: "32歳", voice: "一人称「俺」。元気で素直。シーシャと音楽が好き。みんなが楽しいのが好き", look: "ストリートっぽい服装" },
+    favText: "レモン", favFlavors: Object.freeze(["lemon"]),
+    wants: {
+      fruit: "果物系で頼む！ 今日も元気に吸いたい",
+      sweet: "甘いのを！ みんなで楽しめる感じで",
+      fresh: "スーッとするやつ！ ノリノリでいきたい",
+      deep: "落ち着く香りで。音楽聴きながら吸いたいな",
+    },
+    lines: { best: "うまい！ こういうの、素直に好きだわ", bye: "また来るよ。次も楽しい一台を頼む" },
+  },
+  shion: {
+    catalogId: "extra-shion", weight: 8,
+    name: "しおん",
+    profile: { gender: "男性", age: "26歳", voice: "一人称「わぁ」（津軽弁のぼく）または「ぼく」。青森出身の津軽訛り。のんびりしていて穏やか", look: "" },
+    favText: "ブルーヘブン／アップル", favFlavors: Object.freeze(["double_apple"]),
+    wants: {
+      fruit: "果物の香りがいいな。のんびり吸いてぇ",
+      sweet: "甘いので頼むべ。ゆっくりしたいじゃ",
+      fresh: "スーッとするやつ。目ぇ覚めるやつだ",
+      deep: "落ち着く香りで。わぁは急がねぇから",
+    },
+    lines: { best: "んめぇな。……これ、好ぎだ", bye: "また来るじゃ。のんびりしに" },
+  },
+  nekoyama: {
+    catalogId: "extra-nekoyama", weight: 8,
+    name: "猫山",
+    profile: { gender: "女性", age: "23歳", voice: "一人称「ぼく」。猫っぽくてぽやぽやしている", look: "大きめのジト目。ぱっつん前髪。プリン頭のロングウルフ" },
+    favText: "ハリージ ラズベリー", favFlavors: Object.freeze(["raspberry"]),
+    wants: {
+      fruit: "果物系ほしいにゃ。ぽやぽやしたいの",
+      sweet: "甘いのがいいにゃ。お菓子みたいなの",
+      fresh: "スーッとするやつにゃ。しゃきっとしたい",
+      deep: "落ち着く香りで。ほにゃ~んってしたいの",
+    },
+    lines: { best: "ほにゃ~ん……これ好き。シーシャ吸えよ！！！", bye: "また来るにゃ。ぼくのお気に入りの店だもん" },
+  },
+  shuri: {
+    catalogId: "extra-shuri", weight: 8,
+    name: "鵜飼朱里",
+    profile: { gender: "女性", age: "20代後半", voice: "一人称「ボク」。頼れるお姉さん", look: "黒髪ボブ。チャイナコンセプトの要素が少しあると嬉しい" },
+    favText: "ホワイトムスク", favFlavors: Object.freeze(["white_musk"]),
+    wants: {
+      fruit: "果物の香りで頼むわ。ボク、今日は機嫌がいいの",
+      sweet: "甘いのがいいな。ご褒美みたいな一台を",
+      fresh: "スーッとするやつ。キリッとしたい気分",
+      deep: "落ち着く香りで。少し休ませて",
+    },
+    lines: { best: "あら、いいじゃない。ボクの好みを分かってる", bye: "また来るわ。頼りにしてるから" },
+  },
+  omi: {
+    catalogId: "extra-omi", weight: 8,
+    name: "おみ",
+    profile: { gender: "女性", age: "20代前半", voice: "一人称「アタシ」。けらけらよく笑うけど、本質的な話はしない", look: "服装は古着のスウェットが嬉しい" },
+    favText: "パンラズ", favFlavors: Object.freeze([]),
+    wants: {
+      fruit: "果物系がいい！ アタシ、今日はご機嫌さん",
+      sweet: "甘いのちょーだい。笑っちゃうくらい甘いの",
+      fresh: "スーッとするやつ！ すっきりしたい",
+      deep: "落ち着く香りで。……たまには静かにね",
+    },
+    lines: { best: "あはは、これ好き！ アタシにぴったり", bye: "また来るね。次も笑わせて" },
+  },
+  koyu: {
+    catalogId: "extra-koyu", weight: 8,
+    name: "こゆ",
+    profile: { gender: "女性", age: "20代前半", voice: "一人称「こゆさん」。マイペースで口が悪い", look: "髪は濃い紫と黒。かわいい服。iQOS" },
+    favText: "ライチ、ライム、レモングラス、ICE", favFlavors: Object.freeze(["lychee", "lime"]),
+    wants: {
+      fruit: "果物系で。こゆさん、今日はそれな気分",
+      sweet: "甘いの。……金ないけど甘いの",
+      fresh: "スーッとするやつ。やばいくらい爽快なの",
+      deep: "落ち着く香りで。こゆさん休みたい",
+    },
+    lines: { best: "やばい、これ。かしのにめろめろ♡", bye: "また来る。金ないけど来る" },
+  },
+  teinusu: {
+    catalogId: "extra-teinusu", weight: 8,
+    name: "てぃぬす",
+    profile: { gender: "男性", age: "20代後半", voice: "一人称「ワイ」。丁寧な言葉遣いで、落ち着いている", look: "右眉ピアスとラブレットピアス" },
+    favText: "バニラ、ミント", favFlavors: Object.freeze(["vanilla", "mint"]),
+    wants: {
+      fruit: "果物系をお願いします。穏やかに吸いたいです",
+      sweet: "甘いもので。幸せな気分になりたいですね",
+      fresh: "スーッとするものを。清々しいのがいいです",
+      deep: "落ち着く香りで。ゆっくりさせてください",
+    },
+    lines: { best: "美味しいですね。皆んなに幸せになって欲しいんだよね", bye: "ありがとうございました。また伺います" },
+  },
+  rio: {
+    catalogId: "extra-rio", weight: 8,
+    name: "りお",
+    profile: { gender: "女性", age: "20代前半", voice: "一人称は基本言わず、言っても「自分は……」と濁す。普段はクールで穏やか。毒舌で、正論をズバッと言う", look: "金髪ウルフヘア。蒼眼。メガネ。ピアス多め。服装は黒でシルバーアクセ。アングラ系・パンク系" },
+    favText: "グレープフルーツ×ピーチ×ストロングミント", favFlavors: Object.freeze(["grapefruit", "peach", "cool_mint"]),
+    wants: {
+      fruit: "果物系で。さっぱりしたのがいい",
+      sweet: "甘いのでもいいけど。……期待はしてる",
+      fresh: "スーッとするやつ。キレのあるのがいい",
+      deep: "落ち着く香りで。静かに吸いたい",
+    },
+    lines: { best: "文句なし。……自分は、こういうの好き", bye: "また来る。……多分、じゃなくて絶対" },
+  },
+  shinonome: {
+    catalogId: "extra-shinonome", weight: 8,
+    name: "東雲ゆい",
+    profile: { gender: "女性", age: "20代前半", voice: "一人称「わたし」。楽しいことが大好きな享楽家", look: "水色のポニーテールに黄色の目。少し釣り目。テック系のファッション" },
+    favText: "柑橘系・フルーツ系", favFlavors: Object.freeze([]),
+    wants: {
+      fruit: "果物系がいいな。楽しいやつ、ちょうだい",
+      sweet: "甘いの！ わたし、甘いので幸せになりたい",
+      fresh: "スーッとするやつ。キラキラする感じの",
+      deep: "落ち着く香りで。今日はゆっくり楽しむの",
+    },
+    lines: { best: "わー、これ好き！ わたし大当たり引いたかも", bye: "また来るね。次も楽しいの頼むよ" },
+  },
+  kyouka: {
+    catalogId: "extra-kyouka", weight: 8,
+    name: "侠華",
+    profile: { gender: "男性", age: "20代後半", voice: "一人称「自分」。キャラクターのキーホルダーをジャラジャラ付けたマウスピースを首からかけている", look: "" },
+    favText: "パンラズナ、ミント", favFlavors: Object.freeze(["mint"]),
+    wants: {
+      fruit: "果物系でお願い。今日は客の側を楽しむよ",
+      sweet: "甘いのを。甘いのも悪くないよね",
+      fresh: "スーッとするやつ。自分の好みは鉄板だけど、今日は冒険する",
+      deep: "落ち着く香りで。とりま、ゆっくりさせて",
+    },
+    lines: { best: "うまいね、これ。……えっ毎日？ そりゃ自分の好みだからね", bye: "また来るよ。とりま、飲み物決まったら呼んでね、なんてね" },
+  },
+  hilo: {
+    catalogId: "extra-hilo", weight: 8,
+    name: "HILO",
+    profile: { gender: "男性", age: "41歳", voice: "一人称「ワイ」。のんびり屋のおせっかい焼き", look: "ハットとパーカー" },
+    favText: "ケインミント", favFlavors: Object.freeze([]),
+    wants: {
+      fruit: "果物系で頼むわ。のんびり吸いたいんや",
+      sweet: "甘いのを。ワイ、甘いのも好きやで",
+      fresh: "スーッとするやつ。沁みる感じのがええなぁ",
+      deep: "落ち着く香りで。急がんから、ゆっくりでええよ",
+    },
+    lines: { best: "おお、ええなぁ。ケインが沁みるわぁ……いや、これも沁みる", bye: "また来るわ。世話焼かせてな" },
+  },
+  akuma: {
+    catalogId: "extra-akuma", weight: 8,
+    name: "シーシャの悪魔",
+    profile: { gender: "男性", age: "28歳", voice: "一人称「俺」。くだけていて親しみやすい。イランと日本のハーフで、イランでシーシャを学んだ職人気質", look: "" },
+    favText: "ダブルアップル（特にナハラ）", favFlavors: Object.freeze(["double_apple"]),
+    wants: {
+      fruit: "果物系で頼む。せっかくやるなら面白いやつを",
+      sweet: "甘いのを。……台だけじゃ完成しないからな、頼むよ",
+      fresh: "スーッとするやつ。キレのあるのを研究したい",
+      deep: "落ち着く香りで。シーシャしかないけど、時間はあるよ",
+    },
+    lines: { best: "お、いいじゃないか。シーシャは『体験』だって、改めて思ったよ", bye: "また来る。吸っただけで涙が出るような極上の一台を、探してる途中だからな" },
+  },
+});
+
 // たまに遊びに来る、本編の人物（2026-11-20 オーナー「好感度1以上の人物がたまにレアで遊びに来たりとかも入れたい」）。
 // 来る条件（顔見知り・好感度1以上・章）は tonari.js が決める。ここは注文と台詞だけ。台詞は大会の前後どちらでも通る言葉にする（交流の時系列ルール）。
 // 好感度は動かさない。chapters＝来てよい章。
