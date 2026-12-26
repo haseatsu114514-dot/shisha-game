@@ -76,13 +76,6 @@
   <template id="poster-shisha">
     <span class="sv-sun"></span>
   </template>
-  <template id="poster-rig">
-    <span class="sv-rig">
-      <img src="img/ui/served/served_pro.webp" alt="" fetchpriority="high">
-      <img src="img/ui/served/hagal_80beat-deep.webp" alt="">
-      <img src="img/ui/served/tanukish_lid.webp" alt="">
-    </span>
-  </template>
   <template id="poster-coals">
     <span class="sv-embers"><i></i><i></i><i></i><i></i><i></i><i></i></span>
   </template>
@@ -94,15 +87,6 @@
   <template id="poster-mix">
     <span class="sv-mix-scale"><img src="img/ui/making/bowl_packed_phunnel_airy.webp" alt=""></span>
   </template>
-  <!-- template の外で選択用の立ち絵を取得。起動スクリプトやタイトル演出の完了を待たない。 -->
-  <div id="poster-rivals" hidden>
-    <span class="sv-sides">
-      <span><img class="sv-cast" fetchpriority="low" data-boss="naru" alt="" src="img/sprites/character_variants/new/handdrawn/naru/chr_naru_smile.webp"></span>
-      <span><img class="sv-cast" fetchpriority="low" data-boss="ageha" alt="" src="img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_normal.webp"></span>
-      <span><img class="sv-cast" fetchpriority="low" data-boss="adam" alt="" src="img/sprites/character_variants/new/handdrawn/adam/chr_adam_serious.webp"></span>
-      <span><img class="sv-cast" fetchpriority="low" data-boss="minto" alt="" src="img/sprites/character_variants/new/handdrawn/minto/chr_minto_wink.webp"></span>
-    </span>
-  </div>
   <template id="poster-play">
     <span class="sv-scenes">
       <span><img src="img/ui/versus/ageha-stage.webp" alt=""><i data-boss="minto"></i><i data-boss="naru"></i><i data-boss="adam"></i></span>
@@ -115,7 +99,13 @@
   </template>
   <main id="versus">
     <button type="button" class="sv-title" aria-label="水煙VS（シーシャバーサス）　一台のシーシャで、ライバル店に挑め！　スタート">
-      <span class="sv-display" aria-hidden="true"></span>
+      <span class="sv-display" aria-hidden="true">
+        <span class="sv-rig">
+          <img src="img/ui/served/served_pro.webp" alt="" fetchpriority="high">
+          <img src="img/ui/served/hagal_80beat-deep.webp" alt="" fetchpriority="high">
+          <img src="img/ui/served/tanukish_lid.webp" alt="" fetchpriority="high">
+        </span>
+      </span>
       <span class="sv-title-mark">
         <img src="img/ui/versus/logo.svg" alt="水煙VS（シーシャバーサス）" fetchpriority="high">
       </span>
@@ -137,6 +127,15 @@
     </div>
     <noscript>水煙VSを遊ぶには JavaScript が必要です。</noscript>
   </main>
+  <!-- template の外で選択用の立ち絵を取得。起動スクリプトやタイトル演出の完了を待たない。 -->
+  <div id="poster-rivals" hidden>
+    <span class="sv-sides">
+      <span><img class="sv-cast" fetchpriority="low" data-boss="naru" alt="" src="img/sprites/character_variants/new/handdrawn/naru/chr_naru_smile.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="ageha" alt="" src="img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_normal.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="adam" alt="" src="img/sprites/character_variants/new/handdrawn/adam/chr_adam_serious.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="minto" alt="" src="img/sprites/character_variants/new/handdrawn/minto/chr_minto_wink.webp"></span>
+    </span>
+  </div>
   <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
     <h2 id="sv-sizing-title">画面と会話の設定</h2>
     <button type="button" data-size="x" aria-pressed="true">
@@ -189,21 +188,20 @@
     const titleButton = document.querySelector(".sv-title");
     const poster = new URLSearchParams(location.search).get("title");
     const display = titleButton.querySelector(".sv-display");
-    const showPoster = name => display.append(document.getElementById("poster-" + name).content);
+    const rig = display.querySelector(".sv-rig");
+    const showPoster = name => rig.before(document.getElementById("poster-" + name).content);
     if (["shisha", "mix", "rivals", "lounge"].includes(poster)) {
       titleButton.dataset.poster = poster;
       if (poster === "mix") showPoster("mix");
-      if (poster === "rivals") display.append(document.querySelector(".sv-sides"));
+      if (poster === "rivals") rig.before(document.querySelector(".sv-sides"));
       if (poster !== "mix") showPoster("shisha");
-      showPoster("rig");
-      showPoster("fruit");
+      display.append(document.getElementById("poster-fruit").content);
     } else {
       titleButton.dataset.poster = poster === "counter" ? "counter" : "table";
       titleButton.classList.add("sv-play");
       showPoster("play");
-      showPoster("rig");
       if (titleButton.dataset.poster === "table") {
-        display.querySelector(".sv-rig").prepend(document.getElementById("poster-coals").content);
+        rig.prepend(document.getElementById("poster-coals").content);
       }
       titleButton.querySelector(".sv-catch").textContent = "一台のシーシャで、ライバル店に挑め！";
     }
