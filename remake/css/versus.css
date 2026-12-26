@@ -232,6 +232,7 @@ html, body { overscroll-behavior: none; }
 #versus .sv-select {
   --u: min(2.56cqw, 1.43cqh);
   --acc: var(--yellow);
+  --judge-min: calc(12px / var(--sv-scale));
   --gap: min(3.9cqw,2.05cqh);
   gap: 1.45cqh;
   padding: var(--sv-safe-t) 5cqw max(var(--sv-safe-b), 1.65cqh);
@@ -505,7 +506,7 @@ html, body { overscroll-behavior: none; }
 .is-final .sv-rival:nth-child(n+3) .sv-cleared { top: 78%; }
 .is-final :is(.sv-hint, .sv-pad) { z-index: 2; }
 .is-final .sv-hint { grid-template-columns: 1fr; text-align: center; }
-.is-final .sv-hint p { min-height: 0; font-size: max(13px,3.65cqw); text-wrap: balance; }
+.is-final .sv-hint p { min-height: 0; font-size: max(var(--judge-min),3.65cqw); text-wrap: balance; }
 .sv-judges { display: flex; align-items: center; justify-content: center; gap: 1.65cqw; }
 .sv-judges > span { width: min(9cqw,5cqh); aspect-ratio: 1; display: block; overflow: hidden; border-radius: 50%; border: 1px solid #ffe8a6; background: #552f80; }
 .sv-judges img { width: 100%; }
@@ -579,7 +580,6 @@ html, body { overscroll-behavior: none; }
   color: var(--paper);
   border-top: .65cqw solid var(--judge-color, var(--yellow));
   border-inline: 1px solid #ffffff24;
-  transition: background .14s ease-out, color .14s ease-out;
 }
 #versus .sv-judge-chip[aria-pressed="true"] {
   background: var(--paper);
@@ -614,7 +614,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-judge-tag {
   padding: .08em .45em;
-  font-size: max(12px, 3.1cqw);
+  font-size: max(var(--judge-min), 3.1cqw);
   font-weight: 900;
   line-height: 1.15;
   color: var(--night);
@@ -624,7 +624,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-judge-chip .sv-judge-pref {
   display: block;
-  font-size: max(12px, 3.15cqw);
+  font-size: max(var(--judge-min), 3.15cqw);
   font-weight: 900;
   line-height: 1.2;
   letter-spacing: -.04em;
@@ -634,12 +634,11 @@ html, body { overscroll-behavior: none; }
 .sv-judge-chip[aria-pressed="true"] .sv-judge-pref { color: var(--night); }
 
 /* 決勝（博士戦）は店主4人の顔・名前と、甘い派・刺激派のどちらかを並べる。 */
-.sv-final-hint { font-size: max(13px, 3.6cqw); text-wrap: balance; }
 .sv-final-judges { display: grid; gap: .6cqh; }
 .sv-judges-title {
   justify-self: center;
   padding: .1em .9em;
-  font-size: max(11px, 3cqw);
+  font-size: max(var(--judge-min), 3cqw);
   font-weight: 900;
   letter-spacing: .08em;
   color: var(--night);
@@ -662,7 +661,7 @@ html, body { overscroll-behavior: none; }
   border-top: .65cqw solid var(--judge-color, var(--yellow));
 }
 .sv-judge-chip.is-owner .sv-icon { width: max(26px, 8cqw); height: max(26px, 8cqw); }
-.sv-owner-name { font-size: max(12px, 3.3cqw); line-height: 1.1; color: white; }
+.sv-owner-name { font-size: max(var(--judge-min), 3.3cqw); line-height: 1.1; color: white; }
 .sv-judge-chip.is-owner .sv-judge-pref {
   padding: .05em .7em;
   letter-spacing: 0;
@@ -699,13 +698,13 @@ html, body { overscroll-behavior: none; }
   background: var(--violet);
   padding: .08em .58em;
   clip-path: var(--menu-cut);
-  font-size: max(11px,2.95cqw);
+  font-size: max(var(--judge-min),2.95cqw);
 }
 .sv-next-judge {
   display: inline-flex;
   align-items: center;
   gap: .28em;
-  font-size: max(11px, 3cqw);
+  font-size: max(var(--judge-min), 3cqw);
   font-weight: 900;
   color: var(--violet);
   white-space: nowrap;
@@ -718,18 +717,28 @@ html, body { overscroll-behavior: none; }
   clip-path: var(--sv-arrow);
 }
 
-/* 低いアプリ内表示でも、審査員の長い一言まで2行で読み、相手の札が動かないようにする。 */
-@container versus (width < 345px) {
-  #versus .sv-judge-chip { padding-inline: .45cqw; }
-  .sv-judge-chip:not(.is-owner) .sv-judge-pref { letter-spacing: -.1em; }
+/* 縮小後の幅が320pxなら8文字を一段に。これより狭い時は三席とも二段を取り、店を切り替えても顔札を動かさない。 */
+@media (width < 365px) or (height < 790px) {
+  #versus .sv-judge-chip:not(.is-owner) { padding-inline: .25cqw; }
+  .sv-judge-chip:not(.is-owner) .sv-judge-who { justify-content: center; }
+  .sv-judge-chip:not(.is-owner) .sv-judge-pref {
+    text-align: center;
+    letter-spacing: -.08em;
+    /* 文節を判別しない環境でも味の名と「大好き」の間の wbr で区切る。 */
+    word-break: keep-all;
+    word-break: auto-phrase;
+  }
 }
-@container versus (width < 300px) {
-  #versus .sv-comment { padding-inline: 2cqw; }
+@media (width < 320px) or (height < 693px) {
+  :root[data-vs-size="normal"] .sv-judge-chip:not(.is-owner) .sv-judge-pref { max-width: 5.4em; justify-self: center; }
+}
+@media (width < 320px) or (height < 566px) {
+  :root[data-vs-size="x"] .sv-judge-chip:not(.is-owner) .sv-judge-pref { max-width: 5.4em; justify-self: center; }
 }
 .sv-line {
   grid-column: 1 / -1;
-  min-height: 2.55em;
-  font-size: max(12.5px, 3.55cqw);
+  min-height: 2.6em;
+  font-size: max(var(--judge-min), 3.55cqw);
   line-height: 1.3;
   text-wrap: pretty;
 }
@@ -789,6 +798,8 @@ html, body { overscroll-behavior: none; }
   box-shadow: var(--sv-gilt);
 }
 .sv-judges-open b { font-size: max(14px,4.3cqw); }
+#versus .sv-stakes .sv-judges-open { font-size: max(var(--judge-min),3.3cqw); padding-right: max(4.6cqw, 1.1em); }
+.sv-select .sv-judges-open b { font-size: max(var(--judge-min),4.3cqw); }
 .sv-judges-open::after {
   content: "";
   position: absolute;
@@ -800,7 +811,7 @@ html, body { overscroll-behavior: none; }
   background: var(--night);
 }
 /* 博士戦は報酬の札が無く、ボタンが横いっぱいになる。1行で真ん中に置く。 */
-#versus .is-final .sv-judges-open { grid-auto-flow: column; place-content: center; font-size: max(14px,4.3cqw); }
+#versus .is-final .sv-judges-open { grid-auto-flow: column; place-content: center; font-size: max(var(--judge-min),4.3cqw); }
 .is-final .sv-judges-open::after { right: 4cqw; bottom: calc(50% - .34em); }
 @container versus (width < 285px) {
   .sv-reward i { margin-right: .42em; }
@@ -843,10 +854,10 @@ html, body { overscroll-behavior: none; }
   .sv-select header { margin-inline: -4cqw; height: max(37px,8cqh); }
   .sv-pad { --ring: min(33cqw, max(86px,20cqh)); }
   #versus .sv-comment { padding: 1.1cqw 2cqw; }
-  .sv-line { min-height: 2.35em; font-size: max(12px, 3.2cqw); }
-  #versus .sv-judge-chip { padding: .9cqw .45cqw 1cqw; gap: .4cqw; min-height: 44px; }
+  .sv-line { font-size: max(var(--judge-min), 3.2cqw); }
+  #versus .sv-judge-chip { padding: .9cqw .45cqw 1cqw; gap: .4cqw; }
   .sv-judge-chip .sv-icon { width: 20px; height: 20px; }
-  .sv-judge-chip .sv-judge-pref { font-size: max(12px, 2.95cqw); }
+  .sv-judge-chip .sv-judge-pref { font-size: max(var(--judge-min), 2.95cqw); }
   .sv-reward { grid-template-columns: 21% 1fr; }
   .sv-reward i { margin-right: .4em; }
   .sv-stakes .sv-reward { column-gap: 2cqw; }
@@ -869,6 +880,15 @@ html, body { overscroll-behavior: none; }
   .sv-face .sv-cast { --head: min(64cqw, var(--room) * .94); --at-y: calc(var(--room) * .465); }
   .sv-select:not(.is-final) .sv-portrait:not(.sv-cast) { width: calc(min(40cqw, var(--room) * .6) * var(--zoom)); }
   .sv-select:not(.is-final) .sv-cleared { font-size: min(6cqw,4.15cqh); }
+}
+/* 小型端末では縮小前の390px幅を基準にするため、実寸で必要な本文の高さを上下の帯で捻出する。 */
+@media (height < 625px) {
+  .sv-select header { height: 6.45cqh; margin-bottom: .4cqh; }
+  .sv-pad { --ring: min(30cqw, 18.8cqh); }
+  #versus .sv-comment { gap: .08em 2cqw; padding-block: .85cqw; }
+  #versus .sv-judge-chip { gap: .35cqw; padding-block: .85cqw; }
+  .sv-judge-chip.is-owner .sv-judge-pref { padding-inline: .42em; }
+  .is-final .sv-hint p { letter-spacing: -.07em; }
 }
 
 /* 上下のバーで一段減る時は、札を直接選ぶ。勝負を報酬・審査員と同じ列に残す。 */
@@ -944,6 +964,9 @@ html, body { overscroll-behavior: none; }
 #versus .sv-stage {
   --slant: 13cqw;
   --floor: 61cqh;
+  /* 下端にホームバーがある場合は二段組の名前も肩書きと一緒に持ち上げる。 */
+  --foot: 8cqh;
+  --lift: max(0px, var(--sv-safe-b) + 1cqh - var(--foot));
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1005,7 +1028,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-stage .sv-no {
   left: 4.5cqw;
-  top: max(3.4cqh, env(safe-area-inset-top) + 1cqh);
+  top: max(3.4cqh, var(--sv-safe-t) + 1cqh);
   display: flex;
   align-items: baseline;
   gap: 1.6cqw;
@@ -1019,7 +1042,7 @@ html, body { overscroll-behavior: none; }
 .sv-no b { font: italic 900 9.6cqw/1 "DejaVu Sans", var(--font); color: var(--accent); }
 .sv-stage .sv-name {
   left: 50%;
-  top: calc(var(--floor) - 1.5cqh);
+  top: calc(var(--floor) - 1.5cqh - var(--lift));
   width: 100%;
   translate: -50%;
   rotate: -7deg;
@@ -1037,12 +1060,12 @@ html, body { overscroll-behavior: none; }
   filter: drop-shadow(.06em .07em 0 var(--accent));
 }
 .sv-name i { font-style: normal; display: block; }
-.sv-stage[data-rival="dr_charcoal"] .sv-name { top: calc(var(--floor) - 3cqh); }
+.sv-stage[data-rival="dr_charcoal"] .sv-name { top: calc(var(--floor) - 3cqh - var(--lift)); }
 .sv-stage[data-rival="dr_charcoal"] .sv-name b:last-child { font-size: min(27cqw, 14cqh); margin-top: -.14em; }
 .sv-alias {
   left: 0;
   right: 0;
-  bottom: max(8cqh, env(safe-area-inset-bottom) + 3cqh);
+  bottom: calc(var(--foot) + var(--lift));
   display: grid;
   justify-items: center;
   gap: .7cqh;
@@ -1075,10 +1098,9 @@ html, body { overscroll-behavior: none; }
 .sv-flash { inset: 0; background: white; opacity: 0; pointer-events: none; }
 /* 低いアプリ内表示では床を下げ、顔と名前の間を詰める。 */
 @container versus (aspect-ratio > 39/72) {
-  #versus .sv-stage { --floor: 62cqh; --slant: 10cqw; }
+  #versus .sv-stage { --floor: 62cqh; --slant: 10cqw; --foot: 3.5cqh; }
   .sv-stage .sv-boss { --at-y: 19cqh; }
   .sv-tape { top: 28cqh; }
-  .sv-alias { bottom: 3.5cqh; }
 }
 @media (prefers-reduced-motion: no-preference) {
   #versus .sv-stage { animation: boss-open .24s cubic-bezier(.7,0,.16,1) both, boss-quake .26s .5s linear; }
