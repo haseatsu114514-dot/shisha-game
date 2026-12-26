@@ -1,6 +1,9 @@
 // 縦画面の試作: ミニゲームを縦の画面で動かすページの共通部品（frame/*.html の各ゲームの起動スクリプトが読む）。
 // 本編のゲームをそのまま呼び、画面の並べ方だけ縦用の CSS で替える。本編の進行・保存には触れない（記録はこのページの間だけ覚える）。
 
+import { installStandaloneRotateGuard } from "../../../js/core/rotate-guard.js";
+installStandaloneRotateGuard();
+
 /** 縦のステージの幅（ステージ上のpx）。スマホの幅 390px でおよそ 0.61 倍になる。 */
 export const STAGE_W = 640;
 // 縦横比は、縦試作の枠（index.html の fit）と同じ 39:66〜39:92 の範囲に収める

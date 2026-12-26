@@ -9,6 +9,7 @@ import { initLayers, layers, withSceneLoading } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { initSideArea } from "../core/side-area.js";
 import { unlockAudio, SE } from "../core/audio.js";
+import { usePortraitRenderer } from "../core/portrait-mode.js";
 import { installRotateGuard } from "../core/rotate-guard.js";
 import { el } from "../core/util.js";
 import { configureFirstBrew } from "../chapters/first-brew.js";
@@ -84,7 +85,7 @@ export async function boot() {
   initStageFit(document.getElementById("stage"), document.getElementById("viewport"));
   initSideArea({ stage: document.getElementById("stage"), standalone: true }); // 左右の余白の煙と縁（YHK）
   window.addEventListener("pointerdown", unlockAudio); window.addEventListener("keydown", unlockAudio);
-  installRotateGuard(); // 縦持ちの回転ガード中は、制作の時計と音を止める（#2941）
+  installRotateGuard(); // 横持ちの回転ガード中は、制作の時計と音を止める（#2941）
   initLayers();
   initCraftStage(); // 新しい配置（?craftStage=1）も本編と同じ切り替えで試せる
   await withSceneLoading(Promise.all([loadAll(), document.fonts.ready]), "作業台を準備しています…", { notice: false });
@@ -140,7 +141,7 @@ export async function boot() {
   await bench.ready;
   document.getElementById("craft-preview-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false }; // 確認用の読み取り口
-  const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack", "holes", "heat", "steam", "pull", "care"].includes(step)
+  const vertical = (usePortraitRenderer() || query.get("look") === "vertical") && step !== "water"
     ? await import("../looks/vertical.js") : null;
   if (vertical) {
     document.documentElement.dataset.look = "vertical";

@@ -1,3 +1,4 @@
+import { installStandaloneRotateGuard, isInterrupted, watchGameVisibility } from "../js/core/rotate-guard.js";
 import { attackProgress, canCounter, countering, createRace, step, call, whip, pilotInput, scoreState, PERFECT } from "./model.js";
 import { raceBib } from "./camel.js";
 import { createTrack, finishLanes, slowFinish, PHOTO, HOME_STRETCH } from "./track.js";
@@ -65,6 +66,7 @@ export function mountRace(host, options = {}) {
     timeScale = 1,
     seed,
   } = options;
+  if (!onExit) installStandaloneRotateGuard();
   const node = document.createElement("div");
   if (onExit) {
     node.className = "camel-game astra";
@@ -644,6 +646,12 @@ export function mountRace(host, options = {}) {
   function tick(now) {
     // カウント終了やゴールで change が先に次のフレームを予約したら二重に回さない。
     frame = 0;
+    // 練習中とゴール演出中は一時停止メニューがないため、時計だけを止める。
+    if (isInterrupted()) {
+      last = now;
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     if (screen === "rivals") {
       guide.draw(now);
       if (!motion.matches) frame = requestAnimationFrame(tick);
@@ -803,9 +811,9 @@ export function mountRace(host, options = {}) {
     }
   });
   listen(window, "blur", pause);
-  listen(document, "visibilitychange", () => {
-    if (document.hidden) pause();
-  });
+  watchGameVisibility(() => {
+    if (isInterrupted()) pause();
+  }, { signal: controller.signal });
   const menu = meeting(node, { $, assets, action, change, start, train }, options);
   const stable = createStable({
     $, action, change,

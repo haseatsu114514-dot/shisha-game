@@ -1,3 +1,4 @@
+import { isInterrupted, watchGameVisibility } from '../../js/core/rotate-guard.js';
 import { TRACKS, courseTracks, artUrl } from './tracks.mjs';
 import { stretchTempo } from './master-tempo.mjs';
 import { loadClip } from './audio.mjs';
@@ -58,7 +59,7 @@ export function createLibrary(titleEl, { party, opening, volume, muted, onToggle
   // One short local excerpt, at the same volume as the set. A slow fetch must
   // never play after another selection or after the player leaves the title.
   async function listen(key, button) {
-    if (!canListen || document.hidden) return;
+    if (!canListen || isInterrupted()) return;
     const request = pending = new AbortController();
     try {
       context ??= new AudioContext();
@@ -203,7 +204,7 @@ export function createLibrary(titleEl, { party, opening, volume, muted, onToggle
       (event.shiftKey ? apply : back).focus({ preventScroll: true });
     }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
+  watchGameVisibility(() => { if (isInterrupted()) silence(); });
   window.addEventListener('pagehide', silence);
   showPair();
   return { close };

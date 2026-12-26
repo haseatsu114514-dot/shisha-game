@@ -31,8 +31,15 @@ try {
         const node = gain.call(this); audioGains.push({ node, context: this }); return node;
       };
     });
-    await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/', { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-test="title-new"]').waitFor();
+    const entry = new URL(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/');
+    if (touch) {
+      // スマホは縦画面専用。旧画面で開くと回転の案内が最前面でタップを止めるので、本編と同じ縦表示で検査する。
+      entry.searchParams.set('look', 'vertical');
+      entry.searchParams.set('verticalOnly', '1');
+    }
+    await page.goto(entry.href, { waitUntil: 'domcontentloaded' });
+    await page.locator(touch ? '[data-test="vt-title-menu"]' : '[data-test="title-new"]').waitFor();
+    assert.equal(await page.locator('#rotate-hint').isVisible(), false);
     await page.evaluate(async () => {
       window.qaAudio = await import('./js/core/audio.js');
       window.qaConfig = (await import('./js/core/state.js')).config;

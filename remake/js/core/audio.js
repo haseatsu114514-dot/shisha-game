@@ -576,9 +576,9 @@ document.addEventListener?.("visibilitychange", () => {
   if (document.hidden) { stopActiveSe(); versusScore?.stop(); }
   syncRain();
 });
-// 縦持ちの回転ガード中（#2941・core/rotate-guard.js が <html data-rotate-guard> と "rotateguardchange" で知らせる）は、
-// 制作の時計と同じく音も止める。効果音・合成BGM・雨は大元の音量を0に、曲のファイルは一時停止し、横に戻すと同じ所から続ける。
-let rotateHeld = false;
+// 横持ちの回転ガード中（#2941・core/rotate-guard.js が <html data-rotate-guard> と "rotateguardchange" で知らせる）は、
+// 制作の時計と同じく音も止める。効果音・合成BGM・雨は大元の音量を0に、曲のファイルは一時停止し、縦に戻すと同じ所から続ける。
+let rotateHeld = document.documentElement?.dataset?.rotateGuard === "true";
 document.addEventListener?.("rotateguardchange", () => {
   rotateHeld = document.documentElement?.dataset?.rotateGuard === "true";
   if (master) master.gain.value = rotateHeld ? 0 : 1;
@@ -2642,7 +2642,7 @@ export function playBgm(key, { resumeFading = false, continueCraft = false } = {
     }
     const start = () => {
       if (!isCurrent()) return; // 読み込み中に別曲へ移った場合、古い曲を鳴らさない。
-      if (rotateHeld) { a.volume = bgmLevel(key); return; } // 回転ガード中に替わった曲は、横に戻した時に鳴らし始める
+      if (rotateHeld) { a.volume = bgmLevel(key); return; } // 回転ガード中に替わった曲は、縦に戻した時に鳴らし始める
       a.play().catch(() => {
         if (!fallBackContinue() && isCurrent()) {
           pendingBgm = key;

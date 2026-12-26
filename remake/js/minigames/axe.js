@@ -1,3 +1,4 @@
+import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { withMinigameStyles } from "./minigame-styles.js";
 import { openMinigamePause } from "./minigame-pause.js";
 import { activityTutorialPortrait, addActivityTutorial } from "../core/activity-tutorial.js";
@@ -220,7 +221,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   // 接触の止め（ヒットストップ）: この投で板に当たった音を鳴らしたか、止めの間のフレーム数、着弾の揺れの位相（投ごとに変える）
   let contacted = null, holdFrame = 0, shakePhase = [0, 0], missNote = "";
   const T = AXE_FEEL.tempo, C = AXE_FEEL.cue;
-  const isPaused = () => document.hidden || !windowFocused || Boolean(helpPanel || coachPanel || spotlight?.showing || pauseDialog?.open);
+  const isPaused = () => isInterrupted() || !windowFocused || Boolean(helpPanel || coachPanel || spotlight?.showing || pauseDialog?.open);
   const suddenDeath = () => versus && inSuddenDeath(match);
   /** The thrower's newest resolved shot: a sudden-death round once the ten throws are in, else the game history. */
   const latest = id => { const round = match?.suddenDeath.at(-1); return round?.[id] && match[id].length === rules.throws ? round[id] : (versus ? match[id] : shots).at(-1); };
@@ -692,7 +693,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   });
   root.addEventListener("keydown", key, { signal: lifetime.signal });
   root.addEventListener("pointerup", event => event.stopPropagation(), { signal: lifetime.signal });
-  document.addEventListener("visibilitychange", () => { pullInput?.cancel(); stamp = null; render(); }, { signal: lifetime.signal });
+  watchGameVisibility(() => { pullInput?.cancel(); stamp = null; render(); }, { signal: lifetime.signal });
   signal?.addEventListener("abort", () => cleanup(false), { once: true, signal: lifetime.signal });
   window.addEventListener("blur", () => { windowFocused = false; pullInput?.cancel(); stamp = null; render(); }, { signal: lifetime.signal });
   window.addEventListener("focus", () => { windowFocused = true; stamp = null; render(); }, { signal: lifetime.signal });
@@ -1436,7 +1437,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       }
     }
     drawImpact(displayedShot);
-    const nextNote = document.hidden ? "一時停止中" : phase === "loading" ? "準備中…" : phase === "failed" ? "画像を読み込めませんでした。もう一度お試しください。"
+    const nextNote = isInterrupted() ? "一時停止中" : phase === "loading" ? "準備中…" : phase === "failed" ? "画像を読み込めませんでした。もう一度お試しください。"
       : phase === "choice" ? sd ? "サドンデス。" + killPlaces[called] + "の青へ、1本。" : switching() ? "後半5投。的を交代。閉じた赤と5は再び開く。" : !tutorial && rules.throws > 1 && shots.length === rules.throws - 1 ? lastNote() : "狙いを決めて、構える。" : phase === "horizontal" ? "① 横の位置を止めよう" : phase === "vertical" ? "② 縦の位置を止めよう"
       : phase === "opponent-ready" ? sd ? rivalName + "のサドンデス" : called ? rivalName + "がキルショットを宣言" : rivalName + "の投擲を見よう" : phase === "power" ? "③ 好きなタイミングで投げる" : phase === "flight" ? "それっ！"
       : phase === "result" ? !last ? "" : last.outcome === "killshot" ? "キルショット！ " + last.score + "点"

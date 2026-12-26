@@ -31,10 +31,17 @@ class PreviewHandler(SimpleHTTPRequestHandler):
             self.send_header("Content-Length", "2")
             self.end_headers()
             return BytesIO(b"{}")
-        if self.test_source_stage and urlsplit(self.path).path in {"/remake/", "/remake/index.html"}:
-            path = Path(self.translate_path("/remake/index.html"))
+        route = urlsplit(self.path).path
+        if self.test_source_stage and route in {
+            "/remake/", "/remake/index.html", "/remake/axe-throw.html", "/remake/camel-race.html",
+            "/remake/desert-ride.html", "/remake/craft-preview.html", "/remake/continue-preview.html",
+        }:
+            path = Path(self.translate_path("/remake/index.html" if route == "/remake/" else route))
             if path.is_file():
+                # 旧描画の回転テストだけが使う向きと文言は、配信するゲームに入れない。
                 page = path.read_bytes().replace(b"<html ", b"<html data-source-stage-fixture ", 1)
+                page = page.replace(b"</head>", b'<link rel="stylesheet" href="test/browser/fixtures/source-stage.css"></head>', 1)
+                page = page.replace(b'<div id="rotate-hint">', '<div id="rotate-hint"><span hidden>回転ガードの検査中</span>'.encode(), 1)
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(page)))

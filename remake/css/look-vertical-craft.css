@@ -2325,7 +2325,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc:has(> .vtc-result:not([hidden]) > .vtc-serve) > :not(.vtc-pic, .vtc-result) { display: none; }
 .vtc-result:has(> .vtc-serve) {
   inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto;
-  padding: max(var(--safe-t, 0px), 2cqh) 0 max(var(--safe-b), 2cqh);
+  padding: max(env(safe-area-inset-top, 0px), 2cqh) 0 max(var(--safe-b), 2cqh);
   background:
     radial-gradient(ellipse 79% 50% at 50% 44%, #cd83373b, transparent),
     linear-gradient(#12091cfa, #210e2060 24%, #27112155 48%, #100a1be8 73%, #120b1afa 84%, #090716);

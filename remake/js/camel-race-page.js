@@ -2,12 +2,11 @@
 // ?pilot=perfect&speed=4&skip=1 で自動操作・早回し・チュートリアル省略（ブラウザテスト用）。
 import { el } from "./core/util.js";
 import { imgFileUrl } from "./core/img-file.js";
-import { initStageFit, syncBackdrop } from "./core/stage-fit.js";
-import { initSideArea } from "./core/side-area.js";
+import { syncBackdrop } from "./core/stage-fit.js";
+import { initStandaloneMinigame } from "./standalone-minigame.js";
 import { calmFlash } from "./core/transition-kit.js";
-initStageFit(document.getElementById("stage")); // 画面の当て方は本編と同じ共通部品（#3076）
+initStandaloneMinigame("camel");
 syncBackdrop(imgFileUrl("backgrounds/bg_dubai_camel_track_morning.webp"), "", true);
-initSideArea({ stage: document.getElementById("stage"), standalone: true }); // 左右の余白の煙と縁（YHK）
 import { runCamelRace } from "./minigames/camel-race.js";
 import { SE, unlockAudio } from "./core/audio.js";
 import { loadCamelArt } from "./minigames/camel-race.js";
