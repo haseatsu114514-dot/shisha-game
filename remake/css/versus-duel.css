@@ -989,9 +989,22 @@
 @media (max-height: 560px) {
   .sv-judges-sheet:has(.sv-balance-hint) h2 { padding-block: 0; }
   .sv-balance-hint h3 { padding-block: 0; }
-  .sv-balance-hint + table .sv-judge-face { display: none; }
   .sv-balance-hint ~ .sv-taste-key > span { gap: 0; }
   .sv-balance-splits strong { font-size: 1.1em; }
   .sv-balance-hint .sv-balance-splits div { padding-block: 1px; }
+}
+.sv-judges-sheet[data-fit] {
+  --face: 30px;
+  --row: 31px;
+  & h2, & .sv-balance-hint h3 { padding-block: 0; }
+  & .sv-balance-hint .sv-balance-splits div { padding-block: 1px; }
+  & .sv-balance-splits strong { font-size: 1.1em; }
+  & .sv-taste-key > span { gap: 0; }
+}
+/* 席名の横に顔を移して、天秤帽子を小さい画面にも残す。 */
+.sv-judges-sheet[data-fit="short"] thead {
+  & .sv-judge-face, & b { display: inline-block; vertical-align: middle; }
+  & .sv-judge-face { width: 18px; margin: 0 2px 0 0; border-width: 1px; }
+  & b { font-size: 14px; }
 }
 .sv-judges-sheet .sv-judge-face .guest-art { filter: drop-shadow(2px 0 var(--paper)); }

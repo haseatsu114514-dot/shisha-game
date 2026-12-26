@@ -163,6 +163,23 @@ export function openBalanceSheet(guest, table) {
   ]);
 }
 
+// アプリの上下バーや安全域で、同じ画面高でも札に使える高さが違う。
+// 通常の余白で収まらないときだけ詰め、まだ足りなければ顔を席名の横に置く。
+function fitJudgeTable(dialog) {
+  const viewport = window.visualViewport ?? window;
+  const fit = () => {
+    if (!dialog.open) return;
+    delete dialog.dataset.fit;
+    if (dialog.scrollHeight <= dialog.clientHeight) return;
+    dialog.dataset.fit = "tight";
+    if (dialog.scrollHeight > dialog.clientHeight) dialog.dataset.fit = "short";
+  };
+  fit();
+  if (document.fonts.status === "loading") document.fonts.ready.then(fit);
+  viewport.addEventListener("resize", fit);
+  dialog.addEventListener("close", () => viewport.removeEventListener("resize", fit), { once: true });
+}
+
 export function judgeDialog(label, content, working = false) {
   const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
   const dialog = el("dialog.sv-judges-sheet", { "aria-label": label }, [el("div", [
@@ -185,6 +202,7 @@ export function judgeDialog(label, content, working = false) {
   }, { once: true }));
   document.body.append(dialog);
   dialog.showModal();
+  if (dialog.querySelector(".sv-balance-hint + table .sv-judge-face")) fitJudgeTable(dialog);
   close.focus({ preventScroll: true });
   return { closed, close: () => dialog.close() };
 }
