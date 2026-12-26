@@ -241,7 +241,7 @@ export function printCard(canvas, rows, progress, { portraits, rivals, boxes, lo
   const perColumn = split ? Math.ceil(rows.length / 2) : rows.length;
   const w = split ? 464 : 977;
   const withArt = boxes.some(Boolean);
-  // 2行になる味名の分だけ行高を多く取り、10種の配合でも読みやすくする。
+  // 2行になる味名の分だけ行高を多く取り、6種の配合でも読みやすくする。
   const longIndex = split ? rows.findIndex(row => row.name.includes("（")) : -1;
   const tallRow = longIndex < 0 ? -1 : longIndex % perColumn;
   const extra = tallRow < 0 ? 0 : 36;
