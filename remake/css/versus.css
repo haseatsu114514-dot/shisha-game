@@ -81,6 +81,13 @@ html, body { overscroll-behavior: none; }
   justify-content: center;
   gap: 1.65cqh;
 }
+#versus :is(.sv-title, .sv-free) {
+  --foot: max(calc(var(--sv-notes-reserve) + 4px), 9.6cqh);
+  --cta-h: 8.2cqh;
+  --cta-gap: max(8px, 1.15cqh);
+  --free: max(10.2cqh, calc(var(--foot) + 49px));
+  --start: calc(var(--free) + var(--cta-h) + var(--cta-gap));
+}
 #versus .sv-title {
   display: block;
   position: absolute;
@@ -91,9 +98,7 @@ html, body { overscroll-behavior: none; }
   background: var(--screentone), var(--burst);
   font-family: "Suien Title", var(--font);
   outline: none;
-  --foot: max(calc(var(--sv-notes-reserve) + 4px), 9.6cqh);
-  --start: max(10.2cqh, calc(var(--foot) + 49px));
-  --tag: calc(var(--start) + 10.2cqh);
+  --tag: calc(var(--start) + var(--cta-h) + 2cqh);
 }
 .sv-title::before, .sv-title::after { position: absolute; content: ""; inset: 0; }
 .sv-title::before {
@@ -207,7 +212,7 @@ html, body { overscroll-behavior: none; }
   bottom: var(--start);
   left: 7%;
   right: 7%;
-  height: 8.2cqh;
+  height: var(--cta-h);
   font: italic 900 5.9cqw/1 "DejaVu Sans",var(--font);
   letter-spacing: .035em;
   background: var(--yellow);
@@ -219,13 +224,31 @@ html, body { overscroll-behavior: none; }
   letter-spacing: 0;
   margin-left: .85em;
 }
-.sv-start::after {
+.sv-start::after,
+#versus .sv-free::after {
   content: "";
   position: absolute;
   right: 7%;
   border: .35em solid transparent;
   border-left: .56em solid var(--night);
 }
+#versus .sv-free {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--free);
+  left: 7%;
+  right: 7%;
+  height: var(--cta-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .42em;
+  font: 900 5.9cqw/1 var(--font);
+  letter-spacing: .05em;
+  clip-path: var(--menu-cut);
+}
+#versus .sv-free:active { scale: .96; }
+#versus .sv-free:focus-visible { outline-offset: -5px; }
 
 /* 4店を2行2列に並べ、上下左右で選ぶ。勝負の丸ボタンと十字キーは本編と同じ面・押し込み。 */
 .sv-select header { display: flex; align-items: center; justify-content: space-between; }
@@ -1937,6 +1960,7 @@ html, body { overscroll-behavior: none; }
 .sv-title-notes a:focus-visible { outline: 2px solid white; outline-offset: 1px; border-radius: 2px; }
 @container versus (width < 360px) {
   #versus .sv-title,
+  #versus .sv-free,
   #versus .sv-full { --sv-notes-reserve: calc(env(safe-area-inset-bottom) + 86px); }
   .sv-title-notes { padding: 0 2.6cqw; line-height: 1.32; }
   .sv-title-notes .sv-contact-note { margin-top: 2px; }
