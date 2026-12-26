@@ -219,11 +219,11 @@ function finalCard() {
   ]);
 }
 
-function choose(withTrailer = false) {
+function choose(fresh = false) {
   if (!timer.sync()) return changedElsewhere();
   const rivals = rivalsForRound(progress.clears);
   let selected = nextOpponent(progress, rivals);
-  if (!selected) return finish(withTrailer);
+  if (!selected) return finish(fresh);
   music("select");
   effectFor("lock");
   timer.start();
@@ -626,7 +626,7 @@ function result(rival, match, prev, saved, game, still) {
   const help = !won && assistLevel(progress);
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === FINAL.id;
-  // 最後の結果だけ、ボタンの下の線が尽きたらおまけへ。見返した直後は改めて8秒取る。
+  // 最後の結果だけ、ボタンの下の線が尽きたらエンディングへ。見返した直後は改めて8秒取る。
   const bar = clear && el("i.sv-bonus-time", { "aria-hidden": "true" });
   let countdown;
   function reviewing(open) {
@@ -692,7 +692,7 @@ function result(rival, match, prev, saved, game, still) {
     help && el("p.sv-help", [el("b", "再挑戦"), "針が", help === 2 ? "ぐっと" : "少し", "遅く、炭も取りやすい"]),
     won && el("p.sv-tip", advice),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
-    el("footer", won ? [action(clear ? "おまけ" : "次の相手へ", proceed)] :
+    el("footer", won ? [action(clear ? "エンディングへ" : "次の相手へ", proceed)] :
       [action("コンティニューへ", () => {
         root.hidden = true;
         game.continueMatch(rival, lossCount(progress), () => battle(rival, true), choose);
@@ -762,54 +762,101 @@ async function loadTrailer() {
   } catch { return null; }
 }
 
-async function finish(withTrailer) {
-  music("clear");
+// 全員に勝った夜の話。読み込めなくても、その先の予告・カード・ロールへは必ず進む。
+async function drama(leap) {
+  const slow = setTimeout(() => root.append(el("div.sv-wait", { role: "status", text: "エンディングを準備中…" })), 180);
   try {
-    const wait = el("div.sv-wait", { role: "status", text: "勝利の一台をカードに印刷中…" });
-    show(wait);
-    const { showCard } = await import("./card.js");
-    const sheet = await showCard(progress, async allowUnsaved => {
-      const next = freshProgress(progress.clears);
-      if (allowUnsaved) timer.playWithoutSaving();
-      else {
-        const saved = await timer.save(next);
-        if (saved === null) return changedElsewhere();
-        if (!saved) return false;
-      }
-      progress = next;
-      choose();
-    }, sound, returnToTitle, playTrailer);
-    const replay = sheet.querySelector(".sv-replay-promo");
-    const original = [...replay.childNodes];
-    function backToCard() {
-      show(sheet);
-      replay.focus({ preventScroll: true });
+    const game = await prepare().finally(() => clearTimeout(slow));
+    music("result");
+    const told = game.ending(progress, leap);
+    root.hidden = true;
+    await told;
+  } catch (error) { console.error(error); }
+}
+
+// 勝った直後は、ドラマ → 予告と特典 → 記念カード。スタッフロールは最後に置き、カードから開く。
+// 途中で流すと、そこで閉じられて予告・特典・共有を見てもらえない（2026-12-26 オーナー）。タイトルからの再訪は、すぐカードを開く。
+async function finish(fresh) {
+  const wait = el("div.sv-wait", { role: "status", text: "勝利の一台をカードに印刷中…" });
+  show(wait);
+  if (!fresh) music("clear");
+  const printing = printSheet(fresh); // ドラマの裏で刷っておく
+  try {
+    if (fresh) {
+      printing.catch(() => {}); // 失敗は、ドラマを見終わってから知らせる
+      await drama("おまけへ");
+      show(wait);
+      music("clear");
     }
-    async function playTrailer(request = loadTrailer()) {
-      sheet.inert = true;
-      replay.replaceChildren("おまけ", el("small", "読込中…"));
-      // 遅れて届いた予告は次のタップで使う。カードを見ている途中で切り替えない。
-      let timeout;
-      const trailer = await Promise.race([request, new Promise(resolve => {
-        timeout = setTimeout(resolve, trailerAttempts ? 12000 : 4000);
-      })]);
-      clearTimeout(timeout);
-      sheet.inert = false;
-      if (!trailer) {
-        trailerAttempts++;
-        replay.replaceChildren("おまけ", el("small", "再読込"));
-        return backToCard();
-      }
-      replay.replaceChildren(...original);
-      const reel = trailer(backToCard, sound, sheet.querySelector("canvas"), progress.elapsedMs != null);
-      show(reel);
-      reel.querySelector(".sv-film-next").focus({ preventScroll: true });
-    }
-    if (withTrailer) {
+    const { sheet, playTrailer } = await printing;
+    if (fresh) {
       wait.textContent = "おまけを準備中…";
       await playTrailer(pendingTrailer);
     } else show(sheet);
   } catch (error) { failed(error); }
+}
+
+async function printSheet(fresh) {
+  // ロールだけが届かない時は、ボタンを出さずにカードを使ってもらう。
+  const [{ showCard }, credits] = await Promise.all([import("./card.js"), import("./staff-roll.js").catch(() => null)]);
+  const sheet = await showCard(progress, async allowUnsaved => {
+    const next = freshProgress(progress.clears);
+    if (allowUnsaved) timer.playWithoutSaving();
+    else {
+      const saved = await timer.save(next);
+      if (saved === null) return changedElsewhere();
+      if (!saved) return false;
+    }
+    progress = next;
+    choose();
+  }, sound, returnToTitle, playTrailer, credits && playEnding);
+  const back = button => {
+    show(sheet);
+    button.focus({ preventScroll: true });
+  };
+  const replay = sheet.querySelector(".sv-replay-promo");
+  const original = [...replay.childNodes];
+  const backToCard = () => back(replay);
+  async function playTrailer(request = loadTrailer()) {
+    sheet.inert = true;
+    replay.replaceChildren("おまけ", el("small", "読込中…"));
+    // 遅れて届いた予告は次のタップで使う。カードを見ている途中で切り替えない。
+    let timeout;
+    const trailer = await Promise.race([request, new Promise(resolve => {
+      timeout = setTimeout(resolve, trailerAttempts ? 12000 : 4000);
+    })]);
+    clearTimeout(timeout);
+    sheet.inert = false;
+    if (!trailer) {
+      trailerAttempts++;
+      replay.replaceChildren("おまけ", el("small", "再読込"));
+      return backToCard();
+    }
+    replay.replaceChildren(...original);
+    const reel = trailer(backToCard, sound, sheet.querySelector("canvas"), progress.elapsedMs != null);
+    show(reel);
+    reel.querySelector(".sv-film-next").focus({ preventScroll: true });
+  }
+  // 勝った直後の一度目は、見たばかりのドラマを挟まずロールだけ。その後は、ドラマから通して見返せる。
+  const ending = sheet.querySelector(".sv-card-ending");
+  let unseen = fresh;
+  if (ending && fresh) {
+    ending.lastChild.data = "スタッフロール";
+    ending.dataset.new = "";
+  }
+  async function playEnding() {
+    sheet.inert = true;
+    if (!unseen) await drama("スタッフロールへ");
+    sheet.inert = false;
+    unseen = false;
+    ending.lastChild.data = "エンディング";
+    ending.removeAttribute("data-new");
+    music("clear");
+    const roll = credits.staffRoll(progress, () => back(ending), sound);
+    show(roll);
+    roll.querySelector(".sv-film-skip").focus({ preventScroll: true });
+  }
+  return { sheet, playTrailer };
 }
 
 async function showVictory(rival, still) {
