@@ -130,6 +130,7 @@ export const pullView = {
     }
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);
+    if (cs?.craftPortrait) cs.duelTools?.decorate(pic.querySelector(".vd-pull-player"), "pull");
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
     bands.firstElementChild?.setAttribute("viewBox", DIAL_BOX);
     const pointer = el("div.vtc-pull-pointer", { "aria-hidden": "true", html: DIAL_HAND });

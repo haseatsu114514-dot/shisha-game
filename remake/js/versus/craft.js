@@ -170,6 +170,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   });
   Object.assign(cs, coachFor(cs, { first, retry, judges, free: !!avatar }));
   if (avatar) {
+    cs.duelTools = avatar.tools;
     cs.introPortrait = avatar.intro;
     // はじめだけはトング・ホース・吐煙の専用差分を使う。他の選手は登場時の原画から各工程に切り出す。
     if (avatar.id && avatar.id !== "hajime") {

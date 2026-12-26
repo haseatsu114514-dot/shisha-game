@@ -7,6 +7,7 @@ import { FINAL, RIVALS, FLAVORS, stats } from "./rules.js";
 import { castArt, fighterArt } from "./cast.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { createJudgeData } from "./judge-data.js";
+import { rivalTools } from "./duel-tools.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { compareEntries, makeCpuEntry } from "./duel-rules.js";
@@ -281,7 +282,7 @@ async function make(ui, { players, rival, side }, room) {
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
     const id = players[side].character;
-    const avatar = { id, name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
+    const avatar = { id, tools: rivalTools(id), name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
     return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
       first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
   } finally { judges.dispose(); }

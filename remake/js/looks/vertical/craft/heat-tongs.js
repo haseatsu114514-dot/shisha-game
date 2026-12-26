@@ -92,8 +92,7 @@ export function coalHeroArt() {
   };
 }
 
-export function grabCoal(button) {
-  const skin = equippedSkin(state, "tongs");
+export function grabCoal(button, skin = equippedSkin(state, "tongs")) {
   const tool = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   tool.classList.add("vtc-coal-tong");
   tool.setAttribute("aria-hidden", "true");
