@@ -55,3 +55,13 @@ python3 docs/qa/stills/review.py --check 水煙前線-選別結果.json
 ## 引き渡し時の自己監査
 
 原画143枚のSHA-256、欠落1枠、カバー表144行と実画面、116個のIDと拡大図を突合した。記録した画面247枚（代表画面144枚、握手の再掲1枚、分岐・追加検証等102枚）と拡大図116枚。ゲーム本体と素材の差分はゼロ。選別前のため第3段階と終了時の自己監査は未完了。
+
+## リモート保存の状況
+
+`codex/still-owner-audit-c76c8e2` の検品記録・選別UI・証拠画像はローカルにコミットした。GitHub が `This repository exceeded its LFS budget` を返し、LFSのアップロードは0件で停止した。リモートブランチとPRは未作成。対象画像を通常Gitへ移すなどの迂回は行っていない。
+
+LFS利用枠の回復後、同じブランチで次を実行して検品資料を保存する。オーナーの選別はそれまでの間も可能。
+
+```sh
+./tools/check_git_safety.sh && git push -u origin codex/still-owner-audit-c76c8e2
+```
